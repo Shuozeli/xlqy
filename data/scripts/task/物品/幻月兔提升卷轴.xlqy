@@ -1,0 +1,28 @@
+// Migrated from task\物品\幻月兔提升卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/幻月兔提升卷轴.txt", sha256 = "bd6009146d15d34c4c358c7c00406f381c20ee317d4778f7b2fca40908e9c87e", bytes = 437, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("幻月兔提升卷轴") id "task\\物品\\幻月兔提升卷轴.txt" vpath "\\Task\\物品\\幻月兔提升卷轴.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetCombItemKind($K)
+        @9 if ($K != 8) {
+            @10 SendMsgToSpc("生活技能栏物品不能炼化。")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 GetItemName($Name)
+        @15 CompString($Name, "幻月兔", $Re)
+        @16 if ($Re == 0) {
+            @17 UseItem(1)
+            @18 SetItemName("幻月兔精灵")
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+        @22 UseItem(0)
+    } @23
+}

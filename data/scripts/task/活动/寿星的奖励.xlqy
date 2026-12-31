@@ -1,0 +1,492 @@
+// Migrated from task\活动\寿星的奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/寿星的奖励.txt", sha256 = "158cd348f87e8ea3bb4484003c0c56620d89f08a85965513f01a7e279d73457e", bytes = 10637, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\寿星的奖励.txt" vpath "\\Task\\活动\\寿星的奖励.txt" {
+    @1 proc Main {
+        @3 GetSpcTime($Time)
+        @4 if ($Time != 0) {
+            @5 return
+        } @6
+        @7 SetSpcTime(3)
+        @9 GetNpcNum("寿星", $N)
+        @10 if ($N == 0) {
+            @11 SendMsgToSpc("没有寿星")
+            @12 return
+        } @13
+        @15 GetItem("谪仙露", 1, $谪仙露)
+        @16 if ($谪仙露 < 1) {
+            @17 SendMsgToSpc("没有谪仙露")
+            @18 return
+        } @19
+        @21 TakeItem("谪仙露", 1)
+        @22 DelTaskLog($寿星的奖励)
+        @23 CompDateTime("2007-03-31 00:00:00", $Ti)
+        @24 if ($Ti == -1) {
+            @25 call B
+            @26 return
+        } @27
+        @28 GetLevel($Gl)
+        @29 GetClassLevel($L)
+        @30 if ($L == 0) {
+            @31 if ($Gl >= 60) {
+                @32 call C
+                @33 return
+            } @34
+        } @35
+        @36 if ($L == 1) {
+            @37 if ($Gl >= 70) {
+                @38 call C
+                @39 return
+            } @40
+        } @41
+        @42 if ($L == 2) {
+            @43 if ($Gl >= 80) {
+                @44 call C
+                @45 return
+            } @46
+        } @47
+        @48 if ($L == 3) {
+            @49 if ($Gl >= 90) {
+                @50 call C
+                @51 return
+            } @52
+        } @53
+        @54 if ($L == 4) {
+            @55 if ($Gl >= 120) {
+                @56 call C
+                @57 return
+            } @58
+        } @59
+        @60 if ($L == 5) {
+            @61 if ($Gl >= 150) {
+                @62 call C
+                @63 return
+            } @64
+        } @65
+        @66 Random($Rd, 2)
+        @67 if ($Rd == 1) {
+            @68 call B
+            @69 return
+        } @70
+        @71 if ($Rd == 2) {
+            @72 call C
+            @73 return
+        } @74
+        @77 return
+        @78 end_if
+    } @79
+    @82 proc B {
+        @83 DelTaskLog($寿星的奖励)
+        @84 GetLevel($Gl)
+        @85 GetClassLevel($L)
+        @86 if ($L < 2) {
+            @87 Random($经验, 50000)
+            @88 if ($经验 == 3) {
+                @89 AddExp(100000)
+                @90 SendMsgToWorld("恭喜『%s』获得寿星10万经验大奖。")
+                @91 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @92 MsgLog("寿星活动", "获得10万经验奖励")
+                @93 return
+            } @94
+            @95 Random($经验, 5000)
+            @96 if ($经验 == 4) {
+                @97 AddExp(10000)
+                @98 SendMsgToWorld("恭喜『%s』获得寿星1万经验大奖。")
+                @99 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+                @100 MsgLog("寿星活动", "获得1万经验奖励")
+                @101 return
+            } @102
+            @103 Random($经验, 500)
+            @104 if ($经验 == 70) {
+                @105 AddExp(5000)
+                @106 SendMsgToWorld("恭喜『%s』获得寿星5000经验大奖。")
+                @107 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @108 MsgLog("寿星活动", "获得5000经验奖励")
+                @109 return
+            } @110
+            @111 Random($经验, 50)
+            @112 if ($经验 == 1) {
+                @113 AddExp(1000)
+                @114 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                @115 return
+            } @116
+            @117 AddExp(500)
+            @118 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+            @119 return
+        } @120
+        @121 if ($L == 2) {
+            @122 DelTaskLog($寿星的奖励)
+            @123 Random($经验, 50000)
+            @124 if ($经验 == 88) {
+                @125 AddExp(100000)
+                @126 SendMsgToWorld("恭喜『%s』获得寿星10万经验大奖。")
+                @127 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @128 MsgLog("寿星活动", "获得10万经验奖励")
+                @129 return
+            } @130
+            @131 Random($经验, 4000)
+            @132 if ($经验 == 10) {
+                @133 AddExp(10000)
+                @134 SendMsgToWorld("恭喜『%s』获得寿星1万经验大奖。")
+                @135 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+                @136 MsgLog("寿星活动", "获得1万经验奖励")
+                @137 return
+            } @138
+            @139 Random($经验, 500)
+            @140 if ($经验 == 1) {
+                @141 AddExp(5000)
+                @142 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @143 return
+            } @144
+            @145 Random($经验, 50)
+            @146 if ($经验 == 1) {
+                @147 AddExp(2000)
+                @148 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                @149 return
+            } @150
+            @151 AddExp(1000)
+            @152 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+            @153 return
+        } @154
+        @155 if ($L == 3) {
+            @156 DelTaskLog($寿星的奖励)
+            @157 Random($经验, 50000)
+            @158 if ($经验 == 88) {
+                @159 AddExp(100000)
+                @160 SendMsgToWorld("恭喜『%s』获得寿星10万经验大奖。")
+                @161 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @162 MsgLog("寿星活动", "获得10万经验奖励")
+                @163 return
+            } @164
+            @165 Random($经验, 4000)
+            @166 if ($经验 == 10) {
+                @167 AddExp(10000)
+                @168 SendMsgToWorld("恭喜『%s』获得寿星1万经验大奖。")
+                @169 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+                @170 MsgLog("寿星活动", "获得1万经验奖励")
+                @171 return
+            } @172
+            @173 Random($经验, 500)
+            @174 if ($经验 == 1) {
+                @175 AddExp(6000)
+                @176 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @177 return
+            } @178
+            @179 Random($经验, 50)
+            @180 if ($经验 == 1) {
+                @181 AddExp(3000)
+                @182 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                @183 return
+            } @184
+            @185 AddExp(2000)
+            @186 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+            @187 return
+        } @188
+        @191 if ($L >= 4) {
+            @193 DelTaskLog($寿星的奖励)
+            @194 Random($经验, 50000)
+            @195 if ($经验 == 88) {
+                @196 AddExp(100000)
+                @197 SendMsgToWorld("恭喜『%s』获得寿星10万经验大奖。")
+                @198 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @199 MsgLog("寿星活动", "获得10万经验奖励")
+                @200 return
+            } @201
+            @202 Random($经验, 4000)
+            @203 if ($经验 == 10) {
+                @204 AddExp(10000)
+                @205 SendMsgToWorld("恭喜『%s』获得寿星1万经验大奖。")
+                @206 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+                @207 MsgLog("寿星活动", "获得1万经验奖励")
+                @208 return
+            } @209
+            @210 Random($经验, 500)
+            @211 if ($经验 == 1) {
+                @212 AddExp(8000)
+                @213 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @214 return
+            } @215
+            @216 Random($经验, 50)
+            @217 if ($经验 == 1) {
+                @218 AddExp(5000)
+                @219 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                @220 return
+            } @221
+            @222 AddExp(3000)
+            @223 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+            @224 return
+        } @225
+    } @227
+    @230 proc C {
+        @231 Random($Rb, 6)
+        @232 if ($Rb == 5) {
+            @234 GetClassLevel($L)
+            @235 if ($L < 2) {
+                @237 Random($Rc, 50000)
+                @238 if ($Rc == 88) {
+                    @239 GiveGold(100000)
+                    @240 SendMsgToWorld("恭喜『%s』获得寿星10万金钱大奖。")
+                    @241 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                    @242 MsgLog("寿星活动", "获得10万金钱奖励")
+                    @243 return
+                } @244
+                @245 Random($Rc, 4000)
+                @246 if ($Rc == 10) {
+                    @247 GiveGold(10000)
+                    @248 SendMsgToWorld("恭喜『%s』获得寿星1万金钱大奖。")
+                    @249 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                    @250 MsgLog("寿星活动", "获得1万金钱奖励")
+                    @251 return
+                } @252
+                @253 Random($Rc, 500)
+                @254 if ($Rc == 15) {
+                    @255 GiveGold(5000)
+                    @256 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                    @257 return
+                } @258
+                @259 Random($Rc, 50)
+                @260 if ($Rc == 11) {
+                    @261 GiveGold(1000)
+                    @262 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                    @263 return
+                } @264
+                @265 GiveGold(500)
+                @266 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+                @267 return
+            } @268
+            @270 if ($L == 2) {
+                @271 Random($Rc, 50000)
+                @272 if ($Rc == 88) {
+                    @273 GiveGold(100000)
+                    @274 SendMsgToWorld("恭喜『%s』获得寿星10万金钱大奖。")
+                    @275 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                    @276 MsgLog("寿星活动", "获得10万金钱奖励")
+                    @277 return
+                } @278
+                @279 Random($Rc, 4000)
+                @280 if ($Rc == 10) {
+                    @281 GiveGold(10000)
+                    @282 SendMsgToWorld("恭喜『%s』获得寿星1万金钱大奖。")
+                    @283 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                    @284 MsgLog("寿星活动", "获得1万金钱奖励")
+                    @285 return
+                } @286
+                @287 Random($Rc, 500)
+                @288 if ($Rc == 15) {
+                    @289 GiveGold(5000)
+                    @290 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                    @291 return
+                } @292
+                @293 Random($Rc, 50)
+                @294 if ($Rc == 11) {
+                    @295 GiveGold(2000)
+                    @296 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                    @297 return
+                } @298
+                @299 GiveGold(1000)
+                @300 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+                @303 return
+            } @304
+            @307 if ($L == 3) {
+                @308 Random($Rc, 50000)
+                @309 if ($Rc == 88) {
+                    @310 GiveGold(100000)
+                    @311 SendMsgToWorld("恭喜『%s』获得寿星10万金钱大奖。")
+                    @312 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                    @313 MsgLog("寿星活动", "获得10万金钱奖励")
+                    @314 return
+                } @315
+                @316 Random($Rc, 4000)
+                @317 if ($Rc == 10) {
+                    @318 GiveGold(10000)
+                    @319 SendMsgToWorld("恭喜『%s』获得寿星1万金钱大奖。")
+                    @320 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                    @321 MsgLog("寿星活动", "获得1万金钱奖励")
+                    @322 return
+                } @323
+                @324 Random($Rc, 500)
+                @325 if ($Rc == 15) {
+                    @326 GiveGold(8000)
+                    @327 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                    @328 return
+                } @329
+                @330 Random($Rc, 50)
+                @331 if ($Rc == 11) {
+                    @332 GiveGold(4000)
+                    @333 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                    @334 return
+                } @335
+                @336 GiveGold(2000)
+                @337 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+                @340 return
+            } @341
+            @344 if ($L >= 4) {
+                @345 Random($Rc, 50000)
+                @346 if ($Rc == 88) {
+                    @347 GiveGold(100000)
+                    @348 SendMsgToWorld("恭喜『%s』获得寿星10万金钱大奖。")
+                    @349 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                    @350 MsgLog("寿星活动", "获得10万金钱奖励")
+                    @351 return
+                } @352
+                @353 Random($Rc, 4000)
+                @354 if ($Rc == 10) {
+                    @355 GiveGold(10000)
+                    @356 SendMsgToWorld("恭喜『%s』获得寿星1万金钱大奖。")
+                    @357 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                    @358 MsgLog("寿星活动", "获得1万金钱奖励")
+                    @359 return
+                } @360
+                @361 Random($Rc, 500)
+                @362 if ($Rc == 15) {
+                    @363 GiveGold(8000)
+                    @364 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                    @365 return
+                } @366
+                @367 Random($Rc, 50)
+                @368 if ($Rc == 11) {
+                    @369 GiveGold(5000)
+                    @370 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                    @371 return
+                } @372
+                @373 GiveGold(2000)
+                @374 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+                @377 return
+            } @378
+            @380 return
+        } @381
+        @385 GetClassLevel($L)
+        @386 if ($L < 2) {
+            @387 Random($Rc, 50000)
+            @388 if ($Rc == 88) {
+                @389 AddNumen(5000)
+                @390 SendMsgToWorld("恭喜『%s』获得寿星5000元神大奖。")
+                @391 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @392 MsgLog("寿星活动", "获得5000元神奖励")
+                @393 return
+            } @394
+            @395 Random($Rc, 4000)
+            @396 if ($Rc == 10) {
+                @397 AddNumen(1000)
+                @398 SendMsgToWorld("恭喜『%s』获得寿星1000元神大奖。")
+                @399 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @400 MsgLog("寿星活动", "获得1000元神奖励")
+                @401 return
+            } @402
+            @403 Random($Rc, 500)
+            @404 if ($Rc == 15) {
+                @405 AddNumen(500)
+                @406 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @407 return
+            } @408
+            @409 Random($Rc, 50)
+            @410 if ($Rc == 11) {
+                @411 AddNumen(100)
+                @412 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                @413 return
+            } @414
+            @415 AddNumen(50)
+            @416 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+            @417 return
+        } @418
+        @420 if ($L == 2) {
+            @421 Random($Rc, 50000)
+            @422 if ($Rc == 88) {
+                @423 AddNumen(5000)
+                @424 SendMsgToWorld("恭喜『%s』获得寿星5000元神大奖。")
+                @425 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @426 MsgLog("寿星活动", "获得5000元神奖励")
+                @427 return
+            } @428
+            @429 Random($Rc, 4000)
+            @430 if ($Rc == 10) {
+                @431 AddNumen(1000)
+                @432 SendMsgToWorld("恭喜『%s』获得寿星1000元神大奖。")
+                @433 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @434 MsgLog("寿星活动", "获得1000元神奖励")
+                @435 return
+            } @436
+            @437 Random($Rc, 500)
+            @438 if ($Rc == 15) {
+                @439 AddNumen(500)
+                @440 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @441 return
+            } @442
+            @443 Random($Rc, 50)
+            @444 if ($Rc == 11) {
+                @445 AddNumen(200)
+                @446 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                @447 return
+            } @448
+            @449 AddNumen(100)
+            @450 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+            @451 return
+        } @452
+        @454 if ($L == 3) {
+            @455 Random($Rc, 50000)
+            @456 if ($Rc == 88) {
+                @457 AddNumen(5000)
+                @458 SendMsgToWorld("恭喜『%s』获得寿星5000元神大奖。")
+                @459 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @460 MsgLog("寿星活动", "获得5000元神奖励")
+                @461 return
+            } @462
+            @463 Random($Rc, 4000)
+            @464 if ($Rc == 10) {
+                @465 AddNumen(1000)
+                @466 SendMsgToWorld("恭喜『%s』获得寿星1000元神大奖。")
+                @467 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @468 MsgLog("寿星活动", "获得1000元神奖励")
+                @469 return
+            } @470
+            @471 Random($Rc, 500)
+            @472 if ($Rc == 15) {
+                @473 AddNumen(600)
+                @474 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @475 return
+            } @476
+            @477 Random($Rc, 50)
+            @478 if ($Rc == 11) {
+                @479 AddNumen(300)
+                @480 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                @481 return
+            } @482
+            @483 AddNumen(200)
+            @484 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+            @485 return
+        } @486
+        @488 if ($L >= 4) {
+            @489 Random($Rc, 50000)
+            @490 if ($Rc == 88) {
+                @491 AddNumen(5000)
+                @492 SendMsgToWorld("恭喜『%s』获得寿星5000元神大奖。")
+                @493 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @494 MsgLog("寿星活动", "获得5000元神奖励")
+                @495 return
+            } @496
+            @497 Random($Rc, 4000)
+            @498 if ($Rc == 10) {
+                @499 AddNumen(1000)
+                @500 SendMsgToWorld("恭喜『%s』获得寿星1000元神大奖。")
+                @501 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+                @502 MsgLog("寿星活动", "获得1000元神奖励")
+                @503 return
+            } @504
+            @505 Random($Rc, 500)
+            @506 if ($Rc == 15) {
+                @507 AddNumen(800)
+                @508 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @509 return
+            } @510
+            @511 Random($Rc, 50)
+            @512 if ($Rc == 11) {
+                @513 AddNumen(400)
+                @514 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+                @515 return
+            } @516
+            @517 AddNumen(200)
+            @518 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+            @519 return
+        } @520
+    } @522
+}

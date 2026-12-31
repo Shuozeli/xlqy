@@ -1,0 +1,269 @@
+// Migrated from task\活动\元旦死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/元旦死亡脚本.txt", sha256 = "fe6ab8eefc068e8d3c09ec9c05801c506f7fd9a62a7bc541ef59e1924b932770", bytes = 7954, encoding = "utf-8-sig")]
+script server "task\\活动\\元旦死亡脚本.txt" vpath "\\Task\\活动\\元旦死亡脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($元旦死亡脚本)
+        @4 CheckTime("14:00", "15:00", $T)
+        @5 if ($T != 1) {
+            @6 CheckTime("15:00", "16:00", $T)
+            @7 if ($T != 1) {
+                @8 SendMsgToSpc("未在活动时间内杀死怪物，无法获得奖励")
+                @9 return
+            } @10
+        } @11
+        @13 if ($幽冥鬼王的分身 == 1) {
+            @14 call A
+            @15 Random($R, 10)
+            @16 if ($R == 1) {
+                @17 GiveItem("神器碎片", 1, 1)
+                @18 return
+            } @19
+            @20 return
+        } @21
+        @24 if ($万年树妖分身 == 1) {
+            @25 call A
+            @26 Random($R, 10)
+            @27 if ($R == 1) {
+                @28 GiveItem("神器碎片", 1, 1)
+                @29 return
+            } @30
+            @31 return
+        } @32
+        @34 if ($赤角仙分身 == 1) {
+            @35 call B
+            @36 Random($R, 10)
+            @37 if ($R == 1) {
+                @38 GiveItem("70级仙器碎片", 1, 1)
+                @39 return
+            } @40
+            @41 return
+        } @42
+        @44 if ($异域修罗分身 == 1) {
+            @45 call B
+            @46 Random($R, 10)
+            @47 if ($R == 1) {
+                @48 GiveItem("70级神器碎片", 1, 1)
+                @49 return
+            } @50
+            @51 return
+        } @52
+    } @54
+    @57 proc A {
+        @58 CountTempVar($怪物数量, 1)
+        @59 if ($怪物数量 == 300) {
+            @60 if ($全民奖励 == 0) {
+                @61 GiveItemToAll("元旦贺礼", 1, 1)
+                @62 SendMsgToWorld("因玩家击杀鬼王妖兵有功特发放元旦贺礼！")
+                @63 let $全民奖励 = 1
+            } @64
+        } @65
+        @67 GetTeamNum($rs)
+        @68 if ($rs >= 2) {
+            @69 GetClassLevel($cl)
+            @70 if ($cl == 0) {
+                @71 MsgLog("元旦活动", "打败妖王的分身，获得50万经验奖励")
+                @72 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得50万经验，队友每人获得10万经验")
+                @73 AddExp(400000)
+                @74 AddNumen(1000)
+                @75 AddExpToTeam(100000)
+                @76 return
+            } @77
+            @78 if ($cl == 1) {
+                @79 MsgLog("元旦活动", "打败妖王的分身，获得60万经验奖励")
+                @80 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得60万经验，队友每人获得12万经验")
+                @81 AddExp(480000)
+                @82 AddNumen(1000)
+                @83 AddExpToTeam(120000)
+                @84 return
+            } @85
+            @86 if ($cl == 2) {
+                @87 MsgLog("元旦活动", "打败妖王的分身，获得80万经验奖励")
+                @88 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得80万经验，队友每人获得16万经验")
+                @89 AddExp(640000)
+                @90 AddNumen(1000)
+                @91 AddExpToTeam(160000)
+                @92 return
+            } @93
+            @94 if ($cl == 3) {
+                @95 MsgLog("元旦活动", "打败妖王的分身，获得100万经验奖励")
+                @96 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得100万经验，队友每人获得20万经验")
+                @97 AddExp(800000)
+                @98 AddNumen(1000)
+                @99 AddExpToTeam(200000)
+                @100 return
+            } @101
+            @102 if ($cl == 4) {
+                @103 MsgLog("元旦活动", "打败妖王的分身，获得120万经验奖励")
+                @104 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得120万经验，队友每人获得20万经验")
+                @105 AddExp(1000000)
+                @106 AddNumen(1000)
+                @107 AddExpToTeam(200000)
+                @108 return
+            } @109
+            @110 if ($cl == 5) {
+                @111 MsgLog("元旦活动", "打败妖王的分身，获得140万经验奖励")
+                @112 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得140万经验，队友每人获得20万经验")
+                @113 AddExp(1200000)
+                @114 AddNumen(1000)
+                @115 AddExpToTeam(200000)
+                @116 return
+            } @117
+            @118 return
+        } @119
+        @121 if ($rs <= 1) {
+            @122 GetClassLevel($cl)
+            @123 if ($cl == 0) {
+                @124 MsgLog("元旦活动", "打败妖王的分身，获得50万经验、1000元神奖励")
+                @125 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得50万经验,1000元神")
+                @126 AddExp(500000)
+                @127 AddNumen(1000)
+                @128 return
+            } @129
+            @130 if ($cl == 1) {
+                @131 MsgLog("元旦活动", "打败妖王的分身，获得60万经验、1000元神奖励")
+                @132 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得60万经验,1000元神")
+                @133 AddExp(600000)
+                @134 AddNumen(1000)
+                @135 return
+            } @136
+            @137 if ($cl == 2) {
+                @138 MsgLog("元旦活动", "打败妖王的分身，获得80万经验、1000元神奖励")
+                @139 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得80万经验,1000元神")
+                @140 AddExp(800000)
+                @141 AddNumen(1000)
+                @142 return
+            } @143
+            @144 if ($cl == 3) {
+                @145 MsgLog("元旦活动", "打败妖王的分身，获得100万经验、1000元神奖励")
+                @146 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得100万经验,1000元神")
+                @147 AddExp(1000000)
+                @148 AddNumen(1000)
+                @149 return
+            } @150
+            @151 if ($cl == 4) {
+                @152 MsgLog("元旦活动", "打败妖王的分身，获得120万经验、1000元神奖励")
+                @153 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得120万经验,1000元神")
+                @154 AddExp(1200000)
+                @155 AddNumen(1000)
+                @156 return
+            } @157
+            @158 if ($cl == 5) {
+                @159 MsgLog("元旦活动", "打败妖王的分身，获得140万经验、1000元神奖励")
+                @160 SendMsgToWorld("恭喜『%s』打败65级黄金BOSS，获得140万经验,1000元神")
+                @161 AddExp(1400000)
+                @162 AddNumen(1000)
+                @163 return
+            } @164
+            @165 return
+        } @166
+    } @167
+    @169 proc B {
+        @170 CountTempVar($怪物数量, 1)
+        @171 if ($怪物数量 == 300) {
+            @172 if ($全民奖励 == 0) {
+                @173 GiveItemToAll("元旦贺礼", 1, 1)
+                @174 SendMsgToWorld("因玩家击杀鬼王妖兵有功特发放元旦贺礼！")
+                @175 let $全民奖励 = 1
+            } @176
+        } @177
+        @179 GetTeamNum($rs)
+        @180 if ($rs >= 2) {
+            @181 GetClassLevel($cl)
+            @182 if ($cl == 0) {
+                @183 MsgLog("元旦活动", "打败妖王的分身，获得70万经验奖励")
+                @184 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得70万经验，队友每人获得10万经验")
+                @185 AddExp(600000)
+                @186 AddNumen(1000)
+                @187 AddExpToTeam(100000)
+                @188 return
+            } @189
+            @190 if ($cl == 1) {
+                @191 MsgLog("元旦活动", "打败妖王的分身，获得80万经验奖励")
+                @192 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得80万经验，队友每人获得12万经验")
+                @193 AddExp(680000)
+                @194 AddNumen(1000)
+                @195 AddExpToTeam(120000)
+                @196 return
+            } @197
+            @198 if ($cl == 2) {
+                @199 MsgLog("元旦活动", "打败妖王的分身，获得100万经验奖励")
+                @200 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得100万经验，队友每人获得16万经验")
+                @201 AddExp(840000)
+                @202 AddNumen(1000)
+                @203 AddExpToTeam(160000)
+                @204 return
+            } @205
+            @206 if ($cl == 3) {
+                @207 MsgLog("元旦活动", "打败妖王的分身，获得120万经验奖励")
+                @208 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得120万经验，队友每人获得20万经验")
+                @209 AddExp(1000000)
+                @210 AddNumen(1000)
+                @211 AddExpToTeam(200000)
+                @212 return
+            } @213
+            @214 if ($cl == 4) {
+                @215 MsgLog("元旦活动", "打败妖王的分身，获得140万经验奖励")
+                @216 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得140万经验，队友每人获得20万经验")
+                @217 AddExp(1200000)
+                @218 AddNumen(1000)
+                @219 AddExpToTeam(200000)
+                @220 return
+            } @221
+            @222 if ($cl == 5) {
+                @223 MsgLog("元旦活动", "打败妖王的分身，获得160万经验奖励")
+                @224 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得160万经验，队友每人获得20万经验")
+                @225 AddExp(1400000)
+                @226 AddNumen(1000)
+                @227 AddExpToTeam(200000)
+                @228 return
+            } @229
+            @230 return
+        } @231
+        @233 if ($rs <= 1) {
+            @234 GetClassLevel($cl)
+            @235 if ($cl == 0) {
+                @236 MsgLog("元旦活动", "打败妖王的分身，获得70万经验、1000元神奖励")
+                @237 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得70万经验,1000元神")
+                @238 AddExp(700000)
+                @239 AddNumen(1000)
+                @240 return
+            } @241
+            @242 if ($cl == 1) {
+                @243 MsgLog("元旦活动", "打败妖王的分身，获得80万经验、1000元神奖励")
+                @244 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得80万经验,1000元神")
+                @245 AddExp(800000)
+                @246 AddNumen(1000)
+                @247 return
+            } @248
+            @249 if ($cl == 2) {
+                @250 MsgLog("元旦活动", "打败妖王的分身，获得100万经验、1000元神奖励")
+                @251 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得100万经验,1000元神")
+                @252 AddExp(1000000)
+                @253 AddNumen(1000)
+                @254 return
+            } @255
+            @256 if ($cl == 3) {
+                @257 MsgLog("元旦活动", "打败妖王的分身，获得120万经验、1000元神奖励")
+                @258 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得120万经验,1000元神")
+                @259 AddExp(1200000)
+                @260 AddNumen(1000)
+                @261 return
+            } @262
+            @263 if ($cl == 4) {
+                @264 MsgLog("元旦活动", "打败妖王的分身，获得140万经验、1000元神奖励")
+                @265 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得140万经验,1000元神")
+                @266 AddExp(1400000)
+                @267 AddNumen(1000)
+                @268 return
+            } @269
+            @270 if ($cl == 5) {
+                @271 MsgLog("元旦活动", "打败妖王的分身，获得160万经验、1000元神奖励")
+                @272 SendMsgToWorld("恭喜『%s』打败80级黄金BOSS，获得160万经验,1000元神")
+                @273 AddExp(1600000)
+                @274 AddNumen(1000)
+                @275 return
+            } @276
+            @277 return
+        } @278
+    } @279
+}

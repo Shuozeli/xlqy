@@ -1,0 +1,62 @@
+// Migrated from task\活动\100神武器.txt
+#[source(path = "Usr/GameServer/Task/活动/100神武器.txt", sha256 = "2c40b7a86cf6c4df2a0fa67b288af71d43a93ce5ef98c0835f9e65d2fbd841e9", bytes = 1339, encoding = "utf-8-sig")]
+script server "task\\活动\\100神武器.txt" vpath "\\Task\\活动\\100神武器.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($100神武器)
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 3) {
+            @6 SendMsgToSpc("您还没有三飞，不可以兑换物品。")
+            @7 return
+        } @8
+        @9 GetFame($Fame)
+        @10 if ($Fame < 4000) {
+            @11 SendMsgToSpc("您声望不够4000！")
+            @12 return
+        } @13
+        @14 GetItem("邪灵元魄", 1, $tmp)
+        @15 if ($tmp < 5) {
+            @16 SendMsgToSpc("您身上的邪灵元魄不足5个！")
+            @17 return
+        } @18
+        @19 GetGold($temp)
+        @20 if ($temp < 3000000) {
+            @21 SendMsgToSpc("您金钱不够300万！")
+            @22 return
+        } @23
+        @25 MsgLog("声望换神器", "用4000声望，300万金钱5个邪灵元魄换取一件100级神器武器")
+        @26 SendMsgToWorld("恭喜『%s』用4000声望，300万金钱5个邪灵元魄换取一件100级神器武器！")
+        @28 DelTaskLog($80神武器)
+        @29 AddFame(-4000)
+        @30 TakeItem("邪灵元魄", 5)
+        @31 TakeGold(3000000)
+        @32 GetProfession($职业)
+        @33 GetSex($S)
+        @34 if ($职业 == 0) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("泣鬼封魔刀", 4, 0, 7370527, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("破空神刃", 4, 0, 7370527, 1)
+            } @41
+            @42 return
+        } @43
+        @45 if ($职业 == 1) {
+            @46 if ($S == 0) {
+                @47 GiveTaskItem("九天神蛟杖", 4, 0, 7370527, 1)
+            } @48
+            @50 if ($S == 1) {
+                @51 GiveTaskItem("幻冥魔羽杖", 4, 0, 7370527, 1)
+            } @52
+            @53 return
+        } @54
+        @56 if ($职业 == 2) {
+            @57 if ($S == 0) {
+                @58 GiveTaskItem("地劫神剑", 4, 0, 7370527, 1)
+            } @59
+            @61 if ($S == 1) {
+                @62 GiveTaskItem("九阴勾魂剑", 4, 0, 7370527, 1)
+            } @63
+            @64 return
+        } @65
+    } @66
+}

@@ -1,0 +1,34 @@
+// Migrated from task\主线任务\玉剑青桐奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/玉剑青桐奖励.txt", sha256 = "1eafb77a709760751ac51e5c18b4c8e386b6b2bcf39b71418ea5accffb6acac6", bytes = 534, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\主线任务\\玉剑青桐奖励.txt" vpath "\\Task\\主线任务\\玉剑青桐奖励.txt" {
+    @1 proc Main @raw("Proc Main") {
+        @2 GetLevel($L) @raw("GetLevel($L)")
+        @3 if ($L < 20) @raw("If($L << 20)") {
+            @4 return @raw("Return")
+        } @5 @raw("EndIf")
+        @7 GetTaskLog($玉剑青桐) @raw("GetTaskLog($玉剑青桐)")
+        @8 if ($玉剑青桐 == 0) @raw("If($玉剑青桐 == 0)") {
+            @9 GetItem("古玉剑", 1, $nxj) @raw("GetItem(\"古玉剑\",1,$nxj)")
+            @10 GetItem("镇妖石", 1, $amc) @raw("GetItem(\"镇妖石\",1,$amc)")
+            @11 GetItem("降魔扇", 1, $bmc) @raw("GetItem(\"降魔扇\",1,$bmc)")
+            @13 if ($nxj < 1) @raw("If($nxj << 1)") {
+                @14 return @raw("Return")
+            } @15 @raw("EndIf")
+            @17 if ($amc < 1) @raw("If($amc << 1)") {
+                @18 return @raw("Return")
+            } @19 @raw("EndIf")
+            @21 if ($amc < 1) @raw("If($amc << 1)") {
+                @22 return @raw("Return")
+            } @23 @raw("EndIf")
+            @24 TakeItem("古玉剑", 1) @raw("TakeItem(\"古玉剑\",1)")
+            @25 TakeItem("镇妖石", 1) @raw("TakeItem(\"镇妖石\",1)")
+            @26 TakeItem("降魔扇", 1) @raw("TakeItem(\"降魔扇\",1)")
+            @27 SetTaskVar($玉剑青桐, 2) @raw("SetTaskVar($玉剑青桐,2)")
+            @28 SetTaskLog($玉剑青桐, 1) @raw("SetTaskLog($玉剑青桐,1)")
+            @29 run_script("\\Talk\\杭州城\\马致远.txt", target = "talk\\杭州城\\马致远.txt", resolution = "resolved") @raw("RunScript(\"\\Talk\\杭州城\\马致远.txt\")")
+            @30 AddEffect("\\Skill\\效果\\任务\\003.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\003.txt\")")
+            @31 return @raw("Return")
+        } @32 @raw("EndIf")
+    } @34 @raw("EndProc")
+}

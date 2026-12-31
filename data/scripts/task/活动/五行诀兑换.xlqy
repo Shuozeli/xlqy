@@ -1,0 +1,14 @@
+// Migrated from task\活动\五行诀兑换.txt
+#[source(path = "Usr/GameServer/Task/活动/五行诀兑换.txt", sha256 = "647fe217150233f50a7ad81458cda6553feac181534cb218851564b0bdfebcbd", bytes = 175, encoding = "utf-8-sig")]
+script server "task\\活动\\五行诀兑换.txt" vpath "\\Task\\活动\\五行诀兑换.txt" {
+    @1 proc Main {
+        @2 GetGold($G)
+        @3 if ($G < 20000) {
+            @4 SendMsgToSpc("您身上的金钱不足2万仙币")
+            @5 return
+        } @6
+        @7 TakeGold(20000)
+        @8 SetItemDate(10)
+        @9 GiveItem("五行诀", 1, 1)
+    } @10
+}

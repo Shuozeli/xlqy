@@ -1,0 +1,41 @@
+// Migrated from task\宝洞\七星洞绿怪死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/七星洞绿怪死亡脚本.txt", sha256 = "eca0b6a2a35f2736f7369b2cffeac2c2ed8ad580ffd691dba742abadba91bfe3", bytes = 683, encoding = "utf-8-sig")]
+script server "task\\宝洞\\七星洞绿怪死亡脚本.txt" vpath "\\Task\\宝洞\\七星洞绿怪死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("20:00", "22:00", $zd)
+        @4 if ($zd == 0) {
+            @5 CheckTime("13:00", "14:00", $zd)
+            @6 if ($zd == 0) {
+                @7 SendMsgToSpc("活动尚未开始或已经结束")
+                @8 return
+            } @9
+        } @10
+        @12 GetClassLevel($cl)
+        @13 if ($cl >= 4) {
+            @14 return
+        } @15
+        @17 if ($冰之守护 == 1) {
+            @18 call A
+            @19 return
+        } @20
+        @22 if ($火之守护 == 1) {
+            @23 call A
+            @24 return
+        } @25
+        @27 if ($雷之守护 == 1) {
+            @28 call A
+            @29 return
+        } @30
+    } @32
+    @34 proc A {
+        @35 DelTaskLog($七星洞绿怪死亡脚本)
+        @36 GetTeamNum($rs)
+        @37 if ($rs >= 2) {
+            @38 AddExpToTeam(100000)
+            @39 SendMsgToWorld("恭喜『%s』打败绿BOSS,他和他的队友获得10万经验")
+            @40 return
+        } @41
+        @42 AddExp(100000)
+        @43 SendMsgToWorld("恭喜『%s』打败绿BOSS获得10万经验")
+    } @44
+}

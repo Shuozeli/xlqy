@@ -1,0 +1,45 @@
+// Migrated from task\活动\删除\春节攻城\七彩水母死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/春节攻城/七彩水母死亡脚本.txt", sha256 = "bf27ba20d7f650acdf5d6476adfcbaf387284fdcdc2a1288843eea1012868441", bytes = 780, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\春节攻城\\七彩水母死亡脚本.txt" vpath "\\Task\\活动\\删除\\春节攻城\\七彩水母死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @4 if ($Dt == 0) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束")
+            @6 return
+        } @7
+        @9 if ($七彩水母 == 1) {
+            @10 DelTaskLog($七彩水母死亡脚本)
+            @11 GetTeamNum($rs)
+            @12 if ($rs >= 2) {
+                @13 GetClassLevel($cl)
+                @14 GetLevel($l)
+                @15 if ($cl == 3) {
+                    @16 if ($l >= 90) {
+                        @17 AddNumen(100)
+                        @18 AddExpToTeam(10000)
+                        @19 return
+                    } @20
+                    @21 AddExp(30000)
+                    @22 AddExpToTeam(10000)
+                    @23 return
+                } @24
+                @25 SendMsgToSpc("您不是3次飞升玩家，不可获得经验！")
+                @26 return
+            } @27
+            @29 if ($rs <= 1) {
+                @30 GetClassLevel($cl)
+                @31 GetLevel($l)
+                @32 if ($cl == 3) {
+                    @33 if ($l >= 90) {
+                        @34 AddNumen(100)
+                        @35 return
+                    } @36
+                    @37 AddExp(40000)
+                    @38 return
+                } @39
+                @40 SendMsgToSpc("您不是3次飞升玩家，不可获得经验！")
+                @41 return
+            } @42
+        } @43
+    } @45
+}

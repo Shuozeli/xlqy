@@ -1,0 +1,36 @@
+// Migrated from task\特殊道具\易名丹.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/易名丹.txt", sha256 = "1d42e4eec4c2c5b7d193e86cc0813569a1c7bb9861d07aba9e807b6f49836447", bytes = 681, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("易名丹") id "task\\特殊道具\\易名丹.txt" vpath "\\Task\\特殊道具\\易名丹.txt" {
+    @1 proc Main {
+        @3 GetMenpai($m)
+        @4 CompString($m, "", $s)
+        @5 if ($s != 0) {
+            @6 SendMsgToSpc("请离开帮派后才能使用易名丹")
+            @7 return
+        } @8
+        @10 GetPartner($p)
+        @11 if ($p != 0) {
+            @12 GetTeamPartner($t)
+            @13 if ($t == 0) {
+                @14 SendMsgToSpc("请和你的情侣组队才能使用易名丹")
+                @15 return
+            } @16
+        } @17
+        @19 GetItem("易名丹", 1, $ymd)
+        @20 if ($ymd < 1) {
+            @21 SendMsgToSpc("你的身上没有易名丹")
+            @22 return
+        } @23
+        @25 FindPlayer($Name, $tmp)
+        @26 if ($tmp != 0) {
+            @27 SendMsgToSpc("你要改的角色名称已存在")
+            @28 return
+        } @29
+        @31 MsgLog("角色改名", "角色改名之前")
+        @32 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @33 TakeItem("易名丹", 1)
+        @34 RenamePlayer($Name)
+        @35 MsgLog("角色改名", "角色改名之后")
+    } @37
+}

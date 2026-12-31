@@ -1,0 +1,8 @@
+// Migrated from task\特殊道具\济元遁地石.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/济元遁地石.txt", sha256 = "ddfcc13451d6c3de1993fa7904319da0fc560b8e5e9dbd065eb55462304bd66b", bytes = 25, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("济元遁地石") id "task\\特殊道具\\济元遁地石.txt" vpath "\\Task\\特殊道具\\济元遁地石.txt" {
+    @1 proc Main {
+        @2 return
+    } @3
+}

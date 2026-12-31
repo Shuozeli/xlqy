@@ -1,0 +1,56 @@
+// Migrated from task\活动\80神武器.txt
+#[source(path = "Usr/GameServer/Task/活动/80神武器.txt", sha256 = "b679d8c9aeb1338dbf4c320d001972b60c60e4706354828784cd9883827d5b98", bytes = 1163, encoding = "utf-8-sig")]
+script server "task\\活动\\80神武器.txt" vpath "\\Task\\活动\\80神武器.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($80神武器)
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 3) {
+            @6 SendMsgToSpc("您还没有三飞，不可以兑换物品。")
+            @7 return
+        } @8
+        @9 GetFame($Fame)
+        @10 if ($Fame < 2000) {
+            @11 SendMsgToSpc("您声望不够2000！")
+            @12 return
+        } @13
+        @14 GetGold($temp)
+        @15 if ($temp < 2000000) {
+            @16 SendMsgToSpc("您金钱不够200万！")
+            @17 return
+        } @18
+        @20 MsgLog("声望换神器", "用2000声望，200万金钱换取一件80级神器武器")
+        @21 SendMsgToWorld("恭喜『%s』用2000声望，200万金钱换取一件80级神器武器！")
+        @23 DelTaskLog($80神武器)
+        @24 AddFame(-2000)
+        @25 TakeGold(2000000)
+        @26 GetProfession($职业)
+        @27 GetSex($S)
+        @28 if ($职业 == 0) {
+            @29 if ($S == 0) {
+                @30 GiveTaskItem("腾龙游天刀", 4, 1, 7370527, 1)
+            } @31
+            @33 if ($S == 1) {
+                @34 GiveTaskItem("仙凰魔舞刃", 4, 1, 7370527, 1)
+            } @35
+            @36 return
+        } @37
+        @39 if ($职业 == 1) {
+            @40 if ($S == 0) {
+                @41 GiveTaskItem("噬魂血魔杖", 4, 1, 7370527, 1)
+            } @42
+            @44 if ($S == 1) {
+                @45 GiveTaskItem("梦蝶血舞杖", 4, 1, 7370527, 1)
+            } @46
+            @47 return
+        } @48
+        @50 if ($职业 == 2) {
+            @51 if ($S == 0) {
+                @52 GiveTaskItem("弑魔灭灵剑", 4, 1, 7370527, 1)
+            } @53
+            @55 if ($S == 1) {
+                @56 GiveTaskItem("炎蛇食妖剑", 4, 1, 7370527, 1)
+            } @57
+            @58 return
+        } @59
+    } @60
+}

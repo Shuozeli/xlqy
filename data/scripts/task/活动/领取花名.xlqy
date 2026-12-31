@@ -1,0 +1,21 @@
+// Migrated from task\活动\领取花名.txt
+#[source(path = "Usr/GameServer/Task/活动/领取花名.txt", sha256 = "609738023ed5f721ad5b4854c026b9704280eb925bb239949fff2f484b454489", bytes = 389, encoding = "utf-8-sig")]
+script server "task\\活动\\领取花名.txt" vpath "\\Task\\活动\\领取花名.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @5 GetFlower($花名)
+        @6 CompString($花名, "", $花名)
+        @7 if ($花名 != 0) {
+            @8 SendMsgToSpc("你已经知道了自己前世的花名")
+            @9 return
+        } @10
+        @12 SetFlower()
+        @14 GetTaskLog($花名)
+        @15 if ($花名 >= 1) {
+            @16 SendMsgToSpc("你已经领取过活动奖励了")
+            @17 return
+        } @18
+        @20 SetTaskLog($花名, 1)
+        @21 GiveItem("百花香囊", 1, 1)
+    } @23
+}

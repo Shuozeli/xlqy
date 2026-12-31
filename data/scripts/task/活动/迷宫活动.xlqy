@@ -1,0 +1,1536 @@
+// Migrated from task\活动\迷宫活动.txt
+#[source(path = "Usr/GameServer/Task/活动/迷宫活动.txt", sha256 = "a6e5b182ba7e632b1c3a4778b746544eab693fa4ac30a20001e54712a04602a2", bytes = 22786, encoding = "utf-8-sig")]
+script server "task\\活动\\迷宫活动.txt" vpath "\\Task\\活动\\迷宫活动.txt" {
+    @1 proc Main {
+        @2 DayOfWeek($week)
+        @3 if ($week > 6) {
+            @4 CheckTime("10:00", "18:00", $zd)
+            @5 if ($zd == 1) {
+                @6 call mgrq
+                @7 return
+            } @8
+            @9 return
+        } @10
+    } @12
+    @14 proc mgrq {
+        @16 GetTaskLog($迷宫时间)
+        @17 DayOfWeek($week)
+        @18 if ($week == 6) {
+            @20 if ($迷宫时间 != 1) {
+                @21 SetTaskLog($迷宫时间, 1)
+                @22 LoadMap("\\Map\\华东\\杭州城.map")
+                @23 Stand(7094, 7366, 5)
+                @24 FadeIn()
+                @25 return
+            } @26
+            @27 call mgcs
+            @28 return
+        } @29
+        @31 if ($week == 7) {
+            @33 if ($迷宫时间 != 2) {
+                @34 SetTaskLog($迷宫时间, 2)
+                @35 LoadMap("\\Map\\华东\\杭州城.map")
+                @36 Stand(7094, 7366, 5)
+                @37 FadeIn()
+                @38 return
+            } @39
+            @40 call mgcs
+            @41 return
+        } @42
+        @44 SendMsgToSpc("活动尚未开始或已经结束!")
+        @45 LoadMap("\\Map\\华东\\杭州城.map")
+        @46 Stand(7094, 7366, 5)
+        @47 FadeIn()
+    } @49
+    @51 proc mgcs {
+        @53 GetTaskLog($迷宫传送)
+        @54 if ($迷宫传送 == 11) {
+            @55 DeleTaskLog($迷宫传送)
+            @56 if ($迷宫走法 == 1) {
+                @57 call mg11
+                @58 return
+            } @59
+            @60 if ($迷宫走法 == 2) {
+                @61 call mg11
+                @62 return
+            } @63
+            @64 if ($迷宫走法 == 3) {
+                @65 call mg11
+                @66 return
+            } @67
+            @68 return
+        } @69
+        @70 if ($迷宫传送 == 12) {
+            @71 DeleTaskLog($迷宫传送)
+            @72 if ($迷宫走法 == 1) {
+                @73 call mg11
+                @74 return
+            } @75
+            @76 if ($迷宫走法 == 2) {
+                @77 call mg2
+                @78 return
+            } @79
+            @80 if ($迷宫走法 == 3) {
+                @81 call mg1
+                @82 return
+            } @83
+            @84 return
+        } @85
+        @86 if ($迷宫传送 == 13) {
+            @87 DeleTaskLog($迷宫传送)
+            @88 if ($迷宫走法 == 1) {
+                @89 call mg11
+                @90 return
+            } @91
+            @92 if ($迷宫走法 == 2) {
+                @93 call mg1
+                @94 return
+            } @95
+            @96 if ($迷宫走法 == 3) {
+                @97 call mg2
+                @98 return
+            } @99
+            @100 return
+        } @101
+        @102 if ($迷宫传送 == 14) {
+            @103 DeleTaskLog($迷宫传送)
+            @104 if ($迷宫走法 == 1) {
+                @105 call mg1
+                @106 return
+            } @107
+            @108 if ($迷宫走法 == 2) {
+                @109 call mg11
+                @110 return
+            } @111
+            @112 if ($迷宫走法 == 3) {
+                @113 call mg11
+                @114 return
+            } @115
+            @116 return
+        } @117
+        @118 if ($迷宫传送 == 15) {
+            @119 DeleTaskLog($迷宫传送)
+            @120 if ($迷宫走法 == 1) {
+                @121 call mg2
+                @122 return
+            } @123
+            @124 if ($迷宫走法 == 2) {
+                @125 call mg11
+                @126 return
+            } @127
+            @128 if ($迷宫走法 == 3) {
+                @129 call mg11
+                @130 return
+            } @131
+            @132 return
+        } @133
+        @135 if ($迷宫传送 == 21) {
+            @136 DeleTaskLog($迷宫传送)
+            @137 if ($迷宫走法 == 1) {
+                @138 call mg12
+                @139 return
+            } @140
+            @141 if ($迷宫走法 == 2) {
+                @142 call mg12
+                @143 return
+            } @144
+            @145 if ($迷宫走法 == 3) {
+                @146 call mg3
+                @147 return
+            } @148
+            @149 return
+        } @150
+        @151 if ($迷宫传送 == 22) {
+            @152 DeleTaskLog($迷宫传送)
+            @153 if ($迷宫走法 == 1) {
+                @154 call mg1
+                @155 return
+            } @156
+            @157 if ($迷宫走法 == 2) {
+                @158 call mg12
+                @159 return
+            } @160
+            @161 if ($迷宫走法 == 3) {
+                @162 call mg12
+                @163 return
+            } @164
+            @165 return
+        } @166
+        @167 if ($迷宫传送 == 23) {
+            @168 DeleTaskLog($迷宫传送)
+            @169 if ($迷宫走法 == 1) {
+                @170 call mg12
+                @171 return
+            } @172
+            @173 if ($迷宫走法 == 2) {
+                @174 call mg3
+                @175 return
+            } @176
+            @177 if ($迷宫走法 == 3) {
+                @178 call mg1
+                @179 return
+            } @180
+            @181 return
+        } @182
+        @183 if ($迷宫传送 == 24) {
+            @184 DeleTaskLog($迷宫传送)
+            @185 if ($迷宫走法 == 1) {
+                @186 call mg3
+                @187 return
+            } @188
+            @189 if ($迷宫走法 == 2) {
+                @190 call mg1
+                @191 return
+            } @192
+            @193 if ($迷宫走法 == 3) {
+                @194 call mg12
+                @195 return
+            } @196
+            @197 return
+        } @198
+        @199 if ($迷宫传送 == 25) {
+            @200 DeleTaskLog($迷宫传送)
+            @201 if ($迷宫走法 == 1) {
+                @202 call mg12
+                @203 return
+            } @204
+            @205 if ($迷宫走法 == 2) {
+                @206 call mg12
+                @207 return
+            } @208
+            @209 if ($迷宫走法 == 3) {
+                @210 call mg12
+                @211 return
+            } @212
+            @213 return
+        } @214
+        @217 if ($迷宫传送 == 31) {
+            @218 DeleTaskLog($迷宫传送)
+            @219 if ($迷宫走法 == 1) {
+                @220 call mg2
+                @221 return
+            } @222
+            @223 if ($迷宫走法 == 2) {
+                @224 call mg13
+                @225 return
+            } @226
+            @227 if ($迷宫走法 == 3) {
+                @228 call mg13
+                @229 return
+            } @230
+            @231 return
+        } @232
+        @233 if ($迷宫传送 == 32) {
+            @234 DeleTaskLog($迷宫传送)
+            @235 if ($迷宫走法 == 1) {
+                @236 call mg13
+                @237 return
+            } @238
+            @239 if ($迷宫走法 == 2) {
+                @240 call mg13
+                @241 return
+            } @242
+            @243 if ($迷宫走法 == 3) {
+                @244 call mg13
+                @245 return
+            } @246
+            @247 return
+        } @248
+        @249 if ($迷宫传送 == 33) {
+            @250 DeleTaskLog($迷宫传送)
+            @251 if ($迷宫走法 == 1) {
+                @252 call mg4
+                @253 return
+            } @254
+            @255 if ($迷宫走法 == 2) {
+                @256 call mg2
+                @257 return
+            } @258
+            @259 if ($迷宫走法 == 3) {
+                @260 call mg13
+                @261 return
+            } @262
+            @263 return
+        } @264
+        @265 if ($迷宫传送 == 34) {
+            @266 DeleTaskLog($迷宫传送)
+            @267 if ($迷宫走法 == 1) {
+                @268 call mg13
+                @269 return
+            } @270
+            @271 if ($迷宫走法 == 2) {
+                @272 call mg13
+                @273 return
+            } @274
+            @275 if ($迷宫走法 == 3) {
+                @276 call mg4
+                @277 return
+            } @278
+            @279 return
+        } @280
+        @281 if ($迷宫传送 == 35) {
+            @282 DeleTaskLog($迷宫传送)
+            @283 if ($迷宫走法 == 1) {
+                @284 call mg13
+                @285 return
+            } @286
+            @287 if ($迷宫走法 == 2) {
+                @288 call mg4
+                @289 return
+            } @290
+            @291 if ($迷宫走法 == 3) {
+                @292 call mg2
+                @293 return
+            } @294
+            @295 return
+        } @296
+        @299 if ($迷宫传送 == 41) {
+            @300 DeleTaskLog($迷宫传送)
+            @301 if ($迷宫走法 == 1) {
+                @302 call mg3
+                @303 return
+            } @304
+            @305 if ($迷宫走法 == 2) {
+                @306 call mg14
+                @307 return
+            } @308
+            @309 if ($迷宫走法 == 3) {
+                @310 call mg14
+                @311 return
+            } @312
+            @313 return
+        } @314
+        @315 if ($迷宫传送 == 42) {
+            @316 DeleTaskLog($迷宫传送)
+            @317 if ($迷宫走法 == 1) {
+                @318 call mg14
+                @319 return
+            } @320
+            @321 if ($迷宫走法 == 2) {
+                @322 call mg14
+                @323 return
+            } @324
+            @325 if ($迷宫走法 == 3) {
+                @326 call mg14
+                @327 return
+            } @328
+            @329 return
+        } @330
+        @331 if ($迷宫传送 == 43) {
+            @332 DeleTaskLog($迷宫传送)
+            @333 if ($迷宫走法 == 1) {
+                @334 call mg5
+                @335 return
+            } @336
+            @337 if ($迷宫走法 == 2) {
+                @338 call mg3
+                @339 return
+            } @340
+            @341 if ($迷宫走法 == 3) {
+                @342 call mg14
+                @343 return
+            } @344
+            @345 return
+        } @346
+        @347 if ($迷宫传送 == 44) {
+            @348 DeleTaskLog($迷宫传送)
+            @349 if ($迷宫走法 == 1) {
+                @350 call mg14
+                @351 return
+            } @352
+            @353 if ($迷宫走法 == 2) {
+                @354 call mg14
+                @355 return
+            } @356
+            @357 if ($迷宫走法 == 3) {
+                @358 call mg5
+                @359 return
+            } @360
+            @361 return
+        } @362
+        @363 if ($迷宫传送 == 45) {
+            @364 DeleTaskLog($迷宫传送)
+            @365 if ($迷宫走法 == 1) {
+                @366 call mg14
+                @367 return
+            } @368
+            @369 if ($迷宫走法 == 2) {
+                @370 call mg5
+                @371 return
+            } @372
+            @373 if ($迷宫走法 == 3) {
+                @374 call mg3
+                @375 return
+            } @376
+            @377 return
+        } @378
+        @382 if ($迷宫传送 == 51) {
+            @383 DeleTaskLog($迷宫传送)
+            @384 if ($迷宫走法 == 1) {
+                @385 call mg15
+                @386 return
+            } @387
+            @388 if ($迷宫走法 == 2) {
+                @389 call mg6
+                @390 return
+            } @391
+            @392 if ($迷宫走法 == 3) {
+                @393 call mg4
+                @394 return
+            } @395
+            @396 return
+        } @397
+        @398 if ($迷宫传送 == 52) {
+            @399 DeleTaskLog($迷宫传送)
+            @400 if ($迷宫走法 == 1) {
+                @401 call mg6
+                @402 return
+            } @403
+            @404 if ($迷宫走法 == 2) {
+                @405 call mg4
+                @406 return
+            } @407
+            @408 if ($迷宫走法 == 3) {
+                @409 call mg15
+                @410 return
+            } @411
+            @412 return
+        } @413
+        @414 if ($迷宫传送 == 53) {
+            @415 DeleTaskLog($迷宫传送)
+            @416 if ($迷宫走法 == 1) {
+                @417 call mg4
+                @418 return
+            } @419
+            @420 if ($迷宫走法 == 2) {
+                @421 call mg15
+                @422 return
+            } @423
+            @424 if ($迷宫走法 == 3) {
+                @425 call mg15
+                @426 return
+            } @427
+            @428 return
+        } @429
+        @430 if ($迷宫传送 == 54) {
+            @431 DeleTaskLog($迷宫传送)
+            @432 if ($迷宫走法 == 1) {
+                @433 call mg15
+                @434 return
+            } @435
+            @436 if ($迷宫走法 == 2) {
+                @437 call mg15
+                @438 return
+            } @439
+            @440 if ($迷宫走法 == 3) {
+                @441 call mg15
+                @442 return
+            } @443
+            @444 return
+        } @445
+        @446 if ($迷宫传送 == 55) {
+            @447 DeleTaskLog($迷宫传送)
+            @448 if ($迷宫走法 == 1) {
+                @449 call mg15
+                @450 return
+            } @451
+            @452 if ($迷宫走法 == 2) {
+                @453 call mg15
+                @454 return
+            } @455
+            @456 if ($迷宫走法 == 3) {
+                @457 call mg6
+                @458 return
+            } @459
+            @460 return
+        } @461
+        @464 if ($迷宫传送 == 61) {
+            @465 DeleTaskLog($迷宫传送)
+            @466 if ($迷宫走法 == 1) {
+                @467 call mg7
+                @468 return
+            } @469
+            @470 if ($迷宫走法 == 2) {
+                @471 call mg5
+                @472 return
+            } @473
+            @474 if ($迷宫走法 == 3) {
+                @475 call mg16
+                @476 return
+            } @477
+            @478 return
+        } @479
+        @480 if ($迷宫传送 == 62) {
+            @481 DeleTaskLog($迷宫传送)
+            @482 if ($迷宫走法 == 1) {
+                @483 call mg16
+                @484 return
+            } @485
+            @486 if ($迷宫走法 == 2) {
+                @487 call mg16
+                @488 return
+            } @489
+            @490 if ($迷宫走法 == 3) {
+                @491 call mg7
+                @492 return
+            } @493
+            @494 return
+        } @495
+        @496 if ($迷宫传送 == 63) {
+            @497 DeleTaskLog($迷宫传送)
+            @498 if ($迷宫走法 == 1) {
+                @499 call mg16
+                @500 return
+            } @501
+            @502 if ($迷宫走法 == 2) {
+                @503 call mg16
+                @504 return
+            } @505
+            @506 if ($迷宫走法 == 3) {
+                @507 call mg16
+                @508 return
+            } @509
+            @510 return
+        } @511
+        @512 if ($迷宫传送 == 64) {
+            @513 DeleTaskLog($迷宫传送)
+            @514 if ($迷宫走法 == 1) {
+                @515 call mg16
+                @516 return
+            } @517
+            @518 if ($迷宫走法 == 2) {
+                @519 call mg7
+                @520 return
+            } @521
+            @522 if ($迷宫走法 == 3) {
+                @523 call mg5
+                @524 return
+            } @525
+            @526 return
+        } @527
+        @528 if ($迷宫传送 == 65) {
+            @529 DeleTaskLog($迷宫传送)
+            @530 if ($迷宫走法 == 1) {
+                @531 call mg5
+                @532 return
+            } @533
+            @534 if ($迷宫走法 == 2) {
+                @535 call mg16
+                @536 return
+            } @537
+            @538 if ($迷宫走法 == 3) {
+                @539 call mg16
+                @540 return
+            } @541
+            @542 return
+        } @543
+        @546 if ($迷宫传送 == 71) {
+            @547 DeleTaskLog($迷宫传送)
+            @548 if ($迷宫走法 == 1) {
+                @549 call mg17
+                @550 return
+            } @551
+            @552 if ($迷宫走法 == 2) {
+                @553 call mg17
+                @554 return
+            } @555
+            @556 if ($迷宫走法 == 3) {
+                @557 call mg8
+                @558 return
+            } @559
+            @560 return
+        } @561
+        @562 if ($迷宫传送 == 72) {
+            @563 DeleTaskLog($迷宫传送)
+            @564 if ($迷宫走法 == 1) {
+                @565 call mg6
+                @566 return
+            } @567
+            @568 if ($迷宫走法 == 2) {
+                @569 call mg17
+                @570 return
+            } @571
+            @572 if ($迷宫走法 == 3) {
+                @573 call mg17
+                @574 return
+            } @575
+            @576 return
+        } @577
+        @578 if ($迷宫传送 == 73) {
+            @579 DeleTaskLog($迷宫传送)
+            @580 if ($迷宫走法 == 1) {
+                @581 call mg17
+                @582 return
+            } @583
+            @584 if ($迷宫走法 == 2) {
+                @585 call mg8
+                @586 return
+            } @587
+            @588 if ($迷宫走法 == 3) {
+                @589 call mg6
+                @590 return
+            } @591
+            @592 return
+        } @593
+        @594 if ($迷宫传送 == 74) {
+            @595 DeleTaskLog($迷宫传送)
+            @596 if ($迷宫走法 == 1) {
+                @597 call mg8
+                @598 return
+            } @599
+            @600 if ($迷宫走法 == 2) {
+                @601 call mg6
+                @602 return
+            } @603
+            @604 if ($迷宫走法 == 3) {
+                @605 call mg17
+                @606 return
+            } @607
+            @608 return
+        } @609
+        @610 if ($迷宫传送 == 75) {
+            @611 DeleTaskLog($迷宫传送)
+            @612 if ($迷宫走法 == 1) {
+                @613 call mg17
+                @614 return
+            } @615
+            @616 if ($迷宫走法 == 2) {
+                @617 call mg17
+                @618 return
+            } @619
+            @620 if ($迷宫走法 == 3) {
+                @621 call mg17
+                @622 return
+            } @623
+            @624 return
+        } @625
+        @629 if ($迷宫传送 == 81) {
+            @630 DeleTaskLog($迷宫传送)
+            @631 if ($迷宫走法 == 1) {
+                @632 call mg18
+                @633 return
+            } @634
+            @635 if ($迷宫走法 == 2) {
+                @636 call mg18
+                @637 return
+            } @638
+            @639 if ($迷宫走法 == 3) {
+                @640 call mg18
+                @641 return
+            } @642
+            @643 return
+        } @644
+        @645 if ($迷宫传送 == 82) {
+            @646 DeleTaskLog($迷宫传送)
+            @647 if ($迷宫走法 == 1) {
+                @648 call mg18
+                @649 return
+            } @650
+            @651 if ($迷宫走法 == 2) {
+                @652 call mg19
+                @653 return
+            } @654
+            @655 if ($迷宫走法 == 3) {
+                @656 call mg7
+                @657 return
+            } @658
+            @659 return
+        } @660
+        @661 if ($迷宫传送 == 83) {
+            @662 DeleTaskLog($迷宫传送)
+            @663 if ($迷宫走法 == 1) {
+                @664 call mg18
+                @665 return
+            } @666
+            @667 if ($迷宫走法 == 2) {
+                @668 call mg18
+                @669 return
+            } @670
+            @671 if ($迷宫走法 == 3) {
+                @672 call mg19
+                @673 return
+            } @674
+            @675 return
+        } @676
+        @677 if ($迷宫传送 == 84) {
+            @678 DeleTaskLog($迷宫传送)
+            @679 if ($迷宫走法 == 1) {
+                @680 call mg7
+                @681 return
+            } @682
+            @683 if ($迷宫走法 == 2) {
+                @684 call mg18
+                @685 return
+            } @686
+            @687 if ($迷宫走法 == 3) {
+                @688 call mg18
+                @689 return
+            } @690
+            @691 return
+        } @692
+        @693 if ($迷宫传送 == 85) {
+            @694 DeleTaskLog($迷宫传送)
+            @695 if ($迷宫走法 == 1) {
+                @696 call mg19
+                @697 return
+            } @698
+            @699 if ($迷宫走法 == 2) {
+                @700 call mg7
+                @701 return
+            } @702
+            @703 if ($迷宫走法 == 3) {
+                @704 call mg18
+                @705 return
+            } @706
+            @707 return
+        } @708
+        @711 if ($迷宫传送 == 91) {
+            @712 DeleTaskLog($迷宫传送)
+            @713 call mg20
+            @714 return
+        } @715
+        @716 if ($迷宫传送 == 92) {
+            @717 DeleTaskLog($迷宫传送)
+            @718 call mg20
+            @719 return
+        } @720
+        @723 if ($迷宫传送 == 101) {
+            @724 DeleTaskLog($迷宫传送)
+            @725 call mghzc
+            @726 return
+        } @727
+        @728 if ($迷宫传送 == 102) {
+            @729 DeleTaskLog($迷宫传送)
+            @730 call mghzc
+            @731 return
+        } @732
+        @735 if ($迷宫传送 == 111) {
+            @736 DeleTaskLog($迷宫传送)
+            @737 if ($迷宫走法 == 1) {
+                @738 call mg1
+                @739 return
+            } @740
+            @741 if ($迷宫走法 == 2) {
+                @742 call mg12
+                @743 return
+            } @744
+            @745 if ($迷宫走法 == 3) {
+                @746 call mg11
+                @747 return
+            } @748
+            @749 return
+        } @750
+        @751 if ($迷宫传送 == 112) {
+            @752 DeleTaskLog($迷宫传送)
+            @753 if ($迷宫走法 == 1) {
+                @754 call mg11
+                @755 return
+            } @756
+            @757 if ($迷宫走法 == 2) {
+                @758 call mg11
+                @759 return
+            } @760
+            @761 if ($迷宫走法 == 3) {
+                @762 call mg1
+                @763 return
+            } @764
+            @765 return
+        } @766
+        @767 if ($迷宫传送 == 113) {
+            @768 DeleTaskLog($迷宫传送)
+            @769 if ($迷宫走法 == 1) {
+                @770 call mg12
+                @771 return
+            } @772
+            @773 if ($迷宫走法 == 2) {
+                @774 call mg1
+                @775 return
+            } @776
+            @777 if ($迷宫走法 == 3) {
+                @778 call mg1
+                @779 return
+            } @780
+            @781 return
+        } @782
+        @783 if ($迷宫传送 == 114) {
+            @784 DeleTaskLog($迷宫传送)
+            @785 if ($迷宫走法 == 1) {
+                @786 call mg1
+                @787 return
+            } @788
+            @789 if ($迷宫走法 == 2) {
+                @790 call mg1
+                @791 return
+            } @792
+            @793 if ($迷宫走法 == 3) {
+                @794 call mg1
+                @795 return
+            } @796
+            @797 return
+        } @798
+        @799 if ($迷宫传送 == 115) {
+            @800 DeleTaskLog($迷宫传送)
+            @801 if ($迷宫走法 == 1) {
+                @802 call mg1
+                @803 return
+            } @804
+            @805 if ($迷宫走法 == 2) {
+                @806 call mg1
+                @807 return
+            } @808
+            @809 if ($迷宫走法 == 3) {
+                @810 call mg12
+                @811 return
+            } @812
+            @813 return
+        } @814
+        @816 if ($迷宫传送 == 121) {
+            @817 DeleTaskLog($迷宫传送)
+            @818 if ($迷宫走法 == 1) {
+                @819 call mg11
+                @820 return
+            } @821
+            @822 if ($迷宫走法 == 2) {
+                @823 call mg11
+                @824 return
+            } @825
+            @826 if ($迷宫走法 == 3) {
+                @827 call mg2
+                @828 return
+            } @829
+            @830 return
+        } @831
+        @832 if ($迷宫传送 == 122) {
+            @833 DeleTaskLog($迷宫传送)
+            @834 if ($迷宫走法 == 1) {
+                @835 call mg2
+                @836 return
+            } @837
+            @838 if ($迷宫走法 == 2) {
+                @839 call mg2
+                @840 return
+            } @841
+            @842 if ($迷宫走法 == 3) {
+                @843 call mg13
+                @844 return
+            } @845
+            @846 return
+        } @847
+        @848 if ($迷宫传送 == 123) {
+            @849 DeleTaskLog($迷宫传送)
+            @850 if ($迷宫走法 == 1) {
+                @851 call mg2
+                @852 return
+            } @853
+            @854 if ($迷宫走法 == 2) {
+                @855 call mg2
+                @856 return
+            } @857
+            @858 if ($迷宫走法 == 3) {
+                @859 call mg2
+                @860 return
+            } @861
+            @862 return
+        } @863
+        @864 if ($迷宫传送 == 124) {
+            @865 DeleTaskLog($迷宫传送)
+            @866 if ($迷宫走法 == 1) {
+                @867 call mg2
+                @868 return
+            } @869
+            @870 if ($迷宫走法 == 2) {
+                @871 call mg13
+                @872 return
+            } @873
+            @874 if ($迷宫走法 == 3) {
+                @875 call mg11
+                @876 return
+            } @877
+            @878 return
+        } @879
+        @880 if ($迷宫传送 == 125) {
+            @881 DeleTaskLog($迷宫传送)
+            @882 if ($迷宫走法 == 1) {
+                @883 call mg13
+                @884 return
+            } @885
+            @886 if ($迷宫走法 == 2) {
+                @887 call mg2
+                @888 return
+            } @889
+            @890 if ($迷宫走法 == 3) {
+                @891 call mg2
+                @892 return
+            } @893
+            @894 return
+        } @895
+        @898 if ($迷宫传送 == 131) {
+            @899 DeleTaskLog($迷宫传送)
+            @900 if ($迷宫走法 == 1) {
+                @901 call mg14
+                @902 return
+            } @903
+            @904 if ($迷宫走法 == 2) {
+                @905 call mg3
+                @906 return
+            } @907
+            @908 if ($迷宫走法 == 3) {
+                @909 call mg3
+                @910 return
+            } @911
+            @912 return
+        } @913
+        @914 if ($迷宫传送 == 132) {
+            @915 DeleTaskLog($迷宫传送)
+            @916 if ($迷宫走法 == 1) {
+                @917 call mg3
+                @918 return
+            } @919
+            @920 if ($迷宫走法 == 2) {
+                @921 call mg3
+                @922 return
+            } @923
+            @924 if ($迷宫走法 == 3) {
+                @925 call mg3
+                @926 return
+            } @927
+            @928 return
+        } @929
+        @930 if ($迷宫传送 == 133) {
+            @931 DeleTaskLog($迷宫传送)
+            @932 if ($迷宫走法 == 1) {
+                @933 call mg12
+                @934 return
+            } @935
+            @936 if ($迷宫走法 == 2) {
+                @937 call mg12
+                @938 return
+            } @939
+            @940 if ($迷宫走法 == 3) {
+                @941 call mg3
+                @942 return
+            } @943
+            @944 return
+        } @945
+        @946 if ($迷宫传送 == 134) {
+            @947 DeleTaskLog($迷宫传送)
+            @948 if ($迷宫走法 == 1) {
+                @949 call mg3
+                @950 return
+            } @951
+            @952 if ($迷宫走法 == 2) {
+                @953 call mg3
+                @954 return
+            } @955
+            @956 if ($迷宫走法 == 3) {
+                @957 call mg14
+                @958 return
+            } @959
+            @960 return
+        } @961
+        @962 if ($迷宫传送 == 135) {
+            @963 DeleTaskLog($迷宫传送)
+            @964 if ($迷宫走法 == 1) {
+                @965 call mg3
+                @966 return
+            } @967
+            @968 if ($迷宫走法 == 2) {
+                @969 call mg14
+                @970 return
+            } @971
+            @972 if ($迷宫走法 == 3) {
+                @973 call mg12
+                @974 return
+            } @975
+            @976 return
+        } @977
+        @980 if ($迷宫传送 == 141) {
+            @981 DeleTaskLog($迷宫传送)
+            @982 if ($迷宫走法 == 1) {
+                @983 call mg4
+                @984 return
+            } @985
+            @986 if ($迷宫走法 == 2) {
+                @987 call mg4
+                @988 return
+            } @989
+            @990 if ($迷宫走法 == 3) {
+                @991 call mg4
+                @992 return
+            } @993
+            @994 return
+        } @995
+        @996 if ($迷宫传送 == 142) {
+            @997 DeleTaskLog($迷宫传送)
+            @998 if ($迷宫走法 == 1) {
+                @999 call mg4
+                @1000 return
+            } @1001
+            @1002 if ($迷宫走法 == 2) {
+                @1003 call mg15
+                @1004 return
+            } @1005
+            @1006 if ($迷宫走法 == 3) {
+                @1007 call mg13
+                @1008 return
+            } @1009
+            @1010 return
+        } @1011
+        @1012 if ($迷宫传送 == 143) {
+            @1013 DeleTaskLog($迷宫传送)
+            @1014 if ($迷宫走法 == 1) {
+                @1015 call mg14
+                @1016 return
+            } @1017
+            @1018 if ($迷宫走法 == 2) {
+                @1019 call mg14
+                @1020 return
+            } @1021
+            @1022 if ($迷宫走法 == 3) {
+                @1023 call mg15
+                @1024 return
+            } @1025
+            @1026 return
+        } @1027
+        @1028 if ($迷宫传送 == 144) {
+            @1029 DeleTaskLog($迷宫传送)
+            @1030 if ($迷宫走法 == 1) {
+                @1031 call mg15
+                @1032 return
+            } @1033
+            @1034 if ($迷宫走法 == 2) {
+                @1035 call mg13
+                @1036 return
+            } @1037
+            @1038 if ($迷宫走法 == 3) {
+                @1039 call mg13
+                @1040 return
+            } @1041
+            @1042 return
+        } @1043
+        @1044 if ($迷宫传送 == 145) {
+            @1045 DeleTaskLog($迷宫传送)
+            @1046 if ($迷宫走法 == 1) {
+                @1047 call mg13
+                @1048 return
+            } @1049
+            @1050 if ($迷宫走法 == 2) {
+                @1051 call mg13
+                @1052 return
+            } @1053
+            @1054 if ($迷宫走法 == 3) {
+                @1055 call mg4
+                @1056 return
+            } @1057
+            @1058 return
+        } @1059
+        @1063 if ($迷宫传送 == 151) {
+            @1064 DeleTaskLog($迷宫传送)
+            @1065 if ($迷宫走法 == 1) {
+                @1066 call mg5
+                @1067 return
+            } @1068
+            @1069 if ($迷宫走法 == 2) {
+                @1070 call mg5
+                @1071 return
+            } @1072
+            @1073 if ($迷宫走法 == 3) {
+                @1074 call mg5
+                @1075 return
+            } @1076
+            @1077 return
+        } @1078
+        @1079 if ($迷宫传送 == 152) {
+            @1080 DeleTaskLog($迷宫传送)
+            @1081 if ($迷宫走法 == 1) {
+                @1082 call mg5
+                @1083 return
+            } @1084
+            @1085 if ($迷宫走法 == 2) {
+                @1086 call mg16
+                @1087 return
+            } @1088
+            @1089 if ($迷宫走法 == 3) {
+                @1090 call mg14
+                @1091 return
+            } @1092
+            @1093 return
+        } @1094
+        @1095 if ($迷宫传送 == 153) {
+            @1096 DeleTaskLog($迷宫传送)
+            @1097 if ($迷宫走法 == 1) {
+                @1098 call mg5
+                @1099 return
+            } @1100
+            @1101 if ($迷宫走法 == 2) {
+                @1102 call mg5
+                @1103 return
+            } @1104
+            @1105 if ($迷宫走法 == 3) {
+                @1106 call mg16
+                @1107 return
+            } @1108
+            @1109 return
+        } @1110
+        @1111 if ($迷宫传送 == 154) {
+            @1112 DeleTaskLog($迷宫传送)
+            @1113 if ($迷宫走法 == 1) {
+                @1114 call mg16
+                @1115 return
+            } @1116
+            @1117 if ($迷宫走法 == 2) {
+                @1118 call mg5
+                @1119 return
+            } @1120
+            @1121 if ($迷宫走法 == 3) {
+                @1122 call mg5
+                @1123 return
+            } @1124
+            @1125 return
+        } @1126
+        @1127 if ($迷宫传送 == 155) {
+            @1128 DeleTaskLog($迷宫传送)
+            @1129 if ($迷宫走法 == 1) {
+                @1130 call mg14
+                @1131 return
+            } @1132
+            @1133 if ($迷宫走法 == 2) {
+                @1134 call mg14
+                @1135 return
+            } @1136
+            @1137 if ($迷宫走法 == 3) {
+                @1138 call mg5
+                @1139 return
+            } @1140
+            @1141 return
+        } @1142
+        @1145 if ($迷宫传送 == 161) {
+            @1146 DeleTaskLog($迷宫传送)
+            @1147 if ($迷宫走法 == 1) {
+                @1148 call mg17
+                @1149 return
+            } @1150
+            @1151 if ($迷宫走法 == 2) {
+                @1152 call mg6
+                @1153 return
+            } @1154
+            @1155 if ($迷宫走法 == 3) {
+                @1156 call mg6
+                @1157 return
+            } @1158
+            @1159 return
+        } @1160
+        @1161 if ($迷宫传送 == 162) {
+            @1162 DeleTaskLog($迷宫传送)
+            @1163 if ($迷宫走法 == 1) {
+                @1164 call mg6
+                @1165 return
+            } @1166
+            @1167 if ($迷宫走法 == 2) {
+                @1168 call mg6
+                @1169 return
+            } @1170
+            @1171 if ($迷宫走法 == 3) {
+                @1172 call mg6
+                @1173 return
+            } @1174
+            @1175 return
+        } @1176
+        @1177 if ($迷宫传送 == 163) {
+            @1178 DeleTaskLog($迷宫传送)
+            @1179 if ($迷宫走法 == 1) {
+                @1180 call mg15
+                @1181 return
+            } @1182
+            @1183 if ($迷宫走法 == 2) {
+                @1184 call mg15
+                @1185 return
+            } @1186
+            @1187 if ($迷宫走法 == 3) {
+                @1188 call mg6
+                @1189 return
+            } @1190
+            @1191 return
+        } @1192
+        @1193 if ($迷宫传送 == 164) {
+            @1194 DeleTaskLog($迷宫传送)
+            @1195 if ($迷宫走法 == 1) {
+                @1196 call mg6
+                @1197 return
+            } @1198
+            @1199 if ($迷宫走法 == 2) {
+                @1200 call mg6
+                @1201 return
+            } @1202
+            @1203 if ($迷宫走法 == 3) {
+                @1204 call mg17
+                @1205 return
+            } @1206
+            @1207 return
+        } @1208
+        @1209 if ($迷宫传送 == 165) {
+            @1210 DeleTaskLog($迷宫传送)
+            @1211 if ($迷宫走法 == 1) {
+                @1212 call mg6
+                @1213 return
+            } @1214
+            @1215 if ($迷宫走法 == 2) {
+                @1216 call mg17
+                @1217 return
+            } @1218
+            @1219 if ($迷宫走法 == 3) {
+                @1220 call mg15
+                @1221 return
+            } @1222
+            @1223 return
+        } @1224
+        @1227 if ($迷宫传送 == 171) {
+            @1228 DeleTaskLog($迷宫传送)
+            @1229 if ($迷宫走法 == 1) {
+                @1230 call mg7
+                @1231 return
+            } @1232
+            @1233 if ($迷宫走法 == 2) {
+                @1234 call mg7
+                @1235 return
+            } @1236
+            @1237 if ($迷宫走法 == 3) {
+                @1238 call mg18
+                @1239 return
+            } @1240
+            @1241 return
+        } @1242
+        @1243 if ($迷宫传送 == 172) {
+            @1244 DeleTaskLog($迷宫传送)
+            @1245 if ($迷宫走法 == 1) {
+                @1246 call mg18
+                @1247 return
+            } @1248
+            @1249 if ($迷宫走法 == 2) {
+                @1250 call mg7
+                @1251 return
+            } @1252
+            @1253 if ($迷宫走法 == 3) {
+                @1254 call mg7
+                @1255 return
+            } @1256
+            @1257 return
+        } @1258
+        @1259 if ($迷宫传送 == 173) {
+            @1260 DeleTaskLog($迷宫传送)
+            @1261 if ($迷宫走法 == 1) {
+                @1262 call mg7
+                @1263 return
+            } @1264
+            @1265 if ($迷宫走法 == 2) {
+                @1266 call mg18
+                @1267 return
+            } @1268
+            @1269 if ($迷宫走法 == 3) {
+                @1270 call mg16
+                @1271 return
+            } @1272
+            @1273 return
+        } @1274
+        @1275 if ($迷宫传送 == 174) {
+            @1276 DeleTaskLog($迷宫传送)
+            @1277 if ($迷宫走法 == 1) {
+                @1278 call mg16
+                @1279 return
+            } @1280
+            @1281 if ($迷宫走法 == 2) {
+                @1282 call mg16
+                @1283 return
+            } @1284
+            @1285 if ($迷宫走法 == 3) {
+                @1286 call mg7
+                @1287 return
+            } @1288
+            @1289 return
+        } @1290
+        @1291 if ($迷宫传送 == 175) {
+            @1292 DeleTaskLog($迷宫传送)
+            @1293 if ($迷宫走法 == 1) {
+                @1294 call mg7
+                @1295 return
+            } @1296
+            @1297 if ($迷宫走法 == 2) {
+                @1298 call mg7
+                @1299 return
+            } @1300
+            @1301 if ($迷宫走法 == 3) {
+                @1302 call mg7
+                @1303 return
+            } @1304
+            @1305 return
+        } @1306
+        @1310 if ($迷宫传送 == 181) {
+            @1311 DeleTaskLog($迷宫传送)
+            @1312 if ($迷宫走法 == 1) {
+                @1313 call mg8
+                @1314 return
+            } @1315
+            @1316 if ($迷宫走法 == 2) {
+                @1317 call mg8
+                @1318 return
+            } @1319
+            @1320 if ($迷宫走法 == 3) {
+                @1321 call mg19
+                @1322 return
+            } @1323
+            @1324 return
+        } @1325
+        @1326 if ($迷宫传送 == 182) {
+            @1327 DeleTaskLog($迷宫传送)
+            @1328 if ($迷宫走法 == 1) {
+                @1329 call mg19
+                @1330 return
+            } @1331
+            @1332 if ($迷宫走法 == 2) {
+                @1333 call mg8
+                @1334 return
+            } @1335
+            @1336 if ($迷宫走法 == 3) {
+                @1337 call mg8
+                @1338 return
+            } @1339
+            @1340 return
+        } @1341
+        @1342 if ($迷宫传送 == 183) {
+            @1343 DeleTaskLog($迷宫传送)
+            @1344 if ($迷宫走法 == 1) {
+                @1345 call mg8
+                @1346 return
+            } @1347
+            @1348 if ($迷宫走法 == 2) {
+                @1349 call mg19
+                @1350 return
+            } @1351
+            @1352 if ($迷宫走法 == 3) {
+                @1353 call mg17
+                @1354 return
+            } @1355
+            @1356 return
+        } @1357
+        @1358 if ($迷宫传送 == 184) {
+            @1359 DeleTaskLog($迷宫传送)
+            @1360 if ($迷宫走法 == 1) {
+                @1361 call mg17
+                @1362 return
+            } @1363
+            @1364 if ($迷宫走法 == 2) {
+                @1365 call mg17
+                @1366 return
+            } @1367
+            @1368 if ($迷宫走法 == 3) {
+                @1369 call mg8
+                @1370 return
+            } @1371
+            @1372 return
+        } @1373
+        @1374 if ($迷宫传送 == 185) {
+            @1375 DeleTaskLog($迷宫传送)
+            @1376 if ($迷宫走法 == 1) {
+                @1377 call mg8
+                @1378 return
+            } @1379
+            @1380 if ($迷宫走法 == 2) {
+                @1381 call mg8
+                @1382 return
+            } @1383
+            @1384 if ($迷宫走法 == 3) {
+                @1385 call mg8
+                @1386 return
+            } @1387
+            @1388 return
+        } @1389
+    } @1391
+    @1394 proc mg1 {
+        @1395 SpcInTrap($In)
+        @1396 if ($In == 0) {
+            @1397 return
+        } @1398
+        @1400 LoadMap("\\Map\\华中\\天乾.map")
+        @1401 call mgd
+    } @1402
+    @1405 proc mg2 {
+        @1406 SpcInTrap($In)
+        @1407 if ($In == 0) {
+            @1408 return
+        } @1409
+        @1411 LoadMap("\\Map\\华中\\天坤.map")
+        @1412 call mgd
+    } @1413
+    @1417 proc mg3 {
+        @1418 SpcInTrap($In)
+        @1419 if ($In == 0) {
+            @1420 return
+        } @1421
+        @1423 LoadMap("\\Map\\华中\\天震.map")
+        @1424 call mgd
+    } @1425
+    @1429 proc mg4 {
+        @1430 SpcInTrap($In)
+        @1431 if ($In == 0) {
+            @1432 return
+        } @1433
+        @1435 LoadMap("\\Map\\华中\\天巽.map")
+        @1436 call mgd
+    } @1437
+    @1441 proc mg5 {
+        @1442 SpcInTrap($In)
+        @1443 if ($In == 0) {
+            @1444 return
+        } @1445
+        @1447 LoadMap("\\Map\\华中\\天离.map")
+        @1448 call mgd
+    } @1449
+    @1453 proc mg6 {
+        @1454 SpcInTrap($In)
+        @1455 if ($In == 0) {
+            @1456 return
+        } @1457
+        @1459 LoadMap("\\Map\\华中\\天坎.map")
+        @1460 call mgd
+    } @1461
+    @1465 proc mg7 {
+        @1466 SpcInTrap($In)
+        @1467 if ($In == 0) {
+            @1468 return
+        } @1469
+        @1471 LoadMap("\\Map\\华中\\天艮.map")
+        @1472 call mgd
+    } @1473
+    @1477 proc mg8 {
+        @1478 SpcInTrap($In)
+        @1479 if ($In == 0) {
+            @1480 return
+        } @1481
+        @1483 LoadMap("\\Map\\华中\\天兑.map")
+        @1484 call mgd
+    } @1485
+    @1488 proc mg11 {
+        @1489 SpcInTrap($In)
+        @1490 if ($In == 0) {
+            @1491 return
+        } @1492
+        @1494 LoadMap("\\Map\\华中\\地离.map")
+        @1495 call mgd
+    } @1496
+    @1499 proc mg12 {
+        @1500 SpcInTrap($In)
+        @1501 if ($In == 0) {
+            @1502 return
+        } @1503
+        @1505 LoadMap("\\Map\\华中\\地坎.map")
+        @1506 call mgd
+    } @1507
+    @1510 proc mg13 {
+        @1511 SpcInTrap($In)
+        @1512 if ($In == 0) {
+            @1513 return
+        } @1514
+        @1516 LoadMap("\\Map\\华中\\地震.map")
+        @1517 call mgd
+    } @1518
+    @1521 proc mg14 {
+        @1522 SpcInTrap($In)
+        @1523 if ($In == 0) {
+            @1524 return
+        } @1525
+        @1527 LoadMap("\\Map\\华中\\地兑.map")
+        @1528 call mgd
+    } @1529
+    @1532 proc mg15 {
+        @1533 SpcInTrap($In)
+        @1534 if ($In == 0) {
+            @1535 return
+        } @1536
+        @1538 LoadMap("\\Map\\华中\\地乾.map")
+        @1539 call mgd
+    } @1540
+    @1543 proc mg16 {
+        @1544 SpcInTrap($In)
+        @1545 if ($In == 0) {
+            @1546 return
+        } @1547
+        @1549 LoadMap("\\Map\\华中\\地巽.map")
+        @1550 call mgd
+    } @1551
+    @1554 proc mg17 {
+        @1555 SpcInTrap($In)
+        @1556 if ($In == 0) {
+            @1557 return
+        } @1558
+        @1560 LoadMap("\\Map\\华中\\地坤.map")
+        @1561 call mgd
+    } @1562
+    @1565 proc mg18 {
+        @1566 SpcInTrap($In)
+        @1567 if ($In == 0) {
+            @1568 return
+        } @1569
+        @1571 LoadMap("\\Map\\华中\\地艮.map")
+        @1572 call mgd
+    } @1573
+    @1576 proc mg19 {
+        @1577 SpcInTrap($In)
+        @1578 if ($In == 0) {
+            @1579 return
+        } @1580
+        @1582 LoadMap("\\Map\\华中\\伏羲殿.map")
+        @1583 if ($迷宫出怪 == 0) {
+            @1584 AddMapNpc("伏羲殿", "深渊鬼魅", 1)
+            @1585 let $迷宫出怪 = 1
+            @1586 SendMsgToWorld("『%s』第一个进入伏羲殿，伏羲殿出现深渊鬼魅。")
+        } @1587
+        @1588 Stand(1461, 1202, 5)
+        @1589 FadeIn()
+    } @1590
+    @1593 proc mg20 {
+        @1594 GetMapNpc("伏羲殿", "深渊鬼魅", $N)
+        @1595 if ($N >= 1) {
+            @1596 SendMsgToSpc("殿中还有深渊鬼魅没被杀死！")
+            @1597 return
+        } @1598
+        @1600 SpcInTrap($In)
+        @1601 if ($In == 0) {
+            @1602 return
+        } @1603
+        @1605 Random($r, 3)
+        @1606 if ($r == 1) {
+            @1607 LoadMap("\\Map\\华中\\天艮.map")
+            @1608 Stand(2103, 454, 5)
+            @1609 FadeIn()
+            @1610 return
+        } @1611
+        @1612 if ($r == 2) {
+            @1613 LoadMap("\\Map\\华中\\地乾.map")
+            @1614 Stand(2103, 454, 5)
+            @1615 FadeIn()
+            @1616 return
+        } @1617
+        @1618 if ($r == 3) {
+            @1619 LoadMap("\\Map\\华中\\文王殿.map")
+            @1620 if ($迷宫出怪 == 1) {
+                @1621 AddMapNpc("文王殿", "迷宫金宝箱", 1)
+                @1622 AddMapNpc("文王殿", "迷宫银宝箱", 1)
+                @1623 AddMapNpc("文王殿", "迷宫铜宝箱", 1)
+                @1624 SendMsgToWorld("『%s』第一个进入文王殿，伏羲殿出现迷宫金宝箱、银宝箱及铜宝箱。")
+                @1625 let $迷宫出怪 = 2
+            } @1626
+            @1627 Stand(1461, 1202, 5)
+            @1628 FadeIn()
+            @1629 return
+        } @1630
+    } @1632
+    @1635 proc mghzc {
+        @1636 LoadMap("\\Map\\华东\\杭州城.map")
+        @1637 Stand(7094, 7366, 5)
+        @1638 FadeIn()
+    } @1639
+    @1641 proc mgd {
+        @1642 Stand(1878, 1015, 5)
+        @1643 FadeIn()
+    } @1644
+}

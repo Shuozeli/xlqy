@@ -1,0 +1,21 @@
+// Migrated from task\活动\战魔士兵.txt
+#[source(path = "Usr/GameServer/Task/活动/战魔士兵.txt", sha256 = "daa83d89d3edf94bb3b81e8b370a7ef144718b7fede9f63bc553dd7af42fd4b6", bytes = 352, encoding = "utf-8-sig")]
+script server "task\\活动\\战魔士兵.txt" vpath "\\Task\\活动\\战魔士兵.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week < 5) {
+            @5 SendMsgToSpc("活动时间还没开始或已经结束")
+            @6 return
+        } @7
+        @9 CheckTime("22:00", "23:00", $TS)
+        @10 if ($TS == 0) {
+            @11 SendMsgToSpc("活动时间还没开始或已经结束")
+            @12 return
+        } @13
+        @15 if ($战魔士兵 == 1) {
+            @16 DelTaskLog($战魔士兵)
+            @17 SetItemDate(0)
+            @18 GiveItem("魔魄", 1, 0)
+        } @19
+    } @21
+}

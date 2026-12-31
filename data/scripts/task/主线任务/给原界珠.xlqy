@@ -1,0 +1,17 @@
+// Migrated from task\主线任务\给原界珠.txt
+#[source(path = "Usr/GameServer/Task/主线任务/给原界珠.txt", sha256 = "6d289b3b1284f5c56a4ab6d28def66e313d3cef9d0a6249d707fb0c6a120d093", bytes = 218, encoding = "utf-8-sig")]
+script server "task\\主线任务\\给原界珠.txt" vpath "\\Task\\主线任务\\给原界珠.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 20) {
+            @5 return
+        } @6
+        @8 GetTaskLog($魔种初踪)
+        @9 if ($魔种初踪 == 0) {
+            @10 GiveItem("原界珠", 1)
+            @11 SetTaskVar($魔种初踪, 2)
+            @12 SetTaskLog($魔种初踪, 1)
+            @13 return
+        } @14
+    } @15
+}

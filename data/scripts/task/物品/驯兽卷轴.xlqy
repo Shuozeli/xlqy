@@ -1,0 +1,28 @@
+// Migrated from task\物品\驯兽卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/驯兽卷轴.txt", sha256 = "e8eb05ede7c7d93862fab3ca9b0fd3479241b34ae05382e827cecd794f04df70", bytes = 475, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("驯兽卷轴") id "task\\物品\\驯兽卷轴.txt" vpath "\\Task\\物品\\驯兽卷轴.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K != 8) {
+            @12 SendMsgToSpc("生活技能栏物品不能使用训兽卷轴。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetPetFaith($F)
+        @18 if ($F >= 220) {
+            @19 SendMsgToSpc("你的宠物忠诚度已经达到上限无需驯化")
+            @20 UseItem(0)
+            @21 return
+        } @22
+        @24 SetPetFaith(220)
+        @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @26 UseItem(1)
+    } @27
+}

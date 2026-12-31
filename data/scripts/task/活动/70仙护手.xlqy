@@ -1,0 +1,43 @@
+// Migrated from task\活动\70仙护手.txt
+#[source(path = "Usr/GameServer/Task/活动/70仙护手.txt", sha256 = "685c2370be8e4e949934d09d948ce7da330941f2659ab8b94e2928759ed93758", bytes = 829, encoding = "utf-8-sig")]
+script server "task\\活动\\70仙护手.txt" vpath "\\Task\\活动\\70仙护手.txt" {
+    @1 proc Main {
+        @2 GetItem("70级仙器碎片", 6, $sqsp)
+        @3 if ($sqsp < 6) {
+            @4 return
+        } @5
+        @6 MsgLog("仙器活动", "用6个仙器碎片合成了1个70级仙器护手")
+        @7 SendMsgToWorld("恭喜『%s』用6个仙器碎片合成了1个70级仙器护手。")
+        @8 DelTaskLog($70仙护手)
+        @9 TakeItem("70级仙器碎片", 6)
+        @10 GetProfession($职业)
+        @11 GetSex($S)
+        @12 if ($职业 == 0) {
+            @13 if ($S == 0) {
+                @14 GiveTaskItem("避寒护腕", 3, 0, 458783, 1)
+            } @15
+            @17 if ($S == 1) {
+                @18 GiveTaskItem("驳雾手镯", 3, 0, 458783, 1)
+            } @19
+            @20 return
+        } @21
+        @23 if ($职业 == 1) {
+            @24 if ($S == 0) {
+                @25 GiveTaskItem("烈焰护手", 3, 0, 458783, 1)
+            } @26
+            @28 if ($S == 1) {
+                @29 GiveTaskItem("羞月手镯", 3, 0, 458783, 1)
+            } @30
+            @31 return
+        } @32
+        @34 if ($职业 == 2) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("夺命护腕", 3, 0, 458783, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("思雨手镯", 3, 0, 458783, 1)
+            } @41
+            @42 return
+        } @43
+    } @44
+}

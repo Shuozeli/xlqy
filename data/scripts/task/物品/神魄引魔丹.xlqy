@@ -1,0 +1,109 @@
+// Migrated from task\物品\神魄引魔丹.txt
+#[source(path = "Usr/GameServer/Task/物品/神魄引魔丹.txt", sha256 = "94aae6bc5631e14190c2082eb76c65cead36adacbbe2b6be72b1e779bba8bc80", bytes = 1882, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("神魄引魔丹") id "task\\物品\\神魄引魔丹.txt" vpath "\\Task\\物品\\神魄引魔丹.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 70) {
+            @4 UseItem(0)
+            @5 return
+        } @6
+        @8 GetClassLevel($cl)
+        @9 if ($cl != 1) {
+            @10 UseItem(0)
+            @11 return
+        } @12
+        @14 GetClassType($ct)
+        @15 if ($ct @raw("$$ct") == 1) {
+            @16 UseItem(0)
+            @17 call A
+            @18 return
+        } @19
+        @20 if ($ct == 2) {
+            @21 call B
+            @22 return
+        } @23
+        @25 SendMsgToSpc("只有特定情况下才能使用")
+        @26 UseItem(0)
+    } @27
+    @29 proc A {
+        @30 GetTaskLog($羽化飞升)
+        @31 if ($羽化飞升 == 5) {
+            @32 GetKillNum($断狱无常)
+            @33 GetKillNum($血腥冥鬼)
+            @34 GetKillNum($炼狱魔神)
+            @35 if ($断狱无常 < 1) {
+                @36 DeleteNpc("断狱无常")
+                @37 DeleteNpc("血腥冥鬼")
+                @38 DeleteNpc("炼狱魔神")
+                @39 AddNpc("炼狱魔神")
+                @40 AddNpc("血腥冥鬼")
+                @41 AddNpc("断狱无常")
+                @42 UseItem(1)
+                @43 return
+            } @44
+            @45 if ($血腥冥鬼 < 1) {
+                @46 DeleteNpc("断狱无常")
+                @47 DeleteNpc("血腥冥鬼")
+                @48 DeleteNpc("炼狱魔神")
+                @49 AddNpc("炼狱魔神")
+                @50 AddNpc("血腥冥鬼")
+                @51 AddNpc("断狱无常")
+                @52 UseItem(1)
+                @53 return
+            } @54
+            @55 if ($炼狱魔神 < 1) {
+                @56 DeleteNpc("断狱无常")
+                @57 DeleteNpc("血腥冥鬼")
+                @58 DeleteNpc("炼狱魔神")
+                @59 AddNpc("炼狱魔神")
+                @60 AddNpc("血腥冥鬼")
+                @61 AddNpc("断狱无常")
+                @62 UseItem(1)
+                @63 return
+            } @64
+            @65 UseItem(0)
+            @66 return
+        } @67
+    } @68
+    @70 proc B {
+        @71 GetTaskLog($百炼真魔)
+        @72 if ($百炼真魔 == 5) {
+            @73 GetKillNum($断狱无常)
+            @74 GetKillNum($血腥冥鬼)
+            @75 GetKillNum($炼狱魔神)
+            @76 if ($断狱无常 < 1) {
+                @77 DeleteNpc("断狱无常")
+                @78 DeleteNpc("血腥冥鬼")
+                @79 DeleteNpc("炼狱魔神")
+                @80 AddNpc("炼狱魔神")
+                @81 AddNpc("血腥冥鬼")
+                @82 AddNpc("断狱无常")
+                @83 UseItem(1)
+                @84 return
+            } @85
+            @86 if ($血腥冥鬼 < 1) {
+                @87 DeleteNpc("断狱无常")
+                @88 DeleteNpc("血腥冥鬼")
+                @89 DeleteNpc("炼狱魔神")
+                @90 AddNpc("炼狱魔神")
+                @91 AddNpc("血腥冥鬼")
+                @92 AddNpc("断狱无常")
+                @93 UseItem(1)
+                @94 return
+            } @95
+            @96 if ($炼狱魔神 < 1) {
+                @97 DeleteNpc("断狱无常")
+                @98 DeleteNpc("血腥冥鬼")
+                @99 DeleteNpc("炼狱魔神")
+                @100 AddNpc("炼狱魔神")
+                @101 AddNpc("血腥冥鬼")
+                @102 AddNpc("断狱无常")
+                @103 UseItem(1)
+                @104 return
+            } @105
+            @106 UseItem(0)
+            @107 return
+        } @108
+    } @109
+}

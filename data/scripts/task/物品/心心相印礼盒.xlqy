@@ -1,0 +1,266 @@
+// Migrated from task\物品\心心相印礼盒.txt
+#[source(path = "Usr/GameServer/Task/物品/心心相印礼盒.txt", sha256 = "a98e3860ebcc1ecce0b98096884e4d5c0e3eed23238b94c0b6f7721d5be5aa5e", bytes = 6131, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("心心相印礼盒") id "task\\物品\\心心相印礼盒.txt" vpath "\\Task\\物品\\心心相印礼盒.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 Random($R, 3)
+        @4 if ($R == 1) {
+            @5 AddEffect("\\Skill\\效果\\烟花\\002.txt")
+        } @6
+        @7 if ($R == 2) {
+            @8 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+        } @9
+        @10 if ($R == 3) {
+            @11 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @12
+        @14 Random($R, 3)
+        @15 if ($R == 1) {
+            @16 AddEffect("\\Skill\\效果\\结婚\\006.txt")
+        } @17
+        @18 if ($R == 2) {
+            @19 AddEffect("\\Skill\\效果\\结婚\\005.txt")
+        } @20
+        @21 if ($R == 3) {
+            @22 AddEffect("\\Skill\\效果\\结婚\\007.txt")
+        } @23
+        @25 Random($R, 3)
+        @26 if ($R == 1) {
+            @27 AddEffect("\\Skill\\效果\\烟花\\001.txt")
+        } @28
+        @29 if ($R == 2) {
+            @30 AddEffect("\\Skill\\效果\\烟花\\003.txt")
+        } @31
+        @32 if ($R == 3) {
+            @33 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+        } @34
+        @36 call qh
+        @38 Random($R, 3)
+        @39 if ($R == 1) {
+            @40 call A
+            @41 return
+        } @42
+        @44 if ($R == 2) {
+            @45 call B
+            @46 return
+        } @47
+        @49 if ($R == 3) {
+            @50 call C
+            @51 return
+        } @52
+    } @53
+    @55 proc qh {
+        @56 Random($R, 16)
+        @57 if ($R == 1) {
+            @58 SendMsgToWorld("『%s』对他的情侣说“我将把你紧紧地搂在怀里,吻你亿万次”")
+            @59 return
+        } @60
+        @61 if ($R == 2) {
+            @62 SendMsgToWorld("『%s』对他的情侣说“爱你时,觉得地面都在移动”")
+            @63 return
+        } @64
+        @65 if ($R == 3) {
+            @66 SendMsgToWorld("『%s』对他的情侣说“我就像你送的巧克力,在你的口中被溶化”")
+            @67 return
+        } @68
+        @69 if ($R == 4) {
+            @70 SendMsgToWorld("『%s』对他的情侣说“我愿意一生守在你的身边,冬天做你的棉被,夏天做你的电风扇”")
+            @71 return
+        } @72
+        @73 if ($R == 5) {
+            @74 SendMsgToWorld("『%s』对他的情侣说“我要照顾你一生一世”")
+            @75 return
+        } @76
+        @77 if ($R == 6) {
+            @78 SendMsgToWorld("『%s』对他的情侣说“山无棱,天地合,怎能与君绝”")
+            @79 return
+        } @80
+        @81 if ($R == 7) {
+            @82 SendMsgToWorld("『%s』对他的情侣说“五十年后，我一定还是像现在这样爱你”")
+            @83 return
+        } @84
+        @85 if ($R == 8) {
+            @86 SendMsgToWorld("『%s』对他的情侣说“我不要短暂的温存,只要你一世的陪伴”")
+            @87 return
+        } @88
+        @89 if ($R == 9) {
+            @90 SendMsgToWorld("『%s』对他的情侣说“请你当我手心里的宝”")
+            @91 return
+        } @92
+        @93 if ($R == 10) {
+            @94 SendMsgToWorld("『%s』对他的情侣说“我想要和你一起慢慢变老”")
+            @95 return
+        } @96
+        @97 if ($R == 11) {
+            @98 SendMsgToWorld("『%s』对他的情侣说“你出现后，我才知道有人爱是那么美好”")
+            @99 return
+        } @100
+        @101 if ($R == 12) {
+            @102 SendMsgToWorld("『%s』对他的情侣说“如果这一生我们爱不够，来世必能长久”")
+            @103 return
+        } @104
+        @105 if ($R == 13) {
+            @106 SendMsgToWorld("『%s』对他的情侣说“因为不能没有你，所以我会更珍惜”")
+            @107 return
+        } @108
+        @109 if ($R == 14) {
+            @110 SendMsgToWorld("『%s』对他的情侣说“对你，我已经无条件投降了，你就签下爱情合约吧”")
+            @111 return
+        } @112
+        @113 if ($R == 15) {
+            @114 SendMsgToWorld("『%s』对他的情侣说“这一生我只牵你的手，因为今生有你早已足够”")
+            @115 return
+        } @116
+        @117 if ($R == 16) {
+            @118 SendMsgToWorld("『%s』对他的情侣说“你是我一生的新娘”")
+            @119 return
+        } @120
+    } @122
+    @125 proc A {
+        @126 Random($R, 100)
+        @127 if ($R == 1) {
+            @128 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得100万经验")
+            @129 AddExp(1000000)
+            @130 MsgLog("元宵", "100万经验")
+            @131 return
+        } @132
+        @133 Random($R, 50)
+        @134 if ($R == 1) {
+            @135 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得50万经验")
+            @136 AddExp(500000)
+            @137 MsgLog("元宵", "50万经验")
+            @138 return
+        } @139
+        @140 Random($R, 20)
+        @141 if ($R == 1) {
+            @142 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得20万经验奖励")
+            @143 AddExp(200000)
+            @144 MsgLog("元宵", "20万经验")
+            @145 return
+        } @146
+        @147 Random($R, 10)
+        @148 if ($R == 1) {
+            @149 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得10万经验奖励")
+            @150 AddExp(100000)
+            @151 MsgLog("元宵", "10万经验")
+            @152 return
+        } @153
+        @154 Random($R, 8)
+        @155 if ($R == 1) {
+            @156 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得8万经验")
+            @157 AddExp(80000)
+            @158 return
+        } @159
+        @160 Random($R, 6)
+        @161 if ($R == 1) {
+            @162 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得6万经验")
+            @163 AddExp(60000)
+            @164 return
+        } @165
+        @166 Random($R, 5)
+        @167 if ($R == 1) {
+            @168 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得5万经验")
+            @169 AddExp(50000)
+            @170 return
+        } @171
+        @172 Random($R, 3)
+        @173 if ($R == 1) {
+            @174 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得3万经验")
+            @175 AddExp(30000)
+            @176 return
+        } @177
+        @178 Random($R, 2)
+        @179 if ($R == 1) {
+            @180 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得2万经验")
+            @181 AddExp(20000)
+            @182 return
+        } @183
+        @184 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得1万经验")
+        @185 AddExp(10000)
+    } @187
+    @190 proc B {
+        @191 Random($R, 80)
+        @192 if ($R == 5) {
+            @193 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得10万元神")
+            @194 AddNumen(100000)
+            @195 MsgLog("元宵", "10万元神")
+            @196 return
+        } @197
+        @198 Random($R, 50)
+        @199 if ($R == 11) {
+            @200 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得5万元神")
+            @201 AddNumen(50000)
+            @202 MsgLog("元宵", "5万元神")
+            @203 return
+        } @204
+        @205 Random($R, 20)
+        @206 if ($R == 13) {
+            @207 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得2万元神奖励")
+            @208 AddNumen(20000)
+            @209 MsgLog("元宵", "2万元神")
+            @210 return
+        } @211
+        @212 Random($R, 10)
+        @213 if ($R == 3) {
+            @214 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得1万元神奖励")
+            @215 AddNumen(10000)
+            @216 MsgLog("元宵", "1万元神")
+            @217 return
+        } @218
+        @219 Random($R, 5)
+        @220 if ($R == 1) {
+            @221 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得5000元神")
+            @222 AddNumen(5000)
+            @223 return
+        } @224
+        @225 Random($R, 3)
+        @226 if ($R == 1) {
+            @227 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得3000元神")
+            @228 AddNumen(3000)
+            @229 return
+        } @230
+        @231 SendMsgToWorld("恭喜『%s』打开心心相印礼盒，获得1000元神")
+        @232 AddNumen(1000)
+    } @233
+    @236 proc C {
+        @237 Random($R, 20)
+        @238 if ($R == 1) {
+            @239 SendMsgToWorld("恭喜『%s』获得10000仙币奖励。")
+            @240 GiveGold(10000)
+            @241 return
+        } @242
+        @243 Random($R, 8)
+        @244 if ($R == 1) {
+            @245 SendMsgToWorld("恭喜『%s』获得8888仙币奖励。")
+            @246 GiveGold(8888)
+            @247 return
+        } @248
+        @249 Random($R, 6)
+        @250 if ($R == 1) {
+            @251 SendMsgToWorld("恭喜『%s』获得6666仙币奖励。")
+            @252 GiveGold(6666)
+            @253 return
+        } @254
+        @255 Random($R, 5)
+        @256 if ($R == 1) {
+            @257 GiveGold(5000)
+            @258 return
+        } @259
+        @260 Random($R, 4)
+        @261 if ($R == 1) {
+            @262 GiveGold(4000)
+            @263 return
+        } @264
+        @265 Random($R, 3)
+        @266 if ($R == 1) {
+            @267 GiveGold(3000)
+            @268 return
+        } @269
+        @270 Random($R, 2)
+        @271 if ($R == 1) {
+            @272 GiveGold(2000)
+            @273 return
+        } @274
+        @275 GiveGold(1000)
+    } @276
+}

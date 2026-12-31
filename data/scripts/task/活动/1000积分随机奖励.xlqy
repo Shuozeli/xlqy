@@ -1,0 +1,252 @@
+// Migrated from task\活动\1000积分随机奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/1000积分随机奖励.txt", sha256 = "6d1d01d5a3c834edd552781b74612e7377a60479e5a25add20f82d716c078cda", bytes = 5338, encoding = "utf-8-sig")]
+script server "task\\活动\\1000积分随机奖励.txt" vpath "\\Task\\活动\\1000积分随机奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($1000积分随机奖励)
+        @3 GetPoint($tmp)
+        @4 if ($tmp < 1000) {
+            @5 SendMsgToSpc("您的积分不足1000点")
+            @6 return
+        } @7
+        @8 AddPoint(-1000)
+        @10 Random($r, 100)
+        @11 if ($r == 2) {
+            @12 Random(raw("$s == 3"))
+            @13 if ($s == 1) {
+                @14 call A
+                @15 return
+            } @16
+        } @17
+        @19 Random($r, 50)
+        @20 if ($r == 3) {
+            @21 Random($s, 3)
+            @22 if ($s == 1) {
+                @23 call B
+                @24 return
+            } @25
+            @26 if ($s == 1) {
+                @27 call C
+                @28 return
+            } @29
+            @30 if ($s == 1) {
+                @31 call G
+                @32 return
+            } @33
+        } @34
+        @36 if ($r == 6) {
+            @37 Random($s, 3)
+            @38 if ($s == 1) {
+                @39 call JQ
+                @40 return
+            } @41
+        } @42
+        @43 Random($r, 30)
+        @44 if ($r == 2) {
+            @45 call D
+        } @46
+        @48 Random($r, 2)
+        @49 if ($r == 1) {
+            @50 call H
+            @51 return
+        } @52
+        @53 if ($r == 2) {
+            @54 call I
+            @55 return
+        } @56
+    } @58
+    @70 proc H {
+        @71 Random($s, 20)
+        @72 if ($s == 2) {
+            @73 MsgLog("积分兑换活动", "100万经验")
+            @74 SendMsgToWorld("恭喜『%s』积分兑换获得100万经验")
+            @75 AddExp(1000000)
+            @76 return
+        } @77
+        @78 Random($s, 3)
+        @79 if ($s == 2) {
+            @80 MsgLog("积分兑换活动", "10万经验")
+            @81 SendMsgToWorld("恭喜『%s』积分兑换获得10万经验")
+            @82 AddExp(100000)
+            @83 return
+        } @84
+        @85 AddExp(80000)
+    } @86
+    @89 proc I {
+        @90 Random($s, 20)
+        @91 if ($s == 2) {
+            @92 MsgLog("积分兑换活动", "10万元神")
+            @93 SendMsgToWorld("恭喜『%s』积分兑换获得10万元神")
+            @94 AddNumen(100000)
+            @95 return
+        } @96
+        @97 Random($s, 3)
+        @98 if ($s == 2) {
+            @99 MsgLog("积分兑换活动", "1万元神")
+            @100 SendMsgToWorld("恭喜『%s』积分兑换获得1万元神")
+            @101 AddNumen(10000)
+            @102 return
+        } @103
+        @104 AddNumen(8000)
+    } @105
+    @108 proc G {
+        @109 Random($s, 4)
+        @110 if ($s == 1) {
+            @111 AddFame(1)
+            @112 return
+        } @113
+        @114 if ($s == 2) {
+            @115 MsgLog("积分兑换活动", "5声望")
+            @116 SendMsgToWorld("恭喜『%s』1000积分兑换获得5声望")
+            @117 AddFame(5)
+            @118 return
+        } @119
+        @120 if ($s == 3) {
+            @121 MsgLog("积分兑换活动", "10声望")
+            @122 SendMsgToWorld("恭喜『%s』1000积分兑换获得10声望")
+            @123 AddFame(10)
+            @124 return
+        } @125
+        @126 if ($s == 4) {
+            @127 MsgLog("积分兑换活动", "20声望")
+            @128 SendMsgToWorld("恭喜『%s』1000积分兑换获得20声望")
+            @129 AddFame(20)
+            @130 return
+        } @131
+    } @132
+    @135 proc B {
+        @136 Random($s, 3)
+        @137 if ($s == 1) {
+            @138 SetItemDate(30)
+            @139 SetItemFlag(1)
+            @141 SendMsgToWorld("恭喜『%s』1000积分兑换获得增强火攻卷轴")
+            @142 GiveItem("增强火攻卷轴", 1)
+            @143 MsgLog("积分兑换活动", "增强火攻卷轴")
+            @144 return
+        } @145
+        @146 if ($s == 2) {
+            @147 SetItemDate(30)
+            @148 SetItemFlag(1)
+            @149 SendMsgToWorld("恭喜『%s』1000积分兑换获得增强电攻卷轴")
+            @150 GiveItem("增强电攻卷轴", 1)
+            @151 MsgLog("积分兑换活动", "增强电攻卷轴")
+            @152 return
+        } @153
+        @154 if ($s == 3) {
+            @155 SetItemDate(30)
+            @156 SetItemFlag(1)
+            @157 SendMsgToWorld("恭喜『%s』1000积分兑换获得增强冰攻卷轴")
+            @158 GiveItem("增强冰攻卷轴", 1)
+            @159 MsgLog("积分兑换活动", "增强冰攻卷轴")
+            @160 return
+        } @161
+    } @162
+    @165 proc C {
+        @166 SetItemDate(30)
+        @167 SetItemFlag(1)
+        @168 SendMsgToWorld("恭喜『%s』1000积分兑换获得循环任务符纸10张")
+        @169 GiveItem("循环任务符纸", 10)
+        @170 MsgLog("积分兑换活动", "循环任务符纸10张")
+    } @171
+    @174 proc A {
+        @175 Random($s, 3)
+        @176 if ($s == 1) {
+            @177 SetItemDate(0)
+            @178 SetItemFlag(1)
+            @179 SendMsgToWorld("恭喜『%s』1000积分兑换获得神器碎片")
+            @180 GiveItem("神器碎片", 1)
+            @181 MsgLog("积分兑换活动", "神器碎片")
+            @182 return
+        } @183
+        @184 if ($s == 2) {
+            @185 SetItemDate(0)
+            @186 SetItemFlag(1)
+            @187 SendMsgToWorld("恭喜『%s』1000积分兑换获得70级仙器碎片")
+            @188 GiveItem("70级仙器碎片", 1)
+            @189 MsgLog("积分兑换活动", "70级仙器碎片")
+            @190 return
+        } @191
+        @192 if ($s == 3) {
+            @193 SetItemDate(0)
+            @194 SetItemFlag(1)
+            @195 SendMsgToWorld("恭喜『%s』1000积分兑换获得70级神器碎片")
+            @196 GiveItem("70级神器碎片", 1)
+            @197 MsgLog("积分兑换活动", "70级神器碎片")
+            @198 return
+        } @199
+    } @201
+    @204 proc D {
+        @205 Random($s, 6)
+        @206 if ($s == 1) {
+            @207 SetItemDate(30)
+            @208 SetItemFlag(1)
+            @209 SendMsgToWorld("恭喜『%s』1000积分兑换获得宠物经验丹")
+            @210 GiveItem("宠物经验丹", 1)
+            @211 MsgLog("积分兑换活动", "宠物经验丹")
+            @212 return
+        } @213
+        @214 if ($s == 2) {
+            @215 SetItemDate(30)
+            @216 SetItemFlag(1)
+            @217 SendMsgToWorld("恭喜『%s』1000积分兑换获得聚力丹")
+            @218 GiveItem("聚力丹", 1)
+            @219 MsgLog("积分兑换活动", "聚力丹")
+            @220 return
+        } @221
+        @222 if ($s == 3) {
+            @223 SetItemDate(30)
+            @224 SetItemFlag(1)
+            @225 SendMsgToWorld("恭喜『%s』1000积分兑换获得多情丹")
+            @226 GiveItem("多情丹", 1)
+            @227 MsgLog("积分兑换活动", "多情丹")
+            @228 return
+        } @229
+        @230 if ($s == 4) {
+            @231 SetItemDate(30)
+            @232 SetItemFlag(1)
+            @233 SendMsgToWorld("恭喜『%s』1000积分兑换获得钢体丹")
+            @234 GiveItem("钢体丹", 1)
+            @235 MsgLog("积分兑换活动", "钢体丹")
+            @236 return
+        } @237
+        @238 if ($s == 5) {
+            @239 SetItemDate(30)
+            @240 SetItemFlag(1)
+            @241 SendMsgToWorld("恭喜『%s』1000积分兑换获得强命丹")
+            @242 GiveItem("强命丹", 1)
+            @243 MsgLog("积分兑换活动", "强命丹")
+            @244 return
+        } @245
+        @246 if ($s == 6) {
+            @247 SetItemDate(30)
+            @248 SetItemFlag(1)
+            @249 SendMsgToWorld("恭喜『%s』1000积分兑换获得嗜血丹")
+            @250 GiveItem("嗜血丹", 1)
+            @251 MsgLog("积分兑换活动", "嗜血丹")
+            @252 return
+        } @253
+    } @254
+    @257 proc JQ {
+        @258 Random($R, 100)
+        @259 if ($R == 5) {
+            @260 GiveGold(400000)
+            @261 SendMsgToWorld("恭喜『%s』1000积分兑换获得40万仙币")
+            @262 MsgLog("积分兑换活动", "40万仙币")
+            @263 return
+        } @264
+        @266 Random($R, 50)
+        @267 if ($R == 6) {
+            @268 GiveGold(200000)
+            @269 SendMsgToWorld("恭喜『%s』1000积分兑换获得20万仙币")
+            @270 MsgLog("积分兑换活动", "20万仙币")
+            @271 return
+        } @272
+        @274 Random($R, 10)
+        @275 if ($R == 2) {
+            @276 GiveGold(100000)
+            @277 SendMsgToWorld("恭喜『%s』1000积分兑换获得10万仙币")
+            @278 MsgLog("积分兑换活动", "10万仙币")
+            @279 return
+        } @280
+        @282 GiveGold(80000)
+    } @283
+}

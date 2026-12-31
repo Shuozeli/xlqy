@@ -1,0 +1,24 @@
+// Migrated from task\主线任务\凡尘一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/凡尘一.txt", sha256 = "fc6a2baff02c6f69681f9174b8fd555866b932f59400b88ab724e95c781da376", bytes = 333, encoding = "utf-8-sig")]
+script server "task\\主线任务\\凡尘一.txt" vpath "\\Task\\主线任务\\凡尘一.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 1) {
+            @4 return
+        } @5
+        @6 GetTaskLog($凡尘仙女)
+        @7 if ($凡尘仙女 == 2) {
+            @8 GetKillNum($凶鬼)
+            @9 if ($凶鬼 < 3) {
+                @10 DeleteNpc("凶鬼")
+                @11 DeleteNpc("凶鬼")
+                @12 DeleteNpc("凶鬼")
+                @13 AddPosNpc("凶鬼", 1693, 633)
+                @14 AddPosNpc("凶鬼", 1693, 633)
+                @15 AddPosNpc("凶鬼", 1693, 633)
+                @16 return
+            } @17
+            @18 return
+        } @19
+    } @20
+}

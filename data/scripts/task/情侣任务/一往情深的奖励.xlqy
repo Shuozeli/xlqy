@@ -1,0 +1,70 @@
+// Migrated from task\情侣任务\一往情深的奖励.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/一往情深的奖励.txt", sha256 = "4f123d454c6f95f1f52287a85414f7aeb8f77f96462412a988a1e4e085c23be1", bytes = 1223, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\情侣任务\\一往情深的奖励.txt" vpath "\\Task\\情侣任务\\一往情深的奖励.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 GetLevel($L) @raw("GetLevel($L)")
+        @3 if ($L < 10) @raw("If($L << 10)") {
+            @4 return @raw("Return")
+        } @5 @raw("EndIf")
+        @7 GetTeamNum($人数) @raw("GetTeamNum($人数)")
+        @8 if ($人数 != 2) @raw("If($人数 !=2 )") {
+            @9 return @raw("Return")
+        } @10 @raw("EndIf")
+        @12 GetPartner($情侣) @raw("GetPartner($情侣)")
+        @13 if ($情侣 == 0) @raw("If($情侣 == 0)") {
+            @14 return @raw("Return")
+        } @15 @raw("EndIf")
+        @17 GetTeamPartner($队友情侣) @raw("GetTeamPartner($队友情侣)")
+        @18 if ($队友情侣 != 1) @raw("If($队友情侣 != 1)") {
+            @19 return @raw("Return")
+        } @20 @raw("EndIf")
+        @22 GetTaskLog($一往情深) @raw("GetTaskLog($一往情深)")
+        @24 if ($一往情深 == 0) @raw("If($一往情深 == 0)") {
+            @25 AddTeamLog($一往情深) @raw("AddTeamLog($一往情深)")
+            @26 SetTeamVar($一往情深, 1) @raw("SetTeamVar($一往情深,1)")
+            @27 SetTeamLog($一往情深, 1) @raw("SetTeamLog($一往情深,1)")
+            @28 SetTaskVar($一往情深, 1) @raw("SetTaskVar($一往情深,1)")
+            @29 SetTaskLog($一往情深, 1) @raw("SetTaskLog($一往情深,1)")
+            @30 AddEffect("\\Skill\\效果\\任务\\002.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\002.txt\");")
+            @31 return @raw("Return")
+        } @32 @raw("EndIf")
+        @34 GetTaskVar($一往情深) @raw("GetTaskVar($一往情深)")
+        @35 if ($一往情深 == 1) @raw("If($一往情深 == 1)") {
+            @36 GetItem("红玫瑰", "25", "$hmg") @raw("GetItem(\"红玫瑰\",\"25\",\"$hmg\")")
+            @37 GetItem("白玫瑰", "15", "$bmg") @raw("GetItem(\"白玫瑰\",\"15\",\"$bmg\")")
+            @38 GetItem("蓝玫瑰", "25", "$lmg") @raw("GetItem(\"蓝玫瑰\",\"25\",\"$lmg\")")
+            @39 GetItem("黑玫瑰", "9", "$mg") @raw("GetItem(\"黑玫瑰\",\"9\",\"$mg\")")
+            @40 GetItem("紫玫瑰", "25", "$zmg") @raw("GetItem(\"紫玫瑰\",\"25\",\"$zmg\")")
+            @41 if ($hmg < 25) @raw("If($hmg << 25)") {
+                @42 return @raw("Return")
+            } @43 @raw("EndIf")
+            @44 if ($hmg < 15) @raw("If($hmg << 15)") {
+                @45 return @raw("Return")
+            } @46 @raw("EndIf")
+            @47 if ($hmg < 25) @raw("If($hmg << 25)") {
+                @48 return @raw("Return")
+            } @49 @raw("EndIf")
+            @50 if ($hmg < 9) @raw("If($hmg << 9)") {
+                @51 return @raw("Return")
+            } @52 @raw("EndIf")
+            @53 if ($hmg < 25) @raw("If($hmg << 25)") {
+                @54 return @raw("Return")
+            } @55 @raw("EndIf")
+            @56 TakeItem("红玫瑰", 25) @raw("TakeItem(\"红玫瑰\",25)")
+            @57 TakeItem("白玫瑰", 15) @raw("TakeItem(\"白玫瑰\",15)")
+            @58 TakeItem("蓝玫瑰", 25) @raw("TakeItem(\"蓝玫瑰\",25)")
+            @59 TakeItem("黑玫瑰", 9) @raw("TakeItem(\"黑玫瑰\",9)")
+            @60 TakeItem("紫玫瑰", 25) @raw("TakeItem(\"紫玫瑰\",25)")
+            @61 SetTeamVar($一往情深, 2) @raw("SetTeamVar($一往情深,2)")
+            @62 SetTaskVar($一往情深, 2) @raw("SetTaskVar($一往情深,2)")
+            @63 return @raw("Return")
+        } @64 @raw("EndIf")
+        @66 if ($一往情深 == 2) @raw("If($一往情深 == 2)") {
+            @67 SetTaskVar($一往情深, 3) @raw("SetTaskVar($一往情深,3)")
+            @68 SetTaskLog($一往情深, 2) @raw("SetTaskLog($一往情深,2)")
+            @70 AddEffect("\\Skill\\效果\\任务\\003.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\003.txt\");")
+            @71 return @raw("Return")
+        } @72 @raw("EndIf")
+    } @73 @raw("EndProc")
+}

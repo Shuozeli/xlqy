@@ -1,0 +1,119 @@
+// Migrated from task\活动\删除\游戏推广员奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/游戏推广员奖励.txt", sha256 = "7a5625088e892425f38fed0eb0bd22f4b9e07acf3487143d048f73c1154e9ea9", bytes = 2458, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\删除\\游戏推广员奖励.txt" vpath "\\Task\\活动\\删除\\游戏推广员奖励.txt" {
+    @1 proc Main {
+        @3 SendMsgToSpc("游戏推广员活动已经结束")
+        @4 return
+        @6 DelTaskLog($游戏推广员奖励)
+        @7 GetAccountKind($变量)
+        @8 SetItemDate(7)
+        @10 GetClassLevel($cl)
+        @11 if ($cl != 0) {
+            @12 SendMsgToSpc("飞升玩家无法再次领取该奖励。")
+            @13 return
+        } @14
+        @17 if ($变量 == 1) {
+            @18 call Newbie1
+            @19 return
+        } @20
+        @23 if ($变量 == 2) {
+            @24 call Newbie1
+            @25 return
+        } @26
+        @29 if ($变量 == 3) {
+            @30 call Newbie3
+            @31 return
+        } @32
+        @34 SendMsgToSpc("你不是推广员账号,无法领取奖励。")
+        @35 end_if
+    } @36
+    @38 proc Newbie1 {
+        @39 GetLevel($L)
+        @40 GetTaskLog($推广员奖励)
+        @41 if ($L < 10) {
+            @42 if ($推广员奖励 == 0) {
+                @43 SetTaskLog($推广员奖励, 1)
+                @44 GiveItem("推广员大礼包", 1)
+                @45 return
+            } @46
+            @47 SendMsgToSpc("你已经领取过奖励了。")
+            @48 return
+        } @49
+        @50 if ($L < 20) {
+            @51 if ($推广员奖励 < 2) {
+                @52 SetTaskLog($推广员奖励, 2)
+                @53 GiveItem("推广员大礼包", 1)
+                @54 return
+            } @55
+            @56 SendMsgToSpc("你已经领取过奖励了。")
+            @57 return
+        } @58
+        @59 if ($L < 30) {
+            @60 if ($推广员奖励 < 3) {
+                @61 SetTaskLog($推广员奖励, 3)
+                @62 GiveItem("推广员大礼包", 1)
+                @63 return
+            } @64
+            @65 SendMsgToSpc("你已经领取过奖励了。")
+            @66 return
+        } @67
+        @68 if ($L < 40) {
+            @69 if ($推广员奖励 < 4) {
+                @70 SetTaskLog($推广员奖励, 4)
+                @71 GiveItem("推广员大礼包", 1)
+                @72 return
+            } @73
+            @74 SendMsgToSpc("你已经领取过奖励了。")
+            @75 return
+        } @76
+        @77 if ($L < 50) {
+            @78 if ($推广员奖励 < 5) {
+                @79 SetTaskLog($推广员奖励, 5)
+                @80 GiveItem("推广员大礼包", 1)
+                @81 return
+            } @82
+            @83 SendMsgToSpc("你已经领取过奖励了。")
+            @84 return
+        } @85
+        @86 if ($L < 60) {
+            @87 if ($推广员奖励 < 6) {
+                @88 SetTaskLog($推广员奖励, 6)
+                @89 GiveItem("推广员大礼包", 1)
+                @90 return
+            } @91
+            @92 SendMsgToSpc("你已经领取过奖励了。")
+            @93 return
+        } @94
+        @95 if ($L < 70) {
+            @96 if ($推广员奖励 < 7) {
+                @97 SetTaskLog($推广员奖励, 7)
+                @98 GiveItem("推广员大礼包", 1)
+                @99 return
+            } @100
+            @101 SendMsgToSpc("你已经领取过奖励了。")
+            @102 return
+        } @103
+        @104 SendMsgToSpc("你不符合领取奖励的条件。")
+    } @105
+    @107 proc Newbie3 {
+        @108 GetLevel($L)
+        @109 GetTaskLog($推广员奖励)
+        @110 if ($L < 30) {
+            @111 if ($推广员奖励 == 0) {
+                @112 SetTaskLog($推广员奖励, 1)
+                @113 GiveItem("新手卡大礼包", 1)
+                @114 return
+            } @115
+            @116 SendMsgToSpc("你已经领取过奖励了。")
+        } @117
+        @118 if ($L >= 30) {
+            @119 if ($推广员奖励 < 2) {
+                @120 SetTaskLog($推广员奖励, 2)
+                @121 GiveItem("新手卡大礼包", 1)
+                @122 return
+            } @123
+            @124 SendMsgToSpc("你已经领取过奖励了。")
+        } @125
+    } @126
+}

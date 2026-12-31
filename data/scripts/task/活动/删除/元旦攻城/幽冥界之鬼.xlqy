@@ -1,0 +1,26 @@
+// Migrated from task\活动\删除\元旦攻城\幽冥界之鬼.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/元旦攻城/幽冥界之鬼.txt", sha256 = "b8a873e4a4b28d9a54bb4efe04d8bd32e20250143fc9f4b35bd04f1c09fe980b", bytes = 564, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\元旦攻城\\幽冥界之鬼.txt" vpath "\\Task\\活动\\删除\\元旦攻城\\幽冥界之鬼.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($幽冥界之鬼)
+        @3 if ($幽冥界之鬼 == 1) {
+            @4 GetTeamNum($rs)
+            @5 if ($rs >= 2) {
+                @6 MsgLog("活动奖励", "打败幽冥界之鬼，获得5W经验奖励")
+                @7 SendMsgToWorld("恭喜『%s』打败$幽冥界之鬼，获得5万经验，队友每人获得1万经验")
+                @8 AddExp(40000)
+                @9 AddTeamExp(10000)
+                @10 AddNumen(20)
+                @11 return
+            } @12
+            @13 if ($rs < 2) {
+                @14 MsgLog("活动奖励", "打败幽冥界之鬼，获得5W经验奖励")
+                @15 SendMsgToWorld("恭喜『%s』打败$幽冥界之鬼，获得5万经验")
+                @16 AddExp(50000)
+                @17 AddNumen(20)
+                @18 return
+            } @19
+            @20 return
+        } @21
+    } @22
+}

@@ -1,0 +1,77 @@
+// Migrated from task\主线任务\灵隐妖僧奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/灵隐妖僧奖励.txt", sha256 = "e1cbc56f682ef6858b5d23f4611b600dd82bb176a5a5ae3353d0064dd17ea4ce", bytes = 1405, encoding = "utf-8-sig")]
+script server "task\\主线任务\\灵隐妖僧奖励.txt" vpath "\\Task\\主线任务\\灵隐妖僧奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @6 GetTaskLog($杭州画舫)
+        @7 if ($杭州画舫 < 3) {
+            @8 SendMsgToSpc("杭州画舫任务尚未完成")
+            @9 return
+        } @10
+        @12 GetTaskLog($灵隐妖僧)
+        @13 if ($灵隐妖僧 == 0) {
+            @14 GetKillNum($慧清的魔宠)
+            @15 if ($慧清的魔宠 < 1) {
+                @16 DeleteNpc("慧清的魔宠")
+                @17 AddPosNpc("慧清的魔宠", 14903, 4831)
+                @18 SetTaskVar($灵隐妖僧, 3)
+                @19 SetTaskLog($灵隐妖僧, 2)
+                @20 return
+            } @21
+            @22 return
+        } @23
+        @27 if ($灵隐妖僧 == 2) {
+            @28 GetKillNum($慧清的魔宠)
+            @29 if ($慧清的魔宠 < 1) {
+                @30 DeleteNpc("慧清的魔宠")
+                @31 AddPosNpc("慧清的魔宠", 14903, 4831)
+                @32 return
+            } @33
+            @34 AddExp(120000)
+            @35 AddFame(10)
+            @36 AddNumen(800)
+            @37 GiveGold(800)
+            @38 call A
+            @39 SetTaskVar($灵隐妖僧, 4)
+            @40 SetTaskLog($灵隐妖僧, 3)
+            @41 DelKillNpc("鬼魂")
+            @42 DelKillNpc("慧清的魔宠")
+            @43 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @44 return
+        } @45
+    } @47
+    @49 proc A {
+        @50 GetProfession($职业)
+        @51 GetSex($S)
+        @52 if ($职业 == 0) {
+            @53 if ($S == 0) {
+                @54 GiveTaskItem("白虎之铠", 1, 4, 7360513, 1)
+            } @55
+            @57 if ($S == 1) {
+                @58 GiveTaskItem("女娲战袍", 1, 4, 7360513, 1)
+            } @59
+            @60 return
+        } @61
+        @63 if ($职业 == 1) {
+            @64 if ($S == 0) {
+                @65 GiveTaskItem("瀚宇法袍", 1, 4, 7360520, 1)
+            } @66
+            @68 if ($S == 1) {
+                @69 GiveTaskItem("紫魔法裙", 1, 4, 7360520, 1)
+            } @70
+            @71 return
+        } @72
+        @74 if ($职业 == 2) {
+            @75 if ($S == 0) {
+                @76 GiveTaskItem("乾坤战袍", 1, 4, 7360516, 1)
+            } @77
+            @79 if ($S == 1) {
+                @80 GiveTaskItem("销魂羽衣", 1, 4, 7360516, 1)
+            } @81
+            @82 return
+        } @83
+    } @85
+}

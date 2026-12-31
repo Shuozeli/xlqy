@@ -1,0 +1,141 @@
+// Migrated from task\活动\删除\七夕\情人节活动.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/七夕/情人节活动.txt", sha256 = "883cbf50a24b2a85c088a500e131efff0a79153a0b884aa0b6aa6678127a2404", bytes = 2931, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\七夕\\情人节活动.txt" vpath "\\Task\\活动\\删除\\七夕\\情人节活动.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2013-07-01 0:00:00", $CT)
+        @3 if ($CT < 0) {
+            @4 SendMsgToSpc("活动时间还没开始或已经结束")
+            @5 return
+        } @6
+        @7 CompDateTime("2099-12-31 0:00:00", $CT)
+        @8 if ($CT >= 0) {
+            @9 SendMsgToSpc("活动时间还没开始或已经结束")
+            @10 return
+        } @11
+        @12 GetTeamPartner($ql)
+        @13 if ($ql == 0) {
+            @14 SendMsgToSpc("请和您的情侣组队接任务")
+            @15 return
+        } @16
+        @18 GetTaskLog($情人节活动)
+        @19 if ($情人节活动 == 0) {
+            @20 SetTaskLog($情人节活动, 1)
+            @21 return
+        } @22
+        @24 if ($情人节活动 == 1) {
+            @25 SetTaskLog($情人节活动, 2)
+            @26 return
+        } @27
+        @29 if ($情人节活动 == 2) {
+            @30 GetTeamTaskLog($情人节活动)
+            @31 if ($情人节活动 < 2) {
+                @32 SendMsgToSpc("您的情侣尚未完成到此步。")
+                @33 return
+            } @34
+            @35 GetItem("白玫瑰", 5, $bmg)
+            @36 GetItem("黑玫瑰", 2, $hmg)
+            @37 GetItem("蓝玫瑰", 1, $lmg)
+            @38 GetItem("红玫瑰", 13, $rmg)
+            @39 GetItem("紫玫瑰", 14, $zmg)
+            @40 if ($bmg < 5) {
+                @41 SendMsgToSpc("白玫瑰数量不足")
+                @42 return
+            } @43
+            @44 if ($hmg < 2) {
+                @45 SendMsgToSpc("黑玫瑰数量不足")
+                @46 return
+            } @47
+            @48 if ($lmg < 1) {
+                @49 SendMsgToSpc("蓝玫瑰数量不足")
+                @50 return
+            } @51
+            @52 if ($rmg < 13) {
+                @53 SendMsgToSpc("红玫瑰数量不足")
+                @54 return
+            } @55
+            @56 if ($zmg < 14) {
+                @57 SendMsgToSpc("紫玫瑰数量不足")
+                @58 return
+            } @59
+            @60 TakeItem("白玫瑰", 5)
+            @61 TakeItem("黑玫瑰", 2)
+            @62 TakeItem("蓝玫瑰", 1)
+            @63 TakeItem("红玫瑰", 13)
+            @64 TakeItem("紫玫瑰", 14)
+            @65 GetSex($s)
+            @66 if ($s == 0) {
+                @67 SetTaskLog($情人节活动, 3)
+                @68 return
+            } @69
+            @70 if ($s == 1) {
+                @71 SetTaskLog($情人节活动, 4)
+                @72 return
+            } @73
+            @74 return
+        } @75
+        @77 if ($情人节活动 == 3) {
+            @78 GetTeamTaskLog($情人节活动)
+            @79 if ($情人节活动 < 3) {
+                @80 SendMsgToSpc("您的情侣尚未完成到此步。")
+                @81 return
+            } @82
+            @83 GetItem("结缘石", 10, $jys)
+            @84 if ($jys < 10) {
+                @85 SendMsgToSpc("结缘石数量不足")
+                @86 return
+            } @87
+            @88 SetTaskLog($情人节活动, 5)
+            @89 TakeItem("结缘石", 10)
+            @90 GiveItem("结缘锁", 1)
+            @91 return
+        } @92
+        @94 if ($情人节活动 == 4) {
+            @95 GetTeamTaskLog($情人节活动)
+            @96 if ($情人节活动 < 3) {
+                @97 SendMsgToSpc("您的情侣尚未完成到此步。")
+                @98 return
+            } @99
+            @100 GetItem("蓝蝴蝶", 1, $lhd)
+            @101 if ($lhd < 1) {
+                @102 SendMsgToSpc("蓝蝴蝶数量不足")
+                @103 return
+            } @104
+            @105 SetTaskLog($情人节活动, 5)
+            @106 TakeItem("蓝蝴蝶", 1)
+            @107 GiveItem("结缘锁", 1)
+            @108 return
+        } @109
+        @111 if ($情人节活动 == 5) {
+            @112 GetTeamTaskLog($情人节活动)
+            @113 if ($情人节活动 < 5) {
+                @114 SendMsgToSpc("您的情侣尚未完成到此步。")
+                @115 return
+            } @116
+            @117 GetItem("结缘锁", 1, $jys)
+            @118 if ($jys < 1) {
+                @119 SendMsgToSpc("您没有结缘锁。")
+                @120 return
+            } @121
+            @122 GetItem("仙侣结", 2, $xlj)
+            @123 if ($xlj < 2) {
+                @124 SendMsgToSpc("仙侣结数量不足")
+                @125 return
+            } @126
+            @127 TakeItem("结缘锁", 1)
+            @128 TakeItem("仙侣结", 2)
+            @129 GiveItem("佛佑结缘锁", 1)
+            @130 SetTaskLog($情人节活动, 6)
+            @131 return
+        } @132
+        @134 GetItem("佛佑结缘锁", 1, $fyjys)
+        @135 if ($fyjys < 1) {
+            @136 SendMsgToSpc("您没有佛佑结缘锁。")
+            @137 return
+        } @138
+        @139 DelTaskLog($情人节活动)
+        @140 DeleTaskLog($情人节活动)
+        @141 TakeItem("佛佑结缘锁", 1)
+        @142 SetItemDate(3)
+        @143 GiveItem("情人节礼盒", 1, 1)
+    } @145
+}

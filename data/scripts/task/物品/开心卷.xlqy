@@ -1,0 +1,8 @@
+// Migrated from task\物品\开心卷.txt
+#[source(path = "Usr/GameServer/Task/物品/开心卷.txt", sha256 = "bbaae645e93efccb527bfd5b583028a316773ffc8494e6a868817ce28043b2ca", bytes = 49, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("开心卷") id "task\\物品\\开心卷.txt" vpath "\\Task\\物品\\开心卷.txt" {
+    @1 proc Main {
+        @2 SendCommand("知识问答", "") @raw("SendCommand(\"知识问答\",\"\")")
+    } @3
+}

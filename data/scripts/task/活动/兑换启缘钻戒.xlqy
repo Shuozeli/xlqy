@@ -1,0 +1,49 @@
+// Migrated from task\活动\兑换启缘钻戒.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换启缘钻戒.txt", sha256 = "eb874110b9abf32d3ec41d777048c5992c85e857f572ee04a49f441a2d360a2d", bytes = 937, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换启缘钻戒.txt" vpath "\\Task\\活动\\兑换启缘钻戒.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($兑换启缘钻戒)
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 return
+        } @7
+        @8 GetItemName($Name)
+        @9 CompString($Name, "缘启金戒", $Re)
+        @10 if ($Re == 0) {
+            @11 GetNumen($Nu)
+            @12 GetGold($G)
+            @13 if ($Nu < 2000000) {
+                @14 SendMsgToSpc("您的元神不足200万")
+                @15 return
+            } @16
+            @17 if ($G < 4000000) {
+                @18 SendMsgToSpc("您的金钱不足400万")
+                @19 return
+            } @20
+            @21 AddNumen(-2000000)
+            @22 TakeGold(4000000)
+            @23 SetItemName("缘启钻戒")
+            @24 MsgLog("启缘戒指", "缘启金戒提升为缘启钻戒")
+            @25 return
+        } @26
+        @27 CompString($Name, "启缘金戒", $Re)
+        @28 if ($Re == 0) {
+            @29 GetNumen($Nu)
+            @30 GetGold($G)
+            @31 if ($Nu < 2000000) {
+                @32 SendMsgToSpc("您的元神不足200万")
+                @33 return
+            } @34
+            @35 if ($G < 4000000) {
+                @36 SendMsgToSpc("您的金钱不足400万")
+                @37 return
+            } @38
+            @39 AddNumen(-2000000)
+            @40 TakeGold(4000000)
+            @41 SetItemName("启缘钻戒")
+            @42 MsgLog("启缘戒指", "启缘金戒提升为启缘钻戒")
+            @43 return
+        } @44
+    } @45
+}

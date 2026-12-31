@@ -1,0 +1,28 @@
+// Migrated from task\物品\附加法力卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/附加法力卷轴.txt", sha256 = "48b9695ad7871df6abed933beb8af0eb0adc27111499be8c8be354133072221a", bytes = 490, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("附加法力卷轴") id "task\\物品\\附加法力卷轴.txt" vpath "\\Task\\物品\\附加法力卷轴.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K >= 8) {
+            @12 SendMsgToSpc("生活技能栏物品不能使用该卷轴。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetItemAppe($C, 4194304)
+        @18 if ($C == 1) {
+            @19 SendMsgToSpc("生活技能栏物品已经有该项属性增加属性。")
+            @20 UseItem(0)
+            @21 return
+        } @22
+        @24 AddItemAppe(4194304)
+        @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @26 UseItem(1)
+    } @27
+}

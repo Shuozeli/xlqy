@@ -1,0 +1,8 @@
+// Migrated from task\物品\桃木符卷.txt
+#[source(path = "Usr/GameServer/Task/物品/桃木符卷.txt", sha256 = "8cf1370042fb6305ab8092914fa4b979672c6cff2ae5d8ff472a03e193345e56", bytes = 46, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("桃木符卷") id "task\\物品\\桃木符卷.txt" vpath "\\Task\\物品\\桃木符卷.txt" {
+    @1 proc Main {
+        @2 GiveItem("桃木纸", 100)
+    } @3
+}

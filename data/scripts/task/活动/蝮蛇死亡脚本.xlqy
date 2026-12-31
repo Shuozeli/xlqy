@@ -1,0 +1,19 @@
+// Migrated from task\活动\蝮蛇死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/蝮蛇死亡脚本.txt", sha256 = "27ed7fd58270b9ea87376f14800a092b3432fc90de3b8bfb5aca82e196479254", bytes = 274, encoding = "utf-8-sig")]
+script server "task\\活动\\蝮蛇死亡脚本.txt" vpath "\\Task\\活动\\蝮蛇死亡脚本.txt" {
+    @1 proc Main {
+        @3 if ($蝮蛇 == 1) {
+            @5 GetTaskLog($缘助有情人)
+            @6 if ($缘助有情人 == 6) {
+                @7 GetItem("凤凰胆", 1, $jy)
+                @8 if ($jy < 1) {
+                    @9 GiveItem("凤凰胆", 1)
+                    @10 return
+                } @11
+                @12 SendMsgToSpc("您已获得任务所需凤凰胆。")
+                @13 return
+            } @14
+            @16 return
+        } @17
+    } @19
+}

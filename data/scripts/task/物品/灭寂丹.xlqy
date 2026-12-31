@@ -1,0 +1,13 @@
+// Migrated from task\物品\灭寂丹.txt
+#[source(path = "Usr/GameServer/Task/物品/灭寂丹.txt", sha256 = "83882237a6a79f5e12ac5157bc4ac48beb277dff8ffbaa3285550bc9842488d0", bytes = 177, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("灭寂丹") id "task\\物品\\灭寂丹.txt" vpath "\\Task\\物品\\灭寂丹.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($渡仙之法)
+        @3 if ($渡仙之法 == 2) {
+            @4 run_script("\\Trap\\华东\\天目山\\修仙飞升.txt", target = "trap\\华东\\天目山\\修仙飞升.txt", resolution = "missing")
+            @5 return
+        } @6
+        @7 SendMsgToSpc("任务物品不能使用")
+    } @8
+}

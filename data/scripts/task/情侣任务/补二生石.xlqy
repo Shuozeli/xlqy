@@ -1,0 +1,19 @@
+// Migrated from task\情侣任务\补二生石.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/补二生石.txt", sha256 = "25f722df13a8ba9d563d8d28725adffc8aaad2efcf4a2f513e06065648b0891c", bytes = 219, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\补二生石.txt" vpath "\\Task\\情侣任务\\补二生石.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTaskLog($缘起八戒)
+        @8 GetTaskLog($双宿双栖)
+        @9 if ($缘起八戒 < 2) {
+            @10 return
+        } @11
+        @12 if ($双宿双栖 == 2) {
+            @13 return
+        } @14
+        @15 GiveItem("二生石", 1)
+    } @16
+}

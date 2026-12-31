@@ -1,0 +1,45 @@
+// Migrated from task\活动\删除\草精灵死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/草精灵死亡脚本.txt", sha256 = "c795b3528fa58f7ef0083aa2c8bc1108f069437108eb41de981611232af46085", bytes = 769, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\草精灵死亡脚本.txt" vpath "\\Task\\活动\\删除\\草精灵死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @4 if ($Dt == 0) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束")
+            @6 return
+        } @7
+        @9 if ($草精灵 == 1) {
+            @10 DelTaskLog($草精灵死亡脚本)
+            @11 GetTeamNum($rs)
+            @12 if ($rs >= 2) {
+                @13 GetClassLevel($cl)
+                @14 GetLevel($l)
+                @15 if ($cl == 1) {
+                    @16 if ($l >= 70) {
+                        @17 AddNumen(50)
+                        @18 AddExpToTeam(3000)
+                        @19 return
+                    } @20
+                    @21 AddExp(7000)
+                    @22 AddExpToTeam(3000)
+                    @23 return
+                } @24
+                @25 SendMsgToSpc("您不是1次飞升玩家，不可获得经验！")
+                @26 return
+            } @27
+            @29 if ($rs <= 1) {
+                @30 GetClassLevel($cl)
+                @31 GetLevel($l)
+                @32 if ($cl == 1) {
+                    @33 if ($l >= 70) {
+                        @34 AddNumen(50)
+                        @35 return
+                    } @36
+                    @37 AddExp(10000)
+                    @38 return
+                } @39
+                @40 SendMsgToSpc("您不是1次飞升玩家，不可获得经验！")
+                @41 return
+            } @42
+        } @43
+    } @45
+}

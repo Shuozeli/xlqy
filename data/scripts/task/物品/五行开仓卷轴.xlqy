@@ -1,0 +1,10 @@
+// Migrated from task\物品\五行开仓卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/五行开仓卷轴.txt", sha256 = "4e10b2a8b74f8f523470e86dd0aa3d21707f8957cc624f9b13f03f2b74282ce5", bytes = 90, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("五行开仓卷轴") id "task\\物品\\五行开仓卷轴.txt" vpath "\\Task\\物品\\五行开仓卷轴.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @3 OpenStore()
+        @4 UseItem(0)
+    } @5
+}

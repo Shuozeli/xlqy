@@ -1,0 +1,26 @@
+// Migrated from task\活动\删除\嫦娥的奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/嫦娥的奖励.txt", sha256 = "f35005c7977e95e2b964106d06677cc06d487a3445a5df6195732d44e4c9af9f", bytes = 418, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\嫦娥的奖励.txt" vpath "\\Task\\活动\\删除\\嫦娥的奖励.txt" {
+    @1 proc Main {
+        @2 SendMsgToSpc("活动时间已经结束。")
+        @3 return
+        @5 DelTaskLog($嫦娥的奖励)
+        @6 GetNpcNum("嫦娥", $N)
+        @7 if ($N == 0) {
+            @8 SendMsgToSpc("周围没有嫦娥")
+            @9 return
+        } @10
+        @11 GetItem("仙侣结", 1, $X)
+        @12 if ($X < 1) {
+            @13 SendMsgToSpc("你身上并没有仙侣结。")
+            @14 return
+        } @15
+        @16 TakeItem("仙侣结", 1)
+        @17 Random($R, 20)
+        @18 if ($R == 8) {
+            @19 GiveItem("椰蓉", 1, 1)
+            @20 return
+        } @21
+        @22 GiveItem("白莲", 1, 1)
+    } @23
+}

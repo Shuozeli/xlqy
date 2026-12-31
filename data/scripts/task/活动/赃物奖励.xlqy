@@ -1,0 +1,125 @@
+// Migrated from task\活动\赃物奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/赃物奖励.txt", sha256 = "2dd82c24aa40e0018888206e7ec0ea15903673c0e1aa96d00646733b0f274c93", bytes = 3415, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\赃物奖励.txt" vpath "\\Task\\活动\\赃物奖励.txt" {
+    @1 proc_open Main
+    @4 CheckTime("00:00", "24:00", $zd)
+    @5 if ($zd == 0) {
+        @6 SendMsgToSpc("活动尚未开始或已经结束")
+        @7 return
+    } @8
+    @10 DelTaskLog($赃物奖励)
+    @12 GetItem("赃物", 1, $jdxz)
+    @13 if ($jdxz < 10) {
+        @14 SendMsgToSpc("你身上赃物不够10个！")
+        @15 return
+    } @16
+    @18 TakeItem("赃物", 10)
+    @19 TakeItem("缉毒令", 1)
+    @21 Random($r, 4)
+    @22 if_open ($r == 1)
+    @23 AddMapNpcPos("仙霞岭", "楮太守", 19853, 13571)
+    @24 SendMsgToWorld("『%s』提交赃物。贪官楮太守及其替身现已逃到仙霞岭『155，212』附近！")
+    @25 if_open ($r == 2)
+    @26 AddMapNpcPos("天目山", "楮太守", 21443, 14275)
+    @27 SendMsgToWorld("『%s』提交赃物。贪官楮太守及其替身现已逃到天目山『168，223』附近！")
+    @28 if_open ($r == 3)
+    @29 AddMapNpcPos("太湖", "楮太守", 762, 11822)
+    @30 SendMsgToWorld("『%s』提交赃物。贪官楮太守及其替身现已逃到太湖『6，185』附近！")
+    @31 if ($r == 4) {
+        @32 AddMapNpcPos("天台山", "楮太守", 7549, 4978)
+        @33 SendMsgToWorld("『%s』提交赃物。贪官楮太守及其替身现已逃到天台山『59，78』附近！")
+    } @34
+    @36 Random($r, 4)
+    @37 if ($r == 1) {
+        @38 GetClassLevel($cl)
+        @39 if ($cl == 0) {
+            @40 MsgLog("禁毒赃物", "10万经验")
+            @41 SendMsgToWorld("恭喜『%s』提交赃物，获得100000经验奖励")
+            @42 AddExp(100000)
+            @43 return
+        } @44
+        @45 if ($cl == 1) {
+            @46 MsgLog("禁毒赃物", "15万经验")
+            @47 SendMsgToWorld("恭喜『%s』提交赃物，获得150000经验奖励")
+            @48 AddExp(150000)
+            @49 return
+        } @50
+        @51 if ($cl == 2) {
+            @52 MsgLog("禁毒赃物", "20万经验")
+            @53 SendMsgToWorld("恭喜『%s』提交赃物，获得200000经验奖励")
+            @54 AddExp(200000)
+            @55 return
+        } @56
+        @57 if ($cl == 3) {
+            @58 MsgLog("禁毒赃物", "30万经验")
+            @59 SendMsgToWorld("恭喜『%s』提交赃物，获得300000经验奖励")
+            @60 AddExp(300000)
+            @61 return
+        } @62
+        @63 if ($cl == 4) {
+            @64 MsgLog("禁毒赃物", "40万经验")
+            @65 SendMsgToWorld("恭喜『%s』提交赃物，获得400000经验奖励")
+            @66 AddExp(400000)
+            @67 return
+        } @68
+        @69 if ($cl == 5) {
+            @70 MsgLog("禁毒赃物", "50万经验")
+            @71 SendMsgToWorld("恭喜『%s』提交赃物，获得500000经验奖励")
+            @72 AddExp(500000)
+            @73 return
+        } @74
+        @75 return
+    } @76
+    @78 if ($r == 2) {
+        @79 GetClassLevel($cl)
+        @80 if ($cl == 0) {
+            @81 MsgLog("禁毒赃物", "10000元神")
+            @82 SendMsgToWorld("恭喜『%s』提交赃物，获得10000元神奖励")
+            @83 AddNumen(10000)
+            @84 return
+        } @85
+        @86 if ($cl == 1) {
+            @87 MsgLog("禁毒赃物", "15000元神")
+            @88 SendMsgToWorld("恭喜『%s』提交赃物，获得15000元神奖励")
+            @89 AddNumen(15000)
+            @90 return
+        } @91
+        @92 if ($cl == 2) {
+            @93 MsgLog("禁毒赃物", "20000元神")
+            @94 SendMsgToWorld("恭喜『%s』提交赃物，获得20000元神奖励")
+            @95 AddNumen(20000)
+            @96 return
+        } @97
+        @98 if ($cl == 3) {
+            @99 MsgLog("禁毒赃物", "30000元神")
+            @100 SendMsgToWorld("恭喜『%s』提交赃物，获得30000元神奖励")
+            @101 AddNumen(30000)
+            @102 return
+        } @103
+        @104 if ($cl == 4) {
+            @105 MsgLog("禁毒赃物", "40000元神")
+            @106 SendMsgToWorld("恭喜『%s』提交赃物，获得40000元神奖励")
+            @107 AddNumen(40000)
+            @108 return
+        } @109
+        @110 if ($cl == 5) {
+            @111 MsgLog("禁毒赃物", "50000元神")
+            @112 SendMsgToWorld("恭喜『%s』提交赃物，获得50000元神奖励")
+            @113 AddNumen(50000)
+            @114 return
+        } @115
+        @116 return
+    } @117
+    @119 if ($r == 3) {
+        @120 SendMsgToWorld("恭喜『%s』提交赃物，获得1点声望奖励")
+        @121 AddFame(1)
+        @122 return
+    } @123
+    @125 if ($r == 4) {
+        @126 SendMsgToWorld("恭喜『%s』提交赃物，获得宠物经验丹")
+        @127 GiveItem("宠物经验丹", 1, 1)
+        @128 return
+    } @129
+    @133 end_proc
+}

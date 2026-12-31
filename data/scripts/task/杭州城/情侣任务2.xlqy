@@ -1,0 +1,23 @@
+// Migrated from task\杭州城\情侣任务2.txt
+#[source(path = "Usr/GameServer/Task/杭州城/情侣任务2.txt", sha256 = "3cf509f0c1f821f24e50fde04b9e58d6e833ace2819a24e54e4f5929ee04e2cc", bytes = 385, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\情侣任务2.txt" vpath "\\Task\\杭州城\\情侣任务2.txt" {
+    @1 proc Main {
+        @2 GetTaskLog(raw("$两小无猜 != 2"))
+        @3 return
+        @4 end_if
+        @5 GetTaskLog($比翼双飞)
+        @6 if ($比翼双飞 == 4) {
+            @7 GiveItem("比翼双飞符", 5)
+            @8 SetTaskLog($比翼双飞, 5)
+            @9 return
+        } @10
+        @11 GetTaskLog($比翼双飞)
+        @12 if ($比翼双飞 == 5) {
+            @13 GiveItem("比翼双飞符", 10)
+            @14 SetTaskLog($比翼双飞, 6)
+            @15 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @16 return
+        } @17
+    } @18
+}

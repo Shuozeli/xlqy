@@ -1,0 +1,168 @@
+// Migrated from task\活动\杀虫王奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/杀虫王奖励.txt", sha256 = "25b72146bfe7d5bc009c76de9b8c89350bb18e3973656ad44b77344929235824", bytes = 3591, encoding = "utf-8-sig")]
+script server "task\\活动\\杀虫王奖励.txt" vpath "\\Task\\活动\\杀虫王奖励.txt" {
+    @1 proc Main {
+        @2 CheckTime("00:00", "12:00", $Dt)
+        @3 if ($Dt == 1) {
+            @4 call A
+            @5 SendMsgToWorld("你接到了上午的杀虫王活动，请下午来做帮助元宵商活动！")
+            @6 return
+        } @7
+        @8 CheckTime("12:00", "24:00", $Dt)
+        @9 if ($Dt == 1) {
+            @10 call B
+            @11 SendMsgToWorld("你接到了下午的帮助元宵商活动，请明天上午来做帮助杀虫王活动！")
+            @12 return
+        } @13
+    } @14
+    @17 proc A {
+        @18 DelTaskLog($杀虫王奖励)
+        @20 GetTaskLog($杀虫王)
+        @21 GetTaskValue("Day", "杀虫王", $tmp)
+        @22 if ($tmp >= 1) {
+            @23 SendMsgToSpc(malformed("您已经完成了今天的1次活动，请下午来做帮助元宵商活动！") @raw("\"您已经完成了今天的1次活动，请下午来做帮助元宵商活动！"))
+            @24 return
+        } @25
+        @26 AddMapNpc("雁荡山", "百药仙", 1)
+        @27 if ($杀虫王 == 0) {
+            @28 GetNpcNum("卢晓义", $lxy)
+            @29 if ($lxy < 1) {
+                @30 SendMsgToSpc("附近没有NPC卢晓义")
+                @31 return
+            } @32
+            @34 GetItem("解毒药方", 1, $jdyf)
+            @35 if ($jdyf >= 1) {
+                @36 SetTaskLog($杀虫王, 2)
+                @37 return
+            } @38
+            @40 GetItem("仙侣结", 1, $xlj)
+            @41 if ($xlj < 1) {
+                @42 SendMsgToSpc("您没有仙侣结！")
+                @43 return
+            } @44
+            @46 TakeItem("仙侣结", 1)
+            @47 GiveItem("解毒药方", 1)
+            @48 SetTaskLog($杀虫王, 2)
+            @49 return
+        } @50
+        @51 if ($杀虫王 == 1) {
+            @53 GetNpcNum("百药仙", $bcx)
+            @54 if ($bcx < 1) {
+                @55 SendMsgToSpc("附近没有NPC百药仙")
+                @56 return
+            } @57
+            @59 GetItem("血书", 1, $xs)
+            @60 if ($xs < 1) {
+                @61 SendMsgToSpc("您没有血书！")
+                @62 return
+            } @63
+            @64 TakeItem("血书", 1)
+            @65 GiveItem("解毒药方", 1)
+            @66 SetTaskLog($杀虫王, 2)
+            @67 return
+        } @68
+    } @69
+    @73 proc B {
+        @74 GetTaskLog($帮助元宵商)
+        @75 GetTaskValue("Day", "帮助元宵商", $tmp)
+        @76 if ($tmp >= 1) {
+            @77 SendMsgToSpc(malformed("您已经完成了今天的1次活动，请明天上午来做杀虫王活动！") @raw("\"您已经完成了今天的1次活动，请明天上午来做杀虫王活动！"))
+            @78 return
+        } @79
+        @81 if ($帮助元宵商 == 0) {
+            @82 SetTaskLog($帮助元宵商, 1)
+            @83 return
+        } @84
+        @86 if ($帮助元宵商 == 1) {
+            @87 SetTaskLog($帮助元宵商, 2)
+            @88 return
+        } @89
+        @91 if ($帮助元宵商 == 2) {
+            @92 GetItem("糯米", 10, $nm)
+            @93 if ($nm >= 10) {
+                @94 SetTaskLog($帮助元宵商, 3)
+                @95 TakeItem("糯米", 10)
+                @96 return
+            } @97
+            @98 if ($nm < 10) {
+                @99 SendMsgToSpc("糯米不够！")
+                @100 return
+            } @101
+            @102 return
+        } @103
+        @105 if ($帮助元宵商 == 3) {
+            @106 SetTaskLog($帮助元宵商, 4)
+            @107 return
+        } @108
+        @110 if ($帮助元宵商 == 4) {
+            @111 GetItem("泉水", 10, $hsj)
+            @112 if ($hsj >= 10) {
+                @113 SetTaskLog($帮助元宵商, 5)
+                @114 TakeItem("泉水", 10)
+                @115 return
+            } @116
+            @117 SendMsgToSpc("泉水不够！")
+            @118 return
+        } @119
+        @121 if ($帮助元宵商 == 5) {
+            @122 SetTaskLog($帮助元宵商, 6)
+            @123 return
+        } @124
+        @126 if ($帮助元宵商 == 6) {
+            @127 GetItem("元宵馅", 10, $hdn)
+            @128 if ($hdn >= 10) {
+                @129 TakeItem("元宵馅", 10)
+                @130 SetTaskLog($帮助元宵商, 7)
+                @131 return
+            } @132
+            @133 SendMsgToSpc("元宵馅不够！")
+            @134 return
+        } @135
+        @137 if ($帮助元宵商 == 7) {
+            @138 SetTaskLog($帮助元宵商, 8)
+            @139 GiveItem("订做的元宵", 1)
+            @140 return
+        } @141
+        @143 if ($帮助元宵商 == 8) {
+            @144 GetItem("订做的元宵", 1, $dzdyx)
+            @145 if ($dzdyx < 1) {
+                @146 SendMsgToSpc("你没订做的元宵！")
+                @147 return
+            } @148
+            @149 GetNpcNum("卢晓义", $cy)
+            @150 if ($cy < 1) {
+                @151 SendMsgToSpc("卢晓义不在附近")
+                @152 return
+            } @153
+            @154 if ($dzdyx >= 1) {
+                @155 SetTaskLog($帮助元宵商, 9)
+                @156 TakeItem("订做的元宵", 1)
+                @157 return
+            } @158
+            @159 return
+        } @160
+        @162 if ($帮助元宵商 == 9) {
+            @163 SetTaskLog($帮助元宵商, 10)
+            @164 return
+        } @165
+        @167 if ($帮助元宵商 == 10) {
+            @168 GetItem("仙侣结", 1, $xlj)
+            @169 if ($xlj < 1) {
+                @170 SendMsgToSpc("你没仙侣结！")
+                @171 return
+            } @172
+            @173 if ($xlj >= 1) {
+                @174 TakeItem("仙侣结", 1)
+                @175 SetTaskLog($帮助元宵商, 11)
+                @176 return
+            } @177
+            @178 return
+        } @179
+        @181 if ($帮助元宵商 == 11) {
+            @182 DelTaskLog($帮助元宵商)
+            @183 DeleTaskLog($帮助元宵商)
+            @184 GiveItem("元宵", 10)
+            @185 return
+        } @186
+    } @188
+}

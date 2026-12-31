@@ -1,0 +1,34 @@
+// Migrated from task\物品\元素防御卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/元素防御卷轴.txt", sha256 = "d6eaf067228d2918c6a63c107a94fb77b6aad594f89e68e22defd71220cb9f54", bytes = 577, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("元素防御卷轴") id "task\\物品\\元素防御卷轴.txt" vpath "\\Task\\物品\\元素防御卷轴.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K > 8) {
+            @12 SendMsgToSpc("生活技能栏物品不能使用该卷轴。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetItemAppe($A, 65536)
+        @18 GetItemAppe($B, 131072)
+        @19 GetItemAppe($C, 262144)
+        @20 if ($A == 1) {
+            @21 if ($B == 1) {
+                @22 if ($C == 1) {
+                    @23 SendMsgToSpc("生活技能栏物品已经有三项元素防御属性。")
+                    @24 UseItem(0)
+                    @25 return
+                } @26
+            } @27
+        } @28
+        @31 AddItemAppe(458752)
+        @32 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @33 UseItem(1)
+    } @34
+}

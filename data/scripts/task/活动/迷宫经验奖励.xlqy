@@ -1,0 +1,584 @@
+// Migrated from task\活动\迷宫经验奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/迷宫经验奖励.txt", sha256 = "42a979eee562ede238aadf3028a1adb79da7e1c56e5adebbf1c07a220cab45ac", bytes = 16961, encoding = "utf-8-sig")]
+script server "task\\活动\\迷宫经验奖励.txt" vpath "\\Task\\活动\\迷宫经验奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($迷宫经验奖励)
+        @3 DayOfWeek($week)
+        @4 if ($week > 6) {
+            @5 CheckTime("10:00", "16:00", $zd)
+            @6 if ($zd == 1) {
+                @7 call mgl
+                @8 return
+            } @9
+            @10 return
+        } @11
+        @13 SendMsgToSpc("活动尚未开始或已经结束")
+        @14 LoadMap("\\map\\华东\\杭州城.map")
+        @15 Stand(7094, 7366, 5)
+        @16 FadeIn()
+    } @18
+    @20 proc mgl {
+        @22 GetTaskValue("Day", "黄鹤楼地宫", $hhldg)
+        @23 if ($hhldg >= 1) {
+            @24 SendMsgToSpc("您今天已经领过奖励了。")
+            @25 return
+        } @26
+        @28 GetTaskLog($迷宫时间)
+        @29 DayOfWeek($week)
+        @30 if ($week == 6) {
+            @32 if ($迷宫时间 != 1) {
+                @33 SetTaskLog($迷宫时间, 1)
+                @34 LoadMap("\\map\\华东\\杭州城.map")
+                @35 Stand(7094, 7366, 5)
+                @36 FadeIn()
+                @37 return
+            } @38
+            @39 call mgcs
+            @40 return
+        } @41
+        @43 if ($week == 7) {
+            @45 if ($迷宫时间 != 2) {
+                @46 SetTaskLog($迷宫时间, 2)
+                @47 LoadMap("\\map\\华东\\杭州城.map")
+                @48 Stand(7094, 7366, 5)
+                @49 FadeIn()
+                @50 return
+            } @51
+            @52 call mgcs
+            @53 return
+        } @54
+    } @57
+    @59 proc mgcs {
+        @61 call mgjl
+        @62 AddTaskValue("Day", "黄鹤楼地宫", 1)
+        @63 LoadMap("\\map\\华东\\杭州城.map")
+        @64 Stand(7094, 7366, 5)
+        @65 FadeIn()
+    } @67
+    @70 proc mgjl {
+        @72 if ($迷宫排名 < 6) {
+            @73 if ($迷宫排名 == 0) {
+                @74 let $迷宫排名 = 1
+                @75 GetClassLevel($cl)
+                @76 if ($cl == 0) {
+                    @77 GetLevel($l)
+                    @78 if ($l >= 60) {
+                        @79 GiveItem("强化宝石", 10, 1)
+                        @80 AddNumen(50000)
+                        @81 AddFame(3)
+                        @82 MsgLog("迷宫", "前五名5万元神3点声望10个强化宝石")
+                        @83 SendMsgToWorld("恭喜满级玩家『%s』第一个完成迷宫活动，获得5万元神3点声望和10个强化宝石")
+                        @84 return
+                    } @85
+                } @86
+                @87 if ($cl == 1) {
+                    @88 GetLevel($l)
+                    @89 if ($l >= 70) {
+                        @90 GiveItem("强化宝石", 10, 1)
+                        @91 AddNumen(50000)
+                        @92 AddFame(3)
+                        @93 MsgLog("迷宫", "前五名5万元神3点声望10个强化宝石")
+                        @94 SendMsgToWorld("恭喜满级玩家『%s』第一个完成迷宫活动，获得5万元神3点声望和10个强化宝石")
+                        @95 return
+                    } @96
+                } @97
+                @98 if ($cl == 2) {
+                    @99 GetLevel($l)
+                    @100 if ($l >= 80) {
+                        @101 GiveItem("强化宝石", 10, 1)
+                        @102 AddNumen(50000)
+                        @103 AddFame(3)
+                        @104 MsgLog("迷宫", "前五名5万元神3点声望10个强化宝石")
+                        @105 SendMsgToWorld("恭喜满级玩家『%s』第一个完成迷宫活动，获得5万元神3点声望和10个强化宝石")
+                        @106 return
+                    } @107
+                } @108
+                @109 if ($cl == 3) {
+                    @110 GetLevel($l)
+                    @111 if ($l >= 90) {
+                        @112 GiveItem("强化宝石", 10, 1)
+                        @113 AddNumen(50000)
+                        @114 AddFame(3)
+                        @115 MsgLog("迷宫", "前五名5万元神3点声望10个强化宝石")
+                        @116 SendMsgToWorld("恭喜满级玩家『%s』第一个完成迷宫活动，获得5万元神3点声望和10个强化宝石")
+                        @117 return
+                    } @118
+                } @119
+                @120 if ($cl == 4) {
+                    @121 GetLevel($l)
+                    @122 if ($l >= 120) {
+                        @123 GiveItem("强化宝石", 10, 1)
+                        @124 AddNumen(50000)
+                        @125 AddFame(3)
+                        @126 MsgLog("迷宫", "前五名5万元神3点声望10个强化宝石")
+                        @127 SendMsgToWorld("恭喜满级玩家『%s』第一个完成迷宫活动，获得5万元神3点声望和10个强化宝石")
+                        @128 return
+                    } @129
+                } @130
+                @132 if ($cl == 5) {
+                    @133 GetLevel($l)
+                    @134 if ($l >= 150) {
+                        @135 GiveItem("强化宝石", 10, 1)
+                        @136 AddNumen(50000)
+                        @137 AddFame(3)
+                        @138 MsgLog("迷宫", "前五名5万元神3点声望10个强化宝石")
+                        @139 SendMsgToWorld("恭喜满级玩家『%s』第一个完成迷宫活动，获得5万元神3点声望和10个强化宝石")
+                        @140 return
+                    } @141
+                } @142
+                @145 AddExp(1500000)
+                @146 AddNumen(50000)
+                @147 GiveItem("强化宝石", 10, 1)
+                @148 MsgLog("迷宫", "前五名150万经验5万元神10个强化宝石")
+                @149 SendMsgToWorld("恭喜『%s』第一个完成迷宫活动，获得150万经验50000元神和10个强化宝石")
+                @150 LoadMap("\\map\\华东\\杭州城.map")
+                @151 Stand(7094, 7366, 5)
+                @152 FadeIn()
+                @153 return
+            } @154
+            @155 if ($迷宫排名 == 1) {
+                @156 let $迷宫排名 = 2
+                @157 GetClassLevel($cl)
+                @158 if ($cl == 0) {
+                    @159 GetLevel($l)
+                    @160 if ($l >= 60) {
+                        @161 GiveItem("强化宝石", 5, 1)
+                        @162 AddNumen(40000)
+                        @163 AddFame(2)
+                        @164 MsgLog("迷宫", "前五名4万元神2点声望5个强化宝石")
+                        @165 SendMsgToWorld("恭喜满级玩家『%s』第二个完成迷宫活动，获得4万元神2点声望和5个强化宝石。")
+                        @166 return
+                    } @167
+                } @168
+                @169 if ($cl == 1) {
+                    @170 GetLevel($l)
+                    @171 if ($l >= 70) {
+                        @172 GiveItem("强化宝石", 5, 1)
+                        @173 AddNumen(40000)
+                        @174 AddFame(2)
+                        @175 MsgLog("迷宫", "前五名4万元神2点声望5个强化宝石")
+                        @176 SendMsgToWorld("恭喜满级玩家『%s』第二个完成迷宫活动，获得4万元神2点声望和5个强化宝石。")
+                        @177 return
+                    } @178
+                } @179
+                @180 if ($cl == 2) {
+                    @181 GetLevel($l)
+                    @182 if ($l >= 80) {
+                        @183 GiveItem("强化宝石", 5, 1)
+                        @184 AddNumen(40000)
+                        @185 AddFame(2)
+                        @186 MsgLog("迷宫", "前五名4万元神2点声望5个强化宝石")
+                        @187 SendMsgToWorld("恭喜满级玩家『%s』第二个完成迷宫活动，获得4万元神2点声望和5个强化宝石。")
+                        @188 return
+                    } @189
+                } @190
+                @191 if ($cl == 3) {
+                    @192 GetLevel($l)
+                    @193 if ($l >= 90) {
+                        @194 GiveItem("强化宝石", 5, 1)
+                        @195 AddNumen(40000)
+                        @196 AddFame(2)
+                        @197 MsgLog("迷宫", "前五名4万元神2点声望5个强化宝石")
+                        @198 SendMsgToWorld("恭喜满级玩家『%s』第二个完成迷宫活动，获得4万元神2点声望和5个强化宝石。")
+                        @199 return
+                    } @200
+                } @201
+                @202 if ($cl == 4) {
+                    @203 GetLevel($l)
+                    @204 if ($l >= 120) {
+                        @205 GiveItem("强化宝石", 5, 1)
+                        @206 AddNumen(40000)
+                        @207 AddFame(2)
+                        @208 MsgLog("迷宫", "前五名4万元神2点声望5个强化宝石")
+                        @209 SendMsgToWorld("恭喜满级玩家『%s』第二个完成迷宫活动，获得4万元神2点声望和5个强化宝石。")
+                        @210 return
+                    } @211
+                } @212
+                @214 if ($cl == 5) {
+                    @215 GetLevel($l)
+                    @216 if ($l >= 150) {
+                        @217 GiveItem("强化宝石", 5, 1)
+                        @218 AddNumen(40000)
+                        @219 AddFame(2)
+                        @220 MsgLog("迷宫", "前五名4万元神2点声望5个强化宝石")
+                        @221 SendMsgToWorld("恭喜满级玩家『%s』第二个完成迷宫活动，获得4万元神2点声望和5个强化宝石。")
+                        @222 return
+                    } @223
+                } @224
+                @226 AddExp(1200000)
+                @227 AddNumen(40000)
+                @228 GiveItem("强化宝石", 5, 1)
+                @229 MsgLog("迷宫", "前五名120万经验4万元神5个强化宝石")
+                @230 SendMsgToWorld("恭喜『%s』第二个完成迷宫活动，获得120万经验40000元神和5个强化宝石")
+                @231 LoadMap("\\map\\华东\\杭州城.map")
+                @232 Stand(7094, 7366, 5)
+                @233 FadeIn()
+                @234 return
+            } @235
+            @236 if ($迷宫排名 == 2) {
+                @237 let $迷宫排名 = 3
+                @238 GetClassLevel($cl)
+                @239 if ($cl == 0) {
+                    @240 GetLevel($l)
+                    @241 if ($l >= 60) {
+                        @242 GiveItem("强化宝石", 3, 1)
+                        @243 AddNumen(30000)
+                        @244 AddFame(1)
+                        @245 MsgLog("迷宫", "前五名3万元神1点声望3个强化宝石")
+                        @246 SendMsgToWorld("恭喜满级玩家『%s』第三个完成迷宫活动，获得3万元神1点声望和3个强化宝石。")
+                        @247 return
+                    } @248
+                } @249
+                @250 if ($cl == 1) {
+                    @251 GetLevel($l)
+                    @252 if ($l >= 70) {
+                        @253 GiveItem("强化宝石", 3, 1)
+                        @254 AddNumen(30000)
+                        @255 AddFame(1)
+                        @256 MsgLog("迷宫", "前五名3万元神1点声望3个强化宝石")
+                        @257 SendMsgToWorld("恭喜满级玩家『%s』第三个完成迷宫活动，获得3万元神1点声望和3个强化宝石。")
+                        @258 return
+                    } @259
+                } @260
+                @261 if ($cl == 2) {
+                    @262 GetLevel($l)
+                    @263 if ($l >= 80) {
+                        @264 GiveItem("强化宝石", 3, 1)
+                        @265 AddNumen(30000)
+                        @266 AddFame(1)
+                        @267 MsgLog("迷宫", "前五名3万元神1点声望3个强化宝石")
+                        @268 SendMsgToWorld("恭喜满级玩家『%s』第三个完成迷宫活动，获得3万元神1点声望和3个强化宝石。")
+                        @269 return
+                    } @270
+                } @271
+                @272 if ($cl == 3) {
+                    @273 GetLevel($l)
+                    @274 if ($l >= 90) {
+                        @275 GiveItem("强化宝石", 3, 1)
+                        @276 AddNumen(30000)
+                        @277 AddFame(1)
+                        @278 MsgLog("迷宫", "前五名3万元神1点声望3个强化宝石")
+                        @279 SendMsgToWorld("恭喜满级玩家『%s』第三个完成迷宫活动，获得3万元神1点声望和3个强化宝石。")
+                        @280 return
+                    } @281
+                } @282
+                @283 if ($cl == 4) {
+                    @284 GetLevel($l)
+                    @285 if ($l >= 120) {
+                        @286 GiveItem("强化宝石", 3, 1)
+                        @287 AddNumen(30000)
+                        @288 AddFame(1)
+                        @289 MsgLog("迷宫", "前五名3万元神1点声望3个强化宝石")
+                        @290 SendMsgToWorld("恭喜满级玩家『%s』第三个完成迷宫活动，获得3万元神1点声望和3个强化宝石。")
+                        @291 return
+                    } @292
+                } @293
+                @295 if ($cl == 5) {
+                    @296 GetLevel($l)
+                    @297 if ($l >= 150) {
+                        @298 GiveItem("强化宝石", 3, 1)
+                        @299 AddNumen(30000)
+                        @300 AddFame(1)
+                        @301 MsgLog("迷宫", "前五名3万元神1点声望3个强化宝石")
+                        @302 SendMsgToWorld("恭喜满级玩家『%s』第三个完成迷宫活动，获得3万元神1点声望和3个强化宝石。")
+                        @303 return
+                    } @304
+                } @305
+                @307 AddExp(1000000)
+                @308 AddNumen(30000)
+                @309 GiveItem("强化宝石", 3, 1)
+                @310 MsgLog("迷宫", "前五名100万经验3万元神3个强化宝石")
+                @311 SendMsgToWorld("恭喜『%s』第三个完成迷宫活动，获得100万经验30000元神和3个强化宝石")
+                @312 LoadMap("\\map\\华东\\杭州城.map")
+                @313 Stand(7094, 7366, 5)
+                @314 FadeIn()
+                @315 return
+            } @316
+            @317 if ($迷宫排名 == 3) {
+                @318 let $迷宫排名 = 4
+                @319 GetClassLevel($cl)
+                @320 if ($cl == 0) {
+                    @321 GetLevel($l)
+                    @322 if ($l >= 60) {
+                        @323 AddNumen(30000)
+                        @324 AddFame(1)
+                        @325 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @326 SendMsgToWorld("恭喜满级玩家『%s』第四个完成迷宫活动，获得3万元神1点声望。")
+                        @327 return
+                    } @328
+                } @329
+                @330 if ($cl == 1) {
+                    @331 GetLevel($l)
+                    @332 if ($l >= 70) {
+                        @333 AddNumen(30000)
+                        @334 AddFame(1)
+                        @335 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @336 SendMsgToWorld("恭喜满级玩家『%s』第四个完成迷宫活动，获得3万元神1点声望。")
+                        @337 return
+                    } @338
+                } @339
+                @340 if ($cl == 2) {
+                    @341 GetLevel($l)
+                    @342 if ($l >= 80) {
+                        @343 AddNumen(30000)
+                        @344 AddFame(1)
+                        @345 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @346 SendMsgToWorld("恭喜满级玩家『%s』第四个完成迷宫活动，获得3万元神1点声望。")
+                        @347 return
+                    } @348
+                } @349
+                @350 if ($cl == 3) {
+                    @351 GetLevel($l)
+                    @352 if ($l >= 90) {
+                        @353 AddNumen(30000)
+                        @354 AddFame(1)
+                        @355 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @356 SendMsgToWorld("恭喜满级玩家『%s』第四个完成迷宫活动，获得3万元神1点声望。")
+                        @357 return
+                    } @358
+                } @359
+                @360 if ($cl == 4) {
+                    @361 GetLevel($l)
+                    @362 if ($l >= 120) {
+                        @363 AddNumen(30000)
+                        @364 AddFame(1)
+                        @365 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @366 SendMsgToWorld("恭喜满级玩家『%s』第四个完成迷宫活动，获得3万元神1点声望。")
+                        @367 return
+                    } @368
+                } @369
+                @371 if ($cl == 5) {
+                    @372 GetLevel($l)
+                    @373 if ($l >= 150) {
+                        @374 AddNumen(30000)
+                        @375 AddFame(1)
+                        @376 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @377 SendMsgToWorld("恭喜满级玩家『%s』第四个完成迷宫活动，获得3万元神1点声望。")
+                        @378 return
+                    } @379
+                } @380
+                @382 AddExp(900000)
+                @383 AddNumen(20000)
+                @384 MsgLog("迷宫", "前五名90万经验2万元神")
+                @385 SendMsgToWorld("恭喜『%s』第四个完成迷宫活动，获得90万经验20000元神")
+                @386 LoadMap("\\map\\华东\\杭州城.map")
+                @387 Stand(7094, 7366, 5)
+                @388 FadeIn()
+                @389 return
+            } @390
+            @391 if ($迷宫排名 == 4) {
+                @392 let $迷宫排名 = 5
+                @393 GetClassLevel($cl)
+                @394 if ($cl == 0) {
+                    @395 GetLevel($l)
+                    @396 if ($l >= 60) {
+                        @397 AddNumen(30000)
+                        @398 AddFame(1)
+                        @399 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @400 SendMsgToWorld("恭喜满级玩家『%s』第五个完成迷宫活动，获得3万元神1点声望。")
+                        @401 return
+                    } @402
+                } @403
+                @404 if ($cl == 1) {
+                    @405 GetLevel($l)
+                    @406 if ($l >= 70) {
+                        @407 AddNumen(30000)
+                        @408 AddFame(1)
+                        @409 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @410 SendMsgToWorld("恭喜满级玩家『%s』第五个完成迷宫活动，获得3万元神1点声望。")
+                        @411 return
+                    } @412
+                } @413
+                @414 if ($cl == 2) {
+                    @415 GetLevel($l)
+                    @416 if ($l >= 80) {
+                        @417 AddNumen(30000)
+                        @418 AddFame(1)
+                        @419 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @420 SendMsgToWorld("恭喜满级玩家『%s』第五个完成迷宫活动，获得3万元神1点声望。")
+                        @421 return
+                    } @422
+                } @423
+                @424 if ($cl == 3) {
+                    @425 GetLevel($l)
+                    @426 if ($l >= 90) {
+                        @427 AddNumen(30000)
+                        @428 AddFame(1)
+                        @429 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @430 SendMsgToWorld("恭喜满级玩家『%s』第五个完成迷宫活动，获得3万元神1点声望。")
+                        @431 return
+                    } @432
+                } @433
+                @434 if ($cl == 4) {
+                    @435 GetLevel($l)
+                    @436 if ($l >= 120) {
+                        @437 AddNumen(30000)
+                        @438 AddFame(1)
+                        @439 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @440 SendMsgToWorld("恭喜满级玩家『%s』第五个完成迷宫活动，获得3万元神1点声望。")
+                        @441 return
+                    } @442
+                } @443
+                @445 if ($cl == 5) {
+                    @446 GetLevel($l)
+                    @447 if ($l >= 150) {
+                        @448 AddNumen(30000)
+                        @449 AddFame(1)
+                        @450 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @451 SendMsgToWorld("恭喜满级玩家『%s』第五个完成迷宫活动，获得3万元神1点声望。")
+                        @452 return
+                    } @453
+                } @454
+                @455 AddExp(800000)
+                @456 AddNumen(15000)
+                @457 MsgLog("迷宫", "前五名80万经验15000元神")
+                @458 SendMsgToWorld("恭喜『%s』第五个完成迷宫活动，获得80万经验15000元神")
+                @459 LoadMap("\\map\\华东\\杭州城.map")
+                @460 Stand(7094, 7366, 5)
+                @461 FadeIn()
+                @462 return
+            } @463
+            @464 if ($迷宫排名 == 5) {
+                @465 let $迷宫排名 = 6
+                @466 GetClassLevel($cl)
+                @467 if ($cl == 0) {
+                    @468 GetLevel($l)
+                    @469 if ($l >= 60) {
+                        @470 AddNumen(30000)
+                        @471 AddFame(1)
+                        @472 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @473 SendMsgToWorld("恭喜满级玩家『%s』第六个完成迷宫活动，获得3万元神1点声望。")
+                        @474 return
+                    } @475
+                } @476
+                @477 if ($cl == 1) {
+                    @478 GetLevel($l)
+                    @479 if ($l >= 70) {
+                        @480 AddNumen(30000)
+                        @481 AddFame(1)
+                        @482 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @483 SendMsgToWorld("恭喜满级玩家『%s』第六个完成迷宫活动，获得3万元神1点声望。")
+                        @484 return
+                    } @485
+                } @486
+                @487 if ($cl == 2) {
+                    @488 GetLevel($l)
+                    @489 if ($l >= 80) {
+                        @490 AddNumen(30000)
+                        @491 AddFame(1)
+                        @492 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @493 SendMsgToWorld("恭喜满级玩家『%s』第六个完成迷宫活动，获得3万元神1点声望。")
+                        @494 return
+                    } @495
+                } @496
+                @497 if ($cl == 3) {
+                    @498 GetLevel($l)
+                    @499 if ($l >= 90) {
+                        @500 AddNumen(30000)
+                        @501 AddFame(1)
+                        @502 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @503 SendMsgToWorld("恭喜满级玩家『%s』第六个完成迷宫活动，获得3万元神1点声望。")
+                        @504 return
+                    } @505
+                } @506
+                @507 if ($cl == 4) {
+                    @508 GetLevel($l)
+                    @509 if ($l >= 120) {
+                        @510 AddNumen(30000)
+                        @511 AddFame(1)
+                        @512 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @513 SendMsgToWorld("恭喜满级玩家『%s』第六个完成迷宫活动，获得3万元神1点声望。")
+                        @514 return
+                    } @515
+                } @516
+                @517 if ($cl == 5) {
+                    @518 GetLevel($l)
+                    @519 if ($l >= 150) {
+                        @520 AddNumen(30000)
+                        @521 AddFame(1)
+                        @522 MsgLog("迷宫", "前五名3万元神1点声望")
+                        @523 SendMsgToWorld("恭喜满级玩家『%s』第六个完成迷宫活动，获得3万元神1点声望。")
+                        @524 return
+                    } @525
+                } @526
+                @527 AddExp(700000)
+                @528 AddNumen(10000)
+                @529 MsgLog("迷宫", "前五名70万经验10000元神")
+                @530 SendMsgToWorld("恭喜『%s』第六个完成迷宫活动，获得70万经验10000元神")
+                @531 LoadMap("\\map\\华东\\杭州城.map")
+                @532 Stand(7094, 7366, 5)
+                @533 FadeIn()
+                @534 return
+            } @535
+            @536 return
+        } @537
+        @538 if ($迷宫排名 >= 6) {
+            @539 GetClassLevel($cl)
+            @540 if ($cl == 0) {
+                @541 GetLevel($l)
+                @542 if ($l >= 60) {
+                    @543 AddNumen(20000)
+                    @544 AddFame(1)
+                    @545 MsgLog("迷宫", "完成，获得2万元神1点声望")
+                    @546 SendMsgToWorld("恭喜满级玩家『%s』完成迷宫活动，获得2万元神1点声望。")
+                    @547 return
+                } @548
+            } @549
+            @550 if ($cl == 1) {
+                @551 GetLevel($l)
+                @552 if ($l >= 70) {
+                    @553 AddNumen(20000)
+                    @554 AddFame(1)
+                    @555 MsgLog("迷宫", "完成，获得2万元神1点声望")
+                    @556 SendMsgToWorld("恭喜满级玩家『%s』完成迷宫活动，获得2万元神1点声望。")
+                    @557 return
+                } @558
+            } @559
+            @560 if ($cl == 2) {
+                @561 GetLevel($l)
+                @562 if ($l >= 80) {
+                    @563 AddNumen(20000)
+                    @564 AddFame(1)
+                    @565 MsgLog("迷宫", "完成，获得2万元神1点声望")
+                    @566 SendMsgToWorld("恭喜满级玩家『%s』完成迷宫活动，获得2万元神1点声望。")
+                    @567 return
+                } @568
+            } @569
+            @570 if ($cl == 3) {
+                @571 GetLevel($l)
+                @572 if ($l >= 90) {
+                    @573 AddNumen(20000)
+                    @574 AddFame(1)
+                    @575 MsgLog("迷宫", "完成，获得2万元神1点声望")
+                    @576 SendMsgToWorld("恭喜满级玩家『%s』完成迷宫活动，获得2万元神1点声望。")
+                    @577 return
+                } @578
+            } @579
+            @580 if ($cl == 4) {
+                @581 GetLevel($l)
+                @582 if ($l >= 120) {
+                    @583 AddNumen(20000)
+                    @584 AddFame(1)
+                    @585 MsgLog("迷宫", "完成，获得2万元神1点声望")
+                    @586 SendMsgToWorld("恭喜满级玩家『%s』完成迷宫活动，获得2万元神1点声望。")
+                    @587 return
+                } @588
+            } @589
+            @590 if ($cl == 5) {
+                @591 GetLevel($l)
+                @592 if ($l >= 150) {
+                    @593 AddNumen(20000)
+                    @594 AddFame(1)
+                    @595 MsgLog("迷宫", "完成，获得2万元神1点声望")
+                    @596 SendMsgToWorld("恭喜满级玩家『%s』完成迷宫活动，获得2万元神1点声望。")
+                    @597 return
+                } @598
+            } @599
+            @600 AddExp(500000)
+            @601 AddNumen(10000)
+            @602 MsgLog("迷宫", "50万经验10000元神")
+            @603 SendMsgToWorld("恭喜『%s』完成迷宫活动，获得50万经验10000元神")
+            @604 return
+        } @605
+    } @606
+}

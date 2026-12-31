@@ -1,0 +1,64 @@
+// Migrated from task\活动\同花名.txt
+#[source(path = "Usr/GameServer/Task/活动/同花名.txt", sha256 = "a7460eeb4c9417739fb9a77af1f21cd600405ac3ced437bd5491a796e2b8f548", bytes = 1245, encoding = "utf-8-sig")]
+script server "task\\活动\\同花名.txt" vpath "\\Task\\活动\\同花名.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 10) {
+            @4 SendMsgToSpc("您的等级小于10")
+            @5 return
+        } @6
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 SendMsgToSpc("必须两个人组队才可以")
+            @10 return
+        } @11
+        @12 GetPartner($p)
+        @13 if ($p == 0) {
+            @14 SendMsgToSpc("您没有情侣")
+            @15 return
+        } @16
+        @17 DelTaskLog($同花名)
+        @18 GetItem("黑玫瑰", 1, $hmg)
+        @19 if ($hmg < 10) {
+            @20 SendMsgToSpc("您的黑玫瑰数量不够")
+            @21 return
+        } @22
+        @23 GetItem("红玫瑰", 1, $hnmg)
+        @24 if ($hnmg < 10) {
+            @25 SendMsgToSpc("您的红玫瑰数量不够")
+            @26 return
+        } @27
+        @28 GetItem("白玫瑰", 1, $bmg)
+        @29 if ($bmg < 10) {
+            @30 SendMsgToSpc("您的白玫瑰数量不够")
+            @31 return
+        } @32
+        @33 GetItem("蓝玫瑰", 1, $lmg)
+        @34 if ($lmg < 10) {
+            @35 SendMsgToSpc("您的蓝玫瑰数量不够")
+            @36 return
+        } @37
+        @38 GetItem("紫玫瑰", 1, $zmg)
+        @39 if ($zmg < 10) {
+            @40 SendMsgToSpc("您的紫玫瑰数量不够")
+            @41 return
+        } @42
+        @43 if ($l > 30) {
+            @44 GetGold($G)
+            @45 if ($G < 2000) {
+                @46 SendMsgToSpc("您的金钱不足2000")
+                @47 return
+            } @48
+            @49 TakeGold(2000)
+        } @50
+        @51 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @52 TakeItem("蓝玫瑰", 10)
+        @53 TakeItem("黑玫瑰", 10)
+        @54 TakeItem("红玫瑰", 10)
+        @55 TakeItem("白玫瑰", 10)
+        @56 TakeItem("紫玫瑰", 10)
+        @57 SetTeamFlower()
+        @58 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @59 SendMsgToSpc("你已经和队友拥有相同的前世花名了")
+    } @60
+}

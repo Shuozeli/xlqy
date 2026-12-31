@@ -1,0 +1,49 @@
+// Migrated from task\活动\删除\名人堂\元神名人堂.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/名人堂/元神名人堂.txt", sha256 = "7990bd61f1e76a5b888c4f187e008c380cfd0e460887aab466804d41e2d1a96e", bytes = 1014, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\名人堂\\元神名人堂.txt" vpath "\\Task\\活动\\删除\\名人堂\\元神名人堂.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2099-12-31", $tmp)
+        @3 if ($tmp >= 0) {
+            @4 SendMsgToSpc("活动已经结束。")
+            @5 return
+            @6 return
+        } @7
+        @8 DelTaskLog($元神名人堂)
+        @9 GetNpcNum("姜子牙", $N)
+        @10 if ($N == 0) {
+            @11 SendMsgToSpc("周围没有姜子牙")
+            @12 return
+        } @13
+        @14 GetNumen($temp)
+        @15 if ($temp < 200000) {
+            @16 SendMsgToSpc("你的元神不够20万")
+            @17 return
+        } @18
+        @19 GetItem("仙侣结", 1, $仙侣结)
+        @20 if ($仙侣结 < 1) {
+            @21 SendMsgToSpc("你身上的仙侣结数目不够")
+            @22 return
+        } @23
+        @24 GetGold($G)
+        @25 if ($G < 10) {
+            @26 SendMsgToSpc("你身上仙币不够")
+            @27 return
+        } @28
+        @29 GetNumen($N)
+        @30 if ($N < 2) {
+            @31 SendMsgToSpc("你的元神不够")
+            @32 return
+        } @33
+        @34 TakeItem("仙侣结", 1)
+        @35 TakeGold(10)
+        @36 AddNumen(-2)
+        @37 Random($变量, 100)
+        @38 if ($变量 == 45) {
+            @39 SendMsgToWorld("恭喜『%s』获得元神名人堂提名")
+            @40 MsgLog("元神名人堂活动")
+            @41 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @42 return
+        } @43
+        @44 SendMsgToSpc("很遗憾，这次你未能进入名人堂。没关系，你随时都可以再次参与名人堂活动！")
+    } @45
+}

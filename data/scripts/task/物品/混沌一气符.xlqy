@@ -1,0 +1,23 @@
+// Migrated from task\物品\混沌一气符.txt
+#[source(path = "Usr/GameServer/Task/物品/混沌一气符.txt", sha256 = "e9363bcf026d4bdd480b4c8d1822a29105b495fe730f97c06ec9982fe809caa0", bytes = 436, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("混沌一气符") id "task\\物品\\混沌一气符.txt" vpath "\\Task\\物品\\混沌一气符.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk != 1) {
+            @4 SendMsgToSpc("不能在城镇或者特殊地图里面使用此物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetTaskLog($千年之恋)
+        @9 if ($千年之恋 < 38) {
+            @10 SendMsgToSpc("没有使用遁地符潜入阵法中，无法召唤法海魔身.")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @15 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @16 AddNpc("法海魔身")
+        @17 SendMsgToSpc("『法海魔身』出现了")
+        @18 UseItem(1)
+    } @19
+}

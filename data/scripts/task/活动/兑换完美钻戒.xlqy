@@ -1,0 +1,47 @@
+// Migrated from task\活动\兑换完美钻戒.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换完美钻戒.txt", sha256 = "b1a92dd37cf15fe6fe8ca96a7578e6be30493cf9555bc27d1fbb8dc19c7f76d9", bytes = 949, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换完美钻戒.txt" vpath "\\Task\\活动\\兑换完美钻戒.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($兑换完美钻戒)
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 return
+        } @7
+        @9 GetItemName($Name)
+        @11 CompString($Name, "君子精致钻戒", $Re)
+        @12 if ($Re == 0) {
+            @13 GetFavor($FA)
+            @14 GetGold($G)
+            @15 if ($FA < 2000000) {
+                @16 SendMsgToSpc("您的情侣好感不足200万")
+                @17 return
+            } @18
+            @19 if ($G < 4000000) {
+                @20 SendMsgToSpc("您的金钱不足400万")
+                @21 return
+            } @22
+            @23 TakeGold(4000000)
+            @24 SetItemName("君子完美钻戒")
+            @25 MsgLog("结婚戒指", "君子精致钻戒提升为完美钻戒")
+            @26 return
+        } @27
+        @29 CompString($Name, "淑女精致钻戒", $Re)
+        @30 if ($Re == 0) {
+            @31 GetFavor($FA)
+            @32 GetGold($G)
+            @33 if ($FA < 2000000) {
+                @34 SendMsgToSpc("您的情侣好感不足200万")
+                @35 return
+            } @36
+            @37 if ($G < 4000000) {
+                @38 SendMsgToSpc("您的金钱不足400万")
+                @39 return
+            } @40
+            @41 TakeGold(4000000)
+            @42 SetItemName("淑女完美钻戒")
+            @43 MsgLog("结婚戒指", "淑女精致钻戒提升为完美钻戒")
+            @44 return
+        } @45
+    } @46
+}

@@ -1,0 +1,15 @@
+// Migrated from task\主线任务\病失三魂奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/病失三魂奖励.txt", sha256 = "4b0d942202c7e865eb5bb55ee0907b9b072b610bf93d07f8491aaeedac31588a", bytes = 205, encoding = "utf-8-sig")]
+script server "task\\主线任务\\病失三魂奖励.txt" vpath "\\Task\\主线任务\\病失三魂奖励.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($病失三魂)
+        @4 GetTaskLog($捉万年草精)
+        @5 if ($病失三魂 == 0) {
+            @6 if ($捉万年草精 == 1) {
+                @7 SetTaskLog($病失三魂, 1)
+                @8 return
+            } @9
+            @10 return
+        } @11
+    } @15
+}

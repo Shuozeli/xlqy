@@ -1,0 +1,53 @@
+// Migrated from task\特殊道具\熟练丹.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/熟练丹.txt", sha256 = "3a38db1e1d665d7733aac3228f7dbce62532e1c68448871f0fd0669148cd04b8", bytes = 774, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("熟练丹") id "task\\特殊道具\\熟练丹.txt" vpath "\\Task\\特殊道具\\熟练丹.txt" {
+    @1 proc Main {
+        @2 GetItem("熟练丹", 1, $sld)
+        @3 if ($sld < 1) {
+            @4 SendMsgToSpc("没有熟练丹")
+            @5 return
+        } @6
+        @7 TakeItem("熟练丹", 1)
+        @8 GetTaskVar($Name)
+        @9 if ($Name == 1) {
+            @10 AddLiveExp("造帽子", 100)
+        } @11
+        @12 if ($Name == 2) {
+            @13 AddLiveExp("造护腕", 100)
+        } @14
+        @15 if ($Name == 3) {
+            @16 AddLiveExp("造衣物", 100)
+        } @17
+        @18 if ($Name == 4) {
+            @19 AddLiveExp("制造鞋", 100)
+        } @20
+        @21 if ($Name == 5) {
+            @22 AddLiveExp("造武器", 100)
+        } @23
+        @24 if ($Name == 6) {
+            @25 AddLiveExp("烹饪", 100)
+        } @26
+        @27 if ($Name == 7) {
+            @28 AddLiveExp("酿酒", 100)
+        } @29
+        @30 if ($Name == 8) {
+            @31 AddLiveExp("制药", 100)
+        } @32
+        @33 if ($Name == 9) {
+            @34 AddLiveExp("炼丹", 100)
+        } @35
+        @36 if ($Name == 10) {
+            @37 AddLiveExp("捕捉宠物", 100)
+        } @38
+        @39 if ($Name == 11) {
+            @40 AddLiveExp("摘取", 100)
+        } @41
+        @42 if ($Name == 12) {
+            @43 AddLiveExp("采矿", 100)
+        } @44
+        @45 if ($Name == 13) {
+            @46 AddLiveExp("剥取", 100)
+        } @47
+    } @48
+}

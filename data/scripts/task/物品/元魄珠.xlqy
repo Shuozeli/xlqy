@@ -1,0 +1,14 @@
+// Migrated from task\物品\元魄珠.txt
+#[source(path = "Usr/GameServer/Task/物品/元魄珠.txt", sha256 = "b55f8fc37cd22ae43bec7ab923893a6465d984707c097a62349da110453ef516", bytes = 149, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("元魄珠") id "task\\物品\\元魄珠.txt" vpath "\\Task\\物品\\元魄珠.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($凡尘仙女)
+        @3 if ($凡尘仙女 == 1) {
+            @4 run_script("\\Talk\\武陵源\\飞飞.txt", target = "talk\\武陵源\\飞飞.txt", resolution = "resolved")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 UseItem(0)
+    } @9
+}

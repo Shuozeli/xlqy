@@ -1,0 +1,10 @@
+// Migrated from task\物品\仙花之种.txt
+#[source(path = "Usr/GameServer/Task/物品/仙花之种.txt", sha256 = "b29e00b32cb94b1a4a3738e375f0a29d5159c4d4386ecc78c567dc61b1d24678", bytes = 75, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 5)]
+#[allow(legacy_consume, legacy_unbalanced, legacy_truncated)]
+on_use item("仙花之种") id "task\\物品\\仙花之种.txt" vpath "\\Task\\物品\\仙花之种.txt" {
+    @1 proc_open Main
+    @3 UseItem(1)
+    @4 AddNpc("仙花", 1)
+    @5 unsupported(token = "return", reason = "unregistered-command") @raw("return")
+}

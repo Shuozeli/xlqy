@@ -1,0 +1,178 @@
+// Migrated from talk\杭州城\启缘使者.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\启缘使者.txt", sha256 = "adfc810a5cec2b82739a9f8b11833e6d6ccd0e55aa1b7e1f8e059f2553e4ecd8", bytes = 5235, encoding = "gb18030")]
+on_talk npc("杭州城/启缘使者") id "talk\\杭州城\\启缘使者.txt" vpath "\\Talk\\杭州城\\启缘使者.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "启缘使者", portrait = "\\Head\\天宫\\009.img", id = "b9261224f257ee052bafdb0b", [1 => ("bddfcac11903fc307912ec4c", "八仙任务"), 2 => ("af5b3ffbc6d88a4a3dbdcceb", "提升启缘戒指/缘启戒指")], args = ["\\Head\\天宫\\009.img", "启缘使者", "八仙任务", "提升启缘戒指/缘启戒指", ""])
+        @3 read_choice($s)
+        @4 if ($s == 1) {
+            @5 call A
+            @6 return
+        } @7
+        @8 if ($s == 2) {
+            @9 call B
+            @10 return
+        } @11
+    } @12
+    @15 proc B {
+        @16 say("启缘使者", "请确定您合成栏里只有一个您要提升的戒指。", portrait = "\\Head\\天宫\\009.img", id = "7b761d67af7e33a46dc2b4a6")
+        @17 ChoiceTitle("提升启缘/缘启戒指") @raw("ChoiceTitle(\"提升启缘/缘启戒指\");")
+        @18 AddChoice("提升物品", "所需元神/金钱", "提升后物品") @raw("AddChoice(\"提升物品\",\"所需元神/金钱\",\"提升后物品\")")
+        @19 AddChoice("启缘/缘启之戒", "10万/20万", "启缘/缘启铜戒") @raw("AddChoice(\"启缘/缘启之戒\",\"10万/20万\",\"启缘/缘启铜戒\")")
+        @20 AddChoice("启缘/缘启铜戒", "50万/100万", "启缘/缘启银戒") @raw("AddChoice(\"启缘/缘启铜戒\",\"50万/100万\",\"启缘/缘启银戒\")")
+        @21 AddChoice("启缘/缘启银戒", "100万/200万", "启缘/缘启金戒") @raw("AddChoice(\"启缘/缘启银戒\",\"100万/200万\",\"启缘/缘启金戒\")")
+        @22 AddChoice("启缘/缘启金戒", "200万/400万", "启缘/缘启钻戒") @raw("AddChoice(\"启缘/缘启金戒\",\"200万/400万\",\"启缘/缘启钻戒\")")
+        @23 AddChoice("启缘/缘启钻戒", "300万/600万", "提升戒指为神器") @raw("AddChoice(\"启缘/缘启钻戒\",\"300万/600万\",\"提升戒指为神器\")")
+        @24 ShowChoice()
+        @25 GetChoice($swsq)
+        @26 if ($swsq == 2) {
+            @27 GetGold($G)
+            @28 GetNumen($Nu)
+            @29 if ($G < 200000) {
+                @30 say("启缘使者", "你的金钱不足20万", portrait = "\\Head\\天宫\\009.img", id = "2d4f7fd586215f9c46dbf5c2")
+                @31 return
+            } @32
+            @33 if ($Nu < 100000) {
+                @34 say("启缘使者", "你的元神不足10万", portrait = "\\Head\\天宫\\009.img", id = "720e1757df5c93ef5557e6f1")
+                @35 return
+            } @36
+            @37 run_task("\\Task\\活动\\兑换启缘铜戒.txt", target = "task\\活动\\兑换启缘铜戒.txt", resolution = "resolved")
+            @38 return
+        } @39
+        @41 if ($swsq == 3) {
+            @42 GetGold($G)
+            @43 GetNumen($Nu)
+            @44 if ($G < 1000000) {
+                @45 say("启缘使者", "你的金钱不足100万", portrait = "\\Head\\天宫\\009.img", id = "37ed8a2e41b0694c6ef51487")
+                @46 return
+            } @47
+            @48 if ($Nu < 500000) {
+                @49 say("启缘使者", "你的元神不足50万", portrait = "\\Head\\天宫\\009.img", id = "b541d709c2b71d5449d0c53f")
+                @50 return
+            } @51
+            @52 run_task("\\Task\\活动\\兑换启缘银戒.txt", target = "task\\活动\\兑换启缘银戒.txt", resolution = "resolved")
+            @53 return
+        } @54
+        @56 if ($swsq == 4) {
+            @57 GetGold($G)
+            @58 GetNumen($Nu)
+            @59 if ($G < 2000000) {
+                @60 say("启缘使者", "你的金钱不足200万", portrait = "\\Head\\天宫\\009.img", id = "d016f85bc800e9744d516c48")
+                @61 return
+            } @62
+            @63 if ($Nu < 1000000) {
+                @64 say("启缘使者", "你的元神不足100万", portrait = "\\Head\\天宫\\009.img", id = "0025490333650b68183cc995")
+                @65 return
+            } @66
+            @67 run_task("\\Task\\活动\\兑换启缘金戒.txt", target = "task\\活动\\兑换启缘金戒.txt", resolution = "resolved")
+            @68 return
+        } @69
+        @71 if ($swsq == 5) {
+            @72 GetGold($G)
+            @73 GetNumen($Nu)
+            @74 if ($G < 4000000) {
+                @75 say("启缘使者", "你的金钱不足400万", portrait = "\\Head\\天宫\\009.img", id = "3a407cb0b463723b09a381f0")
+                @76 return
+            } @77
+            @78 if ($Nu < 2000000) {
+                @79 say("启缘使者", "你的元神不足200万", portrait = "\\Head\\天宫\\009.img", id = "3d630937076f4b4b09e4b0b5")
+                @80 return
+            } @81
+            @82 run_task("\\Task\\活动\\兑换启缘钻戒.txt", target = "task\\活动\\兑换启缘钻戒.txt", resolution = "resolved")
+            @83 return
+        } @84
+        @86 if ($swsq == 6) {
+            @87 GetGold($G)
+            @88 GetNumen($Nu)
+            @89 if ($G < 6000000) {
+                @90 say("启缘使者", "你的金钱不足600万", portrait = "\\Head\\天宫\\009.img", id = "956d6a8dfe966873aa9c4af1")
+                @91 return
+            } @92
+            @93 if ($Nu < 3000000) {
+                @94 say("启缘使者", "你的元神不足300万", portrait = "\\Head\\天宫\\009.img", id = "0cfe6a8f61489dd3c2c63cb0")
+                @95 return
+            } @96
+            @97 run_task("\\Task\\活动\\提升神器启缘钻戒.txt", target = "task\\活动\\提升神器启缘钻戒.txt", resolution = "resolved")
+            @98 return
+        } @99
+    } @100
+    @104 proc A {
+        @105 GetLevel($l)
+        @106 if ($l < 36) {
+            @107 say("启缘使者", "光阴似箭，日月如梭......", portrait = "\\Head\\天宫\\009.img", id = "d416c332a8d05bed9a7ee2c0")
+            @108 return
+        } @109
+        @111 if ($八仙元神 == 0) {
+            @112 say("启缘使者", "光阴似箭，日月如梭。这世间又过去这么多年，也不知道八仙现在何处？", portrait = "\\Head\\天宫\\009.img", id = "9765d86f1a8c418a4c9bf9c3")
+            @113 say("主角", "噫，你说谁，在哪儿？", portrait = "主角", id = "936ea06a29fb1d4bde35fa1c")
+            @114 say("启缘使者", "你有没有听过八仙？", portrait = "\\Head\\天宫\\009.img", id = "7cbb599dacffddc42871d8a8")
+            @115 say("主角", "你不是废话吗?是人就该听过！", portrait = "主角", id = "b7e481f4d85ed628d2c6adfa")
+            @116 say("启缘使者", "八仙成仙的时候，每个人都分出了一份元神，落在世间以帮助有缘人修练，可是现在妖物横行，上界怕妖物得到元神，练成无上魔功为祸人间。", portrait = "\\Head\\天宫\\009.img", id = "cff27850c91c773b8b1e62a4")
+            @117 say("启缘使者", "所以，我这次就是奉命来寻找这<color=255,128,0>八个在世元神</color>。可是现在一个都没有找到！我怎么回去复命啊？少侠，不如你帮我一下怎么样?放心吧！找到后，我绝对不会亏待你的！", portrait = "\\Head\\天宫\\009.img", id = "68086426cd77ed433a753418")
+            @118 prompt_choice(speaker = "主角", portrait = "主角", id = "9b2836079da85067e6b75789", [1 => ("daa77195f2f1be74dca9d891", "答应帮忙"), 2 => ("9a868121b51c763c90773d78", "不答应")], args = ["主角", "主角", "答应帮忙", "不答应", ""])
+            @119 read_choice($Sel)
+            @121 if ($Sel == 1) {
+                @122 say("主角", "好，我先去看看", portrait = "主角", id = "2c3bf7a6752cbd59787a83a8")
+                @123 say("启缘使者", "那真是太好了，现在我先告诉你一点我知道的线索！<color=255,128,0>杭州城</color>里有一个叫做<color=255,128,0>莫再提</color>的人，似乎他知道一点关于<color=255,128,0>铁拐李的在世元神</color>的事！你可以去找他问问！", portrait = "\\Head\\天宫\\009.img", id = "730cc26aada6f4a4894dddfa")
+                @124 SetTaskVar($八仙元神, 1)
+                @125 AddTaskLog("【八仙】八仙元神")
+                @126 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @127 return
+            } @128
+            @130 if ($Sel == 2) {
+                @131 say("启缘使者", "唉！那我还是自己找吧！", portrait = "\\Head\\天宫\\009.img", id = "19dda263292401979f0be30a")
+                @132 return
+            } @133
+            @134 return
+        } @135
+        @138 if ($八仙元神 == 1) {
+            @139 GetItem("铁拐李元神", 1, $tmp)
+            @140 if ($tmp < 1) {
+                @141 say("启缘使者", "你还没有找到<color=255,128,0>铁拐李元神</color>啊，再加把劲吧！", portrait = "\\Head\\天宫\\009.img", id = "d84b57233d40903800607080")
+                @142 return
+            } @143
+            @144 GetItem("汉钟离元神", 1, $tmp)
+            @145 if ($tmp < 1) {
+                @146 say("启缘使者", "你还没有找到<color=255,128,0>汉钟离元神</color>啊，再加把劲吧！", portrait = "\\Head\\天宫\\009.img", id = "bedbdc9c90154797408f42a8")
+                @147 return
+            } @148
+            @149 GetItem("张果老元神", 1, $tmp)
+            @150 if ($tmp < 1) {
+                @151 say("启缘使者", "你还没有找到<color=255,128,0>张果老元神</color>啊，再加把劲吧！", portrait = "\\Head\\天宫\\009.img", id = "eeea379a1b6b777d4f897c30")
+                @152 return
+            } @153
+            @154 GetItem("吕洞宾元神", 1, $tmp)
+            @155 if ($tmp < 1) {
+                @156 say("启缘使者", "你还没有找到<color=255,128,0>吕洞宾元神</color>啊，再加把劲吧！", portrait = "\\Head\\天宫\\009.img", id = "adb01b927509e3c92129535c")
+                @157 return
+            } @158
+            @159 GetItem("何仙姑元神", 1, $tmp)
+            @160 if ($tmp < 1) {
+                @161 say("启缘使者", "你还没有找到<color=255,128,0>何仙姑元神</color>啊，再加把劲吧！", portrait = "\\Head\\天宫\\009.img", id = "64be1f340674b4cf8b282a3a")
+                @162 return
+            } @163
+            @164 GetItem("蓝采和元神", 1, $tmp)
+            @165 if ($tmp < 1) {
+                @166 say("启缘使者", "你还没有找到<color=255,128,0>蓝采和元神</color>啊，再加把劲吧！", portrait = "\\Head\\天宫\\009.img", id = "48ff6be691377a4e978e6b5c")
+                @167 return
+            } @168
+            @169 GetItem("韩湘子元神", 1, $tmp)
+            @170 if ($tmp < 1) {
+                @171 say("启缘使者", "你还没有找到<color=255,128,0>韩湘子元神</color>啊，再加把劲吧！", portrait = "\\Head\\天宫\\009.img", id = "7f13b0be2a41b5277df05ea0")
+                @172 run_task("\\task\\杭州城\\补韩湘子元神.txt", target = "task\\杭州城\\补韩湘子元神.txt", resolution = "resolved")
+                @173 return
+            } @174
+            @175 GetItem("曹国舅元神", 1, $tmp)
+            @176 if ($tmp < 1) {
+                @177 say("启缘使者", "你还没有找到<color=255,128,0>曹国舅元神</color>啊，再加把劲吧！", portrait = "\\Head\\天宫\\009.img", id = "f5352443f60662ca879ca22a")
+                @178 return
+            } @179
+            @181 say("启缘使者", "真不敢相信你居然找全<color=255,128,0>八个在世元神</color>！辛苦你了，这个戒指就送给你了！", portrait = "\\Head\\天宫\\009.img", id = "d6bf9479ffaf2cc072a06345")
+            @183 run_task("\\Task\\杭州城\\启缘使者的奖励.txt", target = "task\\杭州城\\启缘使者的奖励.txt", resolution = "resolved")
+            @184 return
+        } @185
+        @187 if ($八仙元神 >= 2) {
+            @188 say("启缘使者", "真是太谢谢你了！", portrait = "\\Head\\天宫\\009.img", id = "74222bb8638dabf79ca63cef")
+            @189 return
+        } @190
+    } @192
+}

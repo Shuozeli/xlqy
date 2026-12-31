@@ -1,0 +1,26 @@
+// Migrated from task\活动\知识竞赛奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/知识竞赛奖励.txt", sha256 = "e06747fd9542a3b699ca6b86bc66da0824ab15b503b23c762571cbb0f4f564e5", bytes = 631, encoding = "utf-8-sig")]
+script server "task\\活动\\知识竞赛奖励.txt" vpath "\\Task\\活动\\知识竞赛奖励.txt" {
+    @1 proc Main {
+        @4 GetQuestGame($D)
+        @5 if ($D == 0) {
+            @6 SendMsgToSpc("目前无法领取知识竞赛奖励")
+            @7 return
+        } @8
+        @11 GetQuestNum($N)
+        @12 if ($N == 0) {
+            @13 SendMsgToSpc("答题数量为0无法领取奖励")
+            @14 return
+        } @15
+        @18 GetRightNum($N)
+        @19 if ($N >= 20) {
+            @20 SendMsgToWorld("恭喜『%s』参加知识竞赛活动获得20以上高分")
+            @21 GiveQuestExp(500)
+        } @22
+        @25 GiveQuestExp(1000)
+        @28 GiveQuestNumen(10)
+        @31 SetQuestNum(0)
+        @34 SetRightNum(0)
+        @37 SetQuestGame(0)
+    } @39
+}

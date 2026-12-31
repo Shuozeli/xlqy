@@ -1,0 +1,225 @@
+// Migrated from task\物品\国庆大礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/国庆大礼包.txt", sha256 = "d7cea724fc40d826e6b6c70399fe33eb0d85117bd249991cb15e789991f64c82", bytes = 4966, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("国庆大礼包") id "task\\物品\\国庆大礼包.txt" vpath "\\Task\\物品\\国庆大礼包.txt" {
+    @1 proc Main {
+        @3 UseItem(1)
+        @4 MsgLog("礼包", "打开礼包获得奖励")
+        @5 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @6 SetItemFlag(1)
+        @7 AddExp(1000000)
+        @9 Random($Ra, 50)
+        @10 if ($Ra == 1) {
+            @11 AddNumen(100000)
+            @12 SendMsgToWorld("恭喜『%s』打开礼包获得10万元神奖励!")
+        } @13
+        @15 Random($Ra, 200)
+        @16 if ($Ra == 1) {
+            @17 GiveItem("回复生命卷轴", 1)
+            @18 GiveItem("附加生命卷轴", 1)
+            @19 GiveItem("摄取生命卷轴", 1)
+            @20 SendMsgToWorld("恭喜『%s』打开礼包获得生命包一份!")
+            @21 return
+        } @22
+        @24 Random($Ra, 200)
+        @25 if ($Ra == 1) {
+            @26 GiveItem("回复法力卷轴", 1)
+            @27 GiveItem("附加法力卷轴", 1)
+            @28 GiveItem("摄取法力卷轴", 1)
+            @29 SendMsgToWorld("恭喜『%s』打开礼包获得法力包一份!")
+            @30 return
+        } @31
+        @33 Random($Ra, 200)
+        @34 if ($Ra == 1) {
+            @35 GiveItem("回复体力卷轴", 1)
+            @36 GiveItem("附加体力卷轴", 1)
+            @37 GiveItem("摄取体力卷轴", 1)
+            @38 SendMsgToWorld("恭喜『%s』打开礼包获得体力包一份!")
+            @39 return
+        } @40
+        @42 Random($Ra, 200)
+        @43 if ($Ra == 1) {
+            @44 GiveItem("增强冰攻卷轴", 1)
+            @45 GiveItem("增强电攻卷轴", 1)
+            @46 GiveItem("增强火攻卷轴", 1)
+            @47 SendMsgToWorld("恭喜『%s』打开礼包获得元素攻击包一份!")
+            @48 return
+        } @49
+        @51 Random($Ra, 200)
+        @52 if ($Ra == 1) {
+            @53 GiveItem("增强冰防卷轴", 1)
+            @54 GiveItem("增强电防卷轴", 1)
+            @55 GiveItem("增强火防卷轴", 1)
+            @56 SendMsgToWorld("恭喜『%s』打开礼包获得元素防御包一份!")
+            @57 return
+        } @58
+        @60 Random($Ra, 200)
+        @61 if ($Ra == 1) {
+            @62 GiveItem("提高精神卷轴", 1)
+            @63 GiveItem("提高体质卷轴", 1)
+            @64 GiveItem("提高力量卷轴", 1)
+            @65 GiveItem("提高敏捷卷轴", 1)
+            @66 SendMsgToWorld("恭喜『%s』打开礼包获得属性卷轴包一份!")
+            @67 return
+        } @68
+        @70 Random($Ra, 100)
+        @71 if ($Ra == 1) {
+            @72 GiveItem("坐骑炼神符", 1)
+            @73 GiveItem("幻月兔提升卷轴", 1)
+            @74 GiveItem("启娴幻灵提升符", 1)
+            @75 GiveItem("冬之幻灵提升符", 1)
+            @76 GiveItem("高乐提升符", 1)
+            @77 GiveItem("红斗篷提升符", 1)
+            @78 SendMsgToWorld("恭喜『%s』打开礼包获得提升卷包一份!")
+            @79 return
+        } @80
+        @83 Random($Ra, 200)
+        @84 if ($Ra == 1) {
+            @85 GiveItem("邪灵元魄", 1, 1)
+            @86 GiveItem("神器碎片", 1, 1)
+            @87 GiveItem("70级仙器碎片", 1, 1)
+            @88 GiveItem("70级神器碎片", 1, 1)
+            @89 SendMsgToWorld("恭喜『%s』打开礼包获得装备碎片包一份!")
+            @90 return
+        } @91
+        @93 Random($Ra, 100)
+        @94 if ($Ra == 1) {
+            @95 GiveItem("循环任务符纸", 1, 1)
+            @96 GiveItem("固魂符", 1, 1)
+            @97 GiveItem("古玉环", 1, 1)
+            @98 GiveItem("仙侣结", 1, 1)
+            @99 GiveItem("恶灵真元", 1, 1)
+            @100 GiveItem("紫魔召唤符", 1, 1)
+            @101 GiveItem("五狱引神符", 1, 1)
+            @102 GiveItem("玉符", 1, 1)
+            @103 GiveItem("仙侣定情戒", 1, 1)
+            @104 SendMsgToWorld("恭喜『%s』打开礼包获得道具礼包一份!")
+            @105 return
+        } @106
+        @108 Random($Ra, 100)
+        @109 if ($Ra == 1) {
+            @110 GiveItem("平安果", 1, 1)
+            @111 GiveItem("金蛋", 1, 1)
+            @112 GiveItem("清明果", 1, 1)
+            @113 GiveItem("元宵", 1, 1)
+            @114 GiveItem("煮熟的饺子", 1, 1)
+            @115 GiveItem("粽子", 1, 1)
+            @116 SendMsgToWorld("恭喜『%s』打开礼包获得果子礼包一份!")
+            @117 return
+        } @118
+        @120 Random($Ra, 100)
+        @121 if ($Ra == 1) {
+            @122 GiveGold(1000000)
+            @123 SendMsgToWorld("恭喜『%s』打开礼包获得100W金币!")
+            @124 return
+        } @125
+        @127 Random($Ra, 30)
+        @128 if ($Ra == 1) {
+            @129 GiveItem("强化灵符", 1, 1)
+            @130 GiveItem("强化幸运符", 1, 1)
+            @131 GiveItem("强化宝石", 10, 1)
+            @132 SendMsgToWorld("恭喜『%s』打开礼包获得强化包一份!")
+            @133 return
+        } @134
+        @136 Random($Ra, 100)
+        @137 if ($Ra == 1) {
+            @138 GiveTaskItem("稚火龙", 3, 0, 1000, 1)
+            @139 return
+        } @140
+        @142 Random($Ra, 100)
+        @143 if ($Ra == 1) {
+            @144 GiveTaskItem("炙岩魔", 3, 0, 1000, 1)
+            @145 return
+        } @146
+        @148 Random($Ra, 100)
+        @149 if ($Ra == 1) {
+            @150 GiveTaskItem("万毒蝎王", 3, 0, 1000, 1)
+            @151 return
+        } @152
+        @154 Random($Ra, 100)
+        @155 if ($Ra == 1) {
+            @156 GiveTaskItem("盘丝仙子", 3, 0, 1000, 1)
+            @157 return
+        } @158
+        @160 Random($Ra, 100)
+        @161 if ($Ra == 1) {
+            @162 GiveTaskItem("冥海龙女", 3, 0, 1000, 1)
+            @163 return
+        } @164
+        @166 Random($Ra, 100)
+        @167 if ($Ra == 1) {
+            @168 GiveTaskItem("骷髅战魂", 3, 0, 1000, 1)
+            @169 return
+        } @170
+        @172 Random($Ra, 100)
+        @173 if ($Ra == 1) {
+            @174 GiveTaskItem("腐骨恶灵", 3, 0, 1000, 1)
+            @175 return
+        } @176
+        @178 Random($Ra, 100)
+        @179 if ($Ra == 1) {
+            @180 GiveTaskItem("玄武地精", 3, 0, 1000, 1)
+            @181 return
+        } @182
+        @184 Random($Ra, 100)
+        @185 if ($Ra == 1) {
+            @186 GiveTaskItem("冬之幻灵", 3, 0, 1000, 1)
+            @187 return
+        } @188
+        @190 Random($Ra, 100)
+        @191 if ($Ra == 1) {
+            @192 GiveTaskItem("启娴幻灵", 3, 0, 1000, 1)
+            @193 return
+        } @194
+        @196 Random($Ra, 100)
+        @197 if ($Ra == 1) {
+            @198 GiveTaskItem("金猪", 3, 0, 1000, 1)
+            @199 return
+        } @200
+        @202 Random($Ra, 100)
+        @203 if ($Ra == 1) {
+            @204 GiveTaskItem("从从", 3, 0, 1000, 1)
+            @205 return
+        } @206
+        @208 Random($Ra, 100)
+        @209 if ($Ra == 1) {
+            @210 GiveTaskItem("高乐", 3, 0, 1000, 1)
+            @211 return
+        } @212
+        @214 Random($Ra, 100)
+        @215 if ($Ra == 1) {
+            @216 GiveTaskItem("红斗篷", 3, 0, 1000, 1)
+            @217 return
+        } @218
+        @220 Random($Ra, 100)
+        @221 if ($Ra == 1) {
+            @222 GiveTaskItem("齐天大圣", 3, 0, 1000, 1)
+            @223 return
+        } @224
+        @226 Random($Ra, 100)
+        @227 if ($Ra == 1) {
+            @228 GiveTaskItem("雪刃虎", 3, 0, 1000, 1)
+            @229 return
+        } @230
+        @232 Random($Ra, 100)
+        @233 if ($Ra == 1) {
+            @234 GiveTaskItem("幻月兔", 3, 0, 1000, 1)
+            @235 return
+        } @236
+        @238 Random($Ra, 100)
+        @239 if ($Ra == 1) {
+            @240 GiveTaskItem("小飞鱼", 3, 0, 1000, 1)
+            @241 return
+        } @242
+        @244 Random($Ra, 100)
+        @245 if ($Ra == 1) {
+            @246 GiveTaskItem("扣扣", 3, 0, 1000, 1)
+            @247 return
+        } @248
+        @250 Random($Ra, 100)
+        @251 if ($Ra == 1) {
+            @252 GiveTaskItem("人参果", 3, 0, 1000, 1)
+            @253 return
+        } @254
+    } @256
+}

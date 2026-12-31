@@ -1,0 +1,23 @@
+// Migrated from task\活动\删除\杀毒虫\粽子奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/杀毒虫/粽子奖励.txt", sha256 = "a2001494c5d054f7ca0cce9fad48cc21a2a8c70526c8e6ad2bf78d896d5cf90e", bytes = 432, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\杀毒虫\\粽子奖励.txt" vpath "\\Task\\活动\\删除\\杀毒虫\\粽子奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @3 if ($Dt == 0) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @7 GetNpcNum("屈原", $lxy)
+        @8 if ($lxy < 1) {
+            @9 SendMsgToSpc("附近没有NPC屈原")
+            @10 return
+        } @11
+        @13 GetTaskValue("Day", "杀虫王", $tmp)
+        @14 if ($tmp != 20) {
+            @15 SendMsgToSpc("您已经完成了今天的任务次数")
+            @16 return
+        } @17
+        @18 AddTaskValue("Day", "杀虫王", 1)
+        @19 GiveItem("粽子", 10, 1)
+    } @20
+}

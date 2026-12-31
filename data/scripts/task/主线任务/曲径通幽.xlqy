@@ -1,0 +1,33 @@
+// Migrated from task\主线任务\曲径通幽.txt
+#[source(path = "Usr/GameServer/Task/主线任务/曲径通幽.txt", sha256 = "42011b205a355fc8c60ef04b054f5c50c37ac13e1f04675299ec16578610ad95", bytes = 604, encoding = "utf-8-sig")]
+script server "task\\主线任务\\曲径通幽.txt" vpath "\\Task\\主线任务\\曲径通幽.txt" {
+    @1 proc Main {
+        @2 GetClassType($Class)
+        @3 GetItem("封印的元神", 1, "$封印的元神")
+        @4 GetTaskLog($曲径通幽)
+        @5 if ($曲径通幽 >= 1) {
+            @6 return
+        } @7
+        @8 if ($Class != 2) {
+            @9 return
+        } @10
+        @11 if ($Class == 2) {
+            @12 if ($封印的元神 >= 1) {
+                @13 TakeItem("封印的元神", 1)
+                @14 GiveItem("金算盘", 1)
+                @15 SetTaskVar($曲径通幽, 1)
+                @16 SetTaskVar($爱财如命, 1)
+                @17 SetTaskLog($曲径通幽, 1)
+                @18 return
+            } @19
+            @20 if ($封印的元神 < 1) {
+                @21 GiveItem("金算盘", 1)
+                @22 SetTaskVar($曲径通幽, 1)
+                @23 SetTaskVar($爱财如命, 1)
+                @24 SetTaskLog($曲径通幽, 1)
+                @26 return
+            } @27
+            @28 return
+        } @29
+    } @30
+}

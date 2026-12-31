@@ -1,0 +1,17 @@
+// Migrated from task\物品\循环任务宝盒.txt
+#[source(path = "Usr/GameServer/Task/物品/循环任务宝盒.txt", sha256 = "8bced730775c0f87161d8049c611c184c0efacbd8faccf52d1338623ddec1e87", bytes = 198, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("循环任务宝盒") id "task\\物品\\循环任务宝盒.txt" vpath "\\Task\\物品\\循环任务宝盒.txt" {
+    @1 proc Main {
+        @2 GetItemNum($Num)
+        @3 if ($Num > 39) {
+            @4 SendMsgToSpc("物品栏空间不足")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 UseItem(1)
+        @9 SetItemDate(1)
+        @10 SetItemFlag(1)
+        @11 GiveItem("循环任务令牌", 1, 1)
+    } @12
+}

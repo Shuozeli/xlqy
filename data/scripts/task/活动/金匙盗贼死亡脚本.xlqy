@@ -1,0 +1,30 @@
+// Migrated from task\活动\金匙盗贼死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/金匙盗贼死亡脚本.txt", sha256 = "79aca59e42f0295445a7eecb1c87f2669922e12ae5d9c0569538c45c83f5e5f1", bytes = 411, encoding = "utf-8-sig")]
+script server "task\\活动\\金匙盗贼死亡脚本.txt" vpath "\\Task\\活动\\金匙盗贼死亡脚本.txt" {
+    @1 proc Main {
+        @2 DayOfWeek($week)
+        @3 if ($week > 6) {
+            @4 CheckTime("9:00", "18:00", $zd)
+            @5 if ($zd == 1) {
+                @6 call mgcs
+                @7 return
+            } @8
+            @9 return
+        } @10
+    } @12
+    @14 proc mgcs {
+        @16 if ($金匙盗贼 == 1) {
+            @18 GetTaskLog($观音托梦)
+            @19 if ($观音托梦 == 15) {
+                @20 GetItem("醋", 20, $jy)
+                @21 if ($jy < 20) {
+                    @22 GiveItem("醋", 1)
+                    @23 return
+                } @24
+                @25 SendMsgToSpc("您已获得任务所需醋。")
+                @26 return
+            } @27
+            @29 return
+        } @30
+    } @32
+}

@@ -1,0 +1,89 @@
+// Migrated from task\特殊道具\蓝魔召唤.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/蓝魔召唤.txt", sha256 = "3b8ec6eacf2fc1c0dcddc0f95eb98694a1097ce207a88637dbfcbd8ca01c2657", bytes = 1384, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("蓝魔召唤") id "task\\特殊道具\\蓝魔召唤.txt" vpath "\\Task\\特殊道具\\蓝魔召唤.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk == 0) {
+            @4 SendMsgToSpc("不能在该地图使用此符")
+            @5 return
+        } @6
+        @8 GetItem("蓝魔召唤符", 1, $lmzh)
+        @9 if ($lmzh < 1) {
+            @10 SendMsgToSpc("缺少蓝魔召唤符")
+            @11 return
+        } @12
+        @14 TakeItem("蓝魔召唤符", 1)
+        @16 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @17 GetTaskVar($Name)
+        @18 if ($Name == 1) {
+            @19 AddNpc("三色花妖", 1)
+        } @20
+        @21 if ($Name == 2) {
+            @22 AddNpc("枯藤妖王", 1)
+        } @23
+        @24 if ($Name == 3) {
+            @25 AddNpc("六角魔牛", 1)
+        } @26
+        @27 if ($Name == 4) {
+            @28 AddNpc("毒蝎精", 1)
+        } @29
+        @30 if ($Name == 5) {
+            @31 AddNpc("血眼豹王", 1)
+        } @32
+        @33 if ($Name == 6) {
+            @34 AddNpc("狮面兽王", 1)
+        } @35
+        @36 if ($Name == 7) {
+            @37 AddNpc("鹏魔王", 1)
+        } @38
+        @39 if ($Name == 8) {
+            @40 AddNpc("金甲牛头怪", 1)
+        } @41
+        @42 if ($Name == 9) {
+            @43 AddNpc("蜘蛛妖女", 1)
+        } @44
+        @45 if ($Name == 10) {
+            @46 AddNpc("巨蛙水妖", 1)
+        } @47
+        @48 if ($Name == 11) {
+            @49 AddNpc("鹰爪翼人", 1)
+        } @50
+        @51 if ($Name == 12) {
+            @52 AddNpc("千年树妖", 1)
+        } @53
+        @54 if ($Name == 13) {
+            @55 AddNpc("金身虎王", 1)
+        } @56
+        @57 if ($Name == 14) {
+            @58 AddNpc("赤发鬼", 1)
+        } @59
+        @60 if ($Name == 15) {
+            @61 AddNpc("腐尸将军", 1)
+        } @62
+        @63 if ($Name == 16) {
+            @64 AddNpc("赤发鬼王", 1)
+        } @65
+        @66 if ($Name == 17) {
+            @67 AddNpc("索命白无常", 1)
+        } @68
+        @69 if ($Name == 18) {
+            @70 AddNpc("剪刀羊精", 1)
+        } @71
+        @72 if ($Name == 19) {
+            @73 AddNpc("飞鱼", 1)
+        } @74
+        @75 if ($Name == 20) {
+            @76 AddNpc("洞庭龙女", 1)
+        } @77
+        @78 if ($Name == 21) {
+            @79 AddNpc("蝠翼鬼王", 1)
+        } @80
+        @81 if ($Name == 22) {
+            @82 AddNpc("食人妖女", 1)
+        } @83
+        @84 if ($Name == 23) {
+            @85 AddNpc("巨斧恶鬼头领", 1)
+        } @86
+    } @87
+}

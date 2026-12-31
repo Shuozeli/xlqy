@@ -1,0 +1,53 @@
+// Migrated from task\主线任务\凡尘仙女.txt
+#[source(path = "Usr/GameServer/Task/主线任务/凡尘仙女.txt", sha256 = "2350534c7a8f1cc564000db648547939e6f7f26b0cd8e9dd823c641a9415f3ff", bytes = 941, encoding = "utf-8-sig")]
+script server "task\\主线任务\\凡尘仙女.txt" vpath "\\Task\\主线任务\\凡尘仙女.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 1) {
+            @4 return
+        } @5
+        @6 GetTaskLog($捕风捉影)
+        @7 if ($捕风捉影 < 1) {
+            @8 SendMsgToSpc("『捕风捉影』还没有完成")
+            @9 return
+        } @10
+        @11 GetTaskLog($凡尘仙女)
+        @12 if ($凡尘仙女 == 0) {
+            @13 TakeItem("白鹤台", 1)
+            @14 TakeItem("青雉台", 1)
+            @15 TakeItem("铜雀台", 1)
+            @16 SetTaskVar($凡尘仙女, 1)
+            @17 GiveItem("元魄珠", 1)
+            @18 SetTaskLog($凡尘仙女, 1)
+            @19 return
+        } @20
+        @21 if ($凡尘仙女 == 1) {
+            @22 GetItem("元魄珠", 1, $ypz)
+            @23 if ($ypz < 1) {
+                @24 SendMsgToSpc("没有元魄珠")
+                @25 return
+            } @26
+            @27 TakeItem("元魄珠", 1)
+            @28 DeleteNpc("凶鬼")
+            @29 DeleteNpc("凶鬼")
+            @30 DeleteNpc("凶鬼")
+            @31 AddNpc("凶鬼")
+            @32 AddNpc("凶鬼")
+            @33 AddNpc("凶鬼")
+            @34 SetTaskVar($凡尘仙女, 2)
+            @35 SetTaskLog($凡尘仙女, 2)
+            @36 return
+        } @37
+        @38 if ($凡尘仙女 == 2) {
+            @39 GetKillNum($凶鬼)
+            @40 if ($凶鬼 < 3) {
+                @41 return
+            } @42
+            @43 DelKillNpc("凶鬼")
+            @44 SetTaskVar($凡尘仙女, 3)
+            @45 SetTaskLog($凡尘仙女, 3)
+            @46 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @47 return
+        } @48
+    } @49
+}

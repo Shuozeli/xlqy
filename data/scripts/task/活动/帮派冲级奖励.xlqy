@@ -1,0 +1,36 @@
+// Migrated from task\活动\帮派冲级奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/帮派冲级奖励.txt", sha256 = "17ff46f8e37a76d003d509355881d8b85faa0c0bd512fd58d2e68e5c20ac648a", bytes = 521, encoding = "utf-8-sig")]
+script server "task\\活动\\帮派冲级奖励.txt" vpath "\\Task\\活动\\帮派冲级奖励.txt" {
+    @1 proc Main {
+        @2 GetMenpai($Mp)
+        @3 CompString($Mp, "丽春院", $Re)
+        @4 if ($Re == 0) {
+            @5 call Jl
+            @6 return
+        } @7
+        @8 CompString($Mp, "怡红院", $Re)
+        @9 if ($Re == 0) {
+            @10 call Jl
+            @11 return
+        } @12
+        @13 CompString($Mp, "青满楼", $Re)
+        @14 if ($Re == 0) {
+            @15 call Jl
+            @16 return
+        } @17
+        @18 SendMsgToSpc("您所在的门派没有奖励")
+    } @19
+    @22 proc Jl {
+        @23 GetTaskLog($kfjl)
+        @24 if ($kfjl >= 2) {
+            @25 SendMsgToSpc("您已经领取过奖励了！")
+            @26 return
+        } @27
+        @28 GiveItem("帮派冲级礼包", 1)
+        @29 if ($kfjl == 1) {
+            @30 SetTaskLog($kfjl, 3)
+            @31 return
+        } @32
+        @33 SetTaskLog($kfjl, 2)
+    } @34
+}

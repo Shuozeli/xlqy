@@ -1,0 +1,28 @@
+// Migrated from task\活动\风雷的请求.txt
+#[source(path = "Usr/GameServer/Task/活动/风雷的请求.txt", sha256 = "e1b7f1360606d8de3bd19c89f3479ae314faec21bd2aa2610ec095b0dbc9a4cd", bytes = 451, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\风雷的请求.txt" vpath "\\Task\\活动\\风雷的请求.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($风雷的请求)
+        @3 GetNpcNum("风雷", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("周围没有风雷")
+            @6 return
+        } @7
+        @9 GetTeamNum($人数)
+        @10 if ($人数 != 2) {
+            @11 SendMsgToSpc("请两人组队来")
+            @12 return
+        } @13
+        @14 GetItem("仙侣结", 5, $仙侣结)
+        @15 if ($仙侣结 < 5) {
+            @16 SendMsgToSpc("你的仙侣结数目不够")
+            @17 return
+        } @18
+        @19 TakeItem("仙侣结", 5)
+        @20 SetBody(1, 99 @raw("099"))
+        @21 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+        @22 return
+        @23 end_if
+    } @24
+}

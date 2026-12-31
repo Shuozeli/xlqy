@@ -1,0 +1,24 @@
+// Migrated from task\活动\删除\摘花奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/摘花奖励.txt", sha256 = "8f470574885a5d7be730a8a34bd8ffd930ff4ac2722b34a923212d067f0a46d7", bytes = 411, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\摘花奖励.txt" vpath "\\Task\\活动\\删除\\摘花奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D != 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @7 GetItem("灵花锄", 1, $tmp)
+        @8 if ($tmp < 1) {
+            @9 SendMsgToSpc("您身上没有带着灵花锄")
+            @10 return
+        } @11
+        @12 GetNpcNum("仙花", $lxy)
+        @13 if ($lxy < 1) {
+            @14 SendMsgToSpc("您身边没有仙花")
+            @15 return
+        } @16
+        @17 HideNpc("仙花")
+        @18 TakeItem("灵花锄", 1)
+        @19 GiveItem("仙花之实", 1)
+    } @20
+}

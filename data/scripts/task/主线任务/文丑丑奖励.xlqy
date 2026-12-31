@@ -1,0 +1,28 @@
+// Migrated from task\主线任务\文丑丑奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/文丑丑奖励.txt", sha256 = "ed34cc53f2ff4d38c43ae07f00bb5f73e2ff23c7b312a6789340be142c2762a8", bytes = 474, encoding = "utf-8-sig")]
+script server "task\\主线任务\\文丑丑奖励.txt" vpath "\\Task\\主线任务\\文丑丑奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("文丑丑", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有文丑丑")
+            @5 return
+        } @6
+        @8 GetTaskLog($奇人丑丑)
+        @10 if ($奇人丑丑 == 0) {
+            @11 SetTaskVar($奇人丑丑, 1)
+            @12 SetTaskLog($奇人丑丑, 1)
+            @13 return
+        } @14
+        @16 if ($奇人丑丑 == 1) {
+            @17 GetItem("烈阳内丹", 1, $烈阳内丹)
+            @18 if ($烈阳内丹 < 1) {
+                @19 return
+            } @20
+            @21 TakeItem("烈阳内丹", 1)
+            @22 SetTaskLog($奇人丑丑, 2)
+            @23 SetTaskLog($仁心之祸, 3)
+            @24 SetTaskVar($十步一杀, 4)
+            @25 return
+        } @26
+    } @28
+}

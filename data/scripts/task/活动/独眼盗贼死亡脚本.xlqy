@@ -1,0 +1,30 @@
+// Migrated from task\活动\独眼盗贼死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/独眼盗贼死亡脚本.txt", sha256 = "da7cfa588311730b85b4696e6103b1b4cbfb0789132048fe22db3e1c55458f54", bytes = 422, encoding = "utf-8-sig")]
+script server "task\\活动\\独眼盗贼死亡脚本.txt" vpath "\\Task\\活动\\独眼盗贼死亡脚本.txt" {
+    @1 proc Main {
+        @4 DayOfWeek($week)
+        @5 if ($week > 5) {
+            @6 CheckTime("9:00", "16:00", $zd)
+            @7 if ($zd == 1) {
+                @8 call mgcs
+                @9 return
+            } @10
+            @11 return
+        } @12
+    } @14
+    @16 proc mgcs {
+        @17 if ($独眼盗贼 == 1) {
+            @19 GetTaskLog($观音托梦)
+            @20 if ($观音托梦 == 14) {
+                @21 GetItem("海盐", 20, $jy)
+                @22 if ($jy < 20) {
+                    @23 GiveItem("海盐", 1)
+                    @24 return
+                } @25
+                @26 SendMsgToSpc("您已获得任务所需海盐。")
+                @27 return
+            } @28
+            @30 return
+        } @31
+    } @33
+}

@@ -1,0 +1,35 @@
+// Migrated from task\活动\补跑环杀怪.txt
+#[source(path = "Usr/GameServer/Task/活动/补跑环杀怪.txt", sha256 = "a1d326b10938aeebbeda28e6002fc0413805585a43ed3e5c5fe6cfa2a6d74cbf", bytes = 513, encoding = "utf-8-sig")]
+script server "task\\活动\\补跑环杀怪.txt" vpath "\\Task\\活动\\补跑环杀怪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($百草学堂)
+        @3 if ($百草学堂 == 1) {
+            @4 SetKillNpc("影狼", 0)
+            @5 return
+        } @6
+        @8 if ($百草学堂 == 2) {
+            @9 SetKillNpc("吸血蝙蝠", 0)
+            @10 return
+        } @11
+        @13 if ($百草学堂 == 3) {
+            @14 SetKillNpc("多目狼蛛", 0)
+            @15 return
+        } @16
+        @18 if ($百草学堂 == 4) {
+            @19 SetKillNpc("绿毒蛙", 0)
+            @20 return
+        } @21
+        @23 if ($百草学堂 == 5) {
+            @24 SetKillNpc("拾骨骷髅", 0)
+            @25 return
+        } @26
+        @28 if ($百草学堂 == 6) {
+            @29 SetKillNpc("蟒蛇王", 0)
+            @30 return
+        } @31
+        @33 if ($百草学堂 == 7) {
+            @34 SetKillNpc("石锤盗贼", 0)
+            @35 return
+        } @36
+    } @37
+}

@@ -1,0 +1,71 @@
+// Migrated from task\活动\楮太守.txt
+#[source(path = "Usr/GameServer/Task/活动/楮太守.txt", sha256 = "9abd36f57801ad61dbc08ee18635ad17aedab54dce5e1773e19f10e980074222", bytes = 2056, encoding = "utf-8-sig")]
+script server "task\\活动\\楮太守.txt" vpath "\\Task\\活动\\楮太守.txt" {
+    @1 proc Main {
+        @3 if ($楮太守 == 1) {
+            @4 DelTaskLog($楮太守)
+            @6 GetTeamNum($rs)
+            @9 if ($rs >= 2) {
+                @10 GetClassLevel($cl)
+                @11 if ($cl == 0) {
+                    @12 MsgLog("禁毒活动", "打败楮太守，获得20万经验奖励")
+                    @13 SendMsgToWorld("恭喜『%s』打败楮太守，获得20万经验，队友每人获得4万经验")
+                    @14 AddExp(160000)
+                    @15 AddExpToTeam(40000)
+                    @16 return
+                } @17
+                @18 if ($cl == 1) {
+                    @19 MsgLog("杀毒虫活动", "打败楮太守，获得30万经验奖励")
+                    @20 SendMsgToWorld("恭喜『%s』打败楮太守，获得30万经验，队友每人获得6万经验")
+                    @21 AddExp(240000)
+                    @22 AddExpToTeam(60000)
+                    @23 return
+                } @24
+                @25 if ($cl == 2) {
+                    @26 MsgLog("杀毒虫活动", "打败楮太守，获得40万经验奖励")
+                    @27 SendMsgToWorld("恭喜『%s』打败楮太守，获得40万经验，队友每人获得8万经验")
+                    @28 AddExp(320000)
+                    @29 AddExpToTeam(80000)
+                    @30 return
+                } @31
+                @32 if ($cl >= 3) {
+                    @33 MsgLog("杀毒虫活动", "打败楮太守，获得50万经验奖励")
+                    @34 SendMsgToWorld("恭喜『%s』打败楮太守，获得50万经验，队友每人获得10万经验")
+                    @35 AddExp(400000)
+                    @36 AddExpToTeam(100000)
+                    @37 return
+                } @38
+                @39 return
+            } @40
+            @42 if ($rs <= 1) {
+                @43 GetClassLevel($cl)
+                @44 if ($cl == 0) {
+                    @45 MsgLog("杀毒虫活动", "打败楮太守，获得15万经验")
+                    @46 SendMsgToWorld("恭喜『%s』打败楮太守，获得15万经验")
+                    @47 AddExp(150000)
+                    @48 return
+                } @49
+                @50 if ($cl == 1) {
+                    @51 MsgLog("杀毒虫活动", "打败楮太守，获得20万经验")
+                    @52 SendMsgToWorld("恭喜『%s』打败楮太守，获得20万经验")
+                    @53 AddExp(200000)
+                    @54 return
+                } @55
+                @56 if ($cl == 2) {
+                    @57 MsgLog("杀毒虫活动", "打败楮太守，获得30万经验")
+                    @58 SendMsgToWorld("恭喜『%s』打败楮太守，获得30万经验")
+                    @59 AddExp(300000)
+                    @60 return
+                } @61
+                @62 if ($cl >= 3) {
+                    @63 MsgLog("杀毒虫活动", "打败楮太守，获得40万经验")
+                    @64 SendMsgToWorld("恭喜玩家『%s』打败楮太守，获得40万经验")
+                    @65 AddExp(400000)
+                    @66 return
+                } @67
+                @68 return
+            } @69
+            @70 return
+        } @71
+    } @73
+}

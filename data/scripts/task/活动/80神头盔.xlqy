@@ -1,0 +1,56 @@
+// Migrated from task\活动\80神头盔.txt
+#[source(path = "Usr/GameServer/Task/活动/80神头盔.txt", sha256 = "941d289c97c0bd75f15b00d6e0d5587830cdb3d1802e3ae75231541511395db8", bytes = 1136, encoding = "utf-8-sig")]
+script server "task\\活动\\80神头盔.txt" vpath "\\Task\\活动\\80神头盔.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($80神头盔)
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 3) {
+            @6 SendMsgToSpc("您还没有三飞，不可以兑换物品。")
+            @7 return
+        } @8
+        @9 GetFame($Fame)
+        @10 if ($Fame < 1500) {
+            @11 SendMsgToSpc("您声望不够1500！")
+            @12 return
+        } @13
+        @14 GetGold($temp)
+        @15 if ($temp < 1500000) {
+            @16 SendMsgToSpc("您金钱不够150万！")
+            @17 return
+        } @18
+        @20 MsgLog("声望换神器", "用1500声望，150万金钱换取一件80级神器头盔")
+        @21 SendMsgToWorld("恭喜『%s』用1500声望，150万金钱换取一件80级神器头盔！")
+        @23 DelTaskLog($80神头盔)
+        @24 AddFame(-1500)
+        @25 TakeGold(1500000)
+        @26 GetProfession($职业)
+        @27 GetSex($S)
+        @28 if ($职业 == 0) {
+            @29 if ($S == 0) {
+                @30 GiveTaskItem("死士头盔", 4, 1, 7370527, 1)
+            } @31
+            @33 if ($S == 1) {
+                @34 GiveTaskItem("神鸢冠", 4, 1, 7370527, 1)
+            } @35
+            @36 return
+        } @37
+        @39 if ($职业 == 1) {
+            @40 if ($S == 0) {
+                @41 GiveTaskItem("鬼泣魔冠", 4, 1, 7370527, 1)
+            } @42
+            @44 if ($S == 1) {
+                @45 GiveTaskItem("神女冠", 4, 1, 7370527, 1)
+            } @46
+            @47 return
+        } @48
+        @50 if ($职业 == 2) {
+            @51 if ($S == 0) {
+                @52 GiveTaskItem("逆天道冠", 4, 1, 7370527, 1)
+            } @53
+            @55 if ($S == 1) {
+                @56 GiveTaskItem("璇玑冠", 4, 1, 7370527, 1)
+            } @57
+            @58 return
+        } @59
+    } @60
+}

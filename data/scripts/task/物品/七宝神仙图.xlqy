@@ -1,0 +1,45 @@
+// Migrated from task\物品\七宝神仙图.txt
+#[source(path = "Usr/GameServer/Task/物品/七宝神仙图.txt", sha256 = "3c6f4afe7697841097060addb922c005015ce9ca9b3a6d0e10462f19b9bf2b1d", bytes = 692, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("七宝神仙图") id "task\\物品\\七宝神仙图.txt" vpath "\\Task\\物品\\七宝神仙图.txt" {
+    @1 proc Main {
+        @3 GetTeamNum($rs)
+        @4 if ($rs != 1) {
+            @5 SendMsgToSpc("您的组队人数不够1人。")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 CheckTime("13:00", "14:00", $TS)
+        @11 if ($TS == 1) {
+            @12 UseItem(1)
+            @13 call Hua2
+            @14 return
+        } @15
+        @17 CheckTime("20:00", "22:00", $TS)
+        @18 if ($TS == 1) {
+            @19 UseItem(1)
+            @20 call Hua2
+            @21 return
+        } @22
+        @24 UseItem(0)
+        @25 SendMsgToSpc("活动没有开始或已经结束。")
+    } @27
+    @29 proc Hua2 {
+        @31 Random($R, 3)
+        @32 if ($R == 1) {
+            @33 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @34 Stand(2920, 6967, 7)
+            @35 return
+        } @36
+        @37 if ($R == 2) {
+            @38 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @39 Stand(2404, 6589, 7)
+            @40 return
+        } @41
+        @42 if ($R == 3) {
+            @43 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @44 Stand(3592, 7216, 7)
+            @45 return
+        } @46
+    } @48
+}

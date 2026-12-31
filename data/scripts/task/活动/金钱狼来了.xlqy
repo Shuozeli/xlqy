@@ -1,0 +1,627 @@
+// Migrated from task\活动\金钱狼来了.txt
+#[source(path = "Usr/GameServer/Task/活动/金钱狼来了.txt", sha256 = "8059f60d718db7173a654647d9aacbd52b4914032cf2662fcd32d754c28fb1d1", bytes = 12157, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\金钱狼来了.txt" vpath "\\Task\\活动\\金钱狼来了.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($金钱狼来了)
+        @4 GetItem("牛眼泪", 1, $gfps)
+        @5 if ($gfps < 1) {
+            @6 SendMsgToSpc("你没有牛眼泪")
+            @7 return
+        } @8
+        @9 GetGold($G)
+        @10 if ($G < 75000) {
+            @11 SendMsgToSpc("您的金钱不足7万5千")
+            @12 return
+        } @13
+        @16 GetTaskLog($狼来了)
+        @17 if ($狼来了 == 0) {
+            @18 GetNpcNum("大壮", $sz)
+            @19 if ($sz < 1) {
+                @20 return
+            } @21
+            @22 SetTaskLog($狼来了, 1)
+            @23 return
+        } @24
+        @27 if ($狼来了 == 1) {
+            @28 GetNpcNum("寿星", $sz)
+            @29 if ($sz < 1) {
+                @30 return
+            } @31
+            @32 Random($ran, 4)
+            @33 if ($ran == 1) {
+                @34 SetTaskLog($狼来了, 2)
+                @35 return
+            } @36
+            @37 if ($ran == 2) {
+                @38 SetTaskLog($狼来了, 3)
+                @39 return
+            } @40
+            @41 if ($ran == 3) {
+                @42 SetTaskLog($狼来了, 4)
+                @43 return
+            } @44
+            @45 if ($ran == 4) {
+                @46 SetTaskLog($狼来了, 5)
+                @47 return
+            } @48
+            @49 return
+        } @50
+        @54 if ($狼来了 == 2) {
+            @55 GetNpcNum("寿星", $sz)
+            @56 if ($sz < 1) {
+                @57 return
+            } @58
+            @60 TakeGold(75000)
+            @61 SetTaskLog($狼来了, 6)
+            @62 return
+        } @63
+        @66 if ($狼来了 == 3) {
+            @67 GetNpcNum("寿星", $sz)
+            @68 if ($sz < 1) {
+                @69 return
+            } @70
+            @71 TakeGold(75000)
+            @72 SetTaskLog($狼来了, 6)
+            @73 return
+        } @74
+        @77 if ($狼来了 == 4) {
+            @78 GetNpcNum("寿星", $sz)
+            @79 if ($sz < 1) {
+                @80 return
+            } @81
+            @82 TakeGold(75000)
+            @83 SetTaskLog($狼来了, 6)
+            @84 return
+        } @85
+        @88 if ($狼来了 == 5) {
+            @89 GetNpcNum("寿星", $sz)
+            @90 if ($sz < 1) {
+                @91 return
+            } @92
+            @93 TakeGold(75000)
+            @94 SetTaskLog($狼来了, 6)
+            @95 return
+        } @96
+        @99 if ($狼来了 == 6) {
+            @100 GetNpcNum("寿星", $sz)
+            @101 if ($sz < 1) {
+                @102 return
+            } @103
+            @105 SetTaskLog($狼来了, 7)
+            @106 return
+        } @107
+        @111 if ($狼来了 == 7) {
+            @112 GetNpcNum("太乙真人", $sz)
+            @113 if ($sz < 1) {
+                @114 return
+            } @115
+            @117 Random($ran, 4)
+            @118 if ($ran == 1) {
+                @119 SetTaskLog($狼来了, 8)
+                @120 return
+            } @121
+            @122 if ($ran == 2) {
+                @123 SetTaskLog($狼来了, 9)
+                @124 return
+            } @125
+            @126 if ($ran == 3) {
+                @127 SetTaskLog($狼来了, 10)
+                @128 return
+            } @129
+            @130 if ($ran == 4) {
+                @131 SetTaskLog($狼来了, 11)
+                @132 return
+            } @133
+            @134 return
+        } @135
+        @138 if ($狼来了 == 8) {
+            @139 GetNpcNum("太乙真人", $sz)
+            @140 if ($sz < 1) {
+                @141 return
+            } @142
+            @144 TakeGold(75000)
+            @145 SetTaskLog($狼来了, 12)
+            @146 return
+        } @147
+        @151 if ($狼来了 == 9) {
+            @152 GetNpcNum("太乙真人", $sz)
+            @153 if ($sz < 1) {
+                @154 return
+            } @155
+            @157 TakeGold(75000)
+            @158 SetTaskLog($狼来了, 12)
+            @159 return
+        } @160
+        @163 if ($狼来了 == 10) {
+            @164 GetNpcNum("太乙真人", $sz)
+            @165 if ($sz < 1) {
+                @166 return
+            } @167
+            @169 TakeGold(75000)
+            @170 SetTaskLog($狼来了, 12)
+            @171 return
+        } @172
+        @175 if ($狼来了 == 11) {
+            @176 GetNpcNum("太乙真人", $sz)
+            @177 if ($sz < 1) {
+                @178 return
+            } @179
+            @181 TakeGold(75000)
+            @182 SetTaskLog($狼来了, 12)
+            @183 return
+        } @184
+        @188 if ($狼来了 == 12) {
+            @189 GetNpcNum("太乙真人", $sz)
+            @190 if ($sz < 1) {
+                @191 return
+            } @192
+            @194 TakeGold(75000)
+            @195 SetTaskLog($狼来了, 13)
+            @196 return
+        } @197
+        @200 if ($狼来了 == 13) {
+            @201 GetNpcNum("太乙真人", $sz)
+            @202 if ($sz < 1) {
+                @203 return
+            } @204
+            @206 Random($ran, 4)
+            @207 if ($ran == 1) {
+                @208 SetTaskLog($狼来了, 14)
+                @209 return
+            } @210
+            @211 if ($ran == 2) {
+                @212 SetTaskLog($狼来了, 15)
+                @213 return
+            } @214
+            @215 if ($ran == 3) {
+                @216 SetTaskLog($狼来了, 16)
+                @217 return
+            } @218
+            @219 if ($ran == 4) {
+                @220 SetTaskLog($狼来了, 17)
+                @221 return
+            } @222
+            @223 return
+        } @224
+        @228 if ($狼来了 == 14) {
+            @229 GetNpcNum("太乙真人", $sz)
+            @230 if ($sz < 1) {
+                @231 return
+            } @232
+            @234 TakeGold(75000)
+            @235 GiveItem("莲花身", 1)
+            @236 SetTaskLog($狼来了, 18)
+            @237 return
+        } @238
+        @241 if ($狼来了 == 15) {
+            @242 GetNpcNum("太乙真人", $sz)
+            @243 if ($sz < 1) {
+                @244 return
+            } @245
+            @247 TakeGold(75000)
+            @248 GiveItem("莲花身", 1)
+            @249 SetTaskLog($狼来了, 18)
+            @250 return
+        } @251
+        @254 if ($狼来了 == 16) {
+            @255 GetNpcNum("太乙真人", $sz)
+            @256 if ($sz < 1) {
+                @257 return
+            } @258
+            @260 TakeGold(75000)
+            @261 GiveItem("莲花身", 1)
+            @262 SetTaskLog($狼来了, 18)
+            @263 return
+        } @264
+        @267 if ($狼来了 == 17) {
+            @268 GetNpcNum("太乙真人", $sz)
+            @269 if ($sz < 1) {
+                @270 return
+            } @271
+            @273 TakeGold(75000)
+            @274 GiveItem("莲花身", 1)
+            @275 SetTaskLog($狼来了, 18)
+            @276 return
+        } @277
+        @280 if ($狼来了 == 18) {
+            @281 GetNpcNum("王五", $sz)
+            @282 if ($sz < 1) {
+                @283 return
+            } @284
+            @286 TakeGold(75000)
+            @287 SetTaskLog($狼来了, 19)
+            @288 return
+        } @289
+        @292 if ($狼来了 == 19) {
+            @293 GetNpcNum("行货商", $sz)
+            @294 if ($sz < 1) {
+                @295 return
+            } @296
+            @298 Random($ran, 2)
+            @299 if ($ran == 1) {
+                @300 SetTaskLog($狼来了, 20)
+                @301 return
+            } @302
+            @303 if ($ran == 2) {
+                @304 SetTaskLog($狼来了, 21)
+                @305 return
+            } @306
+            @307 return
+        } @308
+        @311 if ($狼来了 == 20) {
+            @312 GetNpcNum("行货商", $sz)
+            @313 if ($sz < 1) {
+                @314 return
+            } @315
+            @317 TakeGold(75000)
+            @318 GiveItem("墓碑", 1)
+            @319 SetTaskLog($狼来了, 22)
+            @320 return
+        } @321
+        @324 if ($狼来了 == 21) {
+            @325 GetNpcNum("行货商", $sz)
+            @326 if ($sz < 1) {
+                @327 return
+            } @328
+            @330 TakeGold(75000)
+            @331 GiveItem("墓碑", 1)
+            @332 SetTaskLog($狼来了, 22)
+            @333 return
+        } @334
+        @337 if ($狼来了 == 22) {
+            @338 GetNpcNum("王五", $sz)
+            @339 if ($sz < 1) {
+                @340 return
+            } @341
+            @343 TakeGold(75000)
+            @344 SetTaskLog($狼来了, 23)
+            @345 return
+        } @346
+        @349 if ($狼来了 == 23) {
+            @350 GetNpcNum("大壮", $sz)
+            @351 if ($sz < 1) {
+                @352 return
+            } @353
+            @355 SetTaskLog($狼来了, 24)
+            @356 return
+        } @357
+        @360 if ($狼来了 == 24) {
+            @361 GetNpcNum("行货商", $sz)
+            @362 if ($sz < 1) {
+                @363 return
+            } @364
+            @366 GetGold($G)
+            @367 if ($G < 20000) {
+                @368 SendMsgToSpc("您的金钱不足2万")
+                @369 return
+            } @370
+            @371 TakeGold(20000)
+            @372 GiveItem("风筝", 1)
+            @373 SetTaskLog($狼来了, 25)
+            @374 return
+        } @375
+        @378 if ($狼来了 == 25) {
+            @379 GetNpcNum("大壮", $sz)
+            @380 if ($sz < 1) {
+                @381 return
+            } @382
+            @383 TakeGold(75000)
+            @384 SetTaskLog($狼来了, 26)
+            @385 return
+        } @386
+        @389 if ($狼来了 == 26) {
+            @390 GetNpcNum("大壮", $sz)
+            @391 if ($sz < 1) {
+                @392 return
+            } @393
+            @394 Random($ran, 6)
+            @395 if ($ran == 1) {
+                @396 SetTaskLog($狼来了, 27)
+                @397 SetKillNpc("水草", 0)
+                @398 return
+            } @399
+            @400 if ($ran == 2) {
+                @401 SetTaskLog($狼来了, 28)
+                @402 SetKillNpc("毒蟾蜍", 0)
+                @403 return
+            } @404
+            @405 if ($ran == 3) {
+                @406 SetTaskLog($狼来了, 29)
+                @407 SetKillNpc("斑纹虎", 0)
+                @408 return
+            } @409
+            @410 if ($ran == 4) {
+                @411 SetTaskLog($狼来了, 30)
+                @412 SetKillNpc("金锤盗贼", 0)
+                @413 return
+            } @414
+            @415 if ($ran == 5) {
+                @416 SetTaskLog($狼来了, 31)
+                @417 SetKillNpc("野蝎子", 0)
+                @418 return
+            } @419
+            @420 if ($ran == 6) {
+                @421 SetTaskLog($狼来了, 32)
+                @422 SetKillNpc("狼犬妖", 0)
+                @423 return
+            } @424
+            @425 return
+        } @426
+        @429 if ($狼来了 == 27) {
+            @430 GetNpcNum("大壮", $sz)
+            @431 if ($sz < 1) {
+                @432 return
+            } @433
+            @434 TakeGold(75000)
+            @435 DelKillNpc("水草")
+            @436 SetTaskLog($狼来了, 33)
+            @437 return
+        } @438
+        @441 if ($狼来了 == 28) {
+            @442 GetNpcNum("大壮", $sz)
+            @443 if ($sz < 1) {
+                @444 return
+            } @445
+            @446 TakeGold(75000)
+            @447 DelKillNpc("毒蟾蜍")
+            @448 SetTaskLog($狼来了, 33)
+            @449 return
+        } @450
+        @453 if ($狼来了 == 29) {
+            @454 GetNpcNum("大壮", $sz)
+            @455 if ($sz < 1) {
+                @456 return
+            } @457
+            @458 TakeGold(75000)
+            @459 DelKillNpc("斑纹虎")
+            @460 SetTaskLog($狼来了, 33)
+            @461 return
+        } @462
+        @465 if ($狼来了 == 30) {
+            @466 GetNpcNum("大壮", $sz)
+            @467 if ($sz < 1) {
+                @468 return
+            } @469
+            @470 TakeGold(75000)
+            @471 DelKillNpc("金锤盗贼")
+            @472 SetTaskLog($狼来了, 33)
+            @473 return
+        } @474
+        @477 if ($狼来了 == 31) {
+            @478 GetNpcNum("大壮", $sz)
+            @479 if ($sz < 1) {
+                @480 return
+            } @481
+            @482 TakeGold(75000)
+            @483 DelKillNpc("野蝎子")
+            @484 SetTaskLog($狼来了, 33)
+            @485 return
+        } @486
+        @489 if ($狼来了 == 32) {
+            @490 GetNpcNum("大壮", $sz)
+            @491 if ($sz < 1) {
+                @492 return
+            } @493
+            @494 TakeGold(75000)
+            @495 DelKillNpc("狼犬妖")
+            @496 SetTaskLog($狼来了, 33)
+            @497 return
+        } @498
+        @501 if ($狼来了 == 33) {
+            @502 GetNpcNum("大壮", $sz)
+            @503 if ($sz < 1) {
+                @504 return
+            } @505
+            @506 SetTaskLog($狼来了, 34)
+            @507 return
+        } @508
+        @511 if ($狼来了 == 34) {
+            @512 GetNpcNum("张道人", $sz)
+            @513 if ($sz < 1) {
+                @514 return
+            } @515
+            @516 SetTaskLog($狼来了, 35)
+            @517 return
+        } @518
+        @521 if ($狼来了 == 35) {
+            @522 GetNpcNum("张道人", $sz)
+            @523 if ($sz < 1) {
+                @524 return
+            } @525
+            @526 TakeGold(75000)
+            @527 SetTaskLog($狼来了, 36)
+            @528 return
+        } @529
+        @532 if ($狼来了 == 36) {
+            @533 GetNpcNum("张道人", $sz)
+            @534 if ($sz < 1) {
+                @535 return
+            } @536
+            @537 SetTaskLog($狼来了, 37)
+            @538 return
+        } @539
+        @542 if ($狼来了 == 37) {
+            @543 GetNpcNum("大壮", $sz)
+            @544 if ($sz < 1) {
+                @545 return
+            } @546
+            @547 SetTaskLog($狼来了, 38)
+            @548 return
+        } @549
+        @552 if ($狼来了 == 38) {
+            @553 GetNpcNum("张道人", $sz)
+            @554 if ($sz < 1) {
+                @555 return
+            } @556
+            @557 GiveItem("玉符", 1)
+            @558 SetKillNpc("藤树怪", 0)
+            @559 SetTaskLog($狼来了, 39)
+            @560 return
+        } @561
+        @564 if ($狼来了 == 39) {
+            @565 GetNpcNum("张道人", $sz)
+            @566 if ($sz < 1) {
+                @567 return
+            } @568
+            @569 TakeGold(75000)
+            @570 DelKillNpc("藤树怪")
+            @571 GiveItem("转世粒子", 1)
+            @572 SetTaskLog($狼来了, 40)
+            @573 return
+        } @574
+        @577 if ($狼来了 == 40) {
+            @578 GetNpcNum("大壮", $sz)
+            @579 if ($sz < 1) {
+                @580 return
+            } @581
+            @582 TakeGold(75000)
+            @583 TakeItem("牛眼泪", 1)
+            @584 GetItem("循环任务令牌", 1, $xhrw)
+            @585 if ($xhrw >= 1) {
+                @586 call A
+                @587 return
+            } @588
+            @589 AddFame(1)
+            @590 GetItem("循环任务符纸", 1, $xhfz)
+            @591 if ($xhfz >= 1) {
+                @592 TakeItem("循环任务符纸", 1)
+                @593 call A
+                @594 return
+            } @595
+            @596 CheckDate("2009-09-28", "2009-09-28", $T)
+            @597 if ($T == 1) {
+                @598 call GQ
+                @599 return
+            } @600
+            @601 CheckDate("2009-10-02", "2009-10-02", $T)
+            @602 if ($T == 1) {
+                @603 call GQ
+                @604 return
+            } @605
+            @606 CheckDate("2009-10-06", "2009-10-06", $T)
+            @607 if ($T == 1) {
+                @608 call GQ
+                @609 return
+            } @610
+            @611 GetClassLevel($cl)
+            @612 if ($cl == 0) {
+                @613 AddExp(400000)
+                @614 AddNumen(1200)
+                @615 SendMsgToWorld("恭喜『%s』完成狼来了活动获得40万经验奖励")
+                @616 MsgLog("活动奖励", "完成狼来了活动获得40万经验奖励.")
+            } @617
+            @618 if ($cl == 1) {
+                @619 AddExp(600000)
+                @620 GiveGold(14000)
+                @621 AddNumen(1600)
+                @622 SendMsgToWorld("恭喜『%s』完成狼来了活动获得60万经验奖励")
+                @623 MsgLog("活动奖励", "完成狼来了活动获得60万经验奖励")
+            } @624
+            @625 if ($cl == 2) {
+                @626 AddExp(1000000)
+                @627 GiveGold(20000)
+                @628 AddNumen(2000)
+                @629 SendMsgToWorld("恭喜『%s』完成狼来了活动获得100万经验奖励")
+                @630 MsgLog("活动奖励", "完成狼来了活动获得100万经验奖励")
+            } @631
+            @632 if ($cl == 3) {
+                @633 AddExp(1300000)
+                @634 GiveGold(30000)
+                @635 AddNumen(2400)
+                @636 SendMsgToWorld("恭喜『%s』完成狼来了活动获得130万经验奖励")
+                @637 MsgLog("活动奖励", "完成狼来了活动获得130万经验奖励")
+            } @638
+            @639 if ($cl >= 4) {
+                @640 AddExp(1500000)
+                @641 GiveGold(40000)
+                @642 AddNumen(2800)
+                @643 SendMsgToWorld("恭喜『%s』完成狼来了活动获得150万经验奖励")
+                @644 MsgLog("活动奖励", "完成狼来了活动获得150万经验奖励")
+            } @645
+            @646 DeleTaskLog($狼来了)
+            @647 return
+        } @648
+    } @649
+    @652 proc A {
+        @653 GetClassLevel($cl)
+        @654 if ($cl == 0) {
+            @655 AddExp(600000)
+            @656 AddNumen(1200)
+            @657 SendMsgToWorld("恭喜『%s』完成狼来了活动获得60万经验奖励")
+            @658 MsgLog("活动奖励", "完成狼来了活动获得60万经验奖励.")
+        } @659
+        @660 if ($cl == 1) {
+            @661 AddExp(900000)
+            @662 GiveGold(14000)
+            @663 AddNumen(1600)
+            @664 SendMsgToWorld("恭喜『%s』完成狼来了活动获得90万经验奖励")
+            @665 MsgLog("活动奖励", "完成狼来了活动获得90万经验奖励")
+        } @666
+        @667 if ($cl == 2) {
+            @668 AddExp(1500000)
+            @669 GiveGold(20000)
+            @670 AddNumen(2000)
+            @671 SendMsgToWorld("恭喜『%s』完成狼来了活动获得150万经验奖励")
+            @672 MsgLog("活动奖励", "完成狼来了活动获得150万经验奖励")
+        } @673
+        @674 if ($cl == 3) {
+            @675 AddExp(1950000)
+            @676 GiveGold(30000)
+            @677 AddNumen(2400)
+            @678 SendMsgToWorld("恭喜『%s』完成狼来了活动获得195万经验奖励")
+            @679 MsgLog("活动奖励", "完成狼来了活动获得195万经验奖励")
+        } @680
+        @681 if ($cl >= 4) {
+            @682 AddExp(2250000)
+            @683 GiveGold(40000)
+            @684 AddNumen(2800)
+            @685 SendMsgToWorld("恭喜『%s』完成狼来了活动获得225万经验奖励")
+            @686 MsgLog("活动奖励", "完成狼来了活动获得225万经验奖励")
+        } @687
+        @689 DeleTaskLog($狼来了)
+        @690 return
+        @691 end_if
+    } @692
+    @694 proc GQ {
+        @695 SendMsgToSpc("恭喜您获得国庆循环任务1.2倍经验奖励")
+        @696 GetClassLevel($cl)
+        @697 if ($cl == 0) {
+            @698 AddExp(480000)
+            @699 AddNumen(1200)
+            @700 SendMsgToWorld("恭喜『%s』完成狼来了活动获得48万经验奖励")
+            @701 MsgLog("活动奖励", "完成狼来了活动获得48万经验奖励.")
+        } @702
+        @703 if ($cl == 1) {
+            @704 AddExp(720000)
+            @705 GiveGold(14000)
+            @706 AddNumen(1600)
+            @707 SendMsgToWorld("恭喜『%s』完成狼来了活动获得72万经验奖励")
+            @708 MsgLog("活动奖励", "完成狼来了活动获得72万经验奖励")
+        } @709
+        @710 if ($cl == 2) {
+            @711 AddExp(1200000)
+            @712 GiveGold(20000)
+            @713 AddNumen(2000)
+            @714 SendMsgToWorld("恭喜『%s』完成狼来了活动获得120万经验奖励")
+            @715 MsgLog("活动奖励", "完成狼来了活动获得120万经验奖励")
+        } @716
+        @717 if ($cl == 3) {
+            @718 AddExp(1560000)
+            @719 GiveGold(30000)
+            @720 AddNumen(2400)
+            @721 SendMsgToWorld("恭喜『%s』完成狼来了活动获得156万经验奖励")
+            @722 MsgLog("活动奖励", "完成狼来了活动获得156万经验奖励")
+        } @723
+        @724 if ($cl >= 4) {
+            @725 AddExp(1800000)
+            @726 GiveGold(40000)
+            @727 AddNumen(2800)
+            @728 SendMsgToWorld("恭喜『%s』完成狼来了活动获得180万经验奖励")
+            @729 MsgLog("活动奖励", "完成狼来了活动获得180万经验奖励")
+        } @730
+        @732 DeleTaskLog($狼来了)
+        @733 return
+        @734 end_if
+    } @735
+}

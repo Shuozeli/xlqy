@@ -1,0 +1,68 @@
+// Migrated from task\情侣任务\双宿双栖奖励.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/双宿双栖奖励.txt", sha256 = "e027557d248ca7f0dba574630534baab9a267baa0fd2640c71309b19ad7f1a93", bytes = 1255, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\双宿双栖奖励.txt" vpath "\\Task\\情侣任务\\双宿双栖奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 return
+        } @10
+        @12 GetPartner($情侣)
+        @13 if ($情侣 == 0) {
+            @14 return
+        } @15
+        @17 GetTeamPartner($队友情侣)
+        @18 if ($队友情侣 != 1) {
+            @19 return
+        } @20
+        @21 GetTeamTaskLog($兄妹反目)
+        @22 if ($兄妹反目 < 2) {
+            @23 SendMsgToSpc("等待对方完成上步任务!")
+            @24 return
+        } @25
+        @26 GetTaskLog($双宿双栖)
+        @27 if ($双宿双栖 == 0) {
+            @28 AddTeamLog($双宿双栖)
+            @29 SetTeamVar($双宿双栖, 1)
+            @30 SetTeamLog($双宿双栖, 1)
+            @31 SetTaskVar($双宿双栖, 1)
+            @32 SetTaskLog($双宿双栖, 1)
+            @33 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @34 return
+        } @35
+        @37 GetTaskVar($双宿双栖)
+        @38 if ($双宿双栖 == 1) {
+            @39 GetItem("二生石", 1, $qmp)
+            @40 GetItem("疾风符", 6, $tmp)
+            @41 GetItem("五雷护身符", 6, $amp)
+            @42 if ($qmp < 1) {
+                @43 return
+            } @44
+            @45 if ($tmp < 6) {
+                @46 return
+            } @47
+            @48 if ($amp < 6) {
+                @49 return
+            } @50
+            @52 TakeItem("二生石", 1)
+            @53 TakeItem("疾风符", 6)
+            @54 TakeItem("五雷护身符", 6)
+            @55 SetTeamVar($双宿双栖, 2)
+            @56 SetTaskVar($双宿双栖, 2)
+        } @57
+        @59 if ($双宿双栖 == 2) {
+            @60 GiveItem("比翼双飞符", 4)
+            @61 GiveItem("蓝玫瑰", 5)
+            @62 GiveItem("紫玫瑰", 5)
+            @63 GiveGold(40)
+            @64 AddFavor(100)
+            @65 SetTaskVar($双宿双栖, 3)
+            @66 SetTaskLog($双宿双栖, 2)
+            @67 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @68 return
+        } @69
+    } @71
+}

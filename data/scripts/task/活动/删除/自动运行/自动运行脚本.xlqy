@@ -1,0 +1,144 @@
+// Migrated from task\活动\删除\自动运行\自动运行脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/自动运行/自动运行脚本.txt", sha256 = "49b975fa29ec396ed33af33f291fe762ad7b7674ad1d8bc3e03fd4503513afac", bytes = 16667, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 190)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\活动\\删除\\自动运行\\自动运行脚本.txt" vpath "\\Task\\活动\\删除\\自动运行\\自动运行脚本.txt" {
+    @1 proc Main {
+        @3 call A
+        @4 call NewShen
+        @7 call SLHJ
+        @10 CheckDate("2007-6-22", "2029-6-24", $T)
+        @11 if ($T == 1) {
+            @12 call Songli
+        } @13
+        @16 CheckDate("2007-6-6", "2029-6-26", $T)
+        @17 if ($T == 1) {
+            @18 DayOfWeek($week)
+            @19 if ($week >= 6) {
+                @20 call ChuangGuan
+            } @21
+        } @22
+        @26 CheckDate("2007-4-24", "2029-5-7", $T)
+        @27 if ($T == 1) {
+            @28 call GeRen
+        } @29
+        @32 DayOfWeek($week)
+        @33 if ($week >= 5) {
+            @34 call BiWu
+        } @35
+        @38 CheckDate("2007-2-15", "2029-3-3", $T)
+        @39 if ($T == 1) {
+            @40 call GongCheng
+        } @41
+        @44 CheckDate("2007-3-3", "2029-3-5", $T)
+        @45 if ($T == 1) {
+            @46 call FangHuo
+        } @47
+        @50 CheckDate("2007-4-28", "2029-5-6", $T)
+        @51 if ($T == 1) {
+            @52 call B
+            @53 return
+        } @54
+        @57 DayOfWeek($week)
+        @58 if ($week >= 6) {
+            @59 call B
+            @60 return
+        } @61
+        @64 CheckTime("20:00", "22:00", $zd)
+        @65 if ($zd == 1) {
+            @66 call B
+            @67 return
+        } @68
+        @71 call C
+    } @73
+    @76 proc A {
+        @78 CheckTime("19:59", "20:00", $Td)
+        @79 if ($Td == 1) {
+            @80 SendMsgToWorld("今天20点的神器活动还有1分钟就要开始了。")
+            @81 return
+        } @82
+        @84 CheckTime("20:00", "20:10", $Ts)
+        @85 if ($Ts == 1) {
+            @86 if ($神器活动 == 0) {
+                @87 let $神器活动 = 1
+                @88 LoadNpc("花雨洞二层")
+                @89 SendMsgToWorld("今天20点的神器活动已经开始了。")
+                @90 return
+            } @91
+            @92 return
+        } @93
+        @95 CheckTime("21:59", "22:00", $Td)
+        @96 if ($Td == 1) {
+            @97 SendMsgToWorld("今天20点的神器活动还有1分钟就要结束了。")
+            @98 return
+        } @99
+        @101 CheckTime("22:00", "22:10", $To)
+        @102 if ($To == 1) {
+            @103 if ($神器活动 == 1) {
+                @104 let $神器活动 = 0
+                @105 FreeNpc("花雨洞二层")
+                @106 SendMsgToWorld("今天20点的神器活动已经结束了。")
+                @107 return
+            } @108
+            @109 return
+        } @110
+    } @112
+    @115 proc B {
+        @116 if ($组队双倍经验 == 0) {
+            @117 SetTeamExp(6)
+            @118 let $组队双倍经验 = 1
+            @119 SendMsgToWorld("今天的组队双倍经验活动已经开始。")
+            @120 return
+        } @121
+    } @122
+    @125 proc C {
+        @126 if ($组队双倍经验 == 1) {
+            @127 SetTeamExp(1)
+            @128 let $组队双倍经验 = 0
+            @129 SendMsgToWorld("今天的组队双倍经验活动已经结束。")
+            @130 return
+        } @131
+    } @132
+    @136 proc BiWu {
+        @138 CheckTime("21:58", "21:59", $Td)
+        @139 if ($Td == 1) {
+            @140 SendMsgToWorld("今天的『除魔英雄会』活动还有1分钟就要开始了")
+            @141 return
+        } @142
+        @145 CheckTime("22:00", "22:05", $Td)
+        @146 if ($Td == 1) {
+            @147 call D
+            @148 return
+        } @149
+        @151 CheckTime("22:58", "22:59", $Td)
+        @152 if ($Td == 1) {
+            @153 SendMsgToWorld("今天的『除魔英雄会』活动还有1分钟就要结束了")
+            @154 return
+        } @155
+        @158 CheckTime("23:00", "23:05", $Td)
+        @159 if ($Td == 1) {
+            @160 call E
+        } @161
+    } @163
+    @166 proc D {
+        @167 if ($帮派比武 == 0) {
+            @168 let $帮派比武 = 1
+            @169 LoadNpc("\\比武场.map")
+            @170 SendMsgToWorld("今天的『除魔英雄会』活动开始了！")
+            @171 SetMapPk("\\比武场.map", 3)
+        } @172
+    } @173
+    @176 proc E {
+        @177 if ($帮派比武 == 1) {
+            @178 let $帮派比武 = 0
+            @179 SendMsgToWorld("今天的『除魔英雄会』活动结束了！")
+            @180 SetMapPk("\\比武场.map", 0)
+            @181 FreeNpc("\\比武场.map")
+        } @182
+    } @183
+    @186 proc_open F
+    @187 if_open ($个人比武 == 0)
+    @188 let $个人比武 = 1
+    @189 SendMsgToWorld("今天的个人比武活动开始了！")
+    @190 unsupported(token = "ClearSpcKillNum", reason = "unregistered-command") @raw("ClearSpcKillNum();")
+}

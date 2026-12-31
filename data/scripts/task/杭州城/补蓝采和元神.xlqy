@@ -1,0 +1,11 @@
+// Migrated from task\杭州城\补蓝采和元神.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补蓝采和元神.txt", sha256 = "98e49c9b7cf712f6832a98b2d2be02ce62aafbf530a2404c98c520bfbccfb25d", bytes = 138, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补蓝采和元神.txt" vpath "\\Task\\杭州城\\补蓝采和元神.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【八仙】采和归元)
+        @3 if ($【八仙】采和归元 < 2) {
+            @4 return
+        } @5
+        @6 GiveItem("蓝采和元神", 1)
+    } @7
+}

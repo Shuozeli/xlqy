@@ -1,0 +1,11 @@
+// Migrated from task\物品\宠物复活卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/宠物复活卷轴.txt", sha256 = "7fdc74c2116b0d11822acf8ed0f5e082f898b1e9f92ab935e2bd15800edb9048", bytes = 103, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("宠物复活卷轴") id "task\\物品\\宠物复活卷轴.txt" vpath "\\Task\\物品\\宠物复活卷轴.txt" {
+    @1 proc Main {
+        @2 RelivePet(20)
+        @3 UpdateState()
+        @4 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @5 UseItem(0)
+    } @6
+}

@@ -1,0 +1,38 @@
+// Migrated from task\物品\聚灵丹.txt
+#[source(path = "Usr/GameServer/Task/物品/聚灵丹.txt", sha256 = "dd5a77e93c06b4f7e0101fb97a5499fe1ed7f353b6198065c41ad7b60fe6f504", bytes = 463, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("聚灵丹") id "task\\物品\\聚灵丹.txt" vpath "\\Task\\物品\\聚灵丹.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 Random($R, 100)
+            @5 if ($R == 1) {
+                @6 AddExp(500)
+                @7 return
+            } @8
+            @9 Random($R, 50)
+            @10 if ($R == 1) {
+                @11 AddExp(300)
+                @12 return
+            } @13
+            @14 Random($R, 30)
+            @15 if ($R == 1) {
+                @16 AddExp(100)
+                @17 return
+            } @18
+            @19 Random($R, 10)
+            @20 if ($R == 1) {
+                @21 AddExp(80)
+                @22 return
+            } @23
+            @24 Random($R, 10)
+            @25 if ($R < 3) {
+                @26 AddExp(50)
+                @27 return
+            } @28
+            @29 AddExp(20)
+            @30 return
+        } @31
+        @32 SendMsgToSpc("您的等级已经超过20级已无法获得经验了。")
+    } @33
+}

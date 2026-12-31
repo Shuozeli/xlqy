@@ -1,0 +1,18 @@
+// Migrated from task\活动\删除\杀毒虫\兑换腰牌.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/杀毒虫/兑换腰牌.txt", sha256 = "cd11f5ca7ecdfb2c9fa2e9c8b11dcf7c0cde0eb0b98815f1d40e6c0b2ab6e1b7", bytes = 285, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\杀毒虫\\兑换腰牌.txt" vpath "\\Task\\活动\\删除\\杀毒虫\\兑换腰牌.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @4 if ($Dt == 0) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束")
+            @6 return
+        } @7
+        @10 GetGold($G)
+        @11 if ($G < 30000) {
+            @12 SendMsgToSpc("您身上钱不够！")
+            @13 return
+        } @14
+        @15 TakeGold(30000)
+        @16 GiveItem("密探腰牌", 1)
+    } @18
+}

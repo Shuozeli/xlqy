@@ -1,0 +1,9 @@
+// Migrated from task\物品\拜天地.txt
+#[source(path = "Usr/GameServer/Task/物品/拜天地.txt", sha256 = "cd4e8907cf9698611e513b97c982efe698bfe921198b7f24317bb3f9e348b1e8", bytes = 89, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("拜天地") id "task\\物品\\拜天地.txt" vpath "\\Task\\物品\\拜天地.txt" {
+    @1 proc Main {
+        @2 run_script("\\Talk\\情缘岛\\拜天地.txt", target = "talk\\情缘岛\\拜天地.txt", resolution = "resolved")
+        @3 GiveItem("拜恩师", 1, 1)
+    } @4
+}

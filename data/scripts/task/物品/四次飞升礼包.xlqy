@@ -1,0 +1,29 @@
+// Migrated from task\物品\四次飞升礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/四次飞升礼包.txt", sha256 = "da32309aecf65e2720dca6f545f5a239364102cd69d491cecf616713222469c0", bytes = 548, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("四次飞升礼包") id "task\\物品\\四次飞升礼包.txt" vpath "\\Task\\物品\\四次飞升礼包.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 GetClassLevel($cl)
+        @4 if ($cl != 4) {
+            @5 SendMsgToSpc("没有四次飞升,无法获得赠送礼品")
+            @6 return
+        } @7
+        @8 GetItemNum($Num)
+        @9 if ($Num > 37) {
+            @10 SendMsgToSpc("物品栏空间不足")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @15 UseItem(1)
+        @16 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        @17 GiveItem("强化宝石", 100, 1)
+        @18 GiveItem("强化宝石", 100, 1)
+        @19 GiveItem("强化宝石", 100, 1)
+        @20 GiveItem("四世开源卷轴", 1, 1)
+        @21 GiveItem("启世轮回卷轴", 1, 1)
+        @22 GiveGold(2000000)
+        @23 AddNumen(200000)
+        @24 AddFame(30)
+    } @26
+}

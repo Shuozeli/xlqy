@@ -1,0 +1,46 @@
+// Migrated from task\物品\三潭印月.txt
+#[source(path = "Usr/GameServer/Task/物品/三潭印月.txt", sha256 = "91a6e3255aedbb34bd4093d03954ab22e637f73c6d08caf07da32956a7ba01fa", bytes = 509, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("三潭印月") id "task\\物品\\三潭印月.txt" vpath "\\Task\\物品\\三潭印月.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @5 Random($R, 100)
+        @6 if ($R == 20) {
+            @7 AddNumen(500)
+            @8 return
+        } @9
+        @10 if ($R == 50) {
+            @11 AddExp(5000)
+        } @12
+        @13 if ($R == 100) {
+            @14 GiveGold(5000)
+            @15 return
+        } @16
+        @18 Random($RO, 10)
+        @19 if ($RO == 2) {
+            @20 AddNumen(300)
+            @21 return
+        } @22
+        @23 if ($RO == 5) {
+            @24 AddExp(3000)
+            @25 return
+        } @26
+        @27 if ($RO == 10) {
+            @28 GiveGold(3000)
+            @29 return
+        } @30
+        @32 Random($RL, 3)
+        @33 if ($RL == 1) {
+            @34 AddNumen(100)
+            @35 return
+        } @36
+        @37 if ($RL == 2) {
+            @38 AddExp(1000)
+            @39 return
+        } @40
+        @41 if ($RL == 3) {
+            @42 GiveGold(500)
+            @43 return
+        } @44
+    } @45
+}

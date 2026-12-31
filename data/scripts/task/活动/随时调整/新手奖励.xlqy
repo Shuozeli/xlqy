@@ -1,0 +1,25 @@
+// Migrated from task\活动\随时调整\新手奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/随时调整/新手奖励.txt", sha256 = "7d87bd650d7779b4478fad8a486f34b9da5da8aebc253b754cf8633df6444924", bytes = 486, encoding = "utf-8-sig")]
+script server "task\\活动\\随时调整\\新手奖励.txt" vpath "\\Task\\活动\\随时调整\\新手奖励.txt" {
+    @1 proc Main {
+        @3 CompDateTime("2013-07-01 00:00", $temp)
+        @4 if ($temp < 0) {
+            @5 SendMsgToSpc("活动尚未开始!")
+            @6 return
+        } @7
+        @8 GetClassLevel($cl)
+        @9 if ($cl > 5) {
+            @10 SendMsgToSpc("飞升玩家无法再次领取该奖励！")
+            @11 return
+        } @12
+        @13 GetTaskLog($新手奖励)
+        @14 if ($新手奖励 >= 1) {
+            @15 SendMsgToSpc("你已经领取过活动奖励了！")
+            @16 return
+        } @17
+        @19 SetTaskLog($新手奖励, 1)
+        @20 SetItemDate(0)
+        @21 GiveItem("推广员大礼包", 1, 1)
+        @24 AddFirework(14)
+    } @26
+}

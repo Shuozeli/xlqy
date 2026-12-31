@@ -1,0 +1,12 @@
+// Migrated from task\活动\花妖死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/花妖死亡脚本.txt", sha256 = "73a5f1d5c5b48f42b47cc2c5cc1b6e7470a4b1b449253b30dae77551a64bc71f", bytes = 192, encoding = "utf-8-sig")]
+script server "task\\活动\\花妖死亡脚本.txt" vpath "\\Task\\活动\\花妖死亡脚本.txt" {
+    @1 proc Main {
+        @3 DelTaskLog($花妖死亡脚本)
+        @4 if ($百年花妖 == 1) {
+            @5 SendMsgToWorld("恭喜『%s』打败百年花妖获得花妖之心!")
+            @6 GiveItem("花妖之心", 1, 1)
+            @7 return
+        } @8
+    } @9
+}

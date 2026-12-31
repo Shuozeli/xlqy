@@ -1,0 +1,93 @@
+// Migrated from task\主线任务\魔种初踪奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/魔种初踪奖励.txt", sha256 = "4ae0b1430470635f74f41c01ea0b73f5cbe6ddafd46bf454373480c15701a464", bytes = 1760, encoding = "utf-8-sig")]
+script server "task\\主线任务\\魔种初踪奖励.txt" vpath "\\Task\\主线任务\\魔种初踪奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("原界之门", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有原界之门")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 20) {
+            @9 return
+        } @10
+        @12 GetTaskLog($魔种初踪)
+        @13 if ($魔种初踪 == 1) {
+            @14 SetKillNum($魔界守门犬, 0)
+            @15 SetTaskVar($魔种初踪, 3)
+            @16 SetTaskLog($魔种初踪, 2)
+            @17 DeleteNpc("魔界守门犬")
+            @18 DeleteNpc("魔界守门犬")
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 AddPosNpc("魔界守门犬", 1219, 7521)
+            @21 AddPosNpc("魔界守门犬", 1375, 7410)
+            @22 return
+        } @23
+        @25 if ($魔种初踪 == 2) {
+            @26 GetKillNum($魔界守门犬)
+            @27 if ($魔界守门犬 < 2) {
+                @28 DeleteNpc("魔界守门犬")
+                @29 DeleteNpc("魔界守门犬")
+                @30 AddPosNpc("魔界守门犬", 1219, 7521)
+                @31 AddPosNpc("魔界守门犬", 1375, 7410)
+                @32 return
+            } @33
+            @34 SetTaskVar($魔种初踪, 4)
+            @35 SetTaskLog($魔种初踪, 3)
+            @36 return
+        } @37
+        @39 if ($魔种初踪 == 3) {
+            @40 SetTaskVar($魔种初踪, 5)
+            @41 SetTaskLog($魔种初踪, 4)
+            @42 return
+        } @43
+        @45 if ($魔种初踪 == 4) {
+            @46 GetItem("香皂", 1, $nxj)
+            @47 if ($nxj < 1) {
+                @48 return
+            } @49
+            @50 TakeItem("香皂", 1)
+            @51 AddExp(520000)
+            @52 GiveGold(1200)
+            @53 AddNumen(1200)
+            @54 AddFame(10)
+            @55 call A
+            @56 SetTaskVar($魔种初踪, 6)
+            @57 SetTaskLog($魔种初踪, 5)
+            @58 DelKillNpc("魔界守门犬")
+            @59 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @60 return
+        } @61
+    } @62
+    @64 proc A {
+        @65 GetProfession($职业)
+        @66 GetSex($S)
+        @67 if ($职业 == 0) {
+            @68 if ($S == 0) {
+                @69 GiveTaskItem("雁羽刀", 1, 4, 7360513, 1)
+            } @70
+            @72 if ($S == 1) {
+                @73 GiveTaskItem("分金刀", 1, 4, 7360513, 1)
+            } @74
+            @75 return
+        } @76
+        @78 if ($职业 == 1) {
+            @79 if ($S == 0) {
+                @80 GiveTaskItem("乾坤杖", 1, 4, 7360520, 1)
+            } @81
+            @83 if ($S == 1) {
+                @84 GiveTaskItem("疯魔杖", 1, 4, 7360520, 1)
+            } @85
+            @86 return
+        } @87
+        @89 if ($职业 == 2) {
+            @90 if ($S == 0) {
+                @91 GiveTaskItem("斩魔剑", 1, 4, 7360516, 1)
+            } @92
+            @94 if ($S == 1) {
+                @95 GiveTaskItem("鸳鸯剑", 1, 4, 7360516, 1)
+            } @96
+            @97 return
+        } @98
+    } @100
+}

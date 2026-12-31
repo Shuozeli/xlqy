@@ -1,0 +1,2131 @@
+// Migrated from task\活动\团聚中秋奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/团聚中秋奖励.txt", sha256 = "2750e7c0d7edbb644db08e1927c48a30e9a73081279ab7e6076ee386b08cbfa1", bytes = 40732, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\团聚中秋奖励.txt" vpath "\\Task\\活动\\团聚中秋奖励.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($团聚中秋)
+        @4 GetTaskLog($后羿时间)
+        @5 DayOfWeek($week)
+        @6 if ($week == 6) {
+            @7 CheckTime("9:00", "11:00", $zd)
+            @8 if ($zd == 1) {
+                @9 if ($团聚中秋 != 0) {
+                    @10 if ($后羿时间 != 1) {
+                        @11 SendMsgToSpc("您的任务时间已过期，请找后羿重新接任务！")
+                        @12 call dlrw
+                        @13 SetTaskLog($后羿时间, 1)
+                        @14 return
+                    } @15
+                    @16 call zqjl
+                    @17 return
+                } @18
+                @19 SetTaskLog($后羿时间, 1)
+                @20 call zqjl
+                @21 return
+            } @22
+            @23 return
+        } @24
+        @26 if ($week == 7) {
+            @27 CheckTime("9:00", "11:00", $zd)
+            @28 if ($zd == 1) {
+                @29 if ($团聚中秋 != 0) {
+                    @30 if ($后羿时间 != 2) {
+                        @31 SendMsgToSpc("您的任务时间已过期，请找后羿重新接任务！")
+                        @32 call dlrw
+                        @33 SetTaskLog($后羿时间, 2)
+                        @34 return
+                    } @35
+                    @36 call zqjl
+                    @37 return
+                } @38
+                @39 SetTaskLog($后羿时间, 2)
+                @40 call zqjl
+                @41 return
+            } @42
+            @43 return
+        } @44
+        @46 SendMsgToSpc("活动尚未开始或已经结束")
+    } @47
+    @49 proc zqjl {
+        @51 DelTaskLog($团聚中秋奖励)
+        @52 GetTaskLog($团聚中秋)
+        @53 if ($团聚中秋 == 0) {
+            @54 SendMsgToSpc("开始收集第一种怪物精魄！")
+            @55 GiveItem("玉净瓶", 1)
+            @56 call A1
+            @57 return
+        } @58
+        @59 if ($团聚中秋 == 121) {
+            @60 SendMsgToSpc("开始收集第二种怪物精魄！")
+            @61 call A2
+            @62 return
+        } @63
+        @64 if ($团聚中秋 == 122) {
+            @65 SendMsgToSpc("开始收集第三种怪物精魄！")
+            @66 call A3
+            @67 return
+        } @68
+        @69 if ($团聚中秋 == 123) {
+            @70 SendMsgToSpc("开始收集第四种怪物精魄！")
+            @71 call A4
+            @72 return
+        } @73
+        @74 if ($团聚中秋 == 124) {
+            @75 SendMsgToSpc("开始收集第五种怪物精魄！")
+            @76 call A5
+            @77 return
+        } @78
+        @79 if ($团聚中秋 == 125) {
+            @80 SendMsgToSpc("开始收集第六种怪物精魄！")
+            @81 call A6
+            @82 return
+        } @83
+        @84 if ($团聚中秋 == 126) {
+            @85 SendMsgToSpc("开始收集第七种怪物精魄！")
+            @86 call A7
+            @87 return
+        } @88
+        @89 if ($团聚中秋 == 127) {
+            @90 SendMsgToSpc("开始收集第八种怪物精魄！")
+            @91 call A8
+            @92 return
+        } @93
+        @94 if ($团聚中秋 == 128) {
+            @95 SendMsgToSpc("开始收集第九种怪物精魄！")
+            @96 call A9
+            @97 return
+        } @98
+        @99 if ($团聚中秋 == 129) {
+            @100 SendMsgToSpc("开始收集第十种怪物精魄！")
+            @101 call A10
+            @102 return
+        } @103
+        @104 if ($团聚中秋 == 130) {
+            @105 SendMsgToSpc("开始收集第十一种怪物精魄！")
+            @106 call A11
+            @107 return
+        } @108
+        @109 if ($团聚中秋 == 131) {
+            @110 SendMsgToSpc("开始收集第十二种怪物精魄！")
+            @111 call A12
+            @112 return
+        } @113
+        @114 if ($团聚中秋 == 132) {
+            @115 SendMsgToSpc("开始收集第十三种怪物精魄！")
+            @116 call A13
+            @117 return
+        } @118
+        @119 if ($团聚中秋 == 133) {
+            @120 GetItem("玉净瓶", 1, $llt)
+            @121 if ($llt < 1) {
+                @122 SendMsgToSpc("您没有玉净瓶，不可以领取奖励！")
+                @123 return
+            } @124
+            @125 TakeItem("玉净瓶", 1)
+            @126 DelTaskLog($团聚中秋奖励)
+            @127 DeleTaskLog($团聚中秋)
+            @128 DeleTaskLog($后羿时间)
+            @129 if ($后羿排名 == 0) {
+                @130 let $后羿排名 = 1
+                @131 MsgLog("周末活动", "团聚中秋第一，260万经验5000元神10强化宝石2强化灵符4强化幸运符")
+                @132 SendMsgToWorld("恭喜『%s』第一个完成团聚中秋活动，获得260万经验奖励5000元神10个强化宝石2张强化灵符4张强化幸运符")
+                @133 AddExp(2600000)
+                @134 AddNumen(5000)
+                @135 GiveItem("强化宝石", 10, 1)
+                @136 GiveItem("强化灵符", 2, 1)
+                @137 GiveItem("强化幸运符", 4, 1)
+                @138 Random($r, 30)
+                @139 if ($r == 15) {
+                    @140 AddFlagTime(11, 3600)
+                    @141 return
+                } @142
+                @143 Random($r, 30)
+                @144 if ($r == 15) {
+                    @145 AddFlagTime(12, 3600)
+                    @146 return
+                } @147
+                @148 Random($r, 30)
+                @149 if ($r == 15) {
+                    @150 AddFlagTime(13, 3600)
+                    @151 return
+                } @152
+                @153 Random($r, 30)
+                @154 if ($r == 15) {
+                    @155 AddFlagTime(14, 3600)
+                    @156 return
+                } @157
+                @158 return
+            } @159
+            @160 if ($后羿排名 == 1) {
+                @161 let $后羿排名 = 2
+                @163 MsgLog("周末活动", "团聚中秋，220万经验4000元神5个强化宝石1张强化灵符2张强化幸运符")
+                @164 SendMsgToWorld("恭喜『%s』第二个完成团聚中秋活动，获得220万经验奖励4000元神5个强化宝石1张强化灵符2张强化幸运符")
+                @165 AddExp(2200000)
+                @166 AddNumen(4000)
+                @167 GiveItem("强化宝石", 5, 1)
+                @168 GiveItem("强化灵符", 1, 1)
+                @169 GiveItem("强化幸运符", 2, 1)
+                @170 Random($r, 30)
+                @171 if ($r == 15) {
+                    @172 AddFlagTime(11, 3600)
+                    @173 return
+                } @174
+                @175 Random($r, 30)
+                @176 if ($r == 15) {
+                    @177 AddFlagTime(12, 3600)
+                    @178 return
+                } @179
+                @180 Random($r, 30)
+                @181 if ($r == 15) {
+                    @182 AddFlagTime(13, 3600)
+                    @183 return
+                } @184
+                @185 Random($r, 30)
+                @186 if ($r == 15) {
+                    @187 AddFlagTime(14, 3600)
+                    @188 return
+                } @189
+                @192 return
+            } @193
+            @194 if ($后羿排名 == 2) {
+                @195 let $后羿排名 = 3
+                @196 MsgLog("周末活动", "团聚中秋，200万经验2000元神3个强化宝石1张强化灵符1张强化幸运符")
+                @197 SendMsgToWorld("恭喜『%s』第三个完成团聚中秋活动，获得200万经验奖励2000元神3个强化宝石1张强化灵符1张强化幸运符")
+                @198 AddExp(2000000)
+                @199 AddNumen(2000)
+                @200 GiveItem("强化宝石", 3, 1)
+                @201 GiveItem("强化灵符", 1, 1)
+                @202 GiveItem("强化幸运符", 1, 1)
+                @203 Random($r, 30)
+                @204 if ($r == 15) {
+                    @205 AddFlagTime(11, 3600)
+                    @206 return
+                } @207
+                @208 Random($r, 30)
+                @209 if ($r == 15) {
+                    @210 AddFlagTime(12, 3600)
+                    @211 return
+                } @212
+                @213 Random($r, 30)
+                @214 if ($r == 15) {
+                    @215 AddFlagTime(13, 3600)
+                    @216 return
+                } @217
+                @218 Random($r, 30)
+                @219 if ($r == 15) {
+                    @220 AddFlagTime(14, 3600)
+                    @221 return
+                } @222
+                @224 return
+            } @225
+            @226 if ($后羿排名 == 3) {
+                @227 let $后羿排名 = 4
+                @228 MsgLog("周末活动", "团聚中秋，150万经验2000元神土地神符，冥心丹，凝心丹各1个")
+                @229 SendMsgToWorld("恭喜『%s』第四个完成团聚中秋活动，获得150万经验奖励2000元神")
+                @230 AddExp(1500000)
+                @231 AddNumen(2000)
+                @232 SetItemDate(0)
+                @233 GiveItem("土地神符", 1, 1)
+                @234 GiveItem("凝神丹", 1, 1)
+                @235 GiveItem("冥神丹", 1, 1)
+                @236 Random($r, 30)
+                @237 if ($r == 15) {
+                    @238 AddFlagTime(11, 3600)
+                    @239 return
+                } @240
+                @241 Random($r, 30)
+                @242 if ($r == 15) {
+                    @243 AddFlagTime(12, 3600)
+                    @244 return
+                } @245
+                @246 Random($r, 30)
+                @247 if ($r == 15) {
+                    @248 AddFlagTime(13, 3600)
+                    @249 return
+                } @250
+                @251 Random($r, 30)
+                @252 if ($r == 15) {
+                    @253 AddFlagTime(14, 3600)
+                    @254 return
+                } @255
+                @257 return
+            } @258
+            @259 if ($后羿排名 == 4) {
+                @260 let $后羿排名 = 5
+                @261 MsgLog("周末活动", "团聚中秋，150万经验2000元神土地神符，冥心丹，凝心丹各1个")
+                @262 SendMsgToWorld("恭喜『%s』第五个完成团聚中秋活动，获得150万经验奖励2000元神")
+                @263 AddExp(1500000)
+                @264 AddNumen(2000)
+                @265 SetItemDate(0)
+                @266 GiveItem("土地神符", 1, 1)
+                @267 GiveItem("凝神丹", 1, 1)
+                @268 GiveItem("冥神丹", 1, 1)
+                @269 Random($r, 30)
+                @270 if ($r == 15) {
+                    @271 AddFlagTime(11, 3600)
+                    @272 return
+                } @273
+                @274 Random($r, 30)
+                @275 if ($r == 15) {
+                    @276 AddFlagTime(12, 3600)
+                    @277 return
+                } @278
+                @279 Random($r, 30)
+                @280 if ($r == 15) {
+                    @281 AddFlagTime(13, 3600)
+                    @282 return
+                } @283
+                @284 Random($r, 30)
+                @285 if ($r == 15) {
+                    @286 AddFlagTime(14, 3600)
+                    @287 return
+                } @288
+                @290 return
+            } @291
+            @292 if ($后羿排名 == 5) {
+                @293 let $后羿排名 = 6
+                @294 MsgLog("周末活动", "团聚中秋，150万经验2000元神土地神符，冥心丹，凝心丹各1个")
+                @295 SendMsgToWorld("恭喜『%s』第六个完成团聚中秋活动，获得150万经验奖励2000元神")
+                @296 AddExp(1500000)
+                @297 AddNumen(2000)
+                @298 SetItemDate(0)
+                @299 GiveItem("土地神符", 1, 1)
+                @300 GiveItem("凝神丹", 1, 1)
+                @301 GiveItem("冥神丹", 1, 1)
+                @302 Random($r, 30)
+                @303 if ($r == 15) {
+                    @304 AddFlagTime(11, 3600)
+                    @305 return
+                } @306
+                @307 Random($r, 30)
+                @308 if ($r == 15) {
+                    @309 AddFlagTime(12, 3600)
+                    @310 return
+                } @311
+                @312 Random($r, 30)
+                @313 if ($r == 15) {
+                    @314 AddFlagTime(13, 3600)
+                    @315 return
+                } @316
+                @317 Random($r, 30)
+                @318 if ($r == 15) {
+                    @319 AddFlagTime(14, 3600)
+                    @320 return
+                } @321
+                @323 return
+            } @324
+            @325 if ($后羿排名 == 6) {
+                @326 let $后羿排名 = 7
+                @327 MsgLog("周末活动", "团聚中秋，150万经验2000元神土地神符，冥心丹，凝心丹各1个")
+                @328 SendMsgToWorld("恭喜『%s』第七个完成团聚中秋活动，获得150万经验奖励2000元神")
+                @329 AddExp(1500000)
+                @330 AddNumen(2000)
+                @331 SetItemDate(0)
+                @332 GiveItem("土地神符", 1, 1)
+                @333 GiveItem("凝神丹", 1, 1)
+                @334 GiveItem("冥神丹", 1, 1)
+                @335 Random($r, 30)
+                @336 if ($r == 15) {
+                    @337 AddFlagTime(11, 3600)
+                    @338 return
+                } @339
+                @340 Random($r, 30)
+                @341 if ($r == 15) {
+                    @342 AddFlagTime(12, 3600)
+                    @343 return
+                } @344
+                @345 Random($r, 30)
+                @346 if ($r == 15) {
+                    @347 AddFlagTime(13, 3600)
+                    @348 return
+                } @349
+                @350 Random($r, 30)
+                @351 if ($r == 15) {
+                    @352 AddFlagTime(14, 3600)
+                    @353 return
+                } @354
+                @356 return
+            } @357
+            @358 if ($后羿排名 == 7) {
+                @359 let $后羿排名 = 8
+                @360 MsgLog("周末活动", "团聚中秋，150万经验2000元神土地神符，冥心丹，凝心丹各1个")
+                @361 SendMsgToWorld("恭喜『%s』第八个完成团聚中秋活动，获得150万经验奖励2000元神")
+                @362 AddExp(1500000)
+                @363 AddNumen(2000)
+                @364 SetItemDate(0)
+                @365 GiveItem("土地神符", 1, 1)
+                @366 GiveItem("凝神丹", 1, 1)
+                @367 GiveItem("冥神丹", 1, 1)
+                @368 Random($r, 30)
+                @369 if ($r == 15) {
+                    @370 AddFlagTime(11, 3600)
+                    @371 return
+                } @372
+                @373 Random($r, 30)
+                @374 if ($r == 15) {
+                    @375 AddFlagTime(12, 3600)
+                    @376 return
+                } @377
+                @378 Random($r, 30)
+                @379 if ($r == 15) {
+                    @380 AddFlagTime(13, 3600)
+                    @381 return
+                } @382
+                @383 Random($r, 30)
+                @384 if ($r == 15) {
+                    @385 AddFlagTime(14, 3600)
+                    @386 return
+                } @387
+                @389 return
+            } @390
+            @391 if ($后羿排名 == 8) {
+                @392 let $后羿排名 = 9
+                @393 MsgLog("周末活动", "团聚中秋，150万经验2000元神土地神符，冥心丹，凝心丹各1个")
+                @394 SendMsgToWorld("恭喜『%s』第九个完成团聚中秋活动，获得150万经验奖励2000元神")
+                @395 AddExp(1500000)
+                @396 AddNumen(2000)
+                @397 SetItemDate(0)
+                @398 GiveItem("土地神符", 1, 1)
+                @399 GiveItem("凝神丹", 1, 1)
+                @400 GiveItem("冥神丹", 1, 1)
+                @401 Random($r, 30)
+                @402 if ($r == 15) {
+                    @403 AddFlagTime(11, 3600)
+                    @404 return
+                } @405
+                @406 Random($r, 30)
+                @407 if ($r == 15) {
+                    @408 AddFlagTime(12, 3600)
+                    @409 return
+                } @410
+                @411 Random($r, 30)
+                @412 if ($r == 15) {
+                    @413 AddFlagTime(13, 3600)
+                    @414 return
+                } @415
+                @416 Random($r, 30)
+                @417 if ($r == 15) {
+                    @418 AddFlagTime(14, 3600)
+                    @419 return
+                } @420
+                @422 return
+            } @423
+            @424 if ($后羿排名 == 9) {
+                @425 let $后羿排名 = 10
+                @426 MsgLog("周末活动", "团聚中秋，150万经验2000元神土地神符，冥心丹，凝心丹各1个")
+                @427 SendMsgToWorld("恭喜『%s』第十个完成团聚中秋活动，获得150万经验奖励2000元神")
+                @428 AddExp(1500000)
+                @429 AddNumen(2000)
+                @430 SetItemDate(0)
+                @431 GiveItem("土地神符", 1, 1)
+                @432 GiveItem("凝神丹", 1, 1)
+                @433 GiveItem("冥神丹", 1, 1)
+                @434 Random($r, 30)
+                @435 if ($r == 15) {
+                    @436 AddFlagTime(11, 3600)
+                    @437 return
+                } @438
+                @439 Random($r, 30)
+                @440 if ($r == 15) {
+                    @441 AddFlagTime(12, 3600)
+                    @442 return
+                } @443
+                @444 Random($r, 30)
+                @445 if ($r == 15) {
+                    @446 AddFlagTime(13, 3600)
+                    @447 return
+                } @448
+                @449 Random($r, 30)
+                @450 if ($r == 15) {
+                    @451 AddFlagTime(14, 3600)
+                    @452 return
+                } @453
+                @455 return
+            } @456
+            @459 if ($后羿排名 > 9) {
+                @460 let $后羿排名 = 11
+                @461 GetClassLevel($cl)
+                @462 if ($cl == 0) {
+                    @463 MsgLog("周末活动", "团聚中秋，30万经验1500元神土地神符，冥心丹，凝心丹各1个")
+                    @464 SendMsgToWorld("恭喜『%s』完成团聚中秋活动，获得30万经验奖励1500元神")
+                    @465 AddExp(300000)
+                    @466 AddNumen(1500)
+                    @467 SetItemDate(0)
+                    @468 GiveItem("土地神符", 1, 1)
+                    @469 GiveItem("凝心丹", 1, 1)
+                    @470 GiveItem("冥心丹", 1, 1)
+                    @471 return
+                } @472
+                @473 if ($cl == 1) {
+                    @474 MsgLog("周末活动", "团聚中秋，40万经验1500元神土地神符，冥心丹，凝心丹各1个")
+                    @475 SendMsgToWorld("恭喜『%s』完成团聚中秋活动，获得40万经验奖励1500元神")
+                    @476 AddExp(400000)
+                    @477 AddNumen(1500)
+                    @478 SetItemDate(0)
+                    @479 GiveItem("土地神符", 1, 1)
+                    @480 GiveItem("凝神丹", 1, 1)
+                    @481 GiveItem("凝心丹", 1, 1)
+                    @482 return
+                } @483
+                @484 if ($cl == 2) {
+                    @485 MsgLog("周末活动", "团聚中秋，60万经验1500元神土地神符，冥心丹，凝心丹各1个")
+                    @486 SendMsgToWorld("恭喜『%s』完成团聚中秋活动，获得60万经验奖励1500元神")
+                    @487 AddExp(600000)
+                    @488 AddNumen(1500)
+                    @489 SetItemDate(0)
+                    @490 GiveItem("土地神符", 1, 1)
+                    @491 GiveItem("凝神丹", 1, 1)
+                    @492 GiveItem("冥神丹", 1, 1)
+                    @493 return
+                } @494
+                @495 if ($cl == 3) {
+                    @496 MsgLog("周末活动", "团聚中秋，80万经验1500元神土地神符，冥心丹，凝心丹各1个")
+                    @497 SendMsgToWorld("恭喜『%s』完成团聚中秋活动，获得80万经验奖励1500元神")
+                    @498 AddExp(800000)
+                    @499 AddNumen(1500)
+                    @500 SetItemDate(0)
+                    @501 GiveItem("土地神符", 1, 1)
+                    @502 GiveItem("凝神丹", 1, 1)
+                    @503 GiveItem("冥神丹", 1, 1)
+                    @504 return
+                } @505
+                @506 if ($cl >= 4) {
+                    @507 MsgLog("周末活动", "团聚中秋，100万经验2000元神土地神符，冥心丹，凝心丹各1个")
+                    @508 SendMsgToWorld("恭喜『%s』完成团聚中秋活动，获得100万经验奖励2000元神")
+                    @509 AddExp(1000000)
+                    @510 AddNumen(2000)
+                    @511 SetItemDate(0)
+                    @512 GiveItem("土地神符", 1, 1)
+                    @513 GiveItem("凝神丹", 1, 1)
+                    @514 GiveItem("冥神丹", 1, 1)
+                    @515 return
+                } @516
+                @517 return
+            } @518
+            @519 return
+        } @520
+        @522 call B
+        @524 return
+        @525 end_if
+    } @527
+    @531 proc B {
+        @532 if ($团聚中秋 == 1) {
+            @533 GetKillNum($红蚂蚁)
+            @534 if ($红蚂蚁 < 5) {
+                @535 return
+            } @536
+            @537 DelKillNpc($红蚂蚁)
+            @538 SetTaskLog($团聚中秋, 121)
+            @539 return
+        } @540
+        @541 if ($团聚中秋 == 2) {
+            @542 GetKillNum($野兔)
+            @543 if ($野兔 < 5) {
+                @544 return
+            } @545
+            @546 DelKillNpc($野兔)
+            @547 SetTaskLog($团聚中秋, 121)
+            @548 return
+        } @549
+        @550 if ($团聚中秋 == 3) {
+            @551 GetKillNum($野狗)
+            @552 if ($野狗 < 5) {
+                @553 return
+            } @554
+            @555 DelKillNpc($野狗)
+            @556 SetTaskLog($团聚中秋, 121)
+            @557 return
+        } @558
+        @559 if ($团聚中秋 == 4) {
+            @560 GetKillNum($疯羊)
+            @561 if ($疯羊 < 5) {
+                @562 return
+            } @563
+            @564 DelKillNpc($疯羊)
+            @565 SetTaskLog($团聚中秋, 121)
+            @566 return
+        } @567
+        @568 if ($团聚中秋 == 5) {
+            @569 GetKillNum($血祭葵)
+            @570 if ($血祭葵 < 5) {
+                @571 return
+            } @572
+            @573 DelKillNpc($血祭葵)
+            @574 SetTaskLog($团聚中秋, 121)
+            @575 return
+        } @576
+        @577 if ($团聚中秋 == 6) {
+            @578 GetKillNum($毒蜂)
+            @579 if ($毒蜂 < 5) {
+                @580 return
+            } @581
+            @582 DelKillNpc($毒蜂)
+            @583 SetTaskLog($团聚中秋, 121)
+            @584 return
+        } @585
+        @586 if ($团聚中秋 == 7) {
+            @587 GetKillNum($杀人蜂)
+            @588 if ($杀人蜂 < 5) {
+                @589 return
+            } @590
+            @591 DelKillNpc($杀人蜂)
+            @592 SetTaskLog($团聚中秋, 121)
+            @593 return
+        } @594
+        @595 if ($团聚中秋 == 8) {
+            @596 GetKillNum($斑纹虎)
+            @597 if ($斑纹虎 < 5) {
+                @598 return
+            } @599
+            @600 DelKillNpc($斑纹虎)
+            @601 SetTaskLog($团聚中秋, 121)
+            @602 return
+        } @603
+        @604 if ($团聚中秋 == 9) {
+            @605 GetKillNum($影狼)
+            @606 if ($影狼 < 5) {
+                @607 return
+            } @608
+            @609 DelKillNpc($影狼)
+            @610 SetTaskLog($团聚中秋, 121)
+            @611 return
+        } @612
+        @613 if ($团聚中秋 == 10) {
+            @614 GetKillNum($锦鸡)
+            @615 if ($锦鸡 < 1) {
+                @616 return
+            } @617
+            @618 DelKillNpc($锦鸡)
+            @619 SetTaskLog($团聚中秋, 121)
+            @620 return
+        } @621
+        @624 if ($团聚中秋 == 11) {
+            @625 GetKillNum($野狗)
+            @626 if ($野狗 < 5) {
+                @627 return
+            } @628
+            @629 DelKillNpc($野狗)
+            @630 SetTaskLog($团聚中秋, 122)
+            @631 return
+        } @632
+        @633 if ($团聚中秋 == 12) {
+            @634 GetKillNum($血祭葵)
+            @635 if ($血祭葵 < 5) {
+                @636 return
+            } @637
+            @638 DelKillNpc($血祭葵)
+            @639 SetTaskLog($团聚中秋, 122)
+            @640 return
+        } @641
+        @642 if ($团聚中秋 == 13) {
+            @643 GetKillNum($毒蜂)
+            @644 if ($毒蜂 < 5) {
+                @645 return
+            } @646
+            @647 DelKillNpc($毒蜂)
+            @648 SetTaskLog($团聚中秋, 122)
+            @649 return
+        } @650
+        @651 if ($团聚中秋 == 14) {
+            @652 GetKillNum($疯羊)
+            @653 if ($疯羊 < 5) {
+                @654 return
+            } @655
+            @656 DelKillNpc($疯羊)
+            @657 SetTaskLog($团聚中秋, 122)
+            @658 return
+        } @659
+        @660 if ($团聚中秋 == 15) {
+            @661 GetKillNum($杀人蜂)
+            @662 if ($杀人蜂 < 5) {
+                @663 return
+            } @664
+            @665 DelKillNpc($杀人蜂)
+            @666 SetTaskLog($团聚中秋, 122)
+            @667 return
+        } @668
+        @669 if ($团聚中秋 == 16) {
+            @670 GetKillNum($狂牛)
+            @671 if ($狂牛 < 5) {
+                @672 return
+            } @673
+            @674 DelKillNpc($狂牛)
+            @675 SetTaskLog($团聚中秋, 122)
+            @676 return
+        } @677
+        @678 if ($团聚中秋 == 17) {
+            @679 GetKillNum($金龟子)
+            @680 if ($金龟子 < 5) {
+                @681 return
+            } @682
+            @683 DelKillNpc($金龟子)
+            @684 SetTaskLog($团聚中秋, 122)
+            @685 return
+        } @686
+        @687 if ($团聚中秋 == 18) {
+            @688 GetKillNum($大马蜂)
+            @689 if ($大马蜂 < 5) {
+                @690 return
+            } @691
+            @692 DelKillNpc($大马蜂)
+            @693 SetTaskLog($团聚中秋, 122)
+            @694 return
+        } @695
+        @696 if ($团聚中秋 == 19) {
+            @697 GetKillNum($金匙盗贼)
+            @698 if ($金匙盗贼 < 5) {
+                @699 return
+            } @700
+            @701 DelKillNpc($金匙盗贼)
+            @702 SetTaskLog($团聚中秋, 122)
+            @703 return
+        } @704
+        @705 if ($团聚中秋 == 20) {
+            @706 GetKillNum($三叶花魔)
+            @707 if ($三叶花魔 < 1) {
+                @708 return
+            } @709
+            @710 DelKillNpc($三叶花魔)
+            @711 SetTaskLog($团聚中秋, 122)
+            @712 return
+        } @713
+        @716 if ($团聚中秋 == 21) {
+            @717 GetKillNum($毒蜂)
+            @718 if ($毒蜂 < 5) {
+                @719 return
+            } @720
+            @721 DelKillNpc($毒蜂)
+            @722 SetTaskLog($团聚中秋, 123)
+            @723 return
+        } @724
+        @725 if ($团聚中秋 == 22) {
+            @726 GetKillNum($疯羊)
+            @727 if ($疯羊 < 5) {
+                @728 return
+            } @729
+            @730 DelKillNpc($疯羊)
+            @731 SetTaskLog($团聚中秋, 123)
+            @732 return
+        } @733
+        @734 if ($团聚中秋 == 23) {
+            @735 GetKillNum($杀人蜂)
+            @736 if ($杀人蜂 < 5) {
+                @737 return
+            } @738
+            @739 DelKillNpc($杀人蜂)
+            @740 SetTaskLog($团聚中秋, 123)
+            @741 return
+        } @742
+        @743 if ($团聚中秋 == 24) {
+            @744 GetKillNum($狂牛)
+            @745 if ($狂牛 < 5) {
+                @746 return
+            } @747
+            @748 DelKillNpc($狂牛)
+            @749 SetTaskLog($团聚中秋, 123)
+            @750 return
+        } @751
+        @752 if ($团聚中秋 == 25) {
+            @753 GetKillNum($金龟子)
+            @754 if ($金龟子 < 5) {
+                @755 return
+            } @756
+            @757 DelKillNpc($金龟子)
+            @758 SetTaskLog($团聚中秋, 123)
+            @759 return
+        } @760
+        @761 if ($团聚中秋 == 26) {
+            @762 GetKillNum($野兔)
+            @763 if ($野兔 < 5) {
+                @764 return
+            } @765
+            @766 DelKillNpc($野兔)
+            @767 SetTaskLog($团聚中秋, 123)
+            @768 return
+        } @769
+        @770 if ($团聚中秋 == 27) {
+            @771 GetKillNum($斑纹虎)
+            @772 if ($斑纹虎 < 5) {
+                @773 return
+            } @774
+            @775 DelKillNpc($斑纹虎)
+            @776 SetTaskLog($团聚中秋, 123)
+            @777 return
+        } @778
+        @779 if ($团聚中秋 == 28) {
+            @780 GetKillNum($幻影蝙蝠)
+            @781 if ($幻影蝙蝠 < 5) {
+                @782 return
+            } @783
+            @784 DelKillNpc($幻影蝙蝠)
+            @785 SetTaskLog($团聚中秋, 123)
+            @786 return
+        } @787
+        @788 if ($团聚中秋 == 29) {
+            @789 GetKillNum($石锤盗贼)
+            @790 if ($石锤盗贼 < 5) {
+                @791 return
+            } @792
+            @793 DelKillNpc($石锤盗贼)
+            @794 SetTaskLog($团聚中秋, 123)
+            @795 return
+        } @796
+        @797 if ($团聚中秋 == 30) {
+            @798 GetKillNum($青翼蝠王)
+            @799 if ($青翼蝠王 < 1) {
+                @800 return
+            } @801
+            @802 DelKillNpc($青翼蝠王)
+            @803 SetTaskLog($团聚中秋, 123)
+            @804 return
+        } @805
+        @808 if ($团聚中秋 == 31) {
+            @809 GetKillNum($杀人蜂)
+            @810 if ($杀人蜂 < 5) {
+                @811 return
+            } @812
+            @813 DelKillNpc($杀人蜂)
+            @814 SetTaskLog($团聚中秋, 124)
+            @815 return
+        } @816
+        @817 if ($团聚中秋 == 32) {
+            @818 GetKillNum($狂牛)
+            @819 if ($狂牛 < 5) {
+                @820 return
+            } @821
+            @822 DelKillNpc($狂牛)
+            @823 SetTaskLog($团聚中秋, 124)
+            @824 return
+        } @825
+        @826 if ($团聚中秋 == 33) {
+            @827 GetKillNum($金龟子)
+            @828 if ($金龟子 < 5) {
+                @829 return
+            } @830
+            @831 DelKillNpc($金龟子)
+            @832 SetTaskLog($团聚中秋, 124)
+            @833 return
+        } @834
+        @835 if ($团聚中秋 == 34) {
+            @836 GetKillNum($野兔)
+            @837 if ($野兔 < 5) {
+                @838 return
+            } @839
+            @840 DelKillNpc($野兔)
+            @841 SetTaskLog($团聚中秋, 124)
+            @842 return
+        } @843
+        @844 if ($团聚中秋 == 35) {
+            @845 GetKillNum($斑纹虎)
+            @846 if ($斑纹虎 < 5) {
+                @847 return
+            } @848
+            @849 DelKillNpc($斑纹虎)
+            @850 SetTaskLog($团聚中秋, 124)
+            @851 return
+        } @852
+        @853 if ($团聚中秋 == 36) {
+            @854 GetKillNum($影狼)
+            @855 if ($影狼 < 5) {
+                @856 return
+            } @857
+            @858 DelKillNpc($影狼)
+            @859 SetTaskLog($团聚中秋, 124)
+            @860 return
+        } @861
+        @862 if ($团聚中秋 == 37) {
+            @863 GetKillNum($大马蜂)
+            @864 if ($大马蜂 < 5) {
+                @865 return
+            } @866
+            @867 DelKillNpc($大马蜂)
+            @868 SetTaskLog($团聚中秋, 124)
+            @869 return
+        } @870
+        @871 if ($团聚中秋 == 38) {
+            @872 GetKillNum($雪貂)
+            @873 if ($雪貂 < 5) {
+                @874 return
+            } @875
+            @876 DelKillNpc($雪貂)
+            @877 SetTaskLog($团聚中秋, 124)
+            @878 return
+        } @879
+        @880 if ($团聚中秋 == 39) {
+            @881 GetKillNum($飞天蝙蝠)
+            @882 if ($飞天蝙蝠 < 5) {
+                @883 return
+            } @884
+            @885 DelKillNpc($飞天蝙蝠)
+            @886 SetTaskLog($团聚中秋, 124)
+            @887 return
+        } @888
+        @889 if ($团聚中秋 == 40) {
+            @890 GetKillNum($锦鸡)
+            @891 if ($锦鸡 < 1) {
+                @892 return
+            } @893
+            @894 DelKillNpc($锦鸡)
+            @895 SetTaskLog($团聚中秋, 124)
+            @896 return
+        } @897
+        @900 if ($团聚中秋 == 41) {
+            @901 GetKillNum($金龟子)
+            @902 if ($金龟子 < 5) {
+                @903 return
+            } @904
+            @905 DelKillNpc($金龟子)
+            @906 SetTaskLog($团聚中秋, 125)
+            @907 return
+        } @908
+        @909 if ($团聚中秋 == 42) {
+            @910 GetKillNum($野兔)
+            @911 if ($野兔 < 5) {
+                @912 return
+            } @913
+            @914 DelKillNpc($野兔)
+            @915 SetTaskLog($团聚中秋, 125)
+            @916 return
+        } @917
+        @918 if ($团聚中秋 == 43) {
+            @919 GetKillNum($斑纹虎)
+            @920 if ($斑纹虎 < 5) {
+                @921 return
+            } @922
+            @923 DelKillNpc($斑纹虎)
+            @924 SetTaskLog($团聚中秋, 125)
+            @925 return
+        } @926
+        @927 if ($团聚中秋 == 44) {
+            @928 GetKillNum($影狼)
+            @929 if ($影狼 < 5) {
+                @930 return
+            } @931
+            @932 DelKillNpc($影狼)
+            @933 SetTaskLog($团聚中秋, 125)
+            @934 return
+        } @935
+        @936 if ($团聚中秋 == 45) {
+            @937 GetKillNum($大马蜂)
+            @938 if ($大马蜂 < 5) {
+                @939 return
+            } @940
+            @941 DelKillNpc($大马蜂)
+            @942 SetTaskLog($团聚中秋, 125)
+            @943 return
+        } @944
+        @945 if ($团聚中秋 == 46) {
+            @946 GetKillNum($金匙盗贼)
+            @947 if ($金匙盗贼 < 5) {
+                @948 return
+            } @949
+            @950 DelKillNpc($金匙盗贼)
+            @951 SetTaskLog($团聚中秋, 125)
+            @952 return
+        } @953
+        @954 if ($团聚中秋 == 47) {
+            @955 GetKillNum($幻影蝙蝠)
+            @956 if ($幻影蝙蝠 < 5) {
+                @957 return
+            } @958
+            @959 DelKillNpc($幻影蝙蝠)
+            @960 SetTaskLog($团聚中秋, 125)
+            @961 return
+        } @962
+        @963 if ($团聚中秋 == 48) {
+            @964 GetKillNum($金甲魔蛛)
+            @965 if ($金甲魔蛛 < 5) {
+                @966 return
+            } @967
+            @968 DelKillNpc($金甲魔蛛)
+            @969 SetTaskLog($团聚中秋, 125)
+            @970 return
+        } @971
+        @972 if ($团聚中秋 == 49) {
+            @973 GetKillNum($多目狼蛛)
+            @974 if ($多目狼蛛 < 5) {
+                @975 return
+            } @976
+            @977 DelKillNpc($多目狼蛛)
+            @978 SetTaskLog($团聚中秋, 125)
+            @979 return
+        } @980
+        @981 if ($团聚中秋 == 50) {
+            @982 GetKillNum($三叶花魔)
+            @983 if ($三叶花魔 < 1) {
+                @984 return
+            } @985
+            @986 DelKillNpc($三叶花魔)
+            @987 SetTaskLog($团聚中秋, 125)
+            @988 return
+        } @989
+        @992 if ($团聚中秋 == 51) {
+            @993 GetKillNum($斑纹虎)
+            @994 if ($斑纹虎 < 5) {
+                @995 return
+            } @996
+            @997 DelKillNpc($斑纹虎)
+            @998 SetTaskLog($团聚中秋, 126)
+            @999 return
+        } @1000
+        @1001 if ($团聚中秋 == 52) {
+            @1002 GetKillNum($影狼)
+            @1003 if ($影狼 < 5) {
+                @1004 return
+            } @1005
+            @1006 DelKillNpc($影狼)
+            @1007 SetTaskLog($团聚中秋, 126)
+            @1008 return
+        } @1009
+        @1010 if ($团聚中秋 == 53) {
+            @1011 GetKillNum($大马蜂)
+            @1012 if ($大马蜂 < 5) {
+                @1013 return
+            } @1014
+            @1015 DelKillNpc($大马蜂)
+            @1016 SetTaskLog($团聚中秋, 126)
+            @1017 return
+        } @1018
+        @1019 if ($团聚中秋 == 54) {
+            @1020 GetKillNum($金匙盗贼)
+            @1021 if ($金匙盗贼 < 5) {
+                @1022 return
+            } @1023
+            @1024 DelKillNpc($金匙盗贼)
+            @1025 SetTaskLog($团聚中秋, 126)
+            @1026 return
+        } @1027
+        @1028 if ($团聚中秋 == 55) {
+            @1029 GetKillNum($幻影蝙蝠)
+            @1030 if ($幻影蝙蝠 < 5) {
+                @1031 return
+            } @1032
+            @1033 DelKillNpc($幻影蝙蝠)
+            @1034 SetTaskLog($团聚中秋, 126)
+            @1035 return
+        } @1036
+        @1037 if ($团聚中秋 == 56) {
+            @1038 GetKillNum($石锤盗贼)
+            @1039 if ($石锤盗贼 < 5) {
+                @1040 return
+            } @1041
+            @1042 DelKillNpc($石锤盗贼)
+            @1043 SetTaskLog($团聚中秋, 126)
+            @1044 return
+        } @1045
+        @1046 if ($团聚中秋 == 57) {
+            @1047 GetKillNum($雪貂)
+            @1048 if ($雪貂 < 5) {
+                @1049 return
+            } @1050
+            @1051 DelKillNpc($雪貂)
+            @1052 SetTaskLog($团聚中秋, 126)
+            @1053 return
+        } @1054
+        @1055 if ($团聚中秋 == 58) {
+            @1056 GetKillNum($岩魔)
+            @1057 if ($岩魔 < 5) {
+                @1058 return
+            } @1059
+            @1060 DelKillNpc($岩魔)
+            @1061 SetTaskLog($团聚中秋, 126)
+            @1062 return
+        } @1063
+        @1064 if ($团聚中秋 == 59) {
+            @1065 GetKillNum($山妖)
+            @1066 if ($山妖 < 5) {
+                @1067 return
+            } @1068
+            @1069 DelKillNpc($山妖)
+            @1070 SetTaskLog($团聚中秋, 126)
+            @1071 return
+        } @1072
+        @1073 if ($团聚中秋 == 60) {
+            @1074 GetKillNum($青翼蝠王)
+            @1075 if ($青翼蝠王 < 1) {
+                @1076 return
+            } @1077
+            @1078 DelKillNpc($青翼蝠王)
+            @1079 SetTaskLog($团聚中秋, 126)
+            @1080 return
+        } @1081
+        @1084 if ($团聚中秋 == 61) {
+            @1085 GetKillNum($大马蜂)
+            @1086 if ($大马蜂 < 5) {
+                @1087 return
+            } @1088
+            @1089 DelKillNpc($大马蜂)
+            @1090 SetTaskLog($团聚中秋, 127)
+            @1091 return
+        } @1092
+        @1093 if ($团聚中秋 == 62) {
+            @1094 GetKillNum($金匙盗贼)
+            @1095 if ($金匙盗贼 < 5) {
+                @1096 return
+            } @1097
+            @1098 DelKillNpc($金匙盗贼)
+            @1099 SetTaskLog($团聚中秋, 127)
+            @1100 return
+        } @1101
+        @1102 if ($团聚中秋 == 63) {
+            @1103 GetKillNum($幻影蝙蝠)
+            @1104 if ($幻影蝙蝠 < 5) {
+                @1105 return
+            } @1106
+            @1107 DelKillNpc($幻影蝙蝠)
+            @1108 SetTaskLog($团聚中秋, 127)
+            @1109 return
+        } @1110
+        @1111 if ($团聚中秋 == 64) {
+            @1112 GetKillNum($石锤盗贼)
+            @1113 if ($石锤盗贼 < 5) {
+                @1114 return
+            } @1115
+            @1116 DelKillNpc($石锤盗贼)
+            @1117 SetTaskLog($团聚中秋, 127)
+            @1118 return
+        } @1119
+        @1120 if ($团聚中秋 == 65) {
+            @1121 GetKillNum($雪貂)
+            @1122 if ($雪貂 < 5) {
+                @1123 return
+            } @1124
+            @1125 DelKillNpc($雪貂)
+            @1126 SetTaskLog($团聚中秋, 127)
+            @1127 return
+        } @1128
+        @1129 if ($团聚中秋 == 66) {
+            @1130 GetKillNum($飞天蝙蝠)
+            @1131 if ($飞天蝙蝠 < 5) {
+                @1132 return
+            } @1133
+            @1134 DelKillNpc($飞天蝙蝠)
+            @1135 SetTaskLog($团聚中秋, 127)
+            @1136 return
+        } @1137
+        @1138 if ($团聚中秋 == 67) {
+            @1139 GetKillNum($金甲魔蛛)
+            @1140 if ($金甲魔蛛 < 5) {
+                @1141 return
+            } @1142
+            @1143 DelKillNpc($金甲魔蛛)
+            @1144 SetTaskLog($团聚中秋, 127)
+            @1145 return
+        } @1146
+        @1147 if ($团聚中秋 == 68) {
+            @1148 GetKillNum($蓝毒蛙)
+            @1149 if ($蓝毒蛙 < 5) {
+                @1150 return
+            } @1151
+            @1152 DelKillNpc($蓝毒蛙)
+            @1153 SetTaskLog($团聚中秋, 127)
+            @1154 return
+        } @1155
+        @1156 if ($团聚中秋 == 69) {
+            @1157 GetKillNum($毒蟾蜍)
+            @1158 if ($毒蟾蜍 < 5) {
+                @1159 return
+            } @1160
+            @1161 DelKillNpc($毒蟾蜍)
+            @1162 SetTaskLog($团聚中秋, 127)
+            @1163 return
+        } @1164
+        @1165 if ($团聚中秋 == 70) {
+            @1166 GetKillNum($雉鸡怪)
+            @1167 if ($雉鸡怪 < 1) {
+                @1168 return
+            } @1169
+            @1170 DelKillNpc($雉鸡怪)
+            @1171 SetTaskLog($团聚中秋, 127)
+            @1172 return
+        } @1173
+        @1176 if ($团聚中秋 == 71) {
+            @1177 GetKillNum($幻影蝙蝠)
+            @1178 if ($幻影蝙蝠 < 5) {
+                @1179 return
+            } @1180
+            @1181 DelKillNpc($幻影蝙蝠)
+            @1182 SetTaskLog($团聚中秋, 128)
+            @1183 return
+        } @1184
+        @1185 if ($团聚中秋 == 72) {
+            @1186 GetKillNum($石锤盗贼)
+            @1187 if ($石锤盗贼 < 5) {
+                @1188 return
+            } @1189
+            @1190 DelKillNpc($石锤盗贼)
+            @1191 SetTaskLog($团聚中秋, 128)
+            @1192 return
+        } @1193
+        @1194 if ($团聚中秋 == 73) {
+            @1195 GetKillNum($雪貂)
+            @1196 if ($雪貂 < 5) {
+                @1197 return
+            } @1198
+            @1199 DelKillNpc($雪貂)
+            @1200 SetTaskLog($团聚中秋, 128)
+            @1201 return
+        } @1202
+        @1203 if ($团聚中秋 == 74) {
+            @1204 GetKillNum($飞天蝙蝠)
+            @1205 if ($飞天蝙蝠 < 5) {
+                @1206 return
+            } @1207
+            @1208 DelKillNpc($飞天蝙蝠)
+            @1209 SetTaskLog($团聚中秋, 128)
+            @1210 return
+        } @1211
+        @1212 if ($团聚中秋 == 75) {
+            @1213 GetKillNum($金甲魔蛛)
+            @1214 if ($金甲魔蛛 < 5) {
+                @1215 return
+            } @1216
+            @1217 DelKillNpc($金甲魔蛛)
+            @1218 SetTaskLog($团聚中秋, 128)
+            @1219 return
+        } @1220
+        @1221 if ($团聚中秋 == 76) {
+            @1222 GetKillNum($多目狼蛛)
+            @1223 if ($多目狼蛛 < 5) {
+                @1224 return
+            } @1225
+            @1226 DelKillNpc($多目狼蛛)
+            @1227 SetTaskLog($团聚中秋, 128)
+            @1228 return
+        } @1229
+        @1230 if ($团聚中秋 == 77) {
+            @1231 GetKillNum($岩魔)
+            @1232 if ($岩魔 < 5) {
+                @1233 return
+            } @1234
+            @1235 DelKillNpc($岩魔)
+            @1236 SetTaskLog($团聚中秋, 128)
+            @1237 return
+        } @1238
+        @1239 if ($团聚中秋 == 78) {
+            @1240 GetKillNum($水草)
+            @1241 if ($水草 < 5) {
+                @1242 return
+            } @1243
+            @1244 DelKillNpc($水草)
+            @1245 SetTaskLog($团聚中秋, 128)
+            @1246 return
+        } @1247
+        @1248 if ($团聚中秋 == 79) {
+            @1249 GetKillNum($龙虾)
+            @1250 if ($龙虾 < 5) {
+                @1251 return
+            } @1252
+            @1253 DelKillNpc($龙虾)
+            @1254 SetTaskLog($团聚中秋, 128)
+            @1255 return
+        } @1256
+        @1257 if ($团聚中秋 == 80) {
+            @1258 GetKillNum($冰熊)
+            @1259 if ($冰熊 < 1) {
+                @1260 return
+            } @1261
+            @1262 DelKillNpc($冰熊)
+            @1263 SetTaskLog($团聚中秋, 128)
+            @1264 return
+        } @1265
+        @1268 if ($团聚中秋 == 81) {
+            @1269 GetKillNum($岩魔)
+            @1270 if ($岩魔 < 5) {
+                @1271 return
+            } @1272
+            @1273 DelKillNpc($岩魔)
+            @1274 SetTaskLog($团聚中秋, 129)
+            @1275 return
+        } @1276
+        @1277 if ($团聚中秋 == 82) {
+            @1278 GetKillNum($山妖)
+            @1279 if ($山妖 < 5) {
+                @1280 return
+            } @1281
+            @1282 DelKillNpc($山妖)
+            @1283 SetTaskLog($团聚中秋, 129)
+            @1284 return
+        } @1285
+        @1286 if ($团聚中秋 == 83) {
+            @1287 GetKillNum($蓝毒蛙)
+            @1288 if ($蓝毒蛙 < 5) {
+                @1289 return
+            } @1290
+            @1291 DelKillNpc($蓝毒蛙)
+            @1292 SetTaskLog($团聚中秋, 129)
+            @1293 return
+        } @1294
+        @1295 if ($团聚中秋 == 84) {
+            @1296 GetKillNum($毒蟾蜍)
+            @1297 if ($毒蟾蜍 < 5) {
+                @1298 return
+            } @1299
+            @1300 DelKillNpc($毒蟾蜍)
+            @1301 SetTaskLog($团聚中秋, 129)
+            @1302 return
+        } @1303
+        @1304 if ($团聚中秋 == 85) {
+            @1305 GetKillNum($水草)
+            @1306 if ($水草 < 5) {
+                @1307 return
+            } @1308
+            @1309 DelKillNpc($水草)
+            @1310 SetTaskLog($团聚中秋, 129)
+            @1311 return
+        } @1312
+        @1313 if ($团聚中秋 == 86) {
+            @1314 GetKillNum($龙虾)
+            @1315 if ($龙虾 < 5) {
+                @1316 return
+            } @1317
+            @1318 DelKillNpc($龙虾)
+            @1319 SetTaskLog($团聚中秋, 129)
+            @1320 return
+        } @1321
+        @1322 if ($团聚中秋 == 87) {
+            @1323 GetKillNum($蝮蛇)
+            @1324 if ($蝮蛇 < 5) {
+                @1325 return
+            } @1326
+            @1327 DelKillNpc($蝮蛇)
+            @1328 SetTaskLog($团聚中秋, 129)
+            @1329 return
+        } @1330
+        @1331 if ($团聚中秋 == 88) {
+            @1332 GetKillNum($蟒蛇王)
+            @1333 if ($蟒蛇王 < 5) {
+                @1334 return
+            } @1335
+            @1336 DelKillNpc($蟒蛇王)
+            @1337 SetTaskLog($团聚中秋, 129)
+            @1338 return
+        } @1339
+        @1340 if ($团聚中秋 == 89) {
+            @1341 GetKillNum($鬼火骷髅)
+            @1342 if ($鬼火骷髅 < 5) {
+                @1343 return
+            } @1344
+            @1345 DelKillNpc($鬼火骷髅)
+            @1346 SetTaskLog($团聚中秋, 129)
+            @1347 return
+        } @1348
+        @1349 if ($团聚中秋 == 90) {
+            @1350 GetKillNum($影狼妖)
+            @1351 if ($影狼妖 < 1) {
+                @1352 return
+            } @1353
+            @1354 DelKillNpc($影狼妖)
+            @1355 SetTaskLog($团聚中秋, 129)
+            @1356 return
+        } @1357
+        @1360 if ($团聚中秋 == 91) {
+            @1361 GetKillNum($毒蟾蜍)
+            @1362 if ($毒蟾蜍 < 5) {
+                @1363 return
+            } @1364
+            @1365 DelKillNpc($毒蟾蜍)
+            @1366 SetTaskLog($团聚中秋, 130)
+            @1367 return
+        } @1368
+        @1369 if ($团聚中秋 == 92) {
+            @1370 GetKillNum($水草)
+            @1371 if ($水草 < 5) {
+                @1372 return
+            } @1373
+            @1374 DelKillNpc($水草)
+            @1375 SetTaskLog($团聚中秋, 130)
+            @1376 return
+        } @1377
+        @1378 if ($团聚中秋 == 93) {
+            @1379 GetKillNum($龙虾)
+            @1380 if ($龙虾 < 5) {
+                @1381 return
+            } @1382
+            @1383 DelKillNpc($龙虾)
+            @1384 SetTaskLog($团聚中秋, 130)
+            @1385 return
+        } @1386
+        @1387 if ($团聚中秋 == 94) {
+            @1388 GetKillNum($蝮蛇)
+            @1389 if ($蝮蛇 < 5) {
+                @1390 return
+            } @1391
+            @1392 DelKillNpc($蝮蛇)
+            @1393 SetTaskLog($团聚中秋, 130)
+            @1394 return
+        } @1395
+        @1396 if ($团聚中秋 == 95) {
+            @1397 GetKillNum($蟒蛇王)
+            @1398 if ($蟒蛇王 < 5) {
+                @1399 return
+            } @1400
+            @1401 DelKillNpc($蟒蛇王)
+            @1402 SetTaskLog($团聚中秋, 130)
+            @1403 return
+        } @1404
+        @1405 if ($团聚中秋 == 96) {
+            @1406 GetKillNum($鬼火骷髅)
+            @1407 if ($鬼火骷髅 < 5) {
+                @1408 return
+            } @1409
+            @1410 DelKillNpc($鬼火骷髅)
+            @1411 SetTaskLog($团聚中秋, 130)
+            @1412 return
+        } @1413
+        @1414 if ($团聚中秋 == 97) {
+            @1415 GetKillNum($暗灵恶骨)
+            @1416 if ($暗灵恶骨 < 5) {
+                @1417 return
+            } @1418
+            @1419 DelKillNpc($暗灵恶骨)
+            @1420 SetTaskLog($团聚中秋, 130)
+            @1421 return
+        } @1422
+        @1423 if ($团聚中秋 == 98) {
+            @1424 GetKillNum($野狗)
+            @1425 if ($野狗 < 5) {
+                @1426 return
+            } @1427
+            @1428 DelKillNpc($野狗)
+            @1429 SetTaskLog($团聚中秋, 130)
+            @1430 return
+        } @1431
+        @1432 if ($团聚中秋 == 99) {
+            @1433 GetKillNum($疯羊)
+            @1434 if ($疯羊 < 5) {
+                @1435 return
+            } @1436
+            @1437 DelKillNpc($疯羊)
+            @1438 SetTaskLog($团聚中秋, 130)
+            @1439 return
+        } @1440
+        @1441 if ($团聚中秋 == 100) {
+            @1442 GetKillNum($黑熊王)
+            @1443 if ($黑熊王 < 1) {
+                @1444 return
+            } @1445
+            @1446 DelKillNpc($黑熊王)
+            @1447 SetTaskLog($团聚中秋, 130)
+            @1448 return
+        } @1449
+        @1452 if ($团聚中秋 == 101) {
+            @1453 GetKillNum($暗纹烈豹)
+            @1454 if ($暗纹烈豹 >= 1) {
+                @1455 DelKillNpc($暗纹烈豹)
+                @1456 SetTaskLog($团聚中秋, 131)
+                @1457 return
+            } @1458
+            @1459 return
+        } @1460
+        @1461 if ($团聚中秋 == 102) {
+            @1462 GetKillNum($巨蝠妖)
+            @1463 if ($巨蝠妖 >= 1) {
+                @1464 DelKillNpc($巨蝠妖)
+                @1465 SetTaskLog($团聚中秋, 131)
+                @1466 return
+            } @1467
+            @1468 return
+        } @1469
+        @1470 if ($团聚中秋 == 103) {
+            @1471 GetKillNum($蓬蒙魔身)
+            @1472 if ($蓬蒙魔身 >= 1) {
+                @1473 DelKillNpc($蓬蒙魔身)
+                @1474 SetTaskLog($团聚中秋, 131)
+                @1475 return
+            } @1476
+            @1477 return
+        } @1478
+        @1480 if ($团聚中秋 == 104) {
+            @1481 GetKillNum($暗纹烈豹)
+            @1482 if ($暗纹烈豹 >= 1) {
+                @1483 DelKillNpc($暗纹烈豹)
+                @1484 SetTaskLog($团聚中秋, 132)
+                @1485 return
+            } @1486
+            @1487 return
+        } @1488
+        @1489 if ($团聚中秋 == 105) {
+            @1490 GetKillNum($巨蝠妖)
+            @1491 if ($巨蝠妖 >= 1) {
+                @1492 DelKillNpc($巨蝠妖)
+                @1493 SetTaskLog($团聚中秋, 132)
+                @1494 return
+            } @1495
+            @1496 return
+        } @1497
+        @1498 if ($团聚中秋 == 106) {
+            @1499 GetKillNum($蓬蒙魔身)
+            @1500 if ($蓬蒙魔身 >= 1) {
+                @1501 DelKillNpc($蓬蒙魔身)
+                @1502 SetTaskLog($团聚中秋, 132)
+                @1503 return
+            } @1504
+            @1505 return
+        } @1506
+        @1509 if ($团聚中秋 == 107) {
+            @1510 GetKillNum($暗纹烈豹)
+            @1511 if ($暗纹烈豹 >= 1) {
+                @1512 DelKillNpc($暗纹烈豹)
+                @1513 SetTaskLog($团聚中秋, 133)
+                @1514 return
+            } @1515
+            @1516 return
+        } @1517
+        @1518 if ($团聚中秋 == 108) {
+            @1519 GetKillNum($巨蝠妖)
+            @1520 if ($巨蝠妖 >= 1) {
+                @1521 DelKillNpc($巨蝠妖)
+                @1522 SetTaskLog($团聚中秋, 133)
+                @1523 return
+            } @1524
+            @1525 return
+        } @1526
+        @1527 if ($团聚中秋 == 109) {
+            @1528 GetKillNum($蓬蒙魔身)
+            @1529 if ($蓬蒙魔身 >= 1) {
+                @1530 DelKillNpc($蓬蒙魔身)
+                @1531 SetTaskLog($团聚中秋, 133)
+                @1532 return
+            } @1533
+            @1534 return
+        } @1535
+    } @1537
+    @1542 proc A1 {
+        @1544 Random($r, 50)
+        @1545 if ($r == 44) {
+            @1546 SetTaskLog($团聚中秋, 10)
+            @1547 SetKillNpc("锦鸡", 0)
+            @1548 return
+        } @1549
+        @1550 Random($r, 9)
+        @1551 if ($r == 1) {
+            @1552 SetTaskLog($团聚中秋, 1)
+            @1553 SetKillNpc("红蚂蚁", 0)
+            @1554 return
+        } @1555
+        @1556 if ($r == 2) {
+            @1557 SetTaskLog($团聚中秋, 2)
+            @1558 SetKillNpc("野兔", 0)
+            @1559 return
+        } @1560
+        @1561 if ($r == 3) {
+            @1562 SetTaskLog($团聚中秋, 3)
+            @1563 SetKillNpc("野狗", 0)
+            @1564 return
+        } @1565
+        @1566 if ($r == 4) {
+            @1567 SetTaskLog($团聚中秋, 4)
+            @1568 SetKillNpc("疯羊", 0)
+            @1569 return
+        } @1570
+        @1571 if ($r == 5) {
+            @1572 SetTaskLog($团聚中秋, 5)
+            @1573 SetKillNpc("血祭葵", 0)
+            @1574 return
+        } @1575
+        @1576 if ($r == 6) {
+            @1577 SetTaskLog($团聚中秋, 6)
+            @1578 SetKillNpc("毒蜂", 0)
+            @1579 return
+        } @1580
+        @1581 if ($r == 7) {
+            @1582 SetTaskLog($团聚中秋, 7)
+            @1583 SetKillNpc("杀人蜂", 0)
+            @1584 return
+        } @1585
+        @1586 if ($r == 8) {
+            @1587 SetTaskLog($团聚中秋, 8)
+            @1588 SetKillNpc("斑纹虎", 0)
+            @1589 return
+        } @1590
+        @1591 if ($r == 9) {
+            @1592 SetTaskLog($团聚中秋, 9)
+            @1593 SetKillNpc("影狼", 0)
+            @1594 return
+        } @1595
+    } @1597
+    @1601 proc A2 {
+        @1603 Random($r, 50)
+        @1604 if ($r == 44) {
+            @1605 SetTaskLog($团聚中秋, 20)
+            @1606 SetKillNpc("三叶花魔", 0)
+            @1607 return
+        } @1608
+        @1609 Random($r, 9)
+        @1610 if ($r == 1) {
+            @1611 SetTaskLog($团聚中秋, 11)
+            @1612 SetKillNpc("野狗", 0)
+            @1613 return
+        } @1614
+        @1615 if ($r == 2) {
+            @1616 SetTaskLog($团聚中秋, 12)
+            @1617 SetKillNpc("血祭葵", 0)
+            @1618 return
+        } @1619
+        @1620 if ($r == 3) {
+            @1621 SetTaskLog($团聚中秋, 13)
+            @1622 SetKillNpc("毒蜂", 0)
+            @1623 return
+        } @1624
+        @1625 if ($r == 4) {
+            @1626 SetTaskLog($团聚中秋, 14)
+            @1627 SetKillNpc("疯羊", 0)
+            @1628 return
+        } @1629
+        @1630 if ($r == 5) {
+            @1631 SetTaskLog($团聚中秋, 15)
+            @1632 SetKillNpc("杀人蜂", 0)
+            @1633 return
+        } @1634
+        @1635 if ($r == 6) {
+            @1636 SetTaskLog($团聚中秋, 16)
+            @1637 SetKillNpc("狂牛", 0)
+            @1638 return
+        } @1639
+        @1640 if ($r == 7) {
+            @1641 SetTaskLog($团聚中秋, 17)
+            @1642 SetKillNpc("金龟子", 0)
+            @1643 return
+        } @1644
+        @1645 if ($r == 8) {
+            @1646 SetTaskLog($团聚中秋, 18)
+            @1647 SetKillNpc("大马蜂", 0)
+            @1648 return
+        } @1649
+        @1650 if ($r == 9) {
+            @1651 SetTaskLog($团聚中秋, 19)
+            @1652 SetKillNpc("金匙盗贼", 0)
+            @1653 return
+        } @1654
+    } @1655
+    @1659 proc A3 {
+        @1661 Random($r, 50)
+        @1662 if ($r == 44) {
+            @1663 SetTaskLog($团聚中秋, 30)
+            @1664 SetKillNpc("青翼蝠王", 0)
+            @1665 return
+        } @1666
+        @1667 Random($r, 9)
+        @1668 if ($r == 1) {
+            @1669 SetTaskLog($团聚中秋, 21)
+            @1670 SetKillNpc("毒蜂", 0)
+            @1671 return
+        } @1672
+        @1673 if ($r == 2) {
+            @1674 SetTaskLog($团聚中秋, 22)
+            @1675 SetKillNpc("疯羊", 0)
+            @1676 return
+        } @1677
+        @1678 if ($r == 3) {
+            @1679 SetTaskLog($团聚中秋, 23)
+            @1680 SetKillNpc("杀人蜂", 0)
+            @1681 return
+        } @1682
+        @1683 if ($r == 4) {
+            @1684 SetTaskLog($团聚中秋, 24)
+            @1685 SetKillNpc("狂牛", 0)
+            @1686 return
+        } @1687
+        @1688 if ($r == 5) {
+            @1689 SetTaskLog($团聚中秋, 25)
+            @1690 SetKillNpc("金龟子", 0)
+            @1691 return
+        } @1692
+        @1693 if ($r == 6) {
+            @1694 SetTaskLog($团聚中秋, 26)
+            @1695 SetKillNpc("野兔", 0)
+            @1696 return
+        } @1697
+        @1698 if ($r == 7) {
+            @1699 SetTaskLog($团聚中秋, 27)
+            @1700 SetKillNpc("斑纹虎", 0)
+            @1701 return
+        } @1702
+        @1703 if ($r == 8) {
+            @1704 SetTaskLog($团聚中秋, 28)
+            @1705 SetKillNpc("幻影蝙蝠", 0)
+            @1706 return
+        } @1707
+        @1708 if ($r == 9) {
+            @1709 SetTaskLog($团聚中秋, 29)
+            @1710 SetKillNpc("石锤盗贼", 0)
+            @1711 return
+        } @1712
+    } @1714
+    @1718 proc A4 {
+        @1720 Random($r, 50)
+        @1721 if ($r == 44) {
+            @1722 SetTaskLog($团聚中秋, 40)
+            @1723 SetKillNpc("锦鸡", 0)
+            @1724 return
+        } @1725
+        @1726 Random($r, 9)
+        @1727 if ($r == 1) {
+            @1728 SetTaskLog($团聚中秋, 31)
+            @1729 SetKillNpc("杀人蜂", 0)
+            @1730 return
+        } @1731
+        @1732 if ($r == 2) {
+            @1733 SetTaskLog($团聚中秋, 32)
+            @1734 SetKillNpc("狂牛", 0)
+            @1735 return
+        } @1736
+        @1737 if ($r == 3) {
+            @1738 SetTaskLog($团聚中秋, 33)
+            @1739 SetKillNpc("金龟子", 0)
+            @1740 return
+        } @1741
+        @1742 if ($r == 4) {
+            @1743 SetTaskLog($团聚中秋, 34)
+            @1744 SetKillNpc("野兔", 0)
+            @1745 return
+        } @1746
+        @1747 if ($r == 5) {
+            @1748 SetTaskLog($团聚中秋, 35)
+            @1749 SetKillNpc("斑纹虎", 0)
+            @1750 return
+        } @1751
+        @1752 if ($r == 6) {
+            @1753 SetTaskLog($团聚中秋, 36)
+            @1754 SetKillNpc("影狼", 0)
+            @1755 return
+        } @1756
+        @1757 if ($r == 7) {
+            @1758 SetTaskLog($团聚中秋, 37)
+            @1759 SetKillNpc("大马蜂", 0)
+            @1760 return
+        } @1761
+        @1762 if ($r == 8) {
+            @1763 SetTaskLog($团聚中秋, 38)
+            @1764 SetKillNpc("雪貂", 0)
+            @1765 return
+        } @1766
+        @1767 if ($r == 9) {
+            @1768 SetTaskLog($团聚中秋, 39)
+            @1769 SetKillNpc("飞天蝙蝠", 0)
+            @1770 return
+        } @1771
+    } @1772
+    @1776 proc A5 {
+        @1778 Random($r, 50)
+        @1779 if ($r == 44) {
+            @1780 SetTaskLog($团聚中秋, 50)
+            @1781 SetKillNpc("三叶花魔", 0)
+            @1782 return
+        } @1783
+        @1784 Random($r, 9)
+        @1785 if ($r == 1) {
+            @1786 SetTaskLog($团聚中秋, 41)
+            @1787 SetKillNpc("金龟子", 0)
+            @1788 return
+        } @1789
+        @1790 if ($r == 2) {
+            @1791 SetTaskLog($团聚中秋, 42)
+            @1792 SetKillNpc("野兔", 0)
+            @1793 return
+        } @1794
+        @1795 if ($r == 3) {
+            @1796 SetTaskLog($团聚中秋, 43)
+            @1797 SetKillNpc("斑纹虎", 0)
+            @1798 return
+        } @1799
+        @1800 if ($r == 4) {
+            @1801 SetTaskLog($团聚中秋, 44)
+            @1802 SetKillNpc("影狼", 0)
+            @1803 return
+        } @1804
+        @1805 if ($r == 5) {
+            @1806 SetTaskLog($团聚中秋, 45)
+            @1807 SetKillNpc("大马蜂", 0)
+            @1808 return
+        } @1809
+        @1810 if ($r == 6) {
+            @1811 SetTaskLog($团聚中秋, 46)
+            @1812 SetKillNpc("金匙盗贼", 0)
+            @1813 return
+        } @1814
+        @1815 if ($r == 7) {
+            @1816 SetTaskLog($团聚中秋, 47)
+            @1817 SetKillNpc("幻影蝙蝠", 0)
+            @1818 return
+        } @1819
+        @1820 if ($r == 8) {
+            @1821 SetTaskLog($团聚中秋, 48)
+            @1822 SetKillNpc("金甲魔蛛", 0)
+            @1823 return
+        } @1824
+        @1825 if ($r == 9) {
+            @1826 SetTaskLog($团聚中秋, 49)
+            @1827 SetKillNpc("多目狼蛛", 0)
+            @1828 return
+        } @1829
+    } @1831
+    @1835 proc A6 {
+        @1837 Random($r, 50)
+        @1838 if ($r == 44) {
+            @1839 SetTaskLog($团聚中秋, 60)
+            @1840 SetKillNpc("青翼蝠王", 0)
+            @1841 return
+        } @1842
+        @1843 Random($r, 9)
+        @1844 if ($r == 1) {
+            @1845 SetTaskLog($团聚中秋, 51)
+            @1846 SetKillNpc("斑纹虎", 0)
+            @1847 return
+        } @1848
+        @1849 if ($r == 2) {
+            @1850 SetTaskLog($团聚中秋, 52)
+            @1851 SetKillNpc("影狼", 0)
+            @1852 return
+        } @1853
+        @1854 if ($r == 3) {
+            @1855 SetTaskLog($团聚中秋, 53)
+            @1856 SetKillNpc("大马蜂", 0)
+            @1857 return
+        } @1858
+        @1859 if ($r == 4) {
+            @1860 SetTaskLog($团聚中秋, 54)
+            @1861 SetKillNpc("金匙盗贼", 0)
+            @1862 return
+        } @1863
+        @1864 if ($r == 5) {
+            @1865 SetTaskLog($团聚中秋, 55)
+            @1866 SetKillNpc("幻影蝙蝠", 0)
+            @1867 return
+        } @1868
+        @1869 if ($r == 6) {
+            @1870 SetTaskLog($团聚中秋, 56)
+            @1871 SetKillNpc("石锤盗贼", 0)
+            @1872 return
+        } @1873
+        @1874 if ($r == 7) {
+            @1875 SetTaskLog($团聚中秋, 57)
+            @1876 SetKillNpc("雪貂", 0)
+            @1877 return
+        } @1878
+        @1879 if ($r == 8) {
+            @1880 SetTaskLog($团聚中秋, 58)
+            @1881 SetKillNpc("岩魔", 0)
+            @1882 return
+        } @1883
+        @1884 if ($r == 9) {
+            @1885 SetTaskLog($团聚中秋, 59)
+            @1886 SetKillNpc("山妖", 0)
+            @1887 return
+        } @1888
+    } @1890
+    @1894 proc A7 {
+        @1895 Random($r, 50)
+        @1896 if ($r == 44) {
+            @1897 SetTaskLog($团聚中秋, 70)
+            @1898 SetKillNpc("雉鸡怪", 0)
+            @1899 return
+        } @1900
+        @1901 Random($r, 9)
+        @1902 if ($r == 1) {
+            @1903 SetTaskLog($团聚中秋, 61)
+            @1904 SetKillNpc("大马蜂", 0)
+            @1905 return
+        } @1906
+        @1907 if ($r == 2) {
+            @1908 SetTaskLog($团聚中秋, 62)
+            @1909 SetKillNpc("金匙盗贼", 0)
+            @1910 return
+        } @1911
+        @1912 if ($r == 3) {
+            @1913 SetTaskLog($团聚中秋, 63)
+            @1914 SetKillNpc("幻影蝙蝠", 0)
+            @1915 return
+        } @1916
+        @1917 if ($r == 4) {
+            @1918 SetTaskLog($团聚中秋, 64)
+            @1919 SetKillNpc("石锤盗贼", 0)
+            @1920 return
+        } @1921
+        @1922 if ($r == 5) {
+            @1923 SetTaskLog($团聚中秋, 65)
+            @1924 SetKillNpc("雪貂", 0)
+            @1925 return
+        } @1926
+        @1927 if ($r == 6) {
+            @1928 SetTaskLog($团聚中秋, 66)
+            @1929 SetKillNpc("飞天蝙蝠", 0)
+            @1930 return
+        } @1931
+        @1932 if ($r == 7) {
+            @1933 SetTaskLog($团聚中秋, 67)
+            @1934 SetKillNpc("金甲魔蛛", 0)
+            @1935 return
+        } @1936
+        @1937 if ($r == 8) {
+            @1938 SetTaskLog($团聚中秋, 68)
+            @1939 SetKillNpc("蓝毒蛙", 0)
+            @1940 return
+        } @1941
+        @1942 if ($r == 9) {
+            @1943 SetTaskLog($团聚中秋, 69)
+            @1944 SetKillNpc("毒蟾蜍", 0)
+            @1945 return
+        } @1946
+    } @1948
+    @1952 proc A8 {
+        @1954 Random($r, 50)
+        @1955 if ($r == 44) {
+            @1956 SetTaskLog($团聚中秋, 80)
+            @1957 SetKillNpc("冰熊", 0)
+            @1958 return
+        } @1959
+        @1960 Random($r, 9)
+        @1961 if ($r == 1) {
+            @1962 SetTaskLog($团聚中秋, 71)
+            @1963 SetKillNpc("幻影蝙蝠", 0)
+            @1964 return
+        } @1965
+        @1966 if ($r == 2) {
+            @1967 SetTaskLog($团聚中秋, 72)
+            @1968 SetKillNpc("石锤盗贼", 0)
+            @1969 return
+        } @1970
+        @1971 if ($r == 3) {
+            @1972 SetTaskLog($团聚中秋, 73)
+            @1973 SetKillNpc("雪貂", 0)
+            @1974 return
+        } @1975
+        @1976 if ($r == 4) {
+            @1977 SetTaskLog($团聚中秋, 74)
+            @1978 SetKillNpc("飞天蝙蝠", 0)
+            @1979 return
+        } @1980
+        @1981 if ($r == 5) {
+            @1982 SetTaskLog($团聚中秋, 75)
+            @1983 SetKillNpc("金甲魔蛛", 0)
+            @1984 return
+        } @1985
+        @1986 if ($r == 6) {
+            @1987 SetTaskLog($团聚中秋, 76)
+            @1988 SetKillNpc("多目狼蛛", 0)
+            @1989 return
+        } @1990
+        @1991 if ($r == 7) {
+            @1992 SetTaskLog($团聚中秋, 77)
+            @1993 SetKillNpc("岩魔", 0)
+            @1994 return
+        } @1995
+        @1996 if ($r == 8) {
+            @1997 SetTaskLog($团聚中秋, 78)
+            @1998 SetKillNpc("水草", 0)
+            @1999 return
+        } @2000
+        @2001 if ($r == 9) {
+            @2002 SetTaskLog($团聚中秋, 79)
+            @2003 SetKillNpc("龙虾", 0)
+            @2004 return
+        } @2005
+    } @2007
+    @2011 proc A9 {
+        @2013 Random($r, 50)
+        @2014 if ($r == 44) {
+            @2015 SetTaskLog($团聚中秋, 90)
+            @2016 SetKillNpc("影狼妖", 0)
+            @2017 return
+        } @2018
+        @2019 Random($r, 9)
+        @2020 if ($r == 1) {
+            @2021 SetTaskLog($团聚中秋, 81)
+            @2022 SetKillNpc("岩魔", 0)
+            @2023 return
+        } @2024
+        @2025 if ($r == 2) {
+            @2026 SetTaskLog($团聚中秋, 82)
+            @2027 SetKillNpc("山妖", 0)
+            @2028 return
+        } @2029
+        @2030 if ($r == 3) {
+            @2031 SetTaskLog($团聚中秋, 83)
+            @2032 SetKillNpc("蓝毒蛙", 0)
+            @2033 return
+        } @2034
+        @2035 if ($r == 4) {
+            @2036 SetTaskLog($团聚中秋, 84)
+            @2037 SetKillNpc("毒蟾蜍", 0)
+            @2038 return
+        } @2039
+        @2040 if ($r == 5) {
+            @2041 SetTaskLog($团聚中秋, 85)
+            @2042 SetKillNpc("水草", 0)
+            @2043 return
+        } @2044
+        @2045 if ($r == 6) {
+            @2046 SetTaskLog($团聚中秋, 86)
+            @2047 SetKillNpc("龙虾", 0)
+            @2048 return
+        } @2049
+        @2050 if ($r == 7) {
+            @2051 SetTaskLog($团聚中秋, 87)
+            @2052 SetKillNpc("蝮蛇", 0)
+            @2053 return
+        } @2054
+        @2055 if ($r == 8) {
+            @2056 SetTaskLog($团聚中秋, 88)
+            @2057 SetKillNpc("蟒蛇王", 0)
+            @2058 return
+        } @2059
+        @2060 if ($r == 9) {
+            @2061 SetTaskLog($团聚中秋, 89)
+            @2062 SetKillNpc("鬼火骷髅", 0)
+            @2063 return
+        } @2064
+    } @2065
+    @2069 proc A10 {
+        @2071 Random($r, 50)
+        @2072 if ($r == 44) {
+            @2073 SetTaskLog($团聚中秋, 100)
+            @2074 SetKillNpc("黑熊王", 0)
+            @2075 return
+        } @2076
+        @2077 Random($r, 9)
+        @2078 if ($r == 1) {
+            @2079 SetTaskLog($团聚中秋, 91)
+            @2080 SetKillNpc("毒蟾蜍", 0)
+            @2081 return
+        } @2082
+        @2083 if ($r == 2) {
+            @2084 SetTaskLog($团聚中秋, 92)
+            @2085 SetKillNpc("水草", 0)
+            @2086 return
+        } @2087
+        @2088 if ($r == 3) {
+            @2089 SetTaskLog($团聚中秋, 93)
+            @2090 SetKillNpc("龙虾", 0)
+            @2091 return
+        } @2092
+        @2093 if ($r == 4) {
+            @2094 SetTaskLog($团聚中秋, 94)
+            @2095 SetKillNpc("蝮蛇", 0)
+            @2096 return
+        } @2097
+        @2098 if ($r == 5) {
+            @2099 SetTaskLog($团聚中秋, 95)
+            @2100 SetKillNpc("蟒蛇王", 0)
+            @2101 return
+        } @2102
+        @2103 if ($r == 6) {
+            @2104 SetTaskLog($团聚中秋, 96)
+            @2105 SetKillNpc("鬼火骷髅", 0)
+            @2106 return
+        } @2107
+        @2108 if ($r == 7) {
+            @2109 SetTaskLog($团聚中秋, 97)
+            @2110 SetKillNpc("暗灵恶骨", 0)
+            @2111 return
+        } @2112
+        @2113 if ($r == 8) {
+            @2114 SetTaskLog($团聚中秋, 98)
+            @2115 SetKillNpc("野狗", 0)
+            @2116 return
+        } @2117
+        @2118 if ($r == 9) {
+            @2119 SetTaskLog($团聚中秋, 99)
+            @2120 SetKillNpc("疯羊", 0)
+            @2121 return
+        } @2122
+    } @2124
+    @2127 proc A11 {
+        @2129 GetLevel($L)
+        @2130 if ($L < 30) {
+            @2131 SetTaskLog($团聚中秋, 101)
+            @2132 SetKillNpc("暗纹烈豹", 0)
+            @2133 return
+        } @2134
+        @2135 if ($L < 51) {
+            @2136 SetTaskLog($团聚中秋, 102)
+            @2137 SetKillNpc("巨蝠妖", 0)
+            @2138 return
+        } @2139
+        @2141 if ($L > 50) {
+            @2142 SetTaskLog($团聚中秋, 103)
+            @2143 SetKillNpc("蓬蒙魔身", 0)
+            @2144 return
+        } @2145
+    } @2146
+    @2148 proc A12 {
+        @2150 GetLevel($L)
+        @2151 if ($L < 30) {
+            @2152 SetTaskLog($团聚中秋, 104)
+            @2153 SetKillNpc("暗纹烈豹", 0)
+            @2154 return
+        } @2155
+        @2156 if ($L < 51) {
+            @2157 SetTaskLog($团聚中秋, 105)
+            @2158 SetKillNpc("巨蝠妖", 0)
+            @2159 return
+        } @2160
+        @2162 if ($L > 50) {
+            @2163 SetTaskLog($团聚中秋, 106)
+            @2164 SetKillNpc("蓬蒙魔身", 0)
+            @2165 return
+        } @2166
+    } @2167
+    @2169 proc A13 {
+        @2171 GetLevel($L)
+        @2172 if ($L < 30) {
+            @2173 SetTaskLog($团聚中秋, 107)
+            @2174 SetKillNpc("暗纹烈豹", 0)
+            @2175 return
+        } @2176
+        @2177 if ($L < 51) {
+            @2178 SetTaskLog($团聚中秋, 108)
+            @2179 SetKillNpc("巨蝠妖", 0)
+            @2180 return
+        } @2181
+        @2183 if ($L > 50) {
+            @2184 SetTaskLog($团聚中秋, 109)
+            @2185 SetKillNpc("蓬蒙魔身", 0)
+            @2186 return
+        } @2187
+    } @2189
+    @2191 proc dlrw {
+        @2192 DeleTaskLog($团聚中秋)
+        @2194 DelKillNpc($红蚂蚁)
+        @2195 DelKillNpc($野兔)
+        @2196 DelKillNpc($野狗)
+        @2197 DelKillNpc($疯羊)
+        @2198 DelKillNpc($血祭葵)
+        @2199 DelKillNpc($毒蜂)
+        @2200 DelKillNpc($杀人蜂)
+        @2201 DelKillNpc($斑纹虎)
+        @2202 DelKillNpc($影狼)
+        @2203 DelKillNpc($锦鸡)
+        @2205 DelKillNpc($狂牛)
+        @2206 DelKillNpc($金龟子)
+        @2207 DelKillNpc($大马蜂)
+        @2208 DelKillNpc($金匙盗贼)
+        @2209 DelKillNpc($三叶花魔)
+        @2211 DelKillNpc($幻影蝙蝠)
+        @2212 DelKillNpc($石锤盗贼)
+        @2213 DelKillNpc($青翼蝠王)
+        @2214 DelKillNpc($雪貂)
+        @2215 DelKillNpc($飞天蝙蝠)
+        @2217 DelKillNpc($金甲魔蛛)
+        @2218 DelKillNpc($多目狼蛛)
+        @2219 DelKillNpc($岩魔)
+        @2220 DelKillNpc($山妖)
+        @2222 DelKillNpc($蓝毒蛙)
+        @2223 DelKillNpc($毒蟾蜍)
+        @2224 DelKillNpc($雉鸡怪)
+        @2225 DelKillNpc($水草)
+        @2226 DelKillNpc($龙虾)
+        @2227 DelKillNpc($冰熊)
+        @2229 DelKillNpc($蝮蛇)
+        @2230 DelKillNpc($蟒蛇王)
+        @2231 DelKillNpc($鬼火骷髅)
+        @2232 DelKillNpc($影狼妖)
+        @2235 DelKillNpc($暗灵恶骨)
+        @2236 DelKillNpc($黑熊王)
+        @2237 DelKillNpc($暗纹烈豹)
+        @2238 DelKillNpc($巨蝠妖)
+        @2239 DelKillNpc($蓬蒙魔身)
+        @2241 SendMsgToSpc("『团聚中秋』已经重置")
+    } @2242
+}

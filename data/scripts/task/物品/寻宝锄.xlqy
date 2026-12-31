@@ -1,0 +1,105 @@
+// Migrated from task\物品\寻宝锄.txt
+#[source(path = "Usr/GameServer/Task/物品/寻宝锄.txt", sha256 = "c9cddcafe45f40030418b816a849e0460c48813f96f57bbb693476ac14eeb666", bytes = 1463, encoding = "utf-8-sig")]
+#[allow(legacy_consume, legacy_unbalanced)]
+on_use item("寻宝锄") id "task\\物品\\寻宝锄.txt" vpath "\\Task\\物品\\寻宝锄.txt" {
+    @1 proc Main {
+        @2 UseItem(0)
+        @3 GetNpcNum("未锄草的田地", $tmp)
+        @4 if ($tmp < 1) {
+            @5 SendMsgToSpc("您的身边没有未锄草的田地")
+            @6 return
+        } @7
+        @8 GetTaskValue("Day", "锄草活动", $Tmp)
+        @9 if ($Tmp >= 100) {
+            @10 SendMsgToSpc("您今天已经锄草100次了")
+            @11 return
+        } @12
+        @14 HideNpc("未锄草的田地")
+        @15 AddTaskValue("Day", "锄草活动", 1)
+        @16 call PT
+        @17 call SJ
+    } @18
+    @22 proc PT {
+        @23 GetLevel($L)
+        @24 GetClassLevel($Cl)
+        @25 if ($Cl == 0) {
+            @26 if ($L >= 60) {
+                @27 AddNumen(200)
+                @28 return
+            } @29
+            @30 AddExp(2000)
+            @31 return
+        } @32
+        @34 if ($Cl == 1) {
+            @35 if ($L >= 70) {
+                @36 AddNumen(300)
+                @37 return
+            } @38
+            @39 AddExp(3000)
+            @40 return
+        } @41
+        @43 if ($Cl == 2) {
+            @44 if ($L >= 80) {
+                @45 AddNumen(600)
+                @46 return
+            } @47
+            @48 AddExp(6000)
+            @49 return
+        } @50
+        @52 if ($Cl == 3) {
+            @53 if ($L >= 90) {
+                @54 AddNumen(600)
+                @55 return
+            } @56
+            @57 AddExp(12000)
+            @58 return
+        } @59
+        @61 if ($Cl == 4) {
+            @62 if ($L >= 120) {
+                @63 AddNumen(600)
+                @64 return
+            } @65
+            @66 AddExp(20000)
+            @67 return
+        } @68
+        @70 if ($Cl == 5) {
+            @71 if ($L >= 150) {
+                @72 AddNumen(600)
+                @73 return
+            } @74
+            @75 AddExp(20000)
+            @76 return
+        } @77
+    } @78
+    @81 proc SJ {
+        @82 Random($R, 100)
+        @83 if ($R == 1) {
+            @84 GiveItem("神器碎片", 1, 1)
+            @85 return
+        } @86
+        @87 Random($R, 100)
+        @88 if ($R == 1) {
+            @89 GiveItem("70级神器碎片", 1, 1)
+            @90 return
+        } @91
+        @92 Random($R, 100)
+        @93 if ($R == 1) {
+            @94 GiveItem("70级仙器碎片", 1, 1)
+            @95 return
+        } @96
+        @97 Random($R, 30)
+        @98 if ($R == 1) {
+            @99 GiveItem("强化灵符", 1, 1)
+            @100 return
+        } @101
+        @102 Random($R, 30)
+        @103 if ($R == 1) {
+            @104 GiveItem("强化幸运符", 3, 1)
+            @105 return
+        } @106
+        @107 Random($R, 3)
+        @108 GiveItem("强化宝石", 1, 1)
+        @109 return
+        @110 end_if
+    } @111
+}

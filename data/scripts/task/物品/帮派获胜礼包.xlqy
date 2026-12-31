@@ -1,0 +1,154 @@
+// Migrated from task\物品\帮派获胜礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/帮派获胜礼包.txt", sha256 = "b4258f7d40a9d2c4d6de45f88a4aac9ab91e0245fec47e2cfcfe1acdfc5eafd2", bytes = 3379, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("帮派获胜礼包") id "task\\物品\\帮派获胜礼包.txt" vpath "\\Task\\物品\\帮派获胜礼包.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 GetLevel($L)
+        @4 if ($L > 70) {
+            @5 AddExp(250000)
+            @6 AddNumen(250)
+            @7 GiveGold(2500)
+            @8 call A
+            @9 return
+        } @10
+        @11 if ($L > 60) {
+            @12 AddExp(200000)
+            @13 AddNumen(200)
+            @14 GiveGold(2000)
+            @15 call A
+            @16 return
+        } @17
+        @18 if ($L > 50) {
+            @19 AddExp(150000)
+            @20 AddNumen(150)
+            @21 GiveGold(1500)
+            @22 call A
+            @23 return
+        } @24
+        @25 if ($L > 40) {
+            @26 AddExp(100000)
+            @27 AddNumen(100)
+            @28 GiveGold(1000)
+            @29 call A
+            @30 return
+        } @31
+        @32 AddExp(50000)
+        @33 AddNumen(50)
+        @34 GiveGold(500)
+        @35 call A
+    } @36
+    @38 proc A {
+        @39 Random($Rc, 11)
+        @40 if ($Rc == 1) {
+            @41 GetFlagTime(3, $time)
+            @42 if ($time > 0) {
+                @43 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @44 return
+            } @45
+            @46 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时挂机元神奖励。")
+            @47 AddFlagTime(3, 3600)
+            @48 return
+        } @49
+        @51 if ($Rc == 2) {
+            @52 GetFlagTime(2, $time)
+            @53 if ($time > 0) {
+                @54 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @55 return
+            } @56
+            @57 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时挂机经验奖励。")
+            @58 AddFlagTime(2, 3600)
+            @59 return
+        } @60
+        @62 if ($Rc == 3) {
+            @63 GetFlagTime(1, $time)
+            @64 if ($time > 0) {
+                @65 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @66 return
+            } @67
+            @68 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍元神奖励。")
+            @69 AddFlagTime(1, 3600)
+            @70 return
+        } @71
+        @73 if ($Rc == 4) {
+            @74 GetFlagTime(0, $time)
+            @75 if ($time > 0) {
+                @76 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @77 return
+            } @78
+            @79 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍经验奖励。")
+            @80 AddFlagTime(0, 3600)
+            @81 return
+        } @82
+        @84 if ($Rc == 5) {
+            @85 GetFlagTime(4, $time)
+            @86 if ($time > 0) {
+                @87 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @88 return
+            } @89
+            @90 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍好感奖励。")
+            @91 AddFlagTime(4, 3600)
+            @92 return
+        } @93
+        @95 if ($Rc == 6) {
+            @96 GetFlagTime(5, $time)
+            @97 if ($time > 0) {
+                @98 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @99 return
+            } @100
+            @101 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍宠物经验奖励。")
+            @102 AddFlagTime(5, 3600)
+            @103 return
+        } @104
+        @106 if ($Rc == 7) {
+            @107 GetFlagTime(6, $time)
+            @108 if ($time > 0) {
+                @109 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @110 return
+            } @111
+            @112 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍熟练度奖励。")
+            @113 AddFlagTime(6, 3600)
+            @114 return
+        } @115
+        @117 if ($Rc == 8) {
+            @118 GetFlagTime(11, $time)
+            @119 if ($time > 0) {
+                @120 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @121 return
+            } @122
+            @123 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍攻击奖励。")
+            @124 AddFlagTime(11, 3600)
+            @125 return
+        } @126
+        @128 if ($Rc == 9) {
+            @129 GetFlagTime(12, $time)
+            @130 if ($time > 0) {
+                @131 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @132 return
+            } @133
+            @134 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍防御奖励。")
+            @135 AddFlagTime(12, 3600)
+            @136 return
+        } @137
+        @139 if ($Rc == 10) {
+            @140 GetFlagTime(13, $time)
+            @141 if ($time > 0) {
+                @142 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @143 return
+            } @144
+            @145 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍伤害奖励。")
+            @146 AddFlagTime(13, 3600)
+            @147 return
+        } @148
+        @150 if ($Rc == 11) {
+            @151 GetFlagTime(14, $time)
+            @152 if ($time > 0) {
+                @153 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @154 return
+            } @155
+            @156 SendMsgToWorld("恭喜『%s』打开帮派获胜礼包，获得1小时双倍生命奖励。")
+            @157 AddFlagTime(14, 3600)
+            @158 return
+        } @159
+    } @161
+}

@@ -1,0 +1,10 @@
+// Migrated from task\物品\仙侣定情戒.txt
+#[source(path = "Usr/GameServer/Task/物品/仙侣定情戒.txt", sha256 = "3f12a1ae4e8d8bf81f92cddde2402050ee908a45426db4b5f899cdfbf537161d", bytes = 97, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("仙侣定情戒") id "task\\物品\\仙侣定情戒.txt" vpath "\\Task\\物品\\仙侣定情戒.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 BothFly()
+        @4 UseItem(0)
+    } @5
+}

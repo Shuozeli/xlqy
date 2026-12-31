@@ -1,0 +1,28 @@
+// Migrated from task\宝洞\幽冥鹰王.txt
+#[source(path = "Usr/GameServer/Task/宝洞/幽冥鹰王.txt", sha256 = "f6b0b7dc5f2aa3f022a0a1fffcbf57401eadf8a91ddeda125d8f157817a94336", bytes = 595, encoding = "utf-8-sig")]
+script server "task\\宝洞\\幽冥鹰王.txt" vpath "\\Task\\宝洞\\幽冥鹰王.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 0) {
+            @5 SendMsgToSpc("活动时间还没开始或已经结束")
+            @6 return
+        } @7
+        @9 if ($幽冥鹰王 == 1) {
+            @10 DelTaskLog($幽冥鹰王)
+            @11 MsgLog("神器活动", "打败幽冥鹰王，获得20万经验奖励")
+            @12 GetTeamNum($rs)
+            @13 if ($rs >= 2) {
+                @14 SendMsgToWorld("恭喜『%s』消灭幽冥鹰王，获得20万经验，队友每人获得10万经验")
+                @15 AddExp(100000)
+                @16 AddExpToTeam(100000)
+                @17 return
+            } @18
+            @19 if ($rs <= 1) {
+                @20 SendMsgToWorld("恭喜『%s』消灭幽冥鹰王，获得10万经验奖励。")
+                @21 AddExp(100000)
+                @22 return
+            } @23
+            @24 return
+        } @25
+    } @26
+}

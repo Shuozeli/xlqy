@@ -1,0 +1,45 @@
+// Migrated from task\活动\个人冲级奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/个人冲级奖励.txt", sha256 = "8d9be9f9fb265c1d12cf17b3dc198de08738ed0d4ac3e7d7b1363e9c018fb5f2", bytes = 705, encoding = "utf-8-sig")]
+script server "task\\活动\\个人冲级奖励.txt" vpath "\\Task\\活动\\个人冲级奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($kfjl)
+        @3 if ($kfjl == 1) {
+            @4 SendMsgToSpc("您已经领取过奖励了！")
+            @5 return
+        } @6
+        @7 if ($kfjl == 3) {
+            @8 SendMsgToSpc("您已经领取过奖励了！")
+            @9 return
+        } @10
+        @11 GetClassLevel($cl)
+        @12 if ($cl < 1) {
+            @13 SendMsgToSpc("您等级不足1飞，无法领取奖励！")
+            @14 return
+        } @15
+        @17 if ($cl == 1) {
+            @18 AddExp(100000)
+            @19 AddNumen(1000)
+        } @20
+        @22 if ($cl == 2) {
+            @23 AddExp(200000)
+            @24 AddNumen(2000)
+        } @25
+        @27 if ($cl == 3) {
+            @28 AddExp(300000)
+            @29 AddNumen(3000)
+        } @30
+        @32 if ($cl >= 4) {
+            @33 AddExp(400000)
+            @34 AddNumen(4000)
+        } @35
+        @36 GiveItem("凝心丹", 1, 1)
+        @37 GiveItem("凝神丹", 1, 1)
+        @38 GiveItem("冥心丹", 1, 1)
+        @39 GiveItem("冥神丹", 1, 1)
+        @40 if ($kfjl == 2) {
+            @41 SetTaskLog($kfjl, 3)
+            @42 return
+        } @43
+        @44 SetTaskLog($kfjl, 1)
+    } @45
+}

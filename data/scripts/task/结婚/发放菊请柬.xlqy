@@ -1,0 +1,29 @@
+// Migrated from task\结婚\发放菊请柬.txt
+#[source(path = "Usr/GameServer/Task/结婚/发放菊请柬.txt", sha256 = "8e39ba4ce421b0334674d122a3d9ed1acf7503b68b256ab1c9861f989c681dba", bytes = 486, encoding = "utf-8-sig")]
+script server "task\\结婚\\发放菊请柬.txt" vpath "\\Task\\结婚\\发放菊请柬.txt" {
+    @1 proc Main {
+        @2 GetMarry($Mar)
+        @3 if ($Mar != 0) {
+            @4 SendMsgToSpc("你已经结过婚了！不能再次发放请柬！")
+            @5 return
+        } @6
+        @7 GetFavor($Temp)
+        @8 if ($Temp < 30000) {
+            @9 SendMsgToSpc("你的好感不够30000")
+            @10 return
+        } @11
+        @12 GetTeamFavor($Temp)
+        @13 if ($Temp < 30000) {
+            @14 SendMsgToSpc("队友的好感不够30000")
+            @15 return
+        } @16
+        @17 GetGold($Temp)
+        @18 if ($Temp < 10000) {
+            @19 SendMsgToSpc("你的金钱不够")
+            @20 return
+        } @21
+        @22 TakeGold(10000)
+        @23 GiveItemToAll("菊之柬", 1)
+        @24 WeddingMsg("情缘岛")
+    } @25
+}

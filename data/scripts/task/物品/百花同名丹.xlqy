@@ -1,0 +1,23 @@
+// Migrated from task\物品\百花同名丹.txt
+#[source(path = "Usr/GameServer/Task/物品/百花同名丹.txt", sha256 = "a01548d1a3074d7f0cdacb93bdc5c949a6e6419ac79fe9d859159f122c21e06f", bytes = 395, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("百花同名丹") id "task\\物品\\百花同名丹.txt" vpath "\\Task\\物品\\百花同名丹.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 if ($人数 != 2) {
+            @4 SendMsgToSpc("此物品必须两个人组队才能使用")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetItem("百花同名丹", 1, $tmd)
+        @9 if ($tmd < 1) {
+            @10 SendMsgToSpc("没有百花同名丹")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @15 SetTeamFlower()
+        @16 SendMsgToSpc("你已经和队友拥有相同的前世花名了")
+        @17 UseItem(1)
+    } @18
+}

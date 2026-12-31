@@ -1,0 +1,19 @@
+// Migrated from task\结婚\离婚.txt
+#[source(path = "Usr/GameServer/Task/结婚/离婚.txt", sha256 = "c0008ecfeaabae54d2bcdb0d588bc262dbaf0a50fc884ffdea37eefeeaf2a0a3", bytes = 286, encoding = "utf-8-sig")]
+script server "task\\结婚\\离婚.txt" vpath "\\Task\\结婚\\离婚.txt" {
+    @1 proc Main {
+        @2 GetMarry($M)
+        @3 if ($M == 0) {
+            @4 SendMsgToSpc("你还没有结婚")
+            @5 return
+        } @6
+        @7 GetItem("忘情水", 11, $tmp)
+        @8 if ($tmp < 11) {
+            @9 SendMsgToSpc("离婚需要11碗忘情水")
+            @10 return
+        } @11
+        @12 TakeItem("忘情水", 11)
+        @13 FreeMarry()
+        @14 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @15
+}

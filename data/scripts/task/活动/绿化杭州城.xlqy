@@ -1,0 +1,460 @@
+// Migrated from task\活动\绿化杭州城.txt
+#[source(path = "Usr/GameServer/Task/活动/绿化杭州城.txt", sha256 = "e481788538371060b76defa9191768768e33670f56a20424091ee935899f7b65", bytes = 12600, encoding = "utf-8-sig")]
+script server "task\\活动\\绿化杭州城.txt" vpath "\\Task\\活动\\绿化杭州城.txt" {
+    @1 proc Main {
+        @2 CheckTime("00:00", "12:00", $Dt)
+        @3 if ($Dt == 1) {
+            @4 call A
+            @5 return
+        } @6
+        @7 CheckTime("12:00", "24:00", $Dt)
+        @8 if ($Dt == 1) {
+            @9 call B
+            @10 return
+        } @11
+    } @13
+    @16 proc A {
+        @17 GetLevel($L)
+        @18 if ($L < 30) {
+            @19 SendMsgToSpc("您的等级不足30级，不能参与此活动。")
+            @20 return
+        } @21
+        @23 GetTaskValue("Day", "绿化杭州城", $dn)
+        @24 if ($dn >= 1) {
+            @25 SendMsgToSpc("你今天上午完成1次绿化杭州城了，请下午来参加寒食祭祖活动！")
+            @26 return
+        } @27
+        @30 GetTaskLog($绿化杭州城)
+        @31 if ($绿化杭州城 == 0) {
+            @32 GetItem("仙侣结", 1, $nm)
+            @33 if ($nm < 1) {
+                @34 SendMsgToSpc("您身上没有仙侣结!")
+                @35 return
+            } @36
+            @37 SetTaskLog($绿化杭州城, 1)
+            @38 TakeItem("仙侣结", 1)
+            @39 GiveItem("优质树苗", 1)
+            @40 return
+        } @41
+        @43 if ($绿化杭州城 == 1) {
+            @44 GetNpcNum("小树苗", $jfs)
+            @45 if ($jfs < 1) {
+                @46 SendMsgToSpc("您周围没有小树苗！")
+                @47 return
+            } @48
+            @49 SetTaskLog($绿化杭州城, 2)
+            @50 return
+        } @51
+        @53 if ($绿化杭州城 == 2) {
+            @54 GetNpcNum("小树苗", $jfs)
+            @55 if ($jfs < 1) {
+                @56 SendMsgToSpc("您周围没有小树苗！")
+                @57 return
+            } @58
+            @59 GetItem("泉水", 10, $nm)
+            @60 if ($nm >= 10) {
+                @61 SetTaskLog($绿化杭州城, 3)
+                @62 TakeItem("泉水", 10)
+                @63 HideNpc("小树苗")
+                @64 AddNpc("小树")
+                @65 return
+            } @66
+            @67 if ($nm < 10) {
+                @68 SendMsgToSpc("泉水不够！")
+                @69 return
+            } @70
+            @71 return
+        } @72
+        @74 if ($绿化杭州城 == 3) {
+            @75 GetNpcNum("小树", $jfs)
+            @76 if ($jfs < 1) {
+                @77 SendMsgToSpc("您周围没有小树！")
+                @78 return
+            } @79
+            @80 SetTaskLog($绿化杭州城, 4)
+            @81 return
+        } @82
+        @84 if ($绿化杭州城 == 4) {
+            @85 GetNpcNum("小树", $jfs)
+            @86 if ($jfs < 1) {
+                @87 SendMsgToSpc("您周围没有小树！")
+                @88 return
+            } @89
+            @90 GetItem("肥料", 10, $nm)
+            @91 if ($nm >= 10) {
+                @92 SetTaskLog($绿化杭州城, 5)
+                @93 TakeItem("肥料", 10)
+                @94 SetKillNpc("树虫", 0)
+                @95 HideNpc("小树")
+                @96 AddNpc("树")
+                @97 return
+            } @98
+            @99 if ($nm < 10) {
+                @100 SendMsgToSpc("肥料不够！")
+                @101 return
+            } @102
+            @103 return
+        } @104
+        @106 if ($绿化杭州城 == 5) {
+            @107 GetNpcNum("树", $jfs)
+            @108 if ($jfs < 1) {
+                @109 SendMsgToSpc("您周围没有树！")
+                @110 return
+            } @111
+            @112 GetKillNum($树虫)
+            @113 if ($树虫 < 1) {
+                @114 HideNpc("树虫")
+                @115 AddNpc("树虫")
+                @116 return
+            } @117
+            @118 SetTaskLog($绿化杭州城, 6)
+            @119 HideNpc("树")
+            @120 AddNpc("大树")
+            @121 return
+        } @122
+        @124 if ($绿化杭州城 == 6) {
+            @125 GetNpcNum("大树", $jfs)
+            @126 if ($jfs < 1) {
+                @127 SendMsgToSpc("您周围没有大树！")
+                @128 return
+            } @129
+            @130 SetTaskLog($绿化杭州城, 7)
+            @131 HideNpc("大树")
+            @132 return
+        } @133
+        @135 if ($绿化杭州城 == 7) {
+            @136 GetNpcNum("民政官", $jfs)
+            @137 if ($jfs < 1) {
+                @138 SendMsgToSpc("您周围没有民政官！")
+                @139 return
+            } @140
+            @141 DelKillNpc($树虫)
+            @142 DelTaskLog($绿化杭州城)
+            @143 DeleTaskLog($绿化杭州城)
+            @144 call jl
+            @145 return
+        } @146
+    } @148
+    @150 proc jl {
+        @151 AddTaskValue("Day", "绿化杭州城", 1)
+        @153 if ($森林覆盖率 < 600) {
+            @154 Random($R, 3)
+            @155 if ($R != 1) {
+                @156 CountTempVar($森林覆盖率, 1)
+            } @157
+        } @158
+        @160 if ($森林覆盖率 >= 600) {
+            @161 CountTempVar($森林覆盖率, 1)
+        } @162
+        @164 GetClassLevel($cl)
+        @165 if ($cl == 0) {
+            @166 AddExp(20000)
+            @167 AddNumen(500)
+            @168 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得2万经验500元神奖励")
+            @169 return
+        } @170
+        @172 if ($森林覆盖率 >= 1200) {
+            @173 AddExp(60000)
+            @174 AddNumen(1600)
+            @175 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得60000经验1600元神奖励")
+            @176 AddExp(60000)
+            @177 AddNumen(1000)
+            @178 AddFame(1)
+            @179 SendMsgToWorld("杭州城森林覆盖率为100%，『%s』获得6万经验1000元神1点声望")
+            @180 let $森林覆盖率 = 1
+            @181 AddMapNpc("杭州城", "沙魔", 100)
+            @182 SendMsgToWorld("大批沙魔出现在杭州城附近破坏植被，杭州城森林覆盖率降为0%!")
+            @183 return
+        } @184
+        @185 if ($森林覆盖率 > 1000) {
+            @186 AddExp(60000)
+            @187 AddNumen(1600)
+            @188 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得60000经验1600元神奖励")
+            @189 AddExp(60000)
+            @190 AddNumen(1000)
+            @191 AddFame(1)
+            @192 GiveItem("强化宝石", 1, 1)
+            @193 SendMsgToWorld("杭州城森林覆盖率为100%，『%s』获得6万经验1000元神1点声望1颗强化宝石")
+            @194 return
+        } @195
+        @196 if ($森林覆盖率 == 1000) {
+            @197 AddExp(60000)
+            @198 AddNumen(1600)
+            @199 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得60000经验1600元神奖励")
+            @200 AddExp(600000)
+            @201 AddNumen(10000)
+            @202 GiveItem("强化宝石", 100, 1)
+            @203 SendMsgToWorld("杭州城森林覆盖率为100%，『%s』获得60万经验1万元神100颗强化宝石奖励")
+            @204 return
+        } @205
+        @206 if ($森林覆盖率 > 900) {
+            @207 AddExp(55000)
+            @208 AddNumen(1400)
+            @209 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得55000经验1400元神奖励")
+            @210 AddExp(49500)
+            @211 AddNumen(900)
+            @212 AddFame(1)
+            @213 GiveItem("强化宝石", 1, 1)
+            @214 SendMsgToWorld("杭州城森林覆盖率大于90%，『%s』获得49500经验900元神1点声望1颗强化宝石")
+            @215 return
+        } @216
+        @217 if ($森林覆盖率 == 900) {
+            @218 AddExp(55000)
+            @219 AddNumen(1400)
+            @220 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得55000经验1400元神奖励")
+            @221 AddExp(495000)
+            @222 AddNumen(9000)
+            @223 GiveItem("强化宝石", 90, 1)
+            @224 SendMsgToWorld("杭州城森林覆盖率等于90%，『%s』获得495000经验9000元神90颗强化宝石")
+            @225 return
+        } @226
+        @228 if ($森林覆盖率 > 800) {
+            @229 AddExp(50000)
+            @230 AddNumen(1300)
+            @231 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得50000经验1300元神奖励")
+            @232 AddExp(40000)
+            @233 AddNumen(800)
+            @234 AddFame(1)
+            @235 SendMsgToWorld("杭州城森林覆盖率大于80%，『%s』获得4万经验800元神1点声望")
+            @236 return
+        } @237
+        @239 if ($森林覆盖率 == 800) {
+            @240 AddExp(50000)
+            @241 AddNumen(1300)
+            @242 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得50000经验1300元神奖励")
+            @243 AddExp(400000)
+            @244 AddNumen(8000)
+            @245 GiveItem("强化宝石", 80, 1)
+            @246 SendMsgToWorld("杭州城森林覆盖率等于80%，『%s』获得40万经验8000元神80颗强化宝石")
+            @247 return
+        } @248
+        @251 if ($森林覆盖率 > 700) {
+            @252 AddExp(42000)
+            @253 AddNumen(1200)
+            @254 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得42000经验1200元神奖励")
+            @255 AddExp(29400)
+            @256 AddNumen(700)
+            @257 SendMsgToWorld("杭州城森林覆盖率大于70%，『%s』获得29400经验700元神额外奖励")
+            @258 return
+        } @259
+        @261 if ($森林覆盖率 == 700) {
+            @262 AddExp(42000)
+            @263 AddNumen(1200)
+            @264 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得42000经验1200元神奖励")
+            @265 AddExp(294000)
+            @266 AddNumen(7000)
+            @267 GiveItem("强化宝石", 70, 1)
+            @268 SendMsgToWorld("杭州城森林覆盖率等于70%，『%s』获得294000经验7000元神70颗强化宝石")
+            @269 return
+        } @270
+        @273 if ($森林覆盖率 > 600) {
+            @274 AddExp(40000)
+            @275 AddNumen(1100)
+            @276 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得4万经验1100元神奖励")
+            @277 AddExp(24000)
+            @278 AddNumen(600)
+            @279 SendMsgToWorld("杭州城森林覆盖率大于60%，『%s』获得24000经验600元神额外奖励")
+            @280 return
+        } @281
+        @283 if ($森林覆盖率 == 600) {
+            @284 AddExp(40000)
+            @285 AddNumen(1100)
+            @286 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得4万经验1100元神奖励")
+            @287 AddExp(240000)
+            @288 AddNumen(6000)
+            @289 GiveItem("强化宝石", 60, 1)
+            @290 SendMsgToWorld("杭州城森林覆盖率等于60%，『%s』获得240000经验6000元神60颗强化宝石")
+            @291 return
+        } @292
+        @294 if ($森林覆盖率 > 500) {
+            @295 AddExp(34000)
+            @296 AddNumen(1000)
+            @297 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得34000经验1000元神奖励")
+            @298 AddExp(17000)
+            @299 AddNumen(500)
+            @300 SendMsgToWorld("杭州城森林覆盖率大于50%，『%s』获得17000经验500元神额外奖励")
+            @301 return
+        } @302
+        @304 if ($森林覆盖率 == 500) {
+            @305 AddExp(34000)
+            @306 AddNumen(1000)
+            @307 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得34000经验1000元神奖励")
+            @308 AddExp(170000)
+            @309 AddNumen(5000)
+            @310 GiveItem("强化宝石", 50, 1)
+            @311 SendMsgToWorld("杭州城森林覆盖率等于50%，『%s』获得170000经验5000元神50颗强化宝石")
+            @312 return
+        } @313
+        @315 if ($森林覆盖率 > 400) {
+            @316 AddExp(32000)
+            @317 AddNumen(900)
+            @318 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得32000经验900元神奖励")
+            @319 AddExp(12800)
+            @320 AddNumen(400)
+            @321 SendMsgToWorld("杭州城森林覆盖率大于40%，『%s』获得12800经验400元神额外奖励")
+            @322 return
+        } @323
+        @325 if ($森林覆盖率 == 400) {
+            @326 AddExp(32000)
+            @327 AddNumen(900)
+            @328 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得32000经验900元神奖励")
+            @329 AddExp(128000)
+            @330 AddNumen(4000)
+            @331 GiveItem("强化宝石", 40, 1)
+            @332 SendMsgToWorld("杭州城森林覆盖率等于40%，『%s』获得128000经验4000元神40颗强化宝石")
+            @333 return
+        } @334
+        @336 if ($森林覆盖率 > 300) {
+            @337 AddExp(30000)
+            @338 AddNumen(800)
+            @339 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得30000经验800元神奖励")
+            @340 AddExp(9000)
+            @341 AddNumen(300)
+            @342 SendMsgToWorld("杭州城森林覆盖率大于30%，『%s』获得9000经验300元神额外奖励")
+            @343 return
+        } @344
+        @346 if ($森林覆盖率 == 300) {
+            @347 AddExp(30000)
+            @348 AddNumen(800)
+            @349 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得30000经验800元神奖励")
+            @350 AddExp(90000)
+            @351 AddNumen(3000)
+            @352 GiveItem("强化宝石", 30, 1)
+            @353 SendMsgToWorld("杭州城森林覆盖率等于30%，『%s』获得90000经验3000元神30颗强化宝石")
+            @354 return
+        } @355
+        @357 if ($森林覆盖率 > 200) {
+            @358 AddExp(24000)
+            @359 AddNumen(700)
+            @360 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得24000经验700元神奖励")
+            @361 AddExp(4800)
+            @362 AddNumen(200)
+            @363 SendMsgToWorld("杭州城森林覆盖率大于20%，『%s』获得4800经验200元神额外奖励")
+            @364 return
+        } @365
+        @367 if ($森林覆盖率 == 200) {
+            @368 AddExp(24000)
+            @369 AddNumen(700)
+            @370 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得24000经验700元神奖励")
+            @371 AddExp(48000)
+            @372 AddNumen(2000)
+            @373 GiveItem("强化宝石", 20, 1)
+            @374 SendMsgToWorld("杭州城森林覆盖率等于20%，『%s』获得48000经验2000元神20颗强化宝石")
+            @375 return
+        } @376
+        @378 if ($森林覆盖率 > 100) {
+            @379 AddExp(22000)
+            @380 AddNumen(600)
+            @381 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得22000经验600元神奖励")
+            @382 AddExp(2200)
+            @383 AddNumen(100)
+            @384 SendMsgToWorld("杭州城森林覆盖率大于10%，『%s』获得2200经验100元神额外奖励")
+            @385 return
+        } @386
+        @388 if ($森林覆盖率 == 100) {
+            @389 AddExp(22000)
+            @390 AddNumen(600)
+            @391 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得22000经验600元神奖励")
+            @392 AddExp(22000)
+            @393 AddNumen(1000)
+            @394 GiveItem("强化宝石", 10, 1)
+            @395 SendMsgToWorld("杭州城森林覆盖率等于10%，『%s』获得22000经验1000元神10颗强化宝石")
+            @396 return
+        } @397
+        @400 if ($森林覆盖率 > 50) {
+            @401 AddExp(21000)
+            @402 AddNumen(550)
+            @403 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得21000经验550元神奖励")
+            @404 AddExp(1050)
+            @405 AddNumen(50)
+            @406 SendMsgToWorld("杭州城森林覆盖率大于5%，『%s』获得1050经验50元神额外奖励")
+            @407 return
+        } @408
+        @409 if ($森林覆盖率 == 50) {
+            @410 AddExp(21000)
+            @411 AddNumen(550)
+            @412 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得21000经验550元神奖励")
+            @413 AddExp(10500)
+            @414 AddNumen(500)
+            @415 GiveItem("强化宝石", 5, 1)
+            @416 SendMsgToWorld("杭州城森林覆盖率等于5%，『%s』获得10500经验500元神5颗强化宝石")
+            @417 return
+        } @418
+        @419 AddExp(20000)
+        @420 AddNumen(500)
+        @421 SendMsgToWorld("恭喜『%s』完成绿化杭州城活动获得2万经验500元神奖励")
+    } @423
+    @428 proc B {
+        @429 GetTaskValue("Day", "清明活动", $tmp)
+        @430 if ($tmp >= 1) {
+            @431 SendMsgToSpc("你今天下午已经完成了1次寒食祭祖了，请明天上午来参加绿化杭州城活动！")
+            @432 return
+        } @433
+        @435 GetTaskLog($寒食祭祖)
+        @436 if ($寒食祭祖 == 0) {
+            @437 Random($Ra, 5)
+            @438 if ($Ra == 1) {
+                @439 GiveItem("祭祀用品", 1)
+                @440 SetTaskLog($寒食祭祖, 1)
+                @441 return
+            } @442
+            @444 if ($Ra == 2) {
+                @445 GiveItem("祭祀用品", 1)
+                @446 SetTaskLog($寒食祭祖, 2)
+                @447 return
+            } @448
+            @450 if ($Ra == 3) {
+                @451 GiveItem("祭祀用品", 1)
+                @452 SetTaskLog($寒食祭祖, 3)
+                @453 return
+            } @454
+            @456 if ($Ra == 4) {
+                @457 GiveItem("祭祀用品", 1)
+                @458 SetTaskLog($寒食祭祖, 4)
+                @459 return
+            } @460
+            @462 if ($Ra == 5) {
+                @463 GiveItem("祭祀用品", 1)
+                @464 SetTaskLog($寒食祭祖, 5)
+                @465 return
+            } @466
+        } @468
+        @470 GetTaskLog($寒食祭祖)
+        @471 if ($寒食祭祖 == 6) {
+            @472 DeleTaskLog($寒食祭祖)
+            @473 DelTaskLog($寒食祭祖奖励)
+            @474 call C
+            @475 GiveItem("清明果", 10, 1)
+            @476 AddExp(1000000)
+            @477 return
+        } @478
+        @481 proc C {
+            @482 Random($R, 10)
+            @483 if ($R == 1) {
+                @484 GiveItem("强化幸运符", 2, 1)
+                @485 SendMsgToWorld("恭喜『%s』获得额外的2张强化幸运符奖励！")
+                @486 return
+            } @487
+            @488 if ($R == 1) {
+                @489 SendMsgToWorld("恭喜『%s』获得额外的10块强化宝石奖励！")
+                @490 GiveItem("强化宝石", 10, 1)
+                @491 return
+            } @492
+            @493 if ($R == 1) {
+                @494 SendMsgToWorld("恭喜『%s』获得额外的5块强化宝石奖励！")
+                @495 GiveItem("强化宝石", 5, 1)
+                @496 return
+            } @497
+            @498 if ($R == 1) {
+                @499 SendMsgToWorld("恭喜『%s』获得额外的50万经验奖励！")
+                @500 AddExp(500000)
+                @501 return
+            } @502
+            @503 if ($R == 1) {
+                @504 SendMsgToWorld("恭喜『%s』获得额外的5万元神奖励！")
+                @505 AddNumen(50000)
+                @506 return
+            } @507
+        } @508
+    } @510
+}

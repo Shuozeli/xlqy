@@ -1,0 +1,15 @@
+// Migrated from task\活动\兑换冥心丹.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换冥心丹.txt", sha256 = "8ffd308d428e09fc488e41d1ddaa8d1fa3fd9e1e0563f4ad84c41cb741da20d9", bytes = 237, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换冥心丹.txt" vpath "\\Task\\活动\\兑换冥心丹.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($兑换冥心丹)
+        @3 GetItem("仙侣结", 12, $仙侣结)
+        @4 if ($仙侣结 < 12) {
+            @5 return
+        } @6
+        @7 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @8 TakeItem("仙侣结", 12)
+        @9 SetItemDate(7)
+        @10 GiveItem("冥心丹", 1, 1)
+    } @11
+}

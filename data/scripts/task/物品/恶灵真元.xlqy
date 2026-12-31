@@ -1,0 +1,16 @@
+// Migrated from task\物品\恶灵真元.txt
+#[source(path = "Usr/GameServer/Task/物品/恶灵真元.txt", sha256 = "031d8e719d7e53bbe433b22a5d53dbd71142fad74b6120502cc293c909f337e6", bytes = 255, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("恶灵真元") id "task\\物品\\恶灵真元.txt" vpath "\\Task\\物品\\恶灵真元.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk != 1) {
+            @4 SendMsgToSpc("不能在城镇或特殊地图里面使用此物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 UseItem(1)
+        @9 AddNpc("万恶聚灵")
+        @10 SendMsgToWorld("『%s』使用了恶灵真元，引来了万恶聚灵!")
+    } @11
+}

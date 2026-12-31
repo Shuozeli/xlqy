@@ -1,0 +1,8 @@
+// Migrated from task\结婚\发喜球.txt
+#[source(path = "Usr/GameServer/Task/结婚/发喜球.txt", sha256 = "d7b6f5bb463aa1d90db61e375031704cc787fd993ea1dc812adfee3ffe20dad1", bytes = 119, encoding = "utf-8-sig")]
+script server "task\\结婚\\发喜球.txt" vpath "\\Task\\结婚\\发喜球.txt" {
+    @1 proc Main {
+        @2 SendMsgToWorld("新郎新娘给参加婚礼的宾客发喜球了。")
+        @3 BuyItemForMap("喜球", 30, 1)
+    } @4
+}

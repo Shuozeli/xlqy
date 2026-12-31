@@ -1,0 +1,32 @@
+// Migrated from task\活动\删除\改花名\白玫瑰易花名.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/改花名/白玫瑰易花名.txt", sha256 = "78624420a1cb63807e3d376637f99455787b2ee4387fa9eb73b2b6c1d401e3ab", bytes = 555, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\改花名\\白玫瑰易花名.txt" vpath "\\Task\\活动\\删除\\改花名\\白玫瑰易花名.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $T)
+        @3 if ($T != 1) {
+            @4 SendMsgToSpc("活动尚未开启或已经结束")
+            @5 return
+        } @6
+        @7 GetLevel($l)
+        @8 if ($l < 10) {
+            @9 SendMsgToSpc("您的等级小于10")
+            @10 return
+        } @11
+        @12 DelTaskLog($白玫瑰易花名)
+        @13 GetItem("白玫瑰", 1, $hmg)
+        @14 if ($hmg < 99) {
+            @15 SendMsgToSpc("您的白玫瑰不足99个")
+            @16 return
+        } @17
+        @18 GetGold($G)
+        @19 if ($G < 20000) {
+            @20 SendMsgToSpc("您的金钱不足2万")
+            @21 return
+        } @22
+        @23 TakeItem("白玫瑰", 99)
+        @24 TakeGold(20000)
+        @25 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @26 ClearFlower()
+        @27 SetFlower()
+    } @28
+}

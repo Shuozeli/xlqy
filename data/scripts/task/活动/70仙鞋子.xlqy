@@ -1,0 +1,43 @@
+// Migrated from task\活动\70仙鞋子.txt
+#[source(path = "Usr/GameServer/Task/活动/70仙鞋子.txt", sha256 = "a1b2bef75f9ee7e47192c44f68cc4a659e34ca78d49e2d4b78c4f0b3ee87030c", bytes = 828, encoding = "utf-8-sig")]
+script server "task\\活动\\70仙鞋子.txt" vpath "\\Task\\活动\\70仙鞋子.txt" {
+    @1 proc Main {
+        @2 GetItem("70级仙器碎片", 6, $sqsp)
+        @3 if ($sqsp < 6) {
+            @4 return
+        } @5
+        @6 MsgLog("仙器活动", "用6个70级仙器碎片合成了1个70级仙器鞋子")
+        @7 SendMsgToWorld("恭喜『%s』用6个70级仙器碎片合成了1个仙器鞋子。")
+        @8 TakeItem("70级仙器碎片", 6)
+        @9 DelTaskLog($70仙鞋子)
+        @10 GetProfession($职业)
+        @11 GetSex($S)
+        @12 if ($职业 == 0) {
+            @13 if ($S == 0) {
+                @14 GiveTaskItem("魔战靴", 3, 0, 458783, 1)
+            } @15
+            @17 if ($S == 1) {
+                @18 GiveTaskItem("妖咒之靴", 3, 0, 458783, 1)
+            } @19
+            @20 return
+        } @21
+        @23 if ($职业 == 1) {
+            @24 if ($S == 0) {
+                @25 GiveTaskItem("王者之靴", 3, 0, 458783, 1)
+            } @26
+            @28 if ($S == 1) {
+                @29 GiveTaskItem("移星追月靴", 3, 0, 458783, 1)
+            } @30
+            @31 return
+        } @32
+        @34 if ($职业 == 2) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("圣战靴", 3, 0, 458783, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("冰缕靴", 3, 0, 458783, 1)
+            } @41
+            @42 return
+        } @43
+    } @44
+}

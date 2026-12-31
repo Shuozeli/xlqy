@@ -1,0 +1,7 @@
+// Migrated from talk\情缘岛室内\离婚.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/情缘岛室内/离婚.txt", sha256 = "bd07b87c383a6a8754b9ecb7d93ed84e597c3de8b1f90aa9291eb18c9d4e563b", bytes = 54, encoding = "utf-8-sig")]
+on_talk npc("情缘岛室内/离婚") id "talk\\情缘岛室内\\离婚.txt" vpath "\\Talk\\情缘岛室内\\离婚.txt" {
+    @1 proc Main {
+        @2 run_task("\\Task\\结婚\\离婚.txt", target = "task\\结婚\\离婚.txt", resolution = "resolved")
+    } @3
+}

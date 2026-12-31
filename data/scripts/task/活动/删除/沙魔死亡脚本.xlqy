@@ -1,0 +1,24 @@
+// Migrated from task\活动\删除\沙魔死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/沙魔死亡脚本.txt", sha256 = "c7521f23e13dc48f8cf90a79c307cd1abc074cf76c87331257154201096b4f05", bytes = 525, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\沙魔死亡脚本.txt" vpath "\\Task\\活动\\删除\\沙魔死亡脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($沙魔死亡脚本)
+        @3 if ($沙魔 == 1) {
+            @4 GetTeamNum($rs)
+            @5 if ($rs >= 2) {
+                @6 MsgLog("植树节沙魔", "打败沙魔，获得20万经验")
+                @7 SendMsgToWorld("恭喜『%s』打败沙魔，获得20万经验，队友获得8万经验")
+                @8 AddExp(120000)
+                @9 AddExpToTeam(80000)
+                @10 return
+            } @11
+            @12 if ($rs <= 1) {
+                @13 MsgLog("植树节沙魔", "打败沙魔，获得10万经验")
+                @14 SendMsgToWorld("恭喜『%s』打败沙魔，获得10万经验")
+                @15 AddExp(100000)
+                @16 return
+            } @17
+            @18 return
+        } @19
+    } @21
+}

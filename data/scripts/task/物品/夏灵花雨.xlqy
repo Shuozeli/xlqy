@@ -1,0 +1,8 @@
+// Migrated from task\物品\夏灵花雨.txt
+#[source(path = "Usr/GameServer/Task/物品/夏灵花雨.txt", sha256 = "bb5971dc90300c4ad507fce9026e2f894c1c296eed99f5d58a7b2687750ac7c4", bytes = 63, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("夏灵花雨") id "task\\物品\\夏灵花雨.txt" vpath "\\Task\\物品\\夏灵花雨.txt" {
+    @1 proc Main {
+        @2 Summon("\\Skill\\物品\\夏灵花雨.txt", 10)
+    } @3
+}

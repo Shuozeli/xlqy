@@ -1,0 +1,76 @@
+// Migrated from task\主线任务\慈航普渡奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/慈航普渡奖励.txt", sha256 = "dcc797cb873caf6cd3b62db66724ccbbd25daa935f5998a61f3919f5cedc206c", bytes = 1383, encoding = "utf-8-sig")]
+script server "task\\主线任务\\慈航普渡奖励.txt" vpath "\\Task\\主线任务\\慈航普渡奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($慈航普渡)
+        @3 if ($慈航普渡 == 0) {
+            @4 SetTaskVar($慈航普渡, 2)
+            @5 SetTaskLog($慈航普渡, 1)
+            @6 return
+        } @7
+        @8 if ($慈航普渡 == 1) {
+            @9 GetItem("百草鉴", 1, $bcj)
+            @10 GetItem("龙云撅", 1, $lyj)
+            @11 GetItem("吞云谱", 1, $typ)
+            @12 if ($bcj == 0) {
+                @13 return
+            } @14
+            @15 if ($lyj == 0) {
+                @16 return
+            } @17
+            @18 if ($typ == 0) {
+                @19 return
+            } @20
+            @21 AddExp(2210000)
+            @22 GiveGold(1800)
+            @23 AddNumen(1800)
+            @24 AddFame(10)
+            @25 call A
+            @26 TakeItem("百草鉴", 1)
+            @27 TakeItem("龙云撅", 1)
+            @28 TakeItem("吞云谱", 1)
+            @29 SetTaskLog($慈航普渡, 2)
+            @30 SetTaskVar($慈航普渡, 3)
+            @31 SetTaskLog($病失三魂, 2)
+            @32 SetTaskVar($病失三魂, 2)
+            @33 SetTaskVar($十步一杀, 6)
+            @34 DelKillNpc("蛇精")
+            @35 DelKillNpc("毒蟾蜍")
+            @36 DelKillNpc("水草")
+            @37 DelKillNpc("螃蟹")
+            @38 DelKillNpc("魔盗")
+            @39 return
+        } @40
+    } @41
+    @42 proc A {
+        @43 GetProfession($职业)
+        @44 GetSex($S)
+        @45 if ($职业 == 0) {
+            @46 if ($S == 0) {
+                @47 GiveTaskItem("金刚护腕", 2, 4, 7360513, 1)
+            } @48
+            @50 if ($S == 1) {
+                @51 GiveTaskItem("幻影手镯", 2, 4, 7360513, 1)
+            } @52
+            @53 return
+        } @54
+        @56 if ($职业 == 1) {
+            @57 if ($S == 0) {
+                @58 GiveTaskItem("疾电护手", 2, 4, 7360520, 1)
+            } @59
+            @61 if ($S == 1) {
+                @62 GiveTaskItem("闪烁手镯", 2, 4, 7360520, 1)
+            } @63
+            @64 return
+        } @65
+        @67 if ($职业 == 2) {
+            @68 if ($S == 0) {
+                @69 GiveTaskItem("仙云护腕", 2, 4, 7360516, 1)
+            } @70
+            @72 if ($S == 1) {
+                @73 GiveTaskItem("平静手镯", 2, 4, 7360516, 1)
+            } @74
+            @75 return
+        } @76
+    } @78
+}

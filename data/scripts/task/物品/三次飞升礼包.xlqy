@@ -1,0 +1,25 @@
+// Migrated from task\物品\三次飞升礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/三次飞升礼包.txt", sha256 = "c17b2c8f2ffc16443f518110f3d2bfac529d2d675d1bcadde6c7e59d46c6fb0b", bytes = 413, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("三次飞升礼包") id "task\\物品\\三次飞升礼包.txt" vpath "\\Task\\物品\\三次飞升礼包.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 GetClassLevel($cl)
+        @4 if ($cl != 3) {
+            @5 SendMsgToSpc("没有三次飞升,无法获得赠送礼品")
+            @6 return
+        } @7
+        @8 GetItemNum($Num)
+        @9 if ($Num > 31) {
+            @10 SendMsgToSpc("物品栏空间不足")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @15 UseItem(1)
+        @17 SetItemDate(0)
+        @18 GiveItem("钢体丹", 1, 1)
+        @19 GiveItem("强命丹", 1, 1)
+        @20 GiveItem("嗜血丹", 1, 1)
+        @21 GiveItem("聚力丹", 1, 1)
+    } @23
+}

@@ -1,0 +1,100 @@
+// Migrated from task\活动\中秋放怪.txt
+#[source(path = "Usr/GameServer/Task/活动/中秋放怪.txt", sha256 = "43a98fce526ee888c0c7456d6afa3f7fef37fbd23a35a682172b04d10302ae25", bytes = 1699, encoding = "utf-8-sig")]
+script server "task\\活动\\中秋放怪.txt" vpath "\\Task\\活动\\中秋放怪.txt" {
+    @1 proc Main {
+        @2 DayOfWeek($week)
+        @3 if ($week > 6) {
+            @4 CheckTime("9:00", "11:00", $zd)
+            @5 if ($zd == 1) {
+                @6 call zqjl
+                @7 return
+            } @8
+            @9 return
+        } @10
+        @12 SendMsgToSpc("活动尚未开始或已经结束")
+    } @13
+    @15 proc zqjl {
+        @17 GetTaskLog($团聚中秋)
+        @18 if ($团聚中秋 == 101) {
+            @19 GetKillNum($暗纹烈豹)
+            @20 if ($暗纹烈豹 < 1) {
+                @21 DeleteNpc("暗纹烈豹")
+                @22 AddNpc("暗纹烈豹")
+                @23 return
+            } @24
+            @25 return
+        } @26
+        @28 if ($团聚中秋 == 102) {
+            @29 GetKillNum($巨蝠妖)
+            @30 if ($巨蝠妖 < 1) {
+                @31 DeleteNpc("巨蝠妖")
+                @32 AddNpc("巨蝠妖")
+                @33 return
+            } @34
+            @35 return
+        } @36
+        @38 if ($团聚中秋 == 103) {
+            @39 GetKillNum($蓬蒙魔身)
+            @40 if ($蓬蒙魔身 < 1) {
+                @41 DeleteNpc("蓬蒙魔身")
+                @42 AddNpc("蓬蒙魔身")
+                @43 return
+            } @44
+            @45 return
+        } @46
+        @48 if ($团聚中秋 == 104) {
+            @49 GetKillNum($暗纹烈豹)
+            @50 if ($暗纹烈豹 < 1) {
+                @51 DeleteNpc("暗纹烈豹")
+                @52 AddNpc("暗纹烈豹")
+                @53 return
+            } @54
+            @55 return
+        } @56
+        @58 if ($团聚中秋 == 105) {
+            @59 GetKillNum($巨蝠妖)
+            @60 if ($巨蝠妖 < 1) {
+                @61 DeleteNpc("巨蝠妖")
+                @62 AddNpc("巨蝠妖")
+                @63 return
+            } @64
+            @65 return
+        } @66
+        @68 if ($团聚中秋 == 106) {
+            @69 GetKillNum($蓬蒙魔身)
+            @70 if ($蓬蒙魔身 < 1) {
+                @71 DeleteNpc("蓬蒙魔身")
+                @72 AddNpc("蓬蒙魔身")
+                @73 return
+            } @74
+            @75 return
+        } @76
+        @78 if ($团聚中秋 == 107) {
+            @79 GetKillNum($暗纹烈豹)
+            @80 if ($暗纹烈豹 < 1) {
+                @81 DeleteNpc("暗纹烈豹")
+                @82 AddNpc("暗纹烈豹")
+                @83 return
+            } @84
+            @85 return
+        } @86
+        @88 if ($团聚中秋 == 108) {
+            @89 GetKillNum($巨蝠妖)
+            @90 if ($巨蝠妖 < 1) {
+                @91 DeleteNpc("巨蝠妖")
+                @92 AddNpc("巨蝠妖")
+                @93 return
+            } @94
+            @95 return
+        } @96
+        @98 if ($团聚中秋 == 109) {
+            @99 GetKillNum($蓬蒙魔身)
+            @100 if ($蓬蒙魔身 < 1) {
+                @101 DeleteNpc("蓬蒙魔身")
+                @102 AddNpc("蓬蒙魔身")
+                @103 return
+            } @104
+            @105 return
+        } @106
+    } @107
+}

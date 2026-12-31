@@ -1,0 +1,25 @@
+// Migrated from task\活动\删除\禁毒攻城\匿脏强盗死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/禁毒攻城/匿脏强盗死亡脚本.txt", sha256 = "a071673a700508676c8478cf371f1a9c76de55ec819e370941d1b292c45dbcb2", bytes = 435, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\禁毒攻城\\匿脏强盗死亡脚本.txt" vpath "\\Task\\活动\\删除\\禁毒攻城\\匿脏强盗死亡脚本.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D == 1) {
+            @4 return
+        } @5
+        @6 DelTaskLog($匿脏强盗死亡脚本)
+        @7 if ($匿脏盗贼 == 1) {
+            @8 GetItem("匿脏包裹", 1, $R)
+            @9 if ($R >= 10) {
+                @10 SendMsgToSpc("您已经获得了10个匿脏包裹")
+                @11 return
+            } @12
+            @13 GetTaskValue("Day", "匿脏任务", $dn)
+            @14 if ($dn >= 10) {
+                @15 SendMsgToSpc("您今天已经上缴了10次匿脏包裹")
+                @16 return
+            } @17
+            @18 GiveItem("匿脏包裹", 1)
+            @19 return
+        } @20
+    } @21
+}

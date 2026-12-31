@@ -1,0 +1,28 @@
+// Migrated from task\活动\100积分随机奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/100积分随机奖励.txt", sha256 = "fe320f6e7754b29f57d399b8583e66da7e1a31810fbcba1eeb1e09ffa249872a", bytes = 367, encoding = "utf-8-sig")]
+script server "task\\活动\\100积分随机奖励.txt" vpath "\\Task\\活动\\100积分随机奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($100积分随机奖励)
+        @3 GetPoint($tmp)
+        @4 if ($tmp < 100) {
+            @5 SendMsgToSpc("您的积分不足100点")
+            @6 return
+        } @7
+        @8 AddPoint(-100)
+        @9 Random($r, 3)
+        @10 if ($r == 1) {
+            @11 GiveItem("仙侣结", 1)
+            @12 return
+        } @13
+        @14 if ($r == 2) {
+            @15 SetItemDate(30)
+            @16 GiveItem("冥神丹", 1)
+            @17 return
+        } @18
+        @19 if ($r == 3) {
+            @20 SetItemDate(30)
+            @21 GiveItem("冥心丹", 2)
+            @22 return
+        } @23
+    } @24
+}

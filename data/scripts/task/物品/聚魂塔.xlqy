@@ -1,0 +1,18 @@
+// Migrated from task\物品\聚魂塔.txt
+#[source(path = "Usr/GameServer/Task/物品/聚魂塔.txt", sha256 = "d31afb1731b6dff5429caf57da22718404cfe9dae4e648730988c0662a2e343a", bytes = 269, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("聚魂塔") id "task\\物品\\聚魂塔.txt" vpath "\\Task\\物品\\聚魂塔.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk != 1) {
+            @4 SendMsgToSpc("不能在城镇或特殊地图里面使用此物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @9 DeleteNpc("魉")
+        @10 AddNpc("魉")
+        @11 SendMsgToSpc("『魉』出现了")
+        @12 UseItem(1)
+    } @13
+}

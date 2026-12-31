@@ -1,0 +1,15 @@
+// Migrated from task\特殊道具\奇门遁甲符.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/奇门遁甲符.txt", sha256 = "df163981c1f29a1849fb268fcdecbc37629bb474cbded363ef09e895fb092d0b", bytes = 212, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("奇门遁甲符") id "task\\特殊道具\\奇门遁甲符.txt" vpath "\\Task\\特殊道具\\奇门遁甲符.txt" {
+    @1 proc Main {
+        @2 GetItem("奇门遁甲符", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("没有奇门遁甲符")
+            @5 return
+        } @6
+        @7 TakeItem("奇门遁甲符", 1)
+        @8 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @9 GotoNpc($Name)
+    } @10
+}

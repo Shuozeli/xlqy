@@ -1,0 +1,8 @@
+// Migrated from task\物品\心心相印.txt
+#[source(path = "Usr/GameServer/Task/物品/心心相印.txt", sha256 = "ca90cc8ba42b05fcbe5ae82b61c947b5b8709d83ac5ec3218f6386dbd01bdc10", bytes = 63, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("心心相印") id "task\\物品\\心心相印.txt" vpath "\\Task\\物品\\心心相印.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\结婚\\007.txt")
+    } @3
+}

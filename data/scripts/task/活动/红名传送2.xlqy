@@ -1,0 +1,16 @@
+// Migrated from task\活动\红名传送2.txt
+#[source(path = "Usr/GameServer/Task/活动/红名传送2.txt", sha256 = "9ea8a81c7690aa8b674cf0f75e8146f833978a5177d2b50cc59593a9f3e66df9", bytes = 274, encoding = "utf-8-sig")]
+script server "task\\活动\\红名传送2.txt" vpath "\\Task\\活动\\红名传送2.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($红名传送2)
+        @3 GetItem("仙侣结", 2, $仙侣结)
+        @4 if ($仙侣结 < 2) {
+            @5 SendMsgToSpc("没有2个仙侣结")
+            @6 return
+        } @7
+        @8 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @9 TakeItem("仙侣结", 2)
+        @10 SetItemDate(7)
+        @11 GiveItem("红名传送符", 1, 1)
+    } @12
+}

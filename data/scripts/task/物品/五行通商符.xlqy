@@ -1,0 +1,9 @@
+// Migrated from task\物品\五行通商符.txt
+#[source(path = "Usr/GameServer/Task/物品/五行通商符.txt", sha256 = "014f186d60760c3ac0b6626f9135f41d92015091d00ffbc7bc578d9f58fad30f", bytes = 79, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("五行通商符") id "task\\物品\\五行通商符.txt" vpath "\\Task\\物品\\五行通商符.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @3 OpenShop()
+    } @4
+}

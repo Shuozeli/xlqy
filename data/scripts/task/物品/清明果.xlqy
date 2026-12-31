@@ -1,0 +1,125 @@
+// Migrated from task\物品\清明果.txt
+#[source(path = "Usr/GameServer/Task/物品/清明果.txt", sha256 = "9fcf5f9b2e3310b9e6f58aa84ddca69df12127c4f5ffc5d1a4af6ccc39a7282a", bytes = 2932, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("清明果") id "task\\物品\\清明果.txt" vpath "\\Task\\物品\\清明果.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 call A
+        @4 AddExp(10000)
+        @5 AddNumen(500)
+        @6 GiveGold(1500)
+    } @7
+    @9 proc A {
+        @10 Random($Rc, 11)
+        @11 if ($Rc == 1) {
+            @12 GetFlagTime(3, $time)
+            @13 if ($time > 0) {
+                @14 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @15 return
+            } @16
+            @17 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时挂机元神奖励。")
+            @18 AddFlagTime(3, 3600)
+            @19 return
+        } @20
+        @22 if ($Rc == 2) {
+            @23 GetFlagTime(2, $time)
+            @24 if ($time > 0) {
+                @25 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @26 return
+            } @27
+            @28 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时挂机经验奖励。")
+            @29 AddFlagTime(2, 3600)
+            @30 return
+        } @31
+        @33 if ($Rc == 3) {
+            @34 GetFlagTime(1, $time)
+            @35 if ($time > 0) {
+                @36 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @37 return
+            } @38
+            @39 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍元神奖励。")
+            @40 AddFlagTime(1, 3600)
+            @41 return
+        } @42
+        @44 if ($Rc == 4) {
+            @45 GetFlagTime(0, $time)
+            @46 if ($time > 0) {
+                @47 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @48 return
+            } @49
+            @50 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍经验奖励。")
+            @51 AddFlagTime(0, 3600)
+            @52 return
+        } @53
+        @55 if ($Rc == 5) {
+            @56 GetFlagTime(4, $time)
+            @57 if ($time > 0) {
+                @58 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @59 return
+            } @60
+            @61 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍好感奖励。")
+            @62 AddFlagTime(4, 3600)
+            @63 return
+        } @64
+        @66 if ($Rc == 6) {
+            @67 GetFlagTime(5, $time)
+            @68 if ($time > 0) {
+                @69 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @70 return
+            } @71
+            @72 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍宠物经验奖励。")
+            @73 AddFlagTime(5, 3600)
+            @74 return
+        } @75
+        @77 if ($Rc == 7) {
+            @78 GetFlagTime(6, $time)
+            @79 if ($time > 0) {
+                @80 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @81 return
+            } @82
+            @83 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍熟练度奖励。")
+            @84 AddFlagTime(6, 3600)
+            @85 return
+        } @86
+        @88 if ($Rc == 8) {
+            @89 GetFlagTime(11, $time)
+            @90 if ($time > 0) {
+                @91 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @92 return
+            } @93
+            @94 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍攻击奖励。")
+            @95 AddFlagTime(11, 3600)
+            @96 return
+        } @97
+        @99 if ($Rc == 9) {
+            @100 GetFlagTime(12, $time)
+            @101 if ($time > 0) {
+                @102 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @103 return
+            } @104
+            @105 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍防御奖励。")
+            @106 AddFlagTime(12, 3600)
+            @107 return
+        } @108
+        @110 if ($Rc == 10) {
+            @111 GetFlagTime(13, $time)
+            @112 if ($time > 0) {
+                @113 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @114 return
+            } @115
+            @116 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍伤害奖励。")
+            @117 AddFlagTime(13, 3600)
+            @118 return
+        } @119
+        @121 if ($Rc == 11) {
+            @122 GetFlagTime(14, $time)
+            @123 if ($time > 0) {
+                @124 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @125 return
+            } @126
+            @127 SendMsgToWorld("恭喜『%s』吃了清明果，获得1小时双倍生命奖励。")
+            @128 AddFlagTime(14, 3600)
+            @129 return
+        } @130
+    } @131
+}

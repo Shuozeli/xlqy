@@ -1,0 +1,72 @@
+// Migrated from task\主线任务\神归仙界.txt
+#[source(path = "Usr/GameServer/Task/主线任务/神归仙界.txt", sha256 = "49efc0da864622955a72432d0d3e12a9023ca91068dd90479de7407768d848c8", bytes = 1238, encoding = "utf-8-sig")]
+script server "task\\主线任务\\神归仙界.txt" vpath "\\Task\\主线任务\\神归仙界.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 1) {
+            @4 return
+        } @5
+        @6 GetTaskLog($神归仙界)
+        @7 if ($神归仙界 == 0) {
+            @8 SetTaskVar($神归仙界, 1)
+            @9 SetTaskLog($神归仙界, 1)
+            @10 return
+        } @11
+        @12 if ($神归仙界 == 1) {
+            @13 GetKillNum($巨狰魔)
+            @14 GetKillNum($血爪妖)
+            @15 GetKillNum($白骨女妖)
+            @16 GetKillNum($无头战甲魔)
+            @17 if ($巨狰魔 < 8) {
+                @18 return
+            } @19
+            @20 if ($血爪妖 < 8) {
+                @21 return
+            } @22
+            @23 if ($白骨女妖 < 5) {
+                @24 return
+            } @25
+            @26 if ($无头战甲魔 < 5) {
+                @27 return
+            } @28
+            @29 GiveItem("通灵珠", 1)
+            @30 SetTaskVar($神归仙界, 2)
+            @31 SetTaskLog($神归仙界, 2)
+            @32 return
+        } @33
+        @34 if ($神归仙界 == 2) {
+            @35 GetKillNum($青面羊魔)
+            @36 GetKillNum($血幽魂)
+            @37 GetKillNum($无头行尸)
+            @38 GetKillNum($石化僵尸)
+            @39 if ($青面羊魔 < 1) {
+                @40 return
+            } @41
+            @42 if ($血幽魂 < 1) {
+                @43 return
+            } @44
+            @45 if ($无头行尸 < 1) {
+                @46 return
+            } @47
+            @48 if ($石化僵尸 < 1) {
+                @49 return
+            } @50
+            @51 DelKillNpc("巨狰魔")
+            @52 DelKillNpc("血爪妖")
+            @53 DelKillNpc("白骨女妖")
+            @54 DelKillNpc("无头战甲魔")
+            @55 DelKillNpc("青面羊魔")
+            @56 DelKillNpc("血幽魂")
+            @57 DelKillNpc("无头行尸")
+            @58 DelKillNpc("石化僵尸")
+            @59 AddExp(440000)
+            @60 AddFame(10)
+            @61 AddNumen(8100)
+            @62 GiveGold(8100)
+            @63 SetTaskVar($神归仙界, 3)
+            @64 SetTaskLog($神归仙界, 3)
+            @65 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @66 return
+        } @67
+    } @68
+}

@@ -1,0 +1,130 @@
+// Migrated from task\活动\试炼蓝怪脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/试炼蓝怪脚本.txt", sha256 = "8b88523317a6d0da3fa1d039eb80f74206b10715023894a9d34d982573eab5bb", bytes = 2468, encoding = "utf-8-sig")]
+script server "task\\活动\\试炼蓝怪脚本.txt" vpath "\\Task\\活动\\试炼蓝怪脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($试炼蓝怪脚本)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 CheckTime("20:00", "21:00", $zd)
+        @8 if ($zd == 1) {
+            @9 call D
+            @10 return
+        } @11
+        @12 CheckTime("12:00", "13:00", $zd)
+        @13 if ($zd == 1) {
+            @14 call D
+            @15 return
+        } @16
+        @17 GetTeamNum($rs)
+        @18 if ($幻翼 == 1) {
+            @19 if ($rs >= 2) {
+                @20 SendMsgToWorld("恭喜『%s』打败幻翼，获得10万经验，队友获得2万经验。")
+                @21 call A
+                @22 return
+            } @23
+            @24 SendMsgToWorld("恭喜『%s』打败幻翼，获得5万经验。")
+            @25 call A
+            @26 return
+        } @27
+        @28 if ($树灵 == 1) {
+            @29 if ($rs >= 2) {
+                @30 SendMsgToWorld("恭喜『%s』打败树灵，获得10万经验，队友获得2万经验。")
+                @31 call A
+                @32 return
+            } @33
+            @34 SendMsgToWorld("恭喜『%s』打败树灵，获得5万经验。")
+            @35 call A
+            @36 return
+        } @37
+    } @39
+    @41 proc A {
+        @42 Random($R, 5)
+        @43 if ($R == 2) {
+            @44 call B
+        } @45
+        @46 GetTeamNum($rs)
+        @47 if ($rs >= 2) {
+            @48 MsgLog("试炼活动", "打败蓝怪，获得10万经验10元神1声望1试炼石")
+            @49 AddExp(80000)
+            @50 AddNumen(10)
+            @51 AddFame(1)
+            @52 AddExpToTeam(20000)
+            @53 SetItemFlag(1)
+            @54 SetItemDate(0)
+            @55 GiveItem("试炼石", 1, 1)
+            @56 return
+        } @57
+        @58 if ($rs <= 1) {
+            @59 MsgLog("试炼活动", "打败蓝怪，获得5万经验10元神1声望1试炼石")
+            @60 AddExp(50000)
+            @61 AddNumen(10)
+            @62 AddFame(1)
+            @63 SetItemFlag(1)
+            @64 SetItemDate(0)
+            @65 GiveItem("试炼石", 1, 1)
+            @66 return
+        } @67
+    } @68
+    @70 proc B {
+        @71 Random($R, 2)
+        @72 if ($R == 1) {
+            @73 SetItemDate(0)
+            @74 GiveItem("五级宝箱钥匙", 1, 1)
+            @75 return
+        } @76
+        @77 if ($R == 2) {
+            @78 SetItemDate(0)
+            @79 GiveItem("六级宝箱钥匙", 1, 1)
+            @80 return
+        } @81
+    } @82
+    @84 proc C {
+        @85 GetTeamNum($rs)
+        @86 if ($rs >= 2) {
+            @87 MsgLog("试炼活动", "打败蓝怪，获得20万经验10元神1声望1试炼石")
+            @88 AddExp(160000)
+            @89 AddNumen(10)
+            @90 AddFame(1)
+            @91 AddExpToTeam(40000)
+            @92 SetItemFlag(1)
+            @93 SetItemDate(0)
+            @94 GiveItem("试炼石", 1, 1)
+            @95 return
+        } @96
+        @97 if ($rs <= 1) {
+            @98 MsgLog("试炼活动", "打败蓝怪，获得10万经验10元神1声望1试炼石")
+            @99 AddExp(100000)
+            @100 AddNumen(10)
+            @101 AddFame(1)
+            @102 SetItemFlag(1)
+            @103 SetItemDate(0)
+            @104 GiveItem("试炼石", 1, 1)
+            @105 return
+        } @106
+    } @107
+    @109 proc D {
+        @110 GetTeamNum($rs)
+        @111 if ($幻翼 == 1) {
+            @112 if ($rs >= 2) {
+                @113 SendMsgToWorld("恭喜『%s』打败幻翼，获得20万经验，队友获得4万经验。")
+                @114 call C
+                @115 return
+            } @116
+            @117 SendMsgToWorld("恭喜『%s』打败幻翼，获得10万经验。")
+            @118 call C
+            @119 return
+        } @120
+        @121 if ($树灵 == 1) {
+            @122 if ($rs >= 2) {
+                @123 SendMsgToWorld("恭喜『%s』打败树灵，获得20万经验，队友获得4万经验。")
+                @124 call C
+                @125 return
+            } @126
+            @127 SendMsgToWorld("恭喜『%s』打败树灵，获得10万经验。")
+            @128 call C
+            @129 return
+        } @130
+    } @131
+}

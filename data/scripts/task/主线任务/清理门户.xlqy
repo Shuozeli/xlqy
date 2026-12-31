@@ -1,0 +1,62 @@
+// Migrated from task\主线任务\清理门户.txt
+#[source(path = "Usr/GameServer/Task/主线任务/清理门户.txt", sha256 = "0927f7888e0e81813f568e235369c1fa9bd4ea2c7bc629e70bdfce6ae1b2e2ca", bytes = 1075, encoding = "utf-8-sig")]
+script server "task\\主线任务\\清理门户.txt" vpath "\\Task\\主线任务\\清理门户.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($魔途献艺)
+        @7 GetTaskLog($清理门户)
+        @8 if ($魔途献艺 <= 3) {
+            @9 return
+        } @10
+        @11 if ($清理门户 == 0) {
+            @12 SetTaskVar($清理门户, 2)
+            @13 SetTaskLog($清理门户, 1)
+            @14 return
+        } @15
+        @16 if ($清理门户 == 1) {
+            @17 GetKillNum($马贼)
+            @18 if ($马贼 <= 13) {
+                @19 return
+            } @20
+            @21 if ($马贼 >= 14) {
+                @22 SetTaskVar($清理门户, 3)
+                @23 SetTaskLog($清理门户, 2)
+                @24 return
+            } @25
+            @26 return
+        } @27
+        @28 if ($清理门户 == 2) {
+            @29 GetKillNum($赤魔侯)
+            @30 if ($赤魔侯 < 1) {
+                @31 return
+            } @32
+            @33 if ($赤魔侯 >= 1) {
+                @34 GiveItem("赤魔牙", 1)
+                @35 SetTaskVar($清理门户, 4)
+                @36 SetTaskLog($清理门户, 3)
+                @37 return
+            } @38
+            @39 return
+        } @40
+        @41 if ($清理门户 == 3) {
+            @42 GetItem("赤魔牙", 1, $cmy)
+            @43 if ($cmy < 1) {
+                @44 SendMsgToSpc("缺少赤魔牙")
+                @45 return
+            } @46
+            @47 if ($cmy >= 1) {
+                @48 DelKillNpc("马贼")
+                @49 DelKillNpc("赤魔侯")
+                @50 TakeItem("赤魔牙", 1)
+                @51 SetTaskVar($清理门户, 5)
+                @52 SetTaskLog($清理门户, 4)
+                @53 SetTaskVar($兴风作浪, 1)
+                @54 return
+            } @55
+            @56 return
+        } @57
+    } @58
+}

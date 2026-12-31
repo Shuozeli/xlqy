@@ -1,0 +1,24 @@
+// Migrated from task\情侣任务\重置变量.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/重置变量.txt", sha256 = "65c4ce2516ff9dc9680206da856cad1a928e8c5aa7b6e022e860bda8c0094130", bytes = 499, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\重置变量.txt" vpath "\\Task\\情侣任务\\重置变量.txt" {
+    @1 proc Main {
+        @2 GetPartner($情侣)
+        @3 GetTaskLog($【结缘篇】结为情侣)
+        @4 GetTaskLog($【结缘篇】忘情之花)
+        @6 if ($情侣 == 0) {
+            @7 if ($【结缘篇】结为情侣 == 5) {
+                @9 DeleTaskLog($【结缘篇】结为情侣)
+                @10 SetTaskVar($结为情侣, 0)
+                @11 SetTaskVar($愿意, 0)
+                @12 SetTaskVar($准备抽签, 0)
+                @14 return
+            } @15
+            @17 return
+        } @18
+        @20 if ($【结缘篇】忘情之花 == 3) {
+            @22 DeleTaskLog($【结缘篇】忘情之花)
+            @23 SetTaskVar($【结缘篇】忘情之花, 0)
+            @25 return
+        } @26
+    } @28
+}

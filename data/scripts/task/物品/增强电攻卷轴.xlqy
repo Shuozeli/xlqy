@@ -1,0 +1,28 @@
+// Migrated from task\物品\增强电攻卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/增强电攻卷轴.txt", sha256 = "936af80f8b2348f316531650c590aaae77d34daf4f9db6b8210b65decc791e78", bytes = 483, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("增强电攻卷轴") id "task\\物品\\增强电攻卷轴.txt" vpath "\\Task\\物品\\增强电攻卷轴.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K > 8) {
+            @12 SendMsgToSpc("生活技能栏物品不能使用该卷轴。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @18 GetItemAppe($B, 8192)
+        @19 if ($B == 1) {
+            @20 SendMsgToSpc("生活技能栏物品已经有电元素攻击属性。")
+            @21 UseItem(0)
+            @22 return
+        } @23
+        @25 AddItemAppe(8192)
+        @26 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @27 UseItem(1)
+    } @28
+}

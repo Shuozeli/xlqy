@@ -1,0 +1,29 @@
+// Migrated from task\物品\打扫工具.txt
+#[source(path = "Usr/GameServer/Task/物品/打扫工具.txt", sha256 = "1aa5e3fd2d774b41bce55781cce725913c453231c591f1e65e9ce6443c78b016", bytes = 481, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("打扫工具") id "task\\物品\\打扫工具.txt" vpath "\\Task\\物品\\打扫工具.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 GetTaskLog($天道酬勤)
+        @4 if ($天道酬勤 == 7) {
+            @5 GetNpcNum("粮仓管理员", $s)
+            @6 if ($s < 1) {
+                @7 SendMsgToSpc("您身边没有粮仓")
+                @8 return
+            } @9
+            @10 SetTaskLog($天道酬勤, 8)
+            @11 GiveItem("打扫工具", 1)
+            @12 return
+        } @13
+        @14 if ($天道酬勤 == 10) {
+            @15 GetNpcNum("酒库管理员", $s)
+            @16 if ($s < 1) {
+                @17 SendMsgToSpc("您身边没有酒库")
+                @18 return
+            } @19
+            @20 SetTaskLog($天道酬勤, 11)
+            @21 GiveItem("打扫工具", 1)
+            @22 return
+        } @23
+    } @24
+}

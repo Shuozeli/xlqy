@@ -1,0 +1,79 @@
+// Migrated from task\特殊道具\土地卷轴华中.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/土地卷轴华中.txt", sha256 = "c7bbe2fbfdcf7a9103890e784b8b864be0fa82983678b47570f1c848c6ecf16f", bytes = 1478, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("土地卷轴华中") id "task\\特殊道具\\土地卷轴华中.txt" vpath "\\Task\\特殊道具\\土地卷轴华中.txt" {
+    @1 proc Main {
+        @3 GetItem("土地卷轴", 1, $tmp)
+        @4 if ($tmp < 1) {
+            @5 SendMsgToSpc("没有土地卷轴")
+            @6 return
+        } @7
+        @9 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @10 GetTaskVar($Name)
+        @12 if ($Name == 1) {
+            @13 LoadMap("\\map\\华中\\江陵府.map")
+            @14 Stand(26928, 17140, 2)
+            @16 return
+        } @17
+        @19 if ($Name == 2) {
+            @20 LoadMap("\\map\\华中\\武陵源.map")
+            @21 Stand(25249, 4433, 1)
+            @22 return
+        } @23
+        @25 if ($Name == 3) {
+            @26 LoadMap("\\map\\华中\\巫山.map")
+            @27 Stand(24996, 18943, 3)
+            @29 return
+        } @30
+        @32 if ($Name == 4) {
+            @33 LoadMap("\\map\\华中\\巫山秘道.map")
+            @34 Stand(1297, 781, 7)
+            @35 return
+        } @36
+        @38 if ($Name == 5) {
+            @39 LoadMap("\\map\\华中\\武当山.map")
+            @40 Stand(2611, 18968, 5)
+            @41 return
+        } @42
+        @44 if ($Name == 6) {
+            @45 LoadMap("\\map\\华中\\武当山洞.map")
+            @46 Stand(1491, 597, 7)
+            @48 return
+        } @49
+        @51 if ($Name == 7) {
+            @52 LoadMap("\\map\\华中\\衡山.map")
+            @53 Stand(22795, 18939, 3)
+            @55 return
+        } @56
+        @58 if ($Name == 8) {
+            @59 LoadMap("\\map\\华中\\衡山山洞.map")
+            @60 Stand(814, 7480, 7)
+            @61 return
+        } @62
+        @64 if ($Name == 9) {
+            @65 LoadMap("\\map\\华中\\桐柏山.map")
+            @66 Stand(335, 18861, 5)
+            @68 return
+        } @69
+        @71 if ($Name == 10) {
+            @72 LoadMap("\\map\\华中\\桐柏山秘道.map")
+            @73 Stand(806, 628, 7)
+            @74 return
+        } @75
+        @77 if ($Name == 11) {
+            @78 LoadMap("\\map\\华中\\洞庭湖.map")
+            @79 Stand(311, 18999, 5)
+            @81 return
+        } @82
+        @84 if ($Name == 12) {
+            @85 LoadMap("\\map\\华中\\洞庭湖底.map")
+            @86 Stand(23973, 18566, 3)
+            @87 return
+        } @88
+        @90 if ($Name == 13) {
+            @91 LoadMap("\\map\\华中\\桐柏山秘道二层.map")
+            @92 Stand(18078, 5679, 7)
+            @94 return
+        } @95
+    } @97
+}

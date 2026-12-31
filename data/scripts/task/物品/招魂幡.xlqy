@@ -1,0 +1,32 @@
+// Migrated from task\物品\招魂幡.txt
+#[source(path = "Usr/GameServer/Task/物品/招魂幡.txt", sha256 = "01958b222938989a2d4952ad4e93dc67629f55a78818cab14cda1fc4ad8413a2", bytes = 490, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("招魂幡") id "task\\物品\\招魂幡.txt" vpath "\\Task\\物品\\招魂幡.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk != 1) {
+            @4 SendMsgToSpc("不能在城镇或者特殊地图里面使用此物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetTaskLog($孝感动天)
+        @9 if ($孝感动天 == 36) {
+            @10 UseItem(1)
+            @11 AddNpc("黑白无常")
+            @12 SetKillNpc("黑白无常", 0)
+            @13 SetTaskLog($孝感动天, 37)
+            @14 return
+        } @15
+        @16 if ($孝感动天 == 37) {
+            @17 GetItem("刘彦昌魂魄", 1, $hp)
+            @18 if ($hp >= 1) {
+                @19 return
+            } @20
+            @21 UseItem(1)
+            @22 DeleteNpc("黑白无常")
+            @23 AddNpc("黑白无常")
+            @24 return
+        } @25
+        @26 UseItem(0)
+    } @27
+}

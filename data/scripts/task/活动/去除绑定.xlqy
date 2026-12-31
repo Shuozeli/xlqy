@@ -1,0 +1,16 @@
+// Migrated from task\活动\去除绑定.txt
+#[source(path = "Usr/GameServer/Task/活动/去除绑定.txt", sha256 = "9e3f59e1061235cc50d31fb1666dcc79af006c6a867fc19ead8f1ae32c348846", bytes = 332, encoding = "utf-8-sig")]
+script server "task\\活动\\去除绑定.txt" vpath "\\Task\\活动\\去除绑定.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($去除绑定)
+        @3 GetItem("神器碎片", 1, $sqsp)
+        @4 if ($sqsp >= 1) {
+            @5 SendMsgToSpc("已经帮您去除了神器碎片的认主.")
+            @6 MsgLog("帮派比武", "去除神器碎片奖励的绑定.")
+            @7 TakeItem("神器碎片", 1)
+            @8 GiveItem("神器碎片", 1)
+            @9 return
+        } @10
+        @11 SendMsgToSpc("你身上没有神器碎片")
+    } @12
+}

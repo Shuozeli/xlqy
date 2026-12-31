@@ -1,0 +1,24 @@
+// Migrated from task\活动\兑换牛眼泪.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换牛眼泪.txt", sha256 = "0e31f0184f758bc8e5849bd198da0ccd8e70cd536532d71ea7ced984c353096f", bytes = 378, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换牛眼泪.txt" vpath "\\Task\\活动\\兑换牛眼泪.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($兑换牛眼泪)
+        @3 DayOfWeek($D)
+        @4 if ($D == 1) {
+            @5 GetTaskValue("Day", "循环", $Tmp)
+            @6 if ($Tmp < 1) {
+                @7 SetItemDate(1)
+                @8 AddTaskValue("Day", "循环", 1)
+                @9 GiveItem("牛眼泪", 1, 1)
+                @10 return
+            } @11
+        } @12
+        @14 GetItem("仙侣结", 24, $xlj)
+        @15 if ($xlj < 24) {
+            @16 SendMsgToSpc("您仙侣结不够！")
+            @17 return
+        } @18
+        @19 TakeItem("仙侣结", 24)
+        @20 GiveItem("牛眼泪", 1, 1)
+    } @22
+}

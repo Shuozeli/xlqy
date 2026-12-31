@@ -1,0 +1,7 @@
+// Migrated from task\结婚\给结婚物品.txt
+#[source(path = "Usr/GameServer/Task/结婚/给结婚物品.txt", sha256 = "304ad54818e9764a08cfc8870b339d72de7ab58ddff7db9acadb1f1ba6fcf164", bytes = 45, encoding = "utf-8-sig")]
+script server "task\\结婚\\给结婚物品.txt" vpath "\\Task\\结婚\\给结婚物品.txt" {
+    @1 proc Main {
+        @2 GiveItem("拜天地", 1, 1)
+    } @3
+}

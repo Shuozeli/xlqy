@@ -1,0 +1,136 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\礼花奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/礼花奖励.txt", sha256 = "1f283d14a26126c0d856b0b7289b968de09fa3272d726901868dd084544a6d46", bytes = 2723, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\礼花奖励.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\礼花奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $TS)
+        @3 if ($TS == 0) {
+            @4 SendMsgToSpc("活动时间还没开始或已经结束")
+            @5 return
+        } @6
+        @7 GetTaskLog($鞭炮辞旧岁)
+        @8 if ($鞭炮辞旧岁 == 0) {
+            @9 SetTaskLog($鞭炮辞旧岁, 15)
+            @10 return
+        } @11
+        @13 if ($鞭炮辞旧岁 == 15) {
+            @14 SetTaskLog($鞭炮辞旧岁, 16)
+            @15 return
+        } @16
+        @18 if ($鞭炮辞旧岁 == 16) {
+            @19 GetItem("铝粉", 15, $lf)
+            @20 if ($lf >= 15) {
+                @21 SetTaskLog($鞭炮辞旧岁, 17)
+                @22 TakeItem("铝粉", 15)
+                @23 return
+            } @24
+            @25 if ($lf < 15) {
+                @26 SendMsgToSpc("铝粉不够！")
+                @27 return
+            } @28
+            @29 return
+        } @30
+        @32 if ($鞭炮辞旧岁 == 17) {
+            @33 SetTaskLog($鞭炮辞旧岁, 18)
+            @34 return
+        } @35
+        @37 if ($鞭炮辞旧岁 == 18) {
+            @38 GetItem("硫磺", 15, $lh)
+            @39 if ($lh >= 15) {
+                @40 GetItem("硝石", 15, $xs)
+                @41 if ($xs >= 15) {
+                    @42 SetTaskLog($鞭炮辞旧岁, 19)
+                    @43 TakeItem("硫磺", 15)
+                    @44 TakeItem("硝石", 15)
+                    @45 return
+                } @46
+                @47 SendMsgToSpc("硝石不够！")
+                @48 return
+            } @49
+            @50 SendMsgToSpc("硫磺不够！")
+            @51 return
+        } @52
+        @54 if ($鞭炮辞旧岁 == 19) {
+            @55 SetTaskLog($鞭炮辞旧岁, 20)
+            @56 return
+        } @57
+        @59 if ($鞭炮辞旧岁 == 20) {
+            @60 GetItem("鞭炮用纸", 1, $lf)
+            @61 if ($lf >= 1) {
+                @62 SetTaskLog($鞭炮辞旧岁, 21)
+                @63 TakeItem("鞭炮用纸", 1)
+                @64 return
+            } @65
+            @66 SendMsgToSpc("鞭炮用纸不够！")
+            @67 return
+        } @68
+        @70 if ($鞭炮辞旧岁 == 21) {
+            @71 SetTaskLog($鞭炮辞旧岁, 22)
+            @72 return
+        } @73
+        @76 if ($鞭炮辞旧岁 == 22) {
+            @77 GiveItem("麻茎", 1)
+            @78 SetTaskLog($鞭炮辞旧岁, 23)
+            @79 return
+        } @80
+        @83 if ($鞭炮辞旧岁 == 23) {
+            @84 GetItem("麻茎", 1, $mj)
+            @85 if ($mj >= 1) {
+                @86 SetTaskLog($鞭炮辞旧岁, 24)
+                @87 TakeItem("麻茎", 1)
+                @88 return
+            } @89
+            @90 SendMsgToSpc("麻茎不够！")
+            @91 return
+        } @92
+        @94 if ($鞭炮辞旧岁 == 24) {
+            @95 SetTaskLog($鞭炮辞旧岁, 25)
+            @96 return
+        } @97
+        @99 if ($鞭炮辞旧岁 == 25) {
+            @100 GetItem("桂花酒", 15, $hj)
+            @101 if ($hj >= 15) {
+                @102 GetItem("辣子鸡丁", 10, $lr)
+                @103 if ($lr >= 10) {
+                    @104 SetTaskLog($鞭炮辞旧岁, 26)
+                    @105 TakeItem("桂花酒", 15)
+                    @106 TakeItem("辣子鸡丁", 10)
+                    @107 return
+                } @108
+                @109 SendMsgToSpc("辣子鸡丁不够！")
+                @110 return
+            } @111
+            @112 SendMsgToSpc("桂花酒不够！")
+            @113 return
+        } @114
+        @116 if ($鞭炮辞旧岁 == 26) {
+            @117 SetTaskLog($鞭炮辞旧岁, 27)
+            @118 return
+        } @119
+        @121 if ($鞭炮辞旧岁 == 27) {
+            @122 GetTeamLevel($队友等级)
+            @123 if ($队友等级 >= 40) {
+                @124 GetTeamFame($tf)
+                @125 if ($tf >= 120) {
+                    @126 SetTaskLog($鞭炮辞旧岁, 28)
+                    @127 return
+                } @128
+                @129 SendMsgToSpc("队友声望不够120！")
+                @130 return
+            } @131
+            @132 SendMsgToSpc("你找的人不符合要求！")
+            @133 return
+        } @134
+        @136 if ($鞭炮辞旧岁 == 28) {
+            @137 GetItem("仙侣结", 1, $xlj)
+            @138 if ($xlj < 1) {
+                @139 SendMsgToSpc("你没有仙侣结！")
+                @140 return
+            } @141
+            @142 DelTaskLog($礼花奖励)
+            @143 TakeItem("仙侣结", 1)
+            @144 GiveItem("特制礼花", 10)
+            @145 DeleTaskLog($鞭炮辞旧岁)
+            @146 return
+        } @147
+    } @149
+}

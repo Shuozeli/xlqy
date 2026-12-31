@@ -1,0 +1,36 @@
+// Migrated from task\主线任务\千里江陵.txt
+#[source(path = "Usr/GameServer/Task/主线任务/千里江陵.txt", sha256 = "284b0d998e416a937aedd13eee5ad8249ef8f76826f7e2bc54dc623f1a580a41", bytes = 718, encoding = "utf-8-sig")]
+script server "task\\主线任务\\千里江陵.txt" vpath "\\Task\\主线任务\\千里江陵.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($千里江陵)
+        @4 if ($千里江陵 == 0) {
+            @5 GetItem("封印的元神", 1, "$fyys")
+            @6 if ($fyys >= 1) {
+                @7 TakeItem("封印的元神", 1)
+                @8 GiveItem("内昭千金方", 1)
+                @9 SetTaskLog($千里江陵, 1)
+                @10 SetTaskVar($千里江陵, 1)
+                @11 return
+            } @12
+            @13 if ($fyys < 1) {
+                @14 GiveItem("内昭千金方", 1)
+                @15 SetTaskLog($千里江陵, 1)
+                @16 SetTaskVar($千里江陵, 1)
+                @17 return
+            } @18
+            @19 return
+        } @20
+        @22 if ($千里江陵 == 1) {
+            @23 GetItem("内昭千金方", 1, $tmp)
+            @24 if ($tmp < 1) {
+                @25 return
+            } @26
+            @27 TakeItem("内昭千金方", 1)
+            @28 SetTaskLog($千里江陵, 2)
+            @29 SetTaskVar($千里江陵, 2)
+            @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @32 run_script("\\Talk\\江陵府\\华大官人.txt", target = "talk\\江陵府\\华大官人.txt", resolution = "resolved")
+            @33 return
+        } @34
+    } @35
+}

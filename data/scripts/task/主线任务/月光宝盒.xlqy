@@ -1,0 +1,49 @@
+// Migrated from task\主线任务\月光宝盒.txt
+#[source(path = "Usr/GameServer/Task/主线任务/月光宝盒.txt", sha256 = "e3550f4556ac75e6b20d3fb06b0272239478617e921552e848b48d1b2c0a281e", bytes = 917, encoding = "utf-8-sig")]
+script server "task\\主线任务\\月光宝盒.txt" vpath "\\Task\\主线任务\\月光宝盒.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($月光宝盒)
+        @3 if ($月光宝盒 == 0) {
+            @4 SetKillNum($守月火蟾精, 0)
+            @5 SetKillNum($守月毒蟾蜍, 0)
+            @6 SetKillNum($守月蓝毒蛙, 0)
+            @7 SetKillNum($守月绿毒蛙, 0)
+            @8 SetTaskLog($月光宝盒, 1)
+            @9 SetTaskVar($月光宝盒, 3)
+            @10 return
+        } @11
+        @13 if ($月光宝盒 == 1) {
+            @14 GetKillNum($守月火蟾精)
+            @15 if ($守月火蟾精 < 1) {
+                @16 return
+            } @17
+            @18 GetKillNum($守月毒蟾蜍)
+            @19 if ($守月毒蟾蜍 < 1) {
+                @20 return
+            } @21
+            @22 GetKillNum($守月蓝毒蛙)
+            @23 if ($守月蓝毒蛙 < 1) {
+                @24 return
+            } @25
+            @26 GetKillNum($守月绿毒蛙)
+            @27 if ($守月绿毒蛙 < 1) {
+                @28 return
+            } @29
+            @30 GiveItem("月之宝盒", 1)
+            @31 SetTaskVar($月光宝盒, 4)
+            @32 SetTaskLog($月光宝盒, 2)
+            @33 AddEffect("\\Skill\\效果\\任务\\006.txt")
+            @34 return
+        } @35
+        @37 if ($月光宝盒 == 2) {
+            @38 GetItem("月之宝盒", 1, $tmp)
+            @39 if ($tmp < 1) {
+                @40 return
+            } @41
+            @42 TakeItem("月之宝盒", 1)
+            @43 SetTaskVar($月光宝盒, 5)
+            @44 SetTaskLog($月光宝盒, 3)
+            @45 return
+        } @46
+    } @47
+}

@@ -1,0 +1,77 @@
+// Migrated from task\活动\删除\圣诞\元神果奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/圣诞/元神果奖励.txt", sha256 = "7a4ce5b87b5ec97bffb198e38652c8e198d676b0b4d18422db82636f475d23d0", bytes = 1516, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\圣诞\\元神果奖励.txt" vpath "\\Task\\活动\\删除\\圣诞\\元神果奖励.txt" {
+    @1 proc Main {
+        @2 return
+    } @3
+    @5 proc jyg {
+        @7 GetLevel($L)
+        @8 if ($L < 30) {
+            @9 SendMsgToSpc("您的等级不足30级")
+            @10 return
+        } @11
+        @13 GetTaskValue("Day", "圣诞兑换", $tmp)
+        @14 if ($tmp >= 100) {
+            @15 SendMsgToSpc("您已经参与100次兑换了！")
+            @16 return
+        } @17
+        @19 GetNpcNum("圣诞老人", $jfs)
+        @20 if ($jfs < 1) {
+            @21 return
+        } @22
+        @24 GetItem("元神果", 1, $lf)
+        @25 if ($lf < 1) {
+            @26 SendMsgToSpc("您身上没有元神果！")
+            @27 return
+        } @28
+        @30 DelTaskLog($元神果奖励)
+        @31 TakeItem("元神果", 1)
+        @32 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @33 AddTaskValue("Day", "圣诞兑换", 1)
+        @35 Random($R, 600)
+        @36 if ($R == 10) {
+            @37 SendMsgToWorld("恭喜『%s』兑换元神果，获得10万元神")
+            @38 AddNumen(100000)
+            @39 MsgLog("兑换元神果", "10万元神")
+            @40 return
+        } @41
+        @43 Random($R, 500)
+        @44 if ($R == 11) {
+            @45 SendMsgToWorld("恭喜『%s』兑换元神果，获得5万元神")
+            @46 AddNumen(50000)
+            @47 MsgLog("兑换元神果", "5万元神")
+            @48 return
+        } @49
+        @51 Random($R, 200)
+        @52 if ($R == 13) {
+            @53 SendMsgToWorld("恭喜『%s』兑换元神果，获得3万元神奖励")
+            @54 AddNumen(30000)
+            @55 MsgLog("兑换元神果", "3万元神")
+            @56 return
+        } @57
+        @59 Random($R, 80)
+        @60 if ($R == 13) {
+            @61 SendMsgToWorld("恭喜『%s』兑换元神果，获得1万元神奖励")
+            @62 AddNumen(10000)
+            @63 MsgLog("兑换元神果", "1万元神")
+            @64 return
+        } @65
+        @67 Random($R, 10)
+        @68 if ($R == 3) {
+            @69 AddNumen(3000)
+            @70 MsgLog("兑换元神果", "3000元神")
+            @71 return
+        } @72
+        @74 Random($R, 5)
+        @75 if ($R == 2) {
+            @76 AddNumen(1000)
+            @77 return
+        } @78
+        @80 Random($R, 3)
+        @81 if ($R == 2) {
+            @82 AddNumen(300)
+            @83 return
+        } @84
+        @86 AddNumen(100)
+    } @88
+}

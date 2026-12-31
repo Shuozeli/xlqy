@@ -1,0 +1,200 @@
+// Migrated from task\活动\个人比武奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/个人比武奖励.txt", sha256 = "a9e11c76223d4f1c6153a90e98b49ff41edf2fa7af57eb4758a510c17214a785", bytes = 5126, encoding = "utf-8-sig")]
+script server "task\\活动\\个人比武奖励.txt" vpath "\\Task\\活动\\个人比武奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($个人比武奖励)
+        @4 CheckTime("19:00", "20:00", $t)
+        @5 if ($t != 1) {
+            @6 SendMsgToSpc("活动没有进行中，无法获得奖励")
+            @7 return
+        } @8
+        @9 DayOfWeek($D)
+        @10 if ($D < 5) {
+            @11 call PT
+            @12 return
+        } @13
+        @14 call TS
+    } @15
+    @17 proc TS {
+        @18 GetLevel($L)
+        @19 if ($L < 30) {
+            @20 SendMsgToSpc("您的等级无法获得奖励")
+            @21 return
+        } @22
+        @23 if ($L < 60) {
+            @24 GetPlayerNum("小比武场", $Num, 30, 59)
+            @25 if ($Num > 1) {
+                @26 SendMsgToSpc("您还没有获胜，比武场中尚有其他人。")
+                @27 return
+            } @28
+            @29 if ($30级奖励 == 2) {
+                @30 SendMsgToSpc("您已经领取奖励")
+                @31 return
+            } @32
+            @33 if ($30级奖励 == 1) {
+                @34 let $30级奖励 = 2
+                @35 MsgLog("个人比武", "获得30级周末优胜奖励")
+                @36 AddExp("800000")
+                @37 AddFame(5)
+                @38 GiveItem("强化幸运符", 1, 1)
+                @39 GiveItem("强化灵符", 1, 1)
+                @40 SendMsgToWorld("恭喜『%s』成为本次30级至59级组的个人比武大赛的获胜者，并获得优胜奖励")
+                @41 SendMsgToWorld("今天的30级至59级组个人比武大赛已经结束")
+                @42 return
+            } @43
+            @44 if ($30级奖励 == 3) {
+                @45 SendMsgToSpc("活动开始时人数不足，此次30级至59级个人比武大赛取消；")
+                @46 return
+            } @47
+            @49 return
+        } @50
+        @51 if ($L < 90) {
+            @52 GetPlayerNum("小比武场", $Num, 60, 89)
+            @53 if ($Num > 1) {
+                @54 SendMsgToSpc("您还没有获胜，比武场中尚有其他人。")
+                @55 return
+            } @56
+            @57 if ($60级奖励 == 2) {
+                @58 SendMsgToSpc("您已经领取奖励")
+                @59 return
+            } @60
+            @61 if ($60级奖励 == 1) {
+                @62 let $60级奖励 = 2
+                @63 MsgLog("个人比武", "获得60级周末优胜奖励")
+                @64 AddExp("1000000")
+                @65 AddFame(10)
+                @66 GiveItem("强化幸运符", 2, 1)
+                @67 GiveItem("强化灵符", 2, 1)
+                @68 SendMsgToWorld("恭喜『%s』成为本次60级至89级个人比武大赛的获胜者，并获得优胜奖励")
+                @69 SendMsgToWorld("今天的60级至89级个人比武大赛已经结束")
+                @70 return
+            } @71
+            @72 if ($60级奖励 == 3) {
+                @73 SendMsgToSpc("活动开始时人数不足，此次60级至89级个人比武大赛取消；")
+                @74 return
+            } @75
+            @77 return
+        } @78
+        @80 if ($L <= 120) {
+            @81 GetPlayerNum("小比武场", $Num, 90, 120)
+            @82 if ($Num > 1) {
+                @83 SendMsgToSpc("您还没有获胜，比武场中尚有其他人。")
+                @84 return
+            } @85
+            @86 if ($90级奖励 == 2) {
+                @87 SendMsgToSpc("您已经领取奖励")
+                @88 return
+            } @89
+            @90 if ($90级奖励 == 1) {
+                @91 let $90级奖励 = 2
+                @92 MsgLog("个人比武", "获得90级周末优胜奖励")
+                @93 AddExp("1300000")
+                @94 AddFame(15)
+                @95 GiveItem("强化幸运符", 5, 1)
+                @96 GiveItem("强化灵符", 5, 1)
+                @97 SendMsgToWorld("恭喜『%s』成为本次90级至120级个人比武大赛的获胜者，并获得优胜奖励")
+                @98 SendMsgToWorld("今天的90级至120级个人比武大赛已经结束")
+                @99 return
+            } @100
+            @101 if ($90级奖励 == 3) {
+                @102 SendMsgToSpc("活动开始时人数不足，此次90级至120级个人比武大赛取消；")
+                @103 return
+            } @104
+            @106 return
+        } @107
+    } @110
+    @112 proc PT {
+        @113 GetLevel($L)
+        @114 if ($L < 30) {
+            @115 SendMsgToSpc("您的等级无法获得奖励")
+            @116 return
+        } @117
+        @118 if ($L < 60) {
+            @119 GetPlayerNum("小比武场", $Num, 30, 59)
+            @120 if ($Num > 1) {
+                @121 SendMsgToSpc("您还没有获胜，比武场中尚有其他人。")
+                @122 return
+            } @123
+            @124 if ($30级奖励 == 2) {
+                @125 SendMsgToSpc("您已经领取奖励")
+                @126 return
+            } @127
+            @128 if ($30级奖励 == 1) {
+                @129 let $30级奖励 = 2
+                @130 MsgLog("个人比武", "获得30级优胜奖励")
+                @131 AddExp("500000")
+                @132 SendMsgToWorld("恭喜『%s』成为本次30级至59级组的个人比武大赛的获胜者，并获得优胜奖励")
+                @133 SendMsgToWorld("今天的30级至59级组个人比武大赛已经结束")
+                @134 call JC
+                @135 return
+            } @136
+            @137 if ($30级奖励 == 3) {
+                @138 SendMsgToSpc("活动开始时人数不足，此次30级至59级个人比武大赛取消；")
+                @139 return
+            } @140
+            @142 return
+        } @143
+        @144 if ($L < 90) {
+            @145 GetPlayerNum("小比武场", $Num, 60, 89)
+            @146 if ($Num > 1) {
+                @147 SendMsgToSpc("您还没有获胜，比武场中尚有其他人。")
+                @148 return
+            } @149
+            @150 if ($60级奖励 == 2) {
+                @151 SendMsgToSpc("您已经领取奖励")
+                @152 return
+            } @153
+            @154 if ($60级奖励 == 1) {
+                @155 let $60级奖励 = 2
+                @156 MsgLog("个人比武", "获得60级优胜奖励")
+                @157 AddExp("800000")
+                @158 SendMsgToWorld("恭喜『%s』成为本次60级至89级个人比武大赛的获胜者，并获得优胜奖励")
+                @159 SendMsgToWorld("今天的60级至89级个人比武大赛已经结束")
+                @160 call JC
+                @161 return
+            } @162
+            @163 if ($60级奖励 == 3) {
+                @164 SendMsgToSpc("活动开始时人数不足，此次60级至89级个人比武大赛取消；")
+                @165 return
+            } @166
+            @168 return
+        } @169
+        @171 if ($L <= 120) {
+            @172 GetPlayerNum("小比武场", $Num, 90, 120)
+            @173 if ($Num > 1) {
+                @174 SendMsgToSpc("您还没有获胜，比武场中尚有其他人。")
+                @175 return
+            } @176
+            @177 if ($90级奖励 == 2) {
+                @178 SendMsgToSpc("您已经领取奖励")
+                @179 return
+            } @180
+            @181 if ($90级奖励 == 1) {
+                @182 let $90级奖励 = 2
+                @183 MsgLog("个人比武", "获得90级优胜奖励")
+                @184 AddExp("1000000")
+                @185 SendMsgToWorld("恭喜『%s』成为本次90级至120级个人比武大赛的获胜者，并获得优胜奖励")
+                @186 SendMsgToWorld("今天的90级至120级个人比武大赛已经结束")
+                @187 call JC
+                @188 return
+            } @189
+            @190 if ($90级奖励 == 3) {
+                @191 SendMsgToSpc("活动开始时人数不足，此次90级至120级个人比武大赛取消；")
+                @192 return
+            } @193
+            @195 return
+        } @196
+    } @199
+    @203 proc JC {
+        @204 if ($90级奖励 < 2) {
+            @205 return
+        } @206
+        @207 if ($60级奖励 < 2) {
+            @208 return
+        } @209
+        @210 if ($30级奖励 < 2) {
+            @211 return
+        } @212
+        @213 SetMapPk("小比武场", 0)
+    } @214
+}

@@ -1,0 +1,59 @@
+// Migrated from task\活动\删除\名人堂\情侣名人堂.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/名人堂/情侣名人堂.txt", sha256 = "42d23e3c246796f183e1f6dd75f7dc044c55689fd0ebdef42079d047392a3d58", bytes = 1254, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\名人堂\\情侣名人堂.txt" vpath "\\Task\\活动\\删除\\名人堂\\情侣名人堂.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2099-12-31", $tmp)
+        @3 if ($tmp >= 0) {
+            @4 SendMsgToSpc("活动已经结束。")
+            @5 return
+            @6 return
+        } @7
+        @8 DelTaskLog($情侣名人堂)
+        @9 GetNpcNum("姜子牙", $N)
+        @10 if ($N == 0) {
+            @11 SendMsgToSpc("周围没有姜子牙")
+            @12 return
+        } @13
+        @14 GetTeamPartner($队友情侣)
+        @15 if ($队友情侣 != 1) {
+            @16 SendMsgToSpc("请与你的情侣组队")
+            @17 return
+        } @18
+        @19 GetFavor($好感)
+        @20 if ($好感 < 30000) {
+            @21 SendMsgToSpc("你的好感不够3万")
+            @22 return
+        } @23
+        @24 GetTeamFavor($好友好感)
+        @25 if ($好友好感 < 30000) {
+            @26 SendMsgToSpc("你队友的好感不够3万")
+            @27 return
+        } @28
+        @29 GetItem("奇缘锁", 1, $奇缘锁)
+        @30 if ($奇缘锁 < 1) {
+            @31 SendMsgToSpc("你身上并没有奇缘锁")
+            @32 return
+        } @33
+        @34 GetGold($G)
+        @35 if ($G < 10) {
+            @36 SendMsgToSpc("你身上仙币不够")
+            @37 return
+        } @38
+        @39 GetNumen($N)
+        @40 if ($N < 2) {
+            @41 SendMsgToSpc("你的元神不够")
+            @42 return
+        } @43
+        @44 TakeItem("奇缘锁", 1)
+        @45 TakeGold(10)
+        @46 AddNumen(-2)
+        @47 Random($变量, 1000)
+        @48 if ($变量 == 200) {
+            @49 SendMsgToWorld("恭喜『%s』与情侣获得情侣名人堂提名")
+            @50 MsgLog("情侣名人堂活动")
+            @51 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @52 return
+        } @53
+        @54 SendMsgToSpc("很遗憾，这次你未能进入名人堂。没关系，你随时都可以再次参与名人堂活动！")
+    } @55
+}

@@ -1,0 +1,121 @@
+// Migrated from task\物品\粽子.txt
+#[source(path = "Usr/GameServer/Task/物品/粽子.txt", sha256 = "e15798ee0b10506e02b17148f960d1d9b3da98f923288487c8724d3baf850494", bytes = 2930, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("粽子") id "task\\物品\\粽子.txt" vpath "\\Task\\物品\\粽子.txt" {
+    @1 proc Main {
+        @3 UseItem(1)
+        @4 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @5 AddExp(10000)
+        @6 Random($r, 11)
+        @7 if ($r == 1) {
+            @8 GetFlagTime(0, $time)
+            @9 if ($time > 0) {
+                @10 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @11 return
+            } @12
+            @13 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍经验奖励。")
+            @14 AddFlagTime(0, 1200)
+            @15 return
+        } @16
+        @17 if ($r == 2) {
+            @18 GetFlagTime(1, $time)
+            @19 if ($time > 0) {
+                @20 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @21 return
+            } @22
+            @23 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍元神奖励。")
+            @24 AddFlagTime(1, 1200)
+            @25 return
+        } @26
+        @27 if ($r == 3) {
+            @28 GetFlagTime(2, $time)
+            @29 if ($time > 0) {
+                @30 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @31 return
+            } @32
+            @33 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时挂机经验奖励。")
+            @34 AddFlagTime(2, 1200)
+            @35 return
+        } @36
+        @37 if ($r == 4) {
+            @38 GetFlagTime(3, $time)
+            @39 if ($time > 0) {
+                @40 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @41 return
+            } @42
+            @43 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时挂机元神奖励。")
+            @44 AddFlagTime(3, 1200)
+            @45 return
+        } @46
+        @49 if ($r == 5) {
+            @50 GetFlagTime(4, $time)
+            @51 if ($time > 0) {
+                @52 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @53 return
+            } @54
+            @55 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍好感奖励。")
+            @56 AddFlagTime(4, 1200)
+            @57 return
+        } @58
+        @59 if ($r == 6) {
+            @60 GetFlagTime(5, $time)
+            @61 if ($time > 0) {
+                @62 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @63 return
+            } @64
+            @65 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍宠物经验奖励。")
+            @66 AddFlagTime(5, 1200)
+            @67 return
+        } @68
+        @69 if ($r == 7) {
+            @70 GetFlagTime(6, $time)
+            @71 if ($time > 0) {
+                @72 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @73 return
+            } @74
+            @75 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍生活经验奖励。")
+            @76 AddFlagTime(6, 1200)
+            @77 return
+        } @78
+        @81 if ($r == 8) {
+            @82 GetFlagTime(11, $time)
+            @83 if ($time > 0) {
+                @84 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @85 return
+            } @86
+            @87 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍攻击奖励。")
+            @88 AddFlagTime(11, 1200)
+            @89 return
+        } @90
+        @91 if ($r == 9) {
+            @92 GetFlagTime(12, $time)
+            @93 if ($time > 0) {
+                @94 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @95 return
+            } @96
+            @97 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍防御奖励。")
+            @98 AddFlagTime(12, 1200)
+            @99 return
+        } @100
+        @101 if ($r == 10) {
+            @102 GetFlagTime(13, $time)
+            @103 if ($time > 0) {
+                @104 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @105 return
+            } @106
+            @107 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍伤害奖励。")
+            @108 AddFlagTime(13, 1200)
+            @109 return
+        } @110
+        @111 if ($r == 11) {
+            @112 GetFlagTime(14, $time)
+            @113 if ($time > 0) {
+                @114 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @115 return
+            } @116
+            @117 SendMsgToWorld("恭喜『%s』吃了粽子，获得1小时双倍生命奖励。")
+            @118 AddFlagTime(14, 1200)
+            @119 return
+        } @120
+    } @122
+}

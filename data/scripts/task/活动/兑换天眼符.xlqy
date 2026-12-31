@@ -1,0 +1,19 @@
+// Migrated from task\活动\兑换天眼符.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换天眼符.txt", sha256 = "a5ea6bea9811571c765ffff5bb490e449be6ff766118095d11f11186272b2f1f", bytes = 374, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换天眼符.txt" vpath "\\Task\\活动\\兑换天眼符.txt" {
+    @1 proc Main {
+        @3 GetItem("仙侣结", 1, $xlj)
+        @4 if ($xlj < 1) {
+            @5 SendMsgToSpc("您没有仙侣结")
+            @6 return
+        } @7
+        @8 DelTaskLog($兑换天眼符)
+        @9 TakeItem("仙侣结", 1)
+        @11 GiveItem("缉毒令", 1, 1)
+        @12 SetTaskLog($惩恶缉毒, 0)
+        @13 GiveItem("天眼灵符", 1, 1)
+        @14 GiveItem("五行显形符", 1, 1)
+        @15 GiveItem("寻宝锄", 1, 1)
+        @16 GiveItem("圣诞节礼盒", 1, 1)
+    } @23
+}

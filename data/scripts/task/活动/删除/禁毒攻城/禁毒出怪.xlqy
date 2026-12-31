@@ -1,0 +1,47 @@
+// Migrated from task\活动\删除\禁毒攻城\禁毒出怪.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/禁毒攻城/禁毒出怪.txt", sha256 = "cd8b1a4ce43ce351a7a0769bc119162247d131493c020aa6adce242176ffd285", bytes = 860, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\禁毒攻城\\禁毒出怪.txt" vpath "\\Task\\活动\\删除\\禁毒攻城\\禁毒出怪.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @3 if ($Dt == 0) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @8 CheckTime("9:00", "10:00", $zd)
+        @9 if ($zd == 0) {
+            @10 CheckTime("14:00", "15:00", $zd)
+            @11 if ($zd == 0) {
+                @12 SendMsgToSpc("活动尚未开始或已经结束")
+                @13 return
+            } @14
+        } @15
+        @18 GetNpcNum("怪异的村民", $hfnt)
+        @19 if ($hfnt < 1) {
+            @20 return
+        } @21
+        @24 GetItem("密探腰牌", 1, $mtyp)
+        @25 if ($mtyp < 1) {
+            @26 return
+        } @27
+        @31 GetLevel($l)
+        @32 TakeItem("密探腰牌", 1)
+        @33 HideNpc("怪异的村民")
+        @34 if ($l > 60) {
+            @35 AddNpc("倭寇头目")
+            @36 return
+        } @37
+        @38 if ($l > 50) {
+            @39 AddNpc("倭寇小队长")
+            @40 return
+        } @41
+        @42 if ($l > 40) {
+            @43 AddNpc("倭寇刀卫")
+            @44 return
+        } @45
+        @46 if ($l > 30) {
+            @47 AddNpc("倭寇斧兵")
+            @48 return
+        } @49
+        @50 AddNpc("倭寇喽罗")
+    } @52
+}

@@ -1,0 +1,22 @@
+// Migrated from task\物品\幻化符.txt
+#[source(path = "Usr/GameServer/Task/物品/幻化符.txt", sha256 = "1572ab8986f0dd2c67dac8a637013a93fa10fa4c6fd18c9a30f4257b81580db5", bytes = 324, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("幻化符") id "task\\物品\\幻化符.txt" vpath "\\Task\\物品\\幻化符.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk != 1) {
+            @4 SendMsgToSpc("不能在城镇或者特殊地图里面使用此物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetTaskLog($孝感动天)
+        @9 if ($孝感动天 == 34) {
+            @10 UseItem(1)
+            @11 AddNpc("天庭追兵")
+            @12 SetKillNpc("天庭追兵", 0)
+            @13 SetTaskLog($孝感动天, 35)
+            @14 return
+        } @15
+        @16 UseItem(0)
+    } @17
+}

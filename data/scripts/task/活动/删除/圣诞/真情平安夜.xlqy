@@ -1,0 +1,63 @@
+// Migrated from task\活动\删除\圣诞\真情平安夜.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/圣诞/真情平安夜.txt", sha256 = "310993456a17fbbc16adcce4aa90f042a4a3ba99684ace82782de96184ccbb9e", bytes = 1344, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\圣诞\\真情平安夜.txt" vpath "\\Task\\活动\\删除\\圣诞\\真情平安夜.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D == 1) {
+            @4 CheckTime("18:00", "23:59", $zd)
+            @5 if ($zd == 1) {
+                @6 call lpg
+                @7 return
+            } @8
+            @9 SendMsgToSpc("活动尚未开始或已经结束")
+            @10 return
+        } @11
+        @13 SendMsgToSpc("活动尚未开始或已经结束")
+    } @15
+    @17 proc lpg {
+        @19 GetNpcNum("祈缘仙子", $jfs)
+        @20 if ($jfs < 1) {
+            @21 return
+        } @22
+        @24 GetTaskLog($真情平安夜)
+        @26 GetLevel($L)
+        @27 if ($L < 30) {
+            @28 SendMsgToSpc("您的等级不足30级")
+            @29 return
+        } @30
+        @32 GetTaskValue("Day", "真情平安夜", $tmp)
+        @33 if ($tmp > 5) {
+            @34 SendMsgToSpc("本活动只能完成5次，您已经超过次数！")
+            @35 return
+        } @36
+        @38 if ($真情平安夜 != 3) {
+            @39 GetItem("香甜的果子", 1, $lf)
+            @40 if ($lf < 1) {
+                @41 GiveItem("香甜的果子", 1)
+                @42 SetTaskLog($真情平安夜, 1)
+                @43 return
+            } @44
+            @45 if ($lf >= 1) {
+                @46 TakeItem("香甜的果子", 1)
+                @47 SetTeamLog($真情平安夜, 3)
+                @48 DeleTaskLog($真情平安夜)
+                @49 SendMsgToSpc("您的朋友可以取平安果了！")
+                @50 return
+            } @51
+            @52 return
+        } @53
+        @54 if ($真情平安夜 == 3) {
+            @55 GetTaskValue("Day", "真情平安夜", $tmp)
+            @56 if ($tmp >= 5) {
+                @57 SendMsgToSpc("本活动只能完成5次，您已经超过次数。")
+                @58 return
+            } @59
+            @61 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @62 SetItemDate(1)
+            @63 GiveItem("平安果", 1)
+            @64 AddTaskValue("Day", "真情平安夜", 1)
+            @65 DeleTaskLog($真情平安夜)
+            @66 return
+        } @67
+    } @69
+}

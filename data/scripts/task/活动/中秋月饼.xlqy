@@ -1,0 +1,24 @@
+// Migrated from task\活动\中秋月饼.txt
+#[source(path = "Usr/GameServer/Task/活动/中秋月饼.txt", sha256 = "d34b63138ae27cec549723204cb9c5d836705a9811ccfaebce6d2e76c3d8d913", bytes = 402, encoding = "utf-8-sig")]
+script server "task\\活动\\中秋月饼.txt" vpath "\\Task\\活动\\中秋月饼.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($圆月中秋)
+        @4 if ($圆月中秋 != 2) {
+            @5 GetItem("仙侣结", 1, $llt)
+            @6 if ($llt < 1) {
+                @7 SendMsgToSpc("您身上没有仙侣结！")
+                @8 return
+            } @9
+            @11 SetTaskLog($圆月中秋, 2)
+            @12 TakeItem("仙侣结", 1)
+            @13 GiveItem("月饼礼盒", 1, 1)
+            @14 return
+        } @15
+        @16 if ($圆月中秋 != 0) {
+            @17 if ($圆月中秋 != 1) {
+                @18 SendMsgToSpc("您已经领过月饼礼盒！")
+                @19 return
+            } @20
+        } @21
+    } @22
+}

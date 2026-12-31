@@ -1,0 +1,10 @@
+// Migrated from task\物品\土地卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/土地卷轴.txt", sha256 = "cb731be76acd0b97c3541ac936e93d1e05d2ef14a746b4b6661b83254def15a3", bytes = 116, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("土地卷轴") id "task\\物品\\土地卷轴.txt" vpath "\\Task\\物品\\土地卷轴.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 run_script("\\Talk\\主角\\土地卷轴.txt", target = "talk\\主角\\土地卷轴.txt", resolution = "resolved")
+        @4 UseItem(0)
+    } @5
+}

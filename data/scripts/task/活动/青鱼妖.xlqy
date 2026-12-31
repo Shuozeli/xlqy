@@ -1,0 +1,20 @@
+// Migrated from task\活动\青鱼妖.txt
+#[source(path = "Usr/GameServer/Task/活动/青鱼妖.txt", sha256 = "f27f1cbac072b7261ee5934d3d9d5d087eacd65d7e9d0a1a7911cbe8e774281f", bytes = 256, encoding = "utf-8-sig")]
+script server "task\\活动\\青鱼妖.txt" vpath "\\Task\\活动\\青鱼妖.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($幽冥界再袭)
+        @3 if ($幽冥界再袭 == 43) {
+            @4 if ($青鱼妖 == 1) {
+                @5 Random($R, 4)
+                @6 if ($R == 2) {
+                    @7 DelTaskLog($青鱼妖)
+                    @8 GiveItem("水原石碎片", 1)
+                    @9 SetTaskLog($幽冥界再袭, 48)
+                    @10 return
+                } @11
+                @12 return
+            } @13
+            @14 return
+        } @15
+    } @16
+}

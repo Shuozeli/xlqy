@@ -1,0 +1,10 @@
+// Migrated from task\活动\删除\购买道具奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/购买道具奖励.txt", sha256 = "e7b3169c44a7e683b2b61b826c5c6da0ee3de786a69adf12335889852e4c65dd", bytes = 108, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\购买道具奖励.txt" vpath "\\Task\\活动\\删除\\购买道具奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @3 if ($Dt == 1) {
+            @4 BuyItemAward(100, 10, 0)
+        } @5
+    } @6
+}

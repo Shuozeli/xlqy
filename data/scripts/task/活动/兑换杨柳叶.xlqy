@@ -1,0 +1,23 @@
+// Migrated from task\活动\兑换杨柳叶.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换杨柳叶.txt", sha256 = "8d28c8c0d268e71a0c3d5aa717cfb409445b16ee73ab6622e0189e9eff9ffbcd", bytes = 345, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换杨柳叶.txt" vpath "\\Task\\活动\\兑换杨柳叶.txt" {
+    @1 proc Main {
+        @2 DayOfWeek($D)
+        @3 if ($D == 5) {
+            @4 GetTaskValue("Day", "循环", $Tmp)
+            @5 if ($Tmp < 1) {
+                @6 SetItemDate(1)
+                @7 GiveItem("杨柳叶", 1, 1)
+                @8 AddTaskValue("Day", "循环", 1)
+                @9 return
+            } @10
+        } @11
+        @12 GetItem("仙侣结", 24, $xlj)
+        @13 if ($xlj < 24) {
+            @14 SendMsgToSpc("仙侣结数量不够")
+            @15 return
+        } @16
+        @17 TakeItem("仙侣结", 24)
+        @18 GiveItem("杨柳叶", 1, 1)
+    } @19
+}

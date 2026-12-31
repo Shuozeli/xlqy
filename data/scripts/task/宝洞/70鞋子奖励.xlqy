@@ -1,0 +1,43 @@
+// Migrated from task\宝洞\70鞋子奖励.txt
+#[source(path = "Usr/GameServer/Task/宝洞/70鞋子奖励.txt", sha256 = "9087e9fbeaa23dc748884158f3381c3729c23eab05522cc63b14442dfa57c94b", bytes = 842, encoding = "utf-8-sig")]
+script server "task\\宝洞\\70鞋子奖励.txt" vpath "\\Task\\宝洞\\70鞋子奖励.txt" {
+    @1 proc Main {
+        @2 GetItem("70级神器碎片", 12, $sqsp)
+        @3 if ($sqsp < 12) {
+            @4 return
+        } @5
+        @6 MsgLog("神器活动", "用12个70级神器碎片合成了1个70级神器鞋子")
+        @7 SendMsgToWorld("恭喜『%s』用12个70级神器碎片合成了1个神器鞋子。")
+        @8 TakeItem("70级神器碎片", 12)
+        @9 DelTaskLog($70鞋子奖励)
+        @10 GetProfession($职业)
+        @11 GetSex($S)
+        @12 if ($职业 == 0) {
+            @13 if ($S == 0) {
+                @14 GiveTaskItem("魔战靴", 4, 1, 7688479, 1)
+            } @15
+            @17 if ($S == 1) {
+                @18 GiveTaskItem("妖咒之靴", 4, 1, 7688479, 1)
+            } @19
+            @20 return
+        } @21
+        @23 if ($职业 == 1) {
+            @24 if ($S == 0) {
+                @25 GiveTaskItem("王者之靴", 4, 1, 7688479, 1)
+            } @26
+            @28 if ($S == 1) {
+                @29 GiveTaskItem("移星追月靴", 4, 1, 7688479, 1)
+            } @30
+            @31 return
+        } @32
+        @34 if ($职业 == 2) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("圣战靴", 4, 1, 7688479, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("冰缕靴", 4, 1, 7688479, 1)
+            } @41
+            @42 return
+        } @43
+    } @44
+}

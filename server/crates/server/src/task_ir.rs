@@ -51,7 +51,7 @@ pub(crate) mod soul_exp;
 #[cfg(test)]
 mod exp_pill_tests;
 mod item_use_guards;
-mod fbs;
+pub(crate) mod fbs;
 #[cfg(test)]
 mod fbs_tests;
 mod free_guild_creation;
@@ -103,6 +103,13 @@ use xlqy3_shared::models::{
     PlayerState, S2cMsg,
 };
 
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct TaskDefinitionId {
+    #[serde(default)]
+    #[allow(dead_code)] // source-schema mirror, validated in legacy JSON differential tests
+    pub id: String,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct TaskIrCatalogue {
     #[allow(dead_code)] // source-schema mirror, validated in legacy JSON differential tests
@@ -114,10 +121,10 @@ pub struct TaskIrCatalogue {
     pub server_scripts: Vec<IrScript>,
     #[serde(default)]
     #[allow(dead_code)] // source-schema mirror, validated in legacy JSON differential tests
-    pub task_definitions: Vec<serde_json::Value>,
+    pub task_definitions: Vec<TaskDefinitionId>,
     /// Exact case-sensitive task ID -> server-owned reset capability.
     ///
-    /// This is joined from task_presentation.json at load time. The browser
+    /// Decoded from compiled `scripts.fbs` at load time. The browser
     /// can name only the task; it cannot choose a script path or mutate this
     /// allowlist.
     #[serde(skip)]
@@ -387,6 +394,146 @@ pub struct IrOperator {
     pub normalized: String,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub enum IrArgValue {
+    #[default]
+    Null,
+    Bool(bool),
+    Int(i64),
+    String(String),
+}
+
+impl IrArgValue {
+    pub fn as_str(&self) -> Option<&str> {
+        match self {
+            Self::String(s) => Some(s.as_str()),
+            _ => None,
+        }
+    }
+
+    pub fn as_i64(&self) -> Option<i64> {
+        match self {
+            Self::Int(n) => Some(*n),
+            _ => None,
+        }
+    }
+}
+
+impl From<i64> for IrArgValue {
+    fn from(v: i64) -> Self {
+        Self::Int(v)
+    }
+}
+
+impl From<i32> for IrArgValue {
+    fn from(v: i32) -> Self {
+        Self::Int(i64::from(v))
+    }
+}
+
+impl From<usize> for IrArgValue {
+    fn from(v: usize) -> Self {
+        Self::Int(v as i64)
+    }
+}
+
+impl From<bool> for IrArgValue {
+    fn from(v: bool) -> Self {
+        Self::Bool(v)
+    }
+}
+
+impl From<&str> for IrArgValue {
+    fn from(v: &str) -> Self {
+        Self::String(v.to_owned())
+    }
+}
+
+impl From<String> for IrArgValue {
+    fn from(v: String) -> Self {
+        Self::String(v)
+    }
+}
+
+impl PartialEq<i64> for IrArgValue {
+    fn eq(&self, other: &i64) -> bool {
+        matches!(self, Self::Int(v) if v == other)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for IrArgValue {
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        struct Visitor;
+        impl serde::de::Visitor<'_> for Visitor {
+            type Value = IrArgValue;
+
+            fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                f.write_str("null, bool, integer, or string")
+            }
+
+            fn visit_unit<E: serde::de::Error>(self) -> std::result::Result<Self::Value, E> {
+                Ok(IrArgValue::Null)
+            }
+
+            fn visit_none<E: serde::de::Error>(self) -> std::result::Result<Self::Value, E> {
+                Ok(IrArgValue::Null)
+            }
+
+            fn visit_bool<E: serde::de::Error>(
+                self,
+                v: bool,
+            ) -> std::result::Result<Self::Value, E> {
+                Ok(IrArgValue::Bool(v))
+            }
+
+            fn visit_i64<E: serde::de::Error>(
+                self,
+                v: i64,
+            ) -> std::result::Result<Self::Value, E> {
+                Ok(IrArgValue::Int(v))
+            }
+
+            fn visit_u64<E: serde::de::Error>(
+                self,
+                v: u64,
+            ) -> std::result::Result<Self::Value, E> {
+                Ok(IrArgValue::Int(v as i64))
+            }
+
+            fn visit_str<E: serde::de::Error>(
+                self,
+                v: &str,
+            ) -> std::result::Result<Self::Value, E> {
+                Ok(IrArgValue::String(v.to_owned()))
+            }
+
+            fn visit_string<E: serde::de::Error>(
+                self,
+                v: String,
+            ) -> std::result::Result<Self::Value, E> {
+                Ok(IrArgValue::String(v))
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+
+#[cfg(test)]
+impl From<serde_json::Value> for IrArgValue {
+    fn from(v: serde_json::Value) -> Self {
+        match v {
+            serde_json::Value::Null => Self::Null,
+            serde_json::Value::Bool(b) => Self::Bool(b),
+            serde_json::Value::Number(n) => n.as_i64().map_or(Self::Null, Self::Int),
+            serde_json::Value::String(s) => Self::String(s),
+            _ => Self::Null,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct IrArgument {
     #[serde(default)]
@@ -396,7 +543,7 @@ pub struct IrArgument {
     #[serde(default)]
     pub name: String,
     #[serde(default)]
-    pub value: serde_json::Value,
+    pub value: IrArgValue,
 }
 
 impl IrArgument {
@@ -469,8 +616,9 @@ impl TaskIrCatalogue {
         let path = data_dir.join("tasks/scripts.fbs");
         let raw = std::fs::read(&path)
             .with_context(|| format!("read compiled script IR {}", path.display()))?;
-        let (mut catalogue, _audit) = fbs::decode_catalogue(&raw)
+        let (mut catalogue, _audit, dialogue_heads) = fbs::decode_catalogue(&raw)
             .with_context(|| format!("decode compiled script IR {}", path.display()))?;
+        let _ = DIALOGUE_HEAD_PATHS.set(dialogue_heads);
         catalogue.apply_load_time_patches(data_dir)?;
         catalogue.precompute_if_jumps();
         Ok(catalogue)
@@ -663,7 +811,7 @@ impl TaskIrCatalogue {
         let definition_ids = self
             .task_definitions
             .iter()
-            .filter_map(|definition| definition.get("id").and_then(serde_json::Value::as_str))
+            .filter_map(|definition| (!definition.id.is_empty()).then_some(definition.id.as_str()))
             .collect::<HashSet<_>>();
         let selected_reset_ids = self
             .server_scripts
@@ -3597,33 +3745,22 @@ fn normalized_source_virtual_path(path: &str) -> String {
     path.replace('\\', "/").trim_start_matches('/').to_string()
 }
 
-#[derive(Deserialize)]
-struct SourceDialogueAssetManifest {
-    schema_version: u32,
-    heads: Vec<SourceDialogueHeadAsset>,
+static DIALOGUE_HEAD_PATHS: OnceLock<HashSet<String>> = OnceLock::new();
+
+#[cfg(test)]
+fn load_test_dialogue_head_paths() -> HashSet<String> {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/tasks/scripts.fbs");
+    let raw = std::fs::read(&path).expect("read scripts.fbs for dialogue head paths");
+    fbs::decode_dialogue_head_paths(&raw).expect("decode dialogue head paths from scripts.fbs")
 }
 
-#[derive(Deserialize)]
-struct SourceDialogueHeadAsset {
-    normalized_path: String,
+#[cfg(not(test))]
+fn load_test_dialogue_head_paths() -> HashSet<String> {
+    HashSet::new()
 }
 
 fn source_dialogue_head_paths() -> &'static HashSet<String> {
-    static PATHS: OnceLock<HashSet<String>> = OnceLock::new();
-    PATHS.get_or_init(|| {
-        let manifest: SourceDialogueAssetManifest =
-            serde_json::from_str(include_str!("../../../../data/ui/dialogue_assets.json"))
-                .expect("generated source dialogue asset manifest");
-        assert_eq!(
-            manifest.schema_version, 1,
-            "supported source dialogue asset manifest"
-        );
-        manifest
-            .heads
-            .into_iter()
-            .map(|head| normalized_source_virtual_path(&head.normalized_path).to_lowercase())
-            .collect()
-    })
+    DIALOGUE_HEAD_PATHS.get_or_init(load_test_dialogue_head_paths)
 }
 
 fn source_dialogue_portrait_loaded(path: &str) -> bool {

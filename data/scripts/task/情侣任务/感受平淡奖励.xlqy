@@ -1,0 +1,53 @@
+// Migrated from task\情侣任务\感受平淡奖励.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/感受平淡奖励.txt", sha256 = "8f2d22fd01ee4ba296d4859b3df285478b1f0bf51cad9862de4ac9fc808bf96c", bytes = 952, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\感受平淡奖励.txt" vpath "\\Task\\情侣任务\\感受平淡奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 return
+        } @10
+        @12 GetPartner($情侣)
+        @13 if ($情侣 == 0) {
+            @14 return
+        } @15
+        @17 GetTeamPartner($队友情侣)
+        @18 if ($队友情侣 != 1) {
+            @19 return
+        } @20
+        @22 GetTaskLog($感受平淡)
+        @23 if ($感受平淡 == 0) {
+            @24 AddTeamLog($感受平淡)
+            @25 SetTeamVar($感受平淡, 1)
+            @26 SetTaskVar($感受平淡, 1)
+            @27 SetTeamLog($感受平淡, 1)
+            @28 SetTaskLog($感受平淡, 1)
+            @29 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @30 return
+        } @31
+        @33 GetTaskVar($感受平淡)
+        @34 if ($感受平淡 == 1) {
+            @35 GetItem("步景", 1, $tmp)
+            @36 if ($tmp < 1) {
+                @37 return
+            } @38
+            @40 TakeItem("步景", 1)
+            @41 SetTeamVar($感受平淡, 2)
+            @42 SetTaskVar($感受平淡, 2)
+        } @43
+        @45 if ($感受平淡 == 2) {
+            @46 GiveItem("比翼双飞符", 4)
+            @47 GiveItem("蓝玫瑰", 5)
+            @48 GiveItem("黑玫瑰", 5)
+            @49 GiveGold(40)
+            @50 AddFavor(100)
+            @51 SetTaskVar($感受平淡, 3)
+            @52 SetTaskLog($感受平淡, 2)
+            @53 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @54 return
+        } @55
+    } @57
+}

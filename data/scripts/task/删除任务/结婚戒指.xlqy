@@ -1,0 +1,22 @@
+// Migrated from task\删除任务\结婚戒指.txt
+#[source(path = "Usr/GameServer/Task/删除任务/结婚戒指.txt", sha256 = "b1273ec2c44322edabe2b2caf00002dc9bb3aca4c55988fa2c0def1f4772a361", bytes = 369, encoding = "utf-8-sig")]
+script server "task\\删除任务\\结婚戒指.txt" vpath "\\Task\\删除任务\\结婚戒指.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($结婚戒指)
+        @4 GetMarry($M)
+        @5 if ($M == 1) {
+            @6 if ($结婚戒指 == 1) {
+                @7 SetTaskLog($结婚戒指, 2)
+                @8 return
+            } @9
+        } @10
+        @12 if ($结婚戒指 >= 2) {
+            @13 SendMsgToSpc("此任务已经完成")
+            @14 return
+        } @15
+        @16 DeleTaskLog($结婚戒指)
+        @17 SetTaskVar($结婚戒指, 0)
+        @18 SendMsgToSpc("结婚戒指已删除")
+        @19 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @20
+}

@@ -103,31 +103,43 @@ flowchart LR
   - `TaskVm` 在 `op == "if"` 分支优先使用预计算 `jump_target` O(1) 跳转。
 - **全量差分回归门禁**：`server/crates/server/src/task_ir/fbs_tests.rs` 逐条比对 `scripts.fbs` 与 `task_ir.json` 全部 **3,588 份脚本** 的语义指令流、跳转目标、`solo_team_gate_blocked`、重置能力表、查询行与真实 `TaskDialogueSession` 执行结果，确保 100% 行为等价。
 
-### Phase 2：`.xlqy` 源码 DSL + 反编译器 + 高频脚本优先迁移
+### Phase 2（已落地）：`.xlqy` 源码 DSL + 静态校验器 + 任务元数据合入 `scripts.fbs` + 全任务子系统零 JSON
 
-- 在 `tools/scriptc` 中实现 `.xlqy` 词法/语法解析器、类型与消耗安全检查器、以及一次性机械反编译器（将 `task_ir.json` 补丁后结果导出为可读 `.xlqy`，顺手修掉 25 份截断脚本与 870 处错别字）；
-- `xlqy3-scriptc` 支持**混合编译**（同名脚本 `.xlqy` 优先覆盖旧 IR 源，编入同一份 `data/tasks/scripts.fbs`）；
-- 将 264 个字符串宿主调用归并为 **~65–85 个强类型枚举 opcode** 并用稠密 `u32` ID 替换运行期中文查表；
-- 首批迁出高频改动集群（~550 份）：全部 **365 份道具脚本**（`task/物品/` + `task/特殊道具/`，彻底消除 `UseItem(0)` 类 Bug）、**主线任务（107 份）**、以及 **八仙 / 欧冶子 / 藏珍阁 / 活动 / 情侣 / 结婚 / 师徒**；此后所有新任务/新道具只写 `.xlqy`。
+- **任务元数据合入 `scripts.fbs`（Schema v2）**：
+  - 扩展 [script_catalogue.fbs](file:///schema/protocol/script_catalogue.fbs)（`schema_version = 2`），将 `task_objectives`（386 个任务、1,603 个步骤、1,605 条目标需求）、`quest_people_placements`（743 个地图交互人物索引）、`npc_task_marks`（147 个接取 NPC、22 个 VIP、任务步骤 NPC 及 80 张地图 NPC 表）及 `dialogue_head_paths`（379 条头像资源路径）统一离线编入 `data/tasks/scripts.fbs`；
+  - `TaskObjectiveCatalogue::load_with_ir`、`MarkCatalogue::load`、`TaskIrCatalogue::load` 及 `source_dialogue_head_paths` 生产路径全面切换至零 JSON FlatBuffers 解码（JSON 读取器严格收口至 `#[cfg(test)]` 差分门禁）；
+  - `task_ir/eight_immortals.rs` 彻底去除 `serde_json::json!`，改为强类型 `IrInstruction` 直接构造；`IrArgument.value` 收敛为无 JSON 依赖的 `IrArgValue` 枚举；
+  - `runtime_json_ratchet.rs` 移除了 `task_ir.rs`、`task_ir/eight_immortals.rs`、`task_objectives.rs`、`npc_task_marks/catalogue.rs` 全部 4 个生产 JSON 豁免（全仓生产 JSON 计数 **273 → 253**，文件数 **76 → 72**），并新增 `production_task_scripts_are_flatbuffers_only` 强制门禁；
+  - 新增 `scripts_fbs_task_objectives_match_legacy_json_exactly` 与 `scripts_fbs_npc_task_marks_match_legacy_json_exactly` 全量差分测试，证明 FlatBuffers 与源 JSON 100% 字节语义等价。
+- **`.xlqy` 自研源码 DSL 前端与静态校验器（`tools/scriptc/src/dsl/`）**：
+  - **语法与声明头**：支持 `on_use item("...")`、`on_talk npc("...")`、`script server "..."`、`script client "..."`、结构化 `if (...) { ... } else { ... }`、`choose(...) { option ... => ... }`、`proc NAME { ... }`、`label NAME:`、`let $var = N`、`say(...)`、`run_task(...)` / `run_script(...)`、`tr("key", "zh_default")`、`item(...)` / `npc(...)` / `map(...)` / `skill(...)` / `quest(...)` 类型化字面量；
+  - **道具默认不消耗（Fail-Closed）**：新建 `on_use item("...")` 默认不消耗，编译器自动在未执行 `consume_self()` 的所有早退 `return` 与末尾落出路径注入 `UseItem(0)`；静态校验器直接拒绝在安全模式中调用原始 `UseItem(...)`，并在 `consume_self()` 后无奖励直接早退时报错阻断；历史迁入脚本需显式标注 `#[allow(legacy_consume)]` 并纳入 `--audit` 追踪；
+  - **Fail-Closed 静态校验规则**：强制校验块平衡（`proc`/`end_proc`、`if`/`end_if`，历史异常需显式 `#[allow(legacy_unbalanced)]`）、禁止重复 `proc`/`label`、校验 `call`/`goto` 目标存在性、校验 `tr(key, zh_default)` 键值唯一无冲突、静态推导 `allows_batch`（识别 121 份可批量使用道具脚本）；
+  - **机械反编译器与混合编译**：`xlqy3-scriptc decompile` 内置 100% 无损往返校验（反编译 → 解析 → 校验 → 降级 → 逐指令语义比对）；`xlqy3-scriptc` 自动加载 `data/scripts/**/*.xlqy` 覆盖同名老脚本，并与剩余老脚本混合编译进同一份 `data/tasks/scripts.fbs`（附 `dsl_sources_sha256` 双向锁鲜）。
+- **首批高频脚本迁移实测（`data/scripts/**/*.xlqy`）**：
+  - 已无损迁移并验证 **1,043 份 `.xlqy` 脚本**（涵盖全部 **365 份道具脚本** `task/物品/` + `task/特殊道具/`、全部 **34 份宝洞脚本**（含 `魔魄奖励`）、`杭州城/藏仙` 与 `江陵府/藏仙`、全部 **107 份主线任务**、全部 **45 份八仙脚本**、全部 **66 份情侣/结婚/离婚脚本**、全部 **5 份师徒脚本** 及 **435 份活动脚本**）；
+  - 编译产物 `data/tasks/scripts.fbs` 合并 **44.02 MiB** 全部 JSON 源数据与 1,043 份 `.xlqy` 源码后，体积仅为 **11.69 MiB**（`12,258,376` 字节，压缩至原始 JSON 的 **26.6%**），通过 3,588 份全量脚本差分门禁与全量服务端单测。
 
-### Phase 3：全量迁完 & 退役老 IR 与 21 个加载期补丁
+### Phase 3（后续演进）：全量迁完 & 退役老 IR 与加载期补丁
 
 - 完成剩余 `talk/`、`trap/`、`task/` 反编译审阅入库 `data/scripts/**/*.xlqy`；
 - 将 `ScriptVm` 切换为紧凑定长字节码切片执行（零 `IrScript::clone()`），二进制 `data/tasks/scripts.fbs` 进一步压缩至 **~3–5 MiB**；
-- 删除 `task_ir.json`、`task_presentation.json`、`source_script_inventory.json`、`tools/quest_text/apply_corrections.py`、全部 21 个加载期补丁模块、`source_if.rs` 与字符串 opcode 分发；
-- 在 `runtime_json_ratchet.rs` 新增 `production_task_scripts_are_flatbuffers_only` 门禁，预计服务端 `task_ir` 生产代码由 **17,755 行 → ~4,500–6,000 行**（减重约 70%）。
+- 逐步将加载期补丁沉淀回 `.xlqy` 源码，退役 `task_ir.json`、`task_presentation.json`、`task_objectives.json`、`source_script_inventory.json`、`tools/quest_text/apply_corrections.py`、`source_if.rs` 与字符串 opcode 分发。
 
 ---
 
 ## 四、工具命令参考
 
 ```bash
-# 重新编译 data/tasks/scripts.fbs
+# 重新编译 data/tasks/scripts.fbs（混合编译 data/scripts/**/*.xlqy + 老脚本 + 任务元数据）
 cargo run --release --manifest-path tools/scriptc/Cargo.toml -- --data-dir data --out data/tasks/scripts.fbs
 
-# CI 新鲜度校验（scripts.fbs 必须与源数据严格一致）
+# CI 新鲜度校验（scripts.fbs 必须与 .xlqy 源码及任务元数据严格一致）
 cargo run --release --manifest-path tools/scriptc/Cargo.toml -- --data-dir data --out data/tasks/scripts.fbs --check
 
-# 仅输出静态审计报告（不写文件）
+# 仅输出静态审计报告（含断链、未守卫道具早退、批量使用推导与 tr() 键统计）
 cargo run --release --manifest-path tools/scriptc/Cargo.toml -- --data-dir data --audit
+
+# 机械反编译并自动做 100% 无损往返校验
+cargo run --release --manifest-path tools/scriptc/Cargo.toml -- decompile --data-dir data --out-dir data/scripts --filter phase2
 ```

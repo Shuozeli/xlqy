@@ -1,0 +1,50 @@
+// Migrated from task\主线任务\元元师太奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/元元师太奖励.txt", sha256 = "706762633545e2da64f8fe04d6b6a399e9706c15c24ed9474cfec6f6f90566a9", bytes = 885, encoding = "utf-8-sig")]
+script server "task\\主线任务\\元元师太奖励.txt" vpath "\\Task\\主线任务\\元元师太奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("元元师太", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有元元师太")
+            @5 return
+        } @6
+        @8 GetTaskLog($元元师太)
+        @10 if ($元元师太 == 0) {
+            @11 SetTaskLog($元元师太, 1)
+            @12 SetKillNum($蛇精, 0)
+            @13 SetKillNum($毒蟾蜍, 0)
+            @14 SetTaskVar($元元师太, 1)
+            @15 return
+        } @16
+        @18 if ($元元师太 == 1) {
+            @19 GetKillNum($蛇精)
+            @20 GetKillNum($毒蟾蜍)
+            @21 if ($蛇精 < 20) {
+                @22 return
+            } @23
+            @24 if ($毒蟾蜍 < 20) {
+                @25 return
+            } @26
+            @27 SetKillNum($水草, 0)
+            @28 SetKillNum($螃蟹, 0)
+            @29 SetTaskVar($元元师太, 2)
+            @30 SetTaskLog($元元师太, 2)
+            @31 return
+        } @32
+        @34 if ($元元师太 == 2) {
+            @35 GetKillNum($水草)
+            @36 GetKillNum($螃蟹)
+            @37 if ($水草 < 20) {
+                @38 return
+            } @39
+            @40 if ($螃蟹 < 20) {
+                @41 return
+            } @42
+            @43 GiveItem(malformed("元元师太的信物\"，1") @raw("\"元元师太的信物\"，1"))
+            @44 SetTaskLog($元元师太, 3)
+            @45 SetTaskVar($元元师太, 3)
+            @46 SetTaskLog($仁心之祸, 1)
+            @47 SetTaskVar($十步一杀, 2)
+            @48 return
+        } @49
+    } @51
+}

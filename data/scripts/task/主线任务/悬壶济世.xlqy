@@ -1,0 +1,44 @@
+// Migrated from task\主线任务\悬壶济世.txt
+#[source(path = "Usr/GameServer/Task/主线任务/悬壶济世.txt", sha256 = "ce8b4860e88a08b3bce2594abf50fc4ac680fea7bafbcc2a94d9ec5a3ff6d41a", bytes = 718, encoding = "utf-8-sig")]
+script server "task\\主线任务\\悬壶济世.txt" vpath "\\Task\\主线任务\\悬壶济世.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($悬壶济世)
+        @4 if ($悬壶济世 == 0) {
+            @6 GetItem("乌蔹莓", 8, $wm)
+            @7 GetItem("芍药", 8, $sy)
+            @8 GetItem("薄荷", 8, $bh)
+            @9 GetItem("五倍子", 6, $bz)
+            @10 GetItem("天麻", 6, $tm)
+            @11 GetItem("防风", 6, $ff)
+            @13 if ($wm < 8) {
+                @14 return
+            } @15
+            @17 if ($sy < 8) {
+                @18 return
+            } @19
+            @21 if ($bh < 8) {
+                @22 return
+            } @23
+            @25 if ($bz < 6) {
+                @26 return
+            } @27
+            @29 if ($tm < 6) {
+                @30 return
+            } @31
+            @33 if ($ff < 6) {
+                @34 return
+            } @35
+            @36 TakeItem("乌蔹莓", 8)
+            @37 TakeItem("芍药", 8)
+            @38 TakeItem("薄荷", 8)
+            @39 TakeItem("五倍子", 6)
+            @40 TakeItem("天麻", 6)
+            @41 TakeItem("防风", 6)
+            @43 SetTaskLog($悬壶济世, 1)
+            @44 SetTaskVar($悬壶济世, 2)
+            @45 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @46 run_script("\\Talk\\江陵府\\华大官人.txt", target = "talk\\江陵府\\华大官人.txt", resolution = "resolved")
+            @47 return
+        } @48
+    } @49
+}

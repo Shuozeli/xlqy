@@ -1,0 +1,9 @@
+// Migrated from task\物品\一次飞升丹.txt
+#[source(path = "Usr/GameServer/Task/物品/一次飞升丹.txt", sha256 = "ea7a4a129ca9ea27167b039696d201fe25ebae53197e63a84a6f0f75ea2a06dc", bytes = 78, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("一次飞升丹") id "task\\物品\\一次飞升丹.txt" vpath "\\Task\\物品\\一次飞升丹.txt" {
+    @1 proc Main {
+        @2 UseItem(0)
+        @3 run_script("\\Talk\\主角\\一次飞升丹.txt", target = "talk\\主角\\一次飞升丹.txt", resolution = "resolved")
+    } @5
+}

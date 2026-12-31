@@ -1,0 +1,31 @@
+// Migrated from task\活动\食腐怪.txt
+#[source(path = "Usr/GameServer/Task/活动/食腐怪.txt", sha256 = "6a6a2658c305dbcc3b82d3eb31a985a3826b3d684f1b1464944f024109ef2e57", bytes = 705, encoding = "utf-8-sig")]
+script server "task\\活动\\食腐怪.txt" vpath "\\Task\\活动\\食腐怪.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($寒食祭祖)
+        @4 if ($寒食祭祖 != 6) {
+            @5 SendMsgToSpc("您不符合获得奖励的条件")
+            @6 return
+        } @7
+        @10 if ($食腐怪 == 1) {
+            @11 DelTaskLog($食腐怪)
+            @12 SetTaskLog($寒食祭祖, 6)
+            @13 GetTeamNum($rs)
+            @15 if ($rs >= 2) {
+                @16 MsgLog("清明活动", "打败食腐怪，获得5万经验奖励")
+                @17 SendMsgToWorld("恭喜『%s』打败食腐怪，获得5万经验，队友每人获得1万经验")
+                @18 AddExp(40000)
+                @19 AddNumen(100)
+                @20 AddExpToTeam(10000)
+                @21 return
+            } @22
+            @24 if ($rs <= 1) {
+                @25 MsgLog("清明活动", "打败食腐怪，获得2.5万经验奖励")
+                @26 SendMsgToWorld("恭喜『%s』打败食腐怪，获得2.5万经验奖励。")
+                @27 AddExp(25000)
+                @28 AddNumen(100)
+                @29 return
+            } @30
+        } @32
+    } @34
+}

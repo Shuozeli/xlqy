@@ -1,0 +1,39 @@
+// Migrated from task\主线任务\杭州画舫奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/杭州画舫奖励.txt", sha256 = "08ffdee73d924dbc27c97c773f9ffb74f3bcea9b0c39a5814db5bcf61c8e941c", bytes = 675, encoding = "utf-8-sig")]
+script server "task\\主线任务\\杭州画舫奖励.txt" vpath "\\Task\\主线任务\\杭州画舫奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTaskLog($杭州画舫)
+        @8 if ($杭州画舫 == 0) {
+            @9 GetItem("年画", 10, $tmp)
+            @10 if ($tmp < 10) {
+                @11 return
+            } @12
+            @14 TakeItem("年画", 10)
+            @15 GiveItem("柳府腰牌", 1)
+            @16 SetTaskVar($杭州画舫, 2)
+            @17 SetTaskLog($杭州画舫, 1)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 return
+        } @20
+        @22 if ($杭州画舫 == 1) {
+            @23 GetItem("柳府腰牌", 1, $tmp)
+            @24 if ($tmp < 1) {
+                @25 return
+            } @26
+            @27 TakeItem("柳府腰牌", raw("1\""))
+            @28 SetTaskVar($杭州画舫, 3)
+            @29 SetTaskLog($杭州画舫, 2)
+            @30 return
+        } @31
+        @33 if ($杭州画舫 == 2) {
+            @34 SetTaskVar($杭州画舫, 4)
+            @35 SetTaskLog($杭州画舫, 3)
+            @36 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @37 return
+        } @38
+    } @40
+}

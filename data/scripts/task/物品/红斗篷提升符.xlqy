@@ -1,0 +1,28 @@
+// Migrated from task\物品\红斗篷提升符.txt
+#[source(path = "Usr/GameServer/Task/物品/红斗篷提升符.txt", sha256 = "1e9e094d1812eacbeb53c8b6567a3a2cebcaf5a4253973ed2193cbc627d8778e", bytes = 437, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("红斗篷提升符") id "task\\物品\\红斗篷提升符.txt" vpath "\\Task\\物品\\红斗篷提升符.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetCombItemKind($K)
+        @9 if ($K != 8) {
+            @10 SendMsgToSpc("生活技能栏物品不能炼化。")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 GetItemName($Name)
+        @15 CompString($Name, "红斗篷", $Re)
+        @16 if ($Re == 0) {
+            @17 UseItem(1)
+            @18 SetItemName("极品红斗篷")
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+        @22 UseItem(0)
+    } @23
+}

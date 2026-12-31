@@ -1,0 +1,26 @@
+// Migrated from task\活动\随时调整\充值送礼.txt
+#[source(path = "Usr/GameServer/Task/活动/随时调整/充值送礼.txt", sha256 = "c05945374a3fb080c1a8566dc651443b7b85499c5f564d27b87c4c2e789487fb", bytes = 1460, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 28)]
+#[allow(legacy_truncated)]
+script server "task\\活动\\随时调整\\充值送礼.txt" vpath "\\Task\\活动\\随时调整\\充值送礼.txt" {
+    @1 proc Main {
+        @3 CompDateTime("2013-07-01 00:00", $temp)
+        @4 if ($temp < 0) {
+            @5 SendMsgToSpc("活动尚未开始!")
+            @6 return
+        } @7
+        @9 GetTaskLog($充值送礼)
+        @10 if ($充值送礼 >= 1) {
+            @11 SendMsgToSpc("你已经领取过充值奖励了")
+            @12 return
+        } @13
+        @15 SetItemDate(30)
+        @16 SetTaskLog($充值奖励, 1)
+        @17 GiveItem("元旦贺礼", 1, 1)
+        @18 GiveItem("新春礼盒", 1, 1)
+        @19 GiveItem("元旦春节礼包", 1, 1)
+        @20 GiveItem("新年大礼包", 1, 1)
+        @22 AddFirework(14)
+    } @24
+    @28 unsupported(token = "元旦贺礼", reason = "invalid-line") @raw("元旦贺礼\t1月")
+}

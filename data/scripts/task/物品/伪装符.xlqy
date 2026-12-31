@@ -1,0 +1,15 @@
+// Migrated from task\物品\伪装符.txt
+#[source(path = "Usr/GameServer/Task/物品/伪装符.txt", sha256 = "a29b8103a53d4c52d8435b377e84ba8171583d7e890608d7966fd1a2d4a73f5e", bytes = 174, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("伪装符") id "task\\物品\\伪装符.txt" vpath "\\Task\\物品\\伪装符.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($快意恩仇)
+        @3 if ($快意恩仇 < 3) {
+            @4 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @5 ChangeBody(2, 30)
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @9 UseItem(0)
+    } @10
+}

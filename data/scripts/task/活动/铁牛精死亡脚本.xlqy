@@ -1,0 +1,36 @@
+// Migrated from task\活动\铁牛精死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/铁牛精死亡脚本.txt", sha256 = "d29aa5aa21957d4af1eda9c6f8d11d9d26bca20e68ad1fb71506e83541a5814e", bytes = 802, encoding = "utf-8-sig")]
+script server "task\\活动\\铁牛精死亡脚本.txt" vpath "\\Task\\活动\\铁牛精死亡脚本.txt" {
+    @1 proc Main {
+        @2 if ($铁牛精 == 1) {
+            @4 GetTaskValue("Day", "实力大考验", $tmp)
+            @5 if ($tmp == 1) {
+                @6 SendMsgToSpc("您今天的考验已经结束了，请明天再来参加考验")
+                @7 return
+            } @8
+            @9 DelTaskLog($铁牛精死亡脚本)
+            @10 GetClassLevel($Cl)
+            @11 if ($Cl != 1) {
+                @12 return
+            } @13
+            @14 SetTaskValue("Day", "实力大考验", 1)
+            @15 GetLevel($L)
+            @16 if ($L >= 60) {
+                @17 AddExp(900000)
+                @18 SendMsgToWorld("恭喜『%s』通过考验获得90万经验")
+                @19 MsgLog("青牛考验", "获得90万经验奖励")
+                @20 return
+            } @21
+            @22 if ($L >= 40) {
+                @23 AddExp(600000)
+                @24 SendMsgToWorld("恭喜『%s』通过考验获得60万经验")
+                @25 MsgLog("青牛考验", "获得60万经验奖励")
+                @26 return
+            } @27
+            @28 AddExp(300000)
+            @29 SendMsgToWorld("恭喜『%s』通过考验获得30万经验")
+            @30 MsgLog("青牛考验", "获得30万经验奖励")
+            @31 return
+        } @32
+    } @33
+}

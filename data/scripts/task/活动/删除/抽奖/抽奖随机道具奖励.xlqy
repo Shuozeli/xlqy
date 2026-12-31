@@ -1,0 +1,397 @@
+// Migrated from task\活动\删除\抽奖\抽奖随机道具奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/抽奖/抽奖随机道具奖励.txt", sha256 = "84ad18a010201f46bf0520d5cf3fffdb0956a2dfb596db3245c5e45c4fee3282", bytes = 9560, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\抽奖\\抽奖随机道具奖励.txt" vpath "\\Task\\活动\\删除\\抽奖\\抽奖随机道具奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D != 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 30) {
+            @9 SendMsgToSpc("您的等级不足30级")
+            @10 return
+        } @11
+        @12 GetSpcTime($Time)
+        @13 if ($Time != 0) {
+            @14 SendMsgToSpc("请间隔一段时间再来领取奖励")
+            @15 return
+        } @16
+        @17 SetSpcTime(2)
+        @18 GetTaskValue("Day", "幸运抽奖", $tmp)
+        @19 if ($tmp >= 100) {
+            @20 SendMsgToSpc("您已经参与了100次抽奖了！")
+            @21 return
+        } @22
+        @23 GetItem("仙侣结", 1, $xlj)
+        @24 if ($xlj < 1) {
+            @25 SendMsgToSpc("您身上的仙侣结不足1个")
+            @26 return
+        } @27
+        @28 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @29 DelTaskLog($抽奖随机道具奖励)
+        @30 TakeItem("仙侣结", 1)
+        @31 AddTaskValue("Day", "幸运抽奖", 1)
+        @33 Random($R, 3)
+        @34 if ($R == 1) {
+            @35 call cjdj
+            @36 return
+        } @37
+        @38 if ($R == 2) {
+            @39 call cjjy
+            @40 return
+        } @41
+        @42 if ($R == 3) {
+            @43 call cjys
+            @44 return
+        } @45
+    } @46
+    @47 proc cjdj {
+        @49 Random($R, 100)
+        @51 if ($R == 1) {
+            @52 GiveItem("70级神器碎片", 1)
+            @53 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得70级神器碎片")
+            @54 MsgLog("抽奖活动", "70级神器碎片")
+            @55 return
+        } @56
+        @58 if ($R == 2) {
+            @59 GiveItem("70级仙器碎片", 1)
+            @60 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得70级仙器碎片")
+            @61 MsgLog("抽奖活动", "70级仙器碎片")
+            @62 return
+        } @63
+        @65 if ($R == 3) {
+            @66 GiveItem("神器碎片", 1)
+            @67 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得60级神器碎片")
+            @68 MsgLog("抽奖活动", "神器碎片")
+            @69 return
+        } @70
+        @72 if ($R == 4) {
+            @73 GiveGold(100000)
+            @74 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10万仙币")
+            @75 MsgLog("抽奖活动", "10万仙币")
+            @76 return
+        } @77
+        @79 if ($R == 5) {
+            @80 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得精致升级宝石")
+            @81 GiveItem("精致升级宝石", 1)
+            @82 MsgLog("抽奖活动", "精致升级宝石")
+            @83 return
+        } @84
+        @86 if ($R == 6) {
+            @87 GiveItem("强化宝石", 1)
+            @88 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得强化宝石")
+            @89 MsgLog("抽奖活动", "强化宝石")
+            @90 return
+        } @91
+        @93 if ($R == 7) {
+            @94 GiveItem("天书残卷", 1)
+            @95 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得天书残卷")
+            @96 MsgLog("抽奖活动", "天书残卷")
+            @97 return
+        } @98
+        @100 if ($R == 8) {
+            @101 GiveItem("强化灵符", 1)
+            @102 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得强化灵符")
+            @103 MsgLog("抽奖活动", "强化灵符")
+            @104 return
+        } @105
+        @107 if ($R == 9) {
+            @108 GiveItem("循环任务符纸", 1)
+            @109 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得循环任务符纸")
+            @110 MsgLog("抽奖活动", "循环任务符纸")
+            @111 return
+        } @112
+        @114 if ($R == 10) {
+            @115 AddFame(1)
+            @116 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1点声望")
+            @117 return
+        } @118
+        @120 if ($R == 11) {
+            @121 GiveGold(10000)
+            @122 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1万仙币")
+            @123 MsgLog("抽奖活动", "1万仙币")
+            @124 return
+        } @125
+        @127 if ($R == 12) {
+            @128 GiveItem("试炼石", 1)
+            @129 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1块试炼石")
+            @130 MsgLog("抽奖活动", "试炼石")
+            @131 return
+        } @132
+        @134 if ($R == 13) {
+            @135 GiveItem("七星符", 1)
+            @136 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个七星符")
+            @137 MsgLog("抽奖活动", "七星符")
+            @138 return
+        } @139
+        @141 if ($R == 14) {
+            @142 GiveItem("七宝神仙图", 1)
+            @143 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个七宝神仙图")
+            @144 MsgLog("抽奖活动", "七宝神仙图")
+            @145 return
+        } @146
+        @148 if ($R == 15) {
+            @149 AddQuestPoint(100)
+            @150 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得100文采")
+            @151 MsgLog("抽奖活动", "100文采")
+            @152 return
+        } @153
+        @155 if ($R == 16) {
+            @156 GiveItem("宠物经验丹", 1)
+            @157 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个宠物经验丹")
+            @158 MsgLog("抽奖活动", "宠物经验丹")
+            @159 return
+        } @160
+        @162 if ($R == 17) {
+            @163 GiveItem("五行驯化符", 1)
+            @164 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个五行驯化符")
+            @165 MsgLog("抽奖活动", "五行驯化符")
+            @166 return
+        } @167
+        @169 if ($R == 18) {
+            @170 GiveItem("金宝箱钥匙", 1)
+            @171 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个金宝箱钥匙")
+            @172 MsgLog("抽奖活动", "金宝箱钥匙")
+            @173 return
+        } @174
+        @176 if ($R == 19) {
+            @177 GiveItem("木宝箱钥匙", 1)
+            @178 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个木宝箱钥匙")
+            @179 MsgLog("抽奖活动", "木宝箱钥匙")
+            @180 return
+        } @181
+        @183 if ($R == 20) {
+            @184 GiveItem("水宝箱钥匙", 1)
+            @185 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个水宝箱钥匙")
+            @186 MsgLog("抽奖活动", "水宝箱钥匙")
+            @187 return
+        } @188
+        @190 if ($R == 21) {
+            @191 GiveItem("火宝箱钥匙", 1)
+            @192 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个火宝箱钥匙")
+            @193 MsgLog("抽奖活动", "火宝箱钥匙")
+            @194 return
+        } @195
+        @197 if ($R == 22) {
+            @198 GiveItem("土宝箱钥匙", 1)
+            @199 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个土宝箱钥匙")
+            @200 MsgLog("抽奖活动", "土宝箱钥匙")
+            @201 return
+        } @202
+        @204 if ($R == 23) {
+            @205 GiveItem("魔魄", 10)
+            @206 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10个魔魄")
+            @208 return
+        } @209
+        @211 if ($R == 24) {
+            @212 GiveItem("凝心丹", 1)
+            @213 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个凝心丹")
+            @215 return
+        } @216
+        @218 if ($R == 25) {
+            @219 GiveItem("凝神丹", 1)
+            @220 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个凝神丹")
+            @222 return
+        } @223
+        @225 if ($R == 26) {
+            @226 GiveItem("神农丹", 1)
+            @227 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个神农丹")
+            @229 return
+        } @230
+        @232 if ($R == 27) {
+            @233 GiveItem("炼兽丹", 1)
+            @234 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个炼兽丹")
+            @236 return
+        } @237
+        @239 if ($R == 28) {
+            @240 GiveItem("土地神符", 1)
+            @241 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个土地神符")
+            @243 return
+        } @244
+        @246 if ($R == 29) {
+            @247 GiveItem("奇门遁甲符", 1)
+            @248 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个奇门遁甲符")
+            @250 return
+        } @251
+        @253 if ($R == 30) {
+            @254 GiveItem("通灵传送符", 1)
+            @255 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1个通灵传送符")
+            @257 return
+        } @258
+        @260 Random($R, 50)
+        @261 if ($R == 1) {
+            @262 GetFlagTime(0, $time)
+            @263 if ($time > 3600) {
+                @264 AddExp(20000)
+                @265 return
+            } @266
+            @267 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍经验")
+            @268 AddFlagTime(0, 600)
+            @269 return
+        } @270
+        @271 if ($R == 2) {
+            @272 GetFlagTime(1, $time)
+            @273 if ($time > 3600) {
+                @274 AddExp(20000)
+                @275 return
+            } @276
+            @277 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍元神")
+            @278 AddFlagTime(1, 600)
+            @279 return
+        } @280
+        @281 if ($R == 3) {
+            @282 GetFlagTime(2, $time)
+            @283 if ($time > 3600) {
+                @284 AddExp(20000)
+                @285 return
+            } @286
+            @287 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟挂机经验")
+            @288 AddFlagTime(2, 600)
+            @289 return
+        } @290
+        @291 if ($R == 4) {
+            @292 GetFlagTime(3, $time)
+            @293 if ($time > 3600) {
+                @294 AddExp(20000)
+                @295 return
+            } @296
+            @297 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟挂机元神")
+            @298 AddFlagTime(3, 600)
+            @299 return
+        } @300
+        @301 if ($R == 5) {
+            @302 GetFlagTime(4, $time)
+            @303 if ($time > 3600) {
+                @304 AddExp(20000)
+                @305 return
+            } @306
+            @307 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍好感")
+            @308 AddFlagTime(4, 600)
+            @309 return
+        } @310
+        @311 if ($R == 6) {
+            @312 GetFlagTime(5, $time)
+            @313 if ($time > 3600) {
+                @314 AddExp(20000)
+                @315 return
+            } @316
+            @317 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍宠物经验")
+            @318 AddFlagTime(5, 600)
+            @319 return
+        } @320
+        @321 if ($R == 7) {
+            @322 GetFlagTime(6, $time)
+            @323 if ($time > 3600) {
+                @324 AddExp(20000)
+                @325 return
+            } @326
+            @327 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍生活经验")
+            @328 AddFlagTime(6, 600)
+            @329 return
+        } @330
+        @331 if ($R == 8) {
+            @332 GetFlagTime(11, $time)
+            @333 if ($time > 3600) {
+                @334 AddExp(20000)
+                @335 return
+            } @336
+            @337 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍攻击")
+            @338 AddFlagTime(11, 600)
+            @339 return
+        } @340
+        @341 if ($R == 9) {
+            @342 GetFlagTime(12, $time)
+            @343 if ($time > 3600) {
+                @344 AddExp(20000)
+                @345 return
+            } @346
+            @347 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍防御")
+            @348 AddFlagTime(12, 600)
+            @349 return
+        } @350
+        @351 if ($R == 10) {
+            @352 GetFlagTime(13, $time)
+            @353 if ($time > 3600) {
+                @354 AddExp(20000)
+                @355 return
+            } @356
+            @357 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍伤害")
+            @358 AddFlagTime(13, 600)
+            @359 return
+        } @360
+        @361 if ($R == 11) {
+            @362 GetFlagTime(14, $time)
+            @363 if ($time > 3600) {
+                @364 AddExp(20000)
+                @365 return
+            } @366
+            @367 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10分钟双倍生命")
+            @368 AddFlagTime(14, 600)
+            @369 return
+        } @370
+        @372 AddExp(20000)
+    } @374
+    @376 proc cjjy {
+        @377 Random($R, 500)
+        @378 if ($R == 10) {
+            @379 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得100万经验")
+            @380 AddExp(1000000)
+            @381 MsgLog("抽奖活动", "100万经验")
+            @382 return
+        } @383
+        @384 Random($R, 200)
+        @385 if ($R == 11) {
+            @386 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得50万经验")
+            @387 AddExp(500000)
+            @388 MsgLog("抽奖活动", "50万经验")
+            @389 return
+        } @390
+        @391 Random($R, 100)
+        @392 if ($R == 13) {
+            @393 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得20万经验")
+            @394 AddExp(200000)
+            @395 MsgLog("抽奖活动", "20万经验")
+            @396 return
+        } @397
+        @398 Random($R, 50)
+        @399 if ($R == 13) {
+            @400 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10万经验")
+            @401 AddExp(100000)
+            @402 MsgLog("抽奖活动", "10万经验")
+            @403 return
+        } @404
+        @405 AddExp(20000)
+    } @406
+    @408 proc cjys {
+        @409 Random($R, 1000)
+        @410 if ($R == 10) {
+            @411 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得10万元神")
+            @412 AddNumen(100000)
+            @413 MsgLog("抽奖活动", "10万元神")
+            @414 return
+        } @415
+        @416 Random($R, 500)
+        @417 if ($R == 11) {
+            @418 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得5万元神")
+            @419 AddNumen(50000)
+            @420 MsgLog("抽奖活动", "5万元神")
+            @421 return
+        } @422
+        @423 Random($R, 150)
+        @424 if ($R == 13) {
+            @425 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得2万元神")
+            @426 AddNumen(20000)
+            @427 MsgLog("抽奖活动", "2万元神")
+            @428 return
+        } @429
+        @430 Random($R, 100)
+        @431 if ($R == 13) {
+            @432 SendMsgToWorld("恭喜『%s』仙侣结抽奖获得1万元神")
+            @433 AddNumen(10000)
+            @434 MsgLog("抽奖活动", "1万元神")
+            @435 return
+        } @436
+        @437 AddNumen(500)
+    } @438
+}

@@ -1,0 +1,104 @@
+// Migrated from task\主线任务\兴风作浪.txt
+#[source(path = "Usr/GameServer/Task/主线任务/兴风作浪.txt", sha256 = "39a6265d059fc9d97b68b79e5abb93dc567c9177d15fc6a4e9760fba68149c81", bytes = 1999, encoding = "utf-8-sig")]
+script server "task\\主线任务\\兴风作浪.txt" vpath "\\Task\\主线任务\\兴风作浪.txt" {
+    @1 proc Main {
+        @3 GetClassType($ct)
+        @4 if ($ct != 2) {
+            @5 return
+        } @6
+        @7 GetTaskLog($清理门户)
+        @8 GetTaskLog($兴风作浪)
+        @9 if ($清理门户 <= 3) {
+            @10 return
+        } @11
+        @12 if ($兴风作浪 == 0) {
+            @13 GiveItem("人皮面具", 1)
+            @14 SetTaskVar($兴风作浪, 2)
+            @15 SetTaskLog($兴风作浪, 1)
+            @16 return
+        } @17
+        @18 if ($兴风作浪 == 1) {
+            @19 GetItem("人皮面具", 1, $rpmj)
+            @20 if ($rpmj >= 1) {
+                @21 TakeItem("人皮面具", 1)
+                @22 SetTaskVar($兴风作浪, 3)
+                @23 SetTaskLog($兴风作浪, 2)
+                @24 return
+            } @25
+            @26 SendMsgToSpc("缺少人皮面具")
+            @27 return
+        } @28
+        @29 if ($兴风作浪 == 2) {
+            @30 GetKillNum($郭督军)
+            @31 if ($郭督军 < 1) {
+                @32 return
+            } @33
+            @34 if ($郭督军 >= 1) {
+                @35 SetTaskVar($兴风作浪, 4)
+                @36 SetTaskLog($兴风作浪, 3)
+                @37 return
+            } @38
+            @39 return
+        } @40
+        @41 if ($兴风作浪 == 3) {
+            @42 GetKillNum($卫兵甲)
+            @43 GetKillNum($卫兵乙)
+            @44 GetKillNum($卫兵丙)
+            @45 GetKillNum($卫兵丁)
+            @46 if ($卫兵甲 < 1) {
+                @47 return
+            } @48
+            @49 if ($卫兵乙 < 1) {
+                @50 return
+            } @51
+            @52 if ($卫兵丙 < 1) {
+                @53 return
+            } @54
+            @55 if ($卫兵丁 < 1) {
+                @56 return
+            } @57
+            @59 SetTaskVar($兴风作浪, 5)
+            @60 SetTaskLog($兴风作浪, 4)
+            @61 return
+        } @62
+        @63 if ($兴风作浪 == 4) {
+            @64 GetKillNum($伏魔队员甲)
+            @65 GetKillNum($伏魔队员乙)
+            @66 GetKillNum($伏魔队员丙)
+            @67 GetKillNum($伏魔队员丁)
+            @68 if ($伏魔队员甲 < 1) {
+                @69 return
+            } @70
+            @71 if ($伏魔队员乙 < 1) {
+                @72 return
+            } @73
+            @74 if ($伏魔队员丙 < 1) {
+                @75 return
+            } @76
+            @77 if ($伏魔队员丁 < 1) {
+                @78 return
+            } @79
+            @81 SetTaskVar($兴风作浪, 6)
+            @82 SetTaskLog($兴风作浪, 5)
+            @84 return
+        } @85
+        @86 if ($兴风作浪 == 5) {
+            @87 AddExp(290000)
+            @88 AddFame(10)
+            @89 AddNumen(5200)
+            @90 GiveGold(5200)
+            @91 DelKillNpc("卫兵甲")
+            @92 DelKillNpc("卫兵乙")
+            @93 DelKillNpc("卫兵丙")
+            @94 DelKillNpc("卫兵丁")
+            @95 DelKillNpc("伏魔队员甲")
+            @96 DelKillNpc("伏魔队员乙")
+            @97 DelKillNpc("伏魔队员丙")
+            @98 DelKillNpc("伏魔队员丁")
+            @99 DelKillNpc("郭督军")
+            @100 SetTaskVar($兴风作浪, 7)
+            @101 SetTaskLog($兴风作浪, 6)
+            @102 return
+        } @103
+    } @104
+}

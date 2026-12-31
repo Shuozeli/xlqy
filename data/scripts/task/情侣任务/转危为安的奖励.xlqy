@@ -1,0 +1,54 @@
+// Migrated from task\情侣任务\转危为安的奖励.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/转危为安的奖励.txt", sha256 = "a87c9f6d94a27b913cd948181a1ad24c09ee2567342bfcca87e8c1691e4ba642", bytes = 1007, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\转危为安的奖励.txt" vpath "\\Task\\情侣任务\\转危为安的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 return
+        } @10
+        @12 GetPartner($情侣)
+        @13 if ($情侣 == 0) {
+            @14 return
+        } @15
+        @17 GetTeamPartner($队友情侣)
+        @18 if ($队友情侣 != 1) {
+            @19 return
+        } @20
+        @22 GetTeamTaskLog($聚魂灵丹)
+        @23 if ($聚魂灵丹 < 2) {
+            @24 SendMsgToSpc("等待对方完成上步任务!")
+            @25 return
+        } @26
+        @29 GetTaskLog($转危为安)
+        @30 if ($转危为安 == 0) {
+            @31 GetItem("驱魔珠", 1, $tmp)
+            @32 if ($tmp < 1) {
+                @33 return
+            } @34
+            @35 AddTeamLog($转危为安)
+            @36 SetTeamVar($转危为安, 1)
+            @37 SetTeamLog($转危为安, 1)
+            @38 SetTaskVar($转危为安, 1)
+            @39 SetTaskLog($转危为安, 1)
+            @40 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @41 return
+        } @42
+        @44 GetTaskVar($转危为安)
+        @46 if ($转危为安 == 1) {
+            @47 TakeItem("驱魔珠", 1)
+            @48 TakeTeamItem("驱魔珠", 1)
+            @49 SetTeamVar($转危为安, 2)
+            @50 SetTaskVar($转危为安, 2)
+        } @51
+        @53 if ($转危为安 == 2) {
+            @55 SetTaskVar($转危为安, 3)
+            @56 SetTaskLog($转危为安, 2)
+            @58 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @59 return
+        } @60
+    } @63
+}

@@ -1,0 +1,17 @@
+// Migrated from task\活动\新手双倍经验.txt
+#[source(path = "Usr/GameServer/Task/活动/新手双倍经验.txt", sha256 = "a9608fde600391ff67c4df3c5bb664ee4f673f2d2e9284bb0d8bf27eb1deb559", bytes = 228, encoding = "utf-8-sig")]
+script server "task\\活动\\新手双倍经验.txt" vpath "\\Task\\活动\\新手双倍经验.txt" {
+    @1 proc Main {
+        @2 GetFlagTime(0, $time)
+        @3 if ($time != 0) {
+            @4 SendMsgToSpc("双倍经验模式尚未结束.")
+            @5 return
+        } @6
+        @8 GetLevel($L)
+        @9 if ($L <= 10) {
+            @10 SetFlagTime(0, 3600)
+            @11 AddEffect("\\Skill\\效果\\任务\\001.txt")
+            @12 return
+        } @13
+    } @14
+}

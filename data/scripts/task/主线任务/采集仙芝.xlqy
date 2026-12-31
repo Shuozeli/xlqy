@@ -1,0 +1,27 @@
+// Migrated from task\主线任务\采集仙芝.txt
+#[source(path = "Usr/GameServer/Task/主线任务/采集仙芝.txt", sha256 = "1274a657f786f4ab3a907a71f0ad7ce46180576812d2feda7dbb61fadacd6d87", bytes = 470, encoding = "utf-8-sig")]
+script server "task\\主线任务\\采集仙芝.txt" vpath "\\Task\\主线任务\\采集仙芝.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($慈航普渡)
+        @3 if ($慈航普渡 != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($采集仙芝)
+        @7 if ($采集仙芝 == 0) {
+            @8 SetTaskLog($采集仙芝, 1)
+            @9 SetTaskVar($采集仙芝, 1)
+            @10 return
+        } @11
+        @12 if ($采集仙芝 == 1) {
+            @13 GetItem("洛羽仙芝", 1, $洛羽仙芝)
+            @14 if ($洛羽仙芝 < 1) {
+                @15 return
+            } @16
+            @17 TakeItem("洛羽仙芝", 1)
+            @18 SetTaskVar($采集仙芝, 2)
+            @19 SetTaskLog($采集仙芝, 2)
+            @20 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @21 return
+        } @22
+    } @23
+}

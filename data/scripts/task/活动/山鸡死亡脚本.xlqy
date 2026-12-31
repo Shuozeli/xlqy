@@ -1,0 +1,19 @@
+// Migrated from task\活动\山鸡死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/山鸡死亡脚本.txt", sha256 = "8e27ec80b561ea173b4498ff51d10344965b043a2758782afa7e986171a4e897", bytes = 276, encoding = "utf-8-sig")]
+script server "task\\活动\\山鸡死亡脚本.txt" vpath "\\Task\\活动\\山鸡死亡脚本.txt" {
+    @1 proc Main {
+        @3 if ($山鸡 == 1) {
+            @5 GetTaskLog($帮助元宵商)
+            @6 if ($帮助元宵商 == 6) {
+                @7 GetItem("元宵馅", 10, $jy)
+                @8 if ($jy < 10) {
+                    @9 GiveItem("元宵馅", 1)
+                    @10 return
+                } @11
+                @12 SendMsgToSpc("您已获得任务所需元宵馅。")
+                @13 return
+            } @14
+            @16 return
+        } @17
+    } @19
+}

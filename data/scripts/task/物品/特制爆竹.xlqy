@@ -1,0 +1,81 @@
+// Migrated from task\物品\特制爆竹.txt
+#[source(path = "Usr/GameServer/Task/物品/特制爆竹.txt", sha256 = "66d533d0b788f0881e890b8a56742d98cf42369172f505ec9452c6501d37c594", bytes = 1960, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("特制爆竹") id "task\\物品\\特制爆竹.txt" vpath "\\Task\\物品\\特制爆竹.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 30) {
+            @5 UseItem(0)
+            @6 SendMsgToSpc("您的等级不足30级，不能参与此活动。")
+            @7 return
+        } @8
+        @10 GetNpcNum("年兽", $jfs)
+        @11 if ($jfs < 1) {
+            @12 UseItem(0)
+            @13 SendMsgToSpc("您周围没有年兽！")
+            @14 return
+        } @15
+        @17 CheckTime("00:00", "24:00", $zd)
+        @18 if ($zd != 1) {
+            @19 UseItem(0)
+            @20 SendMsgToSpc("活动尚未开始或已经结束。")
+            @21 return
+        } @22
+        @24 UseItem(1)
+        @25 AddEffect("\\Skill\\效果\\物品\\002.txt")
+        @26 HideNpc("年兽")
+        @28 Random($R, 10)
+        @29 if ($R == 1) {
+            @30 AddNpc("激怒的年兽")
+            @31 SendMsgToSpc("年兽被激怒，开始攻击周围百姓！")
+            @32 return
+        } @33
+        @34 if ($R == 2) {
+            @35 SendMsgToSpc("年兽被赶跑！")
+            @36 call A
+            @38 return
+        } @39
+        @40 AddNpc("年兽")
+        @41 SendMsgToSpc("年兽受到惊吓跑到另一边！")
+    } @42
+    @44 proc A {
+        @45 GetTaskValue("Day", "年兽", $Tmp)
+        @46 if ($Tmp >= 100) {
+            @47 SendMsgToSpc("您已经驱赶了100次年兽，不能获得奖励")
+            @48 return
+        } @49
+        @50 AddTaskValue("Day", "年兽", 1)
+        @51 GiveItem("春节小礼包", 1)
+        @52 GetClassLevel($cl)
+        @53 if ($cl == 0) {
+            @54 AddExp(20000)
+            @55 AddNumen(200)
+            @56 SendMsgToWorld("恭喜『%s』赶跑年兽获得2万经验奖励")
+            @57 MsgLog("驱赶年兽", "完成驱赶年兽活动获得2万经验奖励")
+        } @58
+        @59 if ($cl == 1) {
+            @60 AddExp(30000)
+            @61 AddNumen(300)
+            @62 SendMsgToWorld("恭喜『%s』赶跑年兽获得3万经验奖励")
+            @63 MsgLog("驱赶年兽", "完成驱赶年兽活动获得3万经验奖励")
+        } @64
+        @65 if ($cl == 2) {
+            @66 AddExp(40000)
+            @67 AddNumen(400)
+            @68 SendMsgToWorld("恭喜『%s』赶跑年兽获得4万经验奖励")
+            @69 MsgLog("驱赶年兽", "完成驱赶年兽活动获得4万经验奖励")
+        } @70
+        @71 if ($cl == 3) {
+            @72 AddExp(50000)
+            @73 AddNumen(500)
+            @74 SendMsgToWorld("恭喜『%s』赶跑年兽获得5万经验奖励")
+            @75 MsgLog("驱赶年兽", "完成驱赶年兽活动获得5万经验奖励")
+        } @76
+        @77 if ($cl == 4) {
+            @78 AddExp(60000)
+            @79 AddNumen(600)
+            @80 SendMsgToWorld("恭喜『%s』赶跑年兽获得6万经验奖励")
+            @81 MsgLog("驱赶年兽", "完成驱赶年兽活动获得6万经验奖励")
+        } @82
+    } @84
+}

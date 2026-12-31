@@ -132,21 +132,49 @@ fn scripts_fbs_matches_legacy_json_across_all_3588_scripts() {
     let ir_bytes = std::fs::read(data.join("tasks/task_ir.json")).expect("read task_ir.json");
     let pres_bytes = std::fs::read(data.join("tasks/task_presentation.json"))
         .expect("read task_presentation.json");
+    let obj_bytes = std::fs::read(data.join("tasks/task_objectives.json"))
+        .expect("read task_objectives.json");
+    let dialogue_bytes = std::fs::read(data.join("ui/dialogue_assets.json"))
+        .expect("read dialogue_assets.json");
 
-    // Pin freshness against source JSON files.
-    let (pinned_ir, pinned_pres) = fbs::read_source_hashes(&fbs_bytes).expect("hashes");
+    // Pin freshness against all compiled source inputs.
+    let hashes = fbs::read_source_hashes(&fbs_bytes).expect("hashes");
     assert_eq!(
-        pinned_ir,
+        hashes.source_ir,
         sha256_hex(&ir_bytes),
         "scripts.fbs is stale relative to task_ir.json; re-run xlqy3-scriptc"
     );
     assert_eq!(
-        pinned_pres,
+        hashes.presentation,
         sha256_hex(&pres_bytes),
         "scripts.fbs is stale relative to task_presentation.json; re-run xlqy3-scriptc"
     );
+    assert_eq!(
+        hashes.objectives,
+        sha256_hex(&obj_bytes),
+        "scripts.fbs is stale relative to task_objectives.json; re-run xlqy3-scriptc"
+    );
+    assert_eq!(
+        hashes.dialogue_assets,
+        sha256_hex(&dialogue_bytes),
+        "scripts.fbs is stale relative to dialogue_assets.json; re-run xlqy3-scriptc"
+    );
+    assert_eq!(hashes.dsl_sources.len(), 64, "dsl_sources_sha256 missing");
 
-    // Compression gate: 41.4 MiB JSON -> compact FlatBuffers (< 15 MiB).
+    let (_, audit, head_paths) = fbs::decode_catalogue(&fbs_bytes).expect("decode scripts.fbs");
+    assert!(
+        audit.dsl_script_count >= 1_000,
+        "expected >= 1000 migrated .xlqy scripts, found {}",
+        audit.dsl_script_count
+    );
+    assert_eq!(
+        audit.dsl_script_count + audit.legacy_script_count,
+        3_588,
+        "hybrid DSL + legacy count must cover all 3,588 scripts"
+    );
+    assert_eq!(head_paths.len(), 379, "dialogue portrait head paths count");
+
+    // Compression gate: 44.0 MiB JSON inputs -> compact FlatBuffers (< 15 MiB).
     assert!(
         fbs_bytes.len() < 15 * 1024 * 1024,
         "scripts.fbs unexpectedly large: {} bytes",

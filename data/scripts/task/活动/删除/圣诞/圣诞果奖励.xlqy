@@ -1,0 +1,240 @@
+// Migrated from task\活动\删除\圣诞\圣诞果奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/圣诞/圣诞果奖励.txt", sha256 = "ddbf5c84e49649dd3b67dc07aca5eefd841779b9e47b86be69c320f7a4a0f37c", bytes = 5130, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\圣诞\\圣诞果奖励.txt" vpath "\\Task\\活动\\删除\\圣诞\\圣诞果奖励.txt" {
+    @1 proc Main {
+        @2 return
+    } @3
+    @5 proc jyg {
+        @6 GetLevel($L)
+        @7 if ($L < 30) {
+            @8 SendMsgToSpc("您的等级不足30级")
+            @9 return
+        } @10
+        @12 GetTaskValue("Day", "圣诞兑换", $tmp)
+        @13 if ($tmp >= 100) {
+            @14 SendMsgToSpc("您已经参与100次兑换了！")
+            @15 return
+        } @16
+        @18 GetNpcNum("圣诞老人", $jfs)
+        @19 if ($jfs < 1) {
+            @20 return
+        } @21
+        @23 GetItem("圣诞果", 1, $lf)
+        @24 if ($lf < 1) {
+            @25 SendMsgToSpc("您身上没有圣诞果！")
+            @26 return
+        } @27
+        @29 DelTaskLog($圣诞果奖励)
+        @30 TakeItem("圣诞果", 1)
+        @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @32 AddTaskValue("Day", "圣诞兑换", 1)
+        @33 call sjjl
+    } @35
+    @37 proc sjjl {
+        @39 Random($R, 50)
+        @40 if ($R == 10) {
+            @41 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得1点声望！")
+            @42 AddFame(1)
+            @43 return
+        } @44
+        @46 Random($R, 40)
+        @47 if ($R == 10) {
+            @48 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得七宝神仙图！")
+            @49 GiveItem("七宝神仙图", 1, 1)
+            @50 MsgLog("兑换圣诞果", "七宝神仙图")
+            @51 return
+        } @52
+        @54 Random($R, 30)
+        @55 if ($R == 10) {
+            @56 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得七星符！")
+            @57 GiveItem("七星符", 1)
+            @58 MsgLog("兑换圣诞果", "七星符")
+            @59 return
+        } @60
+        @62 Random($R, 30)
+        @63 if ($R == 10) {
+            @64 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得试炼诀！")
+            @65 GiveItem("试炼诀", 1)
+            @66 MsgLog("兑换圣诞果", "试炼诀")
+            @67 return
+        } @68
+        @70 Random($R, 50)
+        @71 if ($R == 10) {
+            @72 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得善缘果！")
+            @73 GiveItem("善缘果", 1, 1)
+            @74 MsgLog("兑换圣诞果", "善缘果")
+            @75 return
+        } @76
+        @78 Random($R, 20)
+        @79 if ($R == 10) {
+            @80 AddQuestPoint(10)
+            @81 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得10文采！")
+            @82 MsgLog("兑换圣诞果", "10文采")
+            @83 return
+        } @84
+        @86 Random($R, 50)
+        @87 if ($R == 6) {
+            @88 GiveGold(3000)
+            @89 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得3000仙币!")
+            @90 MsgLog("兑换圣诞果", "3000仙币")
+            @91 return
+        } @92
+        @94 Random($R, 20)
+        @95 if ($R == 1) {
+            @96 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得土地神符！")
+            @97 GiveItem("土地神符", 1, 1)
+            @98 return
+        } @99
+        @100 if ($R == 2) {
+            @101 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得强效宠粮！")
+            @102 GiveItem("强效宠粮", 1, 1)
+            @103 return
+        } @104
+        @105 if ($R == 3) {
+            @106 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得奇门遁甲符！")
+            @107 GiveItem("奇门遁甲符", 1, 1)
+            @108 return
+        } @109
+        @110 if ($R == 4) {
+            @111 SendMsgToWorld("恭喜『%s』兑换圣诞果，获得魔魄！")
+            @112 GiveItem("魔魄", 1, 1)
+            @113 return
+        } @114
+        @115 if ($R == 5) {
+            @116 GiveItem("通灵传送符", 1)
+            @117 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得1个通灵传送符")
+            @118 return
+        } @119
+        @120 if ($R == 6) {
+            @121 GiveGold(1000)
+            @122 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得1000仙币")
+            @123 MsgLog("兑换圣诞果", "1000仙币")
+            @124 return
+        } @125
+        @127 if ($R == 7) {
+            @128 GetFlagTime(0, $time)
+            @129 if ($time > 3600) {
+                @130 AddExp(1000)
+                @131 return
+            } @132
+            @133 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍经验")
+            @134 AddFlagTime(0, 600)
+            @135 return
+        } @136
+        @137 if ($R == 8) {
+            @138 GetFlagTime(1, $time)
+            @139 if ($time > 3600) {
+                @140 AddExp(1000)
+                @141 return
+            } @142
+            @143 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍元神")
+            @144 AddFlagTime(1, 600)
+            @145 return
+        } @146
+        @147 if ($R == 9) {
+            @148 GetFlagTime(2, $time)
+            @149 if ($time > 3600) {
+                @150 AddExp(1000)
+                @151 return
+            } @152
+            @153 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟挂机经验")
+            @154 AddFlagTime(2, 600)
+            @155 return
+        } @156
+        @157 if ($R == 10) {
+            @158 GetFlagTime(3, $time)
+            @159 if ($time > 3600) {
+                @160 AddExp(1000)
+                @161 return
+            } @162
+            @163 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟挂机元神")
+            @164 AddFlagTime(3, 600)
+            @165 return
+        } @166
+        @167 if ($R == 11) {
+            @168 GetFlagTime(4, $time)
+            @169 if ($time > 3600) {
+                @170 AddExp(1000)
+                @171 return
+            } @172
+            @173 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍好感")
+            @174 AddFlagTime(4, 600)
+            @175 return
+        } @176
+        @177 if ($R == 12) {
+            @178 GetFlagTime(5, $time)
+            @179 if ($time > 3600) {
+                @180 AddExp(1000)
+                @181 return
+            } @182
+            @183 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍宠物经验")
+            @184 AddFlagTime(5, 600)
+            @185 return
+        } @186
+        @187 if ($R == 13) {
+            @188 GetFlagTime(6, $time)
+            @189 if ($time > 3600) {
+                @190 AddExp(1000)
+                @191 return
+            } @192
+            @193 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍生活经验")
+            @194 AddFlagTime(6, 600)
+            @195 return
+        } @196
+        @197 if ($R == 14) {
+            @198 GetFlagTime(11, $time)
+            @199 if ($time > 3600) {
+                @200 AddExp(1000)
+                @201 return
+            } @202
+            @203 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍攻击")
+            @204 AddFlagTime(11, 600)
+            @205 return
+        } @206
+        @207 if ($R == 15) {
+            @208 GetFlagTime(12, $time)
+            @209 if ($time > 3600) {
+                @210 AddExp(1000)
+                @211 return
+            } @212
+            @213 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍防御")
+            @214 AddFlagTime(12, 600)
+            @215 return
+        } @216
+        @217 if ($R == 16) {
+            @218 GetFlagTime(13, $time)
+            @219 if ($time > 3600) {
+                @220 AddExp(1000)
+                @221 return
+            } @222
+            @223 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍伤害")
+            @224 AddFlagTime(13, 600)
+            @225 return
+        } @226
+        @227 if ($R == 17) {
+            @228 GetFlagTime(14, $time)
+            @229 if ($time > 3600) {
+                @230 AddExp(1000)
+                @231 return
+            } @232
+            @233 SendMsgToWorld("恭喜『%s』兑换圣诞果,获得10分钟双倍生命")
+            @234 AddFlagTime(14, 600)
+            @235 return
+        } @236
+        @238 if ($R == 18) {
+            @239 SetItemDate(30)
+            @240 GiveItem("五行传送符", 1)
+            @241 return
+        } @242
+        @243 if ($R == 19) {
+            @244 SetItemDate(30)
+            @245 GiveItem("五行定位符", 1)
+            @246 return
+        } @247
+        @248 if ($R == 20) {
+            @249 SetItemDate(30)
+            @250 GiveItem("五行开仓符", 1)
+            @251 return
+        } @252
+    } @254
+}

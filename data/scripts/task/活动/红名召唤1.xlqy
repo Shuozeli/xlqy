@@ -1,0 +1,16 @@
+// Migrated from task\活动\红名召唤1.txt
+#[source(path = "Usr/GameServer/Task/活动/红名召唤1.txt", sha256 = "158ee52f841cc7ac4374473f41585a8a2b4da7e89e8db39687edb91e6f965718", bytes = 240, encoding = "utf-8-sig")]
+script server "task\\活动\\红名召唤1.txt" vpath "\\Task\\活动\\红名召唤1.txt" {
+    @1 proc Main {
+        @2 GetGold($G)
+        @3 if ($G < 20000) {
+            @4 SendMsgToSpc("金钱不足20000")
+            @5 return
+        } @6
+        @7 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @8 DelTaskLog($红名召唤1)
+        @9 TakeGold(20000)
+        @10 SetItemDate(7)
+        @11 GiveItem("红名召唤符", 1, 1)
+    } @12
+}

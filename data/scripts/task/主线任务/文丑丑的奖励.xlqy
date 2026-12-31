@@ -1,0 +1,16 @@
+// Migrated from task\主线任务\文丑丑的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/文丑丑的奖励.txt", sha256 = "d5925a7f6559b5bdeec538ac240077bbbaff67dc3f61651b88f503b5334f9925", bytes = 283, encoding = "utf-8-sig")]
+script server "task\\主线任务\\文丑丑的奖励.txt" vpath "\\Task\\主线任务\\文丑丑的奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("文丑丑", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有文丑丑")
+            @5 return
+        } @6
+        @7 GetTaskLog(raw("$秋风鸿雁 == 10"))
+        @8 TakeItem("慧明方丈的信", 1)
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @10 SetTaskLog($秋风鸿雁, 11)
+        @11 SetTaskVar($秋风鸿雁, 11)
+    } @12
+}

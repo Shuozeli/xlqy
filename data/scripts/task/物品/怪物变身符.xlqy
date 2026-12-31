@@ -1,0 +1,9 @@
+// Migrated from task\物品\怪物变身符.txt
+#[source(path = "Usr/GameServer/Task/物品/怪物变身符.txt", sha256 = "b4e707cba1c208f241d56fe6d83f04df11027aa25d4c5cef830c557db59d2645", bytes = 86, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("怪物变身符") id "task\\物品\\怪物变身符.txt" vpath "\\Task\\物品\\怪物变身符.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @3 ChangeBody(2, 30)
+    } @4
+}

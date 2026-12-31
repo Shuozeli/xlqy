@@ -1,0 +1,24 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\火鸡烹饪.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/火鸡烹饪.txt", sha256 = "7998c015fa1860ee4c527b56692739241f3fc6101f16090c7a9c1d564153bedc", bytes = 476, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\火鸡烹饪.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\火鸡烹饪.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D != 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @7 GetTaskValue("Day", "感恩节活动", $Tmp)
+        @8 if ($Tmp >= 30) {
+            @9 SendMsgToSpc("您今天已经开启过30次奖励了")
+            @10 return
+        } @11
+        @12 GetItem("火鸡肉", 1, $tmp)
+        @13 if ($tmp < 1) {
+            @14 SendMsgToSpc("您身上没有火鸡肉，无法烹饪")
+            @15 return
+        } @16
+        @17 TakeItem("火鸡肉", 1)
+        @18 GiveItem("烤火鸡", 1)
+        @19 AddTaskValue("Day", "感恩节活动", 1)
+    } @20
+}

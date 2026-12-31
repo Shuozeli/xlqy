@@ -1,0 +1,55 @@
+// Migrated from task\活动\80神护手.txt
+#[source(path = "Usr/GameServer/Task/活动/80神护手.txt", sha256 = "464de6ba547a387df057f08a985a459b2bf63d7915bb3b164aef607bed336870", bytes = 1117, encoding = "utf-8-sig")]
+script server "task\\活动\\80神护手.txt" vpath "\\Task\\活动\\80神护手.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($80神护手)
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 3) {
+            @6 SendMsgToSpc("您还没有三飞，不可以兑换物品。")
+            @7 return
+        } @8
+        @9 GetFame($Fame)
+        @10 if ($Fame < 1000) {
+            @11 SendMsgToSpc("您声望不够1000！")
+            @12 return
+        } @13
+        @14 GetGold($temp)
+        @15 if ($temp < 1000000) {
+            @16 SendMsgToSpc("您金钱不够100万！")
+            @17 return
+        } @18
+        @20 MsgLog("声望换神器", "用1000声望，100万金钱换取一件80级神器护手")
+        @21 SendMsgToWorld("恭喜『%s』用1000声望，100万金钱换取一件80级神器护手！")
+        @22 AddFame(-1000)
+        @23 TakeGold(1000000)
+        @24 GetProfession($职业)
+        @25 GetSex($S)
+        @26 if ($职业 == 0) {
+            @27 if ($S == 0) {
+                @28 GiveTaskItem("玄神护腕", 4, 1, 7370527, 1)
+            } @29
+            @31 if ($S == 1) {
+                @32 GiveTaskItem("莲玉手镯", 4, 1, 7370527, 1)
+            } @33
+            @34 return
+        } @35
+        @37 if ($职业 == 1) {
+            @38 if ($S == 0) {
+                @39 GiveTaskItem("天魔护手", 4, 1, 7370527, 1)
+            } @40
+            @42 if ($S == 1) {
+                @43 GiveTaskItem("星影手镯", 4, 1, 7370527, 1)
+            } @44
+            @45 return
+        } @46
+        @48 if ($职业 == 2) {
+            @49 if ($S == 0) {
+                @50 GiveTaskItem("天机护腕", 4, 1, 7370527, 1)
+            } @51
+            @53 if ($S == 1) {
+                @54 GiveTaskItem("驱云手镯", 4, 1, 7370527, 1)
+            } @55
+            @56 return
+        } @57
+    } @58
+}

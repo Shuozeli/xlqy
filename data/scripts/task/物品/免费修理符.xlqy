@@ -1,0 +1,9 @@
+// Migrated from task\物品\免费修理符.txt
+#[source(path = "Usr/GameServer/Task/物品/免费修理符.txt", sha256 = "4b9c4dbb2031ffe771a75d944a8a6ce3037603d36354e27a1520aefe3b68b54a", bytes = 75, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("免费修理符") id "task\\物品\\免费修理符.txt" vpath "\\Task\\物品\\免费修理符.txt" {
+    @1 proc Main {
+        @2 RepairItem(1)
+        @3 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @4
+}

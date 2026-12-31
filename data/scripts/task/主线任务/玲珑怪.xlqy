@@ -1,0 +1,11 @@
+// Migrated from task\主线任务\玲珑怪.txt
+#[source(path = "Usr/GameServer/Task/主线任务/玲珑怪.txt", sha256 = "34e4705360a4ca9492656c23e963463eaa4477301767c22aa79b942478d76b49", bytes = 116, encoding = "utf-8-sig")]
+script server "task\\主线任务\\玲珑怪.txt" vpath "\\Task\\主线任务\\玲珑怪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($黄金玲珑)
+        @3 if ($黄金玲珑 == 1) {
+            @4 AddNpc("护宝小妖", 2)
+            @5 return
+        } @6
+    } @7
+}

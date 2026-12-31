@@ -1,0 +1,87 @@
+// Migrated from task\主线任务\快意恩仇.txt
+#[source(path = "Usr/GameServer/Task/主线任务/快意恩仇.txt", sha256 = "34099b36bd5cfd157d5e457bd849d7e1170a19a5a94a044df3936ed8d0248e41", bytes = 1632, encoding = "utf-8-sig")]
+script server "task\\主线任务\\快意恩仇.txt" vpath "\\Task\\主线任务\\快意恩仇.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($快意恩仇)
+        @4 if ($快意恩仇 == 0) {
+            @5 SetTaskVar($快意恩仇, 1)
+            @6 SetTaskLog($快意恩仇, 1)
+            @7 return
+        } @8
+        @9 if ($快意恩仇 == 1) {
+            @10 GiveItem("烈性泻药", 1)
+            @11 GiveItem("伪装符", 1)
+            @12 SetTaskVar($快意恩仇, 2)
+            @13 SetTaskLog($快意恩仇, 2)
+            @14 return
+        } @15
+        @16 if ($快意恩仇 == 2) {
+            @17 GetItem("伪装符", 1, $wzf)
+            @18 if ($wzf < 1) {
+                @19 return
+            } @20
+            @21 GetItem("烈性泻药", 1, $xy)
+            @22 if ($xy < 1) {
+                @23 return
+            } @24
+            @25 TakeItem("烈性泻药", 1)
+            @26 TakeItem("伪装符", 1)
+            @27 SetTaskVar($快意恩仇, 3)
+            @28 SetTaskLog($快意恩仇, 3)
+            @29 return
+        } @30
+        @31 if ($快意恩仇 == 3) {
+            @32 SetTaskVar($快意恩仇, 4)
+            @33 SetTaskLog($快意恩仇, 4)
+            @34 return
+        } @35
+        @36 if ($快意恩仇 == 4) {
+            @37 GetKillNum($魔人手下甲)
+            @38 GetKillNum($魔人手下乙)
+            @39 GetKillNum($魔人手下丙)
+            @40 GetKillNum($魔人手下丁)
+            @41 GetKillNum($魔人手下戊)
+            @42 GetKillNum($魔人手下己)
+            @43 if ($魔人手下甲 < 1) {
+                @44 return
+            } @45
+            @46 if ($魔人手下乙 < 1) {
+                @47 return
+            } @48
+            @49 if ($魔人手下丙 < 1) {
+                @50 return
+            } @51
+            @52 if ($魔人手下丁 < 1) {
+                @53 return
+            } @54
+            @55 if ($魔人手下戊 < 1) {
+                @56 return
+            } @57
+            @58 if ($魔人手下己 < 1) {
+                @59 return
+            } @60
+            @61 DeleteNpc("白虎煞神")
+            @62 AddNpc("白虎煞神")
+            @63 SetTaskVar($快意恩仇, 5)
+            @64 SetTaskLog($快意恩仇, 5)
+            @65 return
+        } @66
+        @67 if ($快意恩仇 == 5) {
+            @68 GetKillNum($白虎煞神)
+            @69 if ($白虎煞神 < 1) {
+                @70 return
+            } @71
+            @72 DelKillNpc("魔人手下甲")
+            @73 DelKillNpc("魔人手下乙")
+            @74 DelKillNpc("魔人手下丙")
+            @75 DelKillNpc("魔人手下丁")
+            @76 DelKillNpc("魔人手下戊")
+            @77 DelKillNpc("魔人手下己")
+            @78 DelKillNpc("白虎煞神")
+            @79 SetTaskVar($快意恩仇, 6)
+            @80 SetTaskLog($快意恩仇, 6)
+            @81 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @82 return
+        } @83
+    } @84
+}

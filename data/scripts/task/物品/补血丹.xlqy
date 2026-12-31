@@ -1,0 +1,10 @@
+// Migrated from task\物品\补血丹.txt
+#[source(path = "Usr/GameServer/Task/物品/补血丹.txt", sha256 = "6bff7b8994ca571f2190986d29d4c69332c1e1bcd3e97b98815c65bcff3bf95a", bytes = 95, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("补血丹") id "task\\物品\\补血丹.txt" vpath "\\Task\\物品\\补血丹.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 AddRecover(0, 500000)
+        @4 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @5
+}

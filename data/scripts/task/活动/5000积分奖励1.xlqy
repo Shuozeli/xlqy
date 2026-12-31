@@ -1,0 +1,19 @@
+// Migrated from task\活动\5000积分奖励1.txt
+#[source(path = "Usr/GameServer/Task/活动/5000积分奖励1.txt", sha256 = "59c696aabb890bc8f607f85f70b23da7c8d19359cc6d75215b2b6fe961ba93b7", bytes = 307, encoding = "utf-8-sig")]
+script server "task\\活动\\5000积分奖励1.txt" vpath "\\Task\\活动\\5000积分奖励1.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($5000积分奖励1)
+        @3 CheckDate("2007-09-26", "2007-09-30", $T)
+        @4 if ($T != 1) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束")
+            @6 return
+        } @7
+        @8 GetPoint($tmp)
+        @9 if ($tmp < 5000) {
+            @10 SendMsgToSpc("您的积分不足5000点")
+            @11 return
+        } @12
+        @13 AddPoint(-5000)
+        @14 GiveItem("神器碎片", 1)
+    } @15
+}

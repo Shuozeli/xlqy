@@ -1,0 +1,25 @@
+// Migrated from task\活动\删除\禁毒攻城\丰臣野望.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/禁毒攻城/丰臣野望.txt", sha256 = "56fc278b52125918bbcfcd9cd989ad34eb7d45728c089184f55a3675d78e14c2", bytes = 665, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\禁毒攻城\\丰臣野望.txt" vpath "\\Task\\活动\\删除\\禁毒攻城\\丰臣野望.txt" {
+    @1 proc Main {
+        @3 if ($丰臣野望 == 1) {
+            @4 DelTaskLog($丰臣野望)
+            @6 GetTeamNum($rs)
+            @9 if ($rs >= 2) {
+                @10 MsgLog("禁毒攻城", "打败丰臣野望，获得100万经验奖励")
+                @11 SendMsgToWorld("恭喜『%s』打败丰臣野望，获得100万经验，队友每人获得20万经验")
+                @12 AddExp(800000)
+                @13 AddNumen(800)
+                @14 AddExpToTeam(200000)
+                @15 return
+            } @16
+            @18 if ($rs <= 1) {
+                @19 MsgLog("禁毒攻城", "打败丰臣野望，获得100万经验、800元神奖励")
+                @20 SendMsgToWorld("恭喜『%s』打败丰臣野望，获得100万经验,800元神")
+                @21 AddExp(1000000)
+                @22 AddNumen(800)
+                @23 return
+            } @24
+        } @25
+    } @27
+}

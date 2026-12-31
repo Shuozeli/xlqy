@@ -1,0 +1,103 @@
+// Migrated from task\活动\删除\禁毒攻城\禁毒奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/禁毒攻城/禁毒奖励.txt", sha256 = "c1ea0b88e1932679d0283386d155a3e55a061b012b28ae8ffb904ccdf816ce40", bytes = 2088, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\禁毒攻城\\禁毒奖励.txt" vpath "\\Task\\活动\\删除\\禁毒攻城\\禁毒奖励.txt" {
+    @1 proc Main {
+        @4 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @5 if ($Dt == 0) {
+            @6 SendMsgToSpc("活动尚未开始或已经结束")
+            @7 return
+        } @8
+        @10 CheckTime("9:00", "17:00", $zd)
+        @11 if ($zd == 0) {
+            @12 SendMsgToSpc("活动尚未开始或已经结束")
+            @13 return
+        } @14
+        @17 GetTaskLog($远离毒品)
+        @18 if ($远离毒品 == 0) {
+            @19 GiveItem("济民粮草", 1)
+            @20 SetTaskLog($远离毒品, 1)
+            @21 return
+        } @22
+        @24 if ($远离毒品 == 1) {
+            @25 GetItem("济民粮草", 1, $jmlc)
+            @26 if ($jmlc < 1) {
+                @27 SendMsgToSpc("您身上没有济民粮草！")
+                @28 return
+            } @29
+            @30 TakeItem("济民粮草", 1)
+            @31 SetTaskLog($远离毒品, 2)
+            @32 return
+        } @33
+        @35 if ($远离毒品 == 2) {
+            @36 SetTaskLog($远离毒品, 3)
+            @37 DelKillNpc($烟馆打手)
+            @38 SetKillNpc("烟馆打手", 0)
+            @39 AddNpc("烟馆打手", 1)
+            @40 return
+        } @41
+        @43 if ($远离毒品 == 3) {
+            @44 GetKillNum($烟馆打手)
+            @45 if ($烟馆打手 < 1) {
+                @46 SendMsgToSpc("您还没有打败烟馆打手！")
+                @47 DeleteNpc("烟馆打手")
+                @48 AddNpc("烟馆打手", 1)
+                @49 return
+            } @50
+            @51 GiveItem("济民粮草", 1)
+            @52 SetTaskLog($远离毒品, 4)
+            @53 return
+        } @54
+        @56 if ($远离毒品 == 4) {
+            @57 GetItem("济民粮草", 1, $jmlc)
+            @58 if ($jmlc < 1) {
+                @59 SendMsgToSpc("您身上没有济民粮草!")
+                @60 return
+            } @61
+            @62 TakeItem("济民粮草", 1)
+            @63 GiveItem("赏银", 1)
+            @64 SetTaskLog($远离毒品, 5)
+            @65 return
+        } @66
+        @68 if ($远离毒品 == 5) {
+            @69 GetItem("赏银", 1, $sy)
+            @70 if ($sy < 1) {
+                @71 SendMsgToSpc("您身上没有赏银！")
+                @72 return
+            } @73
+            @74 TakeItem("赏银", 1)
+            @75 GiveItem("随身玉佩", 1)
+            @76 SetTaskLog($远离毒品, 6)
+            @77 return
+        } @78
+        @80 if ($远离毒品 == 6) {
+            @81 GetItem("随身玉佩", 1, $ssyp)
+            @82 if ($ssyp < 1) {
+                @83 SendMsgToSpc("您身上没有随身玉佩!")
+                @84 return
+            } @85
+            @86 TakeItem("随身玉佩", 1)
+            @87 SetTaskLog($远离毒品, 7)
+            @88 return
+        } @89
+        @91 if ($远离毒品 == 7) {
+            @92 GiveItem("缉毒令", 1)
+            @93 SetTaskLog($惩恶缉毒, 0)
+            @94 GetClassLevel($cl)
+            @95 if ($cl != 3) {
+                @96 SetTaskLog($远离毒品, 8)
+                @97 AddExp(100000)
+                @98 AddNumen(100)
+                @99 AddFame(5)
+                @100 return
+            } @101
+            @102 if ($cl == 3) {
+                @103 SetTaskLog($远离毒品, 8)
+                @104 AddExp(200000)
+                @105 AddNumen(200)
+                @106 AddFame(10)
+                @107 return
+            } @108
+            @109 return
+        } @110
+    } @112
+}

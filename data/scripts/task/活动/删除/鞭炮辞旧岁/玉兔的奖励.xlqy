@@ -1,0 +1,29 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\玉兔的奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/玉兔的奖励.txt", sha256 = "b92450ae5cd06255603b773a30d7dc7e5659f8ab1a9ec7853207ac2213aba12f", bytes = 397, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\玉兔的奖励.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\玉兔的奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($玉兔的奖励)
+        @3 GetNpcNum("玉兔", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("周围没有玉兔")
+            @6 return
+        } @7
+        @8 GetItem("葛根", 3, $葛根)
+        @9 if ($葛根 < 3) {
+            @10 return
+        } @11
+        @12 TakeItem("葛根", 3)
+        @13 Random($R, 5)
+        @14 if ($R == 2) {
+            @15 GiveItem("红玫瑰", 1, 1)
+            @16 return
+        } @17
+        @18 Random($RO, 2)
+        @19 if ($RO == 1) {
+            @20 GiveItem("鞭炮", 1, 1)
+        } @21
+        @22 if ($RO == 2) {
+            @23 GiveItem("烟花", 1, 1)
+        } @24
+    } @25
+}

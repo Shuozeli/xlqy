@@ -1,0 +1,22 @@
+// Migrated from task\活动\兑换70级神器碎片.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换70级神器碎片.txt", sha256 = "45d53fa5a74f9c34a69745269012ae2d6a5a704f66825421b2708aafa0eeea00", bytes = 367, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换70级神器碎片.txt" vpath "\\Task\\活动\\兑换70级神器碎片.txt" {
+    @1 proc Main {
+        @2 GetNumen($Nu)
+        @3 if ($Nu < 200000) {
+            @4 SendMsgToSpc("您的元神不够")
+            @5 return
+        } @6
+        @7 GetGold($G)
+        @8 if ($G < 200000) {
+            @9 SendMsgToSpc("您的金钱不够")
+            @10 return
+        } @11
+        @12 DelTaskLog($兑换70级神器碎片)
+        @13 AddNumen(-200000)
+        @14 TakeGold(200000)
+        @15 MsgLog("神器活动", "元神兑换70级神器碎片")
+        @16 SetItemFlag(1)
+        @17 GiveItem("70级神器碎片", 1, 1)
+    } @18
+}

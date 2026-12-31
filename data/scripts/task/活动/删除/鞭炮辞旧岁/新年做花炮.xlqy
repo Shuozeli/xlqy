@@ -1,0 +1,65 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\新年做花炮.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/新年做花炮.txt", sha256 = "a6e8b7ae8bc054e6aac2161b39bc6d6cc1c42dba24c56e7838359305c2078d47", bytes = 1314, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\新年做花炮.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\新年做花炮.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $T)
+        @4 if ($T != 1) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束。")
+            @6 return
+        } @7
+        @9 GetTaskValue("Day", "新年做花炮", $tmp)
+        @10 if ($tmp >= 10) {
+            @11 SendMsgToSpc("您已做过10次花炮，本活动每人每天只能完成10次。")
+            @12 return
+        } @13
+        @15 GetNpcNum("花炮商", $jfs)
+        @16 if ($jfs < 1) {
+            @17 SendMsgToSpc("您身边没有花炮商。")
+            @18 return
+        } @19
+        @20 GetTaskLog($新年做花炮)
+        @21 if ($新年做花炮 == 0) {
+            @22 SetTaskLog($新年做花炮, 1)
+            @23 return
+        } @24
+        @25 if ($新年做花炮 == 1) {
+            @26 GetItem("火药", 10, $lf)
+            @27 if ($lf >= 10) {
+                @28 SetTaskLog($新年做花炮, 2)
+                @29 TakeItem("火药", 10)
+                @30 return
+            } @31
+            @32 SendMsgToSpc("火药不够！")
+            @33 return
+        } @34
+        @35 if ($新年做花炮 == 2) {
+            @36 GetItem("花炮纸", 10, $lf)
+            @37 if ($lf >= 10) {
+                @38 SetTaskLog($新年做花炮, 3)
+                @39 TakeItem("花炮纸", 10)
+                @40 return
+            } @41
+            @42 SendMsgToSpc("花炮纸不够！")
+            @43 return
+        } @44
+        @45 if ($新年做花炮 == 3) {
+            @46 GetItem("泉水", 10, $lf)
+            @47 if ($lf >= 10) {
+                @48 SetTaskLog($新年做花炮, 4)
+                @49 TakeItem("泉水", 10)
+                @50 return
+            } @51
+            @52 SendMsgToSpc("泉水不够！")
+            @53 return
+        } @54
+        @55 if ($新年做花炮 == 4) {
+            @56 AddTaskValue("Day", "新年做花炮", 1)
+            @57 DelTaskLog($新年做花炮)
+            @58 DeleTaskLog($新年做花炮)
+            @59 SetItemDate(1)
+            @60 GiveItem("特制鞭炮", 5)
+            @61 GiveItem("特制礼花", 5)
+            @62 return
+        } @63
+    } @64
+}

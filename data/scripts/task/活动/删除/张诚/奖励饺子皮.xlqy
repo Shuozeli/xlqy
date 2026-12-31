@@ -1,0 +1,24 @@
+// Migrated from task\活动\删除\张诚\奖励饺子皮.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/张诚/奖励饺子皮.txt", sha256 = "bdb383c5d6ec94344eb24d7ce5e4d3d6e4d9ad5067d31bc219e6c0333e649ae6", bytes = 402, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\张诚\\奖励饺子皮.txt" vpath "\\Task\\活动\\删除\\张诚\\奖励饺子皮.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $TS)
+        @3 if ($TS == 0) {
+            @4 SendMsgToSpc("活动时间还没开始或已经结束")
+            @5 return
+        } @6
+        @7 GetTaskLog($饺子贺新春)
+        @8 if ($饺子贺新春 < 1) {
+            @9 SendMsgToSpc("请先找张诚")
+            @10 return
+        } @11
+        @13 GetGold($G)
+        @14 if ($G < 2000) {
+            @15 SendMsgToSpc("您的金钱不够")
+            @16 return
+        } @17
+        @18 DelTaskLog($奖励饺子皮)
+        @19 TakeGold(2000)
+        @20 GiveItem("饺子皮", 1)
+    } @21
+}

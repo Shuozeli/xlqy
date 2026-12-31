@@ -1,0 +1,19 @@
+// Migrated from task\活动\血祭葵死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/血祭葵死亡脚本.txt", sha256 = "8323b123af79198a2a7edaeeb3a99c1c08d08bffe443cb8b7930372ae93a86cd", bytes = 260, encoding = "utf-8-sig")]
+script server "task\\活动\\血祭葵死亡脚本.txt" vpath "\\Task\\活动\\血祭葵死亡脚本.txt" {
+    @1 proc Main {
+        @3 if ($血祭葵 == 1) {
+            @5 GetTaskLog($重阳登高)
+            @6 if ($重阳登高 == 3) {
+                @7 GetItem("茱萸", 10, $zy)
+                @8 if ($zy < 10) {
+                    @9 GiveItem("茱萸", 1)
+                    @10 return
+                } @11
+                @12 SendMsgToSpc("您已获得任务所需茱萸。")
+                @13 return
+            } @14
+            @16 return
+        } @17
+    } @19
+}

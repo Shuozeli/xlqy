@@ -1,0 +1,25 @@
+// Migrated from task\活动\删除\倭寇\倭寇喽罗.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/倭寇/倭寇喽罗.txt", sha256 = "67c9a459f3e05badfc3fbff9e7e75bdd1e1f97fa6924ea8515f2a6fc435edd5f", bytes = 652, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\倭寇\\倭寇喽罗.txt" vpath "\\Task\\活动\\删除\\倭寇\\倭寇喽罗.txt" {
+    @1 proc Main {
+        @3 if ($倭寇喽罗 == 1) {
+            @4 DelTaskLog($倭寇喽罗)
+            @6 GetTeamNum($rs)
+            @9 if ($rs >= 2) {
+                @10 MsgLog("禁毒攻城", "打败倭寇喽罗，获得6万经验奖励")
+                @11 SendMsgToWorld("恭喜『%s』打败倭寇喽罗，获得6万经验，队友每人获得2万经验")
+                @12 AddExp(40000)
+                @13 AddNumen(100)
+                @14 AddExpToTeam(20000)
+                @15 return
+            } @16
+            @18 if ($rs <= 1) {
+                @19 MsgLog("禁毒攻城", "打败倭寇喽罗，获得6万经验、100元神奖励")
+                @20 SendMsgToWorld("恭喜『%s』打败倭寇喽罗，获得6万经验,100元神")
+                @21 AddExp(60000)
+                @22 AddNumen(100)
+                @23 return
+            } @24
+        } @25
+    } @27
+}

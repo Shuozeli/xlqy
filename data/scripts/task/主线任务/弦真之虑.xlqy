@@ -1,0 +1,75 @@
+// Migrated from task\主线任务\弦真之虑.txt
+#[source(path = "Usr/GameServer/Task/主线任务/弦真之虑.txt", sha256 = "4734007a69aca5565037b2cabfbdd030edd0b026192681325fd79082f02c8996", bytes = 1582, encoding = "utf-8-sig")]
+script server "task\\主线任务\\弦真之虑.txt" vpath "\\Task\\主线任务\\弦真之虑.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($弦真之虑)
+        @3 if ($弦真之虑 == 0) {
+            @4 SetTaskVar($弦真之虑, 2)
+            @5 SetTaskLog($弦真之虑, 1)
+            @6 return
+        } @7
+        @8 GetTaskLog($捕捉山鸡)
+        @9 if ($捕捉山鸡 < 1) {
+            @10 SendMsgToSpc("主线任务『捕捉山鸡』尚未完成")
+            @11 return
+        } @12
+        @13 GetTaskLog($河东母狮)
+        @14 if ($河东母狮 < 1) {
+            @15 SendMsgToSpc("主线任务『河东母狮』尚未完成")
+            @16 return
+        } @17
+        @18 GetTaskLog($收服花魔)
+        @19 if ($收服花魔 < 3) {
+            @20 SendMsgToSpc("主线任务『收服花魔』尚未完成")
+            @21 return
+        } @22
+        @23 GetTaskLog($仙侣起程)
+        @24 if ($仙侣起程 < 3) {
+            @25 SendMsgToSpc("主线任务『仙侣起程』尚未完成")
+            @26 return
+        } @27
+        @28 GetTaskLog($仙霞接人)
+        @29 if ($仙霞接人 < 2) {
+            @30 SendMsgToSpc("主线任务『仙霞接人』尚未完成")
+            @31 return
+        } @32
+        @33 GetTaskLog($月光宝盒)
+        @34 if ($月光宝盒 < 3) {
+            @35 SendMsgToSpc("主线任务『月光宝盒』尚未完成")
+            @36 return
+        } @37
+        @38 GetTaskLog($治伤白药)
+        @39 if ($治伤白药 < 2) {
+            @40 SendMsgToSpc("主线任务『治伤白药』尚未完成")
+            @41 return
+        } @42
+        @43 GetTaskLog($朱妮被劫)
+        @44 if ($朱妮被劫 < 1) {
+            @45 SendMsgToSpc("主线任务『朱妮被劫』尚未完成")
+            @46 return
+        } @47
+        @48 if ($弦真之虑 == 1) {
+            @49 AddExp(8000)
+            @50 GiveGold(500)
+            @51 AddNumen(200)
+            @52 AddFame(10)
+            @53 GetProfession($Zy)
+            @54 if ($Zy == 0) {
+                @55 GiveItem("浮云", 1, 1)
+            } @56
+            @57 if ($Zy == 1) {
+                @58 GiveItem("荆棘", 1, 1)
+            } @59
+            @60 if ($Zy == 2) {
+                @61 GiveItem("苍松", 1, 1)
+            } @62
+            @63 SetTaskVar($弦真之虑, 3)
+            @64 SetTaskLog($弦真之虑, 2)
+            @65 DelKillNpc("守月火蟾精")
+            @66 DelKillNpc("守月毒蟾蜍")
+            @67 DelKillNpc("守月蓝毒蛙")
+            @68 DelKillNpc("守月绿毒蛙")
+            @69 return
+        } @70
+    } @71
+}

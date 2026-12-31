@@ -1,0 +1,33 @@
+// Migrated from task\主线任务\文清奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/文清奖励.txt", sha256 = "88e5588e40789a15db3d3d75238aceb2dc26a0060e6c722506d4630617104ddc", bytes = 485, encoding = "utf-8-sig")]
+script server "task\\主线任务\\文清奖励.txt" vpath "\\Task\\主线任务\\文清奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 return
+        } @10
+        @11 GetSex($Sex)
+        @13 GetTaskLog($青炔火玉)
+        @14 if ($青炔火玉 == 0) {
+            @15 AddTeamLog($青炔火玉)
+            @16 SetKillNum($火精, 0)
+            @17 GiveItem("青炔玉", 1)
+            @18 SetTaskVar($青炔火玉, 1)
+            @19 SetTaskLog($青炔火玉, 1)
+            @20 return
+        } @21
+        @23 if ($青炔火玉 == 1) {
+            @24 GetKillNum($火精)
+            @25 if ($火精 < 1) {
+                @26 return
+            } @27
+            @28 SetTaskVar($青炔火玉, 2)
+            @29 SetTaskLog($青炔火玉, 2)
+            @30 return
+        } @31
+    } @32
+}

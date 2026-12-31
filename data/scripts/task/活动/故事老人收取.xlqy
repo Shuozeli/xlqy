@@ -1,0 +1,11 @@
+// Migrated from task\活动\故事老人收取.txt
+#[source(path = "Usr/GameServer/Task/活动/故事老人收取.txt", sha256 = "598ef371e87407c1db23dbfc52e43575059eb8c03f0dae00a3e03be5b6c19548", bytes = 103, encoding = "utf-8-sig")]
+script server "task\\活动\\故事老人收取.txt" vpath "\\Task\\活动\\故事老人收取.txt" {
+    @1 proc Main {
+        @2 GetItem("尺素仙笺", 1, $E)
+        @3 if ($E < 1) {
+            @4 return
+        } @5
+        @6 TakeItem("尺素仙笺", 1)
+    } @7
+}

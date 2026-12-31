@@ -1,0 +1,25 @@
+// Migrated from task\活动\声望100兑换经验.txt
+#[source(path = "Usr/GameServer/Task/活动/声望100兑换经验.txt", sha256 = "d37f14cc51e18c9e8e28984c5dfb859db6c171fe293769d832cae4da81bb587c", bytes = 478, encoding = "utf-8-sig")]
+script server "task\\活动\\声望100兑换经验.txt" vpath "\\Task\\活动\\声望100兑换经验.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($声望100兑换经验)
+        @3 GetFame($F)
+        @4 if ($F < 100) {
+            @5 SendMsgToSpc("您的声望不足100点")
+            @6 return
+        } @7
+        @8 GetClassLevel($Cl)
+        @9 if ($Cl == 0) {
+            @10 GetLevel($L)
+            @11 if ($L < 40) {
+                @12 SendMsgToSpc("您的等级不足40级无法进行兑换")
+                @13 return
+            } @14
+        } @15
+        @17 SendMsgToWorld("『%s』用100声望兑换得经验2000万")
+        @18 MsgLog("兑换道具", "100声望兑换2000万经验")
+        @19 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @20 AddFame(-100)
+        @21 AddExp(20000000)
+    } @22
+}

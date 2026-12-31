@@ -1,0 +1,29 @@
+// Migrated from task\活动\兑换文采200.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换文采200.txt", sha256 = "f5e22cdcfa97ba135ebd505decb0877024145bfe379ca05e774fc0cd458764ee", bytes = 672, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换文采200.txt" vpath "\\Task\\活动\\兑换文采200.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($兑换文采200)
+        @4 GetQuestPoint($Tmp)
+        @5 if ($Tmp < 200) {
+            @6 SendMsgToSpc("您的文采不足200")
+            @7 return
+        } @8
+        @9 AddQuestPoint(-200)
+        @10 Random($R, 10)
+        @11 if ($R == 2) {
+            @12 GiveItem("普通升级宝石", 1)
+            @13 MsgLog("文采兑换", "随机兑换得普通升级宝石")
+            @14 SendMsgToWorld("恭喜『%s』文采兑换普通升级宝石1颗")
+            @15 return
+        } @16
+        @17 Random($R, 100)
+        @18 if ($R == 2) {
+            @19 GiveItem("精致升级宝石", 1)
+            @20 SendMsgToWorld("恭喜『%s』文采兑换精致升级宝石1颗")
+            @21 MsgLog("文采兑换", "随机兑换得精致升级宝石")
+            @22 return
+        } @23
+        @24 MsgLog("文采兑换", "随机兑换得破碎升级宝石5颗")
+        @25 GiveItem("破碎升级宝石", 5)
+    } @26
+}

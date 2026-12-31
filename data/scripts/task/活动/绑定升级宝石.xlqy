@@ -1,0 +1,19 @@
+// Migrated from task\活动\绑定升级宝石.txt
+#[source(path = "Usr/GameServer/Task/活动/绑定升级宝石.txt", sha256 = "de046816f211fe2795e0268212578eb24f23f833808aae267d1d5561768e3ecc", bytes = 359, encoding = "utf-8-sig")]
+script server "task\\活动\\绑定升级宝石.txt" vpath "\\Task\\活动\\绑定升级宝石.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 return
+        } @6
+        @7 GetItemName($Name)
+        @8 CompString($Name, "精致升级宝石", $Re)
+        @9 if ($Re == 0) {
+            @10 SetItemMaster(1)
+            @11 AddEffect("\\Skill\\效果\\任务\\001.txt")
+            @12 return
+        } @13
+        @14 SendMsgToSpc("您放在生活技能栏中的物品不是精致升级宝石")
+    } @15
+}

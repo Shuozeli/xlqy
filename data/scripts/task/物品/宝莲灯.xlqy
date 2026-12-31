@@ -1,0 +1,36 @@
+// Migrated from task\物品\宝莲灯.txt
+#[source(path = "Usr/GameServer/Task/物品/宝莲灯.txt", sha256 = "43f3bb872f6bf61a13492c7a0ea43a0e98b55adb3b2b601de65e3611f3a3269c", bytes = 608, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("宝莲灯") id "task\\物品\\宝莲灯.txt" vpath "\\Task\\物品\\宝莲灯.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk != 1) {
+            @4 SendMsgToSpc("不能在城镇或特殊地图里面使用此物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetTaskLog($孝感动天)
+        @10 if ($孝感动天 == 32) {
+            @11 UseItem(0)
+            @12 AddNpc("二郎神")
+            @13 SetKillNpc("二郎神", 0)
+            @14 SetTaskLog($孝感动天, 33)
+            @15 return
+        } @16
+        @18 if ($孝感动天 == 49) {
+            @19 UseItem(0)
+            @20 AddNpc("二郎神")
+            @21 SetKillNpc("二郎神", 0)
+            @22 SetTaskLog($孝感动天, 50)
+            @23 return
+        } @24
+        @26 if ($孝感动天 == 78) {
+            @27 UseItem(0)
+            @28 AddNpc("二郎神")
+            @29 SetKillNpc("二郎神", 0)
+            @30 SetTaskLog($孝感动天, 79)
+            @31 return
+        } @32
+        @33 UseItem(0)
+    } @34
+}

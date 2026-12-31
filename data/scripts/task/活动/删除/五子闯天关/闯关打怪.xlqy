@@ -1,0 +1,642 @@
+// Migrated from task\活动\删除\五子闯天关\闯关打怪.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/五子闯天关/闯关打怪.txt", sha256 = "1a8307acc2e847c921b7db48781ee62a35e601ed380602c7910586ae02972e48", bytes = 12158, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\五子闯天关\\闯关打怪.txt" vpath "\\Task\\活动\\删除\\五子闯天关\\闯关打怪.txt" {
+    @1 proc Main {
+        @4 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @5 if ($Dt == 0) {
+            @6 SendMsgToSpc("活动尚未开始或已经结束")
+            @7 return
+        } @8
+        @9 GetTaskLog($闯关时间)
+        @10 DayOfWeek($week)
+        @11 if ($week == 6) {
+            @15 CheckTime("9:00", "11:00", $zd)
+            @16 if ($zd == 1) {
+                @17 if ($闯关时间 != 1) {
+                    @18 if ($闯关时间 == 0) {
+                        @19 SetTaskLog($闯关时间, 1)
+                        @20 call CGDG
+                        @21 return
+                    } @22
+                    @23 SetTaskLog($闯关时间, 1)
+                    @24 DeleTaskLog($五子闯天关)
+                    @25 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @26 return
+                } @27
+                @28 call CGDG
+                @29 return
+            } @30
+            @31 CheckTime("15:00", "17:00", $zd)
+            @32 if ($zd == 1) {
+                @33 if ($闯关时间 != 2) {
+                    @34 if ($闯关时间 == 0) {
+                        @35 SetTaskLog($闯关时间, 2)
+                        @36 call CGDG
+                        @37 return
+                    } @38
+                    @39 SetTaskLog($闯关时间, 2)
+                    @40 DeleTaskLog($五子闯天关)
+                    @41 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @42 return
+                } @43
+                @44 call CGDG
+                @45 return
+            } @46
+            @47 SendMsgToSpc("活动尚未开始或已经结束")
+            @48 return
+        } @49
+        @50 if ($week == 7) {
+            @51 CheckTime("9:00", "11:00", $zd)
+            @52 if ($zd == 1) {
+                @53 if ($闯关时间 != 3) {
+                    @54 if ($闯关时间 == 0) {
+                        @55 SetTaskLog($闯关时间, 3)
+                        @56 call CGDG
+                        @57 return
+                    } @58
+                    @59 SetTaskLog($闯关时间, 3)
+                    @60 DeleTaskLog($五子闯天关)
+                    @61 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @62 return
+                } @63
+                @64 call CGDG
+                @65 return
+            } @66
+            @68 CheckTime("15:00", "17:00", $zd)
+            @69 if ($zd == 1) {
+                @70 if ($闯关时间 != 4) {
+                    @71 if ($闯关时间 == 0) {
+                        @72 SetTaskLog($闯关时间, 4)
+                        @73 call CGDG
+                        @74 return
+                    } @75
+                    @76 SetTaskLog($闯关时间, 4)
+                    @77 DeleTaskLog($五子闯天关)
+                    @78 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @79 return
+                } @80
+                @81 call CGDG
+                @82 return
+            } @83
+            @85 SendMsgToSpc("活动尚未开始或已经结束")
+            @86 return
+        } @87
+        @88 SendMsgToSpc("活动尚未开始或已经结束")
+    } @90
+    @93 proc CGDG {
+        @94 GetTaskLog($五子闯天关)
+        @95 if ($五子闯天关 == 21) {
+            @96 SendMsgToSpc("开始第一关捉怪！")
+            @97 call A1
+            @98 return
+        } @99
+        @100 if ($五子闯天关 == 22) {
+            @101 SendMsgToSpc("开始第二关捉怪！")
+            @102 call A2
+            @103 return
+        } @104
+        @105 if ($五子闯天关 == 23) {
+            @106 SendMsgToSpc("开始第三关捉怪！")
+            @107 call A3
+            @108 return
+        } @109
+        @110 if ($五子闯天关 == 24) {
+            @111 SendMsgToSpc("开始第四关捉怪！")
+            @112 call A4
+            @113 return
+        } @114
+        @115 if ($五子闯天关 == 25) {
+            @116 SendMsgToSpc("开始第五关捉怪！")
+            @117 call A5
+            @118 return
+        } @119
+        @120 if ($五子闯天关 == 26) {
+            @121 SendMsgToSpc("开始第六关捉怪！")
+            @122 call A6
+            @123 return
+        } @124
+        @126 call B
+    } @128
+    @132 proc B {
+        @133 if ($五子闯天关 == 101) {
+            @134 GetKillNum($癞蛤蟆)
+            @135 if ($癞蛤蟆 < 1) {
+                @136 return
+            } @137
+            @138 DelKillNpc($癞蛤蟆)
+            @139 SetTaskLog($五子闯天关, 2)
+            @140 return
+        } @141
+        @142 if ($五子闯天关 == 102) {
+            @143 GetKillNum($毒蟾蜍)
+            @144 if ($毒蟾蜍 < 1) {
+                @145 return
+            } @146
+            @147 DelKillNpc($毒蟾蜍)
+            @148 SetTaskLog($五子闯天关, 2)
+            @149 return
+        } @150
+        @151 if ($五子闯天关 == 103) {
+            @152 GetKillNum($绿毒蛙)
+            @153 if ($绿毒蛙 < 1) {
+                @154 return
+            } @155
+            @156 DelKillNpc($绿毒蛙)
+            @157 SetTaskLog($五子闯天关, 2)
+            @158 return
+        } @159
+        @160 if ($五子闯天关 == 104) {
+            @161 GetKillNum($蓝毒蛙)
+            @162 if ($蓝毒蛙 < 1) {
+                @163 return
+            } @164
+            @165 DelKillNpc($蓝毒蛙)
+            @166 SetTaskLog($五子闯天关, 2)
+            @167 return
+        } @168
+        @169 if ($五子闯天关 == 105) {
+            @170 GetKillNum($蛇精)
+            @171 if ($蛇精 < 1) {
+                @172 return
+            } @173
+            @174 DelKillNpc($蛇精)
+            @175 SetTaskLog($五子闯天关, 2)
+            @176 return
+        } @177
+        @182 if ($五子闯天关 == 111) {
+            @183 GetKillNum($水草)
+            @184 if ($水草 < 1) {
+                @185 return
+            } @186
+            @187 DelKillNpc($水草)
+            @188 SetTaskLog($五子闯天关, 3)
+            @189 return
+        } @190
+        @191 if ($五子闯天关 == 112) {
+            @192 GetKillNum($螃蟹)
+            @193 if ($螃蟹 < 1) {
+                @194 return
+            } @195
+            @196 DelKillNpc($螃蟹)
+            @197 SetTaskLog($五子闯天关, 3)
+            @198 return
+        } @199
+        @200 if ($五子闯天关 == 113) {
+            @201 GetKillNum($田螺)
+            @202 if ($田螺 < 1) {
+                @203 return
+            } @204
+            @205 DelKillNpc($田螺)
+            @206 SetTaskLog($五子闯天关, 3)
+            @207 return
+        } @208
+        @209 if ($五子闯天关 == 114) {
+            @210 GetKillNum($龙虾)
+            @211 if ($龙虾 < 1) {
+                @212 return
+            } @213
+            @214 DelKillNpc($龙虾)
+            @215 SetTaskLog($五子闯天关, 3)
+            @216 return
+        } @217
+        @220 if ($五子闯天关 == 121) {
+            @221 GetKillNum($癞蛤蟆)
+            @222 if ($癞蛤蟆 < 1) {
+                @223 return
+            } @224
+            @225 GetKillNum($毒蟾蜍)
+            @226 if ($毒蟾蜍 < 1) {
+                @227 return
+            } @228
+            @229 DelKillNpc($癞蛤蟆)
+            @230 DelKillNpc($毒蟾蜍)
+            @231 SetTaskLog($五子闯天关, 4)
+            @232 return
+        } @233
+        @234 if ($五子闯天关 == 122) {
+            @235 GetKillNum($癞蛤蟆)
+            @236 if ($癞蛤蟆 < 1) {
+                @237 return
+            } @238
+            @239 GetKillNum($绿毒蛙)
+            @240 if ($绿毒蛙 < 1) {
+                @241 return
+            } @242
+            @243 DelKillNpc($癞蛤蟆)
+            @244 DelKillNpc($绿毒蛙)
+            @245 SetTaskLog($五子闯天关, 4)
+            @246 return
+        } @247
+        @248 if ($五子闯天关 == 123) {
+            @249 GetKillNum($蓝毒蛙)
+            @250 if ($蓝毒蛙 < 1) {
+                @251 return
+            } @252
+            @253 GetKillNum($癞蛤蟆)
+            @254 if ($癞蛤蟆 < 1) {
+                @255 return
+            } @256
+            @257 DelKillNpc($蓝毒蛙)
+            @258 DelKillNpc($癞蛤蟆)
+            @259 SetTaskLog($五子闯天关, 4)
+            @260 return
+        } @261
+        @262 if ($五子闯天关 == 124) {
+            @263 GetKillNum($蛇精)
+            @264 if ($蛇精 < 1) {
+                @265 return
+            } @266
+            @267 GetKillNum($癞蛤蟆)
+            @268 if ($癞蛤蟆 < 1) {
+                @269 return
+            } @270
+            @271 DelKillNpc($蛇精)
+            @272 DelKillNpc($癞蛤蟆)
+            @273 SetTaskLog($五子闯天关, 4)
+            @274 return
+        } @275
+        @276 if ($五子闯天关 == 125) {
+            @277 GetKillNum($毒蟾蜍)
+            @278 if ($毒蟾蜍 < 1) {
+                @279 return
+            } @280
+            @281 GetKillNum($绿毒蛙)
+            @282 if ($绿毒蛙 < 1) {
+                @283 return
+            } @284
+            @285 DelKillNpc($毒蟾蜍)
+            @286 DelKillNpc($绿毒蛙)
+            @287 SetTaskLog($五子闯天关, 4)
+            @288 return
+        } @289
+        @290 if ($五子闯天关 == 126) {
+            @291 GetKillNum($毒蟾蜍)
+            @292 if ($毒蟾蜍 < 1) {
+                @293 return
+            } @294
+            @295 GetKillNum($蓝毒蛙)
+            @296 if ($蓝毒蛙 < 1) {
+                @297 return
+            } @298
+            @299 DelKillNpc($毒蟾蜍)
+            @300 DelKillNpc($蓝毒蛙)
+            @301 SetTaskLog($五子闯天关, 4)
+            @302 return
+        } @303
+        @304 if ($五子闯天关 == 127) {
+            @305 GetKillNum($毒蟾蜍)
+            @306 if ($毒蟾蜍 < 1) {
+                @307 return
+            } @308
+            @309 GetKillNum($蛇精)
+            @310 if ($蛇精 < 1) {
+                @311 return
+            } @312
+            @313 DelKillNpc($毒蟾蜍)
+            @314 DelKillNpc($蛇精)
+            @315 SetTaskLog($五子闯天关, 4)
+            @316 return
+        } @317
+        @318 if ($五子闯天关 == 128) {
+            @319 GetKillNum($绿毒蛙)
+            @320 if ($绿毒蛙 < 1) {
+                @321 return
+            } @322
+            @323 GetKillNum($蓝毒蛙)
+            @324 if ($蓝毒蛙 < 1) {
+                @325 return
+            } @326
+            @327 DelKillNpc($绿毒蛙)
+            @328 DelKillNpc($蓝毒蛙)
+            @329 SetTaskLog($五子闯天关, 4)
+            @330 return
+        } @331
+        @332 if ($五子闯天关 == 129) {
+            @333 GetKillNum($绿毒蛙)
+            @334 if ($绿毒蛙 < 1) {
+                @335 return
+            } @336
+            @337 GetKillNum($蛇精)
+            @338 if ($蛇精 < 1) {
+                @339 return
+            } @340
+            @341 DelKillNpc($绿毒蛙)
+            @342 DelKillNpc($蛇精)
+            @343 SetTaskLog($五子闯天关, 4)
+            @344 return
+        } @345
+        @349 if ($五子闯天关 == 131) {
+            @350 GetKillNum($蛇精)
+            @351 if ($蛇精 < 1) {
+                @352 return
+            } @353
+            @354 GetKillNum($水草)
+            @355 if ($水草 < 1) {
+                @356 return
+            } @357
+            @358 DelKillNpc($蛇精)
+            @359 DelKillNpc($水草)
+            @360 SetTaskLog($五子闯天关, 5)
+            @361 return
+        } @362
+        @363 if ($五子闯天关 == 132) {
+            @364 GetKillNum($蛇精)
+            @365 if ($蛇精 < 1) {
+                @366 return
+            } @367
+            @368 GetKillNum($螃蟹)
+            @369 if ($螃蟹 < 1) {
+                @370 return
+            } @371
+            @372 DelKillNpc($蛇精)
+            @373 DelKillNpc($螃蟹)
+            @374 SetTaskLog($五子闯天关, 5)
+            @375 return
+        } @376
+        @377 if ($五子闯天关 == 133) {
+            @378 GetKillNum($蛇精)
+            @379 if ($蛇精 < 1) {
+                @380 return
+            } @381
+            @382 GetKillNum($田螺)
+            @383 if ($田螺 < 1) {
+                @384 return
+            } @385
+            @386 DelKillNpc($蛇精)
+            @387 DelKillNpc($田螺)
+            @388 SetTaskLog($五子闯天关, 5)
+            @389 return
+        } @390
+        @391 if ($五子闯天关 == 134) {
+            @392 GetKillNum($蛇精)
+            @393 if ($蛇精 < 1) {
+                @394 return
+            } @395
+            @396 GetKillNum($龙虾)
+            @397 if ($龙虾 < 1) {
+                @398 return
+            } @399
+            @400 DelKillNpc($蛇精)
+            @401 DelKillNpc($龙虾)
+            @402 SetTaskLog($五子闯天关, 5)
+            @403 return
+        } @404
+        @409 if ($五子闯天关 == 141) {
+            @410 GetKillNum($蓝毒蛙)
+            @411 if ($蓝毒蛙 < 1) {
+                @412 return
+            } @413
+            @414 GetKillNum($水草)
+            @415 if ($水草 < 1) {
+                @416 return
+            } @417
+            @418 DelKillNpc($蓝毒蛙)
+            @419 DelKillNpc($水草)
+            @420 SetTaskLog($五子闯天关, 6)
+            @421 return
+        } @422
+        @423 if ($五子闯天关 == 142) {
+            @424 GetKillNum($蓝毒蛙)
+            @425 if ($蓝毒蛙 < 1) {
+                @426 return
+            } @427
+            @428 GetKillNum($螃蟹)
+            @429 if ($螃蟹 < 1) {
+                @430 return
+            } @431
+            @432 DelKillNpc($蓝毒蛙)
+            @433 DelKillNpc($螃蟹)
+            @434 SetTaskLog($五子闯天关, 6)
+            @435 return
+        } @436
+        @437 if ($五子闯天关 == 143) {
+            @438 GetKillNum($蓝毒蛙)
+            @439 if ($蓝毒蛙 < 1) {
+                @440 return
+            } @441
+            @442 GetKillNum($田螺)
+            @443 if ($田螺 < 1) {
+                @444 return
+            } @445
+            @446 DelKillNpc($蓝毒蛙)
+            @447 DelKillNpc($田螺)
+            @448 SetTaskLog($五子闯天关, 6)
+            @449 return
+        } @450
+        @451 if ($五子闯天关 == 144) {
+            @452 GetKillNum($蓝毒蛙)
+            @453 if ($蓝毒蛙 < 1) {
+                @454 return
+            } @455
+            @456 GetKillNum($龙虾)
+            @457 if ($龙虾 < 1) {
+                @458 return
+            } @459
+            @460 DelKillNpc($蓝毒蛙)
+            @461 DelKillNpc($龙虾)
+            @462 SetTaskLog($五子闯天关, 6)
+            @463 return
+        } @464
+        @468 if ($五子闯天关 == 211) {
+            @469 GetKillNum($火融兽)
+            @470 if ($火融兽 < 1) {
+                @471 return
+            } @472
+            @473 DelKillNpc($火融兽)
+            @474 SetTaskLog($五子闯天关, 221)
+            @475 return
+        } @476
+    } @479
+    @484 proc A1 {
+        @486 Random($r, 5)
+        @487 if ($r == 1) {
+            @488 SetTaskLog($五子闯天关, 101)
+            @489 SetKillNpc("癞蛤蟆", 0)
+            @490 return
+        } @491
+        @492 if ($r == 2) {
+            @493 SetTaskLog($五子闯天关, 102)
+            @494 SetKillNpc("毒蟾蜍", 0)
+            @495 return
+        } @496
+        @497 if ($r == 3) {
+            @498 SetTaskLog($五子闯天关, 103)
+            @499 SetKillNpc("绿毒蛙", 0)
+            @500 return
+        } @501
+        @502 if ($r == 4) {
+            @503 SetTaskLog($五子闯天关, 104)
+            @504 SetKillNpc("蓝毒蛙", 0)
+            @505 return
+        } @506
+        @507 if ($r == 5) {
+            @508 SetTaskLog($五子闯天关, 105)
+            @509 SetKillNpc("蛇精", 0)
+            @510 return
+        } @511
+    } @513
+    @517 proc A2 {
+        @519 Random($r, 4)
+        @520 if ($r == 1) {
+            @521 SetTaskLog($五子闯天关, 111)
+            @522 SetKillNpc("水草", 0)
+            @523 return
+        } @524
+        @525 if ($r == 2) {
+            @526 SetTaskLog($五子闯天关, 112)
+            @527 SetKillNpc("螃蟹", 0)
+            @528 return
+        } @529
+        @530 if ($r == 3) {
+            @531 SetTaskLog($五子闯天关, 113)
+            @532 SetKillNpc("田螺", 0)
+            @533 return
+        } @534
+        @535 if ($r == 4) {
+            @536 SetTaskLog($五子闯天关, 114)
+            @537 SetKillNpc("龙虾", 0)
+            @538 return
+        } @539
+    } @541
+    @545 proc A3 {
+        @546 Random($r, 9)
+        @547 if ($r == 1) {
+            @548 SetTaskLog($五子闯天关, 121)
+            @549 SetKillNpc("癞蛤蟆", 0)
+            @550 SetKillNpc("毒蟾蜍", 0)
+            @551 return
+        } @552
+        @553 if ($r == 2) {
+            @554 SetTaskLog($五子闯天关, 122)
+            @555 SetKillNpc("癞蛤蟆", 0)
+            @556 SetKillNpc("绿毒蛙", 0)
+            @557 return
+        } @558
+        @559 if ($r == 3) {
+            @560 SetTaskLog($五子闯天关, 123)
+            @561 SetKillNpc("蓝毒蛙", 0)
+            @562 SetKillNpc("癞蛤蟆", 0)
+            @563 return
+        } @564
+        @565 if ($r == 4) {
+            @566 SetTaskLog($五子闯天关, 124)
+            @567 SetKillNpc("蛇精", 0)
+            @568 SetKillNpc("癞蛤蟆", 0)
+            @569 return
+        } @570
+        @571 if ($r == 5) {
+            @572 SetTaskLog($五子闯天关, 125)
+            @573 SetKillNpc("毒蟾蜍", 0)
+            @574 SetKillNpc("绿毒蛙", 0)
+            @575 return
+        } @576
+        @577 if ($r == 6) {
+            @578 SetTaskLog($五子闯天关, 126)
+            @579 SetKillNpc("毒蟾蜍", 0)
+            @580 SetKillNpc("蓝毒蛙", 0)
+            @581 return
+        } @582
+        @583 if ($r == 7) {
+            @584 SetTaskLog($五子闯天关, 127)
+            @585 SetKillNpc("毒蟾蜍", 0)
+            @586 SetKillNpc("蛇精", 0)
+            @587 return
+        } @588
+        @589 if ($r == 8) {
+            @590 SetTaskLog($五子闯天关, 128)
+            @591 SetKillNpc("绿毒蛙", 0)
+            @592 SetKillNpc("蓝毒蛙", 0)
+            @593 return
+        } @594
+        @595 if ($r == 9) {
+            @596 SetTaskLog($五子闯天关, 129)
+            @597 SetKillNpc("绿毒蛙", 0)
+            @598 SetKillNpc("蛇精", 0)
+            @599 return
+        } @600
+    } @602
+    @606 proc A4 {
+        @607 Random($r, 4)
+        @608 if ($r == 1) {
+            @609 SetTaskLog($五子闯天关, 131)
+            @610 SetKillNpc("蛇精", 0)
+            @611 SetKillNpc("水草", 0)
+            @612 return
+        } @613
+        @614 if ($r == 2) {
+            @615 SetTaskLog($五子闯天关, 132)
+            @616 SetKillNpc("蛇精", 0)
+            @617 SetKillNpc("螃蟹", 0)
+            @618 return
+        } @619
+        @620 if ($r == 3) {
+            @621 SetTaskLog($五子闯天关, 133)
+            @622 SetKillNpc("蛇精", 0)
+            @623 SetKillNpc("田螺", 0)
+            @624 return
+        } @625
+        @626 if ($r == 4) {
+            @627 SetTaskLog($五子闯天关, 134)
+            @628 SetKillNpc("蛇精", 0)
+            @629 SetKillNpc("龙虾", 0)
+            @630 return
+        } @631
+    } @632
+    @636 proc A5 {
+        @637 Random($r, 4)
+        @638 if ($r == 1) {
+            @639 SetTaskLog($五子闯天关, 141)
+            @640 SetKillNpc("蓝毒蛙", 0)
+            @641 SetKillNpc("水草", 0)
+            @642 return
+        } @643
+        @644 if ($r == 2) {
+            @645 SetTaskLog($五子闯天关, 142)
+            @646 SetKillNpc("蓝毒蛙", 0)
+            @647 SetKillNpc("螃蟹", 0)
+            @648 return
+        } @649
+        @650 if ($r == 3) {
+            @651 SetTaskLog($五子闯天关, 143)
+            @652 SetKillNpc("蓝毒蛙", 0)
+            @653 SetKillNpc("田螺", 0)
+            @654 return
+        } @655
+        @656 if ($r == 4) {
+            @657 SetTaskLog($五子闯天关, 144)
+            @658 SetKillNpc("蓝毒蛙", 0)
+            @659 SetKillNpc("龙虾", 0)
+            @660 return
+        } @661
+    } @662
+    @666 proc A6 {
+        @667 SetTaskLog($五子闯天关, 211)
+        @668 SetKillNpc("火融兽", 0)
+        @669 GetMapNpc("太湖", "火融兽", $HRS)
+        @670 if ($HRS < 1) {
+            @671 SendMsgToSpc("火融兽出现在太湖[40,205]附近！")
+            @672 Random($r, 5)
+            @673 if ($r == 1) {
+                @674 AddPosNpc("火融兽", 3596, 11951)
+                @675 return
+            } @676
+            @677 if ($r == 2) {
+                @678 AddPosNpc("火融兽", 3945, 12986)
+                @679 return
+            } @680
+            @681 if ($r == 3) {
+                @682 AddPosNpc("火融兽", 5397, 12794)
+                @683 return
+            } @684
+            @685 if ($r == 4) {
+                @686 AddPosNpc("火融兽", 6343, 12365)
+                @687 return
+            } @688
+            @689 if ($r == 5) {
+                @690 AddPosNpc("火融兽", 6407, 13657)
+                @691 return
+            } @692
+            @693 return
+        } @694
+    } @696
+}

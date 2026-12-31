@@ -1,0 +1,70 @@
+// Migrated from task\特殊道具\华中驿站符.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/华中驿站符.txt", sha256 = "5647cbd164931baca618e21a5711e8351ab313cf57e3b8d5503a8135b02a5aca", bytes = 1258, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("华中驿站符") id "task\\特殊道具\\华中驿站符.txt" vpath "\\Task\\特殊道具\\华中驿站符.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @5 GetGold($tmp)
+        @6 if ($tmp < 500) {
+            @7 SendMsgToSpc("你的钱不够")
+            @8 return
+        } @9
+        @11 TakeGold(500)
+        @12 GetTaskVar($Name)
+        @14 if ($Name == 1) {
+            @15 LoadMap("\\map\\华中\\巫山.map")
+            @16 Stand(24996, 18943, 3)
+            @17 return
+        } @18
+        @20 if ($Name == 2) {
+            @21 LoadMap("\\map\\华中\\衡山.map")
+            @22 Stand(22795, 18939, 3)
+            @23 return
+        } @24
+        @26 if ($Name == 3) {
+            @27 LoadMap("\\map\\华中\\桐柏山.map")
+            @28 Stand(6213, 5979, 7)
+            @29 return
+        } @30
+        @32 if ($Name == 4) {
+            @33 LoadMap("\\map\\华中\\武当山.map")
+            @34 Stand(2611, 18968, 5)
+            @35 return
+        } @36
+        @38 if ($Name == 5) {
+            @39 LoadMap("\\map\\华中\\武陵源.map")
+            @40 Stand(25249, 4433, 1)
+            @41 return
+        } @42
+        @44 if ($Name == 6) {
+            @45 LoadMap("\\map\\华中\\洞庭湖.map")
+            @46 Stand(9860, 7774, 7)
+            @47 return
+        } @48
+        @50 if ($Name == 7) {
+            @51 LoadMap("\\map\\华中\\江陵府.map")
+            @52 Stand(26928, 17140, 2)
+            @53 return
+        } @54
+        @56 if ($Name == 8) {
+            @57 LoadMap("\\map\\华中\\江陵府.map")
+            @58 Stand(14691, 10467, 7)
+            @60 return
+        } @61
+        @63 if ($Name == 9) {
+            @64 LoadMap("\\map\\华中\\江陵府.map")
+            @65 Stand(14703, 17841, 5)
+            @67 return
+        } @68
+        @70 if ($Name == 10) {
+            @71 LoadMap("\\map\\华中\\江陵府.map")
+            @72 Stand(26622, 11162, 1)
+            @74 return
+        } @75
+        @77 if ($Name == 11) {
+            @78 LoadMap("\\map\\华中\\江陵府.map")
+            @79 Stand(36144, 11542, 2)
+            @80 return
+        } @81
+    } @83
+}

@@ -1,0 +1,24 @@
+// Migrated from task\活动\霸王帖兑换新.txt
+#[source(path = "Usr/GameServer/Task/活动/霸王帖兑换新.txt", sha256 = "8294448be6dccd44b9f96e93fc64af380d4ed5b5cfd10a4e55e6f2f967258638", bytes = 388, encoding = "utf-8-sig")]
+script server "task\\活动\\霸王帖兑换新.txt" vpath "\\Task\\活动\\霸王帖兑换新.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($霸王帖兑换新)
+        @3 CheckDate("2013-07-01", "2099-12-31", $D)
+        @4 if ($D != 1) {
+            @5 SendMsgToSpc("活动已经结束或尚未开启")
+            @6 return
+        } @7
+        @8 GetLevel($l)
+        @9 if ($l < 30) {
+            @10 SendMsgToSpc("您的等级不足30级")
+            @11 return
+        } @12
+        @13 GetGold($G)
+        @14 if ($G < 20000) {
+            @15 SendMsgToSpc("您身上的钱不足20000")
+            @16 return
+        } @17
+        @18 TakeGold(20000)
+        @19 GiveItem("霸王帖", 1, 1)
+    } @20
+}

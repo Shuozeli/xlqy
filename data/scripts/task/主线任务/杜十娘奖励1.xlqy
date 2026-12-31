@@ -1,0 +1,25 @@
+// Migrated from task\主线任务\杜十娘奖励1.txt
+#[source(path = "Usr/GameServer/Task/主线任务/杜十娘奖励1.txt", sha256 = "a67ae48acdea2920807344cecbcfc9247ba72d823c6a217174655958430da9b0", bytes = 330, encoding = "utf-8-sig")]
+script server "task\\主线任务\\杜十娘奖励1.txt" vpath "\\Task\\主线任务\\杜十娘奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 return
+        } @10
+        @12 GetItem("紫罗兰蕊", 1, $smp)
+        @13 GetItem("幻梦晨露", 1, $dmp)
+        @14 if ($smp < 1) {
+            @15 return
+        } @16
+        @17 if ($dmp < 1) {
+            @18 return
+        } @19
+        @20 TakeItem("紫罗兰蕊", 1)
+        @21 TakeItem("幻梦晨露", 1)
+        @22 SetTaskVar($月色五香, 2)
+    } @24
+}

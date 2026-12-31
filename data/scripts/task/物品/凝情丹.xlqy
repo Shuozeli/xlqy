@@ -1,0 +1,9 @@
+// Migrated from task\物品\凝情丹.txt
+#[source(path = "Usr/GameServer/Task/物品/凝情丹.txt", sha256 = "6700a3b319596c47bc6bebbc7d27860d252d39ca5cb74d01ee27759370e0009d", bytes = 81, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("凝情丹") id "task\\物品\\凝情丹.txt" vpath "\\Task\\物品\\凝情丹.txt" {
+    @1 proc Main {
+        @2 AddFlagTime(4, 3600)
+        @3 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @4
+}

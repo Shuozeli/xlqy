@@ -1,0 +1,36 @@
+// Migrated from task\活动\邪灵瘟王.txt
+#[source(path = "Usr/GameServer/Task/活动/邪灵瘟王.txt", sha256 = "295338d015cfe9d177759984d518b4ce58470d2d252cbaa5f8de0828deb6ecd5", bytes = 846, encoding = "utf-8-sig")]
+script server "task\\活动\\邪灵瘟王.txt" vpath "\\Task\\活动\\邪灵瘟王.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($邪灵瘟王)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 if ($邪灵瘟王 != 1) {
+            @8 return
+        } @9
+        @10 GetTeamNum($rs)
+        @11 if ($rs >= 2) {
+            @12 MsgLog("除邪活动", "打败邪灵瘟王，获得120万经验奖励50元神10点声望1块邪灵元魄")
+            @13 SendMsgToWorld("恭喜『%s』打败邪灵瘟王，获得120万经验奖励。他的队友获得20万经验。")
+            @14 AddExp(1000000)
+            @15 AddNumen(50)
+            @16 AddFame(20)
+            @17 AddExpToTeam(200000)
+            @18 SetItemFlag(1)
+            @19 GiveItem("邪灵元魄", 1, 1)
+            @20 return
+        } @21
+        @22 if ($rs <= 1) {
+            @23 MsgLog("除邪活动", "打败邪灵瘟王，获得120万经验奖励50元神10点声望1块邪灵元魄")
+            @25 SendMsgToWorld("恭喜『%s』打败邪灵瘟王，获得120万经验奖励及1块邪灵元魄。")
+            @26 AddExp(1200000)
+            @27 AddNumen(50)
+            @28 AddFame(20)
+            @29 SetItemFlag(1)
+            @30 GiveItem("邪灵元魄", 1, 1)
+            @31 return
+        } @32
+    } @33
+}

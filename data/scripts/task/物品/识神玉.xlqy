@@ -1,0 +1,14 @@
+// Migrated from task\物品\识神玉.txt
+#[source(path = "Usr/GameServer/Task/物品/识神玉.txt", sha256 = "7292ce74821d0becb81baa62e740f79613bf1e2b813908e808ba4044668b6434", bytes = 139, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("识神玉") id "task\\物品\\识神玉.txt" vpath "\\Task\\物品\\识神玉.txt" {
+    @1 proc Main {
+        @2 GetNumen($tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("元神不够!")
+            @5 return
+        } @6
+        @7 AddNumen(-1)
+        @8 GiveItem("奉元识神玉", 1)
+    } @9
+}

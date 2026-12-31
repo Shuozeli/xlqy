@@ -1,0 +1,24 @@
+// Migrated from task\结婚\判断礼服.txt
+#[source(path = "Usr/GameServer/Task/结婚/判断礼服.txt", sha256 = "39f84ae5ea32c84ea1a0fad202de851d767d3a35f71fe8761db4aeead13f1d76", bytes = 479, encoding = "utf-8-sig")]
+script server "task\\结婚\\判断礼服.txt" vpath "\\Task\\结婚\\判断礼服.txt" {
+    @1 proc Main {
+        @2 GetTeamTaskVar($结婚礼服)
+        @3 GetTeamTaskVar($同心同锁)
+        @4 GetTeamTaskVar($结婚戒指)
+        @5 if ($结婚礼服 < 2) {
+            @6 SendMsgToSpc("对方还没有准备好结婚礼服！")
+            @7 return
+        } @8
+        @9 if ($同心同锁 < 2) {
+            @10 SendMsgToSpc("对方还没有完成同心同锁任务！")
+            @11 return
+        } @12
+        @13 if ($结婚戒指 < 1) {
+            @14 SendMsgToSpc("对方还没有去订做结婚戒指！")
+            @15 return
+        } @16
+        @17 SetTaskVar($发红包, 1)
+        @18 SetTaskVar($发喜糖, 1)
+        @19 SetTaskVar($发请柬, 1)
+    } @20
+}

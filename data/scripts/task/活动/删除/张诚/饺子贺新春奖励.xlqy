@@ -1,0 +1,108 @@
+// Migrated from task\活动\删除\张诚\饺子贺新春奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/张诚/饺子贺新春奖励.txt", sha256 = "1567bc6c8b2af49e9ce50e1930cfbea49a25aac388da93d0ec67fe07ab0c0286", bytes = 2092, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\张诚\\饺子贺新春奖励.txt" vpath "\\Task\\活动\\删除\\张诚\\饺子贺新春奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $TS)
+        @3 if ($TS == 0) {
+            @4 SendMsgToSpc("活动时间还没开始或已经结束")
+            @5 return
+        } @6
+        @7 GetSpcTime($Time)
+        @8 if ($Time != 0) {
+            @9 SendMsgToSpc("慢慢来，少安毋躁")
+            @10 return
+        } @11
+        @12 SetSpcTime(2)
+        @13 GetTaskLog($饺子贺新春)
+        @14 if ($饺子贺新春 == 1) {
+            @15 GetNpcNum("张诚", $ZC)
+            @16 if ($ZC < 1) {
+                @17 SendMsgToSpc("附近没有NPC张诚")
+                @18 return
+            } @19
+            @20 GetItem("饺子皮", 1, $xlp)
+            @21 if ($xlp < 1) {
+                @22 SendMsgToSpc("你没有饺子皮!")
+                @23 return
+            } @24
+            @25 GetItem("饺子馅", 1, $xlj)
+            @26 if ($xlj < 1) {
+                @27 SendMsgToSpc("你没有饺子馅!")
+                @28 return
+            } @29
+            @30 GetTeamLevel($队友等级)
+            @31 if ($队友等级 < 38) {
+                @32 SendMsgToSpc("您的队友等级低于38级.")
+                @33 return
+            } @34
+            @36 TakeItem("饺子皮", 1)
+            @37 TakeItem("饺子馅", 1)
+            @38 GiveItem("生饺子", 1)
+            @39 SetTaskLog($饺子贺新春, 2)
+            @40 return
+        } @41
+        @43 if ($饺子贺新春 == 2) {
+            @44 GetNpcNum("张诚", $ZC)
+            @45 if ($ZC >= 1) {
+                @46 GetItem("饺子皮", 1, $xlp)
+                @47 if ($xlp < 1) {
+                    @48 SendMsgToSpc("你没有饺子皮!")
+                    @49 return
+                } @50
+                @51 GetItem("饺子馅", 1, $xlj)
+                @52 if ($xlj < 1) {
+                    @53 SendMsgToSpc("你没有饺子馅!")
+                    @54 return
+                } @55
+                @56 GetTeamLevel($队友等级)
+                @57 if ($队友等级 < 38) {
+                    @58 SendMsgToSpc("您的队友等级低于38级.")
+                    @59 return
+                } @60
+                @61 TakeItem("饺子皮", 1)
+                @62 TakeItem("饺子馅", 1)
+                @63 GiveItem("生饺子", 1)
+                @64 return
+            } @65
+            @66 GetNpcNum("张大妈", $zdm)
+            @67 if ($zdm < 1) {
+                @68 SendMsgToSpc("附近没有NPC张大妈")
+                @69 return
+            } @70
+            @71 GetItem("生饺子", 1, $sjz)
+            @72 if ($sjz < 1) {
+                @73 SendMsgToSpc("你没有饺子.")
+                @74 return
+            } @75
+            @76 TakeItem("生饺子", 1)
+            @77 SetItemDate(3)
+            @78 GiveItem("煮熟的饺子", 1)
+            @79 SetTaskLog($饺子贺新春, 3)
+            @80 GetItem("生饺子", 1, $sjz)
+            @81 if ($sjz < 1) {
+                @82 SendMsgToSpc("你没有饺子.")
+                @83 DeleTaskLog($饺子贺新春)
+                @84 return
+            } @85
+            @86 return
+        } @87
+        @89 if ($饺子贺新春 == 3) {
+            @90 GetItem("生饺子", 1, $sjz)
+            @91 if ($sjz < 1) {
+                @92 SendMsgToSpc("你没有饺子了!")
+                @93 DeleTaskLog($饺子贺新春)
+                @94 return
+            } @95
+            @96 TakeItem("生饺子", 1)
+            @97 SetItemDate(3)
+            @98 GiveItem("煮熟的饺子", 1)
+            @99 GetItem("生饺子", 1, $sjz)
+            @100 if ($sjz < 1) {
+                @101 SendMsgToSpc("你没有饺子了!")
+                @102 DeleTaskLog($饺子贺新春)
+                @103 return
+            } @104
+            @105 return
+        } @106
+    } @107
+}

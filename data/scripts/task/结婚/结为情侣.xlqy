@@ -1,0 +1,105 @@
+// Migrated from task\结婚\结为情侣.txt
+#[source(path = "Usr/GameServer/Task/结婚/结为情侣.txt", sha256 = "620dd2f6c50173a3f731387f5e7e686186399bf848934d667f69f276b92e8cdf", bytes = 2804, encoding = "utf-8-sig")]
+script server "task\\结婚\\结为情侣.txt" vpath "\\Task\\结婚\\结为情侣.txt" {
+    @1 proc Main {
+        @3 GetPartner($情侣)
+        @4 if ($情侣 != 0) {
+            @5 SendMsgToSpc("你已有情侣")
+            @6 return
+        } @7
+        @10 GetFriendFavor($好友好感)
+        @11 if ($好友好感 < 1) {
+            @12 SendMsgToSpc("需要具有一定的好友好感")
+            @13 return
+        } @14
+        @17 GetItem("并蒂莲", 11, $tmp)
+        @18 if ($tmp < 11) {
+            @19 SendMsgToSpc("并蒂莲数量不够")
+            @20 return
+        } @21
+        @23 GetTeamItem("并蒂莲", 11, $tmp)
+        @24 if ($tmp < 11) {
+            @25 SendMsgToSpc("队友并蒂莲数量不够")
+            @26 return
+        } @27
+        @30 GetFlower($tmp)
+        @31 if ($tmp != 0) {
+            @32 SendMsgToSpc("未取得镜花缘称号")
+            @33 return
+        } @34
+        @37 GetTeamNum($Num)
+        @38 if ($Num != 2) {
+            @39 SendMsgToSpc("队伍人数有误")
+            @40 return
+        } @41
+        @43 TakeItem("并蒂莲", 11)
+        @44 TakeTeamItem("并蒂莲", 11)
+        @45 MakePartner()
+        @47 DeleTaskLog($缘起八戒)
+        @48 DeleTeamTaskLog($缘起八戒)
+        @49 DeleTaskLog($兄妹反目)
+        @50 DeleTeamTaskLog($兄妹反目)
+        @51 DeleTaskLog($双宿双栖)
+        @52 DeleTeamTaskLog($双宿双栖)
+        @53 DeleTaskLog($天台夺符)
+        @54 DeleTeamTaskLog($天台夺符)
+        @55 DeleTaskLog($马贩之忧)
+        @56 DeleTeamTaskLog($马贩之忧)
+        @57 DeleTaskLog($唤醒爱宠)
+        @58 DeleTeamTaskLog($唤醒爱宠)
+        @59 DeleTaskLog($感受平淡)
+        @60 DeleTeamTaskLog($感受平淡)
+        @61 SetTaskVar($缘起八戒, 0)
+        @62 SetTeamVar($缘起八戒, 0)
+        @63 SetTaskVar($兄妹反目, 0)
+        @64 SetTeamVar($兄妹反目, 0)
+        @65 SetTaskVar($双宿双栖, 0)
+        @66 SetTeamVar($双宿双栖, 0)
+        @67 SetTaskVar($天台夺符, 0)
+        @68 SetTeamVar($天台夺符, 0)
+        @69 SetTaskVar($马贩之忧, 0)
+        @70 SetTeamVar($马贩之忧, 0)
+        @71 SetTaskVar($唤醒爱宠, 0)
+        @72 SetTeamVar($唤醒爱宠, 0)
+        @73 SetTaskVar($感受平淡, 0)
+        @74 SetTeamVar($感受平淡, 0)
+        @76 DeleTaskLog($一往情深)
+        @77 DeleTeamTaskLog($一往情深)
+        @78 DeleTaskLog($爱意绵绵)
+        @79 DeleTeamTaskLog($爱意绵绵)
+        @80 DeleTaskLog($事之缘由)
+        @81 DeleTeamTaskLog($事之缘由)
+        @82 DeleTaskLog($聚魂灵丹)
+        @83 DeleTeamTaskLog($聚魂灵丹)
+        @84 DeleTaskLog($转危为安)
+        @85 DeleTeamTaskLog($转危为安)
+        @86 DeleTaskLog($斩除蝎妖)
+        @87 DeleTeamTaskLog($斩除蝎妖)
+        @88 SetTaskVar($一往情深, 0)
+        @89 SetTeamVar($一往情深, 0)
+        @90 SetTaskVar($爱意绵绵, 0)
+        @91 SetTeamVar($爱意绵绵, 0)
+        @92 SetTaskVar($事之缘由, 0)
+        @93 SetTeamVar($事之缘由, 0)
+        @94 SetTaskVar($聚魂灵丹, 0)
+        @95 SetTeamVar($聚魂灵丹, 0)
+        @96 SetTaskVar($转危为安, 0)
+        @97 SetTeamVar($转危为安, 0)
+        @98 SetTaskVar($斩除蝎妖, 0)
+        @99 SetTeamVar($斩除蝎妖, 0)
+        @101 DeleTaskLog($梦之所托)
+        @102 DeleTeamTaskLog($梦之所托)
+        @103 DeleTaskLog($鸳鸯二箭)
+        @104 DeleTeamTaskLog($鸳鸯二箭)
+        @105 DeleTaskLog($宝藏尽现)
+        @106 DeleTeamTaskLog($宝藏尽现)
+        @107 SetTaskVar($梦之所托, 0)
+        @108 SetTeamVar($梦之所托, 0)
+        @109 SetTaskVar($鸳鸯二箭, 0)
+        @110 SetTeamVar($鸳鸯二箭, 0)
+        @111 SetTaskVar($宝藏尽现, 0)
+        @112 SetTeamVar($宝藏尽现, 0)
+        @114 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+        @115 AddEffect("\\Skill\\效果\\烟花\\011.txt")
+    } @116
+}

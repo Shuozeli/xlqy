@@ -1,0 +1,18 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\火鸡贼脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/火鸡贼脚本.txt", sha256 = "03c0514db11d431e8aad05f06c147178136ff1de96bdb9cdb192431c60ee27df", bytes = 284, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\火鸡贼脚本.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\火鸡贼脚本.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D != 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @8 GetNpcNum("火鸡", $tmp)
+        @9 if ($tmp < 1) {
+            @10 SendMsgToSpc("您身边没有NPC火鸡")
+            @11 return
+        } @12
+        @13 HideNpc("火鸡")
+        @14 AddNpc("偷火鸡的贼")
+    } @15
+}

@@ -1,0 +1,71 @@
+// Migrated from task\活动\删除\兑换仙器.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/兑换仙器.txt", sha256 = "0d56d3859cc7a941a717cb80a49207732cd8cfafd4131c3858acbf8a4dcfd499", bytes = 1476, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\兑换仙器.txt" vpath "\\Task\\活动\\删除\\兑换仙器.txt" {
+    @1 proc Main {
+        @3 SendMsgToSpc("活动时间已经结束。")
+        @4 return
+        @6 DelTaskLog($兑换仙器)
+        @7 GetNpcNum("北斗破军星君", $N)
+        @8 if ($N == 0) {
+            @9 SendMsgToSpc("周围没有北斗破军星君")
+            @10 return
+        } @11
+        @12 GetLevel($L)
+        @13 if ($L < 60) {
+            @14 SendMsgToSpc("你的等级不够60级")
+            @15 return
+        } @16
+        @17 GetNumen($NU)
+        @18 if ($NU < 20000) {
+            @19 SendMsgToSpc("你的元神不够")
+            @20 return
+        } @21
+        @22 GetGold($G)
+        @23 if ($G < 20000) {
+            @24 SendMsgToSpc("你的金钱不够")
+            @25 return
+        } @26
+        @27 TakeGold(20000)
+        @28 AddNumen(-20000)
+        @29 GetProfession($zy)
+        @30 if ($zy == 0) {
+            @31 GetSex($S)
+            @32 if ($S == 0) {
+                @33 SetItemDate(3)
+                @34 GiveTaskItem("天霜冥刃", 3, 0, 3538951, 1)
+                @35 SendMsgToWorld("恭喜『%s』获得天霜冥刃。")
+                @36 return
+            } @37
+            @38 SetItemDate(3)
+            @39 GiveTaskItem("天融宝刀", 3, 0, 3538951, 1)
+            @40 SendMsgToWorld("恭喜『%s』获得天融宝刀。")
+            @41 return
+        } @42
+        @43 if ($zy == 1) {
+            @44 GetSex($S)
+            @45 if ($S == 0) {
+                @46 SetItemDate(3)
+                @47 GiveTaskItem("天炎钺杖", 3, 0, 5636110, 1)
+                @48 SendMsgToWorld("恭喜『%s』获得天炎钺杖。")
+                @49 return
+            } @50
+            @51 SetItemDate(3)
+            @52 GiveTaskItem("天寒戈杖", 3, 0, 5636110, 1)
+            @53 SendMsgToWorld("恭喜『%s』获得天寒戈杖。")
+            @54 return
+        } @55
+        @56 if ($zy == 2) {
+            @57 GetSex($S)
+            @58 if ($S == 0) {
+                @59 SetItemDate(3)
+                @60 GiveTaskItem("天斩龙剑", 3, 0, 5636110, 1)
+                @61 SendMsgToWorld("恭喜『%s』获得天斩龙剑。")
+                @62 return
+            } @63
+            @64 SetItemDate(3)
+            @65 GiveTaskItem("天业火剑", 3, 0, 5636110, 1)
+            @66 SendMsgToWorld("恭喜『%s』获得天业火剑。")
+            @67 return
+        } @68
+    } @69
+}

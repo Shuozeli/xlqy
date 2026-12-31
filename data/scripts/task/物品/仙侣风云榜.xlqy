@@ -1,0 +1,9 @@
+// Migrated from task\物品\仙侣风云榜.txt
+#[source(path = "Usr/GameServer/Task/物品/仙侣风云榜.txt", sha256 = "7dec22056ac184ab65d50b4fb543b49baac6523aa3547853482f3d5fc5e0fcb3", bytes = 75, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("仙侣风云榜") id "task\\物品\\仙侣风云榜.txt" vpath "\\Task\\物品\\仙侣风云榜.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\002.txt")
+        @3 OpenTopTen()
+    } @4
+}

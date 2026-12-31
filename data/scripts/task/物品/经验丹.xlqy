@@ -1,0 +1,9 @@
+// Migrated from task\物品\经验丹.txt
+#[source(path = "Usr/GameServer/Task/物品/经验丹.txt", sha256 = "321bc7aaec1e63b6b67f3b2278088ac0ea366b4bacac8a2a95141c256b0effca", bytes = 77, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("经验丹") id "task\\物品\\经验丹.txt" vpath "\\Task\\物品\\经验丹.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 AddExp(5000000)
+    } @4
+}

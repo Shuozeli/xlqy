@@ -1,0 +1,23 @@
+// Migrated from task\主线任务\仙霞接人.txt
+#[source(path = "Usr/GameServer/Task/主线任务/仙霞接人.txt", sha256 = "cd417f42ea6d5f6175aed87573317e3a04e1756d67624697396ecceb12e587eb", bytes = 385, encoding = "utf-8-sig")]
+script server "task\\主线任务\\仙霞接人.txt" vpath "\\Task\\主线任务\\仙霞接人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($仙霞接人)
+        @3 if ($仙霞接人 == 0) {
+            @4 GiveItem("慧海禅师的书信", 1)
+            @5 SetTaskLog($仙霞接人, 1)
+            @6 SetTaskVar($仙霞接人, 2)
+            @7 return
+        } @8
+        @10 if ($仙霞接人 == 1) {
+            @11 GetItem("慧海禅师的书信", 1, $tmp)
+            @12 if ($tmp < 1) {
+                @13 return
+            } @14
+            @15 TakeItem("慧海禅师的书信", 1)
+            @16 SetTaskLog($仙霞接人, 2)
+            @17 SetTaskVar($仙霞接人, 3)
+            @18 return
+        } @19
+    } @20
+}

@@ -1,0 +1,16 @@
+// Migrated from task\活动\神仙图兑换天书.txt
+#[source(path = "Usr/GameServer/Task/活动/神仙图兑换天书.txt", sha256 = "92a273a637846d372523d039783002662015b93c1634a3672bf9ec647e31ca5f", bytes = 417, encoding = "utf-8-sig")]
+script server "task\\活动\\神仙图兑换天书.txt" vpath "\\Task\\活动\\神仙图兑换天书.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($神仙图兑换天书)
+        @3 GetItem("七宝神仙图", 10, $F)
+        @4 if ($F < 10) {
+            @5 SendMsgToSpc("您的七宝神仙图不足10个")
+            @6 return
+        } @7
+        @8 MsgLog("兑换道具", "10本七宝神仙图兑换1本天书残卷")
+        @10 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @11 TakeItem("七宝神仙图", 10)
+        @12 GiveItem("天书残卷", 1, 1)
+    } @13
+}

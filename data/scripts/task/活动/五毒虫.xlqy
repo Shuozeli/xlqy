@@ -1,0 +1,25 @@
+// Migrated from task\活动\五毒虫.txt
+#[source(path = "Usr/GameServer/Task/活动/五毒虫.txt", sha256 = "3515647d711d5d5a0a63d150682fbe94d79c3d6688a0210e596414a56c1392ec", bytes = 643, encoding = "utf-8-sig")]
+script server "task\\活动\\五毒虫.txt" vpath "\\Task\\活动\\五毒虫.txt" {
+    @1 proc Main {
+        @3 if ($五毒虫 == 1) {
+            @4 DelTaskLog($五毒虫)
+            @6 GetTeamNum($rs)
+            @9 if ($rs >= 2) {
+                @10 MsgLog("杀毒虫活动", "打败五毒虫，获得5万经验奖励")
+                @11 SendMsgToWorld("恭喜『%s』打败五毒虫，获得5万经验，队友每人获得2万经验")
+                @12 AddExp(30000)
+                @13 AddNumen(50)
+                @14 AddExpToTeam(20000)
+                @15 return
+            } @16
+            @18 if ($rs <= 1) {
+                @19 MsgLog("杀毒虫活动", "打败五毒虫，获得3万经验奖励")
+                @20 SendMsgToWorld("恭喜『%s』打败五毒虫，获得3万经验,50元神。")
+                @21 AddExp(30000)
+                @22 AddNumen(50)
+                @23 return
+            } @24
+        } @25
+    } @27
+}

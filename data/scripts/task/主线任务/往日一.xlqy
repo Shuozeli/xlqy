@@ -1,0 +1,26 @@
+// Migrated from task\主线任务\往日一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/往日一.txt", sha256 = "e4cc133a20e4ced808c625809aac2217c1e07f7a1ec1f70b7ca9bd4804881a09", bytes = 455, encoding = "utf-8-sig")]
+script server "task\\主线任务\\往日一.txt" vpath "\\Task\\主线任务\\往日一.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 1) {
+            @4 return
+        } @5
+        @6 GetTaskLog($往日重现)
+        @7 if ($往日重现 == 4) {
+            @8 GetKillNum($无头战魔)
+            @9 if ($无头战魔 < 4) {
+                @10 DeleteNpc("无头战魔")
+                @11 DeleteNpc("无头战魔")
+                @12 DeleteNpc("无头战魔")
+                @13 DeleteNpc("无头战魔")
+                @14 AddPosNpc("无头战魔", 11685, 6237)
+                @15 AddPosNpc("无头战魔", 11685, 6237)
+                @16 AddPosNpc("无头战魔", 11685, 6237)
+                @17 AddPosNpc("无头战魔", 11685, 6237)
+                @18 return
+            } @19
+            @20 return
+        } @21
+    } @22
+}

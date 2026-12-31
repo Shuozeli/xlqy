@@ -1,0 +1,10 @@
+// Migrated from task\物品\百花易名丹.txt
+#[source(path = "Usr/GameServer/Task/物品/百花易名丹.txt", sha256 = "cba3cedd3d334ee92d86ec70ce93d08d4180e13b813cee752b04fd8f7559384c", bytes = 89, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("百花易名丹") id "task\\物品\\百花易名丹.txt" vpath "\\Task\\物品\\百花易名丹.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 ClearFlower()
+        @4 SetFlower()
+    } @5
+}

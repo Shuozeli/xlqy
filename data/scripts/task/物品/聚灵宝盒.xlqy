@@ -1,0 +1,248 @@
+// Migrated from task\物品\聚灵宝盒.txt
+#[source(path = "Usr/GameServer/Task/物品/聚灵宝盒.txt", sha256 = "47325cdd42fbfdc0618db3b291bc2b145efb1eda425214ac23166bc6c4a818fb", bytes = 4046, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("聚灵宝盒") id "task\\物品\\聚灵宝盒.txt" vpath "\\Task\\物品\\聚灵宝盒.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 AddExp(300000)
+        @5 Random($R, 100)
+        @6 if ($R == 23) {
+            @7 call Xqzb
+            @8 return
+        } @9
+        @10 Random($R, 20)
+        @11 if ($R == 1) {
+            @12 SetItemFlag(1)
+            @13 GiveItem("强化灵符", 1, 1)
+            @14 return
+        } @15
+        @16 Random($R, 10)
+        @17 if ($R == 5) {
+            @18 AddFame(5)
+            @19 SendMsgToWorld("『%s』打开聚灵宝箱获得5点声望。")
+            @20 return
+        } @21
+        @26 Random($R, 10)
+        @27 if ($R == 5) {
+            @28 SetItemFlag(1)
+            @29 GiveItem("强化宝石", 5, 1)
+            @30 return
+        } @31
+        @33 Random($R, 10)
+        @34 if ($R == 5) {
+            @35 SetItemFlag(1)
+            @36 GiveItem("循环任务符纸", 1, 1)
+            @37 SendMsgToWorld("『%s』打开聚灵宝箱获得循环任务符纸一张。")
+            @39 return
+        } @40
+        @41 AddNumen(100000)
+    } @42
+    @44 proc Xqzb {
+        @45 SendMsgToWorld("『%s』打开聚灵宝箱获得70级下品仙器。")
+        @46 GetProfession($职业)
+        @47 GetSex($S)
+        @48 Random($Ra, 7)
+        @50 if ($Ra == 1) {
+            @51 if ($职业 == 0) {
+                @52 if ($S == 0) {
+                    @53 SetItemFlag(1)
+                    @54 GiveTaskItem("避寒护腕", 3, 0, 15, 0)
+                } @55
+                @57 if ($S == 1) {
+                    @58 SetItemFlag(1)
+                    @59 GiveTaskItem("驳雾手镯", 3, 0, 15, 0)
+                } @60
+                @61 return
+            } @62
+            @64 if ($职业 == 1) {
+                @65 if ($S == 0) {
+                    @66 SetItemFlag(1)
+                    @67 GiveTaskItem("烈焰护手", 3, 0, 15, 0)
+                } @68
+                @70 if ($S == 1) {
+                    @71 SetItemFlag(1)
+                    @72 GiveTaskItem("羞月手镯", 3, 0, 15, 0)
+                } @73
+                @74 return
+            } @75
+            @77 if ($职业 == 2) {
+                @78 if ($S == 0) {
+                    @79 SetItemFlag(1)
+                    @80 GiveTaskItem("夺命护腕", 3, 0, 15, 0)
+                } @81
+                @83 if ($S == 1) {
+                    @84 SetItemFlag(1)
+                    @85 GiveTaskItem("思雨手镯", 3, 0, 15, 0)
+                } @86
+                @87 return
+            } @88
+            @89 return
+        } @90
+        @92 if ($Ra == 2) {
+            @93 if ($S == 0) {
+                @94 SetItemFlag(1)
+                @95 GiveTaskItem("蓝钻戒指", 3, 0, 15, 0)
+            } @96
+            @98 if ($S == 1) {
+                @99 SetItemFlag(1)
+                @100 GiveTaskItem("绿宝石戒指", 3, 0, 15, 0)
+            } @101
+            @102 return
+        } @103
+        @105 if ($Ra == 3) {
+            @106 if ($S == 0) {
+                @107 SetItemFlag(1)
+                @108 GiveTaskItem("翠联三环", 3, 0, 15, 0)
+            } @109
+            @111 if ($S == 1) {
+                @112 SetItemFlag(1)
+                @113 GiveTaskItem("凤凰项链", 3, 0, 15, 0)
+            } @114
+            @115 return
+        } @116
+        @118 if ($Ra == 4) {
+            @119 if ($职业 == 0) {
+                @120 if ($S == 0) {
+                    @121 SetItemFlag(1)
+                    @122 GiveTaskItem("战神头盔", 3, 0, 15, 0)
+                } @123
+                @125 if ($S == 1) {
+                    @126 SetItemFlag(1)
+                    @127 GiveTaskItem("银珊冠", 3, 0, 15, 0)
+                } @128
+                @129 return
+            } @130
+            @132 if ($职业 == 1) {
+                @133 if ($S == 0) {
+                    @134 SetItemFlag(1)
+                    @135 GiveTaskItem("圣灵冠", 3, 0, 15, 0)
+                } @136
+                @138 if ($S == 1) {
+                    @139 SetItemFlag(1)
+                    @140 GiveTaskItem("冰莲冠", 3, 0, 15, 0)
+                } @141
+                @142 return
+            } @143
+            @145 if ($职业 == 2) {
+                @146 if ($S == 0) {
+                    @147 SetItemFlag(1)
+                    @148 GiveTaskItem("渺世道冠", 3, 0, 15, 0)
+                } @149
+                @151 if ($S == 1) {
+                    @152 SetItemFlag(1)
+                    @153 GiveTaskItem("玉蓝珊冠", 3, 0, 15, 0)
+                } @154
+                @155 return
+            } @156
+            @158 return
+        } @159
+        @161 if ($Ra == 5) {
+            @162 if ($职业 == 0) {
+                @163 if ($S == 0) {
+                    @164 SetItemFlag(1)
+                    @165 GiveTaskItem("古锭刀", 3, 0, 15, 0)
+                } @166
+                @168 if ($S == 1) {
+                    @169 SetItemFlag(1)
+                    @170 GiveTaskItem("巫蛊灵刀", 3, 0, 15, 0)
+                } @171
+                @172 return
+            } @173
+            @175 if ($职业 == 1) {
+                @176 if ($S == 0) {
+                    @177 SetItemFlag(1)
+                    @178 GiveTaskItem("陨星杖", 3, 0, 15, 0)
+                } @179
+                @181 if ($S == 1) {
+                    @182 SetItemFlag(1)
+                    @183 GiveTaskItem("圣灵杖", 3, 0, 15, 0)
+                } @184
+                @185 return
+            } @186
+            @188 if ($职业 == 2) {
+                @189 if ($S == 0) {
+                    @190 SetItemFlag(1)
+                    @191 GiveTaskItem("青冥宝剑", 3, 0, 15, 0)
+                } @192
+                @194 if ($S == 1) {
+                    @195 SetItemFlag(1)
+                    @196 GiveTaskItem("太古灵剑", 3, 0, 15, 0)
+                } @197
+                @198 return
+            } @199
+            @200 return
+        } @201
+        @203 if ($Ra == 6) {
+            @204 if ($职业 == 0) {
+                @205 if ($S == 0) {
+                    @206 SetItemFlag(1)
+                    @207 GiveTaskItem("魔战靴", 3, 0, 15, 0)
+                } @208
+                @210 if ($S == 1) {
+                    @211 SetItemFlag(1)
+                    @212 GiveTaskItem("妖咒之靴", 3, 0, 15, 0)
+                } @213
+                @214 return
+            } @215
+            @217 if ($职业 == 1) {
+                @218 if ($S == 0) {
+                    @219 SetItemFlag(1)
+                    @220 GiveTaskItem("王者之靴", 3, 0, 15, 0)
+                } @221
+                @223 if ($S == 1) {
+                    @224 SetItemFlag(1)
+                    @225 GiveTaskItem("移星追月靴", 3, 0, 15, 0)
+                } @226
+                @227 return
+            } @228
+            @230 if ($职业 == 2) {
+                @231 if ($S == 0) {
+                    @232 SetItemFlag(1)
+                    @233 GiveTaskItem("圣战靴", 3, 0, 15, 0)
+                } @234
+                @236 if ($S == 1) {
+                    @237 SetItemFlag(1)
+                    @238 GiveTaskItem("冰缕靴", 3, 0, 15, 0)
+                } @239
+                @240 return
+            } @241
+            @243 return
+        } @244
+        @246 if ($Ra == 7) {
+            @247 if ($职业 == 0) {
+                @248 if ($S == 0) {
+                    @249 SetItemFlag(1)
+                    @250 GiveTaskItem("破军宝铠", 3, 0, 15, 0)
+                } @251
+                @253 if ($S == 1) {
+                    @254 SetItemFlag(1)
+                    @255 GiveTaskItem("广寒仙甲", 3, 0, 15, 0)
+                } @256
+                @257 return
+            } @258
+            @260 if ($职业 == 1) {
+                @261 if ($S == 0) {
+                    @262 SetItemFlag(1)
+                    @263 GiveTaskItem("紫微帝袍", 3, 0, 15, 0)
+                } @264
+                @266 if ($S == 1) {
+                    @267 SetItemFlag(1)
+                    @268 GiveTaskItem("昆仑战裙", 3, 0, 15, 0)
+                } @269
+                @270 return
+            } @271
+            @273 if ($职业 == 2) {
+                @274 if ($S == 0) {
+                    @275 SetItemFlag(1)
+                    @276 GiveTaskItem("灵宝道袍", 3, 0, 15, 0)
+                } @277
+                @279 if ($S == 1) {
+                    @280 SetItemFlag(1)
+                    @281 GiveTaskItem("仙娥宝衣", 3, 0, 15, 0)
+                } @282
+                @283 return
+            } @284
+            @285 return
+        } @286
+    } @287
+}

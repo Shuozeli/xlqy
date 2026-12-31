@@ -1,0 +1,399 @@
+// Migrated from task\活动\上缴奖励脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/上缴奖励脚本.txt", sha256 = "94324b6cf8bf210bbece152af3b0d3ff57376d881ed5c4d966507fba2977d68c", bytes = 11021, encoding = "utf-8-sig")]
+script server "task\\活动\\上缴奖励脚本.txt" vpath "\\Task\\活动\\上缴奖励脚本.txt" {
+    @1 proc Main {
+        @3 DelTaskLog($上缴奖励脚本)
+        @5 GetSpcTime($Time)
+        @6 if ($Time != 0) {
+            @7 SendMsgToSpc("请间隔一段时间再来领取奖励")
+            @8 return
+        } @9
+        @11 SetSpcTime(2)
+        @12 GetTaskValue("Day", "匿脏任务", $tmp)
+        @13 if ($tmp >= 10) {
+            @14 SendMsgToSpc("您已经上缴了10个匿脏包裹了！")
+            @15 return
+        } @16
+        @18 GetItem("匿脏包裹", 1, $xlj)
+        @19 if ($xlj < 1) {
+            @20 SendMsgToSpc("您身上没有匿脏包裹")
+            @21 return
+        } @22
+        @23 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @24 DelTaskLog($抽奖随机道具奖励)
+        @25 TakeItem("匿脏包裹", 1)
+        @26 AddTaskValue("Day", "匿脏任务", 1)
+        @28 Random($R, 3)
+        @29 if ($R == 1) {
+            @30 call cjdj
+            @31 return
+        } @32
+        @33 if ($R == 2) {
+            @34 call cjjy
+            @35 return
+        } @36
+        @37 if ($R == 3) {
+            @38 call cjys
+            @39 return
+        } @40
+    } @41
+    @42 proc cjdj {
+        @44 Random($R, 100)
+        @46 if ($R == 1) {
+            @47 GiveItem("70级神器碎片", 1, 1)
+            @48 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得70级神器碎片")
+            @49 MsgLog("匿藏任务", "70级神器碎片")
+            @50 return
+        } @51
+        @53 if ($R == 2) {
+            @54 GiveItem("70级仙器碎片", 1, 1)
+            @55 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得70级仙器碎片")
+            @56 MsgLog("匿藏任务", "70级仙器碎片")
+            @57 return
+        } @58
+        @60 if ($R == 3) {
+            @61 GiveItem("神器碎片", 1, 1)
+            @62 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得60级神器碎片")
+            @63 MsgLog("匿藏任务", "神器碎片")
+            @64 return
+        } @65
+        @67 if ($R == 4) {
+            @68 GiveGold(100000)
+            @69 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10万仙币")
+            @70 MsgLog("匿藏任务", "10万仙币")
+            @71 return
+        } @72
+        @74 if ($R == 5) {
+            @75 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得精致升级宝石")
+            @76 GiveItem("精致升级宝石", 1, 1)
+            @77 MsgLog("匿藏任务", "精致升级宝石")
+            @78 return
+        } @79
+        @81 if ($R == 6) {
+            @82 GiveItem("强化宝石", 1, 1)
+            @83 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得强化宝石")
+            @84 MsgLog("匿藏任务", "强化宝石")
+            @85 return
+        } @86
+        @88 if ($R == 7) {
+            @89 GiveItem("天书残卷", 1, 1)
+            @90 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得天书残卷")
+            @91 MsgLog("匿藏任务", "天书残卷")
+            @92 return
+        } @93
+        @95 if ($R == 8) {
+            @96 GiveItem("强化灵符", 1, 1)
+            @97 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得强化灵符")
+            @98 MsgLog("匿藏任务", "强化灵符")
+            @99 return
+        } @100
+        @102 if ($R == 9) {
+            @103 GiveItem("循环任务符纸", 1, 1)
+            @104 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得循环任务符纸")
+            @105 MsgLog("匿藏任务", "循环任务符纸")
+            @106 return
+        } @107
+        @109 if ($R == 10) {
+            @110 AddFame(1)
+            @111 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1点声望")
+            @112 return
+        } @113
+        @115 if ($R == 11) {
+            @116 GiveGold(10000)
+            @117 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1万仙币")
+            @118 MsgLog("匿藏任务", "1万仙币")
+            @119 return
+        } @120
+        @122 if ($R == 12) {
+            @123 GiveItem("试炼石", 1, 1)
+            @124 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1块试炼石")
+            @125 MsgLog("匿藏任务", "试炼石")
+            @126 return
+        } @127
+        @129 if ($R == 13) {
+            @130 GiveItem("七星符", 1, 1)
+            @131 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个七星符")
+            @132 MsgLog("匿藏任务", "七星符")
+            @133 return
+        } @134
+        @136 if ($R == 14) {
+            @137 GiveItem("七宝神仙图", 1, 1)
+            @138 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个七宝神仙图")
+            @139 MsgLog("匿藏任务", "七宝神仙图")
+            @140 return
+        } @141
+        @143 if ($R == 15) {
+            @144 AddQuestPoint(100)
+            @145 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得100文采")
+            @146 MsgLog("匿藏任务", "100文采")
+            @147 return
+        } @148
+        @150 if ($R == 16) {
+            @151 GiveItem("宠物经验丹", 1, 1)
+            @152 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个宠物经验丹")
+            @153 MsgLog("匿藏任务", "宠物经验丹")
+            @154 return
+        } @155
+        @157 if ($R == 17) {
+            @158 GiveItem("五行驯化符", 1, 1)
+            @159 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个五行驯化符")
+            @160 MsgLog("匿藏任务", "五行驯化符")
+            @161 return
+        } @162
+        @164 if ($R == 18) {
+            @165 GiveItem("金宝箱钥匙", 1, 1)
+            @166 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个金宝箱钥匙")
+            @167 MsgLog("匿藏任务", "金宝箱钥匙")
+            @168 return
+        } @169
+        @171 if ($R == 19) {
+            @172 GiveItem("木宝箱钥匙", 1, 1)
+            @173 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个木宝箱钥匙")
+            @174 MsgLog("匿藏任务", "木宝箱钥匙")
+            @175 return
+        } @176
+        @178 if ($R == 20) {
+            @179 GiveItem("水宝箱钥匙", 1, 1)
+            @180 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个水宝箱钥匙")
+            @181 MsgLog("匿藏任务", "水宝箱钥匙")
+            @182 return
+        } @183
+        @185 if ($R == 21) {
+            @186 GiveItem("火宝箱钥匙", 1, 1)
+            @187 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个火宝箱钥匙")
+            @188 MsgLog("匿藏任务", "火宝箱钥匙")
+            @189 return
+        } @190
+        @192 if ($R == 22) {
+            @193 GiveItem("土宝箱钥匙", 1, 1)
+            @194 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个土宝箱钥匙")
+            @195 MsgLog("匿藏任务", "土宝箱钥匙")
+            @196 return
+        } @197
+        @199 if ($R == 23) {
+            @200 GiveItem("魔魄", 10)
+            @201 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10个魔魄")
+            @203 return
+        } @204
+        @206 if ($R == 24) {
+            @207 GiveItem("凝心丹", 1)
+            @208 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个凝心丹")
+            @210 return
+        } @211
+        @213 if ($R == 25) {
+            @214 GiveItem("凝神丹", 1)
+            @215 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个凝神丹")
+            @217 return
+        } @218
+        @220 if ($R == 26) {
+            @221 GiveItem("神农丹", 1)
+            @222 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个神农丹")
+            @224 return
+        } @225
+        @227 if ($R == 27) {
+            @228 GiveItem("炼兽丹", 1)
+            @229 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个炼兽丹")
+            @231 return
+        } @232
+        @234 if ($R == 28) {
+            @235 GiveItem("土地神符", 1)
+            @236 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个土地神符")
+            @238 return
+        } @239
+        @241 if ($R == 29) {
+            @242 GiveItem("奇门遁甲符", 1)
+            @243 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个奇门遁甲符")
+            @245 return
+        } @246
+        @248 if ($R == 30) {
+            @249 GiveItem("通灵传送符", 1)
+            @250 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1个通灵传送符")
+            @252 return
+        } @253
+        @255 Random($R, 50)
+        @256 if ($R == 1) {
+            @257 GetFlagTime(0, $time)
+            @258 if ($time > 3600) {
+                @259 AddExp(20000)
+                @260 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @261 return
+            } @262
+            @263 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍经验")
+            @264 AddFlagTime(0, 600)
+            @265 return
+        } @266
+        @267 if ($R == 2) {
+            @268 GetFlagTime(1, $time)
+            @269 if ($time > 3600) {
+                @270 AddExp(20000)
+                @271 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @272 return
+            } @273
+            @274 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍元神")
+            @275 AddFlagTime(1, 600)
+            @276 return
+        } @277
+        @278 if ($R == 3) {
+            @279 GetFlagTime(2, $time)
+            @280 if ($time > 3600) {
+                @281 AddExp(20000)
+                @282 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @283 return
+            } @284
+            @285 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟挂机经验")
+            @286 AddFlagTime(2, 600)
+            @287 return
+        } @288
+        @289 if ($R == 4) {
+            @290 GetFlagTime(3, $time)
+            @291 if ($time > 3600) {
+                @292 AddExp(20000)
+                @293 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @294 return
+            } @295
+            @296 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟挂机元神")
+            @297 AddFlagTime(3, 600)
+            @298 return
+        } @299
+        @300 if ($R == 5) {
+            @301 GetFlagTime(4, $time)
+            @302 if ($time > 3600) {
+                @303 AddExp(20000)
+                @304 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @305 return
+            } @306
+            @307 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍好感")
+            @308 AddFlagTime(4, 600)
+            @309 return
+        } @310
+        @311 if ($R == 6) {
+            @312 GetFlagTime(5, $time)
+            @313 if ($time > 3600) {
+                @314 AddExp(20000)
+                @315 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @316 return
+            } @317
+            @318 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍宠物经验")
+            @319 AddFlagTime(5, 600)
+            @320 return
+        } @321
+        @322 if ($R == 7) {
+            @323 GetFlagTime(6, $time)
+            @324 if ($time > 3600) {
+                @325 AddExp(20000)
+                @326 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @327 return
+            } @328
+            @329 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍生活经验")
+            @330 AddFlagTime(6, 600)
+            @331 return
+        } @332
+        @333 if ($R == 8) {
+            @334 GetFlagTime(11, $time)
+            @335 if ($time > 3600) {
+                @336 AddExp(20000)
+                @337 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @338 return
+            } @339
+            @340 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍攻击")
+            @341 AddFlagTime(11, 600)
+            @342 return
+        } @343
+        @344 if ($R == 9) {
+            @345 GetFlagTime(12, $time)
+            @346 if ($time > 3600) {
+                @347 AddExp(20000)
+                @348 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @349 return
+            } @350
+            @351 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍防御")
+            @352 AddFlagTime(12, 600)
+            @353 return
+        } @354
+        @355 if ($R == 10) {
+            @356 GetFlagTime(13, $time)
+            @357 if ($time > 3600) {
+                @358 AddExp(20000)
+                @359 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @360 return
+            } @361
+            @362 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍伤害")
+            @363 AddFlagTime(13, 600)
+            @364 return
+        } @365
+        @366 if ($R == 11) {
+            @367 GetFlagTime(14, $time)
+            @368 if ($time > 3600) {
+                @369 AddExp(20000)
+                @370 SendMsgToSpc("由于您身上已经有了特殊效果故奖励2万经验")
+                @371 return
+            } @372
+            @373 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10分钟双倍生命")
+            @374 AddFlagTime(14, 600)
+            @375 return
+        } @376
+        @378 AddExp(20000)
+    } @380
+    @382 proc cjjy {
+        @383 Random($R, 500)
+        @384 if ($R == 10) {
+            @385 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得100万经验")
+            @386 AddExp(1000000)
+            @387 MsgLog("匿藏任务", "100万经验")
+            @388 return
+        } @389
+        @390 Random($R, 200)
+        @391 if ($R == 11) {
+            @392 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得50万经验")
+            @393 AddExp(500000)
+            @394 MsgLog("匿藏任务", "50万经验")
+            @395 return
+        } @396
+        @397 Random($R, 100)
+        @398 if ($R == 13) {
+            @399 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得20万经验")
+            @400 AddExp(200000)
+            @401 MsgLog("匿藏任务", "20万经验")
+            @402 return
+        } @403
+        @404 Random($R, 50)
+        @405 if ($R == 13) {
+            @406 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10万经验")
+            @407 AddExp(100000)
+            @408 MsgLog("匿藏任务", "10万经验")
+            @409 return
+        } @410
+        @411 AddExp(20000)
+    } @412
+    @414 proc cjys {
+        @415 Random($R, 1000)
+        @416 if ($R == 10) {
+            @417 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得10万元神")
+            @418 AddNumen(100000)
+            @419 MsgLog("匿藏任务", "10万元神")
+            @420 return
+        } @421
+        @422 Random($R, 500)
+        @423 if ($R == 11) {
+            @424 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得5万元神")
+            @425 AddNumen(50000)
+            @426 MsgLog("匿藏任务", "5万元神")
+            @427 return
+        } @428
+        @429 Random($R, 150)
+        @430 if ($R == 13) {
+            @431 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得2万元神")
+            @432 AddNumen(20000)
+            @433 MsgLog("匿藏任务", "2万元神")
+            @434 return
+        } @435
+        @436 Random($R, 100)
+        @437 if ($R == 13) {
+            @438 SendMsgToWorld("恭喜『%s』上缴赃物受到官府奖励获得1万元神")
+            @439 AddNumen(10000)
+            @440 MsgLog("匿藏任务", "1万元神")
+            @441 return
+        } @442
+        @443 AddNumen(500)
+    } @444
+}

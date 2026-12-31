@@ -1,0 +1,49 @@
+// Migrated from task\情侣任务\缘起八戒奖励.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/缘起八戒奖励.txt", sha256 = "08cd6a5b2507b6294821ddff25d13941971cff4b4113e0f164243eb917c2cab6", bytes = 865, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\缘起八戒奖励.txt" vpath "\\Task\\情侣任务\\缘起八戒奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 return
+        } @10
+        @12 GetPartner($情侣)
+        @13 if ($情侣 == 0) {
+            @14 return
+        } @15
+        @17 GetTeamPartner($队友情侣)
+        @18 if ($队友情侣 != 1) {
+            @19 return
+        } @20
+        @21 GetTaskLog($缘起八戒)
+        @22 if ($缘起八戒 == 0) {
+            @23 AddTeamLog($缘起八戒)
+            @24 SetTaskLog($缘起八戒, 1)
+            @25 SetTaskVar($缘起八戒, 1)
+            @26 SetTeamLog($缘起八戒, 1)
+            @27 SetTeamVar($缘起八戒, 1)
+            @28 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @29 return
+        } @30
+        @32 GetTaskVar($缘起八戒)
+        @33 if ($缘起八戒 == 1) {
+            @34 GetItem("猪八戒的牙", 1, $tmp)
+            @35 if ($tmp < 1) {
+                @36 return
+            } @37
+            @38 TakeItem("猪八戒的牙", 1)
+            @39 SetTaskVar($缘起八戒, 2)
+            @40 SetTeamVar($缘起八戒, 2)
+            @41 return
+        } @42
+        @44 if ($缘起八戒 == 2) {
+            @45 SetTaskVar($缘起八戒, 3)
+            @46 SetTaskLog($缘起八戒, 2)
+            @47 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @48 return
+        } @49
+    } @51
+}

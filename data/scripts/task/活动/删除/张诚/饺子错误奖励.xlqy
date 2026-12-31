@@ -1,0 +1,29 @@
+// Migrated from task\活动\删除\张诚\饺子错误奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/张诚/饺子错误奖励.txt", sha256 = "74fa4dfecf6104a57ae464684c12c1f8e8a37c8050dee4f64d58ee7f7b320440", bytes = 518, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\张诚\\饺子错误奖励.txt" vpath "\\Task\\活动\\删除\\张诚\\饺子错误奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $TS)
+        @3 if ($TS == 0) {
+            @4 SendMsgToSpc("活动时间还没开始或已经结束")
+            @5 return
+        } @6
+        @7 GetNpcNum("张诚", $ZC)
+        @8 if ($ZC < 1) {
+            @9 SendMsgToSpc("附近没有NPC张诚")
+            @10 return
+        } @11
+        @12 GetItem("仙侣结", 1, $xlj)
+        @13 if ($xlj < 1) {
+            @14 SendMsgToSpc("你没有仙侣结")
+            @15 return
+        } @16
+        @17 GetTaskLog($饺子贺新春)
+        @18 if ($饺子贺新春 == 0) {
+            @19 DelTaskLog($饺子错误奖励)
+            @20 TakeItem("仙侣结", 1)
+            @21 GiveItem("饺子馅", 1)
+            @22 SetTaskLog($饺子贺新春, 1)
+            @23 return
+        } @24
+    } @25
+}

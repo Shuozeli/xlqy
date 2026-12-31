@@ -1,0 +1,8 @@
+// Migrated from task\物品\小麻包.txt
+#[source(path = "Usr/GameServer/Task/物品/小麻包.txt", sha256 = "31efcbf2553ec4f052e0cb89fc735e855a435e99d63c5dc6ffbec72eaac7dfca", bytes = 43, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("小麻包") id "task\\物品\\小麻包.txt" vpath "\\Task\\物品\\小麻包.txt" {
+    @1 proc Main {
+        @2 DropItem("小麻包")
+    } @3
+}

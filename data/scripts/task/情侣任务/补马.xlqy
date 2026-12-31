@@ -1,0 +1,19 @@
+// Migrated from task\情侣任务\补马.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/补马.txt", sha256 = "8337ac503337da6034abd5c1a0332ea67363f030bc26e3c87dcc7f702b833675", bytes = 214, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\补马.txt" vpath "\\Task\\情侣任务\\补马.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @6 GetTaskLog($马贩之忧)
+        @7 GetTaskLog($感受平淡)
+        @8 if ($马贩之忧 < 2) {
+            @9 return
+        } @10
+        @11 if ($感受平淡 == 2) {
+            @12 return
+        } @13
+        @14 GiveItem("步景", 1)
+    } @15
+}

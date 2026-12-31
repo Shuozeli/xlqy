@@ -1,0 +1,24 @@
+// Migrated from task\活动\声望兑换强化宝石.txt
+#[source(path = "Usr/GameServer/Task/活动/声望兑换强化宝石.txt", sha256 = "b668a7b0f943d12ef4831c3f917480307ef6ed5c3eff311e2729b9770508e099", bytes = 486, encoding = "utf-8-sig")]
+script server "task\\活动\\声望兑换强化宝石.txt" vpath "\\Task\\活动\\声望兑换强化宝石.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($声望兑换强化宝石)
+        @3 GetFame($F)
+        @4 if ($F < 1) {
+            @5 SendMsgToSpc("您的声望不足1点")
+            @6 return
+        } @7
+        @8 GetClassLevel($Cl)
+        @9 if ($Cl == 0) {
+            @10 GetLevel($L)
+            @11 if ($L < 40) {
+                @12 SendMsgToSpc("您的等级不足40级无法进行兑换")
+                @13 return
+            } @14
+        } @15
+        @17 MsgLog("兑换道具", "1声望兑换1强化宝石")
+        @18 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @19 AddFame(-1)
+        @20 GiveItem("强化宝石", 1, 1)
+    } @21
+}

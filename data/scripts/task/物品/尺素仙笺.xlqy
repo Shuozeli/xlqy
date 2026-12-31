@@ -1,0 +1,9 @@
+// Migrated from task\物品\尺素仙笺.txt
+#[source(path = "Usr/GameServer/Task/物品/尺素仙笺.txt", sha256 = "dfd6066b2f4be133c25ff3a97ebeff5b7d9a5f7f917b75b47d0b0b2100f9b58e", bytes = 71, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("尺素仙笺") id "task\\物品\\尺素仙笺.txt" vpath "\\Task\\物品\\尺素仙笺.txt" {
+    @1 proc Main {
+        @2 run_script("\\Talk\\主角\\仙侣.txt", target = "talk\\主角\\仙侣.txt", resolution = "resolved")
+        @3 UseItem(0)
+    } @4
+}

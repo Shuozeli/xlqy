@@ -1,0 +1,44 @@
+// Migrated from task\主线任务\月色五香奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/月色五香奖励.txt", sha256 = "e92b59032ec8e4db54719f4e684de5688a2904a6b4808c63d5da04d559b034f1", bytes = 756, encoding = "utf-8-sig")]
+script server "task\\主线任务\\月色五香奖励.txt" vpath "\\Task\\主线任务\\月色五香奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 return
+        } @10
+        @12 GetTaskLog($月色五香)
+        @13 GetTaskLog($太公垂钓)
+        @14 if ($月色五香 == 0) {
+            @15 GetTeamTaskLog($月色五香)
+            @16 if ($月色五香 != 0) {
+                @17 SendMsgToSpc("你的队友已经完成过此任务!")
+                @18 return
+            } @19
+            @20 AddTeamLog($月色五香)
+            @21 SetTeamVar($月色五香, 1)
+            @22 SetTaskVar($月色五香, 1)
+            @23 SetTeamLog($月色五香, 1)
+            @24 SetTaskLog($月色五香, 1)
+            @25 return
+        } @26
+        @28 if ($月色五香 == 2) {
+            @29 if ($太公垂钓 == 3) {
+                @30 AddExp(200000)
+                @31 AddFame(5)
+                @32 AddNumen(600)
+                @33 GiveGold(600)
+                @34 SetTaskVar($月色五香, 4)
+                @35 SetTaskLog($月色五香, 3)
+                @36 SetTaskVar($风花雪月, 2)
+                @37 SetTaskLog($风花雪月, 1)
+                @38 DelKillNpc("火精")
+                @39 return
+            } @40
+            @41 return
+        } @42
+    } @43
+}

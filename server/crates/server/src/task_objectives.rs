@@ -19,14 +19,14 @@ use xlqy3_shared::models::{
     TaskPresentationTimer,
 };
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 struct SourceRequirement {
     id: String,
     name: String,
     required: u32,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 struct SourceStep {
     index: i32,
     #[serde(default)]
@@ -41,12 +41,12 @@ struct SourceStep {
     requirements: Vec<SourceRequirement>,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 struct SourceTask {
     id: String,
     #[serde(default)]
     task_type: String,
-    /// Source `[层次]` tree parents, joined from task_presentation.json.
+    /// Source `[层次]` tree parents, decoded from `scripts.fbs`.
     #[serde(skip)]
     hierarchy: Vec<String>,
     completion_steps: i32,
@@ -67,6 +67,7 @@ impl SourceTask {
     }
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct SourceSummary {
     task_count: usize,
@@ -74,6 +75,7 @@ struct SourceSummary {
     requirement_count: usize,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct SourceContract {
     authority: String,
@@ -81,6 +83,7 @@ struct SourceContract {
     progress_resolution: String,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct SourceCatalogue {
     schema_version: u8,
@@ -89,7 +92,7 @@ struct SourceCatalogue {
     tasks: Vec<SourceTask>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Debug, Default, PartialEq, Eq)]
 pub struct TaskObjectiveCatalogue {
     tasks: HashMap<String, SourceTask>,
     /// `context task -> kill target -> owning task`, for the reward scripts
@@ -112,8 +115,18 @@ fn canonical_source_task_id(id: &str) -> &str {
     id.trim()
 }
 
-/// Everybody the maps place, for the names in the quest texts.
-fn placements(data_root: &Path) -> Result<impl Iterator<Item = quest_people::Placement>> {
+fn build_placement(name: &str, is_talk: bool) -> Result<quest_people::Placement> {
+    use serde::de::value::{Error as DeError, MapDeserializer};
+    let interaction = if is_talk { "Talk" } else { "" };
+    let entries = [("name", name), ("interaction", interaction)];
+    quest_people::Placement::deserialize(MapDeserializer::<_, DeError>::new(entries.into_iter()))
+        .map_err(|err| anyhow::anyhow!("decode compiled quest-person placement: {err}"))
+}
+
+#[cfg(test)]
+fn placements_from_json(
+    data_root: &Path,
+) -> Result<impl Iterator<Item = quest_people::Placement>> {
     let path = data_root.join("monsters/by_map.json");
     let raw = std::fs::read(&path).with_context(|| format!("read {}", path.display()))?;
     let maps: HashMap<String, Vec<quest_people::Placement>> =
@@ -132,60 +145,60 @@ impl TaskObjectiveCatalogue {
         data_root: &Path,
         task_ir: &crate::task_ir::TaskIrCatalogue,
     ) -> Result<Self> {
-        let path = data_root.join("tasks/task_objectives.json");
+        let path = data_root.join("tasks/scripts.fbs");
         let raw = std::fs::read(&path)
-            .with_context(|| format!("read task objective catalogue {}", path.display()))?;
-        let source: SourceCatalogue = serde_json::from_slice(&raw)
-            .with_context(|| format!("parse task objective catalogue {}", path.display()))?;
-        if source.schema_version != 1
-            || source.contract.authority != "server"
-            || !source
-                .contract
-                .requirement_count_field
-                .contains("cardinality")
-            || !source
-                .contract
-                .progress_resolution
-                .contains("inventory count")
-            || source.summary.task_count != source.tasks.len()
-        {
-            bail!("invalid task objective catalogue contract");
-        }
-        let mut tasks = HashMap::with_capacity(source.tasks.len());
-        let mut step_count = 0usize;
-        let mut requirement_count = 0usize;
-        for mut task in source.tasks {
-            task.id = canonical_source_task_id(&task.id).to_string();
-            task.hierarchy = task_ir.task_hierarchy(&task.id).to_vec();
-            if task.id.is_empty() || tasks.contains_key(&task.id) {
+            .with_context(|| format!("read compiled task objective catalogue {}", path.display()))?;
+        let decoded = crate::task_ir::fbs::decode_task_objectives(&raw).with_context(|| {
+            format!("decode compiled task objective catalogue {}", path.display())
+        })?;
+        let mut tasks = HashMap::with_capacity(decoded.tasks.len());
+        for raw_task in decoded.tasks {
+            let id = canonical_source_task_id(&raw_task.id).to_string();
+            let hierarchy = task_ir.task_hierarchy(&id).to_vec();
+            if id.is_empty() || tasks.contains_key(&id) {
                 bail!("invalid or duplicate task objective definition");
             }
-            step_count += task.steps.len();
-            for step in &task.steps {
-                for requirement in &step.requirements {
-                    if requirement.id.is_empty()
-                        || requirement.name.is_empty()
-                        || requirement.required == 0
-                    {
-                        bail!(
-                            "invalid source requirement in {} step {}",
-                            task.id,
-                            step.index
-                        );
-                    }
-                    requirement_count += 1;
-                }
-            }
-            tasks.insert(task.id.clone(), task);
+            let steps = raw_task
+                .steps
+                .into_iter()
+                .map(|s| SourceStep {
+                    index: s.index,
+                    npc_names: s.npc_names,
+                    requirement_text: s.requirement_text,
+                    description: s.description,
+                    reward_text: s.reward_text,
+                    timer_seconds: s.timer_seconds,
+                    requirements: s
+                        .requirements
+                        .into_iter()
+                        .map(|r| SourceRequirement {
+                            id: r.id,
+                            name: r.name,
+                            required: r.required,
+                        })
+                        .collect(),
+                })
+                .collect();
+            tasks.insert(
+                id.clone(),
+                SourceTask {
+                    id,
+                    task_type: raw_task.task_type,
+                    hierarchy,
+                    completion_steps: raw_task.completion_steps,
+                    steps,
+                },
+            );
         }
-        if step_count != source.summary.step_count
-            || requirement_count != source.summary.requirement_count
-        {
-            bail!("task objective catalogue summary mismatch");
-        }
+        let step_count = decoded.step_count;
+        let mut requirement_count = decoded.requirement_count;
         requirement_count += derive_scripted_kill_requirements(&mut tasks, task_ir)?;
         let kill_owners = derive_kill_owners(&tasks, task_ir);
-        let prologue_people = quest_people::complete(&mut tasks, placements(data_root)?);
+        let mut compiled_placements = Vec::with_capacity(decoded.quest_people.len());
+        for (name, is_talk) in &decoded.quest_people {
+            compiled_placements.push(build_placement(name, *is_talk)?);
+        }
+        let prologue_people = quest_people::complete(&mut tasks, compiled_placements.into_iter());
         Ok(Self {
             tasks,
             kill_owners,
@@ -2502,5 +2515,56 @@ mod record_kill_tests {
 
         assert!(!record_kill("未订阅怪物", &mut player).unwrap());
         assert!(!player.task_vars.contains_key("kill_未订阅怪物"));
+    }
+
+    fn load_from_json_with_ir(
+        data_root: &Path,
+        task_ir: &crate::task_ir::TaskIrCatalogue,
+    ) -> Result<TaskObjectiveCatalogue> {
+        let path = data_root.join("tasks/task_objectives.json");
+        let raw = std::fs::read(&path)?;
+        let source: SourceCatalogue = serde_json::from_slice(&raw)?;
+        assert_eq!(source.schema_version, 1);
+        assert_eq!(source.contract.authority, "server");
+        assert!(source.contract.requirement_count_field.contains("cardinality"));
+        assert!(source.contract.progress_resolution.contains("inventory count"));
+        assert_eq!(source.summary.task_count, source.tasks.len());
+        let mut tasks = HashMap::with_capacity(source.tasks.len());
+        let mut step_count = 0usize;
+        let mut requirement_count = 0usize;
+        for mut task in source.tasks {
+            task.id = canonical_source_task_id(&task.id).to_string();
+            task.hierarchy = task_ir.task_hierarchy(&task.id).to_vec();
+            step_count += task.steps.len();
+            for step in &task.steps {
+                requirement_count += step.requirements.len();
+            }
+            tasks.insert(task.id.clone(), task);
+        }
+        assert_eq!(step_count, source.summary.step_count);
+        assert_eq!(requirement_count, source.summary.requirement_count);
+        requirement_count += derive_scripted_kill_requirements(&mut tasks, task_ir)?;
+        let kill_owners = derive_kill_owners(&tasks, task_ir);
+        let prologue_people =
+            quest_people::complete(&mut tasks, placements_from_json(data_root)?);
+        Ok(TaskObjectiveCatalogue {
+            tasks,
+            kill_owners,
+            script_quests: shared_counts::script_quests(task_ir),
+            prologue_people,
+            step_count,
+            requirement_count,
+        })
+    }
+
+    #[test]
+    fn scripts_fbs_task_objectives_match_legacy_json_exactly() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let ir = crate::task_ir::TaskIrCatalogue::load(&data).expect("load scripts.fbs");
+        let from_fbs =
+            TaskObjectiveCatalogue::load_with_ir(&data, &ir).expect("objectives from scripts.fbs");
+        let from_json =
+            load_from_json_with_ir(&data, &ir).expect("objectives from legacy json");
+        assert_eq!(from_fbs, from_json);
     }
 }

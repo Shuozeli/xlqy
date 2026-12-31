@@ -1,0 +1,14 @@
+// Migrated from task\物品\遁地石.txt
+#[source(path = "Usr/GameServer/Task/物品/遁地石.txt", sha256 = "1bf61dd22008e21ce38429bd380f475f751c28a665bf41a0ef37d750ff84708d", bytes = 139, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("遁地石") id "task\\物品\\遁地石.txt" vpath "\\Task\\物品\\遁地石.txt" {
+    @1 proc Main {
+        @2 GetNumen($tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("元神不够!")
+            @5 return
+        } @6
+        @7 AddNumen(-1)
+        @8 GiveItem("济元遁地石", 1)
+    } @9
+}

@@ -1,0 +1,53 @@
+// Migrated from task\特殊道具\转职丹.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/转职丹.txt", sha256 = "32f7714a1956d28a7e9a862009dea38736e437313724da66a9dc0bc285213226", bytes = 1184, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("转职丹") id "task\\特殊道具\\转职丹.txt" vpath "\\Task\\特殊道具\\转职丹.txt" {
+    @1 proc Main {
+        @3 GetItem("转职丹", 1, $zzd)
+        @4 if ($zzd < 1) {
+            @5 SendMsgToSpc("没有转职丹")
+            @6 return
+        } @7
+        @9 GetProfession($Pro)
+        @10 GetTaskVar($转职选择)
+        @12 if ($转职选择 == 1) {
+            @13 if ($Pro == 1) {
+                @14 SendMsgToSpc("你已经是儒家，不必转职")
+                @15 return
+            } @16
+            @17 TakeItem("转职丹", 1)
+            @18 SetProfession(1)
+            @19 UpdateState()
+            @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @21 SendMsgToWorld("恭喜『%s』成功转职成为儒家")
+            @22 MsgLog("角色转职", "使用转职丹转职成为儒家")
+            @23 return
+        } @24
+        @26 if ($转职选择 == 2) {
+            @27 if ($Pro == 0) {
+                @28 SendMsgToSpc("你已经是释家，不必转职")
+                @29 return
+            } @30
+            @31 TakeItem("转职丹", 1)
+            @32 SetProfession(0)
+            @33 UpdateState()
+            @34 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @35 SendMsgToWorld("恭喜『%s』成功转职成为释家")
+            @36 MsgLog("角色转职", "使用转职丹转职成为释家")
+            @37 return
+        } @38
+        @40 if ($转职选择 == 3) {
+            @41 if ($Pro == 2) {
+                @42 SendMsgToSpc("你已经是道家，不必转职")
+                @43 return
+            } @44
+            @45 TakeItem("转职丹", 1)
+            @46 SetProfession(2)
+            @47 UpdateState()
+            @48 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @49 SendMsgToWorld("恭喜『%s』成功转职成为道家")
+            @50 MsgLog("角色转职", "使用转职丹转职成为道家")
+            @51 return
+        } @52
+    } @54
+}

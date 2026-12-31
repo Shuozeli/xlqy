@@ -1,0 +1,49 @@
+// Migrated from task\主线任务\一拍一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/一拍一.txt", sha256 = "bfef13d1d610d327e7a40348414009891265627875548e542c50b71202fed2fc", bytes = 905, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\主线任务\\一拍一.txt" vpath "\\Task\\主线任务\\一拍一.txt" {
+    @1 proc_open Main
+    @3 GetClassType($ct)
+    @4 if ($ct != 2) {
+        @5 return
+    } @6
+    @7 GetTaskLog($一拍两散)
+    @8 if ($一拍两散 == 7) {
+        @9 GetKillNum($锤象魔)
+        @10 if ($锤象魔 < 4) {
+            @11 DeleteNpc("锤象魔")
+            @12 DeleteNpc("锤象魔")
+            @13 DeleteNpc("锤象魔")
+            @14 DeleteNpc("锤象魔")
+            @15 AddPosNpc("锤象魔", 8631, 4598)
+            @16 AddPosNpc("锤象魔", 8631, 4598)
+            @17 AddPosNpc("锤象魔", 8631, 4598)
+            @18 AddPosNpc("锤象魔", 8631, 4598)
+            @19 return
+        } @20
+        @21 return
+    } @22
+    @23 if ($一拍两散 == 8) {
+        @24 GetKillNum($巨熊怪)
+        @25 if ($巨熊怪 < 4) {
+            @26 DeleteNpc("巨熊怪")
+            @27 DeleteNpc("巨熊怪")
+            @28 DeleteNpc("巨熊怪")
+            @29 DeleteNpc("巨熊怪")
+            @30 AddPosNpc("巨熊怪", 8631, 4598)
+            @31 AddPosNpc("巨熊怪", 8631, 4598)
+            @32 AddPosNpc("巨熊怪", 8631, 4598)
+            @33 AddPosNpc("巨熊怪", 8631, 4598)
+            @34 return
+        } @35
+        @36 return
+    } @37
+    @38 if_open ($一拍两散 == 9)
+    @39 GetKillNum($青须寒鬼)
+    @40 if ($青须寒鬼 < 1) {
+        @41 DeleteNpc("青须寒鬼")
+        @42 AddPosNpc("青须寒鬼", 8631, 4598)
+        @43 return
+    } @44
+    @45 end_proc
+}

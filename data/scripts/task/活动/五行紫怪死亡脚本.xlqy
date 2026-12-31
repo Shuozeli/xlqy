@@ -1,0 +1,89 @@
+// Migrated from task\活动\五行紫怪死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/五行紫怪死亡脚本.txt", sha256 = "a8cd61da7fd47e5d6237de72fe8e85074cfc2c97e5d51ac071a3fbe7a5ca0f0a", bytes = 1733, encoding = "utf-8-sig")]
+script server "task\\活动\\五行紫怪死亡脚本.txt" vpath "\\Task\\活动\\五行紫怪死亡脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($五行紫怪死亡脚本)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 if ($幂海幻女 == 1) {
+            @8 call JY
+        } @9
+        @10 if ($涅火刀将 == 1) {
+            @11 call A
+        } @12
+    } @13
+    @14 proc A {
+        @15 Random($R, 2)
+        @16 if ($R == 2) {
+            @17 call B
+        } @18
+        @19 call C
+    } @20
+    @22 proc B {
+        @23 Random($R, 4)
+        @24 if ($R == 1) {
+            @25 SetItemDate(0)
+            @26 GiveItem("金宝箱钥匙", 1, 1)
+            @27 return
+        } @28
+        @29 if ($R == 2) {
+            @30 SetItemDate(0)
+            @31 GiveItem("木宝箱钥匙", 1, 1)
+            @32 return
+        } @33
+        @34 if ($R == 3) {
+            @35 SetItemDate(0)
+            @36 GiveItem("水宝箱钥匙", 1, 1)
+            @37 return
+        } @38
+        @39 if ($R == 4) {
+            @40 SetItemDate(0)
+            @41 GiveItem("火宝箱钥匙", 1, 1)
+            @42 return
+        } @43
+    } @44
+    @46 proc C {
+        @47 GetTeamNum($rs)
+        @48 if ($rs >= 2) {
+            @49 MsgLog("五行活动", "打败五行紫BOSS，获得40万经验20元神2声望1强化宝石")
+            @50 SendMsgToWorld("恭喜『%s』打败五行紫BOSS，获得40万经验，队友获得8万经验")
+            @51 AddExp(320000)
+            @52 AddNumen(20)
+            @53 AddFame(2)
+            @54 AddExpToTeam(80000)
+            @55 SetItemDate(0)
+            @56 GiveItem("强化宝石", 1, 1)
+            @57 return
+        } @58
+        @59 if ($rs <= 1) {
+            @60 MsgLog("五行活动", "打败五行紫BOSS，获得20万经验20元神2声望1强化宝石")
+            @61 SendMsgToWorld("恭喜『%s』打败五行紫BOSS，获得20万经验")
+            @62 AddExp(200000)
+            @63 AddNumen(20)
+            @64 AddFame(2)
+            @65 SetItemDate(0)
+            @66 GiveItem("强化宝石", 1, 1)
+            @67 return
+        } @68
+    } @69
+    @71 proc JY {
+        @72 GetTeamNum($rs)
+        @73 if ($rs >= 2) {
+            @74 MsgLog("五行活动", "打败五行紫BOSS，获得150万经验")
+            @75 SendMsgToWorld("恭喜『%s』打败五行紫BOSS，获得150万经验，队友获得30万经验")
+            @76 AddExp(1200000)
+            @77 AddNumen(20)
+            @78 AddFame(2)
+            @79 AddExpToTeam(300000)
+            @80 return
+        } @81
+        @82 if ($rs <= 1) {
+            @83 MsgLog("五行活动", "打败五行紫BOSS，获得120万经验")
+            @84 SendMsgToWorld("恭喜『%s』打败五行紫BOSS，获得120万经验")
+            @85 AddExp(1200000)
+            @86 return
+        } @87
+    } @88
+}

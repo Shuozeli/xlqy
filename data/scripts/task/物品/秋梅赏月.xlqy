@@ -1,0 +1,47 @@
+// Migrated from task\物品\秋梅赏月.txt
+#[source(path = "Usr/GameServer/Task/物品/秋梅赏月.txt", sha256 = "6e7feb18db1999120db0d84a7c8843147cf81e88910bab81b257ee95b6f40558", bytes = 513, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("秋梅赏月") id "task\\物品\\秋梅赏月.txt" vpath "\\Task\\物品\\秋梅赏月.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @4 Random($R, 100)
+        @5 if ($R == 20) {
+            @6 AddNumen(200)
+            @7 return
+        } @8
+        @9 if ($R == 50) {
+            @10 AddExp(2000)
+            @11 return
+        } @12
+        @13 if ($R == 100) {
+            @14 GiveGold(2000)
+            @15 return
+        } @16
+        @18 Random($RO, 10)
+        @19 if ($RO == 2) {
+            @20 AddNumen(100)
+            @21 return
+        } @22
+        @23 if ($RO == 5) {
+            @24 AddExp(1000)
+            @25 return
+        } @26
+        @27 if ($RO == 10) {
+            @28 GiveGold(500)
+            @29 return
+        } @30
+        @32 Random($RL, 3)
+        @33 if ($RL == 1) {
+            @34 AddNumen(50)
+            @35 return
+        } @36
+        @37 if ($RL == 2) {
+            @38 AddExp(400)
+            @39 return
+        } @40
+        @41 if ($RL == 3) {
+            @42 GiveGold(200)
+            @43 return
+        } @44
+    } @45
+}

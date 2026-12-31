@@ -1,0 +1,145 @@
+// Migrated from task\主线任务\爱财如命.txt
+#[source(path = "Usr/GameServer/Task/主线任务/爱财如命.txt", sha256 = "4cb8a3ec0dfec3b0f5a8cdc99cb4793ab6ec605d61e304c030f703d743b5f92a", bytes = 2868, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\主线任务\\爱财如命.txt" vpath "\\Task\\主线任务\\爱财如命.txt" {
+    @1 proc Main @raw("Proc Main") {
+        @2 GetClassType($ct) @raw("GetClassType($ct)")
+        @3 if ($ct != 2) @raw("If($ct!=2)") {
+            @4 return @raw("Return")
+        } @5 @raw("EndIf")
+        @6 GetTaskLog($曲径通幽) @raw("GetTaskLog($曲径通幽)")
+        @7 GetTaskLog($爱财如命) @raw("GetTaskLog($爱财如命)")
+        @8 if ($曲径通幽 < 1) @raw("If($曲径通幽<<1)") {
+            @9 return @raw("Return")
+        } @10 @raw("EndIf")
+        @11 if ($爱财如命 == 0) @raw("If($爱财如命==0)") {
+            @12 GetItem("金算盘", 1, $jsp) @raw("  GetItem(\"金算盘\",1,$jsp)")
+            @13 if ($jsp < 1) @raw("  If($jsp<<1)") {
+                @14 SendMsgToSpc("缺少金算盘") @raw("  SendMsgToSpc(\"缺少金算盘\")")
+                @15 return @raw("  Return")
+            } @16 @raw("  EndIf")
+            @17 TakeItem("金算盘", 1) @raw("TakeItem(\"金算盘\",1)")
+            @18 SetTaskVar($爱财如命, 2) @raw("SetTaskVar($爱财如命,2)")
+            @19 SetTaskLog($爱财如命, 1) @raw("SetTaskLog($爱财如命,1)")
+            @20 SetTaskLog($曲径通幽, 2) @raw("SetTaskLog($曲径通幽,2)")
+            @21 return @raw("Return")
+        } @22 @raw("EndIf")
+        @23 if ($爱财如命 == 1) @raw("If($爱财如命==1)") {
+            @24 GetItem("乌蔹莓", 7, $乌蔹莓) @raw("  GetItem(\"乌蔹莓\",7,$乌蔹莓)")
+            @25 GetItem("芍药", 7, $芍药) @raw("  GetItem(\"芍药\",7,$芍药)")
+            @26 GetItem("薄荷", 7, $薄荷) @raw("  GetItem(\"薄荷\",7,$薄荷)")
+            @27 GetItem("五倍子", 7, $五倍子) @raw("  GetItem(\"五倍子\",7,$五倍子)")
+            @28 GetItem("天麻", 7, $天麻) @raw("  GetItem(\"天麻\",7,$天麻)")
+            @29 GetItem("防风", 7, $防风) @raw("  GetItem(\"防风\",7,$防风)")
+            @30 if ($乌蔹莓 < 7) @raw("If($乌蔹莓<<7)") {
+                @31 SendMsgToSpc("乌蔹莓不足7个") @raw("SendMsgToSpc(\"乌蔹莓不足7个\")")
+                @32 return @raw("Return")
+            } @33 @raw("EndIf")
+            @34 if ($芍药 < 7) @raw("If($芍药<<7)") {
+                @35 SendMsgToSpc("芍药不足7个") @raw("SendMsgToSpc(\"芍药不足7个\")")
+                @36 return @raw("Return")
+            } @37 @raw("EndIf")
+            @38 if ($薄荷 < 7) @raw("If($薄荷<<7)") {
+                @39 SendMsgToSpc("薄荷不足7个") @raw("SendMsgToSpc(\"薄荷不足7个\")")
+                @40 return @raw("Return")
+            } @41 @raw("EndIf")
+            @42 if ($五倍子 < 7) @raw("If($五倍子<<7)") {
+                @43 SendMsgToSpc("五倍子不足7个") @raw("SendMsgToSpc(\"五倍子不足7个\")")
+                @44 return @raw("Return")
+            } @45 @raw("EndIf")
+            @46 if ($天麻 < 7) @raw("If($天麻<<7)") {
+                @47 SendMsgToSpc("天麻不足7个") @raw("SendMsgToSpc(\"天麻不足7个\")")
+                @48 return @raw("Return")
+            } @49 @raw("EndIf")
+            @50 if ($防风 < 7) @raw("If($防风<<7)") {
+                @51 SendMsgToSpc("防风不足7个") @raw("SendMsgToSpc(\"防风不足7个\")")
+                @52 return @raw("Return")
+            } @53 @raw("EndIf")
+            @54 TakeItem("乌蔹莓", 7) @raw("TakeItem(\"乌蔹莓\",7)")
+            @55 TakeItem("芍药", 7) @raw("TakeItem(\"芍药\",7)")
+            @56 TakeItem("薄荷", 7) @raw("TakeItem(\"薄荷\",7)")
+            @57 TakeItem("五倍子", 7) @raw("TakeItem(\"五倍子\",7)")
+            @58 TakeItem("天麻", 7) @raw("TakeItem(\"天麻\",7)")
+            @59 TakeItem("防风", 7) @raw("TakeItem(\"防风\",7)")
+            @60 GiveItem("造谣公告", 4) @raw("GiveItem(\"造谣公告\",4)")
+            @61 SetTaskVar($爱财如命, 3) @raw("SetTaskVar($爱财如命,3)")
+            @62 SetTaskLog($爱财如命, 2) @raw("SetTaskLog($爱财如命,2)")
+            @63 return @raw("Return")
+        } @64 @raw("EndIf")
+        @65 if ($爱财如命 == 2) @raw("If($爱财如命==2)") {
+            @66 GetItem("造谣公告", 4, $造谣公告) @raw("GetItem(\"造谣公告\",4,$造谣公告)")
+            @67 if (4 == invalid("", raw = "")) @raw("If(\"造谣公告\"<<4)") {
+                @68 SendMsgToSpc("缺少造谣公告") @raw("SendMsgToSpc(\"缺少造谣公告\")")
+                @69 return @raw("Return")
+            } @70 @raw("EndIf")
+            @71 TakeItem("造谣公告", 4) @raw("TakeItem(\"造谣公告\",4)")
+            @72 SetTaskVar($爱财如命, 4) @raw("SetTaskVar($爱财如命,4)")
+            @73 SetTaskLog($爱财如命, 3) @raw("SetTaskLog($爱财如命,3)")
+            @74 return @raw("Return")
+        } @75 @raw("EndIf")
+        @76 if ($爱财如命 == 3) @raw("If($爱财如命==3)") {
+            @77 GiveItem("造谣公告", 4) @raw("GiveItem(\"造谣公告\",4)")
+            @78 GiveItem("蒙汗药", 1) @raw("GiveItem(\"蒙汗药\",1)")
+            @79 SetTaskVar($爱财如命, 5) @raw("SetTaskVar($爱财如命,5)")
+            @80 SetTaskLog($爱财如命, 4) @raw("SetTaskLog($爱财如命,4)")
+            @81 return @raw("Return")
+        } @82 @raw("EndIf")
+        @83 if ($爱财如命 == 4) @raw("If($爱财如命==4)") {
+            @84 GetItem("迷魂酒", 1, $mhj) @raw("GetItem(\"迷魂酒\",1,$mhj)")
+            @85 GetItem("造谣公告", 4, $造谣公告) @raw("GetItem(\"造谣公告\",4,$造谣公告)")
+            @86 if ($mhj < 1) @raw("  If($mhj<<1)") {
+                @87 SendMsgToSpc("没有迷魂酒") @raw("  SendMsgToSpc(\"没有迷魂酒\")")
+                @88 return @raw("  Return")
+            } @89 @raw("  EndIf")
+            @90 if ($造谣公告 < 4) @raw("  If($造谣公告<<4)") {
+                @91 SendMsgToSpc("造谣公告不足") @raw("  SendMsgToSpc(\"造谣公告不足\")")
+                @92 return @raw("  Return")
+            } @93 @raw("  EndIf")
+            @94 TakeItem("迷魂酒", 1) @raw("  TakeItem(\"迷魂酒\",1)")
+            @95 SetTaskVar($爱财如命, 6) @raw("  SetTaskVar($爱财如命,6)")
+            @96 SetTaskLog($爱财如命, 5) @raw("  SetTaskLog($爱财如命,5)")
+            @97 return @raw("Return")
+        } @98 @raw("EndIf")
+        @100 if ($爱财如命 == 5) @raw("If($爱财如命==5)") {
+            @101 GetNpcNum("西门公告栏", $X) @raw("  GetNpcNum(\"西门公告栏\",$X)")
+            @102 GetNpcNum("东门公告栏", $D) @raw("  GetNpcNum(\"东门公告栏\",$D)")
+            @103 GetNpcNum("南门公告栏", $N) @raw("  GetNpcNum(\"南门公告栏\",$N)")
+            @104 GetNpcNum("北门公告栏", $B) @raw("  GetNpcNum(\"北门公告栏\",$B)")
+            @105 GetItem("造谣公告", 1, $造谣公告) @raw("  GetItem(\"造谣公告\",1,$造谣公告)")
+            @106 if ($造谣公告 <= 0) @raw("  If($造谣公告<=0)") {
+                @107 SendMsgToSpc("造谣公告不足") @raw("\tSendMsgToSpc(\"造谣公告不足\")")
+                @108 return @raw("  Return")
+            } @109 @raw("  EndIf")
+            @110 if ($造谣公告 >= 1) @raw("  If($造谣公告>=1)") {
+                @111 if ($X == 1) @raw("  If($X==1)") {
+                    @112 TakeItem("造谣公告", 1) @raw("    TakeItem(\"造谣公告\",1)")
+                    @113 SetTaskVar($西门公告栏, 1) @raw("    SetTaskVar($西门公告栏,1)")
+                    @114 return @raw("  Return")
+                } @115 @raw("  EndIf")
+                @116 if ($N == 1) @raw("  If($N==1)") {
+                    @117 TakeItem("造谣公告", 1) @raw("    TakeItem(\"造谣公告\",1)")
+                    @118 SetTaskVar($南门公告栏, 1) @raw("    SetTaskVar($南门公告栏,1)")
+                    @120 return @raw("  Return")
+                } @121 @raw("  EndIf")
+                @122 if ($D == 1) @raw("  If($D==1)") {
+                    @123 TakeItem("造谣公告", 1) @raw("    TakeItem(\"造谣公告\",1)")
+                    @124 SetTaskVar($东门公告栏, 1) @raw("    SetTaskVar($东门公告栏,1)")
+                    @125 return @raw("  Return")
+                } @126 @raw("  EndIf")
+                @127 if ($B == 1) @raw("  If($B==1)") {
+                    @128 TakeItem("造谣公告", 1) @raw("    TakeItem(\"造谣公告\",1)")
+                    @129 SetTaskVar($北门公告栏, 1) @raw("    SetTaskVar($北门公告栏,1)")
+                    @130 return @raw("  Return")
+                } @131 @raw("  EndIf")
+                @132 return @raw("  Return")
+            } @133 @raw("  EndIf")
+            @134 return @raw("Return")
+        } @135 @raw("EndIf")
+        @136 if ($爱财如命 == 6) @raw("If($爱财如命==6)") {
+            @137 SetTaskVar($爱财如命, 8) @raw("SetTaskVar($爱财如命,8)")
+            @138 SetTaskLog($爱财如命, 7) @raw("SetTaskLog($爱财如命,7)")
+            @139 SetTaskVar($魔途献艺, 1) @raw("SetTaskVar($魔途献艺,1)")
+            @140 return @raw("Return")
+        } @141 @raw("EndIf")
+    } @142 @raw("EndProc")
+}

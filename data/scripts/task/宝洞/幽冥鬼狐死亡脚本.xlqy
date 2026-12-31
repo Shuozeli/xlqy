@@ -1,0 +1,28 @@
+// Migrated from task\宝洞\幽冥鬼狐死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/幽冥鬼狐死亡脚本.txt", sha256 = "61aaf8d370bfc522b3af8cab7f55471d7b8e6c234a9249c60273436d21623f88", bytes = 562, encoding = "utf-8-sig")]
+script server "task\\宝洞\\幽冥鬼狐死亡脚本.txt" vpath "\\Task\\宝洞\\幽冥鬼狐死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 0) {
+            @5 CheckTime("20:00", "22:00", $TS)
+            @6 if ($TS == 0) {
+                @7 SendMsgToSpc("活动没有开始或已经结束。")
+                @8 return
+            } @9
+        } @10
+        @12 if ($幽冥鬼狐 == 1) {
+            @13 DelTaskLog($幽冥鬼狐死亡脚本)
+            @14 GetTeamNum($rs)
+            @15 if ($rs >= 2) {
+                @16 SendMsgToWorld("恭喜『%s』打败幽冥鬼狐，获得20万经验，队友每人获得20万经验")
+                @17 AddExpToTeam(200000)
+                @18 return
+            } @19
+            @20 if ($rs <= 1) {
+                @21 SendMsgToWorld("恭喜『%s』打败幽冥鬼狐，获得20万经验奖励。")
+                @22 AddExp(200000)
+                @23 return
+            } @24
+        } @25
+    } @27
+}

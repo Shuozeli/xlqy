@@ -1,0 +1,10 @@
+// Migrated from task\物品\鉴定卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/鉴定卷轴.txt", sha256 = "30a1ec42c832bb3ab4e7800a967276d8bd6747e5a9c42fbf4839b226855d4615", bytes = 85, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("鉴定卷轴") id "task\\物品\\鉴定卷轴.txt" vpath "\\Task\\物品\\鉴定卷轴.txt" {
+    @1 proc Main {
+        @2 CheckItem()
+        @3 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @4 UseItem(0)
+    } @5
+}

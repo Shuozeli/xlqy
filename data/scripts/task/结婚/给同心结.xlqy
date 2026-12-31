@@ -1,0 +1,33 @@
+// Migrated from task\结婚\给同心结.txt
+#[source(path = "Usr/GameServer/Task/结婚/给同心结.txt", sha256 = "2dae67692ba3d4805f9d520dc00afc4bd68479072007e5452b3cdbf6395c6a9c", bytes = 492, encoding = "utf-8-sig")]
+script server "task\\结婚\\给同心结.txt" vpath "\\Task\\结婚\\给同心结.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 30) {
+            @4 return
+        } @5
+        @7 GetMarry($Mar)
+        @8 if ($Mar != 0) {
+            @9 SendMsgToSpc("你已经结过婚了！不能再次做这个任务！")
+            @10 return
+        } @11
+        @13 GetItem("彩绸", 5, $a)
+        @14 GetItem("香料", 5, $b)
+        @15 GetItem("金线", 5, $c)
+        @17 if ($a < 5) {
+            @18 return
+        } @19
+        @20 if ($b < 5) {
+            @21 return
+        } @22
+        @23 if ($c < 5) {
+            @24 return
+        } @25
+        @26 TakeItem("彩绸", 5)
+        @27 TakeItem("香料", 5)
+        @28 TakeItem("金线", 5)
+        @29 GiveItem("同心结", 1, 0)
+        @30 SetTaskLog($同心同锁, 1)
+        @31 SetTaskVar($同心同锁, 2)
+    } @32
+}

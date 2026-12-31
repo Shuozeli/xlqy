@@ -1,0 +1,30 @@
+// Migrated from task\师徒\拜师.txt
+#[source(path = "Usr/GameServer/Task/师徒/拜师.txt", sha256 = "1af9611f015748c94331c2144d9b3b22449200720abd6ac0c25d4d92b65bdbaf", bytes = 464, encoding = "utf-8-sig")]
+script server "task\\师徒\\拜师.txt" vpath "\\Task\\师徒\\拜师.txt" {
+    @1 proc Main {
+        @3 GetTeamNum($Num)
+        @4 if ($Num != 2) {
+            @5 SendMsgToSpc("必须师徒2人组队")
+            @6 return
+        } @7
+        @9 GetLevel($L)
+        @10 GetMaster($mas)
+        @11 GetPrentice($pre)
+        @12 CompString($mas, "", $mas)
+        @13 CompString($pre, "", $pre)
+        @14 if ($L < 30) {
+            @15 SendMsgToSpc("师傅的等级不够30级")
+            @16 return
+        } @17
+        @18 if ($mas != 0) {
+            @19 SendMsgToSpc("你已经有师傅了！")
+            @20 return
+        } @21
+        @22 if ($pre != 0) {
+            @23 SendMsgToSpc("你已经有徒弟了！")
+            @24 return
+        } @25
+        @26 BecomeMaster()
+        @27 AddFirework(14)
+    } @28
+}

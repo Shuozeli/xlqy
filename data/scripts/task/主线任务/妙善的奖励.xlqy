@@ -1,0 +1,16 @@
+// Migrated from task\主线任务\妙善的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/妙善的奖励.txt", sha256 = "dd476f7161e34e703fd4126a4b76d78aecc0c43d5bbafb97a3574463e5f5da8e", bytes = 274, encoding = "utf-8-sig")]
+script server "task\\主线任务\\妙善的奖励.txt" vpath "\\Task\\主线任务\\妙善的奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("妙善", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有妙善")
+            @5 return
+        } @6
+        @7 GetTaskLog(raw("$秋风鸿雁 == 2"))
+        @8 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @9 TakeItem("慧明方丈的信", 1)
+        @10 SetTaskLog($秋风鸿雁, 3)
+        @11 SetTaskVar($秋风鸿雁, 3)
+    } @12
+}

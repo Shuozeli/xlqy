@@ -1,0 +1,10 @@
+// Migrated from task\物品\蓝魔召唤符.txt
+#[source(path = "Usr/GameServer/Task/物品/蓝魔召唤符.txt", sha256 = "681f43e3a89bcf9aa2ff259092d175641259cfb897235378c7de885bc931c2ca", bytes = 120, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("蓝魔召唤符") id "task\\物品\\蓝魔召唤符.txt" vpath "\\Task\\物品\\蓝魔召唤符.txt" {
+    @1 proc Main {
+        @2 UseItem(0)
+        @3 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @4 run_script("\\Talk\\主角\\蓝魔召唤符.txt", target = "talk\\主角\\蓝魔召唤符.txt", resolution = "resolved")
+    } @5
+}

@@ -1,0 +1,28 @@
+// Migrated from task\活动\删除\钟仙\消灭魔鬼.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/钟仙/消灭魔鬼.txt", sha256 = "a225d13da842f4c15877b231ea963fae0260fd86c15b5c9beb5661ea4384eee1", bytes = 484, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\钟仙\\消灭魔鬼.txt" vpath "\\Task\\活动\\删除\\钟仙\\消灭魔鬼.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($消灭魔鬼)
+        @3 GetNpcNum("钟仙", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("周围没有钟仙")
+            @6 return
+        } @7
+        @8 GetLevel($L)
+        @9 if ($L < 20) {
+            @10 SendMsgToSpc("你的等级不够20")
+            @11 return
+        } @12
+        @13 GetTaskLog($消灭魔鬼)
+        @14 if ($消灭魔鬼 == 0) {
+            @15 SetKillNum($小恶鬼, 0)
+            @16 SetKillNum($大恶鬼, 0)
+            @17 SetKillNum($小恶魔, 0)
+            @18 SetKillNum($大恶魔, 0)
+            @19 SetKillNum($大魔头, 0)
+            @20 SetTaskVar($消灭魔鬼, 1)
+            @21 SetTaskLog($消灭魔鬼, 1)
+            @22 return
+        } @23
+    } @24
+}

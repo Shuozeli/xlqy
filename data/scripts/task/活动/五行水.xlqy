@@ -1,0 +1,29 @@
+// Migrated from task\活动\五行水.txt
+#[source(path = "Usr/GameServer/Task/活动/五行水.txt", sha256 = "156aba58b10ef6b4be09bb288529ade07bcea0488a591ab61b35a8189eea7da1", bytes = 473, encoding = "utf-8-sig")]
+script server "task\\活动\\五行水.txt" vpath "\\Task\\活动\\五行水.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($观音托梦)
+        @3 GetTaskLog($五行变量)
+        @4 SetTaskLog($观音托梦, 3)
+        @5 if ($五行变量 == 101) {
+            @6 SetTaskLog($五行变量, 213)
+            @7 return
+        } @8
+        @10 if ($五行变量 == 102) {
+            @11 SetTaskLog($五行变量, 200)
+            @12 return
+        } @13
+        @15 if ($五行变量 == 103) {
+            @16 SetTaskLog($五行变量, 233)
+            @17 return
+        } @18
+        @20 if ($五行变量 == 104) {
+            @21 SetTaskLog($五行变量, 200)
+            @22 return
+        } @23
+        @25 if ($五行变量 == 105) {
+            @26 SetTaskLog($五行变量, 223)
+            @27 return
+        } @28
+    } @29
+}

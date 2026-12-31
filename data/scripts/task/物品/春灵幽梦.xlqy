@@ -1,0 +1,8 @@
+// Migrated from task\物品\春灵幽梦.txt
+#[source(path = "Usr/GameServer/Task/物品/春灵幽梦.txt", sha256 = "248ed1457d45c5c7a2c6a2605d87b86fbd97c08ab99c75e66566e14fedd4810e", bytes = 63, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("春灵幽梦") id "task\\物品\\春灵幽梦.txt" vpath "\\Task\\物品\\春灵幽梦.txt" {
+    @1 proc Main {
+        @2 Summon("\\Skill\\物品\\春灵幽梦.txt", 10)
+    } @3
+}

@@ -1,0 +1,21 @@
+// Migrated from task\活动\孝感动天支线2.txt
+#[source(path = "Usr/GameServer/Task/活动/孝感动天支线2.txt", sha256 = "41b8b1d68312e401e8398a28ebce5f8873acd1c4a7b3c9fc490f4bff20e94e75", bytes = 288, encoding = "utf-8-sig")]
+script server "task\\活动\\孝感动天支线2.txt" vpath "\\Task\\活动\\孝感动天支线2.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($孝感动天)
+        @3 if ($孝感动天 == 1) {
+            @4 GetNpcNum("沉香", $cx)
+            @5 if ($cx < 1) {
+                @6 return
+            } @7
+            @8 GetItem("宝莲灯", 1, $bld)
+            @9 if ($bld < 1) {
+                @10 SendMsgToSpc("没有宝莲灯。")
+                @11 return
+            } @12
+            @13 SetTaskLog($孝感动天, 34)
+            @14 GiveItem("幻化符", 1)
+            @15 return
+        } @16
+    } @17
+}

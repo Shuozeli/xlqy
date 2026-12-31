@@ -1,0 +1,28 @@
+// Migrated from task\物品\坐骑炼神符.txt
+#[source(path = "Usr/GameServer/Task/物品/坐骑炼神符.txt", sha256 = "c8d22ab3288b4d6cc2ac2dbf7627a2309a40bfd321d9a212df8d3c1307b51606", bytes = 456, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("坐骑炼神符") id "task\\物品\\坐骑炼神符.txt" vpath "\\Task\\物品\\坐骑炼神符.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K != 7) {
+            @12 SendMsgToSpc("生活技能栏物品不能使用该卷轴。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetItemClass($C)
+        @18 if ($C != 3) {
+            @19 SendMsgToSpc("生活技能栏物品不是仙器")
+            @20 UseItem(0)
+            @21 return
+        } @22
+        @25 SetItemClass(4)
+        @26 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @27 UseItem(1)
+    } @28
+}

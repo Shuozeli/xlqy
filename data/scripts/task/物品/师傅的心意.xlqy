@@ -1,0 +1,13 @@
+// Migrated from task\物品\师傅的心意.txt
+#[source(path = "Usr/GameServer/Task/物品/师傅的心意.txt", sha256 = "c1d6773bbe11564a18c70f33843c37e35f46201e6e9401b8133ef7301c3e1957", bytes = 111, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("师傅的心意") id "task\\物品\\师傅的心意.txt" vpath "\\Task\\物品\\师傅的心意.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 30) {
+            @4 return
+        } @5
+        @6 AddFame(10)
+        @7 GiveTaskItem("荣誉之戒", 2, 0, 102)
+    } @8
+}

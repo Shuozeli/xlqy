@@ -1,14 +1,19 @@
-//! Top-level FlatBuffers compilation driver and string pool for `xlqy3-scriptc`.
+//! Top-level hybrid FlatBuffers compilation driver and string pool for `xlqy3-scriptc`.
 
+use crate::dsl::checker::allows_batch;
+use crate::dsl::LoadedDslDirectory;
 use crate::emit::build_script;
 use crate::encode_atoms::build_source;
-use crate::input::TaskIrFile;
+use crate::encode_meta::{
+    build_npc_task_marks, build_quest_people_placements, build_task_objectives,
+};
+use crate::input::{IrScript, TaskIrFile, ValidatedObjectives};
 use crate::presentation::{ResetCapability, ValidatedPresentation};
 use crate::schema::xlqy_3::script_ir as fb;
 use anyhow::{bail, Result};
 use std::collections::{HashMap, HashSet};
 
-pub const SCHEMA_VERSION: u8 = 1;
+pub const SCHEMA_VERSION: u8 = 2;
 
 #[derive(Debug, Default, Clone)]
 pub struct AuditStats {
@@ -25,6 +30,25 @@ pub struct AuditStats {
     pub precomputed_if_jump_count: u32,
     pub dangling_handoff_count: u32,
     pub truncated_script_count: u32,
+    pub dsl_script_count: u32,
+    pub legacy_script_count: u32,
+    pub batch_item_script_count: u32,
+    pub task_objective_count: u32,
+    pub task_objective_step_count: u32,
+    pub task_objective_requirement_count: u32,
+}
+
+pub struct CompileInputs<'a> {
+    pub ir: &'a TaskIrFile,
+    pub pres: &'a ValidatedPresentation,
+    pub objectives: &'a ValidatedObjectives,
+    pub quest_people_placements: &'a [(String, bool)],
+    pub dialogue_head_paths: &'a [String],
+    pub dsl: &'a LoadedDslDirectory,
+    pub source_ir_sha256: &'a str,
+    pub presentation_sha256: &'a str,
+    pub objectives_sha256: &'a str,
+    pub dialogue_assets_sha256: &'a str,
 }
 
 pub struct StringPool {
@@ -115,56 +139,96 @@ fn build_reset_cap<'a>(
     )
 }
 
-pub fn compile_to_flatbuffers(
-    ir: &TaskIrFile,
-    pres: &ValidatedPresentation,
-    source_ir_sha256: &str,
-    presentation_sha256: &str,
-) -> Result<(Vec<u8>, AuditStats)> {
-    let known_scripts: HashSet<String> = ir
-        .client_scripts
+/// Merge `.xlqy` DSL scripts on top of legacy `task_ir.json` scripts.
+/// Migrated `.xlqy` scripts take precedence over their legacy counterparts
+/// (keeping deterministic slot order), and brand-new `.xlqy` scripts are appended
+/// in deterministic sorted order.
+fn merge_scripts<'a>(
+    legacy: &'a [IrScript],
+    dsl: &'a LoadedDslDirectory,
+    runtime: &str,
+) -> Vec<(&'a IrScript, bool, bool)> {
+    let mut used_dsl: HashSet<String> = HashSet::new();
+    let mut merged: Vec<(&'a IrScript, bool, bool)> = Vec::with_capacity(legacy.len() + 16);
+    for s in legacy {
+        let canon = canonical_script_id(&s.id);
+        if let Some(compiled) = dsl.scripts.get(&canon) {
+            if compiled.script.runtime == runtime {
+                used_dsl.insert(canon);
+                merged.push((&compiled.script, compiled.report.allows_batch, true));
+                continue;
+            }
+        }
+        merged.push((s, allows_batch(s), false));
+    }
+    let mut extras: Vec<(&String, &'a crate::dsl::CompiledDslScript)> = dsl
+        .scripts
         .iter()
-        .chain(&ir.server_scripts)
-        .map(|s| canonical_script_id(&s.id))
+        .filter(|(canon, c)| c.script.runtime == runtime && !used_dsl.contains(*canon))
+        .collect();
+    extras.sort_unstable_by_key(|(canon, _)| canon.as_str());
+    for (_, compiled) in extras {
+        merged.push((&compiled.script, compiled.report.allows_batch, true));
+    }
+    merged
+}
+
+pub fn compile_to_flatbuffers(inputs: &CompileInputs<'_>) -> Result<(Vec<u8>, AuditStats)> {
+    let merged_clients = merge_scripts(&inputs.ir.client_scripts, inputs.dsl, "client");
+    let merged_servers = merge_scripts(&inputs.ir.server_scripts, inputs.dsl, "server");
+
+    let known_scripts: HashSet<String> = merged_clients
+        .iter()
+        .chain(&merged_servers)
+        .map(|(s, _, _)| canonical_script_id(&s.id))
         .collect();
 
     let mut stats = AuditStats {
-        source_client_script_count: ir.client_scripts.len() as u32,
-        source_server_script_count: ir.server_scripts.len() as u32,
-        source_definition_count: ir.task_definitions.len() as u32,
-        source_instruction_count: ir.summary.instruction_count as u32,
+        source_client_script_count: merged_clients.len() as u32,
+        source_server_script_count: merged_servers.len() as u32,
+        source_definition_count: inputs.ir.task_definitions.len() as u32,
+        source_instruction_count: inputs.ir.summary.instruction_count as u32,
+        task_objective_count: inputs.objectives.tasks.len() as u32,
+        task_objective_step_count: inputs.objectives.step_count as u32,
+        task_objective_requirement_count: inputs.objectives.requirement_count as u32,
         ..AuditStats::default()
     };
 
     let mut pool = StringPool::new();
-    let mut b = flatbuffers::FlatBufferBuilder::with_capacity(6 * 1024 * 1024);
+    let mut b = flatbuffers::FlatBufferBuilder::with_capacity(8 * 1024 * 1024);
 
-    let mut client_offs = Vec::with_capacity(ir.client_scripts.len());
-    for script in &ir.client_scripts {
+    let mut client_offs = Vec::with_capacity(merged_clients.len());
+    for (script, batch, from_dsl) in &merged_clients {
         client_offs.push(build_script(
             &mut b,
             &mut pool,
             script,
             &known_scripts,
+            *batch,
+            *from_dsl,
             &mut stats,
         )?);
     }
-    let mut server_offs = Vec::with_capacity(ir.server_scripts.len());
-    for script in &ir.server_scripts {
+    let mut server_offs = Vec::with_capacity(merged_servers.len());
+    for (script, batch, from_dsl) in &merged_servers {
         server_offs.push(build_script(
             &mut b,
             &mut pool,
             script,
             &known_scripts,
+            *batch,
+            *from_dsl,
             &mut stats,
         )?);
     }
-    let cap_offs: Vec<_> = pres
+    let cap_offs: Vec<_> = inputs
+        .pres
         .reset_capabilities
         .iter()
         .map(|cap| build_reset_cap(&mut b, &mut pool, cap))
         .collect();
-    let row_offs: Vec<_> = pres
+    let row_offs: Vec<_> = inputs
+        .pres
         .query_rows
         .iter()
         .map(|(npc, task_id, level, dests)| {
@@ -196,7 +260,8 @@ pub fn compile_to_flatbuffers(
             )
         })
         .collect();
-    let hier_offs: Vec<_> = pres
+    let hier_offs: Vec<_> = inputs
+        .pres
         .task_hierarchies
         .iter()
         .map(|(task_id, parents)| {
@@ -213,6 +278,20 @@ pub fn compile_to_flatbuffers(
         })
         .collect();
 
+    let objective_offs = build_task_objectives(&mut b, &mut pool, inputs.objectives);
+    let placement_offs =
+        build_quest_people_placements(&mut b, &mut pool, inputs.quest_people_placements);
+    let npc_task_marks = Some(build_npc_task_marks(
+        &mut b,
+        &mut pool,
+        &inputs.pres.npc_task_marks,
+    ));
+    let head_indices: Vec<u32> = inputs
+        .dialogue_head_paths
+        .iter()
+        .map(|p| pool.intern(p))
+        .collect();
+
     stats.string_pool_count = pool.values.len() as u32;
 
     let string_offs: Vec<_> = pool.values.iter().map(|s| b.create_string(s)).collect();
@@ -222,8 +301,16 @@ pub fn compile_to_flatbuffers(
     let reset_capabilities = Some(b.create_vector(&cap_offs));
     let query_rows = Some(b.create_vector(&row_offs));
     let task_hierarchies = Some(b.create_vector(&hier_offs));
-    let source_ir_sha256_off = Some(b.create_string(source_ir_sha256));
-    let presentation_sha256_off = Some(b.create_string(presentation_sha256));
+    let task_objectives = Some(b.create_vector(&objective_offs));
+    let quest_people_placements = Some(b.create_vector(&placement_offs));
+    let dialogue_head_paths = Some(b.create_vector(&head_indices));
+
+    let source_ir_sha256_off = Some(b.create_string(inputs.source_ir_sha256));
+    let presentation_sha256_off = Some(b.create_string(inputs.presentation_sha256));
+    let objectives_sha256_off = Some(b.create_string(inputs.objectives_sha256));
+    let dialogue_assets_sha256_off = Some(b.create_string(inputs.dialogue_assets_sha256));
+    let dsl_sources_sha256_off = Some(b.create_string(&inputs.dsl.sources_sha256));
+
     let audit = Some(fb::ScriptAuditSummaryStorage::create(
         &mut b,
         &fb::ScriptAuditSummaryStorageArgs {
@@ -240,6 +327,12 @@ pub fn compile_to_flatbuffers(
             precomputed_if_jump_count: stats.precomputed_if_jump_count,
             dangling_handoff_count: stats.dangling_handoff_count,
             truncated_script_count: stats.truncated_script_count,
+            dsl_script_count: stats.dsl_script_count,
+            legacy_script_count: stats.legacy_script_count,
+            batch_item_script_count: stats.batch_item_script_count,
+            task_objective_count: stats.task_objective_count,
+            task_objective_step_count: stats.task_objective_step_count,
+            task_objective_requirement_count: stats.task_objective_requirement_count,
         },
     ));
 
@@ -249,6 +342,9 @@ pub fn compile_to_flatbuffers(
             schema_version: SCHEMA_VERSION,
             source_ir_sha256: source_ir_sha256_off,
             presentation_sha256: presentation_sha256_off,
+            objectives_sha256: objectives_sha256_off,
+            dialogue_assets_sha256: dialogue_assets_sha256_off,
+            dsl_sources_sha256: dsl_sources_sha256_off,
             audit,
             strings,
             client_scripts,
@@ -256,6 +352,10 @@ pub fn compile_to_flatbuffers(
             reset_capabilities,
             query_rows,
             task_hierarchies,
+            task_objectives,
+            quest_people_placements,
+            npc_task_marks,
+            dialogue_head_paths,
         },
     );
     b.finish_size_prefixed(root, None);

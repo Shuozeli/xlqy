@@ -1,0 +1,64 @@
+// Migrated from task\活动\詹天师奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/詹天师奖励.txt", sha256 = "95b6429314b1921083bac6f82423b1009cdc4a29910f47206130384262749842", bytes = 1055, encoding = "utf-8-sig")]
+script server "task\\活动\\詹天师奖励.txt" vpath "\\Task\\活动\\詹天师奖励.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week > 6) {
+            @5 CheckTime("10:00", "16:00", $zd)
+            @6 if ($zd == 1) {
+                @7 call zts
+                @8 return
+            } @9
+            @10 return
+        } @11
+        @13 SendMsgToSpc("活动尚未开始或已经结束")
+    } @14
+    @16 proc zts {
+        @17 GetTaskLog($迷宫时间)
+        @18 DayOfWeek($week)
+        @19 if ($week == 6) {
+            @20 if ($迷宫时间 != 1) {
+                @21 DelTaskLog($迷宫经验奖励)
+                @22 SetTaskLog($迷宫时间, 1)
+                @23 call mgcs
+                @24 return
+            } @25
+            @26 call mgcs
+            @27 return
+        } @28
+        @30 if ($week == 7) {
+            @31 if ($迷宫时间 != 2) {
+                @32 DelTaskLog($迷宫经验奖励)
+                @33 SetTaskLog($迷宫时间, 2)
+                @34 call mgcs
+                @35 return
+            } @36
+            @37 call mgcs
+            @38 return
+        } @39
+    } @42
+    @46 proc mgcs {
+        @48 if ($迷宫走法 == 1) {
+            @49 SendMsgToSpc("今天是天缘日！")
+        } @50
+        @51 if ($迷宫走法 == 2) {
+            @52 SendMsgToSpc("今天是地福日！")
+        } @53
+        @54 if ($迷宫走法 == 3) {
+            @55 SendMsgToSpc("今天是人和日！")
+        } @56
+        @58 Random($r, 2)
+        @59 if ($r == 1) {
+            @60 LoadMap("\\Map\\华中\\地离.map")
+            @61 Stand(2103, 454, 5)
+            @62 FadeIn()
+            @63 return
+        } @64
+        @65 if ($r == 2) {
+            @66 LoadMap("\\Map\\华中\\天乾.map")
+            @67 Stand(2103, 454, 5)
+            @68 FadeIn()
+            @69 return
+        } @70
+    } @71
+}

@@ -1,0 +1,55 @@
+// Migrated from task\活动\红衣鬼魅死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/红衣鬼魅死亡脚本.txt", sha256 = "60b535d4c4ebde4f7397a0167e0f4d29f411aa1d8605340a07bb29fa8596fdcf", bytes = 1419, encoding = "utf-8-sig")]
+script server "task\\活动\\红衣鬼魅死亡脚本.txt" vpath "\\Task\\活动\\红衣鬼魅死亡脚本.txt" {
+    @1 proc Main {
+        @3 if ($红衣鬼魅 == 1) {
+            @4 DelTaskLog($红衣鬼魅死亡脚本)
+            @6 GetTeamNum($rs)
+            @9 if ($rs >= 2) {
+                @10 GetClassLevel($cl)
+                @11 if ($cl == 0) {
+                    @12 AddExp(30000)
+                    @13 AddExpToTeam(20000)
+                    @14 SendMsgToWorld("恭喜『%s』打败红衣鬼魅获得5万经验，队友获得2万经验")
+                } @15
+                @16 if ($cl == 1) {
+                    @17 AddExp(30000)
+                    @18 AddExpToTeam(30000)
+                    @19 SendMsgToWorld("恭喜『%s』打败红衣鬼魅获得6万经验，队友获得3万经验")
+                } @20
+                @21 if ($cl == 2) {
+                    @22 AddExp(40000)
+                    @23 AddExpToTeam(40000)
+                    @24 SendMsgToWorld("恭喜『%s』打败红衣鬼魅获得8万经验，队友获得4万经验")
+                } @25
+                @26 if ($cl == 3) {
+                    @27 AddExp(60000)
+                    @28 AddExpToTeam(60000)
+                    @29 SendMsgToWorld("恭喜『%s』打败红衣鬼魅获得12万经验，队友获得6万经验")
+                } @30
+                @31 return
+            } @32
+            @34 if ($rs <= 1) {
+                @35 GetClassLevel($cl)
+                @36 if ($cl == 0) {
+                    @37 AddExp(50000)
+                    @38 SendMsgToWorld("恭喜『%s』打败红衣鬼魅获得5万经验")
+                } @39
+                @40 if ($cl == 1) {
+                    @41 AddExp(60000)
+                    @42 SendMsgToWorld("恭喜『%s』打败红衣鬼魅获得6万经验")
+                } @43
+                @44 if ($cl == 2) {
+                    @45 AddExp(80000)
+                    @46 SendMsgToWorld("恭喜『%s』打败红衣鬼魅获得8万经验")
+                } @47
+                @48 if ($cl == 3) {
+                    @49 AddExp(120000)
+                    @50 SendMsgToWorld("恭喜『%s』打败红衣鬼魅获得12万经验")
+                } @51
+                @52 return
+            } @53
+            @54 return
+        } @55
+    } @57
+}

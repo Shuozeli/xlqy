@@ -1,0 +1,13 @@
+// Migrated from task\活动\试炼诀兑换五行诀.txt
+#[source(path = "Usr/GameServer/Task/活动/试炼诀兑换五行诀.txt", sha256 = "6d24e89a6e0d4db04842ece8262a4e8d3d8548edbe2f6d8b2496ea66da99d363", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\活动\\试炼诀兑换五行诀.txt" vpath "\\Task\\活动\\试炼诀兑换五行诀.txt" {
+    @1 proc Main {
+        @3 GetItem("试炼诀", 1, $nm)
+        @4 if ($nm >= 1) {
+            @5 TakeItem("试炼诀", 1)
+            @6 GiveItem("五行诀", 1, 1)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("你没试炼诀！")
+    } @11
+}

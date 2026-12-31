@@ -1,0 +1,35 @@
+// Migrated from task\主线任务\仙侣起程.txt
+#[source(path = "Usr/GameServer/Task/主线任务/仙侣起程.txt", sha256 = "750f44021f319dcafea5830ea3bd05098837324fe9acc8ca85bdb9b27ded7691", bytes = 774, encoding = "utf-8-sig")]
+script server "task\\主线任务\\仙侣起程.txt" vpath "\\Task\\主线任务\\仙侣起程.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($仙侣起程)
+        @5 if ($仙侣起程 == 0) {
+            @6 GiveItem("青龙玉佩", 1)
+            @7 SetTaskLog($仙侣起程, 1)
+            @8 SetTaskVar($仙侣起程, 1)
+            @9 return
+        } @10
+        @13 if ($仙侣起程 == 1) {
+            @14 GetItem("青龙玉佩", 1, $tmp)
+            @15 if ($tmp < 1) {
+                @16 return
+            } @17
+            @18 TakeItem("青龙玉佩", 1)
+            @19 GiveItem("慧海禅师的书信", 1)
+            @20 SetTaskLog($仙侣起程, 2)
+            @21 SetTaskVar($仙侣起程, 2)
+            @22 return
+        } @23
+        @26 if ($仙侣起程 == 2) {
+            @27 GetItem("慧海禅师的书信", 1, $tmp)
+            @28 if ($tmp < 1) {
+                @29 return
+            } @30
+            @31 TakeItem("慧海禅师的书信", 1)
+            @32 SetTaskLog($仙侣起程, 3)
+            @33 SetTaskVar($仙侣起程, 3)
+            @34 SetTaskVar($捕捉山鸡, 1)
+            @35 return
+        } @36
+    } @37
+}

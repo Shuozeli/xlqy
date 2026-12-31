@@ -1,0 +1,93 @@
+// Migrated from task\活动\鬼兵精锐死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/鬼兵精锐死亡脚本.txt", sha256 = "b57d56bbd43c14d5ad898bdbee5e6a7b975ca1a12bfa229af0e969b2e824c55c", bytes = 2919, encoding = "utf-8-sig")]
+script server "task\\活动\\鬼兵精锐死亡脚本.txt" vpath "\\Task\\活动\\鬼兵精锐死亡脚本.txt" {
+    @1 proc Main {
+        @4 if ($鬼兵精锐 == 1) {
+            @5 DelTaskLog($鬼兵精锐死亡脚本)
+            @6 GetTeamNum($rs)
+            @8 if ($rs >= 2) {
+                @9 GetClassLevel($cl)
+                @10 if ($cl == 0) {
+                    @11 MsgLog("每周攻城活动", "打败鬼兵精锐，获得20万经验奖励")
+                    @12 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得20万经验，队友每人获得4万经验")
+                    @13 AddExp(160000)
+                    @14 AddNumen(1000)
+                    @15 AddExpToTeam(40000)
+                    @16 return
+                } @17
+                @18 if ($cl == 1) {
+                    @19 MsgLog("每周攻城活动", "打败鬼兵精锐，获得30万经验奖励")
+                    @20 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得30万经验，队友每人获得6万经验")
+                    @21 AddExp(240000)
+                    @22 AddNumen(1000)
+                    @23 AddExpToTeam(60000)
+                    @24 return
+                } @25
+                @26 if ($cl == 2) {
+                    @27 MsgLog("每周攻城活动", "打败鬼兵精锐，获得40万经验奖励")
+                    @28 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得40万经验，队友每人获得8万经验")
+                    @29 AddExp(320000)
+                    @30 AddNumen(1000)
+                    @31 AddExpToTeam(80000)
+                    @32 return
+                } @33
+                @34 if ($cl == 3) {
+                    @35 MsgLog("每周攻城活动", "打败鬼兵精锐，获得50万经验奖励")
+                    @36 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得50万经验，队友每人获得10万经验")
+                    @37 AddExp(400000)
+                    @38 AddNumen(1000)
+                    @39 AddExpToTeam(100000)
+                    @40 return
+                } @41
+                @42 if ($cl >= 4) {
+                    @43 MsgLog("每周攻城活动", "打败鬼兵精锐，获得60万经验奖励")
+                    @44 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得60万经验，队友每人获得10万经验")
+                    @45 AddExp(500000)
+                    @46 AddNumen(1000)
+                    @47 AddExpToTeam(100000)
+                    @48 return
+                } @49
+                @50 return
+            } @51
+            @53 if ($rs <= 1) {
+                @54 GetClassLevel($cl)
+                @55 if ($cl == 0) {
+                    @56 MsgLog("每周攻城活动", "打败鬼兵精锐，获得20万经验、1000元神奖励")
+                    @57 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得20万经验,1000元神")
+                    @58 AddExp(200000)
+                    @59 AddNumen(1000)
+                    @61 return
+                } @62
+                @63 if ($cl == 1) {
+                    @64 MsgLog("每周攻城活动", "打败鬼兵精锐，获得30万经验、1000元神奖励")
+                    @65 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得30万经验,1000元神")
+                    @66 AddExp(300000)
+                    @67 AddNumen(1000)
+                    @69 return
+                } @70
+                @71 if ($cl == 2) {
+                    @72 MsgLog("每周攻城活动", "打败鬼兵精锐，获得40万经验、1000元神奖励")
+                    @73 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得40万经验,1000元神")
+                    @74 AddExp(400000)
+                    @75 AddNumen(1000)
+                    @77 return
+                } @78
+                @79 if ($cl == 3) {
+                    @80 MsgLog("每周攻城活动", "打败鬼兵精锐，获得50万经验、1000元神奖励")
+                    @81 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得50万经验,1000元神")
+                    @82 AddExp(500000)
+                    @83 AddNumen(1000)
+                    @85 return
+                } @86
+                @87 if ($cl >= 4) {
+                    @88 MsgLog("每周攻城活动", "打败鬼兵精锐，获得60万经验、1000元神奖励")
+                    @89 SendMsgToWorld("恭喜『%s』打败鬼兵精锐，获得60万经验,1000元神")
+                    @90 AddExp(600000)
+                    @91 AddNumen(1000)
+                    @93 return
+                } @94
+                @95 return
+            } @96
+        } @97
+    } @99
+}

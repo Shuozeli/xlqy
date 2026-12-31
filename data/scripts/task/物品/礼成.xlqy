@@ -1,0 +1,8 @@
+// Migrated from task\物品\礼成.txt
+#[source(path = "Usr/GameServer/Task/物品/礼成.txt", sha256 = "21eb1a8e91be0ff247dec1ef8dcb7c972de1ee6b325a9f5a6803692308b477b0", bytes = 59, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("礼成") id "task\\物品\\礼成.txt" vpath "\\Task\\物品\\礼成.txt" {
+    @1 proc Main {
+        @2 run_script("\\Talk\\情缘岛\\礼成.txt", target = "talk\\情缘岛\\礼成.txt", resolution = "resolved")
+    } @3
+}

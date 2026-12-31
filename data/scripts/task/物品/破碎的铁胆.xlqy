@@ -1,0 +1,35 @@
+// Migrated from task\物品\破碎的铁胆.txt
+#[source(path = "Usr/GameServer/Task/物品/破碎的铁胆.txt", sha256 = "a41d9a75a28349a129e967799b6bcba09f15943af7743e4164718c7e3793ee88", bytes = 635, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("破碎的铁胆") id "task\\物品\\破碎的铁胆.txt" vpath "\\Task\\物品\\破碎的铁胆.txt" {
+    @1 proc Main {
+        @2 GetProfession($职业)
+        @3 GetSex($性别)
+        @4 if ($职业 == 0) {
+            @5 if ($性别 == 0) {
+                @6 GiveTaskItem("冰魄刀", 1, 2, 2097152)
+            } @7
+            @8 if ($性别 == 1) {
+                @9 GiveTaskItem("夜雾刀", 1, 2, 2097152)
+            } @10
+        } @11
+        @12 if ($职业 == 1) {
+            @13 if ($性别 == 0) {
+                @14 GiveTaskItem("点金杖", 1, 2, 4194304)
+            } @15
+            @16 if ($性别 == 1) {
+                @17 GiveTaskItem("圣天杖", 1, 2, 4194304)
+            } @18
+        } @19
+        @20 if ($职业 == 2) {
+            @21 if ($性别 == 0) {
+                @22 GiveTaskItem("雪影剑", 1, 2, 4194304)
+            } @23
+            @24 if ($性别 == 1) {
+                @25 GiveTaskItem("七星剑", 1, 2, 4194304)
+            } @26
+        } @27
+        @28 SetTaskVar($武师的烦恼, 5)
+        @29 SetTaskLog($武师的烦恼, 3)
+    } @30
+}

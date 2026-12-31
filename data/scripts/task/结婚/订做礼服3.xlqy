@@ -1,0 +1,59 @@
+// Migrated from task\结婚\订做礼服3.txt
+#[source(path = "Usr/GameServer/Task/结婚/订做礼服3.txt", sha256 = "8d7fd96a6cd3400b3d513f92a5cf9812d3846fef4906fb45adaa13faef5d8488", bytes = 1065, encoding = "utf-8-sig")]
+script server "task\\结婚\\订做礼服3.txt" vpath "\\Task\\结婚\\订做礼服3.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 GetMarry($Mar)
+        @4 if ($l < 30) {
+            @5 return
+        } @6
+        @7 if ($Mar != 0) {
+            @8 SendMsgToSpc("你已经结过婚了！不能再次做这个任务！")
+            @9 return
+        } @10
+        @13 GetSex($Sex)
+        @14 if ($Sex == 0) {
+            @15 GetItem("金丝", 10, $tmp)
+            @16 GetItem("银丝", 10, $amp)
+            @17 GetItem("上好的锦缎", 10, $smp)
+            @18 if ($tmp < 10) {
+                @19 return
+            } @20
+            @21 if ($amp < 10) {
+                @22 return
+            } @23
+            @24 if ($smp < 10) {
+                @25 return
+            } @26
+            @27 TakeItem("金丝", 10)
+            @28 TakeItem("银丝", 10)
+            @29 TakeItem("上好的锦缎", 10)
+            @30 TakeGold(1000)
+            @31 GiveTaskItem("龙凤呈祥", 3, 4, 16, 1)
+            @32 SetTaskLog($结婚礼服, 1)
+            @33 SetTaskVar($结婚礼服, 2)
+            @34 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @35 return
+        } @36
+        @38 GetItem("金丝", 10, $tmp)
+        @39 GetItem("银丝", 10, $amp)
+        @40 GetItem("上好的锦缎", 10, $smp)
+        @41 if ($tmp < 10) {
+            @42 return
+        } @43
+        @44 if ($amp < 10) {
+            @45 return
+        } @46
+        @47 if ($smp < 10) {
+            @48 return
+        } @49
+        @50 TakeItem("金丝", 10)
+        @51 TakeItem("银丝", 10)
+        @52 TakeItem("上好的锦缎", 10)
+        @53 TakeGold(1000)
+        @54 GiveTaskItem("鸳鸯福禄", 3, 4, 16, 1)
+        @55 SetTaskLog($结婚礼服, 1)
+        @56 SetTaskVar($结婚礼服, 2)
+        @57 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @58
+}

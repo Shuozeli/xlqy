@@ -1,0 +1,36 @@
+// Migrated from task\物品\英雄帖.txt
+#[source(path = "Usr/GameServer/Task/物品/英雄帖.txt", sha256 = "d1cf3f956cba6b49b2130d13d39b92a97814ed1ed10e6fc6822408e5d07b7f75", bytes = 530, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("英雄帖") id "task\\物品\\英雄帖.txt" vpath "\\Task\\物品\\英雄帖.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 30) {
+            @4 UseItem(0)
+            @5 return
+        } @6
+        @8 UseItem(1)
+        @9 GetLevel($L)
+        @11 if ($L > 70) {
+            @12 LoadMap("\\map\\华东\\比武场.map")
+            @13 Stand(1085, 914, 7)
+            @14 return
+        } @15
+        @17 if ($L > 60) {
+            @18 LoadMap("\\map\\华东\\比武场.map")
+            @19 Stand(1466, 931, 7)
+            @20 return
+        } @21
+        @23 if ($L > 50) {
+            @24 LoadMap("\\map\\华东\\比武场.map")
+            @25 Stand(1480, 1090, 7)
+            @26 return
+        } @27
+        @29 if ($L > 40) {
+            @30 LoadMap("\\map\\华东\\比武场.map")
+            @31 Stand(1078, 1093, 7)
+            @32 return
+        } @33
+        @35 LoadMap("\\map\\华东\\比武场.map")
+        @36 Stand(1078, 1093, 7)
+    } @38
+}

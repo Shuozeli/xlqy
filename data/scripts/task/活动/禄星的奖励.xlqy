@@ -1,0 +1,352 @@
+// Migrated from task\活动\禄星的奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/禄星的奖励.txt", sha256 = "467bfe80576692e6ecfee7a2bc8b908b2330c3867071f78796f8ae776a8eb77f", bytes = 7599, encoding = "utf-8-sig")]
+script server "task\\活动\\禄星的奖励.txt" vpath "\\Task\\活动\\禄星的奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($禄星的奖励)
+        @3 GetTaskLog($禄星公测奖励)
+        @4 GetLevel($L)
+        @5 GetSex($S)
+        @6 GetProfession($zy)
+        @7 GetClassLevel($CL)
+        @8 SetItemDate(30)
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @11 if ($L < 10) {
+            @12 SendMsgToSpc("低于10级无法领取奖励")
+            @13 return
+        } @14
+        @16 if ($L < 15) {
+            @17 call A
+            @18 return
+        } @19
+        @21 if ($L < 20) {
+            @22 call B
+            @23 return
+        } @24
+        @26 if ($L < 25) {
+            @27 call C
+            @28 return
+        } @29
+        @31 if ($L < 30) {
+            @32 call D
+            @33 return
+        } @34
+        @36 if ($L < 35) {
+            @37 call E
+            @38 return
+        } @39
+        @41 if ($L < 40) {
+            @42 call F
+            @43 return
+        } @44
+        @46 if ($L < 45) {
+            @47 call G
+            @48 return
+        } @49
+        @51 if ($L < 50) {
+            @52 call H
+            @53 return
+        } @54
+        @56 if ($L < 55) {
+            @57 call I
+            @58 return
+        } @59
+        @61 if ($L <= 60) {
+            @62 call J
+            @63 return
+        } @64
+    } @66
+    @68 proc A {
+        @69 if ($禄星公测奖励 == 0) {
+            @70 if ($CL < 2) {
+                @71 AddExp(1000)
+                @72 GiveItem("金毛鸭", 1, 1)
+                @73 GiveItem("一级宝箱钥匙", 1, 1)
+                @74 SetTaskLog($禄星公测奖励, 1)
+                @75 if ($S == 0) {
+                    @76 GiveTaskItem("乌金戒指", 1, 4, 7340036, 1)
+                } @77
+                @78 if ($S == 1) {
+                    @79 GiveTaskItem("花雕戒指", 1, 4, 7340036, 1)
+                } @80
+                @81 return
+            } @82
+            @83 AddExp(18000)
+            @84 GiveItem("回城符", 10, 1)
+            @85 GiveItem("冥心丹", 10, 1)
+            @86 GiveItem("冥神丹", 10, 1)
+            @87 GiveItem("五行传送符", 10, 1)
+            @88 GiveItem("五行定位符", 10, 1)
+            @89 GiveItem("一级宝箱钥匙", 1, 1)
+            @90 SetTaskLog($禄星公测奖励, 1)
+            @91 return
+        } @92
+        @93 SendMsgToSpc("你已经领取过10级奖励了")
+    } @94
+    @96 proc B {
+        @97 if ($禄星公测奖励 < 2) {
+            @98 if ($CL < 2) {
+                @99 AddExp(2000)
+                @100 GiveTaskItem("梅花鹿", 0, 1, 0, 1)
+                @101 GiveItem("二级宝箱钥匙", 1, 1)
+                @102 SetTaskLog($禄星公测奖励, 2)
+                @103 if ($S == 0) {
+                    @104 GiveTaskItem("好运当头", 1, 4, 7340036, 1)
+                } @105
+                @106 if ($S == 1) {
+                    @107 GiveTaskItem("珍珠项链", 1, 4, 7340036, 1)
+                } @108
+                @109 return
+            } @110
+            @111 AddExp(55000)
+            @112 GiveItem("冥心丹", 10, 1)
+            @113 GiveItem("五行传送符", 10, 1)
+            @114 GiveItem("五行定位符", 10, 1)
+            @115 GiveItem("二级宝箱钥匙", 1, 1)
+            @116 SetTaskLog($禄星公测奖励, 2)
+            @117 return
+        } @118
+        @119 SendMsgToSpc("你已经领取过15级奖励了")
+    } @120
+    @122 proc C {
+        @123 if ($禄星公测奖励 < 3) {
+            @124 if ($CL < 2) {
+                @125 AddExp(5000)
+                @126 GiveItem("三级宝箱钥匙", 1, 1)
+                @127 GiveTaskItem("五彩花翎", 0, 2, 0, 1)
+                @128 SetTaskLog($禄星公测奖励, 3)
+                @129 if ($S == 0) {
+                    @130 GiveTaskItem("玛瑙戒指", 1, 4, 7340036, 1)
+                } @131
+                @132 if ($S == 1) {
+                    @133 GiveTaskItem("翠绿戒指", 1, 4, 7340036, 1)
+                } @134
+                @135 return
+            } @136
+            @137 AddExp(130000)
+            @138 GiveItem("冥心丹", 10, 1)
+            @139 GiveItem("冥神丹", 10, 1)
+            @140 GiveItem("组队传送符", 10, 1)
+            @141 GiveItem("五行定位符", 10, 1)
+            @142 GiveItem("三级宝箱钥匙", 1, 1)
+            @143 SetTaskLog($禄星公测奖励, 3)
+            @144 return
+        } @145
+        @146 SendMsgToSpc("你已经领取过20级奖励了")
+    } @147
+    @149 proc D {
+        @150 if ($禄星公测奖励 < 4) {
+            @151 if ($CL < 2) {
+                @152 AddExp(10000)
+                @153 GiveTaskItem("火狼", 0, 3, 0, 1)
+                @154 GiveItem("四级宝箱钥匙", 1, 1)
+                @155 SetTaskLog($禄星公测奖励, 4)
+                @156 if ($S == 0) {
+                    @157 GiveTaskItem("气通八荒", 1, 4, 7340036, 1)
+                } @158
+                @159 if ($S == 1) {
+                    @160 GiveTaskItem("玉石项链", 1, 4, 7340036, 1)
+                } @161
+                @162 return
+            } @163
+            @164 AddExp(210000)
+            @165 GiveItem("冥心丹", 10, 1)
+            @166 GiveItem("五行鉴定符", 10, 1)
+            @167 GiveItem("五行修理符", 10, 1)
+            @168 GiveItem("四级宝箱钥匙", 1, 1)
+            @169 SetTaskLog($禄星公测奖励, 4)
+            @170 return
+        } @171
+        @172 SendMsgToSpc("你已经领取过25级奖励了")
+    } @173
+    @175 proc E {
+        @176 if ($禄星公测奖励 < 5) {
+            @177 if ($CL < 2) {
+                @178 AddExp(20000)
+                @179 GiveItem("五级宝箱钥匙", 1, 1)
+                @180 GiveTaskItem("熊猫", 0, 4, 0, 1)
+                @181 SetTaskLog($禄星公测奖励, 5)
+                @182 if ($S == 0) {
+                    @183 GiveTaskItem("耀光戒指", 1, 4, 7340036, 1)
+                } @184
+                @185 if ($S == 1) {
+                    @186 GiveTaskItem("黄金戒指", 1, 4, 7340036, 1)
+                } @187
+                @188 return
+            } @189
+            @190 AddExp(270000)
+            @191 GiveItem("冥心丹", 10, 1)
+            @192 GiveItem("冥神丹", 10, 1)
+            @193 GiveItem("土地神符", 10, 1)
+            @194 GiveItem("驿站符", 10, 1)
+            @195 GiveItem("五级宝箱钥匙", 1, 1)
+            @196 SetTaskLog($禄星公测奖励, 5)
+            @197 return
+        } @198
+        @199 SendMsgToSpc("你已经领取过30级奖励了")
+    } @200
+    @202 proc F {
+        @203 if ($禄星公测奖励 < 6) {
+            @204 if ($CL < 2) {
+                @205 AddExp(30000)
+                @206 GiveItem("金宝箱钥匙", 1, 1)
+                @207 GiveTaskItem("哮天犬", 1, 0, 0, 1)
+                @208 SetTaskLog($禄星公测奖励, 6)
+                @209 if ($S == 0) {
+                    @210 GiveTaskItem("情投意合", 1, 4, 7340036, 1)
+                } @211
+                @212 if ($S == 1) {
+                    @213 GiveTaskItem("灼热项链", 1, 4, 7340036, 1)
+                } @214
+                @215 return
+            } @216
+            @217 AddExp(350000)
+            @218 GiveItem("冥心丹", 10, 1)
+            @219 GiveItem("卧龙习心经", 1, 1)
+            @220 GiveItem("泠瑶归源经", 1, 1)
+            @221 GiveItem("六级宝箱钥匙", 1, 1)
+            @222 SetTaskLog($禄星公测奖励, 6)
+            @223 return
+        } @224
+        @225 SendMsgToSpc("你已经领取过35级奖励了")
+    } @226
+    @228 proc G {
+        @229 if ($禄星公测奖励 < 7) {
+            @230 if ($CL < 2) {
+                @231 AddExp(50000)
+                @232 GiveItem("木宝箱钥匙", 1, 1)
+                @233 GiveTaskItem("双尾浣熊", 1, 1, 0, 1)
+                @234 SetTaskLog($禄星公测奖励, 7)
+                @235 if ($S == 0) {
+                    @236 GiveTaskItem("护身戒指", 1, 4, 7340036, 1)
+                } @237
+                @238 if ($S == 1) {
+                    @239 GiveTaskItem("碧蓝戒指", 1, 4, 7340036, 1)
+                } @240
+                @241 return
+            } @242
+            @243 AddExp(420000)
+            @244 GiveItem("冥心丹", 10, 1)
+            @245 GiveItem("冥神丹", 10, 1)
+            @246 GiveItem("彭祖习心经", 1, 1)
+            @247 GiveItem("泠瑶归源经", 1, 1)
+            @248 GiveItem("木宝箱钥匙", 1, 1)
+            @249 SetTaskLog($禄星公测奖励, 7)
+            @250 return
+        } @251
+        @252 SendMsgToSpc("你已经领取过40级奖励了")
+    } @253
+    @255 proc H {
+        @256 if ($禄星公测奖励 < 8) {
+            @257 if ($CL < 2) {
+                @258 AddExp(70000)
+                @259 GiveItem("水宝箱钥匙", 1, 1)
+                @260 GiveTaskItem("西施犬", 1, 2, 0, 1)
+                @261 SetTaskLog($禄星公测奖励, 8)
+                @262 if ($S == 0) {
+                    @263 GiveTaskItem("福地仙缘", 1, 4, 7340036, 1)
+                } @264
+                @265 if ($S == 1) {
+                    @266 GiveTaskItem("彩金项链", 1, 4, 7340036, 1)
+                } @267
+                @268 return
+            } @269
+            @270 AddExp(450000)
+            @271 GiveItem("冥心丹", 10, 1)
+            @272 GiveItem("炼兽丹", 10, 1)
+            @273 GiveItem("离线托管符", 10, 1)
+            @274 GiveItem("水宝箱钥匙", 1, 1)
+            @275 SetTaskLog($禄星公测奖励, 8)
+            @276 return
+        } @277
+        @278 SendMsgToSpc("你已经领取过45级奖励了")
+    } @279
+    @281 proc I {
+        @282 if ($禄星公测奖励 < 9) {
+            @283 if ($CL < 2) {
+                @284 AddExp(100000)
+                @285 GiveItem("火宝箱钥匙", 1, 1)
+                @286 GiveTaskItem("仙灵兽", 1, 3, 0, 1)
+                @287 SetTaskLog($禄星公测奖励, 9)
+                @288 if ($S == 0) {
+                    @289 GiveTaskItem("狼牙戒指", 1, 4, 7340036, 1)
+                } @290
+                @291 if ($S == 1) {
+                    @292 GiveTaskItem("红宝石戒指", 1, 4, 7340036, 1)
+                } @293
+                @294 return
+            } @295
+            @296 AddExp(500000)
+            @297 GiveItem("冥心丹", 10, 1)
+            @298 GiveItem("冥神丹", 10, 1)
+            @299 GiveItem("五行通商符", 10, 1)
+            @300 GiveItem("五行开仓符", 10, 1)
+            @301 GiveItem("火宝箱钥匙", 1, 1)
+            @302 SetTaskLog($禄星公测奖励, 9)
+            @303 return
+        } @304
+        @305 SendMsgToSpc("你已经领取过50级奖励了")
+    } @306
+    @309 proc J {
+        @310 if ($禄星公测奖励 < 10) {
+            @311 if ($CL < 2) {
+                @312 AddExp(100000)
+                @313 GiveItem("土宝箱钥匙", 1, 1)
+                @314 GiveTaskItem("吉祥猪", 1, 3, 0, 1)
+                @315 SetTaskLog($禄星公测奖励, 10)
+                @316 if ($S == 0) {
+                    @317 GiveTaskItem("狼牙戒指", 1, 4, 7340036, 1)
+                } @318
+                @319 if ($S == 1) {
+                    @320 GiveTaskItem("红宝石戒指", 1, 4, 7340036, 1)
+                } @321
+                @322 return
+            } @323
+            @324 AddExp(500000)
+            @325 GiveItem("冥心丹", 10, 1)
+            @326 GiveItem("还魂丹", 10, 1)
+            @327 GiveItem("土宝箱钥匙", 1, 1)
+            @328 SetTaskLog($禄星公测奖励, 10)
+            @329 if ($zy == 0) {
+                @330 GetSex($S)
+                @331 if ($S == 0) {
+                    @332 SetItemDate(60)
+                    @333 GiveTaskItem("天霜冥刃", 3, 0, 3538951, 1)
+                    @334 SendMsgToWorld("恭喜『%s』获得天霜冥刃。")
+                    @335 return
+                } @336
+                @337 SetItemDate(60)
+                @338 GiveTaskItem("天融宝刀", 3, 0, 3538951, 1)
+                @339 SendMsgToWorld("恭喜『%s』获得天融宝刀。")
+                @340 return
+            } @341
+            @342 if ($zy == 1) {
+                @343 GetSex($S)
+                @344 if ($S == 0) {
+                    @345 SetItemDate(60)
+                    @346 GiveTaskItem("天炎钺杖", 3, 0, 5636110, 1)
+                    @347 SendMsgToWorld("恭喜『%s』获得天炎钺杖。")
+                    @348 return
+                } @349
+                @350 SetItemDate(60)
+                @351 GiveTaskItem("天寒戈杖", 3, 0, 5636110, 1)
+                @352 SendMsgToWorld("恭喜『%s』获得天寒戈杖。")
+                @353 return
+            } @354
+            @355 if ($zy == 2) {
+                @356 GetSex($S)
+                @357 if ($S == 0) {
+                    @358 SetItemDate(60)
+                    @359 GiveTaskItem("天斩龙剑", 3, 0, 5636110, 1)
+                    @360 SendMsgToWorld("恭喜『%s』获得天斩龙剑。")
+                    @361 return
+                } @362
+                @363 SetItemDate(60)
+                @364 GiveTaskItem("天业火剑", 3, 0, 5636110, 1)
+                @365 SendMsgToWorld("恭喜『%s』获得天业火剑。")
+                @366 return
+            } @367
+            @368 return
+        } @369
+        @370 SendMsgToSpc("你已经领取过55级奖励了")
+    } @371
+}

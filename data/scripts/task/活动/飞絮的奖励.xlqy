@@ -1,0 +1,83 @@
+// Migrated from task\活动\飞絮的奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/飞絮的奖励.txt", sha256 = "34f1372b62f84d83f6378388088bf21bd9e9e046360445ec150c80c16fe59e3a", bytes = 1849, encoding = "utf-8-sig")]
+script server "task\\活动\\飞絮的奖励.txt" vpath "\\Task\\活动\\飞絮的奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($飞絮的奖励)
+        @3 GetNpcNum("飞絮", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("周围没有飞絮")
+            @6 return
+        } @7
+        @9 GetTeamNum($人数)
+        @10 if ($人数 != 2) {
+            @11 SendMsgToSpc("请两人组队来")
+            @12 return
+        } @13
+        @14 GetBodyChange($kind, $file)
+        @15 if ($kind != 1) {
+            @16 SendMsgToSpc("你的变身不对")
+            @17 return
+        } @18
+        @19 if ($file != 99 @raw("099")) {
+            @20 SendMsgToSpc("你的变身不对")
+            @21 return
+        } @22
+        @23 GetFlagTime(0, $time)
+        @24 if ($time != 0) {
+            @25 SendMsgToSpc("双倍经验模式尚未结束")
+            @26 return
+        } @27
+        @28 GetFlagTime(1, $time)
+        @29 if ($time != 0) {
+            @30 SendMsgToSpc("双倍元神模式尚未结束")
+            @31 return
+        } @32
+        @33 GetFlagTime(2, $time)
+        @34 if ($time != 0) {
+            @35 SendMsgToSpc("挂机经验模式尚未结束")
+            @36 return
+        } @37
+        @38 GetFlagTime(3, $time)
+        @39 if ($time != 0) {
+            @40 SendMsgToSpc("挂机元神模式尚未结束")
+            @41 return
+        } @42
+        @43 RevertBody()
+        @44 Random($奖励, 7)
+        @45 if ($奖励 == 1) {
+            @46 SetFlagTime(0, 3600)
+            @47 SendMsgToSpc("恭喜你获得1小时双倍经验")
+            @48 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @49
+        @50 if ($奖励 == 2) {
+            @51 SetFlagTime(2, 3600)
+            @52 SendMsgToSpc("恭喜你获得1小时挂机经验")
+            @53 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @54
+        @55 if ($奖励 == 3) {
+            @56 SetFlagTime(3, 3600)
+            @57 SendMsgToSpc("恭喜你获得1小时挂机元神")
+            @58 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @59
+        @60 if ($奖励 == 4) {
+            @61 SetFlagTime(1, 3600)
+            @62 SendMsgToSpc("恭喜你获得1小时双倍元神")
+            @63 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @64
+        @65 if ($奖励 == 5) {
+            @66 AddExp(8000)
+            @67 SendMsgToSpc("恭喜你获得8000经验")
+            @68 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @69
+        @70 if ($奖励 == 6) {
+            @71 GiveGold(1000)
+            @72 SendMsgToSpc("恭喜你获得1000金钱")
+            @73 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @74
+        @75 if ($奖励 == 7) {
+            @76 AddNumen(200)
+            @77 SendMsgToSpc("恭喜你获得200元神")
+            @78 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @79
+    } @80
+}

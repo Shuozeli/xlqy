@@ -1,0 +1,82 @@
+// Migrated from task\活动\五行白怪死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/五行白怪死亡脚本.txt", sha256 = "4ac78cf360ef7c28c4cc133ee468814cbec7907a5e247301596dfce36535f7d4", bytes = 940, encoding = "utf-8-sig")]
+script server "task\\活动\\五行白怪死亡脚本.txt" vpath "\\Task\\活动\\五行白怪死亡脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($五行白怪死亡脚本)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 GetTeamNum($rs)
+        @8 if ($金光魔怪 == 1) {
+            @9 if ($rs >= 2) {
+                @10 call A
+                @11 return
+            } @12
+            @13 call A
+            @14 return
+        } @15
+        @16 if ($暗魔巨石怪 == 1) {
+            @17 if ($rs >= 2) {
+                @18 call A
+                @19 return
+            } @20
+            @21 call A
+            @22 return
+        } @23
+        @24 if ($魔幻水灵 == 1) {
+            @25 if ($rs >= 2) {
+                @26 call A
+                @27 return
+            } @28
+            @29 call A
+            @30 return
+        } @31
+        @32 if ($碎木牛魔 == 1) {
+            @33 if ($rs >= 2) {
+                @34 call A
+                @35 return
+            } @36
+            @37 call A
+            @38 return
+        } @39
+    } @41
+    @43 proc A {
+        @44 CheckTime("20:00", "21:00", $zd)
+        @45 if ($zd == 1) {
+            @46 call C
+            @47 return
+        } @48
+        @49 CheckTime("12:00", "13:00", $zd)
+        @50 if ($zd == 1) {
+            @51 call C
+            @52 return
+        } @53
+        @54 GetTeamNum($rs)
+        @55 if ($rs >= 2) {
+            @56 AddExp(2400)
+            @57 AddNumen(2)
+            @58 AddExpToTeam(600)
+            @59 return
+        } @60
+        @61 if ($rs <= 1) {
+            @62 AddExp(2000)
+            @63 AddNumen(2)
+            @64 return
+        } @65
+    } @66
+    @68 proc C {
+        @69 GetTeamNum($rs)
+        @70 if ($rs >= 2) {
+            @71 AddExp(4800)
+            @72 AddNumen(2)
+            @73 AddExpToTeam(1200)
+            @74 return
+        } @75
+        @76 if ($rs <= 1) {
+            @77 AddExp(4000)
+            @78 AddNumen(2)
+            @79 return
+        } @80
+    } @81
+}

@@ -380,7 +380,7 @@ fn argument(kind: &str, name: &str, value: serde_json::Value) -> IrArgument {
         kind: kind.into(),
         name: name.into(),
         raw: name.into(),
-        value,
+        value: value.into(),
     }
 }
 
@@ -1774,7 +1774,7 @@ fn authoritative_host_query_drives_source_branch_to_dialogue() {
         kind: "variable".into(),
         name: "L".into(),
         raw: "$L".into(),
-        value: serde_json::Value::Null,
+        value: IrArgValue::Null,
     }];
     let mut condition = row("if", 3);
     condition.left = operand("variable", "L", 0);

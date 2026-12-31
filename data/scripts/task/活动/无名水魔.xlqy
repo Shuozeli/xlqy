@@ -1,0 +1,20 @@
+// Migrated from task\活动\无名水魔.txt
+#[source(path = "Usr/GameServer/Task/活动/无名水魔.txt", sha256 = "457072d61f4e0bb9198d4ece292f3a0ec6a1691e5330e31e9ee3beb7aac727c3", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\活动\\无名水魔.txt" vpath "\\Task\\活动\\无名水魔.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($幽冥界再袭)
+        @3 if ($幽冥界再袭 == 48) {
+            @4 if ($无名水魔 == 1) {
+                @5 Random($R, 4)
+                @6 if ($R == 2) {
+                    @7 DelTaskLog($无名水魔)
+                    @8 GiveItem("水原石核心", 1)
+                    @9 SetTaskLog($幽冥界再袭, 53)
+                    @10 return
+                } @11
+                @12 return
+            } @13
+            @14 return
+        } @15
+    } @16
+}

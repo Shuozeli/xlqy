@@ -1,0 +1,15 @@
+// Migrated from task\特殊道具\红名传送符.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/红名传送符.txt", sha256 = "eae5a9f748e74419cff2db82e2684373444c6a23437ac713a5c3672f99e29233", bytes = 218, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("红名传送符") id "task\\特殊道具\\红名传送符.txt" vpath "\\Task\\特殊道具\\红名传送符.txt" {
+    @1 proc Main {
+        @2 GetItem("红名传送符", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("没有红名传送符")
+            @5 return
+        } @6
+        @7 TakeItem("红名传送符", 1)
+        @8 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @9 GotoRedPlayer($Name)
+    } @10
+}

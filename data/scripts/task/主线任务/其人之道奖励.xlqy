@@ -1,0 +1,37 @@
+// Migrated from task\主线任务\其人之道奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/其人之道奖励.txt", sha256 = "7a952fc1d617300265c76f1b5fef079300c33e9c9eee48f41e06337f09c2bc9a", bytes = 625, encoding = "utf-8-sig")]
+script server "task\\主线任务\\其人之道奖励.txt" vpath "\\Task\\主线任务\\其人之道奖励.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($其人之道)
+        @5 if ($其人之道 == 0) {
+            @6 GetItem("蝎子丹", 8, $蝎子丹)
+            @7 if ($蝎子丹 < 8) {
+                @8 return
+            } @9
+            @10 GetItem("蜈蚣丹", 8, $蜈蚣丹)
+            @11 if ($蜈蚣丹 < 8) {
+                @12 return
+            } @13
+            @14 TakeItem("蝎子丹", 8)
+            @15 TakeItem("蜈蚣丹", 8)
+            @16 GiveItem("痒粉", 1)
+            @17 SetTaskLog($其人之道, 1)
+            @18 return
+        } @19
+        @21 if ($其人之道 == 1) {
+            @22 GetItem("痒粉", 1, $痒粉)
+            @23 if ($痒粉 < 1) {
+                @24 return
+            } @25
+            @26 TakeItem("痒粉", 1)
+            @27 SetTaskLog($其人之道, 2)
+            @28 return
+        } @29
+        @31 if ($其人之道 == 2) {
+            @32 GiveItem("青雉台", 1)
+            @33 SetTaskLog($其人之道, 3)
+            @34 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @35 return
+        } @36
+    } @38
+}

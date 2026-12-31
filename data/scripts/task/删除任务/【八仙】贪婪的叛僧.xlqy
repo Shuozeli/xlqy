@@ -1,0 +1,7 @@
+// Migrated from task\删除任务\【八仙】贪婪的叛僧.txt
+#[source(path = "Usr/GameServer/Task/删除任务/【八仙】贪婪的叛僧.txt", sha256 = "2bbba2b28197ae14324b102468f87da099ee9776ffc93325b0840ac1569f9232", bytes = 59, encoding = "utf-8-sig")]
+script server "task\\删除任务\\【八仙】贪婪的叛僧.txt" vpath "\\Task\\删除任务\\【八仙】贪婪的叛僧.txt" {
+    @1 proc Main {
+        @2 SendMsgToSpc("此任务无法删除！")
+    } @3
+}

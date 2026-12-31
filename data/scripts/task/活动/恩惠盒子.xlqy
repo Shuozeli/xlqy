@@ -1,0 +1,66 @@
+// Migrated from task\活动\恩惠盒子.txt
+#[source(path = "Usr/GameServer/Task/活动/恩惠盒子.txt", sha256 = "e769b0bd177a25eb63e245240eab87c5c6d0ae3b502735f79dc640292bfda31c", bytes = 1261, encoding = "utf-8-sig")]
+script server "task\\活动\\恩惠盒子.txt" vpath "\\Task\\活动\\恩惠盒子.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("恩惠盒子", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("附近没有恩惠盒子")
+            @6 return
+        } @7
+        @9 GetTaskLog($狼来了)
+        @10 if ($狼来了 < 13) {
+            @11 SendMsgToSpc("此步骤无法打开恩惠盒子")
+            @12 return
+        } @13
+        @15 DelTaskLog($恩惠盒子)
+        @16 if ($狼来了 == 14) {
+            @17 HideNpc("恩惠盒子")
+            @18 GiveItem("金珠", 1)
+            @19 return
+        } @20
+        @21 if ($狼来了 == 15) {
+            @22 GiveItem("银珠", 1)
+            @23 HideNpc("恩惠盒子")
+            @24 return
+        } @25
+        @26 if ($狼来了 == 16) {
+            @27 GiveItem("玉珠", 1)
+            @28 HideNpc("恩惠盒子")
+            @29 return
+        } @30
+        @31 if ($狼来了 == 17) {
+            @32 GiveItem("通天珠", 1)
+            @33 HideNpc("恩惠盒子")
+            @34 return
+        } @35
+        @37 Random($pt, 3)
+        @38 if ($pt == 1) {
+            @39 call A
+            @40 return
+        } @41
+        @43 if ($pt == 2) {
+            @44 call B
+            @45 return
+        } @46
+    } @47
+    @50 proc A {
+        @51 Random($R1, 600)
+        @52 if ($R1 == 2) {
+            @53 SendMsgToWorld("恭喜『%s』打开恩惠盒子获得1000经验奖励")
+            @54 MsgLog("盒子", "打开恩惠盒子，获得1000经验奖励")
+            @55 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @56 AddExp(1000)
+            @57 return
+        } @58
+    } @60
+    @63 proc B {
+        @64 Random($R1, 600)
+        @65 if ($R1 == 12) {
+            @66 SendMsgToWorld("恭喜『%s』打开恩惠盒子获得50元神奖励")
+            @67 MsgLog("圣诞活动", "打开圣诞宝箱，获得50元神奖励")
+            @68 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @69 AddNumen(50)
+            @70 return
+        } @71
+    } @73
+}

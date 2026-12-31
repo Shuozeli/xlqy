@@ -1,0 +1,15 @@
+// Migrated from task\活动\庞龙活动2.txt
+#[source(path = "Usr/GameServer/Task/活动/庞龙活动2.txt", sha256 = "8ec450b83a756a90fbaec35dc293e40a4b940e61d74628e170e631974a93b390", bytes = 207, encoding = "utf-8-sig")]
+script server "task\\活动\\庞龙活动2.txt" vpath "\\Task\\活动\\庞龙活动2.txt" {
+    @1 proc Main {
+        @3 SendMsgToSpc("活动时间已经结束。")
+        @4 return
+        @6 GetItem("红玫瑰", 99, $红玫瑰)
+        @7 if ($红玫瑰 < 99) {
+            @8 return
+        } @9
+        @10 TakeItem("红玫瑰", 99)
+        @11 RandomRecall()
+        @12 AddFirework(14)
+    } @13
+}

@@ -1,0 +1,10 @@
+// Migrated from task\物品\钢体丹.txt
+#[source(path = "Usr/GameServer/Task/物品/钢体丹.txt", sha256 = "e09e6dcab48d4fdc69c91bedb64080c4f63f7f22c6147dd1601e0af32ba3ab2a", bytes = 98, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("钢体丹") id "task\\物品\\钢体丹.txt" vpath "\\Task\\物品\\钢体丹.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @3 AddFlagTime(12, 3600)
+        @4 UpdateState()
+    } @5
+}

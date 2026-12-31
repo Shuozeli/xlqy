@@ -1,0 +1,28 @@
+// Migrated from task\物品\炼兽卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/炼兽卷轴.txt", sha256 = "8fcc8fcd13011637b16a86cf1b809943de71169eb9fe9caeae7f97a00ddafebe", bytes = 472, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("炼兽卷轴") id "task\\物品\\炼兽卷轴.txt" vpath "\\Task\\物品\\炼兽卷轴.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K != 8) {
+            @12 SendMsgToSpc("生活技能栏物品不能使用炼兽卷轴。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetPetLevel($L)
+        @18 if ($L >= 80) {
+            @19 SendMsgToSpc("你的宠物已经达到80级，无需提高等级")
+            @20 UseItem(0)
+            @21 return
+        } @22
+        @24 SetPetLevel(80)
+        @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @26 UseItem(1)
+    } @27
+}

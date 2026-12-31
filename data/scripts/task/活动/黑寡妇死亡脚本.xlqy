@@ -1,0 +1,30 @@
+// Migrated from task\活动\黑寡妇死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/黑寡妇死亡脚本.txt", sha256 = "41d525085700ac0f1cb5046386e68051ca2d7a19a7419fbd2b48a49c94158f44", bytes = 437, encoding = "utf-8-sig")]
+script server "task\\活动\\黑寡妇死亡脚本.txt" vpath "\\Task\\活动\\黑寡妇死亡脚本.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week > 6) {
+            @5 CheckTime("9:00", "18:00", $zd)
+            @6 if ($zd == 1) {
+                @7 call mgcs
+                @8 return
+            } @9
+            @10 return
+        } @11
+    } @13
+    @15 proc mgcs {
+        @17 if ($黑寡妇 == 1) {
+            @19 GetTaskLog($观音托梦)
+            @20 if ($观音托梦 == 32) {
+                @21 GetItem("明目泉水", 20, $jy)
+                @22 if ($jy < 20) {
+                    @23 GiveItem("明目泉水", 1)
+                    @24 return
+                } @25
+                @26 SendMsgToSpc("您已获得任务所需明目泉水。")
+                @27 return
+            } @28
+            @30 return
+        } @31
+    } @33
+}

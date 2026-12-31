@@ -1,0 +1,130 @@
+// Migrated from task\活动\删除\牛郎织女\牛郎奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/牛郎织女/牛郎奖励.txt", sha256 = "0ca5f43c67626d561ea72141b4452ebf7f1861b3d93088dbce94248cf1d12ff9", bytes = 3127, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\牛郎织女\\牛郎奖励.txt" vpath "\\Task\\活动\\删除\\牛郎织女\\牛郎奖励.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @3 GetNpcNum("牛郎", $nl)
+        @4 if ($nl < 1) {
+            @5 return
+        } @6
+        @8 GetNpcNum("牛郎", $nl)
+        @9 if ($nl >= 1) {
+            @10 HideNpc("牛郎")
+            @11 call JL
+            @12 return
+        } @13
+    } @15
+    @17 proc JL {
+        @18 Random($r, 11)
+        @19 if ($r == 1) {
+            @20 GetFlagTime(0, $time)
+            @21 if ($time > 0) {
+                @22 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @23 return
+            } @24
+            @25 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍经验奖励。")
+            @26 AddFlagTime(0, 3600)
+            @27 return
+        } @28
+        @29 if ($r == 2) {
+            @30 GetFlagTime(1, $time)
+            @31 if ($time > 0) {
+                @32 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @33 return
+            } @34
+            @35 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍元神奖励。")
+            @36 AddFlagTime(1, 3600)
+            @37 return
+        } @38
+        @39 if ($r == 3) {
+            @40 GetFlagTime(2, $time)
+            @41 if ($time > 0) {
+                @42 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @43 return
+            } @44
+            @45 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时挂机经验奖励。")
+            @46 AddFlagTime(2, 3600)
+            @47 return
+        } @48
+        @49 if ($r == 4) {
+            @50 GetFlagTime(3, $time)
+            @51 if ($time > 0) {
+                @52 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @53 return
+            } @54
+            @55 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时挂机元神奖励。")
+            @56 AddFlagTime(3, 3600)
+            @57 return
+        } @58
+        @61 if ($r == 5) {
+            @62 GetFlagTime(4, $time)
+            @63 if ($time > 0) {
+                @64 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @65 return
+            } @66
+            @67 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍好感奖励。")
+            @68 AddFlagTime(4, 3600)
+            @69 return
+        } @70
+        @71 if ($r == 6) {
+            @72 GetFlagTime(5, $time)
+            @73 if ($time > 0) {
+                @74 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @75 return
+            } @76
+            @77 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍宠物经验奖励。")
+            @78 AddFlagTime(5, 3600)
+            @79 return
+        } @80
+        @81 if ($r == 7) {
+            @82 GetFlagTime(6, $time)
+            @83 if ($time > 0) {
+                @84 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @85 return
+            } @86
+            @87 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍生活经验奖励。")
+            @88 AddFlagTime(6, 3600)
+            @89 return
+        } @90
+        @93 if ($r == 8) {
+            @94 GetFlagTime(11, $time)
+            @95 if ($time > 0) {
+                @96 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @97 return
+            } @98
+            @99 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍攻击奖励。")
+            @100 AddFlagTime(11, 3600)
+            @101 return
+        } @102
+        @103 if ($r == 9) {
+            @104 GetFlagTime(12, $time)
+            @105 if ($time > 0) {
+                @106 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @107 return
+            } @108
+            @109 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍防御奖励。")
+            @110 AddFlagTime(12, 3600)
+            @111 return
+        } @112
+        @113 if ($r == 10) {
+            @114 GetFlagTime(13, $time)
+            @115 if ($time > 0) {
+                @116 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @117 return
+            } @118
+            @119 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍伤害奖励。")
+            @120 AddFlagTime(13, 3600)
+            @121 return
+        } @122
+        @123 if ($r == 11) {
+            @124 GetFlagTime(14, $time)
+            @125 if ($time > 0) {
+                @126 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @127 return
+            } @128
+            @129 SendMsgToWorld("恭喜『%s』找到牛郎织女，获得1小时双倍生命奖励。")
+            @130 AddFlagTime(14, 3600)
+            @131 return
+        } @132
+    } @134
+}

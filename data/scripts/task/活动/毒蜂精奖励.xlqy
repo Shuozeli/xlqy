@@ -1,0 +1,102 @@
+// Migrated from task\活动\毒蜂精奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/毒蜂精奖励.txt", sha256 = "10bbc20658c0d6e23a11fbbe0eedf56d2aabf2f846213aa5237d82e74705c317", bytes = 2210, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\毒蜂精奖励.txt" vpath "\\Task\\活动\\毒蜂精奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($毒蜂精奖励)
+        @3 GetNpcNum("毒蜂精", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("周围没有毒蜂精")
+            @6 return
+        } @7
+        @9 GetLevel($L)
+        @10 if ($L < 20) {
+            @11 SendMsgToSpc("你的等级不够20级。")
+            @12 return
+        } @13
+        @14 GetBodyChange($kind, $file)
+        @15 if ($kind != 1) {
+            @16 SendMsgToSpc("你的变身不对！")
+            @17 return
+        } @18
+        @19 if ($file != 18 @raw("018")) {
+            @20 SendMsgToSpc("你的变身不对！")
+            @21 return
+        } @22
+        @23 GetFlagTime(0, $time)
+        @24 if ($time != 0) {
+            @25 SendMsgToSpc("双倍经验模式尚未结束")
+            @26 return
+        } @27
+        @28 GetFlagTime(1, $time)
+        @29 if ($time != 0) {
+            @30 SendMsgToSpc("双倍元神模式尚未结束")
+            @31 return
+        } @32
+        @33 GetFlagTime(2, $time)
+        @34 if ($time != 0) {
+            @35 SendMsgToSpc("挂机经验模式尚未结束")
+            @36 return
+        } @37
+        @38 GetFlagTime(3, $time)
+        @39 if ($time != 0) {
+            @40 SendMsgToSpc("挂机元神模式尚未结束")
+            @41 return
+        } @42
+        @43 GetItem("花粉", 10, $花粉)
+        @44 if ($花粉 < 10) {
+            @45 SendMsgToSpc("你身上的花粉不够10个！")
+            @46 return
+        } @47
+        @48 TakeItem("花粉", 10)
+        @49 HideNpc("毒蜂精")
+        @50 RevertBody()
+        @51 Random($奖励, 100)
+        @52 if ($奖励 == 1) {
+            @53 GiveItem("五行随机符", 1, 1)
+            @54 SendMsgToSpc("恭喜你获得五行随机符。")
+            @55 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @56 return
+        } @57
+        @58 Random($奖励, 50)
+        @59 if ($奖励 == 1) {
+            @60 GiveItem("星光灿烂", 1, 1)
+            @61 SendMsgToSpc("恭喜你获得星光灿烂。")
+            @62 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @63 return
+        } @64
+        @65 Random($奖励, 50)
+        @66 if ($奖励 == 1) {
+            @67 GiveItem("龙凤两仪", 1, 1)
+            @68 SendMsgToSpc("恭喜你获得龙凤两仪。")
+            @69 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @70 return
+        } @71
+        @72 Random($奖励, 10)
+        @73 if ($奖励 == 1) {
+            @74 SetFlagTime(0, 3600)
+            @75 SendMsgToSpc("恭喜你获得1小时双倍经验。")
+            @76 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @77 return
+        } @78
+        @79 Random($奖励, 10)
+        @80 if ($奖励 == 1) {
+            @81 SetFlagTime(1, 3600)
+            @82 SendMsgToSpc("恭喜你获得1小时双倍元神。")
+            @83 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @84 return
+        } @85
+        @86 Random($奖励, 10)
+        @87 if ($奖励 == 1) {
+            @88 SetFlagTime(2, 3600)
+            @89 SendMsgToSpc("恭喜你获得1小时挂机经验。")
+            @90 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @91 return
+        } @92
+        @93 SetFlagTime(3, 3600)
+        @94 SendMsgToSpc("恭喜你获得1小时挂机元神。")
+        @95 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        @96 return
+        @97 end_if
+    } @98
+}

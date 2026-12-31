@@ -1,0 +1,78 @@
+// Migrated from task\主线任务\洗心先贤奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/洗心先贤奖励.txt", sha256 = "05c4544fe5c04a2c52adf615b095482f01b41448378f0a41bba14378e0cea997", bytes = 1965, encoding = "utf-8-sig")]
+script server "task\\主线任务\\洗心先贤奖励.txt" vpath "\\Task\\主线任务\\洗心先贤奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @6 GetTaskLog($洗心先贤)
+        @7 if ($洗心先贤 == 0) {
+            @8 SetTaskVar($洗心先贤, 1)
+            @9 SetTaskLog($洗心先贤, 1)
+            @10 SetTaskLog($弦真之虑, 3)
+            @11 SetTaskLog($【序篇】, 1)
+            @12 return
+        } @13
+        @15 GetTaskLog($【启缘篇】东施借镜)
+        @16 GetTaskLog($【启缘篇】红蚂蚁粉)
+        @17 GetTaskLog($【启缘篇】救死扶伤)
+        @18 GetTaskLog($【启缘篇】搜集羊毛)
+        @19 GetTaskLog($【启缘篇】情定终生)
+        @20 GetTaskLog($【启缘篇】失而复得)
+        @21 GetTaskLog($【启缘篇】手足情深)
+        @22 GetTaskLog($【启缘篇】送桂花糕)
+        @23 GetTaskLog($【启缘篇】消灭害虫)
+        @24 GetTaskLog($【启缘篇】行侠仗义)
+        @25 GetTaskLog($【启缘篇】清除隐患)
+        @26 if ($洗心先贤 == 1) {
+            @27 if ($【启缘篇】东施借镜 < 2) {
+                @28 SendMsgToSpc("你东施借镜还没有完成！")
+                @29 return
+            } @30
+            @31 if ($【启缘篇】红蚂蚁粉 < 1) {
+                @32 SendMsgToSpc("你红蚂蚁粉还没有完成！")
+                @33 return
+            } @34
+            @35 if ($【启缘篇】救死扶伤 < 1) {
+                @36 SendMsgToSpc("你救死扶伤还没有完成！")
+                @37 return
+            } @38
+            @39 if ($【启缘篇】搜集羊毛 < 1) {
+                @40 SendMsgToSpc("你搜集羊毛还没有完成！")
+                @41 return
+            } @42
+            @43 if ($【启缘篇】清除隐患 < 1) {
+                @44 SendMsgToSpc("你清除隐患还没有完成！")
+                @45 return
+            } @46
+            @47 if ($【启缘篇】情定终生 < 3) {
+                @48 SendMsgToSpc("你情定终生还没有完成！")
+                @49 return
+            } @50
+            @51 if ($【启缘篇】失而复得 < 1) {
+                @52 SendMsgToSpc("你失而复得还没有完成！")
+                @53 return
+            } @54
+            @55 if ($【启缘篇】手足情深 < 2) {
+                @56 SendMsgToSpc("你手足情深还没有完成！")
+                @58 return
+            } @59
+            @60 if ($【启缘篇】送桂花糕 < 2) {
+                @61 SendMsgToSpc("你送桂花糕还没有完成！")
+                @62 return
+            } @63
+            @64 if ($【启缘篇】消灭害虫 < 2) {
+                @65 SendMsgToSpc("你消灭害虫还没有完成！")
+                @66 return
+            } @67
+            @68 if ($【启缘篇】行侠仗义 < 3) {
+                @69 SendMsgToSpc("你行侠仗义还没有完成！")
+                @70 return
+            } @71
+            @72 SetTaskVar($洗心先贤, 2)
+            @73 SetTaskLog($洗心先贤, 2)
+            @74 return
+        } @75
+    } @78
+}

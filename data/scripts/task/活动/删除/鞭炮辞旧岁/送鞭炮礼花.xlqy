@@ -1,0 +1,26 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\送鞭炮礼花.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/送鞭炮礼花.txt", sha256 = "ee008fd0a305004e4133a102e9a166bf9992520ce9d9110df67c736e63039fe6", bytes = 544, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\送鞭炮礼花.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\送鞭炮礼花.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $T)
+        @4 if ($T != 1) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束。")
+            @6 return
+        } @7
+        @8 GetTaskValue("Day", "礼花贺新春", $tmp)
+        @9 if ($tmp >= 1) {
+            @10 SendMsgToSpc("您已领过鞭炮，本活动每人每天只能完成一次。")
+            @11 return
+        } @12
+        @13 DelTaskLog($送鞭炮礼花)
+        @14 GetNpcNum("花炮商", $jfs)
+        @15 if ($jfs < 1) {
+            @16 SendMsgToSpc("您身边没有花炮商。")
+            @17 return
+        } @18
+        @19 AddTaskValue("Day", "礼花贺新春", 1)
+        @20 SetItemDate(1)
+        @21 GiveItem("特制鞭炮", 1)
+        @22 GiveItem("特制礼花", 1)
+    } @23
+}

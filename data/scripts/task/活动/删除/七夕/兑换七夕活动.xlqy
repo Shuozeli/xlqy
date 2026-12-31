@@ -1,0 +1,30 @@
+// Migrated from task\活动\删除\七夕\兑换七夕活动.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/七夕/兑换七夕活动.txt", sha256 = "cb831d2633f15c6b1f908f1d1c09214f8def874038cfc6ef7c2e6b28ce57b577", bytes = 607, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\七夕\\兑换七夕活动.txt" vpath "\\Task\\活动\\删除\\七夕\\兑换七夕活动.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2099-12-31 00:00", $tmp)
+        @3 if ($tmp > 0) {
+            @4 SendMsgToSpc("活动已经结束。")
+            @5 return
+        } @6
+        @7 GetTaskLog($七夕)
+        @8 if ($七夕 > 0) {
+            @9 SendMsgToSpc("你已经领取过奖励了。")
+            @10 return
+        } @11
+        @12 GetItem("并蒂莲", 99, $并蒂莲)
+        @13 if ($并蒂莲 < 99) {
+            @14 return
+        } @15
+        @16 TakeItem("并蒂莲", 99)
+        @17 GiveItem("雪纷飞", 1, 1)
+        @18 GiveItem("星光灿烂", 1, 1)
+        @19 GiveItem("鸾凤合鸣", 1, 1)
+        @20 GiveItem("桃舞飘香", 1, 1)
+        @21 GiveItem("龙凤两仪", 1, 1)
+        @22 GiveItem("心心相印", 1, 1)
+        @23 GiveItem("荧光点点", 1, 1)
+        @24 SetTaskLog($七夕, 1)
+        @25 AddEffect("\\Skill\\效果\\烟花\\008.txt")
+    } @26
+}

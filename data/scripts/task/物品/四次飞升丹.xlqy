@@ -1,0 +1,29 @@
+// Migrated from task\物品\四次飞升丹.txt
+#[source(path = "Usr/GameServer/Task/物品/四次飞升丹.txt", sha256 = "69348fe40f1ee8e23f37657a506f3f2a3d4a48232e80c3906ac4cb82fba4d394", bytes = 599, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("四次飞升丹") id "task\\物品\\四次飞升丹.txt" vpath "\\Task\\物品\\四次飞升丹.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl != 3) {
+            @4 SendMsgToSpc("您不是三飞玩家")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetLevel($L)
+        @9 if ($L < 90) {
+            @10 SendMsgToSpc("您的等级不足90级")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 UseItem(1)
+        @15 ClassUpgrade(1)
+        @16 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        @17 GiveItem("四次飞升礼包", 1, 1)
+        @18 SetItemDate(0)
+        @19 GiveItem("强化宝石", 100, 1)
+        @21 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\001.txt")
+        @22 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\002.txt")
+        @23 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @24 SendMsgToWorld("恭喜『%s』成功四次飞升")
+    } @25
+}

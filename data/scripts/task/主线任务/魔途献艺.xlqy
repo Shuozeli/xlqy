@@ -1,0 +1,61 @@
+// Migrated from task\主线任务\魔途献艺.txt
+#[source(path = "Usr/GameServer/Task/主线任务/魔途献艺.txt", sha256 = "33e6b8dad41d0775d4ea5789e5d39edec595ba163e3279c9a10c7fa03302afb6", bytes = 1207, encoding = "utf-8-sig")]
+script server "task\\主线任务\\魔途献艺.txt" vpath "\\Task\\主线任务\\魔途献艺.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($爱财如命)
+        @7 GetTaskLog($魔途献艺)
+        @8 if ($爱财如命 <= 6) {
+            @9 return
+        } @10
+        @11 if ($魔途献艺 == 0) {
+            @12 SetTaskVar($魔途献艺, 2)
+            @13 SetTaskLog($魔途献艺, 1)
+            @14 return
+        } @15
+        @16 if ($魔途献艺 == 1) {
+            @17 DeleteNpc("华仁")
+            @18 DeleteNpc("华府家丁")
+            @19 DeleteNpc("华府家丁")
+            @20 DeleteNpc("华府家丁")
+            @21 AddPosNpc("华仁", 11681, 12502)
+            @22 AddPosNpc("华府家丁", 11590, 12497)
+            @23 AddPosNpc("华府家丁", 11731, 12492)
+            @24 AddPosNpc("华府家丁", 11677, 12537)
+            @25 SetTaskVar($魔途献艺, 3)
+            @26 SetTaskLog($魔途献艺, 2)
+            @27 return
+        } @28
+        @30 if ($魔途献艺 == 2) {
+            @31 GetKillNum($华仁)
+            @32 GetKillNum($华府家丁)
+            @33 if ($华仁 < 1) {
+                @34 return
+            } @35
+            @36 if ($华府家丁 < 3) {
+                @37 return
+            } @38
+            @39 GiveItem("大包药材", 1)
+            @40 SetTaskVar($魔途献艺, 4)
+            @41 SetTaskLog($魔途献艺, 3)
+            @42 return
+        } @43
+        @44 if ($魔途献艺 == 3) {
+            @45 GetItem("大包药材", 1, $dbyc)
+            @46 if ($dbyc < 1) {
+                @47 SendMsgToSpc("缺少大包药材")
+                @48 return
+            } @49
+            @51 TakeItem("大包药材", 1)
+            @52 DelKillNpc("华仁")
+            @53 DelKillNpc("华府家丁")
+            @54 SetTaskVar($魔途献艺, 5)
+            @55 SetTaskLog($魔途献艺, 4)
+            @56 SetTaskVar($清理门户, 1)
+            @57 return
+        } @58
+    } @59
+}

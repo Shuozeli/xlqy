@@ -1,0 +1,10 @@
+// Migrated from task\活动\删除\外挂问答奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/外挂问答奖励.txt", sha256 = "2d933983f7765cade31cd227fa1da60296bd221440a478a4a90f8e1bac2e8736", bytes = 106, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\外挂问答奖励.txt" vpath "\\Task\\活动\\删除\\外挂问答奖励.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @4 AddLife(100)
+        @5 AddThew(100)
+        @6 AddMana(100)
+    } @8
+}

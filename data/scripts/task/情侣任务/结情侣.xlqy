@@ -1,0 +1,7 @@
+// Migrated from task\情侣任务\结情侣.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/结情侣.txt", sha256 = "3dbfb962728644e43f76c1598dd566a7f727fd5d9302e8a06b46710584e77eec", bytes = 34, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\结情侣.txt" vpath "\\Task\\情侣任务\\结情侣.txt" {
+    @1 proc Main {
+        @2 MakePartner()
+    } @3
+}

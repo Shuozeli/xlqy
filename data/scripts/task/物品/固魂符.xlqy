@@ -1,0 +1,21 @@
+// Migrated from task\物品\固魂符.txt
+#[source(path = "Usr/GameServer/Task/物品/固魂符.txt", sha256 = "5fe0646e5de2741dd209f0da20cf8fd2a0d0b4a6665342156ed9f569549d7bc3", bytes = 336, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("固魂符") id "task\\物品\\固魂符.txt" vpath "\\Task\\物品\\固魂符.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($村中惨案)
+        @3 GetTaskLog($烟魔的报复)
+        @4 if ($烟魔的报复 >= 5) {
+            @5 SendMsgToSpc("已经完成任务『烟魔的报复』")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @9 if ($村中惨案 >= 2) {
+            @10 SendMsgToSpc("『张大贵』需要你的帮助")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 run_script("\\Talk\\杭州城\\二妮.txt", target = "talk\\杭州城\\二妮.txt", resolution = "resolved")
+        @15 UseItem(0)
+    } @16
+}

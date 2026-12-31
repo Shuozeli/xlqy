@@ -1,0 +1,56 @@
+// Migrated from task\活动\迷宫银宝箱.txt
+#[source(path = "Usr/GameServer/Task/活动/迷宫银宝箱.txt", sha256 = "df2b9d0063b38c649f78a332b13fcceb0f1088260e0fe9c1044a24d339ebbb2b", bytes = 1162, encoding = "utf-8-sig")]
+script server "task\\活动\\迷宫银宝箱.txt" vpath "\\Task\\活动\\迷宫银宝箱.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week > 6) {
+            @5 CheckTime("10:00", "16:00", $zd)
+            @6 if ($zd == 1) {
+                @7 call mgjx
+                @8 return
+            } @9
+            @10 return
+        } @11
+        @13 SendMsgToSpc("活动尚未开始或已经结束")
+        @14 LoadMap("\\map\\华东\\杭州城.map")
+        @15 Stand(7094, 7366, 5)
+        @16 FadeIn()
+    } @18
+    @20 proc mgjx {
+        @22 GetTaskLog($迷宫时间)
+        @23 DayOfWeek($week)
+        @24 if ($week == 6) {
+            @26 if ($迷宫时间 != 1) {
+                @27 SetTaskLog($迷宫时间, 1)
+                @28 LoadMap("\\map\\华东\\杭州城.map")
+                @29 Stand(7094, 7366, 5)
+                @30 FadeIn()
+                @31 return
+            } @32
+            @33 call mgcs
+            @34 return
+        } @35
+        @37 if ($week == 7) {
+            @39 if ($迷宫时间 != 2) {
+                @40 SetTaskLog($迷宫时间, 2)
+                @41 LoadMap("\\map\\华东\\杭州城.map")
+                @42 Stand(7094, 7366, 5)
+                @43 FadeIn()
+                @44 return
+            } @45
+            @46 call mgcs
+            @47 return
+        } @48
+    } @53
+    @55 proc mgcs {
+        @56 GetNpcNum("迷宫银宝箱", $hfnt)
+        @57 if ($hfnt < 1) {
+            @58 return
+        } @59
+        @60 DeleteNpc("迷宫银宝箱")
+        @61 SetItemFlag(1)
+        @62 GiveItem("70级仙器碎片", 1, 1)
+        @63 GiveItem("强化宝石", 5, 1)
+        @64 SendMsgToWorld("恭喜『%s』打开迷宫银宝箱，获得一个70级仙器碎片和5颗强化宝石!")
+    } @65
+}

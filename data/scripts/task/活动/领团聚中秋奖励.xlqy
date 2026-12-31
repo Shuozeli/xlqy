@@ -1,0 +1,3823 @@
+// Migrated from task\活动\领团聚中秋奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/领团聚中秋奖励.txt", sha256 = "120f2cd9a8ad59b374ae5bcb4ec096a0c3f500be7606c19b4acc074e4c1ccb92", bytes = 57641, encoding = "utf-8-sig")]
+script server "task\\活动\\领团聚中秋奖励.txt" vpath "\\Task\\活动\\领团聚中秋奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($团聚中秋)
+        @3 GetTaskLog($后羿时间)
+        @4 DayOfWeek($week)
+        @5 if ($week == 6) {
+            @6 CheckTime("9:00", "11:00", $zd)
+            @7 if ($zd == 1) {
+                @8 if ($团聚中秋 != 0) {
+                    @9 if ($后羿时间 != 1) {
+                        @10 SendMsgToSpc("您的任务时间已过期，请找后羿重新接任务！")
+                        @11 call dlrw
+                        @12 SetTaskLog($后羿时间, 1)
+                        @13 return
+                    } @14
+                    @15 call zqjl
+                    @16 return
+                } @17
+                @18 SetTaskLog($后羿时间, 1)
+                @19 call zqjl
+                @20 return
+            } @21
+            @22 return
+        } @23
+        @25 if ($week == 7) {
+            @26 CheckTime("9:00", "11:00", $zd)
+            @27 if ($zd == 1) {
+                @28 if ($团聚中秋 != 0) {
+                    @29 if ($后羿时间 != 2) {
+                        @30 SendMsgToSpc("您的任务时间已过期，请找后羿重新接任务！")
+                        @31 call dlrw
+                        @32 SetTaskLog($后羿时间, 2)
+                        @33 return
+                    } @34
+                    @35 call zqjl
+                    @36 return
+                } @37
+                @38 SetTaskLog($后羿时间, 2)
+                @39 call zqjl
+                @40 return
+            } @41
+            @42 return
+        } @43
+        @45 SendMsgToSpc("活动尚未开始或已经结束")
+    } @46
+    @48 proc zqjl {
+        @50 DelTaskLog($领团聚中秋奖励)
+        @51 DeleTaskLog($后羿时间)
+        @52 GetItem("玉净瓶", 1, $llt)
+        @53 if ($llt < 1) {
+            @54 SendMsgToSpc("您没有玉净瓶")
+            @55 return
+        } @56
+        @57 TakeItem("玉净瓶", 1)
+        @58 call jl
+        @59 GetClassLevel($cl)
+        @60 GetTaskLog($团聚中秋)
+        @61 if ($团聚中秋 == 11) {
+            @62 DelTaskLog($团聚中秋奖励)
+            @63 DeleTaskLog($团聚中秋)
+            @64 if ($cl == 0) {
+                @65 AddExp(1000)
+                @66 AddNumen(100)
+                @67 return
+            } @68
+            @69 if ($cl == 1) {
+                @70 AddExp(1000)
+                @71 AddNumen(100)
+                @72 return
+            } @73
+            @74 if ($cl == 2) {
+                @75 AddExp(2000)
+                @76 AddNumen(200)
+                @77 return
+            } @78
+            @79 if ($cl == 3) {
+                @80 AddExp(2000)
+                @81 AddNumen(200)
+                @82 return
+            } @83
+            @84 if ($cl >= 4) {
+                @85 AddExp(2000)
+                @86 AddNumen(200)
+                @87 return
+            } @88
+            @89 return
+        } @90
+        @91 if ($团聚中秋 == 12) {
+            @92 DelTaskLog($团聚中秋奖励)
+            @93 DeleTaskLog($团聚中秋)
+            @95 if ($cl == 0) {
+                @96 AddExp(1000)
+                @97 AddNumen(100)
+                @98 return
+            } @99
+            @100 if ($cl == 1) {
+                @101 AddExp(1000)
+                @102 AddNumen(100)
+                @103 return
+            } @104
+            @105 if ($cl == 2) {
+                @106 AddExp(2000)
+                @107 AddNumen(200)
+                @108 return
+            } @109
+            @110 if ($cl == 3) {
+                @111 AddExp(2000)
+                @112 AddNumen(200)
+                @113 return
+            } @114
+            @115 if ($cl >= 4) {
+                @116 AddExp(2000)
+                @117 AddNumen(200)
+                @118 return
+            } @119
+            @120 return
+        } @121
+        @122 if ($团聚中秋 == 13) {
+            @123 DelTaskLog($团聚中秋奖励)
+            @124 DeleTaskLog($团聚中秋)
+            @126 if ($cl == 0) {
+                @127 AddExp(1000)
+                @128 AddNumen(100)
+                @129 return
+            } @130
+            @131 if ($cl == 1) {
+                @132 AddExp(1000)
+                @133 AddNumen(100)
+                @134 return
+            } @135
+            @136 if ($cl == 2) {
+                @137 AddExp(2000)
+                @138 AddNumen(200)
+                @139 return
+            } @140
+            @141 if ($cl == 3) {
+                @142 AddExp(2000)
+                @143 AddNumen(200)
+                @144 return
+            } @145
+            @146 if ($cl >= 4) {
+                @147 AddExp(2000)
+                @148 AddNumen(200)
+                @149 return
+            } @150
+            @151 return
+        } @152
+        @153 if ($团聚中秋 == 14) {
+            @154 DelTaskLog($团聚中秋奖励)
+            @155 DeleTaskLog($团聚中秋)
+            @157 if ($cl == 0) {
+                @158 AddExp(1000)
+                @159 AddNumen(100)
+                @160 return
+            } @161
+            @162 if ($cl == 1) {
+                @163 AddExp(1000)
+                @164 AddNumen(100)
+                @165 return
+            } @166
+            @167 if ($cl == 2) {
+                @168 AddExp(2000)
+                @169 AddNumen(200)
+                @170 return
+            } @171
+            @172 if ($cl == 3) {
+                @173 AddExp(2000)
+                @174 AddNumen(200)
+                @175 return
+            } @176
+            @177 if ($cl >= 4) {
+                @178 AddExp(2000)
+                @179 AddNumen(200)
+                @180 return
+            } @181
+            @182 return
+        } @183
+        @184 if ($团聚中秋 == 15) {
+            @185 DelTaskLog($团聚中秋奖励)
+            @186 DeleTaskLog($团聚中秋)
+            @188 if ($cl == 0) {
+                @189 AddExp(1000)
+                @190 AddNumen(100)
+                @191 return
+            } @192
+            @193 if ($cl == 1) {
+                @194 AddExp(1000)
+                @195 AddNumen(100)
+                @196 return
+            } @197
+            @198 if ($cl == 2) {
+                @199 AddExp(2000)
+                @200 AddNumen(200)
+                @201 return
+            } @202
+            @203 if ($cl == 3) {
+                @204 AddExp(2000)
+                @205 AddNumen(200)
+                @206 return
+            } @207
+            @208 if ($cl >= 4) {
+                @209 AddExp(2000)
+                @210 AddNumen(200)
+                @211 return
+            } @212
+            @213 return
+        } @214
+        @215 if ($团聚中秋 == 16) {
+            @216 DelTaskLog($团聚中秋奖励)
+            @217 DeleTaskLog($团聚中秋)
+            @219 if ($cl == 0) {
+                @220 AddExp(1000)
+                @221 AddNumen(100)
+                @222 return
+            } @223
+            @224 if ($cl == 1) {
+                @225 AddExp(1000)
+                @226 AddNumen(100)
+                @227 return
+            } @228
+            @229 if ($cl == 2) {
+                @230 AddExp(2000)
+                @231 AddNumen(200)
+                @232 return
+            } @233
+            @234 if ($cl == 3) {
+                @235 AddExp(2000)
+                @236 AddNumen(200)
+                @237 return
+            } @238
+            @239 if ($cl >= 4) {
+                @240 AddExp(2000)
+                @241 AddNumen(200)
+                @242 return
+            } @243
+            @244 return
+        } @245
+        @246 if ($团聚中秋 == 17) {
+            @247 DelTaskLog($团聚中秋奖励)
+            @248 DeleTaskLog($团聚中秋)
+            @250 if ($cl == 0) {
+                @251 AddExp(1000)
+                @252 AddNumen(100)
+                @253 return
+            } @254
+            @255 if ($cl == 1) {
+                @256 AddExp(1000)
+                @257 AddNumen(100)
+                @258 return
+            } @259
+            @260 if ($cl == 2) {
+                @261 AddExp(2000)
+                @262 AddNumen(200)
+                @263 return
+            } @264
+            @265 if ($cl == 3) {
+                @266 AddExp(2000)
+                @267 AddNumen(200)
+                @268 return
+            } @269
+            @270 if ($cl >= 4) {
+                @271 AddExp(2000)
+                @272 AddNumen(200)
+                @273 return
+            } @274
+            @275 return
+        } @276
+        @277 if ($团聚中秋 == 18) {
+            @278 DelTaskLog($团聚中秋奖励)
+            @279 DeleTaskLog($团聚中秋)
+            @281 if ($cl == 0) {
+                @282 AddExp(1000)
+                @283 AddNumen(100)
+                @284 return
+            } @285
+            @286 if ($cl == 1) {
+                @287 AddExp(1000)
+                @288 AddNumen(100)
+                @289 return
+            } @290
+            @291 if ($cl == 2) {
+                @292 AddExp(2000)
+                @293 AddNumen(200)
+                @294 return
+            } @295
+            @296 if ($cl == 3) {
+                @297 AddExp(2000)
+                @298 AddNumen(200)
+                @299 return
+            } @300
+            @301 if ($cl >= 4) {
+                @302 AddExp(2000)
+                @303 AddNumen(200)
+                @304 return
+            } @305
+            @306 return
+        } @307
+        @308 if ($团聚中秋 == 19) {
+            @309 DelTaskLog($团聚中秋奖励)
+            @310 DeleTaskLog($团聚中秋)
+            @312 if ($cl == 0) {
+                @313 AddExp(1000)
+                @314 AddNumen(100)
+                @315 return
+            } @316
+            @317 if ($cl == 1) {
+                @318 AddExp(1000)
+                @319 AddNumen(100)
+                @320 return
+            } @321
+            @322 if ($cl == 2) {
+                @323 AddExp(2000)
+                @324 AddNumen(200)
+                @325 return
+            } @326
+            @327 if ($cl == 3) {
+                @328 AddExp(2000)
+                @329 AddNumen(200)
+                @330 return
+            } @331
+            @332 if ($cl >= 4) {
+                @333 AddExp(2000)
+                @334 AddNumen(200)
+                @335 return
+            } @336
+            @337 return
+        } @338
+        @339 if ($团聚中秋 == 20) {
+            @340 DelTaskLog($团聚中秋奖励)
+            @341 DeleTaskLog($团聚中秋)
+            @343 if ($cl == 0) {
+                @344 AddExp(1000)
+                @345 AddNumen(100)
+                @346 return
+            } @347
+            @348 if ($cl == 1) {
+                @349 AddExp(1000)
+                @350 AddNumen(100)
+                @351 return
+            } @352
+            @353 if ($cl == 2) {
+                @354 AddExp(2000)
+                @355 AddNumen(200)
+                @356 return
+            } @357
+            @358 if ($cl == 3) {
+                @359 AddExp(2000)
+                @360 AddNumen(200)
+                @361 return
+            } @362
+            @363 if ($cl >= 4) {
+                @364 AddExp(2000)
+                @365 AddNumen(200)
+                @366 return
+            } @367
+            @368 return
+        } @369
+        @372 if ($团聚中秋 == 21) {
+            @373 DelTaskLog($团聚中秋奖励)
+            @374 DeleTaskLog($团聚中秋)
+            @376 Random($r, 30)
+            @377 if ($r == 15) {
+                @378 AddFlagTime(14, 3600)
+            } @380
+            @382 if ($cl == 0) {
+                @383 AddExp(2000)
+                @384 AddNumen(200)
+                @385 return
+            } @386
+            @387 if ($cl == 1) {
+                @388 AddExp(2000)
+                @389 AddNumen(200)
+                @390 return
+            } @391
+            @392 if ($cl == 2) {
+                @393 AddExp(4000)
+                @394 AddNumen(300)
+                @395 return
+            } @396
+            @397 if ($cl == 3) {
+                @398 AddExp(4000)
+                @399 AddNumen(300)
+                @400 return
+            } @401
+            @402 if ($cl >= 4) {
+                @403 AddExp(4000)
+                @404 AddNumen(300)
+                @405 return
+            } @406
+            @407 return
+        } @408
+        @409 if ($团聚中秋 == 22) {
+            @410 DelTaskLog($团聚中秋奖励)
+            @411 DeleTaskLog($团聚中秋)
+            @413 Random($r, 30)
+            @414 if ($r == 15) {
+                @415 AddFlagTime(14, 3600)
+            } @417
+            @419 if ($cl == 0) {
+                @420 AddExp(2000)
+                @421 AddNumen(200)
+                @422 return
+            } @423
+            @424 if ($cl == 1) {
+                @425 AddExp(2000)
+                @426 AddNumen(200)
+                @427 return
+            } @428
+            @429 if ($cl == 2) {
+                @430 AddExp(4000)
+                @431 AddNumen(300)
+                @432 return
+            } @433
+            @434 if ($cl == 3) {
+                @435 AddExp(4000)
+                @436 AddNumen(300)
+                @437 return
+            } @438
+            @439 if ($cl >= 4) {
+                @440 AddExp(4000)
+                @441 AddNumen(300)
+                @442 return
+            } @443
+            @444 return
+        } @445
+        @446 if ($团聚中秋 == 23) {
+            @447 DelTaskLog($团聚中秋奖励)
+            @448 DeleTaskLog($团聚中秋)
+            @450 Random($r, 30)
+            @451 if ($r == 15) {
+                @452 AddFlagTime(14, 3600)
+            } @454
+            @456 if ($cl == 0) {
+                @457 AddExp(2000)
+                @458 AddNumen(200)
+                @459 return
+            } @460
+            @461 if ($cl == 1) {
+                @462 AddExp(2000)
+                @463 AddNumen(200)
+                @464 return
+            } @465
+            @466 if ($cl == 2) {
+                @467 AddExp(4000)
+                @468 AddNumen(300)
+                @469 return
+            } @470
+            @471 if ($cl == 3) {
+                @472 AddExp(4000)
+                @473 AddNumen(300)
+                @474 return
+            } @475
+            @476 if ($cl >= 4) {
+                @477 AddExp(4000)
+                @478 AddNumen(300)
+                @479 return
+            } @480
+            @481 return
+        } @482
+        @483 if ($团聚中秋 == 24) {
+            @484 DelTaskLog($团聚中秋奖励)
+            @485 DeleTaskLog($团聚中秋)
+            @487 Random($r, 30)
+            @488 if ($r == 15) {
+                @489 AddFlagTime(14, 3600)
+            } @491
+            @493 if ($cl == 0) {
+                @494 AddExp(2000)
+                @495 AddNumen(200)
+                @496 return
+            } @497
+            @498 if ($cl == 1) {
+                @499 AddExp(2000)
+                @500 AddNumen(200)
+                @501 return
+            } @502
+            @503 if ($cl == 2) {
+                @504 AddExp(4000)
+                @505 AddNumen(300)
+                @506 return
+            } @507
+            @508 if ($cl == 3) {
+                @509 AddExp(4000)
+                @510 AddNumen(300)
+                @511 return
+            } @512
+            @513 if ($cl >= 4) {
+                @514 AddExp(4000)
+                @515 AddNumen(300)
+                @516 return
+            } @517
+            @518 return
+        } @519
+        @520 if ($团聚中秋 == 25) {
+            @521 DelTaskLog($团聚中秋奖励)
+            @522 DeleTaskLog($团聚中秋)
+            @524 Random($r, 30)
+            @525 if ($r == 15) {
+                @526 AddFlagTime(14, 3600)
+            } @528
+            @530 if ($cl == 0) {
+                @531 AddExp(2000)
+                @532 AddNumen(200)
+                @533 return
+            } @534
+            @535 if ($cl == 1) {
+                @536 AddExp(2000)
+                @537 AddNumen(200)
+                @538 return
+            } @539
+            @540 if ($cl == 2) {
+                @541 AddExp(4000)
+                @542 AddNumen(300)
+                @543 return
+            } @544
+            @545 if ($cl == 3) {
+                @546 AddExp(4000)
+                @547 AddNumen(300)
+                @548 return
+            } @549
+            @550 if ($cl >= 4) {
+                @551 AddExp(4000)
+                @552 AddNumen(300)
+                @553 return
+            } @554
+            @555 return
+        } @556
+        @557 if ($团聚中秋 == 26) {
+            @558 DelTaskLog($团聚中秋奖励)
+            @559 DeleTaskLog($团聚中秋)
+            @561 Random($r, 30)
+            @562 if ($r == 15) {
+                @563 AddFlagTime(14, 3600)
+            } @565
+            @567 if ($cl == 0) {
+                @568 AddExp(2000)
+                @569 AddNumen(200)
+                @570 return
+            } @571
+            @572 if ($cl == 1) {
+                @573 AddExp(2000)
+                @574 AddNumen(200)
+                @575 return
+            } @576
+            @577 if ($cl == 2) {
+                @578 AddExp(4000)
+                @579 AddNumen(300)
+                @580 return
+            } @581
+            @582 if ($cl == 3) {
+                @583 AddExp(4000)
+                @584 AddNumen(300)
+                @585 return
+            } @586
+            @587 if ($cl >= 4) {
+                @588 AddExp(4000)
+                @589 AddNumen(300)
+                @590 return
+            } @591
+            @592 return
+        } @593
+        @594 if ($团聚中秋 == 27) {
+            @595 DelTaskLog($团聚中秋奖励)
+            @596 DeleTaskLog($团聚中秋)
+            @598 Random($r, 30)
+            @599 if ($r == 15) {
+                @600 AddFlagTime(14, 3600)
+            } @602
+            @604 if ($cl == 0) {
+                @605 AddExp(2000)
+                @606 AddNumen(200)
+                @607 return
+            } @608
+            @609 if ($cl == 1) {
+                @610 AddExp(2000)
+                @611 AddNumen(200)
+                @612 return
+            } @613
+            @614 if ($cl == 2) {
+                @615 AddExp(4000)
+                @616 AddNumen(300)
+                @617 return
+            } @618
+            @619 if ($cl == 3) {
+                @620 AddExp(4000)
+                @621 AddNumen(300)
+                @622 return
+            } @623
+            @624 if ($cl >= 4) {
+                @625 AddExp(4000)
+                @626 AddNumen(300)
+                @627 return
+            } @628
+            @629 return
+        } @630
+        @631 if ($团聚中秋 == 28) {
+            @632 DelTaskLog($团聚中秋奖励)
+            @633 DeleTaskLog($团聚中秋)
+            @635 Random($r, 30)
+            @636 if ($r == 15) {
+                @637 AddFlagTime(14, 3600)
+            } @639
+            @641 if ($cl == 0) {
+                @642 AddExp(2000)
+                @643 AddNumen(200)
+                @644 return
+            } @645
+            @646 if ($cl == 1) {
+                @647 AddExp(2000)
+                @648 AddNumen(200)
+                @649 return
+            } @650
+            @651 if ($cl == 2) {
+                @652 AddExp(4000)
+                @653 AddNumen(300)
+                @654 return
+            } @655
+            @656 if ($cl == 3) {
+                @657 AddExp(4000)
+                @658 AddNumen(300)
+                @659 return
+            } @660
+            @661 if ($cl >= 4) {
+                @662 AddExp(4000)
+                @663 AddNumen(300)
+                @664 return
+            } @665
+            @666 return
+        } @667
+        @668 if ($团聚中秋 == 29) {
+            @669 DelTaskLog($团聚中秋奖励)
+            @670 DeleTaskLog($团聚中秋)
+            @672 Random($r, 30)
+            @673 if ($r == 15) {
+                @674 AddFlagTime(14, 3600)
+            } @676
+            @678 if ($cl == 0) {
+                @679 AddExp(2000)
+                @680 AddNumen(200)
+                @681 return
+            } @682
+            @683 if ($cl == 1) {
+                @684 AddExp(2000)
+                @685 AddNumen(200)
+                @686 return
+            } @687
+            @688 if ($cl == 2) {
+                @689 AddExp(4000)
+                @690 AddNumen(300)
+                @691 return
+            } @692
+            @693 if ($cl == 3) {
+                @694 AddExp(4000)
+                @695 AddNumen(300)
+                @696 return
+            } @697
+            @698 if ($cl >= 4) {
+                @699 AddExp(4000)
+                @700 AddNumen(300)
+                @701 return
+            } @702
+            @703 return
+        } @704
+        @705 if ($团聚中秋 == 30) {
+            @706 DelTaskLog($团聚中秋奖励)
+            @707 DeleTaskLog($团聚中秋)
+            @709 Random($r, 30)
+            @710 if ($r == 15) {
+                @711 AddFlagTime(14, 3600)
+            } @713
+            @715 if ($cl == 0) {
+                @716 AddExp(2000)
+                @717 AddNumen(200)
+                @718 return
+            } @719
+            @720 if ($cl == 1) {
+                @721 AddExp(2000)
+                @722 AddNumen(200)
+                @723 return
+            } @724
+            @725 if ($cl == 2) {
+                @726 AddExp(4000)
+                @727 AddNumen(300)
+                @728 return
+            } @729
+            @730 if ($cl == 3) {
+                @731 AddExp(4000)
+                @732 AddNumen(300)
+                @733 return
+            } @734
+            @735 if ($cl >= 4) {
+                @736 AddExp(4000)
+                @737 AddNumen(300)
+                @738 return
+            } @739
+            @740 return
+        } @741
+        @745 if ($团聚中秋 == 31) {
+            @746 DelTaskLog($团聚中秋奖励)
+            @747 DeleTaskLog($团聚中秋)
+            @749 GiveItem("回城符", 1)
+            @750 GiveItem("随机传送符", 1)
+            @752 if ($cl == 0) {
+                @753 AddExp(3000)
+                @754 AddNumen(300)
+                @755 return
+            } @756
+            @757 if ($cl == 1) {
+                @758 AddExp(4000)
+                @759 AddNumen(300)
+                @760 return
+            } @761
+            @762 if ($cl == 2) {
+                @763 AddExp(8000)
+                @764 AddNumen(400)
+                @765 return
+            } @766
+            @767 if ($cl == 3) {
+                @768 AddExp(8000)
+                @769 AddNumen(400)
+                @770 return
+            } @771
+            @772 if ($cl >= 4) {
+                @773 AddExp(8000)
+                @774 AddNumen(400)
+                @775 return
+            } @776
+            @777 return
+        } @778
+        @779 if ($团聚中秋 == 32) {
+            @780 DelTaskLog($团聚中秋奖励)
+            @781 DeleTaskLog($团聚中秋)
+            @783 GiveItem("回城符", 1)
+            @784 GiveItem("随机传送符", 1)
+            @786 if ($cl == 0) {
+                @787 AddExp(3000)
+                @788 AddNumen(300)
+                @789 return
+            } @790
+            @791 if ($cl == 1) {
+                @792 AddExp(4000)
+                @793 AddNumen(300)
+                @794 return
+            } @795
+            @796 if ($cl == 2) {
+                @797 AddExp(8000)
+                @798 AddNumen(400)
+                @799 return
+            } @800
+            @801 if ($cl == 3) {
+                @802 AddExp(8000)
+                @803 AddNumen(400)
+                @804 return
+            } @805
+            @806 if ($cl >= 4) {
+                @807 AddExp(8000)
+                @808 AddNumen(400)
+                @809 return
+            } @810
+            @811 return
+        } @812
+        @813 if ($团聚中秋 == 33) {
+            @814 DelTaskLog($团聚中秋奖励)
+            @815 DeleTaskLog($团聚中秋)
+            @817 GiveItem("回城符", 1)
+            @818 GiveItem("随机传送符", 1)
+            @820 if ($cl == 0) {
+                @821 AddExp(3000)
+                @822 AddNumen(300)
+                @823 return
+            } @824
+            @825 if ($cl == 1) {
+                @826 AddExp(4000)
+                @827 AddNumen(300)
+                @828 return
+            } @829
+            @830 if ($cl == 2) {
+                @831 AddExp(8000)
+                @832 AddNumen(400)
+                @833 return
+            } @834
+            @835 if ($cl == 3) {
+                @836 AddExp(8000)
+                @837 AddNumen(400)
+                @838 return
+            } @839
+            @840 if ($cl >= 4) {
+                @841 AddExp(8000)
+                @842 AddNumen(400)
+                @843 return
+            } @844
+            @845 return
+        } @846
+        @847 if ($团聚中秋 == 34) {
+            @848 DelTaskLog($团聚中秋奖励)
+            @849 DeleTaskLog($团聚中秋)
+            @851 GiveItem("回城符", 1)
+            @852 GiveItem("随机传送符", 1)
+            @854 if ($cl == 0) {
+                @855 AddExp(3000)
+                @856 AddNumen(300)
+                @857 return
+            } @858
+            @859 if ($cl == 1) {
+                @860 AddExp(4000)
+                @861 AddNumen(300)
+                @862 return
+            } @863
+            @864 if ($cl == 2) {
+                @865 AddExp(8000)
+                @866 AddNumen(400)
+                @867 return
+            } @868
+            @869 if ($cl == 3) {
+                @870 AddExp(8000)
+                @871 AddNumen(400)
+                @872 return
+            } @873
+            @874 if ($cl >= 4) {
+                @875 AddExp(8000)
+                @876 AddNumen(400)
+                @877 return
+            } @878
+            @879 return
+        } @880
+        @881 if ($团聚中秋 == 35) {
+            @882 DelTaskLog($团聚中秋奖励)
+            @883 DeleTaskLog($团聚中秋)
+            @885 GiveItem("回城符", 1)
+            @886 GiveItem("随机传送符", 1)
+            @888 if ($cl == 0) {
+                @889 AddExp(3000)
+                @890 AddNumen(300)
+                @891 return
+            } @892
+            @893 if ($cl == 1) {
+                @894 AddExp(4000)
+                @895 AddNumen(300)
+                @896 return
+            } @897
+            @898 if ($cl == 2) {
+                @899 AddExp(8000)
+                @900 AddNumen(400)
+                @901 return
+            } @902
+            @903 if ($cl == 3) {
+                @904 AddExp(8000)
+                @905 AddNumen(400)
+                @906 return
+            } @907
+            @908 if ($cl >= 4) {
+                @909 AddExp(8000)
+                @910 AddNumen(400)
+                @911 return
+            } @912
+            @913 return
+        } @914
+        @915 if ($团聚中秋 == 36) {
+            @916 DelTaskLog($团聚中秋奖励)
+            @917 DeleTaskLog($团聚中秋)
+            @919 GiveItem("回城符", 1)
+            @920 GiveItem("随机传送符", 1)
+            @922 if ($cl == 0) {
+                @923 AddExp(3000)
+                @924 AddNumen(300)
+                @925 return
+            } @926
+            @927 if ($cl == 1) {
+                @928 AddExp(4000)
+                @929 AddNumen(300)
+                @930 return
+            } @931
+            @932 if ($cl == 2) {
+                @933 AddExp(8000)
+                @934 AddNumen(400)
+                @935 return
+            } @936
+            @937 if ($cl == 3) {
+                @938 AddExp(8000)
+                @939 AddNumen(400)
+                @940 return
+            } @941
+            @942 if ($cl >= 4) {
+                @943 AddExp(8000)
+                @944 AddNumen(400)
+                @945 return
+            } @946
+            @947 return
+        } @948
+        @949 if ($团聚中秋 == 37) {
+            @950 DelTaskLog($团聚中秋奖励)
+            @951 DeleTaskLog($团聚中秋)
+            @953 GiveItem("回城符", 1)
+            @954 GiveItem("随机传送符", 1)
+            @956 if ($cl == 0) {
+                @957 AddExp(3000)
+                @958 AddNumen(300)
+                @959 return
+            } @960
+            @961 if ($cl == 1) {
+                @962 AddExp(4000)
+                @963 AddNumen(300)
+                @964 return
+            } @965
+            @966 if ($cl == 2) {
+                @967 AddExp(8000)
+                @968 AddNumen(400)
+                @969 return
+            } @970
+            @971 if ($cl == 3) {
+                @972 AddExp(8000)
+                @973 AddNumen(400)
+                @974 return
+            } @975
+            @976 if ($cl >= 4) {
+                @977 AddExp(8000)
+                @978 AddNumen(400)
+                @979 return
+            } @980
+            @981 return
+        } @982
+        @983 if ($团聚中秋 == 38) {
+            @984 DelTaskLog($团聚中秋奖励)
+            @985 DeleTaskLog($团聚中秋)
+            @987 GiveItem("回城符", 1)
+            @988 GiveItem("随机传送符", 1)
+            @990 if ($cl == 0) {
+                @991 AddExp(3000)
+                @992 AddNumen(300)
+                @993 return
+            } @994
+            @995 if ($cl == 1) {
+                @996 AddExp(4000)
+                @997 AddNumen(300)
+                @998 return
+            } @999
+            @1000 if ($cl == 2) {
+                @1001 AddExp(8000)
+                @1002 AddNumen(400)
+                @1003 return
+            } @1004
+            @1005 if ($cl == 3) {
+                @1006 AddExp(8000)
+                @1007 AddNumen(400)
+                @1008 return
+            } @1009
+            @1010 if ($cl >= 4) {
+                @1011 AddExp(8000)
+                @1012 AddNumen(400)
+                @1013 return
+            } @1014
+            @1015 return
+        } @1016
+        @1017 if ($团聚中秋 == 39) {
+            @1018 DelTaskLog($团聚中秋奖励)
+            @1019 DeleTaskLog($团聚中秋)
+            @1021 GiveItem("回城符", 1)
+            @1022 GiveItem("随机传送符", 1)
+            @1024 if ($cl == 0) {
+                @1025 AddExp(3000)
+                @1026 AddNumen(300)
+                @1027 return
+            } @1028
+            @1029 if ($cl == 1) {
+                @1030 AddExp(4000)
+                @1031 AddNumen(300)
+                @1032 return
+            } @1033
+            @1034 if ($cl == 2) {
+                @1035 AddExp(8000)
+                @1036 AddNumen(400)
+                @1037 return
+            } @1038
+            @1039 if ($cl == 3) {
+                @1040 AddExp(8000)
+                @1041 AddNumen(400)
+                @1042 return
+            } @1043
+            @1044 if ($cl >= 4) {
+                @1045 AddExp(8000)
+                @1046 AddNumen(400)
+                @1047 return
+            } @1048
+            @1049 return
+        } @1050
+        @1051 if ($团聚中秋 == 40) {
+            @1052 DelTaskLog($团聚中秋奖励)
+            @1053 DeleTaskLog($团聚中秋)
+            @1055 GiveItem("回城符", 1)
+            @1056 GiveItem("随机传送符", 1)
+            @1058 if ($cl == 0) {
+                @1059 AddExp(3000)
+                @1060 AddNumen(300)
+                @1061 return
+            } @1062
+            @1063 if ($cl == 1) {
+                @1064 AddExp(4000)
+                @1065 AddNumen(300)
+                @1066 return
+            } @1067
+            @1068 if ($cl == 2) {
+                @1069 AddExp(8000)
+                @1070 AddNumen(400)
+                @1071 return
+            } @1072
+            @1073 if ($cl == 3) {
+                @1074 AddExp(8000)
+                @1075 AddNumen(400)
+                @1076 return
+            } @1077
+            @1078 if ($cl >= 4) {
+                @1079 AddExp(8000)
+                @1080 AddNumen(400)
+                @1081 return
+            } @1082
+            @1083 return
+        } @1084
+        @1087 if ($团聚中秋 == 41) {
+            @1088 DelTaskLog($团聚中秋奖励)
+            @1089 DeleTaskLog($团聚中秋)
+            @1090 Random($r, 30)
+            @1091 if ($r == 15) {
+                @1092 AddFlagTime(12, 3600)
+            } @1094
+            @1096 if ($cl == 0) {
+                @1097 AddExp(5000)
+                @1098 AddNumen(400)
+                @1099 return
+            } @1100
+            @1101 if ($cl == 1) {
+                @1102 AddExp(8000)
+                @1103 AddNumen(400)
+                @1104 return
+            } @1105
+            @1106 if ($cl == 2) {
+                @1107 AddExp(16000)
+                @1108 AddNumen(500)
+                @1109 return
+            } @1110
+            @1111 if ($cl == 3) {
+                @1112 AddExp(16000)
+                @1113 AddNumen(500)
+                @1114 return
+            } @1115
+            @1116 if ($cl >= 4) {
+                @1117 AddExp(16000)
+                @1118 AddNumen(500)
+                @1119 return
+            } @1120
+            @1121 return
+        } @1122
+        @1123 if ($团聚中秋 == 42) {
+            @1124 DelTaskLog($团聚中秋奖励)
+            @1125 DeleTaskLog($团聚中秋)
+            @1126 Random($r, 30)
+            @1127 if ($r == 15) {
+                @1128 AddFlagTime(12, 3600)
+            } @1130
+            @1132 if ($cl == 0) {
+                @1133 AddExp(5000)
+                @1134 AddNumen(400)
+                @1135 return
+            } @1136
+            @1137 if ($cl == 1) {
+                @1138 AddExp(8000)
+                @1139 AddNumen(400)
+                @1140 return
+            } @1141
+            @1142 if ($cl == 2) {
+                @1143 AddExp(16000)
+                @1144 AddNumen(500)
+                @1145 return
+            } @1146
+            @1147 if ($cl == 3) {
+                @1148 AddExp(16000)
+                @1149 AddNumen(500)
+                @1150 return
+            } @1151
+            @1152 if ($cl >= 4) {
+                @1153 AddExp(16000)
+                @1154 AddNumen(500)
+                @1155 return
+            } @1156
+            @1157 return
+        } @1158
+        @1159 if ($团聚中秋 == 43) {
+            @1160 DelTaskLog($团聚中秋奖励)
+            @1161 DeleTaskLog($团聚中秋)
+            @1162 Random($r, 30)
+            @1163 if ($r == 15) {
+                @1164 AddFlagTime(12, 3600)
+            } @1166
+            @1168 if ($cl == 0) {
+                @1169 AddExp(5000)
+                @1170 AddNumen(400)
+                @1171 return
+            } @1172
+            @1173 if ($cl == 1) {
+                @1174 AddExp(8000)
+                @1175 AddNumen(400)
+                @1176 return
+            } @1177
+            @1178 if ($cl == 2) {
+                @1179 AddExp(16000)
+                @1180 AddNumen(500)
+                @1181 return
+            } @1182
+            @1183 if ($cl == 3) {
+                @1184 AddExp(16000)
+                @1185 AddNumen(500)
+                @1186 return
+            } @1187
+            @1188 if ($cl >= 4) {
+                @1189 AddExp(16000)
+                @1190 AddNumen(500)
+                @1191 return
+            } @1192
+            @1193 return
+        } @1194
+        @1195 if ($团聚中秋 == 44) {
+            @1196 DelTaskLog($团聚中秋奖励)
+            @1197 DeleTaskLog($团聚中秋)
+            @1198 Random($r, 30)
+            @1199 if ($r == 15) {
+                @1200 AddFlagTime(12, 3600)
+            } @1202
+            @1204 if ($cl == 0) {
+                @1205 AddExp(5000)
+                @1206 AddNumen(400)
+                @1207 return
+            } @1208
+            @1209 if ($cl == 1) {
+                @1210 AddExp(8000)
+                @1211 AddNumen(400)
+                @1212 return
+            } @1213
+            @1214 if ($cl == 2) {
+                @1215 AddExp(16000)
+                @1216 AddNumen(500)
+                @1217 return
+            } @1218
+            @1219 if ($cl == 3) {
+                @1220 AddExp(16000)
+                @1221 AddNumen(500)
+                @1222 return
+            } @1223
+            @1224 if ($cl >= 4) {
+                @1225 AddExp(16000)
+                @1226 AddNumen(500)
+                @1227 return
+            } @1228
+            @1229 return
+        } @1230
+        @1231 if ($团聚中秋 == 45) {
+            @1232 DelTaskLog($团聚中秋奖励)
+            @1233 DeleTaskLog($团聚中秋)
+            @1234 Random($r, 30)
+            @1235 if ($r == 15) {
+                @1236 AddFlagTime(12, 3600)
+            } @1238
+            @1240 if ($cl == 0) {
+                @1241 AddExp(5000)
+                @1242 AddNumen(400)
+                @1243 return
+            } @1244
+            @1245 if ($cl == 1) {
+                @1246 AddExp(8000)
+                @1247 AddNumen(400)
+                @1248 return
+            } @1249
+            @1250 if ($cl == 2) {
+                @1251 AddExp(16000)
+                @1252 AddNumen(500)
+                @1253 return
+            } @1254
+            @1255 if ($cl == 3) {
+                @1256 AddExp(16000)
+                @1257 AddNumen(500)
+                @1258 return
+            } @1259
+            @1260 if ($cl >= 4) {
+                @1261 AddExp(16000)
+                @1262 AddNumen(500)
+                @1263 return
+            } @1264
+            @1265 return
+        } @1266
+        @1267 if ($团聚中秋 == 46) {
+            @1268 DelTaskLog($团聚中秋奖励)
+            @1269 DeleTaskLog($团聚中秋)
+            @1270 Random($r, 30)
+            @1271 if ($r == 15) {
+                @1272 AddFlagTime(12, 3600)
+            } @1274
+            @1276 if ($cl == 0) {
+                @1277 AddExp(5000)
+                @1278 AddNumen(400)
+                @1279 return
+            } @1280
+            @1281 if ($cl == 1) {
+                @1282 AddExp(8000)
+                @1283 AddNumen(400)
+                @1284 return
+            } @1285
+            @1286 if ($cl == 2) {
+                @1287 AddExp(16000)
+                @1288 AddNumen(500)
+                @1289 return
+            } @1290
+            @1291 if ($cl == 3) {
+                @1292 AddExp(16000)
+                @1293 AddNumen(500)
+                @1294 return
+            } @1295
+            @1296 if ($cl >= 4) {
+                @1297 AddExp(16000)
+                @1298 AddNumen(500)
+                @1299 return
+            } @1300
+            @1301 return
+        } @1302
+        @1303 if ($团聚中秋 == 47) {
+            @1304 DelTaskLog($团聚中秋奖励)
+            @1305 DeleTaskLog($团聚中秋)
+            @1306 Random($r, 30)
+            @1307 if ($r == 15) {
+                @1308 AddFlagTime(12, 3600)
+            } @1310
+            @1312 if ($cl == 0) {
+                @1313 AddExp(5000)
+                @1314 AddNumen(400)
+                @1315 return
+            } @1316
+            @1317 if ($cl == 1) {
+                @1318 AddExp(8000)
+                @1319 AddNumen(400)
+                @1320 return
+            } @1321
+            @1322 if ($cl == 2) {
+                @1323 AddExp(16000)
+                @1324 AddNumen(500)
+                @1325 return
+            } @1326
+            @1327 if ($cl == 3) {
+                @1328 AddExp(16000)
+                @1329 AddNumen(500)
+                @1330 return
+            } @1331
+            @1332 if ($cl >= 4) {
+                @1333 AddExp(16000)
+                @1334 AddNumen(500)
+                @1335 return
+            } @1336
+            @1337 return
+        } @1338
+        @1339 if ($团聚中秋 == 48) {
+            @1340 DelTaskLog($团聚中秋奖励)
+            @1341 DeleTaskLog($团聚中秋)
+            @1342 Random($r, 30)
+            @1343 if ($r == 15) {
+                @1344 AddFlagTime(12, 3600)
+            } @1346
+            @1348 if ($cl == 0) {
+                @1349 AddExp(5000)
+                @1350 AddNumen(400)
+                @1351 return
+            } @1352
+            @1353 if ($cl == 1) {
+                @1354 AddExp(8000)
+                @1355 AddNumen(400)
+                @1356 return
+            } @1357
+            @1358 if ($cl == 2) {
+                @1359 AddExp(16000)
+                @1360 AddNumen(500)
+                @1361 return
+            } @1362
+            @1363 if ($cl == 3) {
+                @1364 AddExp(16000)
+                @1365 AddNumen(500)
+                @1366 return
+            } @1367
+            @1368 if ($cl >= 4) {
+                @1369 AddExp(16000)
+                @1370 AddNumen(500)
+                @1371 return
+            } @1372
+            @1373 return
+        } @1374
+        @1375 if ($团聚中秋 == 49) {
+            @1376 DelTaskLog($团聚中秋奖励)
+            @1377 DeleTaskLog($团聚中秋)
+            @1378 Random($r, 30)
+            @1379 if ($r == 15) {
+                @1380 AddFlagTime(12, 3600)
+            } @1382
+            @1384 if ($cl == 0) {
+                @1385 AddExp(5000)
+                @1386 AddNumen(400)
+                @1387 return
+            } @1388
+            @1389 if ($cl == 1) {
+                @1390 AddExp(8000)
+                @1391 AddNumen(400)
+                @1392 return
+            } @1393
+            @1394 if ($cl == 2) {
+                @1395 AddExp(16000)
+                @1396 AddNumen(500)
+                @1397 return
+            } @1398
+            @1399 if ($cl == 3) {
+                @1400 AddExp(16000)
+                @1401 AddNumen(500)
+                @1402 return
+            } @1403
+            @1404 if ($cl >= 4) {
+                @1405 AddExp(16000)
+                @1406 AddNumen(500)
+                @1407 return
+            } @1408
+            @1409 return
+        } @1410
+        @1411 if ($团聚中秋 == 50) {
+            @1412 DelTaskLog($团聚中秋奖励)
+            @1413 DeleTaskLog($团聚中秋)
+            @1414 Random($r, 30)
+            @1415 if ($r == 15) {
+                @1416 AddFlagTime(12, 3600)
+            } @1418
+            @1420 if ($cl == 0) {
+                @1421 AddExp(5000)
+                @1422 AddNumen(400)
+                @1423 return
+            } @1424
+            @1425 if ($cl == 1) {
+                @1426 AddExp(8000)
+                @1427 AddNumen(400)
+                @1428 return
+            } @1429
+            @1430 if ($cl == 2) {
+                @1431 AddExp(16000)
+                @1432 AddNumen(500)
+                @1433 return
+            } @1434
+            @1435 if ($cl == 3) {
+                @1436 AddExp(16000)
+                @1437 AddNumen(500)
+                @1438 return
+            } @1439
+            @1440 if ($cl >= 4) {
+                @1441 AddExp(16000)
+                @1442 AddNumen(500)
+                @1443 return
+            } @1444
+            @1445 return
+        } @1446
+        @1449 if ($团聚中秋 == 51) {
+            @1450 DelTaskLog($团聚中秋奖励)
+            @1451 DeleTaskLog($团聚中秋)
+            @1452 Random($r, 30)
+            @1453 if ($r == 15) {
+                @1455 GiveItem("奇门遁甲符", 1)
+            } @1456
+            @1458 if ($cl == 0) {
+                @1459 AddExp(8000)
+                @1460 AddNumen(500)
+                @1461 return
+            } @1462
+            @1463 if ($cl == 1) {
+                @1464 AddExp(16000)
+                @1465 AddNumen(500)
+                @1466 return
+            } @1467
+            @1468 if ($cl == 2) {
+                @1469 AddExp(30000)
+                @1470 AddNumen(600)
+                @1471 return
+            } @1472
+            @1473 if ($cl == 3) {
+                @1474 AddExp(30000)
+                @1475 AddNumen(600)
+                @1476 return
+            } @1477
+            @1478 if ($cl >= 4) {
+                @1479 AddExp(30000)
+                @1480 AddNumen(600)
+                @1481 return
+            } @1482
+            @1483 return
+        } @1484
+        @1485 if ($团聚中秋 == 52) {
+            @1486 DelTaskLog($团聚中秋奖励)
+            @1487 DeleTaskLog($团聚中秋)
+            @1488 Random($r, 30)
+            @1489 if ($r == 15) {
+                @1491 GiveItem("奇门遁甲符", 1)
+            } @1492
+            @1494 if ($cl == 0) {
+                @1495 AddExp(8000)
+                @1496 AddNumen(500)
+                @1497 return
+            } @1498
+            @1499 if ($cl == 1) {
+                @1500 AddExp(16000)
+                @1501 AddNumen(500)
+                @1502 return
+            } @1503
+            @1504 if ($cl == 2) {
+                @1505 AddExp(30000)
+                @1506 AddNumen(600)
+                @1507 return
+            } @1508
+            @1509 if ($cl == 3) {
+                @1510 AddExp(30000)
+                @1511 AddNumen(600)
+                @1512 return
+            } @1513
+            @1514 if ($cl >= 4) {
+                @1515 AddExp(30000)
+                @1516 AddNumen(600)
+                @1517 return
+            } @1518
+            @1519 return
+        } @1520
+        @1521 if ($团聚中秋 == 53) {
+            @1522 DelTaskLog($团聚中秋奖励)
+            @1523 DeleTaskLog($团聚中秋)
+            @1524 Random($r, 30)
+            @1525 if ($r == 15) {
+                @1527 GiveItem("奇门遁甲符", 1)
+            } @1528
+            @1530 if ($cl == 0) {
+                @1531 AddExp(8000)
+                @1532 AddNumen(500)
+                @1533 return
+            } @1534
+            @1535 if ($cl == 1) {
+                @1536 AddExp(16000)
+                @1537 AddNumen(500)
+                @1538 return
+            } @1539
+            @1540 if ($cl == 2) {
+                @1541 AddExp(30000)
+                @1542 AddNumen(600)
+                @1543 return
+            } @1544
+            @1545 if ($cl == 3) {
+                @1546 AddExp(30000)
+                @1547 AddNumen(600)
+                @1548 return
+            } @1549
+            @1550 if ($cl >= 4) {
+                @1551 AddExp(30000)
+                @1552 AddNumen(600)
+                @1553 return
+            } @1554
+            @1555 return
+        } @1556
+        @1557 if ($团聚中秋 == 54) {
+            @1558 DelTaskLog($团聚中秋奖励)
+            @1559 DeleTaskLog($团聚中秋)
+            @1560 Random($r, 30)
+            @1561 if ($r == 15) {
+                @1563 GiveItem("奇门遁甲符", 1)
+            } @1564
+            @1566 if ($cl == 0) {
+                @1567 AddExp(8000)
+                @1568 AddNumen(500)
+                @1569 return
+            } @1570
+            @1571 if ($cl == 1) {
+                @1572 AddExp(16000)
+                @1573 AddNumen(500)
+                @1574 return
+            } @1575
+            @1576 if ($cl == 2) {
+                @1577 AddExp(30000)
+                @1578 AddNumen(600)
+                @1579 return
+            } @1580
+            @1581 if ($cl == 3) {
+                @1582 AddExp(30000)
+                @1583 AddNumen(600)
+                @1584 return
+            } @1585
+            @1586 if ($cl >= 4) {
+                @1587 AddExp(30000)
+                @1588 AddNumen(600)
+                @1589 return
+            } @1590
+            @1591 return
+        } @1592
+        @1593 if ($团聚中秋 == 55) {
+            @1594 DelTaskLog($团聚中秋奖励)
+            @1595 DeleTaskLog($团聚中秋)
+            @1596 Random($r, 30)
+            @1597 if ($r == 15) {
+                @1599 GiveItem("奇门遁甲符", 1)
+            } @1600
+            @1602 if ($cl == 0) {
+                @1603 AddExp(8000)
+                @1604 AddNumen(500)
+                @1605 return
+            } @1606
+            @1607 if ($cl == 1) {
+                @1608 AddExp(16000)
+                @1609 AddNumen(500)
+                @1610 return
+            } @1611
+            @1612 if ($cl == 2) {
+                @1613 AddExp(30000)
+                @1614 AddNumen(600)
+                @1615 return
+            } @1616
+            @1617 if ($cl == 3) {
+                @1618 AddExp(30000)
+                @1619 AddNumen(600)
+                @1620 return
+            } @1621
+            @1622 if ($cl >= 4) {
+                @1623 AddExp(30000)
+                @1624 AddNumen(600)
+                @1625 return
+            } @1626
+            @1627 return
+        } @1628
+        @1629 if ($团聚中秋 == 56) {
+            @1630 DelTaskLog($团聚中秋奖励)
+            @1631 DeleTaskLog($团聚中秋)
+            @1632 Random($r, 30)
+            @1633 if ($r == 15) {
+                @1635 GiveItem("奇门遁甲符", 1)
+            } @1636
+            @1638 if ($cl == 0) {
+                @1639 AddExp(8000)
+                @1640 AddNumen(500)
+                @1641 return
+            } @1642
+            @1643 if ($cl == 1) {
+                @1644 AddExp(16000)
+                @1645 AddNumen(500)
+                @1646 return
+            } @1647
+            @1648 if ($cl == 2) {
+                @1649 AddExp(30000)
+                @1650 AddNumen(600)
+                @1651 return
+            } @1652
+            @1653 if ($cl == 3) {
+                @1654 AddExp(30000)
+                @1655 AddNumen(600)
+                @1656 return
+            } @1657
+            @1658 if ($cl >= 4) {
+                @1659 AddExp(30000)
+                @1660 AddNumen(600)
+                @1661 return
+            } @1662
+            @1663 return
+        } @1664
+        @1665 if ($团聚中秋 == 57) {
+            @1666 DelTaskLog($团聚中秋奖励)
+            @1667 DeleTaskLog($团聚中秋)
+            @1668 Random($r, 30)
+            @1669 if ($r == 15) {
+                @1671 GiveItem("奇门遁甲符", 1)
+            } @1672
+            @1674 if ($cl == 0) {
+                @1675 AddExp(8000)
+                @1676 AddNumen(500)
+                @1677 return
+            } @1678
+            @1679 if ($cl == 1) {
+                @1680 AddExp(16000)
+                @1681 AddNumen(500)
+                @1682 return
+            } @1683
+            @1684 if ($cl == 2) {
+                @1685 AddExp(30000)
+                @1686 AddNumen(600)
+                @1687 return
+            } @1688
+            @1689 if ($cl == 3) {
+                @1690 AddExp(30000)
+                @1691 AddNumen(600)
+                @1692 return
+            } @1693
+            @1694 if ($cl >= 4) {
+                @1695 AddExp(30000)
+                @1696 AddNumen(600)
+                @1697 return
+            } @1698
+            @1699 return
+        } @1700
+        @1701 if ($团聚中秋 == 58) {
+            @1702 DelTaskLog($团聚中秋奖励)
+            @1703 DeleTaskLog($团聚中秋)
+            @1704 Random($r, 30)
+            @1705 if ($r == 15) {
+                @1707 GiveItem("奇门遁甲符", 1)
+            } @1708
+            @1710 if ($cl == 0) {
+                @1711 AddExp(8000)
+                @1712 AddNumen(500)
+                @1713 return
+            } @1714
+            @1715 if ($cl == 1) {
+                @1716 AddExp(16000)
+                @1717 AddNumen(500)
+                @1718 return
+            } @1719
+            @1720 if ($cl == 2) {
+                @1721 AddExp(30000)
+                @1722 AddNumen(600)
+                @1723 return
+            } @1724
+            @1725 if ($cl == 3) {
+                @1726 AddExp(30000)
+                @1727 AddNumen(600)
+                @1728 return
+            } @1729
+            @1730 if ($cl >= 4) {
+                @1731 AddExp(30000)
+                @1732 AddNumen(600)
+                @1733 return
+            } @1734
+            @1735 return
+        } @1736
+        @1737 if ($团聚中秋 == 59) {
+            @1738 DelTaskLog($团聚中秋奖励)
+            @1739 DeleTaskLog($团聚中秋)
+            @1740 Random($r, 30)
+            @1741 if ($r == 15) {
+                @1743 GiveItem("奇门遁甲符", 1)
+            } @1744
+            @1746 if ($cl == 0) {
+                @1747 AddExp(8000)
+                @1748 AddNumen(500)
+                @1749 return
+            } @1750
+            @1751 if ($cl == 1) {
+                @1752 AddExp(16000)
+                @1753 AddNumen(500)
+                @1754 return
+            } @1755
+            @1756 if ($cl == 2) {
+                @1757 AddExp(30000)
+                @1758 AddNumen(600)
+                @1759 return
+            } @1760
+            @1761 if ($cl == 3) {
+                @1762 AddExp(30000)
+                @1763 AddNumen(600)
+                @1764 return
+            } @1765
+            @1766 if ($cl >= 4) {
+                @1767 AddExp(30000)
+                @1768 AddNumen(600)
+                @1769 return
+            } @1770
+            @1771 return
+        } @1772
+        @1773 if ($团聚中秋 == 60) {
+            @1774 DelTaskLog($团聚中秋奖励)
+            @1775 DeleTaskLog($团聚中秋)
+            @1776 Random($r, 30)
+            @1777 if ($r == 15) {
+                @1778 GiveItem("奇门遁甲符", 1)
+            } @1779
+            @1781 if ($cl == 0) {
+                @1782 AddExp(8000)
+                @1783 AddNumen(500)
+                @1784 return
+            } @1785
+            @1786 if ($cl == 1) {
+                @1787 AddExp(16000)
+                @1788 AddNumen(500)
+                @1789 return
+            } @1790
+            @1791 if ($cl == 2) {
+                @1792 AddExp(30000)
+                @1793 AddNumen(600)
+                @1794 return
+            } @1795
+            @1796 if ($cl == 3) {
+                @1797 AddExp(30000)
+                @1798 AddNumen(600)
+                @1799 return
+            } @1800
+            @1801 if ($cl >= 4) {
+                @1802 AddExp(30000)
+                @1803 AddNumen(600)
+                @1804 return
+            } @1805
+            @1806 return
+        } @1807
+        @1810 if ($团聚中秋 == 61) {
+            @1811 DelTaskLog($团聚中秋奖励)
+            @1812 DeleTaskLog($团聚中秋)
+            @1813 Random($r, 30)
+            @1814 if ($r == 15) {
+                @1815 AddFlagTime(11, 3600)
+            } @1816
+            @1818 if ($cl == 0) {
+                @1819 AddExp(10000)
+                @1820 AddNumen(600)
+                @1821 return
+            } @1822
+            @1823 if ($cl == 1) {
+                @1824 AddExp(30000)
+                @1825 AddNumen(600)
+                @1826 return
+            } @1827
+            @1828 if ($cl == 2) {
+                @1829 AddExp(60000)
+                @1830 AddNumen(700)
+                @1831 return
+            } @1832
+            @1833 if ($cl == 3) {
+                @1834 AddExp(60000)
+                @1835 AddNumen(700)
+                @1836 return
+            } @1837
+            @1838 if ($cl >= 4) {
+                @1839 AddExp(60000)
+                @1840 AddNumen(700)
+                @1841 return
+            } @1842
+            @1843 return
+        } @1844
+        @1845 if ($团聚中秋 == 62) {
+            @1846 DelTaskLog($团聚中秋奖励)
+            @1847 DeleTaskLog($团聚中秋)
+            @1848 Random($r, 30)
+            @1849 if ($r == 15) {
+                @1850 AddFlagTime(11, 3600)
+            } @1851
+            @1853 if ($cl == 0) {
+                @1854 AddExp(10000)
+                @1855 AddNumen(600)
+                @1856 return
+            } @1857
+            @1858 if ($cl == 1) {
+                @1859 AddExp(30000)
+                @1860 AddNumen(600)
+                @1861 return
+            } @1862
+            @1863 if ($cl == 2) {
+                @1864 AddExp(60000)
+                @1865 AddNumen(700)
+                @1866 return
+            } @1867
+            @1868 if ($cl == 3) {
+                @1869 AddExp(60000)
+                @1870 AddNumen(700)
+                @1871 return
+            } @1872
+            @1873 if ($cl >= 4) {
+                @1874 AddExp(60000)
+                @1875 AddNumen(700)
+                @1876 return
+            } @1877
+            @1878 return
+        } @1879
+        @1880 if ($团聚中秋 == 63) {
+            @1881 DelTaskLog($团聚中秋奖励)
+            @1882 DeleTaskLog($团聚中秋)
+            @1883 Random($r, 30)
+            @1884 if ($r == 15) {
+                @1885 AddFlagTime(11, 3600)
+            } @1886
+            @1888 if ($cl == 0) {
+                @1889 AddExp(10000)
+                @1890 AddNumen(600)
+                @1891 return
+            } @1892
+            @1893 if ($cl == 1) {
+                @1894 AddExp(30000)
+                @1895 AddNumen(600)
+                @1896 return
+            } @1897
+            @1898 if ($cl == 2) {
+                @1899 AddExp(60000)
+                @1900 AddNumen(700)
+                @1901 return
+            } @1902
+            @1903 if ($cl == 3) {
+                @1904 AddExp(60000)
+                @1905 AddNumen(700)
+                @1906 return
+            } @1907
+            @1908 if ($cl >= 4) {
+                @1909 AddExp(60000)
+                @1910 AddNumen(700)
+                @1911 return
+            } @1912
+            @1913 return
+        } @1914
+        @1915 if ($团聚中秋 == 64) {
+            @1916 DelTaskLog($团聚中秋奖励)
+            @1917 DeleTaskLog($团聚中秋)
+            @1918 Random($r, 30)
+            @1919 if ($r == 15) {
+                @1920 AddFlagTime(11, 3600)
+            } @1921
+            @1923 if ($cl == 0) {
+                @1924 AddExp(10000)
+                @1925 AddNumen(600)
+                @1926 return
+            } @1927
+            @1928 if ($cl == 1) {
+                @1929 AddExp(30000)
+                @1930 AddNumen(600)
+                @1931 return
+            } @1932
+            @1933 if ($cl == 2) {
+                @1934 AddExp(60000)
+                @1935 AddNumen(700)
+                @1936 return
+            } @1937
+            @1938 if ($cl == 3) {
+                @1939 AddExp(60000)
+                @1940 AddNumen(700)
+                @1941 return
+            } @1942
+            @1943 if ($cl >= 4) {
+                @1944 AddExp(60000)
+                @1945 AddNumen(700)
+                @1946 return
+            } @1947
+            @1948 return
+        } @1949
+        @1950 if ($团聚中秋 == 65) {
+            @1951 DelTaskLog($团聚中秋奖励)
+            @1952 DeleTaskLog($团聚中秋)
+            @1953 Random($r, 30)
+            @1954 if ($r == 15) {
+                @1955 AddFlagTime(11, 3600)
+            } @1956
+            @1958 if ($cl == 0) {
+                @1959 AddExp(10000)
+                @1960 AddNumen(600)
+                @1961 return
+            } @1962
+            @1963 if ($cl == 1) {
+                @1964 AddExp(30000)
+                @1965 AddNumen(600)
+                @1966 return
+            } @1967
+            @1968 if ($cl == 2) {
+                @1969 AddExp(60000)
+                @1970 AddNumen(700)
+                @1971 return
+            } @1972
+            @1973 if ($cl == 3) {
+                @1974 AddExp(60000)
+                @1975 AddNumen(700)
+                @1976 return
+            } @1977
+            @1978 if ($cl >= 4) {
+                @1979 AddExp(60000)
+                @1980 AddNumen(700)
+                @1981 return
+            } @1982
+            @1983 return
+        } @1984
+        @1985 if ($团聚中秋 == 66) {
+            @1986 DelTaskLog($团聚中秋奖励)
+            @1987 DeleTaskLog($团聚中秋)
+            @1988 Random($r, 30)
+            @1989 if ($r == 15) {
+                @1990 AddFlagTime(11, 3600)
+            } @1991
+            @1993 if ($cl == 0) {
+                @1994 AddExp(10000)
+                @1995 AddNumen(600)
+                @1996 return
+            } @1997
+            @1998 if ($cl == 1) {
+                @1999 AddExp(30000)
+                @2000 AddNumen(600)
+                @2001 return
+            } @2002
+            @2003 if ($cl == 2) {
+                @2004 AddExp(60000)
+                @2005 AddNumen(700)
+                @2006 return
+            } @2007
+            @2008 if ($cl == 3) {
+                @2009 AddExp(60000)
+                @2010 AddNumen(700)
+                @2011 return
+            } @2012
+            @2013 if ($cl >= 4) {
+                @2014 AddExp(60000)
+                @2015 AddNumen(700)
+                @2016 return
+            } @2017
+            @2018 return
+        } @2019
+        @2020 if ($团聚中秋 == 67) {
+            @2021 DelTaskLog($团聚中秋奖励)
+            @2022 DeleTaskLog($团聚中秋)
+            @2023 Random($r, 30)
+            @2024 if ($r == 15) {
+                @2025 AddFlagTime(11, 3600)
+            } @2026
+            @2028 if ($cl == 0) {
+                @2029 AddExp(10000)
+                @2030 AddNumen(600)
+                @2031 return
+            } @2032
+            @2033 if ($cl == 1) {
+                @2034 AddExp(30000)
+                @2035 AddNumen(600)
+                @2036 return
+            } @2037
+            @2038 if ($cl == 2) {
+                @2039 AddExp(60000)
+                @2040 AddNumen(700)
+                @2041 return
+            } @2042
+            @2043 if ($cl == 3) {
+                @2044 AddExp(60000)
+                @2045 AddNumen(700)
+                @2046 return
+            } @2047
+            @2048 if ($cl >= 4) {
+                @2049 AddExp(60000)
+                @2050 AddNumen(700)
+                @2051 return
+            } @2052
+            @2053 return
+        } @2054
+        @2055 if ($团聚中秋 == 68) {
+            @2056 DelTaskLog($团聚中秋奖励)
+            @2057 DeleTaskLog($团聚中秋)
+            @2058 Random($r, 30)
+            @2059 if ($r == 15) {
+                @2060 AddFlagTime(11, 3600)
+            } @2061
+            @2063 if ($cl == 0) {
+                @2064 AddExp(10000)
+                @2065 AddNumen(600)
+                @2066 return
+            } @2067
+            @2068 if ($cl == 1) {
+                @2069 AddExp(30000)
+                @2070 AddNumen(600)
+                @2071 return
+            } @2072
+            @2073 if ($cl == 2) {
+                @2074 AddExp(60000)
+                @2075 AddNumen(700)
+                @2076 return
+            } @2077
+            @2078 if ($cl == 3) {
+                @2079 AddExp(60000)
+                @2080 AddNumen(700)
+                @2081 return
+            } @2082
+            @2083 if ($cl >= 4) {
+                @2084 AddExp(60000)
+                @2085 AddNumen(700)
+                @2086 return
+            } @2087
+            @2088 return
+        } @2089
+        @2090 if ($团聚中秋 == 69) {
+            @2091 DelTaskLog($团聚中秋奖励)
+            @2092 DeleTaskLog($团聚中秋)
+            @2093 Random($r, 30)
+            @2094 if ($r == 15) {
+                @2095 AddFlagTime(11, 3600)
+            } @2096
+            @2098 if ($cl == 0) {
+                @2099 AddExp(10000)
+                @2100 AddNumen(600)
+                @2101 return
+            } @2102
+            @2103 if ($cl == 1) {
+                @2104 AddExp(30000)
+                @2105 AddNumen(600)
+                @2106 return
+            } @2107
+            @2108 if ($cl == 2) {
+                @2109 AddExp(60000)
+                @2110 AddNumen(700)
+                @2111 return
+            } @2112
+            @2113 if ($cl == 3) {
+                @2114 AddExp(60000)
+                @2115 AddNumen(700)
+                @2116 return
+            } @2117
+            @2118 if ($cl >= 4) {
+                @2119 AddExp(60000)
+                @2120 AddNumen(700)
+                @2121 return
+            } @2122
+            @2123 return
+        } @2124
+        @2125 if ($团聚中秋 == 70) {
+            @2126 DelTaskLog($团聚中秋奖励)
+            @2127 DeleTaskLog($团聚中秋)
+            @2128 Random($r, 30)
+            @2129 if ($r == 15) {
+                @2130 AddFlagTime(11, 3600)
+            } @2131
+            @2133 if ($cl == 0) {
+                @2134 AddExp(10000)
+                @2135 AddNumen(600)
+                @2136 return
+            } @2137
+            @2138 if ($cl == 1) {
+                @2139 AddExp(30000)
+                @2140 AddNumen(600)
+                @2141 return
+            } @2142
+            @2143 if ($cl == 2) {
+                @2144 AddExp(60000)
+                @2145 AddNumen(700)
+                @2146 return
+            } @2147
+            @2148 if ($cl == 3) {
+                @2149 AddExp(60000)
+                @2150 AddNumen(700)
+                @2151 return
+            } @2152
+            @2153 if ($cl >= 4) {
+                @2154 AddExp(60000)
+                @2155 AddNumen(700)
+                @2156 return
+            } @2157
+            @2158 return
+        } @2159
+        @2163 if ($团聚中秋 == 71) {
+            @2164 DelTaskLog($团聚中秋奖励)
+            @2165 DeleTaskLog($团聚中秋)
+            @2167 GiveItem("逆回城符", 1)
+            @2168 GiveItem("组队传送符", 1)
+            @2170 if ($cl == 0) {
+                @2171 AddExp(20000)
+                @2172 AddNumen(700)
+                @2173 return
+            } @2174
+            @2175 if ($cl == 1) {
+                @2176 AddExp(60000)
+                @2177 AddNumen(700)
+                @2178 return
+            } @2179
+            @2180 if ($cl == 2) {
+                @2181 AddExp(100000)
+                @2182 AddNumen(800)
+                @2183 return
+            } @2184
+            @2185 if ($cl == 3) {
+                @2186 AddExp(100000)
+                @2187 AddNumen(800)
+                @2188 return
+            } @2189
+            @2190 if ($cl >= 4) {
+                @2191 AddExp(100000)
+                @2192 AddNumen(800)
+                @2193 return
+            } @2194
+            @2195 return
+        } @2196
+        @2197 if ($团聚中秋 == 72) {
+            @2198 DelTaskLog($团聚中秋奖励)
+            @2199 DeleTaskLog($团聚中秋)
+            @2201 GiveItem("逆回城符", 1)
+            @2202 GiveItem("组队传送符", 1)
+            @2204 if ($cl == 0) {
+                @2205 AddExp(20000)
+                @2206 AddNumen(700)
+                @2207 return
+            } @2208
+            @2209 if ($cl == 1) {
+                @2210 AddExp(60000)
+                @2211 AddNumen(700)
+                @2212 return
+            } @2213
+            @2214 if ($cl == 2) {
+                @2215 AddExp(100000)
+                @2216 AddNumen(800)
+                @2217 return
+            } @2218
+            @2219 if ($cl == 3) {
+                @2220 AddExp(100000)
+                @2221 AddNumen(800)
+                @2222 return
+            } @2223
+            @2224 if ($cl >= 4) {
+                @2225 AddExp(100000)
+                @2226 AddNumen(800)
+                @2227 return
+            } @2228
+            @2229 return
+        } @2230
+        @2231 if ($团聚中秋 == 73) {
+            @2232 DelTaskLog($团聚中秋奖励)
+            @2233 DeleTaskLog($团聚中秋)
+            @2235 GiveItem("逆回城符", 1)
+            @2236 GiveItem("组队传送符", 1)
+            @2238 if ($cl == 0) {
+                @2239 AddExp(20000)
+                @2240 AddNumen(700)
+                @2241 return
+            } @2242
+            @2243 if ($cl == 1) {
+                @2244 AddExp(60000)
+                @2245 AddNumen(700)
+                @2246 return
+            } @2247
+            @2248 if ($cl == 2) {
+                @2249 AddExp(100000)
+                @2250 AddNumen(800)
+                @2251 return
+            } @2252
+            @2253 if ($cl == 3) {
+                @2254 AddExp(100000)
+                @2255 AddNumen(800)
+                @2256 return
+            } @2257
+            @2258 if ($cl >= 4) {
+                @2259 AddExp(100000)
+                @2260 AddNumen(800)
+                @2261 return
+            } @2262
+            @2263 return
+        } @2264
+        @2265 if ($团聚中秋 == 74) {
+            @2266 DelTaskLog($团聚中秋奖励)
+            @2267 DeleTaskLog($团聚中秋)
+            @2269 GiveItem("逆回城符", 1)
+            @2270 GiveItem("组队传送符", 1)
+            @2272 if ($cl == 0) {
+                @2273 AddExp(20000)
+                @2274 AddNumen(700)
+                @2275 return
+            } @2276
+            @2277 if ($cl == 1) {
+                @2278 AddExp(60000)
+                @2279 AddNumen(700)
+                @2280 return
+            } @2281
+            @2282 if ($cl == 2) {
+                @2283 AddExp(100000)
+                @2284 AddNumen(800)
+                @2285 return
+            } @2286
+            @2287 if ($cl == 3) {
+                @2288 AddExp(100000)
+                @2289 AddNumen(800)
+                @2290 return
+            } @2291
+            @2292 if ($cl >= 4) {
+                @2293 AddExp(100000)
+                @2294 AddNumen(800)
+                @2295 return
+            } @2296
+            @2297 return
+        } @2298
+        @2299 if ($团聚中秋 == 75) {
+            @2300 DelTaskLog($团聚中秋奖励)
+            @2301 DeleTaskLog($团聚中秋)
+            @2302 GiveItem("逆回城符", 1)
+            @2303 GiveItem("组队传送符", 1)
+            @2305 if ($cl == 0) {
+                @2306 AddExp(20000)
+                @2307 AddNumen(700)
+                @2308 return
+            } @2309
+            @2310 if ($cl == 1) {
+                @2311 AddExp(60000)
+                @2312 AddNumen(700)
+                @2313 return
+            } @2314
+            @2315 if ($cl == 2) {
+                @2316 AddExp(100000)
+                @2317 AddNumen(800)
+                @2318 return
+            } @2319
+            @2320 if ($cl == 3) {
+                @2321 AddExp(100000)
+                @2322 AddNumen(800)
+                @2323 return
+            } @2324
+            @2325 if ($cl >= 4) {
+                @2326 AddExp(100000)
+                @2327 AddNumen(800)
+                @2328 return
+            } @2329
+            @2330 return
+        } @2331
+        @2332 if ($团聚中秋 == 76) {
+            @2333 DelTaskLog($团聚中秋奖励)
+            @2334 DeleTaskLog($团聚中秋)
+            @2335 GiveItem("逆回城符", 1)
+            @2336 GiveItem("组队传送符", 1)
+            @2338 if ($cl == 0) {
+                @2339 AddExp(20000)
+                @2340 AddNumen(700)
+                @2341 return
+            } @2342
+            @2343 if ($cl == 1) {
+                @2344 AddExp(60000)
+                @2345 AddNumen(700)
+                @2346 return
+            } @2347
+            @2348 if ($cl == 2) {
+                @2349 AddExp(100000)
+                @2350 AddNumen(800)
+                @2351 return
+            } @2352
+            @2353 if ($cl == 3) {
+                @2354 AddExp(100000)
+                @2355 AddNumen(800)
+                @2356 return
+            } @2357
+            @2358 if ($cl == 4) {
+                @2359 AddExp(100000)
+                @2360 AddNumen(800)
+                @2361 return
+            } @2362
+            @2363 return
+        } @2364
+        @2365 if ($团聚中秋 == 77) {
+            @2366 DelTaskLog($团聚中秋奖励)
+            @2367 DeleTaskLog($团聚中秋)
+            @2368 GiveItem("逆回城符", 1)
+            @2369 GiveItem("组队传送符", 1)
+            @2371 if ($cl == 0) {
+                @2372 AddExp(20000)
+                @2373 AddNumen(700)
+                @2374 return
+            } @2375
+            @2376 if ($cl == 1) {
+                @2377 AddExp(60000)
+                @2378 AddNumen(700)
+                @2379 return
+            } @2380
+            @2381 if ($cl == 2) {
+                @2382 AddExp(100000)
+                @2383 AddNumen(800)
+                @2384 return
+            } @2385
+            @2386 if ($cl == 3) {
+                @2387 AddExp(100000)
+                @2388 AddNumen(800)
+                @2389 return
+            } @2390
+            @2391 if ($cl >= 4) {
+                @2392 AddExp(100000)
+                @2393 AddNumen(800)
+                @2394 return
+            } @2395
+            @2396 return
+        } @2397
+        @2398 if ($团聚中秋 == 78) {
+            @2399 DelTaskLog($团聚中秋奖励)
+            @2400 DeleTaskLog($团聚中秋)
+            @2401 GiveItem("逆回城符", 1)
+            @2402 GiveItem("组队传送符", 1)
+            @2404 if ($cl == 0) {
+                @2405 AddExp(20000)
+                @2406 AddNumen(700)
+                @2407 return
+            } @2408
+            @2409 if ($cl == 1) {
+                @2410 AddExp(60000)
+                @2411 AddNumen(700)
+                @2412 return
+            } @2413
+            @2414 if ($cl == 2) {
+                @2415 AddExp(100000)
+                @2416 AddNumen(800)
+                @2417 return
+            } @2418
+            @2419 if ($cl == 3) {
+                @2420 AddExp(100000)
+                @2421 AddNumen(800)
+                @2422 return
+            } @2423
+            @2424 if ($cl >= 4) {
+                @2425 AddExp(100000)
+                @2426 AddNumen(800)
+                @2427 return
+            } @2428
+            @2429 return
+        } @2430
+        @2431 if ($团聚中秋 == 79) {
+            @2432 DelTaskLog($团聚中秋奖励)
+            @2433 DeleTaskLog($团聚中秋)
+            @2434 GiveItem("逆回城符", 1)
+            @2435 GiveItem("组队传送符", 1)
+            @2436 if ($cl == 0) {
+                @2437 AddExp(20000)
+                @2438 AddNumen(700)
+                @2439 return
+            } @2440
+            @2441 if ($cl == 1) {
+                @2442 AddExp(60000)
+                @2443 AddNumen(700)
+                @2444 return
+            } @2445
+            @2446 if ($cl == 2) {
+                @2447 AddExp(100000)
+                @2448 AddNumen(800)
+                @2449 return
+            } @2450
+            @2451 if ($cl == 3) {
+                @2452 AddExp(100000)
+                @2453 AddNumen(800)
+                @2454 return
+            } @2455
+            @2456 if ($cl >= 4) {
+                @2457 AddExp(100000)
+                @2458 AddNumen(800)
+                @2459 return
+            } @2460
+            @2461 return
+        } @2462
+        @2463 if ($团聚中秋 == 80) {
+            @2464 DelTaskLog($团聚中秋奖励)
+            @2465 DeleTaskLog($团聚中秋)
+            @2466 GiveItem("逆回城符", 1)
+            @2467 GiveItem("组队传送符", 1)
+            @2469 if ($cl == 0) {
+                @2470 AddExp(20000)
+                @2471 AddNumen(700)
+                @2472 return
+            } @2473
+            @2474 if ($cl == 1) {
+                @2475 AddExp(60000)
+                @2476 AddNumen(700)
+                @2477 return
+            } @2478
+            @2479 if ($cl == 2) {
+                @2480 AddExp(100000)
+                @2481 AddNumen(800)
+                @2482 return
+            } @2483
+            @2484 if ($cl == 3) {
+                @2485 AddExp(100000)
+                @2486 AddNumen(800)
+                @2487 return
+            } @2488
+            @2489 if ($cl >= 4) {
+                @2490 AddExp(100000)
+                @2491 AddNumen(800)
+                @2492 return
+            } @2493
+            @2494 return
+        } @2495
+        @2499 if ($团聚中秋 == 81) {
+            @2500 DelTaskLog($团聚中秋奖励)
+            @2501 DeleTaskLog($团聚中秋)
+            @2502 Random($r, 30)
+            @2503 if ($r == 15) {
+                @2504 AddFlagTime(13, 3600)
+            } @2505
+            @2507 if ($cl == 0) {
+                @2508 AddExp(40000)
+                @2509 AddNumen(800)
+                @2510 return
+            } @2511
+            @2512 if ($cl == 1) {
+                @2513 AddExp(100000)
+                @2514 AddNumen(800)
+                @2515 return
+            } @2516
+            @2517 if ($cl == 2) {
+                @2518 AddExp(200000)
+                @2519 AddNumen(900)
+                @2520 return
+            } @2521
+            @2522 if ($cl == 3) {
+                @2523 AddExp(200000)
+                @2524 AddNumen(900)
+                @2525 return
+            } @2526
+            @2527 if ($cl >= 4) {
+                @2528 AddExp(200000)
+                @2529 AddNumen(900)
+                @2530 return
+            } @2531
+            @2532 return
+        } @2533
+        @2534 if ($团聚中秋 == 82) {
+            @2535 DelTaskLog($团聚中秋奖励)
+            @2536 DeleTaskLog($团聚中秋)
+            @2537 Random($r, 30)
+            @2538 if ($r == 15) {
+                @2539 AddFlagTime(13, 3600)
+            } @2540
+            @2542 if ($cl == 0) {
+                @2543 AddExp(40000)
+                @2544 AddNumen(800)
+                @2545 return
+            } @2546
+            @2547 if ($cl == 1) {
+                @2548 AddExp(100000)
+                @2549 AddNumen(800)
+                @2550 return
+            } @2551
+            @2552 if ($cl == 2) {
+                @2553 AddExp(200000)
+                @2554 AddNumen(900)
+                @2555 return
+            } @2556
+            @2557 if ($cl == 3) {
+                @2558 AddExp(200000)
+                @2559 AddNumen(900)
+                @2560 return
+            } @2561
+            @2562 if ($cl >= 4) {
+                @2563 AddExp(200000)
+                @2564 AddNumen(900)
+                @2565 return
+            } @2566
+            @2567 return
+        } @2568
+        @2569 if ($团聚中秋 == 83) {
+            @2570 DelTaskLog($团聚中秋奖励)
+            @2571 DeleTaskLog($团聚中秋)
+            @2572 Random($r, 30)
+            @2573 if ($r == 15) {
+                @2574 AddFlagTime(13, 3600)
+            } @2575
+            @2577 if ($cl == 0) {
+                @2578 AddExp(40000)
+                @2579 AddNumen(800)
+                @2580 return
+            } @2581
+            @2582 if ($cl == 1) {
+                @2583 AddExp(100000)
+                @2584 AddNumen(800)
+                @2585 return
+            } @2586
+            @2587 if ($cl == 2) {
+                @2588 AddExp(200000)
+                @2589 AddNumen(900)
+                @2590 return
+            } @2591
+            @2592 if ($cl == 3) {
+                @2593 AddExp(200000)
+                @2594 AddNumen(900)
+                @2595 return
+            } @2596
+            @2597 if ($cl >= 4) {
+                @2598 AddExp(200000)
+                @2599 AddNumen(900)
+                @2600 return
+            } @2601
+            @2602 return
+        } @2603
+        @2604 if ($团聚中秋 == 84) {
+            @2605 DelTaskLog($团聚中秋奖励)
+            @2606 DeleTaskLog($团聚中秋)
+            @2607 Random($r, 30)
+            @2608 if ($r == 15) {
+                @2609 AddFlagTime(13, 3600)
+            } @2610
+            @2612 if ($cl == 0) {
+                @2613 AddExp(40000)
+                @2614 AddNumen(800)
+                @2615 return
+            } @2616
+            @2617 if ($cl == 1) {
+                @2618 AddExp(100000)
+                @2619 AddNumen(800)
+                @2620 return
+            } @2621
+            @2622 if ($cl == 2) {
+                @2623 AddExp(200000)
+                @2624 AddNumen(900)
+                @2625 return
+            } @2626
+            @2627 if ($cl == 3) {
+                @2628 AddExp(200000)
+                @2629 AddNumen(900)
+                @2630 return
+            } @2631
+            @2632 if ($cl >= 4) {
+                @2633 AddExp(200000)
+                @2634 AddNumen(900)
+                @2635 return
+            } @2636
+            @2637 return
+        } @2638
+        @2639 if ($团聚中秋 == 85) {
+            @2640 DelTaskLog($团聚中秋奖励)
+            @2641 DeleTaskLog($团聚中秋)
+            @2642 Random($r, 30)
+            @2643 if ($r == 15) {
+                @2644 AddFlagTime(13, 3600)
+            } @2645
+            @2647 if ($cl == 0) {
+                @2648 AddExp(40000)
+                @2649 AddNumen(800)
+                @2650 return
+            } @2651
+            @2652 if ($cl == 1) {
+                @2653 AddExp(100000)
+                @2654 AddNumen(800)
+                @2655 return
+            } @2656
+            @2657 if ($cl == 2) {
+                @2658 AddExp(200000)
+                @2659 AddNumen(900)
+                @2660 return
+            } @2661
+            @2662 if ($cl == 3) {
+                @2663 AddExp(200000)
+                @2664 AddNumen(900)
+                @2665 return
+            } @2666
+            @2667 if ($cl >= 4) {
+                @2668 AddExp(200000)
+                @2669 AddNumen(900)
+                @2670 return
+            } @2671
+            @2672 return
+        } @2673
+        @2674 if ($团聚中秋 == 86) {
+            @2675 DelTaskLog($团聚中秋奖励)
+            @2676 DeleTaskLog($团聚中秋)
+            @2677 Random($r, 30)
+            @2678 if ($r == 15) {
+                @2679 AddFlagTime(13, 3600)
+            } @2680
+            @2682 if ($cl == 0) {
+                @2683 AddExp(40000)
+                @2684 AddNumen(800)
+                @2685 return
+            } @2686
+            @2687 if ($cl == 1) {
+                @2688 AddExp(100000)
+                @2689 AddNumen(800)
+                @2690 return
+            } @2691
+            @2692 if ($cl == 2) {
+                @2693 AddExp(200000)
+                @2694 AddNumen(900)
+                @2695 return
+            } @2696
+            @2697 if ($cl == 3) {
+                @2698 AddExp(200000)
+                @2699 AddNumen(900)
+                @2700 return
+            } @2701
+            @2702 if ($cl >= 4) {
+                @2703 AddExp(200000)
+                @2704 AddNumen(900)
+                @2705 return
+            } @2706
+            @2707 return
+        } @2708
+        @2709 if ($团聚中秋 == 87) {
+            @2710 DelTaskLog($团聚中秋奖励)
+            @2711 DeleTaskLog($团聚中秋)
+            @2712 Random($r, 30)
+            @2713 if ($r == 15) {
+                @2714 AddFlagTime(13, 3600)
+            } @2715
+            @2717 if ($cl == 0) {
+                @2718 AddExp(40000)
+                @2719 AddNumen(800)
+                @2720 return
+            } @2721
+            @2722 if ($cl == 1) {
+                @2723 AddExp(100000)
+                @2724 AddNumen(800)
+                @2725 return
+            } @2726
+            @2727 if ($cl == 2) {
+                @2728 AddExp(200000)
+                @2729 AddNumen(900)
+                @2730 return
+            } @2731
+            @2732 if ($cl == 3) {
+                @2733 AddExp(200000)
+                @2734 AddNumen(900)
+                @2735 return
+            } @2736
+            @2737 if ($cl >= 4) {
+                @2738 AddExp(200000)
+                @2739 AddNumen(900)
+                @2740 return
+            } @2741
+            @2742 return
+        } @2743
+        @2744 if ($团聚中秋 == 88) {
+            @2745 DelTaskLog($团聚中秋奖励)
+            @2746 DeleTaskLog($团聚中秋)
+            @2747 Random($r, 30)
+            @2748 if ($r == 15) {
+                @2749 AddFlagTime(13, 3600)
+            } @2750
+            @2752 if ($cl == 0) {
+                @2753 AddExp(40000)
+                @2754 AddNumen(800)
+                @2755 return
+            } @2756
+            @2757 if ($cl == 1) {
+                @2758 AddExp(100000)
+                @2759 AddNumen(800)
+                @2760 return
+            } @2761
+            @2762 if ($cl == 2) {
+                @2763 AddExp(200000)
+                @2764 AddNumen(900)
+                @2765 return
+            } @2766
+            @2767 if ($cl == 3) {
+                @2768 AddExp(200000)
+                @2769 AddNumen(900)
+                @2770 return
+            } @2771
+            @2772 if ($cl >= 4) {
+                @2773 AddExp(200000)
+                @2774 AddNumen(900)
+                @2775 return
+            } @2776
+            @2777 return
+        } @2778
+        @2779 if ($团聚中秋 == 89) {
+            @2780 DelTaskLog($团聚中秋奖励)
+            @2781 DeleTaskLog($团聚中秋)
+            @2782 Random($r, 30)
+            @2783 if ($r == 15) {
+                @2784 AddFlagTime(13, 3600)
+            } @2785
+            @2787 if ($cl == 0) {
+                @2788 AddExp(40000)
+                @2789 AddNumen(800)
+                @2790 return
+            } @2791
+            @2792 if ($cl == 1) {
+                @2793 AddExp(100000)
+                @2794 AddNumen(800)
+                @2795 return
+            } @2796
+            @2797 if ($cl == 2) {
+                @2798 AddExp(200000)
+                @2799 AddNumen(900)
+                @2800 return
+            } @2801
+            @2802 if ($cl == 3) {
+                @2803 AddExp(200000)
+                @2804 AddNumen(900)
+                @2805 return
+            } @2806
+            @2807 if ($cl >= 4) {
+                @2808 AddExp(200000)
+                @2809 AddNumen(900)
+                @2810 return
+            } @2811
+            @2812 return
+        } @2813
+        @2814 if ($团聚中秋 == 90) {
+            @2815 DelTaskLog($团聚中秋奖励)
+            @2816 DeleTaskLog($团聚中秋)
+            @2817 Random($r, 30)
+            @2818 if ($r == 15) {
+                @2819 AddFlagTime(13, 3600)
+            } @2820
+            @2822 if ($cl == 0) {
+                @2823 AddExp(40000)
+                @2824 AddNumen(800)
+                @2825 return
+            } @2826
+            @2827 if ($cl == 1) {
+                @2828 AddExp(100000)
+                @2829 AddNumen(800)
+                @2830 return
+            } @2831
+            @2832 if ($cl == 2) {
+                @2833 AddExp(200000)
+                @2834 AddNumen(900)
+                @2835 return
+            } @2836
+            @2837 if ($cl == 3) {
+                @2838 AddExp(200000)
+                @2839 AddNumen(900)
+                @2840 return
+            } @2841
+            @2842 if ($cl >= 4) {
+                @2843 AddExp(200000)
+                @2844 AddNumen(900)
+                @2845 return
+            } @2846
+            @2847 return
+        } @2848
+        @2852 if ($团聚中秋 == 91) {
+            @2853 DelTaskLog($团聚中秋奖励)
+            @2854 DeleTaskLog($团聚中秋)
+            @2855 Random($r, 30)
+            @2856 if ($r == 15) {
+                @2857 GiveItem("冥心丹", 1, 1)
+            } @2858
+            @2860 if ($cl == 0) {
+                @2861 AddExp(80000)
+                @2862 AddNumen(900)
+                @2863 return
+            } @2864
+            @2865 if ($cl == 1) {
+                @2866 AddExp(200000)
+                @2867 AddNumen(900)
+                @2868 return
+            } @2869
+            @2870 if ($cl == 2) {
+                @2871 AddExp(300000)
+                @2872 AddNumen(1000)
+                @2873 return
+            } @2874
+            @2875 if ($cl == 3) {
+                @2876 AddExp(300000)
+                @2877 AddNumen(1000)
+                @2878 return
+            } @2879
+            @2880 if ($cl >= 4) {
+                @2881 AddExp(300000)
+                @2882 AddNumen(1000)
+                @2883 return
+            } @2884
+            @2885 return
+        } @2886
+        @2887 if ($团聚中秋 == 92) {
+            @2888 DelTaskLog($团聚中秋奖励)
+            @2889 DeleTaskLog($团聚中秋)
+            @2890 Random($r, 30)
+            @2891 if ($r == 15) {
+                @2892 GiveItem("冥心丹", 1, 1)
+            } @2893
+            @2895 if ($cl == 0) {
+                @2896 AddExp(80000)
+                @2897 AddNumen(900)
+                @2898 return
+            } @2899
+            @2900 if ($cl == 1) {
+                @2901 AddExp(200000)
+                @2902 AddNumen(900)
+                @2903 return
+            } @2904
+            @2905 if ($cl == 2) {
+                @2906 AddExp(300000)
+                @2907 AddNumen(1000)
+                @2908 return
+            } @2909
+            @2910 if ($cl == 3) {
+                @2911 AddExp(300000)
+                @2912 AddNumen(1000)
+                @2913 return
+            } @2914
+            @2915 if ($cl >= 4) {
+                @2916 AddExp(300000)
+                @2917 AddNumen(1000)
+                @2918 return
+            } @2919
+            @2920 return
+        } @2921
+        @2922 if ($团聚中秋 == 93) {
+            @2923 DelTaskLog($团聚中秋奖励)
+            @2924 DeleTaskLog($团聚中秋)
+            @2925 Random($r, 30)
+            @2926 if ($r == 15) {
+                @2927 GiveItem("冥心丹", 1, 1)
+            } @2928
+            @2930 if ($cl == 0) {
+                @2931 AddExp(80000)
+                @2932 AddNumen(900)
+                @2933 return
+            } @2934
+            @2935 if ($cl == 1) {
+                @2936 AddExp(200000)
+                @2937 AddNumen(900)
+                @2938 return
+            } @2939
+            @2940 if ($cl == 2) {
+                @2941 AddExp(300000)
+                @2942 AddNumen(1000)
+                @2943 return
+            } @2944
+            @2945 if ($cl == 3) {
+                @2946 AddExp(300000)
+                @2947 AddNumen(1000)
+                @2948 return
+            } @2949
+            @2950 if ($cl >= 4) {
+                @2951 AddExp(300000)
+                @2952 AddNumen(1000)
+                @2953 return
+            } @2954
+            @2955 return
+        } @2956
+        @2957 if ($团聚中秋 == 94) {
+            @2958 DelTaskLog($团聚中秋奖励)
+            @2959 DeleTaskLog($团聚中秋)
+            @2960 Random($r, 30)
+            @2961 if ($r == 15) {
+                @2962 GiveItem("冥心丹", 1, 1)
+            } @2963
+            @2965 if ($cl == 0) {
+                @2966 AddExp(80000)
+                @2967 AddNumen(900)
+                @2968 return
+            } @2969
+            @2970 if ($cl == 1) {
+                @2971 AddExp(200000)
+                @2972 AddNumen(900)
+                @2973 return
+            } @2974
+            @2975 if ($cl == 2) {
+                @2976 AddExp(300000)
+                @2977 AddNumen(1000)
+                @2978 return
+            } @2979
+            @2980 if ($cl == 3) {
+                @2981 AddExp(300000)
+                @2982 AddNumen(1000)
+                @2983 return
+            } @2984
+            @2985 if ($cl >= 4) {
+                @2986 AddExp(300000)
+                @2987 AddNumen(1000)
+                @2988 return
+            } @2989
+            @2990 return
+        } @2991
+        @2992 if ($团聚中秋 == 95) {
+            @2993 DelTaskLog($团聚中秋奖励)
+            @2994 DeleTaskLog($团聚中秋)
+            @2995 Random($r, 30)
+            @2996 if ($r == 15) {
+                @2997 GiveItem("冥心丹", 1, 1)
+            } @2998
+            @3000 if ($cl == 0) {
+                @3001 AddExp(80000)
+                @3002 AddNumen(900)
+                @3003 return
+            } @3004
+            @3005 if ($cl == 1) {
+                @3006 AddExp(200000)
+                @3007 AddNumen(900)
+                @3008 return
+            } @3009
+            @3010 if ($cl == 2) {
+                @3011 AddExp(300000)
+                @3012 AddNumen(1000)
+                @3013 return
+            } @3014
+            @3015 if ($cl == 3) {
+                @3016 AddExp(300000)
+                @3017 AddNumen(1000)
+                @3018 return
+            } @3019
+            @3020 if ($cl >= 4) {
+                @3021 AddExp(300000)
+                @3022 AddNumen(1000)
+                @3023 return
+            } @3024
+            @3025 return
+        } @3026
+        @3027 if ($团聚中秋 == 96) {
+            @3028 DelTaskLog($团聚中秋奖励)
+            @3029 DeleTaskLog($团聚中秋)
+            @3030 Random($r, 30)
+            @3031 if ($r == 15) {
+                @3032 GiveItem("冥心丹", 1, 1)
+            } @3033
+            @3035 if ($cl == 0) {
+                @3036 AddExp(80000)
+                @3037 AddNumen(900)
+                @3038 return
+            } @3039
+            @3040 if ($cl == 1) {
+                @3041 AddExp(200000)
+                @3042 AddNumen(900)
+                @3043 return
+            } @3044
+            @3045 if ($cl == 2) {
+                @3046 AddExp(300000)
+                @3047 AddNumen(1000)
+                @3048 return
+            } @3049
+            @3050 if ($cl == 3) {
+                @3051 AddExp(300000)
+                @3052 AddNumen(1000)
+                @3053 return
+            } @3054
+            @3055 if ($cl >= 4) {
+                @3056 AddExp(300000)
+                @3057 AddNumen(1000)
+                @3058 return
+            } @3059
+            @3060 return
+        } @3061
+        @3062 if ($团聚中秋 == 97) {
+            @3063 DelTaskLog($团聚中秋奖励)
+            @3064 DeleTaskLog($团聚中秋)
+            @3065 Random($r, 30)
+            @3066 if ($r == 15) {
+                @3067 GiveItem("冥心丹", 1, 1)
+            } @3068
+            @3070 if ($cl == 0) {
+                @3071 AddExp(80000)
+                @3072 AddNumen(900)
+                @3073 return
+            } @3074
+            @3075 if ($cl == 1) {
+                @3076 AddExp(200000)
+                @3077 AddNumen(900)
+                @3078 return
+            } @3079
+            @3080 if ($cl == 2) {
+                @3081 AddExp(300000)
+                @3082 AddNumen(1000)
+                @3083 return
+            } @3084
+            @3085 if ($cl == 3) {
+                @3086 AddExp(300000)
+                @3087 AddNumen(1000)
+                @3088 return
+            } @3089
+            @3090 if ($cl >= 4) {
+                @3091 AddExp(300000)
+                @3092 AddNumen(1000)
+                @3093 return
+            } @3094
+            @3095 return
+        } @3096
+        @3097 if ($团聚中秋 == 98) {
+            @3098 DelTaskLog($团聚中秋奖励)
+            @3099 DeleTaskLog($团聚中秋)
+            @3100 Random($r, 30)
+            @3101 if ($r == 15) {
+                @3102 GiveItem("冥心丹", 1, 1)
+            } @3103
+            @3105 if ($cl == 0) {
+                @3106 AddExp(80000)
+                @3107 AddNumen(900)
+                @3108 return
+            } @3109
+            @3110 if ($cl == 1) {
+                @3111 AddExp(200000)
+                @3112 AddNumen(900)
+                @3113 return
+            } @3114
+            @3115 if ($cl == 2) {
+                @3116 AddExp(300000)
+                @3117 AddNumen(1000)
+                @3118 return
+            } @3119
+            @3120 if ($cl == 3) {
+                @3121 AddExp(300000)
+                @3122 AddNumen(1000)
+                @3123 return
+            } @3124
+            @3125 if ($cl >= 4) {
+                @3126 AddExp(300000)
+                @3127 AddNumen(1000)
+                @3128 return
+            } @3129
+            @3130 return
+        } @3131
+        @3132 if ($团聚中秋 == 99) {
+            @3133 DelTaskLog($团聚中秋奖励)
+            @3134 DeleTaskLog($团聚中秋)
+            @3135 Random($r, 30)
+            @3136 if ($r == 15) {
+                @3137 GiveItem("冥心丹", 1, 1)
+            } @3138
+            @3140 if ($cl == 0) {
+                @3141 AddExp(80000)
+                @3142 AddNumen(900)
+                @3143 return
+            } @3144
+            @3145 if ($cl == 1) {
+                @3146 AddExp(200000)
+                @3147 AddNumen(900)
+                @3148 return
+            } @3149
+            @3150 if ($cl == 2) {
+                @3151 AddExp(300000)
+                @3152 AddNumen(1000)
+                @3153 return
+            } @3154
+            @3155 if ($cl == 3) {
+                @3156 AddExp(300000)
+                @3157 AddNumen(1000)
+                @3158 return
+            } @3159
+            @3160 if ($cl >= 4) {
+                @3161 AddExp(300000)
+                @3162 AddNumen(1000)
+                @3163 return
+            } @3164
+            @3165 return
+        } @3166
+        @3167 if ($团聚中秋 == 100) {
+            @3168 DelTaskLog($团聚中秋奖励)
+            @3169 DeleTaskLog($团聚中秋)
+            @3170 Random($r, 30)
+            @3171 if ($r == 15) {
+                @3172 GiveItem("冥心丹", 1, 1)
+            } @3173
+            @3175 if ($cl == 0) {
+                @3176 AddExp(80000)
+                @3177 AddNumen(900)
+                @3178 return
+            } @3179
+            @3180 if ($cl == 1) {
+                @3181 AddExp(200000)
+                @3182 AddNumen(900)
+                @3183 return
+            } @3184
+            @3185 if ($cl == 2) {
+                @3186 AddExp(300000)
+                @3187 AddNumen(1000)
+                @3188 return
+            } @3189
+            @3190 if ($cl == 3) {
+                @3191 AddExp(300000)
+                @3192 AddNumen(1000)
+                @3193 return
+            } @3194
+            @3195 if ($cl >= 4) {
+                @3196 AddExp(300000)
+                @3197 AddNumen(1000)
+                @3198 return
+            } @3199
+            @3200 return
+        } @3201
+        @3203 if ($团聚中秋 == 101) {
+            @3204 DelTaskLog($团聚中秋奖励)
+            @3205 DeleTaskLog($团聚中秋)
+            @3206 GiveItem("华中土地符", 1, 1)
+            @3207 GiveItem("凝心丹", 1, 1)
+            @3209 if ($cl == 0) {
+                @3210 AddExp(160000)
+                @3211 AddNumen(1000)
+                @3212 return
+            } @3213
+            @3214 if ($cl == 1) {
+                @3215 AddExp(300000)
+                @3216 AddNumen(1000)
+                @3217 return
+            } @3218
+            @3219 if ($cl == 2) {
+                @3220 AddExp(400000)
+                @3221 AddNumen(2000)
+                @3222 return
+            } @3223
+            @3224 if ($cl == 3) {
+                @3225 AddExp(400000)
+                @3226 AddNumen(2000)
+                @3227 return
+            } @3228
+            @3229 if ($cl >= 4) {
+                @3230 AddExp(400000)
+                @3231 AddNumen(2000)
+                @3232 return
+            } @3233
+            @3234 return
+        } @3235
+        @3237 if ($团聚中秋 == 102) {
+            @3238 DelTaskLog($团聚中秋奖励)
+            @3239 DeleTaskLog($团聚中秋)
+            @3240 GiveItem("华中土地符", 1, 1)
+            @3241 GiveItem("凝心丹", 1, 1)
+            @3243 if ($cl == 0) {
+                @3244 AddExp(160000)
+                @3245 AddNumen(1000)
+                @3246 return
+            } @3247
+            @3248 if ($cl == 1) {
+                @3249 AddExp(300000)
+                @3250 AddNumen(1000)
+                @3251 return
+            } @3252
+            @3253 if ($cl == 2) {
+                @3254 AddExp(400000)
+                @3255 AddNumen(2000)
+                @3256 return
+            } @3257
+            @3258 if ($cl == 3) {
+                @3259 AddExp(400000)
+                @3260 AddNumen(2000)
+                @3261 return
+            } @3262
+            @3263 if ($cl >= 4) {
+                @3264 AddExp(400000)
+                @3265 AddNumen(2000)
+                @3266 return
+            } @3267
+            @3268 return
+        } @3269
+        @3271 if ($团聚中秋 == 103) {
+            @3272 DelTaskLog($团聚中秋奖励)
+            @3273 DeleTaskLog($团聚中秋)
+            @3274 GiveItem("华中土地符", 1, 1)
+            @3275 GiveItem("凝心丹", 1, 1)
+            @3277 if ($cl == 0) {
+                @3278 AddExp(160000)
+                @3279 AddNumen(1000)
+                @3280 return
+            } @3281
+            @3282 if ($cl == 1) {
+                @3283 AddExp(300000)
+                @3284 AddNumen(1000)
+                @3285 return
+            } @3286
+            @3287 if ($cl == 2) {
+                @3288 AddExp(400000)
+                @3289 AddNumen(2000)
+                @3290 return
+            } @3291
+            @3292 if ($cl == 3) {
+                @3293 AddExp(400000)
+                @3294 AddNumen(2000)
+                @3295 return
+            } @3296
+            @3297 if ($cl >= 4) {
+                @3298 AddExp(400000)
+                @3299 AddNumen(2000)
+                @3300 return
+            } @3301
+            @3302 return
+        } @3303
+        @3305 if ($团聚中秋 == 104) {
+            @3306 DelTaskLog($团聚中秋奖励)
+            @3307 DeleTaskLog($团聚中秋)
+            @3308 Random($r, 30)
+            @3309 if ($r == 15) {
+                @3310 GiveItem("冥神丹", 1, 1)
+            } @3311
+            @3313 if ($cl == 0) {
+                @3314 AddExp(200000)
+                @3315 AddNumen(1500)
+                @3316 return
+            } @3317
+            @3318 if ($cl == 1) {
+                @3319 AddExp(400000)
+                @3320 AddNumen(2000)
+                @3321 return
+            } @3322
+            @3323 if ($cl == 2) {
+                @3324 AddExp(500000)
+                @3325 AddNumen(3000)
+                @3326 return
+            } @3327
+            @3328 if ($cl == 3) {
+                @3329 AddExp(500000)
+                @3330 AddNumen(3000)
+                @3331 return
+            } @3332
+            @3333 if ($cl >= 4) {
+                @3334 AddExp(500000)
+                @3335 AddNumen(3000)
+                @3336 return
+            } @3337
+            @3338 return
+        } @3339
+        @3341 if ($团聚中秋 == 105) {
+            @3342 DelTaskLog($团聚中秋奖励)
+            @3343 DeleTaskLog($团聚中秋)
+            @3344 Random($r, 30)
+            @3345 if ($r == 15) {
+                @3346 GiveItem("冥神丹", 1, 1)
+            } @3347
+            @3349 if ($cl == 0) {
+                @3350 AddExp(200000)
+                @3351 AddNumen(1500)
+                @3352 return
+            } @3353
+            @3354 if ($cl == 1) {
+                @3355 AddExp(400000)
+                @3356 AddNumen(2000)
+                @3357 return
+            } @3358
+            @3359 if ($cl == 2) {
+                @3360 AddExp(500000)
+                @3361 AddNumen(3000)
+                @3362 return
+            } @3363
+            @3364 if ($cl == 3) {
+                @3365 AddExp(500000)
+                @3366 AddNumen(3000)
+                @3367 return
+            } @3368
+            @3369 if ($cl >= 4) {
+                @3370 AddExp(500000)
+                @3371 AddNumen(3000)
+                @3372 return
+            } @3373
+            @3374 return
+        } @3375
+        @3377 if ($团聚中秋 == 106) {
+            @3378 DelTaskLog($团聚中秋奖励)
+            @3379 DeleTaskLog($团聚中秋)
+            @3380 Random($r, 30)
+            @3381 if ($r == 15) {
+                @3382 GiveItem("冥神丹", 1, 1)
+            } @3383
+            @3385 if ($cl == 0) {
+                @3386 AddExp(200000)
+                @3387 AddNumen(1500)
+                @3388 return
+            } @3389
+            @3390 if ($cl == 1) {
+                @3391 AddExp(400000)
+                @3392 AddNumen(2000)
+                @3393 return
+            } @3394
+            @3395 if ($cl == 2) {
+                @3396 AddExp(500000)
+                @3397 AddNumen(3000)
+                @3398 return
+            } @3399
+            @3400 if ($cl == 3) {
+                @3401 AddExp(500000)
+                @3402 AddNumen(3000)
+                @3403 return
+            } @3404
+            @3405 if ($cl >= 4) {
+                @3406 AddExp(500000)
+                @3407 AddNumen(3000)
+                @3408 return
+            } @3409
+            @3410 return
+        } @3411
+        @3413 if ($团聚中秋 == 107) {
+            @3414 DelTaskLog($团聚中秋奖励)
+            @3415 DeleTaskLog($团聚中秋)
+            @3416 Random($r, 30)
+            @3417 if ($r == 15) {
+                @3418 GiveItem("凝心丹", 1, 1)
+            } @3419
+            @3421 if ($cl == 0) {
+                @3422 AddExp(300000)
+                @3423 AddNumen(2000)
+                @3424 return
+            } @3425
+            @3426 if ($cl == 1) {
+                @3427 AddExp(500000)
+                @3428 AddNumen(3000)
+                @3429 return
+            } @3430
+            @3431 if ($cl == 2) {
+                @3432 AddExp(600000)
+                @3433 AddNumen(4000)
+                @3434 return
+            } @3435
+            @3436 if ($cl == 3) {
+                @3437 AddExp(600000)
+                @3438 AddNumen(4000)
+                @3439 return
+            } @3440
+            @3441 if ($cl >= 4) {
+                @3442 AddExp(600000)
+                @3443 AddNumen(4000)
+                @3444 return
+            } @3445
+            @3446 return
+        } @3447
+        @3448 if ($团聚中秋 == 108) {
+            @3449 DelTaskLog($团聚中秋奖励)
+            @3450 DeleTaskLog($团聚中秋)
+            @3451 Random($r, 30)
+            @3452 if ($r == 15) {
+                @3453 GiveItem("凝心丹", 1, 1)
+            } @3454
+            @3456 if ($cl == 0) {
+                @3457 AddExp(300000)
+                @3458 AddNumen(2000)
+                @3459 return
+            } @3460
+            @3461 if ($cl == 1) {
+                @3462 AddExp(500000)
+                @3463 AddNumen(3000)
+                @3464 return
+            } @3465
+            @3466 if ($cl == 2) {
+                @3467 AddExp(600000)
+                @3468 AddNumen(4000)
+                @3469 return
+            } @3470
+            @3471 if ($cl == 3) {
+                @3472 AddExp(600000)
+                @3473 AddNumen(4000)
+                @3474 return
+            } @3475
+            @3476 if ($cl >= 4) {
+                @3477 AddExp(600000)
+                @3478 AddNumen(4000)
+                @3479 return
+            } @3480
+            @3481 return
+        } @3482
+        @3483 if ($团聚中秋 == 109) {
+            @3484 DelTaskLog($团聚中秋奖励)
+            @3485 DeleTaskLog($团聚中秋)
+            @3486 Random($r, 30)
+            @3487 if ($r == 15) {
+                @3488 GiveItem("凝心丹", 1, 1)
+            } @3489
+            @3491 if ($cl == 0) {
+                @3492 AddExp(300000)
+                @3493 AddNumen(2000)
+                @3494 return
+            } @3495
+            @3496 if ($cl == 1) {
+                @3497 AddExp(500000)
+                @3498 AddNumen(3000)
+                @3499 return
+            } @3500
+            @3501 if ($cl == 2) {
+                @3502 AddExp(600000)
+                @3503 AddNumen(4000)
+                @3504 return
+            } @3505
+            @3506 if ($cl == 3) {
+                @3507 AddExp(600000)
+                @3508 AddNumen(4000)
+                @3509 return
+            } @3510
+            @3511 if ($cl >= 4) {
+                @3512 AddExp(600000)
+                @3513 AddNumen(4000)
+                @3514 return
+            } @3515
+            @3516 return
+        } @3517
+        @3519 if ($团聚中秋 == 121) {
+            @3520 DelTaskLog($团聚中秋奖励)
+            @3521 DeleTaskLog($团聚中秋)
+            @3523 if ($cl == 0) {
+                @3524 AddExp(1000)
+                @3525 AddNumen(100)
+                @3526 return
+            } @3527
+            @3528 if ($cl == 1) {
+                @3529 AddExp(1000)
+                @3530 AddNumen(100)
+                @3531 return
+            } @3532
+            @3533 if ($cl == 2) {
+                @3534 AddExp(2000)
+                @3535 AddNumen(200)
+                @3536 return
+            } @3537
+            @3538 if ($cl == 3) {
+                @3539 AddExp(2000)
+                @3540 AddNumen(200)
+                @3541 return
+            } @3542
+            @3543 if ($cl >= 4) {
+                @3544 AddExp(2000)
+                @3545 AddNumen(200)
+                @3546 return
+            } @3547
+            @3548 return
+        } @3549
+        @3550 if ($团聚中秋 == 122) {
+            @3551 DelTaskLog($团聚中秋奖励)
+            @3552 DeleTaskLog($团聚中秋)
+            @3554 Random($r, 30)
+            @3555 if ($r == 15) {
+                @3556 AddFlagTime(14, 3600)
+            } @3557
+            @3559 if ($cl == 0) {
+                @3560 AddExp(2000)
+                @3561 AddNumen(200)
+                @3562 return
+            } @3563
+            @3564 if ($cl == 1) {
+                @3565 AddExp(2000)
+                @3566 AddNumen(200)
+                @3567 return
+            } @3568
+            @3569 if ($cl == 2) {
+                @3570 AddExp(4000)
+                @3571 AddNumen(300)
+                @3572 return
+            } @3573
+            @3574 if ($cl == 3) {
+                @3575 AddExp(4000)
+                @3576 AddNumen(300)
+                @3577 return
+            } @3578
+            @3579 if ($cl >= 4) {
+                @3580 AddExp(4000)
+                @3581 AddNumen(300)
+                @3582 return
+            } @3583
+            @3584 return
+        } @3585
+        @3586 if ($团聚中秋 == 123) {
+            @3587 DelTaskLog($团聚中秋奖励)
+            @3588 DeleTaskLog($团聚中秋)
+            @3589 GiveItem("回城符", 1)
+            @3590 GiveItem("随机传送符", 1)
+            @3592 if ($cl == 0) {
+                @3593 AddExp(3000)
+                @3594 AddNumen(300)
+                @3595 return
+            } @3596
+            @3597 if ($cl == 1) {
+                @3598 AddExp(4000)
+                @3599 AddNumen(300)
+                @3600 return
+            } @3601
+            @3602 if ($cl == 2) {
+                @3603 AddExp(8000)
+                @3604 AddNumen(400)
+                @3605 return
+            } @3606
+            @3607 if ($cl == 3) {
+                @3608 AddExp(8000)
+                @3609 AddNumen(400)
+                @3610 return
+            } @3611
+            @3612 if ($cl >= 4) {
+                @3613 AddExp(8000)
+                @3614 AddNumen(400)
+                @3615 return
+            } @3616
+            @3617 return
+        } @3618
+        @3619 if ($团聚中秋 == 124) {
+            @3620 DelTaskLog($团聚中秋奖励)
+            @3621 DeleTaskLog($团聚中秋)
+            @3622 Random($r, 30)
+            @3623 if ($r == 15) {
+                @3624 AddFlagTime(12, 3600)
+            } @3625
+            @3627 if ($cl == 0) {
+                @3628 AddExp(5000)
+                @3629 AddNumen(400)
+                @3630 return
+            } @3631
+            @3632 if ($cl == 1) {
+                @3633 AddExp(8000)
+                @3634 AddNumen(400)
+                @3635 return
+            } @3636
+            @3637 if ($cl == 2) {
+                @3638 AddExp(16000)
+                @3639 AddNumen(500)
+                @3640 return
+            } @3641
+            @3642 if ($cl == 3) {
+                @3643 AddExp(16000)
+                @3644 AddNumen(500)
+                @3645 return
+            } @3646
+            @3647 if ($cl >= 4) {
+                @3648 AddExp(16000)
+                @3649 AddNumen(500)
+                @3650 return
+            } @3651
+            @3652 return
+        } @3653
+        @3654 if ($团聚中秋 == 125) {
+            @3655 DelTaskLog($团聚中秋奖励)
+            @3656 DeleTaskLog($团聚中秋)
+            @3657 Random($r, 30)
+            @3658 if ($r == 15) {
+                @3659 GiveItem("奇门遁甲符", 1)
+            } @3660
+            @3662 if ($cl == 0) {
+                @3663 AddExp(8000)
+                @3664 AddNumen(500)
+                @3665 return
+            } @3666
+            @3667 if ($cl == 1) {
+                @3668 AddExp(16000)
+                @3669 AddNumen(500)
+                @3670 return
+            } @3671
+            @3672 if ($cl == 2) {
+                @3673 AddExp(30000)
+                @3674 AddNumen(600)
+                @3675 return
+            } @3676
+            @3677 if ($cl == 3) {
+                @3678 AddExp(30000)
+                @3679 AddNumen(600)
+                @3680 return
+            } @3681
+            @3682 if ($cl >= 4) {
+                @3683 AddExp(30000)
+                @3684 AddNumen(600)
+                @3685 return
+            } @3686
+            @3687 return
+        } @3688
+        @3689 if ($团聚中秋 == 126) {
+            @3690 DelTaskLog($团聚中秋奖励)
+            @3691 DeleTaskLog($团聚中秋)
+            @3692 Random($r, 30)
+            @3693 if ($r == 15) {
+                @3694 AddFlagTime(11, 3600)
+            } @3695
+            @3697 if ($cl == 0) {
+                @3698 AddExp(10000)
+                @3699 AddNumen(600)
+                @3700 return
+            } @3701
+            @3702 if ($cl == 1) {
+                @3703 AddExp(30000)
+                @3704 AddNumen(600)
+                @3705 return
+            } @3706
+            @3707 if ($cl == 2) {
+                @3708 AddExp(60000)
+                @3709 AddNumen(700)
+                @3710 return
+            } @3711
+            @3712 if ($cl == 3) {
+                @3713 AddExp(60000)
+                @3714 AddNumen(700)
+                @3715 return
+            } @3716
+            @3717 if ($cl >= 4) {
+                @3718 AddExp(60000)
+                @3719 AddNumen(700)
+                @3720 return
+            } @3721
+            @3722 return
+        } @3723
+        @3724 if ($团聚中秋 == 127) {
+            @3725 DelTaskLog($团聚中秋奖励)
+            @3726 DeleTaskLog($团聚中秋)
+            @3727 GiveItem("逆回城符", 1)
+            @3728 GiveItem("组队传送符", 1)
+            @3730 if ($cl == 0) {
+                @3731 AddExp(20000)
+                @3732 AddNumen(700)
+                @3733 return
+            } @3734
+            @3735 if ($cl == 1) {
+                @3736 AddExp(60000)
+                @3737 AddNumen(700)
+                @3738 return
+            } @3739
+            @3740 if ($cl == 2) {
+                @3741 AddExp(100000)
+                @3742 AddNumen(800)
+                @3743 return
+            } @3744
+            @3745 if ($cl == 3) {
+                @3746 AddExp(100000)
+                @3747 AddNumen(800)
+                @3748 return
+            } @3749
+            @3750 if ($cl >= 4) {
+                @3751 AddExp(100000)
+                @3752 AddNumen(800)
+                @3753 return
+            } @3754
+            @3755 return
+        } @3756
+        @3757 if ($团聚中秋 == 128) {
+            @3758 DelTaskLog($团聚中秋奖励)
+            @3759 DeleTaskLog($团聚中秋)
+            @3760 Random($r, 30)
+            @3761 if ($r == 15) {
+                @3762 AddFlagTime(13, 3600)
+            } @3763
+            @3765 if ($cl == 0) {
+                @3766 AddExp(40000)
+                @3767 AddNumen(800)
+                @3768 return
+            } @3769
+            @3770 if ($cl == 1) {
+                @3771 AddExp(100000)
+                @3772 AddNumen(800)
+                @3773 return
+            } @3774
+            @3775 if ($cl == 2) {
+                @3776 AddExp(200000)
+                @3777 AddNumen(900)
+                @3778 return
+            } @3779
+            @3780 if ($cl == 3) {
+                @3781 AddExp(200000)
+                @3782 AddNumen(900)
+                @3783 return
+            } @3784
+            @3785 if ($cl >= 4) {
+                @3786 AddExp(200000)
+                @3787 AddNumen(900)
+                @3788 return
+            } @3789
+            @3790 return
+        } @3791
+        @3792 if ($团聚中秋 == 129) {
+            @3793 DelTaskLog($团聚中秋奖励)
+            @3794 DeleTaskLog($团聚中秋)
+            @3795 Random($r, 30)
+            @3796 if ($r == 15) {
+                @3797 GiveItem("冥心丹", 1, 1)
+            } @3798
+            @3800 if ($cl == 0) {
+                @3801 AddExp(80000)
+                @3802 AddNumen(900)
+                @3803 return
+            } @3804
+            @3805 if ($cl == 1) {
+                @3806 AddExp(200000)
+                @3807 AddNumen(900)
+                @3808 return
+            } @3809
+            @3810 if ($cl == 2) {
+                @3811 AddExp(300000)
+                @3812 AddNumen(1000)
+                @3813 return
+            } @3814
+            @3815 if ($cl == 3) {
+                @3816 AddExp(300000)
+                @3817 AddNumen(1000)
+                @3818 return
+            } @3819
+            @3820 if ($cl >= 4) {
+                @3821 AddExp(300000)
+                @3822 AddNumen(1000)
+                @3823 return
+            } @3824
+            @3825 return
+        } @3826
+        @3827 if ($团聚中秋 == 130) {
+            @3828 DelTaskLog($团聚中秋奖励)
+            @3829 DeleTaskLog($团聚中秋)
+            @3830 GiveItem("华中土地符", 1, 1)
+            @3831 GiveItem("凝心丹", 1, 1)
+            @3833 if ($cl == 0) {
+                @3834 AddExp(160000)
+                @3835 AddNumen(1000)
+                @3836 return
+            } @3837
+            @3838 if ($cl == 1) {
+                @3839 AddExp(250000)
+                @3840 AddNumen(1000)
+                @3841 return
+            } @3842
+            @3843 if ($cl == 2) {
+                @3844 AddExp(400000)
+                @3845 AddNumen(2000)
+                @3846 return
+            } @3847
+            @3848 if ($cl == 3) {
+                @3849 AddExp(400000)
+                @3850 AddNumen(2000)
+                @3851 return
+            } @3852
+            @3853 if ($cl >= 4) {
+                @3854 AddExp(400000)
+                @3855 AddNumen(2000)
+                @3856 return
+            } @3857
+            @3858 return
+        } @3859
+        @3860 if ($团聚中秋 == 131) {
+            @3861 DelTaskLog($团聚中秋奖励)
+            @3862 DeleTaskLog($团聚中秋)
+            @3863 Random($r, 30)
+            @3864 if ($r == 15) {
+                @3865 GiveItem("冥神丹", 1, 1)
+            } @3866
+            @3868 if ($cl == 0) {
+                @3869 AddExp(200000)
+                @3870 AddNumen(1500)
+                @3871 return
+            } @3872
+            @3873 if ($cl == 1) {
+                @3874 AddExp(300000)
+                @3875 AddNumen(2000)
+                @3876 return
+            } @3877
+            @3878 if ($cl == 2) {
+                @3879 AddExp(400000)
+                @3880 AddNumen(3000)
+                @3881 return
+            } @3882
+            @3883 if ($cl == 3) {
+                @3884 AddExp(500000)
+                @3885 AddNumen(3000)
+                @3886 return
+            } @3887
+            @3888 if ($cl >= 4) {
+                @3889 AddExp(500000)
+                @3890 AddNumen(3000)
+                @3891 return
+            } @3892
+            @3893 return
+        } @3894
+        @3896 if ($团聚中秋 == 132) {
+            @3897 DelTaskLog($团聚中秋奖励)
+            @3898 DeleTaskLog($团聚中秋)
+            @3899 Random($r, 30)
+            @3900 if ($r == 15) {
+                @3901 GiveItem("凝心丹", 1, 1)
+            } @3902
+            @3904 if ($cl == 0) {
+                @3905 AddExp(250000)
+                @3906 AddNumen(2000)
+                @3907 return
+            } @3908
+            @3909 if ($cl == 1) {
+                @3910 AddExp(300000)
+                @3911 AddNumen(3000)
+                @3912 return
+            } @3913
+            @3914 if ($cl == 2) {
+                @3915 AddExp(400000)
+                @3916 AddNumen(4000)
+                @3917 return
+            } @3918
+            @3919 if ($cl == 3) {
+                @3920 AddExp(600000)
+                @3921 AddNumen(4000)
+                @3922 return
+            } @3923
+            @3924 if ($cl >= 4) {
+                @3925 AddExp(600000)
+                @3926 AddNumen(4000)
+                @3927 return
+            } @3928
+            @3929 return
+        } @3930
+    } @3931
+    @3933 proc jl {
+        @3935 DelKillNpc($红蚂蚁)
+        @3936 DelKillNpc($野兔)
+        @3937 DelKillNpc($野狗)
+        @3938 DelKillNpc($疯羊)
+        @3939 DelKillNpc($血祭葵)
+        @3940 DelKillNpc($毒蜂)
+        @3941 DelKillNpc($杀人蜂)
+        @3942 DelKillNpc($斑纹虎)
+        @3943 DelKillNpc($影狼)
+        @3944 DelKillNpc($锦鸡)
+        @3946 DelKillNpc($狂牛)
+        @3947 DelKillNpc($金龟子)
+        @3948 DelKillNpc($大马蜂)
+        @3949 DelKillNpc($金匙盗贼)
+        @3950 DelKillNpc($三叶花魔)
+        @3952 DelKillNpc($幻影蝙蝠)
+        @3953 DelKillNpc($石锤盗贼)
+        @3954 DelKillNpc($青翼蝠王)
+        @3955 DelKillNpc($雪貂)
+        @3956 DelKillNpc($飞天蝙蝠)
+        @3958 DelKillNpc($金甲魔蛛)
+        @3959 DelKillNpc($多目狼蛛)
+        @3960 DelKillNpc($岩魔)
+        @3961 DelKillNpc($山妖)
+        @3963 DelKillNpc($蓝毒蛙)
+        @3964 DelKillNpc($毒蟾蜍)
+        @3965 DelKillNpc($雉鸡怪)
+        @3966 DelKillNpc($水草)
+        @3967 DelKillNpc($龙虾)
+        @3968 DelKillNpc($冰熊)
+        @3970 DelKillNpc($蝮蛇)
+        @3971 DelKillNpc($蟒蛇王)
+        @3972 DelKillNpc($鬼火骷髅)
+        @3973 DelKillNpc($影狼妖)
+        @3976 DelKillNpc($暗灵恶骨)
+        @3977 DelKillNpc($黑熊王)
+        @3978 DelKillNpc($暗纹烈豹)
+        @3979 DelKillNpc($巨蝠妖)
+        @3980 DelKillNpc($蓬蒙魔身)
+    } @3982
+    @3984 proc dlrw {
+        @3985 DeleTaskLog($团聚中秋)
+        @3987 DelKillNpc($红蚂蚁)
+        @3988 DelKillNpc($野兔)
+        @3989 DelKillNpc($野狗)
+        @3990 DelKillNpc($疯羊)
+        @3991 DelKillNpc($血祭葵)
+        @3992 DelKillNpc($毒蜂)
+        @3993 DelKillNpc($杀人蜂)
+        @3994 DelKillNpc($斑纹虎)
+        @3995 DelKillNpc($影狼)
+        @3996 DelKillNpc($锦鸡)
+        @3998 DelKillNpc($狂牛)
+        @3999 DelKillNpc($金龟子)
+        @4000 DelKillNpc($大马蜂)
+        @4001 DelKillNpc($金匙盗贼)
+        @4002 DelKillNpc($三叶花魔)
+        @4004 DelKillNpc($幻影蝙蝠)
+        @4005 DelKillNpc($石锤盗贼)
+        @4006 DelKillNpc($青翼蝠王)
+        @4007 DelKillNpc($雪貂)
+        @4008 DelKillNpc($飞天蝙蝠)
+        @4010 DelKillNpc($金甲魔蛛)
+        @4011 DelKillNpc($多目狼蛛)
+        @4012 DelKillNpc($岩魔)
+        @4013 DelKillNpc($山妖)
+        @4015 DelKillNpc($蓝毒蛙)
+        @4016 DelKillNpc($毒蟾蜍)
+        @4017 DelKillNpc($雉鸡怪)
+        @4018 DelKillNpc($水草)
+        @4019 DelKillNpc($龙虾)
+        @4020 DelKillNpc($冰熊)
+        @4022 DelKillNpc($蝮蛇)
+        @4023 DelKillNpc($蟒蛇王)
+        @4024 DelKillNpc($鬼火骷髅)
+        @4025 DelKillNpc($影狼妖)
+        @4028 DelKillNpc($暗灵恶骨)
+        @4029 DelKillNpc($黑熊王)
+        @4030 DelKillNpc($暗纹烈豹)
+        @4031 DelKillNpc($巨蝠妖)
+        @4032 DelKillNpc($蓬蒙魔身)
+        @4034 SendMsgToSpc("『团聚中秋』已经重置")
+    } @4035
+}

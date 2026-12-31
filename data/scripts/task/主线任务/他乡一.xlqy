@@ -1,0 +1,41 @@
+// Migrated from task\主线任务\他乡一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/他乡一.txt", sha256 = "cb6d58b922167f17b21993c5af55e5cc23bb92b465f5e7b4b23893553e1e1108", bytes = 657, encoding = "utf-8-sig")]
+script server "task\\主线任务\\他乡一.txt" vpath "\\Task\\主线任务\\他乡一.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 1) {
+            @4 return
+        } @5
+        @6 GetTaskLog($他乡故知)
+        @7 if ($他乡故知 == 1) {
+            @8 GetKillNum($夜叉)
+            @9 if ($夜叉 < 4) {
+                @10 DeleteNpc("夜叉")
+                @11 DeleteNpc("夜叉")
+                @12 DeleteNpc("夜叉")
+                @13 DeleteNpc("夜叉")
+                @14 AddPosNpc("夜叉", 11825, 12724)
+                @15 AddPosNpc("夜叉", 11825, 12724)
+                @16 AddPosNpc("夜叉", 11825, 12724)
+                @17 AddPosNpc("夜叉", 11825, 12724)
+                @18 return
+            } @19
+            @20 return
+        } @21
+        @22 if ($他乡故知 == 2) {
+            @23 GetKillNum($刀隼)
+            @24 GetKillNum($九尾狐)
+            @25 if ($九尾狐 < 1) {
+                @26 DeleteNpc("九尾狐")
+                @27 AddPosNpc("九尾狐", 11946, 12687)
+                @28 return
+            } @29
+            @30 if ($刀隼 < 2) {
+                @31 DeleteNpc("刀隼")
+                @32 AddPosNpc("刀隼", 11669, 12790)
+                @33 return
+            } @34
+            @35 return
+        } @36
+    } @37
+}

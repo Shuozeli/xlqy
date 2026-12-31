@@ -1,0 +1,9 @@
+// Migrated from task\物品\桃舞飘香.txt
+#[source(path = "Usr/GameServer/Task/物品/桃舞飘香.txt", sha256 = "9ec6363732327979e2d5cec3d86586d1c6ac06e31cc95b91f0dcf676599789ae", bytes = 150, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("桃舞飘香") id "task\\物品\\桃舞飘香.txt" vpath "\\Task\\物品\\桃舞飘香.txt" {
+    @1 proc Main {
+        @2 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\001.txt")
+        @3 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\002.txt")
+    } @4
+}

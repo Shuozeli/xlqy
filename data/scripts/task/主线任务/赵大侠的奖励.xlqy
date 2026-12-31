@@ -1,0 +1,16 @@
+// Migrated from task\主线任务\赵大侠的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/赵大侠的奖励.txt", sha256 = "a923e08303ffc187d1c3464a16e8c272efcf9aa14f1e80a60412d707e3189201", bytes = 279, encoding = "utf-8-sig")]
+script server "task\\主线任务\\赵大侠的奖励.txt" vpath "\\Task\\主线任务\\赵大侠的奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("赵大侠", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有赵大侠")
+            @5 return
+        } @6
+        @7 GetTaskLog(raw("$秋风鸿雁 == 8"))
+        @8 TakeItem("慧明方丈的信", 1)
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @10 SetTaskLog($秋风鸿雁, 9)
+        @11 SetTaskVar($秋风鸿雁, 9)
+    } @12
+}

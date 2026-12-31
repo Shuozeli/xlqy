@@ -1,0 +1,8 @@
+// Migrated from task\物品\画魂符卷.txt
+#[source(path = "Usr/GameServer/Task/物品/画魂符卷.txt", sha256 = "95f068984ad9af32a5bf631ee3eebe7b0ba9567536e11207dbfe87d40397d4e6", bytes = 46, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("画魂符卷") id "task\\物品\\画魂符卷.txt" vpath "\\Task\\物品\\画魂符卷.txt" {
+    @1 proc Main {
+        @2 GiveItem("画魂纸", 100)
+    } @3
+}

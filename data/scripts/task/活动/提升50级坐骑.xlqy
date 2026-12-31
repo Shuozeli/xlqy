@@ -1,0 +1,76 @@
+// Migrated from task\活动\提升50级坐骑.txt
+#[source(path = "Usr/GameServer/Task/活动/提升50级坐骑.txt", sha256 = "e52c95fd7a48027105e7b9f4acf343c7b9e4f7ee599a7aff90080adc39b5540f", bytes = 1374, encoding = "utf-8-sig")]
+script server "task\\活动\\提升50级坐骑.txt" vpath "\\Task\\活动\\提升50级坐骑.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($提升50级坐骑)
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetItemClass($C)
+        @11 if ($C < 3) {
+            @12 SendMsgToSpc("您的50级坐骑不是仙器或以上，无法升级")
+            @13 return
+        } @14
+        @16 GetItemName($Name)
+        @17 CompString($Name, "雷霆", $Re)
+        @18 if ($Re == 0) {
+            @21 GetNumen($Nu)
+            @22 if ($Nu < 400000) {
+                @23 SendMsgToSpc("您的元神不够")
+                @24 return
+            } @25
+            @26 GetGold($G)
+            @27 if ($G < 400000) {
+                @28 SendMsgToSpc("您的金钱不够")
+                @29 return
+            } @30
+            @31 AddNumen(-400000)
+            @32 TakeGold(400000)
+            @33 SetItemName("灵风")
+            @34 SetItemQuality(4)
+            @35 MsgLog("坐骑提升", "坐骑提升50")
+            @36 return
+        } @37
+        @39 CompString($Name, "乱羽", $Re)
+        @40 if ($Re == 0) {
+            @41 GetNumen($Nu)
+            @42 if ($Nu < 400000) {
+                @43 SendMsgToSpc("您的元神不够")
+                @44 return
+            } @45
+            @46 GetGold($G)
+            @47 if ($G < 400000) {
+                @48 SendMsgToSpc("您的金钱不够")
+                @49 return
+            } @50
+            @51 AddNumen(-400000)
+            @52 TakeGold(400000)
+            @53 SetItemName("金华")
+            @54 SetItemQuality(4)
+            @55 MsgLog("坐骑提升", "坐骑提升50")
+            @56 return
+        } @57
+        @59 CompString($Name, "幻象", $Re)
+        @60 if ($Re == 0) {
+            @61 GetNumen($Nu)
+            @62 if ($Nu < 400000) {
+                @63 SendMsgToSpc("您的元神不够")
+                @64 return
+            } @65
+            @66 GetGold($G)
+            @67 if ($G < 400000) {
+                @68 SendMsgToSpc("您的金钱不够")
+                @69 return
+            } @70
+            @71 AddNumen(-400000)
+            @72 TakeGold(400000)
+            @73 SetItemName("耀仙")
+            @74 SetItemQuality(4)
+            @75 MsgLog("坐骑提升", "坐骑提升50")
+            @76 return
+        } @77
+    } @79
+}

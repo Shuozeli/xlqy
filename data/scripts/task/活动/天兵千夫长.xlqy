@@ -1,0 +1,43 @@
+// Migrated from task\活动\天兵千夫长.txt
+#[source(path = "Usr/GameServer/Task/活动/天兵千夫长.txt", sha256 = "a6cfd878ed52ba95f4acabfc469c5b51ed53b9b897587e37a56f34516b4aef81", bytes = 857, encoding = "utf-8-sig")]
+script server "task\\活动\\天兵千夫长.txt" vpath "\\Task\\活动\\天兵千夫长.txt" {
+    @1 proc Main {
+        @4 if ($天兵千夫长 == 1) {
+            @5 DelTaskLog($天兵千夫长)
+            @6 call Sj
+            @7 GetTeamNum($rs)
+            @9 if ($rs >= 2) {
+                @10 MsgLog("春节活动", "打败天兵千夫长，获得40万经验奖励")
+                @11 SendMsgToWorld("恭喜『%s』打败天兵千夫长，获得40万经验，队友每人获得8万经验")
+                @12 AddExp(320000)
+                @13 AddNumen(500)
+                @14 AddExpToTeam(80000)
+                @15 return
+            } @16
+            @18 if ($rs <= 1) {
+                @19 MsgLog("春节活动", "打败天兵千夫长，获得40万经验奖励")
+                @20 SendMsgToWorld("恭喜『%s』打败天兵千夫长，获得40万经验奖励。")
+                @21 AddExp(400000)
+                @22 AddNumen(500)
+                @23 return
+            } @24
+        } @26
+    } @28
+    @29 proc Sj {
+        @30 Random($R, 100)
+        @31 if ($R == 1) {
+            @32 GiveItem("神器碎片", 1, 1)
+            @33 return
+        } @34
+        @36 Random($R, 200)
+        @37 if ($R == 1) {
+            @38 GiveItem("70级神器碎片", 1, 1)
+            @39 return
+        } @40
+        @42 Random($R, 300)
+        @43 if ($R == 1) {
+            @44 GiveItem("70级仙器碎片", 1, 1)
+            @45 return
+        } @46
+    } @48
+}

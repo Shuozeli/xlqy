@@ -1,0 +1,132 @@
+// Migrated from task\活动\重阳登高奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/重阳登高奖励.txt", sha256 = "d7271e550b495b11ec951a4812014ffe2163cfea85ce5ada77b37ac47639d364", bytes = 3131, encoding = "utf-8-sig")]
+script server "task\\活动\\重阳登高奖励.txt" vpath "\\Task\\活动\\重阳登高奖励.txt" {
+    @1 proc Main {
+        @3 CheckTime("18:00", "19:00", $zd)
+        @4 if ($zd == 0) {
+            @5 SendMsgToSpc("活动未开始或已结束！")
+            @6 return
+        } @7
+        @9 GetTaskValue("Day", "重阳登高", $cydg)
+        @10 if ($cydg >= 1) {
+            @11 SendMsgToSpc("本活动每天最多完成1次，您今天已经超过次数。")
+            @12 return
+        } @13
+        @15 GetNpcNum("冯重阳", $xt)
+        @16 if ($xt < 1) {
+            @17 return
+        } @18
+        @20 GetTaskLog($重阳登高)
+        @21 if ($重阳登高 == 0) {
+            @22 Random($r, 3)
+            @23 if ($r == 1) {
+                @24 SetTaskLog($重阳登高, 1)
+                @25 return
+            } @26
+            @27 if ($r == 2) {
+                @28 SetTaskLog($重阳登高, 2)
+                @29 return
+            } @30
+            @31 if ($r == 3) {
+                @32 SetTaskLog($重阳登高, 3)
+                @33 return
+            } @34
+            @36 return
+        } @37
+        @39 if ($重阳登高 == 1) {
+            @40 GetItem("茱萸", 10, $zy)
+            @41 if ($zy >= 10) {
+                @42 SetTaskLog($重阳登高, 4)
+                @43 TakeItem("茱萸", 10)
+                @44 return
+            } @45
+            @46 return
+        } @47
+        @49 if ($重阳登高 == 2) {
+            @50 GetItem("茱萸", 10, $zy)
+            @51 if ($zy >= 10) {
+                @52 SetTaskLog($重阳登高, 4)
+                @53 TakeItem("茱萸", 10)
+                @54 return
+            } @55
+            @56 return
+        } @57
+        @59 if ($重阳登高 == 3) {
+            @60 GetItem("茱萸", 10, $zy)
+            @61 if ($zy >= 10) {
+                @62 SetTaskLog($重阳登高, 4)
+                @63 TakeItem("茱萸", 10)
+                @64 return
+            } @65
+            @66 return
+        } @67
+        @69 if ($重阳登高 == 4) {
+            @70 SetTaskLog($重阳登高, 5)
+            @71 return
+        } @72
+        @74 if ($重阳登高 == 5) {
+            @75 SetTaskLog($重阳登高, 6)
+            @76 return
+        } @77
+        @79 if ($重阳登高 == 6) {
+            @80 SetTaskLog($重阳登高, 7)
+            @81 return
+        } @82
+        @84 if ($重阳登高 == 7) {
+            @85 DelTaskLog($重阳登高奖励)
+            @86 DeleTaskLog($重阳登高)
+            @87 AddExp(1000000)
+            @88 AddNumen(10000)
+            @89 SendMsgToWorld("恭喜『%s』完成重阳登高活动获得6万经验奖励")
+            @90 AddTaskValue("Day", "重阳登高", 1)
+            @91 Random($er, 50)
+            @92 if ($er == 1) {
+                @93 AddExp(180000)
+                @94 AddNumen(600)
+                @95 SendMsgToWorld("恭喜『%s』获得冯秀才额外嘉奖，获得180000经验和600元神。")
+                @96 return
+            } @97
+            @98 Random($r, 7)
+            @99 if ($r == 1) {
+                @100 Random($r, 7)
+                @101 if ($r == 1) {
+                    @102 AddMapNpcPos("\\武夷山.map", "斑纹猛虎", 7738, 4603)
+                    @103 SendMsgToWorld("斑纹猛虎出现在武夷山(60,71)伤人。大家快去打虎除害！")
+                    @104 return
+                } @105
+                @106 if ($r == 2) {
+                    @107 AddMapNpcPos("\\武夷山.map", "斑纹猛虎", 8385, 8946)
+                    @108 SendMsgToWorld("斑纹猛虎出现在武夷山(65,139)伤人。大家快去打虎除害！")
+                    @109 return
+                } @110
+                @111 if ($r == 3) {
+                    @112 AddMapNpcPos("\\武夷山.map", "斑纹猛虎", 15600, 4118)
+                    @113 SendMsgToWorld("斑纹猛虎出现在武夷山(121,64)伤人。大家快去打虎除害！")
+                    @114 return
+                } @115
+                @116 if ($r == 4) {
+                    @117 AddMapNpcPos("\\武夷山.map", "斑纹猛虎", 14216, 9885)
+                    @118 SendMsgToWorld("斑纹猛虎出现在武夷山(111,154)伤人。大家快去打虎除害！")
+                    @119 return
+                } @120
+                @121 if ($r == 5) {
+                    @122 AddMapNpcPos("\\武夷山.map", "斑纹猛虎", 9787, 10783)
+                    @123 SendMsgToWorld("斑纹猛虎出现在武夷山(76,168)伤人。大家快去打虎除害！")
+                    @124 return
+                } @125
+                @126 if ($r == 6) {
+                    @127 AddMapNpcPos("\\武夷山.map", "斑纹猛虎", 1060, 3783)
+                    @128 SendMsgToWorld("斑纹猛虎出现在武夷山(8,59)伤人。大家快去打虎除害！")
+                    @129 return
+                } @130
+                @131 if ($r == 7) {
+                    @132 AddMapNpcPos("\\武夷山.map", "斑纹猛虎", 4535, 7373)
+                    @133 SendMsgToWorld("斑纹猛虎出现在武夷山(35,115)伤人。大家快去打虎除害！")
+                    @134 return
+                } @135
+                @136 return
+            } @137
+            @138 return
+        } @139
+    } @141
+}

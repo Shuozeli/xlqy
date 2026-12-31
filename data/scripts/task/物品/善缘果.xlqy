@@ -1,0 +1,24 @@
+// Migrated from task\物品\善缘果.txt
+#[source(path = "Usr/GameServer/Task/物品/善缘果.txt", sha256 = "3ebd6379bb75c5f243b7b87e04991f9fd2ff60d219b7d2b4dce2048eab40def3", bytes = 338, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("善缘果") id "task\\物品\\善缘果.txt" vpath "\\Task\\物品\\善缘果.txt" {
+    @1 proc Main {
+        @2 GetHonor($pk)
+        @3 if ($pk == 0) {
+            @4 SendMsgToSpc("你没有必要使用善缘果")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @9 AddHonor(-1)
+        @10 UseItem(1)
+        @11 GetHonor($pk)
+        @12 if ($pk < 20) {
+            @13 GetFlagTime(9, $F)
+            @14 if ($F > 0) {
+                @15 AddFlagTime(9, -1000000)
+                @16 SendMsgToSpc("你的流放时间已经结束")
+            } @17
+        } @18
+    } @19
+}

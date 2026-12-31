@@ -1,0 +1,39 @@
+// Migrated from task\物品\七宝卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/七宝卷轴.txt", sha256 = "d41f6681f58b94ef831146f10756877883a1165dee1837ce1ab3fa45d31d548a", bytes = 581, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("七宝卷轴") id "task\\物品\\七宝卷轴.txt" vpath "\\Task\\物品\\七宝卷轴.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 1) {
+            @5 UseItem(0)
+            @6 call Hua2
+            @7 return
+        } @8
+        @10 CheckTime("20:00", "22:00", $TS)
+        @11 if ($TS == 1) {
+            @12 UseItem(0)
+            @13 call Hua2
+            @14 return
+        } @15
+        @17 UseItem(0)
+        @18 SendMsgToSpc("活动没有开始或已经结束。")
+    } @19
+    @21 proc Hua2 {
+        @23 Random($R, 3)
+        @24 if ($R == 1) {
+            @25 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @26 Stand(2920, 6967, 7)
+            @27 return
+        } @28
+        @29 if ($R == 2) {
+            @30 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @31 Stand(2404, 6589, 7)
+            @32 return
+        } @33
+        @34 if ($R == 3) {
+            @35 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @36 Stand(3592, 7216, 7)
+            @37 return
+        } @38
+    } @40
+}

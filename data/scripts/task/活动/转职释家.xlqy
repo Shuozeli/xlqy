@@ -1,0 +1,23 @@
+// Migrated from task\活动\转职释家.txt
+#[source(path = "Usr/GameServer/Task/活动/转职释家.txt", sha256 = "c15ce28716c28572767dbee14cc4bfa39d45d5b25f6e3d0b024d14be289f4c7f", bytes = 431, encoding = "utf-8-sig")]
+script server "task\\活动\\转职释家.txt" vpath "\\Task\\活动\\转职释家.txt" {
+    @1 proc Main {
+        @3 GetProfession($Pro)
+        @4 if ($Pro == 0) {
+            @5 SendMsgToSpc("你已经是释家，不必转职")
+            @6 return
+        } @7
+        @9 GetGold($G)
+        @10 if ($G < 200000) {
+            @11 SendMsgToSpc("您身上的金钱不足20万")
+            @12 return
+        } @13
+        @14 TakeGold(200000)
+        @15 ResetPoint(0)
+        @16 SetProfession(0)
+        @17 UpdateState()
+        @18 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @19 SendMsgToWorld("恭喜『%s』成功转职成为释家")
+        @20 MsgLog("活动转职", "转为法师释家")
+    } @21
+}

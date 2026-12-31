@@ -1,0 +1,16 @@
+// Migrated from task\主线任务\快意一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/快意一.txt", sha256 = "ff3f10be896e58f5cc72af63684593f5eca3507083e3e1abe1e1a84b9a4bb5db", bytes = 214, encoding = "utf-8-sig")]
+script server "task\\主线任务\\快意一.txt" vpath "\\Task\\主线任务\\快意一.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($快意恩仇)
+        @4 if ($快意恩仇 == 5) {
+            @5 GetKillNum($白虎煞神)
+            @6 if ($白虎煞神 < 1) {
+                @7 DeleteNpc("白虎煞神")
+                @8 AddPosNpc("白虎煞神", 21245, 14478)
+                @9 return
+            } @10
+            @11 return
+        } @12
+    } @13
+}

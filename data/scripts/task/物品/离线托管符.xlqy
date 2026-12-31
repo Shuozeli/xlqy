@@ -1,0 +1,9 @@
+// Migrated from task\物品\离线托管符.txt
+#[source(path = "Usr/GameServer/Task/物品/离线托管符.txt", sha256 = "a29b6859f47506340c76435e49ced85ebb48a8f676a78ea43ea77e63a023f907", bytes = 78, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("离线托管符") id "task\\物品\\离线托管符.txt" vpath "\\Task\\物品\\离线托管符.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 AddManageTime(1)
+    } @4
+}

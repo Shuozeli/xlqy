@@ -1,0 +1,42 @@
+// Migrated from task\活动\10积分随机奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/10积分随机奖励.txt", sha256 = "25690ca3ce2cc4c56b05ef2a3f08efcabc3b27c67ee091c73a09b76d72dff3aa", bytes = 559, encoding = "utf-8-sig")]
+script server "task\\活动\\10积分随机奖励.txt" vpath "\\Task\\活动\\10积分随机奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($10积分随机奖励)
+        @3 GetPoint($tmp)
+        @4 if ($tmp < 10) {
+            @5 SendMsgToSpc("您的积分不足10点")
+            @6 return
+        } @7
+        @8 AddPoint(-10)
+        @9 Random($r, 7)
+        @10 if ($r == 1) {
+            @11 GiveItem("星光灿烂", 1)
+            @12 return
+        } @13
+        @14 if ($r == 2) {
+            @15 GiveItem("荧光点点", 1)
+            @16 return
+        } @17
+        @18 if ($r == 3) {
+            @19 GiveItem("心心相印", 1)
+            @20 return
+        } @21
+        @22 if ($r == 4) {
+            @23 GiveItem("桃舞飘香", 1)
+            @24 return
+        } @25
+        @26 if ($r == 5) {
+            @27 GiveItem("雪纷飞", 1)
+            @28 return
+        } @29
+        @30 if ($r == 6) {
+            @31 GiveItem("鸾凤合鸣", 1)
+            @32 return
+        } @33
+        @34 if ($r == 7) {
+            @35 GiveItem("龙凤两仪", 1)
+            @36 return
+        } @37
+    } @38
+}

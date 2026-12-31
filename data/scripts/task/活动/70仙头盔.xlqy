@@ -1,0 +1,43 @@
+// Migrated from task\活动\70仙头盔.txt
+#[source(path = "Usr/GameServer/Task/活动/70仙头盔.txt", sha256 = "aeea4dced85ba83cbebaf6f300574d2c9332715aca11d360016d225eb2654f24", bytes = 830, encoding = "utf-8-sig")]
+script server "task\\活动\\70仙头盔.txt" vpath "\\Task\\活动\\70仙头盔.txt" {
+    @1 proc Main {
+        @2 GetItem("70级仙器碎片", 8, $sqsp)
+        @3 if ($sqsp < 8) {
+            @4 return
+        } @5
+        @6 MsgLog("仙器活动", "用8个70级仙器碎片合成了1个70级仙器头盔")
+        @7 SendMsgToWorld("恭喜『%s』用8个70级仙器碎片合成了1个70级仙器头盔。")
+        @8 TakeItem("70级仙器碎片", 8)
+        @9 DelTaskLog($70仙头盔)
+        @10 GetProfession($职业)
+        @11 GetSex($S)
+        @12 if ($职业 == 0) {
+            @13 if ($S == 0) {
+                @14 GiveTaskItem("战神头盔", 3, 0, 458783, 1)
+            } @15
+            @17 if ($S == 1) {
+                @18 GiveTaskItem("银珊冠", 3, 0, 458783, 1)
+            } @19
+            @20 return
+        } @21
+        @23 if ($职业 == 1) {
+            @24 if ($S == 0) {
+                @25 GiveTaskItem("圣灵冠", 3, 0, 458783, 1)
+            } @26
+            @28 if ($S == 1) {
+                @29 GiveTaskItem("冰莲冠", 3, 0, 458783, 1)
+            } @30
+            @31 return
+        } @32
+        @34 if ($职业 == 2) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("渺世道冠", 3, 0, 458783, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("玉蓝珊冠", 3, 0, 458783, 1)
+            } @41
+            @42 return
+        } @43
+    } @44
+}

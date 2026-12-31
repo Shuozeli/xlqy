@@ -1,0 +1,399 @@
+// Migrated from task\活动\删除\财神的宝箱\财神宝箱.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/财神的宝箱/财神宝箱.txt", sha256 = "fc24335bc4757bac887cd47411f49eee9b520e73dd568e421798054e861c4724", bytes = 9943, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\财神的宝箱\\财神宝箱.txt" vpath "\\Task\\活动\\删除\\财神的宝箱\\财神宝箱.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $T)
+        @3 if ($T != 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束。")
+            @5 return
+        } @6
+        @8 GetNpcNum("财神的宝箱", $jfs)
+        @9 if ($jfs < 1) {
+            @10 SendMsgToSpc("您身边没有财神的宝箱。")
+            @11 return
+        } @12
+        @14 call csbxjl
+    } @16
+    @18 proc csbxjl {
+        @20 GetTaskValue("Day", "财神宝箱", $tmp)
+        @21 if ($tmp >= 100) {
+            @22 SendMsgToSpc("您已经开启了100次宝箱了！不要太贪心哦！")
+            @23 return
+        } @24
+        @25 DelTaskLog($财神宝箱)
+        @26 GetNpcNum("财神的宝箱", $jfs)
+        @27 if ($jfs < 1) {
+            @28 SendMsgToSpc("您身边没有财神的宝箱。")
+            @29 return
+        } @30
+        @31 GetClassLevel($Cl)
+        @32 if ($Cl > 1) {
+            @33 Random($R, 150)
+            @34 if ($R == 1) {
+                @35 AddNpc("财宝守护兽")
+                @36 SendMsgToSpc("一只财宝守护兽出现在你面前！")
+                @37 return
+            } @38
+        } @39
+        @41 AddTaskValue("Day", "财神宝箱", 1)
+        @42 HideNpc("财神的宝箱")
+        @43 Random($R, 5)
+        @44 if ($R == 1) {
+            @45 call csjy
+            @46 return
+        } @47
+        @48 if ($R == 2) {
+            @49 call csys
+            @50 return
+        } @51
+        @52 call csdj
+    } @53
+    @55 proc csdj {
+        @57 Random($R, 50)
+        @59 if ($R == 1) {
+            @60 GiveItem("70级神器碎片", 1)
+            @61 SendMsgToWorld("恭喜『%s』打开财神宝箱获得70级神器碎片")
+            @62 MsgLog("财神的宝箱", "70级神器碎片")
+            @63 return
+        } @64
+        @66 if ($R == 2) {
+            @67 GiveItem("70级仙器碎片", 1)
+            @68 SendMsgToWorld("恭喜『%s』打开财神宝箱获得70级仙器碎片")
+            @69 MsgLog("财神的宝箱", "70级仙器碎片")
+            @70 return
+        } @71
+        @73 if ($R == 3) {
+            @74 GiveItem("神器碎片", 1)
+            @75 SendMsgToWorld("恭喜『%s』打开财神宝箱获得60级神器碎片")
+            @76 MsgLog("财神的宝箱", "神器碎片")
+            @77 return
+        } @78
+        @80 if ($R == 4) {
+            @81 GiveGold(100000)
+            @82 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10万仙币")
+            @83 MsgLog("财神的宝箱", "10万仙币")
+            @84 return
+        } @85
+        @87 if ($R == 5) {
+            @88 SendMsgToWorld("恭喜『%s』打开财神宝箱获得精致升级宝石")
+            @89 GiveItem("精致升级宝石", 1, 1)
+            @90 MsgLog("财神的宝箱", "精致升级宝石")
+            @91 return
+        } @92
+        @94 if ($R == 6) {
+            @95 GiveItem("强化宝石", 1, 1)
+            @96 SendMsgToWorld("恭喜『%s』打开财神宝箱获得强化宝石")
+            @97 MsgLog("财神的宝箱", "强化宝石")
+            @98 return
+        } @99
+        @101 if ($R == 7) {
+            @102 GiveItem("天书残卷", 1, 1)
+            @103 SendMsgToWorld("恭喜『%s』打开财神宝箱获得天书残卷")
+            @104 MsgLog("财神的宝箱", "天书残卷")
+            @105 return
+        } @106
+        @108 if ($R == 8) {
+            @109 GiveItem("强化灵符", 1, 1)
+            @110 SendMsgToWorld("恭喜『%s』打开财神宝箱获得强化灵符")
+            @111 MsgLog("财神的宝箱", "强化灵符")
+            @112 return
+        } @113
+        @115 if ($R == 9) {
+            @116 GiveItem("循环任务符纸", 1, 1)
+            @117 SendMsgToWorld("恭喜『%s』打开财神宝箱获得循环任务符纸")
+            @118 MsgLog("财神的宝箱", "循环任务符纸")
+            @119 return
+        } @120
+        @122 if ($R == 10) {
+            @123 AddFame(3)
+            @124 SendMsgToWorld("恭喜『%s』打开财神宝箱获得3点声望")
+            @125 return
+        } @126
+        @128 if ($R == 11) {
+            @129 GiveGold(50000)
+            @130 SendMsgToWorld("恭喜『%s』打开财神宝箱获得5万仙币")
+            @131 MsgLog("财神的宝箱", "5万仙币")
+            @132 return
+        } @133
+        @135 if ($R == 12) {
+            @136 GiveItem("试炼石", 5)
+            @137 SendMsgToWorld("恭喜『%s』打开财神宝箱获得5块试炼石")
+            @138 MsgLog("财神的宝箱", "试炼石")
+            @139 return
+        } @140
+        @142 if ($R == 13) {
+            @143 GiveItem("七星符", 3)
+            @144 SendMsgToWorld("恭喜『%s』打开财神宝箱获得3个七星符")
+            @145 MsgLog("财神的宝箱", "七星符")
+            @146 return
+        } @147
+        @149 if ($R == 14) {
+            @150 GiveItem("七宝神仙图", 3, 1)
+            @151 SendMsgToWorld("恭喜『%s』打开财神宝箱获得3个七宝神仙图")
+            @152 MsgLog("财神的宝箱", "七宝神仙图")
+            @153 return
+        } @154
+        @156 if ($R == 15) {
+            @157 AddQuestPoint(100)
+            @158 SendMsgToWorld("恭喜『%s』打开财神宝箱获得100文采")
+            @159 MsgLog("财神的宝箱", "100文采")
+            @160 return
+        } @161
+        @163 if ($R == 16) {
+            @164 GiveItem("宠物经验丹", 3, 1)
+            @165 SendMsgToWorld("恭喜『%s』打开财神宝箱获得3个宠物经验丹")
+            @166 MsgLog("财神的宝箱", "宠物经验丹")
+            @167 return
+        } @168
+        @170 if ($R == 17) {
+            @171 GiveItem("五行驯化符", 3, 1)
+            @172 SendMsgToWorld("恭喜『%s』打开财神宝箱获得3个五行驯化符")
+            @173 MsgLog("财神的宝箱", "五行驯化符")
+            @174 return
+        } @175
+        @177 if ($R == 18) {
+            @178 GiveItem("金宝箱钥匙", 1, 1)
+            @179 SendMsgToWorld("恭喜『%s』打开财神宝箱获得1个金宝箱钥匙")
+            @180 MsgLog("财神的宝箱", "金宝箱钥匙")
+            @181 return
+        } @182
+        @184 if ($R == 19) {
+            @185 GiveItem("木宝箱钥匙", 1, 1)
+            @186 SendMsgToWorld("恭喜『%s』打开财神宝箱获得1个木宝箱钥匙")
+            @187 MsgLog("财神的宝箱", "木宝箱钥匙")
+            @188 return
+        } @189
+        @191 if ($R == 20) {
+            @192 GiveItem("水宝箱钥匙", 1, 1)
+            @193 SendMsgToWorld("恭喜『%s』打开财神宝箱获得1个水宝箱钥匙")
+            @194 MsgLog("财神的宝箱", "水宝箱钥匙")
+            @195 return
+        } @196
+        @198 if ($R == 21) {
+            @199 GiveItem("火宝箱钥匙", 1, 1)
+            @200 SendMsgToWorld("恭喜『%s』打开财神宝箱获得1个火宝箱钥匙")
+            @201 MsgLog("财神的宝箱", "火宝箱钥匙")
+            @202 return
+        } @203
+        @205 if ($R == 22) {
+            @206 GiveItem("土宝箱钥匙", 1, 1)
+            @207 SendMsgToWorld("恭喜『%s』打开财神宝箱获得1个土宝箱钥匙")
+            @208 MsgLog("财神的宝箱", "土宝箱钥匙")
+            @209 return
+        } @210
+        @212 if ($R == 23) {
+            @213 GiveItem("魔魄", 10, 1)
+            @214 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10个魔魄")
+            @216 return
+        } @217
+        @219 if ($R == 24) {
+            @220 GiveItem("凝心丹", 3, 1)
+            @221 SendMsgToWorld("恭喜『%s』打开财神宝箱获得3个凝心丹")
+            @223 return
+        } @224
+        @226 if ($R == 25) {
+            @227 GiveItem("凝神丹", 2, 1)
+            @228 SendMsgToWorld("恭喜『%s』打开财神宝箱获得2个凝神丹")
+            @230 return
+        } @231
+        @233 if ($R == 26) {
+            @234 GiveItem("神农丹", 2, 1)
+            @235 SendMsgToWorld("恭喜『%s』打开财神宝箱获得2个神农丹")
+            @237 return
+        } @238
+        @240 if ($R == 27) {
+            @241 GiveItem("炼兽丹", 2, 1)
+            @242 SendMsgToWorld("恭喜『%s』打开财神宝箱获得2个炼兽丹")
+            @244 return
+        } @245
+        @247 if ($R == 28) {
+            @248 GiveItem("土地神符", 5, 1)
+            @249 SendMsgToWorld("恭喜『%s』打开财神宝箱获得5个土地神符")
+            @251 return
+        } @252
+        @254 if ($R == 29) {
+            @255 GiveItem("奇门遁甲符", 3, 1)
+            @256 SendMsgToWorld("恭喜『%s』打开财神宝箱获得3个奇门遁甲符")
+            @258 return
+        } @259
+        @261 if ($R == 30) {
+            @262 GiveItem("通灵传送符", 3, 1)
+            @263 SendMsgToWorld("恭喜『%s』打开财神宝箱获得3个通灵传送符")
+            @265 return
+        } @266
+        @268 Random($R, 20)
+        @269 if ($R == 1) {
+            @270 GetFlagTime(0, $time)
+            @271 if ($time > 3600) {
+                @272 AddExp(20000)
+                @273 return
+            } @274
+            @275 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍经验")
+            @276 AddFlagTime(0, 600)
+            @277 return
+        } @278
+        @279 if ($R == 2) {
+            @280 GetFlagTime(1, $time)
+            @281 if ($time > 3600) {
+                @282 AddExp(20000)
+                @283 return
+            } @284
+            @285 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍元神")
+            @286 AddFlagTime(1, 600)
+            @287 return
+        } @288
+        @289 if ($R == 3) {
+            @290 GetFlagTime(2, $time)
+            @291 if ($time > 3600) {
+                @292 AddExp(20000)
+                @293 return
+            } @294
+            @295 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟挂机经验")
+            @296 AddFlagTime(2, 600)
+            @297 return
+        } @298
+        @299 if ($R == 4) {
+            @300 GetFlagTime(3, $time)
+            @301 if ($time > 3600) {
+                @302 AddExp(20000)
+                @303 return
+            } @304
+            @305 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟挂机元神")
+            @306 AddFlagTime(3, 600)
+            @307 return
+        } @308
+        @309 if ($R == 5) {
+            @310 GetFlagTime(4, $time)
+            @311 if ($time > 3600) {
+                @312 AddExp(20000)
+                @313 return
+            } @314
+            @315 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍好感")
+            @316 AddFlagTime(4, 600)
+            @317 return
+        } @318
+        @319 if ($R == 6) {
+            @320 GetFlagTime(5, $time)
+            @321 if ($time > 3600) {
+                @322 AddExp(20000)
+                @323 return
+            } @324
+            @325 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍宠物经验")
+            @326 AddFlagTime(5, 600)
+            @327 return
+        } @328
+        @329 if ($R == 7) {
+            @330 GetFlagTime(6, $time)
+            @331 if ($time > 3600) {
+                @332 AddExp(20000)
+                @333 return
+            } @334
+            @335 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍生活经验")
+            @336 AddFlagTime(6, 600)
+            @337 return
+        } @338
+        @339 if ($R == 8) {
+            @340 GetFlagTime(11, $time)
+            @341 if ($time > 3600) {
+                @342 AddExp(20000)
+                @343 return
+            } @344
+            @345 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍攻击")
+            @346 AddFlagTime(11, 600)
+            @347 return
+        } @348
+        @349 if ($R == 9) {
+            @350 GetFlagTime(12, $time)
+            @351 if ($time > 3600) {
+                @352 AddExp(20000)
+                @353 return
+            } @354
+            @355 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍防御")
+            @356 AddFlagTime(12, 600)
+            @357 return
+        } @358
+        @359 if ($R == 10) {
+            @360 GetFlagTime(13, $time)
+            @361 if ($time > 3600) {
+                @362 AddExp(20000)
+                @363 return
+            } @364
+            @365 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍伤害")
+            @366 AddFlagTime(13, 600)
+            @367 return
+        } @368
+        @369 if ($R == 11) {
+            @370 GetFlagTime(14, $time)
+            @371 if ($time > 3600) {
+                @372 AddExp(20000)
+                @373 return
+            } @374
+            @375 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10分钟双倍生命")
+            @376 AddFlagTime(14, 600)
+            @377 return
+        } @378
+        @380 AddExp(20000)
+    } @382
+    @384 proc csjy {
+        @385 Random($R, 100)
+        @386 if ($R == 10) {
+            @387 SendMsgToWorld("恭喜『%s』打开财神宝箱获得100万经验")
+            @388 AddExp(1000000)
+            @389 MsgLog("财神的宝箱", "100万经验")
+            @390 return
+        } @391
+        @392 Random($R, 40)
+        @393 if ($R == 11) {
+            @394 SendMsgToWorld("恭喜『%s』打开财神宝箱获得50万经验")
+            @395 AddExp(500000)
+            @396 MsgLog("财神的宝箱", "50万经验")
+            @397 return
+        } @398
+        @399 Random($R, 20)
+        @400 if ($R == 13) {
+            @401 SendMsgToWorld("恭喜『%s』打开财神宝箱获得20万经验")
+            @402 AddExp(200000)
+            @403 MsgLog("财神的宝箱", "20万经验")
+            @404 return
+        } @405
+        @406 Random($R, 10)
+        @407 if ($R == 3) {
+            @408 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10万经验")
+            @409 AddExp(100000)
+            @410 MsgLog("财神的宝箱", "10万经验")
+            @411 return
+        } @412
+        @413 AddExp(20000)
+    } @414
+    @416 proc csys {
+        @417 Random($R, 200)
+        @418 if ($R == 10) {
+            @419 SendMsgToWorld("恭喜『%s』打开财神宝箱获得10万元神")
+            @420 AddNumen(100000)
+            @421 MsgLog("财神的宝箱", "10万元神")
+            @422 return
+        } @423
+        @424 Random($R, 100)
+        @425 if ($R == 11) {
+            @426 SendMsgToWorld("恭喜『%s』打开财神宝箱获得5万元神")
+            @427 AddNumen(50000)
+            @428 MsgLog("财神的宝箱", "5万元神")
+            @429 return
+        } @430
+        @431 Random($R, 50)
+        @432 if ($R == 13) {
+            @433 SendMsgToWorld("恭喜『%s』打开财神宝箱获得2万元神")
+            @434 AddNumen(20000)
+            @435 MsgLog("财神的宝箱", "2万元神")
+            @436 return
+        } @437
+        @438 Random($R, 20)
+        @439 if ($R == 13) {
+            @440 SendMsgToWorld("恭喜『%s』打开财神宝箱获得1万元神")
+            @441 AddNumen(10000)
+            @442 MsgLog("财神的宝箱", "1万元神")
+            @443 return
+        } @444
+        @445 AddNumen(1000)
+    } @446
+}

@@ -1,0 +1,43 @@
+// Migrated from task\活动\远古神兽.txt
+#[source(path = "Usr/GameServer/Task/活动/远古神兽.txt", sha256 = "721a78f8984555c9c1c977c8ccf39d7826f55024ecb7bcc13bb67ff9192f8358", bytes = 914, encoding = "utf-8-sig")]
+script server "task\\活动\\远古神兽.txt" vpath "\\Task\\活动\\远古神兽.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($远古神兽)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 if ($远古神兽 != 1) {
+            @8 return
+        } @9
+        @10 call B
+        @11 GetTeamNum($rs)
+        @12 if ($rs >= 2) {
+            @13 MsgLog("试炼活动", "打败远古神兽，获得100万经验奖励50元神10点声望1块试炼石")
+            @14 SendMsgToWorld("恭喜『%s』打败远古神兽，获得100万经验奖励。他的队友获得20万经验。")
+            @15 AddExp(800000)
+            @16 AddNumen(50)
+            @17 AddFame(10)
+            @18 AddExpToTeam(200000)
+            @19 SetItemFlag(1)
+            @20 SetItemDate(0)
+            @21 GiveItem("试炼石", 1, 1)
+            @22 return
+        } @23
+        @24 if ($rs <= 1) {
+            @25 MsgLog("试炼活动", "打败远古神兽，获得50万经验奖励50元神10点声望1块试炼石")
+            @26 SendMsgToWorld("恭喜『%s』打败远古神兽，获得50万经验奖励。")
+            @27 AddExp(500000)
+            @28 AddNumen(50)
+            @29 AddFame(10)
+            @30 SetItemFlag(1)
+            @31 SetItemDate(0)
+            @32 GiveItem("试炼石", 1, 1)
+            @33 return
+        } @34
+    } @35
+    @37 proc B {
+        @38 SetItemDate(0)
+        @39 GiveItem("土宝箱钥匙", 1, 1)
+    } @40
+}

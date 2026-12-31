@@ -1,0 +1,102 @@
+// Migrated from task\活动\删除\圣诞\圣诞奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/圣诞/圣诞奖励.txt", sha256 = "9616ab9b13105286d2dd838efde85931a3bf609d34b963235ec7e708cddbedf9", bytes = 2315, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\删除\\圣诞\\圣诞奖励.txt" vpath "\\Task\\活动\\删除\\圣诞\\圣诞奖励.txt" {
+    @1 proc Main {
+        @2 return
+        @3 CompDateTime("2013-07-01", $st)
+        @4 if ($st <= 0) {
+            @5 SendMsgToSpc("圣诞活动尚未开始")
+            @6 return
+        } @7
+        @9 CompDateTime("2007-01-01", $st)
+        @10 if ($st >= 0) {
+            @11 SendMsgToSpc("圣诞活动已经结束")
+            @12 return
+        } @13
+        @15 GetNpcNum("圣诞老人", $SD)
+        @16 if ($SD == 0) {
+            @17 SendMsgToSpc("附近没有圣诞老人。")
+            @18 return
+        } @19
+        @21 DelTaskLog($圣诞奖励)
+        @22 call A
+        @23 SetItemDate(7)
+        @24 GiveItem("圣诞宝箱钥匙", 1, 1)
+        @25 end_if
+        @26 HideNpc("圣诞老人")
+    } @27
+    @29 proc A {
+        @30 Random($Rc, 7)
+        @32 if ($Rc == 1) {
+            @33 GetFlagTime(3, $time)
+            @34 if ($time > 0) {
+                @35 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @36 return
+            } @37
+            @38 SendMsgToWorld("恭喜『%s』找到圣诞老人，获得1小时挂机元神奖励。")
+            @39 AddFlagTime(3, 3600)
+            @40 return
+        } @41
+        @43 if ($Rc == 2) {
+            @44 GetFlagTime(2, $time)
+            @45 if ($time > 0) {
+                @46 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @47 return
+            } @48
+            @49 SendMsgToWorld("恭喜『%s』找到圣诞老人，获得1小时挂机经验奖励。")
+            @50 AddFlagTime(2, 3600)
+            @51 return
+        } @52
+        @54 if ($Rc == 3) {
+            @55 GetFlagTime(1, $time)
+            @56 if ($time > 0) {
+                @57 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @58 return
+            } @59
+            @60 SendMsgToWorld("恭喜『%s』找到圣诞老人，获得1小时双倍元神奖励。")
+            @61 AddFlagTime(1, 3600)
+            @62 return
+        } @63
+        @65 if ($Rc == 4) {
+            @66 GetFlagTime(0, $time)
+            @67 if ($time > 0) {
+                @68 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @69 return
+            } @70
+            @71 SendMsgToWorld("恭喜『%s』找到圣诞老人，获得1小时双倍经验奖励。")
+            @72 AddFlagTime(0, 3600)
+            @73 return
+        } @74
+        @76 if ($Rc == 5) {
+            @77 GetFlagTime(4, $time)
+            @78 if ($time > 0) {
+                @79 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @80 return
+            } @81
+            @82 SendMsgToWorld("恭喜『%s』找到圣诞老人，获得1小时双倍好感奖励。")
+            @83 AddFlagTime(4, 3600)
+            @84 return
+        } @85
+        @87 if ($Rc == 6) {
+            @88 GetFlagTime(5, $time)
+            @89 if ($time > 0) {
+                @90 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @91 return
+            } @92
+            @93 SendMsgToWorld("恭喜『%s』找到圣诞老人，获得1小时双倍宠物经验奖励。")
+            @94 AddFlagTime(5, 3600)
+            @95 return
+        } @96
+        @98 if ($Rc == 7) {
+            @99 GetFlagTime(6, $time)
+            @100 if ($time > 0) {
+                @101 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @102 return
+            } @103
+            @104 SendMsgToWorld("恭喜『%s』找到圣诞老人，获得1小时双倍生活技能经验奖励。")
+            @105 AddFlagTime(6, 3600)
+            @106 return
+        } @107
+    } @109
+}

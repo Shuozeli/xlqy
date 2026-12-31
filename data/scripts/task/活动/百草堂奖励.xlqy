@@ -1,0 +1,937 @@
+// Migrated from task\活动\百草堂奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/百草堂奖励.txt", sha256 = "7ef0f7cfc87ca01ad912016703433f9faf88eceb547bf4d0b57a9e8558e24a51", bytes = 17123, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\百草堂奖励.txt" vpath "\\Task\\活动\\百草堂奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($百草堂奖励)
+        @4 GetItem("官府许可", 1, $gfps)
+        @5 if ($gfps < 1) {
+            @6 SendMsgToSpc("你没有官府许可")
+            @7 return
+        } @8
+        @10 GetTaskLog($百草学堂)
+        @11 if ($百草学堂 == 0) {
+            @12 GetNpcNum("鲁老夫子", $sz)
+            @13 if ($sz < 1) {
+                @14 return
+            } @15
+            @16 Random($ran, 7)
+            @17 if ($ran == 1) {
+                @18 SetTaskLog($百草学堂, 1)
+                @19 SetKillNpc("影狼", 0)
+                @20 return
+            } @21
+            @22 if ($ran == 2) {
+                @23 SetTaskLog($百草学堂, 2)
+                @24 SetKillNpc("吸血蝙蝠", 0)
+                @25 return
+            } @26
+            @27 if ($ran == 3) {
+                @28 SetTaskLog($百草学堂, 3)
+                @29 SetKillNpc("多目狼蛛", 0)
+                @30 return
+            } @31
+            @32 if ($ran == 4) {
+                @33 SetTaskLog($百草学堂, 4)
+                @34 SetKillNpc("绿毒蛙", 0)
+                @35 return
+            } @36
+            @37 if ($ran == 5) {
+                @38 SetTaskLog($百草学堂, 5)
+                @39 SetKillNpc("拾骨骷髅", 0)
+                @40 return
+            } @41
+            @42 if ($ran == 6) {
+                @43 SetTaskLog($百草学堂, 6)
+                @44 SetKillNpc("蟒蛇王", 0)
+                @45 return
+            } @46
+            @47 if ($ran == 7) {
+                @48 SetTaskLog($百草学堂, 7)
+                @49 SetKillNpc("石锤盗贼", 0)
+                @50 return
+            } @51
+            @52 return
+        } @53
+        @55 if ($百草学堂 == 1) {
+            @56 GetNpcNum("鲁老夫子", $sz)
+            @57 if ($sz < 1) {
+                @58 return
+            } @59
+            @60 GetKillNum($影狼)
+            @61 if ($影狼 < 20) {
+                @62 return
+            } @63
+            @64 DelKillNpc("影狼")
+            @65 SetTaskLog($百草学堂, 8)
+            @66 return
+        } @67
+        @69 if ($百草学堂 == 2) {
+            @70 GetNpcNum("鲁老夫子", $sz)
+            @71 if ($sz < 1) {
+                @72 return
+            } @73
+            @74 GetKillNum($吸血蝙蝠)
+            @75 if ($吸血蝙蝠 < 20) {
+                @76 return
+            } @77
+            @78 DelKillNpc("吸血蝙蝠")
+            @79 SetTaskLog($百草学堂, 8)
+            @80 return
+        } @81
+        @83 if ($百草学堂 == 3) {
+            @84 GetNpcNum("鲁老夫子", $sz)
+            @85 if ($sz < 1) {
+                @86 return
+            } @87
+            @88 GetKillNum($多目狼蛛)
+            @89 if ($多目狼蛛 < 20) {
+                @90 return
+            } @91
+            @92 DelKillNpc("多目狼蛛")
+            @93 SetTaskLog($百草学堂, 8)
+            @94 return
+        } @95
+        @97 if ($百草学堂 == 4) {
+            @98 GetNpcNum("鲁老夫子", $sz)
+            @99 if ($sz < 1) {
+                @100 return
+            } @101
+            @102 GetKillNum($绿毒蛙)
+            @103 if ($绿毒蛙 < 20) {
+                @104 return
+            } @105
+            @106 DelKillNpc("绿毒蛙")
+            @107 SetTaskLog($百草学堂, 8)
+            @108 return
+        } @109
+        @111 if ($百草学堂 == 5) {
+            @112 GetNpcNum("鲁老夫子", $sz)
+            @113 if ($sz < 1) {
+                @114 return
+            } @115
+            @116 GetKillNum($拾骨骷髅)
+            @117 if ($拾骨骷髅 < 20) {
+                @118 return
+            } @119
+            @120 DelKillNpc("拾骨骷髅")
+            @121 SetTaskLog($百草学堂, 8)
+            @122 return
+        } @123
+        @125 if ($百草学堂 == 6) {
+            @126 GetNpcNum("鲁老夫子", $sz)
+            @127 if ($sz < 1) {
+                @128 return
+            } @129
+            @130 GetKillNum($蟒蛇王)
+            @131 if ($蟒蛇王 < 10) {
+                @132 return
+            } @133
+            @134 DelKillNpc("蟒蛇王")
+            @135 SetTaskLog($百草学堂, 8)
+            @136 return
+        } @137
+        @139 if ($百草学堂 == 7) {
+            @140 GetNpcNum("鲁老夫子", $sz)
+            @141 if ($sz < 1) {
+                @142 return
+            } @143
+            @144 GetKillNum($石锤盗贼)
+            @145 if ($石锤盗贼 < 10) {
+                @146 return
+            } @147
+            @148 DelKillNpc("石锤盗贼")
+            @149 SetTaskLog($百草学堂, 8)
+            @150 return
+        } @151
+        @153 if ($百草学堂 == 8) {
+            @154 GetNpcNum("鲁老夫子", $sz)
+            @155 if ($sz < 1) {
+                @156 return
+            } @157
+            @158 Random($ran, 3)
+            @159 if ($ran == 1) {
+                @160 GiveItem("木工地址", 1)
+                @161 SetTaskLog($百草学堂, 9)
+                @162 return
+            } @163
+            @164 if ($ran == 2) {
+                @165 GiveItem("泥水工地址", 1)
+                @166 SetTaskLog($百草学堂, 10)
+                @167 return
+            } @168
+            @169 if ($ran == 3) {
+                @170 GiveItem("架子工地址", 1)
+                @171 SetTaskLog($百草学堂, 11)
+                @172 return
+            } @173
+            @174 return
+        } @175
+        @177 if ($百草学堂 == 9) {
+            @178 GetNpcNum("木工", $sz)
+            @179 if ($sz < 1) {
+                @180 return
+            } @181
+            @182 GetItem("木工地址", 1, $mg)
+            @183 if ($mg < 1) {
+                @184 return
+            } @185
+            @186 TakeItem("木工地址", 1)
+            @187 SetTaskLog($百草学堂, 12)
+            @188 return
+        } @189
+        @191 if ($百草学堂 == 10) {
+            @192 GetNpcNum("泥水工", $sz)
+            @193 if ($sz < 1) {
+                @194 return
+            } @195
+            @196 GetItem("泥水工地址", 1, $nsg)
+            @197 if ($nsg < 1) {
+                @198 return
+            } @199
+            @200 TakeItem("泥水工地址", 1)
+            @201 SetTaskLog($百草学堂, 12)
+            @202 return
+        } @203
+        @205 if ($百草学堂 == 11) {
+            @206 GetNpcNum("架子工", $sz)
+            @207 if ($sz < 1) {
+                @208 return
+            } @209
+            @210 GetItem("架子工地址", 1, $jzg)
+            @211 if ($jzg < 1) {
+                @212 return
+            } @213
+            @214 TakeItem("架子工地址", 1)
+            @215 SetTaskLog($百草学堂, 12)
+            @216 return
+        } @217
+        @219 if ($百草学堂 == 12) {
+            @220 GetNpcNum("鲁老夫子", $sz)
+            @221 if ($sz < 1) {
+                @222 return
+            } @223
+            @224 Random($ran, 6)
+            @225 if ($ran == 1) {
+                @226 SetTaskLog($百草学堂, 13)
+                @227 return
+            } @228
+            @229 if ($ran == 2) {
+                @230 SetTaskLog($百草学堂, 14)
+                @231 return
+            } @232
+            @233 if ($ran == 3) {
+                @234 SetTaskLog($百草学堂, 15)
+                @235 return
+            } @236
+            @237 if ($ran == 4) {
+                @238 SetTaskLog($百草学堂, 16)
+                @239 return
+            } @240
+            @241 if ($ran == 5) {
+                @242 SetTaskLog($百草学堂, 17)
+                @243 return
+            } @244
+            @245 if ($ran == 6) {
+                @246 SetTaskLog($百草学堂, 18)
+                @247 return
+            } @248
+            @249 return
+        } @250
+        @252 if ($百草学堂 == 13) {
+            @253 GetNpcNum("鲁老夫子", $sz)
+            @254 if ($sz < 1) {
+                @255 return
+            } @256
+            @257 GetItem("花岗石", 10, $hgs)
+            @258 if ($hgs < 10) {
+                @259 return
+            } @260
+            @261 TakeItem("花岗石", 10)
+            @262 SetTaskLog($百草学堂, 19)
+            @263 return
+        } @264
+        @266 if ($百草学堂 == 14) {
+            @267 GetNpcNum("鲁老夫子", $sz)
+            @268 if ($sz < 1) {
+                @269 return
+            } @270
+            @271 GetItem("落叶松", 10, $lys)
+            @272 if ($lys < 10) {
+                @273 return
+            } @274
+            @275 TakeItem("落叶松", 10)
+            @276 SetTaskLog($百草学堂, 19)
+            @277 return
+        } @278
+        @280 if ($百草学堂 == 15) {
+            @281 GetNpcNum("鲁老夫子", $sz)
+            @282 if ($sz < 1) {
+                @283 return
+            } @284
+            @285 GetItem("大理石", 10, $dls)
+            @286 if ($dls < 10) {
+                @287 return
+            } @288
+            @289 TakeItem("大理石", 10)
+            @290 SetTaskLog($百草学堂, 19)
+            @291 return
+        } @292
+        @294 if ($百草学堂 == 16) {
+            @295 GetNpcNum("鲁老夫子", $sz)
+            @296 if ($sz < 1) {
+                @297 return
+            } @298
+            @299 GetItem("柚木", 10, $ym)
+            @300 if ($ym < 10) {
+                @301 return
+            } @302
+            @303 TakeItem("柚木", 10)
+            @304 SetTaskLog($百草学堂, 19)
+            @305 return
+        } @306
+        @308 if ($百草学堂 == 17) {
+            @309 GetNpcNum("鲁老夫子", $sz)
+            @310 if ($sz < 1) {
+                @311 return
+            } @312
+            @313 GetItem("菊花石", 10, $jhs)
+            @314 if ($jhs < 10) {
+                @315 return
+            } @316
+            @317 TakeItem("菊花石", 10)
+            @318 SetTaskLog($百草学堂, 19)
+            @319 return
+        } @320
+        @322 if ($百草学堂 == 18) {
+            @323 GetNpcNum("鲁老夫子", $sz)
+            @324 if ($sz < 1) {
+                @325 return
+            } @326
+            @327 GetItem("水毛榉", 10, $smj)
+            @328 if ($smj < 10) {
+                @329 return
+            } @330
+            @331 TakeItem("水毛榉", 10)
+            @332 SetTaskLog($百草学堂, 19)
+            @333 return
+        } @334
+        @336 if ($百草学堂 == 19) {
+            @337 GetNpcNum("鲁老夫子", $sz)
+            @338 if ($sz < 1) {
+                @339 return
+            } @340
+            @341 Random($ran, 3)
+            @342 if ($ran == 1) {
+                @343 GiveItem("木料订单", 1)
+                @344 SetTaskLog($百草学堂, 20)
+                @345 return
+            } @346
+            @347 if ($ran == 2) {
+                @348 GiveItem("石料订单", 1)
+                @349 SetTaskLog($百草学堂, 21)
+                @350 return
+            } @351
+            @352 if ($ran == 3) {
+                @353 GiveItem("砖瓦订单", 1)
+                @354 SetTaskLog($百草学堂, 22)
+                @355 return
+            } @356
+            @357 return
+        } @358
+        @360 if ($百草学堂 == 20) {
+            @361 GetNpcNum("伐木工", $sz)
+            @362 if ($sz < 1) {
+                @363 return
+            } @364
+            @365 GetItem("木料订单", 1, $ml)
+            @366 if ($ml < 1) {
+                @367 return
+            } @368
+            @369 TakeItem("木料订单", 1)
+            @370 SetTaskLog($百草学堂, 23)
+            @371 return
+        } @372
+        @374 if ($百草学堂 == 21) {
+            @375 GetNpcNum("石匠", $sz)
+            @376 if ($sz < 1) {
+                @377 return
+            } @378
+            @379 GetItem("石料订单", 1, $sl)
+            @380 if ($sl < 1) {
+                @381 return
+            } @382
+            @383 TakeItem("石料订单", 1)
+            @384 SetTaskLog($百草学堂, 23)
+            @385 return
+        } @386
+        @388 if ($百草学堂 == 22) {
+            @389 GetNpcNum("瓦匠", $sz)
+            @390 if ($sz < 1) {
+                @391 return
+            } @392
+            @393 GetItem("砖瓦订单", 1, $zw)
+            @394 if ($zw < 1) {
+                @395 return
+            } @396
+            @397 TakeItem("砖瓦订单", 1)
+            @398 SetTaskLog($百草学堂, 23)
+            @399 return
+        } @400
+        @402 GetNpcNum("鲁老夫子", $sz)
+        @403 if ($sz < 1) {
+            @404 return
+        } @405
+        @406 if ($百草学堂 == 23) {
+            @407 Random($ran, 3)
+            @408 if ($ran == 1) {
+                @409 SetTaskLog($百草学堂, 24)
+                @410 return
+            } @411
+            @412 if ($ran == 2) {
+                @413 SetTaskLog($百草学堂, 25)
+                @414 return
+            } @415
+            @416 if ($ran == 3) {
+                @417 SetTaskLog($百草学堂, 26)
+                @418 return
+            } @419
+            @420 return
+        } @421
+        @423 if ($百草学堂 == 24) {
+            @424 GetItem("宫保鸡丁", 8, $gbjd)
+            @425 if ($gbjd < 8) {
+                @426 return
+            } @427
+            @428 TakeItem("宫保鸡丁", 8)
+            @429 SetTaskLog($百草学堂, 27)
+            @430 return
+        } @431
+        @433 if ($百草学堂 == 25) {
+            @434 GetItem("辣子鸡丁", 8, $lzjd)
+            @435 if ($lzjd < 8) {
+                @436 return
+            } @437
+            @438 TakeItem("辣子鸡丁", 8)
+            @439 SetTaskLog($百草学堂, 27)
+            @440 return
+        } @441
+        @443 if ($百草学堂 == 26) {
+            @444 GetItem("酸辣狗肉", 8, $slgr)
+            @445 if ($slgr < 8) {
+                @446 return
+            } @447
+            @448 TakeItem("酸辣狗肉", 8)
+            @449 SetTaskLog($百草学堂, 27)
+            @450 return
+        } @451
+        @453 if ($百草学堂 == 27) {
+            @454 Random($ran, 3)
+            @455 if ($ran == 1) {
+                @456 SetTaskLog($百草学堂, 28)
+                @457 return
+            } @458
+            @459 if ($ran == 2) {
+                @460 SetTaskLog($百草学堂, 29)
+                @461 return
+            } @462
+            @463 if ($ran == 3) {
+                @464 SetTaskLog($百草学堂, 30)
+                @465 return
+            } @466
+            @467 return
+        } @468
+        @470 if ($百草学堂 == 28) {
+            @471 GetItem("二锅头", 10, $egt)
+            @472 if ($egt < 10) {
+                @473 return
+            } @474
+            @475 TakeItem("二锅头", 10)
+            @476 SetTaskLog($百草学堂, 31)
+            @477 return
+        } @478
+        @480 if ($百草学堂 == 29) {
+            @481 GetItem("桂花酒", 10, $gj)
+            @482 if ($gj < 10) {
+                @483 return
+            } @484
+            @485 TakeItem("桂花酒", 10)
+            @486 SetTaskLog($百草学堂, 31)
+            @487 return
+        } @488
+        @490 if ($百草学堂 == 30) {
+            @491 GetItem("红花酒", 10, $hhj)
+            @492 if ($hhj < 10) {
+                @493 return
+            } @494
+            @495 TakeItem("红花酒", 10)
+            @496 SetTaskLog($百草学堂, 31)
+            @497 return
+        } @498
+        @500 if ($百草学堂 == 31) {
+            @501 Random($ran, 5)
+            @502 if ($ran == 1) {
+                @503 SetTaskLog($百草学堂, 32)
+                @504 return
+            } @505
+            @506 if ($ran == 2) {
+                @507 SetTaskLog($百草学堂, 33)
+                @508 return
+            } @509
+            @510 if ($ran == 3) {
+                @511 SetTaskLog($百草学堂, 34)
+                @512 return
+            } @513
+            @514 if ($ran == 4) {
+                @515 SetTaskLog($百草学堂, 35)
+                @516 return
+            } @517
+            @518 if ($ran == 5) {
+                @519 SetTaskLog($百草学堂, 36)
+                @520 return
+            } @521
+            @522 return
+        } @523
+        @525 if ($百草学堂 == 32) {
+            @526 GetItem("寒铁矿", 10, $htk)
+            @527 if ($htk < 10) {
+                @528 return
+            } @529
+            @530 TakeItem("寒铁矿", 10)
+            @531 SetTaskLog($百草学堂, 37)
+            @532 return
+        } @533
+        @535 if ($百草学堂 == 33) {
+            @536 GetItem("天青石", 12, $tqs)
+            @537 if ($tqs < 12) {
+                @538 return
+            } @539
+            @540 TakeItem("天青石", 12)
+            @541 SetTaskLog($百草学堂, 37)
+            @542 return
+        } @543
+        @545 if ($百草学堂 == 34) {
+            @546 GetItem("木灵石", 12, $mls)
+            @547 if ($mls < 12) {
+                @548 return
+            } @549
+            @550 TakeItem("木灵石", 12)
+            @551 SetTaskLog($百草学堂, 37)
+            @552 SetTaskLog($百草学堂, 37)
+            @553 return
+        } @554
+        @556 if ($百草学堂 == 35) {
+            @557 GetItem("紫檀木", 10, $ztm)
+            @558 if ($ztm < 10) {
+                @559 return
+            } @560
+            @561 TakeItem("紫檀木", 10)
+            @562 SetTaskLog($百草学堂, 37)
+            @563 SetTaskLog($百草学堂, 37)
+            @564 return
+        } @565
+        @567 if ($百草学堂 == 36) {
+            @568 GetItem("沉香木", 10, $cxm)
+            @569 if ($cxm < 10) {
+                @570 return
+            } @571
+            @572 TakeItem("沉香木", 10)
+            @573 SetTaskLog($百草学堂, 37)
+            @574 SetTaskLog($百草学堂, 37)
+            @575 return
+        } @576
+        @578 if ($百草学堂 == 37) {
+            @579 Random($ran, 2)
+            @580 if ($ran == 1) {
+                @581 SetTaskLog($百草学堂, 38)
+                @582 return
+            } @583
+            @584 if ($ran == 2) {
+                @585 SetTaskLog($百草学堂, 39)
+                @586 return
+            } @587
+            @588 return
+        } @589
+        @591 if ($百草学堂 == 38) {
+            @592 GetItem("斩魔剑", 1, $zmj)
+            @593 if ($zmj < 1) {
+                @594 return
+            } @595
+            @596 TakeItem("斩魔剑", 1)
+            @597 SetTaskLog($百草学堂, 40)
+            @598 return
+        } @599
+        @601 if ($百草学堂 == 39) {
+            @602 GetItem("桃木符卷", 1, $tmfj)
+            @603 if ($tmfj < 1) {
+                @604 return
+            } @605
+            @606 TakeItem("桃木符卷", 1)
+            @607 SetTaskLog($百草学堂, 40)
+            @608 return
+        } @609
+        @611 if ($百草学堂 == 40) {
+            @612 Random($ran, 3)
+            @613 if ($ran == 1) {
+                @614 SetTaskLog($百草学堂, 41)
+                @615 return
+            } @616
+            @617 if ($ran == 2) {
+                @618 SetTaskLog($百草学堂, 42)
+                @619 return
+            } @620
+            @621 if ($ran == 3) {
+                @622 SetTaskLog($百草学堂, 43)
+                @623 return
+            } @624
+            @625 return
+        } @626
+        @628 if ($百草学堂 == 41) {
+            @629 GetItem("蓝蝴蝶", 1, $lhd)
+            @630 if ($lhd < 1) {
+                @631 return
+            } @632
+            @633 TakeItem("蓝蝴蝶", 1)
+            @634 SetTaskLog($百草学堂, 44)
+            @635 return
+        } @636
+        @638 if ($百草学堂 == 42) {
+            @639 GetItem("野兔", 1, $yt)
+            @640 if ($yt < 1) {
+                @641 return
+            } @642
+            @643 TakeItem("野兔", 1)
+            @644 SetTaskLog($百草学堂, 44)
+            @645 return
+        } @646
+        @648 if ($百草学堂 == 43) {
+            @649 GetItem("山鸡", 1, $sj)
+            @650 if ($sj < 1) {
+                @651 return
+            } @652
+            @653 TakeItem("山鸡", 1)
+            @654 SetTaskLog($百草学堂, 44)
+            @655 return
+        } @656
+        @658 if ($百草学堂 == 44) {
+            @659 SetTaskLog($百草学堂, 45)
+            @660 return
+        } @661
+        @663 if ($百草学堂 == 45) {
+            @664 Random($ran, 6)
+            @665 if ($ran == 1) {
+                @666 SetTaskLog($百草学堂, 46)
+                @667 return
+            } @668
+            @669 if ($ran == 2) {
+                @670 SetTaskLog($百草学堂, 47)
+                @671 return
+            } @672
+            @673 if ($ran == 3) {
+                @674 SetTaskLog($百草学堂, 48)
+                @675 return
+            } @676
+            @677 if ($ran == 4) {
+                @678 SetTaskLog($百草学堂, 49)
+                @679 return
+            } @680
+            @681 if ($ran == 5) {
+                @682 SetTaskLog($百草学堂, 50)
+                @683 return
+            } @684
+            @685 if ($ran == 6) {
+                @686 SetTaskLog($百草学堂, 51)
+                @687 return
+            } @688
+            @689 return
+        } @690
+        @692 if ($百草学堂 == 46) {
+            @693 GetItem("古琴", 1, $gq)
+            @694 if ($gq < 1) {
+                @695 return
+            } @696
+            @697 TakeItem("古琴", 1)
+            @698 SetTaskLog($百草学堂, 52)
+            @699 return
+        } @700
+        @701 if ($百草学堂 == 47) {
+            @702 GetItem("围棋", 1, $wq)
+            @703 if ($wq < 1) {
+                @704 return
+            } @705
+            @706 TakeItem("围棋", 1)
+            @707 SetTaskLog($百草学堂, 52)
+            @708 return
+        } @709
+        @710 if ($百草学堂 == 48) {
+            @711 GetItem("毛笔", 1, $mb)
+            @712 if ($mb < 1) {
+                @713 return
+            } @714
+            @715 TakeItem("毛笔", 1)
+            @716 SetTaskLog($百草学堂, 52)
+            @717 return
+        } @718
+        @719 if ($百草学堂 == 49) {
+            @720 GetItem("陈墨", 1, $cm)
+            @721 if ($cm < 1) {
+                @722 return
+            } @723
+            @724 TakeItem("陈墨", 1)
+            @725 SetTaskLog($百草学堂, 52)
+            @726 return
+        } @727
+        @728 if ($百草学堂 == 50) {
+            @729 GetItem("宣纸", 1, $xz)
+            @730 if ($xz < 1) {
+                @731 return
+            } @732
+            @733 TakeItem("宣纸", 1)
+            @734 SetTaskLog($百草学堂, 52)
+            @735 return
+        } @736
+        @737 if ($百草学堂 == 51) {
+            @738 GetItem("砚台", 1, $yt)
+            @739 if ($yt < 1) {
+                @740 return
+            } @741
+            @742 TakeItem("砚台", 1)
+            @743 SetTaskLog($百草学堂, 52)
+            @744 return
+        } @745
+        @746 if ($百草学堂 == 52) {
+            @747 Random($ran, 4)
+            @748 if ($ran == 1) {
+                @749 SetTaskLog($百草学堂, 53)
+                @750 return
+            } @751
+            @752 if ($ran == 2) {
+                @753 SetTaskLog($百草学堂, 54)
+                @754 return
+            } @755
+            @756 if ($ran == 3) {
+                @757 SetTaskLog($百草学堂, 55)
+                @758 return
+            } @759
+            @760 if ($ran == 4) {
+                @761 SetTaskLog($百草学堂, 56)
+                @762 return
+            } @763
+            @764 return
+        } @765
+        @767 if ($百草学堂 == 53) {
+            @768 GetTeamLevel($tl)
+            @769 GetTeamFame($tf)
+            @770 if ($tl < 50) {
+                @771 SendMsgToSpc("你找的学生不符合鲁老夫子的要求")
+                @772 return
+            } @773
+            @774 if ($tf < 120) {
+                @775 SendMsgToSpc("你找的学生不符合鲁老夫子的要求")
+                @776 return
+            } @777
+            @778 SetTaskLog($百草学堂, 57)
+            @779 return
+        } @780
+        @782 if ($百草学堂 == 54) {
+            @783 GetTeamLevel($tl)
+            @784 GetTeamFame($tf)
+            @785 if ($tl < 40) {
+                @786 SendMsgToSpc("你找的学生不符合鲁老夫子的要求")
+                @787 return
+            } @788
+            @789 if ($tf < 220) {
+                @790 SendMsgToSpc("你找的学生不符合鲁老夫子的要求")
+                @791 return
+            } @792
+            @793 SetTaskLog($百草学堂, 57)
+            @794 return
+        } @795
+        @797 if ($百草学堂 == 55) {
+            @798 GetTeamLevel($tl)
+            @799 if ($tl < 30) {
+                @800 SendMsgToSpc("你找的学生不符合鲁老夫子的要求")
+                @801 return
+            } @802
+            @803 SetTaskLog($百草学堂, 57)
+            @804 return
+        } @805
+        @807 if ($百草学堂 == 56) {
+            @808 GetTeamTaskLog($【八仙】八仙元神)
+            @809 if ($【八仙】八仙元神 != 1) {
+                @810 SendMsgToSpc("你找的学生不符合鲁老夫子的要求")
+                @811 return
+            } @812
+            @813 SetTaskLog($百草学堂, 57)
+            @814 return
+        } @815
+        @817 if ($百草学堂 == 57) {
+            @818 GetItem("朽木", 1, $xm)
+            @819 if ($xm < 1) {
+                @820 GiveItem("朽木", 1)
+            } @821
+            @822 SetTaskLog($百草学堂, 58)
+            @823 SetKillNpc("枯木花妖", 0)
+            @824 return
+        } @825
+        @827 if ($百草学堂 == 58) {
+            @828 GetKillNum($枯木花妖)
+            @829 if ($枯木花妖 < 1) {
+                @830 SendMsgToSpc("没有杀死枯木花妖")
+                @831 return
+            } @832
+            @833 TakeItem("官府许可", 1)
+            @834 AddFame(1)
+            @835 GetItem("循环任务令牌", 1, $xhrw)
+            @836 if ($xhrw >= 1) {
+                @837 call A
+                @838 return
+            } @839
+            @840 GetItem("循环任务符纸", 1, $xhfz)
+            @841 if ($xhfz >= 1) {
+                @842 TakeItem("循环任务符纸", 1)
+                @843 call A
+                @844 return
+            } @845
+            @846 CheckDate("2009-09-27", "2009-09-27", $T)
+            @847 if ($T == 1) {
+                @848 call GQ
+                @849 return
+            } @850
+            @851 CheckDate("2009-10-01", "2009-10-01", $T)
+            @852 if ($T == 1) {
+                @853 call GQ
+                @854 return
+            } @855
+            @856 CheckDate("2009-10-05", "2009-10-05", $T)
+            @857 if ($T == 1) {
+                @858 call GQ
+                @859 return
+            } @860
+            @861 GetClassLevel($cl)
+            @862 if ($cl == 0) {
+                @863 AddExp(200000)
+                @864 GiveGold(5000)
+                @865 AddNumen(500)
+                @866 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得20万经验奖励")
+                @867 MsgLog("活动奖励", "完成百草学堂活动获得20万经验奖励")
+            } @868
+            @869 if ($cl == 1) {
+                @870 AddExp(300000)
+                @871 GiveGold(7000)
+                @872 AddNumen(700)
+                @873 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得30万经验奖励")
+                @874 MsgLog("活动奖励", "完成百草学堂活动获得30万经验奖励")
+            } @875
+            @876 if ($cl == 2) {
+                @877 AddExp(500000)
+                @878 GiveGold(10000)
+                @879 AddNumen(1000)
+                @880 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得50万经验奖励")
+                @881 MsgLog("活动奖励", "完成百草学堂活动获得50万经验奖励")
+            } @882
+            @883 if ($cl == 3) {
+                @884 AddExp(800000)
+                @885 GiveGold(20000)
+                @886 AddNumen(1500)
+                @887 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得80万经验奖励")
+                @888 MsgLog("活动奖励", "完成百草学堂活动获得80万经验奖励")
+            } @889
+            @890 if ($cl >= 4) {
+                @891 AddExp(1000000)
+                @892 GiveGold(30000)
+                @893 AddNumen(2000)
+                @894 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得100万经验奖励")
+                @895 MsgLog("活动奖励", "完成百草学堂活动获得100万经验奖励")
+            } @896
+            @897 DelKillNpc("枯木花妖")
+            @898 DeleTaskLog($百草学堂)
+            @899 return
+        } @900
+    } @902
+    @904 proc A {
+        @905 GetClassLevel($cl)
+        @906 if ($cl == 0) {
+            @907 AddExp(300000)
+            @908 GiveGold(5000)
+            @909 AddNumen(500)
+            @910 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得30万经验奖励")
+            @911 MsgLog("活动奖励", "完成百草学堂活动获得30万经验奖励")
+        } @912
+        @913 if ($cl == 1) {
+            @914 AddExp(450000)
+            @915 GiveGold(7000)
+            @916 AddNumen(700)
+            @917 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得45万经验奖励")
+            @918 MsgLog("活动奖励", "完成百草学堂活动获得45万经验奖励")
+        } @919
+        @920 if ($cl == 2) {
+            @921 AddExp(750000)
+            @922 GiveGold(10000)
+            @923 AddNumen(1000)
+            @924 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得75万经验奖励")
+            @925 MsgLog("活动奖励", "完成百草学堂活动获得75万经验奖励")
+        } @926
+        @927 if ($cl == 3) {
+            @928 AddExp(1200000)
+            @929 GiveGold(20000)
+            @930 AddNumen(1500)
+            @931 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得120万经验奖励")
+            @932 MsgLog("活动奖励", "完成百草学堂活动获得120万经验奖励")
+        } @933
+        @934 if ($cl >= 4) {
+            @935 AddExp(1500000)
+            @936 GiveGold(30000)
+            @937 AddNumen(2000)
+            @938 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得150万经验奖励")
+            @939 MsgLog("活动奖励", "完成百草学堂活动获得150万经验奖励")
+        } @940
+        @942 DelKillNpc("枯木花妖")
+        @943 DeleTaskLog($百草学堂)
+        @944 return
+        @945 end_if
+    } @947
+    @949 proc GQ {
+        @950 SendMsgToSpc("恭喜您获得国庆循环任务1.2倍经验奖励")
+        @951 GetClassLevel($cl)
+        @952 if ($cl == 0) {
+            @953 AddExp(240000)
+            @954 GiveGold(5000)
+            @955 AddNumen(500)
+            @956 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得24万经验奖励")
+            @957 MsgLog("活动奖励", "完成百草学堂活动获得24万经验奖励")
+        } @958
+        @959 if ($cl == 1) {
+            @960 AddExp(360000)
+            @961 GiveGold(7000)
+            @962 AddNumen(700)
+            @963 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得36万经验奖励")
+            @964 MsgLog("活动奖励", "完成百草学堂活动获得36万经验奖励")
+        } @965
+        @966 if ($cl == 2) {
+            @967 AddExp(600000)
+            @968 GiveGold(10000)
+            @969 AddNumen(1000)
+            @970 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得60万经验奖励")
+            @971 MsgLog("活动奖励", "完成百草学堂活动获得60万经验奖励")
+        } @972
+        @973 if ($cl == 3) {
+            @974 AddExp(960000)
+            @975 GiveGold(20000)
+            @976 AddNumen(1500)
+            @977 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得96万经验奖励")
+            @978 MsgLog("活动奖励", "完成百草学堂活动获得96万经验奖励")
+        } @979
+        @980 if ($cl >= 4) {
+            @981 AddExp(1200000)
+            @982 GiveGold(30000)
+            @983 AddNumen(2000)
+            @984 SendMsgToWorld("恭喜『%s』完成百草学堂活动获得120万经验奖励")
+            @985 MsgLog("活动奖励", "完成百草学堂活动获得120万经验奖励")
+        } @986
+        @987 DelKillNpc("枯木花妖")
+        @988 DeleTaskLog($百草学堂)
+        @989 return
+        @990 end_if
+    } @991
+}

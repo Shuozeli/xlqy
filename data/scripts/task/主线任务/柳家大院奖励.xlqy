@@ -1,0 +1,33 @@
+// Migrated from task\主线任务\柳家大院奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/柳家大院奖励.txt", sha256 = "15642316694cf5306352bd2ef00a68148e93b919dd2202b59ba824492b5e080f", bytes = 508, encoding = "utf-8-sig")]
+script server "task\\主线任务\\柳家大院奖励.txt" vpath "\\Task\\主线任务\\柳家大院奖励.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 10) {
+            @5 return
+        } @6
+        @8 GetTaskVar($柳家大院)
+        @9 if ($柳家大院 == 2) {
+            @10 GetItem("清酒", 2, $tmp)
+            @11 if ($tmp < 2) {
+                @12 return
+            } @13
+            @15 TakeItem("清酒", 2)
+            @16 SetKillNum($鬼魂, 0)
+            @17 GiveItem("凤烛", 1)
+            @18 SetTaskVar($柳家大院, 3)
+            @19 SetTaskLog($柳家大院, 1)
+            @20 return
+        } @21
+        @23 GetTaskLog($柳家大院)
+        @24 if ($柳家大院 == 1) {
+            @25 GetKillNum($鬼魂)
+            @26 if ($鬼魂 < 1) {
+                @27 return
+            } @28
+            @29 SetTaskLog($柳家大院, 2)
+            @30 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @31 return
+        } @32
+    } @33
+}

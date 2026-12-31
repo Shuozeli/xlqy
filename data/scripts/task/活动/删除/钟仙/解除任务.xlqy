@@ -1,0 +1,24 @@
+// Migrated from task\活动\删除\钟仙\解除任务.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/钟仙/解除任务.txt", sha256 = "e19ce93b6680bf2d17f98b1452d77694eb03d238361cd55f0f0af8babbf21c0d", bytes = 443, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\删除\\钟仙\\解除任务.txt" vpath "\\Task\\活动\\删除\\钟仙\\解除任务.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($解除任务)
+        @3 GetNpcNum("钟仙", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("周围没有钟仙")
+            @6 return
+        } @7
+        @8 DelKillNpc("小恶鬼")
+        @9 DelKillNpc("大恶鬼")
+        @10 DelKillNpc("小恶魔")
+        @11 DelKillNpc("大恶魔")
+        @12 DelKillNpc("大魔头")
+        @13 SetTaskLog($消灭魔鬼, 0)
+        @14 SetTaskVar($消灭魔鬼, 0)
+        @15 AddEffect("\\Skill\\效果\\任务\\004.txt")
+        @16 SendMsgToSpc("你已经解除钟仙的请求。")
+        @17 return
+        @18 end_if
+    } @19
+}

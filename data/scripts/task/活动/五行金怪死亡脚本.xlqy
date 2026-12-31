@@ -1,0 +1,61 @@
+// Migrated from task\活动\五行金怪死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/五行金怪死亡脚本.txt", sha256 = "2b9237f1d40a8fa0a2f84be89506473d84b6ecda38a5ee693bf20360c91170c7", bytes = 1242, encoding = "utf-8-sig")]
+script server "task\\活动\\五行金怪死亡脚本.txt" vpath "\\Task\\活动\\五行金怪死亡脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($五行金怪死亡脚本)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 if ($五行妖王 != 1) {
+            @8 return
+        } @9
+        @10 call B
+        @11 GetTeamNum($rs)
+        @12 if ($rs >= 2) {
+            @13 MsgLog("五行活动", "打败五行妖王，获得100万经验奖励50元神10点声望1块五行幻石")
+            @14 SendMsgToWorld("恭喜『%s』打败五行妖王，获得100万经验奖励。他的队友获得20万经验。")
+            @15 AddExp(800000)
+            @16 AddNumen(50)
+            @17 AddFame(10)
+            @18 AddExpToTeam(200000)
+            @19 SetItemFlag(1)
+            @20 Random($R, 2)
+            @21 if ($R == 1) {
+                @22 SetItemDate(0)
+                @23 GiveItem("强化宝石", 5, 1)
+            } @24
+            @25 if ($R == 2) {
+                @26 SetItemDate(0)
+                @27 GiveItem("普通升级宝石", 5, 1)
+            } @28
+            @29 SetItemDate(0)
+            @30 GiveItem("五行幻石", 1, 1)
+            @31 return
+        } @32
+        @33 if ($rs <= 1) {
+            @34 MsgLog("五行活动", "打败五行妖王，获得50万经验奖励50元神10点声望1块五行幻石")
+            @35 SendMsgToWorld("恭喜『%s』打败五行妖王，获得50万经验奖励。")
+            @36 AddExp(500000)
+            @37 AddNumen(50)
+            @38 AddFame(10)
+            @39 SetItemFlag(1)
+            @40 Random($R, 2)
+            @41 if ($R == 1) {
+                @42 SetItemDate(0)
+                @43 GiveItem("强化宝石", 5, 1)
+            } @44
+            @45 if ($R == 2) {
+                @46 SetItemDate(0)
+                @47 GiveItem("普通升级宝石", 5, 1)
+            } @48
+            @49 SetItemDate(0)
+            @50 GiveItem("五行幻石", 1, 1)
+            @51 return
+        } @52
+    } @53
+    @55 proc B {
+        @56 SetItemDate(0)
+        @57 GiveItem("土宝箱钥匙", 1, 1)
+    } @58
+}

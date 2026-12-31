@@ -145,6 +145,8 @@ table ScriptStorage {
   procedures:[NamedIndexStorage];
   labels:[NamedIndexStorage];
   instructions:[InstructionStorage];
+  allows_batch:bool;
+  from_dsl:bool;
 }
 
 table OpCountStorage {
@@ -186,6 +188,72 @@ table TaskHierarchyStorage {
   parents:[uint];
 }
 
+table TaskRequirementStorage {
+  id_idx:uint;
+  name_idx:uint;
+  required:uint;
+}
+
+table TaskStepStorage {
+  index:int;
+  npc_names:[uint];
+  requirement_text_idx:uint;
+  description_idx:uint;
+  reward_text_idx:uint;
+  timer_seconds:uint;
+  requirements:[TaskRequirementStorage];
+}
+
+table TaskObjectiveStorage {
+  id_idx:uint;
+  task_type_idx:uint;
+  completion_steps:int;
+  steps:[TaskStepStorage];
+}
+
+table QuestPersonPlacementStorage {
+  name_idx:uint;
+  is_talk:bool;
+}
+
+table MarkOfferSlotStorage {
+  task_idx:uint;
+  level:int;
+}
+
+table MarkOfferNpcStorage {
+  name_idx:uint;
+  slots:[MarkOfferSlotStorage];
+}
+
+table MarkVipNpcStorage {
+  name_idx:uint;
+  level:int;
+  flag:bool;
+}
+
+table MarkTaskStepNpcsStorage {
+  index:int;
+  npc_names:[uint];
+}
+
+table MarkTaskStepsStorage {
+  task_id_idx:uint;
+  steps:[MarkTaskStepNpcsStorage];
+}
+
+table MarkMapNpcsStorage {
+  map_name_idx:uint;
+  npc_names:[uint];
+}
+
+table NpcTaskMarkCatalogueStorage {
+  offers:[MarkOfferNpcStorage];
+  vips:[MarkVipNpcStorage];
+  step_npcs:[MarkTaskStepsStorage];
+  map_npcs:[MarkMapNpcsStorage];
+}
+
 table ScriptAuditSummaryStorage {
   source_client_script_count:uint;
   source_server_script_count:uint;
@@ -200,12 +268,21 @@ table ScriptAuditSummaryStorage {
   precomputed_if_jump_count:uint;
   dangling_handoff_count:uint;
   truncated_script_count:uint;
+  dsl_script_count:uint;
+  legacy_script_count:uint;
+  batch_item_script_count:uint;
+  task_objective_count:uint;
+  task_objective_step_count:uint;
+  task_objective_requirement_count:uint;
 }
 
 table ScriptCatalogueStorage {
   schema_version:ubyte;
   source_ir_sha256:string;
   presentation_sha256:string;
+  objectives_sha256:string;
+  dialogue_assets_sha256:string;
+  dsl_sources_sha256:string;
   audit:ScriptAuditSummaryStorage;
   // Global deduplicated string pool. Index 0 is always "".
   strings:[string];
@@ -214,6 +291,10 @@ table ScriptCatalogueStorage {
   reset_capabilities:[ResetCapabilityStorage];
   query_rows:[QueryRowStorage];
   task_hierarchies:[TaskHierarchyStorage];
+  task_objectives:[TaskObjectiveStorage];
+  quest_people_placements:[QuestPersonPlacementStorage];
+  npc_task_marks:NpcTaskMarkCatalogueStorage;
+  dialogue_head_paths:[uint];
 }
 
 root_type ScriptCatalogueStorage;

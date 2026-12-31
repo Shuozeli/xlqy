@@ -1,0 +1,67 @@
+// Migrated from task\物品\混元珠.txt
+#[source(path = "Usr/GameServer/Task/物品/混元珠.txt", sha256 = "193595cd8e48c077e0474e0e45019d04b645ce38659eb6bc391dad8bde1e60da", bytes = 1498, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("混元珠") id "task\\物品\\混元珠.txt" vpath "\\Task\\物品\\混元珠.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 DelKillNpc("炽火")
+        @4 SetKillNpc("炽火", 0)
+        @5 GetTaskLog($混沌五行)
+        @6 if ($混沌五行 == 51) {
+            @7 GetCurrTime($lut)
+            @8 SendMsgToSpc("任务已开始计时!请在15分钟之内完成!")
+            @9 Random($r, 2)
+            @10 if ($r == 1) {
+                @11 SetTaskLog($混沌五行, 51)
+                @12 return
+            } @13
+            @14 if ($r == 2) {
+                @15 SetTaskLog($混沌五行, 71)
+                @16 return
+            } @17
+            @18 return
+        } @19
+        @21 if ($混沌五行 == 53) {
+            @22 GetCurrTime($lut)
+            @23 SendMsgToSpc("任务已开始计时!请在15分钟之内完成!")
+            @24 SetTaskLog($混沌五行, 54)
+            @25 return
+        } @26
+        @28 if ($混沌五行 == 56) {
+            @29 GetCurrTime($lut)
+            @30 SendMsgToSpc("任务已开始计时!请在15分钟之内完成!")
+            @31 SetTaskLog($混沌五行, 57)
+            @32 return
+        } @33
+        @35 if ($混沌五行 == 59) {
+            @36 GetCurrTime($lut)
+            @37 SendMsgToSpc("任务已开始计时!请在15分钟之内完成!")
+            @38 SetTaskLog($混沌五行, 60)
+            @39 return
+        } @40
+        @42 if ($混沌五行 == 73) {
+            @43 GetCurrTime($lut)
+            @44 SendMsgToSpc("任务已开始计时!请在15分钟之内完成!")
+            @45 SetTaskLog($混沌五行, 74)
+            @46 return
+        } @47
+        @49 if ($混沌五行 == 76) {
+            @50 GetCurrTime($lut)
+            @51 SendMsgToSpc("任务已开始计时!请在15分钟之内完成!")
+            @52 SetTaskLog($混沌五行, 77)
+            @53 return
+        } @54
+        @56 if ($混沌五行 == 79) {
+            @57 GetCurrTime($lut)
+            @58 SendMsgToSpc("任务已开始计时!请在15分钟之内完成!")
+            @59 SetTaskLog($混沌五行, 80)
+            @60 return
+        } @61
+        @63 if ($混沌五行 == 210) {
+            @64 GetCurrTime($lut)
+            @65 SendMsgToSpc("任务已开始计时!请在15分钟之内完成!")
+            @66 SetTaskLog($混沌五行, 211)
+            @67 return
+        } @68
+    } @70
+}

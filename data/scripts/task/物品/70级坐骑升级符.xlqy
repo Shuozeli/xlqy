@@ -1,0 +1,36 @@
+// Migrated from task\物品\70级坐骑升级符.txt
+#[source(path = "Usr/GameServer/Task/物品/70级坐骑升级符.txt", sha256 = "0c420571d82f7424c7427c23830b2203516d4a381b17a876d19f3535a84d1e05", bytes = 591, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("70级坐骑升级符") id "task\\物品\\70级坐骑升级符.txt" vpath "\\Task\\物品\\70级坐骑升级符.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @9 GetItemName($Name)
+        @10 CompString($Name, "锦簇", $Re)
+        @11 if ($Re == 0) {
+            @12 SetItemName("烨火")
+            @13 MsgLog("坐骑提升", "坐骑提升70")
+            @14 return
+        } @15
+        @16 UseItem(1)
+        @17 CompString($Name, "青黛", $Re)
+        @18 if ($Re == 0) {
+            @19 UseItem(1)
+            @20 SetItemName("风火")
+            @21 MsgLog("坐骑提升", "坐骑提升70")
+            @22 return
+        } @23
+        @25 CompString($Name, "御天", $Re)
+        @26 if ($Re == 0) {
+            @27 UseItem(1)
+            @28 SetItemName("逐仙")
+            @29 MsgLog("坐骑提升", "坐骑提升70")
+            @30 return
+        } @31
+        @32 UseItem(0)
+    } @33
+}

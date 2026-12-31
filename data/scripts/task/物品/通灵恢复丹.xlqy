@@ -1,0 +1,9 @@
+// Migrated from task\物品\通灵恢复丹.txt
+#[source(path = "Usr/GameServer/Task/物品/通灵恢复丹.txt", sha256 = "81c199d02fdd761d1237920e9538789aad0f4b330436f2e223ba1ce42e12b31d", bytes = 76, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("通灵恢复丹") id "task\\物品\\通灵恢复丹.txt" vpath "\\Task\\物品\\通灵恢复丹.txt" {
+    @1 proc Main {
+        @2 UseItem(0)
+        @3 run_script("\\Talk\\主角\\通灵恢复丹.txt", target = "talk\\主角\\通灵恢复丹.txt", resolution = "resolved")
+    } @4
+}

@@ -1,0 +1,19 @@
+// Migrated from task\活动\通灵传送.txt
+#[source(path = "Usr/GameServer/Task/活动/通灵传送.txt", sha256 = "3ab7ee2b6e3374cb97cb8497ffcba1b6be2e7cd9bd8c9f8bc7fcd545e677fdef", bytes = 294, encoding = "utf-8-sig")]
+script server "task\\活动\\通灵传送.txt" vpath "\\Task\\活动\\通灵传送.txt" {
+    @1 proc Main {
+        @2 GetGold($G)
+        @3 if ($G < 10000) {
+            @4 SendMsgToSpc("您身上的金钱不足1万")
+            @5 return
+        } @6
+        @7 GetNpcNum("茅山道士", $N)
+        @8 if ($N < 1) {
+            @9 SendMsgToSpc("您没有在相应的NPC附近")
+            @10 return
+        } @11
+        @12 TakeGold(10000)
+        @13 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @14 GotoPlayer($Name)
+    } @15
+}

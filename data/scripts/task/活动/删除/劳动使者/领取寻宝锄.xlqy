@@ -1,0 +1,21 @@
+// Migrated from task\活动\删除\劳动使者\领取寻宝锄.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/劳动使者/领取寻宝锄.txt", sha256 = "65263c4cc495c0e710af6b337c2b2c27b738593c5f01c89667139d960c7aac9f", bytes = 335, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\劳动使者\\领取寻宝锄.txt" vpath "\\Task\\活动\\删除\\劳动使者\\领取寻宝锄.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D != 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束！")
+            @5 return
+        } @6
+        @7 GetNpcNum("劳动使者", $tmp)
+        @8 if ($tmp < 1) {
+            @9 return
+        } @10
+        @11 GetItem("寻宝锄", 1, $tmp)
+        @12 if ($tmp >= 1) {
+            @13 SendMsgToSpc("您身上已经有寻宝锄了")
+            @14 return
+        } @15
+        @16 GiveItem("寻宝锄", 1)
+    } @17
+}

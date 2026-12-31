@@ -1,0 +1,32 @@
+// Migrated from task\宝洞\白怪死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/白怪死亡脚本.txt", sha256 = "ee14850bf5e61423da681ce3027bd82a35878c67eb0c39eb682f05265b1e0d91", bytes = 430, encoding = "utf-8-sig")]
+script server "task\\宝洞\\白怪死亡脚本.txt" vpath "\\Task\\宝洞\\白怪死亡脚本.txt" {
+    @1 proc Main {
+        @2 CheckTime("20:00", "22:00", $TS)
+        @3 if ($TS == 0) {
+            @4 SendMsgToSpc("活动时间还没开始或已经结束")
+            @5 return
+        } @6
+        @8 if ($骷髅武士 == 1) {
+            @9 call A
+            @10 return
+        } @11
+        @13 if ($媚影狐妖 == 1) {
+            @14 call A
+            @15 return
+        } @16
+        @18 if ($牛头卫士 == 1) {
+            @19 call A
+            @20 return
+        } @21
+        @23 if ($羊头卫士 == 1) {
+            @24 call A
+            @25 return
+        } @26
+    } @28
+    @30 proc A {
+        @31 DelTaskLog($白怪死亡脚本)
+        @32 SetItemDate(0)
+        @33 GiveItem("魔魄", 1, 0)
+    } @34
+}

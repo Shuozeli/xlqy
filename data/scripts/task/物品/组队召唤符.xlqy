@@ -1,0 +1,9 @@
+// Migrated from task\物品\组队召唤符.txt
+#[source(path = "Usr/GameServer/Task/物品/组队召唤符.txt", sha256 = "fb35ae12e694a8c936c3912eaa659372f1a0a7d7026934400b1587acbd96ee8b", bytes = 82, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("组队召唤符") id "task\\物品\\组队召唤符.txt" vpath "\\Task\\物品\\组队召唤符.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 RecallTeamMember()
+    } @4
+}

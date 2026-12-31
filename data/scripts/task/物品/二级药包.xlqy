@@ -1,0 +1,8 @@
+// Migrated from task\物品\二级药包.txt
+#[source(path = "Usr/GameServer/Task/物品/二级药包.txt", sha256 = "cbfd6a7e794725804efd13f50bfe94acba43ca0f122944d483a6785674ae768d", bytes = 46, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("二级药包") id "task\\物品\\二级药包.txt" vpath "\\Task\\物品\\二级药包.txt" {
+    @1 proc Main {
+        @2 DropItem("二级药包")
+    } @3
+}

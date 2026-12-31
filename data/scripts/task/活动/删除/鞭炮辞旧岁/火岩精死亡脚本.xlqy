@@ -1,0 +1,26 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\火岩精死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/火岩精死亡脚本.txt", sha256 = "abebf2f437bbd6c1d12b281f2849da9b6ac6e86b3d95c6b0a4a5397957b51303", bytes = 375, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\火岩精死亡脚本.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\火岩精死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $T)
+        @4 if ($T == 1) {
+            @5 call mgcs
+            @6 return
+        } @7
+    } @9
+    @11 proc mgcs {
+        @12 if ($火岩精 == 1) {
+            @14 GetTaskLog($新年做花炮)
+            @15 if ($新年做花炮 == 1) {
+                @16 GetItem("火药", 20, $jy)
+                @17 if ($jy < 20) {
+                    @18 GiveItem("火药", 1)
+                    @19 return
+                } @20
+                @21 SendMsgToSpc("您已获得任务所需火药。")
+                @22 return
+            } @23
+            @25 return
+        } @26
+    } @28
+}

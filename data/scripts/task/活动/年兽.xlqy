@@ -1,0 +1,23 @@
+// Migrated from task\活动\年兽.txt
+#[source(path = "Usr/GameServer/Task/活动/年兽.txt", sha256 = "71e8a59734768e8425c404f35971c3ed36a565d39fc9cbf54919d53358f4bafc", bytes = 508, encoding = "utf-8-sig")]
+script server "task\\活动\\年兽.txt" vpath "\\Task\\活动\\年兽.txt" {
+    @1 proc Main {
+        @3 if ($年兽 == 1) {
+            @4 DelTaskLog($年兽)
+            @5 GetTeamNum($rs)
+            @7 if ($rs >= 2) {
+                @8 MsgLog("春节活动", "打败年兽，获得40万经验奖励")
+                @9 SendMsgToWorld("恭喜『%s』打败年兽，获得40万经验，队友每人获得20万经验")
+                @10 AddExp(200000)
+                @11 AddExpToTeam(200000)
+                @12 return
+            } @13
+            @15 if ($rs <= 1) {
+                @16 MsgLog("春节活动", "打败年兽，获得20万经验奖励")
+                @17 SendMsgToWorld("恭喜『%s』打败年兽，获得20万经验奖励。")
+                @18 AddExp(200000)
+                @19 return
+            } @20
+        } @22
+    } @24
+}

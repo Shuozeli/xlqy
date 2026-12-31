@@ -1,0 +1,17 @@
+// Migrated from task\主线任务\爱财如命一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/爱财如命一.txt", sha256 = "84aad0668446998a425df62ad1796e4e3c0e853f5f8d6b09b59b5bace1404b4d", bytes = 233, encoding = "utf-8-sig")]
+script server "task\\主线任务\\爱财如命一.txt" vpath "\\Task\\主线任务\\爱财如命一.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($爱财如命)
+        @7 if ($爱财如命 != 5) {
+            @8 return
+        } @9
+        @10 SetTaskVar(raw("$爱财如命==7"))
+        @11 SetTaskLog(raw("$爱财如命==6"))
+        @12 run_script("\\Talk\\江陵府\\黑炎子.txt", target = "talk\\江陵府\\黑炎子.txt", resolution = "resolved")
+    } @13
+}

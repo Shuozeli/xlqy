@@ -1,0 +1,38 @@
+// Migrated from task\物品\情人节礼盒.txt
+#[source(path = "Usr/GameServer/Task/物品/情人节礼盒.txt", sha256 = "cb1ff480f1afbecb7f9a2f3dfcdacee39f4dcdf2b05de2c737437e358d323a38", bytes = 504, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("情人节礼盒") id "task\\物品\\情人节礼盒.txt" vpath "\\Task\\物品\\情人节礼盒.txt" {
+    @1 proc Main {
+        @2 GetPartner($QL)
+        @3 if ($QL == 0) {
+            @4 SendMsgToSpc("您没有情侣。")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 UseItem(1)
+        @9 AddFavor(300)
+        @10 AddExp(13140)
+        @11 GiveGold(7214)
+        @12 AddNumen(200)
+        @13 GiveItem("比翼双飞符", 2, 1)
+        @14 call A
+    } @15
+    @18 proc A {
+        @20 Random($R, 100)
+        @21 if ($R == 15) {
+            @22 GetSex($s)
+            @23 SetItemDate(0)
+            @24 if ($s == 0) {
+                @25 GiveItem("喜结良缘", 1, 1)
+            } @26
+            @27 if ($s == 1) {
+                @28 GiveItem("知音百年", 1, 1)
+            } @29
+        } @30
+        @32 Random($R, 10)
+        @33 if ($R == 3) {
+            @34 SetItemDate(0)
+            @35 GiveItem("官府许可", 1, 1)
+        } @36
+    } @38
+}

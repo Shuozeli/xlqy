@@ -1,0 +1,42 @@
+// Migrated from task\物品\仙花之实.txt
+#[source(path = "Usr/GameServer/Task/物品/仙花之实.txt", sha256 = "c37317bb36fd5ae40605741eb1101319b16c1d0cdff2282126e8ac77a896e842", bytes = 531, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("仙花之实") id "task\\物品\\仙花之实.txt" vpath "\\Task\\物品\\仙花之实.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 AddFavor(50)
+        @4 AddExp(10000)
+        @5 Random($R, 500)
+        @6 if ($R == 1) {
+            @7 GiveItem("70级神器碎片", 1, 1)
+            @8 return
+        } @9
+        @10 Random($R, 300)
+        @11 if ($R == 1) {
+            @12 GiveItem("70级仙器碎片", 1, 1)
+            @13 return
+        } @14
+        @15 Random($R, 100)
+        @16 if ($R == 1) {
+            @17 GiveItem("强化灵符", 3, 1)
+            @18 return
+        } @19
+        @20 Random($R, 4)
+        @21 if ($R == 1) {
+            @22 GiveItem("情相悦", 1)
+            @23 return
+        } @24
+        @25 if ($R == 2) {
+            @26 GiveItem("强化宝石", 1, 1)
+            @27 return
+        } @28
+        @29 if ($R == 3) {
+            @30 GiveItem("强化幸运符", 3, 1)
+            @31 return
+        } @32
+        @33 if ($R == 4) {
+            @34 GiveItem("爱意浓", 1)
+            @35 return
+        } @36
+    } @38
+}

@@ -1,0 +1,33 @@
+// Migrated from task\主线任务\收服花魔.txt
+#[source(path = "Usr/GameServer/Task/主线任务/收服花魔.txt", sha256 = "4b06fc74d9fd0654d8b2e9c68c89cc1648fe0c3a644d9683a44281a21f865b9f", bytes = 554, encoding = "utf-8-sig")]
+script server "task\\主线任务\\收服花魔.txt" vpath "\\Task\\主线任务\\收服花魔.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($收服花魔)
+        @3 if ($收服花魔 == 0) {
+            @4 GetItem("粉红色花粉", 1, $tmp)
+            @5 if ($tmp < 1) {
+                @6 return
+            } @7
+            @8 TakeItem("粉红色花粉", 1)
+            @9 SetTaskLog($收服花魔, 1)
+            @10 SetTaskVar($收服花魔, 2)
+            @11 return
+        } @12
+        @14 if ($收服花魔 == 1) {
+            @15 SetTaskLog($收服花魔, 2)
+            @16 SetTaskVar($收服花魔, 3)
+            @17 return
+        } @18
+        @20 if ($收服花魔 == 2) {
+            @21 GetItem("三叶圣食", 1, $tmp)
+            @22 if ($tmp < 1) {
+                @23 return
+            } @24
+            @25 TakeItem("三叶圣食", 1)
+            @26 SetTaskLog($收服花魔, 3)
+            @27 SetTaskVar($收服花魔, 4)
+            @28 SetTaskVar($月光宝盒, 1)
+            @29 return
+        } @30
+    } @31
+}

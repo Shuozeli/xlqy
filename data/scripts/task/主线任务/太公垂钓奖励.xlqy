@@ -1,0 +1,40 @@
+// Migrated from task\主线任务\太公垂钓奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/太公垂钓奖励.txt", sha256 = "d8065ea73464563dc3de25c872f73285bb2e18ebdfddfeba2e4b1da3d4c2e74c", bytes = 694, encoding = "utf-8-sig")]
+script server "task\\主线任务\\太公垂钓奖励.txt" vpath "\\Task\\主线任务\\太公垂钓奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @6 GetTeamNum($人数)
+        @7 if ($人数 != 2) {
+            @8 return
+        } @9
+        @10 GetTeamTaskLog($太公垂钓)
+        @11 if ($太公垂钓 > 1) {
+            @12 SendMsgToSpc("你的队友已经做过了此任务!")
+            @13 return
+        } @14
+        @16 GetTaskLog($太公垂钓)
+        @17 if ($太公垂钓 == 0) {
+            @18 AddTeamLog($太公垂钓)
+            @19 SetTeamVar($太公垂钓, 1)
+            @20 SetTaskVar($太公垂钓, 1)
+            @21 SetTeamLog($太公垂钓, 1)
+            @22 SetTaskLog($太公垂钓, 1)
+            @23 return
+        } @24
+        @26 if ($太公垂钓 == 1) {
+            @27 GetItem("百花酒", 10, $tmp)
+            @28 if ($tmp < 10) {
+                @29 return
+            } @30
+            @31 TakeItem("百花酒", 10)
+            @32 SetTeamVar($太公垂钓, 2)
+            @33 SetTaskVar($太公垂钓, 2)
+            @34 SetTeamLog($太公垂钓, 2)
+            @35 SetTaskLog($太公垂钓, 2)
+            @36 return
+        } @37
+    } @38
+}

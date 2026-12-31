@@ -1,0 +1,783 @@
+// Migrated from task\活动\删除\劳动使者\领取劳动节活动.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/劳动使者/领取劳动节活动.txt", sha256 = "522c9e6c968caa29338e71b48b21ae5098df9872f15f1029f9b1c4d14336c658", bytes = 15212, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\删除\\劳动使者\\领取劳动节活动.txt" vpath "\\Task\\活动\\删除\\劳动使者\\领取劳动节活动.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($领取劳动节活动)
+        @3 CheckDate("2013-07-01", "2099-12-31", $D)
+        @4 if ($D != 1) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束")
+            @6 return
+        } @7
+        @8 CheckTime("00:00", "24:00", $T)
+        @9 if ($T != 1) {
+            @10 SendMsgToSpc("活动尚未开始或已经结束")
+            @11 return
+        } @12
+        @13 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @14 call LQTask
+    } @16
+    @20 proc_open LQTask
+    @21 GetTaskLog($天道酬勤)
+    @22 if ($天道酬勤 == 0) {
+        @23 if ($天道轮数 == 2) {
+            @24 GetTaskValue("Day", "天道酬勤", $tmp)
+            @25 if ($tmp >= 30) {
+                @26 SendMsgToSpc("第2轮活动已经结束，您已经领取完了今天可以领取的奖励！")
+                @27 return
+            } @28
+        } @29
+        @30 call CX
+        @31 GetNpcNum("赃物处理专员", $s)
+        @32 if ($s < 1) {
+            @33 SendMsgToSpc("您身边没有任务相关NPC")
+            @34 return
+        } @35
+        @36 Random($R, 4)
+        @37 if ($R == 1) {
+            @38 SetTaskLog($天道酬勤, 1)
+            @39 return
+        } @40
+        @41 if ($R == 2) {
+            @42 SetTaskLog($天道酬勤, 12)
+            @43 return
+        } @44
+        @45 if ($R == 3) {
+            @46 SetTaskLog($天道酬勤, 17)
+            @47 return
+        } @48
+        @49 if ($R == 4) {
+            @50 SetTaskLog($天道酬勤, 22)
+            @51 return
+        } @52
+        @53 return
+    } @54
+    @57 if ($天道酬勤 == 1) {
+        @58 GetNpcNum("酒店小二", $s)
+        @59 if ($s < 1) {
+            @60 SendMsgToSpc("您身边没有任务相关NPC")
+            @61 return
+        } @62
+        @63 Random($R, 4)
+        @64 if ($R == 1) {
+            @65 GiveItem("外卖酒水", 1)
+            @66 SetTaskLog($天道酬勤, 2)
+            @67 return
+        } @68
+        @69 if ($R == 2) {
+            @70 GiveItem("外卖饭菜", 1)
+            @71 SetTaskLog($天道酬勤, 4)
+            @72 return
+        } @73
+        @74 if ($R == 3) {
+            @75 GiveItem("打扫工具", 1)
+            @76 SetTaskLog($天道酬勤, 6)
+            @77 return
+        } @78
+        @79 if ($R == 4) {
+            @80 GiveItem("打扫工具", 1)
+            @81 SetTaskLog($天道酬勤, 9)
+            @82 return
+        } @83
+        @85 return
+    } @86
+    @88 if ($天道酬勤 == 2) {
+        @89 GetNpcNum("张员外", $s)
+        @90 if ($s < 1) {
+            @91 SendMsgToSpc("您身边没有任务相关NPC")
+            @92 return
+        } @93
+        @94 GetItem("外卖酒水", 1, $S)
+        @95 if ($S < 1) {
+            @96 SendMsgToSpc("您身上没有外卖酒水")
+            @97 return
+        } @98
+        @99 TakeItem("外卖酒水", 1)
+        @100 GiveItem("外卖酒水钱", 1)
+        @101 SetTaskLog($天道酬勤, 3)
+        @102 return
+    } @103
+    @105 if ($天道酬勤 == 3) {
+        @106 GetNpcNum("酒店小二", $s)
+        @107 if ($s < 1) {
+            @108 SendMsgToSpc("您身边没有任务相关NPC")
+            @109 return
+        } @110
+        @111 GetItem("外卖酒水钱", 1, $s)
+        @112 if ($s < 1) {
+            @113 SendMsgToSpc("您身上没有外卖酒水钱")
+            @114 return
+        } @115
+        @116 TakeItem("外卖酒水钱", 1)
+        @117 SetTaskLog($天道酬勤, 29)
+        @118 return
+    } @119
+    @121 if ($天道酬勤 == 4) {
+        @122 GetNpcNum("李富贵", $s)
+        @123 if ($s < 1) {
+            @124 SendMsgToSpc("您身边没有任务相关NPC")
+            @125 return
+        } @126
+        @127 GetItem("外卖饭菜", 1, $S)
+        @128 if ($S < 1) {
+            @129 SendMsgToSpc("您身上没有外卖饭菜")
+            @130 return
+        } @131
+        @132 TakeItem("外卖饭菜", 1)
+        @133 GiveItem("外卖饭菜钱", 1)
+        @134 SetTaskLog($天道酬勤, 5)
+        @135 return
+    } @136
+    @138 if ($天道酬勤 == 5) {
+        @139 GetNpcNum("酒店小二", $s)
+        @140 if ($s < 1) {
+            @141 SendMsgToSpc("您身边没有任务相关NPC")
+            @142 return
+        } @143
+        @144 GetItem("外卖饭菜钱", 1, $s)
+        @145 if ($s < 1) {
+            @146 SendMsgToSpc("您身上没有外卖饭菜钱")
+            @147 return
+        } @148
+        @149 TakeItem("外卖饭菜钱", 1)
+        @150 SetTaskLog($天道酬勤, 29)
+        @151 return
+    } @152
+    @154 if ($天道酬勤 == 6) {
+        @155 GetNpcNum("粮仓管理员", $s)
+        @156 if ($s < 1) {
+            @157 SendMsgToSpc("您身边没有任务相关NPC")
+            @158 return
+        } @159
+        @160 GetItem("打扫工具", 1, $S)
+        @161 if ($S < 1) {
+            @162 SendMsgToSpc("您身上没有打扫工具")
+            @163 return
+        } @164
+        @165 SetTaskLog($天道酬勤, 7)
+        @166 return
+    } @167
+    @169 if ($天道酬勤 == 8) {
+        @170 GetNpcNum("酒店小二", $s)
+        @171 if ($s < 1) {
+            @172 SendMsgToSpc("您身边没有任务相关NPC")
+            @173 return
+        } @174
+        @175 GetItem("打扫工具", 1, $S)
+        @176 if ($S < 1) {
+            @177 SendMsgToSpc("您身上没有打扫工具")
+            @178 return
+        } @179
+        @180 TakeItem("打扫工具", 1)
+        @181 SetTaskLog($天道酬勤, 29)
+        @182 return
+    } @183
+    @185 if ($天道酬勤 == 9) {
+        @186 GetNpcNum("酒库管理员", $s)
+        @187 if ($s < 1) {
+            @188 SendMsgToSpc("您身边没有任务相关NPC")
+            @189 return
+        } @190
+        @191 GetItem("打扫工具", 1, $S)
+        @192 if ($S < 1) {
+            @193 SendMsgToSpc("您身上没有打扫工具")
+            @194 return
+        } @195
+        @196 SetTaskLog($天道酬勤, 10)
+        @197 return
+    } @198
+    @200 if ($天道酬勤 == 11) {
+        @201 GetNpcNum("酒店小二", $s)
+        @202 if ($s < 1) {
+            @203 SendMsgToSpc("您身边没有任务相关NPC")
+            @204 return
+        } @205
+        @206 GetItem("打扫工具", 1, $S)
+        @207 if ($S < 1) {
+            @208 SendMsgToSpc("您身上没有打扫工具")
+            @209 return
+        } @210
+        @211 TakeItem("打扫工具", 1)
+        @212 SetTaskLog($天道酬勤, 29)
+        @213 return
+    } @214
+    @217 if ($天道酬勤 == 12) {
+        @218 GetNpcNum("边疆守将", $s)
+        @219 if ($s < 1) {
+            @220 SendMsgToSpc("您身边没有任务相关NPC")
+            @221 return
+        } @222
+        @223 Random($R, 2)
+        @224 if ($R == 1) {
+            @225 GiveItem("巡逻记录", 1)
+            @226 SetTaskLog($天道酬勤, 13)
+            @227 return
+        } @228
+        @229 if ($R == 2) {
+            @230 GiveItem("巡逻记录", 1)
+            @231 SetTaskLog($天道酬勤, 15)
+            @232 return
+        } @233
+        @234 return
+    } @235
+    @237 if ($天道酬勤 == 14) {
+        @238 GetNpcNum("边疆守将", $s)
+        @239 if ($s < 1) {
+            @240 SendMsgToSpc("您身边没有任务相关NPC")
+            @241 return
+        } @242
+        @243 GetItem("完整巡逻记录", 1, $s)
+        @244 if ($s < 1) {
+            @245 SendMsgToSpc("您身上没有完整巡逻记录")
+            @246 return
+        } @247
+        @248 TakeItem("完整巡逻记录", 1)
+        @249 SetTaskLog($天道酬勤, 29)
+        @250 return
+    } @251
+    @252 if ($天道酬勤 == 16) {
+        @253 GetNpcNum("边疆守将", $s)
+        @254 if ($s < 1) {
+            @255 SendMsgToSpc("您身边没有任务相关NPC")
+            @256 return
+        } @257
+        @258 GetItem("完整巡逻记录", 1, $s)
+        @259 if ($s < 1) {
+            @260 SendMsgToSpc("您身上没有完整巡逻记录")
+            @261 return
+        } @262
+        @263 TakeItem("完整巡逻记录", 1)
+        @264 SetTaskLog($天道酬勤, 29)
+        @265 return
+    } @266
+    @269 if ($天道酬勤 == 17) {
+        @270 GetNpcNum("驿站车夫", $s)
+        @271 if ($s < 1) {
+            @272 SendMsgToSpc("您身边没有任务相关NPC")
+            @273 return
+        } @274
+        @275 Random($R, 2)
+        @276 if ($R == 1) {
+            @277 GiveItem("天台山货物", 1)
+            @278 SetTaskLog($天道酬勤, 18)
+            @279 return
+        } @280
+        @281 if ($R == 2) {
+            @282 GiveItem("天目山货物", 1)
+            @283 SetTaskLog($天道酬勤, 20)
+            @284 return
+        } @285
+        @287 return
+    } @288
+    @290 if ($天道酬勤 == 18) {
+        @291 GetNpcNum("天台山马夫", $s)
+        @292 if ($s < 1) {
+            @293 SendMsgToSpc("您身边没有任务相关NPC")
+            @294 return
+        } @295
+        @296 GetItem("天台山货物", 1, $s)
+        @297 if ($s < 1) {
+            @298 SendMsgToSpc("您身上没有天台山货物")
+            @299 return
+        } @300
+        @301 TakeItem("天台山货物", 1)
+        @302 SetTaskLog($天道酬勤, 19)
+        @303 return
+    } @304
+    @306 if ($天道酬勤 == 19) {
+        @307 GetNpcNum("驿站车夫", $s)
+        @308 if ($s < 1) {
+            @309 SendMsgToSpc("您身边没有任务相关NPC")
+            @310 return
+        } @311
+        @312 SetTaskLog($天道酬勤, 29)
+        @313 return
+    } @314
+    @316 if ($天道酬勤 == 20) {
+        @317 GetNpcNum("天目山马夫", $s)
+        @318 if ($s < 1) {
+            @319 SendMsgToSpc("您身边没有任务相关NPC")
+            @320 return
+        } @321
+        @322 GetItem("天目山货物", 1, $s)
+        @323 if ($s < 1) {
+            @324 SendMsgToSpc("您身上没有完整巡逻记录")
+            @325 return
+        } @326
+        @327 TakeItem("天目山货物", 1)
+        @328 SetTaskLog($天道酬勤, 21)
+        @329 return
+    } @330
+    @332 if ($天道酬勤 == 21) {
+        @333 GetNpcNum("驿站车夫", $s)
+        @334 if ($s < 1) {
+            @335 SendMsgToSpc("您身边没有任务相关NPC")
+            @336 return
+        } @337
+        @338 SetTaskLog($天道酬勤, 29)
+        @339 return
+    } @340
+    @343 if ($天道酬勤 == 22) {
+        @344 GetNpcNum("刘老伯", $s)
+        @345 if ($s < 1) {
+            @346 SendMsgToSpc("您身边没有任务相关NPC")
+            @347 return
+        } @348
+        @349 Random($R, 3)
+        @350 if ($R == 1) {
+            @351 GiveItem("锄头", 1)
+            @352 SetTaskLog($天道酬勤, 23)
+            @353 return
+        } @354
+        @355 if ($R == 2) {
+            @356 GiveItem("锄头", 1)
+            @357 SetTaskLog($天道酬勤, 25)
+            @358 return
+        } @359
+        @360 if ($R == 3) {
+            @361 GiveItem("锄头", 1)
+            @362 SetTaskLog($天道酬勤, 27)
+            @363 return
+        } @364
+        @366 return
+    } @367
+    @369 if ($天道酬勤 == 24) {
+        @370 GetNpcNum("刘老伯", $s)
+        @371 if ($s < 1) {
+            @372 SendMsgToSpc("您身边没有任务相关NPC")
+            @373 return
+        } @374
+        @375 GetItem("锄头", 1, $tmp)
+        @376 if ($tmp < 1) {
+            @377 SendMsgToSpc("你身上缺少任务道具锄头")
+            @378 return
+        } @379
+        @380 TakeItem("锄头", 1)
+        @381 SetTaskLog($天道酬勤, 29)
+        @382 return
+    } @383
+    @384 if ($天道酬勤 == 26) {
+        @385 GetNpcNum("刘老伯", $s)
+        @386 if ($s < 1) {
+            @387 SendMsgToSpc("您身边没有任务相关NPC")
+            @388 return
+        } @389
+        @390 GetItem("锄头", 1, $tmp)
+        @391 if ($tmp < 1) {
+            @392 SendMsgToSpc("你身上缺少任务道具锄头")
+            @393 return
+        } @394
+        @395 TakeItem("锄头", 1)
+        @396 SetTaskLog($天道酬勤, 29)
+        @397 return
+    } @398
+    @399 if ($天道酬勤 == 28) {
+        @400 GetNpcNum("刘老伯", $s)
+        @401 if ($s < 1) {
+            @402 SendMsgToSpc("您身边没有任务相关NPC")
+            @403 return
+        } @404
+        @405 GetItem("锄头", 1, $tmp)
+        @406 if ($tmp < 1) {
+            @407 SendMsgToSpc("你身上缺少任务道具锄头")
+            @408 return
+        } @409
+        @410 TakeItem("锄头", 1)
+        @411 SetTaskLog($天道酬勤, 29)
+        @412 return
+    } @413
+    @417 if_open ($天道酬勤 == 29)
+    @418 GetNpcNum("赃物处理专员", $s)
+    @419 if ($s < 1) {
+        @420 SendMsgToSpc("您身边没有任务相关NPC")
+        @421 return
+    } @422
+    @423 if ($天道轮数 == 2) {
+        @424 GetTaskValue("Day", "天道进度", $ts)
+        @425 if ($ts != 3) {
+            @426 SetTaskValue("Day", "天道进度", 3)
+        } @427
+        @428 GetTaskValue("Day", "天道酬勤", $tmp)
+        @429 if ($tmp < 30) {
+            @430 AddTaskValue("Day", "天道酬勤", 1)
+            @431 call JL
+            @432 return
+        } @433
+        @434 DeleTaskLog("天道酬勤")
+        @435 SendMsgToSpc("第2轮活动已经结束，您已经完成了当前可以完成的任务")
+        @436 return
+    } @437
+    @438 if ($天道状态 == 1) {
+        @439 GetTaskValue("Day", "天道进度", $ts)
+        @440 if ($ts != 1) {
+            @441 if ($ts != 0) {
+                @442 if ($天道进度 < 1000) {
+                    @443 Random($R, 2)
+                    @444 if ($R == 1) {
+                        @445 CountTempVar($天道进度, 1)
+                        @446 return
+                    } @447
+                    @448 return
+                } @449
+                @450 return
+            } @451
+            @452 SetTaskValue("Day", "天道进度", 1)
+            @453 DelTaskValue("Day", "天道酬勤")
+        } @454
+        @456 GetTaskValue("Day", "天道酬勤", $tmp)
+        @457 if ($tmp >= 10) {
+            @458 SendMsgToSpc("您已经领取完了当前阶段能够领取的奖励。")
+            @459 SendMsgToSpc("您完成的任务仍会推进活动的进度")
+            @460 if ($天道进度 < 1000) {
+                @461 Random($R, 2)
+                @462 if ($R == 1) {
+                    @463 CountTempVar($天道进度, 1)
+                    @464 return
+                } @465
+                @466 return
+            } @467
+            @468 return
+        } @469
+        @470 CountTempVar($天道进度, 1)
+        @471 AddTaskValue("Day", "天道酬勤", 1)
+        @472 call JL
+        @473 return
+    } @474
+    @476 if ($天道状态 == 2) {
+        @477 GetTaskValue("Day", "天道进度", $ts)
+        @478 if ($ts != 2) {
+            @479 if ($ts > 1) {
+                @480 if ($天道进度 < 1000) {
+                    @481 Random($R, 2)
+                    @482 if ($R == 1) {
+                        @483 CountTempVar($天道进度, 1)
+                        @484 return
+                    } @485
+                    @486 return
+                } @487
+                @488 return
+            } @489
+            @490 SetTaskValue("Day", "天道进度", 2)
+            @491 DelTaskValue("Day", "天道酬勤")
+        } @492
+        @493 GetTaskValue("Day", "天道酬勤", $tmp)
+        @494 if ($tmp >= 20) {
+            @495 SendMsgToSpc("您已经领取完了当前阶段能够领取的奖励。")
+            @496 SendMsgToSpc("您完成的任务仍会推进活动的进度")
+            @497 if ($天道进度 < 2000) {
+                @498 Random($R, 2)
+                @499 if ($R == 1) {
+                    @500 CountTempVar($天道进度, 1)
+                    @501 return
+                } @502
+                @503 return
+            } @504
+            @505 return
+        } @506
+        @507 CountTempVar($天道进度, 1)
+        @508 AddTaskValue("Day", "天道酬勤", 1)
+        @509 call JL
+        @510 return
+    } @511
+    @513 if ($天道状态 == 3) {
+        @514 GetTaskValue("Day", "天道进度", $ts)
+        @515 if ($ts != 3) {
+            @516 SetTaskValue("Day", "天道进度", 3)
+            @517 DelTaskValue("Day", "天道酬勤")
+        } @518
+        @519 GetTaskValue("Day", "天道酬勤", $tmp)
+        @520 if ($tmp >= 30) {
+            @521 SendMsgToSpc("您已经领取完了当前阶段能够领取的奖励。")
+            @522 SendMsgToSpc("您完成的任务仍会推进活动的进度")
+            @523 if ($天道进度 < 3000) {
+                @524 Random($R, 2)
+                @525 if ($R == 1) {
+                    @526 CountTempVar($天道进度, 1)
+                    @527 return
+                } @528
+                @529 return
+            } @530
+            @531 return
+        } @532
+        @533 CountTempVar($天道进度, 1)
+        @534 AddTaskValue("Day", "天道酬勤", 1)
+        @535 call JL
+        @536 return
+    } @537
+    @538 end_proc
+    @540 proc JL {
+        @541 DeleTaskLog($天道酬勤)
+        @542 if ($天道状态 == 1) {
+            @543 GetClassLevel($cl)
+            @544 GetLevel($L)
+            @545 if ($cl == 0) {
+                @546 if ($L >= 60) {
+                    @547 AddNumen(20)
+                } @548
+                @549 AddExp(20000)
+            } @550
+            @551 if ($cl == 1) {
+                @552 if ($L >= 70) {
+                    @553 AddNumen(40)
+                } @554
+                @555 AddExp(30000)
+            } @556
+            @557 if ($cl == 2) {
+                @558 if ($L >= 80) {
+                    @559 AddNumen(60)
+                } @560
+                @561 AddExp(40000)
+            } @562
+            @563 if ($cl == 3) {
+                @564 if ($L >= 90) {
+                    @565 AddNumen(80)
+                } @566
+                @567 AddExp(50000)
+            } @568
+            @569 if ($cl == 4) {
+                @570 if ($L >= 120) {
+                    @571 AddNumen(100)
+                } @572
+                @573 AddExp(60000)
+            } @574
+            @575 Random($R, 3)
+            @576 if ($R == 1) {
+                @577 AddNumen(100)
+            } @578
+            @579 GetTaskValue("Day", "天道酬勤", $tmp)
+            @580 if ($tmp == 10) {
+                @581 call SJJL
+                @582 return
+            } @583
+            @584 return
+        } @585
+        @586 if ($天道状态 == 2) {
+            @587 GetClassLevel($cl)
+            @588 GetLevel($L)
+            @589 if ($cl == 0) {
+                @590 if ($L >= 60) {
+                    @591 AddNumen(40)
+                } @592
+                @593 AddExp(30000)
+            } @594
+            @595 if ($cl == 1) {
+                @596 if ($L >= 70) {
+                    @597 AddNumen(80)
+                } @598
+                @599 AddExp(45000)
+            } @600
+            @601 if ($cl == 2) {
+                @602 if ($L >= 80) {
+                    @603 AddNumen(120)
+                } @604
+                @605 AddExp(60000)
+            } @606
+            @607 if ($cl == 3) {
+                @608 if ($L >= 90) {
+                    @609 AddNumen(160)
+                } @610
+                @611 AddExp(75000)
+            } @612
+            @613 if ($cl == 4) {
+                @614 if ($L >= 90) {
+                    @615 AddNumen(200)
+                } @616
+                @617 AddExp(90000)
+            } @618
+            @619 Random($R, 3)
+            @620 if ($R == 1) {
+                @621 AddNumen(200)
+            } @622
+            @623 GetTaskValue("Day", "天道酬勤", $tmp)
+            @624 if ($tmp == 20) {
+                @625 call SJJL
+                @626 return
+            } @627
+            @628 return
+        } @629
+        @630 if ($天道状态 == 3) {
+            @631 GetClassLevel($cl)
+            @632 GetLevel($L)
+            @633 if ($cl == 0) {
+                @634 if ($L >= 60) {
+                    @635 AddNumen(60)
+                } @636
+                @637 AddExp(40000)
+            } @638
+            @639 if ($cl == 1) {
+                @640 if ($L >= 70) {
+                    @641 AddNumen(120)
+                } @642
+                @643 AddExp(60000)
+            } @644
+            @645 if ($cl == 2) {
+                @646 if ($L >= 70) {
+                    @647 AddNumen(180)
+                } @648
+                @649 AddExp(80000)
+            } @650
+            @651 if ($cl == 3) {
+                @652 if ($L >= 70) {
+                    @653 AddNumen(240)
+                } @654
+                @655 AddExp(100000)
+            } @656
+            @657 if ($cl == 4) {
+                @658 if ($L >= 70) {
+                    @659 AddNumen(300)
+                } @660
+                @661 AddExp(120000)
+            } @662
+            @663 Random($R, 3)
+            @664 if ($R == 1) {
+                @665 AddNumen(300)
+            } @666
+            @667 GetTaskValue("Day", "天道酬勤", $tmp)
+            @668 if ($tmp == 30) {
+                @669 call SJJL
+                @670 return
+            } @671
+            @672 return
+        } @673
+    } @675
+    @677 proc SJJL {
+        @678 GetClassLevel($cl)
+        @679 GetLevel($L)
+        @680 if ($cl < 1) {
+            @681 if ($L >= 60) {
+                @682 Random($R, 2)
+                @683 if ($R == 1) {
+                    @684 SendMsgToSpc("恭喜完成劳动节任务幸运地获得随机奖励")
+                    @685 AddNumen(5000)
+                    @686 return
+                } @687
+                @688 SendMsgToSpc("恭喜完成劳动节任务幸运地获得随机奖励")
+                @689 AddNumen(2000)
+                @690 return
+            } @691
+            @692 Random($R, 2)
+            @693 if ($R == 1) {
+                @694 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得50万经验！")
+                @695 AddExp(500000)
+                @696 return
+            } @697
+            @698 SendMsgToSpc("恭喜完成劳动节任务幸运地获得随机奖励")
+            @699 AddExp(100000)
+            @700 AddNumen(1000)
+            @701 return
+        } @702
+        @704 GetLevel($L)
+        @705 if ($L < 30) {
+            @706 Random($R, 2)
+            @707 if ($R == 1) {
+                @708 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得50万经验！")
+                @709 AddExp(500000)
+                @710 return
+            } @711
+            @712 SendMsgToSpc("恭喜完成劳动节任务幸运地获得随机奖励")
+            @713 AddExp(100000)
+            @714 AddNumen(1000)
+            @715 return
+        } @716
+        @717 Random($R, 100)
+        @718 if ($R == 1) {
+            @719 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得10张强化灵符！")
+            @720 GiveItem("强化灵符", 10, 1)
+            @721 return
+        } @722
+        @723 Random($R, 100)
+        @724 if ($R == 1) {
+            @725 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得20张强化幸运符！")
+            @726 GiveItem("强化幸运符", 20, 1)
+            @727 return
+        } @728
+        @729 Random($R, 10)
+        @730 if ($R == 1) {
+            @731 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得随机奖励")
+            @732 GiveItem("强化灵符", 2, 1)
+            @733 return
+        } @734
+        @735 Random($R, 5)
+        @736 if ($R == 1) {
+            @737 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得随机奖励")
+            @738 GiveItem("强化幸运符", 5, 1)
+            @739 return
+        } @740
+        @741 if ($cl == 0) {
+            @742 if ($l >= 60) {
+                @743 call MJ
+                @744 return
+            } @745
+        } @746
+        @747 if ($cl == 1) {
+            @748 if ($l >= 70) {
+                @749 call MJ
+                @750 return
+            } @751
+        } @752
+        @753 if ($cl == 2) {
+            @754 if ($l >= 80) {
+                @755 call MJ
+                @756 return
+            } @757
+        } @758
+        @759 if ($cl == 3) {
+            @760 if ($l >= 90) {
+                @761 call MJ
+                @762 return
+            } @763
+        } @764
+        @765 if ($cl == 4) {
+            @766 if ($l >= 120) {
+                @767 call MJ
+                @768 return
+            } @769
+        } @770
+        @772 Random($R, 10)
+        @773 if ($R == 1) {
+            @774 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得50万经验奖励")
+            @775 AddExp(500000)
+            @776 return
+        } @777
+        @778 SendMsgToSpc("恭喜完成劳动节任务幸运地获得随机奖励")
+        @779 AddExp(100000)
+        @780 AddNumen(1000)
+    } @781
+    @783 proc MJ {
+        @784 Random($R, 10)
+        @785 if ($R == 1) {
+            @786 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得5万元神奖励")
+            @787 AddNumen(50000)
+            @788 return
+        } @789
+        @790 Random($R, 50)
+        @791 if ($R == 1) {
+            @792 SendMsgToWorld("恭喜『%s』完成劳动节任务幸运地获得10万金钱奖励")
+            @793 GiveGold(100000)
+            @794 return
+        } @795
+        @797 SendMsgToSpc("恭喜完成劳动节任务幸运地获得随机奖励")
+        @798 AddNumen(10000)
+    } @799
+    @801 proc CX {
+        @802 if ($天道轮数 == 0) {
+            @803 SendMsgToSpc("天道酬勤活动目前处于第一轮")
+        } @804
+        @805 if ($天道轮数 == 1) {
+            @806 SendMsgToSpc("天道酬勤活动目前处于第二轮")
+        } @807
+        @808 if ($天道轮数 == 2) {
+            @809 SendMsgToSpc("天道酬勤活动第二轮已完成，未完成过任务的玩家仍可再完成30次任务")
+            @810 return
+        } @811
+        @812 if ($天道状态 == 1) {
+            @813 SendMsgToSpc("活动处于第1阶段，大家加油啊！")
+        } @814
+        @815 if ($天道状态 == 2) {
+            @816 SendMsgToSpc("活动处于第2阶段，大家加油啊！")
+        } @817
+        @818 if ($天道状态 == 3) {
+            @819 SendMsgToSpc("活动处于第3阶段，大家加油啊！")
+        } @820
+    } @822
+}

@@ -1,0 +1,9 @@
+// Migrated from task\特殊道具\生命回复香囊.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/生命回复香囊.txt", sha256 = "1663c86ba73e335b390eff8b444e0815cf14e1f13a9bf129fd67d905dc9b164c", bytes = 88, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("生命回复香囊") id "task\\特殊道具\\生命回复香囊.txt" vpath "\\Task\\特殊道具\\生命回复香囊.txt" {
+    @1 proc Main {
+        @2 GiveTaskItem("赐福香囊", 0, 0, 16, 1)
+        @3 SetTaskVar($王大仙灵签, 1)
+    } @4
+}

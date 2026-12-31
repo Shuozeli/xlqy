@@ -1,0 +1,14 @@
+// Migrated from task\活动\兑换试炼诀.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换试炼诀.txt", sha256 = "1259284602d22a545fd83b24ef7445a6f1969ee98fb4c70045db3532bf7278c1", bytes = 215, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换试炼诀.txt" vpath "\\Task\\活动\\兑换试炼诀.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($兑换试炼诀)
+        @3 GetItem("七宝神仙图", 1, $qbt)
+        @4 if ($qbt < 1) {
+            @5 SendMsgToSpc("七宝神仙图数量不够")
+            @6 return
+        } @7
+        @8 TakeItem("七宝神仙图", 1)
+        @9 GiveItem("试炼诀", 1, 1)
+    } @10
+}

@@ -1,0 +1,50 @@
+// Migrated from task\活动\删除\满神奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/满神奖励.txt", sha256 = "9b451bcc484417bcd79436ce0681bb0477a77707be08ca6af1e45a1e237ab6a3", bytes = 988, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\满神奖励.txt" vpath "\\Task\\活动\\删除\\满神奖励.txt" {
+    @1 proc Main {
+        @3 SendMsgToSpc("活动时间已经结束")
+        @4 return
+        @6 GetMember($M)
+        @7 if ($M == 0) {
+            @8 SendMsgToSpc("你不是终身免费玩家.")
+            @9 return
+        } @10
+        @12 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @14 GetTaskLog($满神奖励)
+        @15 if ($满神奖励 != 0) {
+            @16 SendMsgToSpc("你已经领取过奖励了.")
+            @17 return
+        } @18
+        @20 SetTaskLog($满神奖励, 1)
+        @21 GiveItem("土地神符", 10, 1)
+        @22 GiveItem("通灵传送符", 10, 1)
+        @23 GiveItem("奇门遁甲符", 10, 1)
+        @24 GiveItem("离线托管丹", 10, 1)
+        @25 GiveItem("凝心丹", 10, 1)
+        @26 GiveItem("凝神丹", 10, 1)
+        @27 GiveItem("冥心丹", 10, 1)
+        @28 GiveItem("炼兽丹", 10, 1)
+        @29 GiveItem("神农丹", 10, 1)
+        @31 Random($随机, 5)
+        @32 if ($随机 == 1) {
+            @33 GiveTaskItem("西施犬", 1, 0, 0, 1)
+            @34 return
+        } @35
+        @36 if ($随机 == 2) {
+            @37 GiveTaskItem("吉祥猪", 1, 0, 0, 1)
+            @38 return
+        } @39
+        @40 if ($随机 == 3) {
+            @41 GiveTaskItem("哮天犬", 1, 0, 0, 1)
+            @42 return
+        } @43
+        @44 if ($随机 == 4) {
+            @45 GiveTaskItem("金毛鸭", 1, 0, 0, 1)
+            @46 return
+        } @47
+        @48 if ($随机 == 5) {
+            @49 GiveTaskItem("梅花鹿", 1, 0, 0, 1)
+            @50 return
+        } @51
+    } @53
+}

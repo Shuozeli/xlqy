@@ -1,0 +1,102 @@
+// Migrated from task\活动\灵鼠天艮.txt
+#[source(path = "Usr/GameServer/Task/活动/灵鼠天艮.txt", sha256 = "37e0f28bf53fa8a443352bc2165a70891d2f2cf19295fda44aa351126830d22d", bytes = 1938, encoding = "utf-8-sig")]
+script server "task\\活动\\灵鼠天艮.txt" vpath "\\Task\\活动\\灵鼠天艮.txt" {
+    @1 proc Main {
+        @2 DayOfWeek($week)
+        @3 if ($week > 5) {
+            @4 CheckTime("10:00", "18:00", $zd)
+            @5 if ($zd == 1) {
+                @6 call mgjx
+                @7 return
+            } @8
+            @9 return
+        } @10
+        @12 SendMsgToSpc("活动尚未开始或已经结束")
+        @13 LoadMap("\\map\\华东\\杭州城.map")
+        @14 Stand(7094, 7366, 5)
+        @15 FadeIn()
+    } @17
+    @19 proc mgjx {
+        @20 GetTaskLog($迷宫时间)
+        @21 GetTaskLog($迷宫时间)
+        @22 DayOfWeek($week)
+        @23 if ($week == 6) {
+            @25 if ($迷宫时间 != 1) {
+                @26 SetTaskLog($迷宫时间, 1)
+                @27 call dljl
+                @28 return
+            } @29
+            @30 call mgcs
+            @31 return
+        } @32
+        @35 if ($week == 7) {
+            @36 if ($迷宫时间 != 2) {
+                @37 SetTaskLog($迷宫时间, 2)
+                @38 call dljl
+                @39 return
+            } @40
+            @41 call mgcs
+            @42 return
+        } @43
+    } @46
+    @48 proc mgcs {
+        @49 GetTaskLog($灵鼠藏珍)
+        @50 DelTaskLog($灵鼠天艮)
+        @51 if ($灵鼠藏珍 == 1) {
+            @52 GetItem("暗月之匙", 1, $xw)
+            @53 if ($xw < 1) {
+                @54 return
+            } @55
+            @56 TakeItem("暗月之匙", 1)
+            @57 GiveItem("青龙之匙", 1)
+            @58 return
+        } @59
+        @60 if ($灵鼠藏珍 == 2) {
+            @61 GetItem("青龙之匙", 1, $xw)
+            @62 if ($xw < 1) {
+                @63 return
+            } @64
+            @65 TakeItem("青龙之匙", 1)
+            @66 GiveItem("地藏珍卷", 1)
+            @67 SetTaskLog($灵鼠藏珍, 10)
+            @68 return
+        } @69
+        @70 if ($灵鼠藏珍 == 3) {
+            @71 GetItem("暗月之匙", 1, $xw)
+            @72 if ($xw < 1) {
+                @73 return
+            } @74
+            @75 TakeItem("暗月之匙", 1)
+            @76 GiveItem("天地之匙", 1)
+            @77 return
+        } @78
+    } @79
+    @81 proc dljl {
+        @83 DeleTaskLog($灵鼠藏珍)
+        @85 GetItem("青龙之匙", 1, $ql)
+        @86 if ($ql >= 1) {
+            @87 TakeItem("青龙之匙", 1)
+        } @88
+        @90 GetItem("白虎之匙", 1, $bh)
+        @91 if ($bh >= 1) {
+            @92 TakeItem("白虎之匙", 1)
+        } @93
+        @95 GetItem("朱雀之匙", 1, $zq)
+        @96 if ($zq >= 1) {
+            @97 TakeItem("朱雀之匙", 1)
+        } @98
+        @100 GetItem("玄武之匙", 1, $xw)
+        @101 if ($xw >= 1) {
+            @102 TakeItem("玄武之匙", 1)
+        } @103
+        @106 GetItem("明日之匙", 1, $mr)
+        @107 if ($mr >= 1) {
+            @108 TakeItem("明日之匙", 1)
+        } @109
+        @112 GetItem("暗月之匙", 1, $ay)
+        @113 if ($ay >= 1) {
+            @114 TakeItem("暗月之匙", 1)
+        } @115
+        @117 SendMsgToSpc("您的任务已超时，请找文王殿灵鼠精重新开始任务！")
+    } @118
+}

@@ -1,0 +1,8 @@
+// Migrated from task\物品\红玫瑰.txt
+#[source(path = "Usr/GameServer/Task/物品/红玫瑰.txt", sha256 = "2c0949a303c24c39760d0d4732f047027e54e8274df114ead34ddd4e5035f55a", bytes = 60, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("红玫瑰") id "task\\物品\\红玫瑰.txt" vpath "\\Task\\物品\\红玫瑰.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\物品\\001.txt")
+    } @3
+}

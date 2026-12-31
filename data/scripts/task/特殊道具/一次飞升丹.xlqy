@@ -1,0 +1,51 @@
+// Migrated from task\特殊道具\一次飞升丹.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/一次飞升丹.txt", sha256 = "75dc9ea6322b506bc3c8dce9116eb65af1fe5c02aec62902a99130f5e6ab1d21", bytes = 910, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("一次飞升丹") id "task\\特殊道具\\一次飞升丹.txt" vpath "\\Task\\特殊道具\\一次飞升丹.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 GetClassLevel($cl)
+        @4 GetItem("一次飞升丹", 1, $ycfsd)
+        @5 if ($ycfsd < 1) {
+            @6 SendMsgToSpc("没有一次飞升丹")
+            @7 return
+        } @8
+        @9 if ($l < 60) {
+            @10 SendMsgToSpc("等级不符合一次飞升要求")
+            @11 return
+        } @12
+        @13 if ($cl >= 1) {
+            @14 SendMsgToSpc("你已经一次飞升过了")
+            @15 return
+        } @16
+        @17 GetTaskVar($飞升选择)
+        @18 if ($飞升选择 == 1) {
+            @19 ClassType(1)
+            @20 ClassUpgrade(1)
+            @21 ResetPoint(0)
+            @22 ResetFightPoint(0)
+            @23 ClearTaskLog()
+            @24 DelTaskVar("飞升选择")
+            @25 TakeItem("一次飞升丹", 1)
+            @26 SetItemFlag(1)
+            @27 SetItemDate(0)
+            @28 GiveItem("经验丹", 5, 1)
+            @29 GiveItem("二次飞升丹", 1, 1)
+            @30 return
+        } @31
+        @32 if ($飞升选择 == 2) {
+            @33 ClassType(2)
+            @34 ClassUpgrade(1)
+            @35 ResetPoint(0)
+            @36 ResetFightPoint(0)
+            @37 ClearTaskLog()
+            @38 DelTaskVar("飞升选择")
+            @39 TakeItem("一次飞升丹", 1)
+            @40 SetItemFlag(1)
+            @41 SetItemDate(0)
+            @42 GiveItem("经验丹", 5, 1)
+            @43 GiveItem("二次飞升丹", 1, 1)
+            @44 return
+        } @45
+    } @46
+}

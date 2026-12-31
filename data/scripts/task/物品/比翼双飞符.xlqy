@@ -1,0 +1,9 @@
+// Migrated from task\物品\比翼双飞符.txt
+#[source(path = "Usr/GameServer/Task/物品/比翼双飞符.txt", sha256 = "2b3965a90bbb1442fcd12c7785c00b6ef47e26be0c8fbc5c3ec413f323d1ccd5", bytes = 76, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("比翼双飞符") id "task\\物品\\比翼双飞符.txt" vpath "\\Task\\物品\\比翼双飞符.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 BothFly()
+    } @4
+}

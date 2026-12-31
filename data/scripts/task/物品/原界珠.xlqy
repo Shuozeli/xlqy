@@ -1,0 +1,9 @@
+// Migrated from task\物品\原界珠.txt
+#[source(path = "Usr/GameServer/Task/物品/原界珠.txt", sha256 = "dbb89fa12dc1abf5b2fe26be64d61934cd93da8542a82b0d2eb3bfeea55b4316", bytes = 76, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("原界珠") id "task\\物品\\原界珠.txt" vpath "\\Task\\物品\\原界珠.txt" {
+    @1 proc Main {
+        @2 LoadMap("\\map\\华东\\七星洞.map")
+        @3 Stand(1243, 7393, 3)
+    } @4
+}

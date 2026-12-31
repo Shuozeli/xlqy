@@ -1,0 +1,30 @@
+// Migrated from task\活动\可疑的放火人.txt
+#[source(path = "Usr/GameServer/Task/活动/可疑的放火人.txt", sha256 = "07bb5d103c32e353af7eaa203ae5695347f13c03bac264a4684ff523cf280f66", bytes = 414, encoding = "utf-8-sig")]
+script server "task\\活动\\可疑的放火人.txt" vpath "\\Task\\活动\\可疑的放火人.txt" {
+    @1 proc Main {
+        @3 GetNpcNum("可疑的放火人", $fhr)
+        @4 if ($fhr < 1) {
+            @5 return
+        } @6
+        @7 GetItem("天眼灵符", 1, $Ty)
+        @8 if ($Ty < 1) {
+            @9 return
+        } @10
+        @11 TakeItem("天眼灵符", 1)
+        @12 HideNpc("可疑的放火人")
+        @13 Random($l, 70)
+        @14 if ($l > 55) {
+            @15 AddNpc("天庭大将")
+            @16 return
+        } @17
+        @18 if ($l > 45) {
+            @19 AddNpc("天兵千夫长")
+            @20 return
+        } @21
+        @22 if ($l > 35) {
+            @23 AddNpc("天兵百夫长")
+            @24 return
+        } @25
+        @26 AddNpc("天兵十夫长")
+    } @27
+}

@@ -1,0 +1,30 @@
+// Migrated from task\活动\驯鹿死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/驯鹿死亡脚本.txt", sha256 = "d3cde65d3414e7821f2d59389d7930d37125c6e33e0cdbc62e2c746c0ad2a945", bytes = 432, encoding = "utf-8-sig")]
+script server "task\\活动\\驯鹿死亡脚本.txt" vpath "\\Task\\活动\\驯鹿死亡脚本.txt" {
+    @1 proc Main {
+        @2 DayOfWeek($week)
+        @3 if ($week > 6) {
+            @4 CheckTime("9:00", "18:00", $zd)
+            @5 if ($zd == 1) {
+                @6 call mgcs
+                @7 return
+            } @8
+            @9 return
+        } @10
+    } @12
+    @14 proc mgcs {
+        @16 if ($驯鹿 == 1) {
+            @18 GetTaskLog($观音托梦)
+            @19 if ($观音托梦 == 41) {
+                @20 GetItem("特级鹿茸", 20, $jy)
+                @21 if ($jy < 20) {
+                    @22 GiveItem("特级鹿茸", 1)
+                    @23 return
+                } @24
+                @25 SendMsgToSpc("您已获得任务所需特级鹿茸。")
+                @26 return
+            } @27
+            @29 return
+        } @30
+    } @32
+}

@@ -1,0 +1,7 @@
+// Migrated from task\活动\删除\领取开心券.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/领取开心券.txt", sha256 = "656c551b65bf2725452be6d122c844344c882b8e006c8379e5bf0daf69176eda", bytes = 60, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\领取开心券.txt" vpath "\\Task\\活动\\删除\\领取开心券.txt" {
+    @1 proc Main {
+        @2 SendMsgToSpc("开心卷已停止兑换")
+    } @3
+}

@@ -1,0 +1,18 @@
+// Migrated from task\师徒\解除师徒1.txt
+#[source(path = "Usr/GameServer/Task/师徒/解除师徒1.txt", sha256 = "8546b7ae7f4b01f953facbe074a2820689710f3e151b56564d88f69e1b5142c0", bytes = 240, encoding = "utf-8-sig")]
+script server "task\\师徒\\解除师徒1.txt" vpath "\\Task\\师徒\\解除师徒1.txt" {
+    @1 proc Main {
+        @2 GetMaster($mas)
+        @3 CompString($mas, "", $mas)
+        @5 if ($mas != 0) {
+            @6 GetGold($G)
+            @7 if ($G < 1000) {
+                @8 return
+            } @9
+            @10 KickMaster()
+            @11 TakeGold(1000)
+            @12 return
+        } @13
+        @14 SendMsgToSpc("你还没有拜师！")
+    } @15
+}

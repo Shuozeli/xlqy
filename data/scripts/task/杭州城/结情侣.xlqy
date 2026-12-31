@@ -1,0 +1,40 @@
+// Migrated from task\杭州城\结情侣.txt
+#[source(path = "Usr/GameServer/Task/杭州城/结情侣.txt", sha256 = "a8a9bd6897c7e299e08f594eec7bbf0d91029f91a7628e80b662c68b43bf6bdb", bytes = 849, encoding = "utf-8-sig")]
+script server "task\\杭州城\\结情侣.txt" vpath "\\Task\\杭州城\\结情侣.txt" {
+    @1 proc Main {
+        @4 GetTaskLog($【结缘篇】结为情侣)
+        @5 GetSex($Sex)
+        @6 if ($【结缘篇】结为情侣 == 0) {
+            @8 if ($Sex == 0) {
+                @9 SetTaskLog($【结缘篇】结为情侣, 1)
+                @10 return
+            } @11
+            @13 if ($Sex == 1) {
+                @14 SetTaskLog($【结缘篇】结为情侣, 2)
+                @15 return
+            } @16
+        } @18
+        @21 if ($【结缘篇】结为情侣 == 1) {
+            @23 GetItem("并蒂莲", 11, $tmp)
+            @24 if ($tmp < 11) {
+                @25 return
+            } @26
+            @28 TakeItem("并蒂莲", 11)
+            @29 SetTaskLog($【结缘篇】结为情侣, 3)
+            @31 return
+        } @32
+        @35 if ($【结缘篇】结为情侣 == 2) {
+            @37 GetItem("荷包", 1, $tmp)
+            @38 if ($tmp < 1) {
+                @39 return
+            } @40
+            @42 TakeItem("荷包", 1)
+            @43 SetTaskLog($【结缘篇】结为情侣, 3)
+            @45 return
+        } @46
+        @48 if ($【结缘篇】结为情侣 == 3) {
+            @50 SetTaskLog($【结缘篇】结为情侣, 4)
+            @51 return
+        } @53
+    } @55
+}

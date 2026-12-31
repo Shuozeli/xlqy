@@ -1,0 +1,9 @@
+// Migrated from task\物品\回城符.txt
+#[source(path = "Usr/GameServer/Task/物品/回城符.txt", sha256 = "2217765ae6d1143bcf32b57df554bb6f6bfd8f761c4033ea21e3df4ddec65bde", bytes = 79, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("回城符") id "task\\物品\\回城符.txt" vpath "\\Task\\物品\\回城符.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 ReturnCity()
+    } @4
+}

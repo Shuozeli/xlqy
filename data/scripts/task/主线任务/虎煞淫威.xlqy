@@ -1,0 +1,24 @@
+// Migrated from task\主线任务\虎煞淫威.txt
+#[source(path = "Usr/GameServer/Task/主线任务/虎煞淫威.txt", sha256 = "fd1370818609905ffd96c1ab5adc25f1bbd58b60d4c031c215074e416516dbf0", bytes = 392, encoding = "utf-8-sig")]
+script server "task\\主线任务\\虎煞淫威.txt" vpath "\\Task\\主线任务\\虎煞淫威.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($虎煞淫威)
+        @3 if ($虎煞淫威 == 0) {
+            @4 SetTaskVar($虎煞淫威, 1)
+            @5 SetTaskLog($虎煞淫威, 1)
+            @6 return
+        } @7
+        @8 if ($虎煞淫威 == 1) {
+            @9 GetItem("告急信", 1, $gjx)
+            @10 if ($gjx < 1) {
+                @11 SendMsgToSpc("没有告急信")
+                @12 return
+            } @13
+            @14 TakeItem("告急信", 1)
+            @15 SetTaskVar($虎煞淫威, 2)
+            @16 SetTaskLog($虎煞淫威, 2)
+            @17 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @18 return
+        } @19
+    } @20
+}

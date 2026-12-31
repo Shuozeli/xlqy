@@ -1,0 +1,18 @@
+// Migrated from task\宝洞\骷髅战将.txt
+#[source(path = "Usr/GameServer/Task/宝洞/骷髅战将.txt", sha256 = "22116fe21ec7b0cce876b7ba4355fd436e3b6a951b8b08a6b800b05ac75ce6fd", bytes = 295, encoding = "utf-8-sig")]
+script server "task\\宝洞\\骷髅战将.txt" vpath "\\Task\\宝洞\\骷髅战将.txt" {
+    @1 proc Main {
+        @2 CheckTime("13:00", "14:00", $TS)
+        @3 if ($TS == 0) {
+            @4 SendMsgToSpc("活动时间还没开始或已经结束")
+            @5 return
+        } @6
+        @8 if ($骷髅战将 == 1) {
+            @9 DelTaskLog($骷髅战将)
+            @10 AddMapNpc("花雨洞二层", "骷髅战将", 1)
+            @11 SetItemDate(0)
+            @12 GiveItem("魔魄", 1, 0)
+            @13 return
+        } @14
+    } @15
+}

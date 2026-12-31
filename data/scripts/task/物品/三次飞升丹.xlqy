@@ -1,0 +1,50 @@
+// Migrated from task\物品\三次飞升丹.txt
+#[source(path = "Usr/GameServer/Task/物品/三次飞升丹.txt", sha256 = "61f1026230787ac0aa311b800633482f35afde933b8570c86e688cd11d66ef77", bytes = 979, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("三次飞升丹") id "task\\物品\\三次飞升丹.txt" vpath "\\Task\\物品\\三次飞升丹.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 80) {
+            @5 SendMsgToSpc("等级不到80级无法三次飞升")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetClassLevel($L)
+        @11 if ($L != 2) {
+            @12 SendMsgToSpc("只有二次飞升玩家才能使用")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetClassType($T)
+        @19 if ($T == 1) {
+            @20 ClassUpgrade(1)
+            @21 ResetPoint(0)
+            @22 ResetFightPoint(0)
+            @23 AddExp(96938888)
+            @24 SetItemDate(0)
+            @25 GiveItem("三次飞升礼包", 1, 1)
+            @26 GiveItem("经验丹", 81, 1)
+            @27 GiveItem("四次飞升丹", 1, 1)
+            @28 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @29 SendMsgToWorld("恭喜『%s』成功飞升成天仙")
+            @30 UseItem(1)
+            @31 return
+        } @32
+        @34 if ($T == 2) {
+            @35 ClassUpgrade(1)
+            @36 ResetPoint(0)
+            @37 ResetFightPoint(0)
+            @38 AddExp(96938888)
+            @39 SetItemDate(0)
+            @40 GiveItem("三次飞升礼包", 1, 1)
+            @41 GiveItem("经验丹", 81, 1)
+            @42 GiveItem("四次飞升丹", 1, 1)
+            @43 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @44 SendMsgToWorld("恭喜『%s』成功飞升成天魔")
+            @45 UseItem(1)
+            @46 return
+        } @47
+        @49 SendMsgToSpc("只有地仙地魔才能二次飞升")
+        @50 UseItem(0)
+    } @51
+}

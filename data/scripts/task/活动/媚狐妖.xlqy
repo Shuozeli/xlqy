@@ -1,0 +1,31 @@
+// Migrated from task\活动\媚狐妖.txt
+#[source(path = "Usr/GameServer/Task/活动/媚狐妖.txt", sha256 = "f467fcb95ad3fed7e874b8836d537175e63fd5971fa6f0adcf04c02e23bd3bc9", bytes = 701, encoding = "utf-8-sig")]
+script server "task\\活动\\媚狐妖.txt" vpath "\\Task\\活动\\媚狐妖.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($寒食祭祖)
+        @4 if ($寒食祭祖 != 6) {
+            @5 SendMsgToSpc("您不符合获得奖励的条件")
+            @6 return
+        } @7
+        @10 if ($媚狐妖 == 1) {
+            @11 DelTaskLog($媚狐妖)
+            @12 SetTaskLog($寒食祭祖, 6)
+            @13 GetTeamNum($rs)
+            @15 if ($rs >= 2) {
+                @16 MsgLog("清明活动", "打败媚狐妖，获得10万经验奖励")
+                @17 SendMsgToWorld("恭喜『%s』打败媚狐妖，获得10万经验，队友每人获得2万经验")
+                @18 AddExp(80000)
+                @19 AddNumen(200)
+                @20 AddExpToTeam(20000)
+                @21 return
+            } @22
+            @24 if ($rs <= 1) {
+                @25 MsgLog("清明活动", "打败媚狐妖，获得5万经验奖励")
+                @26 SendMsgToWorld("恭喜『%s』打败媚狐妖，获得5万经验奖励。")
+                @27 AddExp(50000)
+                @28 AddNumen(200)
+                @29 return
+            } @30
+        } @32
+    } @34
+}

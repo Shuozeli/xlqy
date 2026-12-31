@@ -1,0 +1,18 @@
+// Migrated from task\活动\删除\农田保卫活动\种树买肥料.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/农田保卫活动/种树买肥料.txt", sha256 = "5344d5ca81769b4efb4a47c276b0a9c444203558357098e18a742a67cd7866be", bytes = 272, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\农田保卫活动\\种树买肥料.txt" vpath "\\Task\\活动\\删除\\农田保卫活动\\种树买肥料.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @3 if ($Dt == 0) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @7 GetGold($G)
+        @8 if ($G < 2000) {
+            @9 SendMsgToSpc("您身上的钱不足2000")
+            @10 return
+        } @11
+        @12 TakeGold(2000)
+        @13 GiveItem("肥料", 10)
+    } @15
+}

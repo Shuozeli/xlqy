@@ -1,0 +1,8 @@
+// Migrated from task\物品\下灵冥芯.txt
+#[source(path = "Usr/GameServer/Task/物品/下灵冥芯.txt", sha256 = "6c00d16a89c0418e6461d11e19262d2ade41ac32a4222446a440d1322ede2164", bytes = 63, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("下灵冥芯") id "task\\物品\\下灵冥芯.txt" vpath "\\Task\\物品\\下灵冥芯.txt" {
+    @1 proc Main {
+        @2 Summon("\\Skill\\物品\\下灵冥芯.txt", 10)
+    } @3
+}

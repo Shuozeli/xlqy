@@ -1,0 +1,426 @@
+// Migrated from task\活动\提升神器装备.txt
+#[source(path = "Usr/GameServer/Task/活动/提升神器装备.txt", sha256 = "35bd7211183a2b0c9fd8c1780637f5444fb2a51dae728dcafdc5a1ac1b47089c", bytes = 9979, encoding = "utf-8-sig")]
+script server "task\\活动\\提升神器装备.txt" vpath "\\Task\\活动\\提升神器装备.txt" {
+    @1 proc Main {
+        @2 GetItemClass($cl)
+        @3 if ($cl != 4) {
+            @4 SendMsgToSpc("您合成栏中的物品不是神器装备。")
+            @5 return
+        } @6
+        @7 GetCombItemNum($N)
+        @8 if ($N != 1) {
+            @9 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @10 UseItem(0)
+            @11 return
+        } @12
+        @13 GetItemName($Name)
+        @14 CompString($Name, "霜冥刃", $Re)
+        @15 if ($Re == 0) {
+            @16 GetItem("70级神器碎片", 10, $Sp)
+            @17 if ($Sp < 10) {
+                @18 SendMsgToSpc("您的70级神器碎片不足10个")
+                @19 return
+            } @20
+            @21 TakeItem("70级神器碎片", 10)
+            @22 SetItemName("古锭刀")
+            @23 MsgLog("神器提升", "武器提升")
+            @24 return
+        } @25
+        @26 CompString($Name, "祝融宝刀", $Re)
+        @27 if ($Re == 0) {
+            @28 GetItem("70级神器碎片", 10, $Sp)
+            @29 if ($Sp < 10) {
+                @30 SendMsgToSpc("您的70级神器碎片不足10个")
+                @31 return
+            } @32
+            @33 TakeItem("70级神器碎片", 10)
+            @34 SetItemName("巫蛊灵刀")
+            @35 MsgLog("神器提升", "武器提升")
+            @36 return
+        } @37
+        @38 CompString($Name, "炎钺杖", $Re)
+        @39 if ($Re == 0) {
+            @40 GetItem("70级神器碎片", 10, $Sp)
+            @41 if ($Sp < 10) {
+                @42 SendMsgToSpc("您的70级神器碎片不足10个")
+                @43 return
+            } @44
+            @45 TakeItem("70级神器碎片", 10)
+            @46 SetItemName("陨星杖")
+            @47 MsgLog("神器提升", "武器提升")
+            @48 return
+        } @49
+        @50 CompString($Name, "寒戈杖", $Re)
+        @51 if ($Re == 0) {
+            @52 GetItem("70级神器碎片", 10, $Sp)
+            @53 if ($Sp < 10) {
+                @54 SendMsgToSpc("您的70级神器碎片不足10个")
+                @55 return
+            } @56
+            @57 TakeItem("70级神器碎片", 10)
+            @58 SetItemName("圣灵杖")
+            @59 MsgLog("神器提升", "武器提升")
+            @60 return
+        } @61
+        @62 CompString($Name, "斩龙剑", $Re)
+        @63 if ($Re == 0) {
+            @64 GetItem("70级神器碎片", 10, $Sp)
+            @65 if ($Sp < 10) {
+                @66 SendMsgToSpc("您的70级神器碎片不足10个")
+                @67 return
+            } @68
+            @69 TakeItem("70级神器碎片", 10)
+            @70 SetItemName("青冥宝剑")
+            @71 MsgLog("神器提升", "武器提升")
+            @72 return
+        } @73
+        @74 CompString($Name, "业火剑", $Re)
+        @75 if ($Re == 0) {
+            @76 GetItem("70级神器碎片", 10, $Sp)
+            @77 if ($Sp < 10) {
+                @78 SendMsgToSpc("您的70级神器碎片不足10个")
+                @79 return
+            } @80
+            @81 TakeItem("70级神器碎片", 10)
+            @82 SetItemName("太古灵剑")
+            @83 MsgLog("神器提升", "武器提升")
+            @84 return
+        } @85
+        @86 CompString($Name, "武圣战甲", $Re)
+        @87 if ($Re == 0) {
+            @88 GetItem("70级神器碎片", 9, $Sp)
+            @89 if ($Sp < 9) {
+                @90 SendMsgToSpc("您的70级神器碎片不足9个")
+                @91 return
+            } @92
+            @93 TakeItem("70级神器碎片", 9)
+            @94 SetItemName("破军宝铠")
+            @95 MsgLog("神器提升", "衣服提升")
+            @96 return
+        } @97
+        @98 CompString($Name, "炎灵宝衣", $Re)
+        @99 if ($Re == 0) {
+            @100 GetItem("70级神器碎片", 9, $Sp)
+            @101 if ($Sp < 9) {
+                @102 SendMsgToSpc("您的70级神器碎片不足9个")
+                @103 return
+            } @104
+            @105 TakeItem("70级神器碎片", 9)
+            @106 SetItemName("广寒仙甲")
+            @107 MsgLog("神器提升", "衣服提升")
+            @108 return
+        } @109
+        @110 CompString($Name, "沧海法衣", $Re)
+        @111 if ($Re == 0) {
+            @112 GetItem("70级神器碎片", 9, $Sp)
+            @113 if ($Sp < 9) {
+                @114 SendMsgToSpc("您的70级神器碎片不足9个")
+                @115 return
+            } @116
+            @117 TakeItem("70级神器碎片", 9)
+            @118 SetItemName("紫微帝袍")
+            @119 MsgLog("神器提升", "衣服提升")
+            @120 return
+        } @121
+        @122 CompString($Name, "澜沧法裙", $Re)
+        @123 if ($Re == 0) {
+            @124 GetItem("70级神器碎片", 9, $Sp)
+            @125 if ($Sp < 9) {
+                @126 SendMsgToSpc("您的70级神器碎片不足9个")
+                @127 return
+            } @128
+            @129 TakeItem("70级神器碎片", 9)
+            @130 SetItemName("昆仑战裙")
+            @131 MsgLog("神器提升", "衣服提升")
+            @132 return
+        } @133
+        @134 CompString($Name, "玄武道衣", $Re)
+        @135 if ($Re == 0) {
+            @136 GetItem("70级神器碎片", 9, $Sp)
+            @137 if ($Sp < 9) {
+                @138 SendMsgToSpc("您的70级神器碎片不足9个")
+                @139 return
+            } @140
+            @141 TakeItem("70级神器碎片", 9)
+            @142 SetItemName("灵宝道袍")
+            @143 MsgLog("神器提升", "衣服提升")
+            @144 return
+        } @145
+        @146 CompString($Name, "三霄法裙", $Re)
+        @147 if ($Re == 0) {
+            @148 GetItem("70级神器碎片", 9, $Sp)
+            @149 if ($Sp < 9) {
+                @150 SendMsgToSpc("您的70级神器碎片不足9个")
+                @151 return
+            } @152
+            @153 TakeItem("70级神器碎片", 9)
+            @154 SetItemName("仙娥宝衣")
+            @155 MsgLog("神器提升", "衣服提升")
+            @156 return
+        } @157
+        @158 CompString($Name, "辟邪头盔", $Re)
+        @159 if ($Re == 0) {
+            @160 GetItem("70级神器碎片", 8, $Sp)
+            @161 if ($Sp < 8) {
+                @162 SendMsgToSpc("您的70级神器碎片不足8个")
+                @163 return
+            } @164
+            @165 TakeItem("70级神器碎片", 8)
+            @166 SetItemName("战神头盔")
+            @167 MsgLog("神器提升", "头盔提升")
+            @168 return
+        } @169
+        @170 CompString($Name, "红玉金冠", $Re)
+        @171 if ($Re == 0) {
+            @172 GetItem("70级神器碎片", 8, $Sp)
+            @173 if ($Sp < 8) {
+                @174 SendMsgToSpc("您的70级神器碎片不足8个")
+                @175 return
+            } @176
+            @177 TakeItem("70级神器碎片", 8)
+            @178 SetItemName("银珊冠")
+            @179 MsgLog("神器提升", "头盔提升")
+            @180 return
+        } @181
+        @182 CompString($Name, "金光冠", $Re)
+        @183 if ($Re == 0) {
+            @184 GetItem("70级神器碎片", 8, $Sp)
+            @185 if ($Sp < 8) {
+                @186 SendMsgToSpc("您的70级神器碎片不足8个")
+                @187 return
+            } @188
+            @189 TakeItem("70级神器碎片", 8)
+            @190 SetItemName("圣灵冠")
+            @191 MsgLog("神器提升", "头盔提升")
+            @192 return
+        } @193
+        @194 CompString($Name, "凤眼笄", $Re)
+        @195 if ($Re == 0) {
+            @196 GetItem("70级神器碎片", 8, $Sp)
+            @197 if ($Sp < 8) {
+                @198 SendMsgToSpc("您的70级神器碎片不足8个")
+                @199 return
+            } @200
+            @201 TakeItem("70级神器碎片", 8)
+            @202 SetItemName("冰莲冠")
+            @203 MsgLog("神器提升", "头盔提升")
+            @204 return
+        } @205
+        @206 CompString($Name, "麒麟道冠", $Re)
+        @207 if ($Re == 0) {
+            @208 GetItem("70级神器碎片", 8, $Sp)
+            @209 if ($Sp < 8) {
+                @210 SendMsgToSpc("您的70级神器碎片不足8个")
+                @211 return
+            } @212
+            @213 TakeItem("70级神器碎片", 8)
+            @214 SetItemName("渺世道冠")
+            @215 MsgLog("神器提升", "头盔提升")
+            @216 return
+        } @217
+        @218 CompString($Name, "金蝶钗", $Re)
+        @219 if ($Re == 0) {
+            @220 GetItem("70级神器碎片", 8, $Sp)
+            @221 if ($Sp < 8) {
+                @222 SendMsgToSpc("您的70级神器碎片不足8个")
+                @223 return
+            } @224
+            @225 TakeItem("70级神器碎片", 8)
+            @226 SetItemName("玉蓝珊冠")
+            @227 MsgLog("神器提升", "头盔提升")
+            @228 return
+        } @229
+        @230 CompString($Name, "赤壁回春", $Re)
+        @231 if ($Re == 0) {
+            @232 GetItem("70级神器碎片", 7, $Sp)
+            @233 if ($Sp < 7) {
+                @234 SendMsgToSpc("您的70级神器碎片不足7个")
+                @235 return
+            } @236
+            @237 TakeItem("70级神器碎片", 7)
+            @238 SetItemName("翠联三环")
+            @239 MsgLog("神器提升", "饰品提升")
+            @240 return
+        } @241
+        @242 CompString($Name, "吉祥项链", $Re)
+        @243 if ($Re == 0) {
+            @244 GetItem("70级神器碎片", 7, $Sp)
+            @245 if ($Sp < 7) {
+                @246 SendMsgToSpc("您的70级神器碎片不足7个")
+                @247 return
+            } @248
+            @249 TakeItem("70级神器碎片", 7)
+            @250 SetItemName("凤凰项链")
+            @251 MsgLog("神器提升", "饰品提升")
+            @252 return
+        } @253
+        @254 CompString($Name, "寒珠戒指", $Re)
+        @255 if ($Re == 0) {
+            @256 GetItem("70级神器碎片", 7, $Sp)
+            @257 if ($Sp < 7) {
+                @258 SendMsgToSpc("您的70级神器碎片不足7个")
+                @259 return
+            } @260
+            @261 TakeItem("70级神器碎片", 7)
+            @262 SetItemName("蓝钻戒指")
+            @263 MsgLog("神器提升", "戒指提升")
+            @264 return
+        } @265
+        @266 CompString($Name, "雷鸣戒指", $Re)
+        @267 if ($Re == 0) {
+            @268 GetItem("70级神器碎片", 7, $Sp)
+            @269 if ($Sp < 7) {
+                @270 SendMsgToSpc("您的70级神器碎片不足7个")
+                @271 return
+            } @272
+            @273 TakeItem("70级神器碎片", 7)
+            @274 SetItemName("绿宝石戒指")
+            @275 MsgLog("神器提升", "戒指提升")
+            @276 return
+        } @277
+        @278 CompString($Name, "鬼煞护腕", $Re)
+        @279 if ($Re == 0) {
+            @280 GetItem("70级神器碎片", 6, $Sp)
+            @281 if ($Sp < 6) {
+                @282 SendMsgToSpc("您的70级神器碎片不足6个")
+                @283 return
+            } @284
+            @285 TakeItem("70级神器碎片", 6)
+            @286 SetItemName("避寒护腕")
+            @287 MsgLog("神器提升", "护腕提升")
+            @288 return
+        } @289
+        @290 CompString($Name, "藏玉手镯", $Re)
+        @291 if ($Re == 0) {
+            @292 GetItem("70级神器碎片", 6, $Sp)
+            @293 if ($Sp < 6) {
+                @294 SendMsgToSpc("您的70级神器碎片不足6个")
+                @295 return
+            } @296
+            @297 TakeItem("70级神器碎片", 6)
+            @298 SetItemName("驳雾手镯")
+            @299 MsgLog("神器提升", "护腕提升")
+            @300 return
+        } @301
+        @302 CompString($Name, "霹雳护手", $Re)
+        @303 if ($Re == 0) {
+            @304 GetItem("70级神器碎片", 6, $Sp)
+            @305 if ($Sp < 6) {
+                @306 SendMsgToSpc("您的70级神器碎片不足6个")
+                @307 return
+            } @308
+            @309 TakeItem("70级神器碎片", 6)
+            @310 SetItemName("烈焰护手")
+            @311 MsgLog("神器提升", "护腕提升")
+            @312 return
+        } @313
+        @314 CompString($Name, "帝女手镯", $Re)
+        @315 if ($Re == 0) {
+            @316 GetItem("70级神器碎片", 6, $Sp)
+            @317 if ($Sp < 6) {
+                @318 SendMsgToSpc("您的70级神器碎片不足6个")
+                @319 return
+            } @320
+            @321 TakeItem("70级神器碎片", 6)
+            @322 SetItemName("羞月手镯")
+            @323 MsgLog("神器提升", "护腕提升")
+            @324 return
+        } @325
+        @326 CompString($Name, "神机护腕", $Re)
+        @327 if ($Re == 0) {
+            @328 GetItem("70级神器碎片", 6, $Sp)
+            @329 if ($Sp < 6) {
+                @330 SendMsgToSpc("您的70级神器碎片不足6个")
+                @331 return
+            } @332
+            @333 TakeItem("70级神器碎片", 6)
+            @334 SetItemName("夺命护腕")
+            @335 MsgLog("神器提升", "护腕提升")
+            @336 return
+        } @337
+        @338 CompString($Name, "含香手镯", $Re)
+        @339 if ($Re == 0) {
+            @340 GetItem("70级神器碎片", 6, $Sp)
+            @341 if ($Sp < 6) {
+                @342 SendMsgToSpc("您的70级神器碎片不足6个")
+                @343 return
+            } @344
+            @345 TakeItem("70级神器碎片", 6)
+            @346 SetItemName("思雨手镯")
+            @347 MsgLog("神器提升", "护腕提升")
+            @348 return
+        } @349
+        @350 CompString($Name, "狂战靴", $Re)
+        @351 if ($Re == 0) {
+            @352 GetItem("70级神器碎片", 6, $Sp)
+            @353 if ($Sp < 6) {
+                @354 SendMsgToSpc("您的70级神器碎片不足6个")
+                @355 return
+            } @356
+            @357 TakeItem("70级神器碎片", 6)
+            @358 SetItemName("魔战靴")
+            @359 MsgLog("神器提升", "靴子提升")
+            @360 return
+        } @361
+        @362 CompString($Name, "追星踏影靴", $Re)
+        @363 if ($Re == 0) {
+            @364 GetItem("70级神器碎片", 6, $Sp)
+            @365 if ($Sp < 6) {
+                @366 SendMsgToSpc("您的70级神器碎片不足6个")
+                @367 return
+            } @368
+            @369 TakeItem("70级神器碎片", 6)
+            @370 SetItemName("妖咒之靴")
+            @371 MsgLog("神器提升", "靴子提升")
+            @372 return
+        } @373
+        @374 CompString($Name, "魔舞之靴", $Re)
+        @375 if ($Re == 0) {
+            @376 GetItem("70级神器碎片", 6, $Sp)
+            @377 if ($Sp < 6) {
+                @378 SendMsgToSpc("您的70级神器碎片不足6个")
+                @379 return
+            } @380
+            @381 TakeItem("70级神器碎片", 6)
+            @382 SetItemName("王者之靴")
+            @383 MsgLog("神器提升", "靴子提升")
+            @384 return
+        } @385
+        @386 CompString($Name, "紫霞逐月靴", $Re)
+        @387 if ($Re == 0) {
+            @388 GetItem("70级神器碎片", 6, $Sp)
+            @389 if ($Sp < 6) {
+                @390 SendMsgToSpc("您的70级神器碎片不足6个")
+                @391 return
+            } @392
+            @393 TakeItem("70级神器碎片", 6)
+            @394 SetItemName("移星追月靴")
+            @395 MsgLog("神器提升", "靴子提升")
+            @396 return
+        } @397
+        @398 CompString($Name, "智者之靴", $Re)
+        @399 if ($Re == 0) {
+            @400 GetItem("70级神器碎片", 6, $Sp)
+            @401 if ($Sp < 6) {
+                @402 SendMsgToSpc("您的70级神器碎片不足6个")
+                @403 return
+            } @404
+            @405 TakeItem("70级神器碎片", 6)
+            @406 SetItemName("圣战靴")
+            @407 MsgLog("神器提升", "靴子提升")
+            @408 return
+        } @409
+        @410 CompString($Name, "莲花环绕靴", $Re)
+        @411 if ($Re == 0) {
+            @412 GetItem("70级神器碎片", 6, $Sp)
+            @413 if ($Sp < 6) {
+                @414 SendMsgToSpc("您的70级神器碎片不足6个")
+                @415 return
+            } @416
+            @417 TakeItem("70级神器碎片", 6)
+            @418 SetItemName("冰缕靴")
+            @419 MsgLog("神器提升", "靴子提升")
+            @420 return
+        } @421
+    } @422
+}

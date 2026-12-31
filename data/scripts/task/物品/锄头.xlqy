@@ -1,0 +1,42 @@
+// Migrated from task\物品\锄头.txt
+#[source(path = "Usr/GameServer/Task/物品/锄头.txt", sha256 = "1ea806c4dbf55a2a998b9258aa56040749b15d1a1267b773a78dbb908fe52426", bytes = 798, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("锄头") id "task\\物品\\锄头.txt" vpath "\\Task\\物品\\锄头.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 GetTaskLog($天道酬勤)
+        @4 if ($天道酬勤 == 25) {
+            @5 GetNpcNum("天目山农田", $r)
+            @6 if ($r < 1) {
+                @7 SendMsgToSpc("您的身边没有天目山农田")
+                @8 return
+            } @9
+            @10 GiveItem("锄头", 1)
+            @11 RandomNpcPos("天目山农田")
+            @12 SetTaskLog($天道酬勤, 26)
+            @13 return
+        } @14
+        @15 if ($天道酬勤 == 23) {
+            @16 GetNpcNum("天台山农田", $r)
+            @17 if ($r < 1) {
+                @18 SendMsgToSpc("您的身边没有天台山农田")
+                @19 return
+            } @20
+            @21 GiveItem("锄头", 1)
+            @22 RandomNpcPos("天台山农田")
+            @23 SetTaskLog($天道酬勤, 26)
+            @24 return
+        } @25
+        @26 if ($天道酬勤 == 27) {
+            @27 GetNpcNum("仙霞岭农田", $r)
+            @28 if ($r < 1) {
+                @29 SendMsgToSpc("您的身边没有仙霞岭农田")
+                @30 return
+            } @31
+            @32 GiveItem("锄头", 1)
+            @33 RandomNpcPos("天目山农田")
+            @34 SetTaskLog($天道酬勤, 26)
+            @35 return
+        } @36
+    } @37
+}

@@ -1,0 +1,206 @@
+// Migrated from talk\江陵府\藏仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\藏仙.txt", sha256 = "a22dde0aacc87a56b4fb8d9e75136625e2436c6fb740661a19bd193dc79a13db", bytes = 7416, encoding = "gb18030")]
+on_talk npc("江陵府/藏仙") id "talk\\江陵府\\藏仙.txt" vpath "\\Talk\\江陵府\\藏仙.txt" {
+    @1 proc Main {
+        @2 say("藏仙", "看少侠身上还有未曾散尽的妖界鬼王的气息,定是曾去挑战鬼王,奉仙界命令,我在此收集魔魄以及负责合成神器.少侠此去可有所斩获? ", portrait = "\\Head\\天宫\\055.Img", id = "4bc5a2ea496436e210ed4e97")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "7098be9c7a6587d30690d260", [1 => ("21f3d33819bf16dbfa96ed5c", "神器碎片合成神器。"), 2 => ("a9ea7bd9dbfdb3b727a04093", "魔魄兑换奖励。"), 3 => ("12843b2a5820891222389869", "等等再来吧！")])
+        @4 read_choice($Se)
+        @5 if ($Se == 1) {
+            @6 prompt_choice(speaker = "主角", portrait = "主角", id = "c3cad423bb9abd542b17fc60", [1 => ("b0094f16a4cf1dd49243314c", "神器碎片合成60级神器。"), 2 => ("8591cbc02ce03a9f9a68bcb6", "70级神器碎片合成70级神器。"), 3 => ("689acef405081711730fb9f2", "我是来将60级神器装备提升到70级神器装备的。")])
+            @7 read_choice($S)
+            @8 if ($S == 1) {
+                @9 ChoiceTitle("合成神器") @raw("ChoiceTitle(\"合成神器\");")
+                @10 AddChoice("60级神器中品武器", " ", "10个神器碎片") @raw("AddChoice(\"60级神器中品武器\",\" \",\"10个神器碎片\")")
+                @11 AddChoice("60级神器中品衣服", " ", "9个神器碎片") @raw("AddChoice(\"60级神器中品衣服\",\" \",\"9个神器碎片\")")
+                @12 AddChoice("60级神器中品头盔", " ", "8个神器碎片") @raw("AddChoice(\"60级神器中品头盔\",\" \",\"8个神器碎片\")")
+                @13 AddChoice("60级神器中品饰品", " ", "7个神器碎片") @raw("AddChoice(\"60级神器中品饰品\",\" \",\"7个神器碎片\")")
+                @14 AddChoice("60级神器中品戒指", " ", "7个神器碎片") @raw("AddChoice(\"60级神器中品戒指\",\" \",\"7个神器碎片\")")
+                @15 AddChoice("60级神器中品护手", " ", "6个神器碎片") @raw("AddChoice(\"60级神器中品护手\",\" \",\"6个神器碎片\")")
+                @16 AddChoice("60级神器中品鞋子", " ", "6个神器碎片") @raw("AddChoice(\"60级神器中品鞋子\",\" \",\"6个神器碎片\")")
+                @17 ShowChoice()
+                @18 GetChoice($Sl)
+                @19 if ($Sl == 1) {
+                    @20 GetItem("神器碎片", 1, $sqsp)
+                    @21 if ($sqsp >= 10) {
+                        @22 say("藏仙", "真是令人难以相信,你真的打败了幽冥鬼王并且将神器抢到了手,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "d194bf1b5dbf9ce301234f24")
+                        @23 run_task("\\Task\\宝洞\\武器奖励.txt", target = "task\\宝洞\\武器奖励.txt", resolution = "resolved")
+                        @24 return
+                    } @25
+                    @26 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "4ef8369e89b055e72ae7d414")
+                    @27 return
+                } @28
+                @29 if ($Sl == 2) {
+                    @30 GetItem("神器碎片", 1, $sqsp)
+                    @31 if ($sqsp >= 9) {
+                        @32 say("藏仙", "真是令人难以相信,你真的打败了幽冥鬼王并且将神器抢到了手,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "f0009373bccbbd8e95608bc5")
+                        @33 run_task("\\Task\\宝洞\\衣服奖励.txt", target = "task\\宝洞\\衣服奖励.txt", resolution = "resolved")
+                        @34 return
+                    } @35
+                    @36 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "5a4b8fdf09cfb5b0c7178dbc")
+                    @37 return
+                } @38
+                @39 if ($Sl == 3) {
+                    @40 GetItem("神器碎片", 1, $sqsp)
+                    @41 if ($sqsp >= 8) {
+                        @42 say("藏仙", "真是令人难以相信,你真的打败了幽冥鬼王并且将神器抢到了手,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "a1df78c582cb73968dba6fd4")
+                        @43 run_task("\\Task\\宝洞\\头盔奖励.txt", target = "task\\宝洞\\头盔奖励.txt", resolution = "resolved")
+                        @44 return
+                    } @45
+                    @46 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "b04ae738a18e76b33aa52c30")
+                    @47 return
+                } @48
+                @49 if ($Sl == 4) {
+                    @50 GetItem("神器碎片", 1, $sqsp)
+                    @51 if ($sqsp >= 7) {
+                        @52 say("藏仙", "真是令人难以相信,你真的打败了幽冥鬼王并且将神器抢到了手,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "6ac35eebd4300c70da39db24")
+                        @53 run_task("\\Task\\宝洞\\饰品奖励.txt", target = "task\\宝洞\\饰品奖励.txt", resolution = "resolved")
+                        @54 return
+                    } @55
+                    @56 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "e686908e5f095557b2e32f9d")
+                    @57 return
+                } @58
+                @59 if ($Sl == 5) {
+                    @60 GetItem("神器碎片", 1, $sqsp)
+                    @61 if ($sqsp >= 7) {
+                        @62 say("藏仙", "真是令人难以相信,你真的打败了幽冥鬼王并且将神器抢到了手,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "f05f6b8d3ba4a3f3db696b7e")
+                        @63 run_task("\\Task\\宝洞\\戒指奖励.txt", target = "task\\宝洞\\戒指奖励.txt", resolution = "resolved")
+                        @64 return
+                    } @65
+                    @66 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "3c43b7b02b847e83f9d84c01")
+                    @67 return
+                } @68
+                @69 if ($Sl == 6) {
+                    @70 GetItem("神器碎片", 1, $sqsp)
+                    @71 if ($sqsp >= 6) {
+                        @72 say("藏仙", "真是令人难以相信,你真的打败了幽冥鬼王并且将神器抢到了手,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "4b79d303a8f4ab9f4c421658")
+                        @73 run_task("\\Task\\宝洞\\护手奖励.txt", target = "task\\宝洞\\护手奖励.txt", resolution = "resolved")
+                        @74 return
+                    } @75
+                    @76 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "c05159559a84a315c943b28d")
+                    @77 return
+                } @78
+                @79 if ($Sl == 7) {
+                    @80 GetItem("神器碎片", 1, $sqsp)
+                    @81 if ($sqsp >= 6) {
+                        @82 say("藏仙", "真是令人难以相信,你真的打败了幽冥鬼王并且将神器抢到了手,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "54c8596f7ae5931e7b4ffa22")
+                        @83 run_task("\\Task\\宝洞\\鞋子奖励.txt", target = "task\\宝洞\\鞋子奖励.txt", resolution = "resolved")
+                        @84 return
+                    } @85
+                    @86 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "f0610232a7c3ecc33acb84dd")
+                    @87 return
+                } @88
+                @89 return
+            } @90
+            @91 if ($S == 2) {
+                @92 ChoiceTitle("合成神器") @raw("ChoiceTitle(\"合成神器\");")
+                @93 AddChoice("70级神器中品武器", " ", "20个70级神器碎片") @raw("AddChoice(\"70级神器中品武器\",\" \",\"20个70级神器碎片\")")
+                @94 AddChoice("70级神器中品衣服", " ", "18个70级神器碎片") @raw("AddChoice(\"70级神器中品衣服\",\" \",\"18个70级神器碎片\")")
+                @95 AddChoice("70级神器中品头盔", " ", "16个70级神器碎片") @raw("AddChoice(\"70级神器中品头盔\",\" \",\"16个70级神器碎片\")")
+                @96 AddChoice("70级神器中品饰品", " ", "14个70级神器碎片") @raw("AddChoice(\"70级神器中品饰品\",\" \",\"14个70级神器碎片\")")
+                @97 AddChoice("70级神器中品戒指", " ", "14个70级神器碎片") @raw("AddChoice(\"70级神器中品戒指\",\" \",\"14个70级神器碎片\")")
+                @98 AddChoice("70级神器中品护手", " ", "12个70级神器碎片") @raw("AddChoice(\"70级神器中品护手\",\" \",\"12个70级神器碎片\")")
+                @99 AddChoice("70级神器中品鞋子", " ", "12个70级神器碎片") @raw("AddChoice(\"70级神器中品鞋子\",\" \",\"12个70级神器碎片\")")
+                @100 ShowChoice()
+                @101 GetChoice($Sl)
+                @102 if ($Sl == 1) {
+                    @103 GetItem("70级神器碎片", 20, $sqsp)
+                    @104 if ($sqsp >= 20) {
+                        @105 say("藏仙", "真是令人难以相信,你真的找到了70级神器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "f35134850bd3adeb5765e5f7")
+                        @106 run_task("\\Task\\宝洞\\70武器奖励.txt", target = "task\\宝洞\\70武器奖励.txt", resolution = "resolved")
+                        @107 return
+                    } @108
+                    @109 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把70级神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "32acb81f96daac68d1643389")
+                    @110 return
+                } @111
+                @112 if ($Sl == 2) {
+                    @113 GetItem("70级神器碎片", 18, $sqsp)
+                    @114 if ($sqsp >= 18) {
+                        @115 say("藏仙", "真是令人难以相信,你真的找到了70级神器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "3bb4f2cfc0dec1cf78de5891")
+                        @116 run_task("\\Task\\宝洞\\70衣服奖励.txt", target = "task\\宝洞\\70衣服奖励.txt", resolution = "resolved")
+                        @117 return
+                    } @118
+                    @119 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把70级神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "d70ea49fd885f751938b9f8b")
+                    @120 return
+                } @121
+                @122 if ($Sl == 3) {
+                    @123 GetItem("70级神器碎片", 1, $sqsp)
+                    @124 if ($sqsp >= 16) {
+                        @125 say("藏仙", "真是令人难以相信,你真的找到了70级神器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "51e1c21918bbdbd9f24c2520")
+                        @126 run_task("\\Task\\宝洞\\70头盔奖励.txt", target = "task\\宝洞\\70头盔奖励.txt", resolution = "resolved")
+                        @127 return
+                    } @128
+                    @129 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把70级神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "995a1663c834f2c3a4aecda1")
+                    @130 return
+                } @131
+                @132 if ($Sl == 4) {
+                    @133 GetItem("70级神器碎片", 1, $sqsp)
+                    @134 if ($sqsp >= 14) {
+                        @135 say("藏仙", "真是令人难以相信,你真的找到了70级神器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "e540e0c1039d019932bd8a50")
+                        @136 run_task("\\Task\\宝洞\\70饰品奖励.txt", target = "task\\宝洞\\70饰品奖励.txt", resolution = "resolved")
+                        @137 return
+                    } @138
+                    @139 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把70级神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "7eaf317a7e5a5995108ba6e2")
+                    @140 return
+                } @141
+                @142 if ($Sl == 5) {
+                    @143 GetItem("70级神器碎片", 1, $sqsp)
+                    @144 if ($sqsp >= 14) {
+                        @145 say("藏仙", "真是令人难以相信,你真的找到了70级神器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "3b6ac7f45d1ddc679e46047a")
+                        @146 run_task("\\Task\\宝洞\\70戒指奖励.txt", target = "task\\宝洞\\70戒指奖励.txt", resolution = "resolved")
+                        @147 return
+                    } @148
+                    @149 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把70级神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "9b5542629de56fbc2352d7bc")
+                    @150 return
+                } @151
+                @152 if ($Sl == 6) {
+                    @153 GetItem("70级神器碎片", 1, $sqsp)
+                    @154 if ($sqsp >= 12) {
+                        @155 say("藏仙", "真是令人难以相信,你真的找到了70级神器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "5a0d4965fddd998a6c0a6dae")
+                        @156 run_task("\\Task\\宝洞\\70护手奖励.txt", target = "task\\宝洞\\70护手奖励.txt", resolution = "resolved")
+                        @157 return
+                    } @158
+                    @159 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把70级神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "1b4f8b365bf2b776058447c5")
+                    @160 return
+                } @161
+                @162 if ($Sl == 7) {
+                    @163 GetItem("70级神器碎片", 1, $sqsp)
+                    @164 if ($sqsp >= 12) {
+                        @165 say("藏仙", "真是令人难以相信,你真的找到了70级神器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\055.Img", id = "d46459cdd24c93bb40d6611c")
+                        @166 run_task("\\Task\\宝洞\\70鞋子奖励.txt", target = "task\\宝洞\\70鞋子奖励.txt", resolution = "resolved")
+                        @167 return
+                    } @168
+                    @169 say("藏仙", "我没看错吧,这是传说中的神器,可惜只有一部分,等你把70级神器碎片收集全了再来找我", portrait = "\\Head\\天宫\\055.Img", id = "770fcd560adb889a1845c41d")
+                    @170 return
+                } @171
+                @172 return
+            } @173
+            @174 if ($S == 3) {
+                @175 say("藏仙", "您确定您身上带着足够数量的70级神器碎片，并且您的合成栏中只有60级的神器装备吗？", portrait = "\\Head\\天宫\\055.Img", id = "14f7d48ae26563fc1e2ba24c")
+                @176 prompt_choice(speaker = "主角", portrait = "主角", id = "95090b9f973c0e452694f846", [1 => ("ce471c9fc605ed2580397947", "是的我确定"), 2 => ("7f03cbf1d47c56b66d65db47", "让我再查看一下")], args = ["主角", "主角", "是的我确定", "让我再查看一下", ""])
+                @177 read_choice($Sea)
+                @178 if ($Sea == 1) {
+                    @179 run_task("\\Task\\活动\\提升神器装备.txt", target = "task\\活动\\提升神器装备.txt", resolution = "resolved")
+                    @181 return
+                } @182
+                @183 return
+            } @184
+            @185 return
+        } @186
+        @187 if ($Se == 2) {
+            @188 GetItem("魔魄", 1, $mp)
+            @189 if ($mp >= 1) {
+                @190 say("藏仙", "这是幽冥界妖魔的魔魄么?你竟然打倒了鬼王的护卫,真是英雄出少年吧，这些东西算是老夫的一点心意，希望能对少侠有所帮助。", portrait = "\\Head\\天宫\\055.Img", id = "d7d0282c49e7b50c12459c1d")
+                @191 run_task("\\Task\\宝洞\\魔魄奖励.txt", target = "task\\宝洞\\魔魄奖励.txt", resolution = "resolved")
+                @192 return
+            } @193
+            @194 if ($mp < 1) {
+                @195 say("藏仙", "你没有获得魔魄啊，再去努力吧！", portrait = "\\Head\\天宫\\055.Img", id = "75e97acde9d4e7d0e64a5e94")
+                @196 return
+            } @197
+            @198 return
+        } @199
+        @200 if ($Sl == 3) {
+            @201 return
+        } @202
+    } @204
+}

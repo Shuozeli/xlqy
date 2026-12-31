@@ -1,0 +1,87 @@
+// Migrated from task\活动\竹林沼泽死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/竹林沼泽死亡脚本.txt", sha256 = "45d76f70e6a90f3a10112b99f36d41f7cc65eb96aa2edf84091af10deeeaf49e", bytes = 1233, encoding = "utf-8-sig")]
+script server "task\\活动\\竹林沼泽死亡脚本.txt" vpath "\\Task\\活动\\竹林沼泽死亡脚本.txt" {
+    @1 proc Main {
+        @3 if ($沼泽毒蛙 == 1) {
+            @4 call JS
+            @5 return
+        } @6
+        @8 if ($沼泽蟾蜍 == 1) {
+            @9 call JS
+            @10 return
+        } @11
+        @13 if ($沼泽蓝蛛 == 1) {
+            @14 call JS
+            @15 return
+        } @16
+        @18 if ($沼泽花蜘蛛 == 1) {
+            @19 call JS
+            @20 return
+        } @21
+        @24 if ($沼泽癞蛤蟆 == 1) {
+            @25 call JS
+            @26 return
+        } @27
+        @30 if ($沼泽蟒蛇王 == 1) {
+            @31 call JS
+            @32 return
+        } @33
+        @36 if ($沼泽绿蛇 == 1) {
+            @37 call JS
+            @38 return
+        } @39
+        @42 if ($沼泽眼镜蛇 == 1) {
+            @43 call JS
+            @44 return
+        } @45
+        @47 if ($沼泽蝮蛇 == 1) {
+            @48 call JS
+            @49 return
+        } @50
+        @53 if ($竹蛇 == 1) {
+            @54 call JS
+            @55 return
+        } @56
+        @59 if ($花蜈蚣 == 1) {
+            @60 call JS
+            @61 return
+        } @62
+        @65 if ($绿蟾蜍 == 1) {
+            @66 call JS
+            @67 return
+        } @68
+        @71 if ($苗疆灵狐 == 1) {
+            @72 call JS
+            @73 return
+        } @74
+        @76 if ($花蜈蚣王 == 1) {
+            @77 call JS
+            @78 return
+        } @79
+        @81 if ($变异竹蛇王 == 1) {
+            @82 call JS
+            @83 return
+        } @84
+        @86 if ($金线蛇 == 1) {
+            @87 call JS
+            @88 return
+        } @89
+        @91 if ($金线蜈蚣 == 1) {
+            @92 call JS
+            @93 return
+        } @94
+        @96 if ($仙灵狐 == 1) {
+            @97 call JS
+            @98 return
+        } @99
+    } @100
+    @102 proc JS {
+        @103 CountTempVar($竹林沼泽死亡, 1)
+        @104 if ($竹林沼泽死亡 >= 300) {
+            @105 SendMsgToWorld("由于『%s』消灭了大量竹林的怪物，九尾狐祖出现在竹林沼泽，保护自己的手下！")
+            @106 AddMapNpc("竹林沼泽", "九尾狐祖", 1)
+            @107 let $竹林沼泽死亡 = 0
+            @108 return
+        } @109
+    } @110
+}

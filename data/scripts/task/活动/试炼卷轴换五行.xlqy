@@ -1,0 +1,18 @@
+// Migrated from task\活动\试炼卷轴换五行.txt
+#[source(path = "Usr/GameServer/Task/活动/试炼卷轴换五行.txt", sha256 = "1854d05e9a1d300a558ba1c98183ca4b5cd3a75883797ac09dd990fab7366bed", bytes = 281, encoding = "utf-8-sig")]
+script server "task\\活动\\试炼卷轴换五行.txt" vpath "\\Task\\活动\\试炼卷轴换五行.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 return
+        } @6
+        @7 GetItemName($Name)
+        @8 CompString($Name, "试炼卷轴", $Re)
+        @9 if ($Re == 0) {
+            @10 SetItemName("五行卷轴")
+            @11 return
+        } @12
+        @13 SendMsgToSpc("你没试炼卷轴！")
+    } @15
+}

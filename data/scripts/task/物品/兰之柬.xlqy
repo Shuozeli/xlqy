@@ -1,0 +1,8 @@
+// Migrated from task\物品\兰之柬.txt
+#[source(path = "Usr/GameServer/Task/物品/兰之柬.txt", sha256 = "2c4be88e070e9888b4dbfcabdd342f10e32ed2d5bd3373ca4b4aeb7583f6b391", bytes = 72, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("兰之柬") id "task\\物品\\兰之柬.txt" vpath "\\Task\\物品\\兰之柬.txt" {
+    @1 proc Main {
+        @2 run_task("\\Trap\\海岛\\桃花岛\\请柬传送.txt", target = "trap\\海岛\\桃花岛\\请柬传送.txt", resolution = "resolved")
+    } @3
+}

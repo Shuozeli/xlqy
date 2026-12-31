@@ -1,0 +1,21 @@
+// Migrated from task\特殊道具\通灵恢复丹.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/通灵恢复丹.txt", sha256 = "e86b599bba98fcc35718bb471daf34d0adc87d8dd959c1b85003accc1bafc2d2", bytes = 385, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("通灵恢复丹") id "task\\特殊道具\\通灵恢复丹.txt" vpath "\\Task\\特殊道具\\通灵恢复丹.txt" {
+    @1 proc Main {
+        @3 GetItem("通灵恢复丹", 1, $tmp)
+        @4 if ($tmp < 1) {
+            @5 SendMsgToSpc("没有通灵恢复丹")
+            @6 return
+        } @7
+        @9 GetDelName($Name, $Num)
+        @10 if ($Num == 0) {
+            @11 SendMsgToSpc("角色不存在或者没有删除")
+            @12 return
+        } @13
+        @15 RestorePlayer($Name)
+        @16 TakeItem("通灵恢复丹", 1)
+        @17 SendMsgToSpc("角色恢复完毕,请注意查看!")
+        @18 AddEffect("\\Skill\\效果\\升级\\001.txt")
+    } @20
+}

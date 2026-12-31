@@ -1,0 +1,26 @@
+// Migrated from task\物品\古玉环.txt
+#[source(path = "Usr/GameServer/Task/物品/古玉环.txt", sha256 = "988092ee6e30416386cb55e64306b72dcb79962f9fd790a6b2a12416f88137d7", bytes = 380, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("古玉环") id "task\\物品\\古玉环.txt" vpath "\\Task\\物品\\古玉环.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($玉环玉魂)
+        @3 if ($玉环玉魂 < 2) {
+            @4 run_script("\\Talk\\杭州城\\玉环.txt", target = "talk\\杭州城\\玉环.txt", resolution = "resolved")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 if ($玉环玉魂 == 2) {
+            @9 GetNpcNum("李青", $N)
+            @10 if ($N == 0) {
+                @11 SendMsgToSpc("没有李青")
+                @12 UseItem(0)
+                @13 return
+            } @14
+            @15 run_script("\\Talk\\杭州城\\玉环.txt", target = "talk\\杭州城\\玉环.txt", resolution = "resolved")
+            @16 UseItem(1)
+            @17 return
+        } @18
+        @19 SendMsgToSpc("『玉环玉魂』已经完成")
+        @20 UseItem(0)
+    } @21
+}

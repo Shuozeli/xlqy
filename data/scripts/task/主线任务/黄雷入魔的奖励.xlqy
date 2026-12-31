@@ -1,0 +1,41 @@
+// Migrated from task\主线任务\黄雷入魔的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/黄雷入魔的奖励.txt", sha256 = "50e333cec696edffb0fc1263e2470f62e27313f4009034636edb6cfe87a1d4df", bytes = 663, encoding = "utf-8-sig")]
+script server "task\\主线任务\\黄雷入魔的奖励.txt" vpath "\\Task\\主线任务\\黄雷入魔的奖励.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($黄雷入魔)
+        @7 if ($黄雷入魔 == 0) {
+            @8 GetKillNum($黄雷子)
+            @9 if ($黄雷子 < 1) {
+                @10 return
+            } @11
+            @12 SetTaskLog($黄雷入魔, 1)
+            @13 SetTaskVar($黄雷入魔, 2)
+            @14 return
+        } @15
+        @17 if ($黄雷入魔 == 1) {
+            @18 GetItem("雷电杵", 1, $ldc)
+            @19 if ($ldc < 1) {
+                @20 return
+            } @21
+            @22 TakeItem("雷电杵", 1)
+            @23 SetTaskLog($黄雷入魔, 2)
+            @24 SetTaskVar($黄雷入魔, 3)
+            @25 return
+        } @26
+        @28 if ($黄雷入魔 == 2) {
+            @29 GetItem("二锅头", 20, $egt)
+            @30 if ($egt < 20) {
+                @31 return
+            } @32
+            @33 TakeItem("二锅头", 20)
+            @34 SetTaskLog($黄雷入魔, 3)
+            @35 SetTaskVar($黄雷入魔, 4)
+            @36 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @37 return
+        } @38
+    } @39
+}

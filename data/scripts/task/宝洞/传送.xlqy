@@ -1,0 +1,41 @@
+// Migrated from task\宝洞\传送.txt
+#[source(path = "Usr/GameServer/Task/宝洞/传送.txt", sha256 = "7dc6f8b7c2c7f62f3144cc1614055700e2461b4b3b03af1c5782b17ab38e21f6", bytes = 722, encoding = "utf-8-sig")]
+script server "task\\宝洞\\传送.txt" vpath "\\Task\\宝洞\\传送.txt" {
+    @1 proc Main {
+        @2 CheckTime("20:00", "22:00", $T)
+        @3 if ($T == 0) {
+            @4 CheckTime("13:00", "14:00", $Ts)
+            @5 if ($Ts == 0) {
+                @6 SendMsgToSpc("今天的神器活动还没开始或已经结束")
+                @7 return
+            } @8
+        } @9
+        @10 GetTeamNum($rs)
+        @11 if ($rs != 6) {
+            @12 SendMsgToSpc("您的组队人数不够。")
+            @13 return
+        } @14
+        @15 GetItem("七宝神仙图", 1, $qb)
+        @16 if ($qb < 1) {
+            @17 SendMsgToSpc("您没有七宝神仙图。")
+            @18 return
+        } @19
+        @20 TakeItem("七宝神仙图", 1)
+        @21 Random($R, 3)
+        @22 if ($R == 1) {
+            @23 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @24 Stand(2920, 6967, 7)
+            @25 return
+        } @26
+        @27 if ($R == 2) {
+            @28 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @29 Stand(2404, 6589, 7)
+            @30 return
+        } @31
+        @32 if ($R == 3) {
+            @33 LoadMap("\\map\\华东\\花雨洞二层.map")
+            @34 Stand(3592, 7216, 7)
+            @35 return
+        } @36
+    } @37
+}

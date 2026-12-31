@@ -1,0 +1,19 @@
+// Migrated from task\活动\删除\清冥宝剑更名.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/清冥宝剑更名.txt", sha256 = "9442bd877f89ea08dbf940f9b6c2ba441095b9c112550f5b1ab16a67ab3615f5", bytes = 317, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\清冥宝剑更名.txt" vpath "\\Task\\活动\\删除\\清冥宝剑更名.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetItemName($Name)
+        @9 CompString($Name, "清冥宝剑", $Re)
+        @10 if ($Re != 0) {
+            @11 SendMsgToSpc("您生活技能栏中放置的不是清冥宝剑")
+            @12 return
+        } @13
+        @14 SetItemName("青冥宝剑")
+    } @15
+}

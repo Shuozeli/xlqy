@@ -1,0 +1,34 @@
+// Migrated from task\物品\巡逻记录.txt
+#[source(path = "Usr/GameServer/Task/物品/巡逻记录.txt", sha256 = "18fb060888b29fc01a017c8fb4964460816de08b22d607309267b4974cc87538", bytes = 589, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("巡逻记录") id "task\\物品\\巡逻记录.txt" vpath "\\Task\\物品\\巡逻记录.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @3 GetTaskLog($天道酬勤)
+        @4 if ($天道酬勤 == 13) {
+            @5 GetNpcNum("武夷山边界石", $tmp)
+            @6 if ($tmp < 1) {
+                @7 SendMsgToSpc("您身边没有武夷山边界石")
+                @8 UseItem(0)
+                @9 return
+            } @10
+            @11 UseItem(1)
+            @12 GiveItem("完整巡逻记录", 1)
+            @13 SetTaskLog($天道酬勤, 14)
+            @14 return
+        } @15
+        @16 if ($天道酬勤 == 15) {
+            @17 GetNpcNum("太湖边界石", $tmp)
+            @18 if ($tmp < 1) {
+                @19 SendMsgToSpc("您身边没有太湖边界石")
+                @20 UseItem(0)
+                @21 return
+            } @22
+            @23 UseItem(1)
+            @24 GiveItem("完整巡逻记录", 1)
+            @25 SetTaskLog($天道酬勤, 16)
+            @26 return
+        } @27
+        @29 UseItem(0)
+    } @30
+}

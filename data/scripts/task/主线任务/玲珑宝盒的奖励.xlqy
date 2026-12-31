@@ -1,0 +1,18 @@
+// Migrated from task\主线任务\玲珑宝盒的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/玲珑宝盒的奖励.txt", sha256 = "cc4282c3146220838ab1da04150244c29204161fa6703b611e9e2045f1a3ff15", bytes = 686, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 12)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\主线任务\\玲珑宝盒的奖励.txt" vpath "\\Task\\主线任务\\玲珑宝盒的奖励.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog($黄金玲珑)
+    @3 if_open ($黄金玲珑 == 1)
+    @4 GetItem("黄金钥匙", 1, $黄金钥匙)
+    @5 if ($黄金钥匙 < 1) {
+        @6 return
+    } @7
+    @8 Random($OPEN, 10)
+    @9 if_open ($OPEN < 2)
+    @10 TakeItem("黄金钥匙", 1)
+    @11 SetTaskVar($黄金玲珑, 2)
+    @12 unsupported(token = "SendScript", reason = "unregistered-command") @raw("\t\tSendScript(\"\\Talk\\奇石洞\\玲珑宝盒.txt\")")
+}

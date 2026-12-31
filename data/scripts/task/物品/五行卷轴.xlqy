@@ -1,0 +1,25 @@
+// Migrated from task\物品\五行卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/五行卷轴.txt", sha256 = "584dc5e2bf7e3850073e69bb4f65431d5d0c0fc4ad3dc8bebb5e93c74ee6f4b0", bytes = 342, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("五行卷轴") id "task\\物品\\五行卷轴.txt" vpath "\\Task\\物品\\五行卷轴.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($Cl)
+        @3 if ($Cl < 4) {
+            @4 UseItem(0)
+            @5 SendMsgToSpc("您不是四飞玩家")
+            @6 return
+        } @7
+        @9 UseItem(0)
+        @10 Random($R, 2)
+        @11 if ($R == 1) {
+            @12 LoadMap("\\Map\\五行山\\五行山山洞三.map")
+            @13 Stand(8178, 7712, 5)
+            @14 return
+        } @15
+        @16 if ($R == 2) {
+            @17 LoadMap("\\Map\\五行山\\五行山山洞三.map")
+            @18 Stand(10400, 1013, 5)
+            @19 return
+        } @20
+    } @21
+}

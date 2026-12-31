@@ -1,0 +1,130 @@
+// Migrated from task\活动\贲牛怪.txt
+#[source(path = "Usr/GameServer/Task/活动/贲牛怪.txt", sha256 = "054294520ebb2dd2117f3784fee59248953157bec14b32900b17a437694112ac", bytes = 3030, encoding = "utf-8-sig")]
+script server "task\\活动\\贲牛怪.txt" vpath "\\Task\\活动\\贲牛怪.txt" {
+    @1 proc Main {
+        @4 if ($贲牛怪 == 1) {
+            @5 DelTaskLog($贲牛怪)
+            @6 GetTeamNum($rs)
+            @8 call A
+            @10 if ($rs >= 2) {
+                @11 GetClassLevel($cl)
+                @12 if ($cl == 0) {
+                    @13 MsgLog("农田保卫活动", "打败贲牛怪，获得40万经验奖励")
+                    @14 SendMsgToWorld("恭喜『%s』打败贲牛怪，获得40万经验，队友每人获得20万经验")
+                    @15 AddExp(200000)
+                    @16 AddNumen(1000)
+                    @17 AddExpToTeam(200000)
+                    @18 return
+                } @19
+                @20 if ($cl == 1) {
+                    @21 MsgLog("农田保卫活动", "打败贲牛怪，获得42万经验奖励")
+                    @22 SendMsgToWorld("恭喜『%s』打败贲牛怪，获得42万经验，队友每人获得20万经验")
+                    @23 AddExp(220000)
+                    @24 AddNumen(1000)
+                    @25 AddExpToTeam(200000)
+                    @26 return
+                } @27
+                @28 if ($cl == 2) {
+                    @29 MsgLog("农田保卫活动", "打败贲牛怪，获得46万经验奖励")
+                    @30 SendMsgToWorld("恭喜『%s』打败贲牛怪，获得46万经验，队友每人获得20万经验")
+                    @31 AddExp(260000)
+                    @32 AddNumen(1000)
+                    @33 AddExpToTeam(200000)
+                    @34 return
+                } @35
+                @36 if ($cl >= 3) {
+                    @37 MsgLog("农田保卫活动", "打败贲牛怪，获得50万经验奖励")
+                    @38 SendMsgToWorld("恭喜『%s』打败贲牛怪，获得50万经验，队友每人获得20万经验")
+                    @39 AddExp(300000)
+                    @40 AddNumen(1000)
+                    @41 AddExpToTeam(200000)
+                    @42 return
+                } @43
+                @44 return
+            } @45
+            @47 if ($rs <= 1) {
+                @48 GetClassLevel($cl)
+                @49 if ($cl == 0) {
+                    @50 MsgLog("农田保卫活动", "打败贲牛怪，获得40万经验、1000元神奖励")
+                    @51 SendMsgToWorld("恭喜『%s』打败贲牛怪，获得40万经验,1000元神")
+                    @52 AddExp(400000)
+                    @53 AddNumen(1000)
+                    @55 return
+                } @56
+                @57 if ($cl == 1) {
+                    @58 MsgLog("农田保卫活动", "打败贲牛怪，获得42万经验、1000元神奖励")
+                    @59 SendMsgToWorld("恭喜『%s』打败贲牛怪，获得42万经验,1000元神")
+                    @60 AddExp(420000)
+                    @61 AddNumen(1000)
+                    @63 return
+                } @64
+                @65 if ($cl == 2) {
+                    @66 MsgLog("农田保卫活动", "打败贲牛怪，获得46万经验、1000元神奖励")
+                    @67 SendMsgToWorld("恭喜『%s』打败贲牛怪，获得46万经验,1000元神")
+                    @68 AddExp(460000)
+                    @69 AddNumen(1000)
+                    @71 return
+                } @72
+                @73 if ($cl >= 3) {
+                    @74 MsgLog("农田保卫活动", "打败贲牛怪，获得50万经验、1000元神奖励")
+                    @75 SendMsgToWorld("恭喜『%s』打败贲牛怪，获得50万经验,1000元神")
+                    @76 AddExp(500000)
+                    @77 AddNumen(1000)
+                    @79 return
+                } @80
+                @81 return
+            } @82
+        } @83
+    } @85
+    @88 proc A {
+        @90 Random($Rc, 4)
+        @92 if ($Rc == 1) {
+            @93 Random($Rd, 20)
+            @94 if ($Rd == 7) {
+                @95 GetFlagTime(2, $time)
+                @96 if ($time > 0) {
+                    @97 return
+                } @98
+                @99 AddFlagTime(2, 3600)
+                @100 return
+            } @101
+            @102 return
+        } @103
+        @105 if ($Rc == 2) {
+            @106 Random($Rd, 20)
+            @107 if ($Rd == 7) {
+                @108 GetFlagTime(3, $time)
+                @109 if ($time > 0) {
+                    @110 return
+                } @111
+                @112 AddFlagTime(3, 3600)
+                @113 return
+            } @114
+            @115 return
+        } @116
+        @118 if ($Rc == 3) {
+            @119 Random($Rd, 50)
+            @120 if ($Rd == 7) {
+                @121 GetFlagTime(17, $time)
+                @122 if ($time > 0) {
+                    @123 return
+                } @124
+                @125 AddFlagTime(17, 3600)
+                @126 return
+            } @127
+            @128 return
+        } @129
+        @131 if ($Rc == 4) {
+            @132 Random($Rd, 50)
+            @133 if ($Rd == 7) {
+                @134 GetFlagTime(18, $time)
+                @135 if ($time > 0) {
+                    @136 return
+                } @137
+                @138 AddFlagTime(18, 3600)
+                @139 return
+            } @140
+            @141 return
+        } @142
+    } @144
+}

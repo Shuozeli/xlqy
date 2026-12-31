@@ -1,0 +1,65 @@
+// Migrated from task\主线任务\往日重现.txt
+#[source(path = "Usr/GameServer/Task/主线任务/往日重现.txt", sha256 = "4682a8ab3989c2c33f1ef013272730dda079d038718626027051ac5403c3e642", bytes = 1144, encoding = "utf-8-sig")]
+script server "task\\主线任务\\往日重现.txt" vpath "\\Task\\主线任务\\往日重现.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 60) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 1) {
+            @8 return
+        } @9
+        @10 GetTaskLog($往日重现)
+        @11 if ($往日重现 == 0) {
+            @12 GiveItem("流光石", 1)
+            @13 SetTaskVar($往日重现, 1)
+            @14 SetTaskLog($往日重现, 1)
+            @15 return
+        } @16
+        @17 if ($往日重现 == 1) {
+            @18 GetItem("流光石", 1, $lgs)
+            @19 if ($lgs < 1) {
+                @20 return
+            } @21
+            @22 SetTaskVar($往日重现, 2)
+            @23 SetTaskLog($往日重现, 2)
+            @24 return
+        } @25
+        @26 if ($往日重现 == 2) {
+            @27 SetTaskVar($往日重现, 3)
+            @28 SetTaskLog($往日重现, 3)
+            @29 return
+        } @30
+        @31 if ($往日重现 == 3) {
+            @32 GetKillNum($李旺年)
+            @33 if ($李旺年 < 1) {
+                @34 return
+            } @35
+            @36 DeleteNpc("无头战魔")
+            @37 DeleteNpc("无头战魔")
+            @38 DeleteNpc("无头战魔")
+            @39 DeleteNpc("无头战魔")
+            @40 AddNpc("无头战魔")
+            @41 AddNpc("无头战魔")
+            @42 AddNpc("无头战魔")
+            @43 AddNpc("无头战魔")
+            @44 SetTaskVar($往日重现, 4)
+            @45 SetTaskLog($往日重现, 4)
+            @46 return
+        } @47
+        @48 if ($往日重现 == 4) {
+            @49 GetKillNum($无头战魔)
+            @50 if ($无头战魔 < 4) {
+                @51 return
+            } @52
+            @53 TakeItem("流光石", 1)
+            @54 GiveItem("五色仙石之仙", 1)
+            @55 DelKillNpc("无头战魔")
+            @56 SetTaskVar($往日重现, 5)
+            @57 SetTaskLog($往日重现, 5)
+            @58 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @59 return
+        } @60
+    } @61
+}

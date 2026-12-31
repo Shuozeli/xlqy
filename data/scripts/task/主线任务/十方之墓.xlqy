@@ -1,0 +1,39 @@
+// Migrated from task\主线任务\十方之墓.txt
+#[source(path = "Usr/GameServer/Task/主线任务/十方之墓.txt", sha256 = "ec92ff53fc16d825b48e800980f450aa6ee8057ba4ade9f0d14a9bbfdee34416", bytes = 685, encoding = "utf-8-sig")]
+script server "task\\主线任务\\十方之墓.txt" vpath "\\Task\\主线任务\\十方之墓.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($天香毛囊)
+        @3 GetTaskLog($断龙之石)
+        @4 GetTaskLog($采集仙芝)
+        @5 GetTaskLog($十方之墓)
+        @6 if ($十方之墓 == 0) {
+            @7 SetTaskVar($十方之墓, 2)
+            @8 SetTaskLog($十方之墓, 1)
+            @9 return
+        } @10
+        @11 if ($十方之墓 == 1) {
+            @12 GetNpcNum("乩童", $N)
+            @13 if ($N == 0) {
+                @14 SendMsgToSpc("没有乩童")
+                @15 return
+            } @16
+            @17 if ($天香毛囊 != 1) {
+                @18 return
+            } @19
+            @20 if ($断龙之石 != 2) {
+                @21 return
+            } @22
+            @23 if ($采集仙芝 != 2) {
+                @24 return
+            } @25
+            @26 GetItem("封印的元神", 1, $封印的元神)
+            @27 if ($封印的元神 < 1) {
+                @28 DeleteNpc("变异的慧清")
+                @29 AddPosNpc("变异的慧清", 11056, 740)
+                @30 SetTaskLog($十方之墓, 1)
+                @31 return
+            } @32
+            @33 return
+        } @34
+    } @35
+}

@@ -1,0 +1,17 @@
+// Migrated from task\主线任务\给赵鸣之书.txt
+#[source(path = "Usr/GameServer/Task/主线任务/给赵鸣之书.txt", sha256 = "ae7d9f489db828bf872c633139ba2b90a880a14f6908b2cf122d122899a255ef", bytes = 219, encoding = "utf-8-sig")]
+script server "task\\主线任务\\给赵鸣之书.txt" vpath "\\Task\\主线任务\\给赵鸣之书.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTaskLog($南湘之戒)
+        @8 if ($南湘之戒 == 0) {
+            @9 GiveItem("赵鸣之书", 1)
+            @10 SetTaskVar($南湘之戒, 2)
+            @11 SetTaskLog($南湘之戒, 1)
+            @13 return
+        } @14
+    } @15
+}

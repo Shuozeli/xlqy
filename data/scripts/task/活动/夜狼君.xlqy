@@ -1,0 +1,31 @@
+// Migrated from task\活动\夜狼君.txt
+#[source(path = "Usr/GameServer/Task/活动/夜狼君.txt", sha256 = "1a8eb5e161f4c8e0eec2f7224e2addc68f8006552cd4bab1ad5bbd3382e149b8", bytes = 709, encoding = "utf-8-sig")]
+script server "task\\活动\\夜狼君.txt" vpath "\\Task\\活动\\夜狼君.txt" {
+    @1 proc Main {
+        @4 GetTaskLog($寒食祭祖)
+        @5 if ($寒食祭祖 != 6) {
+            @6 SendMsgToSpc("您不符合获得奖励的条件")
+            @7 return
+        } @8
+        @11 if ($夜狼君 == 1) {
+            @12 DelTaskLog($夜狼君)
+            @13 SetTaskLog($寒食祭祖, 6)
+            @14 GetTeamNum($rs)
+            @16 if ($rs >= 2) {
+                @17 MsgLog("清明活动", "打败夜狼君，获得20万经验奖励")
+                @18 SendMsgToWorld("恭喜『%s』打败夜狼君，获得20万经验，队友每人获得4万经验")
+                @19 AddExp(160000)
+                @20 AddNumen(500)
+                @21 AddExpToTeam(40000)
+                @22 return
+            } @23
+            @25 if ($rs <= 1) {
+                @26 MsgLog("清明活动", "打败夜狼君，获得10万经验奖励")
+                @27 SendMsgToWorld("恭喜『%s』打败夜狼君，获得10万经验奖励。")
+                @28 AddExp(100000)
+                @29 AddNumen(500)
+                @30 return
+            } @31
+        } @33
+    } @35
+}

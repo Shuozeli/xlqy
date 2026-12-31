@@ -1,0 +1,31 @@
+// Migrated from task\活动\噬魂魔.txt
+#[source(path = "Usr/GameServer/Task/活动/噬魂魔.txt", sha256 = "a415833a9857053cc765bd01f8c20622e9c90043388b0e17dca092e30a4adebc", bytes = 704, encoding = "utf-8-sig")]
+script server "task\\活动\\噬魂魔.txt" vpath "\\Task\\活动\\噬魂魔.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($寒食祭祖)
+        @4 if ($寒食祭祖 != 6) {
+            @5 SendMsgToSpc("您不符合获得奖励的条件")
+            @6 return
+        } @7
+        @10 if ($噬魂魔 == 1) {
+            @11 DelTaskLog($噬魂魔)
+            @12 SetTaskLog($寒食祭祖, 6)
+            @13 GetTeamNum($rs)
+            @15 if ($rs >= 2) {
+                @16 MsgLog("清明活动", "打败噬魂魔，获得40万经验奖励")
+                @17 SendMsgToWorld("恭喜『%s』打败噬魂魔，获得40万经验，队友每人获得8万经验")
+                @18 AddExp(320000)
+                @19 AddNumen(1000)
+                @20 AddExpToTeam(80000)
+                @21 return
+            } @22
+            @24 if ($rs <= 1) {
+                @25 MsgLog("清明活动", "打败噬魂魔，获得20万经验奖励")
+                @26 SendMsgToWorld("恭喜『%s』打败噬魂魔，获得20万经验奖励。")
+                @27 AddExp(200000)
+                @28 AddNumen(1000)
+                @29 return
+            } @30
+        } @32
+    } @34
+}

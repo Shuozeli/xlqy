@@ -1,0 +1,7 @@
+// Migrated from task\活动\查询文采.txt
+#[source(path = "Usr/GameServer/Task/活动/查询文采.txt", sha256 = "6ee574443bd5a168f143caa9287caa346a9a7816dbe0ee90791a8835fe59fcae", bytes = 35, encoding = "utf-8-sig")]
+script server "task\\活动\\查询文采.txt" vpath "\\Task\\活动\\查询文采.txt" {
+    @1 proc Main {
+        @2 AddQuestPoint(0)
+    } @3
+}

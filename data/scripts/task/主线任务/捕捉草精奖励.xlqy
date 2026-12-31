@@ -1,0 +1,19 @@
+// Migrated from task\主线任务\捕捉草精奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/捕捉草精奖励.txt", sha256 = "d31ceb448640063d06777a91a1d59c6036b30d6b47a42ac7d84b40f617adac73", bytes = 321, encoding = "utf-8-sig")]
+script server "task\\主线任务\\捕捉草精奖励.txt" vpath "\\Task\\主线任务\\捕捉草精奖励.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($捕捉草精)
+        @4 if ($捕捉草精 == 0) {
+            @5 GetItem("万年草精", 10, $wwy)
+            @6 if ($wwy >= 10) {
+                @7 SetTaskVar($捕捉草精, 2)
+                @8 SetTaskVar($十步一杀, 5)
+                @9 TakeItem("万年草精", 10)
+                @10 SetTaskLog($捕捉草精, 1)
+                @11 SetTaskLog($病失三魂, 1)
+                @12 return
+            } @13
+            @14 return
+        } @15
+    } @18
+}

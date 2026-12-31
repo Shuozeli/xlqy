@@ -1,0 +1,45 @@
+// Migrated from task\物品\松子枣泥月饼.txt
+#[source(path = "Usr/GameServer/Task/物品/松子枣泥月饼.txt", sha256 = "d6440c83fbbdb04a44b98b3ddfc74f323c87b7f3fda8dc2cd890649d2c36ec87", bytes = 626, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("松子枣泥月饼") id "task\\物品\\松子枣泥月饼.txt" vpath "\\Task\\物品\\松子枣泥月饼.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 GetClassLevel($cl)
+        @5 GetItemNum($Num)
+        @6 if ($Num > 35) {
+            @7 SendMsgToSpc("物品栏空间不足")
+            @8 UseItem(0)
+            @9 return
+        } @10
+        @12 UseItem(1)
+        @14 AddNumen(100)
+        @15 AddExp(100000)
+        @17 Random($r, 1000)
+        @18 if ($r == 44) {
+            @19 SetItemDate(0)
+            @20 GiveItem("神器碎片", 1, 1)
+            @21 return
+        } @22
+        @23 Random($r, 4)
+        @24 if ($r == 1) {
+            @25 SetItemDate(0)
+            @26 GiveItem("聚力丹", 1, 1)
+            @27 return
+        } @28
+        @29 if ($r == 2) {
+            @30 SetItemDate(0)
+            @31 GiveItem("钢体丹", 1, 1)
+            @32 return
+        } @33
+        @34 if ($r == 3) {
+            @35 SetItemDate(0)
+            @36 GiveItem("嗜血丹", 1, 1)
+            @37 return
+        } @38
+        @39 if ($r == 4) {
+            @40 SetItemDate(0)
+            @41 GiveItem("强命丹", 1, 1)
+            @42 return
+        } @43
+    } @45
+}

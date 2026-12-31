@@ -1,0 +1,94 @@
+// Migrated from task\活动\试炼石随机.txt
+#[source(path = "Usr/GameServer/Task/活动/试炼石随机.txt", sha256 = "928e70249610fca3525228df74e196bb256af8956667208067a46aebd21d424c", bytes = 2063, encoding = "utf-8-sig")]
+script server "task\\活动\\试炼石随机.txt" vpath "\\Task\\活动\\试炼石随机.txt" {
+    @1 proc Main {
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 SendMsgToSpc("只有三飞玩家可以兑换")
+            @6 return
+        } @7
+        @9 GetSpcTime($Time)
+        @10 if ($Time != 0) {
+            @11 return
+        } @12
+        @13 SetSpcTime(2)
+        @15 GetNpcNum("试炼仙子", $N)
+        @16 if ($N == 0) {
+            @17 return
+        } @18
+        @20 GetItem("试炼石", 1, $SLS)
+        @21 if ($SLS < 1) {
+            @22 return
+        } @23
+        @25 DelTaskLog($试炼石随机)
+        @26 TakeItem("试炼石", 1)
+        @28 Random($tmp, 6)
+        @29 if ($tmp == 1) {
+            @30 AddFame(1)
+            @31 SendMsgToWorld("恭喜『%s』兑换试炼石获得1点声望奖励")
+            @32 MsgLog("试炼活动", "兑换获得1点声望")
+            @33 return
+        } @34
+        @36 Random($tmp, 2)
+        @38 if ($tmp == 1) {
+            @39 call A
+            @40 return
+        } @41
+        @43 if ($tmp == 2) {
+            @44 call B
+            @45 return
+        } @46
+    } @48
+    @51 proc A {
+        @52 Random($R1, 1000)
+        @53 if ($R1 == 1) {
+            @54 AddExp(1000000)
+            @55 MsgLog("试炼石兑换", "兑换试炼石获得100万经验奖励")
+            @56 SendMsgToWorld("恭喜『%s』兑换试炼石获得100万经验奖励")
+            @57 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            @58 return
+        } @59
+        @60 Random($R1, 100)
+        @61 if ($R1 == 1) {
+            @62 AddExp(100000)
+            @63 SendMsgToWorld("恭喜『%s』兑换试炼石获得10万经验奖励")
+            @64 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @65 return
+        } @66
+        @67 Random($R1, 10)
+        @68 if ($R1 == 1) {
+            @69 AddExp(10000)
+            @70 SendMsgToWorld("恭喜『%s』兑换试炼石获得1万经验奖励")
+            @71 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @72 return
+        } @73
+        @74 AddExp(3000)
+        @75 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+    } @76
+    @79 proc B {
+        @80 Random($R1, 1000)
+        @81 if ($R1 == 1) {
+            @82 AddNumen(100000)
+            @83 MsgLog("试炼石兑换", "兑换试炼石获得10万元神奖励")
+            @84 SendMsgToWorld("恭喜『%s』兑换试炼石获得10万元神奖励")
+            @85 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            @86 return
+        } @87
+        @88 Random($R1, 100)
+        @89 if ($R1 == 1) {
+            @90 AddNumen(10000)
+            @91 SendMsgToWorld("恭喜『%s』兑换试炼石获得1万元神奖励")
+            @92 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @93 return
+        } @94
+        @95 Random($R1, 10)
+        @96 if ($R1 == 1) {
+            @97 AddNumen(1000)
+            @98 SendMsgToWorld("恭喜『%s』兑换试炼石获得1000元神奖励")
+            @99 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @100 return
+        } @101
+        @102 AddNumen(300)
+        @103 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+    } @104
+}

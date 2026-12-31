@@ -1,0 +1,28 @@
+// Migrated from task\活动\蟒蛇王死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/蟒蛇王死亡脚本.txt", sha256 = "b10ef6b2742191ddf179f4bb62d8bfd9a2e577477c0f413f7babef0fbce95108", bytes = 480, encoding = "utf-8-sig")]
+script server "task\\活动\\蟒蛇王死亡脚本.txt" vpath "\\Task\\活动\\蟒蛇王死亡脚本.txt" {
+    @1 proc Main {
+        @3 if ($蟒蛇王 == 1) {
+            @5 GetTaskLog($缘助有情人)
+            @6 if ($缘助有情人 == 6) {
+                @7 GetItem("麒麟角", 1, $jy)
+                @8 if ($jy < 1) {
+                    @9 GiveItem("麒麟角", 1)
+                    @10 return
+                } @11
+                @12 if ($jy >= 1) {
+                    @13 GetItem("蛟龙鳞", 1, $jll)
+                    @14 if ($jll < 1) {
+                        @15 GiveItem("蛟龙鳞", 1)
+                        @16 return
+                    } @17
+                    @18 SendMsgToSpc("您已获得任务所需麒麟角、蛟龙鳞。")
+                    @19 return
+                } @20
+                @21 SendMsgToSpc("您已获得任务所需麒麟角、蛟龙鳞。")
+                @22 return
+            } @23
+            @25 return
+        } @26
+    } @28
+}

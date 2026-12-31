@@ -1,0 +1,59 @@
+// Migrated from task\活动\删除\百宝商人的奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/百宝商人的奖励.txt", sha256 = "f78e932c8d0762655a08455fa5e971060ff282acebce5bce67ed9a80ba2ddab8", bytes = 917, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\活动\\删除\\百宝商人的奖励.txt" vpath "\\Task\\活动\\删除\\百宝商人的奖励.txt" {
+    @1 proc Main @raw("Proc Main") {
+        @2 CompDateTime("2013-07-01 10:00", $temp) @raw("CompDateTime(\"2013-07-01 10:00\",$temp);")
+        @3 if ($temp < 0) @raw("If ($temp << 0)") {
+            @4 SendMsgToSpc("活动尚未开始") @raw("SendMsgToSpc(\"活动尚未开始\")")
+            @5 return @raw("Return")
+        } @6 @raw("EndIf")
+        @7 CompDateTime("2099-12-31 10:00", $temp) @raw("CompDateTime(\"2099-12-31 10:00\",$temp);")
+        @8 if ($temp > 0) @raw("If ($temp >>0)") {
+            @9 SendMsgToSpc("活动已经结束") @raw("SendMsgToSpc(\"活动已经结束\")")
+            @10 return @raw("Return")
+        } @11 @raw("EndIf")
+        @12 DelTaskLog($百宝商人的奖励) @raw("DelTaskLog($百宝商人的奖励)")
+        @13 GetGold($M) @raw("GetGold($M)")
+        @14 if ($M < 100) @raw("If($M << 100)") {
+            @15 return @raw("Return")
+        } @16 @raw("EndIf")
+        @17 GetNpcNum("百宝商人", $tmp) @raw("GetNpcNum(\"百宝商人\",$tmp)")
+        @18 if ($tmp == 0) @raw("If($tmp == 0)") {
+            @19 return @raw("Return")
+        } @20 @raw("EndIf")
+        @21 HideNpc("百宝商人") @raw("HideNpc(\"百宝商人\")")
+        @22 TakeGold(100) @raw("TakeGold(100)")
+        @23 Random($R, 10) @raw("Random($R,10)")
+        @24 if ($R == 1) @raw("If($R == 1)") {
+            @25 GiveItem("无常丹", 3) @raw("GiveItem(\"无常丹\",3)")
+        } @26 @raw("EndIf")
+        @27 if ($R == 2) @raw("If($R == 2)") {
+            @28 GiveItem("灵草酒", 4) @raw("GiveItem(\"灵草酒\",4)")
+        } @29 @raw("EndIf")
+        @30 if ($R == 3) @raw("If($R == 3)") {
+            @31 GiveItem("五行开仓符", 2) @raw("GiveItem(\"五行开仓符\",2)")
+        } @32 @raw("EndIf")
+        @33 if ($R == 4) @raw("If($R == 4)") {
+            @34 GiveItem("五行传送符", 2) @raw("GiveItem(\"五行传送符\",2)")
+        } @35 @raw("EndIf")
+        @36 if ($R == 5) @raw("If($R == 5)") {
+            @37 GiveItem("五行定位符", 2) @raw("GiveItem(\"五行定位符\",2)")
+        } @38 @raw("EndIf")
+        @39 if ($R == 6) @raw("If($R == 6)") {
+            @40 GiveItem("五行通商符", 2) @raw("GiveItem(\"五行通商符\",2)")
+        } @41 @raw("EndIf")
+        @42 if ($7 @raw("$ == 7") == invalid("", raw = "")) @raw("If($ == 7)") {
+            @43 GiveItem("随机传送符", 2) @raw("GiveItem(\"随机传送符\",2)")
+        } @44 @raw("EndIf")
+        @45 if ($R == 8) @raw("If($R == 8)") {
+            @46 GiveItem("野味火锅", 4) @raw("GiveItem(\"野味火锅\",4)")
+        } @47 @raw("EndIf")
+        @48 if ($R == 9) @raw("If($R == 9)") {
+            @49 GiveItem("金丹", 2) @raw("GiveItem(\"金丹\",2)")
+        } @50 @raw("EndIf")
+        @51 if ($R == 10) @raw("If($R == 10)") {
+            @52 GiveItem("比翼双飞符", 2) @raw("GiveItem(\"比翼双飞符\",2)")
+        } @53 @raw("EndIf")
+    } @54 @raw("EndProc")
+}

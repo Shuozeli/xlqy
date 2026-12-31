@@ -1,0 +1,27 @@
+// Migrated from task\宝洞\宝图.txt
+#[source(path = "Usr/GameServer/Task/宝洞/宝图.txt", sha256 = "fe967678ea7c02f9f7b933b35b762816af96fffe408f853e04bfeba41bb13244", bytes = 426, encoding = "utf-8-sig")]
+script server "task\\宝洞\\宝图.txt" vpath "\\Task\\宝洞\\宝图.txt" {
+    @1 proc Main {
+        @2 GetItem("仙侣结", 1, $xlj)
+        @3 GetItem("谪仙露", 1, $xl)
+        @4 GetGold($G)
+        @5 if ($xlj < 1) {
+            @6 SendMsgToSpc("仙侣结不足1个")
+            @7 return
+        } @8
+        @9 if ($xl < 1) {
+            @10 SendMsgToSpc("谪仙露不足1个")
+            @11 return
+        } @12
+        @13 if ($G < 20000) {
+            @14 SendMsgToSpc("金钱不足20000")
+            @15 return
+        } @16
+        @17 DelTaskLog($宝图)
+        @18 TakeItem("仙侣结", 1)
+        @19 TakeItem("谪仙露", 1)
+        @20 TakeGold(20000)
+        @21 SetItemDate(10)
+        @22 GiveItem("七宝神仙图", 1, 1)
+    } @23
+}

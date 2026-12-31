@@ -1,0 +1,42 @@
+// Migrated from task\物品\召集令.txt
+#[source(path = "Usr/GameServer/Task/物品/召集令.txt", sha256 = "dab545c8ef81019fc062c1e3865592b2d0532c237548ff8f67d305ea739950ec", bytes = 712, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("召集令") id "task\\物品\\召集令.txt" vpath "\\Task\\物品\\召集令.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($幽冥界再袭)
+        @3 GetClassLevel($cl)
+        @4 if ($幽冥界再袭 >= 1) {
+            @5 SendMsgToSpc("幽冥界再袭任务正在进行中，请您完成后，再接本任务。")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @9 if ($cl >= 3) {
+            @10 SendMsgToSpc("您是三飞玩家无法接受任务")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 UseItem(1)
+        @15 Random($R, 5)
+        @16 SendMsgToSpc("您接到了幽冥界再袭之寻找五行原石任务")
+        @17 if ($R == 1) {
+            @18 SetTaskLog($幽冥界再袭, 41)
+            @19 return
+        } @20
+        @21 if ($R == 2) {
+            @22 SetTaskLog($幽冥界再袭, 42)
+            @23 return
+        } @24
+        @25 if ($R == 3) {
+            @26 SetTaskLog($幽冥界再袭, 43)
+            @27 return
+        } @28
+        @29 if ($R == 4) {
+            @30 SetTaskLog($幽冥界再袭, 44)
+            @31 return
+        } @32
+        @33 if ($R == 5) {
+            @34 SetTaskLog($幽冥界再袭, 45)
+            @35 return
+        } @36
+    } @37
+}

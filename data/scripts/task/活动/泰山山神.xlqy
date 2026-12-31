@@ -1,0 +1,36 @@
+// Migrated from task\活动\泰山山神.txt
+#[source(path = "Usr/GameServer/Task/活动/泰山山神.txt", sha256 = "30e6680e36f8ebd0629fff7c35a73e52c79adb2ecee2d05d77af5f76e0b5514d", bytes = 816, encoding = "utf-8-sig")]
+script server "task\\活动\\泰山山神.txt" vpath "\\Task\\活动\\泰山山神.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($泰山山神)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 if ($泰山山神 != 1) {
+            @8 return
+        } @9
+        @10 GetTeamNum($rs)
+        @11 if ($rs >= 2) {
+            @12 MsgLog("打败泰山山神，获得120万经验奖励50元神10点声望1块邪灵元魄")
+            @13 SendMsgToWorld("恭喜『%s』打败泰山山神，获得120万经验奖励，他的队友获得20万经验！")
+            @14 AddExp(1000000)
+            @15 AddNumen(50)
+            @16 AddFame(20)
+            @17 AddExpToTeam(200000)
+            @18 SetItemFlag(1)
+            @19 GiveItem("邪灵元魄", 1, 1)
+            @20 return
+        } @21
+        @22 if ($rs <= 1) {
+            @23 MsgLog("打败泰山山神，获得120万经验奖励50元神10点声望1块邪灵元魄")
+            @25 SendMsgToWorld("恭喜『%s』打败泰山山神，获得120万经验奖励及1块邪灵元魄！")
+            @26 AddExp(1200000)
+            @27 AddNumen(50)
+            @28 AddFame(20)
+            @29 SetItemFlag(1)
+            @30 GiveItem("邪灵元魄", 1, 1)
+            @31 return
+        } @32
+    } @33
+}

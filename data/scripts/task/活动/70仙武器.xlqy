@@ -1,0 +1,43 @@
+// Migrated from task\活动\70仙武器.txt
+#[source(path = "Usr/GameServer/Task/活动/70仙武器.txt", sha256 = "d2df7a67d083046fc29929482b054ff9927f198d003fe37697bd6a6e030377a9", bytes = 835, encoding = "utf-8-sig")]
+script server "task\\活动\\70仙武器.txt" vpath "\\Task\\活动\\70仙武器.txt" {
+    @1 proc Main {
+        @2 GetItem("70级仙器碎片", 10, $sqsp)
+        @3 if ($sqsp < 10) {
+            @4 return
+        } @5
+        @6 MsgLog("仙器活动", "用10个70级仙器碎片合成了1个70级仙器武器")
+        @7 SendMsgToWorld("恭喜『%s』用10个70级仙器碎片合成了1个70级仙器武器。")
+        @8 TakeItem("70级仙器碎片", 10)
+        @9 DelTaskLog($70仙武器)
+        @10 GetProfession($职业)
+        @11 GetSex($S)
+        @12 if ($职业 == 0) {
+            @13 if ($S == 0) {
+                @14 GiveTaskItem("古锭刀", 3, 0, 458783, 1)
+            } @15
+            @17 if ($S == 1) {
+                @18 GiveTaskItem("巫蛊灵刀", 3, 0, 458783, 1)
+            } @19
+            @20 return
+        } @21
+        @23 if ($职业 == 1) {
+            @24 if ($S == 0) {
+                @25 GiveTaskItem("陨星杖", 3, 0, 458783, 1)
+            } @26
+            @28 if ($S == 1) {
+                @29 GiveTaskItem("圣灵杖", 3, 0, 458783, 1)
+            } @30
+            @31 return
+        } @32
+        @34 if ($职业 == 2) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("青冥宝剑", 3, 0, 458783, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("太古灵剑", 3, 0, 458783, 1)
+            } @41
+            @42 return
+        } @43
+    } @44
+}

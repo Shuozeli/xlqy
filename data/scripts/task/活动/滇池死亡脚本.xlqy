@@ -1,0 +1,71 @@
+// Migrated from task\活动\滇池死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/滇池死亡脚本.txt", sha256 = "9b638decfa0d876b70520e3513c7b40b619fd0ca1b2f9565576fe23f69aa554f", bytes = 983, encoding = "utf-8-sig")]
+script server "task\\活动\\滇池死亡脚本.txt" vpath "\\Task\\活动\\滇池死亡脚本.txt" {
+    @1 proc Main {
+        @3 if ($水蛇 == 1) {
+            @4 call JS
+            @5 return
+        } @6
+        @8 if ($水蜈蚣 == 1) {
+            @9 call JS
+            @10 return
+        } @11
+        @13 if ($金线蛙 == 1) {
+            @14 call JS
+            @15 return
+        } @16
+        @18 if ($魔毒蛙 == 1) {
+            @19 call JS
+            @20 return
+        } @21
+        @24 if ($回声螺 == 1) {
+            @25 call JS
+            @26 return
+        } @27
+        @30 if ($金线蛙王 == 1) {
+            @31 call JS
+            @32 return
+        } @33
+        @36 if ($水龟 == 1) {
+            @37 call JS
+            @38 return
+        } @39
+        @42 if ($滇池虾兵 == 1) {
+            @43 call JS
+            @44 return
+        } @45
+        @47 if ($鱼妖 == 1) {
+            @48 call JS
+            @49 return
+        } @50
+        @53 if ($章鱼 == 1) {
+            @54 call JS
+            @55 return
+        } @56
+        @59 if ($滇池蛟怪 == 1) {
+            @60 call JS
+            @61 return
+        } @62
+        @65 if ($滇池龙女 == 1) {
+            @66 call JS
+            @67 return
+        } @68
+        @71 if ($滇池龟甲武士 == 1) {
+            @72 call JS
+            @73 return
+        } @74
+        @76 if ($玉螃蟹 == 1) {
+            @77 call JS
+            @78 return
+        } @79
+    } @82
+    @84 proc JS {
+        @85 CountTempVar($滇池死亡, 1)
+        @86 if ($滇池死亡 >= 300) {
+            @87 SendMsgToWorld("由于『%s』击杀了大量滇池的生灵，触怒了滇池守护神，出现在滇池池底！")
+            @88 AddMapNpc("滇池池底", "滇池守护神", 1)
+            @89 let $滇池死亡 = 0
+            @90 return
+        } @91
+    } @92
+}

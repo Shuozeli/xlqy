@@ -1,7 +1,8 @@
-//! Input task presentation schema and fail-closed allowlist validation.
+//! Input task presentation schema, fail-closed allowlist validation, and
+//! NPC task-mark table projection.
 
 use crate::input::{IrSource, TaskIrFile};
-use anyhow::{anyhow, bail, Context, Result};
+use anyhow::{anyhow, bail, ensure, Context, Result};
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -13,9 +14,11 @@ struct PresentationFile {
     summary: PresentationSummary,
     reset_capabilities: Vec<ResetCapability>,
     offer_npcs: Vec<OfferNpc>,
+    #[serde(default)]
+    vip_npcs: Vec<VipNpc>,
     maps: Vec<PresentationMap>,
     #[serde(default)]
-    tasks: Vec<PresentationHierarchy>,
+    tasks: Vec<PresentationTask>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -68,6 +71,16 @@ struct OfferRow {
     task_id: String,
     resolution: String,
     query_level: i32,
+    #[serde(default)]
+    marker_level: i32,
+    task_source_line: Option<u32>,
+}
+
+#[derive(Debug, Deserialize)]
+struct VipNpc {
+    name: String,
+    level: i32,
+    marker_flag: i32,
 }
 
 #[derive(Debug, Deserialize)]
@@ -84,10 +97,19 @@ struct PresentationPlacement {
 }
 
 #[derive(Debug, Deserialize)]
-struct PresentationHierarchy {
+struct PresentationTask {
     id: String,
     #[serde(default)]
     hierarchy: Vec<PresentationHierarchyLevel>,
+    #[serde(default)]
+    steps: Vec<PresentationTaskStep>,
+}
+
+#[derive(Debug, Deserialize)]
+struct PresentationTaskStep {
+    index: i32,
+    #[serde(default)]
+    npc_names: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -97,10 +119,44 @@ struct PresentationHierarchyLevel {
 
 pub type QueryRowData = (String, String, i32, Vec<(String, i32, i32)>);
 
+pub struct MarkOfferSlotData {
+    pub task: String,
+    pub level: i32,
+}
+
+pub struct MarkOfferNpcData {
+    pub name: String,
+    pub slots: Vec<MarkOfferSlotData>,
+}
+
+pub struct MarkVipNpcData {
+    pub name: String,
+    pub level: i32,
+    pub flag: bool,
+}
+
+pub struct MarkTaskStepsData {
+    pub task_id: String,
+    pub steps: Vec<(i32, Vec<String>)>,
+}
+
+pub struct MarkMapNpcsData {
+    pub map_name: String,
+    pub npc_names: Vec<String>,
+}
+
+pub struct ValidatedNpcTaskMarks {
+    pub offers: Vec<MarkOfferNpcData>,
+    pub vips: Vec<MarkVipNpcData>,
+    pub step_npcs: Vec<MarkTaskStepsData>,
+    pub map_npcs: Vec<MarkMapNpcsData>,
+}
+
 pub struct ValidatedPresentation {
     pub reset_capabilities: Vec<ResetCapability>,
     pub query_rows: Vec<QueryRowData>,
     pub task_hierarchies: Vec<(String, Vec<String>)>,
+    pub npc_task_marks: ValidatedNpcTaskMarks,
 }
 
 pub fn load_and_validate_presentation(
@@ -142,12 +198,20 @@ pub fn load_and_validate_presentation(
 
     let mut destinations_by_npc: HashMap<String, Vec<(String, i32, i32)>> = HashMap::new();
     let mut placement_count = 0usize;
+    let mut mark_map_npcs = Vec::with_capacity(pres.maps.len());
+    let mut seen_maps = HashSet::with_capacity(pres.maps.len());
     for map in &pres.maps {
         if map.name.trim().is_empty() {
             bail!("task query contains an empty map name");
         }
+        ensure!(seen_maps.insert(map.name.clone()), "duplicate map '{}'", map.name);
         placement_count += map.placements.len();
+        let mut seen_npc = HashSet::new();
+        let mut ordered_npcs = Vec::new();
         for p in &map.placements {
+            if !p.name.is_empty() && seen_npc.insert(p.name.clone()) {
+                ordered_npcs.push(p.name.clone());
+            }
             if p.name.trim().is_empty() {
                 continue;
             }
@@ -156,6 +220,10 @@ pub fn load_and_validate_presentation(
                 .or_default()
                 .push((map.name.clone(), p.x, p.y));
         }
+        mark_map_npcs.push(MarkMapNpcsData {
+            map_name: map.name.clone(),
+            npc_names: ordered_npcs,
+        });
     }
     if placement_count != pres.summary.placement_count {
         bail!("task query placement count mismatch");
@@ -163,10 +231,18 @@ pub fn load_and_validate_presentation(
 
     let mut query_rows = Vec::with_capacity(pres.summary.offer_slot_count);
     let mut resolved_rows = 0usize;
+    let mut mark_offers = Vec::with_capacity(pres.offer_npcs.len());
+    let mut seen_offer_npcs = HashSet::with_capacity(pres.offer_npcs.len());
     for npc in &pres.offer_npcs {
         if npc.name.trim().is_empty() {
             bail!("task query contains an empty NPC name");
         }
+        ensure!(
+            seen_offer_npcs.insert(npc.name.clone()),
+            "duplicate TaskNPC section '{}'",
+            npc.name
+        );
+        let mut slots = Vec::with_capacity(npc.rows.len());
         for row in &npc.rows {
             if row.query_level < 0 {
                 bail!("task query contains a negative level");
@@ -180,17 +256,44 @@ pub fn load_and_validate_presentation(
                 }
                 _ => bail!("task query contains an unknown resolution"),
             }
+            if row.task_source_line.is_some() {
+                ensure!(row.marker_level >= 0, "TaskNPC slot with a negative level");
+                slots.push(MarkOfferSlotData {
+                    task: row.task_id.clone(),
+                    level: row.marker_level,
+                });
+            }
             let dests = destinations_by_npc
                 .get(&npc.name)
                 .cloned()
                 .unwrap_or_default();
             query_rows.push((npc.name.clone(), row.task_id.clone(), row.query_level, dests));
         }
+        mark_offers.push(MarkOfferNpcData {
+            name: npc.name.clone(),
+            slots,
+        });
     }
     if resolved_rows != pres.summary.resolved_offer_slot_count
         || query_rows.len() != pres.summary.offer_slot_count
     {
         bail!("task query row count mismatch");
+    }
+
+    let mut mark_vips = Vec::with_capacity(pres.vip_npcs.len());
+    let mut seen_vips = HashSet::with_capacity(pres.vip_npcs.len());
+    for vip in &pres.vip_npcs {
+        ensure!(!vip.name.trim().is_empty(), "VIP section without a name");
+        ensure!(
+            seen_vips.insert(vip.name.clone()),
+            "duplicate VIP section '{}'",
+            vip.name
+        );
+        mark_vips.push(MarkVipNpcData {
+            name: vip.name.clone(),
+            level: vip.level,
+            flag: vip.marker_flag != 0,
+        });
     }
 
     let mut server_scripts = HashMap::with_capacity(ir.server_scripts.len());
@@ -282,26 +385,57 @@ pub fn load_and_validate_presentation(
         bail!("task reset allowlist coverage mismatch");
     }
 
-    let task_hierarchies = pres
-        .tasks
-        .into_iter()
-        .filter(|t| !t.hierarchy.is_empty())
-        .map(|t| {
+    let mut task_hierarchies = Vec::new();
+    let mut mark_step_npcs = Vec::with_capacity(pres.tasks.len());
+    let mut seen_mark_tasks = HashSet::with_capacity(pres.tasks.len());
+    for t in pres.tasks {
+        ensure!(!t.id.trim().is_empty(), "task without an id");
+        ensure!(
+            seen_mark_tasks.insert(t.id.clone()),
+            "duplicate task '{}'",
+            t.id
+        );
+        if !t.hierarchy.is_empty() {
             let parents: Vec<String> = t
                 .hierarchy
                 .into_iter()
                 .map(|l| l.value)
                 .filter(|v| !v.is_empty())
                 .collect();
-            (t.id.trim().to_string(), parents)
-        })
-        .collect();
+            task_hierarchies.push((t.id.trim().to_string(), parents));
+        }
+        let mut seen_steps = HashSet::with_capacity(t.steps.len());
+        let mut steps = Vec::with_capacity(t.steps.len());
+        for s in t.steps {
+            ensure!(
+                seen_steps.insert(s.index),
+                "task '{}' repeats step {}",
+                t.id,
+                s.index
+            );
+            steps.push((s.index, s.npc_names));
+        }
+        mark_step_npcs.push(MarkTaskStepsData {
+            task_id: t.id,
+            steps,
+        });
+    }
+    ensure!(
+        !mark_offers.is_empty() && !mark_map_npcs.is_empty(),
+        "NPC task mark tables are empty"
+    );
 
     Ok((
         ValidatedPresentation {
             reset_capabilities: mapped_caps,
             query_rows,
             task_hierarchies,
+            npc_task_marks: ValidatedNpcTaskMarks {
+                offers: mark_offers,
+                vips: mark_vips,
+                step_npcs: mark_step_npcs,
+                map_npcs: mark_map_npcs,
+            },
         },
         raw_bytes,
     ))

@@ -1,0 +1,20 @@
+// Migrated from task\活动\删除\财神的宝箱\财宝守护兽.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/财神的宝箱/财宝守护兽.txt", sha256 = "2af0be67f9b22752316ca5dad320e592ce2f9af2fbd6cc2d7f63f642b07fcdfc", bytes = 762, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 17)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\活动\\删除\\财神的宝箱\\财宝守护兽.txt" vpath "\\Task\\活动\\删除\\财神的宝箱\\财宝守护兽.txt" {
+    @1 proc_open Main
+    @2 CheckDate("2013-07-01", "2099-12-31", $Dt)
+    @3 if ($Dt == 0) {
+        @4 SendMsgToSpc("活动尚未开始或已经结束")
+        @5 return
+    } @6
+    @7 if_open ($财宝守护兽 == 1)
+    @8 DelTaskLog($财宝守护兽)
+    @10 GetTeamNum($rs)
+    @13 if_open ($rs >= 2)
+    @14 MsgLog("开宝箱活动", "打败财宝守护兽，获得1万金币奖励！")
+    @15 SendMsgToWorld("恭喜『%s』打败财宝守护兽，获得1万金币，队友每人获得1000金币！")
+    @16 GiveGold(9000)
+    @17 unsupported(token = "GiveGoldToTeam", reason = "unregistered-command") @raw("\t\tGiveGoldToTeam(1000)")
+}

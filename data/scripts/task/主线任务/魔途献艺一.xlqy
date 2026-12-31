@@ -1,0 +1,29 @@
+// Migrated from task\主线任务\魔途献艺一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/魔途献艺一.txt", sha256 = "358675688457df9701954c07eb667e5f268f34f1153876a53f02d760924e522b", bytes = 488, encoding = "utf-8-sig")]
+script server "task\\主线任务\\魔途献艺一.txt" vpath "\\Task\\主线任务\\魔途献艺一.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($魔途献艺)
+        @7 if ($魔途献艺 == 2) {
+            @8 GetKillNum($华仁)
+            @9 GetKillNum($华府家丁)
+            @10 if ($华府家丁 < 3) {
+                @11 DeleteNpc("华府家丁")
+                @12 DeleteNpc("华府家丁")
+                @13 DeleteNpc("华府家丁")
+                @14 AddPosNpc("华府家丁", 11590, 12497)
+                @15 AddPosNpc("华府家丁", 11731, 12492)
+                @16 AddPosNpc("华府家丁", 11677, 12537)
+            } @17
+            @18 if ($华仁 < 1) {
+                @19 DeleteNpc("华仁")
+                @20 AddPosNpc("华仁", 11681, 12502)
+                @21 return
+            } @22
+            @23 return
+        } @24
+    } @25
+}

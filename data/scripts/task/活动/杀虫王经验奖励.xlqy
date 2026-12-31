@@ -1,0 +1,54 @@
+// Migrated from task\活动\杀虫王经验奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/杀虫王经验奖励.txt", sha256 = "6a75719fd043f3274ba2cf8fcf2b9346da17d68258791d1f59e90ba582f69812", bytes = 1136, encoding = "utf-8-sig")]
+script server "task\\活动\\杀虫王经验奖励.txt" vpath "\\Task\\活动\\杀虫王经验奖励.txt" {
+    @1 proc Main {
+        @3 DelTaskLog($杀虫王经验奖励)
+        @5 GetTaskLog($杀虫王)
+        @6 GetTaskValue("Day", "杀虫王", $tmp)
+        @7 if ($tmp >= 1) {
+            @8 SendMsgToSpc("您已经完成了今天的任务次数")
+            @9 return
+        } @10
+        @11 if ($杀虫王 == 2) {
+            @12 GetNpcNum("卢晓义", $lxy)
+            @13 if ($lxy < 1) {
+                @14 SendMsgToSpc("附近没有NPC卢晓义")
+                @15 return
+            } @16
+            @19 GetItem("解毒药方", 1, $jdyf)
+            @20 if ($jdyf < 1) {
+                @21 SendMsgToSpc("您没有解毒药方！")
+                @22 return
+            } @23
+            @24 GetItem("甘草", 5, $gc)
+            @25 if ($gc < 5) {
+                @26 SendMsgToSpc("甘草个数不够！")
+                @27 return
+            } @28
+            @29 GetItem("防风", 3, $ff)
+            @30 if ($ff < 3) {
+                @31 SendMsgToSpc("防风个数不够！")
+                @32 return
+            } @33
+            @34 GetItem("毒箭木", 10, $djm)
+            @35 if ($djm < 10) {
+                @36 SendMsgToSpc("毒箭木个数不够！")
+                @37 return
+            } @38
+            @39 GetItem("剧毒蜂", 1, $jdf)
+            @40 if ($jdf < 1) {
+                @41 SendMsgToSpc("剧毒蜂个数不够！")
+                @42 return
+            } @43
+            @45 TakeItem("解毒药方", 1)
+            @46 TakeItem("甘草", 5)
+            @47 TakeItem("防风", 3)
+            @48 TakeItem("毒箭木", 10)
+            @49 TakeItem("剧毒蜂", 1)
+            @51 AddTaskValue("Day", "杀虫王", 1)
+            @52 AddExp(1000000)
+            @53 DeleTaskLog($杀虫王)
+            @54 return
+        } @55
+    } @57
+}

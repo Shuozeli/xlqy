@@ -1,0 +1,8 @@
+// Migrated from task\活动\删除\圣诞\移动圣诞老人.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/圣诞/移动圣诞老人.txt", sha256 = "258e2c4b71e542ce89e8531be9892ef6760a7200764149d12f8a5430475240f6", bytes = 56, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\圣诞\\移动圣诞老人.txt" vpath "\\Task\\活动\\删除\\圣诞\\移动圣诞老人.txt" {
+    @1 proc Main {
+        @2 return
+        @3 RandomNpcPos("圣诞老人")
+    } @4
+}

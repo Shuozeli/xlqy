@@ -1,0 +1,55 @@
+// Migrated from task\活动\试炼石元神.txt
+#[source(path = "Usr/GameServer/Task/活动/试炼石元神.txt", sha256 = "7e91f01758aca9755450164fea92a45b563ea17c04d40800dbae5954ece5e10a", bytes = 1129, encoding = "utf-8-sig")]
+script server "task\\活动\\试炼石元神.txt" vpath "\\Task\\活动\\试炼石元神.txt" {
+    @1 proc Main {
+        @2 SendMsgToSpc("请更新客户端后再来兑换")
+        @3 return
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 3) {
+            @6 SendMsgToSpc("只有三飞玩家可以兑换")
+            @7 return
+        } @8
+        @10 GetSpcTime($Time)
+        @11 if ($Time != 0) {
+            @12 return
+        } @13
+        @14 SetSpcTime(2)
+        @16 GetNpcNum("试炼仙子", $N)
+        @17 if ($N == 0) {
+            @18 return
+        } @19
+        @21 GetItem("试炼石", 1, $SLS)
+        @22 if ($SLS < 1) {
+            @23 return
+        } @24
+        @26 DelTaskLog($试炼石元神)
+        @27 TakeItem("试炼石", 1)
+        @28 call A
+    } @30
+    @33 proc A {
+        @34 Random($R1, 1000)
+        @35 if ($R1 == 1) {
+            @36 AddNumen(100000)
+            @37 MsgLog("试炼石兑换", "兑换试炼石获得10万元神奖励")
+            @38 SendMsgToWorld("恭喜『%s』兑换试炼石获得10万元神奖励")
+            @39 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            @40 return
+        } @41
+        @42 Random($R1, 100)
+        @43 if ($R1 == 1) {
+            @44 AddNumen(10000)
+            @45 SendMsgToWorld("恭喜『%s』兑换试炼石获得1万元神奖励")
+            @46 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @47 return
+        } @48
+        @49 Random($R1, 10)
+        @50 if ($R1 == 1) {
+            @51 AddNumen(1000)
+            @52 SendMsgToWorld("恭喜『%s』兑换试炼石获得1000元神奖励")
+            @53 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @54 return
+        } @55
+        @56 AddNumen(300)
+        @57 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+    } @58
+}

@@ -1,0 +1,64 @@
+// Migrated from task\活动\元旦小怪死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/元旦小怪死亡脚本.txt", sha256 = "8efd7bcaaba7fd60a36ae3829bedf4dd74b83759c518e37dc771168f59b08dc9", bytes = 1430, encoding = "utf-8-sig")]
+script server "task\\活动\\元旦小怪死亡脚本.txt" vpath "\\Task\\活动\\元旦小怪死亡脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($元旦小怪死亡脚本)
+        @4 CheckTime("14:00", "15:00", $T)
+        @5 if ($T != 1) {
+            @6 CheckTime("15:00", "16:00", $T)
+            @7 if ($T != 1) {
+                @8 SendMsgToSpc("未在活动时间内杀死怪物，无法获得奖励")
+                @9 return
+            } @10
+        } @11
+        @13 if ($鬼王近卫 == 1) {
+            @14 call A
+            @15 Random($R, 10)
+            @16 if ($R == 1) {
+                @17 GiveItem("强化宝石", 1, 1)
+                @18 return
+            } @19
+            @20 return
+        } @21
+        @23 if ($鬼王近卫精锐 == 1) {
+            @24 call A
+            @25 Random($R, 5)
+            @26 if ($R == 1) {
+                @27 GiveItem("强化宝石", 1, 1)
+                @28 return
+            } @29
+            @30 return
+        } @31
+        @33 if ($鬼王近卫头目 == 1) {
+            @34 call A
+            @35 GiveItem("强化宝石", 1, 1)
+            @36 return
+        } @37
+    } @39
+    @42 proc A {
+        @43 CountTempVar($怪物数量, 1)
+        @44 if ($怪物数量 == 300) {
+            @45 if ($全民奖励 == 0) {
+                @46 GiveItemToAll("元旦贺礼", 1, 1)
+                @47 SendMsgToWorld("因玩家击杀鬼王妖兵有功特发放元旦贺礼！")
+                @48 let $全民奖励 = 1
+            } @49
+        } @50
+        @51 GetTeamNum($rs)
+        @53 if ($rs >= 2) {
+            @54 MsgLog("元旦活动", "打败鬼王近卫兵团，获得10万经验奖励")
+            @55 SendMsgToWorld("恭喜『%s』打败鬼王近卫兵团成员，获得20万经验，队友每人获得10万经验")
+            @56 AddExp(100000)
+            @57 AddNumen(100)
+            @58 AddExpToTeam(100000)
+            @59 return
+        } @60
+        @62 if ($rs <= 1) {
+            @63 MsgLog("元旦活动", "打败鬼王近卫兵团，获得50万经验、100元神奖励")
+            @64 SendMsgToWorld("恭喜『%s』打败鬼王近卫兵团成员，获得20万经验,100元神")
+            @65 AddExp(200000)
+            @66 AddNumen(100)
+            @67 return
+        } @68
+    } @70
+}

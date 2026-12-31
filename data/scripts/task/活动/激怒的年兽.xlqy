@@ -1,0 +1,18 @@
+// Migrated from task\活动\激怒的年兽.txt
+#[source(path = "Usr/GameServer/Task/活动/激怒的年兽.txt", sha256 = "cdd983660492d2776362e0919feb83a9457402a5498023eced076cce1ee9a197", bytes = 365, encoding = "utf-8-sig")]
+script server "task\\活动\\激怒的年兽.txt" vpath "\\Task\\活动\\激怒的年兽.txt" {
+    @1 proc Main {
+        @3 CheckTime("16:00", "17:00", $zd)
+        @4 if ($zd != 1) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束。")
+            @6 return
+        } @7
+        @8 if ($激怒的年兽 == 1) {
+            @9 DelTaskLog($激怒的年兽)
+            @10 AddExp(60000)
+            @11 SendMsgToWorld("恭喜『%s』赶走年兽获得6万经验奖励。")
+            @12 MsgLog("驱赶年兽", "打败年兽获得6万经验奖励")
+            @13 return
+        } @14
+    } @16
+}

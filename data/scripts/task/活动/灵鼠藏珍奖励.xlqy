@@ -1,0 +1,184 @@
+// Migrated from task\活动\灵鼠藏珍奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/灵鼠藏珍奖励.txt", sha256 = "3babde1d6e4c957864b2980d9bcbe5d9801d58cede548278371f2eece8b2c7ef", bytes = 4760, encoding = "utf-8-sig")]
+script server "task\\活动\\灵鼠藏珍奖励.txt" vpath "\\Task\\活动\\灵鼠藏珍奖励.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week > 6) {
+            @5 CheckTime("10:00", "18:00", $zd)
+            @6 if ($zd == 1) {
+                @7 call mgjx
+                @8 return
+            } @9
+            @10 return
+        } @11
+        @13 SendMsgToSpc("活动尚未开始或已经结束")
+        @14 LoadMap("\\map\\华东\\杭州城.map")
+        @15 Stand(7094, 7366, 5)
+        @16 FadeIn()
+    } @18
+    @20 proc mgjx {
+        @22 GetTaskValue("Day", "灵鼠藏珍", $lscz)
+        @23 if ($lscz >= 2) {
+            @24 SendMsgToSpc("您今天已经完成2次，不可再领取本任务！")
+            @25 return
+        } @26
+        @28 GetTaskLog($迷宫时间)
+        @29 DayOfWeek($week)
+        @30 if ($week == 6) {
+            @32 if ($迷宫时间 != 1) {
+                @33 SetTaskLog($迷宫时间, 1)
+                @34 call dljl
+                @35 return
+            } @36
+            @37 call mgcs
+            @38 return
+        } @39
+        @42 if ($week == 7) {
+            @43 if ($迷宫时间 != 2) {
+                @44 SetTaskLog($迷宫时间, 2)
+                @45 call dljl
+                @46 return
+            } @47
+            @48 call mgcs
+            @49 return
+        } @50
+    } @53
+    @55 proc mgcs {
+        @57 GetTaskLog($灵鼠藏珍)
+        @58 if ($灵鼠藏珍 == 0) {
+            @59 Random($r, 3)
+            @60 if ($r == 1) {
+                @61 SetTaskLog($灵鼠藏珍, 1)
+                @62 return
+            } @63
+            @64 if ($r == 2) {
+                @65 SetTaskLog($灵鼠藏珍, 2)
+                @66 return
+            } @67
+            @68 if ($r == 3) {
+                @69 SetTaskLog($灵鼠藏珍, 3)
+                @70 return
+            } @71
+            @72 return
+        } @73
+        @75 if ($灵鼠藏珍 == 10) {
+            @76 GetItem("地藏珍卷", 1, $xw)
+            @77 if ($xw < 1) {
+                @78 SendMsgToSpc("您还没有找到物品！")
+                @79 return
+            } @80
+            @81 TakeItem("地藏珍卷", 1)
+            @82 DelTaskLog($灵鼠藏珍奖励)
+            @83 DeleTaskLog($灵鼠藏珍)
+            @84 AddTaskValue("Day", "灵鼠藏珍", 1)
+            @85 GetClassLevel($cl)
+            @86 if ($cl == 0) {
+                @87 GetLevel($l)
+                @88 if ($l >= 60) {
+                    @89 AddNumen(2000)
+                    @90 MsgLog("灵鼠藏珍", "完成任务，获得2000元神")
+                    @91 SendMsgToWorld("恭喜满级玩家『%s』完成灵鼠藏珍任务，获得2000元神。")
+                    @92 return
+                } @93
+                @94 AddExp(100000)
+                @95 AddNumen(500)
+                @96 MsgLog("灵鼠藏珍", "完成任务，获得10万经验500元神")
+                @97 SendMsgToWorld("恭喜『%s』完成灵鼠藏珍任务，获得10万经验500元神。")
+            } @98
+            @99 if ($cl == 1) {
+                @100 GetLevel($l)
+                @101 if ($l >= 70) {
+                    @102 AddNumen(2500)
+                    @103 MsgLog("灵鼠藏珍", "完成任务，获得2500元神")
+                    @104 SendMsgToWorld("恭喜满级玩家『%s』完成灵鼠藏珍任务，获得2500元神。")
+                    @105 return
+                } @106
+                @107 AddExp(200000)
+                @108 AddNumen(800)
+                @109 MsgLog("灵鼠藏珍", "完成任务，获得20万经验800元神")
+                @110 SendMsgToWorld("恭喜『%s』完成灵鼠藏珍任务，获得20万经验800元神。")
+            } @111
+            @112 if ($cl == 2) {
+                @113 GetLevel($l)
+                @114 if ($l >= 80) {
+                    @115 AddNumen(3000)
+                    @116 MsgLog("灵鼠藏珍", "完成任务，获得3000元神")
+                    @117 SendMsgToWorld("恭喜满级玩家『%s』完成灵鼠藏珍任务，获得3000元神。")
+                    @118 return
+                } @119
+                @120 AddExp(300000)
+                @121 AddNumen(1000)
+                @122 MsgLog("灵鼠藏珍", "完成任务，获得30万经验1000元神")
+                @123 SendMsgToWorld("恭喜『%s』完成灵鼠藏珍任务，获得30万经验1000元神。")
+            } @124
+            @125 if ($cl == 3) {
+                @126 GetLevel($l)
+                @127 if ($l >= 90) {
+                    @128 AddNumen(3500)
+                    @129 MsgLog("灵鼠藏珍", "完成任务，获得3500元神")
+                    @130 SendMsgToWorld("恭喜满级玩家『%s』完成灵鼠藏珍任务，获得3500元神。")
+                    @131 return
+                } @132
+                @133 AddExp(400000)
+                @134 AddNumen(1200)
+                @135 MsgLog("灵鼠藏珍", "完成任务，获得40万经验1200元神")
+                @136 SendMsgToWorld("恭喜『%s』完成灵鼠藏珍任务，获得40万经验1200元神。")
+            } @137
+            @138 if ($cl == 4) {
+                @139 GetLevel($l)
+                @140 if ($l >= 120) {
+                    @141 AddNumen(4000)
+                    @142 MsgLog("灵鼠藏珍", "完成任务，获得4000元神")
+                    @143 SendMsgToWorld("恭喜满级玩家『%s』完成灵鼠藏珍任务，获得4000元神。")
+                    @144 return
+                } @145
+                @146 AddExp(600000)
+                @147 AddNumen(1500)
+                @148 MsgLog("灵鼠藏珍", "完成任务，获得60万经验1500元神")
+                @149 SendMsgToWorld("恭喜『%s』完成灵鼠藏珍任务，获得60万经验1500元神。")
+            } @150
+            @151 if ($cl == 5) {
+                @152 GetLevel($l)
+                @153 if ($l >= 150) {
+                    @154 AddNumen(4000)
+                    @155 MsgLog("灵鼠藏珍", "完成任务，获得4000元神")
+                    @156 SendMsgToWorld("恭喜满级玩家『%s』完成灵鼠藏珍任务，获得4000元神。")
+                    @157 return
+                } @158
+                @159 AddExp(600000)
+                @160 AddNumen(1500)
+                @161 MsgLog("灵鼠藏珍", "完成任务，获得60万经验1500元神")
+                @162 SendMsgToWorld("恭喜『%s』完成灵鼠藏珍任务，获得60万经验1500元神。")
+            } @163
+            @164 return
+        } @165
+    } @167
+    @169 proc dljl {
+        @171 DeleTaskLog($灵鼠藏珍)
+        @173 GetItem("青龙之匙", 1, $ql)
+        @174 if ($ql >= 1) {
+            @175 TakeItem("青龙之匙", 1)
+        } @176
+        @178 GetItem("白虎之匙", 1, $bh)
+        @179 if ($bh >= 1) {
+            @180 TakeItem("白虎之匙", 1)
+        } @181
+        @183 GetItem("朱雀之匙", 1, $zq)
+        @184 if ($zq >= 1) {
+            @185 TakeItem("朱雀之匙", 1)
+        } @186
+        @188 GetItem("玄武之匙", 1, $xw)
+        @189 if ($xw >= 1) {
+            @190 TakeItem("玄武之匙", 1)
+        } @191
+        @194 GetItem("明日之匙", 1, $mr)
+        @195 if ($mr >= 1) {
+            @196 TakeItem("明日之匙", 1)
+        } @197
+        @200 GetItem("暗月之匙", 1, $ay)
+        @201 if ($ay >= 1) {
+            @202 TakeItem("暗月之匙", 1)
+        } @203
+        @205 SendMsgToSpc("您的任务已超时，请找文王殿灵鼠精重新开始任务！")
+    } @206
+}

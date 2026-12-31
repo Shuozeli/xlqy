@@ -1,0 +1,21 @@
+// Migrated from task\活动\删除\驱魔护田奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/驱魔护田奖励.txt", sha256 = "f63d2969ffcdd3de7568eff73545e4826802a863f2e5e5cfc82eefab5b774aa6", bytes = 311, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\删除\\驱魔护田奖励.txt" vpath "\\Task\\活动\\删除\\驱魔护田奖励.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @4 if ($Dt == 0) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束")
+            @6 return
+        } @7
+        @9 GetItem("仙侣结", 1, $xlj)
+        @10 if ($xlj >= 1) {
+            @11 TakeItem("仙侣结", 1)
+            @12 GiveItem("五行显形符", 1)
+            @13 return
+        } @14
+        @15 SendMsgToSpc("仙侣结不够！")
+        @16 return
+        @17 end_if
+    } @19
+}

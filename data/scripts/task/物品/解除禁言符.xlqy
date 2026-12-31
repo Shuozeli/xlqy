@@ -1,0 +1,23 @@
+// Migrated from task\物品\解除禁言符.txt
+#[source(path = "Usr/GameServer/Task/物品/解除禁言符.txt", sha256 = "a09c39be3e4ec74069a9a796ab3f396ed2b220a938daef1077904d3ee9129473", bytes = 373, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("解除禁言符") id "task\\物品\\解除禁言符.txt" vpath "\\Task\\物品\\解除禁言符.txt" {
+    @1 proc Main {
+        @2 GetItem("解除禁言符", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("没有解除禁言符")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetFlagTime(8, $temp)
+        @9 if ($temp == 0) {
+            @10 SendMsgToSpc("没有被禁言，不用使用此符纸")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 AddFlagTime(8, -900000000)
+        @15 UseItem(1)
+        @16 SendMsgToSpc("已解除禁言")
+        @17 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @18
+}

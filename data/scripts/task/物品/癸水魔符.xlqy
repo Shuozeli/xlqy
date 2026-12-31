@@ -1,0 +1,15 @@
+// Migrated from task\物品\癸水魔符.txt
+#[source(path = "Usr/GameServer/Task/物品/癸水魔符.txt", sha256 = "7138b29431c8904f2771c8eb6956b9bea27b81e27959445e4d8edf5c2328ead7", bytes = 173, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("癸水魔符") id "task\\物品\\癸水魔符.txt" vpath "\\Task\\物品\\癸水魔符.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($鬼海魔劫)
+        @3 if ($鬼海魔劫 == 2) {
+            @4 UseItem(0)
+            @5 AddNpc("魔蛟")
+            @6 return
+        } @7
+        @8 UseItem(0)
+        @9 SendMsgToSpc("您现在不符合使用条件")
+    } @10
+}

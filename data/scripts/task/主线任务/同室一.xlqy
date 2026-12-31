@@ -1,0 +1,35 @@
+// Migrated from task\主线任务\同室一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/同室一.txt", sha256 = "97e5111aab68c13c6f4b8dc9b7ff2b134cb8e3acc8c8859497191b14c8e74f7a", bytes = 575, encoding = "utf-8-sig")]
+script server "task\\主线任务\\同室一.txt" vpath "\\Task\\主线任务\\同室一.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($同室操戈)
+        @3 if ($同室操戈 == 2) {
+            @4 GetKillNum($雷兽)
+            @5 if ($雷兽 < 2) {
+                @6 DeleteNpc("雷兽")
+                @7 DeleteNpc("雷兽")
+                @8 AddPosNpc("雷兽", 6907, 2356)
+                @9 AddPosNpc("雷兽", 6907, 2356)
+                @10 return
+            } @11
+            @12 return
+        } @13
+        @15 if ($同室操戈 == 5) {
+            @16 GetKillNum($九尾狐)
+            @17 if ($九尾狐 < 2) {
+                @18 DeleteNpc("九尾狐")
+                @19 DeleteNpc("九尾狐")
+                @20 AddPosNpc("九尾狐", 7421, 2031)
+                @21 AddPosNpc("九尾狐", 7421, 2031)
+                @22 return
+            } @23
+            @24 GetKillNum($仙字石)
+            @25 if ($仙字石 < 1) {
+                @26 DeleteNpc("寒冰尸魔")
+                @27 AddPosNpc("寒冰尸魔", 7301, 2062)
+                @28 return
+            } @29
+            @30 return
+        } @31
+    } @32
+}

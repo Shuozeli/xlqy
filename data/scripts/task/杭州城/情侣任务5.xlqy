@@ -1,0 +1,10 @@
+// Migrated from task\杭州城\情侣任务5.txt
+#[source(path = "Usr/GameServer/Task/杭州城/情侣任务5.txt", sha256 = "749a5d3c4983ed1dccdf6124e998bb51e1a8ffa5f637259c5879df5399f03551", bytes = 223, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 4)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\杭州城\\情侣任务5.txt" vpath "\\Task\\杭州城\\情侣任务5.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog($比翼双飞)
+    @3 if_open ($比翼双飞 != 4)
+    @4 unsupported(token = "Retrun", reason = "unregistered-command") @raw("\t\tRetrun")
+}

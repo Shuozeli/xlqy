@@ -1,0 +1,25 @@
+// Migrated from task\活动\删除\倭寇\倭寇刀卫.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/倭寇/倭寇刀卫.txt", sha256 = "55727906f2960b387e603fefec152a008882e441676638f5d80fbdbe84339dc6", bytes = 658, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\倭寇\\倭寇刀卫.txt" vpath "\\Task\\活动\\删除\\倭寇\\倭寇刀卫.txt" {
+    @1 proc Main {
+        @3 if ($倭寇刀卫 == 1) {
+            @4 DelTaskLog($倭寇刀卫)
+            @6 GetTeamNum($rs)
+            @9 if ($rs >= 2) {
+                @10 MsgLog("禁毒攻城", "打败倭寇刀卫，获得20万经验奖励")
+                @11 SendMsgToWorld("恭喜『%s』打败倭寇刀卫，获得20万经验，队友每人获得4万经验")
+                @12 AddExp(160000)
+                @13 AddNumen(300)
+                @14 AddExpToTeam(40000)
+                @15 return
+            } @16
+            @18 if ($rs <= 1) {
+                @19 MsgLog("禁毒攻城", "打败倭寇刀卫，获得20万经验、300元神奖励")
+                @20 SendMsgToWorld("恭喜『%s』打败倭寇刀卫，获得20万经验,300元神")
+                @21 AddExp(200000)
+                @22 AddNumen(300)
+                @23 return
+            } @24
+        } @25
+    } @27
+}

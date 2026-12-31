@@ -1,0 +1,65 @@
+// Migrated from task\活动\删除\抽奖\抽奖元神随机奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/抽奖/抽奖元神随机奖励.txt", sha256 = "6ae5fb7634456f81b84d1d4f4ad5dba27795046cb2c94a3023cfffaea2716318", bytes = 1437, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\抽奖\\抽奖元神随机奖励.txt" vpath "\\Task\\活动\\删除\\抽奖\\抽奖元神随机奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D != 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 30) {
+            @9 SendMsgToSpc("您的等级不足30级")
+            @10 return
+        } @11
+        @12 GetSpcTime($Time)
+        @13 if ($Time != 0) {
+            @14 SendMsgToSpc("请间隔一段时间再来领取奖励")
+            @15 return
+        } @16
+        @17 SetSpcTime(4)
+        @18 GetTaskValue("Day", "幸运抽奖", $tmp)
+        @19 if ($tmp >= 100) {
+            @20 SendMsgToSpc("您已经参与了100次抽奖了！")
+            @21 return
+        } @22
+        @23 DelTaskLog($抽奖元神随机奖励)
+        @24 GetGold($G)
+        @25 if ($G < 1000) {
+            @26 SendMsgToSpc("您身上携带的金钱不足1000金")
+            @27 return
+        } @28
+        @29 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @30 TakeGold(1000)
+        @31 AddTaskValue("Day", "幸运抽奖", 1)
+        @32 Random($R, 1000)
+        @33 if ($R == 10) {
+            @34 SendMsgToWorld("恭喜『%s』参与抽奖活动，获得10万元神")
+            @35 AddNumen(100000)
+            @36 MsgLog("抽奖活动", "10万元神")
+            @37 return
+        } @38
+        @39 Random($R, 500)
+        @40 if ($R == 11) {
+            @41 SendMsgToWorld("恭喜『%s』参与抽奖活动，获得5万元神")
+            @42 AddNumen(50000)
+            @43 MsgLog("抽奖活动", "5万元神")
+            @44 return
+        } @45
+        @46 Random($R, 100)
+        @47 if ($R == 13) {
+            @48 SendMsgToWorld("恭喜『%s』参与抽奖活动，获得1万元神奖励")
+            @49 AddNumen(10000)
+            @50 MsgLog("抽奖活动", "1万元神")
+            @51 return
+        } @52
+        @53 Random($R, 10)
+        @54 if ($R == 8) {
+            @55 SendMsgToSpc("恭喜『%s』参与抽奖活动，获得1000元神")
+            @56 AddNumen(1000)
+            @57 return
+        } @58
+        @59 SendMsgToSpc("恭喜『%s』参与抽奖活动，获得100元神")
+        @60 AddNumen(100)
+    } @61
+}

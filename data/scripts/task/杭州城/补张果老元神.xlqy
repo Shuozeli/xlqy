@@ -1,0 +1,11 @@
+// Migrated from task\杭州城\补张果老元神.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补张果老元神.txt", sha256 = "6e7583661414941751f6ea333f3fed896570bf6c09aee44100a0773238d7217d", bytes = 132, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补张果老元神.txt" vpath "\\Task\\杭州城\\补张果老元神.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【八仙】古岩精)
+        @3 if ($【八仙】古岩精 < 1) {
+            @4 return
+        } @5
+        @6 GiveItem("张果老元神", 1)
+    } @7
+}

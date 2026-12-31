@@ -1,0 +1,19 @@
+// Migrated from task\主线任务\秋风鸿雁.txt
+#[source(path = "Usr/GameServer/Task/主线任务/秋风鸿雁.txt", sha256 = "c2f5b32ace6808885fc94420db2de6940ebac8309ce93d7e806c33861bac4d31", bytes = 340, encoding = "utf-8-sig")]
+script server "task\\主线任务\\秋风鸿雁.txt" vpath "\\Task\\主线任务\\秋风鸿雁.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($秋风鸿雁)
+        @3 if ($秋风鸿雁 == 0) {
+            @4 SetTaskVar($秋风鸿雁, 1)
+            @5 SetTaskLog($秋风鸿雁, 1)
+            @6 GiveItem("慧明方丈的信", 12)
+            @7 return
+        } @8
+        @9 if ($秋风鸿雁 == 13) {
+            @10 SetTaskLog($秋风鸿雁, 14)
+            @11 SetTaskVar($秋风鸿雁, 14)
+            @12 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @13 return
+        } @14
+    } @15
+}

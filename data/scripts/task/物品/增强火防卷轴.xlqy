@@ -1,0 +1,28 @@
+// Migrated from task\物品\增强火防卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/增强火防卷轴.txt", sha256 = "e0583aea46d4d7d5a5f401d22f512283393e4aa57840f18a9a0d8dd03cb1b03b", bytes = 488, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("增强火防卷轴") id "task\\物品\\增强火防卷轴.txt" vpath "\\Task\\物品\\增强火防卷轴.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K > 8) {
+            @12 SendMsgToSpc("生活技能栏物品不能使用该卷轴。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetItemAppe($A, 65536)
+        @18 if ($A == 1) {
+            @19 SendMsgToSpc("生活技能栏物品已经有该项元素防御属性。")
+            @20 UseItem(0)
+            @21 return
+        } @22
+        @25 AddItemAppe(65536)
+        @26 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @27 UseItem(1)
+    } @28
+}

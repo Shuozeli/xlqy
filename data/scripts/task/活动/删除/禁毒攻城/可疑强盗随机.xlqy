@@ -1,0 +1,24 @@
+// Migrated from task\活动\删除\禁毒攻城\可疑强盗随机.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/禁毒攻城/可疑强盗随机.txt", sha256 = "70e7ec51eea649816824d6aa51de8b1fdee03d7046617edf5f3c9f004cc13e61", bytes = 399, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\禁毒攻城\\可疑强盗随机.txt" vpath "\\Task\\活动\\删除\\禁毒攻城\\可疑强盗随机.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D == 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @7 DelTaskLog($可疑盗贼随机)
+        @8 GetNpcNum("可疑的盗贼", $SD)
+        @9 if ($SD == 0) {
+            @10 SendMsgToSpc("附近没有可疑的盗贼。")
+            @11 return
+        } @12
+        @13 HideNpc("可疑的盗贼")
+        @14 Random($R, 6)
+        @15 if ($R == 1) {
+            @16 AddNpc("匿脏强盗")
+            @17 return
+        } @18
+        @19 AddNpc("普通盗贼")
+    } @20
+}

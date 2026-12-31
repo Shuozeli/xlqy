@@ -1,0 +1,36 @@
+// Migrated from task\活动\滇池守护神.txt
+#[source(path = "Usr/GameServer/Task/活动/滇池守护神.txt", sha256 = "4e4c2e5285a83554cee76fc14fcded0b054506b3b277366a3adb2b6341da94b9", bytes = 847, encoding = "utf-8-sig")]
+script server "task\\活动\\滇池守护神.txt" vpath "\\Task\\活动\\滇池守护神.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($滇池守护神)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 if ($滇池守护神 != 1) {
+            @8 return
+        } @9
+        @10 GetTeamNum($rs)
+        @11 if ($rs >= 2) {
+            @12 MsgLog("打败滇池守护神，获得120万经验奖励50元神10点声望1块邪灵元魄")
+            @13 SendMsgToWorld("恭喜『%s』打败滇池守护神，获得120万经验奖励，他的队友获得20万经验！")
+            @14 AddExp(1000000)
+            @15 AddNumen(50)
+            @16 AddFame(20)
+            @17 AddExpToTeam(200000)
+            @18 SetItemFlag(1)
+            @19 GiveItem("邪灵元魄", 1, 1)
+            @20 return
+        } @21
+        @22 if ($rs <= 1) {
+            @23 MsgLog("除邪活动", "打败滇池守护神，获得120万经验奖励50元神10点声望1块邪灵元魄")
+            @25 SendMsgToWorld("恭喜『%s』打败滇池守护神，获得120万经验奖励及1块邪灵元魄!")
+            @26 AddExp(1200000)
+            @27 AddNumen(50)
+            @28 AddFame(20)
+            @29 SetItemFlag(1)
+            @30 GiveItem("邪灵元魄", 1, 1)
+            @31 return
+        } @32
+    } @33
+}

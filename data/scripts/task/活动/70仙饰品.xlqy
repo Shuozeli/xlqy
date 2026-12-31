@@ -1,0 +1,21 @@
+// Migrated from task\活动\70仙饰品.txt
+#[source(path = "Usr/GameServer/Task/活动/70仙饰品.txt", sha256 = "886252ac3750e587a80abdebbcc175e58e8151a8cdd6f3035a8df9ca0dbc3141", bytes = 451, encoding = "utf-8-sig")]
+script server "task\\活动\\70仙饰品.txt" vpath "\\Task\\活动\\70仙饰品.txt" {
+    @1 proc Main {
+        @2 GetItem("70级仙器碎片", 7, $sqsp)
+        @3 if ($sqsp < 7) {
+            @4 return
+        } @5
+        @6 MsgLog("仙器活动", "用7个70级仙器碎片合成了1个70级仙器饰品")
+        @7 SendMsgToWorld("恭喜『%s』用7个70级仙器碎片合成了1个仙器饰品。")
+        @8 DelTaskLog($70仙饰品)
+        @9 TakeItem("70级仙器碎片", 7)
+        @10 GetSex($S)
+        @11 if ($S == 0) {
+            @12 GiveTaskItem("翠联三环", 3, 0, 458783, 1)
+        } @13
+        @15 if ($S == 1) {
+            @16 GiveTaskItem("凤凰项链", 3, 0, 458783, 1)
+        } @17
+    } @18
+}

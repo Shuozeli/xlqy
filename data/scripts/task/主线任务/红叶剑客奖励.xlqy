@@ -1,0 +1,28 @@
+// Migrated from task\主线任务\红叶剑客奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/红叶剑客奖励.txt", sha256 = "1934d10f49c6a39831a61ad2b0b4012a197a55749bd408ded8ccaa58fd0e26b8", bytes = 447, encoding = "utf-8-sig")]
+script server "task\\主线任务\\红叶剑客奖励.txt" vpath "\\Task\\主线任务\\红叶剑客奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("红叶居士", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有红叶居士")
+            @5 return
+        } @6
+        @8 GetTaskLog($红叶剑客)
+        @9 if ($红叶剑客 == 0) {
+            @10 SetKillNum($魔盗, 0)
+            @11 SetTaskVar($红叶剑客, 1)
+            @12 SetTaskLog($红叶剑客, 1)
+            @13 return
+        } @14
+        @16 if ($红叶剑客 == 1) {
+            @17 GetKillNum($魔盗)
+            @18 if ($魔盗 < 10) {
+                @19 return
+            } @20
+            @21 SetTaskLog($红叶剑客, 2)
+            @22 SetTaskLog($仁心之祸, 2)
+            @23 SetTaskVar($十步一杀, 3)
+            @24 return
+        } @25
+    } @27
+}

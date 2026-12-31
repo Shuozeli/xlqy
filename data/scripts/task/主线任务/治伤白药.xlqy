@@ -1,0 +1,34 @@
+// Migrated from task\主线任务\治伤白药.txt
+#[source(path = "Usr/GameServer/Task/主线任务/治伤白药.txt", sha256 = "63ebb6e409cbeee38388e358713a7aab16c52768c1cea13faa81ac8d0727adbf", bytes = 586, encoding = "utf-8-sig")]
+script server "task\\主线任务\\治伤白药.txt" vpath "\\Task\\主线任务\\治伤白药.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($治伤白药)
+        @3 GetTaskLog($治伤白药)
+        @5 if ($治伤白药 == 0) {
+            @7 GetItem("蝴蝶粉末", 2, $tmp)
+            @8 if ($tmp < 2) {
+                @9 return
+            } @10
+            @12 GetItem("螳螂卵", 2, $tmp)
+            @13 if ($tmp < 2) {
+                @14 return
+            } @15
+            @16 TakeItem("蝴蝶粉末", 2)
+            @17 TakeItem("螳螂卵", 2)
+            @18 GiveItem("云南白药", 1)
+            @19 SetTaskLog($治伤白药, 1)
+            @20 SetTaskVar($治伤白药, 3)
+        } @21
+        @23 if ($治伤白药 == 1) {
+            @24 GetItem("云南白药", 1, $tmp)
+            @25 if ($tmp < 1) {
+                @26 return
+            } @27
+            @28 TakeItem("云南白药", 1)
+            @29 SetTaskLog($治伤白药, 2)
+            @30 SetTaskVar($治伤白药, 4)
+            @31 SetTaskVar($仙霞接人, 1)
+            @32 return
+        } @33
+    } @34
+}

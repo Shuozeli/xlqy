@@ -1,0 +1,25 @@
+// Migrated from task\活动\鬼兵死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/鬼兵死亡脚本.txt", sha256 = "bb58f11a27b1fa9af466011572bd6961bf748c472ef77288d55cdd80661f169a", bytes = 612, encoding = "utf-8-sig")]
+script server "task\\活动\\鬼兵死亡脚本.txt" vpath "\\Task\\活动\\鬼兵死亡脚本.txt" {
+    @1 proc Main {
+        @4 if ($鬼兵 == 1) {
+            @5 DelTaskLog($鬼兵死亡脚本)
+            @6 GetTeamNum($rs)
+            @8 if ($rs >= 2) {
+                @9 MsgLog("每周攻城活动", "打败鬼兵，获得20万经验奖励")
+                @10 SendMsgToWorld("恭喜『%s』打败鬼兵，获得20万经验，队友每人获得4万经验")
+                @11 AddExp(160000)
+                @12 AddNumen(1000)
+                @13 AddExpToTeam(40000)
+                @14 return
+            } @15
+            @17 if ($rs <= 1) {
+                @18 MsgLog("每周攻城活动", "打败鬼兵，获得20万经验、1000元神奖励")
+                @19 SendMsgToWorld("恭喜『%s』打败鬼兵，获得20万经验,1000元神")
+                @20 AddExp(200000)
+                @21 AddNumen(1000)
+                @22 return
+            } @23
+        } @24
+    } @26
+}

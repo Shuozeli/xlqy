@@ -1,0 +1,36 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\下金蛋的鸡.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/下金蛋的鸡.txt", sha256 = "f8f30541977240723964278e4d5311d1b3dc04226b1aed196443f165b1c2fcf2", bytes = 755, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\下金蛋的鸡.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\下金蛋的鸡.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $D)
+        @4 if ($D != 1) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束")
+            @6 return
+        } @7
+        @9 GetLevel($L)
+        @10 if ($L < 30) {
+            @11 SendMsgToSpc("您的等级不足30级")
+            @12 return
+        } @13
+        @15 GetTaskValue("Day", "下金蛋的鸡", $tmp)
+        @16 if ($tmp >= 30) {
+            @17 SendMsgToSpc("本活动每天最多完成30次，您今天已经超过次数。")
+            @18 return
+        } @19
+        @21 GetNpcNum("张大婶", $jfs)
+        @22 if ($jfs < 1) {
+            @23 return
+        } @24
+        @26 GetItem("张大婶的鸡", 1, $zdsdj)
+        @27 if ($zdsdj < 1) {
+            @28 SendMsgToSpc("您身上没有张大婶的鸡！")
+            @29 return
+        } @30
+        @31 TakeItem("张大婶的鸡", 1)
+        @32 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @33 DelTaskLog($下金蛋的鸡)
+        @34 SetItemDate(2)
+        @35 GiveItem("金蛋", 1)
+        @36 AddTaskValue("Day", "下金蛋的鸡", 1)
+    } @38
+}

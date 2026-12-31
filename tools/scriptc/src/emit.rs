@@ -11,7 +11,7 @@ use anyhow::{bail, Result};
 use std::collections::{BTreeMap, HashSet};
 
 /// Scripts whose legacy load-time patchers or raw-line tests still inspect
-/// `instruction.raw` in Phase 1 (to be retired in Phase 2/3 when migrated to `.xlqy`).
+/// `instruction.raw` in Phase 1/2 (to be retired in Phase 3).
 const PHASE1_RAW_RETAINED_SCRIPTS: &[&str] = &[
     r"talk\杭州城\儒家传功长老.txt",
     r"talk\杭州城\道家传功长老.txt",
@@ -30,13 +30,20 @@ const PHASE1_RAW_RETAINED_SCRIPTS: &[&str] = &[
     r"talk\杭州城\欧冶子.txt",
 ];
 
-fn script_needs_raw_replay(script: &IrScript) -> bool {
+pub fn script_needs_raw_replay(script: &IrScript) -> bool {
     script.instructions.iter().any(|ins| {
         ins.source_vm_reachable && (ins.left.kind == "invalid" || ins.right.kind == "invalid")
     })
 }
 
-fn instruction_needs_raw(script_keep_all_raw: bool, ins: &IrInstruction) -> bool {
+pub fn script_keep_all_raw(script: &IrScript) -> bool {
+    script_needs_raw_replay(script)
+        || PHASE1_RAW_RETAINED_SCRIPTS
+            .iter()
+            .any(|id| script.id.eq_ignore_ascii_case(id))
+}
+
+pub fn instruction_needs_raw(script_keep_all_raw: bool, ins: &IrInstruction) -> bool {
     if script_keep_all_raw || ins.op == "unsupported" {
         return true;
     }
@@ -72,20 +79,31 @@ fn matching_end_if(instructions: &[&IrInstruction], start: usize) -> Option<usiz
     None
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn build_script<'a>(
     b: &mut flatbuffers::FlatBufferBuilder<'a>,
     pool: &mut StringPool,
     script: &IrScript,
     known_scripts: &HashSet<String>,
+    allows_batch: bool,
+    from_dsl: bool,
     stats: &mut AuditStats,
 ) -> Result<flatbuffers::WIPOffset<fb::ScriptStorage<'a>>> {
     let raw_replay = script_needs_raw_replay(script);
-    let keep_all_raw = raw_replay
-        || PHASE1_RAW_RETAINED_SCRIPTS
-            .iter()
-            .any(|id| script.id.eq_ignore_ascii_case(id));
+    let keep_all_raw = script_keep_all_raw(script);
     if script.source_vm_parse_status == "source-vm-truncated" {
         stats.truncated_script_count += 1;
+    }
+    if from_dsl {
+        stats.dsl_script_count += 1;
+    } else {
+        stats.legacy_script_count += 1;
+    }
+    if allows_batch
+        && script.runtime == "server"
+        && (script.id.starts_with(r"task\物品\") || script.id.starts_with(r"task\特殊道具\"))
+    {
+        stats.batch_item_script_count += 1;
     }
 
     let mut kept: Vec<&IrInstruction> = Vec::with_capacity(script.instructions.len());
@@ -271,6 +289,8 @@ pub fn build_script<'a>(
             procedures,
             labels,
             instructions,
+            allows_batch,
+            from_dsl,
         },
     ))
 }

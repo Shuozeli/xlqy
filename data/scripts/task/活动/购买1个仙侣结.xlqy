@@ -1,0 +1,14 @@
+// Migrated from task\活动\购买1个仙侣结.txt
+#[source(path = "Usr/GameServer/Task/活动/购买1个仙侣结.txt", sha256 = "05e889d8f27697c8c1aa5b9c8bde764739c00b08f6da7fae56cfbcb2e4eefe63", bytes = 190, encoding = "utf-8-sig")]
+script server "task\\活动\\购买1个仙侣结.txt" vpath "\\Task\\活动\\购买1个仙侣结.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($购买1个仙侣结)
+        @3 GetGold($G)
+        @4 if ($G < 20000) {
+            @5 SendMsgToSpc("您身上的仙侣币不足2万")
+            @6 return
+        } @7
+        @8 TakeGold(20000)
+        @9 GiveItem("仙侣结", 1, 1)
+    } @10
+}

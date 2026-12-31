@@ -1,0 +1,27 @@
+// Migrated from task\主线任务\天香毛囊.txt
+#[source(path = "Usr/GameServer/Task/主线任务/天香毛囊.txt", sha256 = "3a2636685465228d403c4cc92f92f542dab5eee2c33f864ea73fd6bb47effaf2", bytes = 451, encoding = "utf-8-sig")]
+script server "task\\主线任务\\天香毛囊.txt" vpath "\\Task\\主线任务\\天香毛囊.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("人厨子", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有人厨子")
+            @5 return
+        } @6
+        @7 GetTaskLog($慈航普渡)
+        @8 if ($慈航普渡 != 2) {
+            @9 return
+        } @10
+        @11 GetTaskLog($天香毛囊)
+        @12 if ($天香毛囊 == 0) {
+            @13 GetItem("天香囊", 20, $天香囊)
+            @14 if ($天香囊 < 20) {
+                @15 return
+            } @16
+            @17 TakeItem("天香囊", 20)
+            @18 SetTaskVar($天香毛囊, 2)
+            @19 SetTaskLog($天香毛囊, 1)
+            @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @21 return
+        } @22
+    } @23
+}

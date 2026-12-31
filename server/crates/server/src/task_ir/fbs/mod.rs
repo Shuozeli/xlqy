@@ -5,6 +5,7 @@
 //! game-thread ratchet remains green) and uses zero dynamic JSON decoding.
 
 mod decode;
+mod meta;
 
 use super::{
     TaskIrCatalogue, TaskIrContract, TaskIrSummary, TaskQueryDestination, TaskQueryRow,
@@ -12,7 +13,10 @@ use super::{
 };
 use anyhow::{anyhow, ensure, Result};
 use decode::{decode_script, decode_source, pool_str};
-use std::collections::HashMap;
+#[cfg(test)]
+pub(crate) use meta::decode_dialogue_head_paths;
+pub(crate) use meta::{decode_npc_task_marks, decode_task_objectives};
+use std::collections::{HashMap, HashSet};
 
 #[allow(dead_code, unused_imports, clippy::all)]
 pub(super) mod schema {
@@ -21,7 +25,7 @@ pub(super) mod schema {
 
 use schema::xlqy_3::script_ir as fb;
 
-pub const SCRIPT_IR_FBS_SCHEMA_VERSION: u8 = 1;
+pub const SCRIPT_IR_FBS_SCHEMA_VERSION: u8 = 2;
 
 /// Static compilation & audit metrics embedded inside `scripts.fbs`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,6 +44,12 @@ pub struct ScriptAuditSummary {
     pub precomputed_if_jump_count: u32,
     pub dangling_handoff_count: u32,
     pub truncated_script_count: u32,
+    pub dsl_script_count: u32,
+    pub legacy_script_count: u32,
+    pub batch_item_script_count: u32,
+    pub task_objective_count: u32,
+    pub task_objective_step_count: u32,
+    pub task_objective_requirement_count: u32,
 }
 
 fn decode_reset_capabilities<'a>(
@@ -140,8 +150,11 @@ fn decode_task_hierarchies<'a>(
 }
 
 /// Verify and decode a size-prefixed `scripts.fbs` payload into a runtime
-/// [`TaskIrCatalogue`] plus its embedded [`ScriptAuditSummary`].
-pub(super) fn decode_catalogue(bytes: &[u8]) -> Result<(TaskIrCatalogue, ScriptAuditSummary)> {
+/// [`TaskIrCatalogue`], its embedded [`ScriptAuditSummary`], and the validated
+/// dialogue portrait head path set.
+pub(super) fn decode_catalogue(
+    bytes: &[u8],
+) -> Result<(TaskIrCatalogue, ScriptAuditSummary, HashSet<String>)> {
     let root = flatbuffers::size_prefixed_root::<fb::ScriptCatalogueStorage>(bytes)
         .map_err(|err| anyhow!("verify compiled script IR FlatBuffer: {err}"))?;
     ensure!(
@@ -173,6 +186,12 @@ pub(super) fn decode_catalogue(bytes: &[u8]) -> Result<(TaskIrCatalogue, ScriptA
         precomputed_if_jump_count: audit_fb.precomputed_if_jump_count(),
         dangling_handoff_count: audit_fb.dangling_handoff_count(),
         truncated_script_count: audit_fb.truncated_script_count(),
+        dsl_script_count: audit_fb.dsl_script_count(),
+        legacy_script_count: audit_fb.legacy_script_count(),
+        batch_item_script_count: audit_fb.batch_item_script_count(),
+        task_objective_count: audit_fb.task_objective_count(),
+        task_objective_step_count: audit_fb.task_objective_step_count(),
+        task_objective_requirement_count: audit_fb.task_objective_requirement_count(),
     };
 
     let fb_clients = root.client_scripts().unwrap_or_default();
@@ -194,6 +213,7 @@ pub(super) fn decode_catalogue(bytes: &[u8]) -> Result<(TaskIrCatalogue, ScriptA
     let reset_capabilities = decode_reset_capabilities(&pool, root)?;
     let query_rows = decode_query_rows(&pool, root)?;
     let task_hierarchies = decode_task_hierarchies(&pool, root)?;
+    let dialogue_head_paths = meta::decode_dialogue_head_paths_from_root(&pool, root)?;
 
     let catalogue = TaskIrCatalogue {
         schema_version: 1,
@@ -224,15 +244,27 @@ pub(super) fn decode_catalogue(bytes: &[u8]) -> Result<(TaskIrCatalogue, ScriptA
         task_hierarchies,
     };
 
-    Ok((catalogue, audit))
+    Ok((catalogue, audit, dialogue_head_paths))
 }
 
 #[cfg(test)]
-pub(super) fn read_source_hashes(bytes: &[u8]) -> Result<(String, String)> {
+pub(super) struct PinnedSourceHashes {
+    pub source_ir: String,
+    pub presentation: String,
+    pub objectives: String,
+    pub dialogue_assets: String,
+    pub dsl_sources: String,
+}
+
+#[cfg(test)]
+pub(super) fn read_source_hashes(bytes: &[u8]) -> Result<PinnedSourceHashes> {
     let root = flatbuffers::size_prefixed_root::<fb::ScriptCatalogueStorage>(bytes)
         .map_err(|err| anyhow!("verify compiled script IR FlatBuffer: {err}"))?;
-    Ok((
-        root.source_ir_sha256().unwrap_or_default().to_owned(),
-        root.presentation_sha256().unwrap_or_default().to_owned(),
-    ))
+    Ok(PinnedSourceHashes {
+        source_ir: root.source_ir_sha256().unwrap_or_default().to_owned(),
+        presentation: root.presentation_sha256().unwrap_or_default().to_owned(),
+        objectives: root.objectives_sha256().unwrap_or_default().to_owned(),
+        dialogue_assets: root.dialogue_assets_sha256().unwrap_or_default().to_owned(),
+        dsl_sources: root.dsl_sources_sha256().unwrap_or_default().to_owned(),
+    })
 }

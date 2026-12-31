@@ -1,0 +1,125 @@
+// Migrated from task\物品\烤火鸡.txt
+#[source(path = "Usr/GameServer/Task/物品/烤火鸡.txt", sha256 = "fe95b5f0f001698d4b8cd130a3589a9e5dfaf30b200d01e67d56ed0857f3cb16", bytes = 1631, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("烤火鸡") id "task\\物品\\烤火鸡.txt" vpath "\\Task\\物品\\烤火鸡.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 AddExp(5000)
+        @4 Random($aR, 5)
+        @5 if ($aR == 1) {
+            @6 GiveItem("心心相印", 1, 1)
+        } @7
+        @8 if ($aR == 2) {
+            @9 GiveItem("星光灿烂", 1, 1)
+        } @10
+        @11 if ($aR == 3) {
+            @12 GiveItem("雪纷飞", 1, 1)
+        } @13
+        @14 if ($aR == 4) {
+            @15 GiveItem("荧光点点", 1, 1)
+        } @16
+        @17 if ($aR == 5) {
+            @18 GiveItem("桃舞飘香", 1, 1)
+        } @19
+        @21 Random($R, 10)
+        @22 if ($R == 1) {
+            @23 GiveItem("仙侣结", 1, 1)
+            @24 return
+        } @25
+        @28 Random($R, 80)
+        @29 if ($R == 1) {
+            @30 AddFame(2)
+            @31 return
+        } @32
+        @34 Random($R, 50)
+        @35 if ($R == 1) {
+            @36 AddFame(1)
+            @37 return
+        } @38
+        @42 Random($R, 200)
+        @43 if ($R == 1) {
+            @44 AddExp(100000)
+            @45 return
+        } @46
+        @48 Random($R, 150)
+        @49 if ($R == 1) {
+            @50 AddExp(50000)
+            @51 return
+        } @52
+        @54 Random($R, 100)
+        @55 if ($R == 1) {
+            @56 AddExp(20000)
+            @57 return
+        } @58
+        @60 Random($R, 50)
+        @61 if ($R == 1) {
+            @62 AddExp(10000)
+            @63 return
+        } @64
+        @67 Random($R, 200)
+        @68 if ($R == 1) {
+            @69 AddNumen(10000)
+            @70 return
+        } @71
+        @73 Random($R, 150)
+        @74 if ($R == 1) {
+            @75 AddNumen(5000)
+            @76 return
+        } @77
+        @79 Random($R, 100)
+        @80 if ($R == 1) {
+            @81 AddNumen(2000)
+            @82 return
+        } @83
+        @85 Random($R, 50)
+        @86 if ($R == 1) {
+            @87 AddNumen(1000)
+            @88 return
+        } @89
+        @92 Random($Rc, 11)
+        @93 if ($Rc == 1) {
+            @94 AddFlagTime(3, 300)
+            @95 return
+        } @96
+        @98 if ($Rc == 2) {
+            @99 AddFlagTime(2, 300)
+            @100 return
+        } @101
+        @103 if ($Rc == 3) {
+            @104 AddFlagTime(1, 300)
+            @105 return
+        } @106
+        @108 if ($Rc == 4) {
+            @109 AddFlagTime(0, 300)
+            @110 return
+        } @111
+        @113 if ($Rc == 5) {
+            @114 AddFlagTime(4, 300)
+            @115 return
+        } @116
+        @118 if ($Rc == 6) {
+            @119 AddFlagTime(5, 300)
+            @120 return
+        } @121
+        @123 if ($Rc == 7) {
+            @124 AddFlagTime(6, 300)
+            @125 return
+        } @126
+        @128 if ($Rc == 8) {
+            @129 AddFlagTime(11, 300)
+            @130 return
+        } @131
+        @133 if ($Rc == 9) {
+            @134 AddFlagTime(12, 300)
+            @135 return
+        } @136
+        @138 if ($Rc == 10) {
+            @139 AddFlagTime(13, 300)
+            @140 return
+        } @141
+        @143 if ($Rc == 11) {
+            @144 AddFlagTime(14, 300)
+            @145 return
+        } @146
+    } @147
+}

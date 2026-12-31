@@ -1,0 +1,65 @@
+// Migrated from task\特殊道具\驿站符.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/驿站符.txt", sha256 = "ea88b14286bc64dabd61a99640b0437d196a51263ecf6609dc16474535b29306", bytes = 1151, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("驿站符") id "task\\特殊道具\\驿站符.txt" vpath "\\Task\\特殊道具\\驿站符.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @5 GetGold($tmp)
+        @6 if ($tmp < 100) {
+            @7 SendMsgToSpc("你的钱不够")
+            @8 return
+        } @9
+        @11 TakeGold(100)
+        @12 GetTaskVar($Name)
+        @14 if ($Name == 1) {
+            @15 LoadMap("\\map\\华东\\仙霞岭.map")
+            @16 Stand(25247, 11263, 1)
+            @17 return
+        } @18
+        @20 if ($Name == 2) {
+            @21 LoadMap("\\map\\华东\\天台山.map")
+            @22 Stand(420, 320, 7)
+            @23 return
+        } @24
+        @26 if ($Name == 3) {
+            @27 LoadMap("\\map\\华东\\天目山.map")
+            @28 Stand(25182, 18916, 3)
+            @29 return
+        } @30
+        @32 if ($Name == 4) {
+            @33 LoadMap("\\map\\华东\\武夷山.map")
+            @34 Stand(25105, 374, 1)
+            @35 return
+        } @36
+        @38 if ($Name == 5) {
+            @39 LoadMap("\\map\\华东\\雁荡山.map")
+            @40 Stand(433, 17828, 7)
+            @41 return
+        } @42
+        @44 if ($Name == 6) {
+            @45 LoadMap("\\map\\华东\\杭州城.map")
+            @46 Stand(18062, 12468, 5)
+            @47 return
+        } @48
+        @50 if ($Name == 7) {
+            @51 LoadMap("\\map\\华东\\杭州城.map")
+            @52 Stand(8350, 11517, 7)
+            @53 return
+        } @54
+        @56 if ($Name == 8) {
+            @57 LoadMap("\\map\\华东\\杭州城.map")
+            @58 Stand(7036, 7058, 1)
+            @59 return
+        } @60
+        @62 if ($Name == 9) {
+            @63 LoadMap("\\map\\华东\\杭州城.map")
+            @64 Stand(18078, 5679, 7)
+            @65 return
+        } @66
+        @68 if ($Name == 10) {
+            @69 LoadMap("\\map\\华东\\杭州城.map")
+            @70 Stand(27066, 958, 5)
+            @71 return
+        } @72
+    } @74
+}

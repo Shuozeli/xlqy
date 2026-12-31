@@ -1,0 +1,62 @@
+// Migrated from task\活动\恶灵元神奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/恶灵元神奖励.txt", sha256 = "31066d04a7159ba0a6587ccc547ac7e0ab6df9e1d1cd678b03e4061330f48ae2", bytes = 1085, encoding = "utf-8-sig")]
+script server "task\\活动\\恶灵元神奖励.txt" vpath "\\Task\\活动\\恶灵元神奖励.txt" {
+    @1 proc Main {
+        @3 GetTaskValue("Day", "妖祸人间", $hrj)
+        @4 if ($hrj >= 5) {
+            @5 SendMsgToSpc("本活动每天最多完成5次，您今天已经超过次数。")
+            @6 return
+        } @7
+        @10 GetNpcNum("霍捕头", $xt)
+        @11 if ($xt < 1) {
+            @12 return
+        } @13
+        @15 GetKillNum($恶灵)
+        @16 if ($恶灵 < 1) {
+            @17 return
+        } @18
+        @20 DelKillNpc("恶灵")
+        @21 DelTaskLog($恶灵元神奖励)
+        @22 DeleTaskLog($妖祸人间)
+        @24 call jl
+        @26 AddNumen(300)
+        @27 SendMsgToWorld("恭喜『%s』完成妖祸人间活动获得300元神奖励")
+        @28 AddTaskValue("Day", "妖祸人间", 1)
+    } @30
+    @35 proc jl {
+        @37 GetTaskValue("Day", "妖祸人间", $hrj)
+        @38 if ($hrj != 9) {
+            @39 return
+        } @40
+        @42 Random($r, 200)
+        @43 if ($r == 1) {
+            @44 SetItemDate(3)
+            @45 SetItemFlag(1)
+            @46 GiveItem("循环任务符纸", 1)
+            @47 return
+        } @48
+        @50 Random($r, 50)
+        @51 if ($r == 1) {
+            @52 SetItemDate(3)
+            @53 SetItemFlag(1)
+            @54 GiveItem("冥神丹", 2)
+            @55 return
+        } @56
+        @58 Random($r, 30)
+        @59 if ($r == 1) {
+            @60 SetItemDate(3)
+            @61 SetItemFlag(1)
+            @62 GiveItem("炼兽丹", 1)
+            @63 return
+        } @64
+        @66 Random($r, 2)
+        @67 if ($r == 1) {
+            @68 AddFlagTime(0, 3600)
+            @69 return
+        } @70
+        @71 if ($r == 2) {
+            @72 AddFlagTime(2, 3600)
+            @73 return
+        } @74
+    } @76
+}

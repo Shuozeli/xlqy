@@ -1,0 +1,9 @@
+// Migrated from task\物品\华中驿站符.txt
+#[source(path = "Usr/GameServer/Task/物品/华中驿站符.txt", sha256 = "1970678f2e96267582351e7c02298fdc73d002343dd1e99e1b243d7ce602767b", bytes = 107, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("华中驿站符") id "task\\物品\\华中驿站符.txt" vpath "\\Task\\物品\\华中驿站符.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 run_script("\\Talk\\主角\\华中驿站符.txt", target = "talk\\主角\\华中驿站符.txt", resolution = "resolved")
+    } @4
+}

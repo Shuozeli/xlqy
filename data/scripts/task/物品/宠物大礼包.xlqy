@@ -1,0 +1,112 @@
+// Migrated from task\物品\宠物大礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/宠物大礼包.txt", sha256 = "d186b2a5bb9191f94b7dcff28a68a134f21dc7dab5a9229d7f35130409eb124e", bytes = 1890, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("宠物大礼包") id "task\\物品\\宠物大礼包.txt" vpath "\\Task\\物品\\宠物大礼包.txt" {
+    @1 proc Main {
+        @3 UseItem(1)
+        @4 MsgLog("礼包", "打开礼包获得奖励")
+        @5 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @6 SetItemFlag(1)
+        @7 AddExp(1000000)
+        @9 Random($Ra, 100)
+        @10 if ($Ra == 1) {
+            @11 GiveTaskItem("稚火龙", 3, 0, 1000, 1)
+            @12 return
+        } @13
+        @15 Random($Ra, 100)
+        @16 if ($Ra == 1) {
+            @17 GiveTaskItem("炙岩魔", 3, 0, 1000, 1)
+            @18 return
+        } @19
+        @21 Random($Ra, 100)
+        @22 if ($Ra == 1) {
+            @23 GiveTaskItem("万毒蝎王", 3, 0, 1000, 1)
+            @24 return
+        } @25
+        @27 Random($Ra, 100)
+        @28 if ($Ra == 1) {
+            @29 GiveTaskItem("盘丝仙子", 3, 0, 1000, 1)
+            @30 return
+        } @31
+        @33 Random($Ra, 100)
+        @34 if ($Ra == 1) {
+            @35 GiveTaskItem("冥海龙女", 3, 0, 1000, 1)
+            @36 return
+        } @37
+        @39 Random($Ra, 100)
+        @40 if ($Ra == 1) {
+            @41 GiveTaskItem("骷髅战魂", 3, 0, 1000, 1)
+            @42 return
+        } @43
+        @45 Random($Ra, 100)
+        @46 if ($Ra == 1) {
+            @47 GiveTaskItem("腐骨恶灵", 3, 0, 1000, 1)
+            @48 return
+        } @49
+        @51 Random($Ra, 100)
+        @52 if ($Ra == 1) {
+            @53 GiveTaskItem("玄武地精", 3, 0, 1000, 1)
+            @54 return
+        } @55
+        @57 Random($Ra, 100)
+        @58 if ($Ra == 1) {
+            @59 GiveTaskItem("冬之幻灵", 3, 0, 1000, 1)
+            @60 return
+        } @61
+        @63 Random($Ra, 100)
+        @64 if ($Ra == 1) {
+            @65 GiveTaskItem("启娴幻灵", 3, 0, 1000, 1)
+            @66 return
+        } @67
+        @69 Random($Ra, 100)
+        @70 if ($Ra == 1) {
+            @71 GiveTaskItem("金猪", 3, 0, 1000, 1)
+            @72 return
+        } @73
+        @75 Random($Ra, 100)
+        @76 if ($Ra == 1) {
+            @77 GiveTaskItem("从从", 3, 0, 1000, 1)
+            @78 return
+        } @79
+        @81 Random($Ra, 100)
+        @82 if ($Ra == 1) {
+            @83 GiveTaskItem("高乐", 3, 0, 1000, 1)
+            @84 return
+        } @85
+        @87 Random($Ra, 100)
+        @88 if ($Ra == 1) {
+            @89 GiveTaskItem("红斗篷", 3, 0, 1000, 1)
+            @90 return
+        } @91
+        @93 Random($Ra, 100)
+        @94 if ($Ra == 1) {
+            @95 GiveTaskItem("齐天大圣", 3, 0, 1000, 1)
+            @96 return
+        } @97
+        @99 Random($Ra, 100)
+        @100 if ($Ra == 1) {
+            @101 GiveTaskItem("雪刃虎", 3, 0, 1000, 1)
+            @102 return
+        } @103
+        @105 Random($Ra, 100)
+        @106 if ($Ra == 1) {
+            @107 GiveTaskItem("幻月兔", 3, 0, 1000, 1)
+            @108 return
+        } @109
+        @111 Random($Ra, 100)
+        @112 if ($Ra == 1) {
+            @113 GiveTaskItem("小飞鱼", 3, 0, 1000, 1)
+            @114 return
+        } @115
+        @117 Random($Ra, 100)
+        @118 if ($Ra == 1) {
+            @119 GiveTaskItem("扣扣", 3, 0, 1000, 1)
+            @120 return
+        } @121
+        @123 Random($Ra, 100)
+        @124 if ($Ra == 1) {
+            @125 GiveTaskItem("人参果", 3, 0, 1000, 1)
+            @126 return
+        } @127
+    } @129
+}

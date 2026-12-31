@@ -1,0 +1,23 @@
+// Migrated from task\活动\转职道家.txt
+#[source(path = "Usr/GameServer/Task/活动/转职道家.txt", sha256 = "92c37495bdc785f803bb438855f2dd25bef22f94f4e18524700e01053b315aa8", bytes = 429, encoding = "utf-8-sig")]
+script server "task\\活动\\转职道家.txt" vpath "\\Task\\活动\\转职道家.txt" {
+    @1 proc Main {
+        @3 GetProfession($Pro)
+        @4 if ($Pro == 2) {
+            @5 SendMsgToSpc("你已经是道家，不必转职")
+            @6 return
+        } @7
+        @8 GetGold($G)
+        @9 if ($G < 200000) {
+            @10 SendMsgToSpc("您身上的金钱不足20万")
+            @11 return
+        } @12
+        @13 TakeGold(200000)
+        @14 ResetPoint(0)
+        @15 SetProfession(2)
+        @16 UpdateState()
+        @17 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @18 SendMsgToWorld("恭喜『%s』成功转职成为道家")
+        @19 MsgLog("活动转职", "转为法师道家")
+    } @20
+}

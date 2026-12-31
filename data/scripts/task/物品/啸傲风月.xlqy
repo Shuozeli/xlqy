@@ -1,0 +1,73 @@
+// Migrated from task\物品\啸傲风月.txt
+#[source(path = "Usr/GameServer/Task/物品/啸傲风月.txt", sha256 = "6f3de65242b03d100afbc76c345be9ea94d0c2582a54388231e36029178ef7a1", bytes = 803, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("啸傲风月") id "task\\物品\\啸傲风月.txt" vpath "\\Task\\物品\\啸傲风月.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @4 GetClassLevel($CL)
+        @6 if ($CL == 0) {
+            @7 Random($R, 3)
+            @8 if ($R == 1) {
+                @9 GiveGold(5000)
+                @10 return
+            } @11
+            @12 if ($R == 2) {
+                @13 AddExp(5000)
+                @14 return
+            } @15
+            @16 if ($R == 3) {
+                @17 AddNumen(500)
+                @18 return
+            } @19
+            @20 return
+        } @21
+        @23 if ($CL == 1) {
+            @24 Random($R, 3)
+            @25 if ($R == 1) {
+                @26 GiveGold(10000)
+                @27 return
+            } @28
+            @29 if ($R == 2) {
+                @30 AddExp(10000)
+                @31 return
+            } @32
+            @33 if ($R == 3) {
+                @34 AddNumen(1000)
+                @35 return
+            } @36
+            @37 return
+        } @38
+        @40 if ($CL == 2) {
+            @41 Random($R, 3)
+            @42 if ($R == 1) {
+                @43 GiveGold(20000)
+                @44 return
+            } @45
+            @46 if ($R == 2) {
+                @47 AddExp(20000)
+                @48 return
+            } @49
+            @50 if ($R == 3) {
+                @51 AddNumen(2000)
+                @52 return
+            } @53
+            @54 return
+        } @55
+        @57 if ($CL == 3) {
+            @58 Random($R, 3)
+            @59 if ($R == 1) {
+                @60 GiveGold(30000)
+                @61 return
+            } @62
+            @63 if ($R == 2) {
+                @64 AddExp(30000)
+                @65 return
+            } @66
+            @67 if ($R == 3) {
+                @68 AddNumen(3000)
+                @69 return
+            } @70
+            @71 return
+        } @72
+    } @74
+}

@@ -1,0 +1,12 @@
+// Migrated from task\主线任务\给武陵图略.txt
+#[source(path = "Usr/GameServer/Task/主线任务/给武陵图略.txt", sha256 = "d2ef85dc04c5383631901a3f77e3dfcab652ff6c1f9c5a35e2282375e36f3c79", bytes = 147, encoding = "utf-8-sig")]
+script server "task\\主线任务\\给武陵图略.txt" vpath "\\Task\\主线任务\\给武陵图略.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($尽释前嫌)
+        @4 if ($尽释前嫌 == 0) {
+            @5 GiveItem("武陵图略", 1)
+            @6 SetTaskVar($尽释前嫌, 1)
+            @7 return
+        } @8
+    } @9
+}

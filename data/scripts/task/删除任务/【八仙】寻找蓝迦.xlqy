@@ -1,0 +1,7 @@
+// Migrated from task\删除任务\【八仙】寻找蓝迦.txt
+#[source(path = "Usr/GameServer/Task/删除任务/【八仙】寻找蓝迦.txt", sha256 = "4f1946399e5633545986e94d40cfaf54cc8070ef8920c5a1c52c02b96990fcbf", bytes = 61, encoding = "utf-8-sig")]
+script server "task\\删除任务\\【八仙】寻找蓝迦.txt" vpath "\\Task\\删除任务\\【八仙】寻找蓝迦.txt" {
+    @1 proc Main {
+        @2 SendMsgToSpc("此任务无法删除！")
+    } @4
+}

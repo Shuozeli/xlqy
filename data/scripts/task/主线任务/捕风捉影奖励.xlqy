@@ -1,0 +1,22 @@
+// Migrated from task\主线任务\捕风捉影奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/捕风捉影奖励.txt", sha256 = "860ec246d06503614e5273de54f0718768c90b3e08667059400893fcd2e200c9", bytes = 420, encoding = "utf-8-sig")]
+script server "task\\主线任务\\捕风捉影奖励.txt" vpath "\\Task\\主线任务\\捕风捉影奖励.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($捕风捉影)
+        @5 if ($捕风捉影 == 0) {
+            @6 GetItem("《江湖笑料集》残页", 20, $《江湖笑料集》残页)
+            @7 if ($《江湖笑料集》残页 < 20) {
+                @8 return
+            } @9
+            @10 TakeItem("《江湖笑料集》残页", 20)
+            @11 GiveItem("白鹤台", 1)
+            @12 AddExp(240000)
+            @13 GiveGold(4500)
+            @14 AddFame(10)
+            @15 AddNumen(4500)
+            @16 SetTaskLog($捕风捉影, 1)
+            @17 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @18 return
+        } @19
+    } @21
+}

@@ -1,0 +1,16 @@
+// Migrated from task\物品\试炼诀.txt
+#[source(path = "Usr/GameServer/Task/物品/试炼诀.txt", sha256 = "7cb4739761d2d490020bc51bd466f6aa1f8221983bc1f9f93206ad41d901b9cd", bytes = 188, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("试炼诀") id "task\\物品\\试炼诀.txt" vpath "\\Task\\物品\\试炼诀.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($rs)
+        @3 if ($rs != 1) {
+            @4 UseItem(0)
+            @5 SendMsgToSpc("组队人数不足1人")
+            @6 return
+        } @7
+        @8 UseItem(1)
+        @9 LoadMap("\\map\\华中\\试炼幻境.map")
+        @10 Stand(6090, 7145, 5)
+    } @11
+}

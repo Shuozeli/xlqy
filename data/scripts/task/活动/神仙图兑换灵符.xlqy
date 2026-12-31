@@ -1,0 +1,16 @@
+// Migrated from task\活动\神仙图兑换灵符.txt
+#[source(path = "Usr/GameServer/Task/活动/神仙图兑换灵符.txt", sha256 = "ad0b20cc0047e72c4752c79d8a19c4aac829aea5282b168d8c1418f1f0afb7b0", bytes = 419, encoding = "utf-8-sig")]
+script server "task\\活动\\神仙图兑换灵符.txt" vpath "\\Task\\活动\\神仙图兑换灵符.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($神仙图兑换灵符)
+        @3 GetItem("七宝神仙图", 10, $F)
+        @4 if ($F < 10) {
+            @5 SendMsgToSpc("您的七宝神仙图不足10个")
+            @6 return
+        } @7
+        @8 MsgLog("兑换道具", "10本七宝神仙图兑换1张强化灵符")
+        @10 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @11 TakeItem("七宝神仙图", 10, 1)
+        @12 GiveItem("强化灵符", 1, 1)
+    } @13
+}

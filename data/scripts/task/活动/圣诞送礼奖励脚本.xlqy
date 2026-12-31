@@ -1,0 +1,54 @@
+// Migrated from task\活动\圣诞送礼奖励脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/圣诞送礼奖励脚本.txt", sha256 = "fc34f7a31d2d95996783154e72469f3e5051c6054324733cbea447f8a035224c", bytes = 887, encoding = "utf-8-sig")]
+script server "task\\活动\\圣诞送礼奖励脚本.txt" vpath "\\Task\\活动\\圣诞送礼奖励脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($圣诞送礼奖励脚本)
+        @4 GetNpcNum("杭州城居民", $N)
+        @5 if ($N < 1) {
+            @6 return
+        } @7
+        @9 GetTaskValue("Day", "圣诞送礼", $tmp)
+        @10 if ($tmp >= 30) {
+            @11 SendMsgToSpc("您已经完成了今天的任务量")
+            @12 return
+        } @13
+        @15 GetItem("圣诞节礼盒", 1, $tmp)
+        @16 if ($tmp < 1) {
+            @17 SendMsgToSpc("您身上没有圣诞节礼盒")
+            @18 return
+        } @19
+        @20 HideNpc("杭州城居民")
+        @21 TakeItem("圣诞节礼盒", 1)
+        @22 AddTaskValue("Day", "圣诞送礼", 1)
+        @23 DeleTaskLog($圣诞送礼)
+        @24 call JL
+        @25 GetTaskValue("Day", "圣诞送礼", $tmp)
+        @26 if ($tmp == 10) {
+            @27 GiveItem("圣诞礼包", 1, 1)
+            @28 return
+        } @29
+        @30 if ($tmp == 20) {
+            @31 GiveItem("圣诞礼包", 1, 1)
+            @32 return
+        } @33
+        @34 if ($tmp == 30) {
+            @35 GiveItem("圣诞礼包", 1, 1)
+            @36 return
+        } @37
+    } @39
+    @41 proc JL {
+        @42 Random($R, 3)
+        @43 if ($R == 1) {
+            @44 AddExp(20000)
+            @45 return
+        } @46
+        @47 if ($R == 2) {
+            @48 AddNumen(3000)
+            @49 return
+        } @50
+        @51 if ($R == 3) {
+            @52 AddFame(1)
+            @53 return
+        } @54
+    } @57
+}

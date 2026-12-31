@@ -1,0 +1,8 @@
+// Migrated from task\物品\荧光点点.txt
+#[source(path = "Usr/GameServer/Task/物品/荧光点点.txt", sha256 = "94ed9e4e8ba0b1f697e1b78462784dadb6276e2497b12215ca4a2dd91ff89946", bytes = 87, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("荧光点点") id "task\\物品\\荧光点点.txt" vpath "\\Task\\物品\\荧光点点.txt" {
+    @1 proc Main {
+        @2 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\010.txt")
+    } @4
+}

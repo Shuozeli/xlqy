@@ -1,0 +1,360 @@
+// Migrated from task\师徒\出师.txt
+#[source(path = "Usr/GameServer/Task/师徒/出师.txt", sha256 = "bfbb1713503d785b39077e503be174bd207d8a8585bf83d2184430b6f35ad8ee", bytes = 7698, encoding = "utf-8-sig")]
+script server "task\\师徒\\出师.txt" vpath "\\Task\\师徒\\出师.txt" {
+    @1 proc Main {
+        @3 DelTaskLog($出师)
+        @5 GetTaskValue("Day", "出师", $tmp)
+        @6 if ($tmp >= 5) {
+            @7 SendMsgToSpc("每天最多只能带5个徒弟出师")
+            @8 return
+        } @9
+        @11 GetTeamNum($Num)
+        @12 if ($Num != 2) {
+            @13 SendMsgToSpc("必须师徒2人组队")
+            @14 return
+        } @15
+        @17 GetPrentice($pre)
+        @18 CompString($pre, "", $pre)
+        @19 if ($pre == 0) {
+            @20 SendMsgToSpc("你还没有徒弟！")
+            @21 return
+        } @22
+        @24 ReleaseMaster($是否出师)
+        @25 if ($是否出师 == 0) {
+            @26 SendMsgToSpc("不符合出师条件")
+            @27 return
+        } @28
+        @30 AddTaskValue("Day", "出师", 1)
+        @32 GetTeamLevel($TL)
+        @33 GetClassLevel($l)
+        @34 GetTeamFame($TF)
+        @36 if ($TL < 40) {
+            @38 if ($l == 0) {
+                @40 if ($TF < 30) {
+                    @41 AddFirework(14)
+                    @42 AddExp(100000)
+                    @43 GiveGold(1000)
+                    @44 AddFame(1)
+                    @45 AddTeamExp(100000)
+                    @46 GiveTeamGold(1000)
+                    @47 AddTeamFame(1)
+                    @48 SendMsgToWorld("恭喜『%s』师徒各获得10万经验初级出师奖励")
+                    @49 MsgLog("师徒奖励", "获得10万出师奖励")
+                    @50 return
+                } @51
+                @52 if ($TF >= 30) {
+                    @53 AddFirework(14)
+                    @54 AddExp(200000)
+                    @55 GiveGold(1000)
+                    @56 AddFame(1)
+                    @57 AddTeamExp(200000)
+                    @58 GiveTeamGold(1000)
+                    @59 AddTeamFame(1)
+                    @60 SendMsgToWorld("恭喜『%s』师徒各获得20万经验初级双倍出师奖励")
+                    @61 MsgLog("师徒奖励", "获得20万出师奖励")
+                    @62 return
+                } @63
+                @64 return
+            } @65
+            @67 if ($l == 1) {
+                @68 if ($TF < 30) {
+                    @69 AddFirework(14)
+                    @70 AddExp(150000)
+                    @71 GiveGold(1000)
+                    @72 AddFame(1)
+                    @73 AddTeamExp(150000)
+                    @74 GiveTeamGold(1000)
+                    @75 AddTeamFame(1)
+                    @76 SendMsgToWorld("恭喜『%s』师徒各获得15万经验初级出师奖励")
+                    @77 MsgLog("师徒奖励", "获得15万出师奖励")
+                    @78 return
+                } @79
+                @80 if ($TF >= 30) {
+                    @81 AddFirework(14)
+                    @82 AddExp(300000)
+                    @83 GiveGold(1000)
+                    @84 AddFame(1)
+                    @85 AddTeamExp(300000)
+                    @86 GiveTeamGold(1000)
+                    @87 AddTeamFame(1)
+                    @88 SendMsgToWorld("恭喜『%s』师徒各获得30万经验初级双倍出师奖励")
+                    @89 MsgLog("师徒奖励", "获得30万出师奖励")
+                    @90 return
+                } @91
+                @92 return
+            } @93
+            @95 if ($l == 2) {
+                @96 if ($TF < 30) {
+                    @97 AddFirework(14)
+                    @98 AddExp(200000)
+                    @99 GiveGold(1000)
+                    @100 AddFame(1)
+                    @101 AddTeamExp(200000)
+                    @102 GiveTeamGold(1000)
+                    @103 AddTeamFame(1)
+                    @104 SendMsgToWorld("恭喜『%s』师徒各获得20万经验初级出师奖励")
+                    @105 MsgLog("师徒奖励", "获得20万出师奖励")
+                    @106 return
+                } @107
+                @108 if ($TF >= 30) {
+                    @109 AddFirework(14)
+                    @110 AddExp(400000)
+                    @111 GiveGold(1000)
+                    @112 AddFame(1)
+                    @113 AddTeamExp(400000)
+                    @114 GiveTeamGold(1000)
+                    @115 AddTeamFame(1)
+                    @116 SendMsgToWorld("恭喜『%s』师徒各获得40万经验初级双倍出师奖励")
+                    @117 MsgLog("师徒奖励", "获得40万出师奖励")
+                    @118 return
+                } @119
+                @120 return
+            } @121
+            @123 if ($l == 3) {
+                @124 if ($TF < 30) {
+                    @125 AddFirework(14)
+                    @126 AddExp(250000)
+                    @127 GiveGold(1000)
+                    @128 AddFame(1)
+                    @129 AddTeamExp(250000)
+                    @130 GiveTeamGold(1000)
+                    @131 AddTeamFame(1)
+                    @132 SendMsgToWorld("恭喜『%s』师徒各获得25万经验初级出师奖励")
+                    @133 MsgLog("师徒奖励", "获得25万出师奖励")
+                    @134 return
+                } @135
+                @136 if ($TF >= 30) {
+                    @137 AddFirework(14)
+                    @138 AddExp(500000)
+                    @139 GiveGold(1000)
+                    @140 AddFame(1)
+                    @141 AddTeamExp(500000)
+                    @142 GiveTeamGold(1000)
+                    @143 AddTeamFame(1)
+                    @144 SendMsgToWorld("恭喜『%s』师徒各获得50万经验初级双倍出师奖励")
+                    @145 MsgLog("师徒奖励", "获得50万出师奖励")
+                    @146 return
+                } @147
+                @148 return
+            } @149
+            @151 if ($l == 4) {
+                @152 if ($TF < 30) {
+                    @153 AddFirework(14)
+                    @154 AddExp(300000)
+                    @155 GiveGold(1000)
+                    @156 AddFame(1)
+                    @157 AddTeamExp(300000)
+                    @158 GiveTeamGold(1000)
+                    @159 AddTeamFame(1)
+                    @160 SendMsgToWorld("恭喜『%s』师徒各获得30万经验初级出师奖励")
+                    @161 MsgLog("师徒奖励", "获得30万出师奖励")
+                    @162 return
+                } @163
+                @164 if ($TF >= 30) {
+                    @165 AddFirework(14)
+                    @166 AddExp(600000)
+                    @167 GiveGold(1000)
+                    @168 AddFame(1)
+                    @169 AddTeamExp(600000)
+                    @170 GiveTeamGold(1000)
+                    @171 AddTeamFame(1)
+                    @172 SendMsgToWorld("恭喜『%s』师徒各获得60万经验初级双倍出师奖励")
+                    @173 MsgLog("师徒奖励", "获得60万出师奖励")
+                    @174 return
+                } @175
+                @176 return
+            } @177
+            @179 if ($l == 5) {
+                @180 if ($TF < 30) {
+                    @181 AddFirework(14)
+                    @182 AddExp(300000)
+                    @183 GiveGold(1000)
+                    @184 AddFame(1)
+                    @185 AddTeamExp(300000)
+                    @186 GiveTeamGold(1000)
+                    @187 AddTeamFame(1)
+                    @188 SendMsgToWorld("恭喜『%s』师徒各获得30万经验初级出师奖励")
+                    @189 MsgLog("师徒奖励", "获得30万出师奖励")
+                    @190 return
+                } @191
+                @192 if ($TF >= 30) {
+                    @193 AddFirework(14)
+                    @194 AddExp(600000)
+                    @195 GiveGold(1000)
+                    @196 AddFame(1)
+                    @197 AddTeamExp(600000)
+                    @198 GiveTeamGold(1000)
+                    @199 AddTeamFame(1)
+                    @200 SendMsgToWorld("恭喜『%s』师徒各获得60万经验初级双倍出师奖励")
+                    @201 MsgLog("师徒奖励", "获得60万出师奖励")
+                    @202 return
+                } @203
+                @204 return
+            } @205
+        } @207
+        @209 if ($TL >= 40) {
+            @211 if ($l == 0) {
+                @212 if ($TF < 30) {
+                    @213 AddFirework(14)
+                    @214 AddExp(300000)
+                    @215 GiveGold(1000)
+                    @216 AddFame(1)
+                    @217 AddTeamExp(300000)
+                    @218 GiveTeamGold(1000)
+                    @219 AddTeamFame(1)
+                    @220 SendMsgToWorld("恭喜『%s』师徒各获得30万经验高级出师奖励")
+                    @221 MsgLog("师徒奖励", "获得30万出师奖励")
+                    @222 return
+                } @223
+                @224 if ($TF >= 30) {
+                    @225 AddFirework(14)
+                    @226 AddExp(600000)
+                    @227 GiveGold(1000)
+                    @228 AddFame(1)
+                    @229 AddTeamExp(600000)
+                    @230 GiveTeamGold(1000)
+                    @231 AddTeamFame(1)
+                    @232 SendMsgToWorld("恭喜『%s』师徒各获得60万经验高级双倍出师奖励")
+                    @233 MsgLog("师徒奖励", "获得60万出师奖励")
+                    @234 return
+                } @235
+                @236 return
+            } @237
+            @239 if ($l == 1) {
+                @240 if ($TF < 30) {
+                    @241 AddFirework(14)
+                    @242 AddExp(400000)
+                    @243 GiveGold(1000)
+                    @244 AddFame(1)
+                    @245 AddTeamExp(400000)
+                    @246 GiveTeamGold(1000)
+                    @247 AddTeamFame(1)
+                    @248 SendMsgToWorld("恭喜『%s』师徒各获得40万经验高级出师奖励")
+                    @249 MsgLog("师徒奖励", "获得40万出师奖励")
+                    @250 return
+                } @251
+                @252 if ($TF >= 30) {
+                    @253 AddFirework(14)
+                    @254 AddExp(800000)
+                    @255 GiveGold(1000)
+                    @256 AddFame(1)
+                    @257 AddTeamExp(800000)
+                    @258 GiveTeamGold(1000)
+                    @259 AddTeamFame(1)
+                    @260 SendMsgToWorld("恭喜『%s』师徒各获得80万经验高级双倍出师奖励")
+                    @261 MsgLog("师徒奖励", "获得80万出师奖励")
+                    @262 return
+                } @263
+                @264 return
+            } @265
+            @267 if ($l == 2) {
+                @268 if ($TF < 30) {
+                    @269 AddFirework(14)
+                    @270 AddExp(500000)
+                    @271 GiveGold(1000)
+                    @272 AddFame(1)
+                    @273 AddTeamExp(500000)
+                    @274 GiveTeamGold(1000)
+                    @275 AddTeamFame(1)
+                    @276 SendMsgToWorld("恭喜『%s』师徒各获得50万经验高级出师奖励")
+                    @277 MsgLog("师徒奖励", "获得50万出师奖励")
+                    @278 return
+                } @279
+                @280 if ($TF >= 30) {
+                    @281 AddFirework(14)
+                    @282 AddExp(1000000)
+                    @283 GiveGold(1000)
+                    @284 AddFame(1)
+                    @285 AddTeamExp(1000000)
+                    @286 GiveTeamGold(1000)
+                    @287 AddTeamFame(1)
+                    @288 SendMsgToWorld("恭喜『%s』师徒各获得100万经验高级双倍出师奖励")
+                    @289 MsgLog("师徒奖励", "获得100万出师奖励")
+                    @290 return
+                } @291
+                @292 return
+            } @293
+            @295 if ($l == 3) {
+                @296 if ($TF < 30) {
+                    @297 AddFirework(14)
+                    @298 AddExp(550000)
+                    @299 GiveGold(1000)
+                    @300 AddFame(1)
+                    @301 AddTeamExp(550000)
+                    @302 GiveTeamGold(1000)
+                    @303 AddTeamFame(1)
+                    @304 SendMsgToWorld("恭喜『%s』师徒各获得55万经验高级出师奖励")
+                    @305 MsgLog("师徒奖励", "获得55万出师奖励")
+                    @306 return
+                } @307
+                @308 if ($TF >= 30) {
+                    @309 AddFirework(14)
+                    @310 AddExp(1100000)
+                    @311 GiveGold(1000)
+                    @312 AddFame(1)
+                    @313 AddTeamExp(1100000)
+                    @314 GiveTeamGold(1000)
+                    @315 AddTeamFame(1)
+                    @316 SendMsgToWorld("恭喜『%s』师徒各获得110万经验高级双倍出师奖励")
+                    @317 MsgLog("师徒奖励", "获得110万出师奖励")
+                    @318 return
+                } @319
+                @320 return
+            } @321
+            @323 if ($l == 4) {
+                @324 if ($TF < 30) {
+                    @325 AddFirework(14)
+                    @326 AddExp(600000)
+                    @327 GiveGold(1000)
+                    @328 AddFame(1)
+                    @329 AddTeamExp(600000)
+                    @330 GiveTeamGold(1000)
+                    @331 AddTeamFame(1)
+                    @332 SendMsgToWorld("恭喜『%s』师徒各获得60万经验高级出师奖励")
+                    @333 MsgLog("师徒奖励", "获得60万出师奖励")
+                    @334 return
+                } @335
+                @336 if ($TF >= 30) {
+                    @337 AddFirework(14)
+                    @338 AddExp(1200000)
+                    @339 GiveGold(1000)
+                    @340 AddFame(1)
+                    @341 AddTeamExp(1200000)
+                    @342 GiveTeamGold(1000)
+                    @343 AddTeamFame(1)
+                    @344 SendMsgToWorld("恭喜『%s』师徒各获得120万经验高级双倍出师奖励")
+                    @345 MsgLog("师徒奖励", "获得120万出师奖励")
+                    @346 return
+                } @347
+                @348 return
+            } @349
+            @351 if ($l == 5) {
+                @352 if ($TF < 30) {
+                    @353 AddFirework(14)
+                    @354 AddExp(600000)
+                    @355 GiveGold(1000)
+                    @356 AddFame(1)
+                    @357 AddTeamExp(600000)
+                    @358 GiveTeamGold(1000)
+                    @359 AddTeamFame(1)
+                    @360 SendMsgToWorld("恭喜『%s』师徒各获得60万经验高级出师奖励")
+                    @361 MsgLog("师徒奖励", "获得60万出师奖励")
+                    @362 return
+                } @363
+                @364 if ($TF >= 30) {
+                    @365 AddFirework(14)
+                    @366 AddExp(1200000)
+                    @367 GiveGold(1000)
+                    @368 AddFame(1)
+                    @369 AddTeamExp(1200000)
+                    @370 GiveTeamGold(1000)
+                    @371 AddTeamFame(1)
+                    @372 SendMsgToWorld("恭喜『%s』师徒各获得120万经验高级双倍出师奖励")
+                    @373 MsgLog("师徒奖励", "获得120万出师奖励")
+                    @374 return
+                } @375
+                @376 return
+            } @377
+        } @379
+    } @381
+}

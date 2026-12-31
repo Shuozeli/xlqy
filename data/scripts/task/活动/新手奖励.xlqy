@@ -1,0 +1,20 @@
+// Migrated from task\活动\新手奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/新手奖励.txt", sha256 = "5b660b71b151251e57a2089b2e849b8a487e00a96cb61451a9398aec0191204e", bytes = 373, encoding = "utf-8-sig")]
+script server "task\\活动\\新手奖励.txt" vpath "\\Task\\活动\\新手奖励.txt" {
+    @1 proc Main {
+        @3 GetClassLevel($cl)
+        @4 if ($cl != 0) {
+            @5 SendMsgToSpc("飞升玩家无法再次领取该奖励。")
+            @6 return
+        } @7
+        @8 GetTaskLog($新手奖励)
+        @9 if ($新手奖励 >= 1) {
+            @10 SendMsgToSpc("你已经领取过活动奖励了")
+            @11 return
+        } @12
+        @14 SetTaskLog($新手奖励, 1)
+        @15 SetItemDate(0)
+        @16 GiveItem("推广员大礼包", 1, 1)
+        @19 AddFirework(14)
+    } @21
+}

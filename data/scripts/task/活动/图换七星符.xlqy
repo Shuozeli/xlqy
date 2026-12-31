@@ -1,0 +1,14 @@
+// Migrated from task\活动\图换七星符.txt
+#[source(path = "Usr/GameServer/Task/活动/图换七星符.txt", sha256 = "53f76a9fee554137e68a9d370ec8c6f0dc4131d8b9659b2a23f9f239debdc0c3", bytes = 217, encoding = "utf-8-sig")]
+script server "task\\活动\\图换七星符.txt" vpath "\\Task\\活动\\图换七星符.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($图换七星符)
+        @3 GetItem("七宝神仙图", 1, $Xl)
+        @4 if ($Xl < 1) {
+            @5 SendMsgToSpc("您身上没有七宝神仙图")
+            @6 return
+        } @7
+        @8 TakeItem("七宝神仙图", 1)
+        @9 GiveItem("七星符", 1, 1)
+    } @10
+}

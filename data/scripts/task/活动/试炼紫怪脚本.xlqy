@@ -1,0 +1,101 @@
+// Migrated from task\活动\试炼紫怪脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/试炼紫怪脚本.txt", sha256 = "fae6ca905d783789fe3736bded4fbb215523f414072ca75fa9166d2b73a2c03a", bytes = 1954, encoding = "utf-8-sig")]
+script server "task\\活动\\试炼紫怪脚本.txt" vpath "\\Task\\活动\\试炼紫怪脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($试炼紫怪脚本)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 if ($守护兽 != 1) {
+            @8 return
+        } @9
+        @10 Random($R, 2)
+        @11 if ($R == 2) {
+            @12 call B
+        } @13
+        @14 CheckTime("20:00", "21:00", $zd)
+        @15 if ($zd == 1) {
+            @16 call C
+            @17 return
+        } @18
+        @19 CheckTime("12:00", "13:00", $zd)
+        @20 if ($zd == 1) {
+            @21 call C
+            @22 return
+        } @23
+        @24 GetTeamNum($rs)
+        @25 if ($rs >= 2) {
+            @26 MsgLog("试炼活动", "打败守护兽，获得20万经验20元神2声望1试炼石")
+            @27 SendMsgToWorld("恭喜『%s』打败守护兽，获得20万经验，队友获得4万经验")
+            @28 AddExp(160000)
+            @29 AddNumen(20)
+            @30 AddFame(2)
+            @31 AddExpToTeam(40000)
+            @32 SetItemFlag(1)
+            @33 SetItemDate(0)
+            @34 GiveItem("试炼石", 1, 1)
+            @35 return
+        } @36
+        @37 if ($rs <= 1) {
+            @38 MsgLog("试炼活动", "打败守护兽，获得10万经验20元神2声望1试炼石")
+            @39 SendMsgToWorld("恭喜『%s』打败守护兽，获得5万经验")
+            @40 AddExp(100000)
+            @41 AddNumen(20)
+            @42 AddFame(2)
+            @43 SetItemFlag(1)
+            @44 SetItemDate(0)
+            @45 GiveItem("试炼石", 1, 1)
+            @46 return
+        } @47
+    } @48
+    @50 proc B {
+        @51 Random($R, 4)
+        @52 if ($R == 1) {
+            @53 SetItemDate(0)
+            @54 GiveItem("金宝箱钥匙", 1, 1)
+            @55 return
+        } @56
+        @57 if ($R == 2) {
+            @58 SetItemDate(0)
+            @59 GiveItem("木宝箱钥匙", 1, 1)
+            @60 return
+        } @61
+        @62 if ($R == 3) {
+            @63 SetItemDate(0)
+            @64 GiveItem("水宝箱钥匙", 1, 1)
+            @65 return
+        } @66
+        @67 if ($R == 4) {
+            @68 SetItemDate(0)
+            @69 GiveItem("火宝箱钥匙", 1, 1)
+            @70 return
+        } @71
+    } @72
+    @74 proc C {
+        @75 GetTeamNum($rs)
+        @76 if ($rs >= 2) {
+            @77 MsgLog("试炼活动", "打败守护兽，获得40万经验20元神2声望1试炼石")
+            @78 SendMsgToWorld("恭喜『%s』打败守护兽，获得40万经验，队友获得8万经验")
+            @79 AddExp(320000)
+            @80 AddNumen(20)
+            @81 AddFame(2)
+            @82 AddExpToTeam(80000)
+            @83 SetItemFlag(1)
+            @84 SetItemDate(0)
+            @85 GiveItem("试炼石", 1, 1)
+            @86 return
+        } @87
+        @88 if ($rs <= 1) {
+            @89 MsgLog("试炼活动", "打败守护兽，获得20万经验20元神2声望1试炼石")
+            @90 SendMsgToWorld("恭喜『%s』打败守护兽，获得10万经验")
+            @91 AddExp(200000)
+            @92 AddNumen(20)
+            @93 AddFame(2)
+            @94 SetItemFlag(1)
+            @95 SetItemDate(0)
+            @96 GiveItem("试炼石", 1, 1)
+            @97 return
+        } @98
+    } @99
+}

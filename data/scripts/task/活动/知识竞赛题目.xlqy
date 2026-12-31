@@ -1,0 +1,24 @@
+// Migrated from task\活动\知识竞赛题目.txt
+#[source(path = "Usr/GameServer/Task/活动/知识竞赛题目.txt", sha256 = "746a8b4fcde4e319a97526f7d92fff9e68f1e8fea9c79610442b026aaca3c38d", bytes = 562, encoding = "utf-8-sig")]
+script server "task\\活动\\知识竞赛题目.txt" vpath "\\Task\\活动\\知识竞赛题目.txt" {
+    @1 proc Main {
+        @4 GetQuestNum($N)
+        @7 if ($N == 0) {
+            @8 GetTaskValue("Day", "知识竞赛", $D)
+            @9 if ($D >= 2) {
+                @10 SendMsgToSpc("每天最多只能参加2次知识竞赛活动")
+                @11 return
+            } @12
+            @13 AddTaskValue("Day", "知识竞赛", 1)
+            @14 SetRightNum(0)
+            @15 SetQuestGame(1)
+        } @16
+        @19 if ($N >= 40) {
+            @20 SendMsgToSpc("你已经回答完40道题目，请按结束按钮领取奖励")
+            @21 return
+        } @22
+        @25 SendQuestion()
+        @28 AddQuestNum(1)
+        @31 SetSpcTime(20)
+    } @33
+}

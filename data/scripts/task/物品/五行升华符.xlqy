@@ -1,0 +1,28 @@
+// Migrated from task\物品\五行升华符.txt
+#[source(path = "Usr/GameServer/Task/物品/五行升华符.txt", sha256 = "a50ac2c042d628f2be537dc6b006b1c8213e79a9e4fe7bba59c120bde5768587", bytes = 466, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("五行升华符") id "task\\物品\\五行升华符.txt" vpath "\\Task\\物品\\五行升华符.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一个宠物。")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K != 8) {
+            @12 SendMsgToSpc("生活技能栏中的物品不能升华。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetItemClass($C)
+        @18 if ($C >= 3) {
+            @19 SendMsgToSpc("生活技能栏中的宠物不能再升华。")
+            @20 UseItem(0)
+            @21 return
+        } @22
+        @24 AddItemClass(1)
+        @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @26 UseItem(1)
+    } @27
+}

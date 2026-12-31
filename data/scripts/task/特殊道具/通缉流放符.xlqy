@@ -1,0 +1,20 @@
+// Migrated from task\特殊道具\通缉流放符.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/通缉流放符.txt", sha256 = "d05c9302f9b613f17ff54baa1ba0f1c600ebebe9cd714dc4780b8c75c888e650", bytes = 347, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("通缉流放符") id "task\\特殊道具\\通缉流放符.txt" vpath "\\Task\\特殊道具\\通缉流放符.txt" {
+    @1 proc Main {
+        @2 GetItem("通缉流放符", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("没有通缉流放符")
+            @5 return
+        } @6
+        @7 GetRedPlayer($Name, $Num)
+        @8 if ($Num == 0) {
+            @9 SendMsgToSpc("所通缉的人物不在线,或者PK值不足20。")
+            @10 return
+        } @11
+        @12 TakeItem("通缉流放符", 1)
+        @13 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @14 PrisonRedPlayer($Name)
+    } @15
+}

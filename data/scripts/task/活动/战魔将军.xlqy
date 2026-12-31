@@ -1,0 +1,29 @@
+// Migrated from task\活动\战魔将军.txt
+#[source(path = "Usr/GameServer/Task/活动/战魔将军.txt", sha256 = "7d17c501ccdef681a810d1476f4f8c1fbe5d2696bf5cb7b89db408b56876ebb3", bytes = 783, encoding = "utf-8-sig")]
+script server "task\\活动\\战魔将军.txt" vpath "\\Task\\活动\\战魔将军.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week < 5) {
+            @5 SendMsgToSpc("活动时间还没开始或已经结束")
+            @6 return
+        } @7
+        @9 CheckTime("22:00", "23:00", $TS)
+        @10 if ($TS == 0) {
+            @11 SendMsgToSpc("活动时间还没开始或已经结束")
+            @12 return
+        } @13
+        @15 if ($战魔将军 == 1) {
+            @16 DelTaskLog($战魔将军)
+            @17 GiveItem("元神丹", 1, 1)
+            @18 MsgLog("帮战活动", "打败战魔将军，获得一颗元神丹")
+            @19 SendMsgToWorld("恭喜『%s』打败战魔将军,获得一颗元神丹")
+            @20 GetSpcGroup($P)
+            @21 if ($P == 1) {
+                @22 MsgLog("帮战活动", "打败战魔将军，获得60级帮派比武胜利")
+                @23 SendMsgToWorld("恭喜『%s』获得60级帮派比武的胜利，帮派成员每人获得一份帮派获胜礼包")
+                @24 SetItemDate(0)
+                @25 AddItemToGroup("\\比武场.map", "帮派获胜礼包")
+            } @26
+        } @27
+    } @28
+}

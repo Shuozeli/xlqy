@@ -1,0 +1,70 @@
+// Migrated from task\主线任务\妙善的奖励2.txt
+#[source(path = "Usr/GameServer/Task/主线任务/妙善的奖励2.txt", sha256 = "37662767d69d97b793c845694622724b2a07260a40f353bdea9db15cf4896369", bytes = 1181, encoding = "utf-8-sig")]
+script server "task\\主线任务\\妙善的奖励2.txt" vpath "\\Task\\主线任务\\妙善的奖励2.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("妙善", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有妙善")
+            @5 return
+        } @6
+        @7 GetTaskLog($天香毛囊)
+        @8 GetTaskLog($断龙之石)
+        @9 GetTaskLog($采集仙芝)
+        @10 GetTaskLog($十方之墓)
+        @11 if ($十方之墓 != 1) {
+            @12 return
+        } @13
+        @14 GetItem("封印的元神", 1, $封印的元神)
+        @15 if ($封印的元神 < 1) {
+            @16 return
+        } @17
+        @18 if ($天香毛囊 != 1) {
+            @19 return
+        } @20
+        @21 if ($断龙之石 != 2) {
+            @22 return
+        } @23
+        @24 if ($采集仙芝 != 2) {
+            @25 return
+        } @26
+        @27 GiveGold(2400)
+        @28 AddExp(2400000)
+        @29 AddNumen(2400)
+        @30 AddFame(10)
+        @31 call A
+        @32 SetTaskLog($十方之墓, 2)
+        @33 SetTaskVar($十方之墓, 3)
+        @34 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @35
+    @37 proc A {
+        @38 GetProfession($职业)
+        @39 GetSex($S)
+        @40 if ($职业 == 0) {
+            @41 if ($S == 0) {
+                @42 GiveTaskItem("战神之靴", 2, 4, 7360513, 1)
+            } @43
+            @45 if ($S == 1) {
+                @46 GiveTaskItem("流云映月靴", 2, 4, 7360513, 1)
+            } @47
+            @48 return
+        } @49
+        @51 if ($职业 == 1) {
+            @52 if ($S == 0) {
+                @53 GiveTaskItem("噬魂靴", 2, 4, 7360520, 1)
+            } @54
+            @56 if ($S == 1) {
+                @57 GiveTaskItem("青芒鳞靴", 2, 4, 7360520, 1)
+            } @58
+            @59 return
+        } @60
+        @62 if ($职业 == 2) {
+            @63 if ($S == 0) {
+                @64 GiveTaskItem("追风靴", 2, 4, 7360516, 1)
+            } @65
+            @67 if ($S == 1) {
+                @68 GiveTaskItem("朝霞映日靴", 2, 4, 7360516, 1)
+            } @69
+            @70 return
+        } @71
+    } @73
+}

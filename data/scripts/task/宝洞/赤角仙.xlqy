@@ -1,0 +1,33 @@
+// Migrated from task\宝洞\赤角仙.txt
+#[source(path = "Usr/GameServer/Task/宝洞/赤角仙.txt", sha256 = "c6933ab5817779cb150c119b576e4eed09abc011dabb71ccb01cebc488b65d1a", bytes = 776, encoding = "utf-8-sig")]
+script server "task\\宝洞\\赤角仙.txt" vpath "\\Task\\宝洞\\赤角仙.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 0) {
+            @5 CheckTime("20:00", "22:00", $TS)
+            @6 if ($TS == 0) {
+                @7 SendMsgToSpc("活动没有开始或已经结束。")
+                @8 return
+            } @9
+        } @10
+        @12 if ($赤角仙 == 1) {
+            @13 DelTaskLog($赤角仙)
+            @14 SetItemFlag(1)
+            @15 GiveItem("70级仙器碎片", 1, 1)
+            @16 GiveItem("补天神石", 1, 1)
+            @17 MsgLog("仙器活动", "打败赤角仙，获得一块70级仙器碎片")
+            @18 SendMsgToWorld("恭喜『%s』打败赤角仙，获得一块70级仙器碎片")
+            @19 GetTeamNum($rs)
+            @20 if ($rs >= 2) {
+                @21 SendMsgToWorld("恭喜『%s』打败赤角仙，获得10万经验，队友每人获得10万经验")
+                @22 AddExpToTeam(100000)
+                @23 return
+            } @24
+            @25 if ($rs <= 1) {
+                @26 SendMsgToWorld("恭喜『%s』打败赤角仙，获得10万经验奖励。")
+                @27 AddExp(100000)
+                @28 return
+            } @29
+        } @30
+    } @31
+}

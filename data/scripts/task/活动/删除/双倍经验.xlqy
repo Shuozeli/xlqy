@@ -1,0 +1,65 @@
+// Migrated from task\活动\删除\双倍经验.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/双倍经验.txt", sha256 = "dec1e9b67145d758a24b1b3791e790f0e7eae056ba22293738591396cdb456ac", bytes = 944, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\双倍经验.txt" vpath "\\Task\\活动\\删除\\双倍经验.txt" {
+    @1 proc Main {
+        @3 SendMsgToSpc("双倍经验活动已经结束")
+        @4 return
+        @6 GetFlagTime(0, $time)
+        @7 if ($time != 0) {
+            @8 SendMsgToSpc("双倍经验模式尚未结束")
+            @9 return
+        } @10
+        @12 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @13 GetLevel($L)
+        @14 if ($L <= 10) {
+            @15 SetFlagTime(0, 3600)
+            @16 return
+        } @17
+        @19 GetGold($G)
+        @21 if ($L <= 20) {
+            @22 if ($G < 200) {
+                @23 SendMsgToSpc("金钱不够.")
+                @24 return
+            } @25
+            @26 SetFlagTime(0, 3600)
+            @27 TakeGold(100)
+            @28 return
+        } @29
+        @31 if ($L <= 30) {
+            @32 if ($G < 200) {
+                @33 SendMsgToSpc("金钱不够.")
+                @34 return
+            } @35
+            @36 SetFlagTime(0, 3600)
+            @37 TakeGold(200)
+            @38 return
+        } @39
+        @41 if ($L <= 40) {
+            @42 if ($G < 400) {
+                @43 SendMsgToSpc("金钱不够.")
+                @44 return
+            } @45
+            @46 SetFlagTime(0, 3600)
+            @47 TakeGold(400)
+            @48 return
+        } @49
+        @51 if ($L <= 50) {
+            @52 if ($G < 800) {
+                @53 SendMsgToSpc("金钱不够.")
+                @54 return
+            } @55
+            @56 SetFlagTime(0, 3600)
+            @57 TakeGold(800)
+            @58 return
+        } @59
+        @61 if ($L < 60) {
+            @62 if ($G < 1600) {
+                @63 SendMsgToSpc("金钱不够.")
+                @64 return
+            } @65
+            @66 SetFlagTime(0, 3600)
+            @67 TakeGold(1600)
+            @68 return
+        } @69
+    } @70
+}

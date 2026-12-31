@@ -1,0 +1,20 @@
+// Migrated from task\活动\古木精.txt
+#[source(path = "Usr/GameServer/Task/活动/古木精.TXT", sha256 = "93f92c532f268d3127074b90d6d11efa7f14c4eaaf93db2dd11783f522678ca8", bytes = 256, encoding = "utf-8-sig")]
+script server "task\\活动\\古木精.txt" vpath "\\Task\\活动\\古木精.TXT" {
+    @1 proc Main {
+        @2 GetTaskLog($幽冥界再袭)
+        @3 if ($幽冥界再袭 == 42) {
+            @4 if ($古木精 == 1) {
+                @5 Random($R, 4)
+                @6 if ($R == 2) {
+                    @7 DelTaskLog($古木精)
+                    @8 GiveItem("木原石碎片", 1)
+                    @9 SetTaskLog($幽冥界再袭, 47)
+                    @10 return
+                } @11
+                @12 return
+            } @13
+            @14 return
+        } @15
+    } @16
+}

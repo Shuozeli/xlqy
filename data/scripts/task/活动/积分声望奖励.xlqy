@@ -1,0 +1,14 @@
+// Migrated from task\活动\积分声望奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/积分声望奖励.txt", sha256 = "32da3f27b530eb9e289beaf38db1bcefb5b4593cbf55a66eac651c4ee5b6f94d", bytes = 176, encoding = "utf-8-sig")]
+script server "task\\活动\\积分声望奖励.txt" vpath "\\Task\\活动\\积分声望奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($积分声望奖励)
+        @3 GetPoint($tmp)
+        @4 if ($tmp < 1000) {
+            @5 SendMsgToSpc("您的积分不足1000点")
+            @6 return
+        } @7
+        @8 AddPoint(-1000)
+        @9 AddFame(1)
+    } @10
+}

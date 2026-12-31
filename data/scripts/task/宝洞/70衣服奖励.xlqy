@@ -1,0 +1,43 @@
+// Migrated from task\宝洞\70衣服奖励.txt
+#[source(path = "Usr/GameServer/Task/宝洞/70衣服奖励.txt", sha256 = "33fe7e9cdf2ead418f585e1493feeb7986d6ea439ab4152b2f16debaec8111c2", bytes = 853, encoding = "utf-8-sig")]
+script server "task\\宝洞\\70衣服奖励.txt" vpath "\\Task\\宝洞\\70衣服奖励.txt" {
+    @1 proc Main {
+        @2 GetItem("70级神器碎片", 18, $sqsp)
+        @3 if ($sqsp < 18) {
+            @4 return
+        } @5
+        @6 MsgLog("神器活动", "用18个70级神器碎片合成了1个70级神器衣服")
+        @7 SendMsgToWorld("恭喜『%s』用18个70级神器碎片合成了1个70级神器衣服。")
+        @8 TakeItem("70级神器碎片", 18)
+        @9 DelTaskLog($70衣服奖励)
+        @10 GetProfession($职业)
+        @11 GetSex($S)
+        @12 if ($职业 == 0) {
+            @13 if ($S == 0) {
+                @14 GiveTaskItem("破军宝铠", 4, 1, 7688479, 1)
+            } @15
+            @17 if ($S == 1) {
+                @18 GiveTaskItem("广寒仙甲", 4, 1, 7688479, 1)
+            } @19
+            @20 return
+        } @21
+        @23 if ($职业 == 1) {
+            @24 if ($S == 0) {
+                @25 GiveTaskItem("紫微帝袍", 4, 1, 7688479, 1)
+            } @26
+            @28 if ($S == 1) {
+                @29 GiveTaskItem("昆仑战裙", 4, 1, 7688479, 1)
+            } @30
+            @31 return
+        } @32
+        @34 if ($职业 == 2) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("灵宝道袍", 4, 1, 7688479, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("仙娥宝衣", 4, 1, 7688479, 1)
+            } @41
+            @42 return
+        } @43
+    } @44
+}

@@ -1,0 +1,16 @@
+// Migrated from task\物品\休书.txt
+#[source(path = "Usr/GameServer/Task/物品/休书.txt", sha256 = "d0490da859e60cf0ac752f1504e6c69e8e388b5523f0b329611a28c29bd6012c", bytes = 199, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("休书") id "task\\物品\\休书.txt" vpath "\\Task\\物品\\休书.txt" {
+    @1 proc Main {
+        @2 GetMarry($M)
+        @3 if ($M == 0) {
+            @4 SendMsgToSpc("你还没有结婚,不必使用休书")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 FreeMarry()
+        @9 UseItem(1)
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

@@ -1,0 +1,32 @@
+// Migrated from task\师徒\解除师徒.txt
+#[source(path = "Usr/GameServer/Task/师徒/解除师徒.txt", sha256 = "e1a71c71d7d6f0d3833d22202b28e0c7d8a9240681fddba80d7e30a044e33dac", bytes = 480, encoding = "utf-8-sig")]
+script server "task\\师徒\\解除师徒.txt" vpath "\\Task\\师徒\\解除师徒.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @5 GetPrentice($pre)
+        @6 CompString($pre, "", $pre)
+        @7 if ($pre != 0) {
+            @8 GetGold($G)
+            @9 if ($G < 1000) {
+                @10 SendMsgToSpc("你的金钱不足")
+                @11 return
+            } @12
+            @13 TakeGold(1000)
+            @14 KickPrentice()
+            @15 return
+        } @16
+        @18 GetMaster($mas)
+        @19 CompString($mas, "", $mas)
+        @20 if ($mas != 0) {
+            @21 GetGold($G)
+            @22 if ($G < 1000) {
+                @23 SendMsgToSpc("你的金钱不足")
+                @24 return
+            } @25
+            @26 TakeGold(1000)
+            @27 KickMaster()
+            @28 return
+        } @29
+        @31 SendMsgToSpc("你没有师徒关系")
+    } @33
+}

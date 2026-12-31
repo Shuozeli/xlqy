@@ -1,0 +1,20 @@
+// Migrated from task\活动\删除\庆典出怪.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/庆典出怪.txt", sha256 = "71b486a8514beb432eee963a858d55924962b966c5643ba18eb515f1adefb6c0", bytes = 372, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\庆典出怪.txt" vpath "\\Task\\活动\\删除\\庆典出怪.txt" {
+    @1 proc Main {
+        @2 SendMsgToSpc("活动已经结束")
+        @3 return
+        @4 GetNpcNum("周年庆典使者", $lxy)
+        @5 if ($lxy < 1) {
+            @6 SendMsgToSpc("您身边没有周年庆典使者")
+            @7 return
+        } @8
+        @9 CheckDate("2013-07-01", "2099-12-31", $week)
+        @10 if ($week != 1) {
+            @11 SendMsgToSpc("活动尚未开始或已经结束")
+            @12 return
+        } @13
+        @14 RandomNpcPos("周年庆典使者")
+        @15 AddNpc("偷礼物的小妖")
+    } @16
+}

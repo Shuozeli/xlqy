@@ -1,0 +1,56 @@
+// Migrated from task\主线任务\他乡故知.txt
+#[source(path = "Usr/GameServer/Task/主线任务/他乡故知.txt", sha256 = "6b2d82d319e699a41f3ef4cd2ef6d931de41d0905304164f8e5c4591931dfc5f", bytes = 930, encoding = "utf-8-sig")]
+script server "task\\主线任务\\他乡故知.txt" vpath "\\Task\\主线任务\\他乡故知.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 1) {
+            @4 return
+        } @5
+        @6 GetTaskLog($他乡故知)
+        @7 if ($他乡故知 == 0) {
+            @8 DeleteNpc("夜叉")
+            @9 DeleteNpc("夜叉")
+            @10 DeleteNpc("夜叉")
+            @11 DeleteNpc("夜叉")
+            @12 AddNpc("夜叉")
+            @13 AddNpc("夜叉")
+            @14 AddNpc("夜叉")
+            @15 AddNpc("夜叉")
+            @16 SetTaskVar($他乡故知, 1)
+            @17 SetTaskLog($他乡故知, 1)
+            @18 return
+        } @19
+        @20 if ($他乡故知 == 1) {
+            @21 GetKillNum($夜叉)
+            @22 if ($夜叉 < 4) {
+                @23 return
+            } @24
+            @25 DeleteNpc("刀隼")
+            @26 DeleteNpc("刀隼")
+            @27 DeleteNpc("九尾狐")
+            @28 AddNpc("刀隼")
+            @29 AddNpc("刀隼")
+            @30 AddNpc("九尾狐")
+            @31 SetTaskVar($他乡故知, 2)
+            @32 SetTaskLog($他乡故知, 2)
+            @33 return
+        } @34
+        @35 if ($他乡故知 == 2) {
+            @36 GetKillNum($刀隼)
+            @37 GetKillNum($九尾狐)
+            @38 if ($九尾狐 < 1) {
+                @39 return
+            } @40
+            @41 if ($刀隼 < 2) {
+                @42 return
+            } @43
+            @44 DelKillNpc("夜叉")
+            @45 DelKillNpc("九尾狐")
+            @46 DelKillNpc("刀隼")
+            @47 SetTaskVar($他乡故知, 3)
+            @48 SetTaskLog($他乡故知, 3)
+            @49 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @50 return
+        } @51
+    } @52
+}

@@ -1,0 +1,26 @@
+// Migrated from task\活动\恶灵出怪.txt
+#[source(path = "Usr/GameServer/Task/活动/恶灵出怪.txt", sha256 = "67a516f49caa9cb0f2067a7f28b5f0af429640acbf3e95e1eb9b8eece1e2cd5a", bytes = 440, encoding = "utf-8-sig")]
+script server "task\\活动\\恶灵出怪.txt" vpath "\\Task\\活动\\恶灵出怪.txt" {
+    @1 proc Main {
+        @4 GetNpcNum("凶徒", $xt)
+        @5 if ($xt < 1) {
+            @6 return
+        } @7
+        @9 GetTaskLog($妖祸人间)
+        @11 if ($妖祸人间 == 1) {
+            @13 DeleteNpc("恶灵")
+            @14 AddNpc("恶灵")
+            @15 return
+        } @16
+        @17 if ($妖祸人间 == 2) {
+            @19 DeleteNpc("恶灵")
+            @20 AddNpc("恶灵")
+            @21 return
+        } @22
+        @23 if ($妖祸人间 == 3) {
+            @25 DeleteNpc("恶灵")
+            @26 AddNpc("恶灵")
+            @27 return
+        } @28
+    } @29
+}

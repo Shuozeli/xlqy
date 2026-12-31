@@ -1,0 +1,75 @@
+// Migrated from task\活动\元旦怪人放怪.txt
+#[source(path = "Usr/GameServer/Task/活动/元旦怪人放怪.txt", sha256 = "dda935b90c778770264821516d49f2309d7908346a19885f6c1f7f6a0db59c5a", bytes = 1461, encoding = "utf-8-sig")]
+script server "task\\活动\\元旦怪人放怪.txt" vpath "\\Task\\活动\\元旦怪人放怪.txt" {
+    @1 proc Main {
+        @3 CheckTime("14:00", "15:00", $T)
+        @4 if ($T != 1) {
+            @6 CheckTime("15:00", "16:00", $T)
+            @7 if ($T != 1) {
+                @8 SendMsgToSpc("未在活动时间内,无法进行活动")
+                @9 return
+            } @10
+        } @12
+        @13 GetNpcNum("杭州城怪人", $tmp)
+        @14 if ($tmp < 1) {
+            @15 return
+        } @16
+        @18 HideNpc("杭州城怪人")
+        @20 GetClassLevel($Cl)
+        @21 if ($Cl == 0) {
+            @23 Random($R, 10)
+            @24 if ($R == 1) {
+                @25 AddNpc("鬼王近卫头目")
+                @26 return
+            } @27
+            @29 Random($R, 5)
+            @30 if ($R == 1) {
+                @31 AddNpc("鬼王近卫精锐")
+                @32 return
+            } @33
+            @34 AddNpc("鬼王近卫")
+            @36 return
+        } @37
+        @39 if ($妖王数目 < 10) {
+            @41 Random($R, 30)
+            @42 if ($R == 1) {
+                @43 AddNpc("异域修罗分身")
+                @44 CountTempVar($妖王数目, 1)
+                @46 SendMsgToWorld("%s发现了异域修罗的分身，大家快来帮忙啊！")
+                @47 return
+            } @48
+            @50 Random($R, 30)
+            @51 if ($R == 1) {
+                @52 CountTempVar($妖王数目, 1)
+                @53 AddNpc("幽冥鬼王的分身")
+                @54 SendMsgToWorld("%s发现了幽冥鬼王的分身的分身，大家快来帮忙啊！")
+                @55 return
+            } @56
+            @58 Random($R, 30)
+            @59 if ($R == 1) {
+                @60 CountTempVar($妖王数目, 1)
+                @61 AddNpc("万年树妖分身")
+                @62 SendMsgToWorld("%s发现了万年树妖分身，大家快来帮忙啊！")
+                @63 return
+            } @64
+            @66 Random($R, 30)
+            @67 if ($R == 1) {
+                @68 CountTempVar($妖王数目, 1)
+                @69 AddNpc("赤角仙分身")
+                @70 SendMsgToWorld("%s发现了赤角仙分身，大家快来帮忙啊！")
+                @71 return
+            } @72
+        } @73
+        @75 Random($R, 10)
+        @76 if ($R == 1) {
+            @77 AddNpc("鬼王近卫头目")
+            @78 return
+        } @79
+        @81 Random($R, 5)
+        @82 if ($R == 1) {
+            @83 AddNpc("鬼王近卫精锐")
+            @84 return
+        } @85
+        @86 AddNpc("鬼王近卫")
+    } @87
+}

@@ -1,0 +1,71 @@
+// Migrated from task\杭州城\启缘使者的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/启缘使者的奖励.txt", sha256 = "f254579aad7963493abbe2fa9fb5c4e56e682d4f0cabeff9d7d1f697e0e2dd74", bytes = 1425, encoding = "utf-8-sig")]
+script server "task\\杭州城\\启缘使者的奖励.txt" vpath "\\Task\\杭州城\\启缘使者的奖励.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 36) {
+            @5 SendMsgToSpc("等级不够无法完成")
+            @6 return
+        } @7
+        @9 GetTaskLog($【八仙】八仙元神)
+        @10 if ($【八仙】八仙元神 > 0) {
+            @11 SendMsgToSpc("该任务已经完成")
+            @12 return
+        } @13
+        @15 GetItem("铁拐李元神", 1, $tmp)
+        @16 if ($tmp < 1) {
+            @17 return
+        } @18
+        @20 GetItem("汉钟离元神", 1, $tmp)
+        @21 if ($tmp < 1) {
+            @22 return
+        } @23
+        @25 GetItem("张果老元神", 1, $tmp)
+        @26 if ($tmp < 1) {
+            @27 return
+        } @28
+        @30 GetItem("吕洞宾元神", 1, $tmp)
+        @31 if ($tmp < 1) {
+            @32 return
+        } @33
+        @35 GetItem("何仙姑元神", 1, $tmp)
+        @36 if ($tmp < 1) {
+            @37 return
+        } @38
+        @40 GetItem("蓝采和元神", 1, $tmp)
+        @41 if ($tmp < 1) {
+            @42 return
+        } @43
+        @45 GetItem("韩湘子元神", 1, $tmp)
+        @46 if ($tmp < 1) {
+            @47 return
+        } @48
+        @50 GetItem("曹国舅元神", 1, $tmp)
+        @51 if ($tmp < 1) {
+            @52 return
+        } @53
+        @55 TakeItem("铁拐李元神", 1)
+        @56 TakeItem("汉钟离元神", 1)
+        @57 TakeItem("张果老元神", 1)
+        @58 TakeItem("吕洞宾元神", 1)
+        @59 TakeItem("何仙姑元神", 1)
+        @60 TakeItem("蓝采和元神", 1)
+        @61 TakeItem("韩湘子元神", 1)
+        @62 TakeItem("曹国舅元神", 1)
+        @64 GiveGold(3000)
+        @65 AddExp(233400)
+        @66 AddFame(10)
+        @68 GetSex($S)
+        @69 if ($S == 0) {
+            @70 GiveTaskItem("启缘之戒", 2, 0, 7340045)
+        } @71
+        @72 if ($S == 1) {
+            @73 GiveTaskItem("缘启之戒", 2, 0, 7340045)
+        } @74
+        @76 SetTaskLog($【八仙】八仙元神, 1)
+        @77 SetTaskVar($八仙元神, 2)
+        @78 SendMsgToWorld("恭喜『%s』完成【八仙元神】任务。")
+        @79 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @80 DelKillNpc("钟兴")
+    } @82
+}

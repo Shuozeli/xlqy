@@ -1,0 +1,12 @@
+// Migrated from task\主线任务\河东母狮.txt
+#[source(path = "Usr/GameServer/Task/主线任务/河东母狮.txt", sha256 = "21c1573dcb70926a88e9f3f162eeb6d7f139fd011d8aa374fa853bcfc028d5d6", bytes = 141, encoding = "utf-8-sig")]
+script server "task\\主线任务\\河东母狮.txt" vpath "\\Task\\主线任务\\河东母狮.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($河东母狮)
+        @3 if ($河东母狮 == 0) {
+            @4 SetTaskVar($河东母狮, 3)
+            @5 SetTaskLog($河东母狮, 1)
+            @6 return
+        } @7
+    } @8
+}

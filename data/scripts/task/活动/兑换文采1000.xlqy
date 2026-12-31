@@ -1,0 +1,45 @@
+// Migrated from task\活动\兑换文采1000.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换文采1000.txt", sha256 = "81acc6a7f3843acf41a1da139437709ec73cc72dff84bb8ca8cc0386711dbf0d", bytes = 914, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换文采1000.txt" vpath "\\Task\\活动\\兑换文采1000.txt" {
+    @1 proc Main {
+        @3 DelTaskLog($兑换文采1000)
+        @4 GetQuestPoint($tmp)
+        @5 if ($tmp < 1000) {
+            @6 SendMsgToSpc("您身上的文采不足1000点")
+            @7 return
+        } @8
+        @10 AddQuestPoint(-1000)
+        @11 SendMsgToWorld("恭喜『%s』用1000点文采兑换得奖励")
+        @12 GetClassLevel($L)
+        @13 if ($L == 0) {
+            @14 MsgLog("文采兑换", "1000点文采兑换100万经验5万元神")
+            @15 AddExp(1000000)
+            @16 AddNumen(50000)
+            @17 return
+        } @18
+        @19 if ($L == 1) {
+            @20 MsgLog("文采兑换", "1000点文采兑换200万经验5万元神")
+            @21 AddExp(2000000)
+            @22 AddNumen(50000)
+            @23 return
+        } @24
+        @25 if ($L == 2) {
+            @26 AddExp(3000000)
+            @27 AddNumen(50000)
+            @28 MsgLog("文采兑换", "1000点文采兑换300万经验5万元神")
+            @29 return
+        } @30
+        @31 if ($L == 3) {
+            @32 AddExp(4000000)
+            @33 AddNumen(50000)
+            @34 MsgLog("文采兑换", "1000点文采兑换400万经验5万元神")
+            @35 return
+        } @36
+        @37 if ($L >= 4) {
+            @38 AddExp(5000000)
+            @39 AddNumen(50000)
+            @40 MsgLog("文采兑换", "1000点文采兑换500万经验5万元神")
+            @41 return
+        } @42
+    } @44
+}

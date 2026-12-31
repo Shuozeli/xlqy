@@ -1,0 +1,108 @@
+// Migrated from task\活动\斑纹猛虎死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/斑纹猛虎死亡脚本.txt", sha256 = "2e5cfe4ef14b8af63fcf6f5cc542e45d8e270b2ba92e621d361d7cd7d24e3ef0", bytes = 3305, encoding = "utf-8-sig")]
+script server "task\\活动\\斑纹猛虎死亡脚本.txt" vpath "\\Task\\活动\\斑纹猛虎死亡脚本.txt" {
+    @1 proc Main {
+        @4 if ($斑纹猛虎 == 1) {
+            @5 DelTaskLog($斑纹猛虎死亡脚本)
+            @6 GetTeamNum($rs)
+            @8 if ($rs >= 2) {
+                @9 GetClassLevel($cl)
+                @10 if ($cl == 0) {
+                    @11 MsgLog("重阳活动", "打败斑纹猛虎，获得10万经验奖励")
+                    @12 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得10万经验，队友每人获得2万经验")
+                    @13 AddExp(80000)
+                    @14 AddNumen(200)
+                    @15 AddExpToTeam(20000)
+                    @16 return
+                } @17
+                @18 if ($cl == 1) {
+                    @19 MsgLog("重阳活动", "打败斑纹猛虎，获得15万经验奖励")
+                    @20 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得15万经验，队友每人获得3万经验")
+                    @21 AddExp(120000)
+                    @22 AddNumen(400)
+                    @23 AddExpToTeam(30000)
+                    @24 return
+                } @25
+                @26 if ($cl == 2) {
+                    @27 MsgLog("重阳活动", "打败斑纹猛虎，获得20万经验奖励")
+                    @28 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得20万经验，队友每人获得4万经验")
+                    @29 AddExp(160000)
+                    @30 AddNumen(600)
+                    @31 AddExpToTeam(40000)
+                    @32 return
+                } @33
+                @34 if ($cl == 3) {
+                    @35 MsgLog("重阳活动", "打败斑纹猛虎，获得30万经验奖励")
+                    @36 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得30万经验，队友每人获得6万经验")
+                    @37 AddExp(240000)
+                    @38 AddNumen(800)
+                    @39 AddExpToTeam(60000)
+                    @40 return
+                } @41
+                @42 if ($cl == 4) {
+                    @43 MsgLog("重阳活动", "打败斑纹猛虎，获得40万经验奖励")
+                    @44 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得40万经验，队友每人获得6万经验")
+                    @45 AddExp(320000)
+                    @46 AddNumen(1000)
+                    @47 AddExpToTeam(80000)
+                    @48 return
+                } @49
+                @50 if ($cl == 5) {
+                    @51 MsgLog("重阳活动", "打败斑纹猛虎，获得50万经验奖励")
+                    @52 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得50万经验，队友每人获得6万经验")
+                    @53 AddExp(400000)
+                    @54 AddNumen(1200)
+                    @55 AddExpToTeam(100000)
+                    @56 return
+                } @57
+                @60 return
+            } @61
+            @63 if ($rs <= 1) {
+                @64 GetClassLevel($cl)
+                @65 if ($cl == 0) {
+                    @66 MsgLog("重阳活动", "打败斑纹猛虎，获得10万经验奖励")
+                    @67 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得10万经验，200元神")
+                    @68 AddExp(100000)
+                    @69 AddNumen(200)
+                    @70 return
+                } @71
+                @72 if ($cl == 1) {
+                    @73 MsgLog("重阳活动", "打败斑纹猛虎，获得15万经验奖励")
+                    @74 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得15万经验，400元神")
+                    @75 AddExp(150000)
+                    @76 AddNumen(400)
+                    @77 return
+                } @78
+                @79 if ($cl == 2) {
+                    @80 MsgLog("重阳活动", "打败斑纹猛虎，获得20万经验奖励")
+                    @81 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得20万经验，600元神")
+                    @82 AddExp(200000)
+                    @83 AddNumen(600)
+                    @84 return
+                } @85
+                @86 if ($cl == 3) {
+                    @87 MsgLog("重阳活动", "打败斑纹猛虎，获得30万经验奖励")
+                    @88 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得30万经验，800元神")
+                    @89 AddExp(300000)
+                    @90 AddNumen(800)
+                    @91 return
+                } @92
+                @93 if ($cl == 4) {
+                    @94 MsgLog("重阳活动", "打败斑纹猛虎，获得40万经验奖励")
+                    @95 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得40万经验，1000元神")
+                    @96 AddExp(400000)
+                    @97 AddNumen(1000)
+                    @98 return
+                } @99
+                @100 if ($cl == 5) {
+                    @101 MsgLog("重阳活动", "打败斑纹猛虎，获得50万经验奖励")
+                    @102 SendMsgToWorld("恭喜『%s』打败斑纹猛虎，获得50万经验，1200元神")
+                    @103 AddExp(500000)
+                    @104 AddNumen(1200)
+                    @105 return
+                } @106
+                @107 return
+            } @108
+        } @109
+    } @111
+}

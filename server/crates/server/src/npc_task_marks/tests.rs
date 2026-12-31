@@ -248,3 +248,11 @@ fn watch_pushes_once_per_input_change() {
     assert!(unchanged.is_none());
     assert!(levelled.is_some());
 }
+
+#[test]
+fn scripts_fbs_npc_task_marks_match_legacy_json_exactly() {
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let from_fbs = MarkCatalogue::load(&data).expect("load marks from scripts.fbs");
+    let from_json = MarkCatalogue::load_from_json(&data).expect("load marks from legacy json");
+    assert_eq!(from_fbs, from_json);
+}

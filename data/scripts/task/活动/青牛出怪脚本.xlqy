@@ -1,0 +1,67 @@
+// Migrated from task\活动\青牛出怪脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/青牛出怪脚本.txt", sha256 = "d50720e13f0bc2af2ed6061b8ea4e4a393e569894e862dc471f02b477f4c2864", bytes = 1084, encoding = "utf-8-sig")]
+script server "task\\活动\\青牛出怪脚本.txt" vpath "\\Task\\活动\\青牛出怪脚本.txt" {
+    @1 proc Main {
+        @3 GetTaskValue("Day", "实力大考验", $tmp)
+        @4 if ($tmp == 1) {
+            @5 SendMsgToSpc("您今天的考验已经结束了，请明天再来参加考验")
+            @6 return
+        } @7
+        @9 CheckTime("16:00", "22:30", $D)
+        @10 if ($D != 1) {
+            @11 SendMsgToSpc("今天的考验时间还没有到")
+            @12 return
+        } @13
+        @14 GetNpcNum("青牛", $tmp)
+        @15 if ($tmp < 1) {
+            @16 SendMsgToSpc("您的身边没有青牛")
+            @17 return
+        } @18
+        @19 GetClassLevel($Cl)
+        @21 if ($Cl == 0) {
+            @22 GetNpcNum("石牛精", $tmp)
+            @23 if ($tmp >= 1) {
+                @24 return
+            } @25
+            @26 RandomNpcPos("青牛")
+            @27 AddNpc("石牛精")
+            @28 return
+        } @29
+        @31 if ($Cl == 1) {
+            @32 GetNpcNum("铁牛精", $tmp)
+            @33 if ($tmp >= 1) {
+                @34 return
+            } @35
+            @36 RandomNpcPos("青牛")
+            @37 AddNpc("铁牛精")
+            @38 return
+        } @39
+        @41 if ($Cl == 2) {
+            @42 GetNpcNum("铜牛精", $tmp)
+            @43 if ($tmp >= 1) {
+                @44 return
+            } @45
+            @46 RandomNpcPos("青牛")
+            @47 AddNpc("铜牛精")
+            @48 return
+        } @49
+        @51 if ($Cl == 3) {
+            @52 GetNpcNum("银牛精", $tmp)
+            @53 if ($tmp >= 1) {
+                @54 return
+            } @55
+            @56 RandomNpcPos("青牛")
+            @57 AddNpc("银牛精")
+            @58 return
+        } @59
+        @61 if ($Cl >= 4) {
+            @62 GetNpcNum("金牛精", $tmp)
+            @63 if ($tmp >= 1) {
+                @64 return
+            } @65
+            @66 RandomNpcPos("青牛")
+            @67 AddNpc("金牛精")
+            @68 return
+        } @69
+    } @71
+}

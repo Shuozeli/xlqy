@@ -1,0 +1,15 @@
+// Migrated from task\特殊道具\通灵召唤符.txt
+#[source(path = "Usr/GameServer/Task/特殊道具/通灵召唤符.txt", sha256 = "3299e18dcdcdaa7c8348a648fa40ffce1eea10852efe4f4e7ffb1f25f5c1e92a", bytes = 217, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("通灵召唤符") id "task\\特殊道具\\通灵召唤符.txt" vpath "\\Task\\特殊道具\\通灵召唤符.txt" {
+    @1 proc Main {
+        @2 GetItem("通灵召唤符", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("没有通灵召唤符")
+            @5 return
+        } @6
+        @7 TakeItem("通灵召唤符", 1)
+        @8 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @9 RecallPlayer($Name)
+    } @10
+}

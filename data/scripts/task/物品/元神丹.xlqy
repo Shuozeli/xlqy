@@ -1,0 +1,9 @@
+// Migrated from task\物品\元神丹.txt
+#[source(path = "Usr/GameServer/Task/物品/元神丹.txt", sha256 = "b08d27b00a7c5418b2b9aefd9532c8f323724dea81ff71053980cb6962ea57d3", bytes = 78, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("元神丹") id "task\\物品\\元神丹.txt" vpath "\\Task\\物品\\元神丹.txt" {
+    @1 proc Main {
+        @2 AddNumen(10000)
+        @3 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @4
+}

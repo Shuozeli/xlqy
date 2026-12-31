@@ -1,0 +1,14 @@
+// Migrated from task\活动\回收七宝神仙图10.txt
+#[source(path = "Usr/GameServer/Task/活动/回收七宝神仙图10.txt", sha256 = "6541e29913cdf62239c2051d8c96abc7f356c05d76c9bf9e72a114325d536575", bytes = 235, encoding = "utf-8-sig")]
+script server "task\\活动\\回收七宝神仙图10.txt" vpath "\\Task\\活动\\回收七宝神仙图10.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($回收七宝神仙图10)
+        @3 GetItem("七宝神仙图", 10, $qb)
+        @4 if ($qb < 10) {
+            @5 SendMsgToSpc("您的物品栏内的七宝神仙图不足10张")
+            @6 return
+        } @7
+        @8 TakeItem("七宝神仙图", 10)
+        @9 GiveGold(100000)
+    } @10
+}

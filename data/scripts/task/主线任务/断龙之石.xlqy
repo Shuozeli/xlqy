@@ -1,0 +1,32 @@
+// Migrated from task\主线任务\断龙之石.txt
+#[source(path = "Usr/GameServer/Task/主线任务/断龙之石.txt", sha256 = "f0c2f7047027cc9b29204dc7227dc7f3a489e789874bcb4c23529894760f3a72", bytes = 554, encoding = "utf-8-sig")]
+script server "task\\主线任务\\断龙之石.txt" vpath "\\Task\\主线任务\\断龙之石.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("赵老爵爷", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有赵老爵爷")
+            @5 return
+        } @6
+        @7 GetTaskLog($慈航普渡)
+        @8 if ($慈航普渡 != 2) {
+            @9 return
+        } @10
+        @11 GetTaskLog($断龙之石)
+        @12 if ($断龙之石 == 0) {
+            @13 SetTaskLog($断龙之石, 1)
+            @14 SetTaskVar($断龙之石, 1)
+            @15 return
+        } @16
+        @17 if ($断龙之石 == 1) {
+            @18 GetItem("断龙石", 1, $断龙石)
+            @19 if ($断龙石 < 1) {
+                @20 return
+            } @21
+            @22 TakeItem("断龙石", 1)
+            @23 SetTaskLog($断龙之石, 2)
+            @24 SetTaskVar($断龙之石, 2)
+            @25 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @26 return
+        } @27
+    } @28
+}

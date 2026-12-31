@@ -1,0 +1,7 @@
+// Migrated from task\情侣任务\测给戒指.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/测给戒指.txt", sha256 = "36934e7e919eec30643dbd882061608ef8c183c3217cb88670d58f1cba555fc0", bytes = 55, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\测给戒指.txt" vpath "\\Task\\情侣任务\\测给戒指.txt" {
+    @1 proc Main {
+        @2 GiveTaskItem("奇缘", 3, 4, 32507775)
+    } @3
+}

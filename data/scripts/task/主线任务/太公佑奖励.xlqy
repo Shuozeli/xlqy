@@ -1,0 +1,61 @@
+// Migrated from task\主线任务\太公佑奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/太公佑奖励.txt", sha256 = "51b261e2f666e877442886582222234a88c7d311272afc824975b92c61a7ccf8", bytes = 1013, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\主线任务\\太公佑奖励.txt" vpath "\\Task\\主线任务\\太公佑奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 return
+        } @10
+        @11 GetSex($Sex)
+        @12 if ($Sex == 0) {
+            @15 GetTaskLog($青炔火玉)
+            @16 if ($青炔火玉 == 0) {
+                @17 AddTeamLog($青炔火玉)
+                @18 SetTaskVar($青炔火玉, 1)
+                @19 SetTaskLog($青炔火玉, 1)
+                @20 return
+            } @21
+            @23 GetTaskLog($青炔火玉)
+            @24 if ($青炔火玉 == 1) {
+                @25 GetItem("葛根", 5, $tmp)
+                @26 GetItem("黄柏", 5, $amp)
+                @27 if ($tmp < 5) {
+                    @28 return
+                } @29
+                @30 if ($amp < 5) {
+                    @31 return
+                } @32
+                @34 TakeItem("葛根", 5)
+                @35 TakeItem("黄柏", 5)
+                @36 SetTaskVar($青炔火玉, 2)
+                @37 SetTaskLog($青炔火玉, 2)
+                @38 return
+            } @39
+            @40 return
+        } @41
+        @43 if ($Sex == 1) {
+            @44 GetTaskVar($青炔火玉)
+            @45 if ($青炔火玉 < 2) {
+                @46 SendMsgToSpc("你上一个任务还没有完成！")
+                @47 return
+            } @48
+            @49 GetTeamTaskVar($青炔火玉)
+            @50 if ($青炔火玉 < 2) {
+                @51 SendMsgToSpc("你朋友上一个任务还没有完成！")
+                @52 return
+            } @53
+            @54 SetTeamVar($青炔火玉, 3)
+            @55 SetTaskVar($青炔火玉, 3)
+            @56 SetTeamLog($青炔火玉, 3)
+            @57 SetTaskLog($青炔火玉, 3)
+            @58 return
+        } @59
+        @60 return
+        @61 end_if
+    } @62
+}

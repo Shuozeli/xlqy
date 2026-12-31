@@ -1,0 +1,78 @@
+// Migrated from task\活动\万邪岭死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/万邪岭死亡脚本.txt", sha256 = "34b39f62e039fe107c9fac7b381dc60a1782934a9dee68eac6e7538be2ba3181", bytes = 1071, encoding = "utf-8-sig")]
+script server "task\\活动\\万邪岭死亡脚本.txt" vpath "\\Task\\活动\\万邪岭死亡脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($万邪岭死亡脚本)
+        @5 if ($幽冥孤魂 == 1) {
+            @6 call JSb
+            @7 return
+        } @8
+        @10 if ($噬灵魔魂 == 1) {
+            @11 call JSb
+            @12 return
+        } @13
+        @15 if ($幽冥厉鬼 == 1) {
+            @16 call JSb
+            @17 return
+        } @18
+        @20 if ($幽冥赤影 == 1) {
+            @21 call JSb
+            @22 return
+        } @23
+        @25 if ($幽冥光虎 == 1) {
+            @26 call JSb
+            @27 return
+        } @28
+        @31 if ($骷髅王 == 1) {
+            @32 call JSl
+            @33 return
+        } @34
+        @36 if ($红衣魅影 == 1) {
+            @37 call JSl
+            @38 return
+        } @39
+        @42 if ($红衣魅影 == 1) {
+            @43 call JSlg
+            @44 return
+        } @45
+        @48 if ($邪战将 == 1) {
+            @49 call JSz
+            @50 return
+        } @51
+        @53 if ($幽冥守将 == 1) {
+            @54 call JSz
+            @55 return
+        } @56
+    } @58
+    @60 proc JSb {
+        @61 CheckTime("20:00", "22:00", $T)
+        @62 if ($T == 1) {
+            @63 AddNumen(4)
+            @64 AddExp(8000)
+        } @65
+    } @66
+    @68 proc JSl {
+        @69 CheckTime("20:00", "22:00", $T)
+        @70 if ($T == 1) {
+            @71 AddNumen(4)
+            @72 AddExp(80000)
+            @73 AddExpToTeam(10000)
+        } @74
+    } @76
+    @78 proc JSlg {
+        @79 CheckTime("20:00", "22:00", $T)
+        @80 if ($T == 1) {
+            @81 AddNumen(4)
+            @82 AddExp(200000)
+            @83 AddExpToTeam(10000)
+        } @84
+    } @86
+    @88 proc JSz {
+        @89 CheckTime("20:00", "22:00", $T)
+        @90 if ($T == 1) {
+            @91 AddNumen(4)
+            @92 AddExp(400000)
+            @93 AddExpToTeam(10000)
+        } @94
+    } @95
+}

@@ -1,0 +1,20 @@
+// Migrated from task\活动\赤蜈蚣.txt
+#[source(path = "Usr/GameServer/Task/活动/赤蜈蚣.txt", sha256 = "abf67ce0550b15d1eb7666d3ea5f93a0ed67a0a4834697d7377c37437cbdfa5d", bytes = 258, encoding = "utf-8-sig")]
+script server "task\\活动\\赤蜈蚣.txt" vpath "\\Task\\活动\\赤蜈蚣.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($幽冥界再袭)
+        @3 if ($幽冥界再袭 == 44) {
+            @4 if ($赤蜈蚣 == 1) {
+                @5 Random($R, 4)
+                @6 if ($R == 2) {
+                    @7 DelTaskLog($赤蜈蚣)
+                    @8 GiveItem("火原石碎片", 1, 1)
+                    @9 SetTaskLog($幽冥界再袭, 49)
+                    @10 return
+                } @11
+                @12 return
+            } @13
+            @14 return
+        } @15
+    } @16
+}

@@ -1,0 +1,24 @@
+// Migrated from task\活动\兑换动物变身符.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换动物变身符.txt", sha256 = "4a9160a75212080112290c8b27efaf784892ce9af0bb7d7a2fab5687b7ee41bb", bytes = 383, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换动物变身符.txt" vpath "\\Task\\活动\\兑换动物变身符.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($兑换动物变身符)
+        @3 GetNpcNum("元道长", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("周围没有元道长")
+            @6 return
+        } @7
+        @8 GetLevel()
+        @9 GetLevel($L)
+        @10 if ($L < 20) {
+            @11 SendMsgToSpc("你的等级不够20级。")
+            @12 return
+        } @13
+        @14 GetItem("仙侣结", 10, $仙侣结)
+        @15 if ($仙侣结 < 10) {
+            @16 return
+        } @17
+        @18 TakeItem("仙侣结", 10)
+        @19 GiveItem("动物变身符", 10, 1)
+    } @20
+}

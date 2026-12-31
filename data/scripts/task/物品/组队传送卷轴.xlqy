@@ -1,0 +1,10 @@
+// Migrated from task\物品\组队传送卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/组队传送卷轴.txt", sha256 = "f8b960bb9ce091ae4c679f17ede380aa4ef9aab839bf2ef6ea1a743d84c4d405", bytes = 94, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("组队传送卷轴") id "task\\物品\\组队传送卷轴.txt" vpath "\\Task\\物品\\组队传送卷轴.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 GotoTeamHead()
+        @4 UseItem(0)
+    } @5
+}

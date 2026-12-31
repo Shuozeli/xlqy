@@ -1,0 +1,212 @@
+// Migrated from task\活动\删除\五子闯天关\五子闯天关奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/五子闯天关/五子闯天关奖励.txt", sha256 = "85091aaa03307879651ebabc5c58e2ce99970cd414a506a920306ec91ab69257", bytes = 5890, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\五子闯天关\\五子闯天关奖励.txt" vpath "\\Task\\活动\\删除\\五子闯天关\\五子闯天关奖励.txt" {
+    @1 proc Main {
+        @4 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @5 if ($Dt == 0) {
+            @6 SendMsgToSpc("活动尚未开始或已经结束")
+            @7 return
+        } @8
+        @10 GetTaskLog($闯关时间)
+        @11 DayOfWeek($week)
+        @12 if ($week == 6) {
+            @15 CheckTime("9:00", "11:00", $zd)
+            @16 if ($zd == 1) {
+                @17 if ($闯关时间 != 1) {
+                    @18 if ($闯关时间 == 0) {
+                        @19 SetTaskLog($闯关时间, 1)
+                        @20 call TGJL
+                        @21 return
+                    } @22
+                    @23 SetTaskLog($闯关时间, 1)
+                    @24 DeleTaskLog($五子闯天关)
+                    @25 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @26 return
+                } @27
+                @28 call TGJL
+                @29 return
+            } @30
+            @31 CheckTime("15:00", "17:00", $zd)
+            @32 if ($zd == 1) {
+                @33 if ($闯关时间 != 2) {
+                    @34 if ($闯关时间 == 0) {
+                        @35 SetTaskLog($闯关时间, 2)
+                        @36 call TGJL
+                        @37 return
+                    } @38
+                    @39 SetTaskLog($闯关时间, 2)
+                    @40 DeleTaskLog($五子闯天关)
+                    @41 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @42 return
+                } @43
+                @44 call TGJL
+                @45 return
+            } @46
+            @47 SendMsgToSpc("活动尚未开始或已经结束")
+            @48 return
+        } @49
+        @50 if ($week == 7) {
+            @51 CheckTime("9:00", "11:00", $zd)
+            @52 if ($zd == 1) {
+                @53 if ($闯关时间 != 3) {
+                    @54 if ($闯关时间 == 0) {
+                        @55 SetTaskLog($闯关时间, 3)
+                        @56 call TGJL
+                        @57 return
+                    } @58
+                    @59 SetTaskLog($闯关时间, 3)
+                    @60 DeleTaskLog($五子闯天关)
+                    @61 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @62 return
+                } @63
+                @64 call TGJL
+                @65 return
+            } @66
+            @68 CheckTime("15:00", "17:00", $zd)
+            @69 if ($zd == 1) {
+                @70 if ($闯关时间 != 4) {
+                    @71 if ($闯关时间 == 0) {
+                        @72 SetTaskLog($闯关时间, 4)
+                        @73 call TGJL
+                        @74 return
+                    } @75
+                    @76 SetTaskLog($闯关时间, 4)
+                    @77 DeleTaskLog($五子闯天关)
+                    @78 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @79 return
+                } @80
+                @81 call TGJL
+                @82 return
+            } @83
+            @85 SendMsgToSpc("活动尚未开始或已经结束")
+            @86 return
+        } @87
+        @88 SendMsgToSpc("活动尚未开始或已经结束")
+    } @90
+    @92 proc TGJL {
+        @93 GetTaskLog($五子闯天关)
+        @94 if ($五子闯天关 == 0) {
+            @95 GetItem("参赛卷", 1, $csj)
+            @96 if ($csj >= 1) {
+                @97 SetTaskLog($五子闯天关, 1)
+                @98 return
+            } @99
+            @100 GiveItem("参赛卷", 1)
+            @101 SetTaskLog($五子闯天关, 1)
+            @102 return
+        } @103
+        @104 if ($五子闯天关 == 221) {
+            @105 GetItem("参赛卷", 1, $csj)
+            @106 if ($csj < 1) {
+                @107 SendMsgToSpc("你没有参赛卷！")
+                @108 return
+            } @109
+            @110 TakeItem("参赛卷", 1)
+            @111 DelTaskLog($五子闯天关奖励)
+            @112 DeleTaskLog($五子闯天关)
+            @113 if ($五子闯关 < 5) {
+                @114 if ($五子闯关 == 0) {
+                    @115 let $五子闯关 = 1
+                    @116 MsgLog("五子闯天关", "前五名50万经验500元神5000金钱1个粽子")
+                    @117 SendMsgToWorld("恭喜『%s』前五名完成五子闯天关活动，获得50万经验500元神5000金钱1个粽子")
+                    @118 AddExp(500000)
+                    @119 AddNumen(500)
+                    @120 GiveGold(5000)
+                    @121 SetItemDate(3)
+                    @122 GiveItem("粽子", 1)
+                    @123 return
+                } @124
+                @125 if ($五子闯关 == 1) {
+                    @126 let $五子闯关 = 2
+                    @127 MsgLog("五子闯天关", "前五名50万经验500元神5000金钱1个粽子")
+                    @128 SendMsgToWorld("恭喜『%s』前五名完成五子闯天关活动，获得50万经验500元神5000金钱1个粽子")
+                    @129 AddExp(500000)
+                    @130 AddNumen(500)
+                    @131 GiveGold(5000)
+                    @132 SetItemDate(3)
+                    @133 GiveItem("粽子", 1)
+                    @134 return
+                } @135
+                @136 if ($五子闯关 == 2) {
+                    @137 let $五子闯关 = 3
+                    @138 MsgLog("五子闯天关", "前五名50万经验500元神5000金钱1个粽子")
+                    @139 SendMsgToWorld("恭喜『%s』前五名完成五子闯天关活动，获得50万经验500元神5000金钱1个粽子")
+                    @140 AddExp(500000)
+                    @141 AddNumen(500)
+                    @142 GiveGold(5000)
+                    @143 SetItemDate(3)
+                    @144 GiveItem("粽子", 1)
+                    @145 return
+                } @146
+                @147 if ($五子闯关 == 3) {
+                    @148 let $五子闯关 = 4
+                    @149 MsgLog("五子闯天关", "前五名50万经验500元神5000金钱1个粽子")
+                    @150 SendMsgToWorld("恭喜『%s』前五名完成五子闯天关活动，获得50万经验500元神5000金钱1个粽子")
+                    @151 AddExp(500000)
+                    @152 AddNumen(500)
+                    @153 GiveGold(5000)
+                    @154 SetItemDate(3)
+                    @155 GiveItem("粽子", 1)
+                    @156 return
+                } @157
+                @158 if ($五子闯关 == 4) {
+                    @159 let $五子闯关 = 5
+                    @160 MsgLog("五子闯天关", "前五名50万经验500元神5000金钱1个粽子")
+                    @161 SendMsgToWorld("恭喜『%s』前五名完成五子闯天关活动，获得50万经验500元神5000金钱1个粽子")
+                    @162 AddExp(500000)
+                    @163 AddNumen(500)
+                    @164 GiveGold(5000)
+                    @165 SetItemDate(3)
+                    @166 GiveItem("粽子", 1)
+                    @167 return
+                } @168
+                @169 return
+            } @170
+            @171 if ($五子闯关 >= 5) {
+                @172 GetClassLevel($cl)
+                @173 if ($cl == 0) {
+                    @174 MsgLog("五子闯天关", "2万经验50元神500金钱1个粽子")
+                    @175 SendMsgToWorld("恭喜『%s』完成五子闯天关活动，获得2万经验50元神500金钱1个粽子")
+                    @176 AddExp(20000)
+                    @177 AddNumen(50)
+                    @178 GiveGold(500)
+                    @179 SetItemDate(3)
+                    @180 GiveItem("粽子", 1)
+                    @181 return
+                } @182
+                @183 if ($cl == 1) {
+                    @184 MsgLog("五子闯天关", "3万经验80元神800金钱1个粽子")
+                    @185 SendMsgToWorld("恭喜『%s』完成五子闯天关活动，获得3万经验80元神800金钱1个粽子")
+                    @186 AddExp(30000)
+                    @187 AddNumen(80)
+                    @188 GiveGold(800)
+                    @189 SetItemDate(3)
+                    @190 GiveItem("粽子", 1)
+                    @191 return
+                } @192
+                @193 if ($cl == 2) {
+                    @194 MsgLog("五子闯天关", "5万经验100元神1000金钱1个粽子")
+                    @195 SendMsgToWorld("恭喜『%s』完成五子闯天关活动，获得5万经验100元神1000金钱1个粽子")
+                    @196 AddExp(50000)
+                    @197 AddNumen(100)
+                    @198 GiveGold(1000)
+                    @199 SetItemDate(3)
+                    @200 GiveItem("粽子", 1)
+                    @201 return
+                } @202
+                @203 if ($cl == 3) {
+                    @204 MsgLog("五子闯天关", "8万经验200元神2000金钱1个粽子")
+                    @205 SendMsgToWorld("恭喜『%s』完成五子闯天关活动，获得8万经验200元神2000金钱1个粽子")
+                    @206 AddExp(80000)
+                    @207 AddNumen(200)
+                    @208 GiveGold(2000)
+                    @209 SetItemDate(3)
+                    @210 GiveItem("粽子", 1)
+                    @211 return
+                } @212
+                @213 return
+            } @214
+            @215 return
+        } @216
+    } @218
+}

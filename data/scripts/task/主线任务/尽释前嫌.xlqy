@@ -1,0 +1,47 @@
+// Migrated from task\主线任务\尽释前嫌.txt
+#[source(path = "Usr/GameServer/Task/主线任务/尽释前嫌.txt", sha256 = "ce64394bd8fdbe8f125763b8144dceda118f4fd9747fa18bd06e8520aab6c46d", bytes = 888, encoding = "utf-8-sig")]
+script server "task\\主线任务\\尽释前嫌.txt" vpath "\\Task\\主线任务\\尽释前嫌.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($尽释前嫌)
+        @5 if ($尽释前嫌 == 0) {
+            @6 GetItem("武陵图略", 1, $tmp)
+            @7 if ($tmp < 1) {
+                @8 return
+            } @9
+            @10 TakeItem("武陵图略", 1)
+            @11 GiveItem("千金元侯散", 1)
+            @12 SetTaskLog($尽释前嫌, 1)
+            @13 SetTaskVar($尽释前嫌, 2)
+            @14 return
+        } @15
+        @17 if ($尽释前嫌 == 1) {
+            @18 GetItem("千金元侯散", 1, $tmp)
+            @19 if ($tmp < 1) {
+                @20 return
+            } @21
+            @22 SetKillNum($尸刀鬼魅, 0)
+            @23 SetTaskLog($尽释前嫌, 2)
+            @24 SetTaskVar($尽释前嫌, 3)
+            @25 DeleteNpc("尸刀鬼魅")
+            @26 AddPosNpc("尸刀鬼魅", 1060, 568)
+            @27 return
+        } @28
+        @30 if ($尽释前嫌 == 2) {
+            @31 GetKillNum($尸刀鬼魅)
+            @32 if ($尸刀鬼魅 < 1) {
+                @33 DeleteNpc("尸刀鬼魅")
+                @34 AddPosNpc("尸刀鬼魅", 1060, 568)
+                @35 return
+            } @36
+            @38 AddExp(290000)
+            @39 AddFame(10)
+            @40 AddNumen(5200)
+            @41 GiveGold(5200)
+            @42 TakeItem("千金元侯散", 1)
+            @43 SetTaskVar($尽释前嫌, 4)
+            @44 SetTaskLog($尽释前嫌, 3)
+            @45 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @46 return
+        } @47
+    } @48
+}

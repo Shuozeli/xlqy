@@ -1,0 +1,19 @@
+// Migrated from task\活动\野山羊死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/野山羊死亡脚本.txt", sha256 = "5f50c46d9d7e7f3333fde949012cefe304304200283a741c1c78534893e1dec9", bytes = 279, encoding = "utf-8-sig")]
+script server "task\\活动\\野山羊死亡脚本.txt" vpath "\\Task\\活动\\野山羊死亡脚本.txt" {
+    @1 proc Main {
+        @4 if ($野山羊 == 1) {
+            @6 GetTaskLog($缘助有情人)
+            @7 if ($缘助有情人 == 2) {
+                @8 GetItem("翠玉镯", 1, $jy)
+                @9 if ($jy < 1) {
+                    @10 GiveItem("翠玉镯", 1)
+                    @11 return
+                } @12
+                @13 SendMsgToSpc("您已获得任务所需翠玉镯。")
+                @14 return
+            } @15
+            @17 return
+        } @18
+    } @20
+}

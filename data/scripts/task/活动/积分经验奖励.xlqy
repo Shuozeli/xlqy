@@ -1,0 +1,14 @@
+// Migrated from task\活动\积分经验奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/积分经验奖励.txt", sha256 = "7f73a80795d8baa8ab94852887a2b6c749375d2e21c8b8fb428acc5b54e87cc8", bytes = 180, encoding = "utf-8-sig")]
+script server "task\\活动\\积分经验奖励.txt" vpath "\\Task\\活动\\积分经验奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($积分经验奖励)
+        @3 GetPoint($tmp)
+        @4 if ($tmp < 1000) {
+            @5 SendMsgToSpc("您的积分不足1000点")
+            @6 return
+        } @7
+        @8 AddPoint(-1000)
+        @9 AddExp(100000)
+    } @10
+}

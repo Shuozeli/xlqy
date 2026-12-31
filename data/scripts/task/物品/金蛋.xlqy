@@ -1,0 +1,404 @@
+// Migrated from task\物品\金蛋.txt
+#[source(path = "Usr/GameServer/Task/物品/金蛋.txt", sha256 = "2659466a260b3b960ee6e3118852688a97a49dbe92d87bdecdb081bf99d216b1", bytes = 10475, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("金蛋") id "task\\物品\\金蛋.txt" vpath "\\Task\\物品\\金蛋.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 GetClassLevel($Cl)
+        @5 UseItem(1)
+        @7 if ($Cl == 0) {
+            @8 AddNumen(10)
+            @9 AddExp(1000)
+            @10 call jyg
+            @11 return
+        } @12
+        @13 if ($Cl == 1) {
+            @14 AddNumen(20)
+            @15 AddExp(2000)
+            @16 call jyg
+            @17 return
+        } @18
+        @19 if ($Cl == 2) {
+            @20 AddNumen(50)
+            @21 AddExp(3000)
+            @22 call jyg
+            @23 return
+        } @24
+        @25 if ($Cl == 3) {
+            @26 AddNumen(80)
+            @27 AddExp(4000)
+            @28 call jyg
+            @29 return
+        } @30
+        @31 if ($Cl == 4) {
+            @32 AddNumen(100)
+            @33 AddExp(5000)
+            @34 call jyg
+            @35 return
+        } @36
+        @37 if ($Cl == 5) {
+            @38 AddNumen(120)
+            @39 AddExp(6000)
+            @40 call jyg
+            @41 return
+        } @42
+    } @44
+    @46 proc jyg {
+        @47 SetItemDate(0)
+        @49 if ($神器装备 == 1) {
+            @50 Random($R, 60)
+            @51 if ($R == 10) {
+                @52 let $神器装备 = 0
+                @54 GetProfession($职业)
+                @55 GetSex($S)
+                @57 Random($R, 2)
+                @58 if ($R == 1) {
+                    @59 if ($职业 == 0) {
+                        @60 if ($S == 0) {
+                            @61 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @62 GiveTaskItem("龙斩宝刀", 4, 0, 32995199, 1)
+                            @63 MsgLog("砸金蛋", "神器龙斩宝刀")
+                        } @64
+                        @65 if ($S == 1) {
+                            @66 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @67 GiveTaskItem("紫霞玄天刀", 4, 0, 32995199, 1)
+                            @68 MsgLog("砸金蛋", "神器紫霞玄天刀")
+                        } @69
+                    } @70
+                    @71 if ($职业 == 1) {
+                        @72 if ($S == 0) {
+                            @73 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @74 GiveTaskItem("灭世杖", 4, 0, 32995199, 1)
+                            @75 MsgLog("砸金蛋", "神器灭世杖")
+                        } @76
+                        @77 if ($S == 1) {
+                            @78 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @79 GiveTaskItem("妖冥杖", 4, 0, 32995199, 1)
+                            @80 MsgLog("砸金蛋", "神器妖冥杖")
+                        } @81
+                    } @82
+                    @83 if ($职业 == 2) {
+                        @84 if ($S == 0) {
+                            @85 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @86 GiveTaskItem("天煞魔剑", 4, 0, 32995199, 1)
+                            @87 MsgLog("砸金蛋", "神器天煞魔剑")
+                        } @88
+                        @89 if ($S == 1) {
+                            @90 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @91 GiveTaskItem("琉光剑", 4, 0, 32995199, 1)
+                            @92 MsgLog("砸金蛋", "神器琉光剑")
+                        } @93
+                    } @94
+                } @95
+                @97 if ($R == 2) {
+                    @98 if ($职业 == 0) {
+                        @99 if ($S == 0) {
+                            @100 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @101 GiveTaskItem("金丝龙纹甲", 4, 0, 32995199, 1)
+                            @102 MsgLog("砸金蛋", "神器金丝龙纹甲")
+                        } @103
+                        @104 if ($S == 1) {
+                            @105 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @106 GiveTaskItem("九龙碧玉甲", 4, 0, 32995199, 1)
+                            @107 MsgLog("砸金蛋", "神器九龙碧玉甲")
+                        } @108
+                    } @109
+                    @110 if ($职业 == 1) {
+                        @111 if ($S == 0) {
+                            @112 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @113 GiveTaskItem("思冥法袍", 4, 0, 32995199, 1)
+                            @114 MsgLog("砸金蛋", "神器思冥法袍")
+                        } @115
+                        @116 if ($S == 1) {
+                            @117 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @118 GiveTaskItem("月灵法裙", 4, 0, 32995199, 1)
+                            @119 MsgLog("砸金蛋", "神器月灵法裙")
+                        } @120
+                    } @121
+                    @122 if ($职业 == 2) {
+                        @123 if ($S == 0) {
+                            @124 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @125 GiveTaskItem("通冥仙袍", 4, 0, 32995199, 1)
+                            @126 MsgLog("砸金蛋", "神器通冥仙袍")
+                        } @127
+                        @128 if ($S == 1) {
+                            @129 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼!!(90级神器装备一件!)")
+                            @130 GiveTaskItem("幻缈道衣", 4, 0, 32995199, 1)
+                            @131 MsgLog("砸金蛋", "神器幻缈道衣")
+                        } @132
+                    } @133
+                } @134
+            } @135
+        } @136
+        @138 Random($R, 200)
+        @139 if ($R == 10) {
+            @140 SendMsgToWorld("恭喜『%s』砸开金蛋，获得元旦大礼！(强化宝石20个，强化灵符4个)")
+            @141 GiveItem("强化宝石", 20, 1)
+            @142 GiveItem("强化灵符", 4, 1)
+            @143 MsgLog("砸金蛋", "强化宝石20个，强化灵符4个")
+            @144 return
+        } @145
+        @146 Random($R, 150)
+        @147 if ($R == 9) {
+            @148 SendMsgToWorld("『%s』砸开金蛋，获得100万经验！")
+            @149 AddExp(1000000)
+            @150 MsgLog("砸金蛋", "100万经验")
+            @151 return
+        } @152
+        @153 Random($R, 150)
+        @154 if ($R == 10) {
+            @155 SendMsgToWorld("『%s』砸开金蛋，获得100000元神！")
+            @156 AddNumen(100000)
+            @157 MsgLog("砸金蛋", "10万元神")
+            @158 return
+        } @159
+        @160 Random($R, 250)
+        @161 if ($R == 10) {
+            @162 SendMsgToWorld("『%s』砸开金蛋，获得100000金钱！")
+            @163 GiveGold(100000)
+            @164 MsgLog("砸金蛋", "10万金钱")
+            @165 return
+        } @166
+        @167 Random($R, 20)
+        @168 if ($R == 10) {
+            @169 SendMsgToWorld("『%s』砸开金蛋，获得强化宝石！")
+            @170 GiveItem("强化宝石", 5, 1)
+            @171 MsgLog("砸金蛋", "强化宝石")
+            @172 return
+        } @173
+        @175 Random($R, 50)
+        @176 if ($R == 10) {
+            @177 SendMsgToWorld("『%s』砸开金蛋，获得强化灵符！")
+            @178 GiveItem("强化灵符", 1, 1)
+            @179 MsgLog("砸金蛋", "强化灵符")
+            @180 return
+        } @181
+        @183 Random($R, 20)
+        @184 if ($R == 10) {
+            @185 SendMsgToWorld("『%s』砸开金蛋，获得循环任务符纸！")
+            @186 GiveItem("循环任务符纸", 1, 1)
+            @187 MsgLog("砸金蛋", "循环任务符纸")
+            @188 return
+        } @189
+        @191 Random($R, 15)
+        @192 if ($R == 10) {
+            @193 SendMsgToWorld("『%s』砸开金蛋，获得五行驯化符！")
+            @194 GiveItem("五行驯化符", 2, 1)
+            @195 MsgLog("砸金蛋", "五行驯化符")
+            @196 return
+        } @197
+        @199 Random($R, 15)
+        @200 if ($R == 10) {
+            @201 SendMsgToWorld("『%s』砸开金蛋，获得宠物经验丹！")
+            @202 GiveItem("宠物经验丹", 3, 1)
+            @203 MsgLog("砸金蛋", "宠物经验丹")
+            @204 return
+        } @205
+        @207 Random($R, 25)
+        @208 if ($R == 10) {
+            @209 SendMsgToWorld("『%s』砸开金蛋，获得3点声望！")
+            @210 AddFame(3)
+            @211 return
+        } @212
+        @214 Random($R, 10)
+        @215 if ($R == 10) {
+            @216 SendMsgToWorld("『%s』砸开金蛋，获得七宝神仙图！")
+            @217 GiveItem("七宝神仙图", 1, 1)
+            @218 MsgLog("砸金蛋", "七宝神仙图")
+            @219 return
+        } @220
+        @222 Random($R, 10)
+        @223 if ($R == 10) {
+            @224 SendMsgToWorld("『%s』砸开金蛋，获得七星符！")
+            @225 GiveItem("七星符", 1, 1)
+            @226 MsgLog("砸金蛋", "七星符")
+            @227 return
+        } @228
+        @230 Random($R, 10)
+        @231 if ($R == 10) {
+            @232 SendMsgToWorld("『%s』砸开金蛋，获得试炼诀！")
+            @233 GiveItem("试炼诀", 1, 1)
+            @234 MsgLog("砸金蛋", "试炼诀")
+            @235 return
+        } @236
+        @238 Random($R, 10)
+        @239 if ($R == 10) {
+            @240 AddQuestPoint(30)
+            @241 SendMsgToWorld("『%s』砸开金蛋,获得30文采")
+            @242 MsgLog("砸金蛋", "30文采")
+            @243 return
+        } @244
+        @246 Random($R, 35)
+        @247 if ($R == 10) {
+            @248 SendMsgToWorld("『%s』砸开金蛋，获得金宝箱钥匙！")
+            @249 GiveItem("金宝箱钥匙", 1, 1)
+            @250 MsgLog("砸金蛋", "金宝箱钥匙")
+            @251 return
+        } @252
+        @254 Random($R, 35)
+        @255 if ($R == 10) {
+            @256 SendMsgToWorld("『%s』砸开金蛋，获得木宝箱钥匙！")
+            @257 GiveItem("木宝箱钥匙", 1, 1)
+            @258 MsgLog("砸金蛋", "木宝箱钥匙")
+            @259 return
+        } @260
+        @262 Random($R, 45)
+        @263 if ($R == 10) {
+            @264 SendMsgToWorld("『%s』砸开金蛋，获得水宝箱钥匙！")
+            @265 GiveItem("水宝箱钥匙", 1, 1)
+            @266 MsgLog("砸金蛋", "水宝箱钥匙")
+            @267 return
+        } @268
+        @270 Random($R, 50)
+        @271 if ($R == 10) {
+            @272 SendMsgToWorld("『%s』砸开金蛋，获得火宝箱钥匙！")
+            @273 GiveItem("火宝箱钥匙", 1, 1)
+            @274 MsgLog("砸金蛋", "火宝箱钥匙")
+            @275 return
+        } @276
+        @278 Random($R, 55)
+        @279 if ($R == 10) {
+            @280 SendMsgToWorld("『%s』砸开金蛋，获得土宝箱钥匙！")
+            @281 GiveItem("土宝箱钥匙", 1, 1)
+            @282 MsgLog("砸金蛋", "土宝箱钥匙")
+            @283 return
+        } @284
+        @286 Random($R, 10)
+        @287 if ($R == 5) {
+            @288 SendMsgToWorld("『%s』砸开金蛋，获得魔魄！")
+            @289 GiveItem("魔魄", 10)
+            @290 return
+        } @291
+        @293 Random($R, 20)
+        @294 if ($R == 1) {
+            @295 GetFlagTime(11, $time)
+            @296 if ($time > 7200) {
+                @297 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @298 return
+            } @299
+            @300 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍攻击奖励。")
+            @301 AddFlagTime(11, 3600)
+            @302 return
+        } @303
+        @304 Random($R, 20)
+        @305 if ($R == 2) {
+            @306 GetFlagTime(12, $time)
+            @307 if ($time > 7200) {
+                @308 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @309 return
+            } @310
+            @311 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍防御奖励。")
+            @312 AddFlagTime(12, 3600)
+            @313 return
+        } @314
+        @315 Random($R, 20)
+        @316 if ($R == 3) {
+            @317 GetFlagTime(13, $time)
+            @318 if ($time > 7200) {
+                @319 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @320 return
+            } @321
+            @322 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍伤害奖励。")
+            @323 AddFlagTime(13, 3600)
+            @324 return
+        } @325
+        @326 Random($R, 20)
+        @327 if ($R == 4) {
+            @328 GetFlagTime(14, $time)
+            @329 if ($time > 7200) {
+                @330 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @331 return
+            } @332
+            @333 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍生命奖励。")
+            @334 AddFlagTime(14, 3600)
+            @335 return
+        } @336
+        @339 Random($R, 10)
+        @340 if ($R == 1) {
+            @341 GetFlagTime(0, $time)
+            @342 if ($time > 7200) {
+                @343 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @344 return
+            } @345
+            @346 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍经验奖励。")
+            @347 AddFlagTime(0, 3600)
+            @348 return
+        } @349
+        @350 if ($R == 2) {
+            @351 GetFlagTime(1, $time)
+            @352 if ($time > 7200) {
+                @353 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @354 return
+            } @355
+            @356 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍元神奖励。")
+            @357 AddFlagTime(1, 3600)
+            @358 return
+        } @359
+        @360 if ($R == 3) {
+            @361 GetFlagTime(2, $time)
+            @362 if ($time > 7200) {
+                @363 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @364 return
+            } @365
+            @366 SendMsgToWorld("『%s』砸开金蛋，获得一小时挂机经验奖励。")
+            @367 AddFlagTime(2, 3600)
+            @368 return
+        } @369
+        @370 if ($R == 4) {
+            @371 GetFlagTime(3, $time)
+            @372 if ($time > 7200) {
+                @373 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @374 return
+            } @375
+            @376 SendMsgToWorld("『%s』砸开金蛋，获得一小时挂机元神奖励。")
+            @377 AddFlagTime(3, 3600)
+            @378 return
+        } @379
+        @380 if ($R == 5) {
+            @381 GetFlagTime(4, $time)
+            @382 if ($time > 7200) {
+                @383 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @384 return
+            } @385
+            @386 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍好感奖励。")
+            @387 AddFlagTime(4, 3600)
+            @388 return
+        } @389
+        @390 if ($R == 6) {
+            @391 GetFlagTime(5, $time)
+            @392 if ($time > 7200) {
+                @393 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @394 return
+            } @395
+            @396 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍宠物经验奖励。")
+            @397 AddFlagTime(5, 3600)
+            @398 return
+        } @399
+        @400 if ($R == 7) {
+            @401 GetFlagTime(6, $time)
+            @402 if ($time > 7200) {
+                @403 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+                @404 return
+            } @405
+            @406 SendMsgToWorld("『%s』砸开金蛋，获得一小时双倍生活经验奖励。")
+            @407 AddFlagTime(6, 3600)
+            @408 return
+        } @409
+        @410 if ($R == 8) {
+            @411 SendMsgToWorld("『%s』砸开金蛋，获得土地神符！")
+            @412 GiveItem("土地神符", 5)
+            @413 MsgLog("砸金蛋", "土地神符")
+            @414 return
+        } @415
+        @416 if ($R == 9) {
+            @417 SendMsgToWorld("『%s』砸开金蛋，获得20000经验！")
+            @418 AddExp(20000)
+            @419 return
+        } @420
+        @421 if ($R == 10) {
+            @422 SendMsgToWorld("『%s』砸开金蛋，获得1000元神！")
+            @423 AddNumen(1000)
+            @424 return
+        } @425
+    } @427
+}

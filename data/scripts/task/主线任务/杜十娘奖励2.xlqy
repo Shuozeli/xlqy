@@ -1,0 +1,28 @@
+// Migrated from task\主线任务\杜十娘奖励2.txt
+#[source(path = "Usr/GameServer/Task/主线任务/杜十娘奖励2.txt", sha256 = "df5de50741de2a638364f9fea9238bb6644e4ad465fd96c2613389144a2ba454", bytes = 475, encoding = "utf-8-sig")]
+script server "task\\主线任务\\杜十娘奖励2.txt" vpath "\\Task\\主线任务\\杜十娘奖励2.txt" {
+    @1 proc Main {
+        @2 if ($L < 25) {
+            @3 return
+        } @4
+        @6 GetTeamNum($人数)
+        @7 if ($人数 != 2) {
+            @8 return
+        } @9
+        @12 GetTeamTaskVar($月色五香)
+        @13 if ($月色五香 < 2) {
+            @14 SendMsgToSpc("你朋友还没有完成上面的任务！")
+            @15 return
+        } @16
+        @18 GetTaskVar($月色五香)
+        @19 if ($月色五香 == 2) {
+            @20 GiveItem("五香粉", 1)
+            @21 SetTaskVar($太公垂钓, 3)
+            @22 SetTaskLog($太公垂钓, 3)
+            @23 SetTaskLog($风花雪月, 1)
+            @24 SetTaskVar($月色五香, 3)
+            @25 SetTaskLog($月色五香, 2)
+            @26 return
+        } @27
+    } @28
+}

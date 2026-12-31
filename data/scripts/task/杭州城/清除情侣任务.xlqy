@@ -1,0 +1,11 @@
+// Migrated from task\杭州城\清除情侣任务.txt
+#[source(path = "Usr/GameServer/Task/杭州城/清除情侣任务.txt", sha256 = "89d2632cc4fa197c457adf60822f2cdc963321209bfcb2d8e82ce052a66a520c", bytes = 232, encoding = "utf-8-sig")]
+script server "task\\杭州城\\清除情侣任务.txt" vpath "\\Task\\杭州城\\清除情侣任务.txt" {
+    @1 proc Main {
+        @2 DeleTaskLog($【结缘篇】忘情之花)
+        @3 SetTaskVar($【结缘篇】忘情之花, 0)
+        @4 SetTaskVar($结为情侣, 12)
+        @5 SendMsgToSpc("【结缘篇】忘情之花已重置")
+        @6 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @7
+}

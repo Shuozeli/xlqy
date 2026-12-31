@@ -1,0 +1,19 @@
+// Migrated from task\主线任务\太湖妖怪.txt
+#[source(path = "Usr/GameServer/Task/主线任务/太湖妖怪.txt", sha256 = "04e69519c06966c0a4f23ac6469404ae46e6301a2b9ccb3ad22e074a8e70ad94", bytes = 284, encoding = "utf-8-sig")]
+script server "task\\主线任务\\太湖妖怪.txt" vpath "\\Task\\主线任务\\太湖妖怪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($太湖妖怪)
+        @3 if ($太湖妖怪 == 0) {
+            @4 DeleteNpc("虾将")
+            @5 DeleteNpc("蛙魔")
+            @6 DeleteNpc("蟾蜍妖")
+            @7 DeleteNpc("蟹魔将")
+            @8 AddNpc("虾将", 1)
+            @9 AddNpc("蛙魔", 1)
+            @10 AddNpc("蟾蜍妖", 1)
+            @11 AddNpc("蟹魔将", 1)
+            @12 RandomNpcPos("游客")
+            @13 return
+        } @14
+    } @15
+}

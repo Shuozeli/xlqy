@@ -1,0 +1,49 @@
+// Migrated from task\物品\红包.txt
+#[source(path = "Usr/GameServer/Task/物品/红包.txt", sha256 = "19557694102db60a14d32f38ef8d261136b71f5f3557b250a40690b3334595ee", bytes = 599, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("红包") id "task\\物品\\红包.txt" vpath "\\Task\\物品\\红包.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @4 Random($tmp, 10000)
+        @5 if ($tmp <= 1) {
+            @6 GiveGold(10000)
+            @7 return
+        } @8
+        @10 Random($tmp, 1000)
+        @11 if ($tmp <= 1) {
+            @12 GiveGold(1000)
+            @13 return
+        } @14
+        @16 Random($tmp, 100)
+        @17 if ($tmp <= 1) {
+            @18 GiveGold(100)
+            @19 return
+        } @20
+        @22 Random($tmp, 50)
+        @23 if ($tmp <= 1) {
+            @24 GiveGold(50)
+            @25 return
+        } @26
+        @28 Random($tmp, 10)
+        @29 if ($tmp <= 1) {
+            @30 GiveGold(35)
+            @31 return
+        } @32
+        @34 Random($tmp, 5)
+        @35 if ($tmp <= 1) {
+            @36 GiveGold(30)
+            @37 return
+        } @38
+        @40 Random($tmp, 3)
+        @41 if ($tmp <= 1) {
+            @42 GiveGold(25)
+            @43 return
+        } @44
+        @46 Random($tmp, 2)
+        @47 if ($tmp <= 1) {
+            @48 GiveGold(20)
+            @49 return
+        } @50
+        @52 GiveGold(10)
+    } @53
+}

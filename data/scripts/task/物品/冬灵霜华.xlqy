@@ -1,0 +1,8 @@
+// Migrated from task\物品\冬灵霜华.txt
+#[source(path = "Usr/GameServer/Task/物品/冬灵霜华.txt", sha256 = "84f8dfe8306cdc45d65df0b7fa3c47c55d70c7af7ccb5a4e4a12a11eec7c9608", bytes = 63, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("冬灵霜华") id "task\\物品\\冬灵霜华.txt" vpath "\\Task\\物品\\冬灵霜华.txt" {
+    @1 proc Main {
+        @2 Summon("\\Skill\\物品\\冬灵霜华.txt", 10)
+    } @3
+}

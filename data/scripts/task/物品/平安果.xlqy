@@ -1,0 +1,78 @@
+// Migrated from task\物品\平安果.txt
+#[source(path = "Usr/GameServer/Task/物品/平安果.txt", sha256 = "96a8c696c1f1b9d0ff3fb95c7473607bc354a3a642b3027c508cce9fb697e935", bytes = 1360, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("平安果") id "task\\物品\\平安果.txt" vpath "\\Task\\物品\\平安果.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 GetClassLevel($Cl)
+        @5 UseItem(1)
+        @7 if ($Cl == 0) {
+            @8 AddNumen(100)
+            @9 AddExp(50000)
+            @10 call jyg
+            @11 return
+        } @12
+        @13 if ($Cl == 1) {
+            @14 AddNumen(200)
+            @15 AddExp(80000)
+            @16 call jyg
+            @17 return
+        } @18
+        @19 if ($Cl == 2) {
+            @20 AddNumen(500)
+            @21 AddExp(100000)
+            @22 call jyg
+            @23 return
+        } @24
+        @25 if ($Cl == 3) {
+            @26 AddNumen(800)
+            @27 AddExp(200000)
+            @28 call jyg
+            @29 return
+        } @30
+        @31 if ($Cl == 4) {
+            @32 AddNumen(1000)
+            @33 AddExp(300000)
+            @34 call jyg
+            @35 return
+        } @36
+        @37 if ($Cl == 5) {
+            @38 AddNumen(1200)
+            @39 AddExp(500000)
+            @40 call jyg
+            @41 return
+        } @42
+    } @45
+    @47 proc jyg {
+        @48 SetItemDate(0)
+        @49 Random($R, 50)
+        @50 if ($R == 10) {
+            @51 SendMsgToWorld("恭喜『%s』吃了平安果，获得朋友赠送的平安夜礼品！(强化灵符,金宝箱钥匙,强化宝石)")
+            @52 GiveItem("强化灵符", 1, 1)
+            @53 MsgLog("平安果", "强化灵符")
+            @54 GiveItem("金宝箱钥匙", 1, 1)
+            @55 MsgLog("平安果", "金宝箱钥匙")
+            @56 GiveItem("强化宝石", 1, 1)
+            @57 MsgLog("平安果", "强化宝石")
+        } @58
+        @59 GetFlagTime(0, $time)
+        @60 if ($time >= 3600) {
+            @61 SendMsgToSpc("对不起，您已经获得过该项奖励。")
+            @62 return
+        } @63
+        @64 if ($time < 3600) {
+            @65 AddFlagTime(3, 1200)
+            @66 AddFlagTime(2, 1200)
+            @67 AddFlagTime(1, 1200)
+            @68 AddFlagTime(0, 1200)
+            @69 AddFlagTime(4, 1200)
+            @70 AddFlagTime(5, 1200)
+            @71 AddFlagTime(6, 1200)
+            @72 AddFlagTime(11, 1200)
+            @73 AddFlagTime(12, 1200)
+            @74 AddFlagTime(13, 1200)
+            @75 AddFlagTime(14, 1200)
+            @76 return
+        } @77
+    } @79
+}

@@ -1,0 +1,32 @@
+// Migrated from task\活动\恶灵死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/恶灵死亡脚本.txt", sha256 = "88ccb2b054b0022dccd4d21e41375b359cb0acc01f86813716900e18383163b5", bytes = 491, encoding = "utf-8-sig")]
+script server "task\\活动\\恶灵死亡脚本.txt" vpath "\\Task\\活动\\恶灵死亡脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($恶灵死亡脚本)
+        @3 GetTaskLog($妖祸人间)
+        @4 if ($恶灵 == 1) {
+            @5 if ($恶灵真元掉落 >= 20) {
+                @6 return
+            } @7
+            @10 if ($妖祸人间 >= 1) {
+                @11 if ($妖祸人间 >= 4) {
+                    @12 return
+                } @13
+                @14 GetKillNum($恶灵)
+                @15 if ($恶灵 > 1) {
+                    @16 return
+                } @17
+                @18 Random($R, 10)
+                @19 if ($R == 1) {
+                    @20 SetItemFlag(1)
+                    @21 GiveItem("恶灵真元", 1, 1)
+                    @22 CountTempVar($恶灵真元掉落, 1)
+                    @23 SendMsgToWorld("恭喜『%s』打败恶灵，获得了恶灵真元。")
+                    @24 return
+                } @25
+                @26 return
+            } @27
+            @28 return
+        } @29
+    } @30
+}

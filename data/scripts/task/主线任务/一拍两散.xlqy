@@ -1,0 +1,103 @@
+// Migrated from task\主线任务\一拍两散.txt
+#[source(path = "Usr/GameServer/Task/主线任务/一拍两散.txt", sha256 = "3028262f67c662e56a718804e96feea79521e1b57cf90243491b387be43adf09", bytes = 1876, encoding = "utf-8-sig")]
+script server "task\\主线任务\\一拍两散.txt" vpath "\\Task\\主线任务\\一拍两散.txt" {
+    @1 proc Main {
+        @3 GetClassType($ct)
+        @4 if ($ct != 2) {
+            @5 return
+        } @6
+        @7 GetTaskLog($一拍两散)
+        @8 if ($一拍两散 == 0) {
+            @9 SetTaskVar($一拍两散, 1)
+            @10 SetTaskLog($一拍两散, 1)
+            @11 return
+        } @12
+        @13 if ($一拍两散 == 1) {
+            @14 SetTaskVar($一拍两散, 2)
+            @15 SetTaskLog($一拍两散, 2)
+            @16 return
+        } @17
+        @18 if ($一拍两散 == 2) {
+            @19 SetTaskVar($一拍两散, 3)
+            @20 SetTaskLog($一拍两散, 3)
+            @21 return
+        } @22
+        @23 if ($一拍两散 == 3) {
+            @24 SetTaskVar($一拍两散, 4)
+            @25 SetTaskLog($一拍两散, 4)
+            @26 return
+        } @27
+        @28 if ($一拍两散 == 4) {
+            @29 GetItem("熊胆", 1, $xd)
+            @30 if ($xd < 20) {
+                @31 return
+            } @32
+            @33 TakeItem("熊胆", 20)
+            @34 SetTaskVar($一拍两散, 5)
+            @35 SetTaskLog($一拍两散, 5)
+            @36 return
+        } @37
+        @38 if ($一拍两散 == 5) {
+            @39 GetItem("象魔獠牙", 15, $ly)
+            @40 if ($ly < 15) {
+                @41 return
+            } @42
+            @43 DeleteNpc("锤象魔")
+            @44 DeleteNpc("锤象魔")
+            @45 DeleteNpc("锤象魔")
+            @46 DeleteNpc("锤象魔")
+            @47 AddNpc("锤象魔")
+            @48 AddNpc("锤象魔")
+            @49 AddNpc("锤象魔")
+            @50 AddNpc("锤象魔")
+            @51 TakeItem("象魔獠牙", 15)
+            @52 SetTaskVar($一拍两散, 7)
+            @53 SetTaskLog($一拍两散, 7)
+            @54 return
+        } @55
+        @56 if ($一拍两散 == 7) {
+            @57 GetKillNum($锤象魔)
+            @58 if ($锤象魔 < 4) {
+                @59 return
+            } @60
+            @61 DeleteNpc("青须寒鬼")
+            @62 AddNpc("青须寒鬼")
+            @63 SetTaskVar($一拍两散, 9)
+            @64 SetTaskLog($一拍两散, 9)
+            @65 return
+        } @66
+        @67 if ($一拍两散 == 9) {
+            @68 GetKillNum($青须寒鬼)
+            @69 if ($青须寒鬼 < 1) {
+                @70 return
+            } @71
+            @72 SetTaskVar($一拍两散, 10)
+            @73 SetTaskLog($一拍两散, 10)
+            @74 return
+        } @75
+        @76 if ($一拍两散 == 10) {
+            @77 GetKillNum($赤魔侯)
+            @78 if ($赤魔侯 < 1) {
+                @79 return
+            } @80
+            @81 GiveItem("五色仙石之仙", 1)
+            @82 SetTaskVar($一拍两散, 11)
+            @83 SetTaskLog($一拍两散, 11)
+            @84 return
+        } @85
+        @86 if ($一拍两散 == 11) {
+            @87 AddExp(440000)
+            @88 AddFame(10)
+            @89 AddNumen(8100)
+            @90 GiveGold(8100)
+            @91 DelKillNpc("巨熊怪")
+            @92 DelKillNpc("锤象魔")
+            @93 DelKillNpc("赤魔侯")
+            @94 DelKillNpc("青须寒鬼")
+            @95 SetTaskVar($一拍两散, 12)
+            @96 SetTaskLog($一拍两散, 12)
+            @97 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @98 return
+        } @99
+    } @100
+}

@@ -1,0 +1,1416 @@
+// Migrated from task\活动\混沌五行奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/混沌五行奖励.txt", sha256 = "e63a4487d6578cb05f6c78d7772ca04bebfadf52ea827e7562451dc2356a54bc", bytes = 33688, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\混沌五行奖励.txt" vpath "\\Task\\活动\\混沌五行奖励.txt" {
+    @1 proc Main {
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 4) {
+            @5 SendMsgToSpc("只有四飞玩家才可完成此任务！")
+            @6 return
+        } @7
+        @9 GetTaskValue("Day", "混沌五行", $lscz)
+        @10 if ($lscz >= 2) {
+            @11 SendMsgToSpc("您今天已经完成2次，不可再领取本任务！")
+            @12 return
+        } @13
+        @14 call mgcs
+        @15 end_if
+    } @17
+    @19 proc mgcs {
+        @21 DelTaskLog($混沌五行奖励)
+        @23 GetTaskLog($混沌五行)
+        @24 if ($混沌五行 == 0) {
+            @25 GetNpcNum("混元大仙", $tmp)
+            @26 if ($tmp < 1) {
+                @27 return
+            } @28
+            @29 LoadMap("\\Map\\五行山\\白木一层.map")
+            @30 Stand(462, 9305, 5)
+            @31 FadeIn()
+            @33 Random($r, 3)
+            @34 if ($r == 1) {
+                @35 SetTaskLog($混沌五行, 1)
+                @36 SendMsgToSpc("白木一层西面传来异常声响。")
+                @37 return
+            } @38
+            @39 if ($r == 2) {
+                @40 SetTaskLog($混沌五行, 11)
+                @41 SendMsgToSpc("白木一层西面传来异常声响。")
+                @42 return
+            } @43
+            @44 if ($r == 3) {
+                @45 SetTaskLog($混沌五行, 21)
+                @46 SendMsgToSpc("白木四层西面传来异常声响。")
+                @47 return
+            } @48
+            @49 return
+        } @50
+        @53 if ($混沌五行 == 1) {
+            @55 GetNpcNum("机关摇杆-西", $sz)
+            @56 if ($sz < 1) {
+                @57 return
+            } @58
+            @59 SetTaskLog($混沌五行, 2)
+            @60 SendMsgToSpc("白木一层东面传来异常声响。")
+            @61 return
+        } @62
+        @64 if ($混沌五行 == 2) {
+            @66 GetNpcNum("机关摇杆-东", $sz)
+            @67 if ($sz < 1) {
+                @68 return
+            } @69
+            @70 SetTaskLog($混沌五行, 3)
+            @71 SendMsgToSpc("白木二层西面传来异常声响。")
+            @72 return
+        } @73
+        @75 if ($混沌五行 == 3) {
+            @77 GetNpcNum("机关摇杆-西", $sz)
+            @78 if ($sz < 1) {
+                @79 return
+            } @80
+            @81 SetTaskLog($混沌五行, 4)
+            @82 SendMsgToSpc("白木四层西面传来异常声响。")
+            @83 return
+        } @84
+        @86 if ($混沌五行 == 4) {
+            @88 GetNpcNum("机关摇杆-西", $sz)
+            @89 if ($sz < 1) {
+                @90 return
+            } @91
+            @92 SetTaskLog($混沌五行, 5)
+            @93 SendMsgToSpc("白木二层东面传来异常声响。")
+            @94 return
+        } @95
+        @97 if ($混沌五行 == 5) {
+            @99 GetNpcNum("机关摇杆-东", $sz)
+            @100 if ($sz < 1) {
+                @101 return
+            } @102
+            @103 SetTaskLog($混沌五行, 6)
+            @104 SendMsgToSpc("白木三层西面传来异常声响。")
+            @105 return
+        } @106
+        @108 if ($混沌五行 == 6) {
+            @110 GetNpcNum("机关摇杆-西", $sz)
+            @111 if ($sz < 1) {
+                @112 return
+            } @113
+            @114 SetTaskLog($混沌五行, 7)
+            @115 SendMsgToSpc("白木四层东面传来异常声响。")
+            @116 return
+        } @117
+        @119 if ($混沌五行 == 7) {
+            @121 GetNpcNum("机关摇杆-东", $sz)
+            @122 if ($sz < 1) {
+                @123 return
+            } @124
+            @125 SetTaskLog($混沌五行, 8)
+            @126 SendMsgToSpc("白木三层东面传来异常声响。")
+            @127 return
+        } @128
+        @130 if ($混沌五行 == 8) {
+            @132 GetNpcNum("机关摇杆-东", $sz)
+            @133 if ($sz < 1) {
+                @134 return
+            } @135
+            @136 SetTaskLog($混沌五行, 10)
+            @137 SendMsgToSpc("机关已全部打开，白木四层的传送点已经可以使用。")
+            @138 return
+        } @139
+        @143 if ($混沌五行 == 11) {
+            @145 GetNpcNum("机关摇杆-西", $sz)
+            @146 if ($sz < 1) {
+                @147 return
+            } @148
+            @149 SetTaskLog($混沌五行, 12)
+            @150 SendMsgToSpc("白木二层西面传来异常声响。")
+            @151 return
+        } @152
+        @154 if ($混沌五行 == 12) {
+            @156 GetNpcNum("机关摇杆-西", $sz)
+            @157 if ($sz < 1) {
+                @158 return
+            } @159
+            @160 SetTaskLog($混沌五行, 13)
+            @161 SendMsgToSpc("白木三层西面传来异常声响。")
+            @162 return
+        } @163
+        @165 if ($混沌五行 == 13) {
+            @167 GetNpcNum("机关摇杆-西", $sz)
+            @168 if ($sz < 1) {
+                @169 return
+            } @170
+            @171 SetTaskLog($混沌五行, 14)
+            @172 SendMsgToSpc("白木二层东面传来异常声响。")
+            @173 return
+        } @174
+        @176 if ($混沌五行 == 14) {
+            @178 GetNpcNum("机关摇杆-东", $sz)
+            @179 if ($sz < 1) {
+                @180 return
+            } @181
+            @182 SetTaskLog($混沌五行, 15)
+            @183 SendMsgToSpc("白木一层东面传来异常声响。")
+            @184 return
+        } @185
+        @187 if ($混沌五行 == 15) {
+            @189 GetNpcNum("机关摇杆-东", $sz)
+            @190 if ($sz < 1) {
+                @191 return
+            } @192
+            @193 SetTaskLog($混沌五行, 16)
+            @194 SendMsgToSpc("白木三层东面传来异常声响。")
+            @195 return
+        } @196
+        @198 if ($混沌五行 == 16) {
+            @200 GetNpcNum("机关摇杆-东", $sz)
+            @201 if ($sz < 1) {
+                @202 return
+            } @203
+            @204 SetTaskLog($混沌五行, 17)
+            @205 SendMsgToSpc("白木四层西面传来异常声响。")
+            @206 return
+        } @207
+        @209 if ($混沌五行 == 17) {
+            @211 GetNpcNum("机关摇杆-西", $sz)
+            @212 if ($sz < 1) {
+                @213 return
+            } @214
+            @215 SetTaskLog($混沌五行, 18)
+            @216 SendMsgToSpc("白木四层东面传来异常声响。")
+            @217 return
+        } @218
+        @220 if ($混沌五行 == 18) {
+            @222 GetNpcNum("机关摇杆-东", $sz)
+            @223 if ($sz < 1) {
+                @224 return
+            } @225
+            @226 SetTaskLog($混沌五行, 10)
+            @227 SendMsgToSpc("机关已全部打开，白木四层的传送点已经可以使用。")
+            @228 return
+        } @229
+        @232 if ($混沌五行 == 21) {
+            @234 GetNpcNum("机关摇杆-西", $sz)
+            @235 if ($sz < 1) {
+                @236 return
+            } @237
+            @238 SetTaskLog($混沌五行, 22)
+            @239 SendMsgToSpc("白木四层东面传来异常声响。")
+            @240 return
+        } @241
+        @243 if ($混沌五行 == 22) {
+            @245 GetNpcNum("机关摇杆-东", $sz)
+            @246 if ($sz < 1) {
+                @247 return
+            } @248
+            @249 SetTaskLog($混沌五行, 23)
+            @250 SendMsgToSpc("白木三层西面传来异常声响。")
+            @251 return
+        } @252
+        @254 if ($混沌五行 == 23) {
+            @256 GetNpcNum("机关摇杆-西", $sz)
+            @257 if ($sz < 1) {
+                @258 return
+            } @259
+            @260 SetTaskLog($混沌五行, 24)
+            @261 SendMsgToSpc("白木三层东面传来异常声响。")
+            @262 return
+        } @263
+        @265 if ($混沌五行 == 24) {
+            @267 GetNpcNum("机关摇杆-东", $sz)
+            @268 if ($sz < 1) {
+                @269 return
+            } @270
+            @271 SetTaskLog($混沌五行, 25)
+            @272 SendMsgToSpc("白木二层西面传来异常声响。")
+            @273 return
+        } @274
+        @276 if ($混沌五行 == 25) {
+            @278 GetNpcNum("机关摇杆-西", $sz)
+            @279 if ($sz < 1) {
+                @280 return
+            } @281
+            @282 SetTaskLog($混沌五行, 26)
+            @283 SendMsgToSpc("白木二层东面传来异常声响。")
+            @284 return
+        } @285
+        @287 if ($混沌五行 == 26) {
+            @289 GetNpcNum("机关摇杆-东", $sz)
+            @290 if ($sz < 1) {
+                @291 return
+            } @292
+            @293 SetTaskLog($混沌五行, 27)
+            @294 SendMsgToSpc("白木一层西面传来异常声响。")
+            @295 return
+        } @296
+        @298 if ($混沌五行 == 27) {
+            @300 GetNpcNum("机关摇杆-西", $sz)
+            @301 if ($sz < 1) {
+                @302 return
+            } @303
+            @304 SetTaskLog($混沌五行, 28)
+            @305 SendMsgToSpc("白木一层东面传来异常声响。")
+            @306 return
+        } @307
+        @310 if ($混沌五行 == 28) {
+            @312 GetNpcNum("机关摇杆-东", $sz)
+            @313 if ($sz < 1) {
+                @314 return
+            } @315
+            @316 SetTaskLog($混沌五行, 10)
+            @317 SendMsgToSpc("机关已全部打开，白木四层的传送点已经可以使用。")
+            @318 return
+        } @319
+        @321 if ($混沌五行 == 10) {
+            @323 GetNpcNum("混元大仙", $hyds)
+            @324 if ($hyds < 1) {
+                @325 return
+            } @326
+            @327 DelKillNpc("木魔")
+            @328 SetKillNpc("木魔", 0)
+            @329 GetMapNpc("白木五层", "木魔", $N)
+            @330 if ($N < 1) {
+                @331 AddMapNpcPos("白木五层", "木魔", 6411, 4553)
+                @332 SendMsgToSpc("木魔出现在地图中间!")
+            } @333
+            @334 SetTaskLog($混沌五行, 30)
+            @335 return
+        } @336
+        @339 if ($混沌五行 == 30) {
+            @341 GetNpcNum("混元大仙", $hyds)
+            @342 if ($hyds < 1) {
+                @343 return
+            } @344
+            @345 GetKillNum($木魔)
+            @346 if ($木魔 < 1) {
+                @347 GetMapNpc("白木五层", "木魔", $N)
+                @348 if ($N < 1) {
+                    @349 AddMapNpcPos("白木五层", "木魔", 6411, 4553)
+                    @350 SendMsgToSpc("木魔出现在地图中间!")
+                    @351 return
+                } @352
+                @353 return
+            } @354
+            @355 SetTaskLog($混沌五行, 50)
+            @356 return
+        } @357
+        @359 if ($混沌五行 == 50) {
+            @361 GetNpcNum("混元大仙", $hyds)
+            @362 if ($hyds < 1) {
+                @363 return
+            } @364
+            @365 DelKillNpc("炽火")
+            @366 SetKillNpc("炽火", 0)
+            @367 Random($r, 2)
+            @368 if ($r == 1) {
+                @369 SetTaskLog($混沌五行, 51)
+                @370 return
+            } @371
+            @372 if ($r == 2) {
+                @373 SetTaskLog($混沌五行, 71)
+                @374 return
+            } @375
+            @376 return
+        } @377
+        @382 if ($混沌五行 == 51) {
+            @384 GetNpcNum("混元大仙", $hyds)
+            @385 if ($hyds < 1) {
+                @386 return
+            } @387
+            @388 GetKillNum($炽火)
+            @389 if ($炽火 < 10) {
+                @390 return
+            } @391
+            @392 SetTaskLog($混沌五行, 52)
+            @393 return
+        } @394
+        @396 if ($混沌五行 == 52) {
+            @398 GetNpcNum("混元大仙", $hyds)
+            @399 if ($hyds < 1) {
+                @400 return
+            } @401
+            @402 SetTaskLog($混沌五行, 53)
+            @403 return
+        } @404
+        @405 if ($混沌五行 == 53) {
+            @407 GetNpcNum("混元大仙", $hyds)
+            @408 if ($hyds < 1) {
+                @409 return
+            } @410
+            @411 DelKillNpc("炽火")
+            @412 SetKillNpc("炽火", 0)
+            @413 SetTaskLog($混沌五行, 54)
+            @414 return
+        } @415
+        @417 if ($混沌五行 == 54) {
+            @419 GetNpcNum("混元大仙", $hyds)
+            @420 if ($hyds < 1) {
+                @421 return
+            } @422
+            @423 GetKillNum($炽火)
+            @424 if ($炽火 < 5) {
+                @425 return
+            } @426
+            @427 SetTaskLog($混沌五行, 55)
+            @428 return
+        } @429
+        @431 if ($混沌五行 == 55) {
+            @433 GetNpcNum("混元大仙", $hyds)
+            @434 if ($hyds < 1) {
+                @435 return
+            } @436
+            @437 SetTaskLog($混沌五行, 56)
+            @438 return
+        } @439
+        @440 if ($混沌五行 == 56) {
+            @442 GetNpcNum("混元大仙", $hyds)
+            @443 if ($hyds < 1) {
+                @444 return
+            } @445
+            @446 DelKillNpc("炽火")
+            @447 SetKillNpc("炽火", 0)
+            @448 SetTaskLog($混沌五行, 57)
+            @449 return
+        } @450
+        @452 if ($混沌五行 == 57) {
+            @454 GetNpcNum("混元大仙", $hyds)
+            @455 if ($hyds < 1) {
+                @456 return
+            } @457
+            @458 GetKillNum($炽火)
+            @459 if ($炽火 < 5) {
+                @460 return
+            } @461
+            @462 SetTaskLog($混沌五行, 58)
+            @463 return
+        } @464
+        @466 if ($混沌五行 == 58) {
+            @468 GetNpcNum("混元大仙", $hyds)
+            @469 if ($hyds < 1) {
+                @470 return
+            } @471
+            @472 SetTaskLog($混沌五行, 59)
+            @473 return
+        } @474
+        @475 if ($混沌五行 == 59) {
+            @477 GetNpcNum("混元大仙", $hyds)
+            @478 if ($hyds < 1) {
+                @479 return
+            } @480
+            @481 DelKillNpc("炽火")
+            @482 SetKillNpc("炽火", 0)
+            @483 SetTaskLog($混沌五行, 60)
+            @484 return
+        } @485
+        @489 if ($混沌五行 == 60) {
+            @491 GetNpcNum("混元大仙", $hyds)
+            @492 if ($hyds < 1) {
+                @493 return
+            } @494
+            @495 GetKillNum($炽火)
+            @496 if ($炽火 < 10) {
+                @497 return
+            } @498
+            @499 SetTaskLog($混沌五行, 61)
+            @500 return
+        } @501
+        @503 if ($混沌五行 == 61) {
+            @505 GetNpcNum("混元大仙", $hyds)
+            @506 if ($hyds < 1) {
+                @507 return
+            } @508
+            @509 SetKillNpc("火魔", 0)
+            @510 GetMapNpc("朱火五层", "火魔", $N)
+            @511 if ($N < 1) {
+                @512 AddMapNpcPos("朱火五层", "火魔", 6411, 4553)
+                @513 SendMsgToSpc("火魔已出现在地图中间！")
+            } @514
+            @515 SetTaskLog($混沌五行, 62)
+            @516 return
+        } @517
+        @519 if ($混沌五行 == 62) {
+            @521 GetNpcNum("混元大仙", $hyds)
+            @522 if ($hyds < 1) {
+                @523 return
+            } @524
+            @525 GetKillNum($火魔)
+            @526 if ($火魔 < 1) {
+                @527 GetMapNpc("朱火五层", "火魔", $N)
+                @528 if ($N < 1) {
+                    @529 AddMapNpcPos("朱火五层", "火魔", 6411, 4553)
+                    @530 SendMsgToSpc("火魔已出现在地图中间！")
+                } @531
+                @532 return
+            } @533
+            @534 SetTaskLog($混沌五行, 100)
+            @535 return
+        } @536
+        @539 if ($混沌五行 == 71) {
+            @541 GetNpcNum("混元大仙", $hyds)
+            @542 if ($hyds < 1) {
+                @543 return
+            } @544
+            @545 GetKillNum($炽火)
+            @546 if ($炽火 < 5) {
+                @547 return
+            } @548
+            @549 SetTaskLog($混沌五行, 72)
+            @550 return
+        } @551
+        @553 if ($混沌五行 == 72) {
+            @555 GetNpcNum("混元大仙", $hyds)
+            @556 if ($hyds < 1) {
+                @557 return
+            } @558
+            @559 SetTaskLog($混沌五行, 73)
+            @560 return
+        } @561
+        @563 if ($混沌五行 == 73) {
+            @565 GetNpcNum("混元大仙", $hyds)
+            @566 if ($hyds < 1) {
+                @567 return
+            } @568
+            @569 DelKillNpc("炽火")
+            @570 SetKillNpc("炽火", 0)
+            @571 SetTaskLog($混沌五行, 74)
+            @572 return
+        } @573
+        @577 if ($混沌五行 == 74) {
+            @579 GetNpcNum("混元大仙", $hyds)
+            @580 if ($hyds < 1) {
+                @581 return
+            } @582
+            @583 GetKillNum($炽火)
+            @584 if ($炽火 < 10) {
+                @585 return
+            } @586
+            @587 SetTaskLog($混沌五行, 75)
+            @588 return
+        } @589
+        @591 if ($混沌五行 == 75) {
+            @593 GetNpcNum("混元大仙", $hyds)
+            @594 if ($hyds < 1) {
+                @595 return
+            } @596
+            @597 DelKillNpc("炽火")
+            @598 SetKillNpc("炽火", 0)
+            @599 SetTaskLog($混沌五行, 76)
+            @600 return
+        } @601
+        @603 if ($混沌五行 == 76) {
+            @605 GetNpcNum("混元大仙", $hyds)
+            @606 if ($hyds < 1) {
+                @607 return
+            } @608
+            @609 DelKillNpc("炽火")
+            @610 SetKillNpc("炽火", 0)
+            @611 SetTaskLog($混沌五行, 77)
+            @612 return
+        } @613
+        @615 if ($混沌五行 == 77) {
+            @617 GetNpcNum("混元大仙", $hyds)
+            @618 if ($hyds < 1) {
+                @619 return
+            } @620
+            @621 GetKillNum($炽火)
+            @622 if ($炽火 < 5) {
+                @623 return
+            } @624
+            @625 SetTaskLog($混沌五行, 78)
+            @626 return
+        } @627
+        @629 if ($混沌五行 == 78) {
+            @631 GetNpcNum("混元大仙", $hyds)
+            @632 if ($hyds < 1) {
+                @633 return
+            } @634
+            @635 DelKillNpc("炽火")
+            @636 SetKillNpc("炽火", 0)
+            @637 SetTaskLog($混沌五行, 79)
+            @638 return
+        } @639
+        @641 if ($混沌五行 == 79) {
+            @643 GetNpcNum("混元大仙", $hyds)
+            @644 if ($hyds < 1) {
+                @645 return
+            } @646
+            @647 DelKillNpc("炽火")
+            @648 SetKillNpc("炽火", 0)
+            @649 SetTaskLog($混沌五行, 80)
+            @650 return
+        } @651
+        @653 if ($混沌五行 == 80) {
+            @655 GetNpcNum("混元大仙", $hyds)
+            @656 if ($hyds < 1) {
+                @657 return
+            } @658
+            @659 GetKillNum($炽火)
+            @660 if ($炽火 < 10) {
+                @661 return
+            } @662
+            @663 SetTaskLog($混沌五行, 61)
+            @664 return
+        } @665
+        @668 if ($混沌五行 == 100) {
+            @670 GetNpcNum("混元大仙", $hyds)
+            @671 if ($hyds < 1) {
+                @672 return
+            } @673
+            @674 Random($r, 3)
+            @675 if ($r == 1) {
+                @676 SetTaskLog($混沌五行, 101)
+                @677 return
+            } @678
+            @679 if ($r == 2) {
+                @680 SetTaskLog($混沌五行, 111)
+                @681 return
+            } @682
+            @683 if ($r == 3) {
+                @684 SetTaskLog($混沌五行, 121)
+                @685 return
+            } @686
+            @687 return
+        } @688
+        @690 if ($混沌五行 == 101) {
+            @692 GetNpcNum("混元大仙", $hyds)
+            @693 if ($hyds < 1) {
+                @694 return
+            } @695
+            @696 GetItem("五行灵石", 10, $lf)
+            @697 if ($lf >= 10) {
+                @698 SetTaskLog($混沌五行, 102)
+                @699 TakeItem("五行灵石", 10)
+                @700 return
+            } @701
+            @702 return
+        } @703
+        @705 if ($混沌五行 == 102) {
+            @707 GetNpcNum("混元大仙", $hyds)
+            @708 if ($hyds < 1) {
+                @709 return
+            } @710
+            @711 SetTaskLog($混沌五行, 103)
+            @712 return
+        } @713
+        @715 if ($混沌五行 == 103) {
+            @717 GetNpcNum("混元大仙", $hyds)
+            @718 if ($hyds < 1) {
+                @719 return
+            } @720
+            @721 GetItem("五行灵石", 5, $lf)
+            @722 if ($lf >= 5) {
+                @723 SetTaskLog($混沌五行, 104)
+                @724 TakeItem("五行灵石", 5)
+                @725 return
+            } @726
+            @727 return
+        } @728
+        @730 if ($混沌五行 == 104) {
+            @732 GetNpcNum("混元大仙", $hyds)
+            @733 if ($hyds < 1) {
+                @734 return
+            } @735
+            @736 SetTaskLog($混沌五行, 105)
+            @737 return
+        } @738
+        @740 if ($混沌五行 == 105) {
+            @742 GetNpcNum("混元大仙", $hyds)
+            @743 if ($hyds < 1) {
+                @744 return
+            } @745
+            @746 GetItem("五行灵石", 5, $lf)
+            @747 if ($lf >= 5) {
+                @748 SetTaskLog($混沌五行, 106)
+                @749 TakeItem("五行灵石", 5)
+                @750 return
+            } @751
+            @752 return
+        } @753
+        @755 if ($混沌五行 == 106) {
+            @757 GetNpcNum("混元大仙", $hyds)
+            @758 if ($hyds < 1) {
+                @759 return
+            } @760
+            @761 SetTaskLog($混沌五行, 107)
+            @762 return
+        } @763
+        @765 if ($混沌五行 == 107) {
+            @767 GetNpcNum("混元大仙", $hyds)
+            @768 if ($hyds < 1) {
+                @769 return
+            } @770
+            @771 GetItem("五行灵石", 10, $lf)
+            @772 if ($lf >= 10) {
+                @773 SetTaskLog($混沌五行, 110)
+                @774 TakeItem("五行灵石", 10)
+                @775 return
+            } @776
+            @777 return
+        } @778
+        @780 if ($混沌五行 == 110) {
+            @782 GetNpcNum("混元大仙", $hyds)
+            @783 if ($hyds < 1) {
+                @784 return
+            } @785
+            @786 SetKillNpc("土魔", 0)
+            @787 GetMapNpc("玄土五层", "土魔", $N)
+            @788 if ($N < 1) {
+                @789 AddMapNpcPos("玄土五层", "土魔", 6411, 4553)
+                @790 SendMsgToSpc("土魔已出现在地图中间！")
+            } @791
+            @792 SetTaskLog($混沌五行, 141)
+            @793 return
+        } @794
+        @796 if ($混沌五行 == 141) {
+            @798 GetNpcNum("混元大仙", $hyds)
+            @799 if ($hyds < 1) {
+                @800 return
+            } @801
+            @802 GetKillNum($土魔)
+            @803 if ($土魔 < 1) {
+                @804 GetMapNpc("玄土五层", "土魔", $N)
+                @805 if ($N < 1) {
+                    @806 AddMapNpcPos("玄土五层", "土魔", 6411, 4553)
+                    @807 SendMsgToSpc("土魔已出现在地图中间！")
+                } @808
+                @809 return
+            } @810
+            @811 SetTaskLog($混沌五行, 150)
+            @812 return
+        } @813
+        @815 if ($混沌五行 == 111) {
+            @817 GetNpcNum("混元大仙", $hyds)
+            @818 if ($hyds < 1) {
+                @819 return
+            } @820
+            @821 GetItem("五行灵石", 5, $lf)
+            @822 if ($lf >= 5) {
+                @823 SetTaskLog($混沌五行, 112)
+                @824 TakeItem("五行灵石", 5)
+                @825 return
+            } @826
+            @827 return
+        } @828
+        @830 if ($混沌五行 == 112) {
+            @832 GetNpcNum("混元大仙", $hyds)
+            @833 if ($hyds < 1) {
+                @834 return
+            } @835
+            @836 SetTaskLog($混沌五行, 113)
+            @837 return
+        } @838
+        @840 if ($混沌五行 == 113) {
+            @842 GetNpcNum("混元大仙", $hyds)
+            @843 if ($hyds < 1) {
+                @844 return
+            } @845
+            @846 GetItem("五行灵石", 10, $lf)
+            @847 if ($lf >= 10) {
+                @848 SetTaskLog($混沌五行, 114)
+                @849 TakeItem("五行灵石", 10)
+                @850 return
+            } @851
+            @852 return
+        } @853
+        @855 if ($混沌五行 == 114) {
+            @857 GetNpcNum("混元大仙", $hyds)
+            @858 if ($hyds < 1) {
+                @859 return
+            } @860
+            @861 SetTaskLog($混沌五行, 115)
+            @862 return
+        } @863
+        @865 if ($混沌五行 == 115) {
+            @867 GetNpcNum("混元大仙", $hyds)
+            @868 if ($hyds < 1) {
+                @869 return
+            } @870
+            @871 GetItem("五行灵石", 5, $lf)
+            @872 if ($lf >= 5) {
+                @873 SetTaskLog($混沌五行, 116)
+                @874 TakeItem("五行灵石", 5)
+                @875 return
+            } @876
+            @877 return
+        } @878
+        @880 if ($混沌五行 == 116) {
+            @882 GetNpcNum("混元大仙", $hyds)
+            @883 if ($hyds < 1) {
+                @884 return
+            } @885
+            @886 SetTaskLog($混沌五行, 117)
+            @887 return
+        } @888
+        @890 if ($混沌五行 == 117) {
+            @892 GetNpcNum("混元大仙", $hyds)
+            @893 if ($hyds < 1) {
+                @894 return
+            } @895
+            @896 GetItem("五行灵石", 10, $lf)
+            @897 if ($lf >= 10) {
+                @898 SetTaskLog($混沌五行, 110)
+                @899 TakeItem("五行灵石", 10)
+                @900 return
+            } @901
+            @902 return
+        } @903
+        @905 if ($混沌五行 == 121) {
+            @907 GetNpcNum("混元大仙", $hyds)
+            @908 if ($hyds < 1) {
+                @909 return
+            } @910
+            @911 GetItem("五行灵石", 10, $lf)
+            @912 if ($lf >= 10) {
+                @913 SetTaskLog($混沌五行, 122)
+                @914 TakeItem("五行灵石", 10)
+                @915 return
+            } @916
+            @917 return
+        } @918
+        @920 if ($混沌五行 == 122) {
+            @922 GetNpcNum("混元大仙", $hyds)
+            @923 if ($hyds < 1) {
+                @924 return
+            } @925
+            @926 SetTaskLog($混沌五行, 123)
+            @927 return
+        } @928
+        @930 if ($混沌五行 == 123) {
+            @932 GetNpcNum("混元大仙", $hyds)
+            @933 if ($hyds < 1) {
+                @934 return
+            } @935
+            @936 GetItem("五行灵石", 10, $lf)
+            @937 if ($lf >= 10) {
+                @938 SetTaskLog($混沌五行, 124)
+                @939 TakeItem("五行灵石", 10)
+                @940 return
+            } @941
+            @942 return
+        } @943
+        @945 if ($混沌五行 == 124) {
+            @947 GetNpcNum("混元大仙", $hyds)
+            @948 if ($hyds < 1) {
+                @949 return
+            } @950
+            @951 SetTaskLog($混沌五行, 125)
+            @952 return
+        } @953
+        @955 if ($混沌五行 == 125) {
+            @957 GetNpcNum("混元大仙", $hyds)
+            @958 if ($hyds < 1) {
+                @959 return
+            } @960
+            @961 GetItem("五行灵石", 5, $lf)
+            @962 if ($lf >= 5) {
+                @963 SetTaskLog($混沌五行, 126)
+                @964 TakeItem("五行灵石", 5)
+                @965 return
+            } @966
+            @967 return
+        } @968
+        @970 if ($混沌五行 == 126) {
+            @972 GetNpcNum("混元大仙", $hyds)
+            @973 if ($hyds < 1) {
+                @974 return
+            } @975
+            @976 SetTaskLog($混沌五行, 127)
+            @977 return
+        } @978
+        @980 if ($混沌五行 == 127) {
+            @982 GetNpcNum("混元大仙", $hyds)
+            @983 if ($hyds < 1) {
+                @984 return
+            } @985
+            @986 GetItem("五行灵石", 5, $lf)
+            @987 if ($lf >= 5) {
+                @988 SetTaskLog($混沌五行, 110)
+                @989 TakeItem("五行灵石", 5)
+                @990 return
+            } @991
+            @992 return
+        } @993
+        @997 if ($混沌五行 == 150) {
+            @999 GetNpcNum("混元大仙", $hyds)
+            @1000 if ($hyds < 1) {
+                @1001 return
+            } @1002
+            @1003 Random($r, 3)
+            @1004 if ($r == 1) {
+                @1005 SetTaskLog($混沌五行, 151)
+                @1006 return
+            } @1007
+            @1008 if ($r == 2) {
+                @1009 SetTaskLog($混沌五行, 161)
+                @1010 return
+            } @1011
+            @1012 if ($r == 3) {
+                @1013 SetTaskLog($混沌五行, 171)
+                @1014 return
+            } @1015
+            @1016 return
+        } @1017
+        @1019 if ($混沌五行 == 151) {
+            @1021 GetNpcNum("混元大仙", $hyds)
+            @1022 if ($hyds < 1) {
+                @1023 return
+            } @1024
+            @1025 GetItem("火狐皮", 10, $lf)
+            @1026 if ($lf >= 10) {
+                @1027 SetTaskLog($混沌五行, 152)
+                @1028 TakeItem("火狐皮", 10)
+                @1029 return
+            } @1030
+            @1031 return
+        } @1032
+        @1034 if ($混沌五行 == 152) {
+            @1036 GetNpcNum("混元大仙", $hyds)
+            @1037 if ($hyds < 1) {
+                @1038 return
+            } @1039
+            @1040 SetTaskLog($混沌五行, 153)
+            @1041 return
+        } @1042
+        @1044 if ($混沌五行 == 153) {
+            @1046 GetNpcNum("混元大仙", $hyds)
+            @1047 if ($hyds < 1) {
+                @1048 return
+            } @1049
+            @1050 GetItem("火狐皮", 5, $lf)
+            @1051 if ($lf >= 5) {
+                @1052 SetTaskLog($混沌五行, 154)
+                @1053 TakeItem("火狐皮", 5)
+                @1054 return
+            } @1055
+            @1056 return
+        } @1057
+        @1059 if ($混沌五行 == 154) {
+            @1061 GetNpcNum("混元大仙", $hyds)
+            @1062 if ($hyds < 1) {
+                @1063 return
+            } @1064
+            @1065 SetTaskLog($混沌五行, 155)
+            @1066 return
+        } @1067
+        @1069 if ($混沌五行 == 155) {
+            @1071 GetNpcNum("混元大仙", $hyds)
+            @1072 if ($hyds < 1) {
+                @1073 return
+            } @1074
+            @1075 GetItem("火狐皮", 5, $lf)
+            @1076 if ($lf >= 5) {
+                @1077 SetTaskLog($混沌五行, 156)
+                @1078 TakeItem("火狐皮", 5)
+                @1079 return
+            } @1080
+            @1081 return
+        } @1082
+        @1084 if ($混沌五行 == 156) {
+            @1086 GetNpcNum("混元大仙", $hyds)
+            @1087 if ($hyds < 1) {
+                @1088 return
+            } @1089
+            @1090 SetTaskLog($混沌五行, 157)
+            @1091 return
+        } @1092
+        @1094 if ($混沌五行 == 157) {
+            @1096 GetNpcNum("混元大仙", $hyds)
+            @1097 if ($hyds < 1) {
+                @1098 return
+            } @1099
+            @1100 GetItem("火狐皮", 10, $lf)
+            @1101 if ($lf >= 10) {
+                @1102 SetTaskLog($混沌五行, 160)
+                @1103 TakeItem("火狐皮", 10)
+                @1104 return
+            } @1105
+            @1106 return
+        } @1107
+        @1109 if ($混沌五行 == 160) {
+            @1111 GetNpcNum("混元大仙", $hyds)
+            @1112 if ($hyds < 1) {
+                @1113 return
+            } @1114
+            @1115 SetKillNpc("金魔", 0)
+            @1116 GetMapNpc("耀金五层", "金魔", $N)
+            @1117 if ($N < 1) {
+                @1118 AddMapNpcPos("耀金五层", "金魔", 6411, 4553)
+                @1119 SendMsgToSpc("金魔已出现在地图中间！")
+            } @1120
+            @1121 SetTaskLog($混沌五行, 191)
+            @1122 return
+        } @1123
+        @1125 if ($混沌五行 == 161) {
+            @1127 GetNpcNum("混元大仙", $hyds)
+            @1128 if ($hyds < 1) {
+                @1129 return
+            } @1130
+            @1131 GetItem("火狐皮", 5, $lf)
+            @1132 if ($lf >= 5) {
+                @1133 SetTaskLog($混沌五行, 162)
+                @1134 TakeItem("火狐皮", 5)
+                @1135 return
+            } @1136
+            @1137 return
+        } @1138
+        @1140 if ($混沌五行 == 162) {
+            @1142 GetNpcNum("混元大仙", $hyds)
+            @1143 if ($hyds < 1) {
+                @1144 return
+            } @1145
+            @1146 SetTaskLog($混沌五行, 163)
+            @1147 return
+        } @1148
+        @1150 if ($混沌五行 == 163) {
+            @1152 GetNpcNum("混元大仙", $hyds)
+            @1153 if ($hyds < 1) {
+                @1154 return
+            } @1155
+            @1156 GetItem("火狐皮", 10, $lf)
+            @1157 if ($lf >= 10) {
+                @1158 SetTaskLog($混沌五行, 164)
+                @1159 TakeItem("火狐皮", 10)
+                @1160 return
+            } @1161
+            @1162 return
+        } @1163
+        @1165 if ($混沌五行 == 164) {
+            @1167 GetNpcNum("混元大仙", $hyds)
+            @1168 if ($hyds < 1) {
+                @1169 return
+            } @1170
+            @1171 SetTaskLog($混沌五行, 165)
+            @1172 return
+        } @1173
+        @1175 if ($混沌五行 == 165) {
+            @1177 GetNpcNum("混元大仙", $hyds)
+            @1178 if ($hyds < 1) {
+                @1179 return
+            } @1180
+            @1181 GetItem("火狐皮", 5, $lf)
+            @1182 if ($lf >= 5) {
+                @1183 SetTaskLog($混沌五行, 166)
+                @1184 TakeItem("火狐皮", 5)
+                @1185 return
+            } @1186
+            @1187 return
+        } @1188
+        @1190 if ($混沌五行 == 166) {
+            @1192 GetNpcNum("混元大仙", $hyds)
+            @1193 if ($hyds < 1) {
+                @1194 return
+            } @1195
+            @1196 SetTaskLog($混沌五行, 167)
+            @1197 return
+        } @1198
+        @1200 if ($混沌五行 == 167) {
+            @1202 GetNpcNum("混元大仙", $hyds)
+            @1203 if ($hyds < 1) {
+                @1204 return
+            } @1205
+            @1206 GetItem("火狐皮", 10, $lf)
+            @1207 if ($lf >= 10) {
+                @1208 SetTaskLog($混沌五行, 160)
+                @1209 TakeItem("火狐皮", 10)
+                @1210 return
+            } @1211
+            @1212 return
+        } @1213
+        @1215 if ($混沌五行 == 171) {
+            @1217 GetNpcNum("混元大仙", $hyds)
+            @1218 if ($hyds < 1) {
+                @1219 return
+            } @1220
+            @1221 GetItem("火狐皮", 10, $lf)
+            @1222 if ($lf >= 10) {
+                @1223 SetTaskLog($混沌五行, 172)
+                @1224 TakeItem("火狐皮", 10)
+                @1225 return
+            } @1226
+            @1227 return
+        } @1228
+        @1230 if ($混沌五行 == 172) {
+            @1232 GetNpcNum("混元大仙", $hyds)
+            @1233 if ($hyds < 1) {
+                @1234 return
+            } @1235
+            @1236 SetTaskLog($混沌五行, 173)
+            @1237 return
+        } @1238
+        @1240 if ($混沌五行 == 173) {
+            @1242 GetNpcNum("混元大仙", $hyds)
+            @1243 if ($hyds < 1) {
+                @1244 return
+            } @1245
+            @1246 GetItem("火狐皮", 10, $lf)
+            @1247 if ($lf >= 10) {
+                @1248 SetTaskLog($混沌五行, 174)
+                @1249 TakeItem("火狐皮", 10)
+                @1250 return
+            } @1251
+            @1252 return
+        } @1253
+        @1255 if ($混沌五行 == 174) {
+            @1257 GetNpcNum("混元大仙", $hyds)
+            @1258 if ($hyds < 1) {
+                @1259 return
+            } @1260
+            @1261 SetTaskLog($混沌五行, 175)
+            @1262 return
+        } @1263
+        @1265 if ($混沌五行 == 175) {
+            @1267 GetNpcNum("混元大仙", $hyds)
+            @1268 if ($hyds < 1) {
+                @1269 return
+            } @1270
+            @1271 GetItem("火狐皮", 5, $lf)
+            @1272 if ($lf >= 5) {
+                @1273 SetTaskLog($混沌五行, 176)
+                @1274 TakeItem("火狐皮", 5)
+                @1275 return
+            } @1276
+            @1277 return
+        } @1278
+        @1280 if ($混沌五行 == 176) {
+            @1282 GetNpcNum("混元大仙", $hyds)
+            @1283 if ($hyds < 1) {
+                @1284 return
+            } @1285
+            @1286 SetTaskLog($混沌五行, 177)
+            @1287 return
+        } @1288
+        @1290 if ($混沌五行 == 177) {
+            @1292 GetNpcNum("混元大仙", $hyds)
+            @1293 if ($hyds < 1) {
+                @1294 return
+            } @1295
+            @1296 GetItem("火狐皮", 5, $lf)
+            @1297 if ($lf >= 5) {
+                @1298 SetTaskLog($混沌五行, 160)
+                @1299 TakeItem("火狐皮", 5)
+                @1300 return
+            } @1301
+            @1302 return
+        } @1303
+        @1305 if ($混沌五行 == 191) {
+            @1307 GetNpcNum("混元大仙", $hyds)
+            @1308 if ($hyds < 1) {
+                @1309 return
+            } @1310
+            @1311 GetKillNum($金魔)
+            @1312 if ($金魔 < 1) {
+                @1313 GetMapNpc("耀金五层", "金魔", $N)
+                @1314 if ($N < 1) {
+                    @1315 AddMapNpcPos("耀金五层", "金魔", 6411, 4553)
+                    @1316 SendMsgToSpc("金魔已出现在地图中间！")
+                } @1317
+                @1318 return
+            } @1319
+            @1320 SetTaskLog($混沌五行, 200)
+            @1321 return
+        } @1322
+        @1325 if ($混沌五行 == 200) {
+            @1327 GetNpcNum("混元大仙", $hyds)
+            @1328 if ($hyds < 1) {
+                @1329 return
+            } @1330
+            @1331 SetTaskLog($混沌五行, 201)
+            @1332 SendMsgToSpc("青水一层西面传来异常声响。")
+            @1333 return
+        } @1334
+        @1337 if ($混沌五行 == 201) {
+            @1339 GetNpcNum("机关摇杆-西", $sz)
+            @1340 if ($sz < 1) {
+                @1341 return
+            } @1342
+            @1343 SetTaskLog($混沌五行, 202)
+            @1344 SendMsgToSpc("青水一层东面传来异常声响。")
+            @1345 return
+        } @1346
+        @1348 if ($混沌五行 == 202) {
+            @1350 GetNpcNum("机关摇杆-东", $sz)
+            @1351 if ($sz < 1) {
+                @1352 return
+            } @1353
+            @1354 SetTaskLog($混沌五行, 203)
+            @1355 SendMsgToSpc("青水一层西面传来异常声响。")
+            @1356 return
+        } @1357
+        @1359 if ($混沌五行 == 203) {
+            @1361 GetNpcNum("机关摇杆-西", $sz)
+            @1362 if ($sz < 1) {
+                @1363 return
+            } @1364
+            @1365 SetTaskLog($混沌五行, 204)
+            @1366 SendMsgToSpc("青水一层东面传来异常声响。")
+            @1367 return
+        } @1368
+        @1370 if ($混沌五行 == 204) {
+            @1372 GetNpcNum("机关摇杆-东", $sz)
+            @1373 if ($sz < 1) {
+                @1374 return
+            } @1375
+            @1376 SetTaskLog($混沌五行, 205)
+            @1377 SendMsgToSpc("青水一层西面传来异常声响。")
+            @1378 return
+        } @1379
+        @1381 if ($混沌五行 == 205) {
+            @1383 GetNpcNum("机关摇杆-西", $sz)
+            @1384 if ($sz < 1) {
+                @1385 return
+            } @1386
+            @1387 SetTaskLog($混沌五行, 206)
+            @1388 SendMsgToSpc("青水一层西面传来异常声响。")
+            @1389 return
+        } @1390
+        @1392 if ($混沌五行 == 206) {
+            @1394 GetNpcNum("机关摇杆-西", $sz)
+            @1395 if ($sz < 1) {
+                @1396 return
+            } @1397
+            @1398 SetTaskLog($混沌五行, 207)
+            @1399 SendMsgToSpc("青水一层西面传来异常声响。")
+            @1400 return
+        } @1401
+        @1403 if ($混沌五行 == 207) {
+            @1405 GetNpcNum("机关摇杆-西", $sz)
+            @1406 if ($sz < 1) {
+                @1407 return
+            } @1408
+            @1409 SetTaskLog($混沌五行, 209)
+            @1410 SendMsgToSpc("机关已全部打开，传送点已经可以使用。")
+            @1411 return
+        } @1412
+        @1415 if ($混沌五行 == 209) {
+            @1417 GetNpcNum("混元大仙", $sz)
+            @1418 if ($sz < 1) {
+                @1419 return
+            } @1420
+            @1421 DelKillNpc("炽火")
+            @1422 SetKillNpc("炽火", 0)
+            @1423 SetTaskLog($混沌五行, 210)
+            @1424 return
+        } @1425
+        @1429 if ($混沌五行 == 210) {
+            @1431 GetNpcNum("混元大仙", $sz)
+            @1432 if ($sz < 1) {
+                @1433 return
+            } @1434
+            @1435 GetKillNum($炽火)
+            @1436 if ($炽火 < 10) {
+                @1437 return
+            } @1438
+            @1439 SetTaskLog($混沌五行, 212)
+            @1440 return
+        } @1441
+        @1444 if ($混沌五行 == 212) {
+            @1446 GetNpcNum("混元大仙", $sz)
+            @1447 if ($sz < 1) {
+                @1448 return
+            } @1449
+            @1450 SetTaskLog($混沌五行, 213)
+            @1451 return
+        } @1452
+        @1455 if ($混沌五行 == 213) {
+            @1457 GetNpcNum("混元大仙", $sz)
+            @1458 if ($sz < 1) {
+                @1459 return
+            } @1460
+            @1461 GetItem("五行灵石", 15, $lf)
+            @1462 if ($lf >= 15) {
+                @1463 SetTaskLog($混沌五行, 214)
+                @1464 TakeItem("五行灵石", 15)
+                @1465 return
+            } @1466
+            @1467 return
+        } @1468
+        @1471 if ($混沌五行 == 214) {
+            @1473 GetNpcNum("混元大仙", $sz)
+            @1474 if ($sz < 1) {
+                @1475 return
+            } @1476
+            @1477 SetTaskLog($混沌五行, 215)
+            @1478 return
+        } @1479
+        @1482 if ($混沌五行 == 215) {
+            @1484 GetNpcNum("混元大仙", $sz)
+            @1485 if ($sz < 1) {
+                @1486 return
+            } @1487
+            @1488 GetItem("火狐皮", 20, $lf)
+            @1489 if ($lf >= 20) {
+                @1490 SetTaskLog($混沌五行, 216)
+                @1491 TakeItem("火狐皮", 20)
+                @1492 return
+            } @1493
+            @1494 return
+        } @1495
+        @1498 if ($混沌五行 == 216) {
+            @1500 GetNpcNum("混元大仙", $sz)
+            @1501 if ($sz < 1) {
+                @1502 return
+            } @1503
+            @1504 SetKillNpc("木魔", 0)
+            @1505 GetMapNpc("青水五层", "木魔", $N)
+            @1506 if ($N > 0) {
+                @1507 SendMsgToSpc("木魔已经出现在山洞西北角!")
+            } @1508
+            @1509 if ($N < 1) {
+                @1510 AddMapNpcPos("青水五层", "木魔", 1660, 1345)
+                @1511 SendMsgToSpc("木魔已经出现在山洞西北角!")
+            } @1512
+            @1513 SetTaskLog($混沌五行, 217)
+            @1514 return
+        } @1515
+        @1517 if ($混沌五行 == 217) {
+            @1519 GetNpcNum("混元大仙", $sz)
+            @1520 if ($sz < 1) {
+                @1521 return
+            } @1522
+            @1523 GetKillNum($木魔)
+            @1524 if ($木魔 < 1) {
+                @1525 SendMsgToSpc("你还没有打死木魔!")
+                @1526 GetMapNpc("青水五层", "木魔", $N)
+                @1527 if ($N < 1) {
+                    @1528 AddMapNpcPos("青水五层", "木魔", 1660, 1345)
+                    @1529 SendMsgToSpc("木魔出现在山洞西北角!")
+                    @1530 return
+                } @1531
+                @1532 return
+            } @1533
+            @1534 SetKillNpc("火魔", 0)
+            @1535 GetMapNpc("青水五层", "火魔", $N)
+            @1536 if ($N > 0) {
+                @1537 SendMsgToSpc("火魔已经出现在山洞东北角!")
+            } @1538
+            @1539 if ($N < 1) {
+                @1540 AddMapNpcPos("青水五层", "火魔", 10513, 1009)
+                @1541 SendMsgToSpc("火魔已经出现在山洞东北角!")
+            } @1542
+            @1543 SetTaskLog($混沌五行, 218)
+            @1544 return
+        } @1545
+        @1547 if ($混沌五行 == 218) {
+            @1549 GetNpcNum("混元大仙", $sz)
+            @1550 if ($sz < 1) {
+                @1551 return
+            } @1552
+            @1553 GetKillNum($火魔)
+            @1554 if ($火魔 < 1) {
+                @1555 SendMsgToSpc("你还没有打死火魔!")
+                @1556 GetMapNpc("青水五层", "火魔", $N)
+                @1557 if ($N < 1) {
+                    @1558 AddMapNpcPos("青水五层", "火魔", 10513, 1009)
+                    @1559 SendMsgToSpc("火魔出现在山洞东北角!")
+                    @1560 return
+                } @1561
+                @1562 return
+            } @1563
+            @1564 SetKillNpc("土魔", 0)
+            @1565 GetMapNpc("青水五层", "土魔", $N)
+            @1566 if ($N > 0) {
+                @1567 SendMsgToSpc("火魔已经出现在山洞西南角!")
+            } @1568
+            @1569 if ($N < 1) {
+                @1570 AddMapNpcPos("青水五层", "土魔", 2353, 8291)
+                @1571 SendMsgToSpc("土魔已经出现在山洞西南角!")
+            } @1572
+            @1573 SetTaskLog($混沌五行, 219)
+            @1574 return
+        } @1575
+        @1577 if ($混沌五行 == 219) {
+            @1579 GetNpcNum("混元大仙", $sz)
+            @1580 if ($sz < 1) {
+                @1581 return
+            } @1582
+            @1583 GetKillNum($土魔)
+            @1584 if ($土魔 < 1) {
+                @1585 SendMsgToSpc("你还没有打死土魔!")
+                @1586 GetMapNpc("青水五层", "土魔", $N)
+                @1587 if ($N < 1) {
+                    @1588 AddMapNpcPos("青水五层", "土魔", 2353, 8291)
+                    @1589 SendMsgToSpc("土魔出现在山洞西南角!")
+                    @1590 return
+                } @1591
+                @1592 return
+            } @1593
+            @1594 SetKillNpc("金魔", 0)
+            @1595 GetMapNpc("青水五层", "金魔", $N)
+            @1596 if ($N > 0) {
+                @1597 SendMsgToSpc("金魔已经出现在山洞东南角!")
+            } @1598
+            @1599 if ($N < 1) {
+                @1600 AddMapNpcPos("青水五层", "金魔", 10971, 7799)
+                @1601 SendMsgToSpc("金魔已经出现在山洞东南角!")
+            } @1602
+            @1603 SetTaskLog($混沌五行, 220)
+            @1604 return
+        } @1605
+        @1607 if ($混沌五行 == 220) {
+            @1609 GetNpcNum("混元大仙", $sz)
+            @1610 if ($sz < 1) {
+                @1611 return
+            } @1612
+            @1613 GetKillNum($金魔)
+            @1614 if ($金魔 < 1) {
+                @1615 SendMsgToSpc("你还没有打死金魔!")
+                @1616 GetMapNpc("青水五层", "金魔", $N)
+                @1617 if ($N < 1) {
+                    @1618 AddMapNpcPos("青水五层", "金魔", 10971, 7799)
+                    @1619 SendMsgToSpc("金魔出现在山洞东南角!")
+                    @1620 return
+                } @1621
+                @1622 return
+            } @1623
+            @1624 SetKillNpc("水魔", 0)
+            @1625 GetMapNpc("青水五层", "水魔", $N)
+            @1626 if ($N > 0) {
+                @1627 SendMsgToSpc("水魔已经出现在山洞中心!")
+            } @1628
+            @1629 if ($N < 1) {
+                @1630 AddMapNpcPos("青水五层", "水魔", 6399, 4548)
+                @1631 SendMsgToSpc("水魔已经出现在山洞中间!")
+            } @1632
+            @1633 SetTaskLog($混沌五行, 221)
+            @1634 return
+        } @1635
+        @1637 if ($混沌五行 == 221) {
+            @1638 GetNpcNum("混元大仙", $sz)
+            @1639 if ($sz < 1) {
+                @1640 return
+            } @1641
+            @1642 GetKillNum($水魔)
+            @1643 if ($水魔 < 1) {
+                @1644 SendMsgToSpc("你还没有打死水魔!")
+                @1645 GetMapNpc("青水五层", "水魔", $N)
+                @1646 if ($N < 1) {
+                    @1647 AddMapNpcPos("青水五层", "水魔", 6399, 4548)
+                    @1648 SendMsgToSpc("水魔出现在山洞中间!")
+                    @1649 return
+                } @1650
+                @1651 return
+            } @1652
+            @1653 call wxjl
+            @1654 LoadMap("\\Map\\华东\\杭州城.map")
+            @1655 Stand(7094, 7366, 5)
+            @1656 FadeIn()
+            @1657 return
+        } @1658
+    } @1661
+    @1663 proc wxjl {
+        @1665 DelTaskLog($混沌五行奖励)
+        @1666 DeleTaskLog($混沌五行)
+        @1667 AddTaskValue("Day", "混沌五行", 1)
+        @1669 DelKillNpc($炽火)
+        @1670 DelKillNpc($金魔)
+        @1671 DelKillNpc($木魔)
+        @1672 DelKillNpc($水魔)
+        @1673 DelKillNpc($火魔)
+        @1674 DelKillNpc($土魔)
+        @1677 AddExp(3000000)
+        @1678 AddNumen(3000)
+        @1679 GiveItem("强化宝石", 5, 1)
+        @1680 SendMsgToWorld("恭喜『%s』完成混元五行任务获得300万经验，3000元神!")
+        @1681 GiveItem("天书残卷", 1, 1)
+    } @1682
+}

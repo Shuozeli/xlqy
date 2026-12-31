@@ -1,0 +1,17 @@
+// Migrated from task\物品\九凤镯.txt
+#[source(path = "Usr/GameServer/Task/物品/九凤镯.txt", sha256 = "eaaf6ea9bdd29a9616fe7e54468d2ff70d8a3f93745540726c48d0a49c24f0df", bytes = 272, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("九凤镯") id "task\\物品\\九凤镯.txt" vpath "\\Task\\物品\\九凤镯.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk != 1) {
+            @4 SendMsgToSpc("不能在城镇或者特殊地图里面使用此物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @9 AddNpc("九凤守将")
+        @10 SendMsgToSpc("『九凤守将』出现了")
+        @11 UseItem(1)
+    } @12
+}

@@ -1,0 +1,24 @@
+// Migrated from task\活动\70仙戒指.txt
+#[source(path = "Usr/GameServer/Task/活动/70仙戒指.txt", sha256 = "16d37653f8112ff34fc88399e2cc4854c42b4762f04d29e8ff92b2aa87770d03", bytes = 459, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\70仙戒指.txt" vpath "\\Task\\活动\\70仙戒指.txt" {
+    @1 proc Main {
+        @2 GetItem("70级仙器碎片", 7, $sqsp)
+        @3 if ($sqsp < 7) {
+            @4 return
+        } @5
+        @6 MsgLog("仙器活动", "用7个仙器碎片合成了1个70级仙器戒指")
+        @7 SendMsgToWorld("恭喜『%s』用7个仙器碎片合成了1个仙器戒指。")
+        @8 DelTaskLog($70仙戒指)
+        @9 TakeItem("70级仙器碎片", 7)
+        @10 GetSex($S)
+        @11 if ($S == 0) {
+            @12 GiveTaskItem("蓝钻戒指", 3, 0, 458783, 1)
+        } @13
+        @15 if ($S == 1) {
+            @16 GiveTaskItem("绿宝石戒指", 3, 0, 458783, 1)
+        } @17
+        @18 return
+        @19 end_if
+    } @20
+}

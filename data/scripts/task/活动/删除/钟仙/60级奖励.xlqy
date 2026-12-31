@@ -1,0 +1,96 @@
+// Migrated from task\活动\删除\钟仙\60级奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/钟仙/60级奖励.txt", sha256 = "33d2ddb340f59b5f5a9d7acb2aef1e3b0faf0eaf4e5b5b0a750f1958e8ef9065", bytes = 2217, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\钟仙\\60级奖励.txt" vpath "\\Task\\活动\\删除\\钟仙\\60级奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($60级奖励)
+        @3 GetNpcNum("钟仙", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("周围没有钟仙")
+            @6 return
+        } @7
+        @8 GetLevel($L)
+        @9 CompDateTime("2099-12-31 00:00", $tmp)
+        @10 if ($tmp > 0) {
+            @11 SendMsgToSpc("活动已经结束。")
+            @12 return
+        } @13
+        @14 GetTaskLog($消灭魔鬼)
+        @15 if ($消灭魔鬼 < 1) {
+            @16 return
+        } @17
+        @18 if ($L < 60) {
+            @19 SendMsgToSpc("你的等级不够60级")
+            @20 return
+        } @21
+        @22 GetKillNum($大魔头)
+        @23 if ($大魔头 < 3) {
+            @24 SendMsgToSpc("你杀的大魔头不够3个")
+            @25 return
+        } @26
+        @27 GetFlagTime(0, $time)
+        @28 if ($time != 0) {
+            @29 SendMsgToSpc("双倍经验模式尚未结束")
+            @30 return
+        } @31
+        @32 GetFlagTime(1, $time)
+        @33 if ($time != 0) {
+            @34 SendMsgToSpc("双倍元神模式尚未结束")
+            @35 return
+        } @36
+        @37 GetFlagTime(2, $time)
+        @38 if ($time != 0) {
+            @39 SendMsgToSpc("挂机经验模式尚未结束")
+            @40 return
+        } @41
+        @42 GetFlagTime(3, $time)
+        @43 if ($time != 0) {
+            @44 SendMsgToSpc("挂机元神模式尚未结束")
+            @45 return
+        } @46
+        @47 SetTaskLog($消灭魔鬼, 0)
+        @48 SetTaskVar($消灭魔鬼, 0)
+        @49 DelKillNpc("大魔头")
+        @50 Random($奖励, 7)
+        @51 if ($奖励 == 1) {
+            @52 SetFlagTime(0, 3600)
+            @53 SendMsgToSpc("恭喜你获得1小时双倍经验")
+            @54 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @55
+        @56 if ($奖励 == 2) {
+            @57 SetFlagTime(2, 3600)
+            @58 SendMsgToSpc("恭喜你获得1小时挂机经验")
+            @59 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @60
+        @61 if ($奖励 == 3) {
+            @62 SetFlagTime(3, 3600)
+            @63 SendMsgToSpc("恭喜你获得1小时挂机元神")
+            @64 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @65
+        @66 if ($奖励 == 4) {
+            @67 SetFlagTime(1, 3600)
+            @68 SendMsgToSpc("恭喜你获得1小时双倍元神")
+            @69 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @70
+        @71 if ($奖励 == 5) {
+            @72 SetItemDate(3)
+            @73 GiveItem("星光灿烂", 1, 1)
+            @74 SetItemDate(0)
+            @75 SendMsgToSpc("恭喜你获得星光灿烂")
+            @76 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @77
+        @78 if ($奖励 == 6) {
+            @79 SetItemDate(3)
+            @80 GiveItem("龙凤两仪", 1, 1)
+            @81 SetItemDate(0)
+            @82 SendMsgToSpc("恭喜你获得龙凤两仪")
+            @83 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @84
+        @85 if ($奖励 == 7) {
+            @86 SetItemDate(3)
+            @87 GiveItem("心心相印", 1, 1)
+            @88 SetItemDate(0)
+            @89 SendMsgToSpc("恭喜你获得心心相印")
+            @90 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @91
+    } @92
+}

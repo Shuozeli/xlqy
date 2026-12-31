@@ -1,0 +1,86 @@
+// Migrated from task\结婚\结婚.txt
+#[source(path = "Usr/GameServer/Task/结婚/结婚.txt", sha256 = "86f873653953602ab10d7104d2d20c8d714f386d8c5d2704e31ce6c1a19c399d", bytes = 2023, encoding = "utf-8-sig")]
+script server "task\\结婚\\结婚.txt" vpath "\\Task\\结婚\\结婚.txt" {
+    @1 proc Main {
+        @3 GetMarry($M)
+        @4 if ($M == 1) {
+            @5 SendMsgToSpc("你已经结婚了")
+            @6 return
+        } @7
+        @9 GetTeamNum($Num)
+        @10 if ($Num != 2) {
+            @11 SendMsgToSpc("需二人组队!")
+            @12 return
+        } @13
+        @15 GetFavor($Fav)
+        @16 if ($Fav < 30000) {
+            @17 SendMsgToSpc("你的好感不够!")
+            @18 return
+        } @19
+        @21 GetTeamFavor($TFav)
+        @22 if ($TFav < 30000) {
+            @23 SendMsgToSpc("队友好感不够!")
+            @24 return
+        } @25
+        @27 GetSex($Sex)
+        @30 if ($Sex == 0) {
+            @31 GetItem("同心锁", 1, $tmp)
+            @32 if ($tmp < 1) {
+                @33 SendMsgToSpc("缺少同心锁!")
+                @34 return
+            } @35
+            @37 GetTeamItem("同心结", 1, $tmp)
+            @38 if ($tmp < 1) {
+                @39 SendMsgToSpc("队友缺少同心结!")
+                @40 return
+            } @41
+            @43 TakeItem("同心锁", 1)
+            @44 TakeTeamItem("同心结", 1)
+            @46 GetTaskLog($结婚戒指)
+            @47 if ($结婚戒指 < 2) {
+                @48 GiveTaskItem("君子", 3, 4, 7340319, 1)
+            } @49
+            @51 GetTeamTaskLog($结婚戒指)
+            @52 if ($结婚戒指 < 2) {
+                @53 GiveTeamTaskItem("淑女", 3, 4, 7340319, 1)
+            } @54
+        } @56
+        @60 if ($Sex == 1) {
+            @61 GetItem("同心结", 1, $tmp)
+            @62 if ($tmp < 1) {
+                @63 SendMsgToSpc("缺少同心结!")
+                @64 return
+            } @65
+            @66 GetTeamItem("同心锁", 1, $tmp)
+            @67 if ($tmp < 1) {
+                @68 SendMsgToSpc("队友缺少同心锁!")
+                @69 return
+            } @70
+            @71 TakeItem("同心结", 1)
+            @72 TakeTeamItem("同心锁", 1)
+            @74 GetTaskLog($结婚戒指)
+            @75 if ($结婚戒指 < 2) {
+                @76 GiveTaskItem("淑女", 3, 4, 7340319, 1)
+            } @77
+            @79 GetTeamTaskLog($结婚戒指)
+            @80 if ($结婚戒指 < 2) {
+                @81 GiveTeamTaskItem("君子", 3, 4, 7340319, 1)
+            } @82
+        } @84
+        @86 SetTaskLog($结婚戒指, 2)
+        @87 SetTeamLog($结婚戒指, 2)
+        @89 MakeMarry()
+        @92 DeleTaskLog($同心同锁)
+        @93 DeleTeamTaskLog($同心同锁)
+        @96 SetTaskVar($同心同锁, 0)
+        @97 SetTeamVar($同心同锁, 0)
+        @99 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @100 AddEffect("\\Skill\\效果\\烟花\\015.txt")
+        @101 AddEffect("\\Skill\\效果\\烟花\\016.txt")
+        @102 AddEffect("\\Skill\\效果\\烟花\\017.txt")
+        @103 AddEffect("\\Skill\\效果\\结婚\\007.txt")
+        @104 AddEffectToMap("\\Skill\\效果\\结婚\\005.txt")
+        @106 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\001.txt")
+        @107 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\002.txt")
+    } @109
+}

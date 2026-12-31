@@ -1,0 +1,16 @@
+// Migrated from task\主线任务\浪翻云的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/浪翻云的奖励.txt", sha256 = "12007f5fc5d5b9a28ae1aa11234a78d85f354564a1d1b3b344b2443d79a49908", bytes = 282, encoding = "utf-8-sig")]
+script server "task\\主线任务\\浪翻云的奖励.txt" vpath "\\Task\\主线任务\\浪翻云的奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("浪翻云", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有浪翻云")
+            @5 return
+        } @6
+        @7 GetTaskLog(raw("$秋风鸿雁 == 11"))
+        @8 TakeItem("慧明方丈的信", 1)
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @10 SetTaskLog($秋风鸿雁, 12)
+        @11 SetTaskVar($秋风鸿雁, 12)
+    } @12
+}

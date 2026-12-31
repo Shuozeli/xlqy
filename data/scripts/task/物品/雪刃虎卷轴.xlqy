@@ -1,0 +1,35 @@
+// Migrated from task\物品\雪刃虎卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/雪刃虎卷轴.txt", sha256 = "440ef921b6ffbcb0b35f8055834401d367dee927d61d00da6797c62395e3b87f", bytes = 577, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("雪刃虎卷轴") id "task\\物品\\雪刃虎卷轴.txt" vpath "\\Task\\物品\\雪刃虎卷轴.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetCombItemKind($K)
+        @9 if ($K != 8) {
+            @10 SendMsgToSpc("生活技能栏物品不能炼化。")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 GetItemName($Name)
+        @15 CompString($Name, "冥光狼", $Re)
+        @16 if ($Re == 0) {
+            @17 UseItem(1)
+            @18 SetItemName("雪刃虎")
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+        @22 CompString($Name, "噬炎鸟", $Re)
+        @23 if ($Re == 0) {
+            @24 UseItem(1)
+            @25 SetItemName("雪刃虎")
+            @26 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @27 return
+        } @28
+        @29 UseItem(0)
+    } @30
+}

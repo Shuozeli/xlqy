@@ -1,0 +1,9 @@
+// Migrated from task\物品\冥心丹.txt
+#[source(path = "Usr/GameServer/Task/物品/冥心丹.txt", sha256 = "4dc025623f3ba50b3ff75b6c3cbe263a6343579ce8e3eeac4f50697ddf6d5f30", bytes = 81, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("冥心丹") id "task\\物品\\冥心丹.txt" vpath "\\Task\\物品\\冥心丹.txt" {
+    @1 proc Main {
+        @2 AddFlagTime(2, 3600)
+        @3 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @4
+}

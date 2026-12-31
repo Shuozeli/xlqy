@@ -1,0 +1,32 @@
+// Migrated from task\主线任务\绿野仙踪.txt
+#[source(path = "Usr/GameServer/Task/主线任务/绿野仙踪.txt", sha256 = "3aa8a79ea8450cd00e9cff7ba73f9be4176b14a422ecbfabd1305405109e3105", bytes = 550, encoding = "utf-8-sig")]
+script server "task\\主线任务\\绿野仙踪.txt" vpath "\\Task\\主线任务\\绿野仙踪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($绿野仙踪)
+        @4 if ($绿野仙踪 == 0) {
+            @5 SetTaskLog($绿野仙踪, 1)
+            @6 SetTaskVar($绿野仙踪, 2)
+            @7 return
+        } @8
+        @10 if ($绿野仙踪 == 1) {
+            @11 GetKillNum($飞飞仙女)
+            @12 if ($飞飞仙女 < 1) {
+                @13 return
+            } @14
+            @15 SetTaskLog($绿野仙踪, 2)
+            @16 SetTaskVar($绿野仙踪, 3)
+            @17 return
+        } @18
+        @20 if ($绿野仙踪 == 2) {
+            @21 SetTaskLog($绿野仙踪, 3)
+            @22 SetTaskVar($绿野仙踪, 4)
+            @23 return
+        } @24
+        @26 if ($绿野仙踪 == 3) {
+            @27 SetTaskLog($绿野仙踪, 4)
+            @28 SetTaskVar($绿野仙踪, 5)
+            @29 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @30 return
+        } @31
+    } @32
+}

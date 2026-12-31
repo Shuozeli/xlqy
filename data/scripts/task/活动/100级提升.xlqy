@@ -1,0 +1,496 @@
+// Migrated from task\活动\100级提升.txt
+#[source(path = "Usr/GameServer/Task/活动/100级提升.txt", sha256 = "9f0ce197fc8b7dc2b7de07e7f1e94a2627107365504751d5b8a770ed657ccbf0", bytes = 9936, encoding = "utf-8-sig")]
+script server "task\\活动\\100级提升.txt" vpath "\\Task\\活动\\100级提升.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($100级提升)
+        @3 GetTaskLog($补天条件)
+        @4 GetItemClass($cl)
+        @5 if ($cl != 4) {
+            @6 SendMsgToSpc("您合成栏中的物品不是神器装备。")
+            @7 return
+        } @8
+        @9 GetCombItemNum($N)
+        @10 if ($N != 1) {
+            @11 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @12 UseItem(0)
+            @13 return
+        } @14
+        @15 GetNumen($N)
+        @16 if ($N < 200000) {
+            @17 SendMsgToSpc("您的元神不足20万")
+            @18 return
+        } @19
+        @20 GetFame($F)
+        @21 if ($F < 1000) {
+            @22 SendMsgToSpc("您身上的声望不足1000")
+            @23 return
+        } @24
+        @26 GetItemName($Name)
+        @27 CompString($Name, "龙斩宝刀", $Re)
+        @28 if ($Re == 0) {
+            @29 call XH
+            @30 GetTaskLog($补天条件)
+            @31 if ($补天条件 == 1) {
+                @32 SetItemName("泣鬼封魔刀")
+                @33 MsgLog("神器提升", "武器提升")
+                @34 return
+            } @35
+            @36 return
+        } @37
+        @38 CompString($Name, "紫霞玄天刀", $Re)
+        @39 if ($Re == 0) {
+            @40 call XH
+            @41 GetTaskLog($补天条件)
+            @42 if ($补天条件 == 1) {
+                @43 DeleTaskLog($补天条件)
+                @44 SetItemName("破空神刃")
+                @45 MsgLog("神器提升", "武器提升")
+                @46 return
+            } @47
+            @48 return
+        } @49
+        @50 CompString($Name, "灭世杖", $Re)
+        @51 if ($Re == 0) {
+            @52 call XH
+            @53 GetTaskLog($补天条件)
+            @54 if ($补天条件 == 1) {
+                @55 DeleTaskLog($补天条件)
+                @56 SetItemName("九天神蛟杖")
+                @57 MsgLog("神器提升", "武器提升")
+                @58 return
+            } @59
+            @60 return
+        } @61
+        @62 CompString($Name, "妖冥杖", $Re)
+        @63 if ($Re == 0) {
+            @64 call XH
+            @65 GetTaskLog($补天条件)
+            @66 if ($补天条件 == 1) {
+                @67 DeleTaskLog($补天条件)
+                @68 SetItemName("幻冥魔羽杖")
+                @69 MsgLog("神器提升", "武器提升")
+                @70 return
+            } @71
+            @72 return
+        } @73
+        @74 CompString($Name, "天煞魔剑", $Re)
+        @75 if ($Re == 0) {
+            @76 call XH
+            @77 GetTaskLog($补天条件)
+            @78 if ($补天条件 == 1) {
+                @79 DeleTaskLog($补天条件)
+                @80 SetItemName("地劫神剑")
+                @81 MsgLog("神器提升", "武器提升")
+                @82 return
+            } @83
+            @84 return
+        } @85
+        @86 CompString($Name, "琉光剑", $Re)
+        @87 if ($Re == 0) {
+            @88 call XH
+            @89 GetTaskLog($补天条件)
+            @90 if ($补天条件 == 1) {
+                @91 DeleTaskLog($补天条件)
+                @92 SetItemName("九阴勾魂剑")
+                @93 MsgLog("神器提升", "武器提升")
+                @94 return
+            } @95
+            @96 return
+        } @97
+        @99 CompString($Name, "金丝龙纹甲", $Re)
+        @100 if ($Re == 0) {
+            @101 call XH
+            @102 GetTaskLog($补天条件)
+            @103 if ($补天条件 == 1) {
+                @104 DeleTaskLog($补天条件)
+                @105 SetItemName("蚩尤神甲")
+                @106 MsgLog("神器提升", "衣服提升")
+                @107 return
+            } @108
+            @109 return
+        } @110
+        @111 CompString($Name, "九龙碧玉甲", $Re)
+        @112 if ($Re == 0) {
+            @113 call XH
+            @114 GetTaskLog($补天条件)
+            @115 if ($补天条件 == 1) {
+                @116 DeleTaskLog($补天条件)
+                @117 SetItemName("金丝血惑甲")
+                @118 MsgLog("神器提升", "衣服提升")
+                @119 return
+            } @120
+            @121 return
+        } @122
+        @123 CompString($Name, "思冥法袍", $Re)
+        @124 if ($Re == 0) {
+            @125 call XH
+            @126 GetTaskLog($补天条件)
+            @127 if ($补天条件 == 1) {
+                @128 DeleTaskLog($补天条件)
+                @129 SetItemName("圣灵玄天衣")
+                @130 MsgLog("神器提升", "衣服提升")
+                @131 return
+            } @132
+            @133 return
+        } @134
+        @135 CompString($Name, "月灵法裙", $Re)
+        @136 if ($Re == 0) {
+            @137 call XH
+            @138 GetTaskLog($补天条件)
+            @139 if ($补天条件 == 1) {
+                @140 DeleTaskLog($补天条件)
+                @141 SetItemName("瑶池仙姬裙")
+                @142 MsgLog("神器提升", "衣服提升")
+                @143 return
+            } @144
+            @145 return
+        } @146
+        @147 CompString($Name, "通冥仙袍", $Re)
+        @148 if ($Re == 0) {
+            @149 call XH
+            @150 GetTaskLog($补天条件)
+            @151 if ($补天条件 == 1) {
+                @152 DeleTaskLog($补天条件)
+                @153 SetItemName("血舞惑魔道袍")
+                @154 MsgLog("神器提升", "衣服提升")
+                @155 return
+            } @156
+            @157 return
+        } @158
+        @159 CompString($Name, "幻缈道衣", $Re)
+        @160 if ($Re == 0) {
+            @161 call XH
+            @162 GetTaskLog($补天条件)
+            @163 if ($补天条件 == 1) {
+                @164 DeleTaskLog($补天条件)
+                @165 SetItemName("缥灵通神衣")
+                @166 MsgLog("神器提升", "衣服提升")
+                @167 return
+            } @168
+            @169 return
+        } @170
+        @173 CompString($Name, "天将头盔", $Re)
+        @174 if ($Re == 0) {
+            @175 call XH
+            @176 GetTaskLog($补天条件)
+            @177 if ($补天条件 == 1) {
+                @178 DeleTaskLog($补天条件)
+                @179 SetItemName("屠神战盔")
+                @180 MsgLog("神器提升", "头盔提升")
+                @181 return
+            } @182
+            @183 return
+        } @184
+        @185 CompString($Name, "凤舞冠", $Re)
+        @186 if ($Re == 0) {
+            @187 call XH
+            @188 GetTaskLog($补天条件)
+            @189 SetItemName("修罗耀月盔")
+            @190 MsgLog("神器提升", "头盔提升")
+            @191 return
+        } @192
+        @194 CompString($Name, "日月冠", $Re)
+        @195 if ($Re == 0) {
+            @196 call XH
+            @197 GetTaskLog($补天条件)
+            @198 if ($补天条件 == 1) {
+                @199 DeleTaskLog($补天条件)
+                @200 SetItemName("凌霄圣冠")
+                @201 MsgLog("神器提升", "头盔提升")
+                @202 return
+            } @203
+            @204 return
+        } @205
+        @206 CompString($Name, "百花妖鸣钗", $Re)
+        @207 if ($Re == 0) {
+            @208 call XH
+            @209 GetTaskLog($补天条件)
+            @210 if ($补天条件 == 1) {
+                @211 DeleTaskLog($补天条件)
+                @212 SetItemName("凌波神冠")
+                @213 MsgLog("神器提升", "头盔提升")
+                @214 return
+            } @215
+            @216 return
+        } @217
+        @219 CompString($Name, "灵犀道冠", $Re)
+        @220 if ($Re == 0) {
+            @221 call XH
+            @222 GetTaskLog($补天条件)
+            @223 if ($补天条件 == 1) {
+                @224 DeleTaskLog($补天条件)
+                @225 SetItemName("菩提灵冠")
+                @226 MsgLog("神器提升", "头盔提升")
+                @227 return
+            } @228
+            @229 return
+        } @230
+        @231 CompString($Name, "华光钗", $Re)
+        @232 if ($Re == 0) {
+            @233 call XH
+            @234 GetTaskLog($补天条件)
+            @235 if ($补天条件 == 1) {
+                @236 DeleTaskLog($补天条件)
+                @237 SetItemName("绮罗灵冠")
+                @238 MsgLog("神器提升", "头盔提升")
+                @239 return
+            } @240
+            @241 return
+        } @242
+        @245 CompString($Name, "天机一线", $Re)
+        @246 if ($Re == 0) {
+            @247 call XH
+            @248 GetTaskLog($补天条件)
+            @249 if ($补天条件 == 1) {
+                @250 DeleTaskLog($补天条件)
+                @251 SetItemName("比翼双飞")
+                @252 MsgLog("神器提升", "饰品提升")
+                @253 return
+            } @254
+            @255 return
+        } @256
+        @257 CompString($Name, "紫晶项链", $Re)
+        @258 if ($Re == 0) {
+            @259 call XH
+            @260 GetTaskLog($补天条件)
+            @261 if ($补天条件 == 1) {
+                @262 DeleTaskLog($补天条件)
+                @263 SetItemName("绯红项链")
+                @264 MsgLog("神器提升", "饰品提升")
+                @265 return
+            } @266
+            @267 return
+        } @268
+        @271 CompString($Name, "天魔戒指", $Re)
+        @272 if ($Re == 0) {
+            @273 call XH
+            @274 GetTaskLog($补天条件)
+            @275 if ($补天条件 == 1) {
+                @276 DeleTaskLog($补天条件)
+                @277 SetItemName("圣者之戒")
+                @278 MsgLog("神器提升", "戒指提升")
+                @279 return
+            } @280
+            @281 return
+        } @282
+        @283 CompString($Name, "忧郁魔戒", $Re)
+        @284 if ($Re == 0) {
+            @285 call XH
+            @286 GetTaskLog($补天条件)
+            @287 if ($补天条件 == 1) {
+                @288 DeleTaskLog($补天条件)
+                @289 SetItemName("血魔戒")
+                @290 MsgLog("神器提升", "戒指提升")
+                @291 return
+            } @292
+            @293 return
+        } @294
+        @297 CompString($Name, "狂血护腕", $Re)
+        @298 if ($Re == 0) {
+            @299 call XH
+            @300 GetTaskLog($补天条件)
+            @301 if ($补天条件 == 1) {
+                @302 DeleTaskLog($补天条件)
+                @303 SetItemName("怒嚎护腕")
+                @304 MsgLog("神器提升", "护腕提升")
+                @305 return
+            } @306
+            @307 return
+        } @308
+        @309 CompString($Name, "绯焰手镯", $Re)
+        @310 if ($Re == 0) {
+            @311 call XH
+            @312 GetTaskLog($补天条件)
+            @313 if ($补天条件 == 1) {
+                @314 DeleTaskLog($补天条件)
+                @315 SetItemName("帝光手镯")
+                @316 MsgLog("神器提升", "护腕提升")
+                @317 return
+            } @318
+            @319 return
+        } @320
+        @321 CompString($Name, "雷鸣护手", $Re)
+        @322 if ($Re == 0) {
+            @323 call XH
+            @324 GetTaskLog($补天条件)
+            @325 if ($补天条件 == 1) {
+                @326 DeleTaskLog($补天条件)
+                @327 SetItemName("地刹护手")
+                @328 MsgLog("神器提升", "护腕提升")
+                @329 return
+            } @330
+            @331 return
+        } @332
+        @333 CompString($Name, "连环手镯", $Re)
+        @334 if ($Re == 0) {
+            @335 call XH
+            @336 GetTaskLog($补天条件)
+            @337 if ($补天条件 == 1) {
+                @338 DeleTaskLog($补天条件)
+                @339 SetItemName("千网手镯")
+                @340 MsgLog("神器提升", "护腕提升")
+                @341 return
+            } @342
+            @343 return
+        } @344
+        @345 CompString($Name, "滴水护腕", $Re)
+        @346 if ($Re == 0) {
+            @347 call XH
+            @348 GetTaskLog($补天条件)
+            @349 if ($补天条件 == 1) {
+                @350 DeleTaskLog($补天条件)
+                @351 SetItemName("苍龙护腕")
+                @352 MsgLog("神器提升", "护腕提升")
+                @353 return
+            } @354
+            @355 return
+        } @356
+        @357 CompString($Name, "水影手镯", $Re)
+        @358 if ($Re == 0) {
+            @359 call XH
+            @360 GetTaskLog($补天条件)
+            @361 if ($补天条件 == 1) {
+                @362 DeleTaskLog($补天条件)
+                @363 SetItemName("佛光手镯")
+                @364 MsgLog("神器提升", "护腕提升")
+                @365 return
+            } @366
+            @367 return
+        } @368
+        @371 CompString($Name, "云绕雾缭靴", $Re)
+        @372 if ($Re == 0) {
+            @373 call XH
+            @374 GetTaskLog($补天条件)
+            @375 if ($补天条件 == 1) {
+                @376 DeleTaskLog($补天条件)
+                @377 SetItemName("狂沙破天靴")
+                @378 MsgLog("神器提升", "靴子提升")
+                @379 return
+            } @380
+            @381 return
+        } @382
+        @383 CompString($Name, "罗刹逐梦靴", $Re)
+        @384 if ($Re == 0) {
+            @385 call XH
+            @386 GetTaskLog($补天条件)
+            @387 if ($补天条件 == 1) {
+                @388 DeleTaskLog($补天条件)
+                @389 SetItemName("飞火流星靴")
+                @390 MsgLog("神器提升", "靴子提升")
+                @391 return
+            } @392
+            @393 return
+        } @394
+        @395 CompString($Name, "行天圣靴", $Re)
+        @396 if ($Re == 0) {
+            @397 call XH
+            @398 GetTaskLog($补天条件)
+            @399 if ($补天条件 == 1) {
+                @400 DeleTaskLog($补天条件)
+                @401 SetItemName("乘风追月靴")
+                @402 MsgLog("神器提升", "靴子提升")
+                @403 return
+            } @404
+            @405 return
+        } @406
+        @407 CompString($Name, "如意天翔靴", $Re)
+        @408 if ($Re == 0) {
+            @409 call XH
+            @410 GetTaskLog($补天条件)
+            @411 if ($补天条件 == 1) {
+                @412 DeleTaskLog($补天条件)
+                @413 SetItemName("凤鸾舞风靴")
+                @414 MsgLog("神器提升", "靴子提升")
+                @415 return
+            } @416
+            @417 return
+        } @418
+        @419 CompString($Name, "乾坤靴", $Re)
+        @420 if ($Re == 0) {
+            @421 call XH
+            @422 GetTaskLog($补天条件)
+            @423 if ($补天条件 == 1) {
+                @424 DeleTaskLog($补天条件)
+                @425 SetItemName("混元道靴")
+                @426 MsgLog("神器提升", "靴子提升")
+                @427 return
+            } @428
+            @429 return
+        } @430
+        @431 CompString($Name, "蝉雨靴", $Re)
+        @432 if ($Re == 0) {
+            @433 call XH
+            @434 GetTaskLog($补天条件)
+            @435 if ($补天条件 == 1) {
+                @436 DeleTaskLog($补天条件)
+                @437 SetItemName("观音渡莲靴")
+                @438 MsgLog("神器提升", "靴子提升")
+                @439 return
+            } @440
+            @441 return
+        } @442
+    } @443
+    @446 proc XH {
+        @447 GetItemStar($K)
+        @448 if ($K >= 16) {
+            @449 GetItem("补天神石", 1, $BT)
+            @450 if ($BT < 8) {
+                @451 SendMsgToSpc("您身上的补天神石不足8个")
+                @452 return
+            } @453
+            @454 SetTaskLog($补天条件, 1)
+            @455 AddFame(-1000)
+            @456 AddNumen(-200000)
+            @457 TakeItem("补天神石", 8)
+            @458 return
+        } @459
+        @460 GetItemStar($K)
+        @461 if ($K >= 12) {
+            @462 GetItem("补天神石", 1, $BT)
+            @463 if ($BT < 6) {
+                @464 SendMsgToSpc("您身上的补天神石不足6个")
+                @465 return
+            } @466
+            @467 SetTaskLog($补天条件, 1)
+            @468 AddFame(-1000)
+            @469 AddNumen(-200000)
+            @470 TakeItem("补天神石", 6)
+            @471 return
+        } @472
+        @473 GetItemStar($K)
+        @474 if ($K >= 7) {
+            @475 GetItem("补天神石", 1, $BT)
+            @476 if ($BT < 4) {
+                @477 SendMsgToSpc("您身上的补天神石不足4个")
+                @478 return
+            } @479
+            @480 SetTaskLog($补天条件, 1)
+            @481 AddFame(-1000)
+            @482 AddNumen(-200000)
+            @483 TakeItem("补天神石", 4)
+            @484 return
+        } @485
+        @487 GetItemStar($K)
+        @488 if ($K >= 4) {
+            @489 GetItem("补天神石", 1, $BT)
+            @490 if ($BT < 2) {
+                @491 SendMsgToSpc("您身上的补天神石不足2个")
+                @492 return
+            } @493
+            @494 SetTaskLog($补天条件, 1)
+            @495 AddFame(-1000)
+            @496 AddNumen(-200000)
+            @497 TakeItem("补天神石", 2)
+            @498 return
+        } @499
+        @500 GetItem("补天神石", 1, $BT)
+        @501 if ($BT < 1) {
+            @502 SendMsgToSpc("您身上的补天神石不足1个")
+            @503 return
+        } @504
+        @505 SetTaskLog($补天条件, 1)
+        @506 AddFame(-1000)
+        @507 AddNumen(-200000)
+        @508 TakeItem("补天神石", 1)
+    } @509
+}

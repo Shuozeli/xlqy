@@ -1,0 +1,59 @@
+// Migrated from task\主线任务\血图天月.txt
+#[source(path = "Usr/GameServer/Task/主线任务/血图天月.txt", sha256 = "8f089a45981c58b57b60a9942eb29d86cc35767d4b387b535470435ec3009fe6", bytes = 1080, encoding = "utf-8-sig")]
+script server "task\\主线任务\\血图天月.txt" vpath "\\Task\\主线任务\\血图天月.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($血图天月)
+        @3 if ($血图天月 == 0) {
+            @4 GetItem("天月血图残片", 20, $天月血图残片)
+            @5 if ($天月血图残片 < 20) {
+                @6 return
+            } @7
+            @8 TakeItem("天月血图残片", 20)
+            @9 AddExp(1400000)
+            @10 AddFame(10)
+            @11 GiveGold(1500)
+            @12 AddNumen(1500)
+            @13 call A
+            @14 SetTaskLog($血图天月, 1)
+            @15 SetTaskVar($血图天月, 2)
+            @16 SetTaskLog($黄金玲珑, 5)
+            @17 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @18 DelKillNpc("虾将")
+            @19 DelKillNpc("蛙魔")
+            @20 DelKillNpc("蟾蜍妖")
+            @21 DelKillNpc("蟹魔将")
+            @22 return
+        } @23
+    } @24
+    @25 proc A {
+        @26 GetProfession($职业)
+        @27 GetSex($S)
+        @28 if ($职业 == 0) {
+            @29 if ($S == 0) {
+                @30 GiveTaskItem("魔王头盔", 1, 4, 7360513, 1)
+            } @31
+            @33 if ($S == 1) {
+                @34 GiveTaskItem("金霞冠", 1, 4, 7360513, 1)
+            } @35
+            @36 return
+        } @37
+        @39 if ($职业 == 1) {
+            @40 if ($S == 0) {
+                @41 GiveTaskItem("炉顶冠", 1, 4, 7360520, 1)
+            } @42
+            @44 if ($S == 1) {
+                @45 GiveTaskItem("银莲冠", 1, 4, 7360520, 1)
+            } @46
+            @47 return
+        } @48
+        @50 if ($职业 == 2) {
+            @51 if ($S == 0) {
+                @52 GiveTaskItem("七星道冠", 1, 4, 7360516, 1)
+            } @53
+            @55 if ($S == 1) {
+                @56 GiveTaskItem("莹星簪", 1, 4, 7360516, 1)
+            } @57
+            @58 return
+        } @59
+    } @61
+}

@@ -1,0 +1,20 @@
+// Migrated from task\物品\强化礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/强化礼包.txt", sha256 = "97dab0195aa9b634653f3b6cc3db93bb0759746b2e19247f2bc252e0a0816f4b", bytes = 402, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("强化礼包") id "task\\物品\\强化礼包.txt" vpath "\\Task\\物品\\强化礼包.txt" {
+    @1 proc Main {
+        @2 GetItemNum($Num)
+        @3 if ($Num > 38) {
+            @4 SendMsgToSpc("物品栏空间不足")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 UseItem(1)
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @10 SetItemDate(0)
+        @11 GiveItem("强化宝石", 100)
+        @12 GiveItem("强化灵符", 10)
+        @13 GiveItem("强化幸运符", 50)
+        @15 SendMsgToWorld("恭喜『%s』打开强化礼包获得100颗强化宝石、50张强化幸运符及10张强化灵符")
+    } @16
+}

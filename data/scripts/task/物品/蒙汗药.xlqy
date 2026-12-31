@@ -1,0 +1,20 @@
+// Migrated from task\物品\蒙汗药.txt
+#[source(path = "Usr/GameServer/Task/物品/蒙汗药.txt", sha256 = "bdfdd312ce2eb37fffdd22bb9c14ef0fa346b94afc8eadc6beb04b0ec9ddc2d8", bytes = 237, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("蒙汗药") id "task\\物品\\蒙汗药.txt" vpath "\\Task\\物品\\蒙汗药.txt" {
+    @1 proc Main {
+        @2 GetItem("蒙汗药", 1, $M)
+        @3 GetItem("黄酒", 10, $H)
+        @4 if ($M < 1) {
+            @5 return
+        } @6
+        @7 if ($H < 10) {
+            @8 SendMsgToSpc("黄酒数量不足")
+            @9 UseItem(0)
+            @10 return
+        } @11
+        @12 UseItem(1)
+        @13 TakeItem("黄酒", 10)
+        @14 GiveItem("迷魂酒", 1)
+    } @15
+}

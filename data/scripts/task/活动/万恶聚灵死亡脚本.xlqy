@@ -1,0 +1,27 @@
+// Migrated from task\活动\万恶聚灵死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/万恶聚灵死亡脚本.txt", sha256 = "347a0b4224a7f8434a9461967b785dcfd5126b4dd341893ed9d1b69ec652e209", bytes = 570, encoding = "utf-8-sig")]
+script server "task\\活动\\万恶聚灵死亡脚本.txt" vpath "\\Task\\活动\\万恶聚灵死亡脚本.txt" {
+    @1 proc Main {
+        @3 DelTaskLog($万恶聚灵死亡脚本)
+        @5 if ($万恶聚灵 == 1) {
+            @7 GetTeamNum($rs)
+            @8 if ($rs >= 2) {
+                @9 AddNumen(100)
+                @10 AddExpToTeam(100000)
+                @11 SetItemFlag(1)
+                @12 GiveItem("聚灵宝盒", 1, 1)
+                @13 SendMsgToWorld("恭喜『%s』打败万恶聚灵，获得10万经验和一个聚灵宝箱，队友获得10万经验。")
+                @14 return
+            } @15
+            @17 if ($rs <= 1) {
+                @18 AddNumen(100)
+                @19 AddExp(100000)
+                @20 SetItemFlag(1)
+                @21 GiveItem("聚灵宝盒", 1, 1)
+                @22 SendMsgToWorld("恭喜『%s』打败万恶聚灵，获得10万经验和一个聚灵宝箱。")
+                @23 return
+            } @24
+            @26 return
+        } @27
+    } @29
+}

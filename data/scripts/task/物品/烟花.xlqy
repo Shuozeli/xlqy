@@ -1,0 +1,8 @@
+// Migrated from task\物品\烟花.txt
+#[source(path = "Usr/GameServer/Task/物品/烟花.txt", sha256 = "956245cc63e27fb13f7db7f4c9d35f009bc2e5fbbed47478f06354ffbe4f9c2c", bytes = 34, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("烟花") id "task\\物品\\烟花.txt" vpath "\\Task\\物品\\烟花.txt" {
+    @1 proc Main {
+        @2 AddFirework(14)
+    } @3
+}

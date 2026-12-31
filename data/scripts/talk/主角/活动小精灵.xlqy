@@ -1,0 +1,400 @@
+// Migrated from talk\主角\活动小精灵.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\活动小精灵.txt", sha256 = "2d26d4aa48aa7e7eec5f999b2442e818e663a751248647cf128a1beb181e7409", bytes = 14960, encoding = "gb18030")]
+on_talk npc("主角/活动小精灵") id "talk\\主角\\活动小精灵.txt" vpath "\\Talk\\主角\\活动小精灵.txt" {
+    @2 proc Main {
+        @3 say("活动小精灵", "欢迎您来到仙侣世界,我是活动小精灵，仙侣世界中的活动丰富多采，您是不是觉得不知道现在该做哪些活动好呢？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "a803d2bb19f965e11f6a8a43")
+        @4 say("主角", "是啊，这么多的活动我该怎么选择呢？", portrait = "主角", id = "308a8ce1a6415126db62d216")
+        @5 say("活动小精灵", "想知道就问我咯，呵呵，我还可以把您送到领取任务的NPC附近哦，不过得给我点跑路费啊！呵呵。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "2251f27a5e414b3394dd96e3")
+        @6 say("主角", "还真精啊，那我先看下活动介绍吧", portrait = "主角", id = "6faeb4fff3e77893d780582d")
+        @7 prompt_choice(speaker = "活动小精灵", portrait = "\\Head\\城镇\\小孩\\005.img", id = "c8dd1bfa1fc9bcc51f54a87a", [1 => ("7461e8eef0c08e10ee6f032b", "循环活动介绍"), 2 => ("d1c72307ff89cb64ecf6aba1", "常规活动介绍")], args = ["\\Head\\城镇\\小孩\\005.img", "活动小精灵", "循环活动介绍", "常规活动介绍", ""])
+        @8 read_choice($a)
+        @9 if ($a == 1) {
+            @10 call XunHuan
+            @11 return
+        } @12
+        @13 if ($a == 2) {
+            @14 call HuoDong
+            @15 return
+        } @16
+    } @17
+    @20 proc XunHuan {
+        @21 ChoiceTitle("循环活动") @raw("ChoiceTitle(\"循环活动\");")
+        @22 AddChoice("活动名称", "", "相关Npc") @raw("AddChoice(\"活动名称\",\"\",\"相关Npc\")")
+        @23 AddChoice("兴建百草堂", "", "官府师爷") @raw("AddChoice(\"兴建百草堂\",\"\",\"官府师爷\")")
+        @24 AddChoice("千年之恋", "", "观音大士") @raw("AddChoice(\"千年之恋\",\"\",\"观音大士\")")
+        @25 AddChoice("幽冥界再袭", "", "地仙") @raw("AddChoice(\"幽冥界再袭\",\"\",\"地仙\")")
+        @26 AddChoice("孝感动天", "", "土地佬儿") @raw("AddChoice(\"孝感动天\",\"\",\"土地佬儿\")")
+        @27 AddChoice("狼来了", "", "小道士") @raw("AddChoice(\"狼来了\",\"\",\"小道士\")")
+        @28 ShowChoice()
+        @29 GetChoice($a)
+        @30 if ($a == 2) {
+            @31 call BaiCao
+            @32 return
+        } @33
+        @34 if ($a == 3) {
+            @35 call QianNian
+            @36 return
+        } @37
+        @38 if ($a == 4) {
+            @39 call YouMing
+            @40 return
+        } @41
+        @42 if ($a == 5) {
+            @43 call XiaoGan
+            @44 return
+        } @45
+        @46 if ($a == 6) {
+            @47 call Lang
+            @48 return
+        } @49
+    } @50
+    @53 proc HuoDong {
+        @54 ChoiceTitle("常规活动") @raw("ChoiceTitle(\"常规活动\")")
+        @55 AddChoice("活动名称", "", "相关Npc") @raw("AddChoice(\"活动名称\",\"\",\"相关Npc\")")
+        @56 AddChoice("十一活动专题", "", "") @raw("AddChoice(\"十一活动专题\",\"\",\"\")")
+        @57 AddChoice("花雨洞二层神器活动", "", "地仙") @raw("AddChoice(\"花雨洞二层神器活动\",\"\",\"地仙\")")
+        @58 AddChoice("试炼幻境活动", "", "试炼仙子") @raw("AddChoice(\"试炼幻境活动\",\"\",\"试炼仙子\")")
+        @59 AddChoice("启缘戒指兑换活动", "", "启缘使者") @raw("AddChoice(\"启缘戒指兑换活动\",\"\",\"启缘使者\")")
+        @60 AddChoice("黄金结婚戒活动", "", "情缘仙子") @raw("AddChoice(\"黄金结婚戒活动\",\"\",\"情缘仙子\")")
+        @61 AddChoice("领取仙侣结", "", "太白金星") @raw("AddChoice(\"领取仙侣结\",\"\",\"太白金星\")")
+        @62 AddChoice("公测大礼级级送", "", "禄星") @raw("AddChoice(\"公测大礼级级送\",\"\",\"禄星\")")
+        @63 AddChoice("天兽令兑换宠物", "", "福星") @raw("AddChoice(\"天兽令兑换宠物\",\"\",\"福星\")")
+        @64 AddChoice("谪仙露换经验", "", "寿星") @raw("AddChoice(\"谪仙露换经验\",\"\",\"寿星\")")
+        @65 AddChoice("知识问答活动", "", "文曲星") @raw("AddChoice(\"知识问答活动\",\"\",\"文曲星\")")
+        @66 AddChoice("知识竞答活动", "", "无") @raw("AddChoice(\"知识竞答活动\",\"\",\"无\")")
+        @67 AddChoice("新手送礼包", "", "游戏推广员") @raw("AddChoice(\"新手送礼包\",\"\",\"游戏推广员\")")
+        @68 AddChoice("相约玫瑰伴活动", "", "庞龙") @raw("AddChoice(\"相约玫瑰伴活动\",\"\",\"庞龙\")")
+        @69 AddChoice("帮派比武活动", "", "唐天极") @raw("AddChoice(\"帮派比武活动\",\"\",\"唐天极\")")
+        @70 AddChoice("在线经验分分长", "", "无") @raw("AddChoice(\"在线经验分分长\",\"\",\"无\")")
+        @71 AddChoice("组队双倍助升级", "", "无") @raw("AddChoice(\"组队双倍助升级\",\"\",\"无\")")
+        @72 ShowChoice()
+        @73 GetChoice($a)
+        @74 if ($a == 2) {
+            @75 call ShiYi
+            @76 return
+        } @77
+        @78 if ($a == 3) {
+            @79 call HuaYu
+            @80 return
+        } @81
+        @82 if ($a == 4) {
+            @83 call ShiLian
+            @84 return
+        } @85
+        @86 if ($a == 5) {
+            @87 call QiYuan
+            @88 return
+        } @89
+        @90 if ($a == 6) {
+            @91 call HunJie
+            @92 return
+        } @93
+        @94 if ($a == 7) {
+            @95 call JiXing
+            @96 return
+        } @97
+        @98 if ($a == 8) {
+            @99 call LuXing
+            @100 return
+        } @101
+        @102 if ($a == 9) {
+            @103 call FuXing
+            @104 return
+        } @105
+        @106 if ($a == 10) {
+            @107 call ShouXing
+            @108 return
+        } @109
+        @110 if ($a == 11) {
+            @111 call WenQuXing
+            @112 return
+        } @113
+        @114 if ($a == 12) {
+            @115 call WenDa
+            @116 return
+        } @117
+        @118 if ($a == 13) {
+            @119 call XinShou
+            @120 return
+        } @121
+        @122 if ($a == 14) {
+            @123 call PangLong
+            @124 return
+        } @125
+        @126 if ($a == 15) {
+            @127 call BBiWu
+            @128 return
+        } @129
+        @130 if ($a == 16) {
+            @131 call JingYan
+            @132 return
+        } @133
+        @134 if ($a == 17) {
+            @135 call ShuangBei
+            @136 return
+        } @137
+    } @138
+    @140 proc HuaYu {
+        @141 say("活动小精灵", "去杭州城找符纸道人制作七宝神仙图，然后找地仙(或直接右键使用七宝神仙图)即可进入花雨洞二层进行活动。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "2470482a689275a70bd523f0")
+        @142 say("活动小精灵", "活动时间为每天13:00至14:00，晚上20:00至22:00。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "a4ba10f8497708077c93248f")
+        @143 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "7681dd8f0417e1d765a452b1")
+        @144 prompt_choice(speaker = "主角", portrait = "主角", id = "5ce96c5b7a19aab71db985f4", [1 => ("497d10e7c12f4512272602e4", "是的我想花100仙币传送过去"), 2 => ("01d2c44b615cccc81fb8f6fa", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @145 read_choice($s)
+        @146 if ($s == 1) {
+            @147 run_task("\\Trap\\华东\\杭州城\\查询\\地仙.txt", target = "trap\\华东\\杭州城\\查询\\地仙.txt", resolution = "resolved")
+            @148 return
+        } @149
+    } @150
+    @153 proc ShiLian {
+        @154 say("活动小精灵", "去杭州城找试炼仙子接试炼诀任务，在获得试炼诀后右键使用即可进入试炼幻境参与活动。本活动全天开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "4ee3533ad43457a21c1b4005")
+        @155 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "4c56b44371c3801cce5955ec")
+        @156 prompt_choice(speaker = "主角", portrait = "主角", id = "69eae44a657d0a3d49bd77fd", [1 => ("d24efad53641080048b076e3", "是的我想花100仙币传送过去"), 2 => ("8d47e1cefa81ee74a9ab1440", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @157 read_choice($s)
+        @158 if ($s == 1) {
+            @159 run_task("\\Trap\\华东\\杭州城\\查询\\试炼仙子.txt", target = "trap\\华东\\杭州城\\查询\\试炼仙子.txt", resolution = "resolved")
+            @160 return
+        } @161
+    } @162
+    @165 proc QianNian {
+        @166 say("活动小精灵", "人妖千年之恋，真爱再现人间。在杭州城西湖附近用24个仙侣结可在观音大士处换取杨柳叶，带着杨柳叶找到白素贞就可以进行成就一段人妖之恋，进行千年之恋任务。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "25dff446bce3027b9b8f9999")
+        @167 say("活动小精灵", "本活动为循环任务，全天开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "97788ab4317d9e85535cf829")
+        @168 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "2e17e947241e50de70811e9a")
+        @169 prompt_choice(speaker = "主角", portrait = "主角", id = "43b6f4a5773a7c171e516470", [1 => ("afd8654a665958443bade85d", "是的我想花100仙币传送过去"), 2 => ("5b269f28b50b144963cc904d", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @170 read_choice($s)
+        @171 if ($s == 1) {
+            @172 run_task("\\Trap\\华东\\杭州城\\查询\\观音大士.txt", target = "trap\\华东\\杭州城\\查询\\观音大士.txt", resolution = "resolved")
+            @173 return
+        } @174
+    } @175
+    @178 proc Lang {
+        @179 say("活动小精灵", "知错能改，善莫大焉。在杭州城找到小道士，用24个仙侣结换取牛眼泪去帮助那个“狼来了”里的大壮吧！", portrait = "\\Head\\城镇\\小孩\\005.img", id = "4336016df14e948d094051c3")
+        @180 say("活动小精灵", "本活动为循环任务，全天开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "eb26fba5563458a437cc28e7")
+        @181 say("活动小精灵", "9月11日更新后，每步任务的需求都可以用金钱来代替。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "35f83d6582aac0333a6d4fc1")
+        @182 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "ac60a3bd26a19b26ca80209b")
+        @183 prompt_choice(speaker = "主角", portrait = "主角", id = "1d777f329a2a604005c3d705", [1 => ("02bd145a49dfed80798dc05a", "是的我想花100仙币传送过去"), 2 => ("701ab60bb1f5b16ba3f04109", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @184 read_choice($s)
+        @185 if ($s == 1) {
+            @186 run_task("\\Trap\\华东\\杭州城\\查询\\小道士.txt", target = "trap\\华东\\杭州城\\查询\\小道士.txt", resolution = "resolved")
+            @187 return
+        } @188
+    } @189
+    @192 proc YouMing {
+        @193 say("活动小精灵", "阴阳两界出断口，幽冥妖魔祸凡尘。天目山出现阴阳界断口，大量幽冥恶鬼涌入人间。众侠士齐心抗妖魔，你又怎能袖手旁观？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "f15d5f833976defa238be898")
+        @194 say("活动小精灵", "所有三次飞升的玩家在杭州城地仙处用24个仙侣结换取侠客令，到天目山找大愚先生即可进行本任务。本任务为循环任务，全天开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "b4087ab8bd3d228bb3dfafac")
+        @195 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "6a53743813659b1c1cc7f22e")
+        @196 prompt_choice(speaker = "主角", portrait = "主角", id = "7a4b4656f88c7790bcc02518", [1 => ("942d8f22ea62691908447a50", "是的我想花100仙币传送过去"), 2 => ("3f265f579fb5180bfc16a623", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @197 read_choice($s)
+        @198 if ($s == 1) {
+            @199 run_task("\\Trap\\华东\\杭州城\\查询\\地仙.txt", target = "trap\\华东\\杭州城\\查询\\地仙.txt", resolution = "resolved")
+            @200 return
+        } @201
+    } @202
+    @205 proc BaiCao {
+        @206 say("活动小精灵", "鲁老夫子筹建百草学堂，正愁人手不够呢！用18个仙侣结在杭州城官府师爷处换取官府许可就可以找鲁老夫子开始帮助老夫子兴建学堂了。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "5891dddb201f2b2152a87da0")
+        @207 say("活动小精灵", "本活动为循环任务，全天开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "5c4632dcb1fb54f5314e7373")
+        @208 say("活动小精灵", "9月11日更新后，每步任务的需求都可以用金钱来代替。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "626aa0a0ceeeb693a3ec182b")
+        @209 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "f6bb8f21e389ede96be1b437")
+        @210 prompt_choice(speaker = "主角", portrait = "主角", id = "e929e6fc7689cf0f403248cb", [1 => ("38d8ef2fa5f7c88e8703c70d", "是的我想花100仙币传送过去"), 2 => ("368d9a13ff784533ba042137", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @211 read_choice($s)
+        @212 if ($s == 1) {
+            @213 run_task("\\Trap\\华东\\杭州城\\查询\\官府师爷.txt", target = "trap\\华东\\杭州城\\查询\\官府师爷.txt", resolution = "resolved")
+            @214 return
+        } @215
+    } @216
+    @219 proc XiaoGan {
+        @220 say("活动小精灵", "沉香救母，孝感动天。想帮助小沉香打败二郎神让他们一家团圆吗？用24个仙侣结在杭州城外土地佬儿那里换来宝莲灯就可以开始任务。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "d61e82f6903655cefaa3b51e")
+        @221 say("活动小精灵", "本活动为循环任务，全天开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "300c4edd0975eb13c3bdc9a8")
+        @222 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "4fb32971bc478fdff17bca59")
+        @223 prompt_choice(speaker = "主角", portrait = "主角", id = "914a3bd06c7e6ada6c9fcec3", [1 => ("059b987e08dcb82cac390e93", "是的我想花100仙币传送过去"), 2 => ("0e7ca2ceeeb09c5b71961941", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @224 read_choice($s)
+        @225 if ($s == 1) {
+            @226 run_task("\\Trap\\华东\\杭州城\\查询\\土地佬儿.txt", target = "trap\\华东\\杭州城\\查询\\土地佬儿.txt", resolution = "resolved")
+            @227 return
+        } @228
+    } @229
+    @232 proc Week {
+        @233 say("活动小精灵", "嫦娥奔月，与后羿人仙难聚。太上老君赐仙药配方，后羿一时难以凑齐。去杭州城找后羿吧！", portrait = "\\Head\\城镇\\小孩\\005.img", id = "92fb8d3297670793963ac273")
+        @234 say("活动小精灵", "本活动9月22日至9月25日9：00至11：00开放，活动时间内可重复完成。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "eee3d48a3489d0b2b6caf36e")
+        @235 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "e77e7ed395d8dfc656b7616b")
+        @236 prompt_choice(speaker = "主角", portrait = "主角", id = "12edc5656b855ee3e405ec26", [1 => ("3829a3126250064ae74ff0e9", "是的我想花100仙币传送过去"), 2 => ("8fd75c47977cc8fc7ef612ff", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @237 read_choice($s)
+        @238 if ($s == 1) {
+            @239 run_task("\\Trap\\华东\\杭州城\\查询\\后羿.txt", target = "trap\\华东\\杭州城\\查询\\后羿.txt", resolution = "missing")
+            @240 return
+        } @241
+    } @242
+    @245 proc JieRi {
+    } @246
+    @249 proc QiYuan {
+        @250 say("活动小精灵", "启缘之戒再提升，宝器也能变神器。想把启缘之戒提升到神器吗？启缘使者可以帮你哦！快去杭州城找启缘使者吧！本活动全天开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "8e0e1c7235c0d03ed30c930a")
+        @251 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "3fa66a48546158fdfd76ae1f")
+        @252 prompt_choice(speaker = "主角", portrait = "主角", id = "b21eca2536f07c4fea4aab30", [1 => ("b79cde33c2ffed438a3c94b4", "是的我想花100仙币传送过去"), 2 => ("99f25bd4c5356518765f5ae2", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @253 read_choice($s)
+        @254 if ($s == 1) {
+            @255 run_task("\\Trap\\华东\\杭州城\\查询\\启缘使者.txt", target = "trap\\华东\\杭州城\\查询\\启缘使者.txt", resolution = "resolved")
+            @256 return
+        } @257
+    } @258
+    @261 proc HunJie {
+        @262 say("活动小精灵", "你也想要黄金结婚戒指吗？月老会满足你的愿望的。带上结婚戒指（淑女或君子）找到杭州城的月老，用一定的金钱和元神就能把戒指换到神器哦！", portrait = "\\Head\\城镇\\小孩\\005.img", id = "6030beb829b35722b1b3904d")
+        @263 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "d86be3ce81c15950a2997100")
+        @264 prompt_choice(speaker = "主角", portrait = "主角", id = "4a1617d7f944bb2fd1429658", [1 => ("4d5f06560063c8930580e6bb", "是的我想花100仙币传送过去"), 2 => ("7846f605ce0d154304b00bfd", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @265 read_choice($s)
+        @266 if ($s == 1) {
+            @267 run_task("\\Trap\\华东\\杭州城\\查询\\月老.txt", target = "trap\\华东\\杭州城\\查询\\月老.txt", resolution = "resolved")
+            @268 return
+        } @269
+    } @270
+    @273 proc JiXing {
+        @274 say("活动小精灵", "太白金星送仙侣结呢！大家快去看啊！每在线一小时就可以在杭州城太白金星那里得到1个仙侣结。本活动长期开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "c24c96e7135eaab85d8d469e")
+        @275 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "50acba23d0ac776d9c5e1a82")
+        @276 prompt_choice(speaker = "主角", portrait = "主角", id = "954532a0cfdaf8a9991d3eaf", [1 => ("39bba52b3167da1f9ba11dda", "是的我想花100仙币传送过去"), 2 => ("0d31a20b63dcdcad2ecb8624", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @277 read_choice($s)
+        @278 if ($s == 1) {
+            @279 run_task("\\Trap\\华东\\杭州城\\查询\\太白金星.txt", target = "trap\\华东\\杭州城\\查询\\太白金星.txt", resolution = "resolved")
+            @280 return
+        } @281
+    } @282
+    @285 proc LuXing {
+        @286 say("活动小精灵", "想要可爱的宠物吗？想要绚丽的装备吗？从10级开始，每5级都可以在杭州城禄星处领取一次奖励。本活动长期开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "4a6e599db31d9a44243f2400")
+        @287 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "1416c8a51319e63523678132")
+        @288 prompt_choice(speaker = "主角", portrait = "主角", id = "36b5c087411310e64e7a759b", [1 => ("8e8db7f72846087e9886f5dd", "是的我想花100仙币传送过去"), 2 => ("da2547b22aab90985b47bb5d", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @289 read_choice($s)
+        @290 if ($s == 1) {
+            @291 run_task("\\Trap\\华东\\杭州城\\查询\\禄星.txt", target = "trap\\华东\\杭州城\\查询\\禄星.txt", resolution = "resolved")
+            @292 return
+        } @293
+    } @294
+    @297 proc FuXing {
+        @298 say("活动小精灵", "仙兽级的宠物很刺眼吗？你也可以拥有！游戏中可获得天兽令，用天兽令可在杭州城福星那里获得宠物。本活动长期开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "5c507516e5402a55ea2b53f2")
+        @299 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "c6aabec0f5fff101a7468b3b")
+        @300 prompt_choice(speaker = "主角", portrait = "主角", id = "2863bca008b00658a163a4e7", [1 => ("d378e9630e444c79f24d891a", "是的我想花100仙币传送过去"), 2 => ("ac551ae7c760a9051273ca3c", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @301 read_choice($s)
+        @302 if ($s == 1) {
+            @303 run_task("\\Trap\\华东\\杭州城\\查询\\福星.txt", target = "trap\\华东\\杭州城\\查询\\福星.txt", resolution = "resolved")
+            @304 return
+        } @305
+    } @306
+    @309 proc ShouXing {
+        @310 say("活动小精灵", "寿星下凡贺公测，谪仙化露撒人间。还记得打怪采集获得的谪仙露吗？寿星正在给大家换取奖励呢！一个谪仙露一次哦！本活动长期开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "a28b10b00ddc68ceaa47df69")
+        @311 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "0d68d32fa49f779dae562ce3")
+        @312 prompt_choice(speaker = "主角", portrait = "主角", id = "ac46cc5d6da3cdd197fe16ae", [1 => ("1cd44679793884763719e945", "是的我想花100仙币传送过去"), 2 => ("65b7eff4623862622d181689", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @313 read_choice($s)
+        @314 if ($s == 1) {
+            @315 run_task("\\Trap\\华东\\杭州城\\查询\\寿星.txt", target = "trap\\华东\\杭州城\\查询\\寿星.txt", resolution = "resolved")
+            @316 return
+        } @317
+    } @318
+    @321 proc WenQuXing {
+        @322 say("活动小精灵", "想跟文曲星比拼文采吗？现在有机会了！在杭州城文曲星处，只要交纳一部分钱就可以参加智力问答，答的越多奖励越多哦！本活动长期开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "6148b74132c407d0f1ae5bff")
+        @323 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "59aaee79d265d3cf4cf01082")
+        @324 prompt_choice(speaker = "主角", portrait = "主角", id = "cc5ba1acc4a1394476687131", [1 => ("6261a1f1a712b295e5038f8c", "是的我想花100仙币传送过去"), 2 => ("cd6d44ca9ced551dc9402ec4", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @325 read_choice($s)
+        @326 if ($s == 1) {
+            @327 run_task("\\Trap\\华东\\杭州城\\查询\\文曲星.txt", target = "trap\\华东\\杭州城\\查询\\文曲星.txt", resolution = "resolved")
+            @328 return
+        } @329
+    } @330
+    @333 proc WenDa {
+        @334 say("活动小精灵", "不想花钱答题吗？现在每天有2次机会免费答题哦！每天中午12：30至13：00晚上19：30至20：00每个在线的玩家都可参加免费的知识问答！本活动长期开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "5455de3a44131014a257dd78")
+    } @335
+    @338 proc XinShou {
+        @339 say("活动小精灵", "新手没有钱？新手没有装备？每一个新手都可以在游戏推广员那里领取一个新手大礼包，里面可谓应有尽有。不要错失良机哦！本活动长期开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "7c9146361285e2ee1ccde8d9")
+        @340 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "708f04887761332297186a41")
+        @341 prompt_choice(speaker = "主角", portrait = "主角", id = "d430ad50615eab4700a7846b", [1 => ("52c23c1431cf97d428023ab9", "是的我想花100仙币传送过去"), 2 => ("1f98154c059ace46172350be", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @342 read_choice($s)
+        @343 if ($s == 1) {
+            @344 run_task("\\Trap\\华东\\杭州城\\查询\\游戏推广员.txt", target = "trap\\华东\\杭州城\\查询\\游戏推广员.txt", resolution = "resolved")
+            @345 return
+        } @346
+    } @347
+    @350 proc PangLong {
+        @351 say("活动小精灵", "“缠缠绵绵翩翩飞，飞入红尘永相随”。庞龙大哥也来贺公测了，用玫瑰花可以增加情侣好感哦！本活动长期开放。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "7fba563891791bcee2830844")
+        @352 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "3aa555f4ac8a00fab03599bc")
+        @353 prompt_choice(speaker = "主角", portrait = "主角", id = "7e1456dd0f6e7148dde1ece3", [1 => ("2389bb703b79921987be72c9", "是的我想花100仙币传送过去"), 2 => ("c234398130137237b6539c3d", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @354 read_choice($s)
+        @355 if ($s == 1) {
+            @356 run_task("\\Trap\\华东\\杭州城\\查询\\庞龙.txt", target = "trap\\华东\\杭州城\\查询\\庞龙.txt", resolution = "resolved")
+            @357 return
+        } @358
+    } @359
+    @362 proc BBiWu {
+        @363 say("活动小精灵", "想争夺天下第一帮的美名吗？每星期五、六、日晚上22:00至23:00找到杭州城的唐天极取得英雄帖即可参加比武。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "57bf84706840f6c25008baed")
+        @364 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "911d1f559df58fc9dc58e96b")
+        @365 prompt_choice(speaker = "主角", portrait = "主角", id = "01ec0f227c856c963489b34e", [1 => ("cf19cc5862958c80da8407a4", "是的我想花100仙币传送过去"), 2 => ("145e1c90c975e939c7e773a2", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+        @366 read_choice($s)
+        @367 if ($s == 1) {
+            @368 run_task("\\Trap\\华东\\杭州城\\查询\\唐天极.txt", target = "trap\\华东\\杭州城\\查询\\唐天极.txt", resolution = "resolved")
+            @369 return
+        } @370
+    } @371
+    @374 proc JingYan {
+        @375 say("活动小精灵", "想不想坐着也能获得经验，只要每天的20:00到22:00间在线，每分钟都可以获得100经验", portrait = "\\Head\\城镇\\小孩\\005.img", id = "68ff50debd1bee41a2d48013")
+    } @376
+    @379 proc ShuangBei {
+        @380 say("活动小精灵", "周一到周五每天的20:00到22:00间和周六周日全天，只要您组队杀怪就可以获得双倍的怪物经验，还等什么带上你的好朋友们一起来吧", portrait = "\\Head\\城镇\\小孩\\005.img", id = "31044fa67de5be3ac3c4a375")
+    } @381
+    @383 proc ShiYi {
+        @384 ChoiceTitle("十一活动专题") @raw("ChoiceTitle(\"十一活动专题\")")
+        @385 AddChoice("活动名称", "", "相关Npc") @raw("AddChoice(\"活动名称\",\"\",\"相关Npc\")")
+        @386 AddChoice("积分送礼再延期", "", "积分奖励大使") @raw("AddChoice(\"积分送礼再延期\",\"\",\"积分奖励大使\")")
+        @387 AddChoice("中秋月饼大奉送", "", "仙侣使者") @raw("AddChoice(\"中秋月饼大奉送\",\"\",\"仙侣使者\")")
+        @388 AddChoice("国庆充值送礼", "", "游戏推广员") @raw("AddChoice(\"国庆充值送礼\",\"\",\"游戏推广员\")")
+        @389 AddChoice("大型活动天天出", "", "") @raw("AddChoice(\"大型活动天天出\",\"\",\"\")")
+        @390 AddChoice("循环任务天天做", "", "") @raw("AddChoice(\"循环任务天天做\",\"\",\"\")")
+        @391 AddChoice("组队升级欢乐多", "", "") @raw("AddChoice(\"组队升级欢乐多\",\"\",\"\")")
+        @392 ShowChoice()
+        @393 GetChoice($s)
+        @394 if ($s == 5) {
+            @395 say("活动小精灵", "从9月26日开始一直到十一长假结束，仙2每天都会有一个大型活动推出，陪伴大家度过轻松愉快的假期", portrait = "\\Head\\城镇\\小孩\\005.img", id = "237e3d6cdfb4656e801a4abb")
+            @396 say("活动小精灵", "详细情况请广大玩家登录仙侣奇缘2官方网站xl2.xoyo.com查询最新公告", portrait = "\\Head\\城镇\\小孩\\005.img", id = "4c2d981e177ca13f263eccff")
+            @397 return
+        } @398
+        @399 if ($s == 6) {
+            @400 say("活动小精灵", "从9月26日开始一直到十一长假结束，每人每天做特定循环任务都会获得1.2倍奖励！而且百草堂和狼来了替换每一步需求所需金钱减半！循环任务天天做！高额奖励等你来！", portrait = "\\Head\\城镇\\小孩\\005.img", id = "53bfcb940917b9838b04bacd")
+            @401 say("活动小精灵", "详细情况请广大玩家登录仙侣奇缘2官方网站xl2.xoyo.com查询最新公告", portrait = "\\Head\\城镇\\小孩\\005.img", id = "bac0031742c2172a186133bb")
+            @402 return
+        } @403
+        @404 if ($s == 2) {
+            @405 say("活动小精灵", "从9月26日开始一直到十一长假结束，任何玩家在藏珍阁每消费1元宝，就会获得1点积分。积攒一定的积分就可以从杭州城NPC积分奖励大使处选择兑换各种奖励。在活动结束后，剩余积分将不再能够兑换奖品。", portrait = "\\Head\\城镇\\小孩\\005.img", id = "89ea2be5f99521a60bfc38b0")
+            @406 say("活动小精灵", "为庆祝中秋特在9月26日至9月30日间进行5000积分兑换神器碎片活动", portrait = "\\Head\\城镇\\小孩\\005.img", id = "0cdc44bea1bcfee04c201b64")
+            @407 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "b4d85eab64818cacce5a5d70")
+            @408 prompt_choice(speaker = "主角", portrait = "主角", id = "cc20af4611090a1b1bbf089f", [1 => ("2ef128258003936be5ab0089", "是的我想花100仙币传送过去"), 2 => ("402e6f700bfdeacf52e96eee", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+            @409 read_choice($s)
+            @410 if ($s == 1) {
+                @411 run_task("\\Trap\\华东\\杭州城\\查询\\积分奖励大使.txt", target = "trap\\华东\\杭州城\\查询\\积分奖励大使.txt", resolution = "missing")
+                @412 return
+            } @413
+            @414 return
+        } @415
+        @416 if ($s == 3) {
+            @417 say("活动小精灵", "为庆祝中秋节所有20级以上的玩家均可以到杭州城找仙侣使者用1个仙侣结领取一盒月饼。时间有限，每人只能领取一次", portrait = "\\Head\\城镇\\小孩\\005.img", id = "882391c86f5c4bf7564d3171")
+            @418 say("活动小精灵", "活动时间是9月25日更新后至9月26日23点59分", portrait = "\\Head\\城镇\\小孩\\005.img", id = "d11af5501d6bc545f9fa0fc6")
+            @419 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "f17287488c999b836d1b4426")
+            @420 prompt_choice(speaker = "主角", portrait = "主角", id = "44012d42ca055f08761b8108", [1 => ("bc2c756becab5a80aa9d3dcc", "是的我想花100仙币传送过去"), 2 => ("472bba5708f171c4bfd935d0", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+            @421 read_choice($s)
+            @422 if ($s == 1) {
+                @423 run_task("\\Trap\\华东\\杭州城\\查询\\仙侣使者.txt", target = "trap\\华东\\杭州城\\查询\\仙侣使者.txt", resolution = "missing")
+                @424 return
+            } @425
+            @426 return
+        } @427
+        @428 if ($s == 7) {
+            @429 say("活动小精灵", "9月25日更新后至10月7日23点59分，只要您组队杀怪就可以获得双倍的怪物经验，还等什么带上你的好朋友们一起来吧", portrait = "\\Head\\城镇\\小孩\\005.img", id = "368bf4321cf7f3adb35b3536")
+            @430 return
+        } @431
+        @432 if ($s == 4) {
+            @433 say("活动小精灵", "凡是在9月26日0点0分至10月7日23点59分充值过一张48元点卡的玩家都可以获赠额外赠送的『中秋国庆礼包』一个，打开礼包就能获得丰厚的奖励", portrait = "\\Head\\城镇\\小孩\\005.img", id = "6ada7b39e04dbb8767c62f67")
+            @434 say("活动小精灵", "充值后的玩家可以在9月26日至10月15日间领取奖励", portrait = "\\Head\\城镇\\小孩\\005.img", id = "078ce86a2c691fb8363b07b6")
+            @435 say("活动小精灵", "所有奖励及活动时间请以官方网站xl2.xoyo.com的公告为准", portrait = "\\Head\\城镇\\小孩\\005.img", id = "590d4089a71cae8a002c96da")
+            @436 say("活动小精灵", "你想花费100仙币传送到相关NPC处吗？", portrait = "\\Head\\城镇\\小孩\\005.img", id = "0611783e9760689b61a8c237")
+            @437 prompt_choice(speaker = "主角", portrait = "主角", id = "52e93ea3dd489f73e2046ae5", [1 => ("a8d9f259a6855ffe2b177990", "是的我想花100仙币传送过去"), 2 => ("4b35f23c2a779393876beebb", "让我考虑一下")], args = ["主角", "主角", "是的我想花100仙币传送过去", "让我考虑一下", ""])
+            @438 read_choice($s)
+            @439 if ($s == 1) {
+                @440 run_task("\\Trap\\华东\\杭州城\\查询\\游戏推广员.txt", target = "trap\\华东\\杭州城\\查询\\游戏推广员.txt", resolution = "resolved")
+                @441 return
+            } @442
+            @443 return
+        } @444
+    } @445
+}

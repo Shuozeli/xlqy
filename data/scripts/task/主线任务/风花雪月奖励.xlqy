@@ -1,0 +1,37 @@
+// Migrated from task\主线任务\风花雪月奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/风花雪月奖励.txt", sha256 = "ac81527b159617a994de7c08083db0c47eef8384b8ad33248971c8083a51f21d", bytes = 689, encoding = "utf-8-sig")]
+script server "task\\主线任务\\风花雪月奖励.txt" vpath "\\Task\\主线任务\\风花雪月奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @6 GetTeamNum($人数)
+        @7 if ($人数 != 2) {
+            @8 return
+        } @9
+        @10 GetTaskLog($魔种初踪)
+        @11 if ($魔种初踪 < 5) {
+            @12 SendMsgToSpc("你上一篇任务还没有完成！")
+            @13 return
+        } @14
+        @15 GetTeamTaskLog($魔种初踪)
+        @16 if ($魔种初踪 < 5) {
+            @17 SendMsgToSpc("你朋友 上一篇任务还没有完成！")
+            @18 return
+        } @19
+        @21 GetTeamTaskLog($风花雪月)
+        @22 if ($风花雪月 > 0) {
+            @23 SendMsgToSpc("你的队友已经接过此任务!")
+            @24 return
+        } @25
+        @28 GetTaskLog($风花雪月)
+        @29 if ($风花雪月 == 0) {
+            @30 AddTeamLog($风花雪月)
+            @31 SetTeamVar($风花雪月, 1)
+            @32 SetTaskVar($风花雪月, 1)
+            @33 AddEffect("\\Skill\\效果\\任务\\006.txt")
+            @34 return
+        } @35
+    } @36
+}

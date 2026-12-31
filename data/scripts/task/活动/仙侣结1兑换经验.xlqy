@@ -1,0 +1,16 @@
+// Migrated from task\活动\仙侣结1兑换经验.txt
+#[source(path = "Usr/GameServer/Task/活动/仙侣结1兑换经验.txt", sha256 = "ab0401887a470765f986147f19d2762dc355e7160a88a49f0509d754cec1efab", bytes = 283, encoding = "utf-8-sig")]
+script server "task\\活动\\仙侣结1兑换经验.txt" vpath "\\Task\\活动\\仙侣结1兑换经验.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($仙侣结1兑换经验)
+        @3 GetItem("仙侣结", 1, $F)
+        @4 if ($F < 1) {
+            @5 SendMsgToSpc("您的仙侣结不足1个")
+            @6 return
+        } @7
+        @8 SendMsgToSpc("仙侣结兑换得经验2万")
+        @9 TakeItem("仙侣结", 1)
+        @10 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @11 AddExp(20000)
+    } @12
+}

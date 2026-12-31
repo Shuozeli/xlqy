@@ -1,0 +1,19 @@
+// Migrated from task\杭州城\补铁拐李元神.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补铁拐李元神.txt", sha256 = "0ed2db9b4dea61643924523e7720faa069505b1b858d0b17ff8e75ee81e2560b", bytes = 248, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补铁拐李元神.txt" vpath "\\Task\\杭州城\\补铁拐李元神.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 36) {
+            @4 return
+        } @5
+        @6 GetTaskLog($八仙元神)
+        @7 if ($八仙元神 >= 1) {
+            @8 return
+        } @9
+        @10 GetTaskLog($【八仙】罪魁木魈)
+        @11 if ($【八仙】罪魁木魈 < 2) {
+            @12 return
+        } @13
+        @14 GiveItem("铁拐李元神", 1)
+    } @15
+}

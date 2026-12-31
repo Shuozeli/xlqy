@@ -1,0 +1,13 @@
+// Migrated from task\活动\传回杭州城.txt
+#[source(path = "Usr/GameServer/Task/活动/传回杭州城.txt", sha256 = "abb10cd6b11d3e6c2a821ab33e127cad8ef8b2d59e5297970ce38064ac7ab5f5", bytes = 151, encoding = "utf-8-sig")]
+script server "task\\活动\\传回杭州城.txt" vpath "\\Task\\活动\\传回杭州城.txt" {
+    @1 proc Main {
+        @3 GetNpc("迷宫小妖", $N)
+        @4 if ($N < 1) {
+            @5 return
+        } @6
+        @8 LoadMap("\\map\\华东\\杭州城.map")
+        @9 Stand(7094, 7366, 5)
+        @10 FadeIn()
+    } @12
+}

@@ -1,0 +1,56 @@
+// Migrated from task\活动\80神鞋子.txt
+#[source(path = "Usr/GameServer/Task/活动/80神鞋子.txt", sha256 = "d623f01090ecf5a21267360d476c4758bca1fddf1ba1142396ab591c9567835a", bytes = 1145, encoding = "utf-8-sig")]
+script server "task\\活动\\80神鞋子.txt" vpath "\\Task\\活动\\80神鞋子.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($80神鞋子)
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 3) {
+            @6 SendMsgToSpc("您还没有三飞，不可以兑换物品。")
+            @7 return
+        } @8
+        @9 GetFame($Fame)
+        @10 if ($Fame < 1000) {
+            @11 SendMsgToSpc("您声望不够1000！")
+            @12 return
+        } @13
+        @14 GetGold($temp)
+        @15 if ($temp < 1000000) {
+            @16 SendMsgToSpc("您金钱不够100万！")
+            @17 return
+        } @18
+        @20 MsgLog("声望换神器", "用1000声望，100万金钱换取一件80级神器鞋")
+        @21 SendMsgToWorld("恭喜『%s』用1000声望，100万金钱换取一件80级神器鞋！")
+        @23 DelTaskLog($80神鞋子)
+        @24 AddFame(-1000)
+        @25 TakeGold(1000000)
+        @26 GetProfession($职业)
+        @27 GetSex($S)
+        @28 if ($职业 == 0) {
+            @29 if ($S == 0) {
+                @30 GiveTaskItem("龙战靴", 4, 1, 7370527, 1)
+            } @31
+            @33 if ($S == 1) {
+                @34 GiveTaskItem("霜华耀日靴", 4, 1, 7370527, 1)
+            } @35
+            @36 return
+        } @37
+        @39 if ($职业 == 1) {
+            @40 if ($S == 0) {
+                @41 GiveTaskItem("金玉神靴", 4, 1, 7370527, 1)
+            } @42
+            @44 if ($S == 1) {
+                @45 GiveTaskItem("秋水碧玉靴", 4, 1, 7370527, 1)
+            } @46
+            @47 return
+        } @48
+        @50 if ($职业 == 2) {
+            @51 if ($S == 0) {
+                @52 GiveTaskItem("无常锁命靴", 4, 1, 7370527, 1)
+            } @53
+            @55 if ($S == 1) {
+                @56 GiveTaskItem("降魔圣靴", 4, 1, 7370527, 1)
+            } @57
+            @58 return
+        } @59
+    } @60
+}

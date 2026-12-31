@@ -1,0 +1,10 @@
+// Migrated from task\物品\五行定位卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/五行定位卷轴.txt", sha256 = "ca7cf1ebbbc852ad7bedeec37a39ffef7e6e533f4daaaf3887dfc7fe1e8410b5", bytes = 94, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("五行定位卷轴") id "task\\物品\\五行定位卷轴.txt" vpath "\\Task\\物品\\五行定位卷轴.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 SaveFixedMap()
+        @4 UseItem(0)
+    } @5
+}

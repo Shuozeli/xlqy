@@ -1,0 +1,28 @@
+// Migrated from task\活动\删除\元旦攻城\幽冥战将.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/元旦攻城/幽冥战将.txt", sha256 = "3037ad10a4dbf858990783c01344aa9fc1ca836c55996f3cca362cfa98c7c616", bytes = 674, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\元旦攻城\\幽冥战将.txt" vpath "\\Task\\活动\\删除\\元旦攻城\\幽冥战将.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $TS)
+        @4 if ($TS == 0) {
+            @5 SendMsgToSpc("活动时间还没开始或已经结束")
+            @6 return
+        } @7
+        @9 if ($幽冥战将 == 1) {
+            @10 DelTaskLog($幽冥战将)
+            @11 GetTeamNum($rs)
+            @13 if ($rs >= 2) {
+                @14 MsgLog("元旦活动", "打败幽冥战将，获得40万经验奖励")
+                @15 SendMsgToWorld("恭喜『%s』打败幽冥战将，获得40万经验，队友每人获得20万经验")
+                @16 AddExp(200000)
+                @17 AddExpToTeam(200000)
+                @18 return
+            } @19
+            @21 if ($rs <= 1) {
+                @22 MsgLog("元旦活动", "打败幽冥战将，获得20万经验奖励")
+                @23 SendMsgToWorld("恭喜『%s』打败幽冥战将，获得20万经验奖励。")
+                @24 AddExp(200000)
+                @25 return
+            } @26
+        } @28
+    } @30
+}

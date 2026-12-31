@@ -1,0 +1,26 @@
+// Migrated from task\活动\英雄帖.txt
+#[source(path = "Usr/GameServer/Task/活动/英雄帖.txt", sha256 = "e309e3c33f9d8cc9402ccabdbbf85e90c3d1e1e594cfea1d69cf153bbd0a1bcc", bytes = 391, encoding = "utf-8-sig")]
+script server "task\\活动\\英雄帖.txt" vpath "\\Task\\活动\\英雄帖.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 GetGold($G)
+        @5 GetItem("仙侣结", 1, $xlj)
+        @7 if ($L < 30) {
+            @8 SendMsgToSpc("等级不足30")
+            @9 return
+        } @10
+        @12 if ($G < 10000) {
+            @13 SendMsgToSpc("金钱不足10000")
+            @14 return
+        } @15
+        @17 if ($xlj < 1) {
+            @18 SendMsgToSpc("仙侣结不足1个")
+            @19 return
+        } @20
+        @22 DelTaskLog($英雄帖)
+        @23 TakeGold(10000)
+        @24 TakeItem("仙侣结", 1)
+        @25 SetItemDate(30)
+        @26 GiveItem("英雄帖", 1, 1)
+    } @27
+}

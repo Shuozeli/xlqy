@@ -1,0 +1,18 @@
+// Migrated from task\活动\庞龙活动3.txt
+#[source(path = "Usr/GameServer/Task/活动/庞龙活动3.txt", sha256 = "2e159464ff8514025798688202ba85910d4f9fbb38c5e215780bd3b6eca5a61f", bytes = 223, encoding = "utf-8-sig")]
+script server "task\\活动\\庞龙活动3.txt" vpath "\\Task\\活动\\庞龙活动3.txt" {
+    @1 proc Main {
+        @2 GetPartner($情侣)
+        @3 if ($情侣 == 0) {
+            @4 return
+        } @5
+        @6 GetItem("白玫瑰", 99, $白玫瑰)
+        @7 if ($白玫瑰 < 99) {
+            @8 return
+        } @9
+        @10 TakeItem("白玫瑰", 99)
+        @11 AddFavor(50)
+        @12 AddPartnerFavor(50)
+        @13 AddFirework(14)
+    } @14
+}

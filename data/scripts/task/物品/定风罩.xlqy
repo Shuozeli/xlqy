@@ -1,0 +1,15 @@
+// Migrated from task\物品\定风罩.txt
+#[source(path = "Usr/GameServer/Task/物品/定风罩.txt", sha256 = "1d184f8b5d5dc8e1c8ee1f522812233ca5043211f16ba92286d4803e014519dd", bytes = 173, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("定风罩") id "task\\物品\\定风罩.txt" vpath "\\Task\\物品\\定风罩.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($仙道降龙)
+        @3 if ($仙道降龙 == 2) {
+            @4 UseItem(1)
+            @5 AddNpc("炎龙")
+            @6 return
+        } @7
+        @8 UseItem(0)
+        @9 SendMsgToSpc("您现在不符合使用条件")
+    } @10
+}

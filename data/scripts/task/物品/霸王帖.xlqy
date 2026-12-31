@@ -1,0 +1,42 @@
+// Migrated from task\物品\霸王帖.txt
+#[source(path = "Usr/GameServer/Task/物品/霸王帖.txt", sha256 = "166af18e91fd2de829b5e9afbbbb22f4cafc925e3df560d3a9333ea36c9a8a41", bytes = 624, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("霸王帖") id "task\\物品\\霸王帖.txt" vpath "\\Task\\物品\\霸王帖.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $T)
+        @3 if ($T != 1) {
+            @4 SendMsgToSpc("现在不能入场")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetLevel($l)
+        @9 if ($l < 30) {
+            @10 UseItem(0)
+            @11 return
+        } @12
+        @13 CheckTime("18:50", "18:59", $T)
+        @14 if ($T != 1) {
+            @15 SendMsgToSpc("现在不能入场")
+            @16 UseItem(0)
+            @17 return
+        } @18
+        @20 if ($l >= 90) {
+            @21 UseItem(1)
+            @22 LoadMap("\\map\\华东\\小比武场.map")
+            @23 Stand(1342, 366, 7)
+            @24 return
+        } @25
+        @27 if ($l >= 60) {
+            @28 UseItem(1)
+            @29 LoadMap("\\map\\华东\\小比武场.map")
+            @30 Stand(270, 1740, 7)
+            @31 return
+        } @32
+        @34 if ($l >= 30) {
+            @35 UseItem(1)
+            @36 LoadMap("\\map\\华东\\小比武场.map")
+            @37 Stand(2296, 1760, 7)
+            @38 return
+        } @39
+    } @41
+}

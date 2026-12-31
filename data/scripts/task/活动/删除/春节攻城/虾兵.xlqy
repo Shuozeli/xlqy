@@ -1,0 +1,32 @@
+// Migrated from task\活动\删除\春节攻城\虾兵.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/春节攻城/虾兵.txt", sha256 = "4b8c0da508bf9e774543e8b9694497d6346fa6965ed050b8f886c11259428020", bytes = 780, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\春节攻城\\虾兵.txt" vpath "\\Task\\活动\\删除\\春节攻城\\虾兵.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $TS)
+        @4 if ($TS == 0) {
+            @5 SendMsgToSpc("活动时间还没开始或已经结束")
+            @6 return
+        } @7
+        @9 GetLevel($lv)
+        @10 if ($lv > 50) {
+            @12 return
+        } @13
+        @15 if ($虾兵 == 1) {
+            @16 DelTaskLog($虾兵)
+            @17 GetTeamNum($rs)
+            @19 if ($rs >= 2) {
+                @20 MsgLog("春节活动", "打败虾兵，获得10万经验奖励")
+                @21 SendMsgToWorld("恭喜『%s』打败虾兵，获得10万经验，队友每人获得5万经验")
+                @22 AddExp(50000)
+                @23 AddExpToTeam(50000)
+                @24 return
+            } @25
+            @27 if ($rs <= 1) {
+                @28 MsgLog("春节活动", "打败虾兵，获得5万经验奖励")
+                @29 SendMsgToWorld("恭喜『%s』打败虾兵，获得5万经验奖励。")
+                @30 AddExp(50000)
+                @31 return
+            } @32
+        } @34
+    } @36
+}

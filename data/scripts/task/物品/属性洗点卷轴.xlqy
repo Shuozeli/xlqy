@@ -1,0 +1,10 @@
+// Migrated from task\物品\属性洗点卷轴.txt
+#[source(path = "Usr/GameServer/Task/物品/属性洗点卷轴.txt", sha256 = "2b6cd1978f53436c9e2a0f6c495864955b2bcd1f57226a9a8cdbf0924c4b86f5", bytes = 87, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("属性洗点卷轴") id "task\\物品\\属性洗点卷轴.txt" vpath "\\Task\\物品\\属性洗点卷轴.txt" {
+    @1 proc Main {
+        @2 ResetPoint(0)
+        @3 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @4 UseItem(0)
+    } @5
+}

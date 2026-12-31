@@ -1,0 +1,12 @@
+// Migrated from task\物品\百花香囊.txt
+#[source(path = "Usr/GameServer/Task/物品/百花香囊.txt", sha256 = "7ccd08b17d857a0a86bd64cb7d83fdb47a45133f4ffbd5f8f60100e1b09f1537", bytes = 193, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("百花香囊") id "task\\物品\\百花香囊.txt" vpath "\\Task\\物品\\百花香囊.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @4 GiveItem("回城符", 10, 0)
+        @5 GiveItem("逆回城符", 10, 0)
+        @6 GiveItem("比翼双飞符", 10, 0)
+        @7 GiveItem("随机传送符", 10, 0)
+    } @9
+}

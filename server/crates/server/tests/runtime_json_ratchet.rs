@@ -134,11 +134,6 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         "server/src/loot.rs",
         "server/src/mount_render.rs",
         "server/src/mounts.rs",
-        // NPC task marks (! / ?): the versioned task presentation build input
-        // (schema/format checked, TaskNPC/VIP/step/.npc tables validated
-        // fail-closed into typed maps); clients see only FlatBuffers
-        // `S2cNpcTaskMarks` frames.
-        "server/src/npc_task_marks/catalogue.rs",
         // Versioned event calendar (operations): format/version, every field,
         // event ids, dates and multiplier ranges are validated fail-closed;
         // it only gates server-side minute-script events and is never served.
@@ -189,14 +184,9 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // Versioned operations rules (time limits of saves), as above.
         "server/src/storage_snapshot/rules.rs",
         "server/src/summons.rs",
-        // Builds a few typed script instructions from constants of its own;
-        // reads no file.
-        "server/src/task_ir/eight_immortals.rs",
         // Test-only (`#[cfg(test)] mod maze_route_tests`): reads the door
         // quads of the production interaction catalogue to walk the maze.
         "server/src/task_ir/maze_route_tests.rs",
-        "server/src/task_ir.rs",
-        "server/src/task_objectives.rs",
         "server/src/teleport.rs",
         "server/src/test_world_materializer.rs",
         // Versioned trade limit of new characters: format/version and every
@@ -283,7 +273,11 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // + 1 each for couple_rules.rs and db/local_sqlite.rs (former names)
         // + 2 for travel_scrolls/mod.rs (1 reader, 1 path), 4 in its tests
         // + 3 for assistant/sight.rs (1 reader, 1 path) and assistant/sight_tests.rs (1 path)
-        occurrences <= 273,
+        // - 20 for Script IR v2 Phase 2: folded task_objectives, npc_task_marks,
+        //   dialogue_assets into scripts.fbs and eliminated serde_json from
+        //   task_ir.rs, task_ir/eight_immortals.rs, task_objectives.rs,
+        //   and npc_task_marks/catalogue.rs (273 -> 253 across 72 files).
+        occurrences <= 253,
         "reviewed JSON usage exceeded the recorded baseline: {occurrences}"
     );
 }
@@ -397,5 +391,65 @@ fn static_skill_catalogue_has_one_flatbuffers_schema() {
         owners,
         [std::ffi::OsString::from("catalogue_storage.fbs")],
         "static skill definitions must have exactly one FlatBuffers schema owner"
+    );
+}
+
+fn count_xlqy_files(root: &Path) -> usize {
+    let mut total = 0;
+    let Ok(entries) = fs::read_dir(root) else {
+        return 0;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            total += count_xlqy_files(&path);
+        } else if path.extension().and_then(|e| e.to_str()) == Some("xlqy") {
+            total += 1;
+        }
+    }
+    total
+}
+
+#[test]
+fn production_task_scripts_are_flatbuffers_only() {
+    let package = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let src = package.join("src");
+
+    // Direct production task modules must have zero production JSON readers.
+    let mut checked_files = vec![src.join("task_ir.rs"), src.join("task_objectives.rs")];
+    rust_files(&src.join("npc_task_marks"), &mut checked_files);
+    rust_files(&src.join("task_ir"), &mut checked_files);
+
+    for path in checked_files {
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if name == "tests.rs" || name.ends_with("_tests.rs") {
+            continue;
+        }
+        let source = fs::read_to_string(&path).expect("read task module source");
+        let count = json_reader_census::production_occurrences(&source);
+        assert_eq!(
+            count,
+            0,
+            "{} must have zero production JSON readers (found {count})",
+            path.display()
+        );
+    }
+
+    let data = package.join("../../../data");
+    let scripts_fbs = data.join("tasks/scripts.fbs");
+    assert!(
+        scripts_fbs.is_file(),
+        "compiled task script catalogue missing: {}",
+        scripts_fbs.display()
+    );
+    assert!(
+        fs::metadata(&scripts_fbs).expect("scripts.fbs metadata").len() > 0,
+        "scripts.fbs must not be empty"
+    );
+
+    let dsl_count = count_xlqy_files(&data.join("scripts"));
+    assert!(
+        dsl_count >= 1_000,
+        "expected >= 1000 migrated .xlqy scripts in data/scripts/, found {dsl_count}"
     );
 }

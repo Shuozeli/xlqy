@@ -1,0 +1,48 @@
+// Migrated from task\主线任务\南湘之戒奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/南湘之戒奖励.txt", sha256 = "d599e65b9e52ff87c60864b82a54dff904eba05c6e91355358b7b34114fb2b43", bytes = 849, encoding = "utf-8-sig")]
+script server "task\\主线任务\\南湘之戒奖励.txt" vpath "\\Task\\主线任务\\南湘之戒奖励.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 20) {
+            @5 return
+        } @6
+        @8 GetTaskLog($南湘之戒)
+        @9 if ($南湘之戒 == 0) {
+            @10 GiveItem("赵鸣之书", 1)
+            @11 SetTaskVar($南湘之戒, 2)
+            @12 SetTaskLog($南湘之戒, 1)
+            @13 return
+        } @14
+        @16 if ($南湘之戒 == 1) {
+            @17 GetItem("赵鸣之书", 1, $xmc)
+            @18 if ($xmc < 1) {
+                @19 return
+            } @20
+            @21 SetTaskVar($南湘之戒, 3)
+            @22 SetTaskLog($南湘之戒, 2)
+            @23 return
+        } @24
+        @26 if ($南湘之戒 == 2) {
+            @27 GetItem("赵鸣之书", 1, $xmc)
+            @28 if ($xmc < 1) {
+                @29 return
+            } @30
+            @31 TakeItem("赵鸣之书", 1)
+            @32 SetTaskVar($南湘之戒, 4)
+            @33 SetTaskLog($南湘之戒, 3)
+            @34 return
+        } @35
+        @37 if ($南湘之戒 == 3) {
+            @38 GetItem("南冥之戒", 1, $xmc)
+            @39 if ($xmc < 1) {
+                @40 return
+            } @41
+            @42 TakeItem("南冥之戒", 1)
+            @43 SetTaskVar($南湘之戒, 5)
+            @44 SetTaskLog($南湘之戒, 4)
+            @45 run_script("\\Talk\\杭州城\\马致远.txt", target = "talk\\杭州城\\马致远.txt", resolution = "resolved")
+            @46 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @47 return
+        } @48
+    } @49
+}

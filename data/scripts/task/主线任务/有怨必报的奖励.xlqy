@@ -1,0 +1,27 @@
+// Migrated from task\主线任务\有怨必报的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/有怨必报的奖励.txt", sha256 = "2b8e913220fc81f8f880dc9408340415c10aee623c3664b16f86bb7b48643060", bytes = 399, encoding = "utf-8-sig")]
+script server "task\\主线任务\\有怨必报的奖励.txt" vpath "\\Task\\主线任务\\有怨必报的奖励.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($有怨必报)
+        @7 if ($有怨必报 == 0) {
+            @8 GetItem("黑鹰羽", 7, $hyy)
+            @9 GetItem("猎鹰羽", 7, $lyy)
+            @10 if ($hyy < 7) {
+                @11 return
+            } @12
+            @13 if ($lyy < 7) {
+                @14 return
+            } @15
+            @16 TakeItem("黑鹰羽", 7)
+            @17 TakeItem("猎鹰羽", 7)
+            @18 SetTaskLog($有怨必报, 1)
+            @19 SetTaskVar($有怨必报, 2)
+            @20 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @21 return
+        } @22
+    } @23
+}

@@ -1,0 +1,292 @@
+// Migrated from task\物品\特制礼花.txt
+#[source(path = "Usr/GameServer/Task/物品/特制礼花.txt", sha256 = "038fee576f113e7e38d65672a8720285c02ef4b3d82a270be478a8532906a62d", bytes = 5084, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("特制礼花") id "task\\物品\\特制礼花.txt" vpath "\\Task\\物品\\特制礼花.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @4 Random($R, 3)
+        @5 if ($R == 1) {
+            @6 AddEffect("\\Skill\\效果\\烟花\\002.txt")
+        } @7
+        @8 if ($R == 2) {
+            @9 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+        } @10
+        @11 if ($R == 3) {
+            @12 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @13
+        @15 Random($R, 3)
+        @16 if ($R == 1) {
+            @17 AddEffect("\\Skill\\效果\\烟花\\001.txt")
+        } @18
+        @19 if ($R == 2) {
+            @20 AddEffect("\\Skill\\效果\\烟花\\003.txt")
+        } @21
+        @22 if ($R == 3) {
+            @23 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+        } @24
+        @26 call zf
+        @27 Random($R, 3)
+        @28 if ($R == 1) {
+            @29 Random($R, 50)
+            @30 if ($R == 1) {
+                @31 SendMsgToWorld("恭喜『%s』获得100000经验奖励。")
+                @32 AddExp(100000)
+                @33 return
+            } @34
+            @35 Random($R, 45)
+            @36 if ($R == 1) {
+                @37 SendMsgToWorld("恭喜『%s』获得88888经验奖励。")
+                @38 AddExp(88888)
+                @39 return
+            } @40
+            @41 Random($R, 35)
+            @42 if ($R == 1) {
+                @43 SendMsgToWorld("恭喜『%s』获得66666经验奖励。")
+                @44 AddExp(66666)
+                @45 return
+            } @46
+            @47 Random($R, 30)
+            @48 if ($R == 1) {
+                @49 SendMsgToWorld("恭喜『%s』获得50000经验奖励。")
+                @50 AddExp(50000)
+                @51 return
+            } @52
+            @53 Random($R, 20)
+            @54 if ($R == 1) {
+                @55 AddExp(30000)
+                @56 return
+            } @57
+            @58 Random($R, 15)
+            @59 if ($R == 1) {
+                @60 AddExp(20000)
+                @61 return
+            } @62
+            @63 Random($R, 10)
+            @64 if ($R == 1) {
+                @65 AddExp(10000)
+                @66 return
+            } @67
+            @68 Random($R, 8)
+            @69 if ($R == 1) {
+                @70 AddExp(8888)
+                @71 return
+            } @72
+            @73 Random($R, 5)
+            @74 if ($R == 1) {
+                @75 AddExp(6666)
+                @76 return
+            } @77
+            @78 Random($R, 3)
+            @79 if ($R == 1) {
+                @80 AddExp(5000)
+                @81 return
+            } @82
+            @83 Random($R, 2)
+            @84 if ($R == 1) {
+                @85 AddExp(3000)
+                @86 return
+            } @87
+            @88 AddExp(1000)
+            @89 return
+        } @90
+        @91 if ($R == 2) {
+            @92 Random($R, 50)
+            @93 if ($R == 1) {
+                @94 SendMsgToWorld("恭喜『%s』获得10000元神奖励。")
+                @95 AddNumen(10000)
+                @96 return
+            } @97
+            @98 Random($R, 45)
+            @99 if ($R == 1) {
+                @100 SendMsgToWorld("恭喜『%s』获得8888元神奖励。")
+                @101 AddNumen(8888)
+                @102 return
+            } @103
+            @104 Random($R, 35)
+            @105 if ($R == 1) {
+                @106 SendMsgToWorld("恭喜『%s』获得6666元神奖励。")
+                @107 AddNumen(6666)
+                @108 return
+            } @109
+            @110 Random($R, 30)
+            @111 if ($R == 1) {
+                @112 AddNumen(5000)
+                @113 return
+            } @114
+            @115 Random($R, 20)
+            @116 if ($R == 1) {
+                @117 AddNumen(3000)
+                @118 return
+            } @119
+            @120 Random($R, 15)
+            @121 if ($R == 1) {
+                @122 AddNumen(2000)
+                @123 return
+            } @124
+            @125 Random($R, 10)
+            @126 if ($R == 1) {
+                @127 AddNumen(1000)
+                @128 return
+            } @129
+            @130 Random($R, 8)
+            @131 if ($R == 1) {
+                @132 AddNumen(888)
+                @133 return
+            } @134
+            @135 Random($R, 5)
+            @136 if ($R == 1) {
+                @137 AddNumen(666)
+                @138 return
+            } @139
+            @140 Random($R, 3)
+            @141 if ($R == 1) {
+                @142 AddNumen(555)
+                @143 return
+            } @144
+            @145 Random($R, 2)
+            @146 if ($R == 1) {
+                @147 AddNumen(300)
+                @148 return
+            } @149
+            @150 AddNumen(100)
+            @152 return
+        } @153
+        @154 if ($R == 3) {
+            @155 Random($R, 20)
+            @156 if ($R == 1) {
+                @157 SendMsgToWorld("恭喜『%s』获得10000仙币奖励。")
+                @158 GiveGold(10000)
+                @159 return
+            } @160
+            @161 Random($R, 18)
+            @162 if ($R == 1) {
+                @163 SendMsgToWorld("恭喜『%s』获得8888仙币奖励。")
+                @164 GiveGold(8888)
+                @165 return
+            } @166
+            @167 Random($R, 16)
+            @168 if ($R == 1) {
+                @169 SendMsgToWorld("恭喜『%s』获得6666仙币奖励。")
+                @170 GiveGold(6666)
+                @171 return
+            } @172
+            @173 Random($R, 15)
+            @174 if ($R == 1) {
+                @175 GiveGold(5000)
+                @176 return
+            } @177
+            @178 Random($R, 12)
+            @179 if ($R == 1) {
+                @180 GiveGold(4000)
+                @181 return
+            } @182
+            @183 Random($R, 10)
+            @184 if ($R == 1) {
+                @185 GiveGold(3000)
+                @186 return
+            } @187
+            @188 Random($R, 8)
+            @189 if ($R == 1) {
+                @190 GiveGold(2000)
+                @191 return
+            } @192
+            @193 Random($R, 6)
+            @194 if ($R == 1) {
+                @195 GiveGold(1000)
+                @196 return
+            } @197
+            @198 Random($R, 5)
+            @199 if ($R == 1) {
+                @200 GiveGold(888)
+                @201 return
+            } @202
+            @203 Random($R, 4)
+            @204 if ($R == 1) {
+                @205 GiveGold(666)
+                @206 return
+            } @207
+            @208 Random($R, 3)
+            @209 if ($R == 1) {
+                @210 GiveGold(500)
+                @211 return
+            } @212
+            @213 Random($R, 2)
+            @214 if ($R == 1) {
+                @215 GiveGold(300)
+                @216 return
+            } @217
+            @218 GiveGold(100)
+            @219 return
+        } @220
+    } @221
+    @223 proc zf {
+        @224 Random($R, 10)
+        @225 if ($R == 1) {
+            @226 SendMsgToWorld("『%s』祝亲友们鼠年身体健康、工作顺利!")
+            @227 return
+        } @228
+        @229 if ($R == 2) {
+            @230 SendMsgToWorld("『%s』祝亲友们鼠年吉祥平安、万事如意!")
+            @231 return
+        } @232
+        @233 if ($R == 3) {
+            @234 SendMsgToWorld("『%s』祝亲友们鼠年吉祥、大吉大利!")
+            @235 return
+        } @236
+        @237 if ($R == 4) {
+            @238 SendMsgToWorld("『%s』祝亲友们鼠年人财两旺、鼠年大发，财源滚滚!")
+            @239 return
+        } @240
+        @241 if ($R == 5) {
+            @242 SendMsgToWorld("『%s』祝亲友们鼠年好事连连、好梦圆圆!")
+            @243 return
+        } @244
+        @245 if ($R == 6) {
+            @246 SendMsgToWorld("『%s』祝亲友们鼠年事业有成、福运齐至!")
+            @247 return
+        } @248
+        @249 if ($R == 7) {
+            @250 SendMsgToWorld("『%s』祝亲友们鼠年财源广进、福寿安康!")
+            @251 return
+        } @252
+        @253 if ($R == 8) {
+            @254 Random($R, 2)
+            @255 if ($R == 1) {
+                @256 GetMarry($M)
+                @257 if ($M == 1) {
+                    @258 SendMsgToWorld("『%s』诚心地对伴侣说“我就象是一把伞，无论雨天和晴天，都在你身边。”")
+                    @259 return
+                } @260
+                @261 return
+            } @262
+            @263 SendMsgToWorld("『%s』祝亲友们鼠年爱情甜蜜、阖家欢乐!")
+            @264 return
+        } @265
+        @266 if ($R == 9) {
+            @267 Random($R, 2)
+            @268 if ($R == 1) {
+                @269 GetMarry($M)
+                @270 if ($M == 1) {
+                    @271 SendMsgToWorld("『%s』诚心地对伴侣说“我会好好的爱你，海枯石烂心不变！”")
+                    @272 return
+                } @273
+                @274 return
+            } @275
+            @276 SendMsgToWorld("『%s』祝亲友们鼠年吉祥如意、心想事成!")
+            @277 return
+        } @278
+        @279 if ($R == 10) {
+            @280 Random($R, 2)
+            @281 if ($R == 1) {
+                @282 GetMarry($M)
+                @283 if ($M == 1) {
+                    @284 SendMsgToWorld("『%s』深情地对伴侣说“I  LOVE  YOU!”")
+                    @285 return
+                } @286
+                @287 return
+            } @288
+            @289 SendMsgToWorld("『%s』祝亲友们鼠年事业有成、福运齐至!")
+            @290 return
+        } @291
+    } @293
+}

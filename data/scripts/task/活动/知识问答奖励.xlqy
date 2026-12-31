@@ -1,0 +1,38 @@
+// Migrated from task\活动\知识问答奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/知识问答奖励.txt", sha256 = "64bbc45df5edefa26816e4b03d4147d152c2a03b5cdbfc5826ec19a8f0d5b2a0", bytes = 913, encoding = "utf-8-sig")]
+script server "task\\活动\\知识问答奖励.txt" vpath "\\Task\\活动\\知识问答奖励.txt" {
+    @1 proc Main {
+        @3 AddFirework(14)
+        @6 GetQuestNum($N)
+        @7 if ($N == 0) {
+            @8 SendMsgToSpc("答题数量为0无法领取奖励")
+            @9 return
+        } @10
+        @13 GetQuestGame($N)
+        @14 if ($N == 1) {
+            @15 run_task("\\task\\活动\\知识竞赛奖励.txt", target = "task\\活动\\知识竞赛奖励.txt", resolution = "resolved")
+            @16 return
+        } @17
+        @20 GetRightNum($N)
+        @21 if ($N == 30) {
+            @22 SendMsgToWorld("恭喜『%s』参加知识问答活动获得满分")
+            @23 GiveQuestExp(200)
+        } @24
+        @27 GetItem("开心券", 1, $kxj)
+        @28 if ($kxj >= 1) {
+            @29 TakeItem("开心券", 1)
+            @30 SendMsgToSpc("由于您身上有开心券，本次问答的收费由开心券替代")
+            @31 call JL
+            @32 return
+        } @33
+        @34 GetTaskValue("Day", "知识问答", $D)
+        @35 TakeQuestGold(25, $D)
+        @36 call JL
+    } @37
+    @39 proc JL {
+        @41 GiveQuestExp(1000)
+        @44 GiveQuestNumen(10)
+        @47 SetQuestNum(0)
+        @50 SetRightNum(0)
+    } @52
+}

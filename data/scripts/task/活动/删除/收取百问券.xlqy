@@ -1,0 +1,30 @@
+// Migrated from task\活动\删除\收取百问券.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/收取百问券.txt", sha256 = "4ef4c16b11e3f9def4fb4718c300a73e97caaaef7170021b81b3c000da04d0a5", bytes = 490, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\收取百问券.txt" vpath "\\Task\\活动\\删除\\收取百问券.txt" {
+    @1 proc Main {
+        @3 CompDateTime("2013-07-01 10:00", $temp)
+        @4 if ($temp < 0) {
+            @5 return
+        } @6
+        @8 CompDateTime("2099-12-31 12:00", $temp)
+        @9 if ($temp > 0) {
+            @10 return
+        } @11
+        @13 GetFlagTime(0, $time)
+        @14 if ($time != 0) {
+            @15 SendMsgToSpc("双倍经验模式尚未结束,无法再次获取双倍经验.")
+            @16 return
+        } @17
+        @19 GetItem("百问券", 1, $百问券)
+        @20 if ($百问券 < 1) {
+            @21 return
+        } @22
+        @24 GetGold($G)
+        @25 if ($G < 3) {
+            @26 return
+        } @27
+        @29 TakeItem("百问券", 1)
+        @30 TakeGold(3)
+        @31 SendCommand("知识问答", "") @raw("SendCommand(\"知识问答\",\"\")")
+    } @32
+}

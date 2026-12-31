@@ -1,0 +1,46 @@
+// Migrated from task\物品\土遁符.txt
+#[source(path = "Usr/GameServer/Task/物品/土遁符.txt", sha256 = "9c4ada0e9661e262b1f8f3fd7778a00296f37d6c17543b621fb66cf72ff18fbe", bytes = 793, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("土遁符") id "task\\物品\\土遁符.txt" vpath "\\Task\\物品\\土遁符.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($千年之恋)
+        @3 if ($千年之恋 != 38) {
+            @4 SendMsgToSpc("先告知白素贞这一消息方可传送.")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @9 SetKillNpc("法海魔身", 0)
+        @10 SetTaskLog($千年之恋, 39)
+        @11 Random($ran, 6)
+        @12 if ($ran == 1) {
+            @13 LoadMap("\\map\\华东\\仙霞岭.map")
+            @14 Stand(25247, 11263, 1)
+            @15 return
+        } @16
+        @18 if ($ran == 2) {
+            @19 LoadMap("\\map\\华东\\天台山.map")
+            @20 Stand(420, 320, 7)
+            @21 return
+        } @22
+        @24 if ($ran == 3) {
+            @25 LoadMap("\\map\\华东\\天目山.map")
+            @26 Stand(25182, 18916, 3)
+            @27 return
+        } @28
+        @30 if ($ran == 4) {
+            @31 LoadMap("\\map\\华东\\雁荡山.map")
+            @32 Stand(433, 17828, 7)
+            @33 return
+        } @34
+        @36 if ($ran == 5) {
+            @37 LoadMap("\\map\\华东\\武夷山.map")
+            @38 Stand(25105, 374, 1)
+            @40 return
+        } @41
+        @43 if ($ran == 6) {
+            @44 LoadMap("\\map\\华东\\太湖.map")
+            @45 Stand(5380, 16758, 5)
+            @46 return
+        } @47
+    } @49
+}

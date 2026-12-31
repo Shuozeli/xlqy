@@ -1,0 +1,23 @@
+// Migrated from task\主线任务\黄金玲珑.txt
+#[source(path = "Usr/GameServer/Task/主线任务/黄金玲珑.txt", sha256 = "846ec9b7d85c5b83346aac56ca694f7dc925c50b863968289e54b4c4afaa727a", bytes = 407, encoding = "utf-8-sig")]
+script server "task\\主线任务\\黄金玲珑.txt" vpath "\\Task\\主线任务\\黄金玲珑.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($黄金玲珑)
+        @3 if ($黄金玲珑 == 0) {
+            @4 SetTaskVar($黄金玲珑, 1)
+            @5 SetTaskLog($黄金玲珑, 1)
+            @6 return
+        } @7
+        @8 if ($黄金玲珑 == 3) {
+            @9 GetItem("玲珑盾", 1, $玲珑盾)
+            @10 if ($玲珑盾 < 1) {
+                @11 return
+            } @12
+            @13 TakeItem("玲珑盾", 1)
+            @14 SetTaskVar($黄金玲珑, 4)
+            @15 SetTaskLog($黄金玲珑, 4)
+            @16 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @17 return
+        } @18
+    } @19
+}

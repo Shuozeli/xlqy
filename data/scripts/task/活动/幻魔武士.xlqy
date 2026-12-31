@@ -1,0 +1,53 @@
+// Migrated from task\活动\幻魔武士.txt
+#[source(path = "Usr/GameServer/Task/活动/幻魔武士.txt", sha256 = "5a032aa123d1389d884d084582dbcb76f86f7f9a395a3727676041ffbf96f97b", bytes = 1031, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\幻魔武士.txt" vpath "\\Task\\活动\\幻魔武士.txt" {
+    @1 proc_open Main
+    @2 if_open ($幻魔武士 == 1)
+    @3 DelTaskLog($幻魔武士)
+    @4 GetTaskLog($千年之恋)
+    @5 GetTaskLog($千年物品)
+    @7 if ($千年之恋 == 33) {
+        @9 if ($千年物品 == 1) {
+            @10 return
+        } @11
+        @13 if ($千年物品 == 3) {
+            @14 return
+        } @15
+        @17 if ($千年物品 == 0) {
+            @18 SetItemDate(30)
+            @19 GiveItem("三世轮回丹", 1, 1)
+            @20 SetTaskLog($千年物品, 1)
+            @21 return
+        } @22
+        @24 if ($千年物品 == 2) {
+            @25 SetItemDate(30)
+            @26 GiveItem("三世轮回丹", 1, 1)
+            @27 SetTaskLog($千年物品, 3)
+            @28 return
+        } @29
+        @30 return
+    } @31
+    @34 if ($千年之恋 == 4) {
+        @36 if ($千年物品 == 2) {
+            @37 return
+        } @38
+        @40 if ($千年物品 == 3) {
+            @41 return
+        } @42
+        @44 if ($千年物品 == 1) {
+            @45 SetItemDate(30)
+            @46 GiveItem("天山雪莲", 1, 1)
+            @47 SetTaskLog($千年物品, 3)
+            @48 return
+        } @49
+        @51 if ($千年物品 == 0) {
+            @52 SetItemDate(30)
+            @53 GiveItem("天山雪莲", 1, 1)
+            @54 SetTaskLog($千年物品, 2)
+            @55 return
+        } @56
+        @58 return
+    } @59
+    @60 end_proc
+}

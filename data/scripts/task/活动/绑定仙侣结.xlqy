@@ -1,0 +1,18 @@
+// Migrated from task\活动\绑定仙侣结.txt
+#[source(path = "Usr/GameServer/Task/活动/绑定仙侣结.txt", sha256 = "c126a54efa4e2cf921f84d6cd8f0605a84fe4abc0349f7a02a25a66a08b6cda5", bytes = 298, encoding = "utf-8-sig")]
+script server "task\\活动\\绑定仙侣结.txt" vpath "\\Task\\活动\\绑定仙侣结.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 return
+        } @6
+        @7 GetItemName($Name)
+        @8 CompString($Name, "仙侣结", $Re)
+        @9 if ($Re == 0) {
+            @10 SetItemMaster(1)
+            @11 return
+        } @12
+        @13 SendMsgToSpc("您放在生活技能栏中的物品不是仙侣结")
+    } @14
+}

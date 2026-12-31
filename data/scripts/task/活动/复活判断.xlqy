@@ -1,0 +1,21 @@
+// Migrated from task\活动\复活判断.txt
+#[source(path = "Usr/GameServer/Task/活动/复活判断.txt", sha256 = "418e5d54163d574e21ada8eea1df8d9706ee658c8105714323c2321a4d225e33", bytes = 430, encoding = "utf-8-sig")]
+script server "task\\活动\\复活判断.txt" vpath "\\Task\\活动\\复活判断.txt" {
+    @1 proc Main {
+        @3 GetMapPk($N)
+        @4 if ($N != 4) {
+            @5 run_script("\\Talk\\主角\\主角复活.txt", target = "talk\\主角\\主角复活.txt", resolution = "resolved")
+            @6 return
+        } @7
+        @9 GetTaskValue("Day", "个人比武复活", $tmp)
+        @10 if ($tmp > 3) {
+            @11 DelTaskValue("Day", "个人比武复活")
+            @12 SendMsgToSpc("您已在比武中复活3次，不可在本地图复活！")
+            @13 ReliveSpc()
+            @14 ReturnCity()
+            @16 return
+        } @17
+        @19 AddTaskValue("Day", "个人比武复活", 1)
+        @20 run_script("\\Talk\\主角\\主角复活.txt", target = "talk\\主角\\主角复活.txt", resolution = "resolved")
+    } @22
+}

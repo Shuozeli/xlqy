@@ -1,0 +1,20 @@
+// Migrated from task\活动\钱换七星符.txt
+#[source(path = "Usr/GameServer/Task/活动/钱换七星符.txt", sha256 = "f20eea59ef41369a70451a7f04cc70d965302330d42dc3517ad49b81503d1214", bytes = 309, encoding = "utf-8-sig")]
+script server "task\\活动\\钱换七星符.txt" vpath "\\Task\\活动\\钱换七星符.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($钱换七星符)
+        @3 GetGold($G)
+        @4 if ($G < 20000) {
+            @5 SendMsgToSpc("您身上的仙币不足20000")
+            @6 return
+        } @7
+        @8 GetItem("仙侣结", 1, $Xl)
+        @9 if ($Xl < 1) {
+            @10 SendMsgToSpc("您身上没有仙侣结")
+            @11 return
+        } @12
+        @13 TakeGold(20000)
+        @14 TakeItem("仙侣结", 1)
+        @15 GiveItem("七星符", 1, 1)
+    } @16
+}

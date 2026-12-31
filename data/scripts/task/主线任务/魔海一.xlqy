@@ -1,0 +1,41 @@
+// Migrated from task\主线任务\魔海一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/魔海一.txt", sha256 = "4f0ed9f01d7a3c857f0892ffecc695ee470119b0e0a83f5e94ece7fdbd9bb25e", bytes = 738, encoding = "utf-8-sig")]
+script server "task\\主线任务\\魔海一.txt" vpath "\\Task\\主线任务\\魔海一.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($魔海螳螂)
+        @7 if ($魔海螳螂 == 2) {
+            @8 GetKillNum($无头魔)
+            @9 if ($无头魔 < 4) {
+                @10 DeleteNpc("无头魔")
+                @11 DeleteNpc("无头魔")
+                @12 DeleteNpc("无头魔")
+                @13 DeleteNpc("无头魔")
+                @14 AddPosNpc("无头魔", 11908, 12706)
+                @15 AddPosNpc("无头魔", 11908, 12706)
+                @16 AddPosNpc("无头魔", 11908, 12706)
+                @17 AddPosNpc("无头魔", 11908, 12706)
+                @18 return
+            } @19
+            @20 return
+        } @21
+        @22 if ($魔海螳螂 == 3) {
+            @23 GetKillNum($夜叉)
+            @24 if ($夜叉 < 4) {
+                @25 DeleteNpc("夜叉")
+                @26 DeleteNpc("夜叉")
+                @27 DeleteNpc("夜叉")
+                @28 DeleteNpc("夜叉")
+                @29 AddPosNpc("夜叉", 11667, 12731)
+                @30 AddPosNpc("夜叉", 11667, 12731)
+                @31 AddPosNpc("夜叉", 11667, 12731)
+                @32 AddPosNpc("夜叉", 11667, 12731)
+                @33 return
+            } @34
+            @35 return
+        } @36
+    } @37
+}

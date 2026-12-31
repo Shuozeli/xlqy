@@ -1,0 +1,12 @@
+// Migrated from task\物品\推广员大礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/推广员大礼包.txt", sha256 = "4462e485fed7f28971254856d90e2823d8b08050946388b16d70049be6934779", bytes = 176, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("推广员大礼包") id "task\\物品\\推广员大礼包.txt" vpath "\\Task\\物品\\推广员大礼包.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @4 SetItemDate(0)
+        @6 GiveItem("炼兽卷轴", 1, 1)
+        @7 GiveItem("驯兽卷轴", 1, 1)
+        @8 GiveItem("奉天令牌", 1, 1)
+    } @10
+}

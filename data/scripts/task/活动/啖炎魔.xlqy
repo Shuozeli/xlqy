@@ -1,0 +1,31 @@
+// Migrated from task\活动\啖炎魔.txt
+#[source(path = "Usr/GameServer/Task/活动/啖炎魔.txt", sha256 = "c84fd85aae2ba1a5d3e41fcd53860181fce61fb138d53d658799ba46d51f28e4", bytes = 707, encoding = "utf-8-sig")]
+script server "task\\活动\\啖炎魔.txt" vpath "\\Task\\活动\\啖炎魔.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($寒食祭祖)
+        @4 if ($寒食祭祖 != 6) {
+            @5 SendMsgToSpc("您不符合获得奖励的条件")
+            @6 return
+        } @7
+        @10 if ($啖炎魔 == 1) {
+            @11 SetTaskLog($寒食祭祖, 6)
+            @12 DelTaskLog($啖炎魔)
+            @13 GetTeamNum($rs)
+            @15 if ($rs >= 2) {
+                @16 MsgLog("清明活动", "打败啖炎魔，获得30万经验奖励")
+                @17 SendMsgToWorld("恭喜『%s』打败啖炎魔，获得30万经验，队友每人获得6万经验")
+                @18 AddExp(240000)
+                @19 AddNumen(1000)
+                @20 AddExpToTeam(60000)
+                @21 return
+            } @22
+            @24 if ($rs <= 1) {
+                @25 MsgLog("清明活动", "打败啖炎魔，获得15万经验奖励")
+                @26 SendMsgToWorld("恭喜『%s』打败啖炎魔，获得15万经验奖励。")
+                @27 AddExp(150000)
+                @28 AddNumen(1000)
+                @29 return
+            } @30
+        } @32
+    } @34
+}

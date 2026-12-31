@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\补曹国舅元神.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补曹国舅元神.txt", sha256 = "8a6cbc14348be65e0c3bf8a236fd7e08ec1c3c98ccfc31963fbff9a8d53ae698", bytes = 181, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补曹国舅元神.txt" vpath "\\Task\\杭州城\\补曹国舅元神.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 36) {
+            @4 return
+        } @5
+        @6 GetTaskLog($【八仙】回复尚书)
+        @7 if ($【八仙】回复尚书 < 1) {
+            @8 return
+        } @9
+        @10 GiveItem("曹国舅元神", 1)
+    } @11
+}

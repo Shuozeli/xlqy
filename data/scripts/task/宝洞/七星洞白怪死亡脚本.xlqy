@@ -1,0 +1,39 @@
+// Migrated from task\宝洞\七星洞白怪死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/七星洞白怪死亡脚本.txt", sha256 = "447d606e3da8018a4ee57ebc9ab0f38c127dc5f6f1b1f877c837c25a7911253a", bytes = 540, encoding = "utf-8-sig")]
+script server "task\\宝洞\\七星洞白怪死亡脚本.txt" vpath "\\Task\\宝洞\\七星洞白怪死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("20:00", "22:00", $zd)
+        @4 if ($zd == 0) {
+            @5 CheckTime("13:00", "14:00", $zd)
+            @6 if ($zd == 0) {
+                @7 SendMsgToSpc("活动尚未开始或已经结束")
+                @8 return
+            } @9
+        } @10
+        @12 GetClassLevel($cl)
+        @13 if ($cl >= 4) {
+            @14 return
+        } @15
+        @17 if ($暗翼蝠王 == 1) {
+            @18 call A
+            @19 return
+        } @20
+        @22 if ($冥毒魅儿 == 1) {
+            @23 call A
+            @24 return
+        } @25
+        @27 if ($魔龙蜕 == 1) {
+            @28 call A
+            @29 return
+        } @30
+        @32 if ($幽冥火蟾精 == 1) {
+            @33 call A
+            @34 return
+        } @35
+    } @37
+    @39 proc A {
+        @40 DelTaskLog($七星洞白怪死亡脚本)
+        @41 SetItemDate(0)
+        @42 GiveItem("魔魄", 1, 0)
+    } @43
+}

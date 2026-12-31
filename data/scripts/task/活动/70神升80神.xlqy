@@ -1,0 +1,636 @@
+// Migrated from task\活动\70神升80神.txt
+#[source(path = "Usr/GameServer/Task/活动/70神升80神.txt", sha256 = "12db4760a782d72d815eea3429d3c1208be2a879b9d0268d2f4986636e3de627", bytes = 12221, encoding = "utf-8-sig")]
+script server "task\\活动\\70神升80神.txt" vpath "\\Task\\活动\\70神升80神.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($70神升80神)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 SendMsgToSpc("您不是三飞玩家无法进行70级神器提升至80级神器")
+            @6 return
+        } @7
+        @8 GetItemClass($cl)
+        @9 if ($cl != 4) {
+            @10 SendMsgToSpc("您合成栏中的物品不是神器装备。")
+            @11 return
+        } @12
+        @13 GetCombItemNum($N)
+        @14 if ($N != 1) {
+            @15 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @16 UseItem(0)
+            @17 return
+        } @18
+        @19 GetItemName($Name)
+        @20 CompString($Name, "古锭刀", $Re)
+        @21 if ($Re == 0) {
+            @22 GetFame($F)
+            @23 GetGold($G)
+            @24 if ($F < 1000) {
+                @25 SendMsgToSpc("您的声望不足1000")
+                @26 return
+            } @27
+            @28 if ($G < 1500000) {
+                @29 SendMsgToSpc("您的金钱不足150万")
+                @30 return
+            } @31
+            @32 AddFame(-1000)
+            @33 TakeGold(1500000)
+            @34 SetItemName("腾龙游天刀")
+            @35 MsgLog("神器提升", "70级武器提升")
+            @36 return
+        } @37
+        @38 CompString($Name, "巫蛊灵刀", $Re)
+        @39 if ($Re == 0) {
+            @40 GetFame($F)
+            @41 GetGold($G)
+            @42 if ($F < 1000) {
+                @43 SendMsgToSpc("您的声望不足1000")
+                @44 return
+            } @45
+            @46 if ($G < 1500000) {
+                @47 SendMsgToSpc("您的金钱不足150万")
+                @48 return
+            } @49
+            @50 AddFame(-1000)
+            @51 TakeGold(1500000)
+            @52 SetItemName("仙凰魔舞刃")
+            @53 MsgLog("神器提升", "70级武器提升")
+            @54 return
+        } @55
+        @56 CompString($Name, "陨星杖", $Re)
+        @57 if ($Re == 0) {
+            @58 GetFame($F)
+            @59 GetGold($G)
+            @60 if ($F < 1000) {
+                @61 SendMsgToSpc("您的声望不足1000")
+                @62 return
+            } @63
+            @64 if ($G < 1500000) {
+                @65 SendMsgToSpc("您的金钱不足150万")
+                @66 return
+            } @67
+            @68 AddFame(-1000)
+            @69 TakeGold(1500000)
+            @70 SetItemName("噬魂血魔杖")
+            @71 MsgLog("神器提升", "70级武器提升")
+            @72 return
+        } @73
+        @74 CompString($Name, "圣灵杖", $Re)
+        @75 if ($Re == 0) {
+            @76 GetFame($F)
+            @77 GetGold($G)
+            @78 if ($F < 1000) {
+                @79 SendMsgToSpc("您的声望不足1000")
+                @80 return
+            } @81
+            @82 if ($G < 1500000) {
+                @83 SendMsgToSpc("您的金钱不足150万")
+                @84 return
+            } @85
+            @86 AddFame(-1000)
+            @87 TakeGold(1500000)
+            @88 SetItemName("梦蝶血舞杖")
+            @89 MsgLog("神器提升", "70级武器提升")
+            @90 return
+        } @91
+        @92 CompString($Name, "青冥宝剑", $Re)
+        @93 if ($Re == 0) {
+            @94 GetFame($F)
+            @95 GetGold($G)
+            @96 if ($F < 1000) {
+                @97 SendMsgToSpc("您的声望不足1000")
+                @98 return
+            } @99
+            @100 if ($G < 1500000) {
+                @101 SendMsgToSpc("您的金钱不足150万")
+                @102 return
+            } @103
+            @104 AddFame(-1000)
+            @105 TakeGold(1500000)
+            @106 SetItemName("弑魔灭灵剑")
+            @107 MsgLog("神器提升", "70级武器提升")
+            @108 return
+        } @109
+        @110 CompString($Name, "太古灵剑", $Re)
+        @111 if ($Re == 0) {
+            @112 GetFame($F)
+            @113 GetGold($G)
+            @114 if ($F < 1000) {
+                @115 SendMsgToSpc("您的声望不足1000")
+                @116 return
+            } @117
+            @118 if ($G < 1500000) {
+                @119 SendMsgToSpc("您的金钱不足150万")
+                @120 return
+            } @121
+            @122 AddFame(-1000)
+            @123 TakeGold(1500000)
+            @124 SetItemName("炎蛇食妖剑")
+            @125 MsgLog("神器提升", "70级武器提升")
+            @126 return
+        } @127
+        @128 CompString($Name, "破军宝铠", $Re)
+        @129 if ($Re == 0) {
+            @130 GetFame($F)
+            @131 GetGold($G)
+            @132 if ($F < 1000) {
+                @133 SendMsgToSpc("您的声望不足1000")
+                @134 return
+            } @135
+            @136 if ($G < 1500000) {
+                @137 SendMsgToSpc("您的金钱不足150万")
+                @138 return
+            } @139
+            @140 AddFame(-1000)
+            @141 TakeGold(1500000)
+            @142 SetItemName("武曲神甲")
+            @143 MsgLog("神器提升", "70级衣服提升")
+            @144 return
+        } @145
+        @146 CompString($Name, "广寒仙甲", $Re)
+        @147 if ($Re == 0) {
+            @148 GetFame($F)
+            @149 GetGold($G)
+            @150 if ($F < 1000) {
+                @151 SendMsgToSpc("您的声望不足1000")
+                @152 return
+            } @153
+            @154 if ($G < 1500000) {
+                @155 SendMsgToSpc("您的金钱不足150万")
+                @156 return
+            } @157
+            @158 AddFame(-1000)
+            @159 TakeGold(1500000)
+            @160 SetItemName("凤武圣甲")
+            @161 MsgLog("神器提升", "70级衣服提升")
+            @162 return
+        } @163
+        @164 CompString($Name, "紫微帝袍", $Re)
+        @165 if ($Re == 0) {
+            @166 GetFame($F)
+            @167 GetGold($G)
+            @168 if ($F < 1000) {
+                @169 SendMsgToSpc("您的声望不足1000")
+                @170 return
+            } @171
+            @172 if ($G < 1500000) {
+                @173 SendMsgToSpc("您的金钱不足150万")
+                @174 return
+            } @175
+            @176 AddFame(-1000)
+            @177 TakeGold(1500000)
+            @178 SetItemName("公明华衣")
+            @179 MsgLog("神器提升", "70级衣服提升")
+            @180 return
+        } @181
+        @182 CompString($Name, "昆仑战裙", $Re)
+        @183 if ($Re == 0) {
+            @184 GetFame($F)
+            @185 GetGold($G)
+            @186 if ($F < 1000) {
+                @187 SendMsgToSpc("您的声望不足1000")
+                @188 return
+            } @189
+            @190 if ($G < 1500000) {
+                @191 SendMsgToSpc("您的金钱不足150万")
+                @192 return
+            } @193
+            @194 AddFame(-1000)
+            @195 TakeGold(1500000)
+            @196 SetItemName("凰翔法裙")
+            @197 MsgLog("神器提升", "70级衣服提升")
+            @198 return
+        } @199
+        @200 CompString($Name, "灵宝道袍", $Re)
+        @201 if ($Re == 0) {
+            @202 GetFame($F)
+            @203 GetGold($G)
+            @204 if ($F < 1000) {
+                @205 SendMsgToSpc("您的声望不足1000")
+                @206 return
+            } @207
+            @208 if ($G < 1500000) {
+                @209 SendMsgToSpc("您的金钱不足150万")
+                @210 return
+            } @211
+            @212 AddFame(-1000)
+            @213 TakeGold(1500000)
+            @214 SetItemName("紫绶仙衣")
+            @215 MsgLog("神器提升", "70级衣服提升")
+            @216 return
+        } @217
+        @218 CompString($Name, "仙娥宝衣", $Re)
+        @219 if ($Re == 0) {
+            @220 GetFame($F)
+            @221 GetGold($G)
+            @222 if ($F < 1000) {
+                @223 SendMsgToSpc("您的声望不足1000")
+                @224 return
+            } @225
+            @226 if ($G < 1500000) {
+                @227 SendMsgToSpc("您的金钱不足150万")
+                @228 return
+            } @229
+            @230 AddFame(-1000)
+            @231 TakeGold(1500000)
+            @232 SetItemName("玄仙道衣")
+            @233 MsgLog("神器提升", "70级衣服提升")
+            @234 return
+        } @235
+        @236 CompString($Name, "战神头盔", $Re)
+        @237 if ($Re == 0) {
+            @238 GetFame($F)
+            @239 GetGold($G)
+            @240 if ($F < 750) {
+                @241 SendMsgToSpc("您的声望不足750")
+                @242 return
+            } @243
+            @244 if ($G < 1000000) {
+                @245 SendMsgToSpc("您的金钱不足100万")
+                @246 return
+            } @247
+            @248 AddFame(-750)
+            @249 TakeGold(1000000)
+            @250 SetItemName("死士头盔")
+            @251 MsgLog("神器提升", "70级头盔提升")
+            @252 return
+        } @253
+        @254 CompString($Name, "银珊冠", $Re)
+        @255 if ($Re == 0) {
+            @256 GetFame($F)
+            @257 GetGold($G)
+            @258 if ($F < 750) {
+                @259 SendMsgToSpc("您的声望不足750")
+                @260 return
+            } @261
+            @262 if ($G < 1000000) {
+                @263 SendMsgToSpc("您的金钱不足100万")
+                @264 return
+            } @265
+            @266 AddFame(-750)
+            @267 TakeGold(1000000)
+            @268 SetItemName("神鸢冠")
+            @269 MsgLog("神器提升", "70级头盔提升")
+            @270 return
+        } @271
+        @272 CompString($Name, "圣灵冠", $Re)
+        @273 if ($Re == 0) {
+            @274 GetFame($F)
+            @275 GetGold($G)
+            @276 if ($F < 750) {
+                @277 SendMsgToSpc("您的声望不足750")
+                @278 return
+            } @279
+            @280 if ($G < 1000000) {
+                @281 SendMsgToSpc("您的金钱不足100万")
+                @282 return
+            } @283
+            @284 AddFame(-750)
+            @285 TakeGold(1000000)
+            @286 SetItemName("鬼泣魔冠")
+            @287 MsgLog("神器提升", "70级头盔提升")
+            @288 return
+        } @289
+        @290 CompString($Name, "冰莲冠", $Re)
+        @291 if ($Re == 0) {
+            @292 GetFame($F)
+            @293 GetGold($G)
+            @294 if ($F < 750) {
+                @295 SendMsgToSpc("您的声望不足750")
+                @296 return
+            } @297
+            @298 if ($G < 1000000) {
+                @299 SendMsgToSpc("您的金钱不足100万")
+                @300 return
+            } @301
+            @302 AddFame(-750)
+            @303 TakeGold(1000000)
+            @304 SetItemName("神女冠")
+            @305 MsgLog("神器提升", "70级头盔提升")
+            @306 return
+        } @307
+        @308 CompString($Name, "渺世道冠", $Re)
+        @309 if ($Re == 0) {
+            @310 GetFame($F)
+            @311 GetGold($G)
+            @312 if ($F < 750) {
+                @313 SendMsgToSpc("您的声望不足750")
+                @314 return
+            } @315
+            @316 if ($G < 1000000) {
+                @317 SendMsgToSpc("您的金钱不足100万")
+                @318 return
+            } @319
+            @320 AddFame(-750)
+            @321 TakeGold(1000000)
+            @322 SetItemName("逆天道冠")
+            @323 MsgLog("神器提升", "70级头盔提升")
+            @324 return
+        } @325
+        @326 CompString($Name, "玉蓝珊冠", $Re)
+        @327 if ($Re == 0) {
+            @328 GetFame($F)
+            @329 GetGold($G)
+            @330 if ($F < 750) {
+                @331 SendMsgToSpc("您的声望不足750")
+                @332 return
+            } @333
+            @334 if ($G < 1000000) {
+                @335 SendMsgToSpc("您的金钱不足100万")
+                @336 return
+            } @337
+            @338 AddFame(-750)
+            @339 TakeGold(1000000)
+            @340 SetItemName("璇玑冠")
+            @341 MsgLog("神器提升", "70级头盔提升")
+            @342 return
+        } @343
+        @344 CompString($Name, "翠联三环", $Re)
+        @345 if ($Re == 0) {
+            @346 GetFame($F)
+            @347 GetGold($G)
+            @348 if ($F < 750) {
+                @349 SendMsgToSpc("您的声望不足750")
+                @350 return
+            } @351
+            @352 if ($G < 1000000) {
+                @353 SendMsgToSpc("您的金钱不足100万")
+                @354 return
+            } @355
+            @356 AddFame(-750)
+            @357 TakeGold(1000000)
+            @358 SetItemName("福气东来")
+            @359 MsgLog("神器提升", "70级饰品提升")
+            @360 return
+        } @361
+        @362 CompString($Name, "凤凰项链", $Re)
+        @363 if ($Re == 0) {
+            @364 GetFame($F)
+            @365 GetGold($G)
+            @366 if ($F < 750) {
+                @367 SendMsgToSpc("您的声望不足750")
+                @368 return
+            } @369
+            @370 if ($G < 1000000) {
+                @371 SendMsgToSpc("您的金钱不足100万")
+                @372 return
+            } @373
+            @374 AddFame(-750)
+            @375 TakeGold(1000000)
+            @376 SetItemName("百花项链")
+            @377 MsgLog("神器提升", "70级饰品提升")
+            @378 return
+        } @379
+        @380 CompString($Name, "蓝钻戒指", $Re)
+        @381 if ($Re == 0) {
+            @382 GetFame($F)
+            @383 GetGold($G)
+            @384 if ($F < 750) {
+                @385 SendMsgToSpc("您的声望不足750")
+                @386 return
+            } @387
+            @388 if ($G < 1000000) {
+                @389 SendMsgToSpc("您的金钱不足100万")
+                @390 return
+            } @391
+            @392 AddFame(-750)
+            @393 TakeGold(1000000)
+            @394 SetItemName("魔鬼戒指")
+            @395 MsgLog("神器提升", "70级戒指提升")
+            @396 return
+        } @397
+        @398 CompString($Name, "绿宝石戒指", $Re)
+        @399 if ($Re == 0) {
+            @400 GetFame($F)
+            @401 GetGold($G)
+            @402 if ($F < 750) {
+                @403 SendMsgToSpc("您的声望不足750")
+                @404 return
+            } @405
+            @406 if ($G < 1000000) {
+                @407 SendMsgToSpc("您的金钱不足100万")
+                @408 return
+            } @409
+            @410 AddFame(-750)
+            @411 TakeGold(1000000)
+            @412 SetItemName("紫蓝钻戒")
+            @413 MsgLog("神器提升", "70级戒指提升")
+            @414 return
+        } @415
+        @416 CompString($Name, "避寒护腕", $Re)
+        @417 if ($Re == 0) {
+            @418 GetFame($F)
+            @419 GetGold($G)
+            @420 if ($F < 500) {
+                @421 SendMsgToSpc("您的声望不足500")
+                @422 return
+            } @423
+            @424 if ($G < 500000) {
+                @425 SendMsgToSpc("您的金钱不足50万")
+                @426 return
+            } @427
+            @428 AddFame(-500)
+            @429 TakeGold(500000)
+            @430 SetItemName("玄神护腕")
+            @431 MsgLog("神器提升", "70级护腕提升")
+            @432 return
+        } @433
+        @434 CompString($Name, "驳雾手镯", $Re)
+        @435 if ($Re == 0) {
+            @436 GetFame($F)
+            @437 GetGold($G)
+            @438 if ($F < 500) {
+                @439 SendMsgToSpc("您的声望不足500")
+                @440 return
+            } @441
+            @442 if ($G < 500000) {
+                @443 SendMsgToSpc("您的金钱不足50万")
+                @444 return
+            } @445
+            @446 AddFame(-500)
+            @447 TakeGold(500000)
+            @448 SetItemName("莲玉手镯")
+            @449 MsgLog("神器提升", "70级护腕提升")
+            @450 return
+        } @451
+        @452 CompString($Name, "烈焰护手", $Re)
+        @453 if ($Re == 0) {
+            @454 GetFame($F)
+            @455 GetGold($G)
+            @456 if ($F < 500) {
+                @457 SendMsgToSpc("您的声望不足500")
+                @458 return
+            } @459
+            @460 if ($G < 500000) {
+                @461 SendMsgToSpc("您的金钱不足50万")
+                @462 return
+            } @463
+            @464 AddFame(-500)
+            @465 TakeGold(500000)
+            @466 SetItemName("天魔护手")
+            @467 MsgLog("神器提升", "70级护腕提升")
+            @468 return
+        } @469
+        @470 CompString($Name, "羞月手镯", $Re)
+        @471 if ($Re == 0) {
+            @472 GetFame($F)
+            @473 GetGold($G)
+            @474 if ($F < 500) {
+                @475 SendMsgToSpc("您的声望不足500")
+                @476 return
+            } @477
+            @478 if ($G < 500000) {
+                @479 SendMsgToSpc("您的金钱不足50万")
+                @480 return
+            } @481
+            @482 AddFame(-500)
+            @483 TakeGold(500000)
+            @484 SetItemName("星影手镯")
+            @485 MsgLog("神器提升", "70级护腕提升")
+            @486 return
+        } @487
+        @488 CompString($Name, "夺命护腕", $Re)
+        @489 if ($Re == 0) {
+            @490 GetFame($F)
+            @491 GetGold($G)
+            @492 if ($F < 500) {
+                @493 SendMsgToSpc("您的声望不足500")
+                @494 return
+            } @495
+            @496 if ($G < 500000) {
+                @497 SendMsgToSpc("您的金钱不足50万")
+                @498 return
+            } @499
+            @500 AddFame(-500)
+            @501 TakeGold(500000)
+            @502 SetItemName("天机护腕")
+            @503 MsgLog("神器提升", "70级护腕提升")
+            @504 return
+        } @505
+        @506 CompString($Name, "思雨手镯", $Re)
+        @507 if ($Re == 0) {
+            @508 GetFame($F)
+            @509 GetGold($G)
+            @510 if ($F < 500) {
+                @511 SendMsgToSpc("您的声望不足500")
+                @512 return
+            } @513
+            @514 if ($G < 500000) {
+                @515 SendMsgToSpc("您的金钱不足50万")
+                @516 return
+            } @517
+            @518 AddFame(-500)
+            @519 TakeGold(500000)
+            @520 SetItemName("驱云手镯")
+            @521 MsgLog("神器提升", "70级护腕提升")
+            @522 return
+        } @523
+        @524 CompString($Name, "魔战靴", $Re)
+        @525 if ($Re == 0) {
+            @526 GetFame($F)
+            @527 GetGold($G)
+            @528 if ($F < 500) {
+                @529 SendMsgToSpc("您的声望不足500")
+                @530 return
+            } @531
+            @532 if ($G < 500000) {
+                @533 SendMsgToSpc("您的金钱不足50万")
+                @534 return
+            } @535
+            @536 AddFame(-500)
+            @537 TakeGold(500000)
+            @538 SetItemName("龙战靴")
+            @539 MsgLog("神器提升", "70级靴子提升")
+            @540 return
+        } @541
+        @542 CompString($Name, "妖咒之靴", $Re)
+        @543 if ($Re == 0) {
+            @544 GetFame($F)
+            @545 GetGold($G)
+            @546 if ($F < 500) {
+                @547 SendMsgToSpc("您的声望不足500")
+                @548 return
+            } @549
+            @550 if ($G < 500000) {
+                @551 SendMsgToSpc("您的金钱不足50万")
+                @552 return
+            } @553
+            @554 AddFame(-500)
+            @555 TakeGold(500000)
+            @556 SetItemName("霜华耀日靴")
+            @557 MsgLog("神器提升", "70级靴子提升")
+            @558 return
+        } @559
+        @560 CompString($Name, "王者之靴", $Re)
+        @561 if ($Re == 0) {
+            @562 GetFame($F)
+            @563 GetGold($G)
+            @564 if ($F < 500) {
+                @565 SendMsgToSpc("您的声望不足500")
+                @566 return
+            } @567
+            @568 if ($G < 500000) {
+                @569 SendMsgToSpc("您的金钱不足50万")
+                @570 return
+            } @571
+            @572 AddFame(-500)
+            @573 TakeGold(500000)
+            @574 SetItemName("金玉神靴")
+            @575 MsgLog("神器提升", "70级靴子提升")
+            @576 return
+        } @577
+        @578 CompString($Name, "移星追月靴", $Re)
+        @579 if ($Re == 0) {
+            @580 GetFame($F)
+            @581 GetGold($G)
+            @582 if ($F < 500) {
+                @583 SendMsgToSpc("您的声望不足500")
+                @584 return
+            } @585
+            @586 if ($G < 500000) {
+                @587 SendMsgToSpc("您的金钱不足50万")
+                @588 return
+            } @589
+            @590 AddFame(-500)
+            @591 TakeGold(500000)
+            @592 SetItemName("秋水碧玉靴")
+            @593 MsgLog("神器提升", "70级靴子提升")
+            @594 return
+        } @595
+        @596 CompString($Name, "圣战靴", $Re)
+        @597 if ($Re == 0) {
+            @598 GetFame($F)
+            @599 GetGold($G)
+            @600 if ($F < 500) {
+                @601 SendMsgToSpc("您的声望不足500")
+                @602 return
+            } @603
+            @604 if ($G < 500000) {
+                @605 SendMsgToSpc("您的金钱不足50万")
+                @606 return
+            } @607
+            @608 AddFame(-500)
+            @609 TakeGold(500000)
+            @610 SetItemName("无常锁命靴")
+            @611 MsgLog("神器提升", "70级靴子提升")
+            @612 return
+        } @613
+        @614 CompString($Name, "冰缕靴", $Re)
+        @615 if ($Re == 0) {
+            @616 GetFame($F)
+            @617 GetGold($G)
+            @618 if ($F < 500) {
+                @619 SendMsgToSpc("您的声望不足500")
+                @620 return
+            } @621
+            @622 if ($G < 500000) {
+                @623 SendMsgToSpc("您的金钱不足50万")
+                @624 return
+            } @625
+            @626 AddFame(-500)
+            @627 TakeGold(500000)
+            @628 SetItemName("降魔圣靴")
+            @629 MsgLog("神器提升", "70级靴子提升")
+            @630 return
+        } @631
+    } @632
+}

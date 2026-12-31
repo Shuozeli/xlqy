@@ -1,0 +1,37 @@
+// Migrated from task\宝洞\紫怪死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/紫怪死亡脚本.txt", sha256 = "4631a9578611a6390c0b38d149cc7fb2bb518378e4fdf4e9becea3e3850f0790", bytes = 738, encoding = "utf-8-sig")]
+script server "task\\宝洞\\紫怪死亡脚本.txt" vpath "\\Task\\宝洞\\紫怪死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("20:00", "22:00", $TS)
+        @4 if ($TS == 0) {
+            @5 SendMsgToSpc("活动时间还没开始或已经结束")
+            @6 return
+        } @7
+        @9 if ($九尾冥狐 == 1) {
+            @10 call A
+        } @11
+        @13 if ($血狼魔王 == 1) {
+            @14 call A
+        } @15
+        @17 if ($血刀魔卫 == 1) {
+            @18 call A
+        } @19
+    } @21
+    @24 proc A {
+        @25 DelTaskLog($紫怪死亡脚本)
+        @26 GiveItem("遗落宝箱钥匙", 1, 1)
+        @27 MsgLog("神器活动", "打败紫魔，获得100万经验奖励")
+        @28 GetTeamNum($rs)
+        @29 if ($rs >= 2) {
+            @30 SendMsgToWorld("恭喜『%s』打败紫魔，获得100万经验，队友每人获得50万经验")
+            @31 AddExp(500000)
+            @32 AddExpToTeam(500000)
+            @33 return
+        } @34
+        @35 if ($rs <= 1) {
+            @36 SendMsgToWorld("恭喜『%s』打败紫魔，获得50万经验奖励。")
+            @37 AddExp(500000)
+            @38 return
+        } @39
+    } @40
+}

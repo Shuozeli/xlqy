@@ -1,0 +1,67 @@
+// Migrated from task\主线任务\魔海螳螂.txt
+#[source(path = "Usr/GameServer/Task/主线任务/魔海螳螂.txt", sha256 = "4b646fbc1f059eb7243c3f0800bdd17fc8663631411217323fd6285d86580408", bytes = 1173, encoding = "utf-8-sig")]
+script server "task\\主线任务\\魔海螳螂.txt" vpath "\\Task\\主线任务\\魔海螳螂.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($死债生讨)
+        @7 if ($死债生讨 < 3) {
+            @8 SendMsgToSpc("『死债生讨』任务未完成")
+            @9 return
+        } @10
+        @11 GetTaskLog($魔海螳螂)
+        @12 if ($魔海螳螂 == 0) {
+            @13 SetTaskVar($魔海螳螂, 1)
+            @14 SetTaskLog($魔海螳螂, 1)
+            @15 return
+        } @16
+        @17 if ($魔海螳螂 == 1) {
+            @18 GetKillNum($韩闯)
+            @19 if ($韩闯 < 1) {
+                @20 return
+            } @21
+            @22 DeleteNpc("无头魔")
+            @23 DeleteNpc("无头魔")
+            @24 DeleteNpc("无头魔")
+            @25 DeleteNpc("无头魔")
+            @26 AddNpc("无头魔")
+            @27 AddNpc("无头魔")
+            @28 AddNpc("无头魔")
+            @29 AddNpc("无头魔")
+            @30 SetTaskVar($魔海螳螂, 2)
+            @31 SetTaskLog($魔海螳螂, 2)
+            @32 return
+        } @33
+        @34 if ($魔海螳螂 == 2) {
+            @35 GetKillNum($无头魔)
+            @36 if ($无头魔 < 4) {
+                @37 return
+            } @38
+            @39 DeleteNpc("夜叉")
+            @40 DeleteNpc("夜叉")
+            @41 DeleteNpc("夜叉")
+            @42 DeleteNpc("夜叉")
+            @43 AddNpc("夜叉")
+            @44 AddNpc("夜叉")
+            @45 AddNpc("夜叉")
+            @46 AddNpc("夜叉")
+            @47 SetTaskVar($魔海螳螂, 3)
+            @48 SetTaskLog($魔海螳螂, 3)
+            @49 return
+        } @50
+        @51 if ($魔海螳螂 == 3) {
+            @52 GetKillNum($夜叉)
+            @53 if ($夜叉 < 4) {
+                @54 return
+            } @55
+            @56 DelKillNpc("无头魔")
+            @57 DelKillNpc("夜叉")
+            @58 SetTaskVar($魔海螳螂, 4)
+            @59 SetTaskLog($魔海螳螂, 4)
+            @60 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @61 return
+        } @62
+    } @63
+}

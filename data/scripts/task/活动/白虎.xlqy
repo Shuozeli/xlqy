@@ -1,0 +1,20 @@
+// Migrated from task\活动\白虎.txt
+#[source(path = "Usr/GameServer/Task/活动/白虎.txt", sha256 = "b943fc87128f2922fdc6b894d4e909dfcac2d56cff93e45ac96b5f16733c4a59", bytes = 259, encoding = "utf-8-sig")]
+script server "task\\活动\\白虎.txt" vpath "\\Task\\活动\\白虎.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($幽冥界再袭)
+        @4 if ($幽冥界再袭 == 41) {
+            @5 if ($白虎 == 1) {
+                @6 Random($R, 4)
+                @7 if ($R == 2) {
+                    @8 DelTaskLog($白虎)
+                    @9 GiveItem("金原石碎片", 1, 1)
+                    @10 SetTaskLog($幽冥界再袭, 46)
+                    @11 return
+                } @12
+                @13 return
+            } @14
+            @15 return
+        } @16
+    } @17
+}

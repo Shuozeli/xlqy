@@ -1,0 +1,112 @@
+// Migrated from task\物品\节日礼花.txt
+#[source(path = "Usr/GameServer/Task/物品/节日礼花.txt", sha256 = "07d511f3ca93d252029122264374fc423f6fddcb21a52e1fa8454157a93923cb", bytes = 2314, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("节日礼花") id "task\\物品\\节日礼花.txt" vpath "\\Task\\物品\\节日礼花.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 call zf
+        @4 AddExp(10000)
+        @5 AddNumen(100)
+        @6 GiveGold(1000)
+        @8 Random($R, 3)
+        @9 if ($R == 1) {
+            @10 AddEffect("\\Skill\\效果\\烟花\\002.txt")
+        } @11
+        @12 if ($R == 2) {
+            @13 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+        } @14
+        @15 if ($R == 3) {
+            @16 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        } @17
+        @20 Random($R, 3)
+        @21 if ($R == 1) {
+            @22 AddEffect("\\Skill\\效果\\结婚\\006.txt")
+        } @23
+        @24 if ($R == 2) {
+            @25 AddEffect("\\Skill\\效果\\结婚\\005.txt")
+        } @26
+        @27 if ($R == 3) {
+            @28 AddEffect("\\Skill\\效果\\结婚\\007.txt")
+        } @29
+        @32 Random($R, 3)
+        @33 if ($R == 1) {
+            @34 AddEffect("\\Skill\\效果\\烟花\\001.txt")
+        } @35
+        @36 if ($R == 2) {
+            @37 AddEffect("\\Skill\\效果\\烟花\\003.txt")
+        } @38
+        @39 if ($R == 3) {
+            @40 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+        } @41
+    } @44
+    @46 proc zf {
+        @47 Random($R, 10)
+        @48 if ($R == 1) {
+            @49 SendMsgToWorld("『%s』祝亲友们身体健康、工作顺利!")
+            @50 return
+        } @51
+        @52 if ($R == 2) {
+            @53 SendMsgToWorld("『%s』祝亲友们吉祥平安、万事如意!")
+            @54 return
+        } @55
+        @56 if ($R == 3) {
+            @57 SendMsgToWorld("『%s』祝亲友们吉祥、大吉大利!")
+            @58 return
+        } @59
+        @60 if ($R == 4) {
+            @61 SendMsgToWorld("『%s』祝亲友们人财两旺、财源滚滚!")
+            @62 return
+        } @63
+        @64 if ($R == 5) {
+            @65 SendMsgToWorld("『%s』祝亲友们好事连连、好梦圆圆!")
+            @66 return
+        } @67
+        @68 if ($R == 6) {
+            @69 SendMsgToWorld("『%s』祝亲友们事业有成、福运齐至!")
+            @70 return
+        } @71
+        @72 if ($R == 7) {
+            @73 SendMsgToWorld("『%s』祝亲友们财源广进、福寿安康!")
+            @74 return
+        } @75
+        @76 if ($R == 8) {
+            @77 Random($R, 2)
+            @78 if ($R == 1) {
+                @79 GetMarry($M)
+                @80 if ($M == 1) {
+                    @81 SendMsgToWorld("『%s』诚心地对伴侣说“我就象是一把伞，无论雨天和晴天，都在你身边。”")
+                    @82 return
+                } @83
+                @84 return
+            } @85
+            @86 SendMsgToWorld("『%s』祝亲友们爱情甜蜜、阖家欢乐!")
+            @87 return
+        } @88
+        @89 if ($R == 9) {
+            @90 Random($R, 2)
+            @91 if ($R == 1) {
+                @92 GetMarry($M)
+                @93 if ($M == 1) {
+                    @94 SendMsgToWorld("『%s』诚心地对伴侣说“我会好好的爱你，海枯石烂心不变！”")
+                    @95 return
+                } @96
+                @97 return
+            } @98
+            @99 SendMsgToWorld("『%s』祝亲友们吉祥如意、心想事成!")
+            @100 return
+        } @101
+        @102 if ($R == 10) {
+            @103 Random($R, 2)
+            @104 if ($R == 1) {
+                @105 GetMarry($M)
+                @106 if ($M == 1) {
+                    @107 SendMsgToWorld("『%s』深情地对伴侣说“I  LOVE  YOU!”")
+                    @108 return
+                } @109
+                @110 return
+            } @111
+            @112 SendMsgToWorld("『%s』祝亲友们事业有成、福运齐至!")
+            @113 return
+        } @114
+    } @116
+}

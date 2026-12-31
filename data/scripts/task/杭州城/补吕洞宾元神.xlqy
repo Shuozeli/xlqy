@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\补吕洞宾元神.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补吕洞宾元神.txt", sha256 = "ff84dd64603df0749e6dd6c60e5c1cf322b2621bfd40b6e3132eeba37f00c676", bytes = 181, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补吕洞宾元神.txt" vpath "\\Task\\杭州城\\补吕洞宾元神.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 36) {
+            @4 return
+        } @5
+        @6 GetTaskLog($【八仙】洞宾指剑)
+        @7 if ($【八仙】洞宾指剑 < 1) {
+            @8 return
+        } @9
+        @10 GiveItem("吕洞宾元神", 1)
+    } @11
+}

@@ -1,0 +1,16 @@
+// Migrated from task\物品\优质树苗.txt
+#[source(path = "Usr/GameServer/Task/物品/优质树苗.txt", sha256 = "74515c9c469ab0265f0289bba8fa5b824f42ebb475cf77779a2d7b18c2e12f33", bytes = 287, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("优质树苗") id "task\\物品\\优质树苗.txt" vpath "\\Task\\物品\\优质树苗.txt" {
+    @1 proc Main {
+        @3 GetMapPk($Pk)
+        @4 if ($Pk != 1) {
+            @5 SendMsgToSpc("不能在城镇或者特殊地图里面使用此物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 UseItem(malformed("优质树苗\"，1）") @raw("\"优质树苗\"，1）")) @raw("UseItem(\"优质树苗\"，1）")
+        @11 AddNpc("小树苗", 1)
+        @12 SendMsgToSpc("挖个坑，埋点土，转眼一棵树苗出现在你面前。")
+    } @13
+}

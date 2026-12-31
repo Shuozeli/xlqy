@@ -1,0 +1,53 @@
+// Migrated from task\主线任务\长舌八卦的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/长舌八卦的奖励.txt", sha256 = "014868c31f58ea7f19d1e68a8dda37dcbb999aa8103edb2217dac5007d992309", bytes = 907, encoding = "utf-8-sig")]
+script server "task\\主线任务\\长舌八卦的奖励.txt" vpath "\\Task\\主线任务\\长舌八卦的奖励.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($长舌八卦)
+        @7 if ($长舌八卦 == 0) {
+            @8 SetTaskLog($长舌八卦, 1)
+            @9 SetTaskVar($长舌八卦, 2)
+            @10 return
+        } @11
+        @13 if ($长舌八卦 == 1) {
+            @14 SetTaskLog($长舌八卦, 2)
+            @15 SetTaskVar($长舌八卦, 3)
+            @16 return
+        } @17
+        @19 if ($长舌八卦 == 2) {
+            @20 GetItem("金沙矿石", 10, $jsks)
+            @21 GetItem("翡翠", 7, $fc)
+            @22 GetItem("鳄鱼皮", 2, $eyp)
+            @23 if ($jsks < 10) {
+                @24 return
+            } @25
+            @26 if ($fc < 7) {
+                @27 return
+            } @28
+            @29 if ($eyp < 2) {
+                @30 return
+            } @31
+            @32 TakeItem("金沙矿石", 10)
+            @33 TakeItem("翡翠", 7)
+            @34 TakeItem("鳄鱼皮", 2)
+            @35 GiveItem("宝物通典", 1)
+            @36 SetTaskLog($长舌八卦, 3)
+            @37 SetTaskVar($长舌八卦, 4)
+            @38 return
+        } @39
+        @41 if ($长舌八卦 == 3) {
+            @42 GetItem("宝物通典", 1, $bwtd)
+            @43 if ($bwtd < 1) {
+                @44 return
+            } @45
+            @46 TakeItem("宝物通典", 1)
+            @47 SetTaskLog($长舌八卦, 4)
+            @48 SetTaskVar($长舌八卦, 5)
+            @49 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @50 return
+        } @51
+    } @52
+}

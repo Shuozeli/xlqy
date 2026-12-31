@@ -1,0 +1,68 @@
+// Migrated from task\活动\提升60级坐骑.txt
+#[source(path = "Usr/GameServer/Task/活动/提升60级坐骑.txt", sha256 = "8f00f93924d55412d0c8825d285a3c579fca71e25afd73b728f28e69be634ce7", bytes = 1192, encoding = "utf-8-sig")]
+script server "task\\活动\\提升60级坐骑.txt" vpath "\\Task\\活动\\提升60级坐骑.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($提升60级坐骑)
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetItemName($Name)
+        @11 CompString($Name, "灵风", $Re)
+        @12 if ($Re == 0) {
+            @13 GetNumen($Nu)
+            @14 if ($Nu < 300000) {
+                @15 SendMsgToSpc("您的元神不够")
+                @16 return
+            } @17
+            @18 GetGold($G)
+            @19 if ($G < 300000) {
+                @20 SendMsgToSpc("您的金钱不够")
+                @21 return
+            } @22
+            @23 AddNumen(-300000)
+            @24 TakeGold(300000)
+            @25 SetItemName("锦簇")
+            @26 MsgLog("坐骑提升", "坐骑提升60")
+            @27 return
+        } @28
+        @30 CompString($Name, "金华", $Re)
+        @31 if ($Re == 0) {
+            @32 GetNumen($Nu)
+            @33 if ($Nu < 300000) {
+                @34 SendMsgToSpc("您的元神不够")
+                @35 return
+            } @36
+            @37 GetGold($G)
+            @38 if ($G < 300000) {
+                @39 SendMsgToSpc("您的金钱不够")
+                @40 return
+            } @41
+            @42 AddNumen(-300000)
+            @43 TakeGold(300000)
+            @44 SetItemName("青黛")
+            @45 MsgLog("坐骑提升", "坐骑提升60")
+            @46 return
+        } @47
+        @49 CompString($Name, "耀仙", $Re)
+        @50 if ($Re == 0) {
+            @51 GetNumen($Nu)
+            @52 if ($Nu < 300000) {
+                @53 SendMsgToSpc("您的元神不够")
+                @54 return
+            } @55
+            @56 GetGold($G)
+            @57 if ($G < 300000) {
+                @58 SendMsgToSpc("您的金钱不够")
+                @59 return
+            } @60
+            @61 AddNumen(-300000)
+            @62 TakeGold(300000)
+            @63 SetItemName("御天")
+            @64 MsgLog("坐骑提升", "坐骑提升60")
+            @65 return
+        } @66
+    } @68
+}

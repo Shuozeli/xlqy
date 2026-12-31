@@ -1,0 +1,165 @@
+// Migrated from task\活动\删除\七夕\七夕奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/七夕/七夕奖励.txt", sha256 = "07ea4e7cf22cb511947fb22307bf3b70aa11cd977cce3320788c63ce1d550623", bytes = 3361, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\七夕\\七夕奖励.txt" vpath "\\Task\\活动\\删除\\七夕\\七夕奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($七夕奖励)
+        @3 GetTaskValue("Day", "真情七夕", $hrj)
+        @4 if ($hrj >= 20) {
+            @5 SendMsgToSpc("本活动每天最多完成20次，您今天已经超过次数。")
+            @6 return
+        } @7
+        @8 CheckDate("2013-07-01", "2099-12-31", $T)
+        @9 if ($T != 1) {
+            @10 SendMsgToSpc("活动尚未开始或已经结束")
+            @11 return
+        } @12
+        @13 CheckTime("9:00", "16:00", $D)
+        @14 if ($D != 1) {
+            @15 SendMsgToSpc("活动尚未开始或已经结束")
+            @16 return
+        } @17
+        @18 GetTaskLog($真情七夕)
+        @19 if ($真情七夕 == 0) {
+            @20 Random($R, 4)
+            @21 if ($R == 1) {
+                @22 SetTaskLog($真情七夕, 1)
+                @23 return
+            } @24
+            @25 if ($R == 2) {
+                @26 SetTaskLog($真情七夕, 2)
+                @27 return
+            } @28
+            @29 if ($R == 3) {
+                @30 SetTaskLog($真情七夕, 3)
+                @31 return
+            } @32
+            @33 if ($R == 4) {
+                @34 SetTaskLog($真情七夕, 4)
+                @35 return
+            } @36
+            @37 return
+        } @38
+        @39 if ($真情七夕 == 1) {
+            @40 GetNpcNum("妖狐", $yh)
+            @41 if ($yh < 1) {
+                @42 SendMsgToSpc("你身边没有妖狐")
+                @43 return
+            } @44
+            @45 SetKillNpc("银尾妖狐", 0)
+            @46 DeleteNpc("银尾妖狐")
+            @47 AddNpc("银尾妖狐")
+            @48 SetTaskLog($真情七夕, 7)
+            @49 return
+        } @50
+        @51 if ($真情七夕 == 7) {
+            @52 GetKillNum($银尾妖狐)
+            @53 if ($银尾妖狐 < 1) {
+                @54 DeleteNpc("银尾妖狐")
+                @55 AddNpc("银尾妖狐")
+                @56 return
+            } @57
+            @58 GetNpcNum("王母娘娘", $wm)
+            @59 if ($wm < 1) {
+                @60 return
+            } @61
+            @62 call JL
+            @63 return
+        } @64
+        @65 if ($真情七夕 == 2) {
+            @66 GetItem("龙筋", 10, $lj)
+            @67 if ($lj < 10) {
+                @68 SendMsgToSpc("您的龙筋数量不足10个")
+                @69 return
+            } @70
+            @71 GetItem("蛟筋", 10, $jj)
+            @72 if ($jj < 10) {
+                @73 SendMsgToSpc("您的蛟筋数量不足10个")
+                @74 return
+            } @75
+            @76 TakeItem("蛟筋", 10)
+            @77 TakeItem("龙筋", 10)
+            @78 call JL
+            @79 return
+        } @80
+        @81 if ($真情七夕 == 3) {
+            @82 GetItem("水灵石", 10, $sls)
+            @83 if ($sls < 10) {
+                @84 SendMsgToSpc("您的水灵石数量不足10个")
+                @85 return
+            } @86
+            @87 GetItem("土灵石", 10, $sls)
+            @88 if ($sls < 10) {
+                @89 SendMsgToSpc("您的土灵石数量不足10个")
+                @90 return
+            } @91
+            @92 TakeItem("土灵石", 10)
+            @93 TakeItem("水灵石", 10)
+            @94 call JL
+            @95 return
+        } @96
+        @97 if ($真情七夕 == 4) {
+            @98 GetNpcNum("兰亭雪", $ltx)
+            @99 if ($ltx < 1) {
+                @100 SendMsgToSpc("您附近没有NPC兰亭雪")
+                @101 return
+            } @102
+            @103 SetTaskLog($真情七夕, 5)
+            @104 return
+        } @105
+        @106 if ($真情七夕 == 5) {
+            @107 GetItem("七彩羽毛", 20, $qcy)
+            @108 if ($qcy < 20) {
+                @109 SendMsgToSpc("您的七彩羽毛数量不足20个")
+                @110 return
+            } @111
+            @112 GetGold($G)
+            @113 if ($G < 1000) {
+                @114 SendMsgToSpc("您的仙币不足1000")
+                @115 return
+            } @116
+            @117 TakeGold(1000)
+            @118 TakeItem("七彩羽毛", 20)
+            @119 GiveItem("七彩羽衣", 1)
+            @120 SetTaskLog($真情七夕, 6)
+            @121 return
+        } @122
+        @123 if ($真情七夕 == 6) {
+            @124 GetItem("七彩羽衣", 1, $qcyy)
+            @125 if ($qcyy < 1) {
+                @126 SendMsgToSpc("您还没有获得七彩羽衣")
+                @127 return
+            } @128
+            @129 TakeItem("七彩羽衣", 1)
+            @130 call JL
+            @131 return
+        } @132
+    } @133
+    @135 proc JL {
+        @136 DeleTaskLog($真情七夕)
+        @137 Random($R, 20)
+        @138 if ($R == 5) {
+            @139 if ($感动王母 == 0) {
+                @140 AddTaskValue("Day", "真情七夕", 1)
+                @141 SendMsgToWorld("恭喜『%s』的恒心感动了王母娘娘，终于准许牛郎织女相会")
+                @142 SendMsgToWorld("牛郎织女为了感谢玩家，出现在杭州城外，为玩家送出他们的祝福！")
+                @143 AddMapNpc("杭州城", "织女", 50)
+                @144 AddMapNpc("杭州城", "牛郎", 50)
+                @145 AddFavor(100)
+                @146 AddExp(100000)
+                @147 AddNumen(1000)
+                @148 let $感动王母 = 1
+                @149 return
+            } @150
+            @151 return
+        } @152
+        @153 AddTaskValue("Day", "真情七夕", 1)
+        @154 AddFavor(20)
+        @155 AddExp(20000)
+        @156 AddNumen(200)
+        @157 if ($感动王母 != 1) {
+            @158 SendMsgToSpc("请保持恒心也许你就是能帮助织女牛郎相会的人。")
+            @159 return
+        } @160
+        @161 SendMsgToSpc("王母娘娘被仙侣奇缘2的玩家所感动，已经准许牛郎织女相会了。")
+    } @162
+}

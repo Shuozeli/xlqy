@@ -1,0 +1,24 @@
+// Migrated from task\活动\兑换许可.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换许可.txt", sha256 = "80bc6d52ebb0bdfba6a67d50e0a3ffc52d3c0ff46f05c2009b2538d0f904b8bf", bytes = 378, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换许可.txt" vpath "\\Task\\活动\\兑换许可.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($兑换许可)
+        @3 DayOfWeek($D)
+        @4 if ($D == 2) {
+            @5 GetTaskValue("Day", "循环", $Tmp)
+            @6 if ($Tmp < 1) {
+                @7 SetItemDate(1)
+                @8 GiveItem("官府许可", 1, 1)
+                @9 AddTaskValue("Day", "循环", 1)
+                @10 return
+            } @11
+        } @12
+        @13 GetItem("仙侣结", 18, $xlj)
+        @14 if ($xlj < 18) {
+            @15 SendMsgToSpc("仙侣结数量不够")
+            @16 return
+        } @17
+        @18 TakeItem("仙侣结", 18)
+        @19 GiveItem("官府许可", 1, 1)
+    } @20
+}

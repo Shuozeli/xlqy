@@ -1,0 +1,9 @@
+// Migrated from task\物品\奇门遁甲符.txt
+#[source(path = "Usr/GameServer/Task/物品/奇门遁甲符.txt", sha256 = "1d05f381dbca71109fae922ac4c223ced97f436d919a31c90cfa8495665e44b5", bytes = 77, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("奇门遁甲符") id "task\\物品\\奇门遁甲符.txt" vpath "\\Task\\物品\\奇门遁甲符.txt" {
+    @1 proc Main {
+        @2 UseItem(0)
+        @3 run_script("\\Talk\\主角\\奇门遁甲符.txt", target = "talk\\主角\\奇门遁甲符.txt", resolution = "resolved")
+    } @4
+}

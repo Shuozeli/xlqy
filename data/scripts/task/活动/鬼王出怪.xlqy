@@ -1,0 +1,21 @@
+// Migrated from task\活动\鬼王出怪.txt
+#[source(path = "Usr/GameServer/Task/活动/鬼王出怪.txt", sha256 = "6fb204f3ae06aeb781c22f8f0914132ef1064b1b839cdd4c6a58a6faf42c9340", bytes = 326, encoding = "utf-8-sig")]
+script server "task\\活动\\鬼王出怪.txt" vpath "\\Task\\活动\\鬼王出怪.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week > 6) {
+            @5 CheckTime("9:00", "18:00", $zd)
+            @6 if ($zd == 1) {
+                @7 call gq
+            } @8
+        } @9
+    } @11
+    @13 proc gq {
+        @16 GetNpcNum("幽冥鬼王分身", $hfnt)
+        @17 if ($hfnt < 1) {
+            @18 return
+        } @19
+        @21 HideNpc("幽冥鬼王分身")
+        @22 AddNpc("鬼王分身")
+    } @24
+}

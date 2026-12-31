@@ -1,0 +1,56 @@
+// Migrated from task\活动\80神衣服.txt
+#[source(path = "Usr/GameServer/Task/活动/80神衣服.txt", sha256 = "e47f40cbe2c9f2e4c0ebf11664790e81d0df42c915baf7c22e00cb6ce5b7678a", bytes = 1145, encoding = "utf-8-sig")]
+script server "task\\活动\\80神衣服.txt" vpath "\\Task\\活动\\80神衣服.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($80神衣服)
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 3) {
+            @6 SendMsgToSpc("您还没有三飞，不可以兑换物品。")
+            @7 return
+        } @8
+        @9 GetFame($Fame)
+        @10 if ($Fame < 2000) {
+            @11 SendMsgToSpc("您声望不够2000！")
+            @12 return
+        } @13
+        @14 GetGold($temp)
+        @15 if ($temp < 2000000) {
+            @16 SendMsgToSpc("您金钱不够200万！")
+            @17 return
+        } @18
+        @20 MsgLog("声望换神器", "用2000声望，200万金钱换取一件80级神器衣服")
+        @21 SendMsgToWorld("恭喜『%s』用2000声望，200万金钱换取一件80级神器衣服！")
+        @23 DelTaskLog($80神衣服)
+        @24 AddFame(-2000)
+        @25 TakeGold(2000000)
+        @26 GetProfession($职业)
+        @27 GetSex($S)
+        @28 if ($职业 == 0) {
+            @29 if ($S == 0) {
+                @30 GiveTaskItem("武曲神甲", 4, 1, 7370527, 1)
+            } @31
+            @33 if ($S == 1) {
+                @34 GiveTaskItem("凤武圣甲", 4, 1, 7370527, 1)
+            } @35
+            @36 return
+        } @37
+        @39 if ($职业 == 1) {
+            @40 if ($S == 0) {
+                @41 GiveTaskItem("公明华衣", 4, 1, 7370527, 1)
+            } @42
+            @44 if ($S == 1) {
+                @45 GiveTaskItem("凰翔法裙", 4, 1, 7370527, 1)
+            } @46
+            @47 return
+        } @48
+        @50 if ($职业 == 2) {
+            @51 if ($S == 0) {
+                @52 GiveTaskItem("紫绶仙衣", 4, 1, 7370527, 1)
+            } @53
+            @55 if ($S == 1) {
+                @56 GiveTaskItem("玄仙道衣", 4, 1, 7370527, 1)
+            } @57
+            @58 return
+        } @59
+    } @60
+}

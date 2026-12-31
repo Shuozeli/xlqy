@@ -1,0 +1,31 @@
+// Migrated from task\宝洞\双斧魔将死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/双斧魔将死亡脚本.txt", sha256 = "9dea7ec25e4b1a5c24012139715b944748878d2d0f2fd03151eddc7ad6e676a7", bytes = 663, encoding = "utf-8-sig")]
+script server "task\\宝洞\\双斧魔将死亡脚本.txt" vpath "\\Task\\宝洞\\双斧魔将死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 0) {
+            @5 CheckTime("20:00", "22:00", $TS)
+            @6 if ($TS == 0) {
+                @7 SendMsgToSpc("活动没有开始或已经结束。")
+                @8 return
+            } @9
+        } @10
+        @12 if ($双斧魔将 == 1) {
+            @13 DelTaskLog($双斧魔将死亡脚本)
+            @14 MsgLog("神器活动", "打败双斧魔将，获得200万经验奖励")
+            @15 GetTeamNum($rs)
+            @16 if ($rs >= 2) {
+                @17 SendMsgToWorld("恭喜『%s』打败双斧魔将，获得200万经验，队友每人获得100万经验")
+                @18 AddExp(1000000)
+                @19 AddExpToTeam(1000000)
+                @20 return
+            } @21
+            @22 if ($rs <= 1) {
+                @23 SendMsgToWorld("恭喜『%s』打败双斧魔将，获得100万经验奖励。")
+                @24 AddExp(1000000)
+                @25 return
+            } @26
+            @27 return
+        } @28
+    } @29
+}

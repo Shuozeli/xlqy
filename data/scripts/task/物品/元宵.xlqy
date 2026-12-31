@@ -1,0 +1,218 @@
+// Migrated from task\物品\元宵.txt
+#[source(path = "Usr/GameServer/Task/物品/元宵.txt", sha256 = "b6b6b48148c87af176b10c8c66fdc6140a877cb80e2b5a229b193f6cad2f747a", bytes = 4056, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("元宵") id "task\\物品\\元宵.txt" vpath "\\Task\\物品\\元宵.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @4 Random($R, 3)
+        @5 if ($R == 1) {
+            @6 call A
+            @7 return
+        } @8
+        @10 if ($R == 2) {
+            @11 call B
+            @12 return
+        } @13
+        @15 if ($R == 3) {
+            @16 call C
+            @17 return
+        } @18
+    } @19
+    @22 proc A {
+        @23 Random($R, 200)
+        @24 if ($R == 10) {
+            @25 SendMsgToWorld("恭喜『%s』吃掉元宵，获得100万经验")
+            @26 AddExp(1000000)
+            @27 MsgLog("元宵", "100万经验")
+            @28 return
+        } @29
+        @30 Random($R, 150)
+        @31 if ($R == 11) {
+            @32 SendMsgToWorld("恭喜『%s』吃掉元宵，获得50万经验")
+            @33 AddExp(500000)
+            @34 MsgLog("元宵", "50万经验")
+            @35 return
+        } @36
+        @37 Random($R, 60)
+        @38 if ($R == 13) {
+            @39 SendMsgToWorld("恭喜『%s』吃掉元宵，获得20万经验奖励")
+            @40 AddExp(200000)
+            @41 MsgLog("元宵", "20万经验")
+            @42 return
+        } @43
+        @44 Random($R, 40)
+        @45 if ($R == 13) {
+            @46 SendMsgToWorld("恭喜『%s』吃掉元宵，获得10万经验奖励")
+            @47 AddExp(100000)
+            @48 MsgLog("元宵", "10万经验")
+            @49 return
+        } @50
+        @51 Random($R, 25)
+        @52 if ($R == 8) {
+            @53 SendMsgToSpc("恭喜『%s』吃掉元宵，获得5万经验")
+            @54 AddExp(50000)
+            @55 return
+        } @56
+        @57 Random($R, 20)
+        @58 if ($R == 8) {
+            @59 SendMsgToSpc("恭喜『%s』吃掉元宵，获得3万经验")
+            @60 AddExp(30000)
+            @61 return
+        } @62
+        @63 Random($R, 10)
+        @64 if ($R == 8) {
+            @65 SendMsgToSpc("恭喜『%s』吃掉元宵，获得1万经验")
+            @66 AddExp(10000)
+            @67 return
+        } @68
+        @69 Random($R, 5)
+        @70 if ($R == 3) {
+            @71 SendMsgToSpc("恭喜『%s』吃掉元宵，获得5000经验")
+            @72 AddExp(5000)
+            @73 return
+        } @74
+        @75 Random($R, 3)
+        @76 if ($R == 2) {
+            @77 SendMsgToSpc("恭喜『%s』吃掉元宵，获得3000经验")
+            @78 AddExp(3000)
+            @79 return
+        } @80
+        @81 SendMsgToSpc("恭喜『%s』吃掉元宵，获得1000经验")
+        @82 AddExp(1000)
+    } @83
+    @86 proc B {
+        @87 Random($R, 500)
+        @88 if ($R == 10) {
+            @89 SendMsgToWorld("恭喜『%s』吃掉元宵，获得10万元神")
+            @90 AddNumen(100000)
+            @91 MsgLog("元宵", "10万元神")
+            @92 return
+        } @93
+        @94 Random($R, 300)
+        @95 if ($R == 11) {
+            @96 SendMsgToWorld("恭喜『%s』吃掉元宵，获得5万元神")
+            @97 AddNumen(50000)
+            @98 MsgLog("元宵", "5万元神")
+            @99 return
+        } @100
+        @101 Random($R, 100)
+        @102 if ($R == 13) {
+            @103 SendMsgToWorld("恭喜『%s』吃掉元宵，获得2万元神奖励")
+            @104 AddNumen(20000)
+            @105 MsgLog("元宵", "2万元神")
+            @106 return
+        } @107
+        @108 Random($R, 50)
+        @109 if ($R == 13) {
+            @110 SendMsgToWorld("恭喜『%s』吃掉元宵，获得1万元神奖励")
+            @111 AddNumen(10000)
+            @112 MsgLog("元宵", "1万元神")
+            @113 return
+        } @114
+        @115 Random($R, 40)
+        @116 if ($R == 1) {
+            @117 SendMsgToSpc("恭喜『%s』吃掉元宵，获得5000元神")
+            @118 AddNumen(5000)
+            @119 return
+        } @120
+        @121 Random($R, 30)
+        @122 if ($R == 1) {
+            @123 SendMsgToSpc("恭喜『%s』吃掉元宵，获得4000元神")
+            @124 AddNumen(4000)
+            @125 return
+        } @126
+        @127 Random($R, 20)
+        @128 if ($R == 1) {
+            @129 SendMsgToSpc("恭喜『%s』吃掉元宵，获得3000元神")
+            @130 AddNumen(3000)
+            @131 return
+        } @132
+        @133 Random($R, 10)
+        @134 if ($R == 1) {
+            @135 SendMsgToSpc("恭喜『%s』吃掉元宵，获得2000元神")
+            @136 AddNumen(2000)
+            @137 return
+        } @138
+        @139 Random($R, 5)
+        @140 if ($R == 1) {
+            @141 SendMsgToSpc("恭喜『%s』吃掉元宵，获得1000元神")
+            @142 AddNumen(1000)
+            @143 return
+        } @144
+        @145 Random($R, 3)
+        @146 if ($R == 1) {
+            @147 SendMsgToSpc("恭喜『%s』吃掉元宵，获得500元神")
+            @148 AddNumen(500)
+            @149 return
+        } @150
+        @151 SendMsgToSpc("恭喜『%s』吃掉元宵，获得100元神")
+        @152 AddNumen(100)
+    } @153
+    @156 proc C {
+        @157 Random($R, 30)
+        @158 if ($R == 1) {
+            @159 SendMsgToWorld("恭喜『%s』获得10000仙币奖励。")
+            @160 GiveGold(10000)
+            @161 return
+        } @162
+        @163 Random($R, 25)
+        @164 if ($R == 1) {
+            @165 SendMsgToWorld("恭喜『%s』获得8888仙币奖励。")
+            @166 GiveGold(8888)
+            @167 return
+        } @168
+        @169 Random($R, 20)
+        @170 if ($R == 1) {
+            @171 SendMsgToWorld("恭喜『%s』获得6666仙币奖励。")
+            @172 GiveGold(6666)
+            @173 return
+        } @174
+        @175 Random($R, 18)
+        @176 if ($R == 1) {
+            @177 GiveGold(5000)
+            @178 return
+        } @179
+        @180 Random($R, 16)
+        @181 if ($R == 1) {
+            @182 GiveGold(4000)
+            @183 return
+        } @184
+        @185 Random($R, 12)
+        @186 if ($R == 1) {
+            @187 GiveGold(3000)
+            @188 return
+        } @189
+        @190 Random($R, 8)
+        @191 if ($R == 1) {
+            @192 GiveGold(2000)
+            @193 return
+        } @194
+        @195 Random($R, 6)
+        @196 if ($R == 1) {
+            @197 GiveGold(1000)
+            @198 return
+        } @199
+        @200 Random($R, 5)
+        @201 if ($R == 1) {
+            @202 GiveGold(888)
+            @203 return
+        } @204
+        @205 Random($R, 4)
+        @206 if ($R == 1) {
+            @207 GiveGold(666)
+            @208 return
+        } @209
+        @210 Random($R, 3)
+        @211 if ($R == 1) {
+            @212 GiveGold(500)
+            @213 return
+        } @214
+        @215 Random($R, 2)
+        @216 if ($R == 1) {
+            @217 GiveGold(300)
+            @218 return
+        } @219
+        @220 GiveGold(100)
+    } @221
+}

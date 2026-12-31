@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\情人节活动.txt
+#[source(path = "Usr/GameServer/Task/删除任务/情人节活动.txt", sha256 = "6f3bdfcc787b190c343162432680d9775f2f5f6b47c60b75e3fe2f8f4f3cc941", bytes = 207, encoding = "utf-8-sig")]
+script server "task\\删除任务\\情人节活动.txt" vpath "\\Task\\删除任务\\情人节活动.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($情人节活动)
+        @3 if ($情人节活动 >= 7) {
+            @4 SendMsgToSpc("该任务已完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($情人节活动)
+        @8 SendMsgToSpc("『情人节活动』已经重置")
+    } @9
+}

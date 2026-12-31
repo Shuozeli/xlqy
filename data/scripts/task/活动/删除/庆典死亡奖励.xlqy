@@ -1,0 +1,20 @@
+// Migrated from task\活动\删除\庆典死亡奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/庆典死亡奖励.txt", sha256 = "67021587c96ee0f69ebfdcc0886906cec3c1f5c07c744d7a892d297a7ba34fcb", bytes = 342, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\庆典死亡奖励.txt" vpath "\\Task\\活动\\删除\\庆典死亡奖励.txt" {
+    @1 proc Main {
+        @2 SendMsgToSpc("活动已经结束")
+        @3 return
+        @4 CheckDate("2013-07-01", "2099-12-31", $week)
+        @5 if ($week == 1) {
+            @6 call mgcs
+            @7 return
+        } @8
+    } @10
+    @12 proc mgcs {
+        @14 if ($偷礼物的小妖 == 1) {
+            @15 SendMsgToWorld("恭喜『%s』打败偷礼物的小妖获得周年庆典奖券")
+            @17 GiveItem("周年庆典奖券", 1)
+            @19 return
+        } @20
+    } @22
+}

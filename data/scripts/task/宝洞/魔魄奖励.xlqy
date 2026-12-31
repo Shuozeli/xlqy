@@ -1,0 +1,112 @@
+// Migrated from task\宝洞\魔魄奖励.txt
+#[source(path = "Usr/GameServer/Task/宝洞/魔魄奖励.txt", sha256 = "cc02dcdca4f4b44f68cc906de1110fbc5f704fa79df87bf9022757e9acece1d2", bytes = 2472, encoding = "utf-8-sig")]
+script server "task\\宝洞\\魔魄奖励.txt" vpath "\\Task\\宝洞\\魔魄奖励.txt" {
+    @1 proc Main {
+        @3 GetSpcTime($Time)
+        @4 if ($Time != 0) {
+            @5 return
+        } @6
+        @7 SetSpcTime(2)
+        @9 GetNpcNum("藏仙", $N)
+        @10 if ($N == 0) {
+            @11 return
+        } @12
+        @14 GetItem("魔魄", 1, $MP)
+        @15 if ($MP < 1) {
+            @16 return
+        } @17
+        @18 TakeItem("魔魄", 1)
+        @19 DelTaskLog($魔魄奖励)
+        @21 Random($tmp, 6)
+        @23 if ($tmp <= 3) {
+            @24 call A
+            @25 return
+        } @26
+        @28 if ($tmp <= 5) {
+            @29 call B
+            @30 return
+        } @31
+        @33 if ($tmp == 6) {
+            @34 call C
+            @35 return
+        } @36
+    } @38
+    @41 proc A {
+        @42 Random($R1, 1000)
+        @43 if ($R1 == 1) {
+            @44 AddExp(1000000)
+            @45 MsgLog("神器活动", "兑换魔魄获得100万经验奖励")
+            @46 SendMsgToWorld("恭喜『%s』兑换魔魄获得100万经验奖励")
+            @47 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            @48 return
+        } @49
+        @50 Random($R1, 100)
+        @51 if ($R1 == 1) {
+            @52 AddExp(100000)
+            @53 SendMsgToWorld("恭喜『%s』兑换魔魄获得10万经验奖励")
+            @54 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @55 return
+        } @56
+        @57 Random($R1, 10)
+        @58 if ($R1 == 1) {
+            @59 AddExp(10000)
+            @60 SendMsgToWorld("恭喜『%s』兑换魔魄获得1万经验奖励")
+            @61 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @62 return
+        } @63
+        @64 AddExp(1000)
+        @65 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+    } @66
+    @69 proc B {
+        @70 Random($R1, 1000)
+        @71 if ($R1 == 1) {
+            @72 AddNumen(100000)
+            @73 MsgLog("神器活动", "兑换魔魄获得10万元神奖励")
+            @74 SendMsgToWorld("恭喜『%s』兑换魔魄获得10万元神奖励")
+            @75 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            @76 return
+        } @77
+        @78 Random($R1, 100)
+        @79 if ($R1 == 1) {
+            @80 AddNumen(10000)
+            @81 SendMsgToWorld("恭喜『%s』兑换魔魄获得1万元神奖励")
+            @82 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @83 return
+        } @84
+        @85 Random($R1, 10)
+        @86 if ($R1 == 1) {
+            @87 AddNumen(1000)
+            @88 SendMsgToWorld("恭喜『%s』兑换魔魄获得1000元神奖励")
+            @89 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @90 return
+        } @91
+        @92 AddNumen(100)
+        @93 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+    } @94
+    @97 proc C {
+        @98 Random($R1, 2000)
+        @99 if ($R1 == 1) {
+            @100 GiveGold(1000000)
+            @101 MsgLog("神器活动", "兑换魔魄获得100万金钱奖励")
+            @102 SendMsgToWorld("恭喜『%s』兑换魔魄获得100万金钱奖励")
+            @103 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            @104 return
+        } @105
+        @106 Random($R1, 200)
+        @107 if ($R1 == 1) {
+            @108 GiveGold(100000)
+            @109 SendMsgToWorld("恭喜『%s』兑换魔魄获得10万金钱奖励")
+            @110 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @111 return
+        } @112
+        @113 Random($R1, 20)
+        @114 if ($R1 == 1) {
+            @115 GiveGold(10000)
+            @116 SendMsgToWorld("恭喜『%s』兑换魔魄获得1万金钱奖励")
+            @117 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @118 return
+        } @119
+        @120 GiveGold(1000)
+        @121 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+    } @122
+}

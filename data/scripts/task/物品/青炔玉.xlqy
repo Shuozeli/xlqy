@@ -1,0 +1,12 @@
+// Migrated from task\物品\青炔玉.txt
+#[source(path = "Usr/GameServer/Task/物品/青炔玉.txt", sha256 = "81315a6a37cfae3a7f4ebebd49c34c86925f3b82f9b133069dfe9cd121c1525c", bytes = 105, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("青炔玉") id "task\\物品\\青炔玉.txt" vpath "\\Task\\物品\\青炔玉.txt" {
+    @1 proc Main {
+        @2 GetNpc("火精", $tmp)
+        @3 if ($tmp == 1) {
+            @4 return
+        } @5
+        @6 AddPosNpc("火精", 27277, 2144)
+    } @7
+}

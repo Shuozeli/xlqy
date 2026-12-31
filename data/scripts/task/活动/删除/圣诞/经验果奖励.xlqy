@@ -1,0 +1,81 @@
+// Migrated from task\活动\删除\圣诞\经验果奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/圣诞/经验果奖励.txt", sha256 = "99689cab0c402b1acd4090ebdecd49f980dd35fac8c0981b307b489f77864da3", bytes = 1627, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\圣诞\\经验果奖励.txt" vpath "\\Task\\活动\\删除\\圣诞\\经验果奖励.txt" {
+    @1 proc Main {
+        @2 return
+    } @3
+    @5 proc jyg {
+        @7 GetLevel($L)
+        @8 if ($L < 30) {
+            @9 SendMsgToSpc("您的等级不足30级")
+            @10 return
+        } @11
+        @13 GetTaskValue("Day", "圣诞兑换", $tmp)
+        @14 if ($tmp >= 100) {
+            @15 SendMsgToSpc("您已经参与100次兑换了！")
+            @16 return
+        } @17
+        @19 GetNpcNum("圣诞老人", $jfs)
+        @20 if ($jfs < 1) {
+            @21 return
+        } @22
+        @24 GetItem("经验果", 1, $lf)
+        @25 if ($lf < 1) {
+            @26 SendMsgToSpc("您身上没有经验果！")
+            @27 return
+        } @28
+        @30 DelTaskLog($经验果奖励)
+        @31 TakeItem("经验果", 1)
+        @32 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @33 AddTaskValue("Day", "圣诞兑换", 1)
+        @35 call jyjl
+    } @37
+    @39 proc jyjl {
+        @41 Random($R, 300)
+        @42 if ($R == 10) {
+            @43 SendMsgToWorld("恭喜『%s』兑换经验果，获得100万经验")
+            @44 AddExp(1000000)
+            @45 MsgLog("兑换经验果", "100万经验")
+            @46 return
+        } @47
+        @49 Random($R, 150)
+        @50 if ($R == 11) {
+            @51 SendMsgToWorld("恭喜『%s』兑换经验果，获得50万经验")
+            @52 AddExp(500000)
+            @53 MsgLog("兑换经验果", "50万经验")
+            @54 return
+        } @55
+        @57 Random($R, 100)
+        @58 if ($R == 13) {
+            @59 SendMsgToWorld("恭喜『%s』兑换经验果，获得30万经验奖励")
+            @60 AddExp(300000)
+            @61 MsgLog("兑换经验果", "30万经验")
+            @62 return
+        } @63
+        @65 Random($R, 80)
+        @66 if ($R == 13) {
+            @67 SendMsgToWorld("恭喜『%s』兑换经验果，获得10万经验奖励")
+            @68 AddExp(100000)
+            @69 MsgLog("兑换经验果", "10万经验")
+            @70 return
+        } @71
+        @73 Random($R, 20)
+        @74 if ($R == 5) {
+            @75 SendMsgToWorld("恭喜『%s』兑换经验果，获得5万经验奖励")
+            @76 AddExp(50000)
+            @77 MsgLog("兑换经验果", "5万经验")
+            @78 return
+        } @79
+        @81 Random($R, 8)
+        @82 if ($R == 2) {
+            @83 AddExp(10000)
+            @84 return
+        } @85
+        @87 Random($R, 5)
+        @88 if ($R == 2) {
+            @89 AddExp(5000)
+            @90 return
+        } @91
+        @93 AddExp(3000)
+    } @95
+}

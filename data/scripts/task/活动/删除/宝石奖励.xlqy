@@ -1,0 +1,73 @@
+// Migrated from task\活动\删除\宝石奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/宝石奖励.txt", sha256 = "3321006f94d254e53d3f414510732c57beb9f5e264e8d2e44946f971b185a221", bytes = 1511, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\宝石奖励.txt" vpath "\\Task\\活动\\删除\\宝石奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L >= 20) {
+            @4 SendMsgToSpc("级别已经到20，不能再使用幸运红宝石!")
+            @5 return
+        } @6
+        @7 if ($红宝石奖励 >= 20) {
+            @8 SendMsgToSpc("幸运红宝石已经使用够20次!")
+            @9 return
+        } @10
+        @11 GetItem("幸运红宝石", $tmp) @raw("GetItem(\"幸运红宝石\",$tmp)")
+        @12 if ($tmp < 1) {
+            @13 return
+        } @14
+        @15 DelTaskLog($宝石奖励)
+        @16 CountTaskVar($红宝石奖励, 1)
+        @17 TakeItem("幸运红宝石", 1)
+        @18 Random($tmp, 10)
+        @19 if ($tmp == 1) {
+            @20 AddExp(100)
+            @21 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励100") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励100\")")
+            @22 return
+        } @23
+        @24 if ($tmp == 2) {
+            @25 AddExp(200)
+            @26 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励200") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励200\")")
+            @27 return
+        } @28
+        @29 if ($tmp == 3) {
+            @30 AddExp(300)
+            @31 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励300") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励300\")")
+            @32 return
+        } @33
+        @34 if ($tmp == 4) {
+            @35 AddExp(400)
+            @36 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励400") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励400\")")
+            @37 return
+        } @38
+        @39 if ($tmp == 5) {
+            @40 AddExp(500)
+            @41 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励500") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励500\")")
+            @42 return
+        } @43
+        @44 if ($tmp == 6) {
+            @45 AddExp(600)
+            @46 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励600") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励600\")")
+            @47 return
+        } @48
+        @49 if ($tmp == 7) {
+            @50 AddExp(700)
+            @51 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励700") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励700\")")
+            @52 return
+        } @53
+        @54 if ($tmp == 8) {
+            @55 AddExp(800)
+            @56 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励800") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励800\")")
+            @57 return
+        } @58
+        @59 if ($tmp == 9) {
+            @60 AddExp(900)
+            @61 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励900") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励900\")")
+            @62 return
+        } @63
+        @64 if ($tmp == 10) {
+            @65 AddExp(1000)
+            @66 SendMsgToMap("恭喜『%s』获得幸运红宝石经验奖励1000") @raw("SendMsgToMap(\"恭喜『%s』获得幸运红宝石经验奖励1000\")")
+            @67 return
+        } @68
+    } @69
+}

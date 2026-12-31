@@ -1,0 +1,16 @@
+// Migrated from task\主线任务\方竹的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/方竹的奖励.txt", sha256 = "fd06bc945557f722c07876399fc727bd66b8f8168e5157297f06078fbb2bd407", bytes = 274, encoding = "utf-8-sig")]
+script server "task\\主线任务\\方竹的奖励.txt" vpath "\\Task\\主线任务\\方竹的奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("方竹", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有方竹")
+            @5 return
+        } @6
+        @7 GetTaskLog(raw("$秋风鸿雁 == 5"))
+        @8 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @9 TakeItem("慧明方丈的信", 1)
+        @10 SetTaskLog($秋风鸿雁, 6)
+        @11 SetTaskVar($秋风鸿雁, 6)
+    } @12
+}

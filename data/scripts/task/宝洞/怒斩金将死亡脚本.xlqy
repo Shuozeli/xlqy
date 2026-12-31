@@ -1,0 +1,28 @@
+// Migrated from task\宝洞\怒斩金将死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/怒斩金将死亡脚本.txt", sha256 = "b4dff2e243d9f79286ecd3c91c6854fe1e34a22ef3f660007b251163a006085e", bytes = 562, encoding = "utf-8-sig")]
+script server "task\\宝洞\\怒斩金将死亡脚本.txt" vpath "\\Task\\宝洞\\怒斩金将死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 0) {
+            @5 CheckTime("20:00", "22:00", $TS)
+            @6 if ($TS == 0) {
+                @7 SendMsgToSpc("活动没有开始或已经结束。")
+                @8 return
+            } @9
+        } @10
+        @12 if ($怒斩金将 == 1) {
+            @13 DelTaskLog($怒斩金将死亡脚本)
+            @14 GetTeamNum($rs)
+            @15 if ($rs >= 2) {
+                @16 SendMsgToWorld("恭喜『%s』打败怒斩金将，获得20万经验，队友每人获得20万经验")
+                @17 AddExpToTeam(200000)
+                @18 return
+            } @19
+            @20 if ($rs <= 1) {
+                @21 SendMsgToWorld("恭喜『%s』打败怒斩金将，获得20万经验奖励。")
+                @22 AddExp(200000)
+                @23 return
+            } @24
+        } @25
+    } @27
+}

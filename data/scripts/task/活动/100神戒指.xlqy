@@ -1,0 +1,62 @@
+// Migrated from task\活动\100神戒指.txt
+#[source(path = "Usr/GameServer/Task/活动/100神戒指.txt", sha256 = "e3022d110b1c987951529a0b1e18a2420a898ae10f1ee865a8c826febd004cda", bytes = 1286, encoding = "utf-8-sig")]
+script server "task\\活动\\100神戒指.txt" vpath "\\Task\\活动\\100神戒指.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($100神戒指)
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 3) {
+            @6 SendMsgToSpc("您还没有三飞，不可以兑换物品。")
+            @7 return
+        } @8
+        @9 GetFame($Fame)
+        @10 if ($Fame < 2500) {
+            @11 SendMsgToSpc("您声望不够2500！")
+            @12 return
+        } @13
+        @14 GetGold($temp)
+        @15 if ($temp < 2000000) {
+            @16 SendMsgToSpc("您金钱不够200万！")
+            @17 return
+        } @18
+        @19 GetItem("邪灵元魄", 1, $tmp)
+        @20 if ($tmp < 5) {
+            @21 SendMsgToSpc("您身上的邪灵元魄不足5个！")
+            @22 return
+        } @23
+        @25 MsgLog("声望换神器", "用2500声望，200万金钱换取一件100级神器戒指")
+        @26 SendMsgToWorld("恭喜『%s』用2500声望，200万金钱换取一件100级神器戒指！")
+        @28 DelTaskLog($80神戒指)
+        @29 AddFame(-2500)
+        @30 TakeGold(2000000)
+        @31 TakeItem("邪灵元魄", 5)
+        @32 GetProfession($职业)
+        @33 GetSex($S)
+        @34 if ($职业 == 0) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("圣者之戒", 4, 0, 7370527, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("血魔戒", 4, 0, 7370527, 1)
+            } @41
+            @42 return
+        } @43
+        @45 if ($职业 == 1) {
+            @46 if ($S == 0) {
+                @47 GiveTaskItem("圣者之戒", 4, 0, 7370527, 1)
+            } @48
+            @50 if ($S == 1) {
+                @51 GiveTaskItem("血魔戒", 4, 0, 7370527, 1)
+            } @52
+            @53 return
+        } @54
+        @56 if ($职业 == 2) {
+            @57 if ($S == 0) {
+                @58 GiveTaskItem("圣者之戒", 4, 0, 7370527, 1)
+            } @59
+            @61 if ($S == 1) {
+                @62 GiveTaskItem("血魔戒", 4, 0, 7370527, 1)
+            } @63
+            @64 return
+        } @65
+    } @66
+}

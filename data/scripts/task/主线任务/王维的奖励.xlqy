@@ -1,0 +1,16 @@
+// Migrated from task\主线任务\王维的奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/王维的奖励.txt", sha256 = "77e235504b767b38d6fd47f8a0bddde9d4f4c4b164da3febafbde42c876b037b", bytes = 274, encoding = "utf-8-sig")]
+script server "task\\主线任务\\王维的奖励.txt" vpath "\\Task\\主线任务\\王维的奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("王维", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有王维")
+            @5 return
+        } @6
+        @7 GetTaskLog(raw("$秋风鸿雁 == 6"))
+        @8 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @9 TakeItem("慧明方丈的信", 1)
+        @10 SetTaskLog($秋风鸿雁, 7)
+        @11 SetTaskVar($秋风鸿雁, 7)
+    } @12
+}

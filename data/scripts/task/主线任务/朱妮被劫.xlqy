@@ -1,0 +1,27 @@
+// Migrated from task\主线任务\朱妮被劫.txt
+#[source(path = "Usr/GameServer/Task/主线任务/朱妮被劫.txt", sha256 = "e6f9b75b459466bd6eaebe1105c281d048d89f9149f81530c0c3fed65cbdf16a", bytes = 375, encoding = "utf-8-sig")]
+script server "task\\主线任务\\朱妮被劫.txt" vpath "\\Task\\主线任务\\朱妮被劫.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($朱妮被劫)
+        @3 if ($朱妮被劫 == 0) {
+            @4 GetItem("绸缎", 1, $tmp)
+            @5 if ($tmp < 1) {
+                @6 return
+            } @7
+            @8 GetItem("朱妮的包裹", 1, $tmp)
+            @9 if ($tmp < 1) {
+                @10 return
+            } @11
+            @12 GetGold($tmp)
+            @13 if ($tmp < 10) {
+                @14 return
+            } @15
+            @16 TakeItem("绸缎", 1)
+            @17 TakeItem("朱妮的包裹", 1)
+            @18 TakeGold(10)
+            @19 SetTaskVar($朱妮被劫, 2)
+            @20 SetTaskLog($朱妮被劫, 1)
+            @21 return
+        } @22
+    } @23
+}

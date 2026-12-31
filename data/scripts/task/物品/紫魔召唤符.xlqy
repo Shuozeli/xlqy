@@ -1,0 +1,9 @@
+// Migrated from task\物品\紫魔召唤符.txt
+#[source(path = "Usr/GameServer/Task/物品/紫魔召唤符.txt", sha256 = "2b2e652be5595a4d25fbefdb5c4f820df124ec1ca45e5bd21e2efef575506bae", bytes = 77, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("紫魔召唤符") id "task\\物品\\紫魔召唤符.txt" vpath "\\Task\\物品\\紫魔召唤符.txt" {
+    @1 proc Main {
+        @2 UseItem(0)
+        @3 run_script("\\Talk\\主角\\紫魔召唤符.txt", target = "talk\\主角\\紫魔召唤符.txt", resolution = "resolved")
+    } @4
+}

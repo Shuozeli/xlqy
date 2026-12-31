@@ -1,0 +1,13 @@
+// Migrated from task\物品\题卷.txt
+#[source(path = "Usr/GameServer/Task/物品/题卷.txt", sha256 = "c52878f810a31e5edc0f157e8c014cf05a88b7eb180fd8dba9eac2bb2ec32087", bytes = 115, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("题卷") id "task\\物品\\题卷.txt" vpath "\\Task\\物品\\题卷.txt" {
+    @1 proc Main {
+        @2 Random($tmp, 50)
+        @3 if ($tmp == 1) {
+            @4 GiveItem("幸运题", 1)
+            @5 return
+        } @6
+        @7 GiveItem("普通题", 1)
+    } @8
+}

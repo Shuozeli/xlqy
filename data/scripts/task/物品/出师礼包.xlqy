@@ -1,0 +1,21 @@
+// Migrated from task\物品\出师礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/出师礼包.txt", sha256 = "a20a3911d6d4a7dc7371052fa6bab0209edfd93e9a1f473d3601592272b7ea47", bytes = 352, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("出师礼包") id "task\\物品\\出师礼包.txt" vpath "\\Task\\物品\\出师礼包.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\001.txt")
+        @3 GetClassLevel($L)
+        @4 if ($L == 0) {
+            @5 GetLevel($L)
+            @6 if ($L < 30) {
+                @7 SendMsgToSpc("30级以下不能获得师徒奖励")
+                @8 return
+            } @9
+        } @10
+        @11 AddExp(100000)
+        @12 GiveGold(1000)
+        @13 AddFame(1)
+        @14 SendMsgToWorld("恭喜『%s』获得师徒系统10万经验大奖")
+        @15 MsgLog("师徒奖励", "获得10万经验")
+    } @16
+}

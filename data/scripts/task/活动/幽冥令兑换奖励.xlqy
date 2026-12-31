@@ -1,0 +1,114 @@
+// Migrated from task\活动\幽冥令兑换奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/幽冥令兑换奖励.txt", sha256 = "4bc488fd7271885023b77ed10e79897f53a4d5c7b76c395a8b7f664c3788c9cd", bytes = 1649, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\幽冥令兑换奖励.txt" vpath "\\Task\\活动\\幽冥令兑换奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($幽冥令兑换奖励)
+        @3 GetClassLevel($Cl)
+        @4 if ($Cl < 5) {
+            @5 SendMsgToSpc("您未完成等级上限开放任务，无法兑换奖励")
+            @6 return
+        } @7
+        @8 GetItem("幽冥令", 1, $tmp)
+        @9 if ($tmp < 10) {
+            @10 SendMsgToSpc("您身上的幽冥令不足10个")
+            @11 return
+        } @12
+        @13 TakeItem("幽冥令", 10)
+        @14 AddExp(500000)
+        @15 AddNumen(1000)
+        @16 call JL
+    } @17
+    @19 proc JL {
+        @20 Random($R, 30)
+        @21 if ($R == 1) {
+            @22 GiveItem("强化宝石", 1, 1)
+            @23 return
+        } @24
+        @26 Random($R, 10)
+        @27 if ($R == 1) {
+            @28 GiveItem("强化幸运符", 1, 1)
+            @29 return
+        } @30
+        @32 Random($R, 20)
+        @33 if ($R == 2) {
+            @34 GiveItem("强化灵符", 1, 1)
+            @35 return
+        } @36
+        @38 Random($R, 100)
+        @39 if ($R == 1) {
+            @40 GiveItem("神器碎片", 1, 1)
+            @41 return
+        } @42
+        @44 Random($R, 100)
+        @45 if ($R == 1) {
+            @46 GiveItem("70级仙器碎片", 1, 1)
+            @47 return
+        } @48
+        @50 Random($R, 200)
+        @51 if ($R == 1) {
+            @52 GiveItem("70级神器碎片", 1, 1)
+            @53 return
+        } @54
+        @56 Random($R, 10)
+        @57 GiveItem("仙侣结", 1, 1)
+        @58 return
+        @59 end_if
+        @64 Random($R, 80)
+        @65 if ($R == 1) {
+            @66 AddFame(10)
+            @67 return
+        } @68
+        @70 Random($R, 50)
+        @71 if ($R == 1) {
+            @72 AddFame(5)
+            @73 return
+        } @74
+        @77 Random($R, 10)
+        @78 if ($R == 1) {
+            @79 GiveItem("魔魄", 1)
+            @80 return
+        } @81
+        @83 Random($R, 200)
+        @84 if ($R == 1) {
+            @85 AddExp(1000000)
+            @86 return
+        } @87
+        @89 Random($R, 150)
+        @90 if ($R == 1) {
+            @91 AddExp(500000)
+            @92 return
+        } @93
+        @95 Random($R, 100)
+        @96 if ($R == 1) {
+            @97 AddExp(200000)
+            @98 return
+        } @99
+        @101 Random($R, 50)
+        @102 if ($R == 1) {
+            @103 AddExp(100000)
+            @104 return
+        } @105
+        @108 Random($R, 200)
+        @109 if ($R == 1) {
+            @110 AddNumen(100000)
+            @111 return
+        } @112
+        @114 Random($R, 150)
+        @115 if ($R == 1) {
+            @116 AddNumen(50000)
+            @117 return
+        } @118
+        @120 Random($R, 100)
+        @121 if ($R == 1) {
+            @122 AddNumen(20000)
+            @123 return
+        } @124
+        @126 Random($R, 50)
+        @127 if ($R == 1) {
+            @128 AddNumen(10000)
+            @129 return
+        } @130
+        @132 GiveItem("魔魄", 5)
+    } @133
+}

@@ -1,0 +1,74 @@
+// Migrated from task\活动\试炼白怪脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/试炼白怪脚本.txt", sha256 = "e88054b6b599a2ed94e5a59f32c45bcefd04f1fb668665c8ee553d7aca4516db", bytes = 832, encoding = "utf-8-sig")]
+script server "task\\活动\\试炼白怪脚本.txt" vpath "\\Task\\活动\\试炼白怪脚本.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($试炼白怪脚本)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 3) {
+            @5 return
+        } @6
+        @7 GetTeamNum($rs)
+        @8 if ($神犬 == 1) {
+            @9 if ($rs >= 2) {
+                @10 call A
+                @11 return
+            } @12
+            @13 call A
+            @14 return
+        } @15
+        @16 if ($玄冰熊 == 1) {
+            @17 if ($rs >= 2) {
+                @18 call A
+                @19 return
+            } @20
+            @21 call A
+            @22 return
+        } @23
+        @24 if ($玄灵兽 == 1) {
+            @25 if ($rs >= 2) {
+                @26 call A
+                @27 return
+            } @28
+            @29 call A
+            @30 return
+        } @31
+    } @32
+    @34 proc A {
+        @35 CheckTime("20:00", "21:00", $zd)
+        @36 if ($zd == 1) {
+            @37 call C
+            @38 return
+        } @39
+        @40 CheckTime("12:00", "13:00", $zd)
+        @41 if ($zd == 1) {
+            @42 call C
+            @43 return
+        } @44
+        @45 GetTeamNum($rs)
+        @46 if ($rs >= 2) {
+            @47 AddExp(1600)
+            @48 AddNumen(2)
+            @49 AddExpToTeam(400)
+            @50 return
+        } @51
+        @52 if ($rs <= 1) {
+            @53 AddExp(1000)
+            @54 AddNumen(2)
+            @55 return
+        } @56
+    } @57
+    @59 proc C {
+        @60 GetTeamNum($rs)
+        @61 if ($rs >= 2) {
+            @62 AddExp(3200)
+            @63 AddNumen(2)
+            @64 AddExpToTeam(800)
+            @65 return
+        } @66
+        @67 if ($rs <= 1) {
+            @68 AddExp(2000)
+            @69 AddNumen(2)
+            @70 return
+        } @71
+    } @72
+}

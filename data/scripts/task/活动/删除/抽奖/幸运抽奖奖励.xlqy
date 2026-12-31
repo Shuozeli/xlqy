@@ -1,0 +1,7 @@
+// Migrated from task\活动\删除\抽奖\幸运抽奖奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/抽奖/幸运抽奖奖励.txt", sha256 = "64e2e0bdb474bc38894f1549b00351986dcb028f2b865d42ede727af53fefb17", bytes = 88, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\抽奖\\幸运抽奖奖励.txt" vpath "\\Task\\活动\\删除\\抽奖\\幸运抽奖奖励.txt" {
+    @1 proc Main {
+        @2 SendMsgToSpc("请玩家更新游戏客户端后再参与本活动")
+    } @4
+}

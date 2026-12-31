@@ -1,0 +1,19 @@
+// Migrated from task\活动\元神换声望100.txt
+#[source(path = "Usr/GameServer/Task/活动/元神换声望100.txt", sha256 = "3a6a3ce404a55ee39efbc48b0eb1b8681643856d8665be386ace30201476b8e2", bytes = 320, encoding = "utf-8-sig")]
+script server "task\\活动\\元神换声望100.txt" vpath "\\Task\\活动\\元神换声望100.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($元神换声望100)
+        @3 GetClassLevel($cl)
+        @4 if ($cl < 2) {
+            @5 SendMsgToSpc("您还没有二飞，不可以兑换声望。")
+            @6 return
+        } @7
+        @9 GetNumen($Nu)
+        @10 if ($Nu < 1000000) {
+            @11 SendMsgToSpc("您的元神不够100万！")
+            @12 return
+        } @13
+        @15 AddNumen(-1000000)
+        @16 AddFame(100)
+    } @18
+}

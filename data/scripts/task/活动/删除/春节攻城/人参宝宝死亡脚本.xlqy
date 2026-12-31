@@ -1,0 +1,45 @@
+// Migrated from task\活动\删除\春节攻城\人参宝宝死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/春节攻城/人参宝宝死亡脚本.txt", sha256 = "35a68016845faa18ef1746a90cd205dd2abb78724925701c472760cb30faddc7", bytes = 776, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\春节攻城\\人参宝宝死亡脚本.txt" vpath "\\Task\\活动\\删除\\春节攻城\\人参宝宝死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @4 if ($Dt == 0) {
+            @5 SendMsgToSpc("活动尚未开始或已经结束")
+            @6 return
+        } @7
+        @9 if ($人参宝宝 == 1) {
+            @10 DelTaskLog($人参宝宝死亡脚本)
+            @11 GetTeamNum($rs)
+            @12 if ($rs >= 2) {
+                @13 GetClassLevel($cl)
+                @14 if ($cl == 0) {
+                    @15 GetLevel($l)
+                    @16 if ($l >= 60) {
+                        @17 AddNumen(30)
+                        @18 AddExpToTeam(2000)
+                        @19 return
+                    } @20
+                    @21 AddExp(4000)
+                    @22 AddExpToTeam(2000)
+                    @23 return
+                } @24
+                @25 SendMsgToSpc("您不是0次飞升玩家，不可获得经验！")
+                @26 return
+            } @27
+            @29 if ($rs <= 1) {
+                @30 GetClassLevel($cl)
+                @31 if ($cl == 0) {
+                    @32 GetLevel($l)
+                    @33 if ($l >= 60) {
+                        @34 AddNumen(30)
+                        @35 return
+                    } @36
+                    @37 AddExp(6000)
+                    @38 return
+                } @39
+                @40 SendMsgToSpc("您不是0次飞升玩家，不可获得经验！")
+                @41 return
+            } @42
+        } @43
+    } @45
+}

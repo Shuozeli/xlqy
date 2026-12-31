@@ -1,0 +1,37 @@
+// Migrated from task\活动\护田出怪.txt
+#[source(path = "Usr/GameServer/Task/活动/护田出怪.txt", sha256 = "cc0d1e82936793d40c20eeba768d8eacf5ea7c2b2ce2033281b856fe484f6b47", bytes = 495, encoding = "utf-8-sig")]
+script server "task\\活动\\护田出怪.txt" vpath "\\Task\\活动\\护田出怪.txt" {
+    @1 proc Main {
+        @3 GetNpcNum("荒废的农田", $hfnt)
+        @4 if ($hfnt < 1) {
+            @5 return
+        } @6
+        @7 GetItem("五行显形符", 1, $xxf)
+        @8 if ($xxf < 1) {
+            @9 return
+        } @10
+        @12 Random($l, 5)
+        @13 TakeItem("五行显形符", 1)
+        @14 HideNpc("荒废的农田")
+        @16 if ($l == 1) {
+            @17 AddNpc("贲牛怪")
+            @18 return
+        } @19
+        @20 if ($l == 2) {
+            @21 AddNpc("百眼蛇妖")
+            @22 return
+        } @23
+        @24 if ($l == 3) {
+            @25 AddNpc("毒仙姑")
+            @26 return
+        } @27
+        @28 if ($l == 4) {
+            @29 AddNpc("赤郎君")
+            @30 return
+        } @31
+        @32 if ($l == 5) {
+            @33 AddNpc("黄风怪")
+            @34 return
+        } @35
+    } @37
+}

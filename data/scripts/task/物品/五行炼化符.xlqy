@@ -1,0 +1,28 @@
+// Migrated from task\物品\五行炼化符.txt
+#[source(path = "Usr/GameServer/Task/物品/五行炼化符.txt", sha256 = "703c741683884887a0921a362d8cc25e7568760e90a1af570c98117752ac0bac", bytes = 454, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("五行炼化符") id "task\\物品\\五行炼化符.txt" vpath "\\Task\\物品\\五行炼化符.txt" {
+    @1 proc Main {
+        @3 GetCombItemNum($N)
+        @4 if ($N != 1) {
+            @5 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetCombItemKind($K)
+        @11 if ($K >= 8) {
+            @12 SendMsgToSpc("生活技能栏物品不能炼化。")
+            @13 UseItem(0)
+            @14 return
+        } @15
+        @17 GetItemClass($C)
+        @18 if ($C >= 3) {
+            @19 SendMsgToSpc("生活技能栏物品不能再炼化了。")
+            @20 UseItem(0)
+            @21 return
+        } @22
+        @24 AddItemClass(1)
+        @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @26 UseItem(1)
+    } @27
+}

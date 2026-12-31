@@ -1,0 +1,19 @@
+// Migrated from task\活动\食人花死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/食人花死亡脚本.txt", sha256 = "77814262f0aa60e18f2befb1db201b5406c135722327ae42c0a395e39f6f457d", bytes = 260, encoding = "utf-8-sig")]
+script server "task\\活动\\食人花死亡脚本.txt" vpath "\\Task\\活动\\食人花死亡脚本.txt" {
+    @1 proc Main {
+        @3 if ($食人花 == 1) {
+            @5 GetTaskLog($重阳登高)
+            @6 if ($重阳登高 == 2) {
+                @7 GetItem("茱萸", 10, $zy)
+                @8 if ($zy < 10) {
+                    @9 GiveItem("茱萸", 1)
+                    @10 return
+                } @11
+                @12 SendMsgToSpc("您已获得任务所需茱萸。")
+                @13 return
+            } @14
+            @16 return
+        } @17
+    } @19
+}

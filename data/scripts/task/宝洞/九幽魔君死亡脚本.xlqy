@@ -1,0 +1,32 @@
+// Migrated from task\宝洞\九幽魔君死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/九幽魔君死亡脚本.txt", sha256 = "fb3812da22cb472169954172171cc5c509f01b92e9fa6a4328a7c551412c9071", bytes = 762, encoding = "utf-8-sig")]
+script server "task\\宝洞\\九幽魔君死亡脚本.txt" vpath "\\Task\\宝洞\\九幽魔君死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 0) {
+            @5 CheckTime("20:00", "22:00", $TS)
+            @6 if ($TS == 0) {
+                @7 SendMsgToSpc("活动没有开始或已经结束。")
+                @8 return
+            } @9
+        } @10
+        @12 if ($九幽魔君 == 1) {
+            @13 DelTaskLog($九幽魔君死亡脚本)
+            @14 SetItemFlag(1)
+            @15 GiveItem("神器碎片", 1, 1)
+            @16 MsgLog("神器活动", "打败九幽魔君，获得一块神器碎片")
+            @17 SendMsgToWorld("恭喜『%s』打败九幽魔君，获得一块神器碎片")
+            @18 GetTeamNum($rs)
+            @19 if ($rs >= 2) {
+                @20 SendMsgToWorld("恭喜『%s』打败九幽魔君，获得10万经验，队友每人获得10万经验")
+                @21 AddExpToTeam(100000)
+                @22 return
+            } @23
+            @24 if ($rs <= 1) {
+                @25 SendMsgToWorld("恭喜『%s』打败九幽魔君，获得10万经验奖励。")
+                @26 AddExp(100000)
+                @27 return
+            } @28
+        } @29
+    } @31
+}

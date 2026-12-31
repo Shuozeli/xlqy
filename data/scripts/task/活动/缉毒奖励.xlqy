@@ -1,0 +1,142 @@
+// Migrated from task\活动\缉毒奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/缉毒奖励.txt", sha256 = "f066f77c830821f3dd5afcbe7bbc3b860309e493abf4b07c5410b73b0ce87bec", bytes = 2663, encoding = "utf-8-sig")]
+script server "task\\活动\\缉毒奖励.txt" vpath "\\Task\\活动\\缉毒奖励.txt" {
+    @1 proc Main {
+        @4 CheckTime("00:00", "24:00", $zd)
+        @5 if ($zd == 0) {
+            @6 SendMsgToSpc("活动尚未开始或已经结束")
+            @7 return
+        } @8
+        @10 GetTaskValue("Day", "惩恶缉毒", $tmp)
+        @11 if ($tmp >= 1) {
+            @12 SendMsgToSpc("每天只能完成1次任务！")
+            @13 return
+        } @14
+        @16 GetItem("缉毒令", 1, $jdl)
+        @17 if ($jdl < 1) {
+            @18 SendMsgToSpc("您身上没有缉毒令！")
+            @19 return
+        } @20
+        @22 GetTaskLog($惩恶缉毒)
+        @23 if ($惩恶缉毒 == 0) {
+            @24 Random($r, 3)
+            @25 if ($r == 1) {
+                @26 SetTaskLog($惩恶缉毒, 2)
+                @27 return
+            } @28
+            @29 if ($r == 2) {
+                @30 SetTaskLog($惩恶缉毒, 21)
+                @31 return
+            } @32
+            @33 if ($r == 3) {
+                @34 SetTaskLog($惩恶缉毒, 4)
+                @35 return
+            } @36
+            @37 return
+        } @38
+        @41 if ($惩恶缉毒 == 2) {
+            @42 Random($r, 2)
+            @43 if ($r == 1) {
+                @44 SetTaskLog($惩恶缉毒, 12)
+                @45 SetKillNpc("李继富", 0)
+                @46 return
+            } @47
+            @48 if ($r == 2) {
+                @49 SetTaskLog($惩恶缉毒, 14)
+                @50 SetKillNpc("秦虎", 0)
+                @51 return
+            } @52
+            @53 return
+        } @54
+        @56 if ($惩恶缉毒 == 12) {
+            @57 GetKillNum($李继富)
+            @58 if ($李继富 < 1) {
+                @59 return
+            } @60
+            @61 DelKillNpc($李继富)
+            @62 SetTaskLog($惩恶缉毒, 34)
+            @63 GiveItem("戒毒药", 1)
+            @64 return
+        } @65
+        @67 if ($惩恶缉毒 == 14) {
+            @68 GetKillNum($秦虎)
+            @69 if ($秦虎 < 1) {
+                @70 return
+            } @71
+            @72 DelKillNpc($秦虎)
+            @73 SetTaskLog($惩恶缉毒, 34)
+            @74 GiveItem("戒毒药", 1)
+            @75 return
+        } @76
+        @79 if ($惩恶缉毒 == 21) {
+            @80 SetTaskLog($惩恶缉毒, 23)
+            @81 SetKillNpc("独眼盗贼", 0)
+            @82 SetKillNpc("金锤盗贼", 0)
+            @83 return
+        } @84
+        @85 if ($惩恶缉毒 == 23) {
+            @86 SetTaskLog($惩恶缉毒, 24)
+            @87 AddNpc("独眼盗贼", 1)
+            @88 AddNpc("独眼盗贼", 1)
+            @89 AddNpc("金锤盗贼", 1)
+            @90 AddNpc("金锤盗贼", 1)
+            @91 AddNpc("金锤盗贼", 1)
+            @92 AddNpc("独眼盗贼", 1)
+            @93 return
+        } @94
+        @95 if ($惩恶缉毒 == 24) {
+            @96 GetKillNum($独眼盗贼)
+            @97 if ($独眼盗贼 < 1) {
+                @98 return
+            } @99
+            @100 GetKillNum($金锤盗贼)
+            @101 if ($独眼盗贼 < 1) {
+                @102 return
+            } @103
+            @104 SetTaskLog($惩恶缉毒, 25)
+            @105 return
+        } @106
+        @107 if ($惩恶缉毒 == 25) {
+            @108 DelTaskLog($缉毒奖励)
+            @109 DeleTaskLog($惩恶缉毒)
+            @110 GiveItem("赃物", 10, 1)
+            @111 return
+        } @112
+        @116 if ($惩恶缉毒 == 4) {
+            @117 SetTaskLog($惩恶缉毒, 31)
+            @118 return
+        } @119
+        @121 if ($惩恶缉毒 == 31) {
+            @122 Random($r, 2)
+            @123 if ($r == 1) {
+                @124 SetTaskLog($惩恶缉毒, 12)
+                @125 SetKillNpc("李继富", 0)
+                @126 return
+            } @127
+            @128 if ($r == 2) {
+                @129 SetTaskLog($惩恶缉毒, 14)
+                @130 SetKillNpc("秦虎", 0)
+                @131 return
+            } @132
+            @133 return
+        } @134
+        @136 if ($惩恶缉毒 == 34) {
+            @137 GetItem("戒毒药", 1, $jdy)
+            @138 if ($jdy < 1) {
+                @139 SendMsgToSpc("您身上没有戒毒药！")
+                @140 return
+            } @141
+            @142 GetGold($temp)
+            @143 if ($temp < 1000) {
+                @144 SendMsgToSpc("您金钱不够1000！")
+                @145 return
+            } @146
+            @147 TakeGold(1000)
+            @148 TakeItem("戒毒药", 1)
+            @149 DelTaskLog($缉毒奖励)
+            @150 DeleTaskLog($惩恶缉毒)
+            @151 GiveItem("赃物", 10, 1)
+            @152 return
+        } @153
+    } @156
+}

@@ -1,0 +1,90 @@
+// Migrated from task\活动\删除\赏金种树奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/赏金种树奖励.txt", sha256 = "5c0e781d8c72bb661bd8235658afa7b8055c2909281b2d8a896e77d4c902dc69", bytes = 1710, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\赏金种树奖励.txt" vpath "\\Task\\活动\\删除\\赏金种树奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $T)
+        @3 if ($T != 1) {
+            @4 SendMsgToSpc("活动未开始或已经结束")
+            @5 return
+        } @6
+        @7 GetTaskLog($赏金种树)
+        @8 if ($赏金种树 == 0) {
+            @9 SetTaskLog($赏金种树, 1)
+            @10 return
+        } @11
+        @13 if ($赏金种树 == 1) {
+            @14 GetItem("树苗", 10, $sm)
+            @15 if ($sm >= 10) {
+                @16 SetTaskLog($赏金种树, 2)
+                @17 TakeItem("树苗", 10)
+                @18 return
+            } @19
+            @20 if ($sm < 10) {
+                @21 SendMsgToSpc("树苗不够！")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @27 if ($赏金种树 == 2) {
+            @28 SetKillNpc("土狼", 0)
+            @29 SetKillNpc("白狼", 0)
+            @30 SetTaskLog($赏金种树, 3)
+            @31 return
+        } @32
+        @34 if ($赏金种树 == 3) {
+            @35 GetKillNum($土狼)
+            @36 GetKillNum($白狼)
+            @37 if ($土狼 < 10) {
+                @38 SendMsgToSpc("杀的土狼数量不够！")
+                @39 return
+            } @40
+            @41 if ($白狼 < 10) {
+                @42 SendMsgToSpc("杀的白狼数量不够！")
+                @43 return
+            } @44
+            @45 SetTaskLog($赏金种树, 4)
+            @46 return
+        } @47
+        @49 if ($赏金种树 == 4) {
+            @50 SetTaskLog($赏金种树, 5)
+            @51 return
+        } @52
+        @54 if ($赏金种树 == 5) {
+            @55 GetItem("泉水", 6, $qs)
+            @56 if ($qs >= 6) {
+                @57 TakeItem("泉水", 6)
+                @58 SetKillNpc("疯羊", 0)
+                @59 SetKillNpc("狂牛", 0)
+                @60 SetTaskLog($赏金种树, 6)
+                @61 return
+            } @62
+            @63 SendMsgToSpc("泉水不够！")
+            @64 return
+        } @65
+        @67 if ($赏金种树 == 6) {
+            @68 GetKillNum($疯羊)
+            @69 GetKillNum($狂牛)
+            @70 if ($疯羊 < 5) {
+                @71 SendMsgToSpc("杀的疯羊数量不够！")
+                @72 return
+            } @73
+            @74 if ($狂牛 < 5) {
+                @75 SendMsgToSpc("杀的狂牛数量不够！")
+                @76 return
+            } @77
+            @78 SetTaskLog($赏金种树, 7)
+            @79 return
+        } @80
+        @82 if ($赏金种树 == 7) {
+            @83 SetItemDate(3)
+            @84 GiveItem("优质树苗", 1)
+            @85 DelTaskLog($赏金种树奖励)
+            @86 DeleTaskLog($赏金种树)
+            @87 DelKillNpc("疯羊")
+            @88 DelKillNpc("狂牛")
+            @89 DelKillNpc("土狼")
+            @90 DelKillNpc("白狼")
+            @91 return
+        } @92
+    } @93
+}

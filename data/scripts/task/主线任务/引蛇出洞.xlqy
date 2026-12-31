@@ -1,0 +1,59 @@
+// Migrated from task\主线任务\引蛇出洞.txt
+#[source(path = "Usr/GameServer/Task/主线任务/引蛇出洞.txt", sha256 = "dfa22316280351f47c1ef4eaa388cd050e521efebab1697b16ab129b06ce0e24", bytes = 1036, encoding = "utf-8-sig")]
+script server "task\\主线任务\\引蛇出洞.txt" vpath "\\Task\\主线任务\\引蛇出洞.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($引蛇出洞)
+        @3 if ($引蛇出洞 == 0) {
+            @4 SetTaskVar($引蛇出洞, 1)
+            @5 SetTaskLog($引蛇出洞, 1)
+            @6 return
+        } @7
+        @8 if ($引蛇出洞 == 1) {
+            @9 SetTaskVar($引蛇出洞, 2)
+            @10 SetTaskLog($引蛇出洞, 2)
+            @11 return
+        } @12
+        @13 if ($引蛇出洞 == 2) {
+            @14 GetItem("羊皮卷拓本", 1, $yp)
+            @15 if ($yp < 1) {
+                @16 SendMsgToSpc("没有羊皮卷拓本")
+                @17 return
+            } @18
+            @19 TakeItem("羊皮卷拓本", 1)
+            @20 SetTaskVar($引蛇出洞, 3)
+            @21 SetTaskLog($引蛇出洞, 3)
+            @22 return
+        } @23
+        @24 if ($引蛇出洞 == 3) {
+            @25 GetKillNum($羊角流星)
+            @26 GetKillNum($游魂)
+            @27 GetKillNum($血幽魂)
+            @28 GetKillNum($无头行尸)
+            @29 GetKillNum($石化僵尸)
+            @30 if ($羊角流星 < 10) {
+                @31 return
+            } @32
+            @33 if ($游魂 < 10) {
+                @34 return
+            } @35
+            @36 if ($血幽魂 < 10) {
+                @37 return
+            } @38
+            @39 if ($无头行尸 < 10) {
+                @40 return
+            } @41
+            @42 if ($石化僵尸 < 10) {
+                @43 return
+            } @44
+            @45 DelKillNpc("羊角流星")
+            @46 DelKillNpc("游魂")
+            @47 DelKillNpc("血幽魂")
+            @48 DelKillNpc("无头行尸")
+            @49 DelKillNpc("石化僵尸")
+            @50 SetTaskVar($引蛇出洞, 4)
+            @51 SetTaskLog($引蛇出洞, 4)
+            @52 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @53 return
+        } @54
+    } @55
+}

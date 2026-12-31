@@ -1,0 +1,41 @@
+// Migrated from task\活动\删除\项处\世界杯奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/项处/世界杯奖励.txt", sha256 = "8099eab9defc8323fded4117864659e7b6b2f3e33300d452592c828678764fcb", bytes = 778, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\项处\\世界杯奖励.txt" vpath "\\Task\\活动\\删除\\项处\\世界杯奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("赃物处理专员", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有项处")
+            @5 return
+        } @6
+        @7 CompDateTime("2099-12-31 00:00", $tmp)
+        @8 if ($tmp > 0) {
+            @9 SendMsgToSpc("活动已经结束了。")
+            @10 return
+        } @11
+        @12 GetLevel($L)
+        @13 if ($L < 20) {
+            @14 SendMsgToSpc("您的等级不够20级。")
+            @15 return
+        } @16
+        @17 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+        @18 SendMsgToSpc("恭喜你获得了召唤吉祥物高乐。")
+        @19 if ($L < 28) {
+            @20 Summon("\\Skill\\物品\\高乐.txt", 2)
+        } @21
+        @22 if ($L < 36) {
+            @23 Summon("\\Skill\\物品\\高乐.txt", 3)
+        } @24
+        @25 if ($L < 44) {
+            @26 Summon("\\Skill\\物品\\高乐.txt", 4)
+        } @27
+        @28 if ($L < 52) {
+            @29 Summon("\\Skill\\物品\\高乐.txt", 5)
+        } @30
+        @31 if ($L < 60) {
+            @32 Summon("\\Skill\\物品\\高乐.txt", 6)
+        } @33
+        @34 if ($L < 71) {
+            @35 Summon("\\Skill\\物品\\高乐.txt", 7)
+        } @36
+    } @37
+}

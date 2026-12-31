@@ -1,0 +1,70 @@
+// Migrated from task\活动\删除\停机补偿\每日补偿奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/停机补偿/每日补偿奖励.txt", sha256 = "cc8110b4c1fe38c0be6bdd02eed6018bf3e0214a552bc693fb0365a43c73caeb", bytes = 994, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\停机补偿\\每日补偿奖励.txt" vpath "\\Task\\活动\\删除\\停机补偿\\每日补偿奖励.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $T)
+        @3 if ($T != 1) {
+            @4 SendMsgToSpc("活动尚未开放或已经结束")
+            @5 return
+        } @6
+        @7 CheckTime("00:00", "24:00", $T)
+        @8 if ($T != 1) {
+            @9 SendMsgToSpc("活动尚未开放或已经结束")
+            @10 return
+        } @11
+        @12 GetTaskValue("Day", "停机补偿", $tmp)
+        @13 if ($tmp >= 1) {
+            @14 SendMsgToSpc("您已经领取了今天的奖励")
+            @15 return
+        } @16
+        @17 AddTaskValue("Day", "停机补偿", 1)
+        @18 GetLevel($l)
+        @19 GetClassLevel($cl)
+        @20 if ($cl == 0) {
+            @21 if ($l < 20) {
+                @22 AddExp(2000)
+                @23 return
+            } @24
+            @25 if ($l == 60) {
+                @26 AddNumen(1000)
+                @27 return
+            } @28
+            @29 AddExp(100000)
+        } @30
+        @32 if ($cl == 1) {
+            @33 if ($l == 70) {
+                @34 AddNumen(2000)
+                @35 return
+            } @36
+            @37 AddExp(100000)
+        } @38
+        @41 if ($cl == 2) {
+            @42 if ($l == 80) {
+                @43 AddNumen(2000)
+                @44 return
+            } @45
+            @46 AddExp(300000)
+        } @47
+        @49 if ($cl == 3) {
+            @50 if ($l == 90) {
+                @51 AddNumen(4000)
+                @52 return
+            } @53
+            @54 AddExp(900000)
+        } @55
+        @57 if ($cl == 4) {
+            @58 if ($l == 120) {
+                @59 AddNumen(8000)
+                @60 return
+            } @61
+            @62 AddExp(2000000)
+        } @63
+        @65 if ($cl == 5) {
+            @66 if ($l == 150) {
+                @67 AddNumen(10000)
+                @68 return
+            } @69
+            @70 AddExp(3000000)
+        } @71
+    } @72
+}

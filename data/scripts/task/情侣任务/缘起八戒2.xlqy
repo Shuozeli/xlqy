@@ -1,0 +1,20 @@
+// Migrated from task\情侣任务\缘起八戒2.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/缘起八戒2.txt", sha256 = "1009d6ee5fa5f022b0e553a7f56e730b3e7df202fa085aea7dc67f798ce4ea7e", bytes = 308, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\缘起八戒2.txt" vpath "\\Task\\情侣任务\\缘起八戒2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTaskVar($缘起八戒)
+        @9 if ($缘起八戒 < 3) {
+            @10 run_script("\\Talk\\测试\\情侣任务\\小破孩.txt", target = "talk\\测试\\情侣任务\\小破孩.txt", resolution = "missing")
+            @11 return
+        } @12
+        @13 GetTeamTaskVar($缘起八戒)
+        @14 if ($缘起八戒 < 3) {
+            @15 run_script("\\Talk\\测试\\情侣任务\\小破孩.txt", target = "talk\\测试\\情侣任务\\小破孩.txt", resolution = "missing")
+            @16 return
+        } @17
+    } @18
+}

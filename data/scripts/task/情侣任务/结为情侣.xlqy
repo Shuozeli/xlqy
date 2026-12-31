@@ -1,0 +1,58 @@
+// Migrated from task\情侣任务\结为情侣.txt
+#[source(path = "Usr/GameServer/Task/情侣任务/结为情侣.txt", sha256 = "258ede0efbc1521d70f2179c2ed7cafcce3901b6e01e9e29177f792229d6a9a5", bytes = 1570, encoding = "utf-8-sig")]
+script server "task\\情侣任务\\结为情侣.txt" vpath "\\Task\\情侣任务\\结为情侣.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($【结缘篇】结为情侣)
+        @4 GetSex($Sex)
+        @6 if ($Sex == 1) {
+            @8 if ($【结缘篇】结为情侣 == 2) {
+                @9 SetTaskLog($【结缘篇】结为情侣, 3)
+                @10 MakePartner()
+                @12 SetTaskVar($缘起八戒, 0)
+                @13 DeleTaskLog($缘起八戒)
+                @15 DeleTaskLog($兄妹反目)
+                @16 SetTaskVar($兄妹反目, 0)
+                @18 DeleTaskLog($双宿双栖)
+                @19 SetTaskVar($双宿双栖, 0)
+                @21 DeleTaskLog($天台夺符)
+                @22 SetTaskVar($天台夺符, 0)
+                @24 DeleTaskLog($马贩之忧)
+                @25 SetTaskVar($马贩之忧, 0)
+                @27 DeleTaskLog($唤醒爱宠)
+                @28 SetTaskVar($唤醒爱宠, 0)
+                @30 DeleTaskLog($感受平淡)
+                @31 SetTaskVar($感受平淡, 0)
+                @33 AddEffect("\\Skill\\效果\\烟花\\002.txt")
+                @34 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @35 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+                @36 AddEffect("\\Skill\\效果\\烟花\\011.txt")
+                @37 return
+            } @38
+        } @40
+        @43 if ($Sex == 0) {
+            @45 if ($【结缘篇】结为情侣 == 2) {
+                @46 SetTaskLog($【结缘篇】结为情侣, 3)
+                @47 MakePartner()
+                @49 SetTaskVar($缘起八戒, 0)
+                @50 DeleTaskLog($缘起八戒)
+                @52 DeleTaskLog($兄妹反目)
+                @53 SetTaskVar($兄妹反目, 0)
+                @55 DeleTaskLog($双宿双栖)
+                @56 SetTaskVar($双宿双栖, 0)
+                @58 DeleTaskLog($天台夺符)
+                @59 SetTaskVar($天台夺符, 0)
+                @61 DeleTaskLog($马贩之忧)
+                @62 SetTaskVar($马贩之忧, 0)
+                @64 DeleTaskLog($唤醒爱宠)
+                @65 SetTaskVar($唤醒爱宠, 0)
+                @67 DeleTaskLog($感受平淡)
+                @68 SetTaskVar($感受平淡, 0)
+                @70 AddEffect("\\Skill\\效果\\烟花\\002.txt")
+                @71 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @72 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+                @73 AddEffect("\\Skill\\效果\\烟花\\011.txt")
+                @75 return
+            } @76
+        } @78
+    } @79
+}

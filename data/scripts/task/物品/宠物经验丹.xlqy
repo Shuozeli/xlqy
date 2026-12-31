@@ -1,0 +1,28 @@
+// Migrated from task\物品\宠物经验丹.txt
+#[source(path = "Usr/GameServer/Task/物品/宠物经验丹.txt", sha256 = "85de941cb176856a69246619b28c1b8514795b14b944134dbada6119e9ae96a5", bytes = 443, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("宠物经验丹") id "task\\物品\\宠物经验丹.txt" vpath "\\Task\\物品\\宠物经验丹.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("一次只能给一个宠物增加经验")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetCombItemKind($K)
+        @9 if ($K != 8) {
+            @10 SendMsgToSpc("只有宠物才能用宠物经验丹")
+            @11 UseItem(0)
+            @12 return
+        } @13
+        @14 CmpPetLevel($L)
+        @15 if ($L <= 0) {
+            @16 SendMsgToSpc("宠物等级不能超过主角等级")
+            @17 UseItem(0)
+            @18 return
+        } @19
+        @20 AddPetExp(100000)
+        @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @22 UseItem(1)
+    } @23
+}

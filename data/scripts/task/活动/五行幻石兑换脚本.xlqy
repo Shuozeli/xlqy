@@ -1,0 +1,102 @@
+// Migrated from task\活动\五行幻石兑换脚本.txt
+#[source(path = "Usr/GameServer/Task/活动/五行幻石兑换脚本.txt", sha256 = "adedaa16305669b2ed45e2505fa3ccb0b3eda3a9d7045a5f6421692fe60b9895", bytes = 2343, encoding = "utf-8-sig")]
+script server "task\\活动\\五行幻石兑换脚本.txt" vpath "\\Task\\活动\\五行幻石兑换脚本.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl < 4) {
+            @4 SendMsgToSpc("只有四飞玩家可以兑换")
+            @5 return
+        } @6
+        @8 GetSpcTime($Time)
+        @9 if ($Time != 0) {
+            @10 return
+        } @11
+        @12 SetSpcTime(2)
+        @14 GetNpcNum("混元大仙", $N)
+        @15 if ($N == 0) {
+            @16 return
+        } @17
+        @19 GetItem("五行幻石", 1, $SLS)
+        @20 if ($SLS < 1) {
+            @21 return
+        } @22
+        @24 DelTaskLog($五行幻石兑换脚本)
+        @25 TakeItem("五行幻石", 1)
+        @27 Random($tmp, 6)
+        @28 if ($tmp == 1) {
+            @29 AddFame(1)
+            @30 SendMsgToWorld("恭喜『%s』兑换五行幻石获得1点声望奖励")
+            @31 MsgLog("试炼活动", "兑换获得1点声望")
+            @32 return
+        } @33
+        @35 Random($tmp, 10)
+        @36 if ($tmp == 1) {
+            @37 SetItemFlag(1)
+            @38 GiveItem("强化宝石", 1, 1)
+            @39 SendMsgToWorld("恭喜『%s』兑换五行幻石获得1块强化宝石")
+            @40 MsgLog("试炼活动", "兑换获得1块强化宝石")
+            @41 return
+        } @42
+        @45 Random($tmp, 2)
+        @47 if ($tmp == 1) {
+            @48 call A
+            @49 return
+        } @50
+        @52 if ($tmp == 2) {
+            @53 call B
+            @54 return
+        } @55
+    } @57
+    @60 proc A {
+        @61 Random($R1, 1000)
+        @62 if ($R1 == 1) {
+            @63 AddExp(1500000)
+            @64 MsgLog("五行幻石兑换", "兑换五行幻石获得150万经验奖励")
+            @65 SendMsgToWorld("恭喜『%s』兑换五行幻石获得150万经验奖励")
+            @66 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            @67 return
+        } @68
+        @69 Random($R1, 100)
+        @70 if ($R1 == 1) {
+            @71 AddExp(150000)
+            @72 SendMsgToWorld("恭喜『%s』兑换五行幻石获得15万经验奖励")
+            @73 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @74 return
+        } @75
+        @76 Random($R1, 10)
+        @77 if ($R1 == 1) {
+            @78 AddExp(15000)
+            @79 SendMsgToWorld("恭喜『%s』兑换五行幻石获得1万5千经验奖励")
+            @80 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @81 return
+        } @82
+        @83 AddExp(5000)
+        @84 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+    } @85
+    @88 proc B {
+        @89 Random($R1, 1000)
+        @90 if ($R1 == 1) {
+            @91 AddNumen(150000)
+            @92 MsgLog("五行幻石兑换", "兑换五行幻石获得15万元神奖励")
+            @93 SendMsgToWorld("恭喜『%s』兑换五行幻石获得15万元神奖励")
+            @94 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            @95 return
+        } @96
+        @97 Random($R1, 100)
+        @98 if ($R1 == 1) {
+            @99 AddNumen(15000)
+            @100 SendMsgToWorld("恭喜『%s』兑换五行幻石获得1万5千元神奖励")
+            @101 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @102 return
+        } @103
+        @104 Random($R1, 10)
+        @105 if ($R1 == 1) {
+            @106 AddNumen(1500)
+            @107 SendMsgToWorld("恭喜『%s』兑换五行幻石获得1500元神奖励")
+            @108 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @109 return
+        } @110
+        @111 AddNumen(500)
+        @112 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+    } @113
+}

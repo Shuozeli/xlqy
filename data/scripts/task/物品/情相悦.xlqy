@@ -1,0 +1,77 @@
+// Migrated from task\物品\情相悦.txt
+#[source(path = "Usr/GameServer/Task/物品/情相悦.txt", sha256 = "16d39528898d10e104d228a009926021295e4cc6cb890ac70e80bd6cc635be8a", bytes = 1115, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("情相悦") id "task\\物品\\情相悦.txt" vpath "\\Task\\物品\\情相悦.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 Random($R, 5)
+        @4 if ($R == 1) {
+            @5 AddEffect("\\Skill\\效果\\物品\\001.txt")
+        } @6
+        @7 if ($R == 2) {
+            @8 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\001.txt")
+        } @10
+        @11 if ($R == 3) {
+            @12 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\002.txt")
+        } @13
+        @14 if ($R == 4) {
+            @15 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\003.txt")
+        } @16
+        @17 if ($R == 5) {
+            @18 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\004.txt")
+        } @19
+        @21 call JY
+        @22 GetPartner($p)
+        @23 if ($p == 0) {
+            @24 SendMsgToSpc("没有情侣,无法获得情侣奖励")
+            @25 return
+        } @26
+        @27 call HG
+    } @30
+    @32 proc JY {
+        @33 Random($R, 100)
+        @34 if ($R == 1) {
+            @35 AddNumen(50000)
+            @36 return
+        } @37
+        @38 Random($R, 200)
+        @39 if ($R == 1) {
+            @40 AddNumen(100000)
+            @41 return
+        } @42
+        @43 Random($R, 50)
+        @44 if ($R == 1) {
+            @45 AddNumen(10000)
+            @46 return
+        } @47
+        @48 Random($R, 10)
+        @49 if ($R == 1) {
+            @50 AddNumen(5000)
+            @51 return
+        } @52
+        @53 AddExp(1000)
+    } @54
+    @56 proc HG {
+        @57 Random($R, 100)
+        @58 if ($R == 1) {
+            @59 AddFavor(500)
+            @60 return
+        } @61
+        @62 Random($R, 200)
+        @63 if ($R == 1) {
+            @64 AddFavor(1000)
+            @65 return
+        } @66
+        @67 Random($R, 50)
+        @68 if ($R == 1) {
+            @69 AddFavor(100)
+            @70 return
+        } @71
+        @72 Random($R, 10)
+        @73 if ($R == 1) {
+            @74 AddFavor(50)
+            @75 return
+        } @76
+        @77 AddFavor(10)
+    } @78
+}

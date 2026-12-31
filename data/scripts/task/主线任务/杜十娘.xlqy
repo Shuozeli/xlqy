@@ -1,0 +1,20 @@
+// Migrated from task\主线任务\杜十娘.txt
+#[source(path = "Usr/GameServer/Task/主线任务/杜十娘.txt", sha256 = "15c76be92a0eddf4c19df97a87ef61c0a7ab686e5105aeb898cc01699ea9dee9", bytes = 1922, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 17)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\主线任务\\杜十娘.txt" vpath "\\Task\\主线任务\\杜十娘.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 25) {
+        @4 return
+    } @5
+    @7 GetTeamNum($人数)
+    @8 if ($人数 != 2) {
+        @9 return
+    } @10
+    @12 GetSex($性别)
+    @13 GetTeamSex($队友性别)
+    @15 if_open ($性别 != 0)
+    @16 if_open ($队友性别 != 0)
+    @17 unsupported(token = "Talk", reason = "unregistered-command") @raw("Talk(\"Head\\天宫\\002.img\",\"杜十娘\",\"你的男伴呢？\")")
+}

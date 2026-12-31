@@ -1,0 +1,1091 @@
+// Migrated from task\活动\幽冥界再袭.txt
+#[source(path = "Usr/GameServer/Task/活动/幽冥界再袭.txt", sha256 = "f73f00c09e2b7c62a0cb0bfc3ac6945fe919b3d05dabd365a9bbdd9f324fe74f", bytes = 24344, encoding = "utf-8-sig")]
+script server "task\\活动\\幽冥界再袭.txt" vpath "\\Task\\活动\\幽冥界再袭.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($幽冥界再袭)
+        @3 GetTaskLog($幽冥界再袭)
+        @4 GetClassLevel($Cl)
+        @5 if ($Cl != 3) {
+            @6 if ($幽冥界再袭 < 51) {
+                @7 SendMsgToSpc("请您三次飞升后再来参加本活动")
+                @8 return
+            } @9
+        } @10
+        @12 if ($幽冥界再袭 == 0) {
+            @13 GetNpcNum("地仙", $sz)
+            @14 if ($sz < 1) {
+                @15 return
+            } @16
+            @17 DayOfWeek($D)
+            @18 if ($D == 3) {
+                @19 GetTaskValue("Day", "循环", $tmp)
+                @20 if ($tmp < 1) {
+                    @21 SetItemDate(1)
+                    @22 GiveItem("侠客令", 1, 1)
+                    @23 SetTaskLog($幽冥界再袭, 1)
+                    @24 AddTaskValue("Day", "循环", 1)
+                    @25 return
+                } @26
+            } @27
+            @28 GetItem("侠客令", 1, $bld)
+            @29 if ($bld >= 1) {
+                @30 SetTaskLog($幽冥界再袭, 1)
+                @31 return
+            } @32
+            @33 GetItem("仙侣结", 24, $xlj)
+            @34 if ($xlj < 24) {
+                @35 SendMsgToSpc("仙侣结数目不够。")
+                @36 return
+            } @37
+            @38 TakeItem("仙侣结", 24)
+            @39 SetItemDate(3)
+            @40 GiveItem("侠客令", 1)
+            @41 SetTaskLog($幽冥界再袭, 1)
+            @42 return
+        } @43
+        @44 GetItem("侠客令", 1, $bld)
+        @45 if ($bld < 1) {
+            @46 if ($幽冥界再袭 < 51) {
+                @47 SendMsgToSpc("您的物品栏内没有侠客令或者侠客令已过期")
+                @48 return
+            } @49
+        } @50
+        @51 if ($幽冥界再袭 == 1) {
+            @52 GetNpcNum("大愚先生", $sz)
+            @53 if ($sz < 1) {
+                @54 return
+            } @55
+            @56 SetKillNpc("幽冥蚂蚁", 0)
+            @57 SetKillNpc("幽冥狂牛", 0)
+            @58 SetTaskLog($幽冥界再袭, 2)
+            @59 return
+        } @60
+        @61 if ($幽冥界再袭 == 2) {
+            @62 GetNpcNum("大愚先生", $sz)
+            @63 if ($sz < 1) {
+                @64 return
+            } @65
+            @66 GetKillNum($幽冥蚂蚁)
+            @67 GetKillNum($幽冥狂牛)
+            @68 if ($幽冥蚂蚁 < 10) {
+                @69 SendMsgToSpc("幽冥蚂蚁尚未被消灭完")
+                @70 return
+            } @71
+            @72 if ($幽冥狂牛 < 10) {
+                @73 SendMsgToSpc("幽冥狂牛尚未被消灭完")
+                @74 return
+            } @75
+            @76 SetTaskLog($幽冥界再袭, 3)
+            @77 return
+        } @78
+        @79 if ($幽冥界再袭 == 3) {
+            @80 GetNpcNum("白铁匠", $sz)
+            @81 if ($sz < 1) {
+                @82 return
+            } @83
+            @84 Random($R, 4)
+            @85 if ($R == 1) {
+                @86 SetTaskLog($幽冥界再袭, 4)
+                @87 return
+            } @88
+            @89 if ($R == 2) {
+                @90 SetTaskLog($幽冥界再袭, 5)
+                @91 return
+            } @92
+            @93 if ($R == 3) {
+                @94 SetTaskLog($幽冥界再袭, 6)
+                @95 return
+            } @96
+            @97 if ($R == 4) {
+                @98 SetTaskLog($幽冥界再袭, 7)
+                @99 return
+            } @100
+            @101 return
+        } @102
+        @104 if ($幽冥界再袭 == 4) {
+            @105 GetNpcNum("白铁匠", $sz)
+            @106 if ($sz < 1) {
+                @107 return
+            } @108
+            @109 GetItem("水灵石", 1, $sls)
+            @110 if ($sls < 20) {
+                @111 SendMsgToSpc("水灵石数量不够")
+                @112 return
+            } @113
+            @114 GetItem("木灵石", 1, $mls)
+            @115 if ($mls < 20) {
+                @116 SendMsgToSpc("木灵石数量不够")
+                @117 return
+            } @118
+            @119 TakeItem("水灵石", 20)
+            @120 TakeItem("木灵石", 20)
+            @121 call A
+            @122 return
+        } @123
+        @124 if ($幽冥界再袭 == 5) {
+            @125 GetNpcNum("白铁匠", $sz)
+            @126 if ($sz < 1) {
+                @127 return
+            } @128
+            @129 GetItem("红宝石", 1, $hbs)
+            @130 if ($hbs < 20) {
+                @131 SendMsgToSpc("红宝石数量不够")
+                @132 return
+            } @133
+            @134 GetItem("木灵石", 1, $mls)
+            @135 if ($mls < 20) {
+                @136 SendMsgToSpc("木灵石数量不够")
+                @137 return
+            } @138
+            @139 TakeItem("红宝石", 20)
+            @140 TakeItem("木灵石", 20)
+            @141 call A
+            @142 return
+        } @143
+        @144 if ($幽冥界再袭 == 6) {
+            @145 GetNpcNum("白铁匠", $sz)
+            @146 if ($sz < 1) {
+                @147 return
+            } @148
+            @149 GetItem("红宝石", 1, $hbs)
+            @150 if ($hbs < 20) {
+                @151 SendMsgToSpc("红宝石数量不够")
+                @152 return
+            } @153
+            @154 GetItem("蓝宝石", 1, $lbs)
+            @155 if ($lbs < 20) {
+                @156 SendMsgToSpc("蓝宝石数量不够")
+                @157 return
+            } @158
+            @159 TakeItem("红宝石", 20)
+            @160 TakeItem("蓝宝石", 20)
+            @161 call A
+            @162 return
+        } @163
+        @164 if ($幽冥界再袭 == 7) {
+            @165 GetNpcNum("白铁匠", $sz)
+            @166 if ($sz < 1) {
+                @167 return
+            } @168
+            @169 GetItem("蓝宝石", 1, $lbs)
+            @170 if ($lbs < 20) {
+                @171 SendMsgToSpc("蓝宝石数量不够")
+                @172 return
+            } @173
+            @174 GetItem("银沙矿", 1, $ysk)
+            @175 if ($ysk < 20) {
+                @176 SendMsgToSpc("银沙矿数量不够")
+                @177 return
+            } @178
+            @179 TakeItem("银沙矿", 20)
+            @180 TakeItem("蓝宝石", 20)
+            @181 call A
+            @182 return
+        } @183
+        @185 if ($幽冥界再袭 == 8) {
+            @186 GetNpcNum("白铁匠", $sz)
+            @187 if ($sz < 1) {
+                @188 return
+            } @189
+            @190 GetKillNum($雉鸡怪)
+            @191 if ($雉鸡怪 < 10) {
+                @192 SendMsgToSpc("雉鸡怪杀死数量不够")
+                @193 return
+            } @194
+            @195 DelKillNpc("稚鸡怪")
+            @196 GiveItem("通灵宝剑", 1)
+            @197 SetTaskLog($幽冥界再袭, 12)
+            @198 return
+        } @199
+        @200 if ($幽冥界再袭 == 9) {
+            @201 GetNpcNum("白铁匠", $sz)
+            @202 if ($sz < 1) {
+                @203 return
+            } @204
+            @205 GetKillNum($黑鹰)
+            @206 if ($黑鹰 < 10) {
+                @207 SendMsgToSpc("稚鸡怪杀死数量不够")
+                @208 return
+            } @209
+            @210 DelKillNpc("黑鹰")
+            @211 GiveItem("通灵宝剑", 1)
+            @212 SetTaskLog($幽冥界再袭, 12)
+            @213 return
+        } @214
+        @215 if ($幽冥界再袭 == 10) {
+            @216 GetNpcNum("白铁匠", $sz)
+            @217 if ($sz < 1) {
+                @218 return
+            } @219
+            @220 GetKillNum($白虎)
+            @221 if ($白虎 < 10) {
+                @222 SendMsgToSpc("稚鸡怪杀死数量不够")
+                @223 return
+            } @224
+            @225 DelKillNpc("白虎")
+            @226 GiveItem("通灵宝剑", 1)
+            @227 SetTaskLog($幽冥界再袭, 12)
+            @228 return
+        } @229
+        @230 if ($幽冥界再袭 == 11) {
+            @231 GetNpcNum("白铁匠", $sz)
+            @232 if ($sz < 1) {
+                @233 return
+            } @234
+            @235 GetKillNum($雪熊)
+            @236 if ($雪熊 < 10) {
+                @237 SendMsgToSpc("稚鸡怪杀死数量不够")
+                @238 return
+            } @239
+            @240 DelKillNpc("雪熊")
+            @241 GiveItem("通灵宝剑", 1)
+            @242 SetTaskLog($幽冥界再袭, 12)
+            @243 return
+        } @244
+        @245 if ($幽冥界再袭 == 12) {
+            @246 GetNpcNum("符纸商人", $sz)
+            @247 if ($sz < 1) {
+                @248 return
+            } @249
+            @250 GetItem("通灵宝剑", 1, $tlbj)
+            @251 if ($tlbj < 1) {
+                @252 SendMsgToSpc("缺少通灵宝剑")
+                @253 return
+            } @254
+            @255 SetTaskLog($幽冥界再袭, 13)
+            @256 return
+        } @257
+        @259 if ($幽冥界再袭 == 13) {
+            @260 GetNpcNum("慧海禅师", $sz)
+            @261 if ($sz < 1) {
+                @262 return
+            } @263
+            @264 SetTaskLog($幽冥界再袭, 14)
+            @265 return
+        } @266
+        @268 if ($幽冥界再袭 == 14) {
+            @269 GetNpcNum("慧海禅师", $sz)
+            @270 if ($sz < 1) {
+                @271 return
+            } @272
+            @273 GetItem("念珠", 10, $nz)
+            @274 if ($nz < 10) {
+                @275 SendMsgToSpc("念珠数量不够")
+                @276 return
+            } @277
+            @278 TakeItem("念珠", 10)
+            @279 Random($R, 4)
+            @280 if ($R == 1) {
+                @281 SetTaskLog($幽冥界再袭, 15)
+                @282 return
+            } @283
+            @284 if ($R == 2) {
+                @285 SetTaskLog($幽冥界再袭, 16)
+                @286 return
+            } @287
+            @288 if ($R == 3) {
+                @289 SetTaskLog($幽冥界再袭, 17)
+                @290 return
+            } @291
+            @292 if ($R == 4) {
+                @293 SetTaskLog($幽冥界再袭, 18)
+                @294 return
+            } @295
+            @296 return
+        } @297
+        @299 if ($幽冥界再袭 == 15) {
+            @300 GetNpcNum("慧海禅师", $sz)
+            @301 if ($sz < 1) {
+                @302 return
+            } @303
+            @304 GetItem("蛟筋", 1, $jj)
+            @305 if ($jj < 1) {
+                @306 SendMsgToSpc("蛟筋数量不够")
+                @307 return
+            } @308
+            @309 TakeItem("蛟筋", 1)
+            @310 GiveItem("神符图录", 1)
+            @311 SetTaskLog($幽冥界再袭, 19)
+            @312 return
+        } @313
+        @315 if ($幽冥界再袭 == 16) {
+            @316 GetNpcNum("慧海禅师", $sz)
+            @317 if ($sz < 1) {
+                @318 return
+            } @319
+            @320 GetItem("龙筋", 1, $lj)
+            @321 if ($lj < 1) {
+                @322 SendMsgToSpc("龙筋数量不够")
+                @323 return
+            } @324
+            @325 TakeItem("龙筋", 1)
+            @326 GiveItem("神符图录", 1)
+            @327 SetTaskLog($幽冥界再袭, 19)
+            @328 return
+        } @329
+        @331 if ($幽冥界再袭 == 17) {
+            @332 GetNpcNum("慧海禅师", $sz)
+            @333 if ($sz < 1) {
+                @334 return
+            } @335
+            @336 GetItem("豹筋", 1, $bj)
+            @337 if ($bj < 1) {
+                @338 SendMsgToSpc("豹筋数量不够")
+                @339 return
+            } @340
+            @341 TakeItem("豹筋", 1)
+            @342 GiveItem("神符图录", 1)
+            @343 SetTaskLog($幽冥界再袭, 19)
+            @344 return
+        } @345
+        @347 if ($幽冥界再袭 == 18) {
+            @348 GetNpcNum("慧海禅师", $sz)
+            @349 if ($sz < 1) {
+                @350 return
+            } @351
+            @352 GetItem("熊筋", 1, $xj)
+            @353 if ($xj < 1) {
+                @354 SendMsgToSpc("熊筋数量不够")
+                @355 return
+            } @356
+            @357 TakeItem("熊筋", 1)
+            @358 GiveItem("神符图录", 1)
+            @359 SetTaskLog($幽冥界再袭, 19)
+            @360 return
+        } @361
+        @363 if ($幽冥界再袭 == 19) {
+            @365 GetItem("神符图录", 1, $sftl)
+            @366 if ($sftl < 1) {
+                @367 SendMsgToSpc("缺少神符图录")
+                @368 return
+            } @369
+            @370 TakeItem("神符图录", 1)
+            @371 SetTaskLog($幽冥界再袭, 20)
+            @372 return
+        } @373
+        @375 if ($幽冥界再袭 == 20) {
+            @376 GetItem("无根水", 10, $wgs)
+            @377 if ($wgs < 10) {
+                @378 SendMsgToSpc("缺少无根水")
+                @379 return
+            } @380
+            @381 TakeItem("无根水", 10)
+            @382 GiveItem("金刚符纸", 10)
+            @383 SetTaskLog($幽冥界再袭, 21)
+            @384 return
+        } @385
+        @387 if ($幽冥界再袭 == 21) {
+            @388 GetNpcNum("杂货铺掌柜", $sz)
+            @389 if ($sz < 1) {
+                @390 return
+            } @391
+            @392 GetItem("通灵宝剑", 1, $tlbj)
+            @393 if ($tlbj < 1) {
+                @394 SendMsgToSpc("缺少通灵宝剑")
+                @395 return
+            } @396
+            @397 GetItem("金刚符纸", 10, $jgfz)
+            @398 if ($jgfz < 10) {
+                @399 SendMsgToSpc("缺少金刚符纸")
+                @400 return
+            } @401
+            @402 SetTaskLog($幽冥界再袭, 22)
+            @403 return
+        } @404
+        @407 if ($幽冥界再袭 == 22) {
+            @408 GetNpcNum("墨翟", $sz)
+            @409 if ($sz < 1) {
+                @410 return
+            } @411
+            @412 Random($R, 4)
+            @413 if ($R == 1) {
+                @414 SetTaskLog($幽冥界再袭, 23)
+                @415 return
+            } @416
+            @417 if ($R == 2) {
+                @418 SetTaskLog($幽冥界再袭, 24)
+                @419 return
+            } @420
+            @421 if ($R == 3) {
+                @422 SetTaskLog($幽冥界再袭, 25)
+                @423 return
+            } @424
+            @425 if ($R == 4) {
+                @426 SetTaskLog($幽冥界再袭, 26)
+                @427 return
+            } @428
+            @429 return
+        } @430
+        @432 if ($幽冥界再袭 == 23) {
+            @433 GetNpcNum("墨翟", $sz)
+            @434 if ($sz < 1) {
+                @435 return
+            } @436
+            @437 GetItem("千年柳木", 10, $qnlm)
+            @438 if ($qnlm < 10) {
+                @439 SendMsgToSpc("缺少千年柳木")
+                @440 return
+            } @441
+            @442 GetItem("蛟筋", 10, $jj)
+            @443 if ($jj < 10) {
+                @444 SendMsgToSpc("缺少蛟筋")
+                @445 return
+            } @446
+            @447 GetItem("金刚木", 10, $jgm)
+            @448 if ($jgm < 10) {
+                @449 SendMsgToSpc("缺少金刚木")
+                @450 return
+            } @451
+            @452 TakeItem("千年柳木", 10)
+            @453 TakeItem("蛟筋", 10)
+            @454 TakeItem("金刚木", 10)
+            @455 GiveItem("机关木人", 10)
+            @456 SetTaskLog($幽冥界再袭, 27)
+            @457 return
+        } @458
+        @460 if ($幽冥界再袭 == 24) {
+            @461 GetNpcNum("墨翟", $sz)
+            @462 if ($sz < 1) {
+                @463 return
+            } @464
+            @465 GetItem("千年柳木", 10, $qnlm)
+            @466 if ($qnlm < 10) {
+                @467 SendMsgToSpc("缺少千年柳木")
+                @468 return
+            } @469
+            @470 GetItem("蛟筋", 10, $jj)
+            @471 if ($jj < 10) {
+                @472 SendMsgToSpc("缺少蛟筋")
+                @473 return
+            } @474
+            @475 GetItem("降龙木", 10, $jgm)
+            @476 if ($jgm < 10) {
+                @477 SendMsgToSpc("缺少降龙木")
+                @478 return
+            } @479
+            @480 TakeItem("千年柳木", 10)
+            @481 TakeItem("蛟筋", 10)
+            @482 TakeItem("降龙木", 10)
+            @483 GiveItem("机关木人", 10)
+            @484 SetTaskLog($幽冥界再袭, 27)
+            @485 return
+        } @486
+        @488 if ($幽冥界再袭 == 25) {
+            @489 GetNpcNum("墨翟", $sz)
+            @490 if ($sz < 1) {
+                @491 return
+            } @492
+            @493 GetItem("千年柳木", 10, $qnlm)
+            @494 if ($qnlm < 10) {
+                @495 SendMsgToSpc("缺少千年柳木")
+                @496 return
+            } @497
+            @498 GetItem("蛟筋", 10, $jj)
+            @499 if ($jj < 10) {
+                @500 SendMsgToSpc("缺少蛟筋")
+                @501 return
+            } @502
+            @503 GetItem("沉香木", 10, $jgm)
+            @504 if ($jgm < 10) {
+                @505 SendMsgToSpc("缺少沉香木")
+                @506 return
+            } @507
+            @508 TakeItem("千年柳木", 10)
+            @509 TakeItem("蛟筋", 10)
+            @510 TakeItem("沉香木", 10)
+            @511 GiveItem("机关木人", 10)
+            @512 SetTaskLog($幽冥界再袭, 27)
+            @513 return
+        } @514
+        @516 if ($幽冥界再袭 == 26) {
+            @517 GetNpcNum("墨翟", $sz)
+            @518 if ($sz < 1) {
+                @519 return
+            } @520
+            @521 GetItem("千年柳木", 10, $qnlm)
+            @522 if ($qnlm < 10) {
+                @523 SendMsgToSpc("缺少千年柳木")
+                @524 return
+            } @525
+            @526 GetItem("蛟筋", 10, $jj)
+            @527 if ($jj < 10) {
+                @528 SendMsgToSpc("缺少蛟筋")
+                @529 return
+            } @530
+            @531 GetItem("紫檀木", 10, $jgm)
+            @532 if ($jgm < 10) {
+                @533 SendMsgToSpc("缺少紫檀木")
+                @534 return
+            } @535
+            @536 TakeItem("千年柳木", 10)
+            @537 TakeItem("蛟筋", 10)
+            @538 TakeItem("紫檀木", 10)
+            @539 GiveItem("机关木人", 10)
+            @540 SetTaskLog($幽冥界再袭, 27)
+            @541 return
+        } @542
+        @544 if ($幽冥界再袭 == 27) {
+            @545 GetNpcNum("大愚先生", $sz)
+            @546 if ($sz < 1) {
+                @547 return
+            } @548
+            @549 GetItem("机关木人", 10, $jgmr)
+            @550 if ($jgmr < 10) {
+                @551 SendMsgToSpc("机关木人还没有找够")
+                @552 return
+            } @553
+            @554 GetItem("金刚符纸", 10, $jgfz)
+            @555 if ($jgfz < 10) {
+                @556 SendMsgToSpc("金刚符纸还没有找够")
+                @557 return
+            } @558
+            @559 GetItem("通灵宝剑", 1, $tlbj)
+            @560 if ($tlbj < 1) {
+                @561 SendMsgToSpc("通灵宝剑还没有找够")
+                @562 return
+            } @563
+            @564 TakeItem("机关木人", 10)
+            @565 TakeItem("金刚符纸", 10)
+            @566 TakeItem("通灵宝剑", 1)
+            @567 GiveItem("大愚的信", 1)
+            @568 SetTaskLog($幽冥界再袭, 28)
+            @569 return
+        } @570
+        @573 if ($幽冥界再袭 == 28) {
+            @574 GetNpcNum("多智老人", $sz)
+            @575 if ($sz < 1) {
+                @576 return
+            } @577
+            @578 GetItem("大愚的信", 1, $dydx)
+            @579 if ($dydx < 1) {
+                @580 SendMsgToSpc("缺少大愚的信")
+                @581 return
+            } @582
+            @583 TakeItem("大愚的信", 1)
+            @584 Random($R, 4)
+            @585 if ($R == 1) {
+                @586 SetTaskLog($幽冥界再袭, 29)
+                @587 return
+            } @588
+            @589 if ($R == 2) {
+                @590 SetTaskLog($幽冥界再袭, 30)
+                @591 return
+            } @592
+            @593 if ($R == 3) {
+                @594 SetTaskLog($幽冥界再袭, 31)
+                @595 return
+            } @596
+            @597 if ($R == 4) {
+                @598 SetTaskLog($幽冥界再袭, 32)
+                @599 return
+            } @600
+            @601 return
+        } @602
+        @604 if ($幽冥界再袭 == 29) {
+            @605 GetNpcNum("多智老人", $sz)
+            @606 if ($sz < 1) {
+                @607 return
+            } @608
+            @609 GetItem("乌蔹莓", 20, $wjm)
+            @610 if ($wjm < 20) {
+                @611 SendMsgToSpc("缺少乌蔹莓")
+                @612 return
+            } @613
+            @614 GetItem("芍药", 20, $sy)
+            @615 if ($sy < 20) {
+                @616 SendMsgToSpc("缺少芍药")
+                @617 return
+            } @618
+            @619 TakeItem("乌蔹莓", 20)
+            @620 TakeItem("芍药", 20)
+            @621 SetTaskLog($幽冥界再袭, 33)
+            @622 SetKillNpc("土匪", 0)
+            @623 SetKillNpc("衡山匪王", 0)
+            @624 return
+        } @625
+        @627 if ($幽冥界再袭 == 30) {
+            @628 GetNpcNum("多智老人", $sz)
+            @629 if ($sz < 1) {
+                @630 return
+            } @631
+            @632 GetItem("乌蔹莓", 20, $wjm)
+            @633 if ($wjm < 20) {
+                @634 SendMsgToSpc("缺少乌蔹莓")
+                @635 return
+            } @636
+            @637 GetItem("薄荷", 20, $bh)
+            @638 if ($bh < 20) {
+                @639 SendMsgToSpc("缺少薄荷")
+                @640 return
+            } @641
+            @642 TakeItem("乌蔹莓", 20)
+            @643 TakeItem("薄荷", 20)
+            @644 SetTaskLog($幽冥界再袭, 33)
+            @645 SetKillNpc("土匪", 0)
+            @646 SetKillNpc("衡山匪王", 0)
+            @647 return
+        } @648
+        @650 if ($幽冥界再袭 == 31) {
+            @651 GetNpcNum("多智老人", $sz)
+            @652 if ($sz < 1) {
+                @653 return
+            } @654
+            @655 GetItem("薄荷", 20, $bh)
+            @656 if ($bh < 20) {
+                @657 SendMsgToSpc("缺少薄荷")
+                @658 return
+            } @659
+            @660 GetItem("狼牙草", 20, $lyc)
+            @661 if ($lyc < 20) {
+                @662 SendMsgToSpc("缺少狼牙草")
+                @663 return
+            } @664
+            @665 TakeItem("薄荷", 20)
+            @666 TakeItem("狼牙草", 20)
+            @667 SetTaskLog($幽冥界再袭, 33)
+            @668 SetKillNpc("土匪", 0)
+            @669 SetKillNpc("衡山匪王", 0)
+            @670 return
+        } @671
+        @673 if ($幽冥界再袭 == 32) {
+            @674 GetNpcNum("多智老人", $sz)
+            @675 if ($sz < 1) {
+                @676 return
+            } @677
+            @678 GetItem("狼牙草", 20, $lyc)
+            @679 if ($lyc < 20) {
+                @680 SendMsgToSpc("缺少狼牙草")
+                @681 return
+            } @682
+            @683 GetItem("芍药", 20, $sy)
+            @684 if ($sy < 20) {
+                @685 SendMsgToSpc("缺少芍药")
+                @686 return
+            } @687
+            @688 TakeItem("狼牙草", 20)
+            @689 TakeItem("芍药", 20)
+            @690 SetTaskLog($幽冥界再袭, 33)
+            @691 SetKillNpc("土匪", 0)
+            @692 SetKillNpc("衡山匪王", 0)
+            @693 return
+        } @694
+        @696 if ($幽冥界再袭 == 33) {
+            @697 GetNpcNum("多智老人", $sz)
+            @698 if ($sz < 1) {
+                @699 return
+            } @700
+            @701 GetKillNum($衡山匪王)
+            @702 if ($衡山匪王 < 1) {
+                @703 SendMsgToSpc("还有衡山匪王")
+                @704 return
+            } @705
+            @706 GetKillNum($土匪)
+            @707 if ($土匪 < 10) {
+                @708 SendMsgToSpc("还有土匪")
+                @709 return
+            } @710
+            @711 SetTaskLog($幽冥界再袭, 34)
+            @712 DelKillNpc("土匪")
+            @713 DelKillNpc("衡山匪王")
+            @714 return
+        } @715
+        @717 if ($幽冥界再袭 == 34) {
+            @718 GetNpcNum("大愚先生", $sz)
+            @719 if ($sz < 1) {
+                @720 return
+            } @721
+            @722 SetItemDate(3)
+            @723 GiveItem("召集令", 5)
+            @724 SetTaskLog($幽冥界再袭, 35)
+            @725 return
+        } @726
+        @729 if ($幽冥界再袭 == 35) {
+            @730 GetNpcNum("鲁班", $sz)
+            @731 if ($sz < 1) {
+                @732 return
+            } @733
+            @734 Random($R, 4)
+            @735 if ($R == 1) {
+                @736 SetTaskLog($幽冥界再袭, 36)
+                @737 return
+            } @738
+            @739 if ($R == 2) {
+                @740 SetTaskLog($幽冥界再袭, 37)
+                @741 return
+            } @742
+            @743 if ($R == 3) {
+                @744 SetTaskLog($幽冥界再袭, 38)
+                @745 return
+            } @746
+            @747 if ($R == 4) {
+                @748 SetTaskLog($幽冥界再袭, 39)
+                @749 return
+            } @750
+            @751 return
+        } @752
+        @754 if ($幽冥界再袭 == 36) {
+            @755 GetNpcNum("鲁班", $sz)
+            @756 if ($sz < 1) {
+                @757 return
+            } @758
+            @759 GetItem("蛇胆酒", 5, $sdj)
+            @760 if ($sdj < 5) {
+                @761 SendMsgToSpc("蛇胆酒呢？")
+                @762 return
+            } @763
+            @764 TakeItem("蛇胆酒", 5)
+            @765 SetTaskLog($幽冥界再袭, 40)
+            @766 return
+        } @767
+        @769 if ($幽冥界再袭 == 37) {
+            @770 GetNpcNum("鲁班", $sz)
+            @771 if ($sz < 1) {
+                @772 return
+            } @773
+            @774 GetItem("神龙酒", 5, $slj)
+            @775 if ($slj < 5) {
+                @776 SendMsgToSpc("神龙酒呢？")
+                @777 return
+            } @778
+            @779 TakeItem("神龙酒", 5)
+            @780 SetTaskLog($幽冥界再袭, 40)
+            @781 return
+        } @782
+        @784 if ($幽冥界再袭 == 38) {
+            @785 GetNpcNum("鲁班", $sz)
+            @786 if ($sz < 1) {
+                @787 return
+            } @788
+            @789 GetItem("灵参酒", 5, $lcj)
+            @790 if ($lcj < 5) {
+                @791 SendMsgToSpc("灵参酒呢？")
+                @792 return
+            } @793
+            @794 TakeItem("灵参酒", 5)
+            @795 SetTaskLog($幽冥界再袭, 40)
+            @796 return
+        } @797
+        @799 if ($幽冥界再袭 == 39) {
+            @800 GetNpcNum("鲁班", $sz)
+            @801 if ($sz < 1) {
+                @802 return
+            } @803
+            @804 GetItem("灵峰酒", 5, $lfj)
+            @805 if ($lfj < 5) {
+                @806 SendMsgToSpc("灵峰酒呢？")
+                @807 return
+            } @808
+            @809 TakeItem("灵峰酒", 5)
+            @810 SetTaskLog($幽冥界再袭, 40)
+            @811 return
+        } @812
+        @814 if ($幽冥界再袭 == 40) {
+            @815 GetNpcNum("大愚先生", $sz)
+            @816 if ($sz < 1) {
+                @817 return
+            } @818
+            @819 TakeItem("侠客令", 1)
+            @820 DeleTaskLog($幽冥界再袭)
+            @821 Random($R, 6)
+            @822 if ($R == 2) {
+                @823 call C
+            } @824
+            @825 call D
+            @826 return
+        } @827
+        @830 if ($幽冥界再袭 == 51) {
+            @831 GetNpcNum("大愚先生", $sz)
+            @832 if ($sz < 1) {
+                @833 return
+            } @834
+            @835 GetItem("金原石核心", 1, $jhx)
+            @836 if ($jhx < 1) {
+                @837 SendMsgToSpc("缺少金原石核心")
+                @838 return
+            } @839
+            @840 GetItem("金原石碎片", 1, $jsp)
+            @841 if ($jsp < 1) {
+                @842 SendMsgToSpc("缺少金原石碎片")
+                @843 return
+            } @844
+            @845 TakeItem("金原石碎片", 1)
+            @846 TakeItem("金原石核心", 1)
+            @847 AddExp(50000)
+            @848 AddNumen(20)
+            @849 DeleTaskLog($幽冥界再袭)
+            @850 return
+        } @851
+        @852 if ($幽冥界再袭 == 52) {
+            @853 GetNpcNum("大愚先生", $sz)
+            @854 if ($sz < 1) {
+                @855 return
+            } @856
+            @857 GetItem("木原石核心", 1, $mhx)
+            @858 if ($mhx < 1) {
+                @859 SendMsgToSpc("缺少木原石核心")
+                @860 return
+            } @861
+            @862 GetItem("木原石碎片", 1, $msp)
+            @863 if ($msp < 1) {
+                @864 SendMsgToSpc("缺少木原石碎片")
+                @865 return
+            } @866
+            @867 TakeItem("木原石碎片", 1)
+            @868 TakeItem("木原石核心", 1)
+            @869 AddExp(50000)
+            @870 AddNumen(20)
+            @871 DeleTaskLog($幽冥界再袭)
+            @872 return
+        } @873
+        @874 if ($幽冥界再袭 == 53) {
+            @875 GetNpcNum("大愚先生", $sz)
+            @876 if ($sz < 1) {
+                @877 return
+            } @878
+            @879 GetItem("水原石核心", 1, $shx)
+            @880 if ($shx < 1) {
+                @881 SendMsgToSpc("缺少水原石核心")
+                @882 return
+            } @883
+            @884 GetItem("水原石碎片", 1, $ssp)
+            @885 if ($ssp < 1) {
+                @886 SendMsgToSpc("缺少水原石碎片")
+                @887 return
+            } @888
+            @889 TakeItem("水原石碎片", 1)
+            @890 TakeItem("水原石核心", 1)
+            @891 AddExp(50000)
+            @892 AddNumen(20)
+            @893 DeleTaskLog($幽冥界再袭)
+            @894 return
+        } @895
+        @896 if ($幽冥界再袭 == 54) {
+            @897 GetNpcNum("大愚先生", $sz)
+            @898 if ($sz < 1) {
+                @899 return
+            } @900
+            @901 GetItem("火原石核心", 1, $hhx)
+            @902 if ($hhx < 1) {
+                @903 SendMsgToSpc("缺少火原石核心")
+                @904 return
+            } @905
+            @906 GetItem("火原石碎片", 1, $hsp)
+            @907 if ($hsp < 1) {
+                @908 SendMsgToSpc("缺少火原石碎片")
+                @909 return
+            } @910
+            @911 TakeItem("火原石碎片", 1)
+            @912 TakeItem("火原石核心", 1)
+            @913 AddExp(50000)
+            @914 AddNumen(20)
+            @915 DeleTaskLog($幽冥界再袭)
+            @916 return
+        } @917
+        @918 if ($幽冥界再袭 == 55) {
+            @919 GetNpcNum("大愚先生", $sz)
+            @920 if ($sz < 1) {
+                @921 return
+            } @922
+            @923 GetItem("土原石核心", 1, $thx)
+            @924 if ($thx < 1) {
+                @925 SendMsgToSpc("缺少土原石核心")
+                @926 return
+            } @927
+            @928 GetItem("土原石碎片", 1, $tsp)
+            @929 if ($tsp < 1) {
+                @930 SendMsgToSpc("缺少土原石碎片")
+                @931 return
+            } @932
+            @933 TakeItem("土原石碎片", 1)
+            @934 TakeItem("土原石核心", 1)
+            @935 AddExp(50000)
+            @936 AddNumen(20)
+            @937 DeleTaskLog($幽冥界再袭)
+            @938 return
+        } @939
+    } @940
+    @944 proc A {
+        @945 Random($R, 4)
+        @946 if ($R == 1) {
+            @947 SetKillNpc("雉鸡怪", 0)
+            @948 SetTaskLog($幽冥界再袭, 8)
+            @949 return
+        } @950
+        @951 if ($R == 2) {
+            @952 SetKillNpc("黑鹰", 0)
+            @953 SetTaskLog($幽冥界再袭, 9)
+            @954 return
+        } @955
+        @956 if ($R == 3) {
+            @957 SetKillNpc("白虎", 0)
+            @958 SetTaskLog($幽冥界再袭, 10)
+            @959 return
+        } @960
+        @961 if ($R == 4) {
+            @962 SetKillNpc("雪熊", 0)
+            @963 SetTaskLog($幽冥界再袭, 11)
+            @964 return
+        } @965
+    } @966
+    @969 proc C {
+        @970 Random($R, 3)
+        @972 if ($R == 1) {
+            @973 Random($A, 3)
+            @974 if ($A == 1) {
+                @975 AddMapNpcPos("天目山", "幽冥界之鬼", 23573, 5601)
+                @976 AddMapNpcPos("天目山", "幽冥界之鬼", 23330, 5279)
+                @977 AddMapNpcPos("天目山", "幽冥界之鬼", 23362, 5516)
+                @978 AddMapNpcPos("天目山", "幽冥界之鬼", 23016, 5381)
+                @979 AddMapNpcPos("天目山", "幽冥界之鬼", 23230, 5141)
+                @980 AddMapNpcPos("天目山", "幽冥界之鬼", 23194, 5914)
+                @981 AddMapNpcPos("天目山", "幽冥界之鬼", 22685, 5734)
+                @982 AddMapNpcPos("天目山", "幽冥界之鬼", 22740, 5375)
+                @983 AddMapNpcPos("天目山", "幽冥界之鬼", 22850, 5893)
+                @984 AddMapNpcPos("天目山", "幽冥界之鬼", 23093, 6155)
+                @985 SendMsgToWorld("天目山『184，87』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @986 return
+            } @987
+            @988 if ($A == 2) {
+                @989 AddMapNpcPos("天目山", "幽冥界之鬼", 1806, 1206)
+                @990 AddMapNpcPos("天目山", "幽冥界之鬼", 2296, 1384)
+                @991 AddMapNpcPos("天目山", "幽冥界之鬼", 1747, 1448)
+                @992 AddMapNpcPos("天目山", "幽冥界之鬼", 2256, 1478)
+                @993 AddMapNpcPos("天目山", "幽冥界之鬼", 2376, 1359)
+                @994 AddMapNpcPos("天目山", "幽冥界之鬼", 2321, 1767)
+                @995 AddMapNpcPos("天目山", "幽冥界之鬼", 1507, 1468)
+                @996 AddMapNpcPos("天目山", "幽冥界之鬼", 2192, 1847)
+                @997 AddMapNpcPos("天目山", "幽冥界之鬼", 2615, 1579)
+                @998 AddMapNpcPos("天目山", "幽冥界之鬼", 2278, 1549)
+                @999 SendMsgToWorld("天目山『17，18』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @1000 return
+            } @1001
+            @1002 if ($A == 3) {
+                @1003 AddMapNpcPos("天目山", "幽冥界之鬼", 9625, 7144)
+                @1004 AddMapNpcPos("天目山", "幽冥界之鬼", 9326, 6880)
+                @1005 AddMapNpcPos("天目山", "幽冥界之鬼", 9429, 7267)
+                @1006 AddMapNpcPos("天目山", "幽冥界之鬼", 10006, 7286)
+                @1007 AddMapNpcPos("天目山", "幽冥界之鬼", 9194, 6992)
+                @1008 AddMapNpcPos("天目山", "幽冥界之鬼", 10104, 7024)
+                @1009 AddMapNpcPos("天目山", "幽冥界之鬼", 9155, 6643)
+                @1010 AddMapNpcPos("天目山", "幽冥界之鬼", 9315, 7469)
+                @1011 AddMapNpcPos("天目山", "幽冥界之鬼", 10838, 7523)
+                @1012 AddMapNpcPos("天目山", "幽冥界之鬼", 10066, 6407)
+                @1013 SendMsgToWorld("天目山『75，112』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @1014 return
+            } @1015
+            @1016 return
+        } @1017
+        @1018 if ($R == 2) {
+            @1019 Random($A, 3)
+            @1020 if ($A == 1) {
+                @1021 AddMapNpcPos("武夷山", "幽冥界之鬼", 2536, 14232)
+                @1022 AddMapNpcPos("武夷山", "幽冥界之鬼", 2193, 14140)
+                @1023 AddMapNpcPos("武夷山", "幽冥界之鬼", 2674, 14319)
+                @1024 AddMapNpcPos("武夷山", "幽冥界之鬼", 2811, 14040)
+                @1025 AddMapNpcPos("武夷山", "幽冥界之鬼", 2325, 14308)
+                @1026 AddMapNpcPos("武夷山", "幽冥界之鬼", 2826, 14321)
+                @1027 AddMapNpcPos("武夷山", "幽冥界之鬼", 2382, 13881)
+                @1028 AddMapNpcPos("武夷山", "幽冥界之鬼", 2236, 13932)
+                @1029 AddMapNpcPos("武夷山", "幽冥界之鬼", 2047, 13890)
+                @1030 AddMapNpcPos("武夷山", "幽冥界之鬼", 2080, 14280)
+                @1031 SendMsgToWorld("武夷山『20，222』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @1032 return
+            } @1033
+            @1034 if ($A == 2) {
+                @1035 AddMapNpcPos("武夷山", "幽冥界之鬼", 9625, 2293)
+                @1036 AddMapNpcPos("武夷山", "幽冥界之鬼", 9304, 2216)
+                @1037 AddMapNpcPos("武夷山", "幽冥界之鬼", 9618, 1999)
+                @1038 AddMapNpcPos("武夷山", "幽冥界之鬼", 9656, 2409)
+                @1039 AddMapNpcPos("武夷山", "幽冥界之鬼", 9983, 2201)
+                @1040 AddMapNpcPos("武夷山", "幽冥界之鬼", 9941, 2437)
+                @1041 AddMapNpcPos("武夷山", "幽冥界之鬼", 9352, 2507)
+                @1042 AddMapNpcPos("武夷山", "幽冥界之鬼", 10143, 2158)
+                @1043 AddMapNpcPos("武夷山", "幽冥界之鬼", 10172, 2592)
+                @1044 AddMapNpcPos("武夷山", "幽冥界之鬼", 9204, 2589)
+                @1045 SendMsgToWorld("武夷山『75，36』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @1046 return
+            } @1047
+            @1048 if ($A == 3) {
+                @1049 AddMapNpcPos("武夷山", "幽冥界之鬼", 12716, 16216)
+                @1050 AddMapNpcPos("武夷山", "幽冥界之鬼", 12394, 16240)
+                @1051 AddMapNpcPos("武夷山", "幽冥界之鬼", 13194, 16237)
+                @1052 AddMapNpcPos("武夷山", "幽冥界之鬼", 13140, 15989)
+                @1053 AddMapNpcPos("武夷山", "幽冥界之鬼", 12309, 15925)
+                @1054 AddMapNpcPos("武夷山", "幽冥界之鬼", 13111, 15936)
+                @1055 AddMapNpcPos("武夷山", "幽冥界之鬼", 12304, 16447)
+                @1056 AddMapNpcPos("武夷山", "幽冥界之鬼", 12991, 16509)
+                @1057 AddMapNpcPos("武夷山", "幽冥界之鬼", 12099, 16323)
+                @1058 AddMapNpcPos("武夷山", "幽冥界之鬼", 12063, 15932)
+                @1059 SendMsgToWorld("武夷山『99，253』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @1060 return
+            } @1061
+            @1062 return
+        } @1063
+        @1064 if ($R == 3) {
+            @1065 Random($A, 3)
+            @1066 if ($A == 1) {
+                @1067 AddMapNpcPos("太湖", "幽冥界之鬼", 5150, 4437)
+                @1068 AddMapNpcPos("太湖", "幽冥界之鬼", 4842, 4453)
+                @1069 AddMapNpcPos("太湖", "幽冥界之鬼", 5617, 4483)
+                @1070 AddMapNpcPos("太湖", "幽冥界之鬼", 5015, 4135)
+                @1071 AddMapNpcPos("太湖", "幽冥界之鬼", 5646, 4635)
+                @1072 AddMapNpcPos("太湖", "幽冥界之鬼", 4899, 4652)
+                @1073 AddMapNpcPos("太湖", "幽冥界之鬼", 4702, 4157)
+                @1074 AddMapNpcPos("太湖", "幽冥界之鬼", 5656, 4247)
+                @1075 AddMapNpcPos("太湖", "幽冥界之鬼", 4707, 4491)
+                @1076 AddMapNpcPos("太湖", "幽冥界之鬼", 5509, 4544)
+                @1077 SendMsgToWorld("太湖『40，69』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @1078 return
+            } @1079
+            @1080 if ($A == 2) {
+                @1081 AddMapNpcPos("太湖", "幽冥界之鬼", 10279, 499)
+                @1082 AddMapNpcPos("太湖", "幽冥界之鬼", 10017, 628)
+                @1083 AddMapNpcPos("太湖", "幽冥界之鬼", 10850, 867)
+                @1084 AddMapNpcPos("太湖", "幽冥界之鬼", 9992, 875)
+                @1085 AddMapNpcPos("太湖", "幽冥界之鬼", 10030, 354)
+                @1086 AddMapNpcPos("太湖", "幽冥界之鬼", 10854, 325)
+                @1087 AddMapNpcPos("太湖", "幽冥界之鬼", 9759, 617)
+                @1088 AddMapNpcPos("太湖", "幽冥界之鬼", 9565, 487)
+                @1089 AddMapNpcPos("太湖", "幽冥界之鬼", 10017, 776)
+                @1090 AddMapNpcPos("太湖", "幽冥界之鬼", 9915, 977)
+                @1091 SendMsgToWorld("太湖『80，7』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @1092 return
+            } @1093
+            @1094 if ($A == 3) {
+                @1095 AddMapNpcPos("太湖", "幽冥界之鬼", 14777, 17469)
+                @1096 AddMapNpcPos("太湖", "幽冥界之鬼", 14668, 17577)
+                @1097 AddMapNpcPos("太湖", "幽冥界之鬼", 15204, 17660)
+                @1098 AddMapNpcPos("太湖", "幽冥界之鬼", 15061, 17770)
+                @1099 AddMapNpcPos("太湖", "幽冥界之鬼", 14700, 16692)
+                @1100 AddMapNpcPos("太湖", "幽冥界之鬼", 14314, 17984)
+                @1101 AddMapNpcPos("太湖", "幽冥界之鬼", 15171, 18779)
+                @1102 AddMapNpcPos("太湖", "幽冥界之鬼", 15956, 18574)
+                @1103 AddMapNpcPos("太湖", "幽冥界之鬼", 13288, 17688)
+                @1104 AddMapNpcPos("太湖", "幽冥界之鬼", 14706, 18514)
+                @1105 SendMsgToWorld("太湖『115，272』附近出现了大量的幽冥界之鬼，大家快来消灭它们啊")
+                @1106 return
+            } @1107
+            @1108 return
+        } @1109
+    } @1110
+    @1113 proc D {
+        @1114 GetClassLevel($cl)
+        @1115 if ($cl == 3) {
+            @1117 CheckDate("2009-01-20", "2009-02-09", $T)
+            @1118 if ($T == 1) {
+                @1119 AddExp(1440000)
+                @1120 AddNumen(2400)
+                @1121 AddFame(1)
+                @1122 SendMsgToWorld("恭喜『%s』完成幽冥界再袭活动获得144万经验奖励2400元神及1点声望奖励")
+                @1123 MsgLog("活动奖励", "完成幽冥界再袭活动获得144万经验2400元神1点声望")
+                @1124 return
+            } @1125
+            @1126 AddExp(1200000)
+            @1127 AddNumen(2400)
+            @1128 AddFame(1)
+            @1129 SendMsgToWorld("恭喜『%s』完成幽冥界再袭活动获得120万经验奖励2400元神及1点声望奖励")
+            @1130 MsgLog("活动奖励", "完成幽冥界再袭活动获得120万经验2400元神1点声望")
+            @1131 return
+        } @1132
+    } @1133
+}

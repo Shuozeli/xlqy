@@ -1,0 +1,19 @@
+// Migrated from task\物品\羊皮卷拓本.txt
+#[source(path = "Usr/GameServer/Task/物品/羊皮卷拓本.txt", sha256 = "d8030fc2558a445a45de97bf50d729da44afa1932248eee459ec3c97e4ba5c0f", bytes = 204, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("羊皮卷拓本") id "task\\物品\\羊皮卷拓本.txt" vpath "\\Task\\物品\\羊皮卷拓本.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 UseItem(0)
+            @5 return
+        } @6
+        @7 GetTaskLog($引蛇出洞)
+        @8 if ($引蛇出洞 == 1) {
+            @9 run_script("\\Talk\\江陵府\\羊皮.txt", target = "talk\\江陵府\\羊皮.txt", resolution = "resolved")
+            @10 UseItem(0)
+            @11 return
+        } @12
+        @13 UseItem(0)
+    } @14
+}

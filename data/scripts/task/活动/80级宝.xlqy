@@ -1,0 +1,261 @@
+// Migrated from task\活动\80级宝.txt
+#[source(path = "Usr/GameServer/Task/活动/80级宝.txt", sha256 = "96a964477edd71ba0bed5667246fadb412d2912d2b65132276be506b5ac4981d", bytes = 6483, encoding = "utf-8-sig")]
+script server "task\\活动\\80级宝.txt" vpath "\\Task\\活动\\80级宝.txt" {
+    @1 proc Main {
+        @2 GetItemClass($cl)
+        @3 if ($cl != 2) {
+            @4 SendMsgToSpc("您合成栏中的物品不是宝器装备。")
+            @5 return
+        } @6
+        @7 GetCombItemNum($N)
+        @8 if ($N != 1) {
+            @9 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @10 UseItem(0)
+            @11 return
+        } @12
+        @13 GetItem("精致升级宝石", 15, $Sp)
+        @14 if ($Sp < 15) {
+            @15 SendMsgToSpc("精致升级宝石不足15个")
+            @16 return
+        } @17
+        @18 GetItemName($Name)
+        @19 CompString($Name, "腾龙游天刀", $Re)
+        @20 if ($Re == 0) {
+            @22 TakeItem("精致升级宝石", 15)
+            @23 SetItemName("龙斩宝刀")
+            @24 MsgLog("装备升级", "80宝提升武器")
+            @25 return
+        } @26
+        @27 CompString($Name, "仙凰魔舞刃", $Re)
+        @28 if ($Re == 0) {
+            @30 TakeItem("精致升级宝石", 15)
+            @31 SetItemName("紫霞玄天刀")
+            @32 MsgLog("装备升级", "80宝提升武器")
+            @33 return
+        } @34
+        @35 CompString($Name, "噬魂血魔杖", $Re)
+        @36 if ($Re == 0) {
+            @38 TakeItem("精致升级宝石", 15)
+            @39 SetItemName("灭世杖")
+            @40 MsgLog("装备升级", "80宝提升武器")
+            @41 return
+        } @42
+        @43 CompString($Name, "梦蝶血舞杖", $Re)
+        @44 if ($Re == 0) {
+            @46 TakeItem("精致升级宝石", 15)
+            @47 SetItemName("妖冥杖")
+            @48 MsgLog("装备升级", "80宝提升武器")
+            @49 return
+        } @50
+        @51 CompString($Name, "弑魔灭灵剑", $Re)
+        @52 if ($Re == 0) {
+            @54 TakeItem("精致升级宝石", 15)
+            @55 SetItemName("天煞魔剑")
+            @56 MsgLog("装备升级", "80宝提升武器")
+            @57 return
+        } @58
+        @59 CompString($Name, "炎蛇食妖剑", $Re)
+        @60 if ($Re == 0) {
+            @62 TakeItem("精致升级宝石", 15)
+            @63 SetItemName("琉光剑")
+            @64 MsgLog("装备升级", "80宝提升武器")
+            @65 return
+        } @66
+        @67 CompString($Name, "武曲神甲", $Re)
+        @68 if ($Re == 0) {
+            @70 TakeItem("精致升级宝石", 15)
+            @71 SetItemName("金丝龙纹甲")
+            @72 MsgLog("装备升级", "80宝提升衣服")
+            @73 return
+        } @74
+        @75 CompString($Name, "凤武圣甲", $Re)
+        @76 if ($Re == 0) {
+            @78 TakeItem("精致升级宝石", 15)
+            @79 SetItemName("九龙碧玉甲")
+            @80 MsgLog("装备升级", "80宝提升衣服")
+            @81 return
+        } @82
+        @83 CompString($Name, "公明华衣", $Re)
+        @84 if ($Re == 0) {
+            @86 TakeItem("精致升级宝石", 15)
+            @87 SetItemName("思冥法袍")
+            @88 MsgLog("装备升级", "80宝提升衣服")
+            @89 return
+        } @90
+        @91 CompString($Name, "凰翔法裙", $Re)
+        @92 if ($Re == 0) {
+            @94 TakeItem("精致升级宝石", 15)
+            @95 SetItemName("月灵法裙")
+            @96 MsgLog("装备升级", "80宝提升衣服")
+            @97 return
+        } @98
+        @99 CompString($Name, "紫绶仙衣", $Re)
+        @100 if ($Re == 0) {
+            @102 TakeItem("精致升级宝石", 15)
+            @103 SetItemName("通冥仙袍")
+            @104 MsgLog("装备升级", "80宝提升衣服")
+            @105 return
+        } @106
+        @107 CompString($Name, "玄仙道衣", $Re)
+        @108 if ($Re == 0) {
+            @110 TakeItem("精致升级宝石", 15)
+            @111 SetItemName("幻缈道衣")
+            @112 MsgLog("装备升级", "80宝提升衣服")
+            @113 return
+        } @114
+        @115 CompString($Name, "死士头盔", $Re)
+        @116 if ($Re == 0) {
+            @118 TakeItem("精致升级宝石", 15)
+            @119 SetItemName("天将头盔")
+            @120 MsgLog("装备升级", "80宝提升头盔")
+            @121 return
+        } @122
+        @123 CompString($Name, "神鸢冠", $Re)
+        @124 if ($Re == 0) {
+            @126 TakeItem("精致升级宝石", 15)
+            @127 SetItemName("凤舞冠")
+            @128 MsgLog("装备升级", "80宝提升头盔")
+            @129 return
+        } @130
+        @131 CompString($Name, "鬼泣魔冠", $Re)
+        @132 if ($Re == 0) {
+            @134 TakeItem("精致升级宝石", 15)
+            @135 SetItemName("日月冠")
+            @136 MsgLog("装备升级", "80宝提升头盔")
+            @137 return
+        } @138
+        @139 CompString($Name, "神女冠", $Re)
+        @140 if ($Re == 0) {
+            @142 TakeItem("精致升级宝石", 15)
+            @143 SetItemName("百花妖鸣钗")
+            @144 MsgLog("装备升级", "80宝提升头盔")
+            @145 return
+        } @146
+        @147 CompString($Name, "逆天道冠", $Re)
+        @148 if ($Re == 0) {
+            @150 TakeItem("精致升级宝石", 15)
+            @151 SetItemName("灵犀道冠")
+            @152 MsgLog("装备升级", "80宝提升头盔")
+            @153 return
+        } @154
+        @155 CompString($Name, "璇玑冠", $Re)
+        @156 if ($Re == 0) {
+            @158 TakeItem("精致升级宝石", 15)
+            @159 SetItemName("华光钗")
+            @160 MsgLog("装备升级", "80宝提升头盔")
+            @161 return
+        } @162
+        @163 CompString($Name, "福气东来", $Re)
+        @164 if ($Re == 0) {
+            @166 TakeItem("精致升级宝石", 15)
+            @167 SetItemName("天机一线")
+            @168 MsgLog("装备升级", "80宝提升饰品")
+            @169 return
+        } @170
+        @171 CompString($Name, "百花项链", $Re)
+        @172 if ($Re == 0) {
+            @174 TakeItem("精致升级宝石", 15)
+            @175 SetItemName("紫晶项链")
+            @176 MsgLog("装备升级", "80宝提升饰品")
+            @177 return
+        } @178
+        @179 CompString($Name, "魔鬼戒指", $Re)
+        @180 if ($Re == 0) {
+            @182 TakeItem("精致升级宝石", 15)
+            @183 SetItemName("天魔戒指")
+            @184 MsgLog("装备升级", "80宝提升戒指")
+            @185 return
+        } @186
+        @187 CompString($Name, "紫蓝钻戒", $Re)
+        @188 if ($Re == 0) {
+            @190 TakeItem("精致升级宝石", 15)
+            @191 SetItemName("忧郁魔戒")
+            @192 MsgLog("装备升级", "80宝提升戒指")
+            @193 return
+        } @194
+        @195 CompString($Name, "玄神护腕", $Re)
+        @196 if ($Re == 0) {
+            @198 TakeItem("精致升级宝石", 15)
+            @199 SetItemName("狂血护腕")
+            @200 MsgLog("装备升级", "80宝提升护腕")
+            @201 return
+        } @202
+        @203 CompString($Name, "莲玉手镯", $Re)
+        @204 if ($Re == 0) {
+            @206 TakeItem("精致升级宝石", 15)
+            @207 SetItemName("绯焰手镯")
+            @208 MsgLog("装备升级", "80宝提升护腕")
+            @209 return
+        } @210
+        @211 CompString($Name, "天魔护手", $Re)
+        @212 if ($Re == 0) {
+            @214 TakeItem("精致升级宝石", 15)
+            @215 SetItemName("雷鸣护手")
+            @216 MsgLog("装备升级", "80宝提升护腕")
+            @217 return
+        } @218
+        @219 CompString($Name, "星影手镯", $Re)
+        @220 if ($Re == 0) {
+            @222 TakeItem("精致升级宝石", 15)
+            @223 SetItemName("连环手镯")
+            @224 MsgLog("装备升级", "80宝提升护腕")
+            @225 return
+        } @226
+        @227 CompString($Name, "天机护腕", $Re)
+        @228 if ($Re == 0) {
+            @230 TakeItem("精致升级宝石", 15)
+            @231 SetItemName("滴水护腕")
+            @232 MsgLog("装备升级", "80宝提升护腕")
+            @233 return
+        } @234
+        @235 CompString($Name, "驱云手镯", $Re)
+        @236 if ($Re == 0) {
+            @238 TakeItem("精致升级宝石", 15)
+            @239 SetItemName("水影手镯")
+            @240 MsgLog("装备升级", "80宝提升护腕")
+            @241 return
+        } @242
+        @243 CompString($Name, "龙战靴", $Re)
+        @244 if ($Re == 0) {
+            @246 TakeItem("精致升级宝石", 15)
+            @247 SetItemName("云绕雾缭靴")
+            @248 MsgLog("装备升级", "80宝提升靴子")
+            @249 return
+        } @250
+        @251 CompString($Name, "霜华耀日靴", $Re)
+        @252 if ($Re == 0) {
+            @254 TakeItem("精致升级宝石", 15)
+            @255 SetItemName("罗刹逐梦靴")
+            @256 MsgLog("装备升级", "80宝提升靴子")
+            @257 return
+        } @258
+        @259 CompString($Name, "金玉神靴", $Re)
+        @260 if ($Re == 0) {
+            @262 TakeItem("精致升级宝石", 15)
+            @263 SetItemName("行天圣靴")
+            @264 MsgLog("装备升级", "80宝提升靴子")
+            @265 return
+        } @266
+        @267 CompString($Name, "秋水碧玉靴", $Re)
+        @268 if ($Re == 0) {
+            @270 TakeItem("精致升级宝石", 15)
+            @271 SetItemName("如意天翔靴")
+            @272 MsgLog("装备升级", "80宝提升靴子")
+            @273 return
+        } @274
+        @275 CompString($Name, "无常锁命靴", $Re)
+        @276 if ($Re == 0) {
+            @278 TakeItem("精致升级宝石", 15)
+            @279 SetItemName("乾坤靴")
+            @280 MsgLog("装备升级", "80宝提升靴子")
+            @281 return
+        } @282
+        @283 CompString($Name, "降魔圣靴", $Re)
+        @284 if ($Re == 0) {
+            @286 TakeItem("精致升级宝石", 15)
+            @287 SetItemName("蝉雨靴")
+            @288 MsgLog("装备升级", "80宝提升靴子")
+            @289 return
+        } @290
+    } @291
+}

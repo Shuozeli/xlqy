@@ -1,0 +1,1228 @@
+// Migrated from task\活动\观音托梦.txt
+#[source(path = "Usr/GameServer/Task/活动/观音托梦.txt", sha256 = "7fcbee6044f1a5720a6f99ffcd7e01195075f831d045dd3dfebf006dc0071829", bytes = 26213, encoding = "utf-8-sig")]
+script server "task\\活动\\观音托梦.txt" vpath "\\Task\\活动\\观音托梦.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week > 6) {
+            @5 CheckTime("9:00", "16:00", $zd)
+            @6 if ($zd == 1) {
+                @7 call mgcs
+                @8 return
+            } @9
+            @10 return
+        } @11
+        @12 SendMsgToSpc("活动未开始或已结束！")
+    } @13
+    @15 proc mgcs {
+        @17 GetTaskValue("Day", "观音托梦", $dn)
+        @18 if ($dn == 3) {
+            @19 SendMsgToSpc("本活动每天最多完成3次，您今天已经超过次数。")
+            @20 return
+        } @21
+        @23 GetTaskLog($观音托梦)
+        @24 GetTaskLog($五行变量)
+        @27 if ($观音托梦 == 60) {
+            @29 if ($五行变量 >= 240) {
+                @30 AddTaskValue("Day", "观音托梦", 1)
+                @31 DeleTaskLog($五行变量)
+                @32 DeleTaskLog($观音托梦)
+                @33 DelTaskLog($观音托梦)
+                @35 DelKillNpc($蝮蛇)
+                @36 DelKillNpc($水草)
+                @37 DelKillNpc($火岩精)
+                @38 DelKillNpc($蜜蜂)
+                @39 DelKillNpc($吸血蝙蝠)
+                @40 DelKillNpc($白狼)
+                @41 DelKillNpc($杀人蜂)
+                @42 DelKillNpc($多目狼蛛)
+                @43 DelKillNpc($蓝毒蛙)
+                @44 DelKillNpc($拾骨骷髅)
+                @45 DelKillNpc($石锤盗贼)
+                @46 DelKillNpc($田螺)
+                @48 if ($五行变量 == 240) {
+                    @49 GetClassLevel($cl)
+                    @50 if ($cl == 0) {
+                        @51 AddExp(250000)
+                        @52 AddNumen(500)
+                        @53 SendMsgToWorld("恭喜『%s』完成观音托梦活动获得25万经验奖励")
+                        @54 MsgLog("活动奖励", "完成观音托梦活动获得25万经验奖励")
+                    } @55
+                    @56 if ($cl == 1) {
+                        @57 AddExp(400000)
+                        @58 AddNumen(700)
+                        @59 SendMsgToWorld("恭喜『%s』完成观音托梦活动获得40万经验奖励")
+                        @60 MsgLog("活动奖励", "完成观音托梦活动获得40万经验奖励")
+                    } @61
+                    @62 if ($cl == 2) {
+                        @63 AddExp(700000)
+                        @64 AddNumen(1000)
+                        @65 SendMsgToWorld("恭喜『%s』完成观音托梦活动获得70万经验奖励")
+                        @66 MsgLog("活动奖励", "完成观音托梦活动获得70万经验奖励")
+                    } @67
+                    @68 if ($cl == 3) {
+                        @69 AddExp(1000000)
+                        @70 AddNumen(1500)
+                        @71 SendMsgToWorld("恭喜『%s』完成观音托梦活动获得100万经验奖励")
+                        @72 MsgLog("活动奖励", "完成观音托梦活动获得100万经验奖励")
+                    } @73
+                    @74 if ($cl >= 4) {
+                        @75 AddExp(1300000)
+                        @76 AddNumen(2000)
+                        @77 SendMsgToWorld("恭喜『%s』完成观音托梦活动获得130万经验奖励")
+                        @78 MsgLog("活动奖励", "完成观音托梦活动获得130万经验奖励")
+                    } @79
+                    @80 return
+                } @81
+                @82 if ($五行变量 == 241) {
+                    @83 GetClassLevel($cl)
+                    @84 if ($cl == 0) {
+                        @85 AddExp(500000)
+                        @86 AddNumen(1000)
+                        @87 call bs
+                        @88 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得50万经验奖励")
+                        @89 MsgLog("活动奖励", "完成观音托梦活动获得50万经验奖励")
+                    } @90
+                    @91 if ($cl == 1) {
+                        @92 AddExp(800000)
+                        @93 AddNumen(1400)
+                        @94 call bs
+                        @95 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得80万经验奖励")
+                        @96 MsgLog("活动奖励", "完成观音托梦活动获得80万经验奖励")
+                    } @97
+                    @98 if ($cl == 2) {
+                        @99 AddExp(1400000)
+                        @100 AddNumen(2000)
+                        @101 call bs
+                        @102 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得140万经验奖励")
+                        @103 MsgLog("活动奖励", "完成观音托梦活动获得140万经验奖励")
+                    } @104
+                    @105 if ($cl == 3) {
+                        @106 AddExp(2000000)
+                        @107 AddNumen(3000)
+                        @108 call bs
+                        @109 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得200万经验奖励")
+                        @110 MsgLog("活动奖励", "完成观音托梦活动获得200万经验奖励")
+                    } @111
+                    @112 if ($cl >= 4) {
+                        @113 AddExp(2300000)
+                        @114 AddNumen(3500)
+                        @115 call bs
+                        @116 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得230万经验奖励")
+                        @117 MsgLog("活动奖励", "完成观音托梦活动获得230万经验奖励")
+                    } @118
+                    @119 return
+                } @120
+                @121 if ($五行变量 == 242) {
+                    @122 GetClassLevel($cl)
+                    @123 if ($cl == 0) {
+                        @124 AddExp(500000)
+                        @125 AddNumen(1000)
+                        @126 call bs
+                        @127 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得50万经验奖励")
+                        @128 MsgLog("活动奖励", "完成观音托梦活动获得50万经验奖励")
+                    } @129
+                    @130 if ($cl == 1) {
+                        @131 AddExp(800000)
+                        @132 AddNumen(1400)
+                        @133 call bs
+                        @134 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得80万经验奖励")
+                        @135 MsgLog("活动奖励", "完成观音托梦活动获得80万经验奖励")
+                    } @136
+                    @137 if ($cl == 2) {
+                        @138 AddExp(1400000)
+                        @139 AddNumen(2000)
+                        @140 call bs
+                        @141 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得140万经验奖励")
+                        @142 MsgLog("活动奖励", "完成观音托梦活动获得140万经验奖励")
+                    } @143
+                    @144 if ($cl == 3) {
+                        @145 AddExp(2000000)
+                        @146 AddNumen(3000)
+                        @147 call bs
+                        @148 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得200万经验奖励")
+                        @149 MsgLog("活动奖励", "完成观音托梦活动获得200万经验奖励")
+                    } @150
+                    @151 if ($cl >= 4) {
+                        @152 AddExp(2300000)
+                        @153 AddNumen(3500)
+                        @154 call bs
+                        @155 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得230万经验奖励")
+                        @156 MsgLog("活动奖励", "完成观音托梦活动获得230万经验奖励")
+                    } @157
+                    @158 return
+                } @159
+                @160 if ($五行变量 == 243) {
+                    @161 GetClassLevel($cl)
+                    @162 if ($cl == 0) {
+                        @163 AddExp(500000)
+                        @164 AddNumen(1000)
+                        @165 call bs
+                        @166 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得50万经验奖励")
+                        @167 MsgLog("活动奖励", "完成观音托梦活动获得50万经验奖励")
+                    } @168
+                    @169 if ($cl == 1) {
+                        @170 AddExp(800000)
+                        @171 AddNumen(1400)
+                        @172 call bs
+                        @173 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得80万经验奖励")
+                        @174 MsgLog("活动奖励", "完成观音托梦活动获得80万经验奖励")
+                    } @175
+                    @176 if ($cl == 2) {
+                        @177 AddExp(1400000)
+                        @178 AddNumen(2000)
+                        @179 call bs
+                        @180 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得140万经验奖励")
+                        @181 MsgLog("活动奖励", "完成观音托梦活动获得140万经验奖励")
+                    } @182
+                    @183 if ($cl == 3) {
+                        @184 AddExp(2000000)
+                        @185 AddNumen(3000)
+                        @186 call bs
+                        @187 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得200万经验奖励")
+                        @188 MsgLog("活动奖励", "完成观音托梦活动获得200万经验奖励")
+                    } @189
+                    @190 if ($cl >= 4) {
+                        @191 AddExp(2300000)
+                        @192 AddNumen(3500)
+                        @193 call bs
+                        @194 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得230万经验奖励")
+                        @195 MsgLog("活动奖励", "完成观音托梦活动获得230万经验奖励")
+                    } @196
+                    @197 return
+                } @198
+                @199 return
+            } @200
+            @203 if ($五行变量 >= 200) {
+                @204 if ($五行变量 < 236) {
+                    @207 if ($五行变量 == 211) {
+                        @208 Random($r, 5)
+                        @209 if ($r == 1) {
+                            @210 SetTaskLog($观音托梦, 1)
+                            @211 SetTaskLog($五行变量, 240)
+                            @212 return
+                        } @213
+                        @214 if ($r == 2) {
+                            @215 SetTaskLog($观音托梦, 2)
+                            @216 SetTaskLog($五行变量, 240)
+                            @217 return
+                        } @218
+                        @219 if ($r == 3) {
+                            @220 SetTaskLog($观音托梦, 3)
+                            @221 SetTaskLog($五行变量, 241)
+                            @222 return
+                        } @223
+                        @224 if ($r == 4) {
+                            @225 SetTaskLog($观音托梦, 4)
+                            @226 SetTaskLog($五行变量, 240)
+                            @227 return
+                        } @228
+                        @229 if ($r == 5) {
+                            @230 SetTaskLog($观音托梦, 5)
+                            @231 SetTaskLog($五行变量, 240)
+                            @232 return
+                        } @233
+                        @234 return
+                    } @235
+                    @237 if ($五行变量 == 212) {
+                        @238 Random($r, 5)
+                        @239 if ($r == 1) {
+                            @240 SetTaskLog($观音托梦, 1)
+                            @241 SetTaskLog($五行变量, 240)
+                            @242 return
+                        } @243
+                        @244 if ($r == 2) {
+                            @245 SetTaskLog($观音托梦, 2)
+                            @246 SetTaskLog($五行变量, 240)
+                            @247 return
+                        } @248
+                        @249 if ($r == 3) {
+                            @250 SetTaskLog($观音托梦, 3)
+                            @251 SetTaskLog($五行变量, 240)
+                            @252 return
+                        } @253
+                        @254 if ($r == 4) {
+                            @255 SetTaskLog($观音托梦, 4)
+                            @256 SetTaskLog($五行变量, 241)
+                            @257 return
+                        } @258
+                        @259 if ($r == 5) {
+                            @260 SetTaskLog($观音托梦, 5)
+                            @261 SetTaskLog($五行变量, 240)
+                            @262 return
+                        } @263
+                        @264 return
+                    } @265
+                    @267 if ($五行变量 == 213) {
+                        @268 Random($r, 5)
+                        @269 if ($r == 1) {
+                            @270 SetTaskLog($观音托梦, 1)
+                            @271 SetTaskLog($五行变量, 240)
+                            @272 return
+                        } @273
+                        @274 if ($r == 2) {
+                            @275 SetTaskLog($观音托梦, 2)
+                            @276 SetTaskLog($五行变量, 241)
+                            @277 return
+                        } @278
+                        @279 if ($r == 3) {
+                            @280 SetTaskLog($观音托梦, 3)
+                            @281 SetTaskLog($五行变量, 240)
+                            @282 return
+                        } @283
+                        @284 if ($r == 4) {
+                            @285 SetTaskLog($观音托梦, 4)
+                            @286 SetTaskLog($五行变量, 240)
+                            @287 return
+                        } @288
+                        @289 if ($r == 5) {
+                            @290 SetTaskLog($观音托梦, 5)
+                            @291 SetTaskLog($五行变量, 240)
+                            @292 return
+                        } @293
+                        @294 return
+                    } @295
+                    @297 if ($五行变量 == 214) {
+                        @298 Random($r, 5)
+                        @299 if ($r == 1) {
+                            @300 SetTaskLog($观音托梦, 1)
+                            @301 SetTaskLog($五行变量, 240)
+                            @302 return
+                        } @303
+                        @304 if ($r == 2) {
+                            @305 SetTaskLog($观音托梦, 2)
+                            @306 SetTaskLog($五行变量, 240)
+                            @307 return
+                        } @308
+                        @309 if ($r == 3) {
+                            @310 SetTaskLog($观音托梦, 3)
+                            @311 SetTaskLog($五行变量, 240)
+                            @312 return
+                        } @313
+                        @314 if ($r == 4) {
+                            @315 SetTaskLog($观音托梦, 4)
+                            @316 SetTaskLog($五行变量, 240)
+                            @317 return
+                        } @318
+                        @319 if ($r == 5) {
+                            @320 SetTaskLog($观音托梦, 5)
+                            @321 SetTaskLog($五行变量, 241)
+                            @322 return
+                        } @323
+                        @324 return
+                    } @325
+                    @327 if ($五行变量 == 215) {
+                        @328 Random($r, 5)
+                        @329 if ($r == 1) {
+                            @330 SetTaskLog($观音托梦, 1)
+                            @331 SetTaskLog($五行变量, 241)
+                            @332 return
+                        } @333
+                        @334 if ($r == 2) {
+                            @335 SetTaskLog($观音托梦, 2)
+                            @336 SetTaskLog($五行变量, 240)
+                            @337 return
+                        } @338
+                        @339 if ($r == 3) {
+                            @340 SetTaskLog($观音托梦, 3)
+                            @341 SetTaskLog($五行变量, 240)
+                            @342 return
+                        } @343
+                        @344 if ($r == 4) {
+                            @345 SetTaskLog($观音托梦, 4)
+                            @346 SetTaskLog($五行变量, 240)
+                            @347 return
+                        } @348
+                        @349 if ($r == 5) {
+                            @350 SetTaskLog($观音托梦, 5)
+                            @351 SetTaskLog($五行变量, 240)
+                            @352 return
+                        } @353
+                        @354 return
+                    } @355
+                    @359 if ($五行变量 == 221) {
+                        @360 Random($r, 5)
+                        @361 if ($r == 1) {
+                            @362 SetTaskLog($观音托梦, 1)
+                            @363 SetTaskLog($五行变量, 240)
+                            @364 return
+                        } @365
+                        @366 if ($r == 2) {
+                            @367 SetTaskLog($观音托梦, 2)
+                            @368 SetTaskLog($五行变量, 242)
+                            @369 return
+                        } @370
+                        @371 if ($r == 3) {
+                            @372 SetTaskLog($观音托梦, 3)
+                            @373 SetTaskLog($五行变量, 240)
+                            @374 return
+                        } @375
+                        @376 if ($r == 4) {
+                            @377 SetTaskLog($观音托梦, 4)
+                            @378 SetTaskLog($五行变量, 240)
+                            @379 return
+                        } @380
+                        @381 if ($r == 5) {
+                            @382 SetTaskLog($观音托梦, 5)
+                            @383 SetTaskLog($五行变量, 240)
+                            @384 return
+                        } @385
+                        @386 return
+                    } @387
+                    @389 if ($五行变量 == 222) {
+                        @390 Random($r, 5)
+                        @391 if ($r == 1) {
+                            @392 SetTaskLog($观音托梦, 1)
+                            @393 SetTaskLog($五行变量, 240)
+                            @394 return
+                        } @395
+                        @396 if ($r == 2) {
+                            @397 SetTaskLog($观音托梦, 2)
+                            @398 SetTaskLog($五行变量, 240)
+                            @399 return
+                        } @400
+                        @401 if ($r == 3) {
+                            @402 SetTaskLog($观音托梦, 3)
+                            @403 SetTaskLog($五行变量, 240)
+                            @404 return
+                        } @405
+                        @406 if ($r == 4) {
+                            @407 SetTaskLog($观音托梦, 4)
+                            @408 SetTaskLog($五行变量, 240)
+                            @409 return
+                        } @410
+                        @411 if ($r == 5) {
+                            @412 SetTaskLog($观音托梦, 5)
+                            @413 SetTaskLog($五行变量, 242)
+                            @414 return
+                        } @415
+                        @416 return
+                    } @417
+                    @419 if ($五行变量 == 223) {
+                        @420 Random($r, 5)
+                        @421 if ($r == 1) {
+                            @422 SetTaskLog($观音托梦, 1)
+                            @423 SetTaskLog($五行变量, 240)
+                            @424 return
+                        } @425
+                        @426 if ($r == 2) {
+                            @427 SetTaskLog($观音托梦, 2)
+                            @428 SetTaskLog($五行变量, 240)
+                            @429 return
+                        } @430
+                        @431 if ($r == 3) {
+                            @432 SetTaskLog($观音托梦, 3)
+                            @433 SetTaskLog($五行变量, 240)
+                            @434 return
+                        } @435
+                        @436 if ($r == 4) {
+                            @437 SetTaskLog($观音托梦, 4)
+                            @438 SetTaskLog($五行变量, 242)
+                            @439 return
+                        } @440
+                        @441 if ($r == 5) {
+                            @442 SetTaskLog($观音托梦, 5)
+                            @443 SetTaskLog($五行变量, 240)
+                            @444 return
+                        } @445
+                        @446 return
+                    } @447
+                    @449 if ($五行变量 == 224) {
+                        @450 Random($r, 5)
+                        @451 if ($r == 1) {
+                            @452 SetTaskLog($观音托梦, 1)
+                            @453 SetTaskLog($五行变量, 242)
+                            @454 return
+                        } @455
+                        @456 if ($r == 2) {
+                            @457 SetTaskLog($观音托梦, 2)
+                            @458 SetTaskLog($五行变量, 240)
+                            @459 return
+                        } @460
+                        @461 if ($r == 3) {
+                            @462 SetTaskLog($观音托梦, 3)
+                            @463 SetTaskLog($五行变量, 241)
+                            @464 return
+                        } @465
+                        @466 if ($r == 4) {
+                            @467 SetTaskLog($观音托梦, 4)
+                            @468 SetTaskLog($五行变量, 240)
+                            @469 return
+                        } @470
+                        @471 if ($r == 5) {
+                            @472 SetTaskLog($观音托梦, 5)
+                            @473 SetTaskLog($五行变量, 240)
+                            @474 return
+                        } @475
+                        @476 return
+                    } @477
+                    @479 if ($五行变量 == 225) {
+                        @480 Random($r, 5)
+                        @481 if ($r == 1) {
+                            @482 SetTaskLog($观音托梦, 1)
+                            @483 SetTaskLog($五行变量, 240)
+                            @484 return
+                        } @485
+                        @486 if ($r == 2) {
+                            @487 SetTaskLog($观音托梦, 2)
+                            @488 SetTaskLog($五行变量, 240)
+                            @489 return
+                        } @490
+                        @491 if ($r == 3) {
+                            @492 SetTaskLog($观音托梦, 3)
+                            @493 SetTaskLog($五行变量, 242)
+                            @494 return
+                        } @495
+                        @496 if ($r == 4) {
+                            @497 SetTaskLog($观音托梦, 4)
+                            @498 SetTaskLog($五行变量, 240)
+                            @499 return
+                        } @500
+                        @501 if ($r == 5) {
+                            @502 SetTaskLog($观音托梦, 5)
+                            @503 SetTaskLog($五行变量, 240)
+                            @504 return
+                        } @505
+                        @506 return
+                    } @507
+                    @510 if ($五行变量 == 231) {
+                        @511 Random($r, 5)
+                        @512 if ($r == 1) {
+                            @513 SetTaskLog($观音托梦, 1)
+                            @514 SetTaskLog($五行变量, 243)
+                            @515 return
+                        } @516
+                        @517 if ($r == 2) {
+                            @518 SetTaskLog($观音托梦, 2)
+                            @519 SetTaskLog($五行变量, 240)
+                            @520 return
+                        } @521
+                        @522 if ($r == 3) {
+                            @523 SetTaskLog($观音托梦, 3)
+                            @524 SetTaskLog($五行变量, 240)
+                            @525 return
+                        } @526
+                        @527 if ($r == 4) {
+                            @528 SetTaskLog($观音托梦, 4)
+                            @529 SetTaskLog($五行变量, 240)
+                            @530 return
+                        } @531
+                        @532 if ($r == 5) {
+                            @533 SetTaskLog($观音托梦, 5)
+                            @534 SetTaskLog($五行变量, 240)
+                            @535 return
+                        } @536
+                        @537 return
+                    } @538
+                    @540 if ($五行变量 == 232) {
+                        @541 Random($r, 5)
+                        @542 if ($r == 1) {
+                            @543 SetTaskLog($观音托梦, 1)
+                            @544 SetTaskLog($五行变量, 240)
+                            @545 return
+                        } @546
+                        @547 if ($r == 2) {
+                            @548 SetTaskLog($观音托梦, 2)
+                            @549 SetTaskLog($五行变量, 243)
+                            @550 return
+                        } @551
+                        @552 if ($r == 3) {
+                            @553 SetTaskLog($观音托梦, 3)
+                            @554 SetTaskLog($五行变量, 240)
+                            @555 return
+                        } @556
+                        @557 if ($r == 4) {
+                            @558 SetTaskLog($观音托梦, 4)
+                            @559 SetTaskLog($五行变量, 240)
+                            @560 return
+                        } @561
+                        @562 if ($r == 5) {
+                            @563 SetTaskLog($观音托梦, 5)
+                            @564 SetTaskLog($五行变量, 240)
+                            @565 return
+                        } @566
+                        @567 return
+                    } @568
+                    @570 if ($五行变量 == 233) {
+                        @571 Random($r, 5)
+                        @572 if ($r == 1) {
+                            @573 SetTaskLog($观音托梦, 1)
+                            @574 SetTaskLog($五行变量, 240)
+                            @575 return
+                        } @576
+                        @577 if ($r == 2) {
+                            @578 SetTaskLog($观音托梦, 2)
+                            @579 SetTaskLog($五行变量, 240)
+                            @580 return
+                        } @581
+                        @582 if ($r == 3) {
+                            @583 SetTaskLog($观音托梦, 3)
+                            @584 SetTaskLog($五行变量, 243)
+                            @585 return
+                        } @586
+                        @587 if ($r == 4) {
+                            @588 SetTaskLog($观音托梦, 4)
+                            @589 SetTaskLog($五行变量, 240)
+                            @590 return
+                        } @591
+                        @592 if ($r == 5) {
+                            @593 SetTaskLog($观音托梦, 5)
+                            @594 SetTaskLog($五行变量, 240)
+                            @595 return
+                        } @596
+                        @597 return
+                    } @598
+                    @600 if ($五行变量 == 234) {
+                        @601 Random($r, 5)
+                        @602 if ($r == 1) {
+                            @603 SetTaskLog($观音托梦, 1)
+                            @604 SetTaskLog($五行变量, 240)
+                            @605 return
+                        } @606
+                        @607 if ($r == 2) {
+                            @608 SetTaskLog($观音托梦, 2)
+                            @609 SetTaskLog($五行变量, 240)
+                            @610 return
+                        } @611
+                        @612 if ($r == 3) {
+                            @613 SetTaskLog($观音托梦, 3)
+                            @614 SetTaskLog($五行变量, 240)
+                            @615 return
+                        } @616
+                        @617 if ($r == 4) {
+                            @618 SetTaskLog($观音托梦, 4)
+                            @619 SetTaskLog($五行变量, 243)
+                            @620 return
+                        } @621
+                        @622 if ($r == 5) {
+                            @623 SetTaskLog($观音托梦, 5)
+                            @624 SetTaskLog($五行变量, 240)
+                            @625 return
+                        } @626
+                        @627 return
+                    } @628
+                    @630 if ($五行变量 == 235) {
+                        @631 Random($r, 5)
+                        @632 if ($r == 1) {
+                            @633 SetTaskLog($观音托梦, 1)
+                            @634 SetTaskLog($五行变量, 240)
+                            @635 return
+                        } @636
+                        @637 if ($r == 2) {
+                            @638 SetTaskLog($观音托梦, 2)
+                            @639 SetTaskLog($五行变量, 240)
+                            @640 return
+                        } @641
+                        @642 if ($r == 3) {
+                            @643 SetTaskLog($观音托梦, 3)
+                            @644 SetTaskLog($五行变量, 240)
+                            @645 return
+                        } @646
+                        @647 if ($r == 4) {
+                            @648 SetTaskLog($观音托梦, 4)
+                            @649 SetTaskLog($五行变量, 240)
+                            @650 return
+                        } @651
+                        @652 if ($r == 5) {
+                            @653 SetTaskLog($观音托梦, 5)
+                            @654 SetTaskLog($五行变量, 243)
+                            @655 return
+                        } @656
+                        @657 return
+                    } @658
+                    @659 SetTaskLog($五行变量, 240)
+                    @660 return
+                } @661
+                @662 return
+            } @663
+            @664 return
+        } @665
+        @668 if ($观音托梦 == 0) {
+            @669 GetNpcNum("贾富商", $jfs)
+            @670 if ($jfs < 1) {
+                @671 return
+            } @672
+            @673 if ($五行变量 == 0) {
+                @674 Random($r, 5)
+                @675 if ($r == 1) {
+                    @676 SetTaskLog($观音托梦, 1)
+                    @677 SetTaskLog($五行变量, 101)
+                    @678 return
+                } @679
+                @680 if ($r == 2) {
+                    @681 SetTaskLog($观音托梦, 2)
+                    @682 SetTaskLog($五行变量, 102)
+                    @683 return
+                } @684
+                @685 if ($r == 3) {
+                    @686 SetTaskLog($观音托梦, 3)
+                    @687 SetTaskLog($五行变量, 103)
+                    @688 return
+                } @689
+                @690 if ($r == 4) {
+                    @691 SetTaskLog($观音托梦, 4)
+                    @692 SetTaskLog($五行变量, 104)
+                    @693 return
+                } @694
+                @695 if ($r == 5) {
+                    @696 SetTaskLog($观音托梦, 5)
+                    @697 SetTaskLog($五行变量, 105)
+                    @698 return
+                } @699
+                @700 return
+            } @701
+            @702 return
+        } @703
+        @705 if ($观音托梦 == 1) {
+            @706 GetNpcNum("金得利", $jdl)
+            @707 if ($jdl < 1) {
+                @708 return
+            } @709
+            @710 SetTaskLog($观音托梦, 11)
+            @711 return
+        } @712
+        @713 if ($观音托梦 == 2) {
+            @714 GetNpcNum("木沐", $mm)
+            @715 if ($mm < 1) {
+                @716 return
+            } @717
+            @718 SetTaskLog($观音托梦, 21)
+            @719 return
+        } @720
+        @721 if ($观音托梦 == 3) {
+            @722 GetNpcNum("水灵", $sl)
+            @723 if ($sl < 1) {
+                @724 return
+            } @725
+            @726 SetTaskLog($观音托梦, 31)
+            @727 return
+        } @728
+        @729 if ($观音托梦 == 4) {
+            @730 GetNpcNum("火得罡", $hdg)
+            @731 if ($hdg < 1) {
+                @732 return
+            } @733
+            @734 Random($r, 2)
+            @735 if ($r == 1) {
+                @736 SetTaskLog($观音托梦, 41)
+                @737 return
+            } @738
+            @739 if ($r == 2) {
+                @740 SetTaskLog($观音托梦, 42)
+                @741 return
+            } @742
+            @743 return
+        } @744
+        @745 if ($观音托梦 == 5) {
+            @746 GetNpcNum("土婆婆", $tpp)
+            @747 if ($tpp < 1) {
+                @748 return
+            } @749
+            @750 Random($r, 2)
+            @751 if ($r == 1) {
+                @752 SetTaskLog($观音托梦, 51)
+                @753 return
+            } @754
+            @755 if ($r == 2) {
+                @756 SetTaskLog($观音托梦, 52)
+                @757 return
+            } @758
+            @759 return
+        } @760
+        @762 if ($观音托梦 == 11) {
+            @763 GetNpcNum("岳老板", $ylb)
+            @764 if ($ylb < 1) {
+                @765 return
+            } @766
+            @767 GetGold($temp)
+            @768 if ($temp < 2000) {
+                @769 SendMsgToSpc("您金钱不够2000！")
+                @770 return
+            } @771
+            @772 TakeGold(2000)
+            @773 SetTaskLog($观音托梦, 12)
+            @774 return
+        } @775
+        @777 if ($观音托梦 == 12) {
+            @778 GetNpcNum("金得利", $jdl)
+            @779 if ($jdl < 1) {
+                @780 return
+            } @781
+            @782 Random($r, 3)
+            @783 if ($r == 1) {
+                @784 SetTaskLog($观音托梦, 13)
+                @785 return
+            } @786
+            @787 if ($r == 2) {
+                @788 SetTaskLog($观音托梦, 14)
+                @789 return
+            } @790
+            @791 if ($r == 3) {
+                @792 SetTaskLog($观音托梦, 15)
+                @793 return
+            } @794
+            @795 return
+        } @796
+        @798 if ($观音托梦 == 13) {
+            @799 GetNpcNum("金得利", $jdl)
+            @800 if ($jdl < 1) {
+                @801 return
+            } @802
+            @803 GetItem("酱油", 20, $jy)
+            @804 if ($jy < 20) {
+                @805 SendMsgToSpc("您收集的酱油不够！")
+                @806 return
+            } @807
+            @808 TakeItem("酱油", 20)
+            @809 SetTaskLog($观音托梦, 60)
+            @811 return
+        } @812
+        @814 if ($观音托梦 == 14) {
+            @815 GetNpcNum("金得利", $jdl)
+            @816 if ($jdl < 1) {
+                @817 return
+            } @818
+            @819 GetItem("海盐", 20, $hy)
+            @820 if ($hy < 20) {
+                @821 SendMsgToSpc("您收集的海盐不够！")
+                @822 return
+            } @823
+            @824 TakeItem("海盐", 20)
+            @825 SetTaskLog($观音托梦, 60)
+            @826 return
+        } @827
+        @828 if ($观音托梦 == 15) {
+            @829 GetNpcNum("金得利", $jdl)
+            @830 if ($jdl < 1) {
+                @831 return
+            } @832
+            @833 GetItem("醋", 20, $syc)
+            @834 if ($syc < 20) {
+                @835 SendMsgToSpc("您收集的醋不够！")
+                @836 return
+            } @837
+            @838 TakeItem("醋", 20)
+            @839 SetTaskLog($观音托梦, 60)
+            @840 return
+        } @841
+        @843 if ($观音托梦 == 21) {
+            @844 GetNpcNum("木沐", $mm)
+            @845 if ($mm < 1) {
+                @846 return
+            } @847
+            @848 Random($r, 3)
+            @849 if ($r == 1) {
+                @850 SetTaskLog($观音托梦, 22)
+                @851 DelKillNpc($蝮蛇)
+                @852 DelKillNpc($水草)
+                @853 SetKillNpc("蝮蛇", 0)
+                @854 SetKillNpc("水草", 0)
+                @855 return
+            } @856
+            @857 if ($r == 2) {
+                @858 SetTaskLog($观音托梦, 23)
+                @859 DelKillNpc($火岩精)
+                @860 DelKillNpc($蜜蜂)
+                @861 SetKillNpc("火岩精", 0)
+                @862 SetKillNpc("蜜蜂", 0)
+                @863 return
+            } @864
+            @865 if ($r == 3) {
+                @866 SetTaskLog($观音托梦, 24)
+                @867 DelKillNpc($吸血蝙蝠)
+                @868 DelKillNpc($白狼)
+                @869 SetKillNpc("吸血蝙蝠", 0)
+                @870 SetKillNpc("白狼", 0)
+                @871 return
+            } @872
+            @873 return
+        } @874
+        @876 if ($观音托梦 == 22) {
+            @877 GetNpcNum("木沐", $mm)
+            @878 if ($mm < 1) {
+                @879 return
+            } @880
+            @881 GetKillNum($蝮蛇)
+            @882 if ($蝮蛇 < 10) {
+                @883 SendMsgToSpc("您还没有打够10只蝮蛇！")
+                @884 return
+            } @885
+            @886 GetKillNum($水草)
+            @887 if ($水草 < 10) {
+                @888 SendMsgToSpc("您还没有打够10只水草！")
+                @889 return
+            } @890
+            @891 SetTaskLog($观音托梦, 25)
+            @892 return
+        } @893
+        @895 if ($观音托梦 == 23) {
+            @896 GetNpcNum("木沐", $mm)
+            @897 if ($mm < 1) {
+                @898 return
+            } @899
+            @900 GetKillNum($火岩精)
+            @901 if ($火岩精 < 10) {
+                @902 SendMsgToSpc("您还没有打够10只火岩精！")
+                @903 return
+            } @904
+            @905 GetKillNum($蜜蜂)
+            @906 if ($蜜蜂 < 10) {
+                @907 SendMsgToSpc("您还没有打够10只蜜蜂！")
+                @908 return
+            } @909
+            @910 SetTaskLog($观音托梦, 25)
+            @911 return
+        } @912
+        @914 if ($观音托梦 == 24) {
+            @915 GetNpcNum("木沐", $mm)
+            @916 if ($mm < 1) {
+                @917 return
+            } @918
+            @919 GetKillNum($吸血蝙蝠)
+            @920 if ($吸血蝙蝠 < 10) {
+                @921 SendMsgToSpc("您还没有打够10只吸血蝙蝠！")
+                @922 return
+            } @923
+            @924 GetKillNum($白狼)
+            @925 if ($白狼 < 10) {
+                @926 SendMsgToSpc("您还没有打够10只白狼！")
+                @927 return
+            } @928
+            @929 SetTaskLog($观音托梦, 25)
+            @930 return
+        } @931
+        @933 if ($观音托梦 == 25) {
+            @934 GetNpcNum("木沐", $mm)
+            @935 if ($mm < 1) {
+                @936 return
+            } @937
+            @938 SetTaskLog($观音托梦, 26)
+            @939 return
+        } @940
+        @942 if ($观音托梦 == 26) {
+            @943 GetNpcNum("木沐", $mm)
+            @944 if ($mm < 1) {
+                @945 return
+            } @946
+            @947 Random($r, 3)
+            @948 if ($r == 1) {
+                @949 SetTaskLog($观音托梦, 27)
+                @950 DelKillNpc($杀人蜂)
+                @951 DelKillNpc($多目狼蛛)
+                @952 SetKillNpc("杀人蜂", 0)
+                @953 SetKillNpc("多目狼蛛", 0)
+                @954 return
+            } @955
+            @956 if ($r == 2) {
+                @957 SetTaskLog($观音托梦, 28)
+                @958 DelKillNpc($蓝毒蛙)
+                @959 DelKillNpc($拾骨骷髅)
+                @960 SetKillNpc("蓝毒蛙", 0)
+                @961 SetKillNpc("拾骨骷髅", 0)
+                @962 return
+            } @963
+            @964 if ($r == 3) {
+                @965 SetTaskLog($观音托梦, 29)
+                @966 DelKillNpc($石锤盗贼)
+                @967 DelKillNpc($田螺)
+                @968 SetKillNpc("石锤盗贼", 0)
+                @969 SetKillNpc("田螺", 0)
+                @970 return
+            } @971
+            @972 return
+        } @973
+        @975 if ($观音托梦 == 27) {
+            @976 GetNpcNum("木沐", $mm)
+            @977 if ($mm < 1) {
+                @978 return
+            } @979
+            @980 GetKillNum($杀人蜂)
+            @981 if ($杀人蜂 < 10) {
+                @982 SendMsgToSpc("您还没有打够10只杀人蜂！")
+                @983 return
+            } @984
+            @985 GetKillNum($多目狼蛛)
+            @986 if ($多目狼蛛 < 10) {
+                @987 SendMsgToSpc("您还没有打够10只多目狼蛛！")
+                @988 return
+            } @989
+            @990 SetTaskLog($观音托梦, 60)
+            @991 return
+        } @992
+        @994 if ($观音托梦 == 28) {
+            @995 GetNpcNum("木沐", $mm)
+            @996 if ($mm < 1) {
+                @997 return
+            } @998
+            @999 GetKillNum($蓝毒蛙)
+            @1000 if ($蓝毒蛙 < 10) {
+                @1001 SendMsgToSpc("您还没有打够10只蓝毒蛙！")
+                @1002 return
+            } @1003
+            @1004 GetKillNum($拾骨骷髅)
+            @1005 if ($拾骨骷髅 < 10) {
+                @1006 SendMsgToSpc("您还没有打够10只拾骨骷髅！")
+                @1007 return
+            } @1008
+            @1009 SetTaskLog($观音托梦, 60)
+            @1010 return
+        } @1011
+        @1013 if ($观音托梦 == 29) {
+            @1014 GetNpcNum("木沐", $mm)
+            @1015 if ($mm < 1) {
+                @1016 return
+            } @1017
+            @1018 GetKillNum($石锤盗贼)
+            @1019 if ($石锤盗贼 < 10) {
+                @1020 SendMsgToSpc("您还没有打够10只石锤盗贼！")
+                @1021 return
+            } @1022
+            @1023 GetKillNum($田螺)
+            @1024 if ($田螺 < 10) {
+                @1025 SendMsgToSpc("您还没有打够10只田螺！")
+                @1026 return
+            } @1027
+            @1028 SetTaskLog($观音托梦, 60)
+            @1029 return
+        } @1030
+        @1032 if ($观音托梦 == 31) {
+            @1033 GetNpcNum("贾富商", $jfs)
+            @1034 if ($jfs < 1) {
+                @1035 return
+            } @1036
+            @1037 SetTaskLog($观音托梦, 32)
+            @1038 return
+        } @1039
+        @1041 if ($观音托梦 == 32) {
+            @1042 GetNpcNum("水灵", $sl)
+            @1043 if ($sl < 1) {
+                @1044 return
+            } @1045
+            @1046 GetItem("明目泉水", 20, $mmqs)
+            @1047 if ($mmqs < 20) {
+                @1049 return
+            } @1050
+            @1051 TakeItem("明目泉水", 20)
+            @1052 SetTaskLog($观音托梦, 60)
+            @1053 return
+        } @1054
+        @1058 if ($观音托梦 == 41) {
+            @1059 GetNpcNum("火得罡", $hdg)
+            @1060 if ($hdg < 1) {
+                @1061 return
+            } @1062
+            @1063 GetItem("青椒", 20, $qj)
+            @1064 if ($qj < 20) {
+                @1065 return
+            } @1066
+            @1067 GetItem("特级鹿茸", 20, $lr)
+            @1068 if ($lr < 20) {
+                @1069 return
+            } @1070
+            @1071 TakeItem("青椒", 20)
+            @1072 TakeItem("特级鹿茸", 20)
+            @1073 GiveItem("订做的饭菜", 1)
+            @1074 SetTaskLog($观音托梦, 43)
+            @1075 return
+        } @1076
+        @1078 if ($观音托梦 == 42) {
+            @1079 GetNpcNum("火得罡", $hdg)
+            @1080 if ($hdg < 1) {
+                @1081 return
+            } @1082
+            @1083 GetItem("田鸡腿", 20, $tjt)
+            @1084 if ($tjt < 20) {
+                @1085 return
+            } @1086
+            @1087 GetItem("蟹肉", 20, $xr)
+            @1088 if ($xr < 20) {
+                @1089 return
+            } @1090
+            @1091 TakeItem("田鸡腿", 20)
+            @1092 TakeItem("蟹肉", 20)
+            @1093 GiveItem("订做的饭菜", 1)
+            @1094 SetTaskLog($观音托梦, 43)
+            @1095 return
+        } @1096
+        @1098 if ($观音托梦 == 43) {
+            @1099 GetNpcNum("陆管家", $lgj)
+            @1100 if ($lgj < 1) {
+                @1101 return
+            } @1102
+            @1103 GetItem("订做的饭菜", 1, $dzdfc)
+            @1104 if ($dzdfc < 1) {
+                @1105 return
+            } @1106
+            @1107 TakeItem("订做的饭菜", 1)
+            @1108 GiveItem("饭钱", 1)
+            @1109 SetTaskLog($观音托梦, 44)
+            @1110 return
+        } @1111
+        @1113 if ($观音托梦 == 44) {
+            @1114 GetNpcNum("火得罡", $hdg)
+            @1115 if ($hdg < 1) {
+                @1116 return
+            } @1117
+            @1118 GetItem("饭钱", 1, $fq)
+            @1119 if ($fq < 1) {
+                @1120 return
+            } @1121
+            @1122 TakeItem("饭钱", 1)
+            @1123 SetTaskLog($观音托梦, 60)
+            @1124 return
+        } @1125
+        @1127 if ($观音托梦 == 51) {
+            @1128 GetNpcNum("土婆婆", $tpp)
+            @1129 if ($tpp < 1) {
+                @1130 return
+            } @1131
+            @1132 GetItem("野兔", 1, $yt)
+            @1133 if ($yt < 1) {
+                @1134 return
+            } @1135
+            @1136 TakeItem("野兔", 1)
+            @1137 Random($r, 2)
+            @1138 if ($r == 1) {
+                @1139 SetTaskLog($观音托梦, 53)
+                @1140 return
+            } @1141
+            @1142 if ($r == 2) {
+                @1143 SetTaskLog($观音托梦, 54)
+                @1144 return
+            } @1145
+            @1146 return
+        } @1147
+        @1149 if ($观音托梦 == 52) {
+            @1150 GetNpcNum("土婆婆", $tpp)
+            @1151 if ($tpp < 1) {
+                @1152 return
+            } @1153
+            @1154 GetItem("山鸡", 1, $xl)
+            @1155 if ($xl < 1) {
+                @1156 return
+            } @1157
+            @1158 TakeItem("山鸡", 1)
+            @1159 Random($r, 2)
+            @1160 if ($r == 1) {
+                @1161 SetTaskLog($观音托梦, 53)
+                @1162 return
+            } @1163
+            @1164 if ($r == 2) {
+                @1165 SetTaskLog($观音托梦, 54)
+                @1166 return
+            } @1167
+            @1168 return
+        } @1169
+        @1172 if ($观音托梦 == 53) {
+            @1173 GetNpcNum("土婆婆", $tpp)
+            @1174 if ($tpp < 1) {
+                @1175 return
+            } @1176
+            @1177 GetItem("紫参", 1, $zs)
+            @1178 if ($zs < 10) {
+                @1179 return
+            } @1180
+            @1181 GetItem("五倍子", 1, $wbz)
+            @1182 if ($wbz < 10) {
+                @1183 return
+            } @1184
+            @1185 TakeItem("紫参", 10)
+            @1186 TakeItem("五倍子", 10)
+            @1187 Random($r, 2)
+            @1188 if ($r == 1) {
+                @1189 SetTaskLog($观音托梦, 55)
+                @1190 return
+            } @1191
+            @1192 if ($r == 2) {
+                @1193 SetTaskLog($观音托梦, 56)
+                @1194 return
+            } @1195
+            @1196 return
+        } @1197
+        @1199 if ($观音托梦 == 54) {
+            @1200 GetNpcNum("土婆婆", $tpp)
+            @1201 if ($tpp < 1) {
+                @1202 return
+            } @1203
+            @1204 GetItem("丹参", 10, $ds)
+            @1205 if ($ds < 10) {
+                @1206 return
+            } @1207
+            @1208 GetItem("人参", 10, $rs)
+            @1209 if ($rs < 10) {
+                @1210 return
+            } @1211
+            @1212 TakeItem("丹参", 10)
+            @1213 TakeItem("人参", 10)
+            @1214 Random($r, 2)
+            @1215 if ($r == 1) {
+                @1216 SetTaskLog($观音托梦, 55)
+                @1217 return
+            } @1218
+            @1219 if ($r == 2) {
+                @1220 SetTaskLog($观音托梦, 56)
+                @1221 return
+            } @1222
+            @1223 return
+        } @1224
+        @1225 if ($观音托梦 == 55) {
+            @1226 GetNpcNum("土婆婆", $tpp)
+            @1227 if ($tpp < 1) {
+                @1228 return
+            } @1229
+            @1230 GetTeamSex($se)
+            @1231 if ($se != 1) {
+                @1232 SendMsgToSpc("您找的人不符合要求！")
+                @1233 return
+            } @1234
+            @1235 SetTaskLog($观音托梦, 57)
+            @1236 return
+        } @1237
+        @1238 if ($观音托梦 == 56) {
+            @1239 GetNpcNum("土婆婆", $tpp)
+            @1240 if ($tpp < 1) {
+                @1241 return
+            } @1242
+            @1243 GetTeamNum($rs)
+            @1244 if ($rs != 2) {
+                @1245 SendMsgToSpc("您找的人不符合要求！")
+                @1246 return
+            } @1247
+            @1248 GetTeamClassLevel($tl)
+            @1249 if ($tl != 0) {
+                @1250 SendMsgToSpc("您找的人不符合要求！")
+                @1251 return
+            } @1252
+            @1253 SetTaskLog($观音托梦, 57)
+            @1254 return
+        } @1255
+        @1256 if ($观音托梦 == 57) {
+            @1257 GetNpcNum("土婆婆", $tpp)
+            @1258 if ($tpp < 1) {
+                @1259 return
+            } @1260
+            @1261 SetTaskLog($观音托梦, 60)
+            @1262 return
+        } @1263
+    } @1265
+    @1267 proc bs {
+        @1268 Random($r, 3)
+        @1269 if ($r == 1) {
+            @1270 GiveItem("强化宝石", 5, 1)
+            @1271 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得5颗强化宝石！")
+            @1272 MsgLog("活动奖励", "按顺序完成观音托梦活动获得5颗强化宝石")
+            @1273 return
+        } @1274
+        @1275 if ($r == 2) {
+            @1276 GiveItem("强化灵符", 1, 1)
+            @1277 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得1张强化灵符！")
+            @1278 MsgLog("活动奖励", "按顺序完成观音托梦活动获得1张强化灵符")
+            @1279 return
+        } @1280
+        @1281 if ($r == 3) {
+            @1282 GiveItem("强化幸运符", 2, 1)
+            @1283 SendMsgToWorld("恭喜『%s』按特殊顺序完成观音托梦活动获得2张强化幸运符！")
+            @1284 MsgLog("活动奖励", "按顺序完成观音托梦活动获得2张强化幸运符")
+            @1285 return
+        } @1286
+    } @1288
+}

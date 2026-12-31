@@ -1,0 +1,180 @@
+// Migrated from task\活动\金钱换双倍元神.txt
+#[source(path = "Usr/GameServer/Task/活动/金钱换双倍元神.txt", sha256 = "10dc6890c97f21c48d847cdf6264299416262282e6aba5ba4244859bb8985469", bytes = 2841, encoding = "utf-8-sig")]
+script server "task\\活动\\金钱换双倍元神.txt" vpath "\\Task\\活动\\金钱换双倍元神.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($金钱换双倍元神)
+        @3 GetFlagTime(1, $time)
+        @4 if ($time > 0) {
+            @5 SendMsgToSpc("您身上仍然有双倍元神时间，不能继续领取时间")
+            @6 return
+        } @7
+        @8 GetClassLevel($cl)
+        @9 GetLevel($l)
+        @10 if ($cl <= 1) {
+            @11 if ($l >= 60) {
+                @12 GetGold($G)
+                @13 if ($G < 6000) {
+                    @14 SendMsgToSpc("您身上的金钱不足6000")
+                    @15 return
+                } @16
+                @17 TakeGold(6000)
+                @18 AddFlagTime(1, 3600)
+                @19 return
+            } @20
+            @22 if ($l >= 40) {
+                @23 GetGold($G)
+                @24 if ($G < 3000) {
+                    @25 SendMsgToSpc("您身上的金钱不足3000")
+                    @26 return
+                } @27
+                @28 TakeGold(3000)
+                @29 AddFlagTime(1, 3600)
+                @30 return
+            } @31
+            @33 if ($l >= 20) {
+                @34 GetGold($G)
+                @35 if ($G < 2000) {
+                    @36 SendMsgToSpc("您身上的金钱不足2000")
+                    @37 return
+                } @38
+                @39 TakeGold(2000)
+                @40 AddFlagTime(1, 3600)
+                @41 return
+            } @42
+            @43 AddFlagTime(1, 3600)
+            @44 return
+        } @45
+        @47 if ($cl == 2) {
+            @48 if ($l >= 60) {
+                @49 GetGold($G)
+                @50 if ($G < 12000) {
+                    @51 SendMsgToSpc("您身上的金钱不足12000")
+                    @52 return
+                } @53
+                @54 TakeGold(12000)
+                @55 AddFlagTime(1, 3600)
+                @56 return
+            } @57
+            @59 if ($l >= 40) {
+                @60 GetGold($G)
+                @61 if ($G < 6000) {
+                    @62 SendMsgToSpc("您身上的金钱不足6000")
+                    @63 return
+                } @64
+                @65 TakeGold(6000)
+                @66 AddFlagTime(1, 3600)
+                @67 return
+            } @68
+            @70 if ($l >= 20) {
+                @71 GetGold($G)
+                @72 if ($G < 4000) {
+                    @73 SendMsgToSpc("您身上的金钱不足4000")
+                    @74 return
+                } @75
+                @76 TakeGold(4000)
+                @77 AddFlagTime(1, 3600)
+                @78 return
+            } @79
+            @80 AddFlagTime(1, 3600)
+            @81 return
+        } @82
+        @84 if ($cl == 3) {
+            @86 if ($l >= 80) {
+                @87 GetGold($G)
+                @88 if ($G < 24000) {
+                    @89 SendMsgToSpc("您身上的金钱不足2万4千")
+                    @90 return
+                } @91
+                @92 TakeGold(24000)
+                @93 AddFlagTime(1, 3600)
+                @94 return
+            } @95
+            @98 if ($l >= 60) {
+                @99 GetGold($G)
+                @100 if ($G < 18000) {
+                    @101 SendMsgToSpc("您身上的金钱不足18000")
+                    @102 return
+                } @103
+                @104 TakeGold(18000)
+                @105 AddFlagTime(1, 3600)
+                @106 return
+            } @107
+            @109 if ($l >= 40) {
+                @110 GetGold($G)
+                @111 if ($G < 9000) {
+                    @112 SendMsgToSpc("您身上的金钱不足9000")
+                    @113 return
+                } @114
+                @115 TakeGold(9000)
+                @116 AddFlagTime(1, 3600)
+                @117 return
+            } @118
+            @120 if ($l >= 20) {
+                @121 GetGold($G)
+                @122 if ($G < 6000) {
+                    @123 SendMsgToSpc("您身上的金钱不足6000")
+                    @124 return
+                } @125
+                @126 TakeGold(6000)
+                @127 AddFlagTime(1, 3600)
+                @128 return
+            } @129
+            @130 AddFlagTime(1, 3600)
+            @131 return
+        } @132
+        @134 if ($cl >= 4) {
+            @136 if ($l >= 100) {
+                @137 GetGold($G)
+                @138 if ($G < 40000) {
+                    @139 SendMsgToSpc("您身上的金钱不足4万")
+                    @140 return
+                } @141
+                @142 TakeGold(40000)
+                @143 AddFlagTime(1, 3600)
+                @144 return
+            } @145
+            @148 if ($l >= 80) {
+                @149 GetGold($G)
+                @150 if ($G < 32000) {
+                    @151 SendMsgToSpc("您身上的金钱不足32000")
+                    @152 return
+                } @153
+                @154 TakeGold(32000)
+                @155 AddFlagTime(1, 3600)
+                @156 return
+            } @157
+            @160 if ($l >= 60) {
+                @161 GetGold($G)
+                @162 if ($G < 24000) {
+                    @163 SendMsgToSpc("您身上的金钱不足24000")
+                    @164 return
+                } @165
+                @166 TakeGold(24000)
+                @167 AddFlagTime(1, 3600)
+                @168 return
+            } @169
+            @171 if ($l >= 40) {
+                @172 GetGold($G)
+                @173 if ($G < 12000) {
+                    @174 SendMsgToSpc("您身上的金钱不足12000")
+                    @175 return
+                } @176
+                @177 TakeGold(12000)
+                @178 AddFlagTime(1, 3600)
+                @179 return
+            } @180
+            @182 if ($l >= 20) {
+                @183 GetGold($G)
+                @184 if ($G < 8000) {
+                    @185 SendMsgToSpc("您身上的金钱不足8000")
+                    @186 return
+                } @187
+                @188 TakeGold(8000)
+                @189 AddFlagTime(1, 3600)
+                @190 return
+            } @191
+            @192 AddFlagTime(1, 3600)
+            @193 return
+        } @194
+    } @196
+}

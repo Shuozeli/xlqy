@@ -1,0 +1,31 @@
+// Migrated from task\主线任务\玲珑宝盒之怪.txt
+#[source(path = "Usr/GameServer/Task/主线任务/玲珑宝盒之怪.txt", sha256 = "d947380b4a227f30d440986c018996b0c4b7f1b121239676c5e0bd6b92b275b9", bytes = 599, encoding = "utf-8-sig")]
+script server "task\\主线任务\\玲珑宝盒之怪.txt" vpath "\\Task\\主线任务\\玲珑宝盒之怪.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("玲珑宝盒", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有玲珑宝盒")
+            @5 return
+        } @6
+        @7 GetTaskLog($黄金玲珑)
+        @8 if ($黄金玲珑 == 1) {
+            @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @10 AddNpc("护宝小妖", 2)
+            @11 SetTaskVar($黄金玲珑, 2)
+            @12 SetTaskLog($黄金玲珑, 2)
+            @13 return
+        } @14
+        @15 if ($黄金玲珑 == 2) {
+            @16 GetItem("黄金钥匙", 1, $黄金钥匙)
+            @17 if ($黄金钥匙 < 1) {
+                @18 return
+            } @19
+            @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @21 TakeItem("黄金钥匙", 1)
+            @22 AddNpc("魔种慧清", 1)
+            @23 SetTaskLog($黄金玲珑, 3)
+            @24 SetTaskVar($黄金玲珑, 3)
+            @25 return
+        } @26
+    } @27
+}

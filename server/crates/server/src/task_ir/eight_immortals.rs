@@ -14,12 +14,11 @@
 //!   again: 妙善 and 百草堂 ask for that.
 
 use super::{
-    HostControl, IrInstruction, IrScript, PlayerTaskHost, SourceVarList, TaskIrCatalogue,
-    TaskWorldAction,
+    HostControl, IrArgument, IrInstruction, IrOperand, IrOperator, IrScript, PlayerTaskHost,
+    SourceVarList, TaskIrCatalogue, TaskWorldAction,
 };
 use crate::{quest_ring, task_state};
 use anyhow::{anyhow, ensure, Result};
-use serde_json::json;
 use xlqy3_shared::models::{Inventory, PlayerState};
 
 const ENVOY: &str = xlqy3_shared::tr!(r"talk\杭州城\启缘使者.txt");
@@ -150,34 +149,63 @@ const VARIABLES: [&str; 10] = [
 /// He fights whoever asks him, once a round.
 const DUELLIST: &str = xlqy3_shared::tr!("钟兴");
 
-pub(super) fn instruction(value: serde_json::Value) -> Result<IrInstruction> {
-    Ok(serde_json::from_value(value)?)
+fn blank_instruction(op: &str, line: u32, raw: String) -> IrInstruction {
+    IrInstruction {
+        op: op.into(),
+        source_line: line,
+        raw,
+        source_vm_reachable: true,
+        id: String::new(),
+        name: String::new(),
+        target: IrOperand::default(),
+        value: IrOperand::default(),
+        left: IrOperand::default(),
+        right: IrOperand::default(),
+        operator: IrOperator::default(),
+        host_name: String::new(),
+        arguments: Vec::new(),
+        portrait: String::new(),
+        speaker: String::new(),
+        text: String::new(),
+        choices: Vec::new(),
+        target_runtime: String::new(),
+        normalized_target: String::new(),
+        resolution: String::new(),
+        resolved_sources: Vec::new(),
+        token: String::new(),
+        reason: String::new(),
+        jump_target: None,
+    }
 }
 
 pub(super) fn use_item_zero(line: u32) -> Result<IrInstruction> {
-    instruction(json!({
-        "op": "host_call",
-        "source_line": line,
-        "raw": "UseItem(0)",
-        "host_name": "UseItem",
-        "arguments": [{ "raw": "0", "kind": "integer", "value": 0 }],
-    }))
+    let mut ins = blank_instruction("host_call", line, "UseItem(0)".into());
+    ins.host_name = "UseItem".into();
+    ins.arguments = vec![IrArgument {
+        kind: "integer".into(),
+        raw: "0".into(),
+        name: String::new(),
+        value: 0i64.into(),
+    }];
+    Ok(ins)
 }
 
 pub(super) fn send_msg(line: u32, text: &str) -> Result<IrInstruction> {
-    instruction(json!({
-        "op": "host_call",
-        "source_line": line,
-        "raw": format!("SendMsgToSpc(\"{text}\")"),
-        "host_name": "SendMsgToSpc",
-        "arguments": [{ "raw": format!("\"{text}\""), "kind": "string", "value": text }],
-    }))
+    let mut ins = blank_instruction("host_call", line, format!("SendMsgToSpc(\"{text}\")"));
+    ins.host_name = "SendMsgToSpc".into();
+    ins.arguments = vec![IrArgument {
+        kind: "string".into(),
+        raw: format!("\"{text}\""),
+        name: String::new(),
+        value: text.into(),
+    }];
+    Ok(ins)
 }
 
 pub(super) fn call(host: &str, line: u32) -> Result<IrInstruction> {
-    instruction(json!({
-        "op": "host_call", "source_line": line, "raw": format!("{host}()"), "host_name": host,
-    }))
+    let mut ins = blank_instruction("host_call", line, format!("{host}()"));
+    ins.host_name = host.into();
+    Ok(ins)
 }
 
 /// `If($variable == value)`, `body`, `EndIf`.
@@ -187,18 +215,28 @@ pub(super) fn when(
     line: u32,
     body: Vec<IrInstruction>,
 ) -> Result<Vec<IrInstruction>> {
-    let head = instruction(json!({
-        "op": "if", "source_line": line, "raw": format!("If(${variable} == {value})"),
-        "left": { "kind": "variable", "name": variable, "raw": format!("${variable}") },
-        "operator": { "raw": "==", "normalized": "==" },
-        "right": { "kind": "integer", "value": value, "raw": value.to_string() },
-    }))?;
-    let end = instruction(json!({ "op": "end_if", "source_line": line, "raw": "EndIf" }))?;
+    let mut head = blank_instruction("if", line, format!("If(${variable} == {value})"));
+    head.left = IrOperand {
+        kind: "variable".into(),
+        name: variable.into(),
+        value: 0,
+        raw: format!("${variable}"),
+    };
+    head.operator = IrOperator {
+        normalized: "==".into(),
+    };
+    head.right = IrOperand {
+        kind: "integer".into(),
+        name: String::new(),
+        value,
+        raw: value.to_string(),
+    };
+    let end = blank_instruction("end_if", line, "EndIf".into());
     Ok(std::iter::once(head).chain(body).chain([end]).collect())
 }
 
 pub(super) fn stop(line: u32) -> Result<IrInstruction> {
-    instruction(json!({ "op": "return", "source_line": line, "raw": "Return" }))
+    Ok(blank_instruction("return", line, "Return".into()))
 }
 
 pub(super) fn is_call(instruction: &IrInstruction, host: &str) -> bool {
@@ -270,25 +308,6 @@ impl TaskIrCatalogue {
             script.source.sha256 == SEALED_SPIRIT_SHA256,
             "{SEALED_SPIRIT_SCRIPT} source script changed; review the sealed-spirit guard"
         );
-        let use_item_zero = |line: u32| -> Result<IrInstruction> {
-            instruction(json!({
-                "op": "host_call",
-                "source_line": line,
-                "raw": "UseItem(0)",
-                "host_name": "UseItem",
-                "arguments": [{ "raw": "0", "kind": "integer", "value": 0 }],
-            }))
-        };
-        let send_msg = |line: u32, text: &str| -> Result<IrInstruction> {
-            instruction(json!({
-                "op": "host_call",
-                "source_line": line,
-                "raw": format!("SendMsgToSpc(\"{text}\")"),
-                "host_name": "SendMsgToSpc",
-                "arguments": [{ "raw": format!("\"{text}\""), "kind": "string", "value": text }],
-            }))
-        };
-
         // Patch from back to front so earlier indices stay valid.
         let end_proc = place(script, |line| line.op == "end_proc")?;
         let end_line = script.instructions[end_proc].source_line;

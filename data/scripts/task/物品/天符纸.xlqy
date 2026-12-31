@@ -1,0 +1,22 @@
+// Migrated from task\物品\天符纸.txt
+#[source(path = "Usr/GameServer/Task/物品/天符纸.txt", sha256 = "2fe5b62c302185685bb46b6cb81146bf154a66a70812d3f78194440ad364ea0a", bytes = 323, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("天符纸") id "task\\物品\\天符纸.txt" vpath "\\Task\\物品\\天符纸.txt" {
+    @1 proc Main {
+        @2 GetMapPk($Pk)
+        @3 if ($Pk != 1) {
+            @4 SendMsgToSpc("不能在城镇或者特殊地图里面使用此物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetTaskLog($孝感动天)
+        @9 if ($孝感动天 == 56) {
+            @10 UseItem(1)
+            @11 AddNpc("天庭追兵")
+            @12 SetKillNpc("天庭追兵", 0)
+            @13 SetTaskLog($孝感动天, 57)
+            @14 return
+        } @15
+        @16 UseItem(0)
+    } @17
+}

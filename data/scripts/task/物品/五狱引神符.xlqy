@@ -1,0 +1,38 @@
+// Migrated from task\物品\五狱引神符.txt
+#[source(path = "Usr/GameServer/Task/物品/五狱引神符.txt", sha256 = "5d14ec4a7b5d82d2ac8a4f7ed2863b359b0a46d182b90f4ebf891acf33406a43", bytes = 483, encoding = "utf-8-sig")]
+#[allow(legacy_consume, legacy_unbalanced)]
+on_use item("五狱引神符") id "task\\物品\\五狱引神符.txt" vpath "\\Task\\物品\\五狱引神符.txt" {
+    @1 proc Main {
+        @3 GetMapPk($Pk)
+        @4 if ($Pk != 1) {
+            @5 SendMsgToSpc("不能在该地图使用此符")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 UseItem(1)
+        @11 GetLevel($L)
+        @12 if ($L <= 10) {
+            @13 AddNpc("千年古藤", 1)
+            @14 return
+        } @15
+        @16 if ($L <= 20) {
+            @17 AddNpc("火狐妖", 1)
+            @18 return
+        } @19
+        @20 if ($L <= 30) {
+            @21 AddNpc("吸血蝠王", 1)
+            @22 return
+        } @23
+        @24 if ($L <= 40) {
+            @25 AddNpc("诅咒火蟾精", 1)
+            @26 return
+        } @27
+        @28 if ($L <= 50) {
+            @29 AddNpc("千年龙蜕", 1)
+            @30 return
+        } @31
+        @32 AddNpc("邪恶骨魔", 1)
+        @33 return
+        @34 end_if
+    } @35
+}

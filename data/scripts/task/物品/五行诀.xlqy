@@ -1,0 +1,31 @@
+// Migrated from task\物品\五行诀.txt
+#[source(path = "Usr/GameServer/Task/物品/五行诀.txt", sha256 = "0721786bf22d86e37ea0f8c0b01aff97c97d060b5ba6479f2fcb6833e51f3807", bytes = 444, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("五行诀") id "task\\物品\\五行诀.txt" vpath "\\Task\\物品\\五行诀.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($T)
+        @3 if ($T != 1) {
+            @4 UseItem(0)
+            @5 SendMsgToSpc("您的队伍人数不足1人")
+            @6 return
+        } @7
+        @8 GetClassLevel($Cl)
+        @9 if ($Cl < 4) {
+            @10 UseItem(0)
+            @11 SendMsgToSpc("您不是四飞玩家")
+            @12 return
+        } @13
+        @15 UseItem(1)
+        @16 Random($R, 2)
+        @17 if ($R == 1) {
+            @18 LoadMap("\\Map\\五行山\\五行山山洞三.map")
+            @19 Stand(8178, 7712, 5)
+            @20 return
+        } @21
+        @22 if ($R == 2) {
+            @23 LoadMap("\\Map\\五行山\\五行山山洞三.map")
+            @24 Stand(10400, 1013, 5)
+            @25 return
+        } @26
+    } @27
+}

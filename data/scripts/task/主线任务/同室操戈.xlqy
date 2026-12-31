@@ -1,0 +1,78 @@
+// Migrated from task\主线任务\同室操戈.txt
+#[source(path = "Usr/GameServer/Task/主线任务/同室操戈.txt", sha256 = "0351b729bf6440b000f40d3c1d34c1e94232e86a138c05fd957c81045ad9071a", bytes = 1377, encoding = "utf-8-sig")]
+script server "task\\主线任务\\同室操戈.txt" vpath "\\Task\\主线任务\\同室操戈.txt" {
+    @1 proc Main {
+        @3 GetClassType($ct)
+        @4 if ($ct != 2) {
+            @5 return
+        } @6
+        @7 GetTaskLog($同室操戈)
+        @8 if ($同室操戈 == 0) {
+            @9 SetTaskVar($同室操戈, 1)
+            @10 SetTaskLog($同室操戈, 1)
+            @11 return
+        } @12
+        @13 if ($同室操戈 == 1) {
+            @14 DeleteNpc("雷兽")
+            @15 DeleteNpc("雷兽")
+            @16 AddNpc("雷兽")
+            @17 AddNpc("雷兽")
+            @18 SetTaskVar($同室操戈, 2)
+            @19 SetTaskLog($同室操戈, 2)
+            @20 return
+        } @21
+        @22 if ($同室操戈 == 2) {
+            @23 GetKillNum($雷兽)
+            @24 if ($雷兽 < 2) {
+                @25 return
+            } @26
+            @27 SetTaskVar($同室操戈, 3)
+            @28 SetTaskLog($同室操戈, 3)
+            @29 return
+        } @30
+        @31 if ($同室操戈 == 3) {
+            @32 GetKillNum($樵夫周)
+            @33 if ($樵夫周 < 1) {
+                @34 return
+            } @35
+            @36 SetTaskVar($同室操戈, 4)
+            @37 SetTaskLog($同室操戈, 4)
+            @38 return
+        } @39
+        @40 if ($同室操戈 == 4) {
+            @41 DeleteNpc("九尾狐")
+            @42 DeleteNpc("九尾狐")
+            @43 AddNpc("九尾狐")
+            @44 AddNpc("九尾狐")
+            @45 SetTaskVar($同室操戈, 5)
+            @46 SetTaskLog($同室操戈, 5)
+            @47 return
+        } @48
+        @49 if ($同室操戈 == 5) {
+            @50 GetKillNum($九尾狐)
+            @51 if ($九尾狐 < 2) {
+                @52 return
+            } @53
+            @54 DeleteNpc("寒冰尸魔")
+            @55 AddNpc("寒冰尸魔")
+            @56 SetTaskVar($同室操戈, 6)
+            @57 SetTaskLog($同室操戈, 6)
+            @58 return
+        } @59
+        @60 if ($同室操戈 == 6) {
+            @61 GetItem("仙字石", 1, $xzs)
+            @62 if ($xzs < 1) {
+                @63 SendMsgToSpc("没有仙字石")
+                @64 return
+            } @65
+            @66 TakeItem("仙字石", 1)
+            @67 DelKillNpc("寒冰尸魔")
+            @68 DelKillNpc("九尾狐")
+            @69 DelKillNpc("雷兽")
+            @70 SetTaskVar($同室操戈, 7)
+            @71 SetTaskLog($同室操戈, 7)
+            @72 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @73 return
+        } @74
+    } @75
+}

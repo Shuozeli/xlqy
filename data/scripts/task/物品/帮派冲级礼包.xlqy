@@ -1,0 +1,37 @@
+// Migrated from task\物品\帮派冲级礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/帮派冲级礼包.txt", sha256 = "41ae07b692759bcec12435c2e2882ab9cfe4a31c8829c154d1099920594e00d6", bytes = 484, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("帮派冲级礼包") id "task\\物品\\帮派冲级礼包.txt" vpath "\\Task\\物品\\帮派冲级礼包.txt" {
+    @1 proc Main {
+        @2 UseItem(1)
+        @3 GetItemNum($Num)
+        @4 if ($Num > 31) {
+            @5 SendMsgToSpc("物品栏空间不足")
+            @6 UseItem(0)
+            @7 return
+        } @8
+        @10 GetClassLevel($cl)
+        @11 if ($cl < 1) {
+            @12 AddExp(50000)
+            @13 AddNumen(500)
+        } @14
+        @15 if ($cl == 1) {
+            @16 AddExp(100000)
+            @17 AddNumen(1000)
+        } @18
+        @20 if ($cl == 2) {
+            @21 AddExp(200000)
+            @22 AddNumen(2000)
+        } @23
+        @25 if ($cl == 3) {
+            @26 AddExp(300000)
+            @27 AddNumen(3000)
+        } @28
+        @30 if ($cl >= 4) {
+            @31 AddExp(400000)
+            @32 AddNumen(4000)
+        } @33
+        @35 GiveItem("元神丹", 10, 1)
+        @36 GiveItem("声望丹", 10, 1)
+    } @39
+}

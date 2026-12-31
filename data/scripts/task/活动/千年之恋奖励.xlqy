@@ -1,0 +1,804 @@
+// Migrated from task\活动\千年之恋奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/千年之恋奖励.txt", sha256 = "6f09655d1b9c689798b70ec1f94479fde61a5118f859e9a06ebfe0ea23398f94", bytes = 15396, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\千年之恋奖励.txt" vpath "\\Task\\活动\\千年之恋奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($千年之恋奖励)
+        @4 GetItem("杨柳叶", 1, $gfps)
+        @5 if ($gfps < 1) {
+            @6 SendMsgToSpc("你没有杨柳叶")
+            @7 return
+        } @8
+        @11 GetTaskLog($千年之恋)
+        @12 if ($千年之恋 == 0) {
+            @13 GetNpcNum("白素贞", $sz)
+            @14 if ($sz < 1) {
+                @15 return
+            } @16
+            @17 SetTaskLog($千年之恋, 1)
+            @18 return
+        } @19
+        @22 if ($千年之恋 == 1) {
+            @23 GetNpcNum("月老", $sz)
+            @24 if ($sz < 1) {
+                @25 return
+            } @26
+            @27 SetTaskLog($千年之恋, 2)
+            @28 return
+        } @29
+        @32 if ($千年之恋 == 2) {
+            @33 GetNpcNum("白素贞", $sz)
+            @34 if ($sz < 1) {
+                @35 return
+            } @36
+            @37 SetTaskLog($千年之恋, 3)
+            @38 return
+        } @39
+        @42 if ($千年之恋 == 3) {
+            @43 GetNpcNum("小青", $sz)
+            @44 if ($sz < 1) {
+                @45 return
+            } @46
+            @47 SetTaskLog($千年之恋, 4)
+            @48 return
+        } @49
+        @52 if ($千年之恋 == 4) {
+            @53 GetNpcNum("小青", $sz)
+            @54 if ($sz < 1) {
+                @55 return
+            } @56
+            @57 GetItem("天山雪莲", 1, $xl)
+            @58 if ($xl < 1) {
+                @59 return
+            } @60
+            @61 TakeItem("天山雪莲", 1)
+            @62 SetTaskLog($千年之恋, 5)
+            @63 return
+        } @64
+        @67 if ($千年之恋 == 5) {
+            @68 GetNpcNum("白素贞", $sz)
+            @69 if ($sz < 1) {
+                @70 return
+            } @71
+            @72 SetTaskLog($千年之恋, 6)
+            @73 return
+        } @74
+        @77 if ($千年之恋 == 6) {
+            @78 GetNpcNum("小青", $sz)
+            @79 if ($sz < 1) {
+                @80 return
+            } @81
+            @82 SetTaskLog($千年之恋, 7)
+            @83 SetKillNpc("东方鬼", 0)
+            @84 SetKillNpc("西方鬼", 0)
+            @85 SetKillNpc("南方鬼", 0)
+            @86 SetKillNpc("北方鬼", 0)
+            @87 SetKillNpc("中央鬼", 0)
+            @88 return
+        } @89
+        @93 if ($千年之恋 == 7) {
+            @94 GetNpcNum("小青", $sz)
+            @95 if ($sz < 1) {
+                @96 return
+            } @97
+            @98 GetKillNum($东方鬼)
+            @99 GetKillNum($西方鬼)
+            @100 GetKillNum($南方鬼)
+            @101 GetKillNum($北方鬼)
+            @102 GetKillNum($中央鬼)
+            @103 if ($东方鬼 < 1) {
+                @104 return
+            } @105
+            @106 if ($西方鬼 < 1) {
+                @107 return
+            } @108
+            @109 if ($南方鬼 < 1) {
+                @110 return
+            } @111
+            @112 if ($北方鬼 < 1) {
+                @113 return
+            } @114
+            @115 if ($中央鬼 < 1) {
+                @116 return
+            } @117
+            @118 DelKillNpc("中央鬼")
+            @119 DelKillNpc("东方鬼")
+            @120 DelKillNpc("西方鬼")
+            @121 DelKillNpc("南方鬼")
+            @122 DelKillNpc("北方鬼")
+            @123 SetTaskLog($千年之恋, 8)
+            @124 return
+        } @125
+        @127 if ($千年之恋 == 8) {
+            @128 GetNpcNum("小青", $sz)
+            @129 if ($sz < 1) {
+                @130 return
+            } @131
+            @132 Random($yp, 9)
+            @133 if ($yp == 1) {
+                @134 SetTaskLog($千年之恋, 9)
+                @135 return
+            } @136
+            @138 if ($yp == 2) {
+                @139 SetTaskLog($千年之恋, 10)
+                @140 return
+            } @141
+            @143 if ($yp == 3) {
+                @144 SetTaskLog($千年之恋, 11)
+                @145 return
+            } @146
+            @148 if ($yp == 4) {
+                @149 SetTaskLog($千年之恋, 12)
+                @150 return
+            } @151
+            @153 if ($yp == 5) {
+                @154 SetTaskLog($千年之恋, 13)
+                @155 return
+            } @156
+            @158 if ($yp == 6) {
+                @159 SetTaskLog($千年之恋, 14)
+                @160 return
+            } @161
+            @163 if ($yp == 7) {
+                @164 SetTaskLog($千年之恋, 15)
+                @165 return
+            } @166
+            @168 if ($yp == 8) {
+                @169 SetTaskLog($千年之恋, 16)
+                @170 return
+            } @171
+            @173 if ($yp == 9) {
+                @174 SetTaskLog($千年之恋, 17)
+                @175 return
+            } @176
+            @178 return
+        } @179
+        @183 if ($千年之恋 == 9) {
+            @184 GetNpcNum("小青", $sz)
+            @185 if ($sz < 1) {
+                @186 return
+            } @187
+            @188 GetItem("三七", 20, $sq)
+            @189 GetItem("五倍子", 15, $wbz)
+            @190 if ($sq < 20) {
+                @191 return
+            } @192
+            @193 if ($wbz < 15) {
+                @194 return
+            } @195
+            @196 TakeItem("三七", 20)
+            @197 TakeItem("五倍子", 15)
+            @198 SetTaskLog($千年之恋, 18)
+            @199 return
+        } @200
+        @203 if ($千年之恋 == 10) {
+            @204 GetNpcNum("小青", $sz)
+            @205 if ($sz < 1) {
+                @206 return
+            } @207
+            @208 GetItem("三七", 20, $sq)
+            @209 GetItem("甘草", 15, $gc)
+            @210 if ($sq < 20) {
+                @211 return
+            } @212
+            @213 if ($gc < 15) {
+                @214 return
+            } @215
+            @216 TakeItem("三七", 20)
+            @217 TakeItem("甘草", 15)
+            @218 SetTaskLog($千年之恋, 18)
+            @219 return
+        } @220
+        @223 if ($千年之恋 == 11) {
+            @224 GetNpcNum("小青", $sz)
+            @225 if ($sz < 1) {
+                @226 return
+            } @227
+            @228 GetItem("三七", 20, $sq)
+            @229 GetItem("天麻", 15, $gc)
+            @230 if ($sq < 20) {
+                @231 return
+            } @232
+            @233 if ($gc < 15) {
+                @234 return
+            } @235
+            @236 TakeItem("三七", 20)
+            @237 TakeItem("天麻", 15)
+            @238 SetTaskLog($千年之恋, 18)
+            @239 return
+        } @240
+        @243 if ($千年之恋 == 12) {
+            @244 GetNpcNum("小青", $sz)
+            @245 if ($sz < 1) {
+                @246 return
+            } @247
+            @248 GetItem("三七", 20, $sq)
+            @249 GetItem("防风", 15, $tm)
+            @250 if ($sq < 20) {
+                @251 return
+            } @252
+            @253 if ($tm < 15) {
+                @254 return
+            } @255
+            @256 TakeItem("三七", 20)
+            @257 TakeItem("防风", 15)
+            @258 SetTaskLog($千年之恋, 18)
+            @259 return
+        } @260
+        @263 if ($千年之恋 == 13) {
+            @264 GetNpcNum("小青", $sz)
+            @265 if ($sz < 1) {
+                @266 return
+            } @267
+            @268 GetItem("紫参", 20, $sq)
+            @269 GetItem("丹参", 15, $tm)
+            @270 if ($sq < 20) {
+                @271 return
+            } @272
+            @273 if ($tm < 15) {
+                @274 return
+            } @275
+            @276 TakeItem("紫参", 20)
+            @277 TakeItem("丹参", 15)
+            @278 SetTaskLog($千年之恋, 18)
+            @279 return
+        } @280
+        @283 if ($千年之恋 == 14) {
+            @284 GetNpcNum("小青", $sz)
+            @285 if ($sz < 1) {
+                @286 return
+            } @287
+            @288 GetItem("黄芪", 10, $hq)
+            @289 GetItem("白果", 10, $bg)
+            @290 if ($hq < 10) {
+                @291 return
+            } @292
+            @293 if ($bg < 10) {
+                @294 return
+            } @295
+            @296 TakeItem("黄芪", 10)
+            @297 TakeItem("白果", 10)
+            @298 SetTaskLog($千年之恋, 18)
+            @299 return
+        } @300
+        @303 if ($千年之恋 == 15) {
+            @304 GetNpcNum("小青", $sz)
+            @305 if ($sz < 1) {
+                @306 return
+            } @307
+            @308 GetItem("灵芝", 10, $zs)
+            @309 GetItem("芍药", 6, $ds)
+            @310 if ($zs < 10) {
+                @311 return
+            } @312
+            @313 if ($ds < 6) {
+                @314 return
+            } @315
+            @316 TakeItem("灵芝", 10)
+            @317 TakeItem("芍药", 6)
+            @318 SetTaskLog($千年之恋, 18)
+            @319 return
+        } @320
+        @323 if ($千年之恋 == 16) {
+            @324 GetNpcNum("小青", $sz)
+            @325 if ($sz < 1) {
+                @326 return
+            } @327
+            @328 GetItem("牡丹", 6, $md)
+            @329 GetItem("薄荷", 10, $bh)
+            @330 if ($md < 6) {
+                @331 return
+            } @332
+            @333 if ($bh < 10) {
+                @334 return
+            } @335
+            @336 TakeItem("牡丹", 6)
+            @337 TakeItem("薄荷", 10)
+            @338 SetTaskLog($千年之恋, 18)
+            @339 return
+        } @340
+        @343 if ($千年之恋 == 17) {
+            @344 GetNpcNum("小青", $sz)
+            @345 if ($sz < 1) {
+                @346 return
+            } @347
+            @348 GetItem("何首乌", 6, $hsw)
+            @349 GetItem("葛根", 10, $gg)
+            @350 if ($hsw < 6) {
+                @351 return
+            } @352
+            @353 if ($gg < 10) {
+                @354 return
+            } @355
+            @356 TakeItem("何首乌", 6)
+            @357 TakeItem("葛根", 10)
+            @358 SetTaskLog($千年之恋, 18)
+            @359 return
+        } @360
+        @362 if ($千年之恋 == 18) {
+            @363 GetNpcNum("白素贞", $sz)
+            @364 if ($sz < 1) {
+                @365 return
+            } @366
+            @367 Random($Rm, 5)
+            @368 if ($Rm == 1) {
+                @369 SetTaskLog($千年之恋, 19)
+                @370 return
+            } @371
+            @373 if ($Rm == 2) {
+                @374 SetTaskLog($千年之恋, 20)
+                @375 return
+            } @376
+            @378 if ($Rm == 3) {
+                @379 SetTaskLog($千年之恋, 21)
+                @380 return
+            } @381
+            @383 if ($Rm == 4) {
+                @384 SetTaskLog($千年之恋, 22)
+                @385 return
+            } @386
+            @388 if ($Rm == 5) {
+                @389 SetTaskLog($千年之恋, 23)
+                @390 return
+            } @391
+            @393 return
+        } @394
+        @398 if ($千年之恋 == 19) {
+            @399 GetNpcNum("白素贞", $sz)
+            @400 if ($sz < 1) {
+                @401 return
+            } @402
+            @403 GetItem("凝水石", 6, $hsw)
+            @404 GetItem("无根水", 10, $gg)
+            @405 if ($hsw < 6) {
+                @406 return
+            } @407
+            @408 if ($gg < 10) {
+                @409 return
+            } @410
+            @411 TakeItem("凝水石", 6)
+            @412 TakeItem("无根水", 10)
+            @413 SetTaskLog($千年之恋, 24)
+            @414 return
+        } @415
+        @417 if ($千年之恋 == 20) {
+            @418 GetNpcNum("白素贞", $sz)
+            @419 if ($sz < 1) {
+                @420 return
+            } @421
+            @422 GetItem("千年寒冰", 10, $sl)
+            @423 GetItem("无根水", 10, $wg)
+            @424 if ($sl < 10) {
+                @425 return
+            } @426
+            @427 if ($wg < 10) {
+                @428 return
+            } @429
+            @430 TakeItem("千年寒冰", 10)
+            @431 TakeItem("无根水", 10)
+            @432 SetTaskLog($千年之恋, 24)
+            @433 return
+        } @434
+        @436 if ($千年之恋 == 21) {
+            @437 GetNpcNum("白素贞", $sz)
+            @438 if ($sz < 1) {
+                @439 return
+            } @440
+            @441 GetItem("晨露水", 10, $sl)
+            @442 GetItem("千年寒冰", 10, $wg)
+            @443 if ($sl < 10) {
+                @444 return
+            } @445
+            @446 if ($wg < 10) {
+                @447 return
+            } @448
+            @449 TakeItem("晨露水", 10)
+            @450 TakeItem("千年寒冰", 10)
+            @451 SetTaskLog($千年之恋, 24)
+            @452 return
+        } @453
+        @455 if ($千年之恋 == 22) {
+            @456 GetNpcNum("白素贞", $sz)
+            @457 if ($sz < 1) {
+                @458 return
+            } @459
+            @460 GetItem("血灵食", 10, $sl)
+            @461 GetItem("千年寒冰", 10, $wg)
+            @462 if ($sl < 10) {
+                @463 return
+            } @464
+            @465 if ($wg < 10) {
+                @466 return
+            } @467
+            @468 TakeItem("血灵食", 10)
+            @469 TakeItem("千年寒冰", 10)
+            @470 SetTaskLog($千年之恋, 24)
+            @471 return
+        } @472
+        @474 if ($千年之恋 == 23) {
+            @475 GetNpcNum("白素贞", $sz)
+            @476 if ($sz < 1) {
+                @477 return
+            } @478
+            @479 GetItem("洛羽仙芝", 10, $sl)
+            @480 GetItem("千年寒冰", 10, $wg)
+            @481 if ($sl < 10) {
+                @482 return
+            } @483
+            @484 if ($wg < 10) {
+                @485 return
+            } @486
+            @487 TakeItem("洛羽仙芝", 10)
+            @488 TakeItem("千年寒冰", 10)
+            @489 SetTaskLog($千年之恋, 24)
+            @490 return
+        } @491
+        @494 if ($千年之恋 == 24) {
+            @495 GetNpcNum("小青", $sz)
+            @496 if ($sz < 1) {
+                @497 return
+            } @498
+            @499 SetTaskLog($千年之恋, 25)
+            @500 return
+        } @501
+        @504 if ($千年之恋 == 25) {
+            @505 GetNpcNum("王母", $sz)
+            @506 if ($sz < 1) {
+                @507 return
+            } @508
+            @509 SetTaskLog($千年之恋, 26)
+            @510 return
+        } @511
+        @514 if ($千年之恋 == 26) {
+            @515 GetNpcNum("观音大士", $sz)
+            @516 if ($sz < 1) {
+                @517 return
+            } @518
+            @519 SetTaskLog($千年之恋, 27)
+            @520 return
+        } @521
+        @523 if ($千年之恋 == 27) {
+            @524 GetNpcNum("观音大士", $sz)
+            @525 if ($sz < 1) {
+                @526 return
+            } @527
+            @528 GetItem("水灵石", 20, $sl)
+            @529 GetItem("凝水石", 15, $ns)
+            @530 if ($sl < 20) {
+                @531 return
+            } @532
+            @533 if ($ns < 15) {
+                @534 return
+            } @535
+            @536 TakeItem("水灵石", 20)
+            @537 TakeItem("凝水石", 15)
+            @538 GiveItem("净瓶水", 1)
+            @539 SetTaskLog($千年之恋, 28)
+            @540 return
+        } @541
+        @543 if ($千年之恋 == 28) {
+            @544 GetNpcNum("王母", $sz)
+            @545 if ($sz < 1) {
+                @546 return
+            } @547
+            @548 GetItem("净瓶水", 1, $yjp)
+            @549 if ($yjp < 1) {
+                @550 return
+            } @551
+            @552 TakeItem("净瓶水", 1)
+            @553 GiveItem("九凤镯", 1)
+            @554 SetKillNpc("九凤守将", 0)
+            @555 SetTaskLog($千年之恋, 29)
+            @556 return
+        } @557
+        @559 if ($千年之恋 == 29) {
+            @560 GetNpcNum("王母", $sz)
+            @561 if ($sz < 1) {
+                @562 return
+            } @563
+            @564 GetKillNum($九凤守将)
+            @565 if ($九凤守将 < 1) {
+                @566 SendMsgToSpc("你没有杀死九凤守将")
+                @567 return
+            } @568
+            @569 DelKillNpc("九凤守将")
+            @570 GiveItem("仙草", 1)
+            @571 SetTaskLog($千年之恋, 30)
+            @572 return
+        } @573
+        @575 if ($千年之恋 == 30) {
+            @576 GetNpcNum("白素贞", $sz)
+            @577 if ($sz < 1) {
+                @578 return
+            } @579
+            @580 GetItem("仙草", 1, $xc)
+            @581 if ($xc < 1) {
+                @582 return
+            } @583
+            @584 TakeItem("仙草", 1)
+            @585 SetTaskLog($千年之恋, 31)
+            @586 return
+        } @587
+        @591 if ($千年之恋 == 31) {
+            @592 GetNpcNum("白素贞", $sz)
+            @593 if ($sz < 1) {
+                @594 return
+            } @595
+            @596 GetTeamNum($Num)
+            @597 if ($Num != 2) {
+                @598 return
+            } @599
+            @601 GetSex($Sex)
+            @602 if ($Sex == 0) {
+                @604 GetItem("阳符", 1, $tmp)
+                @605 if ($tmp < 1) {
+                    @606 SendMsgToSpc("缺少阳符!")
+                    @607 return
+                } @608
+                @610 GetTeamItem("阴符", 1, $tmp)
+                @611 if ($tmp < 1) {
+                    @612 SendMsgToSpc("队友缺少阴符!")
+                    @613 return
+                } @614
+                @616 GetTeamTaskLog($千年之恋)
+                @617 if ($千年之恋 != 31) {
+                    @618 TakeItem("阳符", 1)
+                    @619 TakeTeamItem("阴符", 1)
+                    @620 SetTaskLog($千年之恋, 32)
+                    @621 return
+                } @622
+                @624 TakeItem("阳符", 1)
+                @625 TakeTeamItem("阴符", 1)
+                @626 SetTaskLog($千年之恋, 32)
+                @627 SetTeamLog($千年之恋, 32)
+                @628 return
+            } @629
+            @631 if ($Sex == 1) {
+                @633 GetItem("阴符", 1, $tmp)
+                @634 if ($tmp < 1) {
+                    @635 SendMsgToSpc("缺少阴符!")
+                    @636 return
+                } @637
+                @639 GetTeamItem("阳符", 1, $tmp)
+                @640 if ($tmp < 1) {
+                    @641 SendMsgToSpc("队友缺少阳符!")
+                    @642 return
+                } @643
+                @645 GetTeamTaskLog($千年之恋)
+                @646 if ($千年之恋 != 31) {
+                    @647 TakeItem("阴符", 1)
+                    @648 TakeTeamItem("阳符", 1)
+                    @649 SetTaskLog($千年之恋, 32)
+                    @650 return
+                } @651
+                @653 TakeItem("阴符", 1)
+                @654 TakeTeamItem("阳符", 1)
+                @655 SetTaskLog($千年之恋, 32)
+                @656 SetTeamLog($千年之恋, 32)
+                @657 return
+            } @658
+            @660 return
+        } @661
+        @663 if ($千年之恋 == 32) {
+            @664 GetNpcNum("许仙", $sz)
+            @665 if ($sz < 1) {
+                @666 return
+            } @667
+            @668 SetTaskLog($千年之恋, 33)
+            @669 return
+        } @670
+        @672 if ($千年之恋 == 33) {
+            @673 GetNpcNum("许仙", $sz)
+            @674 if ($sz < 1) {
+                @675 return
+            } @676
+            @677 GetItem("三世轮回丹", 1, $lhd)
+            @678 if ($lhd < 1) {
+                @679 return
+            } @680
+            @681 TakeItem("三世轮回丹", 1)
+            @682 SetTaskLog($千年之恋, 34)
+            @683 return
+        } @684
+        @687 if ($千年之恋 == 34) {
+            @688 GetNpcNum("白素贞", $sz)
+            @689 if ($sz < 1) {
+                @690 return
+            } @691
+            @692 SetTaskLog($千年之恋, 35)
+            @693 return
+        } @694
+        @696 if ($千年之恋 == 36) {
+            @697 GetNpcNum("知百事", $sz)
+            @698 if ($sz < 1) {
+                @699 return
+            } @700
+            @701 SetTaskLog($千年之恋, 37)
+            @702 GiveItem("混沌一气符", 1)
+            @703 GiveItem("土遁符", 1)
+            @704 return
+        } @705
+        @708 if ($千年之恋 == 37) {
+            @709 GetNpcNum("白素贞", $sz)
+            @710 if ($sz < 1) {
+                @711 return
+            } @712
+            @713 GetItem("混沌一气符", 1, $hy)
+            @714 GetItem("土遁符", 1, $td)
+            @715 if ($hy < 1) {
+                @716 return
+            } @717
+            @718 if ($td < 1) {
+                @719 return
+            } @720
+            @721 SetTaskLog($千年之恋, 38)
+            @722 return
+        } @723
+        @725 if ($千年之恋 == 39) {
+            @726 GetNpcNum("白素贞", $sz)
+            @727 if ($sz < 1) {
+                @728 return
+            } @729
+            @730 GetKillNum($法海魔身)
+            @731 if ($法海魔身 < 1) {
+                @732 SendMsgToSpc("没有杀死法海魔身")
+                @733 return
+            } @734
+            @735 TakeItem("杨柳叶", 1)
+            @736 AddFame(1)
+            @737 GetItem("循环任务令牌", 1, $xhrw)
+            @738 if ($xhrw >= 1) {
+                @739 call A
+                @740 return
+            } @741
+            @742 GetItem("循环任务符纸", 1, $xhfz)
+            @743 if ($xhfz >= 1) {
+                @744 TakeItem("循环任务符纸", 1)
+                @745 call A
+                @746 return
+            } @747
+            @749 CheckDate("2009-09-30", "2009-09-30", $T)
+            @750 if ($T == 1) {
+                @751 call GQ
+                @752 return
+            } @753
+            @754 CheckDate("2009-10-04", "2009-10-04", $T)
+            @755 if ($T == 1) {
+                @756 call GQ
+                @757 return
+            } @758
+            @759 CheckDate("2009-10-08", "2009-10-08", $T)
+            @760 if ($T == 1) {
+                @761 call GQ
+                @762 return
+            } @763
+            @765 GetClassLevel($cl)
+            @766 if ($cl == 0) {
+                @767 AddExp(400000)
+                @768 GiveGold(10000)
+                @769 AddNumen(1200)
+                @770 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得40万经验奖励")
+                @771 MsgLog("活动奖励", "完成千年之恋活动获得40万经验奖励.")
+            } @772
+            @773 if ($cl == 1) {
+                @774 AddExp(600000)
+                @775 GiveGold(14000)
+                @776 AddNumen(1600)
+                @777 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得60万经验奖励")
+                @778 MsgLog("活动奖励", "完成千年之恋活动获得60万经验奖励")
+            } @779
+            @780 if ($cl == 2) {
+                @781 AddExp(1000000)
+                @782 GiveGold(20000)
+                @783 AddNumen(2000)
+                @784 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得100万经验奖励")
+                @785 MsgLog("活动奖励", "完成千年之恋活动获得100万经验奖励")
+            } @786
+            @787 if ($cl == 3) {
+                @788 AddExp(1300000)
+                @789 GiveGold(30000)
+                @790 AddNumen(2400)
+                @791 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得130万经验奖励")
+                @792 MsgLog("活动奖励", "完成千年之恋活动获得130万经验奖励")
+            } @793
+            @794 if ($cl >= 4) {
+                @795 AddExp(1500000)
+                @796 GiveGold(40000)
+                @797 AddNumen(2800)
+                @798 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得150万经验奖励")
+                @799 MsgLog("活动奖励", "完成千年之恋活动获得150万经验奖励")
+            } @800
+            @801 DelKillNpc("法海魔身")
+            @802 DeleTaskLog($千年之恋)
+            @803 DeleTaskLog($千年物品)
+            @804 return
+        } @805
+    } @809
+    @811 proc A {
+        @812 GetClassLevel($cl)
+        @813 if ($cl == 0) {
+            @814 AddExp(600000)
+            @815 GiveGold(10000)
+            @816 AddNumen(1200)
+            @817 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得60万经验奖励")
+            @818 MsgLog("活动奖励", "完成千年之恋活动获得60万经验奖励.")
+        } @819
+        @820 if ($cl == 1) {
+            @821 AddExp(900000)
+            @822 GiveGold(14000)
+            @823 AddNumen(1600)
+            @824 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得90万经验奖励")
+            @825 MsgLog("活动奖励", "完成千年之恋活动获得90万经验奖励")
+        } @826
+        @827 if ($cl == 2) {
+            @828 AddExp(1500000)
+            @829 GiveGold(20000)
+            @830 AddNumen(2000)
+            @831 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得150万经验奖励")
+            @832 MsgLog("活动奖励", "完成千年之恋活动获得150万经验奖励")
+        } @833
+        @834 if ($cl == 3) {
+            @835 AddExp(1950000)
+            @836 GiveGold(30000)
+            @837 AddNumen(2400)
+            @838 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得195万经验奖励")
+            @839 MsgLog("活动奖励", "完成千年之恋活动获得195万经验奖励")
+        } @840
+        @841 if ($cl >= 4) {
+            @842 AddExp(2250000)
+            @843 GiveGold(40000)
+            @844 AddNumen(2800)
+            @845 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得225万经验奖励")
+            @846 MsgLog("活动奖励", "完成千年之恋活动获得225万经验奖励")
+        } @847
+        @848 DelKillNpc("法海魔身")
+        @849 DeleTaskLog($千年之恋)
+        @850 DeleTaskLog($千年物品)
+        @851 return
+        @852 end_if
+    } @856
+    @858 proc GQ {
+        @859 SendMsgToSpc("恭喜您获得国庆循环任务1.2倍经验奖励")
+        @860 GetClassLevel($cl)
+        @861 if ($cl == 0) {
+            @862 AddExp(480000)
+            @863 GiveGold(10000)
+            @864 AddNumen(1200)
+            @865 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得48万经验奖励")
+            @866 MsgLog("活动奖励", "完成千年之恋活动获得48万经验奖励.")
+        } @867
+        @868 if ($cl == 1) {
+            @869 AddExp(720000)
+            @870 GiveGold(14000)
+            @871 AddNumen(1600)
+            @872 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得72万经验奖励")
+            @873 MsgLog("活动奖励", "完成千年之恋活动获得72万经验奖励")
+        } @874
+        @875 if ($cl == 2) {
+            @876 AddExp(1200000)
+            @877 GiveGold(20000)
+            @878 AddNumen(2000)
+            @879 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得120万经验奖励")
+            @880 MsgLog("活动奖励", "完成千年之恋活动获得120万经验奖励")
+        } @881
+        @882 if ($cl == 3) {
+            @883 AddExp(1560000)
+            @884 GiveGold(30000)
+            @885 AddNumen(2400)
+            @886 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得156万经验奖励")
+            @887 MsgLog("活动奖励", "完成千年之恋活动获得156万经验奖励")
+        } @888
+        @889 if ($cl >= 4) {
+            @890 AddExp(1800000)
+            @891 GiveGold(40000)
+            @892 AddNumen(2800)
+            @893 SendMsgToWorld("恭喜『%s』完成千年之恋活动获得180万经验奖励")
+            @894 MsgLog("活动奖励", "完成千年之恋活动获得180万经验奖励")
+        } @895
+        @896 DelKillNpc("法海魔身")
+        @897 DeleTaskLog($千年之恋)
+        @898 DeleTaskLog($千年物品)
+        @899 return
+        @900 end_if
+    } @904
+}

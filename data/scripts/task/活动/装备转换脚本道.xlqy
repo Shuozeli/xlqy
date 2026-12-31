@@ -1,0 +1,659 @@
+// Migrated from task\活动\装备转换脚本道.txt
+#[source(path = "Usr/GameServer/Task/活动/装备转换脚本道.txt", sha256 = "14d2752659d3540f35551a9ae5a1e25e6911fd32988b9fb0ade67558b58f7007", bytes = 12645, encoding = "utf-8-sig")]
+script server "task\\活动\\装备转换脚本道.txt" vpath "\\Task\\活动\\装备转换脚本道.txt" {
+    @1 proc Main {
+        @2 GetCombItemNum($N)
+        @3 if ($N != 1) {
+            @4 SendMsgToSpc("生活技能栏只能放置一件物品")
+            @5 UseItem(0)
+            @6 return
+        } @7
+        @8 GetProfession($职业)
+        @9 if ($职业 != 2) {
+            @10 SendMsgToSpc("您的职业不是道家")
+            @11 return
+        } @12
+        @13 GetGold($G)
+        @14 if ($G < 50000) {
+            @15 SendMsgToSpc("您身上的仙币不足5万")
+            @16 return
+        } @17
+        @19 GetItemName($Name)
+        @23 CompString($Name, "炎钺杖", $Re)
+        @24 if ($Re == 0) {
+            @25 SetItemName("斩龙剑")
+            @26 TakeGold(50000)
+            @27 return
+        } @28
+        @29 CompString($Name, "霜冥刃", $Re)
+        @30 if ($Re == 0) {
+            @31 SetItemName("斩龙剑")
+            @32 TakeGold(50000)
+            @33 return
+        } @34
+        @35 CompString($Name, "寒戈杖", $Re)
+        @36 if ($Re == 0) {
+            @37 SetItemName("业火剑")
+            @38 TakeGold(50000)
+            @39 return
+        } @40
+        @41 CompString($Name, "祝融宝刀", $Re)
+        @42 if ($Re == 0) {
+            @43 SetItemName("业火剑")
+            @44 TakeGold(50000)
+            @45 return
+        } @46
+        @50 CompString($Name, "陨星杖", $Re)
+        @51 if ($Re == 0) {
+            @52 SetItemName("青冥宝剑")
+            @53 TakeGold(50000)
+            @54 return
+        } @55
+        @56 CompString($Name, "古锭刀", $Re)
+        @57 if ($Re == 0) {
+            @58 SetItemName("青冥宝剑")
+            @59 TakeGold(50000)
+            @60 return
+        } @61
+        @62 CompString($Name, "圣灵杖", $Re)
+        @63 if ($Re == 0) {
+            @64 SetItemName("太古灵剑")
+            @65 TakeGold(50000)
+            @66 return
+        } @67
+        @68 CompString($Name, "巫蛊灵刀", $Re)
+        @69 if ($Re == 0) {
+            @70 SetItemName("太古灵剑")
+            @71 TakeGold(50000)
+            @72 return
+        } @73
+        @78 CompString($Name, "噬魂血魔杖", $Re)
+        @79 if ($Re == 0) {
+            @80 SetItemName("弑魔灭灵剑")
+            @81 TakeGold(50000)
+            @82 return
+        } @83
+        @84 CompString($Name, "腾龙游天刀", $Re)
+        @85 if ($Re == 0) {
+            @86 SetItemName("弑魔灭灵剑")
+            @87 TakeGold(50000)
+            @88 return
+        } @89
+        @90 CompString($Name, "梦蝶血舞杖", $Re)
+        @91 if ($Re == 0) {
+            @92 SetItemName("炎蛇食妖剑")
+            @93 TakeGold(50000)
+            @94 return
+        } @95
+        @96 CompString($Name, "仙凰魔舞刃", $Re)
+        @97 if ($Re == 0) {
+            @98 SetItemName("炎蛇食妖剑")
+            @99 TakeGold(50000)
+            @100 return
+        } @101
+        @106 CompString($Name, "灭世杖", $Re)
+        @107 if ($Re == 0) {
+            @108 SetItemName("天煞魔剑")
+            @109 TakeGold(50000)
+            @110 return
+        } @111
+        @112 CompString($Name, "龙斩宝刀", $Re)
+        @113 if ($Re == 0) {
+            @114 SetItemName("天煞魔剑")
+            @115 TakeGold(50000)
+            @116 return
+        } @117
+        @118 CompString($Name, "妖冥杖", $Re)
+        @119 if ($Re == 0) {
+            @120 SetItemName("琉光剑")
+            @121 TakeGold(50000)
+            @122 return
+        } @123
+        @124 CompString($Name, "紫霞玄天刀", $Re)
+        @125 if ($Re == 0) {
+            @126 SetItemName("琉光剑")
+            @127 TakeGold(50000)
+            @128 return
+        } @129
+        @132 CompString($Name, "泣鬼封魔刀", $Re)
+        @133 if ($Re == 0) {
+            @134 SetItemName("地劫神剑")
+            @135 TakeGold(50000)
+            @136 return
+        } @137
+        @138 CompString($Name, "九天神蛟杖", $Re)
+        @139 if ($Re == 0) {
+            @140 SetItemName("地劫神剑")
+            @141 TakeGold(50000)
+            @142 return
+        } @143
+        @144 CompString($Name, "破空神刃", $Re)
+        @145 if ($Re == 0) {
+            @146 SetItemName("九阴勾魂剑")
+            @147 TakeGold(50000)
+            @148 return
+        } @149
+        @150 CompString($Name, "幻冥魔羽杖", $Re)
+        @151 if ($Re == 0) {
+            @152 SetItemName("九阴勾魂剑")
+            @153 TakeGold(50000)
+            @154 return
+        } @155
+        @159 CompString($Name, "沧海法衣", $Re)
+        @160 if ($Re == 0) {
+            @161 SetItemName("玄武道衣")
+            @162 TakeGold(50000)
+            @163 return
+        } @164
+        @165 CompString($Name, "武圣战甲", $Re)
+        @166 if ($Re == 0) {
+            @167 SetItemName("玄武道衣")
+            @168 TakeGold(50000)
+            @169 return
+        } @170
+        @171 CompString($Name, "澜沧法裙", $Re)
+        @172 if ($Re == 0) {
+            @173 SetItemName("三霄法裙")
+            @174 TakeGold(50000)
+            @175 return
+        } @176
+        @177 CompString($Name, "炎灵宝衣", $Re)
+        @178 if ($Re == 0) {
+            @179 SetItemName("三霄法裙")
+            @180 TakeGold(50000)
+            @181 return
+        } @182
+        @185 CompString($Name, "紫微帝袍", $Re)
+        @186 if ($Re == 0) {
+            @187 SetItemName("灵宝道袍")
+            @188 TakeGold(50000)
+            @189 return
+        } @190
+        @191 CompString($Name, "破军宝铠", $Re)
+        @192 if ($Re == 0) {
+            @193 SetItemName("灵宝道袍")
+            @194 TakeGold(50000)
+            @195 return
+        } @196
+        @197 CompString($Name, "昆仑战裙", $Re)
+        @198 if ($Re == 0) {
+            @199 SetItemName("仙娥宝衣")
+            @200 TakeGold(50000)
+            @201 return
+        } @202
+        @203 CompString($Name, "广寒仙甲", $Re)
+        @204 if ($Re == 0) {
+            @205 SetItemName("仙娥宝衣")
+            @206 TakeGold(50000)
+            @207 return
+        } @208
+        @211 CompString($Name, "公明华衣", $Re)
+        @212 if ($Re == 0) {
+            @213 SetItemName("紫绶仙衣")
+            @214 TakeGold(50000)
+            @215 return
+        } @216
+        @217 CompString($Name, "武曲神甲", $Re)
+        @218 if ($Re == 0) {
+            @219 SetItemName("紫绶仙衣")
+            @220 TakeGold(50000)
+            @221 return
+        } @222
+        @223 CompString($Name, "凰翔法裙", $Re)
+        @224 if ($Re == 0) {
+            @225 SetItemName("玄仙道衣")
+            @226 TakeGold(50000)
+            @227 return
+        } @228
+        @229 CompString($Name, "凤武圣甲", $Re)
+        @230 if ($Re == 0) {
+            @231 SetItemName("玄仙道衣")
+            @232 TakeGold(50000)
+            @233 return
+        } @234
+        @237 CompString($Name, "思冥法袍", $Re)
+        @238 if ($Re == 0) {
+            @239 SetItemName("通冥仙袍")
+            @240 TakeGold(50000)
+            @241 return
+        } @242
+        @243 CompString($Name, "金丝龙纹甲", $Re)
+        @244 if ($Re == 0) {
+            @245 SetItemName("通冥仙袍")
+            @246 TakeGold(50000)
+            @247 return
+        } @248
+        @249 CompString($Name, "月灵法裙", $Re)
+        @250 if ($Re == 0) {
+            @251 SetItemName("幻缈道衣")
+            @252 TakeGold(50000)
+            @253 return
+        } @254
+        @255 CompString($Name, "九龙碧玉甲", $Re)
+        @256 if ($Re == 0) {
+            @257 SetItemName("幻缈道衣")
+            @258 TakeGold(50000)
+            @259 return
+        } @260
+        @263 CompString($Name, "蚩尤神甲", $Re)
+        @264 if ($Re == 0) {
+            @265 SetItemName("血舞惑魔道袍")
+            @266 TakeGold(50000)
+            @267 return
+        } @268
+        @269 CompString($Name, "圣灵玄天衣", $Re)
+        @270 if ($Re == 0) {
+            @271 SetItemName("血舞惑魔道袍")
+            @272 TakeGold(50000)
+            @273 return
+        } @274
+        @275 CompString($Name, "金丝血惑甲", $Re)
+        @276 if ($Re == 0) {
+            @277 SetItemName("缥灵通神衣")
+            @278 TakeGold(50000)
+            @279 return
+        } @280
+        @281 CompString($Name, "瑶池仙姬裙", $Re)
+        @282 if ($Re == 0) {
+            @283 SetItemName("缥灵通神衣")
+            @284 TakeGold(50000)
+            @285 return
+        } @286
+        @290 CompString($Name, "金光冠", $Re)
+        @291 if ($Re == 0) {
+            @292 SetItemName("麒麟道冠")
+            @293 TakeGold(50000)
+            @294 return
+        } @295
+        @296 CompString($Name, "辟邪头盔", $Re)
+        @297 if ($Re == 0) {
+            @298 SetItemName("麒麟道冠")
+            @299 TakeGold(50000)
+            @300 return
+        } @301
+        @302 CompString($Name, "凤眼笄", $Re)
+        @303 if ($Re == 0) {
+            @304 SetItemName("金蝶钗")
+            @305 TakeGold(50000)
+            @306 return
+        } @307
+        @308 CompString($Name, "红玉金冠", $Re)
+        @309 if ($Re == 0) {
+            @310 SetItemName("金蝶钗")
+            @311 TakeGold(50000)
+            @312 return
+        } @313
+        @316 CompString($Name, "圣灵冠", $Re)
+        @317 if ($Re == 0) {
+            @318 SetItemName("渺世道冠")
+            @319 TakeGold(50000)
+            @320 return
+        } @321
+        @322 CompString($Name, "战神头盔", $Re)
+        @323 if ($Re == 0) {
+            @324 SetItemName("渺世道冠")
+            @325 TakeGold(50000)
+            @326 return
+        } @327
+        @328 CompString($Name, "冰莲冠", $Re)
+        @329 if ($Re == 0) {
+            @330 SetItemName("玉蓝珊冠")
+            @331 TakeGold(50000)
+            @332 return
+        } @333
+        @334 CompString($Name, "银珊冠", $Re)
+        @335 if ($Re == 0) {
+            @336 SetItemName("玉蓝珊冠")
+            @337 TakeGold(50000)
+            @338 return
+        } @339
+        @342 CompString($Name, "鬼泣魔冠", $Re)
+        @343 if ($Re == 0) {
+            @344 SetItemName("逆天道冠")
+            @345 TakeGold(50000)
+            @346 return
+        } @347
+        @348 CompString($Name, "死士头盔", $Re)
+        @349 if ($Re == 0) {
+            @350 SetItemName("逆天道冠")
+            @351 TakeGold(50000)
+            @352 return
+        } @353
+        @354 CompString($Name, "神女冠", $Re)
+        @355 if ($Re == 0) {
+            @356 SetItemName("璇玑冠")
+            @357 TakeGold(50000)
+            @358 return
+        } @359
+        @360 CompString($Name, "神鸢冠", $Re)
+        @361 if ($Re == 0) {
+            @362 SetItemName("璇玑冠")
+            @363 TakeGold(50000)
+            @364 return
+        } @365
+        @368 CompString($Name, "日月冠", $Re)
+        @369 if ($Re == 0) {
+            @370 SetItemName("灵犀道冠")
+            @371 TakeGold(50000)
+            @372 return
+        } @373
+        @374 CompString($Name, "天将头盔", $Re)
+        @375 if ($Re == 0) {
+            @376 SetItemName("灵犀道冠")
+            @377 TakeGold(50000)
+            @378 return
+        } @379
+        @380 CompString($Name, "百花妖鸣钗", $Re)
+        @381 if ($Re == 0) {
+            @382 SetItemName("华光钗")
+            @383 TakeGold(50000)
+            @384 return
+        } @385
+        @386 CompString($Name, "凤舞冠", $Re)
+        @387 if ($Re == 0) {
+            @388 SetItemName("华光钗")
+            @389 TakeGold(50000)
+            @390 return
+        } @391
+        @394 CompString($Name, "屠神战盔", $Re)
+        @395 if ($Re == 0) {
+            @396 SetItemName("菩提灵冠")
+            @397 TakeGold(50000)
+            @398 return
+        } @399
+        @400 CompString($Name, "凌霄圣冠", $Re)
+        @401 if ($Re == 0) {
+            @402 SetItemName("菩提灵冠")
+            @403 TakeGold(50000)
+            @404 return
+        } @405
+        @406 CompString($Name, "修罗耀月盔", $Re)
+        @407 if ($Re == 0) {
+            @408 SetItemName("绮罗灵冠")
+            @409 TakeGold(50000)
+            @410 return
+        } @411
+        @412 CompString($Name, "凌波神冠", $Re)
+        @413 if ($Re == 0) {
+            @414 SetItemName("绮罗灵冠")
+            @415 TakeGold(50000)
+            @416 return
+        } @417
+        @421 CompString($Name, "霹雳护手", $Re)
+        @422 if ($Re == 0) {
+            @423 SetItemName("神机护腕")
+            @424 TakeGold(50000)
+            @425 return
+        } @426
+        @427 CompString($Name, "鬼煞护腕", $Re)
+        @428 if ($Re == 0) {
+            @429 SetItemName("神机护腕")
+            @430 TakeGold(50000)
+            @431 return
+        } @432
+        @433 CompString($Name, "帝女手镯", $Re)
+        @434 if ($Re == 0) {
+            @435 SetItemName("含香手镯")
+            @436 TakeGold(50000)
+            @437 return
+        } @438
+        @439 CompString($Name, "藏玉手镯", $Re)
+        @440 if ($Re == 0) {
+            @441 SetItemName("含香手镯")
+            @442 TakeGold(50000)
+            @443 return
+        } @444
+        @447 CompString($Name, "烈焰护手", $Re)
+        @448 if ($Re == 0) {
+            @449 SetItemName("夺命护腕")
+            @450 TakeGold(50000)
+            @451 return
+        } @452
+        @453 CompString($Name, "避寒护腕", $Re)
+        @454 if ($Re == 0) {
+            @455 SetItemName("夺命护腕")
+            @456 TakeGold(50000)
+            @457 return
+        } @458
+        @459 CompString($Name, "羞月手镯", $Re)
+        @460 if ($Re == 0) {
+            @461 SetItemName("思雨手镯")
+            @462 TakeGold(50000)
+            @463 return
+        } @464
+        @465 CompString($Name, "驳雾手镯", $Re)
+        @466 if ($Re == 0) {
+            @467 SetItemName("思雨手镯")
+            @468 TakeGold(50000)
+            @469 return
+        } @470
+        @473 CompString($Name, "天魔护手", $Re)
+        @474 if ($Re == 0) {
+            @475 SetItemName("天机护腕")
+            @476 TakeGold(50000)
+            @477 return
+        } @478
+        @479 CompString($Name, "玄神护腕", $Re)
+        @480 if ($Re == 0) {
+            @481 SetItemName("天机护腕")
+            @482 TakeGold(50000)
+            @483 return
+        } @484
+        @485 CompString($Name, "星影手镯", $Re)
+        @486 if ($Re == 0) {
+            @487 SetItemName("驱云手镯")
+            @488 TakeGold(50000)
+            @489 return
+        } @490
+        @491 CompString($Name, "莲玉手镯", $Re)
+        @492 if ($Re == 0) {
+            @493 SetItemName("驱云手镯")
+            @494 TakeGold(50000)
+            @495 return
+        } @496
+        @499 CompString($Name, "雷鸣护手", $Re)
+        @500 if ($Re == 0) {
+            @501 SetItemName("滴水护腕")
+            @502 TakeGold(50000)
+            @503 return
+        } @504
+        @505 CompString($Name, "狂血护腕", $Re)
+        @506 if ($Re == 0) {
+            @507 SetItemName("滴水护腕")
+            @508 TakeGold(50000)
+            @509 return
+        } @510
+        @511 CompString($Name, "连环手镯", $Re)
+        @512 if ($Re == 0) {
+            @513 SetItemName("水影手镯")
+            @514 TakeGold(50000)
+            @515 return
+        } @516
+        @517 CompString($Name, "绯焰手镯", $Re)
+        @518 if ($Re == 0) {
+            @519 SetItemName("水影手镯")
+            @520 TakeGold(50000)
+            @521 return
+        } @522
+        @525 CompString($Name, "怒嚎护腕", $Re)
+        @526 if ($Re == 0) {
+            @527 SetItemName("苍龙护腕")
+            @528 TakeGold(50000)
+            @529 return
+        } @530
+        @531 CompString($Name, "地刹护手", $Re)
+        @532 if ($Re == 0) {
+            @533 SetItemName("苍龙护腕")
+            @534 TakeGold(50000)
+            @535 return
+        } @536
+        @537 CompString($Name, "帝光手镯", $Re)
+        @538 if ($Re == 0) {
+            @539 SetItemName("佛光手镯")
+            @540 TakeGold(50000)
+            @541 return
+        } @542
+        @543 CompString($Name, "千网手镯", $Re)
+        @544 if ($Re == 0) {
+            @545 SetItemName("佛光手镯")
+            @546 TakeGold(50000)
+            @547 return
+        } @548
+        @552 CompString($Name, "魔舞之靴", $Re)
+        @553 if ($Re == 0) {
+            @554 SetItemName("智者之靴")
+            @555 TakeGold(50000)
+            @556 return
+        } @557
+        @558 CompString($Name, "狂战靴", $Re)
+        @559 if ($Re == 0) {
+            @560 SetItemName("智者之靴")
+            @561 TakeGold(50000)
+            @562 return
+        } @563
+        @564 CompString($Name, "紫霞逐月靴", $Re)
+        @565 if ($Re == 0) {
+            @566 SetItemName("莲花环绕靴")
+            @567 TakeGold(50000)
+            @568 return
+        } @569
+        @570 CompString($Name, "追星踏影靴", $Re)
+        @571 if ($Re == 0) {
+            @572 SetItemName("莲花环绕靴")
+            @573 TakeGold(50000)
+            @574 return
+        } @575
+        @578 CompString($Name, "王者之靴", $Re)
+        @579 if ($Re == 0) {
+            @580 SetItemName("圣战靴")
+            @581 TakeGold(50000)
+            @582 return
+        } @583
+        @584 CompString($Name, "魔战靴", $Re)
+        @585 if ($Re == 0) {
+            @586 SetItemName("圣战靴")
+            @587 TakeGold(50000)
+            @588 return
+        } @589
+        @590 CompString($Name, "移星追月靴", $Re)
+        @591 if ($Re == 0) {
+            @592 SetItemName("冰缕靴")
+            @593 TakeGold(50000)
+            @594 return
+        } @595
+        @596 CompString($Name, "妖咒之靴", $Re)
+        @597 if ($Re == 0) {
+            @598 SetItemName("冰缕靴")
+            @599 TakeGold(50000)
+            @600 return
+        } @601
+        @604 CompString($Name, "金玉神靴", $Re)
+        @605 if ($Re == 0) {
+            @606 SetItemName("无常锁命靴")
+            @607 TakeGold(50000)
+            @608 return
+        } @609
+        @610 CompString($Name, "龙战靴", $Re)
+        @611 if ($Re == 0) {
+            @612 SetItemName("无常锁命靴")
+            @613 TakeGold(50000)
+            @614 return
+        } @615
+        @616 CompString($Name, "秋水碧玉靴", $Re)
+        @617 if ($Re == 0) {
+            @618 SetItemName("降魔圣靴")
+            @619 TakeGold(50000)
+            @620 return
+        } @621
+        @622 CompString($Name, "霜华耀日靴", $Re)
+        @623 if ($Re == 0) {
+            @624 SetItemName("降魔圣靴")
+            @625 TakeGold(50000)
+            @626 return
+        } @627
+        @630 CompString($Name, "行天圣靴", $Re)
+        @631 if ($Re == 0) {
+            @632 SetItemName("乾坤靴")
+            @633 TakeGold(50000)
+            @634 return
+        } @635
+        @636 CompString($Name, "云绕雾缭靴", $Re)
+        @637 if ($Re == 0) {
+            @638 SetItemName("乾坤靴")
+            @639 TakeGold(50000)
+            @640 return
+        } @641
+        @642 CompString($Name, "如意天翔靴", $Re)
+        @643 if ($Re == 0) {
+            @644 SetItemName("蝉雨靴")
+            @645 TakeGold(50000)
+            @646 return
+        } @647
+        @648 CompString($Name, "罗刹逐梦靴", $Re)
+        @649 if ($Re == 0) {
+            @650 SetItemName("蝉雨靴")
+            @651 TakeGold(50000)
+            @652 return
+        } @653
+        @656 CompString($Name, "狂沙破天靴", $Re)
+        @657 if ($Re == 0) {
+            @658 SetItemName("混元道靴")
+            @659 TakeGold(50000)
+            @660 return
+        } @661
+        @662 CompString($Name, "乘风追月靴", $Re)
+        @663 if ($Re == 0) {
+            @664 SetItemName("混元道靴")
+            @665 TakeGold(50000)
+            @666 return
+        } @667
+        @668 CompString($Name, "飞火流星靴", $Re)
+        @669 if ($Re == 0) {
+            @670 SetItemName("观音渡莲靴")
+            @671 TakeGold(50000)
+            @672 return
+        } @673
+        @674 CompString($Name, "凤鸾舞风靴", $Re)
+        @675 if ($Re == 0) {
+            @676 SetItemName("观音渡莲靴")
+            @677 TakeGold(50000)
+            @678 return
+        } @679
+        @683 CompString($Name, "灵风", $Re)
+        @684 if ($Re == 0) {
+            @685 SetItemName("耀仙")
+            @686 TakeGold(50000)
+            @687 return
+        } @688
+        @689 CompString($Name, "金华", $Re)
+        @690 if ($Re == 0) {
+            @691 SetItemName("耀仙")
+            @692 TakeGold(50000)
+            @693 return
+        } @694
+        @697 CompString($Name, "青黛", $Re)
+        @698 if ($Re == 0) {
+            @699 SetItemName("御天")
+            @700 TakeGold(50000)
+            @701 return
+        } @702
+        @703 CompString($Name, "锦簇", $Re)
+        @704 if ($Re == 0) {
+            @705 SetItemName("御天")
+            @706 TakeGold(50000)
+            @707 return
+        } @708
+        @711 CompString($Name, "风火", $Re)
+        @712 if ($Re == 0) {
+            @713 SetItemName("逐仙")
+            @714 TakeGold(50000)
+            @715 return
+        } @716
+        @717 CompString($Name, "烨火", $Re)
+        @718 if ($Re == 0) {
+            @719 SetItemName("逐仙")
+            @720 TakeGold(50000)
+            @721 return
+        } @722
+    } @724
+}

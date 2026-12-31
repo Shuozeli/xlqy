@@ -1,0 +1,23 @@
+// Migrated from task\活动\转职儒家.txt
+#[source(path = "Usr/GameServer/Task/活动/转职儒家.txt", sha256 = "d4344862065d6bb5f9abd3cb3b4f8a124f49f5ddf1d69a17fca42db3239723b1", bytes = 433, encoding = "utf-8-sig")]
+script server "task\\活动\\转职儒家.txt" vpath "\\Task\\活动\\转职儒家.txt" {
+    @1 proc Main {
+        @5 GetProfession($Pro)
+        @6 if ($Pro == 1) {
+            @7 SendMsgToSpc("你已经是儒家，不必转职")
+            @8 return
+        } @9
+        @10 GetGold($G)
+        @11 if ($G < 200000) {
+            @12 SendMsgToSpc("您身上的金钱不足20万")
+            @13 return
+        } @14
+        @15 TakeGold(200000)
+        @16 ResetPoint(0)
+        @17 SetProfession(1)
+        @18 UpdateState()
+        @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @20 SendMsgToWorld("恭喜『%s』成功转职成为儒家")
+        @21 MsgLog("活动转职", "转为法师职业")
+    } @22
+}

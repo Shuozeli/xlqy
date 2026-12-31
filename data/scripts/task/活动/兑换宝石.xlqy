@@ -1,0 +1,105 @@
+// Migrated from task\活动\兑换宝石.txt
+#[source(path = "Usr/GameServer/Task/活动/兑换宝石.txt", sha256 = "0779bf168f2026db6c63717e1fdae99f1abcd4e4b68b3c31a551da97d20ae816", bytes = 1797, encoding = "utf-8-sig")]
+script server "task\\活动\\兑换宝石.txt" vpath "\\Task\\活动\\兑换宝石.txt" {
+    @1 proc Main {
+        @2 GetNumen($Nu)
+        @3 if ($Nu < 30000) {
+            @4 SendMsgToSpc("您的元神不够")
+            @5 return
+        } @6
+        @7 GetGold($G)
+        @8 if ($G < 30000) {
+            @9 SendMsgToSpc("您的金钱不够")
+            @10 return
+        } @11
+        @12 DelTaskLog($兑换宝石)
+        @13 AddNumen(-30000)
+        @14 TakeGold(30000)
+        @15 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @17 GetTaskVar($Name)
+        @18 if ($Name == 1) {
+            @19 GiveTaskItem("光之堇青石", 3, 0, 0)
+            @20 return
+        } @21
+        @23 if ($Name == 2) {
+            @24 GiveTaskItem("黑暗闪灵钻", 3, 0, 0)
+            @25 return
+        } @26
+        @28 if ($Name == 3) {
+            @29 GiveTaskItem("净化紫龙晶", 3, 0, 0)
+            @30 return
+        } @31
+        @33 if ($Name == 4) {
+            @34 GiveTaskItem("魔力血石", 3, 0, 0)
+            @35 return
+        } @36
+        @38 if ($Name == 5) {
+            @39 GiveTaskItem("混沌绿松石", 3, 0, 0)
+            @40 return
+        } @41
+        @43 if ($Name == 6) {
+            @44 GiveTaskItem("王权碧玺", 3, 0, 0)
+            @45 return
+        } @46
+        @48 if ($Name == 7) {
+            @49 GiveTaskItem("感知猫眼石", 3, 0, 0)
+            @50 return
+        } @51
+        @53 if ($Name == 8) {
+            @54 GiveTaskItem("鬼之紫萤石", 3, 0, 0)
+            @55 return
+        } @56
+        @58 if ($Name == 9) {
+            @59 GiveTaskItem("平和海蓝宝", 3, 0, 0)
+            @60 return
+        } @61
+        @63 if ($Name == 10) {
+            @64 GiveTaskItem("好运发晶", 3, 0, 0)
+            @65 return
+        } @66
+        @68 if ($Name == 11) {
+            @69 GiveTaskItem("敏锐鹰眼石", 3, 0, 0)
+            @70 return
+        } @71
+        @73 if ($Name == 12) {
+            @74 GiveTaskItem("染血红纹石", 3, 0, 0)
+            @75 return
+        } @76
+        @78 if ($Name == 13) {
+            @79 GiveTaskItem("光明橄榄石", 3, 0, 0)
+            @80 return
+        } @81
+        @83 if ($Name == 14) {
+            @84 GiveTaskItem("永恒蛋白石", 3, 0, 0)
+            @85 return
+        } @86
+        @88 if ($Name == 15) {
+            @89 GiveTaskItem("勇气虎眼石", 3, 0, 0)
+            @90 return
+        } @91
+        @93 if ($Name == 16) {
+            @94 GiveTaskItem("催命七星阵", 3, 0, 0)
+            @95 return
+        } @96
+        @98 if ($Name == 17) {
+            @99 GiveTaskItem("天外黑陨石", 3, 0, 0)
+            @100 return
+        } @101
+        @103 if ($Name == 18) {
+            @104 GiveTaskItem("重生黑曜石", 3, 0, 0)
+            @105 return
+        } @106
+        @108 if ($Name == 19) {
+            @109 GiveTaskItem("神秘天铁", 3, 0, 0)
+            @110 return
+        } @111
+        @113 if ($Name == 20) {
+            @114 GiveTaskItem("妖魔蓝王髓", 3, 0, 0)
+            @115 return
+        } @116
+        @118 if ($Name == 21) {
+            @119 GiveTaskItem("万年舍利子", 3, 0, 0)
+            @120 return
+        } @121
+    } @122
+}

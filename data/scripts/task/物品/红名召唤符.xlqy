@@ -1,0 +1,9 @@
+// Migrated from task\物品\红名召唤符.txt
+#[source(path = "Usr/GameServer/Task/物品/红名召唤符.txt", sha256 = "cfb078d114f9c5a32dd9e00d0da38579455ec3d8aaa8e1f0013db162db7e77bf", bytes = 77, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("红名召唤符") id "task\\物品\\红名召唤符.txt" vpath "\\Task\\物品\\红名召唤符.txt" {
+    @1 proc Main {
+        @2 UseItem(0)
+        @3 run_script("\\Talk\\主角\\红名召唤符.txt", target = "talk\\主角\\红名召唤符.txt", resolution = "resolved")
+    } @4
+}

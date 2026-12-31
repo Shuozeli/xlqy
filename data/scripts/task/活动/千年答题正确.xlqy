@@ -1,0 +1,15 @@
+// Migrated from task\活动\千年答题正确.txt
+#[source(path = "Usr/GameServer/Task/活动/千年答题正确.txt", sha256 = "f95d3067be826c1bd3bf2babd70ce2b1d121aee35176a27ad800d74ba121e685", bytes = 172, encoding = "utf-8-sig")]
+script server "task\\活动\\千年答题正确.txt" vpath "\\Task\\活动\\千年答题正确.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($千年之恋)
+        @3 if ($千年之恋 == 35) {
+            @4 GetNpcNum("知百事", $zbs)
+            @5 if ($zbs < 1) {
+                @6 return
+            } @7
+            @8 SetTaskLog($千年之恋, 36)
+            @9 return
+        } @10
+    } @11
+}

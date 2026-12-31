@@ -1,0 +1,43 @@
+// Migrated from task\宝洞\护手奖励.txt
+#[source(path = "Usr/GameServer/Task/宝洞/护手奖励.txt", sha256 = "d58b6ccfdf5faa87e5c93a030949c57186d737ae43e2c0cd5e4000bb9a588f18", bytes = 816, encoding = "utf-8-sig")]
+script server "task\\宝洞\\护手奖励.txt" vpath "\\Task\\宝洞\\护手奖励.txt" {
+    @1 proc Main {
+        @2 GetItem("神器碎片", 6, $sqsp)
+        @3 if ($sqsp < 6) {
+            @4 return
+        } @5
+        @6 MsgLog("神器活动", "用6个神器碎片合成了1个神器护手")
+        @7 SendMsgToWorld("恭喜『%s』用6个神器碎片合成了1个神器护手。")
+        @8 TakeItem("神器碎片", 6)
+        @9 DelTaskLog($护手奖励)
+        @10 GetProfession($职业)
+        @11 GetSex($S)
+        @12 if ($职业 == 0) {
+            @13 if ($S == 0) {
+                @14 GiveTaskItem("鬼煞护腕", 4, 1, 7688479, 1)
+            } @15
+            @17 if ($S == 1) {
+                @18 GiveTaskItem("藏玉手镯", 4, 1, 7688479, 1)
+            } @19
+            @20 return
+        } @21
+        @23 if ($职业 == 1) {
+            @24 if ($S == 0) {
+                @25 GiveTaskItem("霹雳护手", 4, 1, 7688479, 1)
+            } @26
+            @28 if ($S == 1) {
+                @29 GiveTaskItem("帝女手镯", 4, 1, 7688479, 1)
+            } @30
+            @31 return
+        } @32
+        @34 if ($职业 == 2) {
+            @35 if ($S == 0) {
+                @36 GiveTaskItem("神机护腕", 4, 1, 7688479, 1)
+            } @37
+            @39 if ($S == 1) {
+                @40 GiveTaskItem("含香手镯", 4, 1, 7688479, 1)
+            } @41
+            @42 return
+        } @43
+    } @44
+}

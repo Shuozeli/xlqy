@@ -1,0 +1,14 @@
+// Migrated from task\活动\花心兑换戒指.txt
+#[source(path = "Usr/GameServer/Task/活动/花心兑换戒指.txt", sha256 = "d91250c9d22f4736ec70a01fa6995662c10e329cd524c92ae089f2b80d64eb84", bytes = 248, encoding = "utf-8-sig")]
+script server "task\\活动\\花心兑换戒指.txt" vpath "\\Task\\活动\\花心兑换戒指.txt" {
+    @1 proc Main {
+        @3 GetItem("花妖之心", 1, $tmp)
+        @4 if ($tmp < 3) {
+            @5 SendMsgToSpc("您身上的花妖之心不足")
+            @6 return
+        } @7
+        @8 MsgLog("七夕仙花任务", "兑换获得仙侣定情戒")
+        @9 TakeItem("花妖之心", 3)
+        @10 GiveItem("仙侣定情戒", 1)
+    } @11
+}

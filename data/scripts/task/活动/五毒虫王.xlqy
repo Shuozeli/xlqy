@@ -1,0 +1,202 @@
+// Migrated from task\活动\五毒虫王.txt
+#[source(path = "Usr/GameServer/Task/活动/五毒虫王.txt", sha256 = "8c14376154eb674fdb9ba69f2c94f8f7aeacd32b274665b454e7bfb0b9340bd4", bytes = 5953, encoding = "utf-8-sig")]
+script server "task\\活动\\五毒虫王.txt" vpath "\\Task\\活动\\五毒虫王.txt" {
+    @1 proc Main {
+        @3 if ($五毒虫王 == 1) {
+            @4 DelTaskLog($五毒虫王)
+            @5 call WPJL
+            @7 GetTeamNum($rs)
+            @10 if ($rs >= 2) {
+                @11 GetClassLevel($cl)
+                @12 if ($cl == 0) {
+                    @13 MsgLog("杀毒虫活动", "打败五毒虫王，获得30万经验奖励")
+                    @14 SendMsgToWorld("恭喜『%s』打败五毒虫王，获得30万经验，队友每人获得5万经验")
+                    @15 AddExp(250000)
+                    @16 AddNumen(300)
+                    @17 AddExpToTeam(50000)
+                    @18 AddNpc("五毒虫")
+                    @19 AddNpc("五毒虫")
+                    @20 AddNpc("五毒虫")
+                    @21 AddNpc("五毒虫")
+                    @22 AddNpc("五毒虫")
+                    @23 return
+                } @24
+                @25 if ($cl == 1) {
+                    @26 MsgLog("杀毒虫活动", "打败五毒虫王，获得30万经验奖励")
+                    @27 SendMsgToWorld("恭喜『%s』打败五毒虫王，获得30万经验，队友每人获得5万经验")
+                    @28 AddExp(250000)
+                    @29 AddNumen(300)
+                    @30 AddExpToTeam(50000)
+                    @31 AddNpc("五毒虫")
+                    @32 AddNpc("五毒虫")
+                    @33 AddNpc("五毒虫")
+                    @34 AddNpc("五毒虫")
+                    @35 AddNpc("五毒虫")
+                    @36 return
+                } @37
+                @38 if ($cl == 2) {
+                    @39 MsgLog("杀毒虫活动", "打败五毒虫王，获得30万经验奖励")
+                    @40 SendMsgToWorld("恭喜『%s』打败五毒虫王，获得30万经验，队友每人获得5万经验")
+                    @41 AddExp(250000)
+                    @42 AddNumen(300)
+                    @43 AddExpToTeam(50000)
+                    @44 AddNpc("五毒虫")
+                    @45 AddNpc("五毒虫")
+                    @46 AddNpc("五毒虫")
+                    @47 AddNpc("五毒虫")
+                    @48 AddNpc("五毒虫")
+                    @49 return
+                } @50
+                @51 if ($cl == 3) {
+                    @52 MsgLog("杀毒虫活动", "打败五毒虫王，获得50万经验奖励")
+                    @53 SendMsgToWorld("恭喜3飞玩家『%s』打败五毒虫王，获得50万经验，队友每人获得10万经验")
+                    @54 AddExp(400000)
+                    @55 AddNumen(500)
+                    @56 AddExpToTeam(100000)
+                    @57 SendMsgToWorld("由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！")
+                    @58 AddNpc("五毒虫")
+                    @59 AddNpc("五毒虫")
+                    @60 AddNpc("五毒虫")
+                    @61 AddNpc("五毒虫")
+                    @62 AddNpc("五毒虫")
+                    @63 return
+                } @64
+                @65 if ($cl == 4) {
+                    @66 MsgLog("杀毒虫活动", "打败五毒虫王，获得80万经验奖励")
+                    @67 SendMsgToWorld("恭喜4飞玩家『%s』打败五毒虫王，获得95万经验，队友每人获得15万经验")
+                    @68 AddExp(800000)
+                    @69 AddNumen(500)
+                    @70 AddExpToTeam(150000)
+                    @71 SendMsgToWorld("由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！")
+                    @72 AddNpc("五毒虫")
+                    @73 AddNpc("五毒虫")
+                    @74 AddNpc("五毒虫")
+                    @75 AddNpc("五毒虫")
+                    @76 AddNpc("五毒虫")
+                    @77 return
+                } @78
+                @79 if ($cl == 5) {
+                    @80 MsgLog("杀毒虫活动", "打败五毒虫王，获得80万经验奖励")
+                    @81 SendMsgToWorld("恭喜5飞玩家『%s』打败五毒虫王，获得115万经验，队友每人获得15万经验")
+                    @82 AddExp(1000000)
+                    @83 AddNumen(500)
+                    @84 AddExpToTeam(150000)
+                    @85 SendMsgToWorld("由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！")
+                    @86 AddNpc("五毒虫")
+                    @87 AddNpc("五毒虫")
+                    @88 AddNpc("五毒虫")
+                    @89 AddNpc("五毒虫")
+                    @90 AddNpc("五毒虫")
+                    @91 return
+                } @92
+                @94 return
+            } @95
+            @97 if ($rs <= 1) {
+                @98 GetClassLevel($cl)
+                @99 if ($cl == 0) {
+                    @100 MsgLog("杀毒虫活动", "打败五毒虫王，获得20万经验、300元神奖励")
+                    @101 SendMsgToWorld("恭喜『%s』打败五毒虫王，获得20万经验,150元神")
+                    @102 AddExp(200000)
+                    @103 AddNumen(150)
+                    @104 AddNpc("五毒虫")
+                    @105 AddNpc("五毒虫")
+                    @106 AddNpc("五毒虫")
+                    @107 AddNpc("五毒虫")
+                    @108 AddNpc("五毒虫")
+                    @109 return
+                } @110
+                @111 if ($cl == 1) {
+                    @112 MsgLog("杀毒虫活动", "打败五毒虫王，获得20万经验、300元神奖励")
+                    @113 SendMsgToWorld("恭喜『%s』打败五毒虫王，获得20万经验,150元神")
+                    @114 AddExp(200000)
+                    @115 AddNumen(150)
+                    @116 AddNpc("五毒虫")
+                    @117 AddNpc("五毒虫")
+                    @118 AddNpc("五毒虫")
+                    @119 AddNpc("五毒虫")
+                    @120 AddNpc("五毒虫")
+                    @121 return
+                } @122
+                @123 if ($cl == 2) {
+                    @124 MsgLog("杀毒虫活动", "打败五毒虫王，获得20万经验、300元神奖励")
+                    @125 SendMsgToWorld("恭喜『%s』打败五毒虫王，获得20万经验,150元神")
+                    @126 AddExp(200000)
+                    @127 AddNumen(150)
+                    @128 AddNpc("五毒虫")
+                    @129 AddNpc("五毒虫")
+                    @130 AddNpc("五毒虫")
+                    @131 AddNpc("五毒虫")
+                    @132 AddNpc("五毒虫")
+                    @134 return
+                } @135
+                @136 if ($cl == 3) {
+                    @137 MsgLog("杀毒虫活动", "打败五毒虫王，获得30万经验、200元神奖励")
+                    @138 SendMsgToWorld("恭喜3飞玩家『%s』打败五毒虫王，获得30万经验,200元神")
+                    @139 AddExp(300000)
+                    @140 AddNumen(200)
+                    @141 SendMsgToWorld("由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！")
+                    @142 AddNpc("五毒虫")
+                    @143 AddNpc("五毒虫")
+                    @144 AddNpc("五毒虫")
+                    @145 AddNpc("五毒虫")
+                    @146 AddNpc("五毒虫")
+                    @147 return
+                } @148
+                @149 if ($cl == 4) {
+                    @150 MsgLog("杀毒虫活动", "打败五毒虫王，获得40万经验、200元神奖励")
+                    @151 SendMsgToWorld("恭喜4飞玩家『%s』打败五毒虫王，获得60万经验,200元神")
+                    @152 AddExp(600000)
+                    @153 AddNumen(200)
+                    @154 SendMsgToWorld("由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！")
+                    @155 AddNpc("五毒虫")
+                    @156 AddNpc("五毒虫")
+                    @157 AddNpc("五毒虫")
+                    @158 AddNpc("五毒虫")
+                    @159 AddNpc("五毒虫")
+                    @160 return
+                } @161
+                @162 if ($cl == 5) {
+                    @163 MsgLog("杀毒虫活动", "打败五毒虫王，获得50万经验、200元神奖励")
+                    @164 SendMsgToWorld("恭喜5飞玩家『%s』打败五毒虫王，获得100万经验,200元神")
+                    @165 AddExp(1000000)
+                    @166 AddNumen(200)
+                    @167 SendMsgToWorld("由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！")
+                    @168 AddNpc("五毒虫")
+                    @169 AddNpc("五毒虫")
+                    @170 AddNpc("五毒虫")
+                    @171 AddNpc("五毒虫")
+                    @172 AddNpc("五毒虫")
+                    @173 return
+                } @174
+                @177 return
+            } @178
+        } @179
+    } @181
+    @184 proc WPJL {
+        @185 Random($R, 10)
+        @186 if ($R == 1) {
+            @187 SetItemFlag(1)
+            @188 GiveItem("强化灵符", 1, 1)
+            @189 return
+        } @190
+        @192 Random($R, 10)
+        @193 if ($R == 1) {
+            @194 SetItemFlag(1)
+            @195 GiveItem("强化幸运符", 2, 1)
+            @196 return
+        } @197
+        @199 Random($R, 10)
+        @200 if ($R == 1) {
+            @201 SetItemFlag(1)
+            @202 GiveItem("普通升级宝石", 1, 1)
+            @203 return
+        } @204
+        @206 Random($R, 10)
+        @207 if ($R == 1) {
+            @208 SetItemFlag(1)
+            @209 GiveItem("精致升级宝石", 1, 1)
+            @210 return
+        } @211
+        @213 GiveItem("强化宝石", 3, 1)
+    } @214
+}

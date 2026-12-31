@@ -1,0 +1,110 @@
+// Migrated from task\物品\喜球.txt
+#[source(path = "Usr/GameServer/Task/物品/喜球.txt", sha256 = "a47e511c89cab349f9d40ad297a1658deb77ad922c8b861efeaeef8229fe6f36", bytes = 1524, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("喜球") id "task\\物品\\喜球.txt" vpath "\\Task\\物品\\喜球.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 SetItemDate(0)
+        @4 GiveItem("回城符", 1)
+        @5 call J1
+        @6 call J2
+    } @7
+    @9 proc J1 {
+        @10 Random($tmp, 20)
+        @11 if ($tmp == 1) {
+            @12 GiveItem("礼花", 1)
+            @13 return
+        } @14
+        @15 if ($tmp == 2) {
+            @16 GiveItem("鞭炮", 1)
+            @17 return
+        } @18
+        @19 if ($tmp == 3) {
+            @20 GiveItem("烟花", 1)
+            @21 return
+        } @22
+        @23 if ($tmp == 4) {
+            @24 GiveItem("爆竹", 1)
+            @25 return
+        } @26
+        @27 if ($tmp == 5) {
+            @28 GiveItem("动物变身符", 1)
+            @29 return
+        } @30
+        @31 if ($tmp == 6) {
+            @32 GiveItem("人物变身符", 1)
+            @33 return
+        } @34
+        @35 if ($tmp == 7) {
+            @36 GiveItem("仙侣风云榜", 1)
+            @37 return
+        } @38
+        @39 if ($tmp == 8) {
+            @40 GiveItem("蓝玫瑰", 1)
+            @41 return
+        } @42
+        @43 if ($tmp == 9) {
+            @44 GiveItem("紫玫瑰", 1)
+            @45 return
+        } @46
+        @47 if ($tmp == 10) {
+            @48 GiveItem("黑玫瑰", 1)
+            @49 return
+        } @50
+        @51 if ($tmp == 11) {
+            @52 GiveItem("红玫瑰", 1)
+            @53 return
+        } @54
+        @55 if ($tmp == 12) {
+            @56 GiveItem("白玫瑰", 1)
+            @57 return
+        } @58
+        @59 if ($tmp == 13) {
+            @60 GiveItem("驿站符", 1)
+            @61 return
+        } @62
+        @63 if ($tmp == 14) {
+            @64 GiveItem("随机传送符", 1)
+            @65 return
+        } @66
+        @67 if ($tmp == 15) {
+            @68 GiveItem("比翼双飞符", 1)
+            @69 return
+        } @70
+        @71 if ($tmp == 16) {
+            @72 GiveItem("逆回城符", 1)
+            @73 return
+        } @74
+    } @75
+    @77 proc J2 {
+        @78 Random($tmp, 100)
+        @79 if ($tmp == 1) {
+            @80 GiveItem("龙凤两仪", 1, 1)
+            @81 return
+        } @82
+        @83 if ($tmp == 2) {
+            @84 GiveItem("鸾凤合鸣", 1, 1)
+            @85 return
+        } @86
+        @87 if ($tmp == 3) {
+            @88 GiveItem("心心相印", 1, 1)
+            @89 return
+        } @90
+        @91 if ($tmp == 4) {
+            @92 GiveItem("桃舞飘香", 1, 1)
+            @93 return
+        } @94
+        @95 if ($tmp == 5) {
+            @96 GiveItem("雪纷飞", 1, 1)
+            @97 return
+        } @98
+        @99 if ($tmp == 6) {
+            @100 GiveItem("荧光点点", 1, 1)
+            @101 return
+        } @102
+        @103 if ($tmp == 7) {
+            @104 GiveItem("星光灿烂", 1, 1)
+            @105 return
+        } @106
+    } @107
+}

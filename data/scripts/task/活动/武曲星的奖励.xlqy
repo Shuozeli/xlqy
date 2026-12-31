@@ -1,0 +1,116 @@
+// Migrated from task\活动\武曲星的奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/武曲星的奖励.txt", sha256 = "3d583060c03426c1e1fb35f078542b9ef74ed60c525b5bd9652ed8dbe52f7374", bytes = 3100, encoding = "utf-8-sig")]
+script server "task\\活动\\武曲星的奖励.txt" vpath "\\Task\\活动\\武曲星的奖励.txt" {
+    @1 proc Main {
+        @3 GetNpcNum("武曲星", $N)
+        @4 if ($N == 0) {
+            @5 SendMsgToSpc("没有武曲星")
+            @6 return
+        } @7
+        @9 DelTaskLog($武曲星的奖励)
+        @10 HideNpc("武曲星")
+        @11 GetLevel($等级)
+        @12 GetProfession($职业)
+        @13 GetSex($性别)
+        @14 AddFirework(14)
+        @15 if ($等级 <= 10) {
+            @16 if ($职业 == 0) {
+                @17 if ($性别 == 0) {
+                    @18 GiveTaskItem("虎影刀", 1, 4, 1048576, 1)
+                    @19 SendMsgToWorld("恭喜『%s』获得极品法器虎影刀。")
+                } @20
+                @21 if ($性别 == 1) {
+                    @22 GiveTaskItem("雷鸣刀", 1, 4, 1048576, 1)
+                    @23 SendMsgToWorld("恭喜『%s』获得极品法器雷鸣刀。")
+                } @24
+            } @25
+            @26 if ($职业 == 1) {
+                @27 if ($性别 == 0) {
+                    @28 GiveTaskItem("腾龙杖", 1, 4, 1048576, 1)
+                    @29 SendMsgToWorld("恭喜『%s』获得极品法器腾龙杖。")
+                } @30
+                @31 if ($性别 == 1) {
+                    @32 GiveTaskItem("翔羽杖", 1, 4, 1048576, 1)
+                    @33 SendMsgToWorld("恭喜『%s』获得极品法器翔羽杖。")
+                } @34
+            } @35
+            @36 if ($职业 == 2) {
+                @37 if ($性别 == 0) {
+                    @38 GiveTaskItem("玄铁剑", 1, 4, 1048576, 1)
+                    @39 SendMsgToWorld("恭喜『%s』获得极品法器玄铁剑。")
+                } @40
+                @41 if ($性别 == 1) {
+                    @42 GiveTaskItem("金风剑", 1, 4, 1048576, 1)
+                    @43 SendMsgToWorld("恭喜『%s』获得极品法器金风剑。")
+                } @44
+            } @45
+            @46 return
+        } @47
+        @48 if ($等级 <= 20) {
+            @49 if ($职业 == 0) {
+                @50 if ($性别 == 0) {
+                    @51 GiveTaskItem("青龙刀", 1, 4, 1048576, 1)
+                    @52 SendMsgToWorld("恭喜『%s』获得极品法器青龙刀。")
+                } @53
+                @54 if ($性别 == 1) {
+                    @55 GiveTaskItem("枫红刀", 1, 4, 1048576, 1)
+                    @56 SendMsgToWorld("恭喜『%s』获得极品法器枫红刀。")
+                } @57
+            } @58
+            @59 if ($职业 == 1) {
+                @60 if ($性别 == 0) {
+                    @61 GiveTaskItem("残影杖", 1, 4, 1048576, 1)
+                    @62 SendMsgToWorld("恭喜『%s』获得极品法器残影杖。")
+                } @63
+                @64 if ($性别 == 1) {
+                    @65 GiveTaskItem("伏魔杖", 1, 4, 1048576, 1)
+                    @66 SendMsgToWorld("恭喜『%s』获得极品法器伏魔杖。")
+                } @67
+            } @68
+            @69 if ($职业 == 2) {
+                @70 if ($性别 == 0) {
+                    @71 GiveTaskItem("相思剑", 1, 4, 1048576, 1)
+                    @72 SendMsgToWorld("恭喜『%s』获得极品法器相思剑。")
+                } @73
+                @74 if ($性别 == 1) {
+                    @75 GiveTaskItem("明玉剑", 1, 4, 1048576, 1)
+                    @76 SendMsgToWorld("恭喜『%s』获得极品法器明玉剑。")
+                } @77
+            } @78
+            @79 return
+        } @80
+        @82 if ($等级 <= 30) {
+            @83 if ($职业 == 0) {
+                @84 if ($性别 == 0) {
+                    @85 GiveTaskItem("雁羽刀", 1, 4, 1048576, 1)
+                    @86 SendMsgToWorld("恭喜『%s』获得极品法器雁羽刀。")
+                } @87
+                @88 if ($性别 == 1) {
+                    @89 GiveTaskItem("分金刀", 1, 4, 1048576, 1)
+                    @90 SendMsgToWorld("恭喜『%s』获得极品法器分金刀。")
+                } @91
+            } @92
+            @93 if ($职业 == 1) {
+                @94 if ($性别 == 0) {
+                    @95 GiveTaskItem("乾坤杖", 1, 4, 1048576, 1)
+                    @96 SendMsgToWorld("恭喜『%s』获得极品法器乾坤杖。")
+                } @97
+                @98 if ($性别 == 1) {
+                    @99 GiveTaskItem("疯魔杖", 1, 4, 1048576, 1)
+                    @100 SendMsgToWorld("恭喜『%s』获得极品法器疯魔杖。")
+                } @101
+            } @102
+            @103 if ($职业 == 2) {
+                @104 if ($性别 == 0) {
+                    @105 GiveTaskItem("斩魔剑", 1, 4, 1048576, 1)
+                    @106 SendMsgToWorld("恭喜『%s』获得极品法器斩魔剑。")
+                } @107
+                @108 if ($性别 == 1) {
+                    @109 GiveTaskItem("鸳鸯剑", 1, 4, 1048576, 1)
+                    @110 SendMsgToWorld("恭喜『%s』获得极品法器鸳鸯剑。")
+                } @111
+            } @112
+            @113 return
+        } @114
+    } @115
+}

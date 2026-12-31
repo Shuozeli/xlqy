@@ -1,0 +1,33 @@
+// Migrated from task\主线任务\风波无定奖励.txt
+#[source(path = "Usr/GameServer/Task/主线任务/风波无定奖励.txt", sha256 = "702ff840a27d35d7b269f3387f86b8cc26c76e5260b8ca0150f0e37e96207d7a", bytes = 529, encoding = "utf-8-sig")]
+script server "task\\主线任务\\风波无定奖励.txt" vpath "\\Task\\主线任务\\风波无定奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 return
+        } @5
+        @7 GetTaskLog($风波无定)
+        @8 if ($风波无定 == 0) {
+            @9 GetItem("降魔杵", 1, $xmc)
+            @10 GetItem("伏魔铃", 1, $fml)
+            @11 GetItem("灭魔塔", 1, $mmt)
+            @12 if ($xmc < 1) {
+                @13 return
+            } @14
+            @15 if ($fml < 1) {
+                @16 return
+            } @17
+            @18 if ($mmt < 1) {
+                @19 return
+            } @20
+            @21 TakeItem("降魔杵", 1)
+            @22 TakeItem("伏魔铃", 1)
+            @23 TakeItem("灭魔塔", 1)
+            @24 SetTaskVar($风波无定, 2)
+            @25 SetTaskLog($风波无定, 1)
+            @26 run_script("\\Talk\\杭州城\\慧明方丈.txt", target = "talk\\杭州城\\慧明方丈.txt", resolution = "resolved")
+            @27 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @28 return
+        } @29
+    } @30
+}

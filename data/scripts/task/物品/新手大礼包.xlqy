@@ -1,0 +1,10 @@
+// Migrated from task\物品\新手大礼包.txt
+#[source(path = "Usr/GameServer/Task/物品/新手大礼包.txt", sha256 = "144506f96da749494dbde874949fa9c0dea3070c3671766d6100fd3da10d67e5", bytes = 120, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("新手大礼包") id "task\\物品\\新手大礼包.txt" vpath "\\Task\\物品\\新手大礼包.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @4 AddExp(37015056)
+        @5 GiveItem("新手卡大礼包", 1, 1)
+    } @7
+}

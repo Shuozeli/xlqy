@@ -1,0 +1,31 @@
+// Migrated from task\宝洞\万年树妖死亡脚本.txt
+#[source(path = "Usr/GameServer/Task/宝洞/万年树妖死亡脚本.txt", sha256 = "1d8883810aaeab9ca36d568fd3407edf5e26b87bd306464070b11d731d391b47", bytes = 665, encoding = "utf-8-sig")]
+script server "task\\宝洞\\万年树妖死亡脚本.txt" vpath "\\Task\\宝洞\\万年树妖死亡脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 0) {
+            @5 CheckTime("20:00", "22:00", $TS)
+            @6 if ($TS == 0) {
+                @7 SendMsgToSpc("活动没有开始或已经结束。")
+                @8 return
+            } @9
+        } @10
+        @13 if ($万年树妖 == 1) {
+            @14 DelTaskLog($万年树妖死亡脚本)
+            @15 MsgLog("神器活动", "打败万年树妖，获得200万经验奖励")
+            @16 GetTeamNum($rs)
+            @17 if ($rs >= 2) {
+                @18 SendMsgToWorld("恭喜『%s』打败万年树妖，获得200万经验，队友每人获得100万经验")
+                @19 AddExp(1000000)
+                @20 AddExpToTeam(1000000)
+                @21 return
+            } @22
+            @23 if ($rs <= 1) {
+                @24 SendMsgToWorld("恭喜『%s』打败万年树妖，获得100万经验奖励。")
+                @25 AddExp(1000000)
+                @26 return
+            } @27
+            @28 return
+        } @29
+    } @30
+}

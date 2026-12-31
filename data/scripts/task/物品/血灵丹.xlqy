@@ -1,0 +1,13 @@
+// Migrated from task\物品\血灵丹.txt
+#[source(path = "Usr/GameServer/Task/物品/血灵丹.txt", sha256 = "c020137554c367008d8dc3408e6bd2c0702aea2f0a4f79ef2d9fce0d2d5a7ce5", bytes = 185, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("血灵丹") id "task\\物品\\血灵丹.txt" vpath "\\Task\\物品\\血灵丹.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($渡魔之法)
+        @3 if ($渡魔之法 == 2) {
+            @4 run_script("\\Trap\\华东\\武夷山秘道\\修魔飞升.txt", target = "trap\\华东\\武夷山秘道\\修魔飞升.txt", resolution = "missing")
+            @5 return
+        } @6
+        @8 SendMsgToSpc("任务物品不能使用")
+    } @9
+}

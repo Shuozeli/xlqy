@@ -1,0 +1,28 @@
+// Migrated from task\活动\装备强化.txt
+#[source(path = "Usr/GameServer/Task/活动/装备强化.txt", sha256 = "6141f85bc0ed77085fe56a6a24b36718ef38af76ed452aae6cad1862008ac8cc", bytes = 472, encoding = "utf-8-sig")]
+script server "task\\活动\\装备强化.txt" vpath "\\Task\\活动\\装备强化.txt" {
+    @1 proc Main {
+        @3 GetSpcTime($Time)
+        @4 if ($Time < 0) {
+            @5 SendMsgToSpc("每次强化间隔为1秒请稍后再来")
+            @6 return
+        } @7
+        @9 GetCombItemNum($N)
+        @10 if ($N != 1) {
+            @11 SendMsgToSpc("一次只能强化一件物品")
+            @12 return
+        } @13
+        @15 GetCombItemKind($K)
+        @16 if ($K > 8) {
+            @17 SendMsgToSpc("生活技能栏内的物品不能强化。")
+            @18 return
+        } @19
+        @21 GetItemStar($tmp)
+        @22 if ($tmp > 16) {
+            @23 SendMsgToSpc("您的装备已无需强化")
+            @24 return
+        } @25
+        @27 SetSpcTime(0)
+        @28 EnhanceItem()
+    } @30
+}

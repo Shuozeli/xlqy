@@ -1,0 +1,33 @@
+// Migrated from task\宝洞\异域修罗.txt
+#[source(path = "Usr/GameServer/Task/宝洞/异域修罗.txt", sha256 = "4f02c8b567246ca2c0bdef755ff7b14d9f3e3a687d40a1c848093a091f9e9fd4", bytes = 796, encoding = "utf-8-sig")]
+script server "task\\宝洞\\异域修罗.txt" vpath "\\Task\\宝洞\\异域修罗.txt" {
+    @1 proc Main {
+        @3 CheckTime("13:00", "14:00", $TS)
+        @4 if ($TS == 0) {
+            @5 CheckTime("20:00", "22:00", $TS)
+            @6 if ($TS == 0) {
+                @7 SendMsgToSpc("活动没有开始或已经结束。")
+                @8 return
+            } @9
+        } @10
+        @12 if ($异域修罗 == 1) {
+            @13 DelTaskLog($异域修罗)
+            @14 SetItemFlag(1)
+            @15 GiveItem("70级神器碎片", 1, 1)
+            @16 GiveItem("补天神石", 1, 1)
+            @17 MsgLog("神器活动", "打败异域修罗，获得一块70级神器碎片")
+            @18 SendMsgToWorld("恭喜『%s』打败异域修罗，获得一块70级神器碎片")
+            @19 GetTeamNum($rs)
+            @20 if ($rs >= 2) {
+                @21 SendMsgToWorld("恭喜『%s』打败异域修罗，获得20万经验，队友每人获得20万经验")
+                @22 AddExpToTeam(200000)
+                @23 return
+            } @24
+            @25 if ($rs <= 1) {
+                @26 SendMsgToWorld("恭喜『%s』打败异域修罗，获得20万经验奖励。")
+                @27 AddExp(200000)
+                @28 return
+            } @29
+        } @30
+    } @32
+}

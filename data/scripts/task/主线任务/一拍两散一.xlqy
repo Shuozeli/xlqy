@@ -1,0 +1,49 @@
+// Migrated from task\主线任务\一拍两散一.txt
+#[source(path = "Usr/GameServer/Task/主线任务/一拍两散一.txt", sha256 = "271426faf3a323e122f276e613838569f41d4d0cb1a59b3079f8cbeebfec8607", bytes = 808, encoding = "utf-8-sig")]
+script server "task\\主线任务\\一拍两散一.txt" vpath "\\Task\\主线任务\\一拍两散一.txt" {
+    @1 proc Main {
+        @3 GetClassType($ct)
+        @4 if ($ct != 2) {
+            @5 return
+        } @6
+        @7 GetTaskLog($一拍两散)
+        @8 if ($一拍两散 == 4) {
+            @9 GetItem("熊胆", 1, $xd)
+            @10 if ($xd < 20) {
+                @11 return
+            } @12
+            @13 SetTaskVar($一拍两散, 6)
+            @14 SetTaskLog($一拍两散, 6)
+            @15 return
+        } @16
+        @17 if ($一拍两散 == 6) {
+            @18 GetItem("熊怪之皮", 15, $jj)
+            @19 if ($jj < 15) {
+                @20 return
+            } @21
+            @22 DeleteNpc("巨熊怪")
+            @23 DeleteNpc("巨熊怪")
+            @24 DeleteNpc("巨熊怪")
+            @25 DeleteNpc("巨熊怪")
+            @26 AddNpc("巨熊怪")
+            @27 AddNpc("巨熊怪")
+            @28 AddNpc("巨熊怪")
+            @29 AddNpc("巨熊怪")
+            @30 TakeItem("熊怪之皮", 15)
+            @31 SetTaskVar($一拍两散, 8)
+            @32 SetTaskLog($一拍两散, 8)
+            @33 return
+        } @34
+        @35 if ($一拍两散 == 8) {
+            @36 GetKillNum($巨熊怪)
+            @37 if ($巨熊怪 < 4) {
+                @38 return
+            } @39
+            @40 DeleteNpc("青须寒鬼")
+            @41 AddNpc("青须寒鬼")
+            @42 SetTaskVar($一拍两散, 9)
+            @43 SetTaskLog($一拍两散, 9)
+            @44 return
+        } @45
+    } @46
+}

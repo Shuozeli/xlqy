@@ -1,0 +1,10 @@
+// Migrated from task\物品\转职丹.txt
+#[source(path = "Usr/GameServer/Task/物品/转职丹.txt", sha256 = "41f91472915d15f04eb0bebd8a5e80b4f825c48ba7f71a18fc9eea79353694c8", bytes = 114, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("转职丹") id "task\\物品\\转职丹.txt" vpath "\\Task\\物品\\转职丹.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @3 run_script("\\talk\\主角\\转职丹.txt", target = "talk\\主角\\转职丹.txt", resolution = "resolved")
+        @4 UseItem(0)
+    } @5
+}

@@ -1,0 +1,34 @@
+// Migrated from task\活动\援兵出怪.txt
+#[source(path = "Usr/GameServer/Task/活动/援兵出怪.txt", sha256 = "fa2c556a91b92f88e35730f5a9a7d84d5d33078602f6a12278599c66a030bc4d", bytes = 516, encoding = "utf-8-sig")]
+script server "task\\活动\\援兵出怪.txt" vpath "\\Task\\活动\\援兵出怪.txt" {
+    @1 proc Main {
+        @3 DayOfWeek($week)
+        @4 if ($week > 6) {
+            @5 CheckTime("9:00", "18:00", $zd)
+            @6 if ($zd == 1) {
+                @7 call gq
+            } @8
+        } @9
+    } @11
+    @14 proc gq {
+        @17 GetNpcNum("鬼王援兵", $hfnt)
+        @18 if ($hfnt < 1) {
+            @19 return
+        } @20
+        @24 GetLevel($l)
+        @25 HideNpc("鬼王援兵")
+        @26 if ($l > 60) {
+            @27 AddNpc("鬼王刀兵")
+            @28 return
+        } @29
+        @30 if ($l > 50) {
+            @31 AddNpc("鬼王戬兵")
+            @32 return
+        } @33
+        @34 if ($l > 40) {
+            @35 AddNpc("鬼王锤兵")
+            @36 return
+        } @37
+        @38 AddNpc("鬼兵")
+    } @40
+}

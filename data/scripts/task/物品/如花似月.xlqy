@@ -1,0 +1,47 @@
+// Migrated from task\物品\如花似月.txt
+#[source(path = "Usr/GameServer/Task/物品/如花似月.txt", sha256 = "a6d1ddc7bba95a20a2dceee7a9d67fc0a46a76de697c3f446c31be34ac200915", bytes = 507, encoding = "utf-8-sig")]
+#[allow(legacy_consume)]
+on_use item("如花似月") id "task\\物品\\如花似月.txt" vpath "\\Task\\物品\\如花似月.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @4 Random($R, 100)
+        @5 if ($R == 20) {
+            @6 AddNumen(100)
+            @7 return
+        } @8
+        @9 if ($R == 50) {
+            @10 AddExp(1000)
+            @11 return
+        } @12
+        @13 if ($R == 100) {
+            @14 GiveGold(1000)
+            @15 return
+        } @16
+        @17 Random($RO, 10)
+        @18 if ($RO == 2) {
+            @19 AddNumen(50)
+            @20 return
+        } @21
+        @22 if ($RO == 5) {
+            @23 AddExp(500)
+            @24 return
+        } @25
+        @26 if ($RO == 10) {
+            @27 GiveGold(100)
+            @28 return
+        } @29
+        @30 Random($RL, 3)
+        @31 if ($RL == 1) {
+            @32 AddNumen(5)
+            @33 return
+        } @34
+        @35 if ($RL == 2) {
+            @36 AddExp(100)
+            @37 return
+        } @38
+        @39 if ($RL == 3) {
+            @40 GiveGold(50)
+            @41 return
+        } @42
+    } @43
+}

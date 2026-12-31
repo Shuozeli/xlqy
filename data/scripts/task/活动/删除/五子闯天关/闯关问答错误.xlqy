@@ -1,0 +1,89 @@
+// Migrated from task\活动\删除\五子闯天关\闯关问答错误.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/五子闯天关/闯关问答错误.txt", sha256 = "fcb5a63590b6583ed775949d3a583a46ec1a3367f51f3ff5f0d9f06962ec5361", bytes = 2250, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\五子闯天关\\闯关问答错误.txt" vpath "\\Task\\活动\\删除\\五子闯天关\\闯关问答错误.txt" {
+    @1 proc Main {
+        @4 CheckDate("2013-07-01", "2099-12-31", $Dt)
+        @5 if ($Dt == 0) {
+            @6 SendMsgToSpc("活动尚未开始或已经结束")
+            @7 return
+        } @8
+        @10 GetTaskLog($闯关时间)
+        @11 DayOfWeek($week)
+        @12 if ($week == 6) {
+            @16 CheckTime("9:00", "11:00", $zd)
+            @17 if ($zd == 1) {
+                @18 if ($闯关时间 != 1) {
+                    @19 if ($闯关时间 == 0) {
+                        @20 SetTaskLog($闯关时间, 1)
+                        @21 call DTCW
+                        @22 return
+                    } @23
+                    @24 SetTaskLog($闯关时间, 1)
+                    @25 DeleTaskLog($五子闯天关)
+                    @26 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @27 return
+                } @28
+                @29 call DTCW
+                @30 return
+            } @31
+            @32 CheckTime("15:00", "17:00", $zd)
+            @33 if ($zd == 1) {
+                @34 if ($闯关时间 != 2) {
+                    @35 if ($闯关时间 == 0) {
+                        @36 SetTaskLog($闯关时间, 2)
+                        @37 call DTCW
+                        @38 return
+                    } @39
+                    @40 SetTaskLog($闯关时间, 2)
+                    @41 DeleTaskLog($五子闯天关)
+                    @42 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @43 return
+                } @44
+                @45 call DTCW
+                @46 return
+            } @47
+            @48 SendMsgToSpc("活动尚未开始或已经结束")
+            @49 return
+        } @50
+        @51 if ($week == 7) {
+            @52 CheckTime("9:00", "11:00", $zd)
+            @53 if ($zd == 1) {
+                @54 if ($闯关时间 != 3) {
+                    @55 if ($闯关时间 == 0) {
+                        @56 SetTaskLog($闯关时间, 3)
+                        @57 call DTCW
+                        @58 return
+                    } @59
+                    @60 SetTaskLog($闯关时间, 3)
+                    @61 DeleTaskLog($五子闯天关)
+                    @62 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @63 return
+                } @64
+                @65 call DTCW
+                @66 return
+            } @67
+            @69 CheckTime("15:00", "17:00", $zd)
+            @70 if ($zd == 1) {
+                @71 if ($闯关时间 != 4) {
+                    @72 if ($闯关时间 == 0) {
+                        @73 SetTaskLog($闯关时间, 4)
+                        @74 call DTCW
+                        @75 return
+                    } @76
+                    @77 SetTaskLog($闯关时间, 4)
+                    @78 DeleTaskLog($五子闯天关)
+                    @79 SendMsgToSpc("你的《五子闯天关》任务不是本次活动时间段内所接，请重新找屈原接任务。")
+                    @80 return
+                } @81
+                @82 call DTCW
+                @83 return
+            } @84
+            @86 SendMsgToSpc("活动尚未开始或已经结束")
+            @87 return
+        } @88
+        @89 SendMsgToSpc("活动尚未开始或已经结束")
+    } @91
+    @94 proc DTCW {
+        @95 SetTaskLog($五子闯天关, 1)
+    } @96
+}

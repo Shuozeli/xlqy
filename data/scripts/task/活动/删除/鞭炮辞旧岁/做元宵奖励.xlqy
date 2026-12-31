@@ -1,0 +1,159 @@
+// Migrated from task\活动\删除\鞭炮辞旧岁\做元宵奖励.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/鞭炮辞旧岁/做元宵奖励.txt", sha256 = "27c8b72904b902fa07e45d9b583cecd1645eb52c0319f6faa4546552c94f8b76", bytes = 3345, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\活动\\删除\\鞭炮辞旧岁\\做元宵奖励.txt" vpath "\\Task\\活动\\删除\\鞭炮辞旧岁\\做元宵奖励.txt" {
+    @1 proc_open Main
+    @2 CheckDate("2013-07-01", "2099-12-31", $Dt)
+    @3 if ($Dt == 0) {
+        @4 SendMsgToSpc("活动尚未开始或已经结束")
+        @5 return
+    } @6
+    @7 GetTaskLog($欢欢喜喜做元宵)
+    @8 if ($欢欢喜喜做元宵 == 0) {
+        @9 SetTaskLog($欢欢喜喜做元宵, 1)
+        @10 return
+    } @11
+    @13 if ($欢欢喜喜做元宵 == 1) {
+        @14 SetTaskLog($欢欢喜喜做元宵, 2)
+        @15 return
+    } @16
+    @18 if ($欢欢喜喜做元宵 == 2) {
+        @19 GetItem("糯米", 10, $nm)
+        @20 if ($nm >= 10) {
+            @21 SetTaskLog($欢欢喜喜做元宵, 3)
+            @22 TakeItem("糯米", 10)
+            @23 return
+        } @24
+        @25 if ($nm < 10) {
+            @26 SendMsgToSpc("糯米不够！")
+            @27 return
+        } @28
+        @29 return
+    } @30
+    @32 if ($欢欢喜喜做元宵 == 3) {
+        @33 SetTaskLog($欢欢喜喜做元宵, 4)
+        @34 return
+    } @35
+    @37 if ($欢欢喜喜做元宵 == 4) {
+        @38 GetItem("花生酱", 1, $hsj)
+        @39 if ($hsj >= 1) {
+            @40 SetTaskLog($欢欢喜喜做元宵, 5)
+            @41 TakeItem("花生酱", 1)
+            @42 return
+        } @43
+        @44 SendMsgToSpc("花生酱不够！")
+        @45 return
+    } @46
+    @48 if ($欢欢喜喜做元宵 == 5) {
+        @49 SetTaskLog($欢欢喜喜做元宵, 6)
+        @50 return
+    } @51
+    @53 if ($欢欢喜喜做元宵 == 6) {
+        @54 GetItem("红豆泥", 10, $hdn)
+        @55 if ($hdn >= 10) {
+            @56 TakeItem("红豆泥", 10)
+            @57 SetTaskLog($欢欢喜喜做元宵, 7)
+            @58 return
+        } @59
+        @60 SendMsgToSpc("红豆泥不够！")
+        @61 return
+    } @62
+    @64 if ($欢欢喜喜做元宵 == 7) {
+        @65 SetTaskLog($欢欢喜喜做元宵, 8)
+        @66 return
+    } @67
+    @70 if ($欢欢喜喜做元宵 == 8) {
+        @71 SetTaskLog($欢欢喜喜做元宵, 9)
+        @72 return
+    } @73
+    @76 if ($欢欢喜喜做元宵 == 9) {
+        @77 GetItem("蜂蜜", 10, $fm)
+        @78 if ($fm >= 10) {
+            @79 SetTaskLog($欢欢喜喜做元宵, 10)
+            @80 TakeItem("蜂蜜", 10)
+            @81 GiveItem("糖", 10)
+            @82 return
+        } @83
+        @84 SendMsgToSpc("蜂蜜不够！")
+        @85 return
+    } @86
+    @88 if ($欢欢喜喜做元宵 == 10) {
+        @89 GetItem("糖", 10, $t)
+        @90 if ($t >= 10) {
+            @91 TakeItem("糖", 10)
+            @92 SetTaskLog($欢欢喜喜做元宵, 11)
+            @93 return
+        } @94
+        @95 SendMsgToSpc("糖不够！")
+        @96 return
+    } @97
+    @99 if ($欢欢喜喜做元宵 == 11) {
+        @100 SetTaskLog($欢欢喜喜做元宵, 12)
+        @101 return
+    } @102
+    @104 if ($欢欢喜喜做元宵 == 12) {
+        @105 GetItem("山泉水", 10, $sqs)
+        @106 if ($sqs >= 10) {
+            @107 TakeItem("山泉水", 10)
+            @108 SetTaskLog($欢欢喜喜做元宵, 13)
+            @109 return
+        } @110
+        @111 SendMsgToSpc("山泉水不够！")
+        @112 return
+    } @113
+    @115 if ($欢欢喜喜做元宵 == 13) {
+        @116 SetTaskLog($欢欢喜喜做元宵, 14)
+        @117 return
+    } @118
+    @120 if ($欢欢喜喜做元宵 == 14) {
+        @121 GetTeamLevel($队友等级)
+        @122 if ($队友等级 >= 40) {
+            @123 GetTeamFame($tf)
+            @124 if ($tf >= 120) {
+                @125 SetTaskLog($欢欢喜喜做元宵, 15)
+                @126 return
+            } @127
+            @128 SendMsgToSpc("队友声望不够120！")
+            @129 return
+        } @130
+        @131 SendMsgToSpc("队友不符合要求！")
+        @132 return
+    } @133
+    @135 if ($欢欢喜喜做元宵 == 15) {
+        @136 GiveItem("订做的元宵", 1)
+        @137 SetTaskLog($欢欢喜喜做元宵, 16)
+        @138 return
+    } @139
+    @141 if ($欢欢喜喜做元宵 == 16) {
+        @142 GetItem("订做的元宵", 1, $dzdyx)
+        @143 if ($dzdyx < 1) {
+            @144 SendMsgToSpc("你没订做的元宵！")
+            @145 return
+        } @146
+        @147 GetNpcNum("陈阳", $cy)
+        @148 if ($cy < 1) {
+            @149 SendMsgToSpc("陈阳不在附近")
+            @150 return
+        } @151
+        @152 if ($dzdyx >= 1) {
+            @153 SetTaskLog($欢欢喜喜做元宵, 17)
+            @154 TakeItem("订做的元宵", 1)
+            @155 return
+        } @156
+        @157 return
+    } @158
+    @160 if_open ($欢欢喜喜做元宵 == 17)
+    @161 GetItem("仙侣结", 1, $xlj)
+    @162 if ($xlj < 1) {
+        @163 SendMsgToSpc("你没仙侣结！")
+        @164 return
+    } @165
+    @166 if ($xlj >= 1) {
+        @167 DelTaskLog($做元宵奖励)
+        @168 TakeItem("仙侣结", 1)
+        @169 GiveItem("元宵", 10)
+        @170 DeleTaskLog($欢欢喜喜做元宵)
+        @171 return
+    } @172
+    @173 end_proc
+}

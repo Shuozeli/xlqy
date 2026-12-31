@@ -1,0 +1,31 @@
+// Migrated from task\主线任务\荒原护法.txt
+#[source(path = "Usr/GameServer/Task/主线任务/荒原护法.txt", sha256 = "c67a8eb225548bd21c52e882048c493d9fea62247e6969f653e0ef69f9d6e917", bytes = 536, encoding = "utf-8-sig")]
+script server "task\\主线任务\\荒原护法.txt" vpath "\\Task\\主线任务\\荒原护法.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($荒原护法)
+        @4 if ($荒原护法 == 0) {
+            @5 SetKillNum($魔物, 0)
+            @6 SetKillNum($马贼, 0)
+            @7 SetTaskLog($荒原护法, 1)
+            @8 SetTaskVar($荒原护法, 1)
+            @9 return
+        } @10
+        @12 GetKillNum($魔物)
+        @13 GetKillNum($马贼)
+        @14 if ($荒原护法 == 1) {
+            @15 if ($魔物 < 15) {
+                @16 return
+            } @17
+            @19 if ($马贼 < 15) {
+                @20 return
+            } @21
+            @23 SetTaskLog($荒原护法, 2)
+            @24 SetTaskVar($荒原护法, 2)
+            @25 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @26 run_script("\\Talk\\武陵源\\华大猛.txt", target = "talk\\武陵源\\华大猛.txt", resolution = "resolved")
+            @27 return
+        } @28
+        @29 DelKillNpc("魔物")
+        @30 DelKillNpc("马贼")
+    } @31
+}

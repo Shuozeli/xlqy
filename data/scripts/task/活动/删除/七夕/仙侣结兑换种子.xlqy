@@ -1,0 +1,24 @@
+// Migrated from task\活动\删除\七夕\仙侣结兑换种子.txt
+#[source(path = "Usr/GameServer/Task/活动/删除/七夕/仙侣结兑换种子.txt", sha256 = "35679240f90dc110b657f7e57e7a1888f7a09c4715da8f3ff3691ff6dd2b9bed", bytes = 480, encoding = "utf-8-sig")]
+script server "task\\活动\\删除\\七夕\\仙侣结兑换种子.txt" vpath "\\Task\\活动\\删除\\七夕\\仙侣结兑换种子.txt" {
+    @1 proc Main {
+        @2 CheckDate("2013-07-01", "2099-12-31", $D)
+        @3 if ($D != 1) {
+            @4 SendMsgToSpc("活动尚未开始或已经结束")
+            @5 return
+        } @6
+        @7 GetTaskValue("Day", "七夕情花奖励", $tmp)
+        @8 if ($tmp >= 20) {
+            @9 SendMsgToSpc("您今天已经完成了20次七夕仙花之实活动")
+            @10 return
+        } @11
+        @12 GetItem("仙侣结", 1, $R)
+        @13 if ($R < 1) {
+            @14 SendMsgToSpc("您身上缺少仙侣结")
+            @15 return
+        } @16
+        @17 TakeItem("仙侣结", 1)
+        @18 GiveItem("仙花之种", 1)
+        @19 AddTaskValue("Day", "七夕情花奖励", 1)
+    } @20
+}
