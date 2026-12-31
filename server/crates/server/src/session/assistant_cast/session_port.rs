@@ -20,6 +20,10 @@ impl Port for SessionPort<'_> {
         self.player
     }
 
+    fn visibility(&self) -> Option<&SessionVisibility> {
+        Some(self.visibility)
+    }
+
     async fn execute(&mut self, command: C2sMsg) -> Result<()> {
         // This origin does not revoke its own run as a manual override. All
         // normal validation, durable commit and binary replies remain intact.

@@ -4,6 +4,7 @@
   "provenance": {
     "design": "docs/potion-scaling-design.md section 4 (orphan herbs)",
     "decision": "2026-11-16 section 6.3: the orphan herbs are gatherable from the 六级/七级药草 nodes",
+    "ores": "docs/design/xlqy-3.0-overhaul.md section 12.2: the ores 3.0's enchantments and daily quests ask for come from the veins of the same name",
     "placement": "inserted right after the table's 等级 row in declared order; GmRandom(1,10000) <= value, successful key moves to the tail as in the source walk"
   },
   "additions": [
@@ -14,6 +15,8 @@
     { "table": "七级药草", "item": "冬虫夏草", "value": 600 },
     { "table": "七级药草", "item": "蒴翟叶", "value": 600 },
     { "table": "七级药草", "item": "王不留行", "value": 600 },
-    { "table": "七级药草", "item": "犀角", "value": 600 }
+    { "table": "七级药草", "item": "犀角", "value": 600 },
+    { "table": "一级矿藏", "item": "一级矿藏", "value": 5000 },
+    { "table": "三级灵石", "item": "三级灵石", "value": 5000 }
   ]
 }

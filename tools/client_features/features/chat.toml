@@ -3,15 +3,16 @@ title = "聊天"
 [[feature]]
 id = "chat.open"
 name = "打开聊天输入"
-desktop = "回车"
-desktop_events = ["ChatFocus"]
+desktop = "回车；聊天窗口：聊天按钮或 V"
+desktop_events = ["ChatFocus", "ToggleWindow", "CloseWindow"]
 desktop_commands = []
 phone = "点聊天条"
 phone_verbs = []
 phone_commands = []
 status = "same"
-note = "手机的聊天是一整页。"
+note = "手机的聊天是一整页。电脑左下角的聊天栏还在，回车就写；聊天窗口是另外加的，可以一直开着玩，点了它的输入框才会接键盘。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+window = "Chat"
 
 [[feature]]
 id = "chat.send"
@@ -33,57 +34,58 @@ desktop = "频道按钮、频道菜单或 Alt+1..6"
 desktop_events = ["ChatChannel", "ChatChannelMenu"]
 desktop_commands = []
 phone = "聊天 → 标签或频道按钮"
-phone_verbs = ["chat_send"]
+phone_verbs = ["chat_send", "chat_channel"]
 phone_commands = []
 status = "same"
 note = "两边都有世界、地图、附近、队伍、帮派、私聊。手机的按钮是点一下换下一个。"
-tests = []
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.channel_switch"
-name = "频道开关"
-desktop = "频道按钮右键；频道菜单 → 开关"
+name = "综合里显示哪些频道"
+desktop = "频道菜单 → 打勾；频道按钮右键"
 desktop_events = ["ChatChannelFilter", "ChatChannelSwitch"]
 desktop_commands = []
-phone = "聊天 → 频道设置 → 点频道"
+phone = "聊天 → 频道设置 → 综合里显示 → 点频道"
 phone_verbs = ["chat_filter"]
 phone_commands = []
 status = "same"
-note = "两边是同一份设置，主界面和聊天页都照它显示。"
+note = "两边是同一份设置，只管「综合」标签和主界面的几行；各频道自己的标签一直看得到全部。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.channel_view"
 name = "按频道查看"
-desktop = ""
-desktop_events = []
+desktop = "聊天窗口 → 左边的九个标签；聊天栏：频道菜单 → 只留要看的频道"
+desktop_events = ["ChatTab"]
 desktop_commands = []
-phone = "聊天 → 全部 / 世界 / 本图 / 附近 / 组队 / 帮派 / 私聊 / 系统"
-phone_verbs = []
+phone = "聊天 → 同样的九个标签"
+phone_verbs = ["chat_tab"]
 phone_commands = []
-status = "phone_only"
-note = "电脑不能只看一个频道，只能把其他频道关掉。"
-tests = []
+status = "same"
+note = "标签是同一份。点频道标签时，发言频道也跟着换。电脑左下角的聊天栏和原版一样，没有标签。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.private_target"
 name = "私聊对象"
-desktop = "私聊对象输入框；Ctrl+点聊天名字"
-desktop_events = ["ChatTargetChanged", "ChatFocus"]
+desktop = "聊天窗口 → 左边的名字；点聊天名字 → 私聊；私聊对象输入框"
+desktop_events = ["ChatTargetChanged", "ChatFocus", "ChatPartner"]
 desktop_commands = []
-phone = "聊天 → 私聊对象；点一句话 → 私聊；社交 → 私聊"
-phone_verbs = ["chat_target"]
+phone = "聊天 → 私聊 → 点名字；私聊对象；点一句话 → 私聊；社交 → 私聊"
+phone_verbs = ["chat_target", "chat_partner"]
 phone_commands = []
 status = "same"
+note = "两边都把私聊按人分开，名字旁边写着没看过的条数。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.name_menu"
 name = "聊天名字菜单"
-desktop = "Ctrl+右键聊天名字 → 私聊 / 好友 / 屏蔽 / 组队 / 申请"
-desktop_events = ["ChatPlayerMenuOpened", "ChatPlayerMenuClosed", "ChatPlayerAction::Whisper", "ChatPlayerAction::Friend", "ChatPlayerAction::Block", "ChatPlayerAction::Team", "ChatPlayerAction::Apply"]
+desktop = "点聊天名字 → 私聊 / 好友 / 屏蔽 / 组队 / 申请 / 入帮 / @TA"
+desktop_events = ["ChatPlayerMenuOpened", "ChatPlayerMenuClosed", "ChatPlayerAction::Whisper", "ChatPlayerAction::Friend", "ChatPlayerAction::Block", "ChatPlayerAction::Team", "ChatPlayerAction::Apply", "ChatPlayerAction::Guild", "ChatPlayerAction::Mention"]
 desktop_commands = ["FriendAdd", "FriendRelationSet", "Team::Invite", "Team::Apply"]
-phone = "聊天 → 点一句话 → 私聊 / 好友 / 屏蔽 / 组队 / 申请"
+phone = "聊天 → 点一句话 → 私聊 / 好友 / 屏蔽 / 组队 / 申请 / 入帮 / @TA"
 phone_verbs = ["chat_menu", "chat_menu_act", "chat_menu_close"]
 phone_commands = ["FriendAdd", "FriendRelationSet", "Team::Create", "Team::Invite", "Team::Apply"]
 status = "same"
@@ -118,7 +120,7 @@ tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.clear"
-name = "清屏"
+name = "清空记录"
 desktop = "清屏 → 确定"
 desktop_events = ["ChatClearRequested", "ChatClearConfirmed", "ChatClearCancelled"]
 desktop_commands = []
@@ -126,21 +128,21 @@ phone = "聊天 → 清屏 → 清屏 / 取消"
 phone_verbs = ["chat_clear", "chat_clear_decide"]
 phone_commands = []
 status = "same"
-note = "两边都先问一次，聊天和系统日志一起清掉。"
+note = "两边都先问一次。聊天、系统日志和这台机器上存的七天记录一起清掉。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.log"
-name = "聊天记录"
-desktop = "左下聊天栏滚动"
+name = "聊天记录（七天）"
+desktop = "聊天窗口或左下聊天栏滚动"
 desktop_events = ["ChatScroll"]
 desktop_commands = []
-phone = "聊天 → 滚动"
-phone_verbs = []
+phone = "聊天 → 滚动；看更早的；回到最新"
+phone_verbs = ["chat_older"]
 phone_commands = []
 status = "same"
-note = "手机保留最近 60 条聊天和 60 条系统消息。"
-tests = []
+note = "两边都把最近七天的聊天存在自己的机器上，最多 5000 行，服务器不存。每个人物分开。每一天前面有日期。往上翻时来了新的，下面出现「有新消息」。手机一次显示 80 条，点「看更早的」再往前。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.hud_lines"
@@ -153,12 +155,12 @@ phone_verbs = []
 phone_commands = []
 status = "different"
 note = "布局不同：手机主界面只显示两行聊天和两行系统消息，点一下打开整页聊天；打开窗口时，新的系统消息会在窗口最上面显示几秒，聊天看不到。电脑的聊天栏在窗口旁边一直看得到。"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "chat.system_log"
 name = "系统日志"
-desktop = "右下系统栏 → 滚动；Alt+7"
+desktop = "聊天栏下面六行 → 滚动；Alt+7"
 desktop_events = ["SystemLogScroll", "ChatSystemChannel"]
 desktop_commands = []
 phone = "聊天 → 系统"
@@ -192,20 +194,20 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "两边一样，都可以在设置里关掉。"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "chat.quick_phrases"
 name = "快捷短语"
-desktop = ""
-desktop_events = []
+desktop = "频道菜单 → 快捷短语"
+desktop_events = ["ChatPhraseMenu", "ChatInsertText"]
 desktop_commands = []
-phone = "聊天 → 快捷短语"
-phone_verbs = ["chat_send"]
-phone_commands = ["Chat"]
-status = "phone_only"
-note = "点一下就在当前频道发出去，规则和平常发言一样。"
-tests = []
+phone = "聊天 → 点短语"
+phone_verbs = ["chat_insert", "chat_draft"]
+phone_commands = []
+status = "same"
+note = "两边都是把短语放进输入框，可以改了再发。chat_draft 是手机把输入框里的字告诉游戏，这样插入的东西能接在后面。"
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "chat.slash_commands"
@@ -218,7 +220,7 @@ phone_verbs = ["chat_send"]
 phone_commands = ["GuildDissolve", "FriendRemove"]
 status = "same"
 note = "两边一样。"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "chat.tab_focus"
@@ -231,4 +233,121 @@ phone_verbs = []
 phone_commands = []
 status = "not_needed"
 note = "这是键盘操作；手机直接点输入框。"
+tests = []
+
+[[feature]]
+id = "chat.text_size"
+name = "聊天字号"
+desktop = "聊天窗口 → 右上角的字号；设置 → 界面大小；聊天窗口 → 掉落 → 也放进「综合」"
+desktop_events = ["ChatNextTextSize", "ChatLootInOverview"]
+desktop_commands = []
+phone = "聊天 → 频道设置 → 字号；掉落放不放进综合"
+phone_verbs = ["chat_text_size", "chat_loot"]
+phone_commands = []
+status = "same"
+note = "字号两边都能单独选。电脑左下角的聊天栏和原版一样大，跟着界面大小一起变。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.mention"
+name = "@ 别人"
+desktop = "右键聊天名字；点名字 → @TA；输入 @ → 点名字"
+desktop_events = ["ChatMention"]
+desktop_commands = []
+phone = "聊天 → 点一句话 → @TA；输入 @ → 点名字"
+phone_verbs = ["chat_menu_act", "chat_mention"]
+phone_commands = []
+status = "same"
+note = "两边是同一份名单：最近说话的人、队友、在线好友。被 @ 的人看到红底，手机是整句红底。"
+tests = []
+
+[[feature]]
+id = "chat.places"
+name = "聊天里的坐标"
+desktop = "点一句话里的坐标 → 走过去；频道菜单 → 我的坐标（把自己的位置放进输入框）"
+desktop_events = ["ChatPlace", "ChatInsertMyPlace"]
+desktop_commands = []
+phone = "聊天 → 句子后面的「去 …」；我的坐标"
+phone_verbs = ["chat_place", "chat_my_place"]
+phone_commands = []
+status = "same"
+note = "两边是同一份规则。坐标在别的地图时不会走，两边都提示用土地神卷轴。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.show"
+name = "展示物品、装备、宠物和坐骑"
+desktop = "右键物品 → 展示；鼠标放在聊天里的名字上看属性"
+desktop_events = ["ChatShow"]
+desktop_commands = ["Chat"]
+phone = "背包、身上或装备库 → 展示；聊天 → 句子后面的「看 …」"
+phone_verbs = ["chat_show"]
+phone_commands = ["Chat"]
+status = "same"
+note = "看到的属性由服务器从本人身上取，改不了。一句话只能展示一件。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.window_place"
+name = "聊天窗口的位置和大小"
+desktop = "拖标题移动；拖右下角改大小"
+desktop_events = ["ChatPopupPlace"]
+desktop_commands = []
+phone = "没有这个窗口"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "位置和大小存在这台电脑上。手机的聊天是一整页。"
+tests = []
+
+[[feature]]
+id = "chat.search"
+name = "搜索聊天"
+desktop = "聊天窗口 → 右上角的搜索"
+desktop_events = ["ChatSearch"]
+desktop_commands = []
+phone = "聊天 → 搜索"
+phone_verbs = ["chat_search"]
+phone_commands = []
+status = "same"
+note = "两边是同一份规则：在打开的标签里找，名字和句子都算，七天的都找。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.people"
+name = "附近的人"
+desktop = "聊天窗口 → 附近的人 → 点名字出菜单；私聊"
+desktop_events = ["ChatPeople"]
+desktop_commands = []
+phone = "聊天 → 附近的人 → 点名字出菜单；私聊"
+phone_verbs = ["chat_people"]
+phone_commands = []
+status = "same"
+note = "电脑的「交互」按钮和窗口照旧。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.system_kinds"
+name = "系统消息按种类看"
+desktop = "【系】右上角的筛选 → 精简、种类、清空；聊天窗口 → 系统 → 点种类"
+desktop_events = ["SystemBoxMenu", "SystemBoxKind", "SystemBoxShort", "SystemBoxClear", "ChatOnlyKind"]
+desktop_commands = []
+phone = "聊天 → 频道设置 → 屏幕上的系统消息；聊天 → 系统 → 点种类"
+phone_verbs = ["chat_box_kind", "chat_box_short", "chat_box_clear", "chat_kind"]
+phone_commands = []
+status = "same"
+note = "平时全部显示。「精简」隐藏经验、金钱这一类。只管主界面上的几行，「系统」标签里什么都不少；清空也只清主界面。选择存在自己的机器上。"
+tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
+
+[[feature]]
+id = "chat.system_rows"
+name = "系统消息的行数"
+desktop = "拖【系】的上边；设置 → 游戏 → 系统消息行数"
+desktop_events = ["SystemBoxRows"]
+desktop_commands = []
+phone = "主界面上固定两行"
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "电脑 3 到 12 行，平时 6 行，上面的聊天跟着移动。"
 tests = []

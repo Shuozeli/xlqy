@@ -9,7 +9,9 @@ pub mod client;
 pub mod command;
 pub mod companions;
 pub mod session;
+pub mod waiting;
 
 pub use client::*;
 pub use command::*;
 pub use session::*;
+pub use waiting::{AnswerWatch, WaitFor, WaitNote, WaitStage, Waiting};

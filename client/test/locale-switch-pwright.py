@@ -26,10 +26,10 @@ from pathlib import Path
 from gameplay_browser import GameBrowser
 from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
-# 人物属性 and 系统设置 are open when the language button is pressed; 系统设置
+# 人物属性 (with 技能, on their common button) and 系统设置 are open when the language button is pressed; 系统设置
 # holds the input, so it is closed with its own button before 任务 and 背包
 # (with the weapon hint) are opened and read.
-LEFT = ("hud.action.status", "Character")
+LEFT = ("hud.action.skill", "Character")
 RIGHT = [("hud.action.task", "Task"), ("hud.action.inventory", "Inventory")]
 WEAPON_SLOT = "inventory.equip.7"
 # Node id prefixes of the checked window set (and the HUD around it).

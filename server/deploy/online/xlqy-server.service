@@ -16,6 +16,9 @@ Environment=XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3
 # Game clock: activity times, daily/weekly resets and source scripts use
 # local time, and the original game runs on Beijing time. The host stays UTC.
 Environment=TZ=Asia/Shanghai
+# Give the 19 MB of a password check back at once; glibc otherwise keeps a
+# few of them for every thread (630 instead of 405 MB after an hour).
+Environment=MALLOC_MMAP_THRESHOLD_=4194304
 WorkingDirectory=/opt/xlqy/current
 ExecStart=/opt/xlqy/current/server --ws-plain-bind ${XLQY_BIND} --data /opt/xlqy/current/data
 Restart=always

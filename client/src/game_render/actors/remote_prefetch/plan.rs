@@ -2,7 +2,7 @@ use super::ClipBudget;
 use crate::game_render::actors::remote_entity_action;
 use crate::game_render::sprite::sheet_frame_with_override;
 use crate::ui::Entity;
-use std::collections::HashSet;
+use bevy::platform::collections::HashSet;
 
 /// The prefetch centre and the half extents of the (画面缩放) view around it.
 /// The centre is the camera, not the hero: at a map edge the clamped view

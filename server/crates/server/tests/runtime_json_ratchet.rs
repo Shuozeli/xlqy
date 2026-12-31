@@ -47,10 +47,26 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // validated fail-closed; players see them only in FlatBuffers
         // `S2cAfkStatus` and the 活动大使 dialogue.
         "server/src/afk/declaration.rs",
+        // Versioned operations rules (assistant sight range): format/version,
+        // deny_unknown_fields and bounds are validated fail-closed; never
+        // served. `sight_tests.rs` includes the shipped JSON file at module
+        // scope to test `Sight::parse`.
+        "server/src/assistant/sight.rs",
+        "server/src/assistant/sight_tests.rs",
+        // Versioned rules of couples: format/version and every field are
+        // validated fail-closed; a broken change keeps the old rules; never
+        // served.
+        "server/src/couple_rules.rs",
         // Versioned recipe repairs: format/version, every field, the observed
         // source defect and every replacement item are validated fail-closed.
+        "server/src/crafting/enhancement_rules.rs",
         "server/src/crafting/recipe_fixes.rs",
         "server/src/crafting.rs",
+        // Durable log of the admin tool, in the save: an item that was taken
+        // is kept whole, in the form the save has for it; never served.
+        "server/src/db/admin_log.rs",
+        // Reads the former names out of a character's save; never served.
+        "server/src/db/local_sqlite.rs",
         "server/src/db.rs",
         "server/src/death_scripts.rs",
         // Versioned new-character F1–F10 declaration: format/version, every
@@ -58,6 +74,7 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // skill catalogue; the bar reaches clients inside FlatBuffers state.
         "server/src/default_quick_bar.rs",
         // Versioned 通天塔 declaration, validated fail-closed at startup.
+        "server/src/dungeon/strength_tests.rs",
         "server/src/dungeon.rs",
         // Versioned equipment line declaration: format/version, every field
         // and every item are validated fail-closed into typed lines.
@@ -79,20 +96,41 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // round-trips the versioned 自动回收 save record through serde_json.
         "server/src/equipment_progression/recycle_decompose_tests.rs",
         "server/src/equipment_progression/refine_declaration.rs",
+        // Versioned operations rules (how much feedback an account may send), as above.
+        "server/src/feedback/rules.rs",
         "server/src/flowers.rs",
         // Versioned herb-table additions, validated fail-closed against the
         // source tables and the item catalogue.
         "server/src/gathering/herb_additions.rs",
         "server/src/gathering.rs",
+        // Versioned gifts for the players of 2.0: format/version,
+        // deny_unknown_fields, every tier, item and the title are validated
+        // fail-closed at start-up; never served. Its tests break the file.
+        "server/src/gift_codes/rules.rs",
+        "server/src/gift_codes/tests.rs",
         // Versioned batch-4 declarations (周活跃 chests, 赛季 track, 成就):
         // format/version, every field, season dates, level table, condition
         // kinds and reward items are validated fail-closed; players see them
         // only inside FlatBuffers `S2cWelfareStatus` and the 活动大使 dialogue.
         "server/src/goals/declaration.rs",
-        // Versioned remake-only item declaration (洗练石): format/version,
+        // XLQY 3.0 currency cap references `data/v3/economy.json` declaration.
+        "server/src/gold.rs",
+        // Versioned operations rules (gifts of holidays): format/version,
+        // deny_unknown_fields, every item, day, count and text are validated
+        // fail-closed at start-up; never served.
+        "server/src/holiday_gifts/rules.rs",
+        // Versioned remake-only item declaration: format/version,
         // every field, identity and base item are validated fail-closed into
         // typed definitions; clients get them in the FlatBuffers catalogue.
         "server/src/item_extensions.rs",
+        // Versioned operations rules (what the item ledger keeps): format,
+        // version, deny_unknown_fields and every number are validated
+        // fail-closed at start-up; never served.
+        "server/src/item_ledger/rules.rs",
+        // Versioned operations rules (how long login addresses are kept):
+        // format/version, deny_unknown_fields and the range are validated
+        // fail-closed at start-up; never served.
+        "server/src/login_addresses.rs",
         "server/src/loot.rs",
         "server/src/mount_render.rs",
         "server/src/mounts.rs",
@@ -115,11 +153,25 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // level order and grade order are validated fail-closed into typed
         // rules; item values reach clients only inside FlatBuffers item slots.
         "server/src/pet_mount/declaration.rs",
+        // Versioned limits of pets (stars, blows on players): format/version
+        // and every field are validated fail-closed; a broken change keeps
+        // the old rules; never served.
+        "server/src/pet_rules.rs",
         "server/src/pets.rs",
         // Versioned potion scaling declaration: format/version, every field,
         // item identity, kind, flat value and ladder are validated fail-closed
         // into a typed table; clients get the percentages over FlatBuffers.
         "server/src/potion_scaling.rs",
+        // XLQY 3.0 hot-reloadable `data/v3/*.json` config manager startup.
+        // Versioned odds of the 八仙 ring: format/version and every field are
+        // validated fail-closed; a broken change keeps the old rules; never
+        // served. Its tests parse the shipped file.
+        "server/src/quest_ring.rs",
+        "server/src/quest_ring_tests.rs",
+        "server/src/runtime.rs",
+        // Test-only (`#[cfg(test)] mod answer_after_save_tests`): compares the
+        // stored character with the one before.
+        "server/src/session/answer_after_save_tests.rs",
         "server/src/session.rs",
         // Versioned remake shop changes (added/removed/repriced goods, the
         // never-sell list): format/version, deny_unknown_fields, every item,
@@ -132,7 +184,14 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // 最低红名数值 / 自动流放数值): format/version and every field are
         // validated fail-closed into `PkRules`; never served.
         "server/src/social.rs",
+        // XLQY 3.0 starter pack declaration (`data/v3/economy.json`); never served.
+        "server/src/starter_pack/open.rs",
+        // Versioned operations rules (time limits of saves), as above.
+        "server/src/storage_snapshot/rules.rs",
         "server/src/summons.rs",
+        // Builds a few typed script instructions from constants of its own;
+        // reads no file.
+        "server/src/task_ir/eight_immortals.rs",
         // Test-only (`#[cfg(test)] mod maze_route_tests`): reads the door
         // quads of the production interaction catalogue to walk the maze.
         "server/src/task_ir/maze_route_tests.rs",
@@ -140,6 +199,27 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         "server/src/task_objectives.rs",
         "server/src/teleport.rs",
         "server/src/test_world_materializer.rs",
+        // Versioned trade limit of new characters: format/version and every
+        // field are validated fail-closed; a broken change keeps the old
+        // rules; never served.
+        "server/src/trading.rs",
+        // Test-only: what a server from before the travel scrolls keeps of
+        // the note in a save.
+        "server/src/travel_scrolls/gift_tests.rs",
+        // Versioned rules of the travel scrolls: format/version and every
+        // field are validated fail-closed; a broken change keeps the old
+        // rules; never served.
+        "server/src/travel_scrolls/mod.rs",
+        // XLQY 3.0 atomic hot-reloadable `data/v3/*.json` declaration loader
+        // and SQLite v3 durable store (`v3_store.rs`); never served over HTTP/WS.
+        "server/src/v3_config.rs",
+        "server/src/v3_store.rs",
+        "server/src/v3_store_tests.rs",
+        // Versioned operations rules (worker threads), as above.
+        "server/src/workers/rules.rs",
+        // The monster templates and spawn tables, moved out of world.rs;
+        // read once at start-up.
+        "server/src/world/npc_catalogue.rs",
         // Versioned remake quest-target overlay: format/version, every field,
         // map, template (enemy) and passable position are validated
         // fail-closed into typed fixed spawns; clients see them only inside
@@ -150,6 +230,11 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // round-trips the versioned mailbox save record through serde_json
         // and proves unknown fields fail closed.
         "shared/src/mailbox/tests.rs",
+        // XLQY 3.0 fail-closed validated `data/v3/*.json` declaration schemas
+        // (loaded strictly on disk / server-side; never served as JSON).
+        "shared/src/v3/config.rs",
+        "shared/src/v3/equipment.rs",
+        "shared/src/v3/pets_gacha.rs",
     ]
     .into_iter()
     .map(std::path::PathBuf::from)
@@ -178,7 +263,27 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // + 2 in the test-only recycle_decompose_tests.rs (aefa128bd)
         // + 3 in the test-only shared/src/mailbox/tests.rs (邮箱 save record)
         // + 2 in shop/changes.rs (1 reader, 1 path)
-        occurrences <= 170,
+        // + 45 in XLQY 3.0 reviewed `data/v3/*.json` declaration & SQLite store modules
+        // + 14 in XLQY 3.0 reviewed `economy_cycle.json` / `titles.json` loaders and `v3_store` columns
+        // + 3 for gift_codes/rules.rs (1 reader, 1 path; 1 path in its tests)
+        // + 5 for the 强化 table (crafting/enhancement_rules.rs) and the
+        // test-only dungeon/strength_tests.rs
+        // + 2 for trading.rs (1 reader, 1 path)
+        // feedback/rules.rs (1 reader, 1 path): measured 238
+        // + 2 for db/admin_log.rs (reads and writes an item it keeps)
+        // + 3 for quest_ring.rs (1 reader, 2 paths), 1 path in its tests
+        // + 3 for task_ir/eight_immortals.rs (typed instructions)
+        // + 2 in task_objectives.rs for the people the maps place, read once
+        // at the start (1 reader, 1 path)
+        // + 2 for item_ledger/rules.rs (1 reader, 1 path; 2 paths in its tests)
+        // + 2 for holiday_gifts/rules.rs (1 reader, 1 path)
+        // + 3 for pet_rules.rs (1 reader, 2 paths)
+        // + 4 for team.json in shared/src/v3/config.rs (1 reader, 1 path, 2
+        // error texts)
+        // + 1 each for couple_rules.rs and db/local_sqlite.rs (former names)
+        // + 2 for travel_scrolls/mod.rs (1 reader, 1 path), 4 in its tests
+        // + 3 for assistant/sight.rs (1 reader, 1 path) and assistant/sight_tests.rs (1 path)
+        occurrences <= 273,
         "reviewed JSON usage exceeded the recorded baseline: {occurrences}"
     );
 }

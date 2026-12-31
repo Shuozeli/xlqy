@@ -4,7 +4,7 @@
 
 use super::*;
 
-const PAGE: &str = "通天塔共{}层，每周一00:00重置，按本周最高层发周奖励。<BR>本周最高第{}层，历史最高第{}层，下次从第{}层开始。<BR>{}。";
+const PAGE: &str = "通天塔共{}层，每周一00:00重置，按本周最高层发周奖励。<BR>本周最高第{}层，历史最高第{}层，下次从第{}层开始。<BR>开启1次收{}钱，可以一直往上打，队员不收。<BR>{}。";
 
 #[test]
 fn every_english_entry_names_the_tower_sky_tower() {
@@ -32,6 +32,7 @@ fn a_message_composed_into_the_tower_page_is_translated_too() {
         .replacen("{}", "0", 1)
         .replacen("{}", "12", 1)
         .replacen("{}", "1", 1)
+        .replacen("{}", "50000", 1)
         .replacen("{}", "上周未登塔，本周不能扫荡", 1);
 
     // Act

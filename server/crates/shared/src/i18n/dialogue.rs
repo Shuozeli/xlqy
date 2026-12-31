@@ -175,7 +175,7 @@ pub fn localize_message(locale: Locale, msg: &mut S2cMsg) -> bool {
 
 /// A 活动任务 row is generated server text: its title is a message template
 /// (not a source task name), and its reward text is a `、`-joined list of
-/// reward templates (`元神×30、仙币×10000`) localized part by part.
+/// reward templates (`元神×30、钱×10000`) localized part by part.
 fn localize_activity_record(locale: Locale, record: &mut crate::models::TaskLifecycleRecord) -> bool {
     let title = localize_display(locale, TASK_DOMAINS, "tasks.text", &record.title);
     let mut changed = replace(&mut record.title, title);
@@ -184,6 +184,14 @@ fn localize_activity_record(locale: Locale, record: &mut crate::models::TaskLife
             .reward_text
             .split('、')
             .map(|part| {
+                if let Some((name, count)) = part.rsplit_once('×') {
+                    if name.trim() == "钱"
+                        && !count.is_empty()
+                        && count.bytes().all(|b| b.is_ascii_digit())
+                    {
+                        return format!("Coins x{count}");
+                    }
+                }
                 localize_display(locale, TASK_DOMAINS, "tasks.text", part)
                     .unwrap_or_else(|| part.to_owned())
             })

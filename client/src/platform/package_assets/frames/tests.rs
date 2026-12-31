@@ -67,6 +67,40 @@ fn category_qualified_frame_key_round_trips_without_a_query() {
 }
 
 #[test]
+fn an_enlarged_frame_is_the_same_grid_place_of_the_sheet_under_hd() {
+    // Arrange: 2 x 2 cells cut to 3 x 5 enlarged pixels, the last one green.
+    let mut sheet = image::RgbaImage::new(6, 10);
+    for (x, y) in (3..6).flat_map(|x| (5..10).map(move |y| (x, y))) {
+        sheet.put_pixel(x, y, image::Rgba([0, 255, 0, 255]));
+    }
+    let png = super::encode_png(sheet).unwrap();
+    struct Package(Vec<u8>);
+    impl super::PackageRead for Package {
+        fn read(&self, reference: super::AssetReference<'_>) -> Result<Vec<u8>, super::AssetError> {
+            let path = crate::package_assets::relative_path(reference)?;
+            assert_eq!(path, "hd/npcs/sheets/same.webp");
+            Ok(self.0.clone())
+        }
+    }
+    let key = SpriteFrameKey::new("npcs", "same", 1, 1, 320, 240, 2, 2)
+        .unwrap()
+        .enlarged(false);
+
+    // Act
+    let uri = key.uri();
+    let parsed = SpriteFrameKey::parse(&uri).unwrap();
+    let frame = parsed.render_rgba(&Package(png)).unwrap();
+
+    // Assert
+    assert_eq!(
+        uri,
+        "xlqy://generated/sprite/hd/npcs/same/1/1/320/240/2/2.png"
+    );
+    assert_eq!(frame.dimensions(), (3, 5));
+    assert!(frame.pixels().all(|pixel| pixel.0 == [0, 255, 0, 255]));
+}
+
+#[test]
 fn parser_rejects_ambiguous_or_unqualified_frame_keys() {
     // Arrange
     let malformed = [

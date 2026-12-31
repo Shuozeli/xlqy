@@ -125,10 +125,10 @@ fn hovered_quick_item_shows_the_item_hint_above_the_slot() {
     });
     // Act: hover quick item slot 1 (39..76).
     let trace = render_hovering(&world, Some((50.0, 550.0)));
-    // Assert: KmItem::DrawQuickHint with H = 1 + (num>1) + (time>0) = 3 rows.
+    // Assert: the card ends where the slot begins, so the slot keeps its clicks.
     let panel = find(&trace, "hud.quick-item.1.tooltip").expect("quick item hint");
-    let (x, y, width, _) = px(panel);
-    assert_eq!((x, y, width), (39, 538 - 36, 132));
+    let (x, y, width, height) = px(panel);
+    assert_eq!((x, y + height, width), (39, 538, 132));
     let first = find(&trace, "hud.quick-item.1.tooltip.line.0").unwrap();
     assert!(text(first).0.starts_with("金创药["));
 }

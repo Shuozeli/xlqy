@@ -327,6 +327,7 @@ fn tagged_chat(channel: p::Channel, from: &str, text: &str, item_receipt: bool) 
             to: Some(to),
             text: Some(text),
             item_receipt,
+            ..Default::default()
         },
     );
     finish(b, p::AnyS2c::S2cChat, msg.as_union_value())

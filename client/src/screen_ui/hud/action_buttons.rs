@@ -3,7 +3,7 @@ use xlqy_testkit::{UiImageMode, UiNodeKind, UiPaintTrace};
 
 use crate::ui;
 
-use super::{assets, tooltip, HudFrame};
+use super::{assets, chat_button, tooltip, HudFrame};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum HudAction {
@@ -11,6 +11,8 @@ enum HudAction {
     CashShop,
     Mount,
     Popup(ui::HudPopup),
+    /// One button for 角色 and 技能, which open side by side.
+    CharacterAndSkill,
 }
 
 #[derive(Clone, Copy)]
@@ -35,7 +37,8 @@ const fn spec(
     }
 }
 
-/// Source button rectangles relative to the bottom panel, in source order.
+/// Button rectangles relative to the bottom panel, in source order. The first
+/// was 状态 in the original; its window shares the 技能 button now.
 /// The structured HUD contract reads these instead of keeping a copy.
 pub(crate) fn source_rects() -> impl Iterator<Item = (&'static str, (f32, f32, f32, f32))> {
     BUTTONS.iter().map(|spec| (spec.id, spec.rect))
@@ -43,10 +46,10 @@ pub(crate) fn source_rects() -> impl Iterator<Item = (&'static str, (f32, f32, f
 
 const BUTTONS: [Spec; 18] = [
     spec(
-        "status",
-        "button-status",
+        "chat",
+        chat_button::DRAWN,
         (570.0, 1.0, 25.0, 26.0),
-        HudAction::Window(ui::WindowId::Character),
+        HudAction::Window(ui::WindowId::Chat),
     ),
     spec(
         "inventory",
@@ -84,12 +87,7 @@ const BUTTONS: [Spec; 18] = [
         (726.0, 1.0, 25.0, 26.0),
         HudAction::Popup(ui::HudPopup::Action),
     ),
-    spec(
-        "skill",
-        "button-skill",
-        (570.0, 28.0, 25.0, 26.0),
-        HudAction::Window(ui::WindowId::Skill),
-    ),
+    spec("skill", "button-skill", (570.0, 28.0, 25.0, 26.0), HudAction::CharacterAndSkill),
     spec(
         "crafting",
         "button-crafting",
@@ -152,7 +150,7 @@ const BUTTONS: [Spec; 18] = [
     ),
 ];
 
-pub fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, mounted: bool) {
+pub fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, mounted: bool, unread: usize) {
     for spec in BUTTONS {
         let source = (
             spec.rect.0,
@@ -163,14 +161,16 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, mounted: bool) {
         let rect = frame.rect(source.0, source.1, source.2, source.3);
         let id = format!("hud.action.{}", spec.id);
         let response = frame.interact(ui, &id, rect);
-        let uri = assets::frame_uri(
-            spec.asset,
-            usize::from(
-                response.is_pointer_button_down_on()
-                    || (spec.action == HudAction::Mount && mounted),
-            ),
-        );
-        let state = assets::paint(ui, uri.clone(), rect);
+        let pressed = response.is_pointer_button_down_on();
+        let image = (spec.asset != chat_button::DRAWN).then(|| {
+            let frame = usize::from(pressed || (spec.action == HudAction::Mount && mounted));
+            let uri = assets::frame_uri(spec.asset, frame);
+            let state = assets::paint(ui, uri.clone(), rect);
+            (uri, state)
+        });
+        if image.is_none() {
+            chat_button::paint(ui.painter(), rect, frame.plane.scale, pressed, unread);
+        }
         if response.clicked() {
             match spec.action {
                 HudAction::Window(window) => frame.events.push(ui::UiEvent::ToggleWindow(window)),
@@ -179,6 +179,9 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, mounted: bool) {
                 HudAction::Popup(popup) => {
                     frame.events.push(ui::UiEvent::ToggleHudPopup(popup));
                 }
+                HudAction::CharacterAndSkill => {
+                    frame.events.push(ui::UiEvent::ToggleCharacterAndSkill);
+                }
             }
         }
         frame.record(
@@ -186,13 +189,18 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, mounted: bool) {
             "hud",
             UiNodeKind::Button,
             source,
-            vec![UiPaintTrace::Image {
-                asset_id: spec.asset.into(),
-                mode: UiImageMode::Exact,
-            }],
+            match image {
+                Some(_) => vec![UiPaintTrace::Image {
+                    asset_id: spec.asset.into(),
+                    mode: UiImageMode::Exact,
+                }],
+                None => chat_button::trace(unread),
+            },
             Some("typed_ui_event"),
         );
-        frame.observe_image(&format!("hud.action.{}", spec.id), uri, state);
+        if let Some((uri, state)) = image {
+            frame.observe_image(&format!("hud.action.{}", spec.id), uri, state);
+        }
         frame.observe_interaction(
             &format!("hud.action.{}", spec.id),
             response.hovered(),
@@ -253,14 +261,14 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, mounted: bool) {
 
 fn source_hint(id: &str) -> &'static str {
     match id {
-        "status" => xlqy_core::tr!("状态[A]"),
+        "chat" => xlqy_core::tr!("聊天[V]"),
         "inventory" => xlqy_core::tr!("装备[E]"),
         "task" => xlqy_core::tr!("任务[T]"),
         "guild" => xlqy_core::tr!("帮派[P]"),
         "battle" => xlqy_core::tr!("PK模式"),
         "mount" => xlqy_core::tr!("坐骑[Q]"),
         "action" => xlqy_core::tr!("动作[Z]"),
-        "skill" => xlqy_core::tr!("技能[S]"),
+        "skill" => xlqy_core::tr!("角色[A] 技能[S]"),
         "crafting" => xlqy_core::tr!("生活[L]"),
         "team" => xlqy_core::tr!("组队[D]"),
         "friend" => xlqy_core::tr!("好友[F]"),
@@ -296,27 +304,15 @@ mod tests {
         );
 
         let expected = [
-            (
-                "status",
-                HudAction::Window(ui::WindowId::Character),
-                "状态[A]",
-            ),
-            (
-                "inventory",
-                HudAction::Window(ui::WindowId::Inventory),
-                "装备[E]",
-            ),
+            ("chat", HudAction::Window(ui::WindowId::Chat), "聊天[V]"),
+            ("inventory", HudAction::Window(ui::WindowId::Inventory), "装备[E]"),
             ("task", HudAction::Window(ui::WindowId::Task), "任务[T]"),
             ("guild", HudAction::Window(ui::WindowId::Guild), "帮派[P]"),
             ("battle", HudAction::Popup(ui::HudPopup::Battle), "PK模式"),
             ("mount", HudAction::Mount, "坐骑[Q]"),
             ("action", HudAction::Popup(ui::HudPopup::Action), "动作[Z]"),
-            ("skill", HudAction::Window(ui::WindowId::Skill), "技能[S]"),
-            (
-                "crafting",
-                HudAction::Window(ui::WindowId::LifeSkill),
-                "生活[L]",
-            ),
+            ("skill", HudAction::CharacterAndSkill, "角色[A] 技能[S]"),
+            ("crafting", HudAction::Window(ui::WindowId::LifeSkill), "生活[L]"),
             ("team", HudAction::Window(ui::WindowId::Team), "组队[D]"),
             ("friend", HudAction::Window(ui::WindowId::Friend), "好友[F]"),
             ("trade", HudAction::Window(ui::WindowId::Trade), "交易[R]"),
@@ -334,7 +330,25 @@ mod tests {
         for (id, action, hint) in expected {
             let actual = BUTTONS.iter().find(|spec| spec.id == id).expect(id);
             assert_eq!(actual.action, action, "wrong typed action for {id}");
-            assert_eq!(source_hint(id), hint, "wrong original hint for {id}");
+            assert_eq!(source_hint(id), hint, "wrong hint for {id}");
+        }
+    }
+
+    #[test]
+    fn character_and_skill_stand_side_by_side_at_every_scale() {
+        use crate::screen_ui::{character, root::SourcePlane, skills};
+
+        // Arrange: the smallest screen.
+        let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+        for scale in xlqy_core::system_settings::UiScale::ALL {
+            let plane = SourcePlane::from_viewport(screen).with_ui_scale(scale.factor());
+
+            // Act
+            let [left, right] =
+                [character::WINDOW, skills::WINDOW].map(|window| plane.place_window(window).rect(window.0, window.1, window.2, window.3));
+
+            // Assert
+            assert!(left.right() <= right.left(), "{scale:?}: {left:?} {right:?}");
         }
     }
 }

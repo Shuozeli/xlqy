@@ -31,7 +31,6 @@ fn resolve(cmd: &MobileCmd, world: &ui::WorldSnapshot) -> Option<Vec<UiEvent>> {
         "shop_buy" => buy(world, at),
         "shop_sell" => sell(world, at, to.unwrap_or(0)),
         "shop_repair_all" => service_all(world, ShopItemService::Repair),
-        "shop_identify_all" => service_all(world, ShopItemService::Identify),
         // The shared item menu asks for the desktop's shop window; here an open
         // shop is `world.shop`. Without one the menu says why it does not sell.
         "sell_bag" if sells_here(world) => sell(world, at, 0),

@@ -15,6 +15,10 @@
 //! ([`crate::download`]): a blob is used when its stored length and SHA-256
 //! equal the signed manifest's, otherwise it is ignored and fetched from
 //! the network mirrors like any missing blob.
+//!
+//! A bundle over 4 GiB comes as several archives. All have the same top
+//! folder; the first holds everything but some blobs, the others only blobs
+//! ([`other_parts`]).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -108,6 +112,35 @@ pub fn locate() -> Option<Payload> {
     }
 }
 
+/// The further archives of the bundle whose first one was unpacked to
+/// `payload` (`<place>/<top>/xlqy-payload`). Unpacked to the same place they
+/// are one folder with it, and there is nothing to find. The Windows Explorer
+/// gives each archive a folder of its own: `<places>/<archive>/<top>/...`.
+pub fn other_parts(payload: &Path) -> Vec<PathBuf> {
+    let Some(top) = payload.parent() else {
+        return Vec::new();
+    };
+    let (Some(name), Some(place)) = (top.file_name(), top.parent()) else {
+        return Vec::new();
+    };
+    // Next to the first one, or each in the folder of its archive.
+    let mut parts: Vec<PathBuf> = [Some(place), place.parent()]
+        .into_iter()
+        .flatten()
+        .filter_map(|places| fs::read_dir(places).ok())
+        .flatten()
+        .flatten()
+        .map(|entry| entry.path().join(name).join(PAYLOAD_DIR))
+        .filter(|part| part != payload && part.join("v1").join("blobs").is_dir())
+        .collect();
+    parts.sort();
+    parts.dedup();
+    for part in &parts {
+        crate::logfile::write(&format!("offline payload: further part {}", part.display()));
+    }
+    parts
+}
+
 fn log_open(dir: &Path) -> Option<Payload> {
     match open(dir) {
         Ok(p) => {
@@ -142,22 +175,20 @@ impl DirTransport {
     }
 
     fn path(&self, url: &str) -> Result<PathBuf> {
-        let rel = url
-            .strip_prefix(PAYLOAD_BASE)
-            .ok_or_else(|| fail(Kind::Config, format!("not a payload URL: {url}")))?;
-        let rel = rel.split('?').next().unwrap_or(rel);
-        let plain = rel.starts_with("v1/")
-            && rel
-                .split('/')
-                .all(|c| !c.is_empty() && c != "." && c != "..")
-            && rel
-                .bytes()
-                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"/.-_".contains(&b));
-        if !plain {
-            return Err(fail(Kind::Config, format!("bad payload path: {rel}")));
-        }
-        Ok(rel.split('/').fold(self.root.clone(), |p, c| p.join(c)))
+        Ok(local_name(url)?.split('/').fold(self.root.clone(), |p, c| p.join(c)))
     }
+}
+
+/// The plain `v1/...` name in a [`PAYLOAD_BASE`] URL.
+pub(crate) fn local_name(url: &str) -> Result<&str> {
+    let rel = url
+        .strip_prefix(PAYLOAD_BASE)
+        .ok_or_else(|| fail(Kind::Config, format!("not a payload URL: {url}")))?;
+    let rel = rel.split('?').next().unwrap_or(rel);
+    if !xlqy_dist_core::filepack::plain_name(rel) {
+        return Err(fail(Kind::Config, format!("bad payload path: {rel}")));
+    }
+    Ok(rel)
 }
 
 impl Transport for DirTransport {
@@ -229,6 +260,44 @@ mod tests {
 
         // Assert
         assert_eq!(c, vec![PathBuf::from("/D/XLQY-0.7.0-Windows/xlqy-payload")]);
+    }
+
+    #[test]
+    fn the_second_archive_is_found_in_the_folder_the_explorer_gave_it() {
+        // Arrange
+        let dir = tempfile::tempdir().unwrap();
+        let unpacked = |archive: &str, top: &str| {
+            let payload = dir.path().join(archive).join(top).join(PAYLOAD_DIR);
+            fs::create_dir_all(payload.join("v1/blobs")).unwrap();
+            payload
+        };
+        let first = unpacked("XLQY-3.0.0-完整版-Windows-1", "XLQY-3.0.0-Windows");
+        let second = unpacked("XLQY-3.0.0-完整版-Windows-2", "XLQY-3.0.0-Windows");
+        unpacked("XLQY-2.0.0-完整版-Windows", "XLQY-2.0.0-Windows");
+        fs::create_dir_all(dir.path().join("photos")).unwrap();
+
+        // Act
+        let parts = other_parts(&first);
+
+        // Assert
+        assert_eq!(parts, vec![second]);
+    }
+
+    #[test]
+    fn archives_unpacked_to_one_folder_have_no_further_part() {
+        // Arrange
+        let dir = tempfile::tempdir().unwrap();
+        let payload = dir
+            .path()
+            .join("games/XLQY-3.0.0-Windows")
+            .join(PAYLOAD_DIR);
+        fs::create_dir_all(payload.join("v1/blobs")).unwrap();
+
+        // Act
+        let parts = other_parts(&payload);
+
+        // Assert
+        assert_eq!(parts, Vec::<PathBuf>::new());
     }
 
     #[test]

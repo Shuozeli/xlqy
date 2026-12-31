@@ -29,8 +29,9 @@ pub(crate) const TRIALS_PATH: &str = "dungeons/trials.json";
 const TRIALS_FORMAT: &str = "xlqy-trials";
 /// v2 (2026-12-16): 灵兽谷 climbs floors instead of difficulties and grades.
 const TRIALS_VERSION: u32 = 2;
-/// Mount upgrade steps (60→70→80→90, decision 18).
-pub(crate) const MOUNT_UPGRADE_FROM_TIERS: [u8; 3] = [60, 70, 80];
+/// Mount upgrade steps (50→60→70→80→90, decision 18; 50 since the starter
+/// mount is a level-50 one).
+pub(crate) const MOUNT_UPGRADE_FROM_TIERS: [u8; 4] = [50, 60, 70, 80];
 
 // ── Progression ──────────────────────────────────────────────────────────────
 
@@ -117,7 +118,7 @@ pub(crate) struct MountUpgradeStep {
 pub(crate) struct MountLineDecl {
     pub(crate) id: String,
     pub(crate) profession: i32,
-    /// Item names in tier order (60, 70, 80, 90).
+    /// Item names in tier order (50, 60, 70, 80, 90).
     pub(crate) members: Vec<String>,
 }
 
@@ -288,7 +289,7 @@ impl PetMountRules {
         steps.sort_unstable();
         ensure!(
             steps == MOUNT_UPGRADE_FROM_TIERS && upgrade.steps.iter().all(|step| step.count > 0),
-            "坐骑升级 needs one positive step for each of 60, 70 and 80"
+            "坐骑升级 needs one positive step for each of 50, 60, 70 and 80"
         );
         ensure!(!upgrade.lines.is_empty(), "no 坐骑升级 lines");
         Ok(())
@@ -408,11 +409,24 @@ pub(crate) struct FloorsDecl {
     /// Highest 资质 first.
     pub(crate) first_floor_by_aptitude: Vec<FirstFloor>,
     pub(crate) daily_rewards: Vec<RewardEntry>,
+    /// More for a reward run on a high floor, with some luck.
+    #[serde(default)]
+    pub(crate) high_floor_bonus: Option<HighFloorBonus>,
     pub(crate) first_clear_rewards: Vec<RewardEntry>,
     /// Every so many floors the first clear pays `milestone_rewards` instead.
     pub(crate) milestone_every: u16,
     pub(crate) milestone_rewards: Vec<RewardEntry>,
 }
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct HighFloorBonus {
+    pub(crate) min_floor: u16,
+    pub(crate) chance: f64,
+    pub(crate) reward: RewardEntry,
+}
+
+impl Eq for HighFloorBonus {}
 
 /// Largest stat scale: keeps every scaled stat far inside `i32`.
 const MAX_FLOOR_SCALE_PCT: f64 = 1_000_000.0;
@@ -433,7 +447,17 @@ impl FloorsDecl {
             .map_or(1, |first| first.floor)
     }
 
-    /// Rewards of one of the day's reward runs on `floor`.
+    /// Rewards of one of the day's reward runs on `floor`; `luck` in 0..1.
+    pub(crate) fn rewards_of_a_run(&self, floor: u16, luck: f64) -> Vec<RewardEntry> {
+        let mut rewards = self.daily_rewards_on(floor);
+        let bonus = self.high_floor_bonus.as_ref();
+        if let Some(bonus) = bonus.filter(|b| floor >= b.min_floor && luck < b.chance) {
+            rewards.push(bonus.reward.clone());
+        }
+        rewards
+    }
+
+    /// What every reward run on `floor` gives.
     pub(crate) fn daily_rewards_on(&self, floor: u16) -> Vec<RewardEntry> {
         let pct = u32::from(floor.max(1) - 1)
             .saturating_mul(self.reward_pct_per_floor)
@@ -471,6 +495,13 @@ impl FloorsDecl {
                 }),
             "beast_valley first floors must fall with aptitude"
         );
+        if let Some(bonus) = &self.high_floor_bonus {
+            ensure!(
+                (0.0..=1.0).contains(&bonus.chance),
+                "beast_valley bonus chance must be in 0..=1"
+            );
+            bonus.reward.validate(items)?;
+        }
         for rewards in [
             &self.daily_rewards,
             &self.first_clear_rewards,

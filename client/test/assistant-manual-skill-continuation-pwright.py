@@ -2,7 +2,7 @@
 
 The paired ignored Rust integration test seeds the existing right-click skill
 world, pauses its production server clock, and supplies its provenance. This
-probe sends real right clicks, observes typed action/transport receipts, and
+probe sends a real right click and a real F1 press, observes typed action/transport receipts, and
 advances only the ordinary 40 ms scheduler frames to the next MainLoop. It
 never invokes a synthetic Assistant tick or sends a wire packet from JS.
 """
@@ -19,6 +19,7 @@ import time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+import assistant_motion_tools as MOTION
 from gameplay_browser import GameBrowser, static_asset_base
 from gameplay_browser.wasm import served_wasm_digest
 from gameplay_browser.driver import E2E_CHROME  # noqa: E402
@@ -50,7 +51,6 @@ def sibling(filename: str):
 
 LIFECYCLE = sibling("assistant-control-dismount-pwright.py")
 RIGHT = sibling("right-click-skill-pwright.py")
-PHASE = sibling("assistant-roam-same-cell-vacancy-pwright.py")
 
 
 def sha256(path: Path) -> str:
@@ -160,6 +160,13 @@ def right_click_skill(browser: GameBrowser) -> dict:
     return {"driver": "real-pointer", "button": "right", "point": point}
 
 
+def press_skill_key(browser: GameBrowser) -> dict:
+    browser.activate()
+    browser.pw("press", "F1")
+    browser.settle_paint()
+    return {"driver": "real-keyboard", "key": "F1"}
+
+
 def refresh_statistics(browser: GameBrowser) -> dict:
     """Publish the source statistics snapshot; it is not pushed each second."""
     before = browser.ev(S + ".statistics.sequence")
@@ -173,7 +180,7 @@ def refresh_statistics(browser: GameBrowser) -> dict:
 
 
 def next_natural_mainloop(browser: GameBrowser, backend: str) -> dict:
-    before = PHASE.scheduler_phase(backend, CHARACTER)
+    before = MOTION.scheduler_phase(backend, CHARACTER)
     current = before
     client_seconds = browser.ev(R + ".timeline.seconds")
     assert browser.ev(R + ".timeline.paused") is True
@@ -190,7 +197,7 @@ def next_natural_mainloop(browser: GameBrowser, backend: str) -> dict:
             assert response.status == 204 and not response.read()
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
-            current = PHASE.scheduler_phase(backend, CHARACTER)
+            current = MOTION.scheduler_phase(backend, CHARACTER)
             assert current["sim_ms"] == target, "external clock mutation"
             if (
                 current["world_next_frame_due_ms"] > target
@@ -219,7 +226,7 @@ def next_natural_mainloop(browser: GameBrowser, backend: str) -> dict:
 
 def finish_source_release_tail(browser: GameBrowser, backend: str) -> dict:
     """Advance ordinary frames past the 240 ms Magic tail, not another tick."""
-    before = PHASE.scheduler_phase(backend, CHARACTER)
+    before = MOTION.scheduler_phase(backend, CHARACTER)
     current = before
     client_seconds = browser.ev(R + ".timeline.seconds")
     for _ in range(10):
@@ -231,7 +238,7 @@ def finish_source_release_tail(browser: GameBrowser, backend: str) -> dict:
             assert response.status == 204 and not response.read()
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
-            current = PHASE.scheduler_phase(backend, CHARACTER)
+            current = MOTION.scheduler_phase(backend, CHARACTER)
             assert current["sim_ms"] == target, "external clock mutation"
             if (
                 current["world_next_frame_due_ms"] > target
@@ -268,10 +275,10 @@ def assess(report: dict) -> dict[str, bool]:
     second_tick = report["after_second_tick"]["assistant"]
     transport = report["transport"]
     checks = {
-        "real_manual_skill": all(
-            action["driver"] == "real-pointer" and action["button"] == "right"
+        "real_manual_skill": [
+            (action["driver"], action.get("button") or action.get("key"))
             for action in report["pointer_actions"]
-        ) and len(report["pointer_actions"]) == 2,
+        ] == [("real-pointer", "right"), ("real-keyboard", "F1")],
         "accepted_typed_skill": report["accepted"]["result"] == "accepted"
         and report["accepted"]["skill_id"] == SKILL_ID,
         "accepted_keeps_run": running_same_run(start, accepted)
@@ -414,8 +421,10 @@ def main() -> None:
 
         # Act 2: after the source Magic release tail, repeat before its
         # 30-second cooldown expires. The ordinary handler must reject it.
+        # A 3.0 right click skips a cooling skill without asking the server;
+        # an F key still sends exactly its own.
         action_seq = browser.ev("JSON.parse(window.xlqy_action_history(0)).latest")
-        report["pointer_actions"].append(right_click_skill(browser))
+        report["pointer_actions"].append(press_skill_key(browser))
         report["rejected"] = action_since(browser, action_seq, "rejected")
         report["after_rejected"] = LIFECYCLE.observation(browser)
         report["second_tick"] = next_natural_mainloop(browser, args.backend_url)

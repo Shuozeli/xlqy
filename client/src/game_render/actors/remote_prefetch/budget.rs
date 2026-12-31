@@ -1,17 +1,17 @@
-use crate::game_render::sprite::{frame_geometry, frame_url_with_override};
-use std::collections::HashSet;
+use crate::game_render::sprite::{frame_bytes, frame_geometry, frame_url_with_override};
+use bevy::platform::collections::HashSet;
 use xlqy_core::Sprite;
 
 const MAX_IMAGES: usize = 1024;
-// 192 MiB of decoded RGBA pixels; GPU/cache copies are additional. Admission
-// remains independently capped at 16 in-flight requests by PreparedImages.
-const MAX_PIXELS: u64 = 48 * 1024 * 1024;
+// Of the textures as they are loaded now. Admission remains independently
+// capped at 16 in-flight requests by PreparedImages.
+const MAX_BYTES: u64 = 192 * 1024 * 1024;
 
 #[derive(Default)]
 pub(super) struct ClipBudget {
     seen: HashSet<String>,
     urls: Vec<String>,
-    pixels: u64,
+    bytes: u64,
 }
 
 impl ClipBudget {
@@ -61,7 +61,6 @@ impl ClipBudget {
         {
             return;
         }
-        let area = u64::from(geometry.fw as u32).saturating_mul(u64::from(geometry.fh as u32));
         let mut batch = Vec::new();
         for d in 0..geometry.dirs {
             if direction.is_some_and(|wanted| wanted.rem_euclid(geometry.dirs) != d) {
@@ -76,13 +75,13 @@ impl ClipBudget {
                 }
             }
         }
-        let charge = area.saturating_mul(batch.len() as u64);
+        let charge = frame_bytes(sprite, action).saturating_mul(batch.len() as u64);
         if self.urls.len() + batch.len() > MAX_IMAGES
-            || self.pixels.saturating_add(charge) > MAX_PIXELS
+            || self.bytes.saturating_add(charge) > MAX_BYTES
         {
             return;
         }
-        self.pixels += charge;
+        self.bytes += charge;
         for url in batch {
             self.seen.insert(url.clone());
             self.urls.push(url);

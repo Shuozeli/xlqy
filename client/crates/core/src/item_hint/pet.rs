@@ -33,7 +33,7 @@ pub(super) fn stat_lines(tooltip: &ItemTooltip) -> Vec<HintLine> {
             crate::tr!("生命值 {}/{}", tooltip.pet_life, tooltip.life),
             life,
         ),
-        HintLine::new(crate::tr!("忠诚度 {}/100", tooltip.pet_faith), class),
+        HintLine::new(crate::tr!("忠诚度 {}/220", tooltip.pet_faith), class),
         HintLine::new(
             crate::tr!("命中闪避 {}/{}", tooltip.accuracy, tooltip.dodge),
             class,

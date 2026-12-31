@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 pub(crate) struct FrameFallback<T> {
     displayed: HashMap<String, (String, T)>,

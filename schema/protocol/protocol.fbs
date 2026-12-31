@@ -306,6 +306,10 @@ table C2sChat {
   channel: Channel;
   text:    string;
   to:      string;     // recipient name (Private channel only)
+  // Something of the speaker's own to show with the line: "equip:<n>",
+  // "bag:<n>" or "piece:<item_uid>" (3.0's own bag). `text` names it as
+  // "[name]".
+  show:    string;
 }
 
 // drop_id is the FloorItemView.id received from S2cFloorItem
@@ -579,6 +583,8 @@ table C2sDuel { target: string; }
 table C2sSetPkMode { mode: int32; }
 
 table C2sQuit {}
+// RETIRED in 3.0 with 离线托管: no client sends it, the server knows no such
+// command. Kept for the numbers that follow.
 table C2sTrustManage {}
 
 // ── Server → Client tables ────────────────────────────────────────────────────
@@ -659,7 +665,7 @@ table S2cStateUpdate {
   recover_dander: int32; // source m_Recover[3]
   dander_max:     int32; // source m_DanderMax
   status_effects: [ActiveStatusEffect];
-  manage_time_seconds: int32; // source m_ManageTime; process-local for now
+  manage_time_seconds: int32; // RETIRED in 3.0 with 离线托管: always 0
   // Source NM_SPC_STATEEFFECT Effect[1..6] for the owner: whole seconds left
   // on m_StateEffect[EFFECT_SPEEDTIME/FIXUP/FAINT/HIDE/FIND_HIDE/IMMUNITY]. The client
   // multiplies by 25 frames and counts down locally (GameMain.cpp RecvSpcStateEffect).
@@ -669,6 +675,9 @@ table S2cStateUpdate {
   hide_seconds: int32;
   find_hide_seconds: int32;
   immunity_seconds: int32;
+  // What speed_seconds counts: -1 slowed, 1 sped up, 0 nothing (or a server
+  // that does not say).
+  speed_change: int8;
 }
 
 enum MoveResultKind:ubyte {
@@ -948,6 +957,17 @@ table S2cPlayerHit {
   is_miss:       bool;
 }
 
+// What a system line is about, so that a player can hide the kinds he does not
+// want. An item that came in is told by `item_receipt`.
+enum SystemKind : uint8 {
+  SystemKindUnspecified = 0,
+  Announcement          = 1,  // to everybody
+  Refusal               = 2,  // why something did not happen
+  Gain                  = 3,  // experience, money, materials
+  Assistant             = 4,  // 仙侣助手
+  Social                = 5,  // friends, partner, team, guild
+}
+
 table S2cChat {
   channel: Channel;
   from:    string;
@@ -956,6 +976,9 @@ table S2cChat {
   // A system line announcing an item that entered the bag (GameClient
   // RecvSpcGetItem 「你得到了%s，数量：%d」); the client gates it on 物品提示.
   item_receipt: bool;
+  // What the speaker shows, as the server knows it; `text` names it as "[name]".
+  shown: ItemSlot;
+  system_kind: SystemKind;
 }
 
 // Full inventory snapshot (sent after any change)

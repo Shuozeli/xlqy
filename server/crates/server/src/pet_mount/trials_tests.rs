@@ -167,6 +167,7 @@ pub(crate) fn join(world: &mut World, name: &str, aptitude: u8, tier: u8) -> Inb
         life_max: 100,
         mount_active: true,
         mount_id: 6,
+        gold: 1_000_000,
         ..PlayerState::default()
     };
     player.inventory.equip[PET_SLOT] = Some(pet(aptitude));
@@ -281,6 +282,31 @@ fn the_beast_valley_daily_reward_has_the_auto_revive_scroll() {
         name: crate::pets::services::AUTO_REVIVE_SCROLL.into(),
         count: 1,
     }));
+}
+
+#[test]
+fn a_lucky_run_on_a_high_beast_valley_floor_also_gives_a_beast_token() {
+    // Arrange
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let templates: HashMap<String, Arc<NpcTemplate>> = crate::world::load_npc_templates(&data)
+        .expect("templates")
+        .into_iter()
+        .map(|(id, template)| (id, Arc::new(template)))
+        .collect();
+    let catalogue = TrialCatalogue::load(&data, &templates, super::test_items()).expect("trials");
+    let beast = catalogue.trial(Trial::BeastValley).unwrap();
+    let floors = beast.floors.as_ref().unwrap();
+    let token = crate::reward_grant::RewardEntry::Item {
+        name: "天兽令".into(),
+        count: 1,
+    };
+
+    // Act
+    let given = [(9, 0.0), (10, 0.24), (10, 0.25), (40, 0.24)]
+        .map(|(floor, luck)| floors.rewards_of_a_run(floor, luck).contains(&token));
+
+    // Assert
+    assert_eq!(given, [false, true, false, true]);
 }
 
 #[test]
@@ -704,6 +730,34 @@ fn a_party_leader_brings_members_who_meet_the_mount_gate() {
 }
 
 #[test]
+fn members_who_are_offline_do_not_make_the_beast_king_stronger() {
+    // Arrange: a full team of six, more than a trial takes, and four are away.
+    let mut world = world();
+    let names = ["甲", "乙", "丙", "丁", "戊", "己"];
+    let _lanes = names.map(|name| join(&mut world, name, 0, 3));
+    let first = world.online["甲"].clone();
+    world.parties.create(&first).expect("party");
+    for name in &names[1..] {
+        let member = world.online[*name].clone();
+        world.parties.accept_invite("甲", &member).expect("join");
+    }
+    let too_many = refusal(&mut world, "甲", Trial::BeastValley, 0);
+    for name in &names[2..] {
+        world.parties.go_offline(name).expect("a member");
+        world.online.remove(*name);
+    }
+
+    // Act
+    let trial = Trial::BeastValley;
+    let entry = enter_trial(&mut world, &first, trial, 0, DAY, Instant::now()).expect("entry");
+
+    // Assert
+    assert_eq!(too_many, "灵兽谷最多5人组队进入");
+    assert_eq!(entry.participants, ["甲", "乙"]);
+    assert_eq!(run(&world, &entry.key).party_size, 2);
+}
+
+#[test]
 fn only_the_party_leader_opens_a_trial() {
     // Arrange
     let mut world = world();
@@ -751,7 +805,7 @@ fn two_floors_a_day_pay_and_every_new_floor_pays_once() {
     let mut results = Vec::new();
     for _ in 0..4 {
         let floor = todays_floor(&player, floors, DAY);
-        let rewards = settle_clear(beast, 2, &mut player, &valley_clear(floor), DAY);
+        let rewards = settle_clear(beast, 2, &mut player, &valley_clear(floor), DAY, 0.9);
         results.push((floor, rewards.daily.is_some(), rewards.first_clear));
     }
 
@@ -849,4 +903,44 @@ fn a_member_without_reward_runs_may_still_join_the_open_run() {
 
     // Assert
     assert_eq!(joined.expect("joined").key, opened.key);
+}
+
+#[test]
+fn opening_a_run_needs_the_fee_and_joining_one_is_free() {
+    // Arrange
+    let mut world = world();
+    let _leader = join(&mut world, "甲", 0, 0);
+    let _member = join(&mut world, "乙", 0, 0);
+    let first = world.online["甲"].clone();
+    let mut second = world.online["乙"].clone();
+    second.gold = 0;
+    world.online.insert("乙".into(), second.clone());
+    let mut poor = first.clone();
+    poor.gold = crate::v3_rules::dungeon_fee(Trial::BeastValley.id()) - 1;
+    world.parties.create(&first).expect("party");
+    world.parties.accept_invite("甲", &second).expect("join");
+    let mut enter = |player: &PlayerState| {
+        enter_trial(
+            &mut world,
+            player,
+            Trial::BeastValley,
+            0,
+            DAY,
+            Instant::now(),
+        )
+    };
+
+    // Act
+    let refused = enter(&poor);
+    let opened = enter(&first).expect("opened");
+    let joined = enter(&second).expect("joined");
+
+    // Assert
+    assert_eq!(
+        refused.expect_err("too poor"),
+        "钱不够：开启这个副本需要40000钱"
+    );
+    assert!(opened.opened);
+    assert!(!joined.opened);
+    assert_eq!(world.dungeons.instances.len(), 1);
 }

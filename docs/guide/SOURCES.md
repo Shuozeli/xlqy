@@ -3,6 +3,7 @@
 Maintainer notes (not published on the website). Each section lists where the
 facts in the matching guide page come from and what still needs checking in game.
 When the server code changes, re-check the claims listed here.
+"guide.html" below is the old single-page guide of the website (site/pages/guide.html, no longer in the repo).
 
 ## newbie.md
 
@@ -10,11 +11,13 @@ Evidence (repo the repo):
 - Login/单机版: site/pages/guide.html (existing text) + mobile/godot/scripts/PregameView.gd ("单机版在本机运行，不需要网络；存档只保存在这台手机上") + client/src/runtime_config/play_mode/. Register/login wording kept from guide.html, not re-verified in UI code.
 - Profession blurbs: PregameView.gd sect descriptions (释家·武士 / 儒家·法师 / 道家·道士) + docs/gameplay-overview.md §3 门派 (儒法力最高). "道家能治疗" from docs/skill-system-taxonomy.md (道家/符术 治疗、复活).
 - Name length: server session.rs source_character_creation_name_error: GBK 2..=16 bytes ("最多8个汉字或16个字母") plus GB2312/ASCII class check. site guide.html says 7 汉字/14 字节 — the client input box may cap at 14 bytes; I did not find the client limit. Uncertain: if the client caps at 14 bytes the practical max is 7 汉字.
-- Starting state: starter_pack/contents.rs (START_GOLD, START_ITEM_GOLD), starter_pack/mod.rs (bag = 尺素仙笺 + 新手大礼包), docs/new-character-starter-pack.md (skills 1 级).
+- Starting state: 100,000 钱 and the bag (尺素仙笺 + 新手大礼包): starter_pack/contents.rs, starter_pack/mod.rs; skills at rank 1, gathering skills at rank 5: starter_pack/skills.rs; same numbers in client/crates/core/src/activity_hub/guide/basics.rs.
+- Four minimap buttons 活动/打宝/工坊/仙坛: client/src/screen_ui/hud/activity_shortcuts/mod.rs draw_v3_four_capsules. The in-game guide (guide/basics.rs, 常用入口) still names the six older buttons.
+- "先吃 1 颗经验丹就能穿上": the pack's equipment is the tier-50 set (data/items/equipment_lines.json); its exact wear levels (50–58) were not read again, 60 covers them. The mount needs 60.
 - 尺素仙笺: task\物品\尺素仙笺.txt -> talk\主角\仙侣.txt (仙侣使者, free trip to 故事老人, UseItem(0)). 故事老人 talk\杭州城\故事老人.txt: "先去找韩闯", AddTaskLog("序言"). Coordinates from data/monsters/by_map.json with display = (x/128, y/64) (verified vs 新手指导员 text "东施(97,148)").
 - 新手指导员 talk\杭州城\新手指导员.txt: ≤10 级 free double exp (RunTask 新手双倍经验), 新手任务 list, 等级任务帮助 -> 系统提示 -> 提示_10级 (free trips via RunTask trap scripts).
 - Desktop keys: client/src/game_render/input/hotkeys.rs (WINDOW_KEYS incl. G 藏珍阁 (OpenCashShop), J PlayerLog 江湖日志 — both missing from site guide.html; K / Ctrl+K; H, M, C, Tab, Q, Z, X, Space, -/+; Alt+1..6, Alt+7; digits 1..5; F-keys). Mouse rules and Esc behaviour from guide.html (not re-verified). F10 = 捕捉宠物 from data/skills/default_quick_bar.json.
-- Phone: mobile/godot/scripts/OuterHud.gd (joystick "stick", buttons 背包/角色/武学/任务, ≡ 菜单 list, 骑乘/下马, 挂机/挂中, 回城复活, 拾取, 对话 + 换, PK label 和/切/仇, map pill -> map sheet, minimap colours), SkillWheel.gd (attack + 4 skills + ⇄ + page), WorldStage.gd (tap world, pinch zoom), HudLayoutEditor.gd + OuterHud enter_layout_edit "Called from 系统设置". PK switch on phone: PrimarySheets.gd build_character header buttons char.pk.0/1/2 (和平/切磋/仇杀); HUD label is MOUSE_FILTER_IGNORE (display only). "空技能键打开技能界面" from SkillWheel.gd open_skills_requested.
+- Phone: mobile/godot/scripts/OuterHud.gd (joystick "stick", buttons 背包/角色/武学/任务, ≡ 菜单 list, 上坐骑/下坐骑, 挂机/挂中, 回城复活, 拾取, 对话 + 换, PK label 和/切/仇, map pill -> map sheet, minimap colours), SkillWheel.gd (attack + 4 skills + ⇄ + page), WorldStage.gd (tap world, pinch zoom), HudLayoutEditor.gd + OuterHud enter_layout_edit "Called from 系统设置". PK switch on phone: PrimarySheets.gd build_character header buttons char.pk.0/1/2 (和平/切磋/仇杀); HUD label is MOUSE_FILTER_IGNORE (display only). "空技能键打开技能界面" from SkillWheel.gd open_skills_requested.
 - Phone item use: PrimarySheets.gd bag.use_btn "✦ 使用物品" (selection flow assumed).
 - 仓库管理员 (9696,10992) -> (75,171) next to 欧冶子 (74,171).
 - Auto-path current-map only: client/crates/core/src/reduce.rs AutoFindTask/AutoFindNpc, assistant/tasks/update.rs.
@@ -52,7 +55,7 @@ Server tests seed CHAPTER_ONE_DONE vars, so finishing ch1 first is the intended 
 Rewards: all from AddExp/GiveGold/AddNumen/AddFame/GiveItem/GiveTaskItem in task_ir server scripts:
 弦真之虑.txt:49-61; 灵隐妖僧奖励.txt:34-37,49-80; 魔种初踪奖励.txt:51-95; 血图天月.txt:9-56; 月色五香奖励.txt:30-33;
 慈航普渡奖励.txt:21-73; 妙善的奖励2.txt:27-68; 尽释前嫌.txt:38-41; 捕风捉影奖励.txt:11-15; 神归仙界.txt:59-62;
-兴风作浪.txt:87-90; 死债生讨的奖励.txt:54-57; 一拍两散.txt:87-90. GiveGold = 仙币 (currency wording from site/pages/guide.html).
+兴风作浪.txt:87-90; 死债生讨的奖励.txt:54-57; 一拍两散.txt:87-90. GiveGold = 钱, the only currency (server/crates/shared/src/v3/currency.rs).
 GetProfession mapping 0=释(or 散人),1=儒,2=道 (task_ir.rs source_profession_value); GetSex 0=男 (models.rs Gender).
 Exp cap → 元神 at 100,000/1 (shared/src/formulas.rs add_exp; welfare EXP_PER_NUMEN). Once-per-character reward: task_reward_allowed
 → rewards.record_task_reward, message "不能重复领取任务奖励" (task_ir.rs ~4116).
@@ -105,15 +108,17 @@ Scope / counts
 - 新手: 13 新手任务 definitions (【启缘篇】 parent + 12 quests). All 12 listed.
 
 Source choice (important)
-- data/quests/【八仙】*.json and data/quests/catalogue.json are NOT reliable: "_source": "merged" entries carry step text from unrelated quests (e.g. 【八仙】寻找钟兴 shows 佳偶天成/小牧 text; catalogue 羽化飞升 shows 冯老伯 红蚂蚁粉). Their completion_count values are also wrong (八仙元神 11 vs source 完成=1). I used data/tasks/task_ir.json task_definitions (original Task/*.txt INI) + client talk scripts + server Task scripts instead. The parent 【八仙】八仙元神 is just the umbrella log; it completes (log=1) in task\杭州城\启缘使者的奖励.txt.
+- Quest texts: data/tasks/task_ir.json task_definitions (original Task/*.txt INI) + client talk scripts + server Task scripts. (The old folder data/quests put the steps of one quest under the name of another and is gone.) The parent 【八仙】八仙元神 is just the umbrella log; it completes (log=1) in task\杭州城\启缘使者的奖励.txt.
 - "完成" in definitions = number of log steps, not a repeat limit. Every sub-script guards with GetTaskLog so each runs once.
 
 Key evidence (task_ir ids)
+- Weekly ring, odds, trade (3.0, not in the source): server/crates/server/src/quest_ring.rs, task_ir/eight_immortals.rs, data/operations/quest_ring.json.
 - Start + level 36 gate + final reward: talk\杭州城\启缘使者.txt Proc A (If $l << 36; SetTaskVar 八仙元神=1; AddTaskLog 【八仙】八仙元神); task\杭州城\启缘使者的奖励.txt (GiveGold 3000, AddExp 233400, AddFame 10, GiveTaskItem 启缘之戒 if GetSex==0 / 缘启之戒 if 1; Gender Male=0 in shared/src/models.rs; SendMsgToWorld).
 - Chain links: talk\杭州城\莫再提.txt (手足情深 0..7, gives 信物 via task\杭州城\寻找蓝迦.txt); talk\武夷山\蓝迦.txt (only 武夷山 蓝迦 is placed; gives 铁拐李 via task\杭州城\蓝迦的奖励.txt, then AddTaskLog 寻找钟兴/杀死猪精/拜访无师通); talk\杭州城\钟兴.txt (NpcAttack, kill var 钟兴==1); talk\杭州城\断水流.txt + task\杭州城\断水流的奖励.txt; task\物品\被禁锢的元神.txt (needs 黑曜石, gives 韩湘子元神); talk\天目山\无师通.txt + task\杭州城\无师通的奖励.txt (AddTaskLog 白牡丹/古岩精/少林叛僧/尚书大人/金仆一); talk\杭州城\{白牡丹,李长生,刑部尚书,赵大妈,少林叛僧,金仆一,无名道士}.txt; talk\奇石洞\古岩精的宝箱.txt + task\杭州城\古岩精的宝箱.txt; task\杭州城\再找尚书.txt (曹国舅).
 - Sub-quests give no exp/gold: none of the listed 八仙 task scripts call AddExp/GiveGold except 启缘使者的奖励.
 - Lost 元神 re-issue: task\杭州城\补*元神.txt, called from each giver NPC only when the player lacks the item; they check the sub-task log (e.g. 补何仙姑 needs 贪婪的叛僧 log >= 1). 补铁拐李/补韩湘子 also read GetTaskLog($八仙元神) — a log name without the 【八仙】 prefix, probably always 0, so no extra limit. Not tested.
 - Drops: data/monsters/source_drops.json task_sections (古岩精 炙热的金钥匙 1/2; 猪精 被禁锢的元神 1/1; 木魈 木魈头颅 1/2; 四凶徒 heads 1/1; 山妖 云锦/杜木/秦墨/红烛 1/3; 石藤怪 火剑 1/4, 上等紫檀木 1/2; 岩魔 千年人参 1/2; 火岩精 千年雪莲 1/2; 独角仙 龙蜒草 1/3; 驯鹿 鹿肉精华 1/2). Server rule loot.rs ~L231: task drop only when task_<name> var exists and progress < completion => "must accept first". Percentages in the guide are written as "约 1/N"; each roll is per kill with a per-kill drop cap (source_drop_cap), so real rates may be a bit lower.
+- Shops (items/shops.json): 玉莲钗 头饰店老板 128, 铁仙护腕 护腕商人 176 (杭州城). A boss drops one row of its table and the row goes to the end (`loot.rs`), so 1/1 of 13 such rows is every 13th kill.
 - Normal drops (drop_sections): 玉莲钗 青翼蝠王 1/1, 吸血蝠王 1/2 (七星洞); 铁仙护腕 火蟾精 1/1, 诅咒火蟾精 1/2 (太湖); 黑曜石 冰之守护 1/2 (七星洞二层), 小麻包 1/1 (小麻包 has no placement, omitted); 女儿红 盗贼 1/3..1/6, 雪貂 1/3 (仙霞岭秘道). Quest text says 玉莲钗/铁仙护腕 come from 仙霞岭密道/奇石洞 — data disagrees; I followed data. Monster maps from monsters/population_by_map.json.
 - Shops (items/shops.json): 天蚕丝 丝线 (杭州城/江陵府 丝线商人); 鸡蛋, 灵符 杂货 (杂货铺掌柜 杭州城/江陵府); 鸡蛋 also 肉铺/粮店. Gathering (gathering/catalogue.json): 天青石 = 3级矿藏, 灵芝 = 3级药草 entry, 雄黄 = 四级灵石. 黑曜石 from 小二: task\杭州城\小二的奖励.txt (level >= 41, 8 水草粉, also exp 13000) via talk\杭州城\小二.txt L46 — start conditions of that quest not checked.
 - Coordinates: client shows world x/128, y/64 (client/src/screen_ui/hud/location/projection.rs, minimap/mod.rs cursor_coordinate_label, core npc_search/projection.rs). Computed from data/monsters/by_map.json x,y. Cross-check: 新手指导员 script hard-codes 东施(97,148), 程仁(65,191), 李普(100,186), 李氏(104,214) — matches (李氏 computes 104,215; I used the script's 214).
@@ -124,8 +129,8 @@ Key evidence (task_ir ids)
 飞升 evidence
 - ascension.rs: requirement 60 + 10*class (60/70/80/90/100), class 1-3 => level 1 exp 0; 4th => level 90, 5th => level 120, clears task vars. Stage caps shared/src/formulas.rs SOURCE_TOP_LEVELS [60,70,80,90,120,150].
 - Pills: task\特殊道具\一次飞升丹.txt (level>=60, class 0, choose 仙/魔 via talk\主角\一次飞升丹.txt, ClearTaskLog, gives 二次飞升丹), task\物品\二次飞升丹.txt (70, class 1, ClearTaskLog, gives 三次), 三次 (80, class 2, AddExp 96938888, gives 四次; no ClearTaskLog), 四次 (90, class 3, gives 强化宝石 100). 经验丹 grants removed at load (task_ir/ascension_exp_pills.rs); 飞升礼包/三次/四次飞升礼包 GiveItem suppressed (task_ir.rs REMOVED_ASCENSION_PACKS ~L892, ~L8644). Skills auto rank 1 (task_ir.rs ClassUpgrade host ~L4945, starter_pack::skills::grant_stage).
-- Starter pack: CODE gives only 1x 一次飞升丹 + 3 经验丹 (starter_pack/open.rs L71, contents.rs ASCENSION_PILL/EXP_PILLS). docs/gameplay-overview.md §2 and site/pages/guide.html still say 一~四次飞升丹各1 (site also says 经验丹 100) — stale; starter_pack/mod.rs doc comment also stale. Flag for the site page owner.
-- Shop: items/shops.json cash/藏珍阁/丹药: 一次 1000, 二/三/四次 5000 元宝 (currency item_gold = 元宝 assumed). 2026-12-14: none of these pills is on sale any more (data/items/shop_changes.json).
+- Starter pack: 1x 一次飞升丹 + 3 经验丹 (starter_pack/open.rs, contents.rs ASCENSION_PILL/EXP_PILLS).
+- Shop: 藏珍阁 sells no 飞升丹 (not on the shelf in data/v3/economy.json utility_shop).
 - Quest NPC placements (monsters/by_map.json is what world.rs loads): placed = 诸葛一世 武夷山, 大愚先生 天目山, 血魔 武夷山秘道, 毒瘟魔蛟/魔尊/柳青武/厉妄魔君 洞庭湖; NOT placed anywhere (by_map, population_by_map, quest_target_spawns) = 许真君, 太上道君, 金黎天君, 神君, 柳青书, 仙将, 魔刀将, 魔教妇人, 天兵统帅, 魔界统领, 魍, 魅, 魑, 炎龙, 魔蛟. So: 一飞 both paths and 二飞(魔 百炼真魔) look doable; 二飞仙, 三飞 both (魔运五转 needs 魅/魍), 四飞 both (need 神君 etc.), 五飞 both (炎龙/魔蛟 missing; 仙 also 金黎天君) look NOT doable by data. docs say "五飞走飞升任务" — contradiction; needs a dev check before publishing. The guide states it softly ("可能暂时做不了").
 - 五飞 details: task\飞升\仙道降龙.txt / 鬼海魔劫.txt (class 4, level 120, 声望 >= 500, items, kill 炎龙/魔蛟, ClassUpgrade, AddExp 10000000). The NPC map for 金黎天君 = 武当山 is from talk\武当山\金黎天君.txt path only.
 - 一飞 quest: talk\武夷山\诸葛一世.txt, talk\天目山\大愚先生.txt (menu option 1 "我的修为达到了瓶颈"), talk\武夷山秘道\血魔.txt, task\飞升\渡仙之法奖励.txt / 渡魔之法奖励.txt (900 s limit, 30+30 kills, ClearTaskLog). 灭寂果/血灵食 are gathering items (gathering/catalogue.json); exact gather node level not checked.
@@ -162,8 +167,6 @@ Coverage
 
 Method / evidence
 - Quest list, step text, shown rewards: data/tasks/task_presentation.json `tasks[]` (from the source task .txt files).
-  data/quests/catalogue.json is NOT reliable for type/steps: it merges main-story step names (e.g. 清理毒蛙 shows raw_type
-  【魔界四将－魔】, completion_count 12, no steps). Used task_presentation instead.
 - Starters + level gates: data/tasks/task_ir.json server_scripts+client_scripts; every AddTaskLog/AddTeamLog site,
   walked back through If/EndIf guard blocks (If(...)…Return) and enclosing Ifs. "<<" = "<". Level = `If($L << N) Return`.
   Cross-checked against TaskNPC (`task_presentation.offer_npcs[].rows[].query_level`): all agree except 为民除鳄
@@ -172,28 +175,39 @@ Method / evidence
   Unplaced starter NPCs: 金黎天君 (仙道降龙), 莫道长 (试炼诀任务 step 2), 柳老头 (寒食祭祖), 二妮/玉环 (spawned by item
   scripts 固魂符/古玉环 RunScript, OK), 孙道士@杭州城 (翻天印).
 - Rewards: shown reward_text compared with AddExp/GiveGold in reward/completion scripts (scripts that SetTaskLog/DeleTaskLog the
-  quest). ~150 matched exactly. Corrected from scripts: 千金换蟹 (script gives 仙币 500 + ring, text says 1000),
+  quest). ~150 matched exactly. Corrected from scripts: 千金换蟹 (script gives 500 钱 + ring, text says 1000),
   丧女之痛 (items ×20, text says ×3), 云上仙人/厉鬼冤怨/血衣迷踪 (text "若干/一定"), 武师的烦恼 (choice, 武雄.txt),
   鳞片的奥秘 (paid with 消灭毒蛇, 施老头的奖励.txt). Rest = shown text. Item counts compared automatically; only 丧女之痛 differed.
 - Loop quests: talk\杭州城\钟步庭.txt, talk\杭州城\工作二.txt (menu thresholds l>=5,9,…,49; kill checks in Proc ftask),
   talk\江陵府\钟步修.txt (GetLevel <50 refuse), talk\江陵府\工作二.txt, task\特殊任务\循环\*奖励.txt (exp by GetClassLevel:
   cl<2 / ==2 / ==3 / ==4; no branch for 5 -> 五飞 gets gold only), 循环控制.txt/循控江陵.txt (Day/循环活动 >=10 stop),
-  特殊奖励.txt (needs ==10, sets 11, 1/1000 70级仙器碎片). Daily reset: task_state.rs reset_daily_values (clears "Day" section,
+  特殊奖励.txt (needs ==10, sets 11, 1/1000 70级仙器碎片, which the script host pays as 强化宝石: task_ir.rs). Daily reset: task_state.rs reset_daily_values (clears "Day" section,
   server-local day, session minute tick). 活跃度 5×10: rewards/mod.rs CYCLE_POINTS/CYCLE_MAX/reconcile_cycle.
   消灭盗贼 ftask checks 金锤盗贼 twice and never 金匙盗贼 (source bug kept). 古迹驱鬼奖励 tests misspelled $古迹趋鬼 (always 0,
   harmless). Random materials: Random(N) with 1-in-several-thousand rolls; described only as "很小的机会".
 - Daily systems verified in code: rewards/ambassador.rs (menu rows, daily text "钟步庭、钟步修"), rewards/tables.rs (chests,
   sign-in), rewards/mod.rs (points, caps), rewards/schedule.rs (calendar rows), data/operations/event_calendar.json
-  (always_open caves, 元旦 kill_numen 150%, 周末双倍 disabled), afk/activity.rs (daily tasks start at progress 0;
+  (always_open caves, 元旦 kill_numen 150% and 周末双倍 disabled), afk/activity.rs (daily tasks start at progress 0;
   weekly counts existing week points), data/afk/activity_tasks.json, data/afk/daily_commissions.json, afk/declaration.rs
   (tier by ascension+level), data/goals/weekly_season.json (weekly chests include random_inlay_gem — docs omit this; data wins),
-  data/goals/achievements.json (17), data/dungeons/tower.json, data/dungeons/trials.json + pet_mount/declaration.rs grade_for
-  (灵兽谷 >= threshold %, 御风台 <= threshold seconds).
+  data/goals/achievements.json (17 rows; 洗练传说 cannot be reached in 3.0, so the guide leaves it out), data/dungeons/tower.json, data/dungeons/trials.json + pet_mount/declaration.rs grade_for
+  (御风台 <= threshold seconds; 灵兽谷 has floors and no grade).
+- 3.0 daily numbers: chests and sign-in rewards/tables.rs; activity goals data/afk/activity_tasks.json; daily tasks and
+  收购 data/afk/daily_commissions.json; weekly chests and season data/goals/weekly_season.json.
+- 通天塔 pays from two places: data/dungeons/tower.json by mail (first clear, weekly chest) and data/v3/dungeons_dailies.json
+  (server/crates/server/src/v3_service/tower.rs) straight to the character on the first clear of the week; the weekly
+  ranking (places 1–50) goes by mail.
+- Opening fees 4万/4万/5万 and the 秘境卷轴 fares: data/v3/economy.json secret_realm_scroll.
+- 活动中心 pages: client/crates/core/src/activity_hub/mod.rs ActivityTab; 每日日常 pages: client/crates/core/src/daily_panel/mod.rs.
+- Highest equipment level per map: data/v3/map_policy.json drop_level_groups, server/crates/server/src/v3_service/gear/drop_levels.rs
+  (levels per place: the /main lines of data/equipment_lines.json, tier 40).
+- Where AFK works: data/v3/map_policy.json, v3_rules.rs; no offline AFK: data/v3/economy.json enable_offline_afk false.
+- 仙侣结: talk\杭州城\仙侣使者.txt sells 1/10/20 for 2万/20万/40万 钱 (task\活动\购买1个仙侣结.txt).
 - Rotation rings: task\活动\兑换牛眼泪/兑换许可/兑换杨柳叶.txt, 孝感动天奖励.txt, 幽冥界再袭.txt: DayOfWeek (server: 1=Mon,
   task_ir.rs "DayOfWeek" number_from_monday) + shared Day/循环 <1 => free once per day; else 仙侣结 18/24.
   幽冥界再袭.txt `If($Cl != 3)` refuses everyone not exactly 三飞 (unless progress >= 51). Final rewards from the
   non-CheckDate GetClassLevel blocks (狼来了.txt lines ~739-773, 百草堂奖励.txt, 千年之恋奖励.txt). 循环任务令牌 (held,
-  not consumed) / 循环任务符纸 (consumed) -> Proc A (1.5x); 符纸 sold in shops.json cash/藏珍阁/符纸 (200). Where 令牌/
+  not consumed) / 循环任务符纸 (consumed) -> Proc A (1.5x); 符纸 is not on sale (not on the shelf in data/v3/economy.json utility_shop); 妖祸人间 gives it with a small chance. Where 令牌/
   循环任务宝盒 come from was not traced.
 - Weekend/daily events: 观音托梦.txt (week>6, 9-16, Day max 3, starts at 贾富商), 灵鼠藏珍奖励.txt (week>6, 10-18, max 2),
   团聚中秋奖励.txt (week 6/7, 9-11), 混沌五行奖励.txt (cl<4 refused, max 2), 霍捕头奖励.txt (accept needs Day<1 => 1/day),
@@ -239,7 +253,11 @@ Learn / upgrade (server/crates/server/src/skills.rs)
 - School total (source_school_total) sums levels of learned skills with same `kind` (1..3 within profession), including the free rank 1 -> starts at 17 per school. Thresholds <=17 omitted in tables.
 - Upgrade is a direct client command (session.rs ~20630 SkillCommandKind::Upgrade), no NPC proximity check. Client guide text (client/crates/core/src/activity_hub/guide/basics.rs:89) matches: 1 战斗点, 不收钱.
 - fight_pts: +1 per level (shared/src/formulas.rs add_exp ~198). 一/二/三飞 scripts run ResetFightPoint(0): fight_pts = level + asc*5, skills reset to rank 1 (task_ir.rs source_reset_fight_points, FREE_SKILL_RANK). 四/五飞: +5 fight_pts, level set 90/120, no reset (ascension.rs ~84). My stage totals (60/75/90/105/140/175) are derived arithmetic, assuming 三飞 starts at 60 via 三次飞升丹 AddExp and no other fight-point sources (tasks may grant more; not checked).
-- Washing: talk 杭州城 *传功长老 (data/dialogues/maps/杭州城/); Task/洗点/技能/全部.txt takes 启世轮回卷轴; 密/武/禅 take 三藏洗髓经, 火/电/冰 尚儒徙心经, 剑/咒/符 真武返世经. Prices from data/items/shops.json cash_items (藏珍阁): 启世轮回卷轴 200, 三经 1000 each (assumed 元宝; docs/gameplay-overview.md says 启世轮回卷轴 200 元宝). 10级洗点.txt free if level<=10; 20级洗点.txt costs 1000 仙币 if level<=20 -- I could not confirm which NPC option runs the 20-level one, so omitted. 物品/技能洗点卷轴.txt (ResetFightPoint(0), UseItem(0)) exists but source of the item unknown -> omitted.
+- Washing: talk 杭州城 *传功长老 (data/dialogues/maps/杭州城/); Task/洗点/技能/全部.txt takes 启世轮回卷轴; the per-school books (三藏洗髓经, 尚儒徙心经, 真武返世经) have no source in 3.0, so the guide does not mention them. 藏珍阁 prices (data/v3/economy.json utility_shop): 启世轮回卷轴 and 技能洗点卷轴 50万 钱 each. 10级洗点.txt free if level<=10; 20级洗点.txt costs 1000 钱 if level<=20 -- I could not confirm which NPC option runs the 20-level one, so omitted. 物品/技能洗点卷轴.txt = ResetFightPoint(0), UseItem(0): resets every school on use.
+
+Class change
+- 万八卦: talk\杭州城\万八卦.txt -> task\活动\转职{释家,儒家,道家}.txt (20万 钱); 转职丹: task\特殊道具\转职丹.txt, 200万 钱 in data/v3/economy.json utility_shop. His own texts are older than the remake (skills "未学习"); task_ir.rs SetProfession wins: skills of the new class at rank 1, life skills kept, quick bar emptied, fight and primary points reset.
+- Equipment never changes its class: task_ir/gear_class.rs.
 
 Effects interpretation (verify if precise numbers matter)
 - 儒家 attacks have percent=1: damage uses base_magic*(100+magic)/100 (shared/src/formulas.rs resolve_damage_with_roll ~592); elemental values are flat adds. 释/道 percent=0 -> flat add to phys/magic attack. Final damage then scaled by level ratio and defence.
@@ -255,12 +273,12 @@ Effects interpretation (verify if precise numbers matter)
 - 惊天龙鸣/冰河寒冬 are func 6 with target SELF_OR_CASTER_AREA and damage_cap 0 -> effects.rs ~873 also applies self lower values; area fixup on enemies assumed from description. Not verified end-to-end.
 - 明合正气/般若梵兴 negative speed/fixup "shorten" semantics; values shown raw (3→12).
 - Summon stats (咒术) not listed in detail; see levels[].attack/defend/stat_bonus, summon index.
-- Cast-item: 符术 rows req_item 符纸/桃木纸/画魂纸 consumed per cast (session.rs ~17081/17113). Shops normal/杭州城/符纸 & normal/江陵府/符纸 (符纸道人): 符卷 5, 桃木符卷 10, 画魂符卷 20 (currency "gold"=仙币); Task/物品/*符卷.txt GiveItem 100.
+- Cast-item: 符术 rows req_item 符纸/桃木纸/画魂纸 consumed per cast (session.rs ~17081/17113). Shops normal/杭州城/符纸 & normal/江陵府/符纸 (符纸道人): 符卷 5, 桃木符卷 10, 画魂符卷 20 (currency "gold" = 钱); Task/物品/*符卷.txt GiveItem 100.
 
 生活
 - crafting.rs: add_live_exp cap 50*(L+1)^2; gathering.rs add_source_live_exp 100*(L+1)^2; upgrade requirement skills.rs source_life_required_exp (19 捕捉: 50*L^2; 剥取/摘取/采矿 100*(L+1)^2; else 50*(L+1)^2). Each upgrade costs 1 live_pts, resets exp to 0.
 - Exp gain only if skill_level - item_level < 2 (crafting.rs ~1524/1582, session.rs ~6031); amount: gathering node_level+1; consumables recipe_level+1; equipment (recipe_level+1)*2; catch learned_level+1 if learned - pet_level/10 < 3 (session.rs ~16564). Doubled under 双倍生活经验 flag.
-- Gathering gate session.rs ~5952: skill level >= node level; player level >= node*10 except 剥取 (interaction Item).
+- Gathering gate session.rs ~5952: skill level >= node level. The character level is not checked (remake decision 2026-12-13).
 - Catch always succeeds (session.rs ~16473 user divergence 2026-11-15); gates: pet level <= player level, skill >= pet level/10.
 - Recipe level ranges from data/items/crafting.json recipes: equipment & 烹饪 0-7, 酿酒/制药/炼丹 0-10 (炼丹 9 级 七彩仙丹 unavailable item).
 - Life reset items 神农习心经 / 创世衍宏卷轴 (Task/洗点/生活/*.txt); not sold in shops.json; source unknown.
@@ -272,65 +290,99 @@ Not used: Gemini proxy (all text written by hand from data).
 
 Evidence (repo checkout the repo, server wins over docs):
 
-FORGE
-- server/crates/server/src/equipment_progression/forge.rs: FRAGMENT_COUNT=10, HIGH_FRAGMENT_LEVEL=70 (required level >= 70 -> 70级神器碎片), GOLD_PER_LEVEL=20_000, NUMEN_PER_LEVEL=500, cost_level = template requirements.level; only item_class==3 (仙器) equipment/mount (kind<8); fragment must be ONE stack via equipment_lines::gem_stack (FindCarryItem). Reroll of class-4 appearance bits; durability refilled.
-- docs/equipment-progression-v2.md §5 says "60 级以下用神器碎片" — code says below 70. Code used.
-- Client 5-in-1 workshop: client/crates/core/src/equipment_workshop/update.rs take_ouyezi_shortcut (click 欧冶子 -> opens workshop), model.rs MaterialSource (去获取 hints). Phone: mobile/godot/scripts/SecondarySheets.gd craft.auto_start "自动强化".
+MONEY: server/crates/shared/src/v3/currency.rs, data/v3/economy.json. World chat fee: world_chat.rs.
+
+WORKSHOP
+- Tabs: client/src/screen_ui/alchemy_filter/ (装备强化, 宠骑养成, 炼丹制符, 灵气滤鼎, 修理与额度). 欧冶子 click opens the workshop: client/crates/core/src/equipment_workshop/update.rs take_ouyezi_shortcut.
 - 欧冶子 position 杭州城 (9579,10951) from data/monsters/by_map.json; display coords = (x/128, y/64), verified against 新手指导员 dialogue "东施(97,148)" (东施 at 12446,9516) and client/src/screen_ui/tasks/npc_link.rs "[X/128,Y/64]".
-- Fragment sources: rewards/tables.rs (100-pt chest 神器碎片×1 + bonus 70级 1/10 per rewards/tests.rs:1301 text; sign 28 days ×2), data/goals/weekly_season.json (700 weekly chest ×1, season L25 70级×5, L50 70级×10), data/dungeons/tower.json (floor 10/20 first_clear 5/10, floor 30 70级×10, weekly chests 10/15/20/25 -> 2/3/5/7, 30 -> 70级×3, leaderboard 10/6/3), data/items/equipment_recycle.json, death scripts task\宝洞\{幽冥鬼王死亡脚本,冥界夜叉,异域修罗,九幽魔君死亡脚本}.txt (task_ir.json), world/source_activity_minute/always_open.rs + data/operations/event_calendar.json (qi_xing_dong, hua_yu_evening always_open). 多宝道人 talk\杭州城\多宝道人.txt -> task\活动\兑换神器碎片.txt (100000 numen + 100000 gold), 兑换70级神器碎片.txt (200000/200000).
-- 藏仙 talk\杭州城\藏仙.txt; counts from task\宝洞\*奖励.txt and task\活动\提升神器装备.txt (per-slot 10/9/8/7/7/6/6 of 70级). Not verified in-game that GiveTaskItem rolls/levels are right; it is an original-script path. 藏仙 option 1 checks GetItem(...,1,$x) then the reward script re-checks GetItem(name,N) – single-stack semantics likely; not stated in the guide.
-- 战魔元帅 / 天兵 / 元旦 scripts also give fragments but are event/guild-war scripts; not listed (unsure they run in the remake).
+- Phone: client/crates/godot-client/src/v3_pages/ (workshop.rs has the tabs, farm.rs 打宝指南, altar.rs 仙坛); menu labels in mobile/godot/scripts/OuterHud.gd.
+
+GRADES AND AFFIXES: data/v3/equipment_rules.json (monster_drop_tables, tier_affix_rules, affix_pool, perk_caps), server/crates/shared/src/v3/equipment.rs. No way to raise a grade: equipment_progression/forge.rs, session.rs (炼化) and the exchange scripts in task_ir.rs all refuse.
 
 ENHANCE
 - crafting.rs enhance_source_equipment; data/items/crafting.json equipment_enhancement: class_limits {1:3,2:5,3:7,4:20} but SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP=16 so 神器 max 16 (table rows 16–19 unreachable). Cost = factor × item_level × item_class (enhancement_attempt_cost); numen factor = gold factor/10. Pet item_level = faith-adjusted pet level (pets::source_item_level).
 - luck charm +10, star guard (强化保护) used before 强化灵符, both only when failure_regress>0. Pity: enhance_pity.rs THRESHOLD=200, adds success_percent.max(1) per failure (base rate, not including luck charm).
-- 强化宝石 is not sold (docs/new-character-starter-pack.md "强化材料购买"); 声望 exchange at 仙侣使者 (task_ir client script). Luck/灵符 prices from docs (not re-verified in shops.json).
+- 强化宝石 is not sold (data/v3/economy.json utility_shop delisted_items); 声望 exchange and 强化灵符 for 10 七宝神仙图 at 仙侣使者 (talk\杭州城\仙侣使者.txt). Charm sources: rewards/tables.rs, data/goals/weekly_season.json, data/dungeons/tower.json, data/v3/equipment_rules.json central_rare_drops. ×1.15 per star: server/crates/server/src/equipment.rs.
 - "强化不提高穿戴等级" from docs/new-character-starter-pack.md (2026-12-07 decision) + equipment.rs equip_level_requirement (no star term).
 
 UPGRADE: equipment_lines/plan.rs, data/items/equipment_lines.json costs (tier 0..80 -> 1,1,2,3,4,4,5,10,15); gap_charge refinement+enhancement price difference. Stops at 90 band (no cost row for tier 90).
 
-REFINE: data/items/equipment_refine.json; equipment_progression/refine.rs (messages, pending candidate, cannot lock all). Refine stone sources: rewards/tables.rs (60 chest 2, 100 chest 3, sign 7/14/21/28 -> 2/3/3/5) — note docs/equipment-progression-v2.md table says 60 chest 1 / 100 chest 2 / sign 1/2/2/3: code differs, code used. Tower 5/15/25 +1, 10/20/30 +3 from docs/dungeon-instances-and-tower.md (not re-read in tower.json).
+INLAY: data/items/equipment_inlay.json, equipment_progression/inlay.rs (equipment or mount, kind<8; next_cost = base*2^n; no gold). Random gem sources from docs/equipment-progression-v2.md §4 + rewards/tables.rs RANDOM_INLAY_GEM rows.
+- The original two-gem life-skill 镶嵌 recipes in crafting.json: not verified whether the life-skill window still reaches them. Left out of the guide.
 
-INLAY: data/items/equipment_inlay.json, equipment_progression/inlay.rs (identified equipment or mount, kind<8; next_cost = base*2^n; no gold). Random gem sources from docs/equipment-progression-v2.md §4 + rewards/tables.rs RANDOM_INLAY_GEM rows.
-- 附魔: grep shows the word only in item descriptions (圣者之戒, 醉魔神靴, 闪电神靴) and docs/skill-system-taxonomy.md. crafting.json has an original "镶嵌" operation (enchantments, 19 two-gem recipes setting attribute bits, crafting.rs enchase) – the client now routes 镶嵌 to the new inlay panel (docs say); I did NOT verify whether the old two-gem life-skill 镶嵌 recipe is still reachable from the life-skill window. Left out of the guide.
+ENCHANT: data/v3/equipment_rules.json temporary_enchant, server/crates/server/src/v3_service/gear.rs (one at a time, not extendable). The bonus shares for 暴击率 and 减伤 are a quarter of the main value.
 
-RECYCLE: data/items/equipment_recycle.json; recycle.rs is_recyclable; recycle_decompose.rs (一键分解/自动回收, classes 0..3, never 神器). Button location "整理旁「回收」" from docs only.
+REPAIR: server/crates/server/src/v3_service/equipment.rs money_repair_equipped_and_bag; prices per grade match the workshop's 修理与额度 tab.
+
+ALCHEMY AND FILTER: data/v3/economy_cycle.json. The effects of the 刷宝 and 战斗 pills were not checked in code, so the guide only names them. The 修器包 recipes are still in the data and are left out.
+
+BAGS: Inventory::BAG_SLOTS (200) in server/crates/shared/src/models.rs; server/crates/server/src/v3_service/hand_over.rs (what moves over, KEEP_FREE 10, the swapped-off piece needs an ordinary place). Desktop shows both in one window (client/src/screen_ui/inventory/), the phone has a page of its own (v3_pages/vault.rs).
+
+RECYCLE: data/items/equipment_recycle.json (money and 元神 per grade, chances) with recycle.rs; the equipment bag uses data/v3/equipment_rules.json recycle_yields. The two agree except for 法器: 1000 钱 + 1 元神 against 500 + 3. The guide uses the first, as client/crates/core/src/activity_hub/guide does. Filter rules: client/src/screen_ui/inventory/, server/crates/shared/src/v3/bag.rs.
+
+TREASURE HUNTING: maps and 战力 data/v3/map_policy.json; rates, tides, pity data/v3/dynamic_rates.json; drop chances data/v3/equipment_rules.json; daily field caps data/v3/economy_cycle.json daily_core_caps; 打宝指南 client/src/screen_ui/map_guide/.
+
+SPIRIT TIDE: luck_tide in data/v3/dynamic_rates.json; one map of the lower and one of the upper half of the list: resolve_luck_tide in server/crates/shared/src/v3/dynamic_rates.rs.
+
+BOSSES: data/v3/world_bosses.json; the owner is the one character with the most damage (server/crates/shared/src/v3/world_boss.rs).
+
+BEAST ALTAR: data/v3/pets_gacha.json (chances, pity, mythic_passives). Token sources: rewards/tables.rs, data/afk/activity_tasks.json, data/dungeons/trials.json, data/v3/dungeons_dailies.json, world_bosses.json, dynamic_rates.json.
+
+SHOP: goods and prices of 藏珍阁 are data/v3/economy.json utility_shop (server/crates/server/src/shop.rs v3_utility_buy). The older cash prices in data/items/shops.json do not apply to it; shops.json still holds the NPC shops. TITLES: data/v3/titles.json, server/crates/server/src/v3_service/titles.rs.
 
 PETS
 - Capture: session.rs process_source_catch_with_rng_in (~16486): item kind 8 with same name, player.level >= monster level, skill level >= monster level/10, always succeeds (source_catch_succeeds_for_eligible_target "override never fails"), bag room; skill exp when (skill - lvl/10) < 3. Skill data/skills/生活/生活_捕捉.json max_level 10. Default quick bar F10 = 捕捉宠物 (data/skills/default_quick_bar.json, at least for 释家; assumed for all).
 - Capturable list computed by (maintainer helper output, not in repo) (pets catalogue names ∩ population_by_map + by_map enemies, level from templates.json). 蓝灵兽 description says "完成特定任务所需要的宠物". Levels taken from first template with that name.
-- Pet equip level: pets.rs source_item_level, equipment.rs equip_level_requirement + SOURCE_ASCENSION_REQUIREMENT_FLOORS. site guide.html says 24 级 (outdated); docs/gameplay-overview.md also says 24 (outdated); docs/new-character-starter-pack.md says 10 级 (2026-12-07). Code => 10.
+- Pet equip level: pets.rs source_item_level, equipment.rs equip_level_requirement + SOURCE_ASCENSION_REQUIREMENT_FLOORS. The starter 仙灵兽 (60 级, 忠诚 220) => 1.
+- Extra wild pets: data/v3/pets_gacha.json extra_wild_pet_spawns. 神兽 regeneration: pet_mount/divine_regen.rs.
 - Pet exp: pets.rs apply_combat_exp (pet_level < player level, threshold level^3*(class+1), faith +1 per level below 150).
 - 宠物经验丹 script task\物品\宠物经验丹.txt AddPetExp(100000) – item description says 1万; script wins (10万). Unverified that AddPetExp is not scaled.
-- Tame/revive: pets/services.rs relive_carried_pets, tame_carried_pets; 宠物商人 dialogue talk\杭州城\宠物商人.txt. 驯兽卷轴 script SetPetFaith(220).
-- Sublimation: crafting.rs ~2030 (score = class*5+quality < 20, player level >= score*3, pet level table, gold & numen equal tables; target%5==0 resets pet_level to 1 and exp 0).
-- Aptitude/spring/mount tier/upgrade: data/items/pet_mount_progression.json; trials: data/dungeons/trials.json; pet_mount/trials.rs entry messages (equip mount only). site guide.html says 御风台 needs riding – outdated (2026-11-30 change).
+- Tame/revive: pets/services.rs relive_carried_pets, tame_carried_pets; 宠物商人 dialogue talk\杭州城\宠物商人.txt. 驯兽卷轴 is on the shelf of data/v3/economy.json utility_shop. 炼兽卷轴, 神兽卷轴 and 五行升华符 still have scripts but no confirmed source in 3.0, so the guide leaves them out.
+- Sublimation: removed 2026-12-26 (crafting.rs sublimation_removed).
+- Aptitude/spring/mount tier/upgrade: data/items/pet_mount_progression.json; trials: data/dungeons/trials.json; pet_mount/trials.rs entry messages (equip mount only).
 - Pet death faith: pets/services.rs apply_death_faith_loss.
 
 MOUNTS: data/items/mounts.json speeds (+1..+5, base 4, max 10, mounts.rs); session.rs ~18930 mount gates; session.rs knock_off_mount_after_hit_in (1 in 5). 坐骑商人 杭州城 (11148,9877)->(87,154).
 
-STARTER: starter_pack/contents.rs (EXP_PILLS=3, 一次飞升丹 only, 七星符 10000, START_GOLD 1,000,000, START_ITEM_GOLD 100,000), starter_pack/mount.rs (maxed 神器 mount). site guide.html is outdated (经验丹 100, 一到四次飞升丹各1, 60级仙器坐骑, 24 级宠物).
-- "三次飞升丹 AddExp(96938888) 到 60 级" and 藏珍阁经验丹 1000 元宝 from docs/new-character-starter-pack.md (not re-verified in code). 2026-12-14: 经验丹 is off the shelf again (data/items/shop_changes.json).
+STARTER: starter_pack/contents.rs (EXP_PILLS=3, 一次飞升丹 only, 仙灵兽), data/v3/economy.json permanent_scrolls, starter_pack/mount.rs; client/crates/core/src/daily_panel/explain.rs (仙灵兽 60 级, +5).
+- "三次飞升丹 AddExp(96938888) 到 60 级" from docs/new-character-starter-pack.md (not re-verified in code). 经验丹 is not sold (not on the shelf in data/v3/economy.json utility_shop).
 
 LEVEL/ASCENSION: shared formulas.rs SOURCE_TOP_LEVELS; ascension.rs source_upgrade_requirement 60+10n; 4th->90/5th->120 per docs/gameplay-overview.md §3 (not re-read in code). Kill exp/numen rule from same doc (combat.rs not re-read).
 
-TELEPORT: task\物品\尺素仙笺.txt -> talk\主角\仙侣.txt (free trip to 故事老人, UseItem(0)); 驿站车夫 prices talk\杭州城\驿站车夫.txt; 土地卷轴 destinations talk\主角\土地卷轴.txt; 七星符 script (GetTeamNum!=1 refuse, ClassLevel>=4 refuse) + task_ir/solo_team_gate.rs (solo passes). With teammates the gate likely refuses ("您的队伍不足1人") – I wrote only "一个人时可以直接用"; uncertain for parties. 七宝卷轴 CheckTime gate overridden by always_open.rs. 回城符 ReturnCity -> "最近的城市" per item description.
+TELEPORT: task\物品\尺素仙笺.txt -> talk\主角\仙侣.txt (free trip to 故事老人, UseItem(0)); 驿站车夫 prices talk\杭州城\驿站车夫.txt; 土地卷轴 from the 打宝指南: data/v3/map_policy.json land_scroll_selectable, server/crates/server/src/v3_rules.rs land_scroll_entrance; right-click still runs talk\主角\土地卷轴.txt (华东/华中 lists). 秘境卷轴: data/v3/economy.json secret_realm_scroll, v3_service/session_action.rs. Prices of 回城符 and 逆回城符: data/items/shops.json normal/杭州城/符纸. 回城符 ReturnCity -> "最近的城市" per item description.
+- 回城卷轴, 随机传送卷轴 (3.0 rules, not in the source): server/crates/server/src/travel_scrolls, data/operations/travel_scrolls.json; the mail to older characters: travel_scrolls/gift.rs; docs/design/travel-scrolls.md.
 - Activity-map restrictions (no summon/random teleport, logout returns to city) from docs/design/pvp-duel-vendetta.md §1.2 (original rules; remake implementation not individually verified).
 
 NAV: npc_task_marks/mod.rs + docs/npc-task-marks.md; client core reduce.rs AutoFindTask/AutoFindNpc (current map only); assistant/tasks/update.rs ("当前地图没有您要找的NPC或者此NPC不能自动查找"); tasks/npc_link.rs; phone PrimarySheets.gd tasks.autofind / query_go, SecondarySheets.gd map list (★ hasTask). Cross-map portal routing exists only in web-facade (web text client), not desktop/phone – not mentioned.
-- Assistant toggles: client tr! strings incl. 自动捕捉 (assistant/capture.rs, config v13), phone AssistantSheet.gd (all pages) 兑换助手 (藏仙/试炼仙子).
+- Assistant toggles: client tr! strings incl. 自动捕捉 (assistant/capture.rs, config v13), phone AssistantSheet.gd (all pages). The 自动兑换 page is left out: the 藏仙 exchange is closed in 3.0. The assistant stops in 华中: data/v3/map_policy.json, v3_rules.rs.
 
-PK: social.rs (RED_NAME_VALUE 3, PUNISH_LEVEL_GAP 5 => attacker more than 5 levels above a white victim => no punish, WANTED 20, data/social/pk.json prison 100); death.rs penalty_values / apply_pvp_death_penalty (drops: honor 1-2 -> 1 item via usize::from(honor>0)); 善缘果 script AddHonor(-1). 护身符 5000 元宝 from docs/gameplay-overview.md §8. Feud level exemption for ascended chars per same doc §7/§9.13 (not re-read in social.rs).
+PK: social.rs (RED_NAME_VALUE 3, PUNISH_LEVEL_GAP 5 => attacker more than 5 levels above a white victim => no punish, WANTED 20, data/social/pk.json prison 100); death.rs penalty_values / apply_pvp_death_penalty (drops: honor 1-2 -> 1 item via usize::from(honor>0)); 善缘果 script AddHonor(-1). 护身符 5万 and 替身符 6万 钱: data/v3/economy.json utility_shop. Feud level exemption for ascended chars: social.rs meets_feud_level. 善缘果 is not sold; its source was not traced.
 
 MAILBOX: docs/mailbox.md + shared/src/mailbox/state.rs (CLAIMED_KEEP 30 d, MAX_KEPT 100, MAX 1000); senders session/instance.rs, session/trials.rs.
 
 MARRIAGE: talk\杭州城\结缘仙子.txt, task\结婚\结为情侣.txt, 结婚.txt (via 情缘岛室内/桃花岛室内 情缘仙子), 月老 ring upgrade costs (only first 3 steps read; table labels 好感/金钱 shown in dialogue). Marriage flow not E2E-checked by me.
 
-GUILD: guild.rs create (free, 4..10 GBK bytes, capacity level*10). VENDING/TRADE: vending.rs, direct_trade.rs constants (20 级, fee 2/60 s, 摆摊执照, honor limit 20) + gameplay-overview §7. "离 NPC 远一点" from SOURCE_NEAR_NPC constants (exact rule not read).
+GUILD: guild.rs create (free, 4..10 GBK bytes, capacity level*10). VENDING/TRADE: vending.rs, direct_trade.rs constants (20 级, fee 2 钱/60 s, honor limit 20) + gameplay-overview §7. "离 NPC 远一点" from SOURCE_NEAR_NPC constants (exact rule not read).
 
 GATHERING: gathering.rs (dig/gather/peel tables), crafting.json operations list, life skill cap 10 (contract). "资源点有等级要求" from gameplay-overview §4.12.
 
-DEATH: death.rs (finish_npc_death 20% wear, 免死金牌 not consumed, revive_cost 100/150 × level × (asc+1), floor 10%); "回城复活 -> 最近城市" assumed from source_return_destination name (not read). Trial/tower death return per docs/pet-mount-progression.md §4.
+DEATH: death.rs (finish_npc_death 20% wear, 免死丹 24 h and not in 华中, revive_cost 100/150 × level × (asc+1), floor 10%); "回城复活 -> 最近城市" assumed from source_return_destination name (not read). Trial/tower death return per docs/pet-mount-progression.md §4.
 
-Not covered / open: 每日任务/离线挂机/通天塔 details (other section); exact phone revive options; 元宝 weekly cap 500 applies to reward 元宝 only.
-BATCH USE: server/crates/server/src/session/item_batch.rs (MAX_USES 999, stops at cap / full bag), eligible scripts in server/crates/server/src/task_ir/batch_use.rs; menu row client/crates/core/src/view.rs ITEM_MENU_BATCH_USE.
+Not covered / open: exact phone revive options.
+BATCH USE: server/crates/server/src/session/item_batch.rs (MAX_USES 200, stops at cap / full bag), eligible scripts in server/crates/server/src/task_ir/batch_use.rs; menu row client/crates/core/src/view.rs ITEM_MENU_BATCH_USE.
+
+## alchemy-materials.md
+
+Data of the live commit of 2026-12-28; numbers and coordinates were generated by script, not typed.
+- Workshop recipes, fees, purifying, sand: data/v3/economy_cycle.json. Shop prices: data/v3/economy.json utility_shop (藏珍阁 and the three 杂货铺掌柜 of 杭州城).
+- Healing: data/items/potion_scaling.json. Battle pills: their scripts in data/tasks/task_ir.json (1 hour). The effect_summary texts of economy_cycle.json promise more than the server does; do not copy them.
+- What a node gives and its level: data/gathering/ (catalogue, peeling, herb_additions). Places: data/monsters/by_map.json; display = (x/128, y/64). The page names the cell of the densest group of start places that can be walked to (client obstacle grids).
+- A used-up node and a dead monster come back at a random place of the same map, so a coordinate is only a hint; keep that sentence on the page.
+- No 仙侣助手 in 华中, land scroll targets: data/v3/map_policy.json. Entrances: the portals of the map data.
+- Life skill recipes of 炼丹 8–10: data/items/recipe_fixes.json over data/items/crafting.json. Since the server release after 2026-12-28 they take 阳起石, 云母石 and 金牙石 instead of 玄精石, 银星石 and 金星石, which nothing gives.
+- The sentence that the recipe page in the game is not corrected yet goes away with the client release that corrects it.
+- The game links to this page: guide/alchemy/ with the anchors 配方, 材料在哪里, 提纯, 灵砂 and 生活技能炼丹. The anchors come from the headings, so do not rename those.
+
+## Links from the game
+
+The windows of the game link to pages and headings of this guide. The one table is client/crates/core/src/guide_links/links.tsv; `site/build.py` stops when a page or heading in it does not exist. After renaming a heading, change the table too, and keep the old heading until the clients that point to it are gone.

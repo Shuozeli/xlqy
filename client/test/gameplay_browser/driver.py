@@ -360,6 +360,23 @@ try {
                 f'stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}'
             )
 
+    def register(self, account, password):
+        """Fill in the register form with real keys, then log in with the
+        account the form left in the login fields."""
+        self.click('session.login.tab.register')
+        for field, value in (('account', account), ('qq', '1008611'),
+                             ('password', password), ('password2', password)):
+            self.click('session.login.reg.' + field)
+            for key in value:
+                self.pw('press', key)
+        self.click('session.login.reg.submit')
+        try:
+            self.click('session.login.submit')
+        except RuntimeError as error:
+            shown = self.ev("JSON.parse(window.xlqy_render()).ui_trace.nodes"
+                            ".filter(n=>n.id.startsWith('session.login')).map(n=>n.text||n.id)")
+            raise RuntimeError(f'the account was not registered: {shown}') from error
+
     def forget_remembered_login(self):
         """Drop remembered-login storage so the page shows the login screen.
 
@@ -420,7 +437,7 @@ try {
     def login(self, account):
         self.reach_login_screen()
         self.click('session.login.clear')
-        for identifier, value in [('account', account), ('password', 'play')]:
+        for identifier, value in [('account', account), ('password', 'playpass')]:
             self.click('session.login.'+identifier)
             for character in value:
                 self.pw('press', character)

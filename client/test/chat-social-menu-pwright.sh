@@ -98,9 +98,10 @@ open_sender_menu() {
   local sender=$2
   local sender_json index
   sender_json=$(jq -Rn --arg value "$sender" '$value')
-  index=$(eval_for "$role" "(() => { const lines=JSON.parse(window.xlqy_render()).chat.filter(line=>line.channel<=5).slice(-7); for(let i=lines.length-1;i>=0;i-=1){if(lines[i].from===${sender_json}) return i;} throw new Error('missing visible chat sender'); })()")
-  click_semantic "$role" "hud.chat.log.${index}.sender" right Control
-  wait_for "$role" "(() => { const ui=JSON.parse(window.xlqy_ui_state()); const node=JSON.parse(window.xlqy_render()).ui_trace.nodes.find(value=>value.id==='hud.chat.player-menu'); return ui.chat_player_menu===${sender_json} && node?.rect?.x===ui.chat_player_menu_anchor[0]*100 && node?.rect?.y===ui.chat_player_menu_anchor[1]*100 && node?.rect?.width===4000 && node?.rect?.height===7500; })()"
+  # The newest line of the sender that is on screen; a click on the name is enough.
+  index=$(eval_for "$role" "(() => { const nodes=JSON.parse(window.xlqy_render()).ui_trace.nodes; const said=nodes.filter(n=>/^hud\\.chat\\.log\\.[0-9]+$/.test(n.id) && n.paint?.[0]?.value?.includes(${sender_json}+'：') && nodes.some(o=>o.id===n.id+'.sender')); if(!said.length) throw new Error('missing visible chat sender'); return Number(said.at(-1).id.split('.').at(-1)); })()")
+  click_semantic "$role" "hud.chat.log.${index}.sender"
+  wait_for "$role" "(() => { const ui=JSON.parse(window.xlqy_ui_state()); const node=JSON.parse(window.xlqy_render()).ui_trace.nodes.find(value=>value.id==='hud.chat.player-menu'); return ui.chat_player_menu===${sender_json} && node?.rect?.x===ui.chat_player_menu_anchor[0]*100 && node?.rect?.y===ui.chat_player_menu_anchor[1]*100 && node?.rect?.width===4000 && node?.rect?.height===10500; })()"
 }
 
 # Reads from the test-only render projection are permitted for coordinates and
@@ -114,7 +115,7 @@ pwright_for alpha open "$player_a_url"
 alpha_name=${XLQY_SOCIAL_ALPHA_NAME:-社交甲}
 beta_name=${XLQY_SOCIAL_BETA_NAME:-社交乙}
 wait_for alpha "(() => { const r=JSON.parse(window.xlqy_render()); return window.xlqy_ready === true && r.frame_rendered === true && r.hud?.name==='${alpha_name}' && r.player.sprite_drawn === true && r.actor_sprites.failed === 0 && r.actor_sprites.loaded === r.actor_count; })()"
-wait_for alpha "(() => { const nodes=JSON.parse(window.xlqy_render()).ui_trace.nodes; const rect=id=>nodes.find(value=>value.id===id)?.rect; const chat=rect('hud.chat-log.scroll.up'); const system=rect('hud.system-log.scroll.up'); return chat?.x===0 && chat?.y===39000 && chat?.width===1100 && chat?.height===1100 && system?.x===0 && system?.y===49100 && system?.width===1100 && system?.height===1100; })()"
+wait_for alpha "(() => { const nodes=JSON.parse(window.xlqy_render()).ui_trace.nodes; const rect=id=>nodes.find(value=>value.id===id)?.rect; const chat=rect('hud.chat-log.scroll.up'); const system=rect('hud.system-log.scroll.up'); return chat?.x===0 && chat?.y===34800 && chat?.width===1100 && chat?.height===1100 && system?.x===0 && system?.y===44900 && system?.width===1100 && system?.height===1100; })()"
 
 # The peer uses an isolated Chrome context inside the same dedicated Pwright CDP browser.
 peer_recipe="${0:A:h}/chat-social-menu-peer.yaml"
@@ -128,16 +129,8 @@ PWRIGHT_EPHEMERAL_PROXY_BYPASS_LIST='*' \
 peer_pid=$!
 trap 'kill "$peer_pid" 2>/dev/null || true' EXIT
 
-# 私聊：乙用输入框发公聊，甲右键人名点“私聊”，再用输入框回话。
+# 私聊：乙用输入框发公聊，甲点人名选“私聊”，再用输入框回话。
 wait_chat_from alpha "$beta_name" beta-public-e2e
-# 原版不会让普通右键触发玩家菜单；必须按住 Ctrl。
-sender_index=$(eval_for alpha "(() => { const lines=JSON.parse(window.xlqy_render()).chat.filter(line=>line.channel<=5).slice(-7); for(let i=lines.length-1;i>=0;i-=1){if(lines[i].from==='${beta_name}') return i;} throw new Error('missing visible chat sender'); })()")
-click_semantic alpha "hud.chat.log.${sender_index}.sender" right
-sleep 1
-if [[ "$(eval_for alpha "JSON.parse(window.xlqy_ui_state()).chat_player_menu")" != null ]]; then
-  print -u2 'plain right-click incorrectly opened the source Ctrl-only chat menu'
-  exit 1
-fi
 open_sender_menu alpha "$beta_name"
 pwright_for alpha screenshot --filename "$output_dir/00-chat-player-menu.png"
 click_semantic alpha hud.chat.player-menu.0
@@ -145,7 +138,7 @@ wait_for alpha "JSON.parse(window.xlqy_ui_state()).chat_channel==='私聊' && JS
 send_chat alpha private "$alpha_name" alpha-private-e2e
 wait_chat_from alpha "$beta_name" beta-private-e2e
 
-# 好友：甲从同一右键菜单发请求；乙在提示框点“接受”。
+# 好友：甲从同一菜单发请求；乙在提示框点“接受”。
 open_sender_menu alpha "$beta_name"
 click_semantic alpha hud.chat.player-menu.1
 wait_for alpha "JSON.parse(window.xlqy_render()).chat.some(line=>line.text==='${beta_name}成为了你的好友')"
@@ -178,7 +171,7 @@ wait_for alpha "JSON.parse(window.xlqy_ui_state()).chat_channel==='私聊' && JS
 # Chinese text so the source CheckText repeat guard ignores it for later ASCII lines.
 send_chat alpha private "$alpha_name" 组队栏私聊
 
-# 屏蔽：甲右键乙点“屏蔽”，在屏蔽页确认，再验证乙的真输入不会到达。
+# 屏蔽：甲点乙的名字选“屏蔽”，在屏蔽页确认，再验证乙的真输入不会到达。
 open_sender_menu alpha "$beta_name"
 click_semantic alpha hud.chat.player-menu.2
 pwright_for alpha press f

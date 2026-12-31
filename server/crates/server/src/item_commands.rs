@@ -248,8 +248,8 @@ pub fn remove_lock_permanently(player: &mut PlayerState) -> Result<(), &'static 
 
 /// Item-menu 销毁 (ItemMenu.cpp:110-122 → `销毁物品`, GameMain.cpp:
 /// 14143-14163). Unlike the cursor drop (`inventory::discard_item`), task,
-/// 法器-and-higher and undroppable items can be destroyed; only the lock, a
-/// 认主 item and an unexpired 藏珍阁 item refuse. Removes the whole stack.
+/// 法器-and-higher and undroppable items can be destroyed; only the lock and
+/// an unexpired 认主 or 藏珍阁 item refuse. Removes the whole stack.
 pub fn destroy_from_menu(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
@@ -274,7 +274,7 @@ pub fn destroy_from_menu(
     catalogue
         .validate_slot(item)
         .map_err(|_| "invalid-source-item")?;
-    if item.bound {
+    if item.bound && !crate::inventory::is_expired(item, today) {
         return Err("menu-destroy-bound-item");
     }
     if item.cash_shop && !crate::inventory::is_expired(item, today) {

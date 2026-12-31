@@ -8,6 +8,8 @@ mod level_tests;
 #[cfg(test)]
 mod snapshot_tests;
 mod view;
+#[cfg(test)]
+pub(in crate::screen_ui) use view::WINDOW;
 
 use bevy_egui::egui;
 use xlqy_testkit::UiRenderTree;

@@ -14,6 +14,7 @@ use xlqy3_shared::{
     },
 };
 
+mod cancellation;
 mod commands;
 mod next_cool_parity;
 

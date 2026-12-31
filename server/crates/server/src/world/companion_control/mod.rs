@@ -8,3 +8,6 @@ pub(crate) use tests::scene as test_scene;
 
 #[cfg(test)]
 mod combat_object_tests;
+
+#[cfg(test)]
+mod tank_tests;

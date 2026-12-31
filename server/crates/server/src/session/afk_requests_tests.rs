@@ -161,16 +161,15 @@ async fn status_request_answers_with_one_complete_afk_status() {
     // Act
     let bytes = session.request(AfkAction::SetOffline).await;
 
-    // Assert
+    // Assert: XLQY 3.0 retires offline AFK (offline_percent = 0), keeping daily commissions.
     let status = afk_status(&bytes).expect("S2cAfkStatus");
-    assert_eq!(status.result, AfkResult::Ok);
-    assert!(status.offline_enabled);
-    assert_eq!(status.offline_percent, 70);
+    assert_eq!(status.result, AfkResult::Rejected);
+    assert_eq!(status.offline_percent, 0);
+    assert!(!status.offline_enabled);
     let daily = status.daily.expect("每日任务");
     assert!(daily.tasks.len() >= 5, "today's options are drawn");
     assert_eq!((daily.picks, daily.points, daily.purchases.len()), (3, 35, 6));
     assert_eq!(status.commissions.len(), daily.tasks.len(), "rows for older clients");
-    assert!(session.player.afk.offline.enabled);
 }
 
 #[tokio::test]
@@ -340,54 +339,6 @@ async fn the_purchase_takes_todays_material_for_gold() {
     assert!(status.message.starts_with(&format!("收购了{row}×10")));
 }
 
-#[tokio::test]
-async fn login_settles_offline_time_with_a_report_and_ledger_grant() {
-    // Arrange: logged out eight hours ago at 100 元神/h.
-    let world = production_world();
-    let now_ms = world.simulation_clock.unix_time_ms();
-    let mut player = hero("杭州城", (10_000, 10_000));
-    player.afk.offline.enabled = true;
-    player.afk.offline.since_unix_ms = now_ms - 8 * 3_600_000;
-    player.afk.offline.rate = Some(xlqy3_shared::afk::HourlyRate {
-        numen: 100,
-        gold: 1_000,
-        items: Vec::new(),
-        sample_days: 2,
-    });
-    let mut session = Session::new(world, player).await;
-    let mut bytes = crate::session::Out::new();
-
-    // Act
-    settle_on_login(
-        &session.account.clone(),
-        &mut session.revision,
-        &mut session.player,
-        &session.world,
-        &mut bytes,
-    )
-    .await
-    .expect("settle");
-    let bytes = crate::session::outgoing::wire_bytes(&bytes);
-
-    // Assert
-    let report = session.player.afk.offline.last_report.clone().expect("report");
-    assert!(report.settled_secs > 0 && report.settled_secs <= 8 * 3_600);
-    assert_eq!(i64::from(session.player.numen), report.numen);
-    assert!(report.numen > 0);
-    assert!(session
-        .player
-        .welfare
-        .pending_grants
-        .iter()
-        .any(|grant| grant.source.starts_with(crate::afk::offline::LEDGER_KIND)));
-    assert_eq!(session.player.afk.offline.since_unix_ms, 0);
-    assert!(frames(&bytes).iter().any(|frame| matches!(
-        decode_s2c(frame),
-        Ok(S2cMsg::Chat { ref text, .. }) if text.starts_with("离线挂机报告")
-    )));
-    assert!(afk_status(&bytes).unwrap().last_report.is_some());
-}
-
 fn mount(world: &World, player: &mut PlayerState) {
     player.inventory.equip[8] = Some(world.data.items.new_slot("浮云", 1).expect("浮云"));
     player.mount_active = true;
@@ -399,7 +350,7 @@ fn chat_texts(bytes: &[u8]) -> Vec<String> {
     frames(bytes)
         .into_iter()
         .filter_map(|frame| match decode_s2c(frame) {
-            Ok(S2cMsg::Chat { text, .. }) => Some(text),
+            Ok(S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }) => Some(text),
             _ => None,
         })
         .collect()
@@ -438,4 +389,32 @@ async fn portal_crossed_while_mounted_running_lands_standing_and_q_dismounts() {
     assert_eq!(session.player.entity_state, xlqy3_shared::models::EntityState::Stand);
     assert!(!session.player.move_running);
     assert!(!session.player.is_mounted());
+}
+
+#[test]
+fn daily_kills_follow_the_monster_levels_of_the_harder_maps() {
+    // Arrange
+    let world = production_world();
+    let daily = world.afk.daily.as_ref().expect("每日任务");
+    // Opening the starter pack makes everybody level 60.
+    let level = 60;
+    let hero = PlayerState { level, ..hero("杭州城", (0, 0)) };
+    let mut rng = <rand::rngs::StdRng as rand::SeedableRng>::seed_from_u64(3);
+
+    for _ in 0..200 {
+        // Act
+        let tasks = crate::afk::daily::draw(&hero, daily, &mut rng);
+
+        // Assert: every monster asked for is one this character can meet.
+        for task in tasks.iter().filter(|task| task.kind == DailyKind::Kill) {
+            let met = world.maps[&task.map]
+                .npcs
+                .iter()
+                .filter(|npc| npc.template.name == task.target)
+                .map(|npc| npc.template.level)
+                .min()
+                .expect("the monster lives there");
+            assert!(met <= level + 3, "{}/{} is level {met}", task.map, task.target);
+        }
+    }
 }

@@ -104,9 +104,9 @@ pub(super) struct Outcome {
 }
 
 /// One authenticated connection, mirroring the `ws::game_loop` locals.
-struct Session {
+pub(in crate::session) struct Session {
     account: String,
-    player: PlayerState,
+    pub(in crate::session) player: PlayerState,
     revision: i64,
     visibility: SessionVisibility,
     map_rx: Option<crate::world::MapSubscription>,
@@ -147,7 +147,7 @@ fn try_channel(channels: &mut SessionChannels) -> Option<SessionChannelEvent> {
 }
 
 impl Session {
-    async fn admit(
+    pub(in crate::session) async fn admit(
         world: &SharedWorld,
         storage_url: &str,
         account: String,
@@ -190,9 +190,8 @@ impl Session {
             remote_recall_rx: ownership.remote_recall_rx,
             friend_list_rx,
             session_message_rx: ownership.session_message_rx,
-            storage_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY).1,
+            later_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY).1,
             map_event_rx,
-            checkpoint_rx: tokio::sync::mpsc::unbounded_channel().1,
         };
         let effect_deadline =
             crate::session::next_effect_tick_deadline(world, clock.as_ref()).await;
@@ -201,7 +200,7 @@ impl Session {
                 std::sync::Arc::clone(&job_world.data)
             })
             .await;
-            SessionLoopHooks::new(&mut player, &data, storage_url)
+            SessionLoopHooks::new(&mut player, &data, storage_url).await?
         };
         let visibility = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
         Ok(Self {
@@ -218,13 +217,15 @@ impl Session {
     }
 
     /// The `EnterMap` projection and map subscription `ws::game_loop` builds.
-    async fn enter_map(&mut self, world: &SharedWorld) {
+    pub(in crate::session) async fn enter_map(&mut self, world: &SharedWorld) {
         let mut w = world.lease().await;
         let player = &self.player;
         w.ensure_map_populated(&player.map);
         let map = w.maps.get(&player.map).expect("scenario map is loaded");
         let npcs = w.visible_entities_at(&player.map, player.x, player.y, &player.name);
-        let items = map.floor_item_views_in(&crate::world::ClientView::player_centred(player.x, player.y));
+        let items = map.floor_item_views_in(&crate::world::ClientView::player_centred(
+            player.x, player.y,
+        ));
         self.map_rx = Some(map.subscribe());
         self.visibility = SessionVisibility::new_with_items(
             &player.name,
@@ -235,7 +236,7 @@ impl Session {
         );
     }
 
-    async fn send(
+    pub(in crate::session) async fn send(
         &mut self,
         world: &SharedWorld,
         storage: &str,
@@ -257,9 +258,37 @@ impl Session {
         Ok(decode(&bytes))
     }
 
+    /// Wait out the `Sleep` of a script that stands still, as `ws::game_loop`
+    /// does, by the clock on the wall: how long it was, and what came then.
+    pub(in crate::session) async fn wait_for_script(
+        &mut self,
+        world: &SharedWorld,
+        storage: &str,
+    ) -> Result<Option<(Duration, Vec<S2cMsg>)>> {
+        let name = &self.player.name;
+        let Some(until) = crate::session::next_source_sleep_deadline(world, name).await else {
+            return Ok(None);
+        };
+        let pause = until.saturating_duration_since(Instant::now());
+        tokio::time::sleep(pause).await;
+        let mut bytes = crate::session::Out::new();
+        crate::session::handle_source_sleep_timer(
+            &self.account,
+            &mut self.revision,
+            &mut self.player,
+            world,
+            storage,
+            &mut bytes,
+            &mut self.map_rx,
+            &mut self.visibility,
+        )
+        .await?;
+        Ok(Some((pause, decode(&bytes))))
+    }
+
     /// Run every event due at `now`, one per loop iteration, in the biased
     /// `tokio::select!` order of `ws::game_loop`.
-    async fn pump(
+    pub(in crate::session) async fn pump(
         &mut self,
         world: &SharedWorld,
         storage: &str,
@@ -538,6 +567,9 @@ impl Observer {
                     }
                     _ => {}
                 },
+                S2cMsg::SystemLine { text, .. } => {
+                    self.push(at_ms, TraceEvent::Chat { text: text.clone() });
+                }
                 S2cMsg::Chat { from, text, .. } if from.is_empty() => {
                     self.push(at_ms, TraceEvent::Chat { text: text.clone() });
                 }
@@ -730,7 +762,9 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
                 }
             )
         })
-        .then(|| crate::storage_snapshot::SnapshotSink::start(storage.clone()));
+        .then(|| {
+            crate::storage_snapshot::SnapshotSink::start(storage.clone(), &Default::default())
+        });
     if let Some(mirror) = &mirror {
         world.lease().await.set_snapshot_sink(mirror.clone());
     }
@@ -854,8 +888,7 @@ pub(super) async fn run(scenario: &Scenario) -> Result<Outcome> {
             crate::world::tick_npc_movement(&world).await;
             if frame % 25 == 0 {
                 if let Some(value) = crate::world::tick_once(&world).await {
-                    crate::session::commit_global_experience_to_all(&world, &storage, value)
-                        .await?;
+                    crate::session::commit_global_experience_to_all(&world, value).await?;
                 }
             }
             frame += 1;

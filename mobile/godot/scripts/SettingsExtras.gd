@@ -1,6 +1,6 @@
 class_name SettingsExtras
 extends RefCounted
-## Rows of 系统设置 beside the option grid: 界面缩放, 五行说明, 复制日志.
+## Rows of 系统设置 beside the option grid: 界面缩放, 五行说明, 复制日志, 教程.
 
 const WUXING := "assets/ui/items/help-wuxing_f000.png"
 
@@ -28,6 +28,16 @@ static func tools(host: Control) -> Control:
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(copy)
 	return row
+
+static func feedback_key(open_sheet: Callable) -> Button:
+	var b := UIKit.btn("问题反馈", "settings.feedback", "gold", 14, 44.0)
+	b.pressed.connect(func() -> void: open_sheet.call("feedback"))
+	return b
+
+static func guide_key(open_sheet: Callable) -> Button:
+	var b := UIKit.btn("教程", "settings.guide", "default", 14, 44.0)
+	b.pressed.connect(func() -> void: open_sheet.call("guide"))
+	return b
 
 static func copy_log_key(hud_id: String, h: float) -> Button:
 	var b := UIKit.btn("复制日志", hud_id, "default", 14, h)

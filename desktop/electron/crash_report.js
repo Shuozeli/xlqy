@@ -27,6 +27,7 @@
 const path = require("node:path");
 
 const MARKER = "[observe] error reports ";
+const CARD_LINE = "[gpu] card: ";
 const OPT_OUT_FILE = "error-reports-off";
 const DEVICE_FILE = "error-report-id";
 const BREADCRUMB_LIMIT = 100;
@@ -119,10 +120,25 @@ class ShellReporter {
     this.random = random;
     this.now = now;
     this.runtime = runtime;
+    this.startedAt = now();
+    // Sent with every report: the log lines that name the graphics card have
+    // long left the last BREADCRUMB_LIMIT ones when a card fails after hours.
+    this.facts = {};
     this.crumbs = [];
     this.sent = 0;
     this.optedOut = this.exists(OPT_OUT_FILE);
     this.device = null;
+  }
+
+  /** Remember what each report says about this computer and this run. */
+  know(facts) {
+    Object.assign(this.facts, facts);
+  }
+
+  /** The page's "[gpu] card: …" line (client/web/graphics_card.js). */
+  observeCard(line) {
+    const text = String(line);
+    if (text.startsWith(CARD_LINE)) this.know({ drawing_card: text.slice(CARD_LINE.length).slice(0, 200) });
   }
 
   exists(name) {
@@ -187,7 +203,8 @@ class ShellReporter {
     if (!this.enabled() || this.sent >= SESSION_EVENT_LIMIT) return null;
     this.sent += 1;
     const cleanExtra = {};
-    for (const [key, value] of Object.entries(extra)) cleanExtra[key] = typeof value === "string" ? scrubLine(value) : value;
+    const minutes = Math.round((this.now() - this.startedAt) / 60000);
+    for (const [key, value] of Object.entries({ ...this.facts, minutes_running: minutes, ...extra })) cleanExtra[key] = typeof value === "string" ? scrubLine(value) : value;
     return {
       event_id: hex(this.random(16)),
       timestamp: this.now() / 1000,

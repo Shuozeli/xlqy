@@ -138,7 +138,7 @@ fn returning_to_login_leaves_at_once_in_town_and_counts_down_in_pk_field() {
 fn a_quick_skill_cancels_the_countdown() {
     // Arrange
     let mut model = duelling_in_the_field();
-    reduce(&mut model, UiEvent::ExitChoice(ExitChoice::OfflineTrust));
+    reduce(&mut model, UiEvent::ExitChoice(ExitChoice::Quit));
 
     // Act
     reduce(&mut model, UiEvent::QuickSkill(0));

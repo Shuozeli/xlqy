@@ -1,0 +1,42 @@
+{
+  "question": "推荐战力：新角色（60级，好药）打华东与秘境",
+  "new": [
+    "道家",
+    "儒家",
+    "释家"
+  ],
+  "maps": [
+    "武夷山",
+    "雁荡山",
+    "太湖湖底",
+    "五行山东",
+    "五行山西",
+    "泰山",
+    "桐柏山",
+    "七星洞二层",
+    "花雨洞二层"
+  ],
+  "minutes": 30,
+  "runs": 2,
+  "bag": [
+    {
+      "item": "九转金丹",
+      "quantity": 2000
+    }
+  ],
+  "medicine": {
+    "enabled": true,
+    "life": {
+      "enabled": true,
+      "threshold_percent": 50,
+      "interval_seconds": 1,
+      "item_name": "九转金丹"
+    },
+    "mana": {
+      "enabled": true,
+      "threshold_percent": 50,
+      "interval_seconds": 1,
+      "item_name": "九转金丹"
+    }
+  }
+}

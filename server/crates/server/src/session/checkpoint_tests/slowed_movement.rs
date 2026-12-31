@@ -178,12 +178,20 @@ async fn a_long_slow_still_limits_a_client_that_keeps_the_old_speed() {
     slow(&mut f, 1).await;
     move_to(&mut f, 768, 320).await;
     advance(&f, 4_000).await;
-    move_to(&mut f, 832, 320).await;
-    move_to(&mut f, 896, 320).await;
 
-    // Act
-    let frames = move_to(&mut f, 960, 320).await;
+    // Act: twelve more cells at once; what was saved up at speed 1 runs out.
+    let mut last = (768, 320);
+    let mut refused = None;
+    for step in 1..=12 {
+        match move_result(&move_to(&mut f, 768 + step * 64, 320).await) {
+            Some((x, y, true)) => last = (x, y),
+            other => {
+                refused = other;
+                break;
+            }
+        }
+    }
 
     // Assert: held at the last accepted cell, not at the start of the run.
-    assert_eq!(move_result(&frames), Some((896, 320, false)));
+    assert_eq!(refused, Some((last.0, last.1, false)));
 }

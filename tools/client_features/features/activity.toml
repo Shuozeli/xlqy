@@ -41,16 +41,16 @@ tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.te
 
 [[feature]]
 id = "activity.tracker"
-name = "收起或展开日常追踪"
-desktop = "HUD 日常追踪的标题"
+name = "收起或展开任务追踪"
+desktop = "HUD 任务追踪的标题"
 desktop_events = ["ActivityHub::ToggleTracker"]
 desktop_commands = []
-phone = "HUD 任务行里的日常一行，点开进活动"
+phone = "主界面左上 → 日常 → 展开；点一行打开活动"
 phone_verbs = ["activity_open"]
 phone_commands = []
-status = "different"
-note = "手机主界面只有一行日常进度，点了就打开活动页；没有可以收起的列表。"
-tests = []
+status = "same"
+note = "手机主界面的日常默认收起，点标题展开，点一行打开活动页。"
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "activity.today_cards"
@@ -74,6 +74,7 @@ phone = "活动 → 今日 → 卡片上的 接取"
 phone_verbs = ["daily_card"]
 phone_commands = ["Welfare", "DialogueResponse"]
 status = "same"
+note = "每天和每周的目标都会自己开始，现在没有要接取的，这个按钮不会出现。"
 tests = []
 
 [[feature]]
@@ -86,6 +87,7 @@ phone = "活动 → 今日 → 一键接取"
 phone_verbs = ["daily_accept_all"]
 phone_commands = ["Welfare", "DialogueResponse"]
 status = "same"
+note = "每天和每周的目标都会自己开始，现在没有要接取的，这个按钮不会出现。"
 tests = []
 
 [[feature]]
@@ -98,7 +100,7 @@ phone = "活动 → 今日 → 前往"
 phone_verbs = ["daily_card"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/27_daily_rewards.e2e.test.ts"]
 
 [[feature]]
 id = "activity.points_chests"
@@ -159,7 +161,7 @@ phone = "活动 → 每日任务 → 交付，再选奖励"
 phone_verbs = ["daily_task"]
 phone_commands = ["Afk", "Welfare"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/27_daily_rewards.e2e.test.ts"]
 
 [[feature]]
 id = "activity.purchase"
@@ -171,7 +173,7 @@ phone = "活动 → 收购 → 换奖励"
 phone_verbs = ["daily_task"]
 phone_commands = ["Afk", "Welfare"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/27_daily_rewards.e2e.test.ts"]
 
 [[feature]]
 id = "activity.calendar"
@@ -257,7 +259,7 @@ phone = "活动 → 周常 → 成就 → 领取"
 phone_verbs = ["activity_achievement_claim"]
 phone_commands = ["Welfare"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/27_daily_rewards.e2e.test.ts"]
 
 [[feature]]
 id = "activity.claim_feedback"
@@ -269,7 +271,7 @@ phone = "按钮上方飘起奖励的文字，页里还有一行提示"
 phone_verbs = []
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/27_daily_rewards.e2e.test.ts"]
 
 [[feature]]
 id = "activity.tower"
@@ -371,6 +373,18 @@ note = "两边删除前都不再问一次。"
 tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
+id = "activity.gift_code"
+name = "兑换礼包码"
+desktop = "邮箱 → 兑换礼包码，或 活动大使 → 兑换礼包码"
+desktop_events = ["Mailbox::GiftCode"]
+desktop_commands = ["Welfare", "DialogueResponse"]
+phone = "邮件 → 兑换礼包码，或 活动大使 → 兑换礼包码"
+phone_verbs = ["mail_gift_code"]
+phone_commands = ["Welfare", "DialogueResponse"]
+status = "same"
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
 id = "activity.mail_pages"
 name = "邮件翻页"
 desktop = "邮箱 → ‹ ›"
@@ -380,7 +394,7 @@ phone = "邮件 → 上一页、下一页"
 phone_verbs = ["mail_page"]
 phone_commands = ["Mailbox"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "activity.ranking"
@@ -445,3 +459,29 @@ phone_verbs = ["log_more"]
 phone_commands = ["RequestPlayerLog"]
 status = "same"
 tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
+
+[[feature]]
+id = "activity.choose_daily"
+name = "从活动页去选每日任务"
+desktop = "仙途活动 → 今日 → 选每日任务"
+desktop_events = ["ActivityHub::ChooseDailyTasks"]
+desktop_commands = []
+phone = "日常活动 → 每日任务页签"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "手机的今日和每日任务是同一个窗口的两个页签。"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
+
+[[feature]]
+id = "activity.special_offers"
+name = "接取通天塔、灵兽谷、御风台和每周活跃"
+desktop = "仙途活动 → 今日 → 专项任务大厅 → 接取任务"
+desktop_events = ["ActivityHub::ToggleSpecialHall", "ActivityHub::AcceptActivityOffer"]
+desktop_commands = ["DialogueResponse"]
+phone = "日常活动 → 今日 → 任务卡 → 接取"
+phone_verbs = ["daily_card"]
+phone_commands = ["DialogueResponse"]
+status = "same"
+note = "手机把这四个任务和其他日常放在同一列表里。"
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]

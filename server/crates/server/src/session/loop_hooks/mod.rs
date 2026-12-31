@@ -14,7 +14,7 @@
 //! 2. [`SessionLoopHooks::effect_tick_ran`] in the one-second effect-tick arm.
 //! 3. [`forward_map_events`] for the map broadcast events.
 //! 4. [`SessionLoopHooks::retire_on_disconnect`] once the loop has ended, on
-//!    every exit path, before the trust-manage handoff and the final save.
+//!    every exit path, before the character is parked and the final save.
 //! 5. [`SessionLoopHooks::consume_log_request`] for every inbound message
 //!    before session handling (日志 pages are answered on the loop).
 //!
@@ -22,16 +22,21 @@
 //! entities in the login `EnterMap`, and [`task_snapshot`] stamps the task log
 //! with the simulation clock.
 
+use std::borrow::Cow;
+use std::sync::Arc;
+
 use crate::session::{Out, Outgoing};
 use anyhow::Result;
 use rand::Rng;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use super::{
-    item_preparation, npc_motion, source_receipt_context, speed_announcement::SpeedAnnouncement,
+    item_preparation, npc_motion, skill_release::SkillCastWatch, source_receipt_context,
+    speed_announcement::SpeedAnnouncement,
 };
-use crate::world::{SessionVisibility, SharedWorld};
+use crate::world::{MapEvent, SessionVisibility, SharedWorld};
 
+mod after_login;
 #[cfg(test)]
 mod tests;
 
@@ -39,10 +44,12 @@ mod tests;
 pub(crate) struct SessionLoopHooks {
     item_preparation: item_preparation::ItemPreparationWatch,
     item_preparation_tick: bool,
+    skill_cast: SkillCastWatch,
+    boss_notice_sent: bool,
     speed_announcement: SpeedAnnouncement,
     log_watch: crate::player_log::PlayerLogWatch,
     log_requests: crate::player_log::LogRequestLimiter,
-    event_log: std::sync::Arc<crate::player_log::EventLogStore>,
+    event_log: crate::player_log::CharacterLog,
     task_marks: crate::npc_task_marks::NpcTaskMarkWatch,
     receipt_context_epoch: u64,
     data: std::sync::Arc<crate::world::GameData>,
@@ -53,6 +60,8 @@ impl std::fmt::Debug for SessionLoopHooks {
         f.debug_struct("SessionLoopHooks")
             .field("item_preparation", &self.item_preparation)
             .field("item_preparation_tick", &self.item_preparation_tick)
+            .field("skill_cast", &self.skill_cast)
+            .field("boss_notice_sent", &self.boss_notice_sent)
             .field("speed_announcement", &self.speed_announcement)
             .field("log_watch", &self.log_watch)
             .field("log_requests", &self.log_requests)
@@ -67,19 +76,27 @@ impl SessionLoopHooks {
     /// presentation is attached yet. Any legacy v10..=13 entries loaded on
     /// `player.event_log` are imported once into the standalone WAL store and
     /// cleared from `player`.
-    pub(crate) fn new(
+    pub(crate) async fn new(
         player: &mut PlayerState,
         data: &std::sync::Arc<crate::world::GameData>,
         storage_url: &str,
-    ) -> Self {
-        let event_log = crate::player_log::EventLogStore::for_storage_url(storage_url);
-        if !player.event_log.is_empty() {
-            let legacy = player.event_log.drain_entries_after(0);
-            event_log.import_legacy(&player.name, legacy);
-        }
-        Self {
+    ) -> Result<Self> {
+        let event_log = {
+            let storage_url = storage_url.to_owned();
+            crate::runtime::storage_blocking(move || {
+                Ok(crate::player_log::EventLogStore::for_storage_url(
+                    &storage_url,
+                ))
+            })
+            .await?
+        };
+        let legacy = player.event_log.drain_entries_after(0);
+        let event_log = event_log.open_character(&player.name, legacy).await?;
+        Ok(Self {
             item_preparation: item_preparation::ItemPreparationWatch::default(),
             item_preparation_tick: false,
+            skill_cast: SkillCastWatch::default(),
+            boss_notice_sent: false,
             speed_announcement: SpeedAnnouncement::announced(player),
             log_watch: crate::player_log::PlayerLogWatch::new(player),
             log_requests: crate::player_log::LogRequestLimiter::new(),
@@ -87,7 +104,7 @@ impl SessionLoopHooks {
             task_marks: crate::npc_task_marks::NpcTaskMarkWatch::new(data.npc_task_marks.clone()),
             receipt_context_epoch: 0,
             data: std::sync::Arc::clone(data),
-        }
+        })
     }
 
     /// Run at the top of every loop iteration: after the previous event has
@@ -98,6 +115,12 @@ impl SessionLoopHooks {
         player: &mut PlayerState,
         writer: &mut Out,
     ) -> Result<()> {
+        // Once per login, after its baseline.
+        if !std::mem::replace(&mut self.boss_notice_sent, true) {
+            for message in after_login::messages(world, player).await {
+                writer.push(Outgoing::Message(message));
+            }
+        }
         // Any session event may have changed the authoritative speed; a stale
         // client speed makes every Run fail the RecvSpcRun check.
         if self.speed_announcement.observe(player) {
@@ -126,9 +149,14 @@ impl SessionLoopHooks {
         if interrupted || message.is_some() {
             item_preparation::publish(world, player, message, interrupted).await;
         }
+        // A skill preparation that ended without its release: free the client.
+        if let Some(message) = self.skill_cast.observe(player) {
+            writer.push(Outgoing::Message(message.clone()));
+            item_preparation::publish(world, player, Some(message), false).await;
+        }
         // RecvSpcGetItem overflow reads AutoForm->IsRunning()/m_ItemLock.
         // Only lease World when an assistant runtime or item_lock actually changed.
-        let epoch = source_receipt_context::current_epoch();
+        let epoch = crate::assistant::current_epoch();
         if self.receipt_context_epoch != epoch
             || player.inventory.source_receipt_context.item_lock != player.item_lock
         {
@@ -140,7 +168,7 @@ impl SessionLoopHooks {
         // 日志: diff level/death/quests/gold/挂机, then drain committed entries
         // into the standalone WAL store and push live append frames.
         self.log_watch.observe(player);
-        let (frame, drained) = self.log_watch.flush_to_store(player, &self.event_log);
+        let (frame, drained) = self.log_watch.flush_to_store(player, &mut self.event_log);
         if let Some(frame) = frame {
             writer.push(Outgoing::Encoded(frame));
         }
@@ -172,7 +200,8 @@ impl SessionLoopHooks {
     ) -> Result<bool> {
         let Some(frame) = self
             .log_requests
-            .answer_with_store(msg, &player.name, &self.event_log)
+            .answer_with_store(msg, &player.name, self.event_log.store())
+            .await
         else {
             return Ok(false);
         };
@@ -202,7 +231,7 @@ impl SessionLoopHooks {
             item_preparation::publish(world, player, message, true).await;
         }
         self.log_watch.observe(player);
-        let _ = self.log_watch.flush_to_store(player, &self.event_log);
+        let _ = self.log_watch.flush_to_store(player, &mut self.event_log);
     }
 }
 
@@ -216,8 +245,11 @@ pub(crate) async fn forward_map_events(
     writer: &mut Out,
     events: Vec<S2cMsg>,
 ) {
+    let events = events.into_iter().map(MapEvent::new).map(Arc::new);
     crate::session::world_job::on_world(world, |world| {
-        forward_map_events_in(world, player, visibility, writer, events);
+        for event in events {
+            forward_map_event_in(world, player, visibility, writer, event);
+        }
     })
     .await;
 }
@@ -241,13 +273,10 @@ pub(crate) async fn forward_map_event_deliveries_with_view(
             })
             .is_some();
         if let Some(subscription) = map_rx.as_ref() {
-            let events = deliveries
-                .into_iter()
-                .filter(|delivery| subscription.accepts(delivery))
-                .map(|delivery| delivery.event)
-                .collect::<Vec<_>>();
-            if !events.is_empty() {
-                forward_map_events_in(w, player, visibility, writer, events);
+            for delivery in deliveries {
+                if subscription.accepts(&delivery) {
+                    forward_map_event_in(w, player, visibility, writer, delivery.event);
+                }
             }
         }
         // Only rest the view back when the session actually keeps its view in
@@ -261,25 +290,12 @@ pub(crate) async fn forward_map_event_deliveries_with_view(
     .await;
 }
 
-/// [`forward_map_events`] inside an existing world lease.
-pub(crate) fn forward_map_events_in(
-    world: &mut crate::world::World,
-    player: &mut PlayerState,
-    visibility: &mut SessionVisibility,
-    writer: &mut Out,
-    events: Vec<S2cMsg>,
-) {
-    for event in events {
-        forward_map_event_in(world, player, visibility, writer, event);
-    }
-}
-
 fn forward_map_event_in(
     world: &mut crate::world::World,
     player: &mut PlayerState,
     visibility: &mut SessionVisibility,
     writer: &mut Out,
-    event: S2cMsg,
+    event: Arc<MapEvent>,
 ) {
     let player_changed = super::authoritative_event_concerns_player(player, &event) && {
         let stats = crate::effects::effective_player_stats(player, &world.data.skills);
@@ -289,11 +305,11 @@ fn forward_map_event_in(
             })
         })
     };
-    let Some(event) = visibility.filter_map_event_in(event, &player.map, player.x, player.y, world)
+    let Some(told) = visibility.filter_map_event_in(&event, &player.map, player.x, player.y, world)
     else {
         return;
     };
-    if let S2cMsg::NpcChanged { npc } = &event {
+    if let S2cMsg::NpcChanged { npc } = &*told {
         tracing::debug!(
             viewer = %player.name,
             actor = %npc.name,
@@ -301,9 +317,14 @@ fn forward_map_event_in(
             "forwarding visible player projection"
         );
     }
-    // A broken writer ends the session through the inbound/outbound path;
-    // map fan-out never aborts the loop on its own.
-    let _ = npc_motion::write_projection_in(world, &player.map, writer, event);
+    let plans = npc_motion::plans_in(world, &player.map, &told);
+    writer.push(match told {
+        Cow::Borrowed(_) => Outgoing::MapEvent(event),
+        Cow::Owned(message) => Outgoing::Message(message),
+    });
+    for plan in plans {
+        writer.push(Outgoing::Message(plan));
+    }
     if player_changed {
         writer.push(Outgoing::Message(super::projection::state_update_with(
             player,

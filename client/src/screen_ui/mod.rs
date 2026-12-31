@@ -5,11 +5,15 @@
 //! mode screen surfaces.
 
 pub mod activity_hub;
+pub mod alchemy_filter;
+mod answer_note;
 pub mod asset_progress;
 pub mod assets;
 pub mod assistant;
 pub mod camera;
 pub mod character;
+pub mod chat_popup;
+pub mod cp_hud;
 pub mod cursor;
 pub mod daily_panel;
 pub mod dialogue;
@@ -21,7 +25,9 @@ pub mod equipment_workshop;
 pub mod fade;
 pub mod fonts;
 pub mod frame;
+pub mod gacha_wheel;
 pub(crate) mod glass;
+pub(crate) mod guide_link;
 pub mod guild;
 pub mod hud;
 pub mod image_locale;
@@ -34,8 +40,11 @@ mod item_hint_ratchet_tests;
 pub mod level_tip;
 pub mod life_skill;
 pub mod loading_placeholder;
+pub(crate) mod loading_ring;
 pub mod local_images;
+pub mod feedback;
 pub mod mailbox;
+pub mod map_guide;
 pub mod npc_search;
 pub mod player_log;
 mod pregame_capture;
@@ -44,6 +53,7 @@ pub mod root;
 pub mod session;
 pub mod shop;
 pub mod skills;
+pub mod slot_aura;
 pub mod social;
 pub mod source_label;
 pub mod source_list_box;
@@ -53,9 +63,16 @@ pub mod storage;
 pub mod system;
 pub mod tasks;
 mod texture_census;
+mod block_textures;
+mod texture_copies;
+mod texture_mips;
 pub mod texture_warm;
+pub mod title_vfx;
+pub mod titles_ui;
 mod texture_bind_groups;
+mod touch;
 pub mod trade;
+pub mod v3_panels;
 pub mod vending;
 mod window_stack;
 
@@ -136,7 +153,10 @@ impl Plugin for ScreenUiPlugin {
             // After EguiPlugin: replaces its per-frame bind group rebuild.
             .add_plugins(texture_bind_groups::TextureBindGroupsPlugin)
             .add_plugins(ime::ImePlugin)
+            .add_plugins(touch::TouchPlugin)
             .add_plugins(fonts::outline::TextOutlinePlugin)
+            .add_plugins(texture_mips::TextureMipsPlugin)
+            .add_plugins(block_textures::BlockTexturesPlugin)
             .init_resource::<ScreenInputCapture>()
             .init_resource::<ScreenUiTrace>()
             .init_resource::<hud::minimap::search::MinimapSearch>()

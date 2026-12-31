@@ -167,6 +167,8 @@ fn daily(value: p::AfkDailyTasks<'_>) -> DailyTasks {
         kill_choices: texts(value.kill_choices()),
         deliver_choices: texts(value.deliver_choices()),
         purchases_left: value.purchases_left(),
+        finished_days: value.finished_days(),
+        trade_days: value.trade_days(),
         purchases: value
             .purchases()
             .map(|rows| rows.iter().map(purchase).collect())

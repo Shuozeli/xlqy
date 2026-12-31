@@ -256,6 +256,18 @@ impl DailyCatalogue {
         Ok(())
     }
 
+    /// Take the monster levels of the maps that 3.0 makes harder, so nobody is
+    /// sent to monsters far above the character. The declaration keeps the
+    /// original levels, which are the ones checked at load.
+    pub(crate) fn follow_map_levels(&mut self, level_of: impl Fn(&str) -> Option<u8>) {
+        for kill in &mut self.kills {
+            kill.level = level_of(&kill.map).unwrap_or(kill.level);
+        }
+        for source in self.materials.iter_mut().flat_map(|material| &mut material.sources) {
+            source.level = level_of(&source.map).unwrap_or(source.level);
+        }
+    }
+
     fn validate_purchase(&self, items: &ItemCatalogue) -> Result<()> {
         ensure!(
             self.purchase.per_day > 0 && (1..=100).contains(&self.purchase.count),

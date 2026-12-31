@@ -19,6 +19,11 @@ param([Parameter(Mandatory)][int]$BuildSeq, [Parameter(Mandatory)][string]$RootP
       [string]$DefaultBaseUrl = $env:XLQY_DEFAULT_BASE_URL,
       [string]$DefaultBackupBaseUrl = $env:XLQY_DEFAULT_BACKUP_BASE_URL)
 $ErrorActionPreference = "Stop"
+# The app icon is not in the repository (tools/app_icon/README.md): copy the
+# folder app-icon\out into the checkout.
+foreach ($f in "macos\icon.icns", "launcher\32x32.png", "launcher\128x128.png", "launcher\128x128@2x.png", "windows\icon.ico") {
+  if (-not (Test-Path -LiteralPath "$Src\app-icon\out\$f")) { throw "no app icon: app-icon\out\$f" }
+}
 if (-not $RootPub.EndsWith(".pub")) { throw "refusing: $RootPub is not a .pub file" }
 if (-not $env:CARGO_HOME) { $env:CARGO_HOME = "D:\rust\cargo" }
 if (-not $env:RUSTUP_HOME) { $env:RUSTUP_HOME = "D:\rust\rustup" }
@@ -37,7 +42,7 @@ if ($DefaultBaseUrl) { $env:XLQY_DEFAULT_BASE_URL = $DefaultBaseUrl }
 if ($DefaultBackupBaseUrl) { $env:XLQY_DEFAULT_BACKUP_BASE_URL = $DefaultBackupBaseUrl }
 Push-Location "$Src\launcher\crates\xlqy-launcher"
 try {
-  cargo tauri build --no-bundle
+  cargo tauri build --no-bundle --config tauri.app-icon.json
   if ($LASTEXITCODE -ne 0) { throw "cargo tauri build failed ($LASTEXITCODE)" }
 } finally { Pop-Location }
 $exe = "$Src\launcher\target\release\xlqy-launcher.exe"

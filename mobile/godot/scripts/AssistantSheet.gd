@@ -130,7 +130,13 @@ func build(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	right.add_child(_scroll)
+	var area := MarginContainer.new()
+	area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(area)
+	area.add_child(_scroll)
+	if _wait("veil") != "" and not tab in ["items", "tasks", "stats"]:
+		area.add_child(LoadingRing.veil(_wait("veil"), "assistant.veil"))
 	_scroll_tab = tab
 	var page := VBoxContainer.new()
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -198,6 +204,11 @@ func _file_said() -> void:
 	if _scroll != null and is_instance_valid(_scroll) and _scroll.is_inside_tree():
 		_rerender()
 
+## What still waits for the server: `run`, `save`, `stats` for the buttons,
+## `veil` over the settings, `line` when it takes long. Empty when nothing does.
+func _wait(what: String) -> String:
+	return UIKit.s(UIKit.dict(_asst, "waits"), what)
+
 func _has_changes() -> bool:
 	return UIKit.b(_asst, "dirty") and not UIKit.b(_asst, "saving")
 
@@ -231,6 +242,7 @@ func _build_leaving(root: Control) -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.add_child(center)
 	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 18, 14, "assistant.leaving")
+	FrameArt.dress(card, "window")
 	card.custom_minimum_size = Vector2(560, 0)
 	center.add_child(card)
 	var v := VBoxContainer.new()
@@ -275,7 +287,7 @@ func _build_header(right: HBoxContainer) -> void:
 	var save_txt := "设置已应用"
 	var save_col := UIKit.COL_MUTED
 	if UIKit.b(_asst, "saving"):
-		save_txt = "保存中…"
+		save_txt = ""
 	elif changed:
 		save_txt = "有改动没应用" if UIKit.s(_asst, "feedback") == "" else "没存上"
 		save_col = UIKit.COL_DANGER
@@ -289,7 +301,11 @@ func _build_header(right: HBoxContainer) -> void:
 	var apply := UIKit.btn("应用设置", "assistant.apply", "gold", 14, 44.0)
 	apply.disabled = not changed
 	apply.pressed.connect(_apply)
+	# Wide enough for the ring and what it says.
+	apply.custom_minimum_size = Vector2(104, 44)
 	right.add_child(apply)
+	if _wait("save") != "":
+		LoadingRing.on_button(apply, _wait("save"))
 
 	var running := UIKit.b(_asst, "running")
 	var run := UIKit.btn("■ 停止挂机" if running else "▶ 开始挂机", "assistant.toggle_run", "danger" if running else "jade", 15, 44.0)
@@ -297,6 +313,8 @@ func _build_header(right: HBoxContainer) -> void:
 	run.disabled = not UIKit.b(_asst, "canRun")
 	run.pressed.connect(func() -> void: UIKit.act("assistant_run", "", 0 if running else 1))
 	right.add_child(run)
+	if _wait("run") != "":
+		LoadingRing.on_button(run, _wait("run"), 13)
 
 func _sync_labels() -> void:
 	if _status_lbl != null and is_instance_valid(_status_lbl):
@@ -344,6 +362,9 @@ func _build_rail() -> Control:
 	return rail_sc
 
 func _build_banners(right: VBoxContainer) -> void:
+	if _wait("line") != "":
+		right.add_child(LoadingRing.line(_wait("line"), 13, "assistant.wait"))
+		return
 	if not UIKit.b(_asst, "synchronized"):
 		right.add_child(_banner("正在读取助手设置，稍等一下再改。", "", "", Callable()))
 		return
@@ -574,6 +595,7 @@ func _build_picker(root: Control) -> void:
 	hold.add_theme_constant_override("margin_top", 36)
 	shade.add_child(hold)
 	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 18, 14, "assistant.picker")
+	FrameArt.dress(card, "window")
 	card.custom_minimum_size = Vector2(640, 0)
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	card.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
@@ -657,7 +679,6 @@ func _page_basic(page: VBoxContainer) -> void:
 	_switch_group(page, "顺手帮忙", [
 		["自动组队", "autoTeam", "assistant.basic.team", "basic.team"],
 		["自动修理", "autoRepair", "assistant.basic.repair", "basic.repair"],
-		["自动鉴定", "autoIdentify", "assistant.basic.identify", "basic.identify"],
 		["自动开包", "autoOpenPackage", "assistant.basic.package", "basic.package"],
 		["自动骑坐骑", "autoMount", "assistant.prot_mount", "mount"],
 		["自动喊话", "autoChat", "assistant.opt.chat", "chat.enabled"],
@@ -803,7 +824,7 @@ func _page_guard(page: VBoxContainer) -> void:
 		es.modulate.a = 0.6
 	er.add_child(es)
 	ec.add_child(er)
-	ec.add_child(UIKit.wrap_label("这么久没有移动也没打到东西，就自动用一张随机传送符。会消耗符。", 11, UIKit.COL_MUTED))
+	ec.add_child(UIKit.wrap_label("这么久没有移动也没打到东西，就自动随机传送。先用随机传送卷轴，用不了时用一张随机传送符。", 11, UIKit.COL_MUTED))
 	page.add_child(ec.get_parent())
 
 # ── 技能 ────────────────────────────────────────────────────────────────────
@@ -1256,6 +1277,10 @@ func _page_stats(page: VBoxContainer) -> void:
 	r.add_child(ref)
 	var clr := UIKit.btn("重新算", "assistant.stats_clear", "danger", 13, 42.0)
 	clr.pressed.connect(func() -> void: UIKit.act("assistant_stats", "clear"))
+	clr.custom_minimum_size = Vector2(104, 42)
+	if _wait("stats") != "":
+		clr.disabled = true
+		LoadingRing.on_button(clr, _wait("stats"))
 	r.add_child(clr)
 	page.add_child(card.get_parent())
 	var cols := _row(10)

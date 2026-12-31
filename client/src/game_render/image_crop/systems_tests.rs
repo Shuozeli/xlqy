@@ -84,13 +84,19 @@ fn frame_directories_are_cropped_and_sheets_tiles_and_ui_are_not() {
         "xlqy://static/assets/npcs/sheets/abc.png",
         "xlqy://static/assets/tiles/abc.png",
         "xlqy://static/assets/ui/click-marker/f0.png",
+        "xlqy://static/assets/hd/img/树木/樟树/001_f000.webp",
+        "xlqy://static/assets/hd/skills/abc_f000.webp",
+        "xlqy://static/assets/hd/tiles/abc.webp",
     ];
 
     // Act
     let cropped: Vec<bool> = paths.iter().map(|path| is_cropped_path(path)).collect();
 
     // Assert
-    assert_eq!(cropped, [true, true, true, false, false, false]);
+    assert_eq!(
+        cropped,
+        [true, true, true, false, false, false, true, true, false]
+    );
 }
 
 #[test]

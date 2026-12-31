@@ -1,0 +1,22 @@
+{
+  "format": "xlqy-enhancement-rules",
+  "schema_version": 1,
+  "rules_by_star": [
+    { "star": 0, "success_percent": 90, "failure_regress": 0, "gem_quantity": 1, "gold_factor": 30, "numen_factor": 1 },
+    { "star": 1, "success_percent": 80, "failure_regress": 1, "gem_quantity": 1, "gold_factor": 60, "numen_factor": 2 },
+    { "star": 2, "success_percent": 80, "failure_regress": 2, "gem_quantity": 1, "gold_factor": 90, "numen_factor": 3 },
+    { "star": 3, "success_percent": 70, "failure_regress": 3, "gem_quantity": 1, "gold_factor": 120, "numen_factor": 4 },
+    { "star": 4, "success_percent": 70, "failure_regress": 1, "gem_quantity": 1, "gold_factor": 150, "numen_factor": 5 },
+    { "star": 5, "success_percent": 60, "failure_regress": 2, "gem_quantity": 1, "gold_factor": 180, "numen_factor": 6 },
+    { "star": 6, "success_percent": 60, "failure_regress": 1, "gem_quantity": 2, "gold_factor": 210, "numen_factor": 7 },
+    { "star": 7, "success_percent": 50, "failure_regress": 2, "gem_quantity": 2, "gold_factor": 240, "numen_factor": 8 },
+    { "star": 8, "success_percent": 50, "failure_regress": 1, "gem_quantity": 2, "gold_factor": 240, "numen_factor": 8 },
+    { "star": 9, "success_percent": 40, "failure_regress": 1, "gem_quantity": 2, "gold_factor": 240, "numen_factor": 8 },
+    { "star": 10, "success_percent": 40, "failure_regress": 1, "gem_quantity": 2, "gold_factor": 240, "numen_factor": 8 },
+    { "star": 11, "success_percent": 40, "failure_regress": 1, "gem_quantity": 3, "gold_factor": 240, "numen_factor": 8 },
+    { "star": 12, "success_percent": 40, "failure_regress": 1, "gem_quantity": 4, "gold_factor": 300, "numen_factor": 10 },
+    { "star": 13, "success_percent": 40, "failure_regress": 1, "gem_quantity": 5, "gold_factor": 330, "numen_factor": 11 },
+    { "star": 14, "success_percent": 40, "failure_regress": 1, "gem_quantity": 6, "gold_factor": 360, "numen_factor": 12 },
+    { "star": 15, "success_percent": 40, "failure_regress": 1, "gem_quantity": 7, "gold_factor": 390, "numen_factor": 13 }
+  ]
+}

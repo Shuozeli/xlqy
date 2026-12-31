@@ -7,7 +7,7 @@ import { renderWorld } from './support/world';
 function shopWith(rows: ReadonlyArray<{ name: string; max_quantity: number }>) {
   const shop = freeable({
     title: '藏珍阁',
-    rows: rows.map((row) => freeable({ price: '2元宝', icon_id: '', available: true, ...row })),
+    rows: rows.map((row) => freeable({ price: '2钱', icon_id: '', available: true, ...row })),
   });
   return { play: fakePlay({ shop }) };
 }

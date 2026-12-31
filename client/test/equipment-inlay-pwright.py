@@ -3,7 +3,7 @@
 Player report (0.8.10): the 宝石镶嵌 panel opened from 生活技能 「关不掉」.
 Driven like a player with real pointer clicks on the semantic UI trace:
 
-1. carry the identified 虎影刀 into the 生活技能 box, choose 镶嵌 and press the
+1. carry the 虎影刀 into the 生活技能 box, choose 镶嵌 and press the
    button below: the panel lists the 19 stats;
    a cursor is visible over it (owner report 0.8.11 「看不到鼠标」);
 2. its header × closes it over the open bag and 生活技能 window;
@@ -14,7 +14,7 @@ Driven like a player with real pointer clicks on the semantic UI trace:
 6. reopen: Esc closes it with the other windows;
 7. reopen, drop the link (window.xlqy_disconnect) and reconnect: the panel
    asks again, its 镶嵌 stays usable and × closes it;
-8. swap in the unidentified 金鳞刀 (a 不可镶嵌 refusal: every 镶嵌 disabled):
+8. swap in a 火攻宝石 (a 不可镶嵌 refusal: every 镶嵌 disabled):
    关闭 closes it.
 """
 
@@ -42,7 +42,7 @@ ACCOUNT = "equipment-inlay-account"
 PASSWORD = "dev"
 CHARACTER = "Art宝石镶嵌"
 EQUIPMENT = "虎影刀"
-UNIDENTIFIED = "金鳞刀"
+NOT_GEAR = "火攻宝石"
 LIFE_GEM = "生命宝石"
 INLAY_OPERATION = 12
 # InlayStat wire ids (common.fbs InlayStat, index + 1): Life = 1, FireAttack = 17.
@@ -282,8 +282,8 @@ def run(options, browser: GameBrowser, evidence: dict) -> None:
         link.update(close_by(browser, "inlay.title-close", actions))
     paths["reconnect"] = link
 
-    # 8. The unidentified 金鳞刀: a refusal without rows, then 关闭.
-    swap_box_item(browser, UNIDENTIFIED, actions)
+    # 8. A gem is no gear: a refusal without rows, then 关闭.
+    swap_box_item(browser, NOT_GEAR, actions)
     choose_inlay(browser, actions)
     open_panel(browser, actions, rows=False)
     paths["refusal"] = {"rows": row_interactions(browser)}

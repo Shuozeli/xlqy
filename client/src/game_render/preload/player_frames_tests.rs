@@ -102,7 +102,7 @@ fn plan_never_exceeds_the_retained_frame_bound() {
 fn equipment_change_invalidates_the_planned_appearance() {
     // Arrange
     let mut character = character();
-    let appearance = Appearance::of(&character);
+    let appearance = Appearance::of(&character, ArtSet::Original);
 
     // Act
     if let Some(body) = character.sprite.as_mut() {
@@ -110,5 +110,18 @@ fn equipment_change_invalidates_the_planned_appearance() {
     }
 
     // Assert
-    assert!(!appearance.matches(&character));
+    assert!(!appearance.matches(&character, ArtSet::Original));
+}
+
+#[test]
+fn the_other_picture_set_invalidates_the_planned_appearance() {
+    // Arrange
+    let character = character();
+    let appearance = Appearance::of(&character, ArtSet::Original);
+
+    // Act
+    let same = [ArtSet::Original, ArtSet::Enlarged].map(|art| appearance.matches(&character, art));
+
+    // Assert
+    assert_eq!(same, [true, false]);
 }

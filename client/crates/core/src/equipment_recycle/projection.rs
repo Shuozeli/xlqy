@@ -74,3 +74,17 @@ pub fn view(state: &EquipmentRecycleState) -> Option<EquipmentRecycleView> {
         },
     })
 }
+
+/// What one piece of 法器, 宝器, 仙器 and 神器 gives.
+pub fn class_rewards() -> [&'static str; 4] {
+    [
+        crate::tr!("法器（绿）— 500钱 + 1元神 + 0.1%强化宝石"),
+        crate::tr!("宝器（蓝）— 4千钱 + 10元神 + 0.8%强化宝石"),
+        crate::tr!("仙器（紫）— 1万5千钱 + 35元神 + 6%强化宝石 / 1.5%属性宝石"),
+        crate::tr!("神器（金）— 10万钱 + 150元神 + 25%强化宝石 / 20%属性宝石"),
+    ]
+}
+
+#[cfg(test)]
+#[path = "projection_tests.rs"]
+mod tests;

@@ -55,7 +55,7 @@ pub(crate) fn close_world_windows(
     world: &mut WorldSnapshot,
 ) -> Option<Vec<ServerAction>> {
     let closes = world_windows(world);
-    let inspected = world.inspected_guild.is_some();
+    let inspected = crate::player_sheet::shown_guild(model, world).is_some();
     if model.locked_target_id.is_some() || (closes.is_empty() && !inspected) {
         return None;
     }

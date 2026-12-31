@@ -6,6 +6,8 @@ use crate::ui;
 
 use super::{assets, HudFrame};
 
+mod help_topics;
+
 const ACTION_LABELS: [&str; 10] = [
     "抱拳",
     "跪拜",
@@ -281,9 +283,9 @@ fn draw_help(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, index: u8) {
         );
     }
 
-    // Right memo pane (`GameHelp.cpp:81-142`): the source pane stays empty
-    // until a help.ini topic is chosen. The invented controls memo listed
-    // hotkeys that matched neither the original nor the remake (SYS-04).
+    // Right memo pane (`GameHelp.cpp:81-142`): the source shows a help.ini
+    // topic there. The remake's topics are on the website.
+    help_topics::draw(ui, frame);
 }
 
 fn draw_exit(ui: &mut egui::Ui, frame: &mut HudFrame<'_>) {
@@ -306,13 +308,12 @@ fn draw_exit(ui: &mut egui::Ui, frame: &mut HudFrame<'_>) {
     frame.observe_image("hud.exit", panel_uri, panel_state);
     let rows = [
         ("system", xlqy_core::tr!("系统选项"), ui::ExitChoice::SystemOptions),
-        ("trust", xlqy_core::tr!("离线托管"), ui::ExitChoice::OfflineTrust),
         ("login", xlqy_core::tr!("返回登录"), ui::ExitChoice::ReturnToLogin),
         ("quit", xlqy_core::tr!("退出游戏"), ui::ExitChoice::Quit),
         ("return", xlqy_core::tr!("返回游戏"), ui::ExitChoice::Return),
     ];
     for (index, (id, label, choice)) in rows.into_iter().enumerate() {
-        let button_source = (352.0, 214.0 + index as f32 * 26.0, 98.0, 20.0);
+        let button_source = (352.0, 227.0 + index as f32 * 26.0, 98.0, 20.0);
         let semantic = format!("hud.exit.{id}");
         let button_rect = frame.rect(
             button_source.0,

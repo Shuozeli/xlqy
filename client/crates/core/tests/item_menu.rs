@@ -371,6 +371,150 @@ fn trade_gold_above_the_carried_gold_becomes_all_of_it() {
 }
 
 #[test]
+fn equip_slot_right_click_menu_exposes_unequip_and_repair_and_emits_actions() {
+    use xlqy_core::{build_view, EquipSlot, ItemDef, ItemInstance, ItemKind, WorldSnapshot};
+
+    let mut world = WorldSnapshot::default();
+    world.item_defs = vec![ItemDef {
+        definition_id: "wep/1".into(),
+        name: "幽冥剑".into(),
+        kind: ItemKind::Weapon,
+        equip_slot: 7,
+        ..Default::default()
+    }]
+    .into();
+    world.equip.push(ItemInstance {
+        i: EquipSlot::Weapon.to_idx() as i64,
+        definition_id: "wep/1".into(),
+        name: "幽冥剑".into(),
+        qty: 1,
+        equippable: true,
+        equip_slot: 7,
+        ..Default::default()
+    });
+
+    let mut model = UiModel::default();
+    let occ = xlqy_core::slot_occupant(&world, SlotRef::Equip(EquipSlot::Weapon)).unwrap();
+    reduce(
+        &mut model,
+        UiEvent::OpenItemMenu {
+            slot: SlotRef::Equip(EquipSlot::Weapon),
+            occupant: occ.clone(),
+            anchor_x: 560,
+            anchor_y: 80,
+        },
+    );
+    let view = build_view(&model, &world);
+    let labels: Vec<&str> = view
+        .item_menu
+        .as_ref()
+        .expect("equip item menu")
+        .rows
+        .iter()
+        .map(|r| r.label)
+        .collect();
+    assert_eq!(labels, vec!["卸下", "修理", "展示"]);
+
+    let unequip_actions = reduce(&mut model, UiEvent::ActivateItemMenu(0));
+    assert_eq!(
+        unequip_actions,
+        vec![ServerAction::Act {
+            verb: "unequip".into(),
+            arg: String::new(),
+            idx: EquipSlot::Weapon.to_idx() as u64,
+        }]
+    );
+
+    reduce(
+        &mut model,
+        UiEvent::OpenItemMenu {
+            slot: SlotRef::Equip(EquipSlot::Weapon),
+            occupant: occ,
+            anchor_x: 560,
+            anchor_y: 80,
+        },
+    );
+    let repair_actions = reduce(&mut model, UiEvent::ActivateItemMenu(1));
+    assert!(matches!(
+        repair_actions.as_slice(),
+        [ServerAction::V3(
+            xlqy_core::v3_ui::V3ActionRequest::MaterialRepair(_)
+        )]
+    ));
+}
+
+#[test]
+fn quick_item_return_to_bag_empty_or_occupied_weapon_slot_always_succeeds() {
+    use xlqy_core::{ItemDef, ItemInstance, ItemKind, WorldSnapshot};
+
+    let mut world = WorldSnapshot::default();
+    world.item_defs = vec![
+        ItemDef {
+            definition_id: "wep/1".into(),
+            name: "幽冥剑".into(),
+            kind: ItemKind::Weapon,
+            equip_slot: 7,
+            ..Default::default()
+        },
+        ItemDef {
+            definition_id: "pot/1".into(),
+            name: "血灵丹".into(),
+            kind: ItemKind::Food,
+            ..Default::default()
+        },
+    ]
+    .into();
+    world.bag.push(ItemInstance {
+        i: 0,
+        definition_id: "wep/1".into(),
+        name: "幽冥剑".into(),
+        qty: 1,
+        equippable: true,
+        equip_slot: 7,
+        ..Default::default()
+    });
+    world.quick_items.push(ItemInstance {
+        i: 2,
+        definition_id: "pot/1".into(),
+        name: "血灵丹".into(),
+        qty: 5,
+        usable: true,
+        ..Default::default()
+    });
+
+    // Pick up potion from QuickItem(2), then drop onto Bag(0) holding a Weapon:
+    // reducer redirects to first free bag slot Bag(1) instead of failing with quick-items-only!
+    let mut model = UiModel::default();
+    let quick_occ = xlqy_core::slot_occupant(&world, SlotRef::QuickItem(2));
+    assert!(reduce_with_world(
+        &mut model,
+        UiEvent::SlotClicked {
+            slot: SlotRef::QuickItem(2),
+            occupant: quick_occ,
+        },
+        &world
+    )
+    .is_empty());
+    let bag0_occ = xlqy_core::slot_occupant(&world, SlotRef::Bag(0));
+    let actions = reduce_with_world(
+        &mut model,
+        UiEvent::SlotClicked {
+            slot: SlotRef::Bag(0),
+            occupant: bag0_occ,
+        },
+        &world,
+    );
+    assert_eq!(
+        actions,
+        vec![ServerAction::MoveItem {
+            from: SlotRef::QuickItem(2),
+            to: SlotRef::Bag(1),
+        }]
+    );
+    assert!(model.carried.is_none());
+}
+
+#[test]
 fn item_menu_batch_use_asks_how_many_and_sends_one_command() {
     // Arrange
     let mut model = UiModel::default();
@@ -431,4 +575,66 @@ fn item_menu_batch_use_is_ignored_for_one_item_and_for_equipment() {
         assert!(sent.is_empty());
         assert!(model.modal.is_none());
     }
+}
+
+fn submit(model: &mut UiModel) -> Vec<ServerAction> {
+    let line = model.chat_draft.clone();
+    reduce(model, UiEvent::ChatSubmit(line))
+}
+
+#[test]
+fn show_names_the_item_in_the_line_and_sends_its_place() {
+    // Arrange
+    let mut model = UiModel::default();
+    reduce(&mut model, UiEvent::ChatDraftChanged("出这个".into()));
+    open_menu(&mut model, 3, 1, None);
+
+    // Act
+    reduce(&mut model, UiEvent::ActivateItemMenu(xlqy_core::ITEM_MENU_SHOW));
+    let sent = submit(&mut model);
+
+    // Assert
+    assert!(matches!(
+        sent.as_slice(),
+        [ServerAction::Chat { text, show, .. }] if text == "出这个[测试道具]" && show == "bag:3"
+    ));
+}
+
+#[test]
+fn a_name_taken_out_of_the_line_shows_nothing() {
+    // Arrange
+    let mut model = UiModel::default();
+    open_menu(&mut model, 3, 1, None);
+    reduce(&mut model, UiEvent::ActivateItemMenu(xlqy_core::ITEM_MENU_SHOW));
+    reduce(&mut model, UiEvent::ChatDraftChanged("算了".into()));
+
+    // Act
+    let sent = submit(&mut model);
+
+    // Assert
+    assert!(matches!(
+        sent.as_slice(),
+        [ServerAction::Chat { text, show, .. }] if text == "算了" && show.is_empty()
+    ));
+}
+
+#[test]
+fn a_second_item_takes_the_place_of_the_first_in_the_line() {
+    // Arrange
+    let mut model = UiModel::default();
+    open_menu(&mut model, 3, 1, None);
+    reduce(&mut model, UiEvent::ActivateItemMenu(xlqy_core::ITEM_MENU_SHOW));
+
+    // Act
+    reduce(
+        &mut model,
+        UiEvent::ChatShow { place: "piece:77".into(), name: "青锋剑".into() },
+    );
+    let sent = submit(&mut model);
+
+    // Assert
+    assert!(matches!(
+        sent.as_slice(),
+        [ServerAction::Chat { text, show, .. }] if text == "[青锋剑]" && show == "piece:77"
+    ));
 }

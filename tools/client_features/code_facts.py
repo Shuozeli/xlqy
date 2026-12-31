@@ -20,6 +20,7 @@ from rust_source import (
     Token,
     Variant,
     arms,
+    close_of,
     enums,
     is_ident,
     is_punct,
@@ -33,10 +34,11 @@ from rust_source import (
 CORE = "client/crates/core/src"
 APP = "client/crates/app/src"
 BRIDGE = "client/crates/godot-client/src"
-DISPATCHER = f"{BRIDGE}/mobile_commands_impl.rs"
+DISPATCHER = f"{BRIDGE}/mobile_commands_impl/mod.rs"
 SETTINGS = f"{BRIDGE}/assistant_commands.rs"
 SETTINGS_VERB = "assistant_set"
 SCRIPTS = "mobile/godot/scripts"
+PAGES = "client/crates/godot-client/src/v3_pages"
 EVENT_FILE = f"{CORE}/event.rs"
 COMMAND_FILE = f"{APP}/command/model.rs"
 SESSION_FILE = f"{APP}/session/event.rs"
@@ -209,8 +211,10 @@ def action_commands(root: Path) -> dict[str, set[str]]:
 
 def bridge_verbs(root: Path) -> dict[str, Verb]:
     actions = action_commands(root)
-    files = [root / DISPATCHER] + sorted(p for p in (root / BRIDGE).rglob("*.rs") if p != root / DISPATCHER)
-    if not files[0].is_file():
+    # The dispatcher's own folder comes first: its arms are the ones that count.
+    folder = (root / DISPATCHER).parent
+    files = sorted((root / BRIDGE).rglob("*.rs"), key=lambda path: (folder not in path.parents, path))
+    if not (root / DISPATCHER).is_file():
         raise SourceError(f"{DISPATCHER} is gone: update tools/client_features/code_facts.py")
     verbs: dict[str, Verb] = {}
     for path in files:
@@ -250,6 +254,22 @@ def setting_groups(path: Path) -> frozenset[str]:
     return frozenset(groups)
 
 
+def page_keys(root: Path, scripts: godot_source.Scripts) -> None:
+    """The keys the phone gets from Rust: `key(label, "verb", argument)`.
+    `V3Page.gd` draws each of them as a button."""
+    for path in sorted((root / PAGES).glob("*.rs")):
+        if is_test_file(path.relative_to(root / BRIDGE)):
+            continue
+        tokens = read(path)
+        for i, token in enumerate(tokens):
+            if token.text != "key" or token.kind != "ident" or not is_punct(tokens, i + 1, "("):
+                continue
+            args = split_top(tokens[i + 2 : close_of(tokens, i + 1)], ",")
+            if len(args) == 3 and len(args[1]) == 1 and args[1][0].kind == "str":
+                call = godot_source.Call(path.name, token.line, frozenset(), False)
+                scripts.calls.setdefault(args[1][0].text, []).append(call)
+
+
 def collect(root: Path, choices: set[str]) -> Facts:
     index = EnumIndex([root / CORE, root / APP])
     used: set[str] = set()
@@ -260,4 +280,6 @@ def collect(root: Path, choices: set[str]) -> Facts:
     scripts = sorted((root / SCRIPTS).rglob("*.gd"))
     if not scripts:
         raise SourceError(f"{SCRIPTS} has no .gd files: update tools/client_features/code_facts.py")
-    return Facts(events, session, commands, windows, bridge_verbs(root), godot_source.scan(scripts), used)
+    sent = godot_source.scan(scripts)
+    page_keys(root, sent)
+    return Facts(events, session, commands, windows, bridge_verbs(root), sent, used)

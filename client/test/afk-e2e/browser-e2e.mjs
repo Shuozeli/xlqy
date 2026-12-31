@@ -67,6 +67,10 @@ page.on('console', (message) => {
   }
 });
 page.on('requestfailed', (request) => {
+  // The audio engine cancels a skill sound that is still streaming when its
+  // voice is dropped. A missing or broken sound is an HTTP or another error.
+  if (request.failure()?.errorText === 'net::ERR_ABORTED'
+    && /\.(wav|mp3|ogg)$/i.test(new URL(request.url()).pathname)) return;
   errors.push(`request failed: ${request.method()} ${request.url()}: ${request.failure()?.errorText ?? 'unknown'}`);
 });
 

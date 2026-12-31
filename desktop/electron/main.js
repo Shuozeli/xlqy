@@ -36,7 +36,7 @@
 //   inuse.js.
 "use strict";
 
-const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, net, shell } = require("electron");
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, net, powerMonitor, shell } = require("electron");
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const path = require("node:path");
@@ -45,15 +45,21 @@ const netNode = require("node:net");
 const util = require("node:util");
 const { hasXsfIndex, hasXsmIndex, resolveContent, servedFile } = require("./content");
 const { ContentReader, registerContentReads } = require("./content_bridge");
+const { describeCards, preferFastCard } = require("./graphics_card");
+const { GraphicsRecovery, applyDrawingLevel, argumentsFor, drawingLevel } = require("./graphics_recovery");
 const { holdInUseSlot } = require("./inuse");
 const { InstanceError, claimInstance, fileLocker } = require("./instance");
 const { RotatingLog, logDirectory } = require("./logs");
 const { buildMenuTemplate } = require("./menu");
 const { pageLocale, playMode, systemLocale } = require("./mode");
 const { RemoteAssets, assetSource } = require("./remote_assets");
+const { guideOpener } = require("./guide_page");
 const { installPageHooks, pageQuery } = require("./page_hooks");
-const { GameServer, serverEcho } = require("./server_child");
+const { GameServer, chromiumStarted, serverEcho } = require("./server_child");
 const { holdGameSocket } = require("./socket_gate");
+const { brokenClientFile } = require("./client_files");
+const { HangWatch } = require("./page_hang");
+const { PictureCheck } = require("./picture_check");
 const { ShellReporter, abnormalExit, pageMetas, reportingConfig } = require("./crash_report");
 const { reportWindowHidden } = require("./window_hidden");
 const i18n = require("./i18n");
@@ -70,6 +76,15 @@ function shellLocale() {
     return "zh";
   }
 }
+
+// Laptops with two graphics cards: draw with the fast one (graphics_card.js).
+preferFastCard(app.commandLine, process.platform);
+// Another way to draw, when the usual one failed (graphics_recovery.js). That
+// module limits its own retries; Chromium's limit would refuse WebGL to the
+// page after two crashes, and with it the reload that helps.
+const drawing = drawingLevel(app.commandLine, process.platform);
+applyDrawingLevel(app.commandLine, drawing);
+app.disableDomainBlockingFor3DAPIs();
 
 // 多开: claim an instance slot before anything uses userData (the log below,
 // Chromium's profile). Slot 0 keeps the default userData; slot N > 0 moves
@@ -152,6 +167,7 @@ const reporter = new ShellReporter({
   random: (count) => require("node:crypto").randomBytes(count),
   runtime: { platform: process.platform, electron: process.versions.electron },
 });
+reporter.know({ drawing_level: drawing.name });
 /** Report, waiting at most a few seconds (used right before exiting). */
 function reportBriefly(kind, message, options) {
   return Promise.race([reporter.report(kind, message, options), new Promise((resolve) => setTimeout(resolve, 3000))]);
@@ -227,6 +243,8 @@ function resourcePaths(needContent = true) {
     if (name === "server" && !needContent) continue;
     if (!fs.existsSync(p)) throw new Error(`程序文件缺失（${name}）：${p}`);
   }
+  const broken = brokenClientFile(code.client, fs);
+  if (broken) throw new Error(`游戏文件缺失或损坏：${broken}。请打开启动器，点「验证并修复」。`);
   if (!needContent) return { ...code, content: null, data: null, assets: null };
   const content = resolveContent({ argv: process.argv, env: process.env, cwd: process.cwd(), fallbackRoot });
   console.log(`[shell] content: ${content.root} (${content.source})`);
@@ -364,12 +382,140 @@ function relaunchIn(kind) {
   // win over any XLQY_MODE (see mode.js).
   const args = process.argv.slice(1).filter((arg) => arg !== "--offline" && arg !== "--online");
   args.push(`--${kind}`);
+  relaunchWith(args);
+}
+
+function relaunchWith(args) {
+  leaving = true;
   app.relaunch({ args, execPath: process.execPath });
   app.quit();
 }
 
+/** What the last message says, by what went wrong (graphics_recovery.js). */
+const STOPPED = {
+  graphics: {
+    message: "游戏画面打不开，显卡没有响应。",
+    detail: "已经自动重试过，也换过别的画面方式。请依次试试：\n1. 重启电脑，再打开游戏。\n2. 更新显卡驱动。\n3. 关掉模拟器、录屏和别的游戏。\n还是不行，请把日志发到玩家群：\n${file}",
+  },
+  page: {
+    message: "游戏停下来了，没能自己恢复。",
+    detail: "已经自动重新打开过。请依次试试：\n1. 点「重试」。\n2. 打开启动器，点「验证并修复」。\n3. 重启电脑，再打开游戏。\n还是不行，请把日志发到玩家群：\n${file}",
+  },
+};
+
+/** The last message. True to try again; 「打开日志」 comes back to it. */
+async function askAfterStop(window, cause) {
+  const locale = shellLocale();
+  for (;;) {
+    const { response } = await dialog.showMessageBox(window, {
+      type: "error",
+      title: i18n.t(locale, "仙侣奇缘"),
+      message: i18n.t(locale, STOPPED[cause].message),
+      detail: i18n.tf(locale, STOPPED[cause].detail, [shellLog.file]),
+      buttons: [i18n.t(locale, "重试"), i18n.t(locale, "打开日志"), i18n.t(locale, "退出游戏")],
+      defaultId: 0,
+      cancelId: 2,
+      noLink: true,
+    });
+    if (response !== 1) return response === 0;
+    shell.showItemInFolder(shellLog.file);
+  }
+}
+
+/** Wait on, or open the game again? True for again; `signal` closes it. */
+async function askToReopen(window, message, signal) {
+  // An automated check has nobody to ask.
+  if (process.env.XLQY_HIDE_WINDOW === "1") return false;
+  const locale = shellLocale();
+  const { response } = await dialog.showMessageBox(window, {
+    type: "warning",
+    title: i18n.t(locale, "仙侣奇缘"),
+    message: i18n.t(locale, message),
+    detail: i18n.t(locale, "可以再等一会儿，也可以重新打开。重新打开以后会回到登录界面，记住了登录状态的直接回到游戏里。"),
+    buttons: [i18n.t(locale, "继续等"), i18n.t(locale, "重新打开游戏")],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true,
+    signal,
+  });
+  return response === 1;
+}
+
+/** picture_check.js for the game page in `window`. */
+function pictureCheck(window) {
+  const contents = window.webContents;
+  let locked = false;
+  powerMonitor.on("lock-screen", () => (locked = true));
+  powerMonitor.on("unlock-screen", () => (locked = false));
+  const shown = () => window.isVisible() && !window.isMinimized() && !locked;
+  const check = new PictureCheck({
+    size: () => {
+      if (window.isDestroyed() || !shown()) return null;
+      const [width, height] = window.getContentSize();
+      return { width, height };
+    },
+    look: async (rect) => (await contents.capturePage(rect, { stayHidden: true })).toBitmap(),
+    found: ({ colour, seconds }) => {
+      const line = `the window shows only ${colour} for ${seconds} s`;
+      console.log(`[shell] picture: ${line}`);
+      void reporter.report("picture", line, { level: "warning", extra: { colour, seconds } });
+    },
+    ask: (signal) => askToReopen(window, "游戏画面一直是一片颜色。", signal),
+    reopen: () => {
+      console.log("[shell] picture: the player opens the game again");
+      if (!window.isDestroyed()) contents.reload();
+    },
+  });
+  contents.on("did-finish-load", () => check.page());
+  check.start();
+}
+
+/** page_hang.js for the game page in `window`. */
+function hangWatch(window) {
+  const contents = window.webContents;
+  const watch = new HangWatch({
+    log: (line) => console.log(`[shell] ${line}`),
+    ask: (signal) => askToReopen(window, "游戏没有反应了。", signal),
+    // A page that hangs cannot be loaded again; one whose process ended can,
+    // and that is what the recovery does then.
+    reopen: () => {
+      if (!window.isDestroyed()) contents.forcefullyCrashRenderer();
+    },
+  });
+  contents.on("unresponsive", () => watch.unresponsive());
+  for (const end of ["responsive", "render-process-gone", "destroyed"]) contents.on(end, () => watch.over());
+}
+
+/** graphics_recovery.js for the game page in `window`. */
+function graphicsRecovery(window) {
+  // A step's report goes out before this program ends.
+  let reported = Promise.resolve();
+  const restart = (name) => reported.then(() => relaunchWith(argumentsFor(process.argv.slice(1), name)));
+  return new GraphicsRecovery({
+    level: drawing,
+    log: (line, cause) => {
+      console.log(`[shell] ${line}`);
+      reported = reportBriefly(cause, line, { level: "warning" });
+    },
+    reload: () => {
+      if (!window.isDestroyed()) window.webContents.reload();
+    },
+    restart,
+    giveUp: async (cause) => {
+      if (process.env.XLQY_HIDE_WINDOW === "1") {
+        app.quit();
+        return;
+      }
+      if (await askAfterStop(window, cause)) restart("normal");
+      else app.quit();
+    },
+  });
+}
+
 let server = null;
 let quitting = false;
+// Set once this program is on its way out to start again.
+let leaving = false;
 // Kept open (and so locked) until the process exits.
 let inUse = null;
 
@@ -413,24 +559,27 @@ async function start() {
   // game socket waits for it, socket_gate.js).
   let serverReady = null;
   if (mode.kind === "offline") {
-    // The one offline save, whatever slot this window has.
+    // The one offline save, whatever slot this window has. 3.0 starts anew in
+    // a file of its own; the save of the version before stays as it was.
     const saveDir = process.env.XLQY_SAVE_DIR || path.join(baseUserData, "save");
     fs.mkdirSync(saveDir, { recursive: true, mode: 0o700 });
     port = await freePort();
-    server = startGameServer(paths, port, path.join(saveDir, "save.sqlite3"));
-    server.exited.then((code) => {
-      if (!quitting) {
-        quitting = true;
-        console.log(`[shell] game server exited unexpectedly (${code})`);
-        void reportBriefly("server", `game server exited unexpectedly (${code})`, { level: "fatal" });
-        if (process.env.XLQY_HIDE_WINDOW !== "1") dialog.showErrorBox(
-            i18n.t(shellLocale(), "仙侣奇缘"),
-            i18n.tf(shellLocale(), "游戏服务已退出（${code}）。", [code]),
-          );
-        app.exit(1);
-      }
+    serverReady = chromiumStarted(() => app.getAppMetrics(), process.platform).then(() => {
+      server = startGameServer(paths, port, path.join(saveDir, "save-3.0.sqlite3"));
+      server.exited.then((code) => {
+        if (!quitting) {
+          quitting = true;
+          console.log(`[shell] game server exited unexpectedly (${code})`);
+          void reportBriefly("server", `game server exited unexpectedly (${code})`, { level: "fatal" });
+          if (process.env.XLQY_HIDE_WINDOW !== "1") dialog.showErrorBox(
+              i18n.t(shellLocale(), "仙侣奇缘"),
+              i18n.tf(shellLocale(), "游戏服务已退出（${code}）。", [code]),
+            );
+          app.exit(1);
+        }
+      });
+      return server.waitReady(() => serverAnswers(port));
     });
-    serverReady = server.waitReady(() => serverAnswers(port));
     // Awaited below; a failure there fails startup as before.
     serverReady.catch(() => {});
   }
@@ -475,6 +624,17 @@ async function start() {
   // (仙侣奇缘 · Bevy) would otherwise replace it.
   window.on("page-title-updated", (event) => event.preventDefault());
   console.log(`[shell] window title: ${window.getTitle()}`);
+  // Every graphics card of this computer, in the log a player can send us; the
+  // page adds the one that draws the game (client/web/graphics_card.js).
+  window.webContents.once("did-finish-load", () => {
+    app.getGPUInfo("basic").then(
+      (info) => {
+        console.log(`[shell] graphics cards: ${describeCards(info)}`);
+        reporter.know({ graphics_cards: describeCards(info) });
+      },
+      (error) => console.log(`[shell] graphics cards: unknown (${error.message})`),
+    );
+  });
   const query = new URLSearchParams({
     // Assets come through this shell's /assets/ route: the local content dir,
     // or on demand from --asset-origin (remote_assets.js).
@@ -518,7 +678,8 @@ async function start() {
     query.set("password", process.env.XLQY_TEST_PASSWORD || "test-pass");
     query.set("char", process.env.XLQY_TEST_CHAR);
   }
-  // Keep the window on the game: no navigation away, no popups. The login
+  // Keep the window on the game: no navigation away, no popups; a page of
+  // the website's guide goes to the system's browser (guide_page.js). The login
   // screen's 联网版/单机版 switch navigates to /__shell/mode/<kind>; the shell
   // relaunches itself in that mode (quitting saves and stops a local server).
   window.webContents.on("will-navigate", (event, url) => {
@@ -530,16 +691,34 @@ async function start() {
     }
     if (!url.startsWith(`${ORIGIN}${CLIENT_ROUTE}`)) event.preventDefault();
   });
-  window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
-  installPageHooks(window, { record: (line) => shellLog.write(line), reporter });
+  window.webContents.setWindowOpenHandler(
+    guideOpener({ openExternal: (url) => shell.openExternal(url), log: (line) => console.log(line) }),
+  );
+  installPageHooks(window, { record: (line) => shellLog.write(line), reporter, fault: (word) => inUse.note(word) });
+  // Signing out of Windows or shutting it down ends the game properly too.
+  window.on("session-end", () => inUse.ended());
+  const recovery = graphicsRecovery(window);
+  window.webContents.on("console-message", (event) => recovery.observe(event.message));
+  window.webContents.on("render-process-gone", (_event, details) => {
+    if (!quitting && !leaving && !window.isDestroyed()) recovery.pageGone(details.reason);
+  });
+  hangWatch(window);
+  pictureCheck(window);
   const loaded = window.loadURL(`${ORIGIN}${CLIENT_ROUTE}index.html?${query}`);
   loaded.catch(() => {});
   if (serverReady) await serverReady;
   console.log(`[shell] mode: ${mode.kind === "online" ? `online ${mode.wsUrl}` : "offline (bundled server)"}`);
-  await loaded;
+  // A reload for the graphics card ends the first load early.
+  await loaded.catch((error) => {
+    if (recovery.reloads === 0) throw error;
+  });
 }
 
 app.on("window-all-closed", () => app.quit());
+// A proper end; not a crash, a killed process or a failed start.
+app.on("quit", (_event, code) => {
+  if (code === 0) inUse?.ended();
+});
 app.on("child-process-gone", (_event, details) => {
   console.log(`[shell] ${details.type} process gone: ${details.reason} (exit ${details.exitCode})`);
   if (abnormalExit(details)) {
@@ -569,6 +748,8 @@ app.on("before-quit", (event) => {
   for (const window of BrowserWindow.getAllWindows()) window.destroy();
   server.stop().finally(() => {
     console.log(`[shell] game server stopped (exit ${server.exitStatus})`);
+    // Windows sends no "quit" for app.exit.
+    inUse?.ended();
     // exit, not quit: never re-enter before-quit once the server is handled.
     app.exit(0);
   });
@@ -603,6 +784,7 @@ app.whenReady().then(() => {
   );
   Menu.setApplicationMenu(menu);
   start().catch((error) => {
+    if (leaving) return;
     console.error(`[shell] startup failed: ${error.message}`);
     // Automated checks (hidden window) must not block on a modal dialog.
     if (process.env.XLQY_HIDE_WINDOW !== "1") dialog.showErrorBox(

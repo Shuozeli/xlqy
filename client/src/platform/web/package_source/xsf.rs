@@ -9,6 +9,10 @@
 //! mount, player layers) whose sheets are all converted is rendered from
 //! decoded cells: a dry run of the renderer over the pack headers names the
 //! cells the crops read, and one budget slice decodes them and composes the
+//! frame. A rider whose weapon glows mixes both kinds: the sheets of the
+//! mount, clothes and weapon are converted, the small one of the glow is not and
+//! comes whole from the decoded-sheet cache. The PNG path would decode the
+//! others (up to 6400 x 3840) row by row on the main thread, for every single
 //! frame. A whole converted sheet requested as an image (the enemy/pet
 //! atlases drawn directly on the GPU, the clothes-aura strips) is assembled
 //! cell by cell. Which requests take this path is [`use_xsf`]. Any miss
@@ -17,7 +21,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use crate::package_assets::frames::MAX_CACHED_SHEET_BYTES;
+use crate::package_assets::frames::{DecodedSheet, MAX_CACHED_SHEET_BYTES};
 use crate::package_assets::xsf::{sheet_pack_relative, CellPackage, CellProbe, SheetAssembly, SheetIndex, XsfList, LIST_RELATIVE};
 use crate::package_assets::{relative_path, AssetReference, PackageRequest, MAX_ASSET_BYTES};
 
@@ -97,12 +101,23 @@ async fn sheet(relative: &str) -> Option<(Arc<Vec<u8>>, Arc<SheetIndex>)> {
         Some(bytes) => budget::run(|| SheetIndex::parse(bytes).ok().map(Arc::new)).await,
         None => None,
     };
+    if parsed.is_none() {
+        super::pack_unusable(&path);
+    }
     SHEETS
         .lock()
         .unwrap_or_else(|p| p.into_inner())
         .get_or_insert_with(HashMap::new)
         .insert(relative.to_owned(), parsed.clone());
     Some((bytes?, parsed?))
+}
+
+/// A cell of the converted sheet `relative`, or of the one it shares frames
+/// with, cannot be decoded.
+fn unusable(relative: &str) {
+    if let Some(pack) = sheet_pack_relative(relative) {
+        super::pack_unusable(&pack);
+    }
 }
 
 /// The frame bytes of cell (`column`, `row`) of `index` (whose pack is
@@ -118,15 +133,30 @@ async fn frame_bytes(index: &SheetIndex, bytes: &Arc<Vec<u8>>, column: u32, row:
     }
 }
 
-/// The request rendered from XSF cells, or `None` for the PNG path.
-pub(super) async fn load(request: &PackageRequest<'_>) -> Option<Vec<u8>> {
+/// The request rendered from XSF cells, or `None` for the PNG path. `whole`
+/// gives the decoded sheet of a path that is not converted, `None` when it is
+/// too large to keep.
+pub(super) async fn load(
+    request: &PackageRequest<'_>,
+    whole: impl AsyncFn(&str) -> Option<Arc<DecodedSheet>>,
+) -> Option<Vec<u8>> {
     let list = list()?;
+    let required: Vec<String> =
+        request.required().ok()?.into_iter().map(relative_path).collect::<Result<_, _>>().ok()?;
+    if !required.iter().any(|relative| list.contains(relative)) {
+        return None;
+    }
     let mut sheets = Vec::new();
     let mut packs = HashMap::new();
-    for reference in request.required().ok()? {
-        let relative = relative_path(reference).ok()?;
+    let mut plain = Vec::new();
+    for relative in required {
         if !list.contains(&relative) {
-            return None;
+            if !request.is_generated() {
+                return None;
+            }
+            let decoded = whole(&relative).await?;
+            plain.push((relative, decoded));
+            continue;
         }
         let (bytes, index) = sheet(&relative).await?;
         packs.insert(relative.clone(), bytes);
@@ -138,9 +168,12 @@ pub(super) async fn load(request: &PackageRequest<'_>) -> Option<Vec<u8>> {
         };
         // An actor sheet is as urgent as its actor; another strip (the clothes
         // aura) is an image like any other.
-        let actor_sheet = matches!(request, PackageRequest::File(AssetReference::ActorSheet(..)));
+        let actor_sheet = matches!(
+            request,
+            PackageRequest::File(AssetReference::ActorSheet(..) | AssetReference::EnlargedActorSheet(..))
+        );
         let lane = if actor_sheet { Lane::Frames } else { Lane::Images };
-        return assemble(index, &packs[relative], lane).await;
+        return assemble(relative, index, &packs[relative], lane).await;
     }
     if !use_xsf(&sheets) {
         return None;
@@ -148,6 +181,9 @@ pub(super) async fn load(request: &PackageRequest<'_>) -> Option<Vec<u8>> {
     let mut probe = CellProbe::default();
     for (relative, index) in &sheets {
         probe.insert_sheet(relative.clone(), Arc::clone(index));
+    }
+    for (relative, decoded) in &plain {
+        probe.insert_whole(relative.clone(), Arc::clone(decoded));
     }
     // A dry run over the headers only: microseconds, no budget wait.
     let _ = request.render_image(&probe);
@@ -164,11 +200,17 @@ pub(super) async fn load(request: &PackageRequest<'_>) -> Option<Vec<u8>> {
     budget::run(|| {
         let mut package = CellPackage::default();
         for (relative, index, column, row, bytes) in frames {
-            let rgba = index.decode_cell(&bytes).ok()?;
+            let Ok(rgba) = index.decode_cell(&bytes) else {
+                unusable(&relative);
+                return None;
+            };
             package.insert_cell(relative, column, row, Arc::new(rgba));
         }
         for (relative, index) in sheets {
             package.insert_sheet(relative, index);
+        }
+        for (relative, decoded) in plain {
+            package.insert_whole(relative, decoded);
         }
         request.render_image(&package).ok()
     })
@@ -178,7 +220,7 @@ pub(super) async fn load(request: &PackageRequest<'_>) -> Option<Vec<u8>> {
 /// A whole converted sheet as an in-process raw frame, as many cells per
 /// budget slice as fit in `ASSEMBLE_SLICE_MS`. Within the worker's edge limit
 /// only with `XSF_FOR_EVERY_SHEET`.
-async fn assemble(index: &Arc<SheetIndex>, bytes: &Arc<Vec<u8>>, lane: Lane) -> Option<Vec<u8>> {
+async fn assemble(relative: &str, index: &Arc<SheetIndex>, bytes: &Arc<Vec<u8>>, lane: Lane) -> Option<Vec<u8>> {
     let (width, height) = index.size();
     if !XSF_FOR_EVERY_SHEET && width.max(height) <= MAX_WORKER_EDGE {
         return None;
@@ -198,7 +240,7 @@ async fn assemble(index: &Arc<SheetIndex>, bytes: &Arc<Vec<u8>>, lane: Lane) -> 
         done = budget::run_for(lane, |left_ms| {
             let started = budget::now_ms();
             let slice_ms = left_ms.min(ASSEMBLE_SLICE_MS);
-            while !assembly.step(blob).ok()? {
+            while !assembly.step(blob).inspect_err(|_| unusable(relative)).ok()? {
                 if budget::now_ms() - started >= slice_ms {
                     return Some(false);
                 }

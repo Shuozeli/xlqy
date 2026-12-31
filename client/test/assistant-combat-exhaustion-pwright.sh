@@ -101,7 +101,7 @@ run_id="$(date +%s)-$$-$RANDOM"
 compact_id=${run_id//-/}
 account="ace${compact_id: -9}"
 character="Ace${compact_id: -8}"
-password=play
+password=playpass
 target_name=八卦极冰阵
 skill_id=道家/符术/001
 advance_ms=1000
@@ -121,7 +121,15 @@ click_semantic session.login.account
 type_canvas "$account"
 click_semantic session.login.password
 type_canvas "$password"
-click_semantic session.login.register
+click_semantic session.login.tab.register
+for field in account:"$account" qq:1008611 password:"$password" password2:"$password"; do
+  wait_for "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='session.login.reg.'+'${field%%:*}'&&n.rect)"
+  click_semantic "session.login.reg.${field%%:*}"
+  type_canvas "${field#*:}"
+done
+click_semantic session.login.reg.submit
+wait_for "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='session.login.submit'&&n.rect)"
+click_semantic session.login.submit
 wait_for "JSON.parse(window.xlqy_session_state()).screen === 'CharacterSelect'"
 click_semantic session.character-select.create
 wait_for "JSON.parse(window.xlqy_session_state()).screen === 'CharacterCreate'"

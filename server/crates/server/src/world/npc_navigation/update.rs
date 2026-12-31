@@ -1,5 +1,6 @@
 use super::{NavigationFrame, NpcNavigationRoute, NpcNavigationState};
-use crate::passability::PassabilityMap;
+use crate::passability::{PassabilityMap, SourcePath};
+use crate::world::route_planning::{NextRoute, RouteQuestion};
 use xlqy3_shared::models::{EntityKind, EntityState};
 
 fn approach(value: u16, target: u16, amount: u16) -> u16 {
@@ -11,30 +12,44 @@ fn approach(value: u16, target: u16, amount: u16) -> u16 {
 }
 
 impl NpcNavigationRoute {
-    /// `KmNpc::DoRun`: choose the path and enter Run, without advancing time.
+    /// Whether this actor walks at all.
+    pub(crate) fn walks(actor: &NpcNavigationState) -> bool {
+        matches!(
+            actor.entity_kind,
+            EntityKind::Enemy | EntityKind::Pet | EntityKind::Summon
+        ) && actor.speed > 0
+            && actor.state != EntityState::Dead
+    }
+
+    /// Plan and start in one step, for tests without a world.
+    #[cfg(test)]
     pub(crate) fn start(
         actor: &mut NpcNavigationState,
         map_name: &str,
         destination: (u16, u16),
         passability: &PassabilityMap,
     ) -> Option<Self> {
-        if !matches!(
-            actor.entity_kind,
-            EntityKind::Enemy | EntityKind::Pet | EntityKind::Summon
-        ) || actor.speed == 0
-            || actor.state == EntityState::Dead
-        {
+        if !Self::walks(actor) {
             return None;
         }
-        let path = passability.find_source_path(
-            map_name,
-            actor.x,
-            actor.y,
-            destination.0,
-            destination.1,
-            actor.flying,
-        );
-        let Some(path) = path.filter(|path| !path.waypoints.is_empty()) else {
+        let question = RouteQuestion {
+            map: map_name.into(),
+            from: (actor.x, actor.y),
+            to: destination,
+            over_low: actor.flying,
+        };
+        Self::follow(actor, map_name, destination, question.answer(passability))
+    }
+
+    /// `KmNpc::DoRun` with its path: enter Run, without advancing time.
+    /// Without a way the actor stands.
+    pub(crate) fn follow(
+        actor: &mut NpcNavigationState,
+        map_name: &str,
+        destination: (u16, u16),
+        path: Option<SourcePath>,
+    ) -> Option<Self> {
+        let Some(path) = path else {
             actor.state = EntityState::Stand;
             return None;
         };
@@ -50,6 +65,7 @@ impl NpcNavigationRoute {
             waypoint_index: 0,
             requested_destination: destination,
             pending_destination: None,
+            next_route: None,
             revision: 0,
             expected: *actor,
             terminal: None,
@@ -99,14 +115,24 @@ impl NpcNavigationRoute {
                     return self.stop(actor, NavigationFrame::Blocked);
                 }
             }
-            if let Some(destination) = self.pending_destination.take() {
-                let revision = self.revision.saturating_add(1);
-                let Some(mut replacement) = Self::start(actor, map_name, destination, passability)
-                else {
-                    return self.stop(actor, NavigationFrame::Blocked);
+            if let Some(destination) = self.pending_destination {
+                let question = RouteQuestion {
+                    map: map_name.into(),
+                    from: (actor.x, actor.y),
+                    to: destination,
+                    over_low: actor.flying,
                 };
-                replacement.revision = revision;
-                *self = replacement;
+                // Not ready yet: walk on along the old route, and ask again
+                // from the waypoint after this one.
+                if let Ok(path) = NextRoute::take(&mut self.next_route, &question, passability) {
+                    let revision = self.revision.saturating_add(1);
+                    let Some(mut replacement) = Self::follow(actor, map_name, destination, path)
+                    else {
+                        return self.stop(actor, NavigationFrame::Blocked);
+                    };
+                    replacement.revision = revision;
+                    *self = replacement;
+                }
             }
         }
         let Some(waypoint) = self.waypoints.get(self.waypoint_index).copied() else {
@@ -135,6 +161,18 @@ impl NpcNavigationRoute {
         actor.y = next.1;
         self.expected = *actor;
         NavigationFrame::Moved
+    }
+
+    /// The route wanted from the waypoint this actor walks to, for a
+    /// destination that has changed.
+    pub(super) fn next_question(&self) -> Option<RouteQuestion> {
+        let to = self.pending_destination?;
+        Some(RouteQuestion {
+            map: self.map_name.clone(),
+            from: *self.waypoints.get(self.waypoint_index)?,
+            to,
+            over_low: self.expected.flying,
+        })
     }
 
     fn stop(&mut self, actor: &mut NpcNavigationState, result: NavigationFrame) -> NavigationFrame {

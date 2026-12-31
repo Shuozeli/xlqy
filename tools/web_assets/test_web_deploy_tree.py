@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gzip
 import hashlib
 import re
 import sys
@@ -18,6 +19,7 @@ PAGE = """<!doctype html>
 <html lang="zh">
 <head>
   <meta name="xlqy-asset-base" content="">
+  <link rel="icon" href="data:,">
 <script type="module">
 import init, * as bindings from '/xlqy-bevy-0123456789abcdef.js';
 const wasm = await init({ module_or_path: '/xlqy-bevy-0123456789abcdef_bg.wasm' });
@@ -59,6 +61,42 @@ def small_parts(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(web_deploy_tree, "WASM_PART_BYTES", 16)
 
 
+def app_icon(root: Path) -> Path:
+    folder = root / "icon"
+    folder.mkdir()
+    for name in ("favicon-16", "favicon-32", "favicon-192", "apple-touch-icon"):
+        (folder / f"{name}.png").write_bytes(b"\x89PNG " + name.encode())
+    return folder
+
+
+def test_finish_puts_the_app_icon_next_to_the_page(tmp_path: Path) -> None:
+    # Arrange
+    tree = trunk_tree(tmp_path)
+
+    # Act
+    finish(tree, WS, "https://game.example.test", app_icon=app_icon(tmp_path))
+
+    # Assert
+    html = (tree / "index.html").read_text(encoding="utf-8")
+    named = web_deploy_tree.ICON_LINK.findall(html)
+    assert named == ["favicon-16.png", "favicon-32.png", "favicon-192.png", "apple-touch-icon.png"]
+    assert all((tree / name).read_bytes().startswith(b"\x89PNG") for name in named)
+    assert "data:," not in html
+    verify(tree, WS)
+    (tree / "favicon-16.png").unlink()
+    with pytest.raises(TreeError, match="missing favicon-16.png"):
+        verify(tree, WS)
+
+
+def test_finish_stops_without_the_app_icon_it_was_given(tmp_path: Path) -> None:
+    # Arrange
+    tree = trunk_tree(tmp_path)
+
+    # Act / Assert
+    with pytest.raises(TreeError, match="app_icon/make.py"):
+        finish(tree, WS, "https://game.example.test", app_icon=tmp_path / "none")
+
+
 def test_finish_splits_the_module_and_the_page_joins_it(tmp_path: Path, small_parts: None) -> None:
     # Arrange
     tree = trunk_tree(tmp_path)
@@ -78,6 +116,19 @@ def test_finish_splits_the_module_and_the_page_joins_it(tmp_path: Path, small_pa
     assert f'<meta name="xlqy-ws-url" content="{WS}">' in html
     # The loader starts the parts itself (a preload would be fetched twice).
     assert 'as="fetch" type="application/wasm"' not in html
+
+
+def test_the_page_names_how_many_bytes_travel(tmp_path: Path, small_parts: None) -> None:
+    # Arrange
+    tree = trunk_tree(tmp_path)
+
+    # Act
+    finish(tree, WS, "https://game.example.test")
+
+    # Assert
+    html = (tree / "index.html").read_text(encoding="utf-8")
+    packed = int(re.search(r'<meta name="xlqy-wasm-packed" content="(\d+)">', html).group(1))
+    assert packed == sum(len(gzip.compress(p.read_bytes(), 6)) for p in tree.glob("*.wasm"))
 
 
 def test_the_page_joins_the_parts_through_the_startup_loading_bar(
@@ -450,3 +501,113 @@ def test_reporting_defaults_come_from_the_environment() -> None:
 
     # Assert
     assert reporting == {"dsn": DSN, "environment": "dev", "release": ""}
+
+
+def _write_test_signing_key(root: Path, seed_hex: str) -> Path:
+    key_dir = root / "keys"
+    key_dir.mkdir(parents=True, exist_ok=True)
+    key_dir.chmod(0o700)
+    key_path = key_dir / "release-ed25519.key"
+    key_path.write_text(f"XLQY-DIST-ED25519-SECRET-V1\n{seed_hex}\n", encoding="utf-8")
+    key_path.chmod(0o600)
+    return key_path
+
+
+def test_rfc8032_ed25519_matches_standard_vector_and_rejects_forgery() -> None:
+    # Arrange: RFC 8032 Section 7.1 TEST 1 + TEST 2
+    seed1 = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+    want_pub1 = bytes.fromhex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
+    want_sig1 = bytes.fromhex(
+        "e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155"
+        "5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b"
+    )
+
+    # Act
+    pub1 = web_deploy_tree.ed25519_pubkey(seed1)
+    sig1 = web_deploy_tree.ed25519_sign(seed1, b"")
+
+    # Assert
+    assert pub1 == want_pub1
+    assert sig1 == want_sig1
+    assert web_deploy_tree.ed25519_verify(pub1, b"", sig1)
+    assert not web_deploy_tree.ed25519_verify(pub1, b"x", sig1)
+
+
+def test_finish_indexes_and_ed25519_signs_godot_main_pck(tmp_path: Path, small_parts: None) -> None:
+    # Arrange
+    tree = trunk_tree(tmp_path)
+    pck = b"GDPC\x02\x00\x00\x00xlqy-godot-ui-scripts"
+    (tree / "godot").mkdir(parents=True)
+    (tree / "godot/main.pck").write_bytes(pck)
+    seed_hex = "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb"
+    key_path = _write_test_signing_key(tmp_path, seed_hex)
+    sha256_hex = hashlib.sha256(pck).hexdigest()
+    expected_named = f"godot/main-{sha256_hex[:16]}.pck"
+
+    # Act
+    finish(tree, WS, "https://game.example.test", signing_key=str(key_path))
+    summary = verify(tree, WS)
+
+    # Assert
+    assert summary["files"] == 13
+    assert (tree / expected_named).read_bytes() == pck
+    assert (tree / "godot/main.pck").read_bytes() == pck
+    html = (tree / "index.html").read_text(encoding="utf-8")
+    meta = re.search(r'<meta name="xlqy-godot-pck" content="([^"]*)">', html)
+    assert meta is not None
+    fields = meta.group(1).split()
+    assert fields[:3] == [expected_named, str(len(pck)), sha256_hex]
+    assert len(fields) == 4 and ":" in fields[3]
+    headers_txt = (tree / "_headers").read_text(encoding="utf-8")
+    assert f"/godot/main.pck\n  Cache-Control: {NO_CACHE}" in headers_txt
+    assert f"/godot/main-*\n  Cache-Control: {IMMUTABLE}" in headers_txt
+
+
+@pytest.mark.parametrize(
+    "spoil, message",
+    [
+        (lambda t: next(t.glob("godot/main-*.pck")).write_bytes(b"GDPCtampered"), "size is not|sha256 does not match"),
+        (
+            lambda t: next(t.glob("godot/main-*.pck")).write_bytes(b"GDPC" + b"X" * 25),
+            "sha256 does not match",
+        ),
+        (lambda t: next(t.glob("godot/main-*.pck")).unlink(), "names missing"),
+        (lambda t: (t / "godot/main-0000000000000000.pck").write_bytes(b"GDPCx"), "stale named godot pck"),
+        (
+            lambda t: (t / "index.html").write_text(
+                re.sub(
+                    r"(:[0-9a-f]{126})[0-9a-f]{2}\">",
+                    lambda m: m.group(1) + ("00" if not m.group(0).endswith('00">') else "ff") + '">',
+                    (t / "index.html").read_text(),
+                )
+            ),
+            "invalid Ed25519 signature",
+        ),
+    ],
+)
+def test_verify_rejects_tampered_godot_pck(tmp_path: Path, small_parts: None, spoil, message: str) -> None:
+    # Arrange
+    tree = trunk_tree(tmp_path)
+    pck = b"GDPC\x02\x00\x00\x00xlqy-godot-ui-scripts"
+    (tree / "godot").mkdir(parents=True)
+    (tree / "godot/main.pck").write_bytes(pck)
+    key_path = _write_test_signing_key(
+        tmp_path, "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb"
+    )
+    finish(tree, WS, "https://game.example.test", signing_key=str(key_path))
+    spoil(tree)
+
+    # Act / Assert
+    with pytest.raises(TreeError, match=message):
+        verify(tree, WS)
+
+
+def test_finish_rejects_godot_pck_with_build_machine_path(tmp_path: Path, small_parts: None) -> None:
+    # Arrange
+    tree = trunk_tree(tmp_path)
+    (tree / "godot").mkdir(parents=True)
+    (tree / "godot/main.pck").write_bytes(b"GDPC/Users/dev/godot/scripts/Main.gd")
+
+    # Act / Assert
+    with pytest.raises(TreeError, match="build-machine path"):
+        finish(tree, WS, "https://game.example.test")

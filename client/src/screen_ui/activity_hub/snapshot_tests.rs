@@ -791,6 +791,21 @@ fn review_evidence_live_fx_animations_and_toast_update_pixels_over_time() {
         draw_full_demo_scene(ctx, plane, &model, &world, 1.32, ev, tr);
     });
     assert_ne!(fnv1a64(&fb_b1), fnv1a64(&fb_b2), "Dynamic Island toast must animate");
+
+    if let Ok(dir) = std::env::var("XLQY_PREVIEW_OUT_DIR") {
+        let out = PathBuf::from(dir);
+        save_png(&out.join("preview_activity_hub_daily.png"), &fb_t1);
+        reduce(&mut model, UiEvent::ActivityHub(ActivityHubEvent::SelectTab(ActivityTab::Dungeon)));
+        for _ in 0..2 {
+            let _ = renderer.render_frame(Vec::new(), None, |ctx, plane, ev, tr| {
+                draw_full_demo_scene(ctx, plane, &model, &world, 2.2, ev, tr);
+            });
+        }
+        let (fb_d, _, _) = renderer.render_frame(Vec::new(), None, |ctx, plane, ev, tr| {
+            draw_full_demo_scene(ctx, plane, &model, &world, 2.5, ev, tr);
+        });
+        save_png(&out.join("preview_activity_hub_dungeon.png"), &fb_d);
+    }
 }
 
 /// Deterministic animated demo frame exporter (~68 smooth live-FX frames).

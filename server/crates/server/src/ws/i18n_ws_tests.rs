@@ -83,8 +83,9 @@ async fn refused_jump_text(ws: &mut Ws) -> Result<String> {
         },
     )
     .await?;
-    match receive_until(ws, |m| matches!(m, S2cMsg::Chat { .. })).await? {
-        S2cMsg::Chat { text, .. } => Ok(text),
+    let told = |m: &S2cMsg| matches!(m, S2cMsg::SystemLine { .. });
+    match receive_until(ws, told).await? {
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => Ok(text),
         _ => unreachable!(),
     }
 }
@@ -187,7 +188,7 @@ async fn frames_until_chat(ws: &mut Ws) -> Result<(Vec<Vec<u8>>, String)> {
         loop {
             let bytes = next_frame(ws).await?;
             let chat = match decode_s2c(&bytes) {
-                Ok(S2cMsg::Chat { text, .. }) => Some(text),
+                Ok(S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }) => Some(text),
                 _ => None,
             };
             frames.push(bytes);

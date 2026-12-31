@@ -30,7 +30,9 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::task::{Context, Poll};
 
-use crate::package_assets::build_budget::{FrameBudget, WASM_FRAME_BUDGET_MS};
+use crate::package_assets::build_budget::{
+    FrameBudget, WASM_FRAME_BUDGET_MS, WASM_INITIAL_MAP_BUDGET_MS,
+};
 use crate::package_assets::stream::turns::{Class, Room, Ticket, Turns};
 use crate::package_assets::stream::waiters::WaiterList;
 use crate::package_assets::wants::Wanted;
@@ -134,9 +136,8 @@ pub(super) fn wait_behind(leader: &Arc<str>) {
 
 /// The load being polled produced `bytes` of pixels for the next upload.
 pub(super) fn finished(bytes: usize) {
-    if let Some(url) = current_url() {
-        TURNS.with(|turns| turns.borrow_mut().finished(&url, bytes));
-    }
+    let url = current_url();
+    TURNS.with(|turns| turns.borrow_mut().finished(url.as_deref(), bytes));
 }
 
 /// The URLs on-screen actors want this frame and do not have yet.
@@ -151,7 +152,16 @@ pub(crate) fn set_wanted(wanted: Wanted) {
 /// the first waiting units (and every `yield_frame` caller).
 pub fn begin_frame() {
     frame_clock::begin_frame();
-    BUDGET.with(|budget| budget.borrow_mut().begin_frame());
+    let limit = if crate::runtime::asset_loading::is_viewport_map_ready() {
+        WASM_FRAME_BUDGET_MS
+    } else {
+        WASM_INITIAL_MAP_BUDGET_MS
+    };
+    BUDGET.with(|budget| {
+        let mut budget = budget.borrow_mut();
+        budget.set_limit_ms(limit);
+        budget.begin_frame();
+    });
     TURNS.with(|turns| turns.borrow_mut().begin_frame());
     for _ in 0..WOKEN_PER_FRAME {
         wake_next();

@@ -1,6 +1,10 @@
 use super::MailboxEvent;
 use crate::mailbox::MailboxAction;
+use crate::welfare::WelfareAction;
 use crate::{ServerAction, UiModel, WindowId};
+
+/// The page of the 活动大使 with the input for a 礼包码.
+const GIFT_CODE_PAGE: &str = "gift_code";
 
 /// `window` was just toggled or opened: an open 邮箱 starts with a fresh
 /// status request and no stale result line.
@@ -26,6 +30,10 @@ pub(crate) fn reduce_event(model: &mut UiModel, event: MailboxEvent) -> Vec<Serv
             .then_some(MailboxAction::Claim(id)),
         MailboxEvent::ClaimAll if open => Some(MailboxAction::ClaimAll),
         MailboxEvent::DeleteRead if open => Some(MailboxAction::DeleteRead),
+        MailboxEvent::GiftCode if open => {
+            let page = WelfareAction::OpenAmbassador(GIFT_CODE_PAGE.into());
+            return vec![ServerAction::Welfare(page)];
+        }
         MailboxEvent::Page(page) => {
             state.set_page(page);
             None
@@ -39,7 +47,8 @@ pub(crate) fn reduce_event(model: &mut UiModel, event: MailboxEvent) -> Vec<Serv
         MailboxEvent::Select(_)
         | MailboxEvent::Claim(_)
         | MailboxEvent::ClaimAll
-        | MailboxEvent::DeleteRead => None,
+        | MailboxEvent::DeleteRead
+        | MailboxEvent::GiftCode => None,
     };
     request.map(ServerAction::Mailbox).into_iter().collect()
 }

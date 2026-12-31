@@ -3,18 +3,16 @@ use super::*;
 fn request(map: &mut MapInstance, terrain: &PassabilityMap, target: (u16, u16)) {
     let id = map.npcs[0].id.clone();
     let motion = map.npc_routes.get_mut(&id);
-    if let Some(route) = chase_npc_to_position(
+    let wish = chase_npc_to_position(
         &mut map.npcs[0],
         "测试地图",
         target.0,
         target.1,
-        terrain,
         0,
         0,
         motion,
-    ) {
-        map.install_npc_route(id, route);
-    }
+    );
+    map.want_routes(wish.into_iter().collect(), terrain);
 }
 
 #[test]

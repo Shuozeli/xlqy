@@ -46,7 +46,7 @@ if ! "${pw[@]}" wait-until '(() => { const session=JSON.parse(window.xlqy_sessio
   print -u2 "hotkeys/chat initial game gate failed; see $output_dir/initial-gate-failure.json"
   exit 1
 fi
-"${pw[@]}" wait-until "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='hud.action.status')" --timeout 120000
+"${pw[@]}" wait-until "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='hud.action.skill')" --timeout 120000
 
 # Arrange a deterministic source stance. Persisted accounts may reconnect on a
 # mount after a previous mount-state scenario, and source Z deliberately does
@@ -83,8 +83,8 @@ settle_key_release() {
 }
 
 # Hover is a real CDP pointer event; the assertion reads the renderer trace.
-hover_semantic hud.action.status
-"${pw[@]}" wait-until "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='hud.action.status.tooltip' && JSON.stringify(n.paint).includes('状态[A]'))" --timeout 10000
+hover_semantic hud.action.skill
+"${pw[@]}" wait-until "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='hud.action.skill.tooltip' && JSON.stringify(n.paint).includes('角色[A] 技能[S]'))" --timeout 10000
 "${pw[@]}" screenshot --filename "$output_dir/00-hud-shortcut-tooltip.png"
 
 # Z is a direct source action, never the action popup. Verify it before other

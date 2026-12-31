@@ -25,6 +25,8 @@ BLOCK_SIZE = 0x10000
 EXPECTED_MAPPING = "utf8-ascii-lower-fnv1a32-direct-big-entry-v2"
 EXPECTED_PNG_ENCODER = "Pillow-12.3.0 optimize=true; oxipng-10.2.1 -o 2 --strip safe"
 EXPECTED_ARCHIVE_ORDER = ["item", "item2", "item3", "item4"]
+# Pictures the locked archives lack, found in a newer original client.
+LATER_ORIGINALS = Path(__file__).with_name("item-icon-later-originals.json")
 
 
 def sha256_bytes(raw: bytes) -> str:
@@ -207,6 +209,24 @@ def _unique_rows(
     return result
 
 
+def audit_later_originals(
+    asset_dir: Path,
+    expected_missing: dict[str, str],
+    failures: list[dict[str, str]],
+) -> set[str]:
+    """Check the later pictures that are in the art folder; return their names."""
+    names: set[str] = set()
+    for entry in json.loads(LATER_ORIGINALS.read_text(encoding="utf-8"))["entries"]:
+        visual_id = entry["id"]
+        if expected_missing.get(visual_id) != entry["virtual_path"]:
+            add_failure(failures, "later_original_not_missing", visual_id)
+        png = asset_dir / Path(entry["png"]).name
+        names.add(png.name)
+        if png.is_file() and sha256_file(png) != entry["png_sha256"]:
+            add_failure(failures, "later_original_sha256", visual_id)
+    return names
+
+
 def audit_mapping(
     catalogue: dict[str, Any],
     catalogue_sha256: str,
@@ -368,7 +388,8 @@ def audit_mapping(
         if pixels != locked.get("source_pixel_sha256"):
             add_failure(failures, "png_source_pixels", visual_id)
 
-    actual_pngs = {path.name for path in asset_dir.glob("*.png")}
+    later_pngs = audit_later_originals(asset_dir, expected_missing, failures)
+    actual_pngs = {path.name for path in asset_dir.glob("*.png")} - later_pngs
     if actual_pngs != expected_pngs:
         add_failure(
             failures,

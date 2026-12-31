@@ -39,12 +39,11 @@ under `sources` in the JSON, with their SHA-256 hashes), and writes
 These places reinterpret the generated data. If the compiler is
 ever fixed or rerun, check these first:
 
-- `repair_selected_source_parser_losses` used to add an in-memory
-  `GiveGold(860)` after the `EndIf\t GiveGold(860)` line in `行者之路奖励`.
+- `行者之路奖励` pays 860 money behind an `EndIf` on the same line.
   `KsScript::Parse` parses only the first statement on each physical line
   (KsScript.cpp:290-311 `break`s after the first match), so the original server
-  never ran that trailing call. The repair was removed on 2026-11-14; the
-  function is now a no-op.
+  never ran that call. Since 2026-12-29 it is paid (owner decision;
+  `task_ir/source_line_repairs.rs`), under the ten loop quests of a day.
 - `source_loaded_program` drops every instruction at or after
   `source_vm_first_invalid_line` in a `source-vm-truncated` script. This matches
   `KsScript::Parse` (KsScript.cpp:300-302), which stops building the program at
@@ -62,7 +61,7 @@ The original scripts have many wrong characters (节哀顺便, 界时, 来不急
 reviewed corrections are in `tools/quest_text/corrections.json`, one whole
 original string to one whole corrected string. `apply_corrections.py` in the same
 directory writes them into the generated files under `data/tasks`,
-`data/dialogues`, `data/quests` and `data/i18n`, and refreshes the recorded
+`data/dialogues` and `data/i18n`, and refreshes the recorded
 hashes. This is the one allowed change to `task_ir.json` outside the compiler.
 
 - To fix another line, add it to `corrections.json` and run
@@ -72,3 +71,17 @@ hashes. This is the one allowed change to `task_ir.json` outside the compiler.
   corrected here, only sentences that misspell them.
 - `tools/tests/test_quest_text_corrections.py` fails if a correction is missing
   from the data.
+
+## Reward sentences
+
+The original reward sentences of 89 quest steps named another sum than the
+scripts pay, left something out or said 「若干」. `tools/quest_text/rewards.json`
+holds what is paid; `apply_corrections.py` writes the Chinese and the English
+sentence from it, after the corrections above.
+
+- `tools/quest_text/paid.py` walks every way through the scripts that finish a
+  quest and adds up what they pay. `python3 tools/quest_text/paid.py 千金换蟹`
+  prints it beside the sentence.
+- `tools/tests/test_quest_rewards.py` compares every reward sentence with that,
+  both ways: a number in a sentence must be paid, and what is paid or given must
+  be in the sentence. Festival quests are left out.

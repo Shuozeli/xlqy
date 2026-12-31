@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import re
 import sys
 from collections import OrderedDict
 from pathlib import Path
@@ -42,6 +43,9 @@ MAX_CONTEXT = 3
 # Original GBK byte caps (VM) -> pixel budget at 6 px per byte (song12).
 CHOICE_COLUMN_BYTES = 20
 CHOICE_TITLE_BYTES = 50
+
+V3_TEXT_FIELDS = {"name", "item_name", "label", "description", "condition_text", "tier_label",
+                  "material_tier_label"}
 
 
 class Domain:
@@ -126,8 +130,10 @@ def collect_data(domains: dict[str, Domain]) -> dict[str, int]:
                                          key=f"item:{item['name']}", field="description")
 
     def collect(domain: str, patterns: tuple[str, ...], fields: set[str], kind: str | None = None,
-                key_prefix: str | None = None, max_px: int | None = None):
+                key_prefix: str | None = None, max_px: int | None = None, skip: tuple[str, ...] = ()):
         for path in json_files(*patterns):
+            if path.name in skip:
+                continue
             found: list = []
             walk_fields(read_json(path), fields, found)
             for field, text, _ in found:
@@ -141,14 +147,17 @@ def collect_data(domains: dict[str, Domain]) -> dict[str, int]:
     collect("glossary", ("pets/catalogue.json",), {"name"}, kind="pet")
     collect("glossary", ("maps/**/*.json",), {"name", "map", "label", "area", "map_name"}, kind="map")
     collect("misc", ("maps/**/*.json",), {"failure_message"})
-    task_files = ("tasks/task_presentation.json", "tasks/task_objectives.json", "quests/*.json")
+    task_files = ("tasks/task_presentation.json", "tasks/task_objectives.json")
     collect("glossary", task_files, {"id", "task_id", "title"}, kind="task")
     collect("tasks.text", task_files, {"description", "requirement_text", "reward_text", "task_type",
-                                       "task_text", "raw_text", "raw_type", "chapter", "category"})
+                                       "category"})
+    # The series and chapters of the quest list (主线任务, 第一章, 【结缘篇】).
+    collect("tasks.text", ("tasks/task_presentation.json",), {"value"})
     collect("misc", ("goals/*.json", "dungeons/*.json", "afk/*.json", "social/*.json", "operations/*.json",
                      "gathering/*.json", "items/*.json"),
             {"name", "title", "description", "category", "boss", "monster", "target", "item", "table",
-             "skill_display_name", "label", "columns", "reason"})
+             "skill_display_name", "label", "columns", "letter"}, skip=("extension_items.json",))
+    collect("misc", ("items/extension_items.json",), {"name"})
 
     task_ir = read_json(ROOT / "data/tasks/task_ir.json")
     for which in ("client_scripts", "server_scripts"):
@@ -194,6 +203,21 @@ def collect_data(domains: dict[str, Domain]) -> dict[str, int]:
                 text = option.get("text", "") if isinstance(option, dict) else option
                 domains["dialogue.choices"].add(text, where)
 
+    # The rules of 3.0. Most names in them are items, pets and maps of the
+    # glossary; the others (titles, bosses, attributes) belong here.
+    # `economy_cycle.json` labels are notes for its editors.
+    for path in json_files("v3/*.json"):
+        if path.name == "economy_cycle.json":
+            continue
+        found = []
+        walk_fields(read_json(path), V3_TEXT_FIELDS, found)
+        for field, text, _ in found:
+            if text not in glossary.units:
+                domains["misc"].add(text, rel(path), field=field)
+    # `PROFESSION_NAMES`: names in the ranking, shown like the names above.
+    for profession in ("释家", "儒家", "道家"):
+        domains["misc"].add(profession, "server/crates/shared/src/v3/names.rs")
+
     return extra
 
 
@@ -203,13 +227,18 @@ GENERATED_TABLES = {
 }
 
 
+# Names of original scripts, maps, images and effects: keys, never shown.
+ASSET_PATH = re.compile(r"\.(txt|chr|img|obs|map)$|^(效果|[/\\]\w+|[a-z]+)[/\\]\S*$", re.IGNORECASE)
+
+
 def collect_code(domains: dict[str, Domain]) -> dict[str, int]:
     names = domains["glossary"].sources()
     stats = {"identity": 0, "wrapped": 0}
     groups = (
         ("server.messages", scan_rust(ROOT, ["server/crates/server/src", "server/crates/shared/src"])),
         ("ui.client", scan_rust(ROOT, ["client/src", "client/crates/core/src", "client/crates/app/src",
-                                       "client/crates/wire/src", "client/crates/web-facade/src"])),
+                                       "client/crates/wire/src", "client/crates/web-facade/src"])
+         + [literal for literal in scan_rust(ROOT, ["client/crates/godot-client/src"]) if literal.wrapped]),
         ("ui.web", scan_script(ROOT, ["web-companion/src"], (".ts", ".tsx"))
          + scan_script(ROOT, ["web-companion"], ("index.html",))),
         ("ui.launcher", scan_rust(ROOT, ["launcher/crates"])
@@ -220,8 +249,13 @@ def collect_code(domains: dict[str, Domain]) -> dict[str, int]:
             if literal.path in GENERATED_TABLES:
                 # Compiled translation tables are outputs, not sources.
                 continue
-            if literal.text in names:
+            if ASSET_PATH.search(literal.text):
+                continue
+            label = domain == "ui.web" or (domain == "ui.client" and literal.wrapped)
+            if literal.text in names and not label:
                 # Identity keys (item/NPC/map names): shown through the glossary.
+                # The client and the web companion have no glossary, so a name
+                # among their labels needs its own English like any other label.
                 stats["identity"] += 1
                 continue
             if literal.wrapped:

@@ -13,6 +13,12 @@
 // The descriptor stays open until the process exits; the OS drops the lock
 // even after a crash. A lock held by a waiting launcher (`launch --wait`)
 // makes our open fail; that is fine: the version is marked in use either way.
+//
+// `.inuse-<slot>` also tells the launcher how this window ended: it holds the
+// word "open" while the game runs and nothing after a proper end. Another word
+// (`note`) stays there: the page crashed or could not read a picture pack. The
+// launcher then looks at every byte of its packs before the next start
+// (launcher-core `packs`).
 "use strict";
 
 const path = require("node:path");
@@ -54,12 +60,34 @@ const RETRY_MS = 2000;
 /**
  * Hold `.inuse-<slot>` and, when free, the legacy `.inuse`; locks not taken
  * yet are retried every RETRY_MS (unref'd timer). Returns
- * { files: Map<file, fd|null>, stop() }.
+ * { files: Map<file, fd|null>, note(word), ended(), stop() }.
  */
 function holdInUseSlot(file, slot, fs, platform, { log = () => {}, setInterval: every = setInterval } = {}) {
   const files = new Map();
-  if (!file) return { files, stop() {} };
+  if (!file) return { files, note() {}, ended() {}, stop() {} };
   const slotFile = slotInUseFile(file, slot);
+  let word = "open";
+  const write = (text) => {
+    const fd = files.get(slotFile);
+    if (typeof fd !== "number") return;
+    try {
+      fs.ftruncateSync(fd, 0);
+      fs.writeSync(fd, text, 0);
+    } catch (error) {
+      log(`in-use note not written (${error.code || error.message})`);
+    }
+  };
+  const notes = {
+    note(fault) {
+      if (word !== "open") return;
+      word = fault;
+      log(`the launcher will check the picture packs (${fault})`);
+      write(`${word}\n`);
+    },
+    ended() {
+      if (word === "open") write("");
+    },
+  };
   for (const target of [slotFile, file]) {
     const held = holdInUse(target, fs, platform);
     files.set(target, held.fd);
@@ -69,7 +97,8 @@ function holdInUseSlot(file, slot, fs, platform, { log = () => {}, setInterval: 
     if (legacyBusy) log(`legacy lock held by another window: ${file}`);
     else if (held.message) log(held.message);
   }
-  if (lockFlags(fs.constants, platform) === null) return { files, stop() {} };
+  write(`${word}\n`);
+  if (lockFlags(fs.constants, platform) === null) return { files, ...notes, stop() {} };
   const timer = every(() => {
     for (const [target, fd] of files) {
       if (fd !== null) continue;
@@ -77,11 +106,12 @@ function holdInUseSlot(file, slot, fs, platform, { log = () => {}, setInterval: 
       if (held.fd !== null) {
         files.set(target, held.fd);
         log(held.message);
+        if (target === slotFile) write(`${word}\n`);
       }
     }
   }, RETRY_MS);
   if (timer && typeof timer.unref === "function") timer.unref();
-  return { files, stop: () => clearInterval(timer) };
+  return { files, ...notes, stop: () => clearInterval(timer) };
 }
 
 module.exports = { holdInUse, holdInUseSlot, lockFlags, slotInUseFile, RETRY_MS };

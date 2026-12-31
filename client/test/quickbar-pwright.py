@@ -239,6 +239,9 @@ def main() -> None:
                 "return {session:JSON.parse(window.xlqy_session_state()),"
                 "quick:r.ui_trace.nodes.filter(n=>/^hud\\.quick-item\\.[0-4]$/.test(n.id))"
                 ".map(n=>n.paint),bag:r.inventory_state?.bag,"
+                # A hint card over the slot would take the click.
+                "slot_and_hint:r.ui_trace.nodes.filter(n=>/^hud\\.quick-item\\.[0-4](\\.tooltip)?$/.test(n.id))"
+                ".map(n=>[n.id,n.rect]),"
                 "carried:JSON.parse(window.xlqy_ui_state()).carried,"
                 "last:r.last_action,history:JSON.parse(window.xlqy_action_history(0))};})()"
             )

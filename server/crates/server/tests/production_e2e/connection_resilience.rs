@@ -408,6 +408,7 @@ async fn production_closes_a_connection_that_sends_a_command_out_of_its_phase() 
     let chat = C2sMsg::Chat {
         channel: xlqy3_shared::chat_channel::NEAR,
         to: String::new(),
+        show: String::new(),
         text: "too early".into(),
     };
     client

@@ -18,6 +18,16 @@ use wasm_bindgen::prelude::*;
 let agent = null;
 let canvas = null;
 let queue = [];
+// bevy_egui's own input, which it focuses on phones when a finger is lifted.
+const EGUI_AGENT = 'egui_text_agent';
+let focusCanvas = () => {};
+let touched = false;
+const IDLE_FRAMES = 5;
+let idle = 0;
+function typing() {
+  const active = document.activeElement;
+  return active !== null && (active === agent || active.id === EGUI_AGENT);
+}
 const FORWARDED = ['key', 'code', 'location', 'repeat', 'ctrlKey', 'shiftKey', 'altKey', 'metaKey'];
 function forward(event) {
   if (!canvas) return;
@@ -119,10 +129,23 @@ export function xlqy_ime_install(selector) {
     event.preventDefault();
   });
   document.body.appendChild(agent);
+  // winit focuses the canvas on every press. With the phone's keyboard open
+  // that closes the keyboard under the finger, the page moves, and a tap that
+  // fits into one slow frame ends on another field than it began on: egui
+  // sees no click and the next letters are lost. So a finger leaves the focus
+  // where the text goes; `xlqy_ime_update` moves it once egui closes the field.
+  window.addEventListener('pointerdown', (event) => {
+    touched = event.pointerType === 'touch';
+  }, true);
+  focusCanvas = HTMLElement.prototype.focus.bind(canvas);
+  canvas.focus = (options) => {
+    if (!(touched && typing())) focusCanvas(options);
+  };
   return true;
 }
 export function xlqy_ime_update(open, x, y, width, height) {
   if (!agent) return false;
+  if (open || !typing()) idle = 0;
   if (open) {
     const bounds = canvas.getBoundingClientRect();
     agent.style.left = `${bounds.left + x}px`;
@@ -131,10 +154,16 @@ export function xlqy_ime_update(open, x, y, width, height) {
     agent.style.height = `${Math.max(1, height)}px`;
     agent.style.fontSize = `${Math.max(1, height)}px`;
     if (document.activeElement !== agent) agent.focus({ preventScroll: true });
-  } else if (document.activeElement === agent) {
-    agent.value = '';
-    agent.blur();
-    canvas.focus({ preventScroll: true });
+  } else if (typing()) {
+    // On an iPhone bevy_egui's input takes the focus a moment before egui
+    // opens the field, and only a finger may open the keyboard there: give
+    // the field a few frames before the keyboard is closed again.
+    idle += 1;
+    if (document.activeElement === agent || idle > IDLE_FRAMES) {
+      agent.value = '';
+      document.activeElement.blur();
+      focusCanvas({ preventScroll: true });
+    }
   }
   return document.activeElement === agent;
 }

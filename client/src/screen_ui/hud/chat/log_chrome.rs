@@ -6,7 +6,6 @@ use xlqy_testkit::{UiImageMode, UiNodeKind, UiPaintTrace};
 use crate::ui;
 
 use super::super::{assets, HudFrame};
-use super::log::{source_text_width, LINE_HEIGHT};
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn draw_scrollbar(
@@ -102,24 +101,23 @@ pub(super) fn draw_line_background(
     ui: &egui::Ui,
     frame: &mut HudFrame<'_>,
     model: &ui::UiModel,
-    label: &str,
-    y: f32,
+    source: (f32, f32, f32, f32),
     parent: &str,
 ) {
     if !model.system_options[ui::SystemOption::ChatBackground.index()] {
         return;
     }
-    let width = source_text_width(label).min(480.0);
+    let source = (source.0, source.1 - 1.0, source.2, source.3);
     ui.painter().rect_filled(
-        frame.rect(11.0, y - 1.0, width, LINE_HEIGHT),
+        frame.rect(source.0, source.1, source.2, source.3),
         0.0,
         egui::Color32::from_rgba_unmultiplied(0, 0, 0, 120),
     );
     frame.record(
-        format!("{parent}.line-background.{y}"),
+        format!("{parent}.line-background.{}", source.1),
         parent,
         UiNodeKind::Panel,
-        (11.0, y - 1.0, width, LINE_HEIGHT),
+        source,
         Vec::new(),
         None,
     );

@@ -10,6 +10,11 @@ fn send_to(world: &World, name: &str, message: &S2cMsg) {
     world.mailboxes.messages.post(name, message.clone());
 }
 
+/// A line of the system to one player.
+pub(crate) fn tell(world: &World, name: &str, text: String) {
+    send_to(world, name, &chat_channel::system_text(text));
+}
+
 /// Source `SendTeamMsg` (GameServer GameMain.cpp:10810): CH_TEAM from
 /// 组队消息 to every online member of the roster.
 pub(crate) fn publish_team_notice(world: &World, members: &[String], text: impl Into<String>) {
@@ -28,12 +33,17 @@ pub(crate) fn leave_team_with_notices(
 ) -> Option<(S2cMsg, Vec<String>, bool)> {
     let before = world
         .parties
-        .find_by_member(name)
+        .team_of(name)
         .map(|party| (party.leader().clone(), party.present_ids()));
     let result = world.parties.leave(name)?;
     if let (Some((old_leader, recipients)), false) = (before, result.2) {
         if old_leader == name {
-            if let S2cMsg::TeamUpdate { leader, .. } = &result.0 {
+            // Nobody else may be online; then nobody has the lead yet.
+            let next = match &result.0 {
+                S2cMsg::TeamUpdate { leader, .. } => world.parties.find_by_leader(leader),
+                _ => None,
+            };
+            if let Some(leader) = next.map(crate::party::Party::leader) {
                 publish_team_notice(
                     world,
                     &recipients,
@@ -46,39 +56,13 @@ pub(crate) fn leave_team_with_notices(
     Some(result)
 }
 
-/// A member's link dropped: keep their slot for the team grace. A dropped
-/// leader hands the team to the next present member at once, so the team
-/// reads `LeaveTeam`'s `%s把队长移交给了%s` now, naming that member.
-pub(crate) fn suspend_with_notices(
-    world: &mut World,
-    name: &str,
-    now: std::time::Instant,
-    grace: std::time::Duration,
-) -> Option<(S2cMsg, Vec<String>)> {
-    let led = world
-        .parties
-        .find_by_member(name)
-        .is_some_and(|party| party.leader() == name);
-    let result = world.parties.suspend(name, now, grace)?;
-    if let (true, S2cMsg::TeamUpdate { leader, .. }) = (led, &result.0) {
-        if leader != name {
-            publish_team_notice(
-                world,
-                &result.1,
-                xlqy3_shared::tr!("{}把队长移交给了{}", name, leader),
-            );
-        }
-    }
-    Some(result)
-}
-
-/// A team grace period ran out: the member leaves (`%s离开了队伍`). A
-/// leader's handover was already announced when the link dropped.
-pub(crate) fn announce_expired_absence(world: &World, expired: &crate::party::ExpiredAbsence) {
-    let Some((_, recipients)) = &expired.team else {
+/// The leader stayed away, and somebody who is online leads now.
+pub(crate) fn announce_new_leader(world: &World, went_on: &crate::party::LeadWentOn) {
+    let S2cMsg::TeamUpdate { leader, .. } = &went_on.update else {
         return;
     };
-    publish_team_notice(world, recipients, xlqy3_shared::tr!("{}离开了队伍", expired.name));
+    let text = xlqy3_shared::tr!("队长{}不在线，队长转给了{}", went_on.from, leader);
+    publish_team_notice(world, &went_on.recipients, text);
 }
 
 /// Source `SendGroupMsg` (GameMain.cpp:10184): CH_GROUP from 帮派消息 to
@@ -104,11 +88,15 @@ pub(crate) fn publish_partner_presence(world: &World, player: &PlayerState, onli
     } else {
         xlqy3_shared::tr!("您的情侣『{}』下线了。", player.name)
     };
-    send_to(world, &player.partner, &chat_channel::system_text(text));
+    send_to(world, &player.partner, &chat_channel::social_line(text));
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::team_projection::{
+        member_comes_back, member_goes_offline, member_is_deleted, pass_time_for_teams,
+        team_line as team_line_of,
+    };
     use super::*;
     use std::collections::HashMap;
     use tokio::sync::mpsc;
@@ -146,6 +134,8 @@ mod tests {
             } = message
             {
                 lines.push((channel, from, text));
+            } else if let S2cMsg::SystemLine { text, .. } = message {
+                lines.push((chat_channel::SYSTEM, String::new(), text));
             }
         }
         lines
@@ -199,57 +189,83 @@ mod tests {
     }
 
     #[test]
-    fn a_dropped_leader_hands_over_at_the_drop_naming_the_new_leader() {
+    fn the_team_reads_who_leads_when_the_leader_stays_away() {
         // Arrange
         let mut world = world();
         world.parties.create(&player("队长甲"));
         world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
         let mut follower = connect(&mut world, "队员乙");
-        let now = std::time::Instant::now();
+        member_goes_offline(&mut world, "队长甲");
+        let start = world.simulation_clock.unix_time_ms();
+        let set = |world: &mut World, ms| {
+            world.set_simulation_clock(engine_clock::controlled_clock_start_paused(Some(ms)));
+        };
 
         // Act
-        suspend_with_notices(&mut world, "队长甲", now, crate::party::TEAM_GRACE);
+        set(&mut world, start);
+        pass_time_for_teams(&mut world);
+        let at_once = drain(&mut follower);
+        set(&mut world, start + 60_000);
+        pass_time_for_teams(&mut world);
 
         // Assert
-        assert_eq!(drain(&mut follower), vec![team_line("队长甲把队长移交给了队员乙")]);
+        assert!(at_once.is_empty(), "{at_once:?}");
+        assert_eq!(
+            drain(&mut follower),
+            vec![team_line("队长队长甲不在线，队长转给了队员乙")]
+        );
     }
 
     #[test]
-    fn a_dropped_member_who_does_not_lead_hands_nothing_over() {
+    fn a_leader_whose_team_is_offline_hands_the_lead_to_nobody() {
         // Arrange
         let mut world = world();
         world.parties.create(&player("队长甲"));
         world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
+        world.parties.go_offline("队员乙").unwrap();
         let mut leader = connect(&mut world, "队长甲");
-        let now = std::time::Instant::now();
 
         // Act
-        suspend_with_notices(&mut world, "队员乙", now, crate::party::TEAM_GRACE);
+        leave_team_with_notices(&mut world, "队长甲");
 
         // Assert
-        assert!(drain(&mut leader).is_empty());
+        assert_eq!(drain(&mut leader), vec![team_line("队长甲离开了队伍")]);
     }
 
     #[test]
-    fn grace_expiry_after_a_later_transfer_names_no_handover_the_leader_never_made() {
-        // Arrange: 甲 drops (乙 leads), then 乙 hands the team to 丙.
+    fn the_team_reads_that_a_deleted_character_is_gone() {
+        // Arrange
         let mut world = world();
         world.parties.create(&player("队长甲"));
         world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
-        world.parties.accept_invite("队长甲", &player("队员丙")).unwrap();
-        let mut third = connect(&mut world, "队员丙");
-        let now = std::time::Instant::now();
-        suspend_with_notices(&mut world, "队长甲", now, crate::party::TEAM_GRACE);
-        world.parties.transfer_leader("队员乙", "队员丙").unwrap();
-        drain(&mut third);
+        world.parties.go_offline("队员乙").unwrap();
+        let mut leader = connect(&mut world, "队长甲");
 
         // Act
-        for expired in world.parties.expire_absent(now + crate::party::TEAM_GRACE) {
-            announce_expired_absence(&world, &expired);
-        }
+        member_is_deleted(&mut world, "队员乙");
 
         // Assert
-        assert_eq!(drain(&mut third), vec![team_line("队长甲离开了队伍")]);
+        assert_eq!(drain(&mut leader), vec![team_line("队员乙离开了队伍")]);
+        assert_eq!(world.parties.find_by_member("队长甲").unwrap().everybody().len(), 1);
+    }
+
+    #[test]
+    fn whoever_enters_the_game_reads_that_the_team_is_still_there() {
+        // Arrange
+        let mut world = world();
+        world.parties.create(&player("队长甲"));
+        world.parties.accept_invite("队长甲", &player("队员乙")).unwrap();
+        member_goes_offline(&mut world, "队员乙");
+        member_goes_offline(&mut world, "队长甲");
+
+        // Act
+        member_comes_back(&mut world, &player("队员乙"));
+        let line = team_line_of(&world, "队员乙");
+        let none = team_line_of(&world, "路人");
+
+        // Assert
+        let text = "你还在队伍里，队长是队长甲，现在1人在线，1人离线";
+        assert_eq!((line.as_deref(), none), (Some(text), None));
     }
 
     #[test]

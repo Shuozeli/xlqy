@@ -194,21 +194,6 @@
    "note": "glossary term not used: Fated Destiny"
   },
   {
-   "key": "item:一次飞升丹",
-   "source": "角色等级为60级，使用后可以直接一次飞升，并获得1颗二次飞升丹",
-   "source_sha256": "aeccc085d46c6448e8eb32945ae423c351fd036c2a9eca72e2b4874cdebd2eeb",
-   "target": "At character Lv.60, use to perform 1st Ascension directly and gain 1 2nd Ascension Pill.",
-   "status": "locked",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "qa-warning",
-    "llm-review",
-    "llm-review-fixed"
-   ],
-   "note": "glossary term not used: 1st Ascension Pill, Level"
-  },
-  {
    "key": "item:一篮祭品",
    "source": "完成任务所需要的物品",
    "source_sha256": "81cf0873af666588c09119c199ef7b50fe0e08344039d14ea29694ca26c61bb5",
@@ -778,20 +763,6 @@
     "llm-review-fixed"
    ],
    "note": "glossary term not used: Qixi Top-Up Box; Translated 元神 as Primordial Spirit."
-  },
-  {
-   "key": "item:三次飞升丹",
-   "source": "角色等级为80级，使用后直接三次飞升，并获得1颗四次飞升丹",
-   "source_sha256": "1f1ad6b27329ee07ffa5f798b30a8072337f4c63915fc4639aed9568109ed468",
-   "target": "Requires character level 80. Use to perform 3rd Ascension directly and gain 1 4th Ascension Pill.",
-   "status": "locked",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "qa-warning",
-    "llm-review"
-   ],
-   "note": "glossary term not used: 3rd Ascension Pill"
   },
   {
    "key": "item:三次飞升礼包",
@@ -1404,21 +1375,6 @@
     "llm-review-fixed"
    ],
    "note": "glossary term not used: Single Woman Shoe"
-  },
-  {
-   "key": "item:二次飞升丹",
-   "source": "角色等级为70级，使用后直接二次飞升，并获得1颗三次飞升丹",
-   "source_sha256": "4657aa5ad809c989fc4c3d54c3017fa658b475fad64986b07e7494a30ddc126c",
-   "target": "For Lv. 70 characters. Grants immediate 2nd Ascension upon use and awards 1 3rd Ascension Pill.",
-   "status": "locked",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "qa-warning",
-    "llm-review",
-    "flagged"
-   ],
-   "note": "glossary term not used: 2nd Ascension Pill; Verify '2nd Ascension' phrasing against 'Ascension' glossary term."
   },
   {
    "key": "item:二生石",
@@ -3528,16 +3484,6 @@
     "llm-review"
    ],
    "note": "glossary term not used: Beast Soul Bracer"
-  },
-  {
-   "key": "item:兽魂石",
-   "source": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。只能在游戏中获得。",
-   "source_sha256": "9cc7f8cb68c9ef9d57c8283787db2fdf5a49df5d4fd29a03604e3772ced1cecc",
-   "target": "Beast soul crystals produced in Spirit Beast Valley. Raise active pets' aptitude at the Event Envoy's Spirit Beast Envoy, increasing pet stats with each level. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
   },
   {
    "key": "item:内昭千金方",
@@ -5926,20 +5872,6 @@
    "note": "glossary term not used: Qixi Top-Up Box; Translated 元神 as Primordial Spirit."
   },
   {
-   "key": "item:四次飞升丹",
-   "source": "三飞90级玩家使用后直接四次飞升，并获得100颗强化宝石。",
-   "source_sha256": "209f2dd6ba0c069af14413dce681d4f739c95e930f11373fbb28870f98f0baae",
-   "target": "3rd Ascension Lv. 90 players who use this advance directly to 4th Ascension and receive 100 Enhance Gems.",
-   "status": "machine",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "qa-warning",
-    "llm-review"
-   ],
-   "note": "glossary term not used: 4th Ascension Pill"
-  },
-  {
    "key": "item:四次飞升礼包",
    "source": "四次飞升系统赠送的礼物",
    "source_sha256": "6195c0e2339f561d364ccf600f43dc557d513249289827be22ad8df2b97af240",
@@ -6929,16 +6861,6 @@
     "llm-review-fixed"
    ],
    "note": "glossary term not used: Fated Destiny"
-  },
-  {
-   "key": "item:坐骑灵羽",
-   "source": "御风台产出的灵禽之羽。用于坐骑升阶（活动大使灵兽使者处），以及在欧冶子处把坐骑从60级升级到90级。只能在游戏中获得。",
-   "source_sha256": "f35ee89ca446a48066ef5d8f16f6e5291e7f6b1fbf35f48bcd33945ebb9d5c2b",
-   "target": "Spirit fowl feathers produced at Wind Terrace. Used to rank up mounts at the Event Envoy's Spirit Beast Envoy, and to upgrade mounts from level 60 to level 90 at Ou Yezi. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
   },
   {
    "key": "item:坐骑炼神符",
@@ -10353,16 +10275,6 @@
    "note": "glossary term not used: Single Woman Shoe"
   },
   {
-   "key": "item:强化保护",
-   "source": "赛季奖励。放在物品栏里，强化失败时自动消耗一个，本次强化不掉星。只能在游戏中获得。",
-   "source_sha256": "42888ae512727e5c7db76789685f0479bef5a5aa0a585ac9eeb8e2cd255ab991",
-   "target": "Season reward. Placed in inventory, one is automatically consumed on an enhancement failure so the enhancement does not lose a star. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "item:强化宝石",
    "source": "强化装备所必须的强化材料",
    "source_sha256": "e76811157d059cca1ffb58a8e9c8702a6c08978b8a51fb03792aa9b7a143839b",
@@ -11756,20 +11668,6 @@
     "llm-review"
    ],
    "note": "glossary term not used: Novice Card Pack"
-  },
-  {
-   "key": "item:新手大礼包",
-   "source": "右键点击使用，获得全套50级仙器装备、本门派60级满阶神器坐骑、雪刃虎、一次飞升丹（依次可得二至四次飞升丹）、传送卷轴和3颗经验丹。",
-   "source_sha256": "c878341248f46b170160a174e8325c1533d4f60a4b13dcf3dcc8561527d36a6f",
-   "target": "Right-click to open: a full set of Lv.50 Immortal equipment, your sect's fully maxed Lv.60 Artifact mount, a Snowblade Tiger, a 1st Ascension Pill (each pill grants the next, up to the 4th), teleport scrolls and 3 Experience Pills.",
-   "status": "locked",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "qa-warning",
-    "llm-review"
-   ],
-   "note": "glossary term not used: Pet Grand Pack"
   },
   {
    "key": "item:新春礼盒",
@@ -14377,19 +14275,6 @@
    "checks": []
   },
   {
-   "key": "item:洗练石",
-   "source": "欧冶子洗练装备所用的灵石。仙器有两条洗练属性，神器有三条；每次洗练消耗一个，锁定一条属性多消耗一个。只能在游戏中获得。",
-   "source_sha256": "025f9cb4a2d165bd05747fd774fb64b45b5cca484a38be13b3604f015a2013c5",
-   "target": "Spirit stones used by Ou Yezi to reroll equipment. Immortal Gear has two reroll stats, and Divine Gear has three; each reroll consumes one, and locking a stat consumes one extra. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review",
-    "llm-review-fixed"
-   ]
-  },
-  {
    "key": "item:洛羽仙芝",
    "source": "珍贵的药物材料（任务物品）",
    "source_sha256": "1dfbd947590aa0b889b90dbc053c919bc151eb3bec25c3e979e0c513660e16fc",
@@ -15687,16 +15572,6 @@
     "llm-review-fixed"
    ],
    "note": "glossary term not used: Glow Rainbow Pearl"
-  },
-  {
-   "key": "item:灵泉露",
-   "source": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。只能在游戏中获得。",
-   "source_sha256": "f65705f9ff93caa03dfdd5d9f18bdf909ec0216e77763c8cbc14ff46183d28bd",
-   "target": "Spirit spring essence produced in Spirit Beast Valley. Can be exchanged for a 7-day spirit spring for an active pet at the Event Envoy's Spirit Beast Envoy in Hangzhou City; while the spirit spring is active, the pet restores 500 HP every 5 seconds. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
   },
   {
    "key": "item:灵犀道冠",
@@ -21084,20 +20959,6 @@
     "llm-review-fixed"
    ],
    "note": "glossary term not used: Flax"
-  },
-  {
-   "key": "item:经验丹",
-   "source": "右键使用后增加20亿经验；已达当前等级上限时无法使用。",
-   "source_sha256": "321e11b75c356b12fa42a3984ca9eab3280619db18f7cf6d9ff35e0a03b9ac29",
-   "target": "Right-click to gain 2,000,000,000 EXP; cannot be used at your current level cap.",
-   "status": "machine",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "qa-warning",
-    "llm-review"
-   ],
-   "note": "glossary term not used: Experience Pill"
   },
   {
    "key": "item:经验果",
@@ -30425,6 +30286,501 @@
     "llm-review-fixed"
    ],
    "note": "glossary term not used: Single Woman Shoe"
+  },
+  {
+   "key": "item:一次飞升丹",
+   "source": "角色等级为60级，使用后可以直接一次飞升,并获得1颗经验丹",
+   "source_sha256": "fd89569df227365e6c391221654ed60fcb1fbc8eaea036b19eb250e761a6059f",
+   "target": "For level 60 characters: completes the First Ascension at once and gives 1 Experience Pill.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:一级矿藏",
+   "source": "华东生活采集产出的初阶灵矿，用于24小时「破军（攻/暴）」限时附魔与日常交付，可0%税摆摊自由交易。",
+   "source_sha256": "6877030f12194327a5d834eace3b1748997870bb88f43d1d977c6ab98a964dbf",
+   "target": "Simple spirit ore gathered in East China. For the 24-hour enchantment Vanguard (Attack/Crit) and for daily hand-ins. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:三次飞升丹",
+   "source": "角色等级为80级，使用后直接三次飞升",
+   "source_sha256": "60c12bd85b5d70113be8b423153cf58ba479e8890ee85f0155f61ae3df11ffd0",
+   "target": "For level 80 characters: completes the Third Ascension at once.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:三级灵石",
+   "source": "华东高阶矿脉采集的灵石原晶，用于24小时「五行专精」限时附魔，可0%税摆摊自由交易。",
+   "source_sha256": "4ee8ce7c2b4a2f694e6e660d4d0006ebcf806acbf0b46e8134396a72835bae7a",
+   "target": "Raw spirit crystal from the rich veins of East China. For the 24-hour enchantment Five Elements. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:二次飞升丹",
+   "source": "角色等级为70级，使用后直接二次飞升,并获得2颗经验丹",
+   "source_sha256": "b2ba79b7d9788d025561f94af47411777c8602dd2fd4f0fa8d0153d46a2bc473",
+   "target": "For level 70 characters: completes the Second Ascension at once and gives 2 Experience Pills.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:五行精华",
+   "source": "凝聚金木水火土灵气的精华宝珠，用于24小时「五行专精」限时附魔，可0%税摆摊自由交易。",
+   "source_sha256": "f705ee59d706fa1c74e055c7e4613b9273bdd2570ac316c57e43ede66fdb6102",
+   "target": "A pearl of metal, wood, water, fire and earth aura. For the 24-hour enchantment Five Elements. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:仙玉修器包",
+   "source": "T4 仙器专用精工修器包（纯玩家制作，藏珍阁不卖）。修理时，耐久剩一半以下的仙器会先用它，不花钱修满，可 0% 税摆摊交易。",
+   "source_sha256": "bafc8d285731b55c78bf205975d17da89554875115da8c6a74a80c217eaeba30",
+   "target": "T4 repair kit for Immortal Gear, made only by players (not sold in the Treasure Pavilion). While repairing, a matching item at half durability or less uses this first and is fully repaired for no coins. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:仙阶灵砂",
+   "source": "灵气滤鼎提纯 T4→T5 材料时必出的珍稀副产物，用于合成「仙玉修器包」，也可以凝炼成神阶灵砂。",
+   "source_sha256": "cb6056ab053a1fddfe0534e5663df964ffb9079a07f9cfd9e80fa59670c88d18",
+   "target": "A spirit by-product that always comes out when the Spirit Cauldron refines T4 to T5 materials. Used to make an Immortal Jade Repair Kit, or condensed into Divine Spirit Sand.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:体力宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加体力上限（+50/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "43ef232c2c501ad89c96e78db77d0f284da34d6e5e57c91391f6253c6270ccc3",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent max Stamina (+50 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:体质宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加体质（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "92df254a0d5b5b3590c5305546b139bbc2fcbcbf38d731fbae33a86fe6e40807",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Constitution (+3 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:免死丹",
+   "source": "XLQY 3.0 顶级保命丹药（售价500万钱）。服用后获得24小时免死护体效果（有效期内抵御怪物致死且不掉装备耐久；华中手打区不生效；已有免死效果时不可重复服用）。",
+   "source_sha256": "e8018a819ce67124b715ed56ef13bc0be27ace613a4a872261422f5dbc2f6b4d",
+   "target": "The best life-saving pill of XLQY 3.0 (5,000,000 coins). For 24 hours monsters cannot kill you and you lose no durability by dying. Does not work in the manual areas of Central China. Cannot be taken again while it lasts.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:兽魂石",
+   "source": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。",
+   "source_sha256": "83434721e1f1c897a3267a45c1f6b27b1628f523d35b6681fa9be03db8521c11",
+   "target": "Beast soul crystals from Spirit Beast Valley. The Spirit Beast Envoy at the Event Envoy uses them to raise the aptitude of your active pet; each level improves the pet's stats.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:冰攻宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加冰系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "a5ee5003ffde6cef0a0857f0c6ca38ada0e017497dc3fe8f6c22eebe7db423e0",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent ice attack (+8 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:冰防宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加冰系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "a54c495cef92eee08b420735e439c3f2e237e24c891ca72616fee888294ad1d3",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent ice defense (+8 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:凡阶灵砂",
+   "source": "灵气滤鼎提纯 T1→T2 材料时必出的灵气副产物，用于合成「粗石修器包」，也可以凝炼成灵阶灵砂。",
+   "source_sha256": "b363bf74d3973d48dc41c43d13017eca224c03f8a919ef6c360dd7dc64602186",
+   "target": "A spirit by-product that always comes out when the Spirit Cauldron refines T1 to T2 materials. Used to make a Rough Stone Repair Kit, or condensed into Magic Spirit Sand.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:力量宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加力量（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "8f55646a8451edc84645ff3559a5984f022c7ddccfd8a08e257c56b191ff1579",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Strength (+3 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:升级宝石",
+   "source": "（已退役）XLQY 3.0 已关闭装备升品；日常、周常与通天塔改发精致升级宝石。",
+   "source_sha256": "689181e24b5fdd66bee86ce75065263b9de5b7651390fedc3653cacecf4099be",
+   "target": "(Retired) XLQY 3.0 has no gear quality upgrades. Dailies, weeklies and the Sky Tower give Exquisite Lv Gems instead.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:单宠灵泉露",
+   "source": "XLQY 3.0 单宠绑定灵泉精华。使用后为指定宠物增加24小时灵泉状态，宠物交易时随宠物一并转移。",
+   "source_sha256": "7f6422d7cff80780f9b013f47c515ab656a6d72e63c22c1c0fdad07a13299c30",
+   "target": "XLQY 3.0 spring essence bound to one pet. Gives the chosen pet 24 hours of Spirit Spring, which goes with the pet when it is traded.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:厚甲片",
+   "source": "华东挂机区妖兽脱落的坚硬甲壳，用于24小时「固元（气血）」限时附魔，可0%税摆摊自由交易。",
+   "source_sha256": "6fa2ca7c59a99ec8da4240b73431ed0d76f17e5bea1c04bef2fd41cb665d10b6",
+   "target": "A hard shell shed by demon beasts of East China. For the 24-hour enchantment Vigor (Life). Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:吸体宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取体力（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "d7819272b1e1621b4caaa97f2bec6d36cc0d6f4090342d6470984c24e843fed4",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Stamina leech (+1 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:吸蓝宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取法力（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "bd09d6b6b1e5797c138b9bb669fb8294287cb43729b271577ace504700552ac9",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Mana leech (+1 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:吸血宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加摄取生命（+1/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "01b7f47620e1b897cc0486f3b9a678ba94f138aaea276fa0d60e55f1f04c921e",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Life leech (+1 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:四次飞升丹",
+   "source": "三飞90级玩家使用后直接四次飞升，并获得30颗强化宝石。",
+   "source_sha256": "2b7c8bee8295fa46f35dc8e45e1070d86314f6e1636aaba216627b33d5a5acf3",
+   "target": "For level 90 characters after the Third Ascension: completes the Fourth Ascension at once and gives 30 Enhance Gems.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:回体宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复体力（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "b1311b5326fb11f0dbea850fa4a182b66b32d954115eecdaa72db970bd905cca",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Stamina regeneration (+3 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:回蓝宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复法力（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "a708162dfe0fdd9ee1d18e5d291c2cf5b2d2b1fc1514ca6b1ddd4886bfb91fba",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Mana regeneration (+3 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:回血宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加回复生命（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "8d5a44b0c6e42a6b24671a8f4b7bced94012f5a677724a91a0741846a25e7100",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Life regeneration (+3 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:坐骑灵羽",
+   "source": "御风台产出的灵禽之羽。用于坐骑升阶（活动大使灵兽使者处），以及在欧冶子处把坐骑从60级升级到90级。",
+   "source_sha256": "7eaf3716f73e52f38c3a24c688223342fcbea346c9baa48065d56d628c8423b6",
+   "target": "Spirit bird feathers from Wind Terrace. Used to rank up mounts at the Spirit Beast Envoy (Event Envoy) and to upgrade mounts from level 60 to 90 at Ou Yezi.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:妖骨",
+   "source": "华东挂机区妖兽掉落的灵骨，用于24小时「破军（攻/暴）」限时附魔与日常交付，可0%税摆摊自由交易。",
+   "source_sha256": "80130cb70dc09d6001f8c4c568aea37a190490eccc40088239ed05109088251c",
+   "target": "Spirit bone dropped by demon beasts of East China. For the 24-hour enchantment Vanguard (Attack/Crit) and for daily hand-ins. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:宝阶灵砂",
+   "source": "灵气滤鼎提纯 T3→T4 材料时必出的灵气副产物，用于合成「钨金修器包」，也可以凝炼成仙阶灵砂。",
+   "source_sha256": "784d0ec6d27419382f661dd1754b4e792f9d96b5299f632037a22d8a40ea1479",
+   "target": "A spirit by-product that always comes out when the Spirit Cauldron refines T3 to T4 materials. Used to make a Tungsten Repair Kit, or condensed into Immortal Spirit Sand.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:强化保护",
+   "source": "赛季奖励。放在物品栏里，强化失败时自动消耗一个，本次强化不掉星。",
+   "source_sha256": "e1be4182858ab64861aecb06e25686750f2d26908bd2780a2b1d833e52ae2a8b",
+   "target": "Season reward. While it is in your bag, a failed enhancement uses one and loses no star.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:敏捷宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加敏捷（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "d3949559340db299edf6310a5c1452b1d4e34ccacd532507258590b08bd27cc1",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Agility (+3 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:新手大礼包",
+   "source": "右键点击使用，可开出丰厚的奖品。",
+   "source_sha256": "b4466971249d45ef0a7878d9c23744c88b51231cd967a8a0a018d93526d73a80",
+   "target": "Right-click to open it and get generous prizes.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:法力宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加法力上限（+50/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "3d9e2fc2008bb333ffe663735b8fba04a52c54d5e2e2d52cb476c8ab0d99433e",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent max Mana (+50 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:洗练石",
+   "source": "（已退役）XLQY 3.0 已移除永久洗练词条，装备词条改为掉落天生随机。",
+   "source_sha256": "af6ccec67e0fe3048c1a00ba147e9d472af59fc6673816f618a853a64f4d77a8",
+   "target": "(Retired) XLQY 3.0 has no permanent rerolls. Gear gets random attributes when it drops.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:滤鼎催化液",
+   "source": "藏珍阁（纯钱）供应的「灵气滤鼎」提纯催化剂，用于将低阶矿石、药草与剥取材料即时过滤提纯为高阶精材并析出灵砂。",
+   "source_sha256": "5ee6805f05d9eee4c22a7a73f9d56040d4c7b4b2b3f7bc229738f5c4ebba6ecf",
+   "target": "Catalyst for the Spirit Cauldron, sold in the Treasure Pavilion for coins. Instantly refines low ores, herbs and skins into better materials and yields Spirit Sand.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:火攻宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加火系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "e56bf87a2754f19ca4fc34264918003d5ea6f717f69805173c0fb0656fc29901",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent fire attack (+8 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:火防宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加火系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "fc34f0554c6324e8fe16ad8e196e7bc9368543e321f3ba90973a9ce8ea6a4158",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent fire defense (+8 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:灵泉露",
+   "source": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。",
+   "source_sha256": "531623ba81232648a121eacba8d705bf8ce0ff7b21408ba5ecc2269cc236f018",
+   "target": "Spring essence from Spirit Beast Valley. Trade it at the Spirit Beast Envoy (Event Envoy, Hangzhou) for 7 days of Spirit Spring for your active pet, which then regains 500 Life every 5 seconds.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:灵羽",
+   "source": "轻盈疾风的灵禽之羽，用于24小时「疾风（速/减伤）」限时附魔，可0%税摆摊自由交易。",
+   "source_sha256": "0767a36634a506fc322602ed7ce129b299ab7c1592540da33e2302e7d663be44",
+   "target": "Feather of a swift spirit bird. For the 24-hour enchantment Gale (Speed/Guard). Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:灵阶灵砂",
+   "source": "灵气滤鼎提纯 T2→T3 材料时必出的灵气副产物，用于合成「玄铁修器包」，也可以凝炼成宝阶灵砂。",
+   "source_sha256": "7fe45d1c70107a406b7569e9372fc520a2dcaa086dc0979ea0db7fb6dcdccb2b",
+   "target": "A spirit by-product that always comes out when the Spirit Cauldron refines T2 to T3 materials. Used to make a Dark Iron Repair Kit, or condensed into Treasure Spirit Sand.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:炼丹真火",
+   "source": "藏珍阁（纯钱）供应的丹炉真火底材，用于玩家合成中高阶增益丹药、战力翻倍丹与免死丹。",
+   "source_sha256": "4ad13ae0c7c8be3746d5ae6cebee537d6e4dd1ca837a2162d553b6aadc6bf14a",
+   "target": "Fire for the alchemy furnace, sold in the Treasure Pavilion for coins. Players need it to make stronger buff pills, power-doubling pills and Death Ward Pills.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:玄铁修器包",
+   "source": "T2 法器专用精工修器包（纯玩家制作，藏珍阁不卖）。修理时，耐久剩一半以下的法器会先用它，不花钱修满，可 0% 税摆摊交易。",
+   "source_sha256": "ab41e97cfdec5454e175f90fc108f84bf190898e659fd308cee68012de4e34ae",
+   "target": "T2 repair kit for Magic Gear, made only by players (not sold in the Treasure Pavilion). While repairing, a matching item at half durability or less uses this first and is fully repaired for no coins. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:生命宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加生命上限（+100/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "507c1ceebf47fcdc377ce8496b669b1c817f7d0332093a34d01c457f1d189975",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent max Life (+100 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:电攻宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加电系攻击（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "a9130c703605a5da3a5a28aad22e8ef34e9195f5819cf5e24d9a512e14d9f7b6",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent lightning attack (+8 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:电防宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加电系防御（+8/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "00d0df8c2c43b2899ab33a2a6b39ec61020410b484ea8614cf0069f74642ae5e",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent lightning defense (+8 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:神兵灵匣",
+   "source": "封印着随机天生词条装备的古铜灵匣，开启后收入无限装备背包。",
+   "source_sha256": "4bff357809c37ba8f2af03324956c106f897afd11c74d7fe53d74f37e23a0dab",
+   "target": "A bronze casket with a piece of gear that has random attributes. It goes into the unlimited gear bag when you open it.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:神阶灵砂",
+   "source": "顶级神材过滤暴击或高阶提纯析出的补天灵砂，用于合成「补天修器包」。",
+   "source_sha256": "b0ea6866ae6117de34403a98664339b7bd6a027c97a8c8cba3957ebcb2feac16",
+   "target": "Sky-mending sand from a critical refinement of the best divine materials. Used to make a Sky-Mending Repair Kit.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:秘境卷轴",
+   "source": "XLQY 3.0 永久秘境传送卷轴。可选择进入七星洞二层、花雨洞二层、试炼幻境、灵兽谷、御风台、通天塔，每次进入需支付对应钱。",
+   "source_sha256": "44d7ea34d9a926a2e4e11a340c46db251056bf0ed08e196eb88e92455c766151",
+   "target": "Permanent scroll of XLQY 3.0 to the secret realms: Seven Star Cave 2F, Flower Rain Cave 2F, Trial Illusion, Spirit Beast Valley, Wind Terrace and the Sky Tower. Each entry costs coins.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:粗石修器包",
+   "source": "T1 凡器专用精工修器包（纯玩家制作，藏珍阁不卖）。修理时，耐久剩一半以下的凡器会先用它，不花钱修满，可 0% 税摆摊交易。",
+   "source_sha256": "425c41334a2e4c794a190d8b4cd2428e9355c0678a366308d65636117d74deed",
+   "target": "T1 repair kit for Mortal Gear, made only by players (not sold in the Treasure Pavilion). While repairing, a matching item at half durability or less uses this first and is fully repaired for no coins. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:精神宝石",
+   "source": "单属性镶嵌宝石。可在生活技能栏「镶嵌」中为装备或坐骑永久叠加精神（+3/层），无孔位上限，同属性叠加消耗按指数递增。",
+   "source_sha256": "f1b17488bcda13fd5c66fa1bff833fcb416325c5badf824bf85617c016c0b780",
+   "target": "Gem for one attribute. Socket it under Life Skills > Socket to give gear or a mount permanent Spirit (+3 per layer). No slot limit; each further layer of the same attribute costs exponentially more.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:经验丹",
+   "source": "右键使用后增加100万经验。",
+   "source_sha256": "3d2ec134e73bdc6c5545b4669243678ed2269d1168f8768b6425fc61c969e1a5",
+   "target": "Right-click to gain 1,000,000 EXP.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:血兽皮",
+   "source": "华东挂机区异兽掉落的厚实兽皮，用于24小时「吸血（续航）」限时附魔，可0%税摆摊自由交易。",
+   "source_sha256": "e1ac054abc06753f29acd0228a23096a59c594d6daba79e62a6a86ceba3674fb",
+   "target": "Thick hide dropped by strange beasts of East China. For the 24-hour enchantment Leech (Healing). Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:补天修器包",
+   "source": "T5 神器专用精工修器包（纯玩家制作，藏珍阁不卖）。修理时，耐久剩一半以下的神器会先用它，不花钱修满，华中/通天塔战斗刚需，可 0% 税摆摊交易。",
+   "source_sha256": "de3e40db4c65467f18ff551b227d29070862f91d5f8d3412070b5008b90f2c7d",
+   "target": "T5 repair kit for Divine Gear, made only by players (not sold in the Treasure Pavilion). While repairing, a matching item at half durability or less uses this first and is fully repaired for no coins. Needed for fights in Central China and the Sky Tower. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:钨金修器包",
+   "source": "T3 宝器专用精工修器包（纯玩家制作，藏珍阁不卖）。修理时，耐久剩一半以下的宝器会先用它，不花钱修满，可 0% 税摆摊交易。",
+   "source_sha256": "4e374e6cff166ae29feb9ce27c8192062ada944f193f6bc56f1ec7fc79e136b6",
+   "target": "T3 repair kit for Treasure Gear, made only by players (not sold in the Treasure Pavilion). While repairing, a matching item at half durability or less uses this first and is fully repaired for no coins. Can be sold at a stall without tax.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "item:钱袋(5万)",
+   "source": "装满5万钱的锦囊，可在万兽仙坛等玩法中获得，直接入账全服自由流通。",
+   "source_sha256": "05b31839cc4a48b03161c7d3404bab617509c329710ed6c7538e3f22d7053918",
+   "target": "A pouch with 50,000 coins from the Beast Altar and other activities. The coins go straight to your balance and can be spent anywhere.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
   }
  ]
 }

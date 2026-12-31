@@ -68,6 +68,7 @@ pub(crate) fn enter_trial_in(
     }
     let now = w.simulation_clock.now();
     let day = today(&w);
+    let gold = player.gold;
     let result = trials::enter_trial(&mut *w, player, trial, difficulty, day, now).map(|entry| {
         for name in &entry.participants {
             if !dungeon::dispatch(
@@ -78,12 +79,17 @@ pub(crate) fn enter_trial_in(
                 tracing::warn!(character = %name, "trial participant has no session");
             }
         }
+        if entry.opened {
+            let fee = crate::v3_rules::pay_dungeon(player, trial.id());
+            w.run_paid(&entry.key, &player.name, fee);
+        }
         entry.transfer.notice.clone()
     });
-    TowerAttempt {
-        messages: Vec::new(),
-        result,
+    let mut messages = Vec::new();
+    if player.gold != gold {
+        messages.push(super::inventory_update(player));
     }
+    TowerAttempt { messages, result }
 }
 
 /// Apply a finished run on this character: count the daily reward run,
@@ -133,7 +139,7 @@ pub(crate) fn apply_trial_clear_in(
     }
     let daily_runs = catalogue.daily_reward_runs;
     let mut next = player.clone();
-    let rewards = trials::settle_clear(decl, daily_runs, &mut next, clear, day);
+    let rewards = trials::settle_clear(decl, daily_runs, &mut next, clear, day, rand::random());
     let task_before = player.task_state.transition_seq;
     let now_ms = w.simulation_clock.unix_time_ms() as i64;
     let mut activity_texts = Vec::new();

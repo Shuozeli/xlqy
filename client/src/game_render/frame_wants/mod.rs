@@ -5,7 +5,7 @@
 //! the hundreds of prefetched directions, actions and death frames that were
 //! requested earlier (`package_assets::stream::turns`).
 
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 use std::sync::Arc;
 
 use bevy::prelude::*;

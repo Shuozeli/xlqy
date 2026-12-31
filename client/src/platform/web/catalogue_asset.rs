@@ -21,8 +21,13 @@
 use xlqy_core::i18n::Locale;
 
 use super::catalogue_cache;
+use super::deadline::within;
 use super::package_source::stream;
 use super::{clog, dispatch_s2c, SESSION_INBOX};
+
+/// How long a login waits for the remembered catalogue: without it the server
+/// only sends its own again.
+const REMEMBERED_WAIT_MS: i32 = 2_000;
 
 /// Load and verify `locale`'s asset, then install the catalogue the server
 /// most likely has: the remembered in-band one when it was received against
@@ -55,7 +60,11 @@ async fn prepare(locale: Locale) -> Result<u64, String> {
     };
     let asset_hash = verified.map_or(0, |(hash, _)| hash);
     PREPARED.with(|prepared| prepared.set(Some((locale, asset_hash))));
-    if let Some(record) = catalogue_cache::load(locale).await {
+    let remembered = within(REMEMBERED_WAIT_MS, catalogue_cache::load(locale)).await;
+    if remembered.is_none() {
+        clog("[catalogue] IndexedDB does not answer: logging in without the remembered one");
+    }
+    if let Some(record) = remembered.flatten() {
         if let Some((hash, frame)) =
             xlqy_wire::catalogue_asset::decode_in_band_record(&record, locale, asset_hash)
         {

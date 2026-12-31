@@ -1,6 +1,8 @@
 # Never publish original art (assets/); mobile keeps its own art outputs ignored (mobile/.gitignore).
 /assets/
 /client/assets/
+# The app icon and its sizes (tools/app_icon).
+/app-icon
 
 # Rust and generated web builds
 target/

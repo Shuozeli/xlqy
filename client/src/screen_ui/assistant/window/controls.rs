@@ -1,5 +1,7 @@
-use crate::screen_ui::frame::ScreenFrame;
+use crate::screen_ui::activity_hub::{fx, theme};
+use crate::screen_ui::{frame::ScreenFrame, loading_ring};
 use bevy_egui::egui;
+use xlqy_app::AssistantAsked;
 use xlqy_core::{
     assistant::window::{WindowCommand, WindowEvent},
     UiEvent, WindowId,
@@ -7,7 +9,7 @@ use xlqy_core::{
 
 pub(super) fn close_icon(painter: &egui::Painter, rect: egui::Rect, scale: f32) {
     let icon = rect.shrink(4.0 * scale);
-    let stroke = egui::Stroke::new(1.5 * scale, egui::Color32::BLACK);
+    let stroke = egui::Stroke::new(1.5 * scale, theme::LABEL);
     painter.line_segment([icon.left_top(), icon.right_bottom()], stroke);
     painter.line_segment([icon.right_top(), icon.left_bottom()], stroke);
 }
@@ -35,25 +37,45 @@ pub(super) fn button(
             egui::Sense::hover()
         },
     );
-    let visuals = if !enabled {
-        &ui.visuals().widgets.noninteractive
+    let s = frame.plane.scale;
+    let is_cta = matches!(id, "assistant.save" | "assistant.reload");
+    let radius = (rect.height() * 0.44).min(12.0 * s);
+    let (bg, edge, ink) = if !enabled {
+        (theme::CARD_BG, theme::CARD_EDGE, theme::LABEL_3)
+    } else if is_cta {
+        let fill = if response.is_pointer_button_down_on() {
+            egui::Color32::from_rgb(200, 202, 208)
+        } else if response.hovered() {
+            egui::Color32::WHITE
+        } else {
+            theme::CTA_BG
+        };
+        (fill, theme::GLASS_SPECULAR, theme::CTA_TEXT)
     } else if response.is_pointer_button_down_on() {
-        &ui.visuals().widgets.active
+        (theme::THUMB_BG, theme::GLASS_SPECULAR, egui::Color32::WHITE)
     } else if response.hovered() {
-        &ui.visuals().widgets.hovered
+        (theme::HUD_GLASS_HOVER, theme::GLASS_SPECULAR, egui::Color32::WHITE)
     } else {
-        &ui.visuals().widgets.inactive
+        (theme::PILL_NEUTRAL, theme::GLASS_EDGE, theme::LABEL)
     };
-    ui.painter().rect_filled(rect, 0.0, visuals.weak_bg_fill);
-    ui.painter()
-        .rect_stroke(rect, 0.0, visuals.bg_stroke, egui::StrokeKind::Inside);
-    ui.painter().text(
-        rect.center(),
-        egui::Align2::CENTER_CENTER,
-        label,
-        crate::screen_ui::fonts::source(frame.plane.scale),
-        visuals.text_color(),
+    fx::paint_glass_surface(
+        ui.painter(),
+        rect,
+        radius,
+        bg,
+        edge,
+        theme::CARD_SPECULAR,
+        0.9,
     );
+    if !label.is_empty() {
+        ui.painter().text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            label,
+            crate::screen_ui::fonts::modern((10.8 * s).max(9.0)),
+            ink,
+        );
+    }
     super::super::view::record_control(frame, id, response.rect, enabled);
     if enabled && response.clicked() {
         frame.events.push(event);
@@ -82,7 +104,10 @@ pub(super) fn footer(
         })
         .unwrap_or_default();
     let conflict = server.config_editor.conflict;
-    let can_apply = server.config_editor.initialized && !server.config_editor.saving;
+    let syncing = server.config_editor.syncing;
+    let can_apply = server.config_editor.initialized && !server.config_editor.saving && !syncing;
+    let settings_wait = server.notes.saving.or(server.notes.loading);
+    let save_rect = rect(270.0, 336.0, 75.0, 25.0);
     button(
         ui,
         frame,
@@ -91,9 +116,9 @@ pub(super) fn footer(
         } else {
             "assistant.save"
         },
-        rect(270.0, 336.0, 75.0, 25.0),
-        if server.config_editor.saving {
-            xlqy_core::tr!("保存中…")
+        save_rect,
+        if settings_wait.is_some() {
+            ""
         } else if conflict {
             xlqy_core::tr!("重新载入")
         } else {
@@ -111,6 +136,9 @@ pub(super) fn footer(
     } else {
         &server.config_editor.feedback
     });
+    if let Some(note) = settings_wait {
+        loading_ring::notice(ui, save_rect, egui::Align::Center, note.doing, 10.0 * scale);
+    }
     button(
         ui,
         frame,
@@ -120,8 +148,12 @@ pub(super) fn footer(
         true,
         UiEvent::CloseWindow(WindowId::Assistant),
     );
-    let mut running = server.run_checkbox_checked;
-    let enabled = running || server.can_start();
+    let asked = server.asked;
+    let mut running = match asked {
+        AssistantAsked::Nothing => server.run_checkbox_checked,
+        asked => asked == AssistantAsked::Start,
+    };
+    let enabled = asked != AssistantAsked::Nothing || running || server.can_start();
     let running_rect = rect(8.0, 340.0, 225.0, 17.0);
     let response = ui
         .add_enabled_ui(enabled, |ui| {
@@ -130,12 +162,19 @@ pub(super) fn footer(
                 running_rect,
                 "assistant.running.control",
                 &mut running,
-                xlqy_core::tr!("启动仙侣助手，游戏快捷键：CTRL＋K"),
+                match server.notes.run {
+                    None => xlqy_core::tr!("启动仙侣助手，游戏快捷键：CTRL＋K"),
+                    Some(_) => "",
+                },
                 scale,
             )
         })
         .inner;
-    let id = if server.can_stop() {
+    if let Some(note) = server.notes.run {
+        let beside_box = running_rect.with_min_x(running_rect.min.x + 19.0 * scale);
+        loading_ring::notice(ui, beside_box, egui::Align::Min, note.text, 10.5 * scale);
+    }
+    let id = if server.shown_running() {
         "assistant.stop"
     } else {
         "assistant.start"

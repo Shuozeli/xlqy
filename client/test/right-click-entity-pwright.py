@@ -7,6 +7,7 @@ import argparse
 import importlib.util
 import json
 import subprocess
+import time
 from pathlib import Path
 
 from gameplay_browser import GameBrowser
@@ -144,27 +145,52 @@ def main() -> None:
         report["baseline"] = baseline
         start = baseline["player"]["confirmed"]
 
-        # Select F2 exactly as the source client does. ENTITY skills reject the
-        # immediate targetless activation, but the current slot still changes.
+        # Select F2 exactly as the source client does. An ENTITY skill without a
+        # target is refused before anything is sent: the current slot changes,
+        # the chat says why, and the hero neither turns nor strikes a pose.
+        browser.ev(
+            "(()=>{window.poses=[];window.poseTimer=setInterval(()=>{"
+            "const p=JSON.parse(window.xlqy_render()).player,"
+            "s=p.action+'/'+p.direction;"
+            "if(!window.poses.includes(s))window.poses.push(s);},10);return true;})()"
+        )
         browser.pw("press", "F2")
         browser.wait(
-            "(()=>{const r=JSON.parse(window.xlqy_render()),"
-            "u=JSON.parse(window.xlqy_ui_state());return u.current_quick_skill===1"
-            "&&r.last_action_seq>0&&r.last_action?.skill_id==="
-            + json.dumps(SKILL_ID)
-            + "&&r.last_action?.result==='rejected'"
-            "&&r.last_action?.reason==='target-required';})()"
+            "JSON.parse(window.xlqy_ui_state()).current_quick_skill===1"
+        )
+        time.sleep(1)
+        refused = browser.ev(
+            "(()=>{clearInterval(window.poseTimer);"
+            "const r=JSON.parse(window.xlqy_render());return {poses:window.poses,"
+            "last_action_seq:r.last_action_seq,line:r.chat.at(-1)?.text};})()"
+        )
+        report["refused"] = refused
+        assert refused["poses"] == [f"站立/{baseline['player']['direction']}"], refused
+        assert refused["last_action_seq"] == 0, refused
+        assert refused["line"] == "需要施法目标", refused
+
+        # Right-clicking empty ground skips F2 and casts F1, which needs none.
+        blank = SUPPORT.blank_world_point(browser)
+        browser.pw("hover-at", str(blank["x"]), str(blank["y"]))
+        browser.pw("click-at", str(blank["x"]), str(blank["y"]), "--button", "right")
+        browser.wait(
+            "(()=>{const r=JSON.parse(window.xlqy_render());"
+            "return r.last_action?.skill_id==="
+            + json.dumps(SUPPORT.SKILL_ID)
+            + "&&r.last_action?.result==='accepted'&&r.player.action==='站立';})()"
         )
         selected = snapshot(browser)
         report["selected"] = selected
+        assert selected["ui"]["current_quick_skill"] == 1, selected["ui"]
         assert selected["current_marker"]["rect"]["x"] == 23400, selected
+
         point = isolated_enemy_point(browser)
         report["pointer"] = point
         expected_direction = source_direction(
             point["world_x"] - start[0], point["world_y"] - start[1]
         )
 
-        # Act
+        # Act: the selected F2 has its target now.
         browser.pw("hover-at", str(point["x"]), str(point["y"]))
         browser.pw(
             "click-at", str(point["x"]), str(point["y"]), "--button", "right"
@@ -172,9 +198,11 @@ def main() -> None:
         browser.wait(
             "(()=>JSON.parse(window.xlqy_action_history("
             + str(selected["last_action_seq"])
-            + ")).events.some(e=>e.kind==='skill'&&e.skill_id==="
+            + ")).events.some(e=>e.kind==='skill'&&(e.skill_id==="
             + json.dumps(SKILL_ID)
-            + "&&e.target_id==="
+            + "||e.skill_id==="
+            + json.dumps(SKILL_ID)
+            + ")&&e.target_id==="
             + json.dumps(point["id"])
             + "&&e.result==='accepted'))()"
         )

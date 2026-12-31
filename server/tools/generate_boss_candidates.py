@@ -137,12 +137,12 @@ def collect_task_ir_evidence(catalogue: dict):
 
 def collect_quest_fight_evidence(quests: dict, enemy_names: set[str]):
     evidence: dict[str, set[str]] = defaultdict(set)
-    for quest in quests.get("quests", []):
-        quest_name = quest.get("name") or quest.get("id") or "unknown quest"
+    for quest in quests.get("tasks", []):
+        quest_name = quest.get("id") or "unknown quest"
         for step in quest.get("steps", []):
             text = " ".join(
                 str(step.get(field) or "")
-                for field in ("task_text", "description")
+                for field in ("requirement_text", "description")
             )
             if not FIGHT_TEXT.search(text):
                 continue
@@ -198,7 +198,7 @@ def build_candidates() -> list[dict]:
     templates = load_json(ROOT / "data/monsters/templates.json")
     deaths = load_json(ROOT / "data/monsters/source_death_scripts.json")
     task_ir = load_json(ROOT / "data/tasks/task_ir.json")
-    quests = load_json(ROOT / "data/quests/catalogue.json")
+    quests = load_json(ROOT / "data/tasks/task_presentation.json")
     fixed = load_json(ROOT / "data/monsters/by_map.json")
     populations = load_json(ROOT / "data/monsters/population_by_map.json")
 
@@ -367,7 +367,7 @@ def write_report(path: Path, candidates: list[dict]) -> None:
             "- `data/monsters/by_map.json`",
             "- `data/monsters/population_by_map.json`",
             "- `data/tasks/task_ir.json`",
-            "- `data/quests/catalogue.json`",
+            "- `data/tasks/task_presentation.json`",
             "",
             "这些 JSON 仅作为离线抽取输入，不进入生产 serving boundary。",
             "",

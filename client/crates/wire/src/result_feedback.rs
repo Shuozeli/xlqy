@@ -42,7 +42,7 @@ pub(crate) fn record_result_reason(world: &mut WorldSnapshot, event: &S2cKind) -
             }
             // GameServer GameMain.cpp:11697-11699 RefuseTrade.
             "declined" => {
-                let partner = &trade.partner;
+                let partner = &trade.former_partner;
                 let text = xlqy_core::tr!(fmt "{partner}拒绝与你交易");
                 record_local_rejection(world, &text)
             }

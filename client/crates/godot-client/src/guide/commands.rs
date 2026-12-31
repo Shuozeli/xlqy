@@ -4,6 +4,7 @@ use std::hash::{Hash, Hasher};
 
 use glam::Vec2;
 use serde_json::{json, Value};
+use xlqy_core::wayfinding::Destination;
 use xlqy_core::WorldSnapshot;
 
 use super::{places, Guide, Scene, Step, Trip};
@@ -59,7 +60,7 @@ pub fn take(
                 if let Some((name, map)) = cmd.arg.split_once('\t') {
                     steps.extend(guide.stop());
                     let point = (cmd.a >= 0 && cmd.b >= 0)
-                        .then(|| Vec2::new(cmd.a as f32, cmd.b as f32));
+                        .then(|| (cmd.a as f32, cmd.b as f32));
                     let label = xlqy_core::tr!(
                         "前往{}找{}",
                         xlqy_core::i18n::display_name(map),
@@ -67,6 +68,33 @@ pub fn take(
                     );
                     let talk = (cmd.verb == "guide_npc").then_some(name);
                     guide.start_trip(Trip::new(map, point, talk, &label));
+                }
+            }
+            // A name, map or cell of a quest's text. arg: the quest; a: its
+            // position in `QuestText::links`.
+            "guide_link" => {
+                let link = world
+                    .quests
+                    .iter()
+                    .find(|quest| quest.id == cmd.arg)
+                    .and_then(|quest| {
+                        let links = super::quest_text(quest).links();
+                        usize::try_from(cmd.a).ok().and_then(|index| links.into_iter().nth(index))
+                    });
+                if let Some(link) = link {
+                    steps.extend(guide.stop());
+                    let seen = super::nearest_seen(world, &link.name, pos);
+                    let to = link.destination(
+                        super::here(world, pos),
+                        seen.map(|(_, at)| at.into()),
+                    );
+                    let label = to.label();
+                    match to {
+                        Destination::Say(text) => steps.push(Step::Notice(text)),
+                        Destination::Walk { map, point, .. } => {
+                            guide.start_trip(Trip::new(&map, point, None, &label).careful());
+                        }
+                    }
                 }
             }
             // An NPC by name, on whatever map is nearest.
@@ -87,10 +115,18 @@ pub fn take(
                 }
                 return true;
             }
-            "stick" | "walk_to" | "map_goto" | "interact" | "auto_find_npc" | "rest" | "jump"
+            "stick" | "walk_to" | "map_goto" | "interact" | "rest" | "jump"
             | "session_logout" => {
                 // An NPC or monster tapped while the guide waits is the
                 // player doing the step.
+                steps.extend(guide.interrupt());
+                return true;
+            }
+            // 自动任务 lets the player help; a walk ends with the player's act.
+            "attack" | "quick_skill" | "cast_skill" | "follow_player" | "emote_action"
+            | "autoplay" | "assistant_run"
+                if guide.quest_id().is_none() =>
+            {
                 steps.extend(guide.interrupt());
                 return true;
             }
@@ -104,6 +140,7 @@ pub fn take(
 pub fn fingerprint(guide: &Guide, world: &WorldSnapshot, h: &mut impl Hasher) {
     (guide.active(), guide.waiting(), guide.status(), &guide.search).hash(h);
     (guide.quest_id(), &guide.tracked, &world.char.map).hash(h);
+    xlqy_core::quest_tracker::newcomer_tip(world).is_some().hash(h);
     guide.trip.as_ref().map(|trip| &trip.map).hash(h);
     if let Some((index, quest)) = guide.shown_quest(world) {
         (index, &quest.id, quest.step, &quest.npc).hash(h);
@@ -127,6 +164,9 @@ pub fn project(guide: &Guide, world: &WorldSnapshot) -> Value {
         };
         json!({ "idx": index, "id": quest.id, "title": strip_color_tags(&quest.title), "goal": goal })
     });
+    // A newcomer without any quest: whom to ask first. A tap sends `guide_find`.
+    let tip = xlqy_core::quest_tracker::newcomer_tip(world)
+        .and_then(|tip| Some(json!({ "title": tip.title, "goal": tip.goal, "npc": tip.link?.name })));
     let found = places::search(&guide.search, SEARCH_ROWS);
     json!({
         "active": guide.active(),
@@ -135,6 +175,7 @@ pub fn project(guide: &Guide, world: &WorldSnapshot) -> Value {
         "status": guide.status(),
         "route": guide.route(&world.char.map),
         "quest": quest,
+        "tip": tip,
         "search": guide.search,
         "found": found.iter().map(|(name, map, x, y, npc)| json!({
             "name": name, "map": map, "x": x, "y": y, "npc": npc,
@@ -160,7 +201,9 @@ pub fn scene<'a>(
             || walker.run_active
             || walker.path_waiting
             || walker.route_request.is_some()
-            || walker.pending.is_some(),
+            || walker.pending.is_some()
+            || walker.requested_jump.is_some()
+            || walker.jump.is_some(),
         assistant_running: crate::runtime::inbox::ASSISTANT_SERVER_VIEW
             .lock()
             .unwrap()

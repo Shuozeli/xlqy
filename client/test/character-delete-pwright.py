@@ -52,9 +52,12 @@ def type_text(browser: GameBrowser, control: str, text: str) -> None:
 def log_in(browser: GameBrowser, account: str, register: bool) -> None:
     browser.reach_login_screen()
     browser.click("session.login.clear")
-    type_text(browser, "session.login.account", account)
-    type_text(browser, "session.login.password", "play")
-    browser.click("session.login.register" if register else "session.login.submit")
+    if register:
+        browser.register(account, "playpass")
+    else:
+        type_text(browser, "session.login.account", account)
+        type_text(browser, "session.login.password", "playpass")
+        browser.click("session.login.submit")
     browser.wait(f"{SESSION}.screen==='CharacterSelect'")
 
 

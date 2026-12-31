@@ -21,7 +21,7 @@ mod tests;
 
 pub(crate) use alpha::AlphaBlocks;
 
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 use bevy::asset::AssetEvent;
 use bevy::math::Rect;

@@ -70,7 +70,7 @@ const PET = {
   sha256: 'dd7081a0a2978ba8210250af09f0e0a8f357158920f5796d981d616bd6b5dc70',
   lines: [
     '蜗牛[宠物]', '需要等级 1', '品质类别 下品凡兽', '等级 1', '经验 0/1',
-    '生命值 112/123', '忠诚度 50/100', '命中闪避 21/21',
+    '生命值 112/123', '忠诚度 50/220', '命中闪避 21/21',
     '物攻物防 41/220', '法攻法防 28/148',
     '火系攻防 5/5', '电系攻防 5/5', '冰系攻防 5/5',
   ],
@@ -136,8 +136,8 @@ const ATTRIBUTE_MATRIX = [
     name: '屠神战盔',
     icon: 'item-visual/bd0651414a1dfa0f',
     sha256: '46b2ec96653e49f8fda3c024aeb852261683bfcd695e40e4e60860e9090b983a',
-    lines: ['屠神战盔[帽子]', '需要等级 100', '需要力量 112', '物品未鉴定'],
-    absent: ['耐久度 408/408', '品质类别 极品神器', '电系攻击 +9点', '带此头盔可屠神嗜魔'],
+    lines: ['屠神战盔[帽子]', '需要等级 100', '需要力量 112', '品质类别 极品神器', '电系攻击 +16点', '带此头盔可屠神嗜魔.'],
+    absent: ['物品未鉴定'],
   },
 ];
 
@@ -398,6 +398,18 @@ async function waitInventory(predicate, argument = null) {
   }, { source: predicate, expected: argument }, { timeout });
 }
 
+// The 3.0 bag turns its page with its own two buttons, and has only the pages
+// that its items reach.
+async function bagPage(page) {
+  for (;;) {
+    const shown = (await render()).window?.inventory?.bag_page;
+    if (!Number.isInteger(shown)) throw new Error('the bag window shows no page');
+    if (shown === page) return;
+    await pointerSemantic(page > shown ? 'inventory.next' : 'inventory.previous');
+    await waitInventory('inventory.bag_page === expected', shown + (page > shown ? 1 : -1));
+  }
+}
+
 async function waitCarry(predicate) {
   await active.page.waitForFunction((source) => {
     try {
@@ -495,7 +507,7 @@ try {
   }, { expected: initialOutfit, body: OUTFIT_KEY_BODY }, { timeout });
   await checkpoint('12-weapon-reequipped', '金鳞刀重新装备并恢复人物武器外观');
 
-  await ui('bagpage:1');
+  await bagPage(1);
   await waitInventory(
     'inventory.bag_page === 1 && inventory.bag.find((cell) => cell.index === 57)?.item?.name === expected.name && inventory.bag.find((cell) => cell.index === 57)?.item?.icon === expected.icon',
     MANTOU,
@@ -546,13 +558,13 @@ try {
       && value.last_action?.result === 'accepted'
       && value.last_action?.result_code === 1;
   }, NEWCOMER_BUNDLE, { timeout });
-  await ui('bagpage:0');
+  await bagPage(0);
   await waitInventory(
     'inventory.bag.some((cell) => cell.item?.name === expected.reward)',
     NEWCOMER_BUNDLE,
   );
   await checkpoint('13-newcomer-bundle-use', '右键使用新手大礼包并执行完整服务端奖励脚本');
-  await ui('bagpage:1');
+  await bagPage(1);
 
   await waitInventory(
     'inventory.bag_page === 1 && inventory.bag.find((cell) => cell.index === 57)?.item?.quantity === 3',
@@ -622,17 +634,20 @@ try {
 
   await ui('slotclick:Bag:57');
   await waitCarry('carried?.source === "Bag:57"');
-  await ui('bagpage:3');
-  await waitInventory('inventory.bag_page === 3 && inventory.bag[0].index === 120');
+  await bagPage(0);
+  // A free cell of the first page takes the item exactly where it is put.
+  const freeSlot = (await render()).window.inventory.bag.find((cell) => cell.item == null)?.index;
+  if (!(freeSlot < 40)) throw new Error('the first bag page has no free cell');
   await checkpoint('14-cross-page-carried', '跨页携带物品');
-  await ui('slotclick:Bag:120');
+  await pointerSemantic(`inventory.bag.${freeSlot}`);
   await waitCarry('carried == null');
-  await waitInventory('inventory.bag[0]?.item?.name === "馒头"');
+  await waitInventory(
+    'inventory.bag.find((cell) => cell.index === expected)?.item?.name === "馒头"', freeSlot);
   await checkpoint('15-cross-page-server-write', '跨页移动服务端回写');
   await ui('sortbag');
-  await waitInventory('inventory.bag_page === 3 && inventory.bag.every((cell) => cell.item == null)');
-  await ui('bagpage:0');
-  await waitInventory('inventory.bag_page === 0 && inventory.bag.some((cell) => cell.item?.name === "馒头")');
+  // Sorting leaves no gap between the items.
+  await waitInventory('inventory.bag_page === 0 && inventory.bag.some((cell) => cell.item?.name === "馒头")'
+    + ' && inventory.bag.every((cell, at, cells) => at === 0 || cell.item == null || cells[at - 1].item != null)');
   await checkpoint('16-sorted-authoritative', '整理背包服务端回写');
   await ui('close:Inventory');
   await checkpoint('17-equipped-outfit', '关闭面板后验证整套装备人物外观');
@@ -756,8 +771,10 @@ const assertions = {
     && outfitKey(outfit?.player?.frame_url) === outfitKey(reequipped.player.frame_url),
   reconnectRecoveredInventoryState: EQUIPPED_SET.every((item) =>
     reconnected?.inventory?.equip?.[item.slot]?.name === item.name),
+  // The 3.0 bag draws its page number as plain text without a node of its own;
+  // bagPage() proves the page by the two buttons and the window's state.
   originalInventoryControlsPresent: checkpoints.some((entry) => [
-    'inventory.previous', 'inventory.page', 'inventory.next', 'inventory.sort', 'window.Inventory.close',
+    'inventory.previous', 'inventory.next', 'inventory.sort', 'window.Inventory.close',
     ...Array.from({ length: 10 }, (_, index) => `inventory.equip.${index}`),
   ].every((id) => entry.semanticIds.includes(id))),
   noTextOverflow: checkpoints.every((entry) => entry.overflow.length === 0),

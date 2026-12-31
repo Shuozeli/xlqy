@@ -260,3 +260,22 @@ fn stun_also_locks_combat_actions() {
     // Assert
     assert!(clock.combat_actions_locked());
 }
+
+#[test]
+fn a_slow_and_a_speed_up_have_their_own_words() {
+    // Arrange: what the server says; an older one says nothing.
+    let says = [(-1, "减速 3秒"), (1, "加速 3秒"), (0, "变速 3秒")];
+    for (speed_change, expected) in says {
+        let timers = ControlTimers {
+            speed_seconds: 3,
+            speed_change,
+            ..ControlTimers::default()
+        };
+
+        // Act
+        let text = clock(timers, 0.0, 0.0).status_text();
+
+        // Assert
+        assert_eq!(text.as_deref(), Some(expected));
+    }
+}

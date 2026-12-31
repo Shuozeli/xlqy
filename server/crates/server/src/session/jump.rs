@@ -452,12 +452,7 @@ pub(crate) fn expire_overdue_in(
 }
 
 fn system_chat(text: &str) -> S2cMsg {
-    S2cMsg::Chat {
-        channel: xlqy3_shared::chat_channel::SYSTEM,
-        from: String::new(),
-        to: String::new(),
-        text: text.into(),
-    }
+    xlqy3_shared::chat_channel::refusal(text)
 }
 
 fn send_frame(writer: &mut Out, message: &S2cMsg) -> Result<()> {

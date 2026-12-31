@@ -30,6 +30,10 @@ if [ -z "${XLQY_ANDROID_KEYSTORE_PASSWORD:-}" ]; then
   echo "error: XLQY_ANDROID_KEYSTORE_PASSWORD is not set" >&2
   exit 1
 fi
+if [ ! -f "$game/app-icon/out/android/res/mipmap-anydpi-v26/ic_launcher.xml" ]; then
+  echo "error: no app icon: run tools/app_icon/make.py (see its README.md)" >&2
+  exit 1
+fi
 # Logic updates (docs/mobile-redesign.md §13): the root public key(s) the
 # updater trusts, the mirror it fetches from, and the dist build of the logic
 # this APK ships (published as game/android-* on the `android` channel).
@@ -54,7 +58,7 @@ if [ ! -f "android/app/src/main/assets/xlqy-assets.idx" ] && [ ! -f "dist-web/as
   XLQY_SENTRY_DSN="" \
   XLQY_WEB_MIRROR_BASES="" \
   XLQY_WEB_FALLBACK_ENTRY="" \
-    sh "$game/tools/web_assets/build_web_client.sh" \
+    sh "$game/tools/web_assets/build_web_client.sh" --no-app-icon \
       --out "$PWD/dist-web" \
       --ws-url "$ws_url" \
       --server-http-base "https://appassets.androidplatform.net"

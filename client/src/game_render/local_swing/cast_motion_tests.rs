@@ -137,6 +137,7 @@ struct Harness {
     inbound: Vec<(Duration, Inbound)>,
     outbound: Vec<(Duration, Outbound)>,
     server: Server,
+    half_rtt: Duration,
     last_sent: Vec2,
     run_active: bool,
     sent_casts: u32,
@@ -216,6 +217,7 @@ impl Harness {
                 accepted: 0,
                 rejected: 0,
             },
+            half_rtt: HALF_RTT,
             last_sent: start,
             run_active: false,
             sent_casts: 0,
@@ -240,17 +242,21 @@ impl Harness {
         let preparation = self.world.resource::<CastPreparation>();
         let casting = preparation.active.is_some() || preparation.actor_animation.is_active();
         let mut walker = self.world.resource_mut::<Walker>();
-        let aim = (monster.x as u16, monster.y as u16);
+        let aim = xlqy_core::SkillAim {
+            target_id: MONSTER.into(),
+            x: monster.x as u16,
+            y: monster.y as u16,
+        };
         if crate::game_render::local_swing::route_quick_skill(
             &mut walker,
             &world,
             casting,
             "s1",
-            aim,
+            &aim,
         ) {
             self.sent_casts += 1;
             self.inbound
-                .push((self.now + HALF_RTT, Inbound::Cast { aim: monster }));
+                .push((self.now + self.half_rtt, Inbound::Cast { aim: monster }));
         }
     }
 
@@ -277,7 +283,7 @@ impl Harness {
                     self.server.casts += 1;
                     if now < self.server.magic_until || now < self.server.cooldown_until {
                         self.server.rejected += 1;
-                        self.outbound.push((now + HALF_RTT, Outbound::Rejected));
+                        self.outbound.push((now + self.half_rtt, Outbound::Rejected));
                         continue;
                     }
                     self.server.accepted += 1;
@@ -689,4 +695,23 @@ fn cast_during_the_repeating_attack_does_not_return_to_the_swing() {
     assert_eq!(stutter.cast_runs, 1);
     assert_eq!(stutter.swing_after_cast, 0, "攻01 resumed right after the cast");
     assert_eq!(stutter.cast_flashes, 0);
+}
+
+#[test]
+fn a_refusal_that_arrives_within_the_same_frame_leaves_no_cast_pose() {
+    // Arrange: a server so near that it answers before the next frame, and
+    // refuses.
+    let mut harness = Harness::new(START, WEST_MONSTER);
+    harness.half_rtt = Duration::ZERO;
+    harness.server.cooldown_until = Duration::from_secs(60);
+    let mut samples = Vec::new();
+    harness.run_for(300, &mut samples);
+
+    // Act
+    harness.press_cast();
+    harness.run_for(500, &mut samples);
+
+    // Assert
+    assert_eq!(harness.server.rejected, 1);
+    assert_eq!(measure(&samples, None, 0).cast_runs, 0, "{}", trace(&samples));
 }

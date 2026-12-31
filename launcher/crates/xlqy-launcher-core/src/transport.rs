@@ -55,6 +55,11 @@ pub trait Transport: Send + Sync {
         self.fetch(url, limit, sink).map(|n| (0, n))
     }
 
+    /// The same with short time limits, for when another host could take over.
+    fn impatient(&self) -> Option<&dyn Transport> {
+        None
+    }
+
     /// Fetch a whole small object into memory.
     fn get(&self, url: &str, limit: u64) -> Result<Vec<u8>> {
         let mut out = Vec::new();
@@ -78,9 +83,13 @@ pub fn nonce_query() -> String {
     format!("?n={}", hex::encode(bytes))
 }
 
+/// [`CONNECT`], [`FIRST_BYTE`] and [`STALL`] of [`Transport::impatient`].
+const IMPATIENT: [Duration; 3] = [Duration::from_secs(8), Duration::from_secs(15), Duration::from_secs(15)];
+
 /// Default transport: `http(s)://` and `file://`.
 pub struct DefaultTransport {
     agent: ureq::Agent,
+    impatient: Option<Box<DefaultTransport>>,
 }
 
 /// The OS verifier on desktop. On Android it needs a JVM context handed in
@@ -96,7 +105,9 @@ fn root_certs() -> ureq::tls::RootCerts {
 
 impl DefaultTransport {
     pub fn new() -> Self {
-        Self::with_timeouts(CONNECT, FIRST_BYTE, STALL)
+        let [connect, first_byte, stall] = IMPATIENT;
+        let impatient = Some(Box::new(Self::with_timeouts(connect, first_byte, stall)));
+        Self { impatient, ..Self::with_timeouts(CONNECT, FIRST_BYTE, STALL) }
     }
 
     /// Custom connect / first-byte / stall limits (tests of slow mirrors).
@@ -113,6 +124,7 @@ impl DefaultTransport {
             .build();
         Self {
             agent: config.into(),
+            impatient: None,
         }
     }
 
@@ -143,6 +155,10 @@ impl Default for DefaultTransport {
 }
 
 impl Transport for DefaultTransport {
+    fn impatient(&self) -> Option<&dyn Transport> {
+        self.impatient.as_deref().map(|t| t as &dyn Transport)
+    }
+
     fn fetch(
         &self,
         url: &str,

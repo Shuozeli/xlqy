@@ -45,6 +45,11 @@ pub(crate) fn record(line: &str) {
     push(&mut LOG.lock().unwrap(), clock(now_seconds()), line);
 }
 
+/// `text` as it may leave the device.
+pub(crate) fn without_secrets(text: &str) -> String {
+    redact(text, &SECRETS.lock().unwrap_or_else(|poisoned| poisoned.into_inner()))
+}
+
 fn push(log: &mut VecDeque<String>, time: String, line: &str) {
     while log.len() >= LINES {
         log.pop_front();
@@ -100,6 +105,38 @@ impl XlqyBridge {
         lines.push("—— 程序 ——".into());
         lines.extend(engine.as_slice().iter().map(ToString::to_string));
         GString::from(&redact(&lines.join("\n"), &SECRETS.lock().unwrap()))
+    }
+}
+
+/// Error reports (`error_report`), fed by `ClientLog.gd`.
+#[godot_api(secondary)]
+impl XlqyBridge {
+    /// An error Godot printed: its words, and `file:line function`.
+    #[func]
+    fn note_engine_error(&self, words: GString, place: GString, script: bool) {
+        let (words, place) = (words.to_string(), place.to_string());
+        if script {
+            crate::e2e_rpc::note_script_error(&format!("{words} ({place})"));
+        }
+        crate::error_report::engine_error(&words, &place, script);
+    }
+
+    /// A line of our own scripts about loading: `[boot] …`.
+    #[func]
+    fn note_loading(&self, words: GString) {
+        crate::error_report::note(crate::error_report::Topic::Loading, &words.to_string());
+    }
+
+    /// Whether Android should be asked why the last run ended.
+    #[func]
+    fn last_run_was_cut(&self) -> bool {
+        crate::error_report::run_was_cut()
+    }
+
+    /// Android's answer; `reason` 0: it does not know.
+    #[func]
+    fn note_last_end(&self, reason: i32, ended_at: i64, memory_kb: i64) {
+        crate::error_report::cut_run(reason, ended_at, memory_kb);
     }
 }
 

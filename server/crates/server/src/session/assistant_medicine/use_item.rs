@@ -13,7 +13,7 @@ pub(super) async fn execute(port: &mut impl Port, request: &ItemUse) -> Result<b
     if request.command(&port.player().inventory).is_none() {
         return Ok(false);
     }
-    if request.item_name.contains('符') {
+    if crate::travel_scrolls::wants_a_stop(&request.item_name) {
         let player = port.player();
         if player.entity_state != EntityState::Stand
             || player.move_running

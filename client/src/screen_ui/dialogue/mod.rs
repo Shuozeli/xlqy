@@ -1,4 +1,4 @@
-pub(super) mod assets;
+pub(crate) mod assets;
 mod glyph;
 mod keys;
 mod state;
@@ -16,7 +16,6 @@ mod tests;
 
 use crate::screen_ui::{frame::ScreenFrame, root::SourcePlane};
 use bevy_egui::egui;
-pub use keys::pages_with_keyboard;
 pub use state::DialogueState;
 use xlqy_testkit::UiRenderTree;
 

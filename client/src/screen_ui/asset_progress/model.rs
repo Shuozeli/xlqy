@@ -9,7 +9,7 @@ pub const TRACK_HEIGHT: f32 = 7.0;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct LoadingBar {
-    /// Headline, 「正在下载游戏资源」.
+    /// Headline, 「正在下载游戏资源」, with the time left once it is known.
     pub title: String,
     /// Whole percent drawn at the right of the headline.
     pub percent: String,
@@ -21,6 +21,18 @@ pub struct LoadingBar {
     pub has_failures: bool,
     /// 0..=1 of the track filled.
     pub fraction: f32,
+}
+
+fn title(seconds_left: Option<u32>) -> String {
+    match seconds_left {
+        None => xlqy_core::tr!("正在下载游戏资源").to_string(),
+        Some(seconds) if seconds < 60 => {
+            xlqy_core::tr!("正在下载游戏资源 · 还需约 {} 秒", seconds)
+        }
+        Some(seconds) => {
+            xlqy_core::tr!("正在下载游戏资源 · 还需约 {} 分钟", seconds.div_ceil(60))
+        }
+    }
 }
 
 pub fn project(progress: &ProgressView) -> LoadingBar {
@@ -48,7 +60,7 @@ pub fn project(progress: &ProgressView) -> LoadingBar {
         xlqy_core::tr!("首次进入需要下载，请稍候，游戏可以照常操作").to_string()
     };
     LoadingBar {
-        title: xlqy_core::tr!("正在下载游戏资源").to_string(),
+        title: title(progress.seconds_left),
         percent: format!("{}%", (fraction * 100.0).floor() as u32),
         detail,
         hint,

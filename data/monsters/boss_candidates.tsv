@@ -6,17 +6,17 @@ npc-template/npc-list/异域修罗分身	异域修罗分身	Enemy	P0-explicit-so
 npc-template/npc-list/赤角仙分身	赤角仙分身	Enemy	P0-explicit-source	unreviewed	275	death_script_literal_boss;dedicated_death_script;gold_grade_review_only;progression_effect;task_ir_spawn;team_reward;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \task\活动\元旦死亡脚本.txt；死亡脚本明确出现 BOSS：\Task\活动\元旦死亡脚本.txt；任务脚本动态生成：\Task\活动\元旦怪人放怪.txt	80	4	gold	ActiveAttack		0	/Char/任务/关卡/金铠牛神.chr	\task\活动\元旦死亡脚本.txt
 npc-template/npc-list/幂海幻女	幂海幻女	Enemy	P0-explicit-source	unreviewed	265	death_script_literal_boss;dedicated_death_script;fame_reward;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\活动\五行紫怪死亡脚本.txt；死亡脚本明确出现 BOSS：\Task\活动\五行紫怪死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	100	3	purple	ActiveAttack		0	/char/活动/易水.chr	\Task\活动\五行紫怪死亡脚本.txt
 npc-template/npc-list/涅火刀将	涅火刀将	Enemy	P0-explicit-source	unreviewed	265	death_script_literal_boss;dedicated_death_script;fame_reward;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\活动\五行紫怪死亡脚本.txt；死亡脚本明确出现 BOSS：\Task\活动\五行紫怪死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	95	3	purple	ActiveAttack		0	/char/活动/火魔.chr	\Task\活动\五行紫怪死亡脚本.txt
+npc-template/npc-list/地狱将军	地狱将军	Enemy	P0-explicit-source	unreviewed	210	asset_boss_path;quest_fight_text;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt；任务文本明确要求击败：羽化飞升	68	3	purple	ActiveAttack	武当山洞	1	/Char/地图/华中/BOSS/地狱将军.chr	
+npc-template/npc-list/幽冥血王	幽冥血王	Enemy	P0-explicit-source	unreviewed	210	asset_boss_path;quest_fight_text;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt；任务文本明确要求击败：羽化飞升	67	3	purple	ActiveAttack	洞庭湖底	1	/Char/地图/华中/BOSS/幽冥血王.chr	
+npc-template/npc-list/法海魔身	法海魔身	Enemy	P0-explicit-source	unreviewed	210	asset_boss_path;quest_fight_text;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\物品\混沌一气符.txt；任务文本明确要求击败：千年之恋	60	3	purple	ActiveAttack		0	/Char/地图/华中/BOSS/九尾狐妖.chr	
+npc-template/npc-list/索命无常	索命无常	Enemy	P0-explicit-source	unreviewed	210	asset_boss_path;quest_fight_text;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt；任务文本明确要求击败：羽化飞升	70	3	purple	ActiveAttack	衡山山洞	1	/Char/地图/华中/BOSS/索命无常.chr	
 npc-template/npc-list/冰之守护	冰之守护	Enemy	P0-explicit-source	unreviewed	205	death_script_literal_boss;dedicated_death_script;team_reward;world_announcement	专用死亡脚本 \Task\宝洞\七星洞绿怪死亡脚本.txt；死亡脚本明确出现 BOSS：\Task\宝洞\七星洞绿怪死亡脚本.txt	60	1	green	ActiveAttack	七星洞二层	30	/Char/任务/关卡/冰之守护.chr	\Task\宝洞\七星洞绿怪死亡脚本.txt
 npc-template/npc-list/火之守护	火之守护	Enemy	P0-explicit-source	unreviewed	205	death_script_literal_boss;dedicated_death_script;team_reward;world_announcement	专用死亡脚本 \Task\宝洞\七星洞绿怪死亡脚本.txt；死亡脚本明确出现 BOSS：\Task\宝洞\七星洞绿怪死亡脚本.txt	55	1	green	ActiveAttack	七星洞二层	30	/Char/任务/关卡/火之守护.chr	\Task\宝洞\七星洞绿怪死亡脚本.txt
 npc-template/npc-list/雷之守护	雷之守护	Enemy	P0-explicit-source	unreviewed	205	death_script_literal_boss;dedicated_death_script;team_reward;world_announcement	专用死亡脚本 \Task\宝洞\七星洞绿怪死亡脚本.txt；死亡脚本明确出现 BOSS：\Task\宝洞\七星洞绿怪死亡脚本.txt	57	1	green	ActiveAttack	七星洞二层	30	/Char/任务/关卡/雷之守护.chr	\Task\宝洞\七星洞绿怪死亡脚本.txt
 npc-template/npc-list/九尾狐妖	九尾狐妖	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	64	3	purple	ActiveAttack	桐柏山秘道	1	/Char/地图/华中/BOSS/九尾狐妖.chr	
-npc-template/npc-list/地狱将军	地狱将军	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	68	3	purple	ActiveAttack	武当山洞	1	/Char/地图/华中/BOSS/地狱将军.chr	
 npc-template/npc-list/巨斧熊妖	巨斧熊妖	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	57	3	purple	ActiveAttack	武陵源	1	/Char/地图/华中/BOSS/巨斧熊妖.chr	
 npc-template/npc-list/巫毒象魔	巫毒象魔	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	66	3	purple	ActiveAttack	巫山秘道	1	/Char/地图/华中/BOSS/巫毒象魔.chr	
-npc-template/npc-list/幽冥血王	幽冥血王	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	67	3	purple	ActiveAttack	洞庭湖底	1	/Char/地图/华中/BOSS/幽冥血王.chr	
 npc-template/npc-list/无头刑天	无头刑天	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	61	3	purple	ActiveAttack	洞庭湖	1	/Char/地图/华中/BOSS/无头刑天.chr	
-npc-template/npc-list/法海魔身	法海魔身	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\物品\混沌一气符.txt	60	3	purple	ActiveAttack		0	/Char/地图/华中/BOSS/九尾狐妖.chr	
-npc-template/npc-list/索命无常	索命无常	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	70	3	purple	ActiveAttack	衡山山洞	1	/Char/地图/华中/BOSS/索命无常.chr	
 npc-template/npc-list/羊角大仙	羊角大仙	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	63	3	purple	ActiveAttack	衡山	1	/Char/地图/华中/BOSS/羊角大仙.chr	
 npc-template/npc-list/赤影狼魔	赤影狼魔	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	62	3	purple	ActiveAttack	武当山	1	/Char/地图/华中/BOSS/赤影狼魔.chr	
 npc-template/npc-list/金甲牛神	金甲牛神	Enemy	P0-explicit-source	unreviewed	155	asset_boss_path;task_ir_spawn	角色素材包含独立 /BOSS/ 目录段；任务脚本动态生成：\Task\特殊道具\紫魔召唤.txt	59	3	purple	ActiveAttack	桐柏山	1	/Char/地图/华中/BOSS/金甲牛神.chr	
@@ -24,7 +24,7 @@ npc-template/npc-list/黑猪将军	黑猪将军	Enemy	P0-explicit-source	unrevie
 npc-template/npc-list/炼狱九尾	炼狱九尾	Enemy	P0-explicit-source	unreviewed	140	asset_boss_path;dedicated_death_script	角色素材包含独立 /BOSS/ 目录段；专用死亡脚本 \Task\活动\炼狱九尾.txt	66	3	purple	ActiveAttack	桃花岛	1	/Char/地图/华中/BOSS/九尾狐妖.chr	\Task\活动\炼狱九尾.txt
 npc-template/npc-list/烈鬼巨象	烈鬼巨象	Enemy	P0-explicit-source	unreviewed	140	asset_boss_path;dedicated_death_script	角色素材包含独立 /BOSS/ 目录段；专用死亡脚本 \Task\活动\烈鬼巨象.txt	66	3	purple	ActiveAttack	桃花岛	3	/Char/地图/华中/BOSS/巫毒象魔.chr	\Task\活动\烈鬼巨象.txt
 npc-template/npc-list/银翼鹰王	银翼鹰王	Enemy	P0-explicit-source	unreviewed	90	asset_boss_path	角色素材包含独立 /BOSS/ 目录段	60	2	blue	ActiveAttack		0	/Char/地图/华中/BOSS/银翼鹰王.chr	
-npc-template/npc-list/五毒虫	五毒虫	Enemy	P1-gameplay-evidence	unreviewed	270	death_script_spawn;dedicated_death_script;quest_fight_text;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\活动\五毒虫.txt；由另一死亡脚本 AddNpc/AddMapNpc 动态生成；任务脚本动态生成：\Task\活动\五毒虫王.txt；任务文本明确要求击败：无赖肥五	60	2	blue	ActiveAttack		0	/char/动物/036.chr	\Task\活动\五毒虫.txt
+npc-template/npc-list/五毒虫	五毒虫	Enemy	P1-gameplay-evidence	unreviewed	270	death_script_spawn;dedicated_death_script;quest_fight_text;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\活动\五毒虫.txt；由另一死亡脚本 AddNpc/AddMapNpc 动态生成；任务脚本动态生成：\Task\活动\五毒虫王.txt；任务文本明确要求击败：魔虫末日	60	2	blue	ActiveAttack		0	/char/动物/036.chr	\Task\活动\五毒虫.txt
 npc-template/npc-list/泰山山神	泰山山神	Enemy	P1-gameplay-evidence	unreviewed	255	death_script_spawn;dedicated_death_script;fame_reward;gold_grade_review_only;progression_effect;task_ir_spawn;team_reward;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \Task\活动\泰山山神.txt；由另一死亡脚本 AddNpc/AddMapNpc 动态生成；任务脚本动态生成：\Task\活动\泰山死亡脚本.txt	130	4	gold	ActiveAttack		0	/char/地图/华东/奇石洞/石金刚.chr	\Task\活动\泰山山神.txt
 npc-template/npc-list/滇池守护神	滇池守护神	Enemy	P1-gameplay-evidence	unreviewed	255	death_script_spawn;dedicated_death_script;fame_reward;gold_grade_review_only;progression_effect;task_ir_spawn;team_reward;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \Task\活动\滇池守护神.txt；由另一死亡脚本 AddNpc/AddMapNpc 动态生成；任务脚本动态生成：\Task\活动\滇池死亡脚本.txt	140	4	gold	ActiveAttack		0	/char/活动/水魔.chr	\Task\活动\滇池守护神.txt
 npc-template/npc-list/骷髅战将	骷髅战将	Enemy	P1-gameplay-evidence	unreviewed	210	death_script_spawn;dedicated_death_script;task_ir_spawn	专用死亡脚本 \Task\宝洞\骷髅战将.txt；由另一死亡脚本 AddNpc/AddMapNpc 动态生成；任务脚本动态生成：\Task\宝洞\骷髅战将.txt、\Task\活动\删除\自动运行\自动运行脚本.txt、\Task\自动运行\原始文件\每分钟脚本.txt	40	0	white	ActiveAttack		0	/Char/任务/关卡/骷髅武士.chr	\Task\宝洞\骷髅战将.txt
@@ -36,7 +36,7 @@ npc-template/npc-list/九尾狐祖	九尾狐祖	Enemy	P1-gameplay-evidence	unrev
 npc-template/npc-list/五行妖王	五行妖王	Enemy	P1-gameplay-evidence	unreviewed	190	dedicated_death_script;fame_reward;gold_grade_review_only;progression_effect;task_ir_spawn;team_reward;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \Task\活动\五行金怪死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	100	4	gold	ActiveAttack		0	/char/活动/水魔.chr	\Task\活动\五行金怪死亡脚本.txt
 npc-template/npc-list/远古神兽	远古神兽	Enemy	P1-gameplay-evidence	unreviewed	190	dedicated_death_script;fame_reward;gold_grade_review_only;progression_effect;task_ir_spawn;team_reward;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \Task\活动\远古神兽.txt；任务脚本动态生成：\Task\活动\删除\自动运行\自动运行脚本.txt、\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	90	4	gold	ActiveAttack		0	/char/动物/123.chr	\Task\活动\远古神兽.txt
 npc-template/npc-list/邪灵瘟王	邪灵瘟王	Enemy	P1-gameplay-evidence	unreviewed	190	dedicated_death_script;fame_reward;gold_grade_review_only;progression_effect;task_ir_spawn;team_reward;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \Task\活动\邪灵瘟王.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	150	4	gold	ActiveAttack		0	/Char/怪物/058.chr	\Task\活动\邪灵瘟王.txt
-npc-template/npc-list/石化僵尸	石化僵尸	Enemy	P1-gameplay-evidence	unreviewed	185	dedicated_death_script;progression_effect;quest_fight_text;task_ir_spawn	专用死亡脚本 \Task\活动\石化僵尸.txt；任务脚本动态生成：\Task\物品\通灵珠.txt；任务文本明确要求击败：【启缘篇】清除隐患	64	0	white	ActiveAttack	武当山洞	100	/Char/地图/华中/武当山洞/石化僵尸.chr	\Task\活动\石化僵尸.txt
+npc-template/npc-list/石化僵尸	石化僵尸	Enemy	P1-gameplay-evidence	unreviewed	185	dedicated_death_script;progression_effect;quest_fight_text;task_ir_spawn	专用死亡脚本 \Task\活动\石化僵尸.txt；任务脚本动态生成：\Task\物品\通灵珠.txt；任务文本明确要求击败：生死茫茫	64	0	white	ActiveAttack	武当山洞	100	/Char/地图/华中/武当山洞/石化僵尸.chr	\Task\活动\石化僵尸.txt
 npc-template/npc-list/万年树妖	万年树妖	Enemy	P1-gameplay-evidence	unreviewed	180	dedicated_death_script;gold_grade_review_only;task_ir_spawn;team_reward;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \Task\宝洞\万年树妖死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	60	4	gold	ActiveAttack		0	/Char/任务/关卡/万年树妖.chr	\Task\宝洞\万年树妖死亡脚本.txt
 npc-template/npc-list/双斧魔将	双斧魔将	Enemy	P1-gameplay-evidence	unreviewed	180	dedicated_death_script;gold_grade_review_only;task_ir_spawn;team_reward;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \Task\宝洞\双斧魔将死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	60	4	gold	ActiveAttack		0	/Char/地图/华中/桐柏山秘道/双斧猪妖.chr	\Task\宝洞\双斧魔将死亡脚本.txt
 npc-template/npc-list/守护兽	守护兽	Enemy	P1-gameplay-evidence	unreviewed	180	dedicated_death_script;fame_reward;progression_effect;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\活动\试炼紫怪脚本.txt；任务脚本动态生成：\Task\活动\删除\自动运行\自动运行脚本.txt、\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	80	3	purple	ActiveAttack	试炼幻境	5	/char/怪物/035.chr	\Task\活动\试炼紫怪脚本.txt
@@ -49,12 +49,14 @@ npc-template/npc-list/幽冥象魔	幽冥象魔	Enemy	P1-gameplay-evidence	unrev
 npc-template/npc-list/幽冥鬼狐	幽冥鬼狐	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\宝洞\幽冥鬼狐死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	80	3	purple	ActiveAttack		0	/char/活动/幽冥鬼狐.chr	\Task\宝洞\幽冥鬼狐死亡脚本.txt
 npc-template/npc-list/幽冥鹰王	幽冥鹰王	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \task\宝洞\幽冥鹰王.txt；任务脚本动态生成：\Task\活动\删除\自动运行\自动运行脚本.txt、\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	55	1	green	ActiveAttack		0	/Char/任务/关卡/铁翼寒鹰.chr	\task\宝洞\幽冥鹰王.txt
 npc-template/npc-list/怒斩金将	怒斩金将	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\宝洞\怒斩金将死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	85	3	purple	ActiveAttack		0	/char/活动/怒斩金将.chr	\Task\宝洞\怒斩金将死亡脚本.txt
-npc-template/npc-list/独眼盗贼	独眼盗贼	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;quest_fight_text;task_ir_spawn	专用死亡脚本 \Task\活动\独眼盗贼死亡脚本.txt；任务脚本动态生成：\Task\活动\缉毒奖励.txt；任务文本明确要求击败：爱意绵绵	22	0	white	ActiveAttack	仙霞岭秘道	400	/char/地图/华东/仙霞岭秘道/独眼盗贼.chr	\Task\活动\独眼盗贼死亡脚本.txt
+npc-template/npc-list/火融兽	火融兽	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;quest_fight_text;task_ir_spawn	专用死亡脚本 \Task\活动\火融兽死亡脚本.txt；任务脚本动态生成：\Task\活动\删除\五子闯天关\闯关打怪.txt、\Task\活动\删除\火融兽死亡脚本.txt；任务文本明确要求击败：五子闯天关	60	2	blue	PassiveAttack		0	/Char/动物/050.chr	\Task\活动\火融兽死亡脚本.txt
+npc-template/npc-list/独眼盗贼	独眼盗贼	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;quest_fight_text;task_ir_spawn	专用死亡脚本 \Task\活动\独眼盗贼死亡脚本.txt；任务脚本动态生成：\Task\活动\缉毒奖励.txt；任务文本明确要求击败：灭门血案	22	0	white	ActiveAttack	仙霞岭秘道	400	/char/地图/华东/仙霞岭秘道/独眼盗贼.chr	\Task\活动\独眼盗贼死亡脚本.txt
 npc-template/npc-list/罗刹鬼	罗刹鬼	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \task\宝洞\蓝怪死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	50	2	blue	ActiveAttack		0	/Char/任务/关卡/罗刹鬼.chr	\task\宝洞\蓝怪死亡脚本.txt
 npc-template/npc-list/荆刺猪王	荆刺猪王	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \task\宝洞\绿怪死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	40	1	green	ActiveAttack		0	/Char/任务/关卡/荆刺猪王.chr	\task\宝洞\绿怪死亡脚本.txt
-npc-template/npc-list/虾兵	虾兵	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;quest_fight_text;task_ir_spawn	专用死亡脚本 \Task\活动\虾兵.txt；任务脚本动态生成：\Task\活动\删除\自动运行\自动运行脚本.txt、\Task\自动运行\原始文件\未激活脚本（自动运行）.txt；任务文本明确要求击败：渡魔之法	40	1	green	ActiveAttack		0	/char/地图/华中/洞庭湖底/巡湖虾兵.chr	\Task\活动\虾兵.txt
+npc-template/npc-list/虾兵	虾兵	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;quest_fight_text;task_ir_spawn	专用死亡脚本 \Task\活动\虾兵.txt；任务脚本动态生成：\Task\活动\删除\自动运行\自动运行脚本.txt、\Task\自动运行\原始文件\未激活脚本（自动运行）.txt；任务文本明确要求击败：往生之镜	40	1	green	ActiveAttack		0	/char/地图/华中/洞庭湖底/巡湖虾兵.chr	\Task\活动\虾兵.txt
 npc-template/npc-list/血刀魔卫	血刀魔卫	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\宝洞\紫怪死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	60	3	purple	ActiveAttack		0	/Char/任务/关卡/血刀魔卫.chr	\Task\宝洞\紫怪死亡脚本.txt
 npc-template/npc-list/血狼魔王	血狼魔王	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\宝洞\紫怪死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	60	3	purple	ActiveAttack		0	/Char/任务/关卡/血狼魔王.chr	\Task\宝洞\紫怪死亡脚本.txt
+npc-template/npc-list/金锤盗贼	金锤盗贼	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;quest_fight_text;task_ir_spawn	专用死亡脚本 \Task\活动\金锤盗贼死亡脚本.txt；任务脚本动态生成：\Task\活动\缉毒奖励.txt；任务文本明确要求击败：赏金种树	24	0	white	ActiveAttack	仙霞岭秘道	400	/char/地图/华东/仙霞岭秘道/金锤盗贼.chr	\Task\活动\金锤盗贼死亡脚本.txt
 npc-template/npc-list/铁翼寒鹰	铁翼寒鹰	Enemy	P1-gameplay-evidence	unreviewed	170	dedicated_death_script;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \task\宝洞\绿怪死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	40	1	green	ActiveAttack		0	/Char/任务/关卡/铁翼寒鹰.chr	\task\宝洞\绿怪死亡脚本.txt
 npc-template/npc-list/啖炎魔	啖炎魔	Enemy	P1-gameplay-evidence	unreviewed	165	dedicated_death_script;progression_effect;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\活动\啖炎魔.txt；任务脚本动态生成：\Task\活动\祭祖特殊事件.txt	50	3	purple	ActiveAttack		0	/Char/召唤/001.chr	\Task\活动\啖炎魔.txt
 npc-template/npc-list/噬魂魔	噬魂魔	Enemy	P1-gameplay-evidence	unreviewed	165	dedicated_death_script;progression_effect;task_ir_spawn;team_reward;world_announcement	专用死亡脚本 \Task\活动\噬魂魔.txt；任务脚本动态生成：\Task\活动\祭祖特殊事件.txt	60	3	purple	ActiveAttack		0	/Char/召唤/006.chr	\Task\活动\噬魂魔.txt
@@ -109,10 +111,8 @@ npc-template/npc-list/幻翼	幻翼	Enemy	P1-gameplay-evidence	unreviewed	115	de
 npc-template/npc-list/幽冥界之鬼	幽冥界之鬼	Enemy	P1-gameplay-evidence	unreviewed	115	dedicated_death_script;task_ir_spawn	专用死亡脚本 \Task\活动\幽冥界之鬼.txt；任务脚本动态生成：\Task\活动\幽冥界再袭.txt	70	3	purple	ActiveAttack		0	/char/怪物/042.chr	\Task\活动\幽冥界之鬼.txt
 npc-template/npc-list/树灵	树灵	Enemy	P1-gameplay-evidence	unreviewed	115	dedicated_death_script;fame_reward;progression_effect;team_reward;world_announcement	专用死亡脚本 \Task\活动\试炼蓝怪脚本.txt	70	2	blue	ActiveAttack	试炼幻境	5	/char/召唤/006.chr	\Task\活动\试炼蓝怪脚本.txt
 npc-template/npc-list/沙魔	沙魔	Enemy	P1-gameplay-evidence	unreviewed	115	dedicated_death_script;task_ir_spawn	专用死亡脚本 \Task\活动\沙魔死亡脚本.txt；任务脚本动态生成：\Task\活动\绿化杭州城.txt	50	2	blue	ActiveAttack		0	/char/地图/华东/奇石洞/石金刚.chr	\Task\活动\沙魔死亡脚本.txt
-npc-template/npc-list/火融兽	火融兽	Enemy	P1-gameplay-evidence	unreviewed	115	dedicated_death_script;task_ir_spawn	专用死亡脚本 \Task\活动\火融兽死亡脚本.txt；任务脚本动态生成：\Task\活动\删除\五子闯天关\闯关打怪.txt、\Task\活动\删除\火融兽死亡脚本.txt	60	2	blue	PassiveAttack		0	/Char/动物/050.chr	\Task\活动\火融兽死亡脚本.txt
 npc-template/npc-list/草精灵	草精灵	Enemy	P1-gameplay-evidence	unreviewed	115	dedicated_death_script;task_ir_spawn	专用死亡脚本 \Task\活动\草精灵死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\未激活脚本（自动运行）.txt	30	0	white	PassiveAttack		0	/char/动物/118.chr	\Task\活动\草精灵死亡脚本.txt
 npc-template/npc-list/蟹将	蟹将	Enemy	P1-gameplay-evidence	unreviewed	115	dedicated_death_script;task_ir_spawn	专用死亡脚本 \Task\活动\蟹将.txt；任务脚本动态生成：\Task\活动\删除\自动运行\自动运行脚本.txt、\Task\自动运行\原始文件\未激活脚本（自动运行）.txt	50	2	blue	ActiveAttack		0	/Char/地图/华东/太湖湖底/螃蟹.chr	\Task\活动\蟹将.txt
-npc-template/npc-list/金锤盗贼	金锤盗贼	Enemy	P1-gameplay-evidence	unreviewed	115	dedicated_death_script;task_ir_spawn	专用死亡脚本 \Task\活动\金锤盗贼死亡脚本.txt；任务脚本动态生成：\Task\活动\缉毒奖励.txt	24	0	white	ActiveAttack	仙霞岭秘道	400	/char/地图/华东/仙霞岭秘道/金锤盗贼.chr	\Task\活动\金锤盗贼死亡脚本.txt
 npc-template/npc-list/鳐鳐	鳐鳐	Enemy	P1-gameplay-evidence	unreviewed	115	dedicated_death_script;task_ir_spawn	专用死亡脚本 \Task\活动\鳐鳐死亡脚本.txt；任务脚本动态生成：\Task\自动运行\原始文件\未激活脚本（自动运行）.txt	30	0	white	PassiveAttack		0	/char/动物/117.chr	\Task\活动\鳐鳐死亡脚本.txt
 npc-template/npc-list/战魔元帅	战魔元帅	Enemy	P1-gameplay-evidence	unreviewed	95	dedicated_death_script;gold_grade_review_only;progression_effect;world_announcement	金色品阶，仅用于扩大审核集合；专用死亡脚本 \Task\活动\战魔元帅.txt	70	4	gold	ActiveAttack	比武场	1	/char/活动/幽冥战将.chr	\Task\活动\战魔元帅.txt
 npc-template/npc-list/伏魔队员丁	伏魔队员丁	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\江陵府\郭督军.txt	50	0	white	Talk	江陵府	1	/Char/任务/伏魔队员丁.chr	
@@ -140,7 +140,7 @@ npc-template/npc-list/李旺年	李旺年	FriendlyNpc	P1-gameplay-evidence	unrev
 npc-template/npc-list/杜员外	杜员外	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\杭州城\杜员外.txt	12	0	white	Talk	杭州城	1	/char/任务/杜员外.chr	
 npc-template/npc-list/杨玉欢	杨玉欢	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\桐柏山秘道\杨玉欢.txt	61	0	white	Talk	桐柏山秘道	1	/Char/任务/杨玉欢.chr	
 npc-template/npc-list/杨衡	杨衡	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\太湖湖底\杨衡.txt	44	0	white	Talk	太湖湖底	1	/char/任务/杨衡.chr	
-npc-template/npc-list/柳青武	柳青武	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\洞庭湖\柳青武.txt	70	0	white	Talk		0	/char/任务/郭督军.chr	
+npc-template/npc-list/柳青武	柳青武	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\洞庭湖\柳青武.txt	70	0	white	Talk	洞庭湖	1	/char/任务/郭督军.chr	
 npc-template/npc-list/樵夫周	樵夫周	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\衡山\樵夫周.txt	60	0	white	Talk	衡山	1	/Char/任务/樵夫周.chr	
 npc-template/npc-list/武梦回	武梦回	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\武陵源\武梦回.txt	60	0	white	Talk	武陵源	1	/char/任务/武梦回.chr	
 npc-template/npc-list/清瑶公主	清瑶公主	FriendlyNpc	P1-gameplay-evidence	unreviewed	80	task_ir_npc_attack	任务脚本显式 NpcAttack：\Talk\洞庭湖底\清瑶公主.txt	56	0	white	Talk	洞庭湖底	1	/Char/任务/清瑶公主.chr	
@@ -172,20 +172,45 @@ npc-template/npc-list/牛头卫士	牛头卫士	Enemy	P1-gameplay-evidence	unrev
 npc-template/npc-list/羊头卫士	羊头卫士	Enemy	P1-gameplay-evidence	unreviewed	70	dedicated_death_script	专用死亡脚本 \Task\宝洞\白怪死亡脚本.txt	40	0	white	ActiveAttack	花雨洞二层	50	/Char/任务/关卡/羊头卫士.chr	\Task\宝洞\白怪死亡脚本.txt
 npc-template/npc-list/骷髅武士	骷髅武士	Enemy	P1-gameplay-evidence	unreviewed	70	dedicated_death_script	专用死亡脚本 \Task\宝洞\白怪死亡脚本.txt	50	0	white	ActiveAttack	花雨洞二层	50	/Char/任务/关卡/骷髅武士.chr	\Task\宝洞\白怪死亡脚本.txt
 npc-template/npc-list/魔龙蜕	魔龙蜕	Enemy	P1-gameplay-evidence	unreviewed	70	dedicated_death_script	专用死亡脚本 \Task\宝洞\七星洞白怪死亡脚本.txt	40	0	white	ActiveAttack	七星洞二层	60	/char/地图/华东/武夷山/千年龙蜕.chr	\Task\宝洞\七星洞白怪死亡脚本.txt
-npc-template/npc-list/水魔	水魔	Enemy	P2-review-superset	unreviewed	130	gold_grade_review_only;quest_fight_text;task_ir_spawn	金色品阶，仅用于扩大审核集合；任务脚本动态生成：\Task\活动\混沌五行奖励.txt；任务文本明确要求击败：酒肉和尚	100	4	gold	ActiveAttack		0	/char/活动/水魔.chr	
-npc-template/npc-list/夜叉	夜叉	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\他乡一.txt、\Task\主线任务\他乡故知.txt、\Task\主线任务\魔海一.txt；任务文本明确要求击败：行者之路	53	0	white	ActiveAttack	江陵府	1	/char/任务/夜叉.chr	
-npc-template/npc-list/尸刀鬼魅	尸刀鬼魅	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\尽释前嫌.txt；任务文本明确要求击败：马贩之忧	60	0	white	ActiveAttack		0	/Char/任务/尸刀鬼魅.chr	
-npc-template/npc-list/慧清的魔宠	慧清的魔宠	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\灵隐妖僧奖励.txt；任务文本明确要求击败：饺子贺新春	22	0	white	ActiveAttack		0	/char/任务/慧清的魔宠.chr	
-npc-template/npc-list/炎龙	炎龙	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\定风罩.txt；任务文本明确要求击败：治伤白药	120	2	blue	PassiveAttack		0	/Char/地图/华中/洞庭湖底/火龙蛟.chr	
-npc-template/npc-list/白虎	白虎	Enemy	P2-review-superset	unreviewed	120	dedicated_death_script;progression_effect;quest_fight_text	专用死亡脚本 \Task\活动\白虎.txt；任务文本明确要求击败：兄妹反目	59	0	white	ActiveAttack	衡山	100	/Char/地图/华中/衡山/白虎.chr	\Task\活动\白虎.txt
-npc-template/npc-list/藤树怪	藤树怪	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\玉符.txt；任务文本明确要求击败：洞庭湖水怪	60	2	blue	PassiveAttack		0	/Char/怪物/005.chr	
-npc-template/npc-list/邪魔龙神	邪魔龙神	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\杭州城\龙神三护卫奖励.txt；任务文本明确要求击败：【八仙】贪婪的叛僧	60	2	blue	ActiveAttack		0	/Char/任务/关卡/邪魔龙神.chr	
-npc-template/npc-list/锤象魔	锤象魔	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\一拍一.txt、\Task\主线任务\一拍两散.txt；任务文本明确要求击败：【八仙】采和归元	60	0	white	ActiveAttack		0	/Char/任务/锤象魔.chr	
-npc-template/npc-list/鬼魂	鬼魂	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\凤烛.txt；任务文本明确要求击败：厨师佐料	18	0	white	ActiveAttack		0	/char/任务/鬼魂.chr	
-npc-template/npc-list/魔种慧清	魔种慧清	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\玲珑宝盒之怪.txt；任务文本明确要求击败：村民的希望	35	0	white	ActiveAttack		0	/char/任务/魔种慧清.chr	
-npc-template/npc-list/魔蛟	魔蛟	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\癸水魔符.txt；任务文本明确要求击败：酒肉和尚	120	2	blue	PassiveAttack		0	/char/地图/华东/武夷山/蟒蛇王.chr	
-npc-template/npc-list/蟒蛇王	蟒蛇王	Enemy	P2-review-superset	unreviewed	105	dedicated_death_script;quest_fight_text	专用死亡脚本 \Task\活动\蟒蛇王死亡脚本.txt；任务文本明确要求击败：侠之大者	48	0	white	PassiveAttack	武夷山	400	/char/地图/华东/武夷山/蟒蛇王.chr	\Task\活动\蟒蛇王死亡脚本.txt
-npc-template/npc-list/金匙盗贼	金匙盗贼	Enemy	P2-review-superset	unreviewed	105	dedicated_death_script;quest_fight_text	专用死亡脚本 \Task\活动\金匙盗贼死亡脚本.txt；任务文本明确要求击败：爱意绵绵	21	0	white	ActiveAttack	仙霞岭秘道	400	/char/地图/华东/仙霞岭秘道/金匙盗贼.chr	\Task\活动\金匙盗贼死亡脚本.txt
+npc-template/npc-list/鱼妖	鱼妖	Enemy	P2-review-superset	unreviewed	150	dedicated_death_script;progression_effect;quest_fight_text;world_announcement	专用死亡脚本 \Task\活动\滇池死亡脚本.txt；任务文本明确要求击败：百炼真魔	130	2	blue	ActiveAttack	滇池池底	500	/Char/动物/119.chr	\Task\活动\滇池死亡脚本.txt
+npc-template/npc-list/水魔	水魔	Enemy	P2-review-superset	unreviewed	130	gold_grade_review_only;quest_fight_text;task_ir_spawn	金色品阶，仅用于扩大审核集合；任务脚本动态生成：\Task\活动\混沌五行奖励.txt；任务文本明确要求击败：混沌五行、鬼海魔劫	100	4	gold	ActiveAttack		0	/char/活动/水魔.chr	
+npc-template/npc-list/九凤守将	九凤守将	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\九凤镯.txt；任务文本明确要求击败：千年之恋	45	1	green	ActiveAttack		0	/char/召唤/005.chr	
+npc-template/npc-list/九尾狐	九尾狐	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\他乡一.txt、\Task\主线任务\他乡故知.txt、\Task\主线任务\同室一.txt；任务文本明确要求击败：他乡故知	60	0	white	ActiveAttack		0	/Char/任务/九尾狐.chr	
+npc-template/npc-list/二郎神	二郎神	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\宝莲灯.txt；任务文本明确要求击败：孝感动天	40	3	purple	ActiveAttack		0	/char/召唤/002.chr	
+npc-template/npc-list/凶鬼	凶鬼	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\凡尘一.txt、\Task\主线任务\凡尘仙女.txt；任务文本明确要求击败：凡尘仙女	60	0	white	ActiveAttack		0	/Char/任务/凶鬼.chr	
+npc-template/npc-list/刀隼	刀隼	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\他乡一.txt、\Task\主线任务\他乡故知.txt；任务文本明确要求击败：他乡故知	59	0	white	ActiveAttack		0	/Char/任务/刀隼.chr	
+npc-template/npc-list/华仁	华仁	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\魔途献艺.txt、\Task\主线任务\魔途献艺一.txt；任务文本明确要求击败：魔途献艺	50	0	white	ActiveAttack		0	/Char/任务/华仁.chr	
+npc-template/npc-list/土魔	土魔	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\活动\混沌五行奖励.txt；任务文本明确要求击败：混沌五行	95	3	purple	ActiveAttack		0	/char/活动/土魔.chr	
+npc-template/npc-list/夜叉	夜叉	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\他乡一.txt、\Task\主线任务\他乡故知.txt、\Task\主线任务\魔海一.txt；任务文本明确要求击败：他乡故知、祸不单行、魔海螳螂	53	0	white	ActiveAttack	江陵府	1	/char/任务/夜叉.chr	
+npc-template/npc-list/天宫刀兵	天宫刀兵	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\飞升\四飞飞仙.txt；任务文本明确要求击败：殊途同归之飞仙	85	2	blue	ActiveAttack		0	/char/召唤/002.chr	
+npc-template/npc-list/天庭追兵	天庭追兵	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\天符纸.txt、\Task\物品\幻化符.txt；任务文本明确要求击败：孝感动天	20	0	white	ActiveAttack		0	/Char/任务/郭督军.chr	
+npc-template/npc-list/尸刀鬼魅	尸刀鬼魅	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\尽释前嫌.txt；任务文本明确要求击败：尽释前嫌	60	0	white	ActiveAttack		0	/Char/任务/尸刀鬼魅.chr	
+npc-template/npc-list/巨熊怪	巨熊怪	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\一拍一.txt、\Task\主线任务\一拍两散一.txt；任务文本明确要求击败：一拍两散	60	0	white	ActiveAttack		0	/Char/任务/巨熊怪.chr	
+npc-template/npc-list/慧清的魔宠	慧清的魔宠	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\灵隐妖僧奖励.txt；任务文本明确要求击败：灵隐妖僧	22	0	white	ActiveAttack		0	/char/任务/慧清的魔宠.chr	
+npc-template/npc-list/无头魔	无头魔	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\魔海一.txt、\Task\主线任务\魔海螳螂.txt；任务文本明确要求击败：魔海螳螂	59	0	white	ActiveAttack		0	/Char/任务/无头魔.chr	
+npc-template/npc-list/木魔	木魔	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\活动\混沌五行奖励.txt；任务文本明确要求击败：混沌五行	95	3	purple	ActiveAttack		0	/char/活动/木魔.chr	
+npc-template/npc-list/枯木花妖	枯木花妖	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\朽木.txt；任务文本明确要求击败：百草学堂	50	2	blue	ActiveAttack		0	/Char/任务/枯木花妖.chr	
+npc-template/npc-list/树虫	树虫	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\活动\绿化杭州城.txt；任务文本明确要求击败：绿化杭州城	35	0	white	PassiveAttack		0	/Char/地图/华中/武陵源/赤蜈蚣.chr	
+npc-template/npc-list/火魔	火魔	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\活动\混沌五行奖励.txt；任务文本明确要求击败：混沌五行	95	3	purple	ActiveAttack		0	/char/活动/火魔.chr	
+npc-template/npc-list/炎龙	炎龙	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\定风罩.txt；任务文本明确要求击败：仙道降龙	120	2	blue	PassiveAttack		0	/Char/地图/华中/洞庭湖底/火龙蛟.chr	
+npc-template/npc-list/白虎	白虎	Enemy	P2-review-superset	unreviewed	120	dedicated_death_script;progression_effect;quest_fight_text	专用死亡脚本 \Task\活动\白虎.txt；任务文本明确要求击败：惑虎一族	59	0	white	ActiveAttack	衡山	100	/Char/地图/华中/衡山/白虎.chr	\Task\活动\白虎.txt
+npc-template/npc-list/藤树怪	藤树怪	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\玉符.txt；任务文本明确要求击败：狼来了	60	2	blue	PassiveAttack		0	/Char/怪物/005.chr	
+npc-template/npc-list/赤明	赤明	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\飞升\三飞之天人五衰.txt；任务文本明确要求击败：天人五衰	65	0	white	ActiveAttack		0	/char/任务/关卡/幽冥鬼王.chr	
+npc-template/npc-list/邪魔龙神	邪魔龙神	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\杭州城\龙神三护卫奖励.txt；任务文本明确要求击败：龙神三护卫	60	2	blue	ActiveAttack		0	/Char/任务/关卡/邪魔龙神.chr	
+npc-template/npc-list/金魔	金魔	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\活动\混沌五行奖励.txt；任务文本明确要求击败：混沌五行	95	3	purple	ActiveAttack		0	/char/活动/金魔.chr	
+npc-template/npc-list/锤象魔	锤象魔	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\一拍一.txt、\Task\主线任务\一拍两散.txt；任务文本明确要求击败：一拍两散、猎人之子	60	0	white	ActiveAttack		0	/Char/任务/锤象魔.chr	
+npc-template/npc-list/雷兽	雷兽	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\同室一.txt、\Task\主线任务\同室操戈.txt；任务文本明确要求击败：同室操戈	60	0	white	ActiveAttack		0	/Char/任务/雷兽.chr	
+npc-template/npc-list/青须寒鬼	青须寒鬼	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\一拍一.txt、\Task\主线任务\一拍两散.txt、\Task\主线任务\一拍两散一.txt；任务文本明确要求击败：一拍两散	62	0	white	ActiveAttack		0	/Char/任务/青须寒鬼.chr	
+npc-template/npc-list/青鱼妖	青鱼妖	Enemy	P2-review-superset	unreviewed	120	dedicated_death_script;progression_effect;quest_fight_text	专用死亡脚本 \Task\活动\青鱼妖.txt；任务文本明确要求击败：百炼真魔	63	0	white	ActiveAttack	洞庭湖底	100	/Char/地图/华中/洞庭湖底/青鱼妖.chr	\Task\活动\青鱼妖.txt
+npc-template/npc-list/鬼魂	鬼魂	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\凤烛.txt；任务文本明确要求击败：柳家大院	18	0	white	ActiveAttack		0	/char/任务/鬼魂.chr	
+npc-template/npc-list/魔将	魔将	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\飞升\三飞之天人五衰.txt；任务文本明确要求击败：天人五衰	60	0	white	ActiveAttack		0	/char/任务/关卡/血刀魔卫.chr	
+npc-template/npc-list/魔界刀将	魔界刀将	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\飞升\四飞飞魔.txt；任务文本明确要求击败：殊途同归之飞魔	85	2	blue	ActiveAttack		0	/char/任务/赤魔侯.chr	
+npc-template/npc-list/魔种慧清	魔种慧清	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\主线任务\玲珑宝盒之怪.txt；任务文本明确要求击败：黄金玲珑	35	0	white	ActiveAttack		0	/char/任务/魔种慧清.chr	
+npc-template/npc-list/魔蛟	魔蛟	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\癸水魔符.txt；任务文本明确要求击败：百炼真魔、鬼海魔劫	120	2	blue	PassiveAttack		0	/char/地图/华东/武夷山/蟒蛇王.chr	
+npc-template/npc-list/黑白无常	黑白无常	Enemy	P2-review-superset	unreviewed	120	quest_fight_text;task_ir_spawn	任务脚本动态生成：\Task\物品\招魂幡.txt；任务文本明确要求击败：孝感动天	40	3	purple	ActiveAttack		0	/char/任务/断狱无常.chr	
+npc-template/npc-list/蟒蛇王	蟒蛇王	Enemy	P2-review-superset	unreviewed	105	dedicated_death_script;quest_fight_text	专用死亡脚本 \Task\活动\蟒蛇王死亡脚本.txt；任务文本明确要求击败：决战蛇群	48	0	white	PassiveAttack	武夷山	400	/char/地图/华东/武夷山/蟒蛇王.chr	\Task\活动\蟒蛇王死亡脚本.txt
+npc-template/npc-list/金匙盗贼	金匙盗贼	Enemy	P2-review-superset	unreviewed	105	dedicated_death_script;quest_fight_text	专用死亡脚本 \Task\活动\金匙盗贼死亡脚本.txt；任务文本明确要求击败：灭门血案	21	0	white	ActiveAttack	仙霞岭秘道	400	/char/地图/华东/仙霞岭秘道/金匙盗贼.chr	\Task\活动\金匙盗贼死亡脚本.txt
+npc-template/npc-list/食人花	食人花	Enemy	P2-review-superset	unreviewed	105	dedicated_death_script;quest_fight_text	专用死亡脚本 \Task\活动\食人花死亡脚本.txt；任务文本明确要求击败：收服花魔	7	0	white	PassiveAttack	仙霞岭	500	/char/地图/华东/仙霞岭/食人花.chr	\Task\活动\食人花死亡脚本.txt
 npc-template/npc-list/凌波仙子	凌波仙子	Enemy	P2-review-superset	unreviewed	100	dedicated_death_script;progression_effect;team_reward;world_announcement	专用死亡脚本 \Task\活动\试炼绿怪脚本.txt	65	1	green	ActiveAttack	试炼幻境	20	/char/美女/004.chr	\Task\活动\试炼绿怪脚本.txt
 npc-template/npc-list/巨毒骷髅	巨毒骷髅	Enemy	P2-review-superset	unreviewed	100	dedicated_death_script;progression_effect;team_reward;world_announcement	专用死亡脚本 \Task\活动\五行绿怪死亡脚本.txt	95	1	green	ActiveAttack	五行山山洞三	15	/char/活动/木3.chr	\Task\活动\五行绿怪死亡脚本.txt
 npc-template/npc-list/烈焰猪怪	烈焰猪怪	Enemy	P2-review-superset	unreviewed	100	dedicated_death_script;progression_effect;team_reward;world_announcement	专用死亡脚本 \Task\活动\五行绿怪死亡脚本.txt	95	1	green	ActiveAttack	五行山山洞三	10	/char/活动/火2.chr	\Task\活动\五行绿怪死亡脚本.txt
@@ -245,7 +270,6 @@ npc-template/npc-list/魔域鬼王	魔域鬼王	Enemy	P2-review-superset	unrevie
 npc-template/npc-list/魔毒蛙	魔毒蛙	Enemy	P2-review-superset	unreviewed	95	dedicated_death_script;progression_effect;world_announcement	专用死亡脚本 \Task\活动\滇池死亡脚本.txt	125	0	white	ActiveAttack	滇池	400	/Char/动物/056.chr	\Task\活动\滇池死亡脚本.txt
 npc-template/npc-list/魔虫精	魔虫精	Enemy	P2-review-superset	unreviewed	95	dedicated_death_script;progression_effect;world_announcement	专用死亡脚本 \Task\活动\泰山死亡脚本.txt	115	1	green	ActiveAttack	泰山	20	/Char/动物/107.chr	\Task\活动\泰山死亡脚本.txt
 npc-template/npc-list/魔蝶仙子	魔蝶仙子	Enemy	P2-review-superset	unreviewed	95	dedicated_death_script;progression_effect;world_announcement	专用死亡脚本 \Task\活动\泰山死亡脚本.txt	115	2	blue	ActiveAttack	泰山	2	/Char/动物/133.chr	\Task\活动\泰山死亡脚本.txt
-npc-template/npc-list/鱼妖	鱼妖	Enemy	P2-review-superset	unreviewed	95	dedicated_death_script;progression_effect;world_announcement	专用死亡脚本 \Task\活动\滇池死亡脚本.txt	130	2	blue	ActiveAttack	滇池池底	500	/Char/动物/119.chr	\Task\活动\滇池死亡脚本.txt
 npc-template/npc-list/天兵统帅真身	天兵统帅真身	Enemy	P2-review-superset	unreviewed	75	gold_grade_review_only;task_ir_spawn	金色品阶，仅用于扩大审核集合；任务脚本动态生成：\Task\飞升\四飞飞仙.txt	90	4	gold	ActiveAttack		0	/char/召唤/005.chr	
 npc-template/npc-list/魔界统领真身	魔界统领真身	Enemy	P2-review-superset	unreviewed	75	gold_grade_review_only;task_ir_spawn	金色品阶，仅用于扩大审核集合；任务脚本动态生成：\Task\飞升\四飞飞魔.txt	90	4	gold	ActiveAttack		0	/Char/任务/关卡/巨斧熊魔.chr	
 npc-template/npc-list/战魔侍卫	战魔侍卫	Enemy	P2-review-superset	unreviewed	70	dedicated_death_script;world_announcement	专用死亡脚本 \Task\活动\战魔侍卫.txt	40	1	green	ActiveAttack	比武场	1	/Char/地图/华中/武当山洞/剪刀羊精.chr	\Task\活动\战魔侍卫.txt
@@ -254,32 +278,22 @@ npc-template/npc-list/战魔将军	战魔将军	Enemy	P2-review-superset	unrevie
 npc-template/npc-list/百年花妖	百年花妖	Enemy	P2-review-superset	unreviewed	70	dedicated_death_script;world_announcement	专用死亡脚本 \Task\活动\花妖死亡脚本.txt	25	1	green	ActiveAttack		0	/Char/地图/华中/江陵府/三色花妖.chr	\Task\活动\花妖死亡脚本.txt
 npc-template/npc-list/七彩锦鸡	七彩锦鸡	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊任务\赏金\赏金召唤.txt	4	2	blue	ActiveAttack	杭州城	1	/char/地图/华东/杭州城/七彩锦鸡.chr	
 npc-template/npc-list/三色花妖	三色花妖	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	53	2	blue	ActiveAttack	江陵府	38	/Char/地图/华中/江陵府/三色花妖.chr	
-npc-template/npc-list/九凤守将	九凤守将	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\九凤镯.txt	45	1	green	ActiveAttack		0	/char/召唤/005.chr	
-npc-template/npc-list/九尾狐	九尾狐	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\他乡一.txt、\Task\主线任务\他乡故知.txt、\Task\主线任务\同室一.txt	60	0	white	ActiveAttack		0	/Char/任务/九尾狐.chr	
-npc-template/npc-list/二郎神	二郎神	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\宝莲灯.txt	40	3	purple	ActiveAttack		0	/char/召唤/002.chr	
 npc-template/npc-list/六角魔牛	六角魔牛	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	56	2	blue	ActiveAttack	武陵源	25	/Char/地图/华中/武陵源/六角魔牛.chr	
-npc-template/npc-list/凶鬼	凶鬼	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\凡尘一.txt、\Task\主线任务\凡尘仙女.txt	60	0	white	ActiveAttack		0	/Char/任务/凶鬼.chr	
-npc-template/npc-list/刀隼	刀隼	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\他乡一.txt、\Task\主线任务\他乡故知.txt	59	0	white	ActiveAttack		0	/Char/任务/刀隼.chr	
 npc-template/npc-list/剪刀羊精	剪刀羊精	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	66	2	blue	ActiveAttack	武当山洞	44	/Char/地图/华中/武当山洞/剪刀羊精.chr	
 npc-template/npc-list/千年古藤	千年古藤	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\五狱引神符.txt、\Task\特殊任务\赏金\赏金召唤.txt	8	2	blue	ActiveAttack	仙霞岭	1	/char/地图/华东/仙霞岭/千年古藤.chr	
 npc-template/npc-list/千年树妖	千年树妖	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	62	2	blue	ActiveAttack	武当山	31	/Char/地图/华中/武当山/千年树妖.chr	
 npc-template/npc-list/千年龙蜕	千年龙蜕	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\五狱引神符.txt、\Task\特殊任务\赏金\赏金召唤.txt	48	2	blue	ActiveAttack	武夷山	1	/char/地图/华东/武夷山/千年龙蜕.chr	
-npc-template/npc-list/华仁	华仁	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\魔途献艺.txt、\Task\主线任务\魔途献艺一.txt	50	0	white	ActiveAttack		0	/Char/任务/华仁.chr	
 npc-template/npc-list/华府家丁	华府家丁	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\魔途献艺.txt、\Task\主线任务\魔途献艺一.txt	50	0	white	ActiveAttack		0	/Char/任务/华府家丁.chr	
 npc-template/npc-list/变异的慧清	变异的慧清	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\十方之墓.txt	60	0	white	ActiveAttack		0	/Char/任务/变异的慧清.chr	
 npc-template/npc-list/古木精	古木精	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;progression_effect	专用死亡脚本 \Task\活动\古木精.txt	58	0	white	ActiveAttack	武当山	100	/Char/地图/华中/武当山/古木精.chr	\Task\活动\古木精.txt
 npc-template/npc-list/吸血蝠王	吸血蝠王	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\五狱引神符.txt、\Task\特殊任务\赏金\赏金召唤.txt	28	2	blue	ActiveAttack	七星洞	1	/char/地图/华东/七星洞/吸血蝠王.chr	
 npc-template/npc-list/嗜血蝎子王	嗜血蝎子王	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊任务\赏金\赏金召唤.txt	16	2	blue	ActiveAttack	天目山	1	/char/地图/华东/天目山/嗜血蝎子王.chr	
 npc-template/npc-list/噬灵魔魂	噬灵魔魂	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;team_reward	专用死亡脚本 \Task\活动\万邪岭死亡脚本.txt	145	0	white	ActiveAttack	万邪岭	400	/Char/怪物/039.chr	\Task\活动\万邪岭死亡脚本.txt
-npc-template/npc-list/土魔	土魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\混沌五行奖励.txt	95	3	purple	ActiveAttack		0	/char/活动/土魔.chr	
-npc-template/npc-list/天宫刀兵	天宫刀兵	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\飞升\四飞飞仙.txt	85	2	blue	ActiveAttack		0	/char/召唤/002.chr	
 npc-template/npc-list/天帅侍卫	天帅侍卫	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\飞升\四飞飞仙.txt	65	3	purple	ActiveAttack		0	/char/召唤/004.chr	
-npc-template/npc-list/天庭追兵	天庭追兵	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\天符纸.txt、\Task\物品\幻化符.txt	20	0	white	ActiveAttack		0	/Char/任务/郭督军.chr	
 npc-template/npc-list/寒冰尸魔	寒冰尸魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\同室一.txt、\Task\主线任务\同室操戈.txt	63	0	white	ActiveAttack		0	/Char/任务/寒冰尸魔.chr	
 npc-template/npc-list/小金猪	小金猪	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	45	1	green	PassiveAttack		0	/Char/活动/小金猪.chr	
 npc-template/npc-list/巡湖虾兵	巡湖虾兵	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\江陵府\守护怪物.txt	63	0	white	ActiveAttack	洞庭湖底	100	/Char/地图/华中/洞庭湖底/巡湖虾兵.chr	
 npc-template/npc-list/巨斧恶鬼头领	巨斧恶鬼头领	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	63	2	blue	ActiveAttack	桐柏山秘道	56	/Char/地图/华中/桐柏山秘道/巨斧恶鬼头领.chr	
-npc-template/npc-list/巨熊怪	巨熊怪	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\一拍一.txt、\Task\主线任务\一拍两散一.txt	60	0	white	ActiveAttack		0	/Char/任务/巨熊怪.chr	
 npc-template/npc-list/巨蛙水妖	巨蛙水妖	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	60	2	blue	ActiveAttack	洞庭湖	44	/Char/地图/华中/洞庭湖/巨蛙水妖.chr	
 npc-template/npc-list/巨蝠妖	巨蝠妖	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\中秋放怪.txt	40	2	blue	ActiveAttack		0	/char/动物/106.chr	
 npc-template/npc-list/幻魔武士	幻魔武士	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;progression_effect	专用死亡脚本 \Task\活动\幻魔武士.txt	45	1	green	ActiveAttack	桃花岛	3	/char/地图/华东/武夷山秘道/骷髅将军.chr	\Task\活动\幻魔武士.txt
@@ -293,14 +307,10 @@ npc-template/npc-list/断狱无常	断狱无常	Enemy	P2-review-superset	unrevie
 npc-template/npc-list/无名水魔	无名水魔	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;progression_effect	专用死亡脚本 \Task\活动\无名水魔.txt	64	1	green	ActiveAttack	洞庭湖底	75	/Char/地图/华中/洞庭湖底/无名水魔.chr	\Task\活动\无名水魔.txt
 npc-template/npc-list/无头战魔	无头战魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\往日一.txt、\Task\主线任务\往日重现.txt	59	0	white	ActiveAttack		0	/Char/任务/无头战魔.chr	
 npc-template/npc-list/无头行尸	无头行尸	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\通灵珠.txt	64	0	white	ActiveAttack	武当山洞	100	/Char/地图/华中/武当山洞/无头行尸.chr	
-npc-template/npc-list/无头魔	无头魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\魔海一.txt、\Task\主线任务\魔海螳螂.txt	59	0	white	ActiveAttack		0	/Char/任务/无头魔.chr	
 npc-template/npc-list/普通盗贼	普通盗贼	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\删除\禁毒攻城\可疑强盗随机.txt	24	1	green	PassiveAttack		0	/char/地图/华东/仙霞岭秘道/巨斧强盗.chr	
 npc-template/npc-list/暗纹烈豹	暗纹烈豹	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\中秋放怪.txt	30	0	white	ActiveAttack		0	/char/动物/074.chr	
 npc-template/npc-list/暗魔巨石怪	暗魔巨石怪	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;team_reward	专用死亡脚本 \Task\活动\五行白怪死亡脚本.txt	95	0	white	ActiveAttack	五行山山洞三	70	/char/活动/土3.chr	\Task\活动\五行白怪死亡脚本.txt
-npc-template/npc-list/木魔	木魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\混沌五行奖励.txt	95	3	purple	ActiveAttack		0	/char/活动/木魔.chr	
-npc-template/npc-list/枯木花妖	枯木花妖	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\朽木.txt	50	2	blue	ActiveAttack		0	/Char/任务/枯木花妖.chr	
 npc-template/npc-list/枯藤妖王	枯藤妖王	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	55	2	blue	ActiveAttack	江陵府	38	/Char/地图/华中/江陵府/枯藤妖王.chr	
-npc-template/npc-list/树虫	树虫	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\绿化杭州城.txt	35	0	white	PassiveAttack		0	/Char/地图/华中/武陵源/赤蜈蚣.chr	
 npc-template/npc-list/桃树精	桃树精	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;progression_effect	专用死亡脚本 \Task\活动\桃树精.txt	53	1	green	ActiveAttack	武陵源	50	/Char/地图/华中/武陵源/桃树精.chr	\Task\活动\桃树精.txt
 npc-template/npc-list/毒蝎精	毒蝎精	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	55	2	blue	ActiveAttack	武陵源	25	/Char/地图/华中/武陵源/毒蝎精.chr	
 npc-template/npc-list/洞庭龙女	洞庭龙女	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	65	2	blue	ActiveAttack	洞庭湖底	56	/Char/地图/华中/洞庭湖底/洞庭龙女.chr	
@@ -308,7 +318,6 @@ npc-template/npc-list/深渊鬼魅	深渊鬼魅	Enemy	P2-review-superset	unrevie
 npc-template/npc-list/火狐妖	火狐妖	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\五狱引神符.txt、\Task\特殊任务\赏金\赏金召唤.txt	20	2	blue	ActiveAttack	雁荡山	1	/char/地图/华东/雁荡山/火狐妖.chr	
 npc-template/npc-list/火狼精	火狼精	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;progression_effect	专用死亡脚本 \Task\活动\火狼精.txt	55	1	green	ActiveAttack	武陵源	50	/Char/地图/华中/武陵源/火狼精.chr	\Task\活动\火狼精.txt
 npc-template/npc-list/火精	火精	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\青炔玉.txt	25	1	green	ActiveAttack		0	/char/任务/火精.chr	
-npc-template/npc-list/火魔	火魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\混沌五行奖励.txt	95	3	purple	ActiveAttack		0	/char/活动/火魔.chr	
 npc-template/npc-list/灵鼠	灵鼠	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\自动运行\原始文件\每分钟脚本.txt、\Task\自动运行\每分钟脚本.txt	50	1	green	PassiveAttack		0	/Char/活动/灵鼠.chr	
 npc-template/npc-list/炼狱魔神	炼狱魔神	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\神魄引魔丹.txt	60	0	white	ActiveAttack	桐柏山秘道二层	1	/char/任务/炼狱魔神.chr	
 npc-template/npc-list/烟馆打手	烟馆打手	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\删除\禁毒攻城\禁毒奖励.txt	60	0	white	ActiveAttack		0	/Char/人物/002.chr	
@@ -340,95 +349,104 @@ npc-template/npc-list/血腥冥鬼	血腥冥鬼	Enemy	P2-review-superset	unrevie
 npc-template/npc-list/诅咒火蟾精	诅咒火蟾精	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\五狱引神符.txt、\Task\特殊任务\赏金\赏金召唤.txt	40	2	blue	ActiveAttack	太湖	1	/char/地图/华东/太湖/诅咒火蟾精.chr	
 npc-template/npc-list/赤发鬼	赤发鬼	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	69	2	blue	ActiveAttack	衡山山洞	56	/Char/地图/华中/衡山山洞/赤发鬼.chr	
 npc-template/npc-list/赤发鬼王	赤发鬼王	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	70	2	blue	ActiveAttack	衡山山洞	100	/Char/地图/华中/衡山山洞/赤发鬼王.chr	
-npc-template/npc-list/赤明	赤明	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\飞升\三飞之天人五衰.txt	65	0	white	ActiveAttack		0	/char/任务/关卡/幽冥鬼王.chr	
 npc-template/npc-list/赤蜈蚣	赤蜈蚣	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;progression_effect	专用死亡脚本 \Task\活动\赤蜈蚣.txt	54	0	white	PassiveAttack	武陵源	100	/Char/地图/华中/武陵源/赤蜈蚣.chr	\Task\活动\赤蜈蚣.txt
 npc-template/npc-list/邪恶骨魔	邪恶骨魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\五狱引神符.txt、\Task\特殊任务\赏金\赏金召唤.txt	52	2	blue	ActiveAttack	武夷山秘道	1	/char/地图/华东/武夷山秘道/邪恶骨魔.chr	
 npc-template/npc-list/金光魔怪	金光魔怪	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;team_reward	专用死亡脚本 \Task\活动\五行白怪死亡脚本.txt	95	0	white	ActiveAttack	五行山山洞三	70	/char/活动/金4.chr	\Task\活动\五行白怪死亡脚本.txt
 npc-template/npc-list/金甲牛头怪	金甲牛头怪	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	58	2	blue	ActiveAttack	巫山	38	/Char/地图/华中/巫山/金甲牛头怪.chr	
 npc-template/npc-list/金身虎王	金身虎王	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	61	2	blue	ActiveAttack	衡山	100	/Char/地图/华中/衡山/金身虎王.chr	
-npc-template/npc-list/金魔	金魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\混沌五行奖励.txt	95	3	purple	ActiveAttack		0	/char/活动/金魔.chr	
 npc-template/npc-list/银尾妖狐	银尾妖狐	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\活动\删除\七夕\七夕奖励.txt	20	0	white	ActiveAttack		0	/Char/地图/华中/桐柏山秘道/女狐妖.chr	
 npc-template/npc-list/镇山虎	镇山虎	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;progression_effect	专用死亡脚本 \Task\活动\镇山虎.txt	61	1	green	ActiveAttack	衡山	100	/Char/地图/华中/衡山/镇山虎.chr	\Task\活动\镇山虎.txt
-npc-template/npc-list/雷兽	雷兽	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\同室一.txt、\Task\主线任务\同室操戈.txt	60	0	white	ActiveAttack		0	/Char/任务/雷兽.chr	
 npc-template/npc-list/青面羊魔	青面羊魔	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\通灵珠.txt	65	1	green	ActiveAttack	武当山洞	88	/Char/地图/华中/武当山洞/青面羊魔.chr	
-npc-template/npc-list/青须寒鬼	青须寒鬼	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\主线任务\一拍一.txt、\Task\主线任务\一拍两散.txt、\Task\主线任务\一拍两散一.txt	62	0	white	ActiveAttack		0	/Char/任务/青须寒鬼.chr	
-npc-template/npc-list/青鱼妖	青鱼妖	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;progression_effect	专用死亡脚本 \Task\活动\青鱼妖.txt	63	0	white	ActiveAttack	洞庭湖底	100	/Char/地图/华中/洞庭湖底/青鱼妖.chr	\Task\活动\青鱼妖.txt
 npc-template/npc-list/飞鱼	飞鱼	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	65	2	blue	ActiveAttack	洞庭湖底	56	/Char/地图/华中/洞庭湖底/飞鱼.chr	
 npc-template/npc-list/食人妖女	食人妖女	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	64	2	blue	ActiveAttack	桐柏山秘道	56	/Char/地图/华中/桐柏山秘道/食人妖女.chr	
 npc-template/npc-list/骷髅王	骷髅王	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;team_reward	专用死亡脚本 \Task\活动\万邪岭死亡脚本.txt	145	1	green	ActiveAttack	万邪岭	4	/Char/怪物/009.chr	\Task\活动\万邪岭死亡脚本.txt
 npc-template/npc-list/魉	魉	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\聚魂塔.txt	75	0	white	ActiveAttack		0	/char/任务/关卡/银铠牛神.chr	
-npc-template/npc-list/魔将	魔将	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\飞升\三飞之天人五衰.txt	60	0	white	ActiveAttack		0	/char/任务/关卡/血刀魔卫.chr	
 npc-template/npc-list/魔帅侍卫	魔帅侍卫	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\飞升\四飞飞魔.txt	65	3	purple	ActiveAttack		0	/char/任务/魔种慧清.chr	
 npc-template/npc-list/魔幻水灵	魔幻水灵	Enemy	P2-review-superset	unreviewed	65	dedicated_death_script;team_reward	专用死亡脚本 \Task\活动\五行白怪死亡脚本.txt	95	0	white	ActiveAttack	五行山山洞三	80	/char/活动/水2.chr	\Task\活动\五行白怪死亡脚本.txt
-npc-template/npc-list/魔界刀将	魔界刀将	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\飞升\四飞飞魔.txt	85	2	blue	ActiveAttack		0	/char/任务/赤魔侯.chr	
 npc-template/npc-list/鹏魔王	鹏魔王	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	58	2	blue	ActiveAttack	巫山	38	/Char/地图/华中/巫山/鹏魔王.chr	
 npc-template/npc-list/鹰爪翼人	鹰爪翼人	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊道具\蓝魔召唤.txt	61	2	blue	ActiveAttack	武当山	31	/Char/地图/华中/武当山/鹰爪翼人.chr	
 npc-template/npc-list/黑暗龙女	黑暗龙女	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\特殊任务\赏金\赏金召唤.txt	44	2	blue	ActiveAttack	太湖湖底	1	/char/地图/华东/太湖湖底/黑暗龙女.chr	
-npc-template/npc-list/黑白无常	黑白无常	Enemy	P2-review-superset	unreviewed	65	task_ir_spawn	任务脚本动态生成：\Task\物品\招魂幡.txt	40	3	purple	ActiveAttack		0	/char/任务/断狱无常.chr	
-npc-template/npc-list/三叶花魔	三叶花魔	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：猎人之子	8	0	white	PassiveAttack	仙霞岭	1	/char/地图/华东/仙霞岭/三叶花魔.chr	
-npc-template/npc-list/乱木	乱木	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：云上仙人	45	0	white	PassiveAttack	天目山	1	/Char/任务/乱木.chr	
-npc-template/npc-list/人头妖	人头妖	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：初探八卦阵	52	0	white	ActiveAttack	江陵府	1	/char/任务/人头妖.chr	
-npc-template/npc-list/兽王	兽王	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：幽梦还乡	10	0	white	PassiveAttack	杭州城	1	/char/任务/兽王.chr	
-npc-template/npc-list/凶尸	凶尸	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：捕风捉影	51	0	white	ActiveAttack	江陵府	1	/char/任务/凶尸.chr	
-npc-template/npc-list/剧毒蜂	剧毒蜂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：寻访鬼卜子	11	0	white	PassiveAttack	天台山	400	/char/地图/华东/天台山/剧毒蜂.chr	
-npc-template/npc-list/厉鬼	厉鬼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：同室操戈	50	0	white	ActiveAttack	武夷山秘道	1	/char/任务/厉鬼.chr	
-npc-template/npc-list/厚土	厚土	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：云上仙人	45	0	white	PassiveAttack	太湖	1	/Char/任务/厚土.chr	
-npc-template/npc-list/吊睛斑额虎	吊睛斑额虎	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：无奈之举	12	0	white	PassiveAttack	仙霞岭	5	/char/任务/吊睛斑额虎.chr	
-npc-template/npc-list/吞金	吞金	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：云上仙人	45	0	white	PassiveAttack	仙霞岭	1	/Char/任务/吞金.chr	
-npc-template/npc-list/四凶徒	四凶徒	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：蝙蝠作祟	38	0	white	PassiveAttack	奇石洞	1	/char/任务/四凶徒.chr	
-npc-template/npc-list/多目狼蛛	多目狼蛛	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：军用蛛丝	30	0	white	ActiveAttack	花雨洞	400	/char/地图/华东/花雨洞/多目狼蛛.chr	
-npc-template/npc-list/大马蜂	大马蜂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：爱财如命	20	0	white	PassiveAttack	雁荡山	101	/char/任务/大马蜂.chr	
-npc-template/npc-list/妖道	妖道	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：黄老实的请求	52	0	white	ActiveAttack	江陵府	1	/char/任务/妖道.chr	
-npc-template/npc-list/尸刀鬼	尸刀鬼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：马贩之忧	67	0	white	ActiveAttack	衡山山洞	100	/Char/地图/华中/衡山山洞/尸刀鬼.chr	
-npc-template/npc-list/强盗	强盗	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：梦之所托、玉环玉魂	10	0	white	PassiveAttack	杭州城	8	/char/任务/强盗.chr	
-npc-template/npc-list/强盗无踪	强盗无踪	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：玉环玉魂	12	0	white	PassiveAttack	杭州城	1	/char/任务/强盗无踪.chr	
-npc-template/npc-list/影狼	影狼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：仙侣奇缘、朱妮被劫	20	0	white	PassiveAttack	雁荡山	400	/char/地图/华东/雁荡山/影狼.chr	
-npc-template/npc-list/拾骨骷髅	拾骨骷髅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：死债生讨	49	0	white	ActiveAttack	武夷山秘道	400	/char/地图/华东/武夷山秘道/拾骨骷髅.chr	
-npc-template/npc-list/收魂鸟	收魂鸟	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：天台夺符	53	0	white	ActiveAttack	江陵府	1	/char/任务/收魂鸟.chr	
-npc-template/npc-list/斑纹虎	斑纹虎	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：同室操戈	18	0	white	PassiveAttack	雁荡山	238	/char/任务/斑纹虎.chr	
-npc-template/npc-list/无支祁	无支祁	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：五子闯天关	43	0	white	ActiveAttack	太湖湖底	1	/char/任务/无支祁.chr	
-npc-template/npc-list/无赖肥五	无赖肥五	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：幕后真凶	54	0	white	PassiveAttack	武当山	1	/char/任务/无赖肥五.chr	
-npc-template/npc-list/毒蜂	毒蜂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：寻访鬼卜子	10	0	white	PassiveAttack	天台山	400	/char/地图/华东/天台山/毒蜂.chr	
-npc-template/npc-list/毒魅儿	毒魅儿	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：情人节活动、有教无脚	32	1	green	ActiveAttack	花雨洞	10	/char/地图/华东/花雨洞/毒魅儿.chr	
-npc-template/npc-list/水草	水草	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【八仙】白牡丹	41	0	white	ActiveAttack	太湖湖底	400	/char/地图/华东/太湖湖底/水草.chr	
-npc-template/npc-list/水蓝妖蛛	水蓝妖蛛	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：军用蛛丝	31	0	white	ActiveAttack	花雨洞	400	/char/地图/华东/花雨洞/水蓝妖蛛.chr	
-npc-template/npc-list/流星骷髅	流星骷髅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：古迹驱鬼	50	0	white	ActiveAttack	武夷山秘道	400	/char/地图/华东/武夷山秘道/流星骷髅.chr	
-npc-template/npc-list/游魂	游魂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【启缘篇】清除隐患	63	0	white	ActiveAttack	武当山洞	100	/Char/地图/华中/武当山洞/游魂.chr	
-npc-template/npc-list/炼火	炼火	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：云上仙人	45	0	white	PassiveAttack	杭州城	1	/Char/任务/炼火.chr	
-npc-template/npc-list/焦二	焦二	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：失魂落魄	12	0	white	PassiveAttack	杭州城	1	/char/任务/焦二.chr	
-npc-template/npc-list/猎鹰	猎鹰	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：金石先生	60	0	white	ActiveAttack	巫山|武当山	200	/Char/地图/华中/武当山/猎鹰.chr	
-npc-template/npc-list/猪精	猪精	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：魔种初踪	38	0	white	PassiveAttack	太湖	1	/char/任务/猪精.chr	
-npc-template/npc-list/王二麻子	王二麻子	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：梦之所托	12	0	white	PassiveAttack	杭州城	1	/char/任务/王二麻子.chr	
-npc-template/npc-list/白特	白特	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：灵鼠藏珍	42	0	white	ActiveAttack	太湖湖底	1	/char/任务/白特.chr	
-npc-template/npc-list/白狼	白狼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：同室操戈、朱妮被劫	19	0	white	PassiveAttack	雁荡山	400	/char/地图/华东/雁荡山/白狼.chr	
-npc-template/npc-list/相思藤	相思藤	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：弦真之虑	51	1	green	ActiveAttack	江陵府	75	/Char/地图/华中/江陵府/相思藤.chr	
-npc-template/npc-list/石锤象魔	石锤象魔	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【八仙】采和归元	61	0	white	ActiveAttack	巫山秘道	120	/Char/地图/华中/巫山秘道/石锤象魔.chr	
-npc-template/npc-list/竹叶青	竹叶青	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：侠之大者	47	0	white	PassiveAttack	武夷山	400	/char/地图/华东/武夷山/竹叶青.chr	
-npc-template/npc-list/红眼魅	红眼魅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：豹众为寇	44	0	white	ActiveAttack	太湖湖底	1	/char/任务/红眼魅.chr	
-npc-template/npc-list/花蝴蝶	花蝴蝶	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：太公垂钓	2	0	white	PassiveAttack	杭州城	300	/char/地图/华东/杭州城/花蝴蝶.chr	
-npc-template/npc-list/虫怪	虫怪	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：生死茫茫、行商艰难	60	0	white	ActiveAttack	衡山	100	/Char/地图/华中/衡山/虫怪.chr	
-npc-template/npc-list/虫精	虫精	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：无赖肥五	60	0	white	ActiveAttack	衡山	100	/Char/地图/华中/衡山/虫精.chr	
-npc-template/npc-list/蜂	蜂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：寻访鬼卜子、爱财如命、落难鸳鸯	18	0	white	PassiveAttack		0	/char/任务/蜂.chr	
-npc-template/npc-list/蝎子王	蝎子王	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：花露凝心	16	1	green	PassiveAttack	天目山	10	/char/地图/华东/天目山/蝎子王.chr	
-npc-template/npc-list/蝙蝠	蝙蝠	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：女为悦己者容	25	0	white	ActiveAttack	七星洞	500	/char/地图/华东/七星洞/蝙蝠.chr	
-npc-template/npc-list/螃蟹	螃蟹	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：丹家隐士	43	0	white	ActiveAttack	太湖湖底	400	/char/地图/华东/太湖湖底/螃蟹.chr	
-npc-template/npc-list/血刀猪妖	血刀猪妖	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：英雄救美	62	1	green	ActiveAttack	桐柏山秘道	100	/Char/地图/华中/桐柏山秘道/血刀猪妖.chr	
-npc-template/npc-list/赤水	赤水	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：云上仙人	45	0	white	PassiveAttack	天台山	1	/Char/任务/赤水.chr	
-npc-template/npc-list/赤血蝶	赤血蝶	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：VIP	2	0	white	PassiveAttack	杭州城	300	/char/地图/华东/杭州城/红蝴蝶.chr	
-npc-template/npc-list/赵虎	赵虎	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：无支祁	52	0	white	ActiveAttack	江陵府	1	/char/任务/赵虎.chr	
-npc-template/npc-list/野蝎子	野蝎子	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：意气素霓生	53	0	white	PassiveAttack	武陵源	100	/Char/地图/华中/武陵源/野蝎子.chr	
-npc-template/npc-list/金龟子	金龟子	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：悬壶济世	15	0	white	PassiveAttack	天目山	400	/char/地图/华东/天目山/金龟子.chr	
-npc-template/npc-list/食尸夜叉	食尸夜叉	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：行者之路	53	0	white	ActiveAttack		0	/char/任务/夜叉.chr	
-npc-template/npc-list/鬼火骷髅	鬼火骷髅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：仇恨东来	51	0	white	ActiveAttack	武夷山秘道	400	/char/地图/华东/武夷山秘道/鬼火骷髅.chr	
-npc-template/npc-list/鬼魅	鬼魅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：马贩之忧	80	0	white	ActiveAttack	地乾|地兑|地坎|地坤|地巽|地离|地艮|地震|天乾|天兑|天坎|天坤|天巽|天离|天艮|天震	160	/Char/怪物/038.chr	
-npc-template/npc-list/魔猴崽	魔猴崽	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：药店伙计	63	0	white	PassiveAttack	江陵府	30	/Char/任务/魔猴崽.chr	
-npc-template/npc-list/鳄鱼	鳄鱼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【八仙】寻找蓝迦、太湖妖怪	44	0	white	ActiveAttack		0	/char/地图/华东/太湖湖底/鳄鱼.chr	
-npc-template/npc-list/鳄鱼精	鳄鱼精	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：太湖妖怪	42	0	white	ActiveAttack	太湖湖底	1	/char/任务/鳄鱼精.chr	
-npc-template/npc-list/鹿	鹿	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：军用蛛丝	12	0	white	PassiveAttack		0	/char/任务/鹿.chr	
-npc-template/npc-list/黑熊	黑熊	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：巫山灭象	57	0	white	ActiveAttack	巫山	100	/Char/地图/华中/巫山/黑熊.chr	
-npc-template/npc-list/黑鹰	黑鹰	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：弦真之虑、金石先生	60	0	white	ActiveAttack	桐柏山|武当山	115	/Char/地图/华中/武当山/黑鹰.chr	
-npc-template/npc-list/龙女	龙女	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：风花雪月	44	1	green	ActiveAttack	太湖湖底	10	/char/地图/华东/太湖湖底/龙女.chr	
-npc-template/npc-list/龙虾	龙虾	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：丹家隐士	44	0	white	ActiveAttack	太湖湖底	400	/char/地图/华东/太湖湖底/龙虾.chr	
+npc-template/npc-list/三叶花魔	三叶花魔	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：收服花魔	8	0	white	PassiveAttack	仙霞岭	1	/char/地图/华东/仙霞岭/三叶花魔.chr	
+npc-template/npc-list/乱木	乱木	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：村中惨案	45	0	white	PassiveAttack	天目山	1	/Char/任务/乱木.chr	
+npc-template/npc-list/人头妖	人头妖	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：人头妖	52	0	white	ActiveAttack	江陵府	1	/char/任务/人头妖.chr	
+npc-template/npc-list/兽王	兽王	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【启缘篇】清除隐患	10	0	white	PassiveAttack	杭州城	1	/char/任务/兽王.chr	
+npc-template/npc-list/凶尸	凶尸	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：恶鬼凶祠	51	0	white	ActiveAttack	江陵府	1	/char/任务/凶尸.chr	
+npc-template/npc-list/剧毒蜂	剧毒蜂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：故事老人	11	0	white	PassiveAttack	天台山	400	/char/地图/华东/天台山/剧毒蜂.chr	
+npc-template/npc-list/厉鬼	厉鬼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：噩梦醒来	50	0	white	ActiveAttack	武夷山秘道	1	/char/任务/厉鬼.chr	
+npc-template/npc-list/厚土	厚土	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：村中惨案	45	0	white	PassiveAttack	太湖	1	/Char/任务/厚土.chr	
+npc-template/npc-list/吊睛斑额虎	吊睛斑额虎	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：寻找虎骨	12	0	white	PassiveAttack	仙霞岭	5	/char/任务/吊睛斑额虎.chr	
+npc-template/npc-list/吞金	吞金	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：村中惨案	45	0	white	PassiveAttack	仙霞岭	1	/Char/任务/吞金.chr	
+npc-template/npc-list/吸血蝙蝠	吸血蝙蝠	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：孝感动天	27	0	white	ActiveAttack	七星洞	400	/char/地图/华东/七星洞/吸血蝙蝠.chr	
+npc-template/npc-list/四凶徒	四凶徒	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【八仙】缉捕凶徒	38	0	white	PassiveAttack	奇石洞	1	/char/任务/四凶徒.chr	
+npc-template/npc-list/多目狼蛛	多目狼蛛	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：村民的希望	30	0	white	ActiveAttack	花雨洞	400	/char/地图/华东/花雨洞/多目狼蛛.chr	
+npc-template/npc-list/大马蜂	大马蜂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：消灭野蜂	20	0	white	PassiveAttack	雁荡山	101	/char/任务/大马蜂.chr	
+npc-template/npc-list/妖道	妖道	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：水落石出	52	0	white	ActiveAttack	江陵府	1	/char/任务/妖道.chr	
+npc-template/npc-list/尸刀鬼	尸刀鬼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：尽释前嫌	67	0	white	ActiveAttack	衡山山洞	100	/Char/地图/华中/衡山山洞/尸刀鬼.chr	
+npc-template/npc-list/巨爪熊怪	巨爪熊怪	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：一拍两散	62	0	white	ActiveAttack	巫山秘道	100	/Char/地图/华中/巫山秘道/巨爪熊怪.chr	
+npc-template/npc-list/幽冥狂牛	幽冥狂牛	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：幽冥界再袭	63	0	white	PassiveAttack	天目山	100	/char/地图/华东/天目山/狂牛.chr	
+npc-template/npc-list/幽冥蚂蚁	幽冥蚂蚁	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：幽冥界再袭	63	0	white	PassiveAttack	天目山	100	/char/地图/华东/天目山/黑蚂蚁.chr	
+npc-template/npc-list/强盗	强盗	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：清风的顶戴、行商艰难	10	0	white	PassiveAttack	杭州城	8	/char/任务/强盗.chr	
+npc-template/npc-list/强盗无踪	强盗无踪	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：行商艰难	12	0	white	PassiveAttack	杭州城	1	/char/任务/强盗无踪.chr	
+npc-template/npc-list/影狼	影狼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：为害一方、仇恨东来	20	0	white	PassiveAttack	雁荡山	400	/char/地图/华东/雁荡山/影狼.chr	
+npc-template/npc-list/拾骨骷髅	拾骨骷髅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：白骨之患	49	0	white	ActiveAttack	武夷山秘道	400	/char/地图/华东/武夷山秘道/拾骨骷髅.chr	
+npc-template/npc-list/控灵巫师	控灵巫师	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：玉环玉魂	40	0	white	PassiveAttack	武夷山	1	/Char/任务/控灵巫师.chr	
+npc-template/npc-list/摄魂魔	摄魂魔	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：寻找皇宇飞	60	0	white	ActiveAttack	巫山秘道	18	/char/任务/摄魂魔.chr	
+npc-template/npc-list/收魂鸟	收魂鸟	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：八字纯阳	53	0	white	ActiveAttack	江陵府	1	/char/任务/收魂鸟.chr	
+npc-template/npc-list/斑纹虎	斑纹虎	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：噩梦醒来	18	0	white	PassiveAttack	雁荡山	238	/char/任务/斑纹虎.chr	
+npc-template/npc-list/无支祁	无支祁	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：无支祁	43	0	white	ActiveAttack	太湖湖底	1	/char/任务/无支祁.chr	
+npc-template/npc-list/无赖肥五	无赖肥五	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：无赖肥五	54	0	white	PassiveAttack	武当山	1	/char/任务/无赖肥五.chr	
+npc-template/npc-list/木魈	木魈	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【八仙】罪魁木魈	37	0	white	PassiveAttack	武夷山	1	/char/任务/木魈.chr	
+npc-template/npc-list/毒蜂	毒蜂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：故事老人	10	0	white	PassiveAttack	天台山	400	/char/地图/华东/天台山/毒蜂.chr	
+npc-template/npc-list/毒魅儿	毒魅儿	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：丧女之痛、以毒攻毒	32	1	green	ActiveAttack	花雨洞	10	/char/地图/华东/花雨洞/毒魅儿.chr	
+npc-template/npc-list/水草	水草	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：水草之患	41	0	white	ActiveAttack	太湖湖底	400	/char/地图/华东/太湖湖底/水草.chr	
+npc-template/npc-list/水蓝妖蛛	水蓝妖蛛	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：村民的希望	31	0	white	ActiveAttack	花雨洞	400	/char/地图/华东/花雨洞/水蓝妖蛛.chr	
+npc-template/npc-list/法海	法海	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：千年之恋	55	2	blue	ActiveAttack		0	/char/地图/华东/武夷山秘道/骷髅将军.chr	
+npc-template/npc-list/流星骷髅	流星骷髅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：秘道流骷	50	0	white	ActiveAttack	武夷山秘道	400	/char/地图/华东/武夷山秘道/流星骷髅.chr	
+npc-template/npc-list/游魂	游魂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：生死茫茫	63	0	white	ActiveAttack	武当山洞	100	/Char/地图/华中/武当山洞/游魂.chr	
+npc-template/npc-list/灰熊	灰熊	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：天人五衰	59	0	white	ActiveAttack	巫山	100	/Char/地图/华中/巫山/灰熊.chr	
+npc-template/npc-list/炼火	炼火	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：村中惨案	45	0	white	PassiveAttack	杭州城	1	/Char/任务/炼火.chr	
+npc-template/npc-list/炽火	炽火	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：混沌五行	90	0	white	ActiveAttack	朱火一层|朱火三层|朱火二层|朱火五层|朱火四层|玄土五层|白木五层|耀金五层|青水二层|青水五层	550	/char/活动/炽火.chr	
+npc-template/npc-list/焦二	焦二	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：晴文的嫁妆	12	0	white	PassiveAttack	杭州城	1	/char/任务/焦二.chr	
+npc-template/npc-list/狂牛	狂牛	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：幽冥界再袭	16	0	white	PassiveAttack	天目山	400	/char/地图/华东/天目山/狂牛.chr	
+npc-template/npc-list/猎鹰	猎鹰	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：有怨必报	60	0	white	ActiveAttack	巫山|武当山	200	/Char/地图/华中/武当山/猎鹰.chr	
+npc-template/npc-list/猪精	猪精	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【八仙】杀死猪精	38	0	white	PassiveAttack	太湖	1	/char/任务/猪精.chr	
+npc-template/npc-list/王二麻子	王二麻子	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：清风的顶戴	12	0	white	PassiveAttack	杭州城	1	/char/任务/王二麻子.chr	
+npc-template/npc-list/白特	白特	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：白特之灾	42	0	white	ActiveAttack	太湖湖底	1	/char/任务/白特.chr	
+npc-template/npc-list/白狼	白狼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：仇恨东来、噩梦醒来	19	0	white	PassiveAttack	雁荡山	400	/char/地图/华东/雁荡山/白狼.chr	
+npc-template/npc-list/相思藤	相思藤	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：失魂落魄	51	1	green	ActiveAttack	江陵府	75	/Char/地图/华中/江陵府/相思藤.chr	
+npc-template/npc-list/石锤象魔	石锤象魔	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：一拍两散、猎人之子	61	0	white	ActiveAttack	巫山秘道	120	/Char/地图/华中/巫山秘道/石锤象魔.chr	
+npc-template/npc-list/竹叶青	竹叶青	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：决战蛇群	47	0	white	PassiveAttack	武夷山	400	/char/地图/华东/武夷山/竹叶青.chr	
+npc-template/npc-list/红眼魅	红眼魅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：红眼魅	44	0	white	ActiveAttack	太湖湖底	1	/char/任务/红眼魅.chr	
+npc-template/npc-list/羊角流星	羊角流星	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：羽化飞升	65	0	white	ActiveAttack	武当山洞	100	/Char/地图/华中/武当山洞/羊角流星.chr	
+npc-template/npc-list/花蝴蝶	花蝴蝶	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：【启缘篇】消灭害虫	2	0	white	PassiveAttack	杭州城	300	/char/地图/华东/杭州城/花蝴蝶.chr	
+npc-template/npc-list/蓝灵兽	蓝灵兽	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：天人五衰	1	0	white	PassiveAttack	巫山	100	/char/任务/蓝灵兽.chr	
+npc-template/npc-list/虫怪	虫怪	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：治标之方、衡山虫怪	60	0	white	ActiveAttack	衡山	100	/Char/地图/华中/衡山/虫怪.chr	
+npc-template/npc-list/虫精	虫精	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：魔虫末日	60	0	white	ActiveAttack	衡山	100	/Char/地图/华中/衡山/虫精.chr	
+npc-template/npc-list/蜂	蜂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：故事老人、消灭恶蜂、消灭野蜂	18	0	white	PassiveAttack		0	/char/任务/蜂.chr	
+npc-template/npc-list/蝎子王	蝎子王	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：斩除蝎妖	16	1	green	PassiveAttack	天目山	10	/char/地图/华东/天目山/蝎子王.chr	
+npc-template/npc-list/蝙蝠	蝙蝠	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：孝感动天、蝙蝠作祟	25	0	white	ActiveAttack	七星洞	500	/char/地图/华东/七星洞/蝙蝠.chr	
+npc-template/npc-list/螃蟹	螃蟹	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：市井无赖	43	0	white	ActiveAttack	太湖湖底	400	/char/地图/华东/太湖湖底/螃蟹.chr	
+npc-template/npc-list/血刀猪妖	血刀猪妖	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：无人私语	62	1	green	ActiveAttack	桐柏山秘道	100	/Char/地图/华中/桐柏山秘道/血刀猪妖.chr	
+npc-template/npc-list/赤水	赤水	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：村中惨案	45	0	white	PassiveAttack	天台山	1	/Char/任务/赤水.chr	
+npc-template/npc-list/赤血蝶	赤血蝶	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：清除赤血蝶	2	0	white	PassiveAttack	杭州城	300	/char/地图/华东/杭州城/红蝴蝶.chr	
+npc-template/npc-list/赵虎	赵虎	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：案中之案	52	0	white	ActiveAttack	江陵府	1	/char/任务/赵虎.chr	
+npc-template/npc-list/野蝎子	野蝎子	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：蝎子祸人	53	0	white	PassiveAttack	武陵源	100	/Char/地图/华中/武陵源/野蝎子.chr	
+npc-template/npc-list/金鱼妖	金鱼妖	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：百炼真魔	56	0	white	ActiveAttack	洞庭湖底	100	/Char/地图/华中/洞庭湖底/金鱼妖.chr	
+npc-template/npc-list/金龟子	金龟子	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：奇怪的唐四	15	0	white	PassiveAttack	天目山	400	/char/地图/华东/天目山/金龟子.chr	
+npc-template/npc-list/雪貂	雪貂	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：孝感动天	24	0	white	ActiveAttack	仙霞岭秘道	400	/char/地图/华东/仙霞岭秘道/雪貂.chr	
+npc-template/npc-list/食尸夜叉	食尸夜叉	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：祸不单行	53	0	white	ActiveAttack		0	/char/任务/夜叉.chr	
+npc-template/npc-list/马贼	马贼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：江陵府悬赏、清理门户	60	0	white	ActiveAttack	武陵源	50	/char/任务/马贼.chr	
+npc-template/npc-list/鬼火骷髅	鬼火骷髅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：荒窟鬼火	51	0	white	ActiveAttack	武夷山秘道	400	/char/地图/华东/武夷山秘道/鬼火骷髅.chr	
+npc-template/npc-list/鬼魅	鬼魅	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：尽释前嫌	80	0	white	ActiveAttack	地乾|地兑|地坎|地坤|地巽|地离|地艮|地震|天乾|天兑|天坎|天坤|天巽|天离|天艮|天震	160	/Char/怪物/038.chr	
+npc-template/npc-list/魑	魑	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：魔运五转	60	0	white	ActiveAttack		0	/char/任务/关卡/血刀魔卫.chr	
+npc-template/npc-list/魔猴崽	魔猴崽	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：霹雳黄雷	63	0	white	PassiveAttack	江陵府	30	/Char/任务/魔猴崽.chr	
+npc-template/npc-list/鳄鱼	鳄鱼	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：万鳄之覆、英雄救美	44	0	white	ActiveAttack		0	/char/地图/华东/太湖湖底/鳄鱼.chr	
+npc-template/npc-list/鳄鱼精	鳄鱼精	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：英雄救美	42	0	white	ActiveAttack	太湖湖底	1	/char/任务/鳄鱼精.chr	
+npc-template/npc-list/鹿	鹿	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：村民的希望	12	0	white	PassiveAttack		0	/char/任务/鹿.chr	
+npc-template/npc-list/黑熊	黑熊	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：一牛两命	57	0	white	ActiveAttack	巫山	100	/Char/地图/华中/巫山/黑熊.chr	
+npc-template/npc-list/黑鹰	黑鹰	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：失魂落魄、有怨必报	60	0	white	ActiveAttack	桐柏山|武当山	115	/Char/地图/华中/武当山/黑鹰.chr	
+npc-template/npc-list/龙女	龙女	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：屠龙记	44	1	green	ActiveAttack	太湖湖底	10	/char/地图/华东/太湖湖底/龙女.chr	
+npc-template/npc-list/龙虾	龙虾	Enemy	P2-review-superset	unreviewed	55	quest_fight_text	任务文本明确要求击败：市井无赖	44	0	white	ActiveAttack	太湖湖底	400	/char/地图/华东/太湖湖底/龙虾.chr	
 npc-template/npc-list/山鸡	山鸡	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\山鸡死亡脚本.txt	3	0	white	PassiveAttack	杭州城	300	/char/地图/华东/杭州城/山鸡.chr	\Task\活动\山鸡死亡脚本.txt
 npc-template/npc-list/幽冥侍卫	幽冥侍卫	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\幽冥侍卫.txt	50	2	blue	ActiveAttack		0	/char/活动/幽冥侍卫.chr	\Task\活动\幽冥侍卫.txt
 npc-template/npc-list/幽冥战将	幽冥战将	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\幽冥战将.txt	60	3	purple	ActiveAttack		0	/char/活动/幽冥战将.chr	\Task\活动\幽冥战将.txt
@@ -440,7 +458,6 @@ npc-template/npc-list/蓝蝴蝶	蓝蝴蝶	Enemy	P2-review-superset	unreviewed	50
 npc-template/npc-list/蝮蛇	蝮蛇	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\蝮蛇死亡脚本.txt	46	0	white	PassiveAttack	武夷山	400	/char/地图/华东/武夷山/蝮蛇.chr	\Task\活动\蝮蛇死亡脚本.txt
 npc-template/npc-list/血祭葵	血祭葵	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\血祭葵死亡脚本.txt	8	0	white	PassiveAttack	仙霞岭	500	/char/地图/华东/仙霞岭/血祭葵.chr	\Task\活动\血祭葵死亡脚本.txt
 npc-template/npc-list/野山羊	野山羊	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\野山羊死亡脚本.txt	2	0	white	PassiveAttack	杭州城	300	/char/任务/野山羊.chr	\Task\活动\野山羊死亡脚本.txt
-npc-template/npc-list/食人花	食人花	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\食人花死亡脚本.txt	7	0	white	PassiveAttack	仙霞岭	500	/char/地图/华东/仙霞岭/食人花.chr	\Task\活动\食人花死亡脚本.txt
 npc-template/npc-list/食人草	食人草	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\食人草死亡脚本.txt	5	0	white	PassiveAttack	仙霞岭	500	/char/地图/华东/仙霞岭/食人草.chr	\Task\活动\食人草死亡脚本.txt
 npc-template/npc-list/驯鹿	驯鹿	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\驯鹿死亡脚本.txt	18	0	white	PassiveAttack	雁荡山	278	/char/任务/驯鹿.chr	\Task\活动\驯鹿死亡脚本.txt
 npc-template/npc-list/黑寡妇	黑寡妇	Enemy	P2-review-superset	unreviewed	50	dedicated_death_script	专用死亡脚本 \Task\活动\黑寡妇死亡脚本.txt	29	0	white	ActiveAttack	花雨洞	400	/char/地图/华东/花雨洞/黑寡妇.chr	\Task\活动\黑寡妇死亡脚本.txt

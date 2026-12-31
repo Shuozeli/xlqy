@@ -303,7 +303,8 @@ def wild(browser: GameBrowser, options: argparse.Namespace, report: dict) -> Non
     browser.wait("(()=>{const u=" + U + ";return u.logout_countdown!=null&&u.logout_countdown<=5;})()")
     counting = ui(browser)
     browser.pw("screenshot", "--filename", str(options.out / "06-quit-countdown.png"))
-    click_at(browser, page_point(browser, 300, 420))
+    # Right of the chat window: a boss line in it holds places to click.
+    click_at(browser, page_point(browser, 520, 420))
     browser.wait(
         "(()=>{const u=" + U + ";return u.logout_countdown==null;})()&&" + system_log_has(CANCEL_NOTICE)
     )

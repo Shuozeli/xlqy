@@ -6,7 +6,8 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 use super::budget::sleep_ms;
 use super::fetch::{get, Fetched};
 use super::store;
-use super::stream::{base, database, now_ms, state, GateAcquire};
+use super::super::deadline::within;
+use super::stream::{base, now_ms, state, GateAcquire};
 use crate::package_assets::stream::origins::{deadline_ms, Origins};
 use crate::package_assets::stream::retry::{next_delay, Outcome};
 use crate::package_assets::{file_url, AssetError};
@@ -74,6 +75,15 @@ pub(super) async fn gated_fetch(
     relative: &str,
     expected: Option<u64>,
 ) -> Result<Vec<u8>, AssetError> {
+    // Typed map frames (`maps/*.fbs`) define the entire world grid and scene;
+    // never stall them behind 48 sprite/UI fetches at the concurrency gate.
+    if relative.starts_with("maps/") && relative.ends_with(".fbs") {
+        state().progress.start(now_ms(), expected);
+        let fetched = fetch_with_retry(relative, expected).await;
+        let received = fetched.as_ref().ok().map(|bytes| bytes.len() as u64);
+        state().progress.finish(now_ms(), expected, received);
+        return fetched;
+    }
     state().progress.start(now_ms(), expected);
     GateAcquire.await;
     let fetched = fetch_with_retry(relative, expected).await;
@@ -89,12 +99,29 @@ pub(super) async fn gated_fetch(
 }
 
 /// A persisted entry by key (a file or a shard), refreshing its last use.
+/// `None` also when the store takes too long: then the network is asked, and
+/// a store that stays silent is given up (`silence`).
 pub(super) async fn stored(key: &str) -> Option<Vec<u8>> {
-    let database = database()?;
+    let database = store::kept()?;
     if !state().ledger.contains(key) {
         return None;
     }
-    if let Some(bytes) = store::get(&database, key).await {
+    let (from, wanted) = (database.clone(), key.to_owned());
+    let (asked, wait) = (now_ms(), state().silence.wait_ms());
+    let read = within(wait, async move {
+        let bytes = store::get(&from, &wanted).await;
+        state().silence.answered();
+        bytes
+    })
+    .await;
+    if read.is_none() {
+        if state().silence.unanswered(asked, now_ms()) {
+            super::super::clog("[assets] IndexedDB stopped answering: persistent store off");
+            store::give_up();
+        }
+        return None;
+    }
+    if let Some(bytes) = read.flatten() {
         let mut state = state();
         state.stats.store_hits += 1;
         state.ledger.touch(key, now_ms());
@@ -107,7 +134,7 @@ pub(super) async fn stored(key: &str) -> Option<Vec<u8>> {
 
 /// Write an entry to the store when it is open and the ledger admits it.
 pub(super) fn persist(key: String, bytes: &[u8]) {
-    let Some(database) = database() else {
+    let Some(database) = store::kept() else {
         return;
     };
     let doomed = {
@@ -135,7 +162,7 @@ pub(super) fn persist(key: String, bytes: &[u8]) {
 /// Persist a batch of already-unpacked files in ONE IndexedDB transaction and
 /// ONE eviction pass, avoiding main-thread stalls on pack arrival.
 pub(super) fn persist_batch(entries: Vec<(String, Arc<Vec<u8>>)>) {
-    let Some(database) = database() else {
+    let Some(database) = store::kept() else {
         return;
     };
     if entries.is_empty() {

@@ -18,8 +18,9 @@ use crate::layout::Layout;
 use crate::materialize::{local_path, make_symlink, write_from_blobs};
 use crate::progress::{Phase, Progress};
 use crate::recovery::{load_manifest, recover_locked};
-use crate::running::{ensure_no_game_running, LauncherLock};
-use crate::{xsb, xsf};
+use crate::running::{ensure_no_game_running, running_versions, LauncherLock};
+use crate::packs::{self, Look};
+use crate::{xbp, xsb};
 use crate::state::{self, Installed};
 use crate::transport::Transport;
 use crate::verify::{verify_tree, Mismatch};
@@ -65,8 +66,11 @@ pub fn verify_and_repair(
     };
     let Some((transport, mirrors)) = repair.filter(|_| !bad.is_empty()) else {
         if repair.is_some() {
-            ensure_xsf(layout, &dir, opts, progress)?;
-            ensure_xsb(layout, &dir, false, progress);
+            ensure_pictures(layout, &dir, opts, progress)?;
+            // A running window goes on reading its packs.
+            if running_versions(layout).is_empty() {
+                packs::check(layout, &dir, Look::Repair, opts.threads, progress);
+            }
         }
         progress.set_phase(Phase::Done);
         return Ok(report);
@@ -145,44 +149,19 @@ pub fn verify_and_repair(
     if let Some(b) = after.first() {
         return Err(fail(Kind::Integrity, format!("{}: {} after repair", b.path, b.reason)));
     }
-    ensure_xsf(layout, &dir, opts, progress)?;
-    ensure_xsb(layout, &dir, true, progress);
+    ensure_pictures(layout, &dir, opts, progress)?;
+    // These hold copies of the files that were just replaced; without their
+    // list they are made again.
+    let _ = remove_file(&xsb::index_path(&dir));
+    packs::check(layout, &dir, Look::Repair, opts.threads, progress);
     progress.set_phase(Phase::Done);
     layout.log(&format!("repaired {} entries of {}", report.repaired, cur.build_seq));
     Ok(report)
 }
 
-/// A repair restores the install-time small-file packs (`xsb/mod.rs`) when
-/// their list is missing (a version installed by an older launcher), and
-/// rebuilds them (`rebuild`) after replacing files, since a pack holds
-/// copies of files the repair may just have replaced. A running game that
-/// loses a pack meanwhile reads the loose files.
-fn ensure_xsb(layout: &Layout, dir: &std::path::Path, rebuild: bool, progress: &Progress) {
+/// Make the block pictures again that are missing, damaged or made from a
+/// file the repair has just replaced. Every one is read and checked.
+fn ensure_pictures(layout: &Layout, dir: &std::path::Path, opts: &InstallOptions, progress: &Progress) -> Result<()> {
     let log = |line: &str| layout.log(line);
-    if !rebuild && xsb::index_path(dir).is_file() {
-        return;
-    }
-    // The repair itself is complete: a cancel here only stops the packing.
-    if let Err(e) = xsb::pack_version(dir, progress, &log) {
-        layout.log(&format!("xsb after repair: {e:#}"));
-    }
-}
-
-/// A repair also restores the install-time XSF sprite conversion and the
-/// map image packs (`xsf/mod.rs`, `xsf/maps.rs`) when a list is missing: a version installed by an older
-/// launcher, or an `xsf` tree someone deleted. It also removes the #129
-/// per-frame PNG split such a version may still have. Files written next to
-/// a running game are harmless: a window reads XSF files only if the list
-/// existed when it started, and falls back to the PNG sheet on any miss.
-fn ensure_xsf(layout: &Layout, dir: &std::path::Path, opts: &InstallOptions, progress: &Progress) -> Result<()> {
-    let log = |line: &str| layout.log(line);
-    if !xsf::missing_steps(dir) {
-        xsf::remove_legacy_split(dir, &log);
-        return Ok(());
-    }
-    // The repair itself is complete: a cancel here only stops the conversion.
-    if let Err(e) = xsf::optimize_missing(dir, opts.threads, progress, &log) {
-        layout.log(&format!("xsf after repair: {e:#}"));
-    }
-    Ok(())
+    xbp::make_pictures(dir, &[], opts.threads, progress, &log).map(|_| ())
 }

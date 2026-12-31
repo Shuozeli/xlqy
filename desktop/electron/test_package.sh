@@ -58,8 +58,8 @@ save_phase() {
     echo "FAIL: client asset load error"; grep 'error while loading asset' "$log" | sed 's/%c//g' | sort | uniq -c | cut -c1-240; kill "$pid"; exit 1
   fi
   if grep -q '^\[asset\] 404' "$log"; then echo "FAIL: missing package file"; grep '^\[asset\] 404' "$log" | head; kill "$pid"; exit 1; fi
-  grep -q '^\[asset\] 200 player/' "$log" || { echo "FAIL: no player paper-doll layer was rendered from the package"; kill "$pid"; exit 1; }
-  echo "assets served: $(grep -c '^\[asset\] 200' "$log"), player layers: $(grep -c '^\[asset\] 200 player/' "$log")"
+  grep -qE '^\[asset\] 200 (hd/)?player/' "$log" || { echo "FAIL: no player paper-doll layer was rendered from the package"; kill "$pid"; exit 1; }
+  echo "assets served: $(grep -c '^\[asset\] 200' "$log"), player layers: $(grep -cE '^\[asset\] 200 (hd/)?player/' "$log")"
   if [ -n "${expect_content:-}" ]; then
     # The bundled server must read data/ and assets/ from the external dir
     # (UTF-8 locale: ps escapes non-ASCII paths otherwise).

@@ -26,13 +26,16 @@ async fn live_sessions(world: &SharedWorld) -> usize {
     crate::session::world_job::on_world(world, |job_world| job_world.owners.linked.len()).await
 }
 
-/// Refuse new connections and save every live session.
+/// Refuse new connections and save every live session and every character
+/// that waits for one.
 pub(super) async fn save_everyone(world: &SharedWorld) {
     let sessions = {
         // A world job (stage 3a-5, `session::world_job`).
         let job_result = crate::session::world_job::on_world(world, |job_world| {
             let world = &mut *job_world;
             world.restarting = true;
+            world.save_teams_for_the_next_server();
+            world.v3.unsaved.bosses = true;
             {
                 world
                     .owners
@@ -57,6 +60,8 @@ pub(super) async fn save_everyone(world: &SharedWorld) {
         || async { live_sessions(world).await > 0 },
     )
     .await;
+    // Characters without a connection, waiting for the login that took over.
+    crate::session::release_parked(world, |_, _| true).await;
     match outcome {
         Escalation::Released => tracing::info!("server stopping: every session saved"),
         Escalation::ReleasedAfterForce => tracing::warn!(

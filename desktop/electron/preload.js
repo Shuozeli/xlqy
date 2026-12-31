@@ -5,6 +5,9 @@
 //
 //   readContent(path)        -> Promise<Uint8Array | null>
 //   readContentBatch(paths)  -> Promise<(Uint8Array | null)[] | null>
+//   readBlockFrame(path, column, row)
+//                            -> Promise<Uint8Array | null>: one unpacked
+//                               frame of a block picture (block_frames.js)
 //   readStats()              -> { reads, bytes, misses, samples: [[start, ms, bytes]] }
 //   onWindowHidden(callback) -> callback(hidden) now and on every change: the
 //                               window is minimised or hidden (window_hidden.js)
@@ -22,6 +25,7 @@
 
 const READ_CHANNEL = "xlqy:read-content";
 const BATCH_CHANNEL = "xlqy:read-content-batch";
+const BLOCK_FRAME_CHANNEL = "xlqy:read-block-frame";
 const HIDDEN_CHANNEL = "xlqy:window-hidden";
 const MAX_SAMPLES = 8192;
 
@@ -58,6 +62,14 @@ function makeBridge(invoke, now = () => performance.now(), listen = () => {}) {
         if (!Array.isArray(list)) return null;
         record(started, list);
         return list.map((bytes) => bytes || null);
+      });
+    },
+    readBlockFrame(path, column, row) {
+      if (typeof path !== "string") return Promise.resolve(null);
+      const started = now();
+      return invoke(BLOCK_FRAME_CHANNEL, path, column, row).then((bytes) => {
+        record(started, bytes);
+        return bytes || null;
       });
     },
     onWindowHidden(callback) {
@@ -99,5 +111,5 @@ if (electron && electron.contextBridge && electron.ipcRenderer) {
 }
 
 if (typeof module === "object" && module && module.exports) {
-  module.exports = { BATCH_CHANNEL, HIDDEN_CHANNEL, MAX_SAMPLES, READ_CHANNEL, makeBridge };
+  module.exports = { BATCH_CHANNEL, BLOCK_FRAME_CHANNEL, HIDDEN_CHANNEL, MAX_SAMPLES, READ_CHANNEL, makeBridge };
 }

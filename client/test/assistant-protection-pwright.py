@@ -20,6 +20,8 @@ PLAYER = "entity/player/Art保护优先战甲"
 PURPLE_TEMPLATE = "npc-template/npc-list/守护兽"
 # Inside GetBossNpc's 700 and outside FindNpcAttackSpc's 300x200 window.
 DANGER_DX = 448
+CHASER = "entity/npc-spawn/debug-preview/actor"
+CHASER_ATTEMPTS = 25
 
 
 def sha256(path: Path) -> str:
@@ -94,7 +96,6 @@ def configure(browser: GameBrowser, *, escape: bool, meditation: bool) -> dict:
         ("draft_auto_mount", "assistant.auto-mount.master"),
         ("draft_auto_open_package", "assistant.auto-open-package.master"),
         ("draft_auto_repair", "assistant.auto-repair.master"),
-        ("draft_auto_identify", "assistant.auto-identify.master"),
     ):
         set_toggle(browser, expression, identifier, False)
     set_toggle(browser, "draft_escape.enabled", "assistant.escape.master", escape)
@@ -187,6 +188,19 @@ def motion_plans(history: dict) -> list[dict]:
         for event in history["events"]
         if event.get("event") == "motion_plan" and event.get("id") == PLAYER
     ]
+
+
+def killed_first(cursor: int) -> str:
+    """Whether the preview monster died before the character began to walk."""
+    return (
+        "(()=>{const e=JSON.parse(window.xlqy_transport_history("
+        + str(cursor)
+        + ")).events;return e.some(x=>x.event==='npc_died'&&x.id==="
+        + json.dumps(CHASER)
+        + ")&&!e.some(x=>x.event==='motion_plan'&&x.id==="
+        + json.dumps(PLAYER)
+        + ");})()"
+    )
 
 
 def assess(evidence: dict) -> dict[str, bool]:
@@ -342,26 +356,34 @@ def main() -> None:
         report["meditation_config"] = configure(
             browser, escape=False, meditation=True
         )
-        command(browser, "previewreward " + PURPLE_TEMPLATE)
-        browser.wait(
-            R
-            + ".entities.some(e=>e.id==='entity/npc-spawn/debug-preview/actor'&&e.name==='守护兽')"
-        )
-        chaser = next(
-            enemy
-            for enemy in observe(browser)["enemies"]
-            if enemy["id"] == "entity/npc-spawn/debug-preview/actor"
-        )
-        cursor = browser.ev("JSON.parse(window.xlqy_transport_history(0)).latest")
-        window(browser)
-        browser.click("assistant.start")
-        window(browser, False)
-        clock(browser, args.backend_url, "advance", 1_000)
-        browser.wait(S + ".phase==='meditating'")
-        meditation_entry = observe(browser)
-        clock(browser, args.backend_url, "advance", 1_000)
-        browser.wait(S + ".phase==='meditating'&&" + R + ".player.moving===true")
-        meditation_roaming = observe(browser)
+        # The character's own pet strikes the 1-HP preview too. When it stands
+        # close by, chance decides whether the monster is still there at the
+        # second callback; without it there is nothing to walk away from.
+        for attempt in range(1, CHASER_ATTEMPTS + 1):
+            command(browser, "previewreward " + PURPLE_TEMPLATE)
+            browser.wait(R + f".entities.some(e=>e.id==='{CHASER}'&&e.name==='守护兽')")
+            chaser = next(
+                enemy for enemy in observe(browser)["enemies"] if enemy["id"] == CHASER
+            )
+            cursor = browser.ev("JSON.parse(window.xlqy_transport_history(0)).latest")
+            window(browser)
+            browser.click("assistant.start")
+            window(browser, False)
+            clock(browser, args.backend_url, "advance", 1_000)
+            browser.wait(S + ".phase==='meditating'")
+            meditation_entry = observe(browser)
+            clock(browser, args.backend_url, "advance", 1_000)
+            browser.wait(
+                S + ".phase==='meditating'&&(" + R + ".player.moving===true||"
+                + killed_first(cursor) + ")"
+            )
+            meditation_roaming = observe(browser)
+            if meditation_roaming["player"]["moving"]:
+                break
+            report["pet_killed_the_chaser_first"] = attempt
+            window(browser)
+            browser.click("assistant.stop")
+            browser.wait("!" + S + ".running")
         meditation_transport = browser.ev(
             f"JSON.parse(window.xlqy_transport_history({cursor}))"
         )

@@ -11,5 +11,6 @@ pub(super) fn control_timers(state: &p::S2cStateUpdate<'_>) -> xlqy_core::Contro
         hide_seconds: state.hide_seconds().max(0),
         find_hide_seconds: state.find_hide_seconds().max(0),
         immunity_seconds: state.immunity_seconds().max(0),
+        speed_change: state.speed_change().signum(),
     }
 }

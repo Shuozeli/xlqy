@@ -1,9 +1,7 @@
 #[path = "support/assistant_recovery.rs"]
 mod assistant_recovery;
-#[cfg(feature = "test-world-harness")]
-#[path = "production_e2e/cash_shop_bound.rs"]
-mod cash_shop_bound;
-
+#[path = "production_e2e/assistant_status.rs"]
+mod assistant_status;
 #[path = "production_e2e/catalogue_asset.rs"]
 mod catalogue_asset;
 #[cfg(feature = "test-world-harness")]
@@ -13,24 +11,48 @@ mod chat_team;
 #[path = "production_e2e/connection_resilience.rs"]
 mod connection_resilience;
 #[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/couple.rs"]
+mod couple;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/couple_browser.rs"]
+mod couple_browser;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/daily_loops.rs"]
+mod daily_loops;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/daily_tasks.rs"]
 mod daily_tasks;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/debug_routes.rs"]
 mod debug_routes;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/divine_pet_regen.rs"]
 mod divine_pet_regen;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/pet_close_follow.rs"]
 mod pet_close_follow;
+#[path = "production_e2e/pet_tank.rs"]
+mod pet_tank;
 #[path = "production_e2e/fuzhi_daoren.rs"]
 mod fuzhi_daoren;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/hero.rs"]
+mod hero;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/inlay_and_recycle.rs"]
 mod inlay_and_recycle;
 #[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/life_alchemy.rs"]
+mod life_alchemy;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/late_viewer.rs"]
+mod late_viewer;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/login_payload.rs"]
 mod login_payload;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/pairs.rs"]
+mod pairs;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/pvp_duel.rs"]
 mod pvp_duel;
@@ -38,14 +60,27 @@ mod pvp_duel;
 #[path = "production_e2e/qingque_huoyu.rs"]
 mod qingque_huoyu;
 #[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/restart_teams.rs"]
+mod restart_teams;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/sit_recovery.rs"]
 mod sit_recovery;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/starter_pack.rs"]
 mod starter_pack;
 mod support;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/team_grace.rs"]
 mod team_grace;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/v3_live_gameplay.rs"]
+mod v3_live_gameplay;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/mount_bosses.rs"]
+mod mount_bosses;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/wear_full_bag.rs"]
+mod wear_full_bag;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/web_client.rs"]
 mod web_client;
@@ -485,7 +520,7 @@ fn complete_baxian_seed_contains_only_repeatable_collection_materials() -> Resul
     // Arrange
     const WORLD: &str =
         include_str!("../../test-world/tests/fixtures/main-story-complete.world.json");
-    const FORBIDDEN_REWARDS: [&str; 12] = [
+    const FORBIDDEN_REWARDS: [&str; 13] = [
         "铁拐李元神",
         "汉钟离元神",
         "张果老元神",
@@ -498,6 +533,7 @@ fn complete_baxian_seed_contains_only_repeatable_collection_materials() -> Resul
         "被禁锢的元神",
         "炙热的金钥匙",
         "缘启之戒",
+        "缘启银戒",
     ];
 
     // Act
@@ -2502,6 +2538,23 @@ async fn expect_inventory_state(
     }
 }
 
+/// Buys one `item_name` and returns the shop's answer.
+#[cfg(feature = "test-world-harness")]
+async fn buy_one(client: &mut ProductionClient, shop_id: &str, item_name: &str) -> Result<S2cMsg> {
+    client
+        .send(C2sMsg::BuyItem {
+            shop_id: shop_id.into(),
+            npc_id: String::new(),
+            item_name: item_name.into(),
+            quantity: 1,
+        })
+        .await?;
+    client
+        .receive_until(|message| matches!(message, S2cMsg::ShopResult { .. }))
+        .await
+        .map_err(|error| anyhow!("wait for the purchase of {item_name}: {error:#}"))
+}
+
 #[cfg(feature = "test-world-harness")]
 fn bag_item_at(
     inventory: &xlqy3_shared::models::Inventory,
@@ -3077,7 +3130,7 @@ async fn production_inventory_operations_survive_restart() -> Result<()> {
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
-    use xlqy3_shared::models::{DialogueNodeKind, DialogueResponseKind, TaskPanelKind};
+    use xlqy3_shared::models::ShopCurrency;
 
     const WORLD: &str = include_str!("../../test-world/tests/fixtures/shop-cash-menu.world.json");
     let server = ProductionServer::spawn_with_world(
@@ -3087,6 +3140,7 @@ async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
     .await?;
     let mut client = server.login("shop-player").await?;
 
+    // The 藏珍阁 is one list priced in 银两, without a menu before it.
     client
         .send(C2sMsg::OpenShop {
             shop_id: String::new(),
@@ -3094,162 +3148,67 @@ async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
             cash_menu: true,
         })
         .await?;
-    let (interaction_id, node_id, paper_choice) = match client
-        .receive_until(|message| {
-            matches!(
-                message,
-                S2cMsg::DialogueNode {
-                    kind: DialogueNodeKind::ChoiceTable,
-                    requires_response: true,
-                    ..
-                }
-            )
-        })
-        .await
-        .map_err(|error| anyhow!("wait for 藏珍阁 choice table: {error:#}"))?
-    {
-        S2cMsg::DialogueNode {
-            interaction_id,
-            node_id,
-            choices,
-            allow_cancel,
-            ..
-        } => {
-            anyhow::ensure!(allow_cancel, "藏珍阁 source menu must remain cancellable");
-            // Nine source categories minus the delisted 钥匙 page.
-            anyhow::ensure!(
-                choices.len() == 8 && choices.iter().all(|choice| choice.label != "钥匙"),
-                "expected the eight cash categories without 钥匙, got {choices:?}"
-            );
-            let choice = choices
-                .iter()
-                .find(|choice| choice.label == "符纸")
-                .ok_or_else(|| anyhow!("藏珍阁 menu omitted 符纸: {choices:?}"))?;
-            (interaction_id, node_id, choice.id.clone())
-        }
-        _ => unreachable!(),
-    };
-    client
-        .send(C2sMsg::DialogueResponse {
-            interaction_id,
-            node_id,
-            kind: DialogueResponseKind::Choose,
-            choice_id: paper_choice,
-            input_value: String::new(),
-        })
-        .await?;
     let shop_id = match client
-        .receive_until(|message| {
-            matches!(
-                message,
-                S2cMsg::TaskPanel {
-                    kind: TaskPanelKind::Shop,
-                    ..
-                }
-            )
-        })
-        .await
-        .map_err(|error| anyhow!("wait for selected cash-shop panel: {error:#}"))?
-    {
-        S2cMsg::TaskPanel { value, npc_id, .. } => {
-            anyhow::ensure!(
-                npc_id.is_empty(),
-                "global cash menu acquired an NPC binding"
-            );
-            anyhow::ensure!(value == "cash/藏珍阁/符纸", "wrong cash category: {value}");
-            value
-        }
-        _ => unreachable!(),
-    };
-
-    client
-        .send(C2sMsg::OpenShop {
-            shop_id: shop_id.clone(),
-            npc_id: String::new(),
-            cash_menu: false,
-        })
-        .await?;
-    match client
         .receive_until(|message| matches!(message, S2cMsg::ShopList { .. }))
         .await
-        .map_err(|error| anyhow!("wait for typed cash catalogue: {error:#}"))?
+        .map_err(|error| anyhow!("wait for the 藏珍阁 list: {error:#}"))?
     {
         S2cMsg::ShopList {
-            shop_id: listed,
+            shop_id,
+            npc_id,
             items,
             ..
         } => {
-            anyhow::ensure!(listed == shop_id, "shop identity changed: {listed}");
+            anyhow::ensure!(npc_id.is_empty(), "the 藏珍阁 acquired an NPC binding");
             anyhow::ensure!(
-                items.iter().any(|item| {
-                    item.item_name == "土地神符"
-                        && item.unit_price == 10
-                        && item.hud_x == 118
-                        && item.hud_y == 40
-                }),
-                "typed cash catalogue lost item identity/price/source geometry: {items:?}"
+                items.iter().all(|item| item.currency == ShopCurrency::Gold),
+                "everything in the 藏珍阁 costs 银两: {items:?}"
             );
+            anyhow::ensure!(
+                items
+                    .iter()
+                    .any(|item| item.item_name == "滤鼎催化液" && item.unit_price == 7_000),
+                "the 藏珍阁 list lost an item or its price: {items:?}"
+            );
+            shop_id
         }
         _ => unreachable!(),
-    }
+    };
 
-    client
-        .send(C2sMsg::BuyItem {
-            shop_id: shop_id.clone(),
-            npc_id: String::new(),
-            item_name: "土地神符".into(),
-            quantity: 1,
-        })
-        .await?;
-    match client
-        .receive_until(|message| matches!(message, S2cMsg::ShopResult { .. }))
-        .await
-        .map_err(|error| anyhow!("wait for accepted cash purchase: {error:#}"))?
-    {
-        S2cMsg::ShopResult {
-            ok,
-            item_name,
-            item_gold,
-            total_price,
-            ..
-        } => anyhow::ensure!(
-            ok && item_name == "土地神符" && item_gold == 90 && total_price == 10,
-            "cash purchase result was not authoritative"
+    // 10,000 银两: enough for one, not for the dearer one after it.
+    let bought = buy_one(&mut client, &shop_id, "滤鼎催化液").await?;
+    anyhow::ensure!(
+        matches!(
+            &bought,
+            S2cMsg::ShopResult {
+                ok: true,
+                gold: 3_000,
+                item_gold: 100,
+                total_price: 7_000,
+                ..
+            }
         ),
-        _ => unreachable!(),
-    }
+        "the purchase must cost 银两 and nothing else: {bought:?}"
+    );
     let (inventory, _) = expect_inventory(&mut client).await?;
     let bought_slot = inventory
         .bag
         .iter()
-        .position(|slot| slot.as_ref().is_some_and(|item| item.name == "土地神符"))
-        .ok_or_else(|| anyhow!("accepted cash purchase did not enter the bag"))?;
-
-    client
-        .send(C2sMsg::BuyItem {
-            shop_id: shop_id.clone(),
-            npc_id: String::new(),
-            item_name: "五行升华符".into(),
-            quantity: 1,
-        })
-        .await?;
-    match client
-        .receive_until(|message| matches!(message, S2cMsg::ShopResult { .. }))
-        .await
-        .map_err(|error| anyhow!("wait for insufficient-funds rejection: {error:#}"))?
-    {
-        S2cMsg::ShopResult {
-            ok,
-            reason,
-            item_gold,
-            ..
-        } => anyhow::ensure!(
-            !ok && reason == "insufficient-item-gold" && item_gold == 90,
-            "insufficient cash purchase did not fail closed: {reason}"
+        .position(|slot| slot.as_ref().is_some_and(|item| item.name == "滤鼎催化液"))
+        .ok_or_else(|| anyhow!("the bought item is not in the bag"))?;
+    // One purchase a second.
+    tokio::time::sleep(std::time::Duration::from_millis(1_100)).await;
+    let refused = buy_one(&mut client, &shop_id, "炼丹真火").await?;
+    anyhow::ensure!(
+        matches!(
+            &refused,
+            S2cMsg::ShopResult { ok: false, reason, gold: 3_000, .. }
+                if reason == "insufficient-gold"
         ),
-        _ => unreachable!(),
-    }
+        "a purchase the player cannot pay must change nothing: {refused:?}"
+    );
 
+    // The 藏珍阁 buys nothing back.
     client
         .send(C2sMsg::SellItem {
             shop_id: shop_id.clone(),
@@ -3261,68 +3220,12 @@ async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
     match client
         .receive_until(|message| matches!(message, S2cMsg::ShopResult { .. }))
         .await
-        .map_err(|error| anyhow!("wait for cash-item sale rejection: {error:#}"))?
+        .map_err(|error| anyhow!("wait for the refused sale: {error:#}"))?
     {
         S2cMsg::ShopResult { ok, reason, .. } => anyhow::ensure!(
             !ok && reason == "normal-shop-required",
-            "cash-shop item sale must fail closed: {reason}"
+            "the 藏珍阁 bought an item: {reason}"
         ),
-        _ => unreachable!(),
-    }
-
-    client
-        .send(C2sMsg::OpenShop {
-            shop_id: String::new(),
-            npc_id: String::new(),
-            cash_menu: true,
-        })
-        .await?;
-    let (interaction_id, node_id) = match client
-        .receive_until(|message| {
-            matches!(
-                message,
-                S2cMsg::DialogueNode {
-                    kind: DialogueNodeKind::ChoiceTable,
-                    requires_response: true,
-                    ..
-                }
-            )
-        })
-        .await
-        .map_err(|error| anyhow!("wait for second 藏珍阁 choice table: {error:#}"))?
-    {
-        S2cMsg::DialogueNode {
-            interaction_id,
-            node_id,
-            ..
-        } => (interaction_id, node_id),
-        _ => unreachable!(),
-    };
-    client
-        .send(C2sMsg::DialogueResponse {
-            interaction_id,
-            node_id,
-            kind: DialogueResponseKind::Cancel,
-            choice_id: String::new(),
-            input_value: String::new(),
-        })
-        .await?;
-    match client
-        .receive_until(|message| {
-            matches!(
-                message,
-                S2cMsg::DialogueNode {
-                    kind: DialogueNodeKind::End,
-                    ..
-                }
-            )
-        })
-        .await
-        .map_err(|error| anyhow!("wait for cancelled cash menu to close: {error:#}"))?
-    {
-        S2cMsg::DialogueNode {
-            requires_response, ..
-        } => anyhow::ensure!(!requires_response, "cancelled cash menu remained active"),
         _ => unreachable!(),
     }
 
@@ -4912,7 +4815,10 @@ async fn production_direct_trade_is_atomic_and_survives_storage_recovery() -> Re
             .bag
             .iter()
             .position(|slot| slot.as_ref().is_some_and(|slot| slot.name == item));
-        assert!(slot.is_some(), "{item} returns to the bag after cancel: {inventory:?}");
+        assert!(
+            slot.is_some(),
+            "{item} returns to the bag after cancel: {inventory:?}"
+        );
         assert!(inventory.trade.iter().all(Option::is_none));
         assert_eq!(gold, 10_000);
         if item == "馒头" {
@@ -4947,7 +4853,13 @@ async fn production_direct_trade_is_atomic_and_survives_storage_recovery() -> Re
         })
         .await?;
     right
-        .send(trade_command(TradeCommand::AddItem, "", right_mantou_slot, 9, 0))
+        .send(trade_command(
+            TradeCommand::AddItem,
+            "",
+            right_mantou_slot,
+            9,
+            0,
+        ))
         .await?;
     right
         .receive_until(|message| {
@@ -6071,13 +5983,11 @@ async fn production_websocket_create_move_snapshot_and_reconnect() -> Result<()>
     server.shutdown().await
 }
 
-/// Party topology is process/session state, not storage durability. The real
-/// server must publish member removal on disconnect and must not resurrect a
-/// party after a process restart, even though each character's durable row is
-/// recovered normally.
+/// A team outlives both the end of a session and a restart of the server:
+/// only leaving it ends the membership.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
-async fn production_team_disconnect_and_restart_clear_transient_topology() -> Result<()> {
+async fn production_team_outlives_a_disconnect_and_a_restart() -> Result<()> {
     const WORLD: &str =
         include_str!("../../test-world/tests/fixtures/social-two-nearby.world.json");
     let password = "team-transient-password";
@@ -6136,13 +6046,21 @@ async fn production_team_disconnect_and_restart_clear_transient_topology() -> Re
                 message,
                 S2cMsg::TeamUpdate { leader, members, .. }
                     if leader == "社交甲"
-                        && members.len() == 1
-                        && members[0].name == "社交甲"
+                        && members.len() == 2
+                        && members[1].name == "社交乙"
+                        && members[1].online_client
+                            == xlqy3_shared::models::ClientKind::Unspecified
+                        && members[1].life == 0
             )
         })
         .await?;
 
     let mut beta = server.login("social-b").await?;
+    beta.receive_until(|message| {
+        matches!(message, S2cMsg::Chat { text, .. } if text.starts_with("你还在队伍里"))
+    })
+    .await?;
+    beta.send(C2sMsg::TeamLeave).await?;
     beta.send(C2sMsg::TeamControl {
         kind: xlqy3_shared::models::TeamControlKind::Create,
         target: String::new(),
@@ -6185,33 +6103,21 @@ async fn production_team_disconnect_and_restart_clear_transient_topology() -> Re
     })
     .await?;
 
-    let server = server.restart().await?;
+    let (server, _) = server.graceful_restart().await?;
     drop(alpha);
     drop(beta);
     let mut alpha = server.login("social-a").await?;
     let mut beta = server.login("social-b").await?;
-    for (client, name) in [(&mut alpha, "社交甲"), (&mut beta, "社交乙")] {
-        client
-            .send(C2sMsg::TeamControl {
-                kind: xlqy3_shared::models::TeamControlKind::Create,
-                target: String::new(),
-                mode: 0,
-            })
-            .await?;
+    for (client, name, modes) in [(&mut alpha, "社交甲", (0, 0)), (&mut beta, "社交乙", (1, 2))] {
         client
             .receive_until(|message| {
                 matches!(
                     message,
-                    S2cMsg::TeamUpdate {
-                        leader,
-                        members,
-                        exp_mode: 0,
-                        item_mode: 0,
-                        ..
-                    }
+                    S2cMsg::TeamUpdate { leader, members, exp_mode, item_mode, .. }
                         if leader == name
                             && members.len() == 1
                             && members[0].name == name
+                            && (*exp_mode, *item_mode) == modes
                 )
             })
             .await?;
@@ -6440,12 +6346,7 @@ async fn production_guild_two_browser_flatbuffers_e2e() -> Result<()> {
 }
 
 #[cfg(feature = "test-world-harness")]
-async fn run_daily_loop_browser_scenario(scenario_id: &str) -> Result<ProductionServer> {
-    run_daily_loop_browser_scenario_from_location(scenario_id, None).await
-}
-
-#[cfg(feature = "test-world-harness")]
-async fn run_daily_loop_browser_scenario_from_location(
+async fn run_daily_loop_browser_scenario(
     scenario_id: &str,
     location: Option<(&str, u16, u16)>,
 ) -> Result<ProductionServer> {
@@ -6527,7 +6428,8 @@ async fn run_daily_loop_browser_scenario_with_world(
 #[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_clear_blood_butterflies_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
-    let server = run_daily_loop_browser_scenario("daily-loop-01-clear-blood-butterflies").await?;
+    let server =
+        run_daily_loop_browser_scenario("daily-loop-01-clear-blood-butterflies", None).await?;
 
     let mut client = server.login("daily-loop-player").await?;
     let snapshot = loop {
@@ -6563,1140 +6465,40 @@ async fn production_daily_loop_clear_blood_butterflies_browser_flatbuffers_e2e()
     server.shutdown().await
 }
 
-/// Proves all four source flower species and their independent 10-kill gates
-/// before accepting the original cl=3 reward and clearing every counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_clear_flower_demons_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario("daily-loop-02-clear-flower-demons").await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the second completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "清除花妖"),
-        "completed flower loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["食人草", "毒刺兰", "食人花", "血祭葵"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed flower loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves all three source bee species and their independent 17-kill gates
-/// before accepting the original cl=3 reward and clearing every counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_eliminate_evil_bees_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario("daily-loop-03-eliminate-evil-bees").await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the third completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "消灭恶蜂"),
-        "completed evil bee loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["毒蜂", "剧毒蜂", "杀人蜂"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed evil bee loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves both original ant species and their independent 25-kill gates while
-/// the unmodified Hangzhou provider dialogue VM is mirrored onto Tianmu.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_ant_infestation_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-04-ant-infestation",
-        Some(("天目山", 4_288, 4_960)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the fourth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "蚂蚁之祸"),
-        "completed ant loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["白蚂蚁", "黑蚂蚁"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed ant loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves all three original wolf gates and the source cl=3 ecological
-/// balance reward on a deterministic connected Yandang population region.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_ecological_balance_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-05-ecological-balance",
-        Some(("雁荡山", 13_900, 3_312)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the fifth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "生态平衡"),
-        "completed ecological balance loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["土狼", "影狼", "白狼"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed ecological balance loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves all four original thief gates, including the 金匙 gate omitted by a
-/// typo in the old client turn-in dialogue, before accepting the source reward.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_eliminate_thieves_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-06-eliminate-thieves",
-        Some(("仙霞岭秘道", 10_400, 16_400)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the sixth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "消灭盗贼"),
-        "completed thief loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["金匙盗贼", "独眼盗贼", "石锤盗贼", "金锤盗贼"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed thief loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves the four independent original bat gates and the source cl=3 reward
-/// before clearing every selected-server counter across a process restart.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_bat_infestation_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-07-bat-infestation",
-        Some(("七星洞", 2_912, 5_296)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the seventh completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "蝙蝠作祟"),
-        "completed bat loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["蝙蝠", "飞天蝙蝠", "吸血蝙蝠", "幻影蝙蝠"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed bat loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves every source 花雨洞 spider gate and the cl=3 reward before restart
-/// persistence clears the selected task and all four kill counters.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_herbalists_request_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-08-herbalists-request",
-        Some(("花雨洞", 2_912, 12_112)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the eighth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "药农之请"),
-        "completed herbalist loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["黑寡妇", "多目狼蛛", "水蓝妖蛛", "金甲魔蛛"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed herbalist loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves every source 奇石洞 stone-monster gate and the cl=3 reward before
-/// restart persistence clears the selected task and all four kill counters.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_stone_monsters_rampant_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-09-stone-monsters-rampant",
-        Some(("奇石洞", 1_088, 17_888)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the ninth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "石怪横行"),
-        "completed stone-monster loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["石藤怪", "山妖", "岩魔", "火岩精"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed stone-monster loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves both source 太湖 poison-frog gates and the cl=3 reward before
-/// restart persistence clears the selected task and both kill counters.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_clear_poison_frogs_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-10-clear-poison-frogs",
-        Some(("太湖", 5_408, 16_752)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the tenth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "清理毒蛙"),
-        "completed poison-frog loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["绿毒蛙", "蓝毒蛙"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed poison-frog loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves the source 太湖湖底 water-grass gate and cl=3 reward before restart
-/// persistence clears both the selected task and its kill counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_fishermens_hardship_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-11-fishermens-hardship",
-        Some(("太湖湖底", 9_568, 240)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the eleventh completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "渔民之苦"),
-        "completed fishermen loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    anyhow::ensure!(
-        !snapshot
-            .1
-            .iter()
-            .any(|(name, count)| name == "水草" && *count > 0),
-        "completed fishermen loop retained 水草 kill count: {:?}",
-        snapshot.1,
-    );
-    server.shutdown().await
-}
-
-/// Proves all four source 武夷山 snake gates and the cl=3 reward before
-/// restart persistence clears the selected task and every kill counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_snake_calamity_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-12-snake-calamity",
-        Some(("武夷山", 7_584, 1_616)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the twelfth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "漫蛇之灾"),
-        "completed snake loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["眼镜蛇", "蝮蛇", "竹叶青", "蟒蛇王"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed snake loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves all four source 武夷山秘道 skeleton gates and the cl=3 reward before
-/// restart persistence clears the selected task and every kill counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_haunted_ruins_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-13-haunted-ruins",
-        Some(("武夷山秘道", 7_968, 3_344)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the thirteenth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "古迹驱鬼"),
-        "completed haunted-ruins loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["拾骨骷髅", "流星骷髅", "鬼火骷髅", "暗灵恶骨"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed haunted-ruins loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves the source 江陵府 wolf-dog gate and cl=3 reward before restart
-/// persistence clears the selected task and its kill counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_dog_demons_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-14-dog-demons",
-        Some(("江陵府", 18_983, 15_718)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the fourteenth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "犬妖为祸"),
-        "completed dog-demon loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    anyhow::ensure!(
-        !snapshot
-            .1
-            .iter()
-            .any(|(name, count)| name == "狼犬妖" && *count > 0),
-        "completed dog-demon loop retained 狼犬妖 kill count: {:?}",
-        snapshot.1,
-    );
-    server.shutdown().await
-}
-
-/// Proves the source 武陵源 scorpion gate and cl=3 reward before restart
-/// persistence clears the selected task and its kill counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_scorpion_trouble_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-15-scorpion-trouble",
-        Some(("武陵源", 13_664, 5_808)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the fifteenth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "蝎子祸人"),
-        "completed scorpion loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    anyhow::ensure!(
-        !snapshot
-            .1
-            .iter()
-            .any(|(name, count)| name == "野蝎子" && *count > 0),
-        "completed scorpion loop retained 野蝎子 kill count: {:?}",
-        snapshot.1,
-    );
-    server.shutdown().await
-}
-
-/// Proves every source 桐柏山 leopard gate and the cl=3 reward before restart
-/// persistence clears the selected task and all four kill counters.
+/// 钟步修 wants four kinds of leopards: each has its own counter, the exact
+/// reward follows, and all four counters are cleared.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
 #[ignore = "requires the headless E2E Chrome CDP browser harness"]
 async fn production_daily_loop_leopard_bandits_browser_flatbuffers_e2e() -> Result<()> {
     // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
+    let server = run_daily_loop_browser_scenario(
         "daily-loop-16-leopard-bandits",
-        Some(("桐柏山", 9_280, 14_928)),
+        Some(("江陵府", 18_983, 15_718)),
     )
     .await?;
     let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
+    let snapshot = client
+        .receive_until(|message| matches!(message, S2cMsg::TaskSnapshot { .. }))
+        .await?;
 
     // Assert
+    let S2cMsg::TaskSnapshot { source_logs, source_kill_counts, .. } = snapshot else {
+        unreachable!()
+    };
     anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
+        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动")?
             == Some(1),
-        "the sixteenth completed loop task did not persist Day/循环活动=1",
+        "the completed loop task did not persist Day/循环活动=1",
     );
     anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "豹众为寇"),
-        "completed leopard loop retained its source log: {:?}",
-        snapshot.0,
+        !source_logs.iter().any(|(name, _)| name == "豹众为寇"),
+        "the completed task kept its log: {source_logs:?}",
     );
     for target in ["白豹", "黑豹", "影豹", "花斑豹"] {
         anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed leopard loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves every source 巫山 bear gate and the cl=3 reward before restart
-/// persistence clears the selected task and all three kill counters.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_bear_trouble_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-17-bear-trouble",
-        Some(("巫山", 15_136, 7_120)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the seventeenth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "熊患之忧"),
-        "completed bear loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["黑熊", "白熊", "灰熊"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed bear loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves every source 洞庭湖 crocodile gate and the cl=3 reward before
-/// restart persistence clears the selected task and all four kill counters.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_crocodile_plague_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-18-crocodile-plague",
-        Some(("洞庭湖", 11_872, 9_424)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the eighteenth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "万鳄之覆"),
-        "completed crocodile loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["猛鳄", "食人鳄", "绿皮鳄", "独角妖鳄"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed crocodile loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves every source 武当山 plant gate and the cl=3 reward before restart
-/// persistence clears the selected task and all four kill counters.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_wudang_weeding_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-19-wudang-weeding",
-        Some(("武当山", 12_064, 2_288)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the nineteenth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "武当除草"),
-        "completed Wudang-weeding loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["古木精", "走路草", "麦草精", "野菊精"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed Wudang-weeding loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves both source 衡山 kill gates and the cl=3 reward before restart
-/// persistence clears the selected task and both kill counters.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_tiger_clan_confusion_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-20-tiger-clan-confusion",
-        Some(("衡山", 3_200, 11_392)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the twentieth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "惑虎一族"),
-        "completed tiger-clan loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["羊头妖人", "土匪"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed tiger-clan loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves all five source 桐柏山秘道 kill gates and the cl=3 reward before
-/// restart persistence clears the selected task and every declared counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_traveller_path_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-21-traveller-path",
-        Some(("桐柏山秘道", 12_544, 10_048)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the twenty-first completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "行者之路"),
-        "completed traveller-path loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["狼牙猪妖", "白猪妖", "黑猪妖", "黑狼妖", "双斧猪妖"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed traveller-path loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves both source 巫山秘道 elephant kill gates and the cl=3 reward before
-/// restart persistence clears the selected task and both declared counters.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_wushan_elephant_extermination_browser_flatbuffers_e2e() -> Result<()>
-{
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-22-wushan-elephant-extermination",
-        Some(("巫山秘道", 12_301, 5_673)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the twenty-second completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "巫山灭象"),
-        "completed elephant-extermination loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["石锤象魔", "大力象魔"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed elephant-extermination loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves all four source 洞庭湖底 kill gates and the cl=3 reward before
-/// restart persistence clears the selected task and every declared counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_dongting_lake_monsters_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-23-dongting-lake-monsters",
-        Some(("洞庭湖底", 13_152, 9_712)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the twenty-third completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "洞庭湖水怪"),
-        "completed lake-monster loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["金鱼妖", "青鱼妖", "巡湖虾兵", "绿毛水龟"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed lake-monster loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves all three source 武当山洞 kill gates and the cl=3 reward before
-/// restart persistence clears the selected task and every declared counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_release_the_dead_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-24-release-the-dead",
-        Some(("武当山洞", 12_832, 9_616)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the twenty-fourth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "超度亡灵"),
-        "completed release-the-dead loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["游魂", "无头行尸", "石化僵尸"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed release-the-dead loop retained {target} kill count: {:?}",
-            snapshot.1,
-        );
-    }
-    server.shutdown().await
-}
-
-/// Proves all four source 衡山山洞 kill gates and the cl=3 reward before
-/// restart persistence clears the selected task and every declared counter.
-#[cfg(feature = "test-world-harness")]
-#[tokio::test]
-#[ignore = "requires the headless E2E Chrome CDP browser harness"]
-async fn production_daily_loop_temper_the_bones_browser_flatbuffers_e2e() -> Result<()> {
-    // Arrange + Act
-    let server = run_daily_loop_browser_scenario_from_location(
-        "daily-loop-25-temper-the-bones",
-        Some(("衡山山洞", 12_832, 9_616)),
-    )
-    .await?;
-    let mut client = server.login("daily-loop-player").await?;
-    let snapshot = loop {
-        if let S2cMsg::TaskSnapshot {
-            source_logs,
-            source_kill_counts,
-            ..
-        } = client.receive().await?
-        {
-            break (source_logs, source_kill_counts);
-        }
-    };
-
-    // Assert
-    anyhow::ensure!(
-        server.player_task_source_value("daily-loop-account", "循环任务甲", "Day", "循环活动",)?
-            == Some(1),
-        "the twenty-fifth completed loop task did not persist Day/循环活动=1",
-    );
-    anyhow::ensure!(
-        !snapshot.0.iter().any(|(name, _)| name == "历精练骨"),
-        "completed bone-tempering loop retained its source log: {:?}",
-        snapshot.0,
-    );
-    for target in ["无头战甲魔", "白骨女妖", "石皮鬼煞", "凶鬼屠魔"] {
-        anyhow::ensure!(
-            !snapshot
-                .1
-                .iter()
-                .any(|(name, count)| name == target && *count > 0),
-            "completed bone-tempering loop retained {target} kill count: {:?}",
-            snapshot.1,
+            !source_kill_counts.iter().any(|(name, count)| name == target && *count > 0),
+            "the completed task kept its count of {target}: {source_kill_counts:?}",
         );
     }
     server.shutdown().await
@@ -8429,7 +7231,9 @@ async fn production_task_hud_browser_flatbuffers_e2e() -> Result<()> {
                 "task protocol probe reset response: {error:#}; observed reason {reset_reason:?}"
             )
         })? {
-            S2cMsg::Chat { text, .. } => reset_reason = Some(text),
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => {
+                reset_reason = Some(text)
+            }
             S2cMsg::TaskSnapshot { records, .. } => break records,
             _ => {}
         }
@@ -8695,7 +7499,7 @@ async fn production_baxian_first_slice_browser_flatbuffers_e2e() -> Result<()> {
 /// Continues from the separately proven first source slice and completes every
 /// remaining Baxian branch in one durable browser session: all twenty task
 /// records, all eight naturally produced spirit items, and the female source
-/// reward `缘启之戒`. The final NPC exchange must consume every spirit, and a
+/// reward, at this level `缘启银戒`. The final NPC exchange must consume every spirit, and a
 /// production restart must preserve the completed graph and ring.
 #[cfg(feature = "test-world-harness")]
 #[tokio::test]
@@ -8818,7 +7622,7 @@ async fn production_baxian_complete_browser_flatbuffers_e2e() -> Result<()> {
             .bag
             .iter()
             .flatten()
-            .any(|item| item.name == "缘启之戒" && item.quantity >= 1),
+            .any(|item| item.name == "缘启银戒" && item.quantity >= 1),
         "female Baxian reward ring did not survive production restart: {:?}",
         inventory.bag
     );

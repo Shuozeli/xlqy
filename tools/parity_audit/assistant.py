@@ -242,9 +242,12 @@ CHECKS: list[Check] = [
     ),
     Check(
         "combat.give_up_attempts",
-        "AutoAttack m_AttackCount >= 50 drops the target",
+        "AutoAttack m_AttackCount >= 50 drops a target that loses no life",
         src(r"m_AttackCount >= (\d+)", "AutoAttack"),
-        ours(f"{ASSISTANT}/combat_driver.rs", r"source_attempt_count >= (\d+)"),
+        ours(
+            f"{ASSISTANT}/combat_progress.rs",
+            r"const ATTACKS_WITHOUT_PROGRESS: u8 = (\d+);",
+        ),
     ),
     # Resources
     Check(

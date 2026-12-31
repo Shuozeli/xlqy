@@ -14,13 +14,15 @@
 //! No browser, socket or storage is involved. See the fixture README.
 #![cfg(test)]
 
-mod driver;
+pub(in crate::session) mod driver;
 mod expect;
 pub(super) mod schema;
 pub(super) mod setup;
 
-use crate::assistant::Intent;
+use crate::assistant::{sight, Intent};
+use crate::world::World;
 use std::cell::RefCell;
+use xlqy3_shared::models::PlayerState;
 
 thread_local! {
     /// Intents executed by `handle_assistant_tick` for the observed player.
@@ -30,14 +32,40 @@ thread_local! {
 }
 
 /// Test-only hook called for every intent the real session loop executes.
-pub(super) fn observe_intent(player: &str, intent: &Intent) {
+/// Whatever the test is about, nothing out of sight may be gone for.
+pub(super) fn observe_intent(world: &World, player: &PlayerState, intent: &Intent) {
+    if let Some(target) = target_of(intent) {
+        let is_here = (world.maps.get(&player.map)).is_some_and(|map| {
+            map.find_npc(target).is_some() || map.floor_items.iter().any(|item| item.id == target)
+        });
+        assert!(
+            !is_here || sight::where_is(world, player, target).is_some(),
+            "{} at {}, {} goes for {target}, which is out of sight: {intent:?}",
+            player.name,
+            player.x,
+            player.y
+        );
+    }
     INTENTS.with(|cell| {
         if let Some((observed, intents)) = cell.borrow_mut().as_mut() {
-            if observed == player {
+            if *observed == player.name {
                 intents.push(intent.clone());
             }
         }
     });
+}
+
+fn target_of(intent: &Intent) -> Option<&str> {
+    match intent {
+        Intent::NavigateToEntity { target_entity_id, .. }
+        | Intent::UseSkill { target_entity_id, .. }
+        | Intent::BasicAttack { target_entity_id, .. }
+        | Intent::ResourceAction { target_entity_id, .. }
+        | Intent::PickupItem { drop_id: target_entity_id, .. } => Some(target_entity_id),
+        Intent::PrepareCombat { token } => Some(&token.target_entity_id),
+        Intent::CoordinateCompanions { token } => Some(&token.target_entity_id),
+        _ => None,
+    }
 }
 
 struct IntentRecorder;

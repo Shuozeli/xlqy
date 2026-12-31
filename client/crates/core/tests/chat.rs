@@ -1,6 +1,7 @@
 //! 聊天频道切换（本地）+ 发言（发服务器）。
 mod common;
 use common::sim;
+use xlqy_core::chat_window::ChatTab;
 use xlqy_core::{
     apply_optimistic_world_event, reduce, ChatChannel, ChatFocus, ChatHistoryKind, ChatLine,
     ChatPlayerAction, ServerAction, UiEvent, UiModel, WorldSnapshot,
@@ -152,7 +153,7 @@ fn submitting_a_message_sends_chat_action() {
     s.clear_sent();
     s.dispatch("chat:大家好");
     assert_eq!(s.verbs_sent(), vec!["chat"]);
-    let xlqy_core::ServerAction::Chat { channel, text, to } = &s.actions_sent()[0] else {
+    let xlqy_core::ServerAction::Chat { channel, text, to, .. } = &s.actions_sent()[0] else {
         panic!("chat must emit a typed chat action")
     };
     assert_eq!((*channel, text.as_str(), to.as_str()), (3, "大家好", ""));
@@ -172,6 +173,7 @@ fn private_chat_requires_and_carries_the_typed_target() {
             channel: 5,
             text: "悄悄话".into(),
             to: "好友乙".into(),
+            show: String::new(),
         }]
     );
 }
@@ -487,10 +489,39 @@ fn opening_the_chat_menu_closes_an_open_player_menu() {
 }
 
 #[test]
-fn chat_menu_labels_follow_source_order_with_apply_last() {
+fn chat_menu_labels_follow_source_order_with_the_new_ones_last() {
     // Arrange + Act
     let labels: Vec<_> = ChatPlayerAction::ALL.iter().map(|a| a.label()).collect();
 
     // Assert
-    assert_eq!(labels, ["私聊", "好友", "屏蔽", "组队", "申请"]);
+    assert_eq!(labels, ["私聊", "好友", "屏蔽", "组队", "申请", "入帮", "@TA"]);
+}
+
+#[test]
+fn the_overview_gives_back_the_channel_from_before_the_private_tab() {
+    // Arrange
+    let mut model = UiModel::default();
+    reduce(&mut model, UiEvent::ChatChannel(ChatChannel::World));
+    reduce(&mut model, UiEvent::ChatTab(ChatTab::Team));
+    reduce(&mut model, UiEvent::ChatTab(ChatTab::Private));
+
+    // Act
+    reduce(&mut model, UiEvent::ChatTab(ChatTab::Overview));
+
+    // Assert
+    assert_eq!(model.chat_channel, ChatChannel::World);
+}
+
+#[test]
+fn a_channel_chosen_on_a_tab_stays_on_the_overview() {
+    // Arrange
+    let mut model = UiModel::default();
+    reduce(&mut model, UiEvent::ChatTab(ChatTab::Private));
+    reduce(&mut model, UiEvent::ChatChannel(ChatChannel::Guild));
+
+    // Act
+    reduce(&mut model, UiEvent::ChatTab(ChatTab::Overview));
+
+    // Assert
+    assert_eq!(model.chat_channel, ChatChannel::Guild);
 }

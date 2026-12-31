@@ -9,52 +9,20 @@ use xlqy_app::{
     ClientCommand, CommandError, FriendRelationKind, GuildDecision,
     ResourceInteraction, TaskCommandKind, TeamCommand,
 };
+use xlqy_core::open_requests::guild_decision_id;
 use xlqy_core::{ServerAction, TradeIntent, WorldSnapshot};
 
+// The phone client includes this file by path, so its parts name theirs.
+#[path = "action_dispatch/types.rs"]
+mod types;
+pub use types::{DispatchError, DispatchOutcome, SkillCursor, UiActionTransport};
+
+#[path = "action_dispatch/without_cursor.rs"]
+mod without_cursor;
+#[cfg_attr(not(test), allow(unused_imports))]
+pub use without_cursor::dispatch_ui_action;
+
 static GUILD_CLIENT_REQUEST_ID: AtomicU64 = AtomicU64::new(1);
-
-pub trait UiActionTransport {
-    type Error;
-
-    fn send_flatbuffer(&mut self, payload: &[u8]) -> Result<(), Self::Error>;
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DispatchOutcome {
-    Typed,
-}
-
-#[derive(Debug, PartialEq, Eq)]
-pub enum DispatchError<E> {
-    Command(CommandError),
-    Transport(E),
-}
-
-/// The mouse state a quick-skill cast reads (`KmGame::UseQuickSkill`): the
-/// hovered object `m_SelObj` and the mouse world point.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct SkillCursor {
-    pub hovered_id: Option<String>,
-    pub point: Option<(u16, u16)>,
-}
-
-#[cfg_attr(not(test), allow(dead_code))]
-pub fn dispatch_ui_action<T: UiActionTransport>(
-    transport: &mut T,
-    world: &WorldSnapshot,
-    action: &str,
-    argument: &str,
-    index: u64,
-) -> Result<DispatchOutcome, DispatchError<T::Error>> {
-    dispatch_ui_action_at(
-        transport,
-        world,
-        action,
-        argument,
-        index,
-        &SkillCursor::default(),
-    )
-}
 
 pub fn dispatch_ui_action_at<T: UiActionTransport>(
     transport: &mut T,
@@ -94,9 +62,9 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             .map(str::to_owned)
             .ok_or_else(invalid_argument)
     };
-    // The player menu names any nearby player; the Team window selects a row.
+    // `player_sheet` sends the name.
     let inspected_player = || match argument.trim() {
-        "" => selected_team_member(),
+        "" => Err(invalid_argument()),
         name => Ok(name.to_owned()),
     };
     let selected_friend = || {
@@ -128,7 +96,13 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             .hovered_id
             .as_deref()
             .and_then(|id| world.entities.iter().find(|entity| entity.id == id));
-        let aim = xlqy_core::source_quick_skill_aim(world, skill_id, hovered, cursor.point);
+        let aim = xlqy_core::source_quick_skill_aim_with_locked(
+            world,
+            skill_id,
+            hovered,
+            cursor.locked_target_id.as_deref(),
+            cursor.point,
+        );
         ClientCommand::UseSkill {
             skill_id: skill_id.into(),
             target_id: aim.target_id,
@@ -236,7 +210,7 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             target: inspected_player().map_err(DispatchError::Command)?,
         }),
         "teamlocate" => ClientCommand::Team(TeamCommand::InspectCoordinates {
-            target: selected_team_member().map_err(DispatchError::Command)?,
+            target: inspected_player().map_err(DispatchError::Command)?,
         }),
         "teaminspectequipment" => ClientCommand::Team(TeamCommand::InspectEquipment {
             target: inspected_player().map_err(DispatchError::Command)?,
@@ -274,39 +248,12 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             present: action == "blockadd",
         },
         "seefriend" => ClientCommand::FriendInspect {
-            name: if argument.trim().is_empty() {
-                selected_friend().map_err(DispatchError::Command)?
-            } else {
-                argument.trim().to_owned()
-            },
+            name: inspected_player().map_err(DispatchError::Command)?,
         },
         "inspectguild" if !argument.trim().is_empty() => ClientCommand::GuildInspect {
             client_request_id: 1,
             target: argument.trim().to_owned(),
         },
-        "nearbyprofile" => {
-            let target = selected_nearby().map_err(DispatchError::Command)?;
-            ClientCommand::FriendInspect { name: target.name }
-        }
-        "nearbyattributes" => {
-            let target = selected_nearby().map_err(DispatchError::Command)?;
-            ClientCommand::Team(TeamCommand::InspectAttributes {
-                target: target.name,
-            })
-        }
-        "nearbyequipment" => {
-            let target = selected_nearby().map_err(DispatchError::Command)?;
-            ClientCommand::Team(TeamCommand::InspectEquipment {
-                target: target.name,
-            })
-        }
-        "nearbyguild" => {
-            let target = selected_nearby().map_err(DispatchError::Command)?;
-            ClientCommand::GuildInspect {
-                client_request_id: 1,
-                target: target.name,
-            }
-        }
         "itemsplit" => {
             let from_slot = u8::try_from(index).map_err(|_| {
                 DispatchError::Command(CommandError::InvalidIndex {
@@ -518,12 +465,12 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
         "guild-invitation-accept" | "guild-invitation-reject" if !argument.is_empty() => {
             let expected_revision = world
                 .guild
-                .pending_invitation
-                .as_ref()
-                .filter(|invitation| invitation.guild_name == argument)
+                .pending_invitations
+                .iter()
+                .find(|invitation| invitation.guild_name == argument)
                 .map_or(world.guild.revision, |invitation| invitation.guild_revision);
             ClientCommand::GuildInvitationDecision {
-                client_request_id: guild_request_id(),
+                client_request_id: guild_decision_id(guild_request_id(), argument),
                 expected_revision,
                 guild_name: argument.into(),
                 decision: if action.ends_with("accept") {
@@ -535,7 +482,7 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
         }
         "guild-application-accept" | "guild-application-reject" if !argument.is_empty() => {
             ClientCommand::GuildApplicationDecision {
-                client_request_id: guild_request_id(),
+                client_request_id: guild_decision_id(guild_request_id(), argument),
                 expected_revision: world.guild.revision,
                 applicant: argument.into(),
                 decision: if action.ends_with("accept") {
@@ -560,9 +507,8 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
         .map_err(DispatchError::Command)?,
     };
     let payload = xlqy_wire::encode_client_command(&command);
-    transport
-        .send_flatbuffer(&payload)
-        .map_err(DispatchError::Transport)?;
+    transport.send_flatbuffer(&payload).map_err(DispatchError::Transport)?;
+    transport.sent(&command);
     Ok(DispatchOutcome::Typed)
 }
 

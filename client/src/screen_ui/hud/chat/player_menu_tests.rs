@@ -44,7 +44,10 @@ fn click(
     modifiers: egui::Modifiers,
 ) -> Vec<UiEvent> {
     let context = egui::Context::default();
-    run(&context, world, model, modifiers, Vec::new());
+    // egui measures a new area first and lets it take clicks after that.
+    for _ in 0..2 {
+        run(&context, world, model, modifiers, Vec::new());
+    }
     let event = |pressed| egui::Event::PointerButton {
         pos,
         button,
@@ -74,50 +77,6 @@ fn world_chat() -> WorldSnapshot {
         ..Default::default()
     });
     world
-}
-
-/// The newest chat line's sender cell, `(11, 478)` on the source plane.
-const SENDER: egui::Pos2 = egui::pos2(20.0, 484.0);
-
-#[test]
-fn ctrl_right_click_on_a_world_speaker_opens_the_chat_menu() {
-    // Arrange
-    let world = world_chat();
-
-    // Act
-    let events = click(
-        &world,
-        &UiModel::default(),
-        SENDER,
-        egui::PointerButton::Secondary,
-        egui::Modifiers::CTRL,
-    );
-
-    // Assert
-    assert!(events.iter().any(|event| matches!(
-        event,
-        UiEvent::ChatPlayerMenuOpened { name, x: 20, y: 484 } if name == "社交乙"
-    )));
-}
-
-#[test]
-fn plain_right_click_keeps_the_source_ctrl_gate() {
-    // Arrange
-    let world = world_chat();
-
-    // Act
-    let events = click(
-        &world,
-        &UiModel::default(),
-        SENDER,
-        egui::PointerButton::Secondary,
-        egui::Modifiers::NONE,
-    );
-
-    // Assert
-    assert!(!events
-        .iter()
-        .any(|event| matches!(event, UiEvent::ChatPlayerMenuOpened { .. })));
 }
 
 #[test]
@@ -175,7 +134,7 @@ fn every_menu_item_emits_its_typed_action_in_source_order() {
 }
 
 #[test]
-fn menu_panel_holds_five_source_sized_items() {
+fn menu_panel_holds_seven_source_sized_items() {
     // Arrange
     let context = egui::Context::default();
     let mut model = UiModel::default();
@@ -198,9 +157,30 @@ fn menu_panel_holds_five_source_sized_items() {
         .find(|node| node.id == "hud.chat.player-menu")
         .and_then(|node| node.rect)
         .expect("menu panel");
-    assert_eq!((panel.x, panel.width, panel.height), (12000, 4000, 7500));
+    assert_eq!((panel.x, panel.width, panel.height), (12000, 4000, 10500));
     assert!(trace
         .nodes
         .iter()
-        .any(|node| node.id == "hud.chat.player-menu.4"));
+        .any(|node| node.id == "hud.chat.player-menu.6"));
+}
+
+#[test]
+fn a_menu_opened_at_the_bottom_stays_on_the_screen() {
+    // Arrange
+    let context = egui::Context::default();
+    let mut model = UiModel::default();
+    model.chat_player_menu = Some("社交乙".into());
+    model.chat_player_menu_anchor = [120, 525];
+
+    // Act
+    let (_, trace) = run(&context, &WorldSnapshot::default(), &model, egui::Modifiers::NONE, Vec::new());
+
+    // Assert
+    let panel = trace
+        .nodes
+        .iter()
+        .find(|node| node.id == "hud.chat.player-menu")
+        .and_then(|node| node.rect)
+        .expect("menu panel");
+    assert!(panel.y + panel.height <= 60000);
 }

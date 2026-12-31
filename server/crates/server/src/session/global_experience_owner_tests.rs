@@ -1,8 +1,5 @@
-//! The minute script's AddExpToAll in the world (stage 3a): the pass holds
-//! every owned character, writes the changed rows together and sends each
-//! character its update; no owner is asked for a proposal.
-
-use std::time::Duration;
+//! The minute script's AddExpToAll in the world: one job changes every owned
+//! character, saves the changed rows together and sends each its update.
 
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
@@ -39,6 +36,7 @@ async fn online() -> Online {
     std::fs::create_dir_all(&storage_dir).unwrap();
     let storage_url = format!("sqlite://{}", storage_dir.join("save.sqlite3").display());
     crate::db::init_schema(&storage_url).unwrap();
+    world.save_to(&storage_url);
     let mut names = Vec::new();
     for (account, name) in [("exp-a", "全服甲"), ("exp-b", "全服乙")] {
         let player = hero(name);
@@ -94,9 +92,8 @@ async fn the_pass_adds_experience_to_every_owned_character() {
     }
 
     // Act
-    let taken_part = commit_global_experience_to_all(&world, &storage_url, 100)
-        .await
-        .unwrap();
+    let taken_part = commit_global_experience_to_all(&world, 100).await.unwrap();
+    world.saves_written().await.unwrap();
 
     // Assert: rows, copies and revisions moved together; each got an update.
     assert_eq!(taken_part, 2);
@@ -117,38 +114,4 @@ async fn the_pass_adds_experience_to_every_owned_character() {
             Ok(S2cMsg::StateUpdate { exp: 1_100, .. })
         ));
     }
-}
-
-#[tokio::test]
-async fn the_pass_waits_for_an_owner_running_a_handler() {
-    // Arrange: one owner is inside a handler, holding its character.
-    let Online {
-        world,
-        storage_url,
-        names,
-    } = online().await;
-    let owner_hold = world_job::storage::acting_for(
-        world_job::storage::new_holder(),
-        world_job::storage::gate_keys(&world, vec![names[0].clone()]),
-    )
-    .await;
-    let pass = tokio::spawn({
-        let (world, storage_url) = (world.clone(), storage_url.clone());
-        async move { commit_global_experience_to_all(&world, &storage_url, 100).await }
-    });
-
-    // Act
-    tokio::time::sleep(Duration::from_millis(100)).await;
-    let exp_while_held = world.lease().await.online[&names[1]].exp;
-    drop(owner_hold);
-    let taken_part = tokio::time::timeout(Duration::from_secs(5), pass)
-        .await
-        .expect("the pass runs once the handler ends")
-        .unwrap()
-        .unwrap();
-
-    // Assert: nobody changed while one owner was busy; then everyone did.
-    assert_eq!(exp_while_held, 1_000);
-    assert_eq!(taken_part, 2);
-    assert_eq!(world.lease().await.online[&names[0]].exp, 1_100);
 }

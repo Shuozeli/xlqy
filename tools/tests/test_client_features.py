@@ -11,6 +11,7 @@ import pytest
 TOOL = Path(__file__).resolve().parents[1] / "client_features"
 sys.path.insert(0, str(TOOL))
 
+import answers  # noqa: E402
 import check  # noqa: E402
 import code_facts  # noqa: E402
 import code_report  # noqa: E402
@@ -311,6 +312,60 @@ def test_one_mistake_is_reported(repo: Path, file: str, old: str, new: str, expe
 
     # Act
     errors = errors_of(repo)
+
+    # Assert
+    assert any(expected in line for line in errors), errors
+
+
+LOOK_TEST = "client/crates/core/src/look_tests.rs"
+LOOK = f"""
+    ["Team::Inspect"]
+    shows = "WindowId::Team"
+    events = ["Social::Look"]
+    tests = ["{LOOK_TEST}::a_look_opens_the_window"]
+"""
+
+
+@pytest.fixture
+def asking(repo: Path) -> Path:
+    """`repo` with a button that only asks, and the test that sees its answer."""
+    change(repo, f"{code_facts.CORE}/social.rs", "Invite(String),", "Invite(String), Look,")
+    change(repo, code_facts.COMMAND_FILE, "Kick }", "Kick, Inspect }")
+    change(repo, TEAM_FILE, '"Social::Kick"]', '"Social::Kick", "Social::Look"]')
+    change(repo, TEAM_FILE, '"Team::Kick"]', '"Team::Kick", "Team::Inspect"]')
+    put(repo, answers.ANSWERS, LOOK)
+    put(repo, LOOK_TEST, """
+        #[test]
+        fn a_look_opens_the_window() {
+            press(UiEvent::Social(SocialAct::Look));
+            assert!(model.is_open(WindowId::Team));
+        }
+    """)
+    assert errors_of(repo) == []
+    return repo
+
+
+@pytest.mark.parametrize(
+    ("file", "old", "new", "expected"),
+    [
+        (answers.ANSWERS, "Team::Inspect", "Team::Kick", "ClientCommand::Team::Inspect only asks something"),
+        (answers.ANSWERS, "Team::Inspect", "Team::Gone", "there is no such ClientCommand any more"),
+        (answers.ANSWERS, 'shows = "WindowId::Team"', "", "it needs shows, events, tests"),
+        (answers.ANSWERS, "::a_look", "::another_look", "there is no test"),
+        (answers.ANSWERS, "Social::Look", "Social::Kick", "no test here presses UiEvent::Social::Kick"),
+        (LOOK_TEST, "#[test]", "", "there is no test"),
+        # It only checks what is sent: the button that did nothing in 3.0.6.
+        (LOOK_TEST, "assert!(model.is_open(WindowId::Team))", "assert_eq!(sent, 1)", "never looks at WindowId::Team"),
+        (LOOK_TEST, "SocialAct::Look", "SocialAct::Kick", "no test here presses UiEvent::Social::Look"),
+        (TEAM_FILE, '"Team::Kick", "Team::Inspect"', '"Team::Inspect"', "UiEvent::Social::Kick is in no list"),
+    ],
+)
+def test_a_button_that_asks_must_be_seen_to_show_the_answer(asking: Path, file: str, old: str, new: str, expected: str):
+    # Arrange
+    change(asking, file, old, new)
+
+    # Act
+    errors = errors_of(asking)
 
     # Assert
     assert any(expected in line for line in errors), errors

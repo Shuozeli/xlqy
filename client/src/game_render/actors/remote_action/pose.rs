@@ -1,7 +1,7 @@
 //! The displayed clip and frame of one remote actor, and the basic-attack
 //! outcomes that start its one-shot clips.
 
-use std::collections::HashSet;
+use bevy::platform::collections::HashSet;
 
 use super::clips::{attack_clip, OneShotClips};
 use super::projection::{select, MAGIC_ACTION};

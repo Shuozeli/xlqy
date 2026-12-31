@@ -20,10 +20,10 @@ desktop = "登录页 → 注册"
 desktop_events = ["Session::SubmitRegistration"]
 desktop_commands = []
 phone = "登录页 → 注册"
-phone_verbs = ["session_register"]
+phone_verbs = ["session_register", "session_register_close", "session_register_submit", "session_register_edit"]
 phone_commands = []
 status = "same"
-tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+tests = ["mobile/test/e2e/18_offline_single_player.e2e.test.ts", "mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
 
 [[feature]]
 id = "system.login_clear"
@@ -73,7 +73,7 @@ phone_verbs = []
 phone_commands = []
 status = "phone_only"
 note = "电脑的密码总是显示成圆点。"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "system.play_mode"
@@ -177,14 +177,14 @@ tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
 [[feature]]
 id = "system.reconnect"
 name = "断线重连"
-desktop = "自动，屏幕变暗并显示提示"
-desktop_events = ["Session::ConnectionLost", "Session::ConnectionInterrupted", "Session::ReconnectDue"]
+desktop = "自动，屏幕变暗并显示提示；服务器更新时提示「服务器更新中」并更快重连"
+desktop_events = ["Session::ConnectionLost", "Session::ConnectionInterrupted", "Session::ServerRestarting", "Session::ReconnectDue"]
 desktop_commands = []
-phone = "自动，屏幕上显示提示"
+phone = "自动，屏幕上显示提示；服务器更新时提示「服务器更新中」并更快重连"
 phone_verbs = []
 phone_commands = []
 status = "same"
-tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts", "mobile/test/e2e/33_catalogue_memory.e2e.test.ts"]
 
 [[feature]]
 id = "system.kicked"
@@ -234,6 +234,19 @@ phone_verbs = []
 phone_commands = []
 status = "missing"
 note = "手机的游戏文件坏了只能重新安装。小更新有问题时，连续两次打不开就会自动退回旧的。"
+tests = []
+
+[[feature]]
+id = "system.window_recovery"
+name = "窗口黑了、停住了会自己恢复"
+desktop = "自动：画面程序坏了就重新打开，不行就说明原因，可以重试、打开日志或退出；很久没反应，或者窗口一直只有一种颜色时，问要不要重新打开"
+desktop_events = []
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "手机上由安卓系统处理：没有反应时系统会问要不要关掉，重新打开游戏就会回来。"
 tests = []
 
 [[feature]]
@@ -323,6 +336,19 @@ phone = "设置 → 帧率上限"
 phone_verbs = ["set_frame_cap"]
 phone_commands = []
 status = "same"
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
+
+[[feature]]
+id = "system.art_set"
+name = "界面图片（原版或高清）"
+desktop = "系统设置 → 显示 → 界面图片；安装包里有高清图时才有。没选过时，电脑版默认高清，网页版默认原版"
+desktop_events = ["SystemSettings::SetArt::Original", "SystemSettings::SetArt::Enlarged"]
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "手机的图打包在自己的图集里，只有一套，所以没有可切换的；电脑版安装包没有高清图时也不显示这个选项。"
 tests = []
 
 [[feature]]
@@ -352,6 +378,19 @@ note = "只有网页版需要下载资源包；手机的安装包里已经全有
 tests = []
 
 [[feature]]
+id = "system.old_browser"
+name = "浏览器太旧时的说明"
+desktop = "网页版：打不开时写明浏览器太旧，请换新版的 Edge、Chrome，或者下载电脑版"
+desktop_events = []
+desktop_commands = []
+phone = ""
+phone_verbs = []
+phone_commands = []
+status = "not_needed"
+note = "手机是安装的应用，不用浏览器打开。"
+tests = []
+
+[[feature]]
 id = "system.language"
 name = "语言"
 desktop = "系统设置 → 语言 → 中文或 English"
@@ -365,6 +404,19 @@ note = "两边都记得选过的语言。手机选了 English，大部分文字�
 tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
+id = "system.feedback"
+name = "问题反馈"
+desktop = "系统设置 → 问题反馈 → 写下问题 → 发送"
+desktop_events = ["Feedback::Edit", "Feedback::Send"]
+desktop_commands = ["Feedback"]
+phone = "更多 → 设置 → 问题反馈 → 写下问题 → 发送"
+phone_verbs = ["feedback_open", "feedback_edit", "feedback_send"]
+phone_commands = ["Feedback"]
+window = ["Feedback"]
+status = "same"
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
+
+[[feature]]
 id = "system.reset_settings"
 name = "恢复默认设置"
 desktop = "系统设置 → 恢复默认"
@@ -374,7 +426,7 @@ phone = "设置 → 恢复默认设置"
 phone_verbs = ["settings_reset"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.sound"
@@ -398,7 +450,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_names"
@@ -410,7 +462,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_overhead_chat"
@@ -422,7 +474,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_hide_players"
@@ -434,7 +486,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_friend_tip"
@@ -446,7 +498,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_item_tip"
@@ -458,7 +510,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_confirm_sale"
@@ -470,7 +522,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_system_log"
@@ -482,7 +534,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_minimap"
@@ -533,7 +585,7 @@ phone = "设置 → 下方的勾选"
 phone_verbs = ["toggle_opt"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_error_reports"
@@ -541,12 +593,11 @@ name = "发送错误报告"
 desktop = "系统设置 → 游戏"
 desktop_events = ["ToggleSystemOption::ErrorReports"]
 desktop_commands = []
-phone = "不发送，也没有开关"
-phone_verbs = []
+phone = "设置 → 下方的勾选"
+phone_verbs = ["toggle_opt"]
 phone_commands = []
-status = "different"
-note = "手机从来不发送错误报告，所以没有这个开关。要报告问题，可以用“复制日志”。"
-tests = []
+status = "same"
+tests = ["mobile/test/e2e/35_error_reports.e2e.test.ts"]
 
 [[feature]]
 id = "system.opt_unused"
@@ -572,20 +623,19 @@ phone_verbs = []
 phone_commands = []
 status = "different"
 note = "手机只有五行说明这一页。键盘说明用不着，界面说明画的是电脑的画面。"
-tests = []
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
-id = "system.offline_trust"
-name = "离线托管"
-desktop = "Esc → 离线托管"
-desktop_events = ["ExitChoice::OfflineTrust"]
-desktop_commands = ["TrustManage"]
-phone = "设置 → 离线托管挂机"
-phone_verbs = ["logout:trust"]
-phone_commands = ["TrustManage"]
+id = "system.guide_links"
+name = "窗口里的教程链接"
+desktop = "窗口标题旁的「?」，或 H 键帮助窗口右边的全部教程；用浏览器打开官网的那一页"
+desktop_events = ["OpenGuide"]
+desktop_commands = []
+phone = "窗口标题旁的「?」，或 设置 → 教程（全部教程）；用手机浏览器打开，切回来还在游戏里"
+phone_verbs = ["open_guide"]
+phone_commands = []
 status = "same"
-note = "规则和提示一样；手机点了以后会关掉页面，让你看到提示。"
-tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts"]
+tests = ["mobile/test/e2e/23_keyboard_file_page_clipboard_and_back.e2e.test.ts"]
 
 [[feature]]
 id = "system.return_to_login"
@@ -609,7 +659,7 @@ phone = "返回键 → 退出游戏；或设置 → 退出游戏"
 phone_verbs = ["logout"]
 phone_commands = ["Quit"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/23_keyboard_file_page_clipboard_and_back.e2e.test.ts"]
 
 [[feature]]
 id = "system.server_label"
@@ -622,7 +672,7 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "手机把时间和延迟一起显示，没有服务器名。"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "system.hud_fold"
@@ -634,7 +684,7 @@ phone = "HUD 上方 → 收起按钮"
 phone_verbs = []
 phone_commands = []
 status = "phone_only"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "system.hotkeys"
@@ -673,4 +723,17 @@ phone_verbs = []
 phone_commands = []
 status = "not_needed"
 note = "手机一次只显示一页，占满屏幕。"
+tests = []
+
+[[feature]]
+id = "system.waiting_note"
+name = "点了以后还没有回答时的提示"
+desktop = "在窗口里点一下，服务器 0.15 秒内没有回答 → 鼠标旁边出现转圈和「正在领取…」这类字"
+desktop_events = []
+desktop_commands = []
+phone = "在窗口里点一下，服务器 0.15 秒内没有回答 → 手指上方出现转圈和「正在领取…」这类字"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "两边用同一套规则（xlqy_app::AnswerWatch）：邮箱、商店、藏珍阁、仓库、背包、摆摊、交易、帮派、好友、组队、生活技能、工坊、百宝囊、抽奖、福利、每日和活动大使都有；5 秒没有回答就写网络慢；它不挡住点击。"
 tests = []

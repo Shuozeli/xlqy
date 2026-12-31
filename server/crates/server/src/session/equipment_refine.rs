@@ -80,12 +80,7 @@ pub(super) fn handle_in(
                 Ok(rolled) => {
                     if let Some(text) = &rolled.broadcast {
                         for map in world.maps.values() {
-                            map.broadcast(S2cMsg::Chat {
-                                channel: xlqy3_shared::chat_channel::SYSTEM,
-                                from: String::new(),
-                                to: String::new(),
-                                text: text.clone(),
-                            });
+                            map.broadcast(xlqy3_shared::chat_channel::announcement(text.clone()));
                         }
                     }
                     tracing::info!(

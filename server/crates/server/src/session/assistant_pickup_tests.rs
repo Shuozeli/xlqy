@@ -14,6 +14,9 @@ mod source_guards;
 #[path = "assistant_pickup_multiplayer_tests.rs"]
 mod multiplayer;
 
+#[path = "assistant_pickup_unreachable_tests.rs"]
+mod unreachable;
+
 async fn fixture() -> (PlayerState, SharedWorld, SessionVisibility, FloorItemView) {
     let mut player = PlayerState {
         name: "ArtLocal".into(),
@@ -194,7 +197,7 @@ async fn owner_protection_does_not_hide_a_source_visible_pickup_candidate() {
     let mut world = world.lease().await;
     world.maps.get_mut("test").unwrap().floor_items[0].owner = "Other".into();
     // Act
-    let observed = assistant::observe_world(&player, &world);
+    let observed = assistant::observe_world(&player, &world, None);
     // Assert
     assert!(observed.targets.iter().any(|t| t.entity_id == item.id));
 }
@@ -483,7 +486,8 @@ async fn assistant_forgets_departed_npc_even_while_world_retains_it() {
 
 #[tokio::test]
 async fn assistant_npc_admission_respects_strict_source_view_boundaries() {
-    // Arrange: exactly 1024 horizontal and 768 vertical units are excluded.
+    // Arrange: exactly 1024 horizontal and 768 vertical units are not even
+    // sent, and what is sent beyond 571 x 429 is not seen.
     let (player, world, _, _) = fixture().await;
     let views = {
         let mut world = world.lease().await;
@@ -504,12 +508,14 @@ async fn assistant_npc_admission_respects_strict_source_view_boundaries() {
             }
             .into(),
         );
-        world.spawn_map("test", &[("boundary-enemy".into(), 4, 160, 48)]);
+        world.spawn_map("test", &[("boundary-enemy".into(), 6, 160, 48)]);
         let npcs = &mut world.maps.get_mut("test").unwrap().npcs;
         (npcs[0].x, npcs[0].y) = (player.x + 1_023, player.y);
         (npcs[1].x, npcs[1].y) = (player.x + 1_024, player.y);
         (npcs[2].x, npcs[2].y) = (player.x, player.y + 767);
         (npcs[3].x, npcs[3].y) = (player.x, player.y + 768);
+        (npcs[4].x, npcs[4].y) = (player.x + 571, player.y);
+        (npcs[5].x, npcs[5].y) = (player.x, player.y + 429);
         world.maps["test"].visible_npcs_in(&crate::world::ClientView::player_centred(player.x, player.y))
     };
     let visibility = SessionVisibility::new(&player.name, "test", player.x, player.y, &views);
@@ -523,8 +529,9 @@ async fn assistant_npc_admission_respects_strict_source_view_boundaries() {
         .collect();
 
     // Assert
-    assert_eq!(views.len(), 2);
+    assert_eq!(views.len(), 4);
     assert_eq!(enemies.len(), 2);
+    assert!(enemies.iter().all(|enemy| enemy.x <= player.x + 571 && enemy.y <= player.y + 429));
     assert!(enemies.iter().all(|enemy| enemy.source_attack_eligible));
     assert!(enemies
         .iter()

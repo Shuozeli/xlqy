@@ -12,8 +12,10 @@
 //         <out>/content/data            the game content, outside the code
 //         <out>/content/assets
 //       --platform win32 --arch x64 cross-packages the Windows layout on a Mac
-//       (packager downloads that Electron build; no icon/version edit, so no
+//       (packager downloads that Electron build and edits the exe itself, so no
 //       wine/rcedit). --server must then be the x86_64-pc-windows server.exe.
+//       It is a release build: without the app icon (tools/app_icon/README.md)
+//       it stops. --no-app-icon packages with Electron's own icon, for tests.
 //       The app starts with `--xlqy-content <dir>` (or env XLQY_CONTENT_DIR)
 //       pointing at a content dir; without it the app refuses to start.
 //       <out>/content is a copy-on-write clone where the file system supports
@@ -101,6 +103,18 @@ function validateClientDist(client) {
   }
 }
 
+/**
+ * The icon of the program, its window and its place in the taskbar or dock.
+ * Only a developer's package may go without it: then Electron's own is kept.
+ */
+function appIcon({ repo, platform, required }) {
+  const file = path.join(repo, "app-icon", "out", ...(platform === "win32" ? ["windows", "icon.ico"] : ["macos", "icon.icns"]));
+  if (fs.existsSync(file)) return file;
+  if (required) throw new Error(`no app icon: ${file} (make it with tools/app_icon/make.py)`);
+  console.warn("no app icon: packaged with Electron's own");
+  return undefined;
+}
+
 async function main() {
   const repo = path.resolve(__dirname, "..", "..");
   const appOnly = flag("app-only");
@@ -114,6 +128,7 @@ async function main() {
     if (!fs.existsSync(p)) throw new Error(`${label} not found: ${p}`);
   }
   validateClientDist(client);
+  const icon = appIcon({ repo, platform, required: appOnly && !flag("no-app-icon") });
 
   // Resources/{bin,client[,data,assets]}: packager copies each
   // extraResource under its own basename.
@@ -145,6 +160,7 @@ async function main() {
       executableName: "XLQY",
       appBundleId: "com.xlqy.desktop",
       appCategoryType: "public.app-category.role-playing-games",
+      icon,
       out: packagerOut,
       platform,
       arch,
@@ -212,7 +228,7 @@ async function main() {
   console.log(`launch:  ${launch} --xlqy-content <install>/content`);
 }
 
-module.exports = { validateClientDist };
+module.exports = { appIcon, validateClientDist };
 
 if (require.main === module) {
   main().catch((error) => {

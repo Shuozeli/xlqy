@@ -113,7 +113,6 @@ fn stale_or_wrong_account_disconnect_is_rejected_before_storage_access() {
                     screen_fade: Default::default(),
                     dialogue_selection: 0,
                     takeover: Default::default(),
-                    checkpoint: Default::default(),
                     locale: Default::default(),
                 },
             },
@@ -191,37 +190,6 @@ async fn rejected_duplicate_admission_cannot_reset_current_statistics() {
             .kills,
         77
     );
-}
-
-#[tokio::test]
-async fn failed_disconnect_save_still_releases_admission_for_immediate_reconnect() {
-    // Arrange
-    let world = crate::world::share(world());
-    let player = player();
-    let first_token = crate::session::register_online_player(&world, "owner", &player)
-        .await
-        .unwrap();
-
-    // Act
-    let save_result = crate::session::save_and_unregister_online_player(
-        &world,
-        "not-a-storage-uri",
-        "owner",
-        &first_token,
-        0,
-        &player,
-    )
-    .await;
-    let second_token = crate::session::register_online_player(&world, "owner", &player)
-        .await
-        .unwrap();
-
-    // Assert
-    assert!(save_result.is_err());
-    assert_ne!(first_token, second_token);
-    let world = world.lease().await;
-    assert_eq!(world.owners.linked[&player.name].token, second_token);
-    assert_eq!(world.owners.linked[&player.name].account, "owner");
 }
 
 #[test]
@@ -304,87 +272,87 @@ impl Drop for TempSave {
     }
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn disconnect_save_writes_outside_the_world_lock_and_releases_after_the_write() {
-    // Arrange: a stored character, its live session, and another connection
-    // holding SQLite's write lock so the disconnect write has to wait.
+#[tokio::test]
+async fn a_login_right_after_a_disconnect_waits_for_the_save() {
+    // Arrange: a stored character, its live session, and another program
+    // that holds SQLite's write lock, so the save has to wait.
     let save = TempSave::new();
-    let player = player();
+    let mut player = player();
     crate::db::init_schema(&save.url).unwrap();
-    crate::db::register_account(&save.url, "owner", "pass")
-        .unwrap()
-        .unwrap();
     crate::db::save_player(&save.url, "owner", &player).unwrap();
     let world = crate::world::share(world());
+    world.save_to(&save.url);
     let token = crate::session::register_online_player(&world, "owner", &player)
         .await
         .unwrap();
+    player.gold = 777;
     let blocker = rusqlite::Connection::open(save.file()).unwrap();
     blocker.execute_batch("BEGIN IMMEDIATE").unwrap();
 
-    // Act
+    // Act: the session ends and the player logs in again at once.
     let saving = tokio::spawn({
-        let (world, url, token, player) = (
-            world.clone(),
-            save.url.clone(),
-            token.clone(),
-            player.clone(),
-        );
+        let (world, player) = (world.clone(), player.clone());
         async move {
-            crate::session::save_and_unregister_online_player(
-                &world, &url, "owner", &token, 0, &player,
+            crate::session::save_and_unregister_online_player(&world, "owner", &token, 0, &player)
+                .await
+        }
+    });
+    let login = tokio::spawn({
+        let (world, url, name) = (world.clone(), save.url.clone(), player.name.clone());
+        async move {
+            crate::session::handle_authenticated_lobby(
+                &world,
+                &url,
+                "owner",
+                xlqy3_shared::models::C2sMsg::SelectChar { name },
             )
             .await
         }
     });
     tokio::time::sleep(Duration::from_millis(300)).await;
-    let during = tokio::time::timeout(Duration::from_secs(1), world.lease())
-        .await
-        .map(|locked| {
-            (
-                locked.owners.linked.contains_key(&player.name),
-                locked.disconnect_saves_in_flight.contains(&player.name),
-            )
-        });
+    let gone = !world.lease().await.owners.linked.contains_key(&player.name);
+    let waited = !login.is_finished() && !saving.is_finished();
     blocker.execute_batch("COMMIT").unwrap();
-    drop(blocker);
-    let saved = saving.await.unwrap();
 
-    // Assert
-    assert_eq!(
-        during.expect("the world lock is free while the write waits"),
-        (true, true),
-        "the character stays registered and marked as saving until the write ends"
-    );
-    assert!(saved.unwrap() > 0);
-    let world = world.lease().await;
-    assert!(!world.owners.linked.contains_key(&player.name));
-    assert!(world.disconnect_saves_in_flight.is_empty());
+    // Assert: the character left the world at once, and the login got the
+    // state it left with.
+    assert!(gone && waited, "gone {gone}, waited {waited}");
+    assert!(saving.await.unwrap().is_ok());
+    let selected = login.await.unwrap().unwrap().selected.unwrap();
+    assert_eq!(selected.player.gold, 777);
 }
 
 #[tokio::test]
-async fn failed_disconnect_write_clears_the_in_flight_mark() {
-    // Arrange: a relative storage path is refused, so the write fails.
+async fn a_failed_disconnect_save_is_reported_and_refuses_an_older_login() {
+    // Arrange: a relative storage path is refused, so every write fails.
     let world = crate::world::share(world());
+    world.save_to("sqlite:relative/save.sqlite3");
     let player = player();
     let token = crate::session::register_online_player(&world, "owner", &player)
         .await
         .unwrap();
 
     // Act
-    let result = crate::session::save_and_unregister_online_player(
+    let saved =
+        crate::session::save_and_unregister_online_player(&world, "owner", &token, 0, &player)
+            .await;
+    let login = crate::session::handle_authenticated_lobby(
         &world,
         "sqlite:relative/save.sqlite3",
         "owner",
-        &token,
-        0,
-        &player,
+        xlqy3_shared::models::C2sMsg::SelectChar {
+            name: player.name.clone(),
+        },
     )
-    .await;
+    .await
+    .unwrap();
 
     // Assert
-    assert!(result.is_err());
-    let world = world.lease().await;
-    assert!(world.disconnect_saves_in_flight.is_empty());
-    assert!(!world.owners.linked.contains_key(&player.name));
+    assert!(saved.is_err());
+    assert!(login.selected.is_none());
+    assert!(matches!(
+        login.replies.as_slice(),
+        [xlqy3_shared::models::S2cMsg::SelectCharFail { .. }]
+    ));
+    assert!(!world.lease().await.owners.linked.contains_key(&player.name));
 }

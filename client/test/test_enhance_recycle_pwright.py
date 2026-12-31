@@ -59,6 +59,13 @@ def evidence() -> dict:
             "materials_before": {"兔毛": 1, "孔雀石": 0},
             "materials_after": {"兔毛": 2, "孔雀石": 0},
         },
+        "workshop_run": {
+            "gems_at_start": 58,
+            "running_before_close": True,
+            "gems_after_close": 55,
+            "gems_later": 55,
+            "gems_after_reopening": 55,
+        },
     }
 
 
@@ -84,6 +91,7 @@ def test_complete_evidence_passes() -> None:
         ("window-left-open", "esc_closes_the_workshop"),
         ("blade-kept", "one_click_decompose_takes_the_plain_fan_qi"),
         ("no-auto-line", "auto_recycle_decomposes_picked_up_equipment"),
+        ("run-goes-on", "closing_the_workshop_ends_its_run"),
     ],
 )
 def test_each_missing_behaviour_fails_its_check(mutation: str, failed: str) -> None:
@@ -105,6 +113,8 @@ def test_each_missing_behaviour_fails_its_check(mutation: str, failed: str) -> N
         proof["decompose"]["plain_blades_after"] = 1
     elif mutation == "no-auto-line":
         proof["auto_recycle"]["lines"] = []
+    elif mutation == "run-goes-on":
+        proof["workshop_run"]["gems_later"] = 52
 
     # Act
     with pytest.raises(AssertionError) as raised:

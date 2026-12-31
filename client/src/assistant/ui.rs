@@ -1,3 +1,5 @@
+use crate::runtime::inbox::next_assistant_request_id;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum AssistantUiAction {
     ToggleActivity(u8),
@@ -155,53 +157,24 @@ pub(crate) fn apply(action: AssistantUiAction) {
             view.config_editor.cancel_filter_popup();
             view.config_editor.cancel_skill_picker();
         }
-        AssistantUiAction::Reload => crate::ASSISTANT_SERVER_VIEW
-            .lock()
-            .unwrap()
-            .config_editor
-            .revert(),
+        AssistantUiAction::Reload => {
+            let mut view = crate::ASSISTANT_SERVER_VIEW.lock().unwrap();
+            let request_id = next_assistant_request_id();
+            view.config_editor.begin_sync();
+            let payload = xlqy_wire::encode_assistant_snapshot_request(request_id);
+            if crate::net::try_send_bytes(&payload).is_err() {
+                view.config_editor.revert();
+            }
+        }
         AssistantUiAction::Save => {
             let mut view = crate::ASSISTANT_SERVER_VIEW.lock().unwrap();
-            let request_id = crate::ASSISTANT_CLIENT_REQUEST_ID
-                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let request_id = next_assistant_request_id();
             if view.config_editor.begin_save(request_id).is_ok() {
-                let run_id = if view.phase == super::AssistantPhase::Idle {
-                    0
-                } else {
-                    view.run_id
-                };
-                crate::net::send_bytes(&xlqy_wire::encode_assistant_config(
-                    request_id,
-                    run_id,
-                    view.runtime_revision,
-                    view.config_editor.base_revision,
-                    view.config_editor.config_version.max(1),
-                    &view.config_editor.draft,
-                ));
+                crate::net::send_bytes(&view.save_frame(request_id));
             }
         }
-        AssistantUiAction::Start => {
-            let view = crate::ASSISTANT_SERVER_VIEW.lock().unwrap().clone();
-            if view.can_start() {
-                crate::net::send_bytes(&xlqy_wire::encode_assistant_start(
-                    crate::ASSISTANT_CLIENT_REQUEST_ID
-                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed),
-                    view.runtime_revision,
-                    view.config_revision,
-                ));
-            }
-        }
-        AssistantUiAction::Stop => {
-            let view = crate::ASSISTANT_SERVER_VIEW.lock().unwrap().clone();
-            if view.can_stop() {
-                crate::net::send_bytes(&xlqy_wire::encode_assistant_stop(
-                    crate::ASSISTANT_CLIENT_REQUEST_ID
-                        .fetch_add(1, std::sync::atomic::Ordering::Relaxed),
-                    view.run_id,
-                    view.runtime_revision,
-                ));
-            }
-        }
+        AssistantUiAction::Start => crate::runtime::inbox::press_assistant(true),
+        AssistantUiAction::Stop => crate::runtime::inbox::press_assistant(false),
         AssistantUiAction::OpenSkill { support, index } => crate::ASSISTANT_SERVER_VIEW
             .lock()
             .unwrap()

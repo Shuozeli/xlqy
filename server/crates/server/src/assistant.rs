@@ -15,23 +15,32 @@ mod decision_clock;
 pub(crate) mod default_attack;
 mod efficiency;
 pub(crate) mod escape;
-mod filters;
+pub(crate) mod filters;
+mod fruitless_fights;
+mod ignored_walks;
 pub(crate) mod item_use;
+mod lost_targets;
 mod main_loop;
 pub(crate) mod maintenance;
 pub(crate) mod medicine;
 pub(crate) mod meditation;
 mod pickup;
-mod recent_receipts;
 mod profile;
 pub(crate) mod protection;
+mod recent_receipts;
+mod reminder;
 mod resource_competition;
 mod resource_observation;
 mod roaming;
+mod runtimes;
+pub(crate) use runtimes::{current_epoch, AssistantRuntimes};
+pub(crate) mod sight;
 mod skill_selection;
 mod slot_timers;
 mod source_npcs;
 mod statistics;
+mod unreachable_targets;
+pub(crate) mod walks;
 use combat_driver::source_distance_in_range;
 pub(crate) use combat_driver::CombatPreparation;
 pub(crate) use companions::{CompanionRelease, CompanionTarget};
@@ -42,6 +51,8 @@ use slot_timers::{SlotTimers, TimerIndex};
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::time::Duration;
+
+use crate::world::route_planning::{NextRoute, RouteQuestion};
 
 use xlqy3_shared::models::{
     AssistantAmount, AssistantControlResultKind, AssistantNamedCount, AssistantProfile,
@@ -232,6 +243,8 @@ pub struct PlayerObservation {
     /// repeats by itself until another command or the end of the target.
     pub(crate) basic_attack_target: String,
     pub has_living_companions: bool,
+    /// The pet in its place among the equipment has no life left.
+    pub pet_is_dead: bool,
     pub entity_id: String,
     pub map_id: String,
     pub x: u16,
@@ -442,6 +455,22 @@ pub struct NavigationExecution {
     /// One source waypoint replan awaiting projection to the owning client.
     /// It is consumed by the session after the authoritative frame batch.
     pub presentation_replan: Option<NavigationReplan>,
+    /// The route to `pending_destination` from the next waypoint.
+    pub(crate) next_route: Option<NextRoute>,
+}
+
+impl NavigationExecution {
+    /// The route wanted from the waypoint the hero walks to, for a
+    /// destination that has changed.
+    pub(crate) fn next_question(&self, over_low: bool) -> Option<RouteQuestion> {
+        let to = self.pending_destination?;
+        Some(RouteQuestion {
+            map: self.map_id.clone(),
+            from: *self.waypoints.get(self.waypoint_index)?,
+            to,
+            over_low,
+        })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -529,11 +558,20 @@ pub struct Runtime {
     /// Target navigation can be pending without a current target during a
     /// transition, so `pending_navigation_id` alone is not a roam marker.
     pending_roam_navigation_id: Option<u64>,
+    packages_rest_until_ms: u64,
+    lost_targets: Vec<lost_targets::LostTarget>,
+    unreachable_targets: Vec<unreachable_targets::UnreachableTarget>,
+    fights: Vec<fruitless_fights::Fight>,
+    told: fruitless_fights::Told,
+    ignored_walks: Vec<ignored_walks::IgnoredWalks>,
+    /// The clock of the current decision.
+    decision_at_ms: u64,
     pub pending_action_id: Option<u64>,
     pub statistics: Statistics,
     presented_statistics: AssistantStatistics,
     statistics_baseline: (i64, i64),
     statistics_refresh_due: bool,
+    filtered_out: filters::FilteredOut,
     /// Process-unique receipt IDs already observed by this connection. Retain
     /// through Clear/Run/Stop so delayed online-state clones cannot recount;
     /// a bounded window of the newest ids (see `recent_receipts`).
@@ -626,11 +664,19 @@ impl Default for Runtime {
             target: None,
             pending_navigation_id: None,
             pending_roam_navigation_id: None,
+            packages_rest_until_ms: 0,
+            lost_targets: Vec::new(),
+            unreachable_targets: Vec::new(),
+            fights: Vec::new(),
+            told: fruitless_fights::Told::default(),
+            ignored_walks: Vec::new(),
+            decision_at_ms: 0,
             pending_action_id: None,
             statistics: Statistics::default(),
             presented_statistics: AssistantStatistics::default(),
             statistics_baseline: (0, 0),
             statistics_refresh_due: false,
+            filtered_out: filters::FilteredOut::default(),
             seen_item_receipts: recent_receipts::RecentReceipts::default(),
             started_at_server_ms: 0,
             current_skill_id: String::new(),
@@ -848,6 +894,9 @@ impl Runtime {
             self.source_attempt_count = 0;
             self.combat_progress = None;
             self.ignored_combat_targets.clear();
+            self.lost_targets.clear();
+            self.unreachable_targets.clear();
+            self.fights.clear();
             self.ignored_resource_targets.clear();
         }
         if self.phase == Phase::Idle && !self.run_checkbox_checked {
@@ -969,6 +1018,7 @@ impl Runtime {
         }
 
         let fight_went_forward = self.observe_combat_progress(targets);
+        self.watch_fight(player, targets, now_ms);
         if let Some(selection) = self.efficiency_tick(player, fight_went_forward) {
             return vec![Intent::UseEfficiencyCharm {
                 run_id: self.run_id,
@@ -977,7 +1027,8 @@ impl Runtime {
             }];
         }
 
-        if let Some(selection) = player.package_to_open.clone() {
+        let package = player.package_to_open.clone();
+        if let Some(selection) = package.filter(|_| self.may_open_packages(now_ms)) {
             return vec![Intent::OpenPackage {
                 run_id: self.run_id,
                 revision: self.revision,
@@ -1019,6 +1070,12 @@ impl Runtime {
         // Combat's retained NPC_DIE is different: AutoAttack records its kill.
         let cached_activity = self.target.as_ref().map(|lease| lease.activity);
         let lost_cached_combat = current.is_none() && cached_activity == Some(ActivityKind::Combat);
+        self.forget_lost_targets(now_ms);
+        self.forget_unreachable_targets(now_ms);
+        if let Some(lease) = self.target.as_ref().filter(|_| lost_cached_combat) {
+            let entity_id = lease.entity_id.clone();
+            self.remember_lost_target(&entity_id, now_ms);
+        }
         let lost_cached_resource = cached_activity
             .filter(|kind| {
                 matches!(
@@ -1057,6 +1114,8 @@ impl Runtime {
                 lost_cached_resource,
             )
             .filter(|(kind, _)| !(lost_cached_combat && *kind == ActivityKind::Combat));
+        let only_filtered = selected.is_none() && self.filter_hides_every_monster(targets);
+        self.filtered_out.observe(self.run_id, now_ms, only_filtered);
         // AutoPickItem rescans its ordered list every normal callback; it has
         // no cached item target like AutoGet/AutoDig/AutoAttack do.
         let pickup_reselected = self.target.as_ref().is_some_and(|lease| {
@@ -1753,6 +1812,32 @@ impl Runtime {
         Some(self.navigate_roam())
     }
 
+    /// Monsters are near, and the filter leaves out each of them.
+    fn filter_hides_every_monster(&self, targets: &[TargetObservation]) -> bool {
+        let combat = self.config.as_ref().and_then(|config| {
+            config
+                .activities
+                .iter()
+                .find(|activity| activity.enabled && activity.kind == ActivityKind::Combat)
+        });
+        let Some(combat) = combat else {
+            return false;
+        };
+        let mut monsters = targets
+            .iter()
+            .filter(|target| target.supports(ActivityKind::Combat) && target.source_attack_eligible)
+            .peekable();
+        monsters.peek().is_some() && monsters.all(|target| !combat.filter.matches(target))
+    }
+
+    /// Whether it has chosen this one, now or before something more urgent.
+    fn is_after(&self, entity_id: &str) -> bool {
+        [&self.target, &self.resource_resume_target, &self.pickup_resume_combat_target]
+            .into_iter()
+            .flatten()
+            .any(|lease| lease.entity_id == entity_id)
+    }
+
     fn select_target<'a>(
         &self,
         player: &PlayerObservation,
@@ -1789,6 +1874,9 @@ impl Runtime {
                 target.supports(activity.kind)
                     && (activity.kind != ActivityKind::Combat
                         || (!self.ignored_combat_targets.contains(&target.entity_id)
+                            && !self.leaves_alone(&target.entity_id)
+                            && !self.has_no_way_to(&target.entity_id)
+                            && !self.gets_nowhere_with(&target.entity_id)
                             && (target.source_attack_eligible
                                 || self.target.as_ref().is_some_and(|lease| {
                                     lease.activity == ActivityKind::Combat
@@ -2099,13 +2187,16 @@ pub fn handle_control_command(
             if *expected_config_revision != profile.config_revision
                 || *expected_runtime_revision != runtime.revision
             {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRevision,
-                    "stale-revision",
-                )]);
+                return Some(vec![
+                    control_result(
+                        *client_request_id,
+                        runtime,
+                        profile,
+                        AssistantControlResultKind::StaleRevision,
+                        "stale-revision",
+                    ),
+                    snapshot(runtime, profile),
+                ]);
             }
             let switching_exchange =
                 runtime.phase == Phase::Exchanging && !runtime.run_checkbox_checked;
@@ -2166,22 +2257,28 @@ pub fn handle_control_command(
                 )]);
             }
             if *run_id != runtime.run_id {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRun,
-                    "stale-run",
-                )]);
+                return Some(vec![
+                    control_result(
+                        *client_request_id,
+                        runtime,
+                        profile,
+                        AssistantControlResultKind::StaleRun,
+                        "stale-run",
+                    ),
+                    snapshot(runtime, profile),
+                ]);
             }
             if *expected_runtime_revision != runtime.revision {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRevision,
-                    "stale-runtime-revision",
-                )]);
+                return Some(vec![
+                    control_result(
+                        *client_request_id,
+                        runtime,
+                        profile,
+                        AssistantControlResultKind::StaleRevision,
+                        "stale-runtime-revision",
+                    ),
+                    snapshot(runtime, profile),
+                ]);
             }
             runtime.stop(StopReason::UserRequested);
             Some(vec![
@@ -2202,8 +2299,8 @@ pub fn handle_control_command(
         }
         C2sMsg::AssistantUpdateConfig {
             client_request_id,
-            run_id,
-            expected_runtime_revision,
+            run_id: _,
+            expected_runtime_revision: _,
             expected_config_revision,
             config_version,
             config,
@@ -2217,30 +2314,22 @@ pub fn handle_control_command(
                     "unsupported-config-version",
                 )]);
             }
-            if *expected_config_revision != profile.config_revision
-                || *expected_runtime_revision != runtime.revision
-            {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRevision,
-                    "stale-revision",
-                )]);
-            }
-            let expected_run = if runtime.phase == Phase::Idle {
-                0
-            } else {
-                runtime.run_id
-            };
-            if *run_id != expected_run {
-                return Some(vec![control_result(
-                    *client_request_id,
-                    runtime,
-                    profile,
-                    AssistantControlResultKind::StaleRun,
-                    "stale-run",
-                )]);
+            // Config optimistic concurrency checks only `config_revision`, never
+            // `runtime.revision` or `run_id`, so saving settings while the
+            // assistant ticks or stops never causes spurious stale-revision errors.
+            // On a real concurrent config conflict, also attach a fresh snapshot
+            // so the client immediately learns the latest server state.
+            if *expected_config_revision != profile.config_revision {
+                return Some(vec![
+                    control_result(
+                        *client_request_id,
+                        runtime,
+                        profile,
+                        AssistantControlResultKind::StaleRevision,
+                        "stale-revision",
+                    ),
+                    snapshot(runtime, profile),
+                ]);
             }
             let runtime_config = match Config::try_from(config) {
                 Ok(config) => config,
@@ -2325,22 +2414,9 @@ pub struct WorldObservation {
     pub skills: Vec<SkillObservation>,
 }
 
-pub fn observe_world(
-    player: &xlqy3_shared::models::PlayerState,
-    world: &crate::world::World,
-) -> WorldObservation {
-    observe_world_with_visibility(player, world, None)
-}
-
-pub(crate) fn observe_world_visible(
-    player: &xlqy3_shared::models::PlayerState,
-    world: &crate::world::World,
-    visibility: &crate::world::SessionVisibility,
-) -> WorldObservation {
-    observe_world_with_visibility(player, world, Some(visibility))
-}
-
-fn observe_world_with_visibility(
+/// What the player's assistant decides on: what its connection has, as far as
+/// it sees. Without a connection only the distance counts.
+pub(crate) fn observe_world(
     player: &xlqy3_shared::models::PlayerState,
     world: &crate::world::World,
     visibility: Option<&crate::world::SessionVisibility>,
@@ -2350,106 +2426,103 @@ fn observe_world_with_visibility(
     };
 
     let team = world.parties.find_by_member(&player.name);
-    let mut targets: Vec<TargetObservation> = world
-        .maps
-        .get(&player.map)
-        .map(|map| {
-            map.npcs
-                .iter()
-                .filter(|npc| {
-                    visibility
-                        .is_none_or(|visible| visible.source_npc_visible(&player.map, &npc.id))
-                })
-                .filter_map(|npc| {
-                    let capability = match (npc.entity_kind, npc.interaction) {
-                        (
-                            EntityKind::Enemy,
-                            EntityInteraction::PassiveAttack | EntityInteraction::ActiveAttack,
-                        ) => {
-                            if resource_observation::can_skin(player, world, npc) {
-                                TargetCapability::SkinnableCorpse
-                            } else {
-                                TargetCapability::Enemy
-                            }
-                        }
-                        (EntityKind::TaskObject, EntityInteraction::Gather)
-                            if resource_observation::can_harvest(
-                                player,
-                                world,
-                                npc,
-                                EntityInteraction::Gather,
-                            ) =>
-                        {
-                            TargetCapability::GatherNode
-                        }
-                        (EntityKind::TaskObject, EntityInteraction::Dig)
-                            if resource_observation::can_harvest(
-                                player,
-                                world,
-                                npc,
-                                EntityInteraction::Dig,
-                            ) =>
-                        {
-                            TargetCapability::MineNode
-                        }
-                        _ => return None,
-                    };
-                    Some(TargetObservation {
-                        entity_id: npc.id.clone(),
-                        template_id: npc.template.template_id.clone(),
-                        display_name: npc.template.name.clone(),
-                        capability,
-                        level: i32::from(npc.template.level),
-                        monster_grade: MonsterGrade::from_source_class(npc.template.source_class)
-                            as u8,
-                        boss_kind: BossKind::from_chr_file(&npc.chr_file) as u8,
-                        targets_player: source_npcs::in_source_npc_list(npc)
-                            && npc.target_kind == NpcTargetKind::Player
-                            && npc.target_player == player.name,
-                        source_attack_eligible: capability != TargetCapability::Enemy
-                            || (matches!(npc.source_action, 1 | 2)
-                                && npc.state != EntityState::Dead
-                                && source_escape_allows_attack(
-                                    &player.assistant_profile.config.escape,
-                                    npc.template.source_class,
-                                )
-                                && world
-                                    .data
-                                    .passability
-                                    .is_source_assistant_attack_line_clear(
-                                        &player.map,
-                                        player.x,
-                                        player.y,
-                                        npc.x,
-                                        npc.y,
-                                    )),
-                        x: npc.x,
-                        y: npc.y,
-                        source_dead: npc.state == EntityState::Dead,
-                        life: npc.hp,
-                        life_max: npc.template.life_max,
-                        team_damage: npc
-                            .contributions
-                            .iter()
-                            .filter(|entry| {
-                                entry.player_name == player.name
-                                    || team.is_some_and(|team| {
-                                        crate::party::XlqyPartyExt::contains(
-                                            team,
-                                            &entry.player_name,
-                                        )
-                                    })
+    let sees = source_npcs::sees(player, world);
+    let sent = source_npcs::sent(player, world, visibility);
+    let in_sight = sent.iter().copied().filter(|npc| sees(&npc.id, npc.x, npc.y));
+    let npcs: Vec<_> = in_sight.collect();
+    let mut targets: Vec<TargetObservation> = npcs
+        .iter()
+        .copied()
+        .filter_map(|npc| {
+            let capability = match (npc.entity_kind, npc.interaction) {
+                (
+                    EntityKind::Enemy,
+                    EntityInteraction::PassiveAttack | EntityInteraction::ActiveAttack,
+                ) => {
+                    if resource_observation::can_skin(player, world, npc) {
+                        TargetCapability::SkinnableCorpse
+                    } else {
+                        TargetCapability::Enemy
+                    }
+                }
+                (EntityKind::TaskObject, EntityInteraction::Gather)
+                    if resource_observation::can_harvest(
+                        player,
+                        world,
+                        npc,
+                        EntityInteraction::Gather,
+                    ) =>
+                {
+                    TargetCapability::GatherNode
+                }
+                (EntityKind::TaskObject, EntityInteraction::Dig)
+                    if resource_observation::can_harvest(
+                        player,
+                        world,
+                        npc,
+                        EntityInteraction::Dig,
+                    ) =>
+                {
+                    TargetCapability::MineNode
+                }
+                _ => return None,
+            };
+            Some(TargetObservation {
+                entity_id: npc.id.clone(),
+                template_id: npc.template.template_id.clone(),
+                display_name: npc.template.name.clone(),
+                capability,
+                level: i32::from(npc.template.level),
+                monster_grade: MonsterGrade::from_source_class(npc.template.source_class)
+                    as u8,
+                boss_kind: BossKind::from_chr_file(&npc.chr_file) as u8,
+                targets_player: source_npcs::in_source_npc_list(npc)
+                    && npc.target_kind == NpcTargetKind::Player
+                    && npc.target_player == player.name,
+                source_attack_eligible: capability != TargetCapability::Enemy
+                    || (matches!(npc.source_action, 1 | 2)
+                        && npc.state != EntityState::Dead
+                        && source_escape_allows_attack(
+                            &player.assistant_profile.config.escape,
+                            npc.template.source_class,
+                        )
+                        && world
+                            .data
+                            .passability
+                            .is_source_assistant_attack_line_clear(
+                                &player.map,
+                                player.x,
+                                player.y,
+                                npc.x,
+                                npc.y,
+                            )),
+                x: npc.x,
+                y: npc.y,
+                source_dead: npc.state == EntityState::Dead,
+                life: npc.hp,
+                life_max: npc.template.life_max,
+                team_damage: npc
+                    .contributions
+                    .iter()
+                    .filter(|entry| {
+                        entry.player_name == player.name
+                            || team.is_some_and(|team| {
+                                (team.members().iter()).any(|member| member.id == entry.player_name)
                             })
-                            .map(|entry| i64::from(entry.damage))
-                            .sum(),
                     })
-                })
-                .collect()
+                    .map(|entry| i64::from(entry.damage))
+                    .sum(),
+            })
         })
-        .unwrap_or_default();
+        .collect();
 
     if let Some(map) = world.maps.get(&player.map) {
-        targets.extend(map.floor_items.iter().map(|item| TargetObservation {
+        let mut items = match visibility {
+            Some(visible) => visible.source_floor_items_of(&player.map, &map.floor_items),
+            None => map.floor_items.iter().collect(),
+        };
+        items.retain(|item| sees(&item.id, item.x, item.y));
+        targets.extend(items.into_iter().map(|item| TargetObservation {
             entity_id: item.id.clone(),
             template_id: String::new(),
             display_name: item.item.name.clone(),
@@ -2531,21 +2604,16 @@ fn observe_world_with_visibility(
                 &player.inventory,
             ),
             efficiency: player.assistant_profile.config.efficiency.clone(),
-            random_charm: item_use::select_exact(&player.inventory, "随机传送符"),
-            capture: capture::observe(player, world),
-            protection: match visibility {
-                Some(visible) => protection::observe_visible(player, world, visible),
-                None => protection::observe(player, world),
-            },
+            random_charm: crate::travel_scrolls::for_the_assistant(player, world),
+            capture: capture::observe(player, world, &npcs),
+            protection: protection::observe(player, world, &sent),
             quick_skill_ids: player.quick_skill_ids.clone(),
             basic_attack_target: player.basic_attack_target.clone(),
-            has_living_companions: world.maps.get(&player.map).is_some_and(|map| {
-                map.npcs.iter().any(|npc| {
-                    npc.owner_name == player.name
-                        && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-                        && npc.is_alive()
-                })
-            }),
+            has_living_companions: world
+                .maps
+                .get(&player.map)
+                .is_some_and(|map| map.has_living_companion_of(&player.name)),
+            pet_is_dead: crate::pets::services::equipped_pet_is_dead(player),
             entity_id: crate::world::player_entity_id(&player.name),
             map_id: player.map.clone(),
             x: player.x,
@@ -2579,151 +2647,45 @@ fn observe_world_with_visibility(
     }
 }
 
-fn source_actor_occupies_on_foot(state: xlqy3_shared::models::EntityState) -> bool {
-    use xlqy3_shared::models::EntityState;
-    matches!(
-        state,
-        EntityState::Stand
-            | EntityState::MountedStand
-            | EntityState::Sit
-            | EntityState::Attack
-            | EntityState::Dig
-            | EntityState::Gather
-            | EntityState::Trade
-            | EntityState::Channel
-            | EntityState::Magic
-    )
-}
-
-/// `KmNpc::SetObst` writes the current client-side NPC/MPC/PET/SMN/own-SPC
-/// position to the mutable on-foot grid while standing or acting. Only actors
-/// introduced to this connection can affect its original client pathfinder.
-pub(crate) fn source_visible_npc_occupancy(
-    player: &xlqy3_shared::models::PlayerState,
-    world: &crate::world::World,
-    visibility: &crate::world::SessionVisibility,
-) -> crate::passability::SourceNpcOccupancy {
-    let mut occupied = crate::passability::SourceNpcOccupancy::default();
-    if !player.dead && source_actor_occupies_on_foot(player.entity_state) {
-        occupied.mark(player.x, player.y);
-    }
-    if let Some(map) = world.maps.get(&player.map) {
-        for npc in &map.npcs {
-            if npc.state != xlqy3_shared::models::EntityState::Dead
-                && source_actor_occupies_on_foot(npc.state)
-                && visibility.source_npc_visible(&player.map, &npc.id)
-            {
-                occupied.mark(npc.x, npc.y);
-            }
-        }
-    }
-    for remote in world.online.values() {
-        if remote.name != player.name
-            && remote.map == player.map
-            && !remote.dead
-            && source_actor_occupies_on_foot(remote.entity_state)
-            && visibility
-                .source_npc_visible(&player.map, &crate::world::player_entity_id(&remote.name))
-        {
-            occupied.mark(remote.x, remote.y);
-        }
-    }
-    occupied
-}
-
-#[cfg(test)]
-pub fn plan_navigation(
+pub(crate) fn resolve_entity_navigation_target(
     player: &xlqy3_shared::models::PlayerState,
     world: &crate::world::World,
     intent: &Intent,
-    movement_id: u64,
-    now_ms: u64,
-) -> Result<(NavigationExecution, S2cMsg), &'static str> {
-    plan_navigation_with_occupancy(
-        player,
-        world,
-        intent,
-        movement_id,
-        now_ms,
-        &crate::passability::SourceNpcOccupancy::default(),
-    )
+) -> Result<(u16, u16), &'static str> {
+    let Intent::NavigateToEntity {
+        target_entity_id, ..
+    } = intent
+    else {
+        return Err("not-navigation-intent");
+    };
+    sight::where_is(world, player, target_entity_id).ok_or("target-lost")
 }
 
-pub(crate) fn plan_navigation_with_occupancy(
+pub(crate) fn build_entity_navigation(
     player: &xlqy3_shared::models::PlayerState,
-    world: &crate::world::World,
+    path: Option<crate::passability::SourcePath>,
     intent: &Intent,
     movement_id: u64,
     now_ms: u64,
-    occupancy: &crate::passability::SourceNpcOccupancy,
+    target_pos: (u16, u16),
 ) -> Result<(NavigationExecution, S2cMsg), &'static str> {
     let Intent::NavigateToEntity {
         run_id,
         revision,
         navigation_id,
-        activity,
         target_entity_id,
         desired_range_x,
         desired_range_y,
         desired_distance,
+        ..
     } = intent
     else {
         return Err("not-navigation-intent");
     };
-    let (target_x, target_y) = world
-        .maps
-        .get(&player.map)
-        .and_then(|map| {
-            map.find_npc(target_entity_id)
-                .map(|target| (target.x, target.y))
-                .or_else(|| {
-                    map.floor_items
-                        .iter()
-                        .find(|item| item.id == *target_entity_id)
-                        .map(|item| (item.x, item.y))
-                })
-        })
-        .ok_or("target-lost")?;
-    let passability = &world.data.passability;
-    // The hero has an attack ready and only has to come into its range: behind
-    // a full ring of heroes he looks for a free place which the range covers.
-    let into_reach = (*activity == ActivityKind::Combat
-        && desired_distance.is_none()
-        && *desired_range_x > 0
-        && !player.is_mounted())
-    .then(|| {
-        passability.find_path_into_reach(
-            &player.map,
-            (player.x, player.y),
-            (target_x, target_y),
-            (*desired_range_x, *desired_range_y),
-            occupancy,
-        )
-    })
-    .flatten();
-    if into_reach.is_some() {
-        tracing::debug!(
-            player = %player.name,
-            target = %target_entity_id,
-            "assistant goes around the crowd at its target"
-        );
-    }
-    let path = into_reach
-        .or_else(|| {
-            passability.find_source_path_with_occupancy(
-                &player.map,
-                player.x,
-                player.y,
-                target_x,
-                target_y,
-                player.is_mounted(),
-                occupancy,
-            )
-        })
+    let (target_x, target_y) = target_pos;
+    let path = path
+        .filter(|path| !path.waypoints.is_empty())
         .ok_or("navigation-unreachable")?;
-    if path.waypoints.is_empty() {
-        return Err("navigation-unreachable");
-    }
     let speed = u16::from(crate::movement::authoritative_speed(player));
     if speed == 0 {
         return Err("movement-disabled");
@@ -2752,6 +2714,7 @@ pub(crate) fn plan_navigation_with_occupancy(
         last_advanced_at_ms: now_ms,
         speed,
         presentation_replan: None,
+        next_route: None,
     };
     let plan = S2cMsg::ActorMotionPlan {
         plan: xlqy3_shared::models::ActorMotionPlan {
@@ -2783,37 +2746,48 @@ pub(crate) fn plan_navigation_with_occupancy(
     Ok((execution, plan))
 }
 
+/// Tests of the walk itself plan its route on the spot.
 #[cfg(test)]
-pub fn plan_roam_navigation(
+fn route_now(
     player: &xlqy3_shared::models::PlayerState,
-    world: &mut crate::world::World,
+    world: &crate::world::World,
+    to: (u16, u16),
+) -> Option<crate::passability::SourcePath> {
+    crate::world::route_planning::RouteQuestion {
+        map: player.map.clone(),
+        from: (player.x, player.y),
+        to,
+        over_low: player.is_mounted(),
+    }
+    .answer(&world.data.passability)
+}
+
+#[cfg(test)]
+pub(crate) fn plan_navigation(
+    player: &xlqy3_shared::models::PlayerState,
+    world: &crate::world::World,
     intent: &Intent,
     movement_id: u64,
     now_ms: u64,
 ) -> Result<(NavigationExecution, S2cMsg), &'static str> {
-    plan_roam_navigation_with_occupancy(
+    let target_pos = resolve_entity_navigation_target(player, world, intent)?;
+    build_entity_navigation(
         player,
-        world,
+        route_now(player, world, target_pos),
         intent,
         movement_id,
         now_ms,
-        &crate::passability::SourceNpcOccupancy::default(),
+        target_pos,
     )
 }
 
-pub(crate) fn plan_roam_navigation_with_occupancy(
+pub(crate) fn sample_roam_navigation_destination(
     player: &xlqy3_shared::models::PlayerState,
     world: &mut crate::world::World,
     intent: &Intent,
-    movement_id: u64,
-    now_ms: u64,
-    occupancy: &crate::passability::SourceNpcOccupancy,
-) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+) -> Result<(u16, u16), &'static str> {
     let Intent::NavigateToRoam {
-        run_id,
-        revision,
-        navigation_id,
-        ..
+        run_id, revision, ..
     } = intent
     else {
         return Err("not-roam-intent");
@@ -2839,23 +2813,29 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
     } else {
         rand::rngs::SmallRng::from_entropy()
     };
-    let destination = roaming::destination(player, world, *run_id, *revision, &mut rng)?;
-    let path = world
-        .data
-        .passability
-        .find_source_path_with_occupancy(
-            &player.map,
-            player.x,
-            player.y,
-            destination.0,
-            destination.1,
-            player.is_mounted(),
-            occupancy,
-        )
+    roaming::destination(player, world, *run_id, *revision, &mut rng)
+}
+
+pub(crate) fn build_roam_navigation(
+    player: &xlqy3_shared::models::PlayerState,
+    path: Option<crate::passability::SourcePath>,
+    intent: &Intent,
+    movement_id: u64,
+    now_ms: u64,
+    destination: (u16, u16),
+) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+    let Intent::NavigateToRoam {
+        run_id,
+        revision,
+        navigation_id,
+        ..
+    } = intent
+    else {
+        return Err("not-roam-intent");
+    };
+    let path = path
+        .filter(|path| !path.waypoints.is_empty())
         .ok_or("navigation-unreachable")?;
-    if path.waypoints.is_empty() {
-        return Err("navigation-unreachable");
-    }
     let speed = u16::from(crate::movement::authoritative_speed(player));
     if speed == 0 {
         return Err("movement-disabled");
@@ -2887,6 +2867,7 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
         last_advanced_at_ms: now_ms,
         speed,
         presentation_replan: None,
+        next_route: None,
     };
     let plan = S2cMsg::ActorMotionPlan {
         plan: xlqy3_shared::models::ActorMotionPlan {
@@ -2919,30 +2900,22 @@ pub(crate) fn plan_roam_navigation_with_occupancy(
 }
 
 #[cfg(test)]
-pub fn advance_navigation(
-    execution: &mut NavigationExecution,
-    player: &mut xlqy3_shared::models::PlayerState,
-    world: &crate::world::World,
+pub(crate) fn plan_roam_navigation(
+    player: &xlqy3_shared::models::PlayerState,
+    world: &mut crate::world::World,
+    intent: &Intent,
+    movement_id: u64,
     now_ms: u64,
-) -> NavigationAdvance {
-    advance_navigation_with_occupancy(
-        execution,
+) -> Result<(NavigationExecution, S2cMsg), &'static str> {
+    let destination = sample_roam_navigation_destination(player, world, intent)?;
+    build_roam_navigation(
         player,
-        world,
+        route_now(player, world, destination),
+        intent,
+        movement_id,
         now_ms,
-        &crate::passability::SourceNpcOccupancy::default(),
+        destination,
     )
-}
-
-pub(crate) fn advance_navigation_visible(
-    execution: &mut NavigationExecution,
-    player: &mut xlqy3_shared::models::PlayerState,
-    world: &crate::world::World,
-    visibility: &crate::world::SessionVisibility,
-    now_ms: u64,
-) -> NavigationAdvance {
-    let occupancy = source_visible_npc_occupancy(player, world, visibility);
-    advance_navigation_with_occupancy(execution, player, world, now_ms, &occupancy)
 }
 
 fn accept_assistant_waypoint_checkpoint(
@@ -2981,11 +2954,7 @@ fn accept_assistant_waypoint_checkpoint(
         player.y,
     ) {
         crate::movement::SourceCheckpointDecision::Accepted => {
-            let distance = crate::movement::checkpoint_distance(
-                last_accepted_checkpoint,
-                (player.x, player.y),
-            );
-            crate::movement::record_checkpoint(player, distance);
+            crate::movement::record_checkpoint(player);
             true
         }
         crate::movement::SourceCheckpointDecision::RollbackTooFar
@@ -2997,12 +2966,11 @@ fn accept_assistant_waypoint_checkpoint(
     }
 }
 
-fn advance_navigation_with_occupancy(
+pub(crate) fn advance_navigation(
     execution: &mut NavigationExecution,
     player: &mut xlqy3_shared::models::PlayerState,
     world: &crate::world::World,
     now_ms: u64,
-    occupancy: &crate::passability::SourceNpcOccupancy,
 ) -> NavigationAdvance {
     if player.map != execution.map_id {
         return NavigationAdvance::MapChanged;
@@ -3010,16 +2978,7 @@ fn advance_navigation_with_occupancy(
     let (mut target_x, mut target_y) = if let Some(destination) = execution.fixed_destination {
         destination
     } else {
-        let Some(position) = world.maps.get(&player.map).and_then(|map| {
-            map.find_npc(&execution.target_entity_id)
-                .map(|target| (target.x, target.y))
-                .or_else(|| {
-                    map.floor_items
-                        .iter()
-                        .find(|item| item.id == execution.target_entity_id)
-                        .map(|item| (item.x, item.y))
-                })
-        }) else {
+        let Some(position) = sight::where_is(world, player, &execution.target_entity_id) else {
             return NavigationAdvance::TargetLost;
         };
         position
@@ -3066,15 +3025,13 @@ fn advance_navigation_with_occupancy(
             };
         };
         // KmNpc::OnRun checks the live destination cell before advancing a
-        // frame. A standing actor can enter a previously planned waypoint.
-        if (!player.is_mounted() && occupancy.contains_point(waypoint_x, waypoint_y))
-            || !world.data.passability.is_passable(
-                &player.map,
-                waypoint_x,
-                waypoint_y,
-                player.is_mounted(),
-            )
-        {
+        // frame. Only the map can block it; nobody occupies a cell.
+        if !world.data.passability.is_passable(
+            &player.map,
+            waypoint_x,
+            waypoint_y,
+            player.is_mounted(),
+        ) {
             return NavigationAdvance::Blocked;
         }
         if (player.x, player.y) == (waypoint_x, waypoint_y) {
@@ -3103,51 +3060,52 @@ fn advance_navigation_with_occupancy(
             // beginning of the next source frame, not before this frame's step.
             if execution.waypoint_index + 1 == execution.waypoints.len() {
                 let (terminal_x, terminal_y) = execution.waypoints[execution.waypoint_index];
-                if occupancy.contains_point(terminal_x, terminal_y)
-                    || !world.data.passability.is_passable(
-                        &player.map,
-                        terminal_x,
-                        terminal_y,
-                        false,
-                    )
+                if !world
+                    .data
+                    .passability
+                    .is_passable(&player.map, terminal_x, terminal_y, false)
                 {
                     return NavigationAdvance::Blocked;
                 }
             }
-            if let Some(destination) = execution.pending_destination.take() {
-                let Some(path) = world.data.passability.find_source_path_with_occupancy(
-                    &player.map,
-                    player.x,
-                    player.y,
-                    destination.0,
-                    destination.1,
-                    player.is_mounted(),
-                    occupancy,
-                ) else {
-                    return NavigationAdvance::Blocked;
-                };
-                if path.waypoints.is_empty() {
-                    return NavigationAdvance::Blocked;
-                }
-                execution.route_destination = destination;
-                if execution.fixed_destination.is_some() {
-                    execution.fixed_destination = Some(path.effective_end);
-                    (target_x, target_y) = path.effective_end;
-                }
-                execution.waypoints = path.waypoints;
-                execution.waypoint_index = 0;
-                let direction = crate::movement::source_direction_from_vector(
-                    i32::from(execution.waypoints[0].0) - i32::from(player.x),
-                    i32::from(execution.waypoints[0].1) - i32::from(player.y),
-                );
-                execution.presentation_replan = Some(NavigationReplan {
+            if let Some(destination) = execution.pending_destination {
+                let question = RouteQuestion {
+                    map: player.map.clone(),
                     from: (player.x, player.y),
-                    server_started_at_ms: batch_started_at_ms
-                        .saturating_add(frame.saturating_mul(40)),
-                    direction,
-                    waypoints: execution.waypoints.clone(),
-                });
-                replanned_this_frame = true;
+                    to: destination,
+                    over_low: player.is_mounted(),
+                };
+                // Not ready yet: walk on along the old route, and ask again
+                // from the waypoint after this one.
+                if let Ok(path) = NextRoute::take(
+                    &mut execution.next_route,
+                    &question,
+                    &world.data.passability,
+                ) {
+                    execution.pending_destination = None;
+                    let Some(path) = path else {
+                        return NavigationAdvance::Blocked;
+                    };
+                    execution.route_destination = destination;
+                    if execution.fixed_destination.is_some() {
+                        execution.fixed_destination = Some(path.effective_end);
+                        (target_x, target_y) = path.effective_end;
+                    }
+                    execution.waypoints = path.waypoints;
+                    execution.waypoint_index = 0;
+                    let direction = crate::movement::source_direction_from_vector(
+                        i32::from(execution.waypoints[0].0) - i32::from(player.x),
+                        i32::from(execution.waypoints[0].1) - i32::from(player.y),
+                    );
+                    execution.presentation_replan = Some(NavigationReplan {
+                        from: (player.x, player.y),
+                        server_started_at_ms: batch_started_at_ms
+                            .saturating_add(frame.saturating_mul(40)),
+                        direction,
+                        waypoints: execution.waypoints.clone(),
+                    });
+                    replanned_this_frame = true;
+                }
             }
             // KmNpc::OnRun consumes the node (and any deferred FindPath),
             // then moves toward the new node in this same source frame.
@@ -3500,9 +3458,6 @@ mod tests {
     mod source_navigation {
         include!("assistant/source_navigation_tests.rs");
     }
-    mod source_live_occupancy {
-        include!("assistant/source_live_occupancy_tests.rs");
-    }
     mod source_companions {
         include!("assistant/source_companion_tests.rs");
     }
@@ -3532,6 +3487,12 @@ mod tests {
     }
     mod combat_progress {
         include!("assistant/combat_progress_tests.rs");
+    }
+    mod fruitless_fights {
+        include!("assistant/fruitless_fights_tests.rs");
+    }
+    mod unreachable_targets {
+        include!("assistant/unreachable_targets_tests.rs");
     }
     mod source_support {
         include!("assistant/source_support_tests.rs");
@@ -3570,6 +3531,7 @@ mod tests {
             protection: Default::default(),
             capture: Default::default(),
             has_living_companions: false,
+            pet_is_dead: false,
             basic_attack_target: String::new(),
             quick_skill_ids: [
                 "fire",
@@ -4059,7 +4021,7 @@ mod tests {
         };
 
         // Act
-        let observed = observe_world(&player, &world);
+        let observed = observe_world(&player, &world, None);
 
         // Assert
         assert!(world
@@ -4444,10 +4406,13 @@ mod tests {
         // Assert
         assert!(matches!(
             response.as_slice(),
-            [S2cMsg::AssistantControlResult {
-                kind: AssistantControlResultKind::StaleRevision,
-                ..
-            }]
+            [
+                S2cMsg::AssistantControlResult {
+                    kind: AssistantControlResultKind::StaleRevision,
+                    ..
+                },
+                S2cMsg::AssistantSnapshot { .. },
+            ]
         ));
         assert_eq!(runtime.phase, Phase::Exchanging);
         assert_eq!(runtime.run_id, 3);
@@ -4543,10 +4508,61 @@ mod tests {
         assert_eq!(next_run_id, 9);
         assert!(matches!(
             response.as_slice(),
-            [S2cMsg::AssistantControlResult {
-                kind: AssistantControlResultKind::StaleRevision,
+            [
+                S2cMsg::AssistantControlResult {
+                    kind: AssistantControlResultKind::StaleRevision,
+                    ..
+                },
+                S2cMsg::AssistantSnapshot {
+                    config_revision: 5,
+                    ..
+                },
+            ]
+        ));
+    }
+
+    #[test]
+    fn config_update_succeeds_even_when_runtime_revision_advances_during_combat() {
+        let mut profile = AssistantProfile {
+            config_revision: 2,
+            config: stored_combat_config(),
+            ..AssistantProfile::default()
+        };
+        let mut runtime = Runtime::default();
+        runtime
+            .start_at(7, 0, Config::try_from(&profile.config).unwrap(), 1_000)
+            .unwrap();
+        // Simulate server runtime advancing while the user edited checkboxes.
+        runtime.revision = 15;
+        let mut next_run_id = 7;
+        let mut edited = stored_combat_config();
+        edited.auto_team = true;
+
+        let response = handle_control_command(
+            &C2sMsg::AssistantUpdateConfig {
+                client_request_id: 21,
+                run_id: 0,
+                expected_runtime_revision: 0,
+                expected_config_revision: 2,
+                config_version: ASSISTANT_CONFIG_SCHEMA_VERSION,
+                config: edited.clone(),
+            },
+            &mut profile,
+            &mut runtime,
+            &mut next_run_id,
+            2_000,
+        )
+        .expect("assistant command");
+
+        assert_eq!(profile.config_revision, 3);
+        assert_eq!(profile.config, edited);
+        assert!(matches!(
+            response.first(),
+            Some(S2cMsg::AssistantControlResult {
+                kind: AssistantControlResultKind::Accepted,
+                config_revision: 3,
                 ..
-            }]
+            })
         ));
     }
 

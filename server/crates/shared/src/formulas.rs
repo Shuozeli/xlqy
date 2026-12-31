@@ -397,7 +397,6 @@ pub fn apply_source_character_stats(state: &mut PlayerState, equipment: &SourceE
     state.equipment_enhance = enhance;
     state.equipment_restore = equipment.restore;
     state.equipment_fetch = equipment.fetch;
-    state.speed = 4;
 }
 
 // ── Hit resolution ────────────────────────────────────────────────────────────

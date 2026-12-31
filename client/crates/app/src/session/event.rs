@@ -1,4 +1,4 @@
-use super::{LobbyCharacter, LogoutKind, PlayMode, ResumeToken, SourceArchetype};
+use super::{LobbyCharacter, LogoutKind, PlayMode, RegisterField, ResumeToken, SourceArchetype};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SessionEvent {
@@ -10,6 +10,14 @@ pub enum SessionEvent {
     ToggleRememberLogin,
     SubmitLogin,
     SubmitRegistration,
+    /// Show the registration form on the login screen, or hide it.
+    ShowRegister(bool),
+    EditRegister(RegisterField, String),
+    SubmitRegister,
+    /// The server made the account (`Ok` with its message) or says why not.
+    RegisterAnswered(Result<String, String>),
+    /// 官网注册 did not open, and why.
+    WebsiteNotOpened(String),
     LoginSucceeded(Vec<LobbyCharacter>),
     LoginFailed(String),
     /// The server refused the chosen character. The source client stays on
@@ -46,6 +54,9 @@ pub enum SessionEvent {
     /// reconnects and logs in again with the remembered account, password and
     /// character (GameMain.cpp:2440-2447, Main.cpp:313-392).
     ConnectionInterrupted,
+    /// The server closed the socket because it is restarted (停服更新);
+    /// `ConnectionInterrupted` follows. It is back in a few seconds.
+    ServerRestarting,
     /// The backoff before the next automatic reconnect attempt elapsed.
     ReconnectDue,
     /// The server issued the token the automatic reconnect logs in with.
@@ -62,9 +73,6 @@ pub enum SessionEvent {
     /// The server did not close the session within the logout deadline. The
     /// client closes the connection itself (the server saves on close).
     LogoutTimedOut,
-    /// The server refused the 离线托管 request and kept the session open:
-    /// stay in game and forget the pending logout.
-    LogoutRefused,
     /// The login-screen mode button: relaunch the desktop shell in the other
     /// play mode (单机版 / 联网版).
     SwitchPlayMode,
@@ -81,6 +89,13 @@ pub enum SessionEffect {
         resume_token: Option<ResumeToken>,
     },
     Disconnect,
+    /// Ask the game server for a new account; it answers with
+    /// `SessionEvent::RegisterAnswered`.
+    Register {
+        account: String,
+        qq: String,
+        password: String,
+    },
     SelectCharacter(String),
     /// Send 删除角色 for this character of the logged-in account.
     DeleteCharacter(String),

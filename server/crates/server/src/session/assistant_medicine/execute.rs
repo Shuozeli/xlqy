@@ -23,7 +23,7 @@ pub(in crate::session) async fn execute(
     if request.command(&player.inventory).is_none() {
         return Ok(());
     }
-    if request.item_name.contains('符') {
+    if crate::travel_scrolls::wants_a_stop(&request.item_name) {
         let stopped = {
             // A world job (stage 3a, `session::world_job`).
             let job_result =
@@ -33,11 +33,15 @@ pub(in crate::session) async fn execute(
                         job_player,
                         |job_world, player| {
                             let world = &mut *job_world;
-                            world
+                            let runtime = world
                                 .assistant_runtimes
                                 .entry(player.name.clone())
-                                .or_default()
-                                .begin_charm_use();
+                                .or_default();
+                            if request.item_name.contains('符') {
+                                runtime.begin_charm_use();
+                            } else {
+                                runtime.begin_scroll_use();
+                            }
                             {
                                 world
                                     .assistant_navigations

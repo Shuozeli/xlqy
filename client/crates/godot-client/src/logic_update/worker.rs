@@ -140,6 +140,7 @@ pub fn start(files_dir: Option<&Path>, apk_cfg: &str, boot_seq: u64) {
     };
     let root = config::logic_root(files_dir);
     std::env::set_var(xlqy_launcher_core::logfile::ENV, root.join("logs"));
+    let _ = BootRecord::update(&root, |record| record.forget_fallback_before(apk.logic_seq));
     let shared = Arc::new(Shared::new(root));
     if SHARED.set(Arc::clone(&shared)).is_err() {
         return;

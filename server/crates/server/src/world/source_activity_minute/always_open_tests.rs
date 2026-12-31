@@ -213,7 +213,7 @@ fn kills_at_three_am_pay_the_windowed_rewards() {
     let skeleton = kill_on_map(&mut world, HUA_YU_MAP, "骷髅战将", time(3, 0));
 
     // Assert
-    assert_eq!(bag_count(&lord, "神器碎片"), 1);
+    assert_eq!(bag_count(&lord, "强化宝石"), 1);
     assert_eq!(bag_count(&skeleton, "魔魄"), 1);
 }
 
@@ -270,7 +270,7 @@ fn with_the_flag_off_the_caves_stay_closed_at_three_am_and_kills_pay_nothing() {
     // Assert
     assert_eq!(roster_count(&world, QI_XING_MAP), 0);
     assert_eq!(roster_count(&world, HUA_YU_MAP), 0);
-    assert_eq!(bag_count(&killer, "神器碎片"), 0);
+    assert_eq!(bag_count(&killer, "强化宝石"), 0);
 }
 
 #[test]

@@ -17,8 +17,12 @@ function fakeReporter() {
   return {
     reports: [],
     markers: [],
+    cards: [],
     observeMarker(line) {
       this.markers.push(line);
+    },
+    observeCard(line) {
+      this.cards.push(line);
     },
     async report(kind, message, options) {
       this.reports.push({ kind, message, options });
@@ -98,4 +102,22 @@ test("the socket-drop check opens a debug-simulation page", () => {
   // Assert
   assert.deepEqual(query, { "debug-simulation": "1" });
   assert.deepEqual(pageQuery({}), {});
+});
+
+test("a crash and an unusable picture pack are noted for the launcher", () => {
+  // Arrange
+  const window = fakeWindow();
+  const faults = [];
+  installPageHooks(window, { env: {}, log: () => {}, record: () => {}, fault: (word) => faults.push(word) });
+  const say = (message) => window.handlers["console-message"]({ level: "info", message });
+
+  // Act
+  say("[assets] pack xsf/enemies/sheets/abc1.xsp unusable: single files instead");
+  say("[assets] XSB packs: 5568 files in 279 packs");
+  say("[chat] [assets] pack a unusable");
+  window.handlers["render-process-gone"]({}, { reason: "clean-exit", exitCode: 0 });
+  window.handlers["render-process-gone"]({}, { reason: "oom", exitCode: 1 });
+
+  // Assert
+  assert.deepEqual(faults, ["picture", "crashed"]);
 });

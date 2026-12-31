@@ -1,7 +1,9 @@
+mod heading;
 mod plan;
 mod portal;
 mod teleport;
 
+pub(crate) use heading::Heading;
 #[cfg(test)]
 pub(super) use plan::frame_urls;
 pub(super) use plan::frame_urls_in;

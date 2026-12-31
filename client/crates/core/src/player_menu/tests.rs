@@ -1,7 +1,5 @@
 use super::*;
-use crate::{
-    reduce, ChatChannel, ChatFocus, ServerAction, UiEvent, UiModel, WindowId, WorldSnapshot,
-};
+use crate::{reduce, ChatChannel, ChatFocus, ServerAction, UiEvent, UiModel, WorldSnapshot};
 use PlayerMenuAction::*;
 
 fn menu(source: PlayerMenuSource, name: &str) -> PlayerMenu {
@@ -25,7 +23,6 @@ fn world_player(nearby: Option<usize>) -> PlayerMenu {
     menu(
         PlayerMenuSource::World {
             nearby_index: nearby,
-            friend: false,
         },
         "路人乙",
     )
@@ -85,49 +82,6 @@ fn world_menu_hides_trade_without_a_nearby_row() {
         actions,
         [Team, Friend, Whisper, Attributes, Equipment, Guild, Profile, Apply]
     );
-}
-
-#[test]
-fn world_inspection_actions_emit_typed_name_addressed_verbs() {
-    for (action, verb) in [
-        (Attributes, "teaminspectattributes"),
-        (Equipment, "teaminspectequipment"),
-        (Guild, "inspectguild"),
-        (Profile, "seefriend"),
-    ] {
-        let (model, emitted) = act(world_player(Some(2)), action);
-        assert_eq!(single(&emitted), (verb, "路人乙", 0));
-        assert_eq!(model.player_menu, None);
-    }
-}
-
-#[test]
-fn inspection_items_open_the_window_their_reply_fills() {
-    for (action, friend, opens) in [
-        (Attributes, false, true),
-        (Equipment, false, true),
-        (Profile, true, true),
-        // A stranger's 资料 is answered with a chat line, never a profile.
-        (Profile, false, false),
-        (Whisper, true, false),
-    ] {
-        // Arrange
-        let source = PlayerMenuSource::World {
-            nearby_index: Some(2),
-            friend,
-        };
-
-        // Act
-        let (model, _) = act(menu(source, "路人乙"), action);
-
-        // Assert
-        assert_eq!(
-            model.is_open(WindowId::UserData),
-            opens,
-            "{action:?} friend={friend}"
-        );
-        assert_eq!(model.z_order.contains(&WindowId::UserData), opens);
-    }
 }
 
 #[test]
@@ -290,7 +244,6 @@ fn a_world_menu_knows_the_nearby_row_and_the_friend() {
     // Assert
     let source = PlayerMenuSource::World {
         nearby_index: Some(1),
-        friend: true,
     };
     assert_eq!(
         menu,
@@ -326,7 +279,6 @@ fn a_refreshed_world_menu_follows_the_player_to_another_row() {
     // Assert
     let source = PlayerMenuSource::World {
         nearby_index: Some(0),
-        friend: false,
     };
     assert_eq!(menu.source, source);
 }

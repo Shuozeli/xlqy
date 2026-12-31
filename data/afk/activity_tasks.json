@@ -44,6 +44,66 @@
         { "kind": "numen", "amount": 100 },
         { "kind": "gold", "amount": 30000 }
       ]
+    },
+    {
+      "id": "daily/east_materials",
+      "period": "daily",
+      "event": "material_delivery",
+      "item": "一级矿藏",
+      "count": 20,
+      "rewards": [
+        { "kind": "gold", "amount": 150000 },
+        { "kind": "item", "name": "精致升级宝石", "count": 8 },
+        { "kind": "item", "name": "天兽令", "count": 1 }
+      ]
+    },
+    {
+      "id": "daily/central_elites",
+      "period": "daily",
+      "event": "central_elite_kill",
+      "count": 10,
+      "rewards": [
+        { "kind": "gold", "amount": 180000 },
+        { "kind": "item", "name": "精致升级宝石", "count": 10 },
+        { "kind": "item", "name": "天兽令", "count": 1 },
+        { "kind": "item", "name": "强化宝石", "count": 1 }
+      ]
+    },
+    {
+      "id": "daily/dungeon_runs",
+      "period": "daily",
+      "event": "dungeon_run",
+      "count": 2,
+      "rewards": [
+        { "kind": "gold", "amount": 120000 },
+        { "kind": "item", "name": "精致升级宝石", "count": 6 },
+        { "kind": "item", "name": "强化宝石", "count": 1 }
+      ]
+    },
+    {
+      "id": "weekly/east_harvest",
+      "period": "weekly",
+      "event": "material_delivery",
+      "item": "血灵食",
+      "count": 80,
+      "rewards": [
+        { "kind": "gold", "amount": 800000 },
+        { "kind": "item", "name": "精致升级宝石", "count": 30 },
+        { "kind": "item", "name": "天兽令", "count": 3 },
+        { "kind": "item", "name": "强化宝石", "count": 3 }
+      ]
+    },
+    {
+      "id": "weekly/world_bosses",
+      "period": "weekly",
+      "event": "world_boss_kill",
+      "count": 3,
+      "rewards": [
+        { "kind": "gold", "amount": 1000000 },
+        { "kind": "item", "name": "精致升级宝石", "count": 25 },
+        { "kind": "item", "name": "天兽令", "count": 4 },
+        { "kind": "item", "name": "强化宝石", "count": 4 }
+      ]
     }
   ]
 }

@@ -145,8 +145,11 @@ async fn checkpoint_session_accepts_exact_horizontal_and_vertical_source_limits(
     assert_eq!(world.online[&f.player.name].move_checkpoints, 1);
 }
 
+/// Farther than a player can run in the ten seconds the allowance saves up.
+const FAR: (u16, u16) = (START.0 + 2_880, START.1);
+
 #[tokio::test]
-async fn checkpoint_session_rolls_back_to_latest_run_start_after_too_large_step() {
+async fn a_jump_across_the_map_goes_back_to_the_last_accepted_position() {
     // Arrange
     let mut f = fixture();
     start_run(&mut f).await;
@@ -156,53 +159,36 @@ async fn checkpoint_session_rolls_back_to_latest_run_start_after_too_large_step(
     );
 
     // Act
-    let frames = move_to(&mut f, 833, 320).await;
+    let frames = move_to(&mut f, FAR.0, FAR.1).await;
 
     // Assert
-    assert_eq!(move_result(&frames), Some((START.0, START.1, false)));
-    assert_eq!((f.player.x, f.player.y), START);
+    assert_eq!(move_result(&frames), Some((704, 320, false)));
+    assert_eq!((f.player.x, f.player.y), (704, 320));
     assert_eq!(f.player.move_checkpoints, 1);
     let online = &f.world.lease().await.online[&f.player.name];
-    assert_eq!((online.x, online.y), START);
+    assert_eq!((online.x, online.y), (704, 320));
 }
 
 #[tokio::test]
-async fn checkpoint_session_rolls_back_when_vertical_step_exceeds_source_limit() {
+async fn steps_that_arrive_together_after_a_stall_are_all_accepted() {
     // Arrange
     let mut f = fixture();
     start_run(&mut f).await;
 
-    // Act
-    let frames = move_to(&mut f, START.0, START.1 + 65).await;
-
-    // Assert
-    assert_eq!(move_result(&frames), Some((START.0, START.1, false)));
-    assert_eq!((f.player.x, f.player.y), START);
-    assert_eq!(f.player.move_checkpoints, 0);
-    let online = &f.world.lease().await.online[&f.player.name];
-    assert_eq!((online.x, online.y), START);
-}
-
-#[tokio::test]
-async fn checkpoint_session_holds_the_last_cell_when_run_budget_is_exhausted() {
-    // Arrange: four cells cover 400 of the 364 units speed 4 can explain.
-    let mut f = fixture();
-    start_run(&mut f).await;
-    for x in [740, 840, 940, 1_040] {
-        assert_eq!(
-            move_result(&move_to(&mut f, x, 320).await),
-            Some((x, 320, true))
-        );
+    // Act: 20 cells in one moment.
+    let mut refused = 0;
+    for step in 1..=20 {
+        let x = START.0 + step * 64;
+        let result = move_result(&move_to(&mut f, x, START.1).await);
+        refused += u32::from(result != Some((x, START.1, true)));
     }
 
-    // Act
-    let frames = move_to(&mut f, 1_100, 320).await;
-
-    // Assert: only the step itself is refused.
-    assert_eq!(move_result(&frames), Some((1_040, START.1, false)));
-    assert_eq!((f.player.x, f.player.y), (1_040, START.1));
-    assert_eq!(f.player.move_checkpoints, 4);
-    assert_eq!(f.world.lease().await.online[&f.player.name].x, 1_040);
+    // Assert
+    assert_eq!(refused, 0);
+    assert_eq!(
+        f.world.lease().await.online[&f.player.name].x,
+        START.0 + 20 * 64
+    );
 }
 
 #[tokio::test]
@@ -239,7 +225,7 @@ async fn checkpoint_session_reopens_run_budget_at_shared_second_boundary() {
 }
 
 #[tokio::test]
-async fn checkpoint_session_jump_neither_obeys_nor_spends_the_run_budget() {
+async fn checkpoint_session_jump_bypasses_run_cap_but_counts_accepted_position() {
     // Arrange
     let mut f = fixture();
     f.player.entity_state = EntityState::Jump;
@@ -263,7 +249,7 @@ async fn checkpoint_session_jump_neither_obeys_nor_spends_the_run_budget() {
 
     // Assert
     assert_eq!(move_result(&frames), Some((656, 320, true)));
-    assert_eq!(f.player.move_checkpoints, 4);
+    assert_eq!(f.player.move_checkpoints, 5);
     let online = &f.world.lease().await.online[&f.player.name];
-    assert_eq!((online.x, online.move_checkpoints), (656, 4));
+    assert_eq!((online.x, online.move_checkpoints), (656, 5));
 }

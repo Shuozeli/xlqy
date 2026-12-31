@@ -1,12 +1,10 @@
-//! 制造 and the workshop's shared tools for the phone: the desktop 生活技能
-//! view (`build_life_skill`) as JSON. Rules and texts stay in the shared crate.
+//! 制造 for the phone: the desktop 生活技能 view (`build_life_skill`) as JSON. Rules and texts stay in the shared crate.
 
 use std::hash::{Hash, Hasher};
 
 use serde_json::{json, Value};
 use xlqy_core::craft_box;
 use xlqy_core::craft_start::{needs_recipe, CRAFT_SLOTS};
-use xlqy_core::equipment_workshop::{help_tips, MaterialSource};
 
 use crate::mobile_snapshot_impl::strip_color_tags;
 use crate::ui::{self, CraftPhase, WindowId};
@@ -101,28 +99,5 @@ pub(crate) fn project_craft(model: &ui::UiModel, world: &ui::WorldSnapshot) -> V
             "ok": result.ok,
             "text": result_text(result),
         })),
-    })
-}
-
-/// A place materials come from: its text and the 仙途活动 tab 去获取 opens.
-pub(crate) fn project_source(source: MaterialSource) -> Value {
-    json!({ "hint": source.hint, "tab": source.tab.id() })
-}
-
-/// What every workshop tab shares: 说明, the 去获取 places, the 镶嵌 filter
-/// and a box that holds more than the one piece a tab works on.
-pub(crate) fn project_tools(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
-    let state = &world.equipment_workshop;
-    let staged = xlqy_core::auto_enhance::box_item(&world.craft);
-    json!({
-        "atSmith": xlqy_core::equipment_workshop::at_smith(world),
-        "showHelp": state.show_help,
-        "help": if state.show_help { help_tips().to_vec() } else { Vec::new() },
-        "ownedOnly": state.only_owned_gems,
-        "cluttered": !world.craft.is_empty() && staged.is_none(),
-        "boxOpen": model.is_open(WindowId::LifeSkill),
-        "enhanceSource": project_source(MaterialSource::enhance_gem()),
-        "refineSource": project_source(MaterialSource::refine_stone()),
-        "inlaySource": project_source(MaterialSource::inlay_gem()),
     })
 }

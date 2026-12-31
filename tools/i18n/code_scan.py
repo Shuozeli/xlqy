@@ -34,6 +34,7 @@ def is_test_path(relative: str) -> bool:
     return (
         "tests" in parts[:-1]
         or "test" in parts[:-1]
+        or any(part.endswith("_tests") for part in parts[:-1])
         or stem == "tests"
         or stem.endswith("_tests")
         or stem.endswith(".test")
@@ -201,6 +202,12 @@ _TS_STR = re.compile(r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\]
 _JSX_TEXT = re.compile(r">([^<>{}\n]*[㐀-鿿][^<>{}\n]*)<")
 
 
+def script_unescape(body: str) -> str:
+    """The text a JS literal means: the shells look it up by that."""
+    named = {"n": "\n", "t": "\t", "r": "\r", "\n": ""}
+    return re.sub(r"\\([^ux])", lambda m: named.get(m.group(1), m.group(1)), body, flags=re.S)
+
+
 def scan_script(root: Path, rel_roots: list[str], exts: tuple[str, ...]) -> list[Literal]:
     """JS/TS/HTML literals and JSX/HTML text nodes (line based)."""
     out: list[Literal] = []
@@ -218,7 +225,7 @@ def scan_script(root: Path, rel_roots: list[str], exts: tuple[str, ...]) -> list
                     continue
                 code = re.sub(r"\s//.*$", "", line) if '"' not in line.split("//")[-1] else line
                 for m in _TS_STR.finditer(code):
-                    body = m.group(0)[1:-1]
+                    body = script_unescape(m.group(0)[1:-1])
                     if has_cjk(body):
                         wrapped = re.search(r"\bt[f]?\(\s*$", code[: m.start()]) is not None
                         out.append(Literal(rel, number, body, wrapped))

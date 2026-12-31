@@ -4,7 +4,8 @@
 //!   界面语言 setting reaches the page as `?locale=zh|en`; it is remembered
 //!   in `localStorage` (`xlqy.locale`) for later starts without the argument.
 //! - Graphical browser build: `?locale=` once, then the remembered choice.
-//! - Native development builds: the `XLQY_LOCALE` environment variable.
+//! - Native desktop: the launcher's `--locale=zh|en`, else the choice stored
+//!   by the desktop shell; scripted runs read `XLQY_LOCALE`.
 //! - In game: the 系统设置 language buttons ([`choose`]) switch at once and
 //!   are remembered the same way.
 //!
@@ -14,6 +15,8 @@
 //! selects the UI tables.
 
 use xlqy_core::i18n::Locale;
+#[cfg(not(target_arch = "wasm32"))]
+use xlqy_desktop_shell::StoredValue;
 
 /// The login frame for the chosen language with an explicit per-attempt resume
 /// token so an async socket open never reads credentials from a newer attempt.
@@ -64,13 +67,12 @@ pub(crate) fn apply_at_startup() {
 }
 
 /// In-game switch: the UI language changes now and the choice is
-/// remembered; the caller tells the server (`C2sSetLocale`,
-/// `net::send_set_locale`), which re-sends the task log and open dialogue,
-/// and the localized catalogue unless the client installed its asset.
-pub(crate) fn choose(locale: Locale) -> Locale {
+/// remembered. The server (`C2sSetLocale`) re-sends the task log and open
+/// dialogue, and the localized catalogue unless the client installed its asset.
+pub(crate) fn choose(locale: Locale) {
     xlqy_core::i18n::set_ui_locale(locale);
     remember(locale);
-    locale
+    crate::net::send_set_locale(locale);
 }
 
 /// An explicit argument wins over the remembered choice, which wins over
@@ -96,6 +98,7 @@ pub(crate) fn system_locale(tag: &str) -> Locale {
     }
 }
 
+#[cfg(target_arch = "wasm32")]
 const STORAGE_KEY: &str = "xlqy.locale";
 
 #[cfg(target_arch = "wasm32")]
@@ -136,13 +139,23 @@ fn chosen() -> Locale {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn remember(_locale: Locale) {
-    // Native development builds read XLQY_LOCALE at each login.
+fn remember(locale: Locale) {
+    crate::net::desktop_shell::store(StoredValue::Locale, Some(locale.code()));
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn chosen() -> Locale {
-    let _ = STORAGE_KEY;
+    use crate::net::desktop_shell;
+    if desktop_shell::is_running() {
+        let argument = desktop_shell::locale_argument();
+        let remembered = desktop_shell::load(StoredValue::Locale);
+        let system = desktop_shell::system_language();
+        let locale = resolve(argument.as_deref(), remembered.as_deref(), system.as_deref());
+        if argument.is_some() {
+            remember(locale);
+        }
+        return locale;
+    }
     let system = ["LC_ALL", "LC_MESSAGES", "LANG"]
         .iter()
         .find_map(|key| std::env::var(key).ok().filter(|value| !value.is_empty()));

@@ -47,7 +47,6 @@ fn npc(id: &str, kind: EntityKind, x: u16) -> NpcInstance {
         temporary_lifetime_secs: 0,
         ai_timer: 0,
         death_effect_cleanup_pending: false,
-        kill_settlement_pending: false,
         effects: Default::default(),
         target_player: String::new(),
         target_kind: NpcTargetKind::Player,
@@ -192,4 +191,82 @@ async fn another_player_takes_pet_aggro_only_with_the_greatest_damage_total() {
         let (name, kind, _) = target_lock(&world).await;
         assert_eq!((name, kind), expected);
     }
+}
+
+#[tokio::test]
+async fn a_monster_the_owner_struck_first_turns_to_the_pet_once_it_bites() {
+    // Arrange
+    let world = scene();
+    let mut owner = player(OWNER);
+    process_attack(
+        TARGET,
+        &mut owner,
+        &world,
+        ActionKind::BasicAttack,
+        "普通攻击",
+    )
+    .await
+    .unwrap();
+    assert_eq!(target_lock(&world).await.1, NpcTargetKind::Player);
+    // Act
+    pet_hit(&world, &mut owner).await;
+    // Assert
+    assert_eq!(
+        target_lock(&world).await,
+        (OWNER.into(), NpcTargetKind::Pet, true)
+    );
+}
+
+#[tokio::test]
+async fn a_monster_the_owner_strikes_calls_his_idle_pet() {
+    // Arrange
+    let world = scene();
+    let mut owner = player(OWNER);
+    let pet = PET;
+    world
+        .lease()
+        .await
+        .maps
+        .get_mut(MAP)
+        .unwrap()
+        .find_npc_mut(pet)
+        .unwrap()
+        .owned_target_id
+        .clear();
+    // Act
+    process_attack(
+        TARGET,
+        &mut owner,
+        &world,
+        ActionKind::BasicAttack,
+        "普通攻击",
+    )
+    .await
+    .unwrap();
+    // Assert
+    let world = world.lease().await;
+    let npc = world.maps[MAP].find_npc(pet).unwrap();
+    assert_eq!(npc.owned_target_id, TARGET);
+}
+
+#[tokio::test]
+async fn the_rule_for_blows_on_players_spares_no_monster() {
+    // Arrange: a blow on a player could take one of its thousand points of
+    // life in every hundred, no more.
+    let world = scene();
+    let mut owner = player(OWNER);
+    {
+        let mut world = world.lease().await;
+        world.pet_rules.most_player_life_pct = 1;
+        let map = world.maps.get_mut(MAP).unwrap();
+        let target = map.find_npc_mut(TARGET).unwrap();
+        Arc::make_mut(&mut target.template).life_max = 1_000;
+        target.hp = 1_000;
+    }
+    // Act
+    pet_hit(&world, &mut owner).await;
+    // Assert
+    let world = world.lease().await;
+    let left = world.maps[MAP].find_npc(TARGET).unwrap().hp;
+    assert!(left < 900, "{left}");
 }

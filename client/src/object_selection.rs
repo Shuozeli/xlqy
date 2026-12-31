@@ -169,10 +169,40 @@ pub fn hover_target_for_world<'w>(
     source_x: f32,
     source_y: f32,
 ) -> Option<&'w crate::ui::Entity> {
+    pick(world, frames, camera, (source_x, source_y), |_| true)
+}
+
+/// The actor under the source-space point `(x, y)` that a skill can aim at.
+/// Loot, corpses and things to gather or open are looked through: a monster
+/// standing on them is still the one the player points at.
+pub fn hover_skill_target_for_world<'w>(
+    world: &'w crate::ui::WorldSnapshot,
+    frames: &ActorFrames,
+    camera: Vec2,
+    source_x: f32,
+    source_y: f32,
+) -> Option<&'w crate::ui::Entity> {
+    pick(world, frames, camera, (source_x, source_y), |entity| {
+        match entity.kind.as_str() {
+            // A dead player can still be the target of a revival.
+            "player" | "npc" | "pet" | "summon" => true,
+            "enemy" => entity.state != 8 && (entity.hp_max <= 0 || entity.hp > 0),
+            _ => false,
+        }
+    })
+}
+
+fn pick<'w>(
+    world: &'w crate::ui::WorldSnapshot,
+    frames: &ActorFrames,
+    camera: Vec2,
+    (source_x, source_y): (f32, f32),
+    wanted: impl Fn(&crate::ui::Entity) -> bool,
+) -> Option<&'w crate::ui::Entity> {
     world
         .entities
         .iter()
-        .filter(|entity| is_selectable_by_viewer(world, entity))
+        .filter(|entity| wanted(entity) && is_selectable_by_viewer(world, entity))
         .filter_map(|entity| {
             let (feet, min, max) = body_box(entity, frames);
             box_distance(min, max, camera, source_x, source_y)

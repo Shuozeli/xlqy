@@ -95,7 +95,7 @@ impl WebFacade {
         self.client.free_quick_slot()
     }
 
-    /// 上马 / 下马.
+    /// 上坐骑 / 下坐骑.
     pub fn set_mount(&mut self, mounted: bool) {
         self.client.set_mount(mounted);
     }

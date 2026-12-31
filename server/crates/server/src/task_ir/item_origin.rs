@@ -18,7 +18,17 @@
 //! source behaviour, so ordinary NPC quests cannot start counting quick-bar
 //! items.
 
-use super::{same_task_item_identity, ItemContainer, PlayerState, TaskItemUseContext};
+use super::{
+    same_task_item_identity, ItemContainer, PlayerState, TaskDialogueSession, TaskItemUseContext,
+};
+
+impl TaskDialogueSession {
+    /// The item whose use began this dialogue.
+    pub(crate) fn started_by_item(&self) -> Option<&str> {
+        let origin = self.item_origin.as_ref()?;
+        Some(&origin.expected_item.name)
+    }
+}
 
 /// The quick-bar slot the selected item was used from, when it still holds
 /// that same stack under `name` with at least `minimum` unexpired units.

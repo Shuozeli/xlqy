@@ -3,7 +3,8 @@
 //!
 //! `data/gathering/catalogue.json` stays a faithful projection of the selected
 //! `GetItem.txt`/`DigItem.txt`. `data/gathering/herb_additions.json` adds the
-//! herbs the repaired top recipes consume, inserted right after the table's
+//! herbs the repaired top recipes consume and the ores 3.0's enchantments
+//! and daily quests ask for, inserted right after the table's
 //! `等级` row so the ordered source walk tries them early; a successful key
 //! still rotates to the tail. Validation fails closed.
 use std::collections::{HashMap, HashSet};
@@ -18,10 +19,8 @@ use crate::items::ItemCatalogue;
 pub(super) const PATH: &str = "gathering/herb_additions.json";
 const FORMAT: &str = "xlqy-gathering-additions";
 const SCHEMA_VERSION: u32 = 1;
-/// `m_GetItem` (herb gathering) source action.
-const GATHER_ACTION: u8 = 5;
-/// Source material kind; gathering rewards are materials or later kinds.
-const FIRST_REWARD_KIND: u8 = 10;
+/// Gathering rewards are gems, materials or later kinds, never equipment.
+const FIRST_REWARD_KIND: u8 = 9;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -65,12 +64,6 @@ pub(super) fn apply(
         declaration.format,
         declaration.schema_version
     );
-    let Some(gather) = categories
-        .iter_mut()
-        .find(|category| category.source_action == GATHER_ACTION)
-    else {
-        bail!("the herb gathering category is missing");
-    };
     let mut inserted: HashMap<String, usize> = HashMap::new();
     let mut seen = HashSet::new();
     for addition in &declaration.additions {
@@ -98,15 +91,12 @@ pub(super) fn apply(
             "gathering addition {} is not a source material/object item",
             addition.item
         );
-        let Some(table) = gather
-            .tables
+        let Some(table) = categories
             .iter_mut()
+            .flat_map(|category| &mut category.tables)
             .find(|table| table.name == addition.table)
         else {
-            bail!(
-                "gathering addition names unknown herb table {}",
-                addition.table
-            );
+            bail!("gathering addition names unknown table {}", addition.table);
         };
         ensure!(
             table
@@ -118,10 +108,7 @@ pub(super) fn apply(
             addition.item
         );
         let Some(level_row) = table.entries.iter().position(|entry| entry.is_level) else {
-            bail!(
-                "herb table {} has no 等级 row to insert after",
-                addition.table
-            );
+            bail!("table {} has no 等级 row to insert after", addition.table);
         };
         let offset = inserted.entry(addition.table.clone()).or_default();
         table.entries.insert(

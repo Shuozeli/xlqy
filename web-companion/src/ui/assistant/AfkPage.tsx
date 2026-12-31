@@ -1,7 +1,6 @@
-// 挂机 page of the 助手 tab: today's 每日任务 and 离线挂机 (rate, allowance,
-// last settlement). The server runs everything; the 活动大使 NPC in 杭州城
+// 挂机 page of the 助手 tab: today's 每日任务. The server runs everything; the 活动大使 NPC in 杭州城
 // shows the same data. (任务挂机 was removed on 2026-11-23.)
-import { Badge, Card, Group, Loader, Stack, Switch, Text, Title } from '@mantine/core';
+import { Badge, Card, Loader, Stack, Text, Title } from '@mantine/core';
 import { useEffect } from 'react';
 import { AFK_COMMISSION_ACCEPTED, AFK_COMMISSION_DONE, type Afk } from '../../app/afk_model';
 import { useDriver } from '../store/driver_context';
@@ -42,49 +41,6 @@ function CommissionCard({ afk }: { readonly afk: Afk }) {
   );
 }
 
-function OfflineCard({ afk }: { readonly afk: Afk }) {
-  const driver = useDriver();
-  const report = afk.report;
-  return (
-    <Card withBorder radius="md" padding="sm">
-      <Group justify="space-between" wrap="nowrap">
-        <Title order={4}>{t('离线挂机')}</Title>
-        <Switch
-          label={t("下线后继续挂机")}
-          checked={afk.offlineEnabled}
-          disabled={afk.pending}
-          onChange={(event) => driver.afkSetOffline(event.currentTarget.checked)}
-        />
-      </Group>
-      <Text size="sm" mt="xs">
-        {tf('按在线挂机效率的${afk.percent}%结算（近${afk.sampleDays}天中位数）：', [afk.percent, afk.sampleDays])}
-      </Text>
-      <ul className="xl-welfare-sources" aria-label={t("挂机效率")}>
-        {afk.rateLines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <Text size="sm" mt="xs">
-        {tf('今日免费时间剩余${afk.freeLeft}，可用托管时间${afk.extraAvailable}', [afk.freeLeft, afk.extraAvailable])}
-      </Text>
-      {report && (
-        <div aria-label={t("上次离线结算")}>
-          <Text fw={600} size="sm" mt="xs">
-            {tf('上次结算（${time}）', [new Date(report.at * 1000).toLocaleString()])}
-          </Text>
-          <Text size="sm">
-            {tf('离线${report.offline}，结算${report.settled}（免费${report.free}，托管${report.extra}）', [report.offline, report.settled, report.free, report.extra])}
-          </Text>
-          <Text size="sm">
-            {tf('元神+${report.numen}，仙币+${report.gold}', [report.numen, report.gold])}
-            {report.items.length > 0 ? `，${report.items.join('、')}` : ''}
-          </Text>
-        </div>
-      )}
-    </Card>
-  );
-}
-
 export function AfkPage({ afk }: { readonly afk: Afk }) {
   const driver = useDriver();
   useEffect(() => {
@@ -101,7 +57,6 @@ export function AfkPage({ afk }: { readonly afk: Afk }) {
         </Text>
       )}
       <CommissionCard afk={afk} />
-      <OfflineCard afk={afk} />
     </Stack>
   );
 }

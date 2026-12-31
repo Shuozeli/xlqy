@@ -13,7 +13,7 @@ mod store;
 mod watch;
 
 pub(crate) use requests::LogRequestLimiter;
-pub(crate) use store::EventLogStore;
+pub(crate) use store::{sibling_event_log_path, CharacterLog, EventLogStore};
 pub(crate) use watch::PlayerLogWatch;
 
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -24,7 +24,7 @@ use xlqy3_shared::player_log::PlayerLogEntry;
 #[cfg(test)]
 mod tests;
 
-fn now_unix_ms() -> u64 {
+pub(crate) fn now_unix_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| {

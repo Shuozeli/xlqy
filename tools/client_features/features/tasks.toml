@@ -40,16 +40,16 @@ tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
 
 [[feature]]
 id = "tasks.npc_link"
-name = "点任务里的 NPC 名字走过去"
-desktop = "任务窗口 → 点步骤里的 NPC 名字"
-desktop_events = ["AutoFindNpc"]
+name = "点任务文字里的人名、怪物名、地图名或坐标走过去"
+desktop = "任务窗口 → 点说明或描述里的名字，或“相关人物”那一行的名字"
+desktop_events = ["GoTo"]
 desktop_commands = []
-phone = "任务 → 去找 某人"
-phone_verbs = ["auto_find_npc"]
+phone = "任务 → 点文字里的名字，或“去找 某人”"
+phone_verbs = ["guide_link"]
 phone_commands = []
 status = "same"
-note = "手机给当前地图上的每个人一个按钮，电脑点说明里的名字。手机另有“自动寻路”，其他地图也能去（见 tasks.query_find）。"
-tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
+note = "两边用同一份规则（client/crates/core/src/wayfinding）：人在别的地图时一路走到那里的出口，要坐船就走到船夫那里并说明，没有路就说出地图和坐标。手机上会动的怪和一直在身边的人也有大按钮。"
+tests = ["mobile/test/e2e/31_quest_text_links.e2e.test.ts"]
 
 [[feature]]
 id = "tasks.abandon"
@@ -111,8 +111,8 @@ desktop_commands = []
 phone = "任务 → 可接任务查询 → 前往寻路"
 phone_verbs = ["guide_query"]
 phone_commands = []
-status = "different"
-note = "手机能走到其他地图，去不了时会告诉你。电脑只有 NPC 在当前地图时才会走，否则没有反应也没有提示。"
+status = "same"
+note = "两边都能走到其他地图，去不了时会告诉你。"
 tests = ["mobile/test/e2e/06_dialogue_and_task_lifecycle.e2e.test.ts"]
 
 [[feature]]
@@ -143,14 +143,14 @@ tests = ["mobile/test/e2e/19_guided_travel_and_quests.e2e.test.ts"]
 [[feature]]
 id = "tasks.hud_tracker"
 name = "HUD 上的任务追踪"
-desktop = "HUD 右侧只有日常追踪"
+desktop = "HUD 右侧「任务追踪」；点任务就走过去"
 desktop_events = ["ActivityHub::ToggleTracker"]
 desktop_commands = []
 phone = "HUD 左侧的任务行"
-phone_verbs = ["activity_open"]
+phone_verbs = ["activity_open", "guide_find"]
 phone_commands = []
 status = "different"
-note = "手机主界面还显示正在做的任务和进度；电脑的追踪栏只有日常活动。"
+note = "电脑显示最近接的两个任务，点一下走到下一步的地方；手机显示一个，点“自动”会一直做下去。没有任务的新手，两边都显示去找严老汉。"
 tests = ["mobile/test/e2e/19_guided_travel_and_quests.e2e.test.ts"]
 
 [[feature]]
@@ -240,7 +240,7 @@ phone_verbs = ["dialogue_close"]
 phone_commands = ["DialogueResponse"]
 status = "phone_only"
 note = "人物在说话时，点 ✕ 就到下一句，说完后关掉；电脑是点对话框。必须选一项的时候，手机没有 ✕，写着“请选一项”，两边都要选了才能走。"
-tests = []
+tests = ["mobile/test/e2e/12_activity_mail_fireworks_ranking_log_settings.e2e.test.ts"]
 
 [[feature]]
 id = "tasks.use_item"
@@ -278,7 +278,7 @@ phone_verbs = ["level_tip_close"]
 phone_commands = []
 status = "same"
 note = "电脑上的两个按钮其实都只是关掉提示。"
-tests = []
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
 
 [[feature]]
 id = "tasks.notice"

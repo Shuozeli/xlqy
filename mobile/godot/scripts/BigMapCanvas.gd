@@ -14,6 +14,9 @@ var tap_cb: Callable
 var show_position := true
 ## Where the finger is, or INF.
 var at := Vector2.INF
+## Held while it is on the screen: the texture cache drops what nobody asks for,
+## and a freed picture is a white rectangle until the next `_draw`.
+var _ground: Texture2D = null
 
 static func place_text(x: float, y: float) -> String:
 	return "(%d,%d)" % [int(x / STEP.x), int(y / STEP.y)]
@@ -51,10 +54,9 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.045, 0.065, 0.09, 0.98))
 	var img_uri := UIKit.s(mm, "imgUri")
-	if img_uri != "" and bridge != null:
-		var tex: Texture2D = bridge.get_texture(img_uri)
-		if tex != null:
-			draw_texture_rect(tex, Rect2(Vector2.ZERO, size), false)
+	_ground = bridge.get_texture(img_uri) if img_uri != "" and bridge != null else null
+	if _ground != null:
+		draw_texture_rect(_ground, Rect2(Vector2.ZERO, size), false)
 	for p in UIKit.arr(mm, "portals"):
 		draw_circle(_on_map(p), 5.0, Color(0.30, 0.89, 0.96))
 	for n in UIKit.arr(mm, "npcs"):

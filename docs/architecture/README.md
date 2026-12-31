@@ -32,7 +32,7 @@ flowchart TB
         Backup["Optional Tiered Backup Mirror"]
     end
 
-    Schema["FlatBuffers Schemas (schema/)<br/>compiled via flatc-rs-build (Shuozeli/flatbuffers-rs)"]
+    Schema["FlatBuffers Schemas (schema/)<br/>compiled via flatc-rs-compiler (Shuozeli/flatbuffers-rs)"]
 
     Electron --> CoreClient
     WebFull --> CoreClient
@@ -67,7 +67,7 @@ flowchart TB
 
 2. **Strict Binary FlatBuffers Boundary (No JSON Serving)**
    - Production servers and static web builds **never** serve JSON over HTTP, WebSocket, or asset endpoints (enforced by compile/test ratchets in `server/crates/server/src/serving_contract.rs` and `web-companion/scripts/no-json-gate.mjs`).
-   - Every gameplay message and distribution manifest is defined in `schema/*.fbs` and compiled at build time via `flatc-rs-build` from [`Shuozeli/flatbuffers-rs`](https://github.com/Shuozeli/flatbuffers-rs).
+   - Every gameplay message and distribution manifest is defined in `schema/*.fbs` and compiled at build time via `flatc-rs-compiler` from [`Shuozeli/flatbuffers-rs`](https://github.com/Shuozeli/flatbuffers-rs).
    - JSON is allowed strictly for static declarations, build inputs, offline tooling, and versioned durable storage — validated and lowered into typed Rust models before runtime use.
 
 3. **Shared Client Logic Across Three Surfaces**
@@ -93,7 +93,7 @@ flowchart TB
 | [Client Game Components](client-game-components.md) | Client 3-layer split (`core`/`app`/`web-facade`, Bevy `client/src/`, `web-companion/`), Bevy frame schedule, complete client gameplay component catalog, and "where to edit" lookup |
 | [Authoritative Server](server.md) | `server/` workspace crates, startup modes, transport, and persistence infrastructure |
 | [Client & Web Companion](client-and-web.md) | `client/` crate hierarchy, Bevy/WASM build pipeline, on-demand web assets, i18n pipeline, and `web-companion/` |
-| [Wire Protocol & Data](protocol-and-data.md) | `schema/`, `flatc-rs-build` (`Shuozeli/flatbuffers-rs`), binary framing, no-JSON contract, and `data/` vs `assets/` |
+| [Wire Protocol & Data](protocol-and-data.md) | `schema/`, `flatc-rs-compiler` (`Shuozeli/flatbuffers-rs`), binary framing, no-JSON contract, and `data/` vs `assets/` |
 | [Desktop, Launcher & Distribution](desktop-and-distribution.md) | `desktop/electron/`, `launcher/` (Tauri 2), `dist/` signing/packaging, tiered mirrors, offline bundles |
 | [Testing & Verification](testing-and-verification.md) | `test-world`, semantic test DSL, browser/desktop/launcher E2E, and parity guards |
 | [Operations: Player Monitoring](operations.md) | The server's `[act]` operator log (presence; chat is never logged), the read-only player dashboard (`ops/player-dashboard/`: journal follow, save poll, FlatBuffers WebSocket), and its privacy boundaries |

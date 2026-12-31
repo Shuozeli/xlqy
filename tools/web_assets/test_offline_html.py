@@ -67,6 +67,23 @@ def script(page: str, opening: str) -> str:
     return re.search(re.escape(opening) + r"(.*?)</script>", page, re.S).group(1)
 
 
+def test_the_page_carries_its_small_icons(tree: Path) -> None:
+    # Arrange
+    page = tree / "index.html"
+    links = ('<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=00">'
+             '<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=00">'
+             '<link rel="apple-touch-icon" href="apple-touch-icon.png?v=00">')
+    page.write_text(page.read_text().replace("</head>", links + "</head>"))
+    (tree / "favicon-16.png").write_bytes(b"PNG")
+
+    # Act
+    built = offline_html.build(tree)
+
+    # Assert
+    assert '<link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,UE5H">' in built
+    assert "favicon-192" not in built and "apple-touch-icon" not in built
+
+
 def test_page_names_the_mirror_and_downloads_no_program(tree: Path) -> None:
     # Act
     page = offline_html.build(tree)

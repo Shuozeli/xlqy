@@ -65,6 +65,15 @@ fn is_test_file(path: &Path) -> bool {
         .is_some_and(|stem| stem == "tests" || stem.ends_with("_tests"))
 }
 
+/// The phone draws with its own scripts and hands them what to show as JSON, so
+/// its files may build JSON. Reading it is another matter: see
+/// `the_phone_reads_json_only_in_a_few_places`.
+const PHONE: &str = "crates/godot-client/src";
+
+/// Looks whether two files of the game are there before it starts; it only has
+/// their names.
+const NAMES_FILES_ONLY: &str = "crates/desktop-shell/src/content.rs";
+
 #[test]
 fn production_json_debt_can_only_decrease() {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -82,7 +91,7 @@ fn production_json_debt_can_only_decrease() {
         {
             continue;
         }
-        if is_test_file(relative) {
+        if is_test_file(relative) || relative.starts_with(PHONE) {
             continue;
         }
         let build_only = build_sources.iter().any(|build| {
@@ -92,6 +101,10 @@ fn production_json_debt_can_only_decrease() {
             continue;
         }
         let source = fs::read_to_string(&path).expect("read Rust source");
+        if relative == Path::new(NAMES_FILES_ONLY) {
+            assert!(!source.contains("serde"), "{NAMES_FILES_ONLY} reads no JSON");
+            continue;
+        }
         if source.contains("serde_json") || source.contains(".json") {
             json_files.push(relative.to_path_buf());
         }
@@ -157,6 +170,59 @@ fn production_json_debt_can_only_decrease() {
             "forbidden serving boundary: {forbidden}"
         );
     }
+}
+
+/// Where the phone reads JSON, and how often. Everything but the test entry
+/// reads into its own type.
+const PHONE_JSON_READS: &[(&str, usize)] = &[
+    // The entry for device tests; closed unless a test launch opens it.
+    ("e2e_rpc.rs", 8),
+    // What the error reports keep on the phone between two runs.
+    ("error_report/budget.rs", 1),
+    ("error_report/disk.rs", 1),
+    ("error_report/worker.rs", 1),
+    // What the build wrote into the app.
+    ("godot_bridge/mod.rs", 1),
+    ("world_overlays/skill_art.rs", 1),
+];
+
+#[test]
+fn the_phone_reads_json_only_in_a_few_places() {
+    // Arrange
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join(PHONE);
+    let mut files = Vec::new();
+    rust_files(&root, &mut files);
+
+    // Act
+    let mut reads = Vec::new();
+    let mut untyped = Vec::new();
+    for path in files {
+        let relative = path.strip_prefix(&root).unwrap();
+        if is_test_file(relative) {
+            continue;
+        }
+        let name = relative.to_string_lossy().replace('\\', "/");
+        let source = fs::read_to_string(&path).expect("read Rust source");
+        let count = occurrences(&source, "serde_json::from_");
+        if count > 0 {
+            reads.push((name.clone(), count));
+        }
+        let into_value = source.lines().any(|line| {
+            line.contains("serde_json::from_") && line.contains("Value")
+        });
+        if into_value && name != "e2e_rpc.rs" {
+            untyped.push(name);
+        }
+    }
+    reads.sort();
+
+    // Assert
+    let allowed: Vec<_> = PHONE_JSON_READS
+        .iter()
+        .map(|(name, count)| ((*name).to_owned(), *count))
+        .collect();
+    assert_eq!(reads, allowed, "JSON must not become a way to pass game data");
+    assert!(untyped.is_empty(), "read JSON into a type of its own: {untyped:?}");
 }
 
 /// `value["key"]` string-key indexing (the `serde_json::Value` access shape)

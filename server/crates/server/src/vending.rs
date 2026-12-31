@@ -15,7 +15,7 @@ use crate::items::ItemCatalogue;
 pub const SOURCE_TRADE_LEVEL: u8 = 20;
 pub const SOURCE_RED_NAME_VALUE: i32 = 3;
 pub const SOURCE_BUYER_HONOR_LIMIT: i32 = 20;
-pub const SOURCE_MAX_UNIT_PRICE: u64 = 99_999_999;
+pub const SOURCE_MAX_UNIT_PRICE: u64 = crate::gold::SOURCE_MAX_GOLD;
 pub const SOURCE_SALE_FEE: u64 = 2;
 pub const SOURCE_SALE_FEE_SECONDS: u8 = 60;
 pub const SOURCE_NEAR_NPC_X: u16 = 128;
@@ -90,6 +90,9 @@ pub struct PurchaseOutcome {
     pub quantity: u16,
     pub unit_price: u64,
     pub total_price: u64,
+    /// Non-zero when the purchased stall item was an XLQY 3.0 `V3EquipmentItem`
+    /// stashed in the seller's `V3InfiniteBag.stalled_equips`.
+    pub purchased_item_uid: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -205,7 +208,7 @@ pub fn set_price(
     if item.kind == 14 {
         return Err(VendingError("task-item"));
     }
-    if !definition.behavior.can_trade {
+    if !crate::quest_ring::may_change_hands(item, definition) {
         return Err(VendingError("item-cannot-be-traded"));
     }
     let minimum = u64::try_from(definition.economy.base_price.max(0) / 2).unwrap_or(0);
@@ -233,7 +236,7 @@ pub fn listings(
         let Ok(definition) = catalogue.validate_slot(item) else {
             continue;
         };
-        if !definition.behavior.can_trade {
+        if !crate::quest_ring::may_change_hands(item, definition) {
             continue;
         }
         result.push(VendingListing {
@@ -307,7 +310,7 @@ pub fn purchase(
     let definition = catalogue
         .validate_slot(listing)
         .map_err(|_| VendingError("invalid-source-item"))?;
-    if !definition.behavior.can_trade {
+    if !crate::quest_ring::may_change_hands(listing, definition) {
         return Err(VendingError("item-cannot-be-traded"));
     }
     if quantity > listing.quantity {
@@ -316,7 +319,7 @@ pub fn purchase(
     let total_price = listing
         .sale_price
         .checked_mul(u64::from(quantity))
-        .filter(|total| *total > 0 && *total <= i32::MAX as u64)
+        .filter(|total| *total > 0 && *total <= crate::gold::max_money())
         .ok_or(VendingError("invalid-total-price"))?;
     if buyer.gold < total_price {
         return Err(VendingError("vending-insufficient-gold"));
@@ -329,6 +332,7 @@ pub fn purchase(
     // before the sale, so the buyer's copy and any remainder carry it.
     catalogue.mark_source_cash_shop(&mut purchased);
     let item_name = purchased.name.clone();
+    let purchased_item_uid = purchased.item_uid;
     let unit_price = listing.sale_price;
     let mut next_buyer = buyer.clone();
     let mut next_seller = seller.clone();
@@ -352,6 +356,7 @@ pub fn purchase(
         quantity,
         unit_price,
         total_price,
+        purchased_item_uid,
     })
 }
 

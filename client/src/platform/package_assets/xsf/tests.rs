@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use super::*;
-use crate::package_assets::frames::SpriteFrameKey;
-use crate::package_assets::{MemoryPackage, PackageRequest};
+use crate::package_assets::frames::{DecodedSheet, SpriteFrameKey};
+use crate::package_assets::{AssetReference, MemoryPackage, PackageRead, PackageRequest};
 
 const PALETTE: [u8; 12] = [0, 0, 0, 250, 10, 20, 30, 240, 50, 90, 80, 70];
 const TRNS: [u8; 3] = [0, 255, 128];
@@ -246,6 +246,38 @@ fn missing_cell_fails_the_render_so_the_reader_takes_the_png_path() {
 
     // Assert
     assert!(result.is_err());
+}
+
+/// A rider whose weapon glows: the sheet of the glow is not converted.
+#[test]
+fn a_whole_sheet_beside_converted_ones_is_cropped_and_asks_for_no_cells() {
+    // Arrange
+    const GLOW: &str = "player/warrior-male/ride-run-weapon-effect-1.png";
+    let (index_bytes, _) = converted();
+    let index = Arc::new(SheetIndex::parse(&index_bytes).unwrap());
+    let pixels: Vec<u8> = (0..4 * 3 * 4).collect();
+    let glow = Arc::new(DecodedSheet::from_rgba(4, 3, pixels).unwrap());
+    let mut probe = CellProbe::default();
+    probe.insert_sheet(SHEET.into(), Arc::clone(&index));
+    probe.insert_whole(GLOW.into(), Arc::clone(&glow));
+    let mut package = CellPackage::default();
+    package.insert_sheet(SHEET.into(), index);
+    package.insert_whole(GLOW.into(), glow);
+    let sheet = AssetReference::Static("/static/player/warrior-male/ride-run-weapon-effect-1.png");
+    let crop = |package: &dyn PackageRead| {
+        assert!(package.decoded_cell(sheet, 1, 1, 2, 1).is_none());
+        package.decoded_sheet(sheet).unwrap().crop(1, 1, 2, 1).unwrap()
+    };
+
+    // Act
+    let _ = probe.decoded_cell(AssetReference::Static("/static/enemies/sheets/abc1.png"), 5, 4, 5, 4);
+    let probed = crop(&probe);
+    let cropped = crop(&package);
+
+    // Assert
+    assert_eq!(probed, cropped);
+    assert_eq!(cropped.into_raw(), (20..28).collect::<Vec<u8>>());
+    assert_eq!(probe.into_cells(), Some(vec![(SHEET.to_owned(), 1, 1)]));
 }
 
 #[test]

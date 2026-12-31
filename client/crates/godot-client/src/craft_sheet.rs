@@ -3,7 +3,6 @@
 //! desktop. Leaving the sheet also empties the box, because the phone shows
 //! the box nowhere else and worn gear left there would look lost.
 
-use xlqy_core::auto_enhance::AutoEnhanceUiEvent;
 use xlqy_core::craft_box::{craft_running, CraftBoxUiEvent};
 
 use crate::ui::{Modal, ModalOwner, UiEvent, UiModel, WindowId, WorldSnapshot};
@@ -56,9 +55,6 @@ impl CraftSheet {
                 next_try_ms: now_ms + wait,
                 tries: 0,
             });
-            if world.auto_enhance.run.is_some() {
-                events.push(UiEvent::AutoEnhance(AutoEnhanceUiEvent::Stop));
-            }
         }
         let Some(leaving) = self.leaving.as_mut() else {
             return events;

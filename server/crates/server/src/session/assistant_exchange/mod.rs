@@ -6,7 +6,11 @@
 use crate::session::Outgoing;
 pub(crate) use crate::world::assistant_exchange::Runtime;
 use crate::{
-    assistant::{self, NavigationExecution},
+    assistant::{
+        self,
+        walks::{PlannedWalk, WalkFor},
+        NavigationExecution,
+    },
     session::assistant_cast::{CommandPort, SessionPort},
     session::assistant_motion,
     world::World,
@@ -242,7 +246,7 @@ pub(super) fn before_navigation_callback_in(
     route.desired_distance = None;
     route.pending_destination =
         (selected.destination != route.route_destination).then_some(selected.destination);
-    assistant_motion::reaffirm_existing_run(
+    let affirmed = assistant_motion::reaffirm_existing_run(
         player,
         &mut *world,
         exchange.run_id,
@@ -250,16 +254,13 @@ pub(super) fn before_navigation_callback_in(
         exchange.pending_navigation_id.expect("retained route ID"),
         selected.destination,
         now_ms,
-    )
+    );
+    world.ask_next_walk(player);
+    affirmed
 }
 
 fn system_text(text: &str) -> S2cMsg {
-    S2cMsg::Chat {
-        channel: xlqy3_shared::chat_channel::SYSTEM,
-        from: String::new(),
-        to: String::new(),
-        text: text.to_string(),
-    }
+    xlqy3_shared::chat_channel::assistant_line(text)
 }
 
 /// Run one source MainLoop exchange callback.  `Some(script)` means the caller
@@ -303,13 +304,21 @@ pub(super) async fn tick(
             ))));
         return Ok(None);
     }
-    if !has_source_item(port.player, selected.item_name) {
+    let done = match selection.0 {
+        _ if !has_source_item(port.player, selected.item_name) => {
+            Some(selected.exhausted_text.to_string())
+        }
+        AssistantExchangeKind::DemonSoul => {
+            crate::task_ir::soul_exp::day_is_used_up(port.player)
+        }
+        _ => None,
+    };
+    if let Some(done) = done {
         let state = finish(&mut *port.world.lease().await, port.player, now_ms);
         if let Some(state) = state {
             port.response.push(Outgoing::Message(state));
         }
-        port.response
-            .push(Outgoing::Message(system_text(selected.exhausted_text)));
+        port.response.push(Outgoing::Message(system_text(&done)));
         return Ok(None);
     }
     if port
@@ -330,43 +339,69 @@ pub(super) async fn tick(
         );
         return Ok(Some(selected.script_id));
     }
-    if selection.3.is_some() {
+    let walk = WalkFor::Exchange {
+        run_id: selection.1,
+        revision: selection.2,
+    };
+    if selection.3.is_some() || port.world.open().plans_walk(&port.player.name, &walk) {
         return Ok(None);
     }
     // Source AutoMove: AutoMount before DoRun.
     mount::auto_mount(port).await?;
 
-    let planned = {
+    // Step one: ask a worker for the route.
+    let planned = port
+        .world
+        .lease()
+        .await
+        .plan_walk(port.player, walk, selected.destination);
+    if let Some(planned) = planned {
+        set_out(port, (selection.1, selection.2), planned, now_ms).await?;
+    }
+    Ok(None)
+}
+
+/// Step two: the route is planned, or could not be.
+pub(super) async fn set_out(
+    port: &mut SessionPort<'_>,
+    owner: (u64, u64),
+    planned: PlannedWalk,
+    now_ms: u64,
+) -> anyhow::Result<()> {
+    let destination = planned.question.to;
+    let still_wanted = port
+        .world
+        .open()
+        .assistant_exchanges
+        .get(&port.player.name)
+        .is_some_and(|runtime| {
+            (runtime.run_id, runtime.revision) == owner
+                && runtime.pending_navigation_id.is_none()
+                && spec(runtime.kind).destination == destination
+        });
+    if !still_wanted || port.player.dead || !assistant_motion::starts_here(port, &planned) {
+        return Ok(());
+    }
+    // Without an answer the next callback asks again.
+    let Ok(path) = planned.answer else {
+        return Ok(());
+    };
+    let Some(path) = path else {
+        // Assistant.cpp::AutoSwapItem still returns false after AutoMove;
+        // KmNpc::DoRun may fail FindPath without stopping emSwapItem. The
+        // next admitted MainLoop callback repeats this movement attempt.
+        tracing::debug!(
+            player = %port.player.name,
+            ?destination,
+            "assistant exchange path unavailable; retrying on next source callback"
+        );
+        // AutoMove: DoRun did not start, so GetDownMount.
+        mount::get_down_mount(port).await?;
+        return Ok(());
+    };
+    let (execution, plan) = {
         let mut world = port.world.lease().await;
-        let path = world
-            .data
-            .passability
-            .find_source_path(
-                &port.player.map,
-                port.player.x,
-                port.player.y,
-                selected.destination.0,
-                selected.destination.1,
-                port.player.is_mounted(),
-            )
-            .filter(|path| !path.waypoints.is_empty());
-        let Some(path) = path else {
-            // Assistant.cpp::AutoSwapItem still returns false after AutoMove;
-            // KmNpc::DoRun may fail FindPath without stopping emSwapItem. The
-            // next admitted MainLoop callback repeats this movement attempt.
-            tracing::debug!(
-                player = %port.player.name,
-                destination = ?selected.destination,
-                "assistant exchange path unavailable; retrying on next source callback"
-            );
-            drop(world);
-            // AutoMove: DoRun did not start, so GetDownMount.
-            mount::get_down_mount(port).await?;
-            return Ok(None);
-        };
-        world.next_assistant_movement_id =
-            world.next_assistant_movement_id.saturating_add(1).max(1);
-        let movement_id = world.next_assistant_movement_id;
+        let movement_id = assistant_motion::next_movement_id(&mut world);
         let runtime = world
             .assistant_exchanges
             .get_mut(&port.player.name)
@@ -383,13 +418,13 @@ pub(super) async fn tick(
             movement_id,
             reaffirm_seq: 0,
             navigation_id,
-            run_id: selection.1,
-            runtime_revision: selection.2,
+            run_id: owner.0,
+            runtime_revision: owner.1,
             map_id: port.player.map.clone(),
             target_entity_id: String::new(),
-            route_destination: selected.destination,
+            route_destination: destination,
             pending_destination: None,
-            fixed_destination: Some(selected.destination),
+            fixed_destination: Some(destination),
             desired_range_x: 199,
             desired_range_y: 99,
             desired_distance: None,
@@ -399,6 +434,7 @@ pub(super) async fn tick(
             last_advanced_at_ms: now_ms,
             speed,
             presentation_replan: None,
+            next_route: None,
         };
         let plan = S2cMsg::ActorMotionPlan {
             plan: xlqy3_shared::models::ActorMotionPlan {
@@ -419,21 +455,18 @@ pub(super) async fn tick(
                 direction,
                 mounted: port.player.is_mounted(),
                 source: xlqy3_shared::models::MotionPlanSource::Assistant,
-                run_id: selection.1,
-                assistant_runtime_revision: selection.2,
+                run_id: owner.0,
+                assistant_runtime_revision: owner.1,
                 requested_destination: Some(xlqy3_shared::models::MovePoint {
-                    x: selected.destination.0,
-                    y: selected.destination.1,
+                    x: destination.0,
+                    y: destination.1,
                 }),
             },
         };
-        Some((execution, plan))
-    };
-    let Some((execution, plan)) = planned else {
-        return Ok(None);
+        (execution, plan)
     };
     let Some(&(dest_x, dest_y)) = execution.waypoints.last() else {
-        return Ok(None);
+        return Ok(());
     };
     CommandPort::execute(
         port,
@@ -472,7 +505,7 @@ pub(super) async fn tick(
         // GetDownMount.
         mount::get_down_mount(port).await?;
     }
-    Ok(None)
+    Ok(())
 }
 
 #[cfg(test)]
@@ -735,6 +768,7 @@ mod tests {
                 phase: xlqy3_shared::models::AssistantRuntimePhase::Idle,
                 ..
             } | S2cMsg::Chat { .. }
+                | S2cMsg::SystemLine { .. }
                 | S2cMsg::ActorMotionPlan { .. }
         )));
 
@@ -902,6 +936,7 @@ mod tests {
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
+                next_route: None,
             },
         );
         let world = crate::world::share(world);
@@ -985,6 +1020,7 @@ mod tests {
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
+                next_route: None,
             },
         );
         let world = crate::world::share(world);
@@ -1080,6 +1116,7 @@ mod tests {
                 last_advanced_at_ms: 1_000_000,
                 speed: crate::movement::authoritative_speed(&player).into(),
                 presentation_replan: None,
+                next_route: None,
             },
         );
         let world = crate::world::share(world);
@@ -1184,7 +1221,7 @@ mod tests {
         )));
         assert!(!response.iter().any(|message| matches!(
             message,
-            S2cMsg::Chat { text, .. } if text.contains("人物死亡")
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("人物死亡")
         )));
     }
 
@@ -1553,8 +1590,15 @@ mod tests {
         // granted, and the committed online projection matches the actor.
         assert!(!has_source_item(&player, selected.item_name));
         assert_eq!(player.effects.item_use_cooldown, expected_cooldown);
+        // Every 魔魄 also pays a fixed experience (`soul_exp`).
+        let fixed_exp = match kind {
+            AssistantExchangeKind::DemonSoul => {
+                crate::v3_config::current().economy.soul_exchange.exp
+            }
+            _ => 0,
+        };
         let changed_reward_families = [
-            ("exp", player.exp > 0),
+            ("exp", player.exp > fixed_exp),
             ("numen", player.numen > 0),
             ("gold", player.gold > 0),
             ("fame", player.fame > 0),
@@ -1623,7 +1667,7 @@ mod tests {
         .await;
         assert!(!early.iter().any(|message| matches!(
             message,
-            S2cMsg::Chat { text, .. } if text == selected.exhausted_text
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == selected.exhausted_text
         )));
         assert!(world
             .lease()
@@ -1641,7 +1685,7 @@ mod tests {
         .await;
         assert!(messages.iter().any(|message| matches!(
             message,
-            S2cMsg::Chat { text, .. } if text == selected.exhausted_text
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == selected.exhausted_text
         )));
         assert!(messages.iter().any(|message| matches!(
             message,
@@ -1774,6 +1818,58 @@ mod tests {
             Some(&SOURCE_EXCHANGE_FIREWORKS),
         )
         .await;
+    }
+
+    #[tokio::test]
+    async fn the_exchange_stops_once_when_the_souls_of_the_day_are_used_up() {
+        // Arrange
+        let runtime = production_world();
+        let selected = spec(AssistantExchangeKind::DemonSoul);
+        let mut player = PlayerState {
+            name: "魔魄今日用完".into(),
+            map: "杭州城".into(),
+            x: selected.destination.0,
+            y: selected.destination.1,
+            level: 80,
+            asc_class: xlqy3_shared::models::AscClass::Third,
+            ..PlayerState::default()
+        };
+        player.inventory.bag[0] = runtime.data.items.new_slot("魔魄", 5).ok();
+        player.inventory.normalize_source_item_order();
+        let limit = crate::v3_config::current().economy.soul_exchange.daily_count;
+        crate::task_state::set_source_value(&mut player, "Day", "魔魄经验", limit).unwrap();
+        let world = crate::world::share(runtime);
+        crate::session::register_online_player(&world, "souls-used-up", &player)
+            .await
+            .unwrap();
+        command(&player, &world, AssistantExchangeKind::DemonSoul, true, 1_000_000).await;
+        let mut visibility =
+            SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
+        let mut revision = 0;
+
+        // Act
+        let mut told = 0;
+        for advance_ms in [0, 1_000, 1_000, 1_000] {
+            let messages = tick_session(
+                "souls-used-up",
+                &mut revision,
+                &mut player,
+                &world,
+                &mut visibility,
+                advance_ms,
+            )
+            .await;
+            told += (messages.iter())
+                .filter(|message| {
+                    matches!(message, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("请明日再来"))
+                })
+                .count();
+        }
+
+        // Assert
+        assert_eq!(told, 1);
+        assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 5);
+        assert!(world.lease().await.assistant_exchanges.is_empty());
     }
 
     #[tokio::test]

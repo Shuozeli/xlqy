@@ -2,6 +2,12 @@
 use super::{p, s};
 use xlqy_core::world::ItemInstance;
 
+/// Equipment, mounts and pets can be worn; the kinds after them (gems first)
+/// cannot.
+fn is_wearable(kind: p::ItemKind) -> bool {
+    kind <= p::ItemKind::ItemPet
+}
+
 pub(super) fn item_instance_from_slot(i: usize, it: p::ItemSlot) -> Option<ItemInstance> {
     let name = s(it.name());
     if name.is_empty() {
@@ -16,7 +22,6 @@ pub(super) fn item_instance_from_slot(i: usize, it: p::ItemSlot) -> Option<ItemI
         wear_max: it.wear_max() as i64,
         bound: it.bound(),
         quality: it.quality() as i64,
-        unidentified: !it.identified(),
         item_class: it.item_class() as i64,
         wu_xing: it.wu_xing().0.saturating_sub(1),
         appearance_flags: it.appearance_flags(),
@@ -27,7 +32,7 @@ pub(super) fn item_instance_from_slot(i: usize, it: p::ItemSlot) -> Option<ItemI
         pet_life: it.pet_life() as i64,
         pet_faith: it.pet_faith() as i64,
         sale_price: it.sale_price() as i64,
-        equippable: it.kind().0 <= 9,
+        equippable: is_wearable(it.kind()),
         equip_slot: it.kind().0 as i64,
         // KmEquip::UseItem acts on food, pet food and task/object items;
         // 符纸-kind (13) items are never used from the bag (ITEM-02).
@@ -40,6 +45,12 @@ pub(super) fn item_instance_from_slot(i: usize, it: p::ItemSlot) -> Option<ItemI
         pet_spring_interval_secs: i64::from(it.pet_spring_interval_secs()),
         pet_aptitude: i64::from(it.pet_aptitude()),
         mount_tier: i64::from(it.mount_tier()),
+        v3_innate_affixes: it
+            .v3_innate_affixes()
+            .map(|v| v.iter().map(str::to_owned).collect())
+            .unwrap_or_default(),
+        v3_enchant_label: s(it.v3_enchant_label()),
+        v3_enchant_remaining_secs: it.v3_enchant_remaining_secs(),
         ..Default::default()
     })
 }
@@ -56,7 +67,6 @@ pub(super) fn item(it: p::SnapItem) -> ItemInstance {
         wear_max: it.wear_max() as i64,
         bound: it.bound(),
         quality: it.quality() as i64,
-        unidentified: !it.identified(),
         item_class: it.item_class() as i64,
         wu_xing: it.wu_xing().0.saturating_sub(1),
         appearance_flags: it.appearance_flags(),
@@ -78,5 +88,16 @@ pub(super) fn item(it: p::SnapItem) -> ItemInstance {
         pet_spring_interval_secs: i64::from(it.pet_spring_interval_secs()),
         pet_aptitude: i64::from(it.pet_aptitude()),
         mount_tier: i64::from(it.mount_tier()),
+        v3_innate_affixes: it
+            .v3_innate_affixes()
+            .map(|v| v.iter().map(str::to_owned).collect())
+            .unwrap_or_default(),
+        v3_enchant_label: s(it.v3_enchant_label()),
+        v3_enchant_remaining_secs: it.v3_enchant_remaining_secs(),
     }
+}
+
+/// What a chat line shows.
+pub(crate) fn shown_item(line: p::S2cChat<'_>) -> Option<ItemInstance> {
+    item_instance_from_slot(0, line.shown()?)
 }

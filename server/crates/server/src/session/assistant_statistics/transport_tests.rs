@@ -54,6 +54,7 @@ fn fixture(dead: bool) -> (PlayerState, SharedWorld, NavigationExecution) {
         last_advanced_at_ms: 500,
         speed: 10,
         presentation_replan: None,
+        next_route: None,
     };
     let mut world = World::new(
         Default::default(),

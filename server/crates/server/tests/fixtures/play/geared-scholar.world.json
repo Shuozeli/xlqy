@@ -1,0 +1,405 @@
+{
+ "format": "xlqy-test-world",
+ "id": "play/geared-scholar",
+ "random_seed": 1,
+ "clock": {
+  "kind": "system"
+ },
+ "accounts": [
+  {
+   "id": "play",
+   "password": {
+    "kind": "test-default"
+   },
+   "characters": [
+    {
+     "id": "hero",
+     "name": "苏念云",
+     "archetype": "fresh-character",
+     "profession": "scholar",
+     "gender": "female",
+     "level": 120,
+     "experience": 0,
+     "ascension": 4,
+     "ascension_path": "immortal",
+     "numen": 9000000,
+     "attributes": {
+      "strength": 400,
+      "celerity": 400,
+      "body": 2500,
+      "soul": 400,
+      "base_points": 50
+     },
+     "currencies": {
+      "gold": 500000000
+     },
+     "location": {
+      "map": "五行山山洞一",
+      "x": 9568,
+      "y": 3024
+     },
+     "equipment": [
+      {
+       "slot": "head",
+       "item": "凌波神冠",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "accessory",
+       "item": "绯红项链",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "ring-left",
+       "item": "血魔戒",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "ring-right",
+       "item": "血魔戒",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "wrist",
+       "item": "千网手镯",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "body",
+       "item": "瑶池仙姬裙",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "feet",
+       "item": "凤鸾舞风靴",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "weapon",
+       "item": "幻冥魔羽杖",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "mount",
+       "item": "九天玄凰"
+      },
+      {
+       "slot": "pet",
+       "item": "仙灵兽",
+       "pet_name": "仙灵兽",
+       "pet_level": 120,
+       "pet_faith": 220,
+       "pet_full_life": true,
+       "enchant": 5
+      }
+     ],
+     "bag": [
+      {
+       "item": "七彩金丹",
+       "quantity": 40,
+       "slot": 0
+      },
+      {
+       "item": "四相酒",
+       "quantity": 40,
+       "slot": 1
+      },
+      {
+       "item": "豹肉烧烤",
+       "quantity": 40,
+       "slot": 2
+      }
+     ],
+     "skills": [
+      {
+       "skill": "儒家/冰系/001",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/002",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/003",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/004",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/005",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/006",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/007",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/008",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/009",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/010",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/011",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/012",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/013",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/014",
+       "level": 10
+      },
+      {
+       "skill": "儒家/冰系/015",
+       "level": 7
+      },
+      {
+       "skill": "儒家/冰系/016",
+       "level": 7
+      },
+      {
+       "skill": "儒家/冰系/017",
+       "level": 7
+      },
+      {
+       "skill": "儒家/火系/001",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/002",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/003",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/004",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/005",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/006",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/007",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/008",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/009",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/010",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/011",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/012",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/013",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/014",
+       "level": 10
+      },
+      {
+       "skill": "儒家/火系/015",
+       "level": 7
+      },
+      {
+       "skill": "儒家/火系/016",
+       "level": 7
+      },
+      {
+       "skill": "儒家/火系/017",
+       "level": 7
+      },
+      {
+       "skill": "儒家/电系/001",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/002",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/003",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/004",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/005",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/006",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/007",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/008",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/009",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/010",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/011",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/012",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/013",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/014",
+       "level": 10
+      },
+      {
+       "skill": "儒家/电系/015",
+       "level": 7
+      },
+      {
+       "skill": "儒家/电系/016",
+       "level": 7
+      },
+      {
+       "skill": "儒家/电系/017",
+       "level": 7
+      },
+      {
+       "skill": "生活/剥取",
+       "level": 5
+      },
+      {
+       "skill": "生活/采集",
+       "level": 5
+      },
+      {
+       "skill": "生活/挖矿",
+       "level": 5
+      },
+      {
+       "skill": "生活/捕捉",
+       "level": 1
+      }
+     ],
+     "quick_skills": [
+      {
+       "slot": 0,
+       "skill": "儒家/火系/011"
+      },
+      {
+       "slot": 1,
+       "skill": "儒家/火系/010"
+      },
+      {
+       "slot": 2,
+       "skill": "儒家/火系/002"
+      },
+      {
+       "slot": 3,
+       "skill": "儒家/火系/013"
+      },
+      {
+       "slot": 4,
+       "skill": "儒家/冰系/006"
+      },
+      {
+       "slot": 5,
+       "skill": "儒家/冰系/013"
+      },
+      {
+       "slot": 6,
+       "skill": "儒家/火系/007"
+      },
+      {
+       "slot": 7,
+       "skill": "儒家/火系/004"
+      },
+      {
+       "slot": 8,
+       "skill": "儒家/火系/009"
+      },
+      {
+       "slot": 9,
+       "skill": "生活/捕捉"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

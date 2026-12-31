@@ -46,10 +46,6 @@ use crate::ItemTooltip;
 pub fn hint_lines(tooltip: &ItemTooltip) -> Vec<HintLine> {
     let kind = head::kind_index(tooltip.kind);
     let mut lines = head::lines(tooltip, kind);
-    if tooltip.unidentified {
-        lines.push(HintLine::new(crate::tr!("物品未鉴定"), HintTone::Red));
-        return wrap::fit(lines);
-    }
     body::identity_lines(tooltip, kind, &mut lines);
     if kind == head::FOOD && tooltip.duration_seconds > 0 {
         lines.extend(food::lines(tooltip));

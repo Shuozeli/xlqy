@@ -302,7 +302,8 @@ fn achievement_claim_grants_rewards_and_title_once() {
     // Assert
     assert!(first.unwrap().contains("登塔三十层"));
     assert_eq!(again, Err(WelfareResult::AlreadyClaimed));
-    assert_eq!(bag_count(&player, "70级神器碎片"), 2);
+    assert_eq!(bag_count(&player, "强化保护"), 2);
+    assert_eq!(bag_count(&player, "70级神器碎片"), 0);
     assert!(player
         .welfare
         .pending_grants
@@ -366,30 +367,6 @@ fn maze_completion_counts_once_a_day() {
     // Assert
     assert!(first && !second);
     assert_eq!(player.goals.maze_clears, 1);
-}
-
-#[test]
-fn gold_refine_line_counts_on_worn_items() {
-    // Arrange
-    use xlqy3_shared::equipment_progression::{RefineLine, RefineStat, RefineTier};
-    let mut player = character();
-    let mut item = ItemSlot {
-        name: "测试武器".into(),
-        kind: 1,
-        ..ItemSlot::default()
-    };
-    item.refine_lines.push(RefineLine {
-        stat: RefineStat::ALL[0],
-        tier: RefineTier::Gold,
-        value: 1,
-    });
-    wear(&mut player, 1, item);
-
-    // Act
-    let value = progress(&player, items(), ConditionKind::RefineGoldLine);
-
-    // Assert
-    assert_eq!(value, 1);
 }
 
 #[test]

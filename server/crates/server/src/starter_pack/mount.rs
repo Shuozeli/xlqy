@@ -1,6 +1,10 @@
-//! The starter pack's maxed 神器 sect mount (user decision 2026-11-22).
+//! The starter pack's sect mount: a bound level-50 宝器 with every 附加属性
+//! (owner decision 2026-12-26, [`MountRules::new_starter`]).
 //!
-//! The pack's sect mount is the level-60 base model of the sect's 坐骑升级
+//! The rest is the maxed 神器 mount of the 2.0 pack (user decision
+//! 2026-11-22), which the backfill still gives.
+//!
+//! That mount is the level-60 base model of the sect's 坐骑升级
 //! line (灵风 / 金华 / 耀仙), so a new character rides it at once, with every
 //! other value maxed (coordinator decision 2026-11-22). It is built through
 //! the helpers the 欧冶子 and 灵兽使者 windows use, so it validates and saves
@@ -33,6 +37,13 @@ use crate::{
     items::ItemCatalogue,
     pet_mount::{PetMountRules, MOUNT_KIND},
 };
+
+/// Level of the starter mount.
+const STARTER_TIER: u8 = 50;
+/// Level of a new maxed mount.
+const MAXED_TIER: u8 = 60;
+/// Source `m_Class` of a 宝器.
+const TREASURE_CLASS: i32 = 2;
 
 /// The three 洗练 lines of the maxed mount, in slot order.
 ///
@@ -76,7 +87,7 @@ impl<'a> MountRules<'a> {
         })
     }
 
-    /// The declared 坐骑升级 line of `profession` (60 → 90).
+    /// The declared 坐骑升级 line of `profession` (50 → 90).
     pub(crate) fn sect_line(&self, profession: Profession) -> Result<&'a EquipmentLine> {
         let source = crate::inventory::source_profession(profession);
         ensure!(
@@ -130,12 +141,49 @@ impl<'a> MountRules<'a> {
             .collect()
     }
 
+    /// The model of `profession`'s line at `tier`.
+    pub(crate) fn sect_mount_name(&self, profession: Profession, tier: u8) -> Result<&'a str> {
+        let line = self.sect_line(profession)?;
+        line.members
+            .iter()
+            .find(|member| member.tier == tier)
+            .map(|member| member.name.as_str())
+            .with_context(|| format!("mount line {} has no level {tier}", line.id))
+    }
+
+    /// The starter mount: a bound level-50 宝器 whose every 附加属性 is on. Its
+    /// 坐骑阶, stars, gems and level are left to the player.
+    pub(crate) fn new_starter(&self, profession: Profession) -> Result<ItemSlot> {
+        let name = self.sect_mount_name(profession, STARTER_TIER)?;
+        let mut mount = self.items.new_task_reward_slot(
+            name,
+            TREASURE_CLASS,
+            TOP_QUALITY,
+            ALL_ROLL_BITS,
+            true,
+            0,
+        )?;
+        mount.wear = mount.wear_max;
+        xlqy3_shared::pet_mount::validate_item(&mount).map_err(anyhow::Error::msg)?;
+        self.items
+            .validate_slot(&mount)
+            .context("starter mount rejected by the item catalogue")?;
+        Ok(mount)
+    }
+
+    /// Whether `item` is the starter mount or what it was upgraded to: on
+    /// `profession`'s line, at least a 宝器, every 附加属性 on.
+    pub(crate) fn is_starter_or_better(&self, item: &ItemSlot, profession: Profession) -> bool {
+        self.is_sect_mount(item, profession)
+            && item.item_class >= TREASURE_CLASS
+            && item.appearance_flags & ALL_ROLL_BITS == ALL_ROLL_BITS
+    }
+
     /// A new bound maxed mount: the level-60 base model of `profession`'s line.
     pub(crate) fn new_maxed(&self, profession: Profession) -> Result<ItemSlot> {
-        let line = self.sect_line(profession)?;
-        let first = line.members.first().context("empty mount line")?;
+        let name = self.sect_mount_name(profession, MAXED_TIER)?;
         let item = self.items.new_task_reward_slot(
-            &first.name,
+            name,
             IMMORTAL_CLASS,
             TOP_QUALITY,
             0,
@@ -178,7 +226,7 @@ impl<'a> MountRules<'a> {
     }
 
     /// Whether `item` already is a maxed mount of `profession`'s line, at any
-    /// level (60, 70, 80 or 90).
+    /// level (50 to 90).
     pub(crate) fn is_maxed(&self, item: &ItemSlot, profession: Profession) -> bool {
         let Ok(line) = self.sect_line(profession) else {
             return false;

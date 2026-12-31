@@ -1,0 +1,17 @@
+{
+  "question": "120级、一身+16神器的角色在华中打一小时，到得了设计假设的每小时 333 只吗？",
+  "worlds": [
+    "geared-taoist",
+    "geared-scholar",
+    "geared-buddhist"
+  ],
+  "maps": [
+    "桐柏山",
+    "巫山",
+    "洞庭湖",
+    "武当山",
+    "衡山"
+  ],
+  "minutes": 60,
+  "runs": 3
+}

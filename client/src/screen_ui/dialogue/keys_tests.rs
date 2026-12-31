@@ -151,6 +151,6 @@ fn only_source_kmdialog_nodes_claim_paging_keys() {
 
     // Act + Assert
     for (kind, claims) in kinds {
-        assert_eq!(pages_with_keyboard(kind), claims);
+        assert_eq!(kind.pages_with_keyboard(), claims);
     }
 }

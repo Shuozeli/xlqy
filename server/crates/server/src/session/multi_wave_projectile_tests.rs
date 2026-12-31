@@ -24,11 +24,11 @@ use xlqy3_shared::models::{
     SkillPresentationKind,
 };
 
-const MAP: &str = "multi-wave-trial";
+pub(super) const MAP: &str = "multi-wave-trial";
 const CASTER: &str = "multi-wave-caster";
 const ALLY: &str = "multi-wave-ally";
-const CASTER_X: u16 = 1024;
-const CASTER_Y: u16 = 512;
+pub(super) const CASTER_X: u16 = 1024;
+pub(super) const CASTER_Y: u16 = 512;
 const LIFE: i32 = 5000;
 /// The victim, 96 px east of the caster.
 const VICTIM_X: u16 = CASTER_X + 96;
@@ -47,9 +47,9 @@ fn decode_frames(bytes: &crate::session::Out) -> Vec<S2cMsg> {
     crate::session::outgoing::game_messages(bytes)
 }
 
-struct Fixture {
-    player: PlayerState,
-    world: SharedWorld,
+pub(super) struct Fixture {
+    pub(super) player: PlayerState,
+    pub(super) world: SharedWorld,
 }
 
 fn caster(name: &str, x: u16, y: u16, profession: Profession) -> PlayerState {
@@ -72,7 +72,7 @@ fn caster(name: &str, x: u16, y: u16, profession: Profession) -> PlayerState {
     }
 }
 
-fn fixture(skill_id: &str, profession: Profession) -> Fixture {
+pub(super) fn fixture(skill_id: &str, profession: Profession) -> Fixture {
     let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let skills = crate::skills::SkillCatalogue::load_required(&data).unwrap();
     let template = skills.get_by_id(skill_id).unwrap().clone();
@@ -156,7 +156,7 @@ async fn add_npc(
 }
 
 /// A monster with `hp` left; 1 dies to the first object.
-async fn add_monster(f: &Fixture, name: &str, x: u16, y: u16, hp: i32) -> String {
+pub(super) async fn add_monster(f: &Fixture, name: &str, x: u16, y: u16, hp: i32) -> String {
     add_npc(
         f,
         name,

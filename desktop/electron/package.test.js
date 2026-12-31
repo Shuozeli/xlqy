@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { test } = require("node:test");
-const { validateClientDist } = require("./package");
+const { appIcon, validateClientDist } = require("./package");
 
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "xlqy-pkg-test-"));
@@ -43,5 +43,23 @@ test("validateClientDist rejects a directory without .wasm or index.html", () =>
     assert.throws(() => validateClientDist(dir), /has no \.wasm/);
     fs.writeFileSync(path.join(dir, "xlqy-bevy-abc_bg.wasm"), "wasm");
     assert.throws(() => validateClientDist(dir), /has no index\.html/);
+  });
+});
+
+test("appIcon finds the icon of each platform", () => {
+  withTempDir((repo) => {
+    for (const [platform, file] of [["win32", "windows/icon.ico"], ["darwin", "macos/icon.icns"]]) {
+      const icon = path.join(repo, "app-icon", "out", file);
+      fs.mkdirSync(path.dirname(icon), { recursive: true });
+      fs.writeFileSync(icon, "icon");
+      assert.equal(appIcon({ repo, platform, required: true }), icon);
+    }
+  });
+});
+
+test("a release package stops without the app icon, a developer's goes on", () => {
+  withTempDir((repo) => {
+    assert.throws(() => appIcon({ repo, platform: "win32", required: true }), /no app icon/);
+    assert.equal(appIcon({ repo, platform: "win32", required: false }), undefined);
   });
 });

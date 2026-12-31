@@ -35,11 +35,12 @@ use xlqy3_shared::player_log::PlayerLogEntry;
 use crate::{
     inventory::{add_to_bag, is_expired, InventoryError},
     items::ItemCatalogue,
+    world::{open_requests::RequestKind, World},
 };
 
 pub const SOURCE_TRADE_SLOTS: usize = 24;
 pub const SOURCE_TRADE_MIN_LEVEL: u8 = 20;
-pub const SOURCE_TRADE_GOLD_MAX: u64 = 99_999_999;
+pub const SOURCE_TRADE_GOLD_MAX: u64 = crate::gold::SOURCE_MAX_GOLD;
 /// `RecvTradeOk` refuses either side whose PK value (`m_Honor`) exceeds 20.
 pub const SOURCE_TRADE_HONOR_LIMIT: i32 = 20;
 
@@ -92,16 +93,54 @@ pub fn terminal_message(partner_name: &str, completed: bool, reason: &str) -> S2
     }
 }
 
-pub fn cancel_for(world: &mut crate::world::World, name: &str, reason: &str) {
-    let outcome = world.direct_trades.cancel_for(&name.to_string());
-    for (target, requester) in outcome.cancelled_invites {
-        for (viewer, partner) in [(&target, &requester), (&requester, &target)] {
-            world
-                .mailboxes
-                .messages
-                .post(viewer, terminal_message(partner, false, reason));
+/// Tells `viewer` that nothing comes of the request between them and
+/// `partner`. Older clients empty their one place for a request on every such
+/// message, so what still waits for `viewer` is shown again.
+pub(crate) fn end_request(world: &World, viewer: &str, partner: &str, reason: &str) {
+    world
+        .mailboxes
+        .messages
+        .post(viewer, terminal_message(partner, false, reason));
+    world.show_next_request(RequestKind::Trade, viewer);
+}
+
+/// Opens the trade that `requester` asked `target` for. Nobody trades with
+/// two players at a time, so every other request from or to the two ends.
+pub(crate) fn open(
+    world: &mut World,
+    target: &str,
+    requester: &str,
+) -> Result<DirectTradeId, &'static str> {
+    if !world.pending_trade_requests.close(target, requester) {
+        return Err("trade-invitation-missing");
+    }
+    let (target, requester) = (target.to_string(), requester.to_string());
+    world
+        .direct_trades
+        .invite(requester.clone(), target.clone())
+        .map_err(|_| "trade-player-busy")?;
+    let id = world
+        .direct_trades
+        .accept_invite(&target, &requester)
+        .map_err(|_| "trade-player-busy")?;
+    for name in [&target, &requester] {
+        for (receiver, sender) in world.pending_trade_requests.forget(name) {
+            let other = if &receiver == name { sender } else { receiver };
+            // The two themselves see the trade window now.
+            if other != target && other != requester {
+                end_request(world, &other, name, "trade-player-busy");
+            }
         }
     }
+    Ok(id)
+}
+
+pub fn cancel_for(world: &mut World, name: &str, reason: &str) {
+    for (target, requester) in world.pending_trade_requests.forget(name) {
+        end_request(world, &target, &requester, reason);
+        end_request(world, &requester, &target, reason);
+    }
+    let outcome = world.direct_trades.cancel_for(&name.to_string());
     if let Some(session) = outcome.cancelled_session {
         for (viewer, partner) in [
             (&session.left.id, &session.right.id),
@@ -129,7 +168,7 @@ pub fn validate_offer_item(
     if item.kind == 14 {
         return Err(DirectTradeError("task-item"));
     }
-    if !definition.behavior.can_trade {
+    if !crate::quest_ring::may_change_hands(item, definition) {
         return Err(DirectTradeError("item-cannot-be-traded"));
     }
     if is_expired(item, today) {

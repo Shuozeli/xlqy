@@ -52,10 +52,10 @@ pub(super) fn draw(
                 ui.painter(),
                 rect,
                 10.0 * s,
-                IOS_BLUE_SOFT,
-                IOS_BLUE,
-                super::theme::CARD_SPECULAR,
-                0.9,
+                super::theme::IOS_ORANGE_SOFT,
+                super::theme::GLASS_EDGE,
+                super::theme::GLASS_SPECULAR,
+                1.0,
             );
         } else {
             fx::paint_ios_card(ui.painter(), rect, 10.0 * s, response.hovered());
@@ -65,7 +65,7 @@ pub(super) fn draw(
             Align2::LEFT_CENTER,
             entry.title,
             font_title.clone(),
-            if active { IOS_BLUE } else { LABEL },
+            if active { super::theme::GOLD_BRIGHT } else { LABEL },
         );
         ui.painter().text(
             frame.rect(src.0 + 10.0, src.1 + 19.0, LIST_W - 20.0, 12.0).left_center(),
@@ -145,7 +145,7 @@ fn draw_page(
             .map_or(page.len(), |offset| start + offset);
         let mut paint = Vec::new();
         for placed in &page[start..end] {
-            let color = if placed.row.heading { IOS_BLUE } else { LABEL };
+            let color = if placed.row.heading { super::theme::GOLD_TITLE } else { LABEL };
             let at = frame.rect(text_x, text_y + placed.y, 1.0, 1.0).min;
             ui.painter().galley(at, placed.row.galley.clone(), color);
             paint.push(UiPaintTrace::Text {

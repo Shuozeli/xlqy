@@ -32,6 +32,7 @@ import {
   inventoryItemObjectiveReached,
   latestTypedCombatTarget,
   mainStoryPartyCombatPolicy,
+  mountToggleRefusedForNow,
   navigationDismountBlockedReason,
   observedDismountRetreatDeadline,
   navigationRecoveryStopIsUnsafe,
@@ -1026,13 +1027,16 @@ export async function runScenario({ scenario, baseUrl, serverBase, outputRoot })
 
   const waitPageUntil = async (targetPage, description, timeoutMs, predicate) => {
     const deadline = Date.now() + timeoutMs;
+    let lastChat = null;
     while (Date.now() < deadline) {
       const render = await readRender(targetPage);
       if (await predicate(render)) return render;
+      lastChat = render.chat?.at(-1)?.text ?? null;
       await clock.advance(10);
       logicalMs += 10;
     }
-    throw new Error(`timed out waiting for ${description}`);
+    // The server's refusals are chat lines.
+    throw new Error(`timed out waiting for ${description}; last chat line: ${lastChat}`);
   };
 
   const waitPageUiStateUntil = async (targetPage, description, timeoutMs, predicate) => {
@@ -1680,10 +1684,10 @@ export async function runScenario({ scenario, baseUrl, serverBase, outputRoot })
       });
       await toggleMountThroughHud(targetPage, role);
       // The server refuses a mount while a combat 变速 effect runs
-      // (`变速时不能上下坐骑`, TIMER_SPEED_TIME). The clock is paused, so let
-      // that effect expire on the game clock and toggle again.
-      const speedRefused = (candidate) => (candidate.chat ?? []).slice(-3)
-        .some((line) => String(line?.text ?? '').includes('变速时不能上下坐骑'));
+      // (`减速时不能上坐骑`, TIMER_SPEED_TIME) and in the second after a hit
+      // knocked the rider off (`刚被打下坐骑，1 秒后才能再上`). The clock is paused, so let
+      // that time pass on the game clock and toggle again.
+      const refusedForNow = (candidate) => mountToggleRefusedForNow(candidate.chat);
       for (let attempt = 0; attempt < 30; attempt += 1) {
         const settleBy = Date.now() + 2_000;
         do {
@@ -1691,8 +1695,8 @@ export async function runScenario({ scenario, baseUrl, serverBase, outputRoot })
           current = await readRender(targetPage);
         } while (Date.now() < settleBy
           && current.character_state?.mounted !== true
-          && !speedRefused(current));
-        if (current.character_state?.mounted === true || !speedRefused(current)) break;
+          && !refusedForNow(current));
+        if (current.character_state?.mounted === true || !refusedForNow(current)) break;
         await clock.advance(1_000);
         logicalMs += 1_000;
         await toggleMountThroughHud(targetPage, role);
@@ -1768,16 +1772,14 @@ export async function runScenario({ scenario, baseUrl, serverBase, outputRoot })
       await clock.advance(10);
       logicalMs += 10;
     }
-    // A monster's 变速 effect also blocks the dismount (`变速时不能上下坐骑`,
-    // TIMER_SPEED_TIME; 白豹 and 猛鳄 runs). Retreating does not help, and
+    // A 加速 effect also blocks the dismount (`加速时不能上下坐骑`,
+    // TIMER_SPEED_TIME); a monster's 减速 no longer does. Retreating does not help, and
     // the on-foot route back can be longer than the combat budget; let the
     // effect expire on the paused game clock and toggle again, as the mount
     // path above does.
-    const dismountSpeedRefused = (candidate) => (candidate.chat ?? []).slice(-3)
-      .some((line) => String(line?.text ?? '').includes('变速时不能上下坐骑'));
     for (let attempt = 0;
       attempt < 30 && !dismountBlocked
-        && current.character_state?.mounted === true && dismountSpeedRefused(current);
+        && current.character_state?.mounted === true && mountToggleRefusedForNow(current.chat);
       attempt += 1) {
       await clock.advance(1_000);
       logicalMs += 1_000;

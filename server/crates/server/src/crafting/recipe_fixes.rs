@@ -3,7 +3,8 @@
 //! `data/items/crafting.json` stays a faithful projection of the selected
 //! `Usr/GameServer/Item/*.txt` files. `data/items/recipe_fixes.json` names
 //! each broken recipe, pins the defect it observed in that projection and
-//! declares the replacement. Every fix is validated fail-closed: the target
+//! declares the replacement. A recipe may also be complete but ask for a
+//! material that nothing gives. Every fix is validated fail-closed: the target
 //! must exist and still be broken exactly as declared, and every replacement
 //! item must resolve in the item catalogue.
 use std::collections::{HashMap, HashSet};
@@ -41,6 +42,8 @@ enum Defect {
     DuplicateMaterialKey,
     /// The output name is not in the item catalogue.
     MissingOutput,
+    /// The recipe is complete, but nothing in the game gives one material.
+    UnobtainableMaterial,
 }
 
 #[derive(Debug, Deserialize)]
@@ -127,8 +130,13 @@ fn fixed_recipe(
         fix.source_line
     );
     ensure!(
-        !recipe.available,
-        "recipe {name} is already available; drop its fix"
+        recipe.available == (fix.defect == Defect::UnobtainableMaterial),
+        "recipe {name} is {}",
+        if recipe.available {
+            "already available; drop its fix"
+        } else {
+            "incomplete, which its fix does not say"
+        }
     );
     let observed: Vec<&str> = recipe
         .ingredients
@@ -146,6 +154,19 @@ fn fixed_recipe(
         }
         Defect::MissingOutput => {
             !recipe.output.item.available && recipe.ingredients.iter().all(|row| row.item.available)
+        }
+        // Another material in the same place, everything else as it was.
+        Defect::UnobtainableMaterial => {
+            recipe.ingredients.len() == fix.ingredients.len()
+                && recipe
+                    .ingredients
+                    .iter()
+                    .zip(&fix.ingredients)
+                    .all(|(source, fixed)| source.quantity == fixed.quantity)
+                && fix
+                    .ingredients
+                    .iter()
+                    .any(|row| !observed.contains(&row.item.as_str()))
         }
     };
     ensure!(

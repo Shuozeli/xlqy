@@ -51,9 +51,8 @@ fn channels_with_message_then_gold() -> SessionChannels {
         remote_recall_rx,
         friend_list_rx,
         session_message_rx,
-        storage_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY).1,
+        later_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY).1,
         map_event_rx: tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY).1,
-        checkpoint_rx: tokio::sync::mpsc::unbounded_channel().1,
     }
 }
 

@@ -1,3 +1,4 @@
+use super::equipment::stat_values;
 use super::*;
 
 fn worn(slot: i64, name: &str, attack: i64) -> (ui::ItemInstance, ui::ItemDef) {
@@ -46,17 +47,6 @@ fn a_weapon_is_compared_with_the_worn_weapon_not_the_shoes() {
 }
 
 #[test]
-fn an_unidentified_item_gives_no_comparison() {
-    let (world, mut candidate) = world_with_weapon();
-    candidate.unidentified = true;
-    let tooltip = ui::item_instance_tooltip(&world, &candidate);
-
-    let card = equip_comparison(&world, &candidate, tooltip.as_ref());
-
-    assert_eq!(card, Value::Null);
-}
-
-#[test]
 fn an_element_the_item_does_not_carry_is_not_compared() {
     let tooltip = ui::ItemTooltip {
         kind: ui::ItemKind::Weapon,
@@ -85,7 +75,7 @@ fn a_pet_hint_names_its_level_experience_and_loyalty() {
 
     let text = item_hint(&tooltip).to_string();
 
-    for expected in ["等级 40", "经验 5/", "忠诚度 85/100", "五行属性 火"] {
+    for expected in ["等级 40", "经验 5/", "忠诚度 85/220", "五行属性 火"] {
         assert!(text.contains(expected), "{expected} missing from {text}");
     }
 }

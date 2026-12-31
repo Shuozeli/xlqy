@@ -62,7 +62,7 @@ fn broken(path: &str) -> bool {
 }
 
 fn mark_broken(path: &str) {
-    super::super::clog(&format!("[assets] XSB pack {path} unusable: loose files"));
+    super::pack_unusable(path);
     BROKEN
         .lock()
         .unwrap_or_else(|p| p.into_inner())

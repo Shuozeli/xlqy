@@ -2,6 +2,8 @@
 // identifier XPDR) is the body of `GET /api/report` and `POST /api/refresh`
 // and each binary frame of the `/api/live` WebSocket; a `PlayerDetail`
 // (identifier XPDP, checked by hand) is the body of `GET /api/player/<name>`.
+// A `FeedbackList` (XPDF) answers `GET /api/feedback` and `POST /api/feedback`,
+// and a `SetFeedback` (XPDT) is the body of that POST.
 // Times are Unix milliseconds (UTC); -1 means "none". Durations are
 // milliseconds.
 
@@ -120,7 +122,7 @@ table PlayerDetail {
   character: CharacterInfo;
   online: OnlinePlayer;            // absent while offline
   entries: [LogEntry];             // newest first
-  next_before_seq: ulong;          // 0: no older entry matches
+  next_before_ms: ulong;           // older entries are before this; 0: there are none
   sessions: [Session];             // newest first
   play_7d_ms: long;
   window_days: uint;               // the figures below
@@ -185,6 +187,57 @@ table CollectStatus {
   last_error: string;           // empty when the last poll and follow were fine
 }
 
+// What the operator decided about one 反馈. Append only.
+enum FeedbackState : ubyte {
+  New = 0,            // 新
+  Investigating = 1,  // 在查
+  Fixed = 2,          // 已修
+  NotABug = 3,        // 不是 bug
+  Duplicate = 4,      // 重复
+}
+
+// One 问题反馈 a player sent, with the operator's triage.
+table FeedbackItem {
+  source: string;       // where it came from: "game"
+  id: ulong;            // its number in that source
+  at_ms: long;
+  account: string;
+  character: string;
+  level: int = -1;
+  map: string;
+  x: int = -1;          // source map units
+  y: int = -1;
+  text: string;         // the player's own words: plain text, any characters
+  details: string;      // what the client says about itself
+  state: FeedbackState;
+  note: string;         // the operator's
+  changed_ms: long = -1;  // when state or note was last set
+}
+
+// The newest feedback, newest first.
+table FeedbackList {
+  version: ulong;       // the FeedbackStatus.version it was made at
+  total: uint;          // how many the game host keeps
+  items: [FeedbackItem];
+}
+
+// Sets the state and the note of one feedback.
+table SetFeedback {
+  source: string;
+  id: ulong;
+  state: FeedbackState;
+  note: string;
+}
+
+// In every report, so the page knows when to fetch the list again.
+table FeedbackStatus {
+  version: ulong;       // grows with every change of the list, also over a restart
+  new_count: uint;      // listed feedback still in state New
+  read_ok_ms: long = -1;
+  no_file: bool;        // the game has not made the file: nobody sent any yet
+  last_error: string;   // empty when the last read was fine
+}
+
 table Report {
   generated_ms: long;
   tz_offset_minutes: int;
@@ -212,6 +265,7 @@ table Report {
   version: ulong;                  // grows whenever the history changes
   online_players: [OnlinePlayer];
   feed: [LogEntry];                // every character, newest first
+  feedback: FeedbackStatus;
 }
 
 file_identifier "XPDR";

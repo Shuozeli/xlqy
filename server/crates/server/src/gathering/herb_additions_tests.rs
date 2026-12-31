@@ -34,10 +34,14 @@ fn rejects(declaration: serde_json::Value) -> String {
 }
 
 fn gathered(table: &str, attempts: usize) -> HashSet<String> {
+    taken(EntityInteraction::Gather, table, attempts)
+}
+
+fn taken(action: EntityInteraction, table: &str, attempts: usize) -> HashSet<String> {
     let mut catalogue = SourceGatheringCatalogue::load(&data_dir(), items()).expect("gathering");
     let mut rng = StdRng::seed_from_u64(42);
     (0..attempts)
-        .filter_map(|_| catalogue.roll(EntityInteraction::Gather, table, &mut rng))
+        .filter_map(|_| catalogue.roll(action, table, &mut rng))
         .map(|reward| reward.item_name)
         .collect()
 }
@@ -69,6 +73,17 @@ fn level_seven_herb_nodes_yield_the_orphan_herbs() {
 }
 
 #[test]
+fn a_vein_yields_the_ore_it_is_named_after_and_its_old_ores() {
+    for (vein, old) in [("一级矿藏", "锡矿石"), ("三级灵石", "盐石")] {
+        // Act
+        let rewards = taken(EntityInteraction::Dig, vein, 400);
+        // Assert
+        assert!(rewards.contains(vein), "{vein}: {rewards:?}");
+        assert!(rewards.contains(old), "{vein}: {rewards:?}");
+    }
+}
+
+#[test]
 fn additions_follow_the_level_row_in_declared_order() {
     // Arrange
     let mut categories = source_categories();
@@ -76,7 +91,7 @@ fn additions_follow_the_level_row_in_declared_order() {
     // Act
     let added = apply(&raw, &mut categories, items()).expect("apply additions");
     // Assert
-    assert_eq!(added, 8);
+    assert_eq!(added, 10);
     let gather = categories.iter().find(|c| c.source_action == 5).unwrap();
     let table = gather.tables.iter().find(|t| t.name == "六级药草").unwrap();
     let names: Vec<_> = table.entries.iter().map(|e| e.name.as_str()).collect();
@@ -113,7 +128,7 @@ fn unknown_table_is_rejected() {
     // Act
     let error = rejects(declaration);
     // Assert
-    assert!(error.contains("unknown herb table"), "{error}");
+    assert!(error.contains("unknown table"), "{error}");
 }
 
 #[test]

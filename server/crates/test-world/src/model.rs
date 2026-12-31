@@ -230,8 +230,6 @@ pub struct EquipmentSeed {
     pub item_class: i32,
     #[serde(default)]
     pub appearance_flags: u32,
-    #[serde(default = "true_bool")]
-    pub identified: bool,
     /// Optional current durability; maximum always comes from the source item.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wear: Option<i32>,
@@ -271,8 +269,6 @@ pub struct BagItemSeed {
     pub item_class: i32,
     #[serde(default)]
     pub appearance_flags: u32,
-    #[serde(default = "true_bool")]
-    pub identified: bool,
     /// Optional current durability; maximum always comes from the source item.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wear: Option<i32>,
@@ -300,8 +296,6 @@ pub struct BagRangeSeed {
     pub item_class: i32,
     #[serde(default)]
     pub appearance_flags: u32,
-    #[serde(default = "true_bool")]
-    pub identified: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wear: Option<i32>,
     #[serde(default)]
@@ -312,10 +306,6 @@ pub struct BagRangeSeed {
 
 const fn one_u16() -> u16 {
     1
-}
-
-const fn true_bool() -> bool {
-    true
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

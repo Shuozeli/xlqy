@@ -2,13 +2,15 @@
 # Deploy the dedicated online server from a release workstation.
 # See docs/deployment.md (and ~/.config/xlqy-ops/deploy.env for operator overrides).
 #
-#   server/deploy/online/deploy-online.sh [--rev <git-rev>] [--force] [--setup]
+#   server/deploy/online/deploy-online.sh [--rev <git-rev>] [--force] [--notice SECONDS | --no-notice] [--setup]
 #       [--build-host user@build-host] [--target game-host] [--domain game.example.com]
 #
 # 1. git archive of <rev> (committed code only) -> build host ~/xlqy-nrt/src
 # 2. release build on the build host (same Linux/glibc as the target)
 # 3. rsync server binary + data/ from the build host to target /opt/xlqy/staging
 # 4. activate.sh on the target: refuse if players are online (unless --force),
+#    tell them SECONDS (300) before the stop, again one minute and ten seconds
+#    before; --no-notice stops at once, for an emergency,
 #    back up the SQLite save, switch /opt/xlqy/current, health check, roll back
 # 5. public check of https://<domain> and the /ws upgrade
 set -eu
@@ -17,7 +19,7 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 game=$(cd "$here/../../.." && pwd)
-rev=HEAD force=0 setup=0
+rev=HEAD force=0 setup=0 notice=300
 build_host=${XLQY_BUILD_HOST:-deploy@build-host.example.com}
 target=${XLQY_ONLINE_TARGET:-game-host.example.com}
 remote_dir=${XLQY_ONLINE_REMOTE_DIR:-xlqy-nrt}
@@ -30,6 +32,8 @@ while [ $# -gt 0 ]; do
   case $1 in
     --rev) rev=$2; shift 2 ;;
     --force) force=1; shift ;;
+    --notice) notice=$2; shift 2 ;;
+    --no-notice) notice=0; shift ;;
     --setup) setup=1; shift ;;
     --build-host) build_host=$2; shift 2 ;;
     --target) target=$2; shift 2 ;;
@@ -71,7 +75,7 @@ COPYFILE_DISABLE=1 tar --no-xattrs -C "$cfg_stage" -c activate.sh xlqy-server.se
 remote "rsync -a --delete -e 'ssh -o BatchMode=yes' ~/$remote_dir/target/release/server ~/$remote_dir/src/data $target:/opt/xlqy/staging/"
 
 echo "== 4/5 activate"
-on_target "bash /tmp/xlqy-deploy/activate.sh $sha $force $setup"
+on_target "bash /tmp/xlqy-deploy/activate.sh $sha $force $setup $notice"
 
 echo "== 5/5 public check"
 curl -4 -fsS --max-time 10 "https://$domain/" | grep -q 'xlqy3 WebSocket Server'

@@ -32,7 +32,7 @@ const CHARACTER = "云游侠";
 /** Frames and sound must be back this soon after the window is. */
 const RESUME_MS = 300;
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "xlqy-minimised-"));
-const saveFile = path.join(work, "save", "save.sqlite3");
+const saveFile = path.join(work, "save", "save-3.0.sqlite3");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

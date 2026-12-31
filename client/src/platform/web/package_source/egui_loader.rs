@@ -19,7 +19,6 @@ use crate::package_assets::frames::SheetDecoder;
 use crate::package_assets::{relative_path, AssetReference};
 
 const PNG_MAGIC: &[u8] = b"\x89PNG\r\n\x1a\n";
-const JPEG_MAGIC: &[u8] = b"\xff\xd8\xff";
 
 #[derive(Default)]
 pub struct WebPackageImageLoader {
@@ -37,14 +36,7 @@ impl WebPackageImageLoader {
 }
 
 async fn decode_to_color_image(bytes: Arc<Vec<u8>>) -> Result<Arc<egui::ColorImage>, String> {
-    let mime = if bytes.starts_with(PNG_MAGIC) {
-        Some("image/png")
-    } else if bytes.starts_with(JPEG_MAGIC) {
-        Some("image/jpeg")
-    } else {
-        None
-    };
-    if let Some(mime) = mime {
+    if let Some(mime) = super::native_decode::media_type(&bytes) {
         if let Some((width, height, rgba)) = super::native_decode::decode_rgba(&bytes, mime, Lane::Images).await {
             // One budgeted copy (a JPEG such as the minimap is opaque: no
             // per-pixel conversion, see `color_image`).
@@ -135,12 +127,18 @@ impl ImageLoader for WebPackageImageLoader {
         let uri = uri.to_owned();
         wasm_bindgen_futures::spawn_local(async move {
             let started = super::budget::now_ms();
-            let fetched = super::stream::file(&relative).await;
-            let fetch_ms = super::budget::now_ms() - started;
-            let result = match fetched {
-                Ok(bytes) => decode_to_color_image(bytes).await,
-                Err(error) => Err(error.to_string()),
-            };
+            let mut fetch_ms = 0.0;
+            // As one load: a picture that is half done is finished before the
+            // next is begun, and only so many are finished in a frame. Without
+            // it the 34 frames of an enlarged hero were all in memory at once.
+            let result = super::budget::for_load(&uri, async {
+                let fetched = super::stream::file(&relative).await;
+                fetch_ms = super::budget::now_ms() - started;
+                let image = decode_to_color_image(fetched.map_err(|error| error.to_string())?).await?;
+                super::budget::finished(image.pixels.len() * 4);
+                Ok(image)
+            })
+            .await;
             if result.is_ok() {
                 let total_ms = super::budget::now_ms() - started;
                 super::record_static(crate::package_assets::stream::stats::StaticLoad {

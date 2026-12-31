@@ -19,6 +19,8 @@ mod native_player_declaration;
 mod package_map_index;
 #[path = "src/source_font/ttf/mod.rs"]
 mod dot_font_ttf;
+#[path = "../build_support/enlarged_art.rs"]
+mod enlarged_art;
 #[path = "../build_support/ui_image_i18n.rs"]
 mod ui_image_i18n;
 
@@ -625,6 +627,10 @@ fn main() {
         .unwrap_or_else(|error| panic!("invalid versioned asset registry: {error}"));
     build_aliases::merge_skill_aliases(&assets, &skills, &mut registry)
         .unwrap_or_else(|error| panic!("invalid skill icon aliases: {error}"));
+    println!("cargo:rerun-if-changed={}", assets.join("items").display());
+    build_aliases::merge_item_pictures(&assets, &mut registry)
+        .and_then(|()| build_aliases::require_item_pictures(&assets, &registry))
+        .unwrap_or_else(|error| panic!("invalid item pictures: {error}"));
     build_declaration::validate_package(&assets, &registry)
         .unwrap_or_else(|error| panic!("asset package failed validation: {error}"));
     // Cargo must revisit the exact files inspected by the build-time package
@@ -696,6 +702,13 @@ fn main() {
     println!("cargo:rerun-if-changed={}", dot_font_path.display());
     println!("cargo:rerun-if-changed=src/source_font/ttf");
     write_dot_font(&output.join("song12.ttf"), &dot_font_path, &dialogue_cp936);
+    println!("cargo:rerun-if-changed=../build_support/enlarged_art.rs");
+    println!("cargo:rerun-if-changed=../build_support/picture_size.rs");
+    enlarged_art::write_list(
+        &assets,
+        &output.join("enlarged_art.rs"),
+        &output.join("enlarged_layers.rs"),
+    );
     // English variants of UI images with baked Chinese (i18n Phase 3).
     println!("cargo:rerun-if-changed=../build_support/ui_image_i18n.rs");
     ui_image_i18n::compile_for_build(

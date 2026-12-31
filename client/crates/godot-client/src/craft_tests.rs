@@ -3,7 +3,7 @@
 use xlqy_core::dispatch_with_world;
 use xlqy_core::equipment_inlay::{EquipmentInlayRequest, EquipmentInlaySnapshot};
 
-use crate::craft_projection::{project_craft, project_tools};
+use crate::craft_projection::project_craft;
 use crate::craft_sheet::CraftSheet;
 use crate::mobile_bridge::commands::{execute_commands, MobileCmd, MobileRuntimeState};
 use crate::ui::{self, ServerAction, SlotRef, UiEvent, WindowId};
@@ -107,8 +107,8 @@ impl Phone {
 }
 
 #[test]
-fn destroy_identify_bind_and_repair_need_no_recipe() {
-    for action in [20, 19, 13, 18, 10, 11, 17, 16] {
+fn destroy_bind_and_repair_need_no_recipe() {
+    for action in [20, 13, 18, 10, 11, 17, 16] {
         // Arrange
         let mut phone = Phone::new(action);
         phone.world.bag.push(blade(7));
@@ -162,42 +162,6 @@ fn an_empty_box_turns_the_button_off_with_a_reason() {
 }
 
 #[test]
-fn enhancing_away_from_ouyezi_never_purifies_the_item() {
-    // Arrange
-    let mut phone = Phone::new(0);
-    phone.world.craft.push(blade(0));
-
-    // Act
-    let sent = phone.tap("workshop_enhance", "", 0);
-
-    // Assert
-    assert!(sent.is_empty(), "{sent:?}");
-    assert_eq!(phone.notice(), "只有在欧冶子那里才能强化");
-    assert_eq!(project_tools(&phone.model, &phone.world)["atSmith"], false);
-}
-
-#[test]
-fn auto_enhance_aims_as_high_as_the_item_goes() {
-    for (class, cap) in [(1, None), (4, Some(16))] {
-        // Arrange
-        let mut phone = Phone::new(0);
-        phone.world.craft.push(ui::ItemInstance {
-            item_class: class,
-            ..blade(0)
-        });
-        phone.world.equipment_upgrade.open = true;
-        let star_cap = xlqy_core::equipment_workshop::enhance_preview(&phone.world).star_cap;
-
-        // Act
-        phone.tap("auto_enhance_target", "", 99);
-
-        // Assert
-        assert_eq!(phone.world.auto_enhance.target_star, star_cap);
-        assert!(cap.is_none_or(|cap| cap == star_cap));
-    }
-}
-
-#[test]
 fn inlay_stays_open_while_the_sheet_shows_and_closes_with_it() {
     // Arrange
     let mut phone = Phone::new(12);
@@ -206,7 +170,7 @@ fn inlay_stays_open_while_the_sheet_shows_and_closes_with_it() {
     // Act
     let opened = phone.tap("craft_start", "", 1);
     phone.world.equipment_inlay.snapshot = Some(EquipmentInlaySnapshot::default());
-    phone.tap("workshop_owned_gems", "", 0);
+    phone.frame(true);
     let shown = phone.world.equipment_inlay.open;
     phone.world.craft.clear();
     let left = phone.frame(false);
@@ -271,28 +235,6 @@ fn leaving_during_a_piece_keeps_its_materials_in_the_box() {
     // Assert
     assert!(during.is_empty());
     assert_eq!(after.len(), 1);
-}
-
-#[test]
-fn every_source_button_opens_a_page_of_the_activity_sheet() {
-    use xlqy_core::equipment_workshop::MaterialSource;
-    for source in [
-        MaterialSource::enhance_gem(),
-        MaterialSource::refine_stone(),
-        MaterialSource::inlay_gem(),
-        MaterialSource::for_material("神器碎片"),
-        MaterialSource::for_material("坐骑灵羽"),
-    ] {
-        // Arrange
-        let mut phone = Phone::new(0);
-        let tab = source.tab.id();
-
-        // Act
-        phone.tap("workshop_source", tab, 0);
-
-        // Assert
-        assert_eq!(crate::daily_projection::active_tab(&phone.model), tab);
-    }
 }
 
 #[test]

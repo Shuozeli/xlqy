@@ -31,15 +31,15 @@ fn team_application_is_a_typed_prompt_and_respects_the_source_block_list() {
 
     // Assert
     assert_eq!(
-        world.pending_team_application,
-        Some(TeamApplication {
+        world.pending_team_applications,
+        [TeamApplication {
             applicant: "申请人甲".into(),
-        })
+        }]
     );
 
     // Arrange / Act: source Team.cpp suppresses the manual prompt for a
     // blocked applicant. The server-side assistant consumes it earlier.
-    world.pending_team_application = None;
+    world.pending_team_applications.clear();
     world.blocked.push(FriendRow {
         name: "申请人甲".into(),
         ..Default::default()
@@ -47,7 +47,7 @@ fn team_application_is_a_typed_prompt_and_respects_the_source_block_list() {
     assert!(apply_s2c_to_world(&mut world, &opened));
 
     // Assert
-    assert_eq!(world.pending_team_application, None);
+    assert!(world.pending_team_applications.is_empty());
 }
 
 #[test]

@@ -68,12 +68,24 @@ fn the_team_list_leaves_out_the_local_character() {
     world.team.leader = "队长".into();
     world.team.members = vec![
         TeamMember { name: "我".into(), hp: [5, 10], ..Default::default() },
-        TeamMember { name: "队长".into(), hp: [25, 100], ..Default::default() },
+        TeamMember {
+            name: "队长".into(),
+            hp: [25, 100],
+            online_client: xlqy_core::OnlineClient::Desktop,
+            ..Default::default()
+        },
+        TeamMember { name: "下线的".into(), hp: [80, 100], ..Default::default() },
     ];
     // Act
     let hud = section(&world, &mut HudState::default(), 0).unwrap();
     // Assert
-    assert_eq!(hud["team"], json!([{ "name": "队长", "leader": true, "prof": "释", "hpPct": 25.0 }]));
+    assert_eq!(
+        hud["team"],
+        json!([
+            { "name": "队长", "leader": true, "prof": "释", "offline": false, "hpPct": 25.0 },
+            { "name": "下线的", "leader": false, "prof": "离线", "offline": true, "hpPct": 0.0 },
+        ])
+    );
 }
 
 #[test]
@@ -155,7 +167,7 @@ fn the_chat_page_leaves_out_the_system_lines_the_options_hide() {
     let mut model = ui::UiModel::default();
     model.system_options[ui::SystemOption::ItemAcquisitionTip.index()] = false;
     // Act
-    let chat = crate::mobile_snapshot_impl::project_chat(&world, &model);
+    let chat = crate::chat_page::ChatPage::default().project(&world, &model);
     // Assert
     let lines = chat["lines"].as_array().unwrap();
     assert_eq!(lines.len(), 1);
@@ -168,7 +180,12 @@ fn the_hero_card_learns_that_its_owner_leads() {
     let mut world = world();
     world.team.leader = "我".into();
     world.team.members = ["我", "道友"]
-        .map(|name| TeamMember { name: name.into(), prof: "道家".into(), ..Default::default() })
+        .map(|name| TeamMember {
+            name: name.into(),
+            prof: "道家".into(),
+            online_client: xlqy_core::OnlineClient::Web,
+            ..Default::default()
+        })
         .to_vec();
     // Act
     let hud = section(&world, &mut HudState::default(), 0).unwrap();

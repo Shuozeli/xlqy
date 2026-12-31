@@ -9,7 +9,7 @@ fn items() -> ItemCatalogue {
 }
 
 #[tokio::test]
-async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authority() {
+async fn stopped_assistant_repairs_through_ordinary_item_authority() {
     // Arrange
     let items = items();
     let mut player = PlayerState {
@@ -19,10 +19,8 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
         ..Default::default()
     };
     player.assistant_profile.config.auto_repair = true;
-    player.assistant_profile.config.auto_identify = true;
     let mut item = items.new_slot("金鳞刀", 1).expect("equipment fixture");
     item.item_class = 0;
-    item.identified = false;
     item.wear_max = 100;
     item.wear = 50;
     player.inventory.bag[7] = Some(item);
@@ -58,7 +56,6 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
     // Assert
     let item = player.inventory.bag[7].as_ref().unwrap();
     assert_eq!(item.wear, item.wear_max);
-    assert!(item.identified);
     assert!(player.gold < 1_000_000);
     let accepted: Vec<ActionKind> = crate::session::outgoing::game_messages(&bytes)
         .into_iter()
@@ -67,11 +64,11 @@ async fn stopped_assistant_repairs_then_identifies_through_ordinary_item_authori
                 kind,
                 result: ActionResultKind::Accepted,
                 ..
-            } if matches!(kind, ActionKind::Repair | ActionKind::Identify) => Some(kind),
+            } if kind == ActionKind::Repair => Some(kind),
             _ => None,
         })
         .collect();
-    assert_eq!(accepted, [ActionKind::Repair, ActionKind::Identify]);
+    assert_eq!(accepted, [ActionKind::Repair]);
     assert!(world
         .lease()
         .await
@@ -91,8 +88,7 @@ async fn non_due_or_dead_maintenance_emits_no_service_messages() {
             ..Default::default()
         };
         player.assistant_profile.config.auto_repair = true;
-        player.assistant_profile.config.auto_identify = true;
-        let world = crate::world::share(World::new(
+            let world = crate::world::share(World::new(
             HashMap::new(),
             SkillCatalogue::default(),
             crate::passability::PassabilityMap::new(),

@@ -21,7 +21,7 @@ use xlqy3_shared::models::{
 
 pub(super) const START_UNIX_MS: u64 = 1_788_134_400_000;
 
-pub(super) fn data_dir() -> PathBuf {
+pub(in crate::session) fn data_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data")
 }
 
@@ -206,7 +206,7 @@ fn train(world: &World, player: &mut PlayerState, level: u8) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn materialize(
+pub(in crate::session) fn materialize(
     world: &xlqy3_test_world::TestWorld,
     character: &str,
 ) -> Result<PlayerState> {
@@ -310,7 +310,12 @@ pub(super) fn spawn_npc(
         npc.active_ai = true;
     }
     debug_assert_eq!(npc.state, EntityState::Stand);
-    Ok((npc.id.clone(), label))
+    let id = npc.id.clone();
+    // The id was changed in place, so the lookup by id starts over.
+    let instance = world.maps.get_mut(map).context("scenario map disappeared")?;
+    let npcs = std::mem::take(&mut instance.npcs);
+    instance.set_npcs(npcs);
+    Ok((id, label))
 }
 
 fn validate_npc_names(world: &World, names: &[String]) -> Result<()> {

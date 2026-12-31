@@ -1,9 +1,65 @@
-//! Build-only parity with the server's skill-ID aliases for `/asset/{id}`.
+//! Build-only additions to the asset registry: the server's skill-ID aliases
+//! for `/asset/{id}`, and item pictures that the registry does not name yet.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde_json::Value;
+
+/// The number of every item picture an original client has. No art, so that a
+/// build with an art folder that lacks one of them stops instead of shipping.
+const ITEM_PICTURES: &str = include_str!("../../../../../build_support/item_picture_ids.txt");
+
+/// Every `items/<16 hex digits>.png` of the art folder is the picture of the item
+/// visual with that number. Original pictures that were found after the registry
+/// was written need only be put there.
+pub fn merge_item_pictures(
+    assets_dir: &Path,
+    entries: &mut BTreeMap<String, String>,
+) -> Result<(), String> {
+    let files = std::fs::read_dir(assets_dir.join("items"))
+        .map_err(|error| format!("the item pictures can not be listed: {error}"))?;
+    for file in files {
+        let name = file.map_err(|error| error.to_string())?.file_name();
+        let Some(number) = name.to_str().and_then(|name| name.strip_suffix(".png")) else {
+            continue;
+        };
+        if number.len() == 16
+            && number
+                .bytes()
+                .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+        {
+            let picture = format!("items/{number}.png");
+            entries
+                .entry(format!("item-visual/{number}"))
+                .or_insert(picture);
+        }
+    }
+    Ok(())
+}
+
+/// Fails when the art folder lacks a picture of the list.
+pub fn require_item_pictures(
+    assets_dir: &Path,
+    entries: &BTreeMap<String, String>,
+) -> Result<(), String> {
+    let lacking: Vec<_> = ITEM_PICTURES
+        .lines()
+        .filter(|number| {
+            let picture = entries.get(&format!("item-visual/{number}"));
+            !picture.is_some_and(|picture| assets_dir.join(picture).is_file())
+        })
+        .collect();
+    if lacking.is_empty() {
+        return Ok(());
+    }
+    let (count, folder) = (lacking.len(), assets_dir.join("items"));
+    Err(format!(
+        "{count} original item pictures are not in {}: {}",
+        folder.display(),
+        lacking.join(", ")
+    ))
+}
 
 fn resolved_url<'a>(entry: &'a Value) -> Result<Option<&'a str>, String> {
     let icon = &entry["icon"];

@@ -19,6 +19,7 @@ fn reward(kill_credit: bool) -> crate::world::CombatReward {
         target_player: "猎手".into(),
         map_id: "杭州城".into(),
         npc_name: "野猪".into(),
+        npc_class: 0,
         pet_exp_calls: Vec::new(),
         exp: 25,
         numen: 0,

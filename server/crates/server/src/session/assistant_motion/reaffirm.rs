@@ -16,6 +16,17 @@ pub(in crate::session) fn eligible(player: &PlayerState, world: &World) -> bool 
         && speed <= crate::movement::SOURCE_MAX_SPEED
 }
 
+/// Why [`eligible`] says no to a character in the Run state, for the log.
+pub(super) fn ineligible_reason(player: &PlayerState) -> &'static str {
+    if !player.move_running {
+        "run-state-without-a-run"
+    } else if player.on_sale {
+        "on-sale"
+    } else {
+        "stunned-rooted-or-no-speed"
+    }
+}
+
 /// The source server applies these effects to every accepted RecvSpcRun,
 /// regardless of whether the assistant owns the client's current path.
 fn accepted_run_effects(

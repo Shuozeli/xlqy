@@ -338,7 +338,7 @@ async fn low_stamina_refusal_uses_the_source_text() {
     // Assert
     assert!(messages
         .iter()
-        .any(|m| matches!(m, S2cMsg::Chat { text, .. } if text == "体力不足")));
+        .any(|m| matches!(m, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "体力不足")));
     assert_eq!(player.thew, 5);
 }
 

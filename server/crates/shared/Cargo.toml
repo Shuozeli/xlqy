@@ -5,9 +5,9 @@ edition = "2021"
 build   = "build.rs"
 
 [build-dependencies]
-# build.rs runs flatc-rs-build to generate Rust types and validates/compiles
+# build.rs runs flatc-rs-compiler to generate Rust types and validates/compiles
 # the i18n declarations in data/i18n.
-flatc-rs-build = { git = "https://github.com/Shuozeli/flatbuffers-rs.git", rev = "1b6556be363057dd5ae280e010d0c081bc5aafb1" }
+flatc-rs-compiler = "0.1.0"
 serde_json   = { workspace = true }
 
 [dependencies]
@@ -15,7 +15,7 @@ anyhow       = { workspace = true }
 serde        = { workspace = true }
 serde_json   = { workspace = true }   # still needed for player save JSON envelopes
 rand         = { workspace = true }
-flatbuffers  = "25.12.19"             # FlatBuffers runtime for generated types
+flatbuffers  = "26.12.11"             # FlatBuffers runtime for generated types
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 tokio        = { workspace = true }

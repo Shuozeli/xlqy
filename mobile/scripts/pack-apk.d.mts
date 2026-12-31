@@ -27,3 +27,4 @@ export declare function packWebTree(opts: {
   out: string;
   allowLocal?: boolean;
 }): PackSummary;
+export declare const ANDROID_SHELL: number;

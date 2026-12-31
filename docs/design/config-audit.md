@@ -50,7 +50,7 @@
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | 周活跃宝箱门槛 | `data/goals/weekly_season.json:7` | 200 / 350 / 500 | `U/activity_hub/weekly_tab.rs:38`<br>`U/activity_hub/weekly_tab.rs:58`<br>`G/UtilitySheets.gd:246`<br>`G/UtilitySheets.gd:250`<br>`GC/mobile_snapshot_impl.rs:2479`<br>`site/pages/home.html:61` | 已是配置 | 官网写的是旧门槛。游戏里的格子用服务器的数，300/500/700 只在数据还没到时出现；「/700」和进度条按一周能拿的上限算，最后一个宝箱其实在 500 | 用 `weekly_chests[].points_required`（已发送） | 小 | 低 |
 | 2 | 周活跃给神器碎片的那一档 | `data/goals/weekly_season.json:52` | 500 点 | `C/activity_hub/guide/gear.rs:72` | 已是配置 | 同一个文件第 91 行写的是 200/350/500，自己和自己矛盾 | 改文字，加测试对照 JSON | 小 | 低 |
-| 3 | 宠物强化上限 | `S/crafting.rs:30` | +11 | `C/daily_panel/explain.rs:54`<br>`C/daily_panel/explain.rs:79`<br>`C/equipment_workshop/enhance_preview.rs:34` | 是 | 同一页说明里先写 +16 再写 +11。2026-12-16 刚从 16 改成 11 | `data/items/crafting.json`：`pet_star_cap` | 小 | 低 |
+| 3 | 宠物强化上限 | `S/crafting.rs:30` | +11 | `C/daily_panel/explain.rs:54`<br>`C/daily_panel/explain.rs:79`<br>`C/equipment_workshop/enhance_preview.rs:34` | 是 | 同一页说明里先写 +16 再写 +11。2026-12-16 刚从 16 改成 11 | `data/items/crafting.json`：`pet_star_cap` | 小 | 低。**已做（2026-12-29）**：改回 16，在 `data/operations/pet_rules.json`，不用重启（`docs/design/pet-stars.md`） |
 | 4 | 通天塔扫荡范围 | `data/dungeons/tower.json:35`<br>`data/dungeons/tower.json:36` | 上周最高层减 5，每天最多 10 层 | `U/activity_hub/dungeon_calendar_tab.rs:50`<br>`U/activity_hub/dungeon_calendar_tab.rs:52`<br>`S/dungeon.rs:1418` | 已是配置 | 客户端说能扫到上周最高层，实际少 5 层。服务器自己的提示也把 5 写死了 | 文字不写层数，或发送这两个数（要加字段） | 小 | 低 |
 | 5 | 限时活动「击杀经验双倍」 | `S/world/source_activity_minute/daily_events.rs:25` | 没有双倍，原版只发公告 | `C/activity_hub/guide/daily.rs:89` | 不是数值 | 攻略承诺了不存在的奖励，原版公告也这么说（同一文件第 348 行照原版发）。试炼幻境那一半没有查到倍率，改之前再确认一次 | 改文字 | 小 | 低 |
 | 6 | 100 点宝箱内容 | `S/rewards/tables.rs:179` | 神器碎片 1、洗练石 3、随机宝石 2、遗落钥匙 1 | `U/activity_hub/daily_tab.rs:74` | 是（见批 4） | 写着有强化宝石，其实没有 | 用服务器发的宝箱内容 | 小 | 低 |
@@ -69,7 +69,7 @@
 | 12 | 周活跃理论上限 | `S/goals/mod.rs:113` | 700 | `S/goals/declaration.rs:232`<br>`S/afk/declaration.rs:145` | 否 | 由每天 100 点算出来，另两处写死 700 | `7 × POINTS_CAP` | 小 | 低 |
 | 13 | 70 级碎片的分界 | `data/items/equipment_recycle.json:15` | 70 级 | `S/equipment_progression/forge.rs:36`<br>`U/equipment_workshop/mod.rs:341` | 是 | 回收和锻造各有一份，改一处会让回收给的碎片用不上 | 和锻造参数放一起（批 5） | 小 | 中 |
 | 14 | 副本返回点和时限的后备值 | `data/dungeons/tower.json:5` | 杭州城坐标，600 秒，60 秒 | `S/dungeon.rs:41`<br>`S/dungeon.rs:1038`<br>`S/dungeon.rs:1121` | 已是配置 | 代码里另有一份后备值，平时用不到，改了 JSON 不会跟着变 | 启动时必须有声明，去掉后备值 | 小 | 低 |
-| 15 | 强化表（16 行） | `data/items/crafting.json` | 成功率 90%…5%，宝石 1…40 | `C/equipment_workshop/enhance_preview.rs:13`<br>`C/activity_hub/guide/gear.rs:45`<br>`C/activity_hub/guide/gear.rs:46` | 已是配置 | 客户端整张抄了一份。现在一致；改了 JSON，预览就会骗人 | 先加对照测试，批 3 改为服务器发送 | 小 | 低 |
+| 15 | 强化表（16 行） | `data/items/enhancement_rules.json` | 成功率 90%…40%，宝石 1…7 | `C/equipment_workshop/enhance_preview.rs:13`<br>`C/activity_hub/guide/gear.rs:45`<br>`C/activity_hub/guide/gear.rs:46` | 已是配置 | 客户端整张抄了一份。有对照测试，改了 JSON 不改客户端会报错 | 批 3 改为服务器发送 | 小 | 低 |
 | 16 | 宠物资质和坐骑升阶加成表 | `data/items/pet_mount_progression.json` | +3%…+35%；攻 8…100 | `C/view/tooltip_stats.rs:128`<br>`C/view/tooltip_stats.rs:146`<br>`C/daily_panel/explain.rs:66`<br>`C/daily_panel/explain.rs:67`<br>`C/activity_hub/guide/gear.rs:160` | 已是配置 | 物品提示里的属性是客户端按自己的表算的 | 同上 | 小 | 低 |
 | 17 | 装备回收所得 | `data/items/equipment_recycle.json:18` | 法器 1000 仙币…神器 50000 | `U/equipment_recycle/view.rs:20`<br>`G/SecondarySheets.gd:655` | 已是配置 | 桌面和手机各写了一遍四行价目 | 同上 | 小 | 低 |
 | 18 | 19 个助手商店 | `S/shop/assistant_catalogue/access.rs:26` | 杭州城 19 家 | `C/assistant/items/shop_catalogue/model.rs:27` | 否 | 两边要一起改；不是调数值 | 放进 shared 一份 | 小 | 低 |
@@ -114,7 +114,7 @@ FlatBuffers 只在表的末尾加字段：老客户端不认识就忽略；新�
 |---|---|---|---|---|---|---|---|---|---|
 | 37 | 锻造神器的花费 | `S/equipment_progression/forge.rs:34`<br>`S/equipment_progression/forge.rs:37`<br>`S/equipment_progression/forge.rs:38` | 碎片 10，仙币 2 万×等级，元神 500×等级 | `C/activity_hub/guide/gear.rs:62`<br>`U/equipment_workshop/mod.rs:341`<br>docs/equipment-progression-v2.md | 是 | 神器的总价格，主人一定会调 | `data/items/equipment_forge.json` | 小 | 高：调低后神器变多，收不回 |
 | 38 | 强化保底上限 | `S/equipment_progression/enhance_pity.rs:12` | 200 | 见批 3 | 是 | 见批 3 | `data/items/crafting.json` | 小 | 中 |
-| 39 | 宠物强化上限 | `S/crafting.rs:30` | 11 | 见批 1 | 是 | 见批 1 | 同上 | 小 | 中：玩家已有更高星的保留 |
+| 39 | 宠物强化上限 | `S/crafting.rs:30` | 11 | 见批 1 | 是 | 见批 1 | 同上 | 小 | 中：玩家已有更高星的保留。**已做（2026-12-29）**：改回 16，在 `data/operations/pet_rules.json`，不用重启（`docs/design/pet-stars.md`） |
 | 40 | 兑换 10 倍按钮 | `S/task_ir/exchange_batch.rs:21` | 10 | 按钮文字由服务器拼 | 否 | 只是方便，不是平衡 | 留在代码 | 小 | 低 |
 
 ## 批 6：挂机和恢复

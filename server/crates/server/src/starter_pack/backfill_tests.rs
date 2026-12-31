@@ -2,7 +2,7 @@
 //! `--backfill-starter-mount` against a temporary SQLite save store built
 //! with the real character constructor and the durable save codec.
 
-use super::{run_with, Summary};
+use super::{run_with, Gift, Summary};
 use crate::{
     db,
     equipment_lines::EquipmentLineCatalogue,
@@ -93,7 +93,11 @@ impl TestDatabase {
     }
 
     fn backfill(&self, dry_run: bool) -> Summary {
-        run_with(&rules(), &self.url, dry_run).expect("backfill")
+        run_with(&rules(), &self.url, Gift::Maxed, dry_run).expect("backfill")
+    }
+
+    fn give_starter(&self, dry_run: bool) -> Summary {
+        run_with(&rules(), &self.url, Gift::Starter, dry_run).expect("give")
     }
 }
 
@@ -454,6 +458,9 @@ fn an_older_save_version_is_migrated_and_written_at_the_current_version() {
         .unwrap();
     let mut value: serde_json::Value = serde_json::from_str(&data).unwrap();
     value["version"] = (db::PLAYER_SAVE_VERSION - 1).into();
+    // That version still kept the player log inside the save.
+    value["player"]["event_log"] =
+        serde_json::to_value(xlqy3_shared::player_log::PlayerEventLog::default()).unwrap();
     connection
         .execute("UPDATE characters SET data = ?1", [value.to_string()])
         .unwrap();
@@ -467,4 +474,87 @@ fn an_older_save_version_is_migrated_and_written_at_the_current_version() {
     assert_eq!(value["version"], db::PLAYER_SAVE_VERSION);
     assert_eq!(summary.granted_bag, 1);
     assert_eq!(maxed(&db.load("account-f", "旧存档")).len(), 1);
+}
+
+/// Names of the starter mounts (or better) in the bag and in storage.
+fn starters(player: &PlayerState) -> (Vec<&str>, Vec<&str>) {
+    let rules = rules();
+    let names = |slots: &'_ [Option<xlqy3_shared::models::ItemSlot>]| {
+        slots
+            .iter()
+            .flatten()
+            .filter(|item| rules.is_starter_or_better(item, player.profession))
+            .map(|item| rules.items.definition(&item.name).unwrap().name.as_str())
+            .collect::<Vec<_>>()
+    };
+    (names(&player.inventory.bag), names(&player.inventory.store))
+}
+
+#[test]
+fn giving_the_starter_mount_leaves_the_old_one_alone_and_gives_it_once() {
+    // Arrange: the 3.0 pack used to hold a 法器 灵风 without attributes.
+    let db = TestDatabase::new();
+    let mut player = character("旧坐骑", BUDDHIST);
+    let old = items().new_task_reward_slot("灵风", 1, 1, 0, true, 0).unwrap();
+    give_bag(&mut player, old);
+    db.save("account-a", &player);
+
+    // Act
+    let first = db.give_starter(false);
+    let second = db.give_starter(false);
+
+    // Assert
+    let after = db.load("account-a", "旧坐骑");
+    assert_eq!(starters(&after), (vec!["雷霆"], vec![]));
+    let kept = after.inventory.bag.iter().flatten().find(|item| item.name == "灵风").unwrap();
+    assert_eq!((kept.item_class, kept.appearance_flags), (1, 0));
+    assert_eq!((first.granted_bag, second.granted_bag, second.already), (1, 0, 1));
+}
+
+#[test]
+fn giving_the_starter_mount_uses_storage_when_the_bag_is_full() {
+    // Arrange
+    let db = TestDatabase::new();
+    let mut player = character("满背包", TAOIST);
+    fill_bag(&mut player);
+    db.save("account-b", &player);
+
+    // Act
+    let summary = db.give_starter(false);
+
+    // Assert
+    assert_eq!(starters(&db.load("account-b", "满背包")), (vec![], vec!["幻象"]));
+    assert_eq!(summary.granted_storage, 1);
+}
+
+#[test]
+fn an_unopened_pack_gets_no_second_mount() {
+    // Arrange
+    let db = TestDatabase::new();
+    let mut player = character("没开礼包", SCHOLAR);
+    give_bag(&mut player, items().new_slot(crate::starter_pack::PACK_ITEM, 1).unwrap());
+    db.save("account-c", &player);
+    let before = db.rows();
+
+    // Act
+    let summary = db.give_starter(false);
+
+    // Assert
+    assert_eq!(summary.skipped, 1);
+    assert_eq!(db.rows(), before);
+}
+
+#[test]
+fn a_dry_run_of_giving_the_starter_mount_writes_nothing() {
+    // Arrange
+    let db = TestDatabase::new();
+    db.save("account-d", &character("试运行", SCHOLAR));
+    let before = db.rows();
+
+    // Act
+    let summary = db.give_starter(true);
+
+    // Assert
+    assert_eq!(summary.granted_bag, 1);
+    assert_eq!(db.rows(), before);
 }

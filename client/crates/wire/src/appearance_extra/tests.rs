@@ -153,4 +153,34 @@ fn own_inventory_update_derives_classes_from_the_equipped_items() {
         extra.as_deref(),
         Some("cloth=2&weapon=7&cloth_class=3&weapon_class=4")
     );
+    assert!(!world.char.body_transformed);
+}
+
+#[test]
+fn own_inventory_update_tracks_transformed_body_flag() {
+    let mut world = xlqy_core::WorldSnapshot::default();
+    let inv = |cloth_appearance| crate::decode::S2cKind::Inventory {
+        bag: Vec::new(),
+        quick_items: Vec::new(),
+        equip: Vec::new(),
+        craft: Vec::new(),
+        store: Vec::new(),
+        sale: Vec::new(),
+        cursor: None,
+        gold: 0,
+        store_gold: 0,
+        item_gold: 0,
+        cloth_appearance,
+        weapon_appearance: 0,
+    };
+
+    crate::decode::apply_s2c_to_world(&mut world, &inv((1 << 8) | 99));
+    assert!(world.char.body_transformed);
+
+    // Wedding outfit (high byte 8) does not show the revert-body button.
+    crate::decode::apply_s2c_to_world(&mut world, &inv((8 << 8) | 1));
+    assert!(!world.char.body_transformed);
+
+    crate::decode::apply_s2c_to_world(&mut world, &inv(7));
+    assert!(!world.char.body_transformed);
 }

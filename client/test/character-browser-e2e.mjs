@@ -143,7 +143,7 @@ try {
 
   // These are deliberately real HUD pointer clicks. No open:/toggle: debug
   // command participates in this regression proof.
-  await pointerSemantic('hud.action.status');
+  await pointerSemantic('hud.action.skill');
   await waitOpen('Character', 'LifeSkill');
   await checkpoint('01-character-from-hud', '从 HUD 打开属性面板');
 
@@ -151,7 +151,7 @@ try {
   await waitOpen('LifeSkill', 'Character');
   await checkpoint('02-life-replaces-character', '属性打开时仍可点击生活，并替换左侧面板');
 
-  await pointerSemantic('hud.action.status');
+  await pointerSemantic('hud.action.skill');
   await waitOpen('Character', 'LifeSkill');
   await checkpoint('03-character-replaces-life', '从 HUD 切回属性，反向替换生活面板');
 
@@ -159,7 +159,7 @@ try {
   const assertions = {
     onlyRealHudPointerActions: actions.length === 3
       && actions.map((entry) => entry.id).join(',')
-        === 'hud.action.status,hud.action.crafting,hud.action.status',
+        === 'hud.action.skill,hud.action.crafting,hud.action.skill',
     characterOpenedFromHud: checkpoints[0].open.includes('Character')
       && !checkpoints[0].open.includes('LifeSkill') && checkpoints[0].character != null,
     characterDidNotBlockCraftingHudClick: checkpoints[1].open.includes('LifeSkill')

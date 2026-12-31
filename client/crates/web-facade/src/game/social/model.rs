@@ -7,20 +7,23 @@ pub enum SocialAction {
     FriendRemove {
         name: String,
     },
-    /// Answer the pending friend request.
+    /// Answer the friend request of this player.
     FriendDecision {
+        requester: String,
         accept: bool,
     },
     TeamCreate,
     TeamInvite {
         name: String,
     },
-    /// Answer the pending team invitation.
+    /// Answer the team invitation of this leader.
     TeamDecision {
+        leader: String,
         accept: bool,
     },
-    /// Answer the pending team application (leader).
+    /// Answer the application of this player (leader).
     TeamApplicationDecision {
+        applicant: String,
         accept: bool,
     },
     TeamLeave,
@@ -34,11 +37,11 @@ pub enum SocialAction {
     Trade(TradeAction),
 }
 
-/// 帮派 actions; `member` / `notice` / `application` are row indices.
+/// 帮派 actions; `member` / `notice` are row indices.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum GuildAction {
-    InvitationDecision { accept: bool },
-    ApplicationDecision { application: u32, accept: bool },
+    InvitationDecision { guild_name: String, accept: bool },
+    ApplicationDecision { applicant: String, accept: bool },
     Invite { name: String },
     PublishNotice { text: String },
     DeleteNotice { notice: u32 },
@@ -53,11 +56,23 @@ pub enum GuildAction {
 /// 交易 actions; `player` indexes 附近玩家.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TradeAction {
-    Request { player: u32 },
-    Decision { accept: bool },
-    OfferItem { bag_slot: u32 },
-    RemoveItem { offer_slot: u32 },
-    Gold { gold: u64 },
+    Request {
+        player: u32,
+    },
+    /// Answer exactly this player's request, the one shown on the screen.
+    Decision {
+        requester: String,
+        accept: bool,
+    },
+    OfferItem {
+        bag_slot: u32,
+    },
+    RemoveItem {
+        offer_slot: u32,
+    },
+    Gold {
+        gold: u64,
+    },
     Lock,
     Unlock,
     Confirm,

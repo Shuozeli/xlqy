@@ -33,6 +33,18 @@ async fn production_catalogue_asset_pwright_e2e() -> Result<()> {
     let work_dir = std::env::var("XLQY_PWRIGHT_WORK_DIR")
         .unwrap_or_else(|_| "artifacts/pwright/catalogue-asset/work".into());
     let port = server.ws_plain_addr.port();
+    // The web build may be an older release than this program: then the server
+    // has to send its own catalogue once.
+    let current = PathBuf::from(&work_dir).join("current");
+    std::fs::create_dir_all(&current)?;
+    let export = Command::new(env!("CARGO_BIN_EXE_server"))
+        .arg("--data")
+        .arg(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data"))
+        .arg("--export-catalogue")
+        .arg(&current)
+        .status()
+        .await?;
+    anyhow::ensure!(export.success(), "export the catalogue: {export}");
 
     // Act
     let process = Command::new("uv")
@@ -46,6 +58,8 @@ async fn production_catalogue_asset_pwright_e2e() -> Result<()> {
         .arg(format!("ws://{public_host}:{port}/ws"))
         .arg("--asset-base")
         .arg(asset_base)
+        .arg("--current-catalogue")
+        .arg(current.join("catalogue/zh-cn.fbs").canonicalize()?)
         .arg("--work-dir")
         .arg(work_dir)
         .arg("--out")

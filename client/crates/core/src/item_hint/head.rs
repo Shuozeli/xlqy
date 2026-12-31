@@ -85,6 +85,13 @@ pub(super) fn lines(tooltip: &ItemTooltip, kind: usize) -> Vec<HintLine> {
             crate::tr!("摆摊标价 {}", tooltip.sale_price)
         };
         lines.push(HintLine::new(price, HintTone::Yellow));
+        if tooltip.sale_price >= 10_000 {
+            let zh = crate::v3_ui::format_money_zh(tooltip.sale_price as u64);
+            lines.push(HintLine::new(
+                crate::tr!("折合 {} 钱 · 0%税", zh),
+                HintTone::Yellow,
+            ));
+        }
     }
     if let Some(price) = price_line(tooltip) {
         lines.push(HintLine::new(price, HintTone::White));
@@ -99,8 +106,7 @@ pub fn sell_price(tooltip: &ItemTooltip) -> i64 {
     // `m_Class` is 0..=4 in the source data; the clamp only keeps a
     // corrupt value from overflowing the shift.
     let class = tooltip.item_class.clamp(0, 16) as u32;
-    let share = if tooltip.unidentified { 4 } else { 2 };
-    (tooltip.sell_cost / share) << class
+    (tooltip.sell_cost / 2) << class
 }
 
 /// `DrawHintPos` 买卖价格 (B/KmItem.cpp:439-472), white `Color[0]`, drawn
@@ -110,7 +116,7 @@ pub fn sell_price(tooltip: &ItemTooltip) -> i64 {
 fn price_line(tooltip: &ItemTooltip) -> Option<String> {
     if tooltip.sell_cost > 0 {
         let price = sell_price(tooltip);
-        return Some(if !tooltip.unidentified && tooltip.qty > 1 {
+        return Some(if tooltip.qty > 1 {
             crate::tr!("卖出价格 {}×{}", price, tooltip.qty)
         } else {
             crate::tr!("卖出价格 {}", price)

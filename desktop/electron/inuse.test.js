@@ -92,3 +92,50 @@ test("a legacy lock held by another window is reported as normal, not an error",
   for (const fd of held.files.values()) if (fd !== null) fs.closeSync(fd);
   fs.closeSync(other.fd);
 });
+
+/** macOS lets others read a locked file, Windows does not. */
+const slotNote = (dir) => fs.readFileSync(path.join(dir, ".inuse-1"), "utf8");
+
+function openWindow() {
+  const dir = tmp();
+  const held = holdInUseSlot(path.join(dir, ".inuse"), 1, fs, process.platform, { setInterval: () => null });
+  return { dir, held };
+}
+
+test("the slot file says that the window is open until it ends", { skip: process.platform !== "darwin" }, () => {
+  // Arrange
+  const { dir, held } = openWindow();
+  const open = slotNote(dir);
+
+  // Act
+  held.ended();
+
+  // Assert
+  assert.equal(open, "open\n");
+  assert.equal(slotNote(dir), "");
+});
+
+test("a fault stays in the slot file after a proper end", { skip: process.platform !== "darwin" }, () => {
+  // Arrange
+  const { dir, held } = openWindow();
+
+  // Act
+  held.note("picture");
+  held.note("crashed");
+  held.ended();
+
+  // Assert
+  assert.equal(slotNote(dir), "picture\n");
+});
+
+test("notes are harmless without a launcher", () => {
+  // Arrange
+  const held = holdInUseSlot(undefined, 0, fs, process.platform);
+
+  // Act
+  held.note("picture");
+  held.ended();
+
+  // Assert
+  assert.equal(held.files.size, 0);
+});

@@ -45,6 +45,7 @@ pub fn draw_inputs(context: &egui::Context, frame: &mut HudFrame<'_>, model: &ui
         &model.chat_draft,
         false,
     );
+    cursor_after_insertion(context, draft_response.id, model);
 
     if target_response.secondary_clicked() {
         frame
@@ -60,18 +61,16 @@ pub fn draw_inputs(context: &egui::Context, frame: &mut HudFrame<'_>, model: &ui
     // Original KmUiEditBox::OnMouseDown clears focus when the click was
     // consumed elsewhere or is outside the editor. Do not let stale UI focus
     // reclaim it before the queued ChatFocus event reaches the reducer.
-    let outside_press = context.input(|input| input.pointer.any_pressed())
-        && !target_response.contains_pointer()
-        && !draft_response.contains_pointer();
+    let writes_here = matches!(model.chat_focus, ui::ChatFocus::Draft | ui::ChatFocus::Target);
+    let outside_press =
+        context.input(|input| input.pointer.any_pressed()) && !target_response.contains_pointer() && !draft_response.contains_pointer();
     if outside_press {
         context.memory_mut(|memory| {
             memory.surrender_focus(target_response.id);
             memory.surrender_focus(draft_response.id);
         });
-        if model.chat_focus != ui::ChatFocus::None {
-            frame
-                .events
-                .push(ui::UiEvent::ChatFocus(ui::ChatFocus::None));
+        if writes_here {
+            frame.events.push(ui::UiEvent::ChatFocus(ui::ChatFocus::None));
         }
     }
     // KmUiEditBox swallows keys only while m_Focused. Once the typed HUD
@@ -80,7 +79,7 @@ pub fn draw_inputs(context: &egui::Context, frame: &mut HudFrame<'_>, model: &ui
     // would leave `wants_keyboard_input` set and block every game hotkey
     // until the player happened to click the map. A click that has just
     // focused an editor is still waiting for its ChatFocus event.
-    let stale_editor_focus = model.chat_focus == ui::ChatFocus::None
+    let stale_editor_focus = !writes_here
         && ((target_response.has_focus() && !target_response.gained_focus())
             || (draft_response.has_focus() && !draft_response.gained_focus()));
     if stale_editor_focus {
@@ -106,7 +105,7 @@ pub fn draw_inputs(context: &egui::Context, frame: &mut HudFrame<'_>, model: &ui
         match model.chat_focus {
             ui::ChatFocus::Draft => draft_response.request_focus(),
             ui::ChatFocus::Target => target_response.request_focus(),
-            ui::ChatFocus::None => {}
+            ui::ChatFocus::None | ui::ChatFocus::Popup => {}
         }
     }
 
@@ -136,6 +135,21 @@ pub fn draw_inputs(context: &egui::Context, frame: &mut HudFrame<'_>, model: &ui
             .events
             .push(ui::UiEvent::ChatFocus(ui::ChatFocus::Target));
     }
+}
+
+/// A shown item, a place or a name went into the line: what is typed next
+/// belongs behind it, not where the cursor was.
+pub(in crate::screen_ui) fn cursor_after_insertion(context: &egui::Context, editor: egui::Id, model: &ui::UiModel) {
+    let inserted = model.chat_window.inserted();
+    let seen = editor.with("inserted");
+    if context.data(|data| data.get_temp::<u32>(seen)).unwrap_or(0) == inserted {
+        return;
+    }
+    context.data_mut(|data| data.insert_temp(seen, inserted));
+    let mut state = egui::TextEdit::load_state(context, editor).unwrap_or_default();
+    let end = egui::text::CCursor::new(model.chat_draft.chars().count());
+    state.cursor.set_char_range(Some(egui::text::CCursorRange::one(end)));
+    egui::TextEdit::store_state(context, editor, state);
 }
 
 fn chat_input_area(

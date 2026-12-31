@@ -12,7 +12,6 @@ use crate::MapNpcPlacement;
 use super::projection::CardAction;
 
 /// Task-log ids of the options, `<n>` from 1 (`afk::activity` on the server).
-const TASK_LOG_PREFIX: &str = "activity:commission/";
 
 /// A 每日任务 / 材料收购 command of the panel.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -136,7 +135,7 @@ fn log_row(world: &WorldSnapshot, index: usize) -> Option<&crate::world::QuestOb
         .quests
         .iter()
         .find(|quest| {
-            quest.id.strip_prefix(TASK_LOG_PREFIX).and_then(|id| id.parse().ok()) == Some(number)
+            quest.id.strip_prefix(crate::COMMISSION_TASK_PREFIX).and_then(|id| id.parse().ok()) == Some(number)
         })?
         .objectives
         .first()
@@ -265,6 +264,18 @@ fn reward_picks(daily: &DailyTasks) -> Vec<RewardPick> {
         .collect()
 }
 
+/// The last answer; without one, how far the character is from trading.
+fn notice(answer: &str, daily: &DailyTasks) -> String {
+    if !answer.is_empty() || daily.finished_days >= daily.trade_days {
+        return answer.to_owned();
+    }
+    crate::tr!(
+        "做完当天3个任务算一天，满{}天就能交易和摆摊（不用连续），现在{}天",
+        daily.trade_days,
+        daily.finished_days
+    )
+}
+
 pub(super) fn project(
     model: &UiModel,
     world: &WorldSnapshot,
@@ -310,6 +321,6 @@ pub(super) fn project(
         purchases_left: daily.purchases_left,
         purchases,
         pending: tasks.afk_pending,
-        notice: if hint.is_empty() { afk.message.clone() } else { hint.clone() },
+        notice: notice(if hint.is_empty() { &afk.message } else { hint }, daily),
     })
 }

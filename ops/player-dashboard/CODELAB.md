@@ -16,7 +16,7 @@ No game host, no art and no private files are needed. Background:
 
 ```bash
 cd ops/player-dashboard
-cargo test --release                     # sessions, poll SQL, journal export, 日志, report, HTTP, WebSocket
+cargo test --release                     # sessions, poll and 日志 SQL, journal export, 日志, report, HTTP, WebSocket
 cd web && pnpm install && pnpm run check # types, tests, build, no-JSON gate
 ```
 
@@ -53,7 +53,8 @@ log shows none of it: chat is never logged, not even in `cmds`.
 
 The dashboard runs its remote commands as `<--ssh prefix> '<command>'`. With
 the prefix `sh -c`, they run on your own machine instead. Make a tiny save
-with one character and one 日志 entry:
+with one character, and beside it the event log with one 日志 entry, using the
+table from the server's source:
 
 ```bash
 D=$(mktemp -d)
@@ -63,37 +64,47 @@ CREATE TABLE characters (account TEXT NOT NULL, name TEXT NOT NULL, data TEXT NO
 CREATE TABLE accounts (account TEXT PRIMARY KEY);
 INSERT INTO accounts VALUES ('demo');
 INSERT INTO characters VALUES ('demo', '甲侠客', '{\"saved_at_unix_ms\":1765000000000,\"player\":{\"level\":12,
-  \"map\":\"杭州城\",\"x\":100,\"y\":200,\"gold\":50,\"event_log\":{\"schema_version\":1,\"last_seq\":1,
-  \"entries\":[{\"seq\":1,\"at\":1765000000000,\"cat\":\"Combat\",\"kind\":\"Kill\",\"subj\":\"小妖\",\"qty\":120}]}}}', 1, 0);"
+  \"map\":\"杭州城\",\"x\":100,\"y\":200,\"gold\":50}}', 1, 0);"
+
+cd ops/player-dashboard
+L="$D/save.event_log.sqlite3"
+sed -n '/^const SCHEMA_SQL/,/^";/p' ../../server/crates/server/src/player_log/store.rs | sed '1d;$d' | sqlite3 "$L"
+KILL="INSERT INTO player_event_log (character_name, seq, at_ms, cat, kind, subject, quantity)"
+sqlite3 "$L" "$KILL VALUES ('甲侠客', 1, 1765000000000, 1, 1, '小妖', 120)"
 ```
 
 Poll it twice. `--ssh "sh -c"` runs the commands locally, and `--save-owner ""`
-reads the file as you: on the game host the read switches to the server's
+reads the files as you: on the game host the read switches to the server's
 account with `setpriv` (see the README).
 
-
 ```bash
-cd ops/player-dashboard
 cargo build --release
 B=target/release/xlqy-player-dashboard
 $B --db "$D/history.sqlite3" poll --ssh "sh -c" --save "$D/save.sqlite3" --save-owner "" --full
-#   1 characters changed, 1 new 日志 entries, 0 removed
+#   1 characters changed, 0 removed
+#   1 new 日志 entries
 $B --db "$D/history.sqlite3" poll --ssh "sh -c" --save "$D/save.sqlite3" --save-owner ""
-#   0 characters changed, 0 new 日志 entries, 0 removed
+#   0 characters changed, 0 removed
+#   0 new 日志 entries
 sqlite3 "$D/history.sqlite3" "SELECT character, kind, subject, quantity FROM log_entries"
 #   甲侠客|Kill|小妖|120
 ```
 
-The second poll found nothing because it sent the revision (1) and 日志
-sequence (1) it already held. Then:
+The second poll found nothing because it sent the save revision (1) and the
+place in the log (sequence 1 and its time) it already held. Then:
 
-- change the revision with `UPDATE characters SET revision = 2`, add an entry
-  with `"seq":2`, and poll again. Only the new entry arrives;
+- add an entry with `sqlite3 "$L" "$KILL VALUES ('甲侠客', 2, 1765000001000, 1, 1, '小妖', 130)"`
+  and poll again. Only the new entry arrives;
+- give an entry the kind 250, which no server writes: it is stored as
+  `未知记录 250`;
+- move the log away and poll: the command ends with an error, which on the
+  page is the 采集出错 alert;
 - run `$B --db "$D/history.sqlite3" report --out "$D/report.bin"` to write
   the FlatBuffers report the page would receive.
 
 `poll_sql` in `src/collect.rs` builds the query, and `src/collect/tests.rs`
-runs the same query on a save-shaped SQLite file.
+runs the same query on a save-shaped SQLite file. The 日志 is read by
+`src/event_log.rs`.
 
 ## 4. Add a kind of operator line
 

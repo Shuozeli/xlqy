@@ -10,6 +10,9 @@ use std::io::Cursor;
 
 use super::scanline::{self, Layout};
 
+#[path = "../../../../../build_support/picture_size.rs"]
+mod picture_size;
+
 /// Sheets above this decoded size are streamed per frame instead of cached
 /// (the largest enemy atlases decode to ~200 MiB).
 pub const MAX_CACHED_SHEET_BYTES: usize = 24 * 1024 * 1024;
@@ -24,13 +27,26 @@ pub struct DecodedSheet {
 impl DecodedSheet {
     #[cfg(not(target_arch = "wasm32"))]
     pub fn decode(source: &[u8]) -> Result<Self, String> {
+        if source.starts_with(b"RIFF") {
+            let picture = image::load_from_memory(source).map_err(|error| error.to_string())?;
+            let (width, height, rgba) = (
+                picture.width(),
+                picture.height(),
+                picture.into_rgba8().into_raw(),
+            );
+            return Ok(Self {
+                width,
+                height,
+                rgba,
+            });
+        }
         let mut decoder = SheetDecoder::new(source)?;
         while !decoder.step(usize::MAX)? {}
         decoder.finish()
     }
 
     /// Wrap already-decoded RGBA pixels (e.g. from native browser decode).
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(any(test, target_arch = "wasm32"))]
     pub fn from_rgba(width: u32, height: u32, rgba: Vec<u8>) -> Option<Self> {
         let expected = usize::try_from(width)
             .ok()?
@@ -87,14 +103,12 @@ impl DecodedSheet {
     }
 }
 
-/// Decoded byte size declared by a PNG header, without decoding pixels.
+/// Decoded byte size declared by a PNG or WebP header, without decoding pixels.
 pub fn declared_rgba_bytes(source: &[u8]) -> Option<usize> {
-    let decoder = png::Decoder::new(Cursor::new(source));
-    let reader = decoder.read_info().ok()?;
-    let info = reader.info();
-    usize::try_from(info.width)
+    let (width, height) = picture_size::picture_size(source)?;
+    usize::try_from(width)
         .ok()?
-        .checked_mul(usize::try_from(info.height).ok()?)?
+        .checked_mul(usize::try_from(height).ok()?)?
         .checked_mul(4)
 }
 

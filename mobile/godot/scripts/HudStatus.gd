@@ -11,6 +11,8 @@ signal request_sheet(sheet_name: Variant)
 const WIDTH := 250.0
 const BAR_H := 16.0
 const PORTRAIT := Vector2(54, 64)
+## The painted frame lies around the portrait.
+const PORTRAIT_RIM := 3
 const BAR_TEXT := 13
 const BUFF_SIZE := 30.0
 ## Further ones start a new row; the strip runs past the column on the right.
@@ -22,6 +24,8 @@ var bars: Dictionary = {}
 var name_lbl: Label = null
 var lv_lbl: Label = null
 var pk_lbl: Label = null
+var power_btn: Button = null
+var revert_body_btn: Button = null
 var state_lbl: Label = null
 var buff_row: Control = null
 var buff_grid: GridContainer = null
@@ -43,12 +47,15 @@ func _init() -> void:
 	custom_minimum_size = Vector2(WIDTH, 0)
 
 ## A bar with its numbers written on it, as on the desktop.
-func _bar(key: String, col: Color) -> ProgressBar:
+func _bar(key: String, col: Color, liquid: String) -> ProgressBar:
 	var pb := UIKit.progress_bar(0, col, BAR_H)
+	FrameArt.dress_bar(pb, liquid)
 	var lbl := Label.new()
 	lbl.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# The line is higher than the bar: over it on both sides, not only below.
+	lbl.grow_vertical = Control.GROW_DIRECTION_BOTH
 	lbl.add_theme_font_size_override("font_size", BAR_TEXT)
 	lbl.add_theme_color_override("font_color", Color.WHITE)
 	lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
@@ -76,6 +83,7 @@ func _set_pair(key: String, title: String, pair: Array) -> void:
 
 func build() -> void:
 	var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 10, 8, 6, "hud.hero")
+	FrameArt.dress(card, "panel")
 	card.gui_input.connect(_open_on_tap.bind(card, "character"))
 	add_child(card)
 	var sides := HBoxContainer.new()
@@ -101,14 +109,29 @@ func build() -> void:
 		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		head.add_child(lbl)
 	rows.add_child(head)
-	rows.add_child(_bar("hp", Color(0.80, 0.20, 0.18)))
-	rows.add_child(_bar("mp", Color(0.18, 0.44, 0.84)))
+	rows.add_child(_bar("hp", Color(0.80, 0.20, 0.18), "red"))
+	rows.add_child(_bar("mp", Color(0.18, 0.44, 0.84), "blue"))
 	var half := HBoxContainer.new()
 	half.add_theme_constant_override("separation", 4)
 	half.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	half.add_child(_bar("thew", Color(0.20, 0.56, 0.26)))
-	half.add_child(_bar("dander", Color(0.78, 0.42, 0.10)))
+	half.add_child(_bar("thew", Color(0.20, 0.56, 0.26), "green"))
+	half.add_child(_bar("dander", Color(0.78, 0.42, 0.10), "orange"))
 	rows.add_child(half)
+
+	# 综合战力, and the way to 打宝指南 as the emblem on the desktop.
+	power_btn = UIKit.btn("", "hud.power", "subtle", 13, 38.0)
+	power_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	power_btn.add_theme_color_override("font_color", UIKit.COL_GOLD)
+	power_btn.visible = false
+	power_btn.pressed.connect(func() -> void: request_sheet.emit("farm"))
+	add_child(power_btn)
+
+	revert_body_btn = UIKit.btn("解除变身", "hud.revert_body", "subtle", 13, 34.0)
+	revert_body_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	revert_body_btn.add_theme_color_override("font_color", UIKit.COL_GOLD)
+	revert_body_btn.visible = false
+	revert_body_btn.pressed.connect(func() -> void: UIKit.act("revert_body"))
+	add_child(revert_body_btn)
 
 	# The column only gets the strip's height, so that it keeps its width.
 	buff_row = Control.new()
@@ -134,6 +157,7 @@ func build() -> void:
 	add_child(tracker)
 
 	pet_card = UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 8, 8, 4, "hud.pet")
+	FrameArt.dress(pet_card, "panel")
 	pet_card.visible = false
 	pet_card.gui_input.connect(_open_on_tap.bind(pet_card, "bag"))
 	add_child(pet_card)
@@ -145,7 +169,7 @@ func build() -> void:
 	pet_lbl.clip_text = true
 	pet_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pet_rows.add_child(pet_lbl)
-	pet_rows.add_child(_bar("pet", Color(0.72, 0.24, 0.40)))
+	pet_rows.add_child(_bar("pet", Color(0.72, 0.24, 0.40), "pink"))
 
 	team_box = GridContainer.new()
 	team_box.columns = 2
@@ -176,6 +200,12 @@ func _portrait() -> Control:
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(portrait)
+	var rim := TextureRect.new()
+	rim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, -PORTRAIT_RIM)
+	rim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(rim)
+	FrameArt.when_ready("portrait", func(picture: Texture2D) -> void: rim.texture = picture)
 	lv_lbl = UIKit.label("1级", 11, UIKit.COL_GOLD)
 	lv_lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	lv_lbl.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -195,7 +225,7 @@ func _sync_portrait(uri: String) -> void:
 		UIKit.load_texture(portrait, uri, func(_tex: Texture2D) -> void: pass)
 
 func build_exp_bar() -> Control:
-	var bar := _bar("exp", Color(0.62, 0.48, 0.16))
+	var bar := _bar("exp", Color(0.62, 0.48, 0.16), "gold")
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return bar
 
@@ -251,6 +281,7 @@ func _team_row(index: int) -> Button:
 		UIKit.act("player_menu_team", row.text, int(beside.x), int(beside.y))
 	)
 	var life := UIKit.progress_bar(100, Color(0.88, 0.24, 0.22), 5.0)
+	FrameArt.fill_bar(life, "red")
 	life.name = "Life"
 	life.anchor_top = 1.0
 	life.anchor_bottom = 1.0
@@ -274,6 +305,14 @@ func _team_row(index: int) -> Button:
 	team_box.add_child(row)
 	return row
 
+func sync_power(v3: Dictionary) -> void:
+	var power := UIKit.s(v3, "power")
+	if power_btn.visible != (power != ""):
+		power_btn.visible = power != ""
+		UIKit.mark_dirty()
+	if power != "":
+		power_btn.text = "战力 %s · %s" % [power, UIKit.s(v3, "realm")]
+
 func sync(hero: Dictionary, hud: Dictionary) -> void:
 	if not hero.is_empty():
 		lv_lbl.text = "%d级" % UIKit.i(hero, "level", 1)
@@ -290,6 +329,10 @@ func sync(hero: Dictionary, hud: Dictionary) -> void:
 		if control == "" and UIKit.b(hero, "dead"):
 			control = "死亡"
 		state_lbl.text = control
+		var transformed := UIKit.b(hero, "bodyTransformed", false)
+		if revert_body_btn.visible != transformed:
+			revert_body_btn.visible = transformed
+			UIKit.mark_dirty()
 	if hud.is_empty():
 		return
 
@@ -351,8 +394,8 @@ func _sync_team(team: Array) -> void:
 		var mate: Dictionary = team[i]
 		row.text = UIKit.s(mate, "name")
 		(row.get_node("Prof") as Label).text = UIKit.s(mate, "prof")
-		var leader := UIKit.b(mate, "leader")
-		UIKit.tint(row, "font_color", UIKit.COL_GOLD if leader else UIKit.COL_TEXT)
+		var color := UIKit.COL_GOLD if UIKit.b(mate, "leader") else UIKit.COL_TEXT
+		UIKit.tint(row, "font_color", UIKit.COL_MUTED if UIKit.b(mate, "offline") else color)
 		(row.get_node("Life") as ProgressBar).value = UIKit.f(mate, "hpPct", 100.0)
 
 func _show(ctrl: Control, v: bool) -> void:

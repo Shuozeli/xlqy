@@ -2,7 +2,7 @@
 //! a life or experience change uses, the source rise/fade, and the glyph
 //! layout of `DrawHurt`.
 
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 use bevy::prelude::Vec2;
 

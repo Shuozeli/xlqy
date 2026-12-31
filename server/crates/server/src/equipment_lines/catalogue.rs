@@ -1,6 +1,7 @@
 //! Typed, validated equipment lines and the upgrade cost table.
 use super::declaration::{Declaration, LineDecl, PATH};
 use crate::items::ItemCatalogue;
+use crate::pet_mount::MOUNT_UPGRADE_FROM_TIERS;
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -147,7 +148,7 @@ impl EquipmentLineCatalogue {
         Ok(())
     }
 
-    /// Add the 坐骑升级 lines (60→70→80→90) of the pet/mount progression
+    /// Add the 坐骑升级 lines (50→60→70→80→90) of the pet/mount progression
     /// declaration. They share the gem cost table and add the declared
     /// 坐骑灵羽 per step.
     pub(crate) fn install_mount_lines(
@@ -172,10 +173,11 @@ impl EquipmentLineCatalogue {
                 });
             }
             ensure!(
-                members.first().is_some_and(|member| member.tier == 60)
+                members.first().is_some_and(|member| member.tier == MOUNT_UPGRADE_FROM_TIERS[0])
                     && members.last().is_some_and(|member| member.tier == MAX_TARGET_TIER),
-                "mount line {} must run from 60 to {MAX_TARGET_TIER}",
-                line.id
+                "mount line {} must run from {} to {MAX_TARGET_TIER}",
+                line.id,
+                MOUNT_UPGRADE_FROM_TIERS[0]
             );
             let decl = LineDecl {
                 id: line.id.clone(),

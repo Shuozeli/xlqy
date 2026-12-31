@@ -1,0 +1,415 @@
+{
+ "format": "xlqy-test-world",
+ "id": "play/geared-taoist",
+ "random_seed": 1,
+ "clock": {
+  "kind": "system"
+ },
+ "accounts": [
+  {
+   "id": "play",
+   "password": {
+    "kind": "test-default"
+   },
+   "characters": [
+    {
+     "id": "hero",
+     "name": "林清漪",
+     "archetype": "fresh-character",
+     "profession": "taoist",
+     "gender": "female",
+     "level": 120,
+     "experience": 0,
+     "ascension": 4,
+     "ascension_path": "demon",
+     "numen": 9000000,
+     "attributes": {
+      "strength": 400,
+      "celerity": 400,
+      "body": 2500,
+      "soul": 400,
+      "base_points": 50
+     },
+     "currencies": {
+      "gold": 500000000
+     },
+     "location": {
+      "map": "五行山山洞二",
+      "x": 8544,
+      "y": 2544
+     },
+     "equipment": [
+      {
+       "slot": "head",
+       "item": "绮罗灵冠",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "accessory",
+       "item": "绯红项链",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "ring-left",
+       "item": "血魔戒",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "ring-right",
+       "item": "血魔戒",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "wrist",
+       "item": "佛光手镯",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "body",
+       "item": "缥灵通神衣",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "feet",
+       "item": "观音渡莲靴",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "weapon",
+       "item": "九阴勾魂剑",
+       "enchant": 16,
+       "item_class": 4,
+       "quality": 3,
+       "gem_count": 0
+      },
+      {
+       "slot": "mount",
+       "item": "烟波浩淼"
+      },
+      {
+       "slot": "pet",
+       "item": "仙灵兽",
+       "pet_name": "仙灵兽",
+       "pet_level": 120,
+       "pet_faith": 220,
+       "pet_full_life": true,
+       "enchant": 5
+      }
+     ],
+     "bag": [
+      {
+       "item": "桃木纸",
+       "quantity": 40,
+       "slot": 0
+      },
+      {
+       "item": "符纸",
+       "quantity": 40,
+       "slot": 1
+      },
+      {
+       "item": "七彩金丹",
+       "quantity": 40,
+       "slot": 2
+      },
+      {
+       "item": "四相酒",
+       "quantity": 40,
+       "slot": 3
+      },
+      {
+       "item": "豹肉烧烤",
+       "quantity": 40,
+       "slot": 4
+      }
+     ],
+     "skills": [
+      {
+       "skill": "道家/剑术/001",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/002",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/003",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/004",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/005",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/006",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/007",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/008",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/009",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/010",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/011",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/012",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/013",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/014",
+       "level": 10
+      },
+      {
+       "skill": "道家/剑术/015",
+       "level": 7
+      },
+      {
+       "skill": "道家/剑术/016",
+       "level": 7
+      },
+      {
+       "skill": "道家/剑术/017",
+       "level": 7
+      },
+      {
+       "skill": "道家/咒术/001",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/002",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/003",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/004",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/005",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/006",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/007",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/008",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/009",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/010",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/011",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/012",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/013",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/014",
+       "level": 10
+      },
+      {
+       "skill": "道家/咒术/015",
+       "level": 7
+      },
+      {
+       "skill": "道家/咒术/016",
+       "level": 7
+      },
+      {
+       "skill": "道家/咒术/017",
+       "level": 7
+      },
+      {
+       "skill": "道家/符术/001",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/002",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/003",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/004",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/005",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/006",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/007",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/008",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/009",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/010",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/011",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/012",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/013",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/014",
+       "level": 10
+      },
+      {
+       "skill": "道家/符术/015",
+       "level": 7
+      },
+      {
+       "skill": "道家/符术/016",
+       "level": 7
+      },
+      {
+       "skill": "道家/符术/017",
+       "level": 7
+      },
+      {
+       "skill": "生活/剥取",
+       "level": 5
+      },
+      {
+       "skill": "生活/采集",
+       "level": 5
+      },
+      {
+       "skill": "生活/挖矿",
+       "level": 5
+      },
+      {
+       "skill": "生活/捕捉",
+       "level": 1
+      }
+     ],
+     "quick_skills": [
+      {
+       "slot": 0,
+       "skill": "道家/剑术/015"
+      },
+      {
+       "slot": 1,
+       "skill": "道家/咒术/013"
+      },
+      {
+       "slot": 2,
+       "skill": "道家/咒术/005"
+      },
+      {
+       "slot": 3,
+       "skill": "道家/剑术/006"
+      },
+      {
+       "slot": 4,
+       "skill": "道家/剑术/001"
+      },
+      {
+       "slot": 5,
+       "skill": "道家/符术/001"
+      },
+      {
+       "slot": 6,
+       "skill": "道家/符术/004"
+      },
+      {
+       "slot": 7,
+       "skill": "道家/符术/003"
+      },
+      {
+       "slot": 8,
+       "skill": "道家/剑术/003"
+      },
+      {
+       "slot": 9,
+       "skill": "生活/捕捉"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

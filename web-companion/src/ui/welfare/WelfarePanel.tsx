@@ -1,6 +1,5 @@
 // 福利 tab: today's 活跃度 (sources and progress), the five chests (领取),
-// the month's 签到 calendar with its milestones, the weekly 元宝 cap, the
-// 周活跃 chests, the 赛季 track and 成就.
+// the month's 签到 calendar with its milestones, the 周活跃 chests, the 赛季 track and 成就.
 // Every number and rule comes from the server; the 活动大使 NPC in 杭州城
 // shows the same data in its dialogue menu.
 import { Badge, Button, Card, Group, Loader, Progress, Stack, Text, Title } from '@mantine/core';
@@ -127,28 +126,6 @@ function Calendar({ welfare }: { readonly welfare: Welfare }) {
           </li>
         ))}
       </ul>
-    </Card>
-  );
-}
-
-function Week({ welfare }: { readonly welfare: Welfare }) {
-  return (
-    <Card withBorder radius="md" padding="sm">
-      <Group justify="space-between">
-        <Title order={4}>{t('本周元宝')}</Title>
-        <Text fw={700}>
-          {welfare.weekItemGold}/{welfare.weekItemGoldCap}
-        </Text>
-      </Group>
-      <Progress value={percent(welfare.weekItemGold, welfare.weekItemGoldCap)} mt="xs" aria-label={t("本周元宝进度")} />
-      <Text size="xs" c="dimmed" mt={4}>
-        {t('元宝来自80点宝箱和累计签到，每周一清零重新计算上限。')}
-      </Text>
-      {welfare.expLine !== '' && (
-        <Text size="xs" mt={4}>
-          {welfare.expLine}
-        </Text>
-      )}
     </Card>
   );
 }
@@ -362,7 +339,7 @@ export function WelfarePanel({ welfare }: { readonly welfare: Welfare }) {
       <Points welfare={welfare} />
       <Chests welfare={welfare} />
       <Calendar welfare={welfare} />
-      <Week welfare={welfare} />
+      {welfare.expLine !== '' && <Text size="xs">{welfare.expLine}</Text>}
       <WeeklyChests welfare={welfare} />
       <Season welfare={welfare} />
       <Achievements welfare={welfare} />

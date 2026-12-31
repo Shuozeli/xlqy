@@ -9,10 +9,12 @@
 //! * **ingest:** the same lines fetched once (the first run, or a backfill of
 //!   a previous host with `--since`/`--until`).
 //! * **poll:** `sqlite3 -readonly -ascii` over the save. It sends the save
-//!   revision and 日志 sequence the dashboard already holds of every
-//!   character, so the host parses only the characters whose save changed
-//!   and returns only their new 日志 entries. It never selects password
-//!   columns, and the save's 日志 is read only at schema version 1.
+//!   revision the dashboard already holds of every character, so the host
+//!   parses only the characters whose save changed. It never selects password
+//!   columns.
+//!
+//! The characters' 日志 and the players' feedback are read the same way, in
+//! `event_log.rs` and `feedback.rs`.
 //!
 //! `Remote` is a trait so tests never open a connection.
 
@@ -27,14 +29,12 @@ use tokio::process::{Child, Command};
 
 use crate::act::parse_presence;
 use crate::activity::{parse_line, Event, REMOTE_GREP};
-use crate::store::{Applied, Character, Known, LogEntry, Poll, Store};
+use crate::store::{Applied, Character, Known, Poll, Store};
 
 const CURSOR_PREFIX: &str = "-- cursor: ";
 /// `sqlite3 -ascii` separators: unit (field) and record.
 const UNIT: char = '\u{1f}';
 const RECORD: char = '\u{1e}';
-/// The save 日志 schema this reader understands (`player_log::SCHEMA_VERSION`).
-pub const LOG_SCHEMA_VERSION: i64 = 1;
 /// Longest journal field accepted from the export stream.
 const MAX_FIELD: usize = 1 << 20;
 
@@ -287,40 +287,24 @@ pub async fn follow(
 
 // ---- save poll --------------------------------------------------------------
 
-/// The characters to read (all of them when `full`, else those whose save
-/// revision differs from `known`), with the 日志 sequence already held: 0
-/// when the save's sequence went backwards (a character made again).
-fn changed_cte(known: &[Known], full: bool) -> String {
+/// The SQL of one poll: `C` rows (all characters when `full`, else those whose
+/// save revision differs from `known`) and one `A` row (the account count).
+pub fn poll_sql(known: &[Known], full: bool) -> String {
     let known_rows = if known.is_empty() {
-        "SELECT NULL, NULL, NULL, NULL WHERE 0".to_string()
+        "SELECT NULL, NULL, NULL WHERE 0".to_string()
     } else {
-        let rows: Vec<String> = known
-            .iter()
-            .map(|k| format!("({}, {}, {}, {})", sql_quote(&k.account), sql_quote(&k.name), k.revision, k.log_seq))
-            .collect();
+        let rows: Vec<String> =
+            known.iter().map(|k| format!("({}, {}, {})", sql_quote(&k.account), sql_quote(&k.name), k.revision)).collect();
         format!("VALUES {}", rows.join(", "))
     };
+    let p = |path: &str| format!("json_extract(c.data, '$.player.{path}')");
     format!(
-        "WITH known(account, name, revision, seq) AS ({known_rows}), \
-         changed AS MATERIALIZED (SELECT c.account, c.name, c.deleted, c.revision, c.data, \
-         json_extract(c.data, '$.player.event_log.schema_version') AS log_version, \
-         json_extract(c.data, '$.player.event_log.last_seq') AS log_seq, \
-         ifnull(k.seq, 0) AS held \
+        "WITH known(account, name, revision) AS ({known_rows}) \
+         SELECT 'C', c.account, c.name, c.deleted, c.revision, {}, {}, {}, {}, \
+         json_extract(c.data, '$.saved_at_unix_ms'), {}, {}, {}, {}, {}, {}, {} \
          FROM characters c LEFT JOIN known k ON k.account = c.account AND k.name = c.name \
-         WHERE {} OR k.revision IS NULL OR k.revision <> c.revision)",
-        if full { 1 } else { 0 }
-    )
-}
-
-/// The SQL of one poll: `C` rows (characters), `E` rows (new 日志 entries)
-/// and one `A` row (the account count).
-pub fn poll_sql(known: &[Known], full: bool) -> String {
-    let changed = changed_cte(known, full);
-    let p = |path: &str| format!("json_extract(data, '$.player.{path}')");
-    let e = |key: &str| format!("json_extract(e.value, '$.{key}')");
-    let characters = format!(
-        "{changed} SELECT 'C', account, name, deleted, revision, {}, {}, {}, {}, json_extract(data, '$.saved_at_unix_ms'), \
-         {}, {}, {}, {}, {}, {}, {}, log_version, log_seq FROM changed;",
+         WHERE {} OR k.revision IS NULL OR k.revision <> c.revision; \
+         SELECT 'A', count(*) FROM accounts;",
         p("level"),
         p("profession"),
         p("asc_class"),
@@ -332,24 +316,15 @@ pub fn poll_sql(known: &[Known], full: bool) -> String {
         p("exp"),
         p("on_sale"),
         p("guild_name"),
-    );
-    let fields: Vec<String> =
-        ["seq", "at", "cat", "kind", "subj", "id", "who", "map", "qty", "amt", "gold", "from", "to"].iter().map(|k| e(k)).collect();
-    let entries = format!(
-        "{changed} SELECT 'E', account, name, {} FROM changed, \
-         json_each(json_extract(data, '$.player.event_log.entries')) e \
-         WHERE log_version = {LOG_SCHEMA_VERSION} AND {} > (CASE WHEN log_seq < held THEN 0 ELSE held END);",
-        fields.join(", "),
-        e("seq"),
-    );
-    format!("{characters} {entries} SELECT 'A', count(*) FROM accounts;")
+        if full { 1 } else { 0 }
+    )
 }
 
 /// The game's SQLite save on the host, and the account the game server runs
 /// as (`owner`).
 ///
-/// The server opens a fresh connection for each write, so the save's `-wal`
-/// and `-shm` files come and go. A reader running as root that opens the save
+/// The server closes the save when nothing was written for a while, so its
+/// `-wal` and `-shm` files come and go. A reader running as root that opens the save
 /// while they are gone creates them as root and only then hands them to the
 /// owner; a server write in that gap fails with "unable to open database
 /// file", and that save is lost. So the read runs as `owner` (`setpriv`,
@@ -365,21 +340,47 @@ pub struct Save {
 /// How long the reader waits for a lock the server holds before giving up.
 const READ_BUSY_TIMEOUT_MS: u32 = 5_000;
 
-pub fn poll_command(save: &Save, known: &[Known], full: bool) -> String {
-    let as_owner = save.owner.as_deref().map_or(String::new(), |owner| {
+/// What to put before a command so that it runs as `owner`.
+pub(crate) fn as_owner(owner: Option<&str>) -> String {
+    owner.map_or(String::new(), |owner| {
         let owner = sh_quote(owner);
         format!("setpriv --reuid {owner} --regid {owner} --init-groups -- ")
-    });
+    })
+}
+
+/// Reads an SQLite file of the game on the host, as `owner`.
+pub(crate) fn sqlite_command(owner: Option<&str>, path: &str, sql: &str) -> String {
+    sqlite_on(owner, &sh_quote(path), sql)
+}
+
+/// The same with the file as a word of the shell.
+pub(crate) fn sqlite_on(owner: Option<&str>, file: &str, sql: &str) -> String {
     format!(
-        "{as_owner}sqlite3 -readonly -ascii -noheader -cmd {} {} {}",
+        "{}sqlite3 -readonly -ascii -noheader -cmd {} {} {}",
+        as_owner(owner),
         sh_quote(&format!(".timeout {READ_BUSY_TIMEOUT_MS}")),
-        sh_quote(&save.path),
-        sh_quote(&poll_sql(known, full))
+        file,
+        sh_quote(sql)
     )
 }
 
-fn records(text: &str) -> impl Iterator<Item = Vec<&str>> {
+pub fn poll_command(save: &Save, known: &[Known], full: bool) -> String {
+    sqlite_command(save.owner.as_deref(), &save.path, &poll_sql(known, full))
+}
+
+pub(crate) fn records(text: &str) -> impl Iterator<Item = Vec<&str>> {
     text.split(RECORD).filter(|r| !r.trim().is_empty()).map(|r| r.split(UNIT).collect())
+}
+
+/// Reads a text column selected with `hex()`.
+pub(crate) fn unhex(field: &str) -> Result<String> {
+    let bytes = field
+        .as_bytes()
+        .chunks(2)
+        .map(|pair| std::str::from_utf8(pair).ok().filter(|p| p.len() == 2).and_then(|p| u8::from_str_radix(p, 16).ok()))
+        .collect::<Option<Vec<u8>>>()
+        .context("text is not hex")?;
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
 }
 
 fn number(field: &str) -> Option<i64> {
@@ -395,7 +396,7 @@ pub fn parse_poll(text: &str, full: bool) -> Result<Poll> {
         let s = |i: usize| fields[i].to_string();
         match fields[0].trim() {
             "C" => {
-                ensure!(fields.len() == 19, "character row has {} fields, expected 19", fields.len());
+                ensure!(fields.len() == 17, "character row has {} fields, expected 17", fields.len());
                 poll.characters.push(Character {
                     account: s(1),
                     name: s(2),
@@ -413,28 +414,6 @@ pub fn parse_poll(text: &str, full: bool) -> Result<Poll> {
                     exp: n(14),
                     vending: n(15) == Some(1),
                     guild: s(16),
-                    log_version: n(17),
-                    log_seq: n(18).unwrap_or(0),
-                });
-            }
-            "E" => {
-                ensure!(fields.len() == 16, "日志 row has {} fields, expected 16", fields.len());
-                poll.entries.push(LogEntry {
-                    account: s(1),
-                    character: s(2),
-                    seq: n(3).context("日志 row without a sequence")?,
-                    at_ms: n(4).context("日志 row without a time")?,
-                    category: s(5),
-                    kind: s(6),
-                    subject: s(7),
-                    subject_id: s(8),
-                    counterpart: s(9),
-                    place: s(10),
-                    quantity: n(11).unwrap_or(0),
-                    amount: n(12).unwrap_or(0),
-                    gold_delta: n(13).unwrap_or(0),
-                    before: n(14).unwrap_or(0),
-                    after: n(15).unwrap_or(0),
                 });
             }
             "A" => {
@@ -449,25 +428,12 @@ pub fn parse_poll(text: &str, full: bool) -> Result<Poll> {
 }
 
 /// Reads what changed in the save since the last poll and stores it.
-/// Characters whose 日志 has an unknown schema version keep their state but
-/// none of their entries (the poll never selects them), and are reported in
-/// the error.
 pub async fn poll(store: &Mutex<Store>, remote: &impl Remote, save: &Save, full: bool) -> Result<Applied> {
     let known = store.lock().unwrap().known()?;
-    let text = remote.run(&poll_command(save, &known, full)).await?;
-    let mut poll = parse_poll(&text, full)?;
-    let mut unreadable = Vec::new();
-    for c in &mut poll.characters {
-        if c.log_version.is_some_and(|v| v != LOG_SCHEMA_VERSION) {
-            // Hold nothing of it, so a newer reader copies every entry.
-            c.log_seq = 0;
-            unreadable.push(c.name.clone());
-        }
-    }
+    let poll = parse_poll(&remote.run(&poll_command(save, &known, full)).await?, full)?;
     let applied = store.lock().unwrap().apply_poll(&poll)?;
-    ensure!(unreadable.is_empty(), "日志 of an unknown schema version, not read: {}", unreadable.join(", "));
     Ok(applied)
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

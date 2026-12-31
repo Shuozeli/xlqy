@@ -18,6 +18,9 @@ pub struct AssistantConfigEditor {
     pub draft: AssistantConfigState,
     pub dirty: bool,
     pub saving: bool,
+    /// True while an explicit server pull (`C2sAssistantSnapshotRequest`) is in
+    /// flight after opening or reloading the Assistant window.
+    pub syncing: bool,
     pub conflict: bool,
     pub feedback: String,
     pub pending_request_id: Option<u64>,

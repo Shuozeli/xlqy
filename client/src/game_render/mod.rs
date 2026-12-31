@@ -20,11 +20,14 @@ use action_frame::*;
 pub mod input;
 pub mod map;
 mod preload;
+mod registry;
 pub(crate) mod scene_order;
 pub mod sprite;
+pub mod title_shader;
 pub mod vfx;
 pub(crate) mod weather;
 pub(crate) mod world_sync;
+pub use registry::WorldVisualRegistry;
 
 /// Convert one exported skill stage declaration into its typed geometry.
 pub(crate) fn skill_stage_geometry(stage: &serde_json::Value) -> vfx::StageGeometry {
@@ -50,7 +53,7 @@ pub(crate) fn skill_stage_geometry(stage: &serde_json::Value) -> vfx::StageGeome
 }
 
 use bevy::{prelude::*, ui::ComputedStackIndex};
-use std::collections::{HashMap, HashSet};
+use bevy::platform::collections::{HashMap, HashSet};
 use xlqy_testkit::{
     LogicalRect, UiComponentObservation, UiImageMode, UiNodeKind, UiRenderNode, UiRenderTree,
     UiTraceCoverage, UiTraceCoverageGap, UiTraceOwnershipIssue,
@@ -154,11 +157,15 @@ impl Plugin for GameRenderPlugin {
             .init_resource::<input::VendingSignHover>()
             .init_resource::<input::GameplayKeys>();
         app.init_resource::<input::HeldRun>().add_plugins((
+            input::FingerPlugin,
             preload::PreloadPlugin,
             weather::WeatherPlugin,
             sprite::compositing::CompositingPlugin,
+            title_shader::TitleShaderPlugin,
+            sprite::gpu_limit::GpuAtlasLimitPlugin,
         ));
         app.init_resource::<vfx::ClickMarker>()
+            .init_resource::<crate::overhead_titles::OverheadTitles>()
             .init_resource::<map::MapObjectAnimation>()
             .add_plugins(image_crop::ImageCropPlugin)
             .add_plugins(actor_pick_frames::ActorPickFramesPlugin)
@@ -180,7 +187,7 @@ impl Plugin for GameRenderPlugin {
                 .chain(),
         );
         // When each part of a new map appeared (`xlqy_map_timeline`).
-        app.add_systems(PostUpdate, map::change_timeline::observe_map_change);
+        app.add_systems(PostUpdate, map::observe_map_change);
         // A rendering observation: it runs after text, layout, clipping and
         // stacking resolve (unordered it reported 0×0 rectangles after a
         // screen-tree rebuild), and only on pages that read it.
@@ -847,7 +854,11 @@ fn publish_render_report(
                 entity.sprite.as_ref(),
                 entity.direction,
                 Some("打坐"),
-                !entity.school.is_empty(),
+                actors::vending_sign_has_badge(
+                    &entity.guild_name,
+                    &entity.school,
+                    &entity.active_title,
+                ),
             );
             serde_json::json!({
                 "entity_id": entity.id,
@@ -876,7 +887,7 @@ fn publish_render_report(
             world.char.sprite.as_ref(),
             direction,
             Some("打坐"),
-            false,
+            actors::vending_sign_has_badge(&world.char.guild_name, "", &world.char.active_title),
         );
         serde_json::json!({
             "entity_id": "player.local",
@@ -1167,6 +1178,7 @@ fn publish_render_report(
     let user_data_report = view.user_data.as_ref().map(|user| {
         serde_json::json!({
             "inspection_kind": format!("{:?}", user.inspection_kind),
+            "notice": user.notice,
             "name": user.name,
             "favor": user.favor,
             "level": user.level,
@@ -1211,7 +1223,7 @@ fn publish_render_report(
                 "author": notice.author,
                 "text": notice.text,
             })).collect::<Vec<_>>(),
-            "pending_invitation": guild.pending_invitation.as_ref().map(|invitation| serde_json::json!({
+            "pending_invitation": guild.pending_invitations.first().map(|invitation| serde_json::json!({
                 "guild_name": invitation.guild_name,
                 "inviter": invitation.inviter,
                 "guild_revision": invitation.guild_revision,
@@ -1358,6 +1370,8 @@ fn publish_render_report(
         "synchronized": assistant.synchronized,
         "can_start": assistant.can_start(),
         "can_stop": assistant.can_stop(),
+        "asked": format!("{:?}", assistant.asked).to_lowercase(),
+        "wait": assistant_observation::wait_report(&assistant.notes),
         "running": assistant.phase.is_running(),
         "run_checkbox_checked": assistant.run_checkbox_checked,
         "phase": format!("{:?}", assistant.phase).to_lowercase(),
@@ -1408,8 +1422,6 @@ fn publish_render_report(
         "draft_auto_team": editor.draft.auto_team,
         "saved_auto_repair": editor.saved.auto_repair,
         "draft_auto_repair": editor.draft.auto_repair,
-        "saved_auto_identify": editor.saved.auto_identify,
-        "draft_auto_identify": editor.draft.auto_identify,
         "saved_auto_open_package": editor.saved.auto_open_package,
         "draft_auto_open_package": editor.draft.auto_open_package,
         "saved_efficiency": assistant_observation::efficiency_config_report(
@@ -1671,8 +1683,8 @@ fn publish_render_report(
                 name: member.name.as_str(),
                 is_leader: member.is_leader,
             }).collect::<Vec<_>>(),
-            "pending_invitation": world.pending_team_invitation.as_ref().map(|invitation| invitation.leader.as_str()),
-            "pending_application": world.pending_team_application.as_ref().map(|application| application.applicant.as_str()),
+            "pending_invitation": world.pending_team_invitations.first().map(|invitation| invitation.leader.as_str()),
+            "pending_application": world.pending_team_applications.first().map(|application| application.applicant.as_str()),
         },
         "hud": {
             "level": world.char.level,
@@ -1750,196 +1762,6 @@ mod registry_tests;
 
 #[derive(Component, Clone, Debug, PartialEq, Eq, Hash)]
 pub struct WorldVisualKey(pub String);
-
-#[derive(Resource, Default)]
-pub struct WorldVisualRegistry {
-    entities: HashMap<String, Entity>,
-    live: HashSet<String>,
-    /// The bundle last inserted per visual: an equal bundle is not
-    /// re-inserted, so it does not mark its components changed (text
-    /// relayout, transform propagation, sprite re-extraction).
-    signatures: HashMap<String, Box<dyn std::any::Any + Send + Sync>>,
-    // Keep runtime HTTP image handles strong across animation frames. Without
-    // this cache, a generated `/sprite?...` handle is dropped before its fetch
-    // completes when the next 80 ms frame replaces it, so actors remain in
-    // `Loading` forever.
-    images: image_cache::ImageCache,
-    prepared_images:
-        prepared_images::PreparedImages<Handle<Image>, { prepared_images::MAX_LOCAL_IMAGES }>,
-    prepared_map_images: prepared_images::PreparedImages<Handle<Image>, 512>,
-    prepared_remote_images: prepared_images::PreparedImages<Handle<Image>, 1024>,
-    // `remote_prefetch::frame_plan_key` of the last remote-frame plan.
-    remote_frame_plan: Option<u64>,
-    prepared_remote_sheets: prepared_images::PreparedImages<Handle<Image>, 64>,
-    // Animation URLs advance faster than a first-time HTTP frame can always be
-    // fetched and decoded. Keep the last loaded living-actor image assigned to
-    // each visual across frame/action/direction changes with the same source,
-    // geometry and equipment. Death bypasses this fallback below; a different
-    // actor body must never masquerade as the requested image.
-    // The texture and its atlas crop are one display decision. Retaining only
-    // the handle can pair an old action sheet with the new action's rectangle,
-    // while retaining only the requested rectangle exposes a dot until the
-    // replacement sheet finishes decoding.
-    displayed_images: frame_fallback::FrameFallback<(
-        Handle<Image>,
-        Option<Rect>,
-        Option<sprite::FrameGeometry>,
-    )>,
-    actor_states: HashMap<String, (i64, u64)>,
-    local_death: actors::local_death::Playback,
-    pose_clock: actors::pose_clock::PoseClock,
-    one_shot_clips: actors::remote_action::OneShotClips,
-    corpse_fade: actors::corpse_fade::Tracker,
-    frame_wants: frame_wants::FrameWants,
-    overhead_chat: actors::chat_bubble::OverheadChatState,
-}
-
-impl WorldVisualRegistry {
-    /// The remote-actor frame plan, rebuilt only when its key changed or the
-    /// last plan is not yet admitted in full (see `PreparedImages::complete`).
-    pub fn prepare_remote_frames(
-        &mut self,
-        assets: &AssetServer,
-        key: u64,
-        plan: impl FnOnce() -> Vec<String>,
-    ) {
-        if self.remote_frame_plan == Some(key)
-            && self.prepared_remote_images.complete()
-        {
-            prepared_images::settle(&mut self.prepared_remote_images, assets);
-            return;
-        }
-        self.remote_frame_plan = Some(key);
-        prepared_images::advance(&mut self.prepared_remote_images, assets, plan());
-    }
-    pub fn prepare_remote_sheets(&mut self, assets: &AssetServer, urls: Vec<String>) {
-        prepared_images::advance_serial(&mut self.prepared_remote_sheets, assets, urls);
-    }
-    pub fn prepare_map_images(&mut self, assets: &AssetServer, urls: Vec<String>) {
-        prepared_images::advance(&mut self.prepared_map_images, assets, urls);
-    }
-    pub fn prepare_local_images(&mut self, assets: &AssetServer, urls: Vec<String>) {
-        prepared_images::advance(&mut self.prepared_images, assets, urls);
-        // The local player's frames never wait behind other actors' prefetch.
-        for url in self.prepared_images.pending_urls() {
-            self.frame_wants.want(url, crate::package_assets::wants::Want::Clip);
-        }
-    }
-    pub fn begin(&mut self) {
-        self.live.clear();
-    }
-
-    pub fn image(&mut self, assets: &AssetServer, url: impl Into<String>) -> Handle<Image> {
-        let url = url.into();
-        if let Some(handle) = self.prepared_images.get(&url) {
-            return handle.clone();
-        }
-        if let Some(handle) = self.prepared_map_images.get(&url) {
-            return handle.clone();
-        }
-        if let Some(handle) = self.prepared_remote_images.get(&url) {
-            return handle.clone();
-        }
-        if let Some(handle) = self.prepared_remote_sheets.get(&url) {
-            return handle.clone();
-        }
-        if let Some(handle) = self.images.get(&url) {
-            return handle;
-        }
-        let handle = crate::load_runtime_image(assets, url.clone());
-        self.images.insert(url, handle.clone());
-        handle
-    }
-
-    pub fn displayed_image(
-        &mut self,
-        assets: &AssetServer,
-        visual_key: &str,
-        url: impl Into<String>,
-    ) -> Handle<Image> {
-        let url = url.into();
-        let requested = self.image(assets, url.clone());
-        let loaded = matches!(
-            assets.load_state(requested.id()),
-            bevy::asset::LoadState::Loaded
-        );
-        self.displayed_images
-            .select(visual_key, &url, (requested, None, None), loaded)
-            .0
-    }
-
-    pub fn actor_state_phase_ms(&mut self, id: &str, state: i64, now_ms: u64) -> u64 {
-        let started_at_ms = match self.actor_states.entry(id.to_owned()) {
-            std::collections::hash_map::Entry::Occupied(mut entry) => {
-                if entry.get().0 != state {
-                    entry.insert((state, now_ms));
-                }
-                entry.get().1
-            }
-            std::collections::hash_map::Entry::Vacant(entry) => entry.insert((state, now_ms)).1,
-        };
-        now_ms.saturating_sub(started_at_ms)
-    }
-
-    /// A visual changed outside `upsert` (the selection highlight tint):
-    /// its next upsert re-inserts the bundle even when unchanged.
-    pub fn invalidate(&mut self, key: &str) {
-        self.signatures.remove(key);
-    }
-
-    pub fn upsert<B: Bundle + same_visual::SameVisual>(
-        &mut self,
-        commands: &mut Commands,
-        key: impl Into<String>,
-        bundle: B,
-    ) {
-        let key = key.into();
-        if let Some(entity) = self.entities.get(&key).copied() {
-            let unchanged = self
-                .signatures
-                .get(&key)
-                .and_then(|previous| previous.downcast_ref::<B>())
-                .is_some_and(|previous| previous.same_visual(&bundle));
-            if !unchanged {
-                self.signatures.insert(key.clone(), Box::new(bundle.clone()));
-                commands
-                    .entity(entity)
-                    .insert((Visibility::Visible, bundle));
-            }
-            self.live.insert(key);
-        } else {
-            self.live.insert(key.clone());
-            self.signatures.insert(key.clone(), Box::new(bundle.clone()));
-            let entity = commands
-                .spawn((
-                    WorldVisual,
-                    WorldVisualKey(key.clone()),
-                    Visibility::Visible,
-                    bundle,
-                ))
-                .id();
-            self.entities.insert(key, entity);
-        }
-    }
-
-    pub fn finish(&mut self, commands: &mut Commands) {
-        let stale = self
-            .entities
-            .keys()
-            .filter(|key| !self.live.contains(*key))
-            .cloned()
-            .collect::<Vec<_>>();
-        for key in stale {
-            if let Some(entity) = self.entities.remove(&key) {
-                commands.entity(entity).despawn();
-            }
-            self.signatures.remove(&key);
-            self.displayed_images.remove(&key);
-            self.frame_wants.forget(&key);
-        }
-        self.frame_wants.publish();
-    }
-}
 
 fn advance_actor_action(mut walker: ResMut<crate::Walker>, timeline: Res<crate::clock::RenderTimeline>) {
     local_swing::advance(&mut walker, timeline.now_seconds());

@@ -212,7 +212,7 @@ pub fn aim_auto_enhance(world: &mut WorldSnapshot) {
     let Some(item) = box_item(&world.craft) else {
         return;
     };
-    let cap = super::enhance_preview::star_cap(item).max(1);
+    let cap = super::enhance_preview::star_cap(world, item).max(1);
     let star = item.enchant.max(0) as u8;
     let target = world.auto_enhance.target_star;
     if target <= star || target > cap {

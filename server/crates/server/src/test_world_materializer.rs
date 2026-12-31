@@ -408,7 +408,6 @@ fn materialize_character(
             equipment_seed.quality,
             equipment_seed.item_class,
             equipment_seed.appearance_flags,
-            equipment_seed.identified,
             equipment_seed.wu_xing,
             equipment_seed.gem_count,
         )?;
@@ -474,7 +473,6 @@ fn materialize_character(
                 range_seed.quality,
                 range_seed.item_class,
                 range_seed.appearance_flags,
-                range_seed.identified,
                 range_seed.wu_xing,
                 range_seed.gem_count,
             )?;
@@ -497,7 +495,6 @@ fn materialize_character(
             bag_seed.quality,
             bag_seed.item_class,
             bag_seed.appearance_flags,
-            bag_seed.identified,
             bag_seed.wu_xing,
             bag_seed.gem_count,
         )?;
@@ -519,7 +516,6 @@ fn materialize_character(
             quick_seed.quality,
             quick_seed.item_class,
             quick_seed.appearance_flags,
-            quick_seed.identified,
             quick_seed.wu_xing,
             quick_seed.gem_count,
         )?;
@@ -541,7 +537,6 @@ fn materialize_character(
             store_seed.quality,
             0,
             0,
-            true,
             0,
             0,
         )?;
@@ -575,6 +570,8 @@ fn materialize_character(
     player.stage_skill_grant = Some(player.asc_class);
     player.life_skill_grant = crate::skills::FREE_GATHERING_RANK;
     player.class_change_skills_checked = true;
+    // It also states what the mailbox holds.
+    crate::travel_scrolls::gift::note(&mut player)?;
     for quick in &seed.quick_skills {
         player.quick_skill_ids[usize::from(quick.slot)] = quick.skill.clone();
     }
@@ -600,7 +597,6 @@ fn materialize_item(
     quality: i32,
     item_class: i32,
     appearance_flags: u32,
-    identified: bool,
     wu_xing: u8,
     gem_count: u8,
 ) -> Result<ItemSlot> {
@@ -630,7 +626,6 @@ fn materialize_item(
         item
     };
     item.bound = bound;
-    item.identified = identified;
     item.wu_xing = WuXing::from_u8(wu_xing.saturating_add(1));
     item.gem_count = gem_count;
     Ok(item)
@@ -903,6 +898,8 @@ pub fn seed_world_source(
     source: &str,
     options: &SeedTestWorldOptions,
 ) -> Result<SeededTestWorld> {
+    // The rules that belong to this data, wherever the program runs.
+    crate::v3_config::init_global(data_root.join("v3")).map_err(anyhow::Error::msg)?;
     let declaration_sha256 = sha256_bytes(source.as_bytes());
     let world = xlqy3_test_world::parse(source)?;
     let catalogue = ProductionReferenceCatalogue::load(data_root)?;
@@ -1068,12 +1065,12 @@ mod tests {
     }
 
     #[test]
-    fn durability_fixture_retains_source_maximum_and_unidentified_state() -> Result<()> {
+    fn durability_fixture_retains_source_maximum() -> Result<()> {
         // Arrange
         let mut declaration = xlqy3_test_world::parse(WORLD)?;
         let seed = &mut declaration.accounts[0].characters[0];
         seed.bag = serde_json::from_value(serde_json::json!([
-            {"slot": 7, "item": "金鳞刀", "wear": 0, "identified": false}
+            {"slot": 7, "item": "金鳞刀", "wear": 0}
         ]))?;
         let catalogue = ProductionReferenceCatalogue::load(&data_root())?;
         let original = catalogue.items.new_slot("金鳞刀", 1)?;
@@ -1086,7 +1083,6 @@ mod tests {
         assert_eq!(item.wear, 0);
         assert_eq!(item.wear_max, original.wear_max);
         assert!(item.wear_max > 0);
-        assert!(!item.identified);
         assert_ne!(item.source_instance_id, 0);
         Ok(())
     }

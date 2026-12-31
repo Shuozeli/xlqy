@@ -1,8 +1,10 @@
-use anyhow::Result;
+use anyhow::{Context, Result};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use crate::game_thread::GameThread;
+use crate::live_file::{LiveFile, LiveRules};
 use crate::{
     crafting, db, death_scripts, dungeon, equipment_lines, flowers, gathering, items, loot,
     mount_render, mounts, passability, pets, shop, skills, snapshot, storage_snapshot, task_ir,
@@ -11,8 +13,8 @@ use crate::{
     ws,
 };
 
-mod lock_watchdog;
 mod panic_log;
+mod watchdog;
 
 /// Maximum concurrent blocking SQLite calls allowed on the blocking thread
 /// pool. Prevents login/reconnect bursts from spawning hundreds of OS threads.
@@ -63,23 +65,13 @@ pub(crate) async fn auth_blocking<T: Send + 'static>(
         .map_err(|error| anyhow::anyhow!("auth task failed: {error}"))?
 }
 
-/// Runs blocking storage work that borrows the caller's state (a
-/// revision-checked commit, a record reload) without stalling an async
-/// worker: on the multi-threaded runtime the worker hands its other tasks
-/// to the rest of the pool while `work` runs (`block_in_place`); on a
-/// current-thread runtime (unit tests) it runs inline. Locks the caller
-/// holds stay held, exactly as when the call blocked the worker.
-pub(crate) fn storage_in_place<T>(work: impl FnOnce() -> T) -> T {
-    match tokio::runtime::Handle::try_current().map(|handle| handle.runtime_flavor()) {
-        Ok(tokio::runtime::RuntimeFlavor::MultiThread) => tokio::task::block_in_place(work),
-        _ => work(),
-    }
-}
-
 pub struct ServerConfig {
     pub ws_plain_bind: String,
     #[cfg(unix)]
     pub ws_unix_socket: Option<PathBuf>,
+    /// Where the admin tool ([`crate::admin`]) reaches this server.
+    #[cfg(unix)]
+    pub admin_socket: Option<PathBuf>,
     pub data: PathBuf,
     /// `sqlite:/absolute/path/save.sqlite3`.
     pub storage_url: String,
@@ -119,6 +111,11 @@ pub(crate) async fn run_server_with(
         args.desktop_local || args.ws_unix_socket.is_none(),
         "--ws-unix-socket requires --desktop-local"
     );
+    #[cfg(unix)]
+    anyhow::ensure!(
+        !args.desktop_local || args.admin_socket.is_none(),
+        "--admin-socket is only for a dedicated server, not --desktop-local"
+    );
     let simulation_clock = if args.debug_simulation {
         if args.debug_start_paused {
             engine_clock::controlled_clock_start_paused(args.debug_clock_unix_ms)
@@ -141,6 +138,13 @@ pub(crate) async fn run_server_with(
         engine_clock::system_clock()
     };
 
+    let v3_dir = args.data.join("v3");
+    if v3_dir.join("economy.json").exists() {
+        crate::v3_config::init_global(&v3_dir)
+            .map_err(|e| anyhow::anyhow!("load v3 dynamic configs: {e}"))?;
+        tracing::info!(dir = %v3_dir.display(), "XLQY 3.0 rules loaded");
+    }
+
     let actor_sprites = snapshot::load_sprite_catalogue(&args.data)?;
     tracing::info!(
         entries = actor_sprites.entry_count(),
@@ -152,36 +156,27 @@ pub(crate) async fn run_server_with(
 
     let storage_url = args.storage_url;
     db::init_schema(&storage_url)?;
+    db::check_writable(&storage_url).context("the save database cannot be written")?;
     let loaded_guilds = db::load_guild_registry(&storage_url)?;
     tracing::info!(
         guilds = loaded_guilds.registry.guilds.len(),
         revision = loaded_guilds.revision,
         "Recovered authoritative guild registry"
     );
-    match db::drain_character_commands(&storage_url) {
-        Ok(restored) if restored.completed > 0 || restored.ambiguous > 0 => {
-            tracing::info!(
-                completed = restored.completed,
-                ambiguous = restored.ambiguous,
-                "Drained durable character restoration commands"
-            );
-        }
-        Ok(_) => {}
-        Err(error) => {
-            tracing::warn!(
-                %error,
-                "Durable character restoration remains pending after startup drain failure"
-            );
-        }
+    let restored = db::drain_character_commands(&storage_url).context("bring back characters")?;
+    if restored.completed > 0 || restored.ambiguous > 0 {
+        tracing::info!(
+            completed = restored.completed,
+            ambiguous = restored.ambiguous,
+            "Drained durable character restoration commands"
+        );
     }
     tracing::info!("Using SQLite player state storage");
 
     let npc_templates = world::load_npc_templates(&args.data)?;
     tracing::info!("Loaded {} NPC templates", npc_templates.len());
-    // The selected-source task IR below is the only task authority. The
-    // historical normalized `data/quests` export (identity collisions) is not
-    // loaded; NPCs without an exact source dialogue script fail closed to the
-    // ordinary greeting.
+    // The selected-source task IR is the only task authority; NPCs without an
+    // exact source dialogue script fail closed to the ordinary greeting.
     let task_ir = task_ir::TaskIrCatalogue::load(&args.data)?;
     let task_objectives =
         task_objectives::TaskObjectiveCatalogue::load_with_ir(&args.data, &task_ir)?;
@@ -231,6 +226,7 @@ pub(crate) async fn run_server_with(
     let mut equipment_lines = equipment_lines::EquipmentLineCatalogue::load(&args.data, &items)?;
     // 坐骑升级 60→90 (pet/mount progression) rides the same line mechanism.
     equipment_lines.install_mount_lines(&pet_mount_rules, &items)?;
+    let gear = crate::v3_service::GearTable::new(&items, &equipment_lines);
     crate::pet_mount::publish_spring_display(&pet_mount_rules);
     items.attach_pet_mount_rules(std::sync::Arc::new(pet_mount_rules));
     // Item frames date timed effects (有效期至) in the server's local calendar.
@@ -317,16 +313,93 @@ pub(crate) async fn run_server_with(
         claimers = reward_claimers.len(),
         "Loaded today's 活跃度 chest claimers from the reward ledger"
     );
-    let snapshot_sink = storage_snapshot::SnapshotSink::start(storage_url.clone());
+    let character_names = crate::character_names::CharacterNames::load(&storage_url)?;
+    let tower_history = crate::db::load_tower_history(&storage_url)?;
+    let gift_rules = crate::gift_codes::GiftRules::load(&args.data, &items)?;
+    let gift_codes =
+        crate::gift_codes::GiftCodes::new(gift_rules, crate::db::gift_codes::load(&storage_url)?);
+    let mut holiday_gifts = crate::holiday_gifts::HolidayGifts::load(&args.data, &items)?;
+    if args.debug_simulation && args.debug_clock_unix_ms.is_none() {
+        // What an E2E world has does not depend on the day it runs.
+        holiday_gifts = Default::default();
+    }
+    tracing::info!(
+        codes = gift_codes.len(),
+        holidays = holiday_gifts.len(),
+        "Loaded gifts"
+    );
+    let feedback = if args.desktop_local {
+        Default::default()
+    } else {
+        crate::feedback::FeedbackDesk::beside_the_save(&args.data, &storage_url)?
+    };
+    let (kept_teams, kept_bosses, run_seats) = match args.desktop_local {
+        true => Default::default(),
+        false => (
+            crate::db::kept_teams::load(&storage_url)?,
+            crate::db::kept_bosses::load(&storage_url)?,
+            crate::db::run_seats::load(&storage_url)?,
+        ),
+    };
+    let saving_rules = storage_snapshot::SavingRules::load(&args.data)?;
+    let stop_limit = saving_rules.stop_limit;
+    let worker_rules = crate::workers::WorkerRules::load(&args.data)?;
+    let keep_addresses = crate::login_addresses::KeepAddresses::load(&args.data)?;
+    let trading_file = std::env::var_os("XLQY_TRADING_RULES").map(std::path::PathBuf::from);
+    // E2E worlds trade with new characters, unless they name their own rules.
+    let trading = (trading_file.is_some() || !args.debug_simulation)
+        .then(|| LiveFile::<crate::trading::TradingRules>::open(&args.data, trading_file))
+        .transpose()?;
+    let sight = LiveFile::<crate::assistant::sight::Sight>::open(&args.data, None)?;
+    let ring_file = std::env::var_os("XLQY_QUEST_RING_RULES").map(std::path::PathBuf::from);
+    let quest_ring = LiveFile::<crate::quest_ring::QuestRingRules>::open(&args.data, ring_file)?;
+    let pet_rules_file = std::env::var_os("XLQY_PET_RULES").map(std::path::PathBuf::from);
+    let pet_rules = LiveFile::<crate::pet_rules::PetRules>::open(&args.data, pet_rules_file)?;
+    let couple_file = std::env::var_os("XLQY_COUPLE_RULES").map(std::path::PathBuf::from);
+    let couples = LiveFile::<crate::couple_rules::CoupleRules>::open(&args.data, couple_file)?;
+    let travel_file = std::env::var_os("XLQY_TRAVEL_SCROLL_RULES").map(std::path::PathBuf::from);
+    let travel = LiveFile::<crate::travel_scrolls::TravelRules>::open(&args.data, travel_file)?;
+    // Before the first save. The staff of a single-player world is its player.
+    let ledger = match args.desktop_local {
+        true => None,
+        false => {
+            let rules = crate::item_ledger::LedgerRules::load(&args.data)?;
+            // A broken ledger is no reason to keep the players out.
+            crate::item_ledger::start(&storage_url, rules).unwrap_or_else(|error| {
+                tracing::error!(error = %format!("{error:#}"), "there is no item ledger");
+                None
+            })
+        }
+    };
+    let snapshot_sink = storage_snapshot::SnapshotSink::start(storage_url.clone(), &saving_rules);
     let world: SharedWorld = crate::world::share({
         let mut runtime = World::new(npc_templates, skills, passability, mounts);
+        runtime.v3 =
+            crate::v3_service::V3RuntimeService::with_storage(tower_history).with_gear(gear);
         runtime.debug_simulation = args.debug_simulation;
         // Deterministic E2E worlds keep monsters on their spawn cells.
         runtime.npc_random_run = !args.debug_simulation;
         runtime.debug_random_seed = args.debug_random_seed;
         runtime.set_simulation_clock(simulation_clock.clone());
         runtime.set_recovered_guild_registry(loaded_guilds);
+        runtime.bring_run_seats_back(run_seats);
+        runtime.returns_run_fees = (!args.desktop_local).then(rand::random);
+        let now_ms = simulation_clock.unix_time_ms();
+        runtime.started_at_ms = (!args.desktop_local).then_some(now_ms);
+        runtime.v3.bring_bosses_back(kept_bosses, now_ms);
+        runtime.saving_rules = saving_rules;
+        runtime.workers = crate::world::worker_steps::Workers::start(worker_rules)?;
         runtime.set_snapshot_sink(snapshot_sink.clone());
+        runtime.character_names = character_names;
+        runtime.bring_teams_back(kept_teams);
+        runtime.gift_codes = gift_codes;
+        runtime.holiday_gifts = holiday_gifts;
+        runtime.feedback = feedback;
+        runtime.trading = trading.as_ref().map(|file| *file.rules()).unwrap_or_default();
+        runtime.couples = *couples.rules();
+        runtime.travel.rules = *travel.rules();
+        runtime.quest_ring = Arc::new(quest_ring.rules().clone());
+        runtime.assistant_sight = *sight.rules();
         runtime.reward_claims.seed(reward_day, reward_claimers);
         runtime.data_mut().event_calendar = event_calendar;
         runtime.data_mut().goals = Some(std::sync::Arc::new(goal_rules));
@@ -344,6 +417,7 @@ pub(crate) async fn run_server_with(
         runtime.data_mut().pets = pets;
         runtime.data_mut().shops = shops;
         runtime.data_mut().crafting = crafting;
+        pet_rules.rules().install(&mut runtime);
         runtime.data_mut().equipment_lines = equipment_lines;
         runtime.data_mut().equipment_refine = equipment_refine;
         runtime.data_mut().equipment_inlay = equipment_inlay;
@@ -351,6 +425,9 @@ pub(crate) async fn run_server_with(
         runtime.source_gathering = source_gathering;
         runtime.data_mut().source_flowers = source_flowers;
         world::load_maps_lazy(&mut runtime, &args.data)?;
+        let public_maps = runtime.maps.keys().map(String::as_str);
+        let checked = runtime.v3.check_drop_levels(public_maps);
+        checked.map_err(|error| anyhow::anyhow!("map_policy: {error}"))?;
         let tower = dungeon::TowerCatalogue::load(
             &args.data,
             &runtime.data.npc_templates,
@@ -406,15 +483,35 @@ pub(crate) async fn run_server_with(
         }
         runtime
     });
-    let lock_watchdog = tokio::spawn(lock_watchdog::run(world.clone()));
-    let tick_task = {
-        let world = world.clone();
-        let storage = storage_url.clone();
-        tokio::spawn(world::tick_loop(
-            world,
-            storage,
-            crate::session::tick_hooks(),
-        ))
+    // The first save, the guilds, is written before anybody plays.
+    snapshot_sink.flush().await?;
+    let game_thread = GameThread::start()?;
+    let game = game_thread.handle().clone();
+    let watchdog = tokio::spawn(watchdog::run(game.clone()));
+    tokio::spawn(crate::login_addresses::forget_regularly(
+        keep_addresses,
+        storage_url.clone(),
+    ));
+    if let Some(file) = trading {
+        tokio::spawn(file.follow(world.clone(), game.clone()));
+    }
+    tokio::spawn(quest_ring.follow(world.clone(), game.clone()));
+    tokio::spawn(pet_rules.follow(world.clone(), game.clone()));
+    tokio::spawn(couples.follow(world.clone(), game.clone()));
+    tokio::spawn(travel.follow(world.clone(), game.clone()));
+    tokio::spawn(sight.follow(world.clone(), game.clone()));
+    let ticking = world::tick_loop(
+        world.clone(),
+        storage_url.clone(),
+        crate::session::tick_hooks(),
+    );
+    let (tick_task, world_stopped) = spawn_watched(&game, ticking);
+    let saving = WhileTheGameWorks {
+        saves: snapshot_sink.clone(),
+        world_stopped,
+        world: world.clone(),
+        game: game.clone(),
+        stop_limit,
     };
     if let Some(hooks) = embedded {
         anyhow::ensure!(args.desktop_local, "an embedded server is desktop-local");
@@ -425,42 +522,45 @@ pub(crate) async fn run_server_with(
             ready,
         } = hooks;
         let flush_task = tokio::spawn(serve_flush_requests(
+            game.clone(),
             world.clone(),
-            snapshot_sink.clone(),
             flush,
         ));
         let stopping = world.clone();
+        let stopping_game = game.clone();
         let shutdown = async move {
             // A dropped handle stops the server too.
             let _ = shutdown.await;
-            ws::save_everyone(&stopping).await;
+            let saved = stopping_game
+                .run(async move { ws::save_everyone(&stopping).await })
+                .await;
+            if let Err(error) = saved {
+                tracing::error!(%error, "saving every session before the stop failed");
+            }
         };
         listener.set_nonblocking(true)?;
         let listener = tokio::net::TcpListener::from_std(listener)?;
-        let listener_result = ws::serve_listener_desktop(
+        let serving = ws::serve_listener_desktop(
             listener,
             world.clone(),
+            game.clone(),
             storage_url,
             args.debug_simulation,
             shutdown,
             Some(ready),
-        )
-        .await;
+        );
+        let listener_result = saving.serve(serving).await;
         flush_task.abort();
         tick_task.abort();
-        lock_watchdog.abort();
+        watchdog.abort();
         let _ = tick_task.await;
-        let flush_result = tokio::time::timeout(Duration::from_secs(30), snapshot_sink.flush())
-            .await
-            .map_err(|_| anyhow::anyhow!("embedded snapshot flush timed out"))?;
+        let flush_result = snapshot_sink.finish().await;
         listener_result?;
         flush_result?;
-        let world = world.lease().await;
+        let released = game.run(async move { nobody_left(&world) }).await?;
         anyhow::ensure!(
-            world.owners.linked.is_empty()
-                && world.owners.parked.is_empty()
-                && world.online.is_empty(),
-            "embedded world retains a live or trust-managed character; save not confirmed"
+            released,
+            "embedded world retains a live or parked character; save not confirmed"
         );
         tracing::info!("embedded server stopped after saving every session");
         return Ok(());
@@ -494,50 +594,50 @@ pub(crate) async fn run_server_with(
         };
         #[cfg(unix)]
         let listener_result = if let Some(socket) = args.ws_unix_socket.as_deref() {
-            ws::serve_unix_desktop(
+            let serving = ws::serve_unix_desktop(
                 socket,
                 world.clone(),
+                game.clone(),
                 storage_url,
                 args.debug_simulation,
                 shutdown,
-            )
-            .await
+            );
+            saving.serve(serving).await
         } else {
-            ws::serve_plain_desktop(
+            let serving = ws::serve_plain_desktop(
                 &args.ws_plain_bind,
                 world.clone(),
+                game.clone(),
                 storage_url,
                 args.debug_simulation,
                 shutdown,
-            )
-            .await
+            );
+            saving.serve(serving).await
         };
         #[cfg(not(unix))]
-        let listener_result = ws::serve_plain_desktop(
-            &args.ws_plain_bind,
-            world.clone(),
-            storage_url,
-            args.debug_simulation,
-            shutdown,
-        )
-        .await;
+        let listener_result = saving
+            .serve(ws::serve_plain_desktop(
+                &args.ws_plain_bind,
+                world.clone(),
+                game.clone(),
+                storage_url,
+                args.debug_simulation,
+                shutdown,
+            ))
+            .await;
         tick_task.abort();
-        lock_watchdog.abort();
+        watchdog.abort();
         let _ = tick_task.await;
         // The worker may still be writing guild/player mirrors after all WS
         // sessions close. An exit-0 acknowledgement requires its real barrier.
-        let flush_result = tokio::time::timeout(Duration::from_secs(30), snapshot_sink.flush())
-            .await
-            .map_err(|_| anyhow::anyhow!("desktop snapshot flush timed out"))?;
+        let flush_result = snapshot_sink.finish().await;
         listener_result?;
         flush_result?;
         {
-            let world = world.lease().await;
+            let released = game.run(async move { nobody_left(&world) }).await?;
             anyhow::ensure!(
-                world.owners.linked.is_empty()
-                    && world.owners.parked.is_empty()
-                    && world.online.is_empty(),
-                "desktop-local world retains a live or trust-managed character; save not confirmed"
+                released,
+                "desktop-local world retains a live or parked character; save not confirmed"
             );
         }
         request_result
@@ -551,32 +651,139 @@ pub(crate) async fn run_server_with(
     // Dedicated (multi-player) server: one plain HTTP + binary WebSocket
     // listener. It is the only game transport; a listener failure ends the
     // process instead of leaving a server that accepts no players.
-    let served = ws::serve_plain(
+    #[cfg(unix)]
+    let admin = match &args.admin_socket {
+        Some(path) => {
+            let socket = crate::admin::AdminSocket::open(path, &storage_url)?;
+            let serving = socket.serve(world.clone(), game.clone(), storage_url.clone());
+            Some(tokio::spawn(serving))
+        }
+        None => None,
+    };
+    let player_log = crate::player_log::EventLogStore::for_storage_url(&storage_url);
+    // Never given back: the process ends with it. Taking a large world apart,
+    // some of it swapped out, kept the players waiting for up to two seconds.
+    std::mem::forget(world.clone());
+    let serving = ws::serve_plain(
         &args.ws_plain_bind,
         world,
+        game,
         storage_url,
         args.debug_simulation,
-    )
-    .await;
-    // A graceful stop saved every session; make the background mirror
-    // durable too before the process exits.
+    );
+    let served = saving.serve(serving).await;
+    // A graceful stop saved every session; make the background saver
+    // finish too before the process exits.
+    #[cfg(unix)]
+    if let Some(admin) = admin {
+        // This also removes the socket.
+        admin.abort();
+        let _ = admin.await;
+    }
     tick_task.abort();
-    lock_watchdog.abort();
+    watchdog.abort();
     let _ = tick_task.await;
-    let flushed = tokio::time::timeout(Duration::from_secs(30), snapshot_sink.flush())
-        .await
-        .map_err(|_| anyhow::anyhow!("snapshot flush timed out on shutdown"));
+    let flushed = snapshot_sink.finish().await;
+    player_log.flush();
+    if ledger.is_some_and(|ledger| !ledger.written(LEDGER_PATIENCE)) {
+        tracing::warn!("the item ledger is not complete; the next logins show the gap");
+    }
     served?;
-    flushed??;
+    flushed?;
     tracing::info!("server stopped after saving every session");
     Ok(())
 }
 
-/// Answer embedded flush requests until the server stops: a checkpoint
-/// save of every live session, then the storage mirror's barrier.
-async fn serve_flush_requests(
+/// How long a stopping server waits for the item ledger.
+const LEDGER_PATIENCE: Duration = Duration::from_secs(5);
+
+/// Start `work` on the game thread. The receiver closes when it has ended,
+/// also by a panic.
+fn spawn_watched(
+    game: &crate::game_thread::GameHandle,
+    work: impl std::future::Future<Output = ()> + Send + 'static,
+) -> (
+    tokio::task::JoinHandle<()>,
+    tokio::sync::oneshot::Receiver<()>,
+) {
+    let (running, ended) = tokio::sync::oneshot::channel();
+    let task = game.spawn(async move {
+        let _running = running;
+        work.await;
+    });
+    (task, ended)
+}
+
+/// Serving players ends with the first save that fails, and when the world
+/// stands still.
+struct WhileTheGameWorks {
+    saves: storage_snapshot::SnapshotSink,
+    /// Closed when the world tick has ended.
+    world_stopped: tokio::sync::oneshot::Receiver<()>,
     world: SharedWorld,
-    snapshot_sink: storage_snapshot::SnapshotSink,
+    game: crate::game_thread::GameHandle,
+    /// How long everybody is told and disconnected before the server ends
+    /// anyway.
+    stop_limit: Duration,
+}
+
+impl WhileTheGameWorks {
+    async fn serve(mut self, serving: impl std::future::Future<Output = Result<()>>) -> Result<()> {
+        tokio::pin!(serving);
+        let reason = tokio::select! {
+            served = &mut serving => return served,
+            reason = self.saves.failure() => reason,
+            _ = &mut self.world_stopped => return self.stop_without_world().await,
+        };
+        if tokio::time::timeout(self.stop_limit, self.send_everybody_away())
+            .await
+            .is_err()
+        {
+            tracing::error!("not everybody has left; the server stops anyway");
+        }
+        anyhow::bail!("saving failed: {reason}")
+    }
+
+    /// The world tick has broken off, and nothing moves any more. Saving
+    /// still works: keep what everybody has and end, so that whoever watches
+    /// the server starts it again.
+    async fn stop_without_world(&self) -> Result<()> {
+        tracing::error!("the world tick has ended; the server stops");
+        let world = self.world.clone();
+        let saving = async move { ws::save_everyone(&world).await };
+        if let Err(error) = self.game.run(saving).await {
+            tracing::error!(%error, "saving every session before the stop failed");
+        }
+        anyhow::bail!("the world tick has ended")
+    }
+
+    async fn send_everybody_away(&self) {
+        let world = self.world.clone();
+        let hang_up = async move { world.open().hang_up_without_saves() };
+        let _ = self.game.run(hang_up).await;
+        loop {
+            let world = self.world.clone();
+            let left = async move { world.open().owners.linked.is_empty() };
+            // No answer: the game thread has ended.
+            if self.game.run(left).await.unwrap_or(true) {
+                return;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+    }
+}
+
+/// Whether every character left the world.
+fn nobody_left(world: &SharedWorld) -> bool {
+    let world = world.open();
+    world.owners.linked.is_empty() && world.owners.parked.is_empty() && world.online.is_empty()
+}
+
+/// Answer embedded flush requests until the server stops: a checkpoint
+/// save of every live session, written to storage.
+async fn serve_flush_requests(
+    game: crate::game_thread::GameHandle,
+    world: SharedWorld,
     mut requests: tokio::sync::mpsc::UnboundedReceiver<
         tokio::sync::oneshot::Sender<std::result::Result<(), String>>,
     >,
@@ -584,15 +791,11 @@ async fn serve_flush_requests(
     while let Some(reply) = requests.recv().await {
         let started = std::time::Instant::now();
         let result = async {
-            let saved = crate::session::checkpoint::checkpoint_all(
-                &world,
-                Duration::from_secs(5),
-            )
-            .await?;
-            tokio::time::timeout(Duration::from_secs(5), snapshot_sink.flush())
-                .await
-                .map_err(|_| anyhow::anyhow!("snapshot flush timed out"))??;
-            anyhow::Ok(saved)
+            let world = world.clone();
+            game.run(async move {
+                crate::session::checkpoint::checkpoint_all(&world, Duration::from_secs(5)).await
+            })
+            .await?
         }
         .await;
         match &result {
@@ -608,6 +811,10 @@ async fn serve_flush_requests(
 }
 
 #[cfg(test)]
+#[path = "runtime_watch_tests.rs"]
+mod watch_tests;
+
+#[cfg(test)]
 mod debug_clock_tests {
     use super::*;
 
@@ -618,6 +825,8 @@ mod debug_clock_tests {
             ws_plain_bind: String::new(),
             #[cfg(unix)]
             ws_unix_socket: None,
+            #[cfg(unix)]
+            admin_socket: None,
             data: PathBuf::new(),
             storage_url: String::new(),
             desktop_local: false,

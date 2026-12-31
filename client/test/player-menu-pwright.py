@@ -101,11 +101,11 @@ def open_player(browser: GameBrowser, url: str, character: str) -> None:
 
 
 def peer_point(browser: GameBrowser, name: str) -> list[float]:
-    """Viewport point on the peer's body, from its source-plane position."""
+    """Viewport point on the peer's body, from its place in the zoomed world."""
     return browser.ev(
         "(()=>{const r=" + R + ",e=r.entities.find(e=>e.name===" + json.dumps(name) + ");"
         "const c=document.querySelector('#game').getBoundingClientRect(),"
-        "s=Math.min(c.width/800,c.height/600);"
+        "s=Math.min(c.width/800,c.height/600)*r.camera.world_zoom;"
         "return [c.left+c.width/2+e.screen_x*s,c.top+c.height/2+(e.screen_y-30)*s];})()"
     )
 
@@ -138,9 +138,14 @@ def close_window(browser: GameBrowser) -> None:
 def open_menu(browser: GameBrowser, name: str, jitter: float) -> dict | None:
     x, y = peer_point(browser, name)
     control(browser, "down")
-    time.sleep(0.15)
+    time.sleep(0.3)
     mouse(browser, x + jitter, y + jitter, "right", modifiers=2)
+    # A busy machine draws few frames; the key is held until one took the click.
+    deadline = time.monotonic() + 3
+    while not browser.ev(UI + ".player_menu") and time.monotonic() < deadline:
+        time.sleep(0.1)
     control(browser, "up")
+    # It has to stay open, not only to appear.
     time.sleep(0.5)
     return browser.ev(UI + ".player_menu")
 

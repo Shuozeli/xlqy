@@ -111,7 +111,6 @@ impl Scene {
                     screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                     dialogue_selection: 0,
                     takeover: Default::default(),
-                    checkpoint: Default::default(),
                     locale: Default::default(),
                 },
             },
@@ -217,6 +216,9 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
         .send(choose(&interaction, "ambassador/tower", "enter"))
         .await;
     assert_eq!(nodes(&answer)[0].2, DialogueNodeKind::End);
+    assert!(answer
+        .iter()
+        .any(|message| matches!(message, S2cMsg::Inventory { gold: 950_000, .. })));
     scene.deliver().await;
     assert!(xlqy3_shared::map_key::is_instance_key(&scene.player.map));
     let boss = {
@@ -292,7 +294,7 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
     // Assert
     assert!(cleared.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text.contains("通天塔第1层通关")
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("通天塔第1层通关")
     )));
     assert_eq!(scene.player.tower.week.best_floor, 1);
     assert_eq!(scene.player.welfare.tower_points, 10);
@@ -328,9 +330,9 @@ async fn ambassador_entry_boss_kill_and_portal_write_the_ledger_and_activity() {
         .expect("first-clear ledger row");
     assert_eq!((first_clear.0, first_clear.2), (ACCOUNT, 100));
     assert!(first_clear.1.ends_with("floor=1"), "{}", first_clear.1);
-    assert!(rows.iter().any(
-        |(_, source, _, item_gold)| *source == "mail:tower.all_time_first:floor=1" && *item_gold == 2
-    ));
+    assert!(rows.iter().any(|(_, source, _, item_gold)| *source
+        == "mail:tower.all_time_first:floor=1"
+        && *item_gold == 2));
 }
 
 #[tokio::test]
@@ -354,4 +356,106 @@ async fn a_refused_tower_entry_is_answered_as_dialogue_text() {
     assert!(text.contains("摆摊时不能进入通天塔"), "{text}");
     assert_eq!(scene.player.map, MAP);
     assert!(fixture::drain(&mut scene.inbox).is_empty());
+}
+
+/// The world with two climbers of the week before the present one, and the
+/// sources of what the hero was mailed.
+async fn week_ended() -> (Scene, i64) {
+    let mut scene = Scene::new().await;
+    let week = {
+        let mut world = scene.world.lease().await;
+        let now = world.simulation_clock.unix_time_ms();
+        let week = crate::dungeon::week_id_for_day(crate::dungeon::local_day_at(now)) - 1;
+        let mut faster = PlayerState {
+            name: "乙".into(),
+            ..PlayerState::default()
+        };
+        faster.tower.week.week_id = week;
+        faster.tower.week.best_floor = 4;
+        world.v3.record_tower_progress(&faster);
+        scene.player.tower.week.week_id = week;
+        scene.player.tower.week.best_floor = 4;
+        scene.player.tower.week.elapsed_ms = 90_000;
+        world.v3.record_tower_progress(&scene.player);
+        week
+    };
+    world_job::publish(&scene.world, &scene.player).await;
+    (scene, week)
+}
+
+fn mailed(player: &PlayerState) -> Vec<String> {
+    player
+        .mailbox
+        .mails
+        .iter()
+        .map(|mail| mail.source.clone())
+        .collect()
+}
+
+#[tokio::test]
+async fn a_finished_week_is_mailed_once_with_the_prize_of_the_ranking() {
+    // Arrange
+    let (mut scene, week) = week_ended().await;
+
+    // Act: twice, each in one turn: nothing is asked of storage.
+    let mut answers = Vec::new();
+    for _ in 0..2 {
+        answers.push(
+            world_job::turn::in_one_go(
+                "the end of the week",
+                instance::refresh_tower_progress(&mut scene.player, &scene.world),
+            )
+            .await
+            .unwrap()
+            .len(),
+        );
+    }
+
+    // Assert
+    assert!(answers[0] > 0 && answers[1] == 0, "{answers:?}");
+    let mails = mailed(&scene.player);
+    assert_eq!(mails.len(), 2, "{mails:?}");
+    assert!(mails[0].starts_with("tower.weekly_chest"), "{mails:?}");
+    assert!(mails[1].starts_with("tower.leaderboard"), "{mails:?}");
+    assert!(mails[1].contains("rank=2"), "{mails:?}");
+    assert_eq!(scene.player.tower.settled_week_id, week);
+    let now = scene.clock.unix_time_ms();
+    let titles = scene.world.lease().await.v3.players[NAME].titles.clone();
+    let won = titles
+        .owned
+        .iter()
+        .find(|title| title.id == "tower_weekly_top3")
+        .expect("the title of rank 2");
+    assert_eq!(
+        won.expires_at_ms,
+        crate::dungeon::week_start_ms(week + 1) + 7 * 86_400_000
+    );
+    assert!(won.expires_at_ms > now);
+}
+
+#[tokio::test]
+async fn swept_floors_are_paid_one_by_one_and_count_in_the_ranking() {
+    // Arrange: last week floor 4, so floors 1 and 2 may be swept today.
+    let (mut scene, week) = week_ended().await;
+    let gold = scene.player.gold;
+
+    // Act
+    let attempt = instance::sweep_tower(&mut scene.player, &scene.world)
+        .await
+        .unwrap();
+
+    // Assert
+    assert!(attempt.result.is_ok(), "{:?}", attempt.result);
+    let world = scene.world.lease().await;
+    let board = world.v3.tower_board(week + 1, 10);
+    assert_eq!(board.len(), 1);
+    assert_eq!(
+        (board[0].player_name.as_str(), board[0].highest_floor),
+        (NAME, 2)
+    );
+    assert_eq!(scene.player.gold - gold, 18_000 + 21_000);
+    assert_eq!(world.v3.players[NAME].bag.count_item("强化宝石"), 2);
+    let page = instance::tower_ranking_in(&world);
+    assert_eq!(page.len(), 1);
+    assert_eq!(page[0].item0, NAME);
 }

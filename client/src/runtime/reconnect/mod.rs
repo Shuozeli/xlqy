@@ -75,6 +75,11 @@ pub(crate) fn apply(effect: SessionEffect, now: Duration) {
                 }
             }
         }
+        SessionEffect::Register {
+            account,
+            qq,
+            password,
+        } => super::account_service::register(&account, &qq, &password),
         _ => {}
     }
 }

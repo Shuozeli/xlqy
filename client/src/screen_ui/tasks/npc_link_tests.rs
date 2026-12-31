@@ -1,22 +1,51 @@
-use super::npc_link::{self, cell_text, link_colour, semantic_id, LINK, LINK_HOVER};
-use crate::screen_ui::{frame::ScreenFrame, root::SourcePlane};
-use crate::ui::{TaskNpcLink, UiEvent};
 use bevy_egui::egui;
+use xlqy_core::wayfinding::places::Here;
+use xlqy_core::wayfinding::{LinkKind, LinkTarget, QuestText};
 use xlqy_testkit::UiRenderTree;
+
+use super::detail_text::{paint_wrapped, DetailLine};
+use super::npc_link::{self, link_colour, semantic_id, text_link_id, NpcLine, LINK, LINK_HOVER};
+use crate::screen_ui::{frame::ScreenFrame, root::SourcePlane};
+use crate::ui::UiEvent;
 
 const TEXT: egui::Color32 = egui::Color32::from_rgb(229, 221, 188);
 
-fn link() -> TaskNpcLink {
-    TaskNpcLink {
-        name: "村长".into(),
-        x: 1_300,
-        y: 700,
-        source_x: 10,
-        source_y: 10,
+fn target() -> LinkTarget {
+    LinkTarget { kind: LinkKind::Person, name: "村长".into(), map: None, cell: None }
+}
+
+fn link() -> NpcLine {
+    NpcLine {
+        shown: "村长".into(),
+        place: "[10,10]".into(),
+        event: npc_link::go_to(&target()),
     }
 }
 
 fn render(ctx: &egui::Context, input: Vec<egui::Event>) -> (UiRenderTree, Vec<UiEvent>) {
+    render_with(ctx, input, |ui, frame| {
+        npc_link::paint(ui, frame, &link(), 0, (26.0, 230.0), TEXT);
+    })
+}
+
+/// The 《序言》 text as the task window shows it.
+fn render_prologue(ctx: &egui::Context, input: Vec<egui::Event>) -> (UiRenderTree, Vec<UiEvent>) {
+    render_with(ctx, input, |ui, frame| {
+        let quest = QuestText {
+            quest: "序言",
+            description: "初到杭州，巧遇故人<color=10,250,200>韩闯[30,143</color>]!谁料到",
+            ..Default::default()
+        };
+        let lines = quest.description_lines().into_iter().map(|runs| DetailLine::quest(runs, TEXT));
+        paint_wrapped(ui, frame, lines.collect(), (26.0, 230.0, 200.0, 100.0));
+    })
+}
+
+fn render_with(
+    ctx: &egui::Context,
+    input: Vec<egui::Event>,
+    paint: impl Fn(&mut egui::Ui, &mut ScreenFrame<'_>),
+) -> (UiRenderTree, Vec<UiEvent>) {
     let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
     let mut trace = UiRenderTree::default();
     let mut events = Vec::new();
@@ -38,18 +67,34 @@ fn render(ctx: &egui::Context, input: Vec<egui::Event>) -> (UiRenderTree, Vec<Ui
                         &mut events,
                         &mut trace,
                     );
-                    npc_link::paint(ui, &mut frame, &link(), 0, (26.0, 230.0), TEXT);
+                    paint(ui, &mut frame);
                 });
         },
     );
     (trace, events)
 }
 
-fn link_centre(trace: &UiRenderTree) -> egui::Pos2 {
+/// Press and release at one point.
+fn click(pos: egui::Pos2, mut render: impl FnMut(Vec<egui::Event>) -> Vec<UiEvent>) -> Vec<UiEvent> {
+    render(vec![egui::Event::PointerMoved(pos)]);
+    [true, false]
+        .into_iter()
+        .flat_map(|pressed| {
+            render(vec![egui::Event::PointerButton {
+                pos,
+                button: egui::PointerButton::Primary,
+                pressed,
+                modifiers: Default::default(),
+            }])
+        })
+        .collect()
+}
+
+fn link_centre(trace: &UiRenderTree, id: &str) -> egui::Pos2 {
     let node = trace
         .nodes
         .iter()
-        .find(|node| node.id == semantic_id(0))
+        .find(|node| node.id == id)
         .unwrap();
     let rect = node.rect.as_ref().unwrap();
     egui::pos2(
@@ -81,7 +126,6 @@ fn the_link_line_prints_the_name_then_the_source_cell() {
     let (trace, _) = render(&ctx, Vec::new());
 
     // Assert
-    assert_eq!(cell_text(&link()), "[10,10]");
     let node = trace
         .nodes
         .iter()
@@ -92,37 +136,37 @@ fn the_link_line_prints_the_name_then_the_source_cell() {
 }
 
 #[test]
-fn clicking_the_link_emits_the_shared_auto_find_event() {
+fn clicking_the_link_emits_the_walk_to_its_target() {
     // Arrange
     let ctx = egui::Context::default();
     render(&ctx, Vec::new());
     let (trace, _) = render(&ctx, Vec::new());
-    let pos = link_centre(&trace);
-    render(&ctx, vec![egui::Event::PointerMoved(pos)]);
 
     // Act
-    let mut events = Vec::new();
-    for pressed in [true, false] {
-        events.extend(
-            render(
-                &ctx,
-                vec![egui::Event::PointerButton {
-                    pos,
-                    button: egui::PointerButton::Primary,
-                    pressed,
-                    modifiers: Default::default(),
-                }],
-            )
-            .1,
-        );
-    }
+    let events = click(link_centre(&trace, &semantic_id(0)), |input| render(&ctx, input).1);
 
     // Assert
-    assert_eq!(events.len(), 1);
-    assert!(matches!(
-        &events[0],
-        UiEvent::AutoFindNpc { name, x: 1_300, y: 700 } if name == "村长"
-    ));
+    assert!(matches!(&events[..], [UiEvent::GoTo(link)] if *link == target()));
+}
+
+#[test]
+fn clicking_the_name_inside_the_text_walks_to_han_chuang() {
+    // Arrange: the step lists nobody, the name is only coloured.
+    let ctx = egui::Context::default();
+    render_prologue(&ctx, Vec::new());
+    let (trace, _) = render_prologue(&ctx, Vec::new());
+
+    // Act
+    let at = link_centre(&trace, &text_link_id(0));
+    let events = click(at, |input| render_prologue(&ctx, input).1);
+    let beside = click(at - egui::vec2(80.0, 0.0), |input| render_prologue(&ctx, input).1);
+
+    // Assert
+    let [UiEvent::GoTo(link)] = &events[..] else { panic!("no link") };
+    let here = Here { map: "杭州城", pos: (1_000.0, 1_000.0) };
+    assert_eq!(link.name, "韩闯");
+    assert_eq!(link.place(here).map(|place| place.map).as_deref(), Some("杭州城"));
+    assert!(beside.is_empty());
 }
 
 #[test]
@@ -131,7 +175,7 @@ fn hovering_the_link_switches_to_the_hover_colour() {
     let ctx = egui::Context::default();
     render(&ctx, Vec::new());
     let (trace, _) = render(&ctx, Vec::new());
-    let pos = link_centre(&trace);
+    let pos = link_centre(&trace, &semantic_id(0));
 
     // Act
     render(&ctx, vec![egui::Event::PointerMoved(pos)]);

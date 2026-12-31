@@ -123,14 +123,16 @@ impl World {
                     {
                         return None;
                     }
-                    let path = self.data.passability.find_source_path(
-                        &player.map,
-                        player.x,
-                        player.y,
-                        x,
-                        y,
-                        player.is_mounted(),
-                    )?;
+                    let path = crate::game_thread::debug_scene(|| {
+                        self.data.passability.find_source_path(
+                            &player.map,
+                            player.x,
+                            player.y,
+                            x,
+                            y,
+                            player.is_mounted(),
+                        )
+                    })?;
                     (!path.waypoints.is_empty()).then_some((x, y))
                 });
             positions[0] = far.context("no reachable pickup corner fixture cell")?;

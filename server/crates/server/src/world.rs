@@ -16,6 +16,8 @@ use anyhow::{bail, Result};
 use chrono::Datelike;
 use engine_clock::SharedSimulationClock;
 use rand::Rng;
+use std::borrow::Cow;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::sync::Arc;
@@ -31,35 +33,68 @@ use xlqy3_shared::models::{
 };
 use xlqy3_shared::wu_xing::WuXing;
 
+pub(crate) mod assistant_exchange;
 mod client_view;
 mod combat_rules;
 pub(crate) mod companion_control;
-mod floor_projection;
-mod forced_attack;
-pub(crate) mod mailboxes;
-mod npc_index;
-pub(crate) mod npc_magic_presentation;
-mod near_notice;
-mod npc_navigation;
-mod npc_wander;
-mod owned_follow;
-mod pickup_showcase;
-pub(crate) mod pvp_skill;
-pub(crate) mod quest_target_spawns;
-pub(crate) mod assistant_exchange;
-pub(crate) mod recent_takeovers;
-pub(crate) mod social_notices;
-pub(crate) mod task_dialogues;
-pub(crate) mod team_projection;
-mod source_activity_minute;
+mod companion_fight;
 #[cfg(test)]
 mod edge_visibility_tests;
+mod floor_projection;
+mod forced_attack;
+mod kept_stalls;
+mod kept_teams;
+mod ledger;
+pub(crate) mod mailboxes;
+mod map_instance;
+mod near_notice;
+#[cfg(test)]
+mod map_entrances_tests;
 #[cfg(test)]
 mod near_refresh_traffic_tests;
+mod npc_catalogue;
+mod npc_index;
+pub(crate) mod npc_magic_presentation;
+mod npc_navigation;
+mod npc_wander;
+pub mod online;
+pub(crate) mod open_requests;
+mod owned_follow;
+mod pickup_showcase;
+mod planned_restart;
+pub(crate) mod pvp_skill;
+pub(crate) mod quest_target_spawns;
+pub(crate) mod recent_takeovers;
+pub(crate) mod route_planning;
+mod session_visibility;
+pub(crate) mod social_notices;
+mod source_activity_minute;
+pub(crate) mod task_dialogues;
+pub(crate) mod team_projection;
+mod title_unlock;
+mod elite_tide;
+mod resting;
+mod world_bosses;
+mod worker_report;
+pub(crate) mod worker_steps;
+use companion_fight::source_combat_object;
 pub use client_view::{ClientView, MapPixelSize};
+pub use map_instance::MapInstance;
+pub use npc_catalogue::load_npc_templates;
+#[cfg(test)]
+pub(crate) use npc_catalogue::source_floor_respawn_secs;
+pub(crate) use npc_catalogue::{
+    source_instance, source_script_npc_lifetime_secs, SourceMapNpcCatalogue,
+};
+#[cfg(test)]
+use npc_catalogue::{PopulationSpawnEntry, SpawnEntry};
 #[cfg(test)]
 use npc_navigation::NavigationFrame;
+use npc_navigation::RouteWish;
+#[cfg(test)]
 use npc_navigation::{NpcNavigationRoute, NpcNavigationState};
+pub(crate) use session_visibility::player_lifecycle_snapshot_for_event_in;
+pub use session_visibility::SessionVisibility;
 pub(crate) use source_activity_minute::welfare_kill_class;
 
 /// Original `SendMapNpc` visibility rectangle (`SMALL_WIDTH/HEIGHT`).
@@ -158,848 +193,11 @@ pub enum EntityTargetError {
     BlockedPath,
 }
 
-/// Per-connection copy of the original server's nearby-entity list.
-///
-/// The complete list is rebuilt after the player moves beyond the source
-/// half-window threshold. Between rebuilds, map events are converted into
-/// enter/change/leave deltas relative to this session only.
-#[derive(Debug, Clone)]
-pub struct SessionVisibility {
-    viewer_name: String,
-    viewer_id: String,
-    map_id: String,
-    /// The client's view at the last complete near-list refresh. Its map
-    /// size also clamps every later per-event view on this map.
-    origin: ClientView,
-    /// Actors introduced to the client: everything its clamped (画面缩放)
-    /// camera can show. Wire filtering uses this set.
-    visible_ids: engine_sync::Known<String>,
-    /// The source `m_NpcList` subset of `visible_ids`: actors the original
-    /// player-centred `SendMapNpc` box introduced. The assistant scans only
-    /// these, exactly as before the zoomed view widened the wire set.
-    source_ids: engine_sync::Known<String>,
-    /// Player actors introduced by source team packets. A roster removal
-    /// stops future team relays but does not delete an already introduced
-    /// actor; only a real map leave (or our own map change) does that.
-    team_introduced_players: HashMap<String, NpcView>,
-    current_team_member_ids: HashSet<String>,
-    /// A former teammate removed by source DeleteMapObject must not be
-    /// reintroduced by an older private join packet selected afterward.
-    pruned_former_team_player_ids: HashSet<String>,
-    /// A queued private far introduction can precede its older map spawn.
-    /// Use the authoritative actor for that next map projection instead of
-    /// rolling the private introduction back to stale coordinates.
-    pending_old_map_departures: HashSet<String>,
-    /// Exact client-side `GpMap->m_MpcList` projection. Unlike a fresh range
-    /// query, this is retained until the session processes the matching
-    /// introduce/change/delete event.
-    visible_players: HashMap<String, NpcView>,
-    /// Client RecvMapItem uses AddTail: admission order is pickup priority.
-    visible_floor_items: Vec<FloorItemView>,
-    /// Floor items the source player-centred box admitted (assistant pickup).
-    source_floor_ids: HashSet<String>,
-    /// AutoPickItem deletes its client node while the server near-list still
-    /// remembers the ID. Ordinary nearby refreshes must not introduce it again.
-    locally_rejected_floor_ids: HashSet<String>,
+thread_local! {
+    /// Every map event broadcast by this thread's world, so the world can
+    /// tell cheaply whether there is anything to deliver after an access.
+    static MAP_EVENTS_BROADCAST: Cell<u64> = const { Cell::new(0) };
 }
-
-/// Current server-owned player projection for reconciling the map broadcast
-/// channel with the reliable private team channel. It never goes on the wire.
-#[derive(Clone)]
-pub(crate) struct PlayerLifecycleSnapshot {
-    map_id: String,
-    npc: NpcView,
-    same_party_as_viewer: bool,
-}
-
-fn player_lifecycle_event_id(event: &S2cMsg) -> Option<&str> {
-    match event {
-        S2cMsg::NpcSpawned { npc } | S2cMsg::NpcChanged { npc }
-            if npc.entity_kind == EntityKind::Player =>
-        {
-            Some(&npc.id)
-        }
-        S2cMsg::NpcDespawned { id } if id.starts_with("entity/player/") => Some(id),
-        _ => None,
-    }
-}
-
-/// The player a lifecycle event is about, as the world has them now.
-pub(crate) fn player_lifecycle_snapshot_for_event_in(
-    world: &mut crate::world::World,
-    event: &S2cMsg,
-    viewer_name: &str,
-) -> Option<PlayerLifecycleSnapshot> {
-    let name = player_lifecycle_event_id(event)?.strip_prefix("entity/player/")?;
-    let player = world.online.get(name)?;
-    Some(PlayerLifecycleSnapshot {
-        map_id: player.map.clone(),
-        npc: player_view(player, &world.data),
-        same_party_as_viewer: world.players_share_party(viewer_name, name),
-    })
-}
-
-impl SessionVisibility {
-    #[cfg(test)]
-    pub fn new(
-        viewer_name: &str,
-        map_id: &str,
-        origin_x: u16,
-        origin_y: u16,
-        npcs: &[NpcView],
-    ) -> Self {
-        Self::new_with_items(
-            viewer_name,
-            map_id,
-            ClientView::player_centred(origin_x, origin_y),
-            npcs,
-            &[],
-        )
-    }
-
-    pub fn new_with_items(
-        viewer_name: &str,
-        map_id: &str,
-        origin: ClientView,
-        npcs: &[NpcView],
-        items: &[FloorItemView],
-    ) -> Self {
-        let visible_ids: engine_sync::Known<String> = npcs
-            .iter()
-            .filter(|npc| origin.introduces(npc.x, npc.y))
-            .map(|npc| npc.id.clone())
-            .collect();
-        let source_ids = npcs
-            .iter()
-            .filter(|npc| visible_ids.knows(&npc.id) && origin.source_introduces(npc.x, npc.y))
-            .map(|npc| npc.id.clone())
-            .collect();
-        let visible_floor_items = Self::source_item_list(items);
-        let source_floor_ids = Self::source_floor_ids_in(&visible_floor_items, &origin);
-        Self {
-            viewer_name: viewer_name.to_string(),
-            viewer_id: player_entity_id(viewer_name),
-            map_id: map_id.to_string(),
-            origin,
-            visible_ids,
-            source_ids,
-            team_introduced_players: npcs
-                .iter()
-                .filter(|npc| {
-                    npc.entity_kind == EntityKind::Player
-                        && npc.name != viewer_name
-                        && !origin.introduces(npc.x, npc.y)
-                })
-                .cloned()
-                .map(|npc| (npc.id.clone(), npc))
-                .collect(),
-            current_team_member_ids: HashSet::new(),
-            pruned_former_team_player_ids: HashSet::new(),
-            pending_old_map_departures: HashSet::new(),
-            visible_players: npcs
-                .iter()
-                .filter(|npc| {
-                    npc.entity_kind == xlqy3_shared::models::EntityKind::Player
-                        && npc.name != viewer_name
-                })
-                .cloned()
-                .map(|player| (player.name.clone(), player))
-                .collect(),
-            visible_floor_items,
-            source_floor_ids,
-            locally_rejected_floor_ids: HashSet::new(),
-        }
-    }
-
-    /// This session's view of `(x, y)` on its current map: the single
-    /// place every introduction / refresh / nearby-broadcast decision of a
-    /// session derives its rectangle from.
-    pub(crate) fn view_at(&self, x: u16, y: u16) -> ClientView {
-        ClientView::at(self.origin.map_size(), x, y)
-    }
-
-    /// Refresh before the widest camera (plus the source margin) leaves the
-    /// introduction box (`SOURCE_NEAR_REFRESH_*` of camera movement), and at
-    /// the latest after the source `SMALL_* / 2` of player movement, so the
-    /// assistant's player-centred `m_NpcList` is never staler than the
-    /// source's while the camera rests against a map edge.
-    pub fn needs_refresh(&self, map_id: &str, x: u16, y: u16) -> bool {
-        if self.map_id != map_id {
-            return true;
-        }
-        let view = self.view_at(x, y);
-        let (camera_x, camera_y) = view.centre_moved_from(&self.origin);
-        camera_x > SOURCE_NEAR_REFRESH_X
-            || camera_y > SOURCE_NEAR_REFRESH_Y
-            || self.origin.player_x.abs_diff(x) > SOURCE_NPC_VIEW_WIDTH / 2
-            || self.origin.player_y.abs_diff(y) > SOURCE_NPC_VIEW_HEIGHT / 2
-    }
-
-    /// The original assistant scans the client's introduced `m_NpcList`, not
-    /// every authoritative NPC in the map or a fresh distance query. That is
-    /// the source player-centred subset, not the wider zoomed wire set.
-    pub(crate) fn source_npc_visible(&self, map_id: &str, id: &str) -> bool {
-        self.map_id == map_id
-            && (self.source_ids.knows(id) || self.team_introduced_players.contains_key(id))
-    }
-
-    /// Whether the client itself has this actor (it may be drawn).
-    #[cfg(test)]
-    pub(crate) fn wire_visible(&self, map_id: &str, id: &str) -> bool {
-        self.map_id == map_id
-            && (self.visible_ids.knows(id) || self.team_introduced_players.contains_key(id))
-    }
-
-    fn insert_visible(&mut self, id: &str, view: &ClientView, x: u16, y: u16) {
-        self.visible_ids.introduce(id.to_owned());
-        if view.source_introduces(x, y) {
-            self.source_ids.introduce(id.to_owned());
-        }
-    }
-
-    fn remove_visible(&mut self, id: &str) -> bool {
-        self.source_ids.forget(id);
-        self.visible_ids.forget(id)
-    }
-
-    /// Reconcile direct source team introduction/removal packets before a
-    /// later near-list snapshot replaces the client's whole entity map.
-    /// TeamUpdate affects future relay membership, not actor destruction.
-    pub(crate) fn observe_private_event(&mut self, event: &S2cMsg) {
-        match event {
-            S2cMsg::TeamUpdate { members, .. } => {
-                self.current_team_member_ids = members
-                    .iter()
-                    .filter(|member| member.name != self.viewer_name)
-                    .map(|member| player_entity_id(&member.name))
-                    .collect();
-                self.pruned_former_team_player_ids
-                    .retain(|id| !self.current_team_member_ids.contains(id));
-                self.pending_old_map_departures
-                    .retain(|id| self.current_team_member_ids.contains(id));
-                for player in self.visible_players.values() {
-                    if self.current_team_member_ids.contains(&player.id) {
-                        self.team_introduced_players
-                            .insert(player.id.clone(), player.clone());
-                    }
-                }
-            }
-            S2cMsg::NpcSpawned { npc }
-                if npc.entity_kind == EntityKind::Player && npc.id != self.viewer_id =>
-            {
-                self.team_introduced_players
-                    .insert(npc.id.clone(), npc.clone());
-                self.visible_players.insert(npc.name.clone(), npc.clone());
-            }
-            S2cMsg::NpcDespawned { id } => {
-                self.team_introduced_players.remove(id);
-                self.remove_visible(id);
-                self.visible_players.retain(|_, player| &player.id != id);
-            }
-            _ => {}
-        }
-    }
-
-    /// Source sends these packets on one ordered link. Our map and private
-    /// queues are independently selected, so reconcile an older private
-    /// lifecycle packet before it can roll back a newer map introduction.
-    pub(crate) fn reconcile_private_player_lifecycle(
-        &mut self,
-        event: S2cMsg,
-        authoritative: Option<&PlayerLifecycleSnapshot>,
-        viewer_x: u16,
-        viewer_y: u16,
-    ) -> Option<S2cMsg> {
-        let view = self.view_at(viewer_x, viewer_y);
-        match event {
-            S2cMsg::NpcSpawned { npc }
-                if npc.entity_kind == EntityKind::Player && npc.id != self.viewer_id =>
-            {
-                if self.pruned_former_team_player_ids.contains(&npc.id) {
-                    return None;
-                }
-                let current = authoritative
-                    .filter(|current| current.map_id == self.map_id && current.npc.id == npc.id)?;
-                if !view.introduces(current.npc.x, current.npc.y)
-                    && self.visible_ids.knows(&npc.id)
-                    && self
-                        .visible_players
-                        .get(&npc.name)
-                        .is_some_and(|presented| view.introduces(presented.x, presented.y))
-                {
-                    self.pending_old_map_departures.insert(npc.id.clone());
-                    // The private introduction now represents the client
-                    // actor. The old near-list membership must not linger if
-                    // its map departure drained before this private packet.
-                    self.remove_visible(&npc.id);
-                }
-                Some(S2cMsg::NpcSpawned {
-                    npc: current.npc.clone(),
-                })
-            }
-            S2cMsg::NpcDespawned { id } if id.starts_with("entity/player/") => {
-                let still_source_visible = authoritative.is_some_and(|current| {
-                    current.map_id == self.map_id
-                        && current.npc.id == id
-                        && (view.introduces(current.npc.x, current.npc.y)
-                            || current.same_party_as_viewer)
-                });
-                (!still_source_visible).then_some(S2cMsg::NpcDespawned { id })
-            }
-            event => Some(event),
-        }
-    }
-
-    /// The production entry point for map events on every transport. Unit
-    /// tests of ordinary near-list filtering still use `filter_map_event`.
-    pub(crate) async fn filter_map_event_with_world(
-        &mut self,
-        event: S2cMsg,
-        player_map: &str,
-        player_x: u16,
-        player_y: u16,
-        world: &SharedWorld,
-    ) -> Option<S2cMsg> {
-        self.filter_map_event_in(
-            event,
-            player_map,
-            player_x,
-            player_y,
-            &mut *world.lease().await,
-        )
-    }
-
-    /// The part of a map event this session's client is told; the world
-    /// settles where a player the event is about is now.
-    pub(crate) fn filter_map_event_in(
-        &mut self,
-        event: S2cMsg,
-        player_map: &str,
-        player_x: u16,
-        player_y: u16,
-        world: &mut World,
-    ) -> Option<S2cMsg> {
-        if player_lifecycle_event_id(&event).is_none() {
-            return self.filter_map_event(event, player_map, player_x, player_y);
-        }
-        let authoritative =
-            player_lifecycle_snapshot_for_event_in(world, &event, &self.viewer_name);
-        self.filter_map_player_lifecycle(
-            event,
-            player_map,
-            player_x,
-            player_y,
-            authoritative.as_ref(),
-        )
-    }
-
-    fn filter_map_player_lifecycle(
-        &mut self,
-        event: S2cMsg,
-        player_map: &str,
-        player_x: u16,
-        player_y: u16,
-        authoritative: Option<&PlayerLifecycleSnapshot>,
-    ) -> Option<S2cMsg> {
-        match event {
-            S2cMsg::NpcSpawned { npc } if npc.entity_kind == EntityKind::Player => {
-                let current = authoritative
-                    .filter(|current| current.map_id == player_map && current.npc.id == npc.id)?;
-                let id = npc.id.clone();
-                // Preserve a first source introduction even if the actor ran
-                // before this observer drained the map queue. Once the actor
-                // has a newer private introduction, its one-shot marker
-                // prevents an old map spawn from rolling it back.
-                let npc = if self.pending_old_map_departures.remove(&id) {
-                    current.npc.clone()
-                } else {
-                    npc
-                };
-                let was_near_actor = self.visible_ids.knows(&id);
-                let introduced = self.filter_map_event(
-                    S2cMsg::NpcSpawned { npc },
-                    player_map,
-                    player_x,
-                    player_y,
-                );
-                match introduced {
-                    // Its preceding stale departure was suppressed, so this
-                    // is an update to the still-present client actor.
-                    Some(S2cMsg::NpcSpawned { npc }) if was_near_actor => {
-                        Some(S2cMsg::NpcChanged { npc })
-                    }
-                    other => other,
-                }
-            }
-            S2cMsg::NpcChanged { npc } if npc.entity_kind == EntityKind::Player => {
-                let current = authoritative
-                    .filter(|current| current.map_id == player_map && current.npc.id == npc.id)?;
-                let npc = if self.pending_old_map_departures.remove(&npc.id) {
-                    current.npc.clone()
-                } else {
-                    npc
-                };
-                self.filter_map_event(S2cMsg::NpcChanged { npc }, player_map, player_x, player_y)
-            }
-            S2cMsg::NpcDespawned { id } if id.starts_with("entity/player/") => {
-                self.pending_old_map_departures.remove(&id);
-                let view = self.view_at(player_x, player_y);
-                let still_source_visible = authoritative.is_some_and(|current| {
-                    current.map_id == player_map
-                        && current.npc.id == id
-                        && (view.introduces(current.npc.x, current.npc.y)
-                            || current.same_party_as_viewer)
-                });
-                if still_source_visible {
-                    // The corresponding new introduction has not yet been
-                    // selected. Retain the client's current actor until it
-                    // arrives instead of making the assistant view disappear.
-                    if let Some(current) = authoritative.filter(|current| {
-                        view.introduces(current.npc.x, current.npc.y)
-                            && self.team_introduced_players.contains_key(&id)
-                    }) {
-                        self.insert_visible(&id, &view, current.npc.x, current.npc.y);
-                    }
-                    None
-                } else {
-                    // A true map exit or logout must also remove an actor
-                    // previously introduced through the private team link.
-                    // That far actor is not in the nearby `visible_ids` set.
-                    let was_near = self.remove_visible(&id);
-                    let was_team = self.team_introduced_players.remove(&id).is_some();
-                    if was_near || was_team {
-                        self.visible_players.retain(|_, npc| npc.id != id);
-                        Some(S2cMsg::NpcDespawned { id })
-                    } else {
-                        None
-                    }
-                }
-            }
-            event => self.filter_map_event(event, player_map, player_x, player_y),
-        }
-    }
-
-    /// Adopt a committed local-player identity before processing the matching
-    /// map despawn/spawn pair. This prevents the renamed actor from rendering
-    /// its new projection as a nearby remote player.
-    pub(crate) fn rename_viewer(&mut self, old_name: &str, new_name: &str) {
-        if self.viewer_name != old_name {
-            return;
-        }
-        let old_id = std::mem::replace(&mut self.viewer_id, player_entity_id(new_name));
-        self.viewer_name = new_name.to_string();
-        self.remove_visible(&old_id);
-        self.visible_players.remove(old_name);
-    }
-
-    #[cfg(test)]
-    pub fn replace(
-        &mut self,
-        map_id: &str,
-        origin_x: u16,
-        origin_y: u16,
-        npcs: &[NpcView],
-    ) -> S2cMsg {
-        let origin = if self.map_id == map_id {
-            self.view_at(origin_x, origin_y)
-        } else {
-            ClientView::player_centred(origin_x, origin_y)
-        };
-        self.replace_with_items(map_id, origin, npcs, &[])
-    }
-
-    pub fn replace_with_items(
-        &mut self,
-        map_id: &str,
-        origin: ClientView,
-        npcs: &[NpcView],
-        items: &[FloorItemView],
-    ) -> S2cMsg {
-        let mut retained_team = if self.map_id == map_id {
-            std::mem::take(&mut self.team_introduced_players)
-        } else {
-            HashMap::new()
-        };
-        self.pruned_former_team_player_ids.extend(
-            retained_team
-                .iter()
-                .filter(|(id, player)| {
-                    !self.current_team_member_ids.contains(*id)
-                        && !npcs.iter().any(|npc| &npc.id == *id)
-                        && !origin.retains(player.x, player.y)
-                })
-                .map(|(id, _)| id.clone()),
-        );
-        // Client `更新附近` calls DeleteMapObject: an already introduced
-        // far player survives while present in TeamList, but a former team
-        // member is pruned on this refresh (not on the roster update itself).
-        // IsFarAway uses strict > 1024/768, so preserve exact-boundary actors.
-        retained_team.retain(|id, player| {
-            self.current_team_member_ids.contains(id) || origin.retains(player.x, player.y)
-        });
-        let locally_rejected = if self.map_id == map_id {
-            std::mem::take(&mut self.locally_rejected_floor_ids)
-        } else {
-            HashSet::new()
-        };
-        self.reset_with_items(map_id, origin, npcs, items);
-        for (id, player) in retained_team {
-            self.team_introduced_players
-                .entry(id)
-                .or_insert_with(|| player.clone());
-            self.visible_players
-                .entry(player.name.clone())
-                .or_insert(player);
-        }
-        self.locally_rejected_floor_ids = locally_rejected;
-        self.visible_floor_items
-            .retain(|item| !self.locally_rejected_floor_ids.contains(&item.id));
-        self.source_floor_ids
-            .retain(|id| !self.locally_rejected_floor_ids.contains(id));
-        let mut merged_npcs = npcs.to_vec();
-        let mut retained = self
-            .team_introduced_players
-            .values()
-            .filter(|player| !merged_npcs.iter().any(|npc| npc.id == player.id))
-            .cloned()
-            .collect::<Vec<_>>();
-        retained.sort_by(|left, right| left.id.cmp(&right.id));
-        merged_npcs.extend(retained);
-        S2cMsg::NpcVisibility {
-            map_id: map_id.to_string(),
-            origin_x: origin.player_x,
-            origin_y: origin.player_y,
-            npcs: merged_npcs,
-            items: self.visible_floor_items.clone(),
-        }
-    }
-
-    pub fn reset_with_items(
-        &mut self,
-        map_id: &str,
-        origin: ClientView,
-        npcs: &[NpcView],
-        items: &[FloorItemView],
-    ) {
-        if self.map_id != map_id {
-            self.pruned_former_team_player_ids.clear();
-            self.pending_old_map_departures.clear();
-        }
-        self.map_id = map_id.to_string();
-        self.origin = origin;
-        self.visible_ids = npcs
-            .iter()
-            .filter(|npc| origin.introduces(npc.x, npc.y))
-            .map(|npc| npc.id.clone())
-            .collect();
-        self.source_ids = npcs
-            .iter()
-            .filter(|npc| self.visible_ids.knows(&npc.id) && origin.source_introduces(npc.x, npc.y))
-            .map(|npc| npc.id.clone())
-            .collect();
-        self.team_introduced_players.clear();
-        for npc in npcs {
-            if npc.entity_kind == EntityKind::Player
-                && npc.id != self.viewer_id
-                && (self.current_team_member_ids.contains(&npc.id)
-                    || !origin.introduces(npc.x, npc.y))
-            {
-                self.team_introduced_players
-                    .insert(npc.id.clone(), npc.clone());
-            }
-        }
-        self.visible_players = npcs
-            .iter()
-            .filter(|npc| {
-                npc.entity_kind == xlqy3_shared::models::EntityKind::Player
-                    && npc.id != self.viewer_id
-            })
-            .cloned()
-            .map(|player| (player.name.clone(), player))
-            .collect();
-        for player in self.team_introduced_players.values() {
-            self.visible_players
-                .entry(player.name.clone())
-                .or_insert_with(|| player.clone());
-        }
-        self.visible_floor_items = Self::source_item_list(items);
-        self.source_floor_ids = Self::source_floor_ids_in(&self.visible_floor_items, &origin);
-        self.locally_rejected_floor_ids.clear();
-    }
-
-    /// Filter one map-wide broadcast into a message valid for this session.
-    pub fn filter_map_event(
-        &mut self,
-        event: S2cMsg,
-        player_map: &str,
-        player_x: u16,
-        player_y: u16,
-    ) -> Option<S2cMsg> {
-        if self.map_id != player_map {
-            return None;
-        }
-        let view = self.view_at(player_x, player_y);
-
-        match event {
-            S2cMsg::ActorMotionPlan { ref plan } => (plan.map_id == player_map
-                && plan.actor_id != self.viewer_id
-                && self.visible_ids.knows(&plan.actor_id))
-            .then_some(event),
-            S2cMsg::ActorRunReaffirmed { ref reaffirmed } => (reaffirmed.map_id == player_map
-                && reaffirmed.actor_id != self.viewer_id
-                && self.visible_ids.knows(&reaffirmed.actor_id))
-            .then_some(event),
-            S2cMsg::ActorMotionStopped {
-                ref map_id,
-                ref actor_id,
-                ..
-            } => (map_id == player_map
-                && actor_id != &self.viewer_id
-                && self.visible_ids.knows(actor_id))
-            .then_some(event),
-            S2cMsg::NpcUpdate { ref id, .. } | S2cMsg::NpcDied { ref id, .. } => {
-                self.visible_ids.knows(id).then_some(event)
-            }
-            S2cMsg::NpcSpawned { ref npc } => {
-                if npc.id == self.viewer_id {
-                    return None;
-                }
-                if view.introduces(npc.x, npc.y) {
-                    self.insert_visible(&npc.id, &view, npc.x, npc.y);
-                    if npc.entity_kind == xlqy3_shared::models::EntityKind::Player {
-                        self.visible_players.insert(npc.name.clone(), npc.clone());
-                    }
-                    if self.team_introduced_players.contains_key(&npc.id) {
-                        self.team_introduced_players
-                            .insert(npc.id.clone(), npc.clone());
-                        Some(S2cMsg::NpcChanged { npc: npc.clone() })
-                    } else {
-                        Some(event)
-                    }
-                } else {
-                    None
-                }
-            }
-            S2cMsg::NpcChanged { npc } => {
-                if npc.id == self.viewer_id {
-                    return None;
-                }
-                let was_visible = self.visible_ids.knows(&npc.id);
-                let is_visible = view.introduces(npc.x, npc.y);
-                match (was_visible, is_visible) {
-                    (true, true) => {
-                        // The source list follows the source box on its own:
-                        // an actor leaving it is deleted from `m_NpcList`
-                        // while the zoomed client still draws it.
-                        if view.source_introduces(npc.x, npc.y) {
-                            self.source_ids.introduce(npc.id.clone());
-                        } else {
-                            self.source_ids.forget(&npc.id);
-                        }
-                        if npc.entity_kind == xlqy3_shared::models::EntityKind::Player {
-                            self.visible_players.insert(npc.name.clone(), npc.clone());
-                            if self.team_introduced_players.contains_key(&npc.id) {
-                                self.team_introduced_players
-                                    .insert(npc.id.clone(), npc.clone());
-                            }
-                        }
-                        Some(S2cMsg::NpcChanged { npc })
-                    }
-                    (true, false) => {
-                        self.remove_visible(&npc.id);
-                        if self.team_introduced_players.contains_key(&npc.id) {
-                            self.team_introduced_players
-                                .insert(npc.id.clone(), npc.clone());
-                            self.visible_players.insert(npc.name.clone(), npc.clone());
-                            Some(S2cMsg::NpcChanged { npc })
-                        } else {
-                            self.visible_players.remove(&npc.name);
-                            Some(S2cMsg::NpcDespawned { id: npc.id })
-                        }
-                    }
-                    (false, true) => {
-                        self.insert_visible(&npc.id, &view, npc.x, npc.y);
-                        if npc.entity_kind == xlqy3_shared::models::EntityKind::Player {
-                            self.visible_players.insert(npc.name.clone(), npc.clone());
-                        }
-                        if self.team_introduced_players.contains_key(&npc.id) {
-                            self.team_introduced_players
-                                .insert(npc.id.clone(), npc.clone());
-                            Some(S2cMsg::NpcChanged { npc })
-                        } else {
-                            Some(S2cMsg::NpcSpawned { npc })
-                        }
-                    }
-                    (false, false) => None,
-                }
-            }
-            S2cMsg::NpcDespawned { id } => {
-                let removed = self.remove_visible(&id);
-                if removed {
-                    self.team_introduced_players.remove(&id);
-                    self.visible_players.retain(|_, player| player.id != id);
-                }
-                removed.then_some(S2cMsg::NpcDespawned { id })
-            }
-            S2cMsg::PlayerRun { ref id, x, y, .. } | S2cMsg::PlayerStand { ref id, x, y, .. } => {
-                (id != &self.viewer_id
-                    && self.visible_ids.knows(id)
-                    && view.broadcast_reaches(x, y))
-                .then_some(event)
-            }
-            S2cMsg::PlayerSit { ref id } => {
-                (id != &self.viewer_id && self.visible_ids.knows(id)).then_some(event)
-            }
-            S2cMsg::ActionResult {
-                kind,
-                result,
-                ref actor_id,
-                ref target_id,
-                ..
-            } => {
-                if target_id == &self.viewer_id
-                    && matches!(kind, ActionKind::BasicAttack | ActionKind::Skill)
-                    && result != ActionResultKind::Accepted
-                {
-                    None
-                } else if actor_id == &self.viewer_id {
-                    None
-                } else {
-                    (target_id == &self.viewer_id || self.visible_ids.knows(actor_id))
-                        .then_some(event)
-                }
-            }
-            S2cMsg::SkillPresentation {
-                kind,
-                ref actor_id,
-                ref target_id,
-                actor_x,
-                actor_y,
-                ..
-            } => {
-                if actor_id == &self.viewer_id {
-                    None
-                } else if kind == xlqy3_shared::models::SkillPresentationKind::ActorEffect {
-                    (self.visible_ids.knows(actor_id) && view.broadcast_reaches(actor_x, actor_y))
-                        .then_some(event)
-                } else {
-                    (target_id == &self.viewer_id || self.visible_ids.knows(actor_id))
-                        .then_some(event)
-                }
-            }
-            S2cMsg::PlayerHit { ref target, .. } => (target != &self.viewer_name).then_some(event),
-            S2cMsg::FloorItem {
-                ref item,
-                appeared: true,
-            } => {
-                if view.introduces(item.x, item.y) {
-                    self.locally_rejected_floor_ids.remove(&item.id);
-                    if self.visible_floor_items.iter().any(|i| i.id == item.id) {
-                        return None; // RecvMapItem ignores an already introduced ID.
-                    }
-                    if view.source_introduces(item.x, item.y) {
-                        self.source_floor_ids.insert(item.id.clone());
-                    }
-                    self.visible_floor_items.push(item.clone());
-                    Some(event)
-                } else {
-                    None
-                }
-            }
-            S2cMsg::FloorItem {
-                ref item,
-                appeared: false,
-            } => self.forget_floor_item(player_map, &item.id),
-            S2cMsg::NpcVisibility { map_id, .. } if map_id != player_map => None,
-            other => Some(other),
-        }
-    }
-
-    fn source_client_players(&self) -> Vec<SourceClientPlayerSnapshot> {
-        let mut players = self
-            .visible_players
-            .values()
-            .map(|player| SourceClientPlayerSnapshot {
-                name: player.name.clone(),
-                gender: player.gender,
-                level: player.level,
-                // Shared Profession is semantic (None/Buddhist/Taoist/
-                // Scholar = 0/1/2/3); the selected Windows field is
-                // Buddhist/Scholar/Taoist = 0/1/2.
-                profession: match player.profession {
-                    1 => 0,
-                    3 => 1,
-                    2 => 2,
-                    _ => 0,
-                },
-                asc_class: player.asc_class as u8,
-            })
-            .collect::<Vec<_>>();
-        players.sort_by(|left, right| left.name.cmp(&right.name));
-        players
-    }
-}
-
-
-// ── Map instance ──────────────────────────────────────────────────────────────
-
-pub struct MapInstance {
-    /// Authoritative map key. Public maps use the source name; private
-    /// dungeon copies use `<base>@<kind>:<id>` (see `xlqy3_shared::map_key`).
-    pub name: String,
-    /// Source `KsMap::m_PkMode`. Missing `[Pk]` configuration defaults to 1;
-    /// event scripts can temporarily set arena modes 0, 3, or 4.
-    pub pk_mode: u8,
-    pub npcs: Vec<NpcInstance>,
-    npc_index: npc_index::NpcIndex,
-    pub floor_items: Vec<FloorItem>,
-    /// Test observers of the map's events ([`Self::observe`]).
-    #[cfg(test)]
-    pub events: broadcast::Sender<S2cMsg>,
-    npc_routes: HashMap<String, npc_navigation::NpcMotion>,
-    /// Close-follow memory of the owned pets and summons on this map
-    /// ([`owned_follow`]), keyed by actor id.
-    owned_follow: HashMap<String, owned_follow::OwnedFollow>,
-    /// No player is on the map and its last full one-second pass left
-    /// nothing for the next one to do (see [`Self::settled_without_players`]).
-    quiet_without_players: bool,
-    /// Whether this map's authoritative NPC population is currently loaded in
-    /// memory. Public maps loaded via [`load_maps_lazy`] start unpopulated
-    /// (`false`) and are populated on first player entry via
-    /// [`World::ensure_map_populated`], then evicted back to `false` after
-    /// [`PUBLIC_MAP_IDLE_EVICT_SECS`] with no players.
-    pub(crate) populated: bool,
-    /// Wall-clock instant when a populated public map was first observed with
-    /// zero online players, used for idle eviction.
-    pub(crate) empty_since: Option<Instant>,
-    next_npc_motion_id: u64,
-    /// `LoadMapNpc` constructs new KsNpc objects with fresh `m_Name` values.
-    /// Keep the source placement id stable, but never recycle a command id
-    /// after a complete map population replacement.
-    source_npc_reset_generation: u64,
-    motion_time_ms: u64,
-    /// Distinct from `motion_time_ms`, which the one-second AI pass also sets.
-    /// A debug snapshot may only certify an NPC position after the 40 ms
-    /// movement pass has actually finished for that logical time.
-    last_npc_movement_pass_ms: u64,
-    motion_clock: Instant,
-    /// Lifecycle seconds each `kill_settlement_pending` corpse has been held.
-    /// A hold older than [`KILL_SETTLEMENT_ABANDON_SECS`] is treated as
-    /// abandoned so a leaked hold can never keep a corpse forever.
-    kill_settlement_wait_secs: HashMap<String, u32>,
-    /// The sequence number of the next event this map broadcasts.
-    next_event_seq: std::sync::atomic::AtomicU64,
-    /// Events broadcast since the world last delivered them (stage 3c, see
-    /// [`World::deliver_map_events`]).
-    undelivered: std::sync::Mutex<Vec<(u64, S2cMsg)>>,
-    /// Mirrors whether `undelivered` is non-empty so `deliver_map_events` can
-    /// skip clean maps without locking their mutex.
-    has_undelivered: std::sync::atomic::AtomicBool,
-}
-
-/// Every map event broadcast in this process, so the world can tell cheaply
-/// whether there is anything to deliver after an access.
-static MAP_EVENTS_BROADCAST: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// A session's subscription to a map's events: the map, and the first event
 /// it receives. Events broadcast before [`MapInstance::subscribe`] are not
@@ -1013,7 +211,7 @@ pub(crate) struct MapSubscription {
 impl MapSubscription {
     /// Whether `delivery` belongs to this subscription.
     pub(crate) fn accepts(&self, delivery: &MapEventDelivery) -> bool {
-        delivery.map_id == self.map_id && delivery.seq >= self.from_seq
+        *delivery.map_id == *self.map_id && delivery.seq >= self.from_seq
     }
 }
 
@@ -1051,8 +249,8 @@ impl SessionView {
 }
 
 impl World {
-    /// An owner's first view (a session entering the game, the offline-trust
-    /// actor taking a character over). It replaces whatever an earlier owner
+    /// An owner's first view (a session entering the game, the actor of a
+    /// character it parks). It replaces whatever an earlier owner
     /// of the character left.
     pub(crate) fn start_session_view(&mut self, name: &str, view: SessionView) {
         self.session_views.insert(name.to_owned(), view);
@@ -1071,30 +269,6 @@ impl World {
     }
 }
 
-/// Take `name`'s view from the world for a handler (see [`SessionView`]).
-pub(crate) async fn take_view(
-    world: &SharedWorld,
-    name: &str,
-    visibility: &mut SessionVisibility,
-    subscription: &mut Option<MapSubscription>,
-) {
-    if let Some(view) = world.lease().await.take_session_view(name) {
-        *visibility = view.visibility;
-        *subscription = view.subscription;
-    }
-}
-
-/// Put `player`'s view back into the world after a handler.
-pub(crate) async fn put_view(
-    world: &SharedWorld,
-    player: &PlayerState,
-    visibility: &mut SessionVisibility,
-    subscription: &mut Option<MapSubscription>,
-) {
-    let view = SessionView::rest(player, visibility, subscription);
-    world.lease().await.rest_session_view(&player.name, view);
-}
-
 /// Give `player`'s first view to the world (see
 /// [`World::start_session_view`]).
 pub(crate) async fn start_view(
@@ -1110,15 +284,10 @@ pub(crate) async fn start_view(
 /// One map event delivered to a player by the world.
 #[derive(Debug, Clone)]
 pub(crate) struct MapEventDelivery {
-    pub map_id: String,
+    pub map_id: Arc<str>,
     pub seq: u64,
-    pub event: S2cMsg,
+    pub event: Arc<MapEvent>,
 }
-
-/// A kill settlement waits only for the death-script gate and the world lock.
-/// Holding its corpse for a minute of lifecycle passes means the settlement
-/// was lost without releasing its hold.
-pub(crate) const KILL_SETTLEMENT_ABANDON_SECS: u32 = 60;
 
 /// A floor item removed tentatively while the owning player transaction is
 /// committed. The source-list position is retained so rollback is exact.
@@ -1126,17 +295,6 @@ pub(crate) const KILL_SETTLEMENT_ABANDON_SECS: u32 = 60;
 pub struct FloorItemReservation {
     pub item: FloorItem,
     pub index: usize,
-}
-
-/// Source owner-assist object (`KmNpc.cpp:1137`, `GpSpc->m_Object`): the
-/// plain-click selection made before the owner arrives, otherwise the target of
-/// the basic attack cycle the owner is already performing.
-fn source_combat_object(player: &PlayerState) -> String {
-    if player.combat_object.is_empty() {
-        player.basic_attack_target.clone()
-    } else {
-        player.combat_object.clone()
-    }
 }
 
 #[derive(Debug, Clone)]
@@ -1179,1675 +337,6 @@ struct NpcAggroTargetSnapshot {
     target_kind: NpcTargetKind,
 }
 
-impl MapInstance {
-    pub fn new(name: String) -> Self {
-        // Selected `LoadNpc("七星洞二层")` clears 340 old rows and sends 340
-        // replacements in one synchronous source update; a test observer
-        // keeps the complete old-then-new burst. Sessions get map events from
-        // the world on their lanes, which do not drop any.
-        #[cfg(test)]
-        let (tx, _) = broadcast::channel(4_096);
-        Self {
-            name,
-            pk_mode: 1,
-            npcs: vec![],
-            npc_index: npc_index::NpcIndex::new(),
-            floor_items: vec![],
-            #[cfg(test)]
-            events: tx,
-            npc_routes: HashMap::new(),
-            owned_follow: HashMap::new(),
-            quiet_without_players: false,
-            populated: true,
-            empty_since: None,
-            next_npc_motion_id: 0,
-            source_npc_reset_generation: 0,
-            motion_time_ms: 0,
-            last_npc_movement_pass_ms: 0,
-            motion_clock: Instant::now(),
-            kill_settlement_wait_secs: HashMap::new(),
-            next_event_seq: std::sync::atomic::AtomicU64::new(0),
-            undelivered: std::sync::Mutex::new(Vec::new()),
-            has_undelivered: std::sync::atomic::AtomicBool::new(false),
-        }
-    }
-
-    /// Broadcast `msg` to the map: the world delivers it to every connected
-    /// player on the map after this access (stage 3c, see
-    /// [`World::deliver_map_events`]).
-    pub fn broadcast(&self, msg: S2cMsg) {
-        let seq = self
-            .next_event_seq
-            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        #[cfg(test)]
-        let _ = self.events.send(msg.clone());
-        let mut undelivered = self
-            .undelivered
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        undelivered.push((seq, msg));
-        self.has_undelivered
-            .store(true, std::sync::atomic::Ordering::Release);
-        drop(undelivered);
-        MAP_EVENTS_BROADCAST.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    }
-
-    /// A session's subscription from now on (see [`MapSubscription`]).
-    pub(crate) fn subscribe(&self) -> MapSubscription {
-        MapSubscription {
-            map_id: self.name.clone(),
-            from_seq: self
-                .next_event_seq
-                .load(std::sync::atomic::Ordering::Relaxed),
-        }
-    }
-
-    /// Every event broadcast from now on, as a channel (test observers).
-    #[cfg(test)]
-    pub fn observe(&self) -> broadcast::Receiver<S2cMsg> {
-        self.events.subscribe()
-    }
-
-    /// Retire every process-local reference to a debug actor before its stable
-    /// runtime id is reused for a different source template. Production map
-    /// spawns have a respawn delay in which the ordinary one-second AI pass
-    /// observes the dead actor and clears companion targets. The visual test
-    /// fixture intentionally replaces that actor immediately, so it must make
-    /// the same transition explicitly or an equipped pet can attack the next
-    /// fixture case as if it were the old monster.
-    fn retire_debug_actor_target(&mut self, runtime_id: &str) {
-        self.npc_routes.remove(runtime_id);
-        for npc in &mut self.npcs {
-            if npc.owned_target_id == runtime_id {
-                npc.owned_target_id.clear();
-                if matches!(npc.state, EntityState::Attack | EntityState::Magic) {
-                    npc.state = EntityState::Stand;
-                }
-            }
-        }
-    }
-
-    #[cfg(test)]
-    pub fn alive_npcs(&self) -> Vec<NpcView> {
-        self.npcs
-            .iter()
-            .filter(|n| n.entity_kind != EntityKind::Enemy || n.is_alive())
-            .map(npc_view)
-            .collect()
-    }
-
-    /// Initial source-equivalent nearby NPC snapshot.
-    ///
-    /// The Windows server's `SendMapNpc` uses strict comparisons against
-    /// `SMALL_WIDTH=1024` and `SMALL_HEIGHT=768`. It includes dead entities;
-    /// their state/life tells the client whether to render them.
-    pub fn visible_npcs_in(&self, view: &ClientView) -> Vec<NpcView> {
-        self.npcs
-            .iter()
-            .filter(|npc| view.introduces(npc.x, npc.y))
-            .map(npc_view)
-            .collect()
-    }
-
-    pub(crate) fn push_npc(&mut self, npc: NpcInstance) {
-        let index = self.npcs.len();
-        self.npcs.push(npc);
-        self.npc_index.on_push(index, &self.npcs[index], &self.npcs);
-    }
-
-    pub(crate) fn insert_npc_at(&mut self, index: usize, npc: NpcInstance) {
-        let pos = index.min(self.npcs.len());
-        self.npcs.insert(pos, npc);
-        self.npc_index.rebuild(&self.npcs);
-    }
-
-    pub(crate) fn remove_npc_at(&mut self, index: usize) -> NpcInstance {
-        let removed = self.npcs.swap_remove(index);
-        self.npc_index.on_swap_remove(index, &removed, &self.npcs);
-        removed
-    }
-
-    pub(crate) fn retain_npcs(&mut self, f: impl FnMut(&NpcInstance) -> bool) {
-        self.npcs.retain(f);
-        self.npc_index.rebuild(&self.npcs);
-    }
-
-    pub(crate) fn set_npcs(&mut self, npcs: Vec<NpcInstance>) {
-        self.npcs = npcs;
-        self.npc_index.rebuild(&self.npcs);
-    }
-
-    pub(crate) fn clear_npcs(&mut self) {
-        self.npcs.clear();
-        self.npcs.shrink_to_fit();
-        self.npc_index.rebuild(&self.npcs);
-    }
-
-    pub(crate) fn take_owned_pet(&mut self, owner_name: &str) -> Option<NpcInstance> {
-        let index = self.npc_index.find_pet_mut(&self.npcs, owner_name)?;
-        Some(self.remove_npc_at(index))
-    }
-
-    pub(crate) fn take_owned_summon(&mut self, owner_name: &str) -> Option<NpcInstance> {
-        let index = self.npc_index.find_summon_mut(&self.npcs, owner_name)?;
-        Some(self.remove_npc_at(index))
-    }
-
-    pub fn find_npc_mut(&mut self, id: &str) -> Option<&mut NpcInstance> {
-        let index = self.npc_index.find_id_mut(&self.npcs, id)?;
-        self.npcs.get_mut(index)
-    }
-
-    pub fn find_npc(&self, id: &str) -> Option<&NpcInstance> {
-        let index = self.npc_index.find_id(&self.npcs, id)?;
-        self.npcs.get(index)
-    }
-
-    /// Reset an owned actor before a debug-only combat fixture assigns its new
-    /// target. This removes any previous follow/combat route so fixture
-    /// geometry is independent of the pet's position before the command.
-    pub(crate) fn reset_debug_owned_actor_position(&mut self, id: &str, x: u16, y: u16) -> bool {
-        let Some(index) = self.npc_index.find_id_mut(&self.npcs, id) else {
-            return false;
-        };
-        let npc = &self.npcs[index];
-        if npc.owner_name.is_empty()
-            || !matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-        {
-            return false;
-        }
-        self.npc_routes.remove(id);
-        let npc = &mut self.npcs[index];
-        npc.x = x;
-        npc.y = y;
-        npc.state = EntityState::Stand;
-        npc.ai_timer = 0;
-        npc.owned_target_id.clear();
-        true
-    }
-
-    #[cfg(test)]
-    /// Apply an authoritative transform/action change and publish a full upsert.
-    pub fn change_npc(
-        &mut self,
-        id: &str,
-        x: u16,
-        y: u16,
-        direction: u8,
-        state: EntityState,
-    ) -> bool {
-        let Some(npc) = self.find_npc_mut(id) else {
-            return false;
-        };
-        npc.x = x;
-        npc.y = y;
-        npc.direction = direction;
-        npc.state = state;
-        let view = npc_view(npc);
-        self.broadcast(S2cMsg::NpcChanged { npc: view });
-        true
-    }
-
-    #[cfg(test)]
-    /// Permanently remove an entity and publish its leave delta.
-    pub fn despawn_npc(&mut self, id: &str) -> bool {
-        let Some(index) = self.npc_index.find_id_mut(&self.npcs, id) else {
-            return false;
-        };
-        let removed = self.remove_npc_at(index);
-        self.broadcast(S2cMsg::NpcDespawned { id: removed.id });
-        true
-    }
-
-    #[cfg(test)]
-    /// Drop a complete item instance on the floor.
-    ///
-    /// `KsItem::RandomName` generates ten lowercase ASCII letters/digits. The
-    /// source does not expose an inventory-slot identity separately, so this
-    /// opaque map identity is also the pickup key.
-    pub fn drop_item(&mut self, item: ItemSlot, x: u16, y: u16, owner: String) -> String {
-        let mut rng = rand::thread_rng();
-        self.drop_item_with_rng(item, x, y, owner, &mut rng)
-    }
-
-    pub(crate) fn drop_item_with_rng<R: Rng>(
-        &mut self,
-        item: ItemSlot,
-        x: u16,
-        y: u16,
-        owner: String,
-        rng: &mut R,
-    ) -> String {
-        const SOURCE_ID_CHARS: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
-        // `KsItem::RandomName` performs exactly ten `random(36)` calls and
-        // `KmList::AddTail` does not perform a uniqueness check. Preserve a
-        // colliding source name instead of consuming a second identity.
-        let id: String = (0..10)
-            .map(|_| SOURCE_ID_CHARS[rng.gen_range(0..SOURCE_ID_CHARS.len())] as char)
-            .collect();
-        self.floor_items.push(FloorItem {
-            id: id.clone(),
-            item,
-            x,
-            y,
-            owner,
-            protect_ticks: 30,
-            life_ticks: 90,
-        });
-        id
-    }
-
-    /// Validate ownership/range and take a floor item.
-    ///
-    /// The caller publishes the removal only after the inventory mutation has
-    /// succeeded, so a full bag cannot make the authoritative item disappear.
-    pub fn pickup_item(
-        &mut self,
-        drop_id: &str,
-        px: u16,
-        py: u16,
-        player: &str,
-        free_party_owner: Option<&str>,
-    ) -> Result<FloorItemReservation, &'static str> {
-        // `GetDistance` truncates `sqrt(dx*dx + dy*dy*4)` to an integer
-        // before the source compares it to 200. Therefore every squared
-        // distance below 201² is accepted, including the fractional shell
-        // between exact distances 200 and 201.
-        const SOURCE_PICKUP_REJECT_SQUARED: i64 = 201 * 201;
-        // `KmHashList::FindName` resolves the first colliding RandomName and
-        // never continues to a later duplicate when that first item fails an
-        // ownership or distance check.
-        let index = self
-            .floor_items
-            .iter()
-            .position(|item| item.id == drop_id)
-            .ok_or("pickup-not-found")?;
-        let item = &self.floor_items[index];
-        let owned = item.owner.is_empty()
-            || item.owner == player
-            || free_party_owner.is_some_and(|party| item.owner == party);
-        let dx = i64::from(item.x) - i64::from(px);
-        let dy = i64::from(item.y) - i64::from(py);
-        // GameMain.cpp:3050-3072: distance is checked first and is silent;
-        // only an ownership refusal names itself.
-        if dx * dx + 4 * dy * dy >= SOURCE_PICKUP_REJECT_SQUARED {
-            return Err("pickup-out-of-range");
-        }
-        if !owned {
-            return Err("pickup-not-owner");
-        }
-        Ok(FloorItemReservation {
-            item: self.floor_items.remove(index),
-            index,
-        })
-    }
-
-    #[cfg(test)]
-    pub fn floor_item_views(&self) -> Vec<FloorItemView> {
-        self.floor_items.iter().map(floor_item_view).collect()
-    }
-
-    /// Source `SendMapItem` admission for one client view.
-    pub fn floor_item_views_in(&self, view: &ClientView) -> Vec<FloorItemView> {
-        self.floor_items
-            .iter()
-            .map(floor_item_view)
-            .filter(|item| view.introduces(item.x, item.y))
-            .collect()
-    }
-
-    /// Advance clocks that the selected server evaluates every second.
-    /// NPC lifetime and relive timers deliberately do not live here: Windows
-    /// advances those only from its quantized 10-second `ProcessMapNpc` pass.
-    /// The one-second decision pass has nothing to do on this map while no
-    /// player is on it: no NPC has active AI, a target or a pending death
-    /// cleanup, none walks a route and no player's pet or summon is here.
-    /// (Each step of the pass then only scans every NPC to find that out,
-    /// which with ~67 000 NPCs on 92 maps held the world ~100 ms a second
-    /// on a phone running the 单机版.)
-    fn settled_without_players(&self) -> bool {
-        self.npc_routes.is_empty()
-            && self.npcs.iter().all(|npc| {
-                !npc.active_ai
-                    && npc.target_player.is_empty()
-                    && !npc.death_effect_cleanup_pending
-                    && npc.owner_name.is_empty()
-            })
-    }
-
-    pub fn tick_realtime(&mut self, _secs: u32) {
-        // A dead NPC that was still in `m_ActNpcList` receives the source's
-        // final `NpcSkillEffect(npc, 1)` call and is then cleared on this pass.
-        for npc in &mut self.npcs {
-            if npc.state == EntityState::Dead && npc.death_effect_cleanup_pending {
-                crate::effects::tick_npc_effects(npc, 1);
-                npc.effects = Default::default();
-                npc.death_effect_cleanup_pending = false;
-            }
-        }
-    }
-
-    /// Exact `ProcessMapItem` pass, called on the process-wide ten-second
-    /// boundary. Ownership clears at 30 seconds and items disappear at 90;
-    /// neither timer advances on the intervening one-second world ticks.
-    fn process_source_floor_lifecycle(&mut self, secs: u32) {
-        let secs = i32::try_from(secs).unwrap_or(i32::MAX);
-        for item in &mut self.floor_items {
-            item.protect_ticks = item.protect_ticks.saturating_sub(secs);
-            item.life_ticks = item.life_ticks.saturating_sub(secs);
-            if item.protect_ticks <= 0 {
-                item.owner.clear();
-            }
-        }
-        let expired: Vec<FloorItemView> = self
-            .floor_items
-            .iter()
-            .filter(|item| item.life_ticks <= 0)
-            .map(floor_item_view)
-            .collect();
-        self.floor_items.retain(|item| item.life_ticks > 0);
-        for item in expired {
-            self.broadcast(S2cMsg::FloorItem {
-                item,
-                appeared: false,
-            });
-        }
-    }
-
-    /// Exact 10-second `ProcessMapNpc` lifecycle pass.
-    ///
-    /// Type-1 task entities expire instead of respawning. Persistent fixed
-    /// entities return to their source coordinate; random populations choose
-    /// a new source-style 64x32 cell centre outside the configured city quad.
-    /// A reinitialization is a delete followed by a spawn with the same stable
-    /// runtime identity, matching `DeleteMapNpc` + `SendMapNpc`.
-    pub(crate) fn process_source_npc_lifecycle(
-        &mut self,
-        secs: u32,
-        passability: &PassabilityMap,
-        rng: &mut impl Rng,
-    ) -> Vec<String> {
-        let map_name = self.name.clone();
-        let mut events = Vec::new();
-        let mut reset_ids = Vec::new();
-        let mut index = 0_usize;
-
-        while index < self.npcs.len() {
-            // Player-owned slots are not members of ProcessMapNpc. A dead
-            // summon remains dead until replacement/disconnect/map leave; it
-            // must never receive an ordinary map-NPC relive initialization.
-            if !self.npcs[index].owner_name.is_empty()
-                && matches!(
-                    self.npcs[index].entity_kind,
-                    EntityKind::Pet | EntityKind::Summon
-                )
-            {
-                index += 1;
-                continue;
-            }
-            if self.npcs[index].source_action > 3 {
-                index += 1;
-                continue;
-            }
-            // The source kill is atomic with the lethal hit. A kill whose
-            // settlement is still waiting (for the death-script gate or the
-            // world lock) keeps its corpse until the killer settles it.
-            if self.npcs[index].kill_settlement_pending {
-                let waited = self
-                    .kill_settlement_wait_secs
-                    .entry(self.npcs[index].id.clone())
-                    .or_default();
-                *waited = waited.saturating_add(secs);
-                if *waited < KILL_SETTLEMENT_ABANDON_SECS {
-                    index += 1;
-                    continue;
-                }
-                tracing::error!(
-                    map = %map_name,
-                    npc = %self.npcs[index].id,
-                    waited_secs = *waited,
-                    "kill settlement hold outlived its settlement; releasing the corpse"
-                );
-                self.kill_settlement_wait_secs.remove(&self.npcs[index].id);
-                self.npcs[index].kill_settlement_pending = false;
-            }
-
-            if self.npcs[index].template.source_type == 1 {
-                let dead = self.npcs[index].state == EntityState::Dead
-                    || (matches!(
-                        self.npcs[index].entity_kind,
-                        EntityKind::Enemy | EntityKind::Pet | EntityKind::Summon
-                    ) && self.npcs[index].hp <= 0);
-                let had_lifetime = self.npcs[index].temporary_lifetime_secs > 0;
-                if !dead && had_lifetime {
-                    self.npcs[index].temporary_lifetime_secs = self.npcs[index]
-                        .temporary_lifetime_secs
-                        .saturating_sub(secs);
-                }
-                if dead || (had_lifetime && self.npcs[index].temporary_lifetime_secs == 0) {
-                    let removed = self.remove_npc_at(index);
-                    reset_ids.push(removed.id.clone());
-                    events.push(S2cMsg::NpcDespawned { id: removed.id });
-                    continue;
-                }
-                index += 1;
-                continue;
-            }
-
-            // Friendly NPCs and task objects legitimately use zero combat
-            // life while standing. Treating that source representation as a
-            // corpse randomly reinitialized shops and travel providers every
-            // ten-second map pass.
-            let is_dead = self.npcs[index].state == EntityState::Dead
-                || (matches!(
-                    self.npcs[index].entity_kind,
-                    EntityKind::Enemy | EntityKind::Pet | EntityKind::Summon
-                ) && self.npcs[index].hp <= 0);
-            let mut needs_init = false;
-            if is_dead {
-                self.npcs[index].relive_timer = self.npcs[index].relive_timer.saturating_sub(secs);
-                needs_init = self.npcs[index].relive_timer == 0;
-            } else if (self.npcs[index].template.fixed_position
-                || self.npcs[index].template.source_class > 0)
-                && !passability.is_passable(
-                    &map_name,
-                    self.npcs[index].x,
-                    self.npcs[index].y,
-                    false,
-                )
-            {
-                needs_init = true;
-            }
-
-            if !needs_init {
-                index += 1;
-                continue;
-            }
-
-            let position = if self.npcs[index].template.fixed_position {
-                Some(crate::passability::SourceNpcPosition {
-                    x: self.npcs[index].home_x,
-                    y: self.npcs[index].home_y,
-                    direction: self.npcs[index].direction,
-                })
-            } else {
-                passability.random_source_npc_position(&map_name, rng)
-            };
-            let Some(position) = position else {
-                // Keep the corpse/invalid entity unavailable and retry on the
-                // next source lifecycle pass when no legal random cell exists.
-                index += 1;
-                continue;
-            };
-
-            let npc = &mut self.npcs[index];
-            events.push(S2cMsg::NpcDespawned { id: npc.id.clone() });
-            reset_ids.push(npc.id.clone());
-            npc.x = position.x;
-            npc.y = position.y;
-            npc.direction = position.direction;
-            npc.hp = npc.template.life_max;
-            npc.state = EntityState::Stand;
-            npc.entity_kind = npc.template.entity_kind;
-            npc.interaction = npc.template.interaction;
-            npc.source_action = npc.template.source_action;
-            npc.relive_timer = 0;
-            npc.ai_timer = 0;
-            npc.death_effect_cleanup_pending = false;
-            npc.clear_target();
-            events.push(S2cMsg::NpcSpawned { npc: npc_view(npc) });
-            index += 1;
-        }
-
-        if !self.kill_settlement_wait_secs.is_empty() {
-            let npcs = &self.npcs;
-            self.kill_settlement_wait_secs.retain(|id, _| {
-                npcs.iter()
-                    .any(|npc| npc.kill_settlement_pending && &npc.id == id)
-            });
-        }
-        for event in events {
-            self.broadcast(event);
-        }
-        reset_ids
-    }
-
-    /// Source 10-second `ProcessMapNpc` idle pass. The server restores Stand
-    /// and heals one third of max life only while they have no target. The
-    /// contribution ledger clears when healing reaches full life. Idle wander
-    /// (`NpcRandomRun`) is the separate 4 s pass in `npc_wander`; a target-free
-    /// NPC still on its wander route keeps running here (the source server
-    /// had already placed it at the destination).
-    fn process_idle_npcs(&mut self) {
-        let mut changed = Vec::new();
-        let routes = &self.npc_routes;
-        for npc in &mut self.npcs {
-            if !npc.owner_name.is_empty()
-                && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-            {
-                continue;
-            }
-            if npc.source_action > 3 || !npc.is_alive() {
-                continue;
-            }
-            let before_state = npc.state;
-            let before_hp = npc.hp;
-            if !(npc.target_player.is_empty() && routes.contains_key(&npc.id)) {
-                npc.state = EntityState::Stand;
-            }
-            if npc.target_player.is_empty() && npc.hp < npc.template.life_max {
-                npc.hp = npc
-                    .hp
-                    .saturating_add(npc.template.life_max / 3)
-                    .min(npc.template.life_max);
-                if npc.hp >= npc.template.life_max {
-                    npc.contributions.clear();
-                }
-            }
-            if npc.state != before_state || npc.hp != before_hp {
-                changed.push(npc_view(npc));
-            }
-        }
-        for npc in changed {
-            self.broadcast(S2cMsg::NpcChanged { npc });
-        }
-    }
-
-    /// Stop combat when the target is gone, dead, on another map, or reaches
-    /// the source's inclusive loss boundary. Hiding after acquisition does
-    /// not shed an existing target in the selected Windows server.
-    fn maintain_npc_targets(&mut self, players: &HashMap<String, NpcPlayerSnapshot>) {
-        let owned_targets: Vec<NpcAggroTargetSnapshot> = self
-            .npcs
-            .iter()
-            .filter_map(|target| {
-                let target_kind = match target.entity_kind {
-                    EntityKind::Pet => NpcTargetKind::Pet,
-                    EntityKind::Summon => NpcTargetKind::Summon,
-                    _ => return None,
-                };
-                (!target.owner_name.is_empty()).then(|| NpcAggroTargetSnapshot {
-                    entity_id: target.id.clone(),
-                    owner_name: target.owner_name.clone(),
-                    map: self.name.clone(),
-                    x: target.x,
-                    y: target.y,
-                    life: target.hp,
-                    life_max: target.template.life_max,
-                    target_kind,
-                })
-            })
-            .collect();
-        let mut changed = Vec::new();
-        for npc in &mut self.npcs {
-            if !npc.active_ai || npc.target_player.is_empty() {
-                continue;
-            }
-            let owner_valid = players
-                .get(&npc.target_player)
-                .is_some_and(|player| !player.dead && player.map == self.name);
-            let target_position = match npc.target_kind {
-                NpcTargetKind::Player => players
-                    .get(&npc.target_player)
-                    .filter(|player| !player.dead && player.map == self.name)
-                    .map(|player| (player.x, player.y)),
-                NpcTargetKind::Pet | NpcTargetKind::Summon if owner_valid => owned_targets
-                    .iter()
-                    .find(|target| {
-                        target.owner_name == npc.target_player
-                            && target.target_kind == npc.target_kind
-                            && target.life > 0
-                    })
-                    .map(|target| (target.x, target.y)),
-                NpcTargetKind::Pet | NpcTargetKind::Summon => None,
-            };
-            let valid = target_position.is_some_and(|(x, y)| {
-                npc.x.abs_diff(x) < SOURCE_NPC_TARGET_LOSS_X
-                    && npc.y.abs_diff(y) < SOURCE_NPC_TARGET_LOSS_Y
-            });
-            if !valid {
-                npc.clear_target();
-                npc.state = EntityState::Stand;
-                npc.effects = Default::default();
-                if npc.source_action == 2 && npc.template.source_action == 0 {
-                    npc.source_action = npc.template.source_action;
-                    npc.entity_kind = npc.template.entity_kind;
-                    npc.interaction = npc.template.interaction;
-                }
-                changed.push(npc_view(npc));
-            }
-        }
-        for npc in changed {
-            self.broadcast(S2cMsg::NpcChanged { npc });
-        }
-    }
-
-    /// Apply the client `NpcAttack` command pair after the owning task save.
-    /// The client selects the first same-display-name NPC in nearby-list order,
-    /// converts a talk NPC to `ACT_INIT`, then the server independently accepts
-    /// the player target only within 200×200 and when the player is not hidden.
-    fn activate_script_npc_attack(&mut self, npc_name: &str, player: &NpcPlayerSnapshot) {
-        if player.map != self.name {
-            return;
-        }
-        let Some(index) = self.npcs.iter().position(|npc| {
-            npc.template.name == npc_name
-                && npc.x.abs_diff(player.x) < SOURCE_NPC_VIEW_WIDTH
-                && npc.y.abs_diff(player.y) < SOURCE_NPC_VIEW_HEIGHT
-        }) else {
-            return;
-        };
-
-        let npc = &mut self.npcs[index];
-        let mut changed = false;
-        if npc.source_action == 0 {
-            npc.source_action = 2;
-            npc.entity_kind = EntityKind::Enemy;
-            npc.interaction = EntityInteraction::ActiveAttack;
-            changed = true;
-        }
-
-        let accepted = !player.hidden
-            && npc.x.abs_diff(player.x) <= SOURCE_SCRIPT_NPC_ATTACK_X
-            && npc.y.abs_diff(player.y) <= SOURCE_SCRIPT_NPC_ATTACK_Y
-            && (npc.target_player.is_empty() || npc.target_player == player.name);
-        if accepted && npc.target_player.is_empty() {
-            npc.target_player.clone_from(&player.name);
-            npc.target_kind = NpcTargetKind::Player;
-            npc.active_ai = true;
-            changed = true;
-        }
-
-        // The selected server re-broadcasts NM_NPC_ATTACK_SPC even when this
-        // player was already the target. A complete upsert is the typed web
-        // equivalent; the converted action also needs immediate convergence.
-        if changed || accepted {
-            let view = npc_view(npc);
-            self.broadcast(S2cMsg::NpcChanged { npc: view });
-        }
-    }
-
-    fn near_script_npc_index(&self, npc_name: &str, player: &NpcPlayerSnapshot) -> Option<usize> {
-        if player.map != self.name {
-            return None;
-        }
-        self.npcs.iter().position(|npc| {
-            npc.template.name == npc_name
-                && npc.state != EntityState::Dead
-                && npc.x.abs_diff(player.x) < SOURCE_SCRIPT_NEAR_NPC_X
-                && npc.y.abs_diff(player.y) < SOURCE_SCRIPT_NEAR_NPC_Y
-        })
-    }
-
-    /// `GetNearNpcByName` + `HideNpc`: select the first non-dead exact display
-    /// name inside the strict 256×128 rectangle, enter the death state, and
-    /// start the template respawn timer without running kill/drop rewards.
-    fn hide_near_script_npc(&mut self, npc_name: &str, player: &NpcPlayerSnapshot) {
-        let Some(index) = self.near_script_npc_index(npc_name, player) else {
-            return;
-        };
-        let npc = &mut self.npcs[index];
-        npc.state = EntityState::Dead;
-        npc.relive_timer = npc.template.respawn_secs;
-        // Source GmFuncHideNpc calls SendNpcDie (GameFunc.cpp:1696-1706): the
-        // client runs RecvNpcDie, so a `尸体=0` object fades out on screen.
-        let died = S2cMsg::NpcDied {
-            id: npc.id.clone(),
-            name: npc.template.name.clone(),
-            drops: Vec::new(),
-            life_before_death: npc.hp.max(0),
-        };
-        self.broadcast(died);
-    }
-
-    /// `GetNearNpcByName` + `DeleteMapNpc` + `RandomNpcPos` + `SendNpcToMap`.
-    ///
-    /// Deleting from the source active-NPC list does not clear the target,
-    /// effects, contributor ledger, or attack timer. The random helper changes
-    /// only coordinates/origin/direction/state/life before the complete NPC is
-    /// introduced again at its new point.
-    fn randomize_near_script_npc(
-        &mut self,
-        npc_name: &str,
-        player: &NpcPlayerSnapshot,
-        position: crate::passability::SourceNpcPosition,
-    ) -> Option<String> {
-        let index = self.near_script_npc_index(npc_name, player)?;
-        let id = self.npcs[index].id.clone();
-        self.broadcast(S2cMsg::NpcDespawned { id: id.clone() });
-        let view = {
-            let npc = &mut self.npcs[index];
-            npc.x = position.x;
-            npc.y = position.y;
-            npc.home_x = position.x;
-            npc.home_y = position.y;
-            npc.direction = position.direction;
-            npc.state = EntityState::Stand;
-            npc.hp = npc.template.life_max;
-            npc.active_ai = false;
-            npc_view(npc)
-        };
-        self.broadcast(S2cMsg::NpcSpawned { npc: view });
-        Some(id)
-    }
-
-    /// `FindNpcAttackSpc`: one due player scans NPCs in map/source order and
-    /// claims every untargeted active enemy inside the rectangular window.
-    /// There is intentionally no nearest-target, party, or passability check.
-    fn acquire_active_npcs_for_player(&mut self, player: &NpcPlayerSnapshot) -> Vec<String> {
-        if self.pk_mode == 0 || player.dead || player.hidden || player.map != self.name {
-            return Vec::new();
-        }
-        let mut acquired = Vec::new();
-        for npc in &mut self.npcs {
-            if npc.entity_kind == EntityKind::Enemy
-                && npc.source_action == 2
-                && npc.is_alive()
-                && npc.target_player.is_empty()
-                && npc.x.abs_diff(player.x) <= SOURCE_NPC_DETECTION_X
-                && npc.y.abs_diff(player.y) <= SOURCE_NPC_DETECTION_Y
-            {
-                npc.target_player.clone_from(&player.name);
-                npc.target_kind = NpcTargetKind::Player;
-                npc.active_ai = true;
-                acquired.push(npc.id.clone());
-            }
-        }
-        acquired
-    }
-
-    /// One server-owned slice of the selected client's shared pet/summon AI.
-    ///
-    /// Windows trusted the owning client to advance movement every 40 ms.
-    /// This one-second decision pass starts authoritative routes; the separate
-    /// frame scheduler advances them without accelerating attack/life timers.
-    fn process_owned_summon_ai(
-        &mut self,
-        players: &HashMap<String, NpcPlayerSnapshot>,
-        allowed_pvp_pairs: &HashSet<(String, String)>,
-        passability: &PassabilityMap,
-        rng: &mut impl Rng,
-    ) -> Vec<OwnedSummonAttack> {
-        // Most maps hold no player's pet or summon: skip building the
-        // target list (a copy of every monster) for them.
-        if !self.npcs.iter().any(|npc| {
-            matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-                && !npc.owner_name.is_empty()
-        }) {
-            return Vec::new();
-        }
-        let map_name = self.name.clone();
-        let mut targets: Vec<OwnedTargetSnapshot> = self
-            .npcs
-            .iter()
-            .filter(|npc| npc.entity_kind == EntityKind::Enemy)
-            .map(|npc| OwnedTargetSnapshot {
-                id: npc.id.clone(),
-                entity_kind: npc.entity_kind,
-                player_name: String::new(),
-                source_action: npc.source_action,
-                x: npc.x,
-                y: npc.y,
-                hp: npc.hp,
-                state: npc.state,
-                target_player: npc.target_player.clone(),
-                target_kind: npc.target_kind,
-            })
-            .collect();
-        targets.extend(
-            self.npcs
-                .iter()
-                .filter(|npc| npc.entity_kind == EntityKind::Summon && !npc.owner_name.is_empty())
-                .map(|npc| OwnedTargetSnapshot {
-                    id: npc.id.clone(),
-                    entity_kind: npc.entity_kind,
-                    player_name: npc.owner_name.clone(),
-                    source_action: npc.source_action,
-                    x: npc.x,
-                    y: npc.y,
-                    hp: npc.hp,
-                    state: npc.state,
-                    target_player: String::new(),
-                    target_kind: NpcTargetKind::Summon,
-                }),
-        );
-        targets.extend(
-            players
-                .values()
-                .filter(|player| {
-                    player.map == map_name && !player.dead && player.life > 0 && !player.hidden
-                })
-                .map(|player| OwnedTargetSnapshot {
-                    id: player_entity_id(&player.name),
-                    entity_kind: EntityKind::Player,
-                    player_name: player.name.clone(),
-                    source_action: 0,
-                    x: player.x,
-                    y: player.y,
-                    hp: player.life,
-                    state: EntityState::Stand,
-                    target_player: String::new(),
-                    target_kind: NpcTargetKind::Player,
-                }),
-        );
-        let mut changed = Vec::new();
-        let mut attacks = Vec::new();
-        let mut routes = Vec::new();
-
-        for summon in self.npcs.iter_mut().filter(|npc| {
-            matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-                && !npc.owner_name.is_empty()
-        }) {
-            let before = (
-                summon.x,
-                summon.y,
-                summon.direction,
-                summon.state,
-                summon.owned_target_id.clone(),
-            );
-            let Some(owner) = players
-                .get(&summon.owner_name)
-                .filter(|owner| owner.map == map_name)
-            else {
-                summon.owned_target_id.clear();
-                summon.state = EntityState::Stand;
-                if (
-                    summon.x,
-                    summon.y,
-                    summon.direction,
-                    summon.state,
-                    summon.owned_target_id.clone(),
-                ) != before
-                {
-                    changed.push(npc_view(summon));
-                }
-                continue;
-            };
-
-            if summon.hp <= 0 || summon.state == EntityState::Dead {
-                summon.owned_target_id.clear();
-                continue;
-            }
-            // `RecvSpcDie` clears both owned combat objects without deleting
-            // or killing either slot. The shared TYPE_PET/TYPE_SMN client AI
-            // can still follow/warp to the corpse, but it must not retain,
-            // reacquire, or submit damage while the owner is dead.
-            if owner.dead {
-                summon.owned_target_id.clear();
-            }
-            // Attack/magic animation has completed before the next one-second
-            // slice. `KmNpc::OnAttack` returns to Stand and calls ProcessAI.
-            if matches!(summon.state, EntityState::Attack | EntityState::Magic) {
-                summon.state = EntityState::Stand;
-            }
-
-            let owner_dx = summon.x.abs_diff(owner.x);
-            let owner_dy = summon.y.abs_diff(owner.y);
-            if owner_dx > SOURCE_OWNED_WARP_X || owner_dy > SOURCE_OWNED_WARP_Y {
-                if let Some((x, y)) = source_owned_warp_destination(
-                    &map_name,
-                    owner.x,
-                    owner.y,
-                    owner.direction,
-                    passability,
-                ) {
-                    summon.x = x;
-                    summon.y = y;
-                    summon.home_x = x;
-                    summon.home_y = y;
-                    summon.state = EntityState::Stand;
-                }
-            } else if owner_dx > SOURCE_OWNED_FOLLOW_X || owner_dy > SOURCE_OWNED_FOLLOW_Y {
-                summon.owned_target_id.clear();
-                let active_motion = self.npc_routes.get_mut(&summon.id);
-                if let Some(route) = chase_npc_to_position(
-                    summon,
-                    &map_name,
-                    owner.x,
-                    owner.y,
-                    passability,
-                    rng.gen_range(-64_i32..=64),
-                    rng.gen_range(-32_i32..=32),
-                    active_motion,
-                ) {
-                    routes.push((summon.id.clone(), route));
-                }
-            } else if owner.dead {
-                if summon.state == EntityState::Run && !self.npc_routes.contains_key(&summon.id) {
-                    summon.state = EntityState::Stand;
-                }
-            } else {
-                let summon_kind = summon.entity_kind;
-                let summon_x = summon.x;
-                let summon_y = summon.y;
-                let within_owner_leash = |target: &OwnedTargetSnapshot| {
-                    owner.x.abs_diff(target.x) <= SOURCE_OWNED_FOLLOW_X
-                        && owner.y.abs_diff(target.y) <= SOURCE_OWNED_FOLLOW_Y
-                };
-                let is_direct_attacker_of_self = |target: &OwnedTargetSnapshot| {
-                    target.entity_kind == EntityKind::Enemy
-                        && target.hp > 0
-                        && target.state != EntityState::Dead
-                        && target.target_player == owner.name
-                        && matches!(
-                            (summon_kind, target.target_kind),
-                            (EntityKind::Pet, NpcTargetKind::Pet)
-                                | (EntityKind::Summon, NpcTargetKind::Summon)
-                        )
-                };
-                let can_engage = |target: &OwnedTargetSnapshot, current_target: &str| {
-                    within_owner_leash(target)
-                        || (is_direct_attacker_of_self(target)
-                            && summon_x.abs_diff(target.x) <= SOURCE_ENTITY_ACTION_RANGE_X
-                            && summon_y.abs_diff(target.y) <= SOURCE_ENTITY_ACTION_RANGE_Y)
-                        || (target.entity_kind == EntityKind::Enemy
-                            && target.id == current_target
-                            && summon_x.abs_diff(target.x) <= SOURCE_OWNED_ATTACK_X
-                            && summon_y.abs_diff(target.y) <= SOURCE_OWNED_ATTACK_Y)
-                };
-                let retained = targets.iter().find(|target| {
-                    target.id == summon.owned_target_id
-                        && matches!(
-                            target.entity_kind,
-                            EntityKind::Enemy | EntityKind::Player | EntityKind::Summon
-                        )
-                        && target.hp > 0
-                        && target.state != EntityState::Dead
-                });
-                if retained.is_none() {
-                    summon.owned_target_id.clear();
-                    // KmNpc::ProcessAI first scans for an enemy attacking the
-                    // owner (priority) or this owned actor. Skip candidates
-                    // outside engagement reach so a distant enemy cannot shadow
-                    // a reachable attacker. The subsequent owner-assistance
-                    // check only overrides when the owner's combat object is
-                    // itself within the owner leash; a stale out-of-range
-                    // combat object must not wipe out a valid retaliation lock.
-                    if let Some(target) = targets
-                        .iter()
-                        .find(|target| {
-                            target.entity_kind == EntityKind::Enemy
-                                && target.hp > 0
-                                && target.state != EntityState::Dead
-                                && target.target_player == owner.name
-                                && target.target_kind == NpcTargetKind::Player
-                                && can_engage(target, "")
-                        })
-                        .or_else(|| {
-                            targets.iter().find(|target| {
-                                is_direct_attacker_of_self(target) && can_engage(target, "")
-                            })
-                        })
-                    {
-                        summon.owned_target_id.clone_from(&target.id);
-                    }
-                    if let Some(target) = targets.iter().find(|target| {
-                        target.id == owner.basic_attack_target
-                            && target.hp > 0
-                            && target.state != EntityState::Dead
-                            && (target.entity_kind == EntityKind::Player
-                                || target.entity_kind == EntityKind::Summon
-                                || (target.entity_kind == EntityKind::Enemy
-                                    && matches!(target.source_action, 1 | 2)))
-                            && within_owner_leash(target)
-                    }) {
-                        summon.owned_target_id.clone_from(&target.id);
-                    }
-                }
-
-                let target = targets
-                    .iter()
-                    .find(|target| target.id == summon.owned_target_id);
-                if let Some(target) = target {
-                    if !can_engage(target, &summon.owned_target_id) {
-                        summon.owned_target_id.clear();
-                        summon.state = EntityState::Stand;
-                    } else if summon.x.abs_diff(target.x) <= SOURCE_OWNED_ATTACK_X
-                        && summon.y.abs_diff(target.y) <= SOURCE_OWNED_ATTACK_Y
-                    {
-                        let can_attack =
-                            !matches!(target.entity_kind, EntityKind::Player | EntityKind::Summon)
-                                || allowed_pvp_pairs.contains(&(
-                                    summon.owner_name.clone(),
-                                    target.player_name.clone(),
-                                ));
-                        if !can_attack {
-                            summon.state = EntityState::Stand;
-                        } else {
-                            summon.direction = crate::movement::source_direction_from_vector(
-                                i32::from(target.x) - i32::from(summon.x),
-                                i32::from(target.y) - i32::from(summon.y),
-                            );
-                            summon.state = EntityState::Attack;
-                            attacks.push(OwnedSummonAttack {
-                                owner_name: summon.owner_name.clone(),
-                                map_id: map_name.clone(),
-                                summon_id: summon.id.clone(),
-                                target_id: target.id.clone(),
-                                target_kind: target.entity_kind,
-                                target_player: target.player_name.clone(),
-                            });
-                        }
-                    } else {
-                        let active_motion = self.npc_routes.get_mut(&summon.id);
-                        if let Some(route) = chase_npc_to_position(
-                            summon,
-                            &map_name,
-                            target.x,
-                            target.y,
-                            passability,
-                            rng.gen_range(-64_i32..=64),
-                            rng.gen_range(-32_i32..=32),
-                            active_motion,
-                        ) {
-                            routes.push((summon.id.clone(), route));
-                        }
-                    }
-                } else if summon.state == EntityState::Run
-                    && !self.npc_routes.contains_key(&summon.id)
-                {
-                    summon.state = EntityState::Stand;
-                }
-            }
-
-            if (
-                summon.x,
-                summon.y,
-                summon.direction,
-                summon.state,
-                summon.owned_target_id.clone(),
-            ) != before
-            {
-                changed.push(npc_view(summon));
-            }
-        }
-
-        for summon in changed {
-            self.broadcast(S2cMsg::NpcChanged { npc: summon });
-        }
-        for (id, route) in routes {
-            self.install_npc_route(id, route);
-        }
-        attacks
-    }
-
-    /// One source one-second `ProcessActNpcAI` pass, with the Windows
-    /// client's NPC-run handshake folded into server authority. The source
-    /// client updates its destination once per second, refinds the route at a
-    /// waypoint, and advances at `speed*2` X / `speed` Y every 40 ms.
-    fn process_active_npcs(
-        &mut self,
-        players: &HashMap<String, NpcPlayerSnapshot>,
-        passability: &PassabilityMap,
-        rng: &mut impl Rng,
-    ) -> Vec<NpcAggroHit> {
-        let owned_targets: Vec<NpcAggroTargetSnapshot> = self
-            .npcs
-            .iter()
-            .filter_map(|target| {
-                let target_kind = match target.entity_kind {
-                    EntityKind::Pet => NpcTargetKind::Pet,
-                    EntityKind::Summon => NpcTargetKind::Summon,
-                    _ => return None,
-                };
-                (!target.owner_name.is_empty()).then(|| NpcAggroTargetSnapshot {
-                    entity_id: target.id.clone(),
-                    owner_name: target.owner_name.clone(),
-                    map: self.name.clone(),
-                    x: target.x,
-                    y: target.y,
-                    life: target.hp,
-                    life_max: target.template.life_max,
-                    target_kind,
-                })
-            })
-            .collect();
-        let mut changed = Vec::new();
-        let mut actions = Vec::new();
-        let mut hits = Vec::new();
-        let mut routes = Vec::new();
-
-        for npc in &mut self.npcs {
-            if !npc.active_ai || npc.target_player.is_empty() || !npc.is_alive() {
-                continue;
-            }
-            // NPC lower-state durations are stored in the source's ten-unit
-            // representation but decremented by one on each active 1 Hz pass.
-            crate::effects::tick_npc_effects(npc, 1);
-            let target = match npc.target_kind {
-                NpcTargetKind::Player => players
-                    .get(&npc.target_player)
-                    .filter(|target| !target.dead && target.map == self.name)
-                    .map(|target| NpcAggroTargetSnapshot {
-                        entity_id: player_entity_id(&target.name),
-                        owner_name: target.name.clone(),
-                        map: target.map.clone(),
-                        x: target.x,
-                        y: target.y,
-                        life: target.life,
-                        life_max: target.life_max,
-                        target_kind: NpcTargetKind::Player,
-                    }),
-                NpcTargetKind::Pet | NpcTargetKind::Summon => players
-                    .get(&npc.target_player)
-                    .filter(|owner| !owner.dead && owner.map == self.name)
-                    .and_then(|_| {
-                        owned_targets
-                            .iter()
-                            .find(|target| {
-                                target.owner_name == npc.target_player
-                                    && target.target_kind == npc.target_kind
-                                    && target.life > 0
-                            })
-                            .cloned()
-                    }),
-            };
-            let Some(target) = target else {
-                continue;
-            };
-
-            let before = (npc.x, npc.y, npc.direction, npc.state);
-            let dx = npc.x.abs_diff(target.x);
-            let dy = npc.y.abs_diff(target.y);
-            npc.ai_timer = npc.ai_timer.saturating_add(1);
-            // A 眩晕 monster neither attacks, casts, nor moves:
-            // `KmNpc::DoAttack`/`DoMagic`/`DoRun` return while
-            // `m_StateEffect[EFFECT_FAINT] > 0` (KmNpc.cpp:331, 376, 429).
-            // The Stand projection (and the 40 ms route pass) freezes it on
-            // every client until the faint countdown expires.
-            if npc.effects.timers[crate::effects::TIMER_FAINT] > 0 {
-                npc.state = EntityState::Stand;
-                if (npc.x, npc.y, npc.direction, npc.state) != before {
-                    changed.push(npc_view(npc));
-                }
-                continue;
-            }
-
-            let magic_interval = npc.template.magic_interval_secs.max(1);
-            let magic_due = npc.template.magic_count > 0 && npc.ai_timer % magic_interval == 1;
-            if magic_due && dx <= SOURCE_NPC_MAGIC_RANGE_X && dy <= SOURCE_NPC_MAGIC_RANGE_Y {
-                let ability = source_npc_magic_file(&npc.template, rng);
-                npc.direction = crate::movement::source_direction_from_vector(
-                    i32::from(target.x) - i32::from(npc.x),
-                    i32::from(target.y) - i32::from(npc.y),
-                );
-                npc.state = EntityState::Magic;
-                actions.push(npc_attack_action(
-                    npc,
-                    &target,
-                    NpcAttackKind::Magic,
-                    &ability,
-                ));
-                hits.push(NpcAggroHit {
-                    map_id: self.name.clone(),
-                    npc_id: npc.id.clone(),
-                    npc_name: npc.template.name.clone(),
-                    target_player: target.owner_name.clone(),
-                    target_kind: target.target_kind,
-                    target_entity_id: target.entity_id.clone(),
-                    attack_kind: NpcAttackKind::Magic,
-                    ability,
-                    target_origin_x: target.x,
-                    target_origin_y: target.y,
-                });
-            } else {
-                let attack_interval = npc.template.attack_interval_secs.max(1);
-                let physical_due = npc.ai_timer % attack_interval == 1;
-                if physical_due
-                    && dx <= SOURCE_ENTITY_ACTION_RANGE_X
-                    && dy <= SOURCE_ENTITY_ACTION_RANGE_Y
-                {
-                    npc.direction = crate::movement::source_direction_from_vector(
-                        i32::from(target.x) - i32::from(npc.x),
-                        i32::from(target.y) - i32::from(npc.y),
-                    );
-                    npc.state = EntityState::Attack;
-                    actions.push(npc_attack_action(
-                        npc,
-                        &target,
-                        NpcAttackKind::Physical,
-                        xlqy3_shared::tr!("普通攻击"),
-                    ));
-                    hits.push(NpcAggroHit {
-                        map_id: self.name.clone(),
-                        npc_id: npc.id.clone(),
-                        npc_name: npc.template.name.clone(),
-                        target_player: target.owner_name.clone(),
-                        target_kind: target.target_kind,
-                        target_entity_id: target.entity_id.clone(),
-                        attack_kind: NpcAttackKind::Physical,
-                        ability: xlqy3_shared::tr!("普通攻击").into(),
-                        target_origin_x: target.x,
-                        target_origin_y: target.y,
-                    });
-                    hits.extend(combat_rules::source_swing_bystander_hits(
-                        npc,
-                        &self.name,
-                        &target.entity_id,
-                        players,
-                        &owned_targets,
-                    ));
-                } else if dx > SOURCE_BASIC_ATTACK_APPROACH_X || dy > SOURCE_BASIC_ATTACK_APPROACH_Y
-                {
-                    let active_motion = self.npc_routes.get_mut(&npc.id);
-                    let (offset_x, offset_y) = active_npc_chase_offset(npc, rng);
-                    if let Some(route) = chase_npc_to_position(
-                        npc,
-                        &self.name,
-                        target.x,
-                        target.y,
-                        passability,
-                        offset_x,
-                        offset_y,
-                        active_motion,
-                    ) {
-                        routes.push((npc.id.clone(), route));
-                    }
-                } else {
-                    npc.state = EntityState::Stand;
-                }
-            }
-
-            if (npc.x, npc.y, npc.direction, npc.state) != before {
-                changed.push(npc_view(npc));
-            }
-        }
-
-        for npc in changed {
-            self.broadcast(S2cMsg::NpcChanged { npc });
-        }
-        for (id, route) in routes {
-            self.install_npc_route(id, route);
-        }
-        for action in actions {
-            self.broadcast(action);
-        }
-        hits
-    }
-
-    /// Resolve a delayed NPC-to-pet hit without mutating map state. The
-    /// authenticated owner session persists `target_life_after` before it
-    /// commits this plan, keeping the durable item and runtime projection on
-    /// the same transaction boundary.
-    pub(crate) fn prepare_owned_pet_hit(
-        &self,
-        hit: &NpcAggroHit,
-        skills: &crate::skills::SkillCatalogue,
-        rng: &mut impl Rng,
-    ) -> Option<OwnedPetHitPlan> {
-        if hit.target_kind != NpcTargetKind::Pet {
-            return None;
-        }
-        let attacker = self
-            .find_npc(&hit.npc_id)
-            .filter(|npc| npc.is_alive())?
-            .clone();
-        let target_before = self
-            .find_npc(&hit.target_entity_id)
-            .filter(|target| {
-                target.is_alive()
-                    && target.entity_kind == EntityKind::Pet
-                    && target.owner_name == hit.target_player
-            })?
-            .clone();
-        let resolved = crate::combat::resolve_npc_owned_entity_hit(
-            &attacker,
-            &target_before,
-            skills,
-            hit.attack_kind,
-            &hit.ability,
-            rng,
-        );
-        let impact_x = match hit.attack_kind {
-            NpcAttackKind::Physical => 64,
-            NpcAttackKind::Magic => resolved.impact_range,
-        }
-        .clamp(0, i32::from(u16::MAX)) as u16;
-        let impact_y = match hit.attack_kind {
-            NpcAttackKind::Physical => 32,
-            NpcAttackKind::Magic => resolved.impact_range / 2,
-        }
-        .clamp(0, i32::from(u16::MAX)) as u16;
-        if target_before.x.abs_diff(hit.target_origin_x) > impact_x
-            || target_before.y.abs_diff(hit.target_origin_y) > impact_y
-        {
-            return None;
-        }
-        let damage = if resolved.hit.is_miss {
-            0
-        } else {
-            resolved.hit.damage.max(0)
-        };
-        Some(OwnedPetHitPlan {
-            hit: hit.clone(),
-            attacker,
-            target_life_after: target_before.hp.saturating_sub(damage).max(0),
-            target_before,
-            resolved,
-        })
-    }
-
-    /// Publish a previously prepared pet hit after the owning character row
-    /// has committed. Exact pre-hit identity/life checks prevent a stale plan
-    /// from being applied to a replacement or independently changed pet.
-    pub(crate) fn commit_owned_pet_hit(&mut self, plan: OwnedPetHitPlan) -> bool {
-        let attacker_is_current = self
-            .find_npc(&plan.hit.npc_id)
-            .is_some_and(|npc| npc.is_alive() && npc.id == plan.attacker.id);
-        let target_is_current = self
-            .find_npc(&plan.hit.target_entity_id)
-            .is_some_and(|target| {
-                target.is_alive()
-                    && target.entity_kind == EntityKind::Pet
-                    && target.owner_name == plan.hit.target_player
-                    && target.hp == plan.target_before.hp
-            });
-        if !attacker_is_current || !target_is_current {
-            return false;
-        }
-
-        let (target_x, target_y, target_life_max, target_name, changed, died) = {
-            let Some(target) = self.find_npc_mut(&plan.hit.target_entity_id) else {
-                return false;
-            };
-            if let Some((template, level)) = &plan.resolved.skill {
-                crate::effects::apply_npc_skill(target, template, level);
-            }
-            target.effects.values[crate::effects::VALUE_SUCK] =
-                plan.resolved.hit.shield_remaining.max(0);
-            target.hp = plan.target_life_after;
-            let died = target.hp == 0;
-            if died {
-                target.state = EntityState::Dead;
-                target.ai_timer = 0;
-                target.owned_target_id.clear();
-            } else if target.owned_target_id.is_empty() {
-                // KmNpc::BeAttacked / BeMagiced (blade2/src/KmNpc.cpp:1679-1686):
-                // a struck idle pet immediately locks onto its attacker, even when
-                // the hit arrived via bystander splash or an enemy targeting someone else.
-                target.owned_target_id.clone_from(&plan.attacker.id);
-            }
-            (
-                target.x,
-                target.y,
-                target.template.life_max,
-                target.template.name.clone(),
-                npc_view(target),
-                died,
-            )
-        };
-        let direction = crate::movement::source_direction_from_vector(
-            i32::from(target_x) - i32::from(plan.attacker.x),
-            i32::from(target_y) - i32::from(plan.attacker.y),
-        );
-        let damage = if plan.resolved.hit.is_miss {
-            0
-        } else {
-            plan.resolved.hit.damage.max(0)
-        };
-        self.broadcast(S2cMsg::ActionResult {
-            kind: match plan.hit.attack_kind {
-                NpcAttackKind::Physical => ActionKind::BasicAttack,
-                NpcAttackKind::Magic => ActionKind::Skill,
-            },
-            result: if plan.resolved.hit.is_miss {
-                ActionResultKind::Miss
-            } else if died {
-                ActionResultKind::Killed
-            } else {
-                ActionResultKind::Hit
-            },
-            actor_id: plan.attacker.id,
-            target_id: plan.hit.target_entity_id.clone(),
-            ability: plan.hit.ability,
-            actor_x: plan.attacker.x,
-            actor_y: plan.attacker.y,
-            target_x,
-            target_y,
-            direction,
-            damage,
-            target_life: plan.target_life_after,
-            target_life_max,
-            critical: plan.resolved.hit.is_crit && !plan.resolved.hit.is_miss,
-            item_name: String::new(),
-            quantity: 0,
-            map_id: self.name.clone(),
-            skill_id: String::new(),
-            client_action_id: 0,
-            reason: String::new(),
-        });
-        self.broadcast(S2cMsg::PlayerHit {
-            target: target_name,
-            attacker: plan.hit.npc_name,
-            damage,
-            element: plan.resolved.hit.element,
-            is_crit: plan.resolved.hit.is_crit,
-            is_miss: plan.resolved.hit.is_miss,
-        });
-        self.broadcast(S2cMsg::NpcChanged { npc: changed });
-        true
-    }
-
-    /// Resolve one delayed `AddSpcPetHurt`/`AddSpcSumHurt` entry.
-    ///
-    /// Owned combat entities are transient map state, so this settlement does
-    /// not enter the owner's character-save transaction. The hit still
-    /// revalidates the exact runtime slot and source displacement rectangle
-    /// before publishing life or death.
-    fn apply_owned_entity_hit(
-        &mut self,
-        hit: &NpcAggroHit,
-        skills: &crate::skills::SkillCatalogue,
-        rng: &mut impl Rng,
-    ) -> bool {
-        if !matches!(hit.target_kind, NpcTargetKind::Pet | NpcTargetKind::Summon) {
-            return false;
-        }
-        let Some(attacker) = self
-            .find_npc(&hit.npc_id)
-            .filter(|npc| npc.is_alive())
-            .cloned()
-        else {
-            return false;
-        };
-        let Some(target_before) = self
-            .find_npc(&hit.target_entity_id)
-            .filter(|target| {
-                target.is_alive()
-                    && target.owner_name == hit.target_player
-                    && matches!(
-                        (target.entity_kind, hit.target_kind),
-                        (EntityKind::Pet, NpcTargetKind::Pet)
-                            | (EntityKind::Summon, NpcTargetKind::Summon)
-                    )
-            })
-            .cloned()
-        else {
-            return false;
-        };
-        let resolved = crate::combat::resolve_npc_owned_entity_hit(
-            &attacker,
-            &target_before,
-            skills,
-            hit.attack_kind,
-            &hit.ability,
-            rng,
-        );
-        let impact_x = match hit.attack_kind {
-            NpcAttackKind::Physical => 64,
-            NpcAttackKind::Magic => resolved.impact_range,
-        }
-        .clamp(0, i32::from(u16::MAX)) as u16;
-        let impact_y = match hit.attack_kind {
-            NpcAttackKind::Physical => 32,
-            NpcAttackKind::Magic => resolved.impact_range / 2,
-        }
-        .clamp(0, i32::from(u16::MAX)) as u16;
-        if target_before.x.abs_diff(hit.target_origin_x) > impact_x
-            || target_before.y.abs_diff(hit.target_origin_y) > impact_y
-        {
-            return false;
-        }
-
-        let (target_x, target_y, target_life, target_life_max, target_name, changed, died) = {
-            let Some(target) = self.find_npc_mut(&hit.target_entity_id) else {
-                return false;
-            };
-            if let Some((template, level)) = &resolved.skill {
-                crate::effects::apply_npc_skill(target, template, level);
-            }
-            target.effects.values[crate::effects::VALUE_SUCK] =
-                resolved.hit.shield_remaining.max(0);
-            let damage = if resolved.hit.is_miss {
-                0
-            } else {
-                resolved.hit.damage.max(0)
-            };
-            target.hp = target.hp.saturating_sub(damage).max(0);
-            let died = target.hp == 0;
-            if died {
-                target.state = EntityState::Dead;
-                target.ai_timer = 0;
-                target.owned_target_id.clear();
-            } else if target.owned_target_id.is_empty() {
-                // KmNpc::BeAttacked / BeMagiced (blade2/src/KmNpc.cpp:1679-1686):
-                // a struck idle summon/pet immediately locks onto its attacker.
-                target.owned_target_id.clone_from(&attacker.id);
-            }
-            (
-                target.x,
-                target.y,
-                target.hp,
-                target.template.life_max,
-                target.template.name.clone(),
-                npc_view(target),
-                died,
-            )
-        };
-        let direction = crate::movement::source_direction_from_vector(
-            i32::from(target_x) - i32::from(attacker.x),
-            i32::from(target_y) - i32::from(attacker.y),
-        );
-        let damage = if resolved.hit.is_miss {
-            0
-        } else {
-            resolved.hit.damage.max(0)
-        };
-        self.broadcast(S2cMsg::ActionResult {
-            kind: match hit.attack_kind {
-                NpcAttackKind::Physical => ActionKind::BasicAttack,
-                NpcAttackKind::Magic => ActionKind::Skill,
-            },
-            result: if resolved.hit.is_miss {
-                ActionResultKind::Miss
-            } else if died {
-                ActionResultKind::Killed
-            } else {
-                ActionResultKind::Hit
-            },
-            actor_id: attacker.id,
-            target_id: hit.target_entity_id.clone(),
-            ability: hit.ability.clone(),
-            actor_x: attacker.x,
-            actor_y: attacker.y,
-            target_x,
-            target_y,
-            direction,
-            damage,
-            target_life,
-            target_life_max,
-            critical: resolved.hit.is_crit && !resolved.hit.is_miss,
-            item_name: String::new(),
-            skill_id: String::new(),
-            client_action_id: 0,
-            quantity: 0,
-            map_id: self.name.clone(),
-            reason: String::new(),
-        });
-        self.broadcast(S2cMsg::PlayerHit {
-            target: target_name,
-            attacker: hit.npc_name.clone(),
-            damage,
-            element: resolved.hit.element,
-            is_crit: resolved.hit.is_crit,
-            is_miss: resolved.hit.is_miss,
-        });
-        self.broadcast(S2cMsg::NpcChanged { npc: changed });
-        true
-    }
-
-    /// Apply the player timer's `AddPetLife` / `AddSummonLife` meditation
-    /// recovery to the connection-local owned slots.
-    ///
-    /// The source heals only a living slot in `NPC_STAND`, by exactly one
-    /// percent of maximum life plus five. Owned slots do not participate in
-    /// ordinary map-NPC regeneration.
-    pub(crate) fn standing_pet_recovery(&self, owner_name: &str) -> Option<(i32, i32)> {
-        let index = self.npc_index.find_pet_matching(&self.npcs, owner_name, |pet| {
-            pet.state == EntityState::Stand && pet.hp > 0 && pet.hp < pet.template.life_max
-        })?;
-        let pet = self.npcs.get(index)?;
-        let amount = pet.template.life_max / 100 + 5;
-        Some((
-            pet.hp,
-            pet.hp
-                .saturating_add(amount)
-                .clamp(0, pet.template.life_max.max(0)),
-        ))
-    }
-
-    /// Move the owner's live runtime pet from `before` to `after` life in
-    /// place (神兽自动回血), keeping its route, timers and effects, and
-    /// broadcast the change. A pet whose life no longer matches `before` (a
-    /// hit or rebuild got there first) or that is dead is left alone.
-    pub(crate) fn set_owned_pet_life(&mut self, owner_name: &str, before: i32, after: i32) -> bool {
-        let Some(index) = self
-            .npc_index
-            .find_pet_mut_matching(&self.npcs, owner_name, |pet| {
-                pet.hp > 0 && pet.hp == before
-            })
-        else {
-            return false;
-        };
-        let pet = &mut self.npcs[index];
-        pet.hp = after.clamp(0, pet.template.life_max.max(0));
-        let view = npc_view(pet);
-        self.broadcast(S2cMsg::NpcChanged { npc: view });
-        true
-    }
-
-    pub(crate) fn recover_standing_owned_entities(&mut self, owner_name: &str) -> Vec<NpcView> {
-        let mut changed = Vec::new();
-        let indices = self.npc_index.summon_indices_mut(&self.npcs, owner_name);
-        for index in indices {
-            let Some(entity) = self.npcs.get_mut(index) else {
-                continue;
-            };
-            if entity.owner_name != owner_name
-                || entity.entity_kind != EntityKind::Summon
-                || entity.state != EntityState::Stand
-                || entity.hp <= 0
-                || entity.hp >= entity.template.life_max
-            {
-                continue;
-            }
-            let amount = entity.template.life_max / 100 + 5;
-            let before = entity.hp;
-            entity.hp = entity
-                .hp
-                .saturating_add(amount)
-                .clamp(0, entity.template.life_max.max(0));
-            if entity.hp != before {
-                changed.push(npc_view(entity));
-            }
-        }
-        for npc in &changed {
-            self.broadcast(S2cMsg::NpcChanged { npc: npc.clone() });
-        }
-        changed
-    }
-}
-
 /// Advance one Windows one-second NPC movement slice (25 × 40 ms frames).
 ///
 /// `flying` is the NPC `.chr` flag, not player mount state. Both select the
@@ -2888,11 +377,10 @@ fn chase_npc_to_position(
     map_name: &str,
     target_x: u16,
     target_y: u16,
-    passability: &PassabilityMap,
     offset_x: i32,
     offset_y: i32,
     active_motion: Option<&mut npc_navigation::NpcMotion>,
-) -> Option<NpcNavigationRoute> {
+) -> Option<RouteWish> {
     if npc.effects.timers[crate::effects::TIMER_FIXUP] > 0
         || npc.effects.timers[crate::effects::TIMER_FAINT] > 0
         || npc.template.speed == 0
@@ -2905,57 +393,9 @@ fn chase_npc_to_position(
     if active_motion
         .is_some_and(|motion| motion.retarget(npc, map_name, (destination_x, destination_y)))
     {
-        return None;
+        return Some(RouteWish::turn(&npc.id));
     }
-    let mut actor = NpcNavigationState {
-        entity_kind: npc.entity_kind,
-        x: npc.x,
-        y: npc.y,
-        direction: npc.direction,
-        state: npc.state,
-        speed: npc.template.speed,
-        flying: npc.template.flying,
-    };
-    let route = NpcNavigationRoute::start(
-        &mut actor,
-        map_name,
-        (destination_x, destination_y),
-        passability,
-    );
-    npc.x = actor.x;
-    npc.y = actor.y;
-    npc.direction = actor.direction;
-    npc.state = actor.state;
-    route
-}
-
-/// Source client `KmNpc::SetObst(NPC_OBST)`: every standing, living actor
-/// (NPC, monster, pet, summon, or player) marks its cell in the walker's
-/// obstacle grid, and the player's `KmMapPath` routes around it. Mounted and
-/// flying walkers use the source's separate grid, which never receives
-/// `NPC_OBST`, so they get no occupancy.
-pub(crate) fn source_player_path_occupancy(
-    world: &World,
-    map_name: &str,
-    mounted: bool,
-) -> crate::passability::SourceNpcOccupancy {
-    let mut occupancy = crate::passability::SourceNpcOccupancy::default();
-    if mounted {
-        return occupancy;
-    }
-    if let Some(map) = world.maps.get(map_name) {
-        for npc in &map.npcs {
-            if npc.state == EntityState::Stand {
-                occupancy.mark(npc.x, npc.y);
-            }
-        }
-    }
-    for player in world.online.values() {
-        if player.map == map_name && !player.dead && !player.move_running {
-            occupancy.mark(player.x, player.y);
-        }
-    }
-    occupancy
+    RouteWish::start(npc, (destination_x, destination_y))
 }
 
 fn active_npc_chase_offset(npc: &NpcInstance, rng: &mut impl Rng) -> (i32, i32) {
@@ -3096,6 +536,8 @@ pub struct CombatReward {
     pub target_player: String,
     pub map_id: String,
     pub npc_name: String,
+    /// 0 ordinary, 1 blue elite, 2 red elite, 3 and more a boss.
+    pub npc_class: u8,
     /// Fight EXP of each source `AddSpcFightExp` call, before player
     /// double/triple flags. The source derives pet EXP per call from this
     /// local value before applying the owner's character EXP flags.
@@ -3206,15 +648,55 @@ pub struct GoldUpdateSessionEvent {
     pub reason: String,
 }
 
-/// The result of a storage job a session submitted to the storage writer
-/// (`World::storage_writer`), posted back to that session's `storage` lane.
-#[derive(Debug)]
-pub enum StorageResult {
-    /// The stored characters a 排行榜 (top ten) page ranks.
-    TopTen {
-        category: u8,
-        players: anyhow::Result<Vec<PlayerState>>,
-    },
+/// Step two of an event that waited for storage ([`World::ask_storage`]) or
+/// for a worker ([`World::ask_worker`]). It arrives on the session's `later`
+/// lane and runs as a turn of its own.
+pub(crate) enum LaterStep {
+    /// Goes on in one piece on the game thread.
+    Use(FollowUp),
+    /// The 仙侣助手 sets out along a planned route.
+    Walk(crate::assistant::walks::PlannedWalk),
+    /// An answer that is ready to be sent.
+    Frame(Vec<u8>),
+    /// 3.0's state was changed from outside; the client has to see it.
+    V3Changed,
+}
+
+type FollowUp = Box<dyn FnOnce(&mut World, &mut PlayerState) -> StepReply + Send>;
+
+/// What a session does after a [`LaterStep::Use`].
+#[derive(Debug, Default)]
+pub struct StepReply {
+    pub messages: Vec<S2cMsg>,
+    /// The character changed and has to be saved.
+    pub changed: bool,
+}
+
+impl std::fmt::Debug for LaterStep {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("LaterStep")
+    }
+}
+
+impl World {
+    /// Read storage for `name` without waiting: `read` runs on the storage
+    /// thread, and `then` runs with its result in a later turn of that
+    /// character's session. A session that is gone by then gets nothing.
+    pub(crate) fn ask_storage<T: Send + 'static>(
+        &self,
+        name: &str,
+        read: impl FnOnce() -> T + Send + 'static,
+        then: impl FnOnce(&mut World, &mut PlayerState, T) -> StepReply + Send + 'static,
+    ) {
+        let Some(mailbox) = self.mailboxes.later.address(name) else {
+            return;
+        };
+        self.storage_writer.submit(read, move |answer| {
+            let _ = mailbox.send(LaterStep::Use(Box::new(move |world, player| {
+                then(world, player, answer)
+            })));
+        });
+    }
 }
 
 /// Private friend-list refresh emitted when a listed character's online/map
@@ -3313,6 +795,7 @@ pub(crate) struct SourceCarryItemSnapshot {
     pub name: String,
     pub quantity: u16,
     pub expires_at_day: i32,
+    pub bound: bool,
     /// Exact fields inspected or written by selected-server `ItemLog`.
     /// Keeping them beside the node identity lets the target owner reject an
     /// audit-relevant item mutation between the VM snapshot and preparation.
@@ -3362,6 +845,9 @@ pub(crate) struct SourceTeammateQuerySnapshot {
     pub kill_counts: std::collections::BTreeMap<String, u32>,
     /// Per-name values from the selected-server `好友列表` section.
     pub friend_favors: std::collections::BTreeMap<String, i32>,
+    pub couple_consent: Option<xlqy3_shared::models::CoupleConsent>,
+    /// The reward of 出师 comes once in the life of an apprentice.
+    pub had_apprentice_reward: bool,
 }
 
 /// Cached fields available through the selected Windows client's
@@ -3411,19 +897,21 @@ pub(crate) struct SourceConnectionSnapshot {
     ///
     /// This is deliberately distinct from `players`: selected hosts such as
     /// `GotoPlayer` resolve characters that remain in the process/map while
-    /// offline trust management owns them, whereas RandomTransmit and
+    /// a parked character's actor owns them, whereas RandomTransmit and
     /// RandomRecall must continue traversing only accepted connections.
     pub player_list: SourcePlayerListSnapshot,
     /// Exact `KsMap::m_SpcList` insertion order for every loaded source map.
     /// Only process-owned characters appear; ownerless debug projections are
     /// not source player nodes.
     pub map_players: HashMap<String, Vec<SourceOnlinePlayerSnapshot>>,
+    /// The odds of the 八仙 ring when the script runs.
+    pub quest_ring: Arc<crate::quest_ring::QuestRingRules>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct SourcePlayerListSnapshot {
     /// Source `m_PlayerList` order, including active authenticated characters
-    /// and any disconnected trust-managed characters retained by the world.
+    /// and any parked characters retained by the world.
     pub players: Vec<SourceOnlinePlayerSnapshot>,
 }
 
@@ -3459,6 +947,7 @@ fn source_online_player_snapshot(player: &PlayerState) -> SourceOnlinePlayerSnap
                             name: item.name.clone(),
                             quantity: item.quantity,
                             expires_at_day: item.expires_at_day,
+                            bound: item.bound,
                             audit: SourceItemAuditSnapshot::from_item(item),
                         })
                 })
@@ -3468,7 +957,7 @@ fn source_online_player_snapshot(player: &PlayerState) -> SourceOnlinePlayerSnap
                 .iter()
                 .map(|(name, value)| (name.clone(), *value))
                 .collect(),
-            task_logs: player.task_state.source_logs.clone(),
+            task_logs: crate::quest_ring::logs_for_a_teammate(player),
             kill_counts: player.task_state.source_kill_counts.clone(),
             friend_favors: player
                 .task_state
@@ -3476,6 +965,8 @@ fn source_online_player_snapshot(player: &PlayerState) -> SourceOnlinePlayerSnap
                 .get("好友列表")
                 .cloned()
                 .unwrap_or_default(),
+            couple_consent: player.couple_consent.clone(),
+            had_apprentice_reward: crate::task_ir::had_apprentice_reward(player),
         },
     }
 }
@@ -3507,8 +998,8 @@ impl SourceConnectionSnapshot {
 // ── World ─────────────────────────────────────────────────────────────────────
 
 /// Who owns each online character: linked sessions and owners without a
-/// client (characters still owned by this process after an offline-trust
-/// handoff or a takeover stay in `online`, maps, parties, stalls and
+/// client (characters still owned by this process after a
+/// takeover stay in `online`, maps, parties, stalls and
 /// owned-entity projections).
 pub(crate) type CharacterOwners =
     engine_session::online::Online<ActiveCharacterSession, ManagedCharacterHandle>;
@@ -3524,15 +1015,13 @@ pub struct ActiveCharacterSession {
     pub(crate) dialogue_selection: i64,
     /// Raised when a newer login of the same account takes over.
     pub(crate) takeover: engine_session::takeover::Takeover,
-    /// Checkpoint save requests to this session (embedded single player).
-    pub(crate) checkpoint: crate::checkpoint_lane::CheckpointLane,
     /// Display language chosen by this connection's client (i18n). It only
     /// selects how text is presented when sent; it is never saved.
     pub(crate) locale: xlqy3_shared::i18n::Locale,
 }
 
 /// Mutable owner queues transferred between a connected session and the
-/// process-local offline-trust actor. NPC-hit queues are
+/// actor of a parked character. NPC-hit queues are
 /// intentionally connection-only and are recreated on reconnect.
 #[derive(Debug)]
 pub(crate) struct ManagedCharacterTransfer {
@@ -3553,7 +1042,9 @@ pub(crate) enum ManagedCharacterCommand {
     Release { response: oneshot::Sender<bool> },
 }
 
-/// Process-local analogue of a linkless `KsSpc` retained in `m_PlayerList`.
+/// A character whose session a newer login took over (stage 3a): it stays in
+/// the world for `TAKEOVER_DETACH_GRACE`, so that login rebinds it instead of
+/// reloading it. Analogue of a linkless `KsSpc` retained in `m_PlayerList`.
 /// The actor owns mutable state; this registry entry supplies exact-account
 /// admission and a single-winner reconnect lease.
 #[derive(Debug, Clone)]
@@ -3561,10 +1052,6 @@ pub(crate) struct ManagedCharacterHandle {
     pub actor_token: String,
     pub claim_token: Option<String>,
     pub command_tx: mpsc::UnboundedSender<ManagedCharacterCommand>,
-    /// Set for a character parked by a takeover (stage 3a: the newer login
-    /// rebinds it instead of reloading it) rather than by 离线托管: saved
-    /// and released at this time if no login has taken it back.
-    pub detached_until: Option<std::time::Instant>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -3581,8 +1068,8 @@ pub(crate) struct DebugWorldTickPhase {
     pub completed_ai_passes: u64,
     pub next_frame_deadline: Option<Instant>,
     pub next_ai_deadline: Option<Instant>,
-    /// Tick work still in flight (a storage request, a clear waiting for
-    /// the script gate); frames are acknowledged once none is.
+    /// Tick work still in flight (a storage request); frames are acknowledged
+    /// once none is.
     pub work_in_flight: u32,
     /// Frames, and decision passes among them, that ran while work was in
     /// flight.
@@ -3636,8 +1123,8 @@ pub(crate) struct DebugAssistantPollPhase {
 
 /// The game's read-only data: every catalogue loaded at start-up (design
 /// §4.4, `G::Data`). [`World`] holds it in an `Arc`, so code can clone it
-/// out and use it without the world lock, and every future owner shares
-/// one copy. Start-up and tests fill it through [`World::data_mut`] before
+/// out and use it while the world changes; everyone shares one
+/// copy. Start-up and tests fill it through [`World::data_mut`] before
 /// anything else holds it; afterwards it never changes.
 pub struct GameData {
     pub npc_templates: HashMap<String, Arc<NpcTemplate>>,
@@ -3711,9 +1198,17 @@ pub struct World {
     /// The dedicated server is shutting down for a restart: sessions save
     /// and close with code 1012, and new connections are refused.
     pub(crate) restarting: bool,
-    /// Characters whose session ends with 退出游戏: they leave their team at
-    /// once instead of keeping the slot for the reconnect grace.
-    pub(crate) team_leaves_on_logout: std::collections::HashSet<String>,
+    /// A stop that everybody was told of ([`planned_restart`]).
+    planned_restart: Option<planned_restart::PlannedRestart>,
+    /// The number of this run of a dedicated server, which gives the fee of a
+    /// broken-off dungeon back (`dungeon/run_fee.rs`).
+    pub(crate) returns_run_fees: Option<u64>,
+    /// When this dedicated server started; it opens the stalls of the last
+    /// one again (`world/kept_stalls.rs`).
+    pub(crate) started_at_ms: Option<u64>,
+    /// Characters whose players chose 退出游戏, until they have left. They
+    /// give up a paid run; a lost connection does not (`dungeon/run_fee.rs`).
+    pub(crate) quitting: std::collections::HashSet<String>,
     /// Deterministic gameplay entropy for declaration-driven E2E worlds.
     /// This is accepted only together with `debug_simulation`; production
     /// sessions continue to use operating-system entropy.
@@ -3724,6 +1219,9 @@ pub struct World {
     pub simulation_clock: SharedSimulationClock,
     pub(crate) debug_world_tick_phase: DebugWorldTickPhase,
     pub(crate) debug_assistant_poll_phase: HashMap<String, DebugAssistantPollPhase>,
+    /// The world tick runs; there is only one.
+    ticking: bool,
+    pub(crate) work_stats: owner::WorkStats,
     pub maps: HashMap<String, MapInstance>,
     /// O(1) index from owner character name to the map holding their active
     /// runtime pet (`EntityKind::Pet`).
@@ -3731,10 +1229,10 @@ pub struct World {
     /// O(1) index from owner character name to the map holding their active
     /// runtime summon (`EntityKind::Summon`).
     owned_summon_maps: HashMap<String, String>,
-    /// The game's read-only catalogues (`GameData`), shared without the
-    /// world lock.
+    /// The game's read-only catalogues (`GameData`), shared by
+    /// everyone.
     pub data: Arc<GameData>,
-    pub online: HashMap<String, PlayerState>, // name → live state
+    pub online: online::OnlinePlayers, // name → live state
     /// Source `m_GameServer`/`LinkList` accept order. Unlike `online`, this
     /// includes connections still in version/login/character-select phases.
     source_connection_order: Vec<String>,
@@ -3774,7 +1272,7 @@ pub struct World {
     /// Process-local server-owned assistant execution state. Durable user
     /// configuration remains in `PlayerState::assistant_profile` and is
     /// snapshotted independently through the storage layer.
-    pub(crate) assistant_runtimes: crate::session::source_receipt_context::AssistantRuntimes,
+    pub(crate) assistant_runtimes: crate::assistant::AssistantRuntimes,
     /// Newest source item receipt id whose RecvSpcGetItem line each character
     /// was shown. Owner and `online` copies can both carry one receipt.
     pub(crate) item_receipt_line_watermarks: HashMap<String, u64>,
@@ -3789,19 +1287,22 @@ pub struct World {
     /// One pending proposal per target character. Proposals are process-local
     /// capabilities and are consumed by `MarryAccept`.
     pub pending_marriage_proposals: HashMap<String, String>,
-    /// One pending party invitation per target character. Invitations are
-    /// process-local capabilities and are consumed by `TeamAccept`.
-    pub pending_party_invites: HashMap<String, String>,
-    /// One pending source Team.cpp application per party leader. Applications
-    /// are process-local capabilities consumed by AcceptApplication.
-    pub pending_party_applications: HashMap<String, String>,
-    /// One source Friend.cpp AddFriendPassive request per target.  This is a
+    /// Party invitations by target character. Invitations are process-local
+    /// capabilities and are consumed by `TeamAccept`.
+    pub pending_party_invites: open_requests::OpenRequests,
+    /// Source Team.cpp applications by party leader. Applications are
+    /// process-local capabilities consumed by AcceptApplication.
+    pub pending_party_applications: open_requests::OpenRequests,
+    /// Source Friend.cpp AddFriendPassive requests by target.  This is a
     /// transient connection capability; durable lists change only on accept.
-    pub pending_friend_invites: HashMap<String, String>,
+    pub pending_friend_invites: open_requests::OpenRequests,
+    /// Requests for a direct trade by the player asked; `direct_trades` only
+    /// sees the one that is accepted.
+    pub pending_trade_requests: open_requests::OpenRequests,
     /// Who owns each online character (the engine's account-level online
     /// table, `engine_session::online`): a linked session (`owners.linked`)
-    /// or an owner without a client (`owners.parked`: offline trust, or a
-    /// character kept for a newer login). Character display names are
+    /// or an owner without a client (`owners.parked`: a character
+    /// kept for a newer login). Character display names are
     /// globally unique in the Windows runtime, so it is keyed by name; an
     /// account owns at most one character.
     pub(crate) owners: CharacterOwners,
@@ -3810,7 +1311,6 @@ pub struct World {
     /// Characters whose disconnect save is being written outside the world
     /// lock. They stay in `owners.linked` (so admission keeps waiting)
     /// until the write has ended; a forced takeover release skips them.
-    pub(crate) disconnect_saves_in_flight: HashSet<String>,
     pub parties: PartyList,
     /// Mutable global `DropItem.txt`/`TaskItem.txt` row order.
     pub source_drops: SourceDropCatalogue,
@@ -3828,9 +1328,6 @@ pub struct World {
     /// Selected `TMainForm::m_AddTeamExp`: process-volatile contributor-count
     /// cap for the NPC-kill activity multiplier. Zero and one both disable it.
     pub(crate) source_team_exp_limit: i32,
-    /// Which character holds the source-script gate (`script_gate::KEY`
-    /// among the world owner's gates), so its own kills re-enter it.
-    pub(crate) source_script_gate_holder: crate::script_gate::ScriptGateHolder,
     /// Players whose 欧冶子 upgrade window is open, keyed by name, with the
     /// map the dialogue opened it on. Transient; never persisted.
     pub equipment_upgrade_windows: HashMap<String, String>,
@@ -3847,19 +1344,44 @@ pub struct World {
     pub client_script_variables: HashMap<String, HashMap<String, i64>>,
     pub guilds: GuildRegistry,
     guild_revision: i64,
-    snapshot_sink: Option<crate::storage_snapshot::SnapshotSink>,
+    snapshot_sink: Option<crate::storage_snapshot::GameSaves>,
+    pub(crate) saving_rules: crate::storage_snapshot::SavingRules,
+    /// A session's turn is going on; its saves leave at its end.
+    in_turn: bool,
+    /// Characters whose client is told of a change only once it is in
+    /// storage (see [`World::answer_after_saves`]).
+    answers_after_saves: HashMap<String, crate::storage_snapshot::Saved>,
+    /// 礼包码: who may still use which.
+    pub(crate) gift_codes: crate::gift_codes::GiftCodes,
+    pub(crate) holiday_gifts: crate::holiday_gifts::HolidayGifts,
+    /// 问题反馈 of the players.
+    pub(crate) feedback: crate::feedback::FeedbackDesk,
+    /// Who may trade.
+    pub(crate) trading: crate::trading::TradingRules,
+    /// How far pets go, and how hard they hit players.
+    pub(crate) pet_rules: crate::pet_rules::PetRules,
+    /// What couples get for fighting side by side.
+    pub(crate) couples: crate::couple_rules::CoupleRules,
+    /// Who may use 回城卷轴 and its like now.
+    pub(crate) travel: crate::travel_scrolls::Travel,
+    pub(crate) assistant_sight: crate::assistant::sight::Sight,
+    /// The odds of the 八仙 ring.
+    pub(crate) quest_ring: Arc<crate::quest_ring::QuestRingRules>,
+    /// The character whose turn this is, if its client hears of the turn
+    /// only once what it saved is in storage.
+    answer_once_saved: Option<String>,
     /// Storage jobs whose result a session waits for as an event
     /// (`engine_persist::writer`), run in order on one thread.
     pub(crate) storage_writer: engine_persist::writer::Writer,
-    /// Who holds each character key gated for a holder (a session or the
-    /// offline-trust actor, `session::world_job::storage`), so the holder
-    /// re-enters its own keys.
-    pub(crate) key_holders: HashMap<String, u64>,
     /// The durable row revision of each character with an owner, the one
     /// its next revision-checked commit compares against (stage 3a). An
     /// owner keeps its own copy in step at every handler; revisions only
     /// grow, so the newer of two copies is the larger.
     pub(crate) storage_revisions: HashMap<String, i64>,
+    /// Characters the admin tool changed in storage ([`Self::note_offline_edit`]).
+    pub(crate) offline_edits: HashMap<String, saves::OfflineEdit>,
+    pub(crate) character_names: crate::character_names::CharacterNames,
+    pub(crate) workers: worker_steps::Workers,
     /// `MAP_EVENTS_BROADCAST` when the world last delivered map events.
     map_events_delivered: u64,
     /// True once the production 25 Hz owner tick loop has started; coalesces
@@ -3890,6 +1412,11 @@ pub struct World {
     /// Anchor for the source server's global 1 Hz `TIME_PERIODIC` tick. Every
     /// online player's movement checkpoint counter resets on these boundaries.
     pub movement_timer_epoch: Instant,
+    /// Authoritative XLQY 3.0 runtime service (hot-reloadable dynamic rates,
+    /// 90-min 华中「灵气潮汐」, World Bosses, infinite bag, gacha, weekly Tower),
+    /// stored behind [`crate::v3_service::V3RuntimeService`] so [`SharedWorld::v3`] can
+    /// serve V3 economy / bag / gacha / alchemy traffic outside `world.lease()`.
+    pub v3: crate::v3_service::V3RuntimeService,
 }
 
 /// Selected Windows chat routing result before transport delivery.
@@ -3937,12 +1464,17 @@ impl World {
         Self {
             debug_simulation: false,
             restarting: false,
-            team_leaves_on_logout: Default::default(),
+            planned_restart: None,
+            returns_run_fees: None,
+            started_at_ms: None,
+            quitting: Default::default(),
             debug_random_seed: None,
             debug_random_counter: 0,
             simulation_clock: engine_clock::system_clock(),
             debug_world_tick_phase: DebugWorldTickPhase::default(),
             debug_assistant_poll_phase: HashMap::new(),
+            ticking: false,
+            work_stats: Default::default(),
             maps: HashMap::new(),
             owned_pet_maps: HashMap::new(),
             owned_summon_maps: HashMap::new(),
@@ -3976,7 +1508,7 @@ impl World {
                 mount_render: crate::mount_render::initial(),
                 afk_display: crate::afk::activity::initial_display(),
             }),
-            online: HashMap::new(),
+            online: online::OnlinePlayers::default(),
             source_connection_order: Vec::new(),
             source_connection_players: HashMap::new(),
             npc_detection_order: Vec::new(),
@@ -3992,7 +1524,7 @@ impl World {
             pending_npc_hits: Vec::new(),
             pending_pvp_hurts: Vec::new(),
             direct_trades: crate::direct_trade::new_registry(),
-            assistant_runtimes: crate::session::source_receipt_context::AssistantRuntimes::new(),
+            assistant_runtimes: crate::assistant::AssistantRuntimes::new(),
             item_receipt_line_watermarks: HashMap::new(),
             next_assistant_run_id: 0,
             assistant_navigations: HashMap::new(),
@@ -4000,19 +1532,18 @@ impl World {
             next_assistant_movement_id: 0,
             dungeons: crate::dungeon::DungeonRegistry::default(),
             pending_marriage_proposals: HashMap::new(),
-            pending_party_invites: HashMap::new(),
-            pending_party_applications: HashMap::new(),
-            pending_friend_invites: HashMap::new(),
+            pending_party_invites: Default::default(),
+            pending_party_applications: Default::default(),
+            pending_friend_invites: Default::default(),
+            pending_trade_requests: Default::default(),
             owners: CharacterOwners::default(),
             recent_takeovers: Default::default(),
-            disconnect_saves_in_flight: HashSet::new(),
             parties: PartyList::new(),
             source_drops: SourceDropCatalogue::default(),
             source_death_scripts: SourceDeathScriptCatalogue::default(),
             source_reward_timer_ticks: 0,
             source_monster_siege_state: 0,
             source_team_exp_limit: 0,
-            source_script_gate_holder: Default::default(),
             equipment_upgrade_windows: HashMap::new(),
             equipment_refine_pending: HashMap::new(),
             source_gathering: crate::gathering::SourceGatheringCatalogue::default(),
@@ -4021,10 +1552,25 @@ impl World {
             guilds: GuildRegistry::new(),
             guild_revision: 0,
             snapshot_sink: None,
+            saving_rules: Default::default(),
+            in_turn: false,
+            answers_after_saves: HashMap::new(),
+            gift_codes: Default::default(),
+            holiday_gifts: Default::default(),
+            feedback: Default::default(),
+            trading: Default::default(),
+            pet_rules: Default::default(),
+            couples: Default::default(),
+            travel: Default::default(),
+            assistant_sight: Default::default(),
+            quest_ring: Default::default(),
+            answer_once_saved: None,
             storage_writer: engine_persist::writer::Writer::start("xlqy-storage")
                 .expect("start the storage writer thread"),
-            key_holders: HashMap::new(),
             storage_revisions: HashMap::new(),
+            offline_edits: HashMap::new(),
+            character_names: Default::default(),
+            workers: Default::default(),
             map_events_delivered: 0,
             tick_coalesces_map_events: false,
             session_views: HashMap::new(),
@@ -4036,7 +1582,33 @@ impl World {
             next_ambassador_interaction: 0,
             afk: Default::default(),
             movement_timer_epoch: Instant::now(),
+            v3: crate::v3_service::V3RuntimeService::without_storage(),
         }
+    }
+
+    /// Advance the XLQY 3.0 live tick (90-min 华中「灵气潮汐」 & World Boss
+    /// spawn scheduler) using the world's authoritative simulation clock.
+    pub fn tick_v3_world(&mut self) -> Vec<String> {
+        let now_ms = self.simulation_clock.unix_time_ms();
+        let mut rng = rand::thread_rng();
+        let (broadcasts, boss_maps) = {
+            let v3 = &mut self.v3;
+            let broadcasts = v3.tick(now_ms, &mut rng);
+            let boss_maps: Vec<String> = v3
+                .bosses
+                .values()
+                .filter(|b| b.alive)
+                .map(|b| b.map_name.clone())
+                .collect();
+            (broadcasts, boss_maps)
+        };
+        for line in &broadcasts {
+            tracing::info!(broadcast = %line, "XLQY 3.0 world broadcast");
+        }
+        for map_id in boss_maps {
+            self.sync_v3_world_bosses_on_map(&map_id);
+        }
+        broadcasts
     }
 
     /// Record committed reward grants: durable through the snapshot sink,
@@ -4075,7 +1647,7 @@ impl World {
     }
 
     pub(crate) fn set_snapshot_sink(&mut self, sink: crate::storage_snapshot::SnapshotSink) {
-        self.snapshot_sink = Some(sink);
+        self.snapshot_sink = Some(crate::storage_snapshot::GameSaves::new(sink));
     }
 
     pub(crate) fn set_recovered_guild_registry(&mut self, loaded: crate::db::LoadedGuildRegistry) {
@@ -4160,18 +1732,10 @@ impl World {
         }
     }
 
-    pub(crate) fn snapshot_player_nonblocking(
-        &self,
-        account: &str,
-        revision: &mut i64,
-        player: &PlayerState,
-    ) {
-        let revision_hint = (*revision).max(0);
-        *revision = revision_hint.saturating_add(1);
-        if let Some(sink) = &self.snapshot_sink {
-            let persisted = self.player_with_assistant_statistics(player);
-            sink.snapshot_player(account.to_string(), revision_hint, &persisted);
-        }
+    /// The saver, for a task outside the game that waits until a character
+    /// is in storage.
+    pub(crate) fn snapshot_sink(&self) -> Option<crate::storage_snapshot::SnapshotSink> {
+        self.snapshot_sink.as_ref().map(|saves| saves.sink())
     }
 
     /// Capture live counters, not the source form's minute-old presentation
@@ -4187,7 +1751,7 @@ impl World {
     /// Resolve the exact single-process selected-Windows chat topology.
     ///
     /// The `messages` mailbox lane is the accepted-link population. Managed
-    /// offline-trust characters intentionally remain in `online`, maps,
+    /// parked characters intentionally remain in `online`, maps,
     /// parties, and guilds, but have no attached client and are therefore not
     /// recipients. Near chat uses the source `BroadCastMap` strict rectangle.
     pub(crate) fn source_chat_route(
@@ -4212,7 +1776,6 @@ impl World {
                 .messages
                 .names()
                 .filter(|name| name.as_str() != actor.name)
-                .cloned()
                 .collect::<Vec<_>>(),
             MAP => self
                 .mailboxes
@@ -4224,7 +1787,6 @@ impl World {
                         .get(name.as_str())
                         .is_some_and(|player| player.map == actor.map)
                 })
-                .cloned()
                 .collect::<Vec<_>>(),
             NEAR => self
                 .mailboxes
@@ -4238,7 +1800,6 @@ impl World {
                             && player.y.abs_diff(actor.y) < SOURCE_PLAYER_BROADCAST_HEIGHT
                     })
                 })
-                .cloned()
                 .collect::<Vec<_>>(),
             TEAM => {
                 let Some(party) = self.parties.find_by_member(&actor.name) else {
@@ -4269,7 +1830,7 @@ impl World {
                 if private_target == actor.name {
                     Vec::new()
                 } else if self.owners.parked.contains_key(private_target) {
-                    return SourceChatRoute::Unavailable(xlqy3_shared::tr!("私聊对象在离线托管"));
+                    return SourceChatRoute::Unavailable(xlqy3_shared::tr!("私聊对象不在线"));
                 } else if connected(private_target) {
                     vec![private_target.to_string()]
                 } else {
@@ -4338,24 +1899,7 @@ impl World {
                 *proposer = new_name.to_string();
             }
         }
-        rekey_name_entry(&mut self.pending_party_invites, old_name, new_name);
-        for inviter in self.pending_party_invites.values_mut() {
-            if inviter == old_name {
-                *inviter = new_name.to_string();
-            }
-        }
-        rekey_name_entry(&mut self.pending_party_applications, old_name, new_name);
-        for applicant in self.pending_party_applications.values_mut() {
-            if applicant == old_name {
-                *applicant = new_name.to_string();
-            }
-        }
-        rekey_name_entry(&mut self.pending_friend_invites, old_name, new_name);
-        for requester in self.pending_friend_invites.values_mut() {
-            if requester == old_name {
-                *requester = new_name.to_string();
-            }
-        }
+        self.rename_in_open_requests(old_name, new_name);
         self.owners.rekey(old_name, new_name);
         self.task_dialogues.rekey(old_name, new_name);
         rekey_name_entry(&mut self.client_script_variables, old_name, new_name);
@@ -4408,6 +1952,7 @@ impl World {
 
         self.online.remove(old_name);
         self.online.insert(new_name.to_string(), player.clone());
+        self.v3.rekey_player(old_name, new_name);
         self.publish_friend_status(old_name);
         self.publish_friend_status(new_name);
 
@@ -4429,24 +1974,10 @@ impl World {
     }
 
     /// Remove proposals involving a character that has fully disconnected.
-    /// Managed offline-trust actors are not passed here and retain proposals.
+    /// Parked characters are not passed here and retain proposals.
     pub(crate) fn clear_marriage_proposals_for(&mut self, name: &str) {
         self.pending_marriage_proposals
             .retain(|target, proposer| target != name && proposer != name);
-    }
-
-    /// Remove party invitations involving a character that has fully
-    /// disconnected. Managed offline-trust actors retain their capabilities.
-    pub(crate) fn clear_party_invites_for(&mut self, name: &str) {
-        self.pending_party_invites
-            .retain(|target, inviter| target != name && inviter != name);
-        self.pending_party_applications
-            .retain(|leader, applicant| leader != name && applicant != name);
-    }
-
-    pub(crate) fn clear_friend_invites_for(&mut self, name: &str) {
-        self.pending_friend_invites
-            .retain(|target, requester| target != name && requester != name);
     }
 
     pub(crate) fn register_npc_detection_player(
@@ -4484,9 +2015,9 @@ impl World {
 
     /// Snapshot the source `m_PlayerList` owner population in registration
     /// order. Unlike accepted-link traversal this deliberately includes the
-    /// process-local offline-trust actor. Ownerless `online` debug projections
+    /// process-local actor of a parked character. Ownerless `online` debug projections
     /// are not members of the source player list.
-    /// The characters a session or the offline-trust actor owns, in the
+    /// The characters a session or a parked character's actor owns, in the
     /// source's process player order.
     pub(crate) fn source_process_players(&self) -> Result<Vec<String>> {
         let mut names = Vec::new();
@@ -4595,7 +2126,7 @@ impl World {
     ///
     /// Unlike `source_process_players`, this is the population traversed
     /// by `TMainForm::GiveItemToAll`: pre-login links have no character,
-    /// offline-trust actors have no link, and ownerless debug projections are
+    /// parked characters have no link, and ownerless debug projections are
     /// not eligible.
     pub(crate) fn source_connected_player_owners(&self) -> Result<Vec<SourceConnectedPlayerOwner>> {
         let names = if self.source_connection_order.is_empty() {
@@ -4832,7 +2363,7 @@ impl World {
         // friend-list receiver was never consumed by WebSocket, which made
         // disconnect updates silently disappear for the Rust/WASM client.
         for (player_name, sender) in self.mailboxes.messages.addresses() {
-            let Some(player) = self.online.get(player_name) else {
+            let Some(player) = self.online.get(&player_name) else {
                 continue;
             };
             if !player.friends.iter().any(|friend| friend == changed_name) {
@@ -4998,6 +2529,7 @@ impl World {
             client_friends: None,
             player_list,
             map_players,
+            quest_ring: self.quest_ring.clone(),
         }
     }
 
@@ -5019,7 +2551,7 @@ impl World {
                     x: player.x,
                     y: player.y,
                     direction: player.move_direction,
-                    basic_attack_target: source_combat_object(player),
+                    basic_attack_target: source_combat_object(player, None).into(),
                     life: player.life,
                     life_max,
                     dead: player.dead,
@@ -5078,7 +2610,6 @@ impl World {
                     },
                     ai_timer: 0,
                     death_effect_cleanup_pending: false,
-                    kill_settlement_pending: false,
                     effects: Default::default(),
                     target_player: String::new(),
                     target_kind: NpcTargetKind::Player,
@@ -5260,6 +2791,9 @@ impl World {
     /// map for browser task tests. Its character template and selected-client
     /// dialogue VM are cloned unchanged; only the map-qualified script lookup
     /// and process-local spawn coordinates are test-owned.
+    ///
+    /// All showcases load the map first: what they put on a map that nobody
+    /// has entered yet would go when the first player loads its population.
     pub(crate) fn replace_debug_dialogue_showcase(
         &mut self,
         source_map: &str,
@@ -5268,6 +2802,7 @@ impl World {
         x: u16,
         y: u16,
     ) -> Result<NpcView> {
+        self.ensure_map_populated(map_id);
         let template = self
             .data
             .npc_templates
@@ -5292,14 +2827,22 @@ impl World {
             .ok_or_else(|| anyhow::anyhow!("debug dialogue provider is not source-passable"))?;
         let source_script_id = format!("talk/{source_map}/{name}.txt");
         let alias_script_id = format!("talk/{map_id}/{name}.txt");
-        self.try_data_mut()
-            .ok_or_else(|| {
-                anyhow::anyhow!("game data is shared; cannot install a debug dialogue alias")
-            })?
-            .task_ir
-            .as_mut()
-            .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?
-            .install_debug_client_script_alias(&source_script_id, &alias_script_id)?;
+        let has_script = |id: &str| {
+            let catalogue = self.data.task_ir.as_ref();
+            catalogue.is_some_and(|catalogue| catalogue.script(id).is_some())
+        };
+        // Somebody of the target map may have the same name.
+        let mirrored = source_map != map_id && has_script(&source_script_id);
+        if mirrored || !has_script(&alias_script_id) {
+            self.try_data_mut()
+                .ok_or_else(|| {
+                    anyhow::anyhow!("game data is shared; cannot install a debug dialogue alias")
+                })?
+                .task_ir
+                .as_mut()
+                .ok_or_else(|| anyhow::anyhow!("task IR catalogue is unavailable"))?
+                .install_debug_client_script_alias(&source_script_id, &alias_script_id)?;
+        }
 
         let map = self
             .maps
@@ -5399,6 +2942,7 @@ impl World {
         focus_at_origin: bool,
         full_catalogue: bool,
     ) -> Result<Vec<NpcView>> {
+        self.ensure_map_populated(map_id);
         let names = self.source_gathering.resource_names(interaction);
         anyhow::ensure!(!names.is_empty(), "empty debug resource category");
         let selected =
@@ -5592,6 +3136,7 @@ impl World {
             (1..=128).contains(&count),
             "debug combat count out of range"
         );
+        self.ensure_map_populated(map_id);
         let template_id = template_id_for_name(name);
         let template = self
             .data
@@ -5829,11 +3374,20 @@ impl World {
             // GetPetValue copies the raw m_PetLevel; the faith > 150 discount
             // only lowers the item's equip requirement (KsItem.cpp:268-272).
             let level = item.pet_level.max(1);
+            // Original 2004 Windows archive omitted `\Npc\动物\105站立.Img` (`no_draw=true`
+            // for 高乐 / 极品高乐). Fall back to `/char/动物/110.chr` (humanoid mascot spirit)
+            // so summoned 高乐 / 极品高乐 renders visibly beside the player instead of an
+            // invisible nameplate-only entity.
+            let chr_file = if visual.chr_file.eq_ignore_ascii_case("/char/动物/105.chr") {
+                "/char/动物/110.chr".to_owned()
+            } else {
+                visual.chr_file.clone()
+            };
             let template = NpcTemplate {
                 template_id: format!("pet-template/{}/{}", definition.id, item.source_instance_id),
                 npc_list_backed: false,
                 entity_kind: EntityKind::Pet,
-                chr_file: visual.chr_file.clone(),
+                chr_file,
                 death_script: String::new(),
                 interaction: EntityInteraction::Unspecified,
                 source_action: 0,
@@ -5905,12 +3459,18 @@ impl World {
         // revived where it fell (宠物自动复活卷轴). Clients replace the corpse
         // through despawn + spawn, as for a relived map NPC.
         let revived = same_map_instance
-            && old.as_ref().is_some_and(|(_, pet)| {
-                pet.state == EntityState::Dead || pet.hp <= 0
-            });
+            && old
+                .as_ref()
+                .is_some_and(|(_, pet)| pet.state == EntityState::Dead || pet.hp <= 0);
         let (x, y, direction, state, target) = if revived {
             let (_, pet) = old.as_ref().expect("same-map pet");
-            (pet.x, pet.y, pet.direction, EntityState::Stand, String::new())
+            (
+                pet.x,
+                pet.y,
+                pet.direction,
+                EntityState::Stand,
+                String::new(),
+            )
         } else if same_map_instance {
             let (_, pet) = old.as_ref().expect("same-map pet");
             (
@@ -5931,7 +3491,13 @@ impl World {
                 &self.data.passability,
             )
             .unwrap_or((player.x.saturating_sub(64), player.y.saturating_sub(32)));
-            (x, y, player.move_direction, EntityState::Stand, String::new())
+            (
+                x,
+                y,
+                player.move_direction,
+                EntityState::Stand,
+                String::new(),
+            )
         };
         if let Some((old_map, old_pet)) = old {
             if !same_instance || old_map != player.map || revived {
@@ -6222,12 +3788,7 @@ impl World {
                     changed_guilds.push(name.clone());
                     let text = xlqy3_shared::tr!(fmt "恭喜帮派『{name}』成立了，帮主：{master}");
                     for map in self.maps.values() {
-                        map.broadcast(S2cMsg::Chat {
-                            channel: xlqy3_shared::chat_channel::SYSTEM,
-                            from: String::new(),
-                            to: String::new(),
-                            text: text.clone(),
-                        });
+                        map.broadcast(xlqy3_shared::chat_channel::announcement(text.clone()));
                     }
                 }
                 crate::task_ir::TaskWorldAction::Spawn(intent) => {
@@ -6287,7 +3848,7 @@ impl World {
                         x: player.x,
                         y: player.y,
                         direction: player.move_direction,
-                        basic_attack_target: source_combat_object(player),
+                        basic_attack_target: source_combat_object(player, None).into(),
                         life: player.life,
                         life_max,
                         dead: player.dead,
@@ -6315,7 +3876,7 @@ impl World {
                         x: player.x,
                         y: player.y,
                         direction: player.move_direction,
-                        basic_attack_target: source_combat_object(player),
+                        basic_attack_target: source_combat_object(player, None).into(),
                         life: player.life,
                         life_max,
                         dead: player.dead,
@@ -6343,7 +3904,7 @@ impl World {
                         x: player.x,
                         y: player.y,
                         direction: player.move_direction,
-                        basic_attack_target: source_combat_object(player),
+                        basic_attack_target: source_combat_object(player, None).into(),
                         life: player.life,
                         life_max,
                         dead: player.dead,
@@ -6440,15 +4001,13 @@ impl World {
                     map.broadcast(presentation.message());
                 }
                 crate::task_ir::TaskWorldAction::WorldMessage { text } => {
-                    let message = S2cMsg::Chat {
-                        channel: xlqy3_shared::chat_channel::SYSTEM,
-                        from: String::new(),
-                        to: String::new(),
-                        text,
-                    };
+                    let message = xlqy3_shared::chat_channel::announcement(text);
                     for map in self.maps.values() {
                         map.broadcast(message.clone());
                     }
+                }
+                crate::task_ir::TaskWorldAction::TellPlayer { name, text } => {
+                    social_notices::tell(self, &name, text);
                 }
                 crate::task_ir::TaskWorldAction::TaskTravelBarrier => {
                     tracing::error!(
@@ -6997,7 +4556,7 @@ impl World {
             self.parties.find_by_member(first),
             self.parties.find_by_member(second),
         ) {
-            (Some(first_party), Some(second_party)) => first_party.id() == second_party.id(),
+            (Some(first_party), Some(second_party)) => first_party.same_as(second_party),
             _ => false,
         }
     }
@@ -7063,8 +4622,9 @@ impl World {
                 player.name != exclude_player
                     && player.map == map_id
                     && (view.introduces(player.x, player.y)
-                        || party
-                            .is_some_and(|party| crate::party::XlqyPartyExt::contains(party, &player.name)))
+                        || party.is_some_and(|party| {
+                            crate::party::XlqyPartyExt::contains(party, &player.name)
+                        }))
             })
             .map(|player| player_view(player, &self.data))
             .collect();
@@ -7160,15 +4720,14 @@ impl World {
     }
 }
 
-/// The world behind its owner (stage 3a-5): code takes the world with a
-/// lease (`lease().await`), queued with the owner's jobs. The owner is
-/// passive for now: it has no task and only grants leases.
-pub type SharedWorld = engine_host::Owner<World, String>;
-
-/// Put `world` behind its owner.
-pub fn share(world: World) -> SharedWorld {
-    engine_host::Owner::passive_with(world, "world", Some(World::deliver_map_events))
-}
+mod map_event;
+pub(crate) use map_event::MapEvent;
+mod owner;
+pub(crate) use owner::LongestTurn;
+mod saves;
+pub(crate) use saves::SavingFailed;
+mod shared;
+pub use shared::{share, SharedWorld};
 
 #[cfg(test)]
 mod map_delivery_tests;
@@ -7180,10 +4739,11 @@ impl World {
     /// Deliver what the maps broadcast since the last world access (stage
     /// 3c): each event goes to every connected player whose copy is on that
     /// map, on its `map_events` lane; a map nobody is on drops its events.
-    /// Runs after every job, tick and lease ([`share`]), so a session's map
+    /// Runs whenever the world closes ([`owner::Lease`]), so a session's map
     /// events no longer come from its own channel subscription. The session
     /// keeps only the events at or after its [`MapSubscription`].
     pub(crate) fn deliver_map_events(&mut self) {
+        self.mailboxes.hang_up_stalled();
         self.assistant_runtimes.flush_epoch();
         self.task_dialogues.flush_epoch();
         if self.tick_coalesces_map_events {
@@ -7193,7 +4753,7 @@ impl World {
     }
 
     pub(crate) fn deliver_map_events_now(&mut self) {
-        let broadcast = MAP_EVENTS_BROADCAST.load(std::sync::atomic::Ordering::Relaxed);
+        let broadcast = MAP_EVENTS_BROADCAST.get();
         if broadcast == self.map_events_delivered {
             return;
         }
@@ -7209,29 +4769,20 @@ impl World {
                 }
             }
         }
+        let mut closed_recipients: Vec<String> = Vec::new();
         for (map_id, map) in &self.maps {
-            if !map
-                .has_undelivered
-                .load(std::sync::atomic::Ordering::Acquire)
-            {
+            let events = map.undelivered.take();
+            if events.is_empty() {
                 continue;
             }
-            let events = {
-                let mut undelivered = map
-                    .undelivered
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                let taken = std::mem::take(&mut *undelivered);
-                map.has_undelivered
-                    .store(false, std::sync::atomic::Ordering::Release);
-                taken
-            };
             let Some(recipients) = on_map.get(map_id.as_str()) else {
                 continue;
             };
+            let map_id: Arc<str> = map_id.as_str().into();
             for (seq, event) in events {
+                let event = Arc::new(MapEvent::new(event));
                 for name in recipients {
-                    self.mailboxes.map_events.post(
+                    let delivered = self.mailboxes.map_events.post(
                         name,
                         MapEventDelivery {
                             map_id: map_id.clone(),
@@ -7239,8 +4790,17 @@ impl World {
                             event: event.clone(),
                         },
                     );
+                    if !delivered
+                        && self.mailboxes.map_events.is_closed(name)
+                        && !closed_recipients.iter().any(|c| c == *name)
+                    {
+                        closed_recipients.push((*name).to_string());
+                    }
                 }
             }
+        }
+        for closed in closed_recipients {
+            self.mailboxes.map_events.close(&closed);
         }
     }
 }
@@ -7295,6 +4855,8 @@ pub fn npc_view(n: &NpcInstance) -> NpcView {
         weapon_class: 0,
         mount_appearance: None,
         hidden: false,
+        active_title: String::new(),
+        active_title_tier: 0,
     }
 }
 
@@ -7439,6 +5001,8 @@ pub fn player_view_with(
             .flatten(),
         hidden: player.effects.timers[crate::effects::TIMER_HIDE] > 0
             || crate::source_flags::active(player, crate::source_flags::HIDE),
+        active_title: player.active_title.clone(),
+        active_title_tier: player.active_title_tier,
     }
 }
 
@@ -7461,573 +5025,202 @@ pub fn floor_item_view(fi: &FloorItem) -> FloorItemView {
     }
 }
 
-// ── NPC template loader ───────────────────────────────────────────────────────
-
-/// Load the canonical NPC template catalogue.
-///
-/// New source exports contain both `templates.json` and several JSON indexes,
-/// population manifests, and compatibility per-map arrays.  Only the canonical
-/// catalogue defines template identity; merging the compatibility arrays can
-/// combine an older test override with its source template under the same ID.
-pub fn load_npc_templates(data_dir: &Path) -> Result<HashMap<String, NpcTemplate>> {
-    let dir = data_dir.join("monsters");
-    let mut map = HashMap::new();
-    if !dir.exists() {
-        tracing::warn!("data/monsters/ not found — starting with empty NPC table");
-        return Ok(map);
-    }
-    let canonical_path = dir.join("templates.json");
-    let paths = if canonical_path.exists() {
-        vec![canonical_path]
-    } else {
-        // Backward compatibility for the original converter, which emitted
-        // only one template array per map.
-        std::fs::read_dir(&dir)?
-            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-            .filter(|path| {
-                path.extension().and_then(|e| e.to_str()) == Some("json")
-                    && !matches!(
-                        path.file_name().and_then(|f| f.to_str()).unwrap_or(""),
-                        "catalogue.json"
-                            | "by_map.json"
-                            | "friendly_npcs.json"
-                            | "monsters.json"
-                            | "population_by_map.json"
-                            | "populations.json"
-                    )
-            })
-            .collect()
-    };
-    for path in paths {
-        let fname = path.file_name().and_then(|f| f.to_str()).unwrap_or("");
-        let raw = std::fs::read_to_string(&path)?;
-        let templates: Vec<NpcTemplate> = match serde_json::from_str(&raw) {
-            Ok(t) => t,
-            Err(e) => {
-                tracing::warn!("Skipping {:?}: {}", fname, e);
-                continue;
-            }
-        };
-        for mut t in templates {
-            if t.template_id.is_empty() {
-                t.template_id = template_id_for_name(&t.name);
-            }
-            if t.entity_kind == EntityKind::Unspecified {
-                t.entity_kind = EntityKind::Enemy;
-            }
-            // GameMain.cpp:12388/12391 read 攻击时间/法术间隔 with default 2;
-            // 12407-12412 raise both to the source minimum of 2.
-            t.attack_interval_secs = t.attack_interval_secs.max(2);
-            t.magic_interval_secs = t.magic_interval_secs.max(2);
-            source_floor_respawn_secs(&mut t);
-            if let Some(existing) = map.get(&t.template_id) {
-                if existing != &t {
-                    bail!(
-                        "conflicting NPC template identity '{}' in {:?}",
-                        t.template_id,
-                        path
-                    );
-                }
-                continue;
-            }
-            map.insert(t.template_id.clone(), t);
-        }
-    }
-    tracing::info!("Loaded {} NPC templates from data/monsters/", map.len());
-    Ok(map)
-}
-
-/// `GetNpcData` raises every map monster's `复活时间` to at least 60 s and a
-/// boss's to `类别 × 3600` s (GameMain.cpp:12401-12406), including monsters
-/// absent from the NPC table (their read default is 0). Task/script monsters
-/// (`类型 = 1`) reuse `respawn_secs` as their temporary lifetime and keep it.
-pub(crate) fn source_floor_respawn_secs(template: &mut NpcTemplate) {
-    if template.entity_kind != EntityKind::Enemy || template.source_type == 1 {
-        return;
-    }
-    template.respawn_secs = template
-        .respawn_secs
-        .max(60)
-        .max(u32::from(template.source_class).saturating_mul(3_600));
-}
-
-/// Lifetime of a script-spawned (`m_Type = 1`) NPC: its `复活时间` with the
-/// `GetNpcData` floors (GameMain.cpp:12401-12406).
-pub(crate) fn source_script_npc_lifetime_secs(template: &NpcTemplate) -> u32 {
-    template
-        .respawn_secs
-        .max(60)
-        .max(u32::from(template.source_class).saturating_mul(3_600))
-}
-
-/// Spawn raw struct used when reading by_map.json.
-#[derive(Debug, Clone, serde::Deserialize)]
-struct SpawnEntry {
-    template_id: String,
-    spawn_id: String,
-    entity_kind: EntityKind,
-    chr_file: String,
-    direction: u8,
-    interaction: EntityInteraction,
-    source_action: u8,
-    anchor_x: u16,
-    anchor_y: u16,
-    has_anchor: bool,
-    home_x: u16,
-    home_y: u16,
-    source_file: String,
-    source_section: u32,
-    name: String,
-    x: u16,
-    y: u16,
-    map_name: String,
-}
-
-/// Deterministic runtime slot produced from a source `MapList.txt` count.
-#[derive(Debug, Clone, serde::Deserialize)]
-struct PopulationSpawnEntry {
-    template_id: String,
-    spawn_id: String,
-    name: String,
-    x: u16,
-    y: u16,
-    direction: u8,
-    anchor_x: u16,
-    anchor_y: u16,
-    has_anchor: bool,
-    source_file: String,
-    source_row: u32,
-    source_slot: u32,
-}
-
-/// Reusable definitions behind the selected server's `LoadMapNpc`.
-///
-/// Live NPC instances deliberately do not serve as prototypes: task scripts,
-/// combat, and AI mutate them. Reload reconstructs clean MapList slots and
-/// fixed `.npc` rows from these immutable converted source definitions.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SourceMapNpcCatalogue {
-    fixed: HashMap<String, Vec<SpawnEntry>>,
-    populations: HashMap<String, Vec<PopulationSpawnEntry>>,
-    /// Remake overlay: script-only quest kill targets as fixed spawns.
-    quest_targets: quest_target_spawns::QuestTargetSpawns,
-}
-
-impl SourceMapNpcCatalogue {
-    pub(crate) fn load(data_dir: &Path) -> Result<Self> {
-        let monsters_dir = data_dir.join("monsters");
-        let by_map_path = monsters_dir.join("by_map.json");
-        if !by_map_path.exists() {
-            tracing::warn!("by_map.json not found — no maps spawned");
-            return Ok(Self::default());
-        }
-        let fixed: HashMap<String, Vec<SpawnEntry>> =
-            serde_json::from_str(&std::fs::read_to_string(&by_map_path)?)?;
-        let population_path = monsters_dir.join("population_by_map.json");
-        let populations: HashMap<String, Vec<PopulationSpawnEntry>> = if population_path.exists() {
-            serde_json::from_str(&std::fs::read_to_string(&population_path)?)?
-        } else {
-            tracing::warn!("population_by_map.json not found — loading fixed placements only");
-            HashMap::new()
-        };
-
-        let mut spawn_ids: HashSet<String> = HashSet::new();
-        for entries in fixed.values() {
-            for entry in entries {
-                if entry.template_id.is_empty() || entry.spawn_id.is_empty() {
-                    bail!(
-                        "spawn '{}' is missing a stable template_id or spawn_id",
-                        entry.name
-                    );
-                }
-                if !spawn_ids.insert(entry.spawn_id.clone()) {
-                    bail!("duplicate NPC spawn identity '{}'", entry.spawn_id);
-                }
-            }
-        }
-        for entries in populations.values() {
-            for entry in entries {
-                if entry.template_id.is_empty() || entry.spawn_id.is_empty() {
-                    bail!(
-                        "population spawn '{}' is missing a stable template_id or spawn_id",
-                        entry.name
-                    );
-                }
-                if !spawn_ids.insert(entry.spawn_id.clone()) {
-                    bail!("duplicate NPC spawn identity '{}'", entry.spawn_id);
-                }
-            }
-        }
-
-        let quest_targets = quest_target_spawns::QuestTargetSpawns::load(data_dir)?;
-        for (map_name, entries) in &quest_targets.by_map {
-            if !fixed.contains_key(map_name) && !populations.contains_key(map_name) {
-                bail!(
-                    "quest-target overlay names unknown source map '{}'",
-                    map_name
-                );
-            }
-            for entry in entries {
-                if !spawn_ids.insert(entry.spawn_id.clone()) {
-                    bail!("duplicate NPC spawn identity '{}'", entry.spawn_id);
-                }
-            }
-        }
-
-        Ok(Self {
-            fixed,
-            populations,
-            quest_targets,
-        })
-    }
-
-    /// Whether task scripts must not add temporary copies of `name`: the
-    /// remake overlay keeps fixed, respawning copies instead.
-    pub(crate) fn suppresses_script_spawn(&self, name: &str) -> bool {
-        self.quest_targets.suppresses_script_spawn(name)
-    }
-
-    pub(crate) fn quest_target_count(&self) -> usize {
-        self.quest_targets.count()
-    }
-
-    fn map_names(&self) -> HashSet<&str> {
-        self.fixed
-            .keys()
-            .chain(self.populations.keys())
-            .map(String::as_str)
-            .collect()
-    }
-
-    fn fixed_count(&self) -> usize {
-        self.fixed.values().map(Vec::len).sum()
-    }
-
-    fn population_count(&self) -> usize {
-        self.populations.values().map(Vec::len).sum()
-    }
-
-    pub(crate) fn instantiate_map(
-        &self,
-        map_name: &str,
-        templates: &HashMap<String, Arc<NpcTemplate>>,
-        passability: &PassabilityMap,
-        rerandomize_populations: bool,
-        rng: &mut impl Rng,
-    ) -> Result<Vec<NpcInstance>> {
-        let population_entries = self
-            .populations
-            .get(map_name)
-            .map(Vec::as_slice)
-            .unwrap_or_default();
-        let fixed_entries = self
-            .fixed
-            .get(map_name)
-            .map(Vec::as_slice)
-            .unwrap_or_default();
-        let mut instances =
-            Vec::with_capacity(population_entries.len().saturating_add(fixed_entries.len()));
-
-        // `LoadMapNpc` appends every MapList population before it reads
-        // sequential fixed `.npc` sections.
-        for entry in population_entries {
-            let template = templates.get(&entry.template_id).cloned().ok_or_else(|| {
-                anyhow::anyhow!(
-                    "no template '{}' for population spawn '{}' in '{}'",
-                    entry.template_id,
-                    entry.spawn_id,
-                    map_name
-                )
-            })?;
-            if template.name != entry.name {
-                bail!(
-                    "population spawn '{}' names template '{}' as '{}' but source name is '{}'",
-                    entry.spawn_id,
-                    entry.template_id,
-                    template.name,
-                    entry.name
-                );
-            }
-            let position = if rerandomize_populations {
-                passability
-                    .random_source_npc_position(map_name, rng)
-                    .ok_or_else(|| {
-                        anyhow::anyhow!(
-                            "no source-passable population position in map '{}'",
-                            map_name
-                        )
-                    })?
-            } else {
-                crate::passability::SourceNpcPosition {
-                    x: entry.x,
-                    y: entry.y,
-                    direction: entry.direction,
-                }
-            };
-            let entity_kind = template.entity_kind;
-            let chr_file = template.chr_file.clone();
-            let interaction = template.interaction;
-            let source_action = template.source_action;
-            instances.push(source_instance(
-                template,
-                &entry.spawn_id,
-                entity_kind,
-                &chr_file,
-                position.direction,
-                interaction,
-                source_action,
-                entry.anchor_x,
-                entry.anchor_y,
-                entry.has_anchor,
-                position.x,
-                position.y,
-                NpcSpawnProvenance {
-                    origin: NpcSpawnOrigin::MapList,
-                    source_file: entry.source_file.clone(),
-                    source_index: entry.source_row,
-                    source_slot: entry.source_slot,
-                },
-            ));
-        }
-
-        for entry in fixed_entries {
-            if entry.map_name != map_name {
-                bail!(
-                    "spawn '{}' declares map '{}' inside map '{}'",
-                    entry.spawn_id,
-                    entry.map_name,
-                    map_name
-                );
-            }
-            let template = templates.get(&entry.template_id).cloned().ok_or_else(|| {
-                anyhow::anyhow!(
-                    "no template '{}' for fixed spawn '{}' in '{}'",
-                    entry.template_id,
-                    entry.spawn_id,
-                    map_name
-                )
-            })?;
-            if template.name != entry.name {
-                bail!(
-                    "spawn '{}' names template '{}' as '{}' but source name is '{}'",
-                    entry.spawn_id,
-                    entry.template_id,
-                    template.name,
-                    entry.name
-                );
-            }
-            if (entry.home_x, entry.home_y) != (entry.x, entry.y) {
-                bail!(
-                    "fixed spawn '{}' has inconsistent home position",
-                    entry.spawn_id
-                );
-            }
-            instances.push(source_instance(
-                template,
-                &entry.spawn_id,
-                entry.entity_kind,
-                &entry.chr_file,
-                entry.direction,
-                entry.interaction,
-                entry.source_action,
-                entry.anchor_x,
-                entry.anchor_y,
-                entry.has_anchor,
-                entry.x,
-                entry.y,
-                NpcSpawnProvenance {
-                    origin: NpcSpawnOrigin::Fixed,
-                    source_file: entry.source_file.clone(),
-                    source_index: entry.source_section,
-                    source_slot: 0,
-                },
-            ));
-        }
-
-        // Remake overlay rows follow the source tables. Each instance gets a
-        // private template copy: fixed home position and the declared short
-        // respawn; stats, drops and death scripts stay the source template's.
-        for entry in self
-            .quest_targets
-            .by_map
-            .get(map_name)
-            .map(Vec::as_slice)
-            .unwrap_or_default()
-        {
-            let source = templates
-                .get(&template_id_for_name(&entry.name))
-                .ok_or_else(|| {
-                    anyhow::anyhow!(
-                        "no template for quest-target spawn '{}' in '{}'",
-                        entry.spawn_id,
-                        map_name
-                    )
-                })?;
-            if source.name != entry.name || source.entity_kind != EntityKind::Enemy {
-                bail!(
-                    "quest-target spawn '{}' must name an enemy template, found '{}' ({:?})",
-                    entry.spawn_id,
-                    source.name,
-                    source.entity_kind
-                );
-            }
-            if !passability.is_passable(map_name, entry.x, entry.y, false) {
-                bail!(
-                    "quest-target spawn '{}' at ({},{}) is not passable",
-                    entry.spawn_id,
-                    entry.x,
-                    entry.y
-                );
-            }
-            let mut template = source.clone();
-            {
-                let template = Arc::make_mut(&mut template);
-                template.source_type = 0;
-                template.fixed_position = true;
-                template.respawn_secs = self.quest_targets.respawn_secs;
-            }
-            let entity_kind = template.entity_kind;
-            let chr_file = template.chr_file.clone();
-            let interaction = template.interaction;
-            let source_action = template.source_action;
-            instances.push(source_instance(
-                template,
-                &entry.spawn_id,
-                entity_kind,
-                &chr_file,
-                0,
-                interaction,
-                source_action,
-                0,
-                0,
-                false,
-                entry.x,
-                entry.y,
-                NpcSpawnProvenance {
-                    origin: NpcSpawnOrigin::QuestTargetOverlay,
-                    source_file: entry.source_script.clone(),
-                    source_index: 0,
-                    source_slot: 0,
-                },
-            ));
-        }
-
-        Ok(instances)
-    }
-}
-
-pub(crate) fn source_instance(
-    template: impl Into<Arc<NpcTemplate>>,
-    spawn_id: &str,
-    entity_kind: EntityKind,
-    chr_file: &str,
-    direction: u8,
-    interaction: EntityInteraction,
-    source_action: u8,
-    anchor_x: u16,
-    anchor_y: u16,
-    has_anchor: bool,
-    x: u16,
-    y: u16,
-    provenance: NpcSpawnProvenance,
-) -> NpcInstance {
-    let template = template.into();
-    let element = if template.npc_list_backed && template.source_wu_xing == 0 {
-        let source_element = rand::thread_rng().gen_range(0_u8..=5);
-        WuXing::from_u8(source_element + 1)
-    } else {
-        template.element
-    };
-    NpcInstance {
-        id: runtime_entity_id(spawn_id),
-        spawn_id: spawn_id.to_string(),
-        owner_name: String::new(),
-        entity_kind,
-        chr_file: chr_file.to_string(),
-        direction,
-        state: EntityState::Stand,
-        interaction,
-        source_action,
-        anchor_x,
-        anchor_y,
-        has_anchor,
-        home_x: x,
-        home_y: y,
-        provenance,
-        element,
-        hp: template.life_max,
-        x,
-        y,
-        relive_timer: 0,
-        temporary_lifetime_secs: if template.source_type == 1 {
-            template.respawn_secs
-        } else {
-            0
-        },
-        ai_timer: 0,
-        death_effect_cleanup_pending: false,
-        kill_settlement_pending: false,
-        effects: Default::default(),
-        target_player: String::new(),
-        target_kind: NpcTargetKind::Player,
-        owned_target_id: String::new(),
-        active_ai: false,
-        contributions: Vec::new(),
-        template,
-    }
-}
-
 /// Idle duration (seconds) after which a populated public map with zero online
-/// players and no active boss respawn timers is evicted from memory.
+/// players is evicted from memory.
 pub(crate) const PUBLIC_MAP_IDLE_EVICT_SECS: u64 = 300;
 
 impl World {
-    /// Ensure a public map's authoritative NPC population is loaded in memory.
-    /// Returns `true` if this call populated the map, `false` if it was already
-    /// populated, is a private dungeon instance, or does not exist.
-    pub fn ensure_map_populated(&mut self, map_id: &str) -> bool {
-        if map_id.contains('@') {
-            return false;
+    /// Authoritatively scale all hostile map monsters according to `data/v3/map_policy.json`
+    /// so every East2 / Central1..5 / Abyss tier enforces sharp progression gaps.
+    pub(crate) fn apply_v3_map_difficulty_scaling(map_id: &str, instances: &mut [NpcInstance]) {
+        let cfg = crate::v3_config::current();
+        let policy = cfg.policy_for_map(map_id);
+        if !policy.scale_monsters || policy.normal_monster_hp <= 0 || policy.normal_monster_atk <= 0
+        {
+            return;
         }
-        let needs_populate = self
-            .maps
-            .get(map_id)
-            .is_some_and(|map| !map.populated);
-        if !needs_populate {
-            if let Some(map) = self.maps.get_mut(map_id) {
-                map.empty_since = None;
+        for npc in instances.iter_mut() {
+            if npc.entity_kind != EntityKind::Enemy
+                || npc.template.life_max <= 10
+                || npc.id.starts_with("v3_boss_")
+                || npc.spawn_id.starts_with("v3_wild_pet_")
+            {
+                continue;
             }
-            return false;
+            let scaled = xlqy3_shared::v3::combat_power::scale_monster_for_map(
+                &policy,
+                &cfg.map_policy.monster_offence,
+                npc.template.source_class,
+                &npc.template.name,
+                npc.template.level,
+                npc.template.life_max,
+                npc.template.phys_atk,
+                npc.template.magic_atk,
+                npc.template.phys_def,
+                npc.template.magic_def,
+                npc.template.accuracy,
+                npc.template.dodge,
+                [
+                    npc.template.fire_atk,
+                    npc.template.lightning_atk,
+                    npc.template.ice_atk,
+                    npc.template.poison_atk,
+                ],
+                npc.template.exp_reward,
+            );
+            let tpl = std::sync::Arc::make_mut(&mut npc.template);
+            tpl.level = scaled.level;
+            tpl.life_max = scaled.life_max;
+            tpl.phys_atk = scaled.phys_atk;
+            tpl.magic_atk = scaled.magic_atk;
+            tpl.phys_def = scaled.phys_def;
+            tpl.magic_def = scaled.magic_def;
+            tpl.accuracy = scaled.accuracy;
+            tpl.dodge = scaled.dodge;
+            [
+                tpl.fire_atk,
+                tpl.lightning_atk,
+                tpl.ice_atk,
+                tpl.poison_atk,
+            ] = scaled.element_atk;
+            tpl.exp_reward = scaled.exp_reward;
+            npc.hp = scaled.life_max;
         }
-        let mut rng = rand::thread_rng();
-        match self.data.source_map_npcs.instantiate_map(
-            map_id,
-            &self.data.npc_templates,
-            &self.data.passability,
-            false,
-            &mut rng,
-        ) {
-            Ok(instances) => {
-                let count = instances.len();
-                if let Some(map) = self.maps.get_mut(map_id) {
-                    map.set_npcs(instances);
-                    map.populated = true;
-                    map.empty_since = None;
-                    map.quiet_without_players = false;
+    }
+
+    /// Materialize config-driven restored classic wild pets (`data/v3/pets_gacha.json`
+    /// `extra_wild_pet_spawns`) onto populated public maps so all 29 classic XLQY2
+    /// non-map-listed basic animals can be spotted and captured with `捕捉宠物`.
+    pub fn sync_v3_extra_wild_pets_on_map(&mut self, map_id: &str) {
+        let cfg = crate::v3_config::current();
+        if !cfg.pets_gacha.allow_wild_basic_capture {
+            return;
+        }
+        let matching: Vec<_> = cfg
+            .pets_gacha
+            .extra_wild_pet_spawns
+            .iter()
+            .filter(|s| s.map_name == map_id && s.count > 0)
+            .cloned()
+            .collect();
+        if matching.is_empty() {
+            return;
+        }
+        let donor = {
+            let Some(map) = self.maps.get(map_id) else {
+                return;
+            };
+            if !map.populated {
+                return;
+            }
+            let Some(donor) = map
+                .npcs
+                .iter()
+                .find(|n| {
+                    n.entity_kind == EntityKind::Enemy
+                        && n.hp > 0
+                        && !n.id.starts_with("v3_boss_")
+                        && !n.id.starts_with("v3_wild_pet_")
+                })
+                .cloned()
+            else {
+                return;
+            };
+            donor
+        };
+
+        let mut spawned_count = 0usize;
+        for entry in matching {
+            let Some(visual) = self.data.pets.runtime_visual_by_name(&entry.pet_name) else {
+                continue;
+            };
+            let item_def = self.data.items.definition(&entry.pet_name);
+            let mut seed: u64 = 0x517C_C1B7_2722_0A95;
+            for b in map_id.bytes().chain(entry.pet_name.bytes()) {
+                seed = seed.wrapping_mul(0x1000_0000_01B3) ^ u64::from(b);
+            }
+            use rand::SeedableRng as _;
+            let mut rng = rand::rngs::SmallRng::seed_from_u64(seed);
+            let mut to_push = Vec::with_capacity(entry.count);
+            for copy_idx in 0..entry.count {
+                let entity_id = format!("v3_wild_pet_{}_{}_{}", map_id, entry.pet_name, copy_idx);
+                if self
+                    .maps
+                    .get(map_id)
+                    .is_some_and(|m| m.npcs.iter().any(|n| n.id == entity_id))
+                {
+                    continue;
                 }
-                tracing::info!(map = %map_id, npcs = count, "Lazily populated public map");
-                true
+                let (x, y, dir) = self
+                    .data
+                    .passability
+                    .random_source_npc_position(map_id, &mut rng)
+                    .map(|p| (p.x, p.y, p.direction))
+                    .unwrap_or((donor.x, donor.y, donor.direction));
+                let mut npc = donor.clone();
+                npc.id = entity_id.clone();
+                npc.spawn_id = entity_id;
+                npc.entity_kind = EntityKind::Enemy;
+                npc.x = x;
+                npc.y = y;
+                npc.home_x = x;
+                npc.home_y = y;
+                npc.anchor_x = x;
+                npc.anchor_y = y;
+                npc.direction = dir;
+                npc.relive_timer = 0;
+                npc.state = EntityState::Stand;
+                npc.active_ai = false;
+
+                let tpl = std::sync::Arc::make_mut(&mut npc.template);
+                tpl.template_id = format!("v3-wild-pet/{}", entry.pet_name);
+                tpl.entity_kind = EntityKind::Enemy;
+                tpl.name = entry.pet_name.clone();
+                tpl.chr_file = visual.chr_file.clone();
+                tpl.level = entry.level.min(u16::from(u8::MAX)) as u8;
+                tpl.source_class = 0;
+                tpl.speed = visual.speed.max(2);
+                tpl.flying = visual.flying;
+                tpl.behavior = 1;
+                tpl.respawn_secs = entry.respawn_secs.min(u64::from(u32::MAX)) as u32;
+                tpl.source_respawn_secs = tpl.respawn_secs;
+                tpl.death_script.clear();
+                if let Some(def) = item_def {
+                    let hp = (def.stats.life.max(60) * 3).max(120);
+                    tpl.life_max = hp;
+                    tpl.phys_atk = def.stats.attack[0].max(20);
+                    tpl.magic_atk = def.stats.attack[1].max(10);
+                    tpl.phys_def = def.stats.defend[0].max(30);
+                    tpl.magic_def = def.stats.defend[1].max(30);
+                    tpl.accuracy = def.stats.accuracy.max(15);
+                    tpl.dodge = def.stats.dodge.max(10);
+                } else {
+                    tpl.life_max = 180;
+                }
+                npc.hp = tpl.life_max;
+                to_push.push(npc);
             }
-            Err(err) => {
-                tracing::error!(map = %map_id, error = %err, "Failed to lazily populate public map");
-                false
+            if !to_push.is_empty() {
+                spawned_count += to_push.len();
+                if let Some(map) = self.maps.get_mut(map_id) {
+                    for npc in to_push {
+                        map.push_npc(npc);
+                    }
+                }
             }
+        }
+        if spawned_count > 0 {
+            tracing::info!(
+                map = %map_id,
+                wild_pets = spawned_count,
+                "Materialized XLQY 3.0 restored classic wild pets"
+            );
         }
     }
 
     /// Evict populated public maps that have had zero online players for at
-    /// least [`PUBLIC_MAP_IDLE_EVICT_SECS`] and have no active boss respawn
-    /// timers. Returns the number of evicted maps.
+    /// least [`PUBLIC_MAP_IDLE_EVICT_SECS`]; their dead stay ([`resting`]).
+    /// Returns the number of evicted maps.
     pub(crate) fn evict_idle_public_maps(&mut self, now: Instant) -> usize {
         let occupied: HashSet<String> = self
             .online
@@ -8043,31 +5236,19 @@ impl World {
                 map.empty_since = None;
                 continue;
             }
-            let has_active_boss_timer = map.npcs.iter().any(|npc| {
-                BossKind::from_chr_file(&npc.template.chr_file) != BossKind::NotBoss
-                    && npc.relive_timer > 0
-            });
-            if has_active_boss_timer {
-                map.empty_since = None;
-                continue;
-            }
             let since = *map.empty_since.get_or_insert(now);
             if now.duration_since(since).as_secs() < PUBLIC_MAP_IDLE_EVICT_SECS {
                 continue;
             }
-            let evicted_npcs = map.npcs.len();
-            map.clear_npcs();
+            let loaded = map.npcs.len();
+            map.unload_population();
+            let evicted_npcs = loaded - map.npcs.len();
             map.npc_routes.clear();
             map.npc_routes.shrink_to_fit();
-            map.owned_follow.clear();
-            map.owned_follow.shrink_to_fit();
-            map.kill_settlement_wait_secs.clear();
-            map.kill_settlement_wait_secs.shrink_to_fit();
             map.floor_items.clear();
             map.floor_items.shrink_to_fit();
             map.populated = false;
             map.empty_since = None;
-            map.quiet_without_players = true;
             evicted += 1;
             tracing::info!(map = %map_id, evicted_npcs, "Evicted idle public map");
         }
@@ -8092,7 +5273,6 @@ pub fn load_maps_lazy(world: &mut World, data_dir: &Path) -> Result<()> {
             .entry(map_name.clone())
             .or_insert_with(|| MapInstance::new(map_name));
         map.populated = false;
-        map.quiet_without_players = true;
         map.empty_since = None;
     }
 
@@ -8127,6 +5307,7 @@ pub fn load_maps_lazy(world: &mut World, data_dir: &Path) -> Result<()> {
 ///
 /// Used by unit tests that inspect map NPCs without simulating player entry;
 /// production startup uses [`load_maps_lazy`].
+#[cfg(test)]
 pub fn load_and_spawn_all_maps(world: &mut World, data_dir: &Path) -> Result<()> {
     load_maps_lazy(world, data_dir)?;
     let map_names: Vec<String> = world.maps.keys().cloned().collect();
@@ -8157,24 +5338,23 @@ pub async fn tick_once(world: &SharedWorld) -> Option<i32> {
         decision_tick_in(&mut *world.lease().await);
 
     if reset_source_rewards {
-        // Death scripts and task scripts retain this gate until their owning
-        // character save commits. Waiting here prevents the global 24-hour
-        // clear from being resurrected by a failed-script state rollback.
-        crate::script_gate::when_free(world, |world| {
-            world.source_death_scripts.clear_task_rewards();
-        })
-        .await;
+        world
+            .lease()
+            .await
+            .source_death_scripts
+            .clear_task_rewards();
     }
     source_global_experience
 }
 
 /// The 1 Hz decision pass on the world itself: what the source runs once
-/// per second. Returns whether the daily task-reward clear is due (it waits
-/// for the script gate, see [`tick_once`]) and the minute script's
+/// per second. Returns whether the daily task-reward clear is due and the minute script's
 /// `AddExpToAll` value, if any.
 pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
-    // Team slots held for a reconnect (60 s) that ran out.
-    team_projection::expire_team_grace(w);
+    team_projection::pass_time_for_teams(w);
+    w.expire_open_requests();
+    w.save_changed_teams();
+    w.count_down_to_the_restart();
     w.source_reward_timer_ticks = (w.source_reward_timer_ticks + 1) % 86_400;
     let run_source_minute_script = w.source_reward_timer_ticks % 60 == 0;
     let reset_source_rewards = w.source_reward_timer_ticks == 0;
@@ -8220,6 +5400,7 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
         }
     }
 
+    w.forget_dead_combat_objects();
     let players: HashMap<String, NpcPlayerSnapshot> = w
         .online
         .values()
@@ -8233,7 +5414,7 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
                     x: player.x,
                     y: player.y,
                     direction: player.move_direction,
-                    basic_attack_target: source_combat_object(player),
+                    basic_attack_target: source_combat_object(player, w.maps.get(&player.map)).into(),
                     life: player.life,
                     life_max: stats.life_max,
                     dead: player.dead,
@@ -8279,6 +5460,7 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     let mut rng = rand::thread_rng();
 
     let occupied: HashSet<&str> = players.values().map(|player| player.map.as_str()).collect();
+    let tide = elite_tide::current(w.simulation_clock.unix_time_ms());
     for (map_name, map) in maps.iter_mut() {
         map.motion_time_ms = w.simulation_clock.unix_time_ms();
         map.motion_clock = w.simulation_clock.now();
@@ -8296,6 +5478,7 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
         map.maintain_npc_targets(&players);
         if process_map_npcs {
             map.process_source_floor_lifecycle(10);
+            map.hasten_dead_elites(&tide, map.motion_time_ms, 10);
             reset_npc_ids.extend(map.process_source_npc_lifecycle(
                 10,
                 &w.data.passability,
@@ -8336,6 +5519,8 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     let dungeon_now = w.simulation_clock.now();
     crate::dungeon::tick(w, dungeon_now);
     crate::pet_mount::trials::tick(w, dungeon_now);
+    w.settle_run_fees();
+    crate::holiday_gifts::tick(w);
     for attack in summon_attacks {
         match attack.target_kind {
             EntityKind::Player => {
@@ -8367,11 +5552,7 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     // Belt-and-suspenders: ensure any map currently occupied by an online
     // player is populated, then evict public maps that have been empty past
     // the idle threshold.
-    let occupied_maps: Vec<String> = w
-        .online
-        .values()
-        .map(|player| player.map.clone())
-        .collect();
+    let occupied_maps: Vec<String> = w.online.values().map(|player| player.map.clone()).collect();
     for map_id in occupied_maps {
         w.ensure_map_populated(&map_id);
     }
@@ -8457,7 +5638,19 @@ pub(crate) fn tick_npc_movement_in(w: &mut World) {
             map.follow_owners(owners, &w.data.passability);
         }
     }
+    let mut strikes = Vec::new();
+    for owner in w.online.values() {
+        if let Some(map) = maps.get_mut(&owner.map) {
+            map.drive_companions(owner, &w.data.passability, &mut strikes);
+        }
+    }
     w.maps = maps;
+    for strike in strikes {
+        let owner = strike.owner_name.clone();
+        w.mailboxes
+            .combat
+            .post(&owner, CombatSessionEvent::OwnedSummonAttack(strike));
+    }
 }
 
 /// The source server's 25 Hz world frame. Like its frame loop, which never
@@ -8482,9 +5675,9 @@ enum TickStorage {
 }
 
 /// Aborts a task when dropped, so the world tick's tasks end with it.
-struct AbortOnDrop<T>(tokio::task::JoinHandle<T>);
+struct AbortOnDrop(tokio::task::AbortHandle);
 
-impl<T> Drop for AbortOnDrop<T> {
+impl Drop for AbortOnDrop {
     fn drop(&mut self) {
         self.0.abort();
     }
@@ -8504,90 +5697,115 @@ pub type TickPass = std::pin::Pin<Box<dyn std::future::Future<Output = Result<us
 #[derive(Clone, Copy)]
 pub struct TickHooks {
     /// The minute script's `AddExpToAll(value)` for every owned character.
-    pub global_experience: fn(SharedWorld, String, i32) -> TickPass,
+    pub global_experience: fn(SharedWorld, i32) -> TickPass,
 }
 
 pub async fn tick_loop(world: SharedWorld, storage_url: String, hooks: TickHooks) {
     let (clock, debug_simulation) = {
         let mut world = world.lease().await;
+        if std::mem::replace(&mut world.ticking, true) {
+            tracing::error!("the world tick already runs; it did not start again");
+            return;
+        }
         world.tick_coalesces_map_events = !world.debug_simulation;
         (world.simulation_clock.clone(), world.debug_simulation)
     };
     // Source QueryTop1000 runs at start-up and every 3600 s.
     crate::ranking::refresh_level_ranks(&world, &storage_url).await;
     let (storage, requests) = tokio::sync::mpsc::unbounded_channel();
-    let _helper = AbortOnDrop(tokio::spawn(tick_storage(
-        world.clone(),
-        storage_url,
-        hooks,
-        requests,
-    )));
-    let tick = engine_host::Tick {
-        clock,
-        pacing: SOURCE_WORLD_PACING,
-        // The controlled debug clock replays every frame of an advance; the
-        // system clock drops a backlog instead (engine_clock::pacing).
-        replay: debug_simulation,
-        run: Box::new(world_frame(storage)),
-    };
-    let Ok(owner) = world.start(Some(tick)) else {
-        tracing::error!("the world owner already runs a task; the world tick did not start");
-        return;
-    };
-    let _stats = AbortOnDrop(tokio::spawn(log_owner_stats(world.clone())));
-    drop(world);
-    let mut owner = AbortOnDrop(owner);
-    let _ = (&mut owner.0).await;
+    let mut helper = tokio::spawn(tick_storage(world.clone(), storage_url, hooks, requests));
+    let _helper = AbortOnDrop(helper.abort_handle());
+    let _stats = AbortOnDrop(tokio::spawn(log_work_stats(world.clone())).abort_handle());
+    let mut answers = tokio::spawn(worker_steps::answer_loop(world.clone()));
+    let _answers = AbortOnDrop(answers.abort_handle());
+    // Without its helpers the world does not go on either.
+    tokio::select! {
+        () = frames(&world, clock.as_ref(), debug_simulation, storage) => {}
+        _ = &mut helper => tracing::error!("the world tick's storage helper has ended"),
+        _ = &mut answers => tracing::error!("nobody takes the workers' answers any more"),
+    }
 }
 
-/// How often the world owner's counts and peaks are logged.
-const OWNER_STATS_PERIOD: std::time::Duration = std::time::Duration::from_secs(60);
+/// The frames of the world tick, for good.
+async fn frames(
+    world: &SharedWorld,
+    clock: &dyn engine_clock::SimulationClock,
+    debug_simulation: bool,
+    storage: tokio::sync::mpsc::UnboundedSender<TickStorage>,
+) {
+    let mut frame = world_frame(storage);
+    let mut due = clock.now();
+    loop {
+        clock.sleep_until(due).await;
+        {
+            let mut world = world.lease().await;
+            let now = clock.now();
+            // The controlled debug clock replays every frame of an advance;
+            // the system clock drops a backlog (engine_clock::pacing).
+            let (next, dropped) = SOURCE_WORLD_PACING.next_deadline(due, now, !debug_simulation);
+            if dropped > 0 {
+                tracing::warn!(dropped, "the world tick fell behind; dropped frames");
+            }
+            world
+                .work_stats
+                .add_frame(now.saturating_duration_since(due));
+            frame(&mut world, Frame { due, next });
+            due = next;
+        }
+        if debug_simulation {
+            worker_steps::wait_for_answers(&world).await;
+        }
+        // Players take their turn even while frames are being caught up.
+        tokio::task::yield_now().await;
+    }
+}
 
-/// Log the world owner's counts and its longest hold and wait once a
-/// period: how long a frame, job or lease holds the world and how long the
-/// others wait for it, which sizes stage 3b (one owner per map).
-async fn log_owner_stats(world: SharedWorld) {
-    let mut every = tokio::time::interval(OWNER_STATS_PERIOD);
+/// When a frame of the world tick and the one after it are due.
+#[derive(Debug, Clone, Copy)]
+struct Frame {
+    due: Instant,
+    next: Instant,
+}
+
+/// How often the game thread's numbers are logged.
+const WORK_STATS_PERIOD: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// Log once a period how much the game thread did, its longest piece of
+/// work (which everyone else waits for) and its latest frame.
+async fn log_work_stats(world: SharedWorld) {
+    let mut every = tokio::time::interval(WORK_STATS_PERIOD);
     every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
     every.tick().await;
-    world.stats().take_peaks();
-    let (mut ticks, mut jobs, mut leases) = (0, 0, 0);
+    world.lease().await.work_stats.take();
     loop {
         every.tick().await;
-        let stats = world.stats();
-        let peaks = stats.take_peaks();
-        let (now_ticks, now_jobs, now_leases) = (stats.ticks(), stats.jobs(), stats.leases());
-        let (maps, online, npcs, floor_items, instances, npc_routes) =
-            if let Some(guard) = world.try_lease() {
-                let npcs: usize = guard.maps.values().map(|m| m.npcs.len()).sum();
-                let floor_items: usize = guard.maps.values().map(|m| m.floor_items.len()).sum();
-                let npc_routes: usize = guard.maps.values().map(|m| m.npc_routes.len()).sum();
-                (
-                    guard.maps.len(),
-                    guard.online.len(),
-                    npcs,
-                    floor_items,
-                    guard.dungeons.instances.len(),
-                    npc_routes,
-                )
-            } else {
-                (0, 0, 0, 0, 0, 0)
-            };
+        let mut world = world.lease().await;
+        let stats = world.work_stats.take();
+        let turn = LongestTurn::take();
         tracing::info!(
-            ticks = now_ticks - ticks,
-            jobs = now_jobs - jobs,
-            leases = now_leases - leases,
-            peak_hold_us = peaks.hold.as_micros() as u64,
-            peak_wait_us = peaks.wait.as_micros() as u64,
-            maps,
-            online,
-            npcs,
-            floor_items,
-            instances,
-            npc_routes,
-            "world owner stats for the last period"
+            works = stats.works,
+            frames = stats.frames,
+            longest_work_us = stats.longest_work.as_micros() as u64,
+            latest_frame_us = stats.latest_frame.as_micros() as u64,
+            longest_turn_us = turn.took.as_micros() as u64,
+            longest_turn = turn.what,
+            maps = world.maps.len(),
+            online = world.online.len(),
+            npcs = world.maps.values().map(|m| m.npcs.len()).sum::<usize>(),
+            floor_items = world
+                .maps
+                .values()
+                .map(|m| m.floor_items.len())
+                .sum::<usize>(),
+            instances = world.dungeons.instances.len(),
+            worker_jobs = world.workers.open_count(),
+            npc_routes = world
+                .maps
+                .values()
+                .map(|m| m.npc_routes.len())
+                .sum::<usize>(),
+            "game thread stats for the last period"
         );
-        (ticks, jobs, leases) = (now_ticks, now_jobs, now_leases);
     }
 }
 
@@ -8595,14 +5813,17 @@ async fn log_owner_stats(world: SharedWorld) {
 /// a second has passed since the last one.
 fn world_frame(
     storage: tokio::sync::mpsc::UnboundedSender<TickStorage>,
-) -> impl FnMut(&mut World, &mut engine_host::Ctx<World, String>, engine_host::Frame) + Send {
+) -> impl FnMut(&mut World, Frame) + Send {
     // The 1 Hz decision pass is due by clock time, so frames dropped after
     // a stall do not delay it: on schedule it still falls on every 25th
     // frame, and a replayed debug advance runs it exactly as often.
     let mut next_decision: Option<Instant> = None;
     let mut rank_refresh_passes = 0_u32;
-    move |world, ctx, frame| {
+    move |world, frame| {
+        world.end_turn();
+        world.use_worker_answers();
         tick_npc_movement_in(world);
+        world.ask_npc_routes();
         world.deliver_map_events_now();
         let decision_due = next_decision.is_none_or(|due| frame.due >= due);
         if decision_due {
@@ -8611,9 +5832,17 @@ fn world_frame(
             if rank_refresh_passes == 0 {
                 request_tick_storage(world, &storage, TickStorage::RefreshRanks);
             }
+            world.give_up_late_workers();
             let (reset_source_rewards, global_experience) = decision_tick_in(world);
+            world.ask_npc_routes();
+            for announcement in world.tick_v3_world() {
+                let msg = xlqy3_shared::chat_channel::announcement(announcement);
+                for map in world.maps.values() {
+                    map.broadcast(msg.clone());
+                }
+            }
             if reset_source_rewards {
-                clear_task_rewards_when_free(world, ctx);
+                world.source_death_scripts.clear_task_rewards();
             }
             if let Some(value) = global_experience {
                 request_tick_storage(world, &storage, TickStorage::GlobalExperience(value));
@@ -8642,26 +5871,6 @@ fn request_tick_storage(
     }
 }
 
-/// The daily task-reward clear. Death scripts and task scripts hold the
-/// script gate until their character's save commits; the clear waits for
-/// the gate so a failed script's rollback cannot bring the rewards back.
-fn clear_task_rewards_when_free(world: &mut World, ctx: &mut engine_host::Ctx<World, String>) {
-    let key = crate::script_gate::KEY.to_owned();
-    if !ctx.is_gated(&key) {
-        world.source_death_scripts.clear_task_rewards();
-        return;
-    }
-    if world.debug_simulation {
-        world.debug_world_tick_phase.work_started();
-    }
-    ctx.after(key, |world, _| {
-        world.source_death_scripts.clear_task_rewards();
-        if world.debug_simulation {
-            world.debug_world_tick_phase.work_finished();
-        }
-    });
-}
-
 /// The world tick's storage work, in the order the frames asked for it.
 async fn tick_storage(
     world: SharedWorld,
@@ -8675,7 +5884,7 @@ async fn tick_storage(
                 crate::ranking::refresh_level_ranks(&world, &storage_url).await;
             }
             TickStorage::GlobalExperience(value) => {
-                match (hooks.global_experience)(world.clone(), storage_url.clone(), value).await {
+                match (hooks.global_experience)(world.clone(), value).await {
                     Ok(recipients) => {
                         tracing::info!(
                             value,

@@ -55,6 +55,7 @@ impl WebClient {
             channel,
             text,
             to: to.trim().to_owned(),
+            show: String::new(),
         });
     }
 }

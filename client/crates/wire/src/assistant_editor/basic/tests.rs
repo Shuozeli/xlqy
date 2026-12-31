@@ -45,13 +45,10 @@ fn maintenance_edits_are_independent_and_server_backed() {
 
     // Act
     editor.edit_basic(Edit::AutoRepair(true));
-    editor.edit_basic(Edit::AutoIdentify(true));
 
     // Assert
     assert!(editor.draft.auto_repair);
-    assert!(editor.draft.auto_identify);
     assert!(!editor.saved.auto_repair);
-    assert!(!editor.saved.auto_identify);
     assert!(editor.dirty);
 }
 
@@ -71,7 +68,6 @@ fn auto_open_edit_is_server_backed_and_independent_from_maintenance() {
     // Assert
     assert!(editor.draft.auto_open_package);
     assert!(!editor.draft.auto_repair);
-    assert!(!editor.draft.auto_identify);
     assert!(!editor.saved.auto_open_package);
     assert!(editor.dirty);
 }

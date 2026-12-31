@@ -1,8 +1,6 @@
-//! The hero the server repaired into a pocket of 杭州城 (found on the Pixel
-//! 10a): (6496,8432) is passable, but its only on-foot exit is the cell of a
-//! standing actor (铁铺掌柜 at (6587,8428)), so the source FindPath finds no
-//! way out. The stick and taps used to send nothing and say nothing; now
-//! the HUD is told 无法到达. Real 杭州城 obstacle grid.
+//! The narrow spot of 杭州城 at (6496,8432): its only on-foot exit is the cell
+//! 铁铺掌柜 (6587,8428) stands on. Nobody occupies a cell, so a hero there
+//! walks out through the shopkeeper. Real 杭州城 obstacle grid.
 
 use xlqy_wire::proto::wrapper::xlqy3::proto as p;
 
@@ -57,23 +55,22 @@ fn no_path_notices(client: &crate::WebClient) -> usize {
 }
 
 #[test]
-fn a_sealed_in_stick_says_it_cannot_get_out() {
+fn the_stick_walks_out_through_the_standing_shopkeeper() {
     // Arrange
     let Some(mut client) = hero_in_the_pocket(&[EXIT_ACTOR]) else {
         return;
     };
 
-    // Act: hold the stick east (toward the occupied exit) for 1.5 s.
+    // Act: hold the stick east, toward the shopkeeper, for 1.5 s.
     let frames = hold(&mut client, 1_500, |_| (1.0, 0.0));
 
-    // Assert: no Run (the source FindPath has no way), one 无法到达.
-    let kinds = kinds(&frames);
-    assert!(!kinds.contains(&p::AnyC2s::C2sRun), "{kinds:?}");
-    assert_eq!(no_path_notices(&client), 1);
+    // Assert
+    assert!(kinds(&frames).contains(&p::AnyC2s::C2sRun));
+    assert_eq!(no_path_notices(&client), 0);
 }
 
 #[test]
-fn a_sealed_in_tap_says_it_cannot_get_out() {
+fn a_tap_walks_out_through_the_standing_shopkeeper() {
     // Arrange
     let Some(mut client) = hero_in_the_pocket(&[EXIT_ACTOR]) else {
         return;
@@ -82,21 +79,6 @@ fn a_sealed_in_tap_says_it_cannot_get_out() {
     // Act
     client.tap_world(6_900.0, 8_432.0);
     let frames = run(&mut client, 0, 300);
-
-    // Assert
-    assert!(!kinds(&frames).contains(&p::AnyC2s::C2sRun));
-    assert_eq!(no_path_notices(&client), 1);
-}
-
-#[test]
-fn the_same_spot_with_the_exit_free_walks_out() {
-    // Arrange
-    let Some(mut client) = hero_in_the_pocket(&[]) else {
-        return;
-    };
-
-    // Act
-    let frames = hold(&mut client, 1_000, |_| (1.0, 0.0));
 
     // Assert
     assert!(kinds(&frames).contains(&p::AnyC2s::C2sRun));

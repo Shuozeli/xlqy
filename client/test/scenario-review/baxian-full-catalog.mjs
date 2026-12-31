@@ -84,7 +84,7 @@ export const scenarios = [
   {
     id: 'baxian-full-01-all-spirits-and-ring',
     arc: '八仙/完整任务',
-    title: '完成全部二十个八仙任务、取得八元神并兑换缘启之戒',
+    title: '完成全部二十个八仙任务、取得八元神并兑换缘启银戒',
     routePolicy: 'fewest-hops',
     expectedTaskId: '【八仙】八仙元神',
     expectedCompletedTaskIds: completedTaskIds,
@@ -93,7 +93,8 @@ export const scenarios = [
       label: 'all-eight-spirits-collected',
       items: spiritNames.map((name) => ({ name, quantity: 1 })),
     },
-    expectedFinalInventory: [{ name: '缘启之戒', quantity: 1 }],
+    // The character is level 90: silver from level 58 (data/operations/quest_ring.json).
+    expectedFinalInventory: [{ name: '缘启银戒', quantity: 1 }],
     expectedFinalAbsentItems: spiritNames,
     steps: [
       // 铁拐李：莫氏兄弟线索 -> 武夷山蓝迦 -> 木魈头颅。

@@ -3,17 +3,15 @@ use xlqy_wire::{proto::wrapper::xlqy3::proto as p, *};
 
 #[test]
 fn outgoing_basic_and_efficiency_fields_are_independent() {
-    for (auto_repair, auto_identify, auto_open_package, enabled, interval_seconds) in [
-        (false, false, false, false, 60),
-        (true, false, false, false, 60),
-        (false, true, false, false, 60),
-        (false, false, true, false, 60),
-        (true, true, true, true, -7),
+    for (auto_repair, auto_open_package, enabled, interval_seconds) in [
+        (false, false, false, 60),
+        (true, false, false, 60),
+        (false, true, false, 60),
+        (true, true, true, -7),
     ] {
         // Arrange
         let config = AssistantConfigState {
             auto_repair,
-            auto_identify,
             auto_open_package,
             efficiency: xlqy_core::assistant::protection::EfficiencyConfig {
                 enabled,
@@ -33,7 +31,6 @@ fn outgoing_basic_and_efficiency_fields_are_independent() {
             .config()
             .unwrap();
         assert_eq!(actual.auto_repair(), auto_repair);
-        assert_eq!(actual.auto_identify(), auto_identify);
         assert_eq!(actual.auto_open_package(), auto_open_package);
         let efficiency = actual.efficiency().unwrap();
         assert_eq!(efficiency.enabled(), enabled);
@@ -56,7 +53,6 @@ fn incoming_maintenance_flags_decode_without_changing_other_settings() {
         &mut builder,
         &p::AssistantConfigArgs {
             auto_repair: true,
-            auto_identify: true,
             auto_open_package: true,
             auto_team: false,
             efficiency: Some(efficiency),
@@ -92,7 +88,6 @@ fn incoming_maintenance_flags_decode_without_changing_other_settings() {
         panic!("config change")
     };
     assert!(validated_config.auto_repair);
-    assert!(validated_config.auto_identify);
     assert!(validated_config.auto_open_package);
     assert!(!validated_config.auto_team);
     assert!(validated_config.efficiency.enabled);

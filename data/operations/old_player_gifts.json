@@ -1,0 +1,16 @@
+{
+  "format": "xlqy-old-player-gifts",
+  "version": 1,
+  "batch": "2.0",
+  "min_online_hours": 1,
+  "free_money_per_character": 1000000,
+  "title_id": "old_friend",
+  "everyone": { "gold": 200000, "items": [ { "name": "天兽令", "count": 1 } ] },
+  "personal": {
+    "online_hours": { "max": 300, "gold_each": 10000, "items": [ { "name": "天兽令", "every": 15 } ] },
+    "tower_floor": { "max": 30, "items": [ { "name": "天兽令", "every": 3 } ] },
+    "enhance_stars": { "max": 90, "items": [ { "name": "强化宝石", "every": 3 } ] },
+    "pet_aptitude": { "max": 10, "items": [ { "name": "天兽令", "every": 2 } ] },
+    "saved_wan": { "max": 2000, "gold_each": 1000 }
+  }
+}

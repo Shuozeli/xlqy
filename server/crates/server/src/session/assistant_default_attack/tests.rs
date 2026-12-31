@@ -123,7 +123,11 @@ async fn the_client_that_starts_receives_the_filled_configuration() {
     let lines = messages
         .iter()
         .filter_map(|message| match message {
-            S2cMsg::Chat { text, .. } if text.contains("自动加载") => Some(text.as_str()),
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }
+                if text.contains("自动加载") =>
+            {
+                Some(text.as_str())
+            }
             _ => None,
         })
         .collect::<Vec<_>>();
@@ -202,6 +206,6 @@ async fn a_second_start_changes_nothing_more() {
     )));
     assert!(!messages.iter().any(|message| matches!(
         message,
-        S2cMsg::AssistantConfigChanged { .. } | S2cMsg::Chat { .. }
+        S2cMsg::AssistantConfigChanged { .. } | S2cMsg::Chat { .. } | S2cMsg::SystemLine { .. }
     )));
 }

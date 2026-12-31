@@ -7,13 +7,12 @@ fn row(name: &str) -> RankingRow {
 }
 
 #[test]
-fn source_categories_and_guild_columns_are_not_invented() {
+fn the_source_categories_without_the_wealth_page() {
     assert_eq!(
         RankingCategory::ALL.map(|c| c.title()),
         [
             "等级排行榜",
             "元神排行榜",
-            "财富排行榜",
             "好感排行榜",
             "杀手排行榜",
             "帮派排行榜"
@@ -25,7 +24,7 @@ fn source_categories_and_guild_columns_are_not_invented() {
     );
     assert_eq!(RankingCategory::Killer.columns()[3], "PK值");
     for value in 0..=u8::MAX {
-        assert_eq!(RankingCategory::from_source(value).is_some(), value < 6);
+        assert_eq!(RankingCategory::from_source(value).is_some(), value < 6 && value != 2);
     }
 }
 

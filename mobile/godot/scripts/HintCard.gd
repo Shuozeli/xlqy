@@ -37,7 +37,7 @@ static func item_button(item: Dictionary, text: String, hud_id: String, look: St
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.add_theme_color_override("font_color", title_color(UIKit.arr(item, "hint")))
-	UIKit.attach_btn_icon(button, UIKit.s(item, "icon"), Vector2(26, 26), 40)
+	UIKit.attach_btn_icon(button, UIKit.s(item, "icon"), Vector2(26, 26), 40, UIKit.i(item, "light"))
 	attach_item(button, item)
 	return button
 
@@ -99,6 +99,7 @@ static func show_card(from: Control, lines: Array, icon: String = "") -> void:
 
 	var view := from.get_viewport_rect().size
 	var card := UIKit.card_panel(Color(0.03, 0.045, 0.065, 0.97), UIKit.COL_GOLD, 12, 18, 12, "hint.card")
+	FrameArt.dress(card, "window")
 	card.custom_minimum_size = Vector2(440, 0)
 	_layer.add_child(card)
 	var col := VBoxContainer.new()

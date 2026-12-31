@@ -97,7 +97,8 @@ pub fn learned(world: &WorldSnapshot, skill_id: &str) -> i64 {
 }
 
 /// The learned level row of `skill_id` (`levels[level - 1]`), when the
-/// login catalogue describes it.
+/// login catalogue describes it. Without it the costs are unknown here and
+/// only the server checks them (`insufficient-resources`).
 pub fn learned_level<'a>(world: &'a WorldSnapshot, skill_id: &str) -> Option<&'a SkillLevel> {
     let index = usize::try_from(learned(world, skill_id).checked_sub(1)?).ok()?;
     world
@@ -163,9 +164,6 @@ pub fn check_cast(world: &WorldSnapshot, input: GateInput<'_>) -> Result<(), Cas
     if learned(world, skill_id) < 1 {
         return Err(CastRefusal::NotLearned);
     }
-    // Without the catalogue row the costs are unknown here: the server
-    // still checks them (`insufficient-resources`).
-    let level = learned_level(world, skill_id);
     let automation = world
         .skill_defs
         .iter()
@@ -186,20 +184,35 @@ pub fn check_cast(world: &WorldSnapshot, input: GateInput<'_>) -> Result<(), Cas
     if remaining_ms > 0 {
         return Err(CastRefusal::CoolingDown { remaining_ms });
     }
+    check_cost_and_target(world, skill_id, input.hero, input.target)
+}
+
+/// The end of [`check_cast`]: the pools can pay for the cast, and its target
+/// is there and near enough.
+pub fn check_cost_and_target(
+    world: &WorldSnapshot,
+    skill_id: &str,
+    hero: (i64, i64),
+    target: Option<(i64, i64)>,
+) -> Result<(), CastRefusal> {
+    let level = learned_level(world, skill_id);
     if let Some(resource) = level.and_then(|level| short_resource(world, level)) {
         return Err(CastRefusal::ShortOf(resource));
     }
-    match input.target {
+    let needs_target = || {
+        world.skill_defs.iter().any(|definition| {
+            definition.skill_id == skill_id && definition.automation.target == SkillTarget::Entity
+        })
+    };
+    match target {
         Some((x, y)) => {
-            let (dx, dy) = ((x - input.hero.0).abs(), (y - input.hero.1).abs());
+            let (dx, dy) = ((x - hero.0).abs(), (y - hero.1).abs());
             if dx > i64::from(crate::MAGIC_RANGE_X) || dy > i64::from(crate::MAGIC_RANGE_Y) {
                 return Err(CastRefusal::OutOfRange);
             }
         }
         // GameServer `target-required`: 目标 1 needs an aimed actor.
-        None if automation.is_some_and(|automation| automation.target == SkillTarget::Entity) => {
-            return Err(CastRefusal::NoTarget);
-        }
+        None if needs_target() => return Err(CastRefusal::NoTarget),
         None => {}
     }
     Ok(())

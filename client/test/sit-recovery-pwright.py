@@ -20,19 +20,18 @@ from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 C2S_STAND = 31
 C2S_SIT = 47
 
-# Record every outbound frame's AnyC2s type and the time it was sent. A
-# frame inside the engine envelope (identifier "ENG1", sent when the server
-# agreed to the subprotocol) is unwrapped to its GameMessage payload first;
-# other engine messages (pings) are not game frames and are skipped.
+# Record every outbound frame's AnyC2s type and the time it was sent. The rk1
+# framing (realmkit engine/wire/src/envelope.rs) is [body_len: u32 LE][header:
+# u8][payload], with the frame tag in the header's low nibble (1 = game, 2/3 =
+# ping/pong) and 0x10 for an LZ4 body. Pings are not game frames and are
+# skipped; a compressed frame (never as small as a sit or stand) records -2.
 CAPTURE_JS = """(()=>{if(window.__sitFrames)return true;window.__sitFrames=[];
 const send=WebSocket.prototype.send;
 const game=(bytes)=>{const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-if(bytes.byteLength<12||String.fromCharCode(bytes[8],bytes[9],bytes[10],bytes[11])!=='ENG1')return bytes;
-const t=4+v.getUint32(4,true),vt=t-v.getInt32(t,true),kind=v.getUint16(vt+4,true);
-if(!kind||v.getUint8(t+kind)!==1)return null;
-const mo=t+v.getUint16(vt+6,true),m=mo+v.getUint32(mo,true),mvt=m-v.getInt32(m,true);
-const po=m+v.getUint16(mvt+4,true),p=po+v.getUint32(po,true);
-return bytes.subarray(p+4,p+4+v.getUint32(p,true));};
+if(bytes.byteLength<5||v.getUint32(0,true)+4!==bytes.byteLength)throw new Error('not an rk1 frame');
+if((bytes[4]&15)!==1)return null;
+if(bytes[4]&16){window.__sitFrames.push({t:performance.now(),type:-2});return null;}
+return bytes.subarray(5);};
 WebSocket.prototype.send=function(data){try{
 const bytes=game(data instanceof ArrayBuffer?new Uint8Array(data):new Uint8Array(data.buffer||data));
 if(!bytes)return send.call(this,data);

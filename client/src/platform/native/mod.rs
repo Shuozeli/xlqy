@@ -1,17 +1,27 @@
 //! Browser-free desktop adapter for the existing Bevy client.
 
+pub(crate) mod audio;
 mod connection;
+pub(crate) mod desktop_shell;
 mod endpoints;
+pub(crate) mod file_dialogs;
+pub mod form_post;
 mod framing;
+pub mod guide_page;
 mod inbound;
 pub(crate) mod local_assets;
+mod perf_probe;
 mod resources;
 mod screenshot_probe;
+#[cfg(feature = "stage")]
+pub(crate) mod stage;
+pub(crate) mod window_state;
 
 use std::path::Path;
 use std::sync::{Arc, LazyLock, Mutex};
 
 use connection::{ConnectionStatus, NativeConnection};
+use xlqy_desktop_shell::StoredValue;
 
 use super::{ConnStatus, Vec2};
 
@@ -49,7 +59,10 @@ static CONNECTION: LazyLock<Mutex<Option<ActiveConnection>>> = LazyLock::new(|| 
 
 static PACKAGE_ASSETS: LazyLock<Result<Option<Arc<local_assets::PackageAssets>>, String>> =
     LazyLock::new(|| {
-        let Some(root) = std::env::var_os("XLQY_NATIVE_ASSETS_ROOT") else {
+        let Some(root) = desktop_shell::assets_directory()
+            .map(Into::into)
+            .or_else(|| std::env::var_os("XLQY_NATIVE_ASSETS_ROOT"))
+        else {
             return Ok(None);
         };
         if root.is_empty() {
@@ -63,7 +76,11 @@ static PACKAGE_ASSETS: LazyLock<Result<Option<Arc<local_assets::PackageAssets>>,
         Ok(Some(Arc::new(package)))
     });
 
+/// Start the desktop shell (or check the scripted test mode's variables).
 pub fn validate_startup() -> Result<(), String> {
+    desktop_shell::start();
+    // This is the thread that plays the game (docs/design/native-desktop.md).
+    xlqy_desktop_shell::raise_this_thread();
     let endpoints = endpoints::configured().map_err(str::to_owned)?;
     let package = PACKAGE_ASSETS.as_ref().map_err(Clone::clone)?;
     #[cfg_attr(not(unix), allow(unused_mut))]
@@ -148,6 +165,9 @@ pub fn register_package_asset_source(app: &mut bevy::prelude::App) {
 }
 
 pub fn install_screenshot_probe(app: &mut bevy::prelude::App) -> Result<bool, String> {
+    perf_probe::install(app);
+    #[cfg(feature = "stage")]
+    stage::install(app)?;
     screenshot_probe::install(app)
 }
 
@@ -164,8 +184,10 @@ pub fn asset_stream_report() -> Option<()> {
     None
 }
 
-/// Portal destinations are warmed only by the browser asset stream.
-pub fn prefetch_map(_name: &str) {}
+/// Read a likely-next map ahead (a portal destination, a teleport item).
+pub fn prefetch_map(name: &str) {
+    resources::prefetch_map(name);
+}
 
 pub fn server_http_base() -> &'static str {
     endpoints::configured()
@@ -188,18 +210,31 @@ pub fn package_assets_enabled() -> bool {
 
 pub fn initialize_browser() {}
 
+/// Automated runs log straight in (the Electron shell's variables).
 pub fn startup_credentials() -> Option<(String, String, String)> {
-    None
+    Some((
+        std::env::var("XLQY_TEST_ACCOUNT").ok()?,
+        std::env::var("XLQY_TEST_PASSWORD").unwrap_or_else(|_| "test-pass".into()),
+        std::env::var("XLQY_TEST_CHAR").ok()?,
+    ))
 }
 
 pub fn remembered_account() -> Option<String> {
-    None
+    desktop_shell::load(StoredValue::Account)
 }
 
-pub fn set_remembered_account(_account: Option<&str>) {}
+pub fn set_remembered_account(account: Option<&str>) {
+    desktop_shell::store(StoredValue::Account, account);
+}
 
-pub fn connect(account: String, password: String, _character: Option<String>) {
+/// A file of the local package by its `xlqy://` reference.
+fn read_package_uri(uri: &str) -> Option<Vec<u8>> {
+    PACKAGE_ASSETS.as_ref().ok()?.as_ref()?.read_uri(uri).ok()
+}
+
+pub fn connect(account: String, password: String, character: Option<String>) {
     disconnect();
+    inbound::begin_connection(character);
     let Ok(endpoints) = endpoints::configured() else {
         super::SESSION_INBOX
             .lock()
@@ -207,8 +242,10 @@ pub fn connect(account: String, password: String, _character: Option<String>) {
             .push(xlqy_app::SessionEvent::ConnectionLost);
         return;
     };
-    *super::FBS_WORLD.lock().unwrap() = None;
-    *super::FBS_CATALOGUE.lock().unwrap() = None;
+    // A reconnect keeps the last world on screen (`runtime::reconnect`).
+    if let Some(world) = super::FBS_WORLD.lock().unwrap().as_mut() {
+        world.motion_versions.clear();
+    }
     super::MOVEMENT_TRANSPORT_INBOX
         .lock()
         .unwrap()
@@ -240,13 +277,11 @@ pub fn disconnect() {
         connection.close();
     }
     crate::runtime::latency::reset();
-    resources::steam::clear();
+    resources::socket_paths::clear();
 }
 
 pub fn conn_display() -> ConnStatus {
-    if resources::binary_resource_mode() {
-        resources::steam::expire();
-    }
+    resources::socket_paths::expire();
     let current = CONNECTION.lock().unwrap();
     let Some(connection) = current.as_ref() else {
         return ConnStatus::Lost;
@@ -254,7 +289,7 @@ pub fn conn_display() -> ConnStatus {
     match connection.status() {
         ConnectionStatus::Lost => ConnStatus::Lost,
         ConnectionStatus::Connecting => ConnStatus::Connecting,
-        ConnectionStatus::Open if super::FBS_WORLD.lock().unwrap().is_some() => {
+        ConnectionStatus::Open if inbound::entered_world() => {
             crate::runtime::reconnect::displayed(ConnStatus::Live, silent_ms(connection))
         }
         ConnectionStatus::Open => ConnStatus::Connecting,
@@ -276,7 +311,7 @@ pub fn close_if_stalled(reconnecting: bool) {
         .as_ref()
         .is_some_and(|connection| {
             connection.status() == ConnectionStatus::Open
-                && crate::runtime::inbox::FBS_WORLD.lock().unwrap().is_some()
+                && inbound::entered_world()
                 && crate::runtime::reconnect::stalled(
                     ConnStatus::Live,
                     silent_ms(connection),
@@ -341,4 +376,13 @@ pub fn fetch_path(map: &str, start: Vec2, end: Vec2, mounted: bool) {
 
 pub fn fetch_remote_path(request: xlqy_core::remote_presentation::ManualPathRequest) {
     resources::fetch_remote_path(request);
+}
+
+/// Send one frame that is never answered on a short connection of its own
+/// (退出登录 on the login screen, where no game connection is open).
+pub(crate) fn send_on_own_connection(frame: Vec<u8>) {
+    let Ok(endpoints) = endpoints::configured() else {
+        return;
+    };
+    connection::send_once(endpoints.ws_url.clone(), frame);
 }

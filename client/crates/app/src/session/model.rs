@@ -19,8 +19,6 @@ pub enum LogoutKind {
     Quit,
     /// 返回登录: save and leave the game, clear remembered login, and return to the login screen.
     ReturnToLogin,
-    /// 离线托管: hand the character to offline trust and return to login.
-    OfflineTrust,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -135,6 +133,9 @@ pub struct SessionState {
     /// Reconnect attempts made since the last unexpected disconnect. Zero
     /// means no automatic reconnect is in progress.
     pub reconnect_attempts: u8,
+    /// Quick reconnect attempts left after the server said that it is being
+    /// restarted.
+    pub restart_retries: u8,
     /// Server-issued token the automatic reconnect logs in with; kept only
     /// in memory and never with the password (see `reconnect`).
     pub resume_token: Option<ResumeToken>,
@@ -149,6 +150,8 @@ pub struct SessionState {
     pub in_world: bool,
     /// Logout sent and waiting for the server to save and close the session.
     pub pending_logout: Option<LogoutKind>,
+    /// The registration form of the login screen.
+    pub register: super::RegisterForm,
     /// Desktop-shell play mode; `None` outside the desktop shell.
     pub play_mode: Option<super::PlayMode>,
 }
@@ -170,11 +173,13 @@ impl Default for SessionState {
             status: String::new(),
             active_character: None,
             reconnect_attempts: 0,
+            restart_retries: 0,
             resume_token: None,
             remember_login: true,
             auto_login: false,
             in_world: false,
             pending_logout: None,
+            register: super::RegisterForm::default(),
             play_mode: None,
         }
     }

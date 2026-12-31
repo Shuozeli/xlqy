@@ -138,25 +138,29 @@ fn show_hit(walker: &Walker, now_seconds: f64) {
         return;
     }
     // FBS_WORLD before LOCAL_SWING, the order the inbound handlers use.
-    let world = inbox::FBS_WORLD.lock().unwrap().clone();
-    let (frames, frame_ms) = clip_timing(world.as_ref(), &walker.act).unwrap_or((10, 80));
-    let elapsed_ms = ((now_seconds - walker.act_started_at).max(0.0) * 1_000.0) as u64;
-    if !model::hit_due(frames, frame_ms, elapsed_ms) {
-        return;
-    }
-    if let Some(current) = inbox::LOCAL_SWING.lock().unwrap().as_mut() {
-        current.hit_shown = true;
-    }
-    let Some(world) = world else {
-        return;
+    let presentation = {
+        let world_guard = inbox::FBS_WORLD.lock().unwrap();
+        let (frames, frame_ms) = clip_timing(world_guard.as_ref(), &walker.act).unwrap_or((10, 80));
+        let elapsed_ms = ((now_seconds - walker.act_started_at).max(0.0) * 1_000.0) as u64;
+        if !model::hit_due(frames, frame_ms, elapsed_ms) {
+            return;
+        }
+        if let Some(current) = inbox::LOCAL_SWING.lock().unwrap().as_mut() {
+            current.hit_shown = true;
+        }
+        let Some(world) = world_guard.as_ref() else {
+            return;
+        };
+        world
+            .entities
+            .iter()
+            .find(|entity| entity.id == swing.target_id && effect::receives_hurt_effect(entity))
+            .map(|target| {
+                let sequence = EFFECT_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+                effect::hurt_effect(target, &world.char.map, roll(), sequence)
+            })
     };
-    if let Some(target) = world
-        .entities
-        .iter()
-        .find(|entity| entity.id == swing.target_id && effect::receives_hurt_effect(entity))
-    {
-        let sequence = EFFECT_SEQUENCE.fetch_add(1, Ordering::Relaxed);
-        let presentation = effect::hurt_effect(target, &world.char.map, roll(), sequence);
+    if let Some(presentation) = presentation {
         inbox::SKILL_PRESENTATION_INBOX
             .lock()
             .unwrap()

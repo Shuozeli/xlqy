@@ -121,6 +121,17 @@ fn exchange_run(
     count: u16,
     answers: &[&str],
 ) -> Run {
+    exchange_run_after(cats, exchange, level, count, answers, |_| {})
+}
+
+fn exchange_run_after(
+    cats: &Catalogues,
+    exchange: &Exchange,
+    level: u8,
+    count: u16,
+    answers: &[&str],
+    prepare: impl FnOnce(&mut PlayerState),
+) -> Run {
     use xlqy3_shared::models::EntityState;
     let mut map = crate::world::MapInstance::new(exchange.map.into());
     map.npcs.push(super::tests::task_test_npc(
@@ -142,6 +153,7 @@ fn exchange_run(
     if count > 0 {
         player.inventory.bag[0] = Some(cats.items.new_slot(exchange.item, count).expect("item"));
     }
+    prepare(&mut player);
     let script = cats
         .ir
         .script(&format!(r"talk\{}\{}.txt", exchange.map, exchange.npc))
@@ -480,4 +492,56 @@ fn the_single_exchange_stays_beside_the_ten_item_exchange() {
     // Assert
     assert!(run.offered_ten);
     assert_eq!(held(&run, "试炼石"), 11);
+}
+
+// 魔魄 pay a fixed experience, so many a day (owner decision 2026-12-24).
+
+fn day_souls(player: &PlayerState) -> i32 {
+    crate::task_state::source_value(player, "Day", "魔魄经验")
+}
+
+#[test]
+fn each_magic_soul_pays_the_configured_experience() {
+    // Arrange
+    let cats = Catalogues::load();
+    let rule = crate::v3_config::current().economy.soul_exchange;
+
+    // Act
+    let run = exchange_run(&cats, &SOUL, 80, 10, SOUL_TEN);
+
+    // Assert: on top of whatever the ten source rewards were
+    assert_eq!(day_souls(&run.player), 10);
+    assert!(run.player.exp >= rule.exp * 10, "{}", run.player.exp);
+}
+
+#[test]
+fn a_magic_soul_at_the_level_cap_counts_but_pays_no_fixed_experience() {
+    // Arrange
+    let cats = Catalogues::load();
+
+    // Act
+    let run = exchange_once_at(&cats, &SOUL, 90);
+
+    // Assert: it would have become 元神
+    assert_eq!((run.player.exp, day_souls(&run.player)), (0, 1));
+}
+
+#[test]
+fn magic_souls_beyond_the_daily_count_stay_in_the_bag() {
+    // Arrange
+    let cats = Catalogues::load();
+    let rule = crate::v3_config::current().economy.soul_exchange;
+    let nearly = |player: &mut PlayerState| {
+        let used = rule.daily_count - 3;
+        crate::task_state::set_source_value(player, "Day", "魔魄经验", used).unwrap();
+    };
+
+    // Act
+    let run = exchange_run_after(&cats, &SOUL, 80, 10, SOUL_TEN, nearly);
+
+    // Assert
+    assert_eq!(held(&run, "魔魄"), 7);
+    assert_eq!(day_souls(&run.player), rule.daily_count);
+    let refusals = run.system.iter().filter(|line| line.contains("请明日再来"));
+    assert_eq!(refusals.count(), 1);
 }

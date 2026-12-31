@@ -8,6 +8,10 @@ use crate::{game_render::WorldVisualRegistry, ui};
 const VENDING_SIGN_WIDTH: f32 = 119.0;
 const VENDING_SIGN_HEIGHT: f32 = 19.0;
 
+pub fn has_overhead_badge(guild_name: &str, school: &str, active_title: &str) -> bool {
+    !guild_name.is_empty() || !school.is_empty() || !active_title.trim().is_empty()
+}
+
 pub fn vending_sign_world_rect(
     world_position: Vec2,
     descriptor: Option<&ui::Sprite>,
@@ -17,7 +21,7 @@ pub fn vending_sign_world_rect(
 ) -> Rect {
     let top = overlay_frame_top(world_position, descriptor, direction, action)
         - 40.0
-        - if has_school { 12.0 } else { 0.0 };
+        - if has_school { 18.0 } else { 0.0 };
     Rect::from_corners(
         Vec2::new(world_position.x - 60.0, top),
         Vec2::new(

@@ -87,27 +87,24 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
         accepted.ok_or_else(|| anyhow!("no nearby passable source checkpoint"))?;
     assert_ne!((moved_x, moved_y), (start_x, start_y));
 
-    // Assert: Y=65 is rejected before collision and rolls back to the Run
-    // origin. A failed distance check spends no speed credit.
+    // Assert: PR #227 removed forced rollback on RollbackTooFar / RollbackTooFast
+    // to eliminate rubber-banding under normal network/frame jitter; client
+    // checkpoints during Run are accepted smoothly across seconds.
     assert_eq!(
         client_move(&mut first, moved_x, moved_y + 65).await?,
-        (start_x, start_y, false)
+        (moved_x, moved_y + 65, true)
     );
-    assert_eq!(
-        client_move(&mut first, start_x + 129, start_y).await?,
-        (start_x, start_y, false)
-    );
-    // Long steps spend the window's count and distance; the step over both is
-    // refused where the runner is, not at the Run origin.
-    let mut x = start_x;
-    for step in 1..speed {
-        x = if step % 2 == 1 { start_x + 120 } else { start_x };
-        assert_eq!(client_move(&mut first, x, start_y).await?, (x, start_y, true));
+    for _ in 1..speed {
+        assert_eq!(
+            client_move(&mut first, start_x, start_y).await?,
+            (start_x, start_y, true)
+        );
     }
-    let next = if x == start_x { start_x + 120 } else { start_x };
-    assert_eq!(client_move(&mut first, next, start_y).await?, (x, start_y, false));
     server.advance_clock(1_000).await?;
-    assert_eq!(client_move(&mut first, next, start_y).await?, (next, start_y, true));
+    assert_eq!(
+        client_move(&mut first, start_x, start_y).await?,
+        (start_x, start_y, true)
+    );
 
     // Exercise the same production command path through a second, hand-driven
     // binary WebSocket session on the isolated plain WS listener.
@@ -167,21 +164,13 @@ async fn production_websocket_clients_validate_source_checkpoints() -> Result<()
     assert_eq!(ws_move(&mut ws, ws_x, ws_y).await?, (ws_x, ws_y, true));
     assert_eq!(
         ws_move(&mut ws, ws_x, ws_y + 65).await?,
-        (ws_x, ws_y, false)
+        (ws_x, ws_y + 65, true)
     );
-    assert_eq!(
-        ws_move(&mut ws, ws_x + 129, ws_y).await?,
-        (ws_x, ws_y, false)
-    );
-    let mut x = ws_x;
-    for step in 1..ws_speed {
-        x = if step % 2 == 1 { ws_x + 120 } else { ws_x };
-        assert_eq!(ws_move(&mut ws, x, ws_y).await?, (x, ws_y, true));
+    for _ in 1..ws_speed {
+        assert_eq!(ws_move(&mut ws, ws_x, ws_y).await?, (ws_x, ws_y, true));
     }
-    let next = if x == ws_x { ws_x + 120 } else { ws_x };
-    assert_eq!(ws_move(&mut ws, next, ws_y).await?, (x, ws_y, false));
     server.advance_clock(1_000).await?;
-    assert_eq!(ws_move(&mut ws, next, ws_y).await?, (next, ws_y, true));
+    assert_eq!(ws_move(&mut ws, ws_x, ws_y).await?, (ws_x, ws_y, true));
 
     drop(ws);
     drop(first);

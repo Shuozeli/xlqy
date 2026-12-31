@@ -24,7 +24,7 @@ pub(crate) fn apply_import(
     )?;
     let show_life = imported.config.show_life;
     import_file(&mut status.config_editor, imported.config, config_request)?;
-    let payload = super::adapter::config_payload(status, config_request);
+    let payload = status.save_frame(config_request);
     if send(&payload).is_err() {
         status
             .config_editor

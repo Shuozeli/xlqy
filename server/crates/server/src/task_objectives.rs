@@ -5,12 +5,18 @@
 //! can never receive an event. One event advances the player ledger once and
 //! stamps every matching objective with that same revision.
 
+pub(crate) mod quest_people;
+mod shared_counts;
+#[cfg(test)]
+mod standing_count_tests;
+
 use anyhow::{bail, Context, Result};
 use serde::Deserialize;
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 use xlqy3_shared::models::{
-    PlayerState, TaskLifecycleStatus, TaskObjectiveKind, TaskObjectiveRecord, TaskPresentationTimer,
+    ItemSlot, PlayerState, TaskLifecycleStatus, TaskObjectiveKind, TaskObjectiveRecord,
+    TaskPresentationTimer,
 };
 
 #[derive(Debug, Clone, Deserialize)]
@@ -89,6 +95,10 @@ pub struct TaskObjectiveCatalogue {
     /// `context task -> kill target -> owning task`, for the reward scripts
     /// that open the tracker of a follow-up task (see [`derive_kill_owners`]).
     kill_owners: HashMap<String, HashMap<String, String>>,
+    /// `script name -> quests it writes the log of` (see [`shared_counts`]).
+    script_quests: HashMap<String, BTreeSet<String>>,
+    /// Whom the prologue sends the player to (see [`quest_people`]).
+    prologue_people: Vec<String>,
     step_count: usize,
     requirement_count: usize,
 }
@@ -100,6 +110,15 @@ fn canonical_source_task_id(id: &str) -> &str {
     // boundary whitespace as packaging noise so both surfaces share the one
     // authoritative lifecycle identity.
     id.trim()
+}
+
+/// Everybody the maps place, for the names in the quest texts.
+fn placements(data_root: &Path) -> Result<impl Iterator<Item = quest_people::Placement>> {
+    let path = data_root.join("monsters/by_map.json");
+    let raw = std::fs::read(&path).with_context(|| format!("read {}", path.display()))?;
+    let maps: HashMap<String, Vec<quest_people::Placement>> =
+        serde_json::from_slice(&raw).with_context(|| format!("parse {}", path.display()))?;
+    Ok(maps.into_values().flatten())
 }
 
 impl TaskObjectiveCatalogue {
@@ -166,9 +185,12 @@ impl TaskObjectiveCatalogue {
         }
         requirement_count += derive_scripted_kill_requirements(&mut tasks, task_ir)?;
         let kill_owners = derive_kill_owners(&tasks, task_ir);
+        let prologue_people = quest_people::complete(&mut tasks, placements(data_root)?);
         Ok(Self {
             tasks,
             kill_owners,
+            script_quests: shared_counts::script_quests(task_ir),
+            prologue_people,
             step_count,
             requirement_count,
         })
@@ -328,7 +350,7 @@ impl TaskObjectiveCatalogue {
     /// Keep the typed lifecycle record aligned with the exact source TaskLog
     /// section selected by the authoritative task step. Presentation belongs
     /// in the snapshot so every client renders the same source-backed text.
-    fn sync_presentations(&self, player: &mut PlayerState) -> bool {
+    pub(crate) fn sync_presentations(&self, player: &mut PlayerState) -> bool {
         // The 层次 parents belong to the task, not the step, so finished
         // records get them too (TaskLog.cpp:175-186 nests both groups).
         let mut changed = false;
@@ -341,6 +363,12 @@ impl TaskObjectiveCatalogue {
             }
         }
         let source_logs = &player.task_state.source_logs;
+        let prologue_named = quest_people::hides_nobody(player, |record| {
+            self.tasks
+                .get(&record.id)
+                .and_then(|task| task.steps.iter().find(|step| step.index == record.step))
+                .is_some_and(|step| !step.npc_names.is_empty() || !step.requirements.is_empty())
+        });
         let pending = player
             .task_state
             .records
@@ -365,7 +393,11 @@ impl TaskObjectiveCatalogue {
                 Some((
                     record.id.clone(),
                     task.task_type.clone(),
-                    step.map(|step| step.npc_names.clone()).unwrap_or_default(),
+                    if !finished && prologue_named && record.id == quest_people::PROLOGUE {
+                        self.prologue_people.clone()
+                    } else {
+                        step.map(|step| step.npc_names.clone()).unwrap_or_default()
+                    },
                     step.map(|step| step.requirement_text.clone())
                         .unwrap_or_default(),
                     step.map(|step| step.description.clone())
@@ -700,6 +732,8 @@ impl TaskObjectiveCatalogue {
             .is_some_and(|task| task.declares(target, from_step))
     }
 
+    /// Binds the declared requirement of `target`. Returns `false` only when no
+    /// step declares it, never because the count stands at `progress` already.
     pub fn register_source_requirement(
         &self,
         player: &mut PlayerState,
@@ -761,7 +795,7 @@ impl TaskObjectiveCatalogue {
                 target,
                 requirement.required,
                 progress,
-            ),
+            )?,
             TaskObjectiveKind::Scripted => register(
                 player,
                 task_id,
@@ -770,9 +804,10 @@ impl TaskObjectiveCatalogue {
                 target,
                 requirement.required,
                 progress,
-            ),
+            )?,
             _ => bail!("source requirement adapter received invalid objective kind"),
-        }
+        };
+        Ok(true)
     }
 }
 
@@ -1497,24 +1532,19 @@ pub fn reconcile_item_progress(player: &mut PlayerState) -> Result<bool> {
     Ok(true)
 }
 
+/// What the task window shows for an item: every stack of the backpack
+/// together, as the scripts count, or else those of the quick bar.
 pub fn inventory_count(player: &PlayerState, item_name: &str) -> u32 {
-    for index in player.inventory.source_ordered_bag_indices() {
-        let item = player.inventory.bag[index]
-            .as_ref()
-            .expect("ordered occupied bag slot");
-        if item.name == item_name && item.quantity > 0 {
-            return u32::from(item.quantity);
-        }
+    let units = |slots: &[Option<ItemSlot>]| -> u32 {
+        (slots.iter().flatten())
+            .filter(|item| item.name == item_name)
+            .map(|item| u32::from(item.quantity))
+            .sum()
+    };
+    match units(&player.inventory.bag) {
+        0 => units(&player.inventory.quick),
+        carried => carried,
     }
-    for index in player.inventory.source_ordered_quick_indices() {
-        let item = player.inventory.quick[index]
-            .as_ref()
-            .expect("ordered occupied quick slot");
-        if item.name == item_name && item.quantity > 0 {
-            return u32::from(item.quantity);
-        }
-    }
-    0
 }
 
 /// Exact TaskLog.cpp requirement resolution: a nonzero same-name task
@@ -1567,16 +1597,20 @@ mod tests {
 
     fn active_player(task: &str) -> PlayerState {
         let mut player = PlayerState::default();
-        crate::task_state::offer(&mut player, task, task, false).unwrap();
+        accept(&mut player, task);
+        player
+    }
+
+    fn accept(player: &mut PlayerState, task: &str) {
+        crate::task_state::offer(player, task, task, false).unwrap();
         let revision = player.task_state.records[task].revision;
         crate::task_state::apply_command(
-            &mut player,
+            player,
             task,
             xlqy3_shared::models::TaskCommandKind::Accept,
             revision,
         )
         .unwrap();
-        player
     }
 
     #[test]
@@ -1761,8 +1795,8 @@ mod tests {
         });
         assert_eq!(
             source_requirement_progress(&player, "药草"),
-            2,
-            "TaskLog.cpp uses the first carried stack, not a sum",
+            11,
+            "every carried stack counts, as in the scripts",
         );
         player.inventory.bag[0] = None;
         assert_eq!(source_requirement_progress(&player, "药草"), 9);
@@ -1838,6 +1872,73 @@ mod tests {
         assert!(record.requirement_text.is_empty());
         assert!(record.description.is_empty());
         assert!(record.reward_text.is_empty());
+    }
+
+    /// The people of a task's step as the task window lists them.
+    fn people_of(catalogue: &TaskObjectiveCatalogue, task: &str, step: i32) -> Vec<String> {
+        catalogue.tasks[task]
+            .steps
+            .iter()
+            .find(|row| row.index == step)
+            .expect("a step")
+            .npc_names
+            .clone()
+    }
+
+    #[test]
+    fn a_step_names_the_people_its_text_only_colours() {
+        // Arrange
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+
+        // Act
+        let catalogue = TaskObjectiveCatalogue::load(&data).unwrap();
+
+        // Assert: neither script lists anybody.
+        assert_eq!(people_of(&catalogue, "仙霞接人", 1), ["苦道人"]);
+        assert_eq!(people_of(&catalogue, "魔海螳螂", 1), ["韩闯"]);
+    }
+
+    #[test]
+    fn the_prologue_names_its_friend_unless_a_quest_would_hide_behind_it() {
+        // Arrange
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let mut catalogue = TaskObjectiveCatalogue::load(&data).unwrap();
+        let nobody = SourceStep { index: 0, ..Default::default() };
+        catalogue.tasks.get_mut("魔海螳螂").unwrap().steps = vec![nobody];
+        let people = |others: &[&str]| {
+            let mut player = active_player("序言");
+            for other in others {
+                accept(&mut player, other);
+                // The scripts of 仙霞接人 begin with step 1.
+                let record = player.task_state.records.get_mut(*other).unwrap();
+                record.step = i32::from(*other == "仙霞接人");
+            }
+
+            // Act
+            catalogue.sync_presentations(&mut player);
+            player.task_state.records["序言"].npc_names.clone()
+        };
+
+        // Assert
+        assert_eq!(people(&[]), ["韩闯"]);
+        assert_eq!(people(&["仙霞接人"]), ["韩闯"], "names 苦道人 itself");
+        assert!(people(&["仙霞接人", "魔海螳螂"]).is_empty(), "one names nobody");
+    }
+
+    #[test]
+    fn the_prologue_is_sent_behind_what_there_is_to_do() {
+        // Arrange
+        let mut player = active_player("序言");
+        accept(&mut player, "弦真之虑");
+        accept(&mut player, "魔海螳螂");
+        let mut records: Vec<_> = player.task_state.records.values().cloned().collect();
+
+        // Act
+        quest_people::prologue_last(&mut records);
+
+        // Assert
+        let order: Vec<&str> = records.iter().map(|record| record.id.as_str()).collect();
+        assert_eq!(order, ["弦真之虑", "魔海螳螂", "序言"]);
     }
 
     #[test]

@@ -23,10 +23,10 @@ pub struct TeamView {
     pub in_team: bool,
     pub is_leader: bool,
     pub members: Vec<PersonRowView>,
-    /// Pending invitation from this leader (empty when none).
-    pub invitation: String,
-    /// Pending application from this player (leader only; empty when none).
-    pub application: String,
+    /// Leaders whose invitations wait for an answer, oldest first.
+    pub invitations: Vec<String>,
+    /// Players who want to join (leader only), oldest first.
+    pub applications: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -38,8 +38,8 @@ pub struct GuildView {
     pub info: Vec<super::StatRowView>,
     pub members: Vec<PersonRowView>,
     pub notices: Vec<String>,
-    /// Pending invitation: guild name (empty when none).
-    pub invitation: String,
+    /// Guilds whose invitations wait for an answer, oldest first.
+    pub invitations: Vec<String>,
     /// Pending applications (applicant names).
     pub applications: Vec<String>,
     /// Last command outcome from the server (permissions are server-side).
@@ -64,15 +64,15 @@ pub struct TradeView {
     pub mine: TradeSideView,
     pub theirs: TradeSideView,
     pub reason: String,
-    /// Pending request from this player (empty when none).
-    pub invitation: String,
+    /// Players who ask for a trade, oldest first.
+    pub invitations: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen(getter_with_clone))]
 pub struct SocialView {
-    /// Pending friend request from this player (empty when none).
-    pub friend_request: String,
+    /// Players who ask to be friends, oldest first.
+    pub friend_requests: Vec<String>,
     pub team: TeamView,
     pub guild: GuildView,
     pub trade: TradeView,

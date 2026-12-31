@@ -23,7 +23,8 @@ pub fn cursor_world_point(window: &Window, cursor: Vec2, (camera, view): (Vec2, 
 /// The cursor a quick-skill cast aims with; empty when the cursor is unknown.
 /// The hovered object is `m_SelObj`: the same `KmObj::PtInObj` frame box the
 /// cursor and world clicks use (`object_selection`), so a hotkey cast at a
-/// monster's body or head aims at it, not only a click on its feet.
+/// monster's body or head aims at it, not only a click on its feet. Loot and
+/// corpses in front of an actor do not hide it from a skill.
 pub fn skill_cursor(
     window: Option<&Window>,
     camera: (Vec2, WorldView),
@@ -38,11 +39,12 @@ pub fn skill_cursor(
     // The pickers work on the 100% source plane: `400 + world - camera`.
     let source = Vec2::new(400.0, 300.0) + point - camera.0;
     let hovered_id =
-        crate::object_selection::hover_target_for_world(world, frames, camera.0, source.x, source.y)
+        crate::object_selection::hover_skill_target_for_world(world, frames, camera.0, source.x, source.y)
             .map(|entity| entity.id.clone());
     let coordinate = |value: f32| value.round().clamp(0.0, f32::from(u16::MAX)) as u16;
     SkillCursor {
         hovered_id,
+        locked_target_id: None,
         point: Some((coordinate(point.x), coordinate(point.y))),
     }
 }
@@ -177,6 +179,28 @@ mod tests {
     }
 
     #[test]
+    fn loot_and_a_corpse_under_the_cursor_do_not_hide_the_monster() {
+        // Arrange: both lie where the monster stands.
+        let window = window_with_cursor(Vec2::new(500.0, 260.0));
+        let (mut world, frames) = tall_monster();
+        for (id, kind) in [("item/1", "item"), ("corpse/1", "corpse")] {
+            world.entities.push(xlqy_core::Entity {
+                id: id.into(),
+                kind: kind.into(),
+                x: 1100,
+                y: 2000,
+                ..Default::default()
+            });
+        }
+
+        // Act
+        let cursor = skill_cursor(Some(&window), (Vec2::new(1000.0, 2000.0), WorldView::default()), (&world, &frames));
+
+        // Assert
+        assert_eq!(cursor.hovered_id.as_deref(), Some("enemy/tall"));
+    }
+
+    #[test]
     fn no_window_cursor_leaves_the_aim_unknown() {
         // Arrange
         let world = xlqy_core::WorldSnapshot::default();
@@ -186,5 +210,32 @@ mod tests {
 
         // Assert
         assert_eq!(cursor, SkillCursor::default());
+    }
+
+    #[test]
+    fn upper_body_hover_matches_world_pointer_hit_box() {
+        // Arrange: cursor is 70 px above the monster's feet (outside the old
+        // 36 px circle, inside the 64x108 PtInObj body box).
+        let window = window_with_cursor(Vec2::new(420.0, 230.0));
+        let mut world = xlqy_core::WorldSnapshot::default();
+        world.entities.push(xlqy_core::Entity {
+            id: "entity/npc/body".into(),
+            kind: "enemy".into(),
+            x: 1020,
+            y: 1000,
+            hp: 10,
+            hp_max: 10,
+            ..Default::default()
+        });
+
+        // Act
+        let cursor = skill_cursor(
+            Some(&window),
+            (Vec2::new(1000.0, 1000.0), WorldView::default()),
+            (&world, &Default::default()),
+        );
+
+        // Assert
+        assert_eq!(cursor.hovered_id.as_deref(), Some("entity/npc/body"));
     }
 }

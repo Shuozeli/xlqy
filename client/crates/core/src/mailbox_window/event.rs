@@ -15,6 +15,8 @@ pub enum MailboxEvent {
     ClaimAll,
     /// 删除已读.
     DeleteRead,
+    /// 兑换礼包码: the 活动大使 asks for the code.
+    GiftCode,
     /// Show this page of the mail list (‹ ›).
     Page(usize),
     /// The session changed: forget the previous character's mailbox.

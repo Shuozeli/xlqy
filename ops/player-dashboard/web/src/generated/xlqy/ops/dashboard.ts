@@ -8,6 +8,7 @@
 
 export { SessionEnd } from './dashboard/session-end.js';
 export { Doing } from './dashboard/doing.js';
+export { FeedbackState } from './dashboard/feedback-state.js';
 export { CharacterInfo } from './dashboard/character-info.js';
 export { LogEntry } from './dashboard/log-entry.js';
 export { Live } from './dashboard/live.js';
@@ -21,4 +22,8 @@ export { ConcurrencyPoint } from './dashboard/concurrency-point.js';
 export { Account } from './dashboard/account.js';
 export { Refusal } from './dashboard/refusal.js';
 export { CollectStatus } from './dashboard/collect-status.js';
+export { FeedbackItem } from './dashboard/feedback-item.js';
+export { FeedbackList } from './dashboard/feedback-list.js';
+export { SetFeedback } from './dashboard/set-feedback.js';
+export { FeedbackStatus } from './dashboard/feedback-status.js';
 export { Report } from './dashboard/report.js';

@@ -1,0 +1,23 @@
+[package]
+name = "xlqy-desktop-shell"
+version = "0.1.0"
+edition = "2021"
+
+# Everything the Electron main process does around the game, for the native
+# desktop client: content directory, play mode, window slots and in-use
+# locks, log file, small settings files and the local game server process.
+# No Bevy, egui or browser types, so `cargo test` covers it without a window.
+[lib]
+name = "xlqy_desktop_shell"
+path = "src/lib.rs"
+
+[dependencies]
+url = "2.5"
+# The system language when neither the launcher nor the player chose one.
+sys-locale = "0.3"
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Console", "Win32_System_SystemInformation", "Win32_System_Threading"] }

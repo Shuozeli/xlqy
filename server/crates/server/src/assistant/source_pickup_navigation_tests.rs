@@ -111,7 +111,7 @@ fn occupied_bag_observation_counts_entries_not_quantity_or_capacity() {
         None,
     ].into();
     // Act
-    let observed = observe_world(&player, &world);
+    let observed = observe_world(&player, &world, None);
     // Assert
     assert_eq!(observed.player.occupied_bag_slots, 2);
 }

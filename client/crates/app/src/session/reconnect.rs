@@ -8,11 +8,17 @@
 //! for as long as the game runs (a server restart included), with a backoff
 //! of 0.5, 1, 2, 4 and 8 s, then every 10 s.
 //!
+//! A server that is restarted for an update says so with the close code
+//! [`RESTART_CLOSE_CODE`]. It is back in a few seconds, so the first
+//! [`RESTART_RETRIES`] attempts then follow each other quickly, and the
+//! player reads that the server is updated instead of a broken connection.
+//!
 //! It does not keep the password: after a password login the server issues
 //! a resume token (`S2cResumeToken`) that lives only in this state, and the
 //! reconnect logs in with it. Only a real refusal (expired or revoked token,
 //! wrong password, outdated client) or a kick returns to the login screen.
 
+use std::hash::{DefaultHasher, Hash, Hasher};
 use std::time::Duration;
 
 use super::{SessionEffect, SessionScreen, SessionState};
@@ -24,15 +30,36 @@ pub fn reconnecting_text() -> String {
     xlqy_core::tr!("连接中断，正在重连…").into()
 }
 
+/// Shown instead after the server said that it is being restarted.
+fn updating_text() -> String {
+    xlqy_core::tr!("服务器更新中，正在重新连接…").into()
+}
+
 /// The status while an attempt runs: a start-up login with a remembered
 /// token shows the normal login progress (nothing was interrupted); only a
 /// real reconnect after the game had been connected shows the reconnect.
 pub(super) fn attempt_text(state: &SessionState) -> String {
     if state.auto_login {
         xlqy_core::tr!("正在登录服务器，请稍等………").into()
+    } else if state.restart_retries > 0 {
+        updating_text()
     } else {
         reconnecting_text()
     }
+}
+
+/// The close code of a server that is restarted (RFC 6455 "Service Restart").
+pub const RESTART_CLOSE_CODE: u16 = 1012;
+/// Quick attempts after a restart was announced: about half a minute.
+pub(super) const RESTART_RETRIES: u8 = 40;
+
+/// Half a second to a second, another time for every player and attempt: they
+/// all lost the server at the same moment and must not all come back at one.
+fn restart_delay(state: &SessionState) -> Duration {
+    let mut hasher = DefaultHasher::new();
+    let token = state.resume_token.as_ref().map(|token| &token.0);
+    (token, &state.account, state.restart_retries).hash(&mut hasher);
+    RECONNECT_FIRST_DELAY + Duration::from_millis(hasher.finish() % 500)
 }
 
 /// First wait before reconnecting; each failed attempt doubles it.
@@ -85,10 +112,19 @@ pub(super) fn interrupt(state: &mut SessionState) -> Vec<SessionEffect> {
     if state.screen == SessionScreen::Game {
         state.in_world = true;
     }
-    let delay = reconnect_delay(state.reconnect_attempts);
-    state.reconnect_attempts = state.reconnect_attempts.saturating_add(1);
     state.screen = SessionScreen::Connecting;
     state.status = attempt_text(state);
+    let delay = if state.restart_retries > 0 {
+        let delay = restart_delay(state);
+        state.restart_retries -= 1;
+        // The usual waits start when these attempts are used up.
+        state.reconnect_attempts = 1;
+        delay
+    } else {
+        let delay = reconnect_delay(state.reconnect_attempts);
+        state.reconnect_attempts = state.reconnect_attempts.saturating_add(1);
+        delay
+    };
     vec![SessionEffect::ScheduleReconnect(delay)]
 }
 

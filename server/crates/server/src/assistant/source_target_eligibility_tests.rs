@@ -66,7 +66,7 @@ fn raw_escape_checkboxes_reject_exact_classes_even_with_master_off() {
     };
 
     // Act
-    let observed = observe_world(&player, &world);
+    let observed = observe_world(&player, &world, None);
 
     // Assert
     let eligible: Vec<_> = observed
@@ -95,7 +95,7 @@ fn current_source_action_controls_attack_acquisition() {
     let player = player_at(96, 48);
 
     // Act
-    let observed = observe_world(&player, &world);
+    let observed = observe_world(&player, &world, None);
 
     // Assert
     assert_eq!(observed.targets.len(), 1);
@@ -113,7 +113,7 @@ fn source_dead_state_blocks_attack_even_with_positive_life() {
     let player = player_at(96, 48);
 
     // Act
-    let observed = observe_world(&player, &world);
+    let observed = observe_world(&player, &world, None);
 
     // Assert
     assert_eq!(observed.targets.len(), 1);
@@ -143,7 +143,7 @@ fn source_dead_skinnable_corpse_with_positive_hp_remains_skin_target() {
     });
 
     // Act
-    let observed = observe_world(&player, &world);
+    let observed = observe_world(&player, &world, None);
     let supports_skin = observed
         .targets
         .first()
@@ -204,7 +204,7 @@ fn retained_source_dead_enemy_with_positive_hp_records_kill_and_stops_attacking(
     let npc = &mut world.maps.get_mut("test").unwrap().npcs[0];
     npc.state = EntityState::Dead;
     assert!(npc.hp > 0);
-    let observed = observe_world(&player_at(96, 48), &world);
+    let observed = observe_world(&player_at(96, 48), &world, None);
     let dead = &observed.targets[0];
     let mut runtime = running(config(vec![activity(ActivityKind::Combat)]));
     runtime.target = Some(TargetLease {
@@ -435,7 +435,7 @@ fn obstacle_rejection_is_applied_to_normal_world_observation() {
     let player = player_at(32, 48);
 
     // Act
-    let observed = observe_world(&player, &world);
+    let observed = observe_world(&player, &world, None);
 
     // Assert
     assert_eq!(observed.targets.len(), 1);

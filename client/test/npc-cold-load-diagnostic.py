@@ -13,6 +13,7 @@ import time
 import uuid
 from pathlib import Path
 
+import assistant_motion_tools as MOTION
 from gameplay_browser import GameBrowser
 
 
@@ -80,8 +81,7 @@ def main() -> None:
     args = parser.parse_args()
     assert not args.work_dir.exists(), "preserve task-specific Pwright state"
     assert bool(args.existing_account) == bool(args.expected_character)
-    backend = sidecar("assistant-live-occupancy-pwright.py")
-    backend.validate_isolated_backend(
+    MOTION.validate_isolated_backend(
         args.url, args.backend_url, args.expected_route, args.server_pid,
         args.server_binary.resolve(), args.expected_server_sha256,
         args.storage_namespace,

@@ -102,7 +102,7 @@ mod tests {
     #[test]
     fn uninstall_dialogs_are_english_for_english_players() {
         // Arrange
-        let confirm = "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除，存档会保留。";
+        let confirm = "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除。";
 
         // Act
         let text = t("en", confirm);

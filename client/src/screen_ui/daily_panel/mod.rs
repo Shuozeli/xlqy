@@ -85,6 +85,7 @@ fn draw_inside(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &DailyPanel
             subtitle: (&subtitle, tone),
             close_id: "daily-panel.close",
             close: event(DailyEvent::Close),
+            guide: Some(xlqy_core::guide_links::topic_of_daily(view.tab)),
         },
     );
     tabs(ui, frame, view);

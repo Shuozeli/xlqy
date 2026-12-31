@@ -139,7 +139,6 @@ def configure(browser: GameBrowser) -> dict[str, object]:
         ("draft_auto_mount", "assistant.auto-mount.master"),
         ("draft_auto_open_package", "assistant.auto-open-package.master"),
         ("draft_auto_repair", "assistant.auto-repair.master"),
-        ("draft_auto_identify", "assistant.auto-identify.master"),
     ):
         if browser.ev(C + "." + field):
             browser.click(control)

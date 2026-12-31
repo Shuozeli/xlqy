@@ -49,6 +49,8 @@ pub(crate) struct Context<'a> {
     pub(crate) catalogue: &'a DailyCatalogue,
     pub(crate) items: &'a ItemCatalogue,
     pub(crate) goals: Option<&'a crate::goals::GoalRules>,
+    /// The goals of the day and week.
+    pub(crate) display: Option<&'a super::activity::Display>,
     pub(crate) today: i32,
 }
 
@@ -82,7 +84,13 @@ fn pick_kills<'a>(
     );
     let one_map = pool.iter().all(|kill| kill.map == pool[0].map);
     if pool.len() < count || (one_map && level > *HIGH_LEVEL_KILLS.end()) {
-        pool = within(*HIGH_LEVEL_KILLS.start(), *HIGH_LEVEL_KILLS.end());
+        pool = if level < *HIGH_LEVEL_KILLS.start() {
+            // 3.0 raises whole maps to level 60, so a character on the way up
+            // may find nothing near: then easier targets, never harder ones.
+            within(0, level.saturating_add(KILL_LEVELS_ABOVE))
+        } else {
+            within(*HIGH_LEVEL_KILLS.start(), *HIGH_LEVEL_KILLS.end())
+        };
     }
     // Different maps first; a beginner has only one.
     let mut picked: Vec<&KillTarget> = Vec::new();
@@ -181,10 +189,7 @@ pub(crate) fn roll(
         let _ = crate::task_state::next_revision(player);
     }
     let tasks = draw(player, catalogue, rng);
-    let daily = &mut player.afk.daily;
-    daily.day = today;
-    daily.tasks = tasks;
-    daily.revision = daily.revision.wrapping_add(1);
+    player.afk.daily.start_day(today, tasks);
 }
 
 pub(crate) fn title(task: &DailyTask) -> String {
@@ -223,7 +228,7 @@ pub(crate) fn can_choose(player: &PlayerState, today: i32) -> bool {
 }
 
 /// Commit `next` after an accepted command.
-fn commit(player: &mut PlayerState, mut next: PlayerState) {
+pub(super) fn commit(player: &mut PlayerState, mut next: PlayerState) {
     next.afk.daily.revision = next.afk.daily.revision.wrapping_add(1);
     *player = next;
 }
@@ -292,7 +297,7 @@ fn usable(item: &ItemSlot, name: &str, today: i32) -> bool {
 }
 
 /// Take `count` of `name` from the bag, worst quality first. All or nothing.
-fn take_materials(
+pub(super) fn take_materials(
     player: &mut PlayerState,
     name: &str,
     count: u16,
@@ -428,7 +433,7 @@ fn failed(error: anyhow::Error) -> String {
 }
 
 /// Item task objectives follow the bag after materials left it.
-fn reconcile(next: &mut PlayerState) -> Result<(), String> {
+pub(super) fn reconcile(next: &mut PlayerState) -> Result<(), String> {
     crate::task_objectives::reconcile_item_progress(next).map(|_| ()).map_err(failed)
 }
 
@@ -459,7 +464,7 @@ pub(crate) fn deliver(
     Ok(done.message)
 }
 
-fn bag_full() -> String {
+pub(super) fn bag_full() -> String {
     xlqy3_shared::tr!("背包放不下，整理后再来领。奖励会一直留着。").into()
 }
 
@@ -634,6 +639,8 @@ pub(crate) fn view(player: &PlayerState, catalogue: &DailyCatalogue, today: i32)
             .purchase
             .per_day
             .saturating_sub(purchases_used(player, today)),
+        finished_days: daily.finished_days(),
+        trade_days: 0,
         purchases: purchases(catalogue, today)
             .into_iter()
             .filter_map(|material| {

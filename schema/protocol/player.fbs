@@ -15,7 +15,7 @@ table ItemSlot {
   kind:     ItemKind = ItemHat;  // 物品大类 (enum; faithful to original ITEM_*)
   wear:     int32;     // current durability
   wear_max: int32;     // maximum durability
-  identified: bool = true; // m_CheckUp; required for wear loss
+  identified: bool = true (deprecated); // nothing is unidentified since 2026-12-26; older clients read true
   expires_at_day: int32; // 0=never; local calendar day since 1970-01-01
   item_class: int32;     // m_Class merge key
   quality: int32;        // m_Quality merge key
@@ -42,6 +42,11 @@ table ItemSlot {
   pet_spring_expires_day: int32;
   pet_spring_heal: int32;          // flat life per heal
   pet_spring_interval_secs: uint16; // seconds between heals
+  // Appended XLQY 3.0 stall & trade display metadata (carried live across stalls/trade).
+  v3_innate_affixes: [string];
+  v3_enchant_label: string;
+  v3_enchant_remaining_secs: uint64;
+  v3_pet_spring_remaining_secs: uint64;
 }
 
 // ── Inventory ─────────────────────────────────────────────────────────────────

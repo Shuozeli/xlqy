@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use super::held_pose_stays;
+use super::actor::held_pose_stays;
 
 #[test]
 fn a_held_pose_goes_when_its_monster_is_out_of_view() {

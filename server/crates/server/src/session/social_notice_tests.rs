@@ -71,6 +71,7 @@ fn chat_lines(messages: impl IntoIterator<Item = S2cMsg>) -> Vec<(u8, String, St
                 text,
                 ..
             } => Some((channel, from, text)),
+            S2cMsg::SystemLine { text, .. } => Some((chat_channel::SYSTEM, String::new(), text)),
             _ => None,
         })
         .collect()
@@ -184,7 +185,12 @@ async fn creating_a_team_while_in_one_reads_already_in_team() {
     let mut follower = member("队员乙");
 
     // Act
-    let messages = send(&mut follower, &world, control(TeamControlKind::Create, "", 0)).await;
+    let messages = send(
+        &mut follower,
+        &world,
+        control(TeamControlKind::Create, "", 0),
+    )
+    .await;
 
     // Assert
     assert_eq!(chat_lines(messages), vec![system_line("你已经组队了")]);
@@ -214,7 +220,10 @@ async fn transferring_leadership_tells_the_team_and_a_non_leader_is_refused() {
     // Assert
     assert_eq!(chat_lines(refused), vec![system_line("你不是队长")]);
     for receiver in &mut receivers {
-        assert_eq!(drain(receiver), vec![team_line("队长甲把队长移交给了队员乙")]);
+        assert_eq!(
+            drain(receiver),
+            vec![team_line("队长甲把队长移交给了队员乙")]
+        );
     }
 }
 
@@ -280,8 +289,14 @@ async fn an_accepted_application_tells_the_whole_team_the_member_joined() {
     .await;
 
     // Assert
-    assert_eq!(drain(&mut receivers[0]), vec![team_line("路人丙加入了队伍")]);
-    assert_eq!(drain(&mut applicant_rx), vec![team_line("路人丙加入了队伍")]);
+    assert_eq!(
+        drain(&mut receivers[0]),
+        vec![team_line("路人丙加入了队伍")]
+    );
+    assert_eq!(
+        drain(&mut applicant_rx),
+        vec![team_line("路人丙加入了队伍")]
+    );
 }
 
 #[tokio::test]
@@ -312,7 +327,11 @@ async fn a_leader_accepting_an_application_while_full_reads_the_source_refusal()
 async fn guild_world(
     master: &str,
     members: &[&str],
-) -> (SharedWorld, PlayerState, Vec<(PlayerState, Receiver<S2cMsg>)>) {
+) -> (
+    SharedWorld,
+    PlayerState,
+    Vec<(PlayerState, Receiver<S2cMsg>)>,
+) {
     let mut world = empty_world();
     let mut founder = member(master);
     world.guilds.create("青云帮", &mut founder).expect("guild");
@@ -386,7 +405,10 @@ async fn refusing_a_guild_invitation_tells_the_inviter_on_the_same_map() {
     .await;
 
     // Assert
-    assert_eq!(drain(&mut inviter_rx), vec![system_line("对方拒绝加入你的帮派")]);
+    assert_eq!(
+        drain(&mut inviter_rx),
+        vec![system_line("对方拒绝加入你的帮派")]
+    );
 }
 
 #[tokio::test]
@@ -411,14 +433,16 @@ async fn refusing_a_friend_request_tells_the_requester() {
         &mut 0,
         &mut acceptor,
         &world,
-        "",
         &mut response,
     )
     .await
     .expect("friend decision");
 
     // Assert
-    assert_eq!(drain(&mut requester_rx), vec![system_line("对方拒绝加你为好友")]);
+    assert_eq!(
+        drain(&mut requester_rx),
+        vec![system_line("对方拒绝加你为好友")]
+    );
 }
 
 #[tokio::test]
@@ -443,7 +467,6 @@ async fn deleting_a_friend_logs_the_line_on_both_sides() {
         &mut 0,
         &mut actor,
         &world,
-        "",
         &mut response,
     )
     .await
@@ -454,5 +477,8 @@ async fn deleting_a_friend_logs_the_line_on_both_sides() {
         chat_lines(decode_frames(&response)),
         vec![system_line("好友乙已不是你的好友")]
     );
-    assert_eq!(drain(&mut other_rx), vec![system_line("好友甲已不是你的好友")]);
+    assert_eq!(
+        drain(&mut other_rx),
+        vec![system_line("好友甲已不是你的好友")]
+    );
 }

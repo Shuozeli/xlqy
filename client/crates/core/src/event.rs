@@ -13,6 +13,9 @@ pub use crate::stat::Stat;
 
 mod trade_intent;
 pub use trade_intent::{CraftList, TradeAct, TradeIntent};
+
+mod social;
+pub use social::{FriendTab, SocialAct, TeamAct};
 /// 任务窗底部按钮
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TaskAct {
@@ -20,185 +23,14 @@ pub enum TaskAct {
     Query,
     Hint,
 }
-/// 周围玩家「交互快捷菜单」动作 (PopMenu.cpp: 组队/交易/好友/私聊)
-#[derive(Clone, Copy, Debug)]
-pub enum SocialAct {
-    Team,
-    Trade,
-    Friend,
-    Follow,
-    Profile,
-    Whisper,
-    Attributes,
-    Equipment,
-    Guild,
-    Stall,
-}
 
 pub use crate::chat_player_menu::ChatPlayerAction;
 pub use crate::player_menu::{PlayerMenu, PlayerMenuAction};
-/// 原版 `Team.cpp` 的八个组队窗按钮。
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum TeamAct {
-    New,
-    Kick,
-    Transfer,
-    Leave,
-    Invite,
-    InspectAttributes,
-    Locate,
-    InspectEquipment,
-}
-impl TeamAct {
-    pub fn verb(self) -> &'static str {
-        match self {
-            TeamAct::New => "newteam",
-            TeamAct::Kick => "kick",
-            TeamAct::Transfer => "transferleader",
-            TeamAct::Leave => "leaveteam",
-            TeamAct::Invite => "teaminvite",
-            TeamAct::InspectAttributes => "teaminspectattributes",
-            TeamAct::Locate => "teamlocate",
-            TeamAct::InspectEquipment => "teaminspectequipment",
-        }
-    }
-    /// whether the action targets the selected member (else global)
-    pub fn needs_target(self) -> bool {
-        matches!(
-            self,
-            TeamAct::Kick
-                | TeamAct::Transfer
-                | TeamAct::InspectAttributes
-                | TeamAct::Locate
-                | TeamAct::InspectEquipment
-        )
-    }
-    pub fn targets_nearby(self) -> bool {
-        self == TeamAct::Invite
-    }
-    pub fn label(self) -> &'static str {
-        match self {
-            TeamAct::New => crate::tr!("新建队伍"),
-            TeamAct::Kick => crate::tr!("踢出队伍"),
-            TeamAct::Transfer => crate::tr!("移交队长"),
-            TeamAct::Leave => crate::tr!("离开队伍"),
-            TeamAct::Invite => crate::tr!("邀请加入"),
-            TeamAct::InspectAttributes => crate::tr!("查看属性"),
-            TeamAct::Locate => crate::tr!("查看座标"),
-            TeamAct::InspectEquipment => crate::tr!("查看装备"),
-        }
-    }
-}
 
 pub use crate::team_modes::{TeamExpMode, TeamItemMode};
-/// 好友窗 3 个 tab (Friend.cpp m_ListIndex): 好友/仇人/屏蔽
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum FriendTab {
-    Friends,
-    Enemies,
-    Blocked,
-}
-impl FriendTab {
-    pub fn from_idx(i: u8) -> FriendTab {
-        match i {
-            1 => FriendTab::Enemies,
-            2 => FriendTab::Blocked,
-            _ => FriendTab::Friends,
-        }
-    }
-    pub fn idx(self) -> u8 {
-        match self {
-            FriendTab::Friends => 0,
-            FriendTab::Enemies => 1,
-            FriendTab::Blocked => 2,
-        }
-    }
-    pub fn label(self) -> &'static str {
-        match self {
-            FriendTab::Friends => "好友",
-            FriendTab::Enemies => crate::tr!("仇人"),
-            FriendTab::Blocked => crate::tr!("屏蔽"),
-        }
-    }
-    /// server verb to ADD to this list (添加 输入框确认后)
-    pub fn add_verb(self) -> &'static str {
-        match self {
-            FriendTab::Friends => "friendadd",
-            FriendTab::Enemies => "enemyadd",
-            FriendTab::Blocked => "blockadd",
-        }
-    }
-    /// server verb to DELETE the selected entry
-    pub fn del_verb(self) -> &'static str {
-        match self {
-            FriendTab::Friends => "frienddel",
-            FriendTab::Enemies => "enemydel",
-            FriendTab::Blocked => "blockdel",
-        }
-    }
-    /// 好友 tab 的删除要经确认框; 仇人/屏蔽 直接删
-    pub fn del_confirms(self) -> bool {
-        matches!(self, FriendTab::Friends)
-    }
-}
-
-impl SocialAct {
-    /// The verb about the selected player; `None` for 私聊, which the client
-    /// does by itself.
-    pub fn verb(self) -> Option<&'static str> {
-        Some(match self {
-            SocialAct::Team => "teaminvite",
-            SocialAct::Trade => "tradereq",
-            SocialAct::Friend => "friendadd",
-            SocialAct::Follow => "follownearby",
-            SocialAct::Profile => "nearbyprofile",
-            SocialAct::Whisper => return None,
-            SocialAct::Attributes => "nearbyattributes",
-            SocialAct::Equipment => "nearbyequipment",
-            SocialAct::Guild => "nearbyguild",
-            SocialAct::Stall => "vendingview",
-        })
-    }
-    pub fn label(self) -> &'static str {
-        match self {
-            SocialAct::Team => "组队",
-            SocialAct::Trade => "交易",
-            SocialAct::Friend => "好友",
-            SocialAct::Follow => "跟随",
-            SocialAct::Profile => "资料",
-            SocialAct::Whisper => "私聊",
-            SocialAct::Attributes => "属性",
-            SocialAct::Equipment => "装备",
-            SocialAct::Guild => "帮派",
-            SocialAct::Stall => "摆摊",
-        }
-    }
-}
 /// 聊天频道
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ChatChannel {
-    World,
-    Map,
-    #[default]
-    Near,
-    Team,
-    Guild,
-    Private,
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub enum ChatFocus {
-    #[default]
-    None,
-    Draft,
-    Target,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ChatHistoryKind {
-    Target,
-    Draft,
-}
+mod chat;
+pub use chat::{ChatChannel, ChatFocus, ChatHistoryKind};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum GuildAct {
@@ -210,29 +42,6 @@ pub enum GuildAct {
     Leave,
     TransferMaster,
     Donate,
-}
-impl ChatChannel {
-    pub fn name(self) -> &'static str {
-        match self {
-            ChatChannel::World => "世界",
-            ChatChannel::Map => "本图",
-            ChatChannel::Near => "附近",
-            ChatChannel::Team => "组队",
-            ChatChannel::Guild => "帮派",
-            ChatChannel::Private => "私聊",
-        }
-    }
-
-    pub const fn source_id(self) -> u8 {
-        match self {
-            ChatChannel::World => crate::chat_channel::WORLD,
-            ChatChannel::Map => crate::chat_channel::MAP,
-            ChatChannel::Near => crate::chat_channel::NEAR,
-            ChatChannel::Team => crate::chat_channel::TEAM,
-            ChatChannel::Guild => crate::chat_channel::GUILD,
-            ChatChannel::Private => crate::chat_channel::PRIVATE,
-        }
-    }
 }
 
 /// The COMPLETE UI event vocabulary — every semantic interaction a component can
@@ -268,6 +77,8 @@ pub enum UiEvent {
     PlayerLog(crate::player_log::PlayerLogEvent),
     // ── window state machines (点击 HUD 键 / 快捷键 / 窗口 ✕) ──
     ToggleWindow(WindowId),
+    /// The one button for both windows: open what is closed, or close both.
+    ToggleCharacterAndSkill,
     OpenWindow(WindowId),
     CloseWindow(WindowId),
 
@@ -334,6 +145,9 @@ pub enum UiEvent {
         x: i32,
         y: i32,
     },
+
+    /// A linked name, map or cell of a quest text (`wayfinding`).
+    GoTo(crate::wayfinding::LinkTarget),
 
     // ── original Shop.cpp ──
     /// HUD 藏珍阁按钮：请求服务端运行原版九分类商店脚本。
@@ -405,7 +219,7 @@ pub enum UiEvent {
     SelectFriend(usize),  // 点击好友行 (本地选中; 离线 → inline 好感)
     FriendInspect(usize), // 原版行点击: 选中并请求在线好友资料
     FriendScroll(usize),  // 原版 KmUiListBox::SetLineIndex，以行为单位
-    OpenUserData,         // 看好友(在线) → 弹用户资料窗 (renderer 在在线时发)
+    SeePlayer(crate::player_sheet::SheetPage, String), // 看某人的资料/属性/座标/装备
     FriendTab(FriendTab), // 切 好友/仇人/屏蔽
     FriendAdd,            // 「添加」→ 弹输入框 modal
     FriendDelete,         // 「删除」→ 好友tab弹确认modal, 其它直接删
@@ -492,6 +306,39 @@ pub enum UiEvent {
     ChatChannelMenu,
     ChatChannelFilter(u8),
     ChatChannelSwitch(u8), // Channel.cpp:49-60 menu m_Switch: silent toggle
+    /// Chat window: open a tab.
+    ChatTab(crate::chat_window::ChatTab),
+    /// Chat window: open the private lines with one person, or with everybody.
+    ChatPartner(Option<String>),
+    ChatLootInOverview,
+    ChatPhraseMenu,
+    ChatNextTextSize,
+    /// Chat window: the people around in place of the open tab.
+    ChatPeople,
+    ChatSearch(String),
+    /// Chat window: the one kind of line the 系统 tab shows.
+    ChatOnlyKind(Option<crate::world::SystemLineKind>),
+    /// Chat popup: it was moved or got another size.
+    ChatPopupPlace(crate::chat_window::PopupPlace),
+    /// 【系】 box: its rows; whether one kind of line shows.
+    SystemBoxRows(u8),
+    SystemBoxKind(crate::world::SystemLineKind),
+    /// 【系】 box: 「精简」, without experience and money.
+    SystemBoxShort,
+    SystemBoxMenu,
+    /// 【系】 box: empty it; the log keeps every line.
+    SystemBoxClear,
+    /// Chat window: walk to a place named in a line.
+    ChatPlace(crate::v3_ui::UiChatCoord),
+    /// Chat window: put my own place into the line I am writing.
+    ChatInsertMyPlace,
+    /// Chat window: put a ready phrase into the line I am writing.
+    ChatInsertText(String),
+    /// Speak to somebody: "@name" in the line I am writing.
+    ChatMention(String),
+    /// Name something of mine in the line being written, for others to look
+    /// at. `place` is "bag:<n>", "equip:<n>" or "piece:<item_uid>".
+    ChatShow { place: String, name: String },
     ChatFocus(ChatFocus),
     ChatTargetChanged(String),
     ChatPlayerMenuOpened {
@@ -562,6 +409,7 @@ pub enum UiEvent {
     ToggleSystemOption(SystemOption),
     SetScreenMode(ScreenMode),
     SetLocale(crate::i18n::Locale),
+    OpenGuide(crate::guide_links::GuideTopic), // 教程: a page of the website's guide
     SystemSettings(crate::system_settings::SystemSettingsEvent),
 
     // ── source Status.cpp fly-out menus / panels ──
@@ -577,11 +425,13 @@ pub enum UiEvent {
     ActivityShortcut(crate::activity_shortcuts::ActivityShortcut),
     ActivityHub(crate::activity_hub::ActivityHubEvent), // 活动中心 and daily tracker
     Mailbox(crate::mailbox_window::MailboxEvent), // 邮箱 window intents + status frames
+    Feedback(crate::feedback::FeedbackEvent), // 问题反馈 window intents + the answer
+    V3Action(crate::v3_ui::V3ActionRequest), // XLQY 3.0 live gameplay actions (`C2sV3Action`)
     DailyPanel(crate::daily_panel::DailyEvent),   // 每日日常 panel intents
 
     // ── world actions from the HUD ──
     Autoplay, // 全局助手启停意图；由运行时根据服务端状态决定 Start/Stop。
-    Mount,    // 上/下马
+    Mount,    // 上/下坐骑
     Rest,     // 打坐
     Revive,   // 复活
     Interact, // 拾取/交互
@@ -597,10 +447,7 @@ pub enum ServerAction {
     AssistantBasic(crate::assistant::basic::Edit),
     AssistantLearning(crate::assistant::basic::LearningDiscipline),
     AssistantExchange(crate::assistant::basic::ExchangeCommand),
-    AssistantActivityEnabled {
-        kind: u8,
-        enabled: bool,
-    },
+    AssistantActivityEnabled { kind: u8, enabled: bool },
     AssistantMedicine(crate::assistant::medicine::Edit),
     AssistantProtection(crate::assistant::protection::Edit),
     AssistantSkill(crate::assistant::AssistantSkillEdit),
@@ -611,9 +458,14 @@ pub enum ServerAction {
     Afk(crate::afk::AfkRequest),
     /// In-game language switch (`C2sSetLocale`).
     SetLocale(crate::i18n::Locale),
+    /// 教程: the shell opens the page in the system's browser; the server hears
+    /// nothing of it.
+    OpenGuide(crate::guide_links::GuideTopic),
     /// 福利 / 活动大使 request (`C2sWelfareRequest`).
     Welfare(crate::welfare::WelfareAction),
     Mailbox(crate::mailbox::MailboxAction), // 邮箱 request (`C2sMailboxRequest`)
+    Feedback(crate::feedback::FeedbackRequest), // 问题反馈 (`C2sFeedback`)
+    V3(crate::v3_ui::V3ActionRequest), // XLQY 3.0 live gameplay action (`C2sV3Action`)
     Act {
         verb: String,
         arg: String,
@@ -624,6 +476,8 @@ pub enum ServerAction {
         channel: u8,
         text: String,
         to: String,
+        /// The place of what the line shows; empty for none.
+        show: String,
     },
     /// Exact source Combined operation. Quantity is explicit because the
     /// medicine/cooking families accept a 1..=99 batch count.
@@ -701,13 +555,15 @@ pub enum ServerAction {
         x: i32,
         y: i32,
     },
+    /// Client-local walk to a linked place of a quest text, over several maps
+    /// when it must. The server validates each movement as usual.
+    GoTo(crate::wayfinding::LinkTarget),
     ToggleMount,
     Sit,
     AppearanceAction(u8),
     SetPkMode(u8),
     Quit,
     ReturnToLogin,
-    TrustManage,
     EquipmentUpgrade(crate::equipment_upgrade::EquipmentUpgradeRequest),
     EquipmentRefine(crate::equipment_refine::EquipmentRefineRequest),
     EquipmentInlay(crate::equipment_inlay::EquipmentInlayRequest),

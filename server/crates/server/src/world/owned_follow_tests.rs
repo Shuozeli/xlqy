@@ -1,6 +1,7 @@
 //! Close follow: an idle owned pet or summon stays beside its owner.
 use super::{follow_slot, FollowOwner, FOLLOW_SETTLE_X, FOLLOW_SETTLE_Y};
 use crate::passability::PassabilityMap;
+use crate::world::npc_navigation::RouteWish;
 use crate::world::{MapInstance, OwnedSummonAttack};
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
@@ -451,4 +452,24 @@ fn quiet_maps_without_players_do_no_follow_work() {
         .collect();
     assert_eq!(before, after);
     assert!(world.maps["test"].owned_follow.is_empty());
+}
+
+#[test]
+fn a_fight_that_replaces_an_order_ends_the_wait_for_its_route() {
+    // Arrange: told to go somewhere; no worker has answered yet.
+    let (mut map, terrain) = settled_map(4);
+    map.order_waits_for_route(PET);
+    frame(&mut map, owner_at(1_000, 1_000, 4), &terrain);
+    assert!(map.owned_follow[PET].parked);
+
+    // Act: it sets out for a monster instead, and the owner stands still.
+    let chase = RouteWish::start(pet(&map), (1_300, 1_000)).unwrap();
+    map.want_routes(vec![chase], &terrain);
+    for _ in 0..100 {
+        frame(&mut map, owner_at(1_000, 1_000, 4), &terrain);
+    }
+
+    // Assert: well before the order's 10 s are over it is back.
+    let slot = follow_slot(MAP, 1_000, 1_000, 6, false, &terrain).unwrap();
+    assert_eq!((pet(&map).x, pet(&map).y), slot);
 }

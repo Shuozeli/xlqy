@@ -47,7 +47,7 @@ async fn configured_port() -> (NormalCommands, CombatPreparation) {
         .unwrap()
         .update_config(Config::try_from(&stored).unwrap())
         .unwrap();
-    let observation = crate::assistant::observe_world(&port.player, &world);
+    let observation = crate::assistant::observe_world(&port.player, &world, None);
     assert_eq!(observation.targets.len(), 1);
     let now = world.simulation_clock.unix_time_ms();
     let intents = world
@@ -107,10 +107,12 @@ async fn assistant_combat_bridge_preserves_normal_dismount_rejection_and_pursues
             ..
         }]
     ));
-    assert!(messages(&port.response)
-        .iter()
-        .any(|message| matches!(message,
-        S2cMsg::Chat { text, .. } if text == "上下坐骑过于频繁")));
+    assert!(
+        messages(&port.response)
+            .iter()
+            .any(|message| matches!(message,
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "上下坐骑过于频繁"))
+    );
 }
 
 #[tokio::test]
@@ -307,7 +309,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
         replies
             .iter()
             .filter(|message| matches!(message,
-                S2cMsg::Chat { text, .. } if text == "上下坐骑过于频繁"))
+                S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "上下坐骑过于频繁"))
             .count(),
         2,
         "AutoSkill and AutoAttack each attempt GetDownMount"

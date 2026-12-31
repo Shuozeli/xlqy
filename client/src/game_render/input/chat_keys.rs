@@ -12,7 +12,7 @@ pub(super) fn history_recall(
     focus: ui::ChatFocus,
 ) -> Option<ui::UiEvent> {
     let kind = match focus {
-        ui::ChatFocus::Draft => ui::ChatHistoryKind::Draft,
+        ui::ChatFocus::Draft | ui::ChatFocus::Popup => ui::ChatHistoryKind::Draft,
         ui::ChatFocus::Target => ui::ChatHistoryKind::Target,
         ui::ChatFocus::None => return None,
     };

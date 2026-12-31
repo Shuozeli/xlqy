@@ -27,7 +27,6 @@ async fn claim(world: &SharedWorld, account: &str, character: &str) -> SessionTa
                 screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                 dialogue_selection: 0,
                 takeover: takeover.clone(),
-                checkpoint: Default::default(),
                 locale: Default::default(),
             },
         },
@@ -250,7 +249,10 @@ async fn legacy_client_login_takes_over_a_live_session() {
 
     // Assert
     assert!(
-        !matches!(step.expect("login step"), crate::session::LoginStep::Refused(_)),
+        !matches!(
+            step.expect("login step"),
+            crate::session::LoginStep::Refused(_)
+        ),
         "a 0.3.0-style login replaces the live session"
     );
 }
@@ -339,23 +341,4 @@ async fn reconnect_guard_expires_after_the_legacy_retry_sequence() {
 
     // Assert
     assert!(!guarded, "a deliberate later login works again");
-}
-
-#[tokio::test]
-async fn forced_release_leaves_a_character_whose_disconnect_save_is_being_written() {
-    // Arrange: the session already started its disconnect write.
-    let world = shared_world();
-    let _takeover = claim(&world, "owner", "存档中").await;
-    world
-        .lease()
-        .await
-        .disconnect_saves_in_flight
-        .insert("存档中".into());
-
-    // Act
-    release_without_save(&world, "owner").await;
-
-    // Assert: its own release task unregisters it once the write ends.
-    let world = world.lease().await;
-    assert_eq!(world.owners.linked["存档中"].token, "存档中-token");
 }

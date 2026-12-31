@@ -5,7 +5,9 @@
 //! endpoint.  Query parameters are useful for review environments and override
 //! the corresponding `<meta>` values without enabling the debug clock.
 
+pub(crate) mod art_set;
 pub(crate) mod asset_urls;
+pub(crate) mod memo;
 pub(crate) mod frame_image_loader;
 pub(crate) mod owned_reader;
 pub(crate) mod page_flags;
@@ -13,7 +15,7 @@ pub(crate) mod platform;
 pub(crate) mod play_mode;
 pub(crate) mod world_compositing;
 mod resource_urls;
-pub use resource_urls::{asset_url, static_image_url};
+pub use resource_urls::{asset_url, is_v3_static_item_icon, static_image_url};
 
 #[cfg(any(target_arch = "wasm32", test))]
 #[derive(Clone, Debug, Eq, PartialEq)]

@@ -126,9 +126,8 @@ fn choosing_trade_takes_the_row_the_player_has_now() {
 
     // Assert
     let row = PlayerMenuSource::World {
-        nearby_index: Some(0),
-        friend: false,
-    };
+                nearby_index: Some(0),
+            };
     assert!(matches!(
         events.as_slice(),
         [ui::UiEvent::PlayerMenuOpened(menu), ui::UiEvent::PlayerMenuAction(_)]
@@ -192,24 +191,20 @@ fn a_stall_and_a_hidden_or_dead_player_open_no_menu() {
     }
 }
 
+/// The card says why there is nothing to see, so it opens for a stranger too.
 #[test]
-fn only_a_friends_profile_opens_a_window() {
-    for (friend, window) in [(true, "social"), (false, "")] {
-        // Arrange
-        let mut world = world();
-        if friend {
-            world.friends = vec![ui::FriendRow {
-                name: "路人乙".into(),
-                ..Default::default()
-            }];
-        }
-        let model = opened(&world, "路人乙");
+fn every_page_of_a_player_opens_the_window_that_shows_it() {
+    // Arrange
+    let world = world();
+    let model = opened(&world, "路人乙");
 
-        // Act
-        let section = project(&world, &model);
+    // Act
+    let section = project(&world, &model);
 
-        // Assert
-        assert_eq!(section["actions"][7]["id"], "profile");
-        assert_eq!(section["actions"][7]["window"], window);
+    // Assert
+    let actions = section["actions"].as_array().unwrap();
+    for id in ["attributes", "equipment", "profile"] {
+        let action = actions.iter().find(|action| action["id"] == id).unwrap();
+        assert_eq!(action["window"], "social", "{id}");
     }
 }

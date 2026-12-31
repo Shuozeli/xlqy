@@ -1,4 +1,4 @@
-//! Multi-threaded native browser/Electron PNG & JPEG decoding via
+//! Multi-threaded native browser/Electron PNG, JPEG & WebP decoding via
 //! `createImageBitmap` + a CPU-backed 2D canvas readback.
 //!
 //! Pure-Rust PNG/JPEG decoding runs synchronously on the single WASM main
@@ -156,10 +156,11 @@ async fn decode_in_worker(bytes: &[u8], mime: &str, lane: Lane) -> WorkerDecode 
     WorkerDecode::Decoded(width, height, rgba)
 }
 
-/// Maximum single-axis dimension decoded via the scratch 2D canvas. Larger
-/// atlases (e.g. 6400x3840 / 8000x6400 enemy sheets) fall back cleanly to the
-/// row-stepped Rust decoder so Canvas2D never allocates huge backing stores.
-const MAX_NATIVE_DIM: u32 = 4096;
+/// Maximum single-axis dimension decoded via the scratch 2D canvas (still
+/// bounded by `MAX_NATIVE_RGBA_BYTES = 64 MiB`). Wide multi-direction sprite
+/// sheets up to 8192 px decode via Chromium's multi-threaded C++/SIMD pool
+/// instead of falling back to single-threaded WASM PNG inflate.
+const MAX_NATIVE_DIM: u32 = 8192;
 /// Maximum RGBA byte size decoded via the scratch 2D canvas (64 MiB).
 const MAX_NATIVE_RGBA_BYTES: usize = 64 * 1024 * 1024;
 /// Reset the scratch canvas to 1x1 after decoding images larger than this edge
@@ -230,7 +231,20 @@ fn readback_bitmap(bitmap: &web_sys::ImageBitmap, width: u32, height: u32) -> Op
     })
 }
 
-/// Decode encoded image `bytes` (`image/png` or `image/jpeg`) off the WASM
+/// The media type of a picture, by its first bytes.
+pub(super) fn media_type(bytes: &[u8]) -> Option<&'static str> {
+    if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some("image/png")
+    } else if bytes.starts_with(b"\xff\xd8\xff") {
+        Some("image/jpeg")
+    } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
+        Some("image/webp")
+    } else {
+        None
+    }
+}
+
+/// Decode encoded image `bytes` (of a [`media_type`]) off the WASM
 /// main thread using the browser's native C++/SIMD decoder, returning
 /// `(width, height, rgba)`. Returns `None` when unsupported or oversized so
 /// callers can fall back to the pure-Rust decoder.

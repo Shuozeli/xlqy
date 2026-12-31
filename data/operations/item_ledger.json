@@ -1,0 +1,10 @@
+{
+  "format": "xlqy-item-ledger",
+  "version": 1,
+  "keep_days": 90,
+  "merge_seconds": 60,
+  "write_every_ms": 1000,
+  "waiting_saves": 2048,
+  "delete_at_once": 500,
+  "delete_every_seconds": 5
+}

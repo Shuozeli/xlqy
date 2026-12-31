@@ -34,7 +34,7 @@ pub(crate) fn missing(model: &xlqy_core::UiModel) -> Option<UiEvent> {
     if !model.is_open(xlqy_core::WindowId::DailyPanel) {
         return None;
     }
-    let world = crate::FBS_WORLD.lock().unwrap();
+    let world = super::FBS_WORLD.lock().unwrap();
     let missing = missing_status(model, world.as_ref()?)?;
     Some(UiEvent::DailyPanel(DailyEvent::Sync(missing)))
 }

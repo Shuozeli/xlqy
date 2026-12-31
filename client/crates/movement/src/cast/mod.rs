@@ -10,8 +10,8 @@ mod press;
 
 pub use clock::{CastClock, InFlight, IN_FLIGHT_TIMEOUT_MS};
 pub use gate::{
-    check_cast, learned, learned_level, quick_slot_skill, short_resource, CastRefusal,
-    CastResource, GateInput,
+    check_cast, check_cost_and_target, learned, learned_level, quick_slot_skill, short_resource,
+    CastRefusal, CastResource, GateInput,
 };
 pub use intent::{next_step, CastIntent, IntentStep, INTENT_TIMEOUT_MS};
 pub use press::{decide, stop_at_next_point, QuickSkillPress, QuickSkillState, RunningPress};

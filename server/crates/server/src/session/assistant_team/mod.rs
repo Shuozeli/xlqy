@@ -1,4 +1,5 @@
 use crate::assistant::{Phase, Runtime};
+use crate::world::open_requests::RequestKind;
 use xlqy3_shared::models::{PlayerState, S2cMsg, ASSISTANT_CONFIG_SCHEMA_VERSION};
 
 fn source_routes_to_assistant(player: &PlayerState, runtime: Option<&Runtime>) -> bool {
@@ -37,11 +38,7 @@ fn accept_refusal(
     if world.parties.find_by_member(&player.name).is_some() {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("你已经组队了")));
     }
-    let invited = world
-        .pending_party_invites
-        .get(&player.name)
-        .is_some_and(|inviter| inviter == leader);
-    if !invited {
+    if !world.pending_party_invites.has(&player.name, leader) {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!(
             "没有匹配的有效组队邀请"
         )));
@@ -62,7 +59,9 @@ fn accept_refusal(
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("对方不是队长")));
     }
     if crate::party::XlqyPartyExt::is_full(party) {
-        return Some(AcceptRefusal::text(xlqy3_shared::tr!("队伍人数已满")));
+        return Some(AcceptRefusal::text(
+            &world.parties.full_text(party.leader()),
+        ));
     }
     None
 }
@@ -93,17 +92,12 @@ pub(super) fn accept_in(
             Some(refusal) => {
                 // The source has no pending state: every answer closes the
                 // MessageTip, so a refused invitation is consumed.
-                if world
-                    .pending_party_invites
-                    .get(&player.name)
-                    .is_some_and(|inviter| inviter == &leader)
-                {
-                    world.pending_party_invites.remove(&player.name);
-                }
+                world.pending_party_invites.close(&player.name, &leader);
+                world.show_next_request(RequestKind::TeamInvitation, &player.name);
                 Err(refusal)
             }
             None => {
-                world.pending_party_invites.remove(&player.name);
+                world.pending_party_invites.close(&player.name, &leader);
                 let life_max =
                     crate::effects::effective_player_stats(player, &world.data.skills).life_max;
                 world
@@ -151,7 +145,9 @@ fn application_refusal(
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("你不是队长")));
     }
     if crate::party::XlqyPartyExt::is_full(party) {
-        return Some(AcceptRefusal::text(xlqy3_shared::tr!("队伍人数已满")));
+        return Some(AcceptRefusal::text(
+            &world.parties.full_text(party.leader()),
+        ));
     }
     let Some(applicant) = applicant.filter(|applicant| applicant.map == leader.map) else {
         return Some(AcceptRefusal { reason: None });
@@ -185,10 +181,8 @@ pub(super) fn accept_application_in(
     let applicant = applicant.trim().to_string();
     let leader = player.name.clone();
     let result = {
-        let pending = world
-            .pending_party_applications
-            .get(&leader)
-            .is_some_and(|pending| pending == &applicant);
+        // Like an invitation: every answer consumes the application.
+        let pending = world.pending_party_applications.close(&leader, &applicant);
         let applicant_player = world.online.get(&applicant).cloned();
         let refusal = if pending {
             application_refusal(&world, player, applicant_player.as_ref())
@@ -198,23 +192,17 @@ pub(super) fn accept_application_in(
         if let Some(refusal) = refusal {
             Err(refusal)
         } else {
-            world.pending_party_applications.remove(&leader);
             let applicant_player = applicant_player.expect("same-map applicant exists");
             let life_max =
                 crate::effects::effective_player_stats(&applicant_player, &world.data.skills)
                     .life_max;
-            let result =
-                world
-                    .parties
-                    .accept_invite_with_life_max(&leader, &applicant_player, life_max);
-            if result.is_none() {
-                world
-                    .pending_party_applications
-                    .insert(leader.clone(), applicant.clone());
-            }
-            result.ok_or(AcceptRefusal::text(xlqy3_shared::tr!("队伍人数已满")))
+            world
+                .parties
+                .accept_invite_with_life_max(&leader, &applicant_player, life_max)
+                .ok_or(AcceptRefusal::text(xlqy3_shared::tr!("队伍人数已满")))
         }
     };
+    world.show_next_request(RequestKind::TeamApplication, &leader);
     let (team_message, member_names) = result?;
     super::sync_party_online_projection(&mut *world, &member_names, &leader);
     super::publish_private_team_update(&world, &member_names, &player.name, &team_message);
@@ -457,7 +445,7 @@ mod tests {
             ]
         ));
         let world = world.lease().await;
-        assert!(!world.pending_party_invites.contains_key(&player.name));
+        assert!(world.pending_party_invites.senders(&player.name).is_empty());
         let party = world.parties.find_by_leader(&leader.name).unwrap();
         assert_eq!(
             party.present_ids(),
@@ -565,7 +553,7 @@ mod tests {
         // AcceptJoinTeam sends `%s加入了队伍` before SendSpcToTeam.
         assert!(matches!(
             leader_receiver.try_recv(),
-            Ok(S2cMsg::Chat { text, .. }) if text.ends_with("加入了队伍")
+            Ok(S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }) if text.ends_with("加入了队伍")
         ));
         assert!(matches!(
             leader_receiver.try_recv(),
@@ -578,7 +566,7 @@ mod tests {
         ));
         assert!(matches!(
             other_map_receiver.try_recv(),
-            Ok(S2cMsg::Chat { text, .. }) if text.ends_with("加入了队伍")
+            Ok(S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }) if text.ends_with("加入了队伍")
         ));
         assert!(other_map_receiver.try_recv().is_err());
         assert!(nonmember_receiver.try_recv().is_err());
@@ -729,7 +717,7 @@ mod tests {
             ]
         ));
         let world = world.lease().await;
-        assert!(!world.pending_party_applications.contains_key(&leader.name));
+        assert!(world.pending_party_applications.senders(&leader.name).is_empty());
         let party = world.parties.find_by_leader(&leader.name).unwrap();
         assert_eq!(
             party.present_ids(),

@@ -1,5 +1,14 @@
 //! Task log entries of the world snapshot (`S2cTaskSnapshot`).
 
+/// The task-log id of a picked 每日任务 or a commission starts with this.
+pub const COMMISSION_TASK_PREFIX: &str = "activity:commission/";
+
+/// Whether the server lets this task go. The goals of the day and of the week
+/// run by themselves, so no window offers 放弃 for them.
+pub fn can_give_up(task_id: &str) -> bool {
+    !task_id.starts_with("activity:") || task_id.starts_with(COMMISSION_TASK_PREFIX)
+}
+
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct QuestObj {
     pub kind: String,

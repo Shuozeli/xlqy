@@ -14,11 +14,13 @@ mod skill_cursor;
 mod source_key_tests;
 #[cfg(test)]
 mod tests;
+mod touch;
 use hotkeys::{intents as hotkey_intents, HotkeyIntent};
 #[cfg(test)]
 pub(crate) use pointer::{follow_centre, FollowGate};
 pub use pointer::{follow_held_pointer, world_pointer, HeldRun};
 pub use skill_cursor::skill_cursor;
+pub use touch::FingerPlugin;
 
 #[derive(Resource, Default, Clone, Debug, PartialEq, Eq)]
 pub struct VendingSignHover {
@@ -68,7 +70,11 @@ pub fn vending_sign_hover(
                 entity.sprite.as_ref(),
                 entity.direction,
                 Some("打坐"),
-                !entity.school.is_empty(),
+                super::actors::vending_sign_has_badge(
+                    &entity.guild_name,
+                    &entity.school,
+                    &entity.active_title,
+                ),
             )
             .contains(target)
         })
@@ -83,6 +89,13 @@ pub fn vending_sign_hover(
 #[derive(Resource, Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct GameplayKeys(pub bool);
 
+/// The window that Escape closes before it means the exit or the target.
+fn closed_by_escape(model: &ui::UiModel) -> Option<ui::WindowId> {
+    let chat = model.is_open(ui::WindowId::Chat) && model.locked_target_id.is_none();
+    let storage = model.is_open(ui::WindowId::Storage).then_some(ui::WindowId::Storage);
+    storage.or(chat.then_some(ui::WindowId::Chat))
+}
+
 pub fn keyboard_actions(
     keys: Res<ButtonInput<KeyCode>>,
     screen_capture: Res<ScreenInputCapture>,
@@ -91,6 +104,7 @@ pub fn keyboard_actions(
     mut walker: ResMut<Walker>,
     mut held_run: Option<ResMut<HeldRun>>,
     gameplay: Option<Res<GameplayKeys>>,
+    mut screen_ui: Option<ResMut<crate::screen_ui::root::ScreenUiRuntime>>,
 ) {
     if gameplay.is_some_and(|keys| !keys.0) {
         return;
@@ -110,6 +124,25 @@ pub fn keyboard_actions(
             return;
         }
     }
+    // The first Escape ends the writing in the chat popup, the next one is for
+    // the windows.
+    if keys.just_pressed(KeyCode::Escape) && model.0.chat_focus == ui::ChatFocus::Popup {
+        let event = ui::UiEvent::ChatFocus(ui::ChatFocus::None);
+        crate::apply_ui_event(&mut model.0, event, &mut actions);
+        return;
+    }
+    // Escape closes the topmost open XLQY 3.0 modal sheet/context menu before
+    // native ShowExit, even if an egui widget inside the sheet holds focus.
+    if keys.just_pressed(KeyCode::Escape)
+        && model.0.carried.is_none()
+        && model.0.picked_skill.is_none()
+        && !dialogue::owns_escape()
+        && screen_ui
+            .as_deref_mut()
+            .is_some_and(|rt| rt.v3_hud.close_topmost_modal())
+    {
+        return;
+    }
     if let Some(event) = hotkeys::assistant_cancel(&keys, model.0.is_open(ui::WindowId::Assistant))
     {
         crate::apply_ui_event(&mut model.0, event, &mut actions);
@@ -124,7 +157,7 @@ pub fn keyboard_actions(
         let next = match model.0.chat_focus {
             ui::ChatFocus::Draft => Some(ui::ChatFocus::Target),
             ui::ChatFocus::Target => Some(ui::ChatFocus::Draft),
-            ui::ChatFocus::None => None,
+            ui::ChatFocus::None | ui::ChatFocus::Popup => None,
         };
         if let Some(next) = next {
             crate::apply_ui_event(&mut model.0, ui::UiEvent::ChatFocus(next), &mut actions);
@@ -137,15 +170,13 @@ pub fn keyboard_actions(
     // submit. A different focused editor still owns Enter when chat is idle.
     if keys.just_pressed(KeyCode::Enter) {
         match model.0.chat_focus {
-            ui::ChatFocus::Draft => {
-                let draft = model.0.chat_draft.clone();
-                crate::apply_ui_event(&mut model.0, ui::UiEvent::ChatSubmit(draft), &mut actions);
-                if model.0.system_options[ui::SystemOption::SingleLineChat.index()] {
-                    crate::apply_ui_event(
-                        &mut model.0,
-                        ui::UiEvent::ChatFocus(ui::ChatFocus::None),
-                        &mut actions,
-                    );
+            ui::ChatFocus::Draft | ui::ChatFocus::Popup => {
+                let submit = ui::UiEvent::ChatSubmit(model.0.chat_draft.clone());
+                // 单行聊天 is about the line on the bottom bar; the popup goes on writing.
+                let ends = model.0.chat_focus == ui::ChatFocus::Draft && model.0.system_options[ui::SystemOption::SingleLineChat.index()];
+                let leave = ends.then_some(ui::UiEvent::ChatFocus(ui::ChatFocus::None));
+                for event in std::iter::once(submit).chain(leave) {
+                    crate::apply_ui_event(&mut model.0, event, &mut actions);
                 }
                 return;
             }
@@ -219,9 +250,12 @@ pub fn keyboard_actions(
             HotkeyIntent::Rest => {
                 crate::apply_ui_event(&mut model.0, ui::UiEvent::Rest, &mut actions)
             }
-            // An open KmDialog consumes Space/Escape before the global switch.
-            HotkeyIntent::PickUpGround | HotkeyIntent::Escape
+            // An open KmDialog consumes Space/Escape before the global switch;
+            // any open NPC dialogue (including ChoiceTable/Input) consumes Escape.
+            HotkeyIntent::PickUpGround
                 if model.0.modal.is_none() && dialogue::owns_page_keys() => {}
+            HotkeyIntent::Escape
+                if model.0.modal.is_none() && dialogue::owns_escape() => {}
             HotkeyIntent::PickUpGround => pickup::pick_up_ground(&walker, &mut actions),
             HotkeyIntent::OpenCashShop => {
                 crate::apply_ui_event(&mut model.0, ui::UiEvent::OpenCashShopMenu, &mut actions)
@@ -236,6 +270,10 @@ pub fn keyboard_actions(
                 crate::apply_ui_event(&mut model.0, ui::UiEvent::DropPickedSkill, &mut actions)
             }
             HotkeyIntent::Escape => {
+                if let Some(window) = closed_by_escape(&model.0) {
+                    crate::apply_ui_event(&mut model.0, ui::UiEvent::CloseWindow(window), &mut actions);
+                    continue;
+                }
                 // Source ShowExit: a target clears only while standing.
                 let standing = !walker.moving
                     && walker.target.is_none()

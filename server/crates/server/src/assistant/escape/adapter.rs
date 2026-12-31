@@ -4,7 +4,11 @@ use xlqy3_shared::models::{EntityState, NpcInstance, PlayerState};
 
 /// GetBossNpc uses raw source class and isometric distance only. In particular,
 /// a passive or dead map NPC can match; a player's companion cannot.
-pub(crate) fn observe(player: &PlayerState, npcs: &[NpcInstance], running: bool) -> Observation {
+pub(crate) fn observe<'a>(
+    player: &PlayerState,
+    npcs: impl IntoIterator<Item = &'a NpcInstance>,
+    running: bool,
+) -> Observation {
     let mut result = Observation {
         running,
         dead: player.dead,
@@ -19,7 +23,7 @@ pub(crate) fn observe(player: &PlayerState, npcs: &[NpcInstance], running: bool)
         ),
         ..Default::default()
     };
-    for npc in npcs.iter().filter(|npc| in_source_npc_list(npc)) {
+    for npc in npcs.into_iter().filter(|npc| in_source_npc_list(npc)) {
         for index in 0..4 {
             if usize::from(npc.template.source_class) > index {
                 result.within_700[index] |=

@@ -2,7 +2,7 @@
 //!
 //! Source GameMain.cpp answers NM_PING without touching gameplay; the client
 //! sends one every 60 s (1500 ticks at 25 fps). The reply is built here and
-//! written straight back, before any session or world lock, and a small
+//! written straight back, outside any game turn, and a small
 //! per-connection budget drops floods instead of replying to them.
 
 use crate::session::{Out, Outgoing};

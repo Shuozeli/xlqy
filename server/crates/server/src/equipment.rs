@@ -9,6 +9,7 @@ use std::fmt;
 
 use xlqy3_shared::{
     models::{Gender, ItemContainer, ItemSlot, PlayerState},
+    v3::{perks::Perks, pets_gacha::active_mythic_passive},
     wu_xing::WuXing,
 };
 
@@ -360,9 +361,6 @@ pub fn validate_equippable(
     if definition.requirements.soul > attribute(player.soul, 3) {
         return Err(EquipmentError("soul-requirement"));
     }
-    if !item.identified {
-        return Err(EquipmentError("unidentified"));
-    }
     if item.wear_max > 0 && item.wear == 0 {
         return Err(EquipmentError("broken"));
     }
@@ -394,11 +392,44 @@ fn valid_equipment<'a>(
         })
 }
 
+/// Whether `cloth_appearance` holds a transformed body (`ChangeBody`/`SetBody`, high byte 1..=6).
+pub fn is_body_transformed(cloth_appearance: u16) -> bool {
+    (1..=6).contains(&(cloth_appearance >> 8))
+}
+
+/// Clear a transformed body (high byte 1..=6) and rebuild clothes, weapon,
+/// and mount appearances from equipped slots 5/7/8. Leaves the player
+/// dismounted at base speed, matching the source `RevertBody` opcode.
+/// Returns `true` when the player was transformed and reverted.
+pub fn revert_body_transform(
+    player: &mut PlayerState,
+    catalogue: &ItemCatalogue,
+    today: i32,
+) -> bool {
+    if !is_body_transformed(player.cloth_appearance) {
+        return false;
+    }
+    player.cloth_appearance = 0;
+    let mount_id = valid_equipment(player, catalogue)
+        .find(|(slot, _, _)| *slot == 8)
+        .and_then(|(_, _, definition)| u8::try_from(definition.equip_id).ok())
+        .unwrap_or(0);
+    player.mount_id = mount_id;
+    player.mount_active = false;
+    crate::effects::set_own_speed(player, crate::mounts::SOURCE_BASE_SPEED);
+    recalculate_player(player, catalogue, today);
+    true
+}
+
 /// Rebuild the source `m_Cloth`/`m_Weapon` projection from authoritative
 /// equipment. `ChangeBody` owns the high-byte transformed body until
 /// `RevertBody`, but it still clears the weapon layer immediately.
+///
+/// Clothes can carry a high byte of their own (the wedding outfits, body 8).
+/// That body goes when the clothes go, so only a body of a transformation
+/// (1-6) is kept here.
 pub fn project_source_equipment_appearance(player: &mut PlayerState, catalogue: &ItemCatalogue) {
-    if player.is_body_transformed() {
+    if (1..=6).contains(&(player.cloth_appearance >> 8)) {
         player.weapon_appearance = 0;
         project_source_equipment_classes(player, catalogue);
         return;
@@ -641,6 +672,42 @@ pub fn recalculate_player(player: &mut PlayerState, catalogue: &ItemCatalogue, t
         xlqy3_shared::formulas::apply_source_character_stats(player, &totals);
     }
     player.equipment_totals = totals;
+    player.perks = worn_perks(player, catalogue, today);
+    let speed = crate::mounts::own_speed(player, mount_bonus(player, catalogue), today);
+    crate::effects::set_own_speed(player, speed);
+}
+
+/// The speed the worn mount adds; the mount catalogue checks at start that
+/// both catalogues agree on it.
+fn mount_bonus(player: &PlayerState, catalogue: &ItemCatalogue) -> i8 {
+    let slot = player.inventory.equip.get(usize::from(MOUNT_SLOT));
+    let mount = slot.and_then(Option::as_ref);
+    mount
+        .filter(|item| item.kind == 7 && item.quantity == 1)
+        .and_then(|item| catalogue.definition(&item.name))
+        .and_then(|definition| i8::try_from(definition.stats.speed).ok())
+        .unwrap_or(0)
+}
+
+/// The 3.0 attributes and 24 h enchantments of everything worn that works,
+/// and the passive of a mythic pet that is alive.
+fn worn_perks(player: &PlayerState, catalogue: &ItemCatalogue, today: i32) -> Perks {
+    let rules = &crate::v3_config::current().equipment_rules;
+    let mut perks = Perks::default();
+    let passives = &crate::v3_config::current().pets_gacha;
+    for (slot, item, _) in valid_equipment(player, catalogue) {
+        if !item_effects_active(item, today) {
+            continue;
+        }
+        perks.wear(item, rules);
+        if slot == crate::pet_mount::PET_SLOT {
+            if let Some(passive) = active_mythic_passive(&item.name, passives) {
+                perks.pet(passive);
+            }
+        }
+    }
+    perks.cap(&rules.perk_caps);
+    perks
 }
 
 fn take_item(
@@ -1360,6 +1427,39 @@ mod tests {
         assert_eq!(player.weapon_appearance, 11);
     }
 
+    #[test]
+    fn revert_body_transform_restores_equipped_appearance_and_classes_and_ignores_wedding() {
+        let (mut player, catalogue) = equipped_with_classes(3, 4);
+        let mount = catalogue
+            .definitions()
+            .find(|item| item.kind.source_id == 7 && item.equip_id > 0)
+            .expect("source mount definition");
+        player.inventory.equip[8] = Some(catalogue.new_slot(&mount.name, 1).unwrap());
+        player.cloth_appearance = (1 << 8) | 99;
+        player.weapon_appearance = 0;
+        player.mount_id = 0;
+        player.mount_active = true;
+        player.cloth_class = 0;
+        player.weapon_class = 0;
+
+        assert!(is_body_transformed(player.cloth_appearance));
+        assert!(revert_body_transform(&mut player, &catalogue, 20_000));
+        assert!(!is_body_transformed(player.cloth_appearance));
+        assert_eq!(player.cloth_appearance, 7);
+        assert_eq!(player.weapon_appearance, 11);
+        assert_eq!(player.cloth_class, 3);
+        assert_eq!(player.weapon_class, 4);
+        assert_eq!(player.mount_id, mount.equip_id as u8);
+        assert!(!player.mount_active);
+        assert!(!revert_body_transform(&mut player, &catalogue, 20_000));
+
+        // Wedding outfit (high byte 8) is not treated as a stuck transformation.
+        player.cloth_appearance = (8 << 8) | 1;
+        assert!(!is_body_transformed(player.cloth_appearance));
+        assert!(!revert_body_transform(&mut player, &catalogue, 20_000));
+        assert_eq!(player.cloth_appearance, (8 << 8) | 1);
+    }
+
     fn equipped_with_classes(cloth_class: i32, weapon_class: i32) -> (PlayerState, ItemCatalogue) {
         let catalogue = catalogue();
         let clothes = catalogue
@@ -1410,7 +1510,9 @@ mod tests {
         let (mut transformed, catalogue) = equipped_with_classes(4, 4);
         let (mut wedding, _) = equipped_with_classes(4, 4);
         transformed.cloth_appearance = (3 << 8) | 2;
-        wedding.cloth_appearance = (8 << 8) | 1;
+        let mut outfit = catalogue.new_slot("珠联璧合", 1).unwrap();
+        outfit.item_class = 4;
+        wedding.inventory.equip[5] = Some(outfit);
 
         // Act
         recalculate_player(&mut transformed, &catalogue, 20_000);
@@ -1419,6 +1521,33 @@ mod tests {
         // Assert
         assert_eq!((transformed.cloth_class, transformed.weapon_class), (0, 0));
         assert_eq!((wedding.cloth_class, wedding.weapon_class), (0, 0));
+    }
+
+    #[test]
+    fn the_look_of_a_wedding_outfit_goes_when_other_clothes_are_worn() {
+        // Arrange
+        let catalogue = catalogue();
+        let slot = |name: &str| Some(catalogue.new_slot(name, 1).unwrap());
+        let look = |name: &str| catalogue.definitions().find(|item| item.name == name).unwrap().equip_id as u16;
+        let mut player = unrestricted_player();
+        player.inventory.equip[5] = slot("珠联璧合");
+        recalculate_player(&mut player, &catalogue, 20_000);
+        assert_eq!(player.cloth_appearance, look("珠联璧合"));
+        assert!(player.is_body_transformed());
+
+        // Act
+        player.inventory.equip[5] = slot("瑶池仙姬裙");
+        recalculate_player(&mut player, &catalogue, 20_000);
+        let changed = player.cloth_appearance;
+        player.inventory.equip[5] = slot("珠联璧合");
+        recalculate_player(&mut player, &catalogue, 20_000);
+        player.inventory.equip[5] = None;
+        recalculate_player(&mut player, &catalogue, 20_000);
+
+        // Assert
+        assert_eq!(changed, look("瑶池仙姬裙"));
+        assert_eq!(player.cloth_appearance, 0);
+        assert!(!player.is_body_transformed());
     }
 
     #[test]
@@ -1593,12 +1722,6 @@ mod tests {
         );
         player.equipment_enhance[3] = 0;
         player.soul = 12;
-        item.identified = false;
-        assert_eq!(
-            validate_equippable(&player, &catalogue, &item, 0, 20_000),
-            Err(EquipmentError("unidentified"))
-        );
-        item.identified = true;
         item.wear = 0;
         assert_eq!(
             validate_equippable(&player, &catalogue, &item, 0, 20_000),
@@ -1721,6 +1844,32 @@ mod tests {
             ),
             (183, 179, 223, 2_762, 2_784, 1_215)
         );
+    }
+
+    #[test]
+    fn a_mythic_pet_gives_its_passive_while_it_lives() {
+        // Arrange
+        let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let catalogue = ItemCatalogue::load(&data).unwrap();
+        let mut player = PlayerState {
+            level: 200,
+            ..PlayerState::default()
+        };
+        let mut perks_with = |life: i32| {
+            let mut pet = catalogue.new_slot("雪刃虎", 1).unwrap();
+            pet.pet_life = life;
+            player.inventory.equip[9] = Some(pet);
+            recalculate_player(&mut player, &catalogue, 20_000);
+            player.perks
+        };
+
+        // Act
+        let (alive, dead) = (perks_with(100), perks_with(0));
+
+        // Assert
+        let given = (alive.cleave_chance, alive.cleave_pct, alive.lifesteal_pct);
+        assert_eq!(given, (0.22, 60.0, 5.0));
+        assert_eq!(dead, Perks::default());
     }
 
     #[test]

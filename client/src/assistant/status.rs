@@ -1,6 +1,7 @@
 #![cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 
 use serde::Serialize;
+use xlqy_app::{AssistantAsked, AssistantNotes, AssistantPending, StatisticsChange};
 
 #[cfg(test)]
 mod protection_tests;
@@ -141,10 +142,20 @@ pub struct AssistantServerStatus {
     pub statistics: super::statistics::Published,
     pub statistics_ready: bool,
     pub statistics_pending: Option<u64>,
+    /// The change `statistics_pending` makes; nothing for a mere refresh.
+    #[serde(skip)]
+    pub statistics_change: StatisticsChange,
     pub statistics_request_accepted: bool,
     pub statistics_feedback: String,
     pub last_control_kind: u8,
     pub last_control_reason: String,
+    /// The start or stop the player asked for and the server has not
+    /// confirmed (`runtime::inbox::follow_session` keeps it current).
+    #[serde(skip)]
+    pub asked: AssistantAsked,
+    /// What the window shows as waiting for the server (kept like `asked`).
+    #[serde(skip)]
+    pub notes: AssistantNotes,
     #[serde(skip)]
     pub config_editor: super::AssistantConfigEditor,
 }
@@ -177,6 +188,41 @@ impl AssistantServerStatus {
         )
     }
 
+    /// Unconditionally adopt an authoritative server snapshot returned for an
+    /// explicit pull (`C2sAssistantSnapshotRequest`) so client state can never
+    /// stay wedged behind the server.
+    pub fn apply_authoritative_pull(
+        &mut self,
+        run_id: u64,
+        runtime_revision: u64,
+        config_revision: u64,
+        phase: u8,
+        run_checkbox_checked: bool,
+        reason: u8,
+        target_entity_id: String,
+        current_skill_id: String,
+    ) -> bool {
+        let phase = AssistantPhase::from_wire(phase);
+        if phase == AssistantPhase::Unknown {
+            return false;
+        }
+        if self.run_id != run_id {
+            self.started_at_server_ms = None;
+        }
+        self.synchronized = true;
+        self.run_id = run_id;
+        self.runtime_revision = runtime_revision;
+        self.config_revision = config_revision;
+        self.phase = phase;
+        self.run_checkbox_checked = run_checkbox_checked;
+        self.stop_reason = AssistantStopReason::from_wire(reason);
+        self.target_entity_id = target_entity_id;
+        self.current_skill_id = current_skill_id;
+        self.last_control_kind = 0;
+        self.last_control_reason.clear();
+        true
+    }
+
     pub fn can_start(&self) -> bool {
         self.synchronized
             && !self.run_checkbox_checked
@@ -195,6 +241,36 @@ impl AssistantServerStatus {
 
     pub fn can_stop(&self) -> bool {
         self.synchronized && self.run_checkbox_checked && self.phase != AssistantPhase::Stopping
+    }
+
+    /// The run control reads 停止: running, or a start is under way.
+    pub fn shown_running(&self) -> bool {
+        match self.asked {
+            AssistantAsked::Nothing => self.can_stop(),
+            asked => asked == AssistantAsked::Start,
+        }
+    }
+
+    /// What waits for the server's answer now.
+    pub fn pending(&self) -> AssistantPending {
+        AssistantPending {
+            run: self.asked,
+            saving: self.config_editor.saving,
+            loading: self.config_editor.syncing,
+            statistics: match self.statistics_pending {
+                Some(_) => self.statistics_change,
+                None => StatisticsChange::None,
+            },
+        }
+    }
+
+    /// The typed save of the editor's current draft.
+    pub(crate) fn save_frame(&self, request: u64) -> Vec<u8> {
+        let run_id = match self.phase {
+            AssistantPhase::Idle => 0,
+            _ => self.run_id,
+        };
+        self.config_editor.encode_save(request, run_id, self.runtime_revision)
     }
 
     pub fn target_label<'a>(&'a self, resolved_name: Option<&'a str>) -> &'a str {

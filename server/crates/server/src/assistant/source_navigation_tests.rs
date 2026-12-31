@@ -45,6 +45,7 @@ fn execution(player: &PlayerState, world: &World, destination: (u16, u16)) -> Na
         last_advanced_at_ms: 0,
         speed: u16::from(player.speed),
         presentation_replan: None,
+        next_route: None,
     }
 }
 
@@ -149,23 +150,6 @@ fn nonterminal_waypoint_continues_moving_in_the_same_source_frame() {
 }
 
 #[test]
-fn newly_selected_nonterminal_occupancy_does_not_cancel_this_source_frame() {
-    // Arrange: the old node is clear, but the next nonterminal node is occupied.
-    let (world, mut player, mut route) =
-        waypoint_boundary_fixture(&[(160, 80), (224, 80), (288, 80)]);
-    let mut occupancy = crate::passability::SourceNpcOccupancy::default();
-    occupancy.mark(224, 80);
-
-    // Act: OnRun only checks the old node before consuming it in this frame.
-    let result = advance_navigation_with_occupancy(&mut route, &mut player, &world, 40, &occupancy);
-
-    // Assert: the new nonterminal node is checked on the next frame instead.
-    assert_eq!(result, NavigationAdvance::Progress);
-    assert_eq!((player.x, player.y), (176, 80));
-    assert_eq!(route.waypoint_index, 1);
-}
-
-#[test]
 fn consumed_node_still_rejects_a_malformed_nonadjacent_waypoint() {
     // Arrange: unlike a source FindPath route, this internal cursor skips a cell.
     let (world, mut player, mut route) =
@@ -218,22 +202,25 @@ fn unmounted_low_obstacle_at_new_nonterminal_node_waits_until_the_next_frame() {
 }
 
 #[test]
-fn newly_selected_terminal_occupancy_stops_before_deferred_repath_even_mounted() {
+fn newly_selected_blocked_terminal_stops_before_deferred_repath_even_mounted() {
     for mounted in [false, true] {
         // Arrange: a different deferred destination cannot bypass the old
         // route's terminal check, and source OnRun has no mount exemption here.
-        let (world, mut player, mut route) = waypoint_boundary_fixture(&[(160, 80), (224, 80)]);
+        let (mut world, mut player, mut route) = waypoint_boundary_fixture(&[(160, 80), (224, 80)]);
+        let mut cells = vec![0; 64];
+        cells[2 * 8 + 3] = crate::passability::LOW_OBST;
+        world
+            .data_mut()
+            .passability
+            .insert_test_map("test", 8, 8, cells);
         player.mount_active = mounted;
         player.mount_id = 1;
         player.inventory.equip[8] = Some(Default::default());
         assert_eq!(player.is_mounted(), mounted);
         route.pending_destination = Some((160, 176));
-        let mut occupancy = crate::passability::SourceNpcOccupancy::default();
-        occupancy.mark(224, 80);
 
         // Act
-        let result =
-            advance_navigation_with_occupancy(&mut route, &mut player, &world, 40, &occupancy);
+        let result = advance_navigation(&mut route, &mut player, &world, 40);
 
         // Assert
         assert_eq!(result, NavigationAdvance::Blocked, "mounted={mounted}");
@@ -355,7 +342,6 @@ fn assistant_waypoint_spends_the_shared_run_budget_once_before_an_extra_checkpoi
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
     assert_eq!(movement::begin_run(&mut player, 2), crate::movement::RunStart::Started);
     player.move_checkpoints = 1;
-    player.move_pacing.window_distance = 150;
     let mut route = execution(&player, &world, (288, 80));
     assert_eq!(route.last_accepted_checkpoint, (96, 80));
     route.last_advanced_at_ms = clock.unix_time_ms();
@@ -521,7 +507,6 @@ fn assistant_over_budget_waypoint_rolls_back_without_spending_another_credit() {
     };
     movement::reset_runtime(&mut player, world.movement_timer_epoch, clock.now());
     player.move_checkpoints = 2;
-    player.move_pacing.window_distance = 200;
     assert_eq!(movement::begin_run(&mut player, 2), crate::movement::RunStart::Started);
     let mut route = execution(&player, &world, (288, 80));
     route.last_advanced_at_ms = clock.unix_time_ms();

@@ -62,6 +62,7 @@ impl Config {
             download: DownloadOptions {
                 concurrency: s.concurrency,
                 limit_rate: s.limit_rate,
+                choose: Some(Default::default()),
                 ..Default::default()
             },
             fetch: RetryPolicy::default(),
@@ -77,7 +78,10 @@ impl Config {
     }
     pub fn install_options(&self) -> InstallOptions {
         let mut download = self.download.clone();
-        download.seeds.extend(self.payload.iter().cloned());
+        if let Some(dir) = &self.payload {
+            download.seeds.push(dir.clone());
+            download.seeds.extend(crate::offline::other_parts(dir));
+        }
         InstallOptions {
             download,
             threads: self.threads,
@@ -125,7 +129,7 @@ pub struct Check {
 
 /// Signed-chain fetch for `cfg` (retries per `cfg.fetch`, progress, local
 /// manifest cache), then remember the pointer's signed mirror list.
-fn fetch_verified(
+pub(crate) fn fetch_verified(
     cfg: &Config,
     layout: &Layout,
     transport: &dyn Transport,
@@ -168,8 +172,21 @@ fn payload_release(
     trust: &mut xlqy_dist_core::trust::TrustState,
 ) -> Result<Release> {
     let transport = crate::offline::DirTransport::new(dir);
+    let release = local_release(cfg, &transport, &cfg.channel, trust)?;
+    remember_mirrors(layout, &release.pointer);
+    Ok(release)
+}
+
+/// The release that `transport` serves from this computer
+/// ([`crate::offline::PAYLOAD_BASE`]), verified like a network one.
+pub(crate) fn local_release(
+    cfg: &Config,
+    transport: &dyn Transport,
+    channel: &str,
+    trust: &mut xlqy_dist_core::trust::TrustState,
+) -> Result<Release> {
     let fetch = Fetch {
-        transport: &transport,
+        transport,
         policy: RetryPolicy {
             attempts: 1,
             backoff_base: std::time::Duration::ZERO,
@@ -186,13 +203,13 @@ fn payload_release(
     let mut release = fetch_release_with(
         &fetch,
         &bases,
-        &cfg.channel,
+        channel,
         cfg.product,
         cfg.platform,
         &cfg.roots,
         trust,
     )?;
-    let small = small_file_tiers(cfg, layout);
+    let small = small_file_tiers(cfg, &cfg.layout());
     let tiers = Tiers::build(
         &small.primary,
         &release.pointer.base_urls,
@@ -200,7 +217,6 @@ fn payload_release(
     );
     release.mirrors = tiers.primary;
     release.backup_mirrors = tiers.backup;
-    remember_mirrors(layout, &release.pointer);
     Ok(release)
 }
 
@@ -209,9 +225,10 @@ fn payload_release(
 /// the first primary and backup ([`crate::region`]) when a backup exists.
 /// The decision is per operation and re-evaluated while it downloads.
 pub fn operation_health(cfg: &Config, layout: &Layout) -> Health {
-    let health = Health::new(cfg.download.mirror_cooldown).with_slow_policy(cfg.download.slow);
+    let choose = cfg.download.choose;
+    let health = Health::new(cfg.download.mirror_cooldown).with_slow_policy(cfg.download.slow).with_choice(choose);
     let tiers = small_file_tiers(cfg, layout);
-    if !tiers.backup.is_empty() {
+    if !tiers.backup.is_empty() && choose.is_none() {
         health.region.detect(cfg.download.region, tiers.primary.first().map(String::as_str), tiers.backup.first().map(String::as_str));
     }
     health
@@ -271,7 +288,7 @@ fn remembered(layout: &Layout, prefix: &str) -> Vec<String> {
         .collect()
 }
 
-fn remember_mirrors(layout: &Layout, pointer: &xlqy_dist_core::model::ChannelPointer) {
+pub(crate) fn remember_mirrors(layout: &Layout, pointer: &xlqy_dist_core::model::ChannelPointer) {
     let (mirrors, backups) = (&pointer.base_urls, &pointer.backup_base_urls);
     if remembered_mirrors(layout) == *mirrors && remembered_backups(layout) == *backups {
         return;

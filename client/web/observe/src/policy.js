@@ -194,8 +194,7 @@ function scrubException(exception) {
 
 /**
  * beforeSend for every event: no IP, cookies, headers but the user agent,
- * query strings, secrets or chat; the user is the anonymous device id plus
- * the hashed character tag only.
+ * query strings, secrets or chat; the user is the anonymous device id only.
  */
 export function scrubEvent(event, identity = {}) {
   if (!event) return event;
@@ -210,7 +209,6 @@ export function scrubEvent(event, identity = {}) {
   }
   out.user = {};
   if (identity.device) out.user.id = identity.device;
-  if (identity.character) out.tags = { ...(out.tags || {}), character: identity.character };
   if (out.extra) out.extra = scrubData(out.extra);
   if (out.contexts) out.contexts = scrubData(out.contexts);
   if (Array.isArray(out.breadcrumbs)) {

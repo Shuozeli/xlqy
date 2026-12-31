@@ -71,6 +71,7 @@ pub(crate) fn is_decomposable(
         && i32::from(player.level) >= (item.item_class + 1) * 10
         && item.expires_at_day == 0
         && !item.bound
+        && !crate::quest_ring::is_rolled(item)
         && item.enchant == 0
         && item.inlay_stacks.is_empty()
         && item.refine_lines.is_empty()
@@ -139,7 +140,6 @@ fn decompose_selected<R: Rng + ?Sized>(
         // `decompose`: the material keeps the equipment's class and quality.
         output.item_class = input.item_class;
         output.quality = input.quality;
-        output.identified = true;
         *materials.entry(name).or_insert(0) += u32::from(quantity);
         outputs.push(output);
     }

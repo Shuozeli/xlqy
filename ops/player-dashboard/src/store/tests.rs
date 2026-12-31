@@ -10,7 +10,6 @@ fn character(revision: i64, x: i64, saved: i64) -> Character {
         x: Some(x),
         y: Some(1),
         saved_at_ms: Some(saved),
-        log_version: Some(1),
         ..Character::default()
     }
 }
@@ -27,15 +26,15 @@ fn entry(seq: i64, at_ms: i64, category: &str) -> LogEntry {
     }
 }
 
-fn poll(characters: Vec<Character>, entries: Vec<LogEntry>) -> Poll {
-    Poll { characters, entries, accounts_total: Some(1), ..Poll::default() }
+fn poll(characters: Vec<Character>) -> Poll {
+    Poll { characters, accounts_total: Some(1), ..Poll::default() }
 }
 
 #[test]
-fn unchanged_characters_and_held_entries_are_not_stored_again() {
+fn unchanged_characters_are_not_stored_again() {
     // Arrange
     let mut store = Store::in_memory().unwrap();
-    let first = poll(vec![character(1, 5, 100)], vec![entry(1, 100, "Combat")]);
+    let first = poll(vec![character(1, 5, 100)]);
     store.apply_poll(&first).unwrap();
     // Act
     let again = store.apply_poll(&first).unwrap();
@@ -48,10 +47,10 @@ fn unchanged_characters_and_held_entries_are_not_stored_again() {
 fn a_state_point_is_kept_only_when_place_or_progress_changed() {
     // Arrange
     let mut store = Store::in_memory().unwrap();
-    store.apply_poll(&poll(vec![character(1, 5, 100)], vec![])).unwrap();
+    store.apply_poll(&poll(vec![character(1, 5, 100)])).unwrap();
     // Act
-    store.apply_poll(&poll(vec![character(2, 5, 200)], vec![])).unwrap();
-    store.apply_poll(&poll(vec![character(3, 6, 300)], vec![])).unwrap();
+    store.apply_poll(&poll(vec![character(2, 5, 200)])).unwrap();
+    store.apply_poll(&poll(vec![character(3, 6, 300)])).unwrap();
     // Assert
     let points: Vec<i64> = store.state_points("acct-a", "甲", 0).unwrap().iter().map(|p| p.at_ms).collect();
     assert_eq!(points, vec![100, 300]);
@@ -62,16 +61,65 @@ fn entries_page_newest_first_and_filter_by_category() {
     // Arrange
     let mut store = Store::in_memory().unwrap();
     let entries = vec![entry(1, 10, "Combat"), entry(2, 20, "Drop"), entry(3, 30, "Combat"), entry(4, 40, "Combat")];
-    store.apply_poll(&poll(vec![character(1, 5, 100)], entries)).unwrap();
+    store.add_log(&entries).unwrap();
     // Act
     let page = store.character_entries("acct-a", "甲", 0, Some("Combat"), 2).unwrap();
-    let older = store.character_entries("acct-a", "甲", 3, Some("Combat"), 2).unwrap();
+    let older = store.character_entries("acct-a", "甲", 30, Some("Combat"), 2).unwrap();
     let latest = store.latest_entries(1).unwrap();
     // Assert
     assert_eq!(page.iter().map(|e| e.seq).collect::<Vec<_>>(), vec![4, 3]);
     assert_eq!(older.iter().map(|e| e.seq).collect::<Vec<_>>(), vec![1]);
     assert_eq!(latest[0].seq, 4);
     assert_eq!(store.entries_since(25).unwrap().len(), 2);
+}
+
+#[test]
+fn entries_of_a_log_that_began_again_are_the_newest() {
+    // Arrange
+    let mut store = Store::in_memory().unwrap();
+    store.add_log(&[entry(500, 10, "Combat"), entry(501, 20, "Combat")]).unwrap();
+    // Act
+    let added = store.add_log(&[entry(1, 30, "Combat"), entry(2, 40, "Combat")]).unwrap();
+    // Assert
+    assert_eq!(added, 2);
+    let seqs: Vec<i64> = store.character_entries("acct-a", "甲", 0, None, 10).unwrap().iter().map(|e| e.seq).collect();
+    assert_eq!(seqs, [2, 1, 501, 500]);
+}
+
+#[test]
+fn log_positions_are_those_of_the_characters_seen_lately() {
+    // Arrange
+    let mut store = Store::in_memory().unwrap();
+    let named = |name: &str, saved: i64| Character { name: name.into(), ..character(1, 5, saved) };
+    let characters = vec![named("甲", 100), named("乙", 10), named("丙", 10), named("丁", 10)];
+    store.apply_poll(&poll(characters)).unwrap();
+    store.add_log(&[entry(7, 100, "Combat")]).unwrap();
+    let mut entered = Event::new(100, Kind::Enter);
+    entered.character = "乙".into();
+    store.add_events("live", &[entered]).unwrap();
+    store.add_presence(&Presence { ts_ms: 100, character: "丙".into(), ..Presence::default() }).unwrap();
+    // Act
+    let lately = store.log_positions(100).unwrap();
+    let every = store.log_positions(i64::MIN).unwrap();
+    // Assert
+    let names = |p: &[LogPosition]| p.iter().map(|p| p.character.clone()).collect::<Vec<_>>();
+    assert_eq!((names(&lately), names(&every).len()), (vec!["丙".to_string(), "乙".into(), "甲".into()], 4));
+    assert_eq!((lately[2].seq, lately[2].at_ms, lately[0].seq), (7, 100, 0));
+}
+
+#[test]
+fn a_history_file_of_the_version_before_gets_the_positions_table_and_stays_readable_by_it() {
+    // Arrange
+    let store = Store::in_memory().unwrap();
+    store.db.execute_batch("DROP TABLE log_positions;").unwrap();
+    // Act
+    let mut store = Store::init(store.db).unwrap();
+    store.apply_poll(&poll(vec![character(1, 5, 100)])).unwrap();
+    // Assert
+    assert_eq!(store.log_positions(i64::MIN).unwrap().len(), 1);
+    let old: (Option<i64>, i64) =
+        store.db.query_row("SELECT log_version, log_seq FROM character_state", [], |r| Ok((r.get(0)?, r.get(1)?))).unwrap();
+    assert_eq!(old, (None, 0), "the version before reads these two");
 }
 
 #[test]
@@ -114,4 +162,36 @@ fn old_presence_is_pruned() {
     // Assert
     assert_eq!(removed, 2);
     assert_eq!(store.presence_since(0).unwrap().len(), 1);
+}
+
+#[test]
+fn triage_survives_a_restart_and_nothing_else_of_the_report_is_stored() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    let file = dir.path().join("history.sqlite3");
+    let triage = Triage { report_ms: 5, state: State::Fixed, note: "3.0.3 修了".into(), changed_ms: 9 };
+    // Act
+    Store::open(&file).unwrap().set_triage("game", 7, &Triage { note: "先前".into(), ..triage.clone() }).unwrap();
+    Store::open(&file).unwrap().set_triage("game", 7, &triage).unwrap();
+    // Assert
+    let store = Store::open(&file).unwrap();
+    assert_eq!(store.triage("game").unwrap(), HashMap::from([(7, triage)]));
+    assert!(store.triage("other").unwrap().is_empty());
+    let columns: String = store
+        .db
+        .query_row("SELECT group_concat(name) FROM pragma_table_info('feedback_triage')", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(columns, "source,id,report_ms,state,note,changed_ms");
+}
+
+#[test]
+fn an_older_history_file_gets_the_triage_table_and_an_unknown_state_is_new() {
+    // Arrange
+    let store = Store::in_memory().unwrap();
+    store.db.execute_batch("DROP TABLE feedback_triage;").unwrap();
+    // Act
+    let store = Store::init(store.db).unwrap();
+    store.db.execute("INSERT INTO feedback_triage VALUES ('game', 1, 2, 'from_the_future', '', 3)", []).unwrap();
+    // Assert
+    assert_eq!(store.triage("game").unwrap()[&1].state, State::New);
 }

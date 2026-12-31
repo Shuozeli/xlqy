@@ -26,7 +26,7 @@
           "currencies": { "gold": 10000 },
           "location": { "map": "杭州城", "x": 16768, "y": 9088 },
           "bag": [
-            { "slot": 0, "item": "魔魄", "quantity": 2 }
+            { "slot": 0, "item": "魔魄", "quantity": 2, "bound": true }
           ]
         }
       ]

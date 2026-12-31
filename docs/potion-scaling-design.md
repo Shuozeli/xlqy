@@ -301,6 +301,13 @@ case (decision 2). 老白干 restores nothing and is not declared.
   unavailable afterwards (all 375 are available). Recipes as proposed in section 4; 酿酒 10 uses
   the 酿酒 9 pattern with 犀角 (仙缘酒) and 冬虫夏草 (四相酒). The 七彩仙丹 recipe is now named
   七彩金丹. Skill levels unchanged (五色仙石丹 10 / 七彩金丹 9 not swapped).
+- Stones (owner decision 2026-12-28): 玄精石, 银星石 and 金星石 have no node, drop, shop or
+  script. Same amounts, other stones: 益元丹 takes 阳起石 1 and 云母石 2, 七彩金丹 takes 金牙石 2,
+  五色仙石丹 takes 阳起石 1 (new defect `unobtainable_material`: a complete recipe whose material
+  nothing gives; the other materials and all amounts must stay). 阳起石 rather than 凝水石: the same
+  node gives both equally often, and 五宝丹 takes one 阳起石 but two 凝水石. A test asks that every
+  alchemy stone comes from a placed node of at most the recipe's level. The three old stones
+  keep their rows; their descriptions say that no recipe takes them.
 - Orphan herbs: `data/gathering/herb_additions.json` (`format xlqy-gathering-additions`,
   `schema_version 1`) applied by `server/crates/server/src/gathering/herb_additions.rs`.
   六级药草: 鹿茸, 牛黄, 黄芩, 三界水 (800 each); 七级药草: 冬虫夏草, 蒴翟叶, 王不留行, 犀角

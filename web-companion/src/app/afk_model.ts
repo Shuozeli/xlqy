@@ -42,7 +42,7 @@ export interface Afk {
   readonly refused: boolean;
   readonly commissions: readonly AfkCommission[];
   readonly offlineEnabled: boolean;
-  /** 元神 / 仙币 / items per hour. */
+  /** 元神 / 钱 / items per hour. */
   readonly rateLines: readonly string[];
   readonly sampleDays: number;
   readonly freeLeft: string;
@@ -99,7 +99,7 @@ export function toAfk(value: AfkView): Afk {
       offlineEnabled: a.offline_enabled,
       rateLines: [
         tf('元神 ${a.numen_per_hour}/小时', [a.numen_per_hour]),
-        tf('仙币 ${a.gold_per_hour}/小时', [a.gold_per_hour]),
+        tf('钱 ${a.gold_per_hour}/小时', [a.gold_per_hour]),
         ...a.rate_item_names.map((name, index) => tf('${name} ${milli(rateMilli[index] ?? 0)}/小时', [name, milli(rateMilli[index] ?? 0)])),
       ],
       sampleDays: a.sample_days,

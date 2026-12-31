@@ -90,6 +90,31 @@ impl NpcIndex {
         })
     }
 
+    /// Whether `pred` holds for a pet or summon of `owner_name`.
+    pub(crate) fn any_companion(
+        &self,
+        npcs: &[NpcInstance],
+        owner_name: &str,
+        pred: impl Fn(&NpcInstance) -> bool,
+    ) -> bool {
+        let owned = |npc: &NpcInstance| {
+            npc.owner_name == owner_name
+                && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
+                && pred(npc)
+        };
+        let keys = [
+            OwnedNpcKey::Pet(owner_name.to_string()),
+            OwnedNpcKey::Summon(owner_name.to_string()),
+        ];
+        keys.iter()
+            .any(|key| match self.inner.group_indices(npcs.len(), key) {
+                Some(slots) => slots
+                    .iter()
+                    .any(|&slot| npcs.get(slot).is_some_and(owned)),
+                None => npcs.iter().any(owned),
+            })
+    }
+
     pub(crate) fn find_pet_mut_matching(
         &mut self,
         npcs: &[NpcInstance],

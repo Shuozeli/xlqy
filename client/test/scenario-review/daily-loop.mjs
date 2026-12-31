@@ -25,25 +25,7 @@ if (selected.length === 0) throw new Error('no matching daily-loop scenarios');
 await mkdir(outputRoot, { recursive: true });
 const results = [];
 for (const scenario of selected) {
-  if (scenario.debugDialogueShowcase) {
-    const showcase = scenario.debugDialogueShowcase;
-    const query = new URLSearchParams({
-      source_map: showcase.sourceMap,
-      map: showcase.map,
-      name: showcase.name,
-      x: String(showcase.x),
-      y: String(showcase.y),
-    });
-    const response = await fetch(`${serverBase}/debug/simulation/dialogue/showcase?${query}`, {
-      method: 'POST',
-    });
-    if (!response.ok) {
-      throw new Error(`dialogue showcase setup failed: ${response.status} ${await response.text()}`);
-    }
-  }
-  const showcases = scenario.debugCombatShowcases
-    ?? (scenario.debugCombatShowcase ? [scenario.debugCombatShowcase] : []);
-  for (const [index, showcase] of showcases.entries()) {
+  for (const [index, showcase] of scenario.debugCombatShowcases.entries()) {
     const query = new URLSearchParams({
       map: showcase.map,
       name: showcase.name,

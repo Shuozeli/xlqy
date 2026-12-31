@@ -23,11 +23,11 @@ const timeout = Number.parseInt(process.env.XLQY_READY_TIMEOUT_MS ?? '90000', 10
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
 
-const browser = await chromium.launch({
-  headless: true,
-  executablePath: process.env.XLQY_CHROMIUM_PATH || undefined,
-  args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
-});
+// The E2E Chrome over CDP, like the other suites: a browser of our own with
+// software drawing needs seconds for a frame, so a click seems to do nothing.
+const browser = await chromium.connectOverCDP(
+  process.env.XLQY_CDP_URL ?? process.env.XLQY_CDP ?? 'http://127.0.0.1:9223',
+);
 const players = new Map();
 const errors = [];
 const checkpoints = [];
@@ -164,6 +164,9 @@ async function ensureWindow(player, window, hudAction) {
       return;
     }
     await pointerSemantic(player, hudAction);
+    // The state may tell of the click a frame later; a second one would close it.
+    await player.page.waitForFunction((id) =>
+      JSON.parse(window.xlqy_ui_state()).open.includes(id), window, { timeout: 3_000 }).catch(() => {});
   }
   throw new Error(`${player.role}: real HUD clicks did not open ${window}`);
 }

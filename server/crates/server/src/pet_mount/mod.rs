@@ -36,6 +36,7 @@ use std::sync::OnceLock;
 
 pub(crate) use declaration::{
     ExchangeCost, FloorsDecl, Grade, PetMountRules, SpringRules, TrialCatalogue, TrialDecl,
+    MOUNT_UPGRADE_FROM_TIERS,
 };
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 use xlqy3_shared::welfare::RewardGrant;
@@ -46,6 +47,43 @@ pub(crate) const PET_KIND: u8 = 8;
 /// Equipment slots of the mount and the pet.
 pub(crate) const MOUNT_SLOT: usize = 8;
 pub(crate) const PET_SLOT: usize = 9;
+
+/// Whether a boss dropped this mount: 一键回收 may not take it, unbound and
+/// untouched as it is.
+pub(crate) fn is_boss_mount(item: &ItemSlot) -> bool {
+    item.kind == MOUNT_KIND && !item.innate_affixes.is_empty()
+}
+
+/// Where a targeted pet, mount, or equipment item sits in the player's inventory.
+/// Supports upgrading both equipped AND bagged pets/mounts directly from the unified Workshop.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TargetSlot {
+    Equip(usize),
+    Bag(usize),
+}
+
+impl TargetSlot {
+    pub(crate) fn item_ref<'a>(self, player: &'a PlayerState) -> Option<&'a ItemSlot> {
+        match self {
+            Self::Equip(idx) => player.inventory.equip.get(idx).and_then(Option::as_ref),
+            Self::Bag(idx) => player.inventory.bag.get(idx).and_then(Option::as_ref),
+        }
+    }
+
+    pub(crate) fn item_mut<'a>(self, player: &'a mut PlayerState) -> Option<&'a mut ItemSlot> {
+        match self {
+            Self::Equip(idx) => player.inventory.equip.get_mut(idx).and_then(Option::as_mut),
+            Self::Bag(idx) => player.inventory.bag.get_mut(idx).and_then(Option::as_mut),
+        }
+    }
+
+    pub(crate) fn slot_mut<'a>(self, player: &'a mut PlayerState) -> Option<&'a mut Option<ItemSlot>> {
+        match self {
+            Self::Equip(idx) => player.inventory.equip.get_mut(idx),
+            Self::Bag(idx) => player.inventory.bag.get_mut(idx),
+        }
+    }
+}
 
 /// Item frames carry the declared heal beside a pet's 灵泉 expiry (the
 /// shared crate encodes item frames; start-up publishes it with the rules,

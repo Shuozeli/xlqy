@@ -23,6 +23,13 @@ impl DialogueNodeKind {
             _ => Self::Unspecified,
         }
     }
+
+    /// The kinds the source `KmDialog` itself draws, which take Space and
+    /// Escape to turn the page. Input and choice-table nodes are separate
+    /// source windows without this rule.
+    pub fn pages_with_keyboard(self) -> bool {
+        matches!(self, Self::Line | Self::Choice | Self::Unspecified)
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]

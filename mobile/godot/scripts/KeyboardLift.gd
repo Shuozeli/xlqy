@@ -12,7 +12,9 @@ var _lift: float = 0.0
 ## `keyboard_px` is the keyboard's height in device pixels, 0 when closed.
 func follow(ui_layer: CanvasLayer, keyboard_px: int, window_h: float) -> void:
 	var viewport := ui_layer.get_viewport()
-	var box := viewport.gui_get_focus_owner() as LineEdit
+	var box := viewport.gui_get_focus_owner()
+	if not (box is LineEdit or box is TextEdit):
+		box = null
 	var layer: Control = null
 	if keyboard_px > 0 and window_h > 0.0 and box != null:
 		layer = _layer_of(ui_layer, box)

@@ -206,7 +206,6 @@ fn player_save_round_trips_the_afk_state() {
         items: vec![("强化宝石".into(), 500)],
         sample_days: 3,
     });
-    player.manage_time_seconds = 7_200;
 
     // Act
     let json = serde_json::to_string(&player).expect("encode player");
@@ -214,7 +213,6 @@ fn player_save_round_trips_the_afk_state() {
 
     // Assert
     assert_eq!(decoded.afk, player.afk);
-    assert_eq!(decoded.manage_time_seconds, 7_200);
 }
 
 #[test]
@@ -285,13 +283,15 @@ fn daily_view() -> DailyTasksView {
         kill_choices: vec!["强化宝石×1".into()],
         deliver_choices: vec!["兽魂石×2".into()],
         purchases_left: 5,
+        finished_days: 4,
+        trade_days: 7,
         purchases: vec![PurchaseView {
             material: "兔毛".into(),
             skill: "剥取".into(),
             rank: 0,
             count: 10,
             sources,
-            reward: "仙币×5000".into(),
+            reward: "钱×5000".into(),
             pet_reward: "灵泉露×1".into(),
         }],
     }

@@ -199,9 +199,9 @@ fn prefetch_stops_for_the_frame_once_its_pixels_are_enough_to_upload() {
 
     // Act
     let clip = queue.serve(0.1);
-    queue.turns.finished("clip", PACED_BYTES / 2);
+    queue.turns.finished(Some("clip"), PACED_BYTES / 2);
     let first = queue.serve(0.1);
-    queue.turns.finished("prefetch-1", PACED_BYTES / 2);
+    queue.turns.finished(Some("prefetch-1"), PACED_BYTES / 2);
     let full = queue.serve(0.1);
     let tile = queue.add(true, "tile");
     let tile_runs = queue.turns.may_run(tile, Room::Any);
@@ -404,4 +404,25 @@ fn what_on_screen_actors_wait_for_goes_on_in_a_frame_that_is_nearly_long() {
         // Assert
         assert_eq!((first, after_its_share), (runs, false), "{want:?}");
     }
+}
+
+#[test]
+fn the_pictures_of_one_rendered_frame_are_bounded() {
+    // Arrange
+    let mut queue = Queue::default();
+    for name in ["ground-1", "ground-2", "ground-3"] {
+        queue.add(true, name);
+    }
+
+    // Act
+    queue.serve(0.1);
+    queue.turns.finished(None, FRAME_BYTES - 1);
+    let below = queue.serve(0.1);
+    queue.turns.finished(None, 1);
+    let full = queue.serve(0.1);
+    queue.turns.begin_frame();
+    let next = queue.serve(0.1);
+
+    // Assert
+    assert_eq!((below, full, next), (Some("ground-2"), None, Some("ground-3")));
 }

@@ -126,7 +126,8 @@ realmkit（通用引擎库，github.com/Shuozeli/realmkit）
 ### 2.6 视野：谁能看到谁
 
 - 进图时依次发：`EnterMap`（带上看得见的 NPC 和地上物品）→ `S2cWorldSnapshot` 基线 →
-  状态、属性、背包、技能等。
+  附近有玩家或地上有东西时再发一次 `NpcVisibility`（`ws/login_nearby.rs`）→ 状态、属性、背包、技能等。
+  客户端以基线为准，基线里没有附近玩家的帮派和地上物品，旧客户端也不读其中的摊位，所以要补这一次。
 - 之后只发增量事件：`NpcSpawned` / `NpcChanged` / `NpcDespawned` / `NpcUpdate`、
   `ActorMotionPlan` 等。
 - 过滤在 `SessionVisibility::filter_map_event`（`world.rs`）。它用 realmkit 的

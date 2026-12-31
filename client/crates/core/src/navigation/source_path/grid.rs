@@ -1,10 +1,8 @@
-//! The source static obstacle grid (`KsMapObst`) and live actor occupancy.
+//! The source static obstacle grid (`KsMapObst`).
 //!
 //! Cells are 64 world units wide and 32 high. `MAP_OBST` is always blocked;
 //! `LOW_OBST` blocks walkers and opens for mounted/flying movers. The packed
 //! form stores two bits per cell, least-significant pair first.
-
-use std::collections::HashSet;
 
 pub const CELL_WIDTH: u16 = 64;
 pub const CELL_HEIGHT: u16 = 32;
@@ -126,26 +124,5 @@ impl SourceObstacleGrid {
         let row = isize::try_from(y / CELL_HEIGHT).unwrap_or(isize::MAX);
         self.cell(col, row)
             .is_some_and(|class| class.is_passable(mounted))
-    }
-}
-
-/// Live, source-visible actor occupancy (`NPC_OBST`) for an on-foot path
-/// decision. Mounted and flying walkers use the source's separate grid,
-/// which never receives these marks.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct SourceOccupancy {
-    cells: HashSet<(u16, u16)>,
-}
-
-impl SourceOccupancy {
-    pub fn mark(&mut self, x: u16, y: u16) {
-        self.cells.insert((x / CELL_WIDTH, y / CELL_HEIGHT));
-    }
-
-    pub fn contains_cell(&self, col: isize, row: isize) -> bool {
-        match (u16::try_from(col), u16::try_from(row)) {
-            (Ok(col), Ok(row)) => self.cells.contains(&(col, row)),
-            _ => false,
-        }
     }
 }

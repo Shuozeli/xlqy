@@ -43,7 +43,7 @@ fn render(
                 WindowId::TaskQuery,
                 None,
                 Some(view),
-                &[],
+                xlqy_core::wayfinding::places::Here { map: "", pos: (0.0, 0.0) },
                 &mut interactive,
                 &mut events,
                 &mut trace,

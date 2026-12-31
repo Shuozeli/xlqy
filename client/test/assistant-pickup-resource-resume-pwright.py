@@ -273,11 +273,11 @@ def create_character(browser: GameBrowser, account: str) -> str:
     browser.websocket_preflight()
     browser.forget_remembered_login()
     browser.click("session.login.clear")
-    for field, value in (("account", account), ("password", "play")):
+    for field, value in (("account", account), ("password", "playpass")):
         browser.click("session.login." + field)
         for character in value:
             browser.pw("press", character)
-    browser.click("session.login.register")
+    browser.register(account, "playpass")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterSelect'")
     browser.click("session.character-select.create")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterCreate'")
@@ -321,7 +321,6 @@ def configure(browser: GameBrowser) -> dict:
         ("draft_auto_team", "assistant.auto-team.master"),
         ("draft_auto_open_package", "assistant.auto-open-package.master"),
         ("draft_auto_repair", "assistant.auto-repair.master"),
-        ("draft_auto_identify", "assistant.auto-identify.master"),
     ):
         RESOURCES.set_flag(browser, expression, control, False)
     browser.click("assistant.tab.保护助手")

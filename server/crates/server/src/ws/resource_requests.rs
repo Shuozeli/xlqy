@@ -1,13 +1,18 @@
 //! Authenticated path resources over the game transport.
 //!
-//! A Steam peer cannot rely on the HTTP `/path` endpoint. Paths are served only
-//! after character admission and only for the character's current map. Map
-//! resources come from the client's own package and are always refused here.
+//! Paths are served only after character admission and only for the
+//! character's current map. A worker plans them, and the answer comes when it
+//! is ready: the session goes on meanwhile. Map resources come from the
+//! client's own package and are always refused here.
 
 use std::time::{Duration, Instant};
 
-use xlqy3_shared::{models::C2sMsg, proto::wrapper::xlqy3::proto as p};
+use xlqy3_shared::{
+    models::{C2sMsg, PlayerState},
+    proto::wrapper::xlqy3::proto as p,
+};
 
+use crate::world::route_planning::{RouteAnswer, RouteQuestion};
 use crate::world::SharedWorld;
 
 const MAX_FRAME_BODY: usize = 4 * 1024 * 1024;
@@ -52,9 +57,10 @@ impl ResourceRequestLimiter {
     }
 }
 
-pub(super) async fn respond(
+/// The answer, or `None` when it comes later or there is none.
+pub(super) fn respond(
     msg: &C2sMsg,
-    current_map: &str,
+    player: &PlayerState,
     world: &SharedWorld,
     limiter: &mut ResourceRequestLimiter,
 ) -> Option<Vec<u8>> {
@@ -82,38 +88,57 @@ pub(super) async fn respond(
                     p::ResourceErrorKind::RateLimited,
                 ));
             }
-            if map != current_map {
+            if *map != player.map {
                 return Some(error_frame(
                     *request_id,
                     map,
                     p::ResourceErrorKind::Unauthorized,
                 ));
             }
-            let world = world.lease().await;
-            let occupancy = crate::world::source_player_path_occupancy(&world, map, *mounted);
-            let path = world.data.passability.find_source_path_with_occupancy(
-                map, *start_x, *start_y, *end_x, *end_y, *mounted, &occupancy,
-            );
             // Source KmNpc::FindPath failure means DoStand: never substitute
             // a straight segment that can end between source path cells.
             let _ = strict_source;
-            let (waypoints, effective_end, target_was_blocked) = if let Some(path) = path {
-                (path.waypoints, path.effective_end, path.target_was_blocked)
-            } else {
-                return Some(error_frame(*request_id, map, p::ResourceErrorKind::NoPath));
+            let question = RouteQuestion {
+                map: map.clone(),
+                from: (*start_x, *start_y),
+                to: (*end_x, *end_y),
+                over_low: *mounted,
             };
-            drop(world);
-            let frame = correlated_path_frame(
-                *request_id,
-                map,
-                (*end_x, *end_y),
-                effective_end,
-                target_was_blocked,
-                &waypoints,
-            );
-            Some(bounded_frame(frame, *request_id, map))
+            let (id, asked, request_end) = (*request_id, map.clone(), (*end_x, *end_y));
+            let frame = move |answer: RouteAnswer| route_frame(id, &asked, request_end, answer);
+            world
+                .open()
+                .plan_route_for_client(&player.name, id, question, frame);
+            None
+        }
+        C2sMsg::Feedback { text, details } => {
+            crate::feedback::receive(&mut world.open(), player, text, details)
         }
         _ => None,
+    }
+}
+
+fn route_frame(
+    request_id: u64,
+    map: &str,
+    request_end: (u16, u16),
+    answer: RouteAnswer,
+) -> Vec<u8> {
+    match answer {
+        Ok(Some(path)) => {
+            let frame = correlated_path_frame(
+                request_id,
+                map,
+                request_end,
+                path.effective_end,
+                path.target_was_blocked,
+                &path.waypoints,
+            );
+            bounded_frame(frame, request_id, map)
+        }
+        Ok(None) => error_frame(request_id, map, p::ResourceErrorKind::NoPath),
+        // Nobody knows whether there is a way: ask again later.
+        Err(_) => error_frame(request_id, map, p::ResourceErrorKind::RateLimited),
     }
 }
 

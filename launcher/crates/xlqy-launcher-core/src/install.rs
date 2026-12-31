@@ -23,7 +23,9 @@ use crate::error::{fail, Classify, Kind};
 use crate::fault;
 use crate::fsutil::{free_space, remove_file, remove_tree, rename_retry, sync_dir, write_durable};
 use crate::journal::{self, Journal};
+use crate::launch::CONTENT_SUBDIR;
 use crate::layout::Layout;
+use crate::location::gb;
 use crate::materialize::{
     finish_tree, local_path, plan, prepare_tree, write_from_blobs, write_local_segments,
     LocalIndex,
@@ -156,6 +158,7 @@ fn install_locked(
     // Index installed trees for reuse. An old `previous` that is the
     // target itself is rebuilt from scratch (it may be stale).
     let mut index = LocalIndex::default();
+    let mut older = Vec::new();
     for v in [&st.current, &st.previous].into_iter().flatten() {
         let dir = layout.version_dir(v.build_seq);
         if v.build_seq == seq {
@@ -168,6 +171,7 @@ fn install_locked(
         if dir.is_dir() {
             if let Ok(old) = load_manifest(layout, v) {
                 index.add(&dir, &old);
+                older.push((dir, old));
             }
         }
     }
@@ -233,10 +237,15 @@ fn install_locked(
         report.refetched_after_verify = refetch.len();
         refetch_files(layout, transport, release, opts, progress, &staging, &refetch)?;
     }
+    // The game cannot show the world without these: any failure here fails
+    // the install.
+    crate::xbp::make_for_update(&staging, m, &older, opts.threads, progress, &log)?;
     // The verified tree: convert the sprite sheets to XSF sprite packs
     // once here instead of decoding PNG sheets in every game session
-    // (xsf/mod.rs; only a cancel stops the install).
-    crate::xsf::optimize_version(&staging, opts.threads, progress, &log)?;
+    // (xsf/mod.rs; only a cancel stops the install), unless an installed
+    // version has the same.
+    crate::packs::carry_over(&staging, m, &older, &log);
+    crate::xsf::optimize_missing(&staging, opts.threads, progress, &log)?;
     // And the small images the client reads at startup into a few packs
     // (xsb/mod.rs; only a cancel stops the install).
     crate::xsb::pack_version(&staging, progress, &log)?;
@@ -252,6 +261,9 @@ fn install_locked(
     rename_retry(&staging, &target).kind(Kind::Permission)?;
     sync_dir(&layout.versions());
     fault::hit("after-rename");
+    if crate::xsb::has_assets(&target) {
+        crate::packs::check_all_next(layout, "a new version");
+    }
     let installed = Installed {
         build_seq: seq,
         version: m.version.clone(),
@@ -281,6 +293,20 @@ fn install_locked(
         report.files_reused
     ));
     Ok(report)
+}
+
+/// The blobs that an install of `m` takes from elsewhere than the installed
+/// versions.
+pub(crate) fn needed_blobs(layout: &Layout, m: &Manifest) -> Result<Vec<xlqy_dist_core::model::BlobRef>> {
+    let st = state::load(&layout.state_file())?;
+    let mut index = LocalIndex::default();
+    for v in st.iter().flat_map(|s| [&s.current, &s.previous]).flatten().filter(|v| v.build_seq != m.build_seq) {
+        let dir = layout.version_dir(v.build_seq);
+        if let Some(old) = load_manifest(layout, v).ok().filter(|_| dir.is_dir()) {
+            index.add(&dir, &old);
+        }
+    }
+    Ok(plan(m, &index).blobs(m))
 }
 
 fn refetch_files(
@@ -321,7 +347,19 @@ fn refetch_files(
     }
 }
 
-/// Free space >= blobs still to download + bytes of files to write + 10%.
+/// About the room for the pictures made after the download (`xbp`): 1.77
+/// times their WebP files in 3.0.6, and a reserve. Measured on NTFS: a first
+/// install of 3.0.6 uses 16.8 GB at most and is asked for 17.9 GB.
+fn picture_bytes(m: &Manifest) -> u64 {
+    let recipe = format!("{CONTENT_SUBDIR}/{}", crate::xbp::RECIPE_ENTRY);
+    if !m.entries.iter().any(|entry| entry.path == recipe) {
+        return 0;
+    }
+    let webp = |path: &str| path.contains("/assets/hd/") && path.ends_with(".webp");
+    m.entries.iter().filter(|entry| webp(&entry.path)).map(|entry| entry.size).sum::<u64>() * 21 / 10
+}
+
+/// Free space >= pictures to make + blobs still to download + bytes of files to write + 10%.
 fn check_space(
     layout: &Layout,
     m: &Manifest,
@@ -338,11 +376,11 @@ fn check_space(
         .filter(|&&i| m.entries[i].kind == EntryKind::File)
         .map(|&i| m.entries[i].size)
         .sum();
-    let need = (download + write) + (download + write) / 10;
+    let need = (download + write) + (download + write) / 10 + picture_bytes(m);
     match free_space(&layout.root) {
         Some(free) if free < need => Err(fail(
             Kind::DiskFull,
-            format!("need {need} bytes, {free} available at {}", layout.root.display()),
+            format!("需要 {} GB，{} 只剩 {} GB", gb(need), layout.root.display(), gb(free)),
         )),
         _ => Ok(()),
     }

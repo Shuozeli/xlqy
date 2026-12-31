@@ -49,11 +49,10 @@ pub(super) fn hud_images_ready(world: &World) -> Result<Vec<String>, String> {
     check_hud_images(&world.resource::<ScreenUiTrace>().0)
 }
 
-const REQUIRED_HUD_IMAGES: [&str; 21] = [
+const REQUIRED_HUD_IMAGES: [&str; 20] = [
     "hud",
     "hud.current-skill",
     "hud.assistant-toggle",
-    "hud.action.status",
     "hud.action.inventory",
     "hud.action.task",
     "hud.action.guild",

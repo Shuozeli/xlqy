@@ -60,7 +60,6 @@ const SUITE_05_WORLD = {
               item: '屠神战盔',
               enchant: 5,
               bound: false,
-              identified: true,
               item_class: 4,
               quality: 4,
               appearance_flags: 1327640,
@@ -378,7 +377,7 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     // TC-05.6d: the life skill 销毁 is the way for a bound item.
     await harness.tapHud('bag.recycle');
     await harness.waitForHud('sheet.craft', 5_000);
-    await harness.tapHud('sheet.craft.tab.craft');
+    await harness.tapHud('sheet.craft.tab.make');
     await harness.tapHud('craft.op.20');
     await harness.tapHud(`craft.put.${(await bagItem('青霜剑')).slot}`);
     await harness.waitForHud('craft.unstage.0', 5_000);

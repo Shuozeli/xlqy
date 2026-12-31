@@ -69,7 +69,7 @@ async fn real_client_quick_assignment_preserves_running_assistant_and_broadcasts
     let runtime = &world.assistant_runtimes[&port.player.name];
     assert_eq!(runtime.revision, revision);
     assert_ne!(runtime.phase, crate::assistant::Phase::Idle);
-    let observed = crate::assistant::observe_world(&port.player, &world);
+    let observed = crate::assistant::observe_world(&port.player, &world, None);
     assert_eq!(observed.player.quick_skill_ids, port.player.quick_skill_ids);
     assert!(messages(&port.response)
         .iter()

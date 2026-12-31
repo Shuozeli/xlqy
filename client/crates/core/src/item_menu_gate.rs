@@ -54,7 +54,7 @@ pub(crate) fn after(model: &mut UiModel, world: &WorldSnapshot, out: &mut Vec<Se
             let total = expected_unit_price.saturating_mul(u64::from(*quantity));
             let gold = u64::try_from(world.char.gold.max(0)).unwrap_or(0);
             if gold < total {
-                notice = Some(crate::tr!("你没有足够的仙币购买这件物品"));
+                notice = Some(crate::tr!("你没有足够的钱购买这件物品"));
             }
             gold >= total
         }

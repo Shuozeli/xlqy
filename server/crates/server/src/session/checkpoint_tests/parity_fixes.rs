@@ -53,7 +53,7 @@ async fn manual_rejected_checkpoint_leaves_the_stand_broadcast_to_the_client_dos
     let mut observer = f.world.lease().await.maps[MAP].observe();
 
     // Act
-    let frames = move_to(&mut f, START.0 + 129, START.1).await;
+    let frames = move_to(&mut f, FAR.0, FAR.1).await;
 
     // Assert: RecvSpcPos only corrects; the client's DoStand sends the stand.
     assert_eq!(move_result(&frames), Some((START.0, START.1, false)));
@@ -66,7 +66,7 @@ async fn client_stand_after_rejected_checkpoint_stops_the_run_and_broadcasts_pla
     // Arrange
     let mut f = fixture();
     start_run(&mut f).await;
-    let rejected = move_result(&move_to(&mut f, START.0 + 129, START.1).await);
+    let rejected = move_result(&move_to(&mut f, FAR.0, FAR.1).await);
     assert_eq!(rejected, Some((START.0, START.1, false)));
     let mut observer = f.world.lease().await.maps[MAP].observe();
 
@@ -174,4 +174,45 @@ async fn accepted_checkpoint_outside_every_trap_keeps_the_player_on_the_map() {
         .iter()
         .any(|frame| matches!(frame, S2cMsg::EnterMap { .. })));
     assert_eq!(f.player.map, MAP);
+}
+
+#[tokio::test]
+async fn a_portal_ends_the_open_dialogue() {
+    // Arrange
+    let mut f = fixture();
+    install_trap(&f).await;
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    f.world.lease().await.data_mut().task_ir =
+        Some(crate::task_ir::TaskIrCatalogue::load(&data).expect("selected task IR"));
+    (f.player.x, f.player.y) = TRAP_POINT;
+    let life = f.player.life;
+    (f.player.dead, f.player.life) = (true, 0);
+    f.world
+        .lease()
+        .await
+        .online
+        .insert(f.player.name.clone(), f.player.clone());
+    let (publication, _) = begin_source_player_death_dialogue(&mut f.player, &f.world)
+        .await
+        .expect("a dialogue");
+    publication.publish(&f.world).await;
+    (f.player.dead, f.player.life) = (false, life);
+    f.world
+        .lease()
+        .await
+        .online
+        .insert(f.player.name.clone(), f.player.clone());
+
+    // Act
+    let portal_id = "portal/region/checkpoint-trap".into();
+    let _ = send(&mut f, C2sMsg::UsePortal { portal_id }).await;
+
+    // Assert
+    assert_eq!(f.player.map, TRAP_DESTINATION_MAP);
+    assert!(!f
+        .world
+        .lease()
+        .await
+        .task_dialogues
+        .contains_key(&f.player.name));
 }

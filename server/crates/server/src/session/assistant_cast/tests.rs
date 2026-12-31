@@ -178,8 +178,10 @@ async fn dismount_cooldown_failure_cannot_be_mistaken_for_cast_readiness() {
     assert!(!ready);
     assert_eq!(port.commands, ["stand", "dismount"]);
     assert!(port.player.is_mounted());
-    assert!(messages(&port.response).iter().any(|msg| matches!(msg,
-        S2cMsg::Chat { text, .. } if text == "上下坐骑过于频繁")));
+    assert!(
+        messages(&port.response).iter().any(|msg| matches!(msg,
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "上下坐骑过于频繁"))
+    );
 }
 
 #[tokio::test]
@@ -202,8 +204,10 @@ async fn low_obstacle_keeps_the_mount_and_preserves_the_normal_failure_prompt() 
     // Assert
     assert!(!ready);
     assert!(port.player.is_mounted());
-    assert!(messages(&port.response).iter().any(|msg| matches!(msg,
-        S2cMsg::Chat { text, .. } if text == "不能在这里下坐骑")));
+    assert!(
+        messages(&port.response).iter().any(|msg| matches!(msg,
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "不能在这里下坐骑"))
+    );
 }
 
 #[tokio::test]

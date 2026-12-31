@@ -20,6 +20,11 @@ pub(crate) fn sprite_extra(cloth: u16, weapon: u16, cloth_class: u8, weapon_clas
     extra
 }
 
+/// Whether `cloth` holds a transformed body (`ChangeBody`/`SetBody`, high byte 1..=6).
+pub(crate) fn is_body_transformed(cloth: u16) -> bool {
+    (1..=6).contains(&(cloth >> 8))
+}
+
 /// The visible classes for a source appearance: `KmNpc::UpdateEquip`
 /// (KmNpc.cpp:2013-2064) shows no effect for a transformed body (high byte
 /// 1-6) or the wedding outfit (8), no aura without a clothes id and no glow
@@ -31,7 +36,7 @@ pub(crate) fn visible_classes(
     weapon_class: u8,
 ) -> (u8, u8) {
     let body = cloth >> 8;
-    if (1..=6).contains(&body) || body == 8 {
+    if is_body_transformed(cloth) || body == 8 {
         return (0, 0);
     }
     let class = |present: bool, class: u8| {

@@ -166,22 +166,20 @@ fn each_item_operation_asks_and_then_sends_itself() {
 }
 
 #[test]
-fn refine_and_sublime_ask_the_server_for_the_price() {
-    for action in [14, 15] {
-        // Arrange
-        let (mut model, mut world) = scene(action);
-        world.craft.push(sword(0));
+fn refine_asks_the_server_for_the_price() {
+    // Arrange
+    let (mut model, mut world) = scene(14);
+    world.craft.push(sword(0));
 
-        // Act
-        let sent = tap(
-            &mut model,
-            &mut world,
-            CraftBoxUiEvent::Start { quantity: 1 },
-        );
+    // Act
+    let sent = tap(
+        &mut model,
+        &mut world,
+        CraftBoxUiEvent::Start { quantity: 1 },
+    );
 
-        // Assert
-        assert_eq!(sent, [ServerAction::CraftPrompt { action }]);
-    }
+    // Assert
+    assert_eq!(sent, [ServerAction::CraftPrompt { action: 14 }]);
 }
 
 #[test]

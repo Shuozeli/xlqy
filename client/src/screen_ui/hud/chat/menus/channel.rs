@@ -6,7 +6,7 @@ use crate::ui;
 use super::super::super::HudFrame;
 
 pub(crate) fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &ui::UiModel) {
-    let panel_source = (10.0, 445.0, 72.0, 132.0);
+    let panel_source = (10.0, 401.0, 72.0, 176.0);
     let panel = frame.rect(
         panel_source.0,
         panel_source.1,
@@ -88,6 +88,37 @@ pub(crate) fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &ui::UiMo
             "hud.chat.channel-menu.panel",
             UiNodeKind::Button,
             (11.0, y, 54.0, 21.0),
+            Vec::new(),
+            Some("typed_ui_event"),
+        );
+    }
+    for (index, (label, event)) in [
+        (xlqy_core::tr!("我的坐标"), ui::UiEvent::ChatInsertMyPlace),
+        (xlqy_core::tr!("快捷短语"), ui::UiEvent::ChatPhraseMenu),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let source = (11.0, 402.0 + index as f32 * 22.0, 70.0, 21.0);
+        let row = frame.rect(source.0, source.1, source.2, source.3);
+        let semantic = format!("hud.chat.channel-menu.insert.{index}");
+        let response = frame.interact(ui, &semantic, row);
+        if response.clicked() {
+            frame.events.push(event);
+            frame.events.push(ui::UiEvent::ChatChannelMenu);
+        }
+        ui.painter().text(
+            row.center(),
+            egui::Align2::CENTER_CENTER,
+            label,
+            crate::screen_ui::fonts::source(frame.plane.scale),
+            if response.hovered() { egui::Color32::YELLOW } else { egui::Color32::WHITE },
+        );
+        frame.record(
+            semantic,
+            "hud.chat.channel-menu.panel",
+            UiNodeKind::Button,
+            source,
             Vec::new(),
             Some("typed_ui_event"),
         );

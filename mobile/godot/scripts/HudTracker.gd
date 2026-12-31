@@ -1,8 +1,9 @@
 class_name HudTracker
 extends PanelContainer
 ## The one current goal, under the hero card: its row opens 任务, 自动 starts
-## 自动任务. 日常 below it is folded: today's chosen tasks with progress, 活跃度
-## and claimable chests; a row opens 日常福利.
+## 自动任务. A newcomer without a quest is led to the first one by either.
+## 日常 below it is folded: today's chosen tasks with progress, 活跃度 and
+## claimable chests; a row opens 日常福利.
 
 signal request_sheet(sheet_name: Variant)
 
@@ -15,14 +16,19 @@ var quest_row: Button = null
 var auto_btn: Button = null
 var status_row: Label = null
 var quest_idx := -1
+## Whom a newcomer without a quest asks first; empty for everybody else.
+var tip_npc := ""
 var guiding := false
 var folded := true
+## What the last sync showed: a tap on the heading draws it again at once.
+var shown: Array[Dictionary] = [{}, {}]
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(WIDTH, 0)
 	size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	add_theme_stylebox_override("panel", UIKit.style_box(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 8, 1, 4, 3))
+	FrameArt.dress(self, "panel")
 	visible = false
 	UIKit.tag_hud(self, "hud.tracker")
 	var box := VBoxContainer.new()
@@ -36,13 +42,20 @@ func _init() -> void:
 	quest_row = _flat("hud.quest", UIKit.COL_GOLD)
 	quest_row.custom_minimum_size = Vector2(0, 44)
 	quest_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	quest_row.pressed.connect(func() -> void: request_sheet.emit("tasks"))
+	quest_row.pressed.connect(func() -> void:
+		if tip_npc != "":
+			UIKit.act("guide_find", tip_npc)
+		else:
+			request_sheet.emit("tasks")
+	)
 	quest_box.add_child(quest_row)
 	auto_btn = UIKit.btn("自动", "hud.quest.auto", "gold", 14, 44.0)
 	auto_btn.custom_minimum_size = Vector2(62, 44)
 	auto_btn.pressed.connect(func() -> void:
 		if guiding:
 			UIKit.act("guide_stop")
+		elif tip_npc != "":
+			UIKit.act("guide_find", tip_npc)
 		elif quest_idx >= 0:
 			UIKit.act("guide_quest", "", quest_idx)
 	)
@@ -56,6 +69,7 @@ func _init() -> void:
 	head.pressed.connect(func() -> void:
 		folded = not folded
 		UIKit.mark_dirty()
+		sync(shown[0], shown[1])
 	)
 	box.add_child(head)
 	for i in range(ROWS + 1):
@@ -83,12 +97,14 @@ func _flat(id: String, col: Color) -> Button:
 ## The quest rows. Returns whether they are shown.
 func _sync_guide(guide: Dictionary) -> bool:
 	guiding = UIKit.b(guide, "active")
-	var quest := UIKit.dict(guide, "quest")
+	var tip := UIKit.dict(guide, "tip")
+	tip_npc = UIKit.s(tip, "npc") if not guiding else ""
+	var quest := tip if not tip.is_empty() else UIKit.dict(guide, "quest")
 	quest_idx = UIKit.i(quest, "idx", -1) if not quest.is_empty() else -1
-	var title := UIKit.s(quest, "title") if quest_idx >= 0 else "自动寻路"
+	var title := UIKit.s(quest, "title") if not quest.is_empty() else "自动寻路"
 	var goal := UIKit.s(quest, "goal")
 	_set_text(quest_row, "当前目标：%s" % title if goal == "" else "当前目标：%s\n%s" % [title, goal])
-	_set_text(auto_btn, "停止" if guiding else "自动")
+	_set_text(auto_btn, "停止" if guiding else ("前往" if tip_npc != "" else "自动"))
 	var status := UIKit.s(guide, "status") if guiding else ""
 	var route := UIKit.arr(guide, "route")
 	if route.size() > 1:
@@ -100,7 +116,7 @@ func _sync_guide(guide: Dictionary) -> bool:
 		"font_color", UIKit.COL_GOLD if UIKit.b(guide, "waiting") else UIKit.COL_JADE
 	)
 	_show(status_row, status != "")
-	var on := guiding or quest_idx >= 0
+	var on := guiding or not quest.is_empty()
 	_show(quest_row, on)
 	_show(auto_btn, on)
 	return on
@@ -119,6 +135,7 @@ func _show(node: Control, want: bool) -> void:
 		UIKit.mark_dirty()
 
 func sync(tracker: Dictionary, guide: Dictionary) -> void:
+	shown = [tracker, guide]
 	var quest_on := _sync_guide(guide)
 	var list := UIKit.arr(tracker, "rows")
 	var chests := UIKit.i(tracker, "chests")

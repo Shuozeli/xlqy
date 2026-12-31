@@ -3,6 +3,7 @@
 
 use super::super::clog;
 use super::stream;
+use crate::runtime_config::art_set;
 
 /// Fetch one complete typed resource: terrain, roads, buildings, and
 /// painter-order anchors. Missing or malformed FBS fails closed.
@@ -19,7 +20,7 @@ pub fn fetch_map(name: &str) {
         let fetched = stream::file(relative).await;
         let fetched_at = super::budget::now_ms();
         let decoded = fetched.map(|bytes| xlqy_wire::decode_s2c(&bytes));
-        crate::game_render::map::change_timeline::record_map_frame(
+        crate::runtime::map_timeline::record_map_frame(
             &name,
             fetched_at - started,
             super::budget::now_ms() - fetched_at,
@@ -51,7 +52,8 @@ pub fn prefetch_map(name: &str) {
     };
     stream::prefetch(relative.to_owned());
     if let Some(stem) = relative.strip_suffix(".fbs") {
-        stream::prefetch(format!("{stem}.jpg"));
+        let picture = art_set::address(format!("assets/{stem}.jpg"));
+        stream::prefetch(picture.trim_start_matches("assets/").to_owned());
     }
     let name = name.to_owned();
     wasm_bindgen_futures::spawn_local(async move {
@@ -69,7 +71,7 @@ pub fn prefetch_map(name: &str) {
             return;
         };
         if !resource.image.is_empty() {
-            crate::screen_ui::hud::minimap::warm(crate::static_asset_url(&resource.image));
+            crate::runtime::asset_loading::warm_minimap(crate::static_asset_url(&resource.image));
         }
         super::xsm::prefetch_map_packs(&resource);
     });

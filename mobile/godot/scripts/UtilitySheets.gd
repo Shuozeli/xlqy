@@ -6,16 +6,21 @@ const GUILD_RANKING := 5
 
 var assistant := AssistantSheet.new()
 var daily := DailySheet.new()
+var feedback := FeedbackPage.new()
 var prompt_draft: String = ""
 var last_prompt_sig: String = ""
 ## Opens the chat page with a name to whisper to (set by `Main`).
 var whisper: Callable
+## Opens another sheet by its name (set by `Main`).
+var open_sheet: Callable
 
 func on_open_sheet(sheet_id: String) -> void:
 	if sheet_id == "assistant":
 		assistant.open()
 	elif sheet_id == "activity":
 		daily.topic = 0
+	elif sheet_id == "feedback":
+		UIKit.act("feedback_open")
 
 func build_utility(
 	host: Control,
@@ -38,6 +43,10 @@ func build_utility(
 			_build_log(host, snap, on_close)
 		"settings":
 			_build_settings(host, snap, on_close)
+		"feedback":
+			feedback.build(host, snap, on_close)
+		"guide":
+			GuidePage.build(host, on_close)
 
 func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	var act_d := UIKit.dict(snap, "activity")
@@ -190,7 +199,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		var tv := VBoxContainer.new()
 		tv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tv.add_child(UIKit.label("每月签到 · 本月已签 %d 天" % UIKit.i(wf, "signedCount", 0), 13, UIKit.COL_GOLD))
-		tv.add_child(UIKit.wrap_label(UIKit.s(wf, "signDailyContents", "每日签到可得仙币与元神，累签解锁洗练石与元宝"), 12, UIKit.COL_MUTED))
+		tv.add_child(UIKit.wrap_label(UIKit.s(wf, "signDailyContents", "每日签到可得钱与元神，累签解锁天兽令与强化宝石"), 12, UIKit.COL_MUTED))
 		th.add_child(tv)
 		var wsb := UIKit.btn("今日已签 ✓" if signed_today else "立即签到", "activity.welfare.signin", "gold", 12, 38.0)
 		wsb.disabled = signed_today
@@ -210,7 +219,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			mc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var mv := VBoxContainer.new()
 			mv.add_child(UIKit.label("累签 %d 天 %s" % [UIKit.i(m, "days"), "✓" if UIKit.b(m, "reached") else ""], 12, UIKit.COL_GOLD))
-			mv.add_child(UIKit.wrap_label(UIKit.s(m, "contents", "元宝与洗练石"), 12, UIKit.COL_MUTED))
+			mv.add_child(UIKit.wrap_label(UIKit.s(m, "contents", "钱与天兽令"), 12, UIKit.COL_MUTED))
 			mc.add_child(mv)
 			ms_row.add_child(mc)
 		content.add_child(ms_row)
@@ -244,9 +253,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		content.add_child(days_grid)
 
 		content.add_child(UIKit.label(
-			"本周活动元宝：%d/%d · 账号领奖角色：%d/%d" % [
-				UIKit.i(wf, "weekItemGold", 0),
-				UIKit.i(wf, "weekItemGoldCap", 500),
+			"账号领奖角色：%d/%d" % [
 				UIKit.i(wf, "accountClaimers", 0),
 				UIKit.i(wf, "accountClaimersMax", 2),
 			],
@@ -347,7 +354,7 @@ func _build_activity(host: Control, snap: Dictionary, on_close: Callable) -> voi
 			13,
 			UIKit.COL_GOLD
 		))
-		twv.add_child(UIKit.label("核心产出：洗练石 · 升级宝石 · 神器碎片（10/20/30层）· 每日首层 +10 活跃", 11, UIKit.COL_JADE))
+		twv.add_child(UIKit.label("核心产出：钱 · 天兽令 · 强化宝石（周日24:00周榜结算）· 每日首层 +10 活跃", 11, UIKit.COL_JADE))
 		twh.add_child(twv)
 		var sp_ex := UIKit.btn("灵兽使者兑换", "activity.spirit_exchange", "default", 12, 38.0)
 		sp_ex.pressed.connect(func() -> void:
@@ -451,6 +458,10 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	del_rd.pressed.connect(func() -> void: UIKit.act("mail_del_read"))
 	hr.add_child(del_rd)
 
+	var gift := UIKit.btn("兑换礼包码", "mail.gift_code", "default", 12, 30.0)
+	gift.pressed.connect(func() -> void: UIKit.act("mail_gift_code"))
+	hr.add_child(gift)
+
 	var body: VBoxContainer = sh["body"]
 	if UIKit.s(mb, "notice") != "":
 		body.add_child(UIKit.wrap_label(UIKit.s(mb, "notice"), 13, UIKit.COL_JADE, "mail.notice"))
@@ -539,9 +550,10 @@ func _build_mail(host: Control, snap: Dictionary, on_close: Callable) -> void:
 func _build_ranking(host: Control, snap: Dictionary, on_close: Callable) -> void:
 	var rk := UIKit.dict(snap, "ranking")
 	var cat := UIKit.i(rk, "category", 0)
-	var cats := ["等级榜", "元神榜", "财富榜", "好感榜", "杀手榜", "帮派榜"]
+	# By the number of the original's page; its 财富 page (2) is gone.
+	var cats := {0: "等级榜", 1: "元神榜", 3: "好感榜", 4: "杀手榜", 5: "帮派榜"}
 	var tabs: Array = []
-	for idx in range(cats.size()):
+	for idx: int in cats:
 		tabs.append({"id": str(idx), "label": cats[idx]})
 
 	var sh := UIKit.make_sheet(
@@ -739,6 +751,7 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		ob.pressed.connect(func() -> void: UIKit.act("toggle_opt", "", oidx))
 		opt_grid.add_child(ob)
+	lv.add_child(UIKit.wrap_label("「发送错误报告」：程序出错时，把出错的位置和种类、游戏版本、手机型号、安卓版本、内存，和出错前的连接、加载、页面记录发给我们，不含账号、密码、角色名和聊天。", 11, UIKit.COL_MUTED))
 	var reset_b := UIKit.btn("恢复默认设置", "settings.reset", "default", 13, 42.0)
 	reset_b.pressed.connect(func() -> void: UIKit.act("settings_reset"))
 	lv.add_child(reset_b)
@@ -751,6 +764,8 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 
 	rv.add_child(UIKit.label("当前角色：%s\n所在地图：%s" % [UIKit.s(hero, "name"), UIKit.s(hero, "map")], 13, UIKit.COL_MUTED))
 	rv.add_child(SettingsExtras.tools(host))
+	rv.add_child(SettingsExtras.feedback_key(open_sheet))
+	rv.add_child(SettingsExtras.guide_key(open_sheet))
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	rv.add_child(spacer)
@@ -765,18 +780,12 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		UIKit.act("rest")
 		on_close.call()
 	)
-	var trust_b := UIKit.btn("🌙 离线托管挂机", "settings.trust", "default", 15, 48.0)
-	trust_b.pressed.connect(func() -> void:
-		UIKit.act("logout", "trust")
-		on_close.call()
-	)
 	var out_b := UIKit.btn("返回登录界面", "settings.logout", "danger", 15, 48.0)
 	out_b.pressed.connect(func() -> void:
 		UIKit.act("logout", "login")
 		on_close.call()
 	)
 	rv.add_child(rest_b)
-	rv.add_child(trust_b)
 	rv.add_child(quit_b)
 	rv.add_child(out_b)
 
@@ -804,6 +813,7 @@ func build_prompt(host: Control, prompt: Dictionary) -> void:
 	backdrop.add_child(center)
 
 	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 20, 16, "sheet.prompt")
+	FrameArt.dress(card, "window")
 	card.custom_minimum_size = Vector2(430, 0)
 	center.add_child(card)
 

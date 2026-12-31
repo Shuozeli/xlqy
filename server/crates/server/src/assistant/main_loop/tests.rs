@@ -24,7 +24,7 @@ fn fixture() -> (Runtime, PlayerObservation) {
         life_max: 100,
         ..Default::default()
     };
-    let observed = crate::assistant::observe_world(&player, &world).player;
+    let observed = crate::assistant::observe_world(&player, &world, None).player;
     let mut runtime = Runtime::default();
     runtime.start_at(1, 0, config(), 750).unwrap();
     (runtime, observed)
@@ -69,7 +69,7 @@ fn vending_crafting_and_item_use_do_not_synthetically_suspend_on_normal() {
             }
             _ => unreachable!(),
         }
-        let observed = crate::assistant::observe_world(&player, &world).player;
+        let observed = crate::assistant::observe_world(&player, &world, None).player;
         let mut runtime = Runtime::default();
         runtime.start_at(1, 0, config(), 750).unwrap();
         medicine_callback(&mut runtime, 750);
@@ -318,6 +318,30 @@ fn auto_open_preempts_pickup_and_roaming_only_while_on_normal_is_running() {
         }] if actual == &selection
     ));
     assert!(stopped.is_empty());
+}
+
+#[test]
+fn a_package_that_stays_closed_does_not_keep_the_assistant_from_its_work() {
+    // Arrange
+    let (mut runtime, mut player) = fixture();
+    player.package_to_open = Some(super::super::auto_open::Selection {
+        container: xlqy3_shared::models::ItemContainer::Bag,
+        slot: 6,
+        item_name: "小破包".into(),
+        source_instance_id: 61,
+    });
+    let opens = |intents: &[Intent]| matches!(intents, [Intent::OpenPackage { .. }]);
+    let first = runtime.tick_admitted(1_000, &player, &[], &[], Some(1));
+    runtime.package_stayed_closed(1_000);
+
+    // Act
+    let next = runtime.tick_admitted(2_000, &player, &[], &[], Some(2));
+    let later = runtime.tick_admitted(31_000, &player, &[], &[], Some(3));
+
+    // Assert
+    assert!(opens(&first));
+    assert!(matches!(next.as_slice(), [Intent::NavigateToRoam { .. }]));
+    assert!(opens(&later));
 }
 
 #[test]

@@ -188,7 +188,7 @@ fn confirming_a_stall_purchase_without_enough_gold_sends_nothing() {
 
     // Assert
     assert!(actions.is_empty());
-    assert_eq!(notice(&model), Some("你没有足够的仙币购买这件物品"));
+    assert_eq!(notice(&model), Some("你没有足够的钱购买这件物品"));
 }
 
 #[test]
@@ -204,7 +204,7 @@ fn a_stall_quantity_beyond_the_gold_is_refused_after_the_quantity_box() {
 
     // Assert
     assert!(actions.is_empty());
-    assert_eq!(notice(&model), Some("你没有足够的仙币购买这件物品"));
+    assert_eq!(notice(&model), Some("你没有足够的钱购买这件物品"));
 }
 
 #[test]
@@ -226,7 +226,7 @@ fn an_affordable_stall_purchase_is_sent() {
 }
 
 #[test]
-fn warehouse_gold_prompts_use_the_source_text_and_eight_digits() {
+fn warehouse_gold_prompts_use_the_source_text_and_v3_u64_digits() {
     // Arrange
     let mut model = UiModel::default();
     reduce(
@@ -237,12 +237,12 @@ fn warehouse_gold_prompts_use_the_source_text_and_eight_digits() {
         },
     );
 
-    // Act
+    // Act: XLQY 3.0 allows multi-亿 u64 inputs (up to 18 digits).
     reduce(&mut model, UiEvent::ModalDraftChanged("1234567890".into()));
 
     // Assert
     assert_eq!(prompt(&model), Some("输入取钱数量："));
-    assert_eq!(model.modal_draft, "12345678");
+    assert_eq!(model.modal_draft, "1234567890");
 }
 
 #[test]

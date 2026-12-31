@@ -1,0 +1,690 @@
+{
+ "schema_version": 1,
+ "rewards": [
+  {
+   "quest": "【启缘篇】东施借镜",
+   "exp": 6500,
+   "gold": 20,
+   "fame": 1,
+   "items": [
+    {"item": "止血散", "count": 3},
+    {"zh": "本门派武器1件", "en": "1 weapon for your class"}
+   ]
+  },
+  {
+   "quest": "【启缘篇】手足情深",
+   "exp": 8000,
+   "gold": 35,
+   "fame": 1,
+   "items": [
+    {"zh": "本门派衣服1件", "en": "1 piece of armour for your class"}
+   ]
+  },
+  {
+   "quest": "【启缘篇】消灭害虫",
+   "exp": 10000,
+   "gold": 45,
+   "fame": 1,
+   "items": [
+    {"zh": "馒头3个或清酒3个（看门派）", "en": "3 Mantou or 3 Clear Wine, depending on your class"},
+    {"zh": "本门派头饰1件", "en": "1 headwear for your class"}
+   ]
+  },
+  {
+   "quest": "【启缘篇】送桂花糕",
+   "exp": 12500,
+   "gold": 40,
+   "fame": 1,
+   "items": [
+    {"zh": "馒头4个，或馒头1个和清酒3个（看门派）", "en": "4 Mantou, or 1 Mantou and 3 Clear Wine, depending on your class"}
+   ]
+  },
+  {
+   "quest": "【启缘篇】情定终生",
+   "exp": 12000,
+   "gold": 35,
+   "fame": 1,
+   "items": [
+    {"zh": "馒头3个或清酒3个（看门派）", "en": "3 Mantou or 3 Clear Wine, depending on your class"},
+    {"zh": "本门派护腕1件", "en": "1 bracer for your class"}
+   ]
+  },
+  {
+   "quest": "【启缘篇】红蚂蚁粉",
+   "exp": 15000,
+   "gold": 35,
+   "fame": 1
+  },
+  {
+   "quest": "【启缘篇】行侠仗义",
+   "exp": 14000,
+   "gold": 45,
+   "fame": 1,
+   "items": [
+    {"zh": "馒头3个或清酒3个（看门派）", "en": "3 Mantou or 3 Clear Wine, depending on your class"},
+    {"zh": "本门派鞋子1双", "en": "1 pair of shoes for your class"}
+   ]
+  },
+  {
+   "quest": "【启缘篇】搜集羊毛",
+   "exp": 12000,
+   "gold": 60,
+   "fame": 1
+  },
+  {
+   "quest": "【启缘篇】救死扶伤",
+   "exp": 21000,
+   "gold": 75,
+   "fame": 1,
+   "items": [
+    {"zh": "戒指1个", "en": "1 ring"}
+   ]
+  },
+  {
+   "quest": "【启缘篇】失而复得",
+   "exp": 14000,
+   "gold": 30,
+   "fame": 1,
+   "items": [
+    {"item": "止血散", "count": 5}
+   ]
+  },
+  {
+   "quest": "【启缘篇】清除隐患",
+   "exp": 16000,
+   "gold": 40,
+   "fame": 1,
+   "items": [
+    {"zh": "项链1个", "en": "1 necklace"}
+   ]
+  },
+  {
+   "quest": "【启缘篇】毛衣传情",
+   "exp": 17000,
+   "gold": 40,
+   "fame": 1,
+   "items": [
+    {"item": "清酒", "count": 3}
+   ]
+  },
+  {
+   "quest": "千金换蟹",
+   "exp": 19500,
+   "gold": 500,
+   "fame": 1,
+   "items": [
+    {"zh": "戒指1个", "en": "1 ring"}
+   ]
+  },
+  {
+   "quest": "云上仙人",
+   "exp": 85000,
+   "gold": 1000,
+   "fame": 2
+  },
+  {
+   "quest": "厉鬼冤怨",
+   "exp": 39000,
+   "gold": 400,
+   "fame": 1
+  },
+  {
+   "quest": "血衣迷踪",
+   "exp": 46000,
+   "gold": 600,
+   "fame": 1
+  },
+  {
+   "quest": "武师的烦恼",
+   "exp": 40000,
+   "gold": 200,
+   "fame": 1,
+   "choice": {
+    "zh": "二选一：本门派武器1件和200仙币，或700仙币（修铁胆要先付200仙币）",
+    "en": "Choose one: 1 weapon for your class and 200 Immortal Coins, or 700 Immortal Coins (opening the iron ball costs 200 first)",
+    "gold": [200, 700]
+   }
+  },
+  {
+   "quest": "铁匠的烦恼",
+   "steps": [0],
+   "exp": 4050,
+   "gold": 150
+  },
+  {
+   "quest": "铁匠的烦恼",
+   "steps": [1, 2, 3],
+   "exp": 2000,
+   "gold": 150,
+   "fame": 1,
+   "items": [
+    {"zh": "本门派衣服1件", "en": "1 piece of armour for your class"}
+   ]
+  },
+  {
+   "quest": "清风之露任务",
+   "exp": 9500,
+   "gold": 160,
+   "fame": 1
+  },
+  {
+   "quest": "寻找皇宇飞",
+   "steps": [4],
+   "gold": 4400,
+   "fame": 1,
+   "items": [
+    {"zh": "56级下品宝器鞋子1双", "en": "1 pair of Lv. 56 Low Treasure Gear Shoes"}
+   ]
+  },
+  {
+   "quest": "死心彻底",
+   "exp": 110000,
+   "gold": 1000,
+   "fame": 1
+  },
+  {
+   "quest": "丧女之痛",
+   "exp": 15000,
+   "gold": 200,
+   "fame": 1,
+   "items": [
+    {"item": "血气丸", "count": 20},
+    {"item": "红花酒", "count": 20},
+    {"item": "宫保鸡丁", "count": 20}
+   ]
+  },
+  {
+   "quest": "止咳药",
+   "exp": 13000,
+   "fame": 1,
+   "items": [
+    {"item": "黑曜石", "count": 1}
+   ]
+  },
+  {
+   "quest": "伯玉之泣",
+   "exp": 12350,
+   "gold": 120,
+   "fame": 1,
+   "items": [
+    {"item": "鹤顶丹", "count": 9}
+   ]
+  },
+  {
+   "quest": "生别死恋",
+   "exp": 25200,
+   "fame": 1,
+   "items": [
+    {"item": "镇心理气丹", "count": 6}
+   ]
+  },
+  {
+   "quest": "英雄救美",
+   "exp": 17050,
+   "fame": 1,
+   "items": [
+    {"zh": "戒指1个", "en": "1 ring"}
+   ]
+  },
+  {
+   "quest": "红眼魅",
+   "exp": 19500,
+   "fame": 1,
+   "items": [
+    {"item": "知世酒", "count": 3}
+   ]
+  },
+  {
+   "quest": "神秘僧人",
+   "exp": 17100,
+   "fame": 1,
+   "items": [
+    {"zh": "项链1个", "en": "1 necklace"}
+   ]
+  },
+  {
+   "quest": "无支祁",
+   "exp": 23000,
+   "fame": 1,
+   "items": [
+    {"zh": "本门派武器1件", "en": "1 weapon for your class"}
+   ]
+  },
+  {
+   "quest": "侠之大者",
+   "exp": 13500,
+   "fame": 1,
+   "items": [
+    {"item": "五色珍珠", "count": 3},
+    {"item": "月亮石", "count": 1}
+   ]
+  },
+  {
+   "quest": "龙女奇缘",
+   "exp": 30000,
+   "fame": 1,
+   "items": [
+    {"item": "七彩珍珠", "count": 3},
+    {"item": "混沌绿松石", "count": 1},
+    {"item": "黑暗闪灵钻", "count": 1},
+    {"item": "光之堇青石", "count": 1},
+    {"zh": "本门派衣服1件", "en": "1 piece of armour for your class"},
+    {"zh": "本门派头饰1件", "en": "1 headwear for your class"}
+   ]
+  },
+  {
+   "quest": "白特之灾",
+   "exp": 17050,
+   "gold": 100,
+   "fame": 1,
+   "items": [
+    {"item": "五行通商符", "count": 10},
+    {"item": "五行定位符", "count": 5},
+    {"item": "五行传送符", "count": 5}
+   ]
+  },
+  {
+   "quest": "除恶逞凶",
+   "exp": 16500,
+   "fame": 1,
+   "items": [
+    {"zh": "本门派护腕1件", "en": "1 bracer for your class"}
+   ]
+  },
+  {
+   "quest": "意气素霓生",
+   "exp": 62000,
+   "gold": 700,
+   "fame": 1,
+   "items": [
+    {"zh": "项链1个", "en": "1 necklace"}
+   ]
+  },
+  {
+   "quest": "此恨无期",
+   "exp": 66000,
+   "gold": 870,
+   "fame": 1,
+   "items": [
+    {"item": "蛇胆酒", "count": 10}
+   ]
+  },
+  {
+   "quest": "金石先生",
+   "exp": 8500,
+   "gold": 120,
+   "fame": 1,
+   "items": [
+    {"item": "翠松石", "count": 1}
+   ]
+  },
+  {
+   "quest": "仙侣起程",
+   "nothing": true
+  },
+  {
+   "quest": "弦真之虑",
+   "exp": 8000,
+   "gold": 500,
+   "fame": 10,
+   "numen": 200,
+   "items": [
+    {"zh": "本门派武器1件", "en": "1 weapon for your class"}
+   ]
+  },
+  {
+   "quest": "灵隐妖僧",
+   "exp": 120000,
+   "gold": 800,
+   "fame": 10,
+   "numen": 800,
+   "items": [
+    {"zh": "本门派衣服1件", "en": "1 piece of armour for your class"}
+   ]
+  },
+  {
+   "quest": "风花雪月",
+   "ends_with": "月色五香"
+  },
+  {
+   "quest": "黄金玲珑",
+   "ends_with": "血图天月"
+  },
+  {
+   "quest": "病失三魂",
+   "ends_with": "慈航普渡"
+  },
+  {
+   "quest": "月色五香",
+   "exp": 200000,
+   "gold": 600,
+   "fame": 5,
+   "numen": 600
+  },
+  {
+   "quest": "魔种初踪",
+   "exp": 520000,
+   "gold": 1200,
+   "fame": 10,
+   "numen": 1200,
+   "items": [
+    {"zh": "本门派武器1件", "en": "1 weapon for your class"}
+   ]
+  },
+  {
+   "quest": "血图天月",
+   "exp": 1400000,
+   "gold": 1500,
+   "fame": 10,
+   "numen": 1500,
+   "items": [
+    {"zh": "本门派头饰1件", "en": "1 headwear for your class"}
+   ]
+  },
+  {
+   "quest": "慈航普渡",
+   "exp": 2210000,
+   "gold": 1800,
+   "fame": 10,
+   "numen": 1800,
+   "items": [
+    {"zh": "本门派护腕1件", "en": "1 bracer for your class"}
+   ]
+  },
+  {
+   "quest": "十方之墓",
+   "exp": 2400000,
+   "gold": 2400,
+   "fame": 10,
+   "numen": 2400,
+   "items": [
+    {"zh": "本门派鞋子1双", "en": "1 pair of shoes for your class"}
+   ]
+  },
+  {
+   "quest": "捕风捉影",
+   "exp": 240000,
+   "gold": 4500,
+   "fame": 10,
+   "numen": 4500
+  },
+  {
+   "quest": "死债生讨",
+   "exp": 240000,
+   "gold": 4500,
+   "fame": 10,
+   "numen": 4500
+  },
+  {
+   "quest": "尽释前嫌",
+   "exp": 290000,
+   "gold": 5200,
+   "fame": 10,
+   "numen": 5200
+  },
+  {
+   "quest": "兴风作浪",
+   "exp": 290000,
+   "gold": 5200,
+   "fame": 10,
+   "numen": 5200
+  },
+  {
+   "quest": "神归仙界",
+   "exp": 440000,
+   "gold": 8100,
+   "fame": 10,
+   "numen": 8100
+  },
+  {
+   "quest": "一拍两散",
+   "exp": 440000,
+   "gold": 8100,
+   "fame": 10,
+   "numen": 8100
+  },
+  {
+   "quest": "仙道降龙",
+   "exp": 10000000
+  },
+  {
+   "quest": "鬼海魔劫",
+   "exp": 10000000
+  },
+  {
+   "quest": "天人五衰",
+   "exp": 96938888,
+   "items": [
+    {"item": "三次飞升礼包", "count": 1}
+   ]
+  },
+  {
+   "quest": "魔运五转",
+   "exp": 96938888,
+   "items": [
+    {"item": "三次飞升礼包", "count": 1}
+   ]
+  },
+  {
+   "quest": "感受平淡",
+   "gold": 40,
+   "favor": 100,
+   "items": [
+    {"item": "比翼双飞符", "count": 4},
+    {"item": "蓝玫瑰", "count": 5},
+    {"item": "黑玫瑰", "count": 5}
+   ]
+  },
+  {
+   "quest": "双宿双栖",
+   "gold": 40,
+   "favor": 100,
+   "items": [
+    {"item": "比翼双飞符", "count": 4},
+    {"item": "蓝玫瑰", "count": 5},
+    {"item": "紫玫瑰", "count": 5}
+   ]
+  },
+  {
+   "quest": "唤醒爱宠",
+   "gold": 60,
+   "favor": 100,
+   "items": [
+    {"item": "二生石", "count": 1},
+    {"item": "比翼双飞符", "count": 6},
+    {"item": "红玫瑰", "count": 10},
+    {"item": "黑玫瑰", "count": 5}
+   ]
+  },
+  {
+   "quest": "斩除花妖",
+   "favor": 100
+  },
+  {
+   "quest": "斩除蝎妖",
+   "gold": 1200,
+   "favor": 1200,
+   "items": [
+    {"item": "礼花", "count": 5},
+    {"item": "爆竹", "count": 5},
+    {"item": "雪纷飞", "count": 1},
+    {"item": "心心相印", "count": 1},
+    {"item": "鸾凤合鸣", "count": 1}
+   ]
+  },
+  {
+   "quest": "宝藏尽现",
+   "gold": 600,
+   "favor": 600,
+   "items": [
+    {"item": "礼花", "count": 5},
+    {"item": "星光灿烂", "count": 1},
+    {"item": "荧光点点", "count": 1}
+   ]
+  },
+  {
+   "quest": "万鳄之覆",
+   "exp": [21750, 43500, 65250, 100000],
+   "gold": 840
+  },
+  {
+   "quest": "历精练骨",
+   "exp": [22800, 45600, 68400, 100000],
+   "gold": 860
+  },
+  {
+   "quest": "古迹驱鬼",
+   "exp": [12300, 24600, 36900, 80000],
+   "gold": 100,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "巫山灭象",
+   "exp": [20550, 41100, 61650, 100000],
+   "gold": 810
+  },
+  {
+   "quest": "惑虎一族",
+   "exp": [19950, 39900, 59850, 100000],
+   "gold": 800
+  },
+  {
+   "quest": "武当除草",
+   "exp": [20550, 41100, 61650, 100000],
+   "gold": 810
+  },
+  {
+   "quest": "洞庭湖水怪",
+   "exp": [20100, 40200, 60300, 85000],
+   "gold": 790
+  },
+  {
+   "quest": "消灭恶蜂",
+   "exp": [450, 900, 1350, 3000],
+   "gold": 50,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "消灭盗贼",
+   "exp": [1500, 3000, 4500, 9000],
+   "gold": 60,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "清理毒蛙",
+   "exp": [5700, 11400, 17100, 35000],
+   "gold": 80,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "清除花妖",
+   "exp": [300, 600, 900, 1800],
+   "gold": 40,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "清除赤血蝶",
+   "exp": [150, 300, 450, 1000],
+   "gold": 40,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "渔民之苦",
+   "exp": [7500, 15000, 22500, 40000],
+   "gold": 90,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "漫蛇之灾",
+   "exp": [9750, 19500, 29250, 60000],
+   "gold": 90,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "熊患之忧",
+   "exp": [16500, 33000, 49500, 100000],
+   "gold": 730
+  },
+  {
+   "quest": "犬妖为祸",
+   "exp": [13950, 27900, 41850, 100000],
+   "gold": 620
+  },
+  {
+   "quest": "生态平衡",
+   "exp": [750, 1500, 2250, 4500],
+   "gold": 60,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "石怪横行",
+   "exp": [4125, 8250, 12375, 25000],
+   "gold": 80,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "药农之请",
+   "exp": [2850, 5700, 8550, 10000],
+   "gold": 70,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "蚂蚁之祸",
+   "exp": [600, 1200, 1800, 3000],
+   "gold": 50,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "蝎子祸人",
+   "exp": [14850, 29700, 43550, 100000],
+   "gold": 650
+  },
+  {
+   "quest": "蝙蝠作祟",
+   "exp": [2175, 4350, 6525, 10000],
+   "gold": 70,
+   "items": [
+    {"zh": "有小机会得到材料", "en": "a small chance of materials"}
+   ]
+  },
+  {
+   "quest": "行者之路",
+   "exp": [22800, 45600, 68400, 100000],
+   "gold": 860
+  },
+  {
+   "quest": "豹众为寇",
+   "exp": [15750, 31500, 47250, 100000],
+   "gold": 700
+  },
+  {
+   "quest": "超度亡灵",
+   "exp": [20550, 41100, 61650, 90000],
+   "gold": 810
+  }
+ ]
+}

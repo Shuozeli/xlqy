@@ -1,0 +1,40 @@
+{
+  "format": "xlqy-test-world",
+  "id": "v3/pull-after-restart",
+  "random_seed": 281228,
+  "clock": {
+    "kind": "system"
+  },
+  "accounts": [
+    {
+      "id": "pull-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "pull-player",
+          "name": "守坛客甲",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 60,
+          "ascension": 1,
+          "location": {
+            "map": "杭州城",
+            "x": 9568,
+            "y": 11248
+          },
+          "bag": [
+            {
+              "slot": 0,
+              "item": "天兽令",
+              "quantity": 22
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

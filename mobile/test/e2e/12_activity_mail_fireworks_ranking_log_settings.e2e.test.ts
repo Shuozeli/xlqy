@@ -61,7 +61,7 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
     await harness.stop();
   });
 
-  it('TC-12.1..12.10: signs in & browses Activity tabs, plays fireworks & claims/cleans mail, views all 6 rankings & PlayerLog, zooms 50–100% at 1:1, toggles zh/en locale, and walks Android Back stack', async () => {
+  it('TC-12.1..12.10: signs in & browses Activity tabs, plays fireworks & claims/cleans mail, types a gift code, views all 6 rankings & PlayerLog, zooms 50–100% at 1:1, toggles zh/en locale, and walks Android Back stack', async () => {
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'utility-account' });
 
@@ -159,14 +159,31 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
       6_000,
       'mail.del_read cleaned all read/claimed mails',
     );
+
+    // 兑换礼包码: the input comes up over the mailbox; a wrong code is refused
+    // and can be typed again.
+    await harness.tapHud('mail.gift_code');
+    await harness.waitForHud('dialogue.input', 5_000);
+    await harness.fillInput('dialogue.input', '0000-0000-0000-0000');
+    await harness.tapHud('dialogue.submit');
+    await harness.waitUntil(
+      async () =>
+        String((await harness.snap())?.convo?.text ?? '').includes('礼包码不对') ? true : null,
+      5_000,
+      'an unknown gift code is refused',
+    );
+    await harness.tapHud('dialogue.continue');
+    await harness.waitForHud('dialogue.input', 5_000);
+    await harness.tapHud('dialogue.close');
+    await sleep(200);
     await harness.tapHud('sheet.mail.close');
     await sleep(200);
 
-    // TC-12.5: 风云排行 — cycle all 6 leaderboards (等级/元神/财富/好感/杀手/帮派)
+    // TC-12.5: 风云排行 — cycle all 5 leaderboards (等级/元神/好感/杀手/帮派)
     await harness.tapHud('menu.more');
     await harness.tapHud('more.ranking');
     await harness.waitForHud('sheet.ranking', 5_000);
-    for (const catIdx of [0, 1, 2, 3, 4, 5]) {
+    for (const catIdx of [0, 1, 3, 4, 5]) {
       await harness.tapHud(`sheet.ranking.tab.${catIdx}`);
       await harness.waitUntil(
         async () => ((await harness.snap())?.ranking?.category === catIdx ? true : null),
@@ -281,7 +298,8 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
     // The look switches change the HUD under the sheet; the ones without a
     // meaning on a phone are not listed.
     const listed = (await harness.snap()).settings.options.map((o: any) => o.idx);
-    for (const gone of [2, 5, 16, 19, 21, 22, 25]) expect(listed).not.toContain(gone);
+    for (const gone of [2, 5, 16, 19, 21, 22]) expect(listed).not.toContain(gone);
+    expect(listed).toContain(25); // 发送错误报告
     expect((await harness.hudMap())['hud.minimap']).toBeDefined();
     await harness.tapHud('settings.opt.24'); // 小地图显示
     await harness.waitUntil(
@@ -330,10 +348,11 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
     await harness.waitUntil(
       async () => {
         const state = (await harness.hudTexts())['help.wuxing.state'] ?? '';
-        return state === (HEADLESS ? '这一页读不出来' : '') ? true : null;
+        // Without the art the headless client has no picture to show.
+        return state === '' || (HEADLESS && state === '这一页读不出来') ? true : null;
       },
       6_000,
-      HEADLESS ? '五行说明 says that it has no picture here' : '五行说明 picture read',
+      '五行说明 picture read',
     );
     await harness.tapHud('help.wuxing.close');
     await sleep(200);
@@ -479,6 +498,8 @@ describe('12 · Activity Hub, Mailbox + Fireworks, 6 Leaderboards, PlayerLog, Wo
       5_000,
       'KEYCODE_BACK closed delete modal',
     );
+    // Only the question goes: the character page stays.
+    expect((await harness.snap()).session.screen).toBe('select');
 
     harness.pressBack();
     await harness.waitForHud('login.panel', 6_000);

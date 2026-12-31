@@ -60,7 +60,7 @@ function messageOf(error) {
 export function createBridge({ window, config, sentry, now = () => Date.now(), log }) {
   const say = log || ((line) => window.console && window.console.info(line));
   const storage = storageOf(window);
-  const identity = { device: null, character: null };
+  const identity = { device: null };
   const budget = sessionBudget();
   const assets = assetFailureTracker();
   const socket = socketTracker(now);
@@ -155,10 +155,6 @@ export function createBridge({ window, config, sentry, now = () => Date.now(), l
       switchedOn = Boolean(on);
       say(`${MARKER} ${switchedOn ? "on" : "off"}`);
       if (switchedOn) start();
-    },
-    /** Hashed character tag (never a name), set when a character enters the world. */
-    setCharacter(tag) {
-      identity.character = /^[0-9a-f]{8,64}$/.test(String(tag || "")) ? String(tag) : null;
     },
     /** A Rust panic, formatted by the client's panic hook (message, location, backtrace). */
     panic(text) {

@@ -45,6 +45,7 @@ EXPECTED_TYPES = {
     ".html": "text/html",
     ".css": "text/css",
     ".js": "application/javascript",
+    ".png": "image/png",
     ".webp": "image/webp",
     ".svg": "image/svg+xml",
     ".mp4": "video/mp4",
@@ -192,7 +193,7 @@ def verify(base, tree, attempts=10):
     log("  /assets/ Cache-Control: %s" % cc)
     if "immutable" not in cc:
         failures.append("assets Cache-Control %r" % cc)
-    status, h, body = http(base.rstrip("/") + "/media/xlqy-progress-ad-720p.mp4", headers={"Range": "bytes=0-99"})
+    status, h, body = http(base.rstrip("/") + "/media/xlqy-3.0-720p.mp4", headers={"Range": "bytes=0-99"})
     log("  video range request: HTTP %s, %d bytes, %s" % (status, len(body), h.get("Content-Type")))
     if status not in (200, 206) or not (h.get("Content-Type") or "").startswith("video/mp4"):
         failures.append("video: HTTP %s %s" % (status, h.get("Content-Type")))

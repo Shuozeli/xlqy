@@ -67,7 +67,7 @@ fn rewards_wait_in_the_mailbox_instead_of_the_bag() {
     );
 
     // Assert
-    assert_eq!(line.as_deref(), Some("御风台（普通）通关奖励已发到邮箱：坐骑灵羽×4、仙币×50000"));
+    assert_eq!(line.as_deref(), Some("御风台（普通）通关奖励已发到邮箱：坐骑灵羽×4、钱×50000"));
     assert_eq!((player.gold, bag_count(&player, "坐骑灵羽")), (gold, 0));
     assert_eq!(player.mailbox.unclaimed(), 1);
     let mail = &player.mailbox.mails[0];
@@ -107,7 +107,7 @@ fn claiming_a_mail_grants_its_rewards_once_and_ledgers_them_as_mail() {
 
     // Assert
     assert_eq!((first.result, first.granted), (MailboxResult::Claimed, true));
-    assert_eq!(first.message, "领取成功：坐骑灵羽×4、仙币×50000");
+    assert_eq!(first.message, "领取成功：坐骑灵羽×4、钱×50000");
     assert_eq!((second.result, second.granted), (MailboxResult::NothingToClaim, false));
     assert_eq!(bag_count(&player, "坐骑灵羽"), 4);
     assert_eq!(player.gold, gold + 50_000);

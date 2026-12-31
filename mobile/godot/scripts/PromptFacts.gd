@@ -37,7 +37,7 @@ static func problem(prompt: Dictionary, text: String) -> String:
 		if typed.to_int() <= 0:
 			return "请输入大于 0 的数字"
 		if prompt.has("money") and typed.to_int() > UIKit.i(prompt, "money"):
-			return "身上的银两不够"
+			return "身上的钱不够"
 		return ""
 	if UIKit.i(prompt, "maxBytes") > 0 and PageKit.byte_len(typed) < UIKit.i(prompt, "minBytes"):
 		return "字数不够，要 %s" % hint(prompt)
@@ -56,7 +56,7 @@ static func show_total(line: Label, prompt: Dictionary, typed: String) -> void:
 	line.text = ""
 	if deal.is_empty():
 		if prompt.has("money"):
-			line.text = "身上 %d 银两" % UIKit.i(prompt, "money")
+			line.text = "身上 %d 钱" % UIKit.i(prompt, "money")
 		line.visible = line.text != ""
 		return
 	var asked := maxi(typed.to_int(), 1)

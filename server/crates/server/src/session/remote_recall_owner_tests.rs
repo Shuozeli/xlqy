@@ -61,6 +61,7 @@ async fn trial(target_map_pk_mode: u8) -> Trial {
     std::fs::create_dir_all(&storage_dir).unwrap();
     let storage_url = format!("sqlite://{}", storage_dir.join("save.sqlite3").display());
     crate::db::init_schema(&storage_url).unwrap();
+    world.save_to(&storage_url);
     let actor = hero("召唤者", TO);
     let target = hero("被召者", FROM);
     crate::db::save_player(&storage_url, "recall-a", &actor).unwrap();
@@ -93,7 +94,7 @@ async fn trial(target_map_pk_mode: u8) -> Trial {
 }
 
 async fn recall(trial: &mut Trial, response: &mut Out) -> Result<()> {
-    world_job::storage::acting_for(world_job::storage::new_holder(), async {
+    world_job::turn::in_one_go("the change", async {
         let prepared = prepare_remote_recall_intents(
             &trial.actor,
             &trial.world,
@@ -101,18 +102,16 @@ async fn recall(trial: &mut Trial, response: &mut Out) -> Result<()> {
             vec![intent(&trial.target.name)],
         )
         .await?;
-        let (result, hold) = commit_remote_recalls(
+        commit_remote_recalls(
             &trial.world,
             "recall-a",
             &mut trial.revision,
             &trial.actor,
             false,
-            &trial.storage_url,
             prepared,
         )
         .await;
-        drop(hold);
-        result
+        Ok(())
     })
     .await
 }
@@ -136,6 +135,7 @@ async fn a_recall_moves_the_target_and_its_view_without_its_owner() {
 
     // Assert
     result.unwrap();
+    trial.world.saves_written().await.unwrap();
     let stored = crate::db::load_player_record(&trial.storage_url, "recall-b", &trial.target.name)
         .unwrap()
         .unwrap();
@@ -156,10 +156,6 @@ async fn a_recall_moves_the_target_and_its_view_without_its_owner() {
             .map(|subscription| subscription.map_id)
             .as_deref(),
         Some(TO)
-    );
-    assert!(
-        world.key_holders.is_empty(),
-        "the holds end with the command"
     );
     drop(world);
     assert!(matches!(
@@ -185,10 +181,11 @@ async fn a_target_on_a_battle_map_stays_and_the_actor_is_told_why() {
 
     // Assert
     result.unwrap();
+    trial.world.saves_written().await.unwrap();
     let texts: Vec<String> = crate::session::outgoing::game_messages(&response)
         .into_iter()
         .filter_map(|message| match message {
-            S2cMsg::Chat { text, .. } => Some(text),
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => Some(text),
             _ => None,
         })
         .collect();
@@ -202,8 +199,4 @@ async fn a_target_on_a_battle_map_stays_and_the_actor_is_told_why() {
     );
     let world = trial.world.lease().await;
     assert_eq!(world.online[&trial.target.name].map, FROM);
-    assert!(
-        world.key_holders.is_empty(),
-        "the hold on the target ends with the rejection"
-    );
 }

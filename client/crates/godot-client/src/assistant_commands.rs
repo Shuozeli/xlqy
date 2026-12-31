@@ -128,7 +128,6 @@ pub fn set_event(path: &str, value: i32, shown: &Shown) -> Option<Vec<ui::UiEven
         ["basic", key] => ui::UiEvent::AssistantBasic(match *key {
             "team" => basic::Edit::AutoTeam(on),
             "repair" => basic::Edit::AutoRepair(on),
-            "identify" => basic::Edit::AutoIdentify(on),
             "package" => basic::Edit::AutoOpenPackage(on),
             "capture" => basic::Edit::AutoCapture(on),
             _ => return None,

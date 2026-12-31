@@ -26,7 +26,7 @@ fn find(
     end: (u16, u16),
     mounted: bool,
 ) -> Option<SourcePath> {
-    find_source_path(grid, start, end, mounted, &SourceOccupancy::default())
+    find_source_path(grid, start, end, mounted)
 }
 
 #[test]
@@ -115,34 +115,6 @@ fn low_obstacles_open_only_for_mounted_movers() {
 }
 
 #[test]
-fn standing_actor_occupancy_blocks_an_on_foot_corridor() {
-    // Arrange
-    let grid = open(7, 1);
-    let mut occupancy = SourceOccupancy::default();
-    occupancy.mark(center(3, 0).0, center(3, 0).1);
-
-    // Act
-    let path = find_source_path(&grid, center(0, 0), center(6, 0), false, &occupancy).unwrap();
-
-    // Assert
-    assert_eq!(path.effective_end, center(2, 0));
-}
-
-#[test]
-fn occupied_adjacent_target_is_a_source_failure() {
-    // Arrange
-    let grid = open(5, 1);
-    let mut occupancy = SourceOccupancy::default();
-    occupancy.mark(center(1, 0).0, center(1, 0).1);
-
-    // Act
-    let path = find_source_path(&grid, center(0, 0), center(1, 0), false, &occupancy);
-
-    // Assert
-    assert_eq!(path, None);
-}
-
-#[test]
 fn packed_grid_round_trips_and_rejects_unknown_classes() {
     // Arrange
     let source = grid(3, 2, vec![P, L, M, M, P, L]);
@@ -180,13 +152,7 @@ fn local_response_matches_the_server_reply_shape() {
     let grid = open(4, 1);
 
     // Act
-    let response = local_path_response(
-        &grid,
-        center(0, 0),
-        center(2, 0),
-        false,
-        &SourceOccupancy::default(),
-    );
+    let response = local_path_response(&grid, center(0, 0), center(2, 0), false);
 
     // Assert
     let to = |(x, y): (u16, u16)| MapCoord {
@@ -204,13 +170,7 @@ fn zero_length_request_is_the_empty_failure_reply() {
     let grid = open(2, 1);
 
     // Act
-    let response = local_path_response(
-        &grid,
-        center(0, 0),
-        center(0, 0),
-        false,
-        &SourceOccupancy::default(),
-    );
+    let response = local_path_response(&grid, center(0, 0), center(0, 0), false);
 
     // Assert
     assert!(response.waypoints.is_empty());

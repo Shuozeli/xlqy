@@ -1,7 +1,7 @@
 //! Status.cpp ParseCommand (`/解散帮派`, `/删除好友`) and SeeGroup.cpp 加入/邀请.
 use xlqy_core::{
-    reduce, ChatChannel, Modal, ModalOwner, PlayerMenu, PlayerMenuAction, PlayerMenuSource,
-    ServerAction, UiEvent, UiModel,
+    dispatch_with_world, reduce, ChatChannel, Modal, ModalOwner, PlayerMenu, PlayerMenuAction,
+    PlayerMenuSource, ServerAction, UiEvent, UiModel, WorldSnapshot,
 };
 
 fn world_model() -> UiModel {
@@ -75,21 +75,21 @@ fn delete_friend_command_without_a_target_sends_nothing() {
 #[test]
 fn see_group_buttons_address_the_inspected_player() {
     // Arrange: PopMenu 帮派 on 帮主乙 remembers the player for SeeGroup.
-    let mut model = UiModel::default();
+    let (mut model, mut world) = (UiModel::default(), WorldSnapshot::default());
     reduce(
         &mut model,
         UiEvent::PlayerMenuOpened(PlayerMenu {
             source: PlayerMenuSource::World {
                 nearby_index: None,
-                friend: false,
             },
             name: "帮主乙".into(),
             anchor: [0, 0],
         }),
     );
-    reduce(
+    dispatch_with_world(
         &mut model,
         UiEvent::PlayerMenuAction(PlayerMenuAction::Guild),
+        &mut world,
     );
 
     // Act

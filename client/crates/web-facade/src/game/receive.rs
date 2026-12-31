@@ -80,6 +80,7 @@ impl WebClient {
                 self.receive_assistant_config(config_version, config_revision, validated_config)
             }
             S2cKind::AssistantControlResult(result) => {
+                self.assistant_resume.answered(result.client_request_id, result.kind);
                 self.game.assistant_editor.apply_control_result(
                     result.client_request_id,
                     result.kind,

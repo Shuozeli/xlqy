@@ -98,14 +98,14 @@ fn countdown_prints_six_to_one_then_leaves() {
 #[test]
 fn switching_to_peace_mid_countdown_leaves_at_the_next_pass() {
     // Arrange
-    let mut countdown = LogoutCountdown::start(LogoutKind::OfflineTrust, 0);
+    let mut countdown = LogoutCountdown::start(LogoutKind::ReturnToLogin, 0);
     assert!(matches!(countdown.poll(0, FEUD, 1), LogoutStep::Line(_)));
 
     // Act
     let step = countdown.poll(1_000, PEACE, 1);
 
     // Assert
-    assert_eq!(step, LogoutStep::Leave(LogoutKind::OfflineTrust));
+    assert_eq!(step, LogoutStep::Leave(LogoutKind::ReturnToLogin));
 }
 
 #[test]

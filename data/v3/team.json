@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "leader_away_secs": 60,
+  "leader_away_restart_secs": 180,
+  "empty_team_days": 7
+}

@@ -110,7 +110,6 @@ pub(crate) fn decode(source: &str) -> Result<ImportedFile, String> {
         },
         auto_team: ini.boolean("基本设置", "自动组队", true)?,
         auto_repair: ini.boolean("基本设置", "自动修理", true)?,
-        auto_identify: ini.boolean("基本设置", "自动鉴定", true)?,
         auto_open_package: ini.boolean("基本设置", "自动开包", true)?,
         efficiency: EfficiencyConfig {
             enabled: ini.boolean("效率保护", "自动随机", true)?,

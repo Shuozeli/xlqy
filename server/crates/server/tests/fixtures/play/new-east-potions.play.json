@@ -1,0 +1,43 @@
+{
+  "question": "同上，但带足小还丹和花雕，生命低于六成就吃。死亡少了多少？",
+  "new": [
+    "道家",
+    "儒家",
+    "释家"
+  ],
+  "maps": [
+    "天目山",
+    "仙霞岭",
+    "天台山",
+    "太湖",
+    "武夷山",
+    "五行山东"
+  ],
+  "minutes": 60,
+  "runs": 3,
+  "bag": [
+    {
+      "item": "小还丹",
+      "quantity": 400
+    },
+    {
+      "item": "花雕",
+      "quantity": 400
+    }
+  ],
+  "medicine": {
+    "enabled": true,
+    "life": {
+      "enabled": true,
+      "threshold_percent": 60,
+      "interval_seconds": 5,
+      "item_name": "小还丹"
+    },
+    "mana": {
+      "enabled": true,
+      "threshold_percent": 30,
+      "interval_seconds": 5,
+      "item_name": "花雕"
+    }
+  }
+}

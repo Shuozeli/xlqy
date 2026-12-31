@@ -6,7 +6,7 @@
 //! last loaded frame of each visual so a first-time frame never flashes blank.
 
 use bevy::prelude::*;
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 #[path = "object_clock.rs"]
 mod object_clock;
@@ -35,6 +35,7 @@ impl MapObjectAnimation {
     /// Strong per-frame handle; keep showing the last loaded frame of this
     /// visual while a first-time frame is still decoding.
     pub(super) fn image(&mut self, assets: &AssetServer, key: &str, url: String) -> Handle<Image> {
+        let url = crate::runtime_config::art_set::address(url);
         let ticks = self.clocks.ticks();
         let entry = self
             .frames

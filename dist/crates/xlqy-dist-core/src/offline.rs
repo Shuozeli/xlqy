@@ -161,6 +161,11 @@ pub fn read_chain(dir: &Path, roots: &TrustedKeys, channel: &str) -> Result<Chai
 }
 
 impl Chain {
+    /// The payload of `bytes`, signed by the release keys of this chain.
+    pub fn open(&self, bytes: &[u8], payload_type: &str) -> Result<Vec<u8>> {
+        open(bytes, payload_type, &self.release_keys)
+    }
+
     /// The channel's `product` × `platform` build with its verified manifest.
     pub fn select(&self, dir: &Path, product: Product, platform: Platform) -> Result<Selected> {
         let entry = self

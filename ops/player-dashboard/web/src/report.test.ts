@@ -70,7 +70,7 @@ describe('decodeDetail', () => {
     // Assert
     expect(detail.character.name).toBe('甲侠客');
     expect(detail.entries.map((e) => e.seq)).toEqual([6, 5, 4, 3]);
-    expect(detail.nextBeforeSeq).toBe(3);
+    expect(detail.nextBeforeMs).toBe(3);
     expect(detail.kills).toEqual([{ name: '小妖', count: 3, total: 370 }]);
     expect(detail.items[0]).toMatchObject({ name: '金创药', count: 2 });
     expect(detail.levels[0].level).toBe(120);

@@ -23,12 +23,12 @@ func build(body: Control, snap: Dictionary, on_open_sheet: Callable) -> void:
 	var say := UIKit.btn("私聊对方", "trade.chat", "default", 12, PageKit.ROW_H)
 	say.pressed.connect(func() -> void: whisper.call(partner, on_open_sheet))
 	top.add_child(say)
-	var gin := UIKit.line_edit(gold_text, "银两", "trade.gold_input", false, PageKit.ROW_H)
+	var gin := UIKit.line_edit(gold_text, "钱数", "trade.gold_input", false, PageKit.ROW_H)
 	gin.custom_minimum_size = Vector2(120, PageKit.ROW_H)
 	gin.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
 	PageKit.limit(gin, func(v: String) -> String: return PageKit.digits(v, 9), func(v: String) -> void: gold_text = v)
 	top.add_child(gin)
-	var gset := UIKit.btn("设银两", "trade.gold_set", "default", 12, PageKit.ROW_H)
+	var gset := UIKit.btn("放钱", "trade.gold_set", "default", 12, PageKit.ROW_H)
 	gset.disabled = mine_locked
 	gset.pressed.connect(func() -> void:
 		# An empty box changes nothing, as on the desktop.
@@ -102,7 +102,7 @@ func build(body: Control, snap: Dictionary, on_open_sheet: Callable) -> void:
 ## details.
 static func _their_item(item: Dictionary, hud_id: String) -> Control:
 	var hb := PageKit.row()
-	hb.add_child(UIKit.async_icon(UIKit.s(item, "icon"), UIKit.s(item, "name"), Vector2(30, 30)))
+	hb.add_child(UIKit.async_icon(UIKit.s(item, "icon"), UIKit.s(item, "name"), Vector2(30, 30), UIKit.i(item, "light")))
 	var lbl := UIKit.label("%s ×%d" % [HintCard.item_title(item), UIKit.i(item, "qty", 1)], 13, HintCard.title_color(UIKit.arr(item, "hint")), hud_id)
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	HintCard.attach_item(lbl, item)

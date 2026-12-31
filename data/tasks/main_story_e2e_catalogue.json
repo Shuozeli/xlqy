@@ -3,9 +3,9 @@
   "contract": "review-only complete main-story E2E catalogue; never served as game data",
   "sources": {
     "task_ir": "data/tasks/task_ir.json",
-    "task_ir_sha256": "8bf2f4c99fc2dade985b29899a9f2bef039a79aca5fd171b7cef344653fd99b9",
+    "task_ir_sha256": "98372fcfd3a5efde12581dfc331a80456f833386102faa6c7a005e28e862c9e1",
     "task_objectives": "data/tasks/task_objectives.json",
-    "task_objectives_sha256": "a46f00198fa73760505b7ec4df1b7ecff4f2c350b44c870be944504c39fd5784"
+    "task_objectives_sha256": "823d53cd4c702856de415c2c7dc6c6153ac0ff86a048a701c5bd8fad3450afc5"
   },
   "summary": {
     "task_count": 70,
@@ -19036,7 +19036,7 @@
                   "evidence": {
                     "dialogue_source": "data/dialogues/maps/天目山/赵老爵爷.json",
                     "grant_command": "AddTaskLog(\"断龙之石\")",
-                    "grant_response_text": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!"
+                    "grant_response_text": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>!"
                   }
                 }
               ]
@@ -19125,14 +19125,14 @@
             {
               "node_id": "Main_32",
               "speaker": "赵老爵爷",
-              "text": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!",
+              "text": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>!",
               "command": "AddTaskLog(\"断龙之石\")",
               "dialogue_source": "data/dialogues/maps/天目山/赵老爵爷.json"
             },
             {
               "node_id": "Main_32",
               "speaker": "赵老爵爷",
-              "text": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!",
+              "text": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>!",
               "command": "If($断龙之石 == 1)",
               "dialogue_source": "data/dialogues/maps/天目山/赵老爵爷.json"
             }
@@ -19166,7 +19166,7 @@
             {
               "node_id": "Main_32",
               "speaker": "赵老爵爷",
-              "text": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!",
+              "text": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>!",
               "command": "RunTask(\"\\Task\\主线任务\\断龙之石.txt\")",
               "target_script": "\\Task\\主线任务\\断龙之石.txt",
               "starts_task": false,
@@ -19244,7 +19244,7 @@
               "evidence": {
                 "dialogue_source": "data/dialogues/maps/天目山/赵老爵爷.json",
                 "grant_command": "AddTaskLog(\"断龙之石\")",
-                "grant_response_text": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!"
+                "grant_response_text": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>!"
               }
             }
           ],

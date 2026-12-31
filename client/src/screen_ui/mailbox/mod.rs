@@ -87,6 +87,7 @@ fn draw_inside(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &MailboxVie
         subtitle: (&subtitle, if view.unclaimed > 0 { theme::IOS_ORANGE } else { theme::LABEL_2 }),
         close_id: "mailbox.close",
         close: UiEvent::CloseWindow(WindowId::Mailbox),
+        guide: Some(xlqy_core::guide_links::GuideTopic::Mailbox),
     };
     glass::header(ui, frame, header);
 
@@ -129,7 +130,7 @@ fn notice(ui: &egui::Ui, frame: &mut ScreenFrame<'_>, view: &MailboxView) {
     frame.record("mailbox.notice", PARENT, UiNodeKind::Text, src, paint, None);
 }
 
-/// 共 N 封, 一键领取 and 删除已读.
+/// 共 N 封, 兑换礼包码, 一键领取 and 删除已读.
 fn footer(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &MailboxView) {
     let (x, w) = (SHEET.0 + PAD, SHEET.2 - PAD * 2.0);
     let line_y = SHEET.1 + SHEET.3 - 46.0;
@@ -139,7 +140,10 @@ fn footer(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &MailboxView) {
     );
     let y = SHEET.1 + SHEET.3 - 38.0;
     let total = xlqy_core::tr!("共 {} 封", view.total);
-    glass::label(ui, frame, (x, y, 160.0, 26.0), &total, 10.0, theme::LABEL_2);
+    glass::label(ui, frame, (x, y, 80.0, 26.0), &total, 10.0, theme::LABEL_2);
+    let place = Place { parent: PARENT, id: "mailbox.gift-code", src: (x + w - 388.0, y, 124.0, 26.0) };
+    let label = (xlqy_core::tr!("兑换礼包码"), "mailbox.action", Capsule::Neutral);
+    glass::capsule_button(ui, frame, place, label, true, event(MailboxEvent::GiftCode));
     let place = Place { parent: PARENT, id: "mailbox.claim-all", src: (x + w - 256.0, y, 124.0, 26.0) };
     let label = (xlqy_core::tr!("一键领取"), "mailbox.action", Capsule::Primary);
     glass::capsule_button(ui, frame, place, label, view.can_claim_all, event(MailboxEvent::ClaimAll));

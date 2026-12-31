@@ -55,7 +55,7 @@ fn empty_shop_service_uses_no_invented_npc_or_catalogue() {
     reduce(&mut model, UiEvent::OpenWindow(WindowId::Shop));
     reduce(
         &mut model,
-        UiEvent::SetShopService(Some(ShopItemService::Identify)),
+        UiEvent::SetShopService(Some(ShopItemService::Repair)),
     );
     // Act
     let service = active_shop_service(&model, &WorldSnapshot::default());

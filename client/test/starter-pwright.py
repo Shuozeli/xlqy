@@ -12,26 +12,25 @@ from gameplay_browser import GameBrowser
 from gameplay_browser.driver import E2E_CHROME
 
 
-# 新手大礼包 (docs/new-character-starter-pack.md): a new character is a
-# level-1 白名 holding 尺素仙笺 and the unopened pack (6ed0f114c). Opening it
-# grants the tier-50 仙器 set (0de66350c/9acfad7a0), the maxed level-60 神器
-# sect mount (137274994), 雪刃虎, the first 飞升丹 (POST-06), the teleport
-# scrolls (d04b17080) and exactly 3 经验丹 (137274994).
+# 新手大礼包 of 3.0 (docs/new-character-starter-pack.md, "XLQY 3.0 变更说明";
+# data/v3/economy.json starter_pack): a new character is a level-1 白名 holding
+# 尺素仙笺 and the unopened pack. Opening it grants the plain level-50 set of
+# the class and gender, the bound level-50 宝器 mount of the class, 仙灵兽 (level
+# 60, 5 stars, 220 faith), the first 飞升丹, the two permanent scrolls and 3
+# 经验丹.
 OUTFITS = {
-    'warrior-male': ('释家', '幽冥头盔 苍山点翠 启缘银戒 启缘银戒 金刚护腕 龙麟圣铠 战神之靴 闪电刀', '灵风'),
-    'mage-male': ('儒家', '八星冠 苍山点翠 启缘银戒 启缘银戒 疾电护手 曜日法袍 噬魂靴 佛法之杖', '金华'),
-    'taoist-male': ('道家', '天命道冠 苍山点翠 启缘银戒 启缘银戒 仙云护腕 真武道袍 追风靴 幽冥剑', '耀仙'),
-    'warrior-female': ('释家', '金莲冠 五色项链 缘启银戒 缘启银戒 幻影手镯 梦幻之铠 流云映月靴 修罗刀', '灵风'),
-    'mage-female': ('儒家', '金凤钗 五色项链 缘启银戒 缘启银戒 闪烁手镯 万象法袍 青芒鳞靴 轮回法杖', '金华'),
-    'taoist-female': ('道家', '凤羽钗 五色项链 缘启银戒 缘启银戒 平静手镯 粉彩蝶衣 朝霞映日靴 天雷剑', '耀仙'),
+    'warrior-male': ('释家', '幽冥头盔 苍山点翠 启缘银戒 启缘银戒 金刚护腕 龙麟圣铠 战神之靴 闪电刀', '雷霆'),
+    'mage-male': ('儒家', '八星冠 苍山点翠 启缘银戒 启缘银戒 疾电护手 曜日法袍 噬魂靴 佛法之杖', '乱羽'),
+    'taoist-male': ('道家', '天命道冠 苍山点翠 启缘银戒 启缘银戒 仙云护腕 真武道袍 追风靴 幽冥剑', '幻象'),
+    'warrior-female': ('释家', '金莲冠 五色项链 缘启银戒 缘启银戒 幻影手镯 梦幻之铠 流云映月靴 修罗刀', '雷霆'),
+    'mage-female': ('儒家', '金凤钗 五色项链 缘启银戒 缘启银戒 闪烁手镯 万象法袍 青芒鳞靴 轮回法杖', '乱羽'),
+    'taoist-female': ('道家', '凤羽钗 五色项链 缘启银戒 缘启银戒 平静手镯 粉彩蝶衣 朝霞映日靴 天雷剑', '幻象'),
 }
 PACK_ITEM = '新手大礼包'
 EXP_PILL = '经验丹'
-PET = '雪刃虎'
-SUPPLIES = {
-    '尺素仙笺': 1, '一次飞升丹': 1, '土地卷轴': 1, '试炼卷轴': 1,
-    '七星符': 10_000, '七宝卷轴': 1, '五行卷轴': 1,
-}
+PET = '仙灵兽'
+SUPPLIES = {'尺素仙笺': 1, '一次飞升丹': 1, '土地卷轴': 1, '秘境卷轴': 1, '回城卷轴': 1,
+            '随机传送卷轴': 1}
 
 # b76947121 packed frame keys: xlqy://generated/mount/<rider>/<id>/<gender>/
 # <stand|run>/... and xlqy://generated/player/<variant>/<action>/..., where a
@@ -205,8 +204,9 @@ def bag_counts(inventory):
 def assert_common(state, variant):
     character, inventory = state['character'], state['inventory']
     profession = OUTFITS[variant][0]
-    # START_GOLD / START_ITEM_GOLD (d04b17080).
-    assert (character['gold'], character['item_gold']) == (1_000_000, 100_000), character
+    # 3.0 has one currency: 10万钱 and no 元宝 (economy.json starter_pack.money,
+    # starter_pack/contents.rs START_GOLD / START_ITEM_GOLD).
+    assert (character['gold'], character['item_gold']) == (100_000, 0), character
     skills = state['skills']['skill_levels']
     # 采矿, 摘取 and 剥取 start at rank 5, every other skill at 1 (2026-12-13).
     ranks = {skill: 5 for skill in ('生活/挖矿', '生活/采集', '生活/剥取')}
@@ -220,7 +220,10 @@ def assert_common(state, variant):
             icon = next(n for n in state['icons'] if n['id'] == f"inventory.{group}.{item['index']}.icon")
             assert icon['visible'] and icon['components']['image_asset_state'] == 'Loaded', icon
             assert icon['paint'][0]['asset_id'] == item['icon'], (item, icon)
-            assert icon['components']['image_path'].endswith('/asset/' + item['icon']), icon
+            # An original icon is a pack asset; the icons drawn for 3.0
+            # (items/v3/*.png) are files under the static asset root.
+            place = '/static/assets/' if item['icon'].startswith('items/v3/') else '/asset/'
+            assert icon['components']['image_path'].endswith(place + item['icon']), icon
 
 
 def assert_new_character(state, variant):
@@ -254,12 +257,13 @@ def assert_starter(state, variant):
     assert Counter(i['name'] for i in inventory['equip']) == Counter([mount, PET]), inventory
     assert sorted(i['index'] for i in inventory['equip']) == [8, 9], inventory
     pet = next(i for i in inventory['equip'] if i['index'] == 9)
-    # PET_STARS 11 (#162) and PET_FAITH 220.
-    assert (pet['name'], pet['enchant'], pet['pet_faith']) == (PET, 11, 220), pet
+    # economy.json starter_pack.pet: level 60, 5 stars, 220 faith.
+    assert (pet['name'], pet['pet_level'], pet['enchant'], pet['pet_faith']) == (PET, 60, 5, 220), pet
     assert pet['pet_life'] > 0
     saddle = next(i for i in inventory['equip'] if i['index'] == 8)
-    # 137274994: the maxed 神器 (item class 4) of the sect 坐骑升级 line.
-    assert (saddle['name'], saddle['item_class']) == (mount, 4), saddle
+    # The class's level-50 mount as a 极品宝器 (item class 2, quality 4;
+    # starter_pack/mount.rs, owner 2026-12-26).
+    assert (saddle['name'], saddle['item_class'], saddle['quality']) == (mount, 2, 4), saddle
     expected_bag = Counter(SUPPLIES) + Counter({EXP_PILL: 2}) + Counter(outfit.split())
     assert bag_counts(inventory) == expected_bag, inventory
     assert_common(state, variant)
@@ -315,11 +319,11 @@ def create(browser, variant, account):
     # Arrange: register a unique empty account through actual login controls.
     browser.reach_login_screen()
     browser.click('session.login.clear')
-    for field, value in [('account', account), ('password', 'play')]:
+    for field, value in [('account', account), ('password', 'playpass')]:
         browser.click('session.login.' + field)
         for char in value:
             browser.pw('press', char)
-    browser.click('session.login.register')
+    browser.register(account, "playpass")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterSelect'")
     browser.click('session.character-select.create')
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterCreate'")

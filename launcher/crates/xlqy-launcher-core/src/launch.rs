@@ -9,18 +9,20 @@
 
 use std::path::PathBuf;
 use std::process::Command;
+use std::time::Instant;
 
 use anyhow::{Context, Result};
 
 use crate::error::{fail, kind_of, Kind};
 use crate::layout::Layout;
+use crate::look;
 use crate::materialize::local_path;
 use crate::recovery::recover_locked;
+use crate::progress::{Phase, Progress};
 use crate::repair::current;
 use crate::running::{
     clear_launch, hold_in_use, inuse_path, record_launch, LauncherLock, INUSE_ENV,
 };
-use crate::verify::verify_tree;
 
 pub const CONTENT_FLAG: &str = "--xlqy-content";
 pub const CONTENT_ENV: &str = "XLQY_CONTENT_DIR";
@@ -45,26 +47,42 @@ pub struct Launched {
 }
 
 pub fn launch(layout: &Layout, opts: &LaunchOptions) -> Result<Launched> {
+    launch_with(layout, opts, &Progress::default())
+}
+
+/// [`launch`] that shows what it does before the game starts. A cancel skips
+/// the work on the picture packs, not the start.
+pub fn launch_with(layout: &Layout, opts: &LaunchOptions, progress: &Progress) -> Result<Launched> {
+    progress.set_phase(Phase::Verifying);
     // Finish/undo an interrupted install first, unless another launcher is
     // busy installing (launching the committed version is still safe).
-    match LauncherLock::acquire(layout) {
-        Ok(_lock) => {
+    let lock = match LauncherLock::acquire(layout) {
+        Ok(lock) => {
             recover_locked(layout)?;
+            Some(lock)
         }
-        Err(e) if kind_of(&e) == Kind::Busy => {}
+        Err(e) if kind_of(&e) == Kind::Busy => None,
         Err(e) => return Err(e),
-    }
+    };
     let (cur, m) = current(layout)?;
     // A running game is no reason to refuse: every start opens another game
     // window (多开, design §4.7); the game itself limits how many.
     let dir = layout.version_dir(cur.build_seq);
-    let quick = verify_tree(&dir, &m, false, 4, None);
-    if let Some(b) = quick.first() {
-        return Err(fail(
-            Kind::Integrity,
-            format!("{}: {} (run 验证并修复)", b.path, b.reason),
-        ));
+    let started = Instant::now();
+    let all = lock.is_some() && crate::packs::all_due(layout, &dir);
+    let seen = look::before_start(layout, &cur, &m, all, progress)?;
+    let files = started.elapsed();
+    if lock.is_some() {
+        crate::packs::before_launch(layout, &dir, crate::ops::default_threads(), progress);
+        look::remember(layout, &cur, &m, &seen);
     }
+    drop(lock);
+    layout.log(&format!(
+        "checked before the start: {}, {:.2} s; picture packs, {:.2} s",
+        seen.name(),
+        files.as_secs_f64(),
+        (started.elapsed() - files).as_secs_f64()
+    ));
     let spec = m
         .launch
         .as_ref()

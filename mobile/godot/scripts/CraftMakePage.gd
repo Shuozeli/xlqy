@@ -1,7 +1,7 @@
 class_name CraftMakePage
 extends RefCounted
 
-## 工坊 → 制造: the 21 operations of 生活技能. Left the operations, in the
+## 工坊 → 制造: the operations of 生活技能. Left the operations, in the
 ## middle the recipes or the bag, right the box, its result and 开始.
 
 ## Bag and worn items are the middle list for operations without a recipe.
@@ -14,7 +14,6 @@ const OP_INLAY := 12
 const OP_REVIVE := 16
 const OP_TAME := 17
 const OP_REPAIR := 18
-const OP_IDENTIFY := 19
 const PET_SLOT_KIND := 8
 const GEAR_KIND_MAX := 6
 
@@ -42,8 +41,6 @@ func _item_button(item: Dictionary, prefix: String, hud_id: String) -> Button:
 	var text := "%s%s" % [prefix, HintCard.item_title(item)]
 	if UIKit.i(item, "qty", 1) > 1:
 		text += " ×%d" % UIKit.i(item, "qty", 1)
-	if UIKit.b(item, "unidentified"):
-		text += "（未鉴定）"
 	return HintCard.item_button(item, text, hud_id, "default", 13, 42.0)
 
 ## Whether an item is what operation `op` is for. It only orders the list: the
@@ -59,8 +56,6 @@ func _suits(op: int, item: Dictionary) -> bool:
 			return kind == PET_SLOT_KIND
 		OP_REPAIR:
 			return HintCard.is_damaged(item)
-		OP_IDENTIFY:
-			return UIKit.b(item, "unidentified")
 	return true
 
 func _fill_items(list: VBoxContainer, op: int, snap: Dictionary) -> void:

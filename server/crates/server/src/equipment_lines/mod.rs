@@ -11,7 +11,7 @@ mod plan;
 
 pub use catalogue::{EquipmentLine, EquipmentLineCatalogue};
 pub(crate) use plan::{
-    apply_upgrade, craft_item, gem_stack, preview, upgrade_plan, UpgradeContext,
+    apply_upgrade, craft_item, preview, upgrade_plan, UpgradeContext,
     NOT_UPGRADABLE as NOT_UPGRADABLE_MESSAGE,
 };
 

@@ -4,49 +4,47 @@ pub enum RankingCategory {
     #[default]
     Level = 0,
     Numen = 1,
-    Wealth = 2,
+    // 2 was the original's 财富: nobody sees what others own.
     Favor = 3,
     Killer = 4,
     Guild = 5,
 }
 
 impl RankingCategory {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 5] = [
         Self::Level,
         Self::Numen,
-        Self::Wealth,
         Self::Favor,
         Self::Killer,
         Self::Guild,
     ];
 
     pub fn from_source(value: u8) -> Option<Self> {
-        Self::ALL.get(usize::from(value)).copied()
+        Self::ALL.into_iter().find(|category| *category as u8 == value)
     }
 
     pub fn title(self) -> &'static str {
-        [
-            crate::tr!("等级排行榜"),
-            crate::tr!("元神排行榜"),
-            crate::tr!("财富排行榜"),
-            crate::tr!("好感排行榜"),
-            crate::tr!("杀手排行榜"),
-            crate::tr!("帮派排行榜"),
-        ][self as usize]
+        match self {
+            Self::Level => crate::tr!("等级排行榜"),
+            Self::Numen => crate::tr!("元神排行榜"),
+            Self::Favor => crate::tr!("好感排行榜"),
+            Self::Killer => crate::tr!("杀手排行榜"),
+            Self::Guild => crate::tr!("帮派排行榜"),
+        }
     }
 
     pub fn columns(self) -> [&'static str; 4] {
-        if self == Self::Guild {
-            [crate::tr!("名称"), crate::tr!("等级"), crate::tr!("人数"), crate::tr!("帮主")]
-        } else {
-            // TopTen::UpdateTopTen uses this exact source spelling.
-            [
-                crate::tr!("名称"),
-                crate::tr!("姓别"),
-                crate::tr!("职业"),
-                [crate::tr!("等级"), crate::tr!("元神"), crate::tr!("财富"), crate::tr!("好感"), crate::tr!("PK值")][self as usize],
-            ]
-        }
+        let value = match self {
+            Self::Level => crate::tr!("等级"),
+            Self::Numen => crate::tr!("元神"),
+            Self::Favor => crate::tr!("好感"),
+            Self::Killer => crate::tr!("PK值"),
+            Self::Guild => {
+                return [crate::tr!("名称"), crate::tr!("等级"), crate::tr!("人数"), crate::tr!("帮主")]
+            }
+        };
+        // TopTen::UpdateTopTen uses this exact source spelling.
+        [crate::tr!("名称"), crate::tr!("姓别"), crate::tr!("职业"), value]
     }
 }
 

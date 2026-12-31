@@ -10,6 +10,7 @@
 //! ```text
 //! content/assets/xsb/<family>.xsb   one pack per family
 //! content/assets/xsb/index.txt      written last
+//! content/assets/xsb/sums.txt       afterwards, for the checks (`packs`)
 //! ```
 //!
 //! Members are the installed files' bytes, unchanged: the client decodes them
@@ -469,6 +470,7 @@ pub fn pack_version(
         log,
     ) {
         Ok(r) => {
+            crate::packs::seal(&content.join(XSB_DIR), log);
             log(&format!(
                 "xsb: {} files in {} packs, {} bytes in {:.1} s ({} failed)",
                 r.files,

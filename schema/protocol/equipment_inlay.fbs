@@ -1,6 +1,6 @@
 // Uncapped single-attribute gem inlay panel (2026-11-21).
 //
-// Any identified equipment piece or mount in the craft bar can stack any of the
+// Any equipment piece or mount in the craft bar can stack any of the
 // 19 single-attribute gems with no slot cap. Each stack adds a flat bonus and
 // doubles the gem cost for the next stack of that same stat on that item
 // (`base_cost * 2^stacks`).
@@ -19,7 +19,7 @@ enum EquipmentInlayReject : uint8 {
   EquipmentInlayRejectNone = 0,
   CraftEmpty = 1,      // 请先将装备或坐骑放入生活技能栏
   CraftSlotCount = 2,  // 生活技能栏只能放置一件物品
-  NotInlayable = 3,    // 只有已鉴定的装备和坐骑可以镶嵌宝石
+  NotInlayable = 3,    // 只有装备和坐骑可以镶嵌宝石
   InvalidStat = 4,     // 无效的镶嵌属性
   GemShort = 5,        // 宝石不足
 }

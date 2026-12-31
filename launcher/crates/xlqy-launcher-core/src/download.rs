@@ -34,6 +34,9 @@
 //!   only if its stored length and SHA-256 match the signed manifest.
 //!   Anything else is fetched from the mirrors as usual.
 
+mod chosen;
+mod look_round;
+
 use std::collections::VecDeque;
 use std::fs;
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -44,6 +47,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::Result;
 use sha2::{Digest, Sha256};
+use xlqy_dist_core::filepack::FilePack;
 use xlqy_dist_core::model::BlobRef;
 use xlqy_dist_core::store::blob_rel_path;
 use xlqy_dist_core::{hex_hash, Hash};
@@ -78,6 +82,8 @@ pub struct DownloadOptions {
     /// Local site-layout directories tried before the mirrors (offline
     /// payloads). Their bytes are verified like downloaded ones.
     pub seeds: Vec<PathBuf>,
+    /// Files the player chose (从文件安装), used before the seeds.
+    pub packs: Vec<FilePack>,
     /// How long other blobs skip a mirror after a host-level failure
     /// ([`crate::mirrors::COOLDOWN`]).
     pub mirror_cooldown: Duration,
@@ -96,6 +102,8 @@ pub struct DownloadOptions {
     /// Mirror health shared with the rest of the operation (the signed
     /// chain fetch); `None`: a fresh one with `mirror_cooldown`.
     pub health: Option<Health>,
+    /// Choose the host by its speed ([`crate::choice`]); `None`: the tiers.
+    pub choose: Option<crate::choice::ChoicePolicy>,
 }
 
 /// Default [`DownloadOptions::backup_concurrency`].
@@ -110,11 +118,13 @@ impl Default for DownloadOptions {
             backoff_max: Duration::from_secs(60),
             limit_rate: None,
             seeds: Vec::new(),
+            packs: Vec::new(),
             mirror_cooldown: crate::mirrors::COOLDOWN,
             region: crate::region::RegionPolicy::Detect,
             slow: crate::mirrors::SlowPolicy::default(),
             backup_concurrency: BACKUP_CONCURRENCY,
             health: None,
+            choose: None,
         }
     }
 }
@@ -179,6 +189,7 @@ struct Shared<'a> {
     health: Health,
     /// The backup mirrors (nodes): slots in use and measured throughput.
     nodes: Vec<Node>,
+    chosen: Option<chosen::Chosen>,
     error: Mutex<Option<anyhow::Error>>,
     fetched: Mutex<Vec<Hash>>,
     bytes: AtomicU64,
@@ -231,6 +242,12 @@ pub fn download_blobs_tiered(
             let _ = fs::remove_file(cached_path(cache, &blob.sha256));
             missing.push_back(blob.clone());
         }
+    }
+    if !opts.packs.is_empty() && !missing.is_empty() {
+        let phase = progress.phase();
+        progress.set_phase(Phase::Seeding);
+        missing = crate::filepacks::fill_cache(cache, &opts.packs, missing, progress, log, &mut stats)?;
+        progress.set_phase(phase);
     }
     if !opts.seeds.is_empty() && !missing.is_empty() {
         let phase = progress.phase();
@@ -307,6 +324,14 @@ fn fetch_all(
     if tiers.primary.is_empty() && tiers.backup.is_empty() {
         return Err(fail(Kind::Config, "no download mirror configured"));
     }
+    let health = opts.health.clone().unwrap_or_else(|| {
+        let h = Health::new(opts.mirror_cooldown).with_slow_policy(opts.slow).with_choice(opts.choose);
+        if !tiers.backup.is_empty() && opts.choose.is_none() {
+            h.region.detect(opts.region, tiers.primary.first().map(String::as_str), tiers.backup.first().map(String::as_str));
+        }
+        h
+    });
+    let chosen = chosen::Chosen::new(&health, tiers, &items);
     let shared = Shared {
         transport,
         cache,
@@ -314,13 +339,8 @@ fn fetch_all(
         progress,
         queue: Mutex::new(items),
         tiers: tiers.clone(),
-        health: opts.health.clone().unwrap_or_else(|| {
-            let h = Health::new(opts.mirror_cooldown).with_slow_policy(opts.slow);
-            if !tiers.backup.is_empty() {
-                h.region.detect(opts.region, tiers.primary.first().map(String::as_str), tiers.backup.first().map(String::as_str));
-            }
-            h
-        }),
+        health,
+        chosen,
         nodes: tiers.backup.iter().map(|u| Node::new(u)).collect(),
         error: Mutex::new(None),
         fetched: Mutex::new(Vec::new()),
@@ -331,8 +351,14 @@ fn fetch_all(
     };
     let workers = opts.concurrency.clamp(1, 32);
     let done = std::sync::atomic::AtomicBool::new(false);
+    if let Some(chosen) = &shared.chosen {
+        chosen.start(&shared);
+    }
     std::thread::scope(|scope| {
-        if !shared.tiers.backup.is_empty() {
+        if let Some(chosen) = &shared.chosen {
+            let (shared, done) = (&shared, &done);
+            scope.spawn(move || chosen.watch(shared, done));
+        } else if !shared.tiers.backup.is_empty() {
             scope.spawn(|| watch_primary_speed(&shared, &done));
         }
         let handles: Vec<_> = (0..workers).map(|_| scope.spawn(|| worker(&shared))).collect();
@@ -418,8 +444,8 @@ fn seed_blobs(
     let mut left = left.into_inner().unwrap();
     // A cancelled run leaves the rest for the mirrors (which see the cancel).
     left.extend(queue.into_inner().unwrap());
-    stats.seeded = seeded.into_inner() as usize;
-    stats.seeded_bytes = seeded_bytes.into_inner();
+    stats.seeded += seeded.into_inner() as usize;
+    stats.seeded_bytes += seeded_bytes.into_inner();
     stats.seed_rejected = rejected.into_inner() as usize;
     left
 }
@@ -537,7 +563,12 @@ fn worker(s: &Shared<'_>) {
 /// file goes to the next node. Partial bodies are kept across every switch
 /// and resumed with Range where the mirror has it; every file is verified
 /// against its signed SHA-256 before use, whatever mix of sources wrote it.
+///
+/// With [`DownloadOptions::choose`] none of this applies: [`chosen`].
 fn fetch_with_retry(s: &Shared<'_>, item: &Item) -> Result<()> {
+    if let Some(chosen) = &s.chosen {
+        return chosen.fetch(s, item);
+    }
     loop {
         match fetch_round(s, item) {
             Err(e) if crate::mirrors::reclaimed(&e) => {
@@ -807,7 +838,7 @@ fn try_mirror(s: &Shared<'_>, mirror: &str, rel: &str, blob: &BlobRef, how: Use)
     let cap = budget.saturating_mul(MAX_ATTEMPTS_FACTOR);
     let probe_started = Instant::now();
     let probe_bytes = AtomicU64::new(0);
-    let ctx = AttemptCtx { primary: fallback, how, probe_started, probe_bytes: &probe_bytes };
+    let ctx = AttemptCtx { primary: fallback, how, probe_started, probe_bytes: &probe_bytes, chosen: None };
     let (mut unproductive, mut integrity, mut attempt) = (0u32, 0u32, 0u32);
     let err = loop {
         if s.progress.cancelled() {
@@ -967,6 +998,9 @@ struct AttemptCtx<'a> {
     how: Use,
     probe_started: Instant,
     probe_bytes: &'a AtomicU64,
+    /// The host of this transfer, and whether it moves along when the choice
+    /// changes.
+    chosen: Option<(&'a chosen::Chosen, usize, bool)>,
 }
 
 fn reclaim_error(url: &str) -> anyhow::Error {
@@ -1002,7 +1036,7 @@ fn reclaim_due(s: &Shared<'_>, ctx: &AttemptCtx<'_>, remaining: u64, got: u64, a
 fn moved_error(url: &str) -> anyhow::Error {
     anyhow::Error::new(crate::mirrors::Moved).context(crate::error::Failure {
         kind: Kind::Network,
-        detail: format!("GET {url}: moved to the backup mirror"),
+        detail: format!("GET {url}: moved to another host"),
     })
 }
 
@@ -1056,7 +1090,12 @@ fn fetch_once(s: &Shared<'_>, url: &str, blob: &BlobRef, delivered: &mut u64, ct
         if s.progress.cancelled() {
             return Err(fail(Kind::Cancelled, "download cancelled"));
         }
-        if ctx.primary {
+        if let Some((chosen, host, moves)) = ctx.chosen {
+            chosen.delivered(host, chunk.len() as u64);
+            if moves && chosen.left_behind(host, blob.stored_length.saturating_sub(offset), got.get(), attempt_start) {
+                return Err(moved_error(url));
+            }
+        } else if ctx.primary {
             let n = chunk.len() as u64;
             s.health.primary_bytes(n);
             match ctx.how {
@@ -1078,9 +1117,9 @@ fn fetch_once(s: &Shared<'_>, url: &str, blob: &BlobRef, delivered: &mut u64, ct
         }
         Ok(())
     };
-    let result = s
-        .transport
-        .fetch_from(url, offset, blob.stored_length, &mut restart, &mut sink);
+    let others = ctx.chosen.is_some_and(|(chosen, host, _)| chosen.others(&s.health, host));
+    let transport = s.transport.impatient().filter(|_| others).unwrap_or(s.transport);
+    let result = transport.fetch_from(url, offset, blob.stored_length, &mut restart, &mut sink);
     *delivered = got.get();
     let st = state.into_inner();
     let checked = result.and_then(|(start, n)| {

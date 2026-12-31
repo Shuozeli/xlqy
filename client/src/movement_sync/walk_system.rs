@@ -61,8 +61,8 @@ pub(crate) fn walk_system(
     }
 }
 
-/// Source `DoRun` stands silently when `FindPath` finds no way (a wall, or a
-/// standing actor on the only exit). The chat says why instead, at most once
+/// Source `DoRun` stands silently when `FindPath` finds no way through the
+/// map's walls. The chat says why instead, at most once
 /// per `xlqy_movement::UNREACHABLE_NOTICE_MS` (the rule the touch client
 /// shares). Returns whether a line was pushed.
 pub(crate) fn report_unreachable_route(
@@ -76,8 +76,9 @@ pub(crate) fn report_unreachable_route(
     let Some(world) = world else {
         return false;
     };
-    xlqy_core::action_feedback::push_system_line(
+    xlqy_core::action_feedback::push_line_of(
         world,
+        xlqy_core::SystemLineKind::Refusal,
         xlqy_core::tr!("无法到达目标位置").to_owned(),
     );
     true

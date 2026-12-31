@@ -6,7 +6,9 @@
 
 The checkout, the web tree, the test server and the test binaries are copied
 to every host, to the same absolute paths as here (the binaries hold the
-checkout's path). Then each host runs one job at a time with its own fresh
+checkout's path and the server's: tests built in another directory than
+--release would start another server, so they are refused). The SHA-256 of
+server, tests and web client is compared on every host before and after. Then each host runs one job at a time with its own fresh
 headless Chrome; an idle host takes the longest job left. A job that fails
 runs once more, on another host when there is one, and is reported as flaky
 if it then passes.
@@ -14,6 +16,10 @@ if it then passes.
 Jobs come from tools/e2e/browser_jobs.txt, one per line:
 
     <seconds> <label> <test binary>[:<test filter>] [NAME=value ...]
+
+The summary ends with the browser cases that exist but were not run: the jobs
+of the other lists (browser_jobs_extended.txt), those left out by --only, and
+the browser tests that stand in no list.
 
 Host names are machine-local: pass --hosts or set XLQY_SHARD_HOSTS (comma or
 space separated SSH destinations, key login). XLQY_SHARD_ALSO names further
@@ -37,6 +43,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 JOBS = Path(__file__).with_name("browser_jobs.txt")
+TESTS = REPO / "server/crates/server/tests"
 HOST_SCRIPT = REPO / "tools/e2e/browser_shard_host.sh"
 SSH = ("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=8")
 SSH_LOST = 255
@@ -48,6 +55,8 @@ EXCLUDES = (
 LABEL = re.compile(r"^[A-Za-z0-9_.-]+$")
 BINARY = re.compile(r"^[a-z0-9_]+$")
 ENV_NAME = re.compile(r"^[A-Z][A-Z0-9_]*$")
+IGNORED_TEST = re.compile(r'#\[ignore(?:\s*=\s*"([^"]*)")?\]\s*(?:#\[[^\]]*\]\s*)*(?:pub )?(?:async )?fn (\w+)')
+NEEDS_BROWSER = re.compile(r"chrome|browser|pwright|cdp", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -79,6 +88,40 @@ def parse_jobs(text: str) -> list[Job]:
     if len(set(labels)) != len(labels):
         raise SystemExit("jobs: labels must be unique")
     return jobs
+
+
+def browser_tests(tests: Path = TESTS) -> list[tuple[str, str]]:
+    """(test binary, test) of every ignored test that needs a browser."""
+    found = []
+    for source in sorted(tests.rglob("*.rs")):
+        binary = source.relative_to(tests).parts[0].removesuffix(".rs")
+        for reason, name in IGNORED_TEST.findall(source.read_text(encoding="utf-8")):
+            if NEEDS_BROWSER.search(f"{reason} {name}"):
+                found.append((binary, name))
+    return found
+
+
+def unlisted(tests: list[tuple[str, str]], jobs: list[Job]) -> list[str]:
+    """The browser tests that no job runs."""
+    return [
+        f"{binary}:{name}" for binary, name in tests
+        if not any(job.binary == binary and job.filter in name for job in jobs)
+    ]
+
+
+def not_run(jobs: list[Job]) -> list[str]:
+    """Summary lines: the browser cases that exist but are not in `jobs`."""
+    lists = sorted(JOBS.parent.glob("browser_jobs*.txt"))
+    known = {job.label: job for path in lists for job in parse_jobs(path.read_text(encoding="utf-8"))}
+    left = sorted(set(known) - {job.label for job in jobs})
+    alone = unlisted(browser_tests(), [*known.values(), *jobs])
+    lines = [f"{len(left) + len(alone)} browser cases exist but were not run"]
+    if left:
+        minutes = sum(known[label].seconds for label in left) / 60
+        lines.append(f"  in a list ({minutes:.0f} min): {', '.join(left)}")
+    if alone:
+        lines.append(f"  in no list: {', '.join(alone)}")
+    return lines
 
 
 def newest_binary(deps: Path, name: str) -> Path:
@@ -160,6 +203,21 @@ def rsync(host: str, source: Path, *options: str) -> None:
     subprocess.run(["rsync", "-a", *options, "-e", shlex.join(SSH), origin, f"{host}:{shlex.quote(str(source))}"], check=True)
 
 
+def wrong_servers(binaries: list[Path], server: Path) -> list[str]:
+    """Test binaries that would start another server than the one copied:
+    cargo writes the absolute path of the server it built into them."""
+    ending, path = f"/{server.parent.name}/{server.name}".encode(), str(server).encode()
+    return [binary.name for binary in binaries if ending in (data := binary.read_bytes()) and path not in data]
+
+
+def changed_files(host: str, files: dict[Path, str]) -> list[str]:
+    """What `host` has under these paths, when it is not the file with this SHA-256."""
+    said = ssh(host, "shasum -a 256 " + shlex.join(map(str, files)), timeout=300).stdout
+    there = {line[66:]: line[:64] for line in said.splitlines()}
+    return [f"{path} is {there.get(str(path), 'missing')[:12]}, expected {want[:12]}"
+            for path, want in files.items() if there.get(str(path)) != want]
+
+
 def host_command(env: dict[str, str], *args: str) -> str:
     settings = " ".join(f"{name}={shlex.quote(value)}" for name, value in env.items())
     return f"env {settings} {shlex.quote(str(HOST_SCRIPT))} {shlex.join(args)}"
@@ -205,7 +263,10 @@ def main(argv: list[str] | None = None) -> int:
     for path in (tree / "index.html", server, *also):
         if not path.exists():
             parser.error(f"{path} does not exist")
+    if wrong := wrong_servers(list(binaries.values()), server):
+        parser.error(f"these were built elsewhere and would not start {server}: {', '.join(wrong)}")
     out.mkdir(parents=True, exist_ok=True)
+    tested = {path: sha256([path]) for path in (server, *binaries.values(), tree / "index.html", *wasm_parts(tree))}
 
     env = {
         "XLQY_SHARD_TREE": str(tree),
@@ -226,6 +287,8 @@ def main(argv: list[str] | None = None) -> int:
             rsync(host, tree, "--delete")
             for path in (*([report_file] if report_file.exists() else []), server, *binaries.values(), *also):
                 rsync(host, path)
+        if changed := changed_files(host, tested):
+            raise RuntimeError(f"{host}: {'; '.join(changed)}")
         checked = ssh(host, host_command(env, "check"), timeout=120)
         if checked.returncode:
             raise RuntimeError(f"{host}: {(checked.stderr or checked.stdout).strip()}")
@@ -286,13 +349,17 @@ def main(argv: list[str] | None = None) -> int:
     began = time.monotonic()
     run_threads(work, hosts)
     wall = time.monotonic() - began
+    tampered = [f"{host}: {line}" for host in hosts for line in changed_files(host, tested)]
     missing = sorted({job.label for job in jobs} - set(report.passed) - set(report.failed))
     print(f"\n{len(report.passed)} of {len(jobs)} jobs passed in {wall / 60:.1f} min "
           f"({sum(report.passed.values()) / 60:.0f} min of passed job time)")
     for title, labels in (("passed only on the second run", report.flaky), ("failed", report.failed), ("not run (no host left)", missing)):
         for label in sorted(labels):
             print(f"  {title}: {label} (log: {out / label / 'job.log'})")
-    return 1 if report.failed or missing else 0
+    for line in tampered:
+        print(f"  NOT VALID, a tested file changed during the run: {line}")
+    print("\n".join(not_run(jobs)))
+    return 1 if report.failed or missing or tampered else 0
 
 
 def run_threads(function, items) -> None:

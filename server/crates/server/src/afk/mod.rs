@@ -15,7 +15,6 @@ pub(crate) mod commissions;
 pub(crate) mod daily;
 pub(crate) mod daily_declaration;
 pub(crate) mod declaration;
-pub(crate) mod offline;
 pub(crate) mod status;
 
 #[cfg(test)]
@@ -38,8 +37,6 @@ use crate::world::World;
 pub(crate) struct AfkRegistry {
     /// The validated 每日任务 declaration (`None` in bare test worlds).
     pub(crate) daily: Option<daily_declaration::DailyCatalogue>,
-    /// Per-minute online efficiency baselines per character.
-    pub(crate) rate_trackers: HashMap<String, offline::RateTracker>,
 }
 
 /// A fixed (non-temporary, unowned) spawn.
@@ -72,75 +69,78 @@ impl<'a> WorldSpawns<'a> {
         }
     }
 
-    fn with_map_npcs<R>(&self, map: &str, f: impl FnOnce(&[NpcInstance]) -> R) -> R {
-        if let Some(instance) = self.world.maps.get(map) {
-            if instance.populated {
-                return f(&instance.npcs);
-            }
-            let mut cache = self.lazy_cache.borrow_mut();
-            let npcs = cache.entry(map.to_string()).or_insert_with(|| {
-                let mut rng = rand::thread_rng();
-                self.world
-                    .data
-                    .source_map_npcs
-                    .instantiate_map(
-                        map,
-                        &self.world.data.npc_templates,
-                        &self.world.data.passability,
-                        false,
-                        &mut rng,
-                    )
-                    .unwrap_or_default()
-            });
-            return f(npcs);
+    /// The fixed spawns of `map` that `keep` accepts.
+    fn on<R>(
+        &self,
+        map: &str,
+        keep: impl Fn(&NpcInstance) -> bool,
+        f: impl FnOnce(&mut dyn Iterator<Item = &NpcInstance>) -> R,
+    ) -> R {
+        let run = |npcs: &[NpcInstance]| {
+            f(&mut npcs.iter().filter(|npc| is_fixed_spawn(npc) && keep(npc)))
+        };
+        let Some(instance) = self.world.maps.get(map) else {
+            return run(&[]);
+        };
+        let mut cache = self.lazy_cache.borrow_mut();
+        let npcs = cache.entry(map.to_string()).or_insert_with(|| {
+            self.world
+                .data
+                .source_map_npcs
+                .instantiate_map(
+                    map,
+                    &self.world.data.npc_templates,
+                    &self.world.data.passability,
+                    false,
+                    &mut rand::thread_rng(),
+                )
+                .unwrap_or_default()
+        });
+        if npcs.is_empty() {
+            // A test world's own monsters.
+            return run(&instance.npcs);
         }
-        f(&[])
+        run(npcs)
     }
 }
 
 impl SpawnIndex for WorldSpawns<'_> {
     fn enemies(&self, map: &str, name: &str, level: u8) -> usize {
-        self.with_map_npcs(map, |npcs| {
-            npcs.iter()
-                .filter(|npc| {
-                    is_fixed_spawn(npc)
-                        && npc.template.name == name
-                        && npc.template.level == level
-                        && is_enemy(npc)
-                })
-                .count()
-        })
+        self.on(
+            map,
+            |npc| npc.template.name == name && npc.template.level == level && is_enemy(npc),
+            |found| found.count(),
+        )
     }
 
     fn has_level(&self, map: &str, level: u8) -> bool {
-        self.with_map_npcs(map, |npcs| {
-            npcs.iter()
-                .any(|npc| is_fixed_spawn(npc) && is_enemy(npc) && npc.template.level == level)
-        })
+        self.on(
+            map,
+            |npc| is_enemy(npc) && npc.template.level == level,
+            |found| found.next().is_some(),
+        )
     }
 
     fn sources(&self, map: &str, name: &str, skill: MaterialSkill) -> usize {
-        self.with_map_npcs(map, |npcs| {
-            npcs.iter()
-                .filter(|npc| {
-                    is_fixed_spawn(npc)
-                        && npc.template.name == name
-                        && match skill {
-                            MaterialSkill::Peel => is_enemy(npc),
-                            _ => npc.interaction == skill.interaction(),
-                        }
-                })
-                .count()
-        })
+        self.on(
+            map,
+            |npc| {
+                npc.template.name == name
+                    && match skill {
+                        MaterialSkill::Peel => is_enemy(npc),
+                        _ => npc.interaction == skill.interaction(),
+                    }
+            },
+            |found| found.count(),
+        )
     }
 
     fn enemy_level(&self, map: &str, name: &str) -> Option<u8> {
-        self.with_map_npcs(map, |npcs| {
-            npcs.iter()
-                .filter(|npc| is_fixed_spawn(npc) && npc.template.name == name && is_enemy(npc))
-                .map(|npc| npc.template.level)
-                .min()
-        })
+        self.on(
+            map,
+            |npc| npc.template.name == name && is_enemy(npc),
+            |found| found.map(|npc| npc.template.level).min(),
+        )
     }
 
     fn yields(&self, skill: MaterialSkill, from: &str, material: &str) -> Option<u8> {
@@ -156,14 +156,25 @@ impl SpawnIndex for WorldSpawns<'_> {
 /// map was registered and the tower and trials were loaded; fails closed on an
 /// invalid declaration.
 pub(crate) fn load(world: &mut World, data_dir: &std::path::Path) -> anyhow::Result<()> {
-    let daily = DailyCatalogue::load(data_dir, &world.data.items, &WorldSpawns::new(world))?;
+    let mut daily = DailyCatalogue::load(data_dir, &world.data.items, &WorldSpawns::new(world))?;
+    let v3 = crate::v3_config::current();
+    daily.follow_map_levels(|map| {
+        let policy = v3.policy_for_map(map);
+        policy
+            .scale_monsters
+            .then(|| u8::try_from(policy.monster_target_level).unwrap_or(u8::MAX))
+    });
     let mut activities = declaration::ActivityCatalogue::load(data_dir, &world.data.items)?;
     // A goal of a system this server does not run is not offered at all.
     let (tower, trials) = (world.dungeons.tower.is_some(), world.dungeons.trials.is_some());
     activities.tasks.retain(|task| match task.event {
         ActivityEvent::TowerFloorClear => tower,
         ActivityEvent::BeastValleyRun | ActivityEvent::WindTerraceRun => trials,
-        ActivityEvent::WeekActivity => true,
+        ActivityEvent::DungeonRun => tower || trials,
+        ActivityEvent::WeekActivity
+        | ActivityEvent::CentralEliteKill
+        | ActivityEvent::WorldBossKill
+        | ActivityEvent::MaterialDelivery => true,
     });
     tracing::info!(
         kills = daily.kills.len(),

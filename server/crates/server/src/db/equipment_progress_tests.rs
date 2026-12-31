@@ -76,7 +76,6 @@ fn version_eleven_save_migrates_timed_effects_and_legacy_scrolls() {
         name: "提高力量卷轴".into(),
         quantity: 3,
         kind: 11,
-        identified: true,
         ..ItemSlot::default()
     });
     let mut old = saved(&player);

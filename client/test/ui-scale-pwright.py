@@ -56,6 +56,8 @@ CHARACTER = "界面缩放甲"
 BLADE = "虎影刀"
 FOOD = "馒头"
 R = "JSON.parse(window.xlqy_render())"
+# 3.0 has one HUD button for the activity hub (活动); 福利 is a tab inside it.
+HUB_SHORTCUT = "hud.activity-shortcuts.activity"
 HUB_CLOSE = "activity-hub.close"
 LOG = "hud.chat-log.scroll.down"
 HUD_IDS = ("hud", "hud.top", "hud.minimap", LOG, "hud.quick-item.0", "hud.chat.input")
@@ -186,7 +188,7 @@ def toggle_bag(browser: GameBrowser, actions: list) -> bool:
 
 
 def activity_hub(browser: GameBrowser, actions: list) -> bool:
-    ER.pointer(browser, "hud.activity-shortcuts.welfare", actions)
+    ER.pointer(browser, HUB_SHORTCUT, actions)
     browser.wait(R + ".ui_trace.nodes.some(n=>n.id==='window.ActivityHub')")
     ER.pointer(browser, HUB_CLOSE, actions)
     browser.wait(R + ".ui_trace.nodes.every(n=>n.id!=='window.ActivityHub')")
@@ -263,6 +265,32 @@ def chat(browser: GameBrowser, actions: list, text: str) -> dict:
             "chat_tail": tail, "draft_after_enter": draft}
 
 
+def chat_popup(browser: GameBrowser, actions: list, text: str) -> dict:
+    """The chat window opens inside the screen, takes a line and closes."""
+    ER.pointer(browser, "hud.action.chat", actions)
+    browser.wait(R + ".ui_trace.nodes.some(n=>n.id==='chat.popup.input')")
+    nodes = render(browser)["ui_trace"]["nodes"]
+    place = next(n["rect"] for n in nodes if n["id"] == "window.Chat")
+    left, top, width, height = (place[k] / 100 for k in ("x", "y", "width", "height"))
+    outside = [
+        n["id"] for n in nodes
+        if n["id"].startswith("chat.popup.") and n["visible"] and n.get("rect") and not (
+            left - 1 <= n["rect"]["x"] / 100 and top - 1 <= n["rect"]["y"] / 100
+            and (n["rect"]["x"] + n["rect"]["width"]) / 100 <= left + width + 1
+            and (n["rect"]["y"] + n["rect"]["height"]) / 100 <= top + height + 1)
+    ]
+    ER.pointer(browser, "chat.popup.input", actions)
+    browser.pw("type", text)
+    browser.wait("JSON.parse(window.xlqy_ui_state()).chat_draft===" + json.dumps(text))
+    time.sleep(2.2)  # The server refuses a line within 2 s of the last one.
+    browser.pw("press", "Enter")
+    browser.wait("(" + R + ".chat||[]).some(line=>line.text.includes(" + json.dumps(text) + "))")
+    ER.pointer(browser, "hud.action.chat", actions)
+    browser.wait("!JSON.parse(window.xlqy_ui_state()).open.includes('Chat')")
+    return {"rect": [left, top, width, height], "outside": outside,
+            "on_screen": left >= -1 and top >= -1 and left + width <= 801 and top + height <= 601}
+
+
 def step(options, browser: GameBrowser, evidence: dict, checks: dict, baseline: dict, percent: int) -> None:
     actions = evidence["actions"]
     label = str(percent)
@@ -309,11 +337,14 @@ def step(options, browser: GameBrowser, evidence: dict, checks: dict, baseline: 
     checks[f"quick_bar_item_carried_at_{label}"] = bool(moved["placed"]) and moved["placed"].get("quantity") == 3
     icon = moved["carried_icon_rect"]
     checks[f"carried_icon_scaled_at_{label}"] = bool(icon) and abs(icon["width"] / 100 - 34 * scale) < 0.6
-    # Distinct lines: the server refuses 「请不要在短时间内说相同的话」.
+    # Lines without common characters: 「请不要在短时间内说相同的话」.
     sent = chat(browser, actions, {80: "small hud ok", 120: "zoomed interface"}[percent])
     evidence[f"chat_{label}"] = sent
     checks[f"chat_input_and_ime_agent_at_{label}"] = sent["agent_inside_input"]
     checks[f"chat_line_sent_at_{label}"] = sent["sent"]
+    popup = chat_popup(browser, actions, {80: "1357 9", 120: "2468 0"}[percent])
+    evidence[f"chat_popup_{label}"] = popup
+    checks[f"chat_popup_on_screen_at_{label}"] = popup["on_screen"] and popup["outside"] == []
 
 
 def run(options, browser: GameBrowser, evidence: dict) -> dict[str, bool]:

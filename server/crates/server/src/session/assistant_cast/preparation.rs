@@ -1,3 +1,4 @@
+use crate::world::SessionVisibility;
 use anyhow::Result;
 use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState};
 
@@ -6,6 +7,10 @@ use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState};
 pub(in crate::session) trait Port {
     fn player(&self) -> &PlayerState;
     fn execute(&mut self, command: C2sMsg) -> impl std::future::Future<Output = Result<()>> + Send;
+    /// What the client has.
+    fn visibility(&self) -> Option<&SessionVisibility> {
+        None
+    }
 }
 
 pub(in crate::session) async fn prepare(port: &mut impl Port) -> Result<bool> {

@@ -1,7 +1,7 @@
 //! Crop newly loaded world images before their first upload, then submit
 //! every sprite that shows one at its source position.
 
-use std::collections::HashMap;
+use bevy::platform::collections::{HashMap, HashSet};
 
 use bevy::asset::AssetEvent;
 use bevy::prelude::*;
@@ -9,12 +9,16 @@ use bevy::render::render_resource::{Extent3d, TextureFormat};
 use bevy::sprite::Anchor;
 
 use super::bounds::{copy_area, opaque_bounds, padded};
+use crate::package_assets::blocks::KeptBox;
+
 use super::geometry::{authored_now, cropped, Crop, Placement};
 
 /// Cropped images by id, kept while the image is alive.
 #[derive(Resource, Default)]
 pub(crate) struct ImageCrops {
     crops: HashMap<AssetId<Image>, Crop>,
+    /// Block pictures, which were cut before they were stored.
+    cut_before: HashSet<AssetId<Image>>,
 }
 
 impl ImageCrops {
@@ -32,9 +36,11 @@ impl ImageCrops {
 /// actor frames. Atlases (`/sheets/`) select sub-images with `rect` and are
 /// left whole; tiles are opaque; the UI loads through egui.
 pub(crate) fn is_cropped_path(path: &str) -> bool {
-    const FRAME_DIRECTORIES: [&str; 5] = [
+    const FRAME_DIRECTORIES: [&str; 7] = [
         "/assets/skills/",
+        "/assets/hd/skills/",
         "/assets/img/",
+        "/assets/hd/img/",
         "generated/player/",
         "generated/sprite/",
         "generated/mount/",
@@ -80,6 +86,45 @@ pub(crate) fn crop_in_place(image: &mut Image) -> Option<Crop> {
     })
 }
 
+/// After `AssetEventSystems`: takes the box that a block picture was cut from
+/// (`package_assets::blocks`), which travels behind its blocks.
+pub(crate) fn take_block_boxes(
+    mut events: MessageReader<AssetEvent<Image>>,
+    mut images: ResMut<Assets<Image>>,
+    mut crops: ResMut<ImageCrops>,
+) {
+    for event in events.read() {
+        let AssetEvent::Added { id } = *event else {
+            continue;
+        };
+        let data = images
+            .get_mut_untracked(id)
+            .and_then(|image| image.data.as_mut());
+        if let Some(kept) = data.and_then(crate::package_assets::blocks::split_off) {
+            let KeptBox {
+                x,
+                y,
+                width,
+                height,
+                full_width,
+                full_height,
+            } = kept;
+            crops.cut_before.insert(id);
+            crops.crops.insert(
+                id,
+                Crop {
+                    x,
+                    y,
+                    width,
+                    height,
+                    full_width,
+                    full_height,
+                },
+            );
+        }
+    }
+}
+
 /// After `AssetEventSystems`: an image added this frame still holds its
 /// pixels until the render world extracts it at the end of the frame.
 pub(crate) fn crop_new_images(
@@ -102,6 +147,9 @@ pub(crate) fn crop_new_images(
                 if image.data.is_none() {
                     continue; // Already extracted: the uploaded texture is unchanged.
                 }
+                if crops.cut_before.contains(&id) {
+                    continue; // Cut before it was stored (`take_block_boxes`).
+                }
                 crops.crops.remove(&id);
                 if let Some(crop) = crop_in_place(image) {
                     crops.crops.insert(id, crop);
@@ -109,6 +157,7 @@ pub(crate) fn crop_new_images(
             }
             AssetEvent::Removed { id } | AssetEvent::Unused { id } => {
                 crops.crops.remove(&id);
+                crops.cut_before.remove(&id);
             }
             AssetEvent::LoadedWithDependencies { .. } => {}
         }

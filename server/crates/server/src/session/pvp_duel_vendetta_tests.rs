@@ -162,7 +162,7 @@ fn system_texts(messages: &[S2cMsg]) -> Vec<String> {
     messages
         .iter()
         .filter_map(|message| match message {
-            S2cMsg::Chat { text, .. } => Some(text.clone()),
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => Some(text.clone()),
             _ => None,
         })
         .collect()
@@ -171,7 +171,7 @@ fn system_texts(messages: &[S2cMsg]) -> Vec<String> {
 fn drained_texts(receiver: &mut broadcast::Receiver<S2cMsg>) -> Vec<String> {
     let mut texts = Vec::new();
     while let Ok(message) = receiver.try_recv() {
-        if let S2cMsg::Chat { text, .. } = message {
+        if let S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } = message {
             texts.push(text);
         }
     }
@@ -458,7 +458,7 @@ async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
     );
     let chat = |receiver: &mut mpsc::Receiver<S2cMsg>| loop {
         match receiver.try_recv() {
-            Ok(S2cMsg::Chat { text, .. }) => break text,
+            Ok(S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }) => break text,
             Ok(_) => continue,
             Err(error) => panic!("expected a notice, got {error:?}"),
         }
@@ -902,4 +902,29 @@ async fn resolved_skill_hit_damages_the_duelling_victim_session() {
 
     // Assert
     assert_eq!(target.life, 1_000 - damage);
+}
+
+#[tokio::test]
+async fn a_blow_that_hits_or_misses_keeps_both_from_leaving_by_scroll() {
+    for is_miss in [false, true] {
+        // Arrange
+        let (mut target, attacker) = (victim(30, 1), killer(30, 1));
+        let arena = arena(&target, &attacker, 1);
+        let hit = PvpHit {
+            is_miss,
+            ..basic_hit(&attacker, 10)
+        };
+
+        // Act
+        strike(&mut target, &arena, hit).await;
+
+        // Assert: also once they are at peace again.
+        let world = arena.world.lease().await;
+        for mut player in [target.clone(), attacker] {
+            player.pk = 0;
+            let refusal = crate::travel_scrolls::refusal(&player, &world, "回城卷轴");
+            let text = refusal.expect("nobody leaves").text;
+            assert_eq!(text, "刚和玩家交过手，10秒后才能使用回城卷轴");
+        }
+    }
 }

@@ -10,6 +10,7 @@ use std::time::Duration;
 async fn a_checkpoint_saves_a_live_session_that_stays_in_the_game() {
     // Arrange
     let server = DesktopServer::start(world()).await.unwrap();
+    server.world.save_to(&server.storage_url);
     let hero = player("存档检查");
     let ws = server
         .login_as("checkpoint-live", &hero, Default::default())
@@ -50,6 +51,7 @@ async fn a_checkpoint_saves_a_live_session_that_stays_in_the_game() {
 async fn the_disconnect_save_after_a_checkpoint_still_commits() {
     // Arrange
     let server = DesktopServer::start(world()).await.unwrap();
+    server.world.save_to(&server.storage_url);
     let hero = player("存档离线");
     let mut ws = server
         .login_as("checkpoint-leave", &hero, Default::default())
@@ -83,6 +85,7 @@ async fn the_disconnect_save_after_a_checkpoint_still_commits() {
 async fn a_checkpoint_without_sessions_saves_nothing() {
     // Arrange
     let server = DesktopServer::start(world()).await.unwrap();
+    server.world.save_to(&server.storage_url);
 
     // Act
     let saved =

@@ -188,3 +188,26 @@ fn clicking_an_idle_chat_editor_keeps_the_focus_it_just_gained() {
     frame(&context, &model, vec![]);
     assert!(context.egui_wants_keyboard_input());
 }
+
+#[test]
+fn typing_after_choosing_a_name_goes_behind_the_name() {
+    // Arrange: "@" typed by hand, the cursor behind it.
+    let context = egui::Context::default();
+    context.set_fonts(crate::screen_ui::fonts::definitions());
+    let mut model = UiModel::default();
+    model.chat_focus = ChatFocus::Draft;
+    frame(&context, &model, vec![]);
+    for event in frame(&context, &model, vec![egui::Event::Text("@".into())]) {
+        xlqy_core::reduce(&mut model, event);
+    }
+    xlqy_core::reduce(&mut model, UiEvent::ChatMention("青萝".into()));
+    frame(&context, &model, vec![]);
+
+    // Act
+    for event in frame(&context, &model, vec![egui::Event::Text("等我".into())]) {
+        xlqy_core::reduce(&mut model, event);
+    }
+
+    // Assert
+    assert_eq!(model.chat_draft, "@青萝 等我");
+}

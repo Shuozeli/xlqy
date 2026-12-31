@@ -51,7 +51,7 @@ impl LogRequestLimiter {
 
     /// Answer `C2sPlayerLogRequest` from the standalone WAL `EventLogStore`
     /// (indexed B-tree lookup, zero linear scan, no `World` lock).
-    pub(crate) fn answer_with_store(
+    pub(crate) async fn answer_with_store(
         &mut self,
         msg: &C2sMsg,
         character: &str,
@@ -66,7 +66,9 @@ impl LogRequestLimiter {
             return None;
         };
         Some(if self.allow_at(Instant::now()) {
-            let page = store.query_page(character, *before_seq, *limit, *category);
+            let page = store
+                .query_page(character, *before_seq, *limit, *category)
+                .await;
             codec::page_frame_from_entries(
                 &page.entries,
                 *before_seq,

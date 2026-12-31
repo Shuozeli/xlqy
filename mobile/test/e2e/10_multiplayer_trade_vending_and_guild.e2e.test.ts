@@ -422,7 +422,7 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
     expect((await harness.snap()).hero.gold).toBe(goldBeforeBuy);
     await harness.fillInput('prompt.input', '3');
     await harness.waitUntil(
-      async () => ((await harness.hudTexts())['prompt.total']?.includes('共 6000 银两') ? true : null),
+      async () => ((await harness.hudTexts())['prompt.total']?.includes('共 6000 钱') ? true : null),
       4_000,
       'total price follows the typed number',
     );

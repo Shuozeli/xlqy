@@ -4,7 +4,7 @@ extends RefCounted
 ## What stands above the chat lines when asked for: the menu of a name, the
 ## question before 清屏, the channel switches and colours, earlier messages.
 
-const SWITCHES := ["世界", "本图", "附近", "组队", "帮派", "私聊", "系统"]
+const SWITCHES := ["世界", "本图", "附近", "队伍", "帮派", "私聊", "系统"]
 const COLORED := 6
 
 ## "" | "channels" | "history"
@@ -14,7 +14,8 @@ var _sig: String = ""
 ## `pick_text` fills the input, `pick_target` aims 私聊 at a name.
 func sync(host: Control, chat: Dictionary, send_ch: int, pick_text: Callable, pick_target: Callable) -> void:
 	var controls := UIKit.dict(chat, "controls")
-	var sig := "%s|%d|%d" % [panel, send_ch, controls.hash()]
+	var kinds := UIKit.dict(chat, "kinds")
+	var sig := "%s|%d|%d|%d|%s|%d" % [panel, send_ch, controls.hash(), kinds.hash(), UIKit.b(chat, "loot"), UIKit.i(chat, "textSize")]
 	if sig == _sig and host.get_child_count() > 0:
 		return
 	_sig = sig
@@ -72,7 +73,7 @@ func _build_menu(host: Control, menu: Dictionary, pick_target: Callable) -> void
 func _build_clear(host: Control) -> void:
 	var row := PageKit.row()
 	_card(host, "chat.clear_ask").add_child(row)
-	var lbl := UIKit.label("确定要清屏吗？聊天和系统记录都会清掉。", 13, UIKit.COL_TEXT)
+	var lbl := UIKit.label("确定要清空吗？这台手机上保存的七天聊天记录也会清掉。", 13, UIKit.COL_TEXT)
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(lbl)
 	var no := UIKit.btn("取消", "chat.clear_no", "default", 13, PageKit.ROW_H)
@@ -86,13 +87,21 @@ func _build_channels(host: Control, chat: Dictionary, controls: Dictionary, send
 	var col := _card(host, "chat.channels")
 	var sw := PageKit.row()
 	col.add_child(sw)
-	sw.add_child(UIKit.label("显示哪些频道", 12, UIKit.COL_MUTED))
+	sw.add_child(UIKit.label("综合里显示", 12, UIKit.COL_MUTED))
 	var enabled := UIKit.arr(controls, "enabled")
 	for k in range(mini(SWITCHES.size(), enabled.size())):
 		var on := bool(enabled[k])
 		var b := UIKit.btn("%s %s" % [SWITCHES[k], "开" if on else "关"], "chat.switch.%d" % k, "active" if on else "subtle", 12, PageKit.ROW_H)
 		b.pressed.connect(func() -> void: UIKit.act("chat_filter", "", k))
 		sw.add_child(b)
+	var loot := UIKit.b(chat, "loot")
+	var lb := UIKit.btn("掉落 %s" % ("开" if loot else "关"), "chat.switch.7", "active" if loot else "subtle", 12, PageKit.ROW_H)
+	lb.pressed.connect(func() -> void: UIKit.act("chat_loot"))
+	sw.add_child(lb)
+	var size_b := UIKit.btn("字号 %d" % UIKit.i(chat, "textSize", 12), "chat.text_size", "default", 12, PageKit.ROW_H)
+	size_b.pressed.connect(func() -> void: UIKit.act("chat_text_size"))
+	sw.add_child(size_b)
+	_build_box_kinds(col, UIKit.dict(chat, "kinds"))
 	if send_ch < 0 or send_ch >= COLORED:
 		return
 	col.add_child(UIKit.label("「%s」频道的颜色（先在下面换发言频道，可以改别的频道）" % SWITCHES[send_ch], 12, UIKit.COL_MUTED))
@@ -111,6 +120,26 @@ func _build_channels(host: Control, chat: Dictionary, controls: Dictionary, send
 		UIKit.apply_btn_style(b, color, UIKit.COL_GOLD if k == current else color.darkened(0.4), Color.BLACK if color.get_luminance() > 0.4 else Color.WHITE, 8, 4, 4)
 		b.pressed.connect(func() -> void: UIKit.act("chat_color", "", send_ch, k))
 		grid.add_child(b)
+
+## Which system lines stand on the screen above the chat key. The 系统 tab
+## keeps all of them.
+static func _build_box_kinds(col: Control, kinds: Dictionary) -> void:
+	var row := PageKit.row()
+	col.add_child(row)
+	row.add_child(UIKit.label("屏幕上的系统消息", 12, UIKit.COL_MUTED))
+	var short := UIKit.b(kinds, "short")
+	var short_b := UIKit.btn("精简 %s" % ("开" if short else "关"), "chat.box.short", "active" if short else "subtle", 12, PageKit.ROW_H)
+	short_b.pressed.connect(func() -> void: UIKit.act("chat_box_short"))
+	row.add_child(short_b)
+	var list := UIKit.arr(kinds, "box")
+	for k in range(list.size()):
+		var on := bool(list[k][1])
+		var b := UIKit.btn("%s %s" % [str(list[k][0]), "开" if on else "关"], "chat.box.kind.%d" % k, "active" if on else "subtle", 12, PageKit.ROW_H)
+		b.pressed.connect(func() -> void: UIKit.act("chat_box_kind", "", k))
+		row.add_child(b)
+	var clear_b := UIKit.btn("清空", "chat.box.clear", "default", 12, PageKit.ROW_H)
+	clear_b.pressed.connect(func() -> void: UIKit.act("chat_box_clear"))
+	row.add_child(clear_b)
 
 func _build_history(host: Control, controls: Dictionary, pick_text: Callable, pick_target: Callable) -> void:
 	var col := _card(host, "chat.history")

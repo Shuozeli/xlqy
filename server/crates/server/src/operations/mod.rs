@@ -96,7 +96,7 @@ impl Revoked {
             parts.push(format!("{name}×{quantity}"));
         }
         if self.reversal.gold < 0 {
-            parts.push(xlqy3_shared::tr!("仙币×{}", -self.reversal.gold));
+            parts.push(xlqy3_shared::tr!("钱×{}", -self.reversal.gold));
         }
         if self.reversal.numen < 0 {
             parts.push(xlqy3_shared::tr!("元神×{}", -self.reversal.numen));
@@ -160,7 +160,7 @@ pub(crate) fn revoke(player: &mut PlayerState, entry: &RewardLedgerEntry, day: i
         player.gold -= take;
         reversal.gold = -(take as i64);
         if (take as i64) < entry.gold {
-            shortfall.push(xlqy3_shared::tr!("仙币×{}", entry.gold - take as i64));
+            shortfall.push(xlqy3_shared::tr!("钱×{}", entry.gold - take as i64));
         }
     }
     if entry.numen > 0 {

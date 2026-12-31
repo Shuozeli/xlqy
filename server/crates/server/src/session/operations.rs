@@ -23,7 +23,7 @@ use crate::operations::calendar::{MinuteEvent, EVENTS};
 use crate::operations::{self, OperationsSessionEvent};
 use crate::reward_grant::{grant_reward, RewardSource};
 use crate::rewards::ledger::RewardLedgerEntry;
-use crate::world::{RemoteRecallSessionEvent, SharedWorld, World};
+use crate::world::{RemoteRecallSessionEvent, SharedWorld, StepReply, World};
 
 const USAGE: &str = "用法：/运营 账本 <角色> [条数]｜撤销 <角色> <账本号>｜全服奖励 元神|铜钱|元宝 <数量>｜全服奖励 物品 <名字> <数量>｜活动 列表|开始 <活动>|结束 <活动>";
 const MAX_ROWS: usize = 50;
@@ -43,38 +43,33 @@ fn today(world: &World) -> i32 {
     crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms())
 }
 
-/// Ledger rows of `character`, newest first: the durable ledger when the
-/// world has storage, otherwise (tests, storage-less dev) this process's
-/// recent rows numbered by position.
-async fn ledger_rows(
-    world: &SharedWorld,
+/// Hand `then` the ledger rows of `character`, newest first: the durable
+/// ledger, read by the storage thread and used in a later turn, when the
+/// world has storage; otherwise (tests, storage-less dev) this process's
+/// recent rows numbered by position, at once.
+fn with_ledger_rows(
+    player: &mut PlayerState,
+    world: &mut World,
     character: &str,
     limit: usize,
-) -> Result<Vec<RewardLedgerEntry>, String> {
-    let (storage, recent) = {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = crate::session::world_job::on_world(world, |job_world| {
-            let w = &mut *job_world;
-            {
-                (
-                    w.dungeons.storage_url.clone(),
-                    w.reward_ledger_recent.clone(),
-                )
-            }
-        })
-        .await;
-        job_result
-    };
-    if let Some(storage) = storage {
+    then: impl FnOnce(&mut World, &mut PlayerState, Vec<RewardLedgerEntry>) -> StepReply
+        + Send
+        + 'static,
+) -> StepReply {
+    if let Some(storage) = world.dungeons.storage_url.clone() {
         let character = character.to_owned();
-        return tokio::task::spawn_blocking(move || {
-            crate::db::reward_ledger(&storage, &character, limit)
-        })
-        .await
-        .map_err(|error| xlqy3_shared::tr!(fmt "账本查询失败：{error}"))?
-        .map_err(|error| xlqy3_shared::tr!(fmt "账本查询失败：{error}"));
+        world.ask_storage(
+            &player.name,
+            move || crate::db::reward_ledger(&storage, &character, limit),
+            move |world, player, rows| match rows {
+                Ok(rows) => then(world, player, rows),
+                Err(error) => said(xlqy3_shared::tr!(fmt "账本查询失败：{error}")),
+            },
+        );
+        return StepReply::default();
     }
-    Ok(recent
+    let rows = world
+        .reward_ledger_recent
         .iter()
         .enumerate()
         .rev()
@@ -88,7 +83,15 @@ async fn ledger_rows(
             },
             ..entry.clone()
         })
-        .collect())
+        .collect();
+    then(world, player, rows)
+}
+
+fn said(text: impl Into<String>) -> StepReply {
+    StepReply {
+        messages: vec![system_text(text)],
+        changed: false,
+    }
 }
 
 fn row_text(entry: &RewardLedgerEntry) -> String {
@@ -158,13 +161,13 @@ pub(crate) async fn command(
     }
     let args: Vec<&str> = rest.split_whitespace().collect();
     match args.as_slice() {
-        ["账本" | "ledger", character] => ledger(world, character, 10).await,
+        ["账本" | "ledger", character] => ledger(player, world, character, 10).await,
         ["账本" | "ledger", character, limit] => {
             let limit = limit.parse().unwrap_or(10).clamp(1, MAX_ROWS);
-            ledger(world, character, limit).await
+            ledger(player, world, character, limit).await
         }
         ["撤销" | "revoke", character, id] => match id.trim_start_matches('#').parse::<i64>() {
-            Ok(id) => vec![system_text(revoke(player, world, character, id).await)],
+            Ok(id) => revoke(player, world, character, id).await,
             Err(_) => vec![system_text(xlqy3_shared::tr!(fmt "账本号「{id}」无效"))],
         },
         ["全服奖励" | "grant", reward @ ..] => {
@@ -202,80 +205,105 @@ pub(crate) async fn command(
     }
 }
 
-async fn ledger(world: &SharedWorld, character: &str, limit: usize) -> Vec<S2cMsg> {
-    match ledger_rows(world, character, limit).await {
-        Ok(rows) if rows.is_empty() => vec![system_text(xlqy3_shared::tr!(fmt "{character}没有账本记录"))],
-        Ok(rows) => {
-            let mut messages = vec![system_text(xlqy3_shared::tr!(
-                "{character}最近{}条账本记录（新的在前）：",
-                rows.len()
-            ))];
-            messages.extend(rows.iter().map(|row| system_text(row_text(row))));
-            messages
-        }
-        Err(reason) => vec![system_text(reason)],
-    }
+async fn ledger(
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    character: &str,
+    limit: usize,
+) -> Vec<S2cMsg> {
+    let character = character.to_owned();
+    crate::session::world_job::run(world, player, |world, name| {
+        crate::session::world_job::with_player(world, name, |world, player| {
+            let name = character.clone();
+            with_ledger_rows(player, world, &name, limit, move |_, _, rows| {
+                if rows.is_empty() {
+                    return said(xlqy3_shared::tr!(fmt "{character}没有账本记录"));
+                }
+                let mut messages = vec![system_text(xlqy3_shared::tr!(
+                    "{character}最近{}条账本记录（新的在前）：",
+                    rows.len()
+                ))];
+                messages.extend(rows.iter().map(|row| system_text(row_text(row))));
+                StepReply {
+                    messages,
+                    changed: false,
+                }
+            })
+            .messages
+        })
+    })
+    .await
 }
 
-async fn revoke(player: &mut PlayerState, world: &SharedWorld, character: &str, id: i64) -> String {
-    let rows = match ledger_rows(world, character, REVOKE_SEARCH).await {
-        Ok(rows) => rows,
-        Err(reason) => return reason,
-    };
+async fn revoke(
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    character: &str,
+    id: i64,
+) -> Vec<S2cMsg> {
+    let character = character.to_owned();
+    crate::session::world_job::run(world, player, |world, name| {
+        crate::session::world_job::with_player(world, name, |world, player| {
+            let name = character.clone();
+            with_ledger_rows(
+                player,
+                world,
+                &name,
+                REVOKE_SEARCH,
+                move |world, player, rows| revoke_in(player, world, &character, id, &rows),
+            )
+            .messages
+        })
+    })
+    .await
+}
+
+fn revoke_in(
+    player: &mut PlayerState,
+    world: &mut World,
+    character: &str,
+    id: i64,
+    rows: &[RewardLedgerEntry],
+) -> StepReply {
     let Some(entry) = rows.iter().find(|row| row.id == id).cloned() else {
-        return xlqy3_shared::tr!(fmt "{character}没有账本号#{id}");
+        return said(xlqy3_shared::tr!(fmt "{character}没有账本号#{id}"));
     };
     if let Err(reason) = operations::revocable(&entry) {
-        return format!("#{id}：{reason}");
+        return said(format!("#{id}：{reason}"));
     }
     let reversal = format!("{}{id}", operations::REVOKE_PREFIX);
-    let already = rows.iter().any(|row| row.source == reversal) || {
-        // A world job (stage 3a-5, `session::world_job`).
-        let job_result = crate::session::world_job::on_world(world, |job_world| {
-            let w = &mut *job_world;
-            {
-                w.reward_ledger_recent
-                    .iter()
-                    .any(|row| row.character == character && row.source == reversal)
-            }
-        })
-        .await;
-        job_result
-    };
+    let already = rows.iter().any(|row| row.source == reversal)
+        || world
+            .reward_ledger_recent
+            .iter()
+            .any(|row| row.character == character && row.source == reversal);
     if already {
-        return xlqy3_shared::tr!(fmt "#{id}已经撤销过了");
+        return said(xlqy3_shared::tr!(fmt "#{id}已经撤销过了"));
     }
     tracing::info!(gm = %player.name, %character, id, source = %entry.source, "GM ledger revoke");
     if character == player.name {
-        let day = crate::session::world_job::on_world(world, |job_world| today(&*job_world)).await;
-        let revoked = crate::session::world_job::run(world, player, |job_world, job_player| {
-            crate::session::world_job::with_player(job_world, job_player, |_, player| {
-                operations::revoke(player, &entry, day)
-            })
-        })
-        .await;
-        return xlqy3_shared::tr!("已撤销#{id}，收回：{}", revoked.describe());
+        let day = today(world);
+        let revoked = operations::revoke(player, &entry, day);
+        return StepReply {
+            changed: true,
+            ..said(xlqy3_shared::tr!(
+                "已撤销#{id}，收回：{}",
+                revoked.describe()
+            ))
+        };
     }
-    // A world job (stage 3a-5, `session::world_job`).
-    let job_result = crate::session::world_job::on_world(world, |job_world| {
-        let w = &mut *job_world;
-        let sent = w.mailboxes.remote_recall.post(
-            character,
-            RemoteRecallSessionEvent::Operations(OperationsSessionEvent::Revoke {
-                entry,
-                by: player.name.clone(),
-            }),
-        );
-        {
-            if sent {
-                xlqy3_shared::tr!(fmt "已通知{character}的会话撤销#{id}")
-            } else {
-                xlqy3_shared::tr!(fmt "{character}不在线，暂不能撤销（上线后再试）")
-            }
-        }
+    let sent = world.mailboxes.remote_recall.post(
+        character,
+        RemoteRecallSessionEvent::Operations(OperationsSessionEvent::Revoke {
+            entry,
+            by: player.name.clone(),
+        }),
+    );
+    said(if sent {
+        xlqy3_shared::tr!(fmt "已通知{character}的会话撤销#{id}")
+    } else {
+        xlqy3_shared::tr!(fmt "{character}不在线，暂不能撤销（上线后再试）")
     })
-    .await;
-    job_result
 }
 
 async fn grant_all(player: &PlayerState, world: &SharedWorld, args: &[&str]) -> String {

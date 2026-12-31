@@ -1,35 +1,21 @@
 use crate::{
-    assistant::{self, ActivityKind, Intent, TargetCapability},
+    assistant::{self, ActivityKind, Intent},
     world::{SessionVisibility, World},
 };
 use xlqy3_shared::models::{EntityState, PlayerState, S2cMsg};
 
+#[cfg(test)]
+mod seen_tests;
+#[cfg(test)]
+mod sight_tests;
+
+/// What the player's assistant decides on: only what its connection has.
 pub(super) fn observe(
     player: &PlayerState,
     world: &World,
     visibility: &SessionVisibility,
 ) -> assistant::WorldObservation {
-    let mut observed = assistant::observe_world_visible(player, world, visibility);
-    let mut floor = std::collections::HashMap::new();
-    observed.targets.retain(|target| {
-        if target.capability == TargetCapability::PickupItem {
-            floor
-                .entry(target.entity_id.clone())
-                .or_insert_with(|| target.clone());
-            false
-        } else {
-            visibility.source_npc_visible(&player.map, &target.entity_id)
-        }
-    });
-    // Reintroduced items append to this connection's list, even if their
-    // authoritative world node is older than another visible item.
-    observed.targets.extend(
-        visibility
-            .source_floor_items(&player.map)
-            .iter()
-            .filter_map(|item| floor.remove(&item.id)),
-    );
-    observed
+    assistant::observe_world(player, world, Some(visibility))
 }
 
 pub(super) fn reject_plan(

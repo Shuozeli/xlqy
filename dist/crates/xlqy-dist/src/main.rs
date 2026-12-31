@@ -20,7 +20,7 @@ use xlqy_dist_core::release::{
 };
 use xlqy_dist_core::scan::{scan, InputMapping, ScanOptions};
 use xlqy_dist_core::store::Store;
-use xlqy_dist_core::{hex_hash, offline, sha256, site, site_verify};
+use xlqy_dist_core::{hex_hash, offline, release_packs, sha256, site, site_verify};
 
 #[derive(Parser)]
 #[command(name = "xlqy-dist", about = "XLQY desktop distribution release tool")]
@@ -126,6 +126,36 @@ enum Command {
         #[arg(long)]
         extract_launcher: Option<PathBuf>,
     },
+    /// Files that the launcher installs from (docs/file-packs.md): one with the
+    /// art for every platform, and for each platform one with the rest of the
+    /// release and one with what is new since an older build.
+    FilePacks(FilePacksArgs),
+}
+
+#[derive(clap::Args)]
+struct FilePacksArgs {
+    #[arg(long)]
+    site: PathBuf,
+    #[arg(long = "root-pub", required = true)]
+    root_pubs: Vec<PathBuf>,
+    #[arg(long, default_value_t = 1)]
+    root_threshold: usize,
+    /// Every channel whose players may use the files; repeatable.
+    #[arg(long = "channel", required = true)]
+    channels: Vec<String>,
+    #[arg(long = "platform", required = true)]
+    platforms: Vec<String>,
+    /// Make a new asset pack with this word in its name, e.g. 2026-12.
+    #[arg(long, conflicts_with = "assets", required_unless_present = "assets")]
+    new_assets: Option<String>,
+    /// The asset pack that players already have.
+    #[arg(long)]
+    assets: Option<PathBuf>,
+    /// Also write update packs: what is new since this game build.
+    #[arg(long)]
+    since_build: Option<u64>,
+    #[arg(long)]
+    out: PathBuf,
 }
 
 #[derive(clap::Args)]
@@ -165,6 +195,36 @@ struct BuildArgs {
     /// Fail if content contains files with this extension (e.g. json).
     #[arg(long = "forbid-ext")]
     forbid_exts: Vec<String>,
+}
+
+fn run_file_packs(args: FilePacksArgs) -> Result<()> {
+    let roots = TrustedKeys {
+        keys: args.root_pubs.iter().map(|p| load_public_key(p)).collect::<Result<Vec<_>>>()?,
+        threshold: args.root_threshold,
+    };
+    let platforms = args.platforms.iter().map(|p| Platform::parse(p)).collect::<Result<Vec<_>>>()?;
+    let art = match (&args.new_assets, &args.assets) {
+        (Some(word), _) => release_packs::Art::New(word),
+        (None, Some(path)) => release_packs::Art::Existing(path),
+        (None, None) => anyhow::bail!("--new-assets or --assets"),
+    };
+    let packs = release_packs::make_packs(&release_packs::Request {
+        site: &args.site,
+        roots: &roots,
+        channels: &args.channels,
+        platforms: &platforms,
+        art,
+        since_build: args.since_build,
+        out: &args.out,
+    })?;
+    for pack in packs {
+        println!("pack={}", pack.path.display());
+        println!("kind={}", pack.info.kind.as_str());
+        println!("version={}", pack.info.version);
+        println!("files={}", pack.names().count());
+        println!("bytes={}", std::fs::metadata(&pack.path)?.len());
+    }
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -297,6 +357,7 @@ fn main() -> Result<()> {
                 report.channels, report.manifests, report.blobs, report.decoded_bytes, report.file_entries
             );
         }
+        Command::FilePacks(args) => run_file_packs(args)?,
         Command::OfflinePayload {
             site,
             root_pubs,

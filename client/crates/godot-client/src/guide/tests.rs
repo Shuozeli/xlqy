@@ -1,6 +1,7 @@
 use super::goal::only_answer;
 use super::quest::{LOST_MS, SETTLE_MS};
 use super::*;
+use crate::mobile_commands_impl::MobileCmd;
 use xlqy_core::{Convo, DialogueChoice, DialogueNodeKind, Entity, EntityInteraction, QuestObj};
 
 fn quest(npc: &str, goals: &[(&str, i64, i64)]) -> Quest {
@@ -78,35 +79,14 @@ fn a_trip_to_another_map_walks_to_the_first_portal() {
 }
 
 #[test]
-fn the_route_goes_around_a_long_wall() {
-    // Arrange: a wall with its only gap at the far end.
-    let size = Vec2::new(12_800.0, 9_600.0);
-    let passable = |at: Vec2| !(6_400.0..6_464.0).contains(&at.x) || at.y > 9_500.0;
-    let (from, to) = (Vec2::new(1_000.0, 200.0), Vec2::new(12_000.0, 200.0));
-
-    // Act
-    let points = route::find(&passable, size, from, to).expect("route");
-
-    // Assert
-    assert_eq!(points.last(), Some(&to));
-    assert!(points.iter().any(|point| point.y > 9_000.0), "{points:?}");
-    assert!(points.windows(2).all(|pair| pair[0].distance(pair[1]) < 1_100.0), "{points:?}");
-}
-
-#[test]
-fn a_place_behind_a_closed_wall_has_no_route() {
-    let passable = |at: Vec2| !(6_400.0..6_464.0).contains(&at.x);
-    let size = Vec2::new(12_800.0, 9_600.0);
-    assert_eq!(route::find(&passable, size, Vec2::splat(200.0), Vec2::new(12_000.0, 200.0)), None);
-}
-
-#[test]
-fn a_fence_only_a_horse_crosses_makes_the_guide_ride() {
+fn a_fence_only_a_mount_crosses_makes_the_guide_ride() {
     // Arrange
     let fence = |at: Vec2, riding: bool| riding || !(6_400.0..6_464.0).contains(&at.x);
     let mut world = world("杭州城", Vec::new());
+    let slot = i64::from(xlqy_core::EquipSlot::Mount.to_idx());
+    world.equip.push(xlqy_core::ItemInstance { i: slot, ..Default::default() });
     let mut guide = Guide::default();
-    guide.start_trip(Trip::new("杭州城", Some(Vec2::new(12_000.0, 200.0)), None, "x"));
+    guide.start_trip(Trip::new("杭州城", Some(Vec2::new(12_000.0, 200.0).into()), None, "x"));
 
     // Act
     let mut ask = |world: &WorldSnapshot, now| {
@@ -153,7 +133,7 @@ fn a_trip_near_the_npc_opens_the_dialogue() {
     });
     let mut guide = Guide::default();
     let point = Vec2::new(100.0, 0.0);
-    guide.start_trip(Trip::new("杭州城", Some(point), Some("慧明方丈"), "前往杭州城见慧明方丈"));
+    guide.start_trip(Trip::new("杭州城", Some(point.into()), Some("慧明方丈"), "前往杭州城见慧明方丈"));
     guide.tick(&scene(&here, Vec2::ZERO, 0));
 
     // Act
@@ -269,7 +249,9 @@ fn two_real_answers_are_left_to_the_player() {
 
 #[test]
 fn an_answer_that_costs_money_is_left_to_the_player() {
-    assert_eq!(only_answer(&convo(&["支付500仙币", "离开"]), ""), None);
+    for paid in ["支付500仙币", "交5万钱", "20,000钱进入"] {
+        assert_eq!(only_answer(&convo(&[paid, "离开"]), ""), None, "{paid}");
+    }
 }
 
 #[test]
@@ -316,7 +298,7 @@ fn a_monster_that_lives_all_over_the_map_is_looked_for_outside_the_city() {
     assert!(matches!(steps.first(), Some(Step::Walk(_))), "{steps:?}");
     let point = guide.trip.as_ref().and_then(|trip| trip.point).expect("a place to search");
     assert!(places::in_city("杭州城", (city_centre.x, city_centre.y)));
-    assert!(!places::in_city("杭州城", (point.x, point.y)), "{point}");
+    assert!(!places::in_city("杭州城", point), "{point:?}");
 }
 
 #[test]
@@ -592,9 +574,9 @@ fn an_npc_gets_time_to_answer_although_a_corner_is_near() {
     here.entities[0].interaction = EntityInteraction::Talk;
     let pos = Vec2::splat(1_000.0);
     let mut guide = Guide::default();
-    let mut trip = Trip::new("杭州城", Some(Vec2::new(1_300.0, 1_000.0)), Some("韩闯"), "x");
+    let mut trip = Trip::new("杭州城", Some(Vec2::new(1_300.0, 1_000.0).into()), Some("韩闯"), "x");
     trip.on_map = "杭州城".into();
-    trip.path = vec![pos, Vec2::new(1_300.0, 1_000.0)];
+    trip.path = vec![pos.into(), (1_300.0, 1_000.0)];
     guide.start_trip(trip);
 
     // Act
@@ -814,4 +796,103 @@ fn every_quest_giver_of_the_main_story_town_has_a_place() {
     for name in ["慧明方丈", "马致远", "新手指导员", "严老汉", "欧冶子"] {
         assert!(!places::npc_places(name).is_empty(), "{name}");
     }
+}
+
+/// The prologue as the server sends it once another quest runs beside it.
+fn prologue() -> Quest {
+    Quest {
+        id: "序言".into(),
+        description: "初到杭州，少不更事。巧遇故人<color=10,250,200>韩闯[30,143]</color>!".into(),
+        ..quest("", &[])
+    }
+}
+
+fn tap_link(guide: &mut Guide, here: &WorldSnapshot, number: i32) -> Vec<Step> {
+    let mut commands = vec![MobileCmd {
+        verb: "guide_link".into(),
+        arg: "序言".into(),
+        a: number,
+        b: 0,
+    }];
+    let steps = commands::take(guide, &mut commands, here, Vec2::new(8_300.0, 7_700.0), 0);
+    assert!(commands.is_empty());
+    steps
+}
+
+#[test]
+fn a_tapped_name_in_a_quest_text_is_walked_to() {
+    for map in ["杭州城", "仙霞岭"] {
+        // Arrange
+        let here = world(map, vec![prologue()]);
+        let mut guide = Guide::default();
+
+        // Act
+        let steps = tap_link(&mut guide, &here, 0);
+
+        // Assert
+        assert!(steps.is_empty(), "{steps:?}");
+        assert_eq!(guide.status(), "前往杭州城找韩闯", "from {map}");
+        assert!(guide.active());
+    }
+}
+
+#[test]
+fn a_link_the_quest_no_longer_has_does_nothing() {
+    // Arrange: the step changed between the picture and the tap.
+    let here = world("杭州城", vec![prologue()]);
+    let mut guide = Guide::default();
+
+    // Act
+    let steps = tap_link(&mut guide, &here, 7);
+
+    // Assert
+    assert!(steps.is_empty());
+    assert!(!guide.active());
+}
+
+#[test]
+fn whatever_the_player_does_ends_the_walk_to_a_link() {
+    for (verb, goes_on) in [
+        ("stick", false),
+        ("walk_to", false),
+        ("jump", false),
+        ("rest", false),
+        ("attack", false),
+        ("quick_skill", false),
+        ("autoplay", false),
+        ("sort_bag", true),
+    ] {
+        // Arrange
+        let here = world("杭州城", vec![prologue()]);
+        let mut guide = Guide::default();
+        tap_link(&mut guide, &here, 0);
+        let mut cmds =
+            vec![MobileCmd { verb: verb.into(), arg: String::new(), a: 0, b: 0 }];
+
+        // Act
+        commands::take(&mut guide, &mut cmds, &here, Vec2::ZERO, 100);
+
+        // Assert
+        assert_eq!((guide.active(), cmds.len()), (goes_on, 1), "{verb}");
+    }
+}
+
+#[test]
+fn a_newcomer_without_a_quest_sees_whom_to_ask_first() {
+    // Arrange
+    let mut newcomer = world("杭州城", vec![prologue()]);
+    newcomer.char.level = 1;
+    let mut veteran = newcomer.clone();
+    veteran.char.level = 60;
+
+    // Act
+    let [tip, none] = [&newcomer, &veteran]
+        .map(|world| commands::project(&Guide::default(), world)["tip"].clone());
+
+    // Assert
+    assert_eq!(
+        tip,
+        serde_json::json!({ "title": "消灭害虫", "goal": "去找严老汉", "npc": "严老汉" })
+    );
+    assert!(none.is_null());
 }

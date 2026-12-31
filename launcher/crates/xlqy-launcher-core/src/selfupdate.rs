@@ -132,6 +132,37 @@ fn verify_staged(paths: &InstallPaths) -> Result<()> {
     }
 }
 
+/// The program `exe` as it can be installed: on macOS the bundle around it.
+pub fn own_program(exe: &Path) -> Option<PathBuf> {
+    if cfg!(windows) {
+        return Some(exe.to_path_buf());
+    }
+    exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app")).map(Path::to_path_buf)
+}
+
+/// This program as a build to install.
+pub fn own_build(program: &Path) -> Staged {
+    Staged {
+        build_seq: crate::roots::LAUNCHER_BUILD_SEQ,
+        version: env!("CARGO_PKG_VERSION").to_owned(),
+        dir: program.parent().unwrap_or(program).to_path_buf(),
+        allow_downgrade: false,
+    }
+}
+
+/// Install `program` ([`own_program`]) as it is. A mark of a download goes
+/// along with it: whether to ask the player about such a file is up to the
+/// system, so nothing here may take the mark away.
+pub fn place_own(paths: &InstallPaths, program: &Path) -> Result<()> {
+    crate::running::ensure_no_game_running_for(paths, "update the launcher")?;
+    fs::create_dir_all(&paths.app_dir)
+        .map_err(|e| fail(Kind::Permission, format!("create {}: {e}", paths.app_dir.display())))?;
+    let installed = paths.installed_launcher();
+    platform_place(program, &installed)?;
+    Layout::new(paths.launcher_root()).log(&format!("setup: installed this program at {}", installed.display()));
+    Ok(())
+}
+
 /// Install the staged tree at [`InstallPaths::installed_launcher`].
 pub fn place(paths: &InstallPaths, staged: &Staged) -> Result<()> {
     let src = staged.dir.join(LAUNCHER_APP);
@@ -289,6 +320,9 @@ pub fn post_update(paths: &InstallPaths) -> Result<Vec<PathBuf>> {
             return Err(e);
         }
         removed.push(path);
+    }
+    if !removed.is_empty() {
+        crate::shell::refresh_icons();
     }
     Layout::new(paths.launcher_root()).log(&format!(
         "post-update: running build {}, removed {}",

@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 use std::hash::Hash;
 
 /// One value per key, reused while its `source` (the GPU view and sampler it

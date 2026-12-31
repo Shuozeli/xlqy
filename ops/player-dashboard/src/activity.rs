@@ -146,7 +146,7 @@ static RULES: LazyLock<Vec<(Kind, Regex)>> = LazyLock::new(|| {
         (Kind::RestartSave, r"\[ws\] '(?P<character>.+)' saving for a server restart"),
         (Kind::TrustEnd, r"offline-trust time expired; process player removed character=(?P<character>.+)"),
         (Kind::Resume, r"resumed after a dropped connection account=(?P<account>.+)"),
-        (Kind::Refused, r"(?P<detail>(?:login|resume) refused: [^=]*?)(?: (?:account=(?P<account>.+)|\w+=.*))?"),
+        (Kind::Refused, r"(?P<detail>(?:login|resume) refused: [^=]*?)(?: (?:account=(?P<account>.+?)(?: \w+=\S*)*|\w+=.*))?"),
         (Kind::ServerStart, r"WebSocket server on .*"),
         (Kind::ServerStop, r"server stopped after saving every session"),
     ]

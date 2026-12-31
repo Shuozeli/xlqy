@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "icon": [
+      "../../../app-icon/out/launcher/32x32.png",
+      "../../../app-icon/out/launcher/128x128.png",
+      "../../../app-icon/out/launcher/128x128@2x.png",
+      "../../../app-icon/out/macos/icon.icns",
+      "../../../app-icon/out/windows/icon.ico"
+    ]
+  }
+}

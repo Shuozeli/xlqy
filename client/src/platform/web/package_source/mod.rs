@@ -9,12 +9,14 @@
 //! freezes the browser main thread.
 
 pub(crate) mod asset_pack;
+mod blocks;
 pub mod budget;
 mod decoding;
 pub mod egui_loader;
 mod fetch;
 mod flight_wait;
 mod frame_clock;
+mod load_times;
 mod local_content;
 mod map;
 mod native_decode;
@@ -29,6 +31,7 @@ mod xsm;
 
 pub use map::{fetch_map, prefetch_map};
 
+use std::collections::BTreeSet;
 use std::io;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
@@ -39,6 +42,9 @@ use bevy::asset::AssetApp;
 
 use budget::Lane;
 use decoding::DecodingState;
+pub use load_times::asset_stream_report;
+pub(crate) use load_times::record_static;
+use load_times::{ms_to_us, record_frame, LoadParts};
 use crate::package_assets::build_budget::DECODE_STEP_PIXELS;
 use crate::package_assets::frames::{declared_rgba_bytes, raw, DecodedSheet, SheetDecoder};
 use crate::package_assets::sheet_cache::SheetCache;
@@ -46,8 +52,18 @@ use crate::package_assets::stream::stats::{FramePath, StaticLoad};
 use crate::runtime_config::owned_reader::OwnedReader;
 use crate::package_assets::{relative_path, MemoryPackage, PackageRequest, RequestError};
 
-const PNG_MAGIC: &[u8] = b"\x89PNG\r\n\x1a\n";
-const JPEG_MAGIC: &[u8] = b"\xff\xd8\xff";
+/// Packs of the launcher that could not be read, each reported once.
+static UNUSABLE: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
+/// `pack` cannot be read or holds broken data: its pictures come from the
+/// files it was made from. The desktop shell looks for this line and lets the
+/// launcher check all packs before the next start
+/// (`desktop/electron/page_hooks.js`).
+fn pack_unusable(pack: &str) {
+    if UNUSABLE.lock().unwrap_or_else(|p| p.into_inner()).insert(pack.to_owned()) {
+        super::clog(&format!("[assets] pack {pack} unusable: single files instead"));
+    }
+}
 
 /// Decoded sheets kept for generated frames in the browser build.
 const SHEET_CACHE_BYTES: usize = 96 * 1024 * 1024;
@@ -70,11 +86,14 @@ impl WebPackageReader {
     async fn load(&self, uri: &str) -> Result<Vec<u8>, RequestError> {
         let request = PackageRequest::parse(uri)?;
         let started = budget::now_ms();
+        if let Some((reference, column, row)) = request.block_frame() {
+            return self.load_blocks(&request, reference, (column, row), started).await;
+        }
         // Sheets the desktop launcher converted to XSF sprite packs: read
         // just the cells this request crops, unless every sheet is already
         // decoded in the cache. Any miss keeps the PNG path below.
         if !self.all_sheets_cached(&request) {
-            if let Some(bytes) = xsf::load(&request).await {
+            if let Some(bytes) = xsf::load(&request, async |sheet| self.whole_sheet(sheet).await).await {
                 if request.is_generated() {
                     record_frame(FramePath::Xsf, budget::now_ms() - started);
                 }
@@ -163,12 +182,11 @@ impl WebPackageReader {
             return Ok(bytes);
         }
         let decode_started = budget::now_ms();
-        let decoded = if bytes.starts_with(PNG_MAGIC) {
-            Self::decode_static_png(bytes).await
-        } else if bytes.starts_with(JPEG_MAGIC) {
-            Self::decode_static_jpeg(bytes).await
-        } else {
-            bytes
+        let decoded = match native_decode::media_type(&bytes) {
+            Some("image/png") => Self::decode_static_png(bytes).await,
+            Some("image/jpeg") => Self::decode_static_jpeg(bytes).await,
+            Some(webp) => Self::decode_static_webp(bytes, webp).await?,
+            None => bytes,
         };
         parts.decode_ms += budget::now_ms() - decode_started;
         Ok(decoded)
@@ -227,6 +245,26 @@ impl WebPackageReader {
         .await
     }
 
+    /// Decode an enlarged picture (`runtime_config::art_set`). Only the
+    /// browser decodes WebP; every one with WebGL2 can.
+    async fn decode_static_webp(bytes: Vec<u8>, webp: &str) -> Result<Vec<u8>, RequestError> {
+        let (width, height, rgba) = native_decode::decode_rgba(&bytes, webp, Lane::Images)
+            .await
+            .ok_or_else(|| RequestError::Invalid("the browser cannot decode this WebP".into()))?;
+        Ok(raw::encode_rgba(width, height, rgba))
+    }
+
+    /// A sheet that is not converted, decoded and from the cache when it is
+    /// there; `None` when it cannot be read or is too large to keep.
+    async fn whole_sheet(&self, relative: &str) -> Option<Arc<DecodedSheet>> {
+        let cached = self.sheets.lock().unwrap().get(relative);
+        if cached.is_some() {
+            return cached;
+        }
+        let bytes = stream::file(relative).await.ok()?;
+        self.decode_sheet(relative, &bytes).await.ok()?
+    }
+
     /// Decode a sheet into the shared cache in budgeted row steps. Oversized
     /// sheets return `None` and are streamed by the renderer.
     async fn decode_sheet(
@@ -255,7 +293,8 @@ impl WebPackageReader {
         relative: &str,
         bytes: &[u8],
     ) -> Result<Arc<DecodedSheet>, RequestError> {
-        let sheet = if let Some((w, h, rgba)) = native_decode::decode_rgba(bytes, "image/png", Lane::Frames).await {
+        let mime = native_decode::media_type(bytes).unwrap_or("image/png");
+        let sheet = if let Some((w, h, rgba)) = native_decode::decode_rgba(bytes, mime, Lane::Frames).await {
             if let Some(sheet) = DecodedSheet::from_rgba(w, h, rgba) {
                 Arc::new(sheet)
             } else {
@@ -318,11 +357,6 @@ pub fn install_package_egui_loader(context: &bevy_egui::egui::Context) -> std::i
     Ok(())
 }
 
-/// Asset stream counters for the render report (`asset_stream`).
-pub fn asset_stream_report() -> Option<crate::package_assets::stream::stats::StreamReport> {
-    Some(stream::report())
-}
-
 /// A package file (`xlqy://static/...` or `xlqy://asset/...`) read through
 /// the stream and exposed as an object URL for a media element. The caller
 /// revokes it. `None` when the file cannot be loaded.
@@ -355,27 +389,6 @@ pub fn register_package_asset_source(app: &mut App) {
     stream::warm_up();
     xsf::start();
     xsm::start();
-}
-
-/// Where a static image's load time went (`StaticLoad`).
-#[derive(Default)]
-struct LoadParts {
-    fetch_ms: f64,
-    decode_ms: f64,
-}
-
-fn ms_to_us(ms: f64) -> u64 {
-    (ms.max(0.0) * 1000.0) as u64
-}
-
-/// Count one static image load (`asset_stream` in the report).
-pub(crate) fn record_static(load: StaticLoad) {
-    stream::state().stats.record_static(load);
-}
-
-/// Count one generated frame's load time (`asset_stream` in the report).
-fn record_frame(path: FramePath, ms: f64) {
-    stream::state().stats.record_frame(path, (ms.max(0.0) * 1000.0) as u64);
 }
 
 /// Hands this frame's loading bar snapshot to the screen UI (`None`: hidden).

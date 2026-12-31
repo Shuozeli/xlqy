@@ -6,7 +6,7 @@
 //! a wrong item count, otherwise `ShowMessage(Buf, OnBeginClick)`, the
 //! KmMessageBox 确定/取消 confirm with the operation's own sentence. On OK,
 //! BeginItem sends `合成 <action> <recipe name>`; operations without a recipe
-//! list (认主, 复活, 驯化, 修理, 鉴定, 销毁) send an empty name
+//! list (认主, 复活, 驯化, 修理, 销毁) send an empty name
 //! (KmCombined::GetName returns "" for an empty list, Combined.cpp:296-302).
 use crate::event::ServerAction;
 use crate::model::{Modal, ModalOwner};
@@ -18,21 +18,21 @@ pub const CRAFT_SLOTS: usize = 32;
 /// appended after the 21 Combined operations 0..=20.
 pub const ENHANCE_ACTION: u8 = 21;
 
-/// Operations that send a selected recipe section. 分解, 精炼, 炼化 and 升华
+/// Operations that send a selected recipe section. 分解, 精炼 and 炼化
 /// list fixed pseudo-sections in the original, but the server works on the
 /// first item in the box (GameMain.cpp:14637-14665, 15382, 15482), so like
-/// 认主/复活/驯化/修理/鉴定/销毁 and 强化 they send the empty name (ITEM-01).
+/// 认主/复活/驯化/修理/销毁 and 强化 they send the empty name (ITEM-01).
 /// 镶嵌 (12) keeps its gem section.
 pub fn needs_recipe(action: u8) -> bool {
     matches!(action, 0..=9 | 12)
 }
 
-/// 炼化 (14) and 升华 (15) build their confirm from the cost tables
-/// (Combined.cpp CheckRefine / CheckSublime, 1187-1282). The remake keeps
-/// those tables on the server, so a single-item 开始 asks the server for the
+/// 炼化 (14) builds its confirm from the cost table
+/// (Combined.cpp CheckRefine, 1187-1282). The remake keeps
+/// that table on the server, so a single-item 开始 asks the server for the
 /// sentence ([`ServerAction::CraftPrompt`]) the way the 强化 confirm works.
 pub fn server_prompt(action: u8, items: usize) -> Option<ServerAction> {
-    (matches!(action, 14 | 15) && items == 1).then_some(ServerAction::CraftPrompt { action })
+    (action == 14 && items == 1).then_some(ServerAction::CraftPrompt { action })
 }
 
 /// The server's answer to [`server_prompt`]: the cost confirm whose 确定
@@ -135,13 +135,12 @@ pub fn popup(action: u8, recipe: String, items: usize) -> Option<Modal> {
         13 if items != 1 => return notice(crate::tr!("一次只能认主一件物品")),
         13 => crate::tr!("确定要进行滴血认主吗？"),
         14 if items != 1 => return notice(crate::tr!("一次只能炼化一件物品")),
-        15 if items != 1 => return notice(crate::tr!("一次只能升华一件物品")),
         // The cost confirm comes from the server (`server_prompt`).
+        // 15 was 升华, which 3.0 has not.
         14 | 15 => return None,
         16 => crate::tr!("确定对宠物进行复活吗？"),
         17 => crate::tr!("确定对宠物进行驯化吗？"),
         18 => crate::tr!("确定开始修理装备吗？"),
-        19 => crate::tr!("确定开始鉴定物品吗？"),
         20 if items > 1 => return notice(crate::tr!("一次只能销毁一个物品")),
         _ => crate::tr!("确定开始销毁这个物品吗？"),
     };

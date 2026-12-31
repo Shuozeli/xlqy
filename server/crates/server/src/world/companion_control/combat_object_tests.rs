@@ -128,21 +128,19 @@ async fn the_pet_engages_the_clicked_monster_after_the_owner_retreats() {
 }
 
 #[tokio::test]
-async fn the_pet_drops_the_target_once_the_owner_is_beyond_400_by_300_of_it() {
+async fn the_pet_drops_the_target_once_the_owner_is_beyond_the_fighting_leash() {
     // Arrange
     let (mut world, mut player, target) = scene();
     online(&mut world, &player);
     world.set_combat_object(&mut player, "test", &target);
     world.set_combat_object(&mut player, "test", "");
-    // The monster stands at x = 352; the owner retreats past 352 + 400.
-    let monster = pet_mut(&mut world, &target);
-    monster.x = 1200;
-    player.x = 1200 + 401;
-    pet_mut(&mut world, "pet").x = 1200 + 380;
+    // The monster stands at x = 352; the owner is gone past 352 + 2400.
+    player.x = 352 + 2_401;
+    pet_mut(&mut world, "pet").x = 380;
     online(&mut world, &player);
     // Act
     let (pet_target, state, _) = pet_after_tick(world).await;
-    // Assert: `X > 400 || Y > 300` from the owner stops the chase.
+    // Assert
     assert!(pet_target.is_empty());
     assert_ne!(state, EntityState::Attack);
 }
@@ -163,8 +161,8 @@ async fn the_pet_drops_the_target_when_it_dies() {
 }
 
 #[test]
-fn a_pet_already_fighting_keeps_its_own_target() {
-    // Arrange: source `if (!m_Object)` only fills an idle companion.
+fn a_pet_already_fighting_goes_for_the_monster_its_owner_clicks() {
+    // Arrange: the source filled only an idle companion (`if (!m_Object)`).
     let (mut world, mut player, target) = scene();
     online(&mut world, &player);
     let mut other = pet_mut(&mut world, &target).clone();
@@ -174,8 +172,30 @@ fn a_pet_already_fighting_keeps_its_own_target() {
     // Act
     world.set_combat_object(&mut player, "test", &target);
     // Assert
-    assert_eq!(pet_mut(&mut world, "pet").owned_target_id, "other-monster");
+    assert_eq!(pet_mut(&mut world, "pet").owned_target_id, target);
     assert_eq!(pet_mut(&mut world, "summon").owned_target_id, target);
+}
+
+#[test]
+fn a_pet_fighting_a_monster_is_not_called_away_by_a_click_on_a_player() {
+    // Arrange
+    let (mut world, mut player, target) = scene();
+    online(&mut world, &player);
+    let rival = PlayerState {
+        name: "rival".into(),
+        x: 200,
+        ..player.clone()
+    };
+    online(&mut world, &rival);
+    pet_mut(&mut world, "pet").owned_target_id.clone_from(&target);
+    // Act
+    world.set_combat_object(&mut player, "test", "entity/player/rival");
+    // Assert
+    assert_eq!(pet_mut(&mut world, "pet").owned_target_id, target);
+    assert_eq!(
+        pet_mut(&mut world, "summon").owned_target_id,
+        "entity/player/rival"
+    );
 }
 
 #[test]

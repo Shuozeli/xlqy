@@ -120,7 +120,7 @@ impl ClientState {
                     self.floor_items.retain(|fi| fi.id != item.id);
                 }
             }
-            S2cMsg::Chat { text, .. } => {
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => {
                 self.chat_log.push(text.clone());
             }
             S2cMsg::Inventory { inv, gold, .. } => {

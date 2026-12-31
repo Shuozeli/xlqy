@@ -6,19 +6,23 @@ extends Node
 ## written by the logic updater), its scripts pack and library are loaded;
 ## otherwise the APK's own. A version that fails to load, or does not get
 ## going within MAX_ATTEMPTS starts, is marked bad and the previous version
-## (else the APK's) is used. This scene ships in the APK and an update never
-## replaces it, so a bad update can always be undone here.
+## (else the APK's) is used. An update that is not newer than the APK's own
+## logic is not used either: the player installed a newer APK over it. This
+## scene ships in the APK and an update never replaces it, so a bad update can
+## always be undone here.
 
 const ROOT := "user://logic"
 const RECORD := ROOT + "/state/boot.cfg"
 const BUILTIN_EXTENSION := "res://xlqy.gdextension"
 const MAX_ATTEMPTS := 2
 const SEQ_SETTING := "xlqy/logic_seq"
+const APK_FACTS := "res://xlqy-update.cfg"
 
 
 func _ready() -> void:
 	var record := ConfigFile.new()
 	record.load(RECORD)  # no file yet: an empty record, the APK's logic
+	_forget_older_than_apk(record, _apk_logic_seq())
 	var seq := _choose(record)
 	var extension := BUILTIN_EXTENSION
 	if seq > 0:
@@ -53,6 +57,31 @@ func _installed(seq: int) -> bool:
 		and FileAccess.file_exists(dir + "/xlqy.gdextension")
 		and FileAccess.file_exists(dir + "/libxlqy_godot.so")
 	)
+
+
+## The build of the logic inside this APK, as `scripts/pack-apk.mjs` wrote it.
+func _apk_logic_seq() -> int:
+	for line in FileAccess.get_file_as_string(APK_FACTS).split("\n"):
+		if line.begins_with("logic_seq="):
+			return int(line.trim_prefix("logic_seq="))
+	return 0
+
+
+## A new APK keeps the files of the app it replaces, also its installed
+## updates. One that is not newer than the APK's logic must never run: it may
+## even belong to an earlier game with other assets (2.0 before 3.0).
+func _forget_older_than_apk(record: ConfigFile, apk_seq: int) -> void:
+	var changed := false
+	for key: String in ["seq", "fallback"]:
+		var seq := int(record.get_value("logic", key, 0))
+		if seq > 0 and seq <= apk_seq:
+			record.set_value("logic", key, 0)
+			changed = true
+	if changed:
+		if int(record.get_value("logic", "seq", 0)) == 0:
+			record.set_value("logic", "attempts", 0)
+		record.save(RECORD)
+		print("[boot] the APK has newer logic than an installed update: v%d" % apk_seq)
 
 
 ## The version to load now (0 = the APK's), counting this start against it.

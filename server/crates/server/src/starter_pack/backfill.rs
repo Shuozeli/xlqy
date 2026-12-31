@@ -15,6 +15,12 @@
 //! * a character without one gets a new bound level-60 maxed mount in the bag,
 //!   else in storage; with both full it is reported as skipped.
 //!
+//! `--give-starter-mount` is the 3.0 twin: a character made before the pack
+//! held the level-50 宝器 mount gets that same mount in the bag, else in
+//! storage. Nothing it owns is changed. It is skipped when it still has the
+//! unopened pack, or already owns a mount of its sect's line that is at least
+//! a 宝器 with every 附加属性, so a re-run gives nothing twice.
+//!
 //! Saves are decoded through the durable save codec (migrating older
 //! versions), changed through the typed models and written back at the
 //! current save version in one SQLite transaction. A dry run reports the
@@ -31,6 +37,15 @@ use crate::{
     equipment_lines::EquipmentLineCatalogue, equipment_progression::refine::RefineRules,
     items::ItemCatalogue, pet_mount::PetMountRules,
 };
+
+/// Which mount a run gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Gift {
+    /// `--backfill-starter-mount`: the maxed 神器 of the 2.0 pack.
+    Maxed,
+    /// `--give-starter-mount`: the level-50 宝器 of the 3.0 pack.
+    Starter,
+}
 
 /// What the backfill did (or would do) to one character.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -206,7 +221,11 @@ pub(crate) fn backfill_player(rules: &MountRules<'_>, player: &mut PlayerState) 
         *slot = Some(maxed);
         return Ok(Outcome::Upgraded { container, from });
     }
-    let mount = rules.new_maxed(profession)?;
+    add_new(rules, player, rules.new_maxed(profession)?)
+}
+
+/// Put a new mount in the bag, else in storage.
+fn add_new(rules: &MountRules<'_>, player: &mut PlayerState, mount: ItemSlot) -> Result<Outcome> {
     match crate::inventory::add_to_bag(&mut player.inventory, rules.items, mount.clone()) {
         Ok(_) => {
             return Ok(Outcome::Granted {
@@ -214,7 +233,7 @@ pub(crate) fn backfill_player(rules: &MountRules<'_>, player: &mut PlayerState) 
             })
         }
         Err(error) if error.0 == "inventory-full" => {}
-        Err(error) => anyhow::bail!("maxed mount rejected for {}: {}", player.name, error.0),
+        Err(error) => anyhow::bail!("mount rejected for {}: {}", player.name, error.0),
     }
     if add_to_storage(player, rules.items, mount) {
         return Ok(Outcome::Granted {
@@ -224,8 +243,28 @@ pub(crate) fn backfill_player(rules: &MountRules<'_>, player: &mut PlayerState) 
     Ok(Outcome::Skipped("bag and storage are full"))
 }
 
+/// Give `player` the mount of today's starter pack (see the module docs).
+pub(crate) fn give_starter(rules: &MountRules<'_>, player: &mut PlayerState) -> Result<Outcome> {
+    let profession = player.profession;
+    if profession == Profession::None {
+        return Ok(Outcome::Skipped("no playable profession"));
+    }
+    let owned = owned_slots(player);
+    let owns = |wanted: &dyn Fn(&ItemSlot) -> bool| {
+        owned.iter().any(|(_, slot)| slot.as_ref().is_some_and(wanted))
+    };
+    if owns(&|item| rules.is_starter_or_better(item, profession)) {
+        return Ok(Outcome::Already);
+    }
+    if owns(&|item| item.name == super::PACK_ITEM) {
+        return Ok(Outcome::Skipped("the starter pack is not opened yet"));
+    }
+    add_new(rules, player, rules.new_starter(profession)?)
+}
+
 /// Run the backfill over every active character of `storage_url`.
-pub(crate) fn run(storage_url: &str, data: &Path, dry_run: bool) -> Result<Summary> {
+pub(crate) fn run(storage_url: &str, data: &Path, gift: Gift, dry_run: bool) -> Result<Summary> {
+    crate::v3_config::init_global(data.join("v3")).map_err(anyhow::Error::msg)?;
     let items = ItemCatalogue::load(data)?;
     let pet_mount = PetMountRules::load(data, &items)?;
     let mut lines = EquipmentLineCatalogue::load(data, &items)?;
@@ -237,12 +276,13 @@ pub(crate) fn run(storage_url: &str, data: &Path, dry_run: bool) -> Result<Summa
         refine: &refine,
         pet_mount: &pet_mount,
     };
-    run_with(&rules, storage_url, dry_run)
+    run_with(&rules, storage_url, gift, dry_run)
 }
 
 pub(crate) fn run_with(
     rules: &MountRules<'_>,
     storage_url: &str,
+    gift: Gift,
     dry_run: bool,
 ) -> Result<Summary> {
     let records = crate::db::active_player_records(storage_url)?;
@@ -253,13 +293,14 @@ pub(crate) fn run_with(
     let mut changed = Vec::new();
     for (account, loaded) in records {
         let mut player = loaded.player;
-        let outcome = backfill_player(rules, &mut player)?;
+        let (outcome, tier) = match gift {
+            Gift::Maxed => (backfill_player(rules, &mut player)?, 60),
+            Gift::Starter => (give_starter(rules, &mut player)?, 50),
+        };
         let mount = rules
-            .sect_line(player.profession)
-            .ok()
-            .and_then(|line| line.members.first())
-            .map(|member| member.name.clone())
-            .unwrap_or_default();
+            .sect_mount_name(player.profession, tier)
+            .unwrap_or_default()
+            .to_owned();
         summary.record(&account, &player, &outcome, &mount);
         if outcome.changed() {
             changed.push((account, loaded.revision, player));

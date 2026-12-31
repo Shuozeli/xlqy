@@ -83,6 +83,7 @@ fn all_source_guild_actions_are_typed_and_open_the_source_prompt() {
                 owner: ModalOwner::Guild,
                 prompt: expected.into(),
                 draft: String::new(),
+                money: false,
             })
         );
         assert!(sim.actions_sent().is_empty());
@@ -136,6 +137,7 @@ fn guild_modal_draft_is_typed_state_and_clears_after_submit() {
             owner: ModalOwner::Guild,
             prompt: "帮派公告：".into(),
             draft: "今晚九点集合".into(),
+            money: false,
         })
     );
     reduce(&mut sim.model, UiEvent::ModalInput("今晚九点集合".into()));
@@ -146,12 +148,12 @@ fn guild_modal_draft_is_typed_state_and_clears_after_submit() {
 #[test]
 fn invitation_decision_is_a_typed_server_action() {
     let mut sim = guild_sim();
-    sim.backend.world.guild.pending_invitation = Some(GuildInvitation {
+    sim.backend.world.guild.pending_invitations = vec![GuildInvitation {
         request_id: 9,
         guild_name: "青云会".into(),
         inviter: "测试侠客".into(),
         ..Default::default()
-    });
+    }];
     sim.dispatch_event(xlqy_core::UiEvent::GuildInvitationDecision {
         guild_name: "青云会".into(),
         accept: true,
@@ -169,12 +171,12 @@ fn invitation_decision_is_a_typed_server_action() {
 #[test]
 fn server_prompt_is_global_and_does_not_open_the_guild_window() {
     let mut sim = guild_sim();
-    sim.backend.world.guild.pending_invitation = Some(GuildInvitation {
+    sim.backend.world.guild.pending_invitations = vec![GuildInvitation {
         request_id: 9,
         guild_name: "青云会".into(),
         inviter: "测试侠客".into(),
         ..Default::default()
-    });
+    }];
     assert!(sim.model.win(WindowId::Guild).is_none());
     assert_eq!(
         sim.view().server_prompt,
@@ -188,13 +190,13 @@ fn server_prompt_is_global_and_does_not_open_the_guild_window() {
 #[test]
 fn server_deadline_expires_only_elapsed_guild_capabilities() {
     let mut sim = guild_sim();
-    sim.backend.world.guild.pending_invitation = Some(GuildInvitation {
+    sim.backend.world.guild.pending_invitations = vec![GuildInvitation {
         request_id: 9,
         guild_name: "青云会".into(),
         inviter: "测试侠客".into(),
         expires_at_unix_ms: 60_000,
         guild_revision: 3,
-    });
+    }];
     sim.backend
         .world
         .guild
@@ -219,7 +221,7 @@ fn server_deadline_expires_only_elapsed_guild_capabilities() {
         });
 
     assert!(sim.backend.world.guild.expire_capabilities_at(60_000));
-    assert!(sim.backend.world.guild.pending_invitation.is_none());
+    assert!(sim.backend.world.guild.pending_invitations.is_empty());
     assert_eq!(
         sim.backend.world.guild.pending_applications[0].applicant,
         "乙"

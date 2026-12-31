@@ -11,32 +11,14 @@
 
 pub mod commands;
 mod goal;
-pub mod places;
 mod quest;
-mod route;
 
 use glam::Vec2;
+use xlqy_core::wayfinding::{places, trip, QuestText, Trip, TripScene, TripState, TripStep};
 use xlqy_core::{Quest, WorldSnapshot};
 
 use goal::{here, hunt_trip, next_goal, visit_trip, Goal};
 use quest::QuestRun;
-
-const RETRY_MS: u64 = 1_200;
-const MAX_TRIES: u8 = 8;
-/// Standing still at the same point this often: look for another way.
-const REPLAN_TRIES: u8 = 3;
-/// Getting on the horse: asked this often, with this much time for an answer.
-const MAX_MOUNTS: u8 = 3;
-const MOUNT_MS: u64 = 2_500;
-/// This close to a point of the route, the next one is asked for.
-const TURN: f32 = 220.0;
-const TALK_RETRY_MS: u64 = 6_000;
-const MAX_TALKS: u8 = 4;
-/// Close enough to look for the NPC on screen instead of walking on.
-const NEAR_NPC: f32 = 480.0;
-const ARRIVED: f32 = 96.0;
-/// Monsters that live all over a map are looked for point by point.
-const SEARCH_STEP: f32 = 1_600.0;
 
 /// 捕捉宠物. The server only casts what is on the quick bar.
 pub const CATCH_SKILL: &str = "生活/捕捉";
@@ -51,8 +33,8 @@ pub struct Scene<'a> {
     pub assistant_running: bool,
     pub now_ms: u64,
     pub map_size: Vec2,
-    /// Whether a point can be crossed, on foot or (`true`) mounted: a horse
-    /// steps over low fences.
+    /// Whether a point can be crossed, on foot or (`true`) mounted: a mount
+    /// passes over low fences.
     pub passable: &'a dyn Fn(Vec2, bool) -> bool,
 }
 
@@ -69,24 +51,35 @@ impl Scene<'_> {
     }
 
     fn nearest(&self, name: &str) -> Option<(&str, Vec2)> {
-        self.world
-            .entities
-            .iter()
-            .filter(|entity| entity.name == name && entity.state != 8 && entity.kind != "corpse")
-            .map(|entity| (entity.id.as_str(), Vec2::new(entity.x as f32, entity.y as f32)))
-            .min_by(|a, b| a.1.distance(self.pos).total_cmp(&b.1.distance(self.pos)))
+        nearest_seen(self.world, name, self.pos)
     }
 
     /// The nearest point of the map not looked at yet, outside the city.
     fn search_point(&self, seen: &[Vec2]) -> Option<Vec2> {
-        let count = |length: f32| (length / SEARCH_STEP).ceil().max(0.0) as u32;
-        (0..count(self.map_size.x))
-            .flat_map(|column| (0..count(self.map_size.y)).map(move |row| (column, row)))
-            .map(|(column, row)| Vec2::new(column as f32 + 0.5, row as f32 + 0.5) * SEARCH_STEP)
-            .filter(|point| point.x < self.map_size.x && point.y < self.map_size.y)
-            .filter(|point| !seen.contains(point) && (self.passable)(*point, false))
-            .filter(|point| !places::in_city(&self.world.char.map, (point.x, point.y)))
-            .min_by(|a, b| a.distance(self.pos).total_cmp(&b.distance(self.pos)))
+        let seen: Vec<(f32, f32)> = seen.iter().map(|point| (*point).into()).collect();
+        let passable = |(x, y): (f32, f32)| (self.passable)(Vec2::new(x, y), false);
+        places::search_point(here(self.world, self.pos), self.map_size.into(), &seen, &passable)
+            .map(Into::into)
+    }
+}
+
+/// The closest living one of this name in view.
+fn nearest_seen<'a>(world: &'a WorldSnapshot, name: &str, pos: Vec2) -> Option<(&'a str, Vec2)> {
+    world
+        .entities
+        .iter()
+        .filter(|entity| entity.name == name && entity.state != 8 && entity.kind != "corpse")
+        .map(|entity| (entity.id.as_str(), Vec2::new(entity.x as f32, entity.y as f32)))
+        .min_by(|a, b| a.1.distance(pos).total_cmp(&b.1.distance(pos)))
+}
+
+/// The texts of a quest, for the links in them.
+pub fn quest_text(quest: &Quest) -> QuestText<'_> {
+    QuestText {
+        quest: &quest.id,
+        npc: &quest.npc,
+        requirement: &quest.text,
+        description: &quest.description,
     }
 }
 
@@ -94,6 +87,10 @@ impl Scene<'_> {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Step {
     Walk(Vec2),
+    /// 轻功 over a low fence.
+    Jump(Vec2),
+    /// Up from 打坐.
+    Stand,
     /// 捕捉宠物 on the animal standing here.
     Catch { id: String, at: Vec2 },
     Command { verb: &'static str, arg: String, a: i32 },
@@ -106,47 +103,6 @@ impl Step {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct Trip {
-    pub map: String,
-    pub point: Option<Vec2>,
-    /// Open this NPC's dialogue at the end.
-    pub talk: Option<String>,
-    pub label: String,
-    on_map: String,
-    /// What is left of the way across this map.
-    path: Vec<Vec2>,
-    asked: Option<Vec2>,
-    tries: u8,
-    talks: u8,
-    mounts: u8,
-    next_ms: u64,
-}
-
-impl Trip {
-    pub fn new(map: &str, point: Option<Vec2>, talk: Option<&str>, label: &str) -> Self {
-        Self {
-            map: map.to_owned(),
-            point,
-            talk: talk.map(str::to_owned),
-            label: label.to_owned(),
-            on_map: String::new(),
-            path: Vec::new(),
-            asked: None,
-            tries: 0,
-            talks: 0,
-            mounts: 0,
-            next_ms: 0,
-        }
-    }
-}
-
-enum TripState {
-    Going,
-    Arrived,
-    Failed(String),
-}
-
 /// The one guide of the running character.
 #[derive(Default)]
 pub struct Guide {
@@ -155,7 +111,6 @@ pub struct Guide {
     status: String,
     waiting: bool,
     page: (String, u64, u32),
-    stop_assistant_ms: u64,
     /// People the last talk mentioned, the latest at the end.
     told: Vec<&'static str>,
     /// The quest the HUD shows (the last one guided or picked).
@@ -198,15 +153,7 @@ impl Guide {
 
     /// The maps still to cross.
     pub fn route(&self, here: &str) -> Vec<String> {
-        let Some(trip) = &self.trip else {
-            return Vec::new();
-        };
-        places::portal_graph()
-            .plan(here, &trip.map)
-            .unwrap_or_default()
-            .into_iter()
-            .map(|hop| hop.to_map)
-            .collect()
+        self.trip.as_ref().map(|trip| trip.maps_ahead(here)).unwrap_or_default()
     }
 
     pub fn start_trip(&mut self, trip: Trip) {
@@ -284,7 +231,7 @@ impl Guide {
             match self.step_trip(scene, &mut steps) {
                 TripState::Going => {}
                 TripState::Arrived => self.clear(),
-                TripState::Failed(why) => {
+                TripState::Ended(why) => {
                     self.clear();
                     steps.push(Step::Notice(why));
                 }
@@ -297,125 +244,47 @@ impl Guide {
         let Some(trip) = self.trip.as_mut() else {
             return TripState::Arrived;
         };
-        if trip.talk.is_some() && scene.world.convo.is_some() {
-            return TripState::Arrived;
-        }
-        if scene.assistant_running {
-            // 仙侣助手 moves the character itself.
-            if scene.now_ms >= self.stop_assistant_ms {
-                self.stop_assistant_ms = scene.now_ms + 2_000;
-                steps.push(Step::command("assistant_run", "", 0));
-            }
-            return TripState::Going;
-        }
-        let here = &scene.world.char.map;
-        if !scene.map_ready {
-            return TripState::Going;
-        }
-        if trip.on_map != *here {
-            trip.on_map = here.clone();
-            trip.path.clear();
-            trip.tries = 0;
-            trip.next_ms = scene.now_ms + 500;
-        }
-        // Round a corner without a stop, but give an NPC time to answer.
-        let turning = trip.talks == 0
-            && trip.path.len() > 1
-            && scene.pos.distance(trip.path[0]) <= TURN;
-        if scene.now_ms < trip.next_ms && !turning {
-            return TripState::Going;
-        }
-        let last_map = trip.map == *here;
-        let target = if last_map {
-            let Some(point) = trip.point else {
-                return TripState::Arrived;
-            };
-            point
-        } else {
-            let Some(hops) = places::portal_graph().plan(here, &trip.map) else {
-                return TripState::Failed(xlqy_core::tr!(
-                    "走不到{}：没有步行的路，请找船夫或传送人",
-                    xlqy_core::i18n::display_name(&trip.map)
-                ));
-            };
-            // A portal is small: try around its middle before giving up.
-            const AROUND: [(f32, f32); 5] =
-                [(0.0, 0.0), (48.0, 0.0), (-48.0, 0.0), (0.0, 32.0), (0.0, -32.0)];
-            let (dx, dy) = AROUND[usize::from(trip.tries) % AROUND.len()];
-            Vec2::new(hops[0].point.0 + dx, hops[0].point.1 + dy)
+        let passable = |(x, y): (f32, f32), riding| (scene.passable)(Vec2::new(x, y), riding);
+        let person = |name: &str| {
+            let found = scene.world.entities.iter().find(|entity| {
+                entity.name == name
+                    && crate::world_entity_interaction(scene.world, entity) == Some("talk")
+            });
+            found.map(|npc| npc.id.clone())
         };
-        let distance = scene.pos.distance(target);
-        if last_map {
-            if let Some(name) = trip.talk.clone() {
-                if distance <= NEAR_NPC {
-                    let found = scene.world.entities.iter().find(|entity| {
-                        entity.name == name
-                            && crate::world_entity_interaction(scene.world, entity) == Some("talk")
-                    });
-                    if let Some(npc) = found {
-                        if trip.talks >= MAX_TALKS {
-                            return TripState::Failed(xlqy_core::tr!("{}没有回应", name));
-                        }
-                        trip.talks += 1;
-                        trip.next_ms = scene.now_ms + TALK_RETRY_MS;
-                        steps.push(Step::command("interact", &npc.id, 0));
-                        return TripState::Going;
-                    }
-                    if trip.tries >= 4 {
-                        return TripState::Failed(xlqy_core::tr!("这里没有看到{}", name));
-                    }
-                }
-            } else if distance <= ARRIVED {
-                return TripState::Arrived;
-            }
+        let mut asked = Vec::new();
+        let state = trip.step(
+            &TripScene {
+                map: &scene.world.char.map,
+                map_ready: scene.map_ready,
+                pos: scene.pos.into(),
+                walking: scene.walking,
+                mounted: scene.world.char.mount,
+                has_mount: xlqy_core::wayfinding::has_mount(scene.world),
+                assistant_running: scene.assistant_running,
+                talking: scene.world.convo.is_some(),
+                life: scene.world.char.life[0],
+                stamina: (scene.world.char.thew[0], scene.world.char.thew[1]),
+                now_ms: scene.now_ms,
+                map_size: scene.map_size.into(),
+                passable: &passable,
+                person: &person,
+            },
+            &mut asked,
+        );
+        if asked.contains(&TripStep::Rest) {
+            steps.push(Step::Notice(xlqy_core::wayfinding::rest_text()));
         }
-        if trip.path.is_empty() {
-            let mounted = scene.world.char.mount;
-            let way = |riding: bool| {
-                let passable = |point: Vec2| (scene.passable)(point, riding);
-                route::find(&passable, scene.map_size, scene.pos, target)
-            };
-            let Some(path) = way(mounted) else {
-                // 故事老人 and 月老 stand behind a low fence only a horse crosses.
-                if mounted || way(true).is_none() {
-                    return TripState::Failed(xlqy_core::tr!("{}：路走不通", trip.label));
-                }
-                if trip.mounts >= MAX_MOUNTS {
-                    return TripState::Failed(xlqy_core::tr!("{}：要骑上坐骑才过得去", trip.label));
-                }
-                trip.mounts += 1;
-                trip.next_ms = scene.now_ms + MOUNT_MS;
-                steps.push(Step::command("mount", "", 0));
-                return TripState::Going;
-            };
-            trip.path = path;
-            trip.asked = None;
-        }
-        let mut turned = false;
-        while trip.path.len() > 1 && scene.pos.distance(trip.path[0]) <= TURN {
-            trip.path.remove(0);
-            trip.tries = 0;
-            turned = true;
-        }
-        if scene.walking && !turned {
-            return TripState::Going;
-        }
-        // The last point follows the target: a portal is tried around its middle.
-        let next = if trip.path.len() == 1 { target } else { trip.path[0] };
-        if trip.asked == Some(trip.path[0]) {
-            trip.tries += 1;
-            if trip.tries > MAX_TRIES {
-                return TripState::Failed(xlqy_core::tr!("{}：路走不通", trip.label));
-            }
-            if trip.tries % REPLAN_TRIES == 0 && trip.path.len() > 1 {
-                trip.path.clear();
-                return TripState::Going;
-            }
-        }
-        trip.asked = Some(trip.path[0]);
-        trip.next_ms = scene.now_ms + RETRY_MS;
-        steps.push(Step::Walk(next));
-        TripState::Going
+        steps.extend(asked.into_iter().map(|step| match step {
+            TripStep::Walk((x, y)) => Step::Walk(Vec2::new(x, y)),
+            TripStep::Jump((x, y)) => Step::Jump(Vec2::new(x, y)),
+            TripStep::Rest => Step::command("rest", "", 0),
+            TripStep::Stand => Step::Stand,
+            TripStep::StopAssistant => Step::command("assistant_run", "", 0),
+            TripStep::Mount => Step::command("mount", "", 0),
+            TripStep::Interact(id) => Step::command("interact", &id, 0),
+        }));
+        state
     }
 }
 

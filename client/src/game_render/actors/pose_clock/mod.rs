@@ -14,7 +14,7 @@
 //! attack, preparing magic and every other interruptible state, so an actual
 //! Run always replaces a held cast/attack pose.
 
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 use crate::ui;
 

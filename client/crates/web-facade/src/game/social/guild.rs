@@ -3,6 +3,7 @@
 //! `GuildCommandResult` is shown as the outcome.
 
 use xlqy_app::{ClientCommand, GuildDecision};
+use xlqy_core::open_requests::guild_decision_id;
 
 use super::GuildAction;
 use crate::WebClient;
@@ -38,31 +39,32 @@ impl WebClient {
                 .ok_or(xlqy_core::tr!("没有这名帮众").to_owned())
         };
         Ok(match action {
-            GuildAction::InvitationDecision { accept } => {
+            GuildAction::InvitationDecision { guild_name, accept } => {
                 let invitation = guild
-                    .pending_invitation
-                    .as_ref()
+                    .pending_invitations
+                    .iter()
+                    .find(|open| open.guild_name == guild_name)
                     .ok_or(xlqy_core::tr!("没有待处理的帮派邀请"))?;
                 ClientCommand::GuildInvitationDecision {
-                    client_request_id: id,
+                    client_request_id: guild_decision_id(id, &guild_name),
                     expected_revision: invitation.guild_revision,
-                    guild_name: invitation.guild_name.clone(),
+                    guild_name,
                     decision: decision(accept),
                 }
             }
-            GuildAction::ApplicationDecision {
-                application,
-                accept,
-            } => ClientCommand::GuildApplicationDecision {
-                client_request_id: id,
-                expected_revision: revision,
-                applicant: guild
+            GuildAction::ApplicationDecision { applicant, accept } => {
+                guild
                     .pending_applications
-                    .get(application as usize)
-                    .map(|row| row.applicant.clone())
-                    .ok_or(xlqy_core::tr!("没有这条入帮申请"))?,
-                decision: decision(accept),
-            },
+                    .iter()
+                    .find(|open| open.applicant == applicant)
+                    .ok_or(xlqy_core::tr!("没有这条入帮申请"))?;
+                ClientCommand::GuildApplicationDecision {
+                    client_request_id: guild_decision_id(id, &applicant),
+                    expected_revision: revision,
+                    applicant,
+                    decision: decision(accept),
+                }
+            }
             GuildAction::Invite { name } => ClientCommand::GuildInvite {
                 client_request_id: id,
                 expected_revision: revision,

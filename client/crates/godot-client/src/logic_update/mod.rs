@@ -15,4 +15,6 @@ pub use config::{ApkInfo, CHANNEL};
 pub use worker::{mark_boot_ok, running_seq, start, view, Phase, UpdateView};
 
 #[cfg(test)]
+mod fallback_tests;
+#[cfg(test)]
 mod tests;

@@ -48,7 +48,7 @@ fn character_and_life_skill_replace_the_shared_left_dock() {
 }
 
 #[test]
-fn inventory_secondary_click_owns_the_original_seven_row_item_menu() {
+fn inventory_secondary_click_shows_the_original_seven_rows_and_show() {
     let world = world();
     let mut model = UiModel::default();
     reduce(&mut model, UiEvent::OpenWindow(WindowId::Inventory));
@@ -66,10 +66,10 @@ fn inventory_secondary_click_owns_the_original_seven_row_item_menu() {
     let menu = build_view(&model, &world).item_menu.expect("item menu");
     assert_eq!(menu.item_name, "暗龙冠");
     assert_eq!(menu.x, 742.0);
-    assert_eq!(menu.y, 430.0);
+    assert_eq!(menu.y, 410.0);
     assert_eq!(
         menu.rows.iter().map(|row| row.label).collect::<Vec<_>>(),
-        vec!["使用", "装备", "命名", "认主", "拆分", "出售", "销毁"]
+        vec!["使用", "装备", "命名", "认主", "拆分", "出售", "销毁", "展示"]
     );
     assert_eq!(
         reduce(&mut model, UiEvent::ActivateItemMenu(1)),
@@ -110,7 +110,7 @@ fn a_usable_stack_gets_a_batch_use_row_right_under_use() {
             .collect::<Vec<_>>(),
         vec![(0, "使用"), (7, "批量使用"), (1, "装备")]
     );
-    assert_eq!((menu.rows.len(), menu.y), (8, 410.0));
+    assert_eq!((menu.rows.len(), menu.y), (9, 390.0));
 }
 
 #[test]

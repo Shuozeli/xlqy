@@ -126,13 +126,10 @@ Inventory: 362 exact codes + 7 formatted families = 369 reasons;
 | `invalid-lock-password` | 解锁密码有误 | xlqy2/GameServer/Src/GameMain.cpp:11515 |
 | `item-already-locked` | 装备已经加锁 | xlqy2/GameClient/Src/GameMain.cpp:3138 |
 | `item-does-not-need-repair` | 您的物品无需修理 | xlqy2/GameClient/Src/Combined.cpp:1079 |
-| `item-already-identified` | 您的物品无需鉴定 | xlqy2/GameClient/Src/Combined.cpp:1094 |
-| `unidentified` | 物品未鉴定 | xlqy2/blade2/src/KmItem.cpp:565 |
 | `item-not-locked` | 装备没有加锁 | no original equivalent |
 | `carried-pet-required` | 请先携带宠物 | no original equivalent |
 | `invalid-pet-name` | 宠物名称不合法 | no original equivalent |
 | `bag-item-required` | 请选择物品栏中的物品 | no original equivalent |
-| `identify-requires-bag-item` | 请选择物品栏中的物品 | no original equivalent |
 | `sex-requirement` | 性别不符合要求，无法使用此物品 | no original equivalent |
 | `profession-requirement` | 职业不符合要求，无法使用此物品 | no original equivalent |
 | `level-requirement` | 等级不足，无法使用此物品 | no original equivalent |
@@ -307,18 +304,15 @@ Inventory: 362 exact codes + 7 formatted families = 369 reasons;
 | `pet-revive-complete` | 宠物已经复活 | xlqy2/GameServer/Src/GameMain.cpp:13220 |
 | `enhancement-failed` | 对不起，强化失败！ | xlqy2/GameServer/Src/GameMain.cpp:20661 |
 | `life-skill-not-learned` | 你还没有学这项生活技能 | xlqy2/GameClient/Src/Combined.cpp:552 |
-| `unidentified-material` | 不能使用未鉴定的材料 | xlqy2/GameClient/Src/Combined.cpp:575 |
 | `item-cannot-be-epurated` | 此物品无法被精炼 | xlqy2/GameClient/Src/Combined.cpp:755 |
 | `source-epuration-cost-missing` | 此物品无法被精炼 | xlqy2/GameClient/Src/Combined.cpp:755 |
 | `maximum-quality` | 您的材料无需精炼 | xlqy2/GameClient/Src/Combined.cpp:762 |
 | `material-quantity-too-low` | 精炼物品数量不足 | xlqy2/GameClient/Src/Combined.cpp:771 |
 | `equipment-required` | 请放入装备 | xlqy2/GameClient/Src/Combined.cpp:837 |
 | `equipment-has-no-gem-slots` | 装备无法镶嵌宝石 | xlqy2/GameClient/Src/Combined.cpp:811 |
-| `unidentified-equipment` | 未鉴定的物品无法镶嵌宝石 | xlqy2/GameClient/Src/Combined.cpp:816 |
 | `ordinary-equipment` | 凡器无法镶嵌宝石 | xlqy2/GameClient/Src/Combined.cpp:821 |
 | `gem-slots-full` | 能镶嵌的宝石数量已满 | xlqy2/GameClient/Src/Combined.cpp:826 |
 | `attribute-already-present` | 您的装备已有此属性 | xlqy2/GameClient/Src/Combined.cpp:831 |
-| `unidentified-gem` | 不能使用未鉴定的宝石 | xlqy2/GameClient/Src/Combined.cpp:857 |
 | `gem-quality-mismatch` | 宝石的品与装备的品不同 | xlqy2/GameClient/Src/Combined.cpp:862 |
 | `gem-class-mismatch` | 宝石的类与装备的类不同 | xlqy2/GameClient/Src/Combined.cpp:867 |
 | `insufficient-gem-slots` | 装备剩余可镶嵌位不足 | xlqy2/GameClient/Src/Combined.cpp:881 |
@@ -329,7 +323,6 @@ Inventory: 362 exact codes + 7 formatted families = 369 reasons;
 | `pet-required` | 只有宠物才能升华 | xlqy2/GameClient/Src/Combined.cpp:1269 |
 | `life-skill-level-too-low` | 生活技能等级不足，无法采集此目标 | no original equivalent |
 | `player-level-too-low` | 人物等级不足 | no original equivalent |
-| `unidentified-item` | 未鉴定的物品无法进行此操作 | no original equivalent |
 | `maximum-class-quality` | 物品品质已经达到上限 | no original equivalent |
 | `single-item-required` | 一次只能放入一个物品 | no original equivalent |
 | `missing-gem` | 请放入宝石 | no original equivalent |
@@ -352,7 +345,6 @@ Inventory: 362 exact codes + 7 formatted families = 369 reasons;
 | `sublimed` | 升华成功 | xlqy2/GameServer/Src/GameMain.cpp:15573 |
 | `pet-tame-complete` | 宠物驯化成功 | no original equivalent |
 | `repair-complete` | 修理完成 | no original equivalent |
-| `identify-complete` | 鉴定完成 | no original equivalent |
 | `no-item` | 没有物品 | xlqy2/GameServer/Src/GameMain.cpp:5762 |
 
 ## Gathering, revive, teleport, assistant, companions, login

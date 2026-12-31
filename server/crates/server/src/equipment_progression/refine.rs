@@ -19,6 +19,7 @@ use xlqy3_shared::models::{ItemSlot, PlayerState};
 
 use super::classes;
 pub(crate) use super::refine_declaration::RefineRules;
+use crate::task_ir::carried;
 
 /// Reward ledger sources: a roll (spend row listing the stones consumed)
 /// and a kept candidate (no amounts).
@@ -105,13 +106,7 @@ pub(crate) fn state(
         selected.is_some_and(|item| item.source_instance_id == pending.item_id)
     });
     let lock_mask = pending.map_or(lock_mask, |pending| pending.lock_mask);
-    let (stone_index, stones) = crate::equipment_lines::gem_stack(
-        player,
-        &context.rules.stone,
-        stone_cost(context.rules, lock_mask),
-        context.today,
-    );
-    let _ = stone_index;
+    let stones = carried::held(player, &context.rules.stone, 1, context.today);
     let progress = &player.equipment_progress;
     let (reject, message) = outcome.unwrap_or_else(|| match selection(context, player) {
         Ok(_) => (EquipmentRefineReject::None, String::new()),
@@ -130,7 +125,7 @@ pub(crate) fn state(
         lock_mask,
         stone: context.rules.stone.clone(),
         stone_cost: stone_cost(context.rules, lock_mask),
-        stones_available: u32::from(stones),
+        stones_available: u32::try_from(stones).unwrap_or(u32::MAX),
         rolls_since_purple: u16::try_from(progress.refine_rolls_since_purple).unwrap_or(u16::MAX),
         rolls_since_gold: u16::try_from(progress.refine_rolls_since_gold).unwrap_or(u16::MAX),
         purple_pity: u16::try_from(context.rules.purple_after).unwrap_or(u16::MAX),
@@ -252,19 +247,23 @@ pub(crate) fn roll<R: Rng + ?Sized>(
     lock_mask: u8,
     rng: &mut R,
 ) -> Result<RollOutcome, (EquipmentRefineReject, String)> {
+    if !crate::v3_rules::is_permanent_refine_allowed() {
+        return Err((
+            EquipmentRefineReject::NotRefinable,
+            xlqy3_shared::tr!("XLQY 3.0 已移除洗练石永久洗词条，装备词条仅由掉落天生生成").into(),
+        ));
+    }
     let (_, item, slots) = selection(context, player)?;
     if !valid_lock(lock_mask, item.refine_lines.len(), slots) {
         return Err(reject(EquipmentRefineReject::LockInvalid, LOCK_INVALID));
     }
     let cost = stone_cost(context.rules, lock_mask);
-    let (stone_index, _) =
-        crate::equipment_lines::gem_stack(player, &context.rules.stone, cost, context.today);
-    let Some(stone_index) = stone_index else {
+    if carried::held(player, &context.rules.stone, u64::from(cost), context.today) == 0 {
         return Err((
             EquipmentRefineReject::StoneShort,
             xlqy3_shared::tr!("{}不足{cost}个", context.rules.stone),
         ));
-    };
+    }
     if pending.is_some_and(|pending| pending.item_id == item.source_instance_id) {
         return Err(reject(EquipmentRefineReject::CandidatePending, CANDIDATE_PENDING));
     }
@@ -276,7 +275,7 @@ pub(crate) fn roll<R: Rng + ?Sized>(
     let mut progress = player.equipment_progress.clone();
     let candidate = roll_candidate(context.rules, &mut progress, &base_lines, slots, lock_mask, rng);
     player.equipment_progress = progress;
-    crate::crafting::consume_bag_at(&mut player.inventory, stone_index, cost);
+    carried::take(player, &context.rules.stone, cost, context.today);
     // Reward ledger spend row: the stones this roll consumed.
     player
         .welfare

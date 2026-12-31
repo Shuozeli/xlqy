@@ -119,10 +119,16 @@ fn accepting_a_team_invitation_names_the_leader() {
     });
 
     // Act
-    let frames = social(&mut client, SocialAction::TeamDecision { accept: true });
+    let frames = social(
+        &mut client,
+        SocialAction::TeamDecision {
+            leader: "队长乙".into(),
+            accept: true,
+        },
+    );
 
     // Assert
-    assert_eq!(view(&client).team.invitation, "队长乙");
+    assert_eq!(view(&client).team.invitations, ["队长乙"]);
     assert_eq!(
         frames,
         sent(ClientCommand::Team(TeamCommand::Accept {
@@ -132,12 +138,54 @@ fn accepting_a_team_invitation_names_the_leader() {
 }
 
 #[test]
+fn the_answer_is_for_the_player_shown_not_for_the_first_or_last_one() {
+    // Arrange
+    let mut client = in_world(&[], &[]);
+    for name in ["商人甲", "商人乙", "商人丙"] {
+        client.receive_frame(S2cKind::TradeInvitation(TradeInvitation {
+            requester_id: format!("entity/player/{name}"),
+            requester_name: name.into(),
+        }));
+    }
+    let decision = |requester: &str| {
+        SocialAction::Trade(TradeAction::Decision {
+            requester: requester.into(),
+            accept: true,
+        })
+    };
+
+    // Act
+    let frames = social(&mut client, decision("商人乙"));
+    let unknown = social(&mut client, decision("商人丁"));
+
+    // Assert
+    assert_eq!(
+        view(&client).trade.invitations,
+        ["商人甲", "商人乙", "商人丙"]
+    );
+    assert_eq!(
+        frames,
+        sent(ClientCommand::TradeInvitationDecision {
+            partner_name: "商人乙".into(),
+            accept: true,
+        })
+    );
+    assert!(unknown.is_empty());
+}
+
+#[test]
 fn a_decision_without_a_pending_request_is_a_notice() {
     // Arrange
     let mut client = in_world(&[], &[]);
 
     // Act
-    let frames = social(&mut client, SocialAction::FriendDecision { accept: true });
+    let frames = social(
+        &mut client,
+        SocialAction::FriendDecision {
+            requester: "好友丙".into(),
+            accept: true,
+        },
+    );
 
     // Assert
     assert!(frames.is_empty());
@@ -256,15 +304,18 @@ fn guild_invitation_answer_uses_the_invitation_revision() {
     // Act
     let frames = social(
         &mut client,
-        SocialAction::Guild(GuildAction::InvitationDecision { accept: true }),
+        SocialAction::Guild(GuildAction::InvitationDecision {
+            guild_name: "逍遥帮".into(),
+            accept: true,
+        }),
     );
 
     // Assert
-    assert_eq!(view(&client).guild.invitation, "逍遥帮");
+    assert_eq!(view(&client).guild.invitations, ["逍遥帮"]);
     assert_eq!(
         frames,
         sent(ClientCommand::GuildInvitationDecision {
-            client_request_id: 1,
+            client_request_id: xlqy_core::open_requests::guild_decision_id(1, "逍遥帮"),
             expected_revision: 12,
             guild_name: "逍遥帮".into(),
             decision: GuildDecision::Accept,
@@ -284,11 +335,14 @@ fn trade_answer_names_the_requester() {
     // Act
     let frames = social(
         &mut client,
-        SocialAction::Trade(TradeAction::Decision { accept: true }),
+        SocialAction::Trade(TradeAction::Decision {
+            requester: "商人丁".into(),
+            accept: true,
+        }),
     );
 
     // Assert
-    assert_eq!(view(&client).trade.invitation, "商人丁");
+    assert_eq!(view(&client).trade.invitations, ["商人丁"]);
     assert_eq!(
         frames,
         sent(ClientCommand::TradeInvitationDecision {

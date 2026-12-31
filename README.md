@@ -2,7 +2,7 @@
 
 A full-stack, cross-platform Rust + WebAssembly rewrite of the classic 2D MMORPG **仙侣奇缘2 (XLQY2)**.
 
-It includes an authoritative Rust game server, a Bevy/WASM graphical client (playable in the browser or packaged as a standalone Electron desktop app with built-in single-player/online switching), a lightweight mobile-first React + WASM web companion, a Tauri 2 auto-updating launcher, a cryptographically signed distribution toolchain, and pure-Rust FlatBuffers codegen via [`Shuozeli/flatbuffers-rs`](https://github.com/Shuozeli/flatbuffers-rs) (`flatc-rs-build`).
+It includes an authoritative Rust game server, a Bevy/WASM graphical client (playable in the browser or packaged as a standalone Electron desktop app with built-in single-player/online switching), a lightweight mobile-first React + WASM web companion, a Tauri 2 auto-updating launcher, a cryptographically signed distribution toolchain, and pure-Rust FlatBuffers codegen via [`Shuozeli/flatbuffers-rs`](https://github.com/Shuozeli/flatbuffers-rs) (`flatc-rs-compiler`).
 
 > **Assets note:** This public repository contains the engine, game logic, FlatBuffers schemas, build tools, documentation, and typed runtime declarations (`data/`). Original copyrighted art, sprite sheets, maps, and audio (`assets/`) are **not** included in this repository.
 
@@ -19,7 +19,7 @@ Start here to understand how the pieces fit together:
 - **[Client Game Components](docs/architecture/client-game-components.md)** — Client frame pipeline and component catalog across `client/crates/{core,app,web-facade}`, Bevy `client/src/` (input, `movement_sync`, `game_render`, `screen_ui`, `music`), and `web-companion/`, plus a "where to edit" client reference.
 - **[Authoritative Server (`server/`)](docs/architecture/server.md)** — Workspace crates, runtime modes, and persistence infrastructure.
 - **[Client & Web Companion (`client/`, `web-companion/`)](docs/architecture/client-and-web.md)** — Shared `core`/`app`/`wire`/`web-facade` crates, Bevy/WASM renderer, on-demand asset streaming, i18n pipeline, and the Mantine mobile companion.
-- **[Wire Protocol & Data (`schema/`, `data/`)](docs/architecture/protocol-and-data.md)** — Binary WebSocket framing, FlatBuffers codegen (`flatc-rs-build`), the strict no-JSON-serving contract, and `data/` vs. `assets/`.
+- **[Wire Protocol & Data (`schema/`, `data/`)](docs/architecture/protocol-and-data.md)** — Binary WebSocket framing, FlatBuffers codegen (`flatc-rs-compiler`), the strict no-JSON-serving contract, and `data/` vs. `assets/`.
 - **[Desktop, Launcher & Distribution (`desktop/electron/`, `launcher/`, `dist/`)](docs/architecture/desktop-and-distribution.md)** — Electron desktop shell, Tauri 2 updater/setup launcher, Ed25519-signed manifests/channels, content-addressed blob updates, and offline bundles.
 - **[Testing & Verification](docs/architecture/testing-and-verification.md)** — `test-world`, declarative semantic tests, browser E2E, and parity/ratchet guards.
 - **[Operations: Player Monitoring](docs/architecture/operations.md)** — The game server's `[act]` operator log and the read-only player dashboard (`ops/player-dashboard/`): live presence, 日志 history, and their privacy boundaries (chat is never logged).
@@ -36,12 +36,12 @@ Start here to understand how the pieces fit together:
 | `launcher/` | Tauri 2 desktop launcher & Setup installer with Ed25519-verified differential updates, tiered mirrors, and offline bundle support. |
 | `dist/` | Release packaging & signing CLI (`xlqy-dist`) for content-addressed blobs, FlatBuffers manifests, channel pointers, and static CDN assembly. |
 | `schema/` | FlatBuffers schemas (`schema/protocol/*.fbs`, `schema/map.fbs`, `schema/dist/dist.fbs`) shared by server, clients, launcher, and dist tools. |
-| `build_support/` | Shared Cargo build-script helpers (`flatc-rs-build` from [`Shuozeli/flatbuffers-rs`](https://github.com/Shuozeli/flatbuffers-rs) and compile-time i18n catalogs). |
+| `build_support/` | Shared Cargo build-script helpers (`flatc-rs-compiler` from [`Shuozeli/flatbuffers-rs`](https://github.com/Shuozeli/flatbuffers-rs) and compile-time i18n catalogs). |
 | `data/` | Typed game declarations and runtime data (items, monsters, skills, maps/obstacles, tasks/IR, dialogues, i18n catalogs). |
 | `site/` | Static marketing/download website generator (`site/build.py`, zero-JS/no-JSON output). |
 | `tools/` | Asset packing, web-client bundling, i18n extraction/translation, and parity-audit scripts. |
 | `docs/` | Architecture guides, feature design documents, and changelog. |
-| `ops/` | Operator tooling: the configuration template (`deploy.env.example`) and the player monitoring dashboard (`player-dashboard/`: Rust + React/Mantine, FlatBuffers over a WebSocket). |
+| `ops/` | Operator tooling: the configuration template (`deploy.env.example`) and the player monitoring dashboard (`player-dashboard/`: Rust + React/Mantine, FlatBuffers over a WebSocket) and the alert relay (`alert-relay/`: the server's key numbers as OpenTelemetry metrics). |
 
 ## Prerequisites
 
@@ -50,7 +50,7 @@ Start here to understand how the pieces fit together:
 - **Node.js 20+** and **pnpm** for `desktop/electron/` and `web-companion/`
 - **Python 3.11+** (or `uv`) for build/site/tooling scripts
 
-> No external `flatc` or `protoc` binary is needed — Cargo build scripts compile schemas automatically via `flatc-rs-build` from [`Shuozeli/flatbuffers-rs`](https://github.com/Shuozeli/flatbuffers-rs).
+> No external `flatc` or `protoc` binary is needed — Cargo build scripts compile schemas automatically via `flatc-rs-compiler` from [`Shuozeli/flatbuffers-rs`](https://github.com/Shuozeli/flatbuffers-rs).
 
 ## Quick Start
 

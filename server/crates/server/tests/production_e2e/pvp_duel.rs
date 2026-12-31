@@ -88,7 +88,7 @@ async fn production_town_feud_is_refused_and_a_second_switch_is_throttled() -> R
     attacker.send(C2sMsg::SetPkMode { mode: 0 }).await?;
     let throttled = attacker
         .receive_until(|message| {
-            matches!(message, S2cMsg::Chat { text, .. } if text == "每3分钟只能切换一次PK模式")
+            matches!(message, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "每3分钟只能切换一次PK模式")
         })
         .await;
 

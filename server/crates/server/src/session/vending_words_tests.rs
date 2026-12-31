@@ -44,10 +44,7 @@ async fn owner_posts_to_their_own_source_word_history() {
 
 /// A seller online under an owner, with a known row revision, and a buyer on
 /// the same map; returns the seller's message lane.
-async fn stall(
-    shared: &SharedWorld,
-    owner: &PlayerState,
-) -> tokio::sync::mpsc::Receiver<S2cMsg> {
+async fn stall(shared: &SharedWorld, owner: &PlayerState) -> tokio::sync::mpsc::Receiver<S2cMsg> {
     register_online_player(shared, "owner-account", owner)
         .await
         .unwrap();
@@ -78,7 +75,7 @@ async fn a_remote_post_changes_the_seller_in_the_world_and_tells_its_client() {
     let mut seller_messages = stall(&shared, &owner).await;
 
     // Act
-    let result = world_job::storage::acting_for(world_job::storage::new_holder(), async {
+    let result = world_job::turn::in_one_go("the change", async {
         execute_vending_words_command(
             &mut buyer,
             &shared,
@@ -100,10 +97,6 @@ async fn a_remote_post_changes_the_seller_in_the_world_and_tells_its_client() {
     let world = shared.lease().await;
     assert_eq!(world.online[&owner.name].sale_words, words);
     assert_eq!(world.storage_revisions.get(&owner.name).copied(), Some(8));
-    assert!(
-        world.key_holders.is_empty(),
-        "the hold on the seller ends with the post"
-    );
     drop(world);
     assert!(matches!(
         seller_messages.try_recv(),

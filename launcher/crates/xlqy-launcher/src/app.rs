@@ -5,12 +5,13 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
+use crate::page_watch::PageAlive;
 use serde::Serialize;
 use tauri::State;
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use xlqy_launcher_core::diagnostics::{self, Redactor};
 use xlqy_launcher_core::error::{kind_of, zh_message, Kind};
-use xlqy_launcher_core::launch::{launch, LaunchOptions};
+use xlqy_launcher_core::launch::{launch_with, LaunchOptions};
 use xlqy_launcher_core::layout::Layout;
 use xlqy_launcher_core::ops::{self, Config};
 use xlqy_launcher_core::progress::{Phase, Progress};
@@ -32,8 +33,8 @@ pub enum Mode {
 }
 
 #[derive(Default)]
-struct Inner {
-    busy: bool,
+pub(crate) struct Inner {
+    pub(crate) busy: bool,
     message: String,
     error: bool,
     /// The last update check could not reach the server (slow network or
@@ -41,7 +42,10 @@ struct Inner {
     offline: bool,
     /// The running job is the update check: 开始游戏 stays usable.
     checking: bool,
-    available: Option<(String, u64)>,
+    /// 开始游戏 is at work: a quick look at the files, sometimes longer work
+    /// on the picture packs. May run beside the update check.
+    pub(crate) launching: bool,
+    pub(crate) available: Option<(String, u64)>,
     /// A newer launcher was put in place; it runs after a restart.
     launcher_updated: Option<String>,
     /// The server's key set is not signed by this build's roots: nothing can
@@ -52,6 +56,8 @@ struct Inner {
     setup_started: bool,
     /// 卸载 finished: the window closes.
     uninstalled: bool,
+    /// 从文件安装 ([`crate::files`]).
+    pub(crate) files: crate::files::Chosen,
 }
 
 pub struct AppState {
@@ -59,8 +65,13 @@ pub struct AppState {
     pub mode: Mode,
     pub paths: InstallPaths,
     settings: Mutex<Settings>,
-    inner: Mutex<Inner>,
-    progress: Arc<Progress>,
+    pub(crate) inner: Mutex<Inner>,
+    pub(crate) progress: Arc<Progress>,
+    /// The launcher's own update, beside the check of the game.
+    pub(crate) update_progress: Arc<Progress>,
+    launch_progress: Arc<Progress>,
+    /// Whether the window's page is there ([`crate::page_watch`]).
+    pub page: PageAlive,
 }
 
 impl AppState {
@@ -81,6 +92,9 @@ impl AppState {
                 ..Default::default()
             }),
             progress: Arc::new(Progress::default()),
+            update_progress: Arc::new(Progress::default()),
+            launch_progress: Arc::new(Progress::default()),
+            page: PageAlive::default(),
         })
     }
 
@@ -90,22 +104,22 @@ impl AppState {
     }
 
     /// Everything from the saved settings, the chosen game root included.
-    fn config(&self) -> anyhow::Result<Config> {
+    pub(crate) fn config(&self) -> anyhow::Result<Config> {
         let s = self.settings.lock().unwrap().clone();
         Ok(Config::from_settings(&s, roots::embedded_roots()?, roots::LAUNCHER_BUILD_SEQ))
     }
 
-    fn set_message(&self, message: impl Into<String>, error: bool) {
+    pub(crate) fn set_message(&self, message: impl Into<String>, error: bool) {
         let mut inner = self.inner.lock().unwrap();
         inner.message = message.into();
         inner.error = error;
     }
 
     /// Run `job` on a worker thread unless another job is running.
-    fn spawn(self: &Arc<Self>, job: impl FnOnce(&Arc<AppState>) -> anyhow::Result<String> + Send + 'static) -> Result<(), String> {
+    pub(crate) fn spawn(self: &Arc<Self>, job: impl FnOnce(&Arc<AppState>) -> anyhow::Result<String> + Send + 'static) -> Result<(), String> {
         {
             let mut inner = self.inner.lock().unwrap();
-            if inner.busy {
+            if inner.busy || inner.launching {
                 return Err("正在执行其他操作，请稍候。".into());
             }
             inner.busy = true;
@@ -140,12 +154,15 @@ impl AppState {
     /// Setup mode waits for the player to pick the install location.
     pub fn startup(self: &Arc<Self>) {
         if self.mode == Mode::Setup {
-            return;
+            return self.look_beside();
         }
         if let Ok(cfg) = self.config() {
             let _ = xlqy_launcher_core::recovery::recover(&cfg.layout());
         }
-        if self.mode == Mode::ContinueInstall {
+        let files = crate::files::from_arguments();
+        if self.mode == Mode::ContinueInstall && !files.is_empty() {
+            let _ = self.install_from(files);
+        } else if self.mode == Mode::ContinueInstall {
             let _ = self.spawn(install_job);
         } else {
             let _ = self.spawn(check_job);
@@ -168,8 +185,12 @@ fn setup_job(me: &Arc<AppState>) -> anyhow::Result<String> {
     if let Some(p) = &payload {
         setup::use_payload(&mut cfg, p, false);
     }
-    let r = setup::run_setup(&me.paths, &cfg, Some(&chosen), &DefaultTransport::new(), &me.progress)?;
+    let files = me.file_arguments();
+    // With files to install from, the player may be without a network.
+    let own = std::env::current_exe().ok().filter(|_| !files.is_empty()).and_then(|exe| selfupdate::own_program(&exe));
+    let r = setup::run_setup_from(&me.paths, &cfg, Some(&chosen), own.as_deref(), &DefaultTransport::new(), &me.progress)?;
     let mut next = vec!["--continue-install".to_string()];
+    next.extend(files);
     if payload.is_some() {
         me.set_message("正在从完整版安装包安装游戏（无需下载）……", false);
         match setup::install_game_from_payload(&me.paths, &cfg, &DefaultTransport::new(), &me.progress) {
@@ -194,7 +215,8 @@ fn launcher_update(me: &Arc<AppState>, cfg: &Config) {
     }
     let lcfg = selfupdate::launcher_config(&me.paths, cfg);
     // Own progress: the window keeps showing the game check's state.
-    let result = selfupdate::stage(&lcfg, &DefaultTransport::new(), &Progress::default())
+    me.update_progress.begin();
+    let result = selfupdate::stage(&lcfg, &DefaultTransport::new(), &me.update_progress)
         .and_then(|st| selfupdate::apply(&me.paths, &st, roots::LAUNCHER_BUILD_SEQ).map(|a| (st, a)));
     let log = Layout::new(me.paths.launcher_root());
     match result {
@@ -268,6 +290,8 @@ pub struct UiState {
     installed_version: Option<String>,
     installed_seq: Option<u64>,
     available_version: Option<String>,
+    /// 从文件安装: MB that no file has, while the player is asked about them.
+    files_missing: Option<String>,
     update_available: bool,
     running: bool,
     busy: bool,
@@ -291,11 +315,20 @@ pub struct UiState {
 
 #[tauri::command]
 pub fn get_state(st: State<'_, Arc<AppState>>) -> UiState {
+    if st.page.seen() {
+        xlqy_launcher_core::logfile::write("ui: the page is there");
+    }
     let settings = st.settings.lock().unwrap().clone();
     let local = ops::status(&Layout::new(&settings.install_dir)).unwrap_or_default();
     let inner = st.inner.lock().unwrap();
-    let snap = st.progress.snapshot();
+    let snap = if inner.launching { &st.launch_progress } else { &st.progress }.snapshot();
+    // Bytes are counted only when a start needs more than the quick look.
+    let preparing = inner.launching && snap.total_bytes > 0;
     let available_seq = inner.available.as_ref().map(|a| a.1);
+    let update_available = available_seq.is_some() && available_seq != local.current.as_ref().map(|c| c.build_seq);
+    let running = !local.running.is_empty();
+    let quiet = !(inner.busy || inner.launching || inner.error || inner.offline);
+    let waiting = (update_available && running && quiet).then(|| inner.available.as_ref().map(|a| update_waits(&a.0))).flatten();
     UiState {
         mode: st.mode,
         launcher_updated: inner.launcher_updated.clone(),
@@ -309,15 +342,15 @@ pub fn get_state(st: State<'_, Arc<AppState>>) -> UiState {
         locale: settings.locale,
         installed_version: local.current.as_ref().map(|c| c.version.clone()),
         installed_seq: local.current.as_ref().map(|c| c.build_seq),
+        files_missing: inner.files.question(),
         available_version: inner.available.as_ref().map(|a| a.0.clone()),
-        update_available: available_seq.is_some()
-            && available_seq != local.current.as_ref().map(|c| c.build_seq),
-        running: !local.running.is_empty(),
-        busy: inner.busy,
-        checking: inner.busy && inner.checking,
+        update_available,
+        running,
+        busy: inner.busy || inner.launching,
+        checking: inner.busy && inner.checking && !inner.launching,
         offline: inner.offline,
         error: inner.error,
-        message: inner.message.clone(),
+        message: if preparing { PREPARING.into() } else { waiting.unwrap_or_else(|| inner.message.clone()) },
         phase: snap.phase.as_str().into(),
         phase_zh: snap.phase.zh().into(),
         done_bytes: snap.done_bytes,
@@ -327,6 +360,13 @@ pub fn get_state(st: State<'_, Arc<AppState>>) -> UiState {
         retries: snap.retries,
         log_file: Redactor::for_user().redact(&xlqy_launcher_core::logfile::log_file().display().to_string()),
     }
+}
+
+/// Instead of the last message while an update waits for the game windows.
+fn update_waits(version: &str) -> String {
+    format!(
+        "有新版本 {version}，但是游戏还开着，所以还没有更新。\n关掉所有游戏窗口，再点“更新并开始”。找不到开着的窗口，就重启电脑。\n现在点“开始游戏”，打开的还是旧版本。"
+    )
 }
 
 // ---- 查看日志 / 复制日志 ----
@@ -605,8 +645,27 @@ pub fn verify_repair(st: State<'_, Arc<AppState>>) -> Result<(), String> {
     })
 }
 
-#[tauri::command]
+/// Shown while all files are checked or picture packs made again before a start.
+const PREPARING: &str = "正在检查游戏文件，完成后自动开始游戏。点“取消”可以跳过。";
+
+/// Off the window's own thread, so that the window goes on showing progress.
+#[tauri::command(async)]
 pub fn launch_game(st: State<'_, Arc<AppState>>) -> Result<String, String> {
+    {
+        let mut inner = st.inner.lock().unwrap();
+        if inner.launching {
+            return Err("正在执行其他操作，请稍候。".into());
+        }
+        inner.launching = true;
+        inner.error = false;
+    }
+    st.launch_progress.begin();
+    let result = start_game(&st);
+    st.inner.lock().unwrap().launching = false;
+    result
+}
+
+fn start_game(st: &AppState) -> Result<String, String> {
     let (dir, locale) = {
         let settings = st.settings.lock().unwrap();
         (settings.install_dir.clone(), settings.locale.clone())
@@ -615,7 +674,7 @@ pub fn launch_game(st: State<'_, Arc<AppState>>) -> Result<String, String> {
         extra_args: locale.map(|code| format!("--locale={code}")).into_iter().collect(),
         ..LaunchOptions::default()
     };
-    match launch(&Layout::new(dir), &options) {
+    match launch_with(&Layout::new(dir), &options, &st.launch_progress) {
         Ok(l) => {
             let msg = format!("游戏已启动（版本 {}）。", l.version);
             st.set_message(msg.clone(), false);
@@ -627,7 +686,9 @@ pub fn launch_game(st: State<'_, Arc<AppState>>) -> Result<String, String> {
 
 #[tauri::command]
 pub fn cancel(st: State<'_, Arc<AppState>>) {
-    st.progress.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
+    let launching = st.inner.lock().unwrap().launching;
+    let progress = if launching { &st.launch_progress } else { &st.progress };
+    progress.cancel.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
 #[cfg(test)]

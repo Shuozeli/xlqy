@@ -11,7 +11,8 @@
 //!   only, so a rooted player may still attack and cast in place;
 //! * `KmMenu::Update` (Menu.cpp:326-333) replaces the 人物状态 label text with
 //!   `眩晕 N秒`, else `定身 N秒` when more than 15 frames remain, else
-//!   `变速 N秒`, where `N = frames / 25`.
+//!   `变速 N秒`, where `N = frames / 25`. This client says which: `减速` or
+//!   `加速` (owner decision 2026-12-28).
 //!
 //! All refusals are silent: the source shows no system message.
 
@@ -24,6 +25,9 @@ pub struct ControlTimers {
     pub hide_seconds: i32,
     pub find_hide_seconds: i32,
     pub immunity_seconds: i32,
+    /// What `speed_seconds` counts: below zero 减速, above zero 加速; zero from
+    /// a server that does not say.
+    pub speed_change: i8,
 }
 
 /// `m_StateEffect` frames per server second (`p->Effect[i] * 25`).
@@ -144,7 +148,12 @@ impl ControlClock {
         } else if fixup > FIXUP_LABEL_MIN_FRAMES {
             Some(label(crate::tr!("定身"), fixup))
         } else if speed > 0.0 {
-            Some(label(crate::tr!("变速"), speed))
+            let name = match self.timers.speed_change {
+                ..0 => crate::tr!("减速"),
+                0 => crate::tr!("变速"),
+                1.. => crate::tr!("加速"),
+            };
+            Some(label(name, speed))
         } else if self.jump_cooldown_ticks() > 0 {
             Some(label(crate::tr!("间隔"), f64::from(self.jump_cooldown_ticks())))
         } else {

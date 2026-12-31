@@ -9,7 +9,7 @@
 | 活跃度 | 每天 100 点封顶，跨日（服务器本地日历日）清零 | `server/crates/server/src/rewards/mod.rs` |
 | 活跃宝箱 | 20/40/60/80/100 点各一个，每个每天领一次；每个账号每天最多 2 个角色能领（决定 5） | `rewards/mod.rs` `claim_chest`，`rewards/tables.rs` |
 | 签到 | 每月日历，每天一次，不能补签；本月累计 7/14/21/28 天各有一次额外奖励 | `rewards/mod.rs` `sign_in` |
-| 元宝来源 | 80 点宝箱、累计签到（7/14/21/28 天 50/80/120/200），以及通天塔（历史首达、周排行，经 `reward_grant::grant_reward`）；除累计签到外所有元宝共用每个角色每周 500 的上限（周一 00:00 重新计算），超出部分不发、领取提示写明「本周元宝已达上限，N元宝未发放」，账本记实际发放数。累计签到按月发放，不受周上限限制、也不计入（2026-11-22） | `rewards/mod.rs` `grant_item_gold` |
+| 元宝来源 | 80 点宝箱、累计签到（7/14/21/28 天 50/80/120/200），以及通天塔（历史首达，经 `reward_grant::grant_reward`）；除累计签到外所有元宝共用每个角色每周 500 的上限（周一 00:00 重新计算），超出部分不发、领取提示写明「本周元宝已达上限，N元宝未发放」，账本记实际发放数。累计签到按月发放，不受周上限限制、也不计入（2026-11-22） | `rewards/mod.rs` `grant_item_gold` |
 | 满级经验转元神 | 到达本阶段等级上限后，获得的经验按 10 万经验换 1 元神，零头按角色保留；一次奖励升到上限时，超出上限等级起点的经验同样换成元神（2026-11-22）；上限时的经验丹仍然拒用、不参与转化（决定 3）；上限时脚本 `AddExp` 在系统频道报「等级已达上限，N经验转为元神储备（零头/100000）」，转出的元神随 S2cAttrUpdate 下发（决定 29，2026-11-23） | `server/crates/shared/src/formulas.rs` `add_exp`，`shared/src/welfare/state.rs` |
 | 奖励账本 | 以上每一笔发放都写一行；通天塔奖励、称号，洗练和锻造神器的消耗也写进来（见下面"账本来源"），GM 和测试可以查 | `rewards/ledger.rs`，`db.rs`，`reward_grant.rs` |
 | 活动大使 | 杭州城游戏推广员改名活动大使，删掉全部旧选项，菜单由服务端按当天数据生成（决定 12） | `rewards/ambassador.rs`，`rewards/schedule.rs` |
@@ -73,6 +73,7 @@
 | 灵兽谷与御风台 | 两个宠物/坐骑副本的今日奖励次数和三档难度入口（第二批，见 `docs/pet-mount-progression.md`） |
 | 灵兽使者（灵泉、资质、升阶） | 灵泉天数兑换（限时，2026-11-19 改）、宠物资质、坐骑升阶（第二批） |
 | 活动日历 | 今天全部定时活动的时间表（`rewards/schedule.rs`，按运营活动日历 `operations::calendar` 过滤：关闭的活动不列，`always_open` 的七星洞二层、花雨洞二层显示「全天开放」）。同一张表随 `S2cWelfareStatus.calendar` 发给客户端活动中心。知识竞赛（12:30、19:30）随答题在 2026-11-19 删除，重阳登高（没有刷怪流程）在 2026-11-22 删除 |
+| 兑换礼包码 | 输入框（节点 `ambassador/gift_code`，`DialogueNodeKind::Input`）；`gift_codes::redeem_in` 校验，礼物走邮箱，见 `docs/design/old-player-gifts.md` |
 
 数据文件里的名字也改了：`data/monsters/*.json`、`data/npcs/*.json`、`data/dialogues/catalogue.json`；对话文件改为 `data/dialogues/maps/杭州城/活动大使.json`，标明菜单由服务端生成。原版 `talk\杭州城\游戏推广员.txt` 脚本仍在任务 IR 里（来源校验），但不会再被调用。
 
@@ -128,7 +129,7 @@ CREATE TABLE reward_ledger (
 | `tower.all_time_first:floor=<层>` | 通天塔历史首次到达（元宝是封顶后的实际数） |
 | `tower.sweep:week=<周> floor=<层>` | 扫荡补发的首通奖励 |
 | `tower.weekly_chest:week=<周> floor=<层>` | 通天塔周结算宝箱 |
-| `tower.leaderboard:week=<周> rank=<名次>` | 周排行前十 |
+| `tower.leaderboard:week=<周> rank=<名次>` | 周排行前五十 |
 | `<上面的来源种类>.title:<称号>`、`tower.weekly_title:week=<周> <称号>` | 获得称号（没有数量） |
 | `mail:<上面的来源>` | 从邮箱领取的奖励（2026-11-30 起通天塔、灵兽谷、御风台的奖励先发到邮箱，领取时记这一行；见 `docs/mailbox.md`） |
 | `refine_roll:<装备>` | 洗练一次的消耗：物品列是用掉的洗练石 |

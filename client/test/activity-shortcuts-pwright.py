@@ -1,20 +1,23 @@
 """HUD 活动 shortcuts: the 每日日常 panel and the activity hub, far from the NPC.
 
-The column of buttons beside the minimap opens two remake windows without
-walking to the 活动大使: 活动 / 每日 / 日历 open the 每日日常 panel
-(`WindowId::DailyPanel`, docs/design/daily-panel.md), 福利 / 周常 / 副本 the
-activity hub (`WindowId::ActivityHub`). This proves the real browser path end
+The column of buttons beside the minimap (活动 / 打宝 / 工坊 / 仙坛 in 3.0,
+`draw_v3_four_capsules`) opens windows without walking to the 活动大使. 活动
+opens the activity hub (`WindowId::ActivityHub`); its 今日日常 tab opens the
+每日日常 panel (`WindowId::DailyPanel`, docs/design/daily-panel.md) and 福利签到
+stays in the hub. This proves the real browser path end
 to end, starting next to 欧冶子 (far outside any 活动大使 talk rectangle), with
 real pointer clicks only:
 
-- 活动 opens the panel on 今日; no NPC dialogue shows although the panel reads
+- 活动 opens the hub, 今日日常 there the panel on 今日; no NPC dialogue shows although the panel reads
   the 活动大使 page for today's offers;
 - 每日任务 shows the five options of the day: 选这个 picks one, 退掉 gives it
   back, 交付 takes ten materials out of the bag once, and one of the three
-  自选奖励 arrives in the bag, again without a dialogue;
+  自选奖励 arrives in the bag, again without a dialogue; after the third pick
+  the other two are closed;
 - 领取 on the 每日签到 card is granted by the server and the card turns 已完成;
 - 日历 shows the week strip, the time slots and the banner, 说明 a page;
 - 福利 opens the hub on 福利签到, which knows the day is signed;
+- on the next day there are five open options and a new sign-in;
 - the character never moves.
 """
 
@@ -46,6 +49,7 @@ CITY = "杭州城"
 KNOWN_AMBASSADORS = [(10139, 10201)]
 HUB_WINDOW = "window.ActivityHub"
 DAILY_CHEST = "activity-hub.daily.chest.0"
+DAILY_TAB = "activity-hub.tab.daily"
 PANEL = "daily-panel"
 PANEL_CLOSE = "daily-panel.close"
 PANEL_SIGN = "daily-panel.card.signin"
@@ -54,13 +58,13 @@ REWARD = "强化宝石"
 SIGN_IN = "activity-hub.welfare.sign-in"
 SHORTCUTS = [
     "hud.activity-shortcuts.activity",
-    "hud.activity-shortcuts.daily",
-    "hud.activity-shortcuts.welfare",
-    "hud.activity-shortcuts.weekly",
-    "hud.activity-shortcuts.dungeon",
-    "hud.activity-shortcuts.calendar",
+    "hud.v3-shortcuts.farm",
+    "hud.v3-shortcuts.workshop",
+    "hud.v3-shortcuts.altar",
 ]
-LABELS = ["活动", "每日", "福利", "周常", "副本", "日历"]
+LABELS = ["活动", "打宝", "工坊", "仙坛"]
+# The fixture's clock (ambassador-dialogue.world.json) one day later.
+NEXT_DAY_MS = 1_788_364_800_000 + 86_400_000
 R = "JSON.parse(window.xlqy_render())"
 
 
@@ -269,13 +273,15 @@ def assess(evidence: dict) -> dict[str, bool]:
     delivered = evidence["tasks_delivered"]
     rewarded = evidence["tasks_rewarded"]
     hand_in = evidence["hand_in"]
+    full = evidence["tasks_full"]
+    next_day = evidence["next_day"]
     claimed = evidence["panel_signed"]
     calendar = evidence["panel_calendar"]
     explain = evidence["panel_explain"]
     closed = evidence["closed"]
     welfare = evidence["welfare"]
     checks = {
-        "six_buttons_rendered": all(buttons) and shape["labels"] == LABELS,
+        "four_buttons_rendered": all(buttons) and shape["labels"] == LABELS,
         "buttons_inside_800x600": all(
             b[0] >= 0 and b[0] + b[2] <= 800 and b[1] >= 18 and b[1] + b[3] <= 535
             for b in buttons
@@ -285,7 +291,9 @@ def assess(evidence: dict) -> dict[str, bool]:
         "buttons_beside_minimap": minimap is not None
         and all(b[0] + b[2] <= minimap[0] for b in buttons),
         "started_far_from_every_ambassador": start["far"],
-        "activity_opened_the_daily_panel": opened["open"]
+        "activity_opened_the_hub": evidence["hub_opened"]["open"]
+        and evidence["hub_opened"]["dialogue"] is None,
+        "daily_tab_opened_the_daily_panel": opened["open"]
         and opened["status"]["signin"] == "可领取"
         and "tasks" in opened["status"]
         and "可接取" not in opened["status"].values(),
@@ -299,6 +307,15 @@ def assess(evidence: dict) -> dict[str, bool]:
         "three_rewards_offered": len(delivered["reward_buttons"]) == 3,
         "picked_reward_is_in_the_bag": hand_in["reward_after"] == hand_in["reward_before"] + 2
         and not rewarded["reward_buttons"],
+        "three_picks_close_the_other_two": sorted(row["state"] for row in full["tasks"])
+        == ["chosen", "chosen", "closed", "closed", "done"]
+        and all(
+            row["buttons"].get("choose") != "typed_ui_event"
+            for row in full["tasks"]
+            if row["state"] == "closed"
+        ),
+        "next_day_starts_anew": [row["state"] for row in next_day["tasks"]] == ["open"] * 5
+        and next_day["today"]["status"]["signin"] == "可领取",
         "sign_in_claimed_in_the_panel": claimed["status"]["signin"] == "已完成"
         and PANEL_SIGN + ".action" not in claimed["actions"],
         "calendar_shows_the_week": calendar["days"] == 7
@@ -387,6 +404,8 @@ def main() -> None:
             browser.pw("screenshot", "--filename", str(options.out / name))
 
         click_hud(browser, "hud.activity-shortcuts.activity", actions)
+        evidence["hub_opened"] = wait_hub(browser, backend, lambda h: h["open"])
+        click_hud(browser, DAILY_TAB, actions)
         opened = wait_panel(
             browser, backend, lambda p: p["open"] and "signin" in p["cards"] and "tasks" in p["cards"]
         )
@@ -440,6 +459,12 @@ def main() -> None:
         click_hud(browser, PANEL + ".reward.deliver.0", actions)
         evidence["tasks_rewarded"] = wait_panel(browser, backend, lambda p: not p["reward_buttons"])
         hand_in["reward_after"] = bag_count(render(browser), REWARD)
+        for pick in [i for i in range(5) if i != index][:2]:
+            click_hud(browser, f"{row}{pick}.choose", actions)
+            evidence["tasks_full"] = wait_panel(
+                browser, backend, lambda p: p["tasks"][pick]["state"] == "chosen"
+            )
+        shot("03-three-picked.png")
 
         click_hud(browser, PANEL + ".tab.today", actions)
         wait_panel(browser, backend, lambda p: PANEL_SIGN + ".action" in p["actions"])
@@ -462,11 +487,34 @@ def main() -> None:
         click_hud(browser, PANEL_CLOSE, actions)
         evidence["closed"] = wait_panel(browser, backend, lambda p: not p["open"])
 
-        click_hud(browser, "hud.activity-shortcuts.welfare", actions)
+        click_hud(browser, "hud.activity-shortcuts.activity", actions)
+        wait_hub(browser, options.backend_url, lambda h: h["open"])
+        click_hud(browser, "activity-hub.tab.welfare", actions)
         evidence["welfare"] = wait_hub(
             browser, backend, lambda h: h["open"] and not h["daily_tab"] and not h["sign_in_button"]
         )
         shot("07-welfare.png")
+
+        # Midnight: the server's minute tick starts the new day.
+        click_hud(browser, "activity-hub.close", actions)
+        assert DAILY.post(f"{backend}/debug/simulation/set-unix-ms/{NEXT_DAY_MS}") == 204
+        DAILY.advance(browser, backend, 60_000)
+        click_hud(browser, "hud.activity-shortcuts.activity", actions)
+        wait_hub(browser, backend, lambda h: h["open"])
+        click_hud(browser, DAILY_TAB, actions)
+        # The panel comes back on the page it was left on; what can be claimed is on the first.
+        if "signin" not in wait_panel(browser, backend, lambda p: p["cards"])["cards"]:
+            click_hud(browser, PANEL + ".page.prev", actions)
+        today = wait_panel(browser, backend, lambda p: "signin" in p["cards"])
+        click_hud(browser, TASKS_TAB, actions)
+        evidence["next_day"] = {
+            "today": today,
+            "tasks": wait_panel(
+                browser, backend,
+                lambda p: [row["state"] for row in p["tasks"]] == ["open"] * 5,
+            )["tasks"],
+        }
+        shot("08-next-day.png")
 
         view = render(browser)
         evidence["end"] = {

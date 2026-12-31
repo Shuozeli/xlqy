@@ -16,12 +16,7 @@ pub(in crate::screen_ui::assistant) fn draw(
         |x, y, w, h| egui::Rect::from_min_size(origin + egui::vec2(x, y) * s, egui::vec2(w, h) * s);
     // Assistant.dfm TabSheet9: both lists scroll independently in source bounds.
     for (x, w, title) in [(8.0, 265.0, xlqy_core::tr!("任务列表")), (280.0, 137.0, xlqy_core::tr!("NPC列表"))] {
-        ui.painter().rect_stroke(
-            rect(x, 8.0, w, 281.0),
-            0.0,
-            egui::Stroke::new(s, egui::Color32::GRAY),
-            egui::StrokeKind::Inside,
-        );
+        super::super::source_controls::glass_group_box(ui, rect(x, 8.0, w, 281.0), s);
         ui.put(rect(x + 8.0, 2.0, 70.0, 16.0), egui::Label::new(title));
     }
     // The task table ends level with the NPC list, above 刷新/寻路.

@@ -127,6 +127,14 @@ impl BootRecord {
         self.attempts = 0;
     }
 
+    /// The fallback must be newer than the logic inside the APK: an older one
+    /// was left by the app this APK replaced, maybe for other assets.
+    pub fn forget_fallback_before(&mut self, apk_seq: u64) {
+        if self.fallback <= apk_seq {
+            self.fallback = 0;
+        }
+    }
+
     /// The running logic reached the login screen: the version is good.
     pub fn boot_ok(&mut self) -> bool {
         let changed = self.attempts != 0;

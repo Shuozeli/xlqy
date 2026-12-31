@@ -25,7 +25,7 @@ const ACTIVITY_ORDER: [&str; 3] = ["daily/tower", "daily/beast_valley", "daily/w
 
 fn quest_done(quest: &Quest) -> bool {
     (!quest.objectives.is_empty() && quest.objectives.iter().all(|o| o.complete))
-        || quest.status == crate::tr!("已完成")
+        || quest.status == "已完成"
         || quest.status.eq_ignore_ascii_case("completed")
 }
 
@@ -164,9 +164,9 @@ fn offer_detail(key: &str) -> &'static str {
 fn offer_reward(key: &str) -> &'static str {
     match key {
         "daily/tower" | "daily/beast_valley" | "daily/wind_terrace" => {
-            crate::tr!("元神30、仙币1万、随机属性宝石1")
+            crate::tr!("元神30、1万钱、随机属性宝石1")
         }
-        "weekly/active" => crate::tr!("元神100、仙币3万"),
+        "weekly/active" => crate::tr!("元神100、3万钱"),
         _ => "",
     }
 }
@@ -238,7 +238,7 @@ fn cycle_card(afk: &AfkStatus, placements: &[MapNpcPlacement]) -> DailyCard {
         kind: CardKind::Cycle,
         title: crate::tr!("循环任务").into(),
         detail: crate::tr!("杭州城钟步庭、江陵府钟步修 · 每次+5活跃").into(),
-        reward: crate::tr!("经验、仙币、活跃度").into(),
+        reward: crate::tr!("经验、钱、活跃度").into(),
         progress: u32::from(afk.cycle_done_today),
         required: u32::from(max),
         status: if done { CardStatus::Done } else { CardStatus::InProgress },
@@ -255,7 +255,7 @@ fn offline_card(afk: &AfkStatus) -> DailyCard {
         kind: CardKind::Setting,
         title: crate::tr!("离线挂机").into(),
         detail: crate::tr!("下线后按最近7天挂机效率的{}%结算", afk.offline_percent),
-        reward: crate::tr!("元神、仙币、物品（无经验）").into(),
+        reward: crate::tr!("元神、钱、物品（无经验）").into(),
         progress: 0,
         required: 0,
         status: CardStatus::InProgress,
@@ -315,7 +315,8 @@ pub(crate) fn cards(
             cards.extend(source_card(welfare, index));
         }
     }
-    if let Some(afk) = afk {
+    // 3.0 has no offline AFK: its server pays 0% and gets no switch.
+    if let Some(afk) = afk.filter(|afk| afk.offline_percent > 0) {
         cards.push(offline_card(afk));
     }
     // A stable sort keeps the table order inside each status.

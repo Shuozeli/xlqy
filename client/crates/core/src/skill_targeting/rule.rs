@@ -31,17 +31,32 @@ pub fn source_skill_aim(
     candidate: Option<&Entity>,
     point: (u16, u16),
 ) -> SkillAim {
-    let automation = world
+    let def = world
         .skill_defs
         .iter()
-        .find(|definition| definition.skill_id == skill_id)
-        .map(|definition| &definition.automation);
+        .find(|definition| definition.skill_id == skill_id);
+    let automation = def.map(|definition| &definition.automation);
     let candidate = candidate.filter(|entity| is_actor(entity));
     let own = (coordinate(world.char.x), coordinate(world.char.y));
     let Some(automation) = automation.filter(|a| a.function != SkillFunction::Unspecified) else {
         // Unknown catalogue entry: keep the aimed actor unchanged.
         return aim(candidate, point);
     };
+    // Source KmSpc::UseSkill (blade2/src/KmSpc.cpp:224-230) & GameServer
+    // (GameMain.cpp:2217-2239): teleport skills (FUNC_MOVE, e.g. 移行幻影) are
+    // Enhance + 目标 0 yet teleport the caster to the clicked world point
+    // `DestX/DestY`, never to `own`.
+    let is_teleport = def.is_some_and(|definition| {
+        definition.levels.iter().any(|level| {
+            level
+                .effects
+                .iter()
+                .any(|(key, value)| key == "move" && *value > 0)
+        })
+    });
+    if is_teleport {
+        return aim(None, point);
+    }
     // 目标 0 (`m_ObjKind == 0`, exported as SELF_OR_CASTER_AREA) is "no forced
     // target": KmSpc::UseSkill only clears `m_Npc`, while DestX/DestY keep the
     // point KmGame::UseQuickSkill chose (the aimed actor, else the mouse).

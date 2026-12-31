@@ -1,6 +1,6 @@
 //! Uncapped single-attribute gem inlay (2026-11-21).
 //!
-//! Any identified equipment piece or mount in the craft bar can stack any of the
+//! Any equipment piece or mount in the craft bar can stack any of the
 //! 19 single-attribute gems with no slot limit. Each stack adds a flat bonus
 //! (`value_per_stack`) and doubles the gem cost for the next stack of that stat
 //! on that item (`base_cost * 2^stacks`).
@@ -15,7 +15,7 @@ pub(crate) use super::inlay_declaration::InlayRules;
 
 pub(crate) const CRAFT_EMPTY: &str = xlqy3_shared::tr!("请先将装备或坐骑放入生活技能栏");
 pub(crate) const CRAFT_SLOT_COUNT: &str = xlqy3_shared::tr!("生活技能栏只能放置一件物品");
-pub(crate) const NOT_INLAYABLE: &str = xlqy3_shared::tr!("只有已鉴定的装备和坐骑可以镶嵌宝石");
+pub(crate) const NOT_INLAYABLE: &str = xlqy3_shared::tr!("只有装备和坐骑可以镶嵌宝石");
 pub(crate) const INVALID_STAT: &str = xlqy3_shared::tr!("无效的镶嵌属性");
 
 pub(crate) fn legacy_scroll_gem(scroll_name: &str) -> Option<&'static str> {
@@ -165,7 +165,7 @@ fn selection(player: &PlayerState) -> Result<(usize, &ItemSlot), (EquipmentInlay
         ));
     }
     let (index, item) = crate::equipment_lines::craft_item(player).expect("craft_count == 1");
-    if !item.identified || !classes::is_equipment_or_mount(item.kind) {
+    if !classes::is_equipment_or_mount(item.kind) {
         return Err((
             EquipmentInlayReject::NotInlayable,
             NOT_INLAYABLE.to_string(),

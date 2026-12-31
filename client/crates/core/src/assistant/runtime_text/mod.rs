@@ -7,7 +7,7 @@ pub fn phase_label(phase: u8) -> &'static str {
         0 => crate::tr!("已停止"),
         1 => crate::tr!("寻找目标"),
         2 => crate::tr!("追击目标"),
-        3 => crate::tr!("正在下马"),
+        3 => crate::tr!("正在下坐骑"),
         4 => crate::tr!("选择技能"),
         5 => crate::tr!("等待动作确认"),
         6 => crate::tr!("技能施放中"),

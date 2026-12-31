@@ -88,6 +88,7 @@ async fn one_session(
                     channel: 0,
                     text: format!("压测{bot}-{round}-{step}"),
                     to: String::new(),
+                    show: String::new(),
                 })
                 .await?;
             counters.chats.fetch_add(1, Ordering::Relaxed);

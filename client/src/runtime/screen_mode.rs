@@ -1,7 +1,8 @@
 //! 显示模式 (窗口/全屏): source `Option.cpp:16-24` → `KmGame::SetScreenMode`
 //! (GameMain.cpp:2774-2790) really switches the window.
 //!
-//! - Native desktop: the stored mode drives the primary window's mode.
+//! - Native desktop: the chosen mode drives the primary window's mode. Like
+//!   the Electron window it opens in a window, whatever was stored.
 //! - Browser and Electron (both run the WASM build): the page's Fullscreen
 //!   API on the `#game-frame` element. Electron's BrowserWindow follows the
 //!   page into and out of fullscreen. A browser only grants fullscreen to a
@@ -24,6 +25,9 @@ pub(crate) struct Synced {
 
 #[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn sync(model: &mut UiModel, window: Option<Window<'_>>, synced: &mut Synced) {
+    if synced.last.is_none() && crate::net::desktop_shell::is_running() {
+        model.screen_mode = ScreenMode::Windowed;
+    }
     if synced.last == Some(model.screen_mode) {
         return;
     }

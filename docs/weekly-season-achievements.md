@@ -133,7 +133,7 @@ WASM 门面新增 `welfare_claim_weekly(tier)`、`welfare_claim_season(level)`�
 `format: xlqy-event-calendar`、`version: 1`。
 
 - `events`：每个已移植的每分钟脚本活动必须正好出现一次，`enabled` 加可选 `from`/`to`（含两端，服务器本地日期）。不在日期范围或关闭时，这一分钟不调用这个活动的移植代码。编号：`chu_xie` 万邪岭除邪、`qi_xing_dong` 七星洞二层、`chu_cao` 锄草、`fang_huo` 赶走放火人、`guai_ren` 杭州城怪人、`song_li` 居民送礼、`jin_zhu` 小金猪·灵鼠、`nian_shou` 驱赶年兽、`wu_xing` 五行妖王、`kao_yan` 神魔大考验、`monster_siege` 怪物攻城、`maze` 黄鹤楼地宫、`trial` 试炼幻境、`hua_yu_evening` 花雨洞（20 点）、`hua_yu_noon` 花雨洞（13 点）、`wu_du` 五毒虫王、`wu_yi` 农田保卫战、`global_exp` 全服经验。`question` 知识竞赛随答题一起在 2026-11-19 删除，声明里再写这个编号会被当作未知编号拒绝启动。
-- `multipliers`：`kind` 为 `kill_exp`（打怪经验，在原版双倍/三倍经验之后乘）、`kill_numen`（打怪元神）、`global_exp`（全服经验 `AddExpToAll` 的数值）；`percent` 100–500；可选日期范围和 `weekdays`（如周末 `["sat","sun"]`，空 = 每天）。同类多个生效时取最大。现有声明：「周末双倍经验」（关闭，打开 `enabled` 即可）、「元旦元神加成」2027-01-01 至 01-03 打怪元神 150%。
+- `multipliers`：`kind` 为 `kill_exp`（打怪经验，在原版双倍/三倍经验之后乘）、`kill_numen`（打怪元神）、`global_exp`（全服经验 `AddExpToAll` 的数值）；`percent` 100–500；可选日期范围和 `weekdays`（如周末 `["sat","sun"]`，空 = 每天）。同类多个生效时取最大。现有声明：「周末双倍经验」（关闭，打开 `enabled` 即可）、「元旦元神加成」2027-01-01 至 01-03 打怪元神 150%（关闭：一只怪给 1 点元神，多出的半点会舍去，打开也没有效果）。
 - 校验：格式、版本、未知字段、未知或缺少的活动编号、重复、日期格式、倒置的日期范围、倍率范围，任何一项不对服务器不启动。没有声明时（测试）所有活动照原版运行、没有倍率。
 - 分发：`World::run_source_minute_events` 按原版 `Main` 顺序逐个调用（除邪、七星洞、城镇活动、攻城、地宫、试炼/花雨洞、五毒虫王/农田、全服经验）。
 

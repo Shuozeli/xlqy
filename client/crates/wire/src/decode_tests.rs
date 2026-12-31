@@ -1,6 +1,7 @@
 use super::*;
 use crate::{encode_create_char, encode_select_char};
 use flatbuffers::FlatBufferBuilder as Fbb;
+use xlqy_core::open_requests::guild_decision_id;
 
 #[test]
 fn map_request_encoder_keeps_the_map_and_connection_request_id() {
@@ -320,7 +321,7 @@ fn motion_plan_is_transient_but_correlated_stop_commits_final_position() {
 }
 
 #[test]
-fn successful_guild_decision_consumes_only_the_visible_application() {
+fn successful_guild_decision_consumes_only_the_answered_application() {
     let first = GuildApplication {
         request_id: 41,
         guild_name: "测试帮派".into(),
@@ -353,7 +354,7 @@ fn successful_guild_decision_consumes_only_the_visible_application() {
     assert!(apply_s2c_to_world(
         &mut world,
         &S2cKind::GuildCommandResult(GuildCommandResult {
-            client_request_id: 7,
+            client_request_id: guild_decision_id(7, "甲"),
             operation: GuildOperation::DecideApplication,
             ok: false,
             reason: "权限不足".into(),
@@ -365,7 +366,7 @@ fn successful_guild_decision_consumes_only_the_visible_application() {
     assert!(apply_s2c_to_world(
         &mut world,
         &S2cKind::GuildCommandResult(GuildCommandResult {
-            client_request_id: 8,
+            client_request_id: guild_decision_id(8, "甲"),
             operation: GuildOperation::DecideApplication,
             ok: true,
             reason: String::new(),
@@ -379,7 +380,7 @@ fn successful_guild_decision_consumes_only_the_visible_application() {
             .last_command_result
             .as_ref()
             .map(|result| result.client_request_id),
-        Some(8)
+        Some(guild_decision_id(8, "甲"))
     );
 }
 
@@ -876,11 +877,14 @@ fn full_snapshot_decodes_to_typed_world() {
             ..Default::default()
         },
     );
+    let sale_ad = b.create_string("好货");
     let ent = p::SnapEntity::create(
         &mut b,
         &p::SnapEntityArgs {
             id: Some(eid),
             name: Some(ename),
+            on_sale: true,
+            sale_ad: Some(sale_ad),
             x: 30,
             y: 12,
             kind: Some(ekind),
@@ -1025,6 +1029,7 @@ fn full_snapshot_decodes_to_typed_world() {
     assert_eq!(en.boss_kind, BossKind::NotBoss);
     assert_eq!(en.asc_class, AscensionClass::Second);
     assert_eq!(en.honor, 7);
+    assert_eq!((en.on_sale, en.sale_ad.as_str()), (true, "好货"));
     let sp = en.sprite.as_ref().expect("entity sprite present");
     assert_eq!(sp.frame_base, "head/城镇/掌柜");
     assert_eq!(
@@ -1674,6 +1679,7 @@ fn state_update_decodes_and_replaces_typed_status_effects() {
             hide_seconds: 12,
             find_hide_seconds: 9,
             immunity_seconds: 5,
+            speed_change: -1,
             ..Default::default()
         },
     );
@@ -1728,6 +1734,7 @@ fn state_update_decodes_and_replaces_typed_status_effects() {
             hide_seconds: 12,
             find_hide_seconds: 9,
             immunity_seconds: 5,
+            speed_change: -1,
         }
     );
 
@@ -1753,7 +1760,6 @@ fn state_update_decodes_and_replaces_typed_status_effects() {
         sale_ad: String::new(),
         status_effects: Vec::new(),
         control: Default::default(),
-        manage_time_seconds: 0,
     };
     assert!(apply_s2c_to_world(&mut world, &clear));
     assert_eq!(world.char.asc_path, 2);
@@ -2001,7 +2007,7 @@ fn inspected_and_traded_item_slots_rejoin_the_login_item_catalogue() {
             items: vec![slot(0, "金鳞刀")],
             ..Default::default()
         },
-        reason: String::new(),
+        ..Default::default()
     });
 
     // Act
@@ -3188,6 +3194,7 @@ fn typed_ui_session_events_apply_to_world() {
             },
             theirs: TradeSideSnap::default(),
             reason: "accepted".into(),
+            ..Default::default()
         }),
     ));
     assert_eq!(world.trade.partner, "商人");
@@ -3490,10 +3497,10 @@ fn team_and_trade_invitations_are_typed_prompt_capabilities() {
     let mut world = WorldSnapshot::default();
     assert!(apply_s2c_to_world(&mut world, &opened));
     assert_eq!(
-        world.pending_team_invitation,
-        Some(TeamInvitation {
+        world.pending_team_invitations,
+        [TeamInvitation {
             leader: "队长甲".into()
-        })
+        }]
     );
 
     let mut builder = FlatBufferBuilder::new();
@@ -3517,7 +3524,7 @@ fn team_and_trade_invitations_are_typed_prompt_capabilities() {
         &mut world,
         &decode_s2c(builder.finished_data())
     ));
-    assert!(world.pending_team_invitation.is_none());
+    assert!(world.pending_team_invitations.is_empty());
 
     let mut builder = FlatBufferBuilder::new();
     let requester = builder.create_string("好友甲");
@@ -3541,10 +3548,10 @@ fn team_and_trade_invitations_are_typed_prompt_capabilities() {
         &decode_s2c(builder.finished_data())
     ));
     assert_eq!(
-        world.pending_friend_invitation,
-        Some(FriendInvitation {
+        world.pending_friend_invitations,
+        [FriendInvitation {
             requester: "好友甲".into()
-        })
+        }]
     );
     let decision = encode_friend_decision("好友甲", true);
     let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&decision).unwrap();
@@ -3575,11 +3582,11 @@ fn team_and_trade_invitations_are_typed_prompt_capabilities() {
         &decode_s2c(builder.finished_data())
     ));
     assert_eq!(
-        world.pending_trade_invitation,
-        Some(TradeInvitation {
+        world.pending_trade_invitations,
+        [TradeInvitation {
             requester_id: "entity/player/trader".into(),
             requester_name: "商人乙".into(),
-        })
+        }]
     );
 }
 

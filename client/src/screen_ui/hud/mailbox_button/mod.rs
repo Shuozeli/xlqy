@@ -11,6 +11,7 @@
 mod tests;
 
 use bevy_egui::egui::{self, Align2, Color32, Stroke, StrokeKind};
+#[cfg(test)]
 use xlqy_core::activity_shortcuts::ActivityShortcut;
 use xlqy_core::mailbox_window::MailboxHud;
 use xlqy_core::{UiEvent, WindowId};
@@ -34,11 +35,16 @@ const EMPTY_32: &[u8] = include_bytes!("../mailbox_icons/mailbox-empty-32.png");
 const EMPTY_64: &[u8] = include_bytes!("../mailbox_icons/mailbox-empty-64.png");
 
 /// Source rect: just under the 活动 column, flush with its left edge, and
-/// narrow enough to stay clear of the 日常追踪 widget (x 630) and the team
+/// narrow enough to stay clear of the 任务追踪 widget (x 630) and the team
 /// list (x 664) on every minimap layout, including a hidden minimap.
+#[cfg(test)]
 pub(super) fn button_rect(anchor_left: f32) -> (f32, f32, f32, f32) {
+    button_rect_below(anchor_left, ActivityShortcut::ALL.len())
+}
+
+pub(super) fn button_rect_below(anchor_left: f32, shortcut_rows: usize) -> (f32, f32, f32, f32) {
     let (x, ..) = activity_shortcuts::button_rect(0, anchor_left);
-    let below = activity_shortcuts::button_rect(ActivityShortcut::ALL.len(), anchor_left).1;
+    let below = activity_shortcuts::button_rect(shortcut_rows, anchor_left).1;
     (x, below + activity_shortcuts::GAP, WIDTH, HEIGHT)
 }
 
@@ -63,6 +69,7 @@ pub(super) fn icon(attention: bool, pixels: f32) -> (&'static str, &'static str,
     }
 }
 
+#[cfg(test)]
 pub(crate) fn draw(
     ui: &mut egui::Ui,
     frame: &mut HudFrame<'_>,
@@ -70,7 +77,18 @@ pub(crate) fn draw(
     hud: &MailboxHud,
     now: f64,
 ) {
-    let source = button_rect(anchor_left);
+    draw_below(ui, frame, anchor_left, ActivityShortcut::ALL.len(), hud, now);
+}
+
+pub(crate) fn draw_below(
+    ui: &mut egui::Ui,
+    frame: &mut HudFrame<'_>,
+    anchor_left: f32,
+    shortcut_rows: usize,
+    hud: &MailboxHud,
+    now: f64,
+) {
+    let source = button_rect_below(anchor_left, shortcut_rows);
     let s = frame.plane.scale;
     let rect = frame.rect(source.0, source.1, source.2, source.3);
     let response = frame.interact(ui, ID, rect);
@@ -98,7 +116,7 @@ pub(crate) fn draw(
     }
     let (asset_id, uri, bytes) = icon(hud.attention, icon_rect.width() * ui.ctx().pixels_per_point());
     egui::Image::from_bytes(uri, bytes)
-        .texture_options(egui::TextureOptions::LINEAR)
+        .texture_options(crate::screen_ui::root::sampling::hd_linear_options())
         .fit_to_exact_size(icon_rect.size())
         .paint_at(ui, icon_rect);
 

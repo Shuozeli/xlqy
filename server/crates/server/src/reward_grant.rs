@@ -5,12 +5,18 @@
 //! reward ledger rows and applies the weekly 元宝 cap. The caller owns the
 //! session's authoritative `PlayerState` and commits it afterwards.
 
-use anyhow::{bail, Context, Result};
+use anyhow::{bail, Result};
 use serde::Deserialize;
+use xlqy3_shared::item_ledger::{Cause, Kind};
 use xlqy3_shared::models::PlayerState;
 use xlqy3_shared::welfare::RewardGrant;
 
 use crate::items::ItemCatalogue;
+
+mod receive;
+
+pub(crate) use receive::ItemTerms;
+use receive::receive_items;
 
 /// One reward line. Declared in a versioned dungeon declaration and
 /// validated against the item catalogue before the server starts.
@@ -80,6 +86,17 @@ pub struct RewardSource {
 }
 
 impl RewardSource {
+    /// Why, for the item ledger.
+    fn cause(&self) -> Cause {
+        let kind = match self.kind {
+            "mail" if self.detail.starts_with("gift_code:") => Kind::GiftCode,
+            "mail" => Kind::Mail,
+            kind if kind.starts_with("tower") => Kind::Tower,
+            _ => return Cause::of(Kind::Reward, self.ledger_source()),
+        };
+        Cause::of(kind, &self.detail)
+    }
+
     /// The ledger source code of this grant.
     pub fn ledger_source(&self) -> String {
         if self.detail.is_empty() {
@@ -135,6 +152,19 @@ pub fn grant_reward(
     source: &RewardSource,
     rewards: &[RewardEntry],
 ) -> Result<GrantOutcome> {
+    grant_reward_on(player, items, source, rewards, None)
+}
+
+/// [`grant_reward`] of items with `terms`. They need room in the bag: they
+/// are neither held at the cursor nor, while the assistant runs, destroyed.
+pub(crate) fn grant_reward_on(
+    player: &mut PlayerState,
+    items: &ItemCatalogue,
+    source: &RewardSource,
+    rewards: &[RewardEntry],
+    terms: Option<ItemTerms>,
+) -> Result<GrantOutcome> {
+    player.end_step(None);
     let mut next = player.clone();
     crate::rewards::roll(&mut next.welfare, source.day);
     let mut outcome = GrantOutcome {
@@ -169,18 +199,7 @@ pub fn grant_reward(
                 ledgered = true;
             }
             RewardEntry::Item { name, count } => {
-                let definition = items
-                    .definition(name)
-                    .with_context(|| format!("unknown reward item '{name}'"))?;
-                let limit = u32::from(definition.behavior.stack.limit.max(1));
-                let mut remaining = *count;
-                while remaining > 0 {
-                    let quantity = remaining.min(limit);
-                    let slot = items.new_source_slot(name, quantity as u16)?;
-                    crate::inventory::receive_source_item(&mut next.inventory, items, slot)
-                        .map_err(|error| anyhow::anyhow!("reward item rejected: {error:?}"))?;
-                    remaining -= quantity;
-                }
+                receive_items(&mut next.inventory, items, (name, *count), terms)?;
                 outcome.granted.items.push((name.clone(), *count));
                 outcome.inventory_changed = true;
                 ledgered = true;
@@ -194,18 +213,7 @@ pub fn grant_reward(
                     *rolled.entry(gem).or_insert(0) += 1;
                 }
                 for (gem, gem_count) in rolled {
-                    let definition = items
-                        .definition(gem)
-                        .with_context(|| format!("unknown inlay gem '{gem}'"))?;
-                    let limit = u32::from(definition.behavior.stack.limit.max(1));
-                    let mut remaining = gem_count;
-                    while remaining > 0 {
-                        let quantity = remaining.min(limit);
-                        let slot = items.new_source_slot(gem, quantity as u16)?;
-                        crate::inventory::receive_source_item(&mut next.inventory, items, slot)
-                            .map_err(|error| anyhow::anyhow!("reward item rejected: {error:?}"))?;
-                        remaining -= quantity;
-                    }
+                    receive_items(&mut next.inventory, items, (gem, gem_count), None)?;
                     outcome.granted.items.push((gem.to_string(), gem_count));
                 }
                 outcome.inventory_changed = true;
@@ -238,6 +246,7 @@ pub fn grant_reward(
         "granted server reward"
     );
     *player = next;
+    player.end_step_because(None, source.cause());
     Ok(outcome)
 }
 

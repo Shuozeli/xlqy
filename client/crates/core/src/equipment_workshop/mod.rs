@@ -10,7 +10,9 @@ mod tests;
 mod update;
 
 pub(crate) use enhance_preview::item_required_level;
-pub use enhance_preview::{enhance_preview, is_pet, EnhancePreviewView, PET_STAR_CAP};
+pub use enhance_preview::{
+    count_bag_item, enhance_preview, enhance_preview_of, is_pet, star_cap, EnhancePreviewView,
+};
 pub use model::{
     help_tips, EquipmentWorkshopState, EquipmentWorkshopUiEvent, MaterialSource, WorkshopSource, WorkshopTab,
 };

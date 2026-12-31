@@ -192,6 +192,9 @@ run_allowed() {
     pw hover-at 400 300 >/dev/null
     wait_for "(() => { const r=JSON.parse(window.xlqy_render()); const cursor=r.ui_trace.nodes.find(node => node.id === 'cursor.carried-item'); return cursor?.visible === true && cursor.components?.image_asset_state === 'Loaded' && cursor.paint?.some(paint => paint.asset_id === r.inventory_state.cursor.icon); })()"
   fi
+  # The 3.0 bag has its pager at the lower left, below the assistant window.
+  click_semantic assistant.title.close
+  wait_for "!JSON.parse(window.xlqy_ui_state()).open.includes('Assistant')"
   pw press e >/dev/null
   wait_for "JSON.parse(window.xlqy_ui_state()).open.includes('Inventory')"
   if [[ $on_cursor != true ]]; then

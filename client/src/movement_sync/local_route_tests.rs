@@ -1,10 +1,10 @@
 //! Client-side FindPath: a click is routed and walked in the same frame.
 
 use bevy::prelude::*;
-use xlqy_core::navigation::source_path::{ObstacleClass, SourceObstacleGrid, SourceOccupancy};
-use xlqy_core::{Entity as WorldEntity, MapCoord, WorldSnapshot};
+use xlqy_core::navigation::source_path::{ObstacleClass, SourceObstacleGrid};
+use xlqy_core::MapCoord;
 
-use super::local_route::{local_reply, occupancy, RouteRequest};
+use super::local_route::{local_reply, RouteRequest};
 use crate::{Actions, MapGrid, QueuedAction, RenderTimeline, Walker};
 
 const MAP: &str = "test-map";
@@ -53,12 +53,7 @@ fn local_reply_routes_around_the_static_wall() {
     let grid = walled_grid();
 
     // Act
-    let reply = local_reply(
-        &grid,
-        &request(centre(0, 0), centre(4, 0)),
-        &SourceOccupancy::default(),
-    )
-    .unwrap();
+    let reply = local_reply(&grid, &request(centre(0, 0), centre(4, 0))).unwrap();
 
     // Assert: the route passes the wall's open row and ends at the target.
     let to = |point: Vec2| MapCoord {
@@ -79,11 +74,7 @@ fn map_without_a_grid_has_no_local_reply() {
     };
 
     // Act
-    let reply = local_reply(
-        &grid,
-        &request(centre(0, 0), centre(4, 0)),
-        &SourceOccupancy::default(),
-    );
+    let reply = local_reply(&grid, &request(centre(0, 0), centre(4, 0)));
 
     // Assert
     assert_eq!(reply, None);
@@ -96,11 +87,7 @@ fn grid_of_another_map_has_no_local_reply() {
     grid.loaded_for = "other-map".into();
 
     // Act
-    let reply = local_reply(
-        &grid,
-        &request(centre(0, 0), centre(4, 0)),
-        &SourceOccupancy::default(),
-    );
+    let reply = local_reply(&grid, &request(centre(0, 0), centre(4, 0)));
 
     // Assert
     assert_eq!(reply, None);
@@ -146,52 +133,6 @@ fn first_step_is_taken_in_the_click_frame() {
     assert!(walker.run_active);
     assert!(walker.moving);
     assert_ne!(walker.pos, start);
-}
-
-#[test]
-fn standing_actors_occupy_cells_and_runners_do_not() {
-    // Arrange
-    let actor = |kind: &str, state: i64, x: i64| WorldEntity {
-        kind: kind.into(),
-        state,
-        x,
-        y: 16,
-        ..Default::default()
-    };
-    let world = WorldSnapshot {
-        entities: vec![
-            actor("npc", 1, 96),
-            actor("player", 2, 160),
-            actor("item", 1, 224),
-        ],
-        ..Default::default()
-    };
-
-    // Act
-    let cells = occupancy(&world);
-
-    // Assert
-    assert!(cells.contains_cell(1, 0));
-    assert!(!cells.contains_cell(2, 0));
-    assert!(!cells.contains_cell(3, 0));
-}
-
-#[test]
-fn mounted_route_ignores_actor_occupancy() {
-    // Arrange: an NPC stands in the only open corridor cell.
-    let grid = walled_grid();
-    let mut occupied = SourceOccupancy::default();
-    occupied.mark(centre(2, 2).x as u16, centre(2, 2).y as u16);
-    let mut mounted = request(centre(0, 0), centre(4, 0));
-    mounted.mounted = true;
-
-    // Act
-    let walking = local_reply(&grid, &request(centre(0, 0), centre(4, 0)), &occupied).unwrap();
-    let riding = local_reply(&grid, &mounted, &occupied).unwrap();
-
-    // Assert
-    assert_ne!(walking.effective_end, riding.effective_end);
-    assert_eq!(riding.effective_end.x, centre(4, 0).x as i32);
 }
 
 #[test]

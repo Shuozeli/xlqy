@@ -1,4 +1,4 @@
-use std::collections::HashSet;
+use bevy::platform::collections::HashSet;
 
 use crate::game_render::prepared_images::MAX_LOCAL_IMAGES;
 use crate::game_render::sprite::{frame_geometry, frame_url_with_override};

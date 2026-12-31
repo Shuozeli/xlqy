@@ -5,6 +5,7 @@
 
 mod appearance;
 mod crop;
+mod layers;
 pub mod mount;
 pub mod player;
 pub mod raw;
@@ -13,6 +14,7 @@ mod sheet;
 
 use std::fmt;
 
+use super::reference::whole_sheet_id;
 use super::{ActorCategory, AssetError, AssetReference, PackageRead};
 
 pub use appearance::parse_equipment_appearance;
@@ -55,6 +57,29 @@ impl From<AssetError> for FrameError {
     }
 }
 
+/// Which copy of a sheet a frame is taken from.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum SheetCopy {
+    Original,
+    /// The enlarged WebP (`EnlargedActorSheet`).
+    Enlarged,
+    /// Its block pictures (`BlockSheet`).
+    Blocks,
+}
+
+impl SheetCopy {
+    const ALL: [Self; 3] =
+        [Self::Enlarged, Self::Blocks, Self::Original];
+
+    fn prefix(self) -> &'static str {
+        match self {
+            Self::Original => "",
+            Self::Enlarged => "hd/",
+            Self::Blocks => super::blocks::FOLDER,
+        }
+    }
+}
+
 /// A frame in a source-qualified enemy/NPC/pet/summon atlas.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SpriteFrameKey {
@@ -66,6 +91,7 @@ pub struct SpriteFrameKey {
     logical_height: u32,
     columns: u32,
     rows: u32,
+    copy: SheetCopy,
 }
 
 impl SpriteFrameKey {
@@ -106,7 +132,32 @@ impl SpriteFrameKey {
             logical_height,
             columns,
             rows,
+            copy: SheetCopy::Original,
         })
+    }
+
+    /// The same frame of the enlarged copy of the sheet; its cells are cut
+    /// (`runtime_config::art_set::enlarged_cell`). `split`: each direction is
+    /// a sheet of its own with one row.
+    pub fn enlarged(mut self, split: bool) -> Self {
+        self.copy = SheetCopy::Enlarged;
+        if split {
+            self.id = format!("{}_{}", self.id, self.direction);
+            (self.direction, self.rows) = (0, 1);
+        }
+        self
+    }
+
+    /// The same frame from the block pictures of the sheet.
+    pub fn in_blocks(mut self) -> Self {
+        self.copy = SheetCopy::Blocks;
+        self
+    }
+
+    /// The column and row of this frame in its block pictures; `None` when it
+    /// is cut from a sheet.
+    pub fn block_cell(&self) -> Option<(u32, u32)> {
+        (self.copy == SheetCopy::Blocks).then_some((self.frame, self.direction))
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -138,22 +189,30 @@ impl SpriteFrameKey {
 
     pub fn parse(uri: &str) -> Result<Self, FrameError> {
         let path = uri.strip_prefix(PREFIX).ok_or(FrameError::InvalidKey)?;
+        let (copy, path) = SheetCopy::ALL
+            .into_iter()
+            .find_map(|copy| Some((copy, path.strip_prefix(copy.prefix())?)))
+            .ok_or(FrameError::InvalidKey)?;
         let parts = path.split('/').collect::<Vec<_>>();
         let [category, id, direction, frame, width, height, columns, rows] = parts.as_slice()
         else {
             return Err(FrameError::InvalidKey);
         };
         let rows = rows.strip_suffix(".png").ok_or(FrameError::InvalidKey)?;
-        Self::new(
+        let whole = if copy == SheetCopy::Enlarged { whole_sheet_id(id) } else { id };
+        let mut key = Self::new(
             category,
-            id,
+            whole,
             decimal(direction)?,
             decimal(frame)?,
             decimal(width)?,
             decimal(height)?,
             decimal(columns)?,
             decimal(rows)?,
-        )
+        )?;
+        key.id = (*id).to_owned();
+        key.copy = copy;
+        Ok(key)
     }
 
     pub fn uri(&self) -> String {
@@ -164,7 +223,8 @@ impl SpriteFrameKey {
             ActorCategory::Summon => "summons",
         };
         format!(
-            "{PREFIX}{category}/{}/{}/{}/{}/{}/{}/{}.png",
+            "{PREFIX}{}{category}/{}/{}/{}/{}/{}/{}/{}.png",
+            self.copy.prefix(),
             self.id,
             self.direction,
             self.frame,
@@ -177,7 +237,11 @@ impl SpriteFrameKey {
 
     /// The one immutable atlas this frame is cropped from.
     pub fn sheet_reference(&self) -> AssetReference<'_> {
-        AssetReference::ActorSheet(self.category, &self.id)
+        match self.copy {
+            SheetCopy::Original => AssetReference::ActorSheet(self.category, &self.id),
+            SheetCopy::Enlarged => AssetReference::EnlargedActorSheet(self.category, &self.id),
+            SheetCopy::Blocks => AssetReference::BlockSheet(self.category, &self.id),
+        }
     }
 
     pub fn render_rgba(&self, package: &dyn PackageRead) -> Result<image::RgbaImage, FrameError> {
@@ -210,5 +274,7 @@ fn decimal(raw: &str) -> Result<u32, FrameError> {
     raw.parse().map_err(|_| FrameError::InvalidKey)
 }
 
+#[cfg(all(test, not(feature = "godot_host")))]
+mod layers_tests;
 #[cfg(all(test, not(feature = "godot_host")))]
 mod tests;

@@ -16,6 +16,7 @@ pub(crate) mod ledger;
 pub(crate) mod schedule;
 pub(crate) mod session;
 mod tables;
+pub(crate) mod workshop_remote;
 
 #[cfg(test)]
 mod tests;
@@ -559,7 +560,7 @@ pub(crate) fn describe_grant(grant: &RewardGrant) -> String {
         parts.push(format!("{name}×{quantity}"));
     }
     if grant.gold > 0 {
-        parts.push(xlqy3_shared::tr!("仙币×{}", grant.gold));
+        parts.push(xlqy3_shared::tr!("钱×{}", grant.gold));
     }
     if grant.numen > 0 {
         parts.push(xlqy3_shared::tr!("元神×{}", grant.numen));

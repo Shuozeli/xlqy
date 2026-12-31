@@ -71,7 +71,7 @@ fn fixture() -> (World, PlayerState, CompanionTarget) {
             1_000,
         )
         .unwrap();
-    let observation = assistant::observe_world(&player, &world);
+    let observation = assistant::observe_world(&player, &world, None);
     assert!(observation.player.has_living_companions);
     let intents = runtime.tick(
         1_000,
@@ -246,7 +246,7 @@ fn exhaust_target(world: &mut World, player: &PlayerState) -> crate::assistant::
             1_000,
         )
         .unwrap();
-    let mut observation = assistant::observe_world(player, world);
+    let mut observation = assistant::observe_world(player, world, None);
     observation.player.quick_skill_ids[0] = "fire".into();
     observation.skills = vec![SkillObservation {
         skill_id: "fire".into(),

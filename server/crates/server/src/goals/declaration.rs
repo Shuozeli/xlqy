@@ -119,8 +119,6 @@ pub(crate) enum ConditionKind {
     PetAptitude,
     /// Worn mount's 阶.
     MountTier,
-    /// Worn items' 传说 (金) 洗练 lines.
-    RefineGoldLine,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -412,7 +410,7 @@ mod tests {
             has(
                 25,
                 RewardEntry::Item {
-                    name: "70级神器碎片".into(),
+                    name: "强化保护".into(),
                     count: 5,
                 },
             ),
@@ -426,7 +424,7 @@ mod tests {
             has(
                 50,
                 RewardEntry::Item {
-                    name: "70级神器碎片".into(),
+                    name: "强化保护".into(),
                     count: 10,
                 },
             ),

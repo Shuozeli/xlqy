@@ -5,9 +5,14 @@ mod character_select;
 mod delete_prompt;
 mod frame;
 mod login;
+mod login_fields;
 mod play_mode;
 #[cfg(test)]
 mod play_mode_tests;
+mod register_form;
+#[cfg(test)]
+mod register_form_tests;
+mod wait;
 
 use bevy_egui::egui;
 use xlqy_testkit::UiRenderTree;
@@ -36,7 +41,7 @@ pub fn draw(
             character_create::draw(context, plane, state, interactive_rects, events, trace)
         }
         xlqy_app::SessionScreen::EnteringGame => {
-            login::draw_wait(context, plane, state, interactive_rects, events, trace)
+            wait::draw(context, plane, state, interactive_rects, events, trace)
         }
         xlqy_app::SessionScreen::Game => {}
     }

@@ -44,7 +44,7 @@ pub(crate) fn level_up_notice(player: &PlayerState) -> String {
 
 /// Fan one level-up effect out to the actor's map and return the actor's
 /// private copy. Call after the level change has committed and while the
-/// world lock is not held.
+/// world is not open.
 ///
 /// This is the one level-up helper: it also refreshes the team member level
 /// (`m_Team->AddMember`) and sends 「恭喜『X』升到了N级」 with

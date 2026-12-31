@@ -7,7 +7,6 @@ use xlqy3_shared::afk::{Commission, CommissionKind, HourlyRate, RateSample};
 fn player_with_afk() -> PlayerState {
     let mut player = PlayerState {
         name: "挂机保存".into(),
-        manage_time_seconds: 5_400,
         ..Default::default()
     };
     player.afk.commission_day = 20_400;
@@ -41,7 +40,7 @@ fn player_with_afk() -> PlayerState {
 }
 
 #[test]
-fn afk_state_and_manage_time_survive_a_player_save_round_trip() {
+fn afk_state_survives_a_player_save_round_trip() {
     // Arrange
     let player = player_with_afk();
     let encoded = encode_player(&player).unwrap();
@@ -52,7 +51,6 @@ fn afk_state_and_manage_time_survive_a_player_save_round_trip() {
     // Assert
     assert!(!migrated);
     assert_eq!(loaded.afk, player.afk);
-    assert_eq!(loaded.manage_time_seconds, 5_400);
 }
 
 #[test]
@@ -197,6 +195,7 @@ fn player_with_daily_tasks() -> PlayerState {
         deliver_picks: 2,
         purchase_day: 20_400,
         purchases: 5,
+        earlier_days: 6,
     };
     player
 }

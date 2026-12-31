@@ -1,10 +1,23 @@
 {
   "format": "xlqy-tower",
-  "version": 1,
+  "version": 2,
   "base_map": "小比武场",
   "time_limit_secs": 600,
   "empty_grace_secs": 60,
-  "scale_pct_per_floor": 8,
+  "strength": {
+    "boss": { "life_pct": 1200, "attack_pct": 200, "defence_pct": 150 },
+    "gatekeeper_life_pct": 110,
+    "element_attack_pct": 6,
+    "floors": [
+      { "floor": 1,  "level": 60,  "life": 1200,   "attack": 150,   "defence": 1000,  "accuracy": 280,  "dodge": 100 },
+      { "floor": 8,  "level": 60,  "life": 3600,   "attack": 370,   "defence": 1700,  "accuracy": 350,  "dodge": 180 },
+      { "floor": 12, "level": 68,  "life": 7000,   "attack": 600,   "defence": 2100,  "accuracy": 520,  "dodge": 260 },
+      { "floor": 16, "level": 80,  "life": 14000,  "attack": 1000,  "defence": 2800,  "accuracy": 750,  "dodge": 380 },
+      { "floor": 20, "level": 95,  "life": 25000,  "attack": 1500,  "defence": 3800,  "accuracy": 1000, "dodge": 500 },
+      { "floor": 25, "level": 110, "life": 45000,  "attack": 2300,  "defence": 5200,  "accuracy": 1300, "dodge": 660 },
+      { "floor": 30, "level": 120, "life": 85000,  "attack": 3600,  "defence": 7000,  "accuracy": 1600, "dodge": 820 }
+    ]
+  },
   "gatekeeper_every": 10,
   "party": {
     "min": 1,
@@ -49,7 +62,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 100
+          "amount": 40
         },
         {
           "kind": "gold",
@@ -58,8 +71,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 2
+          "kind": "gold",
+          "amount": 10000
         }
       ]
     },
@@ -76,7 +89,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 200
+          "amount": 80
         },
         {
           "kind": "gold",
@@ -85,8 +98,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 4
+          "kind": "gold",
+          "amount": 20000
         }
       ]
     },
@@ -103,7 +116,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 300
+          "amount": 120
         },
         {
           "kind": "gold",
@@ -112,8 +125,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 6
+          "kind": "gold",
+          "amount": 30000
         }
       ]
     },
@@ -130,7 +143,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 400
+          "amount": 160
         },
         {
           "kind": "gold",
@@ -139,8 +152,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 8
+          "kind": "gold",
+          "amount": 40000
         }
       ]
     },
@@ -157,7 +170,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 500
+          "amount": 200
         },
         {
           "kind": "gold",
@@ -170,14 +183,14 @@
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 1
         }
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 10
+          "kind": "gold",
+          "amount": 50000
         }
       ]
     },
@@ -194,7 +207,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 600
+          "amount": 240
         },
         {
           "kind": "gold",
@@ -203,8 +216,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 12
+          "kind": "gold",
+          "amount": 60000
         }
       ]
     },
@@ -221,7 +234,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 700
+          "amount": 280
         },
         {
           "kind": "gold",
@@ -230,8 +243,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 14
+          "kind": "gold",
+          "amount": 70000
         }
       ]
     },
@@ -248,7 +261,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 800
+          "amount": 320
         },
         {
           "kind": "gold",
@@ -257,8 +270,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 16
+          "kind": "gold",
+          "amount": 80000
         }
       ]
     },
@@ -275,7 +288,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 900
+          "amount": 360
         },
         {
           "kind": "gold",
@@ -284,8 +297,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 18
+          "kind": "gold",
+          "amount": 90000
         }
       ]
     },
@@ -296,17 +309,17 @@
       "adds": [
         {
           "monster": "血刀猪妖",
-          "count": 4
+          "count": 3
         },
         {
           "monster": "衡山匪王",
-          "count": 4
+          "count": 3
         }
       ],
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1000
+          "amount": 400
         },
         {
           "kind": "gold",
@@ -324,19 +337,19 @@
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 5
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 3
         }
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 20
+          "kind": "gold",
+          "amount": 100000
         },
         {
           "kind": "title",
@@ -357,7 +370,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1100
+          "amount": 440
         },
         {
           "kind": "gold",
@@ -366,8 +379,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 22
+          "kind": "gold",
+          "amount": 110000
         }
       ]
     },
@@ -384,7 +397,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1200
+          "amount": 480
         },
         {
           "kind": "gold",
@@ -393,8 +406,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 24
+          "kind": "gold",
+          "amount": 120000
         }
       ]
     },
@@ -411,7 +424,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1300
+          "amount": 520
         },
         {
           "kind": "gold",
@@ -420,8 +433,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 26
+          "kind": "gold",
+          "amount": 130000
         }
       ]
     },
@@ -438,7 +451,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1400
+          "amount": 560
         },
         {
           "kind": "gold",
@@ -447,8 +460,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 28
+          "kind": "gold",
+          "amount": 140000
         }
       ]
     },
@@ -465,7 +478,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1500
+          "amount": 600
         },
         {
           "kind": "gold",
@@ -478,14 +491,14 @@
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 1
         }
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 30
+          "kind": "gold",
+          "amount": 150000
         }
       ]
     },
@@ -502,7 +515,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1600
+          "amount": 640
         },
         {
           "kind": "gold",
@@ -511,8 +524,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 32
+          "kind": "gold",
+          "amount": 160000
         }
       ]
     },
@@ -529,7 +542,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1700
+          "amount": 680
         },
         {
           "kind": "gold",
@@ -538,8 +551,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 34
+          "kind": "gold",
+          "amount": 170000
         }
       ]
     },
@@ -556,7 +569,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1800
+          "amount": 720
         },
         {
           "kind": "gold",
@@ -565,8 +578,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 36
+          "kind": "gold",
+          "amount": 180000
         }
       ]
     },
@@ -583,7 +596,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 1900
+          "amount": 760
         },
         {
           "kind": "gold",
@@ -592,8 +605,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 38
+          "kind": "gold",
+          "amount": 190000
         }
       ]
     },
@@ -604,17 +617,17 @@
       "adds": [
         {
           "monster": "索命白无常",
-          "count": 4
+          "count": 3
         },
         {
           "monster": "腐尸将军",
-          "count": 4
+          "count": 3
         }
       ],
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2000
+          "amount": 800
         },
         {
           "kind": "gold",
@@ -632,19 +645,19 @@
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 10
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 3
         }
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 40
+          "kind": "gold",
+          "amount": 200000
         },
         {
           "kind": "title",
@@ -665,7 +678,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2100
+          "amount": 840
         },
         {
           "kind": "gold",
@@ -674,8 +687,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 42
+          "kind": "gold",
+          "amount": 210000
         }
       ]
     },
@@ -692,7 +705,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2200
+          "amount": 880
         },
         {
           "kind": "gold",
@@ -701,8 +714,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 44
+          "kind": "gold",
+          "amount": 220000
         }
       ]
     },
@@ -719,7 +732,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2300
+          "amount": 920
         },
         {
           "kind": "gold",
@@ -728,8 +741,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 46
+          "kind": "gold",
+          "amount": 230000
         }
       ]
     },
@@ -746,7 +759,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2400
+          "amount": 960
         },
         {
           "kind": "gold",
@@ -755,8 +768,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 48
+          "kind": "gold",
+          "amount": 240000
         }
       ]
     },
@@ -773,7 +786,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2500
+          "amount": 1000
         },
         {
           "kind": "gold",
@@ -786,14 +799,14 @@
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 1
         }
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 50
+          "kind": "gold",
+          "amount": 250000
         }
       ]
     },
@@ -810,7 +823,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2600
+          "amount": 1040
         },
         {
           "kind": "gold",
@@ -819,8 +832,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 52
+          "kind": "gold",
+          "amount": 260000
         }
       ]
     },
@@ -837,7 +850,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2700
+          "amount": 1080
         },
         {
           "kind": "gold",
@@ -846,8 +859,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 54
+          "kind": "gold",
+          "amount": 270000
         }
       ]
     },
@@ -864,7 +877,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2800
+          "amount": 1120
         },
         {
           "kind": "gold",
@@ -873,8 +886,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 56
+          "kind": "gold",
+          "amount": 280000
         }
       ]
     },
@@ -891,7 +904,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 2900
+          "amount": 1160
         },
         {
           "kind": "gold",
@@ -900,8 +913,8 @@
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 58
+          "kind": "gold",
+          "amount": 290000
         }
       ]
     },
@@ -922,7 +935,7 @@
       "first_clear": [
         {
           "kind": "numen",
-          "amount": 3000
+          "amount": 1200
         },
         {
           "kind": "gold",
@@ -940,19 +953,19 @@
         },
         {
           "kind": "item",
-          "name": "70级神器碎片",
+          "name": "强化保护",
           "count": 10
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 3
         }
       ],
       "all_time": [
         {
-          "kind": "yuanbao",
-          "amount": 60
+          "kind": "gold",
+          "amount": 300000
         },
         {
           "kind": "title",
@@ -993,7 +1006,7 @@
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 1
         }
       ]
@@ -1016,12 +1029,12 @@
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 2
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 2
         }
       ]
@@ -1044,12 +1057,12 @@
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 3
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 3
         }
       ]
@@ -1072,12 +1085,12 @@
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 5
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 4
         }
       ]
@@ -1100,12 +1113,12 @@
         },
         {
           "kind": "item",
-          "name": "神器碎片",
+          "name": "强化宝石",
           "count": 7
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 5
         }
       ]
@@ -1128,65 +1141,18 @@
         },
         {
           "kind": "item",
-          "name": "70级神器碎片",
+          "name": "强化保护",
           "count": 3
         },
         {
           "kind": "item",
-          "name": "洗练石",
+          "name": "强化幸运符",
           "count": 6
         }
       ]
     }
   ],
   "leaderboard": {
-    "size": 10,
-    "rewards": [
-      {
-        "rank_max": 1,
-        "title": "通天塔周冠军",
-        "rewards": [
-          {
-            "kind": "yuanbao",
-            "amount": 100
-          },
-          {
-            "kind": "item",
-            "name": "神器碎片",
-            "count": 10
-          }
-        ]
-      },
-      {
-        "rank_max": 3,
-        "title": "通天塔周三甲",
-        "rewards": [
-          {
-            "kind": "yuanbao",
-            "amount": 60
-          },
-          {
-            "kind": "item",
-            "name": "神器碎片",
-            "count": 6
-          }
-        ]
-      },
-      {
-        "rank_max": 10,
-        "title": "通天塔周十强",
-        "rewards": [
-          {
-            "kind": "yuanbao",
-            "amount": 30
-          },
-          {
-            "kind": "item",
-            "name": "神器碎片",
-            "count": 3
-          }
-        ]
-      }
-    ]
+    "size": 10
   }
 }

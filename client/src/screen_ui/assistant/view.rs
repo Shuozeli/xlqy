@@ -26,7 +26,10 @@ pub(super) fn draw_body(
     server: &assistant::AssistantServerStatus,
 ) {
     if data.selected_tab == AssistantTab::Statistics {
-        super::statistics::draw(ui, frame, &server.statistics_view());
+        let clearing = (server.statistics_change == xlqy_app::StatisticsChange::Clear)
+            .then_some(server.notes.statistics)
+            .flatten();
+        super::statistics::draw(ui, frame, &server.statistics_view(), clearing);
         return;
     }
     if data.selected_tab == AssistantTab::Items {
@@ -76,7 +79,9 @@ pub(super) fn draw_body(
         .id_salt("assistant.page.contents")
         .auto_shrink([false, false])
         .show(ui, |ui| {
-            if !server.config_editor.feedback.is_empty() {
+            // While it waits, the ring says so (`loading_ring`).
+            let waits = server.config_editor.saving || server.config_editor.syncing;
+            if !waits && !server.config_editor.feedback.is_empty() {
                 ui.label(&server.config_editor.feedback);
             }
             match data.selected_tab {

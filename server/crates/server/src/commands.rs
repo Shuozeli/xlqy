@@ -60,6 +60,7 @@ const SESSION_COMMANDS: &[(&str, Phases, Domain, Handler)] = &[
     ("SetLocale", WORLD, Domain::Connection, Handler::Locale),
     ("MapRequest", WORLD, Domain::Connection, Handler::Resource),
     ("PathRequest", WORLD, Domain::Connection, Handler::Resource),
+    ("Feedback", WORLD, Domain::Connection, Handler::Resource),
     ("PlayerLogRequest", WORLD, Domain::Map, Handler::PlayerLog),
 ];
 
@@ -102,6 +103,7 @@ const REALM_COMMANDS: &[&str] = &[
 /// items, NPCs, tasks, trade and stalls (both sides share a map and a
 /// screen), the assistant, and the player's own records.
 const MAP_COMMANDS: &[&str] = &[
+    "AssistantSnapshotRequest",
     "AssistantStatisticsRefresh",
     "AssistantStatisticsClear",
     "AssistantStatisticsImport",
@@ -110,6 +112,7 @@ const MAP_COMMANDS: &[&str] = &[
     "CombatObject",
     "WelfareRequest",
     "MailboxRequest",
+    "V3Action",
     "AfkRequest",
     "Jump",
     "EquipmentUpgrade",
@@ -166,7 +169,6 @@ const MAP_COMMANDS: &[&str] = &[
     "Duel",
     "SetPkMode",
     "Ascend",
-    "TrustManage",
 ];
 
 /// In-world commands about the connection itself.

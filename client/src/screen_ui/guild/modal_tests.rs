@@ -9,6 +9,7 @@ fn quantity_prompt(draft: &str) -> ui::ModalView {
         owner: ui::ModalOwner::Shop,
         prompt: "输入购买数量：".into(),
         draft: draft.into(),
+        money: false,
     }
 }
 
@@ -111,4 +112,38 @@ fn input_box_keeps_focus_after_a_click_outside_the_edit_box() {
 
     // Assert
     assert!(matches!(events.as_slice(), [ui::UiEvent::ModalDraftChanged(v)] if v == "3"));
+}
+
+#[test]
+fn only_a_prompt_for_money_reads_the_number_back() {
+    // Arrange
+    let readout = |money: bool| {
+        let mut modal = quantity_prompt("300000");
+        if let ui::ModalView::Input { money: asked, .. } = &mut modal {
+            *asked = money;
+        }
+        let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let input = egui::RawInput { screen_rect: Some(bounds), ..Default::default() };
+        let mut drawn = UiRenderTree::default();
+        let _ = egui::Context::default().run_ui(input, |ui| {
+            super::draw(
+                ui.ctx(),
+                SourcePlane::from_viewport(bounds),
+                None,
+                None,
+                Some(&modal),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut drawn,
+            );
+        });
+        drawn.nodes.iter().any(|node| node.id == "modal.price_readout")
+    };
+
+    // Act
+    let (amount, count) = (readout(true), readout(false));
+
+    // Assert
+    assert!(amount);
+    assert!(!count);
 }

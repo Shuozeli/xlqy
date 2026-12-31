@@ -227,7 +227,7 @@ test("scrubEvent strips IP, cookies, query, secrets and chat, keeps the anonymou
   };
 
   // Act
-  const clean = scrubEvent(event, { device: "d".repeat(32), character: "c0ffee00c0ffee00" });
+  const clean = scrubEvent(event, { device: "d".repeat(32) });
 
   // Assert
   const text = JSON.stringify(clean);
@@ -235,7 +235,7 @@ test("scrubEvent strips IP, cookies, query, secrets and chat, keeps the anonymou
     assert.ok(!text.includes(secret), `${secret} leaked: ${text}`);
   }
   assert.deepEqual(clean.user, { id: "d".repeat(32) });
-  assert.equal(clean.tags.character, "c0ffee00c0ffee00");
+  assert.equal(clean.tags, undefined);
   assert.deepEqual(clean.request, { url: "https://play.example.com/", headers: { "User-Agent": "UA/1" } });
   assert.equal(clean.extra.stage, "download");
   assert.deepEqual(clean.breadcrumbs, [{ message: "[map] ok" }]);

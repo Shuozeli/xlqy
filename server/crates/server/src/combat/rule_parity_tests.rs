@@ -40,7 +40,6 @@ fn monster(life: i32) -> NpcInstance {
         temporary_lifetime_secs: 0,
         ai_timer: 0,
         death_effect_cleanup_pending: false,
-        kill_settlement_pending: false,
         effects: Default::default(),
         target_player: String::new(),
         target_kind: NpcTargetKind::Player,

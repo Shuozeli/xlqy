@@ -26,13 +26,13 @@ fn baseline(name: &str, map: &str) -> WorldSnapshot {
     }
 }
 
-fn trust_outcome(kind: u8, result: u8) -> S2cKind {
+fn rejected_outcome(kind: u8, result: u8) -> S2cKind {
     S2cKind::ActionResult(crate::ActionOutcome {
         kind,
         result,
-        actor_id: "entity/player/托管者".into(),
-        target_id: "entity/player/托管者".into(),
-        ability: "离线托管".into(),
+        actor_id: "entity/player/行动者".into(),
+        target_id: "entity/player/行动者".into(),
+        ability: "拾取".into(),
         item_name: String::new(),
         quantity: 0,
         skill_id: String::new(),
@@ -42,26 +42,14 @@ fn trust_outcome(kind: u8, result: u8) -> S2cKind {
         direction: 0,
         target_life: 0,
         target_life_max: 0,
-        reason: "trust-manage-refused".into(),
+        reason: "refused".into(),
     })
-}
-
-#[test]
-fn rejected_trust_manage_result_is_a_logout_refusal() {
-    // Arrange
-    let frame = trust_outcome(ACTION_KIND_TRUST_MANAGE, 2);
-
-    // Act
-    let event = session_event(&frame);
-
-    // Assert
-    assert_eq!(event, Some(SessionEvent::LogoutRefused));
 }
 
 #[test]
 fn other_action_results_are_not_session_events() {
     // Arrange
-    let frame = trust_outcome(7, 2);
+    let frame = rejected_outcome(7, 2);
 
     // Act
     let event = session_event(&frame);

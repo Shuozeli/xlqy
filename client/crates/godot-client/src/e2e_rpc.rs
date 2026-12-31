@@ -50,6 +50,54 @@ pub fn take_pending_input_fills() -> Vec<(String, String)> {
     std::mem::take(&mut *PENDING_INPUT_FILLS.lock().unwrap())
 }
 
+/// Script errors since the last question: a suite with one has failed.
+static SCRIPT_ERRORS: Mutex<Vec<String>> = Mutex::new(Vec::new());
+const SCRIPT_ERRORS_KEPT: usize = 50;
+
+pub fn note_script_error(text: &str) {
+    let mut errors = SCRIPT_ERRORS.lock().unwrap();
+    if is_running() && errors.len() < SCRIPT_ERRORS_KEPT {
+        errors.push(text.to_owned());
+    }
+}
+
+/// An error a test asked for, made on the game's own thread.
+static PROVOKED: Mutex<Option<Provoked>> = Mutex::new(None);
+
+#[derive(serde::Deserialize)]
+struct Provoked {
+    kind: String,
+    #[serde(default)]
+    words: String,
+}
+
+/// What a test sends; each path reads its own entries.
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Request {
+    verb: Option<String>,
+    arg: Option<String>,
+    a: Option<i32>,
+    b: Option<i32>,
+    cmd: Option<String>,
+    hud_id: Option<String>,
+    value: Option<String>,
+}
+
+pub fn provoke_errors() {
+    if !is_running() {
+        return;
+    }
+    let wanted = PROVOKED.lock().unwrap().take();
+    let Some(wanted) = wanted else { return };
+    let words = wanted.words;
+    match wanted.kind.as_str() {
+        "error" => godot::global::godot_error!("{words}"),
+        "panic" => panic!("{words}"),
+        _ => {}
+    }
+}
+
 pub fn take_pending_hud_scrolls() -> Vec<String> {
     std::mem::take(&mut *PENDING_HUD_SCROLLS.lock().unwrap())
 }
@@ -215,6 +263,14 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
             (200, "{}".to_owned())
         }
         ("POST", "/frame_cost/stop") => (200, crate::frame_cost::stop().to_string()),
+        ("GET", "/script_errors") => {
+            (200, json!(std::mem::take(&mut *SCRIPT_ERRORS.lock().unwrap())).to_string())
+        }
+        // `mobile/test/e2e/35_error_reports.e2e.test.ts`.
+        ("POST", "/provoke") => {
+            *PROVOKED.lock().unwrap() = serde_json::from_slice(body).ok();
+            (200, "{}".to_owned())
+        }
         ("GET", "/pack_check") => {
             let store_opt = E2E_STORE.lock().unwrap().clone();
             if let Some(store) = store_opt {
@@ -239,29 +295,26 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
             (500, "{\"fullStatus\":404,\"rangeStatus\":404}".to_owned())
         }
         ("POST", "/act") => {
-            if let Ok(v) = serde_json::from_slice::<Value>(body) {
-                let verb = v["verb"].as_str().unwrap_or("").to_owned();
-                let arg = v["arg"].as_str().unwrap_or("").to_owned();
-                let a = v["a"].as_i64().unwrap_or(0) as i32;
-                let b = v["b"].as_i64().unwrap_or(0) as i32;
-                if !verb.is_empty() {
-                    crate::enqueue_mobile_cmd(verb, arg, a, b);
+            if let Ok(v) = serde_json::from_slice::<Request>(body) {
+                if let Some(verb) = v.verb.filter(|verb| !verb.is_empty()) {
+                    let arg = v.arg.unwrap_or_default();
+                    crate::enqueue_mobile_cmd(verb, arg, v.a.unwrap_or(0), v.b.unwrap_or(0));
                 }
             }
             (200, "{\"ok\":true}".to_owned())
         }
         ("POST", "/cmd") => {
-            if let Ok(v) = serde_json::from_slice::<Value>(body) {
-                if let Some(cmd) = v["cmd"].as_str() {
-                    crate::enqueue_console_cmd(cmd.to_owned());
+            if let Ok(v) = serde_json::from_slice::<Request>(body) {
+                if let Some(cmd) = v.cmd {
+                    crate::enqueue_console_cmd(cmd);
                 }
             }
             (200, "{\"ok\":true}".to_owned())
         }
         ("POST", "/fill_input") => {
-            if let Ok(v) = serde_json::from_slice::<Value>(body) {
-                let hud_id = v["hudId"].as_str().unwrap_or("").to_owned();
-                let value = v["value"].as_str().unwrap_or("").to_owned();
+            if let Ok(v) = serde_json::from_slice::<Request>(body) {
+                let hud_id = v.hud_id.unwrap_or_default();
+                let value = v.value.unwrap_or_default();
                 if !hud_id.is_empty() {
                     // Also dispatch immediate pregame/dialogue draft commands when applicable
                     // AND update the live Godot LineEdit text on the main thread!
@@ -280,9 +333,8 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
             (200, "{\"ok\":true}".to_owned())
         }
         ("POST", "/stored_login") => {
-            if let Ok(v) = serde_json::from_slice::<Value>(body) {
-                let val = v["value"].as_str();
-                crate::net::write_stored_login_raw(val);
+            if let Ok(v) = serde_json::from_slice::<Request>(body) {
+                crate::net::write_stored_login_raw(v.value.as_deref());
             }
             (200, "{\"ok\":true}".to_owned())
         }
@@ -291,9 +343,9 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
             (200, json!({ "handled": handled }).to_string())
         }
         ("POST", "/scroll_hud") => {
-            if let Ok(v) = serde_json::from_slice::<Value>(body) {
-                if let Some(hud_id) = v["hudId"].as_str().filter(|s| !s.is_empty()) {
-                    PENDING_HUD_SCROLLS.lock().unwrap().push(hud_id.to_owned());
+            if let Ok(v) = serde_json::from_slice::<Request>(body) {
+                if let Some(hud_id) = v.hud_id.filter(|id| !id.is_empty()) {
+                    PENDING_HUD_SCROLLS.lock().unwrap().push(hud_id);
                 }
             }
             (200, "{\"ok\":true}".to_owned())

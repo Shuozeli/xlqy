@@ -10,7 +10,7 @@
 //! Cost (tunable): 10 神器碎片 below level 70, 10 70级神器碎片 from level
 //! 70; [`GOLD_PER_LEVEL`] × level 金钱 and [`NUMEN_PER_LEVEL`] × level 元神.
 //! The checks keep the upgrade window's order: class, one craft item,
-//! fragments (one stack, like `FindCarryItem`), gold, numen.
+//! fragments (all stacks together), gold, numen.
 use rand::Rng;
 use xlqy3_shared::equipment_upgrade::{
     EquipmentUpgradeItem, EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReject,
@@ -22,6 +22,7 @@ use super::classes::{self, ALL_ROLL_BITS, ARTIFACT_CLASS, IMMORTAL_CLASS};
 use crate::equipment::EffectiveItemStats;
 use crate::equipment_lines::UpgradeContext;
 use crate::items::ItemDefinition;
+use crate::task_ir::carried;
 
 /// Reward ledger source of a forge (spend row).
 pub(crate) const SOURCE_FORGE: &str = "forge_artifact";
@@ -59,7 +60,6 @@ pub(crate) struct ForgePlan {
     pub(crate) name: String,
     pub(crate) fragment: &'static str,
     pub(crate) fragment_count: u16,
-    pub(crate) fragment_index: usize,
     pub(crate) gold: u64,
     pub(crate) numen: i32,
 }
@@ -70,7 +70,6 @@ struct Quote {
     item: Option<EquipmentUpgradeItem>,
     target: Option<EquipmentUpgradeItem>,
     fragment: &'static str,
-    fragment_index: Option<usize>,
     fragment_available: u16,
     gold: u64,
     numen: i32,
@@ -152,12 +151,10 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
         ));
         return quote;
     }
-    let (fragment_index, available) =
-        crate::equipment_lines::gem_stack(player, quote.fragment, FRAGMENT_COUNT, context.today);
-    quote.fragment_index = fragment_index;
-    quote.fragment_available = available;
+    let available = carried::held(player, quote.fragment, 1, context.today);
+    quote.fragment_available = u16::try_from(available).unwrap_or(u16::MAX);
     (quote.gold, quote.numen) = cost(definition);
-    quote.reject = if fragment_index.is_none() {
+    quote.reject = if quote.fragment_available < FRAGMENT_COUNT {
         Some(ForgeReject::new(
             EquipmentUpgradeReject::GemShort,
             xlqy3_shared::tr!("{}不足{FRAGMENT_COUNT}个", quote.fragment),
@@ -188,7 +185,6 @@ pub(crate) fn forge_plan(
         name: target.name,
         fragment: quote.fragment,
         fragment_count: FRAGMENT_COUNT,
-        fragment_index: quote.fragment_index.ok_or_else(missing)?,
         gold: quote.gold,
         numen: quote.numen,
     })
@@ -215,6 +211,12 @@ pub(crate) fn apply_forge<R: Rng + ?Sized>(
     plan: &ForgePlan,
     rng: &mut R,
 ) -> anyhow::Result<ItemSlot> {
+    if !crate::v3_rules::is_shard_direct_exchange_allowed() {
+        anyhow::bail!(
+            "{}",
+            xlqy3_shared::tr!("XLQY 3.0 已彻底移除神器碎片与锻造神器，顶级神器仅通过野外首领与副本掉落获取")
+        );
+    }
     let definition = context
         .items
         .definition_by_id(&plan.template_id)
@@ -223,18 +225,10 @@ pub(crate) fn apply_forge<R: Rng + ?Sized>(
         .as_ref()
         .ok_or_else(|| anyhow::anyhow!("forge craft item vanished"))?;
     let forged = forged_item(item, definition, classes::roll_appearance(ARTIFACT_CLASS, rng))?;
-    let fragment = player.inventory.bag[plan.fragment_index]
-        .as_mut()
-        .filter(|stack| stack.name == plan.fragment && stack.quantity >= plan.fragment_count)
-        .ok_or_else(|| anyhow::anyhow!("forge fragment stack vanished"))?;
-    fragment.quantity -= plan.fragment_count;
-    if fragment.quantity == 0 {
-        let source_instance_id = fragment.source_instance_id;
-        player.inventory.bag[plan.fragment_index] = None;
-        player
-            .inventory
-            .note_source_item_removed(source_instance_id);
-    }
+    anyhow::ensure!(
+        carried::take(player, plan.fragment, plan.fragment_count, context.today),
+        "forge fragments vanished"
+    );
     player.gold -= plan.gold;
     player.numen -= plan.numen;
     player.inventory.craft[plan.craft_index] = Some(forged.clone());

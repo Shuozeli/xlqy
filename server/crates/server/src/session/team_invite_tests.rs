@@ -63,7 +63,7 @@ fn texts(messages: &[S2cMsg]) -> Vec<String> {
     messages
         .iter()
         .filter_map(|message| match message {
-            S2cMsg::Chat { text, .. } => Some(text.clone()),
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => Some(text.clone()),
             _ => None,
         })
         .collect()
@@ -130,9 +130,8 @@ async fn team_leader_can_invite_a_teamless_player_while_in_a_team() {
             .lease()
             .await
             .pending_party_invites
-            .get("路人丙")
-            .map(String::as_str),
-        Some("队长甲")
+            .senders("路人丙"),
+        ["队长甲"]
     );
 }
 

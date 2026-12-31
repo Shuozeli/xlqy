@@ -32,6 +32,13 @@ impl Plugin for ImageCropPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<ImageCrops>().add_systems(
             PostUpdate,
+            // Also while nothing is drawn: the box is lost after the upload.
+            systems::take_block_boxes
+                .after(bevy::asset::AssetEventSystems)
+                .before(systems::crop_new_images),
+        );
+        app.add_systems(
+            PostUpdate,
             (systems::crop_new_images, systems::apply_crops)
                 .chain()
                 .in_set(CropSystems)

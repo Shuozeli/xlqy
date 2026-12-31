@@ -1,0 +1,19 @@
+{
+ "characters": [
+  {
+   "account": "quest-links-1", "name": "点名甲", "accept_prologue": true,
+   "quests": [{ "title": "序言", "step": 0, "link": "韩闯", "map": "杭州城", "expect": ["reached"] }]
+  },
+  {
+   "account": "quest-links-2", "name": "点名乙",
+   "quests": [
+    { "title": "仙霞接人", "step": 1, "link": "苦道人", "map": "仙霞岭", "expect": ["reached"] },
+    { "title": "魔海螳螂", "step": 1, "link": "韩闯", "map": "江陵府", "expect": ["ferry"] }
+   ]
+  },
+  {
+   "account": "quest-links-3", "name": "点名丙",
+   "quests": [{ "title": "魔海螳螂", "step": 1, "link": "韩闯", "map": "江陵府", "expect": ["reached"] }]
+  }
+ ]
+}

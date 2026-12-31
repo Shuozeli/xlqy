@@ -147,7 +147,7 @@ fn arrive(
             let here = (walker.pos.x, walker.pos.y);
             let there = (interaction_target.x, interaction_target.y);
             // The authoritative route ended here outside the strict box
-            // (its target cell is occupied or blocked): the source AI's
+            // (terrain blocks its target cell): the source AI's
             // next DoRun finds no closer cell and DoWithObject swings
             // from here, as for a refused route (InteractHere).
             if pending_action_in_range(&action, here, there)

@@ -64,8 +64,9 @@ pub(super) fn pet_combat_preview_position(
         {
             continue;
         }
-        let Some(path) = passability.find_source_path(map_id, x, y, target_x, target_y, false)
-        else {
+        let Some(path) = crate::game_thread::debug_scene(|| {
+            passability.find_source_path(map_id, x, y, target_x, target_y, false)
+        }) else {
             continue;
         };
         if path.waypoints.is_empty()
@@ -212,11 +213,17 @@ pub(super) fn engage_existing_showcase_pet_combat(
             && dy < crate::world::SOURCE_NPC_TARGET_LOSS_Y,
         "equipped pet is outside the source Run engagement band"
     );
-    let path = world
-        .data
-        .passability
-        .find_source_path(&player.map, expected_x, expected_y, pet.x, pet.y, false)
-        .ok_or_else(|| anyhow::anyhow!("showcase enemy cannot reach the equipped pet"))?;
+    let path = crate::game_thread::debug_scene(|| {
+        world.data.passability.find_source_path(
+            &player.map,
+            expected_x,
+            expected_y,
+            pet.x,
+            pet.y,
+            false,
+        )
+    })
+    .ok_or_else(|| anyhow::anyhow!("showcase enemy cannot reach the equipped pet"))?;
     anyhow::ensure!(
         !path.waypoints.is_empty()
             && path.effective_end.0.abs_diff(pet.x) <= crate::world::SOURCE_BASIC_ATTACK_APPROACH_X

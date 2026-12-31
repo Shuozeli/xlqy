@@ -62,7 +62,10 @@ const MAX_QUEUED_OUTCOMES: usize = 64;
 /// Platform route for one decoded action result.
 pub(crate) fn record_combat_outcome(outcome: &xlqy_wire::ActionOutcome) {
     if outcome.kind == SKILL && outcome.result == REJECTED {
-        CAST_PREDICTION.lock().unwrap().rejected = true;
+        let mut prediction = CAST_PREDICTION.lock().unwrap();
+        prediction.rejected = true;
+        // The refusal can come before the pose has even started.
+        prediction.requested = false;
     }
     if outcome.kind != BASIC_ATTACK {
         return;

@@ -38,15 +38,12 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         // GameServer GameMain.cpp:11515 / GameClient GameMain.cpp:3138.
         "invalid-lock-password" => crate::tr!("解锁密码有误"),
         "item-already-locked" => crate::tr!("装备已经加锁"),
-        // GameClient Combined.cpp:1079 / 1094, NPC repair and identify.
+        // GameClient Combined.cpp:1079 / 1094, NPC repair.
         "item-does-not-need-repair" => crate::tr!("您的物品无需修理"),
-        "item-already-identified" => crate::tr!("您的物品无需鉴定"),
-        // blade2 KmItem hint "物品未鉴定" (KmItem.cpp:565).
-        "unidentified" => crate::tr!("物品未鉴定"),
         "item-not-locked" => crate::tr!("装备没有加锁"),
         "carried-pet-required" => crate::tr!("请先携带宠物"),
         "invalid-pet-name" => crate::tr!("输入文字不合法"),
-        "bag-item-required" | "identify-requires-bag-item" => crate::tr!("请选择物品栏中的物品"),
+        "bag-item-required" => crate::tr!("请选择物品栏中的物品"),
         "sex-requirement" => crate::tr!("性别不符合要求，无法使用此物品"),
         "profession-requirement" => crate::tr!("职业不符合要求，无法使用此物品"),
         "level-requirement" => crate::tr!("等级不足，无法使用此物品"),
@@ -67,6 +64,7 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         "quick-items-only" => crate::tr!("快捷栏只能放入可使用的物品"),
         "item-not-batchable" => crate::tr!("这个物品不能批量使用，请一个一个使用"),
         "item-cooldown" => crate::tr!("该物品需要一定时间间隔才能再次使用"),
+        "death-immunity-already-active" => crate::tr!("免死丹效果仍在生效中，生效期间不可重复服用"),
         "item-not-usable" | "item-not-client-usable" => crate::tr!("此物品不能使用"),
         "item-requires-equip-action" => crate::tr!("此物品需要装备后使用"),
         "item-use-container-forbidden" => crate::tr!("此处的物品不能使用"),

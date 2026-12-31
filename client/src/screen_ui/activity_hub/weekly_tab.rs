@@ -37,7 +37,7 @@ pub(super) fn draw(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("本周活跃度  {} / 700", w.week_points),
         font_md.clone(),
-        LABEL,
+        super::theme::GOLD_TITLE,
     );
     ui.painter().text(
         frame.rect(ox + ow - 170.0, oy + 8.0, 156.0, 16.0).right_center(),
@@ -104,7 +104,7 @@ pub(super) fn draw(
         let desc = ch
             .map(|c| c.contents.as_str())
             .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| xlqy_core::tr!("元宝与强化洗练材料"));
+            .unwrap_or_else(|| xlqy_core::tr!("钱与强化材料"));
         ui.painter().text(
             frame.rect(cx + 10.0, cy + 29.0, cw - 20.0, 16.0).left_center(),
             Align2::LEFT_CENTER,
@@ -154,7 +154,7 @@ pub(super) fn draw(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("{} · 免费仙途战令 Lv.{}/{}", sname, w.season_level, s_max),
         font_md.clone(),
-        LABEL,
+        super::theme::GOLD_TITLE,
     );
     let claimable_lv = data.badges.claimable_season_levels;
     let claim_all_src = (ox + ow - 110.0, sea_y + 7.0, 96.0, 22.0);

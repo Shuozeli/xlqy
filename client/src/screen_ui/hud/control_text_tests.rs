@@ -111,3 +111,21 @@ fn expired_root_restores_the_base_status_text() {
     // Assert
     assert_eq!(text_of(&node).0, "正常");
 }
+
+#[test]
+fn the_label_says_slowed_or_sped_up() {
+    for (speed_change, expected) in [(-1, "减速 3秒"), (1, "加速 3秒")] {
+        // Arrange
+        let timers = xlqy_core::ControlTimers {
+            speed_seconds: 3,
+            speed_change,
+            ..Default::default()
+        };
+
+        // Act
+        let node = render_state(&clock(timers, 0.0));
+
+        // Assert
+        assert_eq!(text_of(&node), (expected.into(), "ui.text".into()));
+    }
+}

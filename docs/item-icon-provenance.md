@@ -30,13 +30,38 @@ The checked-in `tools/item-icon-source-lock.json` pins archive/config/catalogue
 hashes, every filename/FileId/content mapping digest, all overlay collisions,
 and the raw IMG and decoded RGBA pixel hashes for every resolved inventory
 visual. It records 2,460 archive entries, 2,205 unique overlay paths, 255
-collisions (244 content-changing), 1,145 resolved visuals, and 16 explicitly
+collisions (244 content-changing), 1,145 resolved visuals, and 9 explicitly
 missing visuals.
 
 `tools/rebuild_item_icon_mapping.py` decodes frame zero from BIG entry bytes,
 builds every PNG in a staging directory, and publishes the asset directory,
 manifest, and an explicitly refreshed source lock as one rollback-protected
 bundle. It never consumes a previously extracted directory.
+
+## Pictures found later
+
+The locked archives lack the pictures of nine item visuals. Two of them, the
+pets 从从 (`/item/宠物/123_2.img`) and 齐天大圣 (`/item/宠物/124_2.img`), are in
+`item6.big` of a newer original client. `tools/item-icon-later-originals.json`
+pins that archive, both IMG payloads and both PNGs; the item table of the same
+client gives the two pets the same picture numbers. All 1,145 locked pictures
+have the same pixels in that client.
+
+The two PNGs lie in `assets/items/` beside the others. They need no line in the
+asset registry: the client build adds every `items/<16 hex digits>.png` it finds.
+`build_support/item_picture_ids.txt` lists the numbers of all 1,147 pictures.
+The desktop and the phone build stop and name what is lacking when their art
+folder does not hold every one of them; a checkout without art builds as before.
+The seven others are in neither client. The test
+`every_item_has_its_original_picture` names them and fails when another picture
+goes missing.
+
+The archives of the newer client keep their names in GBK and use the engine's
+own `FileId` instead of FNV-1a: over the signed bytes of the name with ASCII
+lowercased, `i = (i + n * c) mod 0x8000000b * 0xffffffef` in 32 bits (`n` counts
+from 1), and at the end `i ^ 0x12345678`. Some of them (among them `item6.big`)
+also have another magic, an index offset raised by 100, a list offset raised by
+10, and sections with a 16-byte header.
 
 ## Independent verification
 

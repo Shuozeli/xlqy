@@ -21,14 +21,8 @@ fn decode_frames(bytes: &crate::session::Out) -> Vec<S2cMsg> {
 fn system_texts(frames: &[S2cMsg]) -> Vec<String> {
     frames
         .iter()
-        .filter_map(|frame| match frame {
-            S2cMsg::Chat { channel, text, .. }
-                if *channel == xlqy3_shared::chat_channel::SYSTEM =>
-            {
-                Some(text.clone())
-            }
-            _ => None,
-        })
+        .filter_map(xlqy3_shared::chat_channel::system_text_of)
+        .map(str::to_owned)
         .collect()
 }
 

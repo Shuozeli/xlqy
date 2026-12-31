@@ -3,9 +3,7 @@ use crate::world::{
     SOURCE_OWNED_FOLLOW_Y,
 };
 use std::collections::HashSet;
-use xlqy3_shared::models::{
-    EntityInteraction, EntityKind, EntityState, MotionPlanSource, PlayerState, S2cMsg,
-};
+use xlqy3_shared::models::{EntityInteraction, EntityKind, EntityState, PlayerState, S2cMsg};
 
 #[derive(Clone, Copy)]
 pub(crate) enum Order<'a> {
@@ -60,20 +58,13 @@ impl World {
                 Order::Attack(id) => npc.owned_target_id = id.into(),
                 Order::Move(x, y) => {
                     npc.owned_target_id.clear();
-                    let before = (npc.state, npc.direction);
+                    let before = npc.state;
                     let active_motion = map.npc_routes.get_mut(&npc.id);
-                    if let Some(route) = chase_npc_to_position(
-                        npc,
-                        map_id,
-                        x,
-                        y,
-                        &self.data.passability,
-                        0,
-                        0,
-                        active_motion,
-                    ) {
-                        routes.push((npc.id.clone(), route));
-                    } else if (npc.state, npc.direction) != before {
+                    if let Some(route) =
+                        chase_npc_to_position(npc, map_id, x, y, 0, 0, active_motion)
+                    {
+                        routes.push(route.ordered());
+                    } else if npc.state != before {
                         changed_views.push(npc_view(npc));
                     }
                 }
@@ -82,9 +73,11 @@ impl World {
         for view in changed_views {
             map.broadcast(S2cMsg::NpcChanged { npc: view });
         }
-        for (id, route) in routes {
-            map.install_npc_route_with_source(id, route, MotionPlanSource::Manual);
+        for wish in &routes {
+            map.order_waits_for_route(&wish.npc);
         }
+        map.want_routes(routes, &self.data.passability);
+        self.ask_npc_routes();
         Ok(count)
     }
 
@@ -151,16 +144,17 @@ impl World {
         selected
     }
 
-    /// `KmNpc::ProcessAI` TYPE_PET/TYPE_SMN (`KmNpc.cpp:1136-1146`, 帮主角打怪)
-    /// runs every 40 ms client frame: an owned pet or summon with no
-    /// `m_Object` takes `GpSpc->m_Object` on the frame after the click, and
-    /// later clicks only clear the owner's `m_Object` (`GameMain.cpp:667`),
-    /// never the companion's. The server's owned-AI pass runs once a second,
-    /// so a click followed by a retreat inside that second would never be
-    /// seen; the idle companions adopt the clicked object here instead. The
-    /// pass then keeps it until the source cancels: the target dies or leaves,
-    /// it is more than 400 x 300 from the owner, the companion is more than
-    /// 400 x 300 from the owner, the owner dies, or a Shift order replaces it.
+    /// `KmNpc::ProcessAI` TYPE_PET/TYPE_SMN (`KmNpc.cpp:1136-1146`, 帮主角打怪):
+    /// an owned pet or summon with no `m_Object` takes `GpSpc->m_Object` on
+    /// the frame after the click, and later clicks only clear the owner's
+    /// `m_Object` (`GameMain.cpp:667`), never the companion's. A click
+    /// followed by a retreat must not be missed, so the companions adopt the
+    /// clicked object here.
+    ///
+    /// Unlike the original, a click on a monster also calls a companion that
+    /// is fighting another one: it goes where its owner points, and the
+    /// monster it leaves stays after it (the owner, 2026-12-25). A click on
+    /// another player calls only the idle ones, as before.
     fn adopt_owner_combat_object(&mut self, player: &PlayerState, map_id: &str, target_id: &str) {
         let living_players: HashSet<String> = self
             .online
@@ -182,6 +176,9 @@ impl World {
                 .find(|npc| npc.id == target_id)
                 .map(|npc| (npc.x, npc.y))
         });
+        let is_monster = map
+            .find_npc(target_id)
+            .is_some_and(|npc| npc.entity_kind == EntityKind::Enemy);
         let within_owner_leash = |(x, y): (u16, u16)| {
             player.x.abs_diff(x) <= SOURCE_OWNED_FOLLOW_X
                 && player.y.abs_diff(y) <= SOURCE_OWNED_FOLLOW_Y
@@ -197,13 +194,13 @@ impl World {
             .chain(living_players)
             .collect();
         for npc in &mut map.npcs {
-            // Source `if (!m_Object)`: a companion already fighting keeps it.
+            // Source `if (!m_Object)`.
             let idle = !living.contains(&npc.owned_target_id);
             if npc.owner_name == player.name
                 && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
                 && npc.is_alive()
                 && npc.state != EntityState::Dead
-                && idle
+                && (idle || is_monster)
                 && within_owner_leash((npc.x, npc.y))
             {
                 npc.owned_target_id = target_id.to_owned();

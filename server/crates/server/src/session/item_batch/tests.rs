@@ -49,7 +49,7 @@ fn lines(frames: &[S2cMsg]) -> Vec<&str> {
     frames
         .iter()
         .filter_map(|frame| match frame {
-            S2cMsg::Chat { text, .. } => Some(text.as_str()),
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => Some(text.as_str()),
             _ => None,
         })
         .collect()
@@ -220,4 +220,60 @@ async fn food_adds_up_and_the_cooldown_still_separates_commands() {
     assert!(per_use > 0);
     assert_eq!(results(&second)[0].3, "item-cooldown");
     assert_eq!(left(&story), 15);
+}
+
+#[tokio::test]
+async fn the_largest_batch_is_a_short_turn() {
+    // The fastest of a few, since one can share its core with other tests or
+    // run on a slow core. The pill has a cooldown: each has its own story.
+    let limit = std::time::Duration::from_millis(150);
+    let mut took = std::time::Duration::MAX;
+    for _ in 0..10 {
+        took = took.min(largest_batch().await);
+        if took < limit {
+            break;
+        }
+    }
+
+    // About 27 ms alone.
+    assert!(took < limit, "{took:?}");
+}
+
+/// How long the largest batch takes.
+async fn largest_batch() -> std::time::Duration {
+    // Arrange: the game thread serves nobody else during a command.
+    // A full server, since every script sees who is online.
+    let mut story = story(&[("元神丹", 9_999)]).await;
+    {
+        let mut world = story.world.lease().await;
+        for index in 0..100 {
+            let mut other = story.player.clone();
+            other.name = format!("路人{index}");
+            world.online.insert(other.name.clone(), other);
+        }
+    }
+    let started = std::time::Instant::now();
+
+    // Act
+    let frames = use_many(&mut story, 9_999).await;
+
+    // Assert
+    let took = started.elapsed();
+    assert_eq!(results(&frames)[0].2, u32::from(MAX_USES));
+    took
+}
+
+#[tokio::test]
+async fn items_with_their_own_use_rule_are_refused_whole() {
+    for item in ["免死丹", "秘境卷轴"] {
+        // Arrange
+        let mut story = story(&[(item, 5)]).await;
+
+        // Act
+        let frames = use_many(&mut story, 5).await;
+
+        // Assert
+        assert_eq!(results(&frames)[0].0, ActionResultKind::Rejected, "{item}");
+        assert_eq!(left(&story), 5, "{item}");
+    }
 }

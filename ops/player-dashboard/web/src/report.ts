@@ -124,6 +124,15 @@ export interface StatusModel {
   lastError: string;
 }
 
+/** The 反馈 tab's number, and when to fetch the list again. */
+export interface FeedbackStatusModel {
+  version: number;
+  newCount: number;
+  readOkMs: number | null;
+  noFile: boolean;
+  lastError: string;
+}
+
 export interface ReportModel {
   generatedMs: number;
   version: number;
@@ -153,6 +162,7 @@ export interface ReportModel {
   sessions: SessionModel[];
   refusalDays: number[];
   refusals: RefusalModel[];
+  feedback: FeedbackStatusModel;
 }
 
 export interface NameCountModel {
@@ -178,7 +188,7 @@ export interface PlayerDetailModel {
   /** Newest first. */
   entries: LogEntryModel[];
   /** 0: no older entry matches. */
-  nextBeforeSeq: number;
+  nextBeforeMs: number;
   /** Newest first. */
   sessions: SessionModel[];
   play7dMs: number;
@@ -304,6 +314,7 @@ export function decodeReport(bytes: Uint8Array): ReportModel {
   }
   const r = Report.getRootAsReport(bb);
   const status = r.status();
+  const feedback = r.feedback();
   const characters = new Map<string, CharacterModel>();
   for (let i = 0; i < r.charactersLength(); i++) {
     const model = character(r.characters(i));
@@ -373,6 +384,13 @@ export function decodeReport(bytes: Uint8Array): ReportModel {
       const f = r.refusals(i)!;
       return { reason: text(f.reason()), counts: list(f.countsLength(), (j) => f.counts(j) ?? 0) };
     }),
+    feedback: {
+      version: feedback ? ms(feedback.version()) : 0,
+      newCount: feedback?.newCount() ?? 0,
+      readOkMs: feedback ? optional(feedback.readOkMs()) : null,
+      noFile: feedback?.noFile() ?? false,
+      lastError: text(feedback?.lastError() ?? null),
+    },
   };
 }
 
@@ -393,7 +411,7 @@ export function decodeDetail(bytes: Uint8Array): PlayerDetailModel {
     character: character(d.character()),
     online: online ? onlinePlayer(online) : null,
     entries: list(d.entriesLength(), (i) => logEntry(d.entries(i))),
-    nextBeforeSeq: ms(d.nextBeforeSeq()),
+    nextBeforeMs: ms(d.nextBeforeMs()),
     sessions: list(d.sessionsLength(), (i) => session(d.sessions(i))),
     play7dMs: ms(d.play7dMs()),
     windowDays: d.windowDays(),
@@ -406,7 +424,7 @@ export function decodeDetail(bytes: Uint8Array): PlayerDetailModel {
   };
 }
 
-async function fetchBytes(url: string, init: RequestInit): Promise<Uint8Array> {
+export async function fetchBytes(url: string, init: RequestInit): Promise<Uint8Array> {
   const response = await fetch(url, { cache: 'no-store', ...init });
   if (!response.ok) throw new Error(`服务器返回 ${response.status}`);
   return new Uint8Array(await response.arrayBuffer());

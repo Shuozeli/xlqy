@@ -23,6 +23,29 @@ const READY_POLL_MS = 20;
 // Unreferenced: a pending escalation timer never keeps the process alive.
 const wait = (ms) => new Promise((resolve) => setTimeout(() => resolve("timeout"), ms).unref());
 
+// Chromium's processes must run before the server starts (chromiumStarted).
+const CHROMIUM_START_TIMEOUT_MS = 5000;
+const CHROMIUM_START_POLL_MS = 10;
+
+/**
+ * Resolve once Chromium's graphics and page processes run (or never came).
+ *
+ * On Windows a child process gets every handle that is inheritable at that
+ * moment. A server started while Chromium starts one of its own processes
+ * keeps the other end of that process's pipe open, and Chromium then never
+ * learns that the process died: a crashed graphics process was not started
+ * again and the picture stayed frozen.
+ */
+async function chromiumStarted(metrics, platform, timeoutMs = CHROMIUM_START_TIMEOUT_MS) {
+  if (platform !== "win32") return;
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const types = new Set(metrics().map((entry) => entry.type));
+    if (types.has("GPU") && types.has("Tab")) return;
+    await new Promise((resolve) => setTimeout(resolve, CHROMIUM_START_POLL_MS));
+  }
+}
+
 class GameServer {
   /**
    * @param {object} options
@@ -119,4 +142,4 @@ function serverEcho(env, stdout = process.stdout) {
   return (line) => stdout.write(`${line}\n`);
 }
 
-module.exports = { GameServer, serverEcho, SHUTDOWN_TIMEOUT_MS, KILL_GRACE_MS };
+module.exports = { GameServer, chromiumStarted, serverEcho, SHUTDOWN_TIMEOUT_MS, KILL_GRACE_MS };

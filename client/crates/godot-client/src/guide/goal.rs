@@ -11,8 +11,8 @@ pub(super) const DECLINE: [&str; 17] = [
     "没兴趣", "以后", "不想", "不要", "不用", "拒绝", "路过",
 ];
 /// Answers only the player may give.
-pub(super) const PLAYER_ONLY: [&str; 12] = [
-    "仙币", "元宝", "银两", "元神", "花费", "支付", "购买", "放弃", "删除", "飞升", "重置", "帮派",
+pub(super) const PLAYER_ONLY: [&str; 13] = [
+    "钱", "仙币", "元宝", "银两", "元神", "花费", "支付", "购买", "放弃", "删除", "飞升", "重置", "帮派",
 ];
 
 /// The answer that goes on with the quest, when there is exactly one.
@@ -105,16 +105,12 @@ pub(super) fn next_goal(quest: &Quest, here: places::Here, visited: &[String]) -
     Goal::Player(xlqy_core::tr!("这一步要你自己来：{}，做完会自动继续", todo))
 }
 
-pub(super) fn vec2(place: &places::Place) -> Option<Vec2> {
-    place.point.map(|(x, y)| Vec2::new(x, y))
-}
-
 pub(super) fn hunt_trip(source: &places::Source, place: places::Place) -> Trip {
     let label = xlqy_core::tr!("前往{}找{}", xlqy_core::i18n::display_name(&place.map), source.name);
-    Trip::new(&place.map, vec2(&place), None, &label)
+    Trip::new(&place.map, place.point, None, &label)
 }
 
 pub(super) fn visit_trip(npc: &str, place: places::Place) -> Trip {
     let label = xlqy_core::tr!("前往{}见{}", xlqy_core::i18n::display_name(&place.map), npc);
-    Trip::new(&place.map, vec2(&place), Some(npc), &label)
+    Trip::new(&place.map, place.point, Some(npc), &label)
 }

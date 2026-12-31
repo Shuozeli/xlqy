@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 xlqy3-shared = { path = "../../crates/shared" }
-flatbuffers = "25.12.19"
+flatbuffers = "26.12.11"
 anyhow = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

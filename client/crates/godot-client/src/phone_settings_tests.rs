@@ -37,7 +37,7 @@ fn a_switch_without_effect_is_not_offered() {
     let model = ui::UiModel::default();
     // Act
     let rows = option_rows(&model);
-    // Assert: 26 options, 7 not on the phone; `idx` still names the option.
+    // Assert: 26 options, 6 not on the phone; `idx` still names the option.
     assert_eq!(rows.len(), SystemOption::ALL.len() - NOT_ON_PHONE.len());
     for row in &rows {
         let option = SystemOption::ALL[row["idx"].as_u64().unwrap() as usize];

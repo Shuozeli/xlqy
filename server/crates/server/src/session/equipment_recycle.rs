@@ -39,12 +39,7 @@ fn panel(
 }
 
 fn system_line(text: String) -> S2cMsg {
-    S2cMsg::Chat {
-        channel: xlqy3_shared::chat_channel::SYSTEM,
-        from: String::new(),
-        to: String::new(),
-        text,
-    }
+    xlqy3_shared::chat_channel::gain(text)
 }
 
 /// 自动回收 on the player's next action (`handle_msg_inner`): the bag update,

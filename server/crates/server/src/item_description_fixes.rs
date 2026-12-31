@@ -9,7 +9,10 @@
 //! 2026-11-22, `task_ir::ascension_exp_pills`) and 四次飞升丹 grants 100
 //! 强化宝石 (`Task/物品/四次飞升丹.txt`), not the 1 / 2 / 30 the texts claim;
 //! the 新手大礼包 no longer runs its source script and names the remake
-//! starter pack (`starter_pack`, 3 经验丹 and the maxed level-60 神器 mount).
+//! starter pack (`starter_pack`). 回城卷轴 and 随机传送卷轴 have no term here,
+//! but rules of their own (`travel_scrolls`). 玄精石, 银星石 and 金星石 say they are for
+//! alchemy, but nothing gives them and since 2026-12-28 no recipe takes them
+//! (`crafting::recipe_fixes`).
 //! Like the shop overlays, the correction is applied when the catalogue
 //! loads: each row pins the source text, so a changed catalogue fails startup
 //! instead of being overwritten blindly. Clients get the corrected text in the
@@ -20,7 +23,7 @@ use anyhow::{ensure, Context, Result};
 use crate::items::ItemDefinition;
 
 /// `(item, source description, corrected description)`.
-pub(crate) const FIXES: [(&str, &str, &str); 6] = [
+pub(crate) const FIXES: [(&str, &str, &str); 11] = [
     (
         xlqy3_shared::tr!("经验丹"),
         xlqy3_shared::tr!("右键使用后增加100万经验。"),
@@ -49,9 +52,36 @@ pub(crate) const FIXES: [(&str, &str, &str); 6] = [
     (
         xlqy3_shared::tr!("新手大礼包"),
         xlqy3_shared::tr!("右键点击使用，可开出丰厚的奖品。"),
-        xlqy3_shared::tr!("右键点击使用，获得全套50级仙器装备、本门派60级满阶神器坐骑、雪刃虎、一次飞升丹（依次可得二至四次飞升丹）、传送卷轴和3颗经验丹。"),
+        xlqy3_shared::tr!("右键点击使用，获得本门派50级装备一套、50级宝器坐骑、宠物仙灵兽、一次飞升丹（依次可得二至四次飞升丹）、永久的土地卷轴、秘境卷轴、回城卷轴和随机传送卷轴，以及3颗经验丹。"),
+    ),
+    (
+        xlqy3_shared::tr!("回城卷轴"),
+        xlqy3_shared::tr!("有效期内无限回城"),
+        xlqy3_shared::tr!("使用后立刻回城，不会用掉，永久有效。刚和玩家交过手、切磋和仇杀模式下不能用。"),
+    ),
+    (
+        xlqy3_shared::tr!("随机传送卷轴"),
+        xlqy3_shared::tr!("有效期内无限随机传送"),
+        xlqy3_shared::tr!("使用后立刻传送到本地图的随机地点，不会用掉，永久有效。秘境和副本里、刚和玩家交过手、切磋和仇杀模式下不能用。"),
+    ),
+    (
+        xlqy3_shared::tr!("玄精石"),
+        xlqy3_shared::tr!("炼制丹药的材料"),
+        UNUSED_STONE,
+    ),
+    (
+        xlqy3_shared::tr!("银星石"),
+        xlqy3_shared::tr!("炼制丹药的材料"),
+        UNUSED_STONE,
+    ),
+    (
+        xlqy3_shared::tr!("金星石"),
+        xlqy3_shared::tr!("炼制丹药材料"),
+        UNUSED_STONE,
     ),
 ];
+
+const UNUSED_STONE: &str = xlqy3_shared::tr!("以前的炼丹石料，现在的配方都不用它");
 
 /// Replace the pinned descriptions in the loaded source `items`.
 pub(crate) fn apply(items: &mut [ItemDefinition]) -> Result<()> {
@@ -122,7 +152,7 @@ mod tests {
     }
 
     #[test]
-    fn starter_pack_description_names_three_exp_pills_and_the_maxed_mount() {
+    fn starter_pack_description_names_what_the_pack_gives() {
         // Arrange
         let items = catalogue();
 
@@ -131,8 +161,36 @@ mod tests {
 
         // Assert
         assert!(description.contains("3颗经验丹"), "{description}");
-        assert!(description.contains("60级满阶神器坐骑"), "{description}");
+        for given in [
+            "50级装备一套",
+            "50级宝器坐骑",
+            crate::starter_pack::contents::PET,
+        ] {
+            assert!(description.contains(given), "{description}");
+        }
         assert_eq!(crate::starter_pack::contents::EXP_PILLS, 3);
+    }
+
+    #[test]
+    fn stones_no_recipe_takes_do_not_promise_a_use() {
+        // Arrange
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let items = catalogue();
+        let crafting = crate::crafting::CraftingCatalogue::load(&data, &items).expect("crafting");
+        let recipes = crafting.recipe_definitions();
+
+        for stone in ["玄精石", "银星石", "金星石"] {
+            // Act
+            let taken = recipes
+                .iter()
+                .flat_map(|recipe| &recipe.ingredients)
+                .any(|row| row.item_name == stone);
+
+            // Assert
+            assert!(!taken, "{stone} has a use again; drop its description fix");
+            let description = &items.definition(stone).expect("stone").description;
+            assert_eq!(description, UNUSED_STONE);
+        }
     }
 
     #[test]

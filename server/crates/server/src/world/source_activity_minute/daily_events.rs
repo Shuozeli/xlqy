@@ -449,6 +449,7 @@ impl World {
                 target_player: player.name.clone(),
                 map_id: player.map.clone(),
                 npc_name: String::new(),
+                npc_class: 0,
                 pet_exp_calls: Vec::new(),
                 exp: 0,
                 numen: 0,

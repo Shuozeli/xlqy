@@ -52,6 +52,7 @@ fn world_with_run() -> (World, PlayerState) {
             last_advanced_at_ms: 1_000,
             speed: 2,
             presentation_replan: None,
+            next_route: None,
         },
     );
     (world, player)

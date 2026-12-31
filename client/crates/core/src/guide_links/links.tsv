@@ -1,0 +1,41 @@
+# Which page and heading of the website's guide a topic opens.
+# id	page below https://xlqy.koevol.com/guide/	heading id (empty: the top of the page)
+# The titles are in topic.rs. site/build.py stops when a page or a heading is missing.
+newbie	newbie	
+quests	main-quests	
+skills	classes	如何学习与升级技能
+class_change	classes	转职
+life_skills	classes	生活技能
+grades	systems	品阶与词条
+enhance	systems	强化
+gems	systems	宝石镶嵌
+enchant	systems	24-小时附魔
+upgrade	systems	装备升级
+repair	systems	修理
+recycle	systems	装备回收
+bag	systems	背包与百宝囊
+alchemy	alchemy	配方
+materials	alchemy	材料在哪里
+refining	alchemy	提纯
+pets	systems	宠物
+mounts	systems	坐骑
+beast_altar	systems	天兽令与万兽仙坛
+assistant	systems	仙侣助手-挂机
+daily	daily	活动中心和每日日常面板
+activity	daily	活跃度
+daily_tasks	daily	每日任务
+purchase	daily	材料收购
+season	daily	周活跃-赛季和成就
+calendar	daily	限时活动-活动日历
+tower	daily	通天塔
+trials	daily	灵兽谷和御风台
+treasure	systems	打宝
+spirit_tide	systems	灵气潮汐
+bosses	systems	首领
+trading	systems	摆摊与交易
+shop	systems	藏珍阁
+mailbox	systems	邮箱
+gift_code	systems	礼包码
+guild	systems	帮派
+titles	systems	称号
+pk	systems	pk

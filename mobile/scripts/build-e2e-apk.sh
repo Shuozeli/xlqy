@@ -37,6 +37,9 @@ export XLQY_LAUNCHER_ROOT_KEYS="$logic_keys/root.key.pub"
 export XLQY_DEFAULT_BASE_URL="${XLQY_E2E_LOGIC_MIRROR:-http://127.0.0.1:17640/}"
 # No built-in backup mirror: the E2E build never fetches from a real host.
 export XLQY_DEFAULT_BACKUP_BASE_URL=""
+# Error reports go to the receiver of suite 35; without it to nobody.
+export XLQY_SENTRY_DSN="${XLQY_E2E_REPORTS_DSN:-http://e2e@127.0.0.1:17641/1}"
+export XLQY_SENTRY_ENVIRONMENT="dev"
 version=$(node -p "require('$game/desktop/electron/package.json').version" 2>/dev/null || echo "0.8.26")
 sha=$(git -C "$game" rev-parse --short HEAD 2>/dev/null || echo unknown)
 release_tag="xlqy@${version}+${sha}"
@@ -48,7 +51,7 @@ if [ ! -f "android/app/src/main/assets/xlqy-assets.idx" ] && [ ! -f "dist-web/as
   XLQY_SENTRY_DSN="" \
   XLQY_WEB_MIRROR_BASES="" \
   XLQY_WEB_FALLBACK_ENTRY="" \
-    sh "$game/tools/web_assets/build_web_client.sh" \
+    sh "$game/tools/web_assets/build_web_client.sh" --no-app-icon \
       --out "$PWD/dist-web" \
       --ws-url "$ws_url" \
       --server-http-base "https://appassets.androidplatform.net"

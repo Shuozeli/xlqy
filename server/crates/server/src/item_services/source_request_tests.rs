@@ -16,7 +16,7 @@ fn source_services_use_owned_items_and_exact_costs_without_a_city_or_shop() {
         .base_price
         .max(0) as u64;
     for map in ["杭州城", "试炼幻境"] {
-        for service in [ItemService::Repair, ItemService::Identify] {
+        {
             // Arrange
             let mut player = PlayerState {
                 map: map.into(),
@@ -25,20 +25,15 @@ fn source_services_use_owned_items_and_exact_costs_without_a_city_or_shop() {
             };
             let mut item = items.new_slot("金鳞刀", 1).unwrap();
             item.item_class = 0;
-            item.identified = false;
             item.wear_max = 100;
             item.wear = 50;
             player.inventory.bag[7] = Some(item);
-            let expected = if service == ItemService::Repair {
-                base / 2
-            } else {
-                base / 4
-            };
+            let expected = base / 2;
             // Act
             let result = apply(
                 &mut player,
                 &items,
-                service,
+                ItemService::Repair,
                 ItemContainer::Bag,
                 7,
                 false,
@@ -50,11 +45,7 @@ fn source_services_use_owned_items_and_exact_costs_without_a_city_or_shop() {
             assert_eq!(result.spent, expected);
             assert_eq!(player.gold, 1_000_000 - expected);
             let item = player.inventory.bag[7].as_ref().unwrap();
-            if service == ItemService::Repair {
-                assert_eq!(item.wear, 100);
-            } else {
-                assert!(item.identified);
-            }
+            assert_eq!(item.wear, 100);
         }
     }
 }
@@ -119,29 +110,19 @@ fn vending_player_can_still_repair_an_owned_item() {
 }
 
 #[test]
-fn single_identify_without_money_reports_insufficient_gold() {
-    // Arrange (CheckUpItem: 金钱不足, GameMain.cpp:13064)
+fn an_older_client_that_asks_to_identify_hears_that_there_is_no_need() {
+    // Arrange
     let items = items();
-    let mut player = PlayerState {
-        gold: 0,
-        ..Default::default()
-    };
-    let mut item = items.new_slot("金鳞刀", 1).unwrap();
-    item.identified = false;
-    player.inventory.bag[7] = Some(item);
+    let mut player = PlayerState { gold: 1_000, ..Default::default() };
+    player.inventory.bag[7] = Some(items.new_slot("金鳞刀", 1).unwrap());
 
-    // Act
-    let result = apply(
-        &mut player,
-        &items,
-        ItemService::Identify,
-        ItemContainer::Bag,
-        7,
-        false,
-        0,
-    );
+    for all_items in [false, true] {
+        // Act
+        let result =
+            apply(&mut player, &items, ItemService::Identify, ItemContainer::Bag, 7, all_items, 0);
 
-    // Assert
-    assert_eq!(result.err(), Some("insufficient-gold"));
-    assert!(!player.inventory.bag[7].as_ref().unwrap().identified);
+        // Assert
+        assert_eq!(result.err(), Some("item-already-identified"));
+        assert_eq!(player.gold, 1_000);
+    }
 }

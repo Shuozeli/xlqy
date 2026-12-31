@@ -175,7 +175,6 @@ pub fn can_pk(world: &crate::WorldSnapshot, target: &crate::Entity) -> bool {
 pub enum LogoutKind {
     Quit,
     ReturnToLogin,
-    OfflineTrust,
 }
 
 /// One step of the countdown.
@@ -264,8 +263,6 @@ pub struct PkUiState {
     pub switch_timer_ms: Option<u64>,
     /// Source `m_LogoutTimer`: an exit delayed by a PK mode outside town.
     pub logout_countdown: Option<LogoutCountdown>,
-    /// Source `m_ManageTime`; `None` until the first state update.
-    pub manage_time_seconds: Option<i32>,
 }
 
 impl PkUiState {
@@ -274,7 +271,6 @@ impl PkUiState {
         self.char_level = world.char.level;
         self.ascended = is_ascended(world.char.asc_class);
         self.map_pk_mode = world.map_pk_mode;
-        self.manage_time_seconds = world.char.manage_time_seconds;
     }
 }
 
@@ -282,7 +278,6 @@ fn logout_action(kind: LogoutKind) -> crate::ServerAction {
     match kind {
         LogoutKind::Quit => crate::ServerAction::Quit,
         LogoutKind::ReturnToLogin => crate::ServerAction::ReturnToLogin,
-        LogoutKind::OfflineTrust => crate::ServerAction::TrustManage,
     }
 }
 
@@ -303,7 +298,7 @@ pub(crate) fn cancel_on(model: &mut crate::UiModel, event: &crate::UiEvent) {
     }
 }
 
-/// Source `KmGame::BeginLogout` for 退出 / 离线托管: leave at once unless a PK
+/// Source `KmGame::BeginLogout` for 退出: leave at once unless a PK
 /// mode is on outside a town map, which starts the six-second countdown.
 pub(crate) fn begin_logout(
     model: &mut crate::UiModel,
@@ -311,12 +306,6 @@ pub(crate) fn begin_logout(
     out: &mut Vec<crate::ServerAction>,
 ) {
     let state = model.pk;
-    if kind == LogoutKind::OfflineTrust {
-        if let Some(text) = crate::offline_trust::offline_trust_refusal(state.char_level, state.manage_time_seconds) {
-            model.chat_notice = Some(text.into());
-            return;
-        }
-    }
     if !logout_needs_countdown(state.mode, state.map_pk_mode) {
         model.pk.logout_countdown = None;
         out.push(logout_action(kind));

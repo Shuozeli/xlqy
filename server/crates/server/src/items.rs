@@ -105,7 +105,6 @@ pub struct ItemEconomy {
     pub base_price: i32,
     pub general_shop_can_sell: bool,
     pub player_sale_identified_divisor: u8,
-    pub player_sale_unidentified_divisor: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -445,19 +444,16 @@ impl ItemCatalogue {
                 if item.kind <= SOURCE_EQUIPMENT_KIND_MAX {
                     item.appearance_flags = appearance_flags;
                 }
-                item.identified = item.kind == 10 || score == 0;
             }
             SourceNpcDropKind::Common => {
                 item.item_class = 0;
                 item.quality = 0;
                 item.appearance_flags = 0;
-                item.identified = true;
             }
             SourceNpcDropKind::Task => {
                 item.item_class = 0;
                 item.quality = 0;
                 item.appearance_flags = 0;
-                item.identified = item.kind == 10;
             }
         }
 
@@ -473,14 +469,6 @@ impl ItemCatalogue {
         } else {
             item.item_class * 5 + item.quality
         };
-        // `NpcDropItem` tests `m_Class + m_Quality == 0` only after
-        // `LoadItemData`, whose `InitItemData` has already zeroed the rolled
-        // class/quality of every kind >= ITEM_FOOD. A consumable, charm, or
-        // ordinary item therefore always lands identified, even when its
-        // quality roll succeeded.
-        if drop_kind == SourceNpcDropKind::Specific && source_score == 0 {
-            item.identified = true;
-        }
         item.wear_max = definition
             .stats
             .durability_max
@@ -510,7 +498,6 @@ impl ItemCatalogue {
         item.item_class = 0;
         item.quality = 0;
         item.appearance_flags = 0;
-        item.identified = item.kind == 10;
 
         let definition = self
             .definition(name)
@@ -556,7 +543,6 @@ impl ItemCatalogue {
             kind: definition.kind.source_id,
             wear: definition.stats.durability_max,
             wear_max: definition.stats.durability_max,
-            identified: true,
             expires_at_day: 0,
             item_class: definition.instance_defaults_in_source_file.class,
             quality: definition.instance_defaults_in_source_file.quality,
@@ -581,6 +567,14 @@ impl ItemCatalogue {
             pet_spring_expires_day: 0,
             pet_aptitude: 0,
             mount_tier: 0,
+            item_uid: 0,
+            expires_at_ms: 0,
+            innate_affixes: Vec::new(),
+            v3_enchant_id: String::new(),
+            v3_enchant_value: 0,
+            v3_enchant_label: String::new(),
+            v3_enchant_expires_ms: 0,
+            v3_enchant_remaining_secs: 0,
         })
     }
 
@@ -724,7 +718,6 @@ fn decode_definition(source: p::ItemDefinitionStorage<'_>) -> Result<ItemDefinit
             base_price: economy.base_price(),
             general_shop_can_sell: economy.general_shop_can_sell(),
             player_sale_identified_divisor: economy.player_sale_identified_divisor(),
-            player_sale_unidentified_divisor: economy.player_sale_unidentified_divisor(),
         },
         stats: ItemStats {
             attack: array6(stats.attack(), "item attack")?,
@@ -922,7 +915,6 @@ fn validate_definition(item: &ItemDefinition, index: usize) -> Result<()> {
         bail!("task item '{}' lacks source restrictions", item.name);
     }
     if item.economy.player_sale_identified_divisor != 2
-        || item.economy.player_sale_unidentified_divisor != 4
         || item.image_base.is_empty()
         || item.sound_file.is_empty()
         || item.sound_source.as_deref().unwrap_or_default().is_empty()
@@ -1161,7 +1153,6 @@ mod tests {
             (1 << 0) | (1 << 20) | (1 << 12) | (1 << 16)
         );
         assert_eq!(specific.wu_xing, WuXing::None);
-        assert!(!specific.identified);
         assert_eq!(
             (specific.wear, specific.wear_max),
             (
@@ -1174,17 +1165,12 @@ mod tests {
             .new_npc_drop_slot("暗龙冠", 4, SourceNpcDropKind::Common, &mut lowest_rolls)
             .expect("Common drop");
         assert_eq!((common.item_class, common.quality), (0, 0));
-        assert!(common.identified);
         assert_eq!(common.wear_max, base_wear);
 
         let task = catalogue
             .new_npc_drop_slot("木材", 4, SourceNpcDropKind::Task, &mut lowest_rolls)
             .expect("task drop");
         assert_eq!((task.item_class, task.quality), (0, 0));
-        assert!(
-            !task.identified,
-            "non-material task items retain zeroed m_CheckUp"
-        );
 
         let pet = catalogue
             .new_npc_drop_slot("蜗牛", 0, SourceNpcDropKind::Common, &mut lowest_rolls)
@@ -1208,11 +1194,10 @@ mod tests {
 
         // Assert
         assert_eq!((potion.kind, potion.item_class, potion.quality), (11, 0, 0));
-        assert!(potion.identified, "InitItemData zeroes class before the check");
     }
 
     #[test]
-    fn player_script_drop_uses_zeroed_instance_fields_and_material_identification() {
+    fn player_script_drop_uses_zeroed_instance_fields() {
         let catalogue = ItemCatalogue::load(&source_data()).expect("source items");
         let mut rolls = StepRng::new(0, 0);
         let equipment = catalogue
@@ -1220,13 +1205,7 @@ mod tests {
             .expect("player-script equipment drop");
         assert_eq!((equipment.item_class, equipment.quality), (0, 0));
         assert_eq!(equipment.appearance_flags, 0);
-        assert!(!equipment.identified);
         assert_eq!(equipment.wear, equipment.wear_max);
-
-        let material = catalogue
-            .new_player_script_drop_slot("骨片", &mut rolls)
-            .expect("player-script material drop");
-        assert!(material.identified);
 
         let pet = catalogue
             .new_player_script_drop_slot("蜗牛", &mut rolls)

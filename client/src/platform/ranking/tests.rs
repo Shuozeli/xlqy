@@ -31,13 +31,13 @@ fn callbacks_are_ordered_and_session_reset_discards_queued_old_reply() {
     ));
 
     // Arrange / Act: a failing port must release the owning category request.
-    send(RankingCategory::Wealth, |_| Err("offline"));
+    send(RankingCategory::Favor, |_| Err("offline"));
     let events = drain();
     // Assert
     assert!(matches!(
         events.as_slice(),
         [UiEvent::Ranking(RankingEvent::Failed(Some(
-            RankingCategory::Wealth
+            RankingCategory::Favor
         )))]
     ));
 

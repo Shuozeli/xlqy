@@ -69,7 +69,7 @@ pub(in crate::session) struct Story {
     pub(in crate::session) storage_url: String,
     pub(in crate::session) account: String,
     revision: i64,
-    world: SharedWorld,
+    pub(in crate::session) world: SharedWorld,
     pub(in crate::session) player: PlayerState,
     visibility: SessionVisibility,
     /// Every dialogue line shown so far, as `speaker: text`.
@@ -989,7 +989,8 @@ async fn baxian_lanjia_branch_yields_tieguaili_spirit_and_opens_next_three() {
     }
 }
 
-/// 【八仙】 completion: 启缘使者.txt:138-183 -> 启缘使者的奖励.txt:9-80.
+/// 【八仙】 completion: 启缘使者.txt:138-183 -> 启缘使者的奖励.txt:9-80, with
+/// the ring of `task_ir/eight_immortals.rs`.
 #[tokio::test]
 async fn baxian_eight_spirits_exchange_pays_source_reward_and_unlocks_miaoshan_gate() {
     // Arrange
@@ -998,6 +999,7 @@ async fn baxian_eight_spirits_exchange_pays_source_reward_and_unlocks_miaoshan_g
         "八仙完成",
         Seed {
             vars: &[("八仙元神", 1)],
+            logs: &crate::task_ir::eight_immortals::SPIRITS.map(|(_, log, found)| (log, found)),
             active: &[("【八仙】八仙元神", 0)],
             items: &spirits,
             ..Seed::default()
@@ -1031,7 +1033,7 @@ async fn baxian_eight_spirits_exchange_pays_source_reward_and_unlocks_miaoshan_g
         (2, 1)
     );
     let lines = story.talk("杭州城", "启缘使者", &["八仙任务"]).await;
-    assert!(said(&lines, "真是太谢谢你了"), "{lines:?}");
+    assert!(said(&lines, "每到星期一"), "{lines:?}");
 }
 
 /// 【错落江湖－仙】 closing pair: 荒原护法 (华大猛.txt:38-79, 荒原护法.txt) and
@@ -1257,5 +1259,12 @@ async fn an_accepted_quest_keeps_its_objective_once_the_command_ends() {
     }
 }
 
+mod item_costs;
+mod jiangling_quests;
+mod level_quest_rewards;
+mod quest_restarts;
 mod second_chapter_arcs;
+mod travel_scrolls;
+mod weekly_eight_immortals;
 mod english_session_tests;
+mod vows_tests;

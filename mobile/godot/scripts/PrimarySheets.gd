@@ -13,6 +13,7 @@ var bag_sel_from: String = "bag"
 var bag_sel_slot: int = -1
 ## The item being moved to another slot.
 var bag_pick := SlotPick.new()
+var box_scroll := BoxScroll.new()
 ## The bag slot whose 批量使用 row is open, and the number typed into it.
 var bag_batch_slot: int = -1
 var bag_batch_text: String = ""
@@ -32,6 +33,7 @@ func on_open_sheet(sheet_id: String) -> void:
 			bag_sel_from = "bag"
 			bag_sel_slot = -1
 			bag_pick.drop()
+			box_scroll.drop()
 
 ## A heading of the task tree; a tap folds what is under it.
 func _task_heading(node: Dictionary, fold_id: String, index: int, rerender: Callable) -> Button:
@@ -51,22 +53,19 @@ func _task_heading(node: Dictionary, fold_id: String, index: int, rerender: Call
 	)
 	return b
 
-## The people of this step who stand on the current map; a tap walks to one.
-static func _task_npc_links(links: Array, on_close: Callable) -> Control:
+## A button for each person of the step: the names in the text are links too,
+## but small ones.
+static func _task_npc_links(links: Array, go: Callable) -> Control:
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 8)
 	row.add_theme_constant_override("v_separation", 6)
 	for k in range(links.size()):
 		var link: Dictionary = links[k]
-		var cell := UIKit.arr(link, "cell")
 		var b := UIKit.btn(
-			"去找 %s（%d，%d）" % [UIKit.s(link, "name"), int(cell[0]), int(cell[1])],
+			"去找 %s%s" % [UIKit.s(link, "name"), UIKit.s(link, "place")],
 			"tasks.npc.%d" % k, "default", 13, 40.0
 		)
-		b.pressed.connect(func() -> void:
-			UIKit.act("auto_find_npc", UIKit.s(link, "name"), UIKit.i(link, "x"), UIKit.i(link, "y"))
-			on_close.call()
-		)
+		b.pressed.connect(func() -> void: go.call(k))
 		row.add_child(b)
 	return row
 
@@ -168,8 +167,13 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			if npc_s != "":
 				rv.add_child(UIKit.label("关联人物：%s" % npc_s, 12, UIKit.COL_JADE))
 			var links := UIKit.arr(aq, "links")
-			if not links.is_empty():
-				rv.add_child(_task_npc_links(links, on_close))
+			var link_quest := UIKit.s(aq, "id")
+			var go_link := func(k: int) -> void:
+				UIKit.act("guide_link", link_quest, k)
+				on_close.call()
+			var people := links.slice(0, UIKit.i(aq, "people"))
+			if not people.is_empty():
+				rv.add_child(_task_npc_links(people, go_link))
 
 			var desc_sc := ScrollContainer.new()
 			desc_sc.set_meta("scroll_key", "task %d" % tasks_sel_idx)
@@ -182,9 +186,13 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			var q_text := UIKit.s(aq, "text")
 			var q_desc := UIKit.s(aq, "desc")
 			if q_text != "":
-				dv.add_child(UIKit.wrap_label(q_text, 13, UIKit.COL_TEXT))
+				dv.add_child(UIKit.link_text(
+					UIKit.arr(aq, "textRuns"), 13, UIKit.COL_TEXT, "tasks.text", go_link
+				))
 			if q_desc != "" and q_desc != q_text:
-				dv.add_child(UIKit.wrap_label(q_desc, 12, UIKit.COL_MUTED, "tasks.desc"))
+				dv.add_child(UIKit.link_text(
+					UIKit.arr(aq, "descRuns"), 12, UIKit.COL_MUTED, "tasks.desc", go_link
+				))
 
 			for obj in UIKit.arr(aq, "objectives"):
 				dv.add_child(UIKit.label(
@@ -200,7 +208,7 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 				if UIKit.i(aq, "exp") > 0:
 					parts.append("经验 %d" % UIKit.i(aq, "exp"))
 				if UIKit.i(aq, "gold") > 0:
-					parts.append("仙币 %d" % UIKit.i(aq, "gold"))
+					parts.append("钱 %d" % UIKit.i(aq, "gold"))
 				for rw_v in UIKit.arr(aq, "items"):
 					parts.append("%s ×%d" % [str(rw_v[0]), int(rw_v[1])])
 				rw_txt = " · ".join(parts)
@@ -217,7 +225,7 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			var q_id := UIKit.s(aq, "id")
 			var q_rev := UIKit.i(aq, "revision", 0)
 			var q_done := UIKit.b(aq, "done")
-			ab_b.disabled = q_done
+			ab_b.disabled = q_done or not UIKit.b(aq, "canGiveUp")
 			ab_b.pressed.connect(func() -> void:
 				if is_act_q:
 					UIKit.act("activity_abandon", q_id, q_rev)
@@ -281,7 +289,17 @@ func build_tasks(host: Control, snap: Dictionary, on_close: Callable, rerender: 
 			qv.add_child(hb)
 
 ## 背包 and 属性 are one window with two tabs.
-const HERO_TABS := [{"id": "go.bag", "label": "背包"}, {"id": "go.character", "label": "属性"}]
+const HERO_TABS := [
+	{"id": "go.bag", "label": "背包"},
+	{"id": "go.vault", "label": "百宝囊"},
+	{"id": "go.character", "label": "属性"},
+]
+var vault := V3Page.new()
+
+## The bag of 3.0: what monsters drop goes there, without a limit.
+func build_vault(host: Control, snap: Dictionary, on_close: Callable, on_open_sheet: Callable) -> void:
+	var sh := vault.build(host, snap, "vault", on_close, on_open_sheet, HERO_TABS, "go.vault", _hero_tab(on_open_sheet))
+	vault.fill(sh["body"], sh["page"])
 
 static func _hero_tab(on_open_sheet: Callable) -> Callable:
 	return func(tid: String) -> void: on_open_sheet.call(tid.trim_prefix("go."))
@@ -635,7 +653,8 @@ func build_skills(host: Control, snap: Dictionary, on_close: Callable, rerender:
 		bot.add_child(upg_b)
 
 ## Icon on top, name under it, count or enhancement in the corner.
-static func _item_cell(icon: String, title: String, corner: String, hud_id: String, picked: bool) -> Button:
+static func _item_cell(item: Dictionary, title: String, corner: String, hud_id: String, picked: bool) -> Button:
+	var icon := UIKit.s(item, "icon")
 	var cell := UIKit.btn(title, hud_id, "active" if picked else "default", 10, 76.0)
 	cell.custom_minimum_size = Vector2(76, 76)
 	cell.clip_text = true
@@ -657,6 +676,7 @@ static func _item_cell(icon: String, title: String, corner: String, hud_id: Stri
 		ic.offset_top = 5
 		ic.offset_bottom = 45
 		cell.add_child(ic)
+	SlotLight.put(cell, UIKit.i(item, "light"))
 	if corner != "":
 		var mark := UIKit.label(corner, 10, UIKit.COL_GOLD)
 		mark.anchor_left = 1.0
@@ -738,6 +758,16 @@ func _pick_panel(into: VBoxContainer, rerender: Callable) -> void:
 			rerender.call()
 		)
 		into.add_child(off_b)
+	else:
+		# 坐骑商人, 月老 and others look into this box while they talk.
+		var from_slot := bag_pick.slot
+		var box_b := UIKit.btn("放进生活技能格", "bag.move_box", "gold", 15, 48.0)
+		box_b.pressed.connect(func() -> void:
+			UIKit.act("craft_add_bag", "", from_slot)
+			bag_pick.drop()
+			rerender.call()
+		)
+		into.add_child(box_b)
 	var cancel_b := UIKit.btn("不移动了", "bag.move_cancel", "default", 15, 48.0)
 	cancel_b.pressed.connect(func() -> void:
 		bag_pick.drop()
@@ -796,7 +826,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		var back_b := UIKit.btn("◀ 返回商店", "bag.back_to_shop", "jade", 14, 40.0)
 		back_b.pressed.connect(func() -> void: leave.call("shop"))
 		hr.add_child(back_b)
-	hr.add_child(UIKit.label("银两 %d   元宝 %d" % [UIKit.i(hero, "gold"), UIKit.i(hero, "itemGold")], 13, UIKit.COL_GOLD))
+	hr.add_child(UIKit.label("钱 %d" % UIKit.i(hero, "gold"), 13, UIKit.COL_GOLD))
 	var filtered: Array = []
 	for it_v in bag_items:
 		var it: Dictionary = it_v
@@ -852,7 +882,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		var is_sel := (bag_sel_from == "equip" and bag_sel_slot == sidx and has_it)
 		var enc := UIKit.i(it_d, "enchant", 0)
 		var eb := _item_cell(
-			UIKit.s(it_d, "icon"),
+			it_d,
 			UIKit.s(it_d, "name").substr(0, 4) if has_it else UIKit.s(eq, "label"),
 			"+%d" % enc if enc > 0 else "",
 			"bag.equip.%d" % sidx,
@@ -894,7 +924,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		var qty := UIKit.i(it, "qty", 1)
 		var enc := UIKit.i(it, "enchant", 0)
 		var ib := _item_cell(
-			UIKit.s(it, "icon"),
+			it,
 			UIKit.s(it, "name").substr(0, 4),
 			"+%d" % enc if enc > 0 else ("×%d" % qty if qty > 1 else ""),
 			"bag.slot.%d" % sl,
@@ -913,6 +943,9 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		bag_grid.add_child(ib)
 
 	mid_v.add_child(_quick_row(quick, rerender))
+	var box_row: Control = null if box_scroll.asks(bag_sel_slot) else BoxScroll.box_row(snap)
+	if box_row != null:
+		mid_v.add_child(box_row)
 
 	var util_r := HBoxContainer.new()
 	util_r.add_theme_constant_override("separation", 8)
@@ -922,7 +955,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 	util_r.add_child(count_lbl)
 	var rec_b := UIKit.btn("批量回收", "bag.recycle", "default", 14, 44.0)
 	rec_b.pressed.connect(func() -> void:
-		UIKit.act("recycle_open")
+		UIKit.act("v3_open", "recycle")
 		leave.call("craft")
 	)
 	util_r.add_child(rec_b)
@@ -949,6 +982,8 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 
 	if bag_pick.holding():
 		_pick_panel(rv, rerender)
+	elif box_scroll.asks(bag_sel_slot):
+		box_scroll.build(rv, snap, rerender)
 	elif active_item == null:
 		_hero_card(rv, snap)
 	else:
@@ -960,7 +995,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 		var enc := UIKit.i(it, "enchant", 0)
 		var it_head := HBoxContainer.new()
 		it_head.add_theme_constant_override("separation", 10)
-		it_head.add_child(UIKit.async_icon(UIKit.s(it, "icon"), disp_name, Vector2(44, 44)))
+		it_head.add_child(UIKit.async_icon(UIKit.s(it, "icon"), disp_name, Vector2(44, 44), UIKit.i(it, "light")))
 		var title_v := VBoxContainer.new()
 		title_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title_v.add_theme_constant_override("separation", 3)
@@ -1043,6 +1078,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 			ueq.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ueq.pressed.connect(func() -> void: UIKit.act("unequip", "", sl))
 			eq_act.add_child(ge)
+			eq_act.add_child(_show_key("equip:%d" % sl, 48.0, leave))
 			eq_act.add_child(ueq)
 			rv.add_child(eq_act)
 		else:
@@ -1061,10 +1097,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 				bnb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				bnb.pressed.connect(func() -> void: UIKit.act("bind_item", "", sl))
 				sec_r.add_child(bnb)
-			if sec_r.get_child_count() == 0:
-				var sec_sp := Control.new()
-				sec_sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				sec_r.add_child(sec_sp)
+			sec_r.add_child(_show_key("bag:%d" % sl, 38.0, leave))
 			var dsb := UIKit.btn("销毁", "bag.destroy_btn", "danger", 13, 38.0)
 			dsb.custom_minimum_size = Vector2(78, 38)
 			dsb.pressed.connect(func() -> void: UIKit.act("destroy_bag", "", sl))
@@ -1075,7 +1108,7 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 			var is_eq := UIKit.b(it, "equippable")
 			var is_us := UIKit.b(it, "usable")
 			var stack := UIKit.i(it, "qty", 1)
-			var can_batch := is_us and not is_eq and stack > 1
+			var can_batch := is_us and not is_eq and stack > 1 and not BoxScroll.is_scroll(it)
 			if can_batch and bag_batch_slot == sl:
 				var bt_r := HBoxContainer.new()
 				bt_r.add_theme_constant_override("separation", 6)
@@ -1112,7 +1145,13 @@ func build_bag(host: Control, snap: Dictionary, on_close: Callable, on_open_shee
 				if is_us:
 					var usb := UIKit.btn("✦ 使用物品", "bag.use_btn", "gold", 17, 50.0)
 					usb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-					usb.pressed.connect(func() -> void: UIKit.act("use_bag", "", sl))
+					usb.pressed.connect(func() -> void:
+						if BoxScroll.is_scroll(it):
+							box_scroll.ask(it)
+							rerender.call()
+						else:
+							UIKit.act("use_bag", "", sl)
+					)
 					pri_r.add_child(usb)
 				if can_batch:
 					var bub := UIKit.btn("批量使用", "bag.batch_btn", "jade", 15, 50.0)
@@ -1144,3 +1183,14 @@ func _task_timer(task_id: String, secs: int) -> Label:
 	timer.timeout.connect(tick)
 	lbl.add_child(timer)
 	return lbl
+
+## 展示: the thing's name goes into the chat line, and whoever reads the line
+## can look at the thing.
+static func _show_key(place: String, height: float, leave: Callable) -> Button:
+	var key := UIKit.btn("展示", "bag.show", "default", 13, height)
+	key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	key.pressed.connect(func() -> void:
+		UIKit.act("chat_show", place)
+		leave.call("chat")
+	)
+	return key

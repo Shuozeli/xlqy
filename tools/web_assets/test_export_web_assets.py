@@ -238,6 +238,27 @@ def test_large_units_split_into_parts() -> None:
     assert not singles
 
 
+def test_the_directions_of_an_enlarged_motion_share_a_pack() -> None:
+    # Arrange
+    sheets = [asset(f"hd/mounts/sheets/mount_a_{n}.webp", 100 * 1024) for n in range(8)]
+    items = sheets + [
+        asset("hd/player/mage-male/attack-1-clothes-002.webp", 100 * 1024),
+        asset("mounts/sheets/mount_a_0.png", 100 * 1024),
+        asset("bc/npcs/sheets/b_0.xbp", 600 * 1024),
+    ]
+
+    # Act
+    packs, singles = plan_packs(items)
+
+    # Assert
+    assert [len(pack.members) for pack in packs["hd/mounts/sheets"]] == [8]
+    assert sorted(item.relative for item in singles) == [
+        "bc/npcs/sheets/b_0.xbp",
+        "hd/player/mage-male/attack-1-clothes-002.webp",
+        "mounts/sheets/mount_a_0.png",
+    ]
+
+
 def test_lone_small_images_share_bounded_packs_and_larger_ones_stay_single() -> None:
     # Arrange
     icons = [asset(f"items/{n:04}.png", 40 * 1024) for n in range(8)]

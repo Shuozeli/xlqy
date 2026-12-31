@@ -14,7 +14,7 @@ async fn source_corpse_is_observed_as_skinnable_without_changing_its_interaction
         EntityInteraction::PassiveAttack | EntityInteraction::ActiveAttack
     ));
     // Act
-    let observed = assistant::observe_world(&fixture.player, &world);
+    let observed = assistant::observe_world(&fixture.player, &world, None);
     // Assert
     let target = observed
         .targets
@@ -37,7 +37,7 @@ async fn source_corpse_with_unlearned_or_underlevel_skill_is_not_a_skin_target()
         }
         let world = fixture.world.lease().await;
         // Act
-        let observed = assistant::observe_world(&fixture.player, &world);
+        let observed = assistant::observe_world(&fixture.player, &world, None);
         // Assert
         assert!(!observed
             .targets
@@ -101,7 +101,7 @@ async fn unlearned_or_underlevel_gathering_skills_do_not_select_source_nodes() {
 
         // Act / Assert: a missing learned entry is filtered before pursuit.
         let world = fixture.world.lease().await;
-        let observed = assistant::observe_world(&fixture.player, &world);
+        let observed = assistant::observe_world(&fixture.player, &world, None);
         assert!(!observed
             .targets
             .iter()
@@ -116,7 +116,7 @@ async fn unlearned_or_underlevel_gathering_skills_do_not_select_source_nodes() {
             ..Default::default()
         }].into();
         let world = fixture.world.lease().await;
-        let observed = assistant::observe_world(&fixture.player, &world);
+        let observed = assistant::observe_world(&fixture.player, &world, None);
         assert!(!observed
             .targets
             .iter()
@@ -139,7 +139,7 @@ async fn exact_required_gathering_skill_level_selects_the_source_node() {
         let world = fixture.world.lease().await;
 
         // Act
-        let observed = assistant::observe_world(&fixture.player, &world);
+        let observed = assistant::observe_world(&fixture.player, &world, None);
 
         // Assert
         assert!(observed
@@ -227,7 +227,7 @@ async fn living_unknown_wrong_kind_or_inconsistent_dead_state_is_not_skinnable()
             _ => npc.state = EntityState::Stand,
         }
         // Act
-        let observed = assistant::observe_world(&fixture.player, &world);
+        let observed = assistant::observe_world(&fixture.player, &world, None);
         // Assert
         assert!(
             !observed

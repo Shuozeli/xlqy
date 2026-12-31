@@ -142,3 +142,45 @@ fn megabytes_print_one_decimal() {
     // Assert
     assert_eq!(printed, ["0.0", "1.5", "37.0"]);
 }
+
+#[test]
+fn the_time_left_follows_the_speed_so_far() {
+    // Arrange: 4 of 24 MB in 10 seconds.
+    const MB: u64 = 1024 * 1024;
+    let mut progress = Progress::default();
+    progress.start(1_000, Some(4 * MB));
+    progress.start(1_000, Some(20 * MB));
+    progress.finish(9_000, Some(4 * MB), Some(4 * MB));
+
+    // Act
+    let view = progress.view(11_000).expect("loading");
+
+    // Assert
+    assert_eq!(view.seconds_left, Some(50));
+}
+
+#[test]
+fn no_time_is_told_before_the_speed_is_known_or_for_a_moment() {
+    // Arrange: nothing finished; just started; almost done.
+    let mut nothing_done = Progress::default();
+    nothing_done.start(0, Some(500));
+    let mut just_started = Progress::default();
+    just_started.start(0, Some(500));
+    just_started.start(0, Some(500));
+    just_started.finish(1_000, Some(500), Some(500));
+    let mut almost_done = Progress::default();
+    almost_done.start(0, Some(900));
+    almost_done.start(0, Some(100));
+    almost_done.finish(9_000, Some(900), Some(900));
+
+    // Act
+    let left = [
+        nothing_done.view(20_000),
+        just_started.view(2_000),
+        almost_done.view(9_500),
+    ]
+    .map(|view| view.expect("loading").seconds_left);
+
+    // Assert
+    assert_eq!(left, [None, None, None]);
+}

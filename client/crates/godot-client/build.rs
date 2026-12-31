@@ -4,8 +4,6 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
-#[path = "build_support/guide_places.rs"]
-mod guide_places;
 #[path = "../../src/platform/native/local_assets/build_aliases.rs"]
 mod build_aliases;
 #[path = "../../src/platform/native/local_assets/build_declaration.rs"]
@@ -283,7 +281,6 @@ fn main() {
     let repo_root = manifest_dir.join("../../..");
     let assets = repo_root.join("assets");
     let output = PathBuf::from(std::env::var("OUT_DIR").unwrap());
-    guide_places::write(&repo_root, &output);
 
     let asset_registry_path = assets.join("asset-registry.json");
     println!("cargo:rerun-if-env-changed=XLQY_FORCE_ASSET_STUBS");
@@ -328,6 +325,9 @@ fn main() {
     let registry_source = fs::read(&asset_registry_path).unwrap();
     let mut registry = build_declaration::decode_registry(&registry_source).unwrap();
     build_aliases::merge_skill_aliases(&assets, &skills, &mut registry).unwrap();
+    println!("cargo:rerun-if-changed={}", assets.join("items").display());
+    build_aliases::merge_item_pictures(&assets, &mut registry).unwrap();
+    build_aliases::require_item_pictures(&assets, &registry).unwrap();
 
     build_declaration::write_typed_entries(&output.join("package_asset_registry.rs"), &registry)
         .unwrap();

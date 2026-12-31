@@ -392,3 +392,19 @@ fn a_negative_arrival_time_formats_as_the_epoch() {
     // Assert
     assert_eq!(text, "01-01 08:00");
 }
+
+#[test]
+fn the_gift_code_button_opens_the_input_only_from_the_open_window() {
+    // Arrange
+    let mut shut = UiModel::default();
+    let mut open = open_model(sample());
+
+    // Act
+    let from_shut = reduce(&mut shut, event(MailboxEvent::GiftCode));
+    let from_open = reduce(&mut open, event(MailboxEvent::GiftCode));
+
+    // Assert
+    assert_eq!(from_shut, vec![]);
+    let page = crate::welfare::WelfareAction::OpenAmbassador("gift_code".into());
+    assert_eq!(from_open, vec![ServerAction::Welfare(page)]);
+}

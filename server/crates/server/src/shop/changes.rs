@@ -2,9 +2,8 @@
 //! `data/items/shop_changes.json` (docs/shop-changes.md).
 //!
 //! `data/items/shops.json` stays an exact copy of the original shop files.
-//! Goods added, removed, replaced or repriced, the rule that 元宝 goods are
-//! bound, and the goods that may never be sold are declared in this file and
-//! nowhere else in code. It is read once at startup and validated
+//! Goods added, removed, replaced or repriced, and the goods that may never
+//! be sold are declared in this file and nowhere else in code. It is read once at startup and validated
 //! fail-closed against the original shops and the item catalogue: an unknown
 //! field, an unknown item, or a change that no longer fits the original shops
 //! stops the server. Clients get the resulting shelves over FlatBuffers.
@@ -39,22 +38,12 @@ pub(super) struct ShopChanges {
     schema_version: u32,
     #[allow(dead_code)] // provenance for reviewers
     provenance: String,
-    cash_goods_are_bound: BoundRule,
     never_sell: Vec<NeverSell>,
     removed_pages: Vec<RemovedPage>,
     removed: Vec<Removed>,
     replaced: Vec<Replaced>,
     added: Vec<Added>,
     prices: Vec<Price>,
-}
-
-/// `true`: everything 藏珍阁 sells is delivered 认主. `false`: the original
-/// 认主 flag of each item in `ShopItem.txt` decides.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-struct BoundRule {
-    value: bool,
-    reason: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -148,8 +137,7 @@ impl ShopChanges {
             changes.format,
             changes.schema_version
         );
-        let reasons = std::iter::once(&changes.cash_goods_are_bound.reason)
-            .chain(changes.never_sell.iter().map(|group| &group.reason))
+        let reasons = (changes.never_sell.iter().map(|group| &group.reason))
             .chain(changes.removed_pages.iter().map(|page| &page.reason))
             .chain(changes.removed.iter().map(|group| &group.reason))
             .chain(changes.replaced.iter().map(|swap| &swap.reason))
@@ -162,10 +150,6 @@ impl ShopChanges {
             );
         }
         Ok(changes)
-    }
-
-    pub(super) fn cash_goods_are_bound(&self) -> bool {
-        self.cash_goods_are_bound.value
     }
 
     pub(super) fn removed_pages(&self) -> impl Iterator<Item = &str> {
@@ -502,10 +486,10 @@ impl ShopChanges {
     }
 
     #[cfg(test)]
-    pub(super) fn removed_goods(&self) -> Vec<&str> {
+    pub(super) fn removed_goods(&self) -> Vec<(&str, &str)> {
         self.removed
             .iter()
-            .flat_map(|group| group.items.iter().map(String::as_str))
+            .flat_map(|group| group.items.iter().map(|item| (group.shop.as_str(), item.as_str())))
             .collect()
     }
 }

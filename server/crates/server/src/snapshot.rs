@@ -269,6 +269,16 @@ fn build_snap_items<'a>(
                 .then(|| xlqy3_shared::equipment_refine::build_inlay_stacks(b, &it.inlay_stacks));
             let refine_lines = (!it.refine_lines.is_empty())
                 .then(|| xlqy3_shared::equipment_refine::build_refine_lines(b, &it.refine_lines));
+            let v3_innate_affixes = (!it.innate_affixes.is_empty()).then(|| {
+                let strs: Vec<_> = it
+                    .innate_affixes
+                    .iter()
+                    .map(|affix| b.create_string(&affix.line()))
+                    .collect();
+                b.create_vector(&strs)
+            });
+            let v3_enchant_label = (!it.v3_enchant_label.is_empty())
+                .then(|| b.create_string(&it.v3_enchant_label));
             offs.push(snap::SnapItem::create(
                 b,
                 &snap::SnapItemArgs {
@@ -281,7 +291,6 @@ fn build_snap_items<'a>(
                     wear_max: it.wear_max,
                     bound: it.bound,
                     quality: it.quality,
-                    identified: it.identified,
                     item_class: it.item_class,
                     wu_xing: snap::WuXing(it.wu_xing as u8),
                     appearance_flags: it.appearance_flags,
@@ -302,8 +311,11 @@ fn build_snap_items<'a>(
                     pet_spring_expires_day: it.pet_spring_expires_day,
                     pet_spring_heal: spring_heal,
                     pet_spring_interval_secs: spring_interval,
-                    // kinds ITEM_HAT..ITEM_PET (0..=9) are equipment
-                    equippable: (it.kind as i32) <= 9,
+                    v3_innate_affixes,
+                    v3_enchant_label,
+                    v3_enchant_remaining_secs: it.v3_enchant_remaining_secs,
+                    // Equipment, mounts and pets; gems come right after them.
+                    equippable: it.kind <= crate::items::SOURCE_EQUIPMENT_KIND_MAX,
                     equip_slot: it.kind as i32,
                     // kinds >= 11 are consumables (matches the JSON text_ui path)
                     // 符纸-kind (13) items are not usable (ITEM-02,
@@ -366,6 +378,7 @@ pub fn encode_world_snapshot(
     let cmap = b.create_string(xlqy3_shared::map_key::base_map_name(&player.map));
     let guild_name = b.create_string(&player.guild_name);
     let guild_title = b.create_string(&player.guild_title);
+    let active_title = b.create_string(&player.active_title);
     // A6c: player paper-doll sprite (composited by the /player/{variant} endpoint).
     let variant = {
         let p = match player.profession {
@@ -486,7 +499,7 @@ pub fn encode_world_snapshot(
             ice_def: player.ice_def,
             poison_atk: player.poison_atk,
             poison_def: player.poison_def,
-            gold: player.gold as i32,
+            gold: player.gold,
             fight_pts: player.fight_pts,
             live_pts: player.live_pts,
             // world-render placement
@@ -505,6 +518,9 @@ pub fn encode_world_snapshot(
             // 客户端在线/网页端在线 for the owning player's own indicator.
             online_client: snap::ClientKind(player.online_client as u8),
             asc_path: player.asc_path as u8,
+            active_title: Some(active_title),
+            active_title_tier: player.active_title_tier,
+            body_transformed: crate::equipment::is_body_transformed(player.cloth_appearance),
             ..Default::default()
         },
     );
@@ -646,6 +662,7 @@ pub fn encode_world_snapshot(
         let chr = b.create_string(&n.chr_file);
         let sale_ad = b.create_string(&n.sale_ad);
         let owner_name = b.create_string(&n.owner_name);
+        let ent_active_title = b.create_string(&n.active_title);
         ent_offs.push(snap::SnapEntity::create(
             &mut b,
             &snap::SnapEntityArgs {
@@ -672,6 +689,8 @@ pub fn encode_world_snapshot(
                 element: snap::WuXing(n.element as u8),
                 pk: n.pk,
                 hidden: n.hidden,
+                active_title: Some(ent_active_title),
+                active_title_tier: n.active_title_tier,
                 resource_delay_seconds: if n.entity_kind == EntityKind::TaskObject
                     && n.interaction == xlqy3_shared::models::EntityInteraction::Item
                 {
@@ -785,6 +804,7 @@ pub fn encode_world_snapshot(
             skills: Some(skills),
             quick_skill_ids: Some(quick_skill_ids),
             kind: snap::SnapshotKind::Initial,
+            pet_star_cap: data.crafting.pet_star_limit(),
             ..Default::default()
         },
     );
@@ -1339,12 +1359,14 @@ fn catalogue_display_names<'a>(
     npc_names.sort_unstable();
     let mut skill_names: Vec<&str> = skills.by_id.values().map(|t| t.name.as_str()).collect();
     skill_names.sort_unstable();
+    let rules = crate::v3_config::current();
     let names = items
         .definitions()
         .map(|d| d.name.as_str())
         .chain(npc_names)
         .chain(skill_names)
         .chain(query_names.iter().copied())
+        .chain(rules.names())
         .chain(xlqy3_shared::i18n::glossary_names(locale, "task").map(shorten))
         // Map names: client messages and route labels (`没有通往{}的路线`).
         .chain(xlqy3_shared::i18n::glossary_names(locale, "map").map(shorten));

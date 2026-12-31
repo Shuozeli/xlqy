@@ -253,7 +253,7 @@ fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
             START_MS,
         )
         .unwrap();
-    let observation = assistant::observe_world(&player, &world);
+    let observation = assistant::observe_world(&player, &world, None);
     let first = runtime.tick(
         START_MS,
         &observation.player,
@@ -289,6 +289,7 @@ fn fixture(destination_x: u16) -> (PlayerState, SharedWorld) {
             last_advanced_at_ms: START_MS,
             speed: 5,
             presentation_replan: None,
+            next_route: None,
         },
     );
     world
@@ -402,9 +403,9 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
     // Act: run the actual session tick, not just the visibility helper.
     let messages = step_with_visibility(&mut player, &world, &mut 0, &mut visibility).await;
 
-    // Assert: the complete projection arrives on the crossing tick, the
-    // assistant's observation sees the introduced NPC, and local item removal
-    // survives this ordinary near-list replacement.
+    // Assert: the complete projection arrives on the crossing tick, local item
+    // removal survives this ordinary near-list replacement, and the assistant
+    // sees the introduced NPC once it is in its sight.
     assert_eq!((player.x, player.y), (222, 100));
     assert!(
         messages.iter().any(|message| matches!(
@@ -418,11 +419,13 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
     assert!(visibility.source_npc_visible(&player.map, &target_id));
     assert!(visibility.source_floor_items(&player.map).is_empty());
     let w = world.lease().await;
-    let observation = super::assistant_pickup::observe(&player, &w, &visibility);
-    assert!(observation
-        .targets
-        .iter()
-        .any(|target| target.entity_id == target_id));
+    let seen = [222, 628, 629].map(|x| {
+        player.x = x;
+        let observation = super::assistant_pickup::observe(&player, &w, &visibility);
+        let mut targets = observation.targets.iter();
+        targets.any(|target| target.entity_id == target_id)
+    });
+    assert_eq!(seen, [false, false, true]);
 }
 
 #[tokio::test]
@@ -701,7 +704,6 @@ async fn rejected_waypoint_rolls_back_and_retires_only_the_owned_route() {
             crate::movement::RunStart::Started
         );
         player.move_checkpoints = 5;
-        player.move_pacing.window_distance = 439;
         player.x = 120;
         w.online.insert(player.name.clone(), player.clone());
     }

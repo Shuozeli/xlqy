@@ -53,12 +53,12 @@ const GUARDED: &[(&str, &[&str])] = &[
     ("src/screen_ui/inventory/hint.rs", &[]),
     ("src/screen_ui/skills/hint.rs", &[]),
     // 每日日常 panel (2026-12-11). The 循环任务 NPC names are compared with
-    // the map's NPC table, never shown.
+    // the map's NPC table and 已完成 with the quest's state, never shown.
     ("crates/core/src/daily_panel/calendar.rs", &[]),
     ("crates/core/src/daily_panel/capture.rs", &[]),
     ("crates/core/src/daily_panel/explain.rs", &[]),
     ("crates/core/src/daily_panel/mod.rs", &[]),
-    ("crates/core/src/daily_panel/cards.rs", &["钟步庭", "钟步修"]),
+    ("crates/core/src/daily_panel/cards.rs", &["钟步庭", "钟步修", "已完成"]),
     ("crates/core/src/daily_panel/projection.rs", &[]),
     ("crates/core/src/daily_panel/reducer.rs", &[]),
     ("src/screen_ui/daily_panel/calendar.rs", &[]),

@@ -251,9 +251,10 @@ fn save_with_seven_star_tiger(version: u32) -> String {
     let mut value: serde_json::Value =
         serde_json::from_str(&encode_player(&player).unwrap()).unwrap();
     value["version"] = version.into();
-    if (10..14).contains(&version) {
+    if version < 14 {
+        // Saves carried the 日志 themselves before version 14.
         value["player"]["event_log"] =
-            serde_json::to_value(&xlqy3_shared::player_log::PlayerEventLog::default()).unwrap();
+            serde_json::to_value(xlqy3_shared::player_log::PlayerEventLog::default()).unwrap();
     }
     value.to_string()
 }

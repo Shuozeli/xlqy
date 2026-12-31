@@ -51,7 +51,10 @@ async fn the_main_shortcut_opens_the_full_menu_far_from_the_npc() {
     let ids: Vec<_> = choices.iter().map(|choice| choice.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["daily", "afk", "weekly", "welfare", "goals", "tower", "calendar", "leave"]
+        [
+            "daily", "afk", "weekly", "welfare", "goals", "tower", "gift_code", "calendar",
+            "leave",
+        ]
     );
     assert!(statuses(&frames).is_empty());
 }

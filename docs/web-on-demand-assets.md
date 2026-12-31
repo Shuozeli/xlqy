@@ -158,15 +158,23 @@ XLQY.app/Contents/MacOS/XLQY --online --asset-origin=http://dev.example.com:9462
 - **启动进度条**（页面，`client/web/loading.js`，由 trunk 内联进 `client/index.html` 的 `#xlqy-loading`）：
   黑底、金色标题与细进度条，字号 `clamp(14px, 2.4vmin, 18px)`，手机与桌面都可读；不拦截输入（只有“重试”按钮可点）。
   阶段：**下载游戏**（部署页由 `web_deploy_tree.py` 生成的 `xlqyWasm` 交给 `xlqyLoading.wasm(parts, total)`：
-  各 WASM 分片以流方式读取，按实际收到的字节对页面写入的总长显示 “12.3 / 37.0 MB”，拼接后核对总长）→
+  各 WASM 分片以流方式读取，按实际收到的字节显示，拼接后核对总长；服务器压缩后传输，所以页面另写 `xlqy-wasm-packed`（各分片 gzip 后的总长，与 brotli 相差约 5%），
+  显示的是路上真正要下的量 “约 3.1 / 16.5 MB”，以及速度和剩余时间；不到 1 MB/s 时写 KB/s）→
   **加载资源索引**（客户端 `stream::warm_up` 启动时即加载内容索引）→ **启动中** → 客户端画出第一帧且资源流就绪后调用
   `xlqyLoading.done()`，淡出并移除（`platform/web/package_source/startup.rs`）。进度只增不减（下载占 0–85%）。
+  手机（`(pointer: coarse)` 且屏幕短边不到 600 CSS 像素；不含平板、触屏笔记本和 Electron）在下载任何大文件之前先看到
+  “手机请下载安装版”（`client/web/phone_gate.js`）：说明安装包约 1.3 GB、在 QQ 群文件里，链接到官网下载页；
+  点“仍要用网页版”才开始下载，记在 `localStorage` 的 `xlqy.phone-web`。苹果手机看到的是“苹果手机还没有安装版”，链接到电脑版下载页，不提安卓安装包。
   语言规则与客户端相同：`?locale=` → 记住的 `xlqy.locale` → 浏览器语言（`zh*` 中文，否则英文）→ 默认中文。
   分片下载失败、长度不符或启动崩溃（winit 故意抛出的 control-flow 异常除外）显示“加载失败，请检查网络后重试”和“重试”（刷新页面）。
+  浏览器太旧时显示“这个浏览器太旧……请用新版的 Edge 或 Chrome，或者下载电脑版”，不再叫玩家检查网络，也不给备用线路：
+  没有 WebAssembly 引用类型（Chromium 低于 96）的，下载之前就说；读不懂页面脚本（顶层 `await`，Chromium 低于 89）的，出现语法错误时说；
+  连 `loading.js` 都读不懂的，由 `client/index.html` 里紧跟着的一小段旧写法脚本说。
   未经 `finish` 的 trunk 页面（开发用）由 wasm-bindgen 自己取 WASM，只显示阶段、不显示字节。
   `verify` 拒绝没有该进度条的部署页。
 - **游戏内进度条**（egui，`screen_ui/asset_progress`）：屏幕上沿居中一条 220×17（源坐标）的半透明条：
-  “资源加载中 3/12 个 · 1.5/4.0 MB” + 2 px 金色进度。数据来自资源流的网络请求（单文件、分片、包；内存/IndexedDB 命中不算），
+  “正在下载游戏资源 · 还需约 40 秒”“3/12 个文件 · 1.5/4.0 MB” + 2 px 金色进度；剩余时间按本批的平均速度算，
+  前 3 秒和不到 5 秒时不写。数据来自资源流的网络请求（单文件、分片、包；内存/IndexedDB 命中不算），
   记账在 `package_assets/stream/progress.rs`：空闲 600 ms 后的第一个请求开始新批次，期间开始的请求都算进同一批；
   已知大小（打包源的单文件 / 分片 / 包）按字节算进度，否则按请求数；批次结束后停留 600 ms 再隐藏。
   只用图层画笔绘制、不登记交互区域，从不拦截输入。渲染报告 `asset_stream.progress`（`visible`、`batches`、`last_batch`）供 E2E 断言。
@@ -174,6 +182,7 @@ XLQY.app/Contents/MacOS/XLQY --online --asset-origin=http://dev.example.com:9462
   内置资源模式传 `asset-progress=off`（全部是本地文件，不显示）。原生客户端没有进度条。
 - 新字符串的英文为锁定条目（`data/i18n/en/ui.client.json`，status `locked`）；页面文字在 `loading.js` 里自带中英两份。
 - 测试：`stream/progress_tests.rs`（字节/请求记账、批次重置、空闲隐藏）、`screen_ui/asset_progress/tests.rs`（文字与语言）、
+  `node --test client/web/phone_gate.test.mjs`（哪些设备看到手机提示、记住选择）、
   `node --test client/web/loading.test.mjs`（语言、字节进度、阶段、失败重试、历史）、`tools/web_assets/test_web_deploy_tree.py`；
   按需 E2E（`on-demand-assets-pwright.py --assert`）另断言启动条显示递增字节并在首帧后移除，换图时游戏内进度条出现、空闲后隐藏。
 
@@ -212,7 +221,9 @@ XLQY.app/Contents/MacOS/XLQY --online --asset-origin=http://dev.example.com:9462
   页面 `xlqy-fallback-entry` 指向备用入口页（镜像上的同一页面）时，失败界面还显示“切换备用线路”链接（在备用页上不显示）。
 - **镜像**：`tools/web_assets/sync_web_mirror.sh`（由 `deploy_web_client.sh` 在上传 Pages 之前调用）把同一棵树发布到镜像主机：
   硬链接的发布目录 + WASM/JS 的 gzip 旁文件（Caddy `precompressed gzip`，镜像不做实时压缩）、原子切换 `current`、保留最近 3 个发布，
-  最后经 HTTPS 校验页面与分片逐字节一致、CORS 头存在、Range 返回 206。镜像只在 CDN 失败后被使用，带宽开销只来自这部分玩家。
+  最后经 HTTPS 校验页面与分片逐字节一致、CORS 头存在、Range 返回 206。
+  镜像主机可能就是游戏服务器，所以默认最多 150 KB/s（`--rate`），只传内容变了的文件（每次发布的内容清单记在部署机的 `mirror-lists/`），
+  要传的超过 300 MB 就一个字节都不传、先停下（`--most-mb`）。`--upload-only` 只上传、不切换；镜像还没有清单时用 `--record` 补一份。镜像只在 CDN 失败后被使用，带宽开销只来自这部分玩家。
   Caddy 配置见 `server/deploy/online/Caddyfile`（`/web/` 路由；备用入口页的 Origin 被改写为 CDN 页面的 Origin，使游戏服务器的白名单不必改动）。
   Pages 的 `_headers` 也允许跨源读取（`Access-Control-Allow-Origin: *`），镜像页面可以反过来回退到 CDN。
 - **配置**：`XLQY_WEB_MIRROR_BASES`、`XLQY_WEB_FALLBACK_ENTRY`（写进页面）、`XLQY_WEB_MIRRORS`（每台镜像一项 `<ssh 主机>=<网址>`，发版时逐台更新）、`XLQY_WEB_MIRROR_ROOT`（发布位置），
@@ -242,6 +253,54 @@ XLQY.app/Contents/MacOS/XLQY --online --asset-origin=http://dev.example.com:9462
 - 渲染报告 `asset_stream` 新增 `imported_files`、`imported_bytes`、`imported_stale`（与当前版本不符而改走网络的次数）。
 - 测试：`node --test client/web/asset_pack.test.mjs`、`tools/web_assets/test_resource_pack.py`、
   浏览器 E2E `client/test/asset-pack-cdp.mjs`（真实 Chromium 里选文件导入、刷新后从本地读、改坏的包不影响画面）。
+
+### 3.9 高清图片（2026-12-22）
+
+「系统设置 → 界面图片」的高清一套放在 `assets/hd/`，路径与原图相同，格式是 WebP（`hd/ui/x.webp` 对应 `ui/x.png`）。
+原图保持 PNG。高清图的 PNG 母版不进资源包。高清一套只用新画的图：有新图的地方都不回退到原图。
+
+0. 颜色：放大模型把半透明的图当成黑底处理，特效、火焰、水面、光效会偏暗。`tools/restore_colours.py` 按原图把整体颜色校回来，新画的细节和轮廓不变；同一段动画的各帧一起校。先做这一步，后面几步都用校好的 PNG。
+1. 界面、图标、头像、地图：用 `cwebp -q 82 -sharp_yuv -m 4` 转成 WebP（约为 PNG 的八分之一），`tools/art_sets.py` 放进 `hd/`。
+2. 技能特效：按完整尺寸使用，不缩小（所有者决定，2026-12-23）。`tools/effect_memory.py` 量出每个特效占的内存，写进 `effects.json`。
+3. 怪物、NPC、宠物、召唤物的动作图：`tools/cut_actor_sheets.py` 裁掉每格四周的空白；太大的按方向拆成 8 个文件。
+4. 人物和坐骑由多层图片拼成：`tools/enlarge_layers.py` 把各层统一成同一倍数（人物 2 倍，坐骑 1.25 倍），每格单独缩放。
+
+`build_support/enlarged_art.rs` 在编译客户端时核对高清图与原图的形状（取整误差最多 1 像素），并把清单编进客户端。
+网页端由浏览器自己解码 WebP，WASM 里没有备用解码器；桌面原生版用 `image`。
+
+### 3.10 世界图片的显存（2026-12-23）
+
+WebP 文件小，但解码后每像素 4 字节。世界里的高清图（特效、地砖、场景物件、怪物、NPC、宠物、点击标记）另存一份显卡直接读的 BC7 块，
+每像素 1 字节，不解码、不重新编码就上传：
+
+- **`tools/block_pictures.py`** 从 `hd/` 生成 `bc/`：每一帧单独裁到画了东西的部分（按 4×4 像素取整），压成 BC7，再用 zstd 打包成 `.xbp`
+  （格式见 `client/src/platform/package_assets/blocks`）。比图片新的文件不重做。
+- **只有完整尺寸**：高清图始终按 `hd/` 的完整尺寸加载，没有缩小的副本（所有者决定，2026-12-23）。
+- **选择**：`runtime_config/art_set.rs`。世界里的图有 BC7 块就用块。显卡不支持 BC7（wgpu 的 `TEXTURE_COMPRESSION_BC`）时，
+  `frame_image_loader.rs` 在加载时把块解成像素，画面一样，显存回到每像素 4 字节。界面窗口、小地图和人物、坐骑仍用 WebP。
+  例外是创建角色的人物动画（`screen_ui/block_textures.rs`）：每张都是整屏大小，按预乘颜色存，不裁边。
+- **按字节计的上限**：地图预载 256 MiB（`map/prefetch/plan.rs`，仍不超过 512 张），附近的人和怪 192 MiB（`remote_prefetch/budget.rs`），
+  特效按 `effects.json` 里的大小。
+- **地图边走边加载**：只准备画面四周 256 px，走动时再多准备前进方向的 512 px（`map/prefetch/heading.rs`）；身后的由
+  `image_cache` 释放。改动前是四周各 768 px，约三分之二用不到（最密的巫山：736 张 → 252 张）。
+
+杭州城同一位置、1280×800、隐藏的 Chrome、进城 48 秒后：
+
+| | 贴图 | 显卡进程 | WASM 内存 | 进城下载 |
+| --- | ---: | ---: | ---: | ---: |
+| 原版 | 111 MB | 258 MB | 631 MB | 9 MB |
+| 高清，2026-12-22 | 739 MB | 908 MB | 344 MB | 未单独测 |
+| 高清，BC7，四周各 768 px | 260 MB | 428 MB | 317 MB | 106 MB |
+| 高清，BC7，边走边加载 | 208 MB | 373 MB | 297 MB | 77 MB |
+
+不支持 BC7 的显卡在 2026-12-22 的地图范围下约 609 MB（当时读 WebP；解开的块同样大）。
+
+代价是文件：`hd/` 3.0 GB，`bc/` 5.6 GB（原图 1.1 GB）。
+网页版不带已经有块的 WebP（`tools/release_art.py`，2026-12-25）：少 23,246 个文件、1.57 GB，剩 7.94 GB。
+桌面安装包反过来，只带 WebP，块在安装时生成（2026-12-26，[pictures-made-on-install.md](design/pictures-made-on-install.md)）：素材 4.62 GB。
+窗口画的图仍要带 WebP。`hd/skills/` 里除了 `ui_*`，还有 166 个技能图标 `*_icon`：3.0.0 漏了它们，选「高清」时技能图标全是空的（2026-12-25 修正，约 1.1 MB）。
+高清图取不到时，客户端改用原图（`screen_ui/image_locale.rs`），到换图片或重新进游戏时才再试一次。
+两套都放进网页部署共 27,620 个文件，超过 Cloudflare Pages 免费版的 20,000（§5），上线前要先减少或分开部署。
 
 ## 4. 改动后
 
@@ -289,6 +348,8 @@ Cloudflare Pages Free：每次部署 ≤ 20,000 个文件、单文件 ≤ 25 MiB
   内容不变的包名字不变：Wrangler 按内容哈希跳过已上传的文件，以后发版只上传变化的包、分片、页面和索引。
 - **WASM 分片**：`web_deploy_tree.py finish` 把 `_bg.wasm` 切成 `<stem>.part<N>-<hash>.wasm`（每片 ≤ 16 MiB，仍是 `application/wasm`，
   Cloudflare 照样压缩），页面先并行取回所有分片、核对总长度再交给 `init`；预加载也改成这几个分片。
+- **图标**：`build_web_client.sh` 把 `app-icon/out/web/`（不进仓库，见 `tools/app_icon/README.md`）的标签页图标和手机桌面图标交给
+  `finish --app-icon`，写进页面；缺文件就停，开发构建用 `--no-app-icon`。离线单文件网页把两个小图标直接写在页面里。
 - **按内容命名的索引**：example.com zone 的 Browser Cache TTL 会把 `.bin`/`.js` 的 `Cache-Control` 改写成
   `max-age=14400`（不管 `_headers` 写什么；zone 设置不动），只有页面本身可靠地 `no-cache`。所以 `finish` 把索引另存为
   `assets/content-index-<blake2b-64>.bin` 并写进页面 `<meta name="xlqy-content-index">`；客户端读页面点名的那一份，

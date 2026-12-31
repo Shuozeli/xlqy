@@ -9,7 +9,7 @@ const srv=async()=>p.evaluate(()=>{try{const c=JSON.parse(window.xlqy_state()).c
 let pass=0,fail=0;const chk=(c,d)=>{(c?pass++:fail++);console.log((c?'✓':'✗'),d)};
 const r0=await rnd();
 chk(r0.mobile===true, `mobile HUD on a 1280×720 desktop window (mobile=${r0.mobile})`);
-chk(r0.radial>=0, `radial dock present (下马/坐骑 button available), slots=${r0.radial}`);
+chk(r0.radial>=0, `radial dock present (上/下坐骑 button available), slots=${r0.radial}`);
 // walk far and watch for snap-back / leash
 const s0=await srv();
 await p.evaluate(([x,y])=>window.xlqy_cmd(`walk ${x} ${y}`),[s0.x+3000, s0.y]);

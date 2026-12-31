@@ -34,14 +34,16 @@ fn team(world: &WorldSnapshot) -> TeamView {
                 note: if member.is_leader { xlqy_core::tr!("队长") } else { "" }.into(),
             })
             .collect(),
-        invitation: world
-            .pending_team_invitation
-            .as_ref()
-            .map_or_else(String::new, |invitation| invitation.leader.clone()),
-        application: world
-            .pending_team_application
-            .as_ref()
-            .map_or_else(String::new, |application| application.applicant.clone()),
+        invitations: world
+            .pending_team_invitations
+            .iter()
+            .map(|invitation| invitation.leader.clone())
+            .collect(),
+        applications: world
+            .pending_team_applications
+            .iter()
+            .map(|application| application.applicant.clone())
+            .collect(),
     }
 }
 
@@ -91,10 +93,11 @@ fn guild(world: &WorldSnapshot) -> GuildView {
             .iter()
             .map(|notice| format!("{}：{}", notice.author, notice.text))
             .collect(),
-        invitation: guild
-            .pending_invitation
-            .as_ref()
-            .map_or_else(String::new, |invitation| invitation.guild_name.clone()),
+        invitations: guild
+            .pending_invitations
+            .iter()
+            .map(|invitation| invitation.guild_name.clone())
+            .collect(),
         applications: guild
             .pending_applications
             .iter()
@@ -130,19 +133,21 @@ fn trade(world: &WorldSnapshot) -> TradeView {
         mine: side(&trade.mine, world),
         theirs: side(&trade.theirs, world),
         reason: trade.reason.clone(),
-        invitation: world
-            .pending_trade_invitation
-            .as_ref()
-            .map_or_else(String::new, |invitation| invitation.requester_name.clone()),
+        invitations: world
+            .pending_trade_invitations
+            .iter()
+            .map(|invitation| invitation.requester_name.clone())
+            .collect(),
     }
 }
 
 pub fn project_social(world: &WorldSnapshot) -> SocialView {
     SocialView {
-        friend_request: world
-            .pending_friend_invitation
-            .as_ref()
-            .map_or_else(String::new, |invitation| invitation.requester.clone()),
+        friend_requests: world
+            .pending_friend_invitations
+            .iter()
+            .map(|invitation| invitation.requester.clone())
+            .collect(),
         team: team(world),
         guild: guild(world),
         trade: trade(world),

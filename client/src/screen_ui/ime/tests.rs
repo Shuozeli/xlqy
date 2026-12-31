@@ -64,8 +64,8 @@ impl SessionFixture {
     }
 }
 
-const NAME_FIELD_CENTRE: (f32, f32) = (223.0 + 101.0, 562.0 + 10.0);
-const ACCOUNT_FIELD_CENTRE: (f32, f32) = (343.0 + 77.0, 244.0 + 10.0);
+pub(super) const NAME_FIELD_CENTRE: (f32, f32) = (223.0 + 101.0, 562.0 + 10.0);
+pub(super) const ACCOUNT_FIELD_CENTRE: (f32, f32) = (343.0 + 77.0, 244.0 + 10.0);
 
 #[test]
 fn focused_character_name_field_requests_the_ime() {

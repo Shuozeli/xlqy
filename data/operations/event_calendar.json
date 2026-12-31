@@ -94,7 +94,7 @@
     {
       "id": "new_year_numen",
       "name": "元旦元神加成",
-      "enabled": true,
+      "enabled": false,
       "kind": "kill_numen",
       "percent": 150,
       "from": "2027-01-01",

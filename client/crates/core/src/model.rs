@@ -9,6 +9,9 @@ use super::{AssistantModel, ShopItemService};
 mod system_option;
 pub use system_option::SystemOption;
 
+mod modal;
+pub use modal::{Modal, ModalOwner};
+
 /// Product inventory capacity. Each page intentionally preserves the source
 /// client's 8×5 geometry while global slot ids remain stable across pages.
 pub const BAG_PAGE_SLOTS: u32 = 40;
@@ -34,7 +37,7 @@ pub enum HudPopup {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ExitChoice { SystemOptions, OfflineTrust, ReturnToLogin, Quit, Return }
+pub enum ExitChoice { SystemOptions, ReturnToLogin, Quit, Return }
 
 // ───────────────────────────── identity enums ─────────────────────────────
 
@@ -66,37 +69,10 @@ pub enum WindowId {
     ActivityHub,     // 现代日常活动中心 (standalone daily/welfare/weekly/dungeon/calendar)
     Mailbox,         // 邮箱 (server-kept reward mails; no source window)
     DailyPanel,      // 每日日常 (today's claims, calendar, explainers; no source window)
+    Feedback,        // 问题反馈 (a text for the operator; no source window)
+    Chat,            // 聊天 popup (the chat with history; no source window)
 }
 mod window_names;
-impl WindowId {
-    pub const ALL: [Self; 25] = [
-        Self::Character,
-        Self::Inventory,
-        Self::Skill,
-        Self::Task,
-        Self::TaskQuery,
-        Self::Nearby,
-        Self::UserData,
-        Self::LifeSkill,
-        Self::Storage,
-        Self::NpcSearch,
-        Self::Shop,
-        Self::VendingSeller,
-        Self::VendingBuyer,
-        Self::VendingMessages,
-        Self::Trade,
-        Self::Team,
-        Self::Friend,
-        Self::Guild,
-        Self::Assistant,
-        Self::TopTen,
-        Self::System,
-        Self::PlayerLog,
-        Self::ActivityHub,
-        Self::Mailbox,
-        Self::DailyPanel,
-    ];
-}
 
 /// Equipment paper-doll parts (原版装备栏部位).
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
@@ -255,6 +231,15 @@ pub struct ItemMenuState {
 }
 
 impl ItemMenuState {
+    /// Where the item lies, as the server reads it for 展示.
+    pub(crate) fn shown_place(&self) -> Option<String> {
+        match self.slot {
+            SlotRef::Bag(index) => Some(format!("bag:{index}")),
+            SlotRef::Equip(slot) => Some(format!("equip:{}", slot.to_idx())),
+            _ => None,
+        }
+    }
+
     /// 批量使用 is for a usable bag stack of two or more.
     pub(crate) fn offers_batch_use(&self) -> bool {
         matches!(self.slot, SlotRef::Bag(_))
@@ -263,88 +248,10 @@ impl ItemMenuState {
             && !self.item.not_usable
     }
 }
-
-/// Modal layer — blocks the HUD underneath while `Some`. Confirm/Input carry the
-/// action to fire on OK (so the button that opened the modal decides what happens).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ModalOwner {
-    Shared,
-    Guild,
-    Trade,
-    Craft,
-    Storage,
-    Shop,
-    Vending,
-}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StoreGoldDirection {
     Deposit,
     Withdraw,
-}
-#[derive(Clone)]
-pub enum Modal {
-    Dialogue,
-    /// `GpGame->ShowMessage(Text)` with no OK event: both buttons only close.
-    Notice { owner: ModalOwner, msg: String },
-    /// 确认框 (KmMessageBox): 确定 → send `on_ok`; 取消 → dismiss.
-    Confirm {
-        owner: ModalOwner,
-        msg: String,
-        on_ok: super::event::ServerAction,
-    },
-    /// 输入框: 提交文本 → send `act(verb, text, 0)`; 取消 → dismiss.
-    Input {
-        owner: ModalOwner,
-        prompt: String,
-        verb: String,
-        idx: u64,
-    },
-    /// Source Trade.cpp gold icon input. Its submitted value becomes a typed
-    /// `TradeIntent::SetGold`, never a renderer string command.
-    TradeGoldInput {
-        owner: ModalOwner,
-        prompt: String,
-    },
-    /// Source Combined quantity prompt for cooking/brewing/medicine/pills.
-    CraftQuantityInput {
-        owner: ModalOwner,
-        prompt: String,
-        action: u8,
-        recipe: String,
-    },
-    /// Source Store.cpp 存钱/取钱 prompt. The signed transfer is produced only
-    /// after parsing and clamping against the authoritative currency balance.
-    StoreGoldInput {
-        owner: ModalOwner,
-        prompt: String,
-        direction: StoreGoldDirection,
-        available: u64,
-    },
-    /// Original Shop.cpp quantity prompt for material-class merchandise.
-    ShopQuantityInput {
-        owner: ModalOwner,
-        prompt: String,
-        shop_id: String,
-        npc_id: String,
-        item_name: String,
-    },
-    VendingAdvertisementInput {
-        owner: ModalOwner,
-        prompt: String,
-    },
-    VendingPriceInput {
-        owner: ModalOwner,
-        prompt: String,
-        slot: u8,
-    },
-    VendingQuantityInput {
-        owner: ModalOwner,
-        prompt: String,
-        seller_id: String,
-        slot: u8,
-        available: u16,
-        expected_unit_price: u64,
-    },
 }
 
 /// The whole persistent UI state. ONLY `reduce` mutates this.
@@ -367,8 +274,12 @@ pub struct UiModel {
     /// dropping it frees (clears) it instead of returning it.
     pub picked_skill_from_quick: bool,
     /// Original `KmGame::m_UseSkill`: the last F1..F10 slot selected by a
-    /// function key or HUD click. A world right-click repeats this slot.
+    /// function key or HUD click. A world right-click starts from this slot.
     pub current_quick_skill: u8,
+    /// XLQY 3.0 right-click F1..F6 round-robin cursor: tracks the last fallback
+    /// slot cast while `current_quick_skill` was cooling down, and resets to
+    /// `None` as soon as `current_quick_skill` is ready again or changed.
+    pub right_click_rr_cursor: Option<u8>,
     /// open-order layering for overlapping fixed-dock windows (no dragging)
     pub z_order: Vec<WindowId>,
     /// dialogue / confirm modal
@@ -387,6 +298,8 @@ pub struct UiModel {
     /// Indices 0..=5 are chat channels and 6 is the system log.
     pub chat_channel_enabled: [bool; 7],
     pub chat_channel_menu_open: bool,
+    /// Tab, size and read marks of the chat window.
+    pub chat_window: crate::chat_window::ChatWindow,
     /// Renderer-independent source focus state. Enter and Tab semantics use
     /// this rather than relying on one egui frame's transient response.
     pub chat_focus: ChatFocus,
@@ -438,12 +351,14 @@ pub struct UiModel {
     /// Independent first visible rows for Combined.cpp's three KmUiListBoxes.
     pub craft_scroll: [usize; 3],
     /// Original Shop.cpp cursor modes `csCheckUp` / `csRepair`. The shop owns
-    /// the mode; inventory clicks merely apply it to an authoritative slot.
-    pub(crate) shop_service: Option<ShopItemService>,
+    /// the mode; inventory clicks merely apply it to an authoritative slot,
+    /// and a right-click cancels the cursor (`GameMain.cpp:587-591`).
+    pub shop_service: Option<ShopItemService>,
     /// Announcement selection is independent from the member roster selection.
     pub guild_selected_notice: usize,
     /// Player whose guild SeeGroup shows (`GpPopMenu->m_Name`); 加入/邀请 address them.
     pub see_group_player: String,
+    pub player_sheet: crate::player_sheet::PlayerSheet,
     /// Client-local `Option.cpp` presentation preferences, never server-owned.
     pub system_options: [bool; 26],
     pub screen_mode: ScreenMode,
@@ -469,6 +384,7 @@ pub struct UiModel {
     pub player_log: crate::player_log::PlayerLogWindow,
     pub activity_hub: crate::activity_hub::ActivityHubState,
     pub mailbox: crate::mailbox_window::MailboxState, // 邮箱 status, selection, page
+    pub feedback: crate::feedback::FeedbackState,     // 问题反馈 text and answer
     pub daily_panel: crate::daily_panel::DailyPanelState, // 每日日常 tab, page, day, topic
 }
 impl Default for UiModel {
@@ -481,6 +397,7 @@ impl Default for UiModel {
             picked_skill: None,
             picked_skill_from_quick: false,
             current_quick_skill: 0,
+            right_click_rr_cursor: None,
             z_order: Vec::new(),
             modal: None,
             modal_draft: String::new(),
@@ -489,6 +406,7 @@ impl Default for UiModel {
             chat_channel: ChatChannel::default(),
             chat_channel_enabled: [true; 7],
             chat_channel_menu_open: false,
+            chat_window: Default::default(),
             chat_focus: ChatFocus::None,
             chat_notice: None,
             chat_send: Default::default(),
@@ -521,6 +439,7 @@ impl Default for UiModel {
             shop_service: None,
             guild_selected_notice: 0,
             see_group_player: String::new(),
+            player_sheet: Default::default(),
             // KmOption::Load defaults; trade/mask (handlers commented out) stay off.
             system_options: [
                 true, true, false, true, true, false, true, true, true, true, true, true, true,
@@ -539,6 +458,7 @@ impl Default for UiModel {
             player_log: Default::default(),
             activity_hub: Default::default(),
             mailbox: Default::default(),
+            feedback: Default::default(),
             daily_panel: Default::default(),
         }
     }

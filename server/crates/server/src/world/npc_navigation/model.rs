@@ -1,3 +1,4 @@
+use crate::world::route_planning::NextRoute;
 use xlqy3_shared::models::{EntityKind, EntityState};
 
 /// Only the authoritative fields needed by the source collision/movement gate.
@@ -29,6 +30,7 @@ pub(crate) struct NpcNavigationRoute {
     pub(super) waypoint_index: usize,
     pub(super) requested_destination: (u16, u16),
     pub(super) pending_destination: Option<(u16, u16)>,
+    pub(super) next_route: Option<NextRoute>,
     pub(super) revision: u64,
     pub(super) expected: NpcNavigationState,
     pub(super) terminal: Option<NavigationFrame>,

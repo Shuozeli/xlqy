@@ -1,5 +1,5 @@
 use super::Notice;
-use crate::{ChatLine, WorldSnapshot};
+use crate::{ChatLine, SystemLineKind, WorldSnapshot};
 
 impl Notice {
     pub fn text(self) -> &'static str {
@@ -19,6 +19,7 @@ pub fn record(world: &mut WorldSnapshot, notice: Notice) -> bool {
         ChatLine {
             channel: crate::chat_channel::SYSTEM,
             text: notice.text().into(),
+            system_kind: SystemLineKind::Assistant,
             ..Default::default()
         },
     );

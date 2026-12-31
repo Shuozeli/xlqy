@@ -13,7 +13,7 @@
 //! - `CH_PRIVATE` is only ever a player (or the GM command) talking to one
 //!   named recipient. Server notices must never use it.
 
-use crate::models::S2cMsg;
+use crate::models::{S2cMsg, SystemLineKind};
 use crate::proto::wrapper::xlqy3::proto::Channel;
 
 pub const WORLD: u8 = Channel::World.0;
@@ -46,6 +46,54 @@ pub fn system_text(text: impl Into<String>) -> S2cMsg {
         to: String::new(),
         text: text.into(),
     }
+}
+
+/// A [`system_text`] that also tells what it is about; the player can hide
+/// its kind. Older clients show it like any other.
+pub fn system_line(kind: SystemLineKind, text: impl Into<String>) -> S2cMsg {
+    S2cMsg::SystemLine {
+        kind,
+        text: text.into(),
+    }
+}
+
+/// The text of a system line of any kind; a received item is told apart
+/// ([`S2cMsg::ItemReceived`]).
+pub fn system_text_of(message: &S2cMsg) -> Option<&str> {
+    match message {
+        S2cMsg::Chat {
+            channel: SYSTEM,
+            text,
+            ..
+        }
+        | S2cMsg::SystemLine { text, .. } => Some(text),
+        _ => None,
+    }
+}
+
+/// A line to everybody.
+pub fn announcement(text: impl Into<String>) -> S2cMsg {
+    system_line(SystemLineKind::Announcement, text)
+}
+
+/// Why something did not happen.
+pub fn refusal(text: impl Into<String>) -> S2cMsg {
+    system_line(SystemLineKind::Refusal, text)
+}
+
+/// Experience, money or materials that came in.
+pub fn gain(text: impl Into<String>) -> S2cMsg {
+    system_line(SystemLineKind::Gain, text)
+}
+
+/// What 仙侣助手 says.
+pub fn assistant_line(text: impl Into<String>) -> S2cMsg {
+    system_line(SystemLineKind::Assistant, text)
+}
+
+/// About friends, the partner, a team or a guild.
+pub fn social_line(text: impl Into<String>) -> S2cMsg {
+    system_line(SystemLineKind::Social, text)
 }
 
 /// One original `SendTeamMsg` line: CH_TEAM from "组队消息".
@@ -137,6 +185,24 @@ mod tests {
             Ok(S2cMsg::Chat { channel: SYSTEM, ref from, ref to, .. })
                 if from.is_empty() && to.is_empty()
         ));
+    }
+
+    #[test]
+    fn a_system_line_keeps_its_kind_on_the_wire() {
+        use SystemLineKind::{Announcement, Assistant, Gain, Refusal, Social};
+        for kind in [Announcement, Refusal, Gain, Assistant, Social] {
+            // Arrange
+            let message = system_line(kind, "话");
+
+            // Act
+            let decoded = crate::encode::decode_s2c(&crate::encode::encode_s2c(&message));
+
+            // Assert
+            assert!(matches!(
+                decoded,
+                Ok(S2cMsg::SystemLine { kind: read, ref text }) if read == kind && text == "话"
+            ));
+        }
     }
 
     #[test]

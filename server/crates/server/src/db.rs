@@ -21,6 +21,16 @@ use xlqy3_shared::models::{
 
 #[path = "db/local_sqlite.rs"]
 mod local_sqlite;
+mod removed_shards;
+mod save_file;
+pub(crate) use save_file::SaveFile;
+pub(crate) mod admin_log;
+pub(crate) mod backup;
+pub(crate) mod gift_codes;
+pub(crate) mod kept_bosses;
+pub(crate) mod kept_teams;
+pub(crate) mod run_seats;
+pub(crate) mod stored;
 pub(crate) mod resume_tokens;
 
 #[path = "db/afk_tests.rs"]
@@ -156,7 +166,7 @@ struct GuildSaveEnvelopeRef<'a> {
     registry: &'a crate::guild::GuildRegistry,
 }
 
-fn saved_at_unix_ms() -> u64 {
+pub(crate) fn saved_at_unix_ms() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
@@ -166,17 +176,16 @@ fn saved_at_unix_ms() -> u64 {
 
 fn encode_player(player: &PlayerState) -> Result<String> {
     let mut owned;
-    let to_encode: &PlayerState =
-        if xlqy3_shared::map_key::is_instance_key(&player.map)
-            || !inventory_geometry_normalized(player)?
-        {
-            owned = player.clone();
-            normalize_inventory(&mut owned)?;
-            crate::dungeon::sanitize_durable_location(&mut owned);
-            &owned
-        } else {
-            player
-        };
+    let to_encode: &PlayerState = if xlqy3_shared::map_key::is_instance_key(&player.map)
+        || !inventory_geometry_normalized(player)?
+    {
+        owned = player.clone();
+        normalize_inventory(&mut owned)?;
+        crate::dungeon::sanitize_durable_location(&mut owned);
+        &owned
+    } else {
+        player
+    };
     validate_assistant_profile(to_encode)?;
     crate::dungeon::validate_progress(&to_encode.tower)?;
     crate::pet_mount::validate_save(to_encode)?;
@@ -278,7 +287,34 @@ fn normalize_inventory(player: &mut PlayerState) -> Result<bool> {
     }
     let mut changed = player.inventory.normalize_source_geometry();
     changed |= player.inventory.normalize_source_item_order();
+    changed |= bind_untradable_items(&mut player.inventory);
     Ok(changed)
+}
+
+/// What a character got before its kind of item was bound for everybody.
+fn bind_untradable_items(inventory: &mut xlqy3_shared::models::Inventory) -> bool {
+    use crate::inventory::bind_untradable;
+    let mut changed = false;
+    for places in [
+        &mut inventory.bag,
+        &mut inventory.quick,
+        &mut inventory.craft,
+        &mut inventory.sale,
+        &mut inventory.store,
+        &mut inventory.trade,
+    ] {
+        for item in places.iter_mut().flatten() {
+            changed |= bind_untradable(item);
+        }
+    }
+    let loose = inventory
+        .cursor
+        .iter_mut()
+        .chain(&mut inventory.pending_pick_items);
+    for item in loose {
+        changed |= bind_untradable(item);
+    }
+    changed
 }
 
 fn normalize_task_state(player: &mut PlayerState) -> Result<bool> {
@@ -330,7 +366,6 @@ fn migrate_v11_timed_effects_and_scrolls(value: &mut serde_json::Value) -> bool 
             if let Some(gem) = crate::equipment_progression::inlay::legacy_scroll_gem(name) {
                 obj.insert("name".to_string(), serde_json::Value::from(gem));
                 obj.insert("kind".to_string(), serde_json::Value::from(9_u8));
-                obj.insert("identified".to_string(), serde_json::Value::from(true));
                 changed = true;
             }
         }
@@ -418,6 +453,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
         migrate_v11_timed_effects_and_scrolls(&mut value);
         let mut player =
             serde_json::from_value(value).context("decode legacy version-0 player save")?;
+        removed_shards::delete(&mut player);
         normalize_inventory(&mut player)?;
         normalize_task_state(&mut player)?;
         normalize_source_flags(&mut player);
@@ -471,6 +507,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
     }
     let mut player = envelope.player;
     let mut migrated = pre_migrated || envelope.version < PLAYER_SAVE_VERSION;
+    migrated |= removed_shards::delete(&mut player);
     migrated |= normalize_inventory(&mut player)?;
     migrated |= normalize_task_state(&mut player)?;
     migrated |= normalize_source_flags(&mut player);
@@ -514,6 +551,7 @@ pub fn set_strict_accounts(strict: bool) {
 pub enum RegisterError {
     InvalidAccount,
     InvalidPassword,
+    InvalidQq,
     AccountExists,
 }
 
@@ -523,9 +561,35 @@ impl RegisterError {
         match self {
             Self::InvalidAccount => xlqy3_shared::tr!("你要登录的帐号不合法"),
             Self::InvalidPassword => xlqy3_shared::tr!("密码不能为空，且最多30个字符"),
+            Self::InvalidQq => {
+                xlqy3_shared::tr!("请填写正确的 QQ 号（5–12 位纯数字，不能以 0 开头）")
+            }
             Self::AccountExists => xlqy3_shared::tr!("该帐号已经存在"),
         }
     }
+}
+
+/// Outcome of strict login-only account verification (never auto-creates).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum VerifyExistingOutcome {
+    Authenticated { qq: String },
+    AccountNotFound,
+    WrongPassword,
+}
+
+pub const QQ_MIN_DIGITS: usize = 5;
+pub const QQ_MAX_DIGITS: usize = 12;
+
+/// Validate a player's QQ number: 5–12 ASCII digits, not starting with `'0'`.
+pub fn validate_qq(qq: &str) -> std::result::Result<String, RegisterError> {
+    let trimmed = qq.trim();
+    if !(QQ_MIN_DIGITS..=QQ_MAX_DIGITS).contains(&trimmed.len())
+        || trimmed.starts_with('0')
+        || !trimmed.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err(RegisterError::InvalidQq);
+    }
+    Ok(trimmed.to_string())
 }
 
 pub const ACCOUNT_MAX_CHARS: usize = 30;
@@ -579,6 +643,43 @@ pub fn register_account(
     } else {
         Err(RegisterError::AccountExists)
     })
+}
+
+/// Create a new account via the official website portal (QQ number required).
+pub fn register_account_with_qq(
+    storage_url: &str,
+    account: &str,
+    password: &str,
+    qq: &str,
+) -> Result<std::result::Result<(), RegisterError>> {
+    let normalized = normalize_account(account.trim());
+    if let Err(error) = validate_credentials(&normalized, password) {
+        return Ok(Err(error));
+    }
+    let validated_qq = match validate_qq(qq) {
+        Ok(val) => val,
+        Err(error) => return Ok(Err(error)),
+    };
+    let created =
+        local_sqlite::register_account_with_qq(storage_url, &normalized, password, &validated_qq)?;
+    Ok(if created {
+        Ok(())
+    } else {
+        Err(RegisterError::AccountExists)
+    })
+}
+
+/// Strict login-only verification (never auto-creates an unknown account).
+pub fn verify_account_existing_only(
+    storage_url: &str,
+    account: &str,
+    password: &str,
+) -> Result<VerifyExistingOutcome> {
+    let normalized = normalize_account(account.trim());
+    if validate_credentials(&normalized, password).is_err() {
+        return Ok(VerifyExistingOutcome::WrongPassword);
+    }
+    local_sqlite::verify_account_existing_only(storage_url, &normalized, password)
 }
 
 pub fn verify_account(storage_url: &str, account: &str, password: &str) -> Result<bool> {
@@ -644,6 +745,27 @@ pub fn deleted_character_counts(storage_url: &str) -> Result<HashMap<String, u32
     local_sqlite::deleted_character_counts(storage_url)
 }
 
+/// A character, and the names it is bound to.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub(crate) struct Ties {
+    pub(crate) name: String,
+    pub(crate) partner: String,
+    pub(crate) master: String,
+    pub(crate) prentice: String,
+    pub(crate) former_names: Vec<String>,
+}
+
+/// The ties of the active character called `name`, whatever account it is on.
+pub(crate) fn ties_of(storage_url: &str, name: &str) -> Result<Option<Ties>> {
+    local_sqlite::ties_of(storage_url, name)
+}
+
+/// The active characters who are bound to `name` in any way. Reads every
+/// save, so only for the rare name that leads nowhere.
+pub(crate) fn tied_to(storage_url: &str, name: &str) -> Result<Vec<Ties>> {
+    local_sqlite::tied_to(storage_url, name)
+}
+
 pub fn load_player_record(
     storage_url: &str,
     account: &str,
@@ -656,6 +778,22 @@ pub fn load_player_record(
         bail!("refusing to load an unnamed player");
     }
     local_sqlite::load_player_record(storage_url, account, name)
+}
+
+/// The 3.0 record in a character's row, or `None` when it has none yet.
+pub(crate) fn load_v3_record(
+    storage_url: &str,
+    account: &str,
+    name: &str,
+) -> Result<Option<crate::v3_store::V3PlayerRecord>> {
+    let connection = local_sqlite::connect(storage_url)?;
+    crate::v3_store::read_record(&connection, account, name).map_err(|error| anyhow::anyhow!(error))
+}
+
+/// The tower weeks, for the start of the server.
+pub(crate) fn load_tower_history(storage_url: &str) -> Result<crate::v3_store::TowerHistory> {
+    let connection = local_sqlite::connect(storage_url)?;
+    crate::v3_store::query_tower_history(&connection).map_err(|error| anyhow::anyhow!(error))
 }
 
 #[cfg(test)]
@@ -677,6 +815,7 @@ pub fn save_player(storage_url: &str, account: &str, player: &PlayerState) -> Re
     local_sqlite::save_player(storage_url, account, player)
 }
 
+#[cfg(test)]
 pub fn save_player_if_revision(
     storage_url: &str,
     account: &str,
@@ -705,25 +844,62 @@ pub fn save_player_if_revision(
 /// mutation/transaction writes remain authoritative even when storage has a
 /// surprising revision, while delayed mirror work must yield to any write that
 /// has already advanced beyond its revision hint.
+#[cfg(test)]
 pub fn mirror_player_snapshot(
     storage_url: &str,
     account: &str,
     revision_hint: i64,
     player: &PlayerState,
 ) -> Result<i64> {
-    if account.trim().is_empty() {
-        bail!(
-            "refusing to mirror player '{}' without an account",
-            player.name
+    let rows = crate::storage_snapshot::CharacterRows {
+        account: account.to_owned(),
+        revision_hint,
+        player: player.clone(),
+        v3_record: None,
+        steps: Vec::new(),
+    };
+    let batch = crate::storage_snapshot::SnapshotBatch {
+        characters: [((account.to_owned(), player.name.clone()), rows)].into(),
+        ..Default::default()
+    };
+    write_batch(storage_url, &batch)?;
+    Ok(load_player_record(storage_url, account, &player.name)?
+        .expect("the character was just saved")
+        .revision)
+}
+
+/// Refuse a storage that cannot be written, before anybody plays on it.
+pub(crate) fn check_writable(storage_url: &str) -> Result<()> {
+    local_sqlite::check_writable(storage_url)
+}
+
+/// Write one batch, whole or not at all.
+#[cfg(test)]
+pub(crate) fn write_batch(
+    storage_url: &str,
+    batch: &crate::storage_snapshot::SnapshotBatch,
+) -> Result<()> {
+    SaveFile::new(storage_url.to_owned()).write(batch)
+}
+
+/// What follows from a batch that is in storage.
+fn after_save(storage_url: &str, batch: &crate::storage_snapshot::SnapshotBatch) -> Result<()> {
+    for renamed in &batch.renamed {
+        crate::player_log::EventLogStore::for_storage_url(storage_url)
+            .rename_character(&renamed.old_name, &renamed.new_name);
+    }
+    crate::item_ledger::after_save(storage_url, batch);
+    if batch.restores.is_empty() {
+        return Ok(());
+    }
+    let report = drain_character_commands(storage_url).context("bring back characters")?;
+    if report.ambiguous > 0 {
+        tracing::warn!(
+            ambiguous = report.ambiguous,
+            "character restoration command is pending because its name is ambiguous"
         );
     }
-    if player.name.trim().is_empty() {
-        bail!("refusing to mirror an unnamed player");
-    }
-    if revision_hint < 0 {
-        bail!("invalid negative player revision hint {revision_hint}");
-    }
-    local_sqlite::mirror_player_snapshot(storage_url, account, revision_hint, player)
+    Ok(())
 }
 
 /// Recover the complete process-authoritative guild registry. A missing key is
@@ -735,6 +911,7 @@ pub fn load_guild_registry(storage_url: &str) -> Result<LoadedGuildRegistry> {
 
 /// Mirror one server-authoritative guild snapshot without allowing delayed
 /// work to replace a newer registry revision.
+#[cfg(any(test, feature = "test-world-harness"))]
 pub fn mirror_guild_registry_snapshot(
     storage_url: &str,
     revision_hint: i64,
@@ -756,60 +933,14 @@ pub fn save_players_if_revisions(
     local_sqlite::save_players_if_revisions(storage_url, players)
 }
 
-pub fn save_two_players_if_revisions(
-    storage_url: &str,
-    first_account: &str,
-    first_revision: i64,
-    first: &PlayerState,
-    second_account: &str,
-    second_revision: i64,
-    second: &PlayerState,
-) -> Result<(i64, i64)> {
-    let revisions = save_players_if_revisions(
-        storage_url,
-        &[
-            (first_account, first_revision, first),
-            (second_account, second_revision, second),
-        ],
-    )?;
-    Ok((revisions[0], revisions[1]))
-}
-
-pub fn rename_player_and_partner_if_revisions(
-    storage_url: &str,
-    actor_account: &str,
-    actor_old_name: &str,
-    actor_expected_revision: i64,
-    actor: &PlayerState,
-    partner: Option<(&str, i64, &PlayerState)>,
-) -> Result<(i64, Option<i64>)> {
-    if actor_account.trim().is_empty()
-        || actor_old_name.trim().is_empty()
-        || actor.name.trim().is_empty()
-        || actor_old_name == actor.name
-        || actor_expected_revision < 0
-    {
-        bail!("invalid player rename request");
-    }
-    let result = local_sqlite::rename_player_and_partner_if_revisions(
-        storage_url,
-        actor_account,
-        actor_old_name,
-        actor_expected_revision,
-        actor,
-        partner,
-    )?;
-    crate::player_log::EventLogStore::for_storage_url(storage_url)
-        .rename_character(actor_old_name, &actor.name);
-    Ok(result)
-}
-
+#[cfg(test)]
 pub fn enqueue_restores(storage_url: &str, names: &[String]) -> Result<()> {
     local_sqlite::enqueue_restores(storage_url, names)
 }
 
 /// Append reward ledger rows (`crate::rewards::ledger`). Rows are written in
 /// order; an invalid row fails the whole batch before anything is written.
+#[cfg(test)]
 pub fn append_reward_ledger(
     storage_url: &str,
     entries: &[crate::rewards::ledger::RewardLedgerEntry],
@@ -837,40 +968,18 @@ pub fn reward_chest_claimers(storage_url: &str, day: i32) -> Result<Vec<(String,
     local_sqlite::reward_chest_claimers(storage_url, day)
 }
 
+/// Deletes the login addresses last used before `oldest_kept_ms`; returns how
+/// many there were.
+pub fn forget_login_addresses(storage_url: &str, oldest_kept_ms: u64) -> Result<usize> {
+    local_sqlite::forget_login_addresses(storage_url, oldest_kept_ms)
+}
+
 /// Persist `(account, ip)` login association for audit and multi-account review.
 pub fn record_account_login_ip(storage_url: &str, account: &str, ip: &str) -> Result<()> {
     if account.trim().is_empty() || ip.trim().is_empty() {
         return Ok(());
     }
     local_sqlite::record_account_login_ip(storage_url, account, ip, saved_at_unix_ms())
-}
-
-pub fn save_player_and_enqueue_restores_if_revision(
-    storage_url: &str,
-    account: &str,
-    expected_revision: i64,
-    player: &PlayerState,
-    names: &[String],
-) -> Result<i64> {
-    if account.trim().is_empty() {
-        bail!(
-            "refusing to save player '{}' without an account",
-            player.name
-        );
-    }
-    if player.name.trim().is_empty() {
-        bail!("refusing to save an unnamed player");
-    }
-    if expected_revision < 0 {
-        bail!("invalid negative player revision {expected_revision}");
-    }
-    local_sqlite::save_player_and_enqueue_restores_if_revision(
-        storage_url,
-        account,
-        expected_revision,
-        player,
-        names,
-    )
 }
 
 /// 删除角色: mark the account's character deleted, like the source chat
@@ -1049,7 +1158,11 @@ pub(crate) fn insert_prepared_source_character(
     account: &str,
     prepared: PreparedSourceCharacter,
 ) -> Result<SourceCharacterCreationOutcome> {
-    insert_source_character(storage_url, account, prepared.0)
+    let outcome = insert_source_character(storage_url, account, prepared.0)?;
+    if let SourceCharacterCreationOutcome::Created(created) = &outcome {
+        crate::item_ledger::created(storage_url, &created.player.name);
+    }
+    Ok(outcome)
 }
 
 fn insert_source_character(
@@ -1124,7 +1237,7 @@ pub(crate) fn source_assistant_config() -> StoredAssistantConfig {
         chat: xlqy3_shared::assistant_chat::Config::default(),
         auto_team: true,
         auto_repair: true,
-        auto_identify: true,
+        auto_identify: false,
         auto_open_package: true,
         efficiency: StoredAssistantEfficiencyConfig {
             enabled: true,
@@ -1171,13 +1284,35 @@ mod tests {
         }
     }
 
-    fn queued_restores(storage_url: &str) -> Result<Vec<String>> {
-        let connection = local_sqlite::connect(storage_url)?;
-        let mut statement = connection.prepare("SELECT name FROM restore_commands ORDER BY id")?;
-        let names = statement
-            .query_map([], |row| row.get(0))?
-            .collect::<std::result::Result<Vec<String>, _>>()?;
-        Ok(names)
+    #[test]
+    fn a_loaded_character_can_no_longer_trade_the_souls_it_has() {
+        // Arrange
+        let soul = |bound| {
+            Some(ItemSlot {
+                name: "魔魄".into(),
+                quantity: 3,
+                kind: 11,
+                bound,
+                ..ItemSlot::default()
+            })
+        };
+        let mut player = PlayerState::default();
+        player.inventory.bag[0] = soul(false);
+        player.inventory.store[2] = soul(false);
+        player.inventory.bag[1] = Some(ItemSlot {
+            name: "小还丹".into(),
+            ..soul(false).unwrap()
+        });
+
+        // Act
+        let changed = normalize_inventory(&mut player).unwrap();
+        let again = normalize_inventory(&mut player).unwrap();
+
+        // Assert
+        assert!(changed && !again);
+        let bound = |slot: &Option<ItemSlot>| slot.as_ref().unwrap().bound;
+        assert!(bound(&player.inventory.bag[0]) && bound(&player.inventory.store[2]));
+        assert!(!bound(&player.inventory.bag[1]));
     }
 
     #[test]
@@ -1191,71 +1326,6 @@ mod tests {
         assert!(error
             .to_string()
             .contains("unsupported assistant config version"));
-    }
-
-    #[test]
-    fn server_snapshot_push_accepts_stale_revision_and_enqueues_restore() -> Result<()> {
-        let storage = TestStorage::new();
-        let storage_url = storage.url.clone();
-
-        let account = "storage-atomic-account";
-        let mut player = PlayerState {
-            name: "AtomicHero".into(),
-            map: SOURCE_CREATION_MAP_ID.into(),
-            ..PlayerState::default()
-        };
-        save_player(&storage_url, account, &player)?;
-        let loaded = load_player_record(&storage_url, account, &player.name)?
-            .expect("seeded player should load");
-        assert_eq!(loaded.revision, 0);
-
-        player.gold = 10;
-        let restores = vec!["RestoreTarget".to_string()];
-        let next = save_player_and_enqueue_restores_if_revision(
-            &storage_url,
-            account,
-            0,
-            &player,
-            &restores,
-        )?;
-        assert_eq!(next, 1);
-        assert_eq!(
-            load_player_record(&storage_url, account, &player.name)?
-                .expect("saved player should load")
-                .player
-                .gold,
-            10
-        );
-
-        let queued = queued_restores(&storage_url)?;
-        assert_eq!(queued, restores);
-
-        player.gold = 99;
-        let second_restore = "ShouldQueueBecauseServerStateIsAuthoritative".to_string();
-        let next = save_player_and_enqueue_restores_if_revision(
-            &storage_url,
-            account,
-            0,
-            &player,
-            std::slice::from_ref(&second_restore),
-        )?;
-        assert_eq!(next, 2);
-        assert_eq!(
-            load_player_record(&storage_url, account, &player.name)?
-                .expect("player should still load")
-                .player
-                .gold,
-            99,
-            "storage must accept the server's authoritative snapshot"
-        );
-        let queued_after_stale = queued_restores(&storage_url)?;
-        assert_eq!(
-            queued_after_stale,
-            vec![restores[0].clone(), second_restore],
-            "restore queue follows accepted server snapshots"
-        );
-
-        Ok(())
     }
 
     #[test]
@@ -1288,56 +1358,6 @@ mod tests {
     }
 
     #[test]
-    fn atomic_two_player_snapshot_updates_both_rows_and_returns_revisions() -> Result<()> {
-        let storage = TestStorage::new();
-        let storage_url = storage.url.clone();
-
-        let mut left = PlayerState {
-            name: "AtomicTradeLeft".into(),
-            map: SOURCE_CREATION_MAP_ID.into(),
-            gold: 1_000,
-            ..PlayerState::default()
-        };
-        let mut right = PlayerState {
-            name: "AtomicTradeRight".into(),
-            map: SOURCE_CREATION_MAP_ID.into(),
-            gold: 2_000,
-            ..PlayerState::default()
-        };
-        save_player(&storage_url, "atomic-left", &left)?;
-        save_player(&storage_url, "atomic-right", &right)?;
-
-        left.gold = 1_250;
-        right.gold = 1_750;
-        let (left_revision, right_revision) = save_two_players_if_revisions(
-            &storage_url,
-            "atomic-left",
-            0,
-            &left,
-            "atomic-right",
-            0,
-            &right,
-        )?;
-        assert_eq!((left_revision, right_revision), (1, 1));
-        assert_eq!(
-            load_player_record(&storage_url, "atomic-left", &left.name)?
-                .expect("left row")
-                .player
-                .gold,
-            1_250
-        );
-        assert_eq!(
-            load_player_record(&storage_url, "atomic-right", &right.name)?
-                .expect("right row")
-                .player
-                .gold,
-            1_750
-        );
-
-        Ok(())
-    }
-
-    #[test]
     fn full_player_snapshot_round_trip_recovers_every_persisted_domain() -> Result<()> {
         let storage = TestStorage::new();
         let storage_url = storage.url.clone();
@@ -1352,7 +1372,6 @@ mod tests {
                 kind: 9,
                 wear: 71,
                 wear_max: 99,
-                identified: false,
                 expires_at_day: 24_000,
                 item_class: 3,
                 quality: 5,
@@ -1373,6 +1392,9 @@ mod tests {
                 pet_spring_expires_day: 0,
                 pet_aptitude: 0,
                 mount_tier: 0,
+                item_uid: 0,
+                expires_at_ms: 0,
+                ..ItemSlot::default()
             }
         }
 
@@ -1391,7 +1413,6 @@ mod tests {
             quest_points: 987,
             online_time_secs: 1_234,
             award_time_secs: 1_111,
-            manage_time_seconds: 222,
             source_flags: std::array::from_fn(|index| index as i32 + 10),
             recovery_reserves: [101, 202, 303, 404],
             base_pts: 11,
@@ -1448,7 +1469,8 @@ mod tests {
                     attack_skills: Vec::new(),
                     support_skills: Vec::new(),
                 },
-            }.into(),
+            }
+            .into(),
             mount_active: true,
             on_sale: false,
             sale_ad: "完整快照摊位".into(),
@@ -1478,7 +1500,6 @@ mod tests {
             // the durable snapshot.
             account_kind: 7,
             member_remaining_seconds: 8_888,
-            trust_manage_requested: true,
             dead: true,
             party_leader: "运行时队长".into(),
             move_running: true,
@@ -1596,7 +1617,6 @@ mod tests {
 
         assert_eq!(loaded.player.account_kind, 0);
         assert_eq!(loaded.player.member_remaining_seconds, 0);
-        assert!(!loaded.player.trust_manage_requested);
         assert!(!loaded.player.dead);
         assert!(loaded.player.party_leader.is_empty());
         assert!(!loaded.player.move_running);

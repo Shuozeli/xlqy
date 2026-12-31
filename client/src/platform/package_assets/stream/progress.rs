@@ -14,6 +14,11 @@
 /// be idle before a new fetch starts a new batch.
 pub const LINGER_MS: u64 = 600;
 
+/// The speed of a batch means little before it has run this long, and a
+/// shorter rest is not worth telling.
+const RATE_MIN_MS: u64 = 3_000;
+const LEFT_MIN_SECONDS: u64 = 5;
+
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq, serde::Serialize)]
 pub struct Batch {
     /// Fetches started / finished (successfully or not) in this batch.
@@ -38,6 +43,8 @@ pub use crate::runtime::asset_loading::ProgressView;
 pub struct Progress {
     batch: Batch,
     active: u32,
+    /// When the batch started.
+    since: u64,
     /// When `active` last dropped to zero.
     idle_since: Option<u64>,
     /// Batches started so far, and the last one that settled (render report).
@@ -63,6 +70,7 @@ impl Progress {
         self.settle(now_ms);
         if self.batch.requests == 0 {
             self.batches += 1;
+            self.since = now_ms;
         }
         self.batch.requests += 1;
         if let Some(bytes) = expected {
@@ -115,6 +123,9 @@ impl Progress {
             received_bytes: batch.received_bytes,
             total_bytes,
             fraction: fraction.clamp(0.0, 1.0),
+            seconds_left: total_bytes.and_then(|total| {
+                seconds_left(total, batch.done_bytes, now_ms.saturating_sub(self.since))
+            }),
         })
     }
 
@@ -125,6 +136,15 @@ impl Progress {
     pub fn last(&self) -> Option<Batch> {
         self.last
     }
+}
+
+/// How long the rest of `total` takes at the speed of `done` in `elapsed_ms`.
+fn seconds_left(total: u64, done: u64, elapsed_ms: u64) -> Option<u32> {
+    if done == 0 || elapsed_ms < RATE_MIN_MS {
+        return None;
+    }
+    let seconds = total.saturating_sub(done).saturating_mul(elapsed_ms) / done / 1_000;
+    (seconds >= LEFT_MIN_SECONDS).then(|| u32::try_from(seconds).unwrap_or(u32::MAX))
 }
 
 /// The render report's `asset_stream.progress`: what the bar shows now and

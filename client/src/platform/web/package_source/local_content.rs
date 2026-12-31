@@ -60,8 +60,20 @@ export function xlqy_local_content_read(path) {
   }
   return new Promise((resolve, reject) => queue.push({ path, resolve, reject }));
 }
+
+export function xlqy_local_block_frames_available() {
+  const api = bridge();
+  return api !== null && typeof api.readBlockFrame === "function";
+}
+
+// Resolves to the unpacked frame, or null when it is missing or damaged.
+export function xlqy_local_block_frame(path, column, row) {
+  return bridge().readBlockFrame(path, column, row);
+}
 "#)]
 extern "C" {
+    fn xlqy_local_block_frames_available() -> bool;
+    fn xlqy_local_block_frame(path: &str, column: u32, row: u32) -> js_sys::Promise;
     fn xlqy_local_content_available() -> bool;
     fn xlqy_local_content_read(path: &str) -> js_sys::Promise;
 }
@@ -85,6 +97,25 @@ pub(super) async fn read(relative: &str) -> Option<Result<Vec<u8>, AssetError>> 
         Err(_) => return None,
     };
     Some(bytes_of(value))
+}
+
+/// Whether the shell unpacks frames of block pictures itself.
+pub(super) fn block_frames_available() -> bool {
+    static AVAILABLE: std::sync::LazyLock<bool> =
+        std::sync::LazyLock::new(xlqy_local_block_frames_available);
+    *AVAILABLE
+}
+
+/// One frame of the block picture `relative` that the shell reads and
+/// unpacks on its own threads, still in the page's memory; `None` when the
+/// shell cannot give it.
+pub(super) async fn block_frame(
+    relative: &str,
+    (column, row): (u32, u32),
+) -> Option<js_sys::Uint8Array> {
+    let answer = xlqy_local_block_frame(relative, column, row);
+    let value = wasm_bindgen_futures::JsFuture::from(answer).await.ok()?;
+    value.dyn_into::<js_sys::Uint8Array>().ok()
 }
 
 fn bytes_of(value: JsValue) -> Result<Vec<u8>, AssetError> {

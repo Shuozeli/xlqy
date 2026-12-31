@@ -19,12 +19,14 @@
 #![cfg(feature = "test-world-harness")]
 
 mod support;
+#[path = "social_economy_parity_e2e/weekly_eight_immortals.rs"]
+mod weekly_eight_immortals;
 
 use anyhow::{anyhow, Context, Result};
 use std::time::Duration;
 use support::{ProductionClient, ProductionServer, TestWorldCredentials};
 use tokio_tungstenite::tungstenite::Message;
-use xlqy3_shared::chat_channel::{MAP, SYSTEM, WORLD};
+use xlqy3_shared::chat_channel::{MAP, WORLD};
 use xlqy3_shared::encode::{decode_s2c, encode_c2s, is_world_snapshot_frame};
 use xlqy3_shared::models::{
     ActionKind, ActionResultKind, C2sMsg, DialogueNodeKind, DialogueResponseKind, GuildDecision,
@@ -220,8 +222,7 @@ async fn expect_inventory(client: &mut ProductionClient) -> Result<(Inventory, u
 async fn expect_system_text(client: &mut ProductionClient, expected: &str) -> Result<()> {
     client
         .receive_until(|message| {
-            matches!(message, S2cMsg::Chat { channel, text, .. }
-                if *channel == SYSTEM && text == expected)
+            xlqy3_shared::chat_channel::system_text_of(message) == Some(expected)
         })
         .await
         .with_context(|| format!("system text {expected:?} was not delivered"))?;
@@ -261,6 +262,7 @@ fn chat(channel: u8, text: &str) -> C2sMsg {
         channel,
         text: text.into(),
         to: String::new(),
+        show: String::new(),
     }
 }
 
@@ -391,10 +393,7 @@ impl DialogueRun {
     fn system_texts(&self) -> Vec<&str> {
         self.observed
             .iter()
-            .filter_map(|message| match message {
-                S2cMsg::Chat { channel, text, .. } if *channel == SYSTEM => Some(text.as_str()),
-                _ => None,
-            })
+            .filter_map(xlqy3_shared::chat_channel::system_text_of)
             .collect()
     }
 
@@ -1676,13 +1675,15 @@ async fn friend_request(requester_friends: usize, target_friends: usize) -> Resu
         })
         .await?;
 
+    // The login says where the world bosses stand on the same channel.
     let reply = match requester
-        .receive_until(
-            |message| matches!(message, S2cMsg::Chat { channel, .. } if *channel == SYSTEM),
-        )
+        .receive_until(|message| {
+            xlqy3_shared::chat_channel::system_text_of(message)
+                .is_some_and(|text| text.contains("好友"))
+        })
         .await?
     {
-        S2cMsg::Chat { text, .. } => text,
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => text,
         _ => unreachable!(),
     };
     let invited = target

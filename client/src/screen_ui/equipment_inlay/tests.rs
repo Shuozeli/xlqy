@@ -286,7 +286,7 @@ fn a_refusal_shows_its_reason_and_disables_every_row() {
     state.apply_ui(EquipmentInlayUiEvent::Open);
     state.receive(EquipmentInlaySnapshot {
         reject: EquipmentInlayReject::NotInlayable,
-        message: "该装备未鉴定，不能镶嵌".into(),
+        message: "该物品不能镶嵌".into(),
         item_name: "金鳞刀".into(),
         item_class: 1,
         total_stacks: 0,

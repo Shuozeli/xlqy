@@ -1,4 +1,4 @@
-use crate::screen_ui::frame::ScreenFrame;
+use crate::screen_ui::{frame::ScreenFrame, loading_ring};
 use bevy_egui::egui;
 use xlqy_core::{
     assistant::statistics::{Action, View},
@@ -7,21 +7,28 @@ use xlqy_core::{
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
 /// Assistant.dfm GroupBox17/Memo6/Button12/Button13, in its source-sized page.
-pub(crate) fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &View) {
+/// `clearing` is shown on 重置 until the server answered it.
+pub(crate) fn draw(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    data: &View,
+    clearing: Option<xlqy_app::WaitNote>,
+) {
     let origin = ui.max_rect().min;
     let scale = frame.plane.scale;
     let rect = |x, y, w, h| {
         egui::Rect::from_min_size(origin + egui::vec2(x, y) * scale, egui::vec2(w, h) * scale)
     };
-    ui.painter().rect_stroke(
-        rect(8.0, 8.0, 409.0, 281.0),
-        0.0,
-        egui::Stroke::new(scale, egui::Color32::GRAY),
-        egui::StrokeKind::Inside,
-    );
+    super::super::source_controls::glass_group_box(ui, rect(8.0, 8.0, 409.0, 281.0), scale);
     ui.put(rect(16.0, 7.0, 70.0, 14.0), egui::Label::new(xlqy_core::tr!("统计记录")));
     let memo = rect(24.0, 24.0, 377.0, 225.0);
-    ui.painter().rect_filled(memo, 0.0, egui::Color32::WHITE);
+    ui.painter().rect_filled(memo, 6.0 * scale, crate::screen_ui::activity_hub::theme::WELL_BG);
+    ui.painter().rect_stroke(
+        memo,
+        6.0 * scale,
+        egui::Stroke::new(0.8, crate::screen_ui::activity_hub::theme::CARD_EDGE),
+        egui::StrokeKind::Inside,
+    );
     frame.record(
         "assistant.statistics.memo",
         "assistant.page",
@@ -92,11 +99,15 @@ pub(crate) fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &View) 
         ("refresh", xlqy_core::tr!("刷新"), 248.0, Action::Refresh),
         ("clear", xlqy_core::tr!("重置"), 328.0, Action::Clear),
     ] {
+        let button = rect(x, 256.0, 75.0, 25.0);
+        let wait = clearing.filter(|_| action == Action::Clear);
+        let shown = if wait.is_some() { "" } else { label };
         let response = ui
-            .add_enabled_ui(data.controls_enabled, |ui| {
-                ui.put(rect(x, 256.0, 75.0, 25.0), egui::Button::new(label))
-            })
+            .add_enabled_ui(data.controls_enabled, |ui| ui.put(button, egui::Button::new(shown)))
             .inner;
+        if let Some(note) = wait {
+            loading_ring::notice(ui, button, egui::Align::Center, note.doing, 10.0 * scale);
+        }
         super::super::source_controls::observe(
             frame,
             &format!("assistant.statistics.{id}"),

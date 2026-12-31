@@ -69,10 +69,11 @@ pub(super) const PAIR_DEPENDENT_HOSTS: &[&str] = &[
     "KickPrentice",
     "AddPartnerFavor",
     "SetPartnerBody",
+    super::couple_consent::ASK,
 ];
 
 /// Host calls a refusal branch may contain besides dialogue and `Return`.
-const REFUSAL_MESSAGE_HOSTS: &[&str] = &["SendMsgToSpc"];
+const REFUSAL_MESSAGE_HOSTS: &[&str] = &["SendMsgToSpc", super::two_person_quests::TELL];
 
 /// Whether solo team gates may be bypassed anywhere in `script`.
 pub(super) fn script_allows_solo_team_gates(script: &IrScript) -> bool {

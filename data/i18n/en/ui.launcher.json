@@ -277,16 +277,6 @@
    "note": "Font sample character in SAMPLE array"
   },
   {
-   "key": "保存",
-   "source": "保存",
-   "source_sha256": "a3030bf8f16dc63c6b277564c68f78a3be5abe5f2907c51826dee7184ff793fd",
-   "target": "Save",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "关闭",
    "source": "关闭",
    "source_sha256": "3fd47edce45b3603d4192f61dbf3e51162589b0951042a18d244132ac92e7bb7",
@@ -606,16 +596,6 @@
    ]
   },
   {
-   "key": "安装位置已保存。",
-   "source": "安装位置已保存。",
-   "source_sha256": "0e4506de31bc26e3d2c2565202cccbe754317ccf96cdb1f685daf4a20c06c3d4",
-   "target": "Installation location saved.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "安装完成：{}（下载 {:.1} MB）。",
    "source": "安装完成：{}（下载 {:.1} MB）。",
    "source_sha256": "26c79ad3234d84cd8d0a7fc02d195201ccdb1e04a460034f5a3945a9c84e541a",
@@ -766,21 +746,13 @@
    "note": "agent-written (Claude): launcher log viewer (查看日志 / 复制日志)"
   },
   {
-   "key": "找不到游戏内容目录：${dir}\\n${hint}",
-   "source": "找不到游戏内容目录：${dir}\\n${hint}",
-   "source_sha256": "733d6dc34547407950a2f80911a1e087868d4306688756567d0dab492b6462bb",
+   "key": "找不到游戏内容目录：${dir}\n${hint}",
+   "source": "找不到游戏内容目录：${dir}\n${hint}",
+   "source_sha256": "9d8c05be1d11e35b97853cb9936da5f6d45f2455ff835ccf5b67a9a08e28e2b6",
    "target": "Game content directory not found: ${dir}\n${hint}",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "把游戏从\n${from}\n移动到\n${to}\n移动时不能开始游戏，可以随时取消。存档不在游戏目录里，不受影响。",
-   "source": "把游戏从\n${from}\n移动到\n${to}\n移动时不能开始游戏，可以随时取消。存档不在游戏目录里，不受影响。",
-   "source_sha256": "82dc19cd658dcc15f27214106f3bdc53cfa810dc03146cd5494e9ec858920275",
-   "target": "Move the game from\n${from}\nto\n${to}\nThe game cannot be started while it moves; you can cancel at any time. Save data is not in the game folder and is not affected.",
-   "status": "reviewed",
    "checks": []
   },
   {
@@ -809,16 +781,6 @@
    "source_sha256": "66d9ad6b30dbdf7007fba4c3b4986fc1e4cae59d52749f1bfe912b83c01e7940",
    "target": "The new location cannot be inside the current game folder. Please choose another location.",
    "status": "reviewed",
-   "checks": []
-  },
-  {
-   "key": "新版本 {} 已准备好，退出游戏后下次启动生效。",
-   "source": "新版本 {} 已准备好，退出游戏后下次启动生效。",
-   "source_sha256": "465f457c46404668f4fb52f9096e658fd56cc3512926034139861fc6a451e2a4",
-   "target": "New version {} is ready and will take effect the next time you launch after exiting the game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
    "checks": []
   },
   {
@@ -870,14 +832,6 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "无法读取所选文件夹：{}",
-   "source": "无法读取所选文件夹：{}",
-   "source_sha256": "98336412cf60bba1fa9b4931ff1adf5ca30399ca645ef2eedcda1ebfaf8a7a1a",
-   "target": "Cannot read the chosen folder: {}",
-   "status": "reviewed",
    "checks": []
   },
   {
@@ -994,9 +948,9 @@
    "checks": []
   },
   {
-   "key": "未找到游戏内容（${fallbackRoot}）。\\n请通过启动器启动游戏，或用 --xlqy-content <目录> ／环境变量 ${CONTENT_ENV} 指定游戏内容目录。",
-   "source": "未找到游戏内容（${fallbackRoot}）。\\n请通过启动器启动游戏，或用 --xlqy-content <目录> ／环境变量 ${CONTENT_ENV} 指定游戏内容目录。",
-   "source_sha256": "0b3933a3ce7e5ce3be92cc43952ae474dba1f0f8008b4fc18dbb116fae3ff378",
+   "key": "未找到游戏内容（${fallbackRoot}）。\n请通过启动器启动游戏，或用 --xlqy-content <目录> ／环境变量 ${CONTENT_ENV} 指定游戏内容目录。",
+   "source": "未找到游戏内容（${fallbackRoot}）。\n请通过启动器启动游戏，或用 --xlqy-content <目录> ／环境变量 ${CONTENT_ENV} 指定游戏内容目录。",
+   "source_sha256": "a1c9fe585501966956a84184c6e15bd1cc3c384b052010e15a15543652225f04",
    "target": "Game content not found (${fallbackRoot}).\nPlease launch the game through the launcher, or specify a game content directory with --xlqy-content <dir> / environment variable ${CONTENT_ENV}.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -1079,20 +1033,20 @@
    "checks": []
   },
   {
-   "key": "正在从完整版安装包读取",
-   "source": "正在从完整版安装包读取",
-   "source_sha256": "a2ac98f71b8daf33407ca57792504908ae51539294399e594333f24610153cc9",
-   "target": "Reading the full package",
+   "key": "正在优化图片",
+   "source": "正在优化图片",
+   "source_sha256": "f992c48d5cfcb42c753c91ce39386aae5f5b64e2814cc1c849253346e72bac57",
+   "target": "Optimizing images",
    "status": "machine",
    "model": "claude-opus-5-5",
    "prompt_version": "domain-v1",
    "checks": []
   },
   {
-   "key": "正在优化图片",
-   "source": "正在优化图片",
-   "source_sha256": "f992c48d5cfcb42c753c91ce39386aae5f5b64e2814cc1c849253346e72bac57",
-   "target": "Optimizing images",
+   "key": "正在生成高清图片",
+   "source": "正在生成高清图片",
+   "source_sha256": "edfe5e18cac952195d56d64e4c8b09f20646d1baa4e8e5770f3ea48585b59181",
+   "target": "Preparing HD images",
    "status": "machine",
    "model": "claude-opus-5-5",
    "prompt_version": "domain-v1",
@@ -1161,6 +1115,14 @@
    "checks": []
   },
   {
+   "key": "正在检查游戏文件，完成后自动开始游戏。点“取消”可以跳过。",
+   "source": "正在检查游戏文件，完成后自动开始游戏。点“取消”可以跳过。",
+   "source_sha256": "ac0d36602bf0593f2ea53b26bd0fb374c1305ac724409e0b5430f89eded45335",
+   "target": "Checking the game files. The game starts by itself afterwards; click \"Cancel\" to skip this.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
    "key": "正在移动游戏文件",
    "source": "正在移动游戏文件",
    "source_sha256": "4cfd9820eee5500aef00cb7f2602da9ea53872584bb8a28b45d319ffb190e43c",
@@ -1210,19 +1172,19 @@
    "checks": []
   },
   {
-   "key": "游戏内容目录不完整：${root}\\n${problems.join(\"\\n\")}\\n${hint}",
-   "source": "游戏内容目录不完整：${root}\\n${problems.join(\"\\n\")}\\n${hint}",
-   "source_sha256": "7334bb11eb546d6e587556862a00c2cef2b7c90558575838539ccfe9d8be27b8",
-   "target": "Incomplete game content directory: ${root}\n${problems.join(\"\\n\")}\n${hint}",
+   "key": "游戏内容目录不完整：${root}\n${problems.join(\"\n\")}\n${hint}",
+   "source": "游戏内容目录不完整：${root}\n${problems.join(\"\n\")}\n${hint}",
+   "source_sha256": "f1566e7e46e95c89c3b8364ccbfeea152eab2ecdc69f5815c6ab8ef4fba0aad8",
+   "target": "Incomplete game content directory: ${root}\n${problems.join(\"\n\")}\n${hint}",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
   },
   {
-   "key": "游戏内容路径不是目录：${root}\\n${hint}",
-   "source": "游戏内容路径不是目录：${root}\\n${hint}",
-   "source_sha256": "a4d095ab42598b636c1dde6d61e81bffa3e02d2ac7787d2e92aed0e2b73a6696",
+   "key": "游戏内容路径不是目录：${root}\n${hint}",
+   "source": "游戏内容路径不是目录：${root}\n${hint}",
+   "source_sha256": "32776a1c0f2e115a964f5acd2a451cab1592b3ea1078fe52710dd3001a26d70d",
    "target": "Game content path is not a directory: ${root}\n${hint}",
    "status": "machine",
    "model": "gemini-3-flash-preview",
@@ -1330,24 +1292,6 @@
    "checks": []
   },
   {
-   "key": "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除，存档会保留。",
-   "source": "确定要卸载仙侣奇缘2吗？\n游戏和启动器会被删除，存档会保留。",
-   "source_sha256": "56ca692747d3481a4928ed19ff435ec2d21e212852261a5c4d4593bc90f2e76f",
-   "target": "Are you sure you want to uninstall Xian Lv Qi Yuan 2?\nThe game and launcher will be removed, while save data will be kept.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "确定要卸载仙侣奇缘2吗？\n游戏文件（${dir}）和启动器都会被删除。\n存档默认保留，以后重新安装还能继续玩。",
-   "source": "确定要卸载仙侣奇缘2吗？\n游戏文件（${dir}）和启动器都会被删除。\n存档默认保留，以后重新安装还能继续玩。",
-   "source_sha256": "e989c435ecd95bb17380d1e1d0a338bc2f085fcc7a6fd9112b17773b87274c73",
-   "target": "Uninstall Xian Lv Qi Yuan 2?\nThe game files (${dir}) and the launcher will be removed.\nSave data is kept by default, so you can continue after reinstalling.",
-   "status": "reviewed",
-   "checks": []
-  },
-  {
    "key": "磁盘空间不足。请释放空间或更换安装位置后重试。",
    "source": "磁盘空间不足。请释放空间或更换安装位置后重试。",
    "source_sha256": "d6c589c520ea53343db846e5617fffec0323bba780fdf421d47acb525cc6548f",
@@ -1377,16 +1321,6 @@
     "agent-edited"
    ],
    "note": "agent-written (Claude): desktop multi-window (多开) title and refusals"
-  },
-  {
-   "key": "离线，未检查更新。可以直接开始游戏。",
-   "source": "离线，未检查更新。可以直接开始游戏。",
-   "source_sha256": "d5ebf4901fd467000fa1f354aa60b6e91756dcd24cb6e58acbe426806181f6d5",
-   "target": "Offline; update check skipped. You can start the game directly.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
   },
   {
    "key": "移动游戏目录",
@@ -1504,16 +1438,6 @@
    "source": "请在启动器中选择“验证并修复”，或用 --xlqy-content <目录> 指定完整的游戏内容目录。",
    "source_sha256": "aa1fd879b707ff189e41f931e979259d2ea21975463c31f2d6e5e520ce811372",
    "target": "Select \"Verify and Repair\" in the launcher, or specify a complete game content directory with --xlqy-content <dir>.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "请填写完整的安装路径（绝对路径）。",
-   "source": "请填写完整的安装路径（绝对路径）。",
-   "source_sha256": "f9477f8a6cd8e67526bb142789b2dd87ff6cb98fd095abdce29938b253fc1baf",
-   "target": "Please enter a full installation path (absolute path).",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1656,16 +1580,6 @@
    "note": "Single traditional character in font/glyph SAMPLE array; check whether 'Phoenix' is intended or if character/glyph sample should remain as-is; Font sample character in SAMPLE array"
   },
   {
-   "key": "默认位置",
-   "source": "默认位置",
-   "source_sha256": "8dd28f4f109b9986414295f4f5ea3e05480d260f8665ad87310957b478110765",
-   "target": "Default location",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "龍",
    "source": "龍",
    "source_sha256": "4834c87e2efaf72685b3c4a4c734985a3cb2629776028dcd390512d49897be06",
@@ -1687,6 +1601,530 @@
    "checks": [
     "llm-review"
    ]
+  },
+  {
+   "key": "[shell] test: choosing 退出游戏",
+   "source": "[shell] test: choosing 退出游戏",
+   "source_sha256": "e12f841f66b6dae7faeffefbb577b9ab697af3ebbf89a772d8fad561a3f53e9d",
+   "target": "[shell] test: choosing Quit Game",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "开发者",
+   "source": "开发者",
+   "source_sha256": "38084d301e3f1a31f3d1b97e95454b22615eeb3fd9d79713a8a3e64099d24f9e",
+   "target": "Developer",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "开发者工具",
+   "source": "开发者工具",
+   "source_sha256": "7521c50f0467ef367be4847f82f9f68ec6e596b49eaf547f29f148c89fbe86e1",
+   "target": "Developer Tools",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "打开日志文件",
+   "source": "打开日志文件",
+   "source_sha256": "80d2d8145a503816b88c2bcfe7020fe7fc587405e3940b01800a3516a95dde3c",
+   "target": "Open Log File",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "无法读取所选文件夹：{e}",
+   "source": "无法读取所选文件夹：{e}",
+   "source_sha256": "f14593754137935a3d08968297e9190107cf724b8e5c4c044603d0cddee4d3e7",
+   "target": "Cannot read the chosen folder: {e}",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "根目录",
+   "source": "根目录",
+   "source_sha256": "42ee2863b6d776ffdd152c2b10998745c88982692a5d0bc3e9edbdcb7b144dae",
+   "target": "Root folder",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "编辑",
+   "source": "编辑",
+   "source_sha256": "051836569928a9f91145a70e00b212b62a06c21a97d2d828cb75acd3fbe851b9",
+   "target": "Edit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "退出仙侣奇缘",
+   "source": "退出仙侣奇缘",
+   "source_sha256": "66faf1ecd66e8822696c137446b1a89d6f5fe239ce2010ab2573a74ead070415",
+   "target": "Quit XLQY",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "重新加载",
+   "source": "重新加载",
+   "source_sha256": "7bdd5ce1e298a972b0c84183c360e85ab9b80ff47231b31bf56886a6902d5f88",
+   "target": "Reload",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "把游戏从\n${from}\n移动到\n${to}\n移动时不能开始游戏，可以随时取消。存档不在游戏目录里，不受影响。",
+   "source": "把游戏从\n${from}\n移动到\n${to}\n移动时不能开始游戏，可以随时取消。存档不在游戏目录里，不受影响。",
+   "source_sha256": "82dc19cd658dcc15f27214106f3bdc53cfa810dc03146cd5494e9ec858920275",
+   "target": "Move the game from\n${from}\nto\n${to}\nThe game cannot be started while it moves; you can cancel at any time. Save data is not in the game folder and is not affected.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "确定要卸载仙侣奇缘2吗？\n游戏文件（${dir}）和启动器都会被删除。\n存档默认保留，以后重新安装还能继续玩。",
+   "source": "确定要卸载仙侣奇缘2吗？\n游戏文件（${dir}）和启动器都会被删除。\n存档默认保留，以后重新安装还能继续玩。",
+   "source_sha256": "e989c435ecd95bb17380d1e1d0a338bc2f085fcc7a6fd9112b17773b87274c73",
+   "target": "Uninstall Xian Lv Qi Yuan 2?\nThe game files (${dir}) and the launcher will be removed.\nSave data is kept by default, so you can continue after reinstalling.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "界面：${names}",
+   "source": "界面：${names}",
+   "source_sha256": "8bcd1bc6c35e0e43d2435309dcb80605fdb0257b2bd08fbe3e11588515c2b99c",
+   "target": "Interface: ${names}",
+   "status": "locked",
+   "checks": [],
+   "note": "launcher self test sample line"
+  },
+  {
+   "key": "{picture}: not made (run 验证并修复)",
+   "source": "{picture}: not made (run 验证并修复)",
+   "source_sha256": "f642ae495fa125f58842f464b7b1fbf740e25a365e9a8b8a81d978f9a3694314",
+   "target": "{picture}: not made (run Verify and repair)",
+   "status": "machine",
+   "model": "claude-opus-5-5",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "游戏画面打不开，显卡没有响应。",
+   "source": "游戏画面打不开，显卡没有响应。",
+   "source_sha256": "c7c10cc3756a92af1f49d52bef85e8ca7bc24c580d9bd828f56d760526371fca",
+   "target": "The game cannot draw: the graphics card does not answer.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "已经自动重试过，也换过别的画面方式。请依次试试：\n1. 重启电脑，再打开游戏。\n2. 更新显卡驱动。\n3. 关掉模拟器、录屏和别的游戏。\n还是不行，请把日志发到玩家群：\n${file}",
+   "source": "已经自动重试过，也换过别的画面方式。请依次试试：\n1. 重启电脑，再打开游戏。\n2. 更新显卡驱动。\n3. 关掉模拟器、录屏和别的游戏。\n还是不行，请把日志发到玩家群：\n${file}",
+   "source_sha256": "4c937679f4e316741492a3d3554162a27e8d7f45f39d07a9da9ce39521dec012",
+   "target": "The game has tried again by itself, also with other ways to draw. Please try in this order:\n1. Restart the computer and open the game again.\n2. Update the graphics driver.\n3. Close emulators, screen recorders and other games.\nIf that does not help, send the log to the player group:\n${file}",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "退出游戏",
+   "source": "退出游戏",
+   "source_sha256": "dbc0fe120d31d61a6823b1d8c015e06b9baeea017fba19a80327b696c5ca6558",
+   "target": "Quit Game",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "「{name}」不是仙侣奇缘3 的素材包、程序或更新文件。请选名字以 .xlqy 结尾的文件。",
+   "source": "「{name}」不是仙侣奇缘3 的素材包、程序或更新文件。请选名字以 .xlqy 结尾的文件。",
+   "source_sha256": "b89749111a81e5dacd07d6a371a6da51186eac3f9d79a2bea09bc631ca75ce2c",
+   "target": "\"{name}\" is not an asset pack, program or update of Xian Lv Qi Yuan 3. Choose a file ending in .xlqy.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "「{name}」已经损坏，没有使用它。请重新下载这个文件。",
+   "source": "「{name}」已经损坏，没有使用它。请重新下载这个文件。",
+   "source_sha256": "9158ba0f77e42c15762a7d2b80be6759ccb388fd613ff8b8953e7d68aed4da40",
+   "target": "\"{name}\" is damaged and was not used. Please download it again.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "「{name}」是给 {theirs} 用的。这台电脑请选名字里带 {ours} 的文件。",
+   "source": "「{name}」是给 {theirs} 用的。这台电脑请选名字里带 {ours} 的文件。",
+   "source_sha256": "0bfd4a2a550790bf7456b7b698ad0921f6bec6000d81314cbeac0ca13d0c3ff1",
+   "target": "\"{name}\" is for {theirs}. On this computer choose the file with {ours} in its name.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "「{name}」没有下载完整：应有 {} MB，现在只有 {} MB。请重新下载这个文件。",
+   "source": "「{name}」没有下载完整：应有 {} MB，现在只有 {} MB。请重新下载这个文件。",
+   "source_sha256": "0e2a99e688140e8f8b2fff7faf24265a8268a2da56afea866da5c5d184886981",
+   "target": "\"{name}\" is not complete: {} MB expected, {} MB found. Please download it again.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "「{name}」没有我们的签名，或者被改过，没有使用它。请从玩家群的群文件重新下载。",
+   "source": "「{name}」没有我们的签名，或者被改过，没有使用它。请从玩家群的群文件重新下载。",
+   "source_sha256": "9a30e3daf5bbdcc6e1ce2e7798c65f3ec3fc393dc8647f8f68622f2eb8ae4320",
+   "target": "\"{name}\" lacks our signature or was changed, so it was not used. Please download it again from the player group.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "「{name}」里有损坏的数据。没有损坏的部分已经保留。请重新下载这个文件，再从文件安装一次；也可以直接从网上下载剩下的部分。",
+   "source": "「{name}」里有损坏的数据。没有损坏的部分已经保留。请重新下载这个文件，再从文件安装一次；也可以直接从网上下载剩下的部分。",
+   "source_sha256": "ff6eb464fdab9794c7ed0ac07164a1c684443a2ca96b59a392cfbeec1871972d",
+   "target": "\"{name}\" has damaged data. The good part was kept. Download the file again and install from it once more, or simply download the rest.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "下载 ${s.files_missing} MB",
+   "source": "下载 ${s.files_missing} MB",
+   "source_sha256": "f87d36bbaae581cb56bfefc679eef9b80416eaa1d391ff3ea860d088610c7212",
+   "target": "Download ${s.files_missing} MB",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "从文件安装",
+   "source": "从文件安装",
+   "source_sha256": "7bc03302e1e4f67cabbaaea5ffc64b9a0f0b8ec883fd23a2fd2b82bf71df71f6",
+   "target": "Install from file",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "从文件安装…",
+   "source": "从文件安装…",
+   "source_sha256": "ba20b64ff707bb631324e877e8a3cf503cfe775832083d6f6da03161786964d5",
+   "target": "Install from file...",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "仙侣奇缘3 安装文件",
+   "source": "仙侣奇缘3 安装文件",
+   "source_sha256": "d32f1f5a280a6c095f82d249d7ffa5b6c17489e0436e349381b954ce94c17d2b",
+   "target": "Xian Lv Qi Yuan 3 files",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "再选一个文件…",
+   "source": "再选一个文件…",
+   "source_sha256": "8711a3c4b4bba8453ebe63592e759a6587c6e8cc666c33e1a74cef83f651abbe",
+   "target": "Choose another file...",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "可以从网上下载缺少的部分，也可以再选一个文件，例如「素材包」。",
+   "source": "可以从网上下载缺少的部分，也可以再选一个文件，例如「素材包」。",
+   "source_sha256": "6acd251aa9b1aeb68a6c9e5a33ad55861b5a853c71820e85d59e6b7b11df3922",
+   "target": "You can download the rest, or choose another file, such as the asset pack.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "安装 {version} 还缺 {missing} MB，所选的文件里没有。",
+   "source": "安装 {version} 还缺 {missing} MB，所选的文件里没有。",
+   "source_sha256": "ad6ba4a78cb0d5ad1976712b2359bf638e13fafe21252f5cdcf63e5dcd40c7df",
+   "target": "Installing {version} needs {missing} MB more, which the chosen files do not have.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "安装完成：{version}（从文件读取 {} MB，下载 {} MB）。",
+   "source": "安装完成：{version}（从文件读取 {} MB，下载 {} MB）。",
+   "source_sha256": "c5500a35f8e7b7f917112fd3caa77cf62664a1ae6ee682478f3bc6478a8ad1cd",
+   "target": "Installed: {version} ({} MB from files, {} MB downloaded).",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "将从文件安装：{}。点“安装”开始。",
+   "source": "将从文件安装：{}。点“安装”开始。",
+   "source_sha256": "31bd9cd6935cc441d43964e7d112826ae498e6ada90dc2cd1883e4a1a4a74905",
+   "target": "Installing from files: {}. Click \"Install\" to start.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "已经装好的就是 {version}，修复了 {} 个损坏或缺失的文件。",
+   "source": "已经装好的就是 {version}，修复了 {} 个损坏或缺失的文件。",
+   "source_sha256": "84ab385b50463ec45bbe609936df9b785a833dfbfe38168a818de3a9764d93f5",
+   "target": "{version} is already installed; {} damaged or missing files were repaired.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "已经装好的就是 {version}，文件全部完好，不需要再装。",
+   "source": "已经装好的就是 {version}，文件全部完好，不需要再装。",
+   "source_sha256": "33408b437d480d670357f446e1e6d041a5bd02c040d34457dc9f8be77ae64e4b",
+   "target": "{version} is already installed and all files are fine.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "已经装好的就是 {version}，正在检查文件……",
+   "source": "已经装好的就是 {version}，正在检查文件……",
+   "source_sha256": "37f35256a32854638528df249a1106958b79e8e51400654d53e8fcb41d4ad207",
+   "target": "{version} is already installed; checking its files...",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "所选的文件是 {version}，已经装好的 {installed} 更新。什么都没有改动。",
+   "source": "所选的文件是 {version}，已经装好的 {installed} 更新。什么都没有改动。",
+   "source_sha256": "91c949b0f7a276021d18c15d68fe0cdb7f069aff85df3f0befb3fab503de75af",
+   "target": "The chosen file is {version}, the installed {installed} is newer. Nothing was changed.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "无法读取「{name}」。请确认文件还在原来的位置，而且没有被别的程序占用。",
+   "source": "无法读取「{name}」。请确认文件还在原来的位置，而且没有被别的程序占用。",
+   "source_sha256": "3892b14bd1259cab42c8dd7e6c13e7bf0d63cda36ab7f76c347c0a834dfa9847",
+   "target": "Cannot read \"{name}\". Make sure the file is still there and not in use by another program.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "无法读取「{}」。请确认文件还在原来的位置，而且没有被别的程序占用。",
+   "source": "无法读取「{}」。请确认文件还在原来的位置，而且没有被别的程序占用。",
+   "source_sha256": "96792f937a42cbdec0714c3baee1a53e0051c862e4ce7a8b3d5ec2e26ed3c34e",
+   "target": "Cannot read \"{}\". Make sure the file is still there and not in use by another program.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "无法读取所选文件：{e}",
+   "source": "无法读取所选文件：{e}",
+   "source_sha256": "23d25fa12e9fc12da0b68c45743a12a9201a097496cd88e83b61c15c91524f64",
+   "target": "Cannot read the chosen file: {e}",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "正在从文件安装 {version}……",
+   "source": "正在从文件安装 {version}……",
+   "source_sha256": "fe11d1b488481edbd9b7788c707617f44eeac97c35cd9ecbade3fe8758ed9a83",
+   "target": "Installing {version} from files...",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "正在停下现在的操作……",
+   "source": "正在停下现在的操作……",
+   "source_sha256": "aa27b277634321e01a30b69d8f8547544b8894a2fb0fa3059ea4e46d433a8ef8",
+   "target": "Stopping the current operation...",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "正在查看文件……",
+   "source": "正在查看文件……",
+   "source_sha256": "76fcd16b7eaae10399a43d7c2a7d581fab905aff6f3d2d6e47863c04033aa45c",
+   "target": "Looking at the files...",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "正在读取安装文件",
+   "source": "正在读取安装文件",
+   "source_sha256": "bf11cd39f5f8bed68f20445a87ae6e4ce979e868b0d7ac60568eae6649b1d94d",
+   "target": "Reading installation files",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "素材包已经选好，但是现在连不上下载服务器。请再点「从文件安装」，把「程序」文件也选上。",
+   "source": "素材包已经选好，但是现在连不上下载服务器。请再点「从文件安装」，把「程序」文件也选上。",
+   "source_sha256": "076e04db12199fbb9d3eb4e5fba16ee4ffaa57b7bb2b152ed05198f261eaea84",
+   "target": "The asset pack is fine, but the download server cannot be reached. Click \"Install from file\" again and choose the program file too.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "群文件里有三种，名字都以 .xlqy 结尾：\n· 新装：选「素材包」和「程序」，两个可以一起选，也可以分两次选。\n· 已经装了上一版：选「更新」。\n· 装了更早的版本，或者装坏了：选「程序」。\n文件会先核对签名。已经有的不再复制，还缺的会先告诉你有多大。详细步骤在官网的下载页。",
+   "source": "群文件里有三种，名字都以 .xlqy 结尾：\n· 新装：选「素材包」和「程序」，两个可以一起选，也可以分两次选。\n· 已经装了上一版：选「更新」。\n· 装了更早的版本，或者装坏了：选「程序」。\n文件会先核对签名。已经有的不再复制，还缺的会先告诉你有多大。详细步骤在官网的下载页。",
+   "source_sha256": "6c6d74804fb62fb61ee66d46a51a75b9918adddaa3c1c3f2957947837058ec24",
+   "target": "There are three kinds of files, all ending in .xlqy:\n- New installation: the asset pack and the program, together or one after the other.\n- The previous version is installed: the update.\n- An older or broken installation: the program.\nThe signature is checked first. What you already have is not copied again, and you are told how much is missing. The download page has the full guide.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "这个文件不能用。",
+   "source": "这个文件不能用。",
+   "source_sha256": "7cb33e428ab9a5a73bcaa4fbabace052fd0cd71ae9badad01f3d306c61eedfd4",
+   "target": "This file cannot be used.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "选择文件…",
+   "source": "选择文件…",
+   "source_sha256": "29d75b8eb8866bb468c8e23fb8937ed0695d1892b6da804baee01f1c10a7b393",
+   "target": "Choose files...",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "选择素材包、程序或更新文件",
+   "source": "选择素材包、程序或更新文件",
+   "source_sha256": "0edcfed1451f89865583717410cc0904ca05e3919f768018ebfea238829643cb",
+   "target": "Choose asset pack, program or update files",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "素材包",
+   "source": "素材包",
+   "source_sha256": "b05b03c68b6e0f0fe95c3a34338aff2f4c1452ce66106a6269b394964fb07d27",
+   "target": "asset pack",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "程序",
+   "source": "程序",
+   "source_sha256": "5d942dbe52a4603997b3f38346523c6fdd0b8bbcd2ab82e357d1a940a864dc16",
+   "target": "program",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "更新",
+   "source": "更新",
+   "source_sha256": "3055a035f0eb7a8b00ddc95c65ab5de8fc1df0436e13adfb45607bdaa03673fc",
+   "target": "update",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "可以再等一会儿，也可以重新打开。重新打开以后会回到登录界面，记住了登录状态的直接回到游戏里。",
+   "source": "可以再等一会儿，也可以重新打开。重新打开以后会回到登录界面，记住了登录状态的直接回到游戏里。",
+   "source_sha256": "5ceb4f9dc77b8c76fd53f638e70c9eb9dc5bc5668e58a71d4dec5342b73f9fd7",
+   "target": "You can wait a little longer or open the game again. It then starts at the login screen, or straight in the game if your login was remembered.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "已经自动重新打开过。请依次试试：\n1. 点「重试」。\n2. 打开启动器，点「验证并修复」。\n3. 重启电脑，再打开游戏。\n还是不行，请把日志发到玩家群：\n${file}",
+   "source": "已经自动重新打开过。请依次试试：\n1. 点「重试」。\n2. 打开启动器，点「验证并修复」。\n3. 重启电脑，再打开游戏。\n还是不行，请把日志发到玩家群：\n${file}",
+   "source_sha256": "d7f46bdcc7b2f22471d5853e89c2a93a8fd4e5f22d76116b8ff0f4bb7c87d728",
+   "target": "It was already opened again automatically. Please try in this order:\n1. Click \"Retry\".\n2. Open the launcher and click \"Verify and repair\".\n3. Restart the computer and open the game again.\nIf that does not help, send the log to the player group:\n${file}",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "打开日志",
+   "source": "打开日志",
+   "source_sha256": "99a63f34e6f36b66613a99f331db7d95560c9a853e3fb718543e7ec3f64b79eb",
+   "target": "Show log",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "游戏停下来了，没能自己恢复。",
+   "source": "游戏停下来了，没能自己恢复。",
+   "source_sha256": "f1965487873318a5c066bec1c1c319e23fefe498e36358734bd573143f74b467",
+   "target": "The game stopped and could not recover by itself.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "游戏文件缺失或损坏：${broken}。请打开启动器，点「验证并修复」。",
+   "source": "游戏文件缺失或损坏：${broken}。请打开启动器，点「验证并修复」。",
+   "source_sha256": "ad30f27aaac6e0e4036d9e087a2422adfbe08d5af0c5003a26a7f9f6121c3cf1",
+   "target": "A game file is missing or damaged: ${broken}. Open the launcher and click \"Verify and repair\".",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "游戏没有反应了。",
+   "source": "游戏没有反应了。",
+   "source_sha256": "d08b86bbf4b50be1e6fa8463ae2bc38d37a9f48b1a801488fff17851cf66ff09",
+   "target": "The game does not respond.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "继续等",
+   "source": "继续等",
+   "source_sha256": "a9f04c998779b0580788204f0f3482139415d05593d5c1af00a23aaa749201d9",
+   "target": "Keep waiting",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "重新打开游戏",
+   "source": "重新打开游戏",
+   "source_sha256": "8517498356b4d31352f1bbd917b0ee756e5b425ee85b8afff7ca71904d5a6788",
+   "target": "Open the game again",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "游戏画面一直是一片颜色。",
+   "source": "游戏画面一直是一片颜色。",
+   "source_sha256": "0cd613cfada861f66d903a1a4d8d91fa06005c9c3a4038e0bedd33a293e0c3c0",
+   "target": "The game window has shown nothing but one colour for a while.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "启动器的窗口没有显示出来。\n\n点「是」：重新打开，这次不用显卡来画窗口。\n点「否」：打开日志文件夹，窗口继续等。",
+   "source": "启动器的窗口没有显示出来。\n\n点「是」：重新打开，这次不用显卡来画窗口。\n点「否」：打开日志文件夹，窗口继续等。",
+   "source_sha256": "2aed9e04ec9c5aa961c839615b158eb4949ad5889b912c0ca135bde9652ce2a7",
+   "target": "The launcher window did not appear.\n\nYes: open it again, this time without the graphics card.\nNo: open the log folder; the window keeps waiting.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "启动器的窗口还是没有显示出来。请依次试试：\n1. 重启电脑，再打开启动器。\n2. 更新 Microsoft Edge 和显卡驱动。\n3. 看看杀毒软件是不是拦住了启动器。\n\n还是不行，请把日志发到玩家群。点「确定」打开日志文件夹。",
+   "source": "启动器的窗口还是没有显示出来。请依次试试：\n1. 重启电脑，再打开启动器。\n2. 更新 Microsoft Edge 和显卡驱动。\n3. 看看杀毒软件是不是拦住了启动器。\n\n还是不行，请把日志发到玩家群。点「确定」打开日志文件夹。",
+   "source_sha256": "da213a5ebc2bd8f1c313589cc896bc4f13305fd48a41509ac3461f480d9bd2c6",
+   "target": "The launcher window still did not appear. Please try in this order:\n1. Restart the computer and open the launcher again.\n2. Update Microsoft Edge and the graphics driver.\n3. Check whether your antivirus program blocks the launcher.\n\nIf that does not help, send the log to the player group. OK opens the log folder.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "有新版本 {version}，但是游戏还开着，所以还没有更新。\n关掉所有游戏窗口，再点“更新并开始”。找不到开着的窗口，就重启电脑。\n现在点“开始游戏”，打开的还是旧版本。",
+   "source": "有新版本 {version}，但是游戏还开着，所以还没有更新。\n关掉所有游戏窗口，再点“更新并开始”。找不到开着的窗口，就重启电脑。\n现在点“开始游戏”，打开的还是旧版本。",
+   "source_sha256": "db6661193b9fac060ad435638f9b0ab6d36d01837623038dfd7a915908fd8d2d",
+   "target": "Version {version} is available, but the game is still open, so it was not updated.\nClose all game windows, then click \"Update and play\". If you cannot find an open window, restart the computer.\n\"Play\" now still opens the old version.",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "生成高清图片需要 {} GB，只剩 {} GB",
+   "source": "生成高清图片需要 {} GB，只剩 {} GB",
+   "source_sha256": "6602f97514d0dd4ab8716ebf36f673f261125f83aff3e3c629aa2b64377a4bd7",
+   "target": "Making the HD pictures needs {} GB, only {} GB left",
+   "status": "reviewed",
+   "checks": []
+  },
+  {
+   "key": "需要 {} GB，{} 只剩 {} GB",
+   "source": "需要 {} GB，{} 只剩 {} GB",
+   "source_sha256": "181418e8dbdb7ca257abe2b47386e01171138d4b327b6b7bd12e07c0ca6d70b4",
+   "target": "Needs {} GB, but {} has only {} GB left",
+   "status": "reviewed",
+   "checks": []
   }
  ]
 }

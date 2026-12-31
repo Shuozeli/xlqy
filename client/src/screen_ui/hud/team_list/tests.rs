@@ -2,7 +2,7 @@ use bevy_egui::egui;
 use xlqy_testkit::{UiPaintTrace, UiRenderTree};
 
 use crate::screen_ui::{frame::ScreenFrame, root::SourcePlane};
-use crate::ui::{Gender, PlayerMenuSource, TeamMember, UiEvent, WorldSnapshot};
+use crate::ui::{Gender, OnlineClient, PlayerMenuSource, TeamMember, UiEvent, WorldSnapshot};
 
 fn world() -> WorldSnapshot {
     let mut world = WorldSnapshot::default();
@@ -23,6 +23,7 @@ fn world() -> WorldSnapshot {
             prof: "道家".into(),
             gender: Gender::Female,
             hp: [100, 400],
+            online_client: OnlineClient::Web,
             ..Default::default()
         },
     ];
@@ -136,6 +137,24 @@ fn rows_paint_source_frame_name_and_life_bar_at_source_offsets() {
     let other = node(&trace, "hud.team-list.1.life").rect.unwrap();
     assert_eq!((own.x, own.y, own.width), (66800, 13800 + 2700, 7125));
     assert_eq!(other.width, 2375);
+}
+
+#[test]
+fn a_member_who_is_offline_is_grey_says_so_and_has_an_empty_life_bar() {
+    // Arrange
+    let context = egui::Context::default();
+    let mut world = world();
+    world.team.members[1].online_client = OnlineClient::Unknown;
+
+    // Act
+    let (_, trace) = run(&context, &world, 18.0, Vec::new());
+
+    // Assert
+    assert!(matches!(
+        node(&trace, "hud.team-list.1.name").paint.as_slice(),
+        [UiPaintTrace::Text { value, color, .. }] if value == "队员乙 离线" && color == "#a0a0a0"
+    ));
+    assert_eq!(node(&trace, "hud.team-list.1.life").rect.unwrap().width, 0);
 }
 
 #[test]

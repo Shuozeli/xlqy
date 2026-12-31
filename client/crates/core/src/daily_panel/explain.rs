@@ -2,7 +2,7 @@
 //! (checked 2026-12-11):
 //!
 //! - 强化 (equipment and pets alike): `crafting::enhance_source_equipment`
-//!   and the `data/items/crafting` declaration (强化宝石 + 仙币 + 元神 per try, a
+//!   and the `data/items/crafting` declaration (强化宝石 + 钱 + 元神 per try, a
 //!   failure drops stars but never breaks the item, 16-star hard cap, class
 //!   caps 法器3/宝器5/仙器7/神器16, 强化幸运符 +10%, 强化保护, 强化灵符,
 //!   `equipment_progression::enhance_pity`); every star multiplies the stats
@@ -13,7 +13,8 @@
 //!   (life, accuracy, dodge, attack and defence, after the stars).
 //! - 灵兽谷: the `data/dungeons/trials` declaration (first floor by 资质, daily
 //!   and first-clear rewards per floor, 2 reward runs a day).
-//! - 雪刃虎: `starter_pack::contents` (level 80, 忠诚 220, 神器, +11 stars).
+//! - 仙灵兽: `starter_pack.pet` of `data/v3/economy` (level 60, 忠诚 220,
+//!   +5 stars).
 //!
 //! Players call 宠物资质 「宠物属性强化」 (灵兽谷 stones raise the pet's stats)
 //! and mix it up with 强化宝石, which adds 「+N」 stars; the second page puts
@@ -50,11 +51,11 @@ pub fn topics() -> Vec<ExplainTopic> {
             lead: crate::tr!("灵兽谷的兽魂石加宠物资质，必定成功；强化宝石加「+N」星级，可能失败。"),
             lines: vec![
                 crate::tr!("宠物属性强化就是提升宠物资质：只用兽魂石，只对宠物有效，在活动大使→灵兽使者办理，不会失败也不会倒退。"),
-                crate::tr!("强化宝石：装备、坐骑、宠物都能用，每次还要仙币和元神，在杭州城欧冶子处办理。强化宠物要先把它单独放进生活技能栏。"),
-                crate::tr!("每升1星，生命、攻击、防御、命中、闪避都乘1.15（逐星叠乘）。上限：法器+3、宝器+5、仙器+7、神器（神兽）+16。"),
+                crate::tr!("强化宝石：装备、坐骑、宠物都能用，每次还要钱和元神，在「神兵工坊」办理。"),
+                crate::tr!("每升1星，生命、攻击、防御、命中、闪避都乘1.15（逐星叠乘）。上限：法器+3、宝器+5、仙器+7、神器+16；宠物最高+11。"),
                 crate::tr!("强化失败可能掉星，但不会碎。强化幸运符成功率+10%，强化保护失败不掉星，强化灵符少掉1星；连续失败会积累保底，满了下一次必成。"),
                 crate::tr!("两者可以叠加：先按星级算属性，再乘资质加成。"),
-                crate::tr!("灵兽谷的另一种宝石灵泉露也不是强化材料：它给宠物加7天灵泉，出战时每5秒回500点生命。"),
+                crate::tr!("灵兽谷的单宠灵泉露也不是强化材料：它给一只宠物加1天灵泉，出战时每5秒回500点生命。"),
             ],
         },
         ExplainTopic {
@@ -71,14 +72,14 @@ pub fn topics() -> Vec<ExplainTopic> {
             ],
         },
         ExplainTopic {
-            id: "tiger",
-            title: crate::tr!("新手雪刃虎+11"),
-            lead: crate::tr!("新手大礼包送的雪刃虎已经强化到+11。"),
+            id: "starter-pet",
+            title: crate::tr!("新手仙灵兽+5"),
+            lead: crate::tr!("新手大礼包送的仙灵兽已经强化到+5。"),
             lines: vec![
-                crate::tr!("雪刃虎：80级、忠诚220（已满）、神兽，强化+11，属性约为未强化时的4.7倍。"),
-                crate::tr!("宠物强化最高+11，它已经到顶，不用再强化。"),
-                crate::tr!("想让它更强就提升宠物资质：带它打灵兽谷，或在每日任务的自选奖励里选兽魂石，最多再加35%。"),
-                crate::tr!("星级不增加佩戴等级，角色10级就能带它出战。"),
+                crate::tr!("仙灵兽：60级、忠诚220（已满），强化+5，属性约为未强化时的2倍。"),
+                crate::tr!("可以在「神兵工坊」的宠骑养成里继续强化，那里写着它最高能到几星。"),
+                crate::tr!("还想更强就提升宠物资质：带它打灵兽谷，或在每日任务的自选奖励里选兽魂石，最多再加35%。"),
+                crate::tr!("更好的宠物来自野外捕捉和天兽令，传世神兽出战时有专属效果。"),
             ],
         },
     ]

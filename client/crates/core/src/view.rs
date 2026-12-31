@@ -14,6 +14,9 @@ use super::model::{
 };
 use super::world::*;
 
+mod item_menu;
+use item_menu::build_item_menu;
+
 /// Player gender (原 File[Sex]) — an enum, never a bare int.
 /// `head_dir()` gives the portrait folder (男主角/女主角).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -109,6 +112,8 @@ pub struct ItemView {
     pub icon: String,
     pub qty: i64,
     pub enchant: i64, // +N badge (0 = none)
+    pub item_class: i64, // 0 凡 / 1 法 / 2 宝 / 3 仙 / 4 神
+    pub has_v3_enchant: bool,
     pub equip_kind: Option<u8>,
     pub equippable: bool, // click → equip
     pub usable: bool,     // click → use (else sell)
@@ -124,6 +129,8 @@ impl ItemView {
             icon,
             qty: it.qty,
             enchant: it.enchant,
+            item_class: it.item_class,
+            has_v3_enchant: it.v3_enchant_remaining_secs > 0,
             // `SnapItemDef.equip_slot` is an unsigned source-kind field, so
             // non-equipment definitions decode with zero as well.  The item
             // instance carries the authoritative classification; using the
@@ -139,8 +146,10 @@ impl ItemView {
 mod item_tooltip;
 mod shelf_tooltip;
 mod tooltip_stats;
+mod v3_piece_tooltip;
 pub use item_tooltip::ItemTooltip;
 pub use shelf_tooltip::{cash_shelf_tooltip, item_definition_tooltip};
+pub use v3_piece_tooltip::v3_piece_tooltip;
 use tooltip_stats::EffectiveTooltipStats;
 
 /// The instance sitting at `slot` (bag/equip), by its `i`.
@@ -191,6 +200,28 @@ pub fn inspected_item_tooltip(w: &WorldSnapshot, equip: bool, index: u32) -> Opt
     };
     let inst = side.iter().find(|item| item.i == i64::from(index))?;
     item_tooltip_for_instance(w, inst)
+}
+
+/// 启缘 and 缘启: 之戒, 铜戒, 银戒, 金戒 and 钻戒. By id, as the names depend on
+/// the language.
+const QUEST_RINGS: [&str; 10] = [
+    "item/53938e071cddec9a",
+    "item/72cdbee98c539bc6",
+    "item/7b55168eae47af9f",
+    "item/3b0d31e8b3495d16",
+    "item/d74ca46c4d950abc",
+    "item/9ef509db50ca74d2",
+    "item/a88893f9403016ae",
+    "item/7e2a71ff5fe1976f",
+    "item/340c6ee93e5de085",
+    "item/c5040d0a4aae409b",
+];
+
+/// The weekly ring of 八仙任务 may be traded, although the catalogue says no to
+/// all of [`QUEST_RINGS`]: only this one has lines of its own
+/// (`quest_ring::may_change_hands` in the server).
+fn is_quest_ring_with_lines(inst: &ItemInstance) -> bool {
+    !inst.v3_innate_affixes.is_empty() && QUEST_RINGS.contains(&inst.definition_id.as_str())
 }
 
 fn item_tooltip_for_instance(w: &WorldSnapshot, inst: &ItemInstance) -> Option<ItemTooltip> {
@@ -269,7 +300,6 @@ fn item_tooltip_for_instance(w: &WorldSnapshot, inst: &ItemInstance) -> Option<I
         bound: inst.bound,
         quality: inst.quality,
         item_class: inst.item_class,
-        unidentified: inst.unidentified,
         wu_xing: inst.wu_xing,
         appearance_flags: inst.appearance_flags,
         gem_count: inst.gem_count,
@@ -322,7 +352,7 @@ fn item_tooltip_for_instance(w: &WorldSnapshot, inst: &ItemInstance) -> Option<I
             crate::item_catalogue::scaled_restores(d, ch)
         }),
         cannot_drop: def.is_some_and(|d| d.cannot_drop),
-        cannot_trade: def.is_some_and(|d| d.cannot_trade),
+        cannot_trade: def.is_some_and(|d| d.cannot_trade) && !is_quest_ring_with_lines(inst),
         cannot_player_sell: def.is_some_and(|d| d.cannot_player_sell),
         description: def.map_or_else(String::new, |d| d.description.clone()),
         inlay_stacks: inst.inlay_stacks.clone(),
@@ -333,6 +363,9 @@ fn item_tooltip_for_instance(w: &WorldSnapshot, inst: &ItemInstance) -> Option<I
         pet_spring_interval_secs: inst.pet_spring_interval_secs,
         pet_aptitude: inst.pet_aptitude,
         mount_tier: inst.mount_tier,
+        v3_innate_affixes: inst.v3_innate_affixes.clone(),
+        v3_enchant_label: inst.v3_enchant_label.clone(),
+        v3_enchant_remaining_secs: inst.v3_enchant_remaining_secs,
     })
 }
 
@@ -500,42 +533,8 @@ pub struct ItemMenuView {
 
 /// Action number of the added 批量使用 row (the source rows are 0..=6).
 pub const ITEM_MENU_BATCH_USE: u8 = 7;
-
-fn build_item_menu(model: &UiModel, world: &WorldSnapshot) -> Option<ItemMenuView> {
-    let menu = model.item_menu.as_ref()?;
-    let occupant = super::slot_occupant(world, menu.slot)?;
-    if occupant.id != menu.item.id || occupant.qty != menu.item.qty {
-        return None;
-    }
-    let source_rows = [crate::tr!("使用"), "装备", crate::tr!("命名"), crate::tr!("认主"), crate::tr!("拆分"), crate::tr!("出售"), crate::tr!("销毁")];
-    let mut rows: Vec<_> = source_rows
-        .into_iter()
-        .enumerate()
-        .map(|(index, label)| ItemMenuRowView {
-            index: index as u8,
-            label,
-        })
-        .collect();
-    // 批量使用 sits right under 使用, for stacks only. The seven source rows
-    // keep their action numbers.
-    if menu.offers_batch_use() {
-        rows.insert(
-            1,
-            ItemMenuRowView {
-                index: ITEM_MENU_BATCH_USE,
-                label: crate::tr!("批量使用"),
-            },
-        );
-    }
-    let extra_height = 20 * (rows.len() as i32 - 7);
-    Some(ItemMenuView {
-        slot: menu.slot,
-        item_name: occupant.name,
-        x: menu.anchor_x.clamp(0, 742) as f32,
-        y: menu.anchor_y.clamp(0, 430 - extra_height) as f32,
-        rows,
-    })
-}
+/// Action number of the added 展示 row, in the bag and on worn things.
+pub const ITEM_MENU_SHOW: u8 = 8;
 
 /// The bag/equip index a held item was lifted from renders EMPTY (it's on the
 /// cursor now, not yet dropped).
@@ -810,6 +809,8 @@ pub struct LifeSkillView {
 /// The 生活技能 window's view, also for a client that keeps it in a sheet of
 /// its own.
 pub fn build_life_skill(model: &UiModel, w: &WorldSnapshot) -> LifeSkillView {
+    // The place is the operation's number. 15 was 升华 and 19 was 鉴定, which
+    // 3.0 has not.
     const OPERATIONS: [&str; 21] = [
         "造帽子",
         "造护腕",
@@ -826,11 +827,11 @@ pub fn build_life_skill(model: &UiModel, w: &WorldSnapshot) -> LifeSkillView {
         "镶嵌",
         "认主",
         "炼化",
-        "升华",
+        "",
         "复活",
         "驯化",
         "修理",
-        "鉴定",
+        "",
         "销毁",
     ];
     let selected_operation = model.craft_operation.min(20);
@@ -881,7 +882,7 @@ pub fn build_life_skill(model: &UiModel, w: &WorldSnapshot) -> LifeSkillView {
         .get(selected_recipe)
         .map_or(0, |recipe| recipe.requirements.len());
     let scroll_starts = [
-        model.craft_scroll[0].min(OPERATIONS.len().saturating_sub(11)),
+        model.craft_scroll[0].min((OPERATIONS.len() - 1).saturating_sub(11)),
         model.craft_scroll[1].min(recipes.len().saturating_sub(11)),
         model.craft_scroll[2].min(requirement_count.saturating_sub(11)),
     ];
@@ -893,6 +894,7 @@ pub fn build_life_skill(model: &UiModel, w: &WorldSnapshot) -> LifeSkillView {
         operations: OPERATIONS
             .iter()
             .enumerate()
+            .filter(|(_, label)| !label.is_empty())
             .map(|(action, label)| CraftOperationView {
                 action: action as u8,
                 label: crate::i18n::display_label(label),
@@ -1026,6 +1028,8 @@ pub use friend::{FriendEntry, FriendView};
 /// 用户资料窗 (KmUserDataLog, 用户资料.img 446×163) — 在线好友「看好友」的 9 字段。
 #[derive(Clone, PartialEq, Debug)]
 pub struct UserDataView {
+    /// Shown instead of the data until the page that was asked for is there.
+    pub notice: Option<String>,
     pub source: UserData,
     pub equip: Vec<Option<ItemView>>,
     pub bag: Vec<Option<ItemView>>,
@@ -1044,41 +1048,6 @@ pub struct UserDataView {
     pub portrait: i64, // 该玩家选择的头像索引
     pub gender: Gender,
 }
-fn build_userdata(_model: &UiModel, w: &WorldSnapshot) -> UserDataView {
-    let u = &w.userdata;
-    let sparse = |items: &[ItemInstance], slots: usize| {
-        let mut out = vec![None; slots];
-        for item in items {
-            if let Some(target) = usize::try_from(item.i)
-                .ok()
-                .and_then(|index| out.get_mut(index))
-            {
-                *target = Some(ItemView::from_instance(item, &w.item_defs));
-            }
-        }
-        out
-    };
-    UserDataView {
-        source: u.clone(),
-        equip: sparse(&u.equip, 10),
-        bag: sparse(&u.bag, 40),
-        inspection_kind: u.inspection_kind.clone(),
-        name: u.name.clone(),
-        favor: u.favor,
-        level: u.level,
-        fame: u.fame,
-        partner: u.partner.clone(),
-        prof: u.prof.clone(),
-        guild: u.guild.clone(),
-        relation: u.relation.clone(),
-        location: u.location.clone(),
-        x: u.x,
-        y: u.y,
-        portrait: u.portrait,
-        gender: u.gender,
-    }
-}
-
 #[derive(Clone, PartialEq, Debug)]
 pub struct TradeSide {
     /// Exact 24 source slots. `None` preserves sparse offer-slot identity.
@@ -1113,9 +1082,49 @@ pub struct GuildView {
     pub notices: Vec<super::world::GuildNotice>,
     pub selected_member: usize,
     pub selected_notice: usize,
-    pub pending_invitation: Option<super::world::GuildInvitation>,
+    pub pending_invitations: Vec<super::world::GuildInvitation>,
     pub pending_applications: Vec<super::world::GuildApplication>,
     pub last_command_result: Option<super::world::GuildCommandResult>,
+}
+
+/// The request to answer now; the next one follows when it is over.
+fn server_prompt(w: &WorldSnapshot) -> Option<ServerPromptView> {
+    let team_invitation = w.pending_team_invitations.first();
+    let team_application = w.pending_team_applications.first();
+    let friend = w.pending_friend_invitations.first();
+    let trade = w.pending_trade_invitations.first();
+    let guild_invitation = w.guild.pending_invitations.first();
+    let guild_application = w.guild.pending_applications.first();
+    team_invitation
+        .map(|request| ServerPromptView::TeamInvitation {
+            leader: request.leader.clone(),
+        })
+        .or_else(|| {
+            team_application.map(|request| ServerPromptView::TeamApplication {
+                applicant: request.applicant.clone(),
+            })
+        })
+        .or_else(|| {
+            friend.map(|request| ServerPromptView::FriendInvitation {
+                requester: request.requester.clone(),
+            })
+        })
+        .or_else(|| {
+            trade.map(|request| ServerPromptView::TradeInvitation {
+                requester_name: request.requester_name.clone(),
+            })
+        })
+        .or_else(|| {
+            guild_invitation.map(|request| ServerPromptView::GuildInvitation {
+                guild_name: request.guild_name.clone(),
+                inviter: request.inviter.clone(),
+            })
+        })
+        .or_else(|| {
+            guild_application.map(|request| ServerPromptView::GuildApplication {
+                applicant: request.applicant.clone(),
+            })
+        })
 }
 
 fn build_guild(model: &UiModel, w: &WorldSnapshot) -> GuildView {
@@ -1139,7 +1148,7 @@ fn build_guild(model: &UiModel, w: &WorldSnapshot) -> GuildView {
         notices: w.guild.notices.clone(),
         selected_member: model.win(WindowId::Guild).map_or(0, |state| state.selected),
         selected_notice: model.guild_selected_notice,
-        pending_invitation: w.guild.pending_invitation.clone(),
+        pending_invitations: w.guild.pending_invitations.clone(),
         pending_applications: w.guild.pending_applications.clone(),
         last_command_result: w.guild.last_command_result.clone(),
     }
@@ -1192,7 +1201,7 @@ pub struct NearbyView {
     pub actions: Vec<String>,
 }
 fn build_nearby(model: &UiModel, w: &WorldSnapshot) -> NearbyView {
-    let sel = model.win(WindowId::Nearby).map_or(0, |ws| ws.selected);
+    let sel = crate::player_sheet::picked_row(model, w, WindowId::Nearby);
     let players = super::world::nearby_players(w)
         .into_iter()
         .enumerate()
@@ -1238,21 +1247,13 @@ pub enum ModalView {
         owner: ModalOwner,
         prompt: String,
         draft: String,
+        /// The number typed is an amount of 钱.
+        money: bool,
     },
 }
 
-/// Server-owned prompts use the source client's global MessageTip surface.
-/// They are deliberately independent from whether the related domain window
-/// (for example the guild panel) is open.
-#[derive(Clone, PartialEq, Debug)]
-pub enum ServerPromptView {
-    TeamInvitation { leader: String },
-    TeamApplication { applicant: String },
-    FriendInvitation { requester: String },
-    TradeInvitation { requester_name: String },
-    GuildInvitation { guild_name: String, inviter: String },
-    GuildApplication { applicant: String },
-}
+mod server_prompt;
+pub use server_prompt::ServerPromptView;
 
 /// The whole screen as declarative state. Sub-views are `Some` only when their
 /// window is open (z-order in `windows_open`).
@@ -1288,6 +1289,7 @@ pub struct ViewState {
     pub player_log: Option<crate::player_log::PlayerLogView>,
     pub activity_hub: Option<crate::activity_hub::ActivityHubView>,
     pub mailbox: Option<crate::mailbox_window::MailboxView>,
+    pub feedback: Option<crate::feedback::FeedbackView>,
 }
 
 /// Build the full [`ViewState`] from the interaction model + server snapshot.
@@ -1321,82 +1323,26 @@ pub fn build_view(model: &UiModel, w: &WorldSnapshot) -> ViewState {
                 owner: owner.clone(),
                 msg: msg.clone(),
             },
-            super::model::Modal::Input { owner, prompt, .. } => ModalView::Input {
-                owner: owner.clone(),
-                prompt: prompt.clone(),
-                draft: model.modal_draft.clone(),
-            },
-            super::model::Modal::TradeGoldInput { owner, prompt } => ModalView::Input {
-                owner: *owner,
-                prompt: prompt.clone(),
-                draft: model.modal_draft.clone(),
-            },
-            super::model::Modal::CraftQuantityInput { owner, prompt, .. } => ModalView::Input {
-                owner: *owner,
-                prompt: prompt.clone(),
-                draft: model.modal_draft.clone(),
-            },
-            super::model::Modal::StoreGoldInput { owner, prompt, .. } => ModalView::Input {
-                owner: *owner,
-                prompt: prompt.clone(),
-                draft: model.modal_draft.clone(),
-            },
-            super::model::Modal::ShopQuantityInput { owner, prompt, .. } => ModalView::Input {
-                owner: *owner,
-                prompt: prompt.clone(),
-                draft: model.modal_draft.clone(),
-            },
-            super::model::Modal::VendingAdvertisementInput { owner, prompt }
-            | super::model::Modal::VendingPriceInput { owner, prompt, .. }
+            super::model::Modal::Input { owner, prompt, .. }
+            | super::model::Modal::CraftQuantityInput { owner, prompt, .. }
+            | super::model::Modal::ShopQuantityInput { owner, prompt, .. }
+            | super::model::Modal::VendingAdvertisementInput { owner, prompt }
             | super::model::Modal::VendingQuantityInput { owner, prompt, .. } => ModalView::Input {
                 owner: *owner,
                 prompt: prompt.clone(),
                 draft: model.modal_draft.clone(),
+                money: false,
+            },
+            super::model::Modal::TradeGoldInput { owner, prompt }
+            | super::model::Modal::StoreGoldInput { owner, prompt, .. }
+            | super::model::Modal::VendingPriceInput { owner, prompt, .. } => ModalView::Input {
+                owner: *owner,
+                prompt: prompt.clone(),
+                draft: model.modal_draft.clone(),
+                money: true,
             },
         }),
-        server_prompt: w
-            .pending_team_invitation
-            .as_ref()
-            .map(|prompt| ServerPromptView::TeamInvitation {
-                leader: prompt.leader.clone(),
-            })
-            .or_else(|| {
-                w.pending_team_application.as_ref().map(|prompt| {
-                    ServerPromptView::TeamApplication {
-                        applicant: prompt.applicant.clone(),
-                    }
-                })
-            })
-            .or_else(|| {
-                w.pending_friend_invitation.as_ref().map(|prompt| {
-                    ServerPromptView::FriendInvitation {
-                        requester: prompt.requester.clone(),
-                    }
-                })
-            })
-            .or_else(|| {
-                w.pending_trade_invitation.as_ref().map(|prompt| {
-                    ServerPromptView::TradeInvitation {
-                        requester_name: prompt.requester_name.clone(),
-                    }
-                })
-            })
-            .or_else(|| {
-                w.guild
-                    .pending_invitation
-                    .as_ref()
-                    .map(|prompt| ServerPromptView::GuildInvitation {
-                        guild_name: prompt.guild_name.clone(),
-                        inviter: prompt.inviter.clone(),
-                    })
-                    .or_else(|| {
-                        w.guild.pending_applications.first().map(|prompt| {
-                            ServerPromptView::GuildApplication {
-                                applicant: prompt.applicant.clone(),
-                            }
-                        })
-                    })
-            }),
+        server_prompt: server_prompt(w),
         windows_open: open.clone(),
         chat_channel: model.chat_channel,
         character: is(WindowId::Character).then(|| build_character(model, &w.char)),
@@ -1445,7 +1391,7 @@ pub fn build_view(model: &UiModel, w: &WorldSnapshot) -> ViewState {
         friend: is(WindowId::Friend).then(|| build_friend(model, w)),
         trade: is(WindowId::Trade).then(|| build_trade(model, w)),
         guild: is(WindowId::Guild).then(|| build_guild(model, w)),
-        user_data: is(WindowId::UserData).then(|| build_userdata(model, w)),
+        user_data: is(WindowId::UserData).then(|| crate::player_sheet::build(model, w)),
         assistant: is(WindowId::Assistant)
             .then(|| super::project_assistant_with_world(&model.assistant, w)),
         ranking: is(WindowId::TopTen).then(|| model.ranking.view()),
@@ -1454,5 +1400,6 @@ pub fn build_view(model: &UiModel, w: &WorldSnapshot) -> ViewState {
         activity_hub: is(WindowId::ActivityHub)
             .then(|| crate::activity_hub::project_hub(model, w)),
         mailbox: is(WindowId::Mailbox).then(|| crate::mailbox_window::project(model)),
+        feedback: is(WindowId::Feedback).then(|| crate::feedback::project(model)),
     }
 }

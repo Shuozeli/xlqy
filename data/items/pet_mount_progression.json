@@ -8,6 +8,7 @@
     "max_days": 14,
     "exchanges": [
       { "id": "dew", "label": "灵泉露", "cost": { "kind": "item", "name": "灵泉露", "count": 1 }, "days": 7 },
+      { "id": "single_dew", "label": "单宠灵泉露", "cost": { "kind": "item", "name": "单宠灵泉露", "count": 1 }, "days": 1 },
       { "id": "numen", "label": "元神", "cost": { "kind": "numen", "amount": 20000 }, "days": 7 },
       { "id": "knot", "label": "仙侣结", "cost": { "kind": "item", "name": "仙侣结", "count": 5 }, "days": 7 }
     ]
@@ -46,14 +47,15 @@
   "mount_upgrade": {
     "material": "坐骑灵羽",
     "steps": [
+      { "from_tier": 50, "count": 10 },
       { "from_tier": 60, "count": 20 },
       { "from_tier": 70, "count": 40 },
       { "from_tier": 80, "count": 60 }
     ],
     "lines": [
-      { "id": "mount/释/通用/main", "profession": 1, "members": ["灵风", "锦簇", "烨火", "天灵焰"] },
-      { "id": "mount/儒/通用/main", "profession": 2, "members": ["金华", "青黛", "风火", "云晶雀"] },
-      { "id": "mount/道/通用/main", "profession": 3, "members": ["耀仙", "御天", "逐仙", "化神剑"] }
+      { "id": "mount/释/通用/main", "profession": 1, "members": ["雷霆", "灵风", "锦簇", "烨火", "天灵焰"] },
+      { "id": "mount/儒/通用/main", "profession": 2, "members": ["乱羽", "金华", "青黛", "风火", "云晶雀"] },
+      { "id": "mount/道/通用/main", "profession": 3, "members": ["幻象", "耀仙", "御天", "逐仙", "化神剑"] }
     ]
   }
 }

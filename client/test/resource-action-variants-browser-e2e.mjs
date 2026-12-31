@@ -7,6 +7,7 @@ import { installCdpTargetFilter } from './scenario-review/cdp-target-filter.mjs'
 
 installCdpTargetFilter();
 import { waitForActorAssets } from './e2e/actor-asset-gate.mjs';
+import { bodyPoint } from './e2e/resource-aim.mjs';
 import { createClock } from './scenario-review/clock.mjs';
 import { renderedFrames } from './scenario-review/browser.mjs';
 import { pinLocale } from './e2e/page-url.mjs';
@@ -95,14 +96,12 @@ async function waitFor(page, predicate, waitMs = 5_000) {
 }
 
 async function clickTarget(page, id) {
-  const point = await page.evaluate((target) => {
+  const point = bodyPoint(await page.evaluate((target) => {
     const state = JSON.parse(window.xlqy_render());
     const entity = state.entities?.find((candidate) => candidate.id === target);
     if (!entity) throw new Error(`missing target ${target}`);
-    // Aim at the body: KmObj::PtInObj's box is m_Y-80..m_Y with strict bounds
-    // (object_selection.rs), so the feet row itself can fall through to the ground.
-    return { x: 400 + entity.screen_x, y: 300 + entity.screen_y - 24 };
-  }, id);
+    return entity;
+  }, id));
   const canvas = page.locator('#game');
   const bounds = await canvas.boundingBox();
   if (!bounds) throw new Error('game canvas has no bounds');

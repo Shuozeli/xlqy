@@ -195,7 +195,7 @@ impl WebClient {
             self.tick_hero(now_ms);
             self.tick_logout(now_ms);
         }
-        self.resume_assistant();
+        self.follow_assistant();
         if self.reconnect_due_ms.is_some_and(|due| now_ms >= due) {
             self.reconnect_due_ms = None;
             self.apply(SessionEvent::ReconnectDue);

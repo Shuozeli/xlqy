@@ -53,28 +53,9 @@ describe('助手 挂机 page', () => {
     expect(rows).toHaveLength(2);
     expect(within(rows[0]).getByText('杭州城郊击败野猪×20')).toBeTruthy();
     expect(within(rows[0]).getByText('进行中')).toBeTruthy();
-    expect(within(rows[0]).getByText('7/20 · 奖励：仙币×2000')).toBeTruthy();
+    expect(within(rows[0]).getByText('7/20 · 奖励：钱×2000')).toBeTruthy();
     expect(within(rows[1]).getByText('天台山采集人参×5')).toBeTruthy();
     expect(within(rows[1]).getByText('已完成')).toBeTruthy();
-  });
-
-  it('turns 离线挂机 on and shows rate, allowance and the last report', async () => {
-    // Arrange
-    const { facade, user } = renderWorld();
-    await openAfk(user);
-
-    // Act
-    await user.click(screen.getByRole('switch', { name: '下线后继续挂机' }));
-
-    // Assert
-    expect(facade.calls).toContain('afk_offline:1');
-    const rates = within(screen.getByRole('list', { name: '挂机效率' })).getAllByRole('listitem');
-    expect(rates.map((row) => row.textContent)).toEqual(['元神 30/小时', '仙币 12000/小时', '人参 2.5/小时']);
-    expect(screen.getByText(/按在线挂机效率的70%结算/)).toBeTruthy();
-    expect(screen.getByText('今日免费时间剩余8小时，可用托管时间1小时')).toBeTruthy();
-    const report = screen.getByLabelText('上次离线结算');
-    expect(within(report).getByText('离线2小时，结算1小时（免费50分，托管10分）')).toBeTruthy();
-    expect(within(report).getByText('元神+21，仙币+8400，人参×4')).toBeTruthy();
   });
 
   it('shows a refusal message from the server', async () => {

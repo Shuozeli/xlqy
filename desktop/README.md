@@ -27,6 +27,9 @@ node package.js \
   --out ./out
 ```
 
+`--app-only` needs the app icon, which is not in the repository
+([tools/app_icon](../tools/app_icon/README.md)); without it the packaging stops.
+
 Set `XLQY_SERVER_URL` (or pass `--default-server-url wss://game.your-domain.com/ws`) to bake your online server URL into the packaged app.
 
 ## Tests

@@ -15,6 +15,8 @@ var bridge: Node = null
 var mm_data: Dictionary = {}
 ## 小地图NPC显示: off leaves teammates alone, as on the desktop.
 var show_entities := true
+## Held while it is on the screen, see `BigMapCanvas`.
+var _ground: Texture2D = null
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -61,19 +63,18 @@ func _draw() -> void:
 	var span_y := minf(wh, view_world)
 
 	var img_uri := UIKit.s(mm_data, "imgUri", "")
-	if img_uri != "" and bridge != null:
-		var tex: Texture2D = bridge.get_texture(img_uri)
-		if tex != null:
-			var tw := float(tex.get_width())
-			var th := float(tex.get_height())
-			if tw > 0.0 and th > 0.0:
-				var src := Rect2(
-					(min_x / ww) * tw,
-					(min_y / wh) * th,
-					(span_x / ww) * tw,
-					(span_y / wh) * th
-				)
-				draw_texture_rect_region(tex, Rect2(0, 0, w, h), src)
+	_ground = bridge.get_texture(img_uri) if img_uri != "" and bridge != null else null
+	if _ground != null:
+		var tw := float(_ground.get_width())
+		var th := float(_ground.get_height())
+		if tw > 0.0 and th > 0.0:
+			var src := Rect2(
+				(min_x / ww) * tw,
+				(min_y / wh) * th,
+				(span_x / ww) * tw,
+				(span_y / wh) * th
+			)
+			draw_texture_rect_region(_ground, Rect2(0, 0, w, h), src)
 
 	var dest_v: Variant = mm_data.get("dest", null)
 	if typeof(dest_v) == TYPE_ARRAY and (dest_v as Array).size() >= 2:

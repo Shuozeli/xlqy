@@ -18,8 +18,10 @@ fn original_four_group_and_memo_rectangles_are_exact_and_no_old_filter_controls_
         assert_eq!(group.min - origin, bevy_egui::egui::vec2(x, y));
         assert_eq!(group.size(), bevy_egui::egui::vec2(201.0, h));
         let memo = fixture.rect(&format!("assistant.filters.{kind}.memo"));
-        assert_eq!(memo.min - group.min, bevy_egui::egui::vec2(16.0, 40.0));
-        assert_eq!(memo.size(), bevy_egui::egui::vec2(169.0, h - 56.0));
+        // 自动打怪 has two rows of monster colours above its Memo.
+        let grades = if kind == 4 { 38.0 } else { 0.0 };
+        assert_eq!(memo.min - group.min, bevy_egui::egui::vec2(16.0, 40.0 + grades));
+        assert_eq!(memo.size(), bevy_egui::egui::vec2(169.0, h - 56.0 - grades));
     }
     assert!(!nodes
         .iter()

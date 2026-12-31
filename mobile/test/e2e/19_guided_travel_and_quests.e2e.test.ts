@@ -27,6 +27,7 @@ const WORLD = {
       password: { kind: 'test-default' },
       characters: [
         character('guide-traveller', '寻路旅人甲', 2000, 1600),
+        character('guide-newcomer', '刚来的新人', 7600, 9500, { level: 1, ascension: 0 }),
         character('guide-quester', '自动任务乙', 7136, 9904, {
           // 仙侣助手 only fights with skills that are on the quick bar.
           equipment: [{ slot: 'weapon', item: '青霜剑' }],
@@ -112,6 +113,20 @@ describe('19 · Guided travel and guided quests', () => {
       'the stick stopped the guide',
     );
   }, 180_000);
+
+  it('leads a newcomer without a quest to the person with the first one', async () => {
+    await harness.act('logout', 'login');
+    await login('刚来的新人');
+    await harness.waitForHud('hud.quest.auto', 8_000);
+    expect((await guide())?.tip?.npc).toBe('严老汉');
+
+    await harness.tapHud('hud.quest');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.convo ? true : null),
+      60_000,
+      'the newcomer talks to 严老汉',
+    );
+  }, 120_000);
 
   it('hunts the open goal and hands the quest in', async () => {
     await harness.act('logout', 'login');

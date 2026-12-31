@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { APP_PKG, HEADLESS, MobileDeviceHarness, sleep } from './harness';
+import { APP_ACTIVITY, APP_PKG, HEADLESS, MobileDeviceHarness, sleep } from './harness';
 
 // What only a real Android has: its keyboard over the game, its file page, its
 // clipboard, and the Back key all the way out of the app.
@@ -257,7 +257,65 @@ describe.skipIf(HEADLESS)('23 · The phone itself: keyboard, file page, clipboar
     await harness.tapHud('sheet.map.close');
   });
 
-  it('TC-23.5: Back leaves the aiming, then the window, then asks; 退出游戏 ends the app', async () => {
+  /** The guide addresses that Android was asked to open, newest last. */
+  const asked = () =>
+    [...harness.adb('shell', 'dumpsys', 'activity', 'intents').matchAll(/dat=(https:\/\/xlqy\.koevol\.com\S*)/g)].map(
+      ([, url]) => decodeURIComponent(url),
+    );
+  const guide = (page: string) => `https://xlqy.koevol.com/guide/${page}`;
+
+  it('TC-23.5: the 「?」 of a window opens its tutorial in the browser, and the game is still there after it', async () => {
+    // Arrange
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.assistant');
+    const { hero } = await harness.snap();
+
+    // Act
+    await harness.tapHud('sheet.assistant.guide');
+
+    // Assert
+    try {
+      await harness.waitUntil(async () => (front().includes(APP_PKG) ? null : true), 10_000, 'another app in front', 250);
+      const want = guide('systems/#仙侣助手-挂机');
+      await harness.waitUntil(async () => (asked().includes(want) ? true : null), 10_000, want, 500);
+      await sleep(3_000);
+    } finally {
+      harness.adb('shell', 'am', 'start', '-n', APP_ACTIVITY);
+    }
+    await inFront(new RegExp(APP_PKG), 'the game again');
+    await harness.waitForHud('sheet.assistant', 8_000);
+    const back = await harness.snap();
+    expect(back.inGame).toBe(true);
+    expect(back.hero.name).toBe(hero.name);
+    await harness.tapHud('sheet.assistant.close');
+  });
+
+  it('TC-23.6: 设置 → 教程 lists every tutorial; without a network a tap says so', async () => {
+    // Arrange
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.settings');
+    await harness.tapHud('settings.guide');
+    await harness.waitForHud('sheet.guide', 5_000);
+    const listed = Object.keys(await harness.hudMap()).filter((id) => id.startsWith('guide.'));
+    harness.adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable');
+    await sleep(1_500);
+
+    try {
+      // Act
+      await harness.tapHud('guide.alchemy');
+
+      // Assert
+      await harness.waitForNotice('现在没有网络', 15_000);
+      expect(front()).toContain(APP_PKG);
+      expect((await harness.snap()).inGame).toBe(true);
+    } finally {
+      harness.adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable');
+    }
+    expect(listed.length).toBeGreaterThan(30);
+    await harness.tapHud('sheet.guide.close');
+  });
+
+  it('TC-23.7: Back leaves the aiming, then the window, then asks; 退出游戏 ends the app', async () => {
     // A held key waits for a place: Back gives it up and nothing else.
     const [x, y, w, h] = await harness.waitForHud('hud.attack');
     const at = [String(Math.round(x + w / 2)), String(Math.round(y + h / 2))];

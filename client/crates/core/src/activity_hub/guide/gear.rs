@@ -4,13 +4,11 @@
 //!   法器 3 / 宝器 5 / 仙器 7 / 神器 20 under the 16-star hard cap,
 //!   per-star gems and rates), `crafting::enhance_source_equipment` (幸运符
 //!   +10, 强化保护, 强化灵符) and `equipment_progression::enhance_pity` (200).
-//! - 洗练: the `data/items/equipment_refine` declaration (60/28/10/2, pity
-//!   20 / 100) and `equipment_progression::refine`.
-//! - 锻造 / 升级: `equipment_progression::forge` (10 fragments, 20,000 gold
-//!   and 500 元神 per level) and `task_ir::ouyezi_upgrade`.
+//! - 品阶, 词条 and 附魔: `data/v3/equipment_rules`; there is no tier
+//!   upgrade, no 洗练 and no forging in 3.0. 升级: `task_ir::ouyezi_upgrade`.
 //! - 宝石镶嵌: the `data/items/equipment_inlay` declaration (19 single-attribute gems,
 //!   T1-T5 base costs 1-5, `base_cost * 2^stacks` per stack, uncapped),
-//!   `equipment_progression::inlay` (one identified equipment piece or mount
+//!   `equipment_progression::inlay` (one equipment piece or mount
 //!   in the 生活技能栏, 镶嵌 operation), the `equipment_recycle` declaration (batch
 //!   recycle and its daily gem cap) and the reward declarations that roll
 //!   `random_inlay_gem` (签到, 活跃度宝箱, 每日委托, daily activity tasks,
@@ -20,8 +18,8 @@
 //!   the server reward tables (today's 五行 key rotates by day).
 //! - 宠物与坐骑: the pet and mount progression declaration and `pet_mount`
 //!   (兽魂石 66 in all, 灵泉 7 days up to 14, 神兽 regen 10 life per second
-//!   from `pet_mount::divine_regen`, 坐骑灵羽 147 in all, mount
-//!   upgrade 60 to 90 with 无瑕升级宝石 5/10/15 and 灵羽 20/40/60).
+//!   from `pet_mount::divine_regen`, 天兽令 `data/v3/pets_gacha`, 坐骑灵羽 147 in all, mount
+//!   upgrade 50 to 90 with 升级宝石 4/5/10/15 and 灵羽 10/20/40/60).
 
 use super::{GuideEntry, GuideSection};
 
@@ -29,49 +27,45 @@ pub(super) fn enhance_guide() -> GuideEntry {
     GuideEntry {
         id: "enhance",
         title: crate::tr!("装备增强"),
-        summary: crate::tr!("强化 洗练 镶嵌 锻造"),
+        summary: crate::tr!("强化 镶嵌 附魔 升级"),
         sections: vec![
             GuideSection {
                 heading: crate::tr!("推荐顺序"),
                 lines: vec![
-                    crate::tr!("强化星级 → 洗练附加属性 → 镶嵌宝石 → 锻造神器、升级装备；升级与锻造都保留星级、洗练与宝石。"),
+                    crate::tr!("先靠打怪和首领换上高品阶、好词条的装备，再强化星级、镶嵌宝石；打首领和通天塔前附魔24小时。同系列升级保留星级与宝石。"),
                 ],
             },
             GuideSection {
                 heading: crate::tr!("强化"),
                 lines: vec![
-                    crate::tr!("点击杭州城欧冶子直接打开「神兵工坊」，在左侧点选身上或背包装备即可强化、升级、锻造、洗练、镶嵌，关闭自动穿回。"),
-                    crate::tr!("凡器和0级装备不能强化；星级上限：法器3、宝器5、仙器7、神器16，仙器满7星后前往「锻造神器」突破至16星。"),
-                    crate::tr!("每次消耗强化宝石（0星1颗、9星10颗、15星40颗）及仙币、元神，失败也会扣除。"),
-                    crate::tr!("成功率0星90%，逐级降到10星30%，12星起10%，15星5%；失败按星级掉0~4星。"),
+                    crate::tr!("打开「工坊」或在杭州城找欧冶子，点选身上或背包里的装备、宠物，可以强化一次，也可以自动强化到目标星级；穿着的装备用完自动穿回。"),
+                    crate::tr!("凡器和0级装备不能强化；星级上限：法器3、宝器5、仙器7、神器16。"),
+                    crate::tr!("每次消耗强化宝石（0星1颗、9星2颗、15星7颗）及钱、元神，失败也会扣除。"),
+                    crate::tr!("成功率0星90%，逐级降到9星40%，之后都是40%；失败按星级掉0~3星，8星起最多掉1星。"),
                     crate::tr!("强化幸运符成功率+10%，携带即自动使用；强化保护失败不掉星；强化灵符失败少掉1星（不掉星时不消耗）。"),
                     crate::tr!("保底：每次失败累积该星成功率点数，满200点下次必定成功。"),
                 ],
             },
             GuideSection {
-                heading: crate::tr!("洗练"),
+                heading: crate::tr!("品阶、词条与附魔"),
                 lines: vec![
-                    crate::tr!("仅仙器（2条）和神器（3条）装备、坐骑可洗练，先与欧冶子对话。"),
-                    crate::tr!("每次1颗洗练石，每锁定1条再加1颗；结果可保留或放弃。"),
-                    crate::tr!("品阶白60%、蓝28%、紫10%、金2%；连续20次必出紫，100次必出金，金色百分比属性8~12%。"),
+                    crate::tr!("品阶只来自掉落：野外打怪、秘境和世界首领。掉下来是什么品阶就是什么品阶，天生词条也不能重洗。"),
+                    crate::tr!("24小时附魔：在工坊用怪物材料、采集材料和钱给一件装备附魔，有破军、吸血、固元、五行、疾风5种；品阶越高加成越大，花费也越多。"),
                 ],
             },
             GuideSection {
-                heading: crate::tr!("锻造与升级"),
+                heading: crate::tr!("装备升级"),
                 lines: vec![
-                    crate::tr!("锻造神器：仙器装备或坐骑加10个神器碎片（70级以上用70级神器碎片），另需仙币2万×等级、元神500×等级。"),
-                    crate::tr!("装备升级：欧冶子→我要升级装备，同系列+10级至90级，仙器用无瑕升级宝石，神器用完美升级宝石。"),
-                    crate::tr!("生活技能炼化可提升品类与品质（最高仙器极品），需等级≥评分×3，消耗仙币与元神。"),
+                    crate::tr!("同系列装备每次+10级，最高90级，仙器用无瑕升级宝石，神器用完美升级宝石；星级与宝石全部保留。"),
                 ],
             },
             GuideSection {
                 heading: crate::tr!("材料来源"),
                 lines: vec![
-                    crate::tr!("强化宝石：每日任务、声望兑换、签到、活跃度宝箱、周活跃、通天塔，10个碎片合成1个。"),
-                    crate::tr!("洗练石：累签、活跃度60/100点宝箱、周活跃、通天塔、回收，商店不出售。"),
-                    crate::tr!("神器碎片：活跃度100点宝箱、累签28天、周活跃700点、通天塔10/20层、回收神器。"),
-                    crate::tr!("升级宝石：通天塔10/20/30层、御风台、赛季奖励。"),
-                    crate::tr!("背包「回收」法器以上装备换仙币元神，仙器、神器有几率得强化宝石、洗练石与碎片；背包放不下所得时整批不回收。"),
+                    crate::tr!("强化宝石：每日任务、签到、活跃度宝箱、周活跃、通天塔、华中怪物掉落、回收高阶装备。"),
+                    crate::tr!("强化保护、幸运符：累签、活跃度60/100点宝箱、周活跃、赛季与通天塔。"),
+                    crate::tr!("精致升级宝石：每日任务、活动目标、通天塔；无瑕、完美升级宝石：通天塔10/20/30层、御风台、赛季奖励。"),
+                    crate::tr!("附魔材料：华东怪物25%几率掉妖骨、血兽皮、厚甲片、五行精华或灵羽，其余靠采集和挖矿。"),
                 ],
             },
         ],
@@ -114,8 +108,8 @@ pub(super) fn inlay_guide() -> GuideEntry {
                 heading: crate::tr!("须知"),
                 lines: vec![
                     crate::tr!("同一属性层数不设上限，各属性可同时叠加；加成不受强化星级影响。"),
-                    crate::tr!("宝石镶入后不能取出；装备升级、锻造神器会保留全部镶嵌。"),
-                    crate::tr!("背包「回收」可批量回收法器以上装备换仙币元神，已镶嵌、强化、认主或穿戴中的自动跳过。"),
+                    crate::tr!("宝石镶入后不能取出；同系列装备升级会保留全部宝石。"),
+                    crate::tr!("背包「回收」把法器以上装备换成钱和元神，仙器、神器有几率另得强化宝石与属性宝石；已镶嵌、强化、认主或穿戴中的自动跳过，背包放不下时整批不回收。"),
                 ],
             },
         ],
@@ -132,7 +126,7 @@ pub(super) fn treasure_guide() -> GuideEntry {
                 heading: crate::tr!("宝箱在哪"),
                 lines: vec![
                     crate::tr!("金、木、水、火、土五行宝箱散落在仙霞岭、天目山、天台山、七星洞等地；遗落宝箱见于花雨洞二层与试炼幻境。"),
-                    crate::tr!("下马走到宝箱旁，背包里有对应钥匙即可开启，开出经验、元神、仙币等奖励。"),
+                    crate::tr!("下了坐骑走到宝箱旁，背包里有对应钥匙即可开启，开出经验、元神、钱等奖励。"),
                 ],
             },
             GuideSection {
@@ -156,9 +150,10 @@ pub(super) fn pet_mount_guide() -> GuideEntry {
             GuideSection {
                 heading: crate::tr!("宠物"),
                 lines: vec![
-                    crate::tr!("宠物等级低于主人时才获得经验，炼兽丹双倍；宠物也可强化，最高11星。"),
+                    crate::tr!("宠物等级低于主人时才获得经验，炼兽丹双倍；宠物也可强化，最高星级看类别，神兵工坊里写着。"),
                     crate::tr!("宠物资质1~10：活动大使→灵兽使者，用兽魂石提升，必定成功，共需66颗；资质10全属性+35%。"),
-                    crate::tr!("灵泉：灵泉露1个、元神2万或仙侣结5个换7天，最多存14天，期间出战宠物每5秒回复500生命。"),
+                    crate::tr!("灵泉：灵泉露1个、元神2万或仙侣结5个换7天，单宠灵泉露1个换1天，最多存14天，期间出战宠物每5秒回复500生命。"),
+                    crate::tr!("天兽令：在万兽仙坛抽宠物，25抽内必出珍稀灵兽，120抽内必出传世神兽；传世神兽出战时有专属效果。天兽令可以交易。"),
                     crate::tr!("神兽每秒自动恢复10点生命，战斗中也有效，宠物死亡不会复活。"),
                 ],
             },
@@ -166,15 +161,15 @@ pub(super) fn pet_mount_guide() -> GuideEntry {
                 heading: crate::tr!("坐骑"),
                 lines: vec![
                     crate::tr!("坐骑升阶1~10：灵兽使者处用坐骑灵羽，共需147根；10阶生命+1000、攻击+100、防御+120，并显示特效。"),
-                    crate::tr!("坐骑升级60→70→80→90：欧冶子处，仙器用无瑕/神器用完美升级宝石5/10/15与坐骑灵羽20/40/60，另补差价。"),
-                    crate::tr!("释 灵风→锦簇→烨火→天灵焰；儒 金华→青黛→风火→云晶雀；道 耀仙→御天→逐仙→化神剑。"),
-                    crate::tr!("坐骑与装备一样可以洗练、镶嵌宝石和锻造神器。"),
+                    crate::tr!("坐骑升级50→60→70→80→90：欧冶子处，升级宝石4/5/10/15（宝器精致、仙器无瑕、神器完美）与坐骑灵羽10/20/40/60，另补差价。"),
+                    crate::tr!("释 雷霆→灵风→锦簇→烨火→天灵焰；儒 乱羽→金华→青黛→风火→云晶雀；道 幻象→耀仙→御天→逐仙→化神剑。"),
+                    crate::tr!("坐骑与装备一样可以强化和镶嵌宝石；稀有首领掉的坐骑带特殊属性，升级后也保留。"),
                 ],
             },
             GuideSection {
                 heading: crate::tr!("材料"),
                 lines: vec![
-                    crate::tr!("灵兽谷产兽魂石与灵泉露，御风台产坐骑灵羽与升级宝石；坐骑达到3、6阶开启御风台困难、噩梦。"),
+                    crate::tr!("灵兽谷产兽魂石与单宠灵泉露，御风台产坐骑灵羽与无瑕升级宝石；坐骑达到3、6阶开启御风台困难、噩梦。"),
                 ],
             },
         ],

@@ -123,3 +123,21 @@ pub(in crate::game_render) fn chat_config_report(config: &chat::Config) -> ChatC
         lines: &config.lines,
     }
 }
+
+/// What the window shows as waiting for the server.
+#[derive(serde::Serialize)]
+pub(in crate::game_render) struct WaitReport {
+    run: Option<&'static str>,
+    saving: Option<&'static str>,
+    veil: bool,
+    line: Option<&'static str>,
+}
+
+pub(in crate::game_render) fn wait_report(notes: &xlqy_app::AssistantNotes) -> WaitReport {
+    WaitReport {
+        run: notes.run.map(|note| note.text),
+        saving: notes.saving.map(|note| note.text),
+        veil: notes.veil().is_some(),
+        line: notes.line().map(|note| note.text),
+    }
+}

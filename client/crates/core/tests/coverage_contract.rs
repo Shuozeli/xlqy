@@ -24,8 +24,10 @@ fn verb(action: &ServerAction) -> &str {
         ServerAction::RequestPlayerLog(_) => "request-player-log",
         ServerAction::Afk(_) => "afk",
         ServerAction::SetLocale(_) => "set-locale",
+        ServerAction::OpenGuide(_) => "open-guide",
         ServerAction::Welfare(_) => "welfare",
         ServerAction::Mailbox(_) => "mailbox",
+        ServerAction::Feedback(_) => "feedback",
         ServerAction::EquipmentUpgrade(_) => "equipment-upgrade",
         ServerAction::EquipmentRefine(_) => "equipment-refine",
         ServerAction::AssistantWindow(_) => "assistant-window",
@@ -47,15 +49,16 @@ fn verb(action: &ServerAction) -> &str {
         ServerAction::BuyVendingItem { .. } => "buy-vending-item",
         ServerAction::NavigateTaskNpc { .. } => "navigate-task-npc",
         ServerAction::NavigateNpc { .. } => "navigate-npc",
+        ServerAction::GoTo(_) => "go-to",
         ServerAction::ToggleMount => "toggle-mount",
         ServerAction::Sit => "sit",
         ServerAction::AppearanceAction(_) => "appearance-action",
         ServerAction::SetPkMode(_) => "set-pk-mode",
         ServerAction::Quit => "quit",
         ServerAction::ReturnToLogin => "return-to-login",
-        ServerAction::TrustManage => "trust-manage",
         ServerAction::EquipmentInlay(_) => "equipment-inlay",
         ServerAction::EquipmentRecycle(_) => "equipment-recycle",
+        ServerAction::V3(_) => "v3",
     }
 }
 
@@ -87,6 +90,8 @@ fn every_window_identity_round_trips_and_has_copy() {
         (WindowId::ActivityHub, "ActivityHub", "日常活动"),
         (WindowId::Mailbox, "Mailbox", "邮箱"),
         (WindowId::DailyPanel, "DailyPanel", "每日日常"),
+        (WindowId::Feedback, "Feedback", "问题反馈"),
+        (WindowId::Chat, "Chat", "聊天"),
     ];
     assert_eq!(windows.len(), WindowId::ALL.len());
     for (window, name, title) in windows {
@@ -151,21 +156,21 @@ fn every_small_ui_enum_has_stable_server_and_display_mappings() {
         );
     }
     for (action, expected, targeted, label) in [
-        (TeamAct::New, "newteam", false, "新建队伍"),
-        (TeamAct::Kick, "kick", true, "踢出队伍"),
-        (TeamAct::Transfer, "transferleader", true, "移交队长"),
-        (TeamAct::Leave, "leaveteam", false, "离开队伍"),
-        (TeamAct::Invite, "teaminvite", false, "邀请加入"),
+        (TeamAct::New, Some("newteam"), false, "新建队伍"),
+        (TeamAct::Kick, Some("kick"), true, "踢出队伍"),
+        (TeamAct::Transfer, Some("transferleader"), true, "移交队长"),
+        (TeamAct::Leave, Some("leaveteam"), false, "离开队伍"),
+        (TeamAct::Invite, Some("teaminvite"), false, "邀请加入"),
         (
             TeamAct::InspectAttributes,
-            "teaminspectattributes",
+            None,
             true,
             "查看属性",
         ),
-        (TeamAct::Locate, "teamlocate", true, "查看座标"),
+        (TeamAct::Locate, None, true, "查看座标"),
         (
             TeamAct::InspectEquipment,
-            "teaminspectequipment",
+            None,
             true,
             "查看装备",
         ),
@@ -194,6 +199,11 @@ fn every_small_ui_enum_has_stable_server_and_display_mappings() {
         (SocialAct::Trade, Some("tradereq"), "交易"),
         (SocialAct::Friend, Some("friendadd"), "好友"),
         (SocialAct::Whisper, None, "私聊"),
+        // The questions about a player go out by name (`player_sheet`).
+        (SocialAct::Profile, None, "资料"),
+        (SocialAct::Attributes, None, "属性"),
+        (SocialAct::Equipment, None, "装备"),
+        (SocialAct::Guild, None, "帮派"),
     ] {
         assert_eq!((action.verb(), action.label()), (expected, label));
     }
@@ -291,7 +301,7 @@ fn parser_accepts_the_complete_declared_command_vocabulary() {
         "teamitem:1",
         "teamitem:2",
         "friendrow:2",
-        "seeuser",
+        "friendinspect:2",
         "friendtab:2",
         "friendadd",
         "frienddel",
@@ -581,10 +591,6 @@ fn source_hud_popups_are_typed_and_mutually_exclusive() {
     assert_eq!(model.hud_popup, None);
 
     reduce(&mut model, UiEvent::ToggleHudPopup(HudPopup::Exit));
-    assert_eq!(
-        reduce(&mut model, UiEvent::ExitChoice(ExitChoice::OfflineTrust)),
-        vec![ServerAction::TrustManage]
-    );
     assert_eq!(
         reduce(&mut model, UiEvent::ExitChoice(ExitChoice::ReturnToLogin)),
         vec![ServerAction::ReturnToLogin]

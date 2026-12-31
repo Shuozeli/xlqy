@@ -117,7 +117,6 @@ fn validation_aggregates_identity_catalogue_and_layout_failures() {
             quality: 0,
             item_class: 0,
             appearance_flags: 0,
-            identified: true,
             wu_xing: 0,
             gem_count: 0,
         });
@@ -648,7 +647,6 @@ fn compact_bag_ranges_validate_capacity_and_overlap_without_expanding_json() {
         quality: 0,
         item_class: 0,
         appearance_flags: 0,
-        identified: true,
         wu_xing: 0,
         gem_count: 0,
     });
@@ -668,7 +666,6 @@ fn compact_bag_ranges_validate_capacity_and_overlap_without_expanding_json() {
             quality: 0,
             item_class: 0,
             appearance_flags: 0,
-            identified: true,
             wu_xing: 0,
             gem_count: 0,
         });

@@ -1,0 +1,18 @@
+[package]
+name = "xlqy-alert-relay"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Sends the game server's key numbers to an OpenTelemetry collector (operator tool)"
+
+# A standalone workspace, like ops/player-dashboard/.
+[workspace]
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+prost = "0.14"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# Plain HTTP only: the collector is reached over a private network.
+ureq = { version = "3", default-features = false }

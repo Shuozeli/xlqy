@@ -3,7 +3,7 @@
 //! 0 → 1 → 2 → 0: the server-list entry name, the local `%d月%d日 %02d:%02d`
 //! time, and `PING：%dms`. View 0 is the default, like the original.
 
-mod local_time;
+pub(super) mod local_time;
 #[cfg(test)]
 mod tests;
 
@@ -16,6 +16,7 @@ pub(crate) use local_time::LocalClock;
 /// Menu.cpp GetServerName shows the selected server-list entry. The remake
 /// has no server list, so view 0 shows a neutral label instead of inventing
 /// a server name.
+#[cfg(test)]
 pub(crate) const SERVER_LABEL: &str = "仙侣奇缘";
 const HINT: &str = "服务器/时间/网速";
 const ID: &str = "hud.top.server";
@@ -59,7 +60,7 @@ pub(crate) fn label_text(
     ping_ms: Option<u32>,
 ) -> String {
     match view {
-        ServerLabelView::Server => xlqy_core::i18n::tr_ui(SERVER_LABEL).into(),
+        ServerLabelView::Server => xlqy_core::tr!("仙侣奇缘").into(),
         ServerLabelView::Time => time_text(clock()),
         ServerLabelView::Ping => ping_text(ping_ms),
     }

@@ -165,13 +165,13 @@
    "warning": "glossary term not used: Fire"
   },
   {
-   "source": "在七星洞(38,257)找到罗刹后，帮助他在(44,262)附近的三个小头目身上收集伏魔三圣器。",
-   "target": "After finding Luosha at (38,257) in Seven Star Cave, help him collect the Three Sacred Demon-Subduing Artifacts from the three minor bosses near (44,262).",
+   "source": "在七星洞二层(35,38)找到罗刹后，帮助他从这一层的邪灵猪仙、银铠牛神和金铠牛神身上收集伏魔三圣器。",
+   "target": "After finding Luosha at Seven Star Cave 2F (35,38), help him collect the Three Sacred Demon-Subduing Artifacts from the Evil Pig Immortal, the Silver Mail Ox God and the Gold Mail Ox God on that floor.",
    "warning": "glossary term not used: Nearby"
   },
   {
-   "source": "在七星洞一层(38,256)附近，寻找守阵一族--罗刹",
-   "target": "Search near (38,256) on the first floor of Seven Star Cave for Formation Clan - Luosha.",
+   "source": "在七星洞二层(35,38)附近，寻找守阵一族--罗刹",
+   "target": "Search near Seven Star Cave 2F (35,38) for Formation Clan - Luosha.",
    "warning": "glossary term not used: Nearby"
   },
   {
@@ -585,8 +585,8 @@
    "warning": "glossary term not used: Wood"
   },
   {
-   "source": "在七星洞一层(38,256)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
-   "target": "Near (38,256) on the first floor of Seven Star Cave, look for <color=10,250,200>Formation Clan - Luosha</color>",
+   "source": "在七星洞二层(35,38)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
+   "target": "Near Seven Star Cave 2F (35,38), look for <color=10,250,200>Formation Clan - Luosha</color>",
    "warning": "glossary term not used: Nearby"
   },
   {
@@ -1295,9 +1295,9 @@
    "reason": "Moved tokens ⟦0⟧ and ⟦1⟧ to the end instead of wrapping the entity name."
   },
   {
-   "source": "在七星洞一层(38,256)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
+   "source": "在七星洞二层(35,38)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
    "before": "Near (38,256) on the first floor of Seven Star Cave, look for <color=10,250,200>Formation Clan - Luosha</color>.",
-   "after": "Near (38,256) on the first floor of Seven Star Cave, look for <color=10,250,200>Formation Clan - Luosha</color>",
+   "after": "Near Seven Star Cave 2F (35,38), look for <color=10,250,200>Formation Clan - Luosha</color>",
    "reason": "Added a final period where the source has none."
   },
   {

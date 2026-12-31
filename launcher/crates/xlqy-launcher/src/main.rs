@@ -14,7 +14,11 @@
 //!   shortcuts and uninstall entry, then starts the installed launcher with
 //!   `--continue-install` (which installs the game) and exits.
 //!   `--portable` (or `XLQY_LAUNCHER_PORTABLE=1`) disables setup mode.
+//! * `--continue-install --file <pack>...`: the same from files that the player
+//!   chose in the Setup or that lay beside it (`files.rs`, docs/file-packs.md).
 //! * `--post-update`: started by a self-update; removes the swapped-out copy.
+//! * `--plain-window`: the page is drawn without the graphics card, after a
+//!   start whose window stayed empty (`page_watch.rs`).
 //! * `--uninstall [--quiet]`: Windows "应用和功能" entry; asks, asks whether
 //!   to keep the saves (yes by default; `--quiet` keeps them), removes the
 //!   game wherever it was installed or moved to, reports.
@@ -26,6 +30,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
+mod files;
+mod page_watch;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -33,6 +39,9 @@ use std::time::Duration;
 
 use tauri::ipc::{InvokeBody, Request};
 use tauri::{AppHandle, Manager, State, WebviewUrl, WebviewWindowBuilder};
+
+/// The page's own background (ui/style.css), shown until the page is there.
+const BACKGROUND: tauri::window::Color = tauri::window::Color(0x1d, 0x1a, 0x24, 0xff);
 
 struct SelfTest(Option<PathBuf>);
 
@@ -179,6 +188,7 @@ fn main() {
         });
     }
     let visible = selftest.is_none();
+    let plain = has(page_watch::PLAIN);
     let settings_override = arg_value("--settings")
         .or_else(|| std::env::var("XLQY_LAUNCHER_SETTINGS").ok())
         .map(PathBuf::from);
@@ -209,7 +219,10 @@ fn main() {
             app::verify_repair,
             app::launch_game,
             app::restart_launcher,
-            app::cancel
+            app::cancel,
+            files::pick_files,
+            files::install_files,
+            files::answer_files
         ])
         .setup(move |app| {
             // Self-test: no Dock icon and no focus steal on macOS.
@@ -225,17 +238,27 @@ fn main() {
             // The native title follows the launcher language (the page's
             // `document.title` does not reach the window); `set_locale`
             // updates it when the player switches.
-            let title = app::window_title(mode, &state.locale());
+            let locale = state.locale();
+            let title = app::window_title(mode, &locale);
+            let alive = state.page.clone();
             if visible {
                 state.startup();
             }
             app.manage::<Arc<app::AppState>>(state);
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+            let mut window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()));
+            if plain {
+                window = page_watch::draw_plain(app.handle(), window);
+            }
+            window
                 .title(title)
                 .inner_size(760.0, 520.0)
                 .resizable(false)
                 .visible(visible)
+                .background_color(BACKGROUND)
                 .build()?;
+            if visible {
+                page_watch::watch(app.handle().clone(), alive, plain, locale);
+            }
             Ok(())
         })
         .run(tauri::generate_context!())

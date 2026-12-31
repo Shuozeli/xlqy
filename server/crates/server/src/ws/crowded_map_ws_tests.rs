@@ -47,16 +47,34 @@ fn is_heartbeat(frame: &[u8]) -> bool {
         .is_ok_and(|wrapper| wrapper.msg_type() == AnyS2c::S2cHeartbeat)
 }
 
-async fn change_seen(ws: &mut Ws) -> i32 {
-    loop {
-        let bytes = next_frame(ws).await.expect("a server frame");
-        if let Ok(S2cMsg::NpcChanged { npc }) = decode_s2c(&bytes) {
-            return npc.hp;
-        }
+/// The messages in one packet: the server sends a whole batch at once.
+fn messages(packet: &[u8]) -> Vec<&[u8]> {
+    let mut messages = Vec::new();
+    let mut rest = packet;
+    while let Some(prefix) = rest.first_chunk::<4>() {
+        let (message, after) = rest.split_at(4 + u32::from_le_bytes(*prefix) as usize);
+        messages.push(message);
+        rest = after;
     }
+    messages
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+/// The life changes in the next packet.
+async fn changes_seen(ws: &mut Ws) -> Vec<i32> {
+    let packet = tokio::time::timeout(Duration::from_secs(10), next_frame(ws))
+        .await
+        .expect("the events stopped coming")
+        .expect("a server packet");
+    messages(&packet)
+        .into_iter()
+        .filter_map(|message| match decode_s2c(message) {
+            Ok(S2cMsg::NpcChanged { npc }) => Some(npc.hp),
+            _ => None,
+        })
+        .collect()
+}
+
+#[tokio::test]
 async fn a_burst_of_map_events_arrives_complete_in_order_and_soon() {
     // Arrange
     let server = DesktopServer::start(world()).await.unwrap();
@@ -71,7 +89,7 @@ async fn a_burst_of_map_events_arrives_complete_in_order_and_soon() {
     broadcast_changes(&server, 1, BURST).await;
     let mut seen = Vec::new();
     while seen.len() < BURST as usize {
-        seen.push(change_seen(&mut ws).await);
+        seen.extend(changes_seen(&mut ws).await);
     }
     let took = started.elapsed();
 
@@ -83,7 +101,7 @@ async fn a_burst_of_map_events_arrives_complete_in_order_and_soon() {
     server.stop().await.unwrap();
 }
 
-#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+#[tokio::test]
 async fn the_heartbeat_goes_on_while_the_map_floods() {
     // Arrange
     let server = Arc::new(DesktopServer::start(world()).await.unwrap());
@@ -107,8 +125,8 @@ async fn the_heartbeat_goes_on_while_the_map_floods() {
     let mut heartbeats = 0;
     let until = Instant::now() + Duration::from_secs(5);
     while Instant::now() < until {
-        let bytes = next_frame(&mut ws).await.unwrap();
-        heartbeats += usize::from(is_heartbeat(&bytes));
+        let packet = next_frame(&mut ws).await.unwrap();
+        heartbeats += messages(&packet).into_iter().filter(|m| is_heartbeat(m)).count();
     }
     flooding.store(false, Ordering::Relaxed);
     flood.await.unwrap();

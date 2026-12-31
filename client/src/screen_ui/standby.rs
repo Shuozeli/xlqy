@@ -106,14 +106,16 @@ pub fn banner<'a>(
     world_visible.then(|| text(status, reconnect)).flatten()
 }
 
-/// Draw [`banner`] as one small line at the top of the screen. It neither
-/// dims the world nor captures input.
+/// What lies over the windows while the server is awaited: the notice of a
+/// click without an answer yet, and [`banner`] as one small line at the top of
+/// the screen. Neither dims the world nor captures input.
 pub fn draw_banner(
     context: &egui::Context,
     plane: SourcePlane,
     message: Option<&str>,
     trace: &mut UiRenderTree,
 ) {
+    super::answer_note::draw(context, plane, crate::runtime::latency::answers::note(), trace);
     let Some(message) = message else {
         return;
     };

@@ -45,8 +45,7 @@ fn production_inlay_declaration_loads_all_nineteen_gems() {
 fn exponential_cost_and_uncapped_additive_stacking_work_on_equipment_and_mounts() {
     let f = fixtures();
     let mut player = PlayerState::default();
-    let mut weapon = f.items.new_source_slot("霜冥刃", 1).unwrap();
-    weapon.identified = true;
+    let weapon = f.items.new_source_slot("霜冥刃", 1).unwrap();
     player.inventory.craft[0] = Some(weapon);
 
     // FireAttack base_cost = 5 -> stack 0 costs 5, stack 1 costs 10, stack 2 costs 20 (total 35).
@@ -73,7 +72,6 @@ fn exponential_cost_and_uncapped_additive_stacking_work_on_equipment_and_mounts(
         name: "白龙马".into(),
         quantity: 1,
         kind: 7,
-        identified: true,
         ..ItemSlot::default()
     };
     player.inventory.craft[0] = Some(mount.clone());

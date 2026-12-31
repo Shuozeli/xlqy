@@ -19,33 +19,64 @@ mod always_open_window_tests;
 mod ascension_exp_pills;
 #[cfg(test)]
 mod ascension_exp_pills_tests;
+pub(crate) mod carried;
+#[cfg(test)]
+mod carried_tests;
 mod cash_menu_pages;
 #[cfg(test)]
 mod cash_menu_pages_tests;
+mod couple_consent;
+#[cfg(test)]
+mod couple_consent_tests;
+mod couple_rewards;
+#[cfg(test)]
+mod couple_rewards_tests;
 #[cfg(test)]
 mod dianchi_ferry_tests;
+mod divorce;
+#[cfg(test)]
+mod divorce_tests;
+pub(crate) mod eight_immortals;
 #[cfg(test)]
 mod equipment_upgrade_tests;
+mod event_rewards;
+#[cfg(test)]
+mod event_rewards_tests;
 mod exchange_batch;
 #[cfg(test)]
 mod exchange_fireworks_tests;
 mod batch_use;
 pub(crate) mod exp_pill;
+pub(crate) mod soul_exp;
 #[cfg(test)]
 mod exp_pill_tests;
 mod free_guild_creation;
 #[cfg(test)]
 mod free_guild_creation_tests;
+mod gear_class;
+#[cfg(test)]
+mod gear_class_tests;
 mod item_origin;
 #[cfg(test)]
 mod item_origin_tests;
 #[cfg(test)]
 mod maze_route_tests;
+mod masters;
+#[cfg(test)]
+mod masters_tests;
+pub(crate) use masters::{had_apprentice_reward, ReleaseReward};
+#[cfg(test)]
+mod opened_quests_tests;
 mod ouyezi_enhance;
 #[cfg(test)]
 mod ouyezi_enhance_tests;
 pub(crate) use ouyezi_enhance::CONFIRM_SCRIPT as ENHANCE_CONFIRM_SCRIPT;
 mod ouyezi_upgrade;
+mod quest_pieces;
+#[cfg(test)]
+mod quest_pieces_tests;
+#[cfg(test)]
+mod quoted_name_tests;
 mod solo_team_gate;
 mod source_if;
 mod source_line_repairs;
@@ -53,9 +84,15 @@ mod source_line_repairs;
 mod source_line_repairs_tests;
 #[cfg(test)]
 mod take_item_log_tests;
+mod two_person_quests;
+#[cfg(test)]
+mod two_person_quests_tests;
+#[cfg(test)]
+mod unused_random_tests;
 #[cfg(test)]
 mod task_query_rows_tests;
 
+use xlqy3_shared::item_ledger;
 use xlqy3_shared::models::{
     DialogueChoice, DialogueGlyph, DialogueNodeKind, DialoguePage, DialoguePortraitKind,
     DialoguePresentation, DialogueResponseKind, Gender, Inventory, ItemContainer, ItemSlot,
@@ -432,25 +469,27 @@ impl TaskIrCatalogue {
         {
             bail!("task IR summary does not match catalogue payload");
         }
-        catalogue.repair_selected_source_parser_losses()?;
         catalogue.repair_source_lines()?;
+        catalogue.ask_for_one_or_more()?;
+        catalogue.close_gear_conversion()?;
         catalogue.load_reset_capabilities(data_dir)?;
         catalogue.install_ouyezi_upgrade_window()?;
         catalogue.install_ouyezi_enhance_prompt()?;
         catalogue.install_free_guild_creation()?;
         catalogue.remove_cash_menu_pages(&crate::shop::removed_cash_pages(data_dir)?)?;
         catalogue.install_exp_pill_value()?;
+        catalogue.install_daily_soul_exp()?;
+        catalogue.install_weekly_eight_immortals()?;
+        catalogue.install_daily_event_rewards()?;
+        catalogue.pay_couples_once()?;
+        catalogue.ask_both_of_a_couple()?;
+        catalogue.ask_before_a_divorce()?;
+        catalogue.ask_master_and_apprentice()?;
+        catalogue.replace_quest_pieces_once()?;
+        catalogue.tell_that_quests_need_two()?;
         catalogue.remove_ascension_exp_pills()?;
         solo_team_gate::mark_handoff_pair_dependencies(&mut catalogue);
         Ok(catalogue)
-    }
-
-    fn repair_selected_source_parser_losses(&mut self) -> Result<()> {
-        // Source KsScript::Parse parses only the first statement on each
-        // physical line (it `break`s after the first match), so
-        // `EndIf\t GiveGold(860)` in 行者之路奖励 is just an EndIf: the
-        // original server never paid that trailing 860 gold. No repair.
-        Ok(())
     }
 
     fn load_reset_capabilities(&mut self, data_dir: &Path) -> Result<()> {
@@ -616,7 +655,8 @@ impl TaskIrCatalogue {
                 })
                 .count();
             if capability.basename.is_empty()
-                || capability.ir_id != xlqy3_shared::tr!("task\\删除任务\\{}.txt", capability.basename)
+                || capability.ir_id
+                    != xlqy3_shared::tr!("task\\删除任务\\{}.txt", capability.basename)
                 || script.runtime != "server"
                 || script.virtual_path != capability.virtual_path
                 || script.source != capability.source
@@ -712,17 +752,17 @@ impl TaskIrCatalogue {
         source_id: &str,
         alias_id: &str,
     ) -> Result<()> {
-        if self.script(alias_id).is_some() {
-            return Ok(());
-        }
+        let canonical = alias_id.trim().replace('/', "\\");
+        let canonical = canonical.trim_start_matches('\\').to_string();
+        anyhow::ensure!(!canonical.is_empty(), "empty debug dialogue alias");
         let mut script = self
             .script(source_id)
             .filter(|script| script.runtime.eq_ignore_ascii_case("client"))
             .cloned()
             .ok_or_else(|| anyhow!("unknown debug dialogue source script: {source_id}"))?;
-        let canonical = alias_id.trim().replace('/', "\\");
-        let canonical = canonical.trim_start_matches('\\').to_string();
-        anyhow::ensure!(!canonical.is_empty(), "empty debug dialogue alias");
+        // Somebody else may have the same name on the target map.
+        self.client_scripts
+            .retain(|other| !other.id.eq_ignore_ascii_case(&canonical));
         script.id.clone_from(&canonical);
         script.virtual_path = format!("\\{canonical}");
         self.client_scripts.push(script);
@@ -895,6 +935,14 @@ pub enum HostControl {
 
 /// 飞升丹 scripts' gift boxes the remake no longer hands out (user 2026-11-19).
 const REMOVED_ASCENSION_PACKS: [&str; 3] = ["飞升礼包", "三次飞升礼包", "四次飞升礼包"];
+/// XLQY 3.0 completely removes 神器碎片/仙器碎片 from all legacy scripts and drops;
+/// any legacy script attempting to grant them awards 强化宝石 instead.
+pub(crate) const REMOVED_V3_SHARD_ITEMS: [&str; 4] = [
+    xlqy3_shared::tr!("神器碎片"),
+    xlqy3_shared::tr!("70级神器碎片"),
+    xlqy3_shared::tr!("仙器碎片"),
+    xlqy3_shared::tr!("70级仙器碎片"),
+];
 pub(crate) const SOURCE_SCREEN_FADE_MAX_LEVEL: u8 = 32;
 pub(crate) const SOURCE_SCREEN_FADE_STEP_MS: u16 = 40;
 
@@ -1036,6 +1084,8 @@ pub struct TaskDialogueSession {
     /// current script subject alias.
     script_guild_name: Option<String>,
     source_sleep_deadline: Option<Instant>,
+    /// How often in a row a timer of this dialogue has failed.
+    timer_failures: u32,
     screen_fade: SourceScreenFadeState,
     screen_fade_sequence: u64,
     pending_screen_fade: Option<PendingScreenFade>,
@@ -1263,6 +1313,10 @@ pub(crate) enum TaskTeammateMutation {
     /// level/relationship gates, assign the authenticated low-level teammate's
     /// master back to the actor in the same required atomic save.
     BecomeMaster,
+    /// What an apprentice gets for 出师, once in its life.
+    PayApprentice {
+        reward: ReleaseReward,
+    },
     /// Selected-server `ReleaseMaster`: after the actor-side exact-two,
     /// graduation-level, and reciprocal master/apprentice gates, clear the
     /// authenticated apprentice's master in the same required atomic save.
@@ -1536,6 +1590,11 @@ pub(crate) enum TaskWorldAction {
     WorldMessage {
         text: String,
     },
+    /// A line of the system to one other player.
+    TellPlayer {
+        name: String,
+        text: String,
+    },
     /// Ordering boundary inside the positive `AddHonor` host. Actions before
     /// this marker publish after the owning save but before the task teleport;
     /// actions after it publish after the move. It must never reach `World`.
@@ -1588,6 +1647,7 @@ pub struct TaskMutationEffects {
     pub fame_changed: bool,
     pub honor_changed: bool,
     pub state_changed: bool,
+    pub appearance_changed: bool,
     pub attributes_changed: bool,
     pub skills_changed: bool,
     pub leveled_up: bool,
@@ -1614,6 +1674,7 @@ impl TaskMutationEffects {
         self.fame_changed |= other.fame_changed;
         self.honor_changed |= other.honor_changed;
         self.state_changed |= other.state_changed;
+        self.appearance_changed |= other.appearance_changed;
         self.attributes_changed |= other.attributes_changed;
         self.skills_changed |= other.skills_changed;
         self.leveled_up |= other.leveled_up;
@@ -1702,6 +1763,7 @@ impl TaskDialogueSession {
             script_actor_name: player.name.clone(),
             script_guild_name: None,
             source_sleep_deadline: None,
+            timer_failures: 0,
             screen_fade: SourceScreenFadeState::default(),
             screen_fade_sequence: 0,
             pending_screen_fade: None,
@@ -1865,6 +1927,26 @@ impl TaskDialogueSession {
             Vec::new(),
             Vec::new(),
         ))
+    }
+
+    /// The step a timer started has failed: every timer that is due waits,
+    /// four times as long after each failure. False when the script has
+    /// failed too often to go on.
+    pub(crate) fn postpone_failed_timers(&mut self, now: Instant) -> bool {
+        const FIRST_RETRY: Duration = Duration::from_millis(100);
+        const TRIES: u32 = 5;
+        self.timer_failures += 1;
+        if self.timer_failures >= TRIES {
+            return false;
+        }
+        let again = now + FIRST_RETRY * 4_u32.pow(self.timer_failures - 1);
+        if let Some(deadline) = &mut self.source_sleep_deadline {
+            *deadline = again.max(*deadline);
+        }
+        if let Some(fade) = &mut self.pending_screen_fade {
+            fade.deadline = again.max(fade.deadline);
+        }
+        true
     }
 
     pub(crate) fn source_sleep_deadline(&self) -> Option<Instant> {
@@ -2100,7 +2182,10 @@ impl TaskDialogueSession {
         let session_checkpoint = self.clone();
         let player_checkpoint = player.clone();
         match self.next(player, runtime) {
-            Ok(advance) => Ok(advance),
+            Ok(advance) => {
+                self.timer_failures = 0;
+                Ok(advance)
+            }
             Err(error) => {
                 *self = session_checkpoint;
                 *player = player_checkpoint;
@@ -2751,7 +2836,14 @@ impl TaskDialogueSession {
             .rewards
             .as_deref()
             .map(crate::death_scripts::SourceDeathScriptCatalogue::snapshot_state);
+        // For the item ledger: which script gives and takes.
+        player.end_step(None);
+        let started = self.vm.script.virtual_path.clone();
+        let before = item_ledger::now_by_script(self.ledger_detail(&started));
         let result = self.next_inner(player, &mut runtime);
+        item_ledger::now_by_script(self.ledger_detail(&started));
+        player.end_step(None);
+        item_ledger::resume(before);
         if result.is_err() {
             if let (Some(rewards), Some(checkpoint)) =
                 (runtime.rewards.as_deref_mut(), script_state_checkpoint)
@@ -2760,6 +2852,16 @@ impl TaskDialogueSession {
             }
         }
         result
+    }
+
+    /// The script the run began with, the one it is in now, and whose it is.
+    fn ledger_detail(&self, started: &str) -> String {
+        let now = self.vm.script.virtual_path.as_str();
+        let handed = if now == started { "" } else { now };
+        let npc = crate::item_ledger::causes::npc(&self.npc_id);
+        let parts = [started, handed, npc].map(|part| part.trim_matches(['\\', '/']));
+        let parts: Vec<&str> = parts.into_iter().filter(|part| !part.is_empty()).collect();
+        parts.join(" | ")
     }
 
     fn load_server_variables(
@@ -3206,9 +3308,26 @@ impl TaskDialogueSession {
                         // 2026-11-19 (文曲星 option 1 is the only reachable
                         // caller). Refuse politely; a server caller stops as
                         // for a missing task, a client caller keeps running.
+                        effects.system_messages.push(QUIZ_REMOVED_NOTICE.into());
+                        if caller_is_server {
+                            self.vm.stop();
+                        }
+                        continue;
+                    }
+                    if target.is_some_and(is_removed_v3_divine_exchange_script) {
+                        // XLQY 3.0 permanently removed 神器碎片 and every legacy
+                        // NPC script that synthesizes or exchanges 神器/仙器 gear
+                        // (藏仙, 多宝道人, 杭州城守将, 武曲星, 唐天极).
                         effects
                             .system_messages
-                            .push(QUIZ_REMOVED_NOTICE.into());
+                            .push(V3_DIVINE_EXCHANGE_REMOVED_NOTICE.into());
+                        if caller_is_server {
+                            self.vm.stop();
+                        }
+                        continue;
+                    }
+                    if target.is_some_and(gear_class::is_closed) {
+                        effects.system_messages.push(gear_class::NOTICE.into());
                         if caller_is_server {
                             self.vm.stop();
                         }
@@ -3856,7 +3975,10 @@ impl<'a> PlayerTaskHost<'a> {
         let outcome =
             crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
                 .map_err(|error| anyhow!("{command} rejected: {error}"))?;
-        if matches!(outcome, crate::inventory::SourceReceiveOutcome::Cursor { .. }) {
+        if matches!(
+            outcome,
+            crate::inventory::SourceReceiveOutcome::Cursor { .. }
+        ) {
             self.effects.system_messages.push(xlqy3_shared::tr!(
                 "背包已满，{}已放在鼠标上，请整理背包",
                 name
@@ -3866,10 +3988,11 @@ impl<'a> PlayerTaskHost<'a> {
     }
 
     fn apply_selected_client_revive_command(&mut self, method: u8) -> Result<()> {
-        anyhow::ensure!(
-            self.player.dead,
-            "selected revive command requires a dead player"
-        );
+        if !self.player.dead {
+            // Something else was faster, such as an instance that sends its
+            // dead out alive: nothing is left to do, and the script goes on.
+            return Ok(());
+        }
         if method == crate::death::REVIVE_RETURN_CITY {
             let return_map = self.player.return_map.clone();
             let destination = if return_map.is_empty() || return_map.contains("比武场") {
@@ -3915,7 +4038,9 @@ impl<'a> PlayerTaskHost<'a> {
             // `\Talk\主角\主角死亡.txt` after each failure, so the dead player
             // gets the revive menu back when this script ends.
             Err(crate::death::ReviveFailure::NotEnoughGold) => {
-                self.effects.system_messages.push(xlqy3_shared::tr!("金钱不足").into());
+                self.effects
+                    .system_messages
+                    .push(xlqy3_shared::tr!("金钱不足").into());
                 self.deferred_client_scripts
                     .push(SOURCE_PLAYER_DEATH_CLIENT_SCRIPT_ID.to_string());
                 Ok(())
@@ -4034,9 +4159,10 @@ impl<'a> PlayerTaskHost<'a> {
         self.player.weapon_appearance = 0;
         self.player.mount_id = 0;
         self.player.mount_active = false;
-        self.player.speed = crate::mounts::SOURCE_BASE_SPEED;
+        crate::effects::set_own_speed(self.player, crate::mounts::SOURCE_BASE_SPEED);
         self.mutated = true;
         self.effects.state_changed = true;
+        self.effects.appearance_changed = true;
     }
 
     fn revert_source_body(&mut self) -> Result<()> {
@@ -4113,9 +4239,10 @@ impl<'a> PlayerTaskHost<'a> {
         // ChangeBody cleared the client's high riding bit. ChangeEquip restores
         // the equipped low byte but does not remount the player.
         self.player.mount_active = false;
-        self.player.speed = crate::mounts::SOURCE_BASE_SPEED;
+        crate::effects::set_own_speed(self.player, crate::mounts::SOURCE_BASE_SPEED);
         self.mutated = true;
         self.effects.state_changed = true;
+        self.effects.appearance_changed = true;
         Ok(())
     }
 
@@ -4727,6 +4854,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
         })
     }
 
+    fn found(&self, asks: &IrInstruction, variables: &SourceVarList) -> Option<carried::Found> {
+        let (name, minimum, _) = source_get_item_arguments(asks, variables).ok()?;
+        let today = crate::inventory::source_local_day();
+        carried::Found::of(self.player, &name, minimum, today)
+    }
+
+    fn tell(&mut self, line: String) {
+        self.effects.system_messages.push(line);
+    }
+
     fn invoke(
         &mut self,
         instruction: &IrInstruction,
@@ -4807,7 +4944,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 let variable = argument_variable(instruction, 0)?;
                 let value = variables.text(variable).cloned().unwrap_or_default();
-                self.mutated |= crate::task_state::set_source_string(self.player, xlqy3_shared::tr!("帮派"), value)?;
+                self.mutated |= crate::task_state::set_source_string(
+                    self.player,
+                    xlqy3_shared::tr!("帮派"),
+                    value,
+                )?;
             }
             "CdKey" => {
                 anyhow::ensure!(
@@ -5054,11 +5195,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     self.world_actions.push(TaskWorldAction::WorldMessage {
                         text: xlqy3_shared::tr!(
                             "『{}』的前世是『{}』{}",
-                            self.player.name, self.player.flower, suffix
+                            self.player.name,
+                            self.player.flower,
+                            suffix
                         ),
                     });
                 } else {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你已经有花名了").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你已经有花名了").into());
                 }
             }
             "ClearFlower" => {
@@ -5106,11 +5251,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     "partner name '{}' is not representable in source CP936",
                     self.player.partner
                 );
-                variables.insert(
-                    argument_variable(instruction, 0)?.to_string(),
+                // The server gives the length of the name; the client only
+                // whether there is one (client Function.cpp:385-391), and the
+                // people who deal with couples ask for exactly 1.
+                let value = if self.persist_current_time {
                     i64::try_from(encoded.len())
-                        .context("partner name length outside source integer")?,
-                );
+                        .context("partner name length outside source integer")?
+                } else {
+                    i64::from(!encoded.is_empty())
+                };
+                variables.insert(argument_variable(instruction, 0)?.to_string(), value);
             }
             "GetFavor" => {
                 variables.insert(
@@ -5215,7 +5365,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         self.relocate(map_id, SOURCE_PRISON_X, SOURCE_PRISON_Y);
                     }
                     self.world_actions.push(TaskWorldAction::WorldMessage {
-                        text: xlqy3_shared::tr!("『{}』因杀人过多被系统流放{}小时", self.player.name, hours),
+                        text: xlqy3_shared::tr!(
+                            "『{}』因杀人过多被系统流放{}小时",
+                            self.player.name,
+                            hours
+                        ),
                     });
                 }
             }
@@ -5513,12 +5667,17 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .teammate_query
                         .carry_items
                         .iter()
-                        .find(|item| {
+                        .filter(|item| {
                             item.name == item_name
-                                && i32::from(item.quantity) >= minimum
                                 && (item.expires_at_day == 0 || item.expires_at_day >= today)
                         })
-                        .map_or(0, |item| i64::from(item.quantity));
+                        .map(|item| i64::from(item.quantity))
+                        .sum::<i64>();
+                    let quantity = if quantity >= i64::from(minimum) {
+                        quantity
+                    } else {
+                        0
+                    };
                     let target = argument_variable(instruction, 2)?.to_string();
                     variables.insert(target, quantity);
                 }
@@ -5556,7 +5715,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     )?;
                     item.bound = bound;
                     apply_task_item_profile(&mut item, &self.item_profile);
-                    let audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &member.name, &item);
+                    let audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &member.name,
+                        &item,
+                    );
                     self.world_actions
                         .push(TaskWorldAction::RemoteTeammateMutation(
                             TaskRemoteTeammateMutationIntent {
@@ -5606,7 +5769,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let mut item = items
                         .new_task_reward_slot(&name, item_class, quality, appearance, bound, 0)?;
                     apply_task_item_profile(&mut item, &self.item_profile);
-                    let audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &member.name, &item);
+                    let audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &member.name,
+                        &item,
+                    );
                     self.world_actions
                         .push(TaskWorldAction::RemoteTeammateMutation(
                             TaskRemoteTeammateMutationIntent {
@@ -5649,21 +5816,36 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     source_server_team_member(online, &self.player.name, &self.player.map)
                 {
                     let today = crate::inventory::source_local_day();
-                    let expected = member
-                        .teammate_query
-                        .carry_items
-                        .iter()
-                        .find(|item| {
+                    let stacks = (member.teammate_query.carry_items.iter())
+                        .filter(|item| {
                             item.name == name
-                                && item.quantity >= quantity
                                 && (item.expires_at_day == 0 || item.expires_at_day >= today)
                         })
-                        .cloned();
-                    if let Some(expected) = expected {
+                        .map(|item| carried::Stack {
+                            place: item,
+                            units: item.quantity,
+                            expires_at_day: item.expires_at_day,
+                            bound: item.bound,
+                            worth: carried::Worth {
+                                class: item.audit.item_class,
+                                stars: item.audit.enchant,
+                                gems: u32::from(item.audit.gem_count),
+                                quality: item.audit.quality,
+                                ..carried::Worth::default()
+                            },
+                        })
+                        .collect();
+                    // One change for each stack; they are accepted together
+                    // or not at all.
+                    for (expected, quantity) in carried::parts(stacks, quantity) {
+                        let expected = expected.clone();
                         let party = source_actor_party(online, &self.player.name)
                             .expect("exact-two member lookup requires an actor party");
-                        let audit =
-                            source_item_audit_from_carry(xlqy3_shared::tr!("任务收回"), &member.name, &expected);
+                        let audit = source_item_audit_from_carry(
+                            xlqy3_shared::tr!("任务收回"),
+                            &member.name,
+                            &expected,
+                        );
                         self.world_actions
                             .push(TaskWorldAction::RemoteTeammateMutation(
                                 TaskRemoteTeammateMutationIntent {
@@ -5812,7 +5994,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             name,
                             value: value.expect("two-argument teammate log setter"),
                         },
-                        "DeleTeamTaskLog" => TaskTeammateMutation::DeleteLog { name },
+                        "DeleTeamTaskLog" => {
+                            // Only 结为情侣 and 结婚 call it, where both begin anew.
+                            self.mutated |= crate::task_state::reopen(self.player, &name);
+                            TaskTeammateMutation::DeleteLog { name }
+                        }
                         _ => unreachable!("matched teammate mutation host"),
                     };
                     self.world_actions
@@ -6037,6 +6223,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             .expect("exact-two member lookup requires an actor party");
                         self.player.partner = member.name.clone();
                         self.player.favor = 0;
+                        self.player.couple_consent = None;
                         self.mutated = true;
                         self.effects.state_changed = true;
                         self.world_actions
@@ -6051,7 +6238,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         self.world_actions.push(TaskWorldAction::WorldMessage {
                             text: xlqy3_shared::tr!(
                                 "恭喜『{}』和『{}』成为情侣",
-                                self.player.name, member.name
+                                self.player.name,
+                                member.name
                             ),
                         });
                     }
@@ -6085,7 +6273,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // The Windows function announces from the actor's stored name
                 // even when the target is offline or no longer reciprocal.
                 self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!("『{}』和『{}』解除了情侣关系", self.player.name, partner),
+                    text: xlqy3_shared::tr!(
+                        "『{}』和『{}』解除了情侣关系",
+                        self.player.name,
+                        partner
+                    ),
                 });
                 if online.players.iter().any(|candidate| {
                     candidate.name == partner && candidate.partner == self.player.name
@@ -6125,26 +6317,36 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let Some(member) =
                     source_server_team_member(online, &self.player.name, &self.player.map)
                 else {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你还没有组队").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你还没有组队").into());
                     return Ok(HostControl::Continue);
                 };
                 if member.gender == self.player.gender {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("性别相同不能结婚").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("性别相同不能结婚").into());
                     return Ok(HostControl::Continue);
                 }
                 if self.player.married {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你已经结过婚了").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你已经结过婚了").into());
                     return Ok(HostControl::Continue);
                 }
                 if self.player.partner != member.name || member.partner != self.player.name {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("不是情侣不能结婚").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("不是情侣不能结婚").into());
                     return Ok(HostControl::Continue);
                 }
 
                 let party = source_actor_party(online, &self.player.name)
                     .expect("exact-two member lookup requires an actor party");
-                let audit_text = xlqy3_shared::tr!("『{}』和『{}』结婚", self.player.name, member.name);
+                let audit_text =
+                    xlqy3_shared::tr!("『{}』和『{}』结婚", self.player.name, member.name);
                 self.player.married = true;
+                self.player.couple_consent = None;
                 self.mutated = true;
                 self.effects.state_changed = true;
                 self.world_actions
@@ -6159,7 +6361,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.world_actions.push(TaskWorldAction::WorldMessage {
                     text: xlqy3_shared::tr!(
                         "恭喜『{}』和『{}』结婚了，祝福他们携手仙侣，共谱奇缘。",
-                        self.player.name, member.name
+                        self.player.name,
+                        member.name
                     ),
                 });
                 self.world_actions
@@ -6189,11 +6392,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     "FreeMarry takes no arguments"
                 );
                 if !self.player.married {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你还没有结婚").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你还没有结婚").into());
                     return Ok(HostControl::Continue);
                 }
                 if self.player.partner.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你还没有配偶").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你还没有配偶").into());
                     return Ok(HostControl::Continue);
                 }
                 let online = self.online_players.ok_or_else(|| {
@@ -6247,7 +6454,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         self.world_actions.push(TaskWorldAction::AuditLog {
                             category: xlqy3_shared::tr!("社会关系").into(),
                             actor: self.player.name.clone(),
-                            text: xlqy3_shared::tr!("『{}』和『{}』单方离婚", self.player.name, partner),
+                            text: xlqy3_shared::tr!(
+                                "『{}』和『{}』单方离婚",
+                                self.player.name,
+                                partner
+                            ),
                         });
                     }
                 }
@@ -6272,7 +6483,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     self.world_actions.push(TaskWorldAction::WorldMessage {
                         text: xlqy3_shared::tr!(
                             "{}和{}准备在{}举行婚礼，特发请柬，欢迎大家前来参加。",
-                            self.player.name, member.name, venue
+                            self.player.name,
+                            member.name,
+                            venue
                         ),
                     });
                 }
@@ -6313,11 +6526,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     return Ok(HostControl::Continue);
                 }
                 if !self.player.master.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你已经有师傅了").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你已经有师傅了").into());
                     return Ok(HostControl::Continue);
                 }
                 if !self.player.prentice.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你已经有徒弟了").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你已经有徒弟了").into());
                     return Ok(HostControl::Continue);
                 }
                 if !member.master.is_empty() {
@@ -6336,6 +6553,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let party = source_actor_party(online, &self.player.name)
                     .expect("exact-two member lookup requires an actor party");
                 self.player.prentice = member.name.clone();
+                self.player.couple_consent = None;
                 self.mutated = true;
                 self.effects.state_changed = true;
                 self.world_actions
@@ -6348,7 +6566,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         },
                     ));
                 self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!("恭喜『{}』拜『{}』为师", member.name, self.player.name),
+                    text: xlqy3_shared::tr!(
+                        "恭喜『{}』拜『{}』为师",
+                        member.name,
+                        self.player.name
+                    ),
                 });
             }
             "ReleaseMaster" => {
@@ -6374,15 +6596,20 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             .push(xlqy3_shared::tr!("徒弟必须达到30级才能出师").into());
                         false
                     } else if self.player.prentice != member.name {
-                        self.effects.system_messages.push(xlqy3_shared::tr!("他不是你的徒弟").into());
+                        self.effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("他不是你的徒弟").into());
                         false
                     } else if member.master != self.player.name {
-                        self.effects.system_messages.push(xlqy3_shared::tr!("你不是他的师傅").into());
+                        self.effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你不是他的师傅").into());
                         false
                     } else {
                         let party = source_actor_party(online, &self.player.name)
                             .expect("exact-two member lookup requires an actor party");
                         self.player.prentice.clear();
+                        self.player.couple_consent = None;
                         self.mutated = true;
                         self.effects.state_changed = true;
                         self.world_actions
@@ -6397,7 +6624,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         self.world_actions.push(TaskWorldAction::WorldMessage {
                             text: xlqy3_shared::tr!(
                                 "恭喜『{}』的徒弟『{}』正式出师",
-                                self.player.name, member.name
+                                self.player.name,
+                                member.name
                             ),
                         });
                         true
@@ -6420,7 +6648,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     "KickMaster takes no arguments"
                 );
                 if self.player.master.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你没有拜过师傅").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你没有拜过师傅").into());
                     return Ok(HostControl::Continue);
                 }
                 let master = self.player.master.clone();
@@ -6443,12 +6673,18 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     "KickPrentice takes no arguments"
                 );
                 if self.player.prentice.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你没有收过徒弟").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你没有收过徒弟").into());
                     return Ok(HostControl::Continue);
                 }
                 let prentice = self.player.prentice.clone();
                 self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!("『{}』把徒弟『{}』赶出了师门", self.player.name, prentice),
+                    text: xlqy3_shared::tr!(
+                        "『{}』把徒弟『{}』赶出了师门",
+                        self.player.name,
+                        prentice
+                    ),
                 });
                 // Like KickMaster, this is intentionally one-sided.
                 self.player.prentice.clear();
@@ -6536,9 +6772,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .iter()
                     .find(|party| party.members.iter().any(|name| name == &self.player.name));
                 match party {
-                    None => self.effects.system_messages.push(xlqy3_shared::tr!("你没有组队").into()),
+                    None => self
+                        .effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你没有组队").into()),
                     Some(party) if party.leader == self.player.name => {
-                        self.effects.system_messages.push(xlqy3_shared::tr!("你就是队长").into());
+                        self.effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你就是队长").into());
                     }
                     Some(party) => {
                         let leader = online
@@ -6573,7 +6814,10 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                         .push(xlqy3_shared::tr!("跨区域不能组队传送").into());
                                 }
                             }
-                            None => self.effects.system_messages.push(xlqy3_shared::tr!("队长不在线").into()),
+                            None => self
+                                .effects
+                                .system_messages
+                                .push(xlqy3_shared::tr!("队长不在线").into()),
                         }
                     }
                 }
@@ -6598,7 +6842,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 })?;
                 // `GameMain::GotoPlayer` uses m_PlayerList, not LinkList.
                 // This projection may therefore include disconnected,
-                // trust-managed characters while connection-only random
+                // parked characters while connection-only random
                 // travel retains its existing traversal.
                 let target = online
                     .player_list
@@ -6643,7 +6887,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     // actor observes it before its typed Teleport/EnterMap.
                     self.effects
                         .presentations
-                        .push(TaskPresentationEvent::SystemMessage(xlqy3_shared::tr!("地图位置非法").into()));
+                        .push(TaskPresentationEvent::SystemMessage(
+                            xlqy3_shared::tr!("地图位置非法").into(),
+                        ));
                     self.default_return_destination()?
                 };
                 // Preserve a same-map/self recall as a real source
@@ -6658,7 +6904,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     "BothFly takes no arguments"
                 );
                 if self.player.partner.is_empty() {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你还没有情侣").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你还没有情侣").into());
                 } else {
                     let online = self.online_players.ok_or_else(|| {
                         anyhow!("BothFly requires the authoritative online-player snapshot")
@@ -6668,7 +6916,10 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .iter()
                         .find(|target| target.name == self.player.partner);
                     match target {
-                        None => self.effects.system_messages.push(xlqy3_shared::tr!("你的情侣没有在线").into()),
+                        None => self
+                            .effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你的情侣没有在线").into()),
                         Some(target)
                             if !self.maps.is_some_and(|maps| maps.contains_key(&target.map))
                                 || self.source_map_pk_mode(&target.map)? >= 2 =>
@@ -6825,7 +7076,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                         .clone()
                                         .or_else(|| self.task_context.clone())
                                         .unwrap_or_else(|| "RecallPlayer".into()),
-                                    unavailable_message: xlqy3_shared::tr!("你要召唤的角色不在线").into(),
+                                    unavailable_message: xlqy3_shared::tr!("你要召唤的角色不在线")
+                                        .into(),
                                     policy: TaskRemoteRecallPolicy::NamedPlayer,
                                 },
                             ));
@@ -6898,7 +7150,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                         .clone()
                                         .or_else(|| self.task_context.clone())
                                         .unwrap_or_else(|| "RecallRedPlayer".into()),
-                                    unavailable_message: xlqy3_shared::tr!("你要召唤的角色不在线").into(),
+                                    unavailable_message: xlqy3_shared::tr!("你要召唤的角色不在线")
+                                        .into(),
                                     policy: TaskRemoteRecallPolicy::NamedRedPlayer,
                                 },
                             ));
@@ -6923,9 +7176,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .find(|party| party.members.iter().any(|name| name == &self.player.name))
                     .cloned();
                 match party {
-                    None => self.effects.system_messages.push(xlqy3_shared::tr!("你没有组队").into()),
+                    None => self
+                        .effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你没有组队").into()),
                     Some(party) if party.leader != self.player.name => {
-                        self.effects.system_messages.push(xlqy3_shared::tr!("你不是队长").into());
+                        self.effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你不是队长").into());
                     }
                     Some(_) if self.source_map_pk_mode(&self.player.map)? >= 2 => {
                         self.effects
@@ -7146,9 +7404,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             }
             "RevertBody" => self.revert_source_body()?,
             "GetItemNum" => {
+                // The scripts only ask to see whether what they give fits, with
+                // limits for the original 40-slot bag (`Equip.cpp:154`):
+                // `$Num > 38` means "fewer than two free slots". They get the
+                // number a 40-slot bag with as many free slots would show.
+                let bag = &self.player.inventory.bag;
+                let free = bag.iter().filter(|slot| slot.is_none()).count();
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::try_from(self.player.inventory.bag.iter().flatten().count())
+                    i64::try_from(Inventory::BAG_PAGE_SLOTS.saturating_sub(free))
                         .context("carried item count outside source integer")?,
                 );
             }
@@ -7227,8 +7491,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let flag = i32::try_from(argument_integer(instruction, 1, variables)?)
                     .context("GetItemAppe flag outside source integer")?
                     as u32;
-                let present =
-                    source_comb_item(self.player).is_some_and(|item| item.appearance_flags & flag != 0);
+                let present = source_comb_item(self.player)
+                    .is_some_and(|item| item.appearance_flags & flag != 0);
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
                     i64::from(present),
@@ -7378,22 +7642,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 )
                 .and_then(|index| self.player.inventory.quick[index].as_ref())
                 .map(|item| i64::from(item.quantity));
-                let value = quick
-                    .or_else(|| {
-                        self.player
-                            .inventory
-                            .source_ordered_bag_indices()
-                            .into_iter()
-                            .find_map(|index| {
-                                self.player.inventory.bag[index].as_ref().and_then(|item| {
-                                    (item.name == name
-                                        && u64::from(item.quantity) >= minimum
-                                        && !crate::inventory::is_expired(item, today))
-                                    .then_some(i64::from(item.quantity))
-                                })
-                            })
-                    })
-                    .unwrap_or(0);
+                let value =
+                    quick.unwrap_or_else(|| carried::held(self.player, &name, minimum, today));
                 variables.insert(target, value);
             }
             "GetSkill" => {
@@ -7881,7 +8131,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 }
             }
             "ClearTaskLog" => {
-                crate::task_state::clear_source_task_data(self.player)?;
+                couple_rewards::forget_tasks(self.player)?;
                 if let Some(rewards) = self.rewards.as_deref_mut() {
                     rewards.clear_task_rewards_for_player(&self.player.name);
                 }
@@ -7892,11 +8142,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // 新手指导员 adds 【启缘篇】 whenever 初入仙侣 is 0, also for a
                 // character who already finished it. A finished task stays
                 // finished; failing here would end the player's connection.
-                let finished = self.player.task_state.records.get(name).is_some_and(|record| {
-                    record.status == xlqy3_shared::models::TaskLifecycleStatus::Completed
-                });
-                if !finished {
-                    crate::task_state::activate_from_source(self.player, name, name, 0, false)?;
+                if !crate::task_state::is_completed(self.player, name) {
+                    // The selected server only writes 0 where nothing stands. 施老头
+                    // and 董瓜 start the quest in their reward script and add
+                    // it afterwards: a step that is already there stays, or
+                    // the finished hunt would begin again instead of paying.
+                    let step = crate::task_state::source_log(self.player, name);
+                    crate::task_state::activate_from_source(self.player, name, name, step, false)?;
                     self.task_context = Some(name.to_string());
                     self.mutated = true;
                 }
@@ -7912,7 +8164,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // counters while completing that one missing source-log
                 // transition explicitly; do not generalize quoted
                 // DelTaskVar into task-log deletion for other scripts.
-                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("古迹驱鬼奖励")) && name == "古迹驱鬼"
+                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("古迹驱鬼奖励"))
+                    && name == "古迹驱鬼"
                 {
                     self.mutated |= crate::task_state::delete_source_log(self.player, name)?;
                 }
@@ -7920,7 +8173,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // but omits the other two declared objectives before deleting
                 // the task variable. Repair only that exact completion edge so
                 // 影豹 / 花斑豹 do not leak into later tasks or reconnects.
-                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("豹众为寇奖励")) && name == "豹众为寇"
+                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("豹众为寇奖励"))
+                    && name == "豹众为寇"
                 {
                     for target in ["影豹", "花斑豹"] {
                         self.mutated |=
@@ -7932,7 +8186,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // 黑猪妖 / 黑狼妖 objectives. Complete only those three missing
                 // deletions at this exact reward edge; preserve both the two
                 // source deletions and every unrelated counter.
-                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("行者之路奖励")) && name == "行者之路"
+                if self.source_script_name.as_deref() == Some(xlqy3_shared::tr!("行者之路奖励"))
+                    && name == "行者之路"
                 {
                     for target in ["白猪妖", "黑猪妖", "黑狼妖"] {
                         self.mutated |=
@@ -7967,7 +8222,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             }
             "DelKillNpc" => {
                 let name = argument_name_or_string(instruction, 0)?;
-                self.mutated |= crate::task_objectives::delete_kill_count(self.player, name)?;
+                self.mutated |= match self.catalogue {
+                    Some(catalogue) => catalogue.finish_kill_count(
+                        self.player,
+                        self.source_script_name.as_deref(),
+                        name,
+                    )?,
+                    None => crate::task_objectives::delete_kill_count(self.player, name)?,
+                };
             }
             "ResetKillNum" => {
                 let name = argument_variable(instruction, 0)?;
@@ -7995,7 +8257,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     && crate::source_flags::active(self.player, crate::source_flags::PUNISH)
                 {
                     self.travel_profile.pending_map = None;
-                    self.effects.system_messages.push(xlqy3_shared::tr!("流放时不能传送").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("流放时不能传送").into());
                     let portals = self.portals.ok_or_else(|| {
                         anyhow!("Stand exile return requires the source map catalogue")
                     })?;
@@ -8101,7 +8365,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             }
             "SaveFixedMap" => {
                 if self.source_map_pk_mode(&self.player.map)? >= 2 {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("当前地图不能定位").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("当前地图不能定位").into());
                 } else {
                     self.player.fixed_map = self.player.map.clone();
                     self.player.fixed_x = self.player.x;
@@ -8165,7 +8431,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     } else {
                         self.effects
                             .presentations
-                            .push(TaskPresentationEvent::SystemMessage(xlqy3_shared::tr!("地图位置非法").into()));
+                            .push(TaskPresentationEvent::SystemMessage(
+                                xlqy3_shared::tr!("地图位置非法").into(),
+                            ));
                         self.default_return_destination()?
                     };
                 // GotoNpc retains direction but still performs a source
@@ -8290,12 +8558,16 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             }
             "SetItemName" => {
                 let name = source_string_argument(instruction, 0)?;
-                if source_comb_item(self.player).is_some() {
-                    let definition = self
+                if let Some(current) = source_comb_item(self.player) {
+                    let items = self
                         .items
-                        .ok_or_else(|| anyhow!("SetItemName requires the source item catalogue"))?
+                        .ok_or_else(|| anyhow!("SetItemName requires the source item catalogue"))?;
+                    let definition = items
                         .definition(name)
                         .ok_or_else(|| anyhow!("SetItemName references unknown item '{name}'"))?;
+                    if let Some(current) = items.definition(&current.name) {
+                        gear_class::ensure_same_class(current, definition)?;
+                    }
                     let item = source_comb_item_mut(self.player).expect("checked combination item");
                     item.name = name.to_string();
                     reload_source_comb_item(item, definition)?;
@@ -8616,10 +8888,17 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     .ok_or_else(|| anyhow!("DropItem requires the source item catalogue"))?;
                 let mut rng = rand::thread_rng();
                 let Some(item_name) = drops.roll_player(&section, &mut rng) else {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("没有物品").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("没有物品").into());
                     return Ok(HostControl::Continue);
                 };
-                let item = items.new_player_script_drop_slot(&item_name, &mut rng)?;
+                let effective_item_name = if REMOVED_V3_SHARD_ITEMS.contains(&item_name.as_str()) {
+                    xlqy3_shared::tr!("强化宝石")
+                } else {
+                    item_name.as_str()
+                };
+                let item = items.new_player_script_drop_slot(effective_item_name, &mut rng)?;
                 // `SpcDropItem` (GameServer GameMain.cpp:5743-5753) appends to
                 // an empty `m_PickItem` and sends `NM_SPC_GET_ITEM`; the client's
                 // `RecvSpcGetItem` (GameClient GameMain.cpp:2355-2376) merges it
@@ -8631,12 +8910,8 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 if self.player.inventory.cursor.is_none()
                     && self.player.inventory.pending_pick_items.is_empty()
                 {
-                    crate::inventory::receive_source_item(
-                        &mut self.player.inventory,
-                        items,
-                        item,
-                    )
-                    .map_err(|error| anyhow!("DropItem receipt rejected: {error}"))?;
+                    crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
+                        .map_err(|error| anyhow!("DropItem receipt rejected: {error}"))?;
                     self.mutated = true;
                     self.effects.inventory_changed = true;
                 } else {
@@ -8663,10 +8938,15 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // 飞升礼包 boxes (their 经验丹 grants are removed at load since
                 // 2026-11-22, `ascension_exp_pills`).
                 if !REMOVED_ASCENSION_PACKS.contains(&name) {
+                    let effective_name = if REMOVED_V3_SHARD_ITEMS.contains(&name) {
+                        xlqy3_shared::tr!("强化宝石")
+                    } else {
+                        name
+                    };
                     let quantity =
                         u16::try_from(argument_integer_or(instruction, 1, variables, 1)?)
                             .context("GiveItem quantity outside u16")?;
-                    let mut item = items.new_source_slot(name, quantity)?;
+                    let mut item = items.new_source_slot(effective_name, quantity)?;
                     item.bound = argument_integer_or(instruction, 2, variables, 0)? != 0;
                     apply_task_item_profile(&mut item, &self.item_profile);
                     self.receive_script_reward_item(items, item, "GiveItem")?;
@@ -8734,7 +9014,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let mut item = items.new_source_slot(&name, quantity)?;
                     item.bound = bound;
                     apply_task_item_profile(&mut item, &self.item_profile);
-                    actor_audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &self.player.name, &item);
+                    actor_audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &self.player.name,
+                        &item,
+                    );
                     crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
                         .map_err(|error| anyhow!("GiveItemToAll actor grant rejected: {error}"))?;
                     self.mutated = true;
@@ -8830,7 +9114,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     let mut item = items.new_source_slot(&item_name, 1)?;
                     item.bound = true;
                     apply_task_item_profile(&mut item, &self.item_profile);
-                    actor_audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &self.player.name, &item);
+                    actor_audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &self.player.name,
+                        &item,
+                    );
                     crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
                         .map_err(|error| anyhow!("AddItemToGroup actor grant rejected: {error}"))?;
                     self.mutated = true;
@@ -8916,7 +9204,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 );
                 let required = u64::try_from(required).expect("validated map item cost");
                 if self.player.gold < required {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("你带的钱不够").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("你带的钱不够").into());
                     return Ok(HostControl::Continue);
                 }
 
@@ -8945,13 +9235,19 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     );
                     let mut item = items.new_source_slot(&name, grant.quantity)?;
                     item.bound = true;
-                    actor_audit = source_item_audit_from_slot(xlqy3_shared::tr!("任务奖励"), &self.player.name, &item);
+                    actor_audit = source_item_audit_from_slot(
+                        xlqy3_shared::tr!("任务奖励"),
+                        &self.player.name,
+                        &item,
+                    );
                     crate::inventory::receive_source_item(&mut self.player.inventory, items, item)
                         .map_err(|error| anyhow!("BuyItemForMap actor grant rejected: {error}"))?;
                     self.mutated = true;
                     self.effects.inventory_changed = true;
                 } else {
-                    self.effects.system_messages.push(xlqy3_shared::tr!("物品栏已满").into());
+                    self.effects
+                        .system_messages
+                        .push(xlqy3_shared::tr!("物品栏已满").into());
                 }
                 self.world_actions
                     .push(TaskWorldAction::GlobalItem(TaskGlobalItemIntent {
@@ -8979,25 +9275,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     matches!(hours, 1 | 24),
                     "unsupported selected AddManageTime value {hours}"
                 );
-                // Windows stores signed seconds and performs one signed
-                // multiplication plus addition. The selected corpus contains
-                // only the exact positive one- and twenty-four-hour values.
-                self.player.manage_time_seconds = self
-                    .player
-                    .manage_time_seconds
-                    .wrapping_add(hours.wrapping_mul(3_600));
-                self.mutated = true;
-                self.effects.state_changed = true;
-                // SendManageTime divides the signed seconds into whole
-                // minutes; the selected client then renders hours/minutes in
-                // its private system log. Keep seconds authoritative while
-                // preserving that visible result.
-                let total_minutes = self.player.manage_time_seconds / 60;
-                self.effects.system_messages.push(xlqy3_shared::tr!(
-                    "离线托管剩余时间为{}小时{}分钟",
-                    total_minutes / 60,
-                    total_minutes % 60,
-                ));
+                // 3.0 has no 离线托管: the item says so and stays in the bag.
+                if let Some(item_use) = self.item_use.as_mut() {
+                    item_use.consume = false;
+                }
+                self.effects.system_messages.push(
+                    xlqy3_shared::tr!("离线托管已取消，这个物品不能再使用").into(),
+                );
             }
             "GiveAwardItem" => {
                 let items = self
@@ -9096,15 +9380,11 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.effects.inventory_changed = true;
                 self.effects.attributes_changed = true;
             }
-            "CheckItem" | "RepairItem" => {
-                let service = if instruction.host_name == "CheckItem" {
-                    xlqy3_shared::models::ItemService::Identify
-                } else {
-                    xlqy3_shared::models::ItemService::Repair
-                };
-                // Both registrations call GetParamInt with a zero default.
-                // The selected free-symbol scripts pass one; the paid
-                // scroll/symbol scripts omit the argument.
+            // 鉴定符: nothing is ever unidentified in 3.0.
+            "CheckItem" => {}
+            "RepairItem" => {
+                // GetParamInt has a zero default. The free-symbol scripts pass
+                // one; the paid scroll/symbol scripts omit the argument.
                 let free = source_scanned_integer_or(instruction, 0, 0) != 0;
                 let items = self.items.ok_or_else(|| {
                     anyhow!(
@@ -9112,12 +9392,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         instruction.host_name
                     )
                 })?;
-                let outcome = crate::item_services::apply_source_script_all(
-                    self.player,
-                    items,
-                    service,
-                    free,
-                )
+                let outcome = crate::item_services::repair_all_by_script(self.player, items, free)
                 .map_err(|error| anyhow!("{} rejected: {error}", instruction.host_name))?;
                 if outcome.changed > 0 {
                     self.mutated = true;
@@ -9132,9 +9407,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 self.effects.equipment_upgrade_opened = true;
             }
             ouyezi_enhance::PROMPT_HOST => {
-                let items = self
-                    .items
-                    .ok_or_else(|| anyhow!("PromptEnhanceItem requires the source item catalogue"))?;
+                let items = self.items.ok_or_else(|| {
+                    anyhow!("PromptEnhanceItem requires the source item catalogue")
+                })?;
                 let crafting = self.crafting.ok_or_else(|| {
                     anyhow!("PromptEnhanceItem requires the source crafting catalogue")
                 })?;
@@ -9218,6 +9493,42 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     }
                 }
             }
+            eight_immortals::WHICH_WEEK
+            | eight_immortals::BEGIN
+            | eight_immortals::HAND_IN
+            | eight_immortals::GIVE_RING
+            | eight_immortals::REPLACE
+            | eight_immortals::EVER_DONE => return self.eight_immortals(instruction, variables),
+            crate::daily_limits::ASK | crate::daily_limits::CLAIM => {
+                self.ask_daily(instruction, variables)?;
+            }
+            quest_pieces::REPLACE => self.replace_quest_piece(instruction)?,
+            couple_rewards::PAY_ONCE => self.pay_couple_reward_once(instruction, variables)?,
+            couple_rewards::HAD_RING => self.had_wedding_ring(variables),
+            couple_consent::ASK => self.ask_couple(instruction, variables)?,
+            couple_consent::GIVE => self.agree_as_couple(instruction, variables)?,
+            couple_consent::BOTH_AGREE => self.both_of_couple_agree(instruction, variables)?,
+            masters::PAY => self.pay_release(instruction)?,
+            divorce::WARN => self.warn_of_divorce(instruction, variables)?,
+            two_person_quests::TELL => self.tell_two_person_quest(instruction)?,
+            two_person_quests::TELL_WHO => self.tell_who_of_the_two(instruction)?,
+            soul_exp::FIND_SOUL => {
+                let mut find = instruction.clone();
+                find.host_name = "GetItem".into();
+                let control = self.invoke(&find, variables)?;
+                if self.refuse_daily_soul() {
+                    let (_, _, target) = source_get_item_arguments(&find, variables)?;
+                    variables.insert(target, 0);
+                }
+                return Ok(control);
+            }
+            soul_exp::TAKE_SOUL => {
+                let mut take = instruction.clone();
+                take.host_name = "TakeItem".into();
+                let control = self.invoke(&take, variables)?;
+                self.reward_daily_soul()?;
+                return Ok(control);
+            }
             "TakeItem" => {
                 let name = source_string_argument(instruction, 0)?;
                 // The selected Windows host reads this field with
@@ -9261,40 +9572,17 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     self.effects.inventory_changed = true;
                     return Ok(HostControl::Continue);
                 }
-                self.player.inventory.normalize_source_item_order();
-                if let Some(index) = self
-                    .player
-                    .inventory
-                    .source_ordered_bag_indices()
-                    .into_iter()
-                    .find(|index| {
-                        self.player.inventory.bag[*index]
-                            .as_ref()
-                            .is_some_and(|item| {
-                                item.name == name
-                                    && item.quantity >= quantity
-                                    && !crate::inventory::is_expired(item, today)
-                            })
+                // The caller takes one of the stack that is being used.
+                if quantity == 1
+                    && self.item_use.as_ref().is_some_and(|used| {
+                        used.consume
+                            && used.container == ItemContainer::Bag
+                            && used.expected_item.name == name
                     })
                 {
-                    if self.item_use.as_ref().is_some_and(|item_use| {
-                        item_use.consume
-                            && item_use.container == ItemContainer::Bag
-                            && usize::from(item_use.slot) == index
-                    }) {
-                        return Ok(HostControl::Continue);
-                    }
-                    let item = self.player.inventory.bag[index]
-                        .as_mut()
-                        .expect("located source item");
-                    item.quantity -= quantity;
-                    if item.quantity == 0 {
-                        let source_instance_id = item.source_instance_id;
-                        self.player.inventory.bag[index] = None;
-                        self.player
-                            .inventory
-                            .note_source_item_removed(source_instance_id);
-                    }
+                    return Ok(HostControl::Continue);
+                }
+                if carried::take(self.player, &name, quantity, today) {
                     crate::player_log::handed_over(self.player, &name, quantity);
                     self.mutated = true;
                     self.effects.inventory_changed = true;
@@ -10020,7 +10308,16 @@ fn argument_name_or_string(instruction: &IrInstruction, index: usize) -> Result<
     argument
         .string()
         .or_else(|| argument.variable())
+        .or_else(|| source_quoted_text(&argument.raw))
         .ok_or_else(|| anyhow!("{} argument {} is not a name", instruction.host_name, index))
+}
+
+/// `KsScript::GetParamStr` looks for the next quote and does not mind what
+/// stands before it: `GetItem(("尸骨",7,$sg)`, `AddTaskLog($"寻找皇宇飞")`.
+fn source_quoted_text(raw: &str) -> Option<&str> {
+    let (_, text) = raw.split_once('"')?;
+    let (text, _) = text.split_once('"')?;
+    (!text.is_empty()).then_some(text)
 }
 
 #[cfg(test)]
@@ -10077,6 +10374,66 @@ fn source_raw_variable_name(raw: &str) -> Option<&str> {
 
 /// Shown when a script reaches the removed 知识问答 / 知识竞赛 quiz.
 pub(crate) const QUIZ_REMOVED_NOTICE: &str = xlqy3_shared::tr!("知识问答活动已取消");
+
+/// Shown when a player reaches any legacy NPC script that synthesizes/exchanges
+/// 神器碎片, 仙器装备, or 神器装备 (藏仙, 多宝道人, 杭州城守将, 武曲星, 唐天极).
+pub(crate) const V3_DIVINE_EXCHANGE_REMOVED_NOTICE: &str =
+    xlqy3_shared::tr!("旧版碎片与神器兑换已关闭，高阶装备与神器仅通过野外打怪与首领掉落获得");
+
+const REMOVED_V3_DIVINE_EXCHANGE_SCRIPTS: [&str; 36] = [
+    // 藏仙 (杭州城 & 江陵府): 60/70 级神器碎片合成神器 & 60→70 级神器提升
+    xlqy3_shared::tr!(r"task\宝洞\头盔奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\戒指奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\护手奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\武器奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\衣服奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\鞋子奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\饰品奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70头盔奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70戒指奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70护手奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70武器奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70衣服奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70鞋子奖励.txt"),
+    xlqy3_shared::tr!(r"task\宝洞\70饰品奖励.txt"),
+    xlqy3_shared::tr!(r"task\活动\提升神器装备.txt"),
+    xlqy3_shared::tr!(r"task\活动\提升神器启缘钻戒.txt"),
+    xlqy3_shared::tr!(r"task\活动\提升神器完美钻戒.txt"),
+    // 多宝道人 (杭州城): 元神+钱合成神器/仙器碎片 & 70 级仙器碎片换 70 级仙器
+    xlqy3_shared::tr!(r"task\活动\兑换神器碎片.txt"),
+    xlqy3_shared::tr!(r"task\活动\兑换70级神器碎片.txt"),
+    xlqy3_shared::tr!(r"task\活动\兑换70级仙器碎片.txt"),
+    xlqy3_shared::tr!(r"task\活动\删除\兑换仙器.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙头盔.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙戒指.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙护手.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙武器.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙衣服.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙鞋子.txt"),
+    xlqy3_shared::tr!(r"task\活动\70仙饰品.txt"),
+    // 杭州城守将: 邪灵元魄换 100 级神器
+    xlqy3_shared::tr!(r"task\活动\100神头盔.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神戒指.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神护手.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神武器.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神衣服.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神鞋子.txt"),
+    xlqy3_shared::tr!(r"task\活动\100神饰品.txt"),
+    // 武曲星 (90→100 级神器提升)
+    xlqy3_shared::tr!(r"task\活动\100级提升.txt"),
+];
+
+pub(crate) fn is_removed_v3_divine_exchange_script_id(id: &str) -> bool {
+    let norm = id.trim_start_matches('\\');
+    REMOVED_V3_DIVINE_EXCHANGE_SCRIPTS
+        .iter()
+        .any(|blocked| norm.eq_ignore_ascii_case(blocked))
+        || norm.eq_ignore_ascii_case(xlqy3_shared::tr!(r"task\活动\去除绑定.txt"))
+}
+
+pub(crate) fn is_removed_v3_divine_exchange_script(script: &IrScript) -> bool {
+    is_removed_v3_divine_exchange_script_id(&script.id)
+}
 
 /// Source hosts that only the removed quiz used (`m_QuestNum`, `m_RightNum`,
 /// `m_QuestGame`, the quiz fee/rewards and question issue). Their host
@@ -10273,11 +10630,13 @@ fn source_string_argument(instruction: &IrInstruction, index: usize) -> Result<&
         // quoted prefix that the Windows `GetStr` routine consumes.
         return Ok(value.split('"').next().unwrap_or(value));
     }
-    bail!(
-        "{} argument {} is not a source string",
-        instruction.host_name,
-        index
-    )
+    source_quoted_text(&argument.raw).ok_or_else(|| {
+        anyhow!(
+            "{} argument {} is not a source string",
+            instruction.host_name,
+            index
+        )
+    })
 }
 
 /// Replay consecutive selected-client `KmScript::GetParamStr` calls against
@@ -10738,18 +11097,26 @@ fn source_get_item_arguments(
         .rev()
         .find_map(|argument| {
             argument.variable().or_else(|| {
-                (argument.kind == "string")
-                    .then(|| argument.string())
-                    .flatten()
-                    .and_then(|text| text.split_once('$'))
-                    .map(|(_, name)| name)
-                    .filter(|name| !name.is_empty())
+                let text = match argument.kind.as_str() {
+                    "string" => argument.string()?,
+                    // `GetItem("金河图",1"$jht")` in 王难姑.txt.
+                    "raw" => argument.raw.trim_end_matches('"'),
+                    _ => return None,
+                };
+                let (_, name) = text.split_once('$')?;
+                (!name.is_empty()).then_some(name)
             })
         })
         .ok_or_else(|| anyhow!("GetItem has no result variable"))?
         .to_string();
     let minimum = if instruction.arguments.len() >= 3 {
-        argument_integer(instruction, 1, variables)?
+        if instruction.arguments[1].string().is_some() {
+            // `KsScript::GetParamInt` does not mind the quotes of
+            // `GetItem("破碗","1",$tmp)`, nor does the client's scanner.
+            source_scanned_integer_or(instruction, 1, 0)
+        } else {
+            argument_integer(instruction, 1, variables)?
+        }
     } else {
         // `KsScript::GetParamInt` scans forward from the closing quote and
         // therefore accepts the selected `GetItem("铜镜"1,$铜镜)` typo.
@@ -10800,6 +11167,15 @@ pub trait TaskIrHost {
     fn actor_without_teammates(&self) -> bool {
         false
     }
+
+    /// What a `GetItem` finds, when there is more of it in the 百宝囊 or
+    /// behind the item lock.
+    fn found(&self, _asks: &IrInstruction, _variables: &SourceVarList) -> Option<carried::Found> {
+        None
+    }
+
+    /// One more line for the player, behind what the script told him.
+    fn tell(&mut self, _line: String) {}
 }
 
 /// Selected `KsVarList`: every script variable is one text cell.
@@ -10920,6 +11296,9 @@ pub struct TaskVm {
     solo_team_gates_allowed: bool,
     /// Variables currently holding a solo actor's `GetTeamNum` result.
     solo_team_count_variables: HashSet<String>,
+    refusals: carried::Refusals,
+    /// The next line of the talk, before the script goes on.
+    says_next: Option<DialogueYield>,
 }
 
 impl TaskVm {
@@ -10959,6 +11338,8 @@ impl TaskVm {
             legacy_choice_sequence: 0,
             solo_team_gates_allowed,
             solo_team_count_variables: HashSet::new(),
+            refusals: carried::Refusals::default(),
+            says_next: None,
         })
     }
 
@@ -11065,16 +11446,24 @@ impl TaskVm {
         if self.waiting_input {
             bail!("source input requires a validated value before resume");
         }
+        if let Some(line) = self.says_next.take() {
+            return Ok(VmYield::Dialogue(line));
+        }
         loop {
             let Some(instruction) = self.script.instructions.get(self.pc) else {
                 return Ok(VmYield::Complete);
             };
             match instruction.op.as_str() {
-                "proc" | "label" | "comment" | "end_if" => self.pc += 1,
+                "proc" | "label" | "comment" => self.pc += 1,
+                "end_if" => {
+                    self.refusals.branch_ends();
+                    self.pc += 1;
+                }
                 "let" => {
                     let target = operand_variable(&instruction.target)?;
                     let value = operand_value(&instruction.value, &self.variables)?;
                     self.solo_team_count_variables.remove(target);
+                    self.refusals.forget(target);
                     self.variables.insert(target.to_string(), value);
                     self.pc += 1;
                 }
@@ -11112,6 +11501,7 @@ impl TaskVm {
                         taken = matches!(gate, solo_team_gate::SoloTeamGate::PositiveGranted);
                     }
                     if taken {
+                        self.refusals.branch(instruction);
                         self.pc += 1;
                     } else if let Some(end_if) = matching_end_if(&self.script.instructions, self.pc)
                     {
@@ -11163,6 +11553,7 @@ impl TaskVm {
                     // KsScript::DoReturn moves to the next EndProc node, which
                     // then pops the call stack. Without a later EndProc it
                     // logs and runs the next line (KsScript.cpp:229-230).
+                    self.refusals.branch_ends();
                     if let Some(end_proc) = self.script.instructions[self.pc + 1..]
                         .iter()
                         .position(|candidate| candidate.op == "end_proc")
@@ -11186,13 +11577,22 @@ impl TaskVm {
                 }
                 "dialogue" => {
                     self.pc += 1;
-                    return Ok(VmYield::Dialogue(DialogueYield {
+                    let line = DialogueYield {
                         node_id: instruction.id.clone(),
                         speaker: instruction.speaker.clone(),
                         portrait: instruction.portrait.clone(),
-                        text: instruction.text.clone(),
+                        text: couple_consent::spoken(&instruction.text, &self.variables),
                         source_line: instruction.source_line,
-                    }));
+                    };
+                    self.says_next = self.refusals.line().map(|text| DialogueYield {
+                        node_id: format!("{}/waiting", line.node_id),
+                        // The source speaker/portrait sentinel for the player.
+                        speaker: xlqy3_shared::tr!("主角").into(),
+                        portrait: xlqy3_shared::tr!("主角").into(),
+                        text,
+                        source_line: 0,
+                    });
+                    return Ok(VmYield::Dialogue(line));
                 }
                 "choice_prompt" => {
                     self.waiting_compact_choices = instruction.choices.clone();
@@ -11389,7 +11789,16 @@ impl TaskVm {
                         }
                         _ => {}
                     }
+                    let found = (instruction.host_name == "GetItem")
+                        .then(|| host.found(instruction, &self.variables))
+                        .flatten();
                     let control = host.invoke(instruction, &mut self.variables)?;
+                    self.refusals.called(instruction, found);
+                    if instruction.host_name == "SendMsgToSpc" {
+                        if let Some(line) = self.refusals.line() {
+                            host.tell(line);
+                        }
+                    }
                     if self.solo_team_gates_allowed
                         && solo_team_gate::is_get_team_num(instruction)
                         && host.actor_without_teammates()
@@ -11599,7 +12008,7 @@ mod tests {
         }
     }
 
-    fn online_player(
+    pub(super) fn online_player(
         name: &str,
         gender: xlqy3_shared::models::Gender,
         partner: &str,
@@ -11721,7 +12130,7 @@ mod tests {
         assert_eq!(variables.get("level"), Some(&77));
     }
 
-    fn source_connections(
+    pub(super) fn source_connections(
         connection_count: usize,
         players: Vec<crate::world::SourceOnlinePlayerSnapshot>,
     ) -> crate::world::SourceConnectionSnapshot {
@@ -11742,6 +12151,7 @@ mod tests {
             map_players,
             parties: Vec::new(),
             guilds: HashMap::new(),
+            quest_ring: Default::default(),
             client_players: None,
             client_friends: None,
         }
@@ -11939,7 +12349,6 @@ mod tests {
             temporary_lifetime_secs: 0,
             ai_timer: 0,
             death_effect_cleanup_pending: false,
-            kill_settlement_pending: false,
             effects: Default::default(),
             target_player: String::new(),
             owner_name: String::new(),
@@ -11994,7 +12403,10 @@ mod tests {
         assert!(host.effects.attributes_changed);
         assert!(host.effects.state_changed);
         drop(host);
-        assert_eq!((player.exp, player.numen, player.welfare.cap_exp_remainder), (0, 1, 2_000));
+        assert_eq!(
+            (player.exp, player.numen, player.welfare.cap_exp_remainder),
+            (0, 1, 2_000)
+        );
     }
 
     #[test]
@@ -13069,7 +13481,6 @@ mod tests {
         assert_eq!(received.quantity, 1);
         assert_eq!((received.item_class, received.quality), (0, 0));
         assert_eq!(received.appearance_flags, 0);
-        assert!(received.identified, "骨片 is a source material");
         assert!(host.mutated);
         assert!(host.effects.inventory_changed);
         assert!(host.effects.system_messages.is_empty());
@@ -13204,7 +13615,11 @@ mod tests {
 
         // Assert
         assert_eq!(
-            host.player.inventory.cursor.as_ref().map(|slot| slot.name.as_str()),
+            host.player
+                .inventory
+                .cursor
+                .as_ref()
+                .map(|slot| slot.name.as_str()),
             Some("骨片")
         );
         assert!(host.world_actions.is_empty());
@@ -13676,7 +14091,10 @@ mod tests {
         assert!(advance.complete);
         assert_eq!(notices, vec![QUIZ_REMOVED_NOTICE.to_string()]);
         assert_eq!(player.gold, 10_000, "no quiz fee is charged");
-        assert_eq!(crate::task_state::source_value(&player, "Day", "知识问答"), 0);
+        assert_eq!(
+            crate::task_state::source_value(&player, "Day", "知识问答"),
+            0
+        );
         assert!(advance.world_actions.is_empty());
     }
 
@@ -14007,14 +14425,20 @@ mod tests {
         }
 
         // 15_635 source calls minus the nine one-page gate lines that free
-        // guild creation removes from 智者 and 聚义碑 (task_ir/free_guild_creation.rs)
-        // and the seven 欧冶子 强化 filler Talks (task_ir/ouyezi_enhance.rs) and
-        // the three advertisements (task_ir/source_line_repairs.rs).
-        assert_eq!(calls, 15_616);
-        // One corrected line became short enough for a single page.
+        // guild creation removes from 智者 and 聚义碑 (task_ir/free_guild_creation.rs),
+        // the seven 欧冶子 强化 filler Talks (task_ir/ouyezi_enhance.rs),
+        // the three advertisements (task_ir/source_line_repairs.rs) and the
+        // eleven conversion lines of 万八卦 (task_ir/gear_class.rs), plus the
+        // line about next Monday of 启缘使者 (task_ir/eight_immortals.rs) and
+        // the one before the divorce (task_ir/divorce.rs), and the six with
+        // which 天一居士 asks the master too and the two with which he says
+        // why it cannot be (task_ir/masters.rs).
+        assert_eq!(calls, 15_615);
+        // One corrected line became short enough for a single page, and
+        // the exchange of 天女, which says what comes with it, fills two.
         assert_eq!(
             page_counts,
-            HashMap::from([(1usize, 15_483usize), (2, 130), (3, 3)])
+            HashMap::from([(1usize, 15_481usize), (2, 131), (3, 3)])
         );
     }
 
@@ -14816,28 +15240,6 @@ mod tests {
         );
         assert!(!traveller.task_vars.contains_key("行者之路"));
         assert!(!ordinary.task_vars.contains_key("行者之路"));
-    }
-
-    #[test]
-    fn selected_traveller_reward_line_forty_is_only_an_end_if_like_ks_script_parse() {
-        // Arrange: KsScript::Parse keeps only the first statement per line.
-        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-
-        // Act
-        let catalogue = TaskIrCatalogue::load(&data).expect("selected task IR");
-        let script = catalogue
-            .script("task/特殊任务/循环/行者之路奖励.txt")
-            .expect("selected traveller reward");
-        let line = script
-            .instructions
-            .iter()
-            .filter(|instruction| instruction.source_line == 40)
-            .collect::<Vec<_>>();
-
-        // Assert: no trailing GiveGold(860) is executed.
-        assert_eq!(line.len(), 1);
-        assert_eq!(line[0].op, "end_if");
-        assert_eq!(line[0].raw, "EndIf\t           GiveGold(860)");
     }
 
     #[test]
@@ -15938,8 +16340,8 @@ mod tests {
         assert_eq!(variables["honor"], 17);
         assert_eq!(variables["map_pk"], 2);
         assert_eq!(
-            variables["item_slots"], 2,
-            "source CarryItem.GetCount counts occupied slots, not quantity"
+            variables["item_slots"], 0,
+            "198 free slots are more than the whole original bag"
         );
         assert!(!host.mutated);
         assert_eq!(host.effects, TaskMutationEffects::default());
@@ -16532,12 +16934,15 @@ mod tests {
         let mut teammate = online_player("队友", Gender::Female, "", "杭州城", 900, 700);
         teammate.teammate_query = crate::world::SourceTeammateQuerySnapshot {
             flower: String::new(),
+            couple_consent: None,
+            had_apprentice_reward: false,
             carry_items: vec![
                 crate::world::SourceCarryItemSnapshot {
                     source_instance_id: 1,
                     name: "同心结".into(),
                     quantity: 99,
                     expires_at_day: today - 1,
+                    bound: false,
                     audit: Default::default(),
                 },
                 crate::world::SourceCarryItemSnapshot {
@@ -16545,6 +16950,7 @@ mod tests {
                     name: "同心结".into(),
                     quantity: 7,
                     expires_at_day: today,
+                    bound: false,
                     audit: Default::default(),
                 },
                 crate::world::SourceCarryItemSnapshot {
@@ -16552,6 +16958,7 @@ mod tests {
                     name: "并蒂莲".into(),
                     quantity: 10,
                     expires_at_day: 0,
+                    bound: false,
                     audit: Default::default(),
                 },
                 crate::world::SourceCarryItemSnapshot {
@@ -16559,6 +16966,7 @@ mod tests {
                     name: "并蒂莲".into(),
                     quantity: 2,
                     expires_at_day: 0,
+                    bound: false,
                     audit: Default::default(),
                 },
             ],
@@ -16635,8 +17043,8 @@ mod tests {
             "skip an expired first match and return the full first valid stack"
         );
         assert_eq!(
-            server_values["split_stacks"], 0,
-            "FindCarryItem never aggregates separate stacks"
+            server_values["split_stacks"], 12,
+            "every stack of the teammate counts"
         );
         assert_eq!(server_values["missing_item"], 0);
         assert_eq!(
@@ -16771,6 +17179,61 @@ mod tests {
     }
 
     #[test]
+    fn a_teammate_gives_from_all_his_stacks_or_none() {
+        // Arrange
+        let stack = |source_instance_id, quantity, bound| crate::world::SourceCarryItemSnapshot {
+            source_instance_id,
+            name: "并蒂莲".into(),
+            quantity,
+            bound,
+            ..Default::default()
+        };
+        let mut teammate = online_player("队友", Gender::Female, "", "杭州城", 900, 700);
+        teammate.teammate_query.carry_items = vec![stack(1, 6, false), stack(2, 7, true)];
+        let mut online = source_connections(2, vec![teammate]);
+        online.parties.push(crate::party::SourcePartySnapshot {
+            id: "party/stacks".into(),
+            leader: "队友".into(),
+            members: vec!["队友".into(), "主角".into()],
+        });
+        let mut actor = PlayerState {
+            name: "主角".into(),
+            map: "杭州城".into(),
+            ..PlayerState::default()
+        };
+        let mut host = PlayerTaskHost::new(&mut actor);
+        host.online_players = Some(&online);
+        let mut variables = HashMap::new();
+        let lotus = || argument("string", "并蒂莲", "并蒂莲".into());
+
+        // Act
+        for (minimum, answer) in [(11, "enough"), (14, "short")] {
+            let minimum = argument("integer", &minimum.to_string(), minimum.into());
+            let answer = argument("variable", answer, serde_json::Value::Null);
+            let asked = vec![lotus(), minimum, answer];
+            invoke_player_host(&mut host, &mut variables, "GetTeamItem", asked);
+        }
+        for quantity in [14, 11] {
+            let units = argument("integer", &quantity.to_string(), quantity.into());
+            let taken = vec![lotus(), units];
+            invoke_player_host(&mut host, &mut variables, "TakeTeamItem", taken);
+        }
+
+        // Assert
+        assert_eq!((variables["enough"], variables["short"]), (13, 0));
+        let taken: Vec<_> = (host.world_actions.iter())
+            .filter_map(|action| match action {
+                TaskWorldAction::RemoteTeammateMutation(TaskRemoteTeammateMutationIntent {
+                    mutation: TaskTeammateMutation::ConsumeCarryItem { expected, quantity },
+                    ..
+                }) => Some((expected.source_instance_id, *quantity)),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(taken, [(2, 7), (1, 4)]);
+    }
+
+    #[test]
     fn teammate_inventory_hosts_use_process_map_order_and_materialize_exact_intents() {
         use xlqy3_shared::models::Gender;
 
@@ -16785,13 +17248,18 @@ mod tests {
                 name: "并蒂莲".into(),
                 quantity: 10,
                 expires_at_day: 0,
-                audit: Default::default(),
+                bound: false,
+                audit: crate::world::SourceItemAuditSnapshot {
+                    item_class: 3,
+                    ..Default::default()
+                },
             },
             crate::world::SourceCarryItemSnapshot {
                 source_instance_id: 11,
                 name: "并蒂莲".into(),
                 quantity: 12,
                 expires_at_day: today,
+                bound: false,
                 audit: crate::world::SourceItemAuditSnapshot {
                     item_class: 3,
                     ..Default::default()
@@ -18390,74 +18858,44 @@ mod tests {
     }
 
     #[test]
-    fn selected_teammate_reward_surface_is_exactly_seventy_three_calls() {
+    fn selected_teammate_rewards_are_the_ones_of_the_release_and_one_festival_call() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let ir = TaskIrCatalogue::load(&data).expect("task IR");
-        let selected = ["AddTeamExp", "GiveTeamGold", "AddTeamFame"];
-        let mut calls = Vec::new();
-        for script in &ir.server_scripts {
-            for instruction in &script.instructions {
-                if !instruction.source_vm_reachable
-                    || !selected.contains(&instruction.host_name.as_str())
-                {
-                    continue;
-                }
-                assert_eq!(instruction.arguments.len(), 1);
-                let value = instruction.arguments[0]
-                    .integer()
-                    .expect("selected teammate reward integer");
-                calls.push((
-                    instruction.host_name.as_str(),
-                    script.virtual_path.as_str(),
-                    instruction.source_line,
-                    value,
-                ));
-            }
-        }
-        assert_eq!(
-            calls.iter().filter(|call| call.0 == "AddTeamExp").count(),
-            25
-        );
-        assert_eq!(
-            calls.iter().filter(|call| call.0 == "GiveTeamGold").count(),
-            24
-        );
-        assert_eq!(
-            calls.iter().filter(|call| call.0 == "AddTeamFame").count(),
-            24
-        );
-        assert_eq!(calls.len(), 73);
-        assert!(calls[..72]
-            .iter()
-            .all(|call| call.1 == r"\Task\师徒\出师.txt"));
-        assert_eq!(
-            calls[72],
-            (
-                "AddTeamExp",
-                r"\Task\活动\删除\元旦攻城\幽冥界之鬼.txt",
-                9,
-                10_000,
-            )
-        );
-        assert!(calls
-            .iter()
-            .filter(|call| call.0 == "GiveTeamGold")
-            .all(|call| call.3 == 1_000));
-        assert!(calls
-            .iter()
-            .filter(|call| call.0 == "AddTeamFame")
-            .all(|call| call.3 == 1));
-        assert_eq!(
-            calls
+        let calls = |hosts: &[&str]| {
+            ir.server_scripts
                 .iter()
-                .filter(|call| call.0 == "AddTeamExp")
-                .map(|call| call.3)
-                .collect::<Vec<_>>(),
-            [
-                100_000, 200_000, 150_000, 300_000, 200_000, 400_000, 250_000, 500_000, 300_000,
-                600_000, 300_000, 600_000, 300_000, 600_000, 400_000, 800_000, 500_000, 1_000_000,
-                550_000, 1_100_000, 600_000, 1_200_000, 600_000, 1_200_000, 10_000,
-            ]
+                .flat_map(|script| script.instructions.iter().map(move |line| (script, line)))
+                .filter(|(_, line)| {
+                    line.source_vm_reachable && hosts.contains(&line.host_name.as_str())
+                })
+                .map(|(script, line)| {
+                    let values = line.arguments.iter().filter_map(IrArgument::integer);
+                    (script.virtual_path.as_str(), values.collect::<Vec<_>>())
+                })
+                .collect::<Vec<_>>()
+        };
+
+        // Act
+        let to_the_other = calls(&["AddTeamExp", "GiveTeamGold", "AddTeamFame"]);
+        let release = calls(&[masters::PAY]);
+
+        // Assert
+        assert_eq!(
+            to_the_other,
+            [(
+                r"\Task\活动\删除\元旦攻城\幽冥界之鬼.txt",
+                vec![10_000]
+            )]
+        );
+        assert!(release.iter().all(|call| call.0 == r"\Task\师徒\出师.txt"));
+        let experience = [
+            100_000, 200_000, 150_000, 300_000, 200_000, 400_000, 250_000, 500_000, 300_000,
+            600_000, 300_000, 600_000, 300_000, 600_000, 400_000, 800_000, 500_000, 1_000_000,
+            550_000, 1_100_000, 600_000, 1_200_000, 600_000, 1_200_000,
+        ];
+        assert_eq!(
+            release.into_iter().map(|call| call.1).collect::<Vec<_>>(),
+            experience.map(|exp| vec![exp, 1_000, 1])
         );
     }
 
@@ -18580,6 +19018,25 @@ mod tests {
         );
     }
 
+    /// 青岚 and 玄川, who acts, have both agreed.
+    fn both_have_agreed(
+        target: &mut crate::world::SourceOnlinePlayerSnapshot,
+        actor: &mut PlayerState,
+        purpose: xlqy3_shared::models::CouplePurpose,
+    ) {
+        let yes = |with: &str| {
+            let now = Some(std::time::Instant::now());
+            Some(xlqy3_shared::models::CoupleConsent {
+                with: with.into(),
+                purpose,
+                asked: std::time::Instant::now(),
+                agreed: now,
+            })
+        };
+        target.teammate_query.couple_consent = yes(&actor.name);
+        actor.couple_consent = yes(&target.name);
+    }
+
     #[test]
     fn selected_master_scripts_execute_creation_and_every_one_sided_break_call() {
         use xlqy3_shared::models::Gender;
@@ -18613,6 +19070,11 @@ mod tests {
             dead: true,
             ..PlayerState::default()
         };
+        both_have_agreed(
+            &mut online.player_list.players[0],
+            &mut actor,
+            xlqy3_shared::models::CouplePurpose::Apprentice,
+        );
         let script = ir
             .script("task/师徒/拜师.txt")
             .expect("selected master-create script");
@@ -18770,6 +19232,11 @@ mod tests {
             dead: true,
             ..PlayerState::default()
         };
+        both_have_agreed(
+            &mut online.player_list.players[0],
+            &mut actor,
+            xlqy3_shared::models::CouplePurpose::Release,
+        );
         let script = ir
             .script("task/师徒/出师.txt")
             .expect("selected graduation script");
@@ -18816,9 +19283,13 @@ mod tests {
             teammate_mutations,
             [
                 TaskTeammateMutation::ReleaseMaster,
-                TaskTeammateMutation::AddExperience { value: 100_000 },
-                TaskTeammateMutation::GiveGold { value: 1_000 },
-                TaskTeammateMutation::AddFame { value: 1 },
+                TaskTeammateMutation::PayApprentice {
+                    reward: ReleaseReward {
+                        exp: 100_000,
+                        gold: 1_000,
+                        fame: 1,
+                    },
+                },
             ]
         );
         let world_messages = advance
@@ -18831,10 +19302,21 @@ mod tests {
             .collect::<Vec<_>>();
         assert_eq!(
             world_messages,
-            [
-                "恭喜『玄川』的徒弟『青岚』正式出师",
-                "恭喜『玄川』师徒各获得10万经验初级出师奖励",
-            ]
+            ["恭喜『玄川』的徒弟『青岚』正式出师"]
+        );
+        let logged = advance
+            .world_actions
+            .iter()
+            .filter_map(|action| match action {
+                TaskWorldAction::AuditLog { actor, text, .. } => {
+                    Some((actor.as_str(), text.as_str()))
+                }
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            logged,
+            [("玄川", "获得10万出师奖励"), ("青岚", "获得10万出师奖励")]
         );
     }
 
@@ -19022,6 +19504,8 @@ mod tests {
                 married: true,
                 partner: "青岚".into(),
                 favor: 30_000,
+                // He has just heard what it costs (task_ir/divorce.rs).
+                divorce_warned: Some(Instant::now()),
                 ..PlayerState::default()
             };
             actor.inventory.bag[0] =
@@ -19234,7 +19718,7 @@ mod tests {
     }
 
     #[test]
-    fn selected_client_set_team_var_surface_is_exactly_six_transient_calls() {
+    fn selected_client_set_team_var_surface_is_exactly_one_transient_call() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let ir = TaskIrCatalogue::load(&data).expect("task IR");
         let calls =
@@ -19264,12 +19748,9 @@ mod tests {
         assert_eq!(
             calls,
             [
-                (r"\Talk\情缘岛室内\情缘仙子.txt", 98, "对方同意", 1),
-                (r"\Talk\杭州城\天一居士.txt", 44, "同意拜师", 1),
-                (r"\Talk\杭州城\天一居士.txt", 93, "同意出师", 1),
+                // 天一居士 keeps the answers with the characters
+                // (task_ir/masters.rs).
                 (r"\Talk\杭州城\徒弟奖励.txt", 12, "出师", 1),
-                (r"\Talk\杭州城\结缘仙子.txt", 87, "对方同意", 1),
-                (r"\Talk\桃花岛室内\情缘仙子.txt", 98, "对方同意", 1),
             ],
         );
     }
@@ -19569,7 +20050,7 @@ mod tests {
         assert_eq!(
             stats,
             HashMap::from([
-                (("SetTeamVar", "client"), (6, 5)),
+                (("SetTeamVar", "client"), (3, 2)),
                 (("SetTeamVar", "server"), (108, 47)),
                 (("AddTeamLog", "server"), (47, 45)),
                 (("SetTeamLog", "server"), (58, 48)),
@@ -23337,6 +23818,102 @@ mod tests {
         );
     }
 
+    /// `Sleep(1)`, then `SendCommand(command, parameter)`, then a line.
+    fn sleeping_command(command: &str, parameter: &str, player: &PlayerState) -> TaskDialogueSession {
+        let mut proc = row("proc", 1);
+        proc.name = "Main".into();
+        let mut sleep = row("host_call", 2);
+        sleep.host_name = "Sleep".into();
+        let mut count = argument("integer", "", serde_json::json!(1));
+        count.raw = "1".into();
+        sleep.arguments = vec![count];
+        let mut send = row("host_call", 3);
+        send.host_name = "SendCommand".into();
+        send.arguments = vec![
+            argument("string", command, serde_json::json!(command)),
+            argument("string", parameter, serde_json::json!(parameter)),
+        ];
+        let mut dialogue = row("dialogue", 4);
+        dialogue.id = "after-command".into();
+        dialogue.speaker = "计时人".into();
+        dialogue.text = "继续".into();
+        let script = fixture_script(vec![proc, sleep, send, dialogue, row("end_proc", 5)]);
+        TaskDialogueSession::new(&script, "sleep/command".into(), player).unwrap()
+    }
+
+    #[test]
+    fn a_revive_script_goes_on_when_its_player_lives_already() {
+        // Arrange: revived by somebody else while the script slept
+        let mut player = PlayerState::default();
+        let mut session = sleeping_command("复活", "0", &player);
+        session.start(&mut player).unwrap();
+        let deadline = session.source_sleep_deadline().unwrap();
+
+        // Act
+        let resumed = session
+            .resume_source_sleep_inner(&mut player, TaskRuntime::default(), deadline)
+            .unwrap();
+
+        // Assert
+        assert!(session.source_sleep_deadline().is_none());
+        assert!(matches!(
+            resumed.message,
+            Some(S2cMsg::DialogueNode { ref text, .. }) if text == "继续"
+        ));
+    }
+
+    #[test]
+    fn a_timer_that_keeps_failing_waits_longer_each_time() {
+        // Arrange
+        let mut player = PlayerState::default();
+        let mut session = sleeping_command("没有的命令", "", &player);
+        session.start(&mut player).unwrap();
+        let mut now = session.source_sleep_deadline().unwrap();
+
+        // Act
+        let mut waits = Vec::new();
+        while session
+            .resume_source_sleep_inner(&mut player, TaskRuntime::default(), now)
+            .is_err()
+            && session.postpone_failed_timers(now)
+        {
+            let next = session.source_sleep_deadline().unwrap();
+            waits.push((next - now).as_millis());
+            now = next;
+        }
+
+        // Assert
+        assert_eq!(waits, [100, 400, 1600, 6400]);
+    }
+
+    #[tokio::test]
+    async fn a_script_that_failed_too_often_ends_and_its_player_is_told() {
+        // Arrange
+        let mut player = PlayerState::default();
+        let mut session = sleeping_command("没有的命令", "", &player);
+        session.start(&mut player).unwrap();
+        let world = crate::world::share(crate::world::World::new(
+            Default::default(),
+            Default::default(),
+            crate::passability::PassabilityMap::new(),
+            Default::default(),
+        ));
+        world.lease().await.task_dialogues.insert("甲".into(), session);
+
+        // Act
+        let mut told = Vec::new();
+        for _ in 0..5 {
+            told = crate::world::task_dialogues::timer_failed(&world, "甲").await;
+        }
+
+        // Assert
+        assert!(world.lease().await.task_dialogues.get("甲").is_none());
+        assert!(told.iter().any(|message| matches!(
+            message,
+            S2cMsg::DialogueNode { kind: DialogueNodeKind::End, .. }
+        )));
+    }
+
     #[test]
     fn selected_get_task_log_raw_suffixes_follow_original_get_param_var_boundary() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
@@ -25626,9 +26203,6 @@ mod tests {
             numen: 100,
             ..PlayerState::default()
         };
-        let mut unidentified = items.new_slot("金鳞刀", 1).expect("identify item");
-        unidentified.identified = false;
-        player.inventory.bag[0] = Some(unidentified);
         let mut variables = HashMap::new();
         let mut host = PlayerTaskHost::new(&mut player);
         host.items = Some(&items);
@@ -25640,11 +26214,7 @@ mod tests {
             "CheckItem",
             vec![argument("integer", "1", serde_json::json!(1))],
         );
-        assert!(host.player.inventory.bag[0].as_ref().unwrap().identified);
-        assert!(host.mutated);
-        assert!(host.effects.inventory_changed);
-        assert!(!host.effects.gold_changed);
-        assert!(!host.effects.attributes_changed);
+        assert!(!host.mutated, "nothing is ever unidentified");
 
         let mut broken = items.new_slot("金鳞刀", 1).expect("repair item");
         broken.wear = 0;
@@ -25675,7 +26245,7 @@ mod tests {
         host.world_actions.clear();
         invoke_player_host(&mut host, &mut variables, "EnhanceItem", Vec::new());
         assert_eq!(host.player.inventory.craft[0].as_ref().unwrap().enchant, 1);
-        assert_eq!((host.player.gold, host.player.numen), (760, 80));
+        assert_eq!((host.player.gold, host.player.numen), (900, 98));
         assert!(host.mutated);
         assert!(host.effects.inventory_changed);
         assert!(host.effects.gold_changed);
@@ -25688,7 +26258,7 @@ mod tests {
                 .entries()
                 .last()
                 .map(|entry| entry.text()),
-            Some("强化暗龙冠成功：0星→1星，花费200金钱".to_string())
+            Some("强化暗龙冠成功：0星→1星，花费60金钱".to_string())
         );
         assert_eq!(
             host.world_actions,
@@ -25745,7 +26315,7 @@ mod tests {
 
         assert!(advance.complete);
         assert!(advance.mutated);
-        assert_eq!((player.gold, player.numen), (800, 80));
+        assert_eq!((player.gold, player.numen), (940, 98));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
         assert!(player.inventory.bag[1].is_none());
@@ -25759,8 +26329,8 @@ mod tests {
                 output: "暗龙冠".into(),
                 consumed: vec!["强化宝石×1".into(), "强化幸运符×1".into()],
                 reason: "enhanced".into(),
-                gold: 800,
-                numen: 80,
+                gold: 940,
+                numen: 98,
             }]
         );
         assert_eq!(
@@ -25821,12 +26391,58 @@ mod tests {
             )
             .expect("execute selected source enhancement script");
 
-        // Assert: 100 × 10 × 4 gold and 10 × 10 × 4 numen.
+        // Assert: 30 × 10 × 4 gold and 1 × 10 × 4 numen.
         assert!(advance.complete);
         assert_eq!(advance.effects.system_messages, ["恭喜你，强化成功！"]);
-        assert_eq!((player.gold, player.numen), (6_000, 600));
+        assert_eq!((player.gold, player.numen), (8_800, 960));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
+    }
+
+    #[test]
+    fn a_taming_scroll_from_the_shop_raises_a_caught_pet_to_full_faith() {
+        // Arrange: a caught pet starts at faith 50.
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let ir = TaskIrCatalogue::load(&data).expect("task IR");
+        let objectives =
+            crate::task_objectives::TaskObjectiveCatalogue::load(&data).expect("objectives");
+        let items = crate::items::ItemCatalogue::load(&data).expect("source items");
+        let crafting =
+            crate::crafting::CraftingCatalogue::load(&data, &items).expect("source crafting");
+        let skills = crate::skills::SkillCatalogue::load(&data);
+        let portals = crate::teleport::SourcePortalCatalogue::load(&data).expect("source portals");
+        let price = crate::v3_config::current()
+            .utility_shop_item("驯兽卷轴")
+            .expect("藏珍阁 sells the scroll")
+            .price;
+        let script = ir.script("task/物品/驯兽卷轴.txt").expect("scroll script");
+        let mut player = PlayerState { name: "驯兽者".into(), ..PlayerState::default() };
+        let pet = items.new_slot("老虎", 1).expect("wild pet");
+        assert_eq!(pet.pet_faith, 50);
+        player.inventory.craft[0] = Some(pet);
+        let mut dialogue = TaskDialogueSession::new(script, "source/taming".into(), &player)
+            .expect("scroll session");
+
+        // Act
+        let advance = dialogue
+            .start_with_world_runtime(
+                &mut player,
+                &objectives,
+                &items,
+                &crafting,
+                &skills,
+                &ir,
+                &HashMap::new(),
+                &portals,
+                &crate::flowers::SourceFlowerCatalogue::default(),
+                &mut crate::death_scripts::SourceDeathScriptCatalogue::default(),
+            )
+            .expect("run the scroll");
+
+        // Assert: cheaper than 170 五行驯化符.
+        assert!(advance.complete);
+        assert_eq!(player.inventory.craft[0].as_ref().unwrap().pet_faith, 220);
+        assert!(price < 170 * 25_000);
     }
 
     #[test]
@@ -25959,7 +26575,8 @@ mod tests {
                     exp: 900,
                     cooldown_ticks: 5,
                 },
-            ].into(),
+            ]
+            .into(),
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -26070,7 +26687,8 @@ mod tests {
                     exp: 0,
                     cooldown_ticks: 13,
                 },
-            ].into(),
+            ]
+            .into(),
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -26446,7 +27064,8 @@ mod tests {
                 level: 3,
                 exp: 4,
                 cooldown_ticks: 5,
-            }].into(),
+            }]
+            .into(),
             ..PlayerState::default()
         };
         let unknown_before = unknown.clone();
@@ -26647,7 +27266,8 @@ mod tests {
             base_pts: 50,
             fight_pts: 20,
             task_vars: std::collections::HashMap::from([("清除变量".into(), 1)]).into(),
-            task_strings: std::collections::HashMap::from([("清除文字".into(), "值".into())]).into(),
+            task_strings: std::collections::HashMap::from([("清除文字".into(), "值".into())])
+                .into(),
             task_log: vec!["保留历史".into()].into(),
             ..PlayerState::default()
         };
@@ -27114,7 +27734,8 @@ mod tests {
                     exp: 0,
                     cooldown_ticks: 8,
                 },
-            ].into(),
+            ]
+            .into(),
             ..PlayerState::default()
         };
         let before = player.clone();
@@ -27821,6 +28442,59 @@ mod tests {
     }
 
     #[test]
+    fn an_offline_trust_item_is_refused_and_stays_in_the_bag() {
+        // Arrange
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let ir = TaskIrCatalogue::load(&data).expect("task IR");
+        let skills = crate::skills::SkillCatalogue::load(&data);
+        let items = crate::items::ItemCatalogue::load(&data).expect("items");
+        for item_name in ["托管丹", "离线托管符"] {
+            let script = ir
+                .script(&format!("task/物品/{item_name}.txt"))
+                .expect("item script");
+            let selected_item = items.new_slot(item_name, 2).expect("item");
+            let mut actor = PlayerState::default();
+            actor.inventory.bag[0] = Some(selected_item.clone());
+            let intent = crate::inventory::ItemScriptUse {
+                container: ItemContainer::Bag,
+                slot: 0,
+                selected_item,
+                script_file: script.virtual_path.clone(),
+                delay_ticks: 0,
+            };
+            let mut session =
+                TaskDialogueSession::new_item_script(script, &actor, &intent).expect("item VM");
+
+            // Act
+            let advance = session
+                .start_inner(
+                    &mut actor,
+                    TaskRuntime {
+                        items: Some(&items),
+                        skills: Some(&skills),
+                        ir: Some(&ir),
+                        ..TaskRuntime::default()
+                    },
+                )
+                .expect("the item answers");
+
+            // Assert
+            assert!(advance.complete, "{item_name}");
+            assert_eq!(session.item_was_consumed(), Some(false), "{item_name}");
+            assert_eq!(
+                actor.inventory.bag[0].as_ref().map(|item| item.quantity),
+                Some(2),
+                "{item_name}"
+            );
+            assert_eq!(
+                advance.effects.system_messages,
+                ["离线托管已取消，这个物品不能再使用"],
+                "{item_name}"
+            );
+        }
+    }
+
+    #[test]
     fn selected_server_add_manage_time_surface_is_exact_and_typed() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let ir = TaskIrCatalogue::load(&data).expect("task IR");
@@ -27874,38 +28548,25 @@ mod tests {
             ],
         );
 
-        let mut player = PlayerState {
-            manage_time_seconds: 120,
-            ..PlayerState::default()
-        };
+        let mut player = PlayerState::default();
         let mut variables = HashMap::new();
         let mut strings = HashMap::new();
         let mut host = PlayerTaskHost::new(&mut player);
         for (_, _, _, _, hours, instruction) in selected {
+            assert!(matches!(hours, 1 | 24));
             assert_eq!(
                 host.invoke_maps(instruction, &mut variables, &mut strings)
                     .expect("selected AddManageTime"),
                 HostControl::Continue,
             );
-            assert!(host.mutated);
-            assert!(host.effects.state_changed);
-            assert!(host.effects.presentations.is_empty());
-            assert!(host.world_actions.is_empty());
-            assert!(matches!(hours, 1 | 24));
-            let total_minutes = host.player.manage_time_seconds / 60;
+            assert!(!host.mutated);
             assert_eq!(
                 host.effects.system_messages,
-                [format!(
-                    "离线托管剩余时间为{}小时{}分钟",
-                    total_minutes / 60,
-                    total_minutes % 60,
-                )],
+                ["离线托管已取消，这个物品不能再使用"],
             );
             host.effects = TaskMutationEffects::default();
         }
-        assert_eq!(host.player.manage_time_seconds, 120 + 49 * 3_600);
 
-        let checkpoint = host.player.manage_time_seconds;
         let mut forged = row("host_call", 3);
         forged.host_name = "AddManageTime".into();
         forged.arguments = vec![argument("integer", "2", serde_json::json!(2))];
@@ -27915,65 +28576,6 @@ mod tests {
         assert!(error
             .to_string()
             .contains("unsupported selected AddManageTime value 2"));
-        assert_eq!(host.player.manage_time_seconds, checkpoint);
-    }
-
-    #[test]
-    fn production_manage_time_scripts_add_seconds_after_the_source_effect() {
-        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        let ir = TaskIrCatalogue::load(&data).expect("task IR");
-        let skills = crate::skills::SkillCatalogue::load(&data);
-
-        for (script_id, expected_seconds) in [
-            ("task/物品/离线托管符.txt", 3_600),
-            ("task/物品/托管丹.txt", 86_400),
-            ("task/物品/离线托管丹.txt", 86_400),
-        ] {
-            let script = ir
-                .script(script_id)
-                .unwrap_or_else(|| panic!("production manage-time script {script_id}"));
-            let mut player = PlayerState {
-                name: "托管时间验证者".into(),
-                map: "杭州城".into(),
-                x: 6_496,
-                y: 8_432,
-                ..PlayerState::default()
-            };
-            let mut session =
-                TaskDialogueSession::new(script, format!("test/{script_id}"), &player)
-                    .expect("production manage-time VM");
-            let advance = session
-                .start_inner(
-                    &mut player,
-                    TaskRuntime {
-                        skills: Some(&skills),
-                        ir: Some(&ir),
-                        ..TaskRuntime::default()
-                    },
-                )
-                .expect("production manage-time execution");
-
-            assert!(advance.complete, "{script_id}");
-            assert!(advance.mutated, "{script_id}");
-            assert_eq!(player.manage_time_seconds, expected_seconds, "{script_id}");
-            assert!(advance.effects.state_changed, "{script_id}");
-            let expected_hours = expected_seconds / 3_600;
-            assert_eq!(
-                advance.effects.system_messages,
-                [format!("离线托管剩余时间为{expected_hours}小时0分钟")],
-                "{script_id}",
-            );
-            assert!(matches!(
-                advance.effects.presentations.as_slice(),
-                [TaskPresentationEvent::ActorEffect(effect)]
-                    if effect.skill_id == "效果/任务/002"
-            ));
-            assert!(matches!(
-                advance.world_actions.as_slice(),
-                [TaskWorldAction::ActorEffect(effect)]
-                    if effect.skill_id == "效果/任务/002"
-            ));
-        }
     }
 
     #[test]
@@ -29365,7 +29967,11 @@ mod tests {
             .flatten()
             .any(|item| item.name == "铜镜"));
         assert_eq!(
-            player.inventory.cursor.as_ref().map(|item| item.name.as_str()),
+            player
+                .inventory
+                .cursor
+                .as_ref()
+                .map(|item| item.name.as_str()),
             Some("止血散")
         );
         assert!(advance
@@ -29441,6 +30047,8 @@ mod tests {
             .iter()
             .flatten()
             .any(|item| item.name == "魔魄"));
+        // Without the fixed experience of the day's first 魔魄 (`soul_exp`).
+        player.exp -= crate::v3_config::current().economy.soul_exchange.exp;
         let reward_deltas = [player.exp, i64::from(player.numen), player.gold as i64];
         assert_eq!(reward_deltas.iter().filter(|value| **value > 0).count(), 1);
         assert!(
@@ -30461,7 +31069,8 @@ mod tests {
                 x: 1_000,
                 y: 1_000,
                 move_direction: 3,
-                task_strings: std::collections::HashMap::from([("Name".into(), "坐骑目标".into())]).into(),
+                task_strings: std::collections::HashMap::from([("Name".into(), "坐骑目标".into())])
+                    .into(),
                 ..PlayerState::default()
             };
             if mounted {
@@ -30729,7 +31338,8 @@ mod tests {
                 x: 1_024,
                 y: 1_056,
                 gold,
-                task_strings: std::collections::HashMap::from([("Name".into(), "付费目标".into())]).into(),
+                task_strings: std::collections::HashMap::from([("Name".into(), "付费目标".into())])
+                    .into(),
                 ..PlayerState::default()
             };
             let mut session =
@@ -30942,7 +31552,8 @@ mod tests {
                 x: 1_000,
                 y: 1_000,
                 move_direction: 3,
-                task_strings: std::collections::HashMap::from([("Name".into(), "测试NPC".into())]).into(),
+                task_strings: std::collections::HashMap::from([("Name".into(), "测试NPC".into())])
+                    .into(),
                 ..PlayerState::default()
             };
             if mounted {
@@ -31657,6 +32268,7 @@ mod tests {
             name: teammate_token.name.clone(),
             quantity: teammate_token.quantity,
             expires_at_day: teammate_token.expires_at_day,
+            bound: teammate_token.bound,
             audit: crate::world::SourceItemAuditSnapshot::from_item(&teammate_token),
         }];
         let mut online = source_connections(2, vec![teammate]);
@@ -32235,9 +32847,12 @@ mod tests {
         let source = parity_production_ir()
             .script("task/情侣任务/事之缘由的奖励.txt")
             .expect("事之缘由的奖励 server script");
+        let asks = (source.instructions.iter())
+            .position(|line| line.host_name == "GetTaskVar")
+            .unwrap();
         let mut instructions = vec![source.instructions[0].clone()];
         instructions.extend(
-            source.instructions[32..]
+            source.instructions[asks..]
                 .iter()
                 .filter(|instruction| instruction.host_name != "SetTeamVar")
                 .cloned(),
@@ -32469,5 +33084,46 @@ mod tests {
         assert_eq!(variables.get("名字"), Some(&0));
         assert_eq!(variables.text("名字").map(String::as_str), Some("青岚"));
         assert_eq!(variables.text("数").map(String::as_str), Some("42"));
+    }
+
+    #[test]
+    fn v3_blocks_all_legacy_divine_exchange_npc_scripts() {
+        let blocked = [
+            // 藏仙 (杭州城 / 江陵府)
+            r"\task\宝洞\武器奖励.txt",
+            r"\task\宝洞\70衣服奖励.txt",
+            r"\task\活动\提升神器装备.txt",
+            r"\task\活动\提升神器启缘钻戒.txt",
+            // 多宝道人
+            r"\task\活动\70仙武器.txt",
+            r"\task\活动\兑换神器碎片.txt",
+            r"\task\活动\兑换70级神器碎片.txt",
+            r"\task\活动\兑换70级仙器碎片.txt",
+            r"\task\活动\删除\兑换仙器.txt",
+            // 杭州城守将
+            r"\task\活动\100神武器.txt",
+            r"\task\活动\100神头盔.txt",
+            // 武曲星
+            r"\task\活动\100级提升.txt",
+            // 唐天极
+            r"\task\活动\去除绑定.txt",
+        ];
+        for path in blocked {
+            assert!(
+                is_removed_v3_divine_exchange_script_id(path),
+                "expected legacy divine exchange script to be blocked: {path}"
+            );
+        }
+        let allowed = [
+            r"\talk\主角\强化.txt",
+            r"\talk\杭州\欧冶子.txt",
+            r"\task\主线\新手引导.txt",
+        ];
+        for path in allowed {
+            assert!(
+                !is_removed_v3_divine_exchange_script_id(path),
+                "expected normal script not to be blocked: {path}"
+            );
+        }
     }
 }

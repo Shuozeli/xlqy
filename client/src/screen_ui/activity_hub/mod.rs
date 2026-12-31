@@ -68,13 +68,26 @@ pub(super) fn trigger_burst(
     });
 }
 
-pub(crate) use fx::animate_toggle;
-
+#[cfg(test)]
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,
     data: &ActivityHubView,
     now: f64,
+    interactive: &mut Vec<egui::Rect>,
+    events: &mut Vec<UiEvent>,
+    trace: &mut UiRenderTree,
+) {
+    draw_with_v3(context, plane, data, now, None, interactive, events, trace);
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_with_v3(
+    context: &egui::Context,
+    plane: SourcePlane,
+    data: &ActivityHubView,
+    now: f64,
+    mut v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
     interactive: &mut Vec<egui::Rect>,
     events: &mut Vec<UiEvent>,
     trace: &mut UiRenderTree,
@@ -90,15 +103,26 @@ pub fn draw(
         .default_size(rect.size())
         .show(context, |ui| {
             ui.set_min_size(rect.size());
-            draw_inside(ui, &mut frame, data, now);
+            draw_inside_with_v3(ui, &mut frame, data, now, v3_hud.as_deref_mut());
         });
 }
 
+#[cfg(test)]
 pub(crate) fn draw_inside(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     data: &ActivityHubView,
     now: f64,
+) {
+    draw_inside_with_v3(ui, frame, data, now, None);
+}
+
+pub(crate) fn draw_inside_with_v3(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    data: &ActivityHubView,
+    now: f64,
+    mut v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
 ) {
     let (wx, wy, ww, wh) = WINDOW;
     let s = frame.plane.scale;
@@ -109,7 +133,7 @@ pub(crate) fn draw_inside(
     // 1-2. The shared glass sheet, header (titanium app icon) and × (`glass`).
     crate::screen_ui::glass::paint_sheet(ui, frame, WINDOW);
     let sub_text = if data.notice.is_empty() {
-        xlqy_core::tr!("独立日常中心 · 零干扰管理每日任务与奖励")
+        xlqy_core::tr!("每日委托与活动")
     } else {
         data.notice.as_str()
     };
@@ -125,8 +149,46 @@ pub(crate) fn draw_inside(
             subtitle: (&sub_text, if data.notice.is_empty() { theme::LABEL_2 } else { theme::IOS_GREEN }),
             close_id: "activity-hub.close",
             close: UiEvent::ActivityHub(ActivityHubEvent::Close),
+            guide: Some(xlqy_core::guide_links::topic_of_activity(data.active_tab)),
         },
     );
+
+    // Header shortcuts for 天时灵气 / 通天榜 / 万兽坛 (replacing retired right-side v3.widget).
+    if let Some(v3) = v3_hud.as_deref_mut() {
+        let pills: [(&str, &str, f32, u8); 3] = [
+            ("activity-hub.v3.sky", xlqy_core::tr!("灵气"), 48.0, 0),
+            ("activity-hub.v3.tower", xlqy_core::tr!("通天榜"), 56.0, 1),
+            ("activity-hub.v3.gacha", xlqy_core::tr!("万兽坛"), 56.0, 2),
+        ];
+        let mut px = wx + ww - 212.0;
+        for (id, lbl, pw, kind) in pills {
+            let active = match kind {
+                0 => v3.sky_board_open,
+                1 => v3.tower_ranking_open,
+                _ => v3.gacha_open,
+            };
+            if crate::screen_ui::v3_panels::glass_pill_button(
+                ui,
+                frame,
+                PARENT,
+                id,
+                (px, wy + 13.0, pw, 22.0),
+                lbl,
+                active,
+                true,
+            ) {
+                match kind {
+                    0 => v3.open_sky_board(),
+                    1 => v3.open_tower_ranking(),
+                    _ => v3.open_gacha(),
+                }
+                frame
+                    .events
+                    .push(UiEvent::ActivityHub(ActivityHubEvent::Close));
+            }
+            px += pw + 6.0;
+        }
+    }
 
     // 3. Full-Width Apple iOS Segmented Control (6 tabs + animated sliding thumb!)
     let seg_x = wx + 14.0;
@@ -171,7 +233,7 @@ pub(crate) fn draw_inside(
         theme::THUMB_BG,
         theme::GLASS_EDGE,
         theme::GLASS_SPECULAR,
-        0.9,
+        1.0,
     );
 
     for (idx, (tab, icon)) in tab_shortcuts.into_iter().enumerate() {
@@ -194,7 +256,7 @@ pub(crate) fn draw_inside(
             tab.label(),
             crate::screen_ui::fonts::modern((11.0 * s).max(10.0)),
             if active {
-                Color32::WHITE
+                theme::GOLD_BRIGHT
             } else if resp.hovered() {
                 theme::LABEL
             } else {
@@ -244,7 +306,9 @@ pub(crate) fn draw_inside(
         ActivityTab::Daily => daily_tab::draw(ui, frame, data, content_origin, now),
         ActivityTab::Welfare => welfare_tab::draw(ui, frame, data, content_origin, now),
         ActivityTab::Weekly => weekly_tab::draw(ui, frame, data, content_origin, now),
-        ActivityTab::Dungeon => dungeon_calendar_tab::draw_dungeon(ui, frame, data, content_origin, now),
+        ActivityTab::Dungeon => {
+            dungeon_calendar_tab::draw_dungeon(ui, frame, data, content_origin, now, v3_hud)
+        }
         ActivityTab::Calendar => dungeon_calendar_tab::draw_calendar(ui, frame, data, content_origin, now),
         ActivityTab::Guide => guide_tab::draw(ui, frame, data, content_origin),
     }

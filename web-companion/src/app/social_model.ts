@@ -24,8 +24,9 @@ export interface Team {
   readonly inTeam: boolean;
   readonly isLeader: boolean;
   readonly members: readonly Person[];
-  readonly invitation: string;
-  readonly application: string;
+  /** Who invites / wants to join, oldest first. */
+  readonly invitations: readonly string[];
+  readonly applications: readonly string[];
 }
 
 export interface Guild {
@@ -34,7 +35,7 @@ export interface Guild {
   readonly info: ReadonlyArray<{ readonly label: string; readonly value: string }>;
   readonly members: readonly Person[];
   readonly notices: readonly string[];
-  readonly invitation: string;
+  readonly invitations: readonly string[];
   readonly applications: readonly string[];
   readonly result: string;
 }
@@ -52,11 +53,11 @@ export interface Trade {
   readonly mine: TradeSide;
   readonly theirs: TradeSide;
   readonly reason: string;
-  readonly invitation: string;
+  readonly invitations: readonly string[];
 }
 
 export interface Social {
-  readonly friendRequest: string;
+  readonly friendRequests: readonly string[];
   readonly team: Team;
   readonly guild: Guild;
   readonly trade: Trade;
@@ -113,8 +114,8 @@ function team(value: TeamView): Team {
     inTeam: t.in_team,
     isLeader: t.is_leader,
     members: t.members.map(person),
-    invitation: t.invitation,
-    application: t.application,
+    invitations: t.invitations,
+    applications: t.applications,
   }));
 }
 
@@ -125,7 +126,7 @@ function guild(value: GuildView): Guild {
     info: g.info.map((row) => take(row, (r) => ({ label: r.label, value: r.value }))),
     members: g.members.map(person),
     notices: g.notices,
-    invitation: g.invitation,
+    invitations: g.invitations,
     applications: g.applications,
     result: g.result,
   }));
@@ -142,13 +143,13 @@ function trade(value: TradeView): Trade {
     mine: side(t.mine),
     theirs: side(t.theirs),
     reason: t.reason,
-    invitation: t.invitation,
+    invitations: t.invitations,
   }));
 }
 
 export function toSocial(value: SocialView): Social {
   return take(value, (s) => ({
-    friendRequest: s.friend_request,
+    friendRequests: s.friend_requests,
     team: team(s.team),
     guild: guild(s.guild),
     trade: trade(s.trade),

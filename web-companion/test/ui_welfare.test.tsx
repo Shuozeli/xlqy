@@ -58,17 +58,6 @@ describe('福利 tab', () => {
     expect(within(screen.getByRole('grid', { name: '签到日历' })).getAllByRole('gridcell')).toHaveLength(30);
   });
 
-  it('shows the weekly 元宝 progress', async () => {
-    // Arrange
-    const { user } = renderWorld(withWelfare({ week_item_gold: 120 }));
-
-    // Act
-    await openWelfare(user);
-
-    // Assert
-    expect(screen.getByText('120/500')).toBeTruthy();
-  });
-
   it('claims a claimable 周活跃 chest', async () => {
     // Arrange
     const { facade, user } = renderWorld();

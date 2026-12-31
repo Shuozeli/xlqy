@@ -1,7 +1,11 @@
 //! Memory-bounded rectangle extraction matching server::png_frame.
 
 use super::super::super::{AssetReference, PackageRead};
+use super::super::layers::PLAYER;
 use super::PlayerFrameError;
+
+/// A layer is at most the whole canvas, enlarged.
+const MAX_LAYER_BYTES: usize = (320 * 240 * 4 * PLAYER * PLAYER) as usize;
 
 /// One layer crop: from a decoded XSF cell or the cached decoded sheet when
 /// the package has one, otherwise by streaming the sheet's PNG rows.
@@ -15,13 +19,13 @@ pub(super) fn layer_rect(
 ) -> Result<image::RgbaImage, PlayerFrameError> {
     let reference = AssetReference::Static(sheet);
     if let Some(cell) = package.decoded_cell(reference, x, y, width, height) {
-        if u64::from(width) * u64::from(height) * 4 > 320 * 240 * 4 {
+        if u64::from(width) * u64::from(height) * 4 > MAX_LAYER_BYTES as u64 {
             return Err(PlayerFrameError::OutOfRange);
         }
         return Ok(cell);
     }
     if let Some(decoded) = package.decoded_sheet(reference) {
-        if u64::from(width) * u64::from(height) * 4 > 320 * 240 * 4 {
+        if u64::from(width) * u64::from(height) * 4 > MAX_LAYER_BYTES as u64 {
             return Err(PlayerFrameError::OutOfRange);
         }
         return decoded
@@ -51,7 +55,7 @@ fn decode_rect(
         .and_then(|width| width.checked_mul(usize::try_from(height).ok()?))
         .and_then(|pixels| pixels.checked_mul(4))
         .ok_or(PlayerFrameError::OutOfRange)?;
-    if output_len > 320 * 240 * 4 {
+    if output_len > MAX_LAYER_BYTES {
         return Err(PlayerFrameError::OutOfRange);
     }
     let mut output = vec![0_u8; output_len];

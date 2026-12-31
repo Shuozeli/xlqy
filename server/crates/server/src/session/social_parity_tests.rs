@@ -84,14 +84,8 @@ async fn command(request: C2sMsg, player: &mut PlayerState, world: &SharedWorld)
 fn system_texts(frames: &[S2cMsg]) -> Vec<String> {
     frames
         .iter()
-        .filter_map(|frame| match frame {
-            S2cMsg::Chat { channel, text, .. }
-                if *channel == xlqy3_shared::chat_channel::SYSTEM =>
-            {
-                Some(text.clone())
-            }
-            _ => None,
-        })
+        .filter_map(xlqy3_shared::chat_channel::system_text_of)
+        .map(str::to_owned)
         .collect()
 }
 
@@ -100,6 +94,7 @@ fn world_line(text: &str) -> C2sMsg {
         channel: xlqy3_shared::chat_channel::WORLD,
         text: text.into(),
         to: String::new(),
+        show: String::new(),
     }
 }
 

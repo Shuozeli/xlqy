@@ -14,6 +14,10 @@
 //! object flies on past it. A tracking object recomputes its direction
 //! from the fixed cast origin (`CheckVictimDirection`, KmMagic.cpp:837-860),
 //! so it cannot turn back either.
+//!
+//! 3.0 differs in one point: nobody holds a cell, so a hero can stand on the
+//! monster. An object aimed at one target (移动 1/5/10/11) therefore hits from
+//! the caster on (`skills::first_hit_sample`). A circle keeps the gap.
 
 use super::*;
 use crate::world::{MapInstance, World};
@@ -244,6 +248,20 @@ fn original_object_hits(
     })
 }
 
+/// Outcome in 3.0: the original one, and a hit when the monster stands within
+/// the part of an aimed flight that the original leaves out.
+fn cast_hits(move_code: i32, speed: i32, range: i32, max_distance: i32, dx: i32, dy: i32) -> bool {
+    let near = || {
+        let (cos_x, cos_y) = original_direction(dx, dy);
+        (0..2 * speed).any(|t| {
+            (c_div(t * cos_x, 1024) - dx).abs() <= range
+                && (c_div(t * cos_y, 1024) - dy).abs() <= range / 2
+        })
+    };
+    original_cast_hits(move_code, speed, range, max_distance, dx, dy)
+        || (matches!(move_code, 1 | 10 | 11) && near())
+}
+
 /// Original outcome of one cast of `move_code` at a monster `(dx, dy)` away.
 fn original_cast_hits(
     move_code: i32,
@@ -374,7 +392,7 @@ async fn skill_timing(skill_id: &str) -> (i32, i32, i32, i32) {
 }
 
 #[tokio::test]
-async fn flying_attack_skills_hit_and_miss_at_point_blank_like_the_original() {
+async fn aimed_flying_skills_hit_at_point_blank_and_circles_as_in_the_original() {
     // Arrange
     let mut mismatches = Vec::new();
     let mut table = String::new();
@@ -385,7 +403,7 @@ async fn flying_attack_skills_hit_and_miss_at_point_blank_like_the_original() {
             table.push(' ');
             for direction in 0..8 {
                 let (dx, dy) = offset(direction, distance);
-                let expected = original_cast_hits(move_code, speed, range, max_distance, dx, dy);
+                let expected = cast_hits(move_code, speed, range, max_distance, dx, dy);
 
                 // Act
                 let (hit, damaged) = server_cast(skill_id, *profession, dx, dy).await;
@@ -399,7 +417,7 @@ async fn flying_attack_skills_hit_and_miss_at_point_blank_like_the_original() {
                 });
                 if hit != expected || (expected && !damaged) {
                     mismatches.push(format!(
-                        "{skill_id} d{distance} dir{direction} ({dx},{dy}): original {expected}, server hit {hit} damaged {damaged}"
+                        "{skill_id} d{distance} dir{direction} ({dx},{dy}): expected {expected}, server hit {hit} damaged {damaged}"
                     ));
                 }
             }
@@ -413,10 +431,10 @@ async fn flying_attack_skills_hit_and_miss_at_point_blank_like_the_original() {
 }
 
 #[tokio::test]
-async fn soul_sword_at_the_production_frog_offset_misses_like_the_original() {
+async fn soul_sword_hits_a_monster_the_hero_stands_on() {
     // Arrange: main-story E2E, chapter 12 守月蓝毒蛙: player (23384,17936),
     // frog (23392,17943). 索命一剑 (速度 16, 范围 16) samples first at
-    // Dt = 32 -> (+25, +22), outside [8 ± 16, 7 ± 8].
+    // Dt = 32 -> (+25, +22), outside [8 ± 16, 7 ± 8], in the original.
     let skill_id = "道家/剑术/001";
     let (move_code, speed, range, max_distance) = skill_timing(skill_id).await;
     assert!(!original_cast_hits(
@@ -428,11 +446,13 @@ async fn soul_sword_at_the_production_frog_offset_misses_like_the_original() {
         7
     ));
 
-    // Act
-    let (hit, damaged) = server_cast(skill_id, Profession::Taoist, 8, 7).await;
+    for (dx, dy) in [(8, 7), (0, 0)] {
+        // Act
+        let result = server_cast(skill_id, Profession::Taoist, dx, dy).await;
 
-    // Assert
-    assert_eq!((hit, damaged), (false, false));
+        // Assert
+        assert_eq!(result, (true, true), "({dx},{dy})");
+    }
 }
 
 #[tokio::test]
@@ -461,20 +481,10 @@ async fn soul_sword_at_forty_two_px_hits_like_the_original() {
 /// calls `MagicBlow`.
 #[tokio::test]
 async fn a_flying_object_that_misses_vanishes_past_the_monster_without_a_blow() {
-    // Arrange: 乾坤符 (移动 1) first samples 2 * 速度 px out, past a monster
-    // 8 px away.
+    // Arrange: 乾坤符 (移动 1) flies to the right, past a monster 200 px below.
     let skill_id = "新增/飞行/001";
-    let (move_code, speed, range, max_distance) = skill_timing(skill_id).await;
-    assert!(!original_cast_hits(
-        move_code,
-        speed,
-        range,
-        max_distance,
-        8,
-        0
-    ));
-    let monster_x = CASTER_X + 8;
-    let mut f = fixture(skill_id, Profession::Taoist, monster_x, CASTER_Y);
+    let aim_x = CASTER_X + 100;
+    let mut f = fixture(skill_id, Profession::Taoist, CASTER_X, CASTER_Y + 200);
     // Room for the whole flight: the map edge is an obstacle.
     f.world
         .lease()
@@ -484,7 +494,7 @@ async fn a_flying_object_that_misses_vanishes_past_the_monster_without_a_blow() 
         .insert_test_map(MAP, 256, 256, vec![0; 256 * 256]);
 
     // Act
-    let frames = cast(&mut f, skill_id, monster_x, CASTER_Y).await;
+    let frames = cast(&mut f, skill_id, aim_x, CASTER_Y).await;
 
     // Assert
     let retired: Vec<(bool, u16)> = frames
@@ -503,7 +513,7 @@ async fn a_flying_object_that_misses_vanishes_past_the_monster_without_a_blow() 
     assert!(
         retired
             .iter()
-            .all(|(explode, x)| !explode && *x > monster_x),
+            .all(|(explode, x)| !explode && *x > aim_x),
         "{retired:?}"
     );
 }

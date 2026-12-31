@@ -118,7 +118,6 @@ assert_source_defaults() {
     .saved_auto_team == true and
     .saved_auto_open_package == true and
     .saved_auto_repair == true and
-    .saved_auto_identify == true and
     .saved_efficiency == {enabled:true,interval_seconds:60}
   ' >/dev/null
 }
@@ -135,7 +134,7 @@ run_id="$(date +%s)-$$-$RANDOM"
 compact_id=${run_id//-/}
 account="afd${compact_id: -9}"
 character="Afd${compact_id: -8}"
-password=play
+password=playpass
 
 # Arrange: a genuinely empty account exercises registration and source creation.
 pw open "$(game_url)" >/dev/null
@@ -150,7 +149,15 @@ click_semantic session.login.account
 type_canvas "$account"
 click_semantic session.login.password
 type_canvas "$password"
-click_semantic session.login.register
+click_semantic session.login.tab.register
+for field in account:"$account" qq:1008611 password:"$password" password2:"$password"; do
+  wait_for "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='session.login.reg.'+'${field%%:*}'&&n.rect)"
+  click_semantic "session.login.reg.${field%%:*}"
+  type_canvas "${field#*:}"
+done
+click_semantic session.login.reg.submit
+wait_for "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='session.login.submit'&&n.rect)"
+click_semantic session.login.submit
 wait_for "JSON.parse(window.xlqy_session_state()).screen === 'CharacterSelect'"
 wait_for "JSON.parse(window.xlqy_session_state()).characters.length === 0"
 click_semantic session.character-select.create

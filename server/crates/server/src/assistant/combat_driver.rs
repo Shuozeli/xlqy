@@ -128,12 +128,7 @@ impl Runtime {
         // Its Npc::Delete is a client-local cache deletion, so the server keeps
         // the world entity and suppresses it only for this assistant run.
         // The remake counts only attacks without progress (`combat_progress`).
-        if self.combat_attempts_exhausted(target) {
-            // Source clears both companion object pointers unconditionally.
-            // A dead companion is absent from the living observation but can
-            // still retain its previous owned target in the authoritative map.
-            let release = self.release_companions(player, target);
-            self.exhaust_combat_target(&target.entity_id);
+        if let Some(release) = self.give_up_monster(player, target) {
             return vec![release];
         }
         if self.pending_action_id.is_some() || self.pending_preparation.is_some() {

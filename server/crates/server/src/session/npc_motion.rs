@@ -1,5 +1,5 @@
 //! Replay active typed paths only for entities introduced by this projection.
-use crate::session::Out;
+use crate::session::{Out, Outgoing};
 use crate::world::{SharedWorld, World};
 use anyhow::Result;
 use xlqy3_shared::models::S2cMsg;
@@ -55,6 +55,9 @@ pub(crate) fn write_projection_in(
     projection: S2cMsg,
 ) -> Result<()> {
     let plans = plans_in(world, player_map, &projection);
-    super::write_s2c_messages(writer, &[projection])?;
-    super::write_s2c_messages(writer, &plans)
+    writer.push(Outgoing::Message(projection));
+    for plan in plans {
+        writer.push(Outgoing::Message(plan));
+    }
+    Ok(())
 }

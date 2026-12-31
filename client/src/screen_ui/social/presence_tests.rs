@@ -53,7 +53,7 @@ fn text_of<'a>(trace: &'a UiRenderTree, id: &str) -> Option<&'a str> {
 }
 
 #[test]
-fn team_member_rows_append_the_online_client() {
+fn team_member_rows_append_the_online_client_or_that_they_are_offline() {
     // Arrange
     let world = WorldSnapshot {
         team: TeamSnap {
@@ -66,6 +66,10 @@ fn team_member_rows_append_the_online_client() {
                 TeamMember {
                     name: "乙".into(),
                     online_client: OnlineClient::Web,
+                    ..Default::default()
+                },
+                TeamMember {
+                    name: "丙".into(),
                     ..Default::default()
                 },
             ],
@@ -86,6 +90,7 @@ fn team_member_rows_append_the_online_client() {
         text_of(&trace, "team.member.1.label"),
         Some("乙 网页端在线")
     );
+    assert_eq!(text_of(&trace, "team.member.2.label"), Some("丙 离线"));
 }
 
 #[test]

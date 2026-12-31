@@ -1,5 +1,5 @@
 use super::*;
-use crate::{Gender, TeamMember, WorldSnapshot};
+use crate::{Gender, OnlineClient, TeamMember, WorldSnapshot};
 
 fn member(name: &str, prof: &str, gender: Gender, hp: [i64; 2], leader: bool) -> TeamMember {
     TeamMember {
@@ -9,6 +9,7 @@ fn member(name: &str, prof: &str, gender: Gender, hp: [i64; 2], leader: bool) ->
         hp,
         is_leader: leader,
         gender,
+        online_client: OnlineClient::Desktop,
         ..Default::default()
     }
 }
@@ -83,6 +84,23 @@ fn life_fraction_is_clamped_and_safe_for_unknown_maximum() {
     assert_eq!(rows[0].life_fraction(), 1.0);
     assert_eq!(rows[1].life_fraction(), 0.25);
     assert_eq!(rows[2].life_fraction(), 0.0);
+}
+
+#[test]
+fn a_member_without_a_client_is_offline_and_has_no_life_to_show() {
+    // Arrange: older servers send the last life of somebody who is away.
+    let mut world = world();
+    world.team.members[0].online_client = OnlineClient::Unknown;
+    world.team.members[1].online_client = OnlineClient::Unknown;
+
+    // Act
+    let rows = team_hud_rows(&world);
+
+    // Assert
+    assert!(rows[0].offline && rows[0].leader);
+    assert_eq!(rows[0].life_fraction(), 0.0);
+    assert!(!rows[1].offline, "whoever looks is there");
+    assert!(!rows[2].offline);
 }
 
 #[test]

@@ -4,7 +4,6 @@ use xlqy_core::{UiEvent, WindowId};
 // Callback queue only. The existing UI reducer remains the sole window owner.
 static WINDOWS: LazyLock<Mutex<Vec<WindowId>>> = LazyLock::new(|| Mutex::new(Vec::new()));
 
-#[cfg(any(target_arch = "wasm32", test))]
 pub(crate) fn receive(shop: &xlqy_core::ShopSnap) {
     WINDOWS
         .lock()

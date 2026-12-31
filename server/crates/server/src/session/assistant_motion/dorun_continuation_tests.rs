@@ -8,7 +8,7 @@ use crate::{
 use std::collections::HashMap;
 use xlqy3_shared::models::{C2sMsg, EntityState, NpcTemplate, PendingResourceAction, PlayerState};
 
-fn fixture() -> (crate::world::SharedWorld, PlayerState, String) {
+pub(super) fn fixture() -> (crate::world::SharedWorld, PlayerState, String) {
     let mut passability = crate::passability::PassabilityMap::new();
     passability.insert_test_map("map", 32, 16, vec![0; 512]);
     let mut world = World::new(
@@ -71,7 +71,7 @@ fn fixture() -> (crate::world::SharedWorld, PlayerState, String) {
     (crate::world::share(world), player, target_id)
 }
 
-fn chase_intent(runtime: &Runtime, navigation_id: u64, target_id: &str) -> Intent {
+pub(super) fn chase_intent(runtime: &Runtime, navigation_id: u64, target_id: &str) -> Intent {
     Intent::NavigateToEntity {
         run_id: runtime.run_id,
         revision: runtime.revision,

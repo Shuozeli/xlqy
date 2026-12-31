@@ -136,3 +136,20 @@ fn logout_and_login_again_does_not_start_the_assistant() {
     assert_eq!(client.session().screen, SessionScreen::Game);
     assert!(sent.is_empty());
 }
+
+#[test]
+fn a_stop_without_an_answer_is_not_undone_by_the_reconnect() {
+    // Arrange: the click goes out, then the link drops.
+    let mut client = in_world_with_assistant(true);
+    client.assistant_toggle(false);
+    let stop = drain(&mut client).len();
+    drop_and_reconnect(&mut client);
+
+    // Act
+    client.tick(2_000);
+    let sent = starts(&drain(&mut client));
+
+    // Assert
+    assert_eq!(stop, 1);
+    assert!(sent.is_empty());
+}

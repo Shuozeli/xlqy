@@ -1,0 +1,17 @@
+{
+  "question": "一个人做两遍八仙任务要多久",
+  "new": ["道家", "释家"],
+  "trained": [{ "profession": "道家", "stage": 3, "gear": null, "enchant": 8 }],
+  "maps": ["杭州城"],
+  "minutes": 1,
+  "quest_rounds": 2,
+  "runs": 1,
+  "bag": [
+    { "item": "黑曜石", "quantity": 1 },
+    { "item": "灵芝", "quantity": 5 },
+    { "item": "天青石", "quantity": 20 },
+    { "item": "雄黄", "quantity": 10 },
+    { "item": "女儿红", "quantity": 5 },
+    { "item": "九转金丹", "quantity": 100 }
+  ]
+}

@@ -8,7 +8,11 @@ the game without the login screen. `watch` then samples the page while the Rust 
 login screen, the small reconnect banner over a still-drawn HUD, and finally
 the same character back in game with the reconnect announced. With
 `--afk`, `login` also starts the 仙侣助手 (挂机) and `watch` requires it to
-be running again after each reconnect (断线续挂).
+be running again after each reconnect (断线续挂). `stop` clicks the window's
+run control while the link is dead or already reconnecting: the control must
+say so at once, and the assistant must stay stopped after the reconnect.
+`save` presses 应用设置 on the dead link: the window must say that it waits,
+and the settings must be saved after the reconnect.
 """
 
 from __future__ import annotations
@@ -204,9 +208,165 @@ def watch(options, browser: GameBrowser) -> dict:
     return report
 
 
+ASSISTANT_JS = (
+    "(()=>{const s=JSON.parse(window.xlqy_session_state()),r=JSON.parse(window.xlqy_render()),"
+    "a=r.assistant_status_ui||{},ids=new Set((r.ui_trace?.nodes||[]).map(n=>n.id));return {"
+    "screen:s.screen,status:s.status,banner:ids.has('screen.reconnect-banner'),"
+    "synchronized:a.synchronized===true,running:a.run_checkbox_checked===true,"
+    "asked:a.asked??null,can_start:a.can_start===true,"
+    "control:ids.has('assistant.stop')?'stop':ids.has('assistant.start')?'start':null};})()"
+)
+ASSISTANT_OPEN = "JSON.parse(window.xlqy_ui_state()).open.includes('Assistant')"
+RUNNING = "JSON.parse(window.xlqy_render()).assistant_status_ui?.run_checkbox_checked===true"
+CAN_START = "JSON.parse(window.xlqy_render()).assistant_status_ui?.can_start===true"
+
+
+def click_run_control(browser: GameBrowser) -> dict:
+    """One real click on the run control, whatever it says now."""
+    control = browser.ev(ASSISTANT_JS)["control"]
+    browser.click("assistant." + control)
+    browser.settle_paint()
+    return browser.ev(ASSISTANT_JS)
+
+
+def running_window_on_a_dead_link(options, browser: GameBrowser):
+    """The assistant window over a running assistant, and then no link. The
+    Rust test cuts it after `<label>.running` appears and mends it after
+    `<label>.pressed`; `<label>.cut` says that it is cut."""
+    signal = lambda name: options.out / f"{options.label}.{name}"  # noqa: E731
+    # The first read only asks for the state.
+    browser.wait("Array.isArray(JSON.parse(window.xlqy_ui_state()).open)")
+    if not browser.ev(ASSISTANT_OPEN):
+        browser.click("hud.assistant-toggle")
+        browser.wait(ASSISTANT_OPEN)
+    if not browser.ev(RUNNING):
+        browser.wait(CAN_START)
+        click_run_control(browser)
+    browser.wait(RUNNING)
+    signal("running").touch()
+    deadline = time.monotonic() + options.timeout
+    while not signal("cut").exists():
+        assert time.monotonic() < deadline, "the link was not cut"
+        time.sleep(0.05)
+    return signal, deadline
+
+
+def stop(options, browser: GameBrowser) -> dict:
+    """Stop the assistant by its window while the link is dead."""
+    signal, deadline = running_window_on_a_dead_link(options, browser)
+    if options.label == "stop-while-reconnecting":
+        browser.wait("JSON.parse(window.xlqy_session_state()).status===" + json.dumps(RECONNECTING))
+    before = browser.ev(ASSISTANT_JS)
+    clicks = [click_run_control(browser)]
+    # A busy test machine may draw the click a few frames later; the next
+    # click must not aim at the control as it was before.
+    drawn_by = time.monotonic() + 1.0
+    while clicks[0]["control"] != "start" and time.monotonic() < drawn_by:
+        clicks[0] = browser.ev(ASSISTANT_JS)
+    clicks += [click_run_control(browser) for _ in range(2)]
+    browser.pw("screenshot", "--filename", str(options.out / f"{options.label}-pressed.png"))
+    signal("pressed").touch()
+    samples: list[dict] = []
+    settled = 0
+    # Watch on for a while: a resumed run starts within a frame or two.
+    while time.monotonic() < deadline and settled < 24:
+        state = browser.ev(ASSISTANT_JS)
+        samples.append(state)
+        back = state["screen"] == "Game" and state["status"] == RECONNECTED
+        settled = settled + 1 if back and state["synchronized"] else 0
+        time.sleep(0.25)
+    final = samples[-1]
+    problems = []
+    if clicks[0]["asked"] != "stop":
+        problems.append("the click on stop did not show at once")
+    if any(state["asked"] != "stop" for state in clicks):
+        problems.append("more clicks on the control changed the stop")
+    if settled < 24:
+        problems.append("did not resume the game")
+    if final["running"]:
+        problems.append("the assistant was started again after the player stopped it")
+    if final["asked"] != "nothing" or not final["can_start"]:
+        problems.append("the control does not work again after the stop")
+    if not problems:
+        click_run_control(browser)
+        browser.wait(RUNNING)
+    return {
+        "label": options.label,
+        "status": "failed" if problems else "passed",
+        "problems": problems,
+        "before": before,
+        "clicks": clicks,
+        "ran_after_the_reconnect": any(
+            state["running"] for state in samples if state["status"] == RECONNECTED
+        ),
+        "samples": len(samples),
+        "final": final,
+    }
+
+
+SETTINGS_JS = (
+    "(()=>{const s=JSON.parse(window.xlqy_session_state()),r=JSON.parse(window.xlqy_render()),"
+    "a=r.assistant_status_ui||{},c=r.assistant_config_ui||{};return {status:s.status,"
+    "wait:a.wait,running:a.run_checkbox_checked===true,saving:c.saving,"
+    "saved:c.saved_auto_mount,draft:c.draft_auto_mount,ready:c.initialized===true};})()"
+)
+SLOW = "网络有点慢，还在等服务器…"
+SENT_AGAIN = "正在重新连接，连上后会再发一次"
+
+
+def save(options, browser: GameBrowser) -> dict:
+    """Change a setting and press 应用设置 while the link is dead: the window
+    says that it waits, and the settings are saved after the reconnect."""
+    wait = lambda text: "JSON.parse(window.xlqy_render()).assistant_status_ui?." + text  # noqa: E731
+    signal, deadline = running_window_on_a_dead_link(options, browser)
+    browser.click("assistant.tab.基本设置")
+    browser.settle_paint()
+    wanted = not browser.ev(SETTINGS_JS)["draft"]
+    browser.click("assistant.auto-mount.master")
+    browser.wait(f"JSON.parse(window.xlqy_render()).assistant_config_ui?.draft_auto_mount==={json.dumps(wanted)}")
+    browser.click("assistant.save")
+    browser.wait(wait("wait?.veil===true"))
+    seen = {"at_once": browser.ev(SETTINGS_JS)}
+    browser.pw("screenshot", "--filename", str(options.out / f"{options.label}-saving.png"))
+    browser.wait(wait("wait?.line===" + json.dumps(SLOW)))
+    seen["slow"] = browser.ev(SETTINGS_JS)
+    # Nobody is locked out: the pages still turn.
+    browser.click("assistant.tab.保护助手")
+    browser.click("assistant.tab.基本设置")
+    browser.wait(wait("wait?.line===" + json.dumps(SENT_AGAIN)))
+    seen["reconnecting"] = browser.ev(SETTINGS_JS)
+    browser.pw("screenshot", "--filename", str(options.out / f"{options.label}-reconnecting.png"))
+    signal("pressed").touch()
+    state = seen["reconnecting"]
+    while time.monotonic() < deadline:
+        state = browser.ev(SETTINGS_JS)
+        if state["ready"] and state["saved"] == wanted and state["running"]:
+            break
+        time.sleep(0.25)
+    seen["final"] = state
+    problems = []
+    if seen["at_once"]["wait"]["saving"] != "正在保存…":
+        problems.append("the click on 应用设置 did not say that it saves")
+    if seen["slow"]["wait"]["veil"]:
+        problems.append("the veil stayed over the settings on a slow network")
+    if state["saved"] != wanted:
+        problems.append("the settings were not saved after the reconnect")
+    if not state["running"]:
+        problems.append("the interrupted run did not go on after the settings were saved")
+    if state["saving"] or state["wait"]["saving"] or state["wait"]["line"]:
+        problems.append("the notice stayed after the answer")
+    return {
+        "label": options.label,
+        "status": "failed" if problems else "passed",
+        "problems": problems,
+        "wanted": wanted,
+        "seen": seen,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["login", "watch", "reload"])
+    parser.add_argument("phase", choices=["login", "watch", "reload", "stop", "save"])
     parser.add_argument("--url", required=True)
     parser.add_argument("--ws-url", required=True)
     parser.add_argument("--server-http-base", required=True)
@@ -225,7 +385,7 @@ def main() -> None:
     options.out.mkdir(parents=True, exist_ok=True)
     browser = GameBrowser(options.work_dir)
     try:
-        phases = {"login": login, "watch": watch, "reload": reload_page}
+        phases = {"login": login, "watch": watch, "reload": reload_page, "stop": stop, "save": save}
         report = phases[options.phase](options, browser)
     except Exception as error:  # noqa: BLE001
         report = {"status": "failed", "error": repr(error)}

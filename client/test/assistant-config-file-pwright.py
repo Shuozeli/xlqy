@@ -85,11 +85,11 @@ def create_character(browser: GameBrowser, url: str) -> tuple[str, str]:
     browser.wait("document.visibilityState==='visible'&&window.xlqy_ready===true")
     browser.forget_remembered_login()
     browser.click("session.login.clear")
-    for identifier, value in [("account", account), ("password", "play")]:
+    for identifier, value in [("account", account), ("password", "playpass")]:
         browser.click("session.login." + identifier)
         for letter in value:
             browser.pw("press", letter)
-    browser.click("session.login.register")
+    browser.register(account, "playpass")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterSelect'")
     browser.click("session.character-select.create")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterCreate'")
@@ -286,6 +286,9 @@ def main() -> None:
         # not a client-only value that vanishes on the next snapshot.
         browser.login(account)
         persisted_statistics = browser.ev(ASSISTANT + ".statistics")
+        # Each snapshot has a number of its own; the page asks for one on opening.
+        for statistics in (persisted_statistics, imported_statistics):
+            statistics.pop("sequence")
         assert persisted_statistics == imported_statistics, (
             imported_statistics,
             persisted_statistics,

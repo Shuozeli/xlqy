@@ -22,6 +22,8 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         // GameClient Skill.cpp:142, using a life skill from the quick bar.
         "life-skill-requires-operation" => crate::tr!("此技能无需拿起，在生活技能窗口中可以直接使用"),
         "mounted" => crate::tr!("坐骑状态不能执行此操作"),
+        // GameClient GameMain.cpp:2289, UseQuickSkill while m_OnSale.
+        "vending" => crate::tr!("摆摊时不能使用技能"),
         "invalid-state" => crate::tr!("当前状态无法执行此操作"),
         "invalid-target-or-range" => crate::tr!("目标无效或距离太远"),
         "invalid-target-or-state" => crate::tr!("目标无效或当前状态无法执行此操作"),

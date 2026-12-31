@@ -16,6 +16,7 @@ use std::sync::Arc;
 
 use super::*;
 use crate::package_assets::frames::{raw, DecodedSheet};
+use crate::package_assets::{relative_path, MemoryPackage, PackageRequest};
 
 struct Lcg(u64);
 
@@ -146,5 +147,94 @@ fn assembled_real_sheets_equal_the_png_decode() {
         .collect();
 
     // Assert
+    assert!(mismatches.is_empty(), "{mismatches:?}");
+}
+
+/// Riders whose weapon glows take mount, clothes and weapon from converted cells
+/// and the glow from its whole sheet (`web::package_source::xsf::load`); before,
+/// all of it came from the PNG files.
+#[test]
+#[ignore = "needs the private art and its XSF conversion"]
+fn riders_from_cells_and_whole_sheets_equal_the_png_riders() {
+    // Arrange
+    let assets = PathBuf::from(std::env::var("XLQY_XSF_CONTENT").expect("XLQY_XSF_CONTENT")).join("assets");
+    let list = XsfList::parse(&std::fs::read_to_string(assets.join(LIST_RELATIVE)).unwrap()).unwrap();
+    let target: usize = std::env::var("XLQY_XSF_RIDERS").ok().and_then(|v| v.parse().ok()).unwrap_or(400);
+    let mut rng = Lcg(17);
+    let professions = ["warrior", "taoist", "mage"];
+    let mut sheets: BTreeMap<String, Arc<DecodedSheet>> = BTreeMap::new();
+    let mut seen = BTreeMap::new();
+    let mut mismatches = Vec::new();
+
+    // Act
+    for _ in 0..target * 50 {
+        if seen.len() == target {
+            break;
+        }
+        let uri = format!(
+            "xlqy://generated/mount/{}/{}/{}/{}/{}/{}/{}/{}/{}.png",
+            professions[rng.next(3)],
+            1 + rng.next(10),
+            ["male", "female"][rng.next(2)],
+            ["stand", "run"][rng.next(2)],
+            rng.next(8),
+            rng.next(10),
+            1 + rng.next(12),
+            1 + rng.next(12),
+            1 + rng.next(4),
+        );
+        let Ok(request) = PackageRequest::parse(&uri) else { continue };
+        let Ok(required) = request.required() else { continue };
+        let required: Vec<String> = required.into_iter().map(|sheet| relative_path(sheet).unwrap()).collect();
+        let converted = required.iter().filter(|sheet| list.contains(sheet)).count();
+        assert!(converted > 0 && converted < required.len(), "{uri}: {required:?}");
+        let (mut files, mut probe, mut package) =
+            (MemoryPackage::default(), CellProbe::default(), CellPackage::default());
+        let mut packs = BTreeMap::new();
+        for sheet in required {
+            let png = Arc::new(std::fs::read(assets.join(&sheet)).unwrap());
+            if list.contains(&sheet) {
+                let pack = std::fs::read(assets.join(sheet_pack_relative(&sheet).unwrap())).unwrap();
+                let index = Arc::new(SheetIndex::parse(&pack).unwrap());
+                probe.insert_sheet(sheet.clone(), Arc::clone(&index));
+                package.insert_sheet(sheet.clone(), Arc::clone(&index));
+                packs.insert(sheet.clone(), (pack, index));
+            } else {
+                let decoded = sheets
+                    .entry(sheet.clone())
+                    .or_insert_with(|| Arc::new(DecodedSheet::decode(&png).unwrap()));
+                assert!(decoded.byte_len() <= crate::package_assets::frames::MAX_CACHED_SHEET_BYTES, "{sheet}");
+                probe.insert_whole(sheet.clone(), Arc::clone(decoded));
+                package.insert_whole(sheet.clone(), Arc::clone(decoded));
+            }
+            files.insert(sheet, png).unwrap();
+        }
+        let _ = request.render_image(&probe);
+        for (sheet, column, row) in probe.into_cells().unwrap() {
+            let (pack, index) = &packs[&sheet];
+            let (owner, frame) = index.frame(column, row).unwrap();
+            let cell = match owner {
+                None => index.decode_cell(index.blob(pack, frame).unwrap()).unwrap(),
+                Some(other) => {
+                    let other = std::fs::read(assets.join(sheet_pack_relative(other).unwrap())).unwrap();
+                    let other_index = SheetIndex::parse(&other).unwrap();
+                    index.decode_cell(other_index.blob(&other, frame).unwrap()).unwrap()
+                }
+            };
+            package.insert_cell(sheet, column, row, Arc::new(cell));
+        }
+        let (now, before) = (request.render_image(&package).unwrap(), request.render_image(&files).unwrap());
+        if now != before {
+            mismatches.push(uri.clone());
+        }
+        let (_, _, pixels) = raw::into_rgba(before).unwrap();
+        seen.insert(uri, pixels.chunks_exact(4).filter(|pixel| pixel[3] != 0).count());
+    }
+
+    // Assert
+    let least = seen.values().min().unwrap();
+    println!("{} riders compared, {} mismatches, at least {least} drawn pixels", seen.len(), mismatches.len());
+    assert_eq!(seen.len(), target);
+    assert!(*least > 0, "an empty rider proves nothing");
     assert!(mismatches.is_empty(), "{mismatches:?}");
 }

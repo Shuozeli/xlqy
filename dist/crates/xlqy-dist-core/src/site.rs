@@ -3,8 +3,8 @@
 //!
 //! The site holds only FlatBuffers envelopes (`.xsg`), opaque blobs
 //! (`.xblob`), `_headers`, the `setup/` installers and the static download
-//! page (`index.html` + `404.html`, rendered by the deploy staging step from
-//! `dist/site-template/`); it never contains a `.json` path.
+//! page (`index.html` + `404.html` and its icons, put there by the deploy
+//! staging step from `dist/site-template/`); it never contains a `.json` path.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -245,6 +245,7 @@ fn allowed_site_path(rel: &str) -> bool {
     let parts: Vec<&str> = rel.split('/').collect();
     match parts.as_slice() {
         ["_headers"] | ["index.html"] | ["404.html"] | ["install.sh"] | ["v1", "keys.xsg"] => true,
+        ["favicon-16.png"] | ["favicon-32.png"] | ["apple-touch-icon.png"] => true,
         ["setup", name] => !name.starts_with('.'),
         ["v1", "channels", name] => name
             .strip_suffix(".xsg")
@@ -327,12 +328,15 @@ mod tests {
         fs::write(dir.path().join("_headers"), HEADERS).unwrap();
         fs::write(dir.path().join("index.html"), b"<!doctype html><p>x</p>").unwrap();
         fs::write(dir.path().join("404.html"), b"<!doctype html><p>404</p>").unwrap();
+        for icon in ["favicon-16.png", "favicon-32.png", "apple-touch-icon.png"] {
+            fs::write(dir.path().join(icon), b"png").unwrap();
+        }
 
         // Act
         let result = check_site_layout(dir.path());
 
         // Assert
-        assert_eq!(result.unwrap().files, 3); // _headers, index.html, 404.html
+        assert_eq!(result.unwrap().files, 6); // _headers, two pages, three icons
     }
 
     #[test]

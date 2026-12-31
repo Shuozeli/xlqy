@@ -13,6 +13,8 @@ mod query_tests;
 use bevy_egui::egui;
 use xlqy_testkit::UiRenderTree;
 
+use xlqy_core::wayfinding::places::Here;
+
 use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, root::SourcePlane};
 
 #[allow(clippy::too_many_arguments)]
@@ -23,7 +25,7 @@ pub fn draw(
     window: crate::ui::WindowId,
     task: Option<&crate::ui::TaskView>,
     query: Option<&crate::ui::TaskQueryView>,
-    npc_placements: &[crate::ui::MapNpcPlacement],
+    here: Here<'_>,
     interactive_rects: &mut Vec<egui::Rect>,
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
@@ -45,6 +47,6 @@ pub fn draw(
         .show(context, |ui| {
             ui.set_min_size(window_rect.size());
             ui.set_max_size(window_rect.size());
-            view::draw(ui, &mut frame, assets, window, task, query, npc_placements);
+            view::draw(ui, &mut frame, assets, window, task, query, here);
         });
 }

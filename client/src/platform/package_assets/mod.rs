@@ -7,25 +7,27 @@
 //! map lookups are typed tables generated at build time; no runtime JSON is
 //! read.
 
+pub mod blocks;
 #[cfg(all(any(target_arch = "wasm32", test), not(feature = "godot_host")))]
 pub mod build_budget;
-#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
+#[allow(dead_code)]
 pub mod content_index;
 /// Bounded egui byte cache used by the native `xlqy://` loader.
 #[cfg(all(any(not(target_arch = "wasm32"), test), not(feature = "godot_host")))]
+#[allow(dead_code)]
 pub mod egui_cache;
 /// Bounded decoded `ColorImage` cache for the non-blocking browser egui loader.
 #[cfg(all(any(target_arch = "wasm32", test), not(feature = "godot_host")))]
 pub mod egui_image_cache;
 pub mod frames;
 mod maps;
-#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
+#[allow(dead_code)]
 mod memory;
 pub(crate) mod reference;
 mod request;
 pub mod sheet_cache;
 pub mod wants;
-#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
+#[allow(dead_code)]
 pub mod stream;
 #[cfg(any(target_arch = "wasm32", test))]
 pub mod xsb;
@@ -35,7 +37,7 @@ pub mod xsf;
 pub mod xsm;
 
 pub use maps::map_file;
-#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
+#[allow(unused_imports)]
 pub use memory::MemoryPackage;
 pub use reference::{ActorCategory, AssetReference};
 pub use request::{PackageRequest, RequestError};
@@ -124,6 +126,12 @@ pub fn relative_path(reference: AssetReference<'_>) -> Result<String, AssetError
         }
         AssetReference::Static(path) => reference::static_path(path)?,
         AssetReference::ActorSheet(category, id) => reference::sheet_path(category, id)?,
+        AssetReference::EnlargedActorSheet(category, id) => {
+            reference::enlarged_sheet_path(category, id)?
+        }
+        AssetReference::BlockSheet(category, id) => {
+            reference::block_sheet_path(category, id)?
+        }
     };
     path.to_str()
         .map(|path| path.replace('\\', "/"))
@@ -190,6 +198,47 @@ pub fn generated_sprite_uri(
     )
     .ok()
     .map(|key| key.uri())
+}
+
+/// [`generated_sprite_uri`], with player and mount frames from the enlarged
+/// sheets where all sheets of the frame have an enlarged copy.
+#[allow(clippy::too_many_arguments)]
+#[cfg_attr(feature = "godot_host", allow(dead_code))]
+pub fn enlarged_layers_uri(
+    frame_base: &str,
+    action: Option<&str>,
+    extra: &str,
+    direction: u32,
+    frame: u32,
+    logical_width: u32,
+    logical_height: u32,
+    columns: u32,
+    rows: u32,
+) -> Option<String> {
+    let uri = generated_sprite_uri(
+        frame_base, action, extra, direction, frame, logical_width, logical_height, columns, rows,
+    )?;
+    if let Ok(key) = frames::player::PlayerFrameKey::parse(&uri) {
+        return Some(key.enlarged().uri());
+    }
+    match frames::mount::MountFrameKey::parse(&uri) {
+        Ok(key) => Some(key.enlarged().uri()),
+        Err(_) => Some(uri),
+    }
+}
+
+/// The same generated sprite frame from the enlarged copy of its sheet;
+/// `split` when each direction of that copy is a file of its own.
+pub fn enlarged_sprite_uri(uri: &str, split: bool) -> Option<String> {
+    let key = frames::SpriteFrameKey::parse(uri).ok()?;
+    Some(key.enlarged(split).uri())
+}
+
+/// The same generated sprite frame from the sheet's block pictures (`blocks`).
+#[cfg_attr(feature = "godot_host", allow(dead_code))]
+pub fn block_sprite_uri(uri: &str) -> Option<String> {
+    let key = frames::SpriteFrameKey::parse(uri).ok()?;
+    Some(key.in_blocks().uri())
 }
 
 #[cfg(all(test, not(feature = "godot_host")))]

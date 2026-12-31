@@ -223,3 +223,24 @@ test("buildEnvelope is three newline-terminated lines", () => {
   assert.equal(body.split("\n").length, 4);
   assert.ok(body.startsWith(`{"event_id":"${"0".repeat(32)}","sent_at":"2026-11-22T00:00:00.000Z","dsn":"${DSN}"`));
 });
+
+test("every report names the graphics cards, also after the log lines about them are gone", async () => {
+  // Arrange
+  let now = 0;
+  const { instance, posts } = reporter({ now: () => now });
+  instance.know({ graphics_cards: "NVIDIA 0x10de:0x2484" });
+  instance.observeCard("[gpu] card: ANGLE (NVIDIA)");
+  instance.observeCard("[chat] [gpu] card: somebody's text");
+
+  // Act
+  now = 90 * 60 * 1000;
+  await instance.report("gpu", "GPU process gone: crashed", { extra: { exit_code: 34 } });
+
+  // Assert
+  assert.deepEqual(JSON.parse(posts[0].body.split("\n")[2]).extra, {
+    graphics_cards: "NVIDIA 0x10de:0x2484",
+    drawing_card: "ANGLE (NVIDIA)",
+    minutes_running: 90,
+    exit_code: 34,
+  });
+});

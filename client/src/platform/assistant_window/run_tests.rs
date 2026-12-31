@@ -166,3 +166,23 @@ fn shortcut_stops_a_normal_origin_exchange() {
     // Assert
     assert_eq!(selected, Some(AssistantUiAction::Stop));
 }
+
+#[test]
+fn a_click_takes_a_start_under_way_back_and_leaves_a_stop_alone() {
+    // Arrange: while the connection is away nothing is synchronized.
+    let asked = |asked| AssistantServerStatus { asked, ..Default::default() };
+    let commands = [
+        WindowCommand::ToggleRun,
+        WindowCommand::Run(false),
+        WindowCommand::Run(true),
+    ];
+
+    // Act
+    let starting = commands.map(|command| action(command, &asked(AssistantAsked::Start)));
+    let stopping = commands.map(|command| action(command, &asked(AssistantAsked::Stop)));
+
+    // Assert
+    let stop = Some(AssistantUiAction::Stop);
+    assert_eq!(starting, [stop.clone(), stop, None]);
+    assert_eq!(stopping, [None, None, None]);
+}

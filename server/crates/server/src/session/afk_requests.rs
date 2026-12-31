@@ -1,7 +1,7 @@
 //! Session side of `C2sAfkRequest` and the 挂机 batch 3 timers: the
 //! `S2cAfkStatus` answer, the 每日任务 and 材料收购 commands, today's 每日任务
-//! draw, the per-minute 离线挂机
-//! efficiency sample and the login 离线挂机 settlement.
+//! draw and the
+//! minute timer.
 //!
 //! The 仙侣助手 任务挂机 (the automatic 循环任务 loop) was removed on
 //! 2026-11-23: its requests are refused with a typed `Rejected` status and
@@ -15,19 +15,11 @@ use crate::session::{Out, Outgoing};
 use anyhow::Result;
 
 use xlqy3_shared::afk::{AfkAction, AfkRequest, AfkResult, DailyKind};
-use xlqy3_shared::models::{PlayerState, S2cMsg};
+use xlqy3_shared::models::PlayerState;
 
-use crate::assistant;
-use crate::world::{SharedWorld, World};
-
-fn system_text(text: impl Into<String>) -> S2cMsg {
-    S2cMsg::Chat {
-        channel: xlqy3_shared::chat_channel::SYSTEM,
-        from: String::new(),
-        to: String::new(),
-        text: text.into(),
-    }
-}
+#[cfg(test)]
+use crate::world::SharedWorld;
+use crate::world::World;
 
 /// The complete status frame with a result.
 pub(crate) fn status_frame(player: &PlayerState, world: &World, result: AfkResult, message: &str) -> Vec<u8> {
@@ -76,13 +68,7 @@ pub(super) fn request_in(
             xlqy3_shared::tr!("任务挂机已移除，请使用仙侣助手挂机").to_owned(),
         ),
         AfkAction::SetOffline => {
-            player.afk.offline.enabled = request.offline_enabled;
-            let text = if request.offline_enabled {
-                xlqy3_shared::tr!("已开启离线挂机：下线后按最近7天在线挂机效率的70%结算")
-            } else {
-                xlqy3_shared::tr!("已关闭离线挂机")
-            };
-            (AfkResult::Ok, text.to_owned())
+            (AfkResult::Rejected, xlqy3_shared::tr!("离线挂机已取消").to_owned())
         }
         AfkAction::ChooseDaily
         | AfkAction::DropDaily
@@ -146,6 +132,7 @@ pub(crate) fn daily_context(world: &World, today: i32) -> Option<crate::afk::dai
         catalogue: world.afk.daily.as_ref()?,
         items: &world.data.items,
         goals: world.data.goals.as_deref(),
+        display: world.data.afk_display.as_deref(),
         today,
     })
 }
@@ -169,41 +156,13 @@ pub(crate) fn roll_commissions(player: &mut PlayerState, world: &mut World, toda
     }
 }
 
-/// Minute boundary of an authenticated character: sample the online
-/// assistant efficiency for 离线挂机 and draw today's 每日任务.
+/// Minute boundary of an authenticated character: draw today's 每日任务.
 /// Returns the 活动任务 completion messages of this minute (周活跃 goals).
 pub(crate) fn minute_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
     today: i32,
 ) -> Vec<String> {
-    let observed = world.assistant_runtimes.get(&player.name).map(|runtime| {
-        (
-            runtime.phase != assistant::Phase::Idle,
-            runtime.run_id,
-            runtime.statistics.clone(),
-        )
-    });
-    let (running, run_id, statistics) =
-        observed.unwrap_or((false, 0, assistant::Statistics::default()));
-    let (next, delta) = crate::afk::offline::RateTracker::observe(
-        world.afk.rate_trackers.get(&player.name),
-        running,
-        run_id,
-        &statistics,
-        player.gold,
-    );
-    match next {
-        Some(tracker) => {
-            world.afk.rate_trackers.insert(player.name.clone(), tracker);
-        }
-        None => {
-            world.afk.rate_trackers.remove(&player.name);
-        }
-    }
-    if let Some(delta) = delta {
-        crate::afk::offline::record_minute(&mut player.afk.offline.samples, today, &delta);
-    }
     roll_commissions(player, &mut *world, today);
     // 活动任务: daily/weekly reset and the week's 周活跃 progress.
     crate::afk::activity::refresh(
@@ -213,99 +172,4 @@ pub(crate) fn minute_in(
         today,
     )
     .1
-}
-
-/// Login: pay a pending 离线挂机 settlement (grant, ledger, 日志, report).
-pub(crate) async fn settle_on_login(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    writer: &mut Out,
-) -> Result<()> {
-    let mut job_out = Out::new();
-    let result = crate::session::world_job::run(world, player, |job_world, job_player| {
-        crate::session::world_job::with_player(job_world, job_player, |job_world, player| {
-            let writer = &mut job_out;
-            settle_on_login_in(account, revision, player, job_world, writer)
-        })
-    })
-    .await;
-    writer.append(&mut job_out);
-    result
-}
-
-/// [`settle_on_login`] on the world itself (inside a world job).
-pub(crate) fn settle_on_login_in(
-    account: &str,
-    revision: &mut i64,
-    player: &mut PlayerState,
-    world: &mut crate::world::World,
-    writer: &mut Out,
-) -> Result<()> {
-    if player.afk.offline.since_unix_ms == 0 {
-        return Ok(());
-    }
-    let (text, frame) = {
-        let now_ms = world.simulation_clock.unix_time_ms();
-        let today = crate::inventory::source_local_day_at(now_ms);
-        let segments = crate::afk::offline::split_by_day(
-            player.afk.offline.since_unix_ms,
-            now_ms,
-            crate::inventory::source_local_day_at,
-            crate::afk::offline::local_day_start_ms,
-        );
-        let items = &world.data.items;
-        let Some(settlement) = crate::afk::offline::settle(player, &segments, now_ms, |name| {
-            items.definition(name).is_some()
-        }) else {
-            return Ok(());
-        };
-        player.manage_time_seconds = player
-            .manage_time_seconds
-            .saturating_sub(i32::try_from(settlement.manage_secs_used).unwrap_or(i32::MAX))
-            .max(0);
-        if !settlement.rewards.is_empty() {
-            let source = crate::reward_grant::RewardSource {
-                kind: crate::afk::offline::LEDGER_KIND,
-                detail: format!("{}m", settlement.report.settled_secs / 60),
-                day: today,
-            };
-            if let Err(error) = crate::reward_grant::grant_reward(
-                player,
-                &world.data.items,
-                &source,
-                &settlement.rewards,
-            ) {
-                tracing::warn!(player = %player.name, %error, "offline settlement grant failed");
-            }
-        }
-        let report = settlement.report;
-        crate::player_log::record(
-            player,
-            xlqy3_shared::player_log::PlayerLogEntry::offline_settled(
-                report.settled_secs / 60,
-                report.numen,
-                report.gold,
-            ),
-        );
-        let text = crate::afk::offline::report_text(&report);
-        player.afk.offline.last_report = Some(report);
-        world.snapshot_player_nonblocking(account, revision, player);
-        if world.online.contains_key(&player.name) {
-            world.online.insert(player.name.clone(), player.clone());
-        }
-        let frame = status_frame(player, &world, AfkResult::Ok, &text);
-        (text, frame)
-    };
-    writer.push(Outgoing::Message(system_text(text)));
-    writer.push(Outgoing::Message(super::projection::inventory_update(
-        player,
-    )));
-    writer.push(Outgoing::Message(super::projection::state_update_with(
-        player,
-        &world.data,
-    )));
-    writer.push(Outgoing::Encoded(frame));
-    Ok(())
 }

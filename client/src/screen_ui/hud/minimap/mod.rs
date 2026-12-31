@@ -2,6 +2,8 @@ use bevy_egui::egui;
 use xlqy_testkit::{UiImageMode, UiNodeKind, UiPaintTrace};
 
 use super::{assets, HudFrame};
+use crate::runtime_config::art_set;
+use xlqy_core::system_settings::ArtSet;
 
 mod marker;
 pub(crate) mod search;
@@ -10,6 +12,9 @@ pub(crate) mod search;
 mod marker_tests;
 #[cfg(test)]
 mod search_tests;
+
+mod marks;
+use marks::{draw_marks, source_entity_point_color};
 
 const Y: f32 = 17.0;
 
@@ -28,69 +33,50 @@ const NPC_DIE_STATE: i64 = 8;
 /// SmallMap.cpp:56,64 `DrawPoint(GpSpc, 0)`: frame 0 of 坐标圆点.Img is white.
 const SELF_POINT_COLOR: egui::Color32 = egui::Color32::WHITE;
 
-/// A likely-next map's minimap (`warm`) and the frames spent loading it.
+/// World units under one pixel of the original minimap picture, for every map.
+/// Points, the pan and the shown part are counted in those pixels: the picture
+/// on the screen may be an enlarged one (`tools/minimap_pictures.py`).
+const WORLD_UNITS_PER_PIXEL: f32 = 16.0;
+
+/// The size of a map's original minimap picture.
+fn picture_size((world_w, world_h): (f32, f32)) -> (f32, f32) {
+    (world_w / WORLD_UNITS_PER_PIXEL, world_h / WORLD_UNITS_PER_PIXEL)
+}
+
+/// The enlarged picture is a painting, smooth at any size; the original keeps
+/// the hard pixels of the window art.
+fn picture_options() -> egui::TextureOptions {
+    use crate::screen_ui::root::sampling;
+    match art_set::shown() {
+        ArtSet::Enlarged => sampling::hd_linear_options(),
+        ArtSet::Original => sampling::ui_texture_options(),
+    }
+}
+
+/// A likely-next map's minimap (`asset_loading::warm_minimap`) and the frames spent loading it.
 static WARM: std::sync::Mutex<Option<(String, u32)>> = std::sync::Mutex::new(None);
 /// Give up warming after this many drawn frames (a minimap that never loads).
 const WARM_FRAMES: u32 = 600;
 
-/// Decode and upload the minimap `uri` before its map is entered (a portal
-/// or teleport destination), so it shows at once on arrival.
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-pub(crate) fn warm(uri: String) {
-    *WARM.lock().unwrap_or_else(|p| p.into_inner()) = Some((uri, 0));
-}
-
 /// Keep asking egui for the warmed minimap until it is ready.
 fn drive_warm(context: &egui::Context) {
     let mut warm = WARM.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(uri) = crate::runtime::asset_loading::take_minimap_to_warm() {
+        *warm = Some((uri, 0));
+    }
     let Some((uri, frames)) = warm.as_mut() else {
         return;
     };
     let uri = assets::runtime_uri(uri);
     let poll = context.try_load_texture(
         &uri,
-        crate::screen_ui::root::sampling::ui_texture_options(),
+        picture_options(),
         egui::load::SizeHint::default(),
     );
     *frames += 1;
     let done = !matches!(poll, Ok(egui::load::TexturePoll::Pending { .. }));
     if done || *frames >= WARM_FRAMES {
         *warm = None;
-    }
-}
-
-fn source_entity_point_color(
-    world: &crate::ui::WorldSnapshot,
-    entity: &crate::ui::Entity,
-    state: u8,
-) -> Option<egui::Color32> {
-    // SmallMap.cpp:134 `DrawPlayerPos`: NPCs in `NPC_DIE` (killed monsters,
-    // corpses, opened task chests) draw no minimap point.
-    if entity.kind != "player"
-        && (crate::corpse_peeling::is_dead_enemy(entity) || entity.state == NPC_DIE_STATE)
-    {
-        return None;
-    }
-    let teammate = is_teammate(world, entity);
-    // Original `SmallMap.cpp`: whole-map state 2 shows teammates only.
-    if state == 2 {
-        return teammate.then_some(egui::Color32::from_rgb(255, 0, 255));
-    }
-    if teammate {
-        // Original `SmallMap.cpp`: teammate dot frame 5 (purple).
-        return Some(egui::Color32::from_rgb(255, 0, 255));
-    }
-    // Original KmSmallMap::DrawPlayerPos keys NPC dots by KsNpc::m_Action:
-    // ACT_TALK green, ACT_PASS blue, ACT_INIT red.
-    match entity.interaction {
-        crate::ui::EntityInteraction::Talk => Some(egui::Color32::from_rgb(0, 255, 0)),
-        crate::ui::EntityInteraction::PassiveAttack => Some(egui::Color32::from_rgb(0, 0, 255)),
-        crate::ui::EntityInteraction::ActiveAttack => Some(egui::Color32::from_rgb(255, 0, 0)),
-        _ => match entity.kind.as_str() {
-            // Original `SmallMap.cpp:162`: hide non-teammate players with EFFECT_HIDE.
-            "player" if !entity.hidden => Some(egui::Color32::from_rgb(255, 255, 0)),
-            _ => None,
-        },
     }
 }
 
@@ -152,7 +138,7 @@ pub fn draw(
     let Some(size) = context
         .try_load_texture(
             &uri,
-            crate::screen_ui::root::sampling::ui_texture_options(),
+            picture_options(),
             egui::load::SizeHint::default(),
         )
         .ok()
@@ -161,9 +147,9 @@ pub fn draw(
         context.request_repaint();
         return None;
     };
-    crate::game_render::map::change_timeline::mark_minimap(&location.map);
+    crate::runtime::map_timeline::mark_minimap(&location.map);
     let Some(projection) = location.minimap_centered(
-        (size.x, size.y),
+        picture_size((grid.world_w, grid.world_h)),
         (grid.world_w, grid.world_h),
         state,
         pan.map(|(x, y)| (x as f32, y as f32)),
@@ -174,11 +160,12 @@ pub fn draw(
     let x_origin = 800.0 - width;
     let (source_w, source_h) = projection.source_size;
     let (source_x, source_y) = projection.source_origin;
+    let (picture_w, picture_h) = projection.image_size;
     let uv = egui::Rect::from_min_max(
-        egui::pos2(source_x / size.x, source_y / size.y),
+        egui::pos2(source_x / picture_w, source_y / picture_h),
         egui::pos2(
-            (source_x + source_w) / size.x,
-            (source_y + source_h) / size.y,
+            (source_x + source_w) / picture_w,
+            (source_y + source_h) / picture_h,
         ),
     );
     let rect = frame.rect(x_origin, Y, width, height);
@@ -220,7 +207,7 @@ pub fn draw(
         }
     }
     egui::Image::from_uri(uri.clone())
-        .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
+        .texture_options(picture_options())
         .uv(uv)
         .fit_to_exact_size(rect.size())
         .paint_at(ui, rect);
@@ -360,56 +347,6 @@ fn cursor_coordinate_label(world_x: f32, world_y: f32) -> Option<String> {
     let x = (world_x as i64) / 128;
     let y = ((world_y as i64) / 64).max(0);
     Some(format!("[{x},{y}]"))
-}
-
-fn draw_marks(
-    ui: &egui::Ui,
-    frame: &mut HudFrame<'_>,
-    x_origin: f32,
-    marks: marker::SearchMarks,
-    now_ms: u64,
-) {
-    let target = marks.target.map(|anchor| {
-        let path = marker::target_frame_path(marker::target_frame(now_ms));
-        (
-            "hud.minimap.search-target",
-            path,
-            anchor,
-            marker::TARGET_SIZE,
-            marker::TARGET_CENTER,
-        )
-    });
-    let direction = marks.direction.map(|anchor| {
-        (
-            "hud.minimap.search-direction",
-            marker::DIRECTION_PATH.to_owned(),
-            anchor,
-            marker::DIRECTION_SIZE,
-            marker::DIRECTION_CENTER,
-        )
-    });
-    // LocationFromCoordinate draws the ring first, then DrawArrow.
-    for (id, path, (x, y), size, (center_x, center_y)) in target.into_iter().chain(direction) {
-        // KmImgFile::DrawAlpha puts the image centre on the anchor; like the
-        // source canvas blit, the ring is not clipped to the minimap.
-        let source_rect = (x_origin + x - center_x, Y + y - center_y, size, size);
-        let rect = frame.rect(source_rect.0, source_rect.1, size, size);
-        egui::Image::from_uri(assets::runtime_uri(&path))
-            .texture_options(crate::screen_ui::root::sampling::ui_texture_options())
-            .fit_to_exact_size(rect.size())
-            .paint_at(ui, rect);
-        frame.record(
-            id,
-            "hud.minimap",
-            UiNodeKind::Image,
-            source_rect,
-            vec![UiPaintTrace::Image {
-                asset_id: path,
-                mode: UiImageMode::Exact,
-            }],
-            None,
-        );
-    }
 }
 
 #[cfg(test)]

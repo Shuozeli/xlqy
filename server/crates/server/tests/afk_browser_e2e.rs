@@ -40,6 +40,14 @@ async fn production_three_ascension_trial_afk_browser_e2e() -> Result<()> {
         {"slot":"feet","item":"冰缕靴","enchant":5,"bound":true,"quality":4,"item_class":4,"appearance_flags":8388607,"wu_xing":1,"gem_count":9},
         {"slot":"weapon","item":"炎蛇食妖剑","enchant":5,"bound":true,"quality":4,"item_class":4,"appearance_flags":8388607,"wu_xing":1,"gem_count":9}
     ]);
+    // 3.0 scales this map to level 96 monsters and recommends 14,000 to 30,000
+    // power (data/v3/map_policy.json).
+    // The world's 1,200 attribute points give 17,790: enough to live, not to
+    // get the smoke's kill in two simulated minutes. These give 24,706, in the
+    // upper half of the recommended range.
+    trial["attributes"] = serde_json::json!({
+        "strength": 10_000, "celerity": 10_000, "body": 20_000, "soul": 10_000, "fight_points": 100
+    });
     let world_source = serde_json::to_string(&world)?;
     let password = "dev";
     let server =

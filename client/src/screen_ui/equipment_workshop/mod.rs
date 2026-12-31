@@ -165,11 +165,12 @@ fn draw_inside(
             icon: Some(hammer_glyph),
             title: xlqy_core::tr!("欧冶子 · 神兵工坊"),
             subtitle: (
-                xlqy_core::tr!("装备升级与锻造神器 100% 保留强化星级、洗练与宝石"),
+                xlqy_core::tr!("强化星级、宝石镶嵌在装备升级中 100% 保留"),
                 theme::IOS_GREEN,
             ),
             close_id: "workshop.close",
             close: UiEvent::EquipmentWorkshop(EquipmentWorkshopUiEvent::Close),
+            guide: Some(xlqy_core::guide_links::topic_of_forge(view.active_tab)),
         },
     );
     let help_btn: SourceRect = (wx + ww - 84.0, wy + 14.0, 42.0, 22.0);
@@ -187,10 +188,11 @@ fn draw_inside(
         UiEvent::EquipmentWorkshop(EquipmentWorkshopUiEvent::ToggleHelp),
     );
 
-    // Top 5-tab segmented bar
+    // Top segmented bar (hide retired Forge & Refine tabs in XLQY 3.0)
     let tab_src: SourceRect = (wx + PAD, wy + 48.0, ww - PAD * 2.0, 26.0);
     let segments = WorkshopTab::ALL
         .into_iter()
+        .filter(|tab| !matches!(tab, WorkshopTab::Forge | WorkshopTab::Refine))
         .map(|tab| Segment {
             id: format!("workshop.tab.{}", tab.id()),
             label: tab.label(),
@@ -360,14 +362,12 @@ fn draw_resource_bar(
     src: SourceRect,
 ) {
     let r = view.resources;
+    let money_zh = xlqy_core::v3_ui::format_money_zh(r.gold);
     let line = xlqy_core::tr!(
-        "仙币 {}  ·  元神 {}  ·  强化宝石 {}  ·  洗练石 {}  ·  神器碎片 {} / 70级碎片 {}",
-        r.gold,
+        "钱 {}  ·  元神 {}  ·  强化宝石 {}",
+        money_zh,
         r.numen,
-        r.enhance_gems,
-        r.refine_stones,
-        r.artifact_shards,
-        r.artifact_shards_70
+        r.enhance_gems
     );
     glass::text(ui, frame, src, (&line, 9.5, theme::LABEL_2), Align2::LEFT_CENTER);
 }

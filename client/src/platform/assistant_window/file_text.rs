@@ -13,10 +13,9 @@ pub(crate) fn saved_bytes() -> Result<Vec<u8>, String> {
 
 /// Original Button14: the file's settings take effect at once.
 pub(crate) fn load(source: &str) -> Result<(), String> {
-    use std::sync::atomic::Ordering::Relaxed;
     let imported = crate::assistant::config_file::decode(source)?;
-    let config_request = crate::ASSISTANT_CLIENT_REQUEST_ID.fetch_add(1, Relaxed);
-    let statistics_request = crate::ASSISTANT_CLIENT_REQUEST_ID.fetch_add(1, Relaxed);
+    let config_request = crate::runtime::inbox::next_assistant_request_id();
+    let statistics_request = crate::runtime::inbox::next_assistant_request_id();
     let show_life = super::import::apply_import(
         &mut crate::ASSISTANT_SERVER_VIEW.lock().unwrap(),
         imported,

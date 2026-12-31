@@ -232,7 +232,8 @@ fn social_rows_resolve_to_typed_server_identities() {
 }
 
 #[test]
-fn player_menu_items_reach_a_player_outside_the_team() {
+fn questions_about_a_player_go_out_by_name_and_never_by_row() {
+    use xlqy_wire::proto::wrapper::xlqy3::proto::AnyC2s;
     // Arrange
     let mut transport = RecordingTransport::default();
     let mut world = WorldSnapshot::default();
@@ -243,19 +244,23 @@ fn player_menu_items_reach_a_player_outside_the_team() {
         ..Default::default()
     });
 
-    for (menu, nearby) in [
-        ("teaminspectattributes", "nearbyattributes"),
-        ("teaminspectequipment", "nearbyequipment"),
-        ("seefriend", "nearbyprofile"),
-        ("inspectguild", "nearbyguild"),
+    for (verb, message) in [
+        ("teaminspectattributes", AnyC2s::C2sTeamControl),
+        ("teaminspectequipment", AnyC2s::C2sTeamControl),
+        ("teamlocate", AnyC2s::C2sTeamControl),
+        ("seefriend", AnyC2s::C2sFriendInspect),
+        ("inspectguild", AnyC2s::C2sGuildInspect),
     ] {
         // Act
-        dispatch_ui_action(&mut transport, &world, menu, "路人乙", 0).unwrap();
-        dispatch_ui_action(&mut transport, &world, nearby, "", 0).unwrap();
+        dispatch_ui_action(&mut transport, &world, verb, "路人丙", 0).unwrap();
+        let unnamed = dispatch_ui_action(&mut transport, &world, verb, "", 0);
 
         // Assert
-        let sent = &transport.typed[transport.typed.len() - 2..];
-        assert_eq!(sent[0], sent[1], "{menu}");
+        let sent = transport.typed.last().unwrap();
+        assert_eq!(xlqy_wire::c2s_message_kind(sent).unwrap(), message.0, "{verb}");
+        let name = "路人丙".as_bytes();
+        assert!(sent.windows(name.len()).any(|part| part == name), "{verb}");
+        assert!(unnamed.is_err(), "{verb}");
     }
 }
 

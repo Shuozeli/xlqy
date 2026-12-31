@@ -11,7 +11,7 @@ phone_verbs = ["stick", "stick_stop"]
 phone_commands = []
 status = "different"
 note = "只是操作方式不同：手机用摇杆走路，点地面不会走，这是有意这样设计的，点空地用来放开目标。摇杆不会自己绕路；想自动走，就到地图页点目的地或输入坐标。"
-tests = []
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
 
 [[feature]]
 id = "map.always_run"
@@ -142,7 +142,7 @@ phone_commands = []
 window = "NpcSearch"
 status = "same"
 note = "手机可以输入文字来筛选，走到以后会自动和 NPC 对话；电脑走到他旁边就停下。"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "map.world_search"
@@ -194,7 +194,7 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "手机还有传送点名单（见 map.portal_list）。"
-tests = []
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
 
 [[feature]]
 id = "map.portal_list"
@@ -207,7 +207,7 @@ phone_verbs = ["walk_to"]
 phone_commands = []
 status = "phone_only"
 note = "点一下就自动走到那个传送点。"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "map.stop_route"
@@ -219,7 +219,7 @@ phone = "推摇杆"
 phone_verbs = ["stick", "guide_stop"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "map.position"
@@ -231,7 +231,7 @@ phone = "小地图上方地名和坐标"
 phone_verbs = []
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
 
 [[feature]]
 id = "map.talk_npc"
@@ -257,4 +257,4 @@ phone_verbs = ["set_zoom"]
 phone_commands = []
 status = "phone_only"
 note = "两个手指就能放大缩小；电脑只能在设置里改。"
-tests = []
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]

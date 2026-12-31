@@ -3,6 +3,8 @@
 
 #![allow(dead_code)]
 
+pub mod hosts;
+pub mod packs;
 pub mod slow_http;
 
 use std::fs;

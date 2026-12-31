@@ -12,12 +12,14 @@
 //! thin front-ends over these modules. All content-model logic (FlatBuffers,
 //! signatures, rollback rules, blob decoding) comes from `xlqy-dist-core`.
 
+pub mod choice;
 pub mod cli;
 pub mod cli_setup;
 pub mod diagnostics;
 pub mod download;
 pub mod error;
 pub mod fault;
+pub mod filepacks;
 pub mod fsutil;
 pub mod i18n;
 pub mod install;
@@ -25,11 +27,13 @@ pub mod journal;
 pub mod launch;
 pub mod layout;
 pub mod location;
+mod look;
 pub mod logfile;
 pub mod materialize;
 pub mod mirrors;
 pub mod offline;
 pub mod ops;
+pub mod packs;
 pub mod paths;
 pub mod progress;
 pub mod recovery;
@@ -43,6 +47,8 @@ pub mod selfupdate;
 pub mod settings;
 pub mod setup;
 pub mod shell;
+mod sizes;
+pub mod xbp;
 pub mod xsb;
 pub mod xsf;
 pub mod state;

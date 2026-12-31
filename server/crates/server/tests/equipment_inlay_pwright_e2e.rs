@@ -3,7 +3,7 @@
 //! Real-Chrome check that the 宝石镶嵌 panel always closes:
 //! client/test/equipment-inlay-pwright.py. The panel opens from 生活技能 (镶嵌)
 //! and must close by its X, its 关闭 button, Esc and closing 生活技能, after a
-//! successful inlay, a 宝石不足 or 未鉴定 refusal, and with the bag over it.
+//! successful inlay, a 宝石不足 or 不可镶嵌 refusal, and with the bag over it.
 
 mod support;
 

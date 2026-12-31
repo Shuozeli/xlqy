@@ -1,4 +1,4 @@
-use crate::{ChatLine, WorldSnapshot};
+use crate::{ChatLine, SystemLineKind, WorldSnapshot};
 
 pub fn record_rejection(world: &mut WorldSnapshot, actor_id: &str, reason: &str) -> bool {
     // A shared map can deliver actions from other actors. Their failures must
@@ -31,7 +31,7 @@ pub fn record_local_rejection(world: &mut WorldSnapshot, reason: &str) -> bool {
         }
         return true;
     }
-    push_system_line(world, text);
+    push_line_of(world, SystemLineKind::Refusal, text);
     true
 }
 
@@ -45,11 +45,17 @@ pub fn log_chat_notice(model: &mut crate::UiModel, world: &mut WorldSnapshot) {
 
 /// `KmSystemLog::AddLog`: append one 【系】 line, keeping at most 1000 lines.
 pub fn push_system_line(world: &mut WorldSnapshot, text: String) {
+    push_line_of(world, SystemLineKind::Other, text);
+}
+
+/// The same, telling what the line is about.
+pub fn push_line_of(world: &mut WorldSnapshot, system_kind: SystemLineKind, text: String) {
     crate::chat_route::push_capped_line(
         std::sync::Arc::make_mut(&mut world.chat_log),
         ChatLine {
             channel: crate::chat_channel::SYSTEM,
             text,
+            system_kind,
             ..Default::default()
         },
     );

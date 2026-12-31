@@ -1,13 +1,16 @@
 use bevy::prelude::*;
 
 use crate::movement_sync::WorldView;
+use crate::runtime::asset_loading;
 use crate::{game_render::world_sync::SceneObjectIndex, game_render::WorldVisualRegistry, MapGrid};
 mod tile_observation;
 pub(super) use tile_observation::observe as tile_scene_observation;
 
 mod prefetch;
-pub mod change_timeline;
+mod observe_change;
+pub(super) use observe_change::observe_map_change;
 pub(super) use prefetch::warm_portal_destinations;
+pub(crate) use prefetch::Heading;
 pub(crate) use prefetch::warm_teleport_destination as prefetch_warm_teleport;
 
 mod animation;
@@ -94,7 +97,9 @@ pub fn spawn(
             Transform::from_xyz(0.0, 0.0, -900.0),
         ),
     );
+    let mut viewport_settled = false;
     if grid.tile_cols > 0 && grid.tile_rows > 0 && !grid.tile_base.is_empty() {
+        viewport_settled = true;
         let cell_w = grid.world_w / grid.tile_cols as f32;
         let cell_h = grid.world_h / grid.tile_rows as f32;
         let (left, top, right, bottom) = view.rect(camera);
@@ -115,10 +120,14 @@ pub fn spawn(
                 let image = registry.image(assets, url);
                 let x = (col as f32 * cell_w + cell_w * 0.5 - camera.x) * scale;
                 let y = -(row as f32 * cell_h + cell_h * 0.5 - camera.y) * scale;
+                let state = assets.load_state(image.id());
                 if !matches!(
-                    assets.load_state(image.id()),
-                    bevy::asset::LoadState::Loaded
+                    state,
+                    bevy::asset::LoadState::Loaded | bevy::asset::LoadState::Failed(_)
                 ) {
+                    viewport_settled = false;
+                }
+                if !matches!(state, bevy::asset::LoadState::Loaded) {
                     registry.upsert(
                         commands,
                         format!("map.tile-placeholder.{row}.{col}"),
@@ -149,10 +158,12 @@ pub fn spawn(
         }
     } else if !grid.img.is_empty() && grid.world_w > 0.0 {
         let image = registry.image(assets, grid.img.clone());
-        if !matches!(
-            assets.load_state(image.id()),
-            bevy::asset::LoadState::Loaded
-        ) {
+        let state = assets.load_state(image.id());
+        viewport_settled = matches!(
+            state,
+            bevy::asset::LoadState::Loaded | bevy::asset::LoadState::Failed(_)
+        );
+        if !matches!(state, bevy::asset::LoadState::Loaded) {
             let (c0, c1, r0, r1) = fallback_grid_range(camera, view);
             for row in r0..=r1 {
                 for col in c0..=c1 {
@@ -222,13 +233,19 @@ pub fn spawn(
         };
         if !intersects_view(x1, y1, x2, y2, near) {
             continue;
-        }
+        };
         let Some(reference) = crate::scene_object_sprite(object) else {
             continue;
         };
         let key = format!("map.ground.{index}");
         let at = (true, index);
         let image = object_image(assets, registry, animation, at, object, reference, &key);
+        if !matches!(
+            assets.load_state(image.id()),
+            bevy::asset::LoadState::Loaded | bevy::asset::LoadState::Failed(_)
+        ) {
+            viewport_settled = false;
+        }
         let size = Vec2::new(x2 - x1, y2 - y1) * scale;
         let x = ((x1 + x2) * 0.5 - camera.x) * scale;
         let y = -((y1 + y2) * 0.5 - camera.y) * scale;
@@ -256,13 +273,19 @@ pub fn spawn(
         };
         if !intersects_view(x1, y1, x2, y2, near) {
             continue;
-        }
+        };
         let Some(reference) = crate::scene_object_sprite(object) else {
             continue;
         };
         let key = format!("map.scene.{index}");
         let at = (false, index);
         let image = object_image(assets, registry, animation, at, object, reference, &key);
+        if !matches!(
+            assets.load_state(image.id()),
+            bevy::asset::LoadState::Loaded | bevy::asset::LoadState::Failed(_)
+        ) {
+            viewport_settled = false;
+        }
         let size = Vec2::new(x2 - x1, y2 - y1) * scale;
         let x = ((x1 + x2) * 0.5 - camera.x) * scale;
         let y = -((y1 + y2) * 0.5 - camera.y) * scale;
@@ -279,9 +302,22 @@ pub fn spawn(
             ),
         );
     }
-    // Queue off-screen halo prefetch AFTER all visible viewport tiles and
-    // scene objects have already been requested so visible art loads first.
-    registry.prepare_map_images(assets, prefetch::frame_urls_in(grid, (camera, view), objects));
+    asset_loading::set_viewport_map_ready(viewport_settled);
+    // Start speculative off-screen halo prefetch ONLY once all visible viewport
+    // ground tiles and scene objects have settled, so 512 off-screen halo
+    // images never starve visible ground tiles in FIFO fetch/decode queues.
+    if viewport_settled {
+        let halo_key = (
+            grid.loaded_for.clone(),
+            (camera.x / 96.0).floor() as i32,
+            (camera.y / 96.0).floor() as i32,
+            (view.zoom() * 100.0).round() as u8,
+            grid.obj_ground.len() + grid.obj_scene.len(),
+        );
+        registry.refresh_map_halo(assets, camera, halo_key, |heading| {
+            prefetch::frame_urls_in(grid, (camera, view), heading, objects)
+        });
+    }
 }
 
 #[cfg(test)]
@@ -290,104 +326,4 @@ mod ground_order_tests;
 mod zoom_tests;
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn scene_culling_keeps_intersections_and_rejects_distant_objects() {
-        let near = view_rect(Vec2::new(1_000.0, 1_000.0), WorldView::default());
-        assert!(intersects_view(900.0, 900.0, 1_100.0, 1_100.0, near));
-        assert!(intersects_view(1_590.0, 900.0, 1_610.0, 920.0, near));
-        assert!(!intersects_view(2_000.0, 2_000.0, 2_100.0, 2_100.0, near));
-    }
-
-    #[test]
-    fn loading_ground_placeholder_alternates_tones_and_covers_viewport() {
-        assert_ne!(tile_placeholder_color(0, 0), tile_placeholder_color(0, 1));
-        assert_eq!(tile_placeholder_color(0, 0), tile_placeholder_color(1, 1));
-        let (c0, c1, r0, r1) = fallback_grid_range(Vec2::new(512.0, 512.0), WorldView::default());
-        assert!(c0 <= 0 && c1 >= 4);
-        assert!(r0 <= 0 && r1 >= 3);
-    }
-
-    #[test]
-    fn map_spawn_emits_loading_grid_and_tile_placeholders_until_tile_is_loaded() {
-        // 1. Unloaded map (.fbs not arrived yet) spawns fallback loading grid.
-        let mut app = App::new();
-        app.add_plugins((MinimalPlugins, bevy::asset::AssetPlugin::default()))
-            .init_asset::<Image>()
-            .insert_resource(MapGrid::default())
-            .init_resource::<WorldVisualRegistry>()
-            .init_resource::<MapObjectAnimation>()
-            .add_systems(
-                Update,
-                |mut commands: Commands,
-                 assets: Res<AssetServer>,
-                 grid: Res<MapGrid>,
-                 mut registry: ResMut<WorldVisualRegistry>,
-                 mut animation: ResMut<MapObjectAnimation>| {
-                    registry.begin();
-                    spawn(
-                        &mut commands,
-                        &assets,
-                        &grid,
-                        (Vec2::new(400.0, 300.0), 1.0, WorldView::default()),
-                        &[],
-                        &crate::game_render::world_sync::SceneObjectIndex::of(&grid),
-                        &mut registry,
-                        &mut animation,
-                    );
-                    registry.finish(&mut commands);
-                },
-            );
-        app.update();
-        assert!(
-            app.world()
-                .resource::<WorldVisualRegistry>()
-                .entities
-                .keys()
-                .any(|key| key.starts_with("map.loading-grid.")),
-            "unloaded map should spawn ground loading grid placeholders"
-        );
-
-        // 2. Loaded grid with an unloaded tile image spawns map.tile-placeholder.0.0.
-        let mut tiled = MapGrid::default();
-        tiled.world_w = 512.0;
-        tiled.world_h = 512.0;
-        tiled.tile_cols = 1;
-        tiled.tile_rows = 1;
-        tiled.tile_base = "xlqy://static/maps/test".into();
-        tiled.tile_names = vec!["0_0".into()];
-        tiled.tile_indices = vec![1];
-        app.insert_resource(tiled);
-        app.update();
-        assert!(
-            app.world()
-                .resource::<WorldVisualRegistry>()
-                .entities
-                .contains_key("map.tile-placeholder.0.0"),
-            "unloaded tile should display a ground tile placeholder"
-        );
-
-        // 3. Once the tile handle is Loaded, the placeholder is removed.
-        let loaded_handle = app
-            .world_mut()
-            .resource::<AssetServer>()
-            .add(Image::default());
-        let mut registry = app.world_mut().resource_mut::<WorldVisualRegistry>();
-        registry.prepared_images.replace_with(
-            ["xlqy://static/maps/test/0_0.png".to_owned()],
-            1,
-            |_| false,
-            |_| loaded_handle.clone(),
-        );
-        app.update();
-        assert!(
-            !app.world()
-                .resource::<WorldVisualRegistry>()
-                .entities
-                .contains_key("map.tile-placeholder.0.0"),
-            "loaded tile must despawn its placeholder"
-        );
-    }
-}
+mod tests;

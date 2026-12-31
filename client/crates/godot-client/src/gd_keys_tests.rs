@@ -132,7 +132,7 @@ fn every_key_of_the_workshop_pages_is_in_their_own_sections() {
     project(&mut cache, busy_workshop());
     let full = cache.full_map();
     let mut written = BTreeSet::new();
-    for section in ["craft", "workshop", "recycle", "equip", "bag"] {
+    for section in ["craft", "workshop", "recycle", "equip", "bag", "v3Page"] {
         written.insert(section.to_owned());
         keys_of(&full[section], &mut written);
     }
@@ -162,7 +162,7 @@ fn project(cache: &mut SectionCache, mut world: ui::WorldSnapshot) {
         0,
         1,
         1,
-        (0, 0, 0, false, 0, false),
+        (0, 0, 0, false, 0, false, 0),
         "craft",
         crate::ConnStatus::Live,
         &xlqy_app::SessionState::default(),
@@ -174,7 +174,7 @@ fn project(cache: &mut SectionCache, mut world: ui::WorldSnapshot) {
         &Default::default(),
         &Default::default(),
         0.0,
-        &crate::guide::Guide::default(),
+        &crate::mobile_commands_impl::MobileRuntimeState::default(),
         LazyBuild::All,
     );
 }

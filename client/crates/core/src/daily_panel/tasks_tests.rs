@@ -45,7 +45,7 @@ fn daily() -> DailyTasks {
             material: "铁矿石".into(),
             skill: "挖矿".into(),
             count: 10,
-            reward: "仙币×5000".into(),
+            reward: "钱×5000".into(),
             ..MaterialPurchase::default()
         }],
         kill_choices: vec!["强化宝石×1".into(), "兽魂石×1".into(), "洗练石×1".into()],
@@ -297,4 +297,22 @@ fn going_there_walks_to_the_nearest_source_or_names_the_map() {
     assert_eq!(options[2].go, Some(near));
     assert_eq!(sent, []);
     assert_eq!(view(&model, &world).notice, "先到仙霞岭，再点一次前往。");
+}
+
+#[test]
+fn the_notice_says_how_far_a_trade_is_until_there_is_an_answer() {
+    // Arrange
+    let model = |finished_days, answer: &str| {
+        let mut model = model_with(Some(DailyTasks { finished_days, trade_days: 7, ..daily() }));
+        model.assistant.tasks.afk.as_mut().unwrap().message = answer.into();
+        model
+    };
+
+    // Act
+    let notices = [(2, ""), (2, "已选"), (7, "")]
+        .map(|(days, answer)| view(&model(days, answer), &WorldSnapshot::default()).notice);
+
+    // Assert
+    assert!(notices[0].contains("满7天就能交易和摆摊") && notices[0].contains("现在2天"));
+    assert_eq!(notices[1..], ["已选", ""]);
 }

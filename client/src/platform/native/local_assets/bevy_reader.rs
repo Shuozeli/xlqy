@@ -76,6 +76,13 @@ impl AssetReader for PackageAssetReader {
         let uri = Self::uri(path)?;
         let bytes = PackageRequest::parse(&uri)
             .and_then(|request| request.render_image(self.0.as_ref()))
+            .and_then(|bytes| match bytes.starts_with(b"RIFF") {
+                // An enlarged picture; as in the browser Bevy gets its pixels.
+                true => DecodedSheet::decode(&bytes)
+                    .map(DecodedSheet::into_raw_frame)
+                    .map_err(RequestError::Invalid),
+                false => Ok(bytes),
+            })
             .map_err(|error| Self::map_error(path, error))?;
         Ok(VecReader::new(bytes))
     }

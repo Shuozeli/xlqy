@@ -10,7 +10,6 @@
 use xlqy3_shared::models::{EntityState, ItemSlot, PlayerState};
 
 pub const ITEM_TASK: u8 = 14;
-pub const IMMORTALITY_TOKEN: &str = "免死金牌";
 pub const SUBSTITUTE_TOKEN: &str = "替身符";
 pub const REVIVAL_PILL: &str = "还魂丹";
 
@@ -50,15 +49,6 @@ pub struct ReviveSuccess {
     pub consumed_pill: bool,
 }
 
-fn find_bag_item(player: &PlayerState, name: &str) -> bool {
-    player
-        .inventory
-        .bag
-        .iter()
-        .flatten()
-        .any(|slot| slot.name == name && slot.quantity > 0)
-}
-
 pub fn consume_bag_item(player: &mut PlayerState, name: &str, quantity: u16) -> bool {
     player.inventory.normalize_source_item_order();
     let Some(index) = player
@@ -87,7 +77,7 @@ pub fn consume_bag_item(player: &mut PlayerState, name: &str, quantity: u16) -> 
     true
 }
 
-/// `SubAllItemWear`: equipment and carried items only, identified and durable.
+/// `SubAllItemWear`: equipment and carried items only, as long as they are durable.
 pub fn subtract_all_item_wear(player: &mut PlayerState, percent: i32) -> usize {
     let percent = percent.max(0);
     let mut changed = 0;
@@ -98,7 +88,7 @@ pub fn subtract_all_item_wear(player: &mut PlayerState, percent: i32) -> usize {
         .chain(player.inventory.bag.iter_mut())
         .flatten()
     {
-        if slot.wear <= 0 || !slot.identified {
+        if slot.wear <= 0 {
             continue;
         }
         let loss = slot.wear_max.saturating_mul(percent) / 100;
@@ -123,12 +113,14 @@ pub fn enter_death_state(player: &mut PlayerState) {
 
 /// Complete the NPC-kill branch after damage reached zero life.
 ///
-/// The source token is checked after HP reaches zero and is not consumed. In
-/// that quirk state the player is not `NPC_DIE` and therefore receives neither
-/// the twenty-percent wear penalty nor the death script. The source also left
-/// life at 0; the token now leaves the revival floor instead.
-pub fn finish_npc_death(player: &mut PlayerState, token_allowed: bool) -> bool {
-    if token_allowed && find_bag_item(player, IMMORTALITY_TOKEN) {
+/// XLQY 3.0 retires legacy bag-held `免死金牌` and replaces it with the
+/// timed buff granted by consuming `免死丹` (`player.death_immunity_expires_at_ms`).
+/// While active on a map where `allow_death_immunity` is true (never in Central
+/// China), lethal monster damage is absorbed with no durability loss and the
+/// character keeps at least `revive_life_floor`.
+pub fn finish_npc_death_at(player: &mut PlayerState, token_allowed: bool, now_ms: u64) -> bool {
+    let map_allows_immunity = crate::v3_rules::can_use_death_immunity_on_map(&player.map);
+    if token_allowed && map_allows_immunity && has_active_death_immunity_buff(player, now_ms) {
         player.dead = false;
         let life_max = player.life_max;
         ensure_revive_life(player, life_max);
@@ -137,6 +129,54 @@ pub fn finish_npc_death(player: &mut PlayerState, token_allowed: bool) -> bool {
     subtract_all_item_wear(player, 20);
     enter_death_state(player);
     true
+}
+
+/// A monster's hit took the last life: whether the player died and, if
+/// something saved them, what to tell them.
+pub fn finish_monster_hit(player: &mut PlayerState) -> (bool, Option<String>) {
+    let now_ms = crate::player_log::now_unix_ms();
+    if guarded_by_pet(player, now_ms) {
+        let note = xlqy3_shared::tr!("寒月庇护生效，已抵御本次致命伤害！");
+        return (false, Some(note.to_string()));
+    }
+    if finish_npc_death_at(player, true, now_ms) {
+        return (true, None);
+    }
+    let left = crate::v3_rules::remaining_death_immunity_ms(player, now_ms);
+    let left = crate::v3_rules::format_remaining_duration_zh(left);
+    let note = xlqy3_shared::tr!("免死丹护体生效，已抵御本次致命伤害！（剩余 {}）", left);
+    (false, Some(note))
+}
+
+/// 寒月庇护 of a mythic pet: a monster's lethal hit leaves the owner alive,
+/// with a share of the life back and nothing to fear for a few seconds. It
+/// also works where 免死丹 does not, and rests while 免死丹 does its work.
+pub fn guarded_by_pet(player: &mut PlayerState, now_ms: u64) -> bool {
+    let guard = player.perks.guard;
+    let token_works = crate::v3_rules::can_use_death_immunity_on_map(&player.map)
+        && has_active_death_immunity_buff(player, now_ms);
+    if guard.heal_pct <= 0.0 || now_ms < player.perk_state.guard_ready_at_ms || token_works {
+        return false;
+    }
+    player.dead = false;
+    player.life = ((f64::from(player.life_max) * guard.heal_pct / 100.0) as i32).max(1);
+    let immunity = &mut player.effects.timers[crate::effects::TIMER_IMMUNITY];
+    *immunity = (*immunity).max(guard.invulnerable_secs as i32);
+    player.perk_state.guard_ready_at_ms = now_ms.saturating_add(guard.rest_secs * 1_000);
+    true
+}
+
+/// The guard starts a session at rest, so that a new login does not bring it
+/// back early.
+pub fn rest_pet_guard(player: &mut PlayerState) {
+    let passives = &crate::v3_config::current().pets_gacha.mythic_passives;
+    let rest = passives.values().map(|passive| passive.cheat_death_cd_secs);
+    let rest_ms = rest.max().unwrap_or(0).saturating_mul(1_000);
+    player.perk_state.guard_ready_at_ms = crate::player_log::now_unix_ms().saturating_add(rest_ms);
+}
+
+pub fn has_active_death_immunity_buff(player: &PlayerState, now_ms: u64) -> bool {
+    player.death_immunity_expires_at_ms > now_ms
 }
 
 fn penalty_values(player: &PlayerState) -> (i64, i32, u64, i32, usize) {
@@ -268,11 +308,13 @@ pub fn drop_source_items(
 }
 
 /// Exact `SpcDiePunish` numeric table. PK eligibility is decided by the caller
-/// (COMBAT-006); this function owns only the punishment mutation.
+/// (COMBAT-006); this function owns only the punishment mutation. A character
+/// that may not trade yet drops nothing: anybody could pick it up.
 pub fn apply_pvp_death_penalty(
     player: &mut PlayerState,
     allow_pk: bool,
     pk_mode: u8,
+    drops_items: bool,
     container_roll: impl FnMut() -> u8,
 ) -> DeathPenalty {
     if !allow_pk || pk_mode > 2 {
@@ -289,6 +331,7 @@ pub fn apply_pvp_death_penalty(
     player.numen = player.numen.saturating_sub(numen);
     player.gold = player.gold.saturating_sub(gold);
     let worn_items = subtract_all_item_wear(player, wear);
+    let drops = if drops_items { drops } else { 0 };
     let dropped = drop_source_items(player, drops, container_roll);
     DeathPenalty {
         protected: false,
@@ -443,7 +486,6 @@ mod tests {
             kind,
             wear,
             wear_max,
-            identified: true,
             ..ItemSlot::default()
         }
     }
@@ -455,7 +497,7 @@ mod tests {
         player.dander = 77;
         player.on_sale = true;
         player.inventory.equip[0] = Some(item("甲", 1, 80, 100));
-        assert!(finish_npc_death(&mut player, true));
+        assert!(finish_npc_death_at(&mut player, true, 0));
         assert!(player.dead);
         assert!(!player.on_sale);
         assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 60);
@@ -463,22 +505,94 @@ mod tests {
     }
 
     #[test]
-    fn immortality_token_keeps_the_player_alive_with_usable_life() {
+    fn a_pet_guards_once_and_then_rests() {
+        // Arrange: 冬之仙子, in 华中, where 免死丹 does nothing.
+        let now_ms = 1_700_000_000_000_u64;
+        let mut player = PlayerState {
+            map: "桐柏山".into(),
+            life: 0,
+            life_max: 1_000,
+            ..PlayerState::default()
+        };
+        player.perks.guard = xlqy3_shared::v3::perks::DeathGuard {
+            heal_pct: 35.0,
+            invulnerable_secs: 3,
+            rest_secs: 180,
+        };
+
+        // Act
+        let first = guarded_by_pet(&mut player, now_ms);
+        let after = (
+            player.life,
+            player.effects.timers[crate::effects::TIMER_IMMUNITY],
+        );
+        let resting = guarded_by_pet(&mut player, now_ms + 179_999);
+        let rested = guarded_by_pet(&mut player, now_ms + 180_000);
+
+        // Assert
+        assert_eq!((first, resting, rested), (true, false, true));
+        assert_eq!(after, (350, 3));
+    }
+
+    #[test]
+    fn a_new_login_does_not_bring_the_guard_back() {
+        // Arrange
         let mut player = PlayerState::default();
+        player.perks.guard.heal_pct = 35.0;
+
+        // Act
+        rest_pet_guard(&mut player);
+
+        // Assert
+        let now_ms = crate::player_log::now_unix_ms();
+        assert!(!guarded_by_pet(&mut player, now_ms));
+        assert!(guarded_by_pet(&mut player, now_ms + 200_000));
+    }
+
+    #[test]
+    fn death_immunity_pill_buff_protects_on_allowed_maps_and_retires_legacy_medallion() {
+        let now_ms = 1_700_000_000_000_u64;
+
+        // 1. Active 免死丹 buff on East China protects player & preserves wear.
+        let mut player = PlayerState::default();
+        player.map = "仙霞岭".into();
         player.life = 0;
+        player.death_immunity_expires_at_ms = now_ms + 86_400_000;
         player.inventory.equip[0] = Some(item("甲", 1, 80, 100));
-        player.inventory.bag[0] = Some(ItemSlot {
-            name: IMMORTALITY_TOKEN.into(),
-            quantity: 1,
-            ..ItemSlot::default()
-        });
-        assert!(!finish_npc_death(&mut player, true));
+        assert!(!finish_npc_death_at(&mut player, true, now_ms));
         assert!(!player.dead);
-        // User decision 2026-11-23: the token keeps the character alive, so it
-        // must also leave a usable life value (the source left 0).
         assert_eq!(player.life, revive_life_floor(player.life_max));
         assert!(player.life > 0);
         assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 80);
+        // Buff stays active for the configured duration rather than disappearing after 1 hit.
+        assert_eq!(player.death_immunity_expires_at_ms, now_ms + 86_400_000);
+
+        // 2. Central China (武当山) disables death immunity even with active 免死丹 buff.
+        player.map = "武当山".into();
+        player.life = 0;
+        assert!(finish_npc_death_at(&mut player, true, now_ms));
+        assert!(player.dead);
+        assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 60);
+
+        // 3. Expired buff does not protect on East China.
+        let mut expired = PlayerState::default();
+        expired.map = "仙霞岭".into();
+        expired.life = 0;
+        expired.death_immunity_expires_at_ms = now_ms;
+        assert!(finish_npc_death_at(&mut expired, true, now_ms));
+        assert!(expired.dead);
+
+        // 4. Legacy bag-held 免死金牌 no longer grants death immunity anywhere.
+        let mut legacy = PlayerState::default();
+        legacy.map = "仙霞岭".into();
+        legacy.life = 0;
+        legacy.inventory.bag[0] = Some(ItemSlot {
+            name: "免死金牌".into(),
+            quantity: 1,
+            ..ItemSlot::default()
+        });
+        assert!(finish_npc_death_at(&mut legacy, true, now_ms));
+        assert!(legacy.dead);
     }
 
     #[test]
@@ -494,7 +608,7 @@ mod tests {
         player.inventory.bag[0] = Some(item("可掉一", 15, 100, 100));
         player.inventory.bag[1] = Some(item("可掉二", 15, 100, 100));
         let mut rolls = [0, 1, 1, 2, 3, 4, 1, 1].into_iter().cycle();
-        let result = apply_pvp_death_penalty(&mut player, true, 1, || rolls.next().unwrap());
+        let result = apply_pvp_death_penalty(&mut player, true, 1, true, || rolls.next().unwrap());
         assert_eq!(
             (result.exp_lost, result.numen_lost, result.gold_lost),
             (100_000, 3_000, 100_000)
@@ -556,7 +670,7 @@ mod tests {
             quantity: 2,
             ..ItemSlot::default()
         });
-        let result = apply_pvp_death_penalty(&mut player, true, 1, || 0);
+        let result = apply_pvp_death_penalty(&mut player, true, 1, true, || 0);
         assert!(result.protected);
         assert_eq!(player.exp, 50_000);
         assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 1);
@@ -738,7 +852,7 @@ mod tests {
             ..PlayerState::default()
         };
         enter_death_state(&mut player);
-        apply_pvp_death_penalty(&mut player, true, 1, || 0);
+        apply_pvp_death_penalty(&mut player, true, 1, true, || 0);
 
         // Act
         let life_max = player.life_max;

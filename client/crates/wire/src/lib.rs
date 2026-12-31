@@ -65,8 +65,12 @@ pub mod npc_task_marks;
 pub use npc_task_marks::{decode_npc_task_marks_frame, is_npc_task_marks_kind};
 pub mod player_log;
 pub use player_log::{decode_player_log_frame, encode_player_log_request, is_player_log_kind};
+pub mod feedback;
+pub use feedback::{decode_feedback_frame, encode_feedback, is_feedback_kind};
 pub mod mailbox;
 pub use mailbox::{decode_mailbox_frame, encode_mailbox_request, is_mailbox_kind};
+pub mod v3;
+pub use v3::{decode_v3_frame, encode_v3_action, is_v3_kind};
 pub mod stage_clear;
 pub use stage_clear::{decode_stage_clear_frame, is_stage_clear_kind};
 pub mod welfare;
@@ -82,7 +86,7 @@ pub use decode::{
     apply_s2c_to_world, decode_catalogue_frame, decode_s2c, decode_s2c_frame,
     decode_world_snapshot, encode_alloc_stat, encode_assign_quick_skill,
     encode_assistant_combat_config, encode_assistant_config, encode_assistant_exchange,
-    encode_assistant_start, encode_assistant_stop, encode_attack, encode_client_command, encode_forced_attack,
+    encode_assistant_snapshot_request, encode_assistant_start, encode_assistant_stop, encode_attack, encode_client_command, encode_forced_attack,
     encode_debug_actor_bars, encode_debug_engage_existing_actor,
     encode_debug_skill_fixture, encode_debug_skill_state_fixture, encode_dialogue_response,
     encode_equip, encode_friend_add, encode_friend_remove, encode_login, encode_map_request,

@@ -40,6 +40,11 @@ pub(crate) fn project(player: &PlayerState) -> ControlTimers {
         hide_seconds,
         find_hide_seconds: timers[TIMER_FIND_HIDE].max(0),
         immunity_seconds: timers[TIMER_IMMUNITY].max(0),
+        speed_change: match timers[TIMER_SPEED_TIME] {
+            ..=0 => 0,
+            _ if crate::effects::slowed(player) => -1,
+            _ => 1,
+        },
     }
 }
 

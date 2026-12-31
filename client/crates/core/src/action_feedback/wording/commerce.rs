@@ -16,7 +16,7 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         // GameClient SaleItem.cpp:205-208, placing an item on a stall.
         "sale-bound-item" => crate::tr!("此物品不可交易"),
         // GameServer GameMain.cpp:11134, buying from a stall.
-        "vending-insufficient-gold" => crate::tr!("您的仙币不足"),
+        "vending-insufficient-gold" => crate::tr!("您的钱不足"),
         // GameServer GameMain.cpp:18648 / 18662, cash shop.
         "cash-item-not-for-sale" => crate::tr!("物品没有出售"),
         "insufficient-item-gold" => crate::tr!("元宝数量不足"),
@@ -33,7 +33,7 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         "red-name" => crate::tr!("红名角色不能摆摊"),
         "vending-mounted" => crate::tr!("在坐骑上不能摆摊"),
         // GameServer GameMain.cpp:10962 / 12216.
-        "insufficient-stall-fee" => crate::tr!("你的仙币不足，无法进行摆摊"),
+        "insufficient-stall-fee" => crate::tr!("你的钱不足，无法摆摊"),
         // GameServer GameMain.cpp buying from a stall (11042-11122).
         "buyer-level-too-low" => crate::tr!("自己不到20级无法摆摊交易"),
         "seller-level-too-low" => crate::tr!("对方不到20级无法摆摊交易"),
@@ -52,6 +52,8 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         "trade-not-locked" => crate::tr!("双方锁定之后才能交易"),
         // GameServer GameMain.cpp trade checks (3988-4087).
         "trade-player-busy" => crate::tr!("对方正在交易中"),
+        "trade-locked" => crate::tr!("做完规定天数的每日任务后才能交易"),
+        "partner-trade-locked" => crate::tr!("对方是新角色，还不能交易"),
         "trade-honor-too-high" => crate::tr!("你的PK值超过20无法交易"),
         "partner-honor-too-high" => crate::tr!("对方PK值超过20无法交易"),
         "item-lock-active" => crate::tr!("自己的装备已经加锁"),

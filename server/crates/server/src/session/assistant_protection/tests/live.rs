@@ -102,7 +102,7 @@ async fn refused_automount_keeps_real_on_foot_movement_and_reports_normal_cooldo
     assert!(!f.player.is_mounted());
     assert!(messages
         .iter()
-        .any(|m| matches!(m, S2cMsg::Chat { text, .. } if text == "上下坐骑过于频繁")));
+        .any(|m| matches!(m, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "上下坐骑过于频繁")));
     assert!(messages
         .iter()
         .any(|m| matches!(m, S2cMsg::ActorMotionPlan { plan } if !plan.mounted)));
@@ -126,7 +126,7 @@ async fn sitting_dismount_fallback_does_not_immediately_remount_or_sit_in_same_c
     assert_eq!(fallback_pose, EntityState::Run);
     assert!(!messages
         .iter()
-        .any(|m| matches!(m, S2cMsg::Chat { text, .. } if text == "上下坐骑过于频繁")));
+        .any(|m| matches!(m, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "上下坐骑过于频繁")));
     assert_eq!(f.player.entity_state, EntityState::Sit);
     assert!(!f.player.is_mounted());
 }
@@ -301,6 +301,7 @@ async fn confirmed_stand_and_sit_retire_old_navigation_before_later_movement_tic
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
+                next_route: None,
             },
         );
         w.assistant_runtimes

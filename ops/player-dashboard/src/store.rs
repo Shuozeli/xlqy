@@ -1,25 +1,27 @@
 //! Local history: events, journal cursors, characters, 日志 entries, status.
 //!
-//! The game server's journal rotates, and the save only knows each
+//! The game server's journal rotates, and the game keeps only each
 //! character's latest state and its newest 1,000 日志 entries, so the
 //! dashboard keeps its own SQLite file on the operator's host and never
 //! forgets.
 //!
 //! * `events`: session lines of the journal, unique per (source, time, kind,
 //!   character, account, detail), so re-reading lines is harmless.
-//! * `character_state`: each character's latest save, with the save
-//!   revision and the last 日志 sequence already copied.
+//! * `character_state`: each character's latest save, with its revision.
 //! * `log_entries`: every 日志 entry ever seen, unique per (account,
-//!   character, seq, at_ms): a character recreated under the same name
-//!   restarts its sequence but not its clock.
+//!   character, seq, at_ms): a log that begins again restarts its sequence
+//!   but not its clock.
+//! * `log_positions`: the last 日志 entry copied under each character name.
 //! * `state_points`: the saves where level, experience, gold or position
 //!   changed, for the per-player charts.
 //! * `presence`: the server's operator lines of where online characters are
 //!   and which commands they send (pruned after `PRESENCE_DAYS`).
+//! * `feedback_triage`: what the operator decided about each 问题反馈. The
+//!   reports themselves stay on the game host and are never stored here.
 //!
 //! Chat is never stored here: it lives only in memory (`act::ChatBuffer`).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use anyhow::{Context, Result};
@@ -27,6 +29,7 @@ use rusqlite::{params, Connection, OptionalExtension, Row};
 
 use crate::act::Presence;
 use crate::activity::{Event, Kind};
+use crate::feedback::{State, Triage};
 
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS events (
@@ -86,6 +89,11 @@ CREATE TABLE IF NOT EXISTS log_entries (
 );
 CREATE INDEX IF NOT EXISTS log_entries_at ON log_entries (at_ms);
 CREATE INDEX IF NOT EXISTS log_entries_character ON log_entries (character, at_ms);
+CREATE TABLE IF NOT EXISTS log_positions (
+  character TEXT PRIMARY KEY,
+  seq INTEGER NOT NULL,
+  at_ms INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS state_points (
   account TEXT NOT NULL,
   character TEXT NOT NULL,
@@ -116,6 +124,15 @@ CREATE TABLE IF NOT EXISTS presence (
 );
 CREATE INDEX IF NOT EXISTS presence_ts ON presence (ts_ms);
 DROP TABLE IF EXISTS chat;
+CREATE TABLE IF NOT EXISTS feedback_triage (
+  source TEXT NOT NULL,
+  id INTEGER NOT NULL,
+  report_ms INTEGER NOT NULL,
+  state TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  changed_ms INTEGER NOT NULL,
+  PRIMARY KEY (source, id)
+);
 CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -141,10 +158,6 @@ pub struct Character {
     pub exp: Option<i64>,
     pub vending: bool,
     pub guild: String,
-    /// The save's 日志 schema version (`None` in saves without a 日志).
-    pub log_version: Option<i64>,
-    /// The save's newest 日志 sequence.
-    pub log_seq: i64,
 }
 
 type Point<'a> = (Option<i64>, Option<i64>, Option<i64>, &'a str, Option<i64>, Option<i64>);
@@ -192,31 +205,38 @@ pub struct Known {
     pub account: String,
     pub name: String,
     pub revision: i64,
-    pub log_seq: i64,
+}
+
+/// The last 日志 entry copied of a character (0 and 0: none yet). The game's
+/// log knows only names; `account` is whose the name is now.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LogPosition {
+    pub account: String,
+    pub character: String,
+    pub seq: i64,
+    pub at_ms: i64,
 }
 
 /// One read of the save: the characters that changed since the known
-/// revisions, their new 日志 entries, and the account count.
+/// revisions, and the account count.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Poll {
     /// Every character of the save is listed, not only changed ones, so the
     /// ones missing from it are gone.
     pub full: bool,
     pub characters: Vec<Character>,
-    pub entries: Vec<LogEntry>,
     pub accounts_total: Option<i64>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Applied {
     pub characters: usize,
-    pub entries: usize,
     pub removed: usize,
 }
 
 impl Applied {
     pub fn changed(&self) -> bool {
-        self.characters + self.entries + self.removed > 0
+        self.characters + self.removed > 0
     }
 }
 
@@ -225,7 +245,7 @@ pub struct Store {
 }
 
 const CHARACTER_COLUMNS: &str = "account, name, deleted, revision, level, profession, asc_class, online_secs, \
-saved_at_ms, map, x, y, gold, exp, vending, guild, log_version, log_seq";
+saved_at_ms, map, x, y, gold, exp, vending, guild";
 const ENTRY_COLUMNS: &str = "account, character, seq, at_ms, category, kind, subject, subject_id, counterpart, \
 place, quantity, amount, gold_delta, before_value, after_value";
 
@@ -247,8 +267,6 @@ fn character_row(r: &Row) -> rusqlite::Result<Character> {
         exp: r.get(13)?,
         vending: r.get(14)?,
         guild: r.get(15)?,
-        log_version: r.get(16)?,
-        log_seq: r.get(17)?,
     })
 }
 
@@ -335,9 +353,9 @@ impl Store {
         Ok(())
     }
 
-    /// Stores one save poll: changed characters, their new 日志 entries and a
-    /// state point wherever level, experience, gold or position changed. A
-    /// full poll also forgets characters the save no longer has.
+    /// Stores one save poll: changed characters and a state point wherever
+    /// level, experience, gold or position changed. A full poll also forgets
+    /// characters the save no longer has.
     pub fn apply_poll(&mut self, poll: &Poll) -> Result<Applied> {
         let tx = self.db.transaction()?;
         let mut applied = Applied::default();
@@ -346,7 +364,7 @@ impl Store {
                 tx.prepare(&format!("SELECT {CHARACTER_COLUMNS} FROM character_state WHERE account = ? AND name = ?"))?;
             let mut upsert = tx.prepare(&format!(
                 "INSERT OR REPLACE INTO character_state ({CHARACTER_COLUMNS}) \
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
             ))?;
             let mut point = tx.prepare(
                 "INSERT OR IGNORE INTO state_points (account, character, at_ms, level, exp, gold, map, x, y) \
@@ -377,33 +395,9 @@ impl Store {
                     c.gold,
                     c.exp,
                     c.vending,
-                    c.guild,
-                    c.log_version,
-                    c.log_seq
+                    c.guild
                 ])?;
                 applied.characters += 1;
-            }
-            let mut insert = tx.prepare(&format!(
-                "INSERT OR IGNORE INTO log_entries ({ENTRY_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-            ))?;
-            for e in &poll.entries {
-                applied.entries += insert.execute(params![
-                    e.account,
-                    e.character,
-                    e.seq,
-                    e.at_ms,
-                    e.category,
-                    e.kind,
-                    e.subject,
-                    e.subject_id,
-                    e.counterpart,
-                    e.place,
-                    e.quantity,
-                    e.amount,
-                    e.gold_delta,
-                    e.before,
-                    e.after
-                ])?;
             }
         }
         if poll.full {
@@ -439,11 +433,72 @@ impl Store {
     /// What the save poll needs to ask only for what changed.
     pub fn known(&self) -> Result<Vec<Known>> {
         let mut query =
-            self.db.prepare("SELECT account, name, revision, log_seq FROM character_state ORDER BY account, name")?;
+            self.db.prepare("SELECT account, name, revision FROM character_state ORDER BY account, name")?;
         let rows = query.query_map([], |r| {
-            Ok(Known { account: r.get(0)?, name: r.get(1)?, revision: r.get(2)?, log_seq: r.get(3)? })
+            Ok(Known { account: r.get(0)?, name: r.get(1)?, revision: r.get(2)? })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// Where the 日志 of each character seen at or after `since_ms` was left:
+    /// saved, or in a line of the server's journal. A name belongs to its
+    /// living character, or to the one saved last.
+    pub fn log_positions(&self, since_ms: i64) -> Result<Vec<LogPosition>> {
+        let mut query = self.db.prepare(
+            "WITH seen(name) AS (SELECT name FROM character_state WHERE ?1 = ?2 OR saved_at_ms >= ?1 \
+             UNION SELECT character FROM events WHERE ts_ms >= ?1 \
+             UNION SELECT character FROM presence WHERE ts_ms >= ?1) \
+             SELECT c.account, c.name, ifnull(p.seq, 0), ifnull(p.at_ms, 0) FROM character_state c \
+             LEFT JOIN log_positions p ON p.character = c.name WHERE c.name IN (SELECT name FROM seen) \
+             ORDER BY c.name, c.deleted, c.saved_at_ms DESC, c.account",
+        )?;
+        let rows = query.query_map([since_ms, i64::MIN], |r| {
+            Ok(LogPosition { account: r.get(0)?, character: r.get(1)?, seq: r.get(2)?, at_ms: r.get(3)? })
+        })?;
+        let mut positions = rows.collect::<Result<Vec<_>, _>>()?;
+        positions.dedup_by(|later, first| later.character == first.character);
+        Ok(positions)
+    }
+
+    /// Stores 日志 entries, each character's oldest first, and where each
+    /// character's log was left; returns how many were new.
+    pub fn add_log(&mut self, entries: &[LogEntry]) -> Result<usize> {
+        let tx = self.db.transaction()?;
+        let mut added = 0;
+        {
+            let mut insert = tx.prepare(&format!(
+                "INSERT OR IGNORE INTO log_entries ({ENTRY_COLUMNS}) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            ))?;
+            for e in entries {
+                added += insert.execute(params![
+                    e.account,
+                    e.character,
+                    e.seq,
+                    e.at_ms,
+                    e.category,
+                    e.kind,
+                    e.subject,
+                    e.subject_id,
+                    e.counterpart,
+                    e.place,
+                    e.quantity,
+                    e.amount,
+                    e.gold_delta,
+                    e.before,
+                    e.after
+                ])?;
+            }
+            let mut position = tx.prepare(
+                "INSERT INTO log_positions (character, seq, at_ms) VALUES (?, ?, ?) \
+                 ON CONFLICT (character) DO UPDATE SET seq = excluded.seq, at_ms = excluded.at_ms",
+            )?;
+            let last: HashMap<&str, &LogEntry> = entries.iter().map(|e| (e.character.as_str(), e)).collect();
+            for (character, e) in last {
+                position.execute(params![character, e.seq, e.at_ms])?;
+            }
+        }
+        tx.commit()?;
+        Ok(added)
     }
 
     pub fn characters(&self) -> Result<Vec<Character>> {
@@ -482,21 +537,21 @@ impl Store {
         Ok(rows.collect::<Result<_, _>>()?)
     }
 
-    /// One character's entries, newest first: older than `before_seq` (0 =
+    /// One character's entries, newest first: older than `before_ms` (0 =
     /// from the newest), of `category` when given.
     pub fn character_entries(
         &self,
         account: &str,
         name: &str,
-        before_seq: i64,
+        before_ms: i64,
         category: Option<&str>,
         limit: usize,
     ) -> Result<Vec<LogEntry>> {
         let mut query = self.db.prepare(&format!(
             "SELECT {ENTRY_COLUMNS} FROM log_entries WHERE account = ?1 AND character = ?2 \
-             AND (?3 = 0 OR seq < ?3) AND (?4 IS NULL OR category = ?4) ORDER BY seq DESC, at_ms DESC LIMIT ?5"
+             AND (?3 = 0 OR at_ms < ?3) AND (?4 IS NULL OR category = ?4) ORDER BY at_ms DESC, seq DESC LIMIT ?5"
         ))?;
-        let rows = query.query_map(params![account, name, before_seq, category, limit as i64], entry_row)?;
+        let rows = query.query_map(params![account, name, before_ms, category, limit as i64], entry_row)?;
         Ok(rows.collect::<Result<_, _>>()?)
     }
 
@@ -606,6 +661,27 @@ impl Store {
             })
         })?;
         Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    /// The operator's decisions about the feedback of `source`, by its id.
+    pub fn triage(&self, source: &str) -> Result<HashMap<i64, Triage>> {
+        let mut query =
+            self.db.prepare("SELECT id, report_ms, state, note, changed_ms FROM feedback_triage WHERE source = ?")?;
+        let rows = query.query_map([source], |r| {
+            // An unknown state was written by a newer version: it shows as new.
+            let state = State::parse(&r.get::<_, String>(2)?).unwrap_or_default();
+            Ok((r.get(0)?, Triage { report_ms: r.get(1)?, state, note: r.get(3)?, changed_ms: r.get(4)? }))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
+    pub fn set_triage(&self, source: &str, id: i64, t: &Triage) -> Result<()> {
+        self.db.execute(
+            "INSERT OR REPLACE INTO feedback_triage (source, id, report_ms, state, note, changed_ms) \
+             VALUES (?, ?, ?, ?, ?, ?)",
+            params![source, id, t.report_ms, t.state.as_str(), t.note, t.changed_ms],
+        )?;
+        Ok(())
     }
 
     pub fn meta(&self, key: &str) -> Result<Option<String>> {

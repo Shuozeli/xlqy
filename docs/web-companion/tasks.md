@@ -79,7 +79,7 @@ separate idle mechanics) is **superseded** and removed.
 - [x] Portal walk cosmetic: a rejected checkpoint while walking into a portal is held for
       `PORTAL_ENTRY_GRACE_MS` (3 s, status 「正在进入 X …」); the map change drops it, otherwise it is
       shown as 「前往 X 被打断」.
-- [ ] Named areas (no typed area table yet); quest log + task NPC links (`task_npc_links`). 1.5 d
+- [ ] Named areas (no typed area table yet); quest log + task NPC links (`wayfinding`). 1.5 d
 - [ ] Graphical Walker state itself (retarget-in-run, server motion, jump) still in `client/src`. 2 d
 
 ## Phase 4 — 挂机 (partly done 2026-11-17)

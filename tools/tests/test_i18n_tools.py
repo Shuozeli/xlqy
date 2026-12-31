@@ -66,6 +66,18 @@ def test_stable_id_keys_keep_the_source_separately():
     assert domain.units["item:金创药"]["source"] == "止血疗伤"
 
 
+def test_a_script_text_with_line_breaks_is_the_text_the_page_looks_up(tmp_path):
+    # Arrange
+    (tmp_path / "ui").mkdir()
+    (tmp_path / "ui/main.js").write_text(r'say(TF("移动到\n${to}\n\"取消\"", [to]));', encoding="utf-8")
+
+    # Act
+    found = [literal.text for literal in code_scan.scan_script(tmp_path, ["ui"], (".js",))]
+
+    # Assert
+    assert found == ['移动到\n${to}\n"取消"']
+
+
 def test_rust_scan_skips_comments_tests_and_reports_wrapping():
     # Arrange
     source = '''

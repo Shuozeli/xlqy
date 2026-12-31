@@ -30,18 +30,27 @@ fn render(
     scale: UiScale,
     input: Vec<egui::Event>,
 ) -> (UiRenderTree, Vec<crate::ui::UiEvent>) {
-    let (world, model) = (world(), model(scale));
+    render_world(renderer, &world(), scale, input)
+}
+
+fn render_world(
+    renderer: &mut EguiSoftwareRenderer,
+    world: &crate::ui::WorldSnapshot,
+    scale: UiScale,
+    input: Vec<egui::Event>,
+) -> (UiRenderTree, Vec<crate::ui::UiEvent>) {
+    let model = model(scale);
     let walker = crate::Walker::from(xlqy_movement::Walker {
         have_pos: true,
         last_map: world.char.map.clone(),
         ..Default::default()
     });
-    let location = super::location::project(&world, &walker, 0);
+    let location = super::location::project(world, &walker, 0);
     let (_, trace, events) = renderer.render_frame(input, None, |ctx, plane, events, trace| {
         super::draw(
             ctx,
             plane.with_ui_scale(scale.factor()),
-            &world,
+            world,
             &model,
             &Default::default(),
             0.0,
@@ -216,5 +225,37 @@ fn the_carried_item_cursor_scales_about_the_pointer_at_eighty_and_one_hundred_tw
         let layout = trace.source_layout();
         let node = layout.nodes.iter().find(|n| n.id == "cursor.carried-item").unwrap();
         assert_eq!(node.rect, Some(LogicalRect::from_f32(283.0, 183.0, 34.0, 34.0)));
+    }
+}
+
+#[test]
+fn the_two_logs_touch_no_other_part_of_the_hud_at_any_scale() {
+    // Arrange: a party, or the daily tasks that take its place.
+    let mut team = world();
+    let member = |name: &str| xlqy_core::TeamMember { name: name.into(), hp: [100, 400], ..Default::default() };
+    team.team.members = (0..8).map(|index| member(&format!("队员{index}"))).collect();
+    for world in [world(), team] {
+        for scale in UiScale::ALL {
+            // Act
+            let (trace, _) = render_world(&mut EguiSoftwareRenderer::new(), &world, scale, Vec::new());
+
+            // Assert: from the banner above the chat down to the bottom bar.
+            let arrow = rect(&trace, "hud.chat-log.scroll.up");
+            let unit = arrow.2 / 11.0;
+            let (right, top) = (arrow.0 + 491.0 * unit, arrow.1 - 12.0 * unit);
+            let bottom = rect(&trace, "hud.system-log.scroll.down").1 + arrow.3;
+            let others = ["hud.activity-shortcuts.", "hud.mailbox", "hud.daily-tracker", "hud.team", "hud.status", "hud.top"];
+            let mut seen = 0;
+            for node in &trace.nodes {
+                let Some(area) = node.rect.filter(|_| others.iter().any(|part| node.id.starts_with(part))) else {
+                    continue;
+                };
+                seen += 1;
+                let (x, y) = (area.x as f32 / 100.0, area.y as f32 / 100.0);
+                let below = y + area.height as f32 / 100.0;
+                assert!(x >= right || below <= top || y >= bottom, "{} at {scale:?}", node.id);
+            }
+            assert!(seen > 6, "{seen}");
+        }
     }
 }

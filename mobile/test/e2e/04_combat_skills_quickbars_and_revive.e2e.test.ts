@@ -405,6 +405,13 @@ describe('04 · Combat Target Lock, Skills Upgrade, F1–F8 Dual-Page Arc, Quick
     );
     expect(postLv.hp[0]).toBeGreaterThan(100);
     expect(postLv.basePts).toBeGreaterThan(0);
+    // The tip of the new level goes away with a tap.
+    await harness.tapHud('hud.level_tip');
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['hud.level_tip'] === undefined ? true : null),
+      3_000,
+      'the tip is closed',
+    );
 
     // Switch to Character #3 (浴火重生丙, 1 HP) for TC-04.10: Death -> hud.revive return-city revival!
     await harness.act('logout', 'login');

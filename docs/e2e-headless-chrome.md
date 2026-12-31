@@ -152,9 +152,8 @@ one of them timed out waiting 45 s for its map under the CPU contention.
 
 `tools/e2e/browser_shards.py` runs the whole gate
 (`tools/e2e/browser_jobs.txt`) on several Macs. With
-`--jobs tools/e2e/browser_jobs_extended.txt` it runs the guild, trade, chat,
-daily-task and quest-line suites. On three Mac minis the gate took 27 minutes
-and the extended list 35.
+`--jobs tools/e2e/browser_jobs_extended.txt` it runs the guild, trade, chat
+and quest-line suites; the two-player social and chat-menu suites are in the gate. On three Mac minis the gate takes about 27 minutes.
 
 ```bash
 export XLQY_SHARD_HOSTS="mac-a.example.com mac-b.example.com"
@@ -167,8 +166,16 @@ directory. An idle host takes the longest job left. Every job gets its own
 headless Chrome (the installed Google Chrome, with the GPU; no Docker and no
 window) with an empty profile, on loopback port 9333.
 
+Two runs on one Mac need their own ports: set `XLQY_SHARD_CDP_PORT` (Chrome,
+9333) and `XLQY_SHARD_PAGE_PORT` (the web tree, 9585) for the second one. A
+page port that already serves another folder is refused, with the command that
+frees it.
+
 - **A failed job** runs once more on another host. If it then passes, the
   summary still names it; treat it as a defect of the test or the game.
+- **What was not run** stands at the end of the summary: the jobs of the other
+  list, those that `--only` left out, and browser tests that are in no list. A
+  new browser test belongs in `browser_jobs.txt`, or it is named there.
 - **A host that drops out** gives its job back, and the run goes on.
 - **Hosts need** `uv`, `node`, `pwright`, `serve-lib`, Chrome and Tailscale,
   and SSH login by key. The `*-browser-e2e.mjs` suites also need Playwright's
@@ -191,6 +198,7 @@ for the game's own interval, not for a typical run.
 | Variable | Default | Meaning |
 |---|---|---|
 | `XLQY_CDP_URL` | `http://127.0.0.1:9223` | Endpoint the suites use. When it names another browser, the launcher's `start` and `status` only check that endpoint, and it manages no container. |
+| `XLQY_CDP_URL_SECOND` | none | A second Chrome for the second player of `couple-pwright.py`. A page behind another one draws no frames, so the suite needs it; the lanes give each job only one, and it is not in the job lists. |
 | `XLQY_E2E_CHROME_PORT` | `9223` | Host loopback port. |
 | `XLQY_E2E_CHROME_NAME` | `xlqy-e2e-chrome` | Container name. |
 | `XLQY_E2E_CHROME_WINDOW` | `1280,800` | Window size `W,H`. |

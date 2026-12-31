@@ -4,11 +4,16 @@
 use crate::activity_shortcuts::ActivityShortcut;
 use crate::afk::{AfkStatus, COMMISSION_GATHER};
 use crate::model::{UiModel, WindowId};
+use crate::quest_tracker::{newcomer_tip, tracked_quests, TrackedQuest};
 use crate::welfare::WelfareStatus;
 use crate::world::WorldSnapshot;
 
 use super::schedule::{calendar_entries, CalendarEntry, CalendarStatus};
 use super::ActivityTab;
+
+mod offers;
+use offers::project_special_offers;
+pub use offers::SpecialOfferRow;
 
 /// Live badge counts and progress ring state for the 6 minimap shortcut buttons.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -104,6 +109,8 @@ pub struct DailyTrackerView {
     pub points_cap: u16,
     pub claimable_chests: u8,
     pub unaccepted_commissions: u8,
+    /// The accepted quests, or a newcomer's first one; above `rows`.
+    pub quests: Vec<TrackedQuest>,
     pub rows: Vec<TrackerRow>,
 }
 
@@ -116,6 +123,8 @@ pub struct ActivityHubView {
     pub afk: AfkStatus,
     pub commissions: Vec<CommissionRow>,
     pub activity_quests: Vec<ActivityQuestRow>,
+    pub special_offers: Vec<SpecialOfferRow>,
+    pub special_hall_open: bool,
     pub trial_difficulty: [u8; 2],
     /// Selected 玩法介绍 entry, clamped to the guide list.
     pub guide_entry: usize,
@@ -143,7 +152,7 @@ fn current_calendar(model: &UiModel) -> Vec<CalendarEntry> {
 
 fn is_quest_completed(q: &crate::world::Quest) -> bool {
     (!q.objectives.is_empty() && q.objectives.iter().all(|o| o.complete))
-        || q.status == crate::tr!("已完成")
+        || q.status == "已完成"
         || q.status.eq_ignore_ascii_case("completed")
 }
 
@@ -228,7 +237,10 @@ fn project_activity_quests(world: &WorldSnapshot) -> Vec<ActivityQuestRow> {
         .collect()
 }
 
-/// Project the floating standalone Daily Mini-Tracker (zero normal quests).
+/// How many accepted quests the tracker has room for.
+const QUEST_ROWS: usize = 2;
+
+/// Project the floating tracker: the latest quests, then the daily goals.
 pub fn project_tracker(model: &UiModel, world: &WorldSnapshot) -> DailyTrackerView {
     let b = badges(model, world);
     let afk = model.assistant.tasks.afk.as_ref();
@@ -279,12 +291,16 @@ pub fn project_tracker(model: &UiModel, world: &WorldSnapshot) -> DailyTrackerVi
             completed: q.completed,
         });
     }
+    let mut quests = tracked_quests(world);
+    quests.truncate(QUEST_ROWS);
+    quests.extend(newcomer_tip(world));
     DailyTrackerView {
         expanded: model.activity_hub.tracker_expanded,
         points: b.daily_points,
         points_cap: b.daily_points_cap,
         claimable_chests: b.claimable_daily_chests,
         unaccepted_commissions: b.unaccepted_commissions,
+        quests,
         rows,
     }
 }
@@ -323,13 +339,18 @@ pub fn project_hub(model: &UiModel, world: &WorldSnapshot) -> ActivityHubView {
         })
         .collect();
 
+    let activity_quests = project_activity_quests(world);
+    let special_offers = project_special_offers(&activity_quests);
+
     ActivityHubView {
         active_tab: model.activity_hub.active_tab,
         notice: model.activity_hub.notice.clone(),
         welfare,
         afk,
         commissions,
-        activity_quests: project_activity_quests(world),
+        activity_quests,
+        special_offers,
+        special_hall_open: model.activity_hub.special_hall_open,
         trial_difficulty: model.activity_hub.trial_difficulty,
         guide_entry: usize::from(model.activity_hub.guide_entry)
             .min(super::guide_entries().len().saturating_sub(1)),

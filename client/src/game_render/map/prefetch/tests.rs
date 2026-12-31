@@ -154,8 +154,8 @@ fn package_maps() -> Vec<MapGrid> {
 #[test]
 fn every_map_keeps_the_view_warm_within_the_pool_from_100_to_50_percent() {
     // Arrange: every typed map, cameras every 512 px, at 100%, 70% and 50%.
-    // Measured peaks (halo candidates): 巫山 736 at 100%, 837 at 70% and
-    // 1008 at 50%, all above the 512-image pool.
+    // Measured peaks (halo candidates): 巫山 252 at 100%, 349 at 70% and
+    // 555 at 50%, only the last above the 512-image pool.
     use xlqy_core::system_settings::WorldZoom;
     let maps = package_maps();
     let steps = [WorldZoom::Full, WorldZoom::Seventy, WorldZoom::Fifty];
@@ -174,13 +174,13 @@ fn every_map_keeps_the_view_warm_within_the_pool_from_100_to_50_percent() {
                 let mut x = 0.0;
                 while x <= grid.world_w {
                     let camera = view.camera_center(Vec2::new(x, y), grid.world_w, grid.world_h);
-                    let all = super::plan::candidates(grid, (camera, view), &index);
-                    let kept = super::frame_urls_in(grid, (camera, view), &index);
+                    let all = super::plan::candidates(grid, (camera, view), Vec2::ZERO, &index);
+                    let kept = super::frame_urls_in(grid, (camera, view), Vec2::ZERO, &index);
                     if all.len() > peak.0 {
                         *peak = (all.len(), grid.loaded_for.clone());
                     }
                     let missing =
-                        all.iter().filter(|(url, distance)| **distance <= reach && !kept.contains(url)).count();
+                        all.iter().filter(|(url, wanted)| wanted.distance <= reach && !kept.contains(url)).count();
                     if kept.len() > super::plan::MAX_IMAGES || missing > 0 {
                         uncovered.push((step.percent(), grid.loaded_for.clone(), camera, missing));
                     }
@@ -199,14 +199,14 @@ fn every_map_keeps_the_view_warm_within_the_pool_from_100_to_50_percent() {
 
 #[test]
 fn an_overfull_halo_keeps_the_images_nearest_the_camera() {
-    // Arrange: 64 x 16 distinct 100 px tiles; the halo at 50% exceeds 512.
+    // Arrange: 80 x 20 distinct 80 px tiles; the halo at 50% exceeds 512.
     let grid = MapGrid {
         world_w: 6_400.0,
         world_h: 1_600.0,
-        tile_cols: 64,
-        tile_rows: 16,
-        tile_names: (0..1_024).map(|i| format!("t{i}")).collect(),
-        tile_indices: (1..=1_024).collect(),
+        tile_cols: 80,
+        tile_rows: 20,
+        tile_names: (0..1_600).map(|i| format!("t{i}")).collect(),
+        tile_indices: (1..=1_600).collect(),
         tile_base: "maps/dense".into(),
         ..Default::default()
     };
@@ -215,11 +215,11 @@ fn an_overfull_halo_keeps_the_images_nearest_the_camera() {
     let index = crate::game_render::world_sync::SceneObjectIndex::of(&grid);
 
     // Act
-    let kept = super::frame_urls_in(&grid, (camera, view), &index);
+    let kept = super::frame_urls_in(&grid, (camera, view), Vec2::ZERO, &index);
 
     // Assert: the pool is full, the tile under the camera is kept and the
     // farthest halo corner is dropped.
     assert_eq!(kept.len(), super::plan::MAX_IMAGES);
-    assert!(kept.contains(&format!("maps/dense/t{}.png", 8 * 64 + 32)));
-    assert!(!kept.contains(&format!("maps/dense/t{}.png", 64 * 15 + 48)));
+    assert!(kept.contains(&format!("maps/dense/t{}.png", 10 * 80 + 40)));
+    assert!(!kept.contains(&format!("maps/dense/t{}.png", 19 * 80 + 53)));
 }

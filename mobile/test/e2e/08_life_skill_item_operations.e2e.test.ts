@@ -25,12 +25,12 @@ const WORLD = {
           currencies: { gold: 10000000 },
           location: { map: '杭州城', x: 8142, y: 7777 },
           equipment: [
-            { slot: 'weapon', item: '霜冥刃', item_class: 1, quality: 1, identified: true, wear: 10 },
+            { slot: 'weapon', item: '霜冥刃', item_class: 1, quality: 1, wear: 10 },
           ],
           bag: [
-            { slot: 0, item: '青锋剑', item_class: 1, quality: 1, identified: true },
-            { slot: 1, item: '虎影刀', item_class: 1, quality: 1, identified: false },
-            { slot: 2, item: '金鳞刀', item_class: 0, quality: 0, identified: true },
+            { slot: 0, item: '青锋剑', item_class: 1, quality: 1 },
+            { slot: 1, item: '虎影刀', item_class: 1, quality: 1 },
+            { slot: 2, item: '金鳞刀', item_class: 0, quality: 0 },
             { slot: 3, item: '认主符', quantity: 2 },
             { slot: 4, item: '聚灵露', quantity: 3 },
             { slot: 5, item: '铁片', quantity: 3 },
@@ -44,7 +44,7 @@ const WORLD = {
   guilds: [],
 };
 
-const OP = { combine: 9, decompose: 10, purify: 11, bind: 13, repair: 18, identify: 19, destroy: 20 };
+const OP = { combine: 9, decompose: 10, purify: 11, bind: 13, repair: 18, destroy: 20 };
 const WEAPON = 7;
 
 describe('08b · Life-skill operations on one item, away from Ouyezi', () => {
@@ -108,20 +108,21 @@ describe('08b · Life-skill operations on one item, away from Ouyezi', () => {
     await harness.stop();
   });
 
-  it('TC-08.11: 强化 explains that it needs 欧冶子 instead of acting on the item', async () => {
+  it('TC-08.11: 强化 works without walking to 欧冶子', async () => {
     // Act
     await harness.tapHud('sheet.craft.tab.enhance');
 
     // Assert
-    await harness.waitForHud('craft.far', 5_000);
-    const hud = await harness.hudMap();
-    expect(hud['craft.go_ouyezi']).toBeDefined();
-    expect(hud['craft.enhance_btn']).toBeUndefined();
+    const page = await harness.v3PageWhen(
+      (shown) => shown.tab === 'enhance' && shown.picks?.length > 0,
+      'pieces to enhance',
+    );
+    expect(page.picks.map((pick: any) => pick.key.label).join()).toContain('霜冥刃');
   });
 
   it('TC-08.12: an empty box turns 开始 off and says why', async () => {
     // Act
-    await harness.tapHud('sheet.craft.tab.craft');
+    await harness.tapHud('sheet.craft.tab.make');
     await harness.tapHud(`craft.op.${OP.destroy}`);
 
     // Assert
@@ -140,15 +141,6 @@ describe('08b · Life-skill operations on one item, away from Ouyezi', () => {
     // Assert
     expect((await craft()).result.ok).toBe(true);
     expect(await inBag('金鳞刀')).toBeUndefined();
-  });
-
-  it('TC-08.14: 鉴定 identifies the item and 全部取回 gives it back', async () => {
-    // Act
-    await work(OP.identify, 'craft.put.1', '虎影刀', (item) => item?.unidentified === false);
-    const back = await takeBack('虎影刀', inBag);
-
-    // Assert
-    expect(back.unidentified).toBe(false);
   });
 
   it('TC-08.15: 认主 binds the item and uses one 认主符', async () => {
@@ -236,50 +228,14 @@ describe('08b · Life-skill operations on one item, away from Ouyezi', () => {
     expect((await craft())?.slots ?? []).toHaveLength(0);
   });
 
-  it('TC-08.21: 一键移回背包 clears a box that 镶嵌 cannot use', async () => {
+  it('TC-08.21: 说明 leads to the activity page that gives the gems', async () => {
     // Arrange
     await harness.tapHud('menu.more');
     await harness.tapHud('more.craft');
-    await harness.tapHud('sheet.craft.tab.craft');
-    await harness.tapHud(`craft.op.${OP.destroy}`);
-    await harness.tapHud(`craft.put.${(await inBag('兔毛')).slot}`);
-    await harness.waitUntil(async () => (await inBox('兔毛')) ?? null, 5_000, '兔毛 in the box');
-    await harness.tapHud('sheet.craft.tab.inlay');
+    await harness.tapHud('sheet.craft.tab.help');
 
     // Act
-    await harness.tapHud('craft.clear_box');
-
-    // Assert
-    await harness.waitUntil(async () => (await inBag('兔毛')) ?? null, 5_000, '兔毛 given back');
-    await harness.waitForHud('craft.inlay.owned_only', 5_000);
-  });
-
-  it('TC-08.22: 说明 opens over the page and closes again', async () => {
-    // Act
-    await harness.tapHud('craft.help');
-    await harness.waitForHud('craft.help.title', 5_000);
-    await harness.tapHud('craft.help');
-
-    // Assert
-    await harness.waitForHud('craft.inlay.owned_only', 5_000);
-    expect((await harness.hudMap())['craft.help.title']).toBeUndefined();
-  });
-
-  it('TC-08.23: 仅看我有宝石的 hides every attribute without a gem', async () => {
-    // Arrange
-    const label = '背包暂无对应属性宝石，可点「去获取」刷日常和宝箱';
-
-    // Act
-    await harness.tapHud('craft.inlay.owned_only');
-
-    // Assert
-    await harness.waitForHud('craft.inlay.none', 5_000);
-    expect((await harness.hudTexts())['craft.inlay.none']).toBe(label);
-  });
-
-  it('TC-08.24: 去获取 leads to the activity page that gives the gems', async () => {
-    // Act
-    await harness.tapHud('craft.source.inlay');
+    await harness.tapV3('v3.workshop_source.daily');
 
     // Assert
     await harness.waitForHud('sheet.activity', 8_000);

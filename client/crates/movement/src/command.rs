@@ -1,7 +1,7 @@
 //! What the walker sends, and what it reads from the client's world.
 
 use glam::Vec2;
-use xlqy_core::navigation::source_path::{SourceObstacleGrid, SourceOccupancy};
+use xlqy_core::navigation::source_path::SourceObstacleGrid;
 
 /// One movement packet or local action the client must issue, in order.
 #[derive(Clone, Debug, PartialEq)]
@@ -51,23 +51,17 @@ pub trait NavGrid {
 
 /// What the route reads from the authoritative world at call time.
 pub trait RouteWorld {
-    /// The character rides a mount (mounted FindPath, no actor occupancy).
+    /// The character rides a mount (mounted FindPath).
     fn mounted(&self) -> bool;
-    /// Source `NPC_OBST` occupancy of the visible standing actors.
-    fn occupancy(&self) -> SourceOccupancy;
 }
 
-/// A world without a mount or visible actors (tests, before login).
+/// A world without a mount (tests, before login).
 #[derive(Clone, Copy, Debug, Default)]
 pub struct EmptyWorld;
 
 impl RouteWorld for EmptyWorld {
     fn mounted(&self) -> bool {
         false
-    }
-
-    fn occupancy(&self) -> SourceOccupancy {
-        SourceOccupancy::default()
     }
 }
 
@@ -91,24 +85,6 @@ impl NavGrid for NoGrid {
     fn is_blocked(&self, _x: f32, _y: f32) -> bool {
         false
     }
-}
-
-/// Source `KmNpc::SetObst(NPC_OBST)`: standing actors visible on this map
-/// occupy their cell for an on-foot route (the server applies the same rule
-/// to its own copy of the actors).
-pub fn world_occupancy(world: &xlqy_core::WorldSnapshot) -> SourceOccupancy {
-    let mut occupancy = SourceOccupancy::default();
-    for entity in &world.entities {
-        let standing = match entity.kind.as_str() {
-            "npc" | "enemy" | "pet" | "summon" => entity.state == 1,
-            "player" => matches!(entity.state, 1 | 4),
-            _ => false,
-        };
-        if let (true, Ok(x), Ok(y)) = (standing, u16::try_from(entity.x), u16::try_from(entity.y)) {
-            occupancy.mark(x, y);
-        }
-    }
-    occupancy
 }
 
 /// The source coordinate pair the server would record for `point`.

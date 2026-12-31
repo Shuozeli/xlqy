@@ -49,7 +49,7 @@ again in "new").
 | `data/pets/catalogue.json` | `name` | 175 | 465 | 26 / 56 |
 | `data/maps/**` | `name`, `label`, `area`, `map` | 113 | 433 | 112 / 429 |
 | `data/maps/**` | `failure_message` | 4 | 52 | 4 / 52 |
-| `data/tasks/task_presentation.json`, `task_objectives.json`, `data/quests/*.json` | task ids / titles | 387 | 1,691 | 368 / 1,615 |
+| `data/tasks/task_presentation.json`, `task_objectives.json` | task ids / titles | 387 | 1,691 | 368 / 1,615 |
 | same | `description`, `requirement_text`, `reward_text`, `task_type`, `chapter`, `category` | 2,958 | 65,688 | 2,957 / 65,684 |
 | `data/tasks/task_ir.json` client talk scripts (948) + `data/dialogues/maps/**` (679 files) | dialogue `text` | 9,496 | 220,463 | 9,493 / 220,326 |
 | same | choice labels (`Select`, `options`) | 1,560 | 13,517 | 1,500 / 12,919 |

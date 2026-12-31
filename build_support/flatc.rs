@@ -10,7 +10,7 @@ pub fn generate_wrapper(manifest: &Path) {
 }
 
 /// Generate Rust code for `root_schema` (and everything it includes) inside
-/// `schema_dir` via `flatc-rs-build` (`https://github.com/Shuozeli/flatbuffers-rs`).
+/// `schema_dir` via `flatc-rs-compiler` (`https://github.com/Shuozeli/flatbuffers-rs`).
 #[allow(dead_code)]
 pub fn generate_schema(_manifest: &Path, schema_dir: &Path, root_schema: &str) {
     assert!(
@@ -24,11 +24,11 @@ pub fn generate_schema(_manifest: &Path, schema_dir: &Path, root_schema: &str) {
         "wrapper schema not found at {}",
         wrapper.display()
     );
-    flatc_rs_build::Builder::new()
+    flatc_rs_compiler::build::Builder::new()
         .schema(&wrapper)
         .include_dir(schema_dir)
         .gen_all()
         .rerun_if_env_changed("XLQY3_SCHEMA_DIR")
         .compile()
-        .unwrap_or_else(|err| panic!("flatc-rs-build failed on {}: {err}", wrapper.display()));
+        .unwrap_or_else(|err| panic!("flatc-rs-compiler failed on {}: {err}", wrapper.display()));
 }

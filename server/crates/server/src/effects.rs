@@ -15,6 +15,9 @@ use xlqy3_shared::{
     wu_xing::WuXing,
 };
 
+mod received;
+use received::StatusOutcome;
+
 pub const VALUE_ACCURACY: usize = 2;
 pub const VALUE_DODGE: usize = 3;
 pub const VALUE_SUPER: usize = 4;
@@ -66,7 +69,7 @@ pub const TIMER_MAGIC_ATTACK: usize = 21;
 pub const TIMER_MAGIC_DEFEND: usize = 22;
 
 /// How long a player is safe from a new 减速 / 定身 after one ended.
-pub const CONTROL_IMMUNITY_SECONDS: i32 = 2;
+pub const CONTROL_IMMUNITY_SECONDS: i32 = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct EffectivePlayerStats {
@@ -282,12 +285,18 @@ pub fn effective_player_speed(player: &PlayerState) -> u8 {
     if player.cloth_appearance >= SOURCE_WEDDING_CLOTH {
         return SOURCE_WEDDING_SPEED;
     }
-    if player.effects.timers[TIMER_SPEED_TIME] > 0 && player.effects.timers[TIMER_SPEED] > 0 {
-        player.effects.timers[TIMER_SPEED].clamp(1, i32::from(crate::movement::SOURCE_MAX_SPEED))
-            as u8
-    } else {
-        player.speed.clamp(1, crate::movement::SOURCE_MAX_SPEED)
-    }
+    let base =
+        if player.effects.timers[TIMER_SPEED_TIME] > 0 && player.effects.timers[TIMER_SPEED] > 0 {
+            player.effects.timers[TIMER_SPEED]
+                .clamp(1, i32::from(crate::movement::SOURCE_MAX_SPEED)) as u8
+        } else {
+            player.speed.clamp(1, crate::movement::SOURCE_MAX_SPEED)
+        };
+    let faster = player.title_bonuses.move_speed_pct + player.perks.move_speed_pct;
+    let steps = &crate::v3_config::current().equipment_rules.perk_caps;
+    let steps = steps.move_speed_steps_pct.iter();
+    base.saturating_add(steps.filter(|step| faster >= **step).count() as u8)
+        .min(crate::movement::SOURCE_MAX_SPEED)
 }
 
 fn activate_player_speed(player: &mut PlayerState, modifier: i32, duration: i32) -> bool {
@@ -509,6 +518,36 @@ pub fn effective_player_stats(
         result.life_max = result.life_max.saturating_mul(2);
     }
 
+    // 3.0: the capped bonuses of collected titles (independent of the worn
+    // one) and the attributes of worn equipment.
+    let tb = &player.title_bonuses;
+    let perks = &player.perks;
+    let attack_pct = tb.attack_pct.max(0.0) + perks.attack_pct;
+    let defense_pct = tb.defense_pct.max(0.0) + perks.defense_pct;
+    let hp_pct = tb.hp_pct.max(0.0) + perks.max_hp_pct;
+    if tb.flat_attack != 0 || attack_pct > 0.0 {
+        let mult = 1.0 + attack_pct / 100.0;
+        result.attack.physical =
+            ((result.attack.physical.saturating_add(tb.flat_attack)) as f64 * mult).round() as i32;
+        result.attack.magical =
+            ((result.attack.magical.saturating_add(tb.flat_attack)) as f64 * mult).round() as i32;
+    }
+    if tb.flat_defense != 0 || defense_pct > 0.0 {
+        let mult = 1.0 + defense_pct / 100.0;
+        result.defence.physical = ((result.defence.physical.saturating_add(tb.flat_defense)) as f64
+            * mult)
+            .round() as i32;
+        result.defence.magical =
+            ((result.defence.magical.saturating_add(tb.flat_defense)) as f64 * mult).round() as i32;
+    }
+    if tb.flat_hp != 0 || hp_pct > 0.0 {
+        let mult = 1.0 + hp_pct / 100.0;
+        result.life_max =
+            ((result.life_max.saturating_add(tb.flat_hp)) as f64 * mult).round() as i32;
+    }
+    add_elemental_perks(&mut result, perks);
+    result.critical_bonus += perks.crit_pct.round() as i32;
+
     for value in [
         &mut result.attack.physical,
         &mut result.attack.magical,
@@ -538,6 +577,36 @@ pub fn effective_player_stats(
         result.defend_element = source_turn(result.defend_element);
     }
     result
+}
+
+/// 五行攻击 strengthens the element the character is strongest in, 五行防御
+/// all four; the percentages then count for every one.
+fn add_elemental_perks(stats: &mut EffectivePlayerStats, perks: &xlqy3_shared::v3::perks::Perks) {
+    let elements = |channels: &mut DamageChannels, change: &dyn Fn(usize, i32) -> f64| {
+        let all = [
+            &mut channels.fire,
+            &mut channels.lightning,
+            &mut channels.ice,
+            &mut channels.poison,
+        ];
+        for (index, value) in all.into_iter().enumerate() {
+            *value = change(index, *value).round() as i32;
+        }
+    };
+    let attack = &mut stats.attack;
+    let by_element = [attack.fire, attack.lightning, attack.ice, attack.poison];
+    let best = (0..4).rev().max_by_key(|index| by_element[*index]);
+    elements(attack, &|index, value| {
+        let flat = if Some(index) == best {
+            perks.wuxing_atk
+        } else {
+            0.0
+        };
+        (f64::from(value) + flat) * (1.0 + perks.wuxing_atk_pct / 100.0)
+    });
+    elements(&mut stats.defence, &|_, value| {
+        (f64::from(value) + perks.wuxing_def) * (1.0 + perks.wuxing_def_pct / 100.0)
+    });
 }
 
 /// Restore the three source pools after a level transition. Call this only
@@ -589,15 +658,16 @@ fn apply_attack_statuses(
     player: &mut PlayerState,
     catalogue: &SkillCatalogue,
     level: &SkillLevel,
-) -> bool {
-    let mut changed = false;
+) -> StatusOutcome {
+    let mut outcome = StatusOutcome::default();
     let speed = effect(level, "speed");
     if player.effects.timers[TIMER_SPEED] == 0
         && player.effects.slow_immunity == 0
         && speed < 0
         && !crowd_control_immune(player, catalogue, "speed")
+        && activate_player_speed(player, speed, i32::from(level.timing.duration))
     {
-        changed |= activate_player_speed(player, speed, i32::from(level.timing.duration));
+        outcome.land();
     }
     let fixup = effect(level, "fixup");
     if player.effects.timers[TIMER_FIXUP] == 0
@@ -606,18 +676,18 @@ fn apply_attack_statuses(
         && !crowd_control_immune(player, catalogue, "fixup")
     {
         player.effects.timers[TIMER_FIXUP] = fixup;
-        changed = true;
+        outcome.land();
     }
     // SetSpcStateEffect clears a player's previous faint before applying the
     // incoming attack/lower skill, even when this level has no faint value.
-    changed |= player.effects.timers[TIMER_FAINT] != 0;
+    outcome.changed |= player.effects.timers[TIMER_FAINT] != 0;
     player.effects.timers[TIMER_FAINT] = 0;
     let faint = effect(level, "faint");
     if faint > 0 && !crowd_control_immune(player, catalogue, "faint") {
         player.effects.timers[TIMER_FAINT] = faint;
-        changed = true;
+        outcome.land();
     }
-    changed
+    outcome
 }
 
 /// Apply a self/player-side non-damage skill at its already validated level.
@@ -627,7 +697,7 @@ pub fn apply_player_skill(
     template: &SkillTemplate,
     level: &SkillLevel,
 ) -> bool {
-    apply_player_skill_inner(player, catalogue, template, level, false)
+    apply_player_skill_inner(player, catalogue, template, level, false).changed
 }
 
 /// Apply the selected server's `IsBeMagic` player-recipient branch.
@@ -636,6 +706,10 @@ pub fn apply_player_skill(
 /// active. Instead, its positive physical/magical attack and defence values
 /// enter the shared timed effect slots, while the common accuracy, movement,
 /// shield, recovery, and element branches still apply to that recipient.
+///
+/// The icon of an ATTACK/LOWER skill shows what it left on the player: when
+/// all of its statuses were refused (one is in force, or the player is immune
+/// after it), the icon list stays as it is. See [`received`].
 pub fn apply_incoming_player_skill(
     player: &mut PlayerState,
     catalogue: &SkillCatalogue,
@@ -643,8 +717,11 @@ pub fn apply_incoming_player_skill(
     level: &SkillLevel,
     learned_level: u8,
 ) -> bool {
-    let changed = apply_player_skill_inner(player, catalogue, template, level, true);
-    changed
+    let outcome = apply_player_skill_inner(player, catalogue, template, level, true);
+    if !outcome.landed && received::carries_status(template, level) {
+        return outcome.changed;
+    }
+    outcome.changed
         | record_received_skill(
             &mut player.effects,
             &template.id,
@@ -679,9 +756,10 @@ fn apply_player_skill_inner(
     template: &SkillTemplate,
     level: &SkillLevel,
     incoming: bool,
-) -> bool {
+) -> StatusOutcome {
     let duration = i32::from(level.timing.duration);
     let mut changed = false;
+    let mut landed = true;
     match template.func.as_str() {
         "1" => {
             if incoming {
@@ -889,20 +967,24 @@ fn apply_player_skill_inner(
             }
         }
         "3" | "6" => {
-            changed |= apply_attack_statuses(player, catalogue, level);
+            let statuses = apply_attack_statuses(player, catalogue, level);
+            changed |= statuses.changed;
+            landed = statuses.landed;
             if template.func == "6" {
                 if !incoming && template.damage_cap == 0 && template.target == "SELF_OR_CASTER_AREA"
                 {
                     changed |= activate_owned_skill(&mut player.effects, &template.id, duration);
                     changed |= apply_self_lower_values(&mut player.effects, level, duration);
                 } else {
-                    changed |= apply_lower_values(&mut player.effects, level, duration);
+                    let lowered = apply_lower_values(&mut player.effects, level, duration);
+                    changed |= lowered;
+                    landed |= lowered;
                 }
             }
         }
         _ => {}
     }
-    changed
+    StatusOutcome { changed, landed }
 }
 
 fn apply_self_lower_values(
@@ -1041,8 +1123,18 @@ pub fn apply_npc_skill(
     changed
 }
 
+/// Set the speed without timed effects, for example when the player gets off
+/// the mount. A 减速 in force goes on taking off as many points as before.
+pub(crate) fn set_own_speed(player: &mut PlayerState, speed: u8) {
+    if slowed(player) {
+        let less = i32::from(player.speed) - player.effects.timers[TIMER_SPEED];
+        player.effects.timers[TIMER_SPEED] = (i32::from(speed) - less).max(1);
+    }
+    player.speed = speed;
+}
+
 /// Whether a 减速 (not a 加速, which shares the slot) is in force.
-fn slowed(player: &PlayerState) -> bool {
+pub(crate) fn slowed(player: &PlayerState) -> bool {
     player.effects.timers[TIMER_SPEED_TIME] > 0
         && (1..=i32::from(player.speed)).contains(&player.effects.timers[TIMER_SPEED])
 }
@@ -1051,7 +1143,7 @@ fn slowed(player: &PlayerState) -> bool {
 /// [`CONTROL_IMMUNITY_SECONDS`]. The source has no such pause: its slots only
 /// refuse a second effect while the first one lasts, so a pack of monsters
 /// reapplies it on the next hit and holds a player for good. Owner decision
-/// 2026-12-16.
+/// 2026-12-16; from two seconds to four on 2026-12-28.
 fn grant_control_immunity(player: &mut PlayerState, was_slowed: bool, was_rooted: bool) {
     if was_slowed && player.effects.timers[TIMER_SPEED_TIME] == 0 {
         player.effects.slow_immunity = CONTROL_IMMUNITY_SECONDS;
@@ -1314,13 +1406,19 @@ fn tick_player_effects_with_items(
         .collect::<Vec<_>>();
 
     let stats_before = effective_player_stats(player, catalogue);
-    let sitting_recovery = (player.entity_state == xlqy3_shared::models::EntityState::Sit)
-        .then(|| {
+    let sitting_recovery =
+        (player.entity_state == xlqy3_shared::models::EntityState::Sit).then(|| {
             sitting_recovery_rate(
                 heart_method_sitting_bonus(player, catalogue),
-                [stats_before.life_max, stats_before.thew_max, stats_before.mana_max],
+                [
+                    stats_before.life_max,
+                    stats_before.thew_max,
+                    stats_before.mana_max,
+                ],
             )
         });
+    let mana_share = player.perks.mana_regen_pct / 100.0;
+    let mana_regen = (f64::from(stats_before.mana_max) * mana_share).round() as i32;
     // Windows `SpcOnTimer` applies food one source second at a time. The
     // per-second rate is replaced by the most recently used food while the
     // remaining totals accumulate, including the source's possible remainder
@@ -1330,7 +1428,7 @@ fn tick_player_effects_with_items(
         // source SpcOnTimer second, before food and skill recovery.
         player.life = source_add_resource(
             player.life,
-            player.equipment_restore[0],
+            player.equipment_restore[0].saturating_add(player.perks.hp_regen.round() as i32),
             stats_before.life_max,
         );
         player.thew = source_add_resource(
@@ -1340,7 +1438,7 @@ fn tick_player_effects_with_items(
         );
         player.mana = source_add_resource(
             player.mana,
-            player.equipment_restore[2],
+            player.equipment_restore[2].saturating_add(mana_regen),
             stats_before.mana_max,
         );
         if let Some([life, thew, mana]) = sitting_recovery {
@@ -1628,7 +1726,8 @@ mod tests {
                 exp: 0,
                 cooldown_ticks: 25,
             },
-        ].into();
+        ]
+        .into();
 
         // Act
         apply_player_skill(&mut player, &catalogue, &cool, &cool_level);
@@ -1788,6 +1887,23 @@ mod tests {
         assert!(!second.inventory_changed);
         assert_eq!(player.inventory.equip[9].as_ref().unwrap().pet_life, 0);
         assert_eq!(player.effects.pet_food_total, 10);
+    }
+
+    #[test]
+    fn a_pet_brings_mana_back_every_second() {
+        // Arrange
+        let mut player = PlayerState {
+            mana: 10,
+            mana_max: 200,
+            ..PlayerState::default()
+        };
+        player.perks.mana_regen_pct = 2.0;
+
+        // Act
+        tick_player_effects(&mut player, &SkillCatalogue::default(), 3);
+
+        // Assert
+        assert_eq!(player.mana, 22);
     }
 
     #[test]
@@ -2069,7 +2185,8 @@ mod tests {
                 exp: 0,
                 cooldown_ticks: 0,
             },
-        ].into();
+        ]
+        .into();
 
         let learned_but_untrained = effective_player_stats(&player, &catalogue);
         assert_eq!(
@@ -2311,6 +2428,64 @@ mod tests {
         assert_eq!(effective_player_speed(&player), 2);
         assert_eq!(player.effects.timers[TIMER_SPEED_TIME], 1);
         assert_eq!(player.effects.timers[TIMER_FIXUP], 1);
+    }
+
+    fn monster() -> NpcInstance {
+        NpcInstance {
+            id: String::new(),
+            spawn_id: String::new(),
+            entity_kind: Default::default(),
+            chr_file: String::new(),
+            direction: 0,
+            state: Default::default(),
+            interaction: Default::default(),
+            source_action: 0,
+            anchor_x: 0,
+            anchor_y: 0,
+            has_anchor: false,
+            home_x: 0,
+            home_y: 0,
+            provenance: Default::default(),
+            template: Default::default(),
+            element: WuXing::None,
+            hp: 1,
+            x: 0,
+            y: 0,
+            relive_timer: 0,
+            temporary_lifetime_secs: 0,
+            ai_timer: 0,
+            death_effect_cleanup_pending: false,
+            effects: Default::default(),
+            target_player: String::new(),
+            owner_name: String::new(),
+            target_kind: Default::default(),
+            owned_target_id: String::new(),
+            active_ai: false,
+            contributions: Vec::new(),
+        }
+    }
+
+    /// The pause is the players' alone: a monster can be slowed and rooted
+    /// again at once.
+    #[test]
+    fn a_monster_gets_no_immunity_after_a_slow_or_root() {
+        // Arrange
+        let (_, _, template, hit) = slowing_attack();
+        let mut npc = monster();
+        assert!(apply_npc_skill(&mut npc, &template, &hit));
+        let first = npc.effects.clone();
+        while npc.effects.timers[TIMER_SPEED_TIME] > 0 || npc.effects.timers[TIMER_FIXUP] > 0 {
+            tick_npc_effects(&mut npc, 1);
+        }
+
+        // Act
+        let again = apply_npc_skill(&mut npc, &template, &hit);
+
+        // Assert
+        assert!(again);
+        assert_eq!(npc.effects.timers, first.timers);
+        assert_eq!(npc.effects.slow_immunity, 0);
+        assert_eq!(npc.effects.root_immunity, 0);
     }
 
     #[test]
@@ -2640,39 +2815,7 @@ mod tests {
             ..Default::default()
         });
         let template = template("6", "lower", lower.clone());
-        let mut npc = NpcInstance {
-            id: String::new(),
-            spawn_id: String::new(),
-            entity_kind: Default::default(),
-            chr_file: String::new(),
-            direction: 0,
-            state: Default::default(),
-            interaction: Default::default(),
-            source_action: 0,
-            anchor_x: 0,
-            anchor_y: 0,
-            has_anchor: false,
-            home_x: 0,
-            home_y: 0,
-            provenance: Default::default(),
-            template: Default::default(),
-            element: WuXing::None,
-            hp: 1,
-            x: 0,
-            y: 0,
-            relive_timer: 0,
-            temporary_lifetime_secs: 0,
-            ai_timer: 0,
-            death_effect_cleanup_pending: false,
-            kill_settlement_pending: false,
-            effects: Default::default(),
-            target_player: String::new(),
-            owner_name: String::new(),
-            target_kind: Default::default(),
-            owned_target_id: String::new(),
-            active_ai: false,
-            contributions: Vec::new(),
-        };
+        let mut npc = monster();
         assert!(apply_npc_skill(&mut npc, &template, &lower));
         assert_eq!(npc.effects.values[VALUE_LOWER_ATTACK], -90);
         assert_eq!(npc.effects.timers[TIMER_LOWER_ATTACK], 40);

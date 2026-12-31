@@ -35,12 +35,7 @@ async fn pair() -> (SharedWorld, PlayerState, PlayerState, String) {
     let party_id = {
         let mut world = world.lease().await;
         world.parties.accept_invite(&actor.name, &target).unwrap();
-        crate::party::XlqyPartyExt::id_string(
-            world
-                .parties
-                .find_by_member(&actor.name)
-                .unwrap(),
-        )
+        crate::party::XlqyPartyExt::id_string(world.parties.find_by_member(&actor.name).unwrap())
     };
     (world, actor, target, party_id)
 }
@@ -72,14 +67,10 @@ async fn a_teammate_s_variable_is_set_once_the_actor_commits() {
     )
     .await
     .unwrap();
-    let (result, hold) = commit_remote_client_team_variable_proposals(
-        &world, "team-a", &mut 0, &actor, false, "", prepared,
-    )
-    .await;
-    drop(hold);
+    commit_remote_client_team_variable_proposals(&world, "team-a", &mut 0, &actor, false, prepared)
+        .await;
 
     // Assert
-    result.unwrap();
     assert_eq!(
         world.lease().await.client_script_variables[&target.name].get("组队变量"),
         Some(&7)

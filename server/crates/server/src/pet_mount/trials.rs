@@ -77,6 +77,8 @@ pub struct TrialEntry {
     pub key: String,
     pub transfer: DungeonTransfer,
     pub participants: Vec<String>,
+    /// The run was opened now, not joined: whoever opens it pays the fee.
+    pub opened: bool,
 }
 
 /// The equipped item a trial gates on, if any.
@@ -133,7 +135,8 @@ pub(crate) fn gate_refusal(
             if item.mount_tier < rule.min_progress {
                 return Some(xlqy3_shared::tr!(
                     "御风台{}需要坐骑达到{}阶",
-                    rule.name, rule.min_progress
+                    rule.name,
+                    rule.min_progress
                 ));
             }
         }
@@ -175,7 +178,10 @@ pub(crate) fn enter_trial(
         .trials
         .as_ref()
         .ok_or(xlqy3_shared::tr!("灵兽谷与御风台暂未开放"))?;
-    let decl = catalogue.trial(trial).ok_or(xlqy3_shared::tr!("该副本暂未开放"))?.clone();
+    let decl = catalogue
+        .trial(trial)
+        .ok_or(xlqy3_shared::tr!("该副本暂未开放"))?
+        .clone();
     let label = trial.label();
     if player.dead {
         return Err(xlqy3_shared::tr!(fmt "死亡状态不能进入{label}"));
@@ -219,6 +225,7 @@ pub(crate) fn enter_trial(
                     notice: xlqy3_shared::tr!(fmt "进入{label}"),
                 },
                 participants: vec![player.name.clone()],
+                opened: false,
             });
         }
         remove_instance(world, &existing);
@@ -227,6 +234,10 @@ pub(crate) fn enter_trial(
         .as_ref()
         .is_some_and(|party| party.leader() != &player.name)
     {
+        let now_ms = world.simulation_clock.unix_time_ms();
+        if let Some(text) = world.parties.leader_away_text(&player.name, now_ms) {
+            return Err(text);
+        }
         return Err(xlqy3_shared::tr!(fmt "只有队长可以开启{label}，队长开启后队员可以进入"));
     }
     // Opening a run needs a reward run left; joining a party's open run
@@ -235,6 +246,7 @@ pub(crate) fn enter_trial(
     if decl.floors.is_none() && player.trials.runs_on(trial, today) >= runs {
         return Err(xlqy3_shared::tr!(fmt "今日{label}奖励次数已用完（每天{runs}次）"));
     }
+    crate::v3_rules::can_pay_dungeon(player, trial.id())?;
     let participants: Vec<String> = match &party {
         Some(party) => party
             .members()
@@ -305,6 +317,7 @@ pub(crate) fn enter_trial(
             },
         },
         participants,
+        opened: true,
     })
 }
 
@@ -431,8 +444,8 @@ fn stage_alive(world: &World, key: &str, run: &TrialRun) -> bool {
     })
 }
 
-/// One-second pass over every trial instance (after `dungeon::tick`, with
-/// the world lock held): stage progress, finish and grading, timeouts and
+/// One-second pass over every trial instance (after `dungeon::tick`, in
+/// the same world job): stage progress, finish and grading, timeouts and
 /// the closing grace period.
 pub(crate) fn tick(world: &mut World, now: Instant) {
     let Some(catalogue) = world.dungeons.trials.clone() else {
@@ -489,7 +502,11 @@ fn tick_instance(world: &mut World, catalogue: &TrialCatalogue, key: &str, now: 
         TrialPhase::Failed => {}
         TrialPhase::Finished => {
             if now >= run.deadline && !record.closing {
-                exit_all(world, key, &xlqy3_shared::tr!(fmt "{label}已结束，返回杭州城"));
+                exit_all(
+                    world,
+                    key,
+                    &xlqy3_shared::tr!(fmt "{label}已结束，返回杭州城"),
+                );
             }
         }
         TrialPhase::Fighting => {
@@ -497,7 +514,11 @@ fn tick_instance(world: &mut World, catalogue: &TrialCatalogue, key: &str, now: 
                 if let Some(run) = trial_mut(world, key) {
                     run.phase = TrialPhase::Failed;
                 }
-                exit_all(world, key, &xlqy3_shared::tr!(fmt "{label}挑战超时，被送回杭州城"));
+                exit_all(
+                    world,
+                    key,
+                    &xlqy3_shared::tr!(fmt "{label}挑战超时，被送回杭州城"),
+                );
                 return;
             }
             if stage_alive(world, key, &run) {
@@ -570,7 +591,9 @@ fn advance_stage(
         run.alive = alive;
     }
     let text = match run.trial {
-        Trial::BeastValley if next == decl.waves.len() => xlqy3_shared::tr!("兽王出现了！").to_owned(),
+        Trial::BeastValley if next == decl.waves.len() => {
+            xlqy3_shared::tr!("兽王出现了！").to_owned()
+        }
         Trial::BeastValley => xlqy3_shared::tr!("第{}波灵兽来袭", next + 1),
         Trial::WindTerrace => {
             let compass = decl
@@ -592,17 +615,34 @@ fn advance_stage(
     let title = match run.trial {
         Trial::BeastValley => xlqy3_shared::tr!("击退第{}波灵兽", next),
         Trial::WindTerrace => {
-            xlqy3_shared::tr!("通过第{}个检查点（{}/{}）", next, next, decl.checkpoints.len())
+            xlqy3_shared::tr!(
+                "通过第{}个检查点（{}/{}）",
+                next,
+                next,
+                decl.checkpoints.len()
+            )
         }
     };
     if let Some(map) = world.maps.get(key) {
-        map.broadcast(stage_cleared(run.trial, next, decl.stage_count(), false, title));
+        map.broadcast(stage_cleared(
+            run.trial,
+            next,
+            decl.stage_count(),
+            false,
+            title,
+        ));
         map.broadcast(system(text));
     }
 }
 
 /// `S2cStageCleared` for the clients' fireworks.
-fn stage_cleared(trial: Trial, stage: usize, stages: usize, finished: bool, title: String) -> S2cMsg {
+fn stage_cleared(
+    trial: Trial,
+    stage: usize,
+    stages: usize,
+    finished: bool,
+    title: String,
+) -> S2cMsg {
     S2cMsg::StageCleared {
         activity: match trial {
             Trial::BeastValley => xlqy3_shared::stage_clear::BEAST_VALLEY,
@@ -704,6 +744,7 @@ pub(crate) fn settle_clear(
     player: &mut PlayerState,
     clear: &TrialClear,
     today: i32,
+    luck: f64,
 ) -> ClearRewards {
     let paid = player.trials.runs_on(clear.trial, today) < daily_runs;
     let rewards = match &decl.floors {
@@ -713,7 +754,7 @@ pub(crate) fn settle_clear(
                 .trials
                 .record_valley_clear(clear.floor, todays, today);
             ClearRewards {
-                daily: paid.then(|| floors.daily_rewards_on(credit.floor)),
+                daily: paid.then(|| floors.rewards_of_a_run(credit.floor, luck)),
                 first_clear: if credit.first {
                     floors.first_clear_rewards_on(credit.floor).to_vec()
                 } else {

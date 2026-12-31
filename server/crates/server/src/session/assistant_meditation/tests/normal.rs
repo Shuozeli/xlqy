@@ -198,7 +198,7 @@ async fn normal_dismount_cooldown_rejection_preserves_mount_and_failure_message(
     ));
     let saw_failure = crate::session::outgoing::game_messages(&port.response)
         .into_iter()
-        .any(|message| matches!(message, S2cMsg::Chat { text, .. } if text == "上下坐骑过于频繁"));
+        .any(|message| matches!(message, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "上下坐骑过于频繁"));
     assert!(saw_failure);
 }
 

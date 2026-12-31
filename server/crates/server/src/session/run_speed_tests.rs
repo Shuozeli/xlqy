@@ -9,6 +9,9 @@ use crate::world::{MapInstance, World};
 use std::path::Path;
 use xlqy3_shared::proto::wrapper::xlqy3::proto::S2cWrapper;
 
+mod riding_speed;
+mod slow_while_riding;
+
 const MAP: &str = "试炼幻境";
 const POSITION: (u16, u16) = (6144, 7556);
 
@@ -101,6 +104,11 @@ fn open_pack_and_wear_mount_and_pet(world: &World, player: &mut PlayerState) {
     crate::starter_pack::open::open(player, &rules, &intent, &mut rand::thread_rng())
         .expect("open pack")
         .expect("room for the pack");
+    // XLQY 3.0 starter pack no longer grants a free mount; grant a test mount
+    // directly so mounted run-speed physics remain fully covered.
+    let mount = rules.new_maxed(player.profession).expect("test mount");
+    crate::inventory::receive_source_item(&mut player.inventory, rules.items, mount)
+        .expect("place test mount in bag");
     player.asc_class = xlqy3_shared::models::AscClass::Third;
     let exp = xlqy3_shared::formulas::exp_for_next_level_at_class(79, 3);
     xlqy3_shared::formulas::add_exp(player, exp);
@@ -231,7 +239,7 @@ async fn login_snapshot_carries_an_active_skill_speed_not_the_equipment_base() {
 }
 
 #[tokio::test]
-async fn stale_speed_run_is_corrected_once_and_resyncs_the_owner_position() {
+async fn a_run_with_a_stale_speed_goes_on_at_the_servers_speed() {
     // Arrange: the client still claims the expired slow's speed 1.
     let world = starter_world();
     let mut player = new_starter(&world, false);
@@ -245,29 +253,13 @@ async fn stale_speed_run_is_corrected_once_and_resyncs_the_owner_position() {
     // Act
     let frames = run(&mut player, &world, 1).await;
 
-    // Assert: 速度 correction, then one authoritative position resync.
-    assert!(!player.move_running);
+    // Assert: the client learns its speed and is not pulled back.
+    assert!(player.move_running);
     assert_eq!((player.x, player.y), POSITION);
     let speed = frames.iter().find_map(|frame| match frame {
         S2cMsg::StateUpdate { speed, .. } => Some(*speed),
         _ => None,
     });
     assert_eq!(speed, Some(movement::authoritative_speed(&player)));
-    let resync = frames.iter().find_map(|frame| match frame {
-        S2cMsg::MoveResult { x, y, accepted } => Some((*x, *y, *accepted)),
-        _ => None,
-    });
-    assert_eq!(resync, Some((POSITION.0, POSITION.1, false)));
-    let state_index = frames
-        .iter()
-        .position(|frame| matches!(frame, S2cMsg::StateUpdate { .. }))
-        .unwrap();
-    let resync_index = frames
-        .iter()
-        .position(|frame| matches!(frame, S2cMsg::MoveResult { .. }))
-        .unwrap();
-    assert!(
-        state_index < resync_index,
-        "speed must be adopted before the client re-plans"
-    );
+    assert!(!frames.iter().any(|frame| matches!(frame, S2cMsg::MoveResult { .. })));
 }

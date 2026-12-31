@@ -282,26 +282,6 @@ fn the_bag_says_why_it_cannot_sell_without_a_shop() {
     assert_eq!(notice(&model), "商店买卖时才可出售");
 }
 
-#[test]
-fn everything_is_identified_at_once() {
-    // Arrange
-    let (mut model, world) = (UiModel::default(), world(ShopKind::Normal));
-    // Act
-    let (sent, _) = tap(&mut model, &world, ("shop_identify_all", "", 0, 0));
-    // Assert
-    assert!(
-        matches!(
-            sent[..],
-            [ServerAction::ItemService {
-                service: ui::ShopItemService::Identify,
-                all_items: true,
-                ..
-            }]
-        ),
-        "{sent:?}"
-    );
-}
-
 // ── Item menu ────────────────────────────────────────────────────────────
 
 #[test]

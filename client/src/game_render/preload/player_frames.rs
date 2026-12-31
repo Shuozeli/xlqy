@@ -9,12 +9,14 @@
 
 use bevy::asset::LoadState;
 use bevy::prelude::*;
+use xlqy_core::system_settings::ArtSet;
 use xlqy_core::{CharSnap, Sprite};
 
 use crate::game_render::actors::{
     attack_prefetch, idle_prefetch, jump_prefetch, locomotion_prefetch, spell_prefetch,
 };
 use crate::game_render::prepared_images::{self, PreparedImages};
+use crate::runtime_config::art_set;
 
 /// Stand, run, spell, 攻01, 攻02 and 跳跃: 10 frames x 8 directions each.
 pub(crate) const MAX_WARM_FRAMES: usize = 480;
@@ -28,21 +30,24 @@ struct Appearance {
     body: Option<Sprite>,
     mount: Option<Sprite>,
     mounted: bool,
+    art: ArtSet,
 }
 
 impl Appearance {
-    fn of(character: &CharSnap) -> Self {
+    fn of(character: &CharSnap, art: ArtSet) -> Self {
         Self {
             body: character.sprite.clone(),
             mount: character.mount_sprite.clone(),
             mounted: character.mount,
+            art,
         }
     }
 
-    fn matches(&self, character: &CharSnap) -> bool {
+    fn matches(&self, character: &CharSnap, art: ArtSet) -> bool {
         self.body == character.sprite
             && self.mount == character.mount_sprite
             && self.mounted == character.mount
+            && self.art == art
     }
 }
 
@@ -76,7 +81,7 @@ pub(crate) fn plan(character: &CharSnap) -> Vec<String> {
             urls.extend(jump_prefetch::frame_urls(body));
         }
     }
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = bevy::platform::collections::HashSet::new();
     urls.retain(|url| seen.insert(url.clone()));
     urls.truncate(MAX_WARM_FRAMES);
     urls
@@ -89,6 +94,9 @@ pub(crate) fn retained_bytes(count: usize) -> usize {
 }
 
 pub(crate) fn warm_player_frames(assets: Res<AssetServer>, mut warm: ResMut<PlayerWarm>) {
+    if !crate::runtime::asset_loading::is_viewport_map_ready() {
+        return;
+    }
     {
         let world = crate::runtime::inbox::FBS_WORLD.lock().unwrap();
         let Some(world) = world.as_ref() else {
@@ -97,12 +105,13 @@ pub(crate) fn warm_player_frames(assets: Res<AssetServer>, mut warm: ResMut<Play
         if world.char.sprite.is_none() {
             return;
         }
+        let art = art_set::shown();
         if !warm
             .appearance
             .as_ref()
-            .is_some_and(|appearance| appearance.matches(&world.char))
+            .is_some_and(|appearance| appearance.matches(&world.char, art))
         {
-            warm.appearance = Some(Appearance::of(&world.char));
+            warm.appearance = Some(Appearance::of(&world.char, art));
             warm.urls = plan(&world.char);
             warm.complete = false;
         }

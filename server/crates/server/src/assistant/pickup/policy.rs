@@ -38,6 +38,7 @@ impl Runtime {
         kind != ActivityKind::Pickup
             || (player.occupied_bag_slots <= SOURCE_BAG_GATE
                 && !self.pickup_state.attempted.contains(&target.entity_id)
+                && !self.has_no_way_to(&target.entity_id)
                 && source_distance_in_range(player.x, player.y, target.x, target.y, 400))
     }
 }

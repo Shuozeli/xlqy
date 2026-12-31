@@ -24,7 +24,6 @@ fn state_update(speed: u8, mounted: bool) -> xlqy_wire::S2cKind {
         sale_ad: String::new(),
         status_effects: Vec::new(),
         control: Default::default(),
-        manage_time_seconds: 0,
     }
 }
 

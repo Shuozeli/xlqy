@@ -6,7 +6,7 @@
 //! ground point, never at the lifted `Y - m_Z` (KmObj.cpp:49-74,
 //! KmMapDraw.cpp:49-67).
 
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 use xlqy_core::{RemoteMotionPoint, SkillVisualPlacement, SkillVisualPoint};
 

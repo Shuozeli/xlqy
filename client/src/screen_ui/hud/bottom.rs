@@ -52,7 +52,8 @@ pub fn draw(
     draw_quick_items(ui, frame, world, view);
     draw_quick_skills(ui, frame, world, model, view, now);
     draw_experience(ui, frame, view);
-    action_buttons::draw(ui, frame, world.char.mount);
+    let unread = xlqy_core::chat_window::unread_marks(model, world);
+    action_buttons::draw(ui, frame, world.char.mount, unread);
     // Source chat popovers extend above the action-button strip and therefore
     // register after it for both paint and interaction order.
     chat::draw(ui, frame, world, model);
@@ -240,7 +241,7 @@ fn draw_quick_skills(
                 // KmSkill::DrawQuick draws the 30x30 strip frame over the icon.
                 let overlay_rect = frame.rect(x + 3.0, BOTTOM_Y + 6.0, 30.0, 30.0);
                 let overlay_uri = assets::cooldown_uri(cooling);
-                let overlay_state = assets::paint(ui, overlay_uri.clone(), overlay_rect);
+                let overlay_state = assets::paint_over(ui, overlay_uri.clone(), overlay_rect);
                 // The observation needs its own semantic node: without it
                 // `observe_image` panics as soon as any skill starts cooling.
                 frame.record(
@@ -278,7 +279,7 @@ fn draw_quick_skills(
     let current_x = 197.0 + f32::from(model.current_quick_skill.min(9)) * SLOT;
     let current = frame.rect(current_x, BOTTOM_Y + 3.0, 37.0, 37.0);
     let current_uri = assets::frame_uri("current-skill", current_skill_frame(now));
-    let current_state = assets::paint(ui, current_uri.clone(), current);
+    let current_state = assets::paint_over(ui, current_uri.clone(), current);
     frame.record(
         "hud.current-skill",
         "hud",

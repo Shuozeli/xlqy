@@ -1,0 +1,6 @@
+{
+  "format": "xlqy-travel-scrolls",
+  "version": 1,
+  "cooldown_seconds": 10,
+  "seconds_after_player_fight": 10
+}

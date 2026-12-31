@@ -21,6 +21,7 @@ from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
+import assistant_motion_tools as MOTION
 from gameplay_browser import GameBrowser, static_asset_base
 from gameplay_browser.wasm import served_wasm_digest
 from gameplay_browser.driver import E2E_CHROME  # noqa: E402
@@ -54,7 +55,6 @@ def sibling(name: str):
 
 LIFECYCLE = sibling("assistant-control-dismount-pwright.py")
 TARGET = sibling("assistant-source-target-acquisition-pwright.py")
-PHASE = sibling("assistant-roam-same-cell-vacancy-pwright.py")
 RIGHT = sibling("right-click-skill-pwright.py")
 
 
@@ -227,7 +227,7 @@ def render_gate(browser: GameBrowser, present: set[str], absent: set[str] = froz
 
 
 def next_callback(browser: GameBrowser, backend: str) -> dict:
-    before = PHASE.scheduler_phase(backend, CHARACTER)
+    before = MOTION.scheduler_phase(backend, CHARACTER)
     current = before
     client_seconds = browser.ev(R + ".timeline.seconds")
     assert browser.ev(R + ".timeline.paused") is True
@@ -238,7 +238,7 @@ def next_callback(browser: GameBrowser, backend: str) -> dict:
             assert response.status == 204 and response.read() == b""
         deadline = time.monotonic() + 10
         while time.monotonic() < deadline:
-            current = PHASE.scheduler_phase(backend, CHARACTER)
+            current = MOTION.scheduler_phase(backend, CHARACTER)
             assert current["sim_ms"] == target, "external clock mutation"
             if (current["world_next_frame_due_ms"] > target
                     and current["next_assistant_poll_due_ms"] > target):
@@ -264,17 +264,17 @@ def history(browser: GameBrowser, kind: str, cursor: int) -> dict:
     return result
 
 
-def wait_snapshot(browser: GameBrowser, cursor: int, run_id: int) -> dict:
+def wait_told(browser: GameBrowser, cursor: int, run_id: int) -> dict:
+    """Wait until the server says what the Assistant does now.
+
+    It sends the whole snapshot, or only the small `state_changed` when the
+    client knows the rest already.
+    """
     browser.wait("(()=>{const h=JSON.parse(window.xlqy_transport_history(" + str(cursor)
                  + "));return !h.gap&&h.events.some(e=>e.event==='assistant_state'"
-                 + "&&e.source==='snapshot'&&e.run_id===" + str(run_id) + ");})()")
-    result = history(browser, "transport", cursor)
-    snapshots = [event for event in result["events"] if event["event"] == "assistant_state"
-                 and event["source"] == "snapshot" and event["run_id"] == run_id]
-    # The ordinary 100 ms session poll publishes intermediate snapshots too;
+                 + "&&e.run_id===" + str(run_id) + ");})()")
     # MainLoop itself is counted independently by the read-only phase route.
-    assert snapshots, result
-    return result
+    return history(browser, "transport", cursor)
 
 
 def main() -> None:
@@ -361,7 +361,7 @@ def main() -> None:
         report["run_id"] = run_id
         before_first = history(browser, "transport", 0)["latest"]
         report["acquire_tick"] = next_callback(browser, args.backend_url)
-        wait_snapshot(browser, before_first, run_id)
+        wait_told(browser, before_first, run_id)
         browser.wait(S + ".target_entity_id===" + json.dumps(a_id, ensure_ascii=False))
         report["cached_a"] = render_gate(browser, {a_id, b_id})
         assert report["cached_a"]["assistant"]["run_id"] == run_id
@@ -378,7 +378,7 @@ def main() -> None:
                      for key in ("confirmed", "predicted")]
         far_point = distant_a(positions, grid_row, grid_raw)
         report["geometry"]["a_departure"] = far_point
-        phase_before_loss = PHASE.scheduler_phase(args.backend_url, CHARACTER)
+        phase_before_loss = MOTION.scheduler_phase(args.backend_url, CHARACTER)
         despawn_cursor = history(browser, "transport", 0)["latest"]
         TARGET.post_control(args.backend_url, "/debug/simulation/combat/relocate",
                             {"map": MAP, "name": A_NAME, "index": 0,
@@ -391,7 +391,7 @@ def main() -> None:
         assert source_actor_state(args.backend_url, a_id)["position"] == list(far_point)
         report["b_world_after_departure"] = source_actor_state(args.backend_url, b_id)
         assert report["b_world_after_departure"] == b_before
-        assert PHASE.scheduler_phase(args.backend_url, CHARACTER)["mainloop_counter"] == phase_before_loss["mainloop_counter"]
+        assert MOTION.scheduler_phase(args.backend_url, CHARACTER)["mainloop_counter"] == phase_before_loss["mainloop_counter"]
         report["after_departure"] = render_gate(browser, {b_id}, {a_id})
         for field in ("id", "hp", "point"):
             assert (report["after_departure"]["actors"][b_id][field]
@@ -399,7 +399,7 @@ def main() -> None:
         action_cursor = history(browser, "action", 0)["latest"]
         first_cursor = history(browser, "transport", 0)["latest"]
         report["lost_tick"] = next_callback(browser, args.backend_url)
-        report["lost_transport"] = wait_snapshot(browser, first_cursor, run_id)
+        report["lost_transport"] = wait_told(browser, first_cursor, run_id)
         browser.wait(S + ".target_entity_id===''")
         report["after_lost_callback"] = render_gate(browser, {b_id}, {a_id})
         first_actions = history(browser, "action", action_cursor)
@@ -415,7 +415,7 @@ def main() -> None:
         assert report["lost_tick"]["before"]["mainloop_counter"] == phase_before_loss["mainloop_counter"]
         second_cursor = history(browser, "transport", 0)["latest"]
         report["reacquire_tick"] = next_callback(browser, args.backend_url)
-        report["reacquire_transport"] = wait_snapshot(browser, second_cursor, run_id)
+        report["reacquire_transport"] = wait_told(browser, second_cursor, run_id)
         browser.wait(S + ".target_entity_id===" + json.dumps(b_id, ensure_ascii=False))
         report["after_reacquire"] = render_gate(browser, {b_id}, {a_id})
         assert report["after_reacquire"]["assistant"]["run_id"] == run_id

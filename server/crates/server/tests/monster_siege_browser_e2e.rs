@@ -101,8 +101,10 @@ async fn production_monster_siege_multiplayer_browser_e2e() -> Result<()> {
     server
         .wait_for_player_field("monster-siege-leader-account", "攻城队长", "exp", 2_300_914)
         .await?;
+    // Each of his three kills may drop a piece that is recycled for up to 10.
+    let numen = 3_002..=3_032;
     server
-        .wait_for_player_field("monster-siege-leader-account", "攻城队长", "numen", 3_002)
+        .wait_for_player_field_in("monster-siege-leader-account", "攻城队长", "numen", numen)
         .await?;
     // 160_001 + 200_025 + 100_020: the 鬼兵头目 share gained its 1-exp
     // minimum teammate award in 4452d5326.

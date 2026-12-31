@@ -1,5 +1,5 @@
 use super::*;
-use xlqy_core::system_settings::FrameCap;
+use xlqy_core::system_settings::{ArtSet, FrameCap};
 use xlqy_core::{ScreenMode, SystemOption};
 
 #[test]
@@ -11,8 +11,8 @@ fn options_screen_mode_and_chosen_zoom_round_trip_through_ini_lines() {
     options[SystemOption::ConfirmItemSale.index()] = true;
 
     // Act
-    let encoded = encode(&(options, ScreenMode::Windowed, Some(WorldZoom::Fifty), None, None));
-    let (decoded, mode, zoom, _, _) = decode(&encoded);
+    let encoded = encode(&(options, ScreenMode::Windowed, Some(WorldZoom::Fifty), None, None, None));
+    let (decoded, mode, zoom, ..) = decode(&encoded);
 
     // Assert
     assert!(encoded.starts_with("version=2\n"), "{encoded}");
@@ -45,7 +45,7 @@ fn every_zoom_step_round_trips_and_unknown_steps_keep_the_default() {
     // Act
     let decoded: Vec<_> = WorldZoom::ALL
         .into_iter()
-        .map(|zoom| decode(&encode(&(options, ScreenMode::Fullscreen, Some(zoom), None, None))).2)
+        .map(|zoom| decode(&encode(&(options, ScreenMode::Fullscreen, Some(zoom), None, None, None))).2)
         .collect();
     let bogus = decode("version=2\nworld_zoom=75\n").2;
     let garbage = decode("version=2\nworld_zoom=big\n").2;
@@ -62,7 +62,7 @@ fn a_v2_file_keeps_a_chosen_eighty_percent() {
     let stored = "version=2\nscreen_mode=windowed\nworld_zoom=80\n";
 
     // Act
-    let (_, _, zoom, _, _) = decode(stored);
+    let (_, _, zoom, ..) = decode(stored);
 
     // Assert
     assert_eq!(zoom, Some(WorldZoom::Eighty));
@@ -74,7 +74,7 @@ fn legacy_files_without_a_zoom_line_follow_the_new_default() {
     let legacy = "opt.3=0\nscreen_mode=windowed\n";
 
     // Act
-    let (_, mode, zoom, _, _) = decode(legacy);
+    let (_, mode, zoom, ..) = decode(legacy);
 
     // Assert
     assert_eq!(mode, ScreenMode::Windowed);
@@ -87,7 +87,7 @@ fn legacy_eighty_percent_is_the_untouched_old_default_and_migrates() {
     let legacy = "opt.3=0\nscreen_mode=windowed\nworld_zoom=80\n";
 
     // Act
-    let (options, mode, zoom, _, _) = decode(legacy);
+    let (options, mode, zoom, ..) = decode(legacy);
 
     // Assert: the other settings survive; the zoom follows the 70% default.
     assert!(!options[SystemOption::Sound.index()]);
@@ -121,12 +121,13 @@ fn an_unknown_version_fails_closed_to_every_default() {
     let decoded = [decode(future), decode(corrupt)];
 
     // Assert
-    for (options, mode, zoom, ui_scale, frame_cap) in decoded {
+    for (options, mode, zoom, ui_scale, frame_cap, art) in decoded {
         assert_eq!(options, defaults.system_options);
         assert_eq!(mode, defaults.screen_mode);
         assert_eq!(zoom, None);
         assert_eq!(ui_scale, None);
         assert_eq!(frame_cap, None);
+        assert_eq!(art, None);
     }
 }
 
@@ -136,7 +137,7 @@ fn malformed_or_partial_options_keep_source_defaults() {
     let defaults = UiModel::default();
 
     // Act
-    let (decoded, mode, _, _, _) = decode("garbage\nopt.99=1\nopt.3=0\nscreen_mode=bogus\n");
+    let (decoded, mode, ..) = decode("garbage\nopt.99=1\nopt.3=0\nscreen_mode=bogus\n");
 
     // Assert
     let mut expected = defaults.system_options;
@@ -153,7 +154,7 @@ fn a_chosen_ui_scale_round_trips_as_an_optional_v2_line() {
 
     // Act
     let encoded = encode(&current(&model));
-    let (_, _, zoom, ui_scale, _) = decode(&encoded);
+    let (_, _, zoom, ui_scale, ..) = decode(&encoded);
 
     // Assert: no version bump; the world zoom stays untouched.
     assert!(encoded.starts_with("version=2\n"), "{encoded}");
@@ -186,7 +187,7 @@ fn every_ui_scale_step_round_trips_and_unknown_steps_keep_the_default() {
     // Act
     let decoded: Vec<_> = UiScale::ALL
         .into_iter()
-        .map(|scale| decode(&encode(&(options, ScreenMode::Fullscreen, None, Some(scale), None))).3)
+        .map(|scale| decode(&encode(&(options, ScreenMode::Fullscreen, None, Some(scale), None, None))).3)
         .collect();
     let bogus = decode("version=2\nui_scale=75\n").3;
     let too_big = decode("version=2\nui_scale=200\n").3;
@@ -201,7 +202,7 @@ fn every_ui_scale_step_round_trips_and_unknown_steps_keep_the_default() {
 fn ui_scale_and_world_zoom_are_stored_independently() {
     // Arrange
     let options = UiModel::default().system_options;
-    let prefs = (options, ScreenMode::Windowed, Some(WorldZoom::Fifty), Some(UiScale::OneTwenty), None);
+    let prefs = (options, ScreenMode::Windowed, Some(WorldZoom::Fifty), Some(UiScale::OneTwenty), None, Some(ArtSet::Enlarged));
 
     // Act
     let decoded = decode(&encode(&prefs));
@@ -216,7 +217,7 @@ fn a_v2_file_written_before_ui_scale_keeps_the_default_scale() {
     let stored = "version=2\nscreen_mode=windowed\nworld_zoom=60\n";
 
     // Act
-    let (_, _, zoom, ui_scale, _) = decode(stored);
+    let (_, _, zoom, ui_scale, ..) = decode(stored);
 
     // Assert
     assert_eq!(zoom, Some(WorldZoom::Sixty));
@@ -231,7 +232,7 @@ fn a_chosen_frame_cap_round_trips_and_an_unknown_rate_keeps_the_default() {
     // Act
     let decoded: Vec<_> = FrameCap::ALL
         .into_iter()
-        .map(|cap| decode(&encode(&(options, ScreenMode::Windowed, None, None, Some(cap)))).4)
+        .map(|cap| decode(&encode(&(options, ScreenMode::Windowed, None, None, Some(cap), None))).4)
         .collect();
     let unknown = decode("version=2\nframe_cap=45\n").4;
     let uncapped = decode("version=2\nframe_cap=0\n").4;
@@ -254,4 +255,33 @@ fn an_untouched_frame_cap_is_not_written() {
     // Assert
     assert!(!encoded.contains("frame_cap"));
     assert_eq!(model.settings.frame_cap, FrameCap::Sixty);
+}
+
+#[test]
+fn chosen_pictures_round_trip_and_an_unknown_set_keeps_the_default() {
+    // Arrange
+    let mut model = UiModel::default();
+    let untouched = encode(&current(&model));
+    model.settings.restore_art(Some(ArtSet::Enlarged));
+
+    // Act
+    let stored = decode(&encode(&current(&model))).5;
+    let unknown = decode("version=2\nart=sketch\n").5;
+
+    // Assert
+    assert_eq!((stored, unknown), (Some(ArtSet::Enlarged), None));
+    assert!(!untouched.contains("art="));
+    assert_eq!(UiModel::default().settings.art, ArtSet::Original);
+}
+
+#[test]
+fn the_enlarged_pictures_are_the_default_only_where_they_are_installed() {
+    // Arrange
+    let clients = [(true, true), (true, false), (false, true)];
+
+    // Act
+    let defaults = clients.map(|(installed, offered)| super::default_art(installed, offered));
+
+    // Assert
+    assert_eq!(defaults, [ArtSet::Enlarged, ArtSet::Original, ArtSet::Original]);
 }

@@ -454,12 +454,6 @@
   },
   {
    "domain": "ui.client",
-   "source": "离线托管",
-   "max_px": 94,
-   "where": "client/src/screen_ui/hud/popups.rs:305"
-  },
-  {
-   "domain": "ui.client",
    "source": "私",
    "max_px": 8,
    "where": "client/src/screen_ui/hud/chat/controls.rs:24"

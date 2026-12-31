@@ -26,7 +26,7 @@
           "currencies": { "gold": 10000000, "item_gold": 10000000 },
           "location": { "map": "杭州城", "x": 16768, "y": 9088 },
           "bag": [
-            { "slot": 0, "item": "魔魄", "quantity": 2 }
+            { "slot": 0, "item": "魔魄", "quantity": 2, "bound": true }
           ]
         },
         {
@@ -75,7 +75,7 @@
           "ascension": 3,
           "location": { "map": "试炼幻境", "x": 5536, "y": 7312 },
           "bag": [
-            { "slot": 0, "item": "魔魄", "quantity": 1 }
+            { "slot": 0, "item": "魔魄", "quantity": 1, "bound": true }
           ]
         },
         {
@@ -88,7 +88,7 @@
           "ascension": 3,
           "location": { "map": "杭州城", "x": 16256, "y": 9088 },
           "bag": [
-            { "slot": 0, "item": "魔魄", "quantity": 1 }
+            { "slot": 0, "item": "魔魄", "quantity": 1, "bound": true }
           ]
         }
       ]

@@ -171,33 +171,21 @@ impl TestServer {
         Ok(map)
     }
 
+    /// The quests of the selected source: who is asked, what is asked.
+    /// Rewards are paid by scripts, which this simulation does not run.
     fn load_quests(data: &PathBuf) -> std::sync::Arc<QuestCat> {
-        // Load quest catalogue from data/quests/
-        let dir = data.join("quests");
+        let path = data.join("tasks/task_presentation.json");
+        let raw = std::fs::read_to_string(&path).expect("read the quest texts");
+        let source: QuestSource = serde_json::from_str(&raw).expect("parse the quest texts");
         let mut cat = QuestCat::default();
-        if let Ok(entries) = std::fs::read_dir(&dir) {
-            for entry in entries.flatten() {
-                let path = entry.path();
-                let fname = path.file_name().and_then(|f| f.to_str()).unwrap_or("");
-                if fname == "catalogue.json"
-                    || path.extension().and_then(|e| e.to_str()) != Some("json")
-                {
-                    continue;
-                }
-                if let Ok(raw) = std::fs::read_to_string(&path) {
-                    if let Ok(q) = serde_json::from_str::<QuestDef>(&raw) {
-                        for step in &q.steps {
-                            for npc in &step.npc_names {
-                                cat.by_npc
-                                    .entry(npc.clone())
-                                    .or_default()
-                                    .push(q.id.clone());
-                            }
-                        }
-                        cat.defs.insert(q.id.clone(), q);
-                    }
+        for quest in source.tasks {
+            for npc in quest.steps.iter().flat_map(|step| &step.npc_names) {
+                let quests = cat.by_npc.entry(npc.clone()).or_default();
+                if !quests.contains(&quest.id) {
+                    quests.push(quest.id.clone());
                 }
             }
+            cat.defs.insert(quest.id.clone(), quest);
         }
         std::sync::Arc::new(cat)
     }
@@ -276,7 +264,6 @@ impl TestServer {
                     temporary_lifetime_secs: 0,
                     ai_timer: 0,
                     death_effect_cleanup_pending: false,
-                    kill_settlement_pending: false,
                     effects: Default::default(),
                     target_player: String::new(),
                     owner_name: String::new(),
@@ -379,6 +366,8 @@ impl MapInstance {
                 weapon_class: 0,
                 mount_appearance: None,
                 hidden: false,
+                active_title: String::new(),
+                active_title_tier: 0,
             })
             .collect()
     }
@@ -527,57 +516,34 @@ pub struct QuestCat {
     pub by_npc: HashMap<String, Vec<String>>,
 }
 
-/// Minimal QuestDef matching data/quests/*.json
+#[derive(serde::Deserialize)]
+struct QuestSource {
+    tasks: Vec<QuestDef>,
+}
+
+/// The part of a quest in data/tasks/task_presentation.json used here.
 #[derive(serde::Deserialize, Clone, Default)]
 pub struct QuestDef {
     pub id: String,
     #[serde(default)]
-    pub name: String,
-    #[serde(default)]
-    pub raw_type: String,
-    #[serde(default)]
-    pub completion_count: u32,
+    pub task_type: String,
     #[serde(default)]
     pub steps: Vec<QuestStep>,
 }
 #[derive(serde::Deserialize, Clone, Default)]
 pub struct QuestStep {
-    pub step_num: u32,
-    #[serde(alias = "npc", default)]
+    #[serde(default)]
     pub npc_names: Vec<String>,
     #[serde(default)]
-    pub task_text: String,
+    pub requirement_text: String,
     #[serde(default)]
-    pub required_items: Vec<ReqItem>,
-    #[serde(default)]
-    pub kill_targets: Vec<KillTarget>,
-    pub reward: Option<StepReward>,
+    pub requirements: Vec<Requirement>,
 }
+/// An item to bring or a monster to kill; the source does not say which.
 #[derive(serde::Deserialize, Clone)]
-pub struct ReqItem {
-    pub item_name: String,
-    pub count: u32,
-}
-#[derive(serde::Deserialize, Clone)]
-pub struct KillTarget {
-    pub npc: String,
-    pub count: u32,
-}
-#[derive(serde::Deserialize, Clone)]
-pub struct StepReward {
-    #[serde(default)]
-    pub exp: i64,
-    #[serde(default)]
-    pub gold: u64,
-    #[serde(default)]
-    pub reputation: i32,
-    #[serde(default)]
-    pub items: Vec<crate::framework::RewardItem>,
-}
-#[derive(serde::Deserialize, Clone)]
-pub struct RewardItem {
-    pub item_name: String,
-    pub count: u32,
+pub struct Requirement {
+    pub name: String,
+    pub required: u32,
 }
 
 #[derive(serde::Deserialize)]
@@ -1416,7 +1382,7 @@ pub async fn run_session(
                 let _ = (npc_id,);
             }
 
-            C2sMsg::Chat { channel, text, to } => {
+            C2sMsg::Chat { channel, text, to, .. } => {
                 let msg = S2cMsg::Chat {
                     channel,
                     from: player.name.clone(),
@@ -1588,7 +1554,6 @@ fn make_state_update(p: &PlayerState) -> S2cMsg {
         recover_thew: p.recovery_reserves[1],
         recover_mana: p.recovery_reserves[2],
         recover_dander: p.recovery_reserves[3],
-        manage_time_seconds: p.manage_time_seconds,
         dander_max: p.dander_max,
         status_effects: Vec::new(),
         control: Default::default(),
@@ -1691,94 +1656,62 @@ fn talk_to_npc_inline(npc_name: &str, player: &mut PlayerState, cat: &QuestCat) 
             continue;
         }
 
-        // Check items.
-        let items_ok = step.required_items.iter().all(|req| {
-            let have: u32 = player
-                .inventory
-                .bag
-                .iter()
-                .flatten()
-                .filter(|s| s.name == req.item_name)
-                .map(|s| s.quantity as u32)
-                .sum();
-            have >= req.count
-        });
-        // Check kills.
-        let kills_ok = step.kill_targets.iter().all(|kt| {
-            let key = format!("kill_{}", kt.npc);
-            player.task_vars.get(&key).copied().unwrap_or(0) as u32 >= kt.count
-        });
+        let held = |player: &PlayerState, name: &str| -> u32 {
+            let bag = player.inventory.bag.iter().flatten();
+            bag.filter(|slot| slot.name == name)
+                .map(|slot| u32::from(slot.quantity))
+                .sum()
+        };
+        let killed = |player: &PlayerState, name: &str| -> u32 {
+            let kills = player.task_vars.get(&format!("kill_{name}"));
+            kills.map_or(0, |kills| *kills as u32)
+        };
+        let missing: Vec<(String, u32)> = step
+            .requirements
+            .iter()
+            .filter_map(|req| {
+                let have = held(player, &req.name).max(killed(player, &req.name));
+                (have < req.required).then(|| (req.name.clone(), req.required - have))
+            })
+            .collect();
+        if !missing.is_empty() {
+            lines.push(format!("[{}]: {}", npc_name, step.requirement_text));
+            for (name, count) in missing {
+                lines.push(format!("  还需: {name} ×{count}"));
+            }
+            continue;
+        }
 
-        if items_ok && kills_ok {
-            // Consume items.
-            for req in &step.required_items {
-                let mut rem = req.count as u16;
-                for slot in player.inventory.bag.iter_mut().flatten() {
-                    if slot.name == req.item_name && rem > 0 {
-                        let take = rem.min(slot.quantity);
-                        slot.quantity -= take;
-                        rem -= take;
-                    }
+        for req in &step.requirements {
+            let kills = format!("kill_{}", req.name);
+            if killed(player, &req.name) >= req.required {
+                player.task_vars.insert(kills, 0);
+                continue;
+            }
+            let mut rem = req.required as u16;
+            for slot in &mut player.inventory.bag {
+                let Some(item) = slot.as_mut().filter(|item| item.name == req.name) else {
+                    continue;
+                };
+                let take = rem.min(item.quantity);
+                item.quantity -= take;
+                rem -= take;
+                if item.quantity == 0 {
+                    *slot = None;
                 }
-                player.inventory.bag.iter_mut().for_each(|s| {
-                    if let Some(sl) = s {
-                        if sl.quantity == 0 {
-                            *s = None;
-                        }
-                    }
-                });
             }
-            // Reset kills.
-            for kt in &step.kill_targets {
-                player.task_vars.insert(format!("kill_{}", kt.npc), 0);
-            }
-            // Grant reward.
-            if let Some(reward) = &step.reward {
-                player.exp += reward.exp;
-                player.gold += reward.gold;
-                player.fame += reward.reputation;
-                for item in &reward.items {
-                    for _ in 0..item.count {
-                        player.inventory.add_to_bag(xlqy3_shared::models::ItemSlot {
-                            name: item.item_name.clone(),
-                            quantity: 1,
-                            enchant: 0,
-                            bound: false,
-                            ..xlqy3_shared::models::ItemSlot::default()
-                        });
-                    }
-                }
-                lines.push(format!("获得经验 +{}", reward.exp));
-            }
-            let next = (stage + 1) as i32;
-            player.task_vars.insert(key, next);
-            if next as usize >= quest.steps.len() {
-                let repeatable = quest.raw_type == "循环任务" || quest.completion_count > 1;
-                if !repeatable {
-                    player.task_log.push(quest.id.clone());
-                } else {
-                    player.task_vars.insert(format!("task_{}", quest.id), 0);
-                }
-                lines.push(format!("[{}]: 任务「{}」完成！", npc_name, quest.name));
-            } else {
-                let next_step = &quest.steps[next as usize];
-                lines.push(format!("[{}]: {}", npc_name, next_step.task_text));
-            }
+        }
+        let next = (stage + 1) as i32;
+        player.task_vars.insert(key, next);
+        if let Some(next_step) = quest.steps.get(next as usize) {
+            lines.push(format!("[{}]: {}", npc_name, next_step.requirement_text));
         } else {
-            lines.push(format!("[{}]: {}", npc_name, step.task_text));
-            for req in &step.required_items {
-                let have: u32 = player
-                    .inventory
-                    .bag
-                    .iter()
-                    .flatten()
-                    .filter(|s| s.name == req.item_name)
-                    .map(|s| s.quantity as u32)
-                    .sum();
-                if have < req.count {
-                    lines.push(format!("  还需: {} ×{}", req.item_name, req.count - have));
-                }
+            if quest.task_type == "循环任务" {
+                player.task_vars.insert(format!("task_{}", quest.id), 0);
+            } else {
+                player.task_log.push(quest.id.clone());
             }
+            lines.push(format!("[{}]: 任务「{}」完成！", npc_name, quest.id));
         }
     }
     if lines.is_empty() {

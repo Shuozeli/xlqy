@@ -1,31 +1,29 @@
 //! party.rs — Server-authoritative party / group system for xlqy3.
 //!
-//! Roster membership, leadership, reconnect grace periods, round-robin
-//! rotation, and O(1) member lookup are delegated to `mmorpg-party` (from
-//! `realmkit`). This module provides the xlqy3-specific member metadata,
-//! exp/loot distribution modes, `S2cMsg::TeamUpdate` projection, and source
+//! [`roster`] is one team and what happens in it when members go offline;
+//! [`PartyList`] are all teams of the server. This module also has the
+//! distribution modes, the `S2cMsg::TeamUpdate` projection and the source
 //! experience formulas.
 //!
 //! Reference: originalxlqy2/GameServerMySQL/Src/GameMain.cpp::NpcBeKilled
 
-use std::time::{Duration, Instant};
+pub(crate) mod kept;
+mod roster;
 
-use mmorpg_party::{PartyConfig, PartyId, PartyRegistry};
+use std::collections::{BTreeMap, HashMap};
+use std::time::Duration;
+
 use xlqy3_shared::models::{PlayerState, S2cMsg, TeamMember};
 
-/// How long a member whose connection dropped keeps their team slot
-/// (2026-11-23). A reconnect inside it restores the membership silently.
-pub const TEAM_GRACE: Duration = Duration::from_secs(60);
+pub use roster::Party;
+use roster::{PartyId, Passed};
 
-/// One grace period that ran out (see [`PartyList::expire_absent`]).
+/// The lead of an absent leader went on ([`PartyList::pass_time`]).
 #[derive(Debug, Clone)]
-pub struct ExpiredAbsence {
-    pub name: String,
-    #[allow(dead_code)]
-    pub was_leader: bool,
-    /// The team left behind: its update and present members, or `None`
-    /// when nobody is present (a sole member's team dissolves silently).
-    pub team: Option<(S2cMsg, Vec<String>)>,
+pub struct LeadWentOn {
+    pub from: String,
+    pub update: S2cMsg,
+    pub recipients: Vec<String>,
 }
 
 /// The selected server rejects a join only when the current roster already
@@ -55,7 +53,26 @@ pub enum PartyItemMode {
     RoundRobin,
 }
 
-/// xlqy3-specific distribution settings stored in `mmorpg_party::Party::policy`.
+impl PartyExpMode {
+    pub(crate) fn from_stored(value: u8) -> Self {
+        match value {
+            1 => Self::Shared,
+            _ => Self::Exclusive,
+        }
+    }
+}
+
+impl PartyItemMode {
+    pub(crate) fn from_stored(value: u8) -> Self {
+        match value {
+            1 => Self::Free,
+            2 => Self::RoundRobin,
+            _ => Self::Personal,
+        }
+    }
+}
+
+/// How a team shares.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct PartyPolicy {
     pub exp_mode: PartyExpMode,
@@ -99,14 +116,6 @@ pub(crate) struct SourcePartySnapshot {
     pub members: Vec<String>,
 }
 
-/// Runtime party backed by `mmorpg-party`.
-pub type Party = mmorpg_party::Party<String, PartyMember, PartyPolicy>;
-
-/// Format a `PartyId` in xlqy3's canonical `"party/{id:016x}"` representation.
-pub fn format_party_id(id: PartyId) -> String {
-    format!("party/{:016x}", id.0)
-}
-
 /// Dissolution message — tells clients the party is gone.
 pub fn dissolved_msg() -> S2cMsg {
     S2cMsg::TeamUpdate {
@@ -121,7 +130,9 @@ pub fn dissolved_msg() -> S2cMsg {
 /// xlqy3 projection and loot-rotation helpers on [`Party`].
 pub trait XlqyPartyExt {
     fn id_string(&self) -> String;
+    /// The names of the members who are online.
     fn member_names(&self) -> Vec<String>;
+    /// Whether `name` is in this team and online.
     fn contains(&self, name: &str) -> bool;
     fn is_full(&self) -> bool;
     #[allow(dead_code)]
@@ -135,7 +146,7 @@ pub trait XlqyPartyExt {
 
 impl XlqyPartyExt for Party {
     fn id_string(&self) -> String {
-        format_party_id(self.id())
+        format!("party/{:016x}", self.id().0)
     }
 
     fn member_names(&self) -> Vec<String> {
@@ -143,11 +154,11 @@ impl XlqyPartyExt for Party {
     }
 
     fn contains(&self, name: &str) -> bool {
-        self.members().iter().any(|m| m.id == name)
+        self.member(name).is_some()
     }
 
     fn is_full(&self) -> bool {
-        self.occupied_slots() >= MAX_PARTY_SIZE
+        Party::is_full(self)
     }
 
     fn exp_mode(&self) -> PartyExpMode {
@@ -179,20 +190,22 @@ impl XlqyPartyExt for Party {
 
     fn team_update_msg(&self) -> S2cMsg {
         let members: Vec<TeamMember> = self
-            .display_roster()
-            .into_iter()
+            .everybody()
+            .iter()
             .map(|slot| {
-                let m = slot.meta;
+                let m = &slot.meta;
                 TeamMember {
                     name: slot.id.clone(),
                     level: m.level,
                     profession: m.profession,
-                    life: m.life,
+                    // Who is away has an empty life bar and no client kind;
+                    // clients show that as offline.
+                    life: if slot.online { m.life } else { 0 },
                     life_max: m.life_max,
-                    online_client: if slot.is_absent {
-                        xlqy3_shared::models::ClientKind::Unspecified
-                    } else {
+                    online_client: if slot.online {
                         m.online_client
+                    } else {
+                        xlqy3_shared::models::ClientKind::Unspecified
                     },
                     gender: m.gender,
                 }
@@ -220,35 +233,42 @@ impl XlqyPartyExt for Party {
 
 // ── PartyList ─────────────────────────────────────────────────────────────────
 
-/// Server-wide party registry backed by [`mmorpg_party::PartyRegistry`].
-#[derive(Debug)]
+/// All teams of the server, whether their members are online or not.
+#[derive(Debug, Default)]
 pub struct PartyList {
-    inner: PartyRegistry<String, PartyMember, PartyPolicy>,
-}
-
-impl Default for PartyList {
-    fn default() -> Self {
-        Self::new()
-    }
+    teams: BTreeMap<PartyId, Party>,
+    /// Everybody who is in a team, online or not. Nobody is in two.
+    team_of: HashMap<String, PartyId>,
+    last_id: u64,
+    /// After a restart no lead goes on before this time.
+    leads_stay_until_ms: u64,
+    /// People, leaders or rules changed since [`Self::take_changed`].
+    changed: bool,
 }
 
 impl PartyList {
     pub fn new() -> Self {
-        Self {
-            inner: PartyRegistry::new(PartyConfig {
-                max_size: MAX_PARTY_SIZE,
-                grace_period: TEAM_GRACE,
-            }),
-        }
+        Self::default()
     }
 
-    /// Find the party a player is in (by member lookup).
+    /// The team `name` is in, online or not.
+    pub fn team_of(&self, name: &str) -> Option<&Party> {
+        self.teams.get(self.team_of.get(name)?)
+    }
+
+    fn team_of_mut(&mut self, name: &str) -> Option<&mut Party> {
+        self.teams.get_mut(self.team_of.get(name)?)
+    }
+
+    /// The team `name` plays in now. Whoever is offline plays in none.
     pub fn find_by_member(&self, name: &str) -> Option<&Party> {
-        self.inner.find_by_member(&name.to_string())
+        self.team_of(name)
+            .filter(|party| party.member(name).is_some())
     }
 
     pub fn find_by_member_mut(&mut self, name: &str) -> Option<&mut Party> {
-        self.inner.find_by_member_mut(&name.to_string())
+        self.team_of_mut(name)
+            .filter(|party| party.member(name).is_some())
     }
 
     pub fn find_by_leader(&self, leader: &str) -> Option<&Party> {
@@ -260,18 +280,45 @@ impl PartyList {
         self.find_by_member_mut(name)
     }
 
+    /// Why nobody can join the full team of `member`.
+    pub fn full_text(&self, member: &str) -> String {
+        match self.team_of(member).map_or(0, Party::offline_count) {
+            0 => xlqy3_shared::tr!("队伍人数已满").into(),
+            offline => xlqy3_shared::tr!(
+                "队伍人数已满，其中{}人离线，队长可以把离线的队员移出队伍",
+                offline
+            ),
+        }
+    }
+
+    /// Why the team of `member` cannot do what only its leader can, and for
+    /// how long: the leader is away, and the lead goes on by itself.
+    pub fn leader_away_text(&self, member: &str, now_ms: u64) -> Option<String> {
+        let party = self.find_by_member(member)?;
+        if party.leader_is_online() {
+            return None;
+        }
+        let wait = Duration::from_secs(crate::v3_config::current().team.leader_away_secs);
+        // The time runs from the next second on, if it does not yet.
+        let from_now = now_ms + wait.as_millis() as u64;
+        let at_ms = party.lead_goes_at_ms.unwrap_or(from_now);
+        let left_ms = at_ms.max(self.leads_stay_until_ms).saturating_sub(now_ms);
+        Some(xlqy3_shared::tr!(
+            "队长不在线，约 {} 秒后会自动转给在线的队员，请到时再试",
+            left_ms.div_ceil(1_000).max(1)
+        ))
+    }
+
     pub(crate) fn source_snapshots(&self) -> Vec<SourcePartySnapshot> {
-        let mut snapshots = self
-            .inner
-            .iter()
+        self.teams
+            .values()
             .map(|party| SourcePartySnapshot {
                 id: party.id_string(),
                 leader: party.leader().clone(),
                 members: party.member_names(),
             })
-            .collect::<Vec<_>>();
-        snapshots.sort_by(|left, right| left.id.cmp(&right.id));
-        snapshots
+            .filter(|team| !team.members.is_empty())
+            .collect()
     }
 
     /// Rekey one source roster node without changing party identity or join
@@ -281,13 +328,14 @@ impl PartyList {
         old_name: &str,
         new_name: &str,
     ) -> Option<(S2cMsg, Vec<String>)> {
-        let party_id = self
-            .inner
-            .rekey_member(&old_name.to_string(), new_name.to_string())?;
-        let party = self.inner.get_mut(party_id)?;
-        if let Some(entry) = party.member_mut(&new_name.to_string()) {
-            entry.meta.name = new_name.to_string();
+        if self.team_of.contains_key(new_name) {
+            return None;
         }
+        let id = self.team_of.remove(old_name)?;
+        self.team_of.insert(new_name.to_owned(), id);
+        self.changed = true;
+        let party = self.teams.get_mut(&id)?;
+        party.rename(old_name, new_name);
         Some((party.team_update_msg(), party.member_names()))
     }
 
@@ -295,11 +343,32 @@ impl PartyList {
 
     /// Create a new party with `leader` as founder. Returns None if already in a party.
     pub fn create_with_life_max(&mut self, leader: &PlayerState, life_max: i32) -> Option<S2cMsg> {
-        let party_id = self
-            .inner
-            .create(leader.name.clone(), PartyMember::from_player(leader, life_max))
-            .ok()?;
-        Some(self.inner.get(party_id)?.team_update_msg())
+        let leader = PartyMember::from_player(leader, life_max);
+        let id = self.add_team(leader, true)?;
+        Some(self.teams.get(&id)?.team_update_msg())
+    }
+
+    fn add_team(&mut self, leader: PartyMember, online: bool) -> Option<PartyId> {
+        if self.team_of.contains_key(&leader.name) {
+            return None;
+        }
+        self.last_id += 1;
+        let id = PartyId(self.last_id);
+        self.team_of.insert(leader.name.clone(), id);
+        self.teams.insert(id, Party::new(id, leader, online));
+        self.changed = true;
+        Some(id)
+    }
+
+    fn add_member(&mut self, id: PartyId, member: PartyMember, online: bool) -> Option<&Party> {
+        if self.team_of.contains_key(&member.name) {
+            return None;
+        }
+        let party = self.teams.get_mut(&id).filter(|party| !party.is_full())?;
+        self.team_of.insert(member.name.clone(), id);
+        party.add(member, online);
+        self.changed = true;
+        Some(party)
     }
 
     #[cfg(test)]
@@ -314,15 +383,9 @@ impl PartyList {
         invitee: &PlayerState,
         life_max: i32,
     ) -> Option<(S2cMsg, Vec<String>)> {
-        let party_id = self.find_by_leader(leader_name)?.id();
-        self.inner
-            .add_member(
-                party_id,
-                invitee.name.clone(),
-                PartyMember::from_player(invitee, life_max),
-            )
-            .ok()?;
-        let party = self.inner.get(party_id)?;
+        let id = self.find_by_leader(leader_name)?.id();
+        let member = PartyMember::from_player(invitee, life_max);
+        let party = self.add_member(id, member, true)?;
         Some((party.team_update_msg(), party.member_names()))
     }
 
@@ -342,97 +405,111 @@ impl PartyList {
         self.accept_invite_with_life_max(leader_name, invitee, invitee.life_max)
     }
 
-    /// Remove a player from their party (leave or kick).
-    /// Returns (S2cMsg, members_to_notify, party_dissolved).
+    /// Remove a player, online or not, from their party (leave or kick).
+    /// Returns the update, the online members to notify (when the team is
+    /// gone: who was online before), and whether the team is gone.
     pub fn leave(&mut self, name: &str) -> Option<(S2cMsg, Vec<String>, bool)> {
-        let old_members = self.find_by_member(name)?.member_names();
-        let outcome = self.inner.remove_member(&name.to_string())?;
-        if outcome.new_leader.is_none() {
-            Some((dissolved_msg(), old_members, true))
-        } else {
-            let party = self.inner.get(outcome.party_id)?;
-            Some((party.team_update_msg(), outcome.remaining_present, false))
+        let id = self.team_of.remove(name)?;
+        self.changed = true;
+        let party = self.teams.get_mut(&id)?;
+        let old_members = party.member_names();
+        party.remove(name);
+        if party.everybody().is_empty() {
+            self.teams.remove(&id);
+            return Some((dissolved_msg(), old_members, true));
         }
+        Some((party.team_update_msg(), party.member_names(), false))
     }
 
-    /// The connection of `name` dropped: keep their slot for `grace`.
-    pub fn suspend(
+    /// `name` goes offline and stays in the team.
+    pub fn go_offline(&mut self, name: &str) -> Option<(S2cMsg, Vec<String>)> {
+        let party = self.find_by_member_mut(name)?;
+        party.member_mut(name)?.online = false;
+        Some((party.team_update_msg(), party.member_names()))
+    }
+
+    /// `player` is online again. `None` for somebody who is in no team or
+    /// was not away.
+    pub fn come_back(
         &mut self,
-        name: &str,
-        now: Instant,
-        grace: Duration,
+        player: &PlayerState,
+        life_max: i32,
     ) -> Option<(S2cMsg, Vec<String>)> {
-        let outcome = self
-            .inner
-            .mark_absent_with_grace(&name.to_string(), now, grace)?;
-        let party = self.inner.get(outcome.party_id)?;
-        Some((party.team_update_msg(), outcome.remaining_present))
+        let party = self.team_of_mut(&player.name)?;
+        let slot = party.slot_mut(&player.name).filter(|slot| !slot.online)?;
+        slot.online = true;
+        slot.meta = PartyMember::from_player(player, life_max);
+        party.empty_since_ms = None;
+        let answer = (party.team_update_msg(), party.member_names());
+        self.changed = true;
+        Some(answer)
     }
 
-    /// `player` reconnected inside their grace period: restore the slot and,
-    /// when they led the team (or nobody else is present), the leadership.
-    pub fn resume(&mut self, player: &PlayerState, life_max: i32) -> Option<(S2cMsg, Vec<String>)> {
-        let outcome = self
-            .inner
-            .restore_absent(&player.name, PartyMember::from_player(player, life_max))?;
-        let party = self.inner.get(outcome.party_id)?;
-        Some((party.team_update_msg(), outcome.present_members))
+    pub fn is_offline_teammate(&self, player: &str, other: &str) -> bool {
+        let slot = self.team_of(player).and_then(|party| party.slot(other));
+        slot.is_some_and(|slot| !slot.online)
     }
 
-    /// Whether `name` holds a slot in their grace period.
-    #[allow(dead_code)]
+    /// Whether `name` is offline and in a team.
+    #[cfg(test)]
     pub fn is_absent(&self, name: &str) -> bool {
-        self.inner.is_absent(&name.to_string())
+        self.is_offline_teammate(name, name)
     }
 
-    /// End every grace period that ran out by `now`.
-    pub fn expire_absent(&mut self, now: Instant) -> Vec<ExpiredAbsence> {
-        self.inner
-            .expire_absent(now)
-            .into_iter()
-            .map(|entry| {
-                let team = if entry.dissolved || entry.remaining_present.is_empty() {
-                    None
-                } else {
-                    self.inner
-                        .get(entry.party_id)
-                        .map(|party| (party.team_update_msg(), entry.remaining_present))
-                };
-                ExpiredAbsence {
-                    name: entry.id,
-                    was_leader: entry.was_leader,
-                    team,
-                }
-            })
-            .collect()
+    /// It is `now_ms`: hand the lead of leaders who stay away on, and give up
+    /// teams in which nobody has been online for long (`TeamConfig`).
+    pub fn pass_time(&mut self, now_ms: u64) -> Vec<LeadWentOn> {
+        let rules = &crate::v3_config::current().team;
+        let wait = Duration::from_secs(rules.leader_away_secs);
+        let keep_empty = Duration::from_secs(rules.empty_team_days * 24 * 60 * 60);
+        let not_before = self.leads_stay_until_ms;
+        let mut went_on = Vec::new();
+        let mut given_up = Vec::new();
+        for (id, party) in &mut self.teams {
+            match party.pass_time(now_ms, wait, not_before, keep_empty) {
+                Passed::Nothing => continue,
+                Passed::Emptied => {}
+                Passed::GivenUp => given_up.push(*id),
+                Passed::LeadWentOn(from) => went_on.push(LeadWentOn {
+                    from,
+                    update: party.team_update_msg(),
+                    recipients: party.member_names(),
+                }),
+            }
+            self.changed = true;
+        }
+        for id in given_up {
+            self.teams.remove(&id);
+            self.team_of.retain(|_, team| *team != id);
+        }
+        went_on
+    }
+
+    /// Whether there is something to save since the last call.
+    pub(crate) fn take_changed(&mut self) -> bool {
+        std::mem::take(&mut self.changed)
     }
 
     /// Kick a present or absent member — only the leader may do this.
     pub fn kick(&mut self, leader_name: &str, target: &str) -> Option<(S2cMsg, Vec<String>, bool)> {
-        let outcome = self
-            .inner
-            .kick_member(&leader_name.to_string(), &target.to_string())
-            .ok()?;
-        if outcome.new_leader.is_none() {
-            Some((dissolved_msg(), Vec::new(), true))
-        } else {
-            let party = self.inner.get(outcome.party_id)?;
-            Some((party.team_update_msg(), outcome.remaining_present, false))
+        let party = self.find_by_leader(leader_name)?;
+        if leader_name == target || party.slot(target).is_none() {
+            return None;
         }
+        self.leave(target)
     }
 
     /// Transfer source team leadership while preserving party identity and
-    /// roster order.
+    /// roster order. Only somebody who is online can take it.
     pub fn transfer_leader(&mut self, actor: &str, target: &str) -> Option<(S2cMsg, Vec<String>)> {
-        if actor == target {
+        let party = self.find_by_member_mut(actor)?;
+        if actor == target || party.leader() != actor || party.member(target).is_none() {
             return None;
         }
-        let party_id = self
-            .inner
-            .transfer_leader(&actor.to_string(), &target.to_string())
-            .ok()?;
-        let party = self.inner.get(party_id)?;
-        Some((party.team_update_msg(), party.member_names()))
+        party.set_leader(target);
+        let answer = (party.team_update_msg(), party.member_names());
+        self.changed = true;
+        Some(answer)
     }
 
     /// Change the selected source experience distribution mode.
@@ -441,12 +518,7 @@ impl PartyList {
         actor: &str,
         mode: PartyExpMode,
     ) -> Option<(S2cMsg, Vec<String>)> {
-        let party = self.find_by_member_mut(actor)?;
-        if party.leader() != actor {
-            return None;
-        }
-        party.policy.exp_mode = mode;
-        Some((party.team_update_msg(), party.member_names()))
+        self.set_policy(actor, |policy| policy.exp_mode = mode)
     }
 
     /// Change the selected source item distribution mode.
@@ -455,12 +527,22 @@ impl PartyList {
         actor: &str,
         mode: PartyItemMode,
     ) -> Option<(S2cMsg, Vec<String>)> {
+        self.set_policy(actor, |policy| policy.item_mode = mode)
+    }
+
+    fn set_policy(
+        &mut self,
+        actor: &str,
+        set: impl FnOnce(&mut PartyPolicy),
+    ) -> Option<(S2cMsg, Vec<String>)> {
         let party = self.find_by_member_mut(actor)?;
         if party.leader() != actor {
             return None;
         }
-        party.policy.item_mode = mode;
-        Some((party.team_update_msg(), party.member_names()))
+        set(&mut party.policy);
+        let answer = (party.team_update_msg(), party.member_names());
+        self.changed = true;
+        Some(answer)
     }
 
     /// Update a member's live stats in their party.
@@ -522,8 +604,8 @@ pub fn source_exp_shares(base_exp: i64, member_count: usize, mode: PartyExpMode)
 // ── Tests ─────────────────────────────────────────────────────────────────────
 
 #[cfg(test)]
-#[path = "party/grace_tests.rs"]
-mod grace_tests;
+#[path = "party/offline_tests.rs"]
+mod offline_tests;
 
 #[cfg(test)]
 mod tests {

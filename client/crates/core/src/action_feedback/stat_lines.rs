@@ -25,7 +25,7 @@
 
 use std::sync::atomic::{AtomicI64, Ordering};
 
-use crate::WorldSnapshot;
+use crate::{SystemLineKind, WorldSnapshot};
 
 /// Smallest experience gain that gets a line. The source value is 1000; the
 /// phone has no room for the character window beside the fight and logs every
@@ -81,32 +81,38 @@ impl StatBaseline {
         if self.name.is_empty() || self.name != world.char.name {
             return false;
         }
-        let lines = self.lines(world);
-        let changed = !lines.is_empty();
-        for line in lines {
+        let gains = self.gains(world);
+        let finished = self.finished_requirements(world);
+        let changed = !gains.is_empty() || !finished.is_empty();
+        for line in gains {
+            super::push_line_of(world, SystemLineKind::Gain, line);
+        }
+        for line in finished {
             super::push_system_line(world, line);
         }
         changed
     }
 
-    fn lines(&self, world: &WorldSnapshot) -> Vec<String> {
+    fn gains(&self, world: &WorldSnapshot) -> Vec<String> {
         let mut lines = Vec::new();
         let gold = world.char.gold - self.gold;
         if gold >= 10 {
-            lines.push(crate::tr!(fmt "你得到了{gold}仙币"));
+            let amt = crate::v3_ui::format_money_zh(gold as u64);
+            lines.push(crate::tr!(fmt "你得到了{amt} 钱"));
         }
         if gold <= -10 {
-            let gold = -gold;
-            lines.push(crate::tr!(fmt "你失去了{gold}仙币"));
+            let amt = crate::v3_ui::format_money_zh((-gold) as u64);
+            lines.push(crate::tr!(fmt "你失去了{amt} 钱"));
         }
         if let Some(before) = self.store_gold.filter(|_| world.store_gold_known) {
             let gold = world.store_gold - before;
             if gold >= 10 {
-                lines.push(crate::tr!(fmt "你存了{gold}仙币"));
+                let amt = crate::v3_ui::format_money_zh(gold as u64);
+                lines.push(crate::tr!(fmt "你存了{amt} 钱"));
             }
             if gold <= -10 {
-                let gold = -gold;
-                lines.push(crate::tr!(fmt "你取了{gold}仙币"));
+                let amt = crate::v3_ui::format_money_zh((-gold) as u64);
+                lines.push(crate::tr!(fmt "你取了{amt} 钱"));
             }
         }
         let exp = world.char.exp - self.exp;
@@ -141,6 +147,11 @@ impl StatBaseline {
             let favor = -favor;
             lines.push(crate::tr!(fmt "你失去了{favor}好感"));
         }
+        lines
+    }
+
+    fn finished_requirements(&self, world: &WorldSnapshot) -> Vec<String> {
+        let mut lines = Vec::new();
         for quest in &world.quests {
             for (index, objective) in quest.objectives.iter().enumerate() {
                 let key = (quest.id.clone(), quest.step, index);

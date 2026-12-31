@@ -65,5 +65,15 @@ game.example.com {
 	# the game server's allowlist (XLQY_WEB_ORIGINS) names the CDN page.
 	@webMirrorPage header Origin https://game.example.com
 	request_header @webMirrorPage Origin https://play.example.com
+	# While the game server is restarted, a player who comes back waits here
+	# until it listens again, instead of being refused and trying much later.
+	# Only the game connection: requests that change something on their own
+	# (sign up, gift codes) are never tried twice. A reload must not cut the
+	# players off, so open connections stay for the delay.
+	reverse_proxy /ws 127.0.0.1:7003 {
+		lb_try_duration 6s
+		lb_try_interval 100ms
+		stream_close_delay 1h
+	}
 	reverse_proxy 127.0.0.1:7003
 }

@@ -25,7 +25,7 @@ pub(in crate::session) async fn prepare_combat(
     let ready = port.player().map == token.map_id && prepare(port).await?;
     let player = port.player();
     let mut world = world.lease().await;
-    let observation = assistant::observe_world(player, &world);
+    let observation = assistant::observe_world(player, &world, port.visibility());
     Ok(world
         .assistant_runtimes
         .get_mut(&player.name)

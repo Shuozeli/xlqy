@@ -715,6 +715,62 @@ mod tests {
     }
 
     #[test]
+    fn new_year_has_the_drops_of_its_days_and_no_more_numen() {
+        use xlqy3_shared::v3::config::V3ConfigBundle;
+        use xlqy3_shared::v3::dynamic_rates::resolve_calendar_period;
+
+        // Arrange
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        let calendar = EventCalendar::load(&data).expect("production calendar");
+        let rates = V3ConfigBundle::load_from_dir(&data.join("v3")).unwrap();
+        let events = |day: NaiveDate| -> Vec<_> {
+            EVENTS
+                .iter()
+                .map(|info| {
+                    let enabled = calendar.event_enabled(info.event, day);
+                    (enabled, calendar.event_always_open(info.event, day))
+                })
+                .collect()
+        };
+        let ordinary = events(date("2026-12-23"));
+
+        // Equipment, gold affixes, rare drops, time of bosses, 天兽令.
+        for (day, wanted) in [
+            // The holiday.
+            ("2027-01-01", [1.6, 1.8, 2.0, 0.65, 0.005]),
+            // A weekend.
+            ("2027-01-02", [1.35, 1.4, 1.5, 0.8, 0.002]),
+            ("2027-01-03", [1.35, 1.4, 1.5, 0.8, 0.002]),
+        ] {
+            let day = date(day);
+            for hour in [0, 12, 20, 23] {
+                // Act
+                let beijing = day.and_hms_opt(hour, 0, 0).unwrap().and_utc();
+                let now = beijing.timestamp_millis() - 8 * 3_600_000;
+                let period = resolve_calendar_period(now as u64, &rates.dynamic_rates);
+
+                // Assert
+                let drops = [
+                    period.equip_drop_mult,
+                    period.gold_affix_mult,
+                    period.rare_drop_mult,
+                    period.boss_respawn_mult,
+                    period.bonus_beast_token_chance,
+                ];
+                assert_eq!(drops, wanted, "{day} at {hour}");
+            }
+            assert_eq!(events(day), ordinary, "{day}");
+            let kinds = [
+                MultiplierKind::KillNumen,
+                MultiplierKind::KillExp,
+                MultiplierKind::GlobalExp,
+            ];
+            let percents = kinds.map(|kind| calendar.percent(kind, day));
+            assert_eq!(percents, [100, 100, 100], "{day}");
+        }
+    }
+
+    #[test]
     fn clearing_always_open_restores_the_timed_event() {
         // Arrange
         let mut value = production();

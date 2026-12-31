@@ -116,6 +116,11 @@ pub fn map_groups(content: &Path) -> Result<Vec<Group>> {
     Ok(groups)
 }
 
+/// Whether an `assets/`-relative path goes into a map pack.
+pub fn is_map_image(path: &str) -> bool {
+    path.ends_with(".png") && path.split_once('/').is_some_and(|(root, _)| IMAGE_ROOTS.contains(&root))
+}
+
 /// One PNG as a one-cell sprite pack (indexed: indices + palette).
 fn image_pack(bytes: &[u8], compressor: &mut zstd::bulk::Compressor<'_>) -> Result<Vec<u8>> {
     let table = FrameTable::default();

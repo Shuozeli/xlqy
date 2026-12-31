@@ -63,6 +63,7 @@ async fn parked(until: Instant) -> Parked {
                 .unwrap(),
         )
     };
+    world.save_to(&storage_url);
     transition_connected_to_managed(
         &world,
         &storage_url,
@@ -72,7 +73,7 @@ async fn parked(until: Instant) -> Parked {
         &token,
         combat,
         remote_recall,
-        Some(until),
+        until,
     )
     .await
     .unwrap();
@@ -148,6 +149,7 @@ async fn choosing_another_character_saves_and_releases_the_parked_one() {
 
     // Assert
     wait_until_released(&world, &stored.name).await;
+    world.saves_written().await.unwrap();
     assert!(!world.lease().await.owners.parked.contains_key(&stored.name));
     assert_eq!(stored_level(&storage_url, &stored.name), 31);
 }
@@ -164,8 +166,76 @@ async fn a_parked_character_nobody_takes_back_is_saved_and_released() {
 
     // Act
     wait_until_released(&world, &stored.name).await;
+    world.saves_written().await.unwrap();
 
     // Assert
     assert!(!world.lease().await.owners.parked.contains_key(&stored.name));
     assert_eq!(stored_level(&storage_url, &stored.name), 31);
+}
+
+/// Others go on changing the parked character while its next session takes
+/// it over: nothing of that may be lost.
+#[tokio::test]
+async fn a_change_during_the_reconnect_is_kept() {
+    // Arrange: two sessions that wake each other, so that one always has a
+    // turn between two steps of the login.
+    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::sync::Arc;
+    use tokio::sync::Notify;
+    let parked = parked(Instant::now() + Duration::from_secs(60)).await;
+    let (world, name) = (parked.world.clone(), parked.stored.name.clone());
+    let before = world.lease().await.online[&name].gold;
+    let given = Arc::new(AtomicU64::new(0));
+    let (a, b) = (Arc::new(Notify::new()), Arc::new(Notify::new()));
+    for (mine, other) in [(a.clone(), b.clone()), (b.clone(), a.clone())] {
+        let (world, name, given) = (world.clone(), name.clone(), given.clone());
+        tokio::spawn(async move {
+            loop {
+                mine.notified().await;
+                other.notify_one();
+                let mut world = world.open();
+                if !world.owners.parked.contains_key(&name) {
+                    return;
+                }
+                world.online.get_mut(&name).unwrap().gold += 1;
+                given.fetch_add(1, Ordering::Relaxed);
+            }
+        });
+    }
+    a.notify_one();
+
+    // Act
+    let owned = tokio::spawn(async move {
+        admit_character_session(
+            &parked.world,
+            &parked.storage_url,
+            ACCOUNT,
+            parked.stored,
+            parked.revision,
+            Instant::now(),
+            ClientKind::Web,
+        )
+        .await
+    });
+    let after = owned.await.unwrap().unwrap().player.gold;
+
+    // Assert
+    let given = given.load(Ordering::Relaxed);
+    assert!(given > 0);
+    assert_eq!(after - before, given);
+    assert_eq!(world.lease().await.online[&name].gold, after);
+}
+
+#[tokio::test]
+async fn a_server_that_stops_saves_a_parked_character() {
+    // Arrange
+    let parked = parked(Instant::now() + Duration::from_secs(60)).await;
+
+    // Act
+    crate::ws::save_everyone(&parked.world).await;
+    parked.world.saves_written().await.unwrap();
+
+    // Assert
+    assert_eq!(stored_level(&parked.storage_url, &parked.stored.name), 31);
+    assert!(parked.world.lease().await.owners.parked.is_empty());
 }

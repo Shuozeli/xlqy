@@ -18,6 +18,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
+import assistant_motion_tools as MOTION
 from gameplay_browser import GameBrowser
 from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
@@ -31,12 +32,8 @@ def sidecar(filename: str):
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
-
-
-PEER = sidecar("assistant-peer-motion-pwright.py")
-LIVE = PEER.LIVE
-CITY = PEER.CITY
-R = PEER.R
+CITY = MOTION.CITY
+R = MOTION.R
 
 
 def strict_path(backend: str, start: list[int], end: list[int],
@@ -52,7 +49,7 @@ def strict_path(backend: str, start: list[int], end: list[int],
             assert response.headers.get("Content-Type", "").split(";", 1)[0] == (
                 "application/vnd.google.flatbuffers"
             )
-            path = LIVE.decode_source_path(response.read())
+            path = MOTION.decode_source_path(response.read())
     except HTTPError as error:
         if error.code != 422:
             raise
@@ -84,8 +81,8 @@ def choose_path(backend: str, start: list[int], speed: int, busy: set[tuple[int,
                 *, exclude: set[tuple[int, int]] = frozenset(),
                 detour: bool = False) -> dict:
     """Pick a short, visible, source-passable path whose first bend is observable."""
-    grid = LIVE.source_map()
-    col, row = LIVE.cell(start)
+    grid = MOTION.source_map()
+    col, row = MOTION.cell(start)
     candidates = []
     # The seeded Hangzhou street is open for about five cells. A truly bent
     # source path begins beyond that local patch, so search wider only for
@@ -98,14 +95,14 @@ def choose_path(backend: str, start: list[int], speed: int, busy: set[tuple[int,
             if not minimum <= abs(dx) + abs(dy) <= maximum:
                 continue
             end = [(col + dx) * 64 + 32, (row + dy) * 32 + 16]
-            if (tuple(end) in exclude or not LIVE.passable(grid, end)
-                    or LIVE.cell(end) in busy):
+            if (tuple(end) in exclude or not MOTION.passable(grid, end)
+                    or MOTION.cell(end) in busy):
                 continue
             path = strict_path(backend, start, end)
             if path is None or path["target_was_blocked"]:
                 continue
             waypoints = path["waypoints"]
-            if len(waypoints) < 3 or any(LIVE.cell(point) in busy for point in waypoints):
+            if len(waypoints) < 3 or any(MOTION.cell(point) in busy for point in waypoints):
                 continue
             first = waypoints[0]
             first_ms = segment_ms(start, first, speed)
@@ -155,7 +152,7 @@ FETCH_PROBE = r"""
 
 
 def path_calls(browser: GameBrowser) -> list[dict]:
-    PEER.select(browser)
+    MOTION.select(browser)
     return browser.ev("window.__xlqyManualPathProbe.calls")
 
 
@@ -174,14 +171,14 @@ def fresh_transport_events(batch: dict, cursor: int) -> list[dict]:
 
 def capture(browser: GameBrowser, actor_id: str, stage: str,
             report: dict, out: Path, state: int | None = None) -> dict:
-    PEER.select(browser)
+    MOTION.select(browser)
     browser.wait("(()=>{const r=" + R + ";const e=r.entities.find(e=>e.id==="
                  + json.dumps(actor_id) + ");return r.player.sprite_drawn&&"
                  "e?.rendered_as==='sprite'&&e?.texture_url&&"
                  + ("true" if state is None else f"e.render_intent?.state==={state}")
                  + ";})()")
-    snapshot = PEER.actor_view(browser, actor_id)
-    assert PEER.peer_sprite_gate(snapshot, actor_id), (stage, snapshot)
+    snapshot = MOTION.actor_view(browser, actor_id)
+    assert MOTION.peer_sprite_gate(snapshot, actor_id), (stage, snapshot)
     if state is not None:
         assert snapshot["remote"]["render_intent"]["state"] == state
     report.setdefault("snapshots", {})[stage] = snapshot
@@ -196,8 +193,8 @@ def wait_pose(browser: GameBrowser, cursor: int, actor_id: str,
         # Re-select between separate Pwright CLI invocations. Compare the
         # monotonic sequence in Python so a stale page/old matching Run cannot
         # satisfy the new packet assertion.
-        PEER.select(browser)
-        batch = PEER.history(browser, 0)
+        MOTION.select(browser)
+        batch = MOTION.history(browser, 0)
         fresh = fresh_transport_events(batch, cursor)
         if any(event.get("event") == "pose" and event.get("id") == actor_id
                and event.get("pose") == "run" and event.get("raw_dest") == target
@@ -221,7 +218,7 @@ def assess(report: dict) -> dict[str, bool]:
         "two_real_accounts_and_visible_sprites": (
             report["accounts"]["owner"] != report["accounts"]["peer"]
             and all(socket["opened"] for socket in report["websockets"].values())
-            and all(PEER.peer_sprite_gate(value, actor) for value in snap.values())
+            and all(MOTION.peer_sprite_gate(value, actor) for value in snap.values())
         ),
         "raw_manual_runs_without_invented_motion_plan": (
             len(runs) >= 3
@@ -278,12 +275,12 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
     report["websockets"] = {}
     for role, browser in (("owner", owner), ("peer", peer)):
         report[f"{role}_opened"] = True
-        report["websockets"][role] = PEER.login_seeded(
+        report["websockets"][role] = MOTION.login_seeded(
             browser, args.url, players[role]["account"], players[role]["name"])
     actor_id = "entity/player/" + players["owner"]["name"]
     report["actor_id"] = actor_id
     capture(peer, actor_id, "baseline", report, args.out, 1)
-    PEER.select(owner)
+    MOTION.select(owner)
     owner_start = [round(value) for value in owner.ev(R + ".player.confirmed")]
     # The debug xlqy_state hook is an unused UI placeholder (`{}`), not the
     # authoritative FBS world. Fresh unmounted characters are normalized to
@@ -293,7 +290,7 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
     assert owner_start == players["owner"]["point"] and 1 <= speed <= 10
     report["owner_start"] = owner_start
     report["speed"] = speed
-    PEER.clock_pair(owner, peer, args.backend_url, "pause")
+    MOTION.clock_pair(owner, peer, args.backend_url, "pause")
     report["paused"] = True
 
     # A real strict endpoint failure is attested separately; the later peer
@@ -308,7 +305,7 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
         report["same_cell_strict_status"] = error.code
     assert report.get("same_cell_strict_status") == 422
 
-    busy = {LIVE.cell([row["world_x"], row["world_y"]])
+    busy = {MOTION.cell([row["world_x"], row["world_y"]])
             for row in owner.ev(R)["entities"] if row["id"] != actor_id}
     first = choose_path(args.backend_url, owner_start, speed, busy, detour=True)
     second = choose_path(args.backend_url, first["path"]["waypoints"][0], speed,
@@ -323,9 +320,9 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
     report["initial_peer_map"] = peer.ev(R + ".map_name")
     assert report["initial_owner_map"] == report["initial_peer_map"] == CITY.MAP_NAME
 
-    PEER.select(peer)
+    MOTION.select(peer)
     assert peer.ev(FETCH_PROBE) is True
-    before_first_run = PEER.history(peer, 0)
+    before_first_run = MOTION.history(peer, 0)
     cursor = before_first_run["latest"]
     report["peer_transport_before_first_run"] = before_first_run
     assert not any(event.get("event") == "pose" and event.get("id") == actor_id
@@ -336,12 +333,12 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
 
     def drain() -> None:
         nonlocal cursor
-        batch = PEER.history(peer, 0)
+        batch = MOTION.history(peer, 0)
         fresh = fresh_transport_events(batch, cursor)
         cursor = batch["latest"]
         report["peer_events"].extend(fresh)
 
-    PEER.select(owner)
+    MOTION.select(owner)
     owner.ev("window.xlqy_cmd(" + json.dumps(
         f"walk {first['target'][0]} {first['target'][1]}") + ");true")
     # `walk` queues an asynchronous typed path fetch. Keep the owner visible
@@ -359,12 +356,12 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
                      and event.get("pose") == "run")
     assert first_run["speed"] == speed, first_run
     assert len(path_calls(peer)) == 1
-    PEER.clock_pair(owner, peer, args.backend_url, "advance", first["mid_ms"])
+    MOTION.clock_pair(owner, peer, args.backend_url, "advance", first["mid_ms"])
     capture(peer, actor_id, "initial_mid", report, args.out, 2)
 
     # A second normal C2sRun arrives while Run is active. The test command
     # intentionally does not modify the local walker or the server's gates.
-    PEER.select(owner)
+    MOTION.select(owner)
     owner.ev("window.xlqy_cmd(" + json.dumps(
         f"repeatrun {second['target'][0]} {second['target'][1]}") + ");true")
     wait_pose(peer, cursor, actor_id, second["target"])
@@ -373,35 +370,35 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
     report["before_boundary_call_count"] = len(path_calls(peer))
     assert report["before_boundary_call_count"] == 1
     remaining = math.ceil(first["first_ms"] - first["mid_ms"]) + 20
-    PEER.clock_pair(owner, peer, args.backend_url, "advance", remaining)
-    PEER.select(peer)
+    MOTION.clock_pair(owner, peer, args.backend_url, "advance", remaining)
+    MOTION.select(peer)
     peer.wait("window.__xlqyManualPathProbe.calls.length===2")
     capture(peer, actor_id, "replan_boundary", report, args.out, 2)
     drain()
     report["second_route_mid"] = source_step(
         first["path"]["waypoints"][0], second["path"]["waypoints"][0],
         speed, second["mid_ms"])
-    PEER.clock_pair(owner, peer, args.backend_url, "advance", second["mid_ms"])
+    MOTION.clock_pair(owner, peer, args.backend_url, "advance", second["mid_ms"])
     capture(peer, actor_id, "second_mid", report, args.out, 2)
 
-    PEER.select(peer)
+    MOTION.select(peer)
     peer.ev("window.__xlqyManualPathProbe.failNext=true;true")
-    PEER.select(owner)
+    MOTION.select(owner)
     owner.ev("window.xlqy_cmd(" + json.dumps(
         f"repeatrun {third[0]} {third[1]}") + ");true")
     wait_pose(peer, cursor, actor_id, third)
     drain()
     assert len(path_calls(peer)) == 2
     remaining = math.ceil(second["first_ms"] - second["mid_ms"]) + 20
-    PEER.clock_pair(owner, peer, args.backend_url, "advance", remaining)
-    PEER.select(peer)
+    MOTION.clock_pair(owner, peer, args.backend_url, "advance", remaining)
+    MOTION.select(peer)
     peer.wait("window.__xlqyManualPathProbe.calls.length===3")
     capture(peer, actor_id, "held_before", report, args.out, 1)
-    PEER.select(owner)
+    MOTION.select(owner)
     report["owner_before_hold"] = owner.ev(R + ".player.confirmed")
     for _ in range(5):
-        PEER.clock_pair(owner, peer, args.backend_url, "advance", 100)
-        PEER.select(owner)
+        MOTION.clock_pair(owner, peer, args.backend_url, "advance", 100)
+        MOTION.select(owner)
         report["owner_after_hold"] = owner.ev(R + ".player.confirmed")
         if distance(report["owner_before_hold"], report["owner_after_hold"]) >= 4:
             break
@@ -432,9 +429,9 @@ def main() -> None:
             "same-cell server request proves the strict endpoint's 422 contract.",
             "Mount and same-map team relay need separate scenarios.",
         ],
-        "fixture": PEER.checked_fixture(args.fixture, args.fixture_provenance,
+        "fixture": MOTION.checked_fixture(args.fixture, args.fixture_provenance,
                                         args.storage_namespace),
-        "server": LIVE.validate_isolated_backend(
+        "server": MOTION.validate_isolated_backend(
             args.url, args.backend_url, args.expected_route, args.server_pid,
             args.server_binary, args.expected_server_sha256, args.storage_namespace),
     }
@@ -456,9 +453,9 @@ def main() -> None:
         for role, browser in (("owner", owner), ("peer", peer)):
             if report.get(f"{role}_opened"):
                 try:
-                    PEER.select(browser)
+                    MOTION.select(browser)
                     report[f"{role}_failure_render"] = browser.ev(R)
-                    report[f"{role}_failure_transport"] = PEER.history(browser, 0)
+                    report[f"{role}_failure_transport"] = MOTION.history(browser, 0)
                     browser.pw("screenshot", "--filename",
                                str(args.out / f"{role}-failure.png"))
                     if role == "peer":
@@ -469,7 +466,7 @@ def main() -> None:
     finally:
         if report.get("paused"):
             try:
-                PEER.clock_pair(owner, peer, args.backend_url, "resume")
+                MOTION.clock_pair(owner, peer, args.backend_url, "resume")
             except Exception as error:  # noqa: BLE001
                 report.update(status="failed", browser_e2e=False,
                               clock_cleanup_error=repr(error))
@@ -484,7 +481,7 @@ def main() -> None:
         path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
                         encoding="utf-8")
         print(json.dumps({"status": report["status"], "report": str(path),
-                          "sha256": PEER.sha256(path)}, ensure_ascii=False), flush=True)
+                          "sha256": MOTION.sha256(path)}, ensure_ascii=False), flush=True)
     if report["status"] != "passed":
         raise RuntimeError("two-account manual Run path proof failed")
 

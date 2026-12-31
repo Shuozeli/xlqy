@@ -142,3 +142,18 @@ def test_stand_and_swing_attack_stays_inside_the_physical_hit_rectangle(
 
     # Assert
     assert result is expected
+
+
+def test_recycled_numen_counts_only_the_piece_of_this_monster() -> None:
+    # Arrange
+    chat = [
+        "【自动回收】击杀「鬼王刀兵」掉落装备已回收，获得 1 银 20 钱、10 元神。宝器及以下的装备默认自动回收",
+        "【自动回收】击杀「鬼兵头目」掉落装备已回收，获得 120 钱、1 元神",
+        "你得到了1002元神",
+    ]
+
+    # Act
+    paid = {name: SUBJECT.recycled_numen(chat, name) for name in ("鬼王刀兵", "鬼兵头目", "鬼王分身")}
+
+    # Assert
+    assert paid == {"鬼王刀兵": 10, "鬼兵头目": 1, "鬼王分身": 0}

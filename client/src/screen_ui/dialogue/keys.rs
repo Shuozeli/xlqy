@@ -10,10 +10,3 @@ pub(super) fn next_page_pressed(ui: &egui::Ui) -> bool {
             input.key_pressed(egui::Key::Space) || input.key_pressed(egui::Key::Escape)
         })
 }
-
-/// The dialogue kinds rendered by the source `KmDialog` itself. Input and
-/// choice-table nodes are separate source windows without this paging rule.
-pub fn pages_with_keyboard(kind: xlqy_core::DialogueNodeKind) -> bool {
-    use xlqy_core::DialogueNodeKind as Kind;
-    matches!(kind, Kind::Line | Kind::Choice | Kind::Unspecified)
-}

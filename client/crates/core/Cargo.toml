@@ -16,7 +16,12 @@ path = "src/lib.rs"
 # (transitional) and fbs decode live OUTSIDE core (in the bin / wire crate).
 [dependencies]
 
-# Build time only: build.rs validates the i18n UI declarations in data/i18n
-# and compiles them into a static Rust table (no JSON at runtime).
+# Build time only: build.rs validates the i18n UI declarations in data/i18n and
+# the 3.0 rules in data/v3, and compiles them into Rust tables (no JSON at
+# runtime).
 [build-dependencies]
+serde_json = "1"
+
+# Tests only: they compare the numbers here with the rules of the server in data/.
+[dev-dependencies]
 serde_json = "1"

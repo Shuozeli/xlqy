@@ -349,7 +349,7 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       'turned in 清除赤血蝶 (+40 gold & +5 daily activity)',
     );
 
-    // ── TC-14.1 & TC-14.2: Open 仙途活动 (sheet.activity) & verify all 6 tabs + Offline toggle ──
+    // ── TC-14.1 & TC-14.2: Open 仙途活动 (sheet.activity) & verify all 6 tabs ──
     await harness.tapHud('menu.more');
     await harness.tapHud('more.activity');
     await harness.waitForHud('sheet.activity', 5_000);
@@ -357,15 +357,6 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       async () => (((await harness.snap())?.activity?.cycleDone ?? 0) >= 1 ? true : null),
       6_000,
       'Activity Hub reflects cycleDone >= 1 (+5 activity)',
-    );
-
-    // Toggle Offline AFK switch on Daily tab (TC-14.2)
-    const offlineBefore = Boolean((await harness.snap()).activity.offlineEnabled);
-    await harness.tapHud('activity.toggle_offline');
-    await harness.waitUntil(
-      async () => (Boolean((await harness.snap())?.activity?.offlineEnabled) !== offlineBefore ? true : null),
-      5_000,
-      'toggled offlineEnabled in Activity Hub',
     );
 
     // Welfare tab: Sign-in + 30-day calendar + milestones
@@ -606,8 +597,10 @@ describe('14 · Full 6-Tab Activity Hub, Daily Commissions, 钟步庭 Daily Loop
       6_000,
       'returned to 灵兽使者兑换 menu',
     );
-    // Choice 3 = aptitude (兽魂石)
-    await harness.tapHud('dialogue.choice.3');
+    const offers = (await harness.snap()).convo as { text: string; choices: Array<{ idx: number; label: string }> };
+    const aptitude = offers.choices.find((c) => c.label.includes('宠物资质提升到1级'));
+    expect(aptitude, JSON.stringify(offers)).toBeTruthy();
+    await harness.tapHud(`dialogue.choice.${aptitude!.idx}`);
     await harness.waitUntil(
       async () =>
         String((await harness.snap())?.convo?.text ?? '').includes('资质提升到1级') ? true : null,

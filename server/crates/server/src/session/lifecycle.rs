@@ -1,11 +1,13 @@
 //! Character reconnect, location validation, and disconnect persistence boundaries.
 
 use super::clear_basic_attack;
-use crate::{db, movement, world::SharedWorld};
+use crate::{movement, world::SharedWorld};
 use anyhow::Result;
 use std::time::Instant;
 use xlqy3_shared::models::{EntityState, PlayerState};
 
+#[cfg(test)]
+mod quest_names_tests;
 #[cfg(test)]
 mod statistics_tests;
 
@@ -19,37 +21,9 @@ pub(super) fn restored_assistant_runtime(player: &PlayerState) -> crate::assista
 }
 
 /// A repaired position must leave the walker this many reachable cells: a
-/// passable cell sealed in by walls and a standing NPC is not a place to put
-/// a player (the 杭州城 fallback (6500,8400) once repaired to (6496,8432),
-/// a two-cell pocket whose only exit is 铁铺掌柜's cell).
+/// passable cell sealed in by walls is not a place to put a player.
+/// Characters never count: nobody occupies a cell.
 pub(crate) const RELOCATION_MIN_OPEN_CELLS: usize = 24;
-
-/// Standing fixed NPCs (friendly NPCs and task objects) the source FindPath
-/// routes around (`NPC_OBST`). Players, enemies, pets and summons are left
-/// out on purpose: they move away, so a player who logs in beside a crowd or
-/// a monster pack must not be relocated for it.
-fn relocation_occupancy(
-    world: &crate::world::World,
-    player: &PlayerState,
-) -> crate::passability::SourceNpcOccupancy {
-    let mut occupancy = crate::passability::SourceNpcOccupancy::default();
-    if player.is_mounted() {
-        return occupancy;
-    }
-    if let Some(map) = world.maps.get(&player.map) {
-        for npc in &map.npcs {
-            let fixed = matches!(
-                npc.entity_kind,
-                xlqy3_shared::models::EntityKind::FriendlyNpc
-                    | xlqy3_shared::models::EntityKind::TaskObject
-            );
-            if fixed && npc.state == EntityState::Stand && npc.relive_timer == 0 {
-                occupancy.mark(npc.x, npc.y);
-            }
-        }
-    }
-    occupancy
-}
 
 /// Move a saved, revived or reconnecting player off a blocked cell, or out
 /// of a sealed pocket, to the nearest open point (see
@@ -60,14 +34,12 @@ pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut 
         .data
         .passability
         .is_passable(&player.map, player.x, player.y, mounted);
-    let occupancy = relocation_occupancy(world, player);
     if passable
         && world.data.passability.is_open_point(
             &player.map,
             player.x,
             player.y,
             mounted,
-            &occupancy,
             RELOCATION_MIN_OPEN_CELLS,
         )
     {
@@ -78,7 +50,6 @@ pub(crate) fn relocate_blocked_player(world: &crate::world::World, player: &mut 
         player.x,
         player.y,
         mounted,
-        &occupancy,
         RELOCATION_MIN_OPEN_CELLS,
     );
     // No open region at all (a reduced test grid): only a blocked cell moves,
@@ -169,7 +140,11 @@ pub(crate) fn restore_player_for_session(
     player.relive_count = 0;
     // Source login: `m_Rank = m_Top1000.GetInt("排名", name, 0)`
     // (GameServer GameMain.cpp:17153-17154).
-    player.rank = world.source_level_ranks.get(&player.name).copied().unwrap_or(0);
+    player.rank = world
+        .source_level_ranks
+        .get(&player.name)
+        .copied()
+        .unwrap_or(0);
     // Login check of the timed 灵泉 buff on pets.
     crate::pet_mount::spring::expire(
         player,
@@ -180,9 +155,13 @@ pub(crate) fn restore_player_for_session(
         &world.data.items,
         crate::inventory::source_local_day(),
     );
+    crate::death::rest_pet_guard(player);
     world.data.mounts.synchronize_player(player);
     world.guilds.restore_player_runtime(player);
     crate::marriage::restore_login_relationship(player);
+    // The quest texts and names of this version. Later only a step that
+    // changes sends the quests again.
+    world.data.task_objectives.sync_presentations(player);
     restore_player_location(world, player);
     crate::effects::clear_transient_effects(player);
     crate::effects::clamp_player_resources(player, &world.data.skills);
@@ -206,7 +185,6 @@ pub(crate) fn restore_player_for_session(
 /// session and cannot partially rewrite the learned-skill list.
 pub(crate) async fn prepare_player_for_session(
     world: &SharedWorld,
-    storage_url: &str,
     account: &str,
     player: &mut PlayerState,
     revision: &mut i64,
@@ -234,23 +212,19 @@ pub(crate) async fn prepare_player_for_session(
         )
     })
     .await?;
-    let migrated = recovered_cursor || migrated_skills;
+    let mailed = crate::session::world_job::run(world, player, |world, job_player| {
+        crate::session::world_job::with_player(world, job_player, |world, player| {
+            let now_ms = world.simulation_clock.unix_time_ms();
+            crate::travel_scrolls::gift::mail_on_login(player, world.travel.rules, now_ms)
+        })
+    })
+    .await?;
+    let migrated = recovered_cursor || migrated_skills || mailed;
     if migrated {
-        let (storage_url, account, expected, migrated_player) = (
-            storage_url.to_owned(),
-            account.to_owned(),
-            *revision,
-            player.clone(),
-        );
-        // A storage request (stage 3a-1b).
-        let (saved, hold) = crate::session::world_job::storage::request(
-            world,
-            vec![migrated_player.name.clone()],
-            move || db::save_player_if_revision(&storage_url, &account, expected, &migrated_player),
-        )
-        .await;
-        drop(hold);
-        *revision = saved?;
+        world
+            .lease()
+            .await
+            .snapshot_player_nonblocking(account, revision, player);
     }
     crate::session::world_job::run(world, player, |world, job_player| {
         crate::session::world_job::with_player(world, job_player, |world, player| {
@@ -301,7 +275,9 @@ pub(crate) fn player_for_disconnect_save(
 ) -> PlayerState {
     let mut persisted = world.player_with_assistant_statistics(player);
     // The source clears `m_OnSale` immediately before deleting/saving the
-    // character on a normal logout. Never restore a detached vending stall.
+    // character on a normal logout. Only a restart of the server opens the
+    // stall again, at the next login.
+    persisted.stall_open_at_ms = world.stall_open_at_the_stop(player);
     persisted.on_sale = false;
     persisted.inventory.recover_source_cursor_into_bag();
     if persisted.dead {
@@ -322,7 +298,7 @@ pub(crate) fn player_for_disconnect_save(
     persisted
 }
 
-/// Under the caller's world lock: check that this transport still owns the
+/// In the caller's world job: check that this transport still owns the
 /// character and build the image its disconnect save writes. A stale
 /// transport must not snapshot the replacement session's runtime or
 /// overwrite its storage. The write itself happens after the lock is
@@ -338,16 +314,9 @@ pub(crate) fn prepare_connected_disconnect_save(
         world.owners.owns(&player.name, account, session_token),
         "disconnect save session owner mismatch",
     );
+    world.run_payer_leaves(&player.name);
     let mut committed = player.clone();
     // Disconnect save: no client receives RecvSpcGetItem lines.
     let _ = super::assistant_statistics::drain_receipts(&mut committed, world);
-    let mut persisted = player_for_disconnect_save(world, &committed);
-    // 离线挂机: the logout time and efficiency are durable with this save.
-    let now_ms = world.simulation_clock.unix_time_ms();
-    crate::afk::offline::begin(
-        &mut persisted,
-        now_ms,
-        crate::inventory::source_local_day_at(now_ms),
-    );
-    Ok(persisted)
+    Ok(player_for_disconnect_save(world, &committed))
 }

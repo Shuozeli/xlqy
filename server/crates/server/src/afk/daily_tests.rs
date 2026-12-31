@@ -28,6 +28,7 @@ fn context(today: i32) -> Context<'static> {
         catalogue: catalogue(),
         items: test_items(),
         goals: Some(crate::goals::test_rules()),
+        display: Some(crate::afk::activity::test_display()),
         today,
     }
 }
@@ -174,6 +175,32 @@ fn kill_targets_fit_the_level_and_come_from_two_maps() {
             assert!(near || (level > 68 && (50..=68).contains(&found)), "{level}: {found}");
         }
         assert_ne!(tasks[0].map, tasks[1].map, "level {level}");
+    }
+}
+
+#[test]
+fn nobody_is_sent_to_a_map_that_was_raised_above_the_character() {
+    // Arrange: 3.0 raises the open maps of 华东 to level 60.
+    let raised = ["仙霞岭", "天台山", "天目山", "雁荡山", "太湖", "武夷山"];
+    let mut catalogue = DailyCatalogue::clone(catalogue());
+    catalogue.follow_map_levels(|map| raised.contains(&map).then_some(60));
+    for level in 1..50u8 {
+        for seed in 0..10 {
+            let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
+
+            // Act
+            let tasks = daily::draw(&collector(level, 5), &catalogue, &mut rng);
+
+            // Assert
+            let kills: Vec<_> = tasks.iter().filter(|task| task.kind == DailyKind::Kill).collect();
+            assert_eq!(kills.len(), 2, "level {level}: {tasks:?}");
+            for task in kills {
+                let fits = catalogue.kills.iter().any(|kill| {
+                    kill.target == task.target && kill.map == task.map && kill.level <= level + 3
+                });
+                assert!(fits, "level {level}: {task:?}");
+            }
+        }
     }
 }
 
@@ -410,7 +437,7 @@ fn handing_in_takes_ten_grants_and_credits_thirty_five_points() {
     // Assert
     let message = result.unwrap();
     assert!(message.starts_with("「每日任务：上交铁矿石」完成："), "{message}");
-    assert!(message.contains("仙币×15000、元神×80"), "{message}");
+    assert!(message.contains("钱×15000、元神×80"), "{message}");
     assert_eq!(bag_count(&player, "铁矿石", DAY), 3);
     assert_eq!((player.numen, player.gold), (numen + 80, gold + 15_000));
     assert_eq!(player.welfare.points, 35);
@@ -560,9 +587,9 @@ fn a_finished_task_pays_exactly_one_picked_reward() {
     let again = daily::pick_reward(&mut player, &context(DAY), DailyKind::Deliver, 0, revision);
 
     // Assert
-    assert_eq!(first.unwrap(), "领取自选奖励：洗练石×1、强化宝石×1");
+    assert_eq!(first.unwrap(), "领取自选奖励：精致升级宝石×3、强化宝石×1");
     assert!(resent.is_err() && again.is_err());
-    assert_eq!(bag_count(&player, "洗练石", DAY), 1);
+    assert_eq!(bag_count(&player, "精致升级宝石", DAY), 3);
     assert_eq!(bag_count(&player, "强化宝石", DAY), 1);
 }
 
@@ -737,7 +764,7 @@ fn every_band_pays_its_declared_gold() {
         let reward = super::commissions::describe_rewards(&band.rewards);
 
         // Assert
-        assert!(reward.starts_with(&format!("仙币×{gold}")), "rank {rank}: {reward}");
+        assert!(reward.starts_with(&format!("钱×{gold}")), "rank {rank}: {reward}");
     }
 }
 

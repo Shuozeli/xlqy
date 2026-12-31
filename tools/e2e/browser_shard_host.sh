@@ -17,7 +17,9 @@ chrome="${XLQY_SHARD_CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Goog
 cdp_port="${XLQY_SHARD_CDP_PORT:-9333}"
 page_port="${XLQY_SHARD_PAGE_PORT:-9585}"
 cdp="http://127.0.0.1:$cdp_port"
-profile="$state/profile"
+# Two runs on one Mac keep apart by their DevTools port.
+profile="$state/chrome-$cdp_port"
+test_pid="$state/test-$cdp_port.pid"
 checkout=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 
 die() { echo "shard host: $*" >&2; exit 70; }
@@ -38,10 +40,10 @@ stop_chrome() {
 }
 
 stop() {
-  if [ -f "$state/test.pid" ]; then
-    pkill -P "$(cat "$state/test.pid")" 2>/dev/null
-    kill "$(cat "$state/test.pid")" 2>/dev/null
-    rm -f "$state/test.pid"
+  if [ -f "$test_pid" ]; then
+    pkill -P "$(cat "$test_pid")" 2>/dev/null
+    kill "$(cat "$test_pid")" 2>/dev/null
+    rm -f "$test_pid"
   fi
   stop_chrome
 }
@@ -80,11 +82,10 @@ check() {
     nohup serve-lib daemon run >"$state/serve.log" 2>&1 &
     sleep 2
   fi
-  # Our port may still serve the tree of an earlier run; other ports are not ours.
+  # Somebody may be reading the other tree right now: never take it away.
   served=$(serve-lib list | awk -F'\t' -v port="$page_port" '$1 == "/" && $4 == port { print $2 }')
   if [ -n "$served" ] && [ "$served" != "$XLQY_SHARD_TREE" ]; then
-    serve-lib deregister --route / --bind "$ip" --port "$page_port" >/dev/null || die "serve-lib kept $served"
-    served=
+    die "port $page_port serves $served; set XLQY_SHARD_PAGE_PORT to a free port, or: serve-lib deregister --route / --bind $ip --port $page_port"
   fi
   [ -n "$served" ] ||
     serve-lib register "$XLQY_SHARD_TREE" --route / --bind "$ip" --port "$page_port" >/dev/null ||
@@ -108,10 +109,10 @@ run() {
   cd "$checkout/server/crates/server" || die "no server crate in $checkout"
   export CARGO_MANIFEST_DIR="$PWD"
   "$binary" --ignored --test-threads=1 ${filter:+"$filter"} >"$out/job.log" 2>&1 &
-  echo $! >"$state/test.pid"
+  echo $! >"$test_pid"
   wait $!
   code=$?
-  rm -f "$state/test.pid"
+  rm -f "$test_pid"
   stop_chrome
   grep '^test result' "$out/job.log" | tail -1
   # A filter that matches nothing must not count as a pass.

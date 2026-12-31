@@ -1,0 +1,133 @@
+# Alerts on the numbers of ops/alert-relay, as an object of their own. Applied
+# by hand after a review: see README.md.
+#
+# Severities are those the monitoring stack already routes: page (repeated
+# every 5 minutes), ticket (every hour), warning (every 24 hours). page is only
+# for: the server is down, no data, a real stall. The stack groups by
+# (alertname, service), so `service: xlqy` keeps these alerts in messages of
+# their own.
+#
+# Rules for the texts, checked by test.sh:
+# * Names and summaries say 仙侣奇缘: other projects share the chats.
+# * No less-than, greater-than or ampersand: the messages are HTML.
+# * Every alert is ONE series, without labels of its own. A chat message ends
+#   at 4096 characters, and one that is cut inside a tag is refused whole.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: xlqy-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: xlqy.reachable
+      rules:
+        - alert: 仙侣奇缘监控没有数据
+          # The collector shows a relay's last values for five minutes after
+          # the relay is gone: absent() alone would be late.
+          expr: |
+            absent(xlqy_relay_heartbeat_timestamp_seconds)
+            or time() - max(xlqy_relay_heartbeat_timestamp_seconds) > 90
+          for: 30s
+          labels: {severity: page, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：监控中转 2 分钟没有发来数据，现在看不到服务器的情况"
+        - alert: 仙侣奇缘主机连不上
+          # The relay needs up to 75 s to notice a dead connection.
+          expr: max(xlqy_host_connected) == 0
+          for: 90s
+          labels: {severity: page, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：监控连不上游戏主机超过 2 分钟（主机、网络或 SSH 有问题）"
+        - alert: 仙侣奇缘服务器停机
+          expr: max(xlqy_service_up) == 0
+          for: 1m
+          labels: {severity: page, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：游戏服务器停了超过 1 分钟"
+        - alert: 仙侣奇缘服务器自己重启过
+          # It ended on its own and systemd started it again.
+          expr: max(xlqy_service_restarts) > max(min_over_time(xlqy_service_restarts[10m]))
+          labels: {severity: ticket, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：游戏服务器异常退出后自动重启，累计 {{ $value }} 次"
+
+    # keep_firing_for: when the host is lost, its numbers go away at once. A
+    # stall must not look solved by that before the lost host is reported.
+    - name: xlqy.game
+      rules:
+        - alert: 仙侣奇缘服务器可能卡死
+          # The minute line is late by 90 s when it counts as missing.
+          expr: max(xlqy_service_up) == 1 unless on() max(xlqy_frames_per_minute)
+          for: 2m
+          labels: {severity: page, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：服务器在运行，但几分钟没有写每分钟统计，可能卡死"
+        - alert: 仙侣奇缘全服严重卡顿
+          expr: min(xlqy_frames_per_minute) < 750
+          for: 15s
+          keep_firing_for: 3m
+          labels: {severity: page, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：全服严重卡顿，上一分钟只有 {{ $value }} 帧（正常 1500）"
+        - alert: 仙侣奇缘帧数偏低
+          # The number changes once a minute: 90 s is two bad minutes in a row.
+          expr: min(xlqy_frames_per_minute) < 1400
+          for: 90s
+          keep_firing_for: 3m
+          labels: {severity: ticket, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：连续两分钟帧数偏低，上一分钟 {{ $value }} 帧（正常 1500，低于 1400 报警）"
+        - alert: 仙侣奇缘世界落后
+          expr: max(xlqy_latest_frame_seconds) > 0.2
+          for: 90s
+          keep_firing_for: 3m
+          labels: {severity: ticket, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：连续两分钟有帧迟到，最晚迟了 {{ $value | humanizeDuration }}"
+        - alert: 仙侣奇缘单件工作太久
+          expr: max(xlqy_longest_work_seconds) > 0.1
+          for: 150s
+          keep_firing_for: 3m
+          labels: {severity: warning, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：游戏线程连续三分钟有单件工作超过 100 毫秒，最长 {{ $value | humanizeDuration }}"
+        - alert: 仙侣奇缘同一报错太多
+          expr: max(max by (reason) (xlqy_log_lines_per_minute)) > 100
+          for: 30s
+          keep_firing_for: 3m
+          labels: {severity: ticket, service: xlqy}
+          annotations:
+            summary: >-
+              仙侣奇缘：同一类报错一分钟 {{ $value }} 次，类别
+              {{ with query "topk(1, max by (reason) (xlqy_log_lines_per_minute))" }}{{ . | first | label "reason" }}{{ end }}
+
+    - name: xlqy.save
+      rules:
+        - alert: 仙侣奇缘存档失败
+          expr: max(increase(xlqy_save_failures_total[10m])) > 0
+          labels: {severity: ticket, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：存档写入失败，服务器会停下，进度停在最后一次成功的存档"
+        - alert: 仙侣奇缘存档可能积压
+          expr: max(xlqy_save_age_seconds) > 300 and on() max(xlqy_online_players) > 0
+          for: 1m
+          labels: {severity: ticket, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：有玩家在线，但存档文件已经 {{ $value | humanizeDuration }} 没有写过"
+
+    - name: xlqy.host
+      rules:
+        - alert: 仙侣奇缘主机内存不足
+          expr: max(xlqy_host_memory_available_bytes) / max(xlqy_host_memory_total_bytes) < 0.1
+          for: 5m
+          labels: {severity: ticket, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：游戏主机可用内存只剩 {{ $value | humanizePercentage }}"
+        - alert: 仙侣奇缘主机硬盘不足
+          expr: max(xlqy_host_disk_free_bytes) / max(xlqy_host_disk_size_bytes) < 0.1
+          for: 10m
+          labels: {severity: ticket, service: xlqy}
+          annotations:
+            summary: "仙侣奇缘：游戏主机硬盘只剩 {{ $value | humanizePercentage }}"

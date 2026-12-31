@@ -1,13 +1,13 @@
 //! Panel frames with server-built display text, localized per recipient at
 //! the send boundary: the 日志 page (`S2cPlayerLogPage` / `Append`), 福利
-//! (`S2cWelfareStatus`), 邮箱 (`S2cMailboxStatus`), 挂机 (`S2cAfkStatus`) and the equipment
-//! upgrade / refine windows.
+//! (`S2cWelfareStatus`), 邮箱 (`S2cMailboxStatus`), 挂机 (`S2cAfkStatus`), the equipment
+//! upgrade / refine windows and the panels of 3.0 (`S2cV3State`).
 //!
 //! Like [`super::dialogue`], only an English session's outbound copy is
 //! rewritten; game state, saves, ids and request fields never change.
 //! Message texts are matched against `server.messages` (exact entry or the
 //! most specific template, with entity names inside shown through the
-//! glossary). Reward lists (`金创药×3、仙币×100`) are localized part by part.
+//! glossary). Reward lists (`金创药×3、钱×100`) are localized part by part.
 //! Entity names that are display-only in these frames (commission targets
 //! and maps, item names of the offline rates) go
 //! through the glossary; no client sends them back. A text without a
@@ -32,6 +32,7 @@ pub const PANEL_FRAMES: &[AnyS2c] = &[
     AnyS2c::S2cEquipmentUpgradePreview,
     AnyS2c::S2cEquipmentUpgradeResult,
     AnyS2c::S2cEquipmentRefineState,
+    AnyS2c::S2cV3State,
 ];
 
 /// Domains of a panel text: server code first, then data-declared names and
@@ -62,6 +63,10 @@ pub fn localize_panel_frame(locale: Locale, kind: AnyS2c, frame: &[u8]) -> Optio
             let mut status = crate::afk::codec::decode_status_frame(frame)?;
             localize_afk(locale, &mut status).then(|| crate::afk::codec::status_frame(&status))
         }
+        AnyS2c::S2cV3State => {
+            let mut state = crate::v3::codec::decode_state_frame(frame)?;
+            localize_v3(locale, &mut state).then(|| crate::v3::codec::encode_state_frame(&state))
+        }
         _ => {
             let mut msg = decode_s2c(frame).ok()?;
             let message = match &mut msg {
@@ -84,12 +89,14 @@ pub fn panel_text(locale: Locale, source: &str) -> Option<String> {
         return None;
     }
     if source.contains('、') {
-        if let Some(list) = reward_list(locale, source) {
-            return Some(list);
+        // A whole sentence of the catalogue is not a list.
+        if let Some(text) = display_name(locale, source).map(str::to_owned).or_else(|| reward_list(locale, source)) {
+            return Some(text);
         }
     }
     localize_display(locale, PANEL_DOMAINS, "server.messages", source)
         .or_else(|| item_count(locale, source))
+        .or_else(|| money(source))
 }
 
 /// `名称×3` with a glossary name: `English x3`.
@@ -98,11 +105,21 @@ fn item_count(locale: Locale, part: &str) -> Option<String> {
     if count.is_empty() || !count.bytes().all(|b| b.is_ascii_digit()) {
         return None;
     }
-    display_name(locale, name.trim()).map(|name| format!("{name} x{count}"))
+    let trimmed = name.trim();
+    if trimmed == "钱" {
+        return Some(format!("Coins x{count}"));
+    }
+    display_name(locale, trimmed).map(|name| format!("{name} x{count}"))
+}
+
+/// `5万钱` as `50,000 coins`.
+fn money(part: &str) -> Option<String> {
+    let amount = crate::v3::currency::parse_money_zh(part.strip_suffix('钱')?.trim_end())?;
+    Some(format!("{} coins", crate::v3::currency::format_money_commas(amount)))
 }
 
 /// A `、`-joined reward list: every part localized (a reward template such as
-/// `仙币×{}`, an item count, a name), joined with `, `. `None` when no part
+/// `钱×{}`, an item count, a name), joined with `, `. `None` when no part
 /// could be translated.
 fn reward_list(locale: Locale, source: &str) -> Option<String> {
     let mut any = false;
@@ -110,6 +127,7 @@ fn reward_list(locale: Locale, source: &str) -> Option<String> {
         .split('、')
         .map(|part| {
             let shown = item_count(locale, part)
+                .or_else(|| money(part))
                 .or_else(|| localize_display(locale, PANEL_DOMAINS, "server.messages", part));
             any |= shown.is_some();
             shown.unwrap_or_else(|| part.to_owned())
@@ -118,11 +136,27 @@ fn reward_list(locale: Locale, source: &str) -> Option<String> {
     any.then(|| parts.join(", "))
 }
 
+/// A text of several lines is translated line by line.
+fn body_field(locale: Locale, body: &mut String) -> bool {
+    if !body.contains('\n') {
+        return text_field(locale, body);
+    }
+    let mut lines: Vec<String> = body.split('\n').map(str::to_owned).collect();
+    let mut changed = false;
+    for line in &mut lines {
+        changed |= text_field(locale, line);
+    }
+    if changed {
+        *body = lines.join("\n");
+    }
+    changed
+}
+
 fn localize_mailbox(locale: Locale, status: &mut crate::mailbox::MailboxStatus) -> bool {
     let mut changed = text_field(locale, &mut status.message);
     for mail in &mut status.mails {
         changed |= text_field(locale, &mut mail.title);
-        changed |= text_field(locale, &mut mail.body);
+        changed |= body_field(locale, &mut mail.body);
         changed |= name_field(locale, &mut mail.sender);
         for reward in &mut mail.rewards {
             changed |= name_field(locale, &mut reward.name);
@@ -201,6 +235,56 @@ fn localize_daily(locale: Locale, daily: &mut crate::afk::DailyTasksView) -> boo
     for row in &mut daily.purchases {
         changed |= text_field(locale, &mut row.reward);
         changed |= text_field(locale, &mut row.pet_reward);
+    }
+    changed
+}
+
+/// Only the texts. Names (items, titles, maps, attributes) stay Chinese:
+/// clients look them up in the bag, the art and the map, and show them
+/// through their name table.
+fn localize_v3(locale: Locale, state: &mut crate::v3::codec::V3StateWire) -> bool {
+    let mut changed = text_field(locale, &mut state.message);
+    changed |= text_field(locale, &mut state.period_label);
+    changed |= text_field(locale, &mut state.last_gacha_reward);
+    changed |= listed_field(locale, &mut state.title_total_bonus_summary);
+    for option in &mut state.realm_options {
+        changed |= text_field(locale, &mut option.label);
+    }
+    for row in &mut state.tower_ranks {
+        changed |= text_field(locale, &mut row.weekly_reward_preview);
+    }
+    for title in &mut state.titles {
+        changed |= text_field(locale, &mut title.description);
+        changed |= text_field(locale, &mut title.condition_text);
+        changed |= listed_field(locale, &mut title.bonus_summary);
+    }
+    for milestone in &mut state.title_milestones {
+        changed |= text_field(locale, &mut milestone.label);
+        changed |= listed_field(locale, &mut milestone.bonus_summary);
+    }
+    for cap in &mut state.daily_caps {
+        changed |= text_field(locale, &mut cap.label);
+    }
+    if let Some(power) = &mut state.combat_power {
+        changed |= text_field(locale, &mut power.realm_label);
+        changed |= text_field(locale, &mut power.advice);
+    }
+    for map in &mut state.map_recommendations {
+        changed |= text_field(locale, &mut map.tier_label);
+        changed |= text_field(locale, &mut map.material_tier_label);
+    }
+    changed
+}
+
+/// A list the 3.0 panels join with ` · `, part by part.
+fn listed_field(locale: Locale, field: &mut String) -> bool {
+    let mut parts: Vec<String> = field.split(" · ").map(str::to_owned).collect();
+    let mut changed = false;
+    for part in &mut parts {
+        changed |= text_field(locale, part);
+    }
+    if changed {
+        *field = parts.join(" · ");
     }
     changed
 }

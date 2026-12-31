@@ -1,4 +1,4 @@
-use super::format::{captured_backtrace, character_tag, panic_text, payload_message};
+use super::format::{captured_backtrace, panic_text, payload_message};
 
 #[test]
 fn panic_text_has_location_message_and_backtrace() {
@@ -74,34 +74,4 @@ fn a_disabled_backtrace_is_left_out() {
 
     // Assert
     assert_eq!(text, None);
-}
-
-#[test]
-fn character_tag_is_a_stable_hash_never_the_name() {
-    // Arrange
-    let name = "小明";
-
-    // Act
-    let tag = character_tag(name).expect("tag");
-    let again = character_tag(" 小明 ").expect("tag");
-    let other = character_tag("小红").expect("tag");
-
-    // Assert
-    assert_eq!(tag.len(), 16);
-    assert!(tag.chars().all(|c| c.is_ascii_hexdigit()));
-    assert!(!tag.contains(name));
-    assert_eq!(tag, again);
-    assert_ne!(tag, other);
-}
-
-#[test]
-fn no_character_has_no_tag() {
-    // Arrange
-    let name = "  ";
-
-    // Act
-    let tag = character_tag(name);
-
-    // Assert
-    assert_eq!(tag, None);
 }

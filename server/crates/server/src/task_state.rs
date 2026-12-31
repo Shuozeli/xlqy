@@ -605,6 +605,16 @@ pub fn set_source_log(player: &mut PlayerState, task_id: &str, value: i32) -> Re
     Ok(true)
 }
 
+pub fn is_completed(player: &PlayerState, task_id: &str) -> bool {
+    let record = player.task_state.records.get(task_id);
+    record.is_some_and(|record| record.status == TaskLifecycleStatus::Completed)
+}
+
+/// Forgets that a task was finished, so that it can be taken once more.
+pub fn reopen(player: &mut PlayerState, task_id: &str) -> bool {
+    is_completed(player, task_id) && player.task_state.records.remove(task_id).is_some()
+}
+
 /// Exact selected-server `DeleTaskLog` erase. Lifecycle reopening is kept a
 /// separate explicit transition so deleting one raw integer cannot silently
 /// turn a completed or failed task back into an active task.
@@ -950,6 +960,7 @@ pub fn snapshot_at(
     let (activity_records, activity_objectives) =
         crate::afk::activity::snapshot_rows(player, data.afk_display.as_deref());
     let mut records: Vec<_> = player.task_state.records.values().cloned().collect();
+    crate::task_objectives::quest_people::prologue_last(&mut records);
     records.extend(activity_records);
     let mut objectives =
         crate::task_objectives::snapshot_records_at(player, server_time_epoch_seconds);

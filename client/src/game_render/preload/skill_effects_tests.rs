@@ -76,7 +76,7 @@ fn bar_preload_skips_empty_slots_unknown_and_oversized_sets() {
     ];
 
     // Act
-    let pinned = bar_preload_ids(&bar, &declared);
+    let pinned = bar_preload_ids(&bar, &declared, |set| set.bytes);
 
     // Assert
     assert_eq!(pinned, HashSet::from(["small".to_owned()]));
@@ -195,4 +195,28 @@ fn released_monster_casts_request_their_set_before_retirement() {
             .map(str::to_owned)
             .collect::<HashSet<_>>()
     );
+}
+
+fn look(set: ArtSet) -> art_set::Look {
+    art_set::Look { set, blocks: false }
+}
+
+#[test]
+fn other_pictures_drop_the_loaded_sets_but_not_the_declarations() {
+    // Arrange
+    let mut loaded = SkillEffectSets {
+        declarations: Some(HashMap::new()),
+        art: look(ArtSet::Original),
+        bar: Some(Default::default()),
+        ..Default::default()
+    };
+    loaded.sets.insert("s".into(), Vec::new());
+
+    // Act
+    loaded.follow_art(look(ArtSet::Enlarged));
+
+    // Assert
+    assert!(loaded.sets.is_empty() && loaded.bar.is_none());
+    assert!(loaded.declarations.is_some());
+    assert_eq!(loaded.art, look(ArtSet::Enlarged));
 }

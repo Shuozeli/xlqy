@@ -145,7 +145,6 @@ fn assistant_fresh_characters_match_every_source_first_open_default() {
     assert!(config.auto_team);
     assert!(config.auto_open_package);
     assert!(config.auto_repair);
-    assert!(config.auto_identify);
     assert!(config.efficiency.enabled);
     assert_eq!(config.efficiency.interval_seconds, 60);
     assert!([

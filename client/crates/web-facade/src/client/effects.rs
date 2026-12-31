@@ -18,11 +18,11 @@ impl WebClient {
             self.reconnect_due_ms = None;
         }
         // 断线续挂 sees the session before and after the event.
-        self.resume_assistant();
+        self.follow_assistant();
         for effect in xlqy_app::update_session(&mut self.session, event) {
             self.perform(effect);
         }
-        self.resume_assistant();
+        self.follow_assistant();
     }
 
     pub(super) fn perform(&mut self, effect: SessionEffect) {
@@ -70,6 +70,7 @@ impl WebClient {
             // A browser tab has no app window or desktop play mode; the
             // reconnect announcement is already the session status text.
             SessionEffect::CloseApp
+            | SessionEffect::Register { .. }
             | SessionEffect::SwitchPlayMode(_)
             | SessionEffect::Announce(_) => {}
         }

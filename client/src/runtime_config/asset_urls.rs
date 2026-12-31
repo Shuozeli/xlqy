@@ -17,6 +17,15 @@ pub(crate) static RUNTIME_CONFIG: LazyLock<runtime_config::RuntimeConfig> =
 pub(crate) fn ws_url() -> &'static str {
     RUNTIME_CONFIG.ws_url.as_str()
 }
+/// The game server's address for plain requests (empty when it has none).
+#[cfg(target_arch = "wasm32")]
+pub(crate) fn server_http_base() -> &'static str {
+    RUNTIME_CONFIG.server_http_base.as_str()
+}
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn server_http_base() -> &'static str {
+    crate::net::server_http_base()
+}
 /// Image URIs are rooted at the package source: the browser build streams
 /// every package file on demand through the `xlqy` asset source
 /// (`platform/web/package_source`), exactly like a packaged native client.
@@ -64,6 +73,9 @@ pub(crate) fn media_url(reference: &str) -> String {
 /// installed, otherwise the registry file on the static asset origin. An ID
 /// missing from the typed registry fails closed instead of asking a server.
 pub(crate) fn asset_url(id: &str) -> String {
+    if runtime_config::is_v3_static_item_icon(id) {
+        return static_asset_url(id);
+    }
     if package_assets_enabled() {
         return format!("xlqy://asset/{id}");
     }
@@ -96,6 +108,18 @@ pub(crate) fn load_runtime_image(assets: &AssetServer, url: impl Into<String>) -
         .with_settings(|settings: &mut ImageLoaderSettings| {
             settings.format = ImageFormatSetting::Guess;
             settings.asset_usage = RenderAssetUsages::RENDER_WORLD;
+        })
+        .load(url.into())
+}
+
+/// `load_runtime_image` for a picture that a window draws smaller than it is.
+pub(crate) fn load_window_image(assets: &AssetServer, url: impl Into<String>) -> Handle<Image> {
+    assets
+        .load_builder()
+        .with_settings(|settings: &mut ImageLoaderSettings| {
+            settings.format = ImageFormatSetting::Guess;
+            settings.asset_usage = RenderAssetUsages::RENDER_WORLD;
+            settings.sampler = bevy::image::ImageSampler::linear();
         })
         .load(url.into())
 }

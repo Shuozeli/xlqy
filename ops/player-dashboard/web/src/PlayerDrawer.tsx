@@ -101,12 +101,12 @@ export function PlayerHistory({ report, target, nowMs }: { report: ReportModel; 
   const tz = report.tzOffsetMinutes;
   const c = detail.character;
   const entries = [...detail.entries, ...(older?.entries ?? [])];
-  const next = older ? older.next : detail.nextBeforeSeq;
+  const next = older ? older.next : detail.nextBeforeMs;
   const loadMore = async () => {
     setLoadingMore(true);
     try {
       const page = await loadDetail({ ...target, category: only, before: next });
-      setOlder({ entries: [...(older?.entries ?? []), ...page.entries], next: page.nextBeforeSeq });
+      setOlder({ entries: [...(older?.entries ?? []), ...page.entries], next: page.nextBeforeMs });
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

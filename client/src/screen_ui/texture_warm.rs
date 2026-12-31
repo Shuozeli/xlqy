@@ -29,6 +29,8 @@ pub struct TextureWarm {
     /// The options the queued images are warmed with: the painters' options
     /// (`ui_texture_options`), which change only with the 界面缩放 setting.
     options: Option<egui::TextureOptions>,
+    /// The 界面图片 the queued images were warmed with.
+    art: xlqy_core::system_settings::ArtSet,
 }
 
 impl TextureWarm {
@@ -113,14 +115,16 @@ pub fn warm_textures(
         return Ok(());
     }
     let options = crate::screen_ui::root::sampling::ui_texture_options();
-    if warm_state.started && warm_state.options != Some(options) {
-        // A new 界面缩放 sampling: the painters now ask for these options, so
-        // warm every image again with them.
+    let art = crate::runtime_config::art_set::shown();
+    if warm_state.started && (warm_state.options != Some(options) || warm_state.art != art) {
+        // A new 界面缩放 sampling or other pictures: the painters now ask for
+        // these, so warm every image again.
         warm_state.reset();
     }
     if !warm_state.started {
         warm_state.started = true;
         warm_state.options = Some(options);
+        warm_state.art = art;
         warm_state.enqueue(static_uris(&assets));
     }
     {

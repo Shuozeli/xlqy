@@ -1,0 +1,50 @@
+{
+  "question": "新角色只带药铺卖的药，华东和秘境每小时死几次",
+  "new": [
+    "道家",
+    "儒家",
+    "释家"
+  ],
+  "maps": [
+    "天目山",
+    "仙霞岭",
+    "天台山",
+    "太湖",
+    "武夷山",
+    "雁荡山",
+    "太湖湖底",
+    "五行山东",
+    "五行山西",
+    "泰山",
+    "七星洞二层",
+    "花雨洞二层",
+    "试炼幻境"
+  ],
+  "minutes": 60,
+  "runs": 2,
+  "bag": [
+    {
+      "item": "玉珍散",
+      "quantity": 1500
+    },
+    {
+      "item": "花雕",
+      "quantity": 800
+    }
+  ],
+  "medicine": {
+    "enabled": true,
+    "life": {
+      "enabled": true,
+      "threshold_percent": 60,
+      "interval_seconds": 5,
+      "item_name": "玉珍散"
+    },
+    "mana": {
+      "enabled": true,
+      "threshold_percent": 30,
+      "interval_seconds": 5,
+      "item_name": "花雕"
+    }
+  }
+}

@@ -42,7 +42,7 @@ def assess(checkpoints: list[dict], actions: list[dict], gate: dict) -> dict:
     checks = {
         "only_real_hud_pointer_actions": (
             [row.get("target") for row in actions]
-            == ["hud.action.status", "hud.action.crafting", "hud.action.status"]
+            == ["hud.action.skill", "hud.action.crafting", "hud.action.skill"]
             and all(row.get("driver") == "pwright-cdp" for row in actions)
             and not any("xlqy_ui" in json.dumps(row) for row in actions)
         ),
@@ -187,7 +187,7 @@ def main() -> None:
             ),
         }
 
-        click(browser, "hud.action.status", actions)
+        click(browser, "hud.action.skill", actions)
         wait_open(browser, "Character", "LifeSkill")
         checkpoints.append(checkpoint(browser, "01-character-from-hud", options.out))
 
@@ -197,7 +197,7 @@ def main() -> None:
             checkpoint(browser, "02-life-replaces-character", options.out)
         )
 
-        click(browser, "hud.action.status", actions)
+        click(browser, "hud.action.skill", actions)
         wait_open(browser, "Character", "LifeSkill")
         checkpoints.append(
             checkpoint(browser, "03-character-replaces-life", options.out)

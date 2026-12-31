@@ -1,0 +1,78 @@
+{
+  "question": "+4 和 +12 只带药铺卖的药，哪些图刷得动",
+  "trained": [
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 4
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 4
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 4
+    },
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 12
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 12
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 12
+    }
+  ],
+  "maps": [
+    "五行山东",
+    "泰山",
+    "桐柏山",
+    "桐柏山秘道",
+    "巫山",
+    "洞庭湖",
+    "武当山",
+    "衡山"
+  ],
+  "minutes": 30,
+  "runs": 2,
+  "bag": [
+    {
+      "item": "玉珍散",
+      "quantity": 1500
+    },
+    {
+      "item": "花雕",
+      "quantity": 800
+    }
+  ],
+  "medicine": {
+    "enabled": true,
+    "life": {
+      "enabled": true,
+      "threshold_percent": 60,
+      "interval_seconds": 5,
+      "item_name": "玉珍散"
+    },
+    "mana": {
+      "enabled": true,
+      "threshold_percent": 30,
+      "interval_seconds": 5,
+      "item_name": "花雕"
+    }
+  }
+}

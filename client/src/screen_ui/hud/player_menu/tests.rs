@@ -108,9 +108,8 @@ fn world_menu_lists_source_popmenu_items_at_the_cursor() {
     let context = egui::Context::default();
     let model = model(
         PlayerMenuSource::World {
-            nearby_index: Some(0),
-            friend: false,
-        },
+                nearby_index: Some(0),
+            },
         "路人乙",
     );
 
@@ -156,7 +155,6 @@ fn world_menu_items_emit_their_typed_actions() {
         let model = model(
             PlayerMenuSource::World {
                 nearby_index: Some(0),
-                friend: false,
             },
             "路人乙",
         );
@@ -257,9 +255,8 @@ fn the_press_that_opens_the_menu_does_not_close_it() {
         // Arrange
         let context = egui::Context::default();
         let source = PlayerMenuSource::World {
-            nearby_index: Some(0),
-            friend: false,
-        };
+                nearby_index: Some(0),
+            };
         let (open, closed) = (model(source, "路人乙"), UiModel::default());
         if reopened {
             run(&context, &leader_world(), &open, Vec::new());

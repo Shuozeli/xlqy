@@ -37,6 +37,13 @@ fn member_systems(graph: &ScheduleGraph, node: NodeId) -> Vec<SystemKey> {
     systems
 }
 
+/// `a.pipe(b)` runs as one system called `Pipe(a, b)`; it is listed as `a`.
+fn first_of_pipe(name: &str) -> &str {
+    name.strip_prefix("Pipe(")
+        .and_then(|piped| piped.split(',').next())
+        .unwrap_or(name)
+}
+
 /// Transitive reduction of the flattened order among this crate's systems
 /// (sets collapsed the way Bevy flattens them; sync points and engine systems
 /// only relay reachability), as sorted text lines.
@@ -44,9 +51,7 @@ fn reduced_order(graph: &ScheduleGraph) -> String {
     let is_real = |key: SystemKey| {
         graph.systems.get(key).is_some_and(|system| {
             system.system_type() != std::any::TypeId::of::<ApplyDeferred>()
-                && system
-                    .name()
-                    .to_string()
+                && first_of_pipe(&system.name().to_string())
                     .starts_with(env!("CARGO_CRATE_NAME"))
         })
     };
@@ -76,7 +81,9 @@ fn reduced_order(graph: &ScheduleGraph) -> String {
             (start, seen)
         })
         .collect();
-    let name = |key: SystemKey| graph.systems[key].name().shortname().to_string();
+    let name = |key: SystemKey| {
+        first_of_pipe(&graph.systems[key].name().shortname().to_string()).to_string()
+    };
     let mut names = BTreeSet::new();
     let mut edges = BTreeSet::new();
     for &from in systems.iter().filter(|key| is_real(**key)) {
@@ -105,6 +112,8 @@ fn reduced_order(graph: &ScheduleGraph) -> String {
 /// `EguiPrimaryContextPass` outside these schedules).
 fn snapshot_app() -> App {
     let mut app = App::new();
+    // The title shader's material registers itself with the asset server.
+    app.add_plugins((TaskPoolPlugin::default(), AssetPlugin::default()));
     app.add_plugins((
         crate::game_render::GameRenderPlugin,
         crate::game_ui::GameUiPlugin,

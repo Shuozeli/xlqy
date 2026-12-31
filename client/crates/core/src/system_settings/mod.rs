@@ -128,6 +128,38 @@ impl FrameCap {
     }
 }
 
+/// 界面图片: which pictures windows, icons and the cursor show. Both sets have
+/// the same places and sizes on screen; the enlarged one has more pixels.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ArtSet {
+    #[default]
+    Original,
+    Enlarged,
+}
+
+impl ArtSet {
+    pub const ALL: [Self; 2] = [Self::Original, Self::Enlarged];
+
+    /// The stored form (`art=<name>`).
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Original => "original",
+            Self::Enlarged => "enlarged",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|set| set.name() == name)
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Original => crate::tr!("原版"),
+            Self::Enlarged => crate::tr!("高清"),
+        }
+    }
+}
+
 /// Sections of the redesigned 系统设置 window.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum SettingsSection {
@@ -207,6 +239,13 @@ pub struct SystemSettings {
     pub frame_cap: FrameCap,
     /// The cap the player picked (`None`: follow the default).
     frame_cap_choice: Option<FrameCap>,
+    /// The 界面图片 shown.
+    pub art: ArtSet,
+    /// The set the player picked (`None`: follow the default).
+    art_choice: Option<ArtSet>,
+    /// The set of a player who picked none: the enlarged one where the package
+    /// is on the player's disk (owner, 2026-12-27).
+    art_default: ArtSet,
     pub section: SettingsSection,
 }
 
@@ -247,16 +286,36 @@ impl SystemSettings {
     }
 }
 
+impl SystemSettings {
+    /// The 界面图片 the player picked, if any; `None` follows the default.
+    pub fn chosen_art(&self) -> Option<ArtSet> {
+        self.art_choice
+    }
+
+    /// Apply a stored 界面图片 choice (`None`: never chosen, keep the default).
+    pub fn restore_art(&mut self, chosen: Option<ArtSet>) {
+        self.art_choice = chosen;
+        self.art = chosen.unwrap_or(self.art_default);
+    }
+
+    /// What a player who picked no 界面图片 sees on this client.
+    pub fn set_default_art(&mut self, default: ArtSet) {
+        self.art_default = default;
+        self.restore_art(self.art_choice);
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SystemSettingsEvent {
     SetWorldZoom(WorldZoom),
     SetUiScale(UiScale),
     SetFrameCap(FrameCap),
+    SetArt(ArtSet),
     SelectSection(SettingsSection),
     /// 资源包 (web version on a computer): the page shows its import panel.
     OpenAssetPack,
-    /// 恢复默认: every checkbox, the screen mode, the zoom, the UI scale and
-    /// the frame cap return to their defaults (`KmOption::Load` defaults the checkboxes and
+    /// 恢复默认: every checkbox, the screen mode, the zoom, the UI scale, the
+    /// frame cap, the pictures and the 【系】 box return to their defaults (`KmOption::Load` defaults the checkboxes and
     /// 全屏模式 = 1).
     /// The UI language is not an original option and stays as chosen.
     ResetDefaults,
@@ -267,6 +326,7 @@ pub(crate) fn reduce(model: &mut UiModel, event: SystemSettingsEvent) {
         SystemSettingsEvent::SetWorldZoom(zoom) => model.settings.restore_world_zoom(Some(zoom)),
         SystemSettingsEvent::SetUiScale(scale) => model.settings.restore_ui_scale(Some(scale)),
         SystemSettingsEvent::SetFrameCap(cap) => model.settings.restore_frame_cap(Some(cap)),
+        SystemSettingsEvent::SetArt(set) => model.settings.restore_art(Some(set)),
         SystemSettingsEvent::SelectSection(section) => model.settings.section = section,
         // The shell opens the page's panel (`screen_ui::system`).
         SystemSettingsEvent::OpenAssetPack => {}
@@ -277,6 +337,8 @@ pub(crate) fn reduce(model: &mut UiModel, event: SystemSettingsEvent) {
             model.settings.restore_world_zoom(None);
             model.settings.restore_ui_scale(None);
             model.settings.restore_frame_cap(None);
+            model.settings.restore_art(None);
+            model.chat_window.system_box.reset_choices();
         }
     }
 }

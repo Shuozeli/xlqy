@@ -1,6 +1,8 @@
 //! The world-aware entry every client sends its UI events through.
 
 use super::{apply_optimistic_world_event, portrait, reduce_with_world};
+use crate::activity_hub::ActivityHubEvent;
+use crate::daily_panel::{CardAction, DailyEvent, DailyTab};
 use crate::event::{ServerAction, UiEvent};
 use crate::model::{UiModel, WindowId};
 use crate::world::WorldSnapshot;
@@ -20,6 +22,10 @@ pub fn dispatch_with_world(
             return out;
         }
     }
+    if let Some(out) = crate::player_sheet::dispatch(model, &ev, world) {
+        crate::action_feedback::log_chat_notice(model, world);
+        return out;
+    }
     if let UiEvent::EquipmentWorkshop(event) = ev {
         return crate::equipment_workshop::dispatch_workshop(model, event, world);
     }
@@ -28,6 +34,20 @@ pub fn dispatch_with_world(
     }
     if let UiEvent::DailyPanel(event) = ev {
         return crate::daily_panel::dispatch(model, event, world);
+    }
+    match &ev {
+        UiEvent::ActivityHub(ActivityHubEvent::ChooseDailyTasks) => {
+            return crate::daily_panel::dispatch(model, DailyEvent::Open(DailyTab::Tasks), world);
+        }
+        // The open panel is what waits for the 活动大使's answer.
+        UiEvent::ActivityHub(ActivityHubEvent::AcceptActivityOffer(key)) => {
+            let mut out =
+                crate::daily_panel::reduce_event(model, DailyEvent::Open(DailyTab::Today));
+            let accept = DailyEvent::Act(CardAction::Accept(key.clone()));
+            out.extend(crate::daily_panel::dispatch(model, accept, world));
+            return out;
+        }
+        _ => {}
     }
     apply_optimistic_world_event(world, &ev);
     let refused = crate::daily_panel::is_refusal(&ev);

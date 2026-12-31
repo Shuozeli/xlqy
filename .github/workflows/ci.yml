@@ -27,6 +27,7 @@ jobs:
             launcher -> target
             client -> target
             ops/player-dashboard -> target
+            ops/alert-relay -> target
       - name: Run suites
         run: python3 tools/test/run.py run --ci-job rust-dist-launcher-client --strict
 

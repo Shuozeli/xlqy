@@ -85,7 +85,6 @@ def configure_roam_only(browser: GameBrowser) -> dict:
         ("draft_auto_team", "assistant.auto-team.master"),
         ("draft_auto_open_package", "assistant.auto-open-package.master"),
         ("draft_auto_repair", "assistant.auto-repair.master"),
-        ("draft_auto_identify", "assistant.auto-identify.master"),
     ):
         set_toggle(browser, expression, identifier, False)
     browser.click("assistant.tab.保护助手")

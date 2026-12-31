@@ -1,0 +1,23 @@
+# A systemd user unit. The user needs `loginctl enable-linger`, so that it
+# starts with the machine and not with a login.
+#
+# It waits for nothing: the relay opens no port and binds to no address, and
+# it tries both of its connections again for good. A network or a VPN that
+# comes up late only delays the first numbers. StartLimitIntervalSec=0 keeps
+# systemd from giving up after a few fast failures.
+[Unit]
+Description=XLQY alert relay: the game server's key numbers as OpenTelemetry metrics
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+EnvironmentFile=%h/.config/xlqy-alert-relay/relay.env
+ExecStart=%h/.local/share/xlqy-alert-relay/bin/xlqy-alert-relay
+Restart=always
+RestartSec=10
+MemoryMax=128M
+NoNewPrivileges=yes
+SyslogIdentifier=xlqy-alert-relay
+
+[Install]
+WantedBy=default.target

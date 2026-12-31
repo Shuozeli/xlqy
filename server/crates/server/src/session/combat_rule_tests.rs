@@ -126,4 +126,32 @@ async fn a_rider_losing_life_is_knocked_off_on_a_one_in_five_roll() {
     assert!(knocked);
     assert!(!player.mount_active);
     assert!(player.last_mount_toggle.is_some());
+    assert!(player.knocked_off_mount);
+}
+
+#[test]
+fn the_mount_pause_names_a_knock_off_and_the_seconds_that_are_left() {
+    // Arrange
+    let start = std::time::Instant::now();
+    let after = |millis| start + std::time::Duration::from_millis(millis);
+    let changed = |knocked_off_mount| PlayerState {
+        last_mount_toggle: Some(start),
+        knocked_off_mount,
+        ..PlayerState::default()
+    };
+    let refusals = |player: &PlayerState| {
+        [0, 400, 999, 1000].map(|millis| crate::mounts::pause_refuses(player, after(millis)))
+    };
+
+    // Act
+    let knocked_off = refusals(&changed(true));
+    let own_change = refusals(&changed(false));
+    let never_changed = crate::mounts::pause_refuses(&PlayerState::default(), start);
+
+    // Assert
+    let wait = Some("刚被打下坐骑，1 秒后才能再上".to_owned());
+    assert_eq!(knocked_off, [wait.clone(), wait.clone(), wait, None]);
+    let often = Some("上下坐骑过于频繁".to_owned());
+    assert_eq!(own_change, [often.clone(), often.clone(), often, None]);
+    assert_eq!(never_changed, None);
 }

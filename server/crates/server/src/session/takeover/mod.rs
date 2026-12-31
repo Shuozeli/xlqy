@@ -9,7 +9,7 @@
 //!
 //! The replaced session does not save its character for the new login to
 //! load (stage 3a): it parks the character, which stays in the world without
-//! a connection for `TAKEOVER_DETACH_GRACE` (the offline-trust actor runs
+//! a connection for `TAKEOVER_DETACH_GRACE` (`run_managed_character` runs
 //! it meanwhile). Selecting it again rebinds the live character to the new
 //! connection; choosing another character, or not coming back in time,
 //! saves and releases it. A session that had to be forced saves instead.
@@ -99,13 +99,22 @@ pub(crate) async fn request_account_takeover(world: &SharedWorld, account: &str)
     job_result
 }
 
-fn account_sessions(world: &crate::world::World, account: &str) -> Vec<(String, String, SessionTakeover)> {
+fn account_sessions(
+    world: &crate::world::World,
+    account: &str,
+) -> Vec<(String, String, SessionTakeover)> {
     world
         .owners
         .linked
         .iter()
         .filter(|(_, session)| session.account == account)
-        .map(|(name, session)| (name.clone(), session.token.clone(), session.takeover.clone()))
+        .map(|(name, session)| {
+            (
+                name.clone(),
+                session.token.clone(),
+                session.takeover.clone(),
+            )
+        })
         .collect()
 }
 
@@ -152,11 +161,6 @@ pub(crate) async fn take_over_account(world: &SharedWorld, account: &str, grace:
 /// Last resort: abort the sessions of `account` that ignored a forced
 /// release and drop their ownership. A stale task that wakes later can no
 /// longer save or unregister: both check the session token.
-///
-/// A character whose disconnect save is being written is not stuck: its
-/// release task unregisters it as soon as the write ends (bounded by the
-/// storage busy timeout). Dropping it earlier would let the new login load
-/// the save before that write lands, so it is left alone.
 async fn release_without_save(world: &SharedWorld, account: &str) {
     crate::session::world_job::on_world(world, |job_world| {
         release_without_save_in(&mut *job_world, account)
@@ -166,22 +170,7 @@ async fn release_without_save(world: &SharedWorld, account: &str) {
 
 /// [`release_without_save`] on the world itself (inside a world job).
 fn release_without_save_in(world: &mut crate::world::World, account: &str) {
-    let stuck = {
-        account_sessions(&world, account)
-            .into_iter()
-            .filter(|(character, _, _)| {
-                let saving = world.disconnect_saves_in_flight.contains(character);
-                if saving {
-                    tracing::warn!(
-                        account = %account,
-                        character = %character,
-                        "takeover: previous session is still writing its disconnect save; it releases when the write ends"
-                    );
-                }
-                !saving
-            })
-            .collect::<Vec<_>>()
-    };
+    let stuck = { account_sessions(&world, account) };
     for (character, token, takeover) in stuck {
         takeover.abort_task();
         let player = world.online.get(&character).cloned().unwrap_or_else(|| {

@@ -1,5 +1,9 @@
 //! Durable, process-local storage: the server's only storage backend.
 
+mod saves;
+
+pub(super) use saves::{check_writable, write_batch};
+
 use std::collections::{HashMap, HashSet};
 
 use anyhow::{bail, Context, Result};
@@ -7,9 +11,11 @@ use engine_persist::sqlite::Schema;
 use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
 use xlqy3_shared::models::{CharBrief, PlayerState};
 
+#[cfg(any(test, feature = "test-world-harness"))]
+use super::encode_guild_registry;
 use super::{
-    decode_guild_registry, decode_player, encode_guild_registry, encode_player, AccountRuntime,
-    CharacterCommandDrain, LoadedGuildRegistry, LoadedPlayer, SourceCharacterCreationOutcome,
+    decode_guild_registry, decode_player, encode_player, AccountRuntime, CharacterCommandDrain,
+    LoadedGuildRegistry, LoadedPlayer, SourceCharacterCreationOutcome, Ties,
 };
 
 // Schema versions: 1 = accounts, characters, names, restore queue, guild
@@ -80,9 +86,23 @@ CREATE INDEX IF NOT EXISTS account_login_ips_ip
     ON account_login_ips (ip, last_seen_ms DESC);
 PRAGMA user_version = 3;";
 
-/// The game's schema: step 0 creates v1, step 1 adds v2, step 2 adds v3.
+/// 4 (2026-12-21): adds required `qq` contact column to `accounts` for
+/// official-website independent registration (in-game registration disabled).
+const SCHEMA_V4: &str = "ALTER TABLE accounts ADD COLUMN qq TEXT NOT NULL DEFAULT '';
+CREATE INDEX IF NOT EXISTS accounts_qq ON accounts (qq);
+PRAGMA user_version = 4;";
+
+/// The game's schema: step `i` leads to version `i + 1`. The last one moves
+/// the 3.0 records into the characters' rows.
 pub(super) const SCHEMA: Schema = Schema {
-    steps: &[SCHEMA_V1, SCHEMA_V2, SCHEMA_V3],
+    steps: &[
+        SCHEMA_V1,
+        SCHEMA_V2,
+        SCHEMA_V3,
+        SCHEMA_V4,
+        crate::v3_store::SCHEMA_RECORD_IN_CHARACTER,
+        super::gift_codes::SCHEMA,
+    ],
 };
 
 pub(super) fn handles(storage_url: &str) -> bool {
@@ -101,6 +121,7 @@ fn refuse_redis(storage_url: &str) -> Result<()> {
 
 pub(super) fn connect(storage_url: &str) -> Result<Connection> {
     refuse_redis(storage_url)?;
+    crate::game_thread::may_block("the save database");
     engine_persist::sqlite::connect(storage_url, &SCHEMA)
 }
 
@@ -188,12 +209,57 @@ fn plaintext_password_matches(stored: &str, password: &str) -> bool {
 
 /// Create an account. Returns `false` when the account already exists.
 pub(super) fn register_account(storage_url: &str, account: &str, password: &str) -> Result<bool> {
+    register_account_with_qq(storage_url, account, password, "")
+}
+
+/// Create an account with a required QQ number (official website portal).
+/// Returns `false` when the account already exists.
+pub(super) fn register_account_with_qq(
+    storage_url: &str,
+    account: &str,
+    password: &str,
+    qq: &str,
+) -> Result<bool> {
     let connection = connect(storage_url)?;
     let inserted = connection.execute(
-        "INSERT OR IGNORE INTO accounts (account, password) VALUES (?1, ?2)",
-        params![account, engine_persist::password::hash(password)?],
+        "INSERT OR IGNORE INTO accounts (account, password, qq) VALUES (?1, ?2, ?3)",
+        params![account, engine_persist::password::hash(password)?, qq],
     )?;
     Ok(inserted == 1)
+}
+
+/// Strict login-only verification: NEVER auto-creates an unknown account.
+pub(super) fn verify_account_existing_only(
+    storage_url: &str,
+    account: &str,
+    password: &str,
+) -> Result<super::VerifyExistingOutcome> {
+    let connection = connect(storage_url)?;
+    let row: Option<(String, String)> = connection
+        .query_row(
+            "SELECT password, qq FROM accounts WHERE account = ?1",
+            [account],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    let Some((stored, qq)) = row else {
+        return Ok(super::VerifyExistingOutcome::AccountNotFound);
+    };
+    if engine_persist::password::is_hash(&stored) {
+        return Ok(if engine_persist::password::verify(&stored, password) {
+            super::VerifyExistingOutcome::Authenticated { qq }
+        } else {
+            super::VerifyExistingOutcome::WrongPassword
+        });
+    }
+    if !plaintext_password_matches(&stored, password) {
+        return Ok(super::VerifyExistingOutcome::WrongPassword);
+    }
+    connection.execute(
+        "UPDATE accounts SET password = ?2 WHERE account = ?1",
+        params![account, engine_persist::password::hash(password)?],
+    )?;
+    Ok(super::VerifyExistingOutcome::Authenticated { qq })
 }
 
 pub(super) fn account_exists(storage_url: &str, account: &str) -> Result<bool> {
@@ -309,30 +375,93 @@ pub(super) fn deleted_character_counts(storage_url: &str) -> Result<HashMap<Stri
     Ok(counts)
 }
 
+/// Name, partner, master and apprentice of the active characters. A save from
+/// before the envelope has its fields at the top.
+const TIES: &str = "SELECT characters.name,
+        COALESCE(json_extract(data, '$.player.partner'), json_extract(data, '$.partner'), '')
+            AS partner,
+        COALESCE(json_extract(data, '$.player.master'), json_extract(data, '$.master'), '')
+            AS master,
+        COALESCE(json_extract(data, '$.player.prentice'), json_extract(data, '$.prentice'), '')
+            AS prentice,
+        COALESCE(json_extract(data, '$.player.former_names'), '[]')
+     FROM characters";
+
+fn ties(row: &rusqlite::Row<'_>) -> rusqlite::Result<Ties> {
+    Ok(Ties {
+        name: row.get(0)?,
+        partner: row.get(1)?,
+        master: row.get(2)?,
+        prentice: row.get(3)?,
+        former_names: serde_json::from_str(&row.get::<_, String>(4)?).unwrap_or_default(),
+    })
+}
+
+pub(super) fn ties_of(storage_url: &str, name: &str) -> Result<Option<Ties>> {
+    let sql = format!(
+        "{TIES} JOIN active_names
+             ON active_names.account = characters.account
+                AND active_names.name = characters.name
+         WHERE active_names.folded_name = ?1 AND deleted = 0"
+    );
+    let found = connect(storage_url)?.query_row(&sql, [name.to_ascii_lowercase()], ties);
+    Ok(found.optional()?)
+}
+
+pub(super) fn tied_to(storage_url: &str, name: &str) -> Result<Vec<Ties>> {
+    let sql = format!("{TIES} WHERE deleted = 0 AND ?1 IN (partner, master, prentice)");
+    let connection = connect(storage_url)?;
+    let mut statement = connection.prepare(&sql)?;
+    let found = statement.query_map([name], ties)?;
+    Ok(found.collect::<rusqlite::Result<_>>()?)
+}
+
 pub(super) fn load_player_record(
     storage_url: &str,
     account: &str,
     name: &str,
 ) -> Result<Option<LoadedPlayer>> {
-    let connection = connect(storage_url)?;
-    let row = connection
-        .query_row(
-            "SELECT data, revision FROM characters
-             WHERE account = ?1 AND name = ?2 AND deleted = 0",
-            params![account, name],
-            |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
-        )
-        .optional()?;
-    let Some((json, revision)) = row else {
+    let mut connection = connect(storage_url)?;
+    loop {
+        let row = connection
+            .query_row(
+                "SELECT data, revision FROM characters
+                 WHERE account = ?1 AND name = ?2 AND deleted = 0",
+                params![account, name],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
+            )
+            .optional()?;
+        let Some((json, revision)) = row else {
+            return Ok(None);
+        };
+        let (player, legacy) = decode_player(&json)?;
+        if !legacy {
+            return Ok(Some(LoadedPlayer { player, revision }));
+        }
+        if let Some(revision) = replace_unchanged(&mut connection, account, revision, &player)? {
+            return Ok(Some(LoadedPlayer { player, revision }));
+        }
+        // Somebody saved it meanwhile: this copy is old.
+    }
+}
+
+/// Write `player` over the save it was read from. `None`: that save is not
+/// there any more, and nothing was written.
+pub(super) fn replace_unchanged(
+    connection: &mut Connection,
+    account: &str,
+    read_revision: i64,
+    player: &PlayerState,
+) -> Result<Option<i64>> {
+    let json = encode_player(player)?;
+    let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    if current_revision(&tx, account, &player.name)? != read_revision {
         return Ok(None);
-    };
-    let (player, legacy) = decode_player(&json)?;
-    let revision = if legacy {
-        save_player_if_revision(storage_url, account, revision, &player)?
-    } else {
-        revision
-    };
-    Ok(Some(LoadedPlayer { player, revision }))
+    }
+    let revision = next_revision(read_revision, read_revision)?;
+    write_player(&tx, account, player, &json, revision)?;
+    tx.commit()?;
+    Ok(Some(revision))
 }
 
 pub(super) fn soft_delete_character(
@@ -357,7 +486,9 @@ pub(super) fn soft_delete_character(
             super::CharacterDeleteOutcome::Stale
         }
         Some((revision, _)) => {
-            let next = revision.checked_add(1).context("player revision overflow")?;
+            let next = revision
+                .checked_add(1)
+                .context("player revision overflow")?;
             tx.execute(
                 "UPDATE characters SET deleted = 1, revision = ?3 WHERE account = ?1 AND name = ?2",
                 params![account, name, next],
@@ -421,6 +552,7 @@ pub(super) fn save_player(storage_url: &str, account: &str, player: &PlayerState
     Ok(())
 }
 
+#[cfg(test)]
 pub(super) fn save_player_if_revision(
     storage_url: &str,
     account: &str,
@@ -436,25 +568,6 @@ pub(super) fn save_player_if_revision(
         current_revision(&tx, account, &player.name)?,
         expected_revision,
     )?;
-    write_player(&tx, account, player, &json, revision)?;
-    tx.commit()?;
-    Ok(revision)
-}
-
-pub(super) fn mirror_player_snapshot(
-    storage_url: &str,
-    account: &str,
-    revision_hint: i64,
-    player: &PlayerState,
-) -> Result<i64> {
-    let json = encode_player(player)?;
-    let mut connection = connect(storage_url)?;
-    let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let current = current_revision(&tx, account, &player.name)?;
-    if current > revision_hint {
-        return Ok(current);
-    }
-    let revision = next_revision(current, revision_hint)?;
     write_player(&tx, account, player, &json, revision)?;
     tx.commit()?;
     Ok(revision)
@@ -484,6 +597,7 @@ pub(super) fn load_guild_registry(storage_url: &str) -> Result<LoadedGuildRegist
     })
 }
 
+#[cfg(any(test, feature = "test-world-harness"))]
 pub(super) fn mirror_guild_registry_snapshot(
     storage_url: &str,
     revision_hint: i64,
@@ -492,6 +606,14 @@ pub(super) fn mirror_guild_registry_snapshot(
     let json = encode_guild_registry(registry)?;
     let mut connection = connect(storage_url)?;
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let revision = write_guild_registry(&tx, revision_hint, &json)?;
+    tx.commit()?;
+    Ok(revision)
+}
+
+/// Save the guilds unless storage has a newer revision. Returns the revision
+/// it has now.
+fn write_guild_registry(tx: &Transaction<'_>, revision_hint: i64, json: &str) -> Result<i64> {
     let current = tx
         .query_row(
             "SELECT revision FROM guild_registry WHERE id = 1",
@@ -509,7 +631,6 @@ pub(super) fn mirror_guild_registry_snapshot(
          ON CONFLICT(id) DO UPDATE SET data = excluded.data, revision = excluded.revision",
         params![json, revision],
     )?;
-    tx.commit()?;
     Ok(revision)
 }
 
@@ -544,47 +665,7 @@ pub(super) fn save_players_if_revisions(
     Ok(revisions)
 }
 
-pub(super) fn rename_player_and_partner_if_revisions(
-    storage_url: &str,
-    actor_account: &str,
-    actor_old_name: &str,
-    actor_expected_revision: i64,
-    actor: &PlayerState,
-    partner: Option<(&str, i64, &PlayerState)>,
-) -> Result<(i64, Option<i64>)> {
-    let actor_json = encode_player(actor)?;
-    let partner_json = partner
-        .as_ref()
-        .map(|(_, _, player)| encode_player(player))
-        .transpose()?;
-    let mut connection = connect(storage_url)?;
-    let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let actor_revision = next_revision(
-        current_revision(&tx, actor_account, actor_old_name)?,
-        actor_expected_revision,
-    )?;
-    let partner_revision = if let (Some((account, expected, player)), Some(json)) =
-        (partner, partner_json.as_deref())
-    {
-        let revision = next_revision(current_revision(&tx, account, &player.name)?, expected)?;
-        write_player(&tx, account, player, json, revision)?;
-        Some(revision)
-    } else {
-        None
-    };
-    tx.execute(
-        "DELETE FROM characters WHERE account = ?1 AND name = ?2",
-        params![actor_account, actor_old_name],
-    )?;
-    tx.execute(
-        "DELETE FROM active_names WHERE folded_name = ?1",
-        [actor_old_name.to_ascii_lowercase()],
-    )?;
-    write_player(&tx, actor_account, actor, &actor_json, actor_revision)?;
-    tx.commit()?;
-    Ok((actor_revision, partner_revision))
-}
-
+#[cfg(test)]
 pub(super) fn enqueue_restores(storage_url: &str, names: &[String]) -> Result<()> {
     let mut connection = connect(storage_url)?;
     if names.is_empty() {
@@ -596,28 +677,6 @@ pub(super) fn enqueue_restores(storage_url: &str, names: &[String]) -> Result<()
     }
     tx.commit()?;
     Ok(())
-}
-
-pub(super) fn save_player_and_enqueue_restores_if_revision(
-    storage_url: &str,
-    account: &str,
-    expected_revision: i64,
-    player: &PlayerState,
-    names: &[String],
-) -> Result<i64> {
-    let json = encode_player(player)?;
-    let mut connection = connect(storage_url)?;
-    let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-    let revision = next_revision(
-        current_revision(&tx, account, &player.name)?,
-        expected_revision,
-    )?;
-    write_player(&tx, account, player, &json, revision)?;
-    for name in names {
-        tx.execute("INSERT INTO restore_commands (name) VALUES (?1)", [name])?;
-    }
-    tx.commit()?;
-    Ok(revision)
 }
 
 pub(super) fn drain_character_commands(storage_url: &str) -> Result<CharacterCommandDrain> {
@@ -701,6 +760,7 @@ pub(super) fn insert_source_character(
     }))
 }
 
+#[cfg(test)]
 pub(super) fn append_reward_ledger(
     storage_url: &str,
     entries: &[crate::rewards::ledger::RewardLedgerEntry],
@@ -710,6 +770,15 @@ pub(super) fn append_reward_ledger(
     }
     let mut connection = connect(storage_url)?;
     let tx = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    write_reward_ledger(&tx, entries)?;
+    tx.commit()?;
+    Ok(())
+}
+
+fn write_reward_ledger(
+    tx: &Transaction<'_>,
+    entries: &[crate::rewards::ledger::RewardLedgerEntry],
+) -> Result<()> {
     for entry in entries {
         entry.validate()?;
         tx.execute(
@@ -729,12 +798,13 @@ pub(super) fn append_reward_ledger(
             ],
         )?;
     }
-    tx.commit()?;
     Ok(())
 }
 
 #[cfg_attr(not(test), allow(dead_code))]
-fn ledger_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<(i64, i64, [String; 3], i32, [i64; 3], String)> {
+fn ledger_row(
+    row: &rusqlite::Row<'_>,
+) -> rusqlite::Result<(i64, i64, [String; 3], i32, [i64; 3], String)> {
     Ok((
         row.get(0)?,
         row.get(1)?,
@@ -789,6 +859,15 @@ pub(super) fn reward_chest_claimers(storage_url: &str, day: i32) -> Result<Vec<(
     )?;
     let rows = statement.query_map([day], |row| Ok((row.get(0)?, row.get(1)?)))?;
     Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
+/// Deletes the login addresses last used before `oldest_kept_ms`.
+pub(super) fn forget_login_addresses(storage_url: &str, oldest_kept_ms: u64) -> Result<usize> {
+    let connection = connect(storage_url)?;
+    Ok(connection.execute(
+        "DELETE FROM account_login_ips WHERE last_seen_ms < ?1",
+        [i64::try_from(oldest_kept_ms).unwrap_or(i64::MAX)],
+    )?)
 }
 
 /// Record one successful login from `ip` for `account` (O(1) upsert by PK).

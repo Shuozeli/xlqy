@@ -36,7 +36,7 @@ RECORD = (
     "(()=>{const s=window.__slowed={slows:0,slowed_frames:0,frames:0,jumps:0};"
     "let air=false,slow=false;"
     "const f=()=>{const r=JSON.parse(window.xlqy_render());s.frames++;"
-    "const now=JSON.stringify(r.ui_trace).includes('变速');"
+    "const now=JSON.stringify(r.ui_trace).includes('减速');"
     "if(now){s.slowed_frames++;if(!slow)s.slows++;}slow=now;window.__slow=now;"
     "const jump=r.player.action==='跳跃';if(jump&&!air)s.jumps++;air=jump;"
     "requestAnimationFrame(f);};requestAnimationFrame(f);return true;})()"

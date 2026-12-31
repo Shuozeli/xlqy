@@ -96,6 +96,24 @@ pub fn slot_inuse_path(version_dir: &Path, slot: usize) -> std::path::PathBuf {
     version_dir.join(format!(".inuse-{slot}"))
 }
 
+/// What the game windows left in their in-use files: a window writes a word
+/// there when it opens, another when it could not read a picture pack, and
+/// nothing when it ends properly (Electron `inuse.js`). `keep` gets the first
+/// such note before all are cleared. Only for when no window runs.
+pub fn take_game_notes(version_dir: &Path, keep: impl FnOnce(&str)) -> Option<String> {
+    let files = || (0..MAX_GAME_WINDOWS).map(|slot| slot_inuse_path(version_dir, slot));
+    let note = files().find_map(|file| {
+        let text = fs::read_to_string(file).ok()?;
+        text.split_whitespace().next().map(str::to_owned)
+    })?;
+    keep(&note);
+    for file in files() {
+        // `create` stays off: a window that never ran has no file.
+        let _ = fs::OpenOptions::new().write(true).truncate(true).open(file);
+    }
+    Some(note)
+}
+
 fn file_locked(path: &Path) -> bool {
     let file = match fs::OpenOptions::new().write(true).open(path) {
         Ok(f) => f,

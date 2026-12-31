@@ -3,13 +3,14 @@
 //! menu from today's data and sends it over the existing dialogue protocol
 //! (`S2cDialogueNode` Choice/Line nodes answered by `C2sDialogueResponse`).
 //!
-//! Menu: 今日日常, 每日任务与挂机 (today's 每日任务, 离线挂机 on/off
+//! Menu: 今日日常, 每日任务 (today's 每日任务, 离线挂机 on/off
 //! and the last offline report), 本周周常 (with this week's 通天塔 floor and
 //! 扫荡), 活跃度与福利 (points, chests, 签到), 进入通天塔 (progress, enter,
 //! 扫荡), 灵兽谷与御风台 (pet/mount trials by difficulty), 灵兽使者 (灵泉
 //! exchanges, 宠物资质, 坐骑升阶 — the design's 灵兽使者 lives here instead
 //! of a new NPC), 赛季与成就 (batch 4: season track and achievements with
-//! claims; 本周周常 also shows and claims the 周活跃 chests), 活动日历. Entering and 扫荡 run in the session
+//! claims; 本周周常 also shows and claims the 周活跃 chests), 活动日历,
+//! 兑换礼包码 (a text input, `crate::gift_codes`; the gift comes by mail). Entering and 扫荡 run in the session
 //! (`session::instance::ambassador_tower_action`); a refusal comes back as
 //! dialogue text.
 
@@ -35,6 +36,8 @@ pub(crate) const NODE_AFK: &str = "ambassador/afk";
 pub(crate) const NODE_GOALS: &str = "ambassador/goals";
 /// 今日日常: today's activities with the 每日任务 rows.
 pub(crate) const NODE_DAILY: &str = "ambassador/daily";
+/// 兑换礼包码: the text input.
+pub(crate) const NODE_GIFT_CODE: &str = "ambassador/gift_code";
 const NODE_INFO: &str = "ambassador/info";
 
 /// Every 活动大使 menu is a source `KmChoice` list (title text, scrollable
@@ -48,6 +51,7 @@ pub(crate) const CHOICE_WEEKLY: &str = "weekly";
 pub(crate) const CHOICE_WELFARE: &str = "welfare";
 pub(crate) const CHOICE_TOWER: &str = "tower";
 pub(crate) const CHOICE_CALENDAR: &str = "calendar";
+pub(crate) const CHOICE_GIFT_CODE: &str = "gift_code";
 pub(crate) const CHOICE_LEAVE: &str = "leave";
 pub(crate) const CHOICE_SIGN: &str = "sign";
 pub(crate) const CHOICE_BACK: &str = "back";
@@ -63,8 +67,6 @@ pub(crate) const CHOICE_SPRING_PREFIX: &str = "spring:";
 pub(crate) const CHOICE_APTITUDE: &str = "aptitude";
 pub(crate) const CHOICE_MOUNT_TIER: &str = "mount_tier";
 pub(crate) const CHOICE_AFK: &str = "afk";
-pub(crate) const CHOICE_OFFLINE_ON: &str = "offline_on";
-pub(crate) const CHOICE_OFFLINE_OFF: &str = "offline_off";
 pub(crate) const CHOICE_GOALS: &str = "goals";
 /// `weekly_chest:<tier>`.
 pub(crate) const CHOICE_WEEKLY_CHEST_PREFIX: &str = "weekly_chest:";
@@ -73,6 +75,8 @@ pub(crate) const CHOICE_SEASON_ALL: &str = "season_all";
 pub(crate) const CHOICE_ACHIEVEMENT_PREFIX: &str = "achievement:";
 /// At most this many 成就 claim rows on the page (the rest via the web).
 const ACHIEVEMENT_ROWS: usize = 5;
+/// Room for a 礼包码 with its dashes and some spaces.
+const GIFT_CODE_BYTES: u16 = 40;
 
 /// 进入通天塔 is live: the option opens the tower page (enter, 扫荡).
 pub(crate) fn tower_entry_available() -> bool {
@@ -92,10 +96,10 @@ pub(crate) enum Parent {
     Tower,
     Trials,
     Spirit,
-    Afk,
     Weekly,
     Goals,
     Daily,
+    GiftCode,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -109,6 +113,7 @@ pub(crate) enum Node {
     Spirit { choices: Vec<String> },
     Afk { choices: Vec<String> },
     Goals { choices: Vec<String> },
+    GiftCode,
     Info { parent: Parent },
 }
 
@@ -124,6 +129,7 @@ impl Node {
             Self::Afk { .. } => NODE_AFK,
             Self::Goals { .. } => NODE_GOALS,
             Self::Daily { .. } => NODE_DAILY,
+            Self::GiftCode => NODE_GIFT_CODE,
             Self::Info { .. } => NODE_INFO,
         }
     }
@@ -230,6 +236,8 @@ pub(crate) struct MenuFacts<'a> {
     pub(crate) pet_mount: Option<PetMountFacts>,
     /// The 每日任务 declaration.
     pub(crate) daily: Option<&'a crate::afk::daily_declaration::DailyCatalogue>,
+    /// The goals of the day and week.
+    pub(crate) goals: Option<&'a crate::afk::activity::Display>,
 }
 
 /// A response the caller must act on.
@@ -251,14 +259,14 @@ pub(crate) enum Intent {
     Raise(crate::pet_mount::progression::Line),
     /// 今日日常: run one 每日任务 row (`afk::activity::Offer::id`).
     DailyTask(String),
-    /// Turn 离线挂机 on or off.
-    SetOffline(bool),
     /// Batch 4: claim a 周活跃 chest.
     ClaimWeekly(u8),
     /// Batch 4: claim every reached 赛季 level.
     ClaimSeasonAll,
     /// Batch 4: claim a 成就.
     ClaimAchievement(String),
+    /// 兑换礼包码: the answer carries what was typed.
+    RedeemCode,
     Close,
 }
 
@@ -283,6 +291,7 @@ pub(crate) enum Target {
     Spirit,
     Afk,
     Goals,
+    GiftCode,
 }
 
 /// Validate one `C2sDialogueResponse` against the open node.
@@ -309,12 +318,13 @@ pub(crate) fn interpret(
                 Parent::Tower => Target::Tower,
                 Parent::Trials => Target::Trials,
                 Parent::Spirit => Target::Spirit,
-                Parent::Afk => Target::Afk,
                 Parent::Weekly => Target::Weekly,
                 Parent::Goals => Target::Goals,
                 Parent::Daily => Target::Daily,
+                Parent::GiftCode => Target::GiftCode,
             }))
         }
+        (Node::GiftCode, DialogueResponseKind::SubmitInput) => Some(Intent::RedeemCode),
         (Node::Daily { choices }, DialogueResponseKind::Choose)
             if choices.iter().any(|choice| choice == choice_id) =>
         {
@@ -354,8 +364,6 @@ pub(crate) fn interpret(
             if choices.iter().any(|choice| choice == choice_id) =>
         {
             match choice_id {
-                CHOICE_OFFLINE_ON => Some(Intent::SetOffline(true)),
-                CHOICE_OFFLINE_OFF => Some(Intent::SetOffline(false)),
                 CHOICE_BACK => Some(Intent::Show(Target::Main)),
                 _ => None,
             }
@@ -397,6 +405,7 @@ pub(crate) fn interpret(
                 CHOICE_SPIRIT => Intent::Show(Target::Spirit),
                 CHOICE_GOALS => Intent::Show(Target::Goals),
                 CHOICE_CALENDAR => Intent::Show(Target::Calendar),
+                CHOICE_GIFT_CODE => Intent::Show(Target::GiftCode),
                 _ => Intent::Close,
             })
         }
@@ -473,7 +482,11 @@ fn node_message(
         portrait: PORTRAIT.to_owned(),
         text,
         choices,
-        input_max_bytes: 0,
+        input_max_bytes: if kind == DialogueNodeKind::Input {
+            GIFT_CODE_BYTES
+        } else {
+            0
+        },
         requires_response: true,
         allow_cancel: true,
         password_input: false,
@@ -508,7 +521,7 @@ fn main_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg
     };
     let mut rows = vec![
         (CHOICE_DAILY, xlqy3_shared::tr!("今日日常")),
-        (CHOICE_AFK, xlqy3_shared::tr!("每日任务与挂机")),
+        (CHOICE_AFK, xlqy3_shared::tr!("每日任务")),
         (CHOICE_WEEKLY, xlqy3_shared::tr!("本周周常")),
         (CHOICE_WELFARE, xlqy3_shared::tr!("活跃度与福利")),
         (CHOICE_GOALS, xlqy3_shared::tr!("赛季与成就")),
@@ -518,6 +531,8 @@ fn main_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg
         rows.push((CHOICE_TRIALS, xlqy3_shared::tr!("灵兽谷与御风台")));
         rows.push((CHOICE_SPIRIT, xlqy3_shared::tr!("灵兽使者（灵泉、资质、升阶）")));
     }
+    // The list shows nine rows at a time; the calendar has a button of its own.
+    rows.push((CHOICE_GIFT_CODE, xlqy3_shared::tr!("兑换礼包码")));
     rows.push((CHOICE_CALENDAR, xlqy3_shared::tr!("活动日历")));
     rows.push((CHOICE_LEAVE, "离开"));
     dialogue.node = Node::Main {
@@ -571,12 +586,10 @@ fn welfare_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2c
         })
         .collect();
     let mut text = xlqy3_shared::tr!(
-        "活跃度{}/{}。宝箱：{}。本周元宝{}/{}。",
+        "活跃度{}/{}。宝箱：{}。",
         status.points,
         status.points_cap,
-        chests.join("，"),
-        status.week_item_gold,
-        status.week_item_gold_cap
+        chests.join("，")
     );
     if !status.account_slot_held && status.account_claimers >= status.account_claimers_max {
         text.push_str(xlqy3_shared::tr!("本账号今天已有两个角色领过宝箱。"));
@@ -604,7 +617,7 @@ fn info_node(
 fn daily_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg {
     let today = crate::inventory::day_number(facts.date);
     let mut rows: Vec<(String, String)> =
-        crate::afk::activity::offers(facts.player, facts.daily, today)
+        crate::afk::activity::offers(facts.player, facts.daily, facts.goals, today)
             .into_iter()
             .map(|offer| (offer.id, offer.label))
             .collect();
@@ -774,11 +787,12 @@ fn tower_choice_node(
 fn tower_text(facts: &MenuFacts<'_>) -> String {
     match &facts.tower {
         Some(tower) => xlqy3_shared::tr!(
-            "通天塔共{}层，每周一00:00重置，按本周最高层发周奖励。<BR>本周最高第{}层，历史最高第{}层，下次从第{}层开始。<BR>{}。",
+            "通天塔共{}层，每周一00:00重置，按本周最高层发周奖励。<BR>本周最高第{}层，历史最高第{}层，下次从第{}层开始。<BR>开启1次收{}钱，可以一直往上打，队员不收。<BR>{}。",
             tower.top_floor,
             tower.week_best,
             tower.all_time_best,
             tower.next_floor,
+            crate::v3_rules::dungeon_fee(crate::v3_rules::TOWER),
             tower.sweep_text()
         ),
         None => xlqy3_shared::tr!("通天塔暂未开放，敬请期待。").to_owned(),
@@ -838,6 +852,10 @@ fn trials_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cM
                 ));
             }
         }
+        lines.push(xlqy3_shared::tr!(
+            "开启1次收{}钱，由开启的人付，队员不收。",
+            crate::v3_rules::dungeon_fee(xlqy3_shared::pet_mount::Trial::BeastValley.id())
+        ));
         lines.push(xlqy3_shared::tr!("限时10分钟，可组队（队长开启）。灵兽谷每天从历史最高层附近重新开始；御风台按用时评分S/A/B/C。").to_owned());
     } else {
         lines.push(xlqy3_shared::tr!("灵兽谷与御风台暂未开放。").to_owned());
@@ -960,7 +978,28 @@ pub(crate) fn show(
         Target::Spirit => spirit_node(dialogue, facts),
         Target::Afk => afk_node(dialogue, facts),
         Target::Goals => goals_node(dialogue, facts),
+        Target::GiftCode => gift_code_node(dialogue, facts.player),
     }
+}
+
+/// The text input for a 礼包码.
+fn gift_code_node(dialogue: &mut AmbassadorDialogue, player: &PlayerState) -> S2cMsg {
+    dialogue.node = Node::GiftCode;
+    let text = xlqy3_shared::tr!("请输入礼包码：").to_owned();
+    node_message(dialogue, DialogueNodeKind::Input, text, Vec::new(), player)
+}
+
+/// What became of a 礼包码; after a refusal the player can type it again.
+pub(crate) fn gift_code_result(
+    dialogue: &mut AmbassadorDialogue,
+    result: Result<String, String>,
+    player: &PlayerState,
+) -> S2cMsg {
+    let (parent, text) = match result {
+        Ok(text) => (Parent::Main, text),
+        Err(reason) => (Parent::GiftCode, reason),
+    };
+    info_node(dialogue, parent, text, player)
 }
 
 /// 赛季与成就 (batch 4): the season track and reached-but-unclaimed 成就.
@@ -990,7 +1029,7 @@ fn goals_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
         }
         lines.push(line);
         lines.push(
-            xlqy3_shared::tr!("活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日任务另有积分。第10级升级宝石、第25级70级神器碎片×5、第40级强化保护×3、第50级称号和70级神器碎片×10。赛季结束后未领取的奖励作废。")
+            xlqy3_shared::tr!("活跃度1点=1赛季积分；通天塔本周首通、灵兽谷/御风台、每日任务另有积分。第10级升级宝石、第25级强化保护×5、第40级强化保护×3、第50级称号和强化保护×10。赛季结束后未领取的奖励作废。")
                 .to_owned(),
         );
         let claimable = status.season_levels.iter().filter(|l| l.claimable).count();
@@ -1037,18 +1076,11 @@ fn goals_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMs
     )
 }
 
-/// 每日任务与挂机: today's picked tasks, 离线挂机 on/off and the last
-/// offline report.
+/// 每日任务: today's picked tasks.
 fn afk_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg {
     let today = crate::inventory::day_number(facts.date);
     let player = facts.player;
-    let mut rows: Vec<(&'static str, &'static str)> = Vec::new();
-    if player.afk.offline.enabled {
-        rows.push((CHOICE_OFFLINE_OFF, xlqy3_shared::tr!("关闭离线挂机")));
-    } else {
-        rows.push((CHOICE_OFFLINE_ON, xlqy3_shared::tr!("开启离线挂机")));
-    }
-    rows.push((CHOICE_BACK, xlqy3_shared::tr!("返回")));
+    let rows = [(CHOICE_BACK, xlqy3_shared::tr!("返回"))];
     dialogue.node = Node::Afk {
         choices: rows.iter().map(|(id, _)| (*id).to_owned()).collect(),
     };
@@ -1056,35 +1088,15 @@ fn afk_node(dialogue: &mut AmbassadorDialogue, facts: &MenuFacts<'_>) -> S2cMsg 
     lines.push(
         xlqy3_shared::tr!("每天5个选项选3个做，在「每日日常」里选定、交材料、选奖励。每个加35点活跃度。").to_owned(),
     );
-    lines.push(if player.afk.offline.enabled {
-        xlqy3_shared::tr!("离线挂机：已开启（下线后按最近7天在线挂机效率的70%结算，每天免费8小时，托管时间可延长到16小时）")
-            .to_owned()
-    } else {
-        xlqy3_shared::tr!("离线挂机：未开启").to_owned()
-    });
-    if let Some(report) = &player.afk.offline.last_report {
-        lines.push(xlqy3_shared::tr!(
-            "上次离线结算：{}分钟，元神{}，仙币{}",
-            report.settled_secs / 60,
-            report.numen,
-            report.gold
-        ));
-    }
+    lines.push(
+        xlqy3_shared::tr!("XLQY 3.0 已取消离线挂机：华中手打高爆，秘境宝洞可在线挂机。").to_owned(),
+    );
     let choices = rows
         .iter()
         .enumerate()
         .map(|(index, (id, label))| choice(id, label, index as i32 + 1))
         .collect();
     node_message(dialogue, MENU_KIND, lines.join("<BR>"), choices, player)
-}
-
-/// A 离线挂机 action's answer: a Line back to that page.
-pub(crate) fn afk_result(
-    dialogue: &mut AmbassadorDialogue,
-    text: String,
-    player: &PlayerState,
-) -> S2cMsg {
-    info_node(dialogue, Parent::Afk, text, player)
 }
 
 /// A claim's answer: a Line that returns to `parent` (福利, 本周周常 or

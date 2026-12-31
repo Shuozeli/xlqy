@@ -28,7 +28,7 @@ enum Policy {
     Camera,
 }
 
-fn production_world(maps: &[&str]) -> World {
+pub(super) fn production_world(maps: &[&str]) -> World {
     let data_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let templates = load_npc_templates(&data_dir).expect("load templates");
     let passability = crate::passability::PassabilityMap::load(&data_dir);

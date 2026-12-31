@@ -109,10 +109,9 @@ Rules:
   client loads for the current map and its portals (`S2cEnterMap`, map resources over the game
   transport); NPCs on the map from the typed NPC search projection
   (`xlqy_core::npc_search`, today the 查找NPC window) and task NPC links
-  (`xlqy_core::task_npc_links`); areas = named portal/area entries of the map resource.
+  (`xlqy_core::wayfinding`); areas = named portal/area entries of the map resource.
 - **Auto-path**: the shared planner requests a path with the in-band
-  `C2sPathRequest` (`S2cPathResponse` over the same WebSocket — the HTTP `/path`
-  route is for tools and is not used by the page) and then walks it with the same
+  `C2sPathRequest` (`S2cPathResponse` over the same WebSocket) and then walks it with the same
   `Move`/`Run` command stream and server-side checkpoint validation as the desktop 寻路.
   Cross-map routes chain portals.
 - The planner and walker live in the Bevy binary today (`client/src/movement_sync/`) and move

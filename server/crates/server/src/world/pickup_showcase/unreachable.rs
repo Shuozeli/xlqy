@@ -76,17 +76,15 @@ impl World {
         // This is the exact source-grid planner called by plan_navigation.
         // Do not manufacture obstacles, move either actor, or invoke reject.
         ensure!(
-            self.data
-                .passability
-                .find_source_path(
-                    &player.map,
-                    player.x,
-                    player.y,
-                    peer.x,
-                    peer.y,
-                    player.is_mounted(),
-                )
-                .is_none_or(|path| path.waypoints.is_empty()),
+            crate::game_thread::debug_scene(|| self.data.passability.find_source_path(
+                &player.map,
+                player.x,
+                player.y,
+                peer.x,
+                peer.y,
+                player.is_mounted(),
+            ))
+            .is_none_or(|path| path.waypoints.is_empty()),
             "fixture route is reachable for A"
         );
         let prefix = format!("debug-pickup/{player_name}/unreachable/{peer_name}/");

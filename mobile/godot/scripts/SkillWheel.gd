@@ -24,7 +24,6 @@ const PAGE_AT := Vector2(176, 212)
 const SLOTS := 10
 const PAGES := 3
 
-var bridge: Node = null
 var skill_page: int = 0
 var attack_btn: RoundButton = null
 var skill_btns: Array[RoundButton] = []
@@ -117,12 +116,10 @@ func sync_skills(q_skills: Array) -> void:
 			sb.set_meta("has_skill", true)
 			sb.text = "%s\n%s" % [UIKit.s(sk, "name").substr(0, 2), ("%ds" % cd) if cd > 0 else "F%d" % (s_idx + 1)]
 			sb.set_cooldown(cd, UIKit.i(sk, "cdMax", cd))
-			if bridge != null:
-				var ic := UIKit.s(sk, "icon", UIKit.s(sk, "id"))
-				sb.icon_tex = bridge.get_texture(ic) if ic != "" else null
+			sb.show_icon(UIKit.s(sk, "icon", UIKit.s(sk, "id")))
 		else:
 			sb.set_meta("has_skill", false)
 			sb.text = "＋\nF%d" % (s_idx + 1)
 			sb.set_cooldown(0, 0)
-			sb.icon_tex = null
+			sb.show_icon("")
 		sb.queue_redraw()

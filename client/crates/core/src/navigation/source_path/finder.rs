@@ -5,11 +5,14 @@
 //! This keeps the alternating A/B neighbour order, the backtrace ties, both
 //! fixed search limits, and the endpoint fallback for blocked or
 //! disconnected targets, so a client route equals the server's route over
-//! the same grid and occupancy.
+//! the same grid.
+//!
+//! Only the map blocks a route. Characters never do: unlike the source's
+//! `NPC_OBST` marks, nobody occupies a cell, so a walker passes straight
+//! through standing NPCs, monsters and players.
 
-use super::grid::{ObstacleClass, SourceObstacleGrid, SourceOccupancy, CELL_HEIGHT, CELL_WIDTH};
+use super::grid::{ObstacleClass, SourceObstacleGrid, CELL_HEIGHT, CELL_WIDTH};
 
-const NPC_OBST: i32 = 65_533;
 const LOW_OBST: i32 = 65_534;
 const MAP_OBST: i32 = 65_535;
 const MAX_LENGTH: usize = 1_000;
@@ -81,8 +84,6 @@ impl Cell {
 struct Finder<'a> {
     grid: &'a SourceObstacleGrid,
     mounted: bool,
-    occupancy: &'a SourceOccupancy,
-    cleared_end: Option<Cell>,
     distances: Vec<u16>,
     changed: Vec<usize>,
 }
@@ -94,13 +95,10 @@ pub fn find_source_path(
     start: (u16, u16),
     end: (u16, u16),
     mounted: bool,
-    occupancy: &SourceOccupancy,
 ) -> Option<SourcePath> {
     let mut finder = Finder {
         grid,
         mounted,
-        occupancy,
-        cleared_end: None,
         distances: vec![0; grid.cols() * grid.rows()],
         changed: Vec::new(),
     };
@@ -117,13 +115,6 @@ impl Finder<'_> {
     fn obstacle(&self, cell: Cell) -> i32 {
         match self.grid.cell(cell.col, cell.row) {
             None => -1,
-            Some(ObstacleClass::Passable)
-                if !self.mounted
-                    && self.cleared_end != Some(cell)
-                    && self.occupancy.contains_cell(cell.col, cell.row) =>
-            {
-                NPC_OBST
-            }
             Some(ObstacleClass::Passable) => 0,
             Some(ObstacleClass::LowObstacle) if self.mounted => 0,
             Some(ObstacleClass::LowObstacle) => LOW_OBST,
@@ -291,9 +282,6 @@ impl Finder<'_> {
         let mut end = if end_obstacle >= LOW_OBST {
             self.nearest_end(start, requested)
         } else {
-            // FindPath temporarily opens a low/NPC-occupied target cell but
-            // rejects an occupied one-step route below.
-            self.cleared_end = Some(requested);
             requested
         };
         loop {
@@ -323,7 +311,6 @@ impl Finder<'_> {
             }
             end = self.distance_map_end(start, end);
             self.restore();
-            self.cleared_end = None;
         }
     }
 }

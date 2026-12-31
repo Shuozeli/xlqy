@@ -374,6 +374,7 @@ pub fn world() -> WorldSnapshot {
         blocked: vec![friend("广告号", 1, true, 0)],
         trade: TradeSnap {
             partner: "风清扬".into(),
+            former_partner: String::new(),
             mine: TradeSideSnap {
                 gold: 100,
                 locked: false,

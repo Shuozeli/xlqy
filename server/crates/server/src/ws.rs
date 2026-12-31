@@ -8,27 +8,42 @@
 //! Each binary WebSocket message carries one encoded C2s/S2c payload.
 
 #[cfg(all(test, unix))]
-mod checkpoint_ws_tests;
+mod admin_ws_tests;
+pub(crate) mod backlog;
 #[cfg(all(test, unix))]
 mod crowded_map_ws_tests;
 #[cfg(all(test, unix))]
+mod client_route_ws_tests;
+#[cfg(all(test, unix))]
+mod feedback_ws_tests;
+#[cfg(all(test, unix))]
+mod failed_save_ws_tests;
+#[cfg(all(test, unix))]
 mod i18n_ws_tests;
+mod idle_timer;
 mod latency_probe;
+mod login_nearby;
 #[cfg(all(test, unix))]
 mod loop_hooks_ws_tests;
 mod pickup_showcase;
+mod portal_auth;
 mod resource_requests;
 mod restart;
 mod session_guard;
 mod session_handler;
 mod set_locale;
 mod source_ai_step;
+#[cfg(all(test, unix))]
+mod checkpoint_ws_tests;
+#[cfg(all(test, unix))]
+mod slow_while_riding_ws_tests;
 
 use crate::commands::Handler;
+use crate::game_thread::GameHandle;
 use crate::login_guard::{ActiveSessionLease, LoginGuard, LoginOrigin};
 use crate::{
-    db, map_transport,
-    session::state_update,
+    db,
+    session::{state_update, v3_state::StateLink},
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::{anyhow, Result};
@@ -59,9 +74,21 @@ use xlqy3_shared::{
 pub struct AppState {
     pub world: SharedWorld,
     pub storage_url: String,
+    /// Everything that touches `world` runs there.
+    game: GameHandle,
     web_origins: engine_net::origin::Policy,
     desktop_drain: Option<Arc<DesktopDrain>>,
     login_guard: Arc<LoginGuard>,
+    /// Who of 2.0 may see which 礼包码; `None` where nobody may.
+    old_players: Option<Arc<crate::gift_codes::Claims>>,
+}
+
+impl AppState {
+    /// Whether this is the game on a player's own computer, with no player
+    /// but its owner.
+    fn runs_on_the_players_computer(&self) -> bool {
+        self.desktop_drain.is_some()
+    }
 }
 
 #[derive(Default)]
@@ -154,8 +181,10 @@ impl Drop for DesktopConnectionGuard {
 
 // ── Public entry point ────────────────────────────────────────────────────────
 
+#[cfg(test)]
 fn app(world: SharedWorld, storage_url: String, debug_simulation: bool) -> Result<Router> {
-    app_with_desktop_drain(world, storage_url, debug_simulation, None)
+    let game = GameHandle::current();
+    app_with_desktop_drain(world, game, storage_url, debug_simulation, None)
 }
 
 /// The browser origins this deployment accepts, from `XLQY_WEB_ORIGINS`
@@ -164,8 +193,21 @@ fn web_origin_policy() -> anyhow::Result<engine_net::origin::Policy> {
     engine_net::origin::Policy::parse(&std::env::var("XLQY_WEB_ORIGINS").unwrap_or_default())
 }
 
+/// The list of 2.0 players in the file `XLQY_OLD_PLAYER_CLAIMS` names. A server
+/// told to use one does not start without it.
+fn old_players() -> Result<Option<Arc<crate::gift_codes::Claims>>> {
+    let Some(path) = std::env::var_os("XLQY_OLD_PLAYER_CLAIMS").filter(|path| !path.is_empty())
+    else {
+        return Ok(None);
+    };
+    let claims = crate::gift_codes::Claims::load(path.as_ref())?;
+    tracing::info!(accounts = claims.len(), "old players can fetch their codes");
+    Ok(Some(Arc::new(claims)))
+}
+
 fn app_with_desktop_drain(
     world: SharedWorld,
+    game: GameHandle,
     storage_url: String,
     debug_simulation: bool,
     desktop_drain: Option<Arc<DesktopDrain>>,
@@ -173,22 +215,38 @@ fn app_with_desktop_drain(
     let state = AppState {
         world,
         storage_url,
+        game,
         web_origins: web_origin_policy()?,
         desktop_drain,
         login_guard: Arc::default(),
+        old_players: old_players()?,
     };
     let mut router = Router::new()
         .route("/", get(index_handler))
+        .route("/account", get(portal_auth::portal_page))
+        .route("/portal", get(portal_auth::portal_page))
+        .route(
+            "/api/auth/register",
+            post(portal_auth::register).options(portal_auth::cors_preflight),
+        )
+        .route(
+            "/api/auth/login",
+            post(portal_auth::login).options(portal_auth::cors_preflight),
+        )
+        .route(
+            "/api/gift/claim",
+            post(portal_auth::old_player::claim).options(portal_auth::cors_preflight),
+        )
         .route(
             "/ws",
             engine_net::endpoint::route(
                 Arc::new(XlqyEndpoint(state.clone())),
                 MAX_WS_CLIENT_MESSAGE_BYTES,
-            ),
-        )
-        .route("/path", get(map_path));
+            )
+            .layer(middleware::from_fn(backlog::know)),
+        );
     if debug_simulation {
-        router = router
+        let debug = Router::new()
             .route(
                 "/debug/simulation/pickup/showcase",
                 post(pickup_showcase::arrange),
@@ -241,13 +299,34 @@ fn app_with_desktop_drain(
                 post(debug_dialogue_showcase),
             )
             .route("/debug/simulation/mailbox/send", post(debug_mailbox_send))
-            .route("/debug/simulation/stage/clear", post(debug_stage_clear));
+            .route("/debug/simulation/stage/clear", post(debug_stage_clear))
+            .route_layer(middleware::from_fn_with_state(
+                state.clone(),
+                on_game_thread,
+            ));
+        router = router.merge(debug);
     }
     Ok(router
         .layer(middleware::from_fn(
             engine_net::serving::forbid_json_serving,
         ))
         .with_state(state))
+}
+
+/// Runs a whole request on the game thread, for routes that read or change
+/// the world.
+async fn on_game_thread(
+    State(state): State<AppState>,
+    request: axum::extract::Request,
+    next: middleware::Next,
+) -> axum::response::Response {
+    match state.game.run(next.run(request)).await {
+        Ok(response) => response,
+        Err(error) => {
+            tracing::error!(%error, "a request failed on the game thread");
+            StatusCode::INTERNAL_SERVER_ERROR.into_response()
+        }
+    }
 }
 
 fn debug_control_response(result: anyhow::Result<()>) -> axum::response::Response {
@@ -259,12 +338,12 @@ fn debug_control_response(result: anyhow::Result<()>) -> axum::response::Respons
 }
 
 async fn debug_simulation_pause(State(state): State<AppState>) -> impl IntoResponse {
-    let clock = state.world.lease().await.simulation_clock.clone();
+    let clock = state.world.simulation_clock().clone();
     debug_control_response(clock.pause())
 }
 
 async fn debug_simulation_resume(State(state): State<AppState>) -> impl IntoResponse {
-    let clock = state.world.lease().await.simulation_clock.clone();
+    let clock = state.world.simulation_clock().clone();
     debug_control_response(clock.resume())
 }
 
@@ -272,7 +351,7 @@ async fn debug_simulation_advance(
     AxumPath(milliseconds): AxumPath<u64>,
     State(state): State<AppState>,
 ) -> impl IntoResponse {
-    let clock = state.world.lease().await.simulation_clock.clone();
+    let clock = state.world.simulation_clock().clone();
     debug_control_response(clock.advance(std::time::Duration::from_millis(milliseconds)))
 }
 
@@ -280,7 +359,7 @@ async fn debug_simulation_set_unix_ms(
     AxumPath(unix_ms): AxumPath<u64>,
     State(state): State<AppState>,
 ) -> impl IntoResponse {
-    let clock = state.world.lease().await.simulation_clock.clone();
+    let clock = state.world.simulation_clock().clone();
     debug_control_response(clock.set_unix_time_ms(unix_ms))
 }
 
@@ -536,76 +615,34 @@ async fn debug_dialogue_showcase(
     debug_control_response(result.map(|_| ()))
 }
 
-#[derive(serde::Deserialize)]
-struct MapPathQuery {
-    map: String,
-    start_x: u16,
-    start_y: u16,
-    end_x: u16,
-    end_y: u16,
-    #[serde(default)]
-    mounted: bool,
-}
-
-/// `GET /path` — typed authoritative path response using the same obstacle
-/// registry that validates Move checkpoints.
-async fn map_path(
-    State(state): State<AppState>,
-    Query(query): Query<MapPathQuery>,
-) -> impl IntoResponse {
-    let world = state.world.lease().await;
-    let occupancy = crate::world::source_player_path_occupancy(&world, &query.map, query.mounted);
-    let path = world.data.passability.find_source_path_with_occupancy(
-        &query.map,
-        query.start_x,
-        query.start_y,
-        query.end_x,
-        query.end_y,
-        query.mounted,
-        &occupancy,
-    );
-    // Source KmNpc::FindPath failure means DoStand: no straight-line
-    // substitute that can end between source path cells.
-    let (waypoints, effective_end, target_was_blocked) = if let Some(path) = path {
-        (path.waypoints, path.effective_end, path.target_was_blocked)
-    } else {
-        return (
-            StatusCode::UNPROCESSABLE_ENTITY,
-            [(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*")],
-            "no passable path",
-        )
-            .into_response();
-    };
-    (
-        StatusCode::OK,
-        [
-            (header::CONTENT_TYPE, "application/vnd.google.flatbuffers"),
-            (header::ACCESS_CONTROL_ALLOW_ORIGIN, "*"),
-        ],
-        map_transport::path_response_frame(
-            (query.end_x, query.end_y),
-            effective_end,
-            target_was_blocked,
-            &waypoints,
-        ),
-    )
-        .into_response()
+/// `router`, whose sessions know what still waits on their connection.
+fn with_backlog(
+    router: Router,
+) -> axum::extract::connect_info::IntoMakeServiceWithConnectInfo<Router, backlog::Backlog> {
+    router.into_make_service_with_connect_info()
 }
 
 /// Serve an unencrypted WebSocket endpoint for the local HTTP client.
 pub async fn serve_plain(
     bind: &str,
     world: SharedWorld,
+    game: GameHandle,
     storage_url: String,
     debug_simulation: bool,
 ) -> Result<()> {
     let listener = tokio::net::TcpListener::bind(bind).await?;
     tracing::info!("WebSocket server on ws://{bind}/ws");
-    let stopping = world.clone();
-    axum::serve(listener, app(world, storage_url, debug_simulation)?)
+    let (stopping, stopping_game) = (world.clone(), game.clone());
+    let router = app_with_desktop_drain(world, game, storage_url, debug_simulation, None)?;
+    axum::serve(backlog::Connections(listener), with_backlog(router))
         .with_graceful_shutdown(async move {
             restart::stop_requested().await;
-            restart::save_everyone(&stopping).await;
+            let saved = stopping_game
+                .run(async move { restart::save_everyone(&stopping).await })
+                .await;
+            if let Err(error) = saved {
+                tracing::error!(%error, "saving every session before the restart failed");
+            }
         })
         .await
         .map_err(|e| anyhow!("serve: {e}"))
@@ -617,6 +654,7 @@ pub async fn serve_plain(
 pub async fn serve_plain_desktop(
     bind: &str,
     world: SharedWorld,
+    game: GameHandle,
     storage_url: String,
     debug_simulation: bool,
     shutdown: impl std::future::Future<Output = ()> + Send + 'static,
@@ -626,6 +664,7 @@ pub async fn serve_plain_desktop(
     serve_listener_desktop(
         listener,
         world,
+        game,
         storage_url,
         debug_simulation,
         shutdown,
@@ -635,7 +674,8 @@ pub async fn serve_plain_desktop(
 }
 
 /// Refuse new connections and save every live session (the dedicated
-/// server's graceful stop; the embedded server's shutdown).
+/// server's graceful stop; the embedded server's shutdown). Runs on the
+/// game thread.
 pub(crate) async fn save_everyone(world: &SharedWorld) {
     restart::save_everyone(world).await;
 }
@@ -645,18 +685,25 @@ pub(crate) async fn save_everyone(world: &SharedWorld) {
 pub(crate) async fn serve_listener_desktop(
     listener: tokio::net::TcpListener,
     world: SharedWorld,
+    game: GameHandle,
     storage_url: String,
     debug_simulation: bool,
     shutdown: impl std::future::Future<Output = ()> + Send + 'static,
     ready: Option<tokio::sync::oneshot::Sender<()>>,
 ) -> Result<()> {
     let drain = Arc::new(DesktopDrain::default());
-    let router = app_with_desktop_drain(world, storage_url, debug_simulation, Some(drain.clone()))?;
+    let router = app_with_desktop_drain(
+        world,
+        game,
+        storage_url,
+        debug_simulation,
+        Some(drain.clone()),
+    )?;
     if let Some(ready) = ready {
         let _ = ready.send(());
     }
     let shutdown_drain = drain.clone();
-    axum::serve(listener, router)
+    axum::serve(backlog::Connections(listener), with_backlog(router))
         .with_graceful_shutdown(async move {
             shutdown.await;
             shutdown_drain.begin_shutdown();
@@ -672,7 +719,7 @@ fn validate_private_unix_socket_path(path: &std::path::Path) -> Result<()> {
 
     anyhow::ensure!(
         path.is_absolute() && path.file_name().is_some(),
-        "desktop Unix socket path must be an absolute file path"
+        "a Unix socket path must be an absolute file path"
     );
     let parent = path
         .parent()
@@ -695,11 +742,45 @@ fn validate_private_unix_socket_path(path: &std::path::Path) -> Result<()> {
     Ok(())
 }
 
+/// Listen on a new Unix socket that only this user (and root) can reach.
+/// Dropping the guard removes it.
 #[cfg(unix)]
-struct UnixSocketGuard {
+pub(crate) fn private_unix_listener(
+    path: &std::path::Path,
+) -> Result<(tokio::net::UnixListener, UnixSocketGuard)> {
+    use std::os::unix::fs::PermissionsExt;
+
+    validate_private_unix_socket_path(path)?;
+    let listener = tokio::net::UnixListener::bind(path)?;
+    let guard = UnixSocketGuard::new(path)?;
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
+    Ok((listener, guard))
+}
+
+/// Remove the socket of a server that did not stop in order. One that still
+/// answers stays, and so does anything that is not a socket.
+#[cfg(unix)]
+pub(crate) fn remove_dead_unix_socket(path: &std::path::Path) -> Result<()> {
+    use std::os::unix::fs::FileTypeExt;
+
+    let is_socket =
+        std::fs::symlink_metadata(path).is_ok_and(|metadata| metadata.file_type().is_socket());
+    let refused = is_socket
+        && std::os::unix::net::UnixStream::connect(path)
+            .is_err_and(|error| error.kind() == std::io::ErrorKind::ConnectionRefused);
+    if refused {
+        std::fs::remove_file(path)?;
+    }
+    Ok(())
+}
+
+#[cfg(unix)]
+pub(crate) struct UnixSocketGuard {
     path: std::path::PathBuf,
     device: u64,
     inode: u64,
+    /// The user this server runs as.
+    pub(crate) owner: u32,
 }
 
 #[cfg(unix)]
@@ -712,6 +793,7 @@ impl UnixSocketGuard {
             path: path.to_path_buf(),
             device: metadata.dev(),
             inode: metadata.ino(),
+            owner: metadata.uid(),
         })
     }
 }
@@ -741,19 +823,21 @@ impl Drop for UnixSocketGuard {
 pub async fn serve_unix_desktop(
     path: &std::path::Path,
     world: SharedWorld,
+    game: GameHandle,
     storage_url: String,
     debug_simulation: bool,
     shutdown: impl std::future::Future<Output = ()> + Send + 'static,
 ) -> Result<()> {
-    use std::os::unix::fs::PermissionsExt;
-
-    validate_private_unix_socket_path(path)?;
-    let listener = tokio::net::UnixListener::bind(path)?;
-    let _socket_guard = UnixSocketGuard::new(path)?;
-    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
+    let (listener, _socket_guard) = private_unix_listener(path)?;
     tracing::info!(path = %path.display(), "Desktop-local Unix HTTP/WebSocket server");
     let drain = Arc::new(DesktopDrain::default());
-    let router = app_with_desktop_drain(world, storage_url, debug_simulation, Some(drain.clone()))?;
+    let router = app_with_desktop_drain(
+        world,
+        game,
+        storage_url,
+        debug_simulation,
+        Some(drain.clone()),
+    )?;
     let shutdown_drain = drain.clone();
     axum::serve(listener, router)
         .with_graceful_shutdown(async move {
@@ -785,10 +869,18 @@ async fn index_handler() -> impl IntoResponse {
 /// unauthenticated peers from allocating large per-connection buffers.
 const MAX_WS_CLIENT_MESSAGE_BYTES: usize = 256 * 1024;
 
-/// XLQY ships the engine's link limits unchanged: they were tuned on its
+/// The engine's link limits, which were tuned on its
 /// players' slow China-Tokyo links (32 KiB messages, a second of write time
 /// per 32 KiB, a ping every 15 s and a 45 s silence limit).
-const LINK_LIMITS: engine_net::liveness::Limits = engine_net::liveness::Limits::DEFAULT;
+///
+/// The send queue holds as much as a mailbox lane: a burst on a crowded map is
+/// a few thousand messages within one frame, and the library's 512 dropped
+/// players who were reading normally. A peer that reads nothing is still
+/// dropped by the write timeout.
+const LINK_LIMITS: engine_net::liveness::Limits = engine_net::liveness::Limits {
+    max_outbound_frames: crate::world::mailboxes::LANE_CAPACITY,
+    ..engine_net::liveness::Limits::DEFAULT
+};
 
 /// XLQY's WebSocket endpoint on the engine's (`engine_net::endpoint`).
 struct XlqyEndpoint(AppState);
@@ -808,6 +900,7 @@ struct Admission {
     /// Keeps the desktop server from shutting down under the session.
     desktop: Option<Arc<DesktopConnectionGuard>>,
     origin: LoginOrigin,
+    backlog: backlog::Backlog,
 }
 
 impl engine_net::endpoint::Endpoint for XlqyEndpoint {
@@ -822,7 +915,13 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
                 "WebSocket origin is not allowed",
             ));
         }
-        if state.world.lease().await.restarting {
+        let world = state.world.clone();
+        let restarting = state
+            .game
+            .run(async move { world.lease().await.restarting })
+            .await;
+        // No game thread means the process is ending.
+        if restarting.unwrap_or(true) {
             return Err(Refusal::new(
                 StatusCode::SERVICE_UNAVAILABLE,
                 "server is restarting",
@@ -846,6 +945,7 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         Ok(Admission {
             desktop,
             origin: crate::login_guard::origin_from_headers(headers),
+            backlog: backlog::of_request(),
         })
     }
 
@@ -856,7 +956,13 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
             let locale = locale.clone();
             Arc::new(move |frame| xlqy3_shared::i18n::outbound::localize_frame(locale.get(), frame))
         };
-        let source_connection_id = self.0.world.lease().await.register_source_connection();
+        let world = self.0.world.clone();
+        let source_connection_id = self
+            .0
+            .game
+            .run(async move { world.lease().await.register_source_connection() })
+            .await
+            .unwrap_or_default();
         // The engine's I/O pump owns the socket and transport liveness (see
         // `engine_net::liveness`): a peer that stops reading or answering
         // pings is dropped, which ends the session through its normal save
@@ -871,59 +977,82 @@ impl engine_net::endpoint::Endpoint for XlqyEndpoint {
         }
     }
 
+    /// The whole session is one task on the game thread; the link's socket
+    /// stays on the network runtime.
     async fn run(&self, admission: Self::Ticket, connection: XlqyConnection, link: Accepted) {
-        let Accepted {
-            send: mut ws_send,
-            recv: mut ws_recv,
-            task,
-        } = link;
-        let world = &self.0.world;
-        let storage_url = &self.0.storage_url;
-        let login = LoginCheck {
-            guard: Arc::clone(&self.0.login_guard),
-            origin: admission.origin,
-        };
-        match login_phase(&mut ws_send, &mut ws_recv, world, storage_url, login).await {
-            Err(e) if engine_net::disconnect::is_expected_close(&e) => {
-                tracing::info!("[ws] closed before login: {e:#}")
-            }
-            Err(e) => tracing::warn!("[ws] login: {e:#}"),
-            Ok((account, player, revision, client_kind, locale, catalogue_hash, _active_lease)) => {
-                // Per-recipient i18n at the send boundary: every frame of
-                // this session is localized for its own locale.
-                connection.locale.set(locale);
-                if let Err(e) = game_loop(
-                    ws_send,
-                    ws_recv,
-                    world.clone(),
-                    storage_url.clone(),
-                    account,
-                    player,
-                    revision,
-                    client_kind,
-                    catalogue_hash,
-                    &connection.locale,
-                    &connection.source_connection_id,
-                    admission.desktop.as_deref(),
-                    &task,
-                )
-                .await
-                {
-                    if engine_net::disconnect::is_expected_close(&e) {
-                        tracing::info!("[ws] game loop ended: {e:#}");
-                    } else {
-                        tracing::warn!("[ws] game loop: {e:#}");
-                    }
-                }
+        let session = run_session(self.0.clone(), admission, connection, link);
+        if let Err(error) = self.0.game.run(session).await {
+            if error.is_panic() {
+                // The engine logs it and closes the socket.
+                std::panic::resume_unwind(error.into_panic());
             }
         }
     }
 
     async fn finish(&self, connection: XlqyConnection) -> bool {
-        let mut world = self.0.world.lease().await;
-        world.unregister_source_connection(&connection.source_connection_id);
-        // A restart closes with 1012 so the client reconnects quietly.
-        world.restarting
+        let world = self.0.world.clone();
+        let restarting = self.0.game.run(async move {
+            let mut world = world.lease().await;
+            world.unregister_source_connection(&connection.source_connection_id);
+            // A restart closes with 1012 so the client reconnects quietly.
+            world.restarting
+        });
+        restarting.await.unwrap_or(true)
+    }
+}
+
+/// One connection from login to its last save, on the game thread.
+async fn run_session(
+    state: AppState,
+    admission: Admission,
+    connection: XlqyConnection,
+    link: Accepted,
+) {
+    let Accepted {
+        send: mut ws_send,
+        recv: mut ws_recv,
+        task,
+    } = link;
+    let world = &state.world;
+    let storage_url = &state.storage_url;
+    let login = LoginCheck {
+        guard: Arc::clone(&state.login_guard),
+        origin: admission.origin,
+    };
+    match login_phase(&mut ws_send, &mut ws_recv, world, storage_url, login).await {
+        Err(e) if engine_net::disconnect::is_expected_close(&e) => {
+            tracing::info!("[ws] closed before login: {e:#}")
+        }
+        Err(e) => tracing::warn!("[ws] login: {e:#}"),
+        Ok((account, player, revision, client_kind, locale, catalogue_hash, _active_lease)) => {
+            // Per-recipient i18n at the send boundary: every frame of
+            // this session is localized for its own locale.
+            connection.locale.set(locale);
+            if let Err(e) = game_loop(
+                ws_send,
+                ws_recv,
+                world.clone(),
+                storage_url.clone(),
+                account,
+                player,
+                revision,
+                client_kind,
+                catalogue_hash,
+                &connection.locale,
+                &connection.source_connection_id,
+                admission.desktop.as_deref(),
+                admission.backlog,
+                &task,
+            )
+            .await
+            {
+                if engine_net::disconnect::is_expected_close(&e) {
+                    tracing::info!("[ws] game loop ended: {e:#}");
+                } else {
+                    tracing::warn!("[ws] game loop: {e:#}");
+                }
+            }
+        }
     }
 }
 
@@ -951,10 +1080,6 @@ async fn write_frame<W: tokio::io::AsyncWriteExt + Unpin>(
     Ok(())
 }
 
-/// What a client that does not speak the engine envelope gets instead of a
-/// session: every such client was released before it (0.8.25 and older),
-/// so it gets the original game's outdated-client refusal in the plain
-/// protocol it reads, then the link closes (stage 4-3).
 /// What the phase gate does with `msg` in `phase` ([`crate::commands`]).
 pub(super) fn command_handler(
     msg: &xlqy3_shared::models::C2sMsg,
@@ -1114,14 +1239,8 @@ where
         {
             Ok(lease) => lease,
             Err(active) => {
-                let ip = self
-                    .check
-                    .origin
-                    .ip_string()
-                    .unwrap_or_else(|| "direct".to_string());
                 tracing::info!(
                     account = %account,
-                    ip = %ip,
                     active_from_ip = active,
                     limit = crate::login_guard::MAX_CONCURRENT_ACCOUNTS_PER_IP,
                     "login refused: per-IP concurrent account limit reached"
@@ -1139,7 +1258,6 @@ where
         if let Some(ip) = self.check.origin.ip_string() {
             tracing::info!(
                 account = %account,
-                ip = %ip,
                 active_from_ip = active_lease.active_accounts(),
                 "account login"
             );
@@ -1292,6 +1410,7 @@ async fn game_loop<S, R>(
     session_locale: &xlqy3_shared::i18n::SessionLocale,
     source_connection_id: &str,
     desktop_guard: Option<&DesktopConnectionGuard>,
+    backlog: backlog::Backlog,
     session_task: &std::sync::OnceLock<tokio::task::AbortHandle>,
 ) -> anyhow::Result<()>
 where
@@ -1332,7 +1451,6 @@ where
         guard.admitted();
     }
     let session_token = ownership.session_token;
-    let (checkpoint_lane, checkpoint_rx) = crate::session::checkpoint::CheckpointLane::open();
     let takeover = world
         .lease()
         .await
@@ -1342,7 +1460,6 @@ where
         .filter(|session| session.token == session_token)
         .map(|session| {
             session.locale = locale;
-            session.checkpoint = checkpoint_lane;
             session.takeover.clone()
         })
         .unwrap_or_default();
@@ -1363,7 +1480,7 @@ where
                 return Err(error);
             }
         };
-    let storage_rx = match crate::session::take_storage_receiver(
+    let later_rx = match crate::session::take_later_receiver(
         &world,
         &account,
         &player,
@@ -1396,9 +1513,8 @@ where
         remote_recall_rx: ownership.remote_recall_rx,
         friend_list_rx,
         session_message_rx: ownership.session_message_rx,
-        storage_rx,
+        later_rx,
         map_event_rx,
-        checkpoint_rx,
     };
     let source_connection_associated = world
         .lease()
@@ -1409,19 +1525,40 @@ where
         "authenticated source connection must remain registered",
     );
     let (mut inbound_frames, inbound_reader_task) = xlqy3_shared::codec::spawn_frame_reader(recv);
-    let mut loop_hooks = {
-        let data = std::sync::Arc::clone(&world.lease().await.data);
-        crate::session::loop_hooks::SessionLoopHooks::new(&mut player, &data, &storage_url)
+    let hooks = {
+        let data = world.data().await;
+        crate::session::loop_hooks::SessionLoopHooks::new(&mut player, &data, &storage_url).await
+    };
+    let mut loop_hooks = match hooks {
+        Ok(hooks) => hooks,
+        Err(error) => {
+            inbound_reader_task.abort();
+            crate::session::unregister_online_player(&world, &account, &player, &session_token)
+                .await;
+            return Err(error);
+        }
     };
     // A takeover that the loop does not answer (a handler stuck in an await)
     // is forced: the body below is dropped wherever it waits, and the normal
     // save/leave path after it runs with this session's own state.
-    let mut logged_out = false;
     let mut taken_over = false;
     let session_body = Box::pin(async {
         let initial_view;
+        {
+            let now_ms = world.simulation_clock().unix_time_ms();
+            world
+                .lease()
+                .await
+                .v3
+                .sync_player_titles(&mut player, now_ms);
+        }
         let (initial_npcs, initial_items, initial_pk_mode, mut map_rx, initial_poses) = {
             let mut w = world.lease().await;
+            if let Some(online) = w.online.get_mut(&player.name) {
+                online.active_title.clone_from(&player.active_title);
+                online.active_title_tier = player.active_title_tier;
+                online.title_bonuses = player.title_bonuses;
+            }
             w.ensure_map_populated(&player.map);
             initial_view = w.client_view(&player.map, player.x, player.y);
             match w.maps.get(&player.map) {
@@ -1487,6 +1624,9 @@ where
             write_frame(&mut send, &catalogue).await?;
         }
         write_frame(&mut send, &login_snapshot).await?;
+        if let Some(nearby) = login_nearby::after_snapshot(&player, &initial_npcs, &initial_items) {
+            write_frame(&mut send, &encode_s2c(&nearby)).await?;
+        }
         // The login snapshot has no map PK mode; clients need it for the PK
         // exit countdown (`NM_MAP_PK_MODE` on entry, GameMain.cpp:11533-11540).
         write_frame(
@@ -1523,7 +1663,7 @@ where
             ),
         )
         .await?;
-        // A resumed offline-trust character keeps its in-memory PK mode; the
+        // A character taken back after a takeover keeps its PK mode; the
         // source re-sends `SendSpcPk`「防止离线PK无敌」(GameMain.cpp:6983-6987).
         if player.pk != crate::social::PK_MODE_PEACE {
             write_frame(
@@ -1586,7 +1726,7 @@ where
         // The data reference ends with the snapshot: one held for the whole
         // connection keeps `World::try_data_mut` (debug tools) failing.
         let task_snapshot = {
-            let data = std::sync::Arc::clone(&world.lease().await.data);
+            let data = world.data().await;
             crate::session::loop_hooks::task_snapshot(&player, &data, simulation_clock.as_ref())
         };
         write_frame(&mut send, &encode_s2c(&task_snapshot)).await?;
@@ -1599,21 +1739,10 @@ where
             crate::assistant::snapshot(runtime, &player.assistant_profile)
         };
         write_frame(&mut send, &encode_s2c(&assistant_snapshot)).await?;
-        // 离线挂机结算: pay the offline time since the last logout.
-        let mut afk_settlement = crate::session::Out::new();
-        crate::session::afk_requests::settle_on_login(
-            &account,
-            &mut revision,
-            &mut player,
-            &world,
-            &mut afk_settlement,
-        )
-        .await?;
-        afk_settlement.deliver(&mut send).await?;
         // 邮箱: the full status, so the HUD button blinks for waiting rewards.
         player
             .mailbox
-            .prune(world.lease().await.simulation_clock.unix_time_ms() as i64);
+            .prune(world.simulation_clock().unix_time_ms() as i64);
         write_frame(
             &mut send,
             &crate::mailbox::status_frame(
@@ -1647,7 +1776,7 @@ where
             );
         }
         // The view rests in the world between handlers (stage 3c): each handler
-        // takes it and puts it back (`XlqySession::take_view`).
+        // takes it and puts it back (`turn::begin`).
         crate::world::start_view(&world, &player, &mut visibility, &mut map_rx).await;
         let inbound_idle = session_guard::inbound_idle_timeout(&player.name);
         let mut handler = session_handler::XlqySession {
@@ -1658,10 +1787,10 @@ where
             session_locale,
             takeover: &takeover,
             player: &mut player,
+            seen: Default::default(),
             revision: &mut revision,
             visibility: &mut visibility,
             loop_hooks: &mut loop_hooks,
-            logged_out: &mut logged_out,
             taken_over: &mut taken_over,
             resource_limiter: resource_requests::ResourceRequestLimiter::new(),
             ping_limiter: latency_probe::PingLimiter::new(),
@@ -1672,7 +1801,9 @@ where
             dialogue_timer_epoch: 0,
             source_sleep_deadline: None,
             screen_fade_deadline: None,
-            holder: crate::session::world_job::storage::new_holder(),
+            fires_at: [None; 4],
+            idle_timers: Default::default(),
+            v3_state: StateLink::to(backlog),
             activity: crate::activity_log::Presence::new(),
         };
         let driven = Box::pin(engine_session::drive(
@@ -1717,28 +1848,15 @@ where
         }
     }
     inbound_reader_task.abort();
-    // 离线托管 hands the character to trust and returns to the login screen:
-    // the resume token no longer logs in. 退出游戏 keeps it (记住登录状态):
-    // only 切换账号, unchecking the box (C2sRevokeResume) or a refusal ends it.
-    if player.trust_manage_requested {
-        let (storage_url, account) = (storage_url.clone(), account.clone());
-        if let Ok(Err(error)) =
-            tokio::task::spawn_blocking(move || db::resume_tokens::revoke(&storage_url, &account))
-                .await
-        {
-            tracing::warn!("[ws] resume token revoke: {error:#}");
-        }
-    }
-    // 退出游戏 leaves the team now; other exits keep the slot for a reconnect.
-    if logged_out {
-        world
-            .lease()
-            .await
-            .team_leaves_on_logout
-            .insert(player.name.clone());
-    }
     // Every exit path, including a write error, retires the delayed item use.
     loop_hooks.retire_on_disconnect(&world, &mut player).await;
+    // Another player may have changed the character since its last turn.
+    crate::session::world_job::turn::refresh(
+        &world,
+        &mut player,
+        &mut Default::default(),
+        &mut revision,
+    );
     if debug_simulation {
         let mut world = world.lease().await;
         if world
@@ -1753,9 +1871,7 @@ where
     // for it instead of saving it here and loading it there; selecting the
     // character again rebinds it, anything else saves and releases it.
     // A session that had to be forced is saved instead.
-    let detached_until = (taken_over && !forced_release && !player.trust_manage_requested)
-        .then(|| std::time::Instant::now() + crate::session::TAKEOVER_DETACH_GRACE);
-    if player.trust_manage_requested || detached_until.is_some() {
+    if taken_over && !forced_release {
         match crate::session::transition_connected_to_managed(
             &world,
             &storage_url,
@@ -1765,31 +1881,25 @@ where
             &session_token,
             channels.combat_reward_rx,
             channels.remote_recall_rx,
-            detached_until,
+            std::time::Instant::now() + crate::session::TAKEOVER_DETACH_GRACE,
         )
         .await
         {
             Ok(()) => {
                 session_result?;
-                if detached_until.is_some() {
-                    tracing::info!("[ws] '{}' waits for the newer login", player.name);
-                } else {
-                    tracing::info!("[ws] '{}' entered process-local offline trust", player.name);
-                }
+                tracing::info!("[ws] '{}' waits for the newer login", player.name);
                 return Ok(());
             }
             Err(error) => {
                 tracing::warn!(
-                    "[ws] '{}' offline-trust handoff failed: {error}",
+                    "[ws] '{}' could not wait for the newer login: {error}",
                     player.name
                 );
-                player.trust_manage_requested = false;
             }
         }
     }
     let save_result = crate::session::save_and_unregister_online_player(
         &world,
-        &storage_url,
         &account,
         &session_token,
         revision,
@@ -1805,6 +1915,26 @@ where
     save_result?;
     tracing::info!("[ws] '{}' saved", player.name);
     Ok(())
+}
+
+#[cfg(test)]
+mod delay_tests {
+    use axum::serve::Listener;
+
+    #[tokio::test]
+    async fn a_connection_sends_small_frames_at_once() {
+        // Arrange
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let address = listener.local_addr().unwrap();
+        let mut listener = super::backlog::Connections(listener);
+
+        // Act
+        let _client = tokio::net::TcpStream::connect(address).await.unwrap();
+        let (stream, _) = listener.accept().await;
+
+        // Assert
+        assert!(stream.nodelay().unwrap());
+    }
 }
 
 #[cfg(test)]
@@ -1902,62 +2032,5 @@ mod desktop_unix_socket_tests {
         // Assert
         assert!(result.is_err());
         fs::remove_dir(&directory).unwrap();
-    }
-}
-
-#[cfg(test)]
-mod strict_source_path_tests {
-    use super::{map_path, AppState, MapPathQuery};
-    use axum::{
-        extract::{Query, State},
-        http::StatusCode,
-        response::IntoResponse,
-    };
-
-    async fn same_cell_path_status() -> StatusCode {
-        let mut world = crate::world::World::new(
-            std::collections::HashMap::new(),
-            crate::skills::SkillCatalogue::default(),
-            crate::passability::PassabilityMap::new(),
-            crate::mounts::MountCatalogue::default(),
-        );
-        world
-            .data_mut()
-            .passability
-            .insert_test_map("test", 4, 4, vec![0; 16]);
-        let state = AppState {
-            world: crate::world::share(world),
-            storage_url: String::new(),
-            web_origins: super::web_origin_policy().expect("test origin policy"),
-            desktop_drain: None,
-            login_guard: std::sync::Arc::default(),
-        };
-        // Source KmMapPath returns None for start==end, while the old
-        // direct-segment fallback accepts that same passable cell.
-        map_path(
-            State(state),
-            Query(MapPathQuery {
-                map: "test".into(),
-                start_x: 96,
-                start_y: 48,
-                end_x: 96,
-                end_y: 48,
-                mounted: false,
-            }),
-        )
-        .await
-        .into_response()
-        .status()
-    }
-
-    #[tokio::test]
-    async fn path_refuses_when_source_finds_no_route() {
-        // Arrange: same passable source cell. Clients may still send the
-        // legacy `strict_source=true` query key; it is ignored because every
-        // path request is already fail-closed.
-        // Act
-        let status = same_cell_path_status().await;
-        // Assert: source FindPath failure means DoStand, never a direct segment.
-        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
     }
 }

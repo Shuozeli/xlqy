@@ -35,7 +35,7 @@ pub(crate) fn player_spawn_effect(
 }
 
 /// Fan the login spawn effect out to the player's map and return the
-/// admitted connection's private copy. Call while the world lock is free.
+/// admitted connection's private copy. Call while the world is not open.
 pub(crate) async fn publish_login_spawn_effect(
     player: &PlayerState,
     world: &SharedWorld,

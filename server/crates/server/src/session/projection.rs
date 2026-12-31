@@ -219,7 +219,6 @@ pub(crate) fn state_update_with(player: &PlayerState, data: &crate::world::GameD
         recover_thew: player.recovery_reserves[crate::recovery::THEW],
         recover_mana: player.recovery_reserves[crate::recovery::MANA],
         recover_dander: player.recovery_reserves[crate::recovery::DANDER],
-        manage_time_seconds: player.manage_time_seconds,
         status_effects,
         control: super::control_timers::project(player),
     }

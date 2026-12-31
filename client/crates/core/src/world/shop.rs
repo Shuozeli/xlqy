@@ -18,16 +18,14 @@ pub enum ShopCurrency {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ShopItemService {
-    Identify,
     Repair,
 }
 
 impl ShopItemService {
-    /// Equip.cpp:256-272: the 鉴定 / 修理 cursor sends its command only for
-    /// an unidentified item, or one whose wear is below the maximum.
+    /// Equip.cpp:256-272: the 修理 cursor sends its command only for an item
+    /// whose wear is below the maximum.
     pub fn needed_by(self, item: &super::ItemInstance) -> bool {
         match self {
-            Self::Identify => item.unidentified,
             Self::Repair => item.wear < item.wear_max,
         }
     }

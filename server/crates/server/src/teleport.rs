@@ -125,6 +125,16 @@ pub struct AuthorizedPortal {
     pub cost_gold: u64,
 }
 
+/// A gate to walk into at `place`, or a person who takes one there.
+#[cfg(test)]
+pub(crate) struct WayBetweenMaps<'a> {
+    pub id: &'a str,
+    pub from: &'a str,
+    pub to: &'a str,
+    pub provider: &'a str,
+    pub place: (u16, u16),
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PortalError {
     UnknownPortal,
@@ -227,6 +237,30 @@ impl SourcePortalCatalogue {
         self.regions_by_map.values().map(Vec::len).sum()
     }
 
+    /// Every way from one map to another that costs no more than a few coins.
+    #[cfg(test)]
+    pub(crate) fn ways(&self) -> Vec<WayBetweenMaps<'_>> {
+        let mut portals: Vec<_> = self.portals.values().collect();
+        portals.sort_by(|a, b| (&a.provider, &a.id).cmp(&(&b.provider, &b.id)));
+        let ways = portals
+            .into_iter()
+            .filter(|portal| portal.action_kind == "transition");
+        ways.filter_map(|portal| {
+            let centre = |of: fn(&SourcePoint) -> i32| {
+                let sum: i32 = portal.quad.iter().map(of).sum();
+                u16::try_from(sum / portal.quad.len().max(1) as i32).unwrap_or(0)
+            };
+            Some(WayBetweenMaps {
+                id: &portal.id,
+                from: &portal.map,
+                to: &portal.destination.as_ref()?.map,
+                provider: &portal.provider,
+                place: (centre(|point| point.0), centre(|point| point.1)),
+            })
+        })
+        .collect()
+    }
+
     /// Source `KsMap::IsInTrap`: return true when the point is inside any
     /// trap quad on the exact current map. Empty/unknown maps return false.
     pub(crate) fn contains_trap(&self, map_name: &str, x: u16, y: u16) -> bool {
@@ -302,15 +336,6 @@ impl SourcePortalCatalogue {
 
     pub fn pk_mode(&self, map_name: &str) -> u8 {
         self.maps.get(map_name).map_or(1, |map| map.pk_mode)
-    }
-
-    /// Windows `TrustManage` rejects either a PK-mode-two-or-higher map or a
-    /// current `m_MapFile` containing the case-sensitive `比武场` substring.
-    /// Unknown maps fail closed at the session admission boundary.
-    pub(crate) fn trust_manage_map_file_blocked(&self, map_name: &str) -> bool {
-        self.maps
-            .get(map_name)
-            .is_none_or(|map| map.source.replace('\\', "/").contains("比武场"))
     }
 
     /// Resolve the selected `GetMapByName` input. Exact display names win (all
@@ -408,7 +433,11 @@ impl SourcePortalCatalogue {
     /// `from_map` to `to_map` without requirements: its id and the centre of
     /// its quad (tests that walk a character into a real portal).
     #[cfg(test)]
-    pub(crate) fn plain_region_portal(&self, from_map: &str, to_map: &str) -> Option<(String, (u16, u16))> {
+    pub(crate) fn plain_region_portal(
+        &self,
+        from_map: &str,
+        to_map: &str,
+    ) -> Option<(String, (u16, u16))> {
         self.region_order
             .iter()
             .filter_map(|id| self.portals.get(id))
@@ -853,7 +882,6 @@ mod tests {
             temporary_lifetime_secs: 0,
             ai_timer: 0,
             death_effect_cleanup_pending: false,
-            kill_settlement_pending: false,
             effects: Default::default(),
             target_player: String::new(),
             owner_name: String::new(),

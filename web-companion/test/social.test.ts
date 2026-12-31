@@ -78,8 +78,8 @@ describe('social and config projections', () => {
   it('copies team presence, trade sides and the config form, freeing the views', () => {
     // Arrange
     const member = freeable({ name: '客户端队友', level: 30, presence: '客户端在线', note: '' });
-    const team = freeable({ in_team: true, is_leader: true, members: [member], invitation: '', application: '' });
-    const social = fakeSocial({ team, friend_request: '好友丙' });
+    const team = freeable({ in_team: true, is_leader: true, members: [member], invitations: [], applications: [] });
+    const social = fakeSocial({ team, friend_requests: ['好友丙'] });
     const toggle = freeable({ key: '0', label: '自动拾取', on: true, note: '全部目标' });
     const config = fakeAssistantConfig({ synchronized: true, editable: true, activities: [toggle] }) as { freed: boolean };
     const assistant = freeable({ synchronized: true, running: false, status: '空闲', statistics: [], config });
@@ -89,7 +89,7 @@ describe('social and config projections', () => {
     const play = toPlay(view);
 
     // Assert
-    expect(play.social.friendRequest).toBe('好友丙');
+    expect(play.social.friendRequests).toEqual(['好友丙']);
     expect(play.social.team.members).toEqual([{ name: '客户端队友', level: 30, presence: '客户端在线', note: '' }]);
     expect(play.social.trade.mine.gold).toBe('0');
     expect(play.assistant.config.activities).toEqual([{ key: '0', label: '自动拾取', on: true, note: '全部目标' }]);

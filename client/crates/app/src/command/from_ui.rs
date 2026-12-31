@@ -46,6 +46,7 @@ impl TryFrom<ServerAction> for ClientCommand {
             ServerAction::AssistantWindow(_) => {
                 return Err(unsupported("assistant-window-context"))
             }
+            ServerAction::OpenGuide(_) => return Err(unsupported("open-guide-shell")),
             ServerAction::RequestRanking(category) => {
                 return Ok(ClientCommand::RequestRanking(category))
             }
@@ -56,6 +57,8 @@ impl TryFrom<ServerAction> for ClientCommand {
             ServerAction::SetLocale(locale) => return Ok(ClientCommand::SetLocale(locale)),
             ServerAction::Welfare(action) => return Ok(ClientCommand::Welfare(action)),
             ServerAction::Mailbox(action) => return Ok(ClientCommand::Mailbox(action)),
+            ServerAction::Feedback(request) => return Ok(ClientCommand::Feedback(request)),
+            ServerAction::V3(action) => return Ok(ClientCommand::V3(action)),
             ServerAction::EquipmentUpgrade(request) => {
                 return Ok(ClientCommand::EquipmentUpgrade(request))
             }
@@ -108,7 +111,6 @@ impl TryFrom<ServerAction> for ClientCommand {
                 });
             }
             ServerAction::Quit | ServerAction::ReturnToLogin => return Ok(ClientCommand::Quit),
-            ServerAction::TrustManage => return Ok(ClientCommand::TrustManage),
             ServerAction::ToggleMount | ServerAction::AppearanceAction(_) => {
                 return Err(CommandError::UnsupportedAction {
                     verb: "world-context-action".into(),
@@ -241,7 +243,7 @@ impl TryFrom<ServerAction> for ClientCommand {
                 recipe,
                 quantity,
             } => {
-                // 认主/复活/驯化/修理/鉴定/销毁 carry the original empty name.
+                // 认主/复活/驯化/修理/销毁 carry the original empty name.
                 let missing = recipe.is_empty() && xlqy_core::craft_start::needs_recipe(action);
                 if action > xlqy_core::craft_start::ENHANCE_ACTION
                     || missing
@@ -267,7 +269,7 @@ impl TryFrom<ServerAction> for ClientCommand {
                 }
                 return Ok(ClientCommand::CraftPrompt { action });
             }
-            ServerAction::Chat { channel, text, to } => {
+            ServerAction::Chat { channel, text, to, show } => {
                 if channel > xlqy_core::chat_channel::PRIVATE
                     || text.trim().is_empty()
                     || (channel == xlqy_core::chat_channel::PRIVATE && to.trim().is_empty())
@@ -277,7 +279,7 @@ impl TryFrom<ServerAction> for ClientCommand {
                         value: text,
                     });
                 }
-                return Ok(ClientCommand::Chat { channel, text, to });
+                return Ok(ClientCommand::Chat { channel, text, to, show });
             }
             ServerAction::NavigateTaskNpc { query_index } => {
                 return Err(CommandError::InvalidIndex {
@@ -289,6 +291,12 @@ impl TryFrom<ServerAction> for ClientCommand {
                 return Err(CommandError::InvalidArgument {
                     verb: "navigate-npc".into(),
                     value: name,
+                });
+            }
+            ServerAction::GoTo(link) => {
+                return Err(CommandError::InvalidArgument {
+                    verb: "go-to".into(),
+                    value: link.shown(),
                 });
             }
             ServerAction::Act { verb, arg, idx } => (verb, arg, idx),

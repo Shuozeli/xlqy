@@ -1,5 +1,5 @@
-//! Explicit endpoints for the native process. The desktop launcher supplies
-//! these; unlike the browser, a native binary has no page origin to inherit.
+//! The server of the native process: the desktop shell's (its local server,
+//! or the online one), or explicit variables in the scripted test modes.
 
 #[cfg(unix)]
 use std::path::{Component, Path, PathBuf};
@@ -15,7 +15,11 @@ pub(super) struct Endpoints {
     pub unix_socket: Option<PathBuf>,
 }
 
-static ENDPOINTS: LazyLock<Result<Endpoints, String>> = LazyLock::new(Endpoints::from_env);
+static ENDPOINTS: LazyLock<Result<Endpoints, String>> =
+    LazyLock::new(|| match super::desktop_shell::server_addresses() {
+        Some((http, ws)) => Endpoints::parse(&http, &ws, None),
+        None => Endpoints::from_env(),
+    });
 
 impl Endpoints {
     fn checked_base(raw: &str, schemes: &[&str], root_only: bool) -> Result<String, String> {

@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 from urllib.request import Request, urlopen
 
+import assistant_motion_tools as MOTION
 from gameplay_browser import GameBrowser
 from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
@@ -44,9 +45,8 @@ def sibling(filename: str):
 
 CONTRACT = sibling("assistant-reaffirm-peer-contract.py")
 SYNCHRONY = sibling("assistant-peer-synchrony-contract.py")
-PEER = sibling("assistant-peer-motion-pwright.py")
-PHASE = sibling("assistant-roam-same-cell-vacancy-pwright.py")
-ROAM, LIVE, CITY, RESOURCES = PEER.ROAM, PEER.LIVE, PEER.CITY, PEER.RESOURCES
+CITY = MOTION.CITY
+RESOURCES = sibling("assistant-resources-pwright.py")
 
 
 def server_clock(backend: str, command: str, milliseconds: int = 0) -> None:
@@ -68,7 +68,7 @@ def advance_pair(owner: GameBrowser, peer: GameBrowser, backend: str, millisecon
 
 def advance_render_clocks(owner: GameBrowser, peer: GameBrowser, milliseconds: int) -> None:
     for browser in (owner, peer):
-        PEER.select(browser)
+        MOTION.select(browser)
         before = browser.ev(R + ".timeline")
         assert before["paused"] is True
         browser.ev(f"window.xlqy_time('advance',{milliseconds});true")
@@ -79,19 +79,19 @@ def advance_render_clocks(owner: GameBrowser, peer: GameBrowser, milliseconds: i
 def advance_natural_pair(owner: GameBrowser, peer: GameBrowser, backend: str,
                          runner_name: str, frames: int) -> dict:
     advance_render_clocks(owner, peer, frames * 40)
-    return PHASE.advance_natural_frames(backend, frames, runner_name, browsers=())
+    return MOTION.advance_natural_frames(backend, frames, runner_name, browsers=())
 
 
 def initialize_mainloop(owner: GameBrowser, peer: GameBrowser, backend: str,
                         runner_name: str) -> dict:
-    before = PHASE.scheduler_phase(backend, runner_name)
+    before = MOTION.scheduler_phase(backend, runner_name)
     assert before["mainloop_counter"] == 0, "initialize before the first MainLoop callback"
     trace = {"before": before}
     if before["mainloop_initialized"] == 0:
         frames = math.ceil((before["next_assistant_poll_due_ms"] - before["sim_ms"]) / 40)
         assert 0 < frames <= 3, "first ordinary 100ms assistant poll must be next"
         trace["initialize"] = advance_natural_pair(owner, peer, backend, runner_name, frames)
-    after = PHASE.scheduler_phase(backend, runner_name)
+    after = MOTION.scheduler_phase(backend, runner_name)
     assert after["mainloop_initialized"] == 1 and after["mainloop_counter"] == 0
     assert after["mainloop_last_ms"] <= after["sim_ms"] < after["mainloop_next_due_ms"]
     trace["after"] = after
@@ -100,7 +100,7 @@ def initialize_mainloop(owner: GameBrowser, peer: GameBrowser, backend: str,
 
 def next_mainloop(owner: GameBrowser, peer: GameBrowser, backend: str,
                   runner_name: str, counter: int) -> dict:
-    before = PHASE.scheduler_phase(backend, runner_name)
+    before = MOTION.scheduler_phase(backend, runner_name)
     assert before["mainloop_initialized"] == 1 and before["mainloop_counter"] == counter - 1
     frames = math.ceil((before["mainloop_next_due_ms"] - before["sim_ms"]) / 40)
     assert 0 < frames <= 25
@@ -121,9 +121,9 @@ def prepare_accounts(owner: GameBrowser, peer: GameBrowser, args, report: dict) 
     for role, browser in (("owner", owner), ("peer", peer)):
         report[f"{role}_opened"] = True
         player = report["fixture"]["players"][role]
-        report["websockets"][role] = PEER.login_seeded(
+        report["websockets"][role] = MOTION.login_seeded(
             browser, args.url, player["account"], player["name"])
-        PEER.select(browser)
+        MOTION.select(browser)
         browser.ev("window.xlqy_time('pause',0);true")
         browser.wait(R + ".timeline.paused===true")
         report[f"{role}_clock_paused"] = True
@@ -132,10 +132,10 @@ def prepare_accounts(owner: GameBrowser, peer: GameBrowser, args, report: dict) 
 
 def sample(owner: GameBrowser, peer: GameBrowser, actor: str, milliseconds: int,
            plan_server_time_ms: int, server_phase: dict | None = None) -> dict:
-    PEER.select(owner)
+    MOTION.select(owner)
     local = owner.ev(R)
-    PEER.select(peer)
-    remote = PEER.actor_view(peer, actor)
+    MOTION.select(peer)
+    remote = MOTION.actor_view(peer, actor)
     peer_clock = peer.ev(R + ".timeline")
     row = remote["remote"] or {}
     intent = row.get("render_intent") or {}
@@ -153,7 +153,7 @@ def sample(owner: GameBrowser, peer: GameBrowser, actor: str, milliseconds: int,
         "peer_authoritative": [row.get("world_x"), row.get("world_y")],
         "owner_motion_id": (local["player"].get("server_motion") or {}).get("movement_id"),
         "owner_drawn": local["player"]["sprite_drawn"] is True,
-        "peer_sprite": PEER.peer_sprite_gate(remote, actor),
+        "peer_sprite": MOTION.peer_sprite_gate(remote, actor),
         "peer_state": intent.get("state"),
         "peer_frame_url": row.get("frame_url"),
     }
@@ -180,35 +180,35 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
     prepare_accounts(owner, peer, args, report)
     actor = "entity/player/" + players["owner"]["name"]
     report["actor_id"] = actor
-    PEER.select(owner)
+    MOTION.select(owner)
     local = owner.ev(R)
     report["start"] = [round(value) for value in local["player"]["confirmed"]]
-    PEER.select(peer)
-    baseline = PEER.actor_view(peer, actor)
-    report["render_ready"] = local["player"]["sprite_drawn"] and PEER.peer_sprite_gate(baseline, actor)
+    MOTION.select(peer)
+    baseline = MOTION.actor_view(peer, actor)
+    report["render_ready"] = local["player"]["sprite_drawn"] and MOTION.peer_sprite_gate(baseline, actor)
     assert report["start"] == players["owner"]["point"] and report["render_ready"]
-    PEER.clock_pair(owner, peer, args.backend_url, "pause")
+    MOTION.clock_pair(owner, peer, args.backend_url, "pause")
     report["paused"] = True
-    report["source_path"] = LIVE.path_request(args.backend_url, report["start"], CONTRACT.RAW_DESTINATION)
+    report["source_path"] = MOTION.path_request(args.backend_url, report["start"], CONTRACT.RAW_DESTINATION)
     runner_name = players["owner"]["name"]
     report["mainloop_initialization"] = initialize_mainloop(owner, peer, args.backend_url, runner_name)
-    PEER.select(owner)
-    report["config"] = ROAM.configure_roam_only(owner)
+    MOTION.select(owner)
+    report["config"] = MOTION.configure_roam_only(owner)
     cursors = {}
     for role, browser in (("owner", owner), ("peer", peer)):
-        PEER.select(browser)
-        cursors[role] = PEER.history(browser, 0)["latest"]
+        MOTION.select(browser)
+        cursors[role] = MOTION.history(browser, 0)["latest"]
     report["events"] = {"owner": [], "peer": []}
     report["transport_gap"] = {"owner": False, "peer": False}
     report["transport_start"] = dict(cursors)
 
     def drain() -> None:
         for role, browser in (("owner", owner), ("peer", peer)):
-            PEER.select(browser)
+            MOTION.select(browser)
             before = cursors[role]
-            batch = PEER.history(browser, before)
+            batch = MOTION.history(browser, before)
             observed_clock = browser.ev(R + ".timeline")
-            observed_phase = PHASE.scheduler_phase(args.backend_url, runner_name)
+            observed_phase = MOTION.scheduler_phase(args.backend_url, runner_name)
             assert observed_clock["paused"] is True
             cursors[role] = batch["latest"]
             report["transport_gap"][role] |= batch["gap"]
@@ -220,7 +220,7 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
                                          and row.get("id") == actor and row.get("event") in (
                                              "motion_plan", "motion_reaffirmed", "motion_stopped"))
 
-    PEER.select(owner)
+    MOTION.select(owner)
     RESOURCES.start(owner)
     report["assistant_started"] = True
     report["run_id_before"] = owner.ev(S + ".run_id")
@@ -230,16 +230,16 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
     report["city_events"] = list(report["events"]["owner"])
     assert not report["city_events"]
     report["plan_callback"] = next_mainloop(owner, peer, args.backend_url, runner_name, 2)
-    PEER.select(owner)
+    MOTION.select(owner)
     owner.wait(R + ".player.server_motion?.source==='assistant'")
-    PEER.select(peer)
+    MOTION.select(peer)
     peer.wait("JSON.parse(window.xlqy_transport_history(" + str(cursors["peer"])
               + ")).events.some(e=>e.event==='motion_plan'&&e.id===" + json.dumps(actor) + ")")
     drain()
     plan_server_time_ms = next(row["server_time_ms"] for row in report["events"]["owner"]
                                if row["event"] == "motion_plan")
     report["samples"] = [sample(owner, peer, actor, 0, plan_server_time_ms,
-                                PHASE.scheduler_phase(args.backend_url, runner_name))]
+                                MOTION.scheduler_phase(args.backend_url, runner_name))]
     peer.pw("screenshot", "--filename", str(args.out / "peer-plan.png"))
     captured = 0
     for index in range(1, 23):
@@ -248,12 +248,12 @@ def run(owner: GameBrowser, peer: GameBrowser, args, report: dict) -> None:
         time.sleep(0.04)
         drain()
         report["samples"].append(sample(owner, peer, actor, index * 120, plan_server_time_ms,
-                                        PHASE.scheduler_phase(args.backend_url, runner_name)))
+                                        MOTION.scheduler_phase(args.backend_url, runner_name)))
         count = sum(row["event"] == "motion_reaffirmed" for row in report["events"]["peer"])
         if count > captured:
             peer.pw("screenshot", "--filename", str(args.out / f"peer-reaffirm-{count}.png"))
             captured = count
-    PEER.select(owner)
+    MOTION.select(owner)
     report["run_id_after"] = owner.ev(S + ".run_id")
     assess_report(report, getattr(args, "require_synchrony", False))
 
@@ -292,9 +292,9 @@ def main() -> None:
         "status": "running", "browser_e2e": False,
         "probe_version": 3,
         "scope": "two natural Assistant same-Run callbacks, typed owner/near-peer transport and poses",
-        "source": {"assistant_cpp_sha256": PEER.sha256(source)},
-        "server": ROAM.checked_server(args),
-        "fixture": PEER.checked_fixture(args.fixture, args.fixture_provenance, args.storage_namespace),
+        "source": {"assistant_cpp_sha256": MOTION.sha256(source)},
+        "server": MOTION.checked_server(args),
+        "fixture": MOTION.checked_fixture(args.fixture, args.fixture_provenance, args.storage_namespace),
         "limitations": ["Controlled time arranges callbacks; only nearby peer visibility is covered.",
                         "Manual Run has no typed movement ID and is covered by a separate probe."],
     }
@@ -320,9 +320,9 @@ def main() -> None:
         for role, browser in (("owner", owner), ("peer", peer)):
             if report.get(f"{role}_opened"):
                 try:
-                    PEER.select(browser)
+                    MOTION.select(browser)
                     report[f"{role}_failure_view"] = browser.ev(R)
-                    report[f"{role}_failure_transport"] = PEER.history(browser, 0)
+                    report[f"{role}_failure_transport"] = MOTION.history(browser, 0)
                     browser.pw("screenshot", "--filename", str(args.out / f"{role}-failure.png"))
                 except Exception as diagnostic_error:
                     report[f"{role}_diagnostic_error"] = repr(diagnostic_error)
@@ -330,7 +330,7 @@ def main() -> None:
     finally:
         if report.get("assistant_started"):
             try:
-                PEER.select(owner)
+                MOTION.select(owner)
                 RESOURCES.stop(owner)
             except Exception as error:
                 report.update(status="failed", browser_e2e=False, assistant_cleanup_error=repr(error))
@@ -339,7 +339,7 @@ def main() -> None:
                 server_clock(args.backend_url, "resume")
                 for role, browser in (("owner", owner), ("peer", peer)):
                     if report.get(f"{role}_clock_paused"):
-                        PEER.select(browser)
+                        MOTION.select(browser)
                         browser.ev("window.xlqy_time('resume',0);true")
                         browser.wait(R + ".timeline.paused===false")
             except Exception as error:
@@ -351,7 +351,7 @@ def main() -> None:
                 except Exception as error:
                     report.update(status="failed", browser_e2e=False, **{f"{role}_close_error": repr(error)})
         path = persist_report(args.out, report)
-        print(json.dumps({"status": report["status"], "report": str(path), "sha256": PEER.sha256(path)}), flush=True)
+        print(json.dumps({"status": report["status"], "report": str(path), "sha256": MOTION.sha256(path)}), flush=True)
     if report["status"] != "passed":
         raise RuntimeError("two-account reaffirm proof or cleanup failed")
 

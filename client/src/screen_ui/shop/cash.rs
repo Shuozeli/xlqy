@@ -23,8 +23,12 @@ pub(super) fn draw(
     ui: &egui::Ui,
     frame: &mut ScreenFrame<'_>,
     assets: &ScreenAssets,
-    item_gold: u64,
+    money_amount: u64,
 ) {
+    let vis = xlqy_core::v3_ui::V3FeatureVisibility::default();
+    if !vis.show_cash_shop {
+        return;
+    }
     super::view::image(
         ui,
         frame,
@@ -41,7 +45,11 @@ pub(super) fn draw(
         "icon-gold",
         layout::CASH_GOLD_ICON,
     );
-    let value = item_gold.to_string();
+    let value = if vis.show_yuanbao {
+        money_amount.to_string()
+    } else {
+        xlqy_core::v3_ui::format_compact_money_zh(money_amount)
+    };
     let rect = layout::CASH_GOLD_TEXT;
     let size = source_text::paint(
         ui,

@@ -140,6 +140,7 @@ fn chat_is_sent_typed_and_received_lines_are_labelled() {
             channel: 0,
             text: "大家好".into(),
             to: String::new(),
+            show: String::new(),
         })]
     );
     assert_eq!(notices(&client), ["没有私聊对象"]);
@@ -170,6 +171,7 @@ fn chat_text_is_cut_to_the_source_78_byte_input_limit() {
             channel: 0,
             text: "好".repeat(39),
             to: String::new(),
+            show: String::new(),
         })]
     );
 }

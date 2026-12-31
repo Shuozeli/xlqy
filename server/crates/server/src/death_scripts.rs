@@ -14,6 +14,11 @@ use std::path::Path;
 use xlqy3_shared::formulas::add_exp;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
+mod daily_rewards;
+#[cfg(test)]
+mod daily_rewards_tests;
+mod removed_shards;
+
 /// One system line a death script queues for a player, in script order.
 ///
 /// Items a script gives are not lines here: `GiveItem` records a source item
@@ -389,7 +394,9 @@ impl SourceDeathScriptCatalogue {
         );
 
         let mut scripts = HashMap::new();
-        for script in root.scripts {
+        for mut script in root.scripts {
+            removed_shards::replace(&mut script);
+            daily_rewards::limit(&mut script)?;
             ensure!(
                 script.parse_errors.is_empty(),
                 "parsed death script retains errors"
@@ -451,6 +458,29 @@ impl SourceDeathScriptCatalogue {
                 _ => None,
             })
             .filter(|name| !name.is_empty())
+            .collect()
+    }
+
+    /// Every program under its path: the number of each line, whether it
+    /// begins or ends a procedure or calls something, the name it does that
+    /// with, and the source text.
+    #[cfg(test)]
+    pub(crate) fn programs(&self) -> Vec<(String, Vec<(u32, [String; 3])>)> {
+        let line = |line: &SourceInstruction| {
+            let (op, name) = match &line.kind {
+                SourceInstructionKind::Proc { name } => ("proc", name.as_str()),
+                SourceInstructionKind::Call { name } => ("call", name.as_str()),
+                SourceInstructionKind::Function { name, .. } => ("host_call", name.as_str()),
+                SourceInstructionKind::EndProc => ("end_proc", ""),
+                SourceInstructionKind::Comment => ("comment", ""),
+                _ => ("other", ""),
+            };
+            let text = [op.to_owned(), name.to_owned(), line._raw.clone()];
+            (u32::try_from(line.source_line).unwrap(), text)
+        };
+        self.scripts
+            .iter()
+            .map(|(path, script)| (path.clone(), script.instructions.iter().map(line).collect()))
             .collect()
     }
 
@@ -571,7 +601,8 @@ impl SourceDeathScriptCatalogue {
 /// reports "inside the window". The converted source instructions in
 /// `data/monsters/source_death_scripts.json` stay byte-for-byte original, and
 /// everything else the script does (`GetClassLevel < 4`, `GiveItem("魔魄",1,0)`)
-/// is unchanged. No other script (bosses, green monsters, 花雨洞二层
+/// is unchanged, but the 魔魄 is bound (`always_bound_items` of
+/// the 3.0 economy settings). No other script (bosses, green monsters, 花雨洞二层
 /// `白怪死亡脚本.txt`, ...) is affected by this list; the later always-open
 /// treasure-cave rule (user decision 2026-11-19,
 /// [`SourceScriptEnvironment::time_windows_always_open`]) opens every
@@ -916,20 +947,11 @@ impl<R: Rng> SourceRuntime<'_, R> {
             }
             "GetItem" => {
                 let item_name = string_arg(args, 0);
-                let needed = int_arg(args, 1).max(0) as u16;
+                let needed = int_arg(args, 1).max(0) as u64;
                 let value = self.owner().map_or(0, |player| {
-                    player
-                        .inventory
-                        .source_ordered_bag_indices()
-                        .into_iter()
-                        .find_map(|index| {
-                            player.inventory.bag[index].as_ref().and_then(|item| {
-                                (item.name == item_name && item.quantity >= needed)
-                                    .then_some(i32::from(item.quantity))
-                            })
-                        })
-                        .unwrap_or(0)
+                    crate::task_ir::carried::held(player, &item_name, needed, self.today)
                 });
+                let value = i32::try_from(value).unwrap_or(i32::MAX);
                 self.set_var(var_arg(args, 2), value);
             }
             "AddFlagTime" => {
@@ -1045,6 +1067,7 @@ impl<R: Rng> SourceRuntime<'_, R> {
                     map_id: string_arg(args, 0),
                 },
             }),
+            crate::daily_limits::CLAIM => self.claim_daily(args),
             unknown => self.outcome.runtime_errors.push(format!(
                 "{}:{} unsupported host command {}",
                 self.script.requested_path, source_line, unknown
@@ -1106,7 +1129,7 @@ mod tests {
         lines
             .iter()
             .map(|line| match line.clone().into_message() {
-                S2cMsg::Chat { text, .. } => text,
+                S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => text,
                 other => panic!("not a system line: {other:?}"),
             })
             .collect()
@@ -1441,12 +1464,12 @@ mod tests {
             .bag
             .iter()
             .flatten()
-            .any(|item| item.name == "魔魄" && item.quantity == 1 && !item.bound));
+            .any(|item| item.name == "魔魄" && item.quantity == 1 && item.bound));
         assert!(outcome.runtime_errors.is_empty());
     }
 
     #[test]
-    fn every_source_treasure_cave_white_monster_grants_one_unbound_magic_soul() {
+    fn every_source_treasure_cave_white_monster_grants_one_bound_magic_soul() {
         // Arrange
         let data = production_data_dir();
         let items = crate::items::ItemCatalogue::load(&data).unwrap();
@@ -1512,7 +1535,7 @@ mod tests {
                     .iter()
                     .flatten()
                     .filter(|item| item.name == "魔魄")
-                    .all(|item| !item.bound));
+                    .all(|item| item.bound));
                 assert!(players["魔魄测试者"]
                     .inventory
                     .source_item_receipts
@@ -1579,7 +1602,7 @@ mod tests {
     }
 
     #[test]
-    fn qixing_white_monster_grants_one_unbound_magic_soul_outside_the_source_window() {
+    fn qixing_white_monster_grants_one_bound_magic_soul_outside_the_source_window() {
         // Intentional user-requested divergence: 七星洞二层 white monsters
         // grant 魔魄 at all times (see ALWAYS_OPEN_TIME_WINDOW_DEATH_SCRIPTS).
         for monster in ["暗翼蝠王", "冥毒魅儿", "魔龙蜕", "幽冥火蟾精"] {
@@ -1596,7 +1619,7 @@ mod tests {
 
             // Assert
             assert_eq!(quantity, 1, "{monster} did not grant exactly one 魔魄");
-            assert!(!any_bound, "{monster} granted a bound 魔魄");
+            assert!(any_bound, "{monster} granted a 魔魄 to trade");
             assert!(!outcome
                 .direct_messages
                 .values()
@@ -1746,7 +1769,7 @@ mod tests {
             .bag
             .iter()
             .flatten()
-            .any(|item| item.name == "魔魄" && item.quantity == 1 && !item.bound));
+            .any(|item| item.name == "魔魄" && item.quantity == 1 && item.bound));
         // The item line comes from the receipt the owner session drains.
         let receipts: Vec<_> = players["战将测试者"]
             .inventory

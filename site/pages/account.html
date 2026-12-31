@@ -1,0 +1,31 @@
+<section class="page-head">
+  <div class="wrap">
+    <h1>注册账号</h1>
+    <p>3.0 是全新的开始，2.0 的账号不能直接登录，请注册一个新账号。电脑版、网页版和手机版共用这个账号。免费，不需要手机号或邮箱。</p>
+  </div>
+</section>
+
+<section class="wrap section narrow">
+  <form class="card form" id="register-form" data-api="{{account_api}}/api/auth/register" method="post">
+    <label>账号
+      <input name="account" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="30" pattern="[A-Za-z0-9.@#_\-]+" title="只能用英文字母、数字和 . @ # - _">
+      <small>英文字母、数字和 . @ # - _，不分大小写</small>
+    </label>
+    <label>密码
+      <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="30">
+      <small>至少 6 位，不要用别的网站的密码</small>
+    </label>
+    <label>再输一次密码
+      <input name="password2" type="password" autocomplete="new-password" required>
+    </label>
+    <label>QQ 号
+      <input name="qq" inputmode="numeric" autocomplete="off" required maxlength="12">
+      <small>用于找回账号和防止滥用</small>
+    </label>
+    <button type="submit" class="btn-main">注册</button>
+    <p class="form-msg" role="status" hidden></p>
+    <noscript><p class="form-msg is-bad">注册需要打开浏览器的 JavaScript。也可以在游戏的登录界面里注册。</p></noscript>
+  </form>
+  <p class="muted">在游戏的登录界面也能注册，是同一个账号。注册好以后，去<a href="{{root}}download/">下载游戏</a>，或直接<a href="{{play_url}}">在浏览器里玩</a>。</p>
+  <p class="muted">玩过 2.0？用旧账号<a href="{{root}}gift/">领取老玩家礼包</a>。</p>
+</section>

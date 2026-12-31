@@ -394,8 +394,31 @@ fn observed_team_damage_is_the_players_and_his_teams_share_of_the_ledger() {
     }
 
     // Act
-    let observed = observe_world(&actor, &world);
+    let observed = observe_world(&actor, &world, None);
 
     // Assert
     assert_eq!(observed.targets[0].team_damage, 800);
+}
+
+#[test]
+fn a_monster_that_keeps_going_out_of_sight_is_left_alone_for_a_minute() {
+    // Arrange: seen in one callback, gone in the next, again and again.
+    let mut runtime = running(config(vec![activity(ActivityKind::Combat)]));
+    let monster = [target("far", "怪", TargetCapability::Enemy, 1_400)];
+    let actor = player();
+    let mut chases = |second: u64, seen: bool| {
+        let targets: &[TargetObservation] = if seen { &monster } else { &[] };
+        runtime.tick(1 + second * 1_000, &actor, targets, &[skill("fire", 100)]);
+        runtime.target.is_some()
+    };
+
+    // Act
+    let first: Vec<bool> = (0..4).map(|second| chases(second, second % 2 == 0)).collect();
+    let left_alone = (4..60).any(|second| chases(second, second % 2 == 0));
+    let after_a_minute = chases(64, true);
+
+    // Assert
+    assert_eq!(first, [true, false, true, false]);
+    assert!(!left_alone);
+    assert!(after_a_minute);
 }

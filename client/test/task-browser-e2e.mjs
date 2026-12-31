@@ -117,8 +117,11 @@ async function checkpoint(id) {
   const screenshot = `${id}.png`;
   await page.screenshot({ path: resolve(outputDir, screenshot), type: 'png' });
   const value = await render();
-  const traceText = (value.ui_trace?.nodes ?? [])
-    .map((node) => node.components?.text_value)
+  // The rows of the task list are painted text, the lines below it are nodes
+  // with a text of their own.
+  const traceText = (value.ui_trace?.nodes ?? []).filter((node) => node.visible)
+    .flatMap((node) => [node.components?.text_value, ...(node.paint ?? [])
+      .filter((paint) => paint.kind === 'text').map((paint) => paint.value)])
     .filter(Boolean);
   checkpoints.push({
     id,

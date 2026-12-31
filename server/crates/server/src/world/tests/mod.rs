@@ -1,15 +1,18 @@
+#![cfg(test)]
+
 mod blocked_origin;
 mod debug_combat_showcase;
 mod debug_preview_position;
 mod debug_resource_showcase;
 mod hangzhou_relocation;
 mod hangzhou_talk_approach;
+mod lock_and_memory;
 mod npc_motion;
 mod npc_wander;
 mod owned_selection;
-mod path_occupancy;
 mod pickup_showcase;
 mod pickup_unreachable;
+mod walk_through;
 use super::*;
 use chrono::TimeZone;
 use rand::SeedableRng;
@@ -92,7 +95,6 @@ fn instance(name: &str, spawn_id: &str) -> NpcInstance {
         temporary_lifetime_secs: 0,
         ai_timer: 0,
         death_effect_cleanup_pending: false,
-        kill_settlement_pending: false,
         effects: Default::default(),
         target_player: String::new(),
         owner_name: String::new(),
@@ -176,9 +178,8 @@ fn replacing_debug_actor_retires_companion_target_before_id_reuse() {
 }
 
 fn validation_world() -> World {
-    let mounts =
-        MountCatalogue::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"))
-            .expect("source mounts");
+    let mounts = MountCatalogue::load(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data"))
+        .expect("source mounts");
     let mut passability = PassabilityMap::new();
     passability.insert_test_map("测试地图", 64, 64, vec![0; 64 * 64]);
     World::new(
@@ -189,13 +190,7 @@ fn validation_world() -> World {
     )
 }
 
-fn connected_chat_player(
-    world: &mut World,
-    name: &str,
-    map: &str,
-    x: u16,
-    y: u16,
-) -> PlayerState {
+fn connected_chat_player(world: &mut World, name: &str, map: &str, x: u16, y: u16) -> PlayerState {
     let mut player = PlayerState {
         name: name.to_string(),
         map: map.to_string(),
@@ -378,13 +373,12 @@ fn source_chat_route_rejects_unavailable_and_invalid_channels_with_source_feedba
                 actor_token: "managed-token".into(),
                 claim_token: None,
                 command_tx,
-                detached_until: None,
             },
         },
     );
     assert_eq!(
         world.source_chat_route(&actor, 5, "托管者"),
-        SourceChatRoute::Unavailable("私聊对象在离线托管"),
+        SourceChatRoute::Unavailable("私聊对象不在线"),
     );
 }
 
@@ -427,15 +421,15 @@ fn friend_status_publication_tracks_online_map_and_disconnect() {
         .mailboxes
         .messages
         .attach(observer.name.clone(), sender);
-    let (target_sender, _target_receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (target_sender, _target_receiver) =
+        tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world
         .mailboxes
         .messages
         .attach(target.name.clone(), target_sender);
 
     assert_eq!(world.publish_friend_status(&target.name), 1);
-    let S2cMsg::FriendList { friends } = receiver.try_recv().expect("online friend refresh")
-    else {
+    let S2cMsg::FriendList { friends } = receiver.try_recv().expect("online friend refresh") else {
         panic!("friend presence must use the typed private-session channel");
     };
     assert!(friends.iter().any(|friend| {
@@ -444,8 +438,7 @@ fn friend_status_publication_tracks_online_map_and_disconnect() {
 
     world.online.get_mut(&target.name).unwrap().map = "洛阳城".into();
     assert_eq!(world.publish_friend_status(&target.name), 1);
-    let S2cMsg::FriendList { friends } = receiver.try_recv().expect("friend map refresh")
-    else {
+    let S2cMsg::FriendList { friends } = receiver.try_recv().expect("friend map refresh") else {
         panic!("friend presence must use the typed private-session channel");
     };
     assert!(friends.iter().any(|friend| {
@@ -460,9 +453,9 @@ fn friend_status_publication_tracks_online_map_and_disconnect() {
     else {
         panic!("friend presence must use the typed private-session channel");
     };
-    assert!(friends.iter().any(|friend| {
-        friend.name == target.name && !friend.online && friend.map.is_empty()
-    }));
+    assert!(friends
+        .iter()
+        .any(|friend| { friend.name == target.name && !friend.online && friend.map.is_empty() }));
 }
 
 #[test]
@@ -482,7 +475,8 @@ fn friend_status_projects_the_client_the_friend_is_online_with() {
         .mailboxes
         .messages
         .attach(observer.name.clone(), sender);
-    let (target_sender, _target_receiver) = tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
+    let (target_sender, _target_receiver) =
+        tokio::sync::mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     world
         .mailboxes
         .messages
@@ -561,7 +555,6 @@ fn committed_player_rename_rekeys_every_process_identity_projection() {
                 screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                 dialogue_selection: 3,
                 takeover: Default::default(),
-                checkpoint: Default::default(),
                 locale: Default::default(),
             },
         },
@@ -578,7 +571,6 @@ fn committed_player_rename_rekeys_every_process_identity_projection() {
                 actor_token: "managed-token".into(),
                 claim_token: None,
                 command_tx: managed_tx,
-                detached_until: None,
             },
         },
     );
@@ -687,7 +679,10 @@ fn committed_player_rename_rekeys_every_process_identity_projection() {
     assert_eq!(map.floor_items[0].owner, "新名");
     assert_eq!(world.guilds.guilds["测试帮"].master, "新名");
     assert!(world.guilds.guilds["测试帮"].members.contains_key("新名"));
-    let party = world.parties.find_by_member_mut("新名").expect("renamed party");
+    let party = world
+        .parties
+        .find_by_member_mut("新名")
+        .expect("renamed party");
     assert_eq!(party.leader(), "新名");
     assert_eq!(party.next_round_robin().as_deref(), Some("新名"));
     assert!(world.online.contains_key("新名"));
@@ -838,9 +833,7 @@ fn source_summon_replaces_one_stable_transient_slot_and_is_late_join_visible() {
         1_000,
         6,
     );
-    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::ReplaceSummon(
-        winter,
-    )]);
+    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::ReplaceSummon(winter)]);
 
     let first = match events.try_recv().expect("summon-new event") {
         S2cMsg::NpcSpawned { npc } => npc,
@@ -854,7 +847,8 @@ fn source_summon_replaces_one_stable_transient_slot_and_is_late_join_visible() {
     assert_eq!((first.x, first.y, first.direction), (968, 984, 6));
     assert_eq!(first.chr_file, "/char/召唤/007.chr");
     assert_eq!(
-        world.maps["测试地图"].visible_npcs_in(&crate::world::ClientView::player_centred(1_000, 1_000)),
+        world.maps["测试地图"]
+            .visible_npcs_in(&crate::world::ClientView::player_centred(1_000, 1_000)),
         vec![first.clone()],
     );
 
@@ -868,9 +862,7 @@ fn source_summon_replaces_one_stable_transient_slot_and_is_late_join_visible() {
         1_000,
         2,
     );
-    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::ReplaceSummon(
-        summer,
-    )]);
+    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::ReplaceSummon(summer)]);
     let replacement = match events.try_recv().expect("replacement summon-new event") {
         S2cMsg::NpcSpawned { npc } => npc,
         other => panic!("unexpected replacement event: {other:?}"),
@@ -928,9 +920,7 @@ fn owned_summon_has_no_expiry_and_skips_map_npc_heal_respawn_before_map_leave() 
         1_000,
         0,
     );
-    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::ReplaceSummon(
-        intent,
-    )]);
+    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::ReplaceSummon(intent)]);
     {
         let summon = &mut world.maps.get_mut("测试地图").unwrap().npcs[0];
         assert_eq!(
@@ -1215,8 +1205,7 @@ fn owned_summon_survives_owner_death_drops_target_and_resumes_after_revival() {
     let owner = players.get_mut("召唤者").expect("dead summon owner");
     owner.dead = false;
     owner.life = owner.life_max;
-    let attacks =
-        map.process_owned_summon_ai(&players, &HashSet::new(), &passability, &mut rng);
+    let attacks = map.process_owned_summon_ai(&players, &HashSet::new(), &passability, &mut rng);
     assert_eq!(
         attacks,
         vec![OwnedSummonAttack {
@@ -1380,8 +1369,7 @@ fn owned_summon_ai_owner_assist_overrides_retaliation_then_drops_distant_targets
     let summon_index = 2;
     let mut rng = rand::rngs::mock::StepRng::new(0, 0);
 
-    let attacks =
-        map.process_owned_summon_ai(&players, &HashSet::new(), &passability, &mut rng);
+    let attacks = map.process_owned_summon_ai(&players, &HashSet::new(), &passability, &mut rng);
     assert_eq!(
         attacks,
         vec![OwnedSummonAttack {
@@ -1398,14 +1386,14 @@ fn owned_summon_ai_owner_assist_overrides_retaliation_then_drops_distant_targets
 
     map.npcs[1].state = EntityState::Dead;
     map.npcs[1].hp = 0;
-    let attacks =
-        map.process_owned_summon_ai(&players, &HashSet::new(), &passability, &mut rng);
+    let attacks = map.process_owned_summon_ai(&players, &HashSet::new(), &passability, &mut rng);
     assert_eq!(attacks.len(), 1);
     assert_eq!(attacks[0].target_id, retaliating_id);
     assert_eq!(map.npcs[summon_index].owned_target_id, retaliating_id);
     assert_eq!(map.npcs[summon_index].state, EntityState::Attack);
 
-    map.npcs[0].x = 1_401;
+    // Beyond the fighting leash of the owner.
+    map.npcs[0].x = 3_401;
     assert!(map
         .process_owned_summon_ai(&players, &HashSet::new(), &passability, &mut rng)
         .is_empty());
@@ -1551,11 +1539,7 @@ fn delayed_owned_entity_hit_obeys_the_source_displacement_rectangle() {
     let mut events = map.observe();
     let mut rng = rand::rngs::mock::StepRng::new(99, 0);
 
-    assert!(!map.apply_owned_entity_hit(
-        &hit,
-        &crate::skills::SkillCatalogue::default(),
-        &mut rng,
-    ));
+    assert!(!map.apply_owned_entity_hit(&hit, &crate::skills::SkillCatalogue::default(), &mut rng,));
     assert_eq!(map.find_npc(&summon_id).unwrap().hp, 10);
     assert!(matches!(
         events.try_recv(),
@@ -1689,7 +1673,6 @@ fn global_item_owner_snapshot_excludes_prelogin_managed_and_ownerless_players() 
                     screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                     dialogue_selection: 0,
                     takeover: Default::default(),
-                    checkpoint: Default::default(),
                     locale: Default::default(),
                 },
             },
@@ -1734,7 +1717,6 @@ fn map_item_owner_snapshot_includes_managed_and_reentry_moves_to_the_tail() {
                     screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                     dialogue_selection: 0,
                     takeover: Default::default(),
-                    checkpoint: Default::default(),
                     locale: Default::default(),
                 },
             },
@@ -1749,7 +1731,6 @@ fn map_item_owner_snapshot_includes_managed_and_reentry_moves_to_the_tail() {
                 actor_token: "managed-token".into(),
                 claim_token: None,
                 command_tx: managed_command,
-                detached_until: None,
             },
         },
     );
@@ -1902,9 +1883,7 @@ fn script_npc_attack_on_a_talk_npc_publishes_a_renderable_hostile_entity() {
     let zhong_xing = load_npc_templates(&data)
         .expect("production NPC templates")
         .into_values()
-        .find(|template| {
-            template.name == "钟兴" && template.entity_kind == EntityKind::FriendlyNpc
-        })
+        .find(|template| template.name == "钟兴" && template.entity_kind == EntityKind::FriendlyNpc)
         .expect("production 钟兴 talk template");
     let mut world = validation_world();
     let mut map = MapInstance::new("测试地图".into());
@@ -1936,11 +1915,7 @@ fn script_npc_attack_on_a_talk_npc_publishes_a_renderable_hostile_entity() {
     };
     assert_eq!(npc.entity_kind, EntityKind::Enemy);
     assert!(
-        crate::snapshot::production_entity_visual_resolves(
-            &data,
-            npc.entity_kind,
-            &npc.chr_file
-        ),
+        crate::snapshot::production_entity_visual_resolves(&data, npc.entity_kind, &npc.chr_file),
         "hostile 钟兴 ({}) has no visual registry entry",
         npc.chr_file
     );
@@ -1955,9 +1930,7 @@ fn script_npc_attack_leaves_the_converted_talk_npc_damageable() {
     let zhong_xing = load_npc_templates(&data)
         .expect("production NPC templates")
         .into_values()
-        .find(|template| {
-            template.name == "钟兴" && template.entity_kind == EntityKind::FriendlyNpc
-        })
+        .find(|template| template.name == "钟兴" && template.entity_kind == EntityKind::FriendlyNpc)
         .expect("production 钟兴 talk template");
     let mut world = validation_world();
     let mut map = MapInstance::new("测试地图".into());
@@ -2057,13 +2030,11 @@ fn source_hide_npc_uses_strict_near_order_and_starts_respawn_without_rewards() {
 fn source_random_npc_pos_relocates_first_live_near_match_and_clears_scheduling() {
     let mut world = validation_world();
     let mut map = MapInstance::new("测试地图".into());
-    let boundary =
-        source_talk_npc("天目山农田", "npc-spawn/test/random-boundary", 1_256, 1_000);
+    let boundary = source_talk_npc("天目山农田", "npc-spawn/test/random-boundary", 1_256, 1_000);
     let mut dead = source_talk_npc("天目山农田", "npc-spawn/test/random-dead", 1_100, 1_000);
     dead.state = EntityState::Dead;
     dead.hp = 0;
-    let mut selected =
-        source_talk_npc("天目山农田", "npc-spawn/test/random-first", 1_255, 1_127);
+    let mut selected = source_talk_npc("天目山农田", "npc-spawn/test/random-first", 1_255, 1_127);
     selected.template_mut().life_max = 100;
     selected.hp = 7;
     selected.state = EntityState::Attack;
@@ -2188,7 +2159,6 @@ fn task_script_floor_drop_publishes_the_complete_owned_source_item() {
         .new_slot("骨片", 1)
         .expect("source material");
     item.wu_xing = WuXing::Water;
-    item.identified = true;
 
     world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::DropFloorItem {
         map_id: "测试地图".into(),
@@ -3189,12 +3159,7 @@ fn nearby_player_lifecycle_is_visible_only_after_introduction() {
         Some(S2cMsg::PlayerStand { .. })
     ));
     assert!(matches!(
-        visibility.filter_map_event(
-            S2cMsg::PlayerSit { id: id.clone() },
-            "杭州城",
-            1_000,
-            1_000,
-        ),
+        visibility.filter_map_event(S2cMsg::PlayerSit { id: id.clone() }, "杭州城", 1_000, 1_000,),
         Some(S2cMsg::PlayerSit { .. })
     ));
     assert!(visibility
@@ -4605,7 +4570,12 @@ fn same_map_enter_resets_stale_introductions_but_nearby_refresh_does_not() {
     visibility.observe_private_event(&crate::party::dissolved_msg());
 
     // Act
-    visibility.reset_with_items("杭州城", crate::world::ClientView::player_centred(100, 100), &[], &[]);
+    visibility.reset_with_items(
+        "杭州城",
+        crate::world::ClientView::player_centred(100, 100),
+        &[],
+        &[],
+    );
 
     // Assert
     assert!(!visibility.source_npc_visible("杭州城", &view.id));
@@ -4802,8 +4772,12 @@ fn replacing_visibility_keeps_locally_rejected_floor_item_hidden() {
     let removed = visibility.suppress_floor_item("杭州城", &item.id);
 
     // Act
-    let replacement =
-        visibility.replace_with_items("杭州城", crate::world::ClientView::player_centred(1_000, 1_000), &[], std::slice::from_ref(&item));
+    let replacement = visibility.replace_with_items(
+        "杭州城",
+        crate::world::ClientView::player_centred(1_000, 1_000),
+        &[],
+        std::slice::from_ref(&item),
+    );
 
     // Assert
     assert!(matches!(
@@ -6183,7 +6157,7 @@ fn monster_siege_first_sunday_wave_spawns_the_exact_four_gate_population_once() 
         .any(|npc| { npc.template.name == "鬼兵头目" && (npc.x, npc.y) == (20035, 5087) }));
     let mut messages = Vec::new();
     while let Ok(event) = events.try_recv() {
-        if let S2cMsg::Chat { text, .. } = event {
+        if let S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } = event {
             messages.push(text);
         }
     }
@@ -6253,8 +6227,7 @@ fn monster_siege_cleared_first_wave_spawns_proxies_and_repeats_four_gate_guards(
         .iter()
         .filter(|npc| matches!(npc.template.name.as_str(), "幽冥鬼王分身" | "鬼王援兵"))
         .all(|npc| {
-            npc.entity_kind == EntityKind::FriendlyNpc
-                && npc.interaction == EntityInteraction::Talk
+            npc.entity_kind == EntityKind::FriendlyNpc && npc.interaction == EntityInteraction::Talk
         }));
 }
 
@@ -6290,7 +6263,10 @@ fn lazy_public_maps_start_unpopulated_and_populate_on_demand() {
     load_maps_lazy(&mut world, &data_dir).expect("lazy map load");
     assert!(!world.maps.is_empty(), "lazy load must register map shells");
     assert!(
-        world.maps.values().all(|m| !m.populated && m.npcs.is_empty()),
+        world
+            .maps
+            .values()
+            .all(|m| !m.populated && m.npcs.is_empty()),
         "lazy maps must start unpopulated with 0 NPCs"
     );
 
@@ -6304,7 +6280,7 @@ fn lazy_public_maps_start_unpopulated_and_populate_on_demand() {
 }
 
 #[test]
-fn idle_public_map_eviction_respects_timeout_players_and_boss_timers() {
+fn idle_public_map_eviction_respects_the_timeout_and_private_maps() {
     let mut world = World::new(
         HashMap::new(),
         crate::skills::SkillCatalogue::default(),
@@ -6336,7 +6312,6 @@ fn idle_public_map_eviction_respects_timeout_players_and_boss_timers() {
         temporary_lifetime_secs: 0,
         ai_timer: 0,
         death_effect_cleanup_pending: false,
-        kill_settlement_pending: false,
         effects: Default::default(),
         target_player: String::new(),
         target_kind: NpcTargetKind::Player,

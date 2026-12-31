@@ -186,3 +186,5 @@ pub fn agent_rect(ime: Option<&egui::output::IMEOutput>, zoom_factor: f32) -> Op
 
 #[cfg(test)]
 mod tests;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod window_tests;

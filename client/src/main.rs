@@ -3,6 +3,7 @@
 //! Network and gameplay state remain typed and renderer-independent.
 
 #![recursion_limit = "256"]
+#![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
 
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::Ordering;
@@ -13,7 +14,9 @@ use serde_json::{json, Value};
 
 mod action_dispatch;
 mod action_observation;
+mod action_queue;
 mod assistant;
+mod auto_walk;
 #[path = "platform/assistant_messages/mod.rs"]
 mod assistant_messages;
 #[path = "platform/assistant_window/mod.rs"]
@@ -31,6 +34,7 @@ mod item_preparation;
 mod movement_sync;
 mod music;
 mod object_selection;
+mod overhead_titles;
 #[path = "platform/engine_plugins/mod.rs"]
 mod engine_plugins;
 #[path = "platform/package_assets/mod.rs"]
@@ -55,6 +59,7 @@ mod shop_windows;
 mod source_font;
 /// UI architecture: window state machines + cursor-as-container drag.
 mod ui;
+use action_queue::{Actions, QueuedAction};
 use entity_interaction::{entity_interaction, world_entity_interaction};
 
 // Crate-root re-exports keep existing `crate::NAME` call sites compiling while
@@ -70,6 +75,8 @@ pub(crate) use runtime::inbox::*;
 use console_commands::{typed_console_equipment, typed_console_item_use};
 pub(crate) use runtime_config::asset_urls::*;
 pub(crate) use runtime_config::{page_flags::*, play_mode};
+mod model_state;
+use model_state::model_state_json;
 
 #[derive(Resource, Default)]
 struct SessionFlow(xlqy_app::SessionState);
@@ -98,56 +105,13 @@ fn play_sound(url: &str) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn play_sound(_url: &str) {}
+fn play_sound(url: &str) { net::audio::play_effect(url, 0.5); }
 
 #[cfg(not(target_arch = "wasm32"))]
 #[path = "platform/native/mod.rs"]
 mod net;
 
 // ───────────────────────────── resources ──────────────────────────────
-enum QueuedAction {
-    Routed(String, String, u64),
-    Typed(xlqy_app::ClientCommand),
-    NavigateTaskNpc(usize),
-    NavigateNpc { name: String, x: i32, y: i32 },
-    AppearanceAction(u8),
-}
-
-/// Commands awaiting the binary FlatBuffers transport. Legacy UI domains
-/// still use the routed tuple; newly migrated domains enqueue typed commands.
-#[derive(Resource, Default)]
-struct Actions(Vec<QueuedAction>);
-
-impl Actions {
-    fn push(&mut self, a: &str, arg: &str, idx: u64) {
-        self.0.push(QueuedAction::Routed(a.into(), arg.into(), idx));
-    }
-
-    fn push_typed(&mut self, command: xlqy_app::ClientCommand) {
-        self.0.push(QueuedAction::Typed(command));
-    }
-
-    fn push_task_navigation(&mut self, query_index: usize) {
-        self.0.push(QueuedAction::NavigateTaskNpc(query_index));
-    }
-
-    fn push_npc_navigation(&mut self, name: String, x: i32, y: i32) {
-        self.0.push(QueuedAction::NavigateNpc { name, x, y });
-    }
-
-    fn push_appearance_action(&mut self, appearance_action: u8) {
-        self.0
-            .push(QueuedAction::AppearanceAction(appearance_action));
-    }
-
-    /// Stop the current attack through the production C2sStand command.
-    /// Keeping this on the stand/appearance path preserves the source
-    /// position and facing contract instead of inventing a debug-only verb.
-    fn push_disengage(&mut self) {
-        self.push_appearance_action(0);
-    }
-}
-
 /// 法术技能 window: background frames (4 tabs) + per-skill grid layout +
 /// geometry, from the server skills manifest.
 #[derive(Resource, Default)]
@@ -283,9 +247,10 @@ fn skill_stage_name(stage: xlqy_core::SkillVisualStage) -> &'static str {
 }
 
 // ───────────────────────────── main ───────────────────────────────────
-// Bevy's AppExit implements Termination. Returning it makes a scenario or
-// runtime AppExit::Error visible to the package launcher and OS process.
+// Returning Bevy's AppExit shows an AppExit::Error to the launcher and the OS.
 fn main() -> AppExit {
+    #[cfg(target_arch = "wasm32")]
+    runtime::constructors::run();
     #[cfg(not(target_arch = "wasm32"))]
     if let Err(reason) = net::validate_startup() {
         eprintln!("Native XLQY startup refused: {reason}");
@@ -311,14 +276,7 @@ fn main() -> AppExit {
                 ..default()
             })
             .set(WindowPlugin {
-                primary_window: Some(Window {
-                    title: "仙侣奇缘 · Bevy".into(),
-                    canvas: Some("#game".into()),
-                    fit_canvas_to_parent: true,
-                    prevent_default_event_handling: true,
-                    visible: !screenshot_probe_active,
-                    ..default()
-                }),
+                primary_window: Some(runtime::game_window::describe(!screenshot_probe_active)),
                 ..default()
             }),
     ))
@@ -326,12 +284,15 @@ fn main() -> AppExit {
     .add_plugins(game_ui::GameUiPlugin)
     .add_plugins(screen_ui::ScreenUiPlugin)
     .add_plugins((runtime::resource_probe::ResourceProbePlugin, runtime::window_idle::WindowIdlePlugin))
+    .add_plugins(runtime::client_facts::ClientFactsPlugin)
     .init_resource::<Actions>()
+    .init_resource::<auto_walk::AutoWalk>()
     .init_resource::<Skills>()
     .init_resource::<Vfx>()
     .init_resource::<RemoteMotions>();
     let mut initial_ui = ui::UiRes::default();
     runtime::options_pref::load_into(&mut initial_ui.0);
+    runtime::chat_store::load_into(&mut initial_ui.0);
     app.init_resource::<ServerTimeline>()
     .init_resource::<CastPreparation>()
     .init_resource::<Combat>()
@@ -344,7 +305,10 @@ fn main() -> AppExit {
     .insert_resource(ClearColor(Color::srgb(0.05, 0.06, 0.08)));
     app.insert_resource(engine_plugins::upload_budget());
     register_client_systems(&mut app);
-    app.run()
+    let exit = app.run();
+    #[cfg(not(target_arch = "wasm32"))]
+    net::desktop_shell::finish();
+    exit
 }
 
 /// The client's own system registrations (and the movement plugin ordered
@@ -374,7 +338,9 @@ fn register_client_systems(app: &mut App) {
                 screen_fade_system,
                 expire_guild_capabilities,
                 console_drain,
-                ui_state_system.before(game_render::WorldFrameSet::Movement),
+                (ui_state_system, auto_walk::auto_walk_system.pipe(switch_assistant))
+                    .chain()
+                    .before(game_render::WorldFrameSet::Movement),
                 floater_age.after(game_render::WorldFrameSet::Movement),
                 ws_send,
             )
@@ -495,7 +461,7 @@ fn session_state_system(
                     runtime::reconnect::connect(&session.0, account, password, resume_token, net::connect);
                 }
                 xlqy_app::SessionEffect::Disconnect => { runtime::reconnect::cancel_scheduled(); net::disconnect(); }
-                xlqy_app::SessionEffect::SwitchPlayMode(mode) => play_mode::switch_play_mode(mode),
+                xlqy_app::SessionEffect::SwitchPlayMode(mode) => if play_mode::switch_play_mode(mode) { app_exit.write(AppExit::Success); },
                 xlqy_app::SessionEffect::CloseApp => {
                     net::disconnect();
                     if !net::close_app_window() {
@@ -506,7 +472,7 @@ fn session_state_system(
             }
         }
     }
-    runtime::inbox::follow_session(&session.0, net::send_bytes);
+    runtime::inbox::follow_session(&session.0, time.elapsed().as_millis() as u64, net::send_bytes);
     if let Some(mut keys) = gameplay_keys {
         keys.0 = session.0.in_game_world();
     }
@@ -633,6 +599,7 @@ fn ui_state_system(
         .chain(runtime::inbox::afk::drain().into_iter().chain(runtime::inbox::afk::missing(model)))
         .chain(runtime::inbox::welfare::drain())
         .chain(runtime::inbox::mailbox::drain())
+        .chain(runtime::inbox::feedback::drain())
         .chain(assistant_window::drain());
     for event in screen_events {
         apply_ui_event(model, event, &mut actions);
@@ -715,17 +682,7 @@ fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut Act
                     .and_then(|world| world.as_ref().map(|world| !world.char.dead))
                     .unwrap_or(false);
                 if alive {
-                    // Source DoSit changes the owning actor immediately; the
-                    // typed server event then authoritatively confirms the
-                    // same persistent pose for this and nearby clients.
-                    *PENDING_ANIM.lock().unwrap() = Some(PendingActorAction {
-                        action: "打坐".into(),
-                        direction: None,
-                    });
-                }
-                match xlqy_app::ClientCommand::try_from(ui::ServerAction::Sit) {
-                    Ok(command) => actions.push_typed(command),
-                    Err(error) => eprintln!("rejected typed UI action: {error:?}"),
+                    actions.push_sit();
                 }
             }
             action @ (ui::ServerAction::Trade(_)
@@ -741,7 +698,7 @@ fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut Act
             | ui::ServerAction::RequestRanking(_)
             | ui::ServerAction::RequestPlayerLog(_)
             | ui::ServerAction::Afk(_)
-            | ui::ServerAction::Welfare(_) | ui::ServerAction::Mailbox(_)
+            | ui::ServerAction::Welfare(_) | ui::ServerAction::Mailbox(_) | ui::ServerAction::Feedback(_)
             | ui::ServerAction::BuyItem { .. }
             | ui::ServerAction::SellItem { .. }
             | ui::ServerAction::InventoryItem { .. }
@@ -756,11 +713,10 @@ fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut Act
                 Ok(command) => actions.push_typed(command),
                 Err(error) => eprintln!("rejected typed UI action: {error:?}"),
             },
-            action @ (ui::ServerAction::Quit | ui::ServerAction::ReturnToLogin | ui::ServerAction::TrustManage) => {
+            action @ (ui::ServerAction::Quit | ui::ServerAction::ReturnToLogin) => {
                 let kind = match action {
                     ui::ServerAction::Quit => xlqy_app::LogoutKind::Quit,
-                    ui::ServerAction::ReturnToLogin => xlqy_app::LogoutKind::ReturnToLogin,
-                    _ => xlqy_app::LogoutKind::OfflineTrust,
+                    _ => xlqy_app::LogoutKind::ReturnToLogin,
                 };
                 match xlqy_app::ClientCommand::try_from(action) {
                     Ok(command) => {
@@ -778,9 +734,9 @@ fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut Act
             ui::ServerAction::NavigateNpc { name, x, y } => {
                 actions.push_npc_navigation(name, x, y);
             }
-            ui::ServerAction::SetLocale(locale) => {
-                net::send_set_locale(runtime::locale_pref::choose(locale))
-            }
+            ui::ServerAction::GoTo(link) => actions.0.push(QueuedAction::GoTo(link)),
+            ui::ServerAction::SetLocale(locale) => runtime::locale_pref::choose(locale),
+            ui::ServerAction::OpenGuide(topic) => runtime::guide_page::open(topic),
             ui::ServerAction::ToggleMount => {
                 let mounted = FBS_WORLD
                     .lock()
@@ -792,6 +748,9 @@ fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut Act
             ui::ServerAction::AppearanceAction(action) => {
                 actions.push_appearance_action(action);
             }
+            ui::ServerAction::V3(action) => {
+                actions.push_typed(xlqy_app::ClientCommand::V3(action));
+            }
         }
     }
 }
@@ -801,122 +760,22 @@ fn edit_config(edit: impl FnOnce(&mut xlqy_wire::AssistantConfigEditor)) {
     edit(&mut ASSISTANT_SERVER_VIEW.lock().unwrap().config_editor);
 }
 
-/// The UiModel state as JSON (moved out of core; for the `xlqy_ui_state()` hook).
-fn model_state_json(m: &ui::UiModel) -> String {
-    let mounted = FBS_WORLD
-        .lock()
-        .ok()
-        .and_then(|world| world.as_ref().map(|world| world.char.mount))
-        .unwrap_or(false);
-    let open: Vec<&str> = m
-        .z_order
-        .iter()
-        .filter(|id| m.is_open(**id))
-        .map(|id| id.name())
-        .collect();
-    let z: Vec<&str> = m.z_order.iter().map(|id| id.name()).collect();
-    let carried = m
-        .carried
-        .as_ref()
-        .map(|c| json!({ "source": c.source.name(), "name": c.item.name, "qty": c.item.qty }));
-    let modal = m.modal.as_ref().map(|md| match md {
-        ui::Modal::Dialogue => "Dialogue".to_string(),
-        ui::Modal::Confirm { msg, .. } => format!("Confirm:{msg}"), ui::Modal::Notice { msg, .. } => format!("Notice:{msg}"),
-        ui::Modal::Input { prompt, .. } => format!("Input:{prompt}"),
-        ui::Modal::TradeGoldInput { prompt, .. } => format!("TradeGoldInput:{prompt}"),
-        ui::Modal::CraftQuantityInput { prompt, .. } => {
-            format!("CraftQuantityInput:{prompt}")
-        }
-        ui::Modal::StoreGoldInput { prompt, .. } => format!("StoreGoldInput:{prompt}"),
-        ui::Modal::ShopQuantityInput { prompt, .. } => {
-            format!("ShopQuantityInput:{prompt}")
-        }
-        ui::Modal::VendingAdvertisementInput { prompt, .. } => {
-            format!("VendingAdvertisementInput:{prompt}")
-        }
-        ui::Modal::VendingPriceInput { prompt, .. } => {
-            format!("VendingPriceInput:{prompt}")
-        }
-        ui::Modal::VendingQuantityInput { prompt, .. } => {
-            format!("VendingQuantityInput:{prompt}")
-        }
-    });
-    let windows = ui::WindowId::ALL.map(|id| {
-        let state = m.win(id);
-        json!({
-            "id": id.name(),
-            "open": state.is_some_and(|state| state.open),
-            "tab": state.map_or(0, |state| state.tab),
-            "selected": state.map_or(0, |state| state.selected),
-            "scroll": state.map_or(0.0, |state| state.scroll),
-        })
-    });
-    json!({ "open": open, "z_order": z, "windows": windows,
-        "mounted": mounted,
-        "carried": carried, "picked_skill": m.picked_skill,
-        "current_quick_skill": m.current_quick_skill, "modal": modal,
-        "modal_draft": m.modal_draft,
-        "chat_channel": m.chat_channel.name(),
-        "chat_channel_enabled": m.chat_channel_enabled,
-        "chat_channel_menu_open": m.chat_channel_menu_open,
-        "chat_focus": format!("{:?}", m.chat_focus),
-        "chat_notice": m.chat_notice,
-        "chat_target": m.chat_target,
-        "chat_player_menu": m.chat_player_menu,
-        "chat_player_menu_anchor": m.chat_player_menu_anchor, "player_menu": m.player_menu.as_ref().map(|menu| json!({"name": menu.name, "anchor": menu.anchor, "source": format!("{:?}", menu.source)})),
-        "chat_scroll": m.chat_scroll,
-        "system_log_scroll": m.system_log_scroll,
-        "chat_target_history": m.chat_target_history,
-        "chat_draft_history": m.chat_draft_history,
-        "chat_history_menu": m.chat_history_menu.map(|kind| format!("{kind:?}")),
-        "chat_draft": m.chat_draft,
-        "chat_colors": m.chat_colors,
-        "chat_color_menu_open": m.chat_color_menu_open,
-        "chat_clear_confirmation": m.chat_clear_confirmation,
-        "hud_popup": m.hud_popup.map(|popup| format!("{popup:?}")),
-        "help_index": m.help_index,
-        "pk_mode": m.pk.mode,
-        "logout_countdown": m.pk.logout_countdown.map(|countdown| countdown.shown_seconds()),
-        "minimap_state": m.minimap_state,
-        "pending_alloc": m.pending_alloc,
-        "system": {
-            "screen_mode": format!("{:?}", m.screen_mode),
-            "options": ui::SystemOption::ALL.map(|option| json!({
-                "id": format!("{:?}", option),
-                "label": option.label(),
-                "checked": m.system_options[option.index()],
-            })),
-        },
-        "ranking": {
-            "category": m.ranking.selected as u8,
-            "loading": m.ranking.view().loading,
-            "selected_row": m.ranking.selected_row,
-            "category_scroll": m.ranking.category_scroll,
-            "row_scroll": m.ranking.row_scroll,
-            "columns": m.ranking.view().columns,
-            "rows": m.ranking.view().rows.iter().map(|row| &row.cells).collect::<Vec<_>>(),
-        },
-        "assistant": {
-            "window_position": m.assistant.window.position,
-            "pending_apply": m.assistant.window.pending_apply,
-            "running": m.assistant.runtime.running,
-            "selected_tab": m.assistant.runtime.selected_tab.title(),
-            "ticks": m.assistant.runtime.ticks,
-            "target_id": m.assistant.runtime.target_id,
-            "target_name": m.assistant.runtime.target_name,
-            "kills": m.assistant.runtime.kills,
-            "activity": format!("{:?}", m.assistant.runtime.activity),
-            "auto_attack": m.assistant.config.auto_attack,
-            "auto_pickup": m.assistant.config.auto_pickup,
-            "auto_eat": m.assistant.config.auto_eat,
-            "auto_sit": m.assistant.config.auto_sit,
-            "auto_gather": m.assistant.config.auto_gather,
-            "auto_dig": m.assistant.config.auto_dig,
-            "auto_peel": m.assistant.config.auto_peel,
-            "auto_escape": m.assistant.config.auto_escape,
-            "show_life": m.assistant.config.show_life,
-        } })
-    .to_string()
+/// The switch of 仙侣助手, as the player presses it.
+fn switch_assistant(
+    In(press): In<bool>,
+    mut model: ResMut<ui::UiRes>,
+    mut actions: ResMut<Actions>,
+) {
+    if press {
+        apply_ui_event(&mut model.0, ui::UiEvent::Autoplay, &mut actions);
+    }
+}
+
+/// A system line of the client itself.
+fn say(text: Option<String>) {
+    if let (Some(text), Some(world)) = (text, FBS_WORLD.lock().unwrap().as_mut()) {
+        xlqy_core::action_feedback::push_system_line(world, text);
+    }
 }
 
 /// send queued actions (and the due latency ping) over the WebSocket
@@ -927,7 +786,10 @@ fn ws_send(
     windows: Query<&Window, With<bevy::window::PrimaryWindow>>,
     timeline: Res<RenderTimeline>,
     preparation: Res<CastPreparation>,
+    mut model: ResMut<ui::UiRes>,
     actor_frames: Res<object_selection::ActorFrames>,
+    mut auto_walk: ResMut<auto_walk::AutoWalk>,
+    grid: Res<MapGrid>,
 ) {
     struct BrowserTransport;
     impl action_dispatch::UiActionTransport for BrowserTransport {
@@ -936,6 +798,10 @@ fn ws_send(
         fn send_flatbuffer(&mut self, payload: &[u8]) -> Result<(), Self::Error> {
             net::send_bytes(payload);
             Ok(())
+        }
+
+        fn sent(&mut self, command: &xlqy_app::ClientCommand) {
+            runtime::latency::answers::sent(command, net::try_send_bytes);
         }
     }
 
@@ -948,11 +814,17 @@ fn ws_send(
     let world = FBS_WORLD.lock().unwrap().clone().unwrap_or_default();
     // Source KmGame::UseQuickSkill aims hotkey and skill-bar casts with the
     // object under the mouse, else the mouse world point.
-    let cursor = game_render::input::skill_cursor(windows.single().ok(), (walker.display_camera(), walker.view), (&world, &actor_frames));
+    let mut cursor = game_render::input::skill_cursor(
+        windows.single().ok(),
+        (walker.display_camera(), walker.view),
+        (&world, &actor_frames),
+    );
+    cursor.locked_target_id = model.0.locked_target_id.clone();
     for action in actions.0.drain(..) {
         if control_state::refuses_action(&walker.control, &action) {
             continue;
         }
+        auto_walk.yield_to(&action);
         match action {
             QueuedAction::Routed(a, _arg, idx) if a == "follownearby" => {
                 if let Some(target) = world
@@ -971,6 +843,26 @@ fn ws_send(
                 if !game_render::local_swing::admit_routed(&mut walker, &world, &preparation, routed, &cursor) {
                     continue;
                 }
+                // Source GameMain.cpp:2302: hotkey/bar quick-skill cast while hovering
+                // an eligible actor also updates the locked skill target (`m_Spc.m_Npc`).
+                if matches!(a.as_str(), "quickskill" | "cast") {
+                    if let Some(hovered_id) = cursor.hovered_id.as_deref() {
+                        let skill_id = if a == "cast" {
+                            arg.as_str()
+                        } else {
+                            world
+                                .quick_skill_ids
+                                .get(usize::try_from(idx).unwrap_or(usize::MAX))
+                                .map(String::as_str)
+                                .unwrap_or("")
+                        };
+                        if let Some(entity) = world.entities.iter().find(|e| e.id == hovered_id) {
+                            if xlqy_core::is_skill_lockable_actor(&world, skill_id, entity) {
+                                model.0.locked_target_id = Some(entity.id.clone());
+                            }
+                        }
+                    }
+                }
                 if let Err(error) = action_dispatch::dispatch_ui_action_at(
                     &mut transport,
                     &world,
@@ -985,17 +877,26 @@ fn ws_send(
                 }
             }
             QueuedAction::Typed(command) => {
+                if !game_render::local_swing::admit_typed(
+                    &mut walker,
+                    &world,
+                    &preparation,
+                    &command,
+                ) {
+                    continue;
+                }
                 if let xlqy_app::ClientCommand::RequestRanking(category) = command {
                     ranking_inbox::send(category, net::try_send_bytes);
                 } else {
                     net::send_bytes(&xlqy_wire::encode_client_command(&command));
+                    runtime::latency::answers::sent(&command, net::try_send_bytes);
                 }
             }
             QueuedAction::NavigateTaskNpc(query_index) => {
                 let destination =
                     screen_ui::tasks::navigation::current_map_destination(&world, query_index);
                 let Ok((x, y)) = destination else {
-                    eprintln!("task navigation rejected: {:?}", destination.unwrap_err());
+                    say(auto_walk.go_to_row(&world, query_index, walker.pos));
                     continue;
                 };
                 walker.pending = None;
@@ -1012,6 +913,11 @@ fn ws_send(
                 walker.pending_target = None;
                 request_walk_path(&mut walker, Vec2::new(x as f32, y as f32));
                 minimap_search.begin(Vec2::new(x as f32, y as f32), &walker.last_map);
+            }
+            QueuedAction::GoTo(link) => {
+                walker.pending = None;
+                walker.pending_target = None;
+                say(auto_walk.go_to_or_out(&link, &world, walker.pos, &grid));
             }
             QueuedAction::AppearanceAction(appearance_action) => {
                 let (x, y, direction) = movement_sync::stand_in_place(&mut walker);
@@ -1424,27 +1330,15 @@ fn console_drain(
             }
             ["log"] => {}
             ["assistant"] => {
-                ui::reduce(
+                apply_ui_event(
                     &mut ui_model.0,
                     ui::UiEvent::ToggleWindow(ui::WindowId::Assistant),
+                    &mut actions,
                 );
             }
             ["autoplay"] => {
-                let view = ASSISTANT_SERVER_VIEW.lock().unwrap().clone();
-                let request_id = ASSISTANT_CLIENT_REQUEST_ID.fetch_add(1, Ordering::Relaxed);
-                if view.can_stop() {
-                    net::send_bytes(&xlqy_wire::encode_assistant_stop(
-                        request_id,
-                        view.run_id,
-                        view.runtime_revision,
-                    ));
-                } else if view.can_start() {
-                    net::send_bytes(&xlqy_wire::encode_assistant_start(
-                        request_id,
-                        view.runtime_revision,
-                        view.config_revision,
-                    ));
-                }
+                let running = ASSISTANT_SERVER_VIEW.lock().unwrap().shown_running();
+                runtime::inbox::press_assistant(!running);
             }
             ["assistantconfigcombat"] if overlay_debug.enabled => {
                 let view = ASSISTANT_SERVER_VIEW.lock().unwrap().clone();

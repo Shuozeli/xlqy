@@ -1,10 +1,11 @@
+use crate::screen_ui::guide_link;
 use bevy_egui::egui;
 use xlqy_testkit::{UiImageMode, UiNodeKind, UiPaintTrace};
 
 use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, source_label, source_text};
 use crate::ui::{SkillPanelView, UiEvent, WindowId};
 
-pub(super) const WINDOW: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 376.0);
+pub(in crate::screen_ui) const WINDOW: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 376.0);
 /// KmUiLabel/KmUiButton keep KmUiNode's default `m_Color = 0xffff`
 /// (blade2/src/KmUiNode.cpp:23); Skill.cpp never recolours them.
 const TEXT: egui::Color32 = source_label::rgb565(0xffff);
@@ -37,6 +38,14 @@ pub fn draw(
         .interactive_rects
         .push(frame.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3));
     let page = data.page.clamp(0, 3) as usize;
+    // Opaque dark-slate backing prevents right-side HUD capsules, minimap, and
+    // daily tracker from bleeding through the semi-transparent legacy skill frame.
+    let bg_rect = frame.rect(WINDOW.0, WINDOW.1, WINDOW.2, WINDOW.3);
+    ui.painter().rect_filled(
+        bg_rect,
+        4.0,
+        egui::Color32::from_rgba_unmultiplied(10, 16, 24, 246),
+    );
     if let Some(uri) = assets.skills["frames"]
         .as_array()
         .and_then(|values| values.get(page))
@@ -61,6 +70,7 @@ pub fn draw(
         (779.0, 28.0, 15.0, 15.0),
         UiEvent::CloseWindow(window),
     );
+    guide_link::beside_close(ui, frame, &id, xlqy_core::guide_links::GuideTopic::Skills, (779.0, 28.0, 15.0, 15.0));
     // m_FightSkill / m_LiveSkill: 44x12 atCenter labels at window (94, 41)
     // and (236, 41) showing GpSpc->m_FightPoint / m_LivePoint
     // (Skill.cpp:58-64, 220-226; KmUiLabel.cpp:44-46).

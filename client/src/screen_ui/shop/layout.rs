@@ -2,10 +2,8 @@ pub const WINDOW: (f32, f32, f32, f32) = (0.0, 18.0, 320.0, 400.0);
 pub const PANEL: (f32, f32, f32, f32) = (0.0, 18.0, 309.0, 376.0);
 pub const CLOSE: (f32, f32, f32, f32) = (289.0, 28.0, 15.0, 15.0);
 pub const MODE: (f32, f32, f32, f32) = (9.0, 41.0, 74.0, 20.0);
-pub const IDENTIFY: (f32, f32, f32, f32) = (9.0, 361.0, 74.0, 20.0);
 pub const REPAIR: (f32, f32, f32, f32) = (81.0, 361.0, 74.0, 20.0);
-pub const IDENTIFY_ALL: (f32, f32, f32, f32) = (153.0, 361.0, 74.0, 20.0);
-pub const REPAIR_ALL: (f32, f32, f32, f32) = (225.0, 361.0, 74.0, 20.0);
+pub const REPAIR_ALL: (f32, f32, f32, f32) = (153.0, 361.0, 74.0, 20.0);
 
 // KmItemShop::Init (ItemShop.cpp:68-82): the 藏珍阁 keeps the 物品买卖 panel
 // and close button but has no service buttons; its bottom row is the 元宝

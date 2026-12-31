@@ -158,7 +158,7 @@ impl PlayerLogEntry {
             }
             PlayerLogKind::AfkQuestStopped => crate::tr!("任务挂机停止：{}", self.counterpart),
             PlayerLogKind::OfflineSettled => crate::tr!(
-                "离线挂机结算{}分钟：元神+{}，仙币+{}",
+                "离线挂机结算{}分钟：元神+{}，钱+{}",
                 self.quantity, self.amount, self.gold_delta
             ),
             PlayerLogKind::Unknown => String::new(),

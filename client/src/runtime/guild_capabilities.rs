@@ -2,7 +2,7 @@
 
 use std::sync::atomic::Ordering;
 
-use super::inbox::{FBS_WORLD, FBS_WORLD_REVISION};
+use crate::runtime::inbox::{FBS_WORLD, FBS_WORLD_REVISION};
 
 /// Expire the world's guild capabilities at `server_now_ms` (none while
 /// the server clock is not anchored yet).

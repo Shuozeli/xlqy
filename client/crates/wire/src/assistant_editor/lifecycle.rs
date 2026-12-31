@@ -21,12 +21,54 @@ impl AssistantConfigEditor {
                 })
     }
 
+    /// Begin an authoritative pull from the server (sent when opening or
+    /// reloading the Assistant window). Discards any unapplied local draft so
+    /// the server always remains the single source of truth.
+    pub fn begin_sync(&mut self) {
+        self.draft = self.saved.clone();
+        self.base_revision = self.server_revision;
+        self.dirty = false;
+        self.saving = false;
+        self.syncing = true;
+        self.conflict = false;
+        self.pending_request_id = None;
+        self.filter_popup = None;
+        self.skill_picker = None;
+        self.feedback = xlqy_core::tr!("正在同步服务端配置…").to_string();
+    }
+
+    /// Clear `syncing` if a pull cannot be sent (e.g. disconnected).
+    pub fn cancel_sync(&mut self, feedback: &str) {
+        self.syncing = false;
+        self.feedback = feedback.to_string();
+    }
+
     pub fn apply_server(
         &mut self,
         config_version: u32,
         revision: u64,
         config: AssistantConfigState,
     ) {
+        // Explicit server pull (window open / reload): unconditionally adopt
+        // the server's authoritative configuration and clear any stale state.
+        if self.syncing {
+            self.initialized = true;
+            self.config_version = config_version;
+            self.server_revision = revision;
+            self.base_revision = revision;
+            self.saved = config.clone();
+            self.draft = config;
+            self.dirty = false;
+            self.saving = false;
+            self.syncing = false;
+            self.conflict = false;
+            self.pending_request_id = None;
+            self.filter_popup = None;
+            self.skill_picker = None;
+            self.session_life_display = Some(self.saved.show_life);
+            self.feedback.clear();
+            return;
+        }
         // Applying unchanged settings still sends a real save. An old snapshot
         // of the same value is not that save's acknowledgement.
         if self.saving && revision <= self.base_revision {
@@ -63,8 +105,11 @@ impl AssistantConfigEditor {
     }
 
     pub fn begin_save(&mut self, request_id: u64) -> Result<(), &'static str> {
+        if self.syncing {
+            return Err(xlqy_core::tr!("正在同步服务端配置…"));
+        }
         if self.saving {
-            return Err("正在等待服务端确认");
+            return Err(xlqy_core::tr!("正在等待服务端确认"));
         }
         if let Some(error) = self.validation_error() {
             return Err(error);
@@ -108,6 +153,7 @@ impl AssistantConfigEditor {
         self.base_revision = self.server_revision;
         self.dirty = false;
         self.saving = false;
+        self.syncing = false;
         self.conflict = false;
         self.pending_request_id = None;
         self.filter_popup = None;
@@ -115,11 +161,11 @@ impl AssistantConfigEditor {
         self.feedback = xlqy_core::tr!("已重新载入服务端配置").to_string();
     }
 
-    /// Every editable page shares one lock. While a save waits for the
-    /// server's acknowledgement, the draft is the request in flight; editing it
-    /// would make the matching broadcast look like a foreign update.
+    /// Every editable page shares one lock. While a save or open-pull sync
+    /// waits for the server's authoritative reply, editing is paused so the
+    /// user never mutates stale local state.
     pub fn editable(&self) -> bool {
-        self.initialized && !self.conflict && !self.saving
+        self.initialized && !self.conflict && !self.saving && !self.syncing
     }
 
     /// Original Init runs GetFromIniFile then ApplyToIniFile, so the stored

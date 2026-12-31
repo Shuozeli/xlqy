@@ -1,6 +1,5 @@
 //! Reward tables (design §3.3, raised 2026-11-22 when 藏珍阁 stopped selling
-//! treasure keys; docs/rewards-core.md). 洗练石 comes from the 60/100 chests
-//! and every 签到 milestone, 随机属性宝石 from 签到 and the 40/80/100 chests,
+//! treasure keys; docs/rewards-core.md). 随机属性宝石 from 签到 and the 40/80/100 chests,
 //! and treasure keys from the 20/60 chests (today's 五行 key), the 80/100
 //! chests and every milestone (遗落宝箱钥匙).
 //!
@@ -109,7 +108,7 @@ impl Reward {
             })
             .collect();
         if self.gold > 0 {
-            parts.push(xlqy3_shared::tr!("仙币×{}", self.gold));
+            parts.push(xlqy3_shared::tr!("钱×{}", self.gold));
         }
         if self.numen > 0 {
             parts.push(xlqy3_shared::tr!("元神×{}", self.numen));
@@ -159,7 +158,7 @@ pub(crate) static CHESTS: [Chest; 5] = [
             0,
             &[
                 (xlqy3_shared::tr!("强化幸运符"), 1),
-                (xlqy3_shared::tr!("洗练石"), 2),
+                (xlqy3_shared::tr!("兽魂石"), 2),
                 (TODAY_WUXING_KEY, 1),
             ],
         ),
@@ -168,9 +167,9 @@ pub(crate) static CHESTS: [Chest; 5] = [
     Chest {
         points: 80,
         reward: Reward::new(
+            100_000,
             0,
             0,
-            20,
             &[(xlqy3_shared::tr!("强化宝石"), 3), (RANDOM_INLAY_GEM, 1), (LOST_KEY, 1)],
         ),
         bonus: None,
@@ -178,17 +177,17 @@ pub(crate) static CHESTS: [Chest; 5] = [
     Chest {
         points: 100,
         reward: Reward::new(
-            0,
+            150_000,
             0,
             0,
             &[
-                (xlqy3_shared::tr!("神器碎片"), 1),
-                (xlqy3_shared::tr!("洗练石"), 3),
+                (xlqy3_shared::tr!("天兽令"), 1),
+                (xlqy3_shared::tr!("强化保护"), 1),
                 (RANDOM_INLAY_GEM, 2),
                 (LOST_KEY, 1),
             ],
         ),
-        bonus: Some((xlqy3_shared::tr!("70级神器碎片"), 10)),
+        bonus: Some((xlqy3_shared::tr!("强化宝石"), 3)),
     },
 ];
 
@@ -207,12 +206,12 @@ pub(crate) static SIGN_MILESTONES: [SignMilestone; 4] = [
     SignMilestone {
         days: 7,
         reward: Reward::new(
+            250_000,
             0,
             0,
-            50,
             &[
                 (xlqy3_shared::tr!("强化宝石"), 3),
-                (xlqy3_shared::tr!("洗练石"), 2),
+                (xlqy3_shared::tr!("兽魂石"), 2),
                 (RANDOM_INLAY_GEM, 2),
                 (LOST_KEY, 1),
             ],
@@ -221,12 +220,12 @@ pub(crate) static SIGN_MILESTONES: [SignMilestone; 4] = [
     SignMilestone {
         days: 14,
         reward: Reward::new(
+            400_000,
             0,
             0,
-            80,
             &[
                 (xlqy3_shared::tr!("强化幸运符"), 2),
-                (xlqy3_shared::tr!("洗练石"), 3),
+                (xlqy3_shared::tr!("坐骑灵羽"), 4),
                 (RANDOM_INLAY_GEM, 3),
                 (LOST_KEY, 2),
             ],
@@ -235,12 +234,12 @@ pub(crate) static SIGN_MILESTONES: [SignMilestone; 4] = [
     SignMilestone {
         days: 21,
         reward: Reward::new(
+            600_000,
             0,
             0,
-            120,
             &[
                 (xlqy3_shared::tr!("强化宝石"), 5),
-                (xlqy3_shared::tr!("洗练石"), 3),
+                (xlqy3_shared::tr!("强化保护"), 2),
                 (RANDOM_INLAY_GEM, 3),
                 (LOST_KEY, 2),
             ],
@@ -249,12 +248,12 @@ pub(crate) static SIGN_MILESTONES: [SignMilestone; 4] = [
     SignMilestone {
         days: 28,
         reward: Reward::new(
+            1_000_000,
             0,
             0,
-            200,
             &[
-                (xlqy3_shared::tr!("神器碎片"), 2),
-                (xlqy3_shared::tr!("洗练石"), 5),
+                (xlqy3_shared::tr!("天兽令"), 3),
+                (xlqy3_shared::tr!("强化保护"), 3),
                 (RANDOM_INLAY_GEM, 5),
                 (LOST_KEY, 3),
             ],

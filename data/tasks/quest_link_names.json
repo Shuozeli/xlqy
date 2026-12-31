@@ -1,0 +1,24 @@
+{
+ "schema_version": 1,
+ "note": "Spellings of the quest texts for the links in them (client/crates/core/src/wayfinding/links.rs). names: what a text calls a person, monster or map, and the name in the game. not_a_place: words that only contain a name. quest_maps: which of several namesakes a quest means, where their talk scripts do not tell. ferries: people whose script carries the character to another map and does more than that, so that data/maps/interactions/catalogue.json tells no destination.",
+ "names": [
+  {"text": "武夷山密道", "name": "武夷山秘道"},
+  {"text": "伏魔队员", "name": "伏魔队员甲"},
+  {"text": "卫兵", "name": "卫兵甲"},
+  {"text": "守卫虾兵", "name": "守卫虾兵甲"},
+  {"text": "杂货铺", "name": "杂货铺掌柜"},
+  {"text": "粮店", "name": "粮店老板"},
+  {"text": "罗刹", "name": "守阵一族--罗刹"},
+  {"text": "食尸夜叉", "name": "夜叉"},
+  {"text": "仙霞岭密道", "name": "仙霞岭秘道"},
+  {"text": "巫山密道", "name": "巫山秘道"}
+ ],
+ "not_a_place": [],
+ "ferries": [
+  {"map": "杭州城", "person": "墨翟", "to": "江陵府", "script": "\\task\\杭州城\\江陵传送.txt"},
+  {"map": "江陵府", "person": "墨翟", "to": "杭州城", "script": "\\Trap\\华中\\江陵府\\船夫\\江_杭.txt"}
+ ],
+ "quest_maps": [
+  {"quest": "序言", "name": "韩闯", "map": "杭州城"}
+ ]
+}

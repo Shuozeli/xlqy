@@ -1,0 +1,7 @@
+{
+  "format": "xlqy-feedback",
+  "version": 1,
+  "max_chars": 500,
+  "gap_seconds": 30,
+  "per_day": 10
+}

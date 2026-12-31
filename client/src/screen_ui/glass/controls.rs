@@ -214,7 +214,11 @@ pub(crate) fn capsule_button(
         (Capsule::Neutral, true, false) => (theme::PILL_NEUTRAL, theme::LABEL),
         (Capsule::Neutral, true, true) => (theme::HUD_GLASS_ACTIVE, theme::LABEL),
     };
-    paint_capsule(ui.painter(), rect, src.3 * 0.5 * s, fill);
+    if style == Capsule::Primary && enabled {
+        fx::paint_gold_cta(ui.painter(), rect, src.3 * 0.5 * s, hovered);
+    } else {
+        paint_capsule(ui.painter(), rect, src.3 * 0.5 * s, fill);
+    }
     ui.painter().text(rect.center(), Align2::CENTER_CENTER, text, font(frame, 10.0), ink);
     if enabled && response.clicked() {
         frame.events.push(event);
@@ -231,7 +235,11 @@ pub(crate) fn capsule_button(
 
 /// The glass capsule every pill and capsule button is painted on.
 pub(crate) fn paint_capsule(painter: &egui::Painter, rect: egui::Rect, radius: f32, fill: Color32) {
-    fx::paint_glass_surface(painter, rect, radius, fill, theme::GLASS_EDGE, theme::GLASS_SPECULAR, 0.8);
+    if fill == theme::CTA_BG {
+        fx::paint_gold_cta(painter, rect, radius, false);
+    } else {
+        fx::paint_glass_surface(painter, rect, radius, fill, theme::CARD_EDGE, theme::CARD_SPECULAR, 0.85);
+    }
 }
 
 /// The circular × that dismisses a sheet (the 活动中心 header control).
@@ -241,12 +249,17 @@ pub(crate) fn close_button(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, place
     let rect = frame.rect(src.0, src.1, src.2, src.3);
     let response = frame.interact(ui, id, rect);
     let fill = if response.hovered() {
-        theme::rgba(255, 255, 255, 52)
+        theme::rgba(214, 176, 98, 66)
     } else {
-        theme::rgba(255, 255, 255, 26)
+        theme::rgba(22, 42, 48, 224)
     };
     ui.painter().circle_filled(rect.center(), rect.height() * 0.5, fill);
-    theme::paint_close_x(ui.painter(), rect.center(), 3.6 * s, theme::LABEL);
+    ui.painter().circle_stroke(
+        rect.center(),
+        rect.height() * 0.5,
+        egui::Stroke::new(0.85, theme::rgba(214, 176, 98, 108)),
+    );
+    theme::paint_close_x(ui.painter(), rect.center(), 3.6 * s, theme::GOLD_TITLE);
     if response.clicked() {
         frame.events.push(event);
     }

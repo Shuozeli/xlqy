@@ -315,7 +315,7 @@ async fn distant_team_introduction_is_queued_before_the_first_assistant_route() 
     // AcceptJoinTeam's `%s加入了队伍` team line precedes SendSpcToTeam.
     assert!(matches!(
         teammate_events.try_recv(),
-        Ok(S2cMsg::Chat { text, .. }) if text.ends_with("加入了队伍")
+        Ok(S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }) if text.ends_with("加入了队伍")
     ));
     assert!(
         matches!(teammate_events.try_recv(), Ok(S2cMsg::NpcSpawned { npc })
@@ -579,10 +579,10 @@ async fn sampled_random_destination_reaffirms_after_a_manual_ground_run() {
 }
 
 #[test]
-fn on_run_replans_the_deferred_roam_at_a_waypoint_with_live_occupancy() {
+fn on_run_replans_the_deferred_roam_at_a_waypoint_through_a_standing_npc() {
     // Arrange: the remembered destination changed while Run was active, and
-    // a visible NPC stood on the route before OnRun reached its next point.
-    let (world, mut player, visibility, _) = fixture();
+    // an NPC stood on the route before OnRun reached its next point.
+    let (world, mut player, _, _) = fixture();
     let mut world = world.try_lease().unwrap();
     let mut route = world.assistant_navigations.remove(&player.name).unwrap();
     route.pending_destination = Some((416, 16));
@@ -590,21 +590,21 @@ fn on_run_replans_the_deferred_roam_at_a_waypoint_with_live_occupancy() {
     world.maps.get_mut("漫游走廊").unwrap().npcs[0].state = EntityState::Stand;
 
     // Act
-    let outcome =
-        assistant::advance_navigation_visible(&mut route, &mut player, &world, &visibility, 1_040);
+    let outcome = assistant::advance_navigation(&mut route, &mut player, &world, 1_040);
 
     // Assert
     assert_eq!(outcome, NavigationAdvance::Progress);
     assert_eq!(route.route_destination, (416, 16));
-    assert_eq!(route.fixed_destination, Some((160, 16)));
-    assert_eq!(route.waypoints, vec![(160, 16)]);
+    assert_eq!(route.fixed_destination, Some((416, 16)));
+    let straight = [(160, 16), (224, 16), (288, 16), (352, 16), (416, 16)];
+    assert_eq!(route.waypoints, straight);
     let [stop, plan] =
         assistant::motion_replanned(&mut route, &player, 56).expect("waypoint replan projection");
     assert!(matches!(stop, S2cMsg::ActorMotionStopped { .. }));
     assert!(matches!(plan, S2cMsg::ActorMotionPlan { plan }
         if plan.movement_id == 56
             && plan.requested_destination.map(|point| (point.x, point.y)) == Some((416, 16))
-            && plan.waypoints.last().map(|point| (point.x, point.y)) == Some((160, 16))));
+            && plan.waypoints.last().map(|point| (point.x, point.y)) == Some((416, 16))));
 }
 
 #[tokio::test]
@@ -667,7 +667,7 @@ async fn fresh_roam_id_adopts_a_running_chase_without_new_pathfinding() {
 fn final_waypoint_stands_before_consuming_deferred_destination() {
     // Arrange: source OnRun ends the current path at its final waypoint
     // before the deferred m_Dest can trigger a fresh FindPath.
-    let (world, mut player, visibility, _) = fixture();
+    let (world, mut player, _, _) = fixture();
     let mut world = world.try_lease().unwrap();
     let mut route = world.assistant_navigations.remove(&player.name).unwrap();
     let old_end = route.fixed_destination.unwrap();
@@ -676,8 +676,7 @@ fn final_waypoint_stands_before_consuming_deferred_destination() {
     route.pending_destination = Some((416, 16));
 
     // Act
-    let outcome =
-        assistant::advance_navigation_visible(&mut route, &mut player, &world, &visibility, 1_040);
+    let outcome = assistant::advance_navigation(&mut route, &mut player, &world, 1_040);
 
     // Assert
     assert_eq!(outcome, NavigationAdvance::RouteFinished);
@@ -690,7 +689,7 @@ fn final_waypoint_stands_before_consuming_deferred_destination() {
 fn deferred_replan_refreshes_arrival_target_within_a_multi_frame_batch() {
     // Arrange: the old endpoint lies on the new route. A cached old target
     // would falsely report Reached before the new destination is approached.
-    let (world, mut player, visibility, _) = fixture();
+    let (world, mut player, _, _) = fixture();
     let mut world = world.try_lease().unwrap();
     let mut route = world.assistant_navigations.remove(&player.name).unwrap();
     route.waypoints.truncate(2);
@@ -700,8 +699,7 @@ fn deferred_replan_refreshes_arrival_target_within_a_multi_frame_batch() {
     (player.x, player.y) = (96, 16);
 
     // Act
-    let outcome =
-        assistant::advance_navigation_visible(&mut route, &mut player, &world, &visibility, 1_800);
+    let outcome = assistant::advance_navigation(&mut route, &mut player, &world, 1_800);
 
     // Assert
     assert_eq!(outcome, NavigationAdvance::Progress);

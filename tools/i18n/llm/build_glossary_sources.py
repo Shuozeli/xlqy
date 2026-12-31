@@ -210,8 +210,6 @@ def tasks(c: Collector):
         c.add(o.get("name"), "npc", "quest giver NPC", "tasks/task_presentation.json")
         for r in o.get("rows", []):
             ids.append(r.get("task_id", ""))
-    for q in json.loads((DATA / "quests" / "catalogue.json").read_text())["quests"]:
-        ids.append(q["id"])
     for tid in ids:
         tid = (tid or "").strip()
         m = SERIES.match(tid)

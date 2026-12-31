@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import argparse
 import json
+import re
 import subprocess
 from pathlib import Path
 from urllib.parse import urlencode
@@ -33,6 +34,9 @@ REWARDS = {
         "member": {"exp": 100_020, "numen": 0},
     },
 }
+# What the automatic recycling pays at most for the piece of one kill
+# (data/v3/equipment_rules.json, up to 宝器).
+RECYCLED_NUMEN = 10
 SOURCE_BASIC_ATTACK_APPROACH_X = 64
 SOURCE_BASIC_ATTACK_APPROACH_Y = 32
 # Since 8233fb767 a click whose route FindPath refuses (EndObst && Length == 1,
@@ -372,6 +376,17 @@ def approach_and_start_source_attack(
     raise AssertionError(f"production click-to-attack could not approach {name}")
 
 
+def numen_paid(least: int) -> str:
+    """The reward, and what recycling pays for a piece dropped by chance."""
+    return f"&&c.numen>={least}&&c.numen<={least + RECYCLED_NUMEN}"
+
+
+def recycled_numen(chat: list[str], name: str) -> int:
+    """What the game said it paid for the piece that this monster dropped."""
+    told = re.compile(rf"【自动回收】击杀「{name}」.*?获得 .*?(\d+) 元神")
+    return sum(int(paid[1]) for text in chat if (paid := told.search(text)))
+
+
 def defeat(
     leader: GameBrowser,
     member: GameBrowser,
@@ -414,8 +429,7 @@ def defeat(
         + R
         + ".character_state;return c.exp==="
         + str(before["leader"]["exp"] + expected["leader"]["exp"])
-        + "&&c.numen==="
-        + str(before["leader"]["numen"] + expected["leader"]["numen"])
+        + numen_paid(before["leader"]["numen"] + expected["leader"]["numen"])
         + ";})()"
     )
     foreground(member)
@@ -430,7 +444,10 @@ def defeat(
     )
     after = {"leader": currencies(leader), "member": currencies(member)}
     chat = [row["text"] for row in rendered(leader)["chat"]]
+    recycled = recycled_numen(chat, name)
+    after["leader"]["numen"] -= recycled
     return {
+        "recycled_numen": recycled,
         "enemy": {"id": enemy["id"], "name": name, "rendered_as": enemy["rendered_as"]},
         "approach_elapsed_ms": approach_elapsed_ms,
         "accepted_attacks": accepted_attacks,

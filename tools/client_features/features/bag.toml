@@ -66,6 +66,18 @@ status = "same"
 tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 
 [[feature]]
+id = "bag.box_scroll"
+name = "对技能格里的物品使用卷轴（坐骑炼神符、驯兽卷轴等）"
+desktop = "生活技能 → 放入物品，背包 → 右键卷轴 → 使用"
+desktop_events = []
+desktop_commands = []
+phone = "背包 → 点卷轴 → 使用物品 → 选一件；给坐骑商人等看：点物品 → 移动… → 放进生活技能格"
+phone_verbs = []
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/35_box_scrolls.e2e.test.ts"]
+
+[[feature]]
 id = "bag.menu_close"
 name = "关闭右键菜单"
 desktop = "背包 → 右键物品 → 点别处或按 Esc"
@@ -89,7 +101,7 @@ phone_verbs = ["use_bag_many"]
 phone_commands = ["UseBagItems"]
 status = "same"
 note = "手机多一个“全部”按钮。"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]
 
 [[feature]]
 id = "bag.equip"
@@ -251,10 +263,10 @@ desktop = "背包 → 回收"
 desktop_events = ["EquipmentRecycle::Open"]
 desktop_commands = ["EquipmentRecycle"]
 phone = "背包 → 批量回收"
-phone_verbs = ["recycle_open"]
+phone_verbs = ["v3_open"]
 phone_commands = ["EquipmentRecycle"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "bag.quick_place"

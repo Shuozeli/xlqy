@@ -12,14 +12,14 @@ static RENDER_REPORT_REQUESTED: LazyLock<AtomicBool> =
     LazyLock::new(|| AtomicBool::new(crate::runtime_config::page_flags::render_report_page()));
 
 /// Called from the `window.xlqy_render()` hook on the first read.
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(target_arch = "wasm32", feature = "stage"))]
 pub(crate) fn request_render_report() {
     RENDER_REPORT_REQUESTED.store(true, Ordering::Relaxed);
 }
 
 /// Called from `window.xlqy_map_timeline(true)`: timing runs stop the
 /// per-frame report so it does not weigh on the frames they measure.
-#[cfg(target_arch = "wasm32")]
+#[cfg(any(target_arch = "wasm32", feature = "stage"))]
 pub(crate) fn stop_render_report() {
     RENDER_REPORT_REQUESTED.store(false, Ordering::Relaxed);
 }
@@ -53,7 +53,7 @@ fn export_slot(export: TestExport) -> &'static AtomicBool {
 }
 
 /// Called from the export's `window.xlqy_*` hook on every read.
-#[cfg(any(target_arch = "wasm32", test))]
+#[cfg(any(target_arch = "wasm32", feature = "stage", test))]
 pub(crate) fn request_export(export: TestExport) {
     export_slot(export).store(true, Ordering::Relaxed);
 }

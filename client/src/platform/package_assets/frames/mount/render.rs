@@ -1,4 +1,5 @@
 use super::super::super::PackageRead;
+use super::super::layers;
 use super::{
     crop, GlowLayer, Layer, MountFrameError, MountFrameKey, MountVisual, RiderAction,
     RiderVisual, MOUNTED_Z_OFFSET,
@@ -30,12 +31,22 @@ pub(super) enum Planned<'a> {
 }
 
 impl Planned<'_> {
-    #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
+    #[allow(dead_code)]
     pub(super) fn sheet(&self) -> &'static str {
         match self {
             Self::Canvas(layer) => layer.sheet,
             Self::Glow(glow) => glow.sheet,
         }
+    }
+
+    /// The file and row of `direction` in the enlarged copy of the sheet.
+    pub(super) fn enlarged_sheet(
+        &self,
+        direction: u32,
+    ) -> Result<(&'static str, u32), MountFrameError> {
+        layers::copy_of(self.sheet())
+            .and_then(|files| layers::of_direction(files, direction))
+            .ok_or(MountFrameError::MissingDeclaration)
     }
 }
 
@@ -105,6 +116,9 @@ pub(super) fn render_rgba(
     riders: &[RiderVisual],
 ) -> Result<image::RgbaImage, MountFrameError> {
     let Plan { geometry, layers } = plan(key, mounts, riders)?;
+    if key.enlarged {
+        return render_enlarged(package, key, geometry, &layers);
+    }
     let mut canvas = image::RgbaImage::new(geometry.width, geometry.height);
     for layer in layers {
         let (crop, left, top) = match layer {
@@ -125,6 +139,63 @@ pub(super) fn render_rgba(
     Ok(canvas)
 }
 
+/// The same canvas from the enlarged sheets.
+fn render_enlarged(
+    package: &dyn PackageRead,
+    key: &MountFrameKey,
+    geometry: Geometry,
+    planned: &[Planned<'_>],
+) -> Result<image::RgbaImage, MountFrameError> {
+    let pixels = |original: u32| layers::mount_pixels(original.into()) as u32;
+    let mut canvas = image::RgbaImage::new(pixels(geometry.width), pixels(geometry.height));
+    for layer in planned {
+        let (sheet, row) = layer.enlarged_sheet(key.direction)?;
+        let (picture, left, top) = match layer {
+            Planned::Canvas(layer) => {
+                let (width, height) = (pixels(layer.frame_width), pixels(layer.frame_height));
+                let (x, y) = (key.frame * width, row * height);
+                let picture = crop::rect(package, sheet, x, y, width, height)?;
+                (picture, -layer.center_x, -layer.center_y)
+            }
+            Planned::Glow(glow) => {
+                // The glow is a player layer and has their scale.
+                let [width, height, left, top] = glow_frame(glow, key)?;
+                let size = |value: i64| {
+                    u32::try_from(value).map_err(|_| MountFrameError::OutOfRange)
+                };
+                let (width, height) = (size(width)?, size(height)?);
+                let times = layers::PLAYER;
+                let picture = crop::rect(
+                    package,
+                    sheet,
+                    key.frame * glow.cell_width * times,
+                    row * glow.cell_height * times,
+                    width * times,
+                    height * times,
+                )?;
+                let (width, height) = (pixels(width).max(1), pixels(height).max(1));
+                let filter = image::imageops::FilterType::Triangle;
+                let picture = image::imageops::resize(&picture, width, height, filter);
+                (picture, left - glow.center_x, top - glow.center_y)
+            }
+        };
+        image::imageops::overlay(
+            &mut canvas,
+            &picture,
+            layers::mount_pixels(geometry.center_x + left),
+            layers::mount_pixels(geometry.center_y + top - MOUNTED_Z_OFFSET),
+        );
+    }
+    Ok(canvas)
+}
+
+/// The declared `[width, height, left, top]` of a glow frame.
+fn glow_frame(glow: &GlowLayer, key: &MountFrameKey) -> Result<[i64; 4], MountFrameError> {
+    let index =
+        usize::try_from(key.direction * 10 + key.frame).map_err(|_| MountFrameError::OutOfRange)?;
+    glow.frames.get(index).copied().ok_or(MountFrameError::OutOfRange)
+}
+
 /// The packed glow frame and its offset from the shared centre. The glow is
 /// clipped to the rider canvas, whose bounds stay those of the declared
 /// clothes/weapon/mount layers so the server's sprite geometry is unchanged.
@@ -133,12 +204,7 @@ fn glow_rect(
     glow: &GlowLayer,
     key: &MountFrameKey,
 ) -> Result<(image::RgbaImage, i64, i64), MountFrameError> {
-    let index = usize::try_from(key.direction * 10 + key.frame)
-        .map_err(|_| MountFrameError::OutOfRange)?;
-    let [width, height, left, top] = *glow
-        .frames
-        .get(index)
-        .ok_or(MountFrameError::OutOfRange)?;
+    let [width, height, left, top] = glow_frame(glow, key)?;
     let size = |value: i64| u32::try_from(value).map_err(|_| MountFrameError::OutOfRange);
     let crop = crop::rect(
         package,

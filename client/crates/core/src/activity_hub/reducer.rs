@@ -1,6 +1,7 @@
 //! Reducer for the standalone modern Activity Hub and minimap shortcuts.
 
 use crate::activity_shortcuts::ActivityShortcut;
+use crate::daily_panel::{DailyEvent, DailyTab};
 use crate::afk::{AfkAction, AfkRequest};
 use crate::event::ServerAction;
 use crate::model::{UiModel, WindowId};
@@ -45,6 +46,7 @@ pub fn reduce_event(model: &mut UiModel, event: ActivityHubEvent) -> Vec<ServerA
     match event {
         ActivityHubEvent::SelectTab(tab) => {
             model.activity_hub.active_tab = tab;
+            model.activity_hub.special_hall_open = false;
             if !model.is_open(WindowId::ActivityHub) {
                 model.win_mut(WindowId::ActivityHub).set_open(true);
                 raise_window(model, WindowId::ActivityHub);
@@ -55,6 +57,7 @@ pub fn reduce_event(model: &mut UiModel, event: ActivityHubEvent) -> Vec<ServerA
             ]
         }
         ActivityHubEvent::Close => {
+            model.activity_hub.special_hall_open = false;
             model.win_mut(WindowId::ActivityHub).set_open(false);
             raise_window(model, WindowId::ActivityHub);
             Vec::new()
@@ -100,6 +103,16 @@ pub fn reduce_event(model: &mut UiModel, event: ActivityHubEvent) -> Vec<ServerA
                 msg: crate::tr!("确定重置该任务吗？").into(),
                 on_ok: ServerAction::act("abandon_task", &task_id, revision),
             });
+            Vec::new()
+        }
+        ActivityHubEvent::ChooseDailyTasks => {
+            crate::daily_panel::reduce_event(model, DailyEvent::Open(DailyTab::Tasks))
+        }
+        // Accepting answers the 活动大使 page, which needs the world
+        // (`reduce::dispatch`).
+        ActivityHubEvent::AcceptActivityOffer(_) => Vec::new(),
+        ActivityHubEvent::ToggleSpecialHall => {
+            model.activity_hub.special_hall_open = !model.activity_hub.special_hall_open;
             Vec::new()
         }
         ActivityHubEvent::OpenAmbassadorPage(page) => {

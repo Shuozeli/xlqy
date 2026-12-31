@@ -113,6 +113,14 @@ export function navigationRecoveryStopIsUnsafe(lifeAfterEscape, lifeAfterStop) {
     && lifeAfterStop < lifeAfterEscape;
 }
 
+/// Whether the last chat lines refuse 上坐骑/下坐骑 for a reason that passes
+/// by itself: a speed effect in force, or less than a second since the last
+/// time, which includes being knocked off by a hit.
+export function mountToggleRefusedForNow(chat) {
+  return (Array.isArray(chat) ? chat : []).slice(-3).some((line) =>
+    /[加减]速时不能上|上下坐骑过于频繁|刚被打下坐骑/.test(String(line?.text ?? '')));
+}
+
 export function navigationDismountBlockedReason(beforeChat, afterChat) {
   const before = Array.isArray(beforeChat) ? beforeChat : [];
   const after = Array.isArray(afterChat) ? afterChat : [];

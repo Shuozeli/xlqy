@@ -24,13 +24,14 @@ impl WebClient {
                     target_id: target.id,
                 });
             }
-            TradeAction::Decision { accept } => {
-                let invitation = world
-                    .pending_trade_invitation
-                    .as_ref()
+            TradeAction::Decision { requester, accept } => {
+                world
+                    .pending_trade_invitations
+                    .iter()
+                    .find(|open| open.requester_name == requester)
                     .ok_or(xlqy_core::tr!("没有待处理的交易请求"))?;
                 return Ok(ClientCommand::TradeInvitationDecision {
-                    partner_name: invitation.requester_name.clone(),
+                    partner_name: requester,
                     accept,
                 });
             }

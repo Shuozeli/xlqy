@@ -35,12 +35,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, config: &Config) {
     let s = frame.plane.scale;
     let rect =
         |x, y, w, h| egui::Rect::from_min_size(origin + egui::vec2(x, y) * s, egui::vec2(w, h) * s);
-    ui.painter().rect_stroke(
-        rect(8.0, 8.0, 409.0, 281.0),
-        0.0,
-        egui::Stroke::new(s, egui::Color32::GRAY),
-        egui::StrokeKind::Inside,
-    );
+    super::super::source_controls::glass_group_box(ui, rect(8.0, 8.0, 409.0, 281.0), s);
     for (x, y, w, label) in [
         (20.0, 2.0, 64.0, xlqy_core::tr!("聊天设置")),
         (24.0, 34.0, 60.0, xlqy_core::tr!("发言频道：")),

@@ -30,9 +30,7 @@ fn asked(event: UiEvent, world: &WorldSnapshot) -> Value {
     let mut model = UiModel::default();
     model.system_options[ui::SystemOption::ConfirmItemSale.index()] = true;
     ui::reduce(&mut model, event);
-    let mut prompt = json!({});
-    add_details(&mut prompt, &model, world);
-    prompt
+    with_details(json!({}), &model, world)
 }
 
 #[test]

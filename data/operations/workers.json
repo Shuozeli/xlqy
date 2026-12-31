@@ -1,0 +1,9 @@
+{
+  "format": "xlqy-workers",
+  "version": 1,
+  "threads": 2,
+  "queue": 4096,
+  "client_queue": 256,
+  "client_queue_per_player": 8,
+  "give_up_after_ms": 2000
+}

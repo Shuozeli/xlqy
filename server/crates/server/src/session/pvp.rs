@@ -28,7 +28,7 @@ pub(crate) fn publish_kill_notices(world: &World, victim: &PlayerState, killer: 
     let send = |name: &str, message: &S2cMsg| {
         world.mailboxes.messages.post(name, message.clone());
     };
-    let friend_notice = chat_channel::system_text(xlqy3_shared::tr!(
+    let friend_notice = chat_channel::social_line(xlqy3_shared::tr!(
         "你的好友『{}』被『{}』杀死了",
         victim.name,
         killer
@@ -152,6 +152,7 @@ pub(crate) fn deliver_kill_credit_in(
     let mut session_publication = None;
     let mut world_publication = None;
     if moved {
+        messages.extend(crate::world::task_dialogues::end_for_travel(world, player));
         let (view, npcs, items, pk_mode, destination_rx, portals) = {
             let w = &mut *world;
             w.ensure_map_populated(&player.map);

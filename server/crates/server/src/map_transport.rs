@@ -6,6 +6,7 @@
 use anyhow::{bail, Context, Result};
 #[cfg(any(test, feature = "test-world-harness"))]
 use std::{collections::HashMap, path::Path};
+#[cfg(any(test, feature = "test-world-harness"))]
 use xlqy3_shared::proto::wrapper::xlqy3::proto as p;
 
 #[cfg(any(test, feature = "test-world-harness"))]
@@ -72,41 +73,6 @@ impl MapCatalogue {
     pub fn frame(&self, name: &str) -> Option<Vec<u8>> {
         self.frames.get(name).cloned()
     }
-}
-
-pub fn path_response_frame(
-    request_end: (u16, u16),
-    effective_end: (u16, u16),
-    target_was_blocked: bool,
-    waypoints: &[(u16, u16)],
-) -> Vec<u8> {
-    let mut builder = flatbuffers::FlatBufferBuilder::new();
-    let request_end = p::MapCoord::new(i32::from(request_end.0), i32::from(request_end.1));
-    let effective_end = p::MapCoord::new(i32::from(effective_end.0), i32::from(effective_end.1));
-    let points: Vec<_> = waypoints
-        .iter()
-        .map(|point| p::MapCoord::new(i32::from(point.0), i32::from(point.1)))
-        .collect();
-    let points = builder.create_vector(&points);
-    let response = p::S2cPathResponse::create(
-        &mut builder,
-        &p::S2cPathResponseArgs {
-            request_end: Some(&request_end),
-            effective_end: Some(&effective_end),
-            target_was_blocked,
-            waypoints: Some(points),
-            ..Default::default()
-        },
-    );
-    let wrapper = p::S2cWrapper::create(
-        &mut builder,
-        &p::S2cWrapperArgs {
-            msg_type: p::AnyS2c::S2cPathResponse,
-            msg: Some(response.as_union_value()),
-        },
-    );
-    builder.finish_size_prefixed(wrapper, None);
-    builder.finished_data().to_vec()
 }
 
 #[cfg(test)]
@@ -189,18 +155,6 @@ mod tests {
             failures.join("\n")
         );
         assert_eq!(report.maps.len(), require_catalogue!().len());
-    }
-
-    #[test]
-    fn path_frame_uses_typed_wrapper() {
-        let bytes = path_response_frame((10, 20), (30, 40), true, &[(15, 25), (30, 40)]);
-        let wrapper = flatbuffers::size_prefixed_root::<p::S2cWrapper>(&bytes).unwrap();
-        assert_eq!(wrapper.msg_type(), p::AnyS2c::S2cPathResponse);
-        let path = wrapper.msg_as_s2c_path_response().unwrap();
-        assert_eq!(path.request_end().unwrap().x(), 10);
-        assert_eq!(path.waypoints().unwrap().len(), 2);
-        assert_eq!(path.request_id(), 0);
-        assert!(path.map().is_none());
     }
 
     #[test]

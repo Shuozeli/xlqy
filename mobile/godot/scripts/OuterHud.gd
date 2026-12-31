@@ -14,6 +14,13 @@ class JoystickPad extends Control:
 	var hold_timer: float = 0.0
 	const MAX_TRAVEL := 56.0
 	const DEADZONE_PX := 14.0
+	const PLATE_ALPHA := 0.80
+	const KNOB_R := 30.0
+	var _plate := BakedFace.new()
+
+	func _ready() -> void:
+		for part: String in ["stick", "stick-knob", "stick-arrow"]:
+			FrameArt.when_ready(part, func(_picture: Texture2D) -> void: queue_redraw())
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventScreenTouch:
@@ -110,16 +117,30 @@ class JoystickPad extends Control:
 	func _draw() -> void:
 		var c := size * 0.5
 		var r := minf(c.x, c.y) - 3.0
-		var plate := BakedFace.find(self, "joystick", size, _paint_plate)
-		if plate != null:
-			BakedFace.draw(self, plate)
-		else:
+		if _draw_painted(c, r):
+			return
+		if not _plate.draw(self, "joystick", size, _paint_plate):
 			_paint_plate(self)
 		if active_sector >= 0:
 			var dir_v := Vector2.from_angle(float(active_sector) * (PI * 0.25))
 			draw_circle(c + dir_v * (r - 13.0), 5.5, UIKit.COL_GOLD)
-		draw_circle(c + knob_offset, 30.0, Color(0.92, 0.78, 0.45, 0.88))
+		draw_circle(c + knob_offset, KNOB_R, Color(0.92, 0.78, 0.45, 0.88))
 		draw_circle(c + knob_offset, 22.0, Color(1.0, 0.94, 0.76, 0.96))
+
+	## The pictures of the stick, or false while there are none.
+	func _draw_painted(c: Vector2, r: float) -> bool:
+		var parts: Array = ["stick", "stick-knob", "stick-arrow"].map(FrameArt.find)
+		if parts.has(null):
+			return false
+		draw_texture_rect(parts[0], Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1, 1, 1, PLATE_ALPHA))
+		draw_texture_rect(parts[1], Rect2(c + knob_offset - Vector2(KNOB_R, KNOB_R), Vector2(KNOB_R, KNOB_R) * 2.0), false)
+		# Over the knob, which lies on the edge while it is held.
+		if active_sector >= 0:
+			var half: Vector2 = parts[2].get_size() * 0.5
+			draw_set_transform(c, float(active_sector) * (PI * 0.25) + PI * 0.5)
+			draw_texture_rect(parts[2], Rect2(Vector2(-half.x, -r - 4.0), half * 2.0), false)
+			draw_set_transform(Vector2.ZERO)
+		return true
 
 	## The ring, its spokes and the eight direction marks.
 	func _paint_plate(ci: CanvasItem) -> void:
@@ -248,6 +269,7 @@ func reset_layout() -> void:
 	_apply_layout()
 
 func _build_static_hud() -> void:
+	FrameArt.find("window")  # read before the first window opens
 	# Behind every key: where a held key is pointed at the world
 	aim = AimPad.new()
 	add_child(aim)
@@ -258,6 +280,7 @@ func _build_static_hud() -> void:
 	status.position = Vector2(14, 12)
 	add_child(status)
 	status.build()
+	PowerChange.over(self, status.power_btn)
 	status.request_sheet.connect(func(v: Variant) -> void: request_sheet.emit(v))
 
 	# The experience bar lies along the bottom edge.
@@ -285,12 +308,14 @@ func _build_static_hud() -> void:
 	top_center.add_child(reconnect_lbl)
 
 	target_panel = UIKit.card_panel(UIKit.COL_BG_CARD, Color(0.92, 0.34, 0.30, 0.6), 8, 8, 5, "hud.target")
+	FrameArt.dress(target_panel, "panel-red")
 	target_panel.visible = false
 	target_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tv := VBoxContainer.new()
 	tv.add_theme_constant_override("separation", 3)
 	target_lbl = UIKit.label("", 13, UIKit.COL_TEXT)
 	target_hp_bar = UIKit.progress_bar(100, Color(0.92, 0.26, 0.22), 7.0)
+	FrameArt.fill_bar(target_hp_bar, "red")
 	tv.add_child(target_lbl)
 	tv.add_child(target_hp_bar)
 	target_panel.add_child(tv)
@@ -357,6 +382,7 @@ func _build_static_hud() -> void:
 	minimap_canvas.bridge = bridge
 	minimap_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mm_btn.add_child(minimap_canvas)
+	FrameArt.lay_over(mm_btn, "minimap")
 
 	fold_btn = RoundButton.new().setup(42.0, "", "hud.top_fold", false, 14).with_glyph("right")
 	fold_btn.anchor_left = 1.0
@@ -403,7 +429,7 @@ func _build_static_hud() -> void:
 	add_child(joy)
 	_register_movable("joystick", joy)
 
-	mount_btn = RoundButton.new().setup(60.0, "骑乘", "hud.mount", false, 14).with_glyph("horseshoe")
+	mount_btn = RoundButton.new().setup(60.0, "上坐骑", "hud.mount", false, 14).with_glyph("horseshoe", "bird")
 	mount_btn.anchor_left = 1.0
 	mount_btn.anchor_right = 1.0
 	mount_btn.anchor_top = 1.0
@@ -438,12 +464,14 @@ func _build_static_hud() -> void:
 	bot_center.add_child(revive_btn)
 
 	cast_panel = UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 8, 10, 5)
+	FrameArt.dress(cast_panel, "panel")
 	cast_panel.visible = false
 	cast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var cv := VBoxContainer.new()
 	cv.add_theme_constant_override("separation", 3)
 	cast_lbl = UIKit.label("", 13, UIKit.COL_GOLD)
 	cast_bar = UIKit.progress_bar(0, UIKit.COL_GOLD, 6.0)
+	FrameArt.fill_bar(cast_bar, "gold")
 	cv.add_child(cast_lbl)
 	cv.add_child(cast_bar)
 	cast_panel.add_child(cv)
@@ -466,10 +494,10 @@ func _build_static_hud() -> void:
 	msg_log = HudLog.new()
 	chat_col.add_child(msg_log)
 	chat_col.add_child(chat_pill_btn)
+	_add_badge("chat", chat_pill_btn)
 
 	# 6. Bottom-Right Round Skill Wheel (SkillWheel) + Quick Items + Contextual Talk/Pickup
 	wheel = SkillWheel.new()
-	wheel.bridge = bridge
 	wheel.anchor_left = 1.0
 	wheel.anchor_right = 1.0
 	wheel.anchor_top = 1.0
@@ -506,8 +534,8 @@ func _build_static_hud() -> void:
 
 	# 切换 puts these in the place of 攻击 and the skills
 	more_popover = Control.new()
-	more_popover.position = Vector2(220, 132)
-	more_popover.size = Vector2(208, 202)
+	more_popover.position = Vector2(150, 132)
+	more_popover.size = Vector2(278, 202)
 	more_popover.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	more_popover.visible = false
 	UIKit.tag_hud(more_popover, "hud.more_popover")
@@ -520,13 +548,18 @@ func _build_static_hud() -> void:
 		["guild", "帮派", "more.guild", "flag"],
 		["social", "社交", "more.social", "people"],
 		["craft", "工坊", "more.craft", "hammer"],
+		["vault", "百宝囊", "more.vault", "bag", "bag-many"],
+		["farm", "打宝", "more.farm", "swords", "chest"],
+		["altar", "仙坛", "more.altar", "paw", "altar"],
 		["log", "日志", "more.log", "list"],
 		["settings", "设置", "more.settings", "gear"],
 	]
 	for k in range(entries.size()):
 		var e: Array = entries[k]
 		var ek := _window_key(e[0], e[1], e[2], e[3], KEY_D)
-		ek.set_center(Vector2(34 + 70 * (k % 3), 33 + 68 * (k / 3)))
+		if e.size() > 4:
+			ek.picture = e[4]
+		ek.set_center(Vector2(34 + 70 * (k % 4), 33 + 68 * (k / 4)))
 		more_popover.add_child(ek)
 
 	# Quick items after the first (top-left of the wheel box)
@@ -673,6 +706,7 @@ func _sync_badges(snap: Dictionary) -> void:
 	var daily := UIKit.i(snap, "activityBadge")
 	_set_badge("mail", mail)
 	_set_badge("activity", daily)
+	_set_badge("chat", UIKit.i(UIKit.dict(UIKit.dict(snap, "hud"), "log"), "unread"))
 	# The arrow shows the count only while it hides the icons.
 	_set_badge("more", 0 if top_row.visible else mail + daily)
 
@@ -747,7 +781,7 @@ func apply_look(look: Dictionary) -> void:
 ## What the HUD shows outside the minimap.
 const HUD_KEYS: Array[String] = [
 	"hero", "hud", "guide", "target", "cast", "interact", "quickSkills", "quickItems",
-	"mailbox", "activityBadge", "convo",
+	"mailbox", "activityBadge", "convo", "v3Hud",
 ]
 ## A picture still loading at one sync is there at a later one.
 const FULL_SYNC_MS := 1000
@@ -779,6 +813,7 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 	var hud := UIKit.dict(snap, "hud")
 	status.bridge = bridge
 	status.sync(hero, hud)
+	status.sync_power(UIKit.dict(snap, "v3Hud"))
 	aim.bridge = bridge
 	aim.sync(hud)
 	if delta.is_empty() or delta.has("hud") or delta.has("guide"):
@@ -792,7 +827,7 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 		map_pill_btn.text = UIKit.s(hero, "posLabel", place) if show_position else place
 
 		var mounted := UIKit.b(hero, "mount", false)
-		_relabel(mount_btn, "下马" if mounted else "骑乘")
+		_relabel(mount_btn, "下坐骑" if mounted else "上坐骑")
 		var ap := UIKit.b(hero, "autoplay", false)
 		if autoplay_btn.gold != ap:
 			autoplay_btn.gold = ap
@@ -836,7 +871,7 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 		UIKit.mark_dirty()
 	if has_pick:
 		active_pickup_id = UIKit.s(pick_d, "id")
-		pickup_btn.text = "✨ 拾取 %s" % UIKit.s(pick_d, "name").substr(0, 4)
+		_name_key(pickup_btn, "pickup", "✨", "拾取 %s" % UIKit.s(pick_d, "name").substr(0, 4))
 	else:
 		active_pickup_id = ""
 
@@ -849,12 +884,18 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 	if has_talk:
 		var t_entry: Dictionary = talks[talk_idx % talks.size()]
 		active_talk_id = UIKit.s(t_entry, "id")
-		talk_btn.text = "💬 %s·%s" % [UIKit.s(t_entry, "label", "对话"), UIKit.s(t_entry, "name").substr(0, 4)]
+		_name_key(talk_btn, "talk", "💬", "%s·%s" % [UIKit.s(t_entry, "label", "对话"), UIKit.s(t_entry, "name").substr(0, 4)])
 	else:
 		active_talk_id = ""
 
 	if delta.is_empty() or delta.has("quickItems") or delta.has("quickSkills"):
 		_sync_quick_keys(snap)
+
+## A key with words: its painted picture, or `sign` without one.
+func _name_key(key: Button, picture: String, sign: String, words: String) -> void:
+	key.icon = KeyPicture.find(picture)
+	key.add_theme_constant_override("icon_max_width", 34)
+	key.text = words if key.icon != null else "%s %s" % [sign, words]
 
 func _sync_quick_keys(snap: Dictionary) -> void:
 	# Quick Items (`hud.item.<slot>`)
@@ -869,12 +910,11 @@ func _sync_quick_keys(snap: Dictionary) -> void:
 		var first: Dictionary = occ[0]["it"]
 		UIKit.tag_hud(item_btn, "hud.item.%d" % active_pot_slots[0])
 		item_btn.text = "×%d" % UIKit.i(first, "qty", 1)
-		var first_icon := UIKit.s(first, "icon")
-		item_btn.icon_tex = bridge.get_texture(first_icon) if bridge != null and first_icon != "" else null
+		item_btn.show_icon(UIKit.s(first, "icon"))
 	else:
 		UIKit.tag_hud(item_btn, "hud.item.none")
 		item_btn.text = ""
-		item_btn.icon_tex = null
+		item_btn.show_icon("")
 	item_btn.queue_redraw()
 	for pi in range(1, QUICK_ITEMS):
 		var pb := pot_btns[pi]
@@ -888,6 +928,8 @@ func _sync_quick_keys(snap: Dictionary) -> void:
 			if ptr != null and bridge != null:
 				var ic_ref := UIKit.s(it_d, "icon")
 				ptr.texture = bridge.get_texture(ic_ref) if ic_ref != "" else null
+				if ptr.texture == null and ic_ref != "":
+					UIKit.load_texture(ptr, ic_ref, func(_tex: Texture2D) -> void: pass)
 			if not pb.visible:
 				pb.visible = true
 				UIKit.mark_dirty()
@@ -899,5 +941,4 @@ func _sync_quick_keys(snap: Dictionary) -> void:
 				UIKit.mark_dirty()
 
 	# Quick Skills (`hud.skill.0..3`, round keys with cooldown sweeps)
-	wheel.bridge = bridge
 	wheel.sync_skills(UIKit.arr(snap, "quickSkills"))

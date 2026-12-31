@@ -64,6 +64,8 @@ impl Runtime {
             && (self
                 .ignored_combat_targets
                 .contains(&token.target_entity_id)
+                || self.has_no_way_to(&token.target_entity_id)
+                || self.gets_nowhere_with(&token.target_entity_id)
                 || self.capture_hold_target.as_deref() == Some(&token.target_entity_id))
     }
 }

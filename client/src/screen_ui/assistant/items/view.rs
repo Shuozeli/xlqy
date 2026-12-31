@@ -49,12 +49,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &ItemListView)
     let rect =
         |x, y, w, h| egui::Rect::from_min_size(origin + egui::vec2(x, y) * s, egui::vec2(w, h) * s);
     // Assistant.dfm GroupBox8 and its child controls (relative to tab client).
-    ui.painter().rect_stroke(
-        rect(8.0, 8.0, 409.0, 257.0),
-        0.0,
-        egui::Stroke::new(s, egui::Color32::GRAY),
-        egui::StrokeKind::Inside,
-    );
+    super::super::source_controls::glass_group_box(ui, rect(8.0, 8.0, 409.0, 257.0), s);
     ui.put(rect(20.0, 2.0, 64.0, 14.0), egui::Label::new(xlqy_core::tr!("物品列表")));
     ui.put(rect(25.0, 30.0, 60.0, 12.0), egui::Label::new(xlqy_core::tr!("打开物品：")));
     ui.put(

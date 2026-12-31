@@ -7,6 +7,7 @@
 use crate::appearance_extra;
 use crate::proto::wrapper::xlqy3::proto as p;
 use xlqy_app::{ClientCommand, CommandError};
+use xlqy_core::open_requests::update_open_requests;
 use xlqy_core::view::{Gender, ItemKind};
 use xlqy_core::world::*;
 use xlqy_core::{
@@ -17,12 +18,14 @@ use xlqy_core::{
 
 mod control_timers;
 mod item_instance;
+mod open_requests;
 mod player_overlay;
 mod shop_entry;
 mod task_log;
 use task_log::quests_from_task_snapshot;
 #[cfg(test)]
 use task_log::{task_objective_kind_label, task_status_label};
+pub(crate) use item_instance::shown_item;
 use item_instance::{item, item_instance_from_slot};
 use player_overlay::hydrate_player_overlay_metadata;
 mod entity_visuals;
@@ -32,6 +35,9 @@ use guild_kinds::{
 };
 use entity_visuals::hydrate_entity_visual;
 pub use entity_visuals::{hydrate_entity_visuals, take_entity_visual_fallback_notices};
+
+mod assistant_commands;
+pub use assistant_commands::{encode_assistant_combat_config, encode_assistant_config, encode_assistant_exchange, encode_assistant_snapshot_request, encode_assistant_start, encode_assistant_stop};
 
 fn vending_command(value: p::VendingCommand) -> VendingCommand {
     match value.0 {
@@ -319,6 +325,8 @@ fn entity(e: p::SnapEntity) -> Entity {
         // NpcView, which does. Left empty rather than inventing a value.
         guild_name: String::new(),
         guild_title: String::new(),
+        active_title: s(e.active_title()),
+        active_title_tier: e.active_title_tier(),
         page: e.page() as i64,
         level: e.level() as i64,
         chr_file: s(e.chr_file()),
@@ -333,8 +341,8 @@ fn entity(e: p::SnapEntity) -> Entity {
         pk: i64::from(e.pk()),
         owner_name: s(e.owner_name()),
         wu_xing: source_wu_xing(e.element()),
-        on_sale: false,
-        sale_ad: String::new(),
+        on_sale: e.on_sale(),
+        sale_ad: s(e.sale_ad()),
         hidden: e.hidden(),
         sprite: sprite(e.sprite()),
         item_definition_id: String::new(),
@@ -524,6 +532,8 @@ fn entity_from_npc_view(n: p::NpcView) -> Entity {
         school: s(n.menpai()),
         guild_name: s(n.guild_name()),
         guild_title: s(n.guild_title()),
+        active_title: s(n.active_title()),
+        active_title_tier: n.active_title_tier(),
         page: 0,
         level: n.level() as i64,
         chr_file: s(n.chr_file()),
@@ -746,6 +756,7 @@ fn trade_from_state(state: p::S2cTradeState) -> TradeSnap {
     if !state.active() {
         return TradeSnap {
             reason: s(state.reason()),
+            former_partner: s(state.partner_name()),
             ..Default::default()
         };
     }
@@ -770,6 +781,7 @@ fn trade_from_state(state: p::S2cTradeState) -> TradeSnap {
                 .unwrap_or_default(),
         },
         reason: s(state.reason()),
+        ..Default::default()
     }
 }
 
@@ -869,6 +881,8 @@ fn char_(c: p::SnapChar) -> CharSnap {
         title: s(c.title()),
         guild_name: s(c.guild_name()),
         guild_title: s(c.guild_title()),
+        active_title: s(c.active_title()),
+        active_title_tier: c.active_title_tier(),
         online_client: xlqy_core::OnlineClient::from_wire(c.online_client().0),
         portrait: c.portrait() as i64,
         gender: gender(c.gender().0),
@@ -879,6 +893,7 @@ fn char_(c: p::SnapChar) -> CharSnap {
         // SnapChar has no initial PK-mode field yet; the first authoritative
         // S2cPkUpdate reconciles this local default.
         pk_mode: 0,
+        body_transformed: c.body_transformed(),
         rank: c.rank() as i64,
         asc_class: ascension_class(c.asc_class()),
         asc_path: c.asc_path(),
@@ -907,7 +922,7 @@ fn char_(c: p::SnapChar) -> CharSnap {
         thunder: [c.thunder_atk() as i64, c.thunder_def() as i64],
         ice: [c.ice_atk() as i64, c.ice_def() as i64],
         poison: [c.poison_atk() as i64, c.poison_def() as i64],
-        gold: c.gold() as i64,
+        gold: i64::try_from(c.gold()).unwrap_or(i64::MAX),
         fight_pts: c.fight_pts() as i64,
         live_pts: c.live_pts() as i64,
         x: c.x() as i64,
@@ -919,7 +934,6 @@ fn char_(c: p::SnapChar) -> CharSnap {
         mount: c.mount(),
         sprite: sprite(c.sprite()),
         mount_sprite: sprite(c.mount_sprite()),
-        manage_time_seconds: None,
     }
 }
 
@@ -1200,7 +1214,7 @@ fn friend(f: p::SnapFriend) -> FriendRow {
 
 fn trade_side(t: p::SnapTradeSide) -> TradeSideSnap {
     TradeSideSnap {
-        gold: t.gold() as i64,
+        gold: i64::try_from(t.gold()).unwrap_or(i64::MAX),
         locked: t.locked(),
         confirmed: false,
         items: t
@@ -1215,7 +1229,7 @@ fn trade(t: p::SnapTrade) -> TradeSnap {
         partner: s(t.partner()),
         mine: t.mine().map(trade_side).unwrap_or_default(),
         theirs: t.theirs().map(trade_side).unwrap_or_default(),
-        reason: String::new(),
+        ..Default::default()
     }
 }
 
@@ -1308,6 +1322,7 @@ pub fn world_from_snapshot(snap: p::S2cWorldSnapshot) -> WorldSnapshot {
         equip: conv_vec(snap.equip(), item),
         quick_items: conv_vec(snap.quick_items(), item),
         craft: conv_vec(snap.craft(), item),
+        pet_star_cap: snap.pet_star_cap(),
         store: Vec::new(),
         sale: Vec::new(),
         store_gold: 0,
@@ -1342,14 +1357,14 @@ pub fn world_from_snapshot(snap: p::S2cWorldSnapshot) -> WorldSnapshot {
         assistant_running: false,
         nearby: conv_vec(snap.nearby(), nearby),
         team: snap.team().map(team).unwrap_or_default(),
-        pending_team_invitation: None,
-        pending_team_application: None,
+        pending_team_invitations: Vec::new(),
+        pending_team_applications: Vec::new(),
         friends: conv_vec(snap.friends(), friend),
         enemies: conv_vec(snap.enemies(), friend),
         blocked: conv_vec(snap.blocked(), friend),
-        pending_friend_invitation: None,
+        pending_friend_invitations: Vec::new(),
         trade: snap.trade().map(trade).unwrap_or_default(),
-        pending_trade_invitation: None,
+        pending_trade_invitations: Vec::new(),
         guild: GuildSnap::default(),
         inspected_guild: None,
         userdata: snap.userdata().map(userdata).unwrap_or_default(),
@@ -1443,16 +1458,18 @@ pub(crate) fn finish_c2s(
     b.finished_data().to_vec()
 }
 
-pub fn encode_chat(channel: u8, text: &str, to: &str) -> Vec<u8> {
+pub fn encode_chat(channel: u8, text: &str, to: &str, show: &str) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let text = b.create_string(text);
     let to = b.create_string(to);
+    let show = (!show.is_empty()).then(|| b.create_string(show));
     let message = p::C2sChat::create(
         &mut b,
         &p::C2sChatArgs {
             channel: p::Channel(channel),
             text: Some(text),
             to: Some(to),
+            show,
         },
     );
     finish_c2s(b, p::AnyC2s::C2sChat, message.as_union_value())
@@ -1605,12 +1622,6 @@ pub fn encode_quit() -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let m = p::C2sQuit::create(&mut b, &p::C2sQuitArgs {});
     finish_c2s(b, p::AnyC2s::C2sQuit, m.as_union_value())
-}
-
-pub fn encode_trust_manage() -> Vec<u8> {
-    let mut b = FlatBufferBuilder::new();
-    let m = p::C2sTrustManage::create(&mut b, &p::C2sTrustManageArgs {});
-    finish_c2s(b, p::AnyC2s::C2sTrustManage, m.as_union_value())
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1816,7 +1827,6 @@ pub fn encode_item_service(
     let shop_id = builder.create_string(shop_id);
     let npc_id = builder.create_string(npc_id);
     let service = match service {
-        ShopItemService::Identify => p::ItemService::Identify,
         ShopItemService::Repair => p::ItemService::Repair,
     };
     let message = p::C2sItemService::create(
@@ -2108,57 +2118,6 @@ pub fn encode_debug_skill_state_fixture(
     finish_c2s(b, p::AnyC2s::C2sDebugSkillFixture, message.as_union_value())
 }
 
-/// Test and UI control-plane command using the same production FlatBuffers
-/// boundary as every other assistant client. The server remains authoritative
-/// for validation and revision arbitration.
-pub fn encode_assistant_combat_config(
-    client_request_id: u64,
-    expected_runtime_revision: u64,
-    expected_config_revision: u64,
-) -> Vec<u8> {
-    let config = AssistantConfigState {
-        medicine: Default::default(),
-        meditation: Default::default(),
-        escape: Default::default(),
-        auto_mount: false,
-        chat: Default::default(),
-        auto_team: false,
-        auto_repair: false,
-        auto_identify: false,
-        auto_open_package: false,
-        efficiency: Default::default(),
-        show_life: true,
-        auto_capture: false,
-        activities: vec![AssistantActivityConfigState {
-            kind: p::AssistantActivityKind::Combat.0,
-            enabled: true,
-            filter: AssistantTargetFilterState {
-                name_filter_enabled: Some(true),
-                include_exact_names: vec!["七彩锦鸡".to_string()],
-                ..Default::default()
-            },
-        }],
-        attack_skills: vec![AssistantSkillSlotState {
-            quick_slot: Some(0),
-            min_interval_ms: 3_000,
-            ..Default::default()
-        }],
-        support_skills: vec![AssistantSkillSlotState {
-            quick_slot: Some(6),
-            min_interval_ms: 30_000,
-            ..Default::default()
-        }],
-    };
-    encode_assistant_config(
-        client_request_id,
-        0,
-        expected_runtime_revision,
-        expected_config_revision,
-        xlqy_core::assistant::CONFIG_SCHEMA_VERSION,
-        &config,
-    )
-}
-
 fn assistant_string_vector<'a>(
     b: &mut FlatBufferBuilder<'a>,
     values: &[String],
@@ -2284,92 +2243,14 @@ fn build_assistant_config<'a>(
             chat: Some(chat),
             auto_team: config.auto_team,
             auto_repair: config.auto_repair,
-            auto_identify: config.auto_identify,
             auto_open_package: config.auto_open_package,
             efficiency: Some(efficiency),
             show_life: config.show_life,
             auto_capture: config.auto_capture,
+            // `auto_identify` has no effect since 2026-12-26.
+            ..Default::default()
         },
     )
-}
-
-pub fn encode_assistant_config(
-    client_request_id: u64,
-    run_id: u64,
-    expected_runtime_revision: u64,
-    expected_config_revision: u64,
-    config_version: u32,
-    config_state: &AssistantConfigState,
-) -> Vec<u8> {
-    let mut b = FlatBufferBuilder::new();
-    let config = build_assistant_config(&mut b, config_state);
-    let message = p::C2sAssistantUpdateConfig::create(
-        &mut b,
-        &p::C2sAssistantUpdateConfigArgs {
-            client_request_id,
-            run_id,
-            expected_runtime_revision,
-            expected_config_revision,
-            config_version,
-            config: Some(config),
-        },
-    );
-    finish_c2s(
-        b,
-        p::AnyC2s::C2sAssistantUpdateConfig,
-        message.as_union_value(),
-    )
-}
-
-pub fn encode_assistant_start(
-    client_request_id: u64,
-    expected_runtime_revision: u64,
-    expected_config_revision: u64,
-) -> Vec<u8> {
-    let mut b = FlatBufferBuilder::new();
-    let message = p::C2sAssistantStart::create(
-        &mut b,
-        &p::C2sAssistantStartArgs {
-            client_request_id,
-            expected_runtime_revision,
-            expected_config_revision,
-        },
-    );
-    finish_c2s(b, p::AnyC2s::C2sAssistantStart, message.as_union_value())
-}
-
-pub fn encode_assistant_stop(
-    client_request_id: u64,
-    run_id: u64,
-    expected_runtime_revision: u64,
-) -> Vec<u8> {
-    let mut b = FlatBufferBuilder::new();
-    let message = p::C2sAssistantStop::create(
-        &mut b,
-        &p::C2sAssistantStopArgs {
-            client_request_id,
-            run_id,
-            expected_runtime_revision,
-        },
-    );
-    finish_c2s(b, p::AnyC2s::C2sAssistantStop, message.as_union_value())
-}
-
-pub fn encode_assistant_exchange(command: xlqy_core::assistant::basic::ExchangeCommand) -> Vec<u8> {
-    use xlqy_core::assistant::basic::{ExchangeCommand, ExchangeKind};
-    let (kind, running) = match command {
-        ExchangeCommand::Start(kind) => (kind, true),
-        ExchangeCommand::Stop => (ExchangeKind::ImmortalDew, false),
-    };
-    let kind = match kind {
-        ExchangeKind::ImmortalDew => p::AssistantExchangeKind::ImmortalDew,
-        ExchangeKind::DemonSoul => p::AssistantExchangeKind::DemonSoul,
-        ExchangeKind::TrialStone => p::AssistantExchangeKind::TrialStone,
-    };
-    let mut b = FlatBufferBuilder::new();
-    let message =
-        p::C2sAssistantExchange::create(&mut b, &p::C2sAssistantExchangeArgs { kind, running });
-    finish_c2s(b, p::AnyC2s::C2sAssistantExchange, message.as_union_value())
 }
 
 pub fn encode_trade_action(intent: xlqy_core::TradeIntent) -> Vec<u8> {
@@ -2924,8 +2805,7 @@ pub fn encode_client_command(command: &ClientCommand) -> Vec<u8> {
         ClientCommand::SetPkMode { mode } => encode_set_pk_mode(*mode),
         ClientCommand::Revive { method } => encode_revive(*method),
         ClientCommand::Quit => encode_quit(),
-        ClientCommand::TrustManage => encode_trust_manage(),
-        ClientCommand::Chat { channel, text, to } => encode_chat(*channel, text, to),
+        ClientCommand::Chat { channel, text, to, show } => encode_chat(*channel, text, to, show),
         ClientCommand::AllocateStat { stat, points } => {
             encode_alloc_stat(stat.field(), i32::from(*points))
         }
@@ -2945,6 +2825,8 @@ pub fn encode_client_command(command: &ClientCommand) -> Vec<u8> {
         ClientCommand::SetLocale(locale) => crate::i18n_link::encode_set_locale(*locale),
         ClientCommand::Welfare(action) => crate::encode_welfare_request(action),
         ClientCommand::Mailbox(action) => crate::encode_mailbox_request(action),
+        ClientCommand::Feedback(request) => crate::encode_feedback(request),
+        ClientCommand::V3(action) => crate::encode_v3_action(action),
         ClientCommand::OpenShop { shop_id, npc_id } => encode_open_shop(shop_id, npc_id, false),
         ClientCommand::OpenCashShopMenu => encode_open_shop("", "", true),
         ClientCommand::BuyItem {
@@ -3297,7 +3179,6 @@ pub struct AssistantConfigState {
     pub chat: xlqy_core::assistant::chat::Config,
     pub auto_team: bool,
     pub auto_repair: bool,
-    pub auto_identify: bool,
     pub auto_open_package: bool,
     pub efficiency: xlqy_core::assistant::protection::EfficiencyConfig,
     /// Original CheckBox15 / `[基本设置]生命显示` (schema v12).
@@ -3493,7 +3374,6 @@ pub(crate) fn assistant_config(config: p::AssistantConfig<'_>) -> AssistantConfi
         chat: crate::assistant_chat::decode(config.chat()),
         auto_team: config.auto_team(),
         auto_repair: config.auto_repair(),
-        auto_identify: config.auto_identify(),
         auto_open_package: config.auto_open_package(),
         efficiency,
         show_life: config.show_life(),
@@ -3773,8 +3653,6 @@ pub enum S2cKind {
         status_effects: Vec<StatusEffect>,
         /// Source `NM_SPC_STATEEFFECT` 变速/定身/眩晕 seconds.
         control: xlqy_core::ControlTimers,
-        /// Source `m_ManageTime` (offline-trust seconds left).
-        manage_time_seconds: i32,
     },
     AttrUpdate {
         strength: i32,
@@ -4257,7 +4135,6 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
                 profession: profession_label(state.profession()),
                 on_sale: state.on_sale(),
                 sale_ad: s(state.sale_ad()),
-                manage_time_seconds: state.manage_time_seconds(),
                 status_effects: state
                     .status_effects()
                     .map(|effects| {
@@ -4815,7 +4692,7 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
                     member_count: members.len() as i64,
                     members,
                     notices,
-                    pending_invitation: None,
+                    pending_invitations: Vec::new(),
                     pending_applications: Vec::new(),
                     last_command_result: None,
                 })
@@ -5291,6 +5168,9 @@ pub fn apply_s2c_to_world(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
 
 fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
     match event {
+        S2cKind::Heartbeat { server_time_ms, .. } => {
+            world.guild.expire_capabilities_at(*server_time_ms)
+        }
         S2cKind::World(snapshot) => {
             merge_world_snapshot(world, snapshot.as_ref().clone());
             true
@@ -5344,9 +5224,7 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             sale_ad,
             status_effects,
             control,
-            manage_time_seconds,
         } => {
-            world.char.manage_time_seconds = Some(*manage_time_seconds);
             world.char.life = [i64::from(*life), i64::from(*life_max)];
             world.char.mana = [i64::from(*mana), i64::from(*mana_max)];
             world.char.thew = [i64::from(*thew), i64::from(*thew_max)];
@@ -5487,6 +5365,7 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             world.store_gold = *store_gold as i64;
             world.item_gold = *item_gold as i64;
             let (cloth, weapon) = (*cloth_appearance, *weapon_appearance);
+            world.char.body_transformed = appearance_extra::is_body_transformed(cloth);
             let (c, w) = appearance_extra::own_classes(&world.equip, cloth, weapon);
             if let Some(sprite) = world.char.sprite.as_mut() {
                 sprite.extra = appearance_extra::sprite_extra(cloth, weapon, c, w);
@@ -5584,6 +5463,13 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
         S2cKind::NpcDespawned(id) => {
             let old_len = world.entities.len();
             world.entities.retain(|entity| entity.id != *id);
+            if world
+                .combat
+                .as_ref()
+                .is_some_and(|combat| combat.target_id == *id)
+            {
+                world.combat = None;
+            }
             crate::motion_application::retain_known(world);
             world.entities.len() != old_len
         }
@@ -5591,6 +5477,14 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             update_entity(world, id, |entity| {
                 entity.hp = i64::from(*hp);
             });
+            if *hp <= 0
+                && world
+                    .combat
+                    .as_ref()
+                    .is_some_and(|combat| combat.target_id == *id)
+            {
+                world.combat = None;
+            }
             true
         }
         S2cKind::NpcDied { id, .. } => {
@@ -5598,6 +5492,13 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
                 entity.hp = 0;
                 entity.state = 8;
             });
+            if world
+                .combat
+                .as_ref()
+                .is_some_and(|combat| combat.target_id == *id)
+            {
+                world.combat = None;
+            }
             true
         }
         S2cKind::FloorItem { entity, appeared } => {
@@ -5660,7 +5561,11 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
                 return false;
             }
             world.equipment_workshop.observe_system_line(&line.text);
-            crate::social_lines::push_line(world, line.clone());
+            let mut line = line.clone();
+            if let Some(item) = line.shown.as_mut().map(std::sync::Arc::make_mut) {
+                hydrate_item_definition_ids(std::slice::from_mut(item), &world.item_defs);
+            }
+            crate::social_lines::push_line(world, line);
             true
         }
         S2cKind::TaskSnapshot(snapshot) => {
@@ -5693,7 +5598,14 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             true
         }
         S2cKind::VendingView(vending) => {
-            world.vending = Some(vending.clone());
+            let mut hydrated = vending.clone();
+            for listing in &mut hydrated.listings {
+                hydrate_item_definition_ids(
+                    std::slice::from_mut(&mut listing.item),
+                    &world.item_defs,
+                );
+            }
+            world.vending = Some(hydrated);
             true
         }
         S2cKind::VendingResult(result) => {
@@ -5730,7 +5642,10 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             world.team.is_leader =
                 !world.team.leader.is_empty() && world.team.leader == world.char.name;
             if !team.members.is_empty() {
-                world.pending_team_invitation = None;
+                world.pending_team_invitations.clear();
+            }
+            if !world.team.is_leader {
+                world.pending_team_applications.clear();
             }
             if let Some(userdata) = userdata {
                 world.userdata = userdata.clone();
@@ -5739,16 +5654,19 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             true
         }
         S2cKind::TeamInvitation { leader, active } => {
-            world.pending_team_invitation = active.then(|| TeamInvitation {
+            let request = TeamInvitation {
                 leader: leader.clone(),
-            });
+            };
+            update_open_requests(&mut world.pending_team_invitations, request, *active);
             true
         }
         S2cKind::TeamApplication { applicant, active } => {
             let blocked = world.blocked.iter().any(|entry| entry.name == *applicant);
-            world.pending_team_application = (*active && !blocked).then(|| TeamApplication {
+            let request = TeamApplication {
                 applicant: applicant.clone(),
-            });
+            };
+            let open = *active && !blocked;
+            update_open_requests(&mut world.pending_team_applications, request, open);
             true
         }
         S2cKind::FriendList(friends) => {
@@ -5773,9 +5691,10 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             true
         }
         S2cKind::FriendInvitation { requester, active } => {
-            world.pending_friend_invitation = active.then(|| FriendInvitation {
+            let request = FriendInvitation {
                 requester: requester.clone(),
-            });
+            };
+            update_open_requests(&mut world.pending_friend_invitations, request, *active);
             true
         }
         S2cKind::FriendRelations { enemies, blocked } => {
@@ -5784,14 +5703,20 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             true
         }
         S2cKind::TradeInvitation(invitation) => {
-            world.pending_trade_invitation = Some(invitation.clone());
+            let requests = &mut world.pending_trade_invitations;
+            update_open_requests(requests, invitation.clone(), true);
             true
         }
         S2cKind::TradeState(trade) => {
             world.trade = trade.clone();
             hydrate_item_definition_ids(&mut world.trade.mine.items, &world.item_defs);
             hydrate_item_definition_ids(&mut world.trade.theirs.items, &world.item_defs);
-            world.pending_trade_invitation = None;
+            // Only one trade at a time: an open one ends every request, any
+            // other message only the one it is about.
+            let over = &trade.former_partner;
+            world
+                .pending_trade_invitations
+                .retain(|request| trade.partner.is_empty() && request.requester_name != *over);
             true
         }
         S2cKind::GuildInfo(guild) => {
@@ -5804,11 +5729,11 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
                     .find(|member| member.name == world.char.name)
                     .map(|member| member.title.clone())
                     .unwrap_or_default();
-                let pending_invitation = world.guild.pending_invitation.take();
+                let pending_invitations = std::mem::take(&mut world.guild.pending_invitations);
                 let pending_applications = std::mem::take(&mut world.guild.pending_applications);
                 let last_command_result = world.guild.last_command_result.take();
                 world.guild = guild.clone();
-                world.guild.pending_invitation = pending_invitation;
+                world.guild.pending_invitations = pending_invitations;
                 world.guild.pending_applications = pending_applications;
                 world.guild.last_command_result = last_command_result;
                 world.char.guild_name.clone_from(&world.guild.name);
@@ -5915,37 +5840,13 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             true
         }
         S2cKind::GuildInvitation(invitation) => {
-            world.guild.pending_invitation = Some(invitation.clone());
-            true
+            open_requests::guild_invitation(&mut world.guild, invitation)
         }
         S2cKind::GuildApplication(application) => {
-            if let Some(existing) = world
-                .guild
-                .pending_applications
-                .iter_mut()
-                .find(|existing| existing.request_id == application.request_id)
-            {
-                *existing = application.clone();
-            } else {
-                world.guild.pending_applications.push(application.clone());
-            }
-            true
+            open_requests::guild_application(&mut world.guild, application)
         }
         S2cKind::GuildCommandResult(result) => {
-            if result.ok && result.operation == GuildOperation::DecideInvitation {
-                world.guild.pending_invitation = None;
-            }
-            if result.ok && result.operation == GuildOperation::DecideApplication {
-                // The UI presents applications in authoritative arrival order
-                // and can decide only the first visible capability. A
-                // successful correlated decision consumes that capability so
-                // the modal cannot reappear after the server accepted it.
-                if !world.guild.pending_applications.is_empty() {
-                    world.guild.pending_applications.remove(0);
-                }
-            }
-            world.guild.last_command_result = Some(result.clone());
-            true
+            open_requests::guild_result(&mut world.guild, result)
         }
         S2cKind::MoveResult { x, y, accepted } => {
             if *accepted {
@@ -6011,8 +5912,23 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
                 .iter()
                 .find(|entity| entity.id == result.target_id)
             else {
+                if world
+                    .combat
+                    .as_ref()
+                    .is_some_and(|combat| combat.target_id == result.target_id)
+                {
+                    world.combat = None;
+                }
                 return false;
             };
+            if result.target_life <= 0
+                || target.state == 8
+                || target.kind == "corpse"
+                || (target.kind == "enemy" && target.hp_max > 0 && target.hp <= 0)
+            {
+                world.combat = None;
+                return true;
+            }
             world.combat = Some(Combat {
                 target_id: result.target_id.clone(),
                 name: target.name.clone(),
@@ -6049,6 +5965,14 @@ mod corpse_fade_sprite_tests;
 #[cfg(test)]
 #[path = "decode/team_application_tests.rs"]
 mod team_application_tests;
+
+#[cfg(test)]
+#[path = "decode/open_request_tests.rs"]
+mod open_request_tests;
+
+#[cfg(test)]
+#[path = "decode/item_instance_tests.rs"]
+mod item_instance_tests;
 
 #[cfg(test)]
 #[path = "decode/task_log_tests.rs"]

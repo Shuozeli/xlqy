@@ -1,6 +1,7 @@
 use std::fmt;
 
 use super::super::super::{AssetError, PackageRead};
+use super::super::layers;
 use super::{crop, Action, Layer, LayerKind, PlayerFrameKey, Variant, PLAYER_VARIANTS};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,7 +54,7 @@ impl PlayerFrameKey {
 
 impl PlayerFrameKey {
     /// Package sheets this frame reads, in paint order (may repeat a sheet).
-    #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
+    #[allow(dead_code)]
     pub fn required_sheets(&self) -> Result<Vec<&'static str>, PlayerFrameError> {
         Ok(plan_with_manifest(self, PLAYER_VARIANTS)?
             .into_iter()
@@ -134,7 +135,30 @@ pub(super) fn plan_with_manifest(
             plan_layer(&mut planned, layer, key, index)?;
         }
     }
+    if key.enlarged {
+        for layer in &mut planned {
+            layer.enlarge(key.direction)?;
+        }
+    }
     Ok(planned)
+}
+
+impl PlannedLayer {
+    /// The same layer of the enlarged copy of its sheet.
+    fn enlarge(&mut self, direction: u32) -> Result<(), PlayerFrameError> {
+        let files = layers::copy_of(self.sheet).ok_or(PlayerFrameError::NoFrame)?;
+        let (sheet, row) =
+            layers::of_direction(files, direction).ok_or(PlayerFrameError::OutOfRange)?;
+        let cell_height = self.y.checked_div(direction).unwrap_or(0);
+        self.sheet = sheet;
+        self.y = row * cell_height;
+        for side in [&mut self.x, &mut self.y, &mut self.width, &mut self.height] {
+            *side *= layers::PLAYER;
+        }
+        self.left *= i64::from(layers::PLAYER);
+        self.top *= i64::from(layers::PLAYER);
+        Ok(())
+    }
 }
 
 fn weapon_effect(action: &Action, class: u32) -> Option<&Layer> {
@@ -187,7 +211,8 @@ pub(super) fn compose_with_manifest(
     key: &PlayerFrameKey,
     variants: &[Variant],
 ) -> Result<image::RgbaImage, PlayerFrameError> {
-    let mut canvas = image::RgbaImage::new(320, 240);
+    let times = if key.enlarged { layers::PLAYER } else { 1 };
+    let mut canvas = image::RgbaImage::new(320 * times, 240 * times);
     for layer in plan_with_manifest(key, variants)? {
         let image = crop::layer_rect(
             package,

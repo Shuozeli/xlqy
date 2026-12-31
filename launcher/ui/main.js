@@ -69,11 +69,12 @@ function render(s) {
   // Errors and offline checks: where the log is, and a 复制日志 shortcut.
   $("error-help").hidden = !(s.error || (s.offline && !s.busy));
   $("log-path").textContent = TF("日志文件：${s.log_file}", [s.log_file]);
-  // Byte progress also while the update fetches its (multi-MB) manifest.
+  // Byte progress also while the update fetches its (multi-MB) manifest, but
+  // not before the size of the work is known.
   const active =
     s.busy &&
-    (["downloading", "seeding", "writing", "verifying", "optimizing", "committing"].includes(s.phase) ||
-      (s.phase === "checking" && s.total_bytes > 0));
+    s.total_bytes > 0 &&
+    ["checking", "downloading", "seeding", "writing", "verifying", "optimizing", "pictures", "committing"].includes(s.phase);
   $("progress").value = s.total_bytes ? Math.round((s.done_bytes / s.total_bytes) * 1000) : 0;
   const retrying = s.busy && s.retries > 0 ? " · " + TF("网络较慢，正在重试（第 ${s.retries} 次）", [s.retries]) : "";
   $("detail").textContent =
@@ -106,6 +107,7 @@ function render(s) {
   $("uninstall").disabled = s.busy || s.running || s.uninstalled;
   if (s.uninstalled) for (const id of ["play", "update", "repair"]) $(id).disabled = true;
   $("cancel").hidden = !s.busy;
+  $("files").disabled = s.uninstalled || s.running;
 }
 
 // ---- 安装位置 (Setup) ----
@@ -116,6 +118,7 @@ function renderSetup(s) {
   $("setup-dir").readOnly = fixed || s.busy;
   $("setup-browse").disabled = fixed || s.busy;
   $("setup-install").disabled = s.busy || !setupOk;
+  $("setup-files").disabled = s.busy;
   $("setup-check").textContent = setupNote;
 }
 
@@ -167,15 +170,17 @@ async function startSetup() {
   await call("start_setup", { path: $("setup-dir").value });
 }
 
-// ---- 确认框（移动游戏目录 / 卸载） ----
+// ---- 确认框（移动游戏目录 / 卸载 / 从文件安装） ----
 
 let confirmResolve = null;
 
-/** Modal question; resolves to { ok, checked }. */
-function ask({ title, text, ok, check }) {
+/** Modal question; resolves to { ok, other, checked }. */
+function ask({ title, text, ok, other, check }) {
   $("confirm-title").textContent = title;
   $("confirm-text").textContent = text;
   $("confirm-ok").textContent = ok;
+  $("confirm-other").hidden = !other;
+  $("confirm-other").textContent = other || "";
   $("confirm-option").hidden = !check;
   $("confirm-check").checked = false;
   $("confirm-check-label").textContent = check || "";
@@ -184,11 +189,51 @@ function ask({ title, text, ok, check }) {
   return new Promise((resolve) => (confirmResolve = resolve));
 }
 
-function answer(ok) {
+function answer(ok, other = false) {
   $("confirm-panel").hidden = true;
   const resolve = confirmResolve;
   confirmResolve = null;
-  if (resolve) resolve({ ok, checked: $("confirm-check").checked });
+  if (resolve) resolve({ ok, other, checked: $("confirm-check").checked });
+}
+
+// ---- 从文件安装 ----
+
+const FILES_HELP =
+  "群文件里有三种，名字都以 .xlqy 结尾：\n· 新装：选「素材包」和「程序」，两个可以一起选，也可以分两次选。\n· 已经装了上一版：选「更新」。\n· 装了更早的版本，或者装坏了：选「程序」。\n文件会先核对签名。已经有的不再复制，还缺的会先告诉你有多大。详细步骤在官网的下载页。";
+
+async function onFiles() {
+  const reply = await ask({ title: T("从文件安装"), text: T(FILES_HELP), ok: T("选择文件…") });
+  if (reply.ok) await chooseFiles();
+}
+
+async function chooseFiles() {
+  let paths;
+  try {
+    paths = await invoke("pick_files");
+  } catch (e) {
+    $("status").textContent = M(String(e));
+    return;
+  }
+  if (!paths.length) return;
+  pendingLaunch = false;
+  await call("install_files", { paths });
+}
+
+let filesAsked = false;
+
+/** The files lack something: download it, or pick another file. */
+async function askAboutFiles(s) {
+  if (filesAsked || s.busy || !s.files_missing || !$("confirm-panel").hidden) return;
+  filesAsked = true;
+  const reply = await ask({
+    title: T("从文件安装"),
+    text: M(s.message) + "\n" + T("可以从网上下载缺少的部分，也可以再选一个文件，例如「素材包」。"),
+    ok: TF("下载 ${s.files_missing} MB", [s.files_missing]),
+    other: T("再选一个文件…"),
+  });
+  await call("answer_files", { download: reply.ok });
+  filesAsked = false;
+  if (reply.other) await chooseFiles();
 }
 
 async function onMove() {
@@ -265,6 +310,7 @@ async function onPlay() {
 async function poll() {
   const s = await invoke("get_state");
   render(s);
+  askAboutFiles(s);
   if (pendingLaunch && !s.busy) {
     pendingLaunch = false;
     if (!s.error && s.installed_version) await call("launch_game");
@@ -400,7 +446,10 @@ function bind() {
   $("move-dir").addEventListener("click", onMove);
   $("uninstall").addEventListener("click", onUninstall);
   $("confirm-ok").addEventListener("click", () => answer(true));
+  $("confirm-other").addEventListener("click", () => answer(false, true));
   $("confirm-cancel").addEventListener("click", () => answer(false));
+  $("files").addEventListener("click", onFiles);
+  $("setup-files").addEventListener("click", onFiles);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("confirm-panel").hidden) answer(false);
   });
@@ -504,8 +553,8 @@ async function selftestLocation(s) {
   const lines = [];
   render({ ...s, mode: "setup", setup_started: false, install_dir_installed: false });
   const setupShown = !$("setup-location").hidden && $("game-location").hidden && $("main-actions").hidden;
-  const setupLabels = [$("setup-browse").textContent, $("setup-install").textContent];
-  const labelsOk = setupLabels[0] === T("更改…") && setupLabels[1] === T("安装");
+  const setupLabels = ["setup-browse", "setup-install", "setup-files"].map((id) => $(id).textContent);
+  const labelsOk = setupLabels[0] === T("更改…") && setupLabels[1] === T("安装") && setupLabels[2] === T("从文件安装…");
   render(s);
   const normalShown = $("setup-location").hidden && !$("game-location").hidden;
   let rootRefused = false;
@@ -533,10 +582,46 @@ async function selftestLocation(s) {
   lines.push(`ui-location-normal: ${normalShown ? "ok" : "BAD"}`);
   lines.push(`ui-location-root-refused: ${rootRefused ? "ok" : "BAD"} ${rootReason}`);
   lines.push(`ui-location-check: ${freshOk ? "ok" : "note"} ${freshNote}`);
+  const files = await selftestFiles();
+  lines.push(...files.lines);
   lines.push(`ui-uninstall-keeps-saves-by-default: ${keepDefault && closed ? "ok" : "BAD"}`);
   // The current folder may legitimately fail (a full disk on the test
   // machine): only the wiring checks decide.
-  return { ok: setupShown && labelsOk && normalShown && rootRefused && keepDefault && closed, lines };
+  return { ok: setupShown && labelsOk && normalShown && rootRefused && keepDefault && closed && files.ok, lines };
+}
+
+/** 从文件安装: the explanation, the question with its three answers, and
+ * everything of the page inside the window. */
+async function selftestFiles() {
+  const s = await invoke("get_state");
+  const inside = (id) => {
+    const box = $(id).getBoundingClientRect();
+    return box.width > 0 && box.right <= innerWidth && box.bottom <= innerHeight;
+  };
+  render({ ...s, busy: true, launcher_updated: "0.0.0" });
+  const page = ["play", "update", "repair", "files", "cancel", "restart", "logs"];
+  const outside = page.filter((id) => !inside(id));
+  render(s);
+  $("files").disabled = false;
+  $("files").click();
+  const help = !$("confirm-panel").hidden && inside("confirm-ok") && $("confirm-other").hidden;
+  $("confirm-cancel").click();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const pending = ask({ title: "selftest", text: "selftest", ok: TF("下载 ${s.files_missing} MB", ["230"]), other: T("再选一个文件…") });
+  const labels = ["confirm-ok", "confirm-other", "confirm-cancel"].map((id) => $(id).textContent);
+  $("confirm-other").click();
+  const reply = await pending;
+  const question = !reply.ok && reply.other && $("confirm-panel").hidden;
+  render(s);
+  const ok = !outside.length && help && question;
+  return {
+    ok,
+    lines: [
+      `ui-files-page: ${outside.length ? `BAD outside the window: ${outside.join(", ")}` : "ok"}`,
+      `ui-files-help: ${help ? "ok" : "BAD"}`,
+      `ui-files-question: ${question ? "ok" : "BAD"} ${labels.join(" / ")}`,
+    ],
+  };
 }
 
 async function selftest() {
@@ -576,7 +661,8 @@ async function selftest() {
   ok = ok && logs.ok;
   lines.push(...logs.lines);
   lines.push(ok ? "RESULT: PASS" : "RESULT: FAIL");
-  const sample = [`界面：${labels.join(" · ")}`, $("installed").textContent, `对照（未分配码位）：[${UNASSIGNED}]`];
+  const names = labels.join(" · ");
+  const sample = [`界面：${names}`, $("installed").textContent, `对照（未分配码位）：[${UNASSIGNED}]`];
   const png = new Uint8Array(await (await renderSample(sample)).arrayBuffer());
   await invoke("selftest_png", png);
   await invoke("selftest_report", { ok, report: lines.join("\n") });

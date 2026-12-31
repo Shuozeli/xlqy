@@ -1,3 +1,4 @@
+use crate::screen_ui::guide_link;
 use bevy_egui::egui;
 use xlqy_core::{CraftList, CraftPhase, SlotRef, UiEvent, WindowId};
 use xlqy_testkit::UiNodeKind;
@@ -15,6 +16,7 @@ pub(crate) use super::effect::{effect_frame, effect_key};
 const TEXT: egui::Color32 = egui::Color32::from_rgb(0, 255, 0);
 const SELECTED: egui::Color32 = egui::Color32::from_rgb(255, 238, 144);
 
+#[allow(clippy::too_many_arguments)]
 pub fn draw(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
@@ -22,6 +24,7 @@ pub fn draw(
     world: &xlqy_core::WorldSnapshot,
     data: &xlqy_core::LifeSkillView,
     effect: Option<(&'static str, f64)>,
+    v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
 ) {
     let pending = data
         .result
@@ -62,6 +65,9 @@ pub fn draw(
         // but the close event is removed before it reaches the reducer.
         frame.events.pop();
     }
+
+    let close = (289.0, 28.0, 15.0, 15.0);
+    guide_link::beside_close(ui, frame, "window.LifeSkill", xlqy_core::guide_links::GuideTopic::LifeSkills, close);
 
     // KmItemList(7,37,37,37,4,8): four rows by eight columns. This occupies
     // y=55..203 and deliberately ends before the three source list boxes.
@@ -126,8 +132,7 @@ pub fn draw(
 
     list_box(ui, frame, (16.0, 214.0, 63.0, 141.0));
     let operation_start = data.scroll_starts[0];
-    for operation in data.operations.iter().skip(operation_start).take(11) {
-        let line = usize::from(operation.action) - operation_start;
+    for (line, operation) in data.operations.iter().skip(operation_start).take(11).enumerate() {
         let rect = (16.0, 214.0 + line as f32 * 12.0, 51.0, 12.0);
         let response = frame.interact(
             ui,
@@ -297,7 +302,8 @@ pub fn draw(
 
     let button_label = data
         .operations
-        .get(usize::from(data.selected_operation))
+        .iter()
+        .find(|operation| operation.selected)
         .map_or(xlqy_core::tr!("生活技能"), |operation| operation.label.as_str());
     let button_rect = (107.0, 362.0, 98.0, 20.0);
     let response = frame.interact(
@@ -340,6 +346,24 @@ pub fn draw(
         Vec::new(),
         Some("typed_ui_event"),
     );
+
+    if let Some(v3) = v3_hud {
+        if crate::screen_ui::v3_panels::glass_pill_button(
+            ui,
+            frame,
+            "window.LifeSkill",
+            "life-skill.alchemy_workshop",
+            (214.0, 362.0, 82.0, 20.0),
+            xlqy_core::tr!("丹器工坊"),
+            v3.alchemy_open,
+            !pending,
+        ) {
+            v3.alchemy_open = !v3.alchemy_open;
+            if v3.alchemy_open {
+                v3.needs_status_refresh = true;
+            }
+        }
+    }
 
     if let Some((effect, elapsed_seconds)) = effect {
         if let Some(frames) = assets.windows["image_frames"][effect].as_array() {

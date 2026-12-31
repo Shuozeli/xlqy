@@ -12,7 +12,8 @@ stage   (release machine) Build <dir>/content (assembled site with the
         links into the assembled site, so a tar stream carries the bytes
         once. When the site has setup/, renders the static download page
         (dist/site-template/index.html + 404.html) into both trees with the
-        Setup file names and sizes, and adds the page's `_headers` rules if
+        Setup file names and sizes, puts the app icon (app-icon/out/web, made
+        by tools/app_icon/make.py, not in the repository) next to it, and adds the page's `_headers` rules if
         the assembled `_headers` predates them. Runs `xlqy-dist verify --site`
         on both trees, which proves that the live pointers' manifests and
         blobs are all still present.
@@ -58,8 +59,12 @@ DEFAULT_REGISTRY = os.path.expanduser(
 WRANGLER_VERSION = "4.155.0"  # released 2026-10-28; pinned, bump deliberately
 MUTABLE_PREFIXES = ("v1/channels/", "v1/keys.xsg")
 PAGE_TEMPLATE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site-template")
+ICON_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "app-icon", "out", "web")
+PAGE_ICONS = ("favicon-16.png", "favicon-32.png", "apple-touch-icon.png")
 # Same text as the tail of xlqy-dist-core `site::HEADERS`.
 PAGE_HEADER_RULES = "/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n"
+# Stand-ins used when ops/deploy.env was not read; never right on a live page.
+PLACEHOLDER = re.compile(r"[\w.-]*\bexample\.(?:com|org|net)\b|YOUR_[A-Z_]+")
 SETUP_PATTERNS = (("MAC", "macos-arm64", ".dmg"), ("WIN", "windows-x64", ".exe"))
 
 _SECRETS = []  # values to scrub from every line we print
@@ -128,7 +133,22 @@ def human_size(n):
     return "%.1f MB" % (n / 1e6)
 
 
-def render_pages(site, trees, template_dir):
+def refuse_placeholders(page, text):
+    """Raise when a built page still holds the stand-in values."""
+    found = sorted(set(PLACEHOLDER.findall(text)))
+    if found:
+        raise DeployError("%s still has placeholders: %s (load the operator deploy.env first)" % (page, ", ".join(found)))
+
+
+def check_built_pages(tree):
+    """refuse_placeholders for every HTML file of a built tree."""
+    for rel in tree_files(tree):
+        if rel.endswith(".html"):
+            with open(os.path.join(tree, rel), encoding="utf-8") as f:
+                refuse_placeholders(rel, f.read())
+
+
+def render_pages(site, trees, template_dir, icon_dir):
     """Render index.html/404.html into every tree (one inode, hard-linked)
     and make sure `_headers` carries the page rules. Fails closed on an
     ambiguous setup/ or an unrendered field. Returns log lines."""
@@ -137,13 +157,10 @@ def render_pages(site, trees, template_dir):
         return ["no setup/ in the site: download page not rendered"]
     names = sorted(n for n in os.listdir(setup) if not n.startswith("."))
     play_url = os.environ.get("XLQY_PLAY_URL", "https://play.example.com").rstrip("/")
-    companion_url = os.environ.get("XLQY_COMPANION_URL", "https://m.example.com").rstrip("/")
     fields = {
         "DL_DOMAIN": os.environ.get("XLQY_DL_DOMAIN", "dl.example.com"),
         "PLAY_URL": play_url + "/",
         "PLAY_HOST": urllib.parse.urlparse(play_url).netloc or "play.example.com",
-        "COMPANION_URL": companion_url + "/",
-        "COMPANION_HOST": urllib.parse.urlparse(companion_url).netloc or "m.example.com",
         "QQ_GROUP": os.environ.get("XLQY_QQ_GROUP", "YOUR_COMMUNITY_GROUP"),
     }
     for key, platform, ext in SETUP_PATTERNS:
@@ -161,6 +178,7 @@ def render_pages(site, trees, template_dir):
             text = text.replace("{{%s}}" % key, value)
         if "{{" in text:
             raise DeployError("%s has unrendered fields: %s" % (page, sorted(set(re.findall(r"\{\{[^}]*\}\}", text)))))
+        refuse_placeholders(page, text)
         for i, tree in enumerate(trees):
             dest = os.path.join(tree, page)
             if os.path.lexists(dest):
@@ -171,6 +189,13 @@ def render_pages(site, trees, template_dir):
             else:
                 os.link(os.path.join(first, page), dest)
         lines.append("rendered %s (%d bytes, sha256 %s)" % (page, len(text.encode()), file_sha256(os.path.join(first, page))[:16]))
+    for name in PAGE_ICONS:
+        source = os.path.join(icon_dir, name)
+        if not os.path.isfile(source):
+            raise DeployError("no %s: make the app icon with tools/app_icon/make.py" % source)
+        shutil.copyfile(source, os.path.join(first, name))
+        for tree in trees[1:]:
+            os.link(os.path.join(first, name), os.path.join(tree, name))
     lines.append("setup links: %s" % ", ".join("%s=%s" % kv for kv in sorted(fields.items())))
     with open(os.path.join(first, "_headers"), encoding="utf-8") as f:
         headers = f.read()
@@ -523,7 +548,7 @@ def verify_one(base, tree, rel, attempts, cache_bust_mutable=True):
             problems = []
             if enc:
                 problems.append("Content-Encoding %s" % enc)
-            if ctype != "application/octet-stream":
+            if ctype != ("image/png" if rel in PAGE_ICONS else "application/octet-stream"):
                 problems.append("Content-Type %r" % ctype)
             if data is None or len(data) != want_size or hashlib.sha256(data).hexdigest() != want_sha:
                 problems.append("bytes differ (%s bytes on the wire)" % len(body))
@@ -597,7 +622,7 @@ def cmd_stage(a):
     os.makedirs(out)
     link_tree(site, os.path.join(out, "flip"))
     link_tree(site, os.path.join(out, "content"))
-    for line in render_pages(site, [os.path.join(out, "content"), os.path.join(out, "flip")], a.page_template_dir):
+    for line in render_pages(site, [os.path.join(out, "content"), os.path.join(out, "flip")], a.page_template_dir, a.icon_dir):
         log("  page: " + line)
     lines = []
     for name in channels:
@@ -645,6 +670,8 @@ def live_state(base, d, tolerate):
 def cmd_deploy(a):
     d = os.path.abspath(a.dir)
     content, flip = os.path.join(d, "content"), os.path.join(d, "flip")
+    check_built_pages(content)
+    check_built_pages(flip)
     base = "https://" + a.domain
     report = ["deploy %s -> project %s, domain %s, %s" % (d, a.project, a.domain, time.strftime("%Y-%m-%dT%H:%M:%S%z"))]
     token, account = load_credentials(a.secrets_registry)
@@ -754,6 +781,7 @@ def main():
     s.add_argument("--first-deploy", action="store_true", help="tolerate an unreachable live site")
     s.add_argument("--via-ssh", help="fetch the live pointers from this ssh host instead of locally")
     s.add_argument("--page-template-dir", default=PAGE_TEMPLATE_DIR, help="index.html/404.html templates")
+    s.add_argument("--icon-dir", default=ICON_DIR, help="the web folder made by tools/app_icon/make.py")
     s.set_defaults(fn=cmd_stage)
     s = sub.add_parser("fetch-live", help="internal: print live bytes of one mutable file (exit 3 = absent)")
     s.add_argument("--base-url", required=True)

@@ -6,6 +6,7 @@ pub const CHARACTER_NAME_MAX_BYTES: usize = 14;
 pub const CHARACTER_NAME_MIN_BYTES: usize = 2;
 pub use super::reconnect::{
     reconnect_delay, reconnecting_text, RECONNECT_FIRST_DELAY, RECONNECT_MAX_DELAY,
+    RESTART_CLOSE_CODE,
 };
 
 const CONNECTION_LOST: &str = "连接已断开，请重新登录";
@@ -34,7 +35,12 @@ pub fn source_failure_message(reason: &str) -> String {
 }
 
 pub fn update_session(state: &mut SessionState, event: SessionEvent) -> Vec<SessionEffect> {
+    let restarting = matches!(event, SessionEvent::ServerRestarting);
     let effects = update_session_screen(state, event);
+    // Back in the game, or no longer trying.
+    if !restarting && !state.reconnecting() {
+        state.restart_retries = 0;
+    }
     // The 删除角色 InputBox belongs to the character-select screen.
     if state.screen != SessionScreen::CharacterSelect {
         state.delete_prompt = None;
@@ -69,6 +75,11 @@ fn update_session_screen(state: &mut SessionState, event: SessionEvent) -> Vec<S
                 state.status.clear();
             }
         }
+        SessionEvent::ShowRegister(open) => super::register::show(state, open),
+        SessionEvent::EditRegister(field, value) => super::register::edit(state, field, value),
+        SessionEvent::SubmitRegister => return super::register::submit(state),
+        SessionEvent::RegisterAnswered(answer) => super::register::answered(state, answer),
+        SessionEvent::WebsiteNotOpened(reason) => super::register::website_not_opened(state, reason),
         SessionEvent::ToggleRemember => {
             if state.screen == SessionScreen::Login {
                 state.remember_account = !state.remember_account;
@@ -298,11 +309,6 @@ fn update_session_screen(state: &mut SessionState, event: SessionEvent) -> Vec<S
                 state.pending_logout = Some(kind);
             }
         }
-        SessionEvent::LogoutRefused => {
-            if state.pending_logout == Some(LogoutKind::OfflineTrust) {
-                state.pending_logout = None;
-            }
-        }
         SessionEvent::LogoutTimedOut => {
             if let Some(kind) = state.pending_logout.take() {
                 let mut effects = vec![SessionEffect::Disconnect];
@@ -313,6 +319,7 @@ fn update_session_screen(state: &mut SessionState, event: SessionEvent) -> Vec<S
         SessionEvent::SwitchPlayMode => return super::play_mode::switch_play_mode(state),
         SessionEvent::ConnectionLost => lose_connection(state),
         SessionEvent::ConnectionInterrupted => return super::reconnect::interrupt(state),
+        SessionEvent::ServerRestarting => state.restart_retries = super::reconnect::RESTART_RETRIES,
         SessionEvent::ReconnectDue => return super::reconnect::due(state),
         SessionEvent::ResumeTokenIssued(token) => super::reconnect::token_issued(state, token),
         SessionEvent::Kicked(reason) => {
@@ -351,14 +358,12 @@ fn connect_effect(state: &SessionState) -> SessionEffect {
 fn finish_logout(state: &mut SessionState, kind: LogoutKind) -> Vec<SessionEffect> {
     // 退出游戏 keeps the remembered login (here and on the server) so the
     // next start logs straight in; 返回登录 forgets and revokes it so the
-    // player stays on the login screen; 离线托管 hands the character to trust
-    // and returns to the login screen, so the server revoked the token with it.
+    // player stays on the login screen.
     state.auto_login = false;
     state.in_world = false;
     let forget = match kind {
         LogoutKind::Quit => None,
         LogoutKind::ReturnToLogin => Some(super::reconnect::forget(state, true)),
-        LogoutKind::OfflineTrust => Some(super::reconnect::forget(state, false)),
     };
     state.screen = SessionScreen::Login;
     state.password.clear();

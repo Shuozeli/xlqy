@@ -18,6 +18,7 @@ mod model;
 mod protection;
 mod save;
 mod skill_slots;
+mod unsaved;
 mod validation;
 
 pub use activity::{
@@ -27,6 +28,7 @@ pub use basic::BasicToggle;
 pub use filter_popup::FilterPopupDraft;
 pub use model::{AssistantConfigEditor, SkillPickerDraft};
 pub use skill_slots::skill_slot_count;
+pub use unsaved::UnsavedSettings;
 
 #[cfg(test)]
 mod save_tests;

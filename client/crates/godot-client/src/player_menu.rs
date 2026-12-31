@@ -14,12 +14,11 @@ fn action_id(action: PlayerMenuAction) -> String {
 
 /// The phone window that shows what the action asks for.
 fn window(action: PlayerMenuAction, menu: &PlayerMenu) -> &'static str {
-    let friend = matches!(menu.source, PlayerMenuSource::World { friend: true, .. });
     match action {
         PlayerMenuAction::Whisper => "chat",
-        PlayerMenuAction::Attributes | PlayerMenuAction::Equipment => "social",
-        // A stranger's 资料 is answered with a chat line.
-        PlayerMenuAction::Profile if friend => "social",
+        PlayerMenuAction::Attributes | PlayerMenuAction::Equipment | PlayerMenuAction::Profile => {
+            "social"
+        }
         PlayerMenuAction::Guild => "guild",
         _ => "",
     }

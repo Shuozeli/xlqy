@@ -5,7 +5,8 @@ use std::path::{Component, Path, PathBuf};
 
 use super::{AssetError, AssetReference, MAX_ASSET_BYTES};
 use crate::package_assets::reference::{
-    safe_registry_id, safe_relative_path, sheet_path, static_path,
+    block_sheet_path, enlarged_sheet_path, safe_registry_id, safe_relative_path, sheet_path,
+    static_path,
 };
 use crate::package_assets::PackageRead;
 
@@ -17,7 +18,9 @@ pub struct PackageAssets {
 
 impl PackageAssets {
     /// `entries` are generated from the versioned registry at build time.
-    /// Every ID and target is checked up front; no runtime JSON is accepted.
+    /// The spelling of every ID and path is checked up front. The files are
+    /// looked at when they are read, on the reader's thread: looking at all
+    /// 24,000 here held the first picture back for seconds on Windows.
     pub fn from_entries(root: &Path, entries: &[(&str, &str)]) -> Result<Self, AssetError> {
         let canonical_root = root.canonicalize().map_err(|_| AssetError::InvalidRoot)?;
         if !canonical_root.is_dir() {
@@ -30,7 +33,6 @@ impl PackageAssets {
         for &(id, raw_path) in entries {
             safe_registry_id(id)?;
             let relative = safe_relative_path(raw_path)?;
-            package.checked_file(&relative)?;
             if package.registry.insert(id.to_owned(), relative).is_some() {
                 return Err(AssetError::DuplicateId);
             }
@@ -46,6 +48,8 @@ impl PackageAssets {
             }
             AssetReference::Static(path) => static_path(path)?,
             AssetReference::ActorSheet(category, id) => sheet_path(category, id)?,
+            AssetReference::EnlargedActorSheet(category, id) => enlarged_sheet_path(category, id)?,
+            AssetReference::BlockSheet(category, id) => block_sheet_path(category, id)?,
         };
         self.checked_file(&relative)
     }

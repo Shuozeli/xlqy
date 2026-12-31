@@ -1,39 +1,65 @@
 //! 任务 detail text: source `<color=r,g,b>` markup, wrapping to the panel
-//! width, NPC link rows and the scrollable detail pane.
+//! width, links inside the text, NPC link rows and the scrollable pane.
 use bevy_egui::egui;
+use xlqy_core::wayfinding::{LinkTarget, TextRun};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
-use super::npc_link;
+use super::npc_link::{self, NpcLine};
 use super::view::TEXT;
 use crate::screen_ui::{frame::ScreenFrame, source_text};
-use crate::ui::TaskNpcLink;
+
+/// A piece of a line in one colour, one link or none.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct Span {
+    pub text: String,
+    pub color: egui::Color32,
+    pub link: Option<LinkTarget>,
+}
+
+pub(super) enum DetailLine {
+    Text(Vec<Span>),
+    Npc(NpcLine),
+}
+
+impl DetailLine {
+    /// A line of the window itself; `<color>` markup counts.
+    pub(super) fn plain(text: &str, color: egui::Color32) -> Self {
+        Self::Text(
+            parse_source_color_spans(text, color)
+                .into_iter()
+                .map(|(text, color)| Span { text, color, link: None })
+                .collect(),
+        )
+    }
+
+    /// A line of the quest's text with its links.
+    pub(super) fn quest(runs: Vec<TextRun>, default: egui::Color32) -> Self {
+        Self::Text(
+            runs.into_iter()
+                .map(|run| {
+                    let own = run.color.map(|[r, g, b]| egui::Color32::from_rgb(r, g, b));
+                    let plain = if run.link.is_some() { npc_link::LINK } else { default };
+                    Span { text: run.text, color: own.unwrap_or(plain), link: run.link }
+                })
+                .collect(),
+        )
+    }
+}
 
 pub(super) fn paint_wrapped(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
-    lines: &[(String, egui::Color32)],
-    links: &[(usize, TaskNpcLink)],
+    lines: Vec<DetailLine>,
     rect: (f32, f32, f32, f32),
 ) {
     let mut y = rect.1;
-    enum DetailVisual<'a> {
-        Link(usize, &'a TaskNpcLink),
-        Spans(Vec<(String, egui::Color32)>),
-    }
-
     let mut visual_lines = Vec::new();
-    for (source_line, (line, color)) in lines.iter().enumerate() {
-        if let Some((link_index, (_, link))) = links
-            .iter()
-            .enumerate()
-            .find(|(_, (at, _))| *at == source_line)
-        {
-            visual_lines.push(DetailVisual::Link(link_index, link));
-            continue;
-        }
-        let spans = parse_source_color_spans(line, *color);
-        for wrapped in wrap_colored_spans(&spans, rect.2) {
-            visual_lines.push(DetailVisual::Spans(wrapped));
+    for line in lines {
+        match line {
+            DetailLine::Text(spans) => {
+                visual_lines.extend(wrap_spans(&spans, rect.2).into_iter().map(DetailLine::Text));
+            }
+            npc => visual_lines.push(npc),
         }
     }
 
@@ -59,84 +85,100 @@ pub(super) fn paint_wrapped(
         detail_scroll = (detail_scroll + 1).min(max_scroll);
     }
     if max_scroll > 0 {
-        let up_rect = frame.rect(rect.0 + rect.2 + 2.0, rect.1, 12.0, 12.0);
-        let down_rect = frame.rect(rect.0 + rect.2 + 2.0, rect.1 + rect.3 - 12.0, 12.0, 12.0);
-        if frame
-            .interact(ui, "tasks.detail.scroll.up", up_rect)
-            .clicked()
-        {
+        let up_src = (rect.0 + rect.2 + 4.0, rect.1, 14.0, 14.0);
+        let down_src = (rect.0 + rect.2 + 4.0, rect.1 + rect.3 - 14.0, 14.0, 14.0);
+        if super::widgets::scroll_chevron(ui, frame, "tasks.detail.scroll.up", up_src, true) {
             detail_scroll = detail_scroll.saturating_sub(1);
         }
-        if frame
-            .interact(ui, "tasks.detail.scroll.down", down_rect)
-            .clicked()
-        {
+        if super::widgets::scroll_chevron(ui, frame, "tasks.detail.scroll.down", down_src, false) {
             detail_scroll = (detail_scroll + 1).min(max_scroll);
         }
-        ui.painter().text(
-            up_rect.center(),
-            egui::Align2::CENTER_CENTER,
-            "▲",
-            crate::screen_ui::fonts::source(frame.plane.scale),
-            TEXT,
-        );
-        ui.painter().text(
-            down_rect.center(),
-            egui::Align2::CENTER_CENTER,
-            "▼",
-            crate::screen_ui::fonts::source(frame.plane.scale),
-            TEXT,
-        );
     }
     ui.ctx()
         .data_mut(|data| data.insert_temp(scroll_id, detail_scroll));
 
+    // Counted from the top of the text, so that scrolling renames nothing.
+    let links_in = |line: &DetailLine| match line {
+        DetailLine::Text(spans) => (spans.iter().filter(|span| span.link.is_some()).count(), 0),
+        DetailLine::Npc(_) => (0, 1),
+    };
+    let hidden = &visual_lines[..detail_scroll];
+    let mut text_links: usize = hidden.iter().map(|line| links_in(line).0).sum();
+    let mut npc_links: usize = hidden.iter().map(|line| links_in(line).1).sum();
     let mut line_index = 0usize;
     for item in visual_lines.iter().skip(detail_scroll).take(visible_lines) {
         if y + 12.0 > rect.1 + rect.3 {
             return;
         }
         match item {
-            DetailVisual::Link(link_index, link) => {
-                npc_link::paint(ui, frame, link, *link_index, (rect.0, y), TEXT);
+            DetailLine::Npc(line) => {
+                npc_link::paint(ui, frame, line, npc_links, (rect.0, y), TEXT);
+                npc_links += 1;
             }
-            DetailVisual::Spans(spans) => {
-                let borrowed: Vec<(&str, egui::Color32)> = spans
-                    .iter()
-                    .map(|(text, color)| (text.as_str(), *color))
-                    .collect();
-                let value: String = spans.iter().map(|(text, _)| text.as_str()).collect();
-                let first_color = spans.first().map_or(TEXT, |(_, color)| *color);
-                let size = source_text::paint(
-                    ui,
-                    frame.plane,
-                    frame.rect(rect.0, y, rect.2, 12.0).min,
-                    &borrowed,
-                );
-                let id = format!("tasks.detail.line.{line_index}");
-                frame.record(
-                    &id,
-                    "window.Task",
-                    UiNodeKind::Text,
-                    (rect.0, y, rect.2, 12.0),
-                    vec![UiPaintTrace::Text {
-                        value: value.clone(),
-                        role: "tasks.detail".into(),
-                        font_size_centi: 1200,
-                        color: format!(
-                            "#{:02x}{:02x}{:02x}",
-                            first_color.r(),
-                            first_color.g(),
-                            first_color.b()
-                        ),
-                    }],
-                    None,
-                );
-                frame.observe_text(&id, &value, 12.0, size);
+            DetailLine::Text(spans) => {
+                paint_spans(ui, frame, spans, (rect.0, y, rect.2), line_index, &mut text_links);
                 line_index += 1;
             }
         }
         y += 15.0;
+    }
+}
+
+/// One line of text; its links are clickable.
+fn paint_spans(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    spans: &[Span],
+    (x, y, width): (f32, f32, f32),
+    line_index: usize,
+    text_links: &mut usize,
+) {
+    let mut painted: Vec<(&str, egui::Color32)> = Vec::new();
+    let mut links = Vec::new();
+    let mut at = x;
+    for span in spans {
+        let span_width = source_text::width(&span.text);
+        let mut colour = span.color;
+        if let Some(link) = &span.link {
+            let id = npc_link::text_link_id(*text_links);
+            *text_links += 1;
+            let area = (at, y, span_width);
+            let event = npc_link::go_to(link);
+            let (response, shown) =
+                npc_link::interact(ui, frame, &id, &event, area, Some(span.color));
+            colour = shown;
+            links.push((id, area, span, response, colour));
+        }
+        painted.push((span.text.as_str(), colour));
+        at += span_width;
+    }
+    let value: String = spans.iter().map(|span| span.text.as_str()).collect();
+    let first_color = spans.first().map_or(TEXT, |span| span.color);
+    let size =
+        source_text::paint(ui, frame.plane, frame.rect(x, y, width, 12.0).min, &painted);
+    let id = format!("tasks.detail.line.{line_index}");
+    frame.record(
+        &id,
+        "window.Task",
+        UiNodeKind::Text,
+        (x, y, width, 12.0),
+        vec![UiPaintTrace::Text {
+            value: value.clone(),
+            role: "tasks.detail".into(),
+            font_size_centi: 1200,
+            color: format!(
+                "#{:02x}{:02x}{:02x}",
+                first_color.r(),
+                first_color.g(),
+                first_color.b()
+            ),
+        }],
+        None,
+    );
+    frame.observe_text(&id, &value, 12.0, size);
+    for (id, area, span, response, colour) in links {
+        let text = (span.text.as_str(), span.text.clone());
+        npc_link::observe(frame, &id, area, text, (&response, colour), size.y);
     }
 }
 
@@ -187,29 +229,25 @@ pub(super) fn parse_source_color_spans(
     spans
 }
 
-pub(super) fn wrap_colored_spans(
-    spans: &[(String, egui::Color32)],
-    max_width: f32,
-) -> Vec<Vec<(String, egui::Color32)>> {
-    let mut lines: Vec<Vec<(String, egui::Color32)>> = Vec::new();
-    let mut current_line: Vec<(String, egui::Color32)> = Vec::new();
+pub(super) fn wrap_spans(spans: &[Span], max_width: f32) -> Vec<Vec<Span>> {
+    let mut lines: Vec<Vec<Span>> = Vec::new();
+    let mut current_line: Vec<Span> = Vec::new();
     let mut line_width = 0.0;
-    for (text, color) in spans {
-        for ch in text.chars() {
+    for span in spans {
+        // A piece never grows into the next one: two links stay two.
+        let mut fresh = true;
+        for ch in span.text.chars() {
             let ch_w = if ch.is_ascii() { 6.0 } else { 12.0 };
             if !current_line.is_empty() && line_width + ch_w > max_width {
                 lines.push(std::mem::take(&mut current_line));
                 line_width = 0.0;
+                fresh = true;
             }
-            if let Some((last_text, last_color)) = current_line.last_mut() {
-                if *last_color == *color {
-                    last_text.push(ch);
-                } else {
-                    current_line.push((ch.to_string(), *color));
-                }
-            } else {
-                current_line.push((ch.to_string(), *color));
+            match current_line.last_mut().filter(|_| !fresh) {
+                Some(last) => last.text.push(ch),
+                None => current_line.push(Span { text: ch.to_string(), ..span.clone() }),
             }
+            fresh = false;
             line_width += ch_w;
         }
     }

@@ -41,8 +41,8 @@ use crate::models::{
     QuestionCommandKind as ModelQuestionCommandKind, S2cMsg, ShopCurrency as ModelShopCurrency,
     ShopItemView as ModelShopItemView, ShopKind as ModelShopKind,
     SkillCommandKind as ModelSkillCommandKind, SkillEntry as ModelSkillEntry,
-    SkillPresentationKind as ModelSkillPresentationKind, TaskCommandKind as ModelTaskCommandKind,
-    TaskLifecycleRecord as ModelTaskLifecycleRecord,
+    SkillPresentationKind as ModelSkillPresentationKind, SystemLineKind,
+    TaskCommandKind as ModelTaskCommandKind, TaskLifecycleRecord as ModelTaskLifecycleRecord,
     TaskLifecycleStatus as ModelTaskLifecycleStatus, TaskObjectiveKind as ModelTaskObjectiveKind,
     TaskObjectiveRecord as ModelTaskObjectiveRecord, TaskPanelKind as ModelTaskPanelKind,
     TaskPresentationTimer as ModelTaskPresentationTimer, TeamControlKind as ModelTeamControlKind,
@@ -52,6 +52,7 @@ use crate::models::{
     VendingListing as ModelVendingListing, VendingWord as ModelVendingWord,
 };
 use crate::proto::wrapper::xlqy3::proto as assistant_gen;
+use crate::proto::wrapper::xlqy3::proto::SystemKind;
 use crate::wu_xing::WuXing as RustWuXing;
 
 // ── Generated type aliases ─────────────────────────────────────────────────────
@@ -195,8 +196,6 @@ use crate::proto::wrapper::xlqy3::proto::{
     C2sTradeCommandArgs,
     C2sTransferStoreGold,
     C2sTransferStoreGoldArgs,
-    C2sTrustManage,
-    C2sTrustManageArgs,
     C2sUnequip,
     C2sUnequipArgs,
     C2sUseItem,
@@ -687,6 +686,27 @@ fn source_ascension_class_to_gen(value: u8) -> GenAscensionClass {
     }
 }
 
+fn system_kind_to_gen(kind: SystemLineKind) -> SystemKind {
+    match kind {
+        SystemLineKind::Announcement => SystemKind::Announcement,
+        SystemLineKind::Refusal => SystemKind::Refusal,
+        SystemLineKind::Gain => SystemKind::Gain,
+        SystemLineKind::Assistant => SystemKind::Assistant,
+        SystemLineKind::Social => SystemKind::Social,
+    }
+}
+
+fn system_kind_from_gen(kind: SystemKind) -> Option<SystemLineKind> {
+    Some(match kind {
+        SystemKind::Announcement => SystemLineKind::Announcement,
+        SystemKind::Refusal => SystemLineKind::Refusal,
+        SystemKind::Gain => SystemLineKind::Gain,
+        SystemKind::Assistant => SystemLineKind::Assistant,
+        SystemKind::Social => SystemLineKind::Social,
+        _ => return None,
+    })
+}
+
 fn move_ack_kind_from_gen(kind: GenMoveAckKind) -> ModelMoveAckKind {
     match kind {
         GenMoveAckKind::Ack => ModelMoveAckKind::Ack,
@@ -783,6 +803,7 @@ fn build_npc_views<'fbb>(
         let guild_title = fbb.create_shared_string(&n.guild_title);
         let sale_ad = fbb.create_shared_string(&n.sale_ad);
         let owner_name = fbb.create_shared_string(&n.owner_name);
+        let active_title = fbb.create_shared_string(&n.active_title);
         let mount_appearance = n
             .mount_appearance
             .as_ref()
@@ -833,6 +854,8 @@ fn build_npc_views<'fbb>(
                 weapon_class: n.weapon_class,
                 mount_appearance,
                 hidden: n.hidden,
+                active_title: Some(active_title),
+                active_title_tier: n.active_title_tier,
             },
         ));
     }
@@ -906,6 +929,16 @@ fn build_item_slot<'fbb>(
     let pet_name = fbb.create_string(&item.pet_name);
     let (inlay_stacks, refine_lines) = crate::equipment_refine::build_item_progression(fbb, item);
     let (spring_heal, spring_interval) = spring_heal_fields(item);
+    let v3_innate_affixes = (!item.innate_affixes.is_empty()).then(|| {
+        let strs: Vec<_> = item
+            .innate_affixes
+            .iter()
+            .map(|affix| fbb.create_string(&affix.line()))
+            .collect();
+        fbb.create_vector(&strs)
+    });
+    let v3_enchant_label = (!item.v3_enchant_label.is_empty())
+        .then(|| fbb.create_string(&item.v3_enchant_label));
     GenItemSlot::create(
         fbb,
         &GenItemSlotArgs {
@@ -916,7 +949,6 @@ fn build_item_slot<'fbb>(
             kind: GenItemKind(item.kind),
             wear: item.wear,
             wear_max: item.wear_max,
-            identified: item.identified,
             expires_at_day: item.expires_at_day,
             item_class: item.item_class,
             quality: item.quality,
@@ -939,6 +971,11 @@ fn build_item_slot<'fbb>(
             pet_spring_expires_day: item.pet_spring_expires_day,
             pet_spring_heal: spring_heal,
             pet_spring_interval_secs: spring_interval,
+            v3_innate_affixes,
+            v3_enchant_label,
+            v3_enchant_remaining_secs: item.v3_enchant_remaining_secs,
+            // Not used: 灵泉 is `pet_spring_expires_day`.
+            v3_pet_spring_remaining_secs: 0,
         },
     )
 }
@@ -1016,7 +1053,6 @@ fn model_item_slot(value: WrapperItemSlot<'_>) -> Option<ModelItemSlot> {
         kind: value.kind().0,
         wear: value.wear(),
         wear_max: value.wear_max(),
-        identified: value.identified(),
         expires_at_day: value.expires_at_day(),
         item_class: value.item_class(),
         quality: value.quality(),
@@ -1038,6 +1074,15 @@ fn model_item_slot(value: WrapperItemSlot<'_>) -> Option<ModelItemSlot> {
         pet_spring_expires_day: value.pet_spring_expires_day(),
         pet_aptitude: value.pet_aptitude(),
         mount_tier: value.mount_tier(),
+        item_uid: 0,
+        expires_at_ms: 0,
+        // The message has only their text, for people to read.
+        innate_affixes: Vec::new(),
+        v3_enchant_id: String::new(),
+        v3_enchant_value: 0,
+        v3_enchant_label: value.v3_enchant_label().unwrap_or("").to_owned(),
+        v3_enchant_expires_ms: 0,
+        v3_enchant_remaining_secs: value.v3_enchant_remaining_secs(),
     })
 }
 
@@ -1149,6 +1194,8 @@ fn model_npc_view(n: WrapperNpcView<'_>) -> ModelNpcView {
         weapon_class: n.weapon_class(),
         mount_appearance: n.mount_appearance().map(crate::mount_appearance::decode),
         hidden: n.hidden(),
+        active_title: n.active_title().unwrap_or("").to_string(),
+        active_title_tier: n.active_title_tier(),
     }
 }
 
@@ -1802,7 +1849,6 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
             recover_thew,
             recover_mana,
             recover_dander,
-            manage_time_seconds,
             status_effects,
             control,
         } => {
@@ -1836,7 +1882,8 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
                     recover_thew: *recover_thew,
                     recover_mana: *recover_mana,
                     recover_dander: *recover_dander,
-                    manage_time_seconds: *manage_time_seconds,
+                    // Retired slot (离线托管 is gone).
+                    manage_time_seconds: 0,
                     status_effects: Some(status_effects),
                     speed_seconds: control.speed_seconds,
                     fixup_seconds: control.fixup_seconds,
@@ -1844,6 +1891,7 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
                     hide_seconds: control.hide_seconds,
                     find_hide_seconds: control.find_hide_seconds,
                     immunity_seconds: control.immunity_seconds,
+                    speed_change: control.speed_change,
                 },
             );
             (AnyS2c::S2cStateUpdate, inner.as_union_value())
@@ -2508,6 +2556,33 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
                     to: Some(to_s),
                     text: Some(text_s),
                     item_receipt: false,
+                    shown: None,
+                    system_kind: SystemKind::SystemKindUnspecified,
+                },
+            );
+            (AnyS2c::S2cChat, inner.as_union_value())
+        }
+        S2cMsg::ChatShown {
+            channel,
+            from,
+            to,
+            text,
+            item,
+        } => {
+            let from_s = fbb.create_string(from);
+            let to_s = fbb.create_string(to);
+            let text_s = fbb.create_string(text);
+            let shown = build_item_slot(fbb, item);
+            let inner = S2cChat::create(
+                fbb,
+                &S2cChatArgs {
+                    channel: Channel(*channel),
+                    from: Some(from_s),
+                    to: Some(to_s),
+                    text: Some(text_s),
+                    item_receipt: false,
+                    shown: Some(shown),
+                    system_kind: SystemKind::SystemKindUnspecified,
                 },
             );
             (AnyS2c::S2cChat, inner.as_union_value())
@@ -2524,6 +2599,26 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
                     to: Some(to_s),
                     text: Some(text_s),
                     item_receipt: true,
+                    shown: None,
+                    system_kind: SystemKind::SystemKindUnspecified,
+                },
+            );
+            (AnyS2c::S2cChat, inner.as_union_value())
+        }
+        S2cMsg::SystemLine { kind, text } => {
+            let from_s = fbb.create_string("");
+            let to_s = fbb.create_string("");
+            let text_s = fbb.create_string(text);
+            let inner = S2cChat::create(
+                fbb,
+                &S2cChatArgs {
+                    channel: Channel(crate::chat_channel::SYSTEM),
+                    from: Some(from_s),
+                    to: Some(to_s),
+                    text: Some(text_s),
+                    item_receipt: false,
+                    shown: None,
+                    system_kind: system_kind_to_gen(*kind),
                 },
             );
             (AnyS2c::S2cChat, inner.as_union_value())
@@ -3797,6 +3892,8 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
         AnyC2s::C2sPlayerLogRequest => crate::player_log::codec::decode_c2s(wrapper),
         AnyC2s::C2sWelfareRequest => crate::welfare::codec::decode_c2s(wrapper),
         AnyC2s::C2sMailboxRequest => crate::mailbox::codec::decode_c2s(wrapper),
+        AnyC2s::C2sFeedback => crate::feedback::decode_c2s(wrapper),
+        AnyC2s::C2sV3Action => crate::v3::codec::decode_c2s(wrapper),
         AnyC2s::C2sAfkRequest => crate::afk::codec::decode_c2s(wrapper),
         AnyC2s::C2sJump => crate::jump::decode_c2s(wrapper),
         AnyC2s::C2sLogin => {
@@ -3973,6 +4070,14 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 learned: m.learned(),
             })
         }
+        AnyC2s::C2sAssistantSnapshotRequest => {
+            let message = wrapper
+                .msg_as_c2s_assistant_snapshot_request()
+                .ok_or_else(|| anyhow!("missing C2sAssistantSnapshotRequest"))?;
+            Ok(C2sMsg::AssistantSnapshotRequest {
+                client_request_id: message.client_request_id(),
+            })
+        }
         AnyC2s::C2sAssistantStatisticsRefresh => {
             let message = wrapper
                 .msg_as_c2s_assistant_statistics_refresh()
@@ -4096,6 +4201,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 channel: m.channel().0,
                 text: m.text().unwrap_or("").to_string(),
                 to: m.to().unwrap_or("").to_string(),
+                show: m.show().unwrap_or("").to_string(),
             })
         }
         AnyC2s::C2sPickup => {
@@ -4498,12 +4604,6 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 .msg_as_c2s_revive()
                 .ok_or_else(|| anyhow!("missing C2sRevive"))?;
             Ok(C2sMsg::Revive { method: m.method() })
-        }
-        AnyC2s::C2sTrustManage => {
-            wrapper
-                .msg_as_c2s_trust_manage()
-                .ok_or_else(|| anyhow!("missing C2sTrustManage"))?;
-            Ok(C2sMsg::TrustManage)
         }
         AnyC2s::C2sGuildInspect => {
             let m = wrapper
@@ -5218,6 +5318,25 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
         C2sMsg::MailboxRequest { action, mail_id } => {
             crate::mailbox::codec::encode_c2s(fbb, *action, *mail_id)
         }
+        C2sMsg::Feedback { text, details } => crate::feedback::encode_c2s(fbb, text, details),
+        C2sMsg::V3Action {
+            action,
+            param_str,
+            param_u64,
+            min_tier,
+            min_affixes,
+            min_gold_affixes,
+            filter,
+        } => crate::v3::codec::encode_c2s(
+            fbb,
+            *action,
+            param_str,
+            *param_u64,
+            *min_tier,
+            *min_affixes,
+            *min_gold_affixes,
+            *filter,
+        ),
         C2sMsg::SetLocale { locale } => {
             let inner = assistant_gen::C2sSetLocale::create(
                 fbb,
@@ -5301,6 +5420,18 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
                 },
             );
             (AnyC2s::C2sDebugSkillFixture, inner.as_union_value())
+        }
+        C2sMsg::AssistantSnapshotRequest { client_request_id } => {
+            let inner = assistant_gen::C2sAssistantSnapshotRequest::create(
+                fbb,
+                &assistant_gen::C2sAssistantSnapshotRequestArgs {
+                    client_request_id: *client_request_id,
+                },
+            );
+            (
+                AnyC2s::C2sAssistantSnapshotRequest,
+                inner.as_union_value(),
+            )
         }
         C2sMsg::AssistantStatisticsRefresh {
             client_request_id,
@@ -5428,15 +5559,17 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             );
             (AnyC2s::C2sAssistantExchange, inner.as_union_value())
         }
-        C2sMsg::Chat { channel, text, to } => {
+        C2sMsg::Chat { channel, text, to, show } => {
             let t = fbb.create_string(text);
             let to = fbb.create_string(to);
+            let show = (!show.is_empty()).then(|| fbb.create_string(show));
             let inner = C2sChat::create(
                 fbb,
                 &C2sChatArgs {
                     channel: Channel(*channel),
                     text: Some(t),
                     to: Some(to),
+                    show,
                 },
             );
             (AnyC2s::C2sChat, inner.as_union_value())
@@ -6018,10 +6151,6 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             );
             (AnyC2s::C2sSkillCommand, inner.as_union_value())
         }
-        C2sMsg::TrustManage => {
-            let inner = C2sTrustManage::create(fbb, &C2sTrustManageArgs {});
-            (AnyC2s::C2sTrustManage, inner.as_union_value())
-        }
         C2sMsg::GuildInspect {
             client_request_id,
             target,
@@ -6581,7 +6710,6 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
                 recover_thew: m.recover_thew(),
                 recover_mana: m.recover_mana(),
                 recover_dander: m.recover_dander(),
-                manage_time_seconds: m.manage_time_seconds(),
                 dander_max: m.dander_max(),
                 status_effects,
                 control: crate::models::ControlTimers {
@@ -6591,6 +6719,7 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
                     hide_seconds: m.hide_seconds().max(0),
                     find_hide_seconds: m.find_hide_seconds().max(0),
                     immunity_seconds: m.immunity_seconds().max(0),
+                    speed_change: m.speed_change().signum(),
                 },
             })
         }
@@ -6631,11 +6760,19 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
                     text: m.text().unwrap_or("").to_string(),
                 });
             }
-            Ok(S2cMsg::Chat {
-                channel: m.channel().0,
-                from: m.from().unwrap_or("").to_string(),
-                to: m.to().unwrap_or("").to_string(),
-                text: m.text().unwrap_or("").to_string(),
+            if let Some(kind) = system_kind_from_gen(m.system_kind()) {
+                return Ok(S2cMsg::SystemLine {
+                    kind,
+                    text: m.text().unwrap_or("").to_string(),
+                });
+            }
+            let channel = m.channel().0;
+            let from = m.from().unwrap_or("").to_string();
+            let to = m.to().unwrap_or("").to_string();
+            let text = m.text().unwrap_or("").to_string();
+            Ok(match m.shown().and_then(model_item_slot) {
+                Some(item) => S2cMsg::ChatShown { channel, from, to, text, item: Box::new(item) },
+                None => S2cMsg::Chat { channel, from, to, text },
             })
         }
         AnyS2c::S2cLevelUp => {
@@ -7994,6 +8131,7 @@ pub fn is_world_snapshot_frame(buf: &[u8]) -> bool {
                     | AnyS2c::S2cPlayerLogAppend
                     | AnyS2c::S2cWelfareStatus
                     | AnyS2c::S2cMailboxStatus
+                    | AnyS2c::S2cV3State
                     | AnyS2c::S2cAfkStatus
                     | AnyS2c::S2cNpcTaskMarks
             )
@@ -8159,6 +8297,8 @@ mod tests {
             weapon_class: 0,
             mount_appearance: None,
             hidden: false,
+            active_title: String::new(),
+            active_title_tier: 0,
         }
     }
 
@@ -8544,10 +8684,24 @@ mod tests {
     }
 
     #[test]
-    fn offline_trust_request_is_a_typed_protocol_round_trip() {
-        let decoded =
-            decode_c2s(&encode_c2s(&C2sMsg::TrustManage)).expect("decode typed trust request");
-        assert!(matches!(decoded, C2sMsg::TrustManage));
+    fn a_retired_offline_trust_request_is_not_a_command() {
+        // Arrange
+        let mut fbb = FlatBufferBuilder::new();
+        let request = assistant_gen::C2sTrustManage::create(&mut fbb, &Default::default());
+        let wrapper = C2sWrapper::create(
+            &mut fbb,
+            &C2sWrapperArgs {
+                msg_type: AnyC2s::C2sTrustManage,
+                msg: Some(request.as_union_value()),
+            },
+        );
+        fbb.finish_size_prefixed(wrapper, None);
+
+        // Act
+        let decoded = decode_c2s(fbb.finished_data());
+
+        // Assert
+        assert!(decoded.is_err());
     }
 
     #[test]
@@ -9176,7 +9330,6 @@ mod tests {
                 quantity: 1,
                 item_class: 2,
                 quality: 1,
-                identified: false,
                 appearance_flags: 0x0011_1001,
                 ..ModelItemSlot::default()
             },
@@ -10666,7 +10819,6 @@ mod tests {
             recover_thew: 400_000,
             recover_mana: 300_000,
             recover_dander: 200_000,
-            manage_time_seconds: 90_000,
             status_effects: vec![ModelActiveStatusEffect {
                 kind: crate::models::StatusEffectKind::SelfSkill,
                 effect_id: "释家/密宗/001".into(),
@@ -10681,6 +10833,7 @@ mod tests {
                 hide_seconds: 12,
                 find_hide_seconds: 9,
                 immunity_seconds: 5,
+                speed_change: -1,
             },
         }))
         .expect("decode typed mounted state update");
@@ -10699,7 +10852,6 @@ mod tests {
                 recover_thew: 400_000,
                 recover_mana: 300_000,
                 recover_dander: 200_000,
-                manage_time_seconds: 90_000,
                 dander_max: 80,
                 control: crate::models::ControlTimers {
                     speed_seconds: 7,
@@ -10708,6 +10860,7 @@ mod tests {
                     hide_seconds: 12,
                     find_hide_seconds: 9,
                     immunity_seconds: 5,
+                    speed_change: -1,
                 },
                 ref status_effects,
                 ref sale_ad,
@@ -10751,7 +10904,6 @@ mod tests {
             recover_thew: 0,
             recover_mana: 0,
             recover_dander: 0,
-            manage_time_seconds: 0,
             status_effects: Vec::new(),
             control: Default::default(),
         }))
@@ -11104,6 +11256,16 @@ mod tests {
                 client_request_id: 3,
                 run_id: 9,
                 expected_runtime_revision: 5,
+            }
+        ));
+
+        assert!(matches!(
+            decode_c2s(&encode_c2s(&C2sMsg::AssistantSnapshotRequest {
+                client_request_id: 42,
+            }))
+            .expect("typed assistant snapshot request C2S"),
+            C2sMsg::AssistantSnapshotRequest {
+                client_request_id: 42,
             }
         ));
 

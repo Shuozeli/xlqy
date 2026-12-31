@@ -1,4 +1,4 @@
-use super::{ClientView, FloorItemView, S2cMsg, SessionVisibility};
+use super::{ClientView, FloorItem, FloorItemView, S2cMsg, SessionVisibility};
 
 impl SessionVisibility {
     pub(super) fn source_item_list(items: &[FloorItemView]) -> Vec<FloorItemView> {
@@ -20,8 +20,32 @@ impl SessionVisibility {
             .collect()
     }
 
+    /// Those of the map's `items` the client has in its source `m_NearList`,
+    /// in admission order: a reintroduced item appends to this connection's
+    /// list, even if its authoritative world node is older than another's.
+    pub(crate) fn source_floor_items_of<'a>(
+        &self,
+        map_id: &str,
+        items: &'a [FloorItem],
+    ) -> Vec<&'a FloorItem> {
+        if self.map_id != map_id || self.source_floor_ids.is_empty() {
+            return Vec::new();
+        }
+        let mut lying = std::collections::HashMap::new();
+        for item in items {
+            if self.source_floor_ids.contains(&item.id) {
+                lying.entry(item.id.as_str()).or_insert(item);
+            }
+        }
+        self.visible_floor_items
+            .iter()
+            .filter_map(|item| lying.remove(item.id.as_str()))
+            .collect()
+    }
+
     /// The source `m_NearList` floor items in admission order: the client
     /// list restricted to what the player-centred source box admitted.
+    #[cfg(test)]
     pub(crate) fn source_floor_items(&self, map_id: &str) -> Vec<FloorItemView> {
         if self.map_id != map_id {
             return Vec::new();

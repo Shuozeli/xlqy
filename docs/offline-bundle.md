@@ -1,5 +1,7 @@
 # 完整版离线安装包（offline bundle）
 
+> 3.0.6 起，群文件里的完整版 zip 由素材包、程序、更新三种文件代替，见 [`file-packs.md`](file-packs.md)。这里的打包脚本和启动器读取方式保留，仍然可用。
+
 状态：已实现（2026-11-19，启动器 build 3 起生效）。相关：[`installer-launcher-design.md`](installer-launcher-design.md)（内容模型、信任链、安装事务）、
 [`dist-deploy-runbook.md`](dist-deploy-runbook.md)（发布站点）、[`deployment.md`](deployment.md)。
 
@@ -29,6 +31,9 @@ xlqy-payload/
 | `XLQY-<版本>-完整版-Windows.zip` | `XLQY-<版本>-Windows/XLQY-Setup.exe`、`xlqy-payload/`、`README.txt` |
 | `XLQY-<版本>-完整版-macOS.zip` | `XLQY-<版本>-macOS/XLQY 安装程序.app`（payload 在 `Contents/Resources/xlqy-payload`，整包 ad-hoc 重签）、`README.txt` |
 
+- **超过 4 GiB 时拆成几个 zip**（3.0 起，仅 Windows）：`…-完整版-Windows-1.zip`、`-2.zip`……外层文件夹同名，第 1 个有 Setup、标记和一部分 blob，
+  其余只有 blob（`launcher/release/split_payload.py`）。玩家解压到同一处就是一个文件夹；资源管理器给每个 zip 各建一个文件夹时，
+  Setup 会到旁边找（`offline::other_parts`）。少一个 zip 时，缺的 blob 从网上下载。
 - zip 为 STORED（blob 已是 zstd），UTF-8 文件名、固定时间戳；macOS 包记录 unix 权限（解压后 Setup 仍可执行）。zip 内路径只用 ASCII（Windows 资源管理器兼容），外层文件名用中文。
 - Setup 默认取自 **payload 自己的已签名 launcher 清单**（解出后逐文件核对 SHA-256），因此与同一渠道发布的启动器逐字节相同；打包工具检查它含 `xlqy-offline-payload-support-1`
   标记（`cli roots` 打印 `offline_payload=`），不含（build ≤ 2）就拒绝打包。

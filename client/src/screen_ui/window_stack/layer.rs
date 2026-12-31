@@ -32,6 +32,8 @@ pub(in crate::screen_ui) fn window_layer_id(window: crate::ui::WindowId) -> egui
         crate::ui::WindowId::ActivityHub => "xlqy.screen.activity-hub".to_owned(),
         crate::ui::WindowId::Mailbox => "xlqy.screen.mailbox".to_owned(),
         crate::ui::WindowId::DailyPanel => "xlqy.screen.daily-panel".to_owned(),
+        crate::ui::WindowId::Feedback => "xlqy.screen.feedback".to_owned(),
+        crate::ui::WindowId::Chat => "xlqy.screen.chat-popup".to_owned(),
     };
     egui::LayerId::new(egui::Order::Foreground, egui::Id::new(area))
 }

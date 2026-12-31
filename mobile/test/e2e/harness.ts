@@ -64,7 +64,13 @@ export function resolveSerial(): string {
  * too, with no phone, no emulator and no window. Taps go through the engine's
  * own input. It draws nothing, so steps that look at pictures need a device.
  */
-export const HEADLESS = process.env.XLQY_E2E_HEADLESS === '1';
+export const HEADLESS = ['1', 'draw'].includes(process.env.XLQY_E2E_HEADLESS ?? '');
+
+/**
+ * `XLQY_E2E_HEADLESS=draw` (macOS): as `1`, and the client draws every picture
+ * as on a phone (OpenGL), still without a window. `hud_watch.gd` looks at them.
+ */
+export const DRAWN = process.env.XLQY_E2E_HEADLESS === 'draw';
 
 export const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 
@@ -84,6 +90,9 @@ function findFreePort(): Promise<number> {
     srv.on('error', reject);
   });
 }
+
+/** Longer waits on a slow emulator (`XLQY_E2E_WAIT_FACTOR=4`). */
+const WAIT_FACTOR = Number(process.env.XLQY_E2E_WAIT_FACTOR ?? 1);
 
 function waitTcpReady(host: string, port: number, timeoutMs = 20_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
@@ -112,6 +121,8 @@ function httpGetText(url: string): Promise<string> {
     http
       .get(url, (res) => {
         let data = '';
+        // A character may arrive in two pieces
+        res.setEncoding('utf8');
         res.on('data', (chunk) => {
           data += chunk;
         });
@@ -151,6 +162,8 @@ function httpPostJson(port: number, urlPath: string, payload: unknown): Promise<
       },
       (res) => {
         let data = '';
+        // A character may arrive in two pieces
+        res.setEncoding('utf8');
         res.on('data', (chunk) => {
           data += chunk;
         });
@@ -169,11 +182,35 @@ function httpPostJson(port: number, urlPath: string, payload: unknown): Promise<
   });
 }
 
+/** One look of `hud_watch.gd` at the screen. */
+export interface HudLook {
+  /** Seconds since the start. */
+  at: number;
+  /** Keys that are a plain white square now. */
+  white: string[];
+  /** Keys and maps that were looked at. */
+  seen: number;
+  /** Pictures `BakedFace` holds, and names it has used since the start. */
+  looks: number;
+  names: number;
+  textureMiB: number;
+  heapMiB: number;
+}
+
 /**
  * A second player for the multiplayer suites: the same native Godot client and
  * GDExtension as the APK, run headless on the host and driven over the same
  * E2E RPC as the device. No browser is involved.
  */
+/** The script errors a headless Godot wrote to its log. */
+function scriptErrorsIn(logPath: string): string[] {
+  try {
+    return readFileSync(logPath, 'utf8').split('\n').filter((line) => line.includes('SCRIPT ERROR:'));
+  } catch {
+    return [];
+  }
+}
+
 export class GodotPeerClient {
   constructor(
     private readonly proc: ChildProcess,
@@ -211,7 +248,7 @@ export class GodotPeerClient {
     label = 'peer condition',
     intervalMs = 120,
   ): Promise<T> {
-    const deadline = Date.now() + timeoutMs;
+    const deadline = Date.now() + timeoutMs * WAIT_FACTOR;
     let lastErr: unknown = null;
     while (Date.now() <= deadline) {
       try {
@@ -223,7 +260,7 @@ export class GodotPeerClient {
       await sleep(intervalMs);
     }
     throw new Error(
-      `Peer timed out after ${timeoutMs}ms waiting for ${label}${lastErr ? ` (${String(lastErr)})` : ''}`,
+      `Peer timed out after ${timeoutMs * WAIT_FACTOR}ms waiting for ${label}${lastErr ? ` (${String(lastErr)})` : ''}`,
     );
   }
 
@@ -325,11 +362,89 @@ export class GodotPeerClient {
   }
 }
 
+/** A key of a 3.0 page wherever it is: choices, list, cards or foot. */
+export function v3Key(page: any, id: string): any {
+  const keys = [
+    ...(page.choices ?? []).flatMap((choice: any) => choice.keys),
+    ...(page.picks ?? []).map((pick: any) => pick.key),
+    ...(page.cards ?? []).flatMap((card: any) => card.keys),
+    ...(page.foot ?? []),
+  ];
+  return keys.find((key: any) => key.id === id);
+}
+
+/** Every text of a 3.0 page: its own lines and those of its cards. */
+export function v3Text(page: any): string {
+  const cards = (page.cards ?? []).flatMap((card: any) => [{ text: card.title }, { text: card.badge }, ...card.lines]);
+  return [...(page.lines ?? []), ...cards].map((line: any) => line.text).join('\n');
+}
+
+type V3Affix = { id: string; label: string; value: number; unit: string; is_gold: boolean };
+
+/** A character's 3.0 record as the server stores it: pieces with their own lines, and stacks. */
+export function v3Record(goods: {
+  pieces?: { name: string; tier: string; level: number; slot?: number; affixes?: V3Affix[] }[];
+  stacks?: { name: string; category: string; quantity: number }[];
+  /** The ids of the titles that were won, and the one that is worn. */
+  titles?: string[];
+  worn?: string;
+}): unknown {
+  let uid = 0;
+  const equip_bag = (goods.pieces ?? []).map((piece) => ({
+    item_uid: (uid += 1),
+    name: piece.name,
+    slot_kind: piece.slot ?? 0, // 武器
+    tier: piece.tier,
+    level: piece.level,
+    enhance_stars: 0,
+    affixes: piece.affixes ?? [],
+    temp_enchant: null,
+  }));
+  const item_bag = (goods.stacks ?? []).map((stack) => ({
+    item_uid: (uid += 1),
+    bound: false,
+    mount_affixes: [],
+    ...stack,
+  }));
+  return {
+    bag: { next_uid: uid, equip_bag, item_bag, stalled_equips: {} },
+    filter_rule: {
+      auto_recycle_enabled: false,
+      min_affix_count: 0,
+      min_gold_affixes: 0,
+      always_keep_min_tier: 'immortal',
+    },
+    soft_pity: { gold_equip_dry: 0, enhance_gem_dry: 0, rare_consumable_dry: 0 },
+    gacha_pity: { mythic_pity: 0, rare_pity: 0, total_pulls: 0 },
+    titles: {
+      equipped_title_id: goods.worn ?? null,
+      owned: (goods.titles ?? []).map((id) => ({ id, unlocked_at_ms: 1, expires_at_ms: 0 })),
+    },
+  };
+}
+
+/** The seeder knows no 3.0 goods; they go straight into the save before the server starts. */
+function writeV3Records(dbPath: string, records: Record<string, unknown>): void {
+  const { DatabaseSync } = process.getBuiltinModule('node:sqlite');
+  const db = new DatabaseSync(dbPath);
+  try {
+    const put = db.prepare('UPDATE characters SET v3 = ? WHERE name = ?');
+    for (const [name, record] of Object.entries(records)) {
+      const { changes } = put.run(JSON.stringify(record), name);
+      if (Number(changes) !== 1) throw new Error(`no character ${name} to give 3.0 goods to`);
+    }
+  } finally {
+    db.close();
+  }
+}
+
 export interface StartHarnessOptions {
   worldFixture?: string;
   worldJson?: Record<string, unknown>;
   defaultPassword?: string;
   recordSlug?: string;
+  /** What characters of `worldJson` own in 3.0's own bag, by name; see `v3Record`. */
+  v3Records?: Record<string, unknown>;
   /**
    * 单机版 suites: start no host game server and reverse no port, so the app
    * has no server to reach but its own embedded one. The online socket
@@ -339,6 +454,7 @@ export interface StartHarnessOptions {
 }
 
 export class MobileDeviceHarness {
+  private readonly scriptErrors: string[] = [];
   public readonly adbBin = resolveAdbBin();
   public readonly serial = resolveSerial();
   private serverProc: ChildProcess | null = null;
@@ -353,6 +469,8 @@ export class MobileDeviceHarness {
   private noHostServer = false;
   private peers: GodotPeerClient[] = [];
   private headlessClient: GodotPeerClient | null = null;
+  /** Godot draws without a window only for an editor that listens here. */
+  private editorEar: net.Server | null = null;
   private activeRecordSlug: string | null = null;
   private recordProc: ChildProcess | null = null;
   private recordSegments: string[] = [];
@@ -486,6 +604,7 @@ export class MobileDeviceHarness {
         if (typeof prov?.random_seed === 'number') {
           this.debugRandomSeed = prov.random_seed;
         }
+        if (opts.v3Records) writeV3Records(this.dbPath, opts.v3Records);
       }
 
       this.serverProc = this.spawnServerProcess();
@@ -565,7 +684,8 @@ export class MobileDeviceHarness {
       );
     }
     const godotBin = resolveGodotBin();
-    const assetsDir = path.join(repoRoot, 'assets');
+    const assetsDir = process.env.XLQY_E2E_ASSETS ?? path.join(repoRoot, 'assets');
+    const display = app && DRAWN ? await this.drawnDisplay() : ['--headless'];
     let lastErr: unknown = null;
     for (let tryIdx = 0; tryIdx < 2; tryIdx++) {
       const rpcPort = tryIdx === 0 ? firstPort : await findFreePort();
@@ -573,7 +693,7 @@ export class MobileDeviceHarness {
       const logPath = path.join(homeDir, 'godot.log');
       const logFd = openSync(logPath, 'a');
       const args = [
-        '--headless',
+        ...display,
         '--path',
         projectDir,
         '--',
@@ -620,6 +740,33 @@ export class MobileDeviceHarness {
       }
     }
     throw lastErr ?? new Error('Failed to start the Godot peer');
+  }
+
+  /** Runs a script in a drawing Godot of its own until it quits; returns its log. */
+  async runDrawn(script: string): Promise<string> {
+    const project = path.resolve(import.meta.dirname, '..', '..', 'godot');
+    const args = [...(await this.drawnDisplay(script)), '--path', project];
+    return execFileSync(resolveGodotBin(), args, { encoding: 'utf8', timeout: 90_000 });
+  }
+
+  private async drawnDisplay(script = 'hud_watch.gd'): Promise<string[]> {
+    if (!this.editorEar) {
+      const ear = net.createServer((sock) => sock.on('error', () => {}).resume());
+      await new Promise<void>((done) => ear.listen(0, '127.0.0.1', done));
+      this.editorEar = ear;
+    }
+    const { port } = this.editorEar.address() as net.AddressInfo;
+    return [
+      ...['--embedded', '--display-driver', 'embedded', '--rendering-driver', 'opengl3'],
+      ...['--audio-driver', 'Dummy', '--remote-debug', `tcp://127.0.0.1:${port}`],
+      ...['--script', path.join(import.meta.dirname, script)],
+    ];
+  }
+
+  /** What `hud_watch.gd` has seen since the start, one entry for each look. */
+  watched(): HudLook[] {
+    const log = readFileSync(this.headlessClient!.logPath, 'utf8');
+    return [...log.matchAll(/^\[watch\] (.*)$/gm)].map((line) => JSON.parse(line[1]));
   }
 
   private spawnRecordSegment(slug: string, segIdx: number): void {
@@ -782,7 +929,29 @@ export class MobileDeviceHarness {
     return finalMp4;
   }
 
+  /**
+   * Script errors of the app since the last question. The engine goes on after
+   * one, and the release engine does not even print it: only a suite can tell.
+   */
+  private async collectScriptErrors(): Promise<void> {
+    if (this.rpcPort <= 0) return;
+    try {
+      this.scriptErrors.push(...(await this.rpcGetJson<string[]>('/script_errors')));
+    } catch {
+      // The app is not running.
+    }
+  }
+
+  /** Ends the test; fails when the app, or a peer, had a script error. */
   async stop(): Promise<void> {
+    await this.collectScriptErrors();
+    for (const peer of this.peers) this.scriptErrors.push(...scriptErrorsIn(peer.logPath));
+    await this.shutDown();
+    const errors = this.scriptErrors.splice(0);
+    if (errors.length > 0) throw new Error(`Script errors:\n${[...new Set(errors)].join('\n')}`);
+  }
+
+  private async shutDown(): Promise<void> {
     if (this.activeRecordSlug) {
       try {
         await this.stopRecording();
@@ -793,6 +962,8 @@ export class MobileDeviceHarness {
     for (const p of this.peers.splice(0)) {
       p.close();
     }
+    this.editorEar?.close();
+    this.editorEar = null;
     if (this.rpcPort > 0) {
       try {
         this.adb('forward', '--remove', `tcp:${this.rpcPort}`);
@@ -871,6 +1042,7 @@ export class MobileDeviceHarness {
       intentExtras?: Record<string, string>;
     } = {},
   ): Promise<number> {
+    await this.collectScriptErrors();
     if (HEADLESS) {
       const began = Date.now();
       this.headlessClient?.close();
@@ -932,7 +1104,7 @@ export class MobileDeviceHarness {
 
     let rpcReady = false;
     let otherOwner: string | null = null;
-    for (let attempt = 0; attempt < 110; attempt++) {
+    for (const until = Date.now() + 40_000 * WAIT_FACTOR; Date.now() < until; ) {
       try {
         const h = await this.rpcGetJson<{ ok?: boolean; ready?: boolean; package?: string }>(
           '/health',
@@ -1186,8 +1358,14 @@ export class MobileDeviceHarness {
     return this.rpcGetJson('/health');
   }
 
+  /** Asks the app for an error (`provoke_errors` in `e2e_rpc.rs`). */
+  async provoke(kind: 'error' | 'panic', words: string): Promise<void> {
+    await this.rpcPostJson('/provoke', { kind, words });
+  }
+
   assertNoJsExceptions(): void {
-    // Native Godot + Rust client runs zero JavaScript / WebView.
+    // Native Godot + Rust client runs zero JavaScript / WebView; `stop` fails
+    // on the errors of the Godot scripts.
   }
 
   async waitUntil<T>(
@@ -1196,7 +1374,7 @@ export class MobileDeviceHarness {
     label = 'condition',
     intervalMs = 120,
   ): Promise<T> {
-    const deadline = Date.now() + timeoutMs;
+    const deadline = Date.now() + timeoutMs * WAIT_FACTOR;
     let lastErr: unknown = null;
     while (Date.now() <= deadline) {
       try {
@@ -1208,7 +1386,7 @@ export class MobileDeviceHarness {
       await sleep(intervalMs);
     }
     throw new Error(
-      `Timed out after ${timeoutMs}ms waiting for ${label}${lastErr ? ` (${String(lastErr)})` : ''}`,
+      `Timed out after ${timeoutMs * WAIT_FACTOR}ms waiting for ${label}${lastErr ? ` (${String(lastErr)})` : ''}`,
     );
   }
 
@@ -1218,6 +1396,28 @@ export class MobileDeviceHarness {
 
   async renderReport(): Promise<any> {
     return this.rpcGetJson('/render');
+  }
+
+  /** The 3.0 page on the screen (`v3_pages/page.rs`). */
+  async v3Page(): Promise<any> {
+    return (await this.snap())?.v3Page ?? null;
+  }
+
+  async v3PageWhen(ready: (page: any) => boolean, label: string, timeoutMs = 8_000): Promise<any> {
+    return this.waitUntil(
+      async () => {
+        const page = await this.v3Page();
+        return page && ready(page) ? page : null;
+      },
+      timeoutMs,
+      label,
+    );
+  }
+
+  /** Taps a key of the 3.0 page once it can be pressed. */
+  async tapV3(id: string): Promise<void> {
+    await this.v3PageWhen((page) => v3Key(page, id)?.off === false, `${id} can be pressed`);
+    await this.tapHud(id);
   }
 
   async hudMap(): Promise<Record<string, [number, number, number, number]>> {
@@ -1459,6 +1659,28 @@ export class MobileDeviceHarness {
     );
   }
 
+  /** 注册新账号: fill the form and send it; ends on the login page with the account filled in. */
+  async registerAccount(account: string, password: string): Promise<void> {
+    await this.tapHud('login.register');
+    await this.waitForHud('register.submit', 5_000);
+    await this.fillInput('register.account', account);
+    if ((await this.hudMap())['register.qq']) await this.fillInput('register.qq', '123456789');
+    await this.fillInput('register.password', password);
+    await this.fillInput('register.password_again', password);
+    await sleep(150);
+    await this.tapHud('register.submit');
+    await this.waitUntil(
+      async () => {
+        const s = (await this.snap())?.session;
+        const { open, sending, good, note } = s?.register ?? {};
+        if (open && !sending && !good && note) throw new Error(`registration refused: ${note}`);
+        return !open && s?.account === account ? true : null;
+      },
+      12_000,
+      'account registered',
+    );
+  }
+
   async registerAndEnterGame(opts: {
     account: string;
     password?: string;
@@ -1472,20 +1694,15 @@ export class MobileDeviceHarness {
     allMapReadyMs: number;
   }> {
     const password = opts.password ?? 'pass1234';
-    await this.eval(`(() => {
-      window.__xlqyMobile.act("session_account", ${JSON.stringify(opts.account)});
-      window.__xlqyMobile.act("session_password", ${JSON.stringify(password)});
-    })()`);
-    await sleep(100);
-    await this.tapHud('login.register');
-
+    await this.registerAccount(opts.account, password);
+    await this.tapHud('login.submit');
     await this.waitUntil(
       async () => {
         const scr = (await this.snap())?.session?.screen;
         return scr === 'select' || scr === 'create' ? scr : null;
       },
       12_000,
-      'post-register select or create screen',
+      'select or create screen after the registration',
     );
 
     if ((await this.snap())?.session?.screen === 'select') {

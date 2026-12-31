@@ -125,6 +125,7 @@ func build_dialogue(host: Control, convo: Dictionary) -> void:
 	host.add_child(wrap)
 
 	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 18, 12, "sheet.dialogue")
+	FrameArt.dress(card, "window")
 	card.anchor_left = 0.5
 	card.anchor_right = 0.5
 	card.anchor_top = 1.0
@@ -481,7 +482,7 @@ func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: C
 		UIKit.s(shop, "npcName", "商铺"),
 		[
 			{"id": "buy", "label": "购买商品"},
-			{"id": "sell", "label": "出售/鉴定/修理"},
+			{"id": "sell", "label": "出售/修理"},
 		] if full_shop else [],
 		shop_tab,
 		func(tid: String) -> void:
@@ -493,7 +494,7 @@ func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: C
 	)
 	host.add_child(sh["root"])
 	var hr: HBoxContainer = sh["header_right"]
-	hr.add_child(UIKit.label("长按看属性   银两:%d  元宝:%d" % [UIKit.i(hero, "gold"), UIKit.i(hero, "itemGold")], 12, UIKit.COL_GOLD))
+	hr.add_child(UIKit.label("长按看属性   钱:%d" % UIKit.i(hero, "gold"), 12, UIKit.COL_GOLD))
 	if full_shop:
 		var bag_b := UIKit.btn("背包", "shop.open_bag", "default", 14, 40.0)
 		bag_b.pressed.connect(func() -> void: on_open_sheet.call("bag"))
@@ -515,7 +516,7 @@ func build_shop(host: Control, snap: Dictionary, on_close: Callable, rerender: C
 			var on_sale := UIKit.b(it, "available", true)
 			var bb := UIKit.btn(
 				"%s  (%d %s)  %s" % [
-					UIKit.s(it, "name"), UIKit.i(it, "price"), UIKit.s(it, "currency", "银两"),
+					UIKit.s(it, "name"), UIKit.i(it, "price"), UIKit.s(it, "currency", "钱"),
 					"[购买]" if on_sale else "暂不出售",
 				],
 				"shop.buy.%d" % idx,
@@ -538,15 +539,9 @@ func _shop_services(body: VBoxContainer, snap: Dictionary, rerender: Callable) -
 	var worn_damaged: Array = UIKit.arr(snap, "equip").filter(
 		func(eq: Dictionary) -> bool: return HintCard.is_damaged(UIKit.dict(eq, "item"))
 	)
-	var unknown := bag_items.any(func(it: Dictionary) -> bool: return UIKit.b(it, "unidentified"))
 	var all_r := HBoxContainer.new()
 	all_r.add_theme_constant_override("separation", 10)
 	body.add_child(all_r)
-	var id_all := UIKit.btn("全部鉴定" if unknown else "全部鉴定（没有要鉴定的）", "shop.identify_all", "jade", 14, 42.0)
-	id_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	id_all.disabled = not unknown
-	id_all.pressed.connect(func() -> void: UIKit.act("shop_identify_all"))
-	all_r.add_child(id_all)
 	var damaged := not worn_damaged.is_empty() or bag_items.any(HintCard.is_damaged)
 	var rep_all := UIKit.btn("全部修理" if damaged else "全部修理（没有要修理的）", "shop.repair_all", "jade", 14, 42.0)
 	rep_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -573,8 +568,6 @@ func _shop_services(body: VBoxContainer, snap: Dictionary, rerender: Callable) -
 		var sl := UIKit.i(it, "slot")
 		var stack := UIKit.i(it, "qty", 1)
 		var hb := _goods_row(it, "%s ×%d (每个卖 %d 两)" % [HintCard.item_title(it), stack, UIKit.i(it, "sellPrice")])
-		if UIKit.b(it, "unidentified"):
-			hb.add_child(_row_btn("鉴定", "shop.identify.%d" % sl, "jade", func() -> void: UIKit.act("shop_service_item", "identify", sl, 0)))
 		if HintCard.is_damaged(it):
 			hb.add_child(_row_btn("修理", "shop.repair_bag.%d" % sl, "default", func() -> void: UIKit.act("shop_service_item", "repair", sl, 0)))
 		if stack > 1:
@@ -597,7 +590,7 @@ static func _row_btn(text: String, hud_id: String, style: String, on_tap: Callab
 static func _goods_row(it: Dictionary, text: String) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.add_child(UIKit.async_icon(UIKit.s(it, "icon"), UIKit.s(it, "name"), Vector2(32, 32)))
+	row.add_child(UIKit.async_icon(UIKit.s(it, "icon"), UIKit.s(it, "name"), Vector2(32, 32), UIKit.i(it, "light")))
 	var lb := UIKit.label(text, 14, HintCard.title_color(UIKit.arr(it, "hint")))
 	HintCard.attach_item(lb, it)
 	lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -628,17 +621,6 @@ func _fit_item_button(btn: Button) -> void:
 	btn.clip_text = true
 	btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
-## The server does not answer about somebody on another map.
-func _pending_card() -> Control:
-	var row := PageKit.row()
-	var l := UIKit.wrap_label("还没有收到对方的资料。装备、属性和座标要两个人在同一张地图才能看。", 12, UIKit.COL_MUTED, "social.userdata_pending")
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(l)
-	var close := UIKit.btn("关闭", "social.userdata_pending_close", "default", 13, 38.0)
-	close.pressed.connect(func() -> void: UIKit.act("close_userdata"))
-	row.add_child(close)
-	return row
-
 ## Map and, when the server told it, the spot on it.
 static func _place(ud: Dictionary) -> String:
 	var place := UIKit.s(ud, "location")
@@ -656,7 +638,9 @@ func _inspect_card(ud: Dictionary) -> Control:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 6)
 	col.add_child(head)
-	var title := UIKit.label("%s · Lv.%d %s · 帮派 %s · 位置 %s" % [
+	# The question is open, or it has no answer: the core says why.
+	var notice := UIKit.s(ud, "notice")
+	var title := UIKit.label(pname if notice != "" else "%s · Lv.%d %s · 帮派 %s · 位置 %s" % [
 		pname, UIKit.i(ud, "level"), UIKit.s(ud, "prof"),
 		UIKit.s(ud, "guild") if UIKit.s(ud, "guild") != "" else "无",
 		_place(ud),
@@ -671,6 +655,9 @@ func _inspect_card(ud: Dictionary) -> Control:
 	var close := UIKit.btn("关闭", "social.userdata_close", "default", 13, 38.0)
 	close.pressed.connect(func() -> void: UIKit.act("close_userdata"))
 	head.add_child(close)
+	if notice != "":
+		col.add_child(UIKit.wrap_label(notice, 13, UIKit.COL_MUTED, "social.userdata.notice"))
+		return card
 
 	if page == "equip":
 		var worn := GridContainer.new()
@@ -683,7 +670,7 @@ func _inspect_card(ud: Dictionary) -> Control:
 			worn.add_child(_inspect_item(UIKit.dict(slot, "item"), UIKit.s(slot, "label"), "social.userdata.equip.%d" % UIKit.i(slot, "slotIdx")))
 		var bag := UIKit.arr(ud, "bag")
 		if UIKit.b(ud, "detailsVisible"):
-			col.add_child(UIKit.label("背包  银两 %d" % UIKit.i(ud, "gold"), 12, UIKit.COL_GOLD))
+			col.add_child(UIKit.label("背包  钱 %d" % UIKit.i(ud, "gold"), 12, UIKit.COL_GOLD))
 			var bag_sc := ScrollContainer.new()
 			bag_sc.set_meta("scroll_key", "inspected bag")
 			bag_sc.custom_minimum_size = Vector2(0, 112)
@@ -716,7 +703,7 @@ func _inspect_item(item: Dictionary, empty_caption: String, hud_id: String) -> B
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fit_item_button(btn)
 	if not item.is_empty():
-		UIKit.attach_slot_icon(btn, UIKit.s(item, "icon"), Vector2(24, 24))
+		UIKit.attach_slot_icon(btn, UIKit.s(item, "icon"), Vector2(24, 24), UIKit.i(item, "light"))
 		var lines := UIKit.arr(item, "hint")
 		var icon := UIKit.s(item, "icon")
 		btn.pressed.connect(func() -> void: HintCard.show_card(btn, lines, icon))
@@ -758,7 +745,7 @@ func _storage_cells(grid: GridContainer, side: String, items: Array, capacity: i
 		if storage_pick.is_at(side, sl):
 			look = "active"
 		var cell := UIKit.btn(text, ("storage.bag.%d" if in_bag else "storage.slot.%d") % sl, look, 13, 56.0)
-		UIKit.attach_slot_icon(cell, UIKit.s(it, "icon"), Vector2(26, 26))
+		UIKit.attach_slot_icon(cell, UIKit.s(it, "icon"), Vector2(26, 26), UIKit.i(it, "light"))
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.disabled = it.is_empty() and not storage_pick.holding()
 		cell.pressed.connect(func() -> void:
@@ -840,7 +827,7 @@ func build_storage(host: Control, snap: Dictionary, on_close: Callable, rerender
 
 	var gr := HBoxContainer.new()
 	gr.add_theme_constant_override("separation", 8)
-	var gin := UIKit.line_edit(storage_gold_amt, "银两数额", "storage.gold_input", false, 44.0)
+	var gin := UIKit.line_edit(storage_gold_amt, "钱数", "storage.gold_input", false, 44.0)
 	gin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gin.text_changed.connect(func(v: String) -> void: storage_gold_amt = v)
 	var dep := UIKit.btn("存银", "storage.deposit_gold", "default", 14, 44.0)
@@ -901,9 +888,9 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 
 	if social_tab != "trade" and UIKit.has_dict(social, "userData"):
 		body.add_child(_inspect_card(UIKit.dict(social, "userData")))
+	elif social_tab != "trade" and UIKit.has_dict(social, "userDataNotice"):
+		body.add_child(_inspect_card(UIKit.dict(social, "userDataNotice")))
 	elif social_tab != "trade":
-		if UIKit.b(social, "userDataPending"):
-			body.add_child(_pending_card())
 		guild_page.build_look_card(body, social)
 
 	if social_tab == "team":
@@ -946,14 +933,14 @@ func build_social(host: Control, snap: Dictionary, initial_tab: String, on_open_
 			var ml := UIKit.b(m, "isLeader")
 			var hb := HBoxContainer.new()
 			hb.add_theme_constant_override("separation", 6)
-			var inf := UIKit.label("%s%s · Lv.%d %s · %s" % ["👑 " if ml else "", mname, UIKit.i(m, "level"), UIKit.s(m, "prof"), UIKit.s(m, "presence")], 13, UIKit.COL_TEXT)
+			var inf := UIKit.label("%s%s · Lv.%d %s · %s" % ["👑 " if ml else "", mname, UIKit.i(m, "level"), UIKit.s(m, "prof"), UIKit.s(m, "presence")], 13, UIKit.COL_MUTED if UIKit.b(m, "offline") else UIKit.COL_TEXT)
 			inf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			hb.add_child(inf)
-			if mname != UIKit.s(UIKit.dict(snap, "hero"), "name"):
+			# Nobody can look at somebody who is not in the game.
+			if mname != UIKit.s(UIKit.dict(snap, "hero"), "name") and not UIKit.b(m, "offline"):
 				var loc_b := UIKit.btn("座标", "social.team_locate.%d" % midx, "default", 11, 38.0)
 				loc_b.pressed.connect(func() -> void: UIKit.act("team_locate", mname))
 				hb.add_child(loc_b)
-			if mname != UIKit.s(UIKit.dict(snap, "hero"), "name"):
 				_add_inspect_buttons(hb, mname, "social.team", midx)
 			if is_leader and not ml:
 				var tr_b := UIKit.btn("移交队长", "social.team_transfer.%d" % midx, "jade", 11, 28.0)

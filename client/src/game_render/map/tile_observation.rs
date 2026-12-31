@@ -20,7 +20,9 @@ pub(in crate::game_render) struct Report {
 
 fn matches(key: &str, url: &str) -> bool {
     (key.starts_with("map.ground.") || key.starts_with("map.scene."))
-        && url.contains("/assets/tiles/")
+        && ["/assets/tiles/", "/assets/hd/tiles/", "/assets/bc/tiles/"]
+            .iter()
+            .any(|folder| url.contains(folder))
 }
 
 fn bounded(mut entries: Vec<Entry>) -> Report {
@@ -73,9 +75,10 @@ mod tests {
             matches("map.tile.7", url),
             matches("actor.7.sprite", url),
             matches("map.scene.7", "/assets/img/a.png"),
+            matches("map.scene.7", "/assets/hd/tiles/a.png"),
         ];
         // Assert
-        assert_eq!(actual, [true, true, false, false, false]);
+        assert_eq!(actual, [true, true, false, false, false, true]);
     }
     #[test]
     fn report_bounds_output_without_claiming_full_coverage() {

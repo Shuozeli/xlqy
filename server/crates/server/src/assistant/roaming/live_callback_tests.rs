@@ -28,7 +28,7 @@ async fn natural_tick(
         .unwrap();
     let mut bytes = crate::session::Out::new();
     handle_assistant_tick(
-        "roam-live-occupancy-test",
+        "roam-walk-through-test",
         revision,
         player,
         world,
@@ -44,10 +44,9 @@ async fn natural_tick(
 }
 
 #[tokio::test]
-async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
+async fn a_natural_roam_callback_plans_through_a_standing_npc() {
     // Arrange: one source-cell corridor forces every sampled destination
-    // beyond the standing NPC through its occupied on-foot cell. Both fresh
-    // RandomMove samples are selected from deterministic seeds in that range.
+    // beyond the standing NPC, through its cell.
     let mut passability = PassabilityMap::new();
     let mut cells = vec![MAP_OBST; 16 * 4];
     for x in 0..16 {
@@ -126,66 +125,26 @@ async fn same_visible_npc_vacates_its_cell_before_next_natural_roam_callback() {
     assert!(visibility.source_npc_visible(&player.map, &npc_id));
 
     // Act: actual 100 ms session ticks admit the first one-second MainLoop.
-    // Standing occupies the source cell. The NPC then changes Stand -> Run
-    // without moving, and only ordinary ticks admit the next MainLoop.
-    let mut first_plan = None;
+    let mut plan = None;
     for _ in 0..12 {
         let messages = natural_tick(&mut player, &world, &mut visibility, &mut revision).await;
-        if let Some(plan) = messages.into_iter().find_map(|message| match message {
+        plan = messages.into_iter().find_map(|message| match message {
             S2cMsg::ActorMotionPlan { plan } => Some(plan),
             _ => None,
-        }) {
-            first_plan = Some(plan);
+        });
+        if plan.is_some() {
             break;
         }
     }
-    let first_plan =
-        first_plan.expect("first natural RandomMove creates a blocked-before-NPC route");
-    let first_route = world.lease().await.assistant_navigations[&player.name].clone();
-    let initial_npc_position = {
-        let mut w = world.lease().await;
-        let npc = &mut w.maps.get_mut(&player.map).unwrap().npcs[0];
-        let position = (npc.x, npc.y);
-        npc.state = EntityState::Run;
-        position
-    };
-    let mut second_plan = None;
-    for _ in 0..30 {
-        let messages = natural_tick(&mut player, &world, &mut visibility, &mut revision).await;
-        if let Some(plan) = messages.into_iter().find_map(|message| match message {
-            S2cMsg::ActorMotionPlan { plan } => Some(plan),
-            _ => None,
-        }) {
-            second_plan = Some(plan);
-            break;
-        }
-    }
-    let second_plan = second_plan.expect("next admitted RandomMove replans after route end");
 
-    // Assert: no debug AI step, direct planner call, actor displacement, or
-    // Assistant restart is involved. The same introduced NPC vacated only by
-    // changing pose, and the new source path crosses its former obstacle cell.
+    // Assert: the NPC still stands, and the route crosses its cell.
+    let plan = plan.expect("the first natural RandomMove plans a route");
     let w = world.lease().await;
-    let second_route = &w.assistant_navigations[&player.name];
-    let same_npc = &w.maps[&player.map].npcs[0];
-    assert_eq!(same_npc.id, npc_id);
-    assert_eq!((same_npc.x, same_npc.y), initial_npc_position);
-    assert_eq!(same_npc.state, EntityState::Run);
-    assert!(visibility.source_npc_visible(&player.map, &npc_id));
-    assert_eq!(first_route.fixed_destination, Some((160, 112)));
-    assert!(!first_route.waypoints.contains(&initial_npc_position));
-    assert_eq!(
-        first_plan.waypoints.last().map(|point| (point.x, point.y)),
-        Some((160, 112))
-    );
-    assert!(second_route.waypoints.contains(&initial_npc_position));
-    assert!(second_route.fixed_destination.unwrap().0 > initial_npc_position.0);
-    assert!(second_plan
+    let npc = &w.maps[&player.map].npcs[0];
+    assert_eq!(npc.state, EntityState::Stand);
+    assert!(plan
         .waypoints
         .iter()
-        .any(|point| (point.x, point.y) == initial_npc_position));
-    assert_eq!(first_route.run_id, 7);
-    assert_eq!(second_route.run_id, 7);
-    assert_eq!(w.assistant_runtimes[&player.name].run_id, 7);
-    assert_eq!(w.debug_random_counter, 2);
+        .any(|point| (point.x, point.y) == (npc.x, npc.y)));
+    assert!(plan.waypoints.last().unwrap().x > npc.x);
 }

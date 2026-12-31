@@ -1,3 +1,4 @@
+use crate::screen_ui::guide_link;
 use bevy_egui::egui;
 use xlqy_testkit::UiNodeKind;
 
@@ -48,6 +49,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &ui::GuildView
         [15, 15],
         ui::UiEvent::CloseWindow(ui::WindowId::Guild),
     );
+    guide_link::beside_close(ui, frame, "window.Guild", xlqy_core::guide_links::GuideTopic::Guild, layout::CLOSE);
     for (id, rect) in [
         ("guild.summary", (500.0, 82.0, 111.0, 126.0)),
         ("guild.messages", layout::NOTICES),

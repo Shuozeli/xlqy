@@ -4,13 +4,16 @@
 //!   `CHESTS`) and the point constants of `rewards` (cap 100, 循环 5 x10,
 //!   online 5/h up to 10, daily task 35 each, tower / trial / event /
 //!   boss 10; two characters per account per day).
+//! - 打宝: `data/v3/equipment_rules`, `dynamic_rates`,
+//!   `world_bosses`; where AFK is allowed: `map_policy`.
 //! - 周活跃 and season: the `data/goals/weekly_season` declaration.
 //! - 每日任务, 材料收购 and activity tasks: the `data/afk/daily_commissions` and
 //!   `data/afk/activity_tasks` declarations, `afk::daily`,
-//!   `afk::activity`; offline AFK `afk::offline` (70% of the 7-day median,
-//!   8 h free + 8 h managed time, no exp).
+//!   `afk::activity`. There is no offline AFK in 3.0.
 //! - 通天塔: the `data/dungeons/tower` declaration and `dungeon` (30 floors,
-//!   600 s, weekly reset, sweep to last week's best minus 5, 10 a day).
+//!   600 s, weekly reset, sweep to last week's best minus 5, 10 a day), the
+//!   floor prizes and the ranking of `data/v3/dungeons_dailies`, the fees
+//!   of `secret_realm_scroll` in `data/v3/economy`.
 //! - 灵兽谷 / 御风台: the `data/dungeons/trials` declaration and
 //!   `pet_mount::trials` (2 reward runs a day; 御风台 困难 3 / 噩梦 6).
 //! - Timed events: `rewards::schedule::EVENTS` and the event calendar.
@@ -26,8 +29,8 @@ pub(super) fn daily_guide() -> GuideEntry {
             GuideSection {
                 heading: crate::tr!("每日签到"),
                 lines: vec![
-                    crate::tr!("每天签到1次（不能补签）：仙币5万、元神50、强化宝石1、随机属性宝石1。"),
-                    crate::tr!("当月累签7/14/21/28天另得元宝50/80/120/200（不计入元宝周上限），以及强化宝石、幸运符、洗练石、宝石与遗落宝箱钥匙，28天送神器碎片2。"),
+                    crate::tr!("每天签到1次（不能补签）：5万钱、元神50、强化宝石1、随机属性宝石1。"),
+                    crate::tr!("当月累签7/14/21/28天另得一笔钱、随机属性宝石与遗落宝箱钥匙，还有强化宝石、兽魂石、坐骑灵羽或强化保护，28天有天兽令3个。"),
                 ],
             },
             GuideSection {
@@ -35,8 +38,8 @@ pub(super) fn daily_guide() -> GuideEntry {
                 lines: vec![
                     crate::tr!("循环任务每次5点（杭州城钟步庭、江陵府钟步修，每日10次）；在线每满1小时5点，最多10点。"),
                     crate::tr!("每日任务每个35点，做满3个就够100点；通天塔通关1层、灵兽谷或御风台1次、限时活动怪物、亲手击杀世界首领各10点。"),
-                    crate::tr!("20/40/60/80/100点宝箱产出仙币、元神、强化宝石、幸运符、洗练石、随机宝石、钥匙与神器碎片；每个账号每天2个角色可领。"),
-                    crate::tr!("周活跃为本周活跃度之和，200/350/500点宝箱另得元宝30/50/80；赛季每100点升1级，最高50级。"),
+                    crate::tr!("20/40/60/80/100点宝箱产出钱、元神、强化宝石、幸运符、随机宝石与钥匙，100点有天兽令1个；每个账号每天2个角色可领。"),
+                    crate::tr!("周活跃为本周活跃度之和，200/350/500点宝箱另得钱、强化宝石、幸运符与随机宝石；赛季每100点升1级，最高50级。"),
                 ],
             },
             GuideSection {
@@ -44,31 +47,42 @@ pub(super) fn daily_guide() -> GuideEntry {
                 lines: vec![
                     crate::tr!("「每日日常→每日任务」每天出5个选项，选3个做：2个杀怪，挖矿、采集、剥取各1个交材料10个。没完成的可以退掉换别的，完成的不能换。"),
                     crate::tr!("材料自己挖、找人买、从仓库取都行，放进背包点「交付」；认主的和加锁的不收，先收品质低的。杀怪选定后才计数，打满自动完成。"),
-                    crate::tr!("固定奖励按飞升分三档：元神80/160/270、仙币1.5万/3万/4万与随机属性宝石1颗，另加自选1样：强化宝石、兽魂石或洗练石，没选的一直留着。"),
-                    crate::tr!("「收购」每天0点换6种材料，每人每天交5份、每份10个，换仙币、强化宝石和洗练石；剥取材料可以改换宠物材料。"),
-                    crate::tr!("通天塔、灵兽谷、御风台的每日目标不用接取，完成1次各得元神30、仙币1万、宝石1颗。"),
+                    crate::tr!("固定奖励按飞升分三档：元神80/160/270、1.5万/3万/4万钱与随机属性宝石1颗，另加自选1样：强化宝石、兽魂石或精致升级宝石，没选的一直留着。"),
+                    crate::tr!("「收购」每天0点换6种材料，每人每天交5份、每份10个，换钱、强化宝石和精致升级宝石；剥取材料可以改换宠物材料。"),
+                    crate::tr!("通天塔、灵兽谷、御风台的每日目标不用接取，完成1次各得元神30、1万钱、宝石1颗。"),
+                    crate::tr!("还有3个每日目标和2个每周目标不用接取：交一级矿藏20个、打华中精英10只、完成2次副本；每周交血灵食80个、参与打世界首领3个。奖励有钱、天兽令和精致升级宝石。交材料在每日日常里点「交付」。"),
                 ],
             },
             GuideSection {
                 heading: crate::tr!("通天塔"),
                 lines: vec![
-                    crate::tr!("活动大使→进入通天塔，1~5人，共30层，每层限时10分钟；每周一重置，从本周最好成绩继续。"),
-                    crate::tr!("每层每周首通得元神100×层数、仙币2万×层数；10/20/30层守关首领送升级宝石与神器碎片。"),
+                    crate::tr!("活动大使→进入通天塔，1~5人，共30层，每层限时10分钟；每周一重置，从本周最好成绩继续。开启一次5万钱，由开启的人付。"),
+                    crate::tr!("每层每周首通得元神100×层数、钱和强化宝石；每5层另有精致升级宝石，10层起还有天兽令，10/20/30层的守关首领再送无瑕或完美升级宝石。"),
                     crate::tr!("扫荡最多到上周成绩减5层，每天10层，不计活跃度；周宝箱按上周成绩补发。"),
+                    crate::tr!("周榜每周日24点结算，前50名按名次由邮件得钱、天兽令和强化宝石，前10名另有7天称号。"),
                 ],
             },
             GuideSection {
                 heading: crate::tr!("灵兽谷与御风台"),
                 lines: vec![
-                    crate::tr!("每天各2次奖励，限时10分钟；御风台困难需坐骑3阶，噩梦需6阶，奖励×1.5/×2。"),
-                    crate::tr!("灵兽谷带宠物出战，一层一层往上打，没有顶层；每天前2次通关得灵泉露、兽魂石、宠物经验丹等，首次通过新的一层另有兽魂石。"),
-                    crate::tr!("御风台骑坐骑闯关，按用时评级（240秒内S级），S级得坐骑灵羽4、无瑕升级宝石1、仙币5万。"),
+                    crate::tr!("每天各2次奖励，限时10分钟，开启一次4万钱，由开启的人付；御风台困难需坐骑3阶，噩梦需6阶，奖励×1.5/×2。"),
+                    crate::tr!("灵兽谷带宠物出战，一层一层往上打，没有顶层；每天前2次通关得单宠灵泉露、兽魂石、宠物经验丹、6万钱等，10层起25%几率得天兽令；首次通过新的一层另有兽魂石。"),
+                    crate::tr!("御风台带坐骑闯关，按用时评级（240秒内S级），S级得坐骑灵羽4、无瑕升级宝石2、6万钱。"),
                 ],
             },
             GuideSection {
-                heading: crate::tr!("挂机"),
+                heading: crate::tr!("打宝"),
                 lines: vec![
-                    crate::tr!("离线挂机：按最近7天挂机收益的70%结算元神、仙币和物品（不给经验），每天免费8小时，托管时间可再加8小时。"),
+                    crate::tr!("装备的品阶和词条在掉落时随机决定；华中比华东掉得多、品阶高，还掉强化宝石和稀有丹符。"),
+                    crate::tr!("掉率在每晚20:00-22:00、周末和节假日更高；「灵气潮汐」每90分钟换2张华中地图。「打宝指南」里能看当前倍率和每张地图的推荐战力。"),
+                    crate::tr!("首领的掉落归伤害最高的一个人，不按队伍算。武当山、衡山、洞庭湖的首领60至90分钟刷新，必掉神器。"),
+                    crate::tr!("仙霞岭、武夷山、雁荡山、巫山、桐柏山的稀有首领每4小时刷新，有几率掉带特殊属性的坐骑。"),
+                ],
+            },
+            GuideSection {
+                heading: crate::tr!("在哪里能挂机"),
+                lines: vec![
+                    crate::tr!("华东地图和秘境（七星洞二层、花雨洞二层、试炼幻境）可以开仙侣助手在线挂机；华中地图只能手打。下线后不会继续挂机。"),
                 ],
             },
         ],
@@ -104,7 +118,6 @@ pub(super) fn timed_guide() -> GuideEntry {
                 lines: vec![
                     crate::tr!("活动怪物每天首次击杀+10活跃度；世界首领需亲手击杀，挂机不计。"),
                     crate::tr!("时间以服务器时间为准，「活动日历」页显示进行中和即将开始的活动。"),
-                    crate::tr!("活动奖励的元宝每周合计上限500（累签奖励不计）；超出部分不发放，并在领取时提示。"),
                 ],
             },
         ],

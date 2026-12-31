@@ -343,3 +343,73 @@ fn the_standby_shows_the_reconnect_message_only_while_reconnecting() {
     assert_eq!(before, None);
     assert_eq!(state.reconnect_message(), Some("连接中断，正在重连…"));
 }
+
+/// Plays `attempts` failed attempts and gives the waits before them.
+fn waits(state: &mut SessionState, attempts: usize) -> Vec<u128> {
+    let mut waits = Vec::new();
+    for _ in 0..attempts {
+        for effect in update_session(state, SessionEvent::ConnectionInterrupted) {
+            if let SessionEffect::ScheduleReconnect(delay) = effect {
+                waits.push(delay.as_millis());
+            }
+        }
+        update_session(state, SessionEvent::ReconnectDue);
+    }
+    waits
+}
+
+fn restarting_session(account: &str) -> SessionState {
+    let mut state = SessionState::automatic(account, "secret", "少侠");
+    update_session(&mut state, SessionEvent::EnteredGame);
+    update_session(&mut state, SessionEvent::ServerRestarting);
+    state
+}
+
+#[test]
+fn a_server_that_is_restarted_is_tried_again_quickly_and_then_as_usual() {
+    // Arrange
+    let mut state = restarting_session("player");
+
+    // Act
+    let quick = waits(&mut state, 40);
+    let text = state.status.clone();
+    let slow = waits(&mut state, 5);
+
+    // Assert
+    assert_eq!(text, "服务器更新中，正在重新连接…");
+    assert!(quick.iter().all(|wait| (500..1_000).contains(wait)), "{quick:?}");
+    assert_eq!(slow, [1_000, 2_000, 4_000, 8_000, 10_000]);
+    assert_eq!(state.status, "连接中断，正在重连…");
+}
+
+#[test]
+fn players_do_not_all_come_back_at_the_same_moment() {
+    // Arrange
+    let players: Vec<_> = (0..50).map(|number| format!("player-{number}")).collect();
+
+    // Act
+    let first = players.iter().map(|name| waits(&mut restarting_session(name), 1)[0]);
+    let mut first: Vec<_> = first.collect();
+    first.sort_unstable();
+    first.dedup();
+
+    // Assert
+    assert!(first.len() > 35, "{first:?}");
+    assert!(first[first.len() - 1] - first[0] > 300, "{first:?}");
+}
+
+#[test]
+fn a_lost_link_after_the_update_is_a_lost_link_again() {
+    // Arrange
+    let mut state = restarting_session("player");
+    update_session(&mut state, SessionEvent::ConnectionInterrupted);
+    update_session(&mut state, SessionEvent::ReconnectDue);
+    update_session(&mut state, SessionEvent::EnteredGame);
+
+    // Act
+    let effects = update_session(&mut state, SessionEvent::ConnectionInterrupted);
+
+    // Assert
+    assert_eq!(state.status, "连接中断，正在重连…");
+    assert_eq!(effects, [SessionEffect::ScheduleReconnect(RECONNECT_FIRST_DELAY)]);
+}

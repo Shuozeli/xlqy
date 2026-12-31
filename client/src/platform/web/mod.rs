@@ -1,6 +1,10 @@
+mod assistant_snapshot;
 mod catalogue_asset;
 mod catalogue_cache;
+mod deadline;
 mod equipment_upgrade;
+pub mod form_post;
+pub mod guide_page;
 mod lifecycle;
 mod link;
 mod package_source;
@@ -30,6 +34,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 use xlqy_core::MapCoord;
+use assistant_snapshot::apply_assistant_snapshot;
 
 thread_local! {
     static WS: RefCell<Option<web_sys::WebSocket>> = const { RefCell::new(None) };
@@ -47,7 +52,6 @@ pub fn clog(msg: &str) {
     web_sys::console::log_1(&JsValue::from_str(msg));
 }
 
-/// pull `key` out of a `?a=1&key=val` query string (ascii values).
 /// Session-flow frames use the mapping shared with every client.
 fn push_session_event(event: &xlqy_wire::S2cKind) {
     if let Some(event) = xlqy_wire::session_link::session_event(event) {
@@ -55,6 +59,7 @@ fn push_session_event(event: &xlqy_wire::S2cKind) {
     }
 }
 
+/// pull `key` out of a `?a=1&key=val` query string (ascii values).
 fn parse_query(search: &str, key: &str) -> Option<String> {
     search.trim_start_matches('?').split('&').find_map(|kv| {
         let (k, v) = kv.split_once('=')?;
@@ -170,12 +175,14 @@ fn open_socket(
     });
     ws.set_onopen(Some(onopen.as_ref().unchecked_ref()));
     onopen.forget();
-    let onclose = Closure::<dyn FnMut()>::new(move || {
+    let onclose = Closure::<dyn FnMut(web_sys::CloseEvent)>::new(move |event: web_sys::CloseEvent| {
         if !link::is_current_generation(generation) {
             return;
         }
         WS.with(|slot| { slot.borrow_mut().take(); });
         set_conn(ConnStatus::Lost);
+        let restarts = event.code() == xlqy_app::RESTART_CLOSE_CODE;
+        SESSION_INBOX.lock().unwrap().extend(restarts.then_some(xlqy_app::SessionEvent::ServerRestarting));
         SESSION_INBOX.lock().unwrap().push(xlqy_app::SessionEvent::ConnectionInterrupted);
     });
     ws.set_onclose(Some(onclose.as_ref().unchecked_ref()));
@@ -479,10 +486,6 @@ fn dispatch_s2c(payload: &[u8]) {
                 .as_ref()
                 .map(|world| format!("entity/player/{}", world.char.name));
             if let xlqy_wire::S2cKind::ActionResult(result) = &event {
-                if result.kind == xlqy_wire::session_link::ACTION_KIND_TRUST_MANAGE {
-                    push_session_event(&event);
-                    return;
-                }
                 crate::assistant_messages::sync_world();
                 crate::action_observation::record(result);
                 if local_actor.as_deref() == Some(result.actor_id.as_str()) {
@@ -754,42 +757,7 @@ fn dispatch_s2c(payload: &[u8]) {
                     ));
             }
         }
-        xlqy_wire::S2cKind::AssistantSnapshot(state) => {
-            let mut view = ASSISTANT_SERVER_VIEW.lock().unwrap();
-            let runtime_applied = view.apply_runtime(
-                state.run_id,
-                state.runtime_revision,
-                state.config_revision,
-                state.phase,
-                state.run_checkbox_checked,
-                state.reason,
-                state.target_entity_id,
-                state.current_skill_id,
-            );
-            if let Some(statistics) = state.statistics {
-                view.apply_statistics(state.run_id, statistics);
-            }
-            if !runtime_applied {
-                return;
-            }
-            view.observe_snapshot_start(state.run_id, state.started_at_server_ms);
-            if let Some(config) = state.validated_config.clone() {
-                let pending = view.config_editor.pending_request_id;
-                view.config_editor.apply_server(
-                    state.config_version,
-                    state.config_revision,
-                    config,
-                );
-                if let Some(request) = pending {
-                    if !view.config_editor.saving {
-                        crate::assistant_window::finish(
-                            request,
-                            !view.config_editor.dirty && !view.config_editor.conflict,
-                        );
-                    }
-                }
-            }
-        }
+        xlqy_wire::S2cKind::AssistantSnapshot(state) => apply_assistant_snapshot(state),
         xlqy_wire::S2cKind::AssistantStateChanged(state) => {
             let notice = ASSISTANT_SERVER_VIEW.lock().unwrap().apply_change(state);
             if let Some(notice) = notice {
@@ -804,11 +772,11 @@ fn dispatch_s2c(payload: &[u8]) {
             clog(&format!(
                 "[assistant] control request={} kind={} reason={} runtime_rev={} config_rev={}",
                 result.client_request_id,
-                result.kind,
-                result.reason,
+                result.kind, result.reason,
                 result.runtime_revision,
                 result.config_revision,
             ));
+            crate::runtime::inbox::assistant_answered(result.client_request_id, result.kind);
             let mut view = ASSISTANT_SERVER_VIEW.lock().unwrap();
             view.apply_control_receipt(result.client_request_id, result.kind, result.reason);
             if result.kind != 0 {
@@ -886,7 +854,6 @@ fn local_appearance_action(
     };
     super::accepted_local_appearance_action(world, action)
 }
-
 
 fn path_clock() -> std::time::Duration {
     std::time::Duration::from_secs_f64(package_source::budget::now_ms().max(0.0) / 1_000.0)
@@ -1043,14 +1010,14 @@ pub fn initialize_browser() {
     );
     getrender.forget();
     // window.xlqy_map_timeline(quiet) → when each part of the current map
-    // appeared (game_render::map::change_timeline). `quiet === true` also
+    // appeared (runtime::map_timeline). `quiet === true` also
     // stops rebuilding the per-frame render report, so timing runs measure
     // the game rather than the report.
     let map_timeline = Closure::<dyn FnMut(JsValue) -> JsValue>::new(|quiet: JsValue| {
         if quiet.as_bool() == Some(true) {
             crate::runtime::inbox::stop_render_report();
         }
-        JsValue::from_str(&crate::game_render::map::change_timeline::json())
+        JsValue::from_str(&serde_json::to_string(&crate::runtime::map_timeline::report()).unwrap_or_default())
     });
     let _ = js_sys::Reflect::set(
         &win,

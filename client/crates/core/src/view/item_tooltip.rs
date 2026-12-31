@@ -17,7 +17,6 @@ pub struct ItemTooltip {
     pub bound: bool,
     pub quality: i64,
     pub item_class: i64,
-    pub unidentified: bool,
     pub wu_xing: u8,
     pub appearance_flags: u32,
     pub gem_count: i64,
@@ -93,4 +92,10 @@ pub struct ItemTooltip {
     /// 宠物资质 (pets) and 坐骑升阶 (mounts).
     pub pet_aptitude: i64,
     pub mount_tier: i64,
+    /// XLQY 3.0 innate affix display lines carried on stalls & trade tooltips.
+    pub v3_innate_affixes: Vec<String>,
+    /// XLQY 3.0 active 24h enchant display label.
+    pub v3_enchant_label: String,
+    /// XLQY 3.0 live remaining 24h enchant seconds.
+    pub v3_enchant_remaining_secs: u64,
 }

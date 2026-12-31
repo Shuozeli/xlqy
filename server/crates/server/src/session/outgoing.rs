@@ -5,6 +5,10 @@
 //! frame after the handler returns. One value is one transport write, which
 //! the WebSocket transport sends as one message after localizing it.
 
+use std::sync::Arc;
+
+use super::v3_state::V3State;
+use crate::world::MapEvent;
 use xlqy3_shared::encode::{decode_s2c, encode_s2c, is_world_snapshot_frame};
 use xlqy3_shared::models::S2cMsg;
 
@@ -16,12 +20,17 @@ pub(crate) type Out = engine_session::Outbox<Outgoing>;
 pub(crate) enum Outgoing {
     /// A game message; the driver encodes it.
     Message(S2cMsg),
+    /// A map event others are told too; it is encoded once for all.
+    MapEvent(Arc<MapEvent>),
     /// Frames encoded elsewhere: world snapshots, pongs, resource responses
     /// and reward status frames.
     Encoded(Vec<u8>),
     /// Several writes sent together as one transport message, the way a
     /// command's buffered transactional response always went out.
     Batch(Vec<Outgoing>),
+    /// The place of 3.0's state. The link puts the state itself at the end of
+    /// the turn (`v3_state::StateLink`); no bytes of its own.
+    V3State(V3State),
 }
 
 impl From<S2cMsg> for Outgoing {
@@ -42,12 +51,14 @@ impl Outgoing {
     fn encode_into(self, frame: &mut Vec<u8>) {
         match self {
             Self::Message(message) => frame.extend_from_slice(&encode_s2c(&message)),
+            Self::MapEvent(event) => frame.extend_from_slice(event.frame()),
             Self::Encoded(bytes) => frame.extend_from_slice(&bytes),
             Self::Batch(parts) => {
                 for part in parts {
                     part.encode_into(frame);
                 }
             }
+            Self::V3State(_) => {}
         }
     }
 }
@@ -106,6 +117,7 @@ fn as_sent(message: &S2cMsg) -> S2cMsg {
 fn collect_strict(outgoing: &Outgoing, messages: &mut Vec<S2cMsg>) -> Option<()> {
     match outgoing {
         Outgoing::Message(message) => messages.push(as_sent(message)),
+        Outgoing::MapEvent(event) => messages.push(as_sent(event)),
         Outgoing::Encoded(bytes) => {
             let frames = size_prefixed_frames(bytes);
             if frames.iter().map(|frame| frame.len()).sum::<usize>() != bytes.len() {
@@ -120,6 +132,8 @@ fn collect_strict(outgoing: &Outgoing, messages: &mut Vec<S2cMsg>) -> Option<()>
                 collect_strict(part, messages)?;
             }
         }
+        // Not a game message: a client reads it apart.
+        Outgoing::V3State(_) => return None,
     }
     Some(())
 }
@@ -127,6 +141,7 @@ fn collect_strict(outgoing: &Outgoing, messages: &mut Vec<S2cMsg>) -> Option<()>
 fn collect_game_messages(outgoing: &Outgoing, messages: &mut Vec<S2cMsg>) {
     match outgoing {
         Outgoing::Message(message) => messages.push(as_sent(message)),
+        Outgoing::MapEvent(event) => messages.push(as_sent(event)),
         Outgoing::Encoded(bytes) => {
             for frame in size_prefixed_frames(bytes) {
                 if is_world_snapshot_frame(frame) {
@@ -142,6 +157,7 @@ fn collect_game_messages(outgoing: &Outgoing, messages: &mut Vec<S2cMsg>) {
                 collect_game_messages(part, messages);
             }
         }
+        Outgoing::V3State(_) => {}
     }
 }
 

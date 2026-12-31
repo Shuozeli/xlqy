@@ -270,10 +270,15 @@ fn the_explainer_answers_in_one_line_then_explains() {
 
 #[test]
 fn unaccepted_offers_show_the_declared_goal_and_reward() {
-    // Arrange: the declaration the server loads.
+    // Arrange: the declaration the server loads. The goals that pay items
+    // start by themselves and are never offered.
     let data: serde_json::Value =
         serde_json::from_str(include_str!("../../../../data/afk/activity_tasks.json")).unwrap();
-    let tasks = data["tasks"].as_array().unwrap();
+    let pays_items = |task: &&serde_json::Value| {
+        let mut rewards = task["rewards"].as_array().unwrap().iter();
+        rewards.any(|reward| reward["kind"] == "item")
+    };
+    let tasks: Vec<_> = data["tasks"].as_array().unwrap().iter().filter(|task| !pays_items(task)).collect();
     let mut world = WorldSnapshot::default();
     world.daily_offers.offers = tasks
         .iter()
@@ -293,7 +298,7 @@ fn unaccepted_offers_show_the_declared_goal_and_reward() {
             .iter()
             .map(|reward| match reward["kind"].as_str().unwrap() {
                 "numen" => format!("元神{}", reward["amount"]),
-                "gold" => format!("仙币{}万", reward["amount"].as_u64().unwrap() / 10_000),
+                "gold" => format!("{}万钱", reward["amount"].as_u64().unwrap() / 10_000),
                 "random_inlay_gem" => format!("随机属性宝石{}", reward["count"]),
                 other => panic!("no card text for {other}"),
             })
@@ -313,7 +318,7 @@ fn tasks_view(tab: DailyTab, have: i64) -> DailyPanelView {
     let purchase = MaterialPurchase {
         material: "铁矿石".into(),
         count: 10,
-        reward: "仙币×5000".into(),
+        reward: "钱×5000".into(),
         pet_reward: "灵泉露×1".into(),
         ..MaterialPurchase::default()
     };

@@ -10,14 +10,12 @@
 //! The actors are placed next to the players through the debug-only routes;
 //! every talk, gather, kill, drop, pickup and item use is a client command.
 
-use super::support::{ProductionClient, ProductionServer, TestWorldCredentials};
+use super::hero::Hero;
+use super::support::{ProductionServer, TestWorldCredentials};
 use anyhow::{anyhow, ensure, Context, Result};
-use std::collections::HashMap;
-use std::time::Duration;
 use xlqy3_shared::models::{
-    ActionKind, ActionResultKind, C2sMsg, DialogueResponseKind, EntityInteraction, Inventory,
-    ItemContainer, S2cMsg, TaskLifecycleStatus, TaskObjectiveKind, TaskObjectiveRecord,
-    TeamControlKind,
+    ActionKind, ActionResultKind, C2sMsg, EntityInteraction, S2cMsg, TaskLifecycleStatus,
+    TaskObjectiveKind, TeamControlKind,
 };
 
 const PASSWORD: &str = "qingque-password";
@@ -71,224 +69,6 @@ fn world() -> Result<String> {
         ],
         "guilds": []
     }))?)
-}
-
-/// One session and the last task and bag state the server sent it.
-struct Hero {
-    name: &'static str,
-    client: ProductionClient,
-    variables: HashMap<String, i32>,
-    logs: HashMap<String, i32>,
-    statuses: HashMap<String, TaskLifecycleStatus>,
-    objectives: Vec<TaskObjectiveRecord>,
-    bag: Inventory,
-    /// 黄柏 lying on the ground, not picked up yet.
-    cork: Vec<String>,
-    /// 系统 chat lines, quoted when a step fails.
-    notices: Vec<String>,
-    last_action: String,
-}
-
-impl Hero {
-    async fn login(server: &ProductionServer, name: &'static str) -> Result<Self> {
-        Ok(Self {
-            name,
-            client: server.login(name).await?,
-            variables: HashMap::new(),
-            logs: HashMap::new(),
-            statuses: HashMap::new(),
-            objectives: Vec::new(),
-            bag: Inventory::default(),
-            cork: Vec::new(),
-            notices: Vec::new(),
-            last_action: String::new(),
-        })
-    }
-
-    fn observe(&mut self, message: &S2cMsg) {
-        match message {
-            S2cMsg::TaskSnapshot {
-                records,
-                objectives,
-                variables,
-                source_logs,
-                ..
-            } => {
-                self.variables = variables.iter().cloned().collect();
-                self.logs = source_logs.iter().cloned().collect();
-                self.statuses = records
-                    .iter()
-                    .map(|record| (record.id.clone(), record.status))
-                    .collect();
-                self.objectives.clone_from(objectives);
-            }
-            S2cMsg::Inventory { inv, .. } => self.bag.clone_from(inv),
-            S2cMsg::FloorItem {
-                item,
-                appeared: true,
-            } if item.name == "黄柏" => {
-                self.cork.push(item.id.clone());
-            }
-            S2cMsg::Chat { text, .. } => self.notices.push(text.clone()),
-            S2cMsg::ActionResult { actor_id, .. } if actor_id.ends_with(self.name) => {
-                self.last_action = format!("{message:?}");
-            }
-            _ => {}
-        }
-    }
-
-    /// The next message `wanted` accepts; every message before it is observed.
-    async fn next(
-        &mut self,
-        seconds: u64,
-        mut wanted: impl FnMut(&S2cMsg) -> bool,
-    ) -> Result<S2cMsg> {
-        let deadline = tokio::time::Instant::now() + Duration::from_secs(seconds);
-        loop {
-            let left = deadline.saturating_duration_since(tokio::time::Instant::now());
-            let message = self
-                .client
-                .receive_until_with_timeout(left, |_| true)
-                .await
-                .with_context(|| format!("{}: {:?}", self.name, self.notices))?;
-            self.observe(&message);
-            if wanted(&message) {
-                return Ok(message);
-            }
-        }
-    }
-
-    /// Wait until the observed state satisfies `ready`.
-    async fn settle(&mut self, what: &str, ready: impl Fn(&Self) -> bool) -> Result<()> {
-        let deadline = tokio::time::Instant::now() + Duration::from_secs(8);
-        while !ready(self) {
-            ensure!(
-                tokio::time::Instant::now() < deadline,
-                "{} never reached {what}: {QUEST} var {} log {} {:?}, 日志 {:?}, 目标 {:?}",
-                self.name,
-                self.variable(QUEST),
-                self.log(QUEST),
-                self.statuses.get(QUEST),
-                self.notices,
-                self.objectives,
-            );
-            let _ = self.next(1, |_| true).await;
-        }
-        Ok(())
-    }
-
-    fn variable(&self, name: &str) -> i32 {
-        self.variables.get(name).copied().unwrap_or(0)
-    }
-
-    fn log(&self, name: &str) -> i32 {
-        self.logs.get(name).copied().unwrap_or(0)
-    }
-
-    /// The quest variable and 任务记录 both at `value`.
-    fn at(&self, quest: &str, value: i32) -> bool {
-        self.variable(quest) == value && self.log(quest) == value
-    }
-
-    fn count(&self, item: &str) -> u32 {
-        let stacks = self
-            .bag
-            .bag
-            .iter()
-            .flatten()
-            .filter(|slot| slot.name == item);
-        stacks.map(|slot| u32::from(slot.quantity)).sum()
-    }
-
-    /// Talk to the placed `npc` until its script ends, taking the first
-    /// choice of every prompt. Returns the spoken lines.
-    async fn talk(&mut self, npc: &str) -> Result<String> {
-        let npc_id = format!("entity/npc-spawn/debug-dialogue-showcase/{npc}");
-        self.client.send(C2sMsg::TalkToNpc { npc_id }).await?;
-        let mut lines = String::new();
-        let mut answered = String::new();
-        loop {
-            let node = self
-                .next(5, |message| matches!(message, S2cMsg::DialogueNode { .. }))
-                .await
-                .with_context(|| format!("{npc} stopped after {lines:?}"))?;
-            let S2cMsg::DialogueNode {
-                interaction_id,
-                node_id,
-                text,
-                choices,
-                requires_response,
-                ..
-            } = node
-            else {
-                unreachable!()
-            };
-            lines.push_str(&text);
-            if !requires_response {
-                return Ok(lines);
-            }
-            // A script step the server cannot run re-issues the same node.
-            ensure!(
-                node_id != answered,
-                "{npc} is stuck at {text:?}: {:?}",
-                self.notices
-            );
-            answered.clone_from(&node_id);
-            let choice = choices.first();
-            self.client
-                .send(C2sMsg::DialogueResponse {
-                    interaction_id,
-                    node_id,
-                    kind: choice.map_or(DialogueResponseKind::Continue, |_| {
-                        DialogueResponseKind::Choose
-                    }),
-                    choice_id: choice.map(|choice| choice.id.clone()).unwrap_or_default(),
-                    input_value: String::new(),
-                })
-                .await?;
-        }
-    }
-
-    async fn use_item(&mut self, item: &str) -> Result<()> {
-        let slot = self
-            .bag
-            .bag
-            .iter()
-            .position(|slot| slot.as_ref().is_some_and(|slot| slot.name == item))
-            .with_context(|| format!("{} has no {item}", self.name))?;
-        self.client
-            .send(C2sMsg::UseItem {
-                container: ItemContainer::Bag,
-                slot: u8::try_from(slot)?,
-            })
-            .await
-    }
-
-    /// Hit `target` until it dies. One command keeps swinging; asking again
-    /// within a second only postpones the next accepted hit.
-    async fn kill(&mut self, target: &str) -> Result<()> {
-        for _ in 0..8 {
-            self.client
-                .send(C2sMsg::Attack {
-                    target_id: target.into(),
-                })
-                .await?;
-            let hit = self
-                .next(
-                    6,
-                    |message| matches!(message, S2cMsg::NpcDied { id, .. } if id == target),
-                )
-                .await;
-            if hit.is_ok() {
-                return Ok(());
-            }
-        }
-        Err(anyhow!(
-            "{} never killed {target}: {}",
-            self.name,
-            self.last_action
-        ))
-    }
 }
 
 struct Pair {
@@ -426,17 +206,7 @@ impl Pair {
                 .debug_combat_showcase(MAP, "蝙蝠", MAN_AT.0 + 392 + 32, MAN_AT.1)
                 .await?;
             self.man.kill(bat).await?;
-            let _ = self
-                .man
-                .next(1, |message| matches!(message, S2cMsg::FloorItem { .. }))
-                .await;
-            for drop_id in std::mem::take(&mut self.man.cork) {
-                let had = self.man.count("黄柏");
-                self.man.client.send(C2sMsg::Pickup { drop_id }).await?;
-                self.man
-                    .settle("a picked 黄柏", |hero| hero.count("黄柏") > had)
-                    .await?;
-            }
+            self.man.pick_up(&["黄柏"]).await?;
         }
         Err(anyhow!("80 bats left {} 黄柏", self.man.count("黄柏")))
     }

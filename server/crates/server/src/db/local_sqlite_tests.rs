@@ -191,49 +191,6 @@ fn local_sqlite_source_creation_rejects_another_accounts_occupied_name() {
 }
 
 #[test]
-fn local_sqlite_rename_updates_actor_and_partner_in_one_transaction() {
-    // Arrange
-    let db = TestDatabase::new();
-    save_player(&db.url, "actor-account", &player("old-name", 1)).unwrap();
-    save_player(&db.url, "partner-account", &player("partner", 1)).unwrap();
-    let actor = player("new-name", 2);
-    let partner = player("partner", 3);
-
-    // Act
-    let revisions = rename_player_and_partner_if_revisions(
-        &db.url,
-        "actor-account",
-        "old-name",
-        0,
-        &actor,
-        Some(("partner-account", 0, &partner)),
-    )
-    .unwrap();
-
-    // Assert
-    assert_eq!(revisions, (1, Some(1)));
-    assert!(load_player_record(&db.url, "actor-account", "old-name")
-        .unwrap()
-        .is_none());
-    assert_eq!(
-        load_player_record(&db.url, "actor-account", "new-name")
-            .unwrap()
-            .unwrap()
-            .player
-            .level,
-        2
-    );
-    assert_eq!(
-        load_player_record(&db.url, "partner-account", "partner")
-            .unwrap()
-            .unwrap()
-            .player
-            .level,
-        3
-    );
-}
-
-#[test]
 fn local_sqlite_guild_registry_survives_a_new_connection() {
     // Arrange
     let db = TestDatabase::new();
@@ -359,7 +316,7 @@ fn local_sqlite_rejects_unknown_schema_version() {
     let db = TestDatabase::new();
     std::fs::create_dir_all(&db.directory).unwrap();
     let connection = rusqlite::Connection::open(&db.path).unwrap();
-    connection.pragma_update(None, "user_version", 4).unwrap();
+    connection.pragma_update(None, "user_version", 7).unwrap();
     drop(connection);
 
     // Act
@@ -368,7 +325,7 @@ fn local_sqlite_rejects_unknown_schema_version() {
     // Assert
     assert!(error
         .to_string()
-        .contains("unsupported SQLite storage schema version 4"));
+        .contains("unsupported SQLite storage schema version 7"));
 }
 
 #[test]
@@ -598,7 +555,11 @@ fn account_names_are_lowercased_like_source_strlwr() {
     assert_eq!(normalized, "alice");
 }
 
-fn ledger_entry(character: &str, source: &str, day: i32) -> crate::rewards::ledger::RewardLedgerEntry {
+fn ledger_entry(
+    character: &str,
+    source: &str,
+    day: i32,
+) -> crate::rewards::ledger::RewardLedgerEntry {
     crate::rewards::ledger::RewardLedgerEntry {
         id: 0,
         at_unix_ms: 1_763_500_000_000,
@@ -679,7 +640,7 @@ fn local_sqlite_migrates_a_version_one_store_to_the_reward_ledger() {
     let accounts: i64 = connection
         .query_row("SELECT COUNT(*) FROM accounts", [], |row| row.get(0))
         .unwrap();
-    assert_eq!((version, accounts), (3, 1));
+    assert_eq!((version, accounts), (6, 1));
     assert_eq!(crate::db::reward_ledger(&db.url, "", 10).unwrap().len(), 1);
 }
 
@@ -689,7 +650,9 @@ fn local_sqlite_soft_delete_hides_the_character_and_keeps_its_name_reserved() {
     let db = TestDatabase::new();
     verify_account(&db.url, "account", "password").unwrap();
     save_player(&db.url, "account", &player("hero", 3)).unwrap();
-    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .unwrap();
 
     // Act
     let outcome = soft_delete_character(&db.url, "account", "hero", loaded.revision).unwrap();
@@ -697,8 +660,13 @@ fn local_sqlite_soft_delete_hides_the_character_and_keeps_its_name_reserved() {
     // Assert
     assert_eq!(outcome, CharacterDeleteOutcome::Deleted);
     assert!(list_chars(&db.url, "account").unwrap().is_empty());
-    assert!(load_player_record(&db.url, "account", "hero").unwrap().is_none());
-    assert_eq!(deleted_character_counts(&db.url).unwrap().get("hero"), Some(&1));
+    assert!(load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .is_none());
+    assert_eq!(
+        deleted_character_counts(&db.url).unwrap().get("hero"),
+        Some(&1)
+    );
     verify_account(&db.url, "other", "password").unwrap();
     let spec = SourceCharacterCreationSpec {
         name: "hero".into(),
@@ -718,7 +686,9 @@ fn local_sqlite_soft_delete_refuses_a_stale_revision() {
     // Arrange
     let db = TestDatabase::new();
     save_player(&db.url, "account", &player("hero", 3)).unwrap();
-    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .unwrap();
     save_player_if_revision(&db.url, "account", loaded.revision, &player("hero", 4)).unwrap();
 
     // Act
@@ -748,7 +718,9 @@ fn local_sqlite_restore_queue_brings_back_a_soft_deleted_character() {
     // Arrange
     let db = TestDatabase::new();
     save_player(&db.url, "account", &player("hero", 3)).unwrap();
-    let loaded = load_player_record(&db.url, "account", "hero").unwrap().unwrap();
+    let loaded = load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .unwrap();
     soft_delete_character(&db.url, "account", "hero", loaded.revision).unwrap();
     enqueue_restores(&db.url, &["hero".to_string()]).unwrap();
 
@@ -788,4 +760,27 @@ fn account_login_ips_upserts_and_increments_count() {
         )
         .unwrap();
     assert_eq!(accounts_for_ip, 2);
+}
+
+#[test]
+fn bringing_an_old_save_up_to_date_spares_a_newer_one() {
+    // Arrange: read at the first revision, then saved by somebody else.
+    let db = TestDatabase::new();
+    init_schema(&db.url).unwrap();
+    verify_account(&db.url, "account", "password").unwrap();
+    save_player(&db.url, "account", &player("hero", 7)).unwrap();
+    let read = load_player_record(&db.url, "account", "hero")
+        .unwrap()
+        .unwrap();
+    save_player_if_revision(&db.url, "account", read.revision, &player("hero", 8)).unwrap();
+    let mut connection = local_sqlite::connect(&db.url).unwrap();
+
+    // Act
+    let replaced =
+        local_sqlite::replace_unchanged(&mut connection, "account", read.revision, &read.player);
+
+    // Assert
+    assert_eq!(replaced.unwrap(), None);
+    let now = load_player_record(&db.url, "account", "hero").unwrap();
+    assert_eq!(now.unwrap().player.level, 8);
 }

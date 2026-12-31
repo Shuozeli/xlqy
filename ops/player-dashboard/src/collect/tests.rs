@@ -88,7 +88,7 @@ fn journal_command_quotes_a_cursor_with_shell_characters() {
 // ---- save poll: the SQL runs on a real SQLite file shaped like the save ----
 
 /// Splits a command line made by `sh_quote` back into words.
-fn sh_words(command: &str) -> Vec<String> {
+pub(crate) fn sh_words(command: &str) -> Vec<String> {
     let (mut words, mut word, mut quoted, mut started) = (Vec::new(), String::new(), false, false);
     let mut chars = command.chars().peekable();
     while let Some(c) = chars.next() {
@@ -119,6 +119,32 @@ fn sh_words(command: &str) -> Vec<String> {
     words
 }
 
+/// Runs `sql` and prints the rows the way `sqlite3 -ascii` does.
+pub(crate) fn print_ascii(db: &rusqlite::Connection, sql: &str) -> Result<String> {
+    let mut out = String::new();
+    use rusqlite::fallible_iterator::FallibleIterator;
+    let mut batch = rusqlite::Batch::new(db, sql);
+    while let Some(mut statement) = batch.next()? {
+        let columns = statement.column_count();
+        let mut rows = statement.query([])?;
+        while let Some(row) = rows.next()? {
+            let fields: Vec<String> = (0..columns)
+                .map(|i| match row.get_ref(i).unwrap() {
+                    rusqlite::types::ValueRef::Null => String::new(),
+                    rusqlite::types::ValueRef::Integer(v) => v.to_string(),
+                    rusqlite::types::ValueRef::Real(v) => v.to_string(),
+                    rusqlite::types::ValueRef::Text(v) | rusqlite::types::ValueRef::Blob(v) => {
+                        String::from_utf8_lossy(v).into_owned()
+                    }
+                })
+                .collect();
+            out.push_str(&fields.join("\u{1f}"));
+            out.push('\u{1e}');
+        }
+    }
+    Ok(out)
+}
+
 /// Runs `[setpriv --reuid <owner> --regid <owner> --init-groups --] sqlite3 -readonly -ascii -noheader -cmd
 /// '.timeout <ms>' <path> <sql>` against an in-memory database, printing rows
 /// the way `sqlite3 -ascii` does.
@@ -138,39 +164,13 @@ impl Remote for LocalSave {
         assert_eq!(words[..6], ["sqlite3", "-readonly", "-ascii", "-noheader", "-cmd", ".timeout 5000"], "{command}");
         assert_eq!(words.len(), 8, "{command}");
         let db = self.db.lock().unwrap();
-        let mut out = String::new();
-        use rusqlite::fallible_iterator::FallibleIterator;
-        let mut batch = rusqlite::Batch::new(&db, &words[7]);
-        while let Some(mut statement) = batch.next()? {
-            let columns = statement.column_count();
-            let mut rows = statement.query([])?;
-            while let Some(row) = rows.next()? {
-                let fields: Vec<String> = (0..columns)
-                    .map(|i| match row.get_ref(i).unwrap() {
-                        rusqlite::types::ValueRef::Null => String::new(),
-                        rusqlite::types::ValueRef::Integer(v) => v.to_string(),
-                        rusqlite::types::ValueRef::Real(v) => v.to_string(),
-                        rusqlite::types::ValueRef::Text(v) | rusqlite::types::ValueRef::Blob(v) => {
-                            String::from_utf8_lossy(v).into_owned()
-                        }
-                    })
-                    .collect();
-                out.push_str(&fields.join("\u{1f}"));
-                out.push('\u{1e}');
-            }
-        }
-        Ok(out)
+        print_ascii(&db, &words[7])
     }
 }
 
-fn log_entry_json(seq: i64, kind: &str, subject: &str, qty: i64) -> String {
-    format!(r#"{{"seq":{seq},"at":{},"cat":"Combat","kind":"{kind}","subj":"{subject}","map":"杭州城","qty":{qty}}}"#, 1_765_000_000_000 + seq)
-}
-
-fn save_json(level: i64, version: i64, last_seq: i64, entries: &[String]) -> String {
+fn save_json(level: i64) -> String {
     format!(
-        r#"{{"saved_at_unix_ms":1765000000000,"player":{{"level":{level},"profession":"Taoist","asc_class":"Fourth","online_time_secs":3600,"map":"杭州城","x":10139,"y":10265,"gold":474441,"exp":920000,"on_sale":false,"guild_name":"","password":"never-read","event_log":{{"schema_version":{version},"last_seq":{last_seq},"entries":[{}]}}}}}}"#,
-        entries.join(",")
+        r#"{{"saved_at_unix_ms":1765000000000,"player":{{"level":{level},"profession":"Taoist","asc_class":"Fourth","online_time_secs":3600,"map":"杭州城","x":10139,"y":10265,"gold":474441,"exp":920000,"on_sale":false,"guild_name":"","password":"never-read"}}}}"#
     )
 }
 
@@ -188,54 +188,49 @@ fn local_save() -> LocalSave {
          INSERT INTO accounts VALUES ('acct-a', 'secret'), ('acct-b', 'secret');",
     )
     .unwrap();
-    let kills = [log_entry_json(1, "Kill", "小妖", 120), log_entry_json(2, "Kill", "小妖", 130)];
     db.execute(
         "INSERT INTO characters VALUES ('acct-a', '甲侠客', ?, 7, 0), ('acct-b', 'O''Brien', ?, 3, 0)",
-        [save_json(120, 1, 2, &kills), save_json(5, 1, 0, &[])],
+        [save_json(120), save_json(5)],
     )
     .unwrap();
     LocalSave { db: Mutex::new(db), sent: Mutex::new(vec![]) }
 }
 
 #[tokio::test]
-async fn poll_reads_every_character_and_entry_the_first_time() {
+async fn poll_reads_every_character_the_first_time() {
     // Arrange
     let save = local_save();
     let store = store();
     // Act
     let applied = poll(&store, &save, &srv_save(), false).await.unwrap();
     // Assert
-    assert_eq!((applied.characters, applied.entries), (2, 2));
+    assert_eq!(applied.characters, 2);
     let store = store.lock().unwrap();
     let first = store.character("acct-a", "甲侠客").unwrap().unwrap();
-    assert_eq!((first.level, first.revision, first.log_seq, first.x), (Some(120), 7, 2, Some(10139)));
+    assert_eq!((first.level, first.revision, first.x), (Some(120), 7, Some(10139)));
     assert_eq!(store.character("acct-b", "O'Brien").unwrap().unwrap().level, Some(5));
-    let entries = store.character_entries("acct-a", "甲侠客", 0, None, 10).unwrap();
-    assert_eq!(entries.iter().map(|e| (e.seq, e.quantity)).collect::<Vec<_>>(), vec![(2, 130), (1, 120)]);
     assert_eq!(store.meta("accounts_total").unwrap().as_deref(), Some("2"));
 }
 
 #[tokio::test]
-async fn poll_asks_only_for_changed_saves_and_new_entries() {
+async fn poll_asks_only_for_changed_saves() {
     // Arrange
     let save = local_save();
     let store = store();
     poll(&store, &save, &srv_save(), false).await.unwrap();
-    let kills: Vec<String> = (1..=3).map(|seq| log_entry_json(seq, "Kill", "小妖", 100 + seq)).collect();
     save.db
         .lock()
         .unwrap()
-        .execute("UPDATE characters SET data = ?, revision = 8 WHERE name = '甲侠客'", [save_json(121, 1, 3, &kills)])
+        .execute("UPDATE characters SET data = ?, revision = 8 WHERE name = '甲侠客'", [save_json(121)])
         .unwrap();
     // Act
     let applied = poll(&store, &save, &srv_save(), false).await.unwrap();
     let unchanged = poll(&store, &save, &srv_save(), false).await.unwrap();
     // Assert
-    assert_eq!((applied.characters, applied.entries), (1, 1));
+    assert_eq!(applied.characters, 1);
     assert!(!unchanged.changed());
     let store = store.lock().unwrap();
     assert_eq!(store.character("acct-a", "甲侠客").unwrap().unwrap().level, Some(121));
-    assert_eq!(store.character_entries("acct-a", "甲侠客", 0, None, 10).unwrap().len(), 3);
     assert_eq!(store.state_points("acct-a", "甲侠客", 0).unwrap().len(), 1, "same save time, one point");
 }
 
@@ -268,45 +263,6 @@ fn poll_command_without_an_owner_runs_sqlite3_as_the_login() {
     let command = poll_command(&save, &[], false);
     // Assert
     assert!(command.starts_with("sqlite3 -readonly -ascii -noheader -cmd '.timeout 5000' "), "{command}");
-}
-
-#[tokio::test]
-async fn poll_rereads_a_log_whose_sequence_went_back() {
-    // Arrange
-    let save = local_save();
-    let store = store();
-    poll(&store, &save, &srv_save(), false).await.unwrap();
-    let fresh = [r#"{"seq":1,"at":1765000999999,"cat":"Level","kind":"PlayerLevelUp","to":2}"#.to_string()];
-    save.db
-        .lock()
-        .unwrap()
-        .execute("UPDATE characters SET data = ?, revision = 9 WHERE name = '甲侠客'", [save_json(1, 1, 1, &fresh)])
-        .unwrap();
-    // Act
-    let applied = poll(&store, &save, &srv_save(), false).await.unwrap();
-    // Assert
-    assert_eq!(applied.entries, 1, "a restarted log is read from its start");
-    assert_eq!(store.lock().unwrap().character("acct-a", "甲侠客").unwrap().unwrap().log_seq, 1);
-}
-
-#[tokio::test]
-async fn poll_reads_no_entry_of_an_unknown_log_version() {
-    // Arrange
-    let save = local_save();
-    save.db
-        .lock()
-        .unwrap()
-        .execute("UPDATE characters SET data = ? WHERE name = '甲侠客'", [save_json(120, 2, 2, &[log_entry_json(1, "Kill", "小妖", 1)])])
-        .unwrap();
-    let store = store();
-    // Act
-    let result = poll(&store, &save, &srv_save(), false).await;
-    // Assert
-    let error = format!("{:#}", result.unwrap_err());
-    assert!(error.contains("unknown schema version") && error.contains("甲侠客"), "{error}");
-    let store = store.lock().unwrap();
-    assert!(store.character_entries("acct-a", "甲侠客", 0, None, 10).unwrap().is_empty());
-    assert_eq!(store.character("acct-a", "甲侠客").unwrap().unwrap().log_seq, 0, "a newer reader copies it all");
 }
 
 #[tokio::test]

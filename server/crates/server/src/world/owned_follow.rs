@@ -15,11 +15,13 @@
 //! up to two cells ahead of it, never past the run's destination: the
 //! companion starts with its owner, always has a route in hand when the next
 //! waypoint report comes in, and ends beside the destination. A still owner
-//! leaves the slot, and so the companion, still and silent. Combat, the
-//! owner's Shift orders and the one-second owned-AI pass keep their own rules.
+//! leaves the slot, and so the companion, still and silent. Combat
+//! ([`super::companion_fight`]), the owner's Shift orders and the one-second
+//! owned-AI pass keep their own rules.
 use super::{
-    chase_npc_to_position, npc_navigation::motion_stopped, npc_view, MapInstance,
-    SOURCE_OWNED_FOLLOW_X, SOURCE_OWNED_FOLLOW_Y,
+    chase_npc_to_position,
+    npc_navigation::{motion_stopped, NoWay},
+    npc_view, MapInstance, SOURCE_OWNED_FOLLOW_X, SOURCE_OWNED_FOLLOW_Y,
 };
 use crate::passability::PassabilityMap;
 use std::collections::HashMap;
@@ -82,6 +84,11 @@ pub(in crate::world) struct OwnedFollow {
     stale: bool,
     /// A Shift order moved it; it stays there until the owner moves.
     parked: bool,
+    /// The owner has just given a Shift order; until this time (Unix ms) its
+    /// route may still be on the way from a worker.
+    order_until_ms: u64,
+    /// Its fight ([`super::companion_fight`]).
+    pub(in crate::world) fight: super::companion_fight::CompanionFight,
 }
 
 impl OwnedFollow {
@@ -95,9 +102,18 @@ impl OwnedFollow {
             slot: None,
             stale: true,
             parked: false,
+            order_until_ms: 0,
+            fight: Default::default(),
         }
     }
+
+    pub(in crate::world) fn awaits_order(&self, now_ms: u64) -> bool {
+        now_ms < self.order_until_ms
+    }
 }
+
+/// Longer than any worker may take for the tries of one order.
+const ORDER_WAIT_MS: u64 = 10_000;
 
 /// One cell (or what is left) from the owner toward its destination.
 fn run_step(owner: &FollowOwner) -> Option<(i32, i32)> {
@@ -249,7 +265,9 @@ impl MapInstance {
                 }
                 continue;
             }
-            if route.is_some_and(|motion| motion.is_manual()) {
+            if route.is_some_and(|motion| motion.is_manual())
+                || self.motion_time_ms < follow.order_until_ms
+            {
                 follow.parked = true;
                 follow.slot = None;
                 continue;
@@ -315,9 +333,10 @@ impl MapInstance {
             if npc.template.speed != speed {
                 npc.template_mut().speed = speed;
             }
-            match chase_npc_to_position(npc, &self.name, slot.0, slot.1, passability, 0, 0, None) {
-                Some(route) => routes.push((npc.id.clone(), route)),
-                // No way there on foot (the owner jumped or rode over it).
+            match chase_npc_to_position(npc, &self.name, slot.0, slot.1, 0, 0, None) {
+                // No way there on foot (the owner jumped or rode over it):
+                // it lands there too.
+                Some(route) => routes.push(route.or(NoWay::Land(slot))),
                 None => {
                     land(npc, slot);
                     warped.push(npc.id.clone());
@@ -330,24 +349,57 @@ impl MapInstance {
                 .retain(|id, _| npcs.iter().any(|npc| npc.id == *id));
         }
         for id in warped {
-            let Some(npc) = self.npcs.iter().find(|npc| npc.id == id) else {
-                continue;
-            };
-            if let Some(motion) = self.npc_routes.remove(&id) {
-                self.broadcast(motion_stopped(
-                    &motion,
-                    npc,
-                    self.motion_time_ms,
-                    MotionStopReason::ActorStateChanged,
-                ));
-            }
-            self.broadcast(S2cMsg::NpcChanged { npc: npc_view(npc) });
+            self.publish_landed(&id);
         }
         for view in changed {
             self.broadcast(S2cMsg::NpcChanged { npc: view });
         }
-        for (id, route) in routes {
-            self.install_npc_route(id, route);
+        self.want_routes(routes, passability);
+    }
+
+    /// Tell everyone that the companion was put somewhere else.
+    fn publish_landed(&mut self, id: &str) {
+        let Some(npc) = self.npcs.iter().find(|npc| npc.id == id) else {
+            return;
+        };
+        if let Some(motion) = self.npc_routes.remove(id) {
+            self.broadcast(motion_stopped(
+                &motion,
+                npc,
+                self.motion_time_ms,
+                MotionStopReason::ActorStateChanged,
+            ));
+        }
+        self.broadcast(S2cMsg::NpcChanged { npc: npc_view(npc) });
+    }
+
+    /// There is no way to `slot` on foot: the companion lands there.
+    pub(in crate::world) fn land_beside_owner(&mut self, id: &str, slot: (u16, u16)) {
+        if let Some(npc) = self.npcs.iter_mut().find(|npc| npc.id == id) {
+            land(npc, slot);
+            self.publish_landed(id);
+        }
+    }
+
+    /// Follow nobody while the order's route is being planned.
+    pub(in crate::world) fn order_waits_for_route(&mut self, id: &str) {
+        if let Some(follow) = self.owned_follow.get_mut(id) {
+            follow.order_until_ms = self.motion_time_ms.saturating_add(ORDER_WAIT_MS);
+        }
+    }
+
+    pub(in crate::world) fn order_has_answer(&mut self, id: &str) {
+        if let Some(follow) = self.owned_follow.get_mut(id) {
+            if std::mem::take(&mut follow.order_until_ms) > 0 {
+                follow.parked = false;
+            }
+        }
+    }
+
+    /// The companion did not set out: decide again in the next follow pass.
+    pub(in crate::world) fn forget_follow_slot(&mut self, id: &str) {
+        if let Some(follow) = self.owned_follow.get_mut(id) {
+            follow.slot = None;
         }
     }
 }

@@ -1,8 +1,8 @@
 //! The audio port. On the web build one HTML audio element plays the
 //! current MP3 (the original streams MP3 through KmMpgMusic); the native
-//! build has no music output.
+//! build plays it on its own audio thread (`platform/native/audio`).
 //!
-//! The track's bytes come through the on-demand asset stream (so a returning
+//! In the browser the track's bytes come through the on-demand asset stream (so a returning
 //! player reads them from the persistent store, not the network) and play
 //! from an object URL. A track that cannot be loaded stays silent.
 
@@ -125,18 +125,6 @@ mod web {
 pub use web::{ended, hold, play, resume, stop};
 
 #[cfg(not(target_arch = "wasm32"))]
-pub fn play(_url: &str) {}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub fn stop() {}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub fn hold() {}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub fn resume() {}
-
-#[cfg(not(target_arch = "wasm32"))]
-pub fn ended() -> bool {
-    false
-}
+pub(crate) use crate::net::audio::{
+    hold, music_ended as ended, play_music as play, resume, stop_music as stop,
+};

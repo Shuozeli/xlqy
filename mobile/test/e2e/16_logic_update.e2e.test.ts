@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { HEADLESS, MobileDeviceHarness, sleep } from './harness';
+import { ANDROID_SHELL } from '../../scripts/pack-apk.mjs';
+import { APP_PKG, HEADLESS, MobileDeviceHarness } from './harness';
 import { LogicMirror } from './logic_mirror';
 
 // Logic updates (docs/mobile-redesign.md §13): the APK keeps its assets, and
@@ -133,5 +134,50 @@ describe.skipIf(HEADLESS)('16 · Logic update without a new APK', () => {
     expect(record).toMatch(/seq=2\b/);
     expect(settled.logicSeq).toBe(2);
     expect(mirror.bootRecord()).toMatch(/bad=\[3\]/);
+  });
+
+  it('TC-16.3: a build for a newer app package is left alone', async () => {
+    // Arrange: build 4 needs a shell this APK does not have, as 3.0 logic does for 2.0 apps.
+    mirror.publish(4, { minShell: ANDROID_SHELL + 1 });
+
+    // Act
+    await harness.launchApp({ clearData: false, skipWaitLogin: true });
+    const settled = await waitForLogic((h) => h.logicUpdate === 'apk_too_old', 'build 4 refused');
+
+    // Assert
+    expect(settled.logicSeq).toBe(2);
+    expect(mirror.bootRecord()).toMatch(/seq=2\b/);
+  });
+
+  it('TC-16.4: an update older than the app package is not started again', async () => {
+    // Arrange: a new APK installed over an app whose last update is not newer
+    // than the APK's own logic (build 1). This one could not even load.
+    harness.adb('shell', 'am', 'force-stop', APP_PKG);
+    mirror.inAppFiles('mv logic/versions/2 logic/versions/1');
+    // The installer leaves its files read-only.
+    mirror.inAppFiles('rm -f logic/versions/1/libxlqy_godot.so && echo broken > logic/versions/1/libxlqy_godot.so');
+    mirror.inAppFiles("printf '[logic]\\nseq=1\\nfallback=1\\nbad=[]\\nattempts=0\\n' > logic/state/boot.cfg");
+
+    // Act
+    await harness.launchApp({ clearData: false, skipWaitLogin: true });
+    await waitForLogic((h) => h.logicSeq === 1 && h.logicUpdate !== 'checking', 'the APK logic running');
+    const record = mirror.bootRecord();
+
+    // Assert: forgotten, not tried and marked bad.
+    expect(record).toMatch(/seq=0\b[\s\S]*fallback=0\b/);
+    expect(record).toMatch(/bad=\[\]/);
+  });
+
+  it('TC-16.5: the next update installs as usual after that', async () => {
+    // Arrange
+    mirror.publish(5);
+
+    // Act
+    await harness.launchApp({ clearData: false, skipWaitLogin: true });
+    const health = await waitForLogic((h) => h.logicSeq === 5 && h.logicUpdate === 'latest', 'logic build 5 running');
+
+    // Assert: nothing goes back to the forgotten update.
+    expect(health.logicSeq).toBe(5);
+    expect(mirror.bootRecord()).toMatch(/seq=5\b[\s\S]*fallback=0\b/);
   });
 });

@@ -247,6 +247,26 @@ fn negative_source_slots_are_clamped_like_recv_spc_state_effect() {
 }
 
 #[test]
+fn the_client_is_told_whether_it_is_slowed_or_sped_up() {
+    // Arrange
+    let mut player = player();
+    player.speed = 4;
+    player.effects.timers[crate::effects::TIMER_SPEED_TIME] = 3;
+    let mut says = Vec::new();
+
+    // Act
+    for speed in [2, 8] {
+        player.effects.timers[crate::effects::TIMER_SPEED] = speed;
+        says.push(project(&player).speed_change);
+    }
+    player.effects.timers[crate::effects::TIMER_SPEED_TIME] = 0;
+    says.push(project(&player).speed_change);
+
+    // Assert
+    assert_eq!(says, [-1, 1, 0]);
+}
+
+#[test]
 fn immunity_projects_as_the_sixth_state_effect_slot() {
     // Arrange: NM_SPC_STATEEFFECT Effect[6] is m_StateEffect[EFFECT_IMMUNITY].
     let mut player = player();

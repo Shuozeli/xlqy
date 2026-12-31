@@ -22,17 +22,21 @@
     document.querySelector('meta[name="xlqy-asset-base"]').content =
       new URL('.', window.location.href).href.replace(/\/$/, '');
   </script>
+  <!-- Inlined before anything draws: logs the graphics card of the game. -->
+  <link data-trunk rel="inline" href="web/graphics_card.js">
   <!-- Inlined before anything else runs: window.xlqyReport (bundled by the
        Trunk.toml pre_build hook, web/observe/build.sh). -->
   <link data-trunk rel="inline" href="web/observe/dist/xlqy-observe.js">
   <title>仙侣奇缘 · Bevy</title>
-  <!-- No site icon: an empty one stops the browser requesting /favicon.ico. -->
+  <!-- An empty icon stops the browser requesting /favicon.ico; the web version
+       gets the app icon from web_deploy_tree.py finish. -->
   <link rel="icon" href="data:,">
   <link data-trunk rel="rust" data-bin="xlqy-bevy" data-wasm-opt="3" data-integrity="none" />
   <style>
     html,body{margin:0;padding:0;width:100%;height:100%;background:#000;overflow:hidden}
     body{display:flex;align-items:center;justify-content:center}
-    #game-frame{position:relative;width:min(100vw,133.333333vh);aspect-ratio:4/3;
+    /* dvh: a phone on its side counts the browser's own bars in 100vh. */
+    #game-frame{position:relative;width:min(100vw,133.333333vh);width:min(100vw,133.333333dvh);aspect-ratio:4/3;
       flex:none;overflow:hidden;background:#000}
     canvas{display:block;width:100%;height:100%;outline:none}
     /* Startup loading bar (web/loading.js); removed after the first frame. */
@@ -91,6 +95,18 @@
       border:1px solid #8a6d3b;border-radius:5px}
     .xlqy-pack-actions .xlqy-pack-choose{color:#1d160d;background:#deb85c}
     .xlqy-pack-actions button:disabled{opacity:.45;cursor:default}
+    /* 手机请下载安装版 (web/phone_gate.js): before anything large is loaded. */
+    #xlqy-phone{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;overflow:auto;
+      background:#000;color:#f0e2be;font:16px/1.7 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+    #xlqy-phone[hidden]{display:none}
+    .xlqy-phone-panel{width:min(90vw,420px);margin:auto;padding:22px 20px;box-sizing:border-box;text-align:center;
+      border:1px solid rgba(222,184,92,.55);border-radius:10px;background:#140f08}
+    .xlqy-phone-title{margin:0 0 .6em;color:#deb85c;font-size:1.45em;line-height:1.4}
+    .xlqy-phone-line{margin:0 0 .7em;text-align:left}
+    .xlqy-phone-go{display:block;margin-top:1.2em;padding:.7em 1em;color:#1d160d;background:#deb85c;border-radius:6px;
+      font-size:1.1em;text-decoration:none}
+    .xlqy-phone-stay{display:block;width:100%;min-height:48px;margin-top:.7em;padding:.5em 1em;font:inherit;color:#d9c79a;
+      background:none;border:0;text-decoration:underline;cursor:pointer}
     @media (prefers-reduced-motion:reduce){.xlqy-loading-panel,.xlqy-loading-fill::after,
       #xlqy-loading.xlqy-loading-busy .xlqy-loading-track::after{animation:none}}
   </style>
@@ -134,8 +150,28 @@
       <input class="xlqy-pack-file" type="file" accept=".xwrp" hidden>
     </div>
   </div>
+  <div id="xlqy-phone" role="dialog" aria-modal="true" aria-labelledby="xlqy-phone-title" hidden>
+    <div class="xlqy-phone-panel">
+      <h1 class="xlqy-phone-title" id="xlqy-phone-title"></h1>
+      <p class="xlqy-phone-line"></p>
+      <p class="xlqy-phone-line"></p>
+      <a class="xlqy-phone-go" href="#"></a>
+      <button class="xlqy-phone-stay" type="button"></button>
+    </div>
+  </div>
   <!-- Inlined: runs before the deferred WASM module script. -->
+  <link data-trunk rel="inline" href="web/phone_gate.js">
   <link data-trunk rel="inline" href="web/loading.js">
+  <script>
+    // A browser that could not read the script above (web/loading.js). Plain
+    // old JavaScript, the same texts as there.
+    if (!window.xlqyLoading) {
+      document.getElementById('xlqy-loading').setAttribute('data-stage', 'failed');
+      document.querySelector('.xlqy-loading-stage').innerHTML = /^zh/i.test(navigator.language || 'zh')
+        ? '这个浏览器太旧，打不开网页版。请用新版的 Edge 或 Chrome，或者下载电脑版。'
+        : 'This browser is too old for the web version. Use a current Edge or Chrome, or download the desktop version.';
+    }
+  </script>
   <link data-trunk rel="inline" href="web/asset_pack.js">
 </body>
 </html>

@@ -20,6 +20,9 @@
 //! drained by a `run_if(undrawn)` system instead, or they grow for hours and
 //! burst when the window is restored.
 //!
+//! The native client asks the system itself and ticks on the same 40 ms timer
+//! (`platform/native/window_state`).
+//!
 //! A browser page never reports hidden: switching tabs changes nothing.
 
 mod render_gate;
@@ -77,6 +80,8 @@ impl Plugin for WindowIdlePlugin {
     fn build(&self, app: &mut App) {
         #[cfg(target_arch = "wasm32")]
         web::xlqy_frame_driver_install();
+        #[cfg(not(target_arch = "wasm32"))]
+        crate::net::window_state::install(app);
         app.init_resource::<WindowIdle>()
             .add_systems(First, begin_update)
             .add_systems(Update, expire_lost_paths.run_if(undrawn));
@@ -104,11 +109,15 @@ fn gate_engine_sets(app: &mut App) {
         );
 }
 
+#[cfg(target_arch = "wasm32")]
 fn begin_update(mut idle: ResMut<WindowIdle>) {
-    #[cfg(target_arch = "wasm32")]
     let hidden = web::xlqy_window_hidden();
-    #[cfg(not(target_arch = "wasm32"))]
-    let hidden = false;
+    idle.bypass_change_detection().begin_update(hidden);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn begin_update(main_thread: bevy::ecs::system::NonSendMarker, mut idle: ResMut<WindowIdle>) {
+    let hidden = crate::net::window_state::hidden(&main_thread);
     idle.bypass_change_detection().begin_update(hidden);
 }
 

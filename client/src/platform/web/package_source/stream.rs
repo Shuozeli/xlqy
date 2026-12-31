@@ -9,22 +9,21 @@
 //! the static origin, through an event-driven concurrency gate and
 //! bounded retry policy.
 
-use std::cell::RefCell;
 use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
 use std::sync::{Arc, LazyLock, Mutex};
 use std::task::{Context, Poll};
 
-use web_sys::IdbDatabase;
-
 use super::{packed, store};
+use super::super::deadline::within;
 use super::stream_io::fetch_with_retry;
 pub(super) use super::flight_wait::{wait_flight, LeadFlight};
 pub(super) use super::stream_io::{gated_fetch, persist, persist_batch, stored};
 use crate::package_assets::content_index::{self, ContentIndex};
 use crate::package_assets::stream::flight::{Flights, Gate, Role};
 use crate::package_assets::stream::ledger::Ledger;
+use crate::package_assets::stream::silence::Silence;
 use crate::package_assets::stream::lru::ByteLru;
 use crate::package_assets::stream::packed::Locator;
 use crate::package_assets::stream::progress::{Progress, ProgressReport, ProgressView};
@@ -36,6 +35,9 @@ use crate::package_assets::AssetError;
 const MEMORY_BYTES: usize = 96 * 1024 * 1024;
 /// Persistent store budget; least recently used files go first.
 const STORE_BYTES: u64 = 512 * 1024 * 1024;
+/// How long a startup file waits for the store to open before it goes to the
+/// network; a store that opens later is still used from then on.
+const STORE_OPEN_WAIT_MS: i32 = 3_000;
 /// Concurrent fetches: 48 from the desktop shell's local content (when its
 /// direct-read bridge is missing), 16 from a remote origin.
 const MAX_IN_FLIGHT_REMOTE: usize = 16;
@@ -59,6 +61,7 @@ pub(super) struct State {
     pub(super) gate_waiters: WaiterList,
     pub(super) flight_waiters: KeyedWaiters,
     pub(super) ledger: Ledger,
+    pub(super) silence: Silence,
     pub(super) index: Option<Arc<ContentIndex>>,
     pub(super) locator: Locator,
     /// The last failure of a fetch whose followers were waiting on it.
@@ -81,6 +84,7 @@ static STATE: LazyLock<Mutex<State>> = LazyLock::new(|| {
         gate_waiters: WaiterList::default(),
         flight_waiters: KeyedWaiters::default(),
         ledger: Ledger::new(STORE_BYTES),
+        silence: Silence::default(),
         index: None,
         locator: Locator::default(),
         failures: HashMap::new(),
@@ -90,10 +94,6 @@ static STATE: LazyLock<Mutex<State>> = LazyLock::new(|| {
         store_waiters: WaiterList::default(),
     })
 });
-
-thread_local! {
-    static DATABASE: RefCell<Option<IdbDatabase>> = const { RefCell::new(None) };
-}
 
 pub(super) fn state() -> std::sync::MutexGuard<'static, State> {
     STATE.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -109,10 +109,6 @@ pub(super) fn base() -> &'static str {
 
 pub(super) fn now_ms() -> u64 {
     js_sys::Date::now() as u64
-}
-
-pub(super) fn database() -> Option<IdbDatabase> {
-    DATABASE.with(|database| database.borrow().clone())
 }
 
 struct ReadyWait;
@@ -182,7 +178,10 @@ async fn ensure_ready() {
     match loaded_index {
         Some(index) if crate::runtime_config::page_flags::asset_store_enabled() => {
             wasm_bindgen_futures::spawn_local(async move {
-                start_store(&index).await;
+                let opened = async move { start_store(&index).await };
+                if within(STORE_OPEN_WAIT_MS, opened).await.is_none() {
+                    super::super::clog("[assets] IndexedDB does not answer: not waiting for it");
+                }
                 settle_store();
             });
         }
@@ -272,7 +271,7 @@ async fn start_store(index: &Arc<ContentIndex>) {
     })
     .await;
     let _ = store::delete(&database, &doomed);
-    DATABASE.with(|slot| *slot.borrow_mut() = Some(database));
+    store::keep(database);
 }
 
 /// Persistent copy, network otherwise; writes what it fetched to the store.
@@ -376,7 +375,7 @@ pub fn report() -> StreamReport {
         memory_bytes: state.memory.bytes() as u64,
         store_bytes: state.ledger.total(),
         store_files: state.ledger.len() as u64,
-        store_enabled: database().is_some(),
+        store_enabled: store::kept().is_some(),
         package_bytes: state.index.as_ref().map(|index| index.total_bytes),
         packed_origin: state.locator.is_packed(),
         progress: ProgressReport {

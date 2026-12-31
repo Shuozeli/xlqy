@@ -1,0 +1,215 @@
+title = "打宝、百宝囊和仙坛"
+
+[[feature]]
+id = "v3.vault_open"
+name = "打开百宝囊"
+desktop = "背包 → 百宝囊页签"
+desktop_events = ["V3Action::Status"]
+desktop_commands = ["V3"]
+phone = "背包 → 右侧 百宝囊，或更多 → 百宝囊"
+phone_verbs = ["v3_refresh"]
+phone_commands = ["V3"]
+status = "same"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.vault_browse"
+name = "分类、搜索和翻页"
+desktop = "百宝囊 → 类别 / 搜索 / 滚动"
+desktop_events = []
+desktop_commands = []
+phone = "百宝囊 → 类别 / 搜索 / 翻页"
+phone_verbs = ["vault_category", "vault_search", "vault_page", "vault_pick"]
+phone_commands = []
+status = "same"
+note = "电脑滚动，手机每页 60 件。"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.ordinary_bag_places"
+name = "看普通背包还有没有空格"
+desktop = "背包 → 戒指下面的「普通背包 x/200」；右键百宝囊的装备、宠物或坐骑也有。200 格以后的页写着这里是百宝囊"
+desktop_events = []
+desktop_commands = []
+phone = "背包 → 「x/200 格」；百宝囊 → 点装备、宠物或坐骑 → 「普通背包 x/200」"
+phone_verbs = []
+phone_commands = []
+status = "same"
+note = "电脑把两个背包排在同一批页里，所以要标出普通背包到哪里为止；手机是两个页面。"
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
+
+[[feature]]
+id = "v3.vault_wear"
+name = "穿上百宝囊里的装备"
+desktop = "背包 → 右键百宝囊的装备 → 穿戴"
+desktop_events = ["V3Action::WearEquipment"]
+desktop_commands = ["V3"]
+phone = "百宝囊 → 点装备 → 穿上"
+phone_verbs = ["vault_wear"]
+phone_commands = ["V3"]
+status = "same"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.vault_summon"
+name = "使用宠物或坐骑"
+desktop = "百宝囊 → 双击宠物"
+desktop_events = ["V3Action::SummonV3Pet"]
+desktop_commands = ["V3"]
+phone = "百宝囊 → 点宠物 → 召唤"
+phone_verbs = ["vault_summon"]
+phone_commands = ["V3"]
+status = "same"
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
+
+[[feature]]
+id = "v3.vault_sell"
+name = "放到摊位出售"
+desktop = "百宝囊 → 右键 → 上架"
+desktop_events = ["V3Action::ListEquipToStall", "V3Action::ListStackToStall"]
+desktop_commands = ["V3"]
+phone = "百宝囊 → 点物品 → 上架"
+phone_verbs = ["vault_sell_piece", "vault_sell_stack"]
+phone_commands = ["V3"]
+status = "same"
+note = "两边都会打开摊位，在那里定价钱。"
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
+
+[[feature]]
+id = "v3.vault_workshop"
+name = "从物品直接去用它的地方"
+desktop = "百宝囊 → 右键 → 去附魔、去提纯、去炼丹、去抽奖、去秘境"
+desktop_events = []
+desktop_commands = []
+phone = "百宝囊 → 点物品 → 去附魔、去提纯、去炼丹、去抽奖、去秘境"
+phone_verbs = ["vault_workshop", "v3_open"]
+phone_commands = []
+status = "same"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.recycle_piece"
+name = "回收一件装备"
+desktop = "百宝囊 → 右键 → 回收"
+desktop_events = ["V3Action::RecycleSingleEquip"]
+desktop_commands = ["V3"]
+phone = "百宝囊 → 点装备 → 回收 → 再点一次"
+phone_verbs = ["vault_recycle"]
+phone_commands = ["V3"]
+status = "same"
+note = "手机要点两次，因为没有右键菜单挡着，容易误点。"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.recycle_all"
+name = "一键回收"
+desktop = "百宝囊 → 一键回收"
+desktop_events = ["V3Action::OneClickRecycle"]
+desktop_commands = ["V3"]
+phone = "百宝囊 → 一键回收 → 再点一次"
+phone_verbs = ["vault_recycle_all", "filter_save_recycle"]
+phone_commands = ["V3"]
+status = "same"
+note = "只回收滤装规则不留的装备。"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.filter_rule"
+name = "滤装规则"
+desktop = "百宝囊 → 滤装规则 → 保存"
+desktop_events = ["V3Action::UpdateEquipFilterRule"]
+desktop_commands = ["V3"]
+phone = "百宝囊 → 滤装规则 → 保存"
+phone_verbs = ["filter_open", "filter_edit", "filter_save"]
+phone_commands = ["V3"]
+status = "same"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.farm_maps"
+name = "战力找图和传送"
+desktop = "战力徽章 → 战力找图 → 传送"
+desktop_events = ["V3Action::LandScrollTravel"]
+desktop_commands = ["V3"]
+phone = "左上角战力，或更多 → 打宝 → 传送"
+phone_verbs = ["farm_filter", "farm_travel"]
+phone_commands = ["V3"]
+status = "same"
+note = "战力变化时屏幕中间的庆祝、下降时的小红字，两边由同一份代码算出。"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.farm_sky"
+name = "天时灵气和灵潮寻路"
+desktop = "打宝指南 → 天时灵气 → 寻路"
+desktop_events = ["MinimapWalk"]
+desktop_commands = []
+phone = "打宝 → 天时灵气 → 走过去"
+phone_verbs = ["farm_tide_walk"]
+phone_commands = []
+status = "same"
+note = "只能走到本地图的灵潮，两边一样。"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.tower"
+name = "通天榜和挑战下一层"
+desktop = "打宝指南 → 通天榜 → 挑战下一层"
+desktop_events = ["V3Action::TowerChallenge"]
+desktop_commands = ["V3"]
+phone = "打宝 → 通天榜 → 挑战下一层"
+phone_verbs = ["tower_challenge"]
+phone_commands = ["V3"]
+status = "same"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.realm"
+name = "秘境传送"
+desktop = "使用秘境卷轴 → 选秘境 → 传送"
+desktop_events = ["V3Action::SecretRealmTravel"]
+desktop_commands = ["V3"]
+phone = "打宝 → 秘境，或使用秘境卷轴 → 传送"
+phone_verbs = ["realm_travel"]
+phone_commands = ["V3"]
+status = "same"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.gacha"
+name = "万兽仙坛抽奖"
+desktop = "万兽仙坛 → 单抽 / 十连"
+desktop_events = ["V3Action::GachaPull", "V3Action::GachaPull10"]
+desktop_commands = ["V3"]
+phone = "更多 → 仙坛 → 单抽 / 十连"
+phone_verbs = ["gacha_pull", "gacha_pull_ten", "gacha_next", "gacha_card", "gacha_quick"]
+phone_commands = ["V3"]
+status = "same"
+note = "两边的转盘、十连翻牌和光点都一样；手机的概率和保底写在另一页。"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.titles"
+name = "称号殿"
+desktop = "称号殿 → 选称号 → 佩戴 / 卸下 / 隐藏"
+desktop_events = ["V3Action::EquipTitle"]
+desktop_commands = ["V3"]
+phone = "更多 → 仙坛 → 称号 → 预览 / 佩戴 / 卸下 / 隐藏"
+phone_verbs = ["title_filter", "title_owned", "title_show", "title_wear", "title_hide"]
+phone_commands = ["V3"]
+status = "same"
+note = "头顶特效字、脚下光环、佩戴时的爆发和图鉴里的预览两边一样，由同一份代码算出。"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.revert_body"
+name = "解除变身"
+desktop = "变身时左上角战力徽章下方点「解除变身」，或聊天输入「解除变身」"
+desktop_events = ["V3Action::RevertBody"]
+desktop_commands = ["V3"]
+phone = "变身时左上角战力按钮下方点「解除变身」，或聊天输入「解除变身」"
+phone_verbs = ["revert_body"]
+phone_commands = ["V3"]
+status = "same"
+note = "仅在角色处于变身外观时显示按钮，不触碰婚服外观；服务端同步支持 V3Action::RevertBody 与聊天兜底命令。"
+tests = []

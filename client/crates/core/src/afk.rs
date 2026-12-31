@@ -168,6 +168,9 @@ pub struct DailyTasks {
     pub deliver_choices: Vec<String>,
     pub purchases_left: u8,
     pub purchases: Vec<MaterialPurchase>,
+    /// Days with every task finished, and the days a trade needs (0: none).
+    pub finished_days: u16,
+    pub trade_days: u16,
 }
 
 /// One complete `S2cAfkStatus`.

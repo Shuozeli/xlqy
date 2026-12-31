@@ -250,10 +250,10 @@ id = "combat.pk_exit_countdown"
 name = "PK 状态下退出倒计时"
 desktop = "退出 → 6 秒倒计时，点地面或用技能取消"
 desktop_events = ["ExitChoice", "Pk::LogoutTick", "Pk::CancelLogout"]
-desktop_commands = ["Quit", "TrustManage"]
-phone = "设置 → 返回登录界面 / 离线托管"
+desktop_commands = ["Quit"]
+phone = "设置 → 返回登录界面"
 phone_verbs = ["logout"]
-phone_commands = ["Quit", "TrustManage"]
+phone_commands = ["Quit"]
 status = "same"
 note = "两边都是 6 秒，点画面、用技能或快捷物品就取消。手机推摇杆、按攻击键或跳跃键也算，因为手机用这些代替点地面。"
 tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
@@ -277,7 +277,7 @@ name = "骑乘"
 desktop = "Q 或骑乘按钮"
 desktop_events = ["Mount"]
 desktop_commands = ["SetMount"]
-phone = "骑乘键"
+phone = "“上坐骑 / 下坐骑”键"
 phone_verbs = ["mount"]
 phone_commands = ["SetMount"]
 status = "same"
@@ -307,7 +307,7 @@ phone_verbs = ["emote_action"]
 phone_commands = []
 status = "same"
 note = "两边都有同样的九个动作和打坐。"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "combat.jump"
@@ -333,7 +333,7 @@ phone_verbs = ["autoplay"]
 phone_commands = []
 status = "same"
 note = "两边都是开始或停止仙侣助手；助手的设置写在“仙侣助手”那一部分。"
-tests = []
+tests = ["mobile/test/e2e/14_daily_commissions_loops_and_dungeons.e2e.test.ts"]
 
 [[feature]]
 id = "combat.hud_vitals"
@@ -346,7 +346,7 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "手机还多显示头像、等级和 PK 模式。打开页面时看不到。"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "combat.hud_exp"
@@ -358,7 +358,7 @@ phone = "底部经验条"
 phone_verbs = []
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "combat.hud_buffs"
@@ -383,7 +383,7 @@ phone = "左侧队伍栏"
 phone_verbs = []
 phone_commands = []
 status = "same"
-note = "两边都有名字、血量、职业，队长是金色。手机不为自己另开一行：自己的血量和队长颜色在角色卡上；职业用一个字，电脑用头像。电脑上的右键菜单写在 team.hud_menu。"
+note = "两边都有名字、血量、职业，队长是金色；不在线的队员是灰色，写着“离线”，血条是空的。手机不为自己另开一行：自己的血量和队长颜色在角色卡上；职业用一个字（离线的队员那里写“离线”），电脑用头像。电脑上的右键菜单写在 team.hud_menu。"
 tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
@@ -397,7 +397,7 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "草药、矿石这类没有等级的目标，手机不显示这个框。"
-tests = []
+tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts"]
 
 [[feature]]
 id = "combat.hud_cast"
@@ -422,7 +422,7 @@ phone_verbs = []
 phone_commands = []
 status = "phone_only"
 note = "电脑只在物品说明里能看到宠物的情况。"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "combat.hud_layout"

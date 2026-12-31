@@ -8,7 +8,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { GameServer, serverEcho } = require("./server_child");
+const { GameServer, chromiumStarted, serverEcho } = require("./server_child");
 
 /** A fake server: prints "ready", then behaves as `behaviour` says. */
 function fakeServer(behaviour) {
@@ -136,4 +136,39 @@ test("XLQY_LOG_CONSOLE=1 echoes each server line to stdout", () => {
 
   // Assert
   assert.deepEqual(written, ["[ws] 'hero' saved\n"]);
+});
+
+test("the server waits on Windows until Chromium's graphics and page processes run", async () => {
+  // Arrange
+  const answers = [["Browser"], ["Browser", "GPU"], ["Browser", "GPU", "Tab"]];
+  let asked = 0;
+  const metrics = () => {
+    const types = answers[Math.min(asked, answers.length - 1)];
+    asked += 1;
+    return types.map((type) => ({ type }));
+  };
+
+  // Act
+  await chromiumStarted(metrics, "win32");
+
+  // Assert
+  assert.equal(asked, 3);
+});
+
+test("the server starts anyway when the graphics process never comes, and at once elsewhere", async () => {
+  // Arrange
+  let asked = 0;
+  const metrics = () => {
+    asked += 1;
+    return [{ type: "Browser" }];
+  };
+
+  // Act
+  await chromiumStarted(metrics, "win32", 30);
+  const askedOnWindows = asked;
+  await chromiumStarted(metrics, "darwin", 30);
+
+  // Assert
+  assert.ok(askedOnWindows > 0);
+  assert.equal(asked, askedOnWindows);
 });

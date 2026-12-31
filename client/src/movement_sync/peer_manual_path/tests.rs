@@ -1,4 +1,4 @@
-use super::{apply_frame, run_event, stand_event, strict_source_query, PeerManualEvent};
+use super::{apply_frame, run_event, stand_event, PeerManualEvent};
 use crate::{
     apply_movement_transport_events, Actions, MovementTransportEvent, RemoteMotions,
     ServerTimeline, Walker,
@@ -107,21 +107,6 @@ fn run_before_peer_introduction_is_rejected_until_a_later_source_run() {
     assert!(after_introduction.is_empty());
     assert_eq!(after_next_run.len(), 1);
     assert_eq!(after_next_run[0].start, MapCoord { x: 128, y: 96 });
-}
-
-#[test]
-fn remote_path_query_requires_source_path_without_direct_segment_fallback() {
-    // Arrange
-    let world = world();
-    let mut remote = RemoteMotions::default();
-    let run = run_event(&world, "entity/player/peer", MapCoord { x: 512, y: 256 }, 7).unwrap();
-    let request = apply_frame(&world, &mut remote, vec![run], 1_000).remove(0);
-
-    // Act
-    let query = strict_source_query(&request, "%E6%9D%AD%E5%B7%9E%E5%9F%8E");
-
-    // Assert
-    assert_eq!(query, "map=%E6%9D%AD%E5%B7%9E%E5%9F%8E&start_x=128&start_y=96&end_x=512&end_y=256&mounted=true&strict_source=true");
 }
 
 #[test]

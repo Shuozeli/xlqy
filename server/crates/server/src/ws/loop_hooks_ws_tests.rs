@@ -29,7 +29,7 @@ use xlqy3_shared::{
     },
 };
 
-const MAP: &str = "聚气测试地图";
+pub(super) const MAP: &str = "聚气测试地图";
 const POSITION: (u16, u16) = (320, 320);
 const PASSWORD: &str = "loop-hooks-ws-test-password";
 const FRAME_TIMEOUT: Duration = Duration::from_secs(10);
@@ -194,9 +194,12 @@ impl DesktopServer {
         crate::db::init_schema(&storage_url)?;
         let (shutdown, shutdown_rx) = tokio::sync::oneshot::channel();
         let task = {
+            // The test's one thread plays the game thread, so a test can
+            // look at the world directly.
+            let game = crate::game_thread::GameHandle::current();
             let (socket, world, storage_url) = (socket.clone(), world.clone(), storage_url.clone());
             tokio::spawn(async move {
-                serve_unix_desktop(&socket, world, storage_url, false, async move {
+                serve_unix_desktop(&socket, world, game, storage_url, false, async move {
                     let _ = shutdown_rx.await;
                 })
                 .await
@@ -221,7 +224,7 @@ impl DesktopServer {
     }
 
     /// Persist `player` for a fresh local account and log it in over WS.
-    async fn login(&self, account: &str, player: &PlayerState) -> Result<Ws> {
+    pub(super) async fn login(&self, account: &str, player: &PlayerState) -> Result<Ws> {
         self.login_as(account, player, Default::default()).await
     }
 
@@ -239,6 +242,15 @@ impl DesktopServer {
             PASSWORD
         )?);
         crate::db::save_player(&self.storage_url, account, player)?;
+        self.connect(account, locale).await
+    }
+
+    /// Send the login of an account that is there.
+    async fn connect(
+        &self,
+        account: &str,
+        locale: xlqy3_shared::i18n::RequestedLocale,
+    ) -> Result<(Ws, S2cMsg)> {
         let stream = UnixStream::connect(&self.socket).await?;
         let (socket, response) =
             client_async(engine_ws::engine_request("ws://localhost/ws"), stream).await?;
@@ -268,12 +280,22 @@ impl DesktopServer {
         player: &PlayerState,
         locale: xlqy3_shared::i18n::RequestedLocale,
     ) -> Result<Ws> {
-        let (mut ws, reply) = self.connect_as(account, player, locale).await?;
+        let connected = self.connect_as(account, player, locale).await?;
+        Self::select(connected, &player.name).await
+    }
+
+    /// Log in with what is stored of the character.
+    pub(super) async fn login_again(&self, account: &str, name: &str) -> Result<Ws> {
+        let connected = self.connect(account, Default::default()).await?;
+        Self::select(connected, name).await
+    }
+
+    async fn select((mut ws, reply): (Ws, S2cMsg), name: &str) -> Result<Ws> {
         anyhow::ensure!(matches!(reply, S2cMsg::LoginOk { .. }), "login refused: {reply:?}");
         send(
             &mut ws,
             C2sMsg::SelectChar {
-                name: player.name.clone(),
+                name: name.to_owned(),
             },
         )
         .await?;
@@ -290,10 +312,12 @@ impl DesktopServer {
         Ok(ws)
     }
 
+    /// Until the character has left and its last save is written or has failed.
     pub(super) async fn wait_offline(&self, name: &str) -> Result<()> {
         let deadline = tokio::time::Instant::now() + FRAME_TIMEOUT;
         loop {
             if !self.world.lease().await.owners.linked.contains_key(name) {
+                let _ = self.world.saves_written().await;
                 return Ok(());
             }
             anyhow::ensure!(
@@ -304,7 +328,7 @@ impl DesktopServer {
         }
     }
 
-    async fn advance_clock(&self, delta: Duration) -> Result<()> {
+    pub(super) async fn advance_clock(&self, delta: Duration) -> Result<()> {
         self.world.lease().await.simulation_clock.advance(delta)
     }
 
@@ -359,6 +383,19 @@ pub(super) async fn next_frame(ws: &mut Ws) -> Result<Vec<u8>> {
     }
 }
 
+/// The single frames of one [`next_frame`] buffer.
+fn frames(packet: &[u8]) -> impl Iterator<Item = &[u8]> {
+    let mut rest = packet;
+    std::iter::from_fn(move || {
+        let prefix = rest.get(..4)?;
+        let length = 4 + u32::from_le_bytes(prefix.try_into().ok()?) as usize;
+        let (frame, tail) = rest.split_at(length);
+        rest = tail;
+        Some(frame)
+    })
+}
+
+/// The first wanted message; later frames of the same packet are dropped.
 pub(super) async fn receive_until(
     ws: &mut Ws,
     mut wanted: impl FnMut(&S2cMsg) -> bool,
@@ -366,21 +403,23 @@ pub(super) async fn receive_until(
     let mut observed = Vec::new();
     let result = tokio::time::timeout(FRAME_TIMEOUT, async {
         loop {
-            let bytes = next_frame(ws).await?;
-            if is_world_snapshot_frame(&bytes) {
-                continue;
+            let packet = next_frame(ws).await?;
+            for bytes in frames(&packet) {
+                if is_world_snapshot_frame(bytes) {
+                    continue;
+                }
+                let Ok(message) = decode_s2c(bytes) else {
+                    // Typed resource responses are not S2cMsg payloads.
+                    continue;
+                };
+                if wanted(&message) {
+                    return Ok(message);
+                }
+                if observed.len() == 16 {
+                    observed.remove(0);
+                }
+                observed.push(format!("{message:?}"));
             }
-            let Ok(message) = decode_s2c(&bytes) else {
-                // Typed resource responses are not S2cMsg payloads.
-                continue;
-            };
-            if wanted(&message) {
-                return Ok(message);
-            }
-            if observed.len() == 16 {
-                observed.remove(0);
-            }
-            observed.push(format!("{message:?}"));
         }
     })
     .await;
@@ -451,6 +490,119 @@ async fn ws_item_use_preparation_broadcasts_the_gather_qi_effect() {
     assert!(skill_id.starts_with("效果/聚气/"), "{skill_id}");
     assert_eq!(map_id, MAP);
     assert_eq!(*duration_ms, 4_000);
+    drop(ws);
+    server.stop().await.unwrap();
+}
+
+#[tokio::test]
+async fn ws_entering_the_game_tells_where_the_living_bosses_stand() {
+    // Arrange: bosses that appeared before anybody was online.
+    let world = world();
+    let expected = {
+        let mut world = world.lease().await;
+        world.tick_v3_world();
+        world.v3.living_boss_lines()
+    };
+    assert!(!expected.is_empty());
+    let server = DesktopServer::start(world).await.unwrap();
+
+    // Act
+    let mut ws = server.login("lhbosses", &player("首领公告")).await.unwrap();
+    let mut heard = Vec::new();
+    receive_until(&mut ws, |message| {
+        let text = xlqy3_shared::chat_channel::system_text_of(message);
+        heard.extend(
+            text.map(str::to_owned)
+                .filter(|text| expected.contains(text)),
+        );
+        heard.len() == expected.len()
+    })
+    .await
+    .unwrap();
+
+    // Assert
+    assert_eq!(heard, expected);
+    drop(ws);
+    server.stop().await.unwrap();
+}
+
+/// The skill of the walk-off test, given three seconds of preparation.
+const SLOW_SKILL: &str = "道家/咒术/001";
+
+fn skill_presentation(message: &S2cMsg, wanted: SkillPresentationKind) -> bool {
+    matches!(
+        message,
+        S2cMsg::SkillPresentation { kind, skill_id, .. }
+            if *kind == wanted && skill_id == SLOW_SKILL
+    )
+}
+
+#[tokio::test]
+async fn ws_walking_off_during_a_long_cast_tells_the_client_and_the_map() {
+    // Arrange
+    let world = world();
+    let mut slow = crate::skills::SkillCatalogue::load_required(&data_dir())
+        .unwrap()
+        .get_by_id(SLOW_SKILL)
+        .unwrap()
+        .clone();
+    slow.levels[0].timing.cast_delay = 3;
+    let slow_name = slow.name.clone();
+    world.lease().await.data_mut().skills.by_id.insert(SLOW_SKILL.into(), slow);
+    let server = DesktopServer::start(world.clone()).await.unwrap();
+    let mut caster = player("移动施法");
+    caster.profession = xlqy3_shared::models::Profession::Taoist;
+    caster.level = 80;
+    (caster.mana, caster.mana_max) = (1_000, 1_000);
+    caster.skills = vec![xlqy3_shared::models::SkillEntry {
+        skill_id: SLOW_SKILL.into(),
+        name: slow_name.clone(),
+        level: 1,
+        exp: 0,
+        cooldown_ticks: 0,
+    }]
+    .into();
+    caster.quick_skill_ids[1] = SLOW_SKILL.into();
+    let mut ws = server.login("lhwalkoff", &caster).await.unwrap();
+    let cast = C2sMsg::UseSkill {
+        skill_id: SLOW_SKILL.into(),
+        skill_name: slow_name,
+        target_type: 0,
+        target_id: String::new(),
+        target_x: POSITION.0 + 64,
+        target_y: POSITION.1,
+        client_action_id: 1,
+    };
+    send(&mut ws, cast).await.unwrap();
+    let preparing = receive_until(&mut ws, |message| {
+        skill_presentation(message, SkillPresentationKind::Preparing)
+    })
+    .await
+    .unwrap();
+    let mut map_events = world.lease().await.maps[MAP].observe();
+
+    // Act
+    let run = C2sMsg::Run {
+        x: POSITION.0,
+        y: POSITION.1,
+        dest_x: POSITION.0 + 128,
+        dest_y: POSITION.1,
+        speed: caster.speed,
+    };
+    send(&mut ws, run).await.unwrap();
+    let cancelled = receive_until(&mut ws, |message| {
+        skill_presentation(message, SkillPresentationKind::Cancelled)
+    })
+    .await
+    .unwrap();
+
+    // Assert
+    assert_eq!(cast_id(&cancelled), cast_id(&preparing));
+    let mut seen_by_others = false;
+    while let Ok(message) = map_events.try_recv() {
+        seen_by_others |= skill_presentation(&message, SkillPresentationKind::Cancelled);
+    }
+    assert!(seen_by_others);
     drop(ws);
     server.stop().await.unwrap();
 }
@@ -546,6 +698,11 @@ fn npc_id(world: &World, template: &str) -> String {
 
 /// Deliver one 缚身减速咒 magic hit through the owner's NPC-hit channel.
 async fn bind(world: &SharedWorld, name: &str) {
+    cast_on(world, name, BINDING_SKILL).await;
+}
+
+/// The same with any skill of the world.
+pub(super) async fn cast_on(world: &SharedWorld, name: &str, ability: &str) {
     let world = world.lease().await;
     world
         .mailboxes
@@ -560,7 +717,7 @@ async fn bind(world: &SharedWorld, name: &str) {
             target_kind: NpcTargetKind::Player,
             target_entity_id: crate::world::player_entity_id(name),
             attack_kind: NpcAttackKind::Magic,
-            ability: BINDING_SKILL.into(),
+            ability: ability.into(),
             target_origin_x: POSITION.0,
             target_origin_y: POSITION.1,
         })

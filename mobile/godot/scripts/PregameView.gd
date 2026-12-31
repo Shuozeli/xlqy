@@ -48,6 +48,7 @@ var current_hero_arch: String = ""
 var hero_anim_elapsed: float = 0.0
 var hero_playing_action: bool = true
 var last_sig: String = ""
+var register_card := RegisterCard.new()
 var show_pwd: bool = false
 
 # Live updatable refs inside current screen so typing never loses focus!
@@ -194,7 +195,7 @@ func sync_session(session: Dictionary) -> void:
 	if bridge != null:
 		rel_sig = bridge.current_release()
 	var off_sig: Dictionary = session.get("offline", {})
-	var struct_sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
+	var struct_sig := "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s" % [
 		mode,
 		UIKit.s(session, "playMode", ""),
 		UIKit.s(off_sig, "phase", "off"),
@@ -207,6 +208,7 @@ func sync_session(session: Dictionary) -> void:
 		str(UIKit.b(session, "rememberLogin", false)),
 		str(del_open),
 		rel_sig,
+		"%s%s" % [RegisterCard.is_open(session), UIKit.b(RegisterCard.form_of(session), "sending", false)],
 	]
 
 	if struct_sig != last_sig:
@@ -215,9 +217,16 @@ func sync_session(session: Dictionary) -> void:
 	else:
 		_refresh_live(mode, session)
 
+## A new account is told on the login page, until the login has news of its own.
+static func _status_text(session: Dictionary) -> String:
+	var status := UIKit.s(session, "status", "")
+	return status if status != "" else UIKit.s(RegisterCard.form_of(session), "note", "")
+
 func _refresh_live(mode: String, session: Dictionary) -> void:
 	if status_lbl != null and is_instance_valid(status_lbl):
-		status_lbl.text = UIKit.s(session, "status", "")
+		status_lbl.text = _status_text(session)
+	if mode == "login":
+		register_card.refresh(session)
 	if mode == "offline" and offline_lbl != null and is_instance_valid(offline_lbl):
 		offline_lbl.text = _offline_text(session)
 	if mode == "login":
@@ -296,18 +305,16 @@ func _build_hero_stage(archetype: String, caption: String, hint: String) -> Cont
 	cap_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stage.add_child(cap_lbl)
 
-	var center := CenterContainer.new()
-	center.custom_minimum_size = Vector2(260, 290)
-	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	stage.add_child(center)
-
 	hero_tex_rect = TextureRect.new()
 	hero_tex_rect.custom_minimum_size = Vector2(240, 260)
+	# As large as the page has room for.
+	hero_tex_rect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hero_tex_rect.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	hero_tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hero_tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if bridge != null:
 		hero_tex_rect.texture = bridge.get_texture("assets/ui/character-creation/heroes/%s_standing_f000.png" % archetype)
-	center.add_child(hero_tex_rect)
+	stage.add_child(hero_tex_rect)
 
 	var replay_btn := UIKit.btn(hint, "", "default", 11, 28.0)
 	replay_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -345,6 +352,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 	if mode == "offline":
 		var om := _add_backdrop("assets/ui/session/login-background-generated.png", "offline.panel")
 		var ocard := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "offline.card")
+		FrameArt.dress(ocard, "window")
 		ocard.custom_minimum_size = Vector2(420, 0)
 		ocard.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		ocard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -374,6 +382,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 	if mode == "updating":
 		var um := _add_backdrop("assets/ui/session/login-background-generated.png", "update.panel")
 		var ucard := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "update.card")
+		FrameArt.dress(ucard, "window")
 		ucard.custom_minimum_size = Vector2(420, 0)
 		ucard.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		ucard.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -404,6 +413,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		row.add_child(brand)
 
 		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "version.card")
+		FrameArt.dress(card, "window")
 		card.custom_minimum_size = Vector2(420, 0)
 		card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(card)
@@ -463,6 +473,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		row.add_child(brand)
 
 		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 20, 16, "login.panel")
+		FrameArt.dress(card, "window")
 		card.custom_minimum_size = Vector2(410, 0)
 		card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(card)
@@ -479,6 +490,10 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		var solo := UIKit.s(session, "playMode", "") == "offline"
 		head.add_child(UIKit.label("● 单机模式" if solo else "● 专线畅通", 12, UIKit.COL_JADE, "login.mode_badge"))
 		cv.add_child(head)
+
+		if RegisterCard.is_open(session):
+			register_card.build(cv, session)
+			return
 
 		var busy := UIKit.b(session, "busy", false)
 
@@ -508,7 +523,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 				UIKit.act("session_login")
 		)
 		pwd_row.add_child(password_edit)
-		var toggle_pwd := UIKit.btn("隐藏" if show_pwd else "显示", "", "default", 13, 44.0)
+		var toggle_pwd := UIKit.btn("隐藏" if show_pwd else "显示", "login.show_password", "default", 13, 44.0)
 		toggle_pwd.pressed.connect(func() -> void:
 			show_pwd = not show_pwd
 			if password_edit != null and is_instance_valid(password_edit):
@@ -583,7 +598,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 			mode_row.add_child(sw_b)
 			cv.add_child(mode_row)
 
-		status_lbl = UIKit.wrap_label(UIKit.s(session, "status", ""), 12, Color(1.0, 0.78, 0.55))
+		status_lbl = UIKit.wrap_label(_status_text(session), 12, Color(1.0, 0.78, 0.55))
 		cv.add_child(status_lbl)
 		return
 
@@ -613,6 +628,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 			row.add_child(empty_stage)
 
 		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 14, "select.panel")
+		FrameArt.dress(card, "window")
 		card.custom_minimum_size = Vector2(390, 0)
 		card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(card)
@@ -688,6 +704,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 			cc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			overlay.add_child(cc)
 			var dcard := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_DANGER, 12, 18, 14, "delete.modal")
+			FrameArt.dress(dcard, "window")
 			dcard.custom_minimum_size = Vector2(360, 0)
 			cc.add_child(dcard)
 			var dv := VBoxContainer.new()
@@ -727,6 +744,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 
 		# Left: Sect & Gender picker
 		var left_card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD_DIM, 12, 14, 12, "create.sect_panel")
+		FrameArt.dress(left_card, "window")
 		left_card.custom_minimum_size = Vector2(260, 0)
 		left_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(left_card)
@@ -762,6 +780,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 
 		# Right: Lore & Name & Submit
 		var right_card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 14, "create.info_panel")
+		FrameArt.dress(right_card, "window")
 		right_card.custom_minimum_size = Vector2(320, 0)
 		right_card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(right_card)

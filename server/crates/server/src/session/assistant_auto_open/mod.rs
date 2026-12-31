@@ -4,7 +4,7 @@ use crate::{
     world::{SessionVisibility, SharedWorld},
 };
 use anyhow::Result;
-use xlqy3_shared::models::PlayerState;
+use xlqy3_shared::models::{C2sMsg, PlayerState};
 
 pub(super) async fn execute(
     account: &str,
@@ -32,25 +32,44 @@ pub(super) async fn execute(
     if !current {
         return Ok(());
     }
-    let Some(command) = selection.command(&player.inventory) else {
+    // Nobody can use an item on a mount, a flying bird (`item-use-mounted`).
+    let dismount = player
+        .is_mounted()
+        .then_some(C2sMsg::SetMount { mounted: false });
+    let Some(open) = selection.command(&player.inventory) else {
         return Ok(());
     };
-    let mut response = super::handle_assistant_command(
-        command,
-        account,
-        revision,
-        player,
-        world,
-        storage_url,
-        map_rx,
-        visibility,
-    )
-    .await?;
-    crate::session::outgoing::push_batch(writer, &mut response);
-    if let Some(runtime) = world.lease().await.assistant_runtimes.get_mut(&player.name) {
+    let packages = |player: &PlayerState| {
+        let inventory = &player.inventory;
+        let slots = inventory.bag.iter().chain(&inventory.quick).flatten();
+        let same = slots.filter(|item| item.name == selection.item_name);
+        same.map(|item| u32::from(item.quantity)).sum::<u32>()
+    };
+    let before = packages(player);
+    for command in dismount.into_iter().chain([open]) {
+        let mut response = super::handle_assistant_command(
+            command,
+            account,
+            revision,
+            player,
+            world,
+            storage_url,
+            map_rx,
+            visibility,
+        )
+        .await?;
+        crate::session::outgoing::push_batch(writer, &mut response);
+    }
+    let stayed_closed = packages(player) >= before;
+    let mut world = world.lease().await;
+    let now_ms = world.simulation_clock.unix_time_ms();
+    if let Some(runtime) = world.assistant_runtimes.get_mut(&player.name) {
         // Source AddUseItemStat follows the void UseItem call, so a
         // server-side rejection is still an attempted use.
         runtime.record_item_use_attempt(&selection.item_name);
+        if stayed_closed {
+            runtime.package_stayed_closed(now_ms);
+        }
     }
     Ok(())
 }

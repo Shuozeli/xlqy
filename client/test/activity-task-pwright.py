@@ -41,9 +41,11 @@ DAILY_NODE = "ambassador/daily"
 CATEGORY = "活动任务"
 ACCEPT_PREFIX = "接取：每日任务：击败"
 HAND_IN_PREFIX = "接取：每日任务：上交"
-# Kill options on maps the 土地卷轴's 我要去华东 page reaches; the level-15
-# character of the fixture is offered monsters of levels 5 to 18.
-SCROLL_MAPS = {"仙霞岭", "天台山", "天目山", "雁荡山"}
+# Kill options in the city where the character starts, or on maps the
+# 土地卷轴's 我要去华东 page reaches. 3.0 raised the open maps of 华东 to level
+# 60, so the level-15 character of the fixture is offered the city's monsters.
+HOME = "杭州城"
+SCROLL_MAPS = {HOME, "仙霞岭", "天台山", "天目山", "雁荡山"}
 DECLARATION = Path(__file__).resolve().parents[2] / "data/afk/daily_commissions.json"
 SCROLL_TARGETS = {
     row["target"]: row["map"]
@@ -236,8 +238,10 @@ def main() -> None:
         close_windows(browser, options.backend_url)
 
         # Act: reach the commission map and kill one target for real.
-        evidence["map_travel"] = DAILY.travel_with_land_scroll(
-            browser, SCROLL_TARGETS[target], actions
+        evidence["map_travel"] = (
+            {"from": HOME, "to": HOME}
+            if SCROLL_TARGETS[target] == HOME
+            else DAILY.travel_with_land_scroll(browser, SCROLL_TARGETS[target], actions)
         )
         close_windows(browser, options.backend_url)
         browser.activate()

@@ -148,3 +148,15 @@ fn minimap_skips_npcs_in_the_source_die_state() {
     // Assert
     assert_eq!(colors, [None, None, None]);
 }
+
+#[test]
+fn points_and_pan_count_in_pixels_of_the_original_picture() {
+    // Arrange: 杭州城, whose original picture is 800x600 and the enlarged one 2400x1800.
+    let world = (12_800.0, 9_600.0);
+
+    // Act
+    let size = picture_size(world);
+
+    // Assert
+    assert_eq!(size, (800.0, 600.0));
+}

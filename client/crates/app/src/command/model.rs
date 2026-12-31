@@ -61,6 +61,9 @@ pub enum ClientCommand {
     Welfare(xlqy_core::welfare::WelfareAction),
     /// 邮箱 request (`C2sMailboxRequest`, HUD 邮箱 window).
     Mailbox(xlqy_core::mailbox::MailboxAction),
+    /// 问题反馈 (`C2sFeedback`).
+    Feedback(xlqy_core::feedback::FeedbackRequest),
+    V3(xlqy_core::v3_ui::V3ActionRequest),
     EquipmentUpgrade(xlqy_core::equipment_upgrade::EquipmentUpgradeRequest),
     EquipmentRefine(xlqy_core::equipment_refine::EquipmentRefineRequest),
     EquipmentInlay(xlqy_core::equipment_inlay::EquipmentInlayRequest),
@@ -76,11 +79,11 @@ pub enum ClientCommand {
         method: u8,
     },
     Quit,
-    TrustManage,
     Chat {
         channel: u8,
         text: String,
         to: String,
+        show: String,
     },
     AllocateStat {
         stat: Stat,

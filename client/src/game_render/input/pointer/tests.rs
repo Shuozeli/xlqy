@@ -13,6 +13,7 @@ struct PointerFixture {
     model: ui::UiModel,
     walker: Walker,
     actions: Actions,
+    casting: bool,
 }
 
 impl PointerFixture {
@@ -38,6 +39,7 @@ impl PointerFixture {
             model: ui::UiModel::default(),
             walker,
             actions: Actions::default(),
+            casting: false,
         }
     }
 
@@ -50,6 +52,7 @@ impl PointerFixture {
                 window: &self.window,
                 world: &self.world,
                 hover: &self.hover,
+                casting: self.casting,
                 frames: &self.frames,
             },
             &mut self.model,
@@ -552,7 +555,6 @@ fn ctrl_right_click_on_a_player_opens_the_popmenu_instead_of_casting() {
         Some(ui::PlayerMenu {
             source: ui::PlayerMenuSource::World {
                 nearby_index: Some(0),
-                friend: false,
             },
             name: "路人乙".into(),
             anchor: [500, 260],
@@ -646,6 +648,223 @@ fn a_vending_players_ground_click_marks_the_ground_but_does_not_run() {
     assert!(fixture.actions.0.is_empty());
 }
 
+#[test]
+fn right_click_while_vending_refuses_to_cast_and_logs_source_notice() {
+    // Arrange: source GameMain.cpp:2287-2291.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 300.0));
+    fixture.world.on_sale = true;
+    fixture.world.quick_skill_ids[0] = "道家/剑术/001".into();
+    fixture.model.current_quick_skill = 0;
+
+    // Act
+    let ground = fixture.act();
+
+    // Assert
+    assert_eq!(ground, None);
+    assert!(fixture.actions.0.is_empty());
+    assert_eq!(
+        fixture.model.chat_notice.as_deref(),
+        Some("摆摊时不能使用技能")
+    );
+}
+
+#[test]
+fn right_click_cancels_the_repair_cursor_even_while_shop_is_open() {
+    // Arrange: source GameMain.cpp:587-591 precedes the shop-open return.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 300.0));
+    let _ = ui::reduce(
+        &mut fixture.model,
+        ui::UiEvent::OpenWindow(ui::WindowId::Shop),
+    );
+    let _ = ui::reduce(
+        &mut fixture.model,
+        ui::UiEvent::SetShopService(Some(xlqy_core::ShopItemService::Repair)),
+    );
+    fixture.world.quick_skill_ids[0] = "道家/剑术/001".into();
+
+    // Act
+    let ground = fixture.act();
+
+    // Assert: cursor cancelled, no skill cast.
+    assert_eq!(ground, None);
+    assert!(fixture.actions.0.is_empty());
+    assert!(fixture.model.shop_service.is_none());
+}
+
+#[test]
+fn right_click_on_ground_item_does_not_overwrite_locked_monster_target() {
+    // Arrange: monster is locked; player right-clicks near a ground item.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(400.0, 290.0));
+    fixture.world.char.x = 1_000;
+    fixture.world.char.y = 1_000;
+    fixture.world.quick_skill_ids[0] = "道家/剑术/001".into();
+    push_monster(&mut fixture, 1_120, 1_000);
+    fixture.world.entities.push(ui::Entity {
+        id: "item-1".into(),
+        kind: "item".into(),
+        name: "金疮药".into(),
+        interaction: ui::EntityInteraction::Item,
+        x: 1_000,
+        y: 1_000,
+        ..Default::default()
+    });
+    fixture.model.locked_target_id = Some("enemy-1".into());
+
+    // Act
+    fixture.act();
+
+    // Assert: item is never locked; cast keeps aiming at the locked monster.
+    assert_eq!(fixture.model.locked_target_id.as_deref(), Some("enemy-1"));
+    assert!(matches!(
+        fixture.actions.0.as_slice(),
+        [QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill {
+            target_id,
+            target_x: 1_120,
+            target_y: 1_000,
+            ..
+        })] if target_id == "enemy-1"
+    ));
+}
+
+#[test]
+fn subsequent_right_click_on_empty_ground_keeps_locked_monster_target() {
+    // Arrange: hero at (1000, 1000) with enemy-1 locked at (1100, 1000),
+    // and server `world.combat` already cleared after the first cast.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(600.0, 420.0));
+    fixture.world.char.x = 1_000;
+    fixture.world.char.y = 1_000;
+    fixture.world.quick_skill_ids[2] = "道家/剑术/001".into();
+    fixture.model.current_quick_skill = 2;
+    push_monster(&mut fixture, 1_100, 1_000);
+    fixture.model.locked_target_id = Some("enemy-1".into());
+
+    // Act
+    fixture.act();
+
+    // Assert: right-clicking blank ground still targets the locked monster.
+    assert!(matches!(
+        fixture.actions.0.as_slice(),
+        [QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill {
+            skill_id,
+            target_id,
+            target_x: 1_100,
+            target_y: 1_000,
+            ..
+        })] if skill_id == "道家/剑术/001" && target_id == "enemy-1"
+    ));
+}
+
+#[test]
+fn right_click_rotates_f1_to_f6_while_cooling_and_returns_to_f1_on_reset() {
+    // Arrange: F1..F3 configured; F1 starts on cooldown, F2 and F3 ready.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 260.0));
+    fixture.world.char.x = 1_000;
+    fixture.world.char.y = 1_000;
+    push_monster(&mut fixture, 1_100, 1_000);
+    for (idx, (id, cd)) in [
+        ("道家/剑术/015", 5),
+        ("道家/咒术/013", 0),
+        ("道家/咒术/005", 0),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        fixture.world.quick_skill_ids[idx] = id.into();
+        fixture.world.skills.push(xlqy_core::SkillEntry {
+            skill_id: id.into(),
+            name: id.into(),
+            level: 1,
+            cooldown: cd,
+            ..Default::default()
+        });
+    }
+    fixture.model.current_quick_skill = 0;
+
+    // Click 1: F1 cooling -> casts F2, current_quick_skill stays anchored at 0 (F1).
+    fixture.act();
+    assert_eq!(fixture.model.current_quick_skill, 0);
+    assert_eq!(fixture.model.right_click_rr_cursor, Some(1));
+    assert!(matches!(
+        fixture.actions.0.pop(),
+        Some(QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill { skill_id, .. }))
+            if skill_id == "道家/咒术/013"
+    ));
+
+    // Click 2: F1 still cooling -> round-robin advances to F3!
+    fixture.act();
+    assert_eq!(fixture.model.right_click_rr_cursor, Some(2));
+    assert!(matches!(
+        fixture.actions.0.pop(),
+        Some(QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill { skill_id, .. }))
+            if skill_id == "道家/咒术/005"
+    ));
+
+    // Click 3: F1 cooldown resets to 0 -> immediately returns to F1!
+    fixture.world.skills[0].cooldown = 0;
+    fixture.act();
+    assert_eq!(fixture.model.right_click_rr_cursor, None);
+    assert!(matches!(
+        fixture.actions.0.pop(),
+        Some(QueuedAction::Typed(xlqy_app::ClientCommand::UseSkill { skill_id, .. }))
+            if skill_id == "道家/剑术/015"
+    ));
+}
+
+#[test]
+fn right_click_when_all_f1_to_f6_cooling_sends_nothing_and_logs_cooldown_once() {
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 260.0));
+    fixture.world.quick_skill_ids[0] = "道家/剑术/015".into();
+    fixture.world.quick_skill_ids[1] = "道家/咒术/013".into();
+    for id in ["道家/剑术/015", "道家/咒术/013"] {
+        fixture.world.skills.push(xlqy_core::SkillEntry {
+            skill_id: id.into(),
+            name: id.into(),
+            level: 1,
+            cooldown: 3,
+            ..Default::default()
+        });
+    }
+
+    // Act
+    fixture.act();
+
+    // Assert: zero wire packet + source cooldown text.
+    assert!(fixture.actions.0.is_empty());
+    assert_eq!(
+        fixture.model.chat_notice.as_deref(),
+        Some("重复使用该技能需要一定时间间隔")
+    );
+}
+
+#[test]
+fn right_click_while_running_stops_walker_without_advancing_rotation_or_logging_cd() {
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 260.0));
+    fixture.walker.motion.moving = true;
+    fixture.walker.motion.target = Some(Vec2::new(1_064.0, 1_000.0));
+    fixture
+        .walker
+        .motion
+        .waypoints
+        .push(Vec2::new(1_128.0, 1_000.0));
+    fixture.world.quick_skill_ids[0] = "道家/剑术/015".into();
+    fixture.world.skills.push(xlqy_core::SkillEntry {
+        skill_id: "道家/剑术/015".into(),
+        name: "万仞穿心".into(),
+        level: 1,
+        cooldown: 4,
+        ..Default::default()
+    });
+
+    // Act
+    fixture.act();
+
+    // Assert: stopped at next waypoint, no packet sent, no spurious cooldown notice.
+    assert!(fixture.walker.motion.waypoints.is_empty());
+    assert!(fixture.actions.0.is_empty());
+    assert_eq!(fixture.model.chat_notice, None);
+    assert_eq!(fixture.model.right_click_rr_cursor, None);
+}
+
 /// A 90 x 150 monster drawn at world (1100, 1000): its frame reaches 130 px
 /// above the feet, past the 40 x 80 no-frame box.
 fn tall_monster(fixture: &mut PointerFixture) {
@@ -691,6 +910,27 @@ fn right_clicking_a_tall_monsters_head_casts_the_flying_sword_at_it() {
 
     // Assert: KmGame::UseQuickSkill aims at `m_SelObj`.
     assert_eq!(cast_target(&fixture).as_deref(), Some("enemy-tall"));
+}
+
+#[test]
+fn right_clicking_a_monster_that_stands_on_loot_casts_at_the_monster() {
+    // Arrange: an item lies at the monster's feet, under the cursor.
+    let mut fixture = PointerFixture::new(MouseButton::Right, Vec2::new(500.0, 260.0));
+    tall_monster(&mut fixture);
+    fixture.world.entities.push(ui::Entity {
+        id: "item/1".into(),
+        kind: "item".into(),
+        x: 1_100,
+        y: 1_000,
+        ..Default::default()
+    });
+
+    // Act
+    fixture.act();
+
+    // Assert
+    assert_eq!(cast_target(&fixture).as_deref(), Some("enemy-tall"));
+    assert_eq!(fixture.model.locked_target_id.as_deref(), Some("enemy-tall"));
 }
 
 #[test]

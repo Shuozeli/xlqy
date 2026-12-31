@@ -1,0 +1,49 @@
+{
+  "format": "xlqy-test-world",
+  "id": "skills/ring-of-fire",
+  "random_seed": 281229,
+  "clock": { "kind": "system" },
+  "accounts": [
+    {
+      "id": "ring-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "ring-caster",
+          "name": "火环法师",
+          "archetype": "fresh-character",
+          "profession": "scholar",
+          "gender": "male",
+          "level": 80,
+          "ascension": 2,
+          "attributes": {
+            "strength": 200,
+            "celerity": 200,
+            "body": 400,
+            "soul": 800,
+            "fight_points": 10
+          },
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "skills": [{ "skill": "儒家/火系/015", "level": 1 }],
+          "quick_skills": [{ "slot": 0, "skill": "儒家/火系/015" }]
+        }
+      ]
+    },
+    {
+      "id": "ring-other-account",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "ring-other",
+          "name": "远处路人",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 20,
+          "location": { "map": "杭州城", "x": 9568, "y": 11248 }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

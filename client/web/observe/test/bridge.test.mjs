@@ -89,10 +89,9 @@ test("switching reporting off drops events at once", () => {
   assert.equal(lines.at(-1), `${MARKER} off`);
 });
 
-test("beforeSend scrubs and identifies by the device id and character tag only", () => {
+test("beforeSend scrubs and identifies by the device id only", () => {
   // Arrange
   const { bridge, sentry } = bridgeWith();
-  bridge.setCharacter("0123456789abcdef");
 
   // Act
   const event = sentry.hooks.beforeSend({ message: "x password=hunter2", user: { ip_address: "203.0.113.1" } });
@@ -100,18 +99,6 @@ test("beforeSend scrubs and identifies by the device id and character tag only",
   // Assert
   assert.equal(event.message, "x password=[redacted]");
   assert.deepEqual(event.user, { id: "07".repeat(16) });
-  assert.equal(event.tags.character, "0123456789abcdef");
-});
-
-test("a character tag that is not a hash is refused", () => {
-  // Arrange
-  const { bridge, sentry } = bridgeWith();
-
-  // Act
-  bridge.setCharacter("小明");
-  const event = sentry.hooks.beforeSend({ message: "x" });
-
-  // Assert
   assert.equal(event.tags, undefined);
 });
 

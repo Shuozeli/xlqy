@@ -18,6 +18,7 @@ async fn say(player: &mut PlayerState, world: &SharedWorld, text: &str) -> Vec<u
             channel: xlqy3_shared::chat_channel::WORLD,
             text: text.into(),
             to: String::new(),
+            show: String::new(),
         },
         CommandOrigin::Client,
         player,

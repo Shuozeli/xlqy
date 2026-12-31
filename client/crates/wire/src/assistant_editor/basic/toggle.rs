@@ -9,18 +9,16 @@ pub enum BasicToggle {
     AutoMount,
     AutoTeam,
     AutoRepair,
-    AutoIdentify,
     AutoOpenPackage,
     ShowLife,
     AutoCapture,
 }
 
 impl BasicToggle {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 6] = [
         Self::AutoMount,
         Self::AutoTeam,
         Self::AutoRepair,
-        Self::AutoIdentify,
         Self::AutoOpenPackage,
         Self::ShowLife,
         Self::AutoCapture,
@@ -32,7 +30,6 @@ impl BasicToggle {
             Self::AutoMount => "auto_mount",
             Self::AutoTeam => "auto_team",
             Self::AutoRepair => "auto_repair",
-            Self::AutoIdentify => "auto_identify",
             Self::AutoOpenPackage => "auto_open_package",
             Self::ShowLife => "show_life",
             Self::AutoCapture => "auto_capture",
@@ -45,7 +42,6 @@ impl BasicToggle {
             Self::AutoMount => xlqy_core::tr!("自动坐骑"),
             Self::AutoTeam => xlqy_core::tr!("自动组队"),
             Self::AutoRepair => xlqy_core::tr!("自动修理"),
-            Self::AutoIdentify => xlqy_core::tr!("自动鉴定"),
             Self::AutoOpenPackage => xlqy_core::tr!("自动开包"),
             Self::ShowLife => xlqy_core::tr!("生命显示"),
             Self::AutoCapture => xlqy_core::tr!("自动捕捉"),
@@ -65,7 +61,6 @@ impl AssistantConfigEditor {
             BasicToggle::AutoMount => draft.auto_mount,
             BasicToggle::AutoTeam => draft.auto_team,
             BasicToggle::AutoRepair => draft.auto_repair,
-            BasicToggle::AutoIdentify => draft.auto_identify,
             BasicToggle::AutoOpenPackage => draft.auto_open_package,
             BasicToggle::ShowLife => draft.show_life,
             BasicToggle::AutoCapture => draft.auto_capture,
@@ -78,7 +73,6 @@ impl AssistantConfigEditor {
             BasicToggle::AutoMount => self.edit_protection(protection::Edit::AutoMount(value)),
             BasicToggle::AutoTeam => self.edit_basic(Edit::AutoTeam(value)),
             BasicToggle::AutoRepair => self.edit_basic(Edit::AutoRepair(value)),
-            BasicToggle::AutoIdentify => self.edit_basic(Edit::AutoIdentify(value)),
             BasicToggle::AutoOpenPackage => self.edit_basic(Edit::AutoOpenPackage(value)),
             BasicToggle::AutoCapture => self.edit_basic(Edit::AutoCapture(value)),
             BasicToggle::ShowLife => {

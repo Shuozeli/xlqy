@@ -1,0 +1,57 @@
+{
+  "question": "同样的角色，手打华中（群攻、骑乘飞鸟赶路、不出错）",
+  "trained": [
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 8
+    },
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 16
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 8
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 16
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 8
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 16
+    }
+  ],
+  "maps": [
+    "桐柏山",
+    "巫山",
+    "洞庭湖",
+    "武当山",
+    "衡山"
+  ],
+  "minutes": 60,
+  "runs": 2,
+  "by_hand": true,
+  "bag": [
+    {
+      "item": "九转金丹",
+      "quantity": 2000
+    }
+  ]
+}

@@ -901,8 +901,7 @@ pub enum ActionKind {
     ItemLock = 18,
     Vending = 19,
     PetRelease = 20,
-    /// A refused 离线托管 request (the session stays open).
-    TrustManage = 21,
+    // 21 was a refused 离线托管 request (removed in 3.0).
 }
 
 impl ActionKind {
@@ -928,7 +927,6 @@ impl ActionKind {
             18 => Self::ItemLock,
             19 => Self::Vending,
             20 => Self::PetRelease,
-            21 => Self::TrustManage,
             _ => Self::Unspecified,
         }
     }
@@ -1439,9 +1437,6 @@ pub struct ItemSlot {
     /// Maximum durability used by percentage death penalties.
     #[serde(default)]
     pub wear_max: i32,
-    /// Original `m_CheckUp`: only identified items lose durability.
-    #[serde(default = "default_item_identified")]
-    pub identified: bool,
     /// Exact source `m_Date` semantics represented as a local calendar day
     /// since 1970-01-01. Zero means no expiry; the item expires only when this
     /// day is strictly earlier than the server's current local day.
@@ -1505,6 +1500,33 @@ pub struct ItemSlot {
     /// 坐骑升阶 (0 = none, 1–10), a flat stat bonus on the mount item.
     #[serde(default, skip_serializing_if = "is_zero_u8")]
     pub mount_tier: u8,
+    /// XLQY 3.0 stable item unique ID (replaces fragile 0..199 slot indexing).
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub item_uid: u64,
+    /// XLQY 3.0 exact Unix millisecond expiry for timed bag items (0 = permanent).
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub expires_at_ms: u64,
+    /// The special attributes a 3.0 mount or piece of equipment dropped with.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub innate_affixes: Vec<crate::v3::equipment::V3Affix>,
+    /// The direction (`破军` …) and strength of the 24 h enchantment.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub v3_enchant_id: String,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub v3_enchant_value: i32,
+    /// XLQY 3.0 active 24h enchant display label (e.g. "破军（攻/暴） +16%").
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub v3_enchant_label: String,
+    /// XLQY 3.0 exact Unix millisecond expiry of the 24h enchant (0 = none).
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub v3_enchant_expires_ms: u64,
+    /// Live computed remaining 24h enchant seconds sent over the wire.
+    #[serde(default, skip_serializing_if = "is_zero_u64")]
+    pub v3_enchant_remaining_secs: u64,
+}
+
+fn is_zero_u64(value: &u64) -> bool {
+    *value == 0
 }
 
 fn is_zero_u16(value: &u16) -> bool {
@@ -1517,10 +1539,6 @@ fn is_zero_u8(value: &u8) -> bool {
 
 fn is_zero_i32(value: &i32) -> bool {
     *value == 0
-}
-
-fn default_item_identified() -> bool {
-    true
 }
 
 fn default_sale_ad() -> String {
@@ -1538,7 +1556,6 @@ impl Default for ItemSlot {
             kind: 0,
             wear: 0,
             wear_max: 0,
-            identified: true,
             expires_at_day: 0,
             item_class: 0,
             quality: 0,
@@ -1559,6 +1576,14 @@ impl Default for ItemSlot {
             pet_spring_expires_day: 0,
             pet_aptitude: 0,
             mount_tier: 0,
+            item_uid: 0,
+            expires_at_ms: 0,
+            innate_affixes: Vec::new(),
+            v3_enchant_id: String::new(),
+            v3_enchant_value: 0,
+            v3_enchant_label: String::new(),
+            v3_enchant_expires_ms: 0,
+            v3_enchant_remaining_secs: 0,
         }
     }
 }
@@ -1843,12 +1868,13 @@ impl Inventory {
             return false;
         }
         let mut used = std::collections::HashSet::new();
-        let check_slot = |slot: &Option<ItemSlot>, used: &mut std::collections::HashSet<u64>| -> bool {
-            let Some(item) = slot.as_ref() else {
-                return true;
+        let check_slot =
+            |slot: &Option<ItemSlot>, used: &mut std::collections::HashSet<u64>| -> bool {
+                let Some(item) = slot.as_ref() else {
+                    return true;
+                };
+                item.source_instance_id != 0 && used.insert(item.source_instance_id)
             };
-            item.source_instance_id != 0 && used.insert(item.source_instance_id)
-        };
         for slot in self.equip.iter() {
             if !check_slot(slot, &mut used) {
                 return false;
@@ -1984,6 +2010,16 @@ impl Inventory {
         } else if item.source_instance_id >= self.next_source_instance_id {
             self.next_source_instance_id = item.source_instance_id.checked_add(1).unwrap_or(1);
         }
+    }
+
+    /// Whether an item with this number may be inserted as it is into an
+    /// inventory whose order is normalized: [`Self::prepare_source_item_for_insert`]
+    /// would change nothing.
+    pub fn source_item_number_is_free(&self, source_instance_id: u64) -> bool {
+        (1..self.next_source_instance_id).contains(&source_instance_id)
+            && self
+                .occupied_source_ids()
+                .all(|used| used != source_instance_id)
     }
 
     /// Remove one identity from the source-visible carry/quick/craft list order.
@@ -2508,6 +2544,9 @@ pub struct ControlTimers {
     pub find_hide_seconds: i32,
     #[serde(default)]
     pub immunity_seconds: i32,
+    /// What `speed_seconds` counts: `-1` 减速, `1` 加速, `0` nothing.
+    #[serde(default)]
+    pub speed_change: i8,
 }
 
 /// Client-only `m_BeSkillList` identity retained by the authoritative
@@ -2517,18 +2556,6 @@ pub struct ControlTimers {
 pub struct ReceivedSkillStatus {
     pub level: u8,
     pub remaining_seconds: i32,
-}
-
-/// What the server remembers about a runner's pace besides the source
-/// checkpoint count. Runtime-only.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub struct MovePacing {
-    /// Distance of this window's accepted Run checkpoints (`Dt` metric).
-    pub window_distance: u32,
-    /// The authoritative speed last seen; 0 before the first observation.
-    pub known_speed: u8,
-    /// The speed before the latest change and until when it is still honoured.
-    pub previous_speed: Option<(u8, Instant)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2701,6 +2728,9 @@ pub struct StoredAssistantConfig {
     pub auto_team: bool,
     #[serde(default)]
     pub auto_repair: bool,
+    /// Has no effect: nothing is unidentified in 3.0. Clients up to 3.0.1
+    /// wait for the settings they saved to come back unchanged, so it is kept
+    /// for them.
     #[serde(default)]
     pub auto_identify: bool,
     #[serde(default)]
@@ -2881,6 +2911,46 @@ pub struct StoppedRouteCheckpoint {
     pub accepted_position: (u16, u16),
 }
 
+/// How far a player may still run before the server refuses a position:
+/// distance saved up in real time and spent by every accepted step.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct RunAllowance {
+    /// Map cells left at `at`.
+    pub cells: f32,
+    /// `None` before the first step of a connection.
+    pub at: Option<Instant>,
+}
+
+/// See [`PlayerState::unfinished_run`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct UnfinishedRun {
+    /// The run of the server that has it.
+    pub server: u64,
+    /// The kind of its instance.
+    pub kind: String,
+    pub fee: u64,
+}
+
+/// What two characters agree to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CouplePurpose {
+    Couple,
+    Wedding,
+    /// 拜师.
+    Apprentice,
+    /// 出师.
+    Release,
+}
+
+/// One was asked about `with`, and since `agreed` has said yes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CoupleConsent {
+    pub with: String,
+    pub purpose: CouplePurpose,
+    pub asked: Instant,
+    pub agreed: Option<Instant>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PlayerState {
     // Identity
@@ -2925,16 +2995,6 @@ pub struct PlayerState {
     /// complete intervals it actually awards, retaining any remainder.
     #[serde(default)]
     pub award_time_secs: i32,
-    /// Source `KsSpc::m_ManageTime`, measured authoritatively in seconds.
-    /// Durable: written with every player save (the 离线托管 actor saves its
-    /// countdown with the character), and 离线挂机结算 consumes it for the
-    /// 8 h → 16 h daily extension.
-    #[serde(default)]
-    pub manage_time_seconds: i32,
-    /// Process-local handoff latch set only after an explicit, server-approved
-    /// offline-trust request. It is never serialized into character data.
-    #[serde(skip)]
-    pub trust_manage_requested: bool,
     /// Process-local client kind of the connection that owns this character
     /// (presented: `Desktop` or `Web`). Projected as 客户端在线/网页端在线 to
     /// self, friends, guild and team. Never serialized into character data.
@@ -2951,6 +3011,20 @@ pub struct PlayerState {
     /// corresponding pool is below its current maximum.
     #[serde(default)]
     pub recovery_reserves: [i32; 4],
+    /// XLQY 3.0 exact Unix millisecond expiry of the active `免死丹` buff
+    /// (`0` = no active buff). Persisted with the character save; while active
+    /// (`> now_ms`) the player cannot consume another `免死丹` and is shielded
+    /// from NPC death on maps where `allow_death_immunity` is true.
+    #[serde(default)]
+    pub death_immunity_expires_at_ms: u64,
+    /// A dungeon run this character paid for that was open at this save. An
+    /// older server drops it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unfinished_run: Option<UnfinishedRun>,
+    /// The stall was open when the server stopped, at this time. An older
+    /// server drops it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stall_open_at_ms: Option<u64>,
 
     // Skill points
     pub base_pts: i32,  // 潜能点 (5 per level)
@@ -3067,6 +3141,10 @@ pub struct PlayerState {
     pub partner: String,
     pub master: String,   // 师傅
     pub prentice: String, // 徒弟 (first apprentice)
+    /// Every name before the present one. A partner who was away during a
+    /// rename finds the character by them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub former_names: Vec<String>,
     #[serde(default)]
     pub guild_name: String, // 帮派 name (empty = no guild)
     /// Source `KsSpc::m_Place`: process-local guild position loaded from the
@@ -3081,6 +3159,22 @@ pub struct PlayerState {
     /// `guild_place` it is process-local and re-read from the registry.
     #[serde(skip)]
     pub guild_title: String,
+    /// XLQY 3.0 Title System: player-worn cosmetic overhead title ("" = hidden).
+    /// Persisted in `V3SqliteStore::titles_json` and synced on login/unlock/equip.
+    #[serde(skip)]
+    pub active_title: String,
+    /// XLQY 3.0 Title System: worn title tier (`0` 凡 .. `4` 神) for overhead color.
+    #[serde(skip)]
+    pub active_title_tier: u8,
+    /// XLQY 3.0 Title System: capped cumulative passive attribute bonuses from all
+    /// owned active titles and reached collection milestones (decoupled from wear).
+    #[serde(skip)]
+    pub title_bonuses: crate::v3::titles::TitleBonus,
+    /// What the worn 3.0 attributes and enchantments add up to.
+    #[serde(skip)]
+    pub perks: crate::v3::perks::Perks,
+    #[serde(skip)]
+    pub perk_state: crate::v3::perks::PerkState,
     #[serde(default)]
     pub favor: i32, // 好感度 (partner affection)
     #[serde(default)]
@@ -3256,6 +3350,9 @@ pub struct PlayerState {
     /// Source client throttles mount transitions to one per second.
     #[serde(skip)]
     pub last_mount_toggle: Option<Instant>,
+    /// Whether that last transition was a hit that knocked the rider off.
+    #[serde(skip)]
+    pub knocked_off_mount: bool,
     /// Source ActionMenu's process-local one-second click throttle.
     #[serde(skip)]
     pub last_appearance_action: Option<Instant>,
@@ -3272,6 +3369,16 @@ pub struct PlayerState {
     /// team target. Runtime-only for the same reason as the target identity.
     #[serde(skip)]
     pub team_request_cooldown_until: Option<Instant>,
+    /// What the player was last told about a quest for two, and when.
+    #[serde(skip)]
+    pub two_person_quest_told: Option<(Instant, &'static str)>,
+    /// What this character answered when asked to become a couple or to marry.
+    /// Runtime-only: after a reconnect it is asked again.
+    #[serde(skip)]
+    pub couple_consent: Option<CoupleConsent>,
+    /// When this character last heard what a divorce costs.
+    #[serde(skip)]
+    pub divorce_warned: Option<Instant>,
     /// Start of the current server-global one-second movement timer interval.
     /// Runtime-only so reconnecting never inherits a stale budget.
     #[serde(skip)]
@@ -3279,9 +3386,8 @@ pub struct PlayerState {
     /// Accepted position checkpoints in `move_window_started`.
     #[serde(skip)]
     pub move_checkpoints: u8,
-    /// Distance and recent-speed allowance beside `move_checkpoints`.
     #[serde(skip)]
-    pub move_pacing: MovePacing,
+    pub run_allowance: RunAllowance,
     /// Whether the server has accepted a source-style Run intent. Position
     /// checkpoints are ignored until this is true.
     #[serde(skip)]
@@ -3362,7 +3468,7 @@ pub struct PlayerState {
     pub equip_wear_cursor: u8,
     /// Released magic objects whose authoritative impact is still in flight.
     #[serde(skip)]
-    pub pending_skill_impacts: Vec<PendingSkillImpact>,
+    pub pending_skill_impacts: Shared<Vec<PendingSkillImpact>>,
     /// Cast-wide hit accounting shared by the released objects above.
     #[serde(skip)]
     pub pending_skill_impact_budgets: Vec<PendingSkillImpactBudget>,
@@ -3403,6 +3509,10 @@ pub struct PlayerState {
     /// (legacy v10..=13 saves still deserialize here for one-time migration).
     #[serde(default, skip_serializing)]
     pub event_log: crate::player_log::PlayerEventLog,
+    /// What it owned after each step, for the server's item ledger. Never
+    /// saved or sent.
+    #[serde(skip)]
+    pub trail: crate::item_ledger::Trail,
     /// 福利: 活跃度, 签到, weekly 元宝 counter and the 满级经验转元神
     /// remainder (`crate::welfare`, schema 1). Missing only in saves made
     /// before 2026-11-19, which start from the default (empty) state.
@@ -3455,11 +3565,12 @@ impl Default for PlayerState {
             quest_points: 0,
             online_time_secs: 0,
             award_time_secs: 0,
-            manage_time_seconds: 0,
-            trust_manage_requested: false,
             online_client: ClientKind::Unspecified,
             source_flags: [0; 20],
             recovery_reserves: [0; 4],
+            death_immunity_expires_at_ms: 0,
+            unfinished_run: None,
+            stall_open_at_ms: None,
             base_pts: 0,
             fight_pts: 0,
             live_pts: 0,
@@ -3510,9 +3621,15 @@ impl Default for PlayerState {
             partner: String::new(),
             master: String::new(),
             prentice: String::new(),
+            former_names: Vec::new(),
             guild_name: String::new(),
             guild_place: String::new(),
             guild_title: String::new(),
+            active_title: String::new(),
+            active_title_tier: 0,
+            title_bonuses: crate::v3::titles::TitleBonus::default(),
+            perks: crate::v3::perks::Perks::default(),
+            perk_state: crate::v3::perks::PerkState::default(),
             favor: 0,
             asc_path: AscPath::None,
             wu_xing_atk: WuXing::None,
@@ -3563,13 +3680,17 @@ impl Default for PlayerState {
             fixed_y: 0,
             party_leader: String::new(),
             last_mount_toggle: None,
+            knocked_off_mount: false,
             last_appearance_action: None,
             last_pk_toggle: None,
             last_team_request_target: String::new(),
             team_request_cooldown_until: None,
+            two_person_quest_told: None,
+            couple_consent: None,
+            divorce_warned: None,
             move_window_started: None,
             move_checkpoints: 0,
-            move_pacing: MovePacing::default(),
+            run_allowance: RunAllowance::default(),
             move_running: false,
             move_run_start_x: 0,
             move_run_start_y: 0,
@@ -3592,7 +3713,7 @@ impl Default for PlayerState {
             pending_skill_cast: None,
             skill_release_tail: None,
             equip_wear_cursor: 0,
-            pending_skill_impacts: Vec::new(),
+            pending_skill_impacts: Vec::new().into(),
             pending_skill_impact_budgets: Vec::new(),
             source_magic_hit_pool: 0,
             source_magic_repeat_hits: 0,
@@ -3603,6 +3724,7 @@ impl Default for PlayerState {
             source_chat_history: Shared::default(),
             jump: Shared::default(),
             event_log: Default::default(),
+            trail: Default::default(),
             welfare: Default::default(),
             mailbox: Default::default(),
             afk: Default::default(),
@@ -3855,12 +3977,6 @@ pub struct NpcInstance {
     /// A killed NPC that was in the source active list receives one final
     /// effect tick and then `NpcSkillEffect(..., 100000)` on the next pass.
     pub death_effect_cleanup_pending: bool,
-    /// The lethal hit already marked this NPC dead (`NpcBeKilled` sets
-    /// `m_Life`, `NPC_DIE` and `m_Timer` in the hit itself), but the killer's
-    /// settlement has not yet run. The 10-second lifecycle pass leaves such
-    /// an NPC alone, so it is neither removed (type 1) nor respawned before
-    /// its kill is settled. Runtime-only.
-    pub kill_settlement_pending: bool,
     /// NPC state/debuff slots are runtime-only and are cleared on death or
     /// when the NPC stops combat in the selected server.
     pub effects: RuntimeEffects,
@@ -4183,6 +4299,9 @@ pub enum GuildNoticeDeltaKind {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type")]
 pub enum C2sMsg {
+    AssistantSnapshotRequest {
+        client_request_id: u64,
+    },
     AssistantStatisticsRefresh {
         client_request_id: u64,
         run_id: u64,
@@ -4251,6 +4370,22 @@ pub enum C2sMsg {
     MailboxRequest {
         action: crate::mailbox::MailboxAction,
         mail_id: u64,
+    },
+    /// 问题反馈 (`C2sFeedback`), answered with an `S2cFeedbackResult` frame.
+    Feedback {
+        text: String,
+        details: String,
+    },
+    /// XLQY 3.0 live gameplay actions (`C2sV3Action`), answered with `S2cV3State`.
+    V3Action {
+        action: crate::v3::codec::V3ActionKind,
+        param_str: String,
+        param_u64: u64,
+        min_tier: u8,
+        min_affixes: u8,
+        min_gold_affixes: u8,
+        #[serde(default)]
+        filter: crate::v3::codec::V3EquipFilterWire,
     },
     /// 挂机 status or setting (`C2sAfkRequest`: 离线挂机; the removed 任务挂机
     /// actions are refused), answered with a complete `S2cAfkStatus` frame.
@@ -4438,6 +4573,8 @@ pub enum C2sMsg {
         channel: u8,
         text: String,
         to: String,
+        /// What the speaker shows with the line (`C2sChat.show`); empty for none.
+        show: String,
     },
     Pickup {
         drop_id: String,
@@ -4724,9 +4861,6 @@ pub enum C2sMsg {
     TopTenRequest {
         category: u8,
     },
-    /// Explicit Windows `离线托管` logout mode. An ordinary `Quit` or socket
-    /// loss never enters managed state.
-    TrustManage,
     Quit,
     /// Request explicit character creation. Gender, portrait, and profession
     /// retain the selected source's WORD width so invalid client input remains
@@ -4746,7 +4880,8 @@ pub enum C2sMsg {
 
 impl C2sMsg {
     /// Every command's name, as [`C2sMsg::name`] gives it.
-    pub const NAMES: [&'static str; 108] = [
+    pub const NAMES: [&'static str; 110] = [
+        "AssistantSnapshotRequest",
         "AssistantStatisticsRefresh",
         "AssistantStatisticsClear",
         "AssistantStatisticsImport",
@@ -4759,6 +4894,8 @@ impl C2sMsg {
         "PlayerLogRequest",
         "WelfareRequest",
         "MailboxRequest",
+        "Feedback",
+        "V3Action",
         "AfkRequest",
         "Jump",
         "EquipmentUpgrade",
@@ -4851,7 +4988,6 @@ impl C2sMsg {
         "Divorce",
         "Ascend",
         "TopTenRequest",
-        "TrustManage",
         "Quit",
         "CreateChar",
         "DeleteChar",
@@ -4860,6 +4996,7 @@ impl C2sMsg {
     /// The command's name: its kind, for routing and logs.
     pub fn name(&self) -> &'static str {
         match self {
+            Self::AssistantSnapshotRequest { .. } => "AssistantSnapshotRequest",
             Self::AssistantStatisticsRefresh { .. } => "AssistantStatisticsRefresh",
             Self::AssistantStatisticsClear { .. } => "AssistantStatisticsClear",
             Self::AssistantStatisticsImport { .. } => "AssistantStatisticsImport",
@@ -4872,6 +5009,8 @@ impl C2sMsg {
             Self::PlayerLogRequest { .. } => "PlayerLogRequest",
             Self::WelfareRequest { .. } => "WelfareRequest",
             Self::MailboxRequest { .. } => "MailboxRequest",
+            Self::Feedback { .. } => "Feedback",
+            Self::V3Action { .. } => "V3Action",
             Self::AfkRequest { .. } => "AfkRequest",
             Self::Jump { .. } => "Jump",
             Self::EquipmentUpgrade { .. } => "EquipmentUpgrade",
@@ -4966,12 +5105,26 @@ impl C2sMsg {
             Self::Divorce => "Divorce",
             Self::Ascend { .. } => "Ascend",
             Self::TopTenRequest { .. } => "TopTenRequest",
-            Self::TrustManage => "TrustManage",
             Self::Quit => "Quit",
             Self::CreateChar { .. } => "CreateChar",
             Self::DeleteChar { .. } => "DeleteChar",
         }
     }
+}
+
+/// What a system line is about (`SystemKind` on the wire).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SystemLineKind {
+    /// To everybody.
+    Announcement,
+    /// Why something did not happen.
+    Refusal,
+    /// Experience, money, materials.
+    Gain,
+    /// 仙侣助手.
+    Assistant,
+    /// Friends, partner, team, guild.
+    Social,
 }
 
 /// Server → Client messages.
@@ -5034,7 +5187,6 @@ pub enum S2cMsg {
         recover_thew: i32,
         recover_mana: i32,
         recover_dander: i32,
-        manage_time_seconds: i32,
         /// Source-ordered `m_UseSkillList`, `m_BeSkillList`, then
         /// `m_SysSkillList` presentation snapshot.
         status_effects: Vec<ActiveStatusEffect>,
@@ -5314,10 +5466,24 @@ pub enum S2cMsg {
         to: String,
         text: String,
     },
+    /// A chat line that shows an item, a pet or a mount of the speaker.
+    ChatShown {
+        channel: u8,
+        from: String,
+        to: String,
+        text: String,
+        item: Box<ItemSlot>,
+    },
     /// System line for an item that entered the bag (RecvSpcGetItem,
     /// GameClient GameMain.cpp:2347-2352): `S2cChat` on the system channel
     /// with `item_receipt` set, so the client can gate it on 物品提示.
     ItemReceived {
+        text: String,
+    },
+    /// Any other system line that tells what it is about
+    /// (`chat_channel::system_line`), so that a player can hide its kind.
+    SystemLine {
+        kind: SystemLineKind,
         text: String,
     },
     Inventory {
@@ -5685,6 +5851,11 @@ pub struct NpcView {
     /// near-invisible unless `EFFECT_FIND_HIDE` is active.
     #[serde(default)]
     pub hidden: bool,
+    /// XLQY 3.0 Title System: worn cosmetic overhead title (`""` = hidden) and tier `0..=4`.
+    #[serde(default)]
+    pub active_title: String,
+    #[serde(default)]
+    pub active_title_tier: u8,
 }
 
 /// One map-exit marker: the centre of a source transition trap and the

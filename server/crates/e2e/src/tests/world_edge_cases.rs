@@ -48,6 +48,7 @@ async fn world_broadcast_isolated_per_map() {
         channel: 1,
         text: unique.clone(),
         to: "".into(),
+        show: String::new(),
     })
     .await;
     drain(&mut a, 300).await;

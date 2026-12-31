@@ -3,7 +3,9 @@ mod tests;
 mod friend_row;
 #[cfg(test)]
 mod presence_tests;
+mod row;
 mod see_items;
+mod sheet_notice;
 mod view;
 
 use crate::screen_ui::{frame::ScreenFrame, root::SourcePlane};

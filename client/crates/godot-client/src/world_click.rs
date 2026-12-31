@@ -296,7 +296,7 @@ pub fn step_jump(walker: &mut Walker, grid: &MapGrid, now: f64, delta: f32) -> b
 /// phone also says what else is in the way.
 fn refusal_text(refusal: JumpRefusal) -> Option<&'static str> {
     match refusal {
-        JumpRefusal::Mounted => Some(xlqy_core::tr!("下马以后才能跳跃")),
+        JumpRefusal::Mounted => Some(xlqy_core::tr!("下了坐骑才能跳跃")),
         JumpRefusal::Blocked => Some(xlqy_core::tr!("无法到达目标位置")),
         other => other.system_text(),
     }

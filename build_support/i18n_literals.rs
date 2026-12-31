@@ -9,7 +9,7 @@
 //! `XLQY_I18N_BLESS=1` so the list only ever shrinks in review).
 //!
 //! Test-only code is skipped: `tests/` directories, `tests.rs` and
-//! `*_tests.rs` files, and items behind `#[cfg(test)]` / `#[cfg(all(test, ..))]`.
+//! `*_tests.rs` files, `*_tests` folders, and items behind `#[cfg(test)]` / `#[cfg(all(test, ..))]`.
 //! Comments are skipped; raw strings are handled; byte strings are ignored.
 
 #![allow(dead_code)]
@@ -30,7 +30,10 @@ pub fn contains_cjk(text: &str) -> bool {
 }
 
 pub fn is_test_path(relative: &Path) -> bool {
-    relative.components().any(|part| part.as_os_str() == "tests")
+    let folder = |name: &str| name == "tests" || name.ends_with("_tests");
+    relative
+        .components()
+        .any(|part| part.as_os_str().to_str().is_some_and(folder))
         || relative
             .file_stem()
             .and_then(|stem| stem.to_str())

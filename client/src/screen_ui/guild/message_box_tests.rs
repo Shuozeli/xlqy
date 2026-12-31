@@ -57,6 +57,7 @@ fn an_input_prompt_keeps_the_input_box() {
         owner: ui::ModalOwner::Craft,
         prompt: "输入制造数量：".into(),
         draft: String::new(),
+        money: false,
     };
 
     // Act

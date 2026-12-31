@@ -91,8 +91,11 @@ impl Sim {
                 ServerAction::RequestPlayerLog(_) => "request-player-log",
                 ServerAction::Afk(_) => "afk",
                 ServerAction::SetLocale(_) => "set-locale",
+                ServerAction::OpenGuide(_) => "open-guide",
                 ServerAction::Welfare(_) => "welfare",
                 ServerAction::Mailbox(_) => "mailbox",
+                ServerAction::Feedback(_) => "feedback",
+                ServerAction::V3(_) => "v3",
                 ServerAction::EquipmentUpgrade(_) => "equipment-upgrade",
                 ServerAction::EquipmentRefine(_) => "equipment-refine",
                 ServerAction::EquipmentInlay(_) => "equipment-inlay",
@@ -116,13 +119,13 @@ impl Sim {
                 ServerAction::BuyVendingItem { .. } => "buy-vending-item",
                 ServerAction::NavigateTaskNpc { .. } => "navigate-task-npc",
                 ServerAction::NavigateNpc { .. } => "navigate-npc",
+                ServerAction::GoTo(_) => "go-to",
                 ServerAction::ToggleMount => "toggle-mount",
                 ServerAction::Sit => "sit",
                 ServerAction::AppearanceAction(_) => "appearance-action",
                 ServerAction::SetPkMode(_) => "set-pk-mode",
                 ServerAction::Quit => "quit",
                 ServerAction::ReturnToLogin => "return-to-login",
-                ServerAction::TrustManage => "trust-manage",
             })
             .collect()
     }

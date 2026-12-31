@@ -111,10 +111,10 @@ fn english_welfare_status_translates_labels_and_reward_lists() {
         }],
         chests: vec![ChestStatus {
             tier: 0,
-            contents: "金创药×3、仙币×100".into(),
+            contents: "金创药×3、钱×100".into(),
             ..ChestStatus::default()
         }],
-        sign_daily_contents: "仙币×100".into(),
+        sign_daily_contents: "钱×100".into(),
         ..WelfareStatus::default()
     };
     let frame = crate::welfare::codec::status_frame(&status);
@@ -155,7 +155,7 @@ fn chinese_welfare_status_is_sent_byte_for_byte() {
     // Arrange
     let status = WelfareStatus {
         chests: vec![ChestStatus {
-            contents: "金创药×3、仙币×100".into(),
+            contents: "金创药×3、钱×100".into(),
             ..ChestStatus::default()
         }],
         ..WelfareStatus::default()
@@ -175,7 +175,7 @@ fn english_afk_status_shows_names_and_rewards_in_english() {
     let status = AfkStatus {
         commissions: vec![CommissionView {
             map: "杭州城".into(),
-            reward: "仙币×100".into(),
+            reward: "钱×100".into(),
             ..CommissionView::default()
         }],
         ..AfkStatus::default()
@@ -249,7 +249,6 @@ pub(super) fn state_update(hint: Vec<String>) -> crate::models::S2cMsg {
         recover_thew: 0,
         recover_mana: 0,
         recover_dander: 0,
-        manage_time_seconds: 0,
         status_effects: vec![ActiveStatusEffect {
             kind: StatusEffectKind::SelfSkill,
             effect_id: "释家/密宗/001".into(),

@@ -104,8 +104,7 @@ enum ActionKind : uint8 {
   ItemLock              = 18,
   Vending               = 19,
   PetRelease            = 20,
-  // A refused 离线托管 request: the client keeps the session and clears its
-  // pending logout (Exit.cpp / GS:16239-16247 keep the link).
+  // RETIRED in 3.0 with 离线托管: never sent.
   TrustManage           = 21,
 }
 

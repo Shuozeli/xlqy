@@ -16,10 +16,11 @@
 //! kept by calling [`MapInstance::source_npc_random_run`] once per player on
 //! the 4 s world boundary.
 
+use super::npc_navigation::NoWay;
 use super::{chase_npc_to_position, MapInstance};
 use crate::passability::PassabilityMap;
 use rand::Rng;
-use xlqy3_shared::models::{EntityKind, EntityState, MotionPlanSource, NpcInstance};
+use xlqy3_shared::models::{EntityKind, EntityState, NpcInstance};
 
 /// Seconds between source `NpcRandomRun` calls (`m_EventTimer % 100`).
 pub(crate) const SOURCE_NPC_RANDOM_RUN_SECONDS: u8 = 4;
@@ -54,7 +55,7 @@ pub(crate) fn source_wander_cell(x: u16, y: u16, dx: i32, dy: i32) -> Option<(u1
 
 impl MapInstance {
     /// One source `NpcRandomRun` call for a player at `(player_x, player_y)`.
-    /// Returns the id of the NPC that started to wander, if any.
+    /// Returns the id of the NPC that wants to wander, if any.
     pub(crate) fn source_npc_random_run(
         &mut self,
         player_x: u16,
@@ -80,16 +81,12 @@ impl MapInstance {
                 continue;
             }
             let npc = &mut self.npcs[index];
-            let before = npc.state;
-            let Some(route) =
-                chase_npc_to_position(npc, &map_name, x, y, passability, 0, 0, None)
-            else {
-                // No route: the NPC stays where it is, as a failed DoRun did.
-                npc.state = before;
+            let id = npc.id.clone();
+            let Some(wish) = chase_npc_to_position(npc, &map_name, x, y, 0, 0, None) else {
                 continue;
             };
-            let id = npc.id.clone();
-            self.install_npc_route_with_source(id.clone(), route, MotionPlanSource::Scripted);
+            // No way: the NPC stays where it is, as a failed DoRun did.
+            self.want_routes(vec![wish.or(NoWay::Stay)], passability);
             return Some(id);
         }
         None

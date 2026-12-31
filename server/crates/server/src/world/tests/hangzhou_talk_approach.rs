@@ -10,7 +10,6 @@
 
 use super::*;
 use crate::movement::{self, SourceCheckpointDecision};
-use crate::passability::SourceNpcOccupancy;
 use std::path::Path;
 
 const MAP: &str = "杭州城";
@@ -58,11 +57,8 @@ struct Stop {
 }
 
 fn walk_until_in_range(start: (u16, u16), npc: (u16, u16)) -> Option<Stop> {
-    let mut occupancy = SourceNpcOccupancy::default();
-    occupancy.mark(npc.0, npc.1);
-    let path = real_passability().find_source_path_with_occupancy(
-        MAP, start.0, start.1, npc.0, npc.1, false, &occupancy,
-    )?;
+    let path =
+        real_passability().find_source_path(MAP, start.0, start.1, npc.0, npc.1, false)?;
     let mut previous = start;
     for &waypoint in &path.waypoints {
         let (from, to) = (

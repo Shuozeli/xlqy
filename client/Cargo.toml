@@ -4,11 +4,13 @@ version = "0.1.0"
 edition = "2021"
 
 [workspace]
-members = ["crates/app", "crates/core", "crates/godot-client", "crates/godot-client/bevy-shim", "crates/movement", "crates/testkit", "crates/web-facade", "crates/wire"]
+members = ["crates/app", "crates/core", "crates/desktop-shell", "crates/godot-client", "crates/godot-client/bevy-shim", "crates/movement", "crates/testkit", "crates/web-facade", "crates/wire"]
 
 [features]
 default = []
 godot_host = []
+# The stage for automated runs (platform/native/stage); never in a package.
+stage = []
 
 [dependencies]
 xlqy-app = { path = "crates/app" }
@@ -58,11 +60,12 @@ png = "0.18"
 # The desktop launcher's per-frame XSF sprite files (package_assets/xsf):
 # pure-Rust zstd, already in the tree through bevy_image.
 ruzstd = "0.8.3"
+# Block pictures on a graphics card that cannot read BC7 itself.
+bcdec_rs = "0.2"
 serde = { version = "1", features = ["derive"] }
-# Anonymous character tag of error reports (runtime/crash_report); already
-# in the tree through bevy_asset.
-blake3 = "1.8"
 serde_json = "1"
+# The registration form is sent and answered as a web form.
+form_urlencoded = "1.2"
 
 [build-dependencies]
 serde_json = "1"
@@ -72,7 +75,7 @@ wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 web-sys = { version = "0.3", features = [
-    "Window", "WebSocket", "MessageEvent", "Event", "ErrorEvent", "BinaryType",
+    "Window", "WebSocket", "MessageEvent", "CloseEvent", "Event", "ErrorEvent", "BinaryType",
     "HtmlAudioElement", "HtmlMediaElement", "console", "Location", "Navigator", "Response", "Document", "Element", "Storage",
     "HtmlElement", "HtmlInputElement", "HtmlAnchorElement", "File", "FileList", "FileReader",
     "Blob", "BlobPropertyBag", "Url", "TextDecoder", "TextDecoderOptions", "Performance",
@@ -89,12 +92,32 @@ web-sys = { version = "0.3", features = [
 [target.'cfg(all(unix, not(target_arch = "wasm32")))'.dependencies]
 libc = "0.2"
 
+[target.'cfg(target_os = "macos")'.dependencies]
+# Whether the player hid the game with Cmd+H (platform/native/window_state.rs);
+# already in the tree through winit.
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["NSApplication", "NSResponder"] }
+
+# Linux has no file dialog of its own: ask the desktop's portal.
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
+
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# The desktop shell's jobs (docs/design/native-desktop.md).
+xlqy-desktop-shell = { path = "crates/desktop-shell" }
+# Sound and music (platform/native/audio): MP3 tracks and WAV effects.
+rodio = { version = "0.23", default-features = false, features = ["playback", "mp3", "wav"] }
+# Error boxes and the assistant's file choosers.
+rfd = { version = "0.17", default-features = false }
+# Copy and paste; the browser build has the page's own clipboard events.
+bevy_egui = { version = "0.41", default-features = false, features = ["render", "manage_clipboard"] }
 # Native readers decode and composite generated actor frames inside the asset
 # reader. Without threaded asset tasks Bevy runs every load inline on the main
 # thread (bevy_asset server/mod.rs: `not(feature = "multi_threaded")`), which
 # stalls the frame loop and leaves animations on one cached pose.
 bevy_asset = { version = "0.19", default-features = false, features = ["multi_threaded"] }
+# The enlarged pictures are WebP; a browser decodes them itself.
+image = { version = "0.25", default-features = false, features = ["webp"] }
 tungstenite = { version = "0.29", features = ["rustls-tls-native-roots"] }
 ureq = "3.4"
 url = "2.5"

@@ -100,6 +100,7 @@ fn enter_opens_returns_submits_and_respects_other_focused_editors() {
         (ui::ChatFocus::None, false, ui::ChatFocus::Draft, 0),
         (ui::ChatFocus::Target, true, ui::ChatFocus::Draft, 0),
         (ui::ChatFocus::Draft, true, ui::ChatFocus::None, 1),
+        (ui::ChatFocus::Popup, true, ui::ChatFocus::Popup, 1),
         (ui::ChatFocus::None, true, ui::ChatFocus::None, 0),
     ] {
         // Arrange
@@ -267,5 +268,48 @@ fn escape_closes_open_windows_while_a_hud_chat_editor_has_focus() {
         let model = &app.world().resource::<ui::UiRes>().0;
         assert!(!model.is_open(ui::WindowId::Inventory));
         assert!(model.hud_popup.is_none());
+    }
+}
+
+#[test]
+fn escape_closes_v3_modals_one_by_one_without_opening_exit_popup() {
+    let mut app = app(false, true, &[KeyCode::Escape]);
+    let mut rt = crate::screen_ui::root::ScreenUiRuntime::default();
+    rt.v3_hud.equip_filter_open = true;
+    rt.v3_hud.map_guide_open = true;
+    rt.v3_hud.titles_open = true;
+    app.insert_resource(rt);
+
+    // Press 1 -> closes equip_filter_open only, Exit popup stays closed.
+    app.update();
+    {
+        let rt = app.world().resource::<crate::screen_ui::root::ScreenUiRuntime>();
+        assert!(!rt.v3_hud.equip_filter_open);
+        assert!(rt.v3_hud.map_guide_open);
+        assert!(rt.v3_hud.titles_open);
+        assert!(app.world().resource::<ui::UiRes>().0.hud_popup.is_none());
+    }
+
+    // Press 2 -> closes map_guide_open.
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::Escape);
+    app.update();
+    {
+        let rt = app.world().resource::<crate::screen_ui::root::ScreenUiRuntime>();
+        assert!(!rt.v3_hud.map_guide_open);
+        assert!(rt.v3_hud.titles_open);
+        assert!(app.world().resource::<ui::UiRes>().0.hud_popup.is_none());
+    }
+
+    // Press 3 -> closes titles_open; still does NOT open Exit popup.
+    app.world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::Escape);
+    app.update();
+    {
+        let rt = app.world().resource::<crate::screen_ui::root::ScreenUiRuntime>();
+        assert!(!rt.v3_hud.any_modal_open());
+        assert!(app.world().resource::<ui::UiRes>().0.hud_popup.is_none());
     }
 }

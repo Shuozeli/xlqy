@@ -20,6 +20,9 @@ stays under the Cloudflare Pages Free limits (20,000 files per deployment,
 * actor sheets (enemies/npcs/pets/mounts/summons/player), maps, audio, every
   file of at least 512 KiB, and every audio file stay single, at their own
   path (HTML audio streams them by URL);
+* the enlarged copies of actor sheets are single too, except that the
+  directions of one motion (``<motion>_0`` ... ``<motion>_7``) share a pack:
+  an actor that turns needs them all, and there are thousands;
 * map tiles pack per 16 consecutive tile numbers (``tiles/<map>/NNNN_f*``);
 * skill effects pack per effect set (``<set>_fNNN`` frames + ``<set>_icon``);
 * everything else (scene objects ``img/<area>/<object>``, UI, items) packs
@@ -75,8 +78,14 @@ TILE_GROUP = 16
 SMALL_FILE_BYTES = 64 * 1024
 SMALL_PACK_BYTES = 256 * 1024
 SINGLE_ROOTS = {"enemies", "npcs", "pets", "mounts", "summons", "player", "maps", "audio"}
+# The enlarged copies of those pictures (`tools/art_sets.py`) and their block
+# pictures (`tools/block_pictures.py`).
+ENLARGED_SINGLES = tuple(
+    f"{copy}/{root}/" for copy in ("hd", "bc") for root in sorted(SINGLE_ROOTS))
 AUDIO_SUFFIXES = (".wav", ".mp3", ".ogg", ".m4a", ".flac")
 TILE_NAME = re.compile(r"^(\d+)_")
+# The directions of one motion of an enlarged actor: `<motion>_0.webp` ...
+DIRECTION = re.compile(r"^(.+)_\d{1,2}\.[^.]+$")
 FRAME_SET = re.compile(r"^(.*?)(?:_f\d+|_icon)?\.[^.]+$")
 
 
@@ -223,6 +232,9 @@ def pack_unit(item: AssetFile) -> str | None:
         or name.lower().endswith(AUDIO_SUFFIXES)
     ):
         return None
+    if directory.startswith(ENLARGED_SINGLES):
+        direction = DIRECTION.match(name)
+        return f"{directory}#d{direction.group(1)}" if direction else None
     if root == "tiles":
         tile = TILE_NAME.match(name)
         if tile:

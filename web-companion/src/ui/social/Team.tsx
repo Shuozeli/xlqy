@@ -20,7 +20,7 @@ export function Team({ team }: { readonly team: TeamModel }) {
           <ul className="xl-rows" aria-label={t("队员")}>
             {team.members.map((member, index) => (
               <li key={member.name}>
-                <Text size="sm" className="xl-row-main">
+                <Text size="sm" className="xl-row-main" c={member.presence === t('离线') ? 'dimmed' : undefined}>
                   {tf('${member.name} ${member.level}级：${member.presence}', [member.name, member.level, member.presence])}
                   {member.note !== '' && `（${member.note}）`}
                 </Text>

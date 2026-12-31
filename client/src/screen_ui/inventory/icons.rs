@@ -1,0 +1,262 @@
+//! Embedded classical Xianxia equipment item fallback sprites and carved-jade
+//! hover tooltip renderer for `WindowId::Inventory`.
+//!
+//! All UI buttons, tabs, category pills, and empty equipment slot placeholders
+//! render direct Chinese text labels (no cryptic button icons).
+
+use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Stroke, StrokeKind};
+use xlqy_testkit::UiNodeKind;
+
+use crate::screen_ui::activity_hub::fx;
+use crate::screen_ui::frame::ScreenFrame;
+use crate::screen_ui::glass::{self, SourceRect};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(super) enum InvIcon {
+    EqWeapon,
+    EqHead,
+    EqBody,
+    EqRobe,
+    EqWrist,
+    EqFoot,
+    EqRing,
+    EqPendant,
+}
+
+impl InvIcon {
+    pub(super) const fn uri(self) -> &'static str {
+        match self {
+            Self::EqWeapon => "bytes://xlqy/v3/inv-icons/eq_weapon.png",
+            Self::EqHead => "bytes://xlqy/v3/inv-icons/eq_head.png",
+            Self::EqBody => "bytes://xlqy/v3/inv-icons/eq_body.png",
+            Self::EqRobe => "bytes://xlqy/v3/inv-icons/eq_robe.png",
+            Self::EqWrist => "bytes://xlqy/v3/inv-icons/eq_wrist.png",
+            Self::EqFoot => "bytes://xlqy/v3/inv-icons/eq_foot.png",
+            Self::EqRing => "bytes://xlqy/v3/inv-icons/eq_ring.png",
+            Self::EqPendant => "bytes://xlqy/v3/inv-icons/eq_pendant.png",
+        }
+    }
+
+    pub(super) const fn bytes(self) -> &'static [u8] {
+        match self {
+            Self::EqWeapon => include_bytes!("art/icons/eq_weapon.png"),
+            Self::EqHead => include_bytes!("art/icons/eq_head.png"),
+            Self::EqBody => include_bytes!("art/icons/eq_body.png"),
+            Self::EqRobe => include_bytes!("art/icons/eq_robe.png"),
+            Self::EqWrist => include_bytes!("art/icons/eq_wrist.png"),
+            Self::EqFoot => include_bytes!("art/icons/eq_foot.png"),
+            Self::EqRing => include_bytes!("art/icons/eq_ring.png"),
+            Self::EqPendant => include_bytes!("art/icons/eq_pendant.png"),
+        }
+    }
+
+    /// A picture for an ordinary item without one, from its name.
+    pub(super) fn for_name(name: &str) -> Self {
+        if name.contains("佩")
+            || name.contains("玉")
+            || name.contains("链")
+        {
+            return Self::EqPendant;
+        }
+        if name.contains("剑")
+            || name.contains("刃")
+            || name.contains("刀")
+            || name.contains("枪")
+            || name.contains("杖")
+            || name.contains("棍")
+            || name.contains("扇")
+        {
+            return Self::EqWeapon;
+        }
+        if name.contains("盔")
+            || name.contains("冠")
+            || name.contains("帽")
+        {
+            return Self::EqHead;
+        }
+        if name.contains("袍") || name.contains("披风") {
+            return Self::EqRobe;
+        }
+        if name.contains("甲")
+            || name.contains("衣")
+            || name.contains("衫")
+            || name.contains("铠")
+        {
+            return Self::EqBody;
+        }
+        if name.contains("腕") || name.contains("手") {
+            return Self::EqWrist;
+        }
+        if name.contains("靴")
+            || name.contains("鞋")
+            || name.contains("履")
+        {
+            return Self::EqFoot;
+        }
+        if name.contains("戒") || name.contains("环") {
+            return Self::EqRing;
+        }
+        Self::EqWeapon
+    }
+
+    /// The picture for a place of 3.0 equipment.
+    pub(super) fn for_v3_place(place: u8) -> Self {
+        match place {
+            1 => Self::EqHead,
+            2 => Self::EqBody,
+            3 => Self::EqPendant,
+            4 => Self::EqWrist,
+            5 => Self::EqFoot,
+            6 => Self::EqRing,
+            _ => Self::EqWeapon,
+        }
+    }
+}
+
+pub(super) fn paint(ui: &egui::Ui, rect: Rect, icon: InvIcon, tint: Color32) {
+    egui::Image::from_bytes(icon.uri(), icon.bytes())
+        .texture_options(crate::screen_ui::root::sampling::hd_linear_options())
+        .tint(tint)
+        .fit_to_exact_size(rect.size())
+        .paint_at(ui, rect);
+}
+
+/// Structured floating tooltip shown whenever the user hovers an icon or V3 item/equip tile.
+#[derive(Debug, Clone)]
+pub(super) struct HoverCard {
+    pub anchor: SourceRect,
+    pub title: String,
+    pub title_color: Color32,
+    pub lines: Vec<(String, Color32)>,
+}
+
+impl HoverCard {
+    pub(super) fn simple(anchor: SourceRect, title: impl Into<String>, detail: impl Into<String>) -> Self {
+        let detail = detail.into();
+        let lines = if detail.is_empty() {
+            Vec::new()
+        } else {
+            vec![(detail, Color32::from_rgb(198, 212, 206))]
+        };
+        Self {
+            anchor,
+            title: title.into(),
+            title_color: Color32::from_rgb(236, 202, 126),
+            lines,
+        }
+    }
+}
+
+/// Paint a crisp carved-jade & burnished-gold floating hover card clamped inside the 800×600 viewport.
+pub(super) fn paint_hover_card(
+    ui: &egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    card: &HoverCard,
+    parent: &str,
+) {
+    let s = frame.plane.scale;
+    let title_font = glass::font(frame, 10.2);
+    let line_font = glass::font(frame, 9.0);
+    let title_w_src = ui
+        .painter()
+        .layout_no_wrap(card.title.clone(), title_font.clone(), card.title_color)
+        .rect
+        .width()
+        / s;
+    let max_line_w_src = card
+        .lines
+        .iter()
+        .map(|(l, col)| {
+            ui.painter()
+                .layout_no_wrap(l.clone(), line_font.clone(), *col)
+                .rect
+                .width()
+                / s
+        })
+        .fold(title_w_src, f32::max);
+    let width = (max_line_w_src + 22.0).clamp(112.0, 310.0);
+    let line_h = 14.0;
+    let height = 16.0
+        + 16.0
+        + card.lines.len() as f32 * line_h
+        + if card.lines.is_empty() { 0.0 } else { 4.0 };
+
+    // Prefer left of anchor when on right side of viewport, else right of anchor; clamp inside [6..794] x [6..590]
+    let mut x = if card.anchor.0 + card.anchor.2 + 8.0 + width <= 794.0 {
+        card.anchor.0 + card.anchor.2 + 8.0
+    } else {
+        card.anchor.0 - width - 8.0
+    };
+    x = x.clamp(6.0, (794.0 - width).max(6.0));
+    let mut y = card.anchor.1 - 2.0;
+    if y + height > 590.0 {
+        y = (590.0 - height).max(6.0);
+    }
+
+    let box_src: SourceRect = (x, y, width, height);
+    let rect = frame.rect(box_src.0, box_src.1, box_src.2, box_src.3);
+    let painter = ui.ctx().layer_painter(egui::LayerId::new(
+        egui::Order::Tooltip,
+        egui::Id::new("xlqy.inventory.hover_card"),
+    ));
+
+    fx::paint_drop_shadow(&painter, rect, 6.0 * s, 6.0 * s);
+    painter.rect_filled(
+        rect,
+        CornerRadius::same((5.0 * s) as u8),
+        Color32::from_rgba_premultiplied(10, 18, 22, 246),
+    );
+    painter.rect_stroke(
+        rect,
+        CornerRadius::same((5.0 * s) as u8),
+        Stroke::new(1.1 * s, Color32::from_rgb(184, 146, 78)),
+        StrokeKind::Inside,
+    );
+
+    let mut traces = Vec::new();
+    let title_pos = Pos2::new(rect.left() + 9.0 * s, rect.top() + 8.0 * s);
+    painter.text(
+        title_pos,
+        Align2::LEFT_TOP,
+        &card.title,
+        title_font,
+        card.title_color,
+    );
+    traces.push(glass::text_trace(
+        &card.title,
+        "inventory.hover_card.title",
+        10.2,
+        card.title_color,
+    ));
+
+    if !card.lines.is_empty() {
+        let sep_y = rect.top() + 24.0 * s;
+        painter.line_segment(
+            [
+                Pos2::new(rect.left() + 8.0 * s, sep_y),
+                Pos2::new(rect.right() - 8.0 * s, sep_y),
+            ],
+            Stroke::new(0.7, Color32::from_rgba_premultiplied(126, 99, 54, 150)),
+        );
+        for (idx, (line, col)) in card.lines.iter().enumerate() {
+            let ly = rect.top() + (28.0 + idx as f32 * line_h) * s;
+            painter.text(
+                Pos2::new(rect.left() + 9.0 * s, ly),
+                Align2::LEFT_TOP,
+                line,
+                line_font.clone(),
+                *col,
+            );
+            traces.push(glass::text_trace(line, "inventory.hover_card.line", 9.0, *col));
+        }
+    }
+
+    frame.record(
+        "inventory.hover_card",
+        parent,
+        UiNodeKind::Panel,
+        box_src,
+        traces,
+        None,
+    );
+}

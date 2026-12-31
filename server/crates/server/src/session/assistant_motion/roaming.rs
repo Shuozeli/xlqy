@@ -1,6 +1,10 @@
 use crate::session::Outgoing;
 use crate::{
-    assistant::{self, Intent},
+    assistant::{
+        self,
+        walks::{PlannedWalk, WalkFor},
+        Intent,
+    },
     session::{
         assistant_cast::{CommandPort, SessionPort},
         assistant_meditation::{self, PoseRequest, ResultState},
@@ -49,14 +53,10 @@ fn defer_running_destination(
     Some(destination)
 }
 
-async fn reject(port: &SessionPort<'_>, navigation: u64) {
-    if let Some(runtime) = port
-        .world
-        .lease()
-        .await
-        .assistant_runtimes
-        .get_mut(&port.player.name)
-    {
+async fn reject(port: &SessionPort<'_>, navigation: u64, reason: &'static str, now_ms: u64) {
+    let mut world = port.world.lease().await;
+    super::ignored::note(port.player, &mut world, navigation, reason, now_ms);
+    if let Some(runtime) = world.assistant_runtimes.get_mut(&port.player.name) {
         runtime.navigation_rejected(navigation);
     }
 }
@@ -89,6 +89,8 @@ pub(in crate::session) async fn roam(
             // rooted, fainted, jumping, dead, or in the release-Magic state.
             // Rejected server runs (including sale or invalid speed) must not
             // mutate this retained server route either.
+            let reason = super::reaffirm::ineligible_reason(port.player);
+            super::ignored::note(port.player, &mut world, *navigation_id, reason, now_ms);
             return Ok(());
         }
         if let Some(raw_destination) =
@@ -103,6 +105,7 @@ pub(in crate::session) async fn roam(
                 raw_destination,
                 now_ms,
             );
+            world.ask_next_walk(port.player);
             return Ok(());
         }
         // The source client's pre-existing path is not available when this
@@ -116,7 +119,15 @@ pub(in crate::session) async fn roam(
             *revision,
             *navigation_id,
         );
-        // Release this request so a new roam can start after the client stops.
+        // The player runs himself. Release this request so that a new roam
+        // can start after his client says that he stands.
+        super::ignored::note(
+            port.player,
+            &mut world,
+            *navigation_id,
+            "player-runs-himself",
+            now_ms,
+        );
         if let Some(runtime) = world.assistant_runtimes.get_mut(&port.player.name) {
             runtime.navigation_stopped(*navigation_id);
         }
@@ -124,6 +135,11 @@ pub(in crate::session) async fn roam(
         if let Some(owner_run) = owner_run {
             port.response.push(Outgoing::Message(owner_run));
         }
+        return Ok(());
+    }
+    let walk = WalkFor::Intent(intent.clone());
+    // RandomMove is called again every second while its route is planned.
+    if port.world.open().plans_walk(&port.player.name, &walk) {
         return Ok(());
     }
     if !already_running
@@ -153,32 +169,66 @@ pub(in crate::session) async fn roam(
     if !current(port, *run_id, *revision, *navigation_id).await || port.player.dead {
         return Ok(());
     }
-    let planned = {
+    // Step one: ask a worker for the route.
+    let asked = {
         let mut world = port.world.lease().await;
-        world.next_assistant_movement_id =
-            world.next_assistant_movement_id.saturating_add(1).max(1);
-        let movement_id = world.next_assistant_movement_id;
-        let occupancy =
-            assistant::source_visible_npc_occupancy(port.player, &world, port.visibility);
-        assistant::plan_roam_navigation_with_occupancy(
+        assistant::sample_roam_navigation_destination(port.player, &mut world, intent)
+            .map(|destination| world.plan_walk(port.player, walk, destination))
+    };
+    match asked {
+        Ok(Some(planned)) => set_out(port, intent, planned, now_ms).await,
+        Ok(None) => Ok(()),
+        Err(reason) => {
+            reject(port, *navigation_id, reason, now_ms).await;
+            Ok(())
+        }
+    }
+}
+
+/// Step two: the route is planned, or could not be.
+pub(super) async fn set_out(
+    port: &mut SessionPort<'_>,
+    intent: &Intent,
+    planned: PlannedWalk,
+    now_ms: u64,
+) -> anyhow::Result<()> {
+    let Intent::NavigateToRoam {
+        run_id,
+        revision,
+        navigation_id,
+        ..
+    } = intent
+    else {
+        return Ok(());
+    };
+    if !current(port, *run_id, *revision, *navigation_id).await || port.player.dead {
+        return Ok(());
+    }
+    let Some(path) = super::usable_route(port, &planned, *navigation_id, now_ms).await else {
+        return Ok(());
+    };
+    let (built, now) = {
+        let mut world = port.world.lease().await;
+        let movement_id = super::next_movement_id(&mut world);
+        let built = assistant::build_roam_navigation(
             port.player,
-            &mut world,
+            path,
             intent,
             movement_id,
             now_ms,
-            &occupancy,
-        )
+            planned.question.to,
+        );
+        (built, world.simulation_clock.now())
     };
-    let (execution, plan) = match planned {
-        Ok(plan) => plan,
-        Err(_) => {
-            reject(port, *navigation_id).await;
+    let (execution, plan) = match built {
+        Ok(built) => built,
+        Err(reason) => {
+            reject(port, *navigation_id, reason, now_ms).await;
             return Ok(());
         }
     };
-    let now = port.world.lease().await.simulation_clock.now();
     if !super::source_run::allowed(port.player, now) || port.player.on_sale {
-        reject(port, *navigation_id).await;
+        reject(port, *navigation_id, "movement-disabled", now_ms).await;
         return Ok(());
     }
     let (dest_x, dest_y) = execution.fixed_destination.expect("roam endpoint");
@@ -205,7 +255,7 @@ pub(in crate::session) async fn roam(
         && port.player.pending_resource_action.is_none()
         && port.player.basic_attack_phase == crate::session::BASIC_ATTACK_IDLE;
     if !accepted || !current(port, *run_id, *revision, *navigation_id).await {
-        reject(port, *navigation_id).await;
+        reject(port, *navigation_id, "run-refused", now_ms).await;
         return Ok(());
     }
     {

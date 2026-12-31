@@ -22,7 +22,7 @@ fn update(
         now_ms,
         1,
         1,
-        (0, 0, 0, false, 0, false),
+        (0, 0, 0, false, 0, false, 0),
         "",
         ConnStatus::Live,
         &xlqy_app::SessionState::default(),
@@ -34,7 +34,7 @@ fn update(
         &Default::default(),
         &Default::default(),
         now_ms as f64 / 1_000.0,
-        &crate::guide::Guide::default(),
+        &crate::mobile_commands_impl::MobileRuntimeState::default(),
         build,
     )
 }

@@ -192,10 +192,6 @@ pub(crate) fn progress(player: &PlayerState, items: &ItemCatalogue, kind: Condit
             .as_ref()
             .filter(|item| item.kind == MOUNT_KIND)
             .map_or(0, |item| u32::from(item.mount_tier)),
-        ConditionKind::RefineGoldLine => worn()
-            .flat_map(|item| item.refine_lines.iter())
-            .filter(|line| line.tier == xlqy3_shared::equipment_progression::RefineTier::Gold)
-            .count() as u32,
     }
 }
 
@@ -229,7 +225,7 @@ fn describe(rewards: &[RewardEntry]) -> String {
         .iter()
         .map(|reward| match reward {
             RewardEntry::Numen { amount } => xlqy3_shared::tr!(fmt "元神×{amount}"),
-            RewardEntry::Gold { amount } => xlqy3_shared::tr!(fmt "仙币×{amount}"),
+            RewardEntry::Gold { amount } => xlqy3_shared::tr!(fmt "钱×{amount}"),
             RewardEntry::Yuanbao { amount } => xlqy3_shared::tr!(fmt "元宝×{amount}"),
             RewardEntry::Item { name, count } => format!("{name}×{count}"),
             RewardEntry::RandomInlayGem { count } => xlqy3_shared::tr!(fmt "随机属性宝石×{count}"),

@@ -95,6 +95,17 @@ minutes = 3
 ci_job = "rust-dist-launcher-client"
 
 [[suite]]
+id = "ops-alert-relay"
+tier = "pr"
+category = "tools"
+title = "Alert relay (Rust): minute lines, broken lines, server restart, lost host without old values, OTLP on the wire, the real host script"
+cwd = "ops/alert-relay"
+run = [["cargo", "test", "--release"]]
+needs = ["cargo"]
+minutes = 2
+ci_job = "rust-dist-launcher-client"
+
+[[suite]]
 id = "desktop-electron"
 tier = "pr"
 category = "frontend"
@@ -111,7 +122,7 @@ tier = "pr"
 category = "frontend"
 title = "Web loader and frame driver of the Bevy WASM client"
 cwd = "client/web"
-run = [["node", "--test", "loading.test.mjs", "asset_pack.test.mjs", "frame_driver.test.mjs"]]
+run = [["node", "--test", "loading.test.mjs", "asset_pack.test.mjs", "frame_driver.test.mjs", "graphics_card.test.mjs"]]
 needs = ["node"]
 minutes = 1
 ci_job = "javascript"
@@ -193,7 +204,8 @@ title = "Tools: parity audits, icon provenance, i18n, web asset tree, release ga
 cwd = "."
 run = [[
   "uv", "run", "--with", "pytest", "--with", "numpy", "--with", "pillow",
-  "--with", "opencv-python-headless", "python", "-m", "pytest", "-q",
+  "--with", "opencv-python-headless", "--with", "scipy", "--with", "flatbuffers",
+  "python", "-m", "pytest", "-q",
   "--import-mode=importlib",
   "tools/tests", "tools/web_assets", "tools/test_pack_v1_sheets.py", "web-companion/scripts",
 ]]
@@ -267,7 +279,8 @@ cwd = "."
 env = { XLQY_REQUIRE_PRIVATE_INPUTS = "1" }
 run = [[
   "uv", "run", "--with", "pytest", "--with", "numpy", "--with", "pillow",
-  "--with", "opencv-python-headless", "python", "-m", "pytest", "-q",
+  "--with", "opencv-python-headless", "--with", "scipy", "--with", "flatbuffers",
+  "python", "-m", "pytest", "-q",
   "--import-mode=importlib",
   "tools/tests", "tools/web_assets", "tools/test_pack_v1_sheets.py", "web-companion/scripts",
 ]]

@@ -6,16 +6,28 @@ use xlqy_core::{
 };
 use xlqy_testkit::UiRenderTree;
 
+mod waits;
+
 fn render_with_server(
     context: &egui::Context,
     position: [i32; 2],
     input: Vec<egui::Event>,
     server: &crate::assistant::AssistantServerStatus,
 ) -> (UiRenderTree, Vec<UiEvent>) {
+    render_tab(context, position, input, server, AssistantTab::Items)
+}
+
+fn render_tab(
+    context: &egui::Context,
+    position: [i32; 2],
+    input: Vec<egui::Event>,
+    server: &crate::assistant::AssistantServerStatus,
+    tab: AssistantTab,
+) -> (UiRenderTree, Vec<UiEvent>) {
     let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
     let mut model = AssistantModel::default();
     model.window.position = position;
-    model.runtime.selected_tab = AssistantTab::Items;
+    model.runtime.selected_tab = tab;
     let data = xlqy_core::project_assistant(&model);
     let mut trace = UiRenderTree::default();
     let mut events = Vec::new();

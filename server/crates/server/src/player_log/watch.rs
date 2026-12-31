@@ -190,7 +190,7 @@ impl PlayerLogWatch {
     pub(crate) fn flush_to_store(
         &mut self,
         player: &mut PlayerState,
-        store: &super::EventLogStore,
+        log: &mut super::CharacterLog,
     ) -> (Option<Vec<u8>>, bool) {
         let had_entries = !player.event_log.is_empty();
         let staged = player.event_log.drain_entries_after(self.pushed_seq);
@@ -198,7 +198,7 @@ impl PlayerLogWatch {
         if staged.is_empty() {
             return (None, had_entries);
         }
-        let stamped = store.append_batch(&player.name, staged);
+        let stamped = log.append(&player.name, staged);
         (codec::append_frame_from_entries(&stamped), true)
     }
 }

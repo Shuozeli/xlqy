@@ -474,15 +474,15 @@ fn eighty_point_chest_item_gold_respects_the_weekly_cap() {
     )
     .unwrap();
 
-    // Assert
-    assert_eq!(player.item_gold, 5);
-    assert_eq!(player.welfare.week_item_gold, WEEK_ITEM_GOLD_CAP);
-    assert_eq!(player.welfare.pending_grants[0].item_gold, 5);
+    // Assert: XLQY 3.0 replaces retired 元宝 with 仙币 (no item_gold minted).
+    assert_eq!(player.item_gold, 0);
+    assert_eq!(player.gold, PlayerState::default().gold + 100_000);
+    assert_eq!(player.welfare.pending_grants[0].item_gold, 0);
 }
 
 #[test]
 fn a_capped_chest_tells_the_player_how_much_was_withheld() {
-    // Arrange: the 80 chest holds 元宝 20; only 5 fit under the cap.
+    // Arrange: in XLQY 3.0 the 80 chest grants 钱×100000 instead of retired 元宝.
     let mut player = with_points("通知", 80);
     player.welfare.week_item_gold = WEEK_ITEM_GOLD_CAP - 5;
     let mut claims = AccountChestClaims::default();
@@ -501,7 +501,7 @@ fn a_capped_chest_tells_the_player_how_much_was_withheld() {
 
     // Assert
     assert!(
-        claimed.message.ends_with("（本周元宝已达上限，15元宝未发放）"),
+        claimed.message.contains("钱×100000") && !claimed.message.contains("元宝"),
         "{}",
         claimed.message
     );
@@ -509,7 +509,7 @@ fn a_capped_chest_tells_the_player_how_much_was_withheld() {
 
 #[test]
 fn monthly_sign_milestones_are_exempt_from_the_weekly_cap() {
-    // Arrange: the weekly cap is already used up.
+    // Arrange: the weekly cap is already used up; 3.0 grants 仙币 instead of 元宝.
     let mut player = with_points("累签", 0);
     player.welfare.sign_month = 202_611;
     player.welfare.sign_mask = 0b11_1111;
@@ -519,10 +519,11 @@ fn monthly_sign_milestones_are_exempt_from_the_weekly_cap() {
     let claimed = sign_in(&mut player, items(), TODAY, &mut rng()).expect("sign-in");
 
     // Assert
-    assert_eq!(player.item_gold, 50);
+    assert_eq!(player.item_gold, 0);
+    assert!(player.gold >= 300_000);
     assert_eq!(player.welfare.week_item_gold, WEEK_ITEM_GOLD_CAP);
     assert!(!claimed.message.contains("未发放"), "{}", claimed.message);
-    assert_eq!(player.welfare.pending_grants[1].item_gold, 50);
+    assert_eq!(player.welfare.pending_grants[1].item_gold, 0);
 }
 
 #[test]
@@ -556,9 +557,10 @@ fn seventh_signed_day_adds_the_milestone_reward() {
     // Assert
     assert!(claimed.message.contains("累计7天"));
     assert_eq!(player.welfare.sign_milestones, 0b1);
-    assert_eq!(player.item_gold, 50);
+    assert_eq!(player.item_gold, 0);
     assert_eq!(bag_count(&player, "强化宝石"), 1 + 3);
-    assert_eq!(bag_count(&player, "洗练石"), 2);
+    assert_eq!(bag_count(&player, "洗练石"), 0);
+    assert_eq!(bag_count(&player, "神器碎片"), 0);
     assert_eq!(bag_count(&player, "遗落宝箱钥匙"), 1);
     assert_eq!(gem_count(&player), 1 + 2);
     let sources: Vec<_> = player
@@ -748,7 +750,7 @@ fn world_records_committed_grants_in_the_ledger_tail() {
 }
 
 #[test]
-fn ambassador_menu_lists_the_seven_entries_and_leave() {
+fn ambassador_menu_lists_its_entries_and_leave() {
     // Arrange
     let player = with_points("大使", 20);
     let status = status(
@@ -761,6 +763,7 @@ fn ambassador_menu_lists_the_seven_entries_and_leave() {
     );
     let facts = ambassador::MenuFacts {
         daily: None,
+        goals: None,
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
@@ -782,11 +785,12 @@ fn ambassador_menu_lists_the_seven_entries_and_leave() {
         labels,
         [
             "今日日常",
-            "每日任务与挂机",
+            "每日任务",
             "本周周常",
             "活跃度与福利",
             "赛季与成就",
             "进入通天塔",
+            "兑换礼包码",
             "活动日历",
             "离开"
         ]
@@ -807,6 +811,7 @@ fn ambassador_daily_line_fits_the_dialogue_limit() {
     );
     let facts = ambassador::MenuFacts {
         daily: None,
+        goals: None,
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 22).unwrap(),
@@ -886,6 +891,7 @@ fn weekly_page_shows_this_weeks_tower_floor_and_offers_the_sweep() {
     );
     let facts = ambassador::MenuFacts {
         daily: None,
+        goals: None,
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
@@ -921,6 +927,7 @@ fn tower_page_without_sweep_room_offers_only_entering() {
     );
     let facts = ambassador::MenuFacts {
         daily: None,
+        goals: None,
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
@@ -1015,9 +1022,19 @@ fn sixty_and_hundred_point_chests_and_every_milestone_give_refine_stones() {
         .map(|milestone| stones(&milestone.reward))
         .collect();
 
-    // Assert
-    assert_eq!(chests, [0, 0, 2, 0, 3]);
-    assert_eq!(milestones, [2, 3, 3, 5]);
+    // Assert: XLQY 3.0 removes retired 洗练石 and 神器碎片 from all chests and sign milestones.
+    assert_eq!(chests, [0, 0, 0, 0, 0]);
+    assert_eq!(milestones, [0, 0, 0, 0]);
+    let shards = |reward: &Reward| {
+        reward
+            .items
+            .iter()
+            .filter(|(name, _)| *name == "神器碎片" || *name == "70级神器碎片")
+            .map(|(_, quantity)| *quantity)
+            .sum::<u16>()
+    };
+    assert!(CHESTS.iter().all(|c| shards(&c.reward) == 0));
+    assert!(SIGN_MILESTONES.iter().all(|m| shards(&m.reward) == 0));
 }
 
 fn pet_mount_facts() -> ambassador::PetMountFacts {
@@ -1082,6 +1099,7 @@ fn pet_mount_menu_facts<'a>(
         tower: Some(tower_facts(3, 6)),
         pet_mount: Some(pet_mount_facts()),
         daily: None,
+        goals: None,
     }
 }
 
@@ -1111,7 +1129,7 @@ fn ambassador_menu_adds_the_trials_and_the_spirit_envoy() {
     assert_eq!(
         choices,
         [
-            "daily", "afk", "weekly", "welfare", "goals", "tower", "trials", "spirit", "calendar",
+            "daily", "afk", "weekly", "welfare", "goals", "tower", "trials", "spirit", "gift_code", "calendar",
             "leave"
         ]
     );
@@ -1233,6 +1251,7 @@ fn ambassador_daily_and_calendar_pages_no_longer_list_the_removed_quiz() {
     let status = plain_status(&player);
     let facts = ambassador::MenuFacts {
         daily: None,
+        goals: None,
         status: &status,
         player: &player,
         date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
@@ -1298,16 +1317,16 @@ fn chest_description_names_todays_key() {
     assert_eq!(
         contents,
         [
-            "水宝箱钥匙×1、仙币×30000、元神×30",
+            "水宝箱钥匙×1、钱×30000、元神×30",
             "强化宝石×2、随机属性宝石×1",
-            "强化幸运符×1、洗练石×2、水宝箱钥匙×1、元神×50",
-            "强化宝石×3、随机属性宝石×1、遗落宝箱钥匙×1、元宝×20",
-            "神器碎片×1、洗练石×3、随机属性宝石×2、遗落宝箱钥匙×1，1/10概率额外70级神器碎片×1",
+            "强化幸运符×1、兽魂石×2、水宝箱钥匙×1、元神×50",
+            "强化宝石×3、随机属性宝石×1、遗落宝箱钥匙×1、钱×100000",
+            "天兽令×1、强化保护×1、随机属性宝石×2、遗落宝箱钥匙×1、钱×150000，1/3概率额外强化宝石×1",
         ]
     );
     assert_eq!(
         status.sign_daily_contents,
-        "强化宝石×1、随机属性宝石×1、仙币×50000、元神×50"
+        "强化宝石×1、随机属性宝石×1、钱×50000、元神×50"
     );
 }
 
@@ -1432,4 +1451,65 @@ fn a_welfare_gold_reward_stops_at_max_gold_and_records_only_the_credit() {
     // Assert
     assert_eq!(player.gold, crate::shop::SOURCE_MAX_GOLD);
     assert_eq!(applied.grant.gold, 40);
+}
+
+#[test]
+fn a_gift_code_is_typed_into_an_input_and_a_wrong_one_again() {
+    // Arrange
+    use xlqy3_shared::models::{DialogueNodeKind, DialogueResponseKind, S2cMsg};
+    let player = with_points("兑换", 0);
+    let context = StatusContext {
+        today: TODAY,
+        account_claimers: 0,
+        account_slot_held: false,
+    };
+    let status = status(&player, &context);
+    let facts = ambassador::MenuFacts {
+        daily: None,
+        goals: None,
+        status: &status,
+        player: &player,
+        date: chrono::NaiveDate::from_ymd_opt(2026, 11, 19).unwrap(),
+        now: chrono::NaiveTime::from_hms_opt(19, 0, 0).unwrap(),
+        tower: None,
+        pet_mount: None,
+    };
+    let (mut dialogue, _) = ambassador::open("i-1".into(), "npc".into(), &facts);
+    let answer = |dialogue: &ambassador::AmbassadorDialogue, node: &str, kind, choice: &str| {
+        ambassador::interpret(dialogue, node, kind, choice)
+    };
+
+    // Act
+    let chosen = answer(
+        &dialogue,
+        ambassador::NODE_MAIN,
+        DialogueResponseKind::Choose,
+        ambassador::CHOICE_GIFT_CODE,
+    );
+    let input = ambassador::show(&mut dialogue, &ambassador::Target::GiftCode, &facts);
+    let typed = answer(
+        &dialogue,
+        ambassador::NODE_GIFT_CODE,
+        DialogueResponseKind::SubmitInput,
+        "",
+    );
+    let refused = ambassador::gift_code_result(&mut dialogue, Err("不对".into()), &player);
+    let S2cMsg::DialogueNode { node_id: node, .. } = refused else {
+        panic!("not a dialogue node");
+    };
+    let again = answer(&dialogue, &node, DialogueResponseKind::Continue, "");
+
+    // Assert
+    let to_input = Some(ambassador::Intent::Show(ambassador::Target::GiftCode));
+    assert_eq!(chosen, to_input);
+    assert!(matches!(
+        input,
+        S2cMsg::DialogueNode {
+            kind: DialogueNodeKind::Input,
+            input_max_bytes: 40,
+            ..
+        }
+    ));
+    assert_eq!(typed, Some(ambassador::Intent::RedeemCode));
+    assert_eq!(again, to_input);
 }

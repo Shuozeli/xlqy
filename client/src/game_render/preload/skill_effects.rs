@@ -16,6 +16,8 @@ use bevy::prelude::*;
 
 use super::effect_lru::{EffectLru, BAR_PRELOAD_MAX_SET, EFFECT_SET_BUDGET};
 use crate::presentation::SkillEffectSet;
+use crate::runtime_config::art_set;
+use xlqy_core::system_settings::ArtSet;
 
 /// Skill id -> whether its managed set is fully loaded. Absent ids are not
 /// managed and draw lazily.
@@ -26,15 +28,24 @@ pub(crate) fn drawable(skill_id: &str) -> bool {
     READY.lock().unwrap().get(skill_id).copied() != Some(false)
 }
 
+/// Decoded bytes of a set with the pictures now shown (界面图片).
+fn shown_bytes(set: &SkillEffectSet) -> usize {
+    match art_set::shown() {
+        ArtSet::Enlarged => art_set::effect_bytes(&set.frames).unwrap_or(set.bytes),
+        ArtSet::Original => set.bytes,
+    }
+}
+
 /// Quick-bar skills whose whole set is preloaded at map entry.
 pub(crate) fn bar_preload_ids(
     bar: &[String],
     sets: &HashMap<String, SkillEffectSet>,
+    bytes: impl Fn(&SkillEffectSet) -> usize,
 ) -> HashSet<String> {
     bar.iter()
         .filter(|id| {
             sets.get(id.as_str())
-                .is_some_and(|set| !set.frames.is_empty() && set.bytes <= BAR_PRELOAD_MAX_SET)
+                .is_some_and(|set| !set.frames.is_empty() && bytes(set) <= BAR_PRELOAD_MAX_SET)
         })
         .cloned()
         .collect()
@@ -50,6 +61,7 @@ pub(crate) struct SkillEffectSets {
     sounds: HashSet<String>,
     bar: Option<[String; 10]>,
     pinned: HashSet<String>,
+    art: art_set::Look,
 }
 
 impl Default for SkillEffectSets {
@@ -63,6 +75,7 @@ impl Default for SkillEffectSets {
             sounds: HashSet::new(),
             bar: None,
             pinned: HashSet::new(),
+            art: art_set::look(),
         }
     }
 }
@@ -84,14 +97,14 @@ impl SkillEffectSets {
         else {
             return;
         };
-        let Some(evicted) = self.lru.admit(id, set.bytes, &self.pinned) else {
+        let Some(evicted) = self.lru.admit(id, shown_bytes(set), &self.pinned) else {
             self.refused.insert(id.to_owned());
             return;
         };
         let handles = set
             .frames
             .iter()
-            .map(|url| crate::runtime_config::asset_urls::load_runtime_image(assets, url.clone()))
+            .map(|url| crate::runtime_config::asset_urls::load_runtime_image(assets, art_set::address(url.clone())))
             .collect();
         let mut ready = READY.lock().unwrap();
         for old in evicted {
@@ -127,12 +140,23 @@ impl SkillEffectSets {
         }
     }
 
+    /// The player picked other pictures: nothing loaded so far is drawn again.
+    fn follow_art(&mut self, art: art_set::Look) {
+        if self.art == art {
+            return;
+        }
+        let declarations = self.declarations.take();
+        let sounds = std::mem::take(&mut self.sounds);
+        *self = Self { declarations, sounds, art, ..Self::default() };
+        READY.lock().unwrap().clear();
+    }
+
     /// The quick bar changed: re-plan pinned sets and their sounds.
     fn replan_bar(&mut self, assets: &AssetServer, bar: [String; 10]) {
         // A set refused for lack of room may fit now.
         self.refused.clear();
         let declarations = self.declarations.take().unwrap_or_default();
-        self.pinned = bar_preload_ids(&bar, &declarations);
+        self.pinned = bar_preload_ids(&bar, &declarations, shown_bytes);
         self.declarations = Some(declarations);
         self.bar = Some(bar);
         for id in self.pinned.clone() {
@@ -179,6 +203,7 @@ pub(crate) fn preload_skill_effects(
         return;
     }
     let sets = &mut *sets;
+    sets.follow_art(art_set::look());
     if sets.declarations.is_none() {
         sets.declarations = Some(crate::presentation::skill_effect_sets(&skills.m));
     }
@@ -188,7 +213,7 @@ pub(crate) fn preload_skill_effects(
         .as_ref()
         .map(|world| world.quick_skill_ids.clone())
         .unwrap_or_default();
-    if sets.bar.as_ref() != Some(&bar) {
+    if sets.bar.as_ref() != Some(&bar) && crate::runtime::asset_loading::is_viewport_map_ready() {
         sets.replan_bar(&assets, bar);
     }
     let casting = requested_effect_ids(

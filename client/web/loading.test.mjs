@@ -180,8 +180,68 @@ test("download shows percent, step, speed and time left once a rate is known", (
   assert.equal(view.last().percent, "17%");
   assert.equal(view.last().step, "第 1/3 步");
   assert.equal(view.last().rate, "5.0 MB/s · 还需约 8 秒");
-  assert.equal(view.last().hint, "首次进入需要下载游戏，之后再进入会快很多");
+  assert.equal(view.last().hint, "首次进入需要下载游戏，进城时再下约 20 MB，之后会快很多");
   assert.equal(view.last().busy, false);
+});
+
+test("the bar counts the bytes that travel, not the unpacked ones", () => {
+  // Arrange: 50 MB of WASM that travel as 15 MB.
+  let clock = 0;
+  const view = recordingView();
+  const mb = 1024 * 1024;
+  const loader = loading.createLoader(view, "zh", () => clock, undefined, { packed: 15 * mb });
+
+  // Act: a fifth after 20 seconds.
+  loader.bytes(0, 50 * mb);
+  clock = 20_000;
+  loader.bytes(10 * mb, 50 * mb);
+
+  // Assert
+  assert.equal(view.last().detail, "约 3.0 / 15.0 MB");
+  assert.equal(view.last().rate, "154 KB/s · 还需约 2 分钟");
+  assert.equal(view.last().percent, "17%");
+});
+
+test("a page that does not name the packed size counts as before", () => {
+  // Arrange
+  const mb = 1024 * 1024;
+  const views = [undefined, Number(""), Number("x"), 60 * mb].map((packed) => {
+    const view = recordingView();
+    loading.createLoader(view, "zh", () => 0, undefined, { packed }).bytes(10 * mb, 50 * mb);
+    return view;
+  });
+
+  // Act
+  const details = views.map((view) => view.last().detail);
+
+  // Assert
+  assert.deepEqual(details, Array(4).fill("10.0 / 50.0 MB"));
+});
+
+test("nothing is downloaded before a phone's player has chosen the web version", async () => {
+  // Arrange
+  const asked = [];
+  let choose;
+  const ready = new Promise((resolve) => (choose = resolve));
+  const loader = loading.createLoader(recordingView(), "zh", () => 0, undefined, { ready });
+  const wasm = loader.wasm(["/a.wasm"], 1, async (url) => {
+    asked.push(url);
+    return streamedResponse([new Uint8Array(1)]);
+  });
+  const glue = loader.module("/a.js", async (url) => {
+    asked.push(url);
+    return {};
+  });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const before = asked.length;
+
+  // Act
+  choose();
+  await Promise.all([wasm, glue]);
+
+  // Assert
+  assert.equal(before, 0);
+  assert.deepEqual(asked.sort(), ["/a.js", "/a.wasm"]);
 });
 
 test("start-up stages are busy and the failure clears step and hint", () => {
@@ -216,6 +276,75 @@ test("a failure is reported once with its stage, the control-flow throw never", 
 
   // Assert
   assert.deepEqual(reports, [["index", "index HTTP 503"]]);
+});
+
+test("a start that failed for want of the graphics card says so", () => {
+  // Arrange
+  const view = recordingView();
+  const loader = loading.createLoader(view, "zh", () => 0, null, { noGraphics: () => true });
+
+  // Act
+  loader.fail(new Error("unreachable"));
+
+  // Assert
+  assert.equal(view.last().title, "画面打不开：显卡没有响应。请重试，或更新显卡驱动");
+  assert.equal(view.last().retry, "重试");
+});
+
+test("a browser without reference types is told at once, before any download", () => {
+  // Arrange
+  const view = recordingView();
+  const reports = [];
+  let fetches = 0;
+  const old = { WebAssembly: { validate: () => false } };
+
+  // Act
+  const missing = loading.missingFeature(old);
+  const loader = loading.createLoader(view, "zh", () => 0, (stage, error) => reports.push([stage, error.message]), {
+    missing,
+    fallbackEntry: "https://backup.example.com/",
+    page: "https://play.example.com/",
+  });
+  void loader.wasm([{ path: "/a.wasm", size: 1 }], 1, () => (fetches += 1));
+  void loader.module("/app.js", () => (fetches += 1));
+
+  // Assert
+  assert.equal(view.last().title, loading.TEXT.zh.oldBrowser);
+  assert.equal(view.last().fallback, null);
+  assert.deepEqual(reports, [["download", "browser too old: no WebAssembly reference types"]]);
+  assert.equal(fetches, 0);
+});
+
+test("this browser has what the game needs, one without WebAssembly has not", () => {
+  // Arrange
+  const browsers = [globalThis, {}];
+
+  // Act
+  const missing = browsers.map((browser) => loading.missingFeature(browser));
+
+  // Assert
+  assert.deepEqual(missing, [null, "WebAssembly"]);
+});
+
+test("a page script that an old browser cannot read names the browser, not the network", () => {
+  // Arrange
+  const cases = [
+    [new SyntaxError("Unexpected reserved word"), { Object: {} }, "oldBrowser"],
+    ["Uncaught SyntaxError: Unexpected reserved word", { Object: {} }, "oldBrowser"],
+    // Somebody else's broken script in a browser that is new enough.
+    [new SyntaxError("Unexpected token '<'"), globalThis, "failed"],
+    [new TypeError("Failed to fetch"), { Object: {} }, "failed"],
+  ];
+
+  // Act
+  const titles = cases.map(([error, engine]) => {
+    const view = recordingView();
+    loading.createLoader(view, "en", () => 0, null, { engine }).fail(error);
+    return view.last().title;
+  });
+
+  // Assert
+  assert.deepEqual(titles, cases.map(([, , key]) => loading.TEXT.en[key]));
 });
 
 test("a throwing reporter does not break the failure message", () => {
@@ -538,6 +667,7 @@ test("electron desktop shell without wasm parts starts immediately in the start 
   const win = {
     location: { href: "app://xlqy.local/xlqy-bevy-native/index.html?desktop-shell=electron&asset-store=off", search: "?desktop-shell=electron&asset-store=off", reload() {} },
     navigator: { language: "zh-CN" },
+    WebAssembly,
     localStorage: { getItem: () => null },
     document: {
       documentElement: { lang: "" },

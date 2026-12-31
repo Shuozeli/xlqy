@@ -31,8 +31,8 @@ impl WebFacade {
         self.social(SocialAction::FriendRemove { name });
     }
 
-    pub fn friend_decision(&mut self, accept: bool) {
-        self.social(SocialAction::FriendDecision { accept });
+    pub fn friend_decision(&mut self, requester: String, accept: bool) {
+        self.social(SocialAction::FriendDecision { requester, accept });
     }
 
     pub fn team_create(&mut self) {
@@ -43,12 +43,12 @@ impl WebFacade {
         self.social(SocialAction::TeamInvite { name });
     }
 
-    pub fn team_decision(&mut self, accept: bool) {
-        self.social(SocialAction::TeamDecision { accept });
+    pub fn team_decision(&mut self, leader: String, accept: bool) {
+        self.social(SocialAction::TeamDecision { leader, accept });
     }
 
-    pub fn team_application_decision(&mut self, accept: bool) {
-        self.social(SocialAction::TeamApplicationDecision { accept });
+    pub fn team_application_decision(&mut self, applicant: String, accept: bool) {
+        self.social(SocialAction::TeamApplicationDecision { applicant, accept });
     }
 
     pub fn team_leave(&mut self) {
@@ -63,15 +63,12 @@ impl WebFacade {
         self.social(SocialAction::TeamTransfer { member });
     }
 
-    pub fn guild_invitation_decision(&mut self, accept: bool) {
-        self.guild(GuildAction::InvitationDecision { accept });
+    pub fn guild_invitation_decision(&mut self, guild_name: String, accept: bool) {
+        self.guild(GuildAction::InvitationDecision { guild_name, accept });
     }
 
-    pub fn guild_application_decision(&mut self, application: u32, accept: bool) {
-        self.guild(GuildAction::ApplicationDecision {
-            application,
-            accept,
-        });
+    pub fn guild_application_decision(&mut self, applicant: String, accept: bool) {
+        self.guild(GuildAction::ApplicationDecision { applicant, accept });
     }
 
     pub fn guild_invite(&mut self, name: String) {
@@ -116,8 +113,8 @@ impl WebFacade {
         self.trade(TradeAction::Request { player });
     }
 
-    pub fn trade_decision(&mut self, accept: bool) {
-        self.trade(TradeAction::Decision { accept });
+    pub fn trade_decision(&mut self, requester: String, accept: bool) {
+        self.trade(TradeAction::Decision { requester, accept });
     }
 
     pub fn trade_offer_item(&mut self, bag_slot: u32) {

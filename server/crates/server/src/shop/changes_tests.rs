@@ -251,13 +251,6 @@ fn a_declaration_that_does_not_fit_stops_the_server() {
 fn a_changed_price_is_shown_and_charged_in_every_shop() {
     for (item, currency, original, price, pages) in [
         ("修理符", "仙币", 10, 25, [TALISMANS, "normal/江陵府/符纸"]),
-        (
-            "易名丹",
-            "元宝",
-            5000,
-            3000,
-            ["cash/藏珍阁/丹药", "cash/藏珍阁/最新"],
-        ),
     ] {
         // Arrange
         let items = items();
@@ -291,48 +284,14 @@ fn an_added_gold_good_takes_the_next_cell_and_sells_at_its_declared_price() {
     let shops = load(&raw, &items).expect("shops");
     let (charged, player) = buy(&shops, &items, TALISMANS, "破碎升级宝石");
 
-    // Assert: 逆回城符 is the last original row, at (118, 77).
+    // Assert: 逆回城符 is the last row, at (81, 77) since 鉴定符 is gone.
     let row = shops.shop(TALISMANS).unwrap().entries.last().unwrap();
     assert_eq!(
         (row.item_name.as_str(), row.hud_x, row.hud_y),
-        ("破碎升级宝石", 155, 77)
+        ("破碎升级宝石", 118, 77)
     );
     assert_eq!(charged, Ok(500));
     assert_eq!(player.gold, 1_000_000 - 500);
-    assert!(!delivered(&player).bound);
-}
-
-#[test]
-fn an_added_cash_good_unknown_to_the_original_price_list_is_plain_and_bound() {
-    // Arrange: as 经验丹 was from 2026-11-29 to 2026-12-14.
-    let items = items();
-    let page = "cash/藏珍阁/丹药";
-
-    // Act
-    let shops = load(&with_added(page, "止血草", 30, "元宝"), &items);
-    let sold_for_gold = shops.map(|_| ()).expect_err("杂货 sells it for 仙币");
-    let shops = load(&with_added(page, "破碎升级宝石", 30, "元宝"), &items).expect("shops");
-    let (charged, player) = buy(&shops, &items, page, "破碎升级宝石");
-
-    // Assert: not on ShopItem.txt, so one earned in play is not marked 商城.
-    assert!(format!("{sold_for_gold:#}").contains("cannot be a cash good"));
-    let item = delivered(&player);
-    assert_eq!(charged, Ok(30));
-    assert!(item.bound && item.cash_shop && item.expires_at_day == 0);
-    assert!(!items.is_source_cash_shop_item("破碎升级宝石"));
-}
-
-#[test]
-fn without_the_bound_rule_the_original_flag_decides() {
-    // Arrange: every ShopItem.txt row says 认主=0.
-    let items = items();
-    let raw = edited("\"value\": true", "\"value\": false");
-
-    // Act
-    let shops = load(&raw, &items).expect("shops");
-    let (_, player) = buy(&shops, &items, "cash/藏珍阁/坐骑", "灵风");
-
-    // Assert
     assert!(!delivered(&player).bound);
 }
 
@@ -350,7 +309,11 @@ fn an_old_client_cannot_buy_what_the_shops_no_longer_sell() {
         let (sale, player) = buy(&shops, &items, shop, item);
 
         // Assert
-        assert_eq!(sale, Err(ShopError("item-not-in-shop")), "{shop} {item}");
+        let refused = sale.expect_err(item).0;
+        assert!(
+            ["item-not-in-shop", "item-delisted-in-v3"].contains(&refused),
+            "{shop} {item}: {refused}"
+        );
         assert_eq!((player.gold, player.item_gold), (1_000_000, 1_000_000));
         assert!(player.inventory.bag.iter().flatten().next().is_none());
     }
@@ -367,8 +330,11 @@ fn removed_goods_keep_their_definition_and_their_cash_mark() {
     let changed: Vec<_> = live()
         .removed_goods()
         .into_iter()
-        .map(str::to_string)
-        .filter(|name| items.definition(name).is_none() || !items.is_source_cash_shop_item(name))
+        .filter(|(shop, name)| {
+            let cash = shop.starts_with("cash/");
+            items.definition(name).is_none() || (cash && !items.is_source_cash_shop_item(name))
+        })
+        .map(|(_, name)| name.to_string())
         .collect();
 
     // Assert: owned ones stay usable, and traded ones stay marked 商城.

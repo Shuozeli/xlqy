@@ -3,15 +3,18 @@
 # deploy-online.sh). Turns /opt/xlqy/staging into a release, switches
 # /opt/xlqy/current to it, and rolls back if the new server does not answer.
 #
-#   activate.sh <full-sha> <force 0|1> <setup 0|1>
+#   activate.sh <full-sha> <force 0|1> <setup 0|1> [notice seconds]
+#
+# If anybody plays, they read in the game that the server will be updated, and
+# the stop waits for the notice, 300 seconds by default; 0 stops at once
+# (docs/admin-tool.md; needs --admin-socket).
 set -euo pipefail
 
-sha=$1 force=$2 setup=$3
+sha=$1 force=$2 setup=$3 notice=${4:-300}
 short=${sha:0:9}
 cfg=/tmp/xlqy-deploy
 base=/opt/xlqy
 rel=$base/releases/$short
-db=/var/lib/xlqy/save.sqlite3
 
 if [ "$setup" = 1 ]; then
   echo "== setup: user, unit, env, Caddyfile"
@@ -30,10 +33,15 @@ fi
 
 # shellcheck disable=SC1091
 . /etc/xlqy/server.env
+# The save this service uses, and no other one in that folder.
+db=$(systemctl show xlqy-server -p Environment --value | tr ' ' '\n' |
+  sed -n 's#^XLQY_STORAGE_URL=sqlite:/*#/#p')
+[ -n "$db" ] || { echo "the service names no sqlite save" >&2; exit 6; }
+save=$(basename "$db")
 health() { curl -fsS --max-time 3 "http://$XLQY_BIND/" 2>/dev/null | grep -q 'xlqy3 WebSocket Server'; }
 
-# The dedicated server has no graceful shutdown: a restart drops live
-# sessions. Refuse while anyone is connected unless forced.
+# A restart saves everybody and keeps the teams, but whoever plays loses the
+# connection for some seconds. Refuse while anyone is connected unless forced.
 players=$(ss -Htn state established "( sport = :${XLQY_BIND##*:} )" | wc -l)
 echo "== connected sockets on game port: $players"
 if [ "$players" -gt 0 ] && [ "$force" != 1 ]; then
@@ -48,6 +56,17 @@ cp -al "$base/staging" "$rel"   # hard links; later rsyncs replace files, never 
 echo "$sha" > "$rel/REVISION"
 
 prev=$(readlink -f "$base/current" 2>/dev/null || true)
+if [ "$players" -gt 0 ] && [ "$notice" -gt 0 ]; then
+  socket=$(systemctl show xlqy-server -p ExecStart --value |
+    sed -n 's/.*--admin-socket[ =]\([^ ;]*\).*/\1/p')
+  # A server from before the command does not know it: it is stopped as it is.
+  if [ -n "$socket" ] &&
+    "$prev/server" admin --socket "$socket" restart-notice --in "$notice"; then
+    sleep "$notice"
+  else
+    echo "== nobody was told: the running server has no restart-notice"
+  fi
+fi
 systemctl stop xlqy-server || true
 
 if [ -f "$db" ]; then
@@ -57,8 +76,8 @@ if [ -f "$db" ]; then
     [ -f "$f" ] && cp -p "$f" "/var/lib/xlqy/backups/$(basename "$f").$stamp"
   done
   # keep the 20 newest backup sets
-  ls -1t /var/lib/xlqy/backups/save.sqlite3.* 2>/dev/null | tail -n +21 | while read -r old; do
-    rm -f "$old" "${old/save.sqlite3./save.sqlite3-wal.}" "${old/save.sqlite3./save.sqlite3-shm.}"
+  ls -1t "/var/lib/xlqy/backups/$save".* 2>/dev/null | tail -n +21 | while read -r old; do
+    rm -f "$old" "${old/$save./$save-wal.}" "${old/$save./$save-shm.}"
   done
   chown -R xlqy:xlqy /var/lib/xlqy
 fi

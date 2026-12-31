@@ -380,3 +380,42 @@ fn entering_a_trial_carries_the_selected_difficulty_to_the_server() {
         ))]
     );
 }
+
+#[test]
+fn only_what_the_server_lets_go_can_be_given_up() {
+    for (task_id, expected) in [
+        ("activity:daily/tower", false),
+        ("activity:weekly/active", false),
+        ("activity:commission/1", true),
+        ("主线/初入仙途", true),
+    ] {
+        // Act
+        let allowed = crate::can_give_up(task_id);
+
+        // Assert
+        assert_eq!(allowed, expected, "{task_id}");
+    }
+}
+
+#[test]
+fn the_tracker_has_room_for_the_two_latest_quests_above_the_daily_goals() {
+    // Arrange
+    let (model, mut world) = sample_model_and_world();
+    for npc in ["严老汉", "欧冶子", "马致远"] {
+        world.quests.push(Quest {
+            id: npc.into(),
+            title: npc.into(),
+            status: "进行中".into(),
+            npc: npc.into(),
+            ..Quest::default()
+        });
+    }
+
+    // Act
+    let tracker = project_tracker(&model, &world);
+
+    // Assert
+    let titles: Vec<_> = tracker.quests.iter().map(|quest| quest.title.as_str()).collect();
+    assert_eq!(titles, ["马致远", "欧冶子"]);
+    assert_eq!(tracker.rows.len(), 2);
+}

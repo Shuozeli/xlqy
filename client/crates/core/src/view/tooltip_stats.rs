@@ -1,6 +1,21 @@
 //! Effective item statistics shown by the original hover panel.
 
 use super::{ItemDef, ItemInstance, ItemKind};
+use crate::v3_ui::APTITUDE_PCTS;
+
+/// (attack, defend, accuracy, dodge) per 坐骑升阶 1..=10
+const MOUNT_TIER_BONUS: [(i64, i64, i64, i64); 10] = [
+    (8, 10, 4, 4),
+    (16, 20, 8, 8),
+    (24, 30, 12, 12),
+    (32, 40, 16, 16),
+    (40, 50, 20, 20),
+    (50, 62, 25, 25),
+    (60, 74, 30, 30),
+    (72, 88, 36, 36),
+    (84, 102, 42, 42),
+    (100, 120, 50, 50),
+];
 
 /// Source-compatible item statistics used by the original hover panel. These
 /// are derived solely from the definition and the concrete instance, so a pet
@@ -125,12 +140,9 @@ impl EffectiveTooltipStats {
         }
         // Remake progression (宠物资质, 坐骑升阶) matching server
         // `pet_mount::apply_item_bonus` (pet_mount_progression declaration).
-        const PET_APTITUDE_PCT: [i64; 10] = [3, 6, 9, 12, 15, 18, 22, 26, 30, 35];
         if definition.kind == ItemKind::Pet && item.pet_aptitude > 0 {
-            let idx = (item.pet_aptitude as usize)
-                .saturating_sub(1)
-                .min(PET_APTITUDE_PCT.len() - 1);
-            let pct = PET_APTITUDE_PCT[idx];
+            let level = (item.pet_aptitude as usize).min(APTITUDE_PCTS.len() - 1);
+            let pct = i64::from(APTITUDE_PCTS[level]);
             let raise = |value: &mut i64| {
                 *value = *value * (100 + pct) / 100;
             };
@@ -142,19 +154,6 @@ impl EffectiveTooltipStats {
                 raise(&mut result.defend[index]);
             }
         }
-        // (attack, defend, accuracy, dodge) per 坐骑升阶 1..=10
-        const MOUNT_TIER_BONUS: [(i64, i64, i64, i64); 10] = [
-            (8, 10, 4, 4),
-            (16, 20, 8, 8),
-            (24, 30, 12, 12),
-            (32, 40, 16, 16),
-            (40, 50, 20, 20),
-            (50, 62, 25, 25),
-            (60, 74, 30, 30),
-            (72, 88, 36, 36),
-            (84, 102, 42, 42),
-            (100, 120, 50, 50),
-        ];
         if definition.kind == ItemKind::Mount && item.mount_tier > 0 {
             let idx = (item.mount_tier as usize)
                 .saturating_sub(1)
@@ -170,3 +169,7 @@ impl EffectiveTooltipStats {
         result
     }
 }
+
+#[cfg(test)]
+#[path = "tooltip_stats_tests.rs"]
+mod tests;

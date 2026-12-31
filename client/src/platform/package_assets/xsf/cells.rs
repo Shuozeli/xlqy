@@ -7,21 +7,28 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use super::super::frames::DecodedSheet;
 use super::super::{relative_path, AssetError, AssetReference, PackageRead};
 use super::SheetIndex;
 
-/// Decoded cells for one request, keyed by `assets/`-relative sheet path.
+/// Decoded cells for one request, keyed by `assets/`-relative sheet path, and
+/// whole decoded sheets for the ones that are not converted.
 /// Reads nothing else: a rectangle it lacks fails the render, and the reader
 /// then takes the PNG path.
 #[derive(Default)]
 pub struct CellPackage {
     sheets: HashMap<String, Arc<SheetIndex>>,
+    whole: HashMap<String, Arc<DecodedSheet>>,
     cells: HashMap<(String, u32, u32), Arc<Vec<u8>>>,
 }
 
 impl CellPackage {
     pub fn insert_sheet(&mut self, sheet: String, index: Arc<SheetIndex>) {
         self.sheets.insert(sheet, index);
+    }
+
+    pub fn insert_whole(&mut self, sheet: String, decoded: Arc<DecodedSheet>) {
+        self.whole.insert(sheet, decoded);
     }
 
     pub fn insert_cell(&mut self, sheet: String, column: u32, row: u32, rgba: Arc<Vec<u8>>) {
@@ -32,6 +39,10 @@ impl CellPackage {
 impl PackageRead for CellPackage {
     fn read(&self, _reference: AssetReference<'_>) -> Result<Vec<u8>, AssetError> {
         Err(AssetError::MissingFile)
+    }
+
+    fn decoded_sheet(&self, reference: AssetReference<'_>) -> Option<Arc<DecodedSheet>> {
+        self.whole.get(&relative_path(reference).ok()?).cloned()
     }
 
     fn sheet_size(&self, reference: AssetReference<'_>) -> Option<(u32, u32)> {
@@ -56,11 +67,13 @@ impl PackageRead for CellPackage {
 
 /// Runs a render against the sheet indexes only and records which cells it
 /// asks for, so the reader fetches exactly the cells the real render
-/// (through the same crop code) will read. Every answer is a 1 x 1
-/// placeholder; the probe's output is discarded.
+/// (through the same crop code) will read. Every such cell is answered with a
+/// 1 x 1 placeholder; the probe's output is discarded. Sheets that are there
+/// whole are cropped as usual and ask for no cells.
 #[derive(Default)]
 pub struct CellProbe {
     sheets: HashMap<String, Arc<SheetIndex>>,
+    whole: HashMap<String, Arc<DecodedSheet>>,
     wanted: RefCell<Vec<(String, u32, u32)>>,
     missed: RefCell<bool>,
 }
@@ -68,6 +81,10 @@ pub struct CellProbe {
 impl CellProbe {
     pub fn insert_sheet(&mut self, sheet: String, index: Arc<SheetIndex>) {
         self.sheets.insert(sheet, index);
+    }
+
+    pub fn insert_whole(&mut self, sheet: String, decoded: Arc<DecodedSheet>) {
+        self.whole.insert(sheet, decoded);
     }
 
     /// Every distinct `(sheet, column, row)` asked for, in first-use order,
@@ -83,6 +100,10 @@ impl PackageRead for CellProbe {
         Err(AssetError::MissingFile)
     }
 
+    fn decoded_sheet(&self, reference: AssetReference<'_>) -> Option<Arc<DecodedSheet>> {
+        self.whole.get(&relative_path(reference).ok()?).cloned()
+    }
+
     fn sheet_size(&self, reference: AssetReference<'_>) -> Option<(u32, u32)> {
         Some(self.sheets.get(&relative_path(reference).ok()?)?.size())
     }
@@ -95,7 +116,11 @@ impl PackageRead for CellProbe {
         width: u32,
         height: u32,
     ) -> Option<image::RgbaImage> {
-        let cell = relative_path(reference).ok().and_then(|sheet| {
+        let sheet = relative_path(reference).ok();
+        if sheet.as_ref().is_some_and(|sheet| self.whole.contains_key(sheet)) {
+            return None;
+        }
+        let cell = sheet.and_then(|sheet| {
             let (column, row) = self.sheets.get(&sheet)?.cell_of(x, y, width, height)?;
             Some((sheet, column, row))
         });

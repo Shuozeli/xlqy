@@ -2,7 +2,7 @@
 //! bubble with yellow text (`0xfff0`) floating above speaking players for 10s
 //! (`m_ChatTime = 250` ticks * 40 ms) when `SystemOption::OverheadChat` is on.
 
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 use bevy::prelude::*;
 

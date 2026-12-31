@@ -16,12 +16,14 @@ pub enum Phase {
     Committing = 5,
     Done = 6,
     Failed = 7,
-    /// Copying verified blobs from an offline payload (完整版).
+    /// Copying verified blobs from an offline payload (完整版) or from files.
     Seeding = 8,
     /// Splitting oversized sprite sheets into per-frame PNGs (`split`).
     Optimizing = 9,
     /// Copying the game folder to its new location (移动游戏目录).
     Moving = 10,
+    /// Making the pictures for the graphics card (`xbp`).
+    Pictures = 11,
 }
 
 impl Phase {
@@ -37,6 +39,7 @@ impl Phase {
             8 => Self::Seeding,
             9 => Self::Optimizing,
             10 => Self::Moving,
+            11 => Self::Pictures,
             _ => Self::Idle,
         }
     }
@@ -53,6 +56,7 @@ impl Phase {
             Self::Seeding => "seeding",
             Self::Optimizing => "optimizing",
             Self::Moving => "moving",
+            Self::Pictures => "pictures",
         }
     }
     pub fn zh(self) -> &'static str {
@@ -65,9 +69,10 @@ impl Phase {
             Self::Committing => "正在完成安装",
             Self::Done => "完成",
             Self::Failed => "失败",
-            Self::Seeding => "正在从完整版安装包读取",
+            Self::Seeding => "正在读取安装文件",
             Self::Optimizing => "正在优化图片",
             Self::Moving => "正在移动游戏文件",
+            Self::Pictures => "正在生成高清图片",
         }
     }
 }

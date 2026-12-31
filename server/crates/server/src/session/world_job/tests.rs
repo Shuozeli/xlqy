@@ -84,7 +84,9 @@ fn switching_pk_mode_answers_the_player_and_shows_the_map() {
     // Assert
     assert_eq!(world.online["甲"].pk, crate::social::PK_MODE_DUEL);
     assert!(matches!(replies[0], S2cMsg::PkUpdate { pk, .. } if pk == crate::social::PK_MODE_DUEL));
-    assert!(matches!(&replies[1], S2cMsg::Chat { text, .. } if text.contains("切磋")));
+    assert!(
+        matches!(&replies[1], S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("切磋"))
+    );
     assert!(matches!(
         map_events.try_recv(),
         Ok(S2cMsg::NpcChanged { .. })
@@ -104,6 +106,8 @@ fn a_refused_switch_only_explains_why() {
 
     // Assert
     assert_eq!(world.online["甲"].pk, crate::social::PK_MODE_PEACE);
-    assert!(matches!(&replies[..], [S2cMsg::Chat { text, .. }] if text.contains("30级")));
+    assert!(
+        matches!(&replies[..], [S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }] if text.contains("30级"))
+    );
     assert!(map_events.try_recv().is_err());
 }

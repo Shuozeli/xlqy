@@ -105,11 +105,13 @@ impl LocalSqliteServer {
             "refusing to clean an unexpected test directory"
         );
         let mut removed = 0;
-        for suffix in ["", "-wal", "-shm", "-journal"] {
-            let file = self.directory.join(format!("save.sqlite3{suffix}"));
-            if file.is_file() {
-                fs::remove_file(&file)?;
-                removed += 1;
+        for base in ["save.sqlite3", "save.event_log.sqlite3"] {
+            for suffix in ["", "-wal", "-shm", "-journal"] {
+                let file = self.directory.join(format!("{base}{suffix}"));
+                if file.is_file() {
+                    fs::remove_file(&file)?;
+                    removed += 1;
+                }
             }
         }
         fs::remove_dir(&self.directory)
@@ -318,11 +320,13 @@ impl PrivateUnixServer {
             fs::remove_file(&self.socket)?;
             removed += 1;
         }
-        for suffix in ["", "-wal", "-shm", "-journal"] {
-            let file = self.directory.join(format!("save.sqlite3{suffix}"));
-            if file.is_file() {
-                fs::remove_file(&file)?;
-                removed += 1;
+        for base in ["save.sqlite3", "save.event_log.sqlite3"] {
+            for suffix in ["", "-wal", "-shm", "-journal"] {
+                let file = self.directory.join(format!("{base}{suffix}"));
+                if file.is_file() {
+                    fs::remove_file(&file)?;
+                    removed += 1;
+                }
             }
         }
         fs::remove_dir(&self.directory)
@@ -406,6 +410,30 @@ async fn server_is_ready_unix(path: &std::path::Path) -> bool {
 async fn send(ws: &mut WsStream, message: C2sMsg) -> Result<()> {
     ws.send(Message::Binary(encode_c2s(&message).into()))
         .await?;
+    Ok(())
+}
+
+/// Register `account` the way the website does: accounts are not created by
+/// a login. The raw request works over TCP and over the Unix socket.
+async fn register_account<S>(mut stream: S, account: &str, password: &str) -> Result<()>
+where
+    S: AsyncReadExt + AsyncWriteExt + Unpin,
+{
+    let body = format!("account={account}&password={password}");
+    let request = format!(
+        "POST /api/auth/register HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\
+         Content-Type: application/x-www-form-urlencoded\r\nContent-Length: {}\r\n\r\n{body}",
+        body.len()
+    );
+    stream.write_all(request.as_bytes()).await?;
+    let mut response = String::new();
+    tokio::time::timeout(FRAME_TIMEOUT, stream.read_to_string(&mut response))
+        .await
+        .context("account registration timed out")??;
+    anyhow::ensure!(
+        response.starts_with("HTTP/1.1 200"),
+        "account registration was refused: {response}"
+    );
     Ok(())
 }
 
@@ -539,6 +567,12 @@ async fn authenticated_game_transport_refuses_maps_and_serves_bounded_typed_path
     let port = reserve_port(bind_ip)?;
     server.spawn(port)?;
     server.wait_ready(port).await?;
+    register_account(
+        TcpStream::connect((bind_ip, port)).await?,
+        &account,
+        "isolated-resource-e2e-password",
+    )
+    .await?;
     let mut ws = engine_ws::connect(&format!("ws://{bind_ip}:{port}/ws")).await?;
     send(
         &mut ws,
@@ -720,6 +754,12 @@ async fn desktop_local_sqlite_save_survives_shutdown_and_restart() -> Result<()>
     let port = reserve_port(bind_ip)?;
     server.spawn(port)?;
     server.wait_ready(port).await?;
+    register_account(
+        TcpStream::connect((bind_ip, port)).await?,
+        &account,
+        password,
+    )
+    .await?;
 
     // Act: create and move a real character over the typed game transport,
     // then require an exit-0 save acknowledgement before restarting.
@@ -840,6 +880,13 @@ async fn desktop_private_unix_socket_serves_typed_map_and_binary_game_websocket(
 
     // Act: perform a real WebSocket upgrade over the private Unix stream,
     // receive a typed login response, then require acknowledged shutdown.
+    let account = format!("unix-smoke-{}", std::process::id());
+    register_account(
+        UnixStream::connect(&server.socket).await?,
+        &account,
+        "unix-smoke-password",
+    )
+    .await?;
     let stream = UnixStream::connect(&server.socket).await?;
     let (socket, response) = tokio_tungstenite::client_async(
         engine_ws::engine_request("ws://xlqy-private-socket/ws"),
@@ -849,7 +896,7 @@ async fn desktop_private_unix_socket_serves_typed_map_and_binary_game_websocket(
     let mut ws = engine_ws::EngineWs::new(socket, &response);
     ws.send(Message::Binary(
         encode_c2s(&C2sMsg::Login {
-            account: format!("unix-smoke-{}", std::process::id()),
+            account,
             password: "unix-smoke-password".into(),
             version: xlqy3_shared::LOGIN_VERSION,
             client_kind: xlqy3_shared::models::ClientKind::Unspecified,

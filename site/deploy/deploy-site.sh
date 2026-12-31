@@ -28,6 +28,8 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$run_id" ] || run_id=$(date -u +%Y%m%dT%H%M%SZ)
 
+[ -f "$repo/app-icon/out/web/logo.png" ] || { echo "no app icon: make it with tools/app_icon/make.py" >&2; exit 1; }
+
 echo "== build"
 (cd "$repo" && uv run python site/build.py)
 stage=$(mktemp -d)

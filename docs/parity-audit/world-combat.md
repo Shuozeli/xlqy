@@ -40,7 +40,7 @@ Read-only audit, 2026-11-22. I read the working tree as it was.
 | 21 | Search an NPC name or `x,y` (×128/×64); "not found" message box | C/SmallMap.cpp:605-658 | cl/crates/core/src/reduce.rs:1420-1450 | Matches; message box vs line, **WORLD-17** |
 | 22 | World map (M): 世界地图.jpg, position from WorldMap.ini, any click or key closes it | C/WorldMap.cpp | hud/popups.rs:53-123 | Matches; fallback position differs (WORLD-16) |
 | 23 | Camera smoothing (MoveMap) and clamp | C/GameMain.cpp:186-220 | movement_sync/camera.rs | Matches (M9) |
-| 24 | Path search (KmMapPath) and occupancy | B/KmMapPath.cpp | sv/passability.rs; movement_sync/local_route.rs | Matches; scratch limit raised, **WORLD-18** |
+| 24 | Path search (KmMapPath) and occupancy | B/KmMapPath.cpp | sv/passability.rs; movement_sync/local_route.rs | Path search matches; scratch limit raised, **WORLD-18**. Occupancy is dropped on purpose since 3.0: only walls and terrain block |
 | 25 | Melee and magic damage formula: hit/dodge, percent skills, 怒气 +10 %, crit 5 % + bonus doubles, level scaling, defence curve, shield, elemental add-ons, 五行 conquer and generate, min = level, max = LifeMax | S/GameMain.cpp:7330-7482, 12432-12453 | sh/formulas.rs:548-676 | Matches |
 | 26 | Attack range: melee 128×64; magic 400×300 plus aim check 260×160; talk NPCs immune | S/GameMain.cpp:4311-4504 | sv/combat.rs; sv/world.rs | Matches (C7 fix) |
 | 27 | Double-damage flag; weapon and armour wear; 怒气 gained on hit; hit clears 眩晕 | S/GameMain.cpp:4506-4572, 4891-4956 | sv/combat.rs:1265-1310 | Matches (C5 fix) |

@@ -3,6 +3,8 @@
 
 use super::*;
 
+mod press;
+
 const HERO: &str = "少侠";
 
 /// The session, its assistant status and the resume memory, followed every
@@ -13,6 +15,7 @@ struct Harness {
     view: AssistantResumeView,
     resume: AssistantResume,
     starts: usize,
+    stops: usize,
 }
 
 impl Harness {
@@ -25,15 +28,31 @@ impl Harness {
             view: status(running),
             resume: AssistantResume::new(),
             starts: 0,
+            stops: 0,
         };
         harness.follow();
         harness
     }
 
     fn follow(&mut self) {
-        if self.resume.follow(&self.state, self.view) {
-            self.starts += 1;
+        match self.resume.follow(&self.state, self.view) {
+            Some(AssistantOrder::Start) => self.starts += 1,
+            Some(AssistantOrder::Stop) => self.stops += 1,
+            None => return,
         }
+        self.resume.sent((self.starts + self.stops) as u64);
+    }
+
+    /// The player clicks the run control.
+    fn press(&mut self, start: bool) {
+        self.resume.press(start, &self.state, self.view);
+        self.follow();
+    }
+
+    /// The server refuses the last order.
+    fn refuse(&mut self) {
+        self.resume.answered((self.starts + self.stops) as u64, 7);
+        self.follow();
     }
 
     fn step(&mut self, event: SessionEvent) {
@@ -84,6 +103,8 @@ fn status(running: bool) -> AssistantResumeView {
         synchronized: true,
         running,
         can_start: !running,
+        saving: false,
+        revision: u64::from(running),
     }
 }
 
@@ -252,6 +273,8 @@ fn resume_waits_until_the_assistant_can_start() {
         synchronized: true,
         running: false,
         can_start: false,
+        saving: false,
+        revision: 0,
     });
     let early = harness.starts;
 
@@ -310,5 +333,5 @@ fn remembered_login_at_game_start_does_not_start_the_assistant() {
     let started = resume.follow(&state, status(false));
 
     // Assert
-    assert!(!started);
+    assert_eq!(started, None);
 }

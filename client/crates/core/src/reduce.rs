@@ -1,96 +1,34 @@
 //! The state machine: the ONE place [`UiModel`] mutates. Plus the slot/move
 //! helpers ([`slot_occupant`], `move_action`) that resolve items from the game
 //! snapshot so pick-up/swap works with no UI.
-use super::event::{GuildAct, ServerAction, Stat, TaskAct, TeamAct, TradeIntent, UiEvent};
+use super::event::{GuildAct, ServerAction, Stat, TaskAct, TradeIntent, UiEvent};
 use super::model::*;
 use super::world::{ItemInstance, VendingCommand, WorldSnapshot};
-use crate::pk_mode::LogoutKind::{OfflineTrust as Trust, Quit, ReturnToLogin};
+use crate::pk_mode::LogoutKind::{Quit, ReturnToLogin};
 use crate::source_bytes::source_atoi;
 
 mod chat;
+mod chat_events;
 mod dispatch;
 mod optimistic;
 mod portrait;
 mod slots;
+pub(crate) use chat::{mention, write_on};
+use chat::{open_chat_channel, recall_chat_history, SOURCE_CHANNEL_SHORT};
 pub use chat::{open_guild_dissolve, ChatSendOutcome};
 pub use chat::{CHAT_REPEAT_WINDOW_MS, CHAT_SEND_INTERVAL_MS};
-use chat::{open_chat_channel, recall_chat_history, SOURCE_CHANNEL_SHORT};
 pub use dispatch::dispatch_with_world;
 pub use optimistic::apply_optimistic_world_event;
-pub use slots::slot_occupant;
 use slots::move_action;
+pub use slots::slot_occupant;
 
-// ──────────────────────── reduce (the state machine) ────────────────────────
+mod locate;
+mod quick_return;
+use locate::locate_npc;
+use quick_return::quick_item_to_free_slot;
 
-/// Item-list intents revalidate their captured instance against the latest
-/// authoritative container before emitting ordinary inventory operations.
-pub fn reduce_with_world(
-    model: &mut UiModel,
-    ev: UiEvent,
-    world: &WorldSnapshot,
-) -> Vec<ServerAction> {
-    if matches!(
-        &ev,
-        UiEvent::OpenWindow(WindowId::Assistant) | UiEvent::ToggleWindow(WindowId::Assistant)
-    ) && !model.is_open(WindowId::Assistant)
-    {
-        crate::assistant::medicine::append_item_choices(
-            &mut model.assistant.medicine_choices,
-            &world.quick_items,
-            &world.bag,
-            &world.item_defs,
-        );
-    }
-    if matches!(ev, UiEvent::FriendDelete) {
-        // Friend.cpp OnButton4Click names the friend: "确定删除好友%s吗？".
-        let out = reduce(model, ev);
-        let selected = model.win(WindowId::Friend).map_or(0, |w| w.selected);
-        if let (Some(Modal::Confirm { msg, on_ok, .. }), Some(friend)) =
-            (model.modal.as_mut(), world.friends.get(selected))
-        {
-            // The name too: the list can change its order while the box is open.
-            *on_ok = ServerAction::act("frienddel", &friend.name, selected as u64);
-            *msg = crate::tr!("确定删除好友<color=0,255,0>{}</color>吗？", friend.name);
-        }
-        return out;
-    }
-    if let Some(msg) = crate::sale_gate::refusal(model, &ev, world)
-        .or_else(|| crate::item_menu_gate::refusal(model, &ev, world))
-    {
-        model.item_menu = None;
-        model.modal_draft.clear();
-        model.modal = Some(Modal::Notice {
-            owner: ModalOwner::Shared,
-            msg,
-        });
-        return Vec::new();
-    }
-    if let Some(out) = crate::sale_gate::shop_service(&ev, world) {
-        return out;
-    }
-    if matches!(ev, UiEvent::Social(super::event::SocialAct::Whisper)) {
-        let selected = model.win(WindowId::Nearby).map_or(0, |w| w.selected);
-        if let Some(player) = crate::nearby_players(world).into_iter().nth(selected) {
-            crate::chat_player_menu::select_private_target(model, player.name);
-        }
-        return Vec::new();
-    }
-    if let UiEvent::ChatSubmit(text) = ev {
-        let mut out = Vec::new();
-        chat::submit_chat(model, text, Some(chat::ChatSender::of(world)), &mut out);
-        return out;
-    }
-    let item_menu_sale = matches!(ev, UiEvent::ActivateItemMenu(5));
-    let mut out = if let UiEvent::AssistantItems(event) = ev {
-        model.presentation_revision = model.presentation_revision.wrapping_add(1);
-        portrait::update_items(model, world, event)
-    } else {
-        reduce(model, ev)
-    };
-    crate::sale_gate::after(model, world, item_menu_sale, &mut out);
-    crate::item_menu_gate::after(model, world, &mut out);
-    out
-}
+mod with_world;
+pub use with_world::reduce_with_world;
 
 /// The ONE place `UiModel` mutates. Handles a single event, returns any server
 /// actions to send. SKELETON — the item-move body is stubbed until we wire the
@@ -148,6 +86,8 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         }
         UiEvent::ActivityHub(event) => return crate::activity_hub::reduce_event(model, event),
         UiEvent::Mailbox(event) => return crate::mailbox_window::reduce_event(model, event),
+        UiEvent::Feedback(event) => return crate::feedback::reduce_event(model, event),
+        UiEvent::V3Action(action) => return vec![ServerAction::V3(action)],
         UiEvent::DailyPanel(event) => return crate::daily_panel::reduce_event(model, event),
         UiEvent::EquipmentUpgrade(event) => {
             return vec![ServerAction::EquipmentUpgrade(event.request())]
@@ -164,12 +104,20 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         UiEvent::AutoEnhance(event) => return event.request(),
         UiEvent::EquipmentWorkshop(_) | UiEvent::CraftBox(_) => return Vec::new(),
         UiEvent::ToggleWindow(id) => {
+            let was_open = model.is_open(id);
             model.hud_popup = None;
             model.item_menu = None;
             replace_window_group(model, id);
             model.win_mut(id).toggle();
-            if id == WindowId::Assistant && !model.is_open(id) {
-                model.assistant.window.pending_apply = None;
+            if id == WindowId::Assistant {
+                if !model.is_open(id) {
+                    model.assistant.window.pending_apply = None;
+                    model.assistant.window.show_life_draft = None;
+                } else if !was_open {
+                    out.push(ServerAction::AssistantWindow(
+                        crate::assistant::window::WindowCommand::Sync,
+                    ));
+                }
             }
             relayer(model, id);
             if id == WindowId::TopTen {
@@ -180,7 +128,17 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             }
             crate::mailbox_window::opened(model, id, &mut out);
         }
+        UiEvent::ToggleCharacterAndSkill => {
+            let both = [WindowId::Character, WindowId::Skill];
+            let close = both.iter().all(|id| model.is_open(*id));
+            for id in both {
+                if model.is_open(id) == close {
+                    out.extend(reduce_event(model, UiEvent::ToggleWindow(id)));
+                }
+            }
+        }
         UiEvent::OpenWindow(id) => {
+            let was_open = model.is_open(id);
             model.hud_popup = None;
             model.item_menu = None;
             if id == WindowId::Shop {
@@ -188,6 +146,11 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             }
             replace_window_group(model, id);
             model.win_mut(id).set_open(true);
+            if id == WindowId::Assistant && !was_open {
+                out.push(ServerAction::AssistantWindow(
+                    crate::assistant::window::WindowCommand::Sync,
+                ));
+            }
             relayer(model, id);
             if id == WindowId::TopTen {
                 crate::ranking::opened(model, &mut out);
@@ -203,6 +166,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             super::shop::drop_prompt_of_closed_window(model, id);
             if id == WindowId::Assistant {
                 model.assistant.window.pending_apply = None;
+                model.assistant.window.show_life_draft = None;
             }
             if id == WindowId::Shop {
                 model.shop_service = None;
@@ -225,8 +189,10 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                     if slot == held.source {
                         // dropped back where it came from → just release
                         model.carried = None;
-                    } else if matches!(held.source, SlotRef::Bag(_) | SlotRef::LifeSkill(_))
-                        && matches!(slot, SlotRef::Equip(target) if !held.item.equip_kind.is_some_and(|kind| target.accepts_kind(kind)))
+                    } else if matches!(
+                        held.source,
+                        SlotRef::Bag(_) | SlotRef::LifeSkill(_) | SlotRef::QuickItem(_)
+                    ) && matches!(slot, SlotRef::Equip(target) if !held.item.equip_kind.is_some_and(|kind| target.accepts_kind(kind)))
                     {
                         // The source client rejects a carried item over the wrong
                         // paper-doll target and keeps it on the cursor.
@@ -278,6 +244,23 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         }
         UiEvent::ActivateItemMenu(action) => {
             if let Some(menu) = model.item_menu.take() {
+                if chat_events::show_from_menu(model, &menu, action) {
+                    return out;
+                }
+                if let SlotRef::Equip(equip_slot) = menu.slot {
+                    match action {
+                        0 => out.push(ServerAction::act(
+                            "unequip",
+                            "",
+                            equip_slot.to_idx() as u64,
+                        )),
+                        1 => out.push(ServerAction::V3(
+                            crate::v3_ui::V3ActionRequest::MaterialRepair("all".into()),
+                        )),
+                        _ => {}
+                    }
+                    return out;
+                }
                 match action {
                     // The original seven rows remain clickable and the typed
                     // server owns applicability.  Do not suppress 使用 from a
@@ -497,7 +480,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         UiEvent::Social(a) => {
             // 对选中玩家发社交动作 (server 按选中行索引解析目标玩家)
             let idx = model.win(WindowId::Nearby).map_or(0, |w| w.selected) as u64;
-            // 私聊 needs the player's name: `reduce_with_world`.
+            // 私聊, 资料, 属性, 装备 and 帮派 need the player's name: `dispatch_with_world`.
             out.extend(a.verb().map(|verb| ServerAction::act(verb, "", idx)));
         }
 
@@ -511,14 +494,8 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             } else {
                 0
             };
-            out.push(ServerAction::act(a.verb(), "", idx));
-            if matches!(
-                a,
-                TeamAct::InspectAttributes | TeamAct::Locate | TeamAct::InspectEquipment
-            ) {
-                model.win_mut(WindowId::UserData).set_open(true);
-                relayer(model, WindowId::UserData);
-            }
+            // 属性, 座标 and 装备: `player_sheet`.
+            out.extend(a.verb().map(|verb| ServerAction::act(verb, "", idx)));
         }
         UiEvent::TeamExpMode(mode) => {
             out.push(ServerAction::act("teamexpmode", "", u64::from(mode.wire())))
@@ -530,27 +507,12 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         )),
         // 点击好友行 = 本地选中 (离线态 → build_friend 显示 inline 好感, 不发服务器)
         UiEvent::SelectFriend(i) => model.win_mut(WindowId::Friend).selected = i,
-        UiEvent::FriendInspect(i) => {
-            let tab = super::event::FriendTab::from_idx(
-                model.win(WindowId::Friend).map_or(0, |window| window.tab),
-            );
-            model.win_mut(WindowId::Friend).selected = i;
-            if tab == super::event::FriendTab::Friends {
-                out.push(ServerAction::act("seefriend", "", i as u64));
-                model.win_mut(WindowId::UserData).set_open(true);
-                relayer(model, WindowId::UserData);
-            }
-        }
+        UiEvent::FriendInspect(i) => model.win_mut(WindowId::Friend).selected = i,
         UiEvent::FriendScroll(line) => {
             model.win_mut(WindowId::Friend).scroll = line as f32;
         }
-        // 在线好友「看好友」→ 弹用户资料窗 + 拉资料 (renderer 只在在线时发)
-        UiEvent::OpenUserData => {
-            let sel = model.win(WindowId::Friend).map_or(0, |w| w.selected) as u64;
-            out.push(ServerAction::act("seefriend", "", sel));
-            model.win_mut(WindowId::UserData).set_open(true);
-            relayer(model, WindowId::UserData);
-        }
+        // Needs the world: `player_sheet`.
+        UiEvent::SeePlayer(..) => {}
         UiEvent::FriendTab(t) => {
             // Friend.cpp::Clear resets both the selected item and list origin.
             let window = model.win_mut(WindowId::Friend);
@@ -765,20 +727,16 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                 Some(
                     Modal::CraftQuantityInput { .. }
                         | Modal::StoreGoldInput { .. }
+                        | Modal::TradeGoldInput { .. }
                         | Modal::ShopQuantityInput { .. }
                         | Modal::VendingPriceInput { .. }
                         | Modal::VendingQuantityInput { .. }
                 )
             );
-            // Store.cpp:145/150 and SaleItem.cpp:198 cap these boxes at 8.
-            let eight_digit_input = matches!(
-                model.modal,
-                Some(Modal::StoreGoldInput { .. } | Modal::VendingPriceInput { .. })
-            );
+            // XLQY 3.0 single currency 「钱」 uses u64 up to 10^18 (18 digits), so
+            // StoreGoldInput / TradeGoldInput / VendingPriceInput allow full multi-亿 pricing.
             model.modal_draft = if friend_name_input {
                 crate::source_bytes::truncate_source_bytes(&value, 14).to_owned()
-            } else if eight_digit_input {
-                value.chars().filter(char::is_ascii_digit).take(8).collect()
             } else if matches!(model.modal, Some(Modal::ShopQuantityInput { .. })) {
                 crate::shop::quantity_digits(&value)
             } else if numeric_input {
@@ -1048,6 +1006,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             relayer(model, WindowId::NpcSearch);
         }
         UiEvent::AutoFindNpc { .. } => {}
+        UiEvent::GoTo(link) => out.push(ServerAction::GoTo(link)),
         UiEvent::MinimapWalk { x, y } if x >= 0 && y >= 0 => {
             // The existing local auto-move path; the name is only a label.
             out.push(ServerAction::NavigateNpc {
@@ -1259,10 +1218,12 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         }
         UiEvent::QuickSkill(n) if n < 10 => {
             model.current_quick_skill = n as u8;
+            model.right_click_rr_cursor = None;
             out.push(ServerAction::act("quickskill", "", n as u64));
         }
         UiEvent::QuickSkill(_) => {}
         UiEvent::QuickSkillSlotClicked { slot, occupant } if slot < 10 => {
+            model.right_click_rr_cursor = None;
             match model.picked_skill.take() {
                 Some(held) => {
                     // SwapSkill: the held skill takes the slot and the
@@ -1279,110 +1240,59 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             }
         }
         UiEvent::QuickSkillSlotClicked { .. } => {}
-        UiEvent::SelectQuickSkill(n) if n < 10 => model.current_quick_skill = n as u8,
+        UiEvent::SelectQuickSkill(n) if n < 10 => {
+            model.current_quick_skill = n as u8;
+            model.right_click_rr_cursor = None;
+        }
         UiEvent::SelectQuickSkill(_) => {}
         UiEvent::QuickItem(n) => out.push(ServerAction::act("quickitem", "", n as u64)),
 
         // ── chat ──
-        UiEvent::ChatChannel(c) => {
-            // Status.cpp SetChannel (left button / Alt+N): selecting a muted
-            // channel also re-opens it and logs the change.
-            model.chat_channel = c;
-            model.chat_channel_menu_open = false;
-            open_chat_channel(model, c.source_id());
-        }
-        UiEvent::ChatSystemChannel => {
-            // Alt+7 is SetChannel(6): it re-opens the system log. The typed
-            // chat protocol has no system send channel, so the send channel
-            // is left unchanged.
-            model.chat_channel_menu_open = false;
-            open_chat_channel(model, 6);
-        }
-        UiEvent::ChatChannelMenu => {
-            model.chat_channel_menu_open = !model.chat_channel_menu_open;
-            model.chat_color_menu_open = false;
-        }
-        UiEvent::ChatChannelFilter(channel @ 0..=6) => {
-            // Status.cpp SetChannel right button toggles and logs either way.
-            let enabled = &mut model.chat_channel_enabled[usize::from(channel)];
-            *enabled = !*enabled;
-            let verb = if *enabled { crate::tr!("打开") } else { crate::tr!("关闭") };
-            model.chat_notice = Some(crate::tr!(
-                "你{verb}了{}聊",
-                SOURCE_CHANNEL_SHORT[usize::from(channel)]
-            ));
-        }
-        UiEvent::ChatChannelFilter(_) => {}
-        UiEvent::ChatChannelSwitch(channel) => chat::switch_channel(model, channel),
-        UiEvent::ChatFocus(focus) => model.chat_focus = focus,
-        UiEvent::ChatTargetChanged(target) => {
-            model.chat_target = target;
-            if !model.chat_target.trim().is_empty() {
-                model.chat_notice = None;
-            }
-        }
-        UiEvent::ChatPlayerMenuOpened { name, x, y } => {
-            model.chat_player_menu = (!name.trim().is_empty()).then_some(name);
-            model.chat_player_menu_anchor = [x, y];
-            model.player_menu = None;
-            model.chat_channel_menu_open = false;
-            model.chat_color_menu_open = false;
-            model.chat_history_menu = None;
-        }
-        UiEvent::ChatPlayerMenuClosed => model.chat_player_menu = None,
-        UiEvent::ChatPlayerAction(action) => {
-            crate::chat_player_menu::reduce(model, action, &mut out)
-        }
+        event @ (UiEvent::ChatChannel(_)
+        | UiEvent::ChatSystemChannel
+        | UiEvent::ChatChannelMenu
+        | UiEvent::ChatChannelFilter(_)
+        | UiEvent::ChatChannelSwitch(_)
+        | UiEvent::ChatTab(_)
+        | UiEvent::ChatPartner(_)
+        | UiEvent::ChatLootInOverview
+        | UiEvent::ChatPhraseMenu
+        | UiEvent::ChatNextTextSize
+        | UiEvent::ChatPeople
+        | UiEvent::ChatSearch(_)
+        | UiEvent::ChatOnlyKind(_)
+        | UiEvent::ChatPopupPlace(_)
+        | UiEvent::SystemBoxRows(_)
+        | UiEvent::SystemBoxKind(_)
+        | UiEvent::SystemBoxShort
+        | UiEvent::SystemBoxMenu
+        | UiEvent::SystemBoxClear
+        | UiEvent::ChatMention(_)
+        | UiEvent::ChatPlace(_)
+        | UiEvent::ChatInsertText(_)
+        | UiEvent::ChatShow { .. }
+        | UiEvent::ChatFocus(_)
+        | UiEvent::ChatTargetChanged(_)
+        | UiEvent::ChatPlayerMenuOpened { .. }
+        | UiEvent::ChatPlayerMenuClosed
+        | UiEvent::ChatPlayerAction(_)
+        | UiEvent::ChatScroll(_)
+        | UiEvent::ChatHistoryMenu(_)
+        | UiEvent::ChatHistorySelected { .. }
+        | UiEvent::ChatHistoryClosed
+        | UiEvent::ChatHistoryRecall { .. }
+        | UiEvent::ChatDraftChanged(_)
+        | UiEvent::ChatSubmit(_)
+        | UiEvent::ChatClearRequested
+        | UiEvent::ChatClearConfirmed
+        | UiEvent::ChatClearCancelled
+        | UiEvent::ChatColorMenu
+        | UiEvent::ChatColorSelected(_)
+        | UiEvent::ChatInsertMyPlace) => chat_events::reduce(model, event, &mut out),
         UiEvent::PlayerMenuOpened(menu) => crate::player_menu::open(model, menu),
         UiEvent::PlayerMenuClosed => model.player_menu = None,
         UiEvent::PlayerMenuAction(action) => crate::player_menu::reduce(model, action, &mut out),
-        UiEvent::ChatScroll(line) => model.chat_scroll = line,
         UiEvent::SystemLogScroll(line) => model.system_log_scroll = line,
-        UiEvent::ChatHistoryMenu(kind) => {
-            model.chat_history_menu = (model.chat_history_menu != Some(kind)).then_some(kind);
-            model.chat_player_menu = None;
-            model.chat_channel_menu_open = false;
-            model.chat_color_menu_open = false;
-        }
-        UiEvent::ChatHistorySelected { kind, index } => {
-            let selected = match kind {
-                super::event::ChatHistoryKind::Target => model.chat_target_history.get(index),
-                super::event::ChatHistoryKind::Draft => model.chat_draft_history.get(index),
-            }
-            .cloned();
-            if let Some(selected) = selected {
-                match kind {
-                    super::event::ChatHistoryKind::Target => {
-                        model.chat_target = selected;
-                        model.chat_focus = super::event::ChatFocus::Target;
-                    }
-                    super::event::ChatHistoryKind::Draft => {
-                        model.chat_draft = selected;
-                        model.chat_focus = super::event::ChatFocus::Draft;
-                    }
-                }
-            }
-            model.chat_history_menu = None;
-        }
-        UiEvent::ChatHistoryClosed => model.chat_history_menu = None,
-        UiEvent::ChatHistoryRecall { kind, older } => recall_chat_history(model, kind, older),
-        UiEvent::ChatDraftChanged(text) => model.chat_draft = text,
-        UiEvent::ChatSubmit(text) => chat::submit_chat(model, text, None, &mut out),
-        UiEvent::ChatClearRequested => model.chat_clear_confirmation = true,
-        UiEvent::ChatClearConfirmed => {
-            model.chat_clear_confirmation = false;
-            model.chat_notice = None;
-        }
-        UiEvent::ChatClearCancelled => model.chat_clear_confirmation = false,
-        UiEvent::ChatColorMenu => {
-            model.chat_color_menu_open = !model.chat_color_menu_open;
-            model.chat_channel_menu_open = false;
-        }
-        UiEvent::ChatColorSelected(index @ 0..=27) => {
-            model.chat_colors[model.chat_channel.source_id() as usize] = index;
-            model.chat_color_menu_open = false;
-        }
-        UiEvent::ChatColorSelected(_) => {}
 
         UiEvent::AssistantTab(tab) => {
             model.assistant.runtime.selected_tab = tab;
@@ -1400,6 +1310,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         UiEvent::SystemSettings(event) => crate::system_settings::reduce(model, event),
         // The shell applies the UI language, remembers it and tells the server.
         UiEvent::SetLocale(locale) => out.push(ServerAction::SetLocale(locale)),
+        UiEvent::OpenGuide(topic) => out.push(ServerAction::OpenGuide(topic)),
 
         UiEvent::ToggleHudPopup(popup) => {
             model.hud_popup = (model.hud_popup != Some(popup)).then_some(popup);
@@ -1429,7 +1340,6 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                     model.win_mut(WindowId::System).set_open(true);
                     relayer(model, WindowId::System);
                 }
-                ExitChoice::OfflineTrust => crate::pk_mode::begin_logout(model, Trust, &mut out),
                 ExitChoice::ReturnToLogin => crate::pk_mode::begin_logout(model, ReturnToLogin, &mut out),
                 ExitChoice::Quit => crate::pk_mode::begin_logout(model, Quit, &mut out),
                 ExitChoice::Return => {}
@@ -1461,46 +1371,13 @@ pub(crate) fn relayer(model: &mut UiModel, id: WindowId) {
     model.z_order.retain(|&w| w != id);
     if model.is_open(id) {
         model.z_order.push(id);
+    } else if id == WindowId::Chat && model.chat_focus == crate::event::ChatFocus::Popup {
+        model.chat_focus = crate::event::ChatFocus::None;
     }
     // Assistant.dfm is a separate fsStayOnTop tool window, not a game dock.
     if model.is_open(WindowId::Assistant) {
         model.z_order.retain(|id| *id != WindowId::Assistant);
         model.z_order.push(WindowId::Assistant);
-    }
-}
-
-/// SmallMap.cpp OnInput0Ok: "x,y" auto-moves to that source cell; any
-/// other text of at least two bytes is an exact current-map NPC name.
-fn locate_npc(model: &mut UiModel, value: &str, out: &mut Vec<ServerAction>) {
-    let value = crate::truncate_source_bytes(value, NPC_LOCATE_MAX_BYTES);
-    if crate::source_byte_len(value) < 2 {
-        return;
-    }
-    if let Some((x, y)) = value.split_once(',') {
-        out.push(ServerAction::NavigateNpc {
-            name: String::new(),
-            x: source_atoi(x).saturating_mul(128),
-            y: source_atoi(y).saturating_mul(64),
-        });
-        return;
-    }
-    match model
-        .npc_locate_targets
-        .iter()
-        .find(|npc| npc.name == value)
-    {
-        Some(npc) => out.push(ServerAction::NavigateNpc {
-            name: npc.name.clone(),
-            x: npc.x,
-            y: npc.y,
-        }),
-        None => {
-            // SmallMap.cpp:620-623 opens a message box (GpGame->ShowMessage).
-            model.modal = Some(Modal::Notice {
-                owner: ModalOwner::Shared,
-                msg: crate::tr!("当前地图没有您要找的NPC或者此NPC不能自动查找").into(),
-            });
-        }
     }
 }
 

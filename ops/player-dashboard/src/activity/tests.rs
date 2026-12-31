@@ -47,6 +47,20 @@ fn wrong_password_refusal_keeps_reason_and_account() {
 }
 
 #[test]
+fn a_refusal_keeps_the_account_without_the_fields_after_it() {
+    // Arrange
+    let lines = [
+        "login refused: too many wrong passwords account=acct-a wait=30",
+        "login refused: per-IP concurrent account limit reached account=acct-a active_from_ip=5 limit=5",
+        "login refused: invalid account name account=acct a",
+    ];
+    // Act
+    let accounts = lines.map(|l| parse_line(&log("2026-12-07T04:43:58", l)).unwrap().account);
+    // Assert
+    assert_eq!(accounts, ["acct-a", "acct-a", "acct a"]);
+}
+
+#[test]
 fn outdated_client_refusal_drops_the_version_field() {
     // Arrange
     let line = log("2026-12-07T04:43:58", "login refused: outdated client version=0.8.1");

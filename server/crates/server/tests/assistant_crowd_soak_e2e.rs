@@ -11,8 +11,11 @@
 //! keep hearing the heartbeat. Taoists and scholars attack from a distance, the
 //! buddhists stand next to the monster. Without an attack key 仙侣助手 leaves
 //! the whole fight to the pet, so every character has some. The server's CPU
-//! time is printed, to compare two builds. On a fast computer, start the server
-//! on its slow cores (macOS: `taskpolicy -b`) to get the load of a small host.
+//! time is printed, to compare two builds, with the time from a ping to its
+//! answer: that is how long a player waits for the server. Above 16 characters
+//! there are not enough monsters for everybody, so only the numbers count.
+//! `XLQY_CROWD_SLOW=1` puts the server on the slow cores of a Mac, to get the
+//! load of a small host.
 
 mod support;
 
@@ -57,7 +60,16 @@ fn world(bots: usize) -> Result<String> {
     let accounts = world["accounts"].as_array_mut().context("accounts")?;
     let veteran = accounts[0]["characters"][0].clone();
     accounts.remove(0);
-    accounts.truncate(bots);
+    let first = accounts[0].clone();
+    *accounts = (0..bots)
+        .map(|bot| {
+            let mut account = first.clone();
+            account["id"] = format!("crowd-{bot:03}").into();
+            account["characters"][0]["id"] = format!("crowd-{bot:03}-player").into();
+            account["characters"][0]["name"] = format!("压测{bot:03}").into();
+            account
+        })
+        .collect();
     for (bot, account) in accounts.iter_mut().enumerate() {
         let character = &mut account["characters"][0];
         let (x, y) = STARTS[bot % STARTS.len()];
@@ -127,14 +139,24 @@ struct Seen {
     kills: u64,
     deaths: u64,
     frames: u64,
+    /// From each ping to its answer.
+    answers: Vec<Duration>,
+    unanswered: usize,
     started: String,
     stopped: String,
 }
 
-async fn play(server: &ProductionServer, bot: usize, seconds: u64) -> Result<Seen> {
-    let handle = format!("long-play-bot-{bot:02}-player");
+/// Everybody is in the game before the time starts.
+struct Start {
+    logins: tokio::sync::Semaphore,
+    everybody: tokio::sync::Barrier,
+}
+
+async fn play(server: &ProductionServer, start: &Start, bot: usize, seconds: u64) -> Result<Seen> {
+    let handle = format!("crowd-{bot:03}-player");
     let (_, _, name) = server.login_identity(&handle)?;
     let entity_id = format!("entity/player/{name}");
+    let turn = start.logins.acquire().await?;
     let mut client = server.login(&handle).await?;
     let snapshot = client
         .receive_until(|message| matches!(message, S2cMsg::AssistantSnapshot { .. }))
@@ -183,16 +205,45 @@ async fn play(server: &ProductionServer, bot: usize, seconds: u64) -> Result<See
             expected_config_revision: config_revision,
         })
         .await?;
+    drop(turn);
+    let waiting = async { start.everybody.wait().await };
+    let latest = Instant::now() + Duration::from_secs(120);
+    let mut waiting = std::pin::pin!(waiting);
+    // The server disconnects a client that does not read.
+    while tokio::time::timeout(Duration::ZERO, waiting.as_mut())
+        .await
+        .is_err()
+    {
+        anyhow::ensure!(Instant::now() < latest, "somebody could not log in");
+        client
+            .receive_raw_frames_for(Duration::from_millis(100))
+            .await?;
+    }
     let mut seen = Seen::default();
     let mut last = Instant::now();
     let until = Instant::now() + Duration::from_secs(seconds);
+    let mut asked = std::collections::HashMap::new();
+    // At most 5 pings in 10 seconds are answered; not all bots at once.
+    let mut next_ping = Instant::now() + Duration::from_millis(bot as u64 * 37 % 2_500);
     while Instant::now() < until {
+        if Instant::now() >= next_ping {
+            next_ping += Duration::from_millis(2_500);
+            let nonce = asked.len() as u32 + 1;
+            client.send(C2sMsg::Ping { nonce }).await?;
+            asked.insert(nonce, Instant::now());
+        }
         for (at, frame) in client
             .receive_raw_frames_for(Duration::from_millis(500))
             .await?
         {
             seen.frames += 1;
             let wrapper = flatbuffers::size_prefixed_root::<S2cWrapper>(&frame)?;
+            if let Some(pong) = wrapper.msg_as_s2c_pong() {
+                if let Some(sent) = asked.get(&pong.nonce()) {
+                    seen.answers.push(at.duration_since(*sent));
+                }
+                continue;
+            }
             if wrapper.msg_type() == AnyS2c::S2cHeartbeat {
                 seen.heartbeats += 1;
                 seen.longest_silence = seen.longest_silence.max(at.duration_since(last));
@@ -221,7 +272,16 @@ async fn play(server: &ProductionServer, bot: usize, seconds: u64) -> Result<See
         }
     }
     seen.longest_silence = seen.longest_silence.max(last.elapsed());
+    seen.unanswered = asked.len() - seen.answers.len();
     Ok(seen)
+}
+
+fn put_on_slow_cores(pid: u32) -> Result<()> {
+    let done = std::process::Command::new("taskpolicy")
+        .args(["-b", "-p", &pid.to_string()])
+        .status()?;
+    anyhow::ensure!(done.success(), "taskpolicy failed");
+    Ok(())
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
@@ -229,20 +289,27 @@ async fn play(server: &ProductionServer, bot: usize, seconds: u64) -> Result<See
 async fn every_assistant_on_a_crowded_map_keeps_fighting() -> Result<()> {
     // Arrange
     let seconds = env_number("XLQY_CROWD_SECONDS", 120);
-    let bots = env_number("XLQY_CROWD_BOTS", 16).min(16) as usize;
+    let bots = env_number("XLQY_CROWD_BOTS", 16) as usize;
     let server = Arc::new(
         ProductionServer::spawn_with_world(&world(bots)?, TestWorldCredentials::new("dev")).await?,
     );
     let pid = server.pid().context("server pid")?;
+    if env_number("XLQY_CROWD_SLOW", 0) == 1 {
+        put_on_slow_cores(pid)?;
+    }
+    let start = Arc::new(Start {
+        logins: tokio::sync::Semaphore::new(4),
+        everybody: tokio::sync::Barrier::new(bots),
+    });
 
     // Act
     let before = cpu_time(pid);
     let mut tasks = Vec::new();
     for bot in 0..bots {
-        let server = Arc::clone(&server);
-        tasks.push(tokio::spawn(
-            async move { play(&server, bot, seconds).await },
-        ));
+        let (server, start) = (Arc::clone(&server), Arc::clone(&start));
+        tasks.push(tokio::spawn(async move {
+            play(&server, &start, bot, seconds).await
+        }));
     }
     let mut all = Vec::new();
     for task in tasks {
@@ -257,8 +324,26 @@ async fn every_assistant_on_a_crowded_map_keeps_fighting() -> Result<()> {
         sum(|seen| seen.kills),
         sum(|seen| seen.deaths),
     );
-    for (bot, seen) in all.iter().enumerate() {
-        eprintln!("bot {bot}: {seen:?}");
+    let mut answers = all
+        .iter()
+        .flat_map(|seen| seen.answers.iter().copied())
+        .collect::<Vec<_>>();
+    answers.sort();
+    let part = |share: f64| answers[((answers.len() - 1) as f64 * share) as usize];
+    eprintln!(
+        "answers {} (lost {}): half within {:?}, 99% within {:?}, longest {:?}; longest silence {:?}; frames {}",
+        answers.len(),
+        all.iter().map(|seen| seen.unanswered).sum::<usize>(),
+        part(0.5),
+        part(0.99),
+        part(1.0),
+        all.iter().map(|seen| seen.longest_silence).max(),
+        sum(|seen| seen.frames),
+    );
+    if bots <= 16 {
+        for (bot, seen) in all.iter().enumerate() {
+            eprintln!("bot {bot}: {seen:?}");
+        }
     }
 
     // Assert
@@ -267,6 +352,9 @@ async fn every_assistant_on_a_crowded_map_keeps_fighting() -> Result<()> {
             seen.longest_silence < Duration::from_secs(5),
             "bot {bot}: {seen:?}"
         );
+        if bots > 16 {
+            continue;
+        }
         assert!(seen.hits > 0, "bot {bot} stood still: {seen:?}");
         assert!(seen.casts > 0, "bot {bot} never attacked: {seen:?}");
     }

@@ -300,7 +300,7 @@ pub fn parse_event(s: &str, w: &WorldSnapshot) -> Option<UiEvent> {
         // Source Exit.cpp popup buttons: exit:quit / exit:login / exit:trust / exit:system / exit:return.
         "exit" => UiEvent::ExitChoice(match it.next()? {
             "quit" => ExitChoice::Quit, "login" => ExitChoice::ReturnToLogin,
-            "trust" => ExitChoice::OfflineTrust, "system" => ExitChoice::SystemOptions,
+            "system" => ExitChoice::SystemOptions,
             "return" => ExitChoice::Return,
             _ => return None,
         }),
@@ -390,7 +390,6 @@ pub fn parse_event(s: &str, w: &WorldSnapshot) -> Option<UiEvent> {
         "friendrow" => UiEvent::SelectFriend(it.next()?.parse().ok()?),
         "friendinspect" => UiEvent::FriendInspect(it.next()?.parse().ok()?),
         "friendscroll" => UiEvent::FriendScroll(it.next()?.parse().ok()?),
-        "seeuser" => UiEvent::OpenUserData,
         "friendtab" => UiEvent::FriendTab(FriendTab::from_idx(it.next()?.parse().ok()?)),
         "friendadd" => UiEvent::FriendAdd,
         "frienddel" => UiEvent::FriendDelete,

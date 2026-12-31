@@ -1,0 +1,65 @@
+{
+  "format": "xlqy-test-world",
+  "id": "tasks/quest-links",
+  "random_seed": 261228,
+  "clock": { "kind": "system" },
+  "accounts": [
+    {
+      "id": "quest-links-1",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "quest-links-prologue",
+          "name": "点名甲",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 1,
+          "location": { "map": "杭州城", "x": 20850, "y": 8999 }
+        }
+      ]
+    },
+    {
+      "id": "quest-links-2",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "quest-links-other-map",
+          "name": "点名乙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "location": { "map": "杭州城", "x": 7200, "y": 5488 },
+          "tasks": {
+            "active": [
+              { "id": "仙霞接人", "title": "仙霞接人", "step": 1 },
+              { "id": "魔海螳螂", "title": "魔海螳螂", "step": 1 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quest-links-3",
+      "password": { "kind": "test-default" },
+      "characters": [
+        {
+          "id": "quest-links-namesakes",
+          "name": "点名丙",
+          "archetype": "fresh-character",
+          "profession": "taoist",
+          "gender": "female",
+          "level": 90,
+          "ascension": 3,
+          "location": { "map": "江陵府", "x": 18983, "y": 15718 },
+          "tasks": {
+            "active": [{ "id": "魔海螳螂", "title": "魔海螳螂", "step": 1 }]
+          }
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

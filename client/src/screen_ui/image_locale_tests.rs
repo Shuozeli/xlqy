@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 
 use bevy_egui::egui;
@@ -20,10 +21,12 @@ fn rgba(relative: &str) -> image::RgbaImage {
         .to_rgba8()
 }
 
-/// Bytes loader that records every URI it is asked for and never finishes.
+/// Bytes loader that records every URI it is asked for and never finishes;
+/// `no_enlarged`: it has no enlarged picture.
 #[derive(Default)]
 struct RecordingBytes {
     uris: Mutex<Vec<String>>,
+    no_enlarged: bool,
 }
 
 impl BytesLoader for RecordingBytes {
@@ -36,6 +39,9 @@ impl BytesLoader for RecordingBytes {
             return Err(LoadError::NotSupported);
         }
         self.uris.lock().unwrap().push(uri.to_owned());
+        if self.no_enlarged && uri.contains("/assets/hd/") {
+            return Err(LoadError::Loading("no such file".into()));
+        }
         Ok(BytesPoll::Pending { size: None })
     }
 
@@ -49,9 +55,13 @@ impl BytesLoader for RecordingBytes {
 }
 
 fn context_with_recorder() -> (egui::Context, Arc<RecordingBytes>) {
+    context_with(RecordingBytes::default())
+}
+
+fn context_with(recorder: RecordingBytes) -> (egui::Context, Arc<RecordingBytes>) {
     let context = egui::Context::default();
     egui_extras::install_image_loaders(&context);
-    let recorder = Arc::new(RecordingBytes::default());
+    let recorder = Arc::new(recorder);
     context.add_bytes_loader(recorder.clone());
     install(&context);
     (context, recorder)
@@ -163,10 +173,84 @@ fn loader_declines_chinese_so_egui_paints_the_source_unchanged() {
         egui::TextureOptions::NEAREST,
         SizeHint::default(),
         Locale::ZhCn,
+        ArtSet::Original,
     );
 
     // Assert
     assert!(matches!(result, Err(LoadError::NotSupported)));
+}
+
+#[test]
+fn both_languages_load_the_enlarged_picture_when_it_is_shown() {
+    // Arrange
+    let expected = |uri: &str| art_set::enlarged(uri, ArtSet::Enlarged).expect("an enlarged copy");
+
+    // Act
+    let found = [Locale::ZhCn, Locale::En].map(|locale| {
+        let (context, recorder) = context_with_recorder();
+        let loader = LocalizedUiTextureLoader::default();
+        let options = egui::TextureOptions::NEAREST;
+        let _ = loader.load_in(&context, INVENTORY_URI, options, SizeHint::default(), locale, ArtSet::Enlarged);
+        let uris = recorder.uris.lock().unwrap().clone();
+        uris
+    });
+
+    // Assert
+    if art_set::offered() {
+        assert_eq!(found, [vec![expected(INVENTORY_URI)], vec![expected(INVENTORY_VARIANT_URI)]]);
+    } else {
+        assert_eq!(found, [vec![], vec![INVENTORY_VARIANT_URI.to_owned()]]);
+    }
+}
+
+/// The icon of every skill, as the quick bar and the skill window ask for it.
+fn skill_icons() -> Vec<String> {
+    crate::package_assets::PACKAGE_ASSET_ENTRIES
+        .iter()
+        .filter(|(_, path)| path.starts_with("skills/") && path.ends_with("_icon.png"))
+        .map(|(id, _)| format!("xlqy://asset/{id}"))
+        .collect()
+}
+
+#[test]
+fn a_skill_icon_without_its_enlarged_file_is_the_original_one() {
+    // Arrange
+    let icons = skill_icons();
+    let (context, recorder) = context_with(RecordingBytes { no_enlarged: true, ..Default::default() });
+    let loader = LocalizedUiTextureLoader::default();
+    let load = |uri: &str| {
+        let options = egui::TextureOptions::NEAREST;
+        loader.load_in(&context, uri, options, SizeHint::default(), Locale::ZhCn, ArtSet::Enlarged)
+    };
+
+    // Act: two frames.
+    let answers: Vec<_> = icons.iter().chain(&icons).map(|uri| load(uri)).collect();
+
+    // Assert: egui's own loader takes every one, and each missing file was
+    // asked for once (some skills share an icon).
+    assert!(icons.len() > 100, "only {} skill icons", icons.len());
+    assert!(answers.iter().all(|answer| matches!(answer, Err(LoadError::NotSupported))));
+    let mut asked = recorder.uris.lock().unwrap().clone();
+    asked.sort();
+    let files: BTreeSet<_> =
+        icons.iter().filter_map(|uri| art_set::enlarged(uri, ArtSet::Enlarged)).collect();
+    assert_eq!(asked, Vec::from_iter(files));
+}
+
+#[test]
+fn an_english_picture_without_its_enlarged_file_is_the_english_one() {
+    // Arrange
+    let (context, recorder) = context_with(RecordingBytes { no_enlarged: true, ..Default::default() });
+    let loader = LocalizedUiTextureLoader::default();
+    let options = egui::TextureOptions::NEAREST;
+
+    // Act
+    let poll =
+        loader.load_in(&context, INVENTORY_URI, options, SizeHint::default(), Locale::En, ArtSet::Enlarged);
+
+    // Assert
+    assert!(matches!(poll, Ok(TexturePoll::Pending { .. })));
+    assert_eq!(recorder.uris.lock().unwrap().last().map(String::as_str), Some(INVENTORY_VARIANT_URI));
 }
 
 #[test]

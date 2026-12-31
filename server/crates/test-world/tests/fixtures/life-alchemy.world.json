@@ -1,0 +1,204 @@
+{
+  "format": "xlqy-test-world",
+  "id": "life-skills/alchemy-stones",
+  "random_seed": 260828,
+  "clock": {
+    "kind": "controlled",
+    "unix_ms": 1788134400000
+  },
+  "accounts": [
+    {
+      "id": "alchemy-first-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "alchemy-first",
+          "name": "炼丹八级甲",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 120,
+          "ascension": 4,
+          "location": {
+            "map": "衡山",
+            "x": 7008,
+            "y": 10064
+          },
+          "skills": [
+            {
+              "skill": "生活/挖矿",
+              "level": 6
+            },
+            {
+              "skill": "生活/炼丹",
+              "level": 8
+            }
+          ],
+          "bag": [
+            {
+              "slot": 40,
+              "item": "硝石",
+              "quantity": 4
+            },
+            {
+              "slot": 41,
+              "item": "阳起石",
+              "quantity": 1
+            },
+            {
+              "slot": 42,
+              "item": "云母石",
+              "quantity": 1
+            },
+            {
+              "slot": 43,
+              "item": "雄黄",
+              "quantity": 1
+            },
+            {
+              "slot": 44,
+              "item": "金牙石",
+              "quantity": 1
+            },
+            {
+              "slot": 45,
+              "item": "炭石",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alchemy-second-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "alchemy-second",
+          "name": "炼丹九级乙",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 120,
+          "ascension": 4,
+          "location": {
+            "map": "衡山",
+            "x": 13600,
+            "y": 1680
+          },
+          "skills": [
+            {
+              "skill": "生活/挖矿",
+              "level": 6
+            },
+            {
+              "skill": "生活/炼丹",
+              "level": 9
+            }
+          ],
+          "bag": [
+            {
+              "slot": 40,
+              "item": "硝石",
+              "quantity": 4
+            },
+            {
+              "slot": 41,
+              "item": "土灵石",
+              "quantity": 1
+            },
+            {
+              "slot": 42,
+              "item": "火灵石",
+              "quantity": 2
+            },
+            {
+              "slot": 43,
+              "item": "水灵石",
+              "quantity": 1
+            },
+            {
+              "slot": 44,
+              "item": "木灵石",
+              "quantity": 1
+            },
+            {
+              "slot": 45,
+              "item": "金牙石",
+              "quantity": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alchemy-third-account",
+      "password": {
+        "kind": "test-default"
+      },
+      "characters": [
+        {
+          "id": "alchemy-third",
+          "name": "炼丹十级丙",
+          "archetype": "fresh-character",
+          "profession": "buddhist",
+          "gender": "male",
+          "level": 120,
+          "ascension": 4,
+          "location": {
+            "map": "衡山山洞",
+            "x": 22176,
+            "y": 13904
+          },
+          "skills": [
+            {
+              "skill": "生活/挖矿",
+              "level": 7
+            },
+            {
+              "skill": "生活/炼丹",
+              "level": 10
+            }
+          ],
+          "bag": [
+            {
+              "slot": 40,
+              "item": "硝石",
+              "quantity": 5
+            },
+            {
+              "slot": 41,
+              "item": "土灵石",
+              "quantity": 2
+            },
+            {
+              "slot": 42,
+              "item": "水灵石",
+              "quantity": 1
+            },
+            {
+              "slot": 43,
+              "item": "木灵石",
+              "quantity": 1
+            },
+            {
+              "slot": 44,
+              "item": "火灵石",
+              "quantity": 1
+            },
+            {
+              "slot": 45,
+              "item": "金灵石",
+              "quantity": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guilds": []
+}

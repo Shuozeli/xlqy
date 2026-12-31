@@ -111,6 +111,7 @@ Tiers are cumulative (`--tier release` also runs `pr` and `nightly`).
 - **Suites** (`pr` tier):
   - `ops-player-dashboard` runs `cargo test --release`. It covers session lines, the save-poll SQL on an SQLite file shaped like the save (through a fake remote that prints rows the way `sqlite3 -ascii` does), journal export parsing, `[act]` lines, the activity rules, the report, the HTTP no-JSON guard, the live WebSocket with its origin check, and freshness of the generated TypeScript.
   - `ops-player-dashboard-web` runs `pnpm run check`. It decodes the Rust-encoded report and detail fixtures, tests live-socket reconnects and rendering, builds, and runs the no-JSON gate.
+  - `ops-alert-relay` runs `cargo test --release` for the alert relay. Its alert rules are played with `ops/alert-relay/alerting/test.sh`, which needs `promtool` and is not in CI.
 - **The server's `[act]` lines** have unit tests in `activity_log.rs`. To see them from a real server binary, pass the production E2E server's log through:
 
   ```bash

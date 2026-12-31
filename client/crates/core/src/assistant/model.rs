@@ -65,7 +65,6 @@ pub struct AssistantConfig {
     pub auto_mount: bool,
     pub auto_open_package: bool,
     pub auto_repair: bool,
-    pub auto_identify: bool,
     pub show_life: bool,
     pub attack_filter: Vec<String>,
 }
@@ -86,7 +85,6 @@ impl Default for AssistantConfig {
             auto_mount: true,
             auto_open_package: true,
             auto_repair: true,
-            auto_identify: true,
             // Monster life numbers are shown by default (user decision
             // 2026-11-14; the original KmOption 生命数值 defaulted to 0).
             show_life: true,

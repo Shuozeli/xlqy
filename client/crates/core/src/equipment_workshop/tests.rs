@@ -99,6 +99,33 @@ fn opening_workshop_auto_stages_weapon_and_closing_restores_it() {
     assert!(world.equipment_workshop.staged_origin.is_none());
 }
 
+/// The numbers a player sees before a try are the ones the server uses.
+#[test]
+fn every_star_costs_and_risks_what_the_server_says() {
+    // Arrange
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../data/items/enhancement_rules.json");
+    let rules = std::fs::read_to_string(path).expect("the rules");
+    let rules: serde_json::Value = serde_json::from_str(&rules).expect("JSON");
+    let rules = rules["rules_by_star"].as_array().expect("a list");
+
+    // Act
+    let shown = super::enhance_preview::RULES_BY_STAR
+        .map(|(gems, gold, numen, success, drop)| serde_json::json!([gems, gold, numen, success, drop]));
+
+    // Assert
+    for (star, shown) in shown.iter().enumerate() {
+        let rule = &rules[star];
+        let expected = serde_json::json!([
+            rule["gem_quantity"],
+            rule["gold_factor"],
+            rule["numen_factor"],
+            rule["success_percent"],
+            rule["failure_regress"]
+        ]);
+        assert_eq!(shown, &expected, "star {star}");
+    }
+}
+
 #[test]
 fn enhance_preview_matches_server_table_and_charms() {
     let mut world = world_with_weapon();
@@ -109,10 +136,10 @@ fn enhance_preview_matches_server_table_and_charms() {
     assert!(p.can_enhance);
     assert_eq!(p.current_star, 5);
     assert_eq!(p.star_cap, 7);
-    assert_eq!(p.gems_required, 6);
-    // 600 * 60 * 3 = 108_000 gold, 60 * 60 * 3 = 10_800 numen
-    assert_eq!(p.gold_required, 108_000);
-    assert_eq!(p.numen_required, 10_800);
+    assert_eq!(p.gems_required, 1);
+    // 180 * 60 * 3 = 32_400 gold, 6 * 60 * 3 = 1_080 numen
+    assert_eq!(p.gold_required, 32_400);
+    assert_eq!(p.numen_required, 1_080);
     // Base 60% + 10% luck charm = 70%; protect charm zeroes fail drop
     assert_eq!(p.base_success_pct, 60);
     assert_eq!(p.effective_success_pct, 70);
@@ -137,23 +164,53 @@ fn pet(enchant: i64) -> ItemInstance {
 }
 
 #[test]
-fn a_pet_is_enhanced_at_its_own_level_up_to_eleven_stars() {
+fn a_pet_is_enhanced_at_its_own_level() {
     // Arrange
     let mut world = world_with_weapon();
     world.char.gold = 10_000_000;
-    let mut previews = Vec::new();
+    world.pet_star_cap = 16;
+    world.craft = vec![ItemInstance { i: 0, ..pet(4) }];
 
     // Act
-    for star in [4, 11] {
-        world.craft = vec![ItemInstance { i: 0, ..pet(star) }];
-        previews.push(enhance_preview(&world));
-    }
+    let preview = enhance_preview(&world);
 
     // Assert: level 80 at faith 220 counts as 10.
-    assert!(previews[0].can_enhance, "{}", previews[0].refusal_reason);
-    assert_eq!((previews[0].star_cap, previews[0].gold_required), (11, 500 * 10 * 4));
-    assert!(!previews[1].can_enhance);
-    assert_eq!(previews[1].refusal_reason, "已达到当前品类最高强化星级（11★）");
+    assert!(preview.can_enhance, "{}", preview.refusal_reason);
+    assert_eq!((preview.star_cap, preview.gold_required), (16, 150 * 10 * 4));
+}
+
+#[test]
+fn a_pet_stops_where_the_server_says_and_at_eleven_when_it_does_not() {
+    // Arrange: what the server says, and a pet with that many stars; the
+    // last one was enhanced while the limit was higher.
+    let mut world = world_with_weapon();
+    let cases = [(16, 16), (13, 13), (0, 11), (11, 14)];
+    let mut answers = Vec::new();
+
+    // Act
+    for (said, stars) in cases {
+        world.pet_star_cap = said;
+        world.craft = vec![ItemInstance { i: 0, ..pet(stars) }];
+        let preview = enhance_preview(&world);
+        answers.push((preview.can_enhance, preview.current_star, preview.refusal_reason));
+    }
+
+    // Assert
+    let full = |cap: u8| format!("已达到当前品类最高强化星级（{cap}★）");
+    assert_eq!(answers, [(false, 16, full(16)), (false, 13, full(13)), (false, 11, full(11)), (false, 14, full(11))]);
+}
+
+#[test]
+fn the_class_of_a_pet_limits_it_too() {
+    // Arrange
+    let mut world = world_with_weapon();
+    world.pet_star_cap = 16;
+
+    // Act
+    let caps = [1, 2, 3, 4].map(|item_class| super::star_cap(&world, &ItemInstance { item_class, ..pet(0) }));
+
+    // Assert
+    assert_eq!(caps, [3, 5, 7, 16]);
 }
 
 #[test]

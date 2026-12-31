@@ -56,17 +56,7 @@ pub(super) fn release(world: &mut World, player: &PlayerState, token: &Companion
     let Some(map) = world.maps.get_mut(&player.map) else {
         return 0;
     };
-    let mut changed = 0;
-    for npc in &mut map.npcs {
-        if npc.owner_name == player.name
-            && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-            && npc.owned_target_id == token.target_entity_id
-        {
-            npc.owned_target_id.clear();
-            changed += 1;
-        }
-    }
-    changed
+    map.companions_let_go(&player.name, &token.target_entity_id)
 }
 
 #[cfg(test)]

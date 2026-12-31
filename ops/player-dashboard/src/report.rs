@@ -1,5 +1,6 @@
 //! FlatBuffers bodies (`schema/ops/player_dashboard.fbs`) from the history:
-//! the `Report` the page shows, and one character's `PlayerDetail`.
+//! the `Report` the page shows, one character's `PlayerDetail`, and the
+//! players' feedback.
 
 use std::collections::{BTreeSet, HashMap};
 
@@ -8,6 +9,7 @@ use flatbuffers::{FlatBufferBuilder, WIPOffset};
 use crate::act::Presence;
 use crate::activity::{self as act, End, Event, Kind, Session, DAY_MS};
 use crate::fbs::xlqy::ops::dashboard as fb;
+use crate::feedback::{triage_of, Inbox, State, Triage};
 use crate::logbook::{self, Activity, Doing};
 use crate::store::{Character, LogEntry, StatePoint};
 
@@ -17,6 +19,8 @@ const MAX_SESSIONS: usize = 300;
 const CARD_ENTRIES: usize = 6;
 /// File identifier of a `PlayerDetail` (the schema's root is `Report`).
 pub const DETAIL_IDENTIFIER: &str = "XPDP";
+pub const FEEDBACK_LIST_IDENTIFIER: &str = "XPDF";
+pub const SET_FEEDBACK_IDENTIFIER: &str = "XPDT";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Status {
@@ -30,10 +34,12 @@ pub struct Status {
     pub follow_error: String,
     /// Why the last save poll failed (empty when it worked).
     pub poll_error: String,
+    /// Why the last read of the 日志 failed (empty when it worked).
+    pub log_error: String,
 }
 
 impl Status {
-    /// Both errors, for the page.
+    /// The errors, for the page.
     pub fn last_error(&self) -> String {
         let mut parts = Vec::new();
         if !self.follow_error.is_empty() {
@@ -41,6 +47,9 @@ impl Status {
         }
         if !self.poll_error.is_empty() {
             parts.push(format!("save poll: {}", self.poll_error));
+        }
+        if !self.log_error.is_empty() {
+            parts.push(format!("日志: {}", self.log_error));
         }
         parts.join("; ")
     }
@@ -64,6 +73,7 @@ pub struct Inputs<'a> {
     pub feed: &'a [LogEntry],
     /// Presence lines of the last minutes, oldest first.
     pub presence: &'a [Presence],
+    pub feedback: FeedbackStatus,
 }
 
 /// Characters by name; a live character wins over a deleted one.
@@ -254,6 +264,7 @@ pub fn encode(inputs: &Inputs) -> Vec<u8> {
         .collect();
     let refusal_tables = fbb.create_vector(&refusal_tables);
     let status = status(&mut fbb, inputs.status);
+    let feedback = feedback_status(&mut fbb, &inputs.feedback);
     let report = fb::Report::create(&mut fbb, &fb::ReportArgs {
         generated_ms: now,
         tz_offset_minutes: inputs.tz_offset_minutes,
@@ -281,6 +292,7 @@ pub fn encode(inputs: &Inputs) -> Vec<u8> {
         version: inputs.version,
         online_players: Some(online_players),
         feed: Some(feed),
+        feedback: Some(feedback),
     });
     fbb.finish(report, Some(fb::REPORT_IDENTIFIER));
     fbb.finished_data().to_vec()
@@ -292,7 +304,7 @@ pub struct DetailInputs<'a> {
     pub online: Option<Online<'a>>,
     /// One page of entries, newest first.
     pub entries: &'a [LogEntry],
-    pub next_before_seq: i64,
+    pub next_before_ms: i64,
     /// This character's sessions, newest first.
     pub sessions: &'a [&'a Session],
     pub play_7d_ms: i64,
@@ -332,7 +344,7 @@ pub fn encode_detail(inputs: &DetailInputs) -> Vec<u8> {
         character: Some(character),
         online,
         entries: Some(entries),
-        next_before_seq: inputs.next_before_seq.max(0) as u64,
+        next_before_ms: inputs.next_before_ms.max(0) as u64,
         sessions: Some(sessions),
         play_7d_ms: inputs.play_7d_ms,
         window_days: inputs.window_days,
@@ -345,6 +357,124 @@ pub fn encode_detail(inputs: &DetailInputs) -> Vec<u8> {
     });
     fbb.finish(detail, Some(DETAIL_IDENTIFIER));
     fbb.finished_data().to_vec()
+}
+
+/// The page's signal to fetch the feedback again, and the tab's number.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FeedbackStatus {
+    pub version: u64,
+    pub new_count: u32,
+    pub read_ok_ms: Option<i64>,
+    pub no_file: bool,
+    pub error: String,
+}
+
+impl FeedbackStatus {
+    pub fn of(inbox: &Inbox, triage: &HashMap<i64, Triage>) -> FeedbackStatus {
+        let is_new = |r: &&crate::feedback::Report| triage_of(r, triage).is_none_or(|t| t.state == State::New);
+        FeedbackStatus {
+            version: inbox.version,
+            new_count: inbox.reports.iter().filter(is_new).count() as u32,
+            read_ok_ms: inbox.read_ok_ms,
+            no_file: inbox.no_file,
+            error: inbox.error.clone(),
+        }
+    }
+}
+
+fn feedback_status<'a>(fbb: &mut FlatBufferBuilder<'a>, s: &FeedbackStatus) -> WIPOffset<fb::FeedbackStatus<'a>> {
+    let last_error = fbb.create_string(&s.error);
+    fb::FeedbackStatus::create(fbb, &fb::FeedbackStatusArgs {
+        version: s.version,
+        new_count: s.new_count,
+        read_ok_ms: opt(s.read_ok_ms),
+        no_file: s.no_file,
+        last_error: Some(last_error),
+    })
+}
+
+pub fn encode_feedback(inbox: &Inbox, triage: &HashMap<i64, Triage>) -> Vec<u8> {
+    let mut fbb = FlatBufferBuilder::with_capacity(64 * 1024);
+    let untouched = Triage { changed_ms: -1, ..Triage::default() };
+    let items: Vec<_> = inbox
+        .reports
+        .iter()
+        .map(|r| {
+            let t = triage_of(r, triage).unwrap_or(&untouched);
+            let source = fbb.create_string(r.source);
+            let account = fbb.create_string(&r.account);
+            let character = fbb.create_string(&r.character);
+            let map = fbb.create_string(&r.map);
+            let text = fbb.create_string(&r.text);
+            let details = fbb.create_string(&r.details);
+            let note = fbb.create_string(&t.note);
+            fb::FeedbackItem::create(&mut fbb, &fb::FeedbackItemArgs {
+                source: Some(source),
+                id: r.id.max(0) as u64,
+                at_ms: r.at_ms,
+                account: Some(account),
+                character: Some(character),
+                level: opt32(Some(r.level)),
+                map: Some(map),
+                x: opt32(Some(r.x)),
+                y: opt32(Some(r.y)),
+                text: Some(text),
+                details: Some(details),
+                state: feedback_state(t.state),
+                note: Some(note),
+                changed_ms: t.changed_ms,
+            })
+        })
+        .collect();
+    let items = fbb.create_vector(&items);
+    let list = fb::FeedbackList::create(&mut fbb, &fb::FeedbackListArgs {
+        version: inbox.version,
+        total: inbox.total.max(0) as u32,
+        items: Some(items),
+    });
+    fbb.finish(list, Some(FEEDBACK_LIST_IDENTIFIER));
+    fbb.finished_data().to_vec()
+}
+
+fn feedback_state(state: State) -> fb::FeedbackState {
+    match state {
+        State::New => fb::FeedbackState::New,
+        State::Investigating => fb::FeedbackState::Investigating,
+        State::Fixed => fb::FeedbackState::Fixed,
+        State::NotABug => fb::FeedbackState::NotABug,
+        State::Duplicate => fb::FeedbackState::Duplicate,
+    }
+}
+
+/// The body of `POST /api/feedback`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SetFeedback {
+    pub source: String,
+    pub id: i64,
+    pub state: State,
+    pub note: String,
+}
+
+/// `None` for anything but a `SetFeedback` with a known state.
+pub fn decode_set_feedback(bytes: &[u8]) -> Option<SetFeedback> {
+    if bytes.len() < 8 || !flatbuffers::buffer_has_identifier(bytes, SET_FEEDBACK_IDENTIFIER, false) {
+        return None;
+    }
+    let set = flatbuffers::root::<fb::SetFeedback>(bytes).ok()?;
+    let state = match set.state() {
+        fb::FeedbackState::New => State::New,
+        fb::FeedbackState::Investigating => State::Investigating,
+        fb::FeedbackState::Fixed => State::Fixed,
+        fb::FeedbackState::NotABug => State::NotABug,
+        fb::FeedbackState::Duplicate => State::Duplicate,
+        _ => return None,
+    };
+    Some(SetFeedback {
+        source: set.source()?.to_string(),
+        id: i64::try_from(set.id()).ok()?,
+        state,
+        note: set.note().unwrap_or_default().trim().to_string(),
+    })
 }
 
 type Strings<'a> = WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<&'a str>>>;

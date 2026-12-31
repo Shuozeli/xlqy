@@ -5,9 +5,19 @@ use xlqy_core::{player_log, ranking};
 
 /// One phone command through the bridge and the shared reducer.
 fn act(model: &mut UiModel, world: &WorldSnapshot, verb: &str, a: i32) -> Vec<ServerAction> {
+    act_with(model, world, verb, "", a)
+}
+
+fn act_with(
+    model: &mut UiModel,
+    world: &WorldSnapshot,
+    verb: &str,
+    arg: &str,
+    a: i32,
+) -> Vec<ServerAction> {
     let mut events = Vec::new();
     execute_commands(
-        vec![MobileCmd { verb: verb.into(), arg: String::new(), a, b: 0 }],
+        vec![MobileCmd { verb: verb.into(), arg: arg.into(), a, b: 0 }],
         &mut MobileRuntimeState::default(),
         true,
         0.0,
@@ -129,4 +139,37 @@ fn every_offered_switch_names_its_option() {
     act(&mut model, &WorldSnapshot::default(), "toggle_opt", 1);
     // Assert
     assert_ne!(model.system_options[SystemOption::StallAdvertisement.index()], before);
+}
+
+#[test]
+fn a_change_in_the_assistant_does_not_fetch_the_settings_over_itself() {
+    // Arrange: 应用设置 has closed the shared window; the sheet still shows.
+    use xlqy_core::assistant::window::WindowCommand;
+    let sync = ServerAction::AssistantWindow(WindowCommand::Sync);
+    let mut model = UiModel::default();
+    // Act
+    let actions = act_with(&mut model, &WorldSnapshot::default(), "assistant_set", "medicine.enabled", 0);
+    // Assert
+    assert_eq!(actions.len(), 1, "{actions:?}");
+    assert!(!actions.contains(&sync));
+    assert!(model.is_open(WindowId::Assistant));
+}
+
+#[test]
+fn a_feedback_written_on_the_phone_is_sent_with_the_facts_of_the_phone() {
+    // Arrange
+    let mut model = UiModel::default();
+    let world = WorldSnapshot::default();
+    act(&mut model, &world, "feedback_open", 0);
+    act_with(&mut model, &world, "feedback_edit", "地图打不开", 0);
+
+    // Act
+    let sent = act_with(&mut model, &world, "feedback_send", "android 3.0.2", 0);
+
+    // Assert
+    let request = xlqy_core::feedback::FeedbackRequest {
+        text: "地图打不开".into(),
+        details: "android 3.0.2".into(),
+    };
+    assert_eq!(sent, [ServerAction::Feedback(request)]);
 }

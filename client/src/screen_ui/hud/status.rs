@@ -1,10 +1,10 @@
 //! Top-left skill-effect strip (`KmMenu::Draw`, Menu.cpp:150-201).
 //!
-//! The server projection already lists `m_UseSkillList`, `m_BeSkillList` and
-//! `m_SysSkillList` consecutively in on-screen order, so cell `i` sits at
-//! `(10 + i * 32, 20)`. Every icon is drawn the same way regardless of
-//! whether it is a buff or a debuff (`KmSkill::DrawUse`): the 30x30 skill or
-//! `\face\<flag>.Img` icon plus the green remaining-seconds number.
+//! Positioned directly to the right of the permanent XLQY 3.0 top-left Combat
+//! Power Emblem (`x = 8..182, y = 22..60`), starting at `(188, 20)` right
+//! beneath the HP/体力/内力 bars so buffs and CP never overlap. Up to 11 icons
+//! fit on row 0 before the right-side activity bar (`x = 570`), wrapping cleanly
+//! to row 1 (`y = 52`) if more than 11 effects are active simultaneously.
 use bevy_egui::egui;
 use xlqy_testkit::{UiImageMode, UiNodeKind, UiPaintTrace};
 
@@ -17,20 +17,32 @@ mod tests;
 
 pub(crate) use countdown::StatusCountdown;
 
-pub(crate) const LEFT: f32 = 10.0;
+pub(crate) const LEFT: f32 = 188.0;
 pub(crate) const TOP: f32 = 20.0;
 pub(crate) const COLUMN: f32 = 32.0;
 pub(crate) const ICON: f32 = 30.0;
+pub(crate) const MAX_PER_ROW: usize = 11;
+
+pub(crate) fn cell_origin(index: usize) -> (f32, f32) {
+    let col = (index % MAX_PER_ROW) as f32;
+    let row = (index / MAX_PER_ROW) as f32;
+    (LEFT + col * COLUMN, TOP + row * COLUMN)
+}
 
 /// `DrawUseHint` (KmSkill.cpp:391-404): `W = 10 * FONT_WIDTH`; flip to
 /// `X + 30 - W` past the canvas edge; the first row starts at `Y + 30`.
+#[cfg(test)]
 pub(crate) fn hint_origin(icon_x: f32) -> (f32, f32) {
+    hint_origin_at(icon_x, TOP)
+}
+
+pub(crate) fn hint_origin_at(icon_x: f32, icon_y: f32) -> (f32, f32) {
     let x = if icon_x + skills::hint::WIDTH > 800.0 {
         icon_x + ICON - skills::hint::WIDTH
     } else {
         icon_x
     };
-    (x, TOP + ICON)
+    (x, icon_y + ICON)
 }
 
 fn visible_effects(
@@ -51,27 +63,30 @@ pub fn draw(ui: &egui::Ui, frame: &mut HudFrame<'_>, world: &crate::ui::WorldSna
     if effects.is_empty() {
         return;
     }
-    let width = effects.len() as f32 * COLUMN;
+    let cols = effects.len().min(MAX_PER_ROW) as f32;
+    let rows = effects.len().div_ceil(MAX_PER_ROW) as f32;
+    let width = cols * COLUMN;
+    let height = (rows - 1.0) * COLUMN + ICON;
     frame.record(
         "hud.status-effects",
         "ui.screen-tree",
         UiNodeKind::Container,
-        (LEFT, TOP, width, ICON),
+        (LEFT, TOP, width, height),
         Vec::new(),
         None,
     );
     let mut hovered = None;
     for (index, (effect, remaining)) in effects.iter().enumerate() {
-        let x = LEFT + index as f32 * COLUMN;
+        let (x, y) = cell_origin(index);
         let id = format!("hud.status.{}.{}", effect.kind.source_name(), effect.effect_id);
-        let rect = frame.rect(x, TOP, ICON, ICON);
+        let rect = frame.rect(x, y, ICON, ICON);
         let uri = assets::runtime_uri(&effect.effect_id);
         let state = assets::paint(ui, uri.clone(), rect);
         frame.record(
             id.clone(),
             "hud.status-effects",
             UiNodeKind::Image,
-            (x, TOP, ICON, ICON),
+            (x, y, ICON, ICON),
             vec![UiPaintTrace::Image {
                 asset_id: effect.effect_id.clone(),
                 mode: UiImageMode::Exact,
@@ -88,17 +103,17 @@ pub fn draw(ui: &egui::Ui, frame: &mut HudFrame<'_>, world: &crate::ui::WorldSna
             &id,
             "hud.status.remaining",
             &label,
-            source_label::bottom_right(x, TOP, ICON, ICON, &label),
+            source_label::bottom_right(x, y, ICON, ICON, &label),
             source_label::SKILL_NUMBER,
         );
         // `GetSkill(mouse)` hit-tests the 30x30 `m_Rect`; the strip consumes
         // no clicks, so only the pointer position is read here.
         let pointer = ui.input(|input| input.pointer.hover_pos());
         if pointer.is_some_and(|position| rect.contains(position)) {
-            hovered = Some((x, effect));
+            hovered = Some((x, y, effect));
         }
     }
-    if let Some((x, effect)) = hovered {
+    if let Some((x, y, effect)) = hovered {
         if !effect.hint.is_empty() {
             let lines = effect
                 .hint
@@ -108,7 +123,7 @@ pub fn draw(ui: &egui::Ui, frame: &mut HudFrame<'_>, world: &crate::ui::WorldSna
             skills::hint::paint_at(
                 ui,
                 frame,
-                hint_origin(x),
+                hint_origin_at(x, y),
                 &lines,
                 "hud.status.hint",
                 "hud.status-effects",

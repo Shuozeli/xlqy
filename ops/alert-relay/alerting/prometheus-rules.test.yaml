@@ -1,0 +1,768 @@
+# Played by test.sh with promtool. One sample every 30 s, as the stack scrapes.
+rule_files: [rules.yaml]
+evaluation_interval: 30s
+tests:
+  - name: a quiet day
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘世界落后
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘世界落后
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts: []
+  - name: one bad minute wakes nobody
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x9 1314x1 1500x60'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x9 1.1x1 0.004x60'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x9 0.3x1 0.01x60'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘世界落后
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘世界落后
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘世界落后
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts: []
+  - name: the second stall of 2026-12-26
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x9 893x1 341x1 1500x60'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x9 7.4x1 7.1x1 0.004x60'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 5m30s
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 6m30s
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：全服严重卡顿，上一分钟只有 341 帧（正常 1500）"}
+      - eval_time: 6m30s
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts:
+          - exp_labels: {severity: ticket, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：连续两分钟帧数偏低，上一分钟 341 帧（正常 1500，低于 1400 报警）"}
+      - eval_time: 6m30s
+        alertname: 仙侣奇缘世界落后
+        exp_alerts:
+          - exp_labels: {severity: ticket, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：连续两分钟有帧迟到，最晚迟了 7.1s"}
+      - eval_time: 15m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts: []
+  - name: long work three minutes in a row
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x9 0.15x20 0.01x40'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts:
+          - exp_labels: {severity: warning, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：游戏线程连续三分钟有单件工作超过 100 毫秒，最长 150ms"}
+  - name: two errors again and again are one alert
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x9 17000x20 0x40'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x9 200x20 0x40'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts:
+          - exp_labels: {severity: ticket, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：同一类报错一分钟 17000 次，类别 timer"}
+      - eval_time: 25m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+  - name: many errors but not the same one
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '90x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '90x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+  - name: one failed save
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x9 1x70'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 4m30s
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+      - eval_time: 5m30s
+        alertname: 仙侣奇缘存档失败
+        exp_alerts:
+          - exp_labels: {severity: ticket, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：存档写入失败，服务器会停下，进度停在最后一次成功的存档"}
+      - eval_time: 20m
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+  - name: saves that do not come through
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '0+30x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts:
+          - exp_labels: {severity: ticket, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：有玩家在线，但存档文件已经 10m 0s 没有写过"}
+  - name: nobody plays and nothing is saved
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '0x80'}
+      - {series: 'xlqy_save_age_seconds', values: '0+30x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+  - name: the relay is gone and the collector still shows its last values
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x10 300x9 _x60'}
+      - {series: 'xlqy_host_connected', values: '1x20'}
+      - {series: 'xlqy_service_up', values: '1x20'}
+      - {series: 'xlqy_service_restarts', values: '0x20'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x20'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x20'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x20'}
+      - {series: 'xlqy_online_players', values: '4x20'}
+      - {series: 'xlqy_save_age_seconds', values: '5x20'}
+      - {series: 'xlqy_save_failures_total', values: '0x20'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x20'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x20'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x20'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x20'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x20'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x20'}
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts: []
+      - eval_time: 7m30s
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：监控中转 2 分钟没有发来数据，现在看不到服务器的情况"}
+      - eval_time: 20m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：监控中转 2 分钟没有发来数据，现在看不到服务器的情况"}
+  - name: there never was a relay
+    interval: 30s
+    input_series:
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：监控中转 2 分钟没有发来数据，现在看不到服务器的情况"}
+      - eval_time: 2m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘世界落后
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts: []
+  - name: the host is lost
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x9 0x70'}
+      - {series: 'xlqy_service_up', values: '1x9 stale'}
+      - {series: 'xlqy_service_restarts', values: '0x9 stale'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x9 stale'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x9 stale'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x9 stale'}
+      - {series: 'xlqy_online_players', values: '4x9 stale'}
+      - {series: 'xlqy_save_age_seconds', values: '5x9 stale'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x9 stale'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x9 stale'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x9 stale'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x9 stale'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x9 stale'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x9 stale'}
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：监控连不上游戏主机超过 2 分钟（主机、网络或 SSH 有问题）"}
+      - eval_time: 20m
+        alertname: 仙侣奇缘监控没有数据
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘帧数偏低
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘世界落后
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘单件工作太久
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘同一报错太多
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘存档失败
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘存档可能积压
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts: []
+  - name: a stall does not look solved because the host is lost
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x9 0x70'}
+      - {series: 'xlqy_service_up', values: '1x9 stale'}
+      - {series: 'xlqy_service_restarts', values: '0x9 stale'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x5 30x3 stale'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x9 stale'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x9 stale'}
+      - {series: 'xlqy_online_players', values: '4x9 stale'}
+      - {series: 'xlqy_save_age_seconds', values: '5x9 stale'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x9 stale'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x9 stale'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x9 stale'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x9 stale'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x9 stale'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x9 stale'}
+    alert_rule_test:
+      - eval_time: 5m30s
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：全服严重卡顿，上一分钟只有 30 帧（正常 1500）"}
+      - eval_time: 7m
+        alertname: 仙侣奇缘全服严重卡顿
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：全服严重卡顿，上一分钟只有 30 帧（正常 1500）"}
+      - eval_time: 7m
+        alertname: 仙侣奇缘主机连不上
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：监控连不上游戏主机超过 2 分钟（主机、网络或 SSH 有问题）"}
+  - name: the server is down
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x9 0x70'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x9 stale'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x9 stale'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts: []
+      - eval_time: 6m30s
+        alertname: 仙侣奇缘服务器停机
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：游戏服务器停了超过 1 分钟"}
+      - eval_time: 20m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+  - name: the server ended on its own and came back
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x9 1x70'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 4m30s
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+      - eval_time: 5m30s
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts:
+          - exp_labels: {severity: ticket, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：游戏服务器异常退出后自动重启，累计 1 次"}
+      - eval_time: 20m
+        alertname: 仙侣奇缘服务器自己重启过
+        exp_alerts: []
+  - name: the server runs and says nothing
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x9 stale'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '500x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '500x80'}
+    alert_rule_test:
+      - eval_time: 6m30s
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: 仙侣奇缘服务器可能卡死
+        exp_alerts:
+          - exp_labels: {severity: page, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：服务器在运行，但几分钟没有写每分钟统计，可能卡死"}
+  - name: memory and disk run out
+    interval: 30s
+    input_series:
+      - {series: 'xlqy_relay_heartbeat_timestamp_seconds', values: '0+30x80'}
+      - {series: 'xlqy_host_connected', values: '1x80'}
+      - {series: 'xlqy_service_up', values: '1x80'}
+      - {series: 'xlqy_service_restarts', values: '0x80'}
+      - {series: 'xlqy_frames_per_minute', values: '1500x80'}
+      - {series: 'xlqy_latest_frame_seconds', values: '0.004x80'}
+      - {series: 'xlqy_longest_work_seconds', values: '0.01x80'}
+      - {series: 'xlqy_online_players', values: '4x80'}
+      - {series: 'xlqy_save_age_seconds', values: '5x80'}
+      - {series: 'xlqy_save_failures_total', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="timer"}', values: '0x80'}
+      - {series: 'xlqy_log_lines_per_minute{level="warn",reason="other"}', values: '0x80'}
+      - {series: 'xlqy_host_memory_total_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_memory_available_bytes', values: '80x80'}
+      - {series: 'xlqy_host_disk_size_bytes', values: '1000x80'}
+      - {series: 'xlqy_host_disk_free_bytes', values: '50x80'}
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: 仙侣奇缘主机内存不足
+        exp_alerts:
+          - exp_labels: {severity: ticket, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：游戏主机可用内存只剩 8%"}
+      - eval_time: 9m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts: []
+      - eval_time: 11m
+        alertname: 仙侣奇缘主机硬盘不足
+        exp_alerts:
+          - exp_labels: {severity: ticket, service: xlqy}
+            exp_annotations: {summary: "仙侣奇缘：游戏主机硬盘只剩 5%"}

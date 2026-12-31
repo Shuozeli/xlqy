@@ -1,0 +1,70 @@
+<section class="page-head">
+  <div class="wrap">
+    <h1>2.0 老玩家礼包</h1>
+    <p>2.0 已经关闭，角色、装备和钱都不带到 3.0。以前玩过的人，按自己在 2.0 的经历换一份礼物。</p>
+  </div>
+</section>
+
+<section class="wrap section narrow">
+  <ol class="how">
+    <li><b>在下面输入 2.0 的账号和密码</b>，拿到你自己的礼包码。</li>
+    <li><b><a href="{{root}}account/">注册 3.0 的新账号</a></b>，进游戏建角色。</li>
+    <li>点<b>邮箱里的「兑换礼包码」</b>，或找<b>杭州城的活动大使</b>，输入礼包码。礼物寄到邮箱。</li>
+  </ol>
+
+  <form class="card form" id="gift-form" data-api="{{account_api}}/api/gift/claim" method="post">
+    <label>2.0 的账号
+      <input name="account" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="30">
+    </label>
+    <label>2.0 的密码
+      <input name="password" type="password" autocomplete="off" required maxlength="30">
+    </label>
+    <button type="submit" class="btn-main">查看我的礼包码</button>
+    <p class="form-msg" role="status" hidden></p>
+    <noscript><p class="form-msg is-bad">这个页面需要打开浏览器的 JavaScript。</p></noscript>
+  </form>
+
+  <div class="card gift" id="gift-result" tabindex="-1" hidden>
+    <h2>你的礼包码</h2>
+    <p class="gift-code-row"><code id="gift-code"></code><button type="button" class="btn-copy" id="gift-copy">复制</button></p>
+    <p>里面有：</p>
+    <ul id="gift-items"></ul>
+    <p>还有称号<b>「仙侣故人」</b>。</p>
+    <p class="muted">谁拿到这个码谁就能用，不要发给别人。忘了可以回到这里再查。</p>
+  </div>
+</section>
+
+<section class="wrap section narrow">
+  <h2 class="sec-title"><span>礼物怎么算</span></h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>看什么</th><th>换成</th><th>最多</th></tr></thead>
+    <tbody>
+{{gift_rows}}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">除了在线时间、通天塔、强化、资质和攒下的钱，别的都不算：等级、飞升和元宝在 2.0 开局就送，看不出玩过多少。</p>
+</section>
+
+<section class="wrap section narrow" id="faq">
+  <h2 class="sec-title"><span>常见问题</span></h2>
+  <div class="faq">
+    <details class="card" open>
+      <summary>提示「没有老玩家礼包」？</summary>
+      <p>在线不到 1 小时，又没有爬过塔、强化过装备、养过宠物资质的账号没有礼包。</p>
+    </details>
+    <details class="card">
+      <summary>一个码能用几次？</summary>
+      <p>一个码只能用一次，一个 3.0 账号只能领一份。多个 2.0 账号各有各的码，要用不同的 3.0 账号领。</p>
+    </details>
+    <details class="card">
+      <summary>2.0 的密码忘了？</summary>
+      <p>到玩家 QQ 群 <b class="qq">{{qq_group}}</b> 找管理员。不要在群里发密码。</p>
+    </details>
+    <details class="card">
+      <summary>提示输错次数太多？</summary>
+      <p>为了防止别人猜你的密码，连续输错几次要等几分钟。等一会儿再试就行。</p>
+    </details>
+  </div>
+</section>

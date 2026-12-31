@@ -157,7 +157,6 @@ def configure(browser: GameBrowser) -> dict:
         ("draft_auto_team", "assistant.auto-team.master"),
         ("draft_auto_open_package", "assistant.auto-open-package.master"),
         ("draft_auto_repair", "assistant.auto-repair.master"),
-        ("draft_auto_identify", "assistant.auto-identify.master"),
     ):
         RESOURCES.set_flag(browser, expression, control_id, False)
     browser.click("assistant.tab.保护助手")
@@ -195,7 +194,7 @@ def configure(browser: GameBrowser) -> dict:
     activities = saved["saved_activities"]
     master_records = ("saved_medicine", "saved_meditation", "saved_escape", "saved_chat")
     master_bools = (
-        "saved_auto_team", "saved_auto_open_package", "saved_auto_repair", "saved_auto_identify",
+        "saved_auto_team", "saved_auto_open_package", "saved_auto_repair",
     )
     report = {
         "enabled_activities": [kind for kind in ("gather", "combat")

@@ -15,12 +15,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, config: &AssistantCo
         (false, "attack", xlqy_core::tr!("攻击技能"), 4.0, 169.0),
         (true, "buff", xlqy_core::tr!("辅助技能"), 176.0, 121.0),
     ] {
-        ui.painter().rect_stroke(
-            rect(8.0, top, 409.0, height),
-            0.0,
-            egui::Stroke::new(s, egui::Color32::GRAY),
-            egui::StrokeKind::Inside,
-        );
+        super::super::source_controls::glass_group_box(ui, rect(8.0, top, 409.0, height), s);
         ui.put(rect(16.0, top - 1.0, 64.0, 14.0), egui::Label::new(title));
         let slots = if support {
             &config.support_skills

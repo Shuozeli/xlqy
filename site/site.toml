@@ -8,6 +8,8 @@ short = "仙侣奇缘2 重制版"
 tagline = "爱好者同人重制 · 免费 · 非官方"
 qq_group = "YOUR_COMMUNITY_GROUP"
 canonical_base = "https://xlqy.example.com"
+# 首页视频下面的一行字。
+video_caption = "3.0 实机画面，声音是游戏自己的声音"
 
 [download]
 published = true
@@ -17,9 +19,17 @@ win_path = "/setup/XLQY-Setup-windows-x64.exe"
 mac_size = "约 2.6 MB"
 win_size = "约 5.3 MB"
 mac_app_name = "XLQY-Setup-macos-arm64.dmg"
-version = "0.8.3 测试版"
+version = "3.0 测试版"
+# 群文件里新装要用的三个文件的总大小；它和启动器下载量每次打包后更新。
+win_full_size = "一共约 4.3 GB"
+content_size = "下载约 4.3 GB"
+disk_size = "约 18 GB"
+android_size = "约 1.1 GB"
 
 [web]
 play_url = "https://play.example.com"
 play_note = "免安装 · 资源按需加载"
 companion_url = "https://m.example.com"
+# 账号服务（注册、老玩家礼包）的地址，也就是游戏服务器的 HTTPS 地址。
+# 服务器的 XLQY_WEB_ORIGINS 里要有官网的域名。
+account_api = "https://game.example.com"

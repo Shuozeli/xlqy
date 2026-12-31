@@ -11,6 +11,7 @@
 //! ```text
 //! content/assets/xsf/<sheet path without .png>.xsp   one pack per sheet
 //! content/assets/xsf/index.txt                       written last
+//! content/assets/xsf/sums.txt                        afterwards, for the checks (`packs`)
 //! ```
 //!
 //! All integers are little-endian.
@@ -67,7 +68,7 @@ use crate::fsutil::{free_space, remove_tree};
 use crate::launch::CONTENT_SUBDIR;
 use crate::progress::{Phase, Progress};
 
-pub use maps::{convert_maps, has_map_images, maps_index_path, MapReport, MAPS_DIR, MAPS_INDEX_HEADER};
+pub use maps::{convert_maps, has_map_images, is_map_image, maps_index_path, MapReport, MAPS_DIR, MAPS_INDEX_HEADER};
 pub use sheets::{declared_sheets, Grid, SheetSpec, SPRITES_JSON};
 
 /// Output, relative to the content root.
@@ -339,7 +340,9 @@ fn optimize_steps(
     }
     if sprites {
         let started = Instant::now();
-        match convert_sheets(&content, &content.join(XSF_DIR), threads, Some(progress), log) {
+        match convert_sheets(&content, &content.join(XSF_DIR), threads, Some(progress), log)
+            .inspect(|_| crate::packs::seal(&content.join(XSF_DIR), log))
+        {
             Ok(r) => log(&format!(
                 "xsf: {} of {} sheets, {} frames ({} unique), {} bytes from {} PNG bytes in {:.1} s ({} failed)",
                 r.sheets_converted,
@@ -363,7 +366,9 @@ fn optimize_steps(
             }
         }
         let started = Instant::now();
-        match convert_maps(&content, &content.join(MAPS_DIR), threads, Some(progress), log) {
+        match convert_maps(&content, &content.join(MAPS_DIR), threads, Some(progress), log)
+            .inspect(|_| crate::packs::seal(&content.join(MAPS_DIR), log))
+        {
             Ok(r) => log(&format!(
                 "xsm: {} packs, {} images, {} bytes from {} image bytes in {:.1} s ({} failed)",
                 r.packs,

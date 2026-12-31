@@ -72,6 +72,17 @@ describe('Dashboard', () => {
     expect(container.querySelector('img, b')).toBeNull();
   });
 
+  it('has a 反馈 tab with the number of new ones', async () => {
+    // Arrange
+    const list = readFileSync('src/fixtures/sample-feedback.bin');
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(list)));
+    show();
+    // Act
+    fireEvent.click(screen.getByRole('tab', { name: /反馈\s*2/ }));
+    // Assert
+    expect(await screen.findByRole('article', { name: '反馈 #3' })).toBeTruthy();
+  });
+
   it('opens a player history from a name', async () => {
     // Arrange
     const detail = readFileSync('src/fixtures/sample-detail.bin');

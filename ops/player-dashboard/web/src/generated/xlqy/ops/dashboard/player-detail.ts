@@ -63,7 +63,7 @@ export class PlayerDetail {
     return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
   }
 
-  nextBeforeSeq():bigint {
+  nextBeforeMs():bigint {
     const offset = this.bb!.__offset(this.bb_pos, 12);
     return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
   }
@@ -170,8 +170,8 @@ export class PlayerDetail {
     builder.startVector(4, numElems, 4);
   }
 
-  static addNextBeforeSeq(builder:flatbuffers.Builder, nextBeforeSeq:bigint) {
-    builder.addFieldInt64(4, nextBeforeSeq, BigInt('0'));
+  static addNextBeforeMs(builder:flatbuffers.Builder, nextBeforeMs:bigint) {
+    builder.addFieldInt64(4, nextBeforeMs, BigInt('0'));
   }
 
   static addSessions(builder:flatbuffers.Builder, sessionsOffset:flatbuffers.Offset) {
@@ -275,13 +275,13 @@ export class PlayerDetail {
     return offset;
   }
 
-  static createPlayerDetail(builder:flatbuffers.Builder, generatedMs:bigint, character:flatbuffers.Offset, online:flatbuffers.Offset, entries:flatbuffers.Offset, nextBeforeSeq:bigint, sessions:flatbuffers.Offset, play7dMs:bigint, windowDays:number, kills:flatbuffers.Offset, items:flatbuffers.Offset, goldIn:bigint, goldOut:bigint, levels:flatbuffers.Offset, trail:flatbuffers.Offset):flatbuffers.Offset {
+  static createPlayerDetail(builder:flatbuffers.Builder, generatedMs:bigint, character:flatbuffers.Offset, online:flatbuffers.Offset, entries:flatbuffers.Offset, nextBeforeMs:bigint, sessions:flatbuffers.Offset, play7dMs:bigint, windowDays:number, kills:flatbuffers.Offset, items:flatbuffers.Offset, goldIn:bigint, goldOut:bigint, levels:flatbuffers.Offset, trail:flatbuffers.Offset):flatbuffers.Offset {
     PlayerDetail.startPlayerDetail(builder);
     PlayerDetail.addGeneratedMs(builder, generatedMs);
     PlayerDetail.addCharacter(builder, character);
     PlayerDetail.addOnline(builder, online);
     PlayerDetail.addEntries(builder, entries);
-    PlayerDetail.addNextBeforeSeq(builder, nextBeforeSeq);
+    PlayerDetail.addNextBeforeMs(builder, nextBeforeMs);
     PlayerDetail.addSessions(builder, sessions);
     PlayerDetail.addPlay7dMs(builder, play7dMs);
     PlayerDetail.addWindowDays(builder, windowDays);

@@ -7,6 +7,7 @@
 //! `S2cPong` nonces to [`receive_pong`]. Time is `bevy::platform::time::Instant`
 //! (std `Instant` natively, `performance.now()` on WASM), never wall clock.
 
+pub(crate) mod answers;
 mod probe;
 #[cfg(test)]
 mod tests;
@@ -56,6 +57,7 @@ pub(crate) fn heartbeat_received(
 
 pub(crate) fn receive_pong(nonce: u32) {
     PROBE.lock().unwrap().receive(nonce, monotonic_now());
+    answers::receive_pong(nonce);
 }
 
 /// A new or closed connection: forget the outstanding ping and the old value,

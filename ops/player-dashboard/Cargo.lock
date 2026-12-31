@@ -256,6 +256,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "equivalent"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
+
+[[package]]
 name = "errno"
 version = "0.3.15"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -291,61 +297,25 @@ checksum = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"
 
 [[package]]
 name = "flatbuffers"
-version = "25.12.19"
+version = "26.12.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "35f6839d7b3b98adde531effaf34f0c2badc6f4735d26fe74709d8e513a96ef3"
+checksum = "2b0b29c95a6f9bbe80ede8bc6954f7d58185a9efa2b6de5d37f5fc4234c52a60"
 dependencies = [
  "bitflags",
  "rustc_version",
 ]
 
 [[package]]
-name = "flatc-rs-build"
-version = "0.1.0"
-source = "git+https://github.com/Shuozeli/flatbuffers-rs.git?rev=1b6556be363057dd5ae280e010d0c081bc5aafb1#1b6556be363057dd5ae280e010d0c081bc5aafb1"
-dependencies = [
- "flatc-rs-compiler",
- "thiserror",
-]
-
-[[package]]
-name = "flatc-rs-codegen"
-version = "0.1.0"
-source = "git+https://github.com/Shuozeli/flatbuffers-rs.git?rev=1b6556be363057dd5ae280e010d0c081bc5aafb1#1b6556be363057dd5ae280e010d0c081bc5aafb1"
-dependencies = [
- "flatc-rs-schema",
- "thiserror",
-]
-
-[[package]]
 name = "flatc-rs-compiler"
 version = "0.1.0"
-source = "git+https://github.com/Shuozeli/flatbuffers-rs.git?rev=1b6556be363057dd5ae280e010d0c081bc5aafb1#1b6556be363057dd5ae280e010d0c081bc5aafb1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a88bc9ef9c761d56681624eab4ca82d653ce404eb1107834fdea5c833ae39cf9"
 dependencies = [
  "flatbuffers",
- "flatc-rs-codegen",
- "flatc-rs-parser",
- "flatc-rs-schema",
+ "serde",
  "serde_json",
  "thiserror",
-]
-
-[[package]]
-name = "flatc-rs-parser"
-version = "0.1.0"
-source = "git+https://github.com/Shuozeli/flatbuffers-rs.git?rev=1b6556be363057dd5ae280e010d0c081bc5aafb1#1b6556be363057dd5ae280e010d0c081bc5aafb1"
-dependencies = [
- "flatc-rs-schema",
- "thiserror",
  "web-time",
-]
-
-[[package]]
-name = "flatc-rs-schema"
-version = "0.1.0"
-source = "git+https://github.com/Shuozeli/flatbuffers-rs.git?rev=1b6556be363057dd5ae280e010d0c081bc5aafb1#1b6556be363057dd5ae280e010d0c081bc5aafb1"
-dependencies = [
- "serde",
 ]
 
 [[package]]
@@ -353,6 +323,12 @@ name = "foldhash"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d9c4f5dac5e15c24eb999c26181a6ca40b39fe946cbe4c263c7209467bc83af2"
+
+[[package]]
+name = "foldhash"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
 name = "form_urlencoded"
@@ -433,8 +409,14 @@ version = "0.15.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1"
 dependencies = [
- "foldhash",
+ "foldhash 0.1.5",
 ]
+
+[[package]]
+name = "hashbrown"
+version = "0.17.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
 name = "hashlink"
@@ -442,7 +424,7 @@ version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7382cf6263419f2d8df38c55d7da83da5c18aef87fc7a7fc1fb1e344edfe14c1"
 dependencies = [
- "hashbrown",
+ "hashbrown 0.15.5",
 ]
 
 [[package]]
@@ -528,6 +510,16 @@ dependencies = [
  "pin-project-lite",
  "tokio",
  "tower-service",
+]
+
+[[package]]
+name = "indexmap"
+version = "2.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
+dependencies = [
+ "equivalent",
+ "hashbrown 0.17.2",
 ]
 
 [[package]]
@@ -852,6 +844,8 @@ version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
+ "foldhash 0.2.0",
+ "indexmap",
  "itoa",
  "memchr",
  "serde",
@@ -1343,7 +1337,6 @@ dependencies = [
  "axum",
  "clap",
  "flatbuffers",
- "flatc-rs-build",
  "flatc-rs-compiler",
  "futures-util",
  "http-body-util",

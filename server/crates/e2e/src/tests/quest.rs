@@ -36,7 +36,7 @@ async fn talk_by_name(c: &mut TestClient, npc_name: &str) -> Vec<String> {
     for i in 0..10 {
         let t = if i == 0 { first_timeout } else { rest_timeout };
         match c.recv_timeout(t).await {
-            Some(S2cMsg::Chat { text, .. }) => {
+            Some(S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }) => {
                 lines.push(text);
             }
             Some(msg) => c.received.push(msg),

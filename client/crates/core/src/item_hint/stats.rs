@@ -96,6 +96,27 @@ pub(super) fn progression_lines(tooltip: &ItemTooltip, lines: &mut Vec<HintLine>
         };
         lines.push(HintLine::new(crate::tr!("洗练：{}", line.text()), tone));
     }
+    for affix in &tooltip.v3_innate_affixes {
+        let tone = if affix.starts_with('★') {
+            HintTone::Yellow
+        } else {
+            HintTone::Blue
+        };
+        lines.push(HintLine::new(crate::i18n::display_stat_line(affix), tone));
+    }
+    if !tooltip.v3_enchant_label.is_empty() && tooltip.v3_enchant_remaining_secs > 0 {
+        lines.push(HintLine::new(
+            crate::tr!("◆ 24h附魔：{}", crate::i18n::display_stat_line(&tooltip.v3_enchant_label)),
+            HintTone::Cyan,
+        ));
+        lines.push(HintLine::new(
+            crate::tr!(
+                "  {}（交易继续计时）",
+                crate::v3_ui::format_remaining_duration_zh(tooltip.v3_enchant_remaining_secs)
+            ),
+            HintTone::Cyan,
+        ));
+    }
 }
 
 fn has_flag(tooltip: &ItemTooltip, bit: u32) -> bool {

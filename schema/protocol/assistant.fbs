@@ -211,6 +211,8 @@ table AssistantConfig {
   // MainLoop callbacks, so these remain active while the combat assistant is
   // stopped.
   auto_repair:bool;
+  // Nothing is unidentified since 2026-12-26. The server only sends it back:
+  // clients up to 3.0.1 take a save as done when their draft returns unchanged.
   auto_identify:bool;
   // Original AutoOpenItem runs only from the running OnNormal branch.
   auto_open_package:bool;
@@ -251,6 +253,12 @@ table C2sAssistantStatisticsRefresh {
   client_request_id:uint64;
   run_id:uint64;
   expected_runtime_revision:uint64;
+}
+
+// Unconditional authoritative pull sent whenever the Assistant UI opens or
+// recovers from a stale revision, keeping the server as single source of truth.
+table C2sAssistantSnapshotRequest {
+  client_request_id:uint64;
 }
 
 table C2sAssistantStatisticsClear {

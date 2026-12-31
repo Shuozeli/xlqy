@@ -160,7 +160,7 @@ const SUITE_13_WORLD = {
           ascension: 3,
           currencies: { gold: 100000 },
           location: { map: '杭州城', x: 16768, y: 9088 },
-          bag: [{ slot: 0, item: '魔魄', quantity: 3 }],
+          bag: [{ slot: 0, item: '魔魄', quantity: 3, bound: true }],
         },
         {
           id: 'exchange-stone-player',

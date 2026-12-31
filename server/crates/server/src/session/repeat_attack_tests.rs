@@ -63,7 +63,6 @@ fn monster(id: &str, x: u16, y: u16) -> NpcInstance {
         temporary_lifetime_secs: 0,
         ai_timer: 0,
         death_effect_cleanup_pending: false,
-        kill_settlement_pending: false,
         effects: Default::default(),
         target_player: String::new(),
         target_kind: NpcTargetKind::Player,
@@ -159,9 +158,16 @@ async fn a_stunned_repeat_keeps_its_target_instead_of_being_refused() {
     let mut writer = crate::session::Out::new();
 
     // Act
-    begin_basic_attack_cycle("entity/npc/ant", true, now, &mut player, &world, &mut writer)
-        .await
-        .unwrap();
+    begin_basic_attack_cycle(
+        "entity/npc/ant",
+        true,
+        now,
+        &mut player,
+        &world,
+        &mut writer,
+    )
+    .await
+    .unwrap();
 
     // Assert
     assert!(basic_results(&decode_frames(&writer)).is_empty());
@@ -192,4 +198,128 @@ async fn an_attack_held_through_a_stun_swings_once_the_stun_is_over() {
     assert_eq!(results.len(), 1);
     assert_eq!(results[0].0, ActionResultKind::Accepted);
     assert_eq!(player.basic_attack_phase, BASIC_ATTACK_WINDING_UP);
+}
+
+/// A repeated swing whose route a worker is still planning.
+async fn waiting_swing(
+    monster_at: (u16, u16),
+) -> (
+    SharedWorld,
+    PlayerState,
+    tokio::sync::mpsc::Receiver<crate::world::LaterStep>,
+) {
+    let world = shared_world(vec![monster("entity/npc/ant", monster_at.0, monster_at.1)]);
+    let mut player = hero();
+    let later = {
+        let mut world = world.lease().await;
+        world.online.insert(player.name.clone(), player.clone());
+        world.hold_workers();
+        world.mailboxes.later.open_owned(&player.name)
+    };
+    let mut writer = crate::session::Out::new();
+    let begun = begin_basic_attack_cycle(
+        "entity/npc/ant",
+        true,
+        Instant::now(),
+        &mut player,
+        &world,
+        &mut writer,
+    )
+    .await
+    .unwrap();
+    assert!(!begun && basic_results(&decode_frames(&writer)).is_empty());
+    (world, player, later)
+}
+
+async fn take_step(
+    world: &SharedWorld,
+    player: &mut PlayerState,
+    later: &mut tokio::sync::mpsc::Receiver<crate::world::LaterStep>,
+) -> Vec<S2cMsg> {
+    let step = later.try_recv().expect("the worker has answered");
+    let mut visibility = SessionVisibility::new(&player.name, &player.map, 1_000, 1_000, &[]);
+    later_step::take(
+        step,
+        "swing",
+        &mut 0,
+        player,
+        world,
+        "invalid://no-storage",
+        &mut Out::new(),
+        &mut None,
+        &mut visibility,
+    )
+    .await
+    .unwrap()
+}
+
+#[tokio::test]
+async fn a_repeat_goes_on_or_stops_once_its_route_is_known() {
+    for (monster_at, expected) in [
+        ((1_063, 1_040), ActionResultKind::Accepted),
+        ((1_096, 1_000), ActionResultKind::Rejected),
+    ] {
+        // Arrange
+        let (world, mut player, mut later) = waiting_swing(monster_at).await;
+
+        // Act
+        world.lease().await.finish_held_jobs(None);
+        let results = basic_results_of(&take_step(&world, &mut player, &mut later).await);
+
+        // Assert
+        assert_eq!(results, [expected], "{monster_at:?}");
+    }
+}
+
+#[tokio::test]
+async fn a_repeat_without_an_answer_swings_from_where_it_stands() {
+    // Arrange
+    let (world, mut player, mut later) = waiting_swing((1_096, 1_000)).await;
+
+    // Act
+    let refused = crate::workers::NotReady::Refused;
+    world.lease().await.finish_held_jobs(Some(refused));
+    let results = basic_results_of(&take_step(&world, &mut player, &mut later).await);
+
+    // Assert
+    assert_eq!(results, [ActionResultKind::Accepted]);
+}
+
+#[tokio::test]
+async fn a_repeat_is_forgotten_when_the_player_has_walked_off() {
+    // Arrange
+    let (world, mut player, mut later) = waiting_swing((1_063, 1_040)).await;
+    player.move_running = true;
+    world_job::publish(&world, &player).await;
+
+    // Act
+    world.lease().await.finish_held_jobs(None);
+    let results = basic_results_of(&take_step(&world, &mut player, &mut later).await);
+
+    // Assert
+    assert!(results.is_empty());
+    assert_eq!(player.basic_attack_phase, BASIC_ATTACK_IDLE);
+}
+
+#[tokio::test]
+async fn a_repeat_is_forgotten_when_the_attack_was_called_off() {
+    // Arrange: standing still again, but no longer attacking.
+    let (world, mut player, mut later) = waiting_swing((1_063, 1_040)).await;
+    clear_basic_attack(&mut player);
+    world_job::publish(&world, &player).await;
+
+    // Act
+    world.lease().await.finish_held_jobs(None);
+    let results = basic_results_of(&take_step(&world, &mut player, &mut later).await);
+
+    // Assert
+    assert!(results.is_empty());
+    assert_eq!(player.basic_attack_phase, BASIC_ATTACK_IDLE);
+}
+
+fn basic_results_of(messages: &[S2cMsg]) -> Vec<ActionResultKind> {
+    basic_results(messages)
+        .into_iter()
+        .map(|result| result.0)
+        .collect()
 }

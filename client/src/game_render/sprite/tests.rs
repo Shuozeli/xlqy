@@ -247,3 +247,37 @@ fn player_compositor_never_masquerades_as_a_static_sheet() {
     // Assert
     assert!(frame.is_none());
 }
+
+#[test]
+fn a_cut_frame_keeps_the_feet_and_the_size_of_what_it_shows() {
+    // Arrange: a 320 x 240 frame of which 50 x 100 pixels are kept.
+    let whole = FrameGeometry { fw: 320.0, fh: 240.0, cx: 159.0, cy: 158.0, dirs: 8 };
+    let cut = CutCell { kept: [135, 57, 50, 100], size: [100, 200], split: false, files: 1 };
+
+    // Act
+    let drawn = cut_geometry(whole, cut);
+
+    // Assert: the kept box starts 24 left of and 101 above the feet.
+    let expected = FrameGeometry { fw: 50.0, fh: 100.0, cx: 24.0, cy: 101.0, dirs: 8 };
+    assert_eq!(drawn, expected);
+}
+
+#[test]
+fn the_original_set_draws_whole_frames() {
+    // Arrange
+    let descriptor = SpriteDescriptor {
+        frame_base: "sprite/npcs/0a".into(),
+        fw: 320.0,
+        fh: 240.0,
+        cx: 159.0,
+        cy: 158.0,
+        dirs: 8,
+        ..Default::default()
+    };
+
+    // Act
+    let drawn = drawn_geometry(&descriptor, None);
+
+    // Assert
+    assert_eq!(drawn, frame_geometry(&descriptor, None));
+}

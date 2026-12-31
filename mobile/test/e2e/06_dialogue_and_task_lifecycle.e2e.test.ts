@@ -337,7 +337,7 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
       for (let i = 0; i < 6; i++) {
         const [map, texts] = await Promise.all([harness.hudMap(), harness.hudTexts()]);
         if (map['sheet.dialogue'] && 'dialogue.portrait' in texts) {
-          expect(texts['dialogue.portrait']).toBe('128x160');
+          expect(texts['dialogue.portrait']).toBe('512x640');
         }
         await sleep(30);
       }
@@ -465,10 +465,10 @@ describe('06 · Multi-Page/Branch/Input NPC Dialogue & Full Task Lifecycle', () 
     );
     await harness.tapHud('tasks.group.0');
     await harness.waitForHud(`tasks.row.${pestQuest.idx}`, 4_000);
-    // Every person of the step who stands on this map has a key.
-    const links = pestQuest.links as unknown[];
+    // Every person of the step has a key, wherever they stand.
+    const people = pestQuest.people as number;
     await harness.tapHud(`tasks.row.${pestQuest.idx}`);
-    if (links.length > 0) await harness.waitForHud(`tasks.npc.${links.length - 1}`, 4_000);
+    if (people > 0) await harness.waitForHud(`tasks.npc.${people - 1}`, 4_000);
     else expect((await harness.hudMap())['tasks.npc.0']).toBeUndefined();
     await harness.tapHud(`tasks.row.${pestQuest.idx}`);
     await sleep(120);

@@ -10,12 +10,12 @@
   "kill_choices": [
     [{"kind": "item", "name": "强化宝石", "count": 1}],
     [{"kind": "item", "name": "兽魂石", "count": 1}],
-    [{"kind": "item", "name": "洗练石", "count": 1}]
+    [{"kind": "item", "name": "精致升级宝石", "count": 3}]
   ],
   "deliver_choices": [
     [{"kind": "item", "name": "强化宝石", "count": 2}],
     [{"kind": "item", "name": "兽魂石", "count": 2}],
-    [{"kind": "item", "name": "洗练石", "count": 1}, {"kind": "item", "name": "强化宝石", "count": 1}]
+    [{"kind": "item", "name": "精致升级宝石", "count": 3}, {"kind": "item", "name": "强化宝石", "count": 1}]
   ],
   "purchase": {
     "per_day": 5,
@@ -23,8 +23,8 @@
     "bands": [
       {"min_rank": 0, "max_rank": 2, "rewards": [{"kind": "gold", "amount": 5000}], "pet_rewards": [{"kind": "item", "name": "灵泉露", "count": 1}]},
       {"min_rank": 3, "max_rank": 4, "rewards": [{"kind": "gold", "amount": 15000}, {"kind": "item", "name": "强化宝石", "count": 1}], "pet_rewards": [{"kind": "item", "name": "灵泉露", "count": 1}]},
-      {"min_rank": 5, "max_rank": 5, "rewards": [{"kind": "gold", "amount": 30000}, {"kind": "item", "name": "强化宝石", "count": 1}, {"kind": "item", "name": "洗练石", "count": 1}], "pet_rewards": [{"kind": "item", "name": "兽魂石", "count": 1}]},
-      {"min_rank": 6, "max_rank": 7, "rewards": [{"kind": "gold", "amount": 50000}, {"kind": "item", "name": "强化宝石", "count": 2}, {"kind": "item", "name": "洗练石", "count": 1}], "pet_rewards": [{"kind": "item", "name": "兽魂石", "count": 1}]}
+      {"min_rank": 5, "max_rank": 5, "rewards": [{"kind": "gold", "amount": 30000}, {"kind": "item", "name": "强化宝石", "count": 1}, {"kind": "item", "name": "精致升级宝石", "count": 2}], "pet_rewards": [{"kind": "item", "name": "兽魂石", "count": 1}]},
+      {"min_rank": 6, "max_rank": 7, "rewards": [{"kind": "gold", "amount": 50000}, {"kind": "item", "name": "强化宝石", "count": 2}, {"kind": "item", "name": "精致升级宝石", "count": 2}], "pet_rewards": [{"kind": "item", "name": "兽魂石", "count": 1}]}
     ]
   },
   "kills": [

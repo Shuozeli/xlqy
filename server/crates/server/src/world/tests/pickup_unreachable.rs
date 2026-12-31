@@ -22,7 +22,7 @@ fn fixture() -> World {
 fn source_hangzhou_fixture_rejects_a_real_planner_and_only_introduces_one_public_drop() {
     // Arrange: generated source obstacles are never patched by this fixture.
     let mut world = fixture();
-    let before = serde_json::to_value(&world.online).unwrap();
+    let before = serde_json::to_value(&*world.online).unwrap();
     let before_time = world.simulation_clock.unix_time_ms();
     let mut events = world.maps["杭州城"].observe();
 
@@ -32,7 +32,7 @@ fn source_hangzhou_fixture_rejects_a_real_planner_and_only_introduces_one_public
         .unwrap();
 
     // Assert: no movement, inventory/stat/time changes or fabricated rejection.
-    assert_eq!(serde_json::to_value(&world.online).unwrap(), before);
+    assert_eq!(serde_json::to_value(&*world.online).unwrap(), before);
     assert_eq!(world.simulation_clock.unix_time_ms(), before_time);
     let map = &world.maps["杭州城"];
     assert_eq!(map.floor_items.len(), 1);
@@ -197,6 +197,11 @@ fn source_hangzhou_unreachable_pickup_allows_a_real_nearby_refresh_excursion() {
     assert_eq!(inbound.unwrap().waypoints.last(), Some(&origin));
     let mut visibility = SessionVisibility::new("ArtPickA", "杭州城", origin.0, origin.1, &[]);
     assert!(visibility.needs_refresh("杭州城", excursion.0, excursion.1));
-    visibility.replace_with_items("杭州城", crate::world::ClientView::player_centred(excursion.0, excursion.1), &[], &[]);
+    visibility.replace_with_items(
+        "杭州城",
+        crate::world::ClientView::player_centred(excursion.0, excursion.1),
+        &[],
+        &[],
+    );
     assert!(visibility.needs_refresh("杭州城", origin.0, origin.1));
 }

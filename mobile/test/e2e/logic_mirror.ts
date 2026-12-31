@@ -56,9 +56,9 @@ export class LogicMirror {
   /**
    * Publish logic build `seq`: the tree `scripts/build-logic-bundle.sh` makes
    * from the installed APK's library and scripts, or (`broken`) the same tree
-   * with a library that cannot load.
+   * with a library that cannot load. `minShell`: the oldest APK shell it runs on.
    */
-  publish(seq: number, opts: { broken?: boolean } = {}): void {
+  publish(seq: number, opts: { broken?: boolean; minShell?: number } = {}): void {
     const tree = path.join(this.work, `tree-${seq}`);
     cpSync(this.bundle(), tree, { recursive: true });
     if (opts.broken) {
@@ -66,7 +66,7 @@ export class LogicMirror {
     }
     this.dist('build', '--store', this.store, '--product', 'game', '--platform', this.platform,
       '--version', `0.0.${seq}`, '--build-seq', String(seq), '--input', `=${tree}`,
-      '--min-launcher-build-seq', '1');
+      '--min-launcher-build-seq', String(opts.minShell ?? 1));
     const pending = path.join(this.store, 'pending', `game-${this.platform}-${seq}.xrm`);
     this.dist('sign', '--store', this.store, '--key', path.join(KEYS, 'release.key'), pending);
     this.dist('channel', '--store', this.store, '--channel', 'android',
@@ -84,6 +84,11 @@ export class LogicMirror {
     } catch {
       return '';
     }
+  }
+
+  /** Run a shell line in the app's files directory (debuggable build: `run-as`). */
+  inAppFiles(line: string): void {
+    this.harness.adb('shell', `run-as ${APP_PKG} sh -c ${JSON.stringify(`cd files && ${line}`).replaceAll('$', '\\$')}`);
   }
 
   async stop(): Promise<void> {

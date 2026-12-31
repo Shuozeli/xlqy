@@ -128,7 +128,6 @@ pub(super) async fn scene(points: u16) -> Scene {
                 screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                 dialogue_selection: 0,
                 takeover: Default::default(),
-                checkpoint: Default::default(),
                 locale: Default::default(),
             },
         },
@@ -187,7 +186,10 @@ async fn talking_to_the_ambassador_opens_the_generated_menu() {
     let ids: Vec<_> = choices.iter().map(|choice| choice.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["daily", "afk", "weekly", "welfare", "goals", "tower", "calendar", "leave"]
+        [
+            "daily", "afk", "weekly", "welfare", "goals", "tower", "gift_code", "calendar",
+            "leave",
+        ]
     );
 }
 
@@ -305,7 +307,7 @@ fn afk_statuses(frames: &[Frame]) -> Vec<&xlqy3_shared::afk::AfkStatus> {
 }
 
 #[tokio::test]
-async fn the_ambassador_shows_the_daily_tasks_and_turns_offline_afk_on() {
+async fn the_ambassador_shows_the_daily_tasks_and_offers_no_offline_afk() {
     // Arrange
     let mut scene = scene(0).await;
     {
@@ -332,10 +334,11 @@ async fn the_ambassador_shows_the_daily_tasks_and_turns_offline_afk_on() {
     .await;
 
     // Assert
-    assert_eq!(page_choices, ["offline_on", "back"]);
+    // 3.0 removed 离线挂机, also for a client that still asks for it.
+    assert_eq!(page_choices, ["back"]);
     assert_eq!(scene.player.afk.daily.tasks.len(), 5, "drawn when the page opens");
-    assert!(scene.player.afk.offline.enabled);
-    assert!(afk_statuses(&offline)[0].offline_enabled);
+    assert!(!scene.player.afk.offline.enabled);
+    assert!(afk_statuses(&offline).iter().all(|status| !status.offline_enabled));
 }
 
 #[tokio::test]
@@ -506,6 +509,8 @@ async fn the_daily_page_offers_the_five_options_in_status_order() {
     // Assert
     let mut expected: Vec<String> =
         (1..=5).map(|number| format!("activity:commission/{number}")).collect();
+    expected.push("daily:goal/daily/east_materials".into());
+    expected.push("daily:goal/weekly/east_harvest".into());
     expected.push("back".into());
     assert_eq!(choices, expected);
     let goals: Vec<_> =
@@ -571,4 +576,6 @@ async fn abandoning_an_activity_task_from_the_task_log_removes_it() {
     let snapshots = task_snapshots(&abandoned);
     assert!(snapshots[0].0.iter().all(|record| record.id != choices[0]));
     assert!(!scene.player.afk.daily.tasks[0].chosen);
+    let daily = afk_statuses(&abandoned)[0].daily.as_ref().expect("the tasks of today");
+    assert!(!daily.tasks[0].chosen, "the open page shows it as an option again");
 }

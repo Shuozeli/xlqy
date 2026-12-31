@@ -18,7 +18,9 @@ use xlqy3_shared::models::{PlayerState, ShopCurrency, ShopItemView, ShopKind};
 use xlqy3_shared::wu_xing::WuXing;
 
 use crate::inventory;
-use crate::items::{ItemCatalogue, SOURCE_EQUIPMENT_KIND_MAX, SOURCE_STACK_LIMIT};
+use crate::items::ItemCatalogue;
+#[cfg(test)]
+use crate::items::SOURCE_EQUIPMENT_KIND_MAX;
 
 mod changes;
 #[cfg(test)]
@@ -157,6 +159,7 @@ pub struct ShopDefinition {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)] // source-schema mirror fields kept for serde validation & diff audits
 pub struct CashItemDefinition {
     pub item_id: String,
     pub item_name: String,
@@ -167,7 +170,7 @@ pub struct CashItemDefinition {
     pub quality: i32,
     pub appearance_flags: u32,
     pub wu_xing: u8,
-    /// The source 认主 flag; `cash_goods_are_bound` overrides it.
+    /// The source 认主 flag.
     pub bound: bool,
     pub expiry_days: i32,
     #[allow(dead_code)] // source-schema mirror, kept for export/diff audits
@@ -200,8 +203,6 @@ pub struct ShopCatalogue {
     shops: Vec<ShopDefinition>,
     by_id: HashMap<String, usize>,
     cash_items: HashMap<String, CashItemDefinition>,
-    /// `cash_goods_are_bound` of `shop_changes.json`.
-    cash_goods_are_bound: bool,
 }
 
 /// The 藏珍阁 pages the remake took away; the category menu drops their rows.
@@ -272,7 +273,6 @@ impl ShopCatalogue {
             shops: source.shops,
             by_id,
             cash_items,
-            cash_goods_are_bound: changes.cash_goods_are_bound(),
         })
     }
 
@@ -289,6 +289,15 @@ impl ShopCatalogue {
         self.cash_items.get(name)
     }
 
+    #[cfg(test)]
+    pub(crate) fn shop_of(&self, map: &str, npc: &str, item: &str) -> Option<String> {
+        let sells = |shop: &&ShopDefinition| {
+            (shop.bindings.iter()).any(|at| at.map == map && at.npc_name == npc)
+                && shop.entries.iter().any(|entry| entry.item_name == item)
+        };
+        self.shops.iter().find(sells).map(|shop| shop.id.clone())
+    }
+
     pub fn authorize(
         &self,
         shop_id: &str,
@@ -296,8 +305,13 @@ impl ShopCatalogue {
         npc_name: Option<&str>,
     ) -> ShopResult<&ShopDefinition> {
         let shop = self.shop(shop_id).ok_or(ShopError("unknown-shop"))?;
-        if shop.kind == ShopKind::Cash && shop.global_access && npc_name.is_none() {
-            return Ok(shop);
+        if shop.kind == ShopKind::Cash {
+            if !crate::v3_rules::is_cash_shop_enabled() {
+                return Err(ShopError("cash-shop-disabled-in-v3"));
+            }
+            if shop.global_access && npc_name.is_none() {
+                return Ok(shop);
+            }
         }
         let npc_name = npc_name.ok_or(ShopError("shop-npc-required"))?;
         if shop
@@ -326,39 +340,91 @@ impl ShopCatalogue {
         items: &ItemCatalogue,
         today: i32,
     ) -> Vec<ShopItemView> {
-        shop.entries
-            .iter()
-            .map(|entry| {
-                let mut view = ShopItemView {
-                    item_id: entry.item_id.clone(),
-                    item_name: entry.item_name.clone(),
-                    unit_price: u64::try_from(entry.unit_price).unwrap_or(0),
-                    currency: entry.currency,
-                    stock: entry.stock,
-                    available: entry.available,
-                    hud_x: entry.hud_x,
-                    hud_y: entry.hud_y,
-                    configured_quantity: entry.configured_quantity,
-                    ..Default::default()
-                };
-                if shop.kind == ShopKind::Cash {
-                    let shelf = self.cash_items.get(&entry.item_name).and_then(|cash| {
-                        let mut item = items.new_slot(&entry.item_name, 1).ok()?;
-                        apply_cash_attributes(&mut item, cash, self.cash_goods_are_bound, today);
-                        Some(item)
-                    });
-                    if let Some(item) = shelf {
-                        view.item_class = item.item_class;
-                        view.quality = item.quality;
-                        view.wu_xing = item.wu_xing;
-                        view.bound = item.bound;
-                        view.appearance_flags = item.appearance_flags;
-                        view.expires_at_day = item.expires_at_day;
-                    }
+        let _ = (items, today);
+        let v3_cfg = crate::v3_config::current();
+        let utility = &v3_cfg.economy.utility_shop;
+        // XLQY 3.0 Classic 藏珍阁 (old UI, settled strictly in pure 「钱」, zero 元宝):
+        // carries ONLY config-driven Class-A exclusive items (social/cosmetics/reset/catalysts)
+        // plus high-markup Class-B emergency convenience items. Category-C core assets
+        // and delisted items never appear.
+        if shop.kind == ShopKind::Cash {
+            let mut views = Vec::with_capacity(utility.items.len());
+            let mut slot_idx = 0usize;
+            for uitem in &utility.items {
+                if utility.delisted_items.iter().any(|d| d == &uitem.name) {
+                    continue;
                 }
-                view
+                let col = (slot_idx % 8) as i32;
+                let row = (slot_idx / 8) as i32;
+                slot_idx += 1;
+                let item_id = items
+                    .definition(&uitem.name)
+                    .map(|d| d.id.clone())
+                    .unwrap_or_else(|| format!("v3/treasury/{}", uitem.name));
+                views.push(ShopItemView {
+                    item_id,
+                    item_name: uitem.name.clone(),
+                    unit_price: uitem.price,
+                    currency: ShopCurrency::Gold,
+                    stock: -1,
+                    available: true,
+                    hud_x: 7 + col * 37,
+                    hud_y: 40 + row * 37,
+                    configured_quantity: 1,
+                    ..Default::default()
+                });
+            }
+            return views;
+        }
+        let mut views: Vec<ShopItemView> = shop
+            .entries
+            .iter()
+            .filter(|entry| !utility.delisted_items.iter().any(|d| d == &entry.item_name))
+            .map(|entry| ShopItemView {
+                item_id: entry.item_id.clone(),
+                item_name: entry.item_name.clone(),
+                unit_price: u64::try_from(entry.unit_price).unwrap_or(0),
+                currency: entry.currency,
+                stock: entry.stock,
+                available: entry.available,
+                hud_x: entry.hud_x,
+                hud_y: entry.hud_y,
+                configured_quantity: entry.configured_quantity,
+                ..Default::default()
             })
-            .collect()
+            .collect();
+        // Keep main-city grocery NPCs carrying basic supplies & utility items too for backwards compatibility.
+        if shop.kind == ShopKind::Normal && shop.name == "杂货" {
+            let mut slot_idx = views.len();
+            for uitem in &utility.items {
+                // The 药铺, the 客栈 and the 酒贩 sell the medicine in town.
+                if uitem.category == "medicine"
+                    || views.iter().any(|v| v.item_name == uitem.name)
+                {
+                    continue;
+                }
+                let col = (slot_idx % 6) as i32;
+                let row = (slot_idx / 6) as i32;
+                let item_id = items
+                    .definition(&uitem.name)
+                    .map(|d| d.id.clone())
+                    .unwrap_or_else(|| format!("v3/utility/{}", uitem.name));
+                views.push(ShopItemView {
+                    item_id,
+                    item_name: uitem.name.clone(),
+                    unit_price: uitem.price,
+                    currency: ShopCurrency::Gold,
+                    stock: -1,
+                    available: true,
+                    hud_x: 7 + col * 37,
+                    hud_y: 40 + row * 37,
+                    configured_quantity: 1,
+                    ..Default::default()
+                });
+                slot_idx += 1;
+            }
+        }
+        views
     }
 
     pub fn buy<R: Rng>(
@@ -372,16 +438,62 @@ impl ShopCatalogue {
         rng: &mut R,
     ) -> ShopResult<ShopTransaction> {
         match shop.kind {
-            ShopKind::Normal => normal_buy(
-                player,
-                shop,
-                item_name,
-                quantity,
-                items,
-                &self.cash_items,
-                rng,
-            ),
-            ShopKind::Cash => cash_buy(player, shop, item_name, quantity, items, self, today),
+            ShopKind::Normal => {
+                let v3_cfg = crate::v3_config::current();
+                if v3_cfg
+                    .economy
+                    .utility_shop
+                    .delisted_items
+                    .iter()
+                    .any(|d| d == item_name)
+                {
+                    return Err(ShopError("item-delisted-in-v3"));
+                }
+                if shop.name == "杂货" {
+                    if let Some(uitem) = v3_cfg
+                        .economy
+                        .utility_shop
+                        .items
+                        .iter()
+                        .find(|it| it.name == item_name)
+                    {
+                        return v3_utility_buy(player, shop, uitem, quantity, items, rng);
+                    }
+                }
+                normal_buy(
+                    player,
+                    shop,
+                    item_name,
+                    quantity,
+                    items,
+                    &self.cash_items,
+                    rng,
+                )
+            }
+            ShopKind::Cash => {
+                let _ = today;
+                let v3_cfg = crate::v3_config::current();
+                if !v3_cfg.economy.currency.enable_cash_shop {
+                    return Err(ShopError("cash-shop-disabled-in-v3"));
+                }
+                if v3_cfg
+                    .economy
+                    .utility_shop
+                    .delisted_items
+                    .iter()
+                    .any(|d| d == item_name)
+                {
+                    return Err(ShopError("item-delisted-in-v3"));
+                }
+                let uitem = v3_cfg
+                    .economy
+                    .utility_shop
+                    .items
+                    .iter()
+                    .find(|it| it.name == item_name)
+                    .ok_or(ShopError("item-not-in-shop"))?;
+                v3_utility_buy(player, shop, uitem, quantity, items, rng)
+            }
             ShopKind::Unspecified => Err(ShopError("invalid-shop-kind")),
         }
     }
@@ -548,7 +660,6 @@ fn normal_buy<R: Rng>(
     // `m_WuXing` is likewise never assigned, so a shop purchase has no
     // element (source 0 = 无), unlike `AddSpcItem`'s `GmRandom(0, 5)`.
     item.wu_xing = WuXing::None;
-    item.identified = true;
     item.bound = false;
     item.cash_shop = false;
     item.expires_at_day = 0;
@@ -572,65 +683,54 @@ fn normal_buy<R: Rng>(
     })
 }
 
-fn cash_buy(
+fn v3_utility_buy<R: Rng>(
     player: &mut PlayerState,
     shop: &ShopDefinition,
-    item_name: &str,
+    uitem: &xlqy3_shared::v3::config::UtilityShopItem,
     quantity: u16,
     items: &ItemCatalogue,
-    shops: &ShopCatalogue,
-    today: i32,
+    rng: &mut R,
 ) -> ShopResult<ShopTransaction> {
-    // The source capped one purchase at its 100-item stack; the product
-    // stack is 10,000, so a cash purchase may buy up to one full stack.
-    // Anything larger is refused whole and charges nothing.
-    if !(1..=SOURCE_STACK_LIMIT).contains(&quantity) {
+    if quantity == 0 {
         return Err(ShopError("invalid-quantity"));
     }
-    let entry = available_entry(shop, item_name)?;
-    let cash = shops
-        .cash_items
-        .get(item_name)
-        .ok_or(ShopError("cash-item-not-for-sale"))?;
-    let total = checked_total(entry.unit_price, quantity, 1)?;
-    if player.item_gold < total {
-        return Err(ShopError("insufficient-item-gold"));
+    if player.effects.item_use_cooldown > 0 {
+        return Err(ShopError("shop-cooldown"));
     }
-
+    player.effects.item_use_cooldown = SOURCE_NORMAL_SHOP_COOLDOWN;
+    let total = uitem
+        .price
+        .checked_mul(u64::from(quantity))
+        .ok_or(ShopError("price-overflow"))?;
+    if player.gold < total {
+        return Err(ShopError("insufficient-gold"));
+    }
     let mut item = items
-        .new_slot(item_name, quantity)
-        .map_err(|_| ShopError("invalid-quantity"))?;
-    apply_cash_attributes(&mut item, cash, shops.cash_goods_are_bound, today);
-
-    let definition = items
-        .definition(item_name)
-        .ok_or(ShopError("unknown-source-item"))?;
-    let score = item
-        .item_class
-        .saturating_mul(5)
-        .saturating_add(item.quality);
-    let mut wear_max = definition.stats.durability_max;
-    if score != 0 {
-        wear_max = wear_max.saturating_add(score.saturating_mul(wear_max) / 10);
+        .new_source_slot_with_rng(&uitem.name, quantity, rng)
+        .unwrap_or_else(|_| xlqy3_shared::models::ItemSlot {
+            name: uitem.name.clone(),
+            quantity,
+            ..Default::default()
+        });
+    item.bound = false;
+    item.cash_shop = false;
+    if let Some(secs) = uitem.duration_seconds {
+        let now_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as u64)
+            .unwrap_or(0);
+        item.expires_at_ms = now_ms.saturating_add(secs.saturating_mul(1_000));
     }
-    if item.bound {
-        wear_max = wear_max.saturating_add(wear_max / 10);
-    }
-    item.wear_max = wear_max;
-    item.wear = wear_max;
-
-    // RecvBuyItem/RecvBuyShopItem append to `m_PickItem` + SendSpcGetItem:
-    // the client merges/places it in the bag, else holds it on the cursor.
     let mut next = player.inventory.clone();
     inventory::receive_source_item(&mut next, items, item).map_err(|error| ShopError(error.0))?;
     player.inventory = next;
-    player.item_gold -= total;
+    player.gold -= total;
     Ok(ShopTransaction {
         shop_id: shop.id.clone(),
-        item_name: item_name.to_string(),
+        item_name: uitem.name.clone(),
         quantity,
-        currency: ShopCurrency::ItemGold,
-        unit_price: entry.unit_price as u64,
+        currency: ShopCurrency::Gold,
+        unit_price: uitem.price,
         total_price: total,
         gold: player.gold,
         store_gold: player.store_gold,
@@ -638,43 +738,7 @@ fn cash_buy(
     })
 }
 
-/// `RecvBuyShopItem` (S/GameMain.cpp:18676-18693): the `ShopItem.txt`
-/// 类别/品质/五行/认主/属性/有效期 written into a delivered cash item.
-fn apply_cash_attributes(
-    item: &mut xlqy3_shared::models::ItemSlot,
-    cash: &CashItemDefinition,
-    bind_every_good: bool,
-    today: i32,
-) {
-    if item.kind < 11 {
-        item.item_class = cash.item_class;
-        item.quality = cash.quality;
-    } else {
-        item.item_class = 0;
-        item.quality = 0;
-    }
-    // Owner rule (2026-12-13), not the source: whatever 藏珍阁 sells is 认主,
-    // so 元宝 goods cannot be traded on. The shelf row shows it too.
-    // `cash_goods_are_bound` in `shop_changes.json` states the rule.
-    item.bound = bind_every_good || cash.bound;
-    item.appearance_flags = if item.kind <= SOURCE_EQUIPMENT_KIND_MAX {
-        cash.appearance_flags
-    } else {
-        0
-    };
-    item.wu_xing = if item.kind <= SOURCE_EQUIPMENT_KIND_MAX {
-        WuXing::from_u8(cash.wu_xing.saturating_add(1))
-    } else {
-        WuXing::None
-    };
-    item.identified = true;
-    item.cash_shop = true;
-    item.expires_at_day = if item.kind == 8 || cash.expiry_days == 0 {
-        0
-    } else {
-        today.saturating_add(cash.expiry_days)
-    };
-}
+// Retired in XLQY 3.0: `cash_buy` / `apply_cash_attributes` removed along with 藏珍阁 & 元宝.
 
 /// `RecvSellItem` price (GameMain.cpp): cost × count / divisor, durability
 /// discount, red-name division, then `<< m_Class`. The source's stacks never
@@ -742,22 +806,17 @@ pub fn sell(
     if !definition.behavior.can_player_sell {
         return Err(ShopError("item-not-sellable"));
     }
-    if !definition.behavior.can_trade {
+    if !crate::quest_ring::may_change_hands(&item, definition) {
         return Err(ShopError("item-cannot-be-traded"));
     }
     if !(0..=4).contains(&item.item_class) || item.wear < 0 || item.wear_max < 0 {
         return Err(ShopError("invalid-source-item"));
     }
 
-    let divisor = if !item.identified && item.kind < 11 {
-        4
-    } else {
-        2
-    };
     let proceeds = source_sell_proceeds(
         definition.economy.base_price,
         item.quantity,
-        divisor,
+        2,
         item.wear,
         item.wear_max,
         player.honor,
@@ -895,8 +954,8 @@ mod tests {
     }
 
     #[test]
-    fn authorization_requires_source_binding_except_global_cash_menu() {
-        let (_, shops) = catalogues();
+    fn authorization_requires_source_binding_and_uses_pure_money_treasury_in_v3() {
+        let (items, shops) = catalogues();
         assert!(shops
             .authorize("normal/杭州城/武器", "杭州城", Some("铁铺掌柜"))
             .is_ok());
@@ -906,12 +965,72 @@ mod tests {
                 .unwrap_err(),
             ShopError("shop-not-bound-to-npc")
         );
-        assert!(shops.authorize("cash/藏珍阁/符纸", "杭州城", None).is_ok());
+        // Classic 藏珍阁 is open in pure-「钱」 mode (zero 元宝) and lists only A/B items!
+        let cash = shops
+            .authorize("cash/藏珍阁/其他", "杭州城", None)
+            .expect("classic 藏珍阁 enabled in pure-钱 mode");
+        let shelf = shops.list(cash, &items, 0);
+        assert!(shelf.iter().all(|row| row.currency == ShopCurrency::Gold));
+        assert!(shelf.iter().any(|row| row.item_name == "滤鼎催化液"));
+        assert!(shelf.iter().any(|row| row.item_name == "珠联璧合"));
+        assert!(shelf.iter().any(|row| row.item_name == "喜结良缘"));
+        assert!(!shelf.iter().any(|row| row.item_name == "强化宝石"));
+        assert!(!shelf.iter().any(|row| row.item_name == "神器碎片"));
+        assert!(!shelf.iter().any(|row| row.item_name == "补天修器包"));
         assert_eq!(
             shops
                 .authorize("cash/藏珍阁/特价", "杭州城", None)
                 .unwrap_err(),
             ShopError("shop-npc-required")
+        );
+    }
+
+    #[test]
+    fn v3_hangzhou_grocery_sells_expensive_death_immunity_pill_and_delists_legacy_items() {
+        let (items, shops) = catalogues();
+        let shop = shops.shop("normal/杭州城/杂货").unwrap();
+        let shelf = shops.list(shop, &items, 0);
+        assert!(
+            shelf
+                .iter()
+                .any(|v| v.item_name == "免死丹" && v.unit_price == 5_000_000),
+            "Hangzhou grocery must list 免死丹 for 500万钱"
+        );
+        for delisted in ["免死金牌", "强化宝石", "洗练石", "托管丹", "摆摊执照"] {
+            assert!(
+                !shelf.iter().any(|v| v.item_name == delisted),
+                "delisted item {delisted} must not appear on shelf"
+            );
+        }
+        let mut player = PlayerState {
+            gold: 6_000_000,
+            ..PlayerState::default()
+        };
+        let mut rng = StdRng::seed_from_u64(9);
+        let tx = shops
+            .buy(&mut player, shop, "免死丹", 1, &items, 0, &mut rng)
+            .expect("buy 免死丹");
+        assert_eq!(tx.total_price, 5_000_000);
+        assert_eq!(player.gold, 1_000_000);
+        let pill = player
+            .inventory
+            .bag
+            .iter()
+            .flatten()
+            .find(|s| s.name == "免死丹")
+            .expect("免死丹 placed in bag");
+        assert_eq!(pill.expires_at_ms, 0, "免死丹 timer starts only when consumed");
+        assert_eq!(
+            shops
+                .buy(&mut player, shop, "免死金牌", 1, &items, 0, &mut rng)
+                .unwrap_err(),
+            ShopError("item-delisted-in-v3")
+        );
+        assert_eq!(
+            shops
+                .buy(&mut player, shop, "洗练石", 1, &items, 0, &mut rng)
+                .unwrap_err(),
+            ShopError("item-delisted-in-v3")
         );
     }
 
@@ -934,7 +1053,7 @@ mod tests {
         assert_eq!(player.gold, 100_000 - expected);
         let item = player.inventory.bag[0].as_ref().unwrap();
         assert_eq!((item.name.as_str(), item.quantity), ("跌打散", 3));
-        assert!(item.identified && !item.bound && !item.cash_shop);
+        assert!(!item.bound && !item.cash_shop);
         assert_eq!(player.effects.item_use_cooldown, 1);
     }
 
@@ -1014,6 +1133,7 @@ mod tests {
         let mut rng = StdRng::seed_from_u64(6);
         let shop = shops.shop("normal/杭州城/药铺").unwrap();
         let mut cash_player = PlayerState {
+            gold: 10_000,
             item_gold: 10_000,
             ..PlayerState::default()
         };
@@ -1024,7 +1144,7 @@ mod tests {
         let normal_outcome = shops
             .buy(&mut normal, shop, "跌打散", 1, &items, 20_000, &mut rng)
             .unwrap();
-        let cash_outcome = shops
+        let cash_err = shops
             .buy(
                 &mut cash_player,
                 cash,
@@ -1034,16 +1154,20 @@ mod tests {
                 20_000,
                 &mut rng,
             )
-            .unwrap();
+            .expect_err("delisted legacy talisman must not be sold in classic 藏珍阁");
 
         // Assert
         assert_eq!(normal.inventory.cursor.as_ref().unwrap().name, "跌打散");
         assert_eq!(normal.gold, 100_000 - normal_outcome.total_price);
-        assert_eq!(
-            cash_player.inventory.cursor.as_ref().unwrap().name,
-            "五行升华符"
-        );
-        assert_eq!(cash_player.item_gold, 10_000 - cash_outcome.total_price);
+        assert_eq!(cash_err, ShopError("item-not-in-shop"));
+        assert_eq!(cash_player.item_gold, 10_000);
+        // Buying a listed catalyst when bag is full uses pure money (`gold`) and places on cursor.
+        let catalyst_outcome = shops
+            .buy(&mut cash_player, cash, "滤鼎催化液", 1, &items, 20_000, &mut rng)
+            .unwrap();
+        assert_eq!(cash_player.inventory.cursor.as_ref().unwrap().name, "滤鼎催化液");
+        assert_eq!(cash_player.gold, 10_000 - catalyst_outcome.total_price);
+        assert_eq!(cash_player.item_gold, 10_000);
     }
 
     #[test]
@@ -1055,11 +1179,9 @@ mod tests {
         let huge = source_sell_proceeds(i32::MAX, quantity, 2, 0, 0, 0, 4);
         let ordinary = source_sell_proceeds(350, quantity, 2, 0, 0, 3, 1);
 
-        // Assert
-        assert_eq!(
-            huge, SOURCE_MAX_GOLD as i64,
-            "AddSpcGold credits at most MAX_GOLD"
-        );
+        // Assert: XLQY 3.0 uses u64 up to 10^18 so huge stack proceeds do not clip at 2.1B.
+        assert!(huge > 2_100_000_000);
+        assert!(huge <= SOURCE_MAX_GOLD as i64);
         assert_eq!(ordinary, 350 * 10_000 / 2 / 2 << 1);
     }
 
@@ -1072,16 +1194,11 @@ mod tests {
             ..PlayerState::default()
         };
         let mut rng = StdRng::seed_from_u64(7);
-        let outcome = shops
+        let err = shops
             .buy(&mut player, shop, "灵风", 1, &items, 20_000, &mut rng)
-            .unwrap();
-        let item = player.inventory.bag[0].as_ref().unwrap();
-        assert_eq!((item.item_class, item.quality), (3, 4));
-        assert_eq!(item.appearance_flags, 3_146_241);
-        assert!(item.cash_shop && item.identified && item.bound);
-        assert_eq!(item.expires_at_day, 0, "selected server '$' is permanent");
-        assert_eq!(outcome.currency, ShopCurrency::ItemGold);
-        assert_eq!(player.item_gold, 100_000 - outcome.total_price);
+            .expect_err("cash shop mounts are retired in XLQY 3.0");
+        assert_eq!(err, ShopError("item-not-in-shop"));
+        assert_eq!(player.item_gold, 100_000);
     }
 
     #[test]
@@ -1089,7 +1206,6 @@ mod tests {
         let (items, _) = catalogues();
         let mut item = items.new_slot("金鳞刀", 1).unwrap();
         let base = items.definition("金鳞刀").unwrap().economy.base_price;
-        item.identified = false;
         item.wear /= 2;
         item.item_class = 2;
         let mut player = PlayerState {
@@ -1099,7 +1215,7 @@ mod tests {
         };
         player.inventory.bag[4] = Some(item.clone());
         let outcome = sell(&mut player, 4, 1, &items).unwrap();
-        let expected = (((base / 4) * item.wear / item.wear_max) / 2) << 2;
+        let expected = (((base / 2) * item.wear / item.wear_max) / 2) << 2;
         assert_eq!(outcome.total_price, expected as u64);
         assert_eq!(player.gold, 100 + expected as u64);
         assert!(player.inventory.bag[4].is_none());
@@ -1189,5 +1305,60 @@ mod tests {
             ShopError("invalid-amount")
         );
         assert_eq!(player.gold, 375);
+    }
+
+    #[test]
+    fn every_v3_treasury_and_economy_cycle_item_exists_in_item_catalogue() {
+        let (items, _) = catalogues();
+        let cfg = crate::v3_config::current();
+        let mut missing = Vec::new();
+        for item in &cfg.economy.utility_shop.items {
+            if items.definition(&item.name).is_none() {
+                missing.push(format!("economy.utility_shop: {}", item.name));
+            }
+        }
+        for r in &cfg.economy_cycle.filter_purify.recipes {
+            for name in [r.input_item.as_str(), r.output_item.as_str()] {
+                if !name.is_empty() && items.definition(name).is_none() {
+                    missing.push(format!("filter_purify({}): {name}", r.id));
+                }
+            }
+            if !r.byproduct_sand.is_empty() && items.definition(&r.byproduct_sand).is_none() {
+                missing.push(format!(
+                    "filter_purify.byproduct({}): {}",
+                    r.id, r.byproduct_sand
+                ));
+            }
+            if let Some(extra) = r.extra_combat_item.as_deref() {
+                if !extra.is_empty() && items.definition(extra).is_none() {
+                    missing.push(format!("filter_purify.extra({}): {extra}", r.id));
+                }
+            }
+        }
+        for r in &cfg.economy_cycle.alchemy_recipes {
+            if items.definition(&r.output_item).is_none() {
+                missing.push(format!("alchemy.output({}): {}", r.id, r.output_item));
+            }
+            for ing in &r.ingredients {
+                if items.definition(&ing.item).is_none() {
+                    missing.push(format!("alchemy.ing({}): {}", r.id, ing.item));
+                }
+            }
+        }
+        for rule in &cfg.economy_cycle.material_repair.by_tier {
+            if items.definition(&rule.kit_item).is_none() {
+                missing.push(format!("repair.kit: {}", rule.kit_item));
+            }
+            for raw in &rule.fallback_materials {
+                if items.definition(&raw.item).is_none() {
+                    missing.push(format!("repair.fallback: {}", raw.item));
+                }
+            }
+        }
+        assert!(
+            missing.is_empty(),
+            "XLQY 3.0 config references ghost items absent from ItemCatalogue:\n{}",
+            missing.join("\n")
+        );
     }
 }

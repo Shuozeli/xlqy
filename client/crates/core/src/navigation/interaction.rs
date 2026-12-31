@@ -35,8 +35,8 @@ pub fn pending_action_in_range(action: &str, current: (f32, f32), target: (f32, 
 /// Source `KmNpc::DoRun` (blade2/src/KmNpc.cpp:255-262): when `FindPath`
 /// fails while the player has an `m_Object`, it calls `DoWithObject` at once,
 /// so `AttackObject` swings from where the actor stands even outside the
-/// strict 64x32 approach box (an occupied one-step route, `EndObst &&
-/// Length == 1`, or a start cell that is already the nearest reachable end).
+/// strict 64x32 approach box (the target stands on blocked terrain, or the
+/// start cell is already the nearest reachable end).
 /// Only a basic attack the server's physical-hit rectangle can still accept
 /// takes that fallback; any other action, or a farther target, gives up.
 pub fn source_unrouted_action_in_reach(
@@ -97,9 +97,9 @@ pub fn source_path_interaction_approach(
     pending_action_in_range(action, approach, target).then_some(approach)
 }
 
-/// Source-cell centres around an occupied NPC that are still inside the
-/// original strict talk rectangle. A path request to the NPC's own blocked
-/// cell can fall back outside talk range (for example 齐夫人 in 杭州城); the
+/// Source-cell centres around an NPC that are still inside the original
+/// strict talk rectangle. When terrain blocks the NPC's own cell, a path
+/// request to it can fall back outside talk range (for example 齐夫人 in 杭州城); the
 /// caller filters these candidates through the live typed obstacle grid and
 /// chooses the closest reachable centre.
 pub fn source_interaction_retry_candidates(
@@ -107,7 +107,7 @@ pub fn source_interaction_retry_candidates(
     target: (f32, f32),
     cell_size: (f32, f32),
 ) -> Vec<(f32, f32)> {
-    // A corpse or resource node can also sit on an occupied or blocked cell;
+    // A corpse or resource node can also sit on a blocked cell;
     // retry the closest reachable centre inside its 100-unit shell.
     if !matches!(action, "talk" | "harvest" | "skin") || cell_size.0 <= 0.0 || cell_size.1 <= 0.0 {
         return Vec::new();

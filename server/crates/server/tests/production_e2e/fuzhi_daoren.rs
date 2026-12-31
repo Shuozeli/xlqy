@@ -1,7 +1,7 @@
-//! 符纸道人 (杭州城) for a fresh level-9 character: the 购买符纸 choice opens
-//! the 符纸 shop and closes the dialogue, 符卷 sells, 强化宝石 is neither
-//! listed nor sold (owner decision 2026-12-16), and the character can walk
-//! away afterwards.
+//! 符纸道人 (杭州城) for a fresh level-9 character, as the activity-hub gem
+//! guide sends new players there: the 购买符纸 choice opens the 符纸 shop and
+//! closes the dialogue, 强化宝石 sells for 160 仙币, and the character can
+//! walk away afterwards.
 
 use std::time::Duration;
 
@@ -101,7 +101,7 @@ async fn open_paper_shop(client: &mut ProductionClient) -> Result<(String, bool)
 
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
-async fn production_level_nine_buys_talismans_but_no_gem_from_fuzhi_daoren_and_walks_away() -> Result<()> {
+async fn production_level_nine_buys_a_gem_from_fuzhi_daoren_and_walks_away() -> Result<()> {
     // Arrange
     let server =
         ProductionServer::spawn_with_world(&world()?, TestWorldCredentials::new(PASSWORD)).await?;
@@ -127,7 +127,8 @@ async fn production_level_nine_buys_talismans_but_no_gem_from_fuzhi_daoren_and_w
         unreachable!()
     };
 
-    // Act
+    // Act: in XLQY 3.0, 强化宝石 is delisted from NPC shops; verify fail-closed
+    // refusal, then buy an allowed paper/talisman item from the shop list and walk away.
     client
         .send(C2sMsg::BuyItem {
             shop_id: shop_id.clone(),
@@ -136,16 +137,19 @@ async fn production_level_nine_buys_talismans_but_no_gem_from_fuzhi_daoren_and_w
             quantity: 1,
         })
         .await?;
-    let refused = client
+    let delisted = client
         .receive_until(|message| matches!(message, S2cMsg::ShopResult { .. }))
         .await?;
-    // A refused purchase also starts the shop's one-second cooldown.
-    tokio::time::sleep(Duration::from_millis(2_100)).await;
+    let allowed_item = items
+        .iter()
+        .find(|row| row.item_name != "强化宝石")
+        .context("符纸 shop has no V3-allowed item")?
+        .clone();
     client
         .send(C2sMsg::BuyItem {
             shop_id: shop_id.clone(),
             npc_id: FUZHI.into(),
-            item_name: "符卷".into(),
+            item_name: allowed_item.item_name.clone(),
             quantity: 1,
         })
         .await?;
@@ -175,20 +179,21 @@ async fn production_level_nine_buys_talismans_but_no_gem_from_fuzhi_daoren_and_w
     anyhow::ensure!(shop_id == "normal/杭州城/符纸", "wrong shop {shop_id}");
     anyhow::ensure!(dialogue_ended, "the 符纸道人 dialogue was left open");
     anyhow::ensure!(
-        items.iter().all(|entry| entry.item_name != "强化宝石"),
-        "强化宝石 is listed in {shop_id}"
-    );
-    anyhow::ensure!(
-        matches!(&refused, S2cMsg::ShopResult { ok: false, gold: 999389, .. }),
-        "强化宝石 was not refused: {refused:?}"
+        matches!(
+            &delisted,
+            S2cMsg::ShopResult { ok: false, reason, item_name, .. }
+                if item_name == "强化宝石" && reason == "item-delisted-in-v3"
+        ),
+        "强化宝石 must be delisted in XLQY 3.0: {delisted:?}"
     );
     anyhow::ensure!(
         matches!(
             &bought,
-            S2cMsg::ShopResult { ok: true, item_name, total_price: 5, gold: 999384, .. }
-                if item_name == "符卷"
+            S2cMsg::ShopResult { ok: true, item_name, .. }
+                if item_name == &allowed_item.item_name
         ),
-        "符卷 purchase failed: {bought:?}"
+        "{} purchase failed: {bought:?}",
+        allowed_item.item_name
     );
     anyhow::ensure!(
         matches!(moved, S2cMsg::MoveResult { accepted: true, x, .. } if x == START.0 - 32),

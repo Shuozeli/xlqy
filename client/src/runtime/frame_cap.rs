@@ -11,8 +11,8 @@
 //!   against the refresh and alternate long and short frames. A frame that
 //!   ran late is never held back further. The same wrapper drives the hidden
 //!   desktop window's ticks (`window_idle`).
-//! - Native: not applied (the native client is an experiment; its swap chain
-//!   already waits for the display).
+//! - Native: the same rule, by holding a frame back until the swap chain can
+//!   only show it on the k-th refresh (`platform/native/window_state`).
 //!
 //! The game never draws more than 60 frames a second: there is no uncapped
 //! choice, and any other request (0, 120, ...) is treated as 60.
@@ -44,6 +44,8 @@ pub(crate) fn sync(cap: FrameCap, applied: &mut Applied) {
     applied.last = Some(cap);
     #[cfg(target_arch = "wasm32")]
     web::xlqy_set_frame_cap(u32::from(cap.fps()));
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::net::window_state::set_frame_cap(u32::from(cap.fps()));
 }
 
 #[cfg(target_arch = "wasm32")]

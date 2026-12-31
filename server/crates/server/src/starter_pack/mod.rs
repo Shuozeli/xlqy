@@ -12,14 +12,9 @@
 //!   replaced by the pack contents); it then grants every profession and 生活
 //!   skill ([`skills`]) and fills the default quick bar;
 //! * opening the pack runs [`open::open`] instead of the source script and
-//!   grants [`contents`]: the tier-50 仙器 set (极品, the source class-three
-//!   random attribute roll, 强化 0, no scroll effects), the maxed 神器 sect
-//!   mount ([`mount`]: level 60, 10 阶, all 附加属性, 3 gold 洗练 lines),
-//!   雪刃虎 (level 80, 11 stars, 220 faith), one each of 一次…四次飞升丹, the
-//!   teleport scrolls (七星符 ×10,000) and 3 经验丹, all bound (decision 21,
-//!   2026-11-19; tier 50 for every slot and 七星符 ×10,000 are user
-//!   decisions of 2026-11-19; the mount and 3 经验丹 of 2026-11-22; 11 pet
-//!   stars of 2026-12-12, it was 7);
+//!   grants what `starter_pack` in `data/v3/economy.json` says: a plain
+//!   level 50 set and the base level 60 mount of the class (two switches), a
+//!   pet, the first 飞升丹, 经验丹 and the permanent scrolls, all bound;
 //! * existing characters get the same mount once through
 //!   [`backfill`] (`xlqy3-server --backfill-starter-mount`), and every owned
 //!   雪刃虎 is raised to 11 stars once on save load

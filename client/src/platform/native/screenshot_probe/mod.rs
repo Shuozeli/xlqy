@@ -137,14 +137,8 @@ fn request_login_screenshot(
         return;
     }
     let login = session.0.screen == xlqy_app::SessionScreen::Login;
-    let image_loaded = |id| {
-        trace.0.nodes.iter().any(|node| {
-            node.id == id && node.components.image_asset_state.as_deref() == Some("Loaded")
-        })
-    };
-    let background_loaded = image_loaded("session.login.background");
-    let panel_loaded = image_loaded("session.login.panel");
-    probe.ready_frames = if login && background_loaded && panel_loaded {
+    let drawn = super::perf_probe::login_drawn(&trace);
+    probe.ready_frames = if login && drawn {
         probe.ready_frames.saturating_add(1)
     } else {
         0
@@ -166,7 +160,7 @@ fn request_login_screenshot(
     } else if !probe.warned && probe.started_at.elapsed() >= WAIT_WARNING {
         probe.warned = true;
         eprintln!(
-            "native login screenshot still waiting: login={login}, background_loaded={background_loaded}, panel_loaded={panel_loaded}"
+            "native login screenshot still waiting: login={login}, drawn={drawn}"
         );
     }
 }

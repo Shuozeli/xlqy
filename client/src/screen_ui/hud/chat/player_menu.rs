@@ -6,32 +6,35 @@ use crate::ui::{ChatPlayerAction, UiEvent, UiModel};
 use super::super::HudFrame;
 
 pub(super) fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &UiModel) {
-    let Some(_name) = model.chat_player_menu.as_deref() else {
+    if model.chat_player_menu.is_none() {
         return;
-    };
+    }
+    let height = 15.0 * ChatPlayerAction::ALL.len() as f32;
     let panel_source = (
         f32::from(model.chat_player_menu_anchor[0]),
-        f32::from(model.chat_player_menu_anchor[1]),
+        // A name low in the window must not push the menu off the screen.
+        f32::from(model.chat_player_menu_anchor[1]).min(598.0 - height),
         40.0,
-        15.0 * ChatPlayerAction::ALL.len() as f32,
+        height,
     );
-    let panel = frame.rect(
-        panel_source.0,
-        panel_source.1,
-        panel_source.2,
-        panel_source.3,
-    );
-    ui.painter().rect_filled(
-        panel,
-        0.0,
-        egui::Color32::from_rgba_unmultiplied(0, 0, 0, 220),
-    );
-    ui.painter().rect_stroke(
-        panel,
-        0.0,
-        egui::Stroke::new(1.0, egui::Color32::BLACK),
-        egui::StrokeKind::Inside,
-    );
+    let panel = frame.rect(panel_source.0, panel_source.1, panel_source.2, panel_source.3);
+    // Above the windows: a name in the chat popup opens it too.
+    egui::Area::new("xlqy.hud.chat-player-menu".into())
+        .order(egui::Order::Tooltip)
+        .interactable(false)
+        .fixed_pos(panel.min)
+        .default_size(panel.size())
+        .show(&ui.ctx().clone(), |ui| {
+            ui.set_min_size(panel.size());
+            draw_items(ui, frame, panel, panel_source);
+        });
+}
+
+fn draw_items(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, panel: egui::Rect, panel_source: (f32, f32, f32, f32)) {
+    ui.painter()
+        .rect_filled(panel, 0.0, egui::Color32::from_rgba_unmultiplied(0, 0, 0, 220));
+    ui.painter()
+        .rect_stroke(panel, 0.0, egui::Stroke::new(1.0, egui::Color32::BLACK), egui::StrokeKind::Inside);
     frame.record(
         "hud.chat.player-menu",
         "hud.chat-log",

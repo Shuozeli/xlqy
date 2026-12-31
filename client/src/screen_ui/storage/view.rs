@@ -58,7 +58,11 @@ pub fn draw(
         let physical = frame.rect(rect.0, rect.1, rect.2, rect.3);
         let response = frame.interact(ui, &format!("storage.slot.{}", cell.index), physical);
         if let Some(item) = cell.item.as_ref() {
+            let s = frame.plane.scale;
+            let (tier, flags) = crate::screen_ui::slot_aura::classify_item_view(item);
+            crate::screen_ui::slot_aura::paint_slot_aura_back(ui, physical, 2.5 * s, s, tier, flags);
             inventory::paint_item(ui, frame.plane, physical, item);
+            crate::screen_ui::slot_aura::paint_slot_aura_front(ui, physical, 2.5 * s, s, tier, flags);
         }
         let hovered = inventory::item_hovered(ui, &response, physical);
         hint.observe(hovered, rect, || {

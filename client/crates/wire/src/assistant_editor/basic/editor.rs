@@ -10,7 +10,6 @@ impl AssistantConfigEditor {
         match edit {
             Edit::AutoTeam(value) => self.draft.auto_team = value,
             Edit::AutoRepair(value) => self.draft.auto_repair = value,
-            Edit::AutoIdentify(value) => self.draft.auto_identify = value,
             Edit::AutoOpenPackage(value) => self.draft.auto_open_package = value,
             Edit::AutoCapture(value) => self.draft.auto_capture = value,
         }

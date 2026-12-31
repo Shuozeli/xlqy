@@ -30,7 +30,6 @@ fn ctx() -> DecomposeContext<'static> {
 fn blade(class: i32) -> ItemSlot {
     let mut item = fixtures().items.new_source_slot("金鳞刀", 1).unwrap();
     item.item_class = class;
-    item.identified = true;
     item.bound = false;
     item
 }

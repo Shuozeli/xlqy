@@ -102,8 +102,8 @@ export class SocialActions {
   friendRemove(name: string): void {
     this.run(() => this.facade.friend_remove(name));
   }
-  friendDecision(accept: boolean): void {
-    this.run(() => this.facade.friend_decision(accept));
+  friendDecision(requester: string, accept: boolean): void {
+    this.run(() => this.facade.friend_decision(requester, accept));
   }
   teamCreate(): void {
     this.run(() => this.facade.team_create());
@@ -111,11 +111,11 @@ export class SocialActions {
   teamInvite(name: string): void {
     this.run(() => this.facade.team_invite(name));
   }
-  teamDecision(accept: boolean): void {
-    this.run(() => this.facade.team_decision(accept));
+  teamDecision(leader: string, accept: boolean): void {
+    this.run(() => this.facade.team_decision(leader, accept));
   }
-  teamApplicationDecision(accept: boolean): void {
-    this.run(() => this.facade.team_application_decision(accept));
+  teamApplicationDecision(applicant: string, accept: boolean): void {
+    this.run(() => this.facade.team_application_decision(applicant, accept));
   }
   teamLeave(): void {
     this.run(() => this.facade.team_leave());
@@ -126,11 +126,11 @@ export class SocialActions {
   teamTransfer(member: number): void {
     this.run(() => this.facade.team_transfer(member));
   }
-  guildInvitationDecision(accept: boolean): void {
-    this.run(() => this.facade.guild_invitation_decision(accept));
+  guildInvitationDecision(guild: string, accept: boolean): void {
+    this.run(() => this.facade.guild_invitation_decision(guild, accept));
   }
-  guildApplicationDecision(application: number, accept: boolean): void {
-    this.run(() => this.facade.guild_application_decision(application, accept));
+  guildApplicationDecision(applicant: string, accept: boolean): void {
+    this.run(() => this.facade.guild_application_decision(applicant, accept));
   }
   guildInvite(name: string): void {
     this.run(() => this.facade.guild_invite(name));
@@ -162,8 +162,8 @@ export class SocialActions {
   tradeRequest(player: number): void {
     this.run(() => this.facade.trade_request(player));
   }
-  tradeDecision(accept: boolean): void {
-    this.run(() => this.facade.trade_decision(accept));
+  tradeDecision(requester: string, accept: boolean): void {
+    this.run(() => this.facade.trade_decision(requester, accept));
   }
   tradeOfferItem(slot: number): void {
     this.run(() => this.facade.trade_offer_item(slot));

@@ -4,7 +4,6 @@
 pub enum Edit {
     AutoTeam(bool),
     AutoRepair(bool),
-    AutoIdentify(bool),
     AutoOpenPackage(bool),
     /// Remake-only 自动捕捉 (config schema v13).
     AutoCapture(bool),

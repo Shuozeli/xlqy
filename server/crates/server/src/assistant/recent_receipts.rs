@@ -1,9 +1,8 @@
 //! Receipt ids a running assistant already counted.
 //!
 //! A delayed online-state clone can replay a receipt, so the runtime keeps the
-//! ids it has seen and counts each grant once. The window is bounded: an
-//! offline-trust (托管) character keeps its runtime for its whole trust time and
-//! auto-picks-up for hours, so an unbounded set grew for the life of the
+//! ids it has seen and counts each grant once. The window is bounded: a
+//! character auto-picks-up for hours, so an unbounded set grew for the life of the
 //! session. Replays arrive within seconds, far inside the newest
 //! `CAPACITY` receipts.
 
@@ -37,6 +36,7 @@ impl RecentReceipts {
         self.order.clear();
     }
 
+    #[cfg(test)]
     pub(crate) fn len(&self) -> usize {
         self.ids.len()
     }

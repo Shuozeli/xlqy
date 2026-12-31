@@ -7,6 +7,8 @@
 //! as the Tailscale test origin and Electron's `http://xlqy.local`. Every
 //! failure here only disables persistence; it never fails an asset load.
 
+use std::cell::RefCell;
+
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 use web_sys::{IdbDatabase, IdbObjectStore, IdbRequest, IdbTransactionMode};
@@ -14,6 +16,24 @@ use web_sys::{IdbDatabase, IdbObjectStore, IdbRequest, IdbTransactionMode};
 const DATABASE: &str = "xlqy-assets";
 const FILES: &str = "files";
 const META: &str = "meta";
+
+thread_local! {
+    static KEPT: RefCell<Option<IdbDatabase>> = const { RefCell::new(None) };
+}
+
+/// Use `database` for the asset stream from now on.
+pub(super) fn keep(database: IdbDatabase) {
+    KEPT.with(|kept| kept.borrow_mut().replace(database));
+}
+
+pub(super) fn kept() -> Option<IdbDatabase> {
+    KEPT.with(|kept| kept.borrow().clone())
+}
+
+/// Stop using a store that no longer answers.
+pub(super) fn give_up() {
+    KEPT.with(|kept| kept.borrow_mut().take());
+}
 
 async fn settle(request: &IdbRequest) -> Result<JsValue, JsValue> {
     let promise = js_sys::Promise::new(&mut |resolve, reject| {

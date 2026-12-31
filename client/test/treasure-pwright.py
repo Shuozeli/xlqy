@@ -101,11 +101,11 @@ def create_character(b, account):
     b.websocket_preflight()
     b.forget_remembered_login()
     b.click('session.login.clear')
-    for identifier, value in [('account', account), ('password', 'play')]:
+    for identifier, value in [('account', account), ('password', 'playpass')]:
         b.click('session.login.' + identifier)
         for character in value:
             b.pw('press', character)
-    b.click('session.login.register')
+    b.register(account, "playpass")
     b.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterSelect'")
     b.click('session.character-select.create')
     b.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterCreate'")

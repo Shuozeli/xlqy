@@ -61,6 +61,8 @@ It reads the source, not this list, to know what exists, and fails when
   under `mobile/godot/scripts` calls;
 - a phone verb sends a command that no entry of that verb names;
 - `same` hides different commands and no `note` explains why;
+- a command that only asks something is not in `answers.toml`, or no test there
+  presses the button **and** looks at the window that shows the answer;
 - a field, an id, a status, a needed `note` or a test path is wrong;
 - `accepted.toml` or `docs/client-features.md` does not match the list.
 
@@ -90,10 +92,12 @@ that is what the person who writes `same` has compared.
 | File | What it holds |
 |---|---|
 | `internal.toml` | parts of the code that no player does, each with a reason |
+| `answers.toml` | commands that only ask something, where the answer is shown, and the tests that see it |
 | `accepted.toml` | ids that are `missing` or `different` and accepted for now; written by `--accept` |
 | `docs/client-features.md` | the list for people to read; written by `--write-doc` |
 | `rust_source.py`, `godot_source.py` | read Rust and GDScript |
 | `code_facts.py` | what exists: events, commands, windows, verbs |
+| `answers.py` | the rules of `answers.toml` |
 | `feature_list.py` | the rules, the accepted ids, the document |
 | `code_report.py` | `--code-report` |
 

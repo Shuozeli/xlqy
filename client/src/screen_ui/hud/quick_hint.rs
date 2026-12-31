@@ -12,25 +12,11 @@ use crate::screen_ui::{inventory, skills};
 /// Top of the quick slots (`Init(.., 3, 37, 37, ..)`, Status.cpp:201/205).
 const SLOT_TOP: f32 = BOTTOM_Y + 3.0;
 
-/// KmItem::DrawQuickHint's line estimate (KmItem.cpp:343-346):
-/// `1 + (m_Cost > 0) + (m_Num > 1) + (m_Level > 0) + (m_Life > 0) +
-/// (m_Thew > 0) + (m_Mana > 0) + (m_Time > 0) + (m_Note[0] != 0)`.
-/// `m_Time` is clamped to at least 1 on load (KmItem.cpp:124-126), so that
-/// term is always counted.
-pub(super) fn item_hint_lines(tooltip: &xlqy_core::ItemTooltip) -> usize {
-    1 + usize::from(tooltip.sale_price > 0)
-        + usize::from(tooltip.qty > 1)
-        + usize::from(tooltip.req_level > 0)
-        + usize::from(tooltip.life > 0 || tooltip.use_life > 0)
-        + usize::from(tooltip.thew > 0 || tooltip.use_thew > 0)
-        + usize::from(tooltip.mana > 0 || tooltip.use_mana > 0)
-        + 1
-        + usize::from(!tooltip.description.is_empty())
-}
-
-/// `X += m_X; Y += m_Y - H` with no edge flip (KmItem.cpp:339-349).
+/// Above the slot (KmItem.cpp:339-349), by the height of the drawn card: the
+/// original's estimate of its lines is lower, and the card then lay over the
+/// slot and took the clicks on it.
 pub(super) fn item_origin(slot_x: f32, tooltip: &xlqy_core::ItemTooltip) -> (f32, f32) {
-    (slot_x, SLOT_TOP - item_hint_lines(tooltip) as f32 * 12.0)
+    (slot_x, SLOT_TOP - inventory::item_tooltip_size(tooltip).1)
 }
 
 /// `X += m_X; Y += m_Y - H`, flipping to `X + 30 - W` past the canvas edge
@@ -63,8 +49,8 @@ pub(super) fn item(
     let id = format!("hud.quick-item.{index}");
     // Size the layer to the source panel so egui's default Area size never
     // registers over the bar (see hud/tooltip.rs).
-    let height = SLOT_TOP - origin.1;
-    let rect = frame.rect(origin.0, origin.1, inventory::ITEM_HINT_WIDTH, height);
+    let (width, height) = inventory::item_tooltip_size(&tooltip);
+    let rect = frame.rect(origin.0, origin.1, width, height);
     egui::Area::new(format!("xlqy.screen.{id}.hint").into())
         .order(egui::Order::Tooltip)
         .interactable(false)

@@ -72,9 +72,7 @@ impl Phone {
 
     /// What the phone's question shows beside its text.
     fn question(&self) -> Value {
-        let mut prompt = json!({});
-        crate::prompt_projection::add_details(&mut prompt, &self.model, &self.world);
-        prompt
+        crate::prompt_projection::with_details(json!({}), &self.model, &self.world)
     }
 
     fn prompt_text(&self) -> String {
@@ -169,7 +167,7 @@ fn buying_from_a_stack_asks_how_many_first() {
     assert_eq!(
         question["deal"],
         json!({
-            "sale": false, "name": "止血散", "unit": 20, "currency": "银两", "money": 1000,
+            "sale": false, "name": "止血散", "unit": 20, "currency": "钱", "money": 1000,
             "max": 50, "stock": true, "qty": null,
         })
     );
@@ -224,7 +222,7 @@ fn a_purchase_beyond_the_purse_is_refused_before_it_is_sent() {
     phone.act("modal_input", "51", 0, 0);
     // Assert
     assert!(phone.sent.is_empty());
-    assert!(phone.prompt_text().contains("没有足够的仙币"));
+    assert!(phone.prompt_text().contains("没有足够的钱"));
 }
 
 #[test]
@@ -468,7 +466,10 @@ fn asking_for_a_place_opens_the_card_the_answer_is_shown_in() {
     phone.act("team_locate", "队友", 0, 0);
     // Assert
     assert!(phone.model.is_open(WindowId::UserData));
-    assert_eq!(phone.queued.len(), 1);
+    let asked = matches!(&phone.sent[..], [ServerAction::Act { verb, arg, .. }]
+        if verb == "teamlocate" && arg == "队友");
+    assert!(asked, "{:?}", phone.sent);
+    assert_eq!(phone.queued.len(), 0);
 }
 
 // ── Chat ──
@@ -482,7 +483,7 @@ fn a_name_in_chat_offers_the_desktops_menu() {
     // Assert
     assert_eq!(
         chat_controls(&phone.model)["menu"],
-        json!({ "name": "路人", "actions": ["私聊", "好友", "屏蔽", "组队", "申请"] })
+        json!({ "name": "路人", "actions": ["私聊", "好友", "屏蔽", "组队", "申请", "入帮", "@TA"] })
     );
 }
 

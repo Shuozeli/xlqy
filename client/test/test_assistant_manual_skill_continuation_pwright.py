@@ -40,7 +40,7 @@ def evidence() -> dict:
     return {
         "pointer_actions": [
             {"driver": "real-pointer", "button": "right"},
-            {"driver": "real-pointer", "button": "right"},
+            {"driver": "real-keyboard", "key": "F1"},
         ],
         "accepted": {"result": "accepted", "skill_id": SUBJECT.SKILL_ID},
         "rejected": {

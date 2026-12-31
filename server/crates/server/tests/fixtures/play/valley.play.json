@@ -1,0 +1,59 @@
+{
+ "question": "灵兽谷：练成的角色带一只 120 级、16 星、资质 6 的神兽能打到第几层？",
+ "trained": [
+  {
+   "profession": "道家",
+   "stage": 4,
+   "gear": "geared-taoist",
+   "enchant": 8
+  },
+  {
+   "profession": "儒家",
+   "stage": 4,
+   "gear": "geared-scholar",
+   "enchant": 8
+  },
+  {
+   "profession": "释家",
+   "stage": 4,
+   "gear": "geared-buddhist",
+   "enchant": 8
+  },
+  {
+   "profession": "道家",
+   "stage": 4,
+   "gear": "geared-taoist",
+   "enchant": 12
+  },
+  {
+   "profession": "儒家",
+   "stage": 4,
+   "gear": "geared-scholar",
+   "enchant": 12
+  },
+  {
+   "profession": "释家",
+   "stage": 4,
+   "gear": "geared-buddhist",
+   "enchant": 12
+  }
+ ],
+ "pet": {
+  "level": 120,
+  "stars": 16,
+  "aptitude": 6
+ },
+ "maps": [
+  "杭州城"
+ ],
+ "minutes": 10,
+ "by_hand": true,
+ "valley": 17,
+ "runs": 3,
+ "bag": [
+  {
+   "item": "九转金丹",
+   "quantity": 2000
+  }
+ ]
+}

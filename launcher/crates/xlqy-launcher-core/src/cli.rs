@@ -8,6 +8,8 @@
 //!                [--limit-rate BYTES_PER_S] [--retries N] [--backoff-ms MS] [--threads N]
 //!                [--fetch-attempts N] [--fetch-backoff-ms MS]   (keys/channel; the
 //!                manifest is downloaded like a blob: --retries / --backoff-ms)
+//! <bin> files    --root R --file F... [--fetch-missing] [install options]
+//!                (从文件安装: without --fetch-missing it stops when the files lack something)
 //! <bin> verify   --root R [--repair --base-url U...]
 //! <bin> launch   --root R [--wait] [-- extra game args]
 //! <bin> recover  --root R
@@ -59,6 +61,9 @@ pub(crate) struct Args {
     /// `setup`); `--no-payload`: Setup ignores a bundled payload.
     pub payload: Option<PathBuf>,
     pub no_payload: bool,
+    /// `--file F`: a pack to install from (`files`, `setup`).
+    pub files: Vec<PathBuf>,
+    pub fetch_missing: bool,
     /// `setup --install-dir DIR`: the game root the player chose.
     pub install_dir: Option<PathBuf>,
     /// `move --to DIR` / `check-dir --to DIR`: target game root.
@@ -95,6 +100,8 @@ fn parse(args: &[String]) -> Result<Args> {
             "--no-handoff" => a.no_handoff = true,
             "--payload" => a.payload = Some(PathBuf::from(value()?)),
             "--no-payload" => a.no_payload = true,
+            "--file" => a.files.push(PathBuf::from(value()?)),
+            "--fetch-missing" => a.fetch_missing = true,
             "--install-dir" => a.install_dir = Some(PathBuf::from(value()?)),
             "--to" => a.to = Some(PathBuf::from(value()?)),
             "--delete-saves" => a.delete_saves = true,
@@ -191,6 +198,7 @@ fn dispatch(args: &[String]) -> Result<i32> {
             print_install(&release, &r);
             out("retries", progress.snapshot().retries);
         }
+        "files" => install_files(&config(&a)?, &a)?,
         "verify" => {
             // Repair trusts the locally stored (already verified) manifest.
             let cfg = config_local(&a)?;
@@ -256,6 +264,34 @@ fn dispatch(args: &[String]) -> Result<i32> {
     Ok(0)
 }
 
+/// 从文件安装 without the window.
+pub(crate) fn install_files(cfg: &Config, a: &Args) -> Result<()> {
+    use crate::filepacks::{check_installed, install_prepared, open_pack, prepare, Step};
+    let (transport, progress) = (DefaultTransport::new(), Progress::default());
+    let packs = a.files.iter().map(|path| open_pack(path)).collect::<Result<Vec<_>>>()?;
+    let prepared = prepare(cfg, &packs, &transport, &progress)?;
+    out("step", format!("{:?}", prepared.step).to_lowercase());
+    out("build_seq", prepared.release.manifest.build_seq);
+    out("pack_bytes", prepared.pack_bytes);
+    out("missing_bytes", prepared.missing_bytes);
+    match prepared.step {
+        Step::Nothing => {}
+        Step::Check => {
+            let r = check_installed(cfg, &packs, &transport, &progress)?;
+            out("bad", r.bad.len());
+            out("repaired", r.repaired);
+            out("blobs_fetched", r.blobs_fetched);
+        }
+        Step::Install if prepared.missing_bytes > 0 && !a.fetch_missing => out("installed", false),
+        Step::Install => {
+            let r = install_prepared(cfg, &packs, &prepared, &transport, &progress)?;
+            out("installed", true);
+            print_install(&prepared.release, &r);
+        }
+    }
+    Ok(())
+}
+
 /// Config for local-only commands (no root keys needed).
 pub(crate) fn config_local(a: &Args) -> Result<Config> {
     let base_urls = if a.base_urls.is_empty() {
@@ -279,7 +315,7 @@ pub(crate) fn config_local(a: &Args) -> Result<Config> {
         channel: a.channel.clone().unwrap_or_else(|| "stable".into()),
         product: xlqy_dist_core::model::Product::Game,
         platform: current_platform(),
-        download: a.download.clone(),
+        download: DownloadOptions { choose: Some(Default::default()), ..a.download.clone() },
         fetch: a.fetch.clone(),
         threads: a.threads.unwrap_or_else(ops::default_threads),
         roots: xlqy_dist_core::envelope::TrustedKeys { keys: vec![], threshold: 1 },

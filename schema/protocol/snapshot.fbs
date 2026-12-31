@@ -20,7 +20,7 @@ table SnapItem {
   equippable:bool; equip_slot:int32; usable:bool;
   definition_id:string;
   // Appended source KmItem instance fields used by the original DrawHintPos.
-  identified:bool = true; item_class:int32; wu_xing:WuXing = None;
+  identified:bool = true (deprecated); item_class:int32; wu_xing:WuXing = None;
   appearance_flags:uint32; gem_count:uint8;
   pet_name:string; pet_level:uint8; pet_exp:int64; pet_life:int32; pet_faith:int32;
   sale_price:uint64;
@@ -32,6 +32,11 @@ table SnapItem {
   // pet_spring above is retired and always 0.
   expires_at_day:int32;
   pet_spring_expires_day:int32; pet_spring_heal:int32; pet_spring_interval_secs:uint16;
+  // Appended XLQY 3.0 stall & trade display metadata.
+  v3_innate_affixes:[string];
+  v3_enchant_label:string;
+  v3_enchant_remaining_secs:uint64;
+  v3_pet_spring_remaining_secs:uint64;
 }
 
 table SnapChar {
@@ -46,7 +51,7 @@ table SnapChar {
   phys_atk:int32; phys_def:int32; magic_atk:int32; magic_def:int32;
   fire_atk:int32; fire_def:int32; thunder_atk:int32; thunder_def:int32;
   ice_atk:int32; ice_def:int32; poison_atk:int32; poison_def:int32;
-  gold:int32; fight_pts:int32; live_pts:int32;
+  gold:uint64; fight_pts:int32; live_pts:int32;
   // world-render placement (map tiles arrive via a separate get:map fetch)
   x:int32; y:int32; map:string; dead:bool; speed:int32; mount:bool;
   sprite:SnapSprite; mount_sprite:SnapSprite;
@@ -66,6 +71,11 @@ table SnapChar {
   online_client:ClientKind;
   // Appended: source Task/仙魔 (m_Action) 0/1/2, for the State panel title.
   asc_path:uint8;
+  // Appended: XLQY 3.0 Title System overhead display ("" = hidden) & tier 0..4.
+  active_title:string;
+  active_title_tier:uint8;
+  // Appended: true when cloth_appearance high byte is a transformed body (1..=6).
+  body_transformed:bool = false;
 }
 
 // ── sprite atlas descriptor (shared by char / mount / entity) ──
@@ -133,6 +143,9 @@ table SnapEntity {
   element:WuXing;     // source TmNetMapNpc::WuXing for NPC/monster names
   pk:int32;           // source m_Pk: 0 peace, 1 duel (切磋), 2 feud (仇杀)
   hidden:bool;        // source m_StateEffect[EFFECT_HIDE] > 0 (or GM HIDE)
+  // Appended: XLQY 3.0 Title System overhead display ("" = hidden) & tier 0..4.
+  active_title:string;
+  active_title_tier:uint8;
 }
 
 table SnapItemReq {
@@ -253,7 +266,7 @@ table SnapNearby { id:string; name:string; level:int32; prof:string; }
 table SnapTeamMember { name:string; level:int32; prof:string; hp:int32; hp_max:int32; is_leader:bool; }
 table SnapTeam { is_leader:bool; loot_rule:string; members:[SnapTeamMember]; }
 table SnapFriend { name:string; level:int32; online:bool; favor:int32; }
-table SnapTradeSide { gold:int32; locked:bool; items:[SnapItem]; }
+table SnapTradeSide { gold:uint64; locked:bool; items:[SnapItem]; }
 table SnapTrade { partner:string; mine:SnapTradeSide; theirs:SnapTradeSide; }
 table SnapUserData {
   name:string; favor:int32; level:int32; fame:int32;
@@ -333,4 +346,7 @@ table S2cWorldSnapshot {
   quick_items:[SnapItem];
   // Persisted source m_CombItem, sparse by SnapItem.i, exactly 32 slots.
   craft:[SnapItem];
+  // Appended 2026-12-29: how many stars a pet may be enhanced to (the class
+  // limits still count). 0 comes from a server that does not say: 11.
+  pet_star_cap:uint8;
 }

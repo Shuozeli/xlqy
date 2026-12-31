@@ -22,6 +22,8 @@ pub enum Kind {
     /// `keys.xsg` carries no signature by any root key built into this
     /// launcher: the launcher and the download server do not belong together.
     RootMismatch,
+    /// A file for 从文件安装 cannot be used; the detail is the whole message.
+    PackFile,
 }
 
 impl Kind {
@@ -41,6 +43,7 @@ impl Kind {
             Self::Config => "config",
             Self::Internal => "internal",
             Self::RootMismatch => "root-mismatch",
+            Self::PackFile => "pack-file",
         }
     }
 
@@ -66,6 +69,7 @@ impl Kind {
             Self::Config => "启动器配置有误。",
             Self::Internal => "启动器发生内部错误。",
             Self::RootMismatch => "这个启动器版本与下载服务器不匹配，请到官网下载最新的启动器。",
+            Self::PackFile => "这个文件不能用。",
         }
     }
 }
@@ -138,6 +142,9 @@ pub fn kind_of(err: &anyhow::Error) -> Kind {
 
 /// Full Chinese message: explanation plus technical detail.
 pub fn zh_message(err: &anyhow::Error) -> String {
+    if let Some(f) = err.downcast_ref::<Failure>().filter(|f| f.kind == Kind::PackFile) {
+        return f.detail.clone();
+    }
     format!("{}\n（详情：{err:#}）", kind_of(err).zh())
 }
 

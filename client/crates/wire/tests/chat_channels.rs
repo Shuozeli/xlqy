@@ -27,6 +27,7 @@ fn tagged_chat_frame(
             to: Some(to),
             text: Some(text),
             item_receipt,
+            ..Default::default()
         },
     );
     let root = p::S2cWrapper::create(
@@ -131,4 +132,112 @@ fn item_receipt_line_keeps_its_tag_in_the_system_log() {
     assert!(line.item_receipt);
     assert!(routes_to(line, ChatRoute::SystemLog));
     assert_eq!(line.text, "你得到了金创药，数量：2");
+}
+
+#[test]
+fn a_shown_item_arrives_with_the_line_and_is_found_in_its_text() {
+    // Arrange
+    let mut b = FlatBufferBuilder::new();
+    let name = b.create_string("青锋剑");
+    let item = p::ItemSlot::create(
+        &mut b,
+        &p::ItemSlotArgs { name: Some(name), quantity: 1, enchant: 7, ..Default::default() },
+    );
+    let from = b.create_string("乙");
+    let text = b.create_string("看[青锋剑]吧");
+    let chat = p::S2cChat::create(
+        &mut b,
+        &p::S2cChatArgs {
+            channel: p::Channel::World,
+            from: Some(from),
+            text: Some(text),
+            shown: Some(item),
+            ..Default::default()
+        },
+    );
+    let root = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs { msg_type: p::AnyS2c::S2cChat, msg: Some(chat.as_union_value()) },
+    );
+    b.finish_size_prefixed(root, None);
+
+    // Act
+    let world = received(b.finished_data());
+
+    // Assert
+    let line = world.chat_log.last().expect("a line");
+    let item = line.shown.as_deref().expect("an item");
+    assert_eq!((item.name.as_str(), item.enchant), ("青锋剑", 7));
+    assert!(xlqy_core::chat_window::line_parts(line, "甲")
+        .contains(&xlqy_core::chat_window::LinePart::Shown("[青锋剑]".into())));
+}
+
+#[test]
+fn the_place_of_a_shown_item_is_sent_with_the_line() {
+    // Arrange
+    let frame = xlqy_wire::encode_client_command(&xlqy_app::ClientCommand::Chat {
+        channel: 0,
+        text: "[青锋剑]".into(),
+        to: String::new(),
+        show: "piece:77".into(),
+    });
+
+    // Act
+    let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&frame).expect("a frame");
+
+    // Assert
+    let chat = wrapper.msg_as_c2s_chat().expect("a chat line");
+    assert_eq!((chat.text(), chat.show()), (Some("[青锋剑]"), Some("piece:77")));
+}
+
+fn system_frame(system_kind: p::SystemKind) -> Vec<u8> {
+    let mut b = FlatBufferBuilder::new();
+    let text = b.create_string("话");
+    let args = p::S2cChatArgs {
+        channel: p::Channel::System,
+        text: Some(text),
+        system_kind,
+        ..Default::default()
+    };
+    let chat = p::S2cChat::create(&mut b, &args);
+    let root = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cChat,
+            msg: Some(chat.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(root, None);
+    b.finished_data().to_vec()
+}
+
+#[test]
+fn a_system_line_tells_what_it_is_about() {
+    use xlqy_core::SystemLineKind as Kind;
+
+    // Arrange: 99 is a kind this client does not know.
+    let sent = [
+        p::SystemKind::SystemKindUnspecified,
+        p::SystemKind::Announcement,
+        p::SystemKind::Refusal,
+        p::SystemKind::Gain,
+        p::SystemKind::Assistant,
+        p::SystemKind::Social,
+        p::SystemKind(99),
+    ];
+
+    // Act
+    let kinds = sent.map(|kind| received(&system_frame(kind)).chat_log[0].kind());
+
+    // Assert
+    let known = [
+        Kind::Other,
+        Kind::Announcement,
+        Kind::Refusal,
+        Kind::Gain,
+        Kind::Assistant,
+        Kind::Social,
+    ];
+    assert_eq!(kinds[..6], known);
+    assert_eq!(kinds[6], Kind::Other);
 }

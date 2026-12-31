@@ -1,7 +1,8 @@
 //! Debug-only HTTP controls of a real production server (`test-world-harness`).
 
 use super::support::{ProductionServer, TestWorldCredentials};
-use anyhow::Result;
+use anyhow::{ensure, Context, Result};
+use std::time::Duration;
 use xlqy3_shared::models::S2cMsg;
 
 const WORLD: &str =
@@ -37,4 +38,40 @@ async fn production_debug_dialogue_showcase_places_an_npc_while_a_player_is_onli
         )
         .await?;
     Ok(())
+}
+
+/// Maps load with their first player. A scene arranged before that login must
+/// still be there: the login used to throw it away, and the daily_loop browser
+/// tests waited for their giver in vain.
+#[tokio::test]
+#[ignore = "starts a real production server on a throwaway SQLite save"]
+async fn production_debug_showcases_before_the_first_login_stay() -> Result<()> {
+    // Arrange
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("showcase-password"))
+            .await?;
+
+    // Act
+    server
+        .debug_dialogue_showcase("江陵府", "杭州城", "钟步修", 9664, 11248)
+        .await?;
+    server
+        .debug_combat_showcase("杭州城", "赤血蝶", 9664 + 392, 11248)
+        .await?;
+    let mut client = server.login("ambassador-player").await?;
+
+    // Assert
+    let frames = client
+        .receive_raw_frames_for(Duration::from_secs(2))
+        .await?;
+    let snapshot = frames
+        .iter()
+        .map(|(_, frame)| String::from_utf8_lossy(frame))
+        .find(|frame| frame.contains("npc-spawn/debug-dialogue-showcase/钟步修"));
+    let snapshot = snapshot.context("the login does not show the arranged giver")?;
+    ensure!(
+        snapshot.contains("npc-spawn/debug-combat-showcase/赤血蝶/000"),
+        "the login does not show the arranged monster"
+    );
+    server.shutdown().await
 }

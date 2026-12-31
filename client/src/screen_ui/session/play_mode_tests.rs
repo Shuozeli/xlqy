@@ -3,15 +3,15 @@ use xlqy_testkit::{LogicalRect, UiRenderTree};
 
 use crate::screen_ui::root::SourcePlane;
 
-struct LoginHarness {
+pub(super) struct LoginHarness {
     context: egui::Context,
     plane: SourcePlane,
-    state: xlqy_app::SessionState,
+    pub(super) state: xlqy_app::SessionState,
     trace: UiRenderTree,
 }
 
 impl LoginHarness {
-    fn new(play_mode: Option<xlqy_app::PlayMode>) -> Self {
+    pub(super) fn new(play_mode: Option<xlqy_app::PlayMode>) -> Self {
         Self {
             context: egui::Context::default(),
             plane: SourcePlane::from_viewport(egui::Rect::from_min_size(
@@ -26,7 +26,7 @@ impl LoginHarness {
         }
     }
 
-    fn frame(&mut self, input: Vec<egui::Event>) -> Vec<xlqy_app::SessionEvent> {
+    pub(super) fn frame(&mut self, input: Vec<egui::Event>) -> Vec<xlqy_app::SessionEvent> {
         let mut interactive = Vec::new();
         let mut events = Vec::new();
         self.trace = UiRenderTree::default();
@@ -49,7 +49,7 @@ impl LoginHarness {
         events
     }
 
-    fn rect(&self, id: &str) -> Option<LogicalRect> {
+    pub(super) fn rect(&self, id: &str) -> Option<LogicalRect> {
         self.trace
             .nodes
             .iter()
@@ -57,7 +57,7 @@ impl LoginHarness {
             .and_then(|node| node.rect.clone())
     }
 
-    fn click(&mut self, id: &str) -> Vec<xlqy_app::SessionEvent> {
+    pub(super) fn click(&mut self, id: &str) -> Vec<xlqy_app::SessionEvent> {
         let rect = self.rect(id).expect("clickable node");
         let pos = egui::pos2(
             (rect.x + rect.width / 2) as f32 / 100.0,

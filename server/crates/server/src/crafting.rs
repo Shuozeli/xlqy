@@ -7,6 +7,7 @@
 
 use std::collections::HashMap;
 use std::path::Path;
+use std::sync::atomic::{AtomicU8, Ordering};
 
 use anyhow::{bail, Context, Result};
 use rand::Rng;
@@ -16,7 +17,9 @@ use xlqy3_shared::wu_xing::WuXing;
 
 use crate::inventory::is_expired;
 use crate::items::{ItemCatalogue, ItemDefinition};
+use crate::task_ir::carried;
 
+mod enhancement_rules;
 mod recipe_fixes;
 
 pub const SOURCE_OPERATION_COUNT: usize = 21;
@@ -25,9 +28,6 @@ pub const SOURCE_DECOMPOSITION_COUNT: usize = 210;
 pub const SOURCE_ENCHANTMENT_COUNT: usize = 19;
 pub const SOURCE_EQUIPMENT_ENHANCEMENT_COUNT: usize = 20;
 pub const SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP: u8 = 16;
-/// Pets stop at 11 stars (owner 2026-12-16; the original allowed 16). A pet
-/// that already has more keeps them.
-pub const PET_ENHANCEMENT_STAR_CAP: u8 = 11;
 pub const SOURCE_CRAFT_SLOTS: usize = 32;
 pub const SOURCE_CRAFT_DELAY_SECONDS: u8 = 3;
 /// `C2sCraft.action` of the 强化 confirm OK (KmCombined::RealEnhanceItem),
@@ -268,6 +268,8 @@ pub struct CraftingCatalogue {
     // catalogue-count tests until a life-skill command consumes it.
     #[cfg_attr(not(test), allow(dead_code))]
     life_skills: HashMap<String, LifeSkillDefinition>,
+    /// How far pets go (`crate::pet_rules`); it may change while the game runs.
+    pet_star_limit: AtomicU8,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -293,6 +295,15 @@ pub struct CraftRecipeDefinition {
 }
 
 impl CraftingCatalogue {
+    /// How many stars a pet may be enhanced to. The class limits still count.
+    pub fn pet_star_limit(&self) -> u8 {
+        self.pet_star_limit.load(Ordering::Relaxed)
+    }
+
+    pub(crate) fn limit_pet_stars(&self, most: u8) {
+        self.pet_star_limit.store(most, Ordering::Relaxed);
+    }
+
     pub fn load(data_root: &Path, items: &ItemCatalogue) -> Result<Self> {
         let path = data_root.join("items/crafting.json");
         let raw = std::fs::read(&path)
@@ -327,7 +338,10 @@ impl CraftingCatalogue {
                 .into_iter()
                 .map(|rule| (rule.name.clone(), rule))
                 .collect(),
-            equipment_enhancement: Some(source.equipment_enhancement),
+            equipment_enhancement: Some(EquipmentEnhancement {
+                rules_by_star: enhancement_rules::load(data_root)?,
+                ..source.equipment_enhancement
+            }),
             refinement: source
                 .refinement
                 .into_iter()
@@ -339,6 +353,7 @@ impl CraftingCatalogue {
                 .into_iter()
                 .map(|skill| (skill.name.clone(), skill))
                 .collect(),
+            pet_star_limit: AtomicU8::new(SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP),
         })
     }
 
@@ -499,8 +514,7 @@ impl SourceEquipmentEnhancementOutcome {
 
 impl CraftingCatalogue {
     /// Execute `TMainForm::EnhanceSpcItem` for the first source craft-slot
-    /// item. The server table is intentionally authoritative: its class-four
-    /// limit and stars 15..19 differ from the selected client copy.
+    /// item, with the costs and chances of `enhancement_rules.json`.
     pub fn enhance_source_equipment<R: Rng>(
         &self,
         player: &mut PlayerState,
@@ -517,9 +531,16 @@ impl CraftingCatalogue {
             .context("EnhanceItem selected an invalid source item")?;
         let item_name = selected.name.clone();
         let star = selected.enchant;
+        if !definition.kind.equipment {
+            return Ok(SourceEquipmentEnhancementOutcome::rejected(
+                item_name,
+                star,
+                xlqy3_shared::tr!("当前物品无法强化"),
+            ));
+        }
 
         let global_cap = if selected.kind == crate::item_commands::SOURCE_PET_KIND {
-            PET_ENHANCEMENT_STAR_CAP
+            self.pet_star_limit()
         } else {
             SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP
         };
@@ -564,15 +585,14 @@ impl CraftingCatalogue {
             .filter(|rule| rule.star == star)
             .context("equipment-enhancement star rule is unavailable")?;
 
-        let Some(gem_index) =
-            find_source_carry_item_slot(&player.inventory, "强化宝石", rule.gem_quantity, today)
-        else {
+        const GEM: &str = "强化宝石";
+        if carried::held(player, GEM, u64::from(rule.gem_quantity), today) == 0 {
             return Ok(SourceEquipmentEnhancementOutcome::rejected(
                 item_name,
                 star,
                 xlqy3_shared::tr!("强化宝石数量不足"),
             ));
-        };
+        }
         let (gold_cost, numen_cost) =
             enhancement_attempt_cost(rule, item_level, selected.item_class)?;
         if player.gold < gold_cost {
@@ -590,15 +610,15 @@ impl CraftingCatalogue {
             ));
         }
 
-        consume_bag_at(&mut player.inventory, gem_index, rule.gem_quantity);
+        anyhow::ensure!(
+            carried::take(player, GEM, rule.gem_quantity, today),
+            "the enhancement gems are gone"
+        );
         player.gold -= gold_cost;
         player.numen -= numen_cost;
 
-        let luck_charm = find_source_carry_item_slot(&player.inventory, "强化幸运符", 1, today);
-        if let Some(index) = luck_charm {
-            consume_bag_at(&mut player.inventory, index, 1);
-        }
-        let success_rate = rule.success_percent + if luck_charm.is_some() { 10 } else { 0 };
+        let luck_charm = carried::take(player, "强化幸运符", 1, today);
+        let success_rate = rule.success_percent + if luck_charm { 10 } else { 0 };
         let rolled = rng.gen_range(1..=100) <= success_rate;
         // 强化保底 (decision 15): full pity points force a success.
         let pity =
@@ -622,11 +642,7 @@ impl CraftingCatalogue {
             messages.push(xlqy3_shared::tr!("对不起，强化失败！").to_string());
             // 强化保护 (batch-4 赛季 reward, remake-only): a failed attempt
             // keeps its star. It is used before (and instead of) 强化灵符.
-            let guard = (rule.failure_regress > 0)
-                .then(|| find_source_carry_item_slot(&player.inventory, STAR_GUARD_ITEM, 1, today))
-                .flatten();
-            if let Some(index) = guard {
-                consume_bag_at(&mut player.inventory, index, 1);
+            if rule.failure_regress > 0 && carried::take(player, STAR_GUARD_ITEM, 1, today) {
                 star_guard_consumed = true;
                 protection_charm_consumed = false;
                 messages.push(xlqy3_shared::tr!(fmt "使用1个『{STAR_GUARD_ITEM}』，本次强化不掉星。"));
@@ -635,12 +651,9 @@ impl CraftingCatalogue {
                 // Remake fix (survey 2026-11-22): 强化灵符 only reduces a real
                 // loss. The Windows host added a star after any failure that
                 // found the charm, so a failed +0 (倒退 0) became +1.
-                let protection = (rule.failure_regress > 0)
-                    .then(|| find_source_carry_item_slot(&player.inventory, "强化灵符", 1, today))
-                    .flatten();
-                protection_charm_consumed = protection.is_some();
-                if let Some(index) = protection {
-                    consume_bag_at(&mut player.inventory, index, 1);
+                protection_charm_consumed =
+                    rule.failure_regress > 0 && carried::take(player, "强化灵符", 1, today);
+                if protection_charm_consumed {
                     star_after = star_after.saturating_add(1);
                     messages.push(xlqy3_shared::tr!("使用1张『强化灵符』，失败损失减少1步。").to_string());
                 }
@@ -670,7 +683,7 @@ impl CraftingCatalogue {
             gold_spent: gold_cost,
             numen_spent: numen_cost,
             gem_quantity: rule.gem_quantity,
-            luck_charm_consumed: luck_charm.is_some(),
+            luck_charm_consumed: luck_charm,
             protection_charm_consumed,
             star_guard_consumed,
             messages,
@@ -1008,13 +1021,17 @@ impl SourceEnhancementPrompt {
     }
 }
 
-/// The 炼化 / 升华 confirm the original client builds before it starts the
-/// operation (`KmCombined::CheckRefine` / `CheckSublime`, Combined.cpp:
+/// 升华 is gone (owner, 2026-12-26); clients up to 3.0.2 still show its button.
+pub(crate) fn sublimation_removed() -> &'static str {
+    xlqy3_shared::tr!("宠物升华已经取消。去灵兽谷打兽魂石，可以提升宠物资质")
+}
+
+/// The 炼化 confirm the original client builds before it starts the
+/// operation (`KmCombined::CheckRefine`, Combined.cpp:
 /// 1187-1282), or its refusal.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CostPrompt {
-    /// `炼化%s需要金钱%d，元神%d。确定开始炼化吗？` /
-    /// `升华宠物需要等级%d，金钱%d，元神%d。确定开始升华么？`
+    /// `炼化%s需要金钱%d，元神%d。确定开始炼化吗？`
     Confirm(String),
     /// A refusal that stops before the confirm.
     Refuse(String),
@@ -1057,10 +1074,10 @@ impl CraftingCatalogue {
         })
     }
 
-    /// The cost confirm of 炼化 (14) or 升华 (15) for the first craft-slot
+    /// The cost confirm of 炼化 (14) for the first craft-slot
     /// item, or `None` for another action or an empty box (the original
-    /// shows nothing). The costs are the ones `refine_item` / `sublime_pet`
-    /// charge; every other gate is checked when the operation runs.
+    /// shows nothing). The costs are the ones `refine_item` charges; every
+    /// other gate is checked when the operation runs.
     pub fn cost_prompt(
         &self,
         action: u8,
@@ -1084,11 +1101,11 @@ impl CraftingCatalogue {
                     return Some(CostPrompt::Refuse(xlqy3_shared::tr!("此物品无法炼化").into()));
                 };
                 // No price row for the target (score 19 → 20: 仙器极品 is the
-                // last 炼化 step, 神器 only comes from 锻造). `refine_item`
+                // last 炼化 step, 神器 only comes from drops). `refine_item`
                 // would refuse the zero cost after the confirm; refuse first.
                 if gold <= 0 || numen <= 0 {
                     return Some(CostPrompt::Refuse(
-                        xlqy3_shared::tr!("此物品已炼化到仙器极品，神器只能通过锻造获得").into(),
+                        xlqy3_shared::tr!("此物品已炼化到仙器极品，不能再炼化").into(),
                     ));
                 }
                 let name = &item.name;
@@ -1099,36 +1116,7 @@ impl CraftingCatalogue {
                     .into(),
                 ))
             }
-            15 => {
-                if score >= 20 {
-                    return Some(CostPrompt::Refuse(
-                        xlqy3_shared::tr!("此宠物已经无法再升华").into(),
-                    ));
-                }
-                if item.kind != crate::item_commands::SOURCE_PET_KIND {
-                    return Some(CostPrompt::Refuse(xlqy3_shared::tr!("只有宠物才能升华").into()));
-                }
-                let key = target.to_string();
-                let rule = self.sublimation.as_ref();
-                let level = rule
-                    .and_then(|rule| rule.pet_level_by_target_score.get(&key))
-                    .copied()
-                    .unwrap_or(1);
-                let gold = rule
-                    .and_then(|rule| rule.gold_by_target_score.get(&key))
-                    .copied()
-                    .unwrap_or(0);
-                let numen = rule
-                    .and_then(|rule| rule.numen_by_target_score.get(&key))
-                    .copied()
-                    .unwrap_or(0);
-                Some(CostPrompt::Confirm(
-                    xlqy3_shared::tr!(
-                        fmt "升华宠物需要等级{level}，金钱{gold}，元神{numen}。确定开始升华么？"
-                    )
-                    .into(),
-                ))
-            }
+            15 => Some(CostPrompt::Refuse(sublimation_removed().into())),
             _ => None,
         }
     }
@@ -1258,22 +1246,6 @@ fn find_named_slot(slots: &[Option<ItemSlot>], name: &str, quantity: u16) -> Opt
         slot.as_ref()
             .is_some_and(|item| item.name == name && item.quantity >= quantity)
     })
-}
-
-fn find_source_carry_item_slot(
-    inventory: &xlqy3_shared::models::Inventory,
-    name: &str,
-    quantity: u16,
-    today: i32,
-) -> Option<usize> {
-    inventory
-        .source_ordered_bag_indices()
-        .into_iter()
-        .find(|index| {
-            inventory.bag[*index].as_ref().is_some_and(|item| {
-                item.name == name && item.quantity >= quantity && !is_expired(item, today)
-            })
-        })
 }
 
 fn consume_at(slots: &mut [Option<ItemSlot>], index: usize, quantity: u16) {
@@ -1478,9 +1450,6 @@ fn execute_recipe<R: Rng>(
                 return CraftOutcome::failed(operation, recipe_name, &reason);
             };
             let item = player.inventory.craft[index].as_ref().expect("found item");
-            if !item.identified {
-                return CraftOutcome::failed(operation, recipe_name, "unidentified-material");
-            }
             if item.item_class > 3 {
                 return CraftOutcome::failed(operation, recipe_name, "artifact-material");
             }
@@ -1508,7 +1477,6 @@ fn execute_recipe<R: Rng>(
         };
         output.item_class = average / 5;
         output.quality = average % 5;
-        output.identified = true;
         output.wu_xing = WuXing::from_u8(rng.gen_range(0_u8..=5) + 1);
         output.appearance_flags = source_appearance_flags(output.item_class, rng);
         let definition = items
@@ -1698,7 +1666,6 @@ fn decompose<R: Rng>(
             };
             output.item_class = input.item_class;
             output.quality = input.quality;
-            output.identified = true;
             if !insert_craft(player, output) {
                 outcome.ok = false;
                 outcome.reason = "craft-container-full".to_string();
@@ -1725,11 +1692,6 @@ fn epurate<R: Rng>(
     };
     let input = item.clone();
     let mut outcome = CraftOutcome::failed(operation, &input.name, "epuration-failed");
-    if !input.identified {
-        // Combined.cpp:742: 未鉴定的物品不能被精炼.
-        outcome.reason = "epurate-unidentified-item".to_string();
-        return outcome;
-    }
     let kind = match input.kind {
         10 => "material",
         9 => "gem",
@@ -1767,7 +1729,6 @@ fn epurate<R: Rng>(
             .expect("validated epuration item");
         upgraded.quality = target_quality.min(4);
         upgraded.item_class = input.item_class;
-        upgraded.identified = true;
         upgraded.expires_at_day = input.expires_at_day;
         upgraded.bound = input.bound;
         insert_craft(player, upgraded);
@@ -1777,7 +1738,6 @@ fn epurate<R: Rng>(
                 .expect("validated epuration remainder");
             remainder.quality = input.quality;
             remainder.item_class = input.item_class;
-            remainder.identified = true;
             remainder.expires_at_day = input.expires_at_day;
             remainder.bound = input.bound;
             insert_craft(player, remainder);
@@ -1838,10 +1798,6 @@ fn enchase(
         outcome.reason = "equipment-has-no-gem-slots".to_string();
         return outcome;
     }
-    if !equipment.identified {
-        outcome.reason = "unidentified-equipment".to_string();
-        return outcome;
-    }
     if equipment.item_class < 1 {
         outcome.reason = "ordinary-equipment".to_string();
         return outcome;
@@ -1867,10 +1823,6 @@ fn enchase(
             return outcome;
         };
         let gem = player.inventory.craft[index].as_ref().expect("found gem");
-        if !gem.identified {
-            outcome.reason = "unidentified-gem".to_string();
-            return outcome;
-        }
         if gem.quality != equipment.quality {
             outcome.reason = "gem-quality-mismatch".to_string();
             return outcome;
@@ -1976,10 +1928,6 @@ fn refine_item(
     let input = item.clone();
     let mut outcome = CraftOutcome::failed(operation, &input.name, "refine-failed");
     // GameMain.cpp:15396-15417 (CombRefine) texts, one reason each.
-    if !input.identified {
-        outcome.reason = "refine-unidentified-item".to_string();
-        return outcome;
-    }
     let score = input.item_class * 5 + input.quality;
     if score >= 20 {
         outcome.reason = "refine-maximum-quality".to_string();
@@ -2028,85 +1976,6 @@ fn refine_item(
     outcome.output = input.name;
     outcome.quantity = 1;
     outcome.reason = "refined".to_string();
-    outcome
-}
-
-fn sublime_pet(
-    operation: CraftOperation,
-    player: &mut PlayerState,
-    catalogue: &CraftingCatalogue,
-    items: &ItemCatalogue,
-) -> CraftOutcome {
-    let Some((index, item)) = first_craft_item(player) else {
-        return CraftOutcome::succeeded(operation, "", "no-item");
-    };
-    let input = item.clone();
-    let mut outcome = CraftOutcome::failed(operation, &input.name, "sublime-failed");
-    // GameMain.cpp:15495-15522 (CombSublime) texts, one reason each.
-    if !input.identified {
-        outcome.reason = "sublime-unidentified-item".to_string();
-        return outcome;
-    }
-    let score = input.item_class * 5 + input.quality;
-    if score >= 20 {
-        outcome.reason = "sublime-maximum-quality".to_string();
-        return outcome;
-    }
-    if i32::from(player.level) < score * SOURCE_CLASS_LEVEL {
-        let level = score * SOURCE_CLASS_LEVEL;
-        outcome.reason = format!("sublime-player-level-too-low:{level}");
-        return outcome;
-    }
-    if input.quantity > 1 {
-        outcome.reason = "sublime-single-item-required".to_string();
-        return outcome;
-    }
-    if input.kind != 8 {
-        outcome.reason = "pet-required".to_string();
-        return outcome;
-    }
-    let rule = catalogue
-        .sublimation
-        .as_ref()
-        .expect("validated sublimation");
-    let target = score + 1;
-    let key = target.to_string();
-    let required_level = *rule.pet_level_by_target_score.get(&key).unwrap_or(&1);
-    if input.pet_level < required_level {
-        outcome.reason = "pet-level-too-low".to_string();
-        return outcome;
-    }
-    let gold = *rule.gold_by_target_score.get(&key).unwrap_or(&0);
-    let numen = *rule.numen_by_target_score.get(&key).unwrap_or(&0);
-    // GameMain.cpp:15538 / 15544 / 15549: gold, then numen, then a zero cost.
-    if i128::from(player.gold) < i128::from(gold) {
-        outcome.reason = "sublime-insufficient-gold".to_string();
-        return outcome;
-    }
-    if player.numen < numen {
-        outcome.reason = "sublime-insufficient-numen".to_string();
-        return outcome;
-    }
-    if gold <= 0 || numen <= 0 {
-        outcome.reason = "source-sublimation-cost-missing".to_string();
-        return outcome;
-    }
-    let definition = items.definition(&input.name).expect("validated pet");
-    let item = player.inventory.craft[index].as_mut().expect("found pet");
-    item.item_class = target / 5;
-    item.quality = target % 5;
-    if target % 5 == 0 {
-        item.pet_level = 1;
-        item.pet_exp = 0;
-    }
-    refresh_wear(item, definition, false);
-    item.pet_life = source_pet_life_max(item, definition, items.pet_mount_rules());
-    player.gold -= gold as u64;
-    player.numen -= numen;
-    outcome.ok = true;
-    outcome.output = input.name;
-    outcome.quantity = 1;
-    outcome.reason = "sublimed".to_string();
     outcome
 }
 
@@ -2235,42 +2104,6 @@ fn repair_items(
     outcome
 }
 
-fn identify_items(
-    operation: CraftOperation,
-    player: &mut PlayerState,
-    items: &ItemCatalogue,
-) -> CraftOutcome {
-    // KmCombined::CheckUp (Combined.cpp:1083-1096): 您的物品无需鉴定.
-    if player.inventory.craft.iter().flatten().all(|item| item.identified) {
-        return CraftOutcome::failed(operation, "", "item-already-identified");
-    }
-    let mut outcome = CraftOutcome::succeeded(operation, "", "identify-complete");
-    let multiplier = source_honor_cost_multiplier(player.honor);
-    let mut changed = 0_u16;
-    for slot in &mut player.inventory.craft {
-        let Some(item) = slot.as_mut() else { continue };
-        if item.identified {
-            continue;
-        }
-        let definition = items.definition(&item.name).expect("validated item");
-        let shift = u32::try_from(item.item_class.max(0)).unwrap_or(31).min(30);
-        let cost = (definition.economy.base_price / 2)
-            .checked_shl(shift)
-            .unwrap_or(i32::MAX)
-            .saturating_mul(multiplier)
-            .max(0);
-        if player.gold < cost as u64 {
-            outcome.reason = "insufficient-gold".to_string();
-            break;
-        }
-        player.gold -= cost as u64;
-        item.identified = true;
-        changed += 1;
-    }
-    outcome.quantity = changed;
-    outcome
-}
-
 fn destroy_item(operation: CraftOperation, player: &mut PlayerState, today: i32) -> CraftOutcome {
     if player.item_lock {
         return CraftOutcome::failed(operation, "", "item-lock");
@@ -2351,11 +2184,13 @@ pub fn execute<R: Rng>(
         CraftOperation::Enchase => enchase(operation, recipe, player, catalogue, items),
         CraftOperation::Bind => bind_item(operation, player, items),
         CraftOperation::Refine => refine_item(operation, player, catalogue, items),
-        CraftOperation::Sublime => sublime_pet(operation, player, catalogue, items),
+        // Pets grow in the dungeons (owner, 2026-12-26).
+        CraftOperation::Sublime => CraftOutcome::failed(operation, "", "sublimation-removed"),
         CraftOperation::RevivePet => revive_pets(operation, player, items),
         CraftOperation::TamePet => tame_pets(operation, player),
         CraftOperation::Repair => repair_items(operation, player, items),
-        CraftOperation::Identify => identify_items(operation, player, items),
+        // Nothing is ever unidentified (owner, 2026-12-26).
+        CraftOperation::Identify => CraftOutcome::failed(operation, "", "item-already-identified"),
         CraftOperation::Destroy => destroy_item(operation, player, today),
     }
 }
@@ -2447,9 +2282,9 @@ mod tests {
                 .expect("source equipment enhancement")
                 .rules_by_star
                 .len(),
-            SOURCE_EQUIPMENT_ENHANCEMENT_COUNT
+            usize::from(SOURCE_EQUIPMENT_ENHANCEMENT_STAR_CAP)
         );
-        assert_eq!(crafting.len(), 630);
+        assert_eq!(crafting.len(), 626);
         let recipes = crafting.recipe_definitions();
         assert_eq!(recipes.len(), SOURCE_RECIPE_COUNT);
         assert!(recipes.windows(2).all(|pair| {
@@ -2609,8 +2444,8 @@ mod tests {
                 1_000_000,
                 "强化宝石数量不足",
             ),
-            ("暗龙冠", 1, 0, true, 199, 1_000_000, "强化所需金钱不足"),
-            ("暗龙冠", 1, 0, true, 200, 19, "强化所需元神不足"),
+            ("暗龙冠", 1, 0, true, 59, 1_000_000, "强化所需金钱不足"),
+            ("暗龙冠", 1, 0, true, 60, 1, "强化所需元神不足"),
         ];
 
         for (name, class, star, has_gem, gold, numen, message) in cases {
@@ -2640,6 +2475,26 @@ mod tests {
     }
 
     #[test]
+    fn enhancement_refuses_a_gem_whatever_its_class() {
+        // Arrange
+        let (items, crafting) = catalogues();
+        let mut player = enhancement_player(&items, "生命宝石", 1, 0);
+        put_carry(&mut player, &items, 0, "强化宝石", 100);
+        let mut rng = StdRng::seed_from_u64(1);
+
+        // Act
+        let outcome = crafting
+            .enhance_source_equipment(&mut player, &items, 20_000, &mut rng)
+            .unwrap();
+
+        // Assert
+        assert!(!outcome.changed);
+        assert_eq!(outcome.messages, ["当前物品无法强化"]);
+        assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 100);
+        assert_eq!((player.gold, player.numen), (1_000_000, 1_000_000));
+    }
+
+    #[test]
     fn source_equipment_enhancement_success_consumes_costs_and_luck_charm() {
         let (items, crafting) = catalogues();
         let mut player = enhancement_player(&items, "暗龙冠", 1, 0);
@@ -2657,7 +2512,7 @@ mod tests {
         assert!(outcome.changed);
         assert_eq!(outcome.success, Some(true));
         assert_eq!((outcome.star_before, outcome.star_after), (0, 1));
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (200, 20));
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (60, 2));
         assert_eq!(outcome.gem_quantity, 1);
         assert!(outcome.luck_charm_consumed);
         assert!(!outcome.protection_charm_consumed);
@@ -2666,7 +2521,7 @@ mod tests {
             outcome.audit_detail.as_deref(),
             Some("强化成功，物品=暗龙冠,次数=1")
         );
-        assert_eq!((player.gold, player.numen), (800, 80));
+        assert_eq!((player.gold, player.numen), (940, 98));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
         assert!(player.inventory.bag[1].is_none());
@@ -2707,11 +2562,11 @@ mod tests {
             .enhance_source_equipment(&mut player, &items, 20_000, &mut rng)
             .expect("source pet enhancement");
 
-        // Assert: 强化金钱 100 × 10 × 4, 强化元神 10 × 10 × 4.
+        // Assert: 强化金钱 30 × 10 × 4, 强化元神 1 × 10 × 4.
         assert_eq!(outcome.success, Some(true));
         assert_eq!((outcome.star_before, outcome.star_after), (0, 1));
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (4_000, 400));
-        assert_eq!((player.gold, player.numen), (6_000, 600));
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (1_200, 40));
+        assert_eq!((player.gold, player.numen), (8_800, 960));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
     }
@@ -2731,19 +2586,19 @@ mod tests {
             .enhance_source_equipment(&mut player, &items, 20_000, &mut rng)
             .expect("source pet enhancement attempt");
 
-        // Assert: star 10 costs 15 gems, 2000 × 30 × 4 gold, 200 × 30 × 4 numen.
+        // Assert: star 10 costs 2 gems, 240 × 30 × 4 gold, 8 × 30 × 4 numen.
         assert!(outcome.changed);
-        assert_eq!(outcome.gem_quantity, 15);
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (240_000, 24_000));
+        assert_eq!(outcome.gem_quantity, 2);
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (28_800, 960));
     }
 
     #[test]
-    fn source_pet_enhancement_rejects_common_pets_and_the_eleven_star_cap() {
-        // Arrange: a class-0 (凡兽) pet and an 11-star class-4 pet.
+    fn source_pet_enhancement_rejects_common_pets_and_the_sixteen_star_cap() {
+        // Arrange: a class-0 (凡兽) pet and a 16-star class-4 pet.
         let (items, crafting) = catalogues();
         let cases = [
             (0, 0, "零级装备和凡器装备不能强化"),
-            (4, 11, "装备强化次数已经达到上限"),
+            (4, 16, "装备强化次数已经达到上限"),
         ];
 
         for (class, star, message) in cases {
@@ -2862,7 +2717,7 @@ mod tests {
         let mut player = enhancement_player(&items, "暗龙冠", 4, 3);
         player.gold = 10_000;
         player.numen = 1_000;
-        put_carry(&mut player, &items, 0, "强化宝石", 4);
+        put_carry(&mut player, &items, 0, "强化宝石", 1);
         put_carry(&mut player, &items, 1, "强化灵符", 1);
         let seed = (0_u64..10_000)
             .find(|seed| {
@@ -2878,7 +2733,7 @@ mod tests {
 
         assert_eq!(outcome.success, Some(false));
         assert_eq!((outcome.star_before, outcome.star_after), (3, 1));
-        assert_eq!((outcome.gold_spent, outcome.numen_spent), (3_200, 320));
+        assert_eq!((outcome.gold_spent, outcome.numen_spent), (960, 32));
         assert!(!outcome.luck_charm_consumed);
         assert!(outcome.protection_charm_consumed);
         assert_eq!(
@@ -2894,7 +2749,7 @@ mod tests {
             outcome.audit_detail.as_deref(),
             Some("强化失败，物品=暗龙冠,次数=0")
         );
-        assert_eq!((player.gold, player.numen), (6_800, 680));
+        assert_eq!((player.gold, player.numen), (9_040, 968));
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().enchant, 1);
         assert!(player.inventory.bag[0].is_none());
         assert!(player.inventory.bag[1].is_none());
@@ -2917,9 +2772,9 @@ mod tests {
 
     #[test]
     fn source_equipment_enhancement_luck_charm_adds_ten_percent() {
-        // Arrange: star 15 succeeds on roll <= 5, or <= 15 with 强化幸运符.
+        // Arrange: star 15 succeeds on roll <= 40, or <= 50 with 强化幸运符.
         let (items, crafting) = catalogues();
-        let seed = enhancement_seed(|roll| (6..=15).contains(&roll));
+        let seed = enhancement_seed(|roll| (41..=50).contains(&roll));
         let mut lucky = artifact_at_star(&items, 15);
         put_carry(&mut lucky, &items, 1, "强化幸运符", 1);
         let mut plain = artifact_at_star(&items, 15);
@@ -2936,10 +2791,68 @@ mod tests {
         assert_eq!(with_charm.success, Some(true));
         assert_eq!(with_charm.star_after, 16);
         assert!(with_charm.luck_charm_consumed);
-        assert_eq!(with_charm.gem_quantity, 40);
-        assert_eq!(lucky.inventory.bag[0].as_ref().unwrap().quantity, 60);
+        assert_eq!(with_charm.gem_quantity, 7);
+        assert_eq!(lucky.inventory.bag[0].as_ref().unwrap().quantity, 93);
         assert_eq!(without_charm.success, Some(false));
-        assert_eq!(without_charm.star_after, 11, "star 15 regresses 4 steps");
+        assert_eq!(without_charm.star_after, 14, "star 15 loses one");
+    }
+
+    /// The gems of a 15-star artifact in stacks of `gems`: units, 认主 and
+    /// last day.
+    fn artifact_with_gems(items: &ItemCatalogue, gems: &[(u16, bool, i32)]) -> PlayerState {
+        let mut player = artifact_at_star(items, 15);
+        for (index, (quantity, bound, expires_at_day)) in gems.iter().enumerate() {
+            put_carry(&mut player, items, index, "强化宝石", *quantity);
+            let gem = player.inventory.bag[index].as_mut().unwrap();
+            gem.bound = *bound;
+            gem.expires_at_day = *expires_at_day;
+        }
+        player.inventory.normalize_source_item_order();
+        player
+    }
+
+    #[test]
+    fn an_enhancement_takes_its_gems_from_all_stacks() {
+        // Arrange
+        let (items, crafting) = catalogues();
+        let gems = [
+            (4, false, 0),
+            (3, true, 0),
+            (2, false, 30_000),
+            (1, false, 19_999),
+        ];
+        let mut player = artifact_with_gems(&items, &gems);
+
+        // Act
+        let outcome = crafting
+            .enhance_source_equipment(&mut player, &items, 20_000, &mut StdRng::seed_from_u64(0))
+            .expect("enhancement");
+
+        // Assert
+        assert!(outcome.changed);
+        assert_eq!(outcome.gem_quantity, 7);
+        let left: Vec<_> = player.inventory.bag.iter().flatten().collect();
+        let left: Vec<_> = left.iter().map(|gem| (gem.quantity, gem.bound)).collect();
+        assert_eq!(left, [(2, false), (1, false)], "the last one is expired");
+    }
+
+    #[test]
+    fn too_few_gems_in_all_stacks_are_refused_and_stay() {
+        // Arrange
+        let (items, crafting) = catalogues();
+        let gems = [(4, false, 0), (2, true, 0), (1, false, 19_999)];
+        let mut player = artifact_with_gems(&items, &gems);
+        let before = serde_json::to_value(&player).unwrap();
+
+        // Act
+        let outcome = crafting
+            .enhance_source_equipment(&mut player, &items, 20_000, &mut StdRng::seed_from_u64(0))
+            .expect("refusal");
+
+        // Assert
+        assert!(!outcome.changed);
+        assert_eq!(outcome.messages, ["强化宝石数量不足"]);
+        assert_eq!(serde_json::to_value(&player).unwrap(), before);
     }
 
     #[test]
@@ -2961,30 +2874,6 @@ mod tests {
             serde_json::to_value(&player).expect("serialize capped player"),
             serde_json::to_value(&checkpoint).expect("serialize cap checkpoint"),
         );
-    }
-
-    #[test]
-    fn pets_stop_at_eleven_stars_and_keep_what_they_have() {
-        // Arrange
-        let (items, crafting) = catalogues();
-        let mut attempts = Vec::new();
-
-        // Act
-        for star in [10, 11, 14] {
-            let mut player = enhancement_pet_player(&items, 4, star, 80, 220);
-            player.gold = 10_000_000;
-            player.numen = 10_000_000;
-            put_carry(&mut player, &items, 0, "强化宝石", 100);
-            let outcome = crafting
-                .enhance_source_equipment(&mut player, &items, 20_000, &mut StdRng::seed_from_u64(0))
-                .expect("pet enhancement");
-            let left = player.inventory.craft[0].as_ref().unwrap().enchant;
-            attempts.push((outcome.changed, left >= star));
-        }
-
-        // Assert
-        assert!(attempts[0].0, "+10 may still try for +11");
-        assert_eq!(attempts[1..], [(false, true), (false, true)]);
     }
 
     #[test]
@@ -3109,7 +2998,6 @@ mod tests {
             .flatten()
             .find(|item| item.name == "金鳞刀")
             .expect("crafted weapon");
-        assert!(output.identified);
         assert!(output.appearance_flags != 0);
         assert!(output.wear_max > 0 && output.wear == output.wear_max);
         assert_eq!(player.skills[0].exp, 2);
@@ -3191,12 +3079,10 @@ mod tests {
         let mut player = learned_player("", 0);
         let mut equipment = items.new_slot("金鳞刀", 1).unwrap();
         equipment.wear = 50;
-        equipment.identified = false;
         player.inventory.craft[0] = Some(equipment);
         let mut rng = StdRng::seed_from_u64(18);
         let identify = execute(19, "", &mut player, &crafting, &items, 20_000, &mut rng);
-        assert!(identify.ok);
-        assert!(player.inventory.craft[0].as_ref().unwrap().identified);
+        assert_eq!(identify.reason, "item-already-identified");
         let repair = execute(18, "", &mut player, &crafting, &items, 20_000, &mut rng);
         assert!(repair.ok);
         assert_eq!(player.inventory.craft[0].as_ref().unwrap().wear, 100);
@@ -3212,8 +3098,7 @@ mod tests {
         // Arrange (ITEM-05)
         let (items, crafting) = catalogues();
         let mut player = learned_player("", 0);
-        let mut equipment = items.new_slot("金鳞刀", 1).unwrap();
-        equipment.identified = false;
+        let equipment = items.new_slot("金鳞刀", 1).unwrap();
         player.inventory.craft[0] = Some(equipment);
         player.item_lock = true;
         let before = player.inventory.clone();
@@ -3237,7 +3122,7 @@ mod tests {
 
     #[test]
     fn refine_cost_prompt_names_the_cost_refine_item_charges() {
-        // Arrange (ITEM-04): CheckRefine for an identified 金鳞刀.
+        // Arrange (ITEM-04): CheckRefine for a 金鳞刀.
         let (items, crafting) = catalogues();
         let mut player = learned_player("", 0);
         let blade = items.new_slot("金鳞刀", 1).unwrap();
@@ -3268,20 +3153,14 @@ mod tests {
         let mut blade = items.new_slot("金鳞刀", 1).unwrap();
         blade.item_class = 4;
         maxed.inventory.craft[0] = Some(blade);
-        let mut not_pet = learned_player("", 0);
-        not_pet.inventory.craft[0] = Some(items.new_slot("金鳞刀", 1).unwrap());
         let empty = learned_player("", 0);
 
         // Act
         let refine_maxed = crafting.cost_prompt(14, &maxed, &items);
-        let sublime_maxed = crafting.cost_prompt(15, &maxed, &items);
-        let sublime_not_pet = crafting.cost_prompt(15, &not_pet, &items);
         let nothing = crafting.cost_prompt(14, &empty, &items);
 
-        // Assert (Combined.cpp:1203, 1262, 1267)
+        // Assert (Combined.cpp:1203)
         assert_eq!(refine_maxed, Some(CostPrompt::Refuse("此物品已经无法炼化".into())));
-        assert_eq!(sublime_maxed, Some(CostPrompt::Refuse("此宠物已经无法再升华".into())));
-        assert_eq!(sublime_not_pet, Some(CostPrompt::Refuse("只有宠物才能升华".into())));
         assert_eq!(nothing, None);
     }
 
@@ -3302,40 +3181,40 @@ mod tests {
         assert_eq!(
             prompt,
             Some(CostPrompt::Refuse(
-                "此物品已炼化到仙器极品，神器只能通过锻造获得".into()
+                "此物品已炼化到仙器极品，不能再炼化".into()
             ))
         );
     }
 
     #[test]
-    fn sublime_cost_prompt_reads_the_sublimation_table() {
+    fn sublimation_is_refused_and_leaves_the_pet_and_the_money_alone() {
         // Arrange
         let (items, crafting) = catalogues();
-        let pet_name = items
-            .definitions()
-            .find(|definition| definition.kind.source_id == 8)
-            .expect("source pet")
-            .name
-            .clone();
         let mut player = learned_player("", 0);
-        player.inventory.craft[0] = Some(items.new_slot(&pet_name, 1).unwrap());
-        let pet = player.inventory.craft[0].as_ref().unwrap();
-        let key = (pet.item_class * 5 + pet.quality + 1).to_string();
-        let rule = crafting.sublimation.as_ref().expect("sublimation table");
-        let level = rule.pet_level_by_target_score.get(&key).copied().unwrap_or(1);
-        let gold = rule.gold_by_target_score[&key];
-        let numen = rule.numen_by_target_score[&key];
+        player.level = 90;
+        player.gold = 10_000_000;
+        player.numen = 10_000_000;
+        let mut pet = items.new_slot("雪刃虎", 1).unwrap();
+        pet.pet_level = 90;
+        player.inventory.craft[0] = Some(pet);
+        let before = serde_json::to_value(&player).unwrap();
 
         // Act
         let prompt = crafting.cost_prompt(15, &player, &items);
+        let outcome = execute(
+            CraftOperation::Sublime as u8,
+            "",
+            &mut player,
+            &crafting,
+            &items,
+            20_000,
+            &mut StdRng::seed_from_u64(0),
+        );
 
         // Assert
-        assert_eq!(
-            prompt,
-            Some(CostPrompt::Confirm(format!(
-                "升华宠物需要等级{level}，金钱{gold}，元神{numen}。确定开始升华么？"
-            )))
-        );
+        assert_eq!(prompt, Some(CostPrompt::Refuse(sublimation_removed().into())));
+        assert_eq!((outcome.ok, outcome.reason.as_str()), (false, "sublimation-removed"));
+        assert_eq!(serde_json::to_value(&player).unwrap(), before);
     }
 
     #[test]
@@ -3363,31 +3242,6 @@ mod tests {
         // Assert
         assert!(!outcome.ok);
         assert_eq!(outcome.reason, "refine-player-level-too-low:45");
-    }
-
-    #[test]
-    fn sublime_of_an_unidentified_item_uses_its_own_reason() {
-        // Arrange (ITEM-12, GameMain.cpp:15497)
-        let (items, crafting) = catalogues();
-        let mut player = learned_player("", 0);
-        let mut blade = items.new_slot("金鳞刀", 1).unwrap();
-        blade.identified = false;
-        player.inventory.craft[0] = Some(blade);
-
-        // Act
-        let outcome = execute(
-            CraftOperation::Sublime as u8,
-            "",
-            &mut player,
-            &crafting,
-            &items,
-            20_000,
-            &mut StdRng::seed_from_u64(0),
-        );
-
-        // Assert
-        assert!(!outcome.ok);
-        assert_eq!(outcome.reason, "sublime-unidentified-item");
     }
 
     /// Two craft items appended in order, then the older one (slot 0) is

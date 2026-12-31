@@ -25,7 +25,6 @@ mod source_route_step;
 pub const CELL_WIDTH: u16 = 64;
 pub const CELL_HEIGHT: u16 = 32;
 /// Source `KmMapObst::SetObjObst` writes this only to the on-foot grid.
-pub const NPC_OBST: u16 = 65_533;
 pub const LOW_OBST: u16 = 65_534;
 pub const MAP_OBST: u16 = 65_535;
 const SOURCE_PATH_MAX_LENGTH: usize = 1_000;
@@ -74,31 +73,6 @@ pub struct SourcePath {
     pub waypoints: Vec<(u16, u16)>,
     pub effective_end: (u16, u16),
     pub target_was_blocked: bool,
-}
-
-/// One connection's live, source-visible actor occupancy at a path decision.
-/// These cells overlay the immutable `.obs` grid only while walking; the
-/// source's separate mounted/flying grid never receives `NPC_OBST` writes.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct SourceNpcOccupancy {
-    cells: HashSet<(u16, u16)>,
-}
-
-impl SourceNpcOccupancy {
-    pub(crate) fn mark(&mut self, x: u16, y: u16) {
-        self.cells.insert((x / CELL_WIDTH, y / CELL_HEIGHT));
-    }
-
-    fn contains(&self, cell: PathCell) -> bool {
-        let (Ok(col), Ok(row)) = (u16::try_from(cell.col), u16::try_from(cell.row)) else {
-            return false;
-        };
-        self.cells.contains(&(col, row))
-    }
-
-    pub(crate) fn contains_point(&self, x: u16, y: u16) -> bool {
-        self.cells.contains(&(x / CELL_WIDTH, y / CELL_HEIGHT))
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -326,32 +300,23 @@ impl PassGrid {
 
     /// Whether a walker at (`world_x`, `world_y`) can go anywhere: the cell
     /// is passable and the source FindPath's 8-neighbour expansion over
-    /// passable cells not held by a standing actor (`occupancy`, on foot
-    /// only) reaches at least `min_cells` cells. A two-cell pocket whose only
-    /// exit is a shopkeeper's cell is passable but not open.
+    /// passable cells reaches at least `min_cells` cells. A pocket walled in
+    /// on every side is passable but not open.
     pub(crate) fn is_open_point(
         &self,
         world_x: u16,
         world_y: u16,
         mounted: bool,
-        occupancy: &SourceNpcOccupancy,
         min_cells: usize,
     ) -> bool {
         let col = usize::from(world_x / CELL_WIDTH);
         let row = usize::from(world_y / CELL_HEIGHT);
-        self.open_region_at_least(col, row, mounted, occupancy, min_cells)
+        self.open_region_at_least(col, row, mounted, min_cells)
     }
 
-    fn walkable_cell(
-        &self,
-        col: isize,
-        row: isize,
-        mounted: bool,
-        occupancy: &SourceNpcOccupancy,
-    ) -> bool {
+    fn walkable_cell(&self, col: isize, row: isize, mounted: bool) -> bool {
         self.collision_cell(col, row)
             .is_some_and(|class| class.is_passable(mounted))
-            && (mounted || !occupancy.contains(PathCell { col, row }))
     }
 
     fn open_region_at_least(
@@ -359,7 +324,6 @@ impl PassGrid {
         col: usize,
         row: usize,
         mounted: bool,
-        occupancy: &SourceNpcOccupancy,
         min_cells: usize,
     ) -> bool {
         let (col, row) = (col as isize, row as isize);
@@ -386,7 +350,7 @@ impl PassGrid {
                 (-1, 1),
             ] {
                 let next = (c + dc, r + dr);
-                if !seen.contains(&next) && self.walkable_cell(next.0, next.1, mounted, occupancy) {
+                if !seen.contains(&next) && self.walkable_cell(next.0, next.1, mounted) {
                     seen.insert(next);
                     frontier.push(next);
                 }
@@ -403,7 +367,6 @@ impl PassGrid {
         world_x: u16,
         world_y: u16,
         mounted: bool,
-        occupancy: &SourceNpcOccupancy,
         min_cells: usize,
     ) -> Option<(u16, u16)> {
         let mut candidates: Vec<(i64, usize, usize)> = self
@@ -425,12 +388,7 @@ impl PassGrid {
         candidates.sort_unstable();
         candidates
             .iter()
-            .find(|(_, col, row)| {
-                !occupancy.contains(PathCell {
-                    col: *col as isize,
-                    row: *row as isize,
-                }) && self.open_region_at_least(*col, *row, mounted, occupancy, min_cells)
-            })
+            .find(|(_, col, row)| self.open_region_at_least(*col, *row, mounted, min_cells))
             .and_then(|(_, col, row)| Self::cell_centre(*col, *row))
     }
 
@@ -590,6 +548,10 @@ impl PassGrid {
     /// This intentionally retains the alternating A/B neighbor order, the
     /// source backtrace ties, both fixed search limits, diagonal corner steps,
     /// and the endpoint fallback used for blocked or disconnected targets.
+    ///
+    /// Only the map blocks a route. Characters never do: unlike the source's
+    /// `NPC_OBST` marks, nobody occupies a cell, so a walker passes straight
+    /// through standing NPCs, monsters and players.
     pub fn find_source_path(
         &self,
         start_x: u16,
@@ -598,26 +560,19 @@ impl PassGrid {
         end_y: u16,
         mounted: bool,
     ) -> Option<SourcePath> {
-        self.find_source_path_with_occupancy(
-            start_x,
-            start_y,
-            end_x,
-            end_y,
-            mounted,
-            &SourceNpcOccupancy::default(),
-        )
-    }
-
-    pub(crate) fn find_source_path_with_occupancy(
-        &self,
-        start_x: u16,
-        start_y: u16,
-        end_x: u16,
-        end_y: u16,
-        mounted: bool,
-        occupancy: &SourceNpcOccupancy,
-    ) -> Option<SourcePath> {
-        SourcePathfinder::new(self, mounted, occupancy).find(start_x, start_y, end_x, end_y)
+        crate::game_thread::may_compute("a route");
+        PATHFINDER_SCRATCH.with(|cell| {
+            if let Ok(mut scratch) = cell.try_borrow_mut() {
+                let path = SourcePathfinder::new(self, mounted, &mut scratch)
+                    .find(start_x, start_y, end_x, end_y);
+                path
+            } else {
+                let mut scratch = PathfinderScratch::default();
+                let path = SourcePathfinder::new(self, mounted, &mut scratch)
+                    .find(start_x, start_y, end_x, end_y);
+                path
+            }
+        })
     }
 
     fn random_source_npc_position(&self, rng: &mut impl Rng) -> Option<SourceNpcPosition> {
@@ -710,37 +665,52 @@ impl PassGrid {
     }
 }
 
-struct SourcePathfinder<'a> {
-    grid: &'a PassGrid,
-    mounted: bool,
-    occupancy: &'a SourceNpcOccupancy,
-    temporarily_cleared_end: Option<PathCell>,
-    /// Allocated by the first search; an obvious refusal needs none.
+#[derive(Default)]
+struct PathfinderScratch {
     distances: Vec<u16>,
     changed: Vec<usize>,
-    /// Cells which end a search besides its requested end
-    /// (`find_into_reach`), and the one which ended it.
-    goals: Vec<PathCell>,
-    reached: Option<PathCell>,
 }
 
-impl<'a> SourcePathfinder<'a> {
-    fn new(grid: &'a PassGrid, mounted: bool, occupancy: &'a SourceNpcOccupancy) -> Self {
+impl PathfinderScratch {
+    fn prepare(&mut self, len: usize) {
+        if self.distances.len() < len {
+            self.distances.resize(len, 0);
+        }
+        debug_assert!(self.changed.is_empty());
+    }
+
+    fn restore_changes(&mut self) {
+        while let Some(index) = self.changed.pop() {
+            self.distances[index] = 0;
+        }
+    }
+}
+
+thread_local! {
+    static PATHFINDER_SCRATCH: std::cell::RefCell<PathfinderScratch> =
+        std::cell::RefCell::new(PathfinderScratch::default());
+}
+
+struct SourcePathfinder<'a, 's> {
+    grid: &'a PassGrid,
+    mounted: bool,
+    scratch: &'s mut PathfinderScratch,
+}
+
+impl Drop for SourcePathfinder<'_, '_> {
+    fn drop(&mut self) {
+        self.scratch.restore_changes();
+    }
+}
+
+impl<'a, 's> SourcePathfinder<'a, 's> {
+    fn new(grid: &'a PassGrid, mounted: bool, scratch: &'s mut PathfinderScratch) -> Self {
+        scratch.prepare(grid.cols * grid.rows);
         Self {
             grid,
             mounted,
-            occupancy,
-            temporarily_cleared_end: None,
-            distances: Vec::new(),
-            changed: Vec::new(),
-            goals: Vec::new(),
-            reached: None,
+            scratch,
         }
-    }
-
-    fn allocate(&mut self) {
-        self.distances
-            .resize(self.grid.cols * self.grid.rows, 0_u16);
     }
 
     fn index(&self, cell: PathCell) -> Option<usize> {
@@ -757,13 +727,6 @@ impl<'a> SourcePathfinder<'a> {
             return -1;
         };
         match class {
-            CollisionClass::Passable
-                if !self.mounted
-                    && self.temporarily_cleared_end != Some(cell)
-                    && self.occupancy.contains(cell) =>
-            {
-                i32::from(NPC_OBST)
-            }
             CollisionClass::Passable => 0,
             CollisionClass::LowObstacle if self.mounted => 0,
             CollisionClass::LowObstacle => i32::from(LOW_OBST),
@@ -775,7 +738,7 @@ impl<'a> SourcePathfinder<'a> {
         let Some(index) = self.index(cell) else {
             return -1;
         };
-        let distance = self.distances[index];
+        let distance = self.scratch.distances[index];
         if distance == 0 {
             self.obstacle_value(cell)
         } else {
@@ -787,24 +750,22 @@ impl<'a> SourcePathfinder<'a> {
         let Some(index) = self.index(cell) else {
             return false;
         };
-        if self.changed.len() >= SOURCE_PATH_MAX_CHANGE {
+        if self.scratch.changed.len() >= SOURCE_PATH_MAX_CHANGE {
             return false;
         }
-        self.distances[index] = value;
-        self.changed.push(index);
+        self.scratch.distances[index] = value;
+        self.scratch.changed.push(index);
         true
     }
 
     fn clear_distance(&mut self, cell: PathCell) {
         if let Some(index) = self.index(cell) {
-            self.distances[index] = 0;
+            self.scratch.distances[index] = 0;
         }
     }
 
     fn restore_changes(&mut self) {
-        while let Some(index) = self.changed.pop() {
-            self.distances[index] = 0;
-        }
+        self.scratch.restore_changes();
     }
 
     fn expand(
@@ -827,8 +788,7 @@ impl<'a> SourcePathfinder<'a> {
             if next.len() < SOURCE_PATH_MAX_LENGTH {
                 next.push(candidate);
             }
-            if candidate == end || self.goals.contains(&candidate) {
-                self.reached = Some(candidate);
+            if candidate == end {
                 return true;
             }
             if next.len() >= SOURCE_PATH_MAX_LENGTH {
@@ -844,7 +804,7 @@ impl<'a> SourcePathfinder<'a> {
         let mut distance = 1_u16;
         self.set_distance(start, 1);
         loop {
-            if self.changed.len() >= SOURCE_PATH_MAX_CHANGE
+            if self.scratch.changed.len() >= SOURCE_PATH_MAX_CHANGE
                 || a.len() >= SOURCE_PATH_MAX_LENGTH
                 || a.is_empty()
             {
@@ -858,7 +818,7 @@ impl<'a> SourcePathfinder<'a> {
             }
             distance = distance.saturating_add(1);
 
-            if self.changed.len() >= SOURCE_PATH_MAX_CHANGE
+            if self.scratch.changed.len() >= SOURCE_PATH_MAX_CHANGE
                 || b.len() >= SOURCE_PATH_MAX_LENGTH
                 || b.is_empty()
             {
@@ -937,109 +897,6 @@ impl<'a> SourcePathfinder<'a> {
         }
     }
 
-    /// Every cell around `target` is blocked and an actor stands on at least
-    /// one of them: the heroes around a boss, not only terrain, close it off.
-    fn surrounded_by_actors(&self, target: PathCell) -> bool {
-        let mut by_actor = false;
-        for (dx, dy) in SOURCE_BACKTRACE {
-            match self.obstacle_value(PathCell {
-                col: target.col + dx,
-                row: target.row + dy,
-            }) {
-                0 => return false,
-                value => by_actor |= value == i32::from(NPC_OBST),
-            }
-        }
-        by_actor
-    }
-
-    /// Whether `find` can only refuse an occupied cell, decided without
-    /// searching the map. It refuses a route of one step (source
-    /// `EndObst && m_Length == 1`): the target stands next to the hero, or it
-    /// is surrounded and the straight line on which `find` then falls back has
-    /// its first free cell next to the hero, or none.
-    fn refused_by_actors(&self, start: PathCell, end: PathCell) -> bool {
-        let one_step =
-            |cell: PathCell| (start.col - cell.col).abs() <= 1 && (start.row - cell.row).abs() <= 1;
-        if one_step(end) {
-            return true;
-        }
-        if !self.surrounded_by_actors(end) {
-            return false;
-        }
-        let mut cell = end;
-        loop {
-            cell.col += (start.col - cell.col).signum();
-            cell.row += (start.row - cell.row).signum();
-            if cell == start || self.obstacle_value(cell) == 0 {
-                return one_step(cell);
-            }
-        }
-    }
-
-    /// Departure from `KmMapPath::FindPath`, which runs toward the target's own
-    /// cell and, when a full ring of heroes closes it off, stops wherever the
-    /// straight line leaves the ring, even where the attack does not reach: a
-    /// hero with a short weapon then stood there without hitting. Run to the
-    /// nearest free cell instead from which the target is within reach and in
-    /// sight. `None` when the target is not surrounded or no such cell is free.
-    fn find_into_reach(
-        &mut self,
-        start: (u16, u16),
-        target: (u16, u16),
-        reach: (u16, u16),
-        in_sight: impl Fn((u16, u16)) -> bool,
-    ) -> Option<SourcePath> {
-        let start = Self::cell_at(start)?;
-        let target_cell = Self::cell_at(target)?;
-        self.index(start)?;
-        if start == target_cell || !self.surrounded_by_actors(target_cell) {
-            return None;
-        }
-        let cols = isize::try_from(reach.0 / CELL_WIDTH).ok()? + 1;
-        let rows = isize::try_from(reach.1 / CELL_HEIGHT).ok()? + 1;
-        for row in -rows..=rows {
-            for col in -cols..=cols {
-                let cell = PathCell {
-                    col: target_cell.col + col,
-                    row: target_cell.row + row,
-                };
-                if self.obstacle_value(cell) == 0
-                    && Self::world_center(cell).is_some_and(|(x, y)| {
-                        x.abs_diff(target.0) <= reach.0
-                            && y.abs_diff(target.1) <= reach.1
-                            && in_sight((x, y))
-                    })
-                {
-                    self.goals.push(cell);
-                }
-            }
-        }
-        if self.goals.is_empty() {
-            return None;
-        }
-        self.allocate();
-        let distance = self.fill(start, start)?;
-        let end = self.reached?;
-        let waypoints = self
-            .plot_route(start, end, distance)?
-            .into_iter()
-            .map(Self::world_center)
-            .collect::<Option<Vec<_>>>()?;
-        Some(SourcePath {
-            effective_end: waypoints.last().copied()?,
-            waypoints,
-            target_was_blocked: true,
-        })
-    }
-
-    fn cell_at((x, y): (u16, u16)) -> Option<PathCell> {
-        Some(PathCell {
-            col: isize::try_from(x / CELL_WIDTH).ok()?,
-            row: isize::try_from(y / CELL_HEIGHT).ok()?,
-        })
-    }
-
     fn world_center(cell: PathCell) -> Option<(u16, u16)> {
         let col = u32::try_from(cell.col).ok()?;
         let row = u32::try_from(cell.row).ok()?;
@@ -1053,30 +910,20 @@ impl<'a> SourcePathfinder<'a> {
     }
 
     fn find(&mut self, start_x: u16, start_y: u16, end_x: u16, end_y: u16) -> Option<SourcePath> {
-        let start = Self::cell_at((start_x, start_y))?;
-        let requested_end = Self::cell_at((end_x, end_y))?;
+        let start = PathCell {
+            col: isize::try_from(start_x / CELL_WIDTH).ok()?,
+            row: isize::try_from(start_y / CELL_HEIGHT).ok()?,
+        };
+        let requested_end = PathCell {
+            col: isize::try_from(end_x / CELL_WIDTH).ok()?,
+            row: isize::try_from(end_y / CELL_HEIGHT).ok()?,
+        };
         self.index(start)?;
         self.index(requested_end)?;
         let end_obstacle = self.obstacle_value(requested_end);
-        // A waiting assistant asks this once per second beside its monster.
-        if start == requested_end
-            || (end_obstacle == i32::from(NPC_OBST) && self.refused_by_actors(start, requested_end))
-        {
-            return None;
-        }
-        self.search(start, requested_end)
-    }
-
-    /// `KmMapPath::FindPath`.
-    fn search(&mut self, start: PathCell, requested_end: PathCell) -> Option<SourcePath> {
-        let end_obstacle = self.obstacle_value(requested_end);
-        self.allocate();
         let mut end = if end_obstacle >= i32::from(LOW_OBST) {
             self.nearest_end(start, requested_end)
         } else {
-            // KmMapPath::FindPath temporarily sets a low/NPC-occupied target
-            // cell to zero, but rejects an occupied one-step route below.
-            self.temporarily_cleared_end = Some(requested_end);
             requested_end
         };
 
@@ -1109,7 +956,6 @@ impl<'a> SourcePathfinder<'a> {
             }
             end = self.distance_map_end(start, end);
             self.restore_changes();
-            self.temporarily_cleared_end = None;
         }
     }
 }
@@ -1281,11 +1127,10 @@ impl PassabilityMap {
         x: u16,
         y: u16,
         mounted: bool,
-        occupancy: &SourceNpcOccupancy,
         min_cells: usize,
     ) -> bool {
         self.grid(map_name)
-            .is_none_or(|grid| grid.is_open_point(x, y, mounted, occupancy, min_cells))
+            .is_none_or(|grid| grid.is_open_point(x, y, mounted, min_cells))
     }
 
     /// `PassGrid::nearest_open_point` on `map_name`.
@@ -1295,11 +1140,10 @@ impl PassabilityMap {
         x: u16,
         y: u16,
         mounted: bool,
-        occupancy: &SourceNpcOccupancy,
         min_cells: usize,
     ) -> Option<(u16, u16)> {
         self.grid(map_name)?
-            .nearest_open_point(x, y, mounted, occupancy, min_cells)
+            .nearest_open_point(x, y, mounted, min_cells)
     }
 
     pub(crate) fn is_source_route_step_passable(
@@ -1325,38 +1169,6 @@ impl PassabilityMap {
     ) -> Option<SourcePath> {
         self.grid(map_name)?
             .find_source_path(start_x, start_y, end_x, end_y, mounted)
-    }
-
-    pub(crate) fn find_source_path_with_occupancy(
-        &self,
-        map_name: &str,
-        start_x: u16,
-        start_y: u16,
-        end_x: u16,
-        end_y: u16,
-        mounted: bool,
-        occupancy: &SourceNpcOccupancy,
-    ) -> Option<SourcePath> {
-        self.grid(map_name)?
-            .find_source_path_with_occupancy(start_x, start_y, end_x, end_y, mounted, occupancy)
-    }
-
-    /// Route of a walking hero to the nearest free cell from which a target
-    /// surrounded by other actors is within `reach`.
-    pub(crate) fn find_path_into_reach(
-        &self,
-        map_name: &str,
-        start: (u16, u16),
-        target: (u16, u16),
-        reach: (u16, u16),
-        occupancy: &SourceNpcOccupancy,
-    ) -> Option<SourcePath> {
-        SourcePathfinder::new(self.grid(map_name)?, false, occupancy).find_into_reach(
-            start,
-            target,
-            reach,
-            |(x, y)| self.is_source_assistant_attack_line_clear(map_name, x, y, target.0, target.1),
-        )
     }
 
     pub fn random_source_npc_position(
@@ -1805,261 +1617,24 @@ mod tests {
     }
 
     #[test]
-    fn source_npc_occupancy_changes_the_live_corridor_route_when_actor_vacates() {
-        // Arrange: a standing NPC occupies the only on-foot route. The source
-        // pathfinder may still approach the nearest reachable cell.
-        let grid = PassGrid::from_values(7, 1, vec![0; 7]);
-        let start = center(0, 0);
-        let end = center(6, 0);
-        let mut occupied = SourceNpcOccupancy::default();
-        occupied.mark(center(3, 0).0, center(3, 0).1);
-
-        // Act: find once while the NPC stands, then with a fresh vacated view.
-        let blocked = grid
-            .find_source_path_with_occupancy(start.0, start.1, end.0, end.1, false, &occupied)
-            .expect("approach occupied corridor");
-        let vacated = grid
-            .find_source_path_with_occupancy(
-                start.0,
-                start.1,
-                end.0,
-                end.1,
-                false,
-                &SourceNpcOccupancy::default(),
-            )
-            .expect("full vacated route");
-
-        // Assert: identical player/target coordinates are insufficient to
-        // reuse an earlier path failure after live occupancy changes.
-        assert_eq!(blocked.effective_end, center(2, 0));
-        assert_eq!(vacated.effective_end, end);
-        assert_eq!(vacated.waypoints.len(), 6);
-    }
-
-    #[test]
-    fn source_occupied_target_is_temporarily_opened_but_adjacent_run_is_rejected() {
-        // Arrange: NPC_OBST is below LOW_OBST, so the source clears that
-        // requested endpoint for its search and restores it afterwards.
-        let grid = PassGrid::from_values(5, 1, vec![0; 5]);
-        let start = center(0, 0);
-        let target = center(2, 0);
-        let mut occupied = SourceNpcOccupancy::default();
-        occupied.mark(start.0, start.1);
-        occupied.mark(target.0, target.1);
-
-        // Act
-        let approach = grid
-            .find_source_path_with_occupancy(start.0, start.1, target.0, target.1, false, &occupied)
-            .expect("non-adjacent occupied target");
-        let adjacent = center(1, 0);
-        let mut adjacent_occupied = SourceNpcOccupancy::default();
-        adjacent_occupied.mark(adjacent.0, adjacent.1);
-        let one_step = grid.find_source_path_with_occupancy(
-            start.0,
-            start.1,
-            adjacent.0,
-            adjacent.1,
-            false,
-            &adjacent_occupied,
-        );
-
-        // Assert: `KmMapPath::FindPath` rejects `EndObst && m_Length == 1`.
-        assert_eq!(approach.effective_end, target);
-        assert!(approach.target_was_blocked);
-        assert_eq!(approach.waypoints, vec![adjacent, target]);
-        assert!(one_step.is_none());
-    }
-
-    #[test]
-    fn a_refusal_without_a_search_is_the_one_the_source_search_gives() {
-        // Arrange: random walls, crowds and rings around an occupied target.
-        let mut rng = rand::rngs::StdRng::seed_from_u64(0x21_7a);
-        let (mut without_search, mut after_search) = (0, 0);
-        for _ in 0..4_000 {
-            let density = rng.gen_range(0..7);
-            let values = (0..12 * 12)
-                .map(|_| {
-                    if rng.gen_range(0..20) < density {
-                        MAP_OBST
-                    } else {
-                        0
-                    }
-                })
-                .collect::<Vec<_>>();
-            let grid = PassGrid::from_values(12, 12, values);
-            let mut cell = || (rng.gen_range(0..12_u16), rng.gen_range(0..12_u16));
-            let (start, target) = (cell(), cell());
-            let mut occupied = SourceNpcOccupancy::default();
-            for (col, row) in (0..density * 3).map(|_| cell()).chain([start, target]) {
-                occupied.mark(center(col, row).0, center(col, row).1);
-            }
-            if density > 2 {
-                for (dx, dy) in SOURCE_BACKTRACE {
-                    if let (Some(col), Some(row)) = (
-                        target.0.checked_add_signed(dx as i16),
-                        target.1.checked_add_signed(dy as i16),
-                    ) {
-                        occupied.mark(center(col, row).0, center(col, row).1);
-                    }
-                }
-            }
-            let cell_of = |(col, row): (u16, u16)| PathCell {
-                col: col as isize,
-                row: row as isize,
-            };
-            if start == target
-                || grid.collision_at(center(target.0, target.1).0, center(target.0, target.1).1)
-                    != CollisionClass::Passable
-            {
-                continue;
-            }
-
-            // Act
-            let refused = SourcePathfinder::new(&grid, false, &occupied)
-                .refused_by_actors(cell_of(start), cell_of(target));
-            let searched = SourcePathfinder::new(&grid, false, &occupied)
-                .search(cell_of(start), cell_of(target));
-
-            // Assert: the short cut never takes a route away.
-            assert!(!refused || searched.is_none(), "{start:?} {target:?}");
-            without_search += u32::from(refused);
-            after_search += u32::from(!refused && searched.is_none());
-        }
-        assert!(without_search > 500, "{without_search}");
-        eprintln!("refused at once {without_search}, after a search {after_search}");
-    }
-
-    /// The real obstacle data of the map of 幽冥鹰王.
-    fn boss_map() -> PassabilityMap {
-        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        PassabilityMap::load(&data)
-    }
-
-    const BOSS_MAP: &str = "花雨洞二层";
-    /// Reach of a short weapon skill such as 释家/武道/001.
-    const SHORT_REACH: (u16, u16) = (128, 64);
-
-    fn ring(target: (u16, u16), free: usize) -> SourceNpcOccupancy {
-        let (col, row) = (target.0 / CELL_WIDTH, target.1 / CELL_HEIGHT);
-        let mut occupied = SourceNpcOccupancy::default();
-        occupied.mark(target.0, target.1);
-        for (dx, dy) in SOURCE_BACKTRACE.into_iter().skip(free) {
-            let (x, y) = center(
-                col.checked_add_signed(dx as i16).unwrap(),
-                row.checked_add_signed(dy as i16).unwrap(),
-            );
-            occupied.mark(x, y);
-        }
-        occupied
-    }
-
-    #[test]
-    fn behind_a_full_ring_the_route_ends_where_the_weapon_reaches() {
-        // Arrange: heroes come from every side to a boss standing anywhere in
-        // its cell, all eight cells around it taken.
-        let maps = boss_map();
-        for (dx, dy) in [(0, 0), (20, 8), (-20, -8), (31, -15), (-32, 15)] {
-            let (x, y) = center(87, 131);
-            let target = (x.saturating_add_signed(dx), y.saturating_add_signed(dy));
-            let occupied = ring(target, 0);
-            for (col, row) in [
-                (80, 131),
-                (95, 131),
-                (87, 121),
-                (87, 141),
-                (80, 124),
-                (95, 139),
-            ] {
-                let start = center(col, row);
-
-                // Act
-                let path = maps
-                    .find_path_into_reach(BOSS_MAP, start, target, SHORT_REACH, &occupied)
-                    .expect("a free place in reach");
-
-                // Assert
-                let end = path.effective_end;
-                assert!(
-                    end.0.abs_diff(target.0) <= SHORT_REACH.0
-                        && end.1.abs_diff(target.1) <= SHORT_REACH.1,
-                    "{start:?} -> {end:?}, boss {target:?}"
-                );
-                let mut from = start;
-                for &(x, y) in &path.waypoints {
-                    assert!(!occupied.contains_point(x, y), "through a hero at {x},{y}");
-                    assert!(maps.is_passable(BOSS_MAP, x, y, false), "wall at {x},{y}");
-                    assert!(
-                        from.0.abs_diff(x) <= CELL_WIDTH && from.1.abs_diff(y) <= CELL_HEIGHT,
-                        "jump to {x},{y}"
-                    );
-                    from = (x, y);
-                }
-            }
-        }
-    }
-
-    #[test]
-    fn a_target_with_a_free_side_keeps_the_source_route() {
+    fn mounted_routes_ignore_low_obstacles_but_not_map_walls() {
         // Arrange
-        let maps = boss_map();
-        let target = center(87, 131);
-
-        // Act
-        let path = maps.find_path_into_reach(
-            BOSS_MAP,
-            center(80, 131),
-            target,
-            SHORT_REACH,
-            &ring(target, 1),
-        );
-
-        // Assert
-        assert!(path.is_none());
-    }
-
-    #[test]
-    fn a_target_without_a_free_place_in_reach_gives_no_route() {
-        // Arrange: a second ring stands around the first.
-        let maps = boss_map();
-        let target = center(87, 131);
-        let mut occupied = ring(target, 0);
-        for col in 84..=90 {
-            for row in 128..=134 {
-                let (x, y) = center(col, row);
-                occupied.mark(x, y);
-            }
-        }
-
-        // Act
-        let path =
-            maps.find_path_into_reach(BOSS_MAP, center(80, 131), target, SHORT_REACH, &occupied);
-
-        // Assert
-        assert!(path.is_none());
-    }
-
-    #[test]
-    fn source_mounted_grid_ignores_npc_and_low_obstacles_but_not_map_walls() {
-        // Arrange: mounted/flying FindPath reads m_ObstMount, which does not
-        // receive on-foot NPC_OBST writes or LOW_OBST cells.
         let mut values = vec![0; 6];
         values[2] = LOW_OBST;
         let grid = PassGrid::from_values(6, 1, values.clone());
         let start = center(0, 0);
         let end = center(5, 0);
-        let mut occupied = SourceNpcOccupancy::default();
-        occupied.mark(center(3, 0).0, center(3, 0).1);
 
         // Act
         let on_foot = grid
-            .find_source_path_with_occupancy(start.0, start.1, end.0, end.1, false, &occupied)
+            .find_source_path(start.0, start.1, end.0, end.1, false)
             .expect("on-foot fallback");
         let mounted = grid
-            .find_source_path_with_occupancy(start.0, start.1, end.0, end.1, true, &occupied)
+            .find_source_path(start.0, start.1, end.0, end.1, true)
             .expect("mounted route");
         values[4] = MAP_OBST;
         let walled = PassGrid::from_values(6, 1, values)
-            .find_source_path_with_occupancy(start.0, start.1, end.0, end.1, true, &occupied)
+            .find_source_path(start.0, start.1, end.0, end.1, true)
             .expect("mounted wall fallback");
 
         // Assert
@@ -2172,5 +1747,32 @@ mod tests {
             end.0.abs_diff(yan_laohan.0) < 200 && end.1.abs_diff(yan_laohan.1) < 100,
             "route stopped outside NPC talk range: {end:?}"
         );
+    }
+
+    #[test]
+    fn pathfinder_scratch_reuse_leaves_no_stale_distances_across_grid_sizes() {
+        let small = PassGrid::from_values(10, 10, vec![0u16; 100]);
+        let mut blocked_values = vec![0u16; 20 * 20];
+        for row in 0..20 {
+            blocked_values[row * 20 + 10] = MAP_OBST;
+        }
+        let blocked = PassGrid::from_values(20, 20, blocked_values);
+
+        let first = small
+            .find_source_path(32, 16, 256, 128, false)
+            .expect("small grid route");
+        // Unreachable cross-wall query on a larger grid grows and dirties the scratch buffer.
+        let detoured = blocked.find_source_path(32, 16, 544, 16, false);
+        assert!(detoured.is_some());
+        // Subsequent query on the smaller grid must yield the exact same route and leave scratch clean.
+        let second = small
+            .find_source_path(32, 16, 256, 128, false)
+            .expect("small grid route after larger blocked query");
+        assert_eq!(first.waypoints, second.waypoints);
+        PATHFINDER_SCRATCH.with(|cell| {
+            let scratch = cell.borrow();
+            assert!(scratch.changed.is_empty());
+            assert!(scratch.distances.iter().all(|&v| v == 0));
+        });
     }
 }

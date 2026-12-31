@@ -1,60 +1,18 @@
 use crate::session::Outgoing;
 use crate::{
-    assistant::{self, ActivityKind, Intent, NavigationExecution},
+    assistant::{
+        self,
+        walks::{PlannedWalk, WalkFor},
+        ActivityKind, Intent,
+    },
     session::{
         assistant_cast::{CommandPort, SessionPort},
         assistant_pickup,
     },
-    world::{SessionVisibility, World},
 };
-use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState, S2cMsg};
-
-/// The hero is as near to his monster as the shortest weapon needs and has no
-/// attack ready this second. `Assistant.cpp` then calls `DoRun`, and
-/// `KmMapPath::FindPath` refuses the step into an occupied cell: he waits where
-/// he is. This is the ordinary wait between two attacks, not an unreachable
-/// monster, so it counts as an attempt but is no warning.
-const BESIDE_TARGET: &str = "beside-target";
-
-fn beside_target(player: &PlayerState, world: &World, intent: &Intent) -> bool {
-    let Intent::NavigateToEntity {
-        activity: ActivityKind::Combat,
-        target_entity_id,
-        ..
-    } = intent
-    else {
-        return false;
-    };
-    world
-        .maps
-        .get(&player.map)
-        .and_then(|map| map.find_npc(target_entity_id))
-        .is_some_and(|npc| player.x.abs_diff(npc.x) <= 128 && player.y.abs_diff(npc.y) <= 64)
-}
-
-/// All assistant DoRun branches share the source state/effect gate. Planning
-/// a valid path is not permission to move while rooted, faint, or jumping.
-fn plan(
-    player: &PlayerState,
-    world: &World,
-    visibility: &SessionVisibility,
-    intent: &Intent,
-    movement_id: u64,
-    now_ms: u64,
-) -> Result<(NavigationExecution, S2cMsg), &'static str> {
-    if !super::source_run::allowed(player, world.simulation_clock.now()) || player.on_sale {
-        return Err("movement-disabled");
-    }
-    let occupied = assistant::source_visible_npc_occupancy(player, world, visibility);
-    assistant::plan_navigation_with_occupancy(player, world, intent, movement_id, now_ms, &occupied)
-        .map_err(|error| {
-            if error == "navigation-unreachable" && beside_target(player, world, intent) {
-                BESIDE_TARGET
-            } else {
-                error
-            }
-        })
-}
+use super::next_movement_id;
+use crate::world::World;
+use xlqy3_shared::models::{C2sMsg, EntityState, PlayerState};
 
 /// `Assistant.cpp` chases a target with `GpSpc->DoRun(Npc->m_X, Npc->m_Y)`:
 /// the same ordinary Run the player issues, not a private motion scheduler.
@@ -91,18 +49,11 @@ pub(in crate::session) async fn chase(
     ) {
         let mut world = port.world.lease().await;
         if !super::reaffirm::eligible(port.player, &world) {
+            let reason = super::reaffirm::ineligible_reason(port.player);
+            super::ignored::note(port.player, &mut world, *navigation_id, reason, now_ms);
             return Ok(());
         }
-        let destination = world.maps.get(&port.player.map).and_then(|map| {
-            map.find_npc(target_entity_id)
-                .map(|target| (target.x, target.y))
-                .or_else(|| {
-                    map.floor_items
-                        .iter()
-                        .find(|item| item.id == *target_entity_id)
-                        .map(|item| (item.x, item.y))
-                })
-        });
+        let destination = assistant::sight::where_is(&world, port.player, target_entity_id);
         if let (Some(destination), Some(route)) = (
             destination,
             world.assistant_navigations.get_mut(&port.player.name),
@@ -135,32 +86,86 @@ pub(in crate::session) async fn chase(
                     destination,
                     now_ms,
                 );
+                world.ask_next_walk(port.player);
                 return Ok(());
             }
         }
     }
-    let planned = {
+    // Step one: ask a worker for the route.
+    let asked = {
         let mut world = port.world.lease().await;
-        world.next_assistant_movement_id =
-            world.next_assistant_movement_id.saturating_add(1).max(1);
-        let movement_id = world.next_assistant_movement_id;
-        plan(
-            port.player,
-            &world,
-            port.visibility,
-            intent,
-            movement_id,
-            now_ms,
-        )
+        if !super::source_run::allowed(port.player, world.simulation_clock.now())
+            || port.player.on_sale
+        {
+            Err("movement-disabled")
+        } else {
+            assistant::resolve_entity_navigation_target(port.player, &world, intent)
+                .map(|target| world.plan_walk(port.player, WalkFor::Intent(intent.clone()), target))
+        }
     };
-    let (execution, motion_plan) = match planned {
-        Ok(planned) => planned,
-        Err(error) => return reject(port, intent, error).await,
+    match asked {
+        Ok(Some(planned)) => set_out(port, intent, planned, now_ms).await,
+        Ok(None) => Ok(()),
+        Err(error) => reject(port, intent, error, now_ms).await,
+    }
+}
+
+/// Step two: the route is planned, or could not be.
+pub(super) async fn set_out(
+    port: &mut SessionPort<'_>,
+    intent: &Intent,
+    planned: PlannedWalk,
+    now_ms: u64,
+) -> anyhow::Result<()> {
+    let Intent::NavigateToEntity {
+        run_id,
+        revision,
+        navigation_id,
+        ..
+    } = intent
+    else {
+        return Ok(());
+    };
+    if !super::ownership::current(port, *run_id, *revision, *navigation_id).await
+        || port.player.dead
+    {
+        return Ok(());
+    }
+    let Some(path) = super::usable_route(port, &planned, *navigation_id, now_ms).await else {
+        return Ok(());
+    };
+    let built = {
+        let mut world = port.world.lease().await;
+        if !super::source_run::allowed(port.player, world.simulation_clock.now())
+            || port.player.on_sale
+        {
+            Err("movement-disabled")
+        } else {
+            // The target may have walked on meanwhile. The next callback
+            // changes the destination of the run, as for any moving target.
+            assistant::resolve_entity_navigation_target(port.player, &world, intent).and_then(
+                |_| {
+                    let movement_id = next_movement_id(&mut world);
+                    assistant::build_entity_navigation(
+                        port.player,
+                        path,
+                        intent,
+                        movement_id,
+                        now_ms,
+                        planned.question.to,
+                    )
+                },
+            )
+        }
+    };
+    let (execution, motion_plan) = match built {
+        Ok(built) => built,
+        Err(error) => return reject(port, intent, error, now_ms).await,
     };
     // `FindPath` failure returns before `ChangeState(NPC_RUN)`. Only a route
     // that reached the target is allowed to cancel the current action.
     let Some(&(dest_x, dest_y)) = execution.waypoints.last() else {
-        return reject(port, intent, "navigation-unreachable").await;
+        return reject(port, intent, "navigation-unreachable", now_ms).await;
     };
     CommandPort::execute(
         port,
@@ -183,7 +188,7 @@ pub(in crate::session) async fn chase(
         && port.player.pending_resource_action.is_none()
         && port.player.basic_attack_phase == crate::session::BASIC_ATTACK_IDLE;
     if !accepted || !super::ownership::current(port, *run_id, *revision, *navigation_id).await {
-        return reject(port, intent, "movement-disabled").await;
+        return reject(port, intent, "movement-disabled", now_ms).await;
     }
     {
         let mut world = port.world.lease().await;
@@ -197,6 +202,27 @@ pub(in crate::session) async fn chase(
     }
     port.response.push(Outgoing::Message(motion_plan));
     Ok(())
+}
+
+/// The hero is as near to his monster as the shortest weapon needs and has no
+/// attack ready this second: he waits where he is. This is the ordinary wait
+/// between two attacks, not an unreachable monster, so it counts as an attempt
+/// but is no warning.
+fn waits_beside_target(player: &PlayerState, world: &World, intent: &Intent, error: &str) -> bool {
+    let Intent::NavigateToEntity {
+        activity: ActivityKind::Combat,
+        target_entity_id,
+        ..
+    } = intent
+    else {
+        return false;
+    };
+    error == "navigation-unreachable"
+        && world
+            .maps
+            .get(&player.map)
+            .and_then(|map| map.find_npc(target_entity_id))
+            .is_some_and(|npc| player.x.abs_diff(npc.x) <= 128 && player.y.abs_diff(npc.y) <= 64)
 }
 
 /// Lets a hero without a usable skill swing from where he stands.
@@ -233,15 +259,22 @@ fn mark_stuck_beside(player: &PlayerState, world: &mut World, intent: &Intent) {
 
 /// A refused chase keeps the existing per-connection handling: the run is told
 /// its navigation failed, and an unreachable drop is hidden for this
-/// connection only, never deleted from the shared map.
-async fn reject(port: &mut SessionPort<'_>, intent: &Intent, error: &str) -> anyhow::Result<()> {
+/// connection only, never deleted from the shared map. A target without a way
+/// to it is left alone for a while after a few tries.
+async fn reject(
+    port: &mut SessionPort<'_>,
+    intent: &Intent,
+    error: &str,
+    now_ms: u64,
+) -> anyhow::Result<()> {
+    let beside = waits_beside_target(port.player, &port.world.open(), intent, error);
     if let Intent::NavigateToEntity {
         navigation_id,
         target_entity_id,
         ..
     } = intent
     {
-        if error == BESIDE_TARGET {
+        if beside {
             tracing::debug!(
                 player = %port.player.name,
                 target = %target_entity_id,
@@ -259,8 +292,12 @@ async fn reject(port: &mut SessionPort<'_>, intent: &Intent, error: &str) -> any
     }
     let hidden = {
         let mut world = port.world.lease().await;
-        if error == BESIDE_TARGET {
+        if beside {
             mark_stuck_beside(port.player, &mut world, intent);
+        } else if error == "navigation-unreachable" {
+            if let Some(runtime) = world.assistant_runtimes.get_mut(&port.player.name) {
+                runtime.remember_unreachable(intent, (port.player.x, port.player.y), now_ms);
+            }
         }
         assistant_pickup::reject_plan(&mut world, port.player, port.visibility, intent, error)
     };

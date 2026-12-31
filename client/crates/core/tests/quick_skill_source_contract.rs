@@ -1,4 +1,4 @@
-use xlqy_core::{reduce, ServerAction, UiEvent, UiModel};
+use xlqy_core::{reduce, reduce_with_world, ServerAction, UiEvent, UiModel, WorldSnapshot};
 
 #[test]
 fn accepted_quick_skill_becomes_the_source_right_click_slot() {
@@ -91,4 +91,21 @@ fn right_click_selects_the_current_skill_without_casting() {
     // Assert
     assert!(actions.is_empty());
     assert_eq!(model.current_quick_skill, 7);
+}
+
+#[test]
+fn vending_blocks_quick_skill_hotkey_with_source_log_line() {
+    // Arrange: source GameMain.cpp:2287-2291 logs "摆摊时不能使用技能" and does not cast.
+    let mut model = UiModel::default();
+    model.current_quick_skill = 2;
+    let mut world = WorldSnapshot::default();
+    world.on_sale = true;
+
+    // Act
+    let actions = reduce_with_world(&mut model, UiEvent::QuickSkill(5), &world);
+
+    // Assert
+    assert!(actions.is_empty());
+    assert_eq!(model.current_quick_skill, 2);
+    assert_eq!(model.chat_notice.as_deref(), Some("摆摊时不能使用技能"));
 }

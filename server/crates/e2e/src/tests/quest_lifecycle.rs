@@ -22,7 +22,7 @@ async fn talk_collect(c: &mut TestClient, npc_name: &str) -> Vec<String> {
             Duration::from_millis(400)
         };
         match c.recv_timeout(t).await {
-            Some(S2cMsg::Chat { text, .. }) => lines.push(text),
+            Some(S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }) => lines.push(text),
             Some(msg) => c.received.push(msg),
             None => break,
         }

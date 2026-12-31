@@ -21,18 +21,9 @@ fn scene() -> (MapInstance, PassabilityMap) {
 }
 
 fn start(map: &mut MapInstance, terrain: &PassabilityMap, target: (u16, u16)) {
-    let route = chase_npc_to_position(
-        &mut map.npcs[0],
-        "测试地图",
-        target.0,
-        target.1,
-        terrain,
-        0,
-        0,
-        None,
-    )
-    .unwrap();
-    map.install_npc_route(map.npcs[0].id.clone(), route);
+    let wish = chase_npc_to_position(&mut map.npcs[0], "测试地图", target.0, target.1, 0, 0, None)
+        .unwrap();
+    map.want_routes(vec![wish], terrain);
 }
 
 fn advance(map: &mut MapInstance, terrain: &PassabilityMap, start: Instant, ms: u64) {
@@ -505,58 +496,32 @@ async fn production_scheduler_keeps_world_ai_at_one_hz_while_movement_runs_at_25
 }
 
 #[tokio::test]
-async fn the_world_tick_runs_on_the_world_owner() {
+async fn there_is_only_one_world_tick() {
     // Arrange
     let clock = engine_clock::controlled_clock_at(10_000);
     clock.pause().unwrap();
     let mut world = validation_world();
     world.set_simulation_clock(clock.clone());
     let world = crate::world::share(world);
+    let tick = || {
+        tokio::spawn(tick_loop(
+            world.clone(),
+            "unused".into(),
+            crate::session::tick_hooks(),
+        ))
+    };
+    let task = tick();
+    wait_world(&world, |w| w.source_reward_timer_ticks == 1 && w.work_stats.frames == 1).await;
 
-    // Act
-    let task = tokio::spawn(tick_loop(
-        world.clone(),
-        "unused".into(),
-        crate::session::tick_hooks(),
-    ));
-    wait_world(&world, |w| w.source_reward_timer_ticks == 1).await;
-    let posted = world.run(|w, _| w.source_reward_timer_ticks).await;
+    // Act: the second one ends at once.
+    let second = tokio::time::timeout(Duration::from_secs(5), tick()).await;
     task.abort();
 
-    // Assert: the owner ran the frame as its tick and runs posted jobs.
-    assert_eq!(posted, Ok(1));
-    assert!(world.stats().ticks() >= 1);
-}
-
-#[tokio::test]
-async fn the_daily_task_reward_clear_waits_for_a_held_script_gate() {
-    // Arrange: a task reward on record and the gate held by a character.
-    let mut world = validation_world();
-    world
-        .source_death_scripts
-        .record_task_reward("甲", "任务", 1, 0, 0, 0);
-    let world = crate::world::share(world);
-    let _owner = world.start(None).unwrap();
-    let gate = crate::script_gate::acquire(&world, "甲").await;
-
-    // Act
-    world
-        .run(|w, ctx| clear_task_rewards_when_free(w, ctx))
-        .await
-        .unwrap();
-    let while_held = world
-        .run(|w, _| w.source_death_scripts.task_reward_count())
-        .await
-        .unwrap();
-    drop(gate);
-    let after_release = world
-        .run(|w, _| w.source_death_scripts.task_reward_count())
-        .await
-        .unwrap();
-
     // Assert
-    assert_eq!(while_held, 1);
-    assert_eq!(after_release, 0);
+    assert!(second.is_ok());
+    let world = world.lease().await;
+    assert_eq!(world.source_reward_timer_ticks, 1);
+    assert_eq!(world.work_stats.frames, 1);
 }
 
 #[test]

@@ -92,6 +92,9 @@ table NpcView {
   // fade teammates to 16/32 and non-teammates to 1/32 unless EFFECT_FIND_HIDE
   // is active (GameMain.cpp:1333-1345, KmNpc.cpp:559-579). Appended last.
   hidden: bool;
+  // XLQY 3.0 Title System: player-worn cosmetic overhead title ("" = hidden) and tier 0..4.
+  active_title: string;
+  active_title_tier: uint8;
 }
 
 // ── Floor item (source-nearby dropped loot) ──────────────────────────────────

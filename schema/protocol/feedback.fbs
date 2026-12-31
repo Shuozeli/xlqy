@@ -1,0 +1,25 @@
+// 问题反馈 (feedback), 2026-12-27: what a player writes about a bug goes to
+// the server, which keeps it for the operator (docs/feedback.md).
+//
+// One request, one answer. The client has the texts of the answers.
+// Append-only: older field slots and enum values are a wire ABI.
+namespace xlqy3.proto;
+
+enum FeedbackResult : uint8 {
+  Stored = 0,      // kept
+  NotStored = 1,   // the server could not write it; try again
+  TooSoon = 2,     // the last one was only seconds ago
+  DailyLimit = 3,  // no more today
+  Unsuitable = 4,  // empty or too long
+  SinglePlayer = 5, // the game on the player's own computer has no operator
+}
+
+table C2sFeedback {
+  text:string;
+  /// What the client knows about itself: version, system, graphics card.
+  details:string;
+}
+
+table S2cFeedbackResult {
+  result:FeedbackResult;
+}

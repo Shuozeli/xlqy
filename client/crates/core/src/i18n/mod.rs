@@ -260,10 +260,18 @@ impl DisplayNames {
 }
 
 static ACTIVE_NAMES: RwLock<Option<DisplayNames>> = RwLock::new(None);
+static ACTIVE_NAMES_VERSION: AtomicU64 = AtomicU64::new(0);
+
+/// Changes with every name table; `None` while names are shown as they are.
+pub fn display_names_version() -> Option<u64> {
+    let slot = ACTIVE_NAMES.read().unwrap_or_else(|poison| poison.into_inner());
+    slot.as_ref().map(|_| ACTIVE_NAMES_VERSION.load(Ordering::Relaxed))
+}
 
 /// Replace the process name table (Bevy client: each login catalogue).
 pub fn install_display_names(names: DisplayNames) {
     let mut slot = ACTIVE_NAMES.write().unwrap_or_else(|poison| poison.into_inner());
+    ACTIVE_NAMES_VERSION.fetch_add(1, Ordering::Relaxed);
     *slot = (!names.is_empty()).then_some(names);
 }
 
@@ -274,6 +282,49 @@ pub fn display_name(name: &str) -> String {
         Some(names) => names.display(name).to_owned(),
         None => name.to_owned(),
     }
+}
+
+/// [`display_name`] with the count when there is more than one: `名称×3`,
+/// `Name x3` in English.
+pub fn counted_name(name: &str, count: u64) -> String {
+    let shown = display_name(name);
+    match (count, ui_locale()) {
+        (0 | 1, _) => shown,
+        (_, Locale::ZhCn) => format!("{shown}×{count}"),
+        (_, Locale::En) => format!("{shown} x{count}"),
+    }
+}
+
+/// An attribute line of a 3.0 item: `暴击率 +5%`, `★ 天生：暴击率 +5%` or
+/// `24h 五行专精 +8%`. The attribute's name goes through the name table.
+pub fn display_stat_line(line: &str) -> String {
+    stat_line_with(line, display_name)
+}
+
+/// What stands before a random attribute of a piece: a golden one, any other.
+pub const INNATE_LEADS: [&str; 2] = ["★ 天生：", "• 天生："];
+
+fn stat_line_with(line: &str, shown: impl Fn(&str) -> String) -> String {
+    let (lead, rest) = INNATE_LEADS
+        .into_iter()
+        .find_map(|lead| Some((tr_ui(lead), line.strip_prefix(lead)?)))
+        .or_else(|| Some(("24h ", line.strip_prefix("24h ")?)))
+        .unwrap_or(("", line));
+    match rest.split_once(" +") {
+        Some((name, bonus)) => format!("{lead}{} +{bonus}", shown(name)),
+        None => format!("{lead}{}", shown(rest)),
+    }
+}
+
+/// Whether what the player typed (in small letters) is in the name, as it is
+/// stored or as it is shown.
+pub fn name_matches(name: &str, typed: &str) -> bool {
+    matches_with(name, typed, display_name)
+}
+
+fn matches_with(name: &str, typed: &str, shown: impl Fn(&str) -> String) -> bool {
+    name.to_lowercase().contains(typed)
+        || stat_line_with(name, shown).to_lowercase().contains(typed)
 }
 
 /// A Chinese label that is either a glossary name (skill, item, NPC, map:

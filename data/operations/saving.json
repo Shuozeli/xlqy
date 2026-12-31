@@ -1,0 +1,6 @@
+{
+  "format": "xlqy-saving",
+  "version": 1,
+  "write_limit_ms": 15000,
+  "stop_limit_ms": 3000
+}

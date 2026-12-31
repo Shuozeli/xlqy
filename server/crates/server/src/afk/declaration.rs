@@ -43,14 +43,44 @@ pub(crate) enum ActivityEvent {
     WindTerraceRun,
     /// The week's 周活跃 (sum of daily 活跃度) reaching `count`.
     WeekActivity,
+    /// Any of the three above it: a tower floor or a rewarded trial.
+    DungeonRun,
+    /// One blue or red elite killed in 华中.
+    CentralEliteKill,
+    /// One world boss killed with a share in it.
+    WorldBossKill,
+    /// `count` of the material `item`, handed in at once at the 活动大使.
+    MaterialDelivery,
 }
 
 impl ActivityEvent {
-    fn period(self) -> ActivityPeriod {
+    fn fits(self, period: ActivityPeriod) -> bool {
         match self {
-            Self::WeekActivity => ActivityPeriod::Weekly,
-            _ => ActivityPeriod::Daily,
+            Self::MaterialDelivery => true,
+            Self::WeekActivity | Self::WorldBossKill => period == ActivityPeriod::Weekly,
+            _ => period == ActivityPeriod::Daily,
         }
+    }
+
+    /// Whether a goal for `self` counts what happened.
+    pub(crate) fn counts(self, happened: Self) -> bool {
+        let dungeon = [
+            Self::TowerFloorClear,
+            Self::BeastValleyRun,
+            Self::WindTerraceRun,
+        ];
+        self == happened || (self == Self::DungeonRun && dungeon.contains(&happened))
+    }
+
+    /// The event of a kill, if goals count it. `npc_class`: 1 and 2 are the
+    /// elites with a green and with a blue name.
+    pub(crate) fn kill(npc_name: &str, npc_class: u8, map: &str) -> Option<Self> {
+        let bosses = &crate::v3_config::current().world_bosses;
+        if bosses.places().any(|boss| boss.name == npc_name) {
+            return Some(Self::WorldBossKill);
+        }
+        let elite = matches!(npc_class, 1 | 2) && crate::v3_rules::is_central_china_map(map);
+        elite.then_some(Self::CentralEliteKill)
     }
 
     /// The event of a finished 灵兽谷 / 御风台 run.
@@ -69,6 +99,9 @@ pub(crate) struct ActivityDecl {
     pub(crate) id: String,
     pub(crate) period: ActivityPeriod,
     pub(crate) event: ActivityEvent,
+    /// The material of a `material_delivery`.
+    #[serde(default)]
+    pub(crate) item: Option<String>,
     pub(crate) count: u32,
     pub(crate) rewards: Vec<RewardEntry>,
 }
@@ -129,13 +162,21 @@ impl ActivityCatalogue {
             );
             ensure!(ids.insert(task.id.as_str()), "duplicate task id {}", task.id);
             ensure!(
-                events.insert(task.event),
+                events.insert((task.event, &task.item)),
                 "task {}: event {:?} is declared twice",
                 task.id,
                 task.event
             );
             ensure!(
-                task.event.period() == task.period,
+                task.item.is_some() == (task.event == ActivityEvent::MaterialDelivery),
+                "task {}: only a material delivery names an item",
+                task.id
+            );
+            if let Some(item) = task.item.as_ref().filter(|_| items.len() > 0) {
+                ensure!(items.definition(item).is_some(), "task {}: unknown {item}", task.id);
+            }
+            ensure!(
+                task.event.fits(task.period),
                 "task {}: event {:?} does not fit period {:?}",
                 task.id,
                 task.event,
@@ -143,6 +184,7 @@ impl ActivityCatalogue {
             );
             let max = match task.event {
                 ActivityEvent::WeekActivity => 700,
+                ActivityEvent::MaterialDelivery => 200,
                 _ => 10,
             };
             ensure!(

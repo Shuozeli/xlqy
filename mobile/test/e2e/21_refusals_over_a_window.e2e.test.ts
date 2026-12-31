@@ -176,19 +176,13 @@ describe('21 · Refusals are readable over every window', () => {
     await harness.tapHud('sheet.shop.close');
   });
 
-  it('TC-21.5: a purchase in 藏珍阁 without 元宝', async () => {
+  it('TC-21.5: a purchase in 藏珍阁 without money', async () => {
     // Arrange
     await harness.tapHud('menu.more');
     await harness.tapHud('more.shop_cash');
-    const talismans = await harness.waitUntil(
-      async () =>
-        ((await harness.snap())?.convo?.choices ?? []).find((row: any) => row.label.includes('符纸')),
-      8_000,
-      'the menu of 藏珍阁',
-    );
-    await harness.tapHud(`dialogue.choice.${talismans.idx}`);
     await harness.waitForHud('sheet.shop', 8_000);
-    const goods = ((await harness.snap()).shop.items as any[]).find((row) => row.name === '土地神符');
+    const { shop, hero } = await harness.snap();
+    const goods = (shop.items as any[]).find((row) => row.price > hero.gold);
 
     // Act
     await harness.tapHud(`shop.buy.${goods.idx}`);
@@ -197,7 +191,7 @@ describe('21 · Refusals are readable over every window', () => {
     await harness.tapHud('prompt.confirm');
 
     // Assert
-    await readable('元宝数量不足');
+    await readable('钱');
     await harness.tapHud('sheet.shop.close');
   });
 

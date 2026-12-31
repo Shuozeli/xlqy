@@ -162,9 +162,11 @@ fn life_skill_window_projects_the_independent_combined_container() {
     let mut s = sim();
     s.dispatch("open:生活技能");
     let panel = s.view().life_skill.expect("life skill view");
-    assert_eq!(panel.operations.len(), 21);
+    // 升华 (15) is gone.
+    assert_eq!(panel.operations.len(), 19);
+    assert!(panel.operations.iter().all(|entry| entry.label != "升华"));
     assert_eq!(panel.operations[0].label, "造帽子");
-    assert_eq!(panel.operations[20].label, "销毁");
+    assert_eq!(panel.operations[18].label, "销毁");
     assert_eq!(panel.slots.len(), 32);
 }
 
@@ -388,20 +390,18 @@ fn decompose_and_epurate_start_without_a_recipe_and_send_the_empty_name() {
 }
 
 #[test]
-fn refine_and_sublime_ask_the_server_for_the_cost_confirm() {
-    // ITEM-01 / ITEM-04: 炼化 (14) and 升华 (15) start without a recipe and
-    // the confirm sentence comes from the server.
-    for action in [14_u8, 15] {
-        // Arrange
-        let mut s = sim();
+fn refine_asks_the_server_for_the_cost_confirm() {
+    // ITEM-01 / ITEM-04: 炼化 (14) starts without a recipe and the confirm
+    // sentence comes from the server.
+    // Arrange
+    let mut s = sim();
 
-        // Act
-        let actions = start(&mut s, action, 1);
+    // Act
+    let actions = start(&mut s, 14, 1);
 
-        // Assert
-        assert_eq!(actions, vec![ServerAction::CraftPrompt { action }]);
-        assert!(s.model.modal.is_none());
-    }
+    // Assert
+    assert_eq!(actions, vec![ServerAction::CraftPrompt { action: 14 }]);
+    assert!(s.model.modal.is_none());
 }
 
 #[test]
@@ -438,14 +438,14 @@ fn a_server_cost_refusal_is_a_notice_that_starts_nothing() {
     reduce(
         &mut s.model,
         UiEvent::CraftPrompt {
-            action: 15,
+            action: 14,
             ok: false,
-            sentence: "只有宠物才能升华".into(),
+            sentence: "此物品无法炼化".into(),
         },
     );
     assert!(matches!(
         &s.model.modal,
-        Some(xlqy_core::Modal::Notice { msg, .. }) if msg == "只有宠物才能升华"
+        Some(xlqy_core::Modal::Notice { msg, .. }) if msg == "此物品无法炼化"
     ));
 
     // Act
@@ -468,6 +468,8 @@ fn a_locked_inventory_refuses_every_life_skill_before_any_confirm() {
         icon: String::new(),
         qty: 1,
         enchant: 0,
+        item_class: 0,
+        has_v3_enchant: false,
         equip_kind: None,
         equippable: false,
         usable: false,
@@ -507,7 +509,8 @@ fn combined_list_scroll_is_independent_and_clamped_by_the_view() {
         },
     );
     let panel = s.view().life_skill.expect("combined view");
-    assert_eq!(panel.scroll_starts[0], 10);
+    // 20 operations, 11 rows.
+    assert_eq!(panel.scroll_starts[0], 9);
     assert_eq!(panel.scroll_starts[1], 0);
     assert_eq!(panel.scroll_starts[2], 0);
 }

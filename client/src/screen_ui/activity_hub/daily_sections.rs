@@ -12,6 +12,9 @@ use super::theme::{
 };
 use crate::screen_ui::frame::ScreenFrame;
 
+mod special_hall;
+pub(crate) use special_hall::draw_special_hall;
+
 const PARENT: &str = "activity-hub.daily";
 
 pub(super) fn draw_bottom_sections(
@@ -39,18 +42,18 @@ pub(super) fn draw_bottom_sections(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("活动专项任务（独立）"),
         font_md.clone(),
-        LABEL,
+        super::theme::GOLD_TITLE,
     );
     draw_ios_pill(
         ui,
         frame,
         "activity-hub.daily.more-offers",
         (ox + left_w - 68.0, bot_y + 6.0, 58.0, 18.0),
-        xlqy_core::tr!("接取更多"),
+        xlqy_core::tr!("专项大厅"),
         IOS_BLUE_SOFT,
         IOS_BLUE,
         now,
-        ActivityHubEvent::OpenAmbassadorPage("daily".into()),
+        ActivityHubEvent::ToggleSpecialHall,
     );
 
     if data.activity_quests.is_empty() {
@@ -85,7 +88,7 @@ pub(super) fn draw_bottom_sections(
                 let chip = frame.rect(ox + left_w - 58.0, ry + 4.0, 48.0, 16.0);
                 ui.painter().rect_filled(chip, 8.0 * s, IOS_GREEN_SOFT);
                 ui.painter().text(chip.center(), Align2::CENTER_CENTER, xlqy_core::tr!("已达标"), font_sm.clone(), IOS_GREEN);
-            } else {
+            } else if xlqy_core::can_give_up(&q.id) {
                 draw_ios_pill(
                     ui,
                     frame,
@@ -110,9 +113,9 @@ pub(super) fn draw_bottom_sections(
     ui.painter().text(
         frame.rect(right_x + 12.0, bot_y + 8.0, right_w - 24.0, 14.0).left_center(),
         Align2::LEFT_CENTER,
-        xlqy_core::tr!("循环与离线"),
+        xlqy_core::tr!("日常循环与三轨"),
         font_md,
-        LABEL,
+        super::theme::GOLD_TITLE,
     );
     let cyc = xlqy_core::tr!(
         "今日循环 {}/{} (+5活跃)",
@@ -134,50 +137,45 @@ pub(super) fn draw_bottom_sections(
         IOS_GREEN,
     );
 
-    // Indented hairline + iOS Settings Toggle Row
+    // Indented hairline + 3.0 Map-Policy Status Pill (no dead offline-AFK toggle)
     let sep_y = frame.rect(right_x, bot_y + 60.0, right_w, 1.0).top();
     ui.painter().line_segment(
         [Pos2::new(afk_rect.left() + 12.0 * s, sep_y), Pos2::new(afk_rect.right() - 12.0 * s, sep_y)],
         Stroke::new(0.8, SEPARATOR),
     );
-    let off_src = (right_x + 10.0, bot_y + 66.0, right_w - 20.0, 24.0);
-    let off_rect = frame.rect(off_src.0, off_src.1, off_src.2, off_src.3);
-    let off_resp = frame.interact(ui, "activity-hub.daily.toggle-offline", off_rect);
-    let off_label = if data.afk.offline_enabled {
-        xlqy_core::tr!("离线挂机 · 已开")
-    } else {
-        xlqy_core::tr!("离线挂机 · 已关")
-    };
+    let rule_src = (right_x + 10.0, bot_y + 67.0, right_w - 20.0, 22.0);
+    let rule_rect = frame.rect(rule_src.0, rule_src.1, rule_src.2, rule_src.3);
+    let rule_label = xlqy_core::tr!("华东/秘境可挂机 · 华中手打");
+    ui.painter().rect_filled(
+        rule_rect,
+        egui::CornerRadius::same((8.0 * s) as u8),
+        super::theme::IOS_ORANGE_SOFT,
+    );
+    ui.painter().rect_stroke(
+        rule_rect,
+        egui::CornerRadius::same((8.0 * s) as u8),
+        Stroke::new(0.8, super::theme::CARD_EDGE),
+        egui::StrokeKind::Inside,
+    );
     ui.painter().text(
-        Pos2::new(off_rect.left() + 2.0 * s, off_rect.center().y),
-        Align2::LEFT_CENTER,
-        off_label,
+        rule_rect.center(),
+        Align2::CENTER_CENTER,
+        rule_label,
         font_sm,
-        LABEL,
+        super::theme::GOLD_TITLE,
     );
-    let sw_rect = egui::Rect::from_min_size(
-        Pos2::new(off_rect.right() - 32.0 * s, off_rect.center().y - 9.0 * s),
-        egui::vec2(30.0 * s, 18.0 * s),
-    );
-    let knob = super::animate_toggle(ui.ctx(), "daily.offline", data.afk.offline_enabled, now);
-    fx::paint_ios_toggle(ui.painter(), sw_rect, data.afk.offline_enabled, knob);
-    if off_resp.clicked() {
-        frame
-            .events
-            .push(UiEvent::ActivityHub(ActivityHubEvent::ToggleOffline));
-    }
     frame.record(
-        "activity-hub.daily.toggle-offline",
+        "activity-hub.daily.track-rule",
         PARENT,
-        UiNodeKind::Button,
-        off_src,
+        UiNodeKind::Text,
+        rule_src,
         vec![UiPaintTrace::Text {
-            value: off_label.into(),
-            role: "activity-hub.action".into(),
+            value: rule_label.into(),
+            role: "activity-hub.track-rule".into(),
             font_size_centi: 980,
             color: "text".into(),
         }],
-        Some("typed_ui_event"),
+        None,
     );
 }
 
@@ -197,17 +195,21 @@ pub(super) fn draw_ios_pill(
     let rect = frame.rect(src.0, src.1, src.2, src.3);
     let resp = frame.interact(ui, id, rect);
     let s = frame.plane.scale;
-    let draw_bg = if resp.hovered() {
-        Color32::from_rgba_premultiplied(
-            bg.r().saturating_add(16),
-            bg.g().saturating_add(16),
-            bg.b().saturating_add(16),
-            bg.a(),
-        )
+    if bg == super::theme::CTA_BG {
+        fx::paint_gold_cta(ui.painter(), rect, rect.height() * 0.5, resp.hovered());
     } else {
-        bg
-    };
-    crate::screen_ui::glass::paint_capsule(ui.painter(), rect, rect.height() * 0.5, draw_bg);
+        let draw_bg = if resp.hovered() {
+            Color32::from_rgba_premultiplied(
+                bg.r().saturating_add(16),
+                bg.g().saturating_add(16),
+                bg.b().saturating_add(16),
+                bg.a(),
+            )
+        } else {
+            bg
+        };
+        crate::screen_ui::glass::paint_capsule(ui.painter(), rect, rect.height() * 0.5, draw_bg);
+    }
     ui.painter().text(
         rect.center(),
         Align2::CENTER_CENTER,
@@ -230,6 +232,13 @@ pub(super) fn draw_ios_pill(
                 now,
                 false,
                 xlqy_core::tr!("已领取赛季奖励！"),
+            ),
+            ActivityHubEvent::AcceptActivityOffer(_) => super::trigger_burst(
+                ui.ctx(),
+                rect.center(),
+                now,
+                true,
+                xlqy_core::tr!("已接取专项活动任务！"),
             ),
             _ => {}
         }

@@ -1,3 +1,4 @@
+use crate::screen_ui::guide_link;
 use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, source_text};
 use crate::ui::{
     ItemRef, SlotRef, TradeAct, TradeSide, TradeView, UiEvent, WindowId, WorldSnapshot,
@@ -42,6 +43,7 @@ pub fn draw(
         (289.0, 28.0, 15.0, 15.0),
         UiEvent::CloseWindow(WindowId::Trade),
     );
+    guide_link::beside_close(ui, frame, "window.Trade", xlqy_core::guide_links::GuideTopic::Trading, (289.0, 28.0, 15.0, 15.0));
     for (id, value, rect) in [
         (
             "trade.partner.name",
@@ -204,7 +206,11 @@ fn slots(
         let id = format!("trade.{prefix}.slot.{index}");
         let target = frame.rect(rect.0, rect.1, rect.2, rect.3);
         if let Some(value) = value {
+            let s = frame.plane.scale;
+            let (tier, flags) = crate::screen_ui::slot_aura::classify_item_view(value);
+            crate::screen_ui::slot_aura::paint_slot_aura_back(ui, target, 2.5 * s, s, tier, flags);
             crate::screen_ui::inventory::paint_item(ui, frame.plane, target, value);
+            crate::screen_ui::slot_aura::paint_slot_aura_front(ui, target, 2.5 * s, s, tier, flags);
         }
         let source_hovered = ui.input(|input| {
             input

@@ -228,10 +228,12 @@ static func scroll_to_hud(hud_id: String) -> bool:
 	while cur != null:
 		if cur is ScrollContainer:
 			var sc := cur as ScrollContainer
-			sc.ensure_control_visible(ctrl)
+			# Read both before the list moves: the places follow a frame later.
+			var from := sc.scroll_vertical
 			var rel_y := ctrl.get_global_rect().position.y - sc.get_global_rect().position.y
+			sc.ensure_control_visible(ctrl)
 			if rel_y < 0.0 or rel_y + ctrl.size.y > sc.size.y:
-				sc.scroll_vertical = maxi(0, int(round(float(sc.scroll_vertical) + rel_y - sc.size.y * 0.35)))
+				sc.scroll_vertical = maxi(0, int(round(float(from) + rel_y - sc.size.y * 0.35)))
 			scrolled = true
 		cur = cur.get_parent()
 	if scrolled:
@@ -281,6 +283,54 @@ static func wrap_label(
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return lbl
+
+## Text whose links can be tapped. `lines` holds lines of
+## `[text, "#rrggbb" or "", link or -1]`; `on_link` gets the link's number.
+static func link_text(
+	lines: Array,
+	font_sz: int,
+	col: Color,
+	hud_id: String,
+	on_link: Callable
+) -> RichTextLabel:
+	var rich := RichTextLabel.new()
+	rich.fit_content = true
+	rich.scroll_active = false
+	rich.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rich.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A finger that starts on the text still scrolls the sheet.
+	rich.mouse_filter = Control.MOUSE_FILTER_PASS
+	rich.add_theme_font_size_override("normal_font_size", fs(font_sz))
+	rich.add_theme_color_override("default_color", col)
+	rich.meta_underlined = true
+	for n in range(lines.size()):
+		if n > 0:
+			rich.newline()
+		for run: Array in lines[n]:
+			var link := int(run[2])
+			var own := str(run[1])
+			if link >= 0:
+				rich.push_meta(link)
+				rich.push_color(Color.html(own) if own != "" else COL_JADE)
+			elif own != "":
+				rich.push_color(Color.html(own))
+			rich.add_text(str(run[0]))
+			if link >= 0 or own != "":
+				rich.pop()
+			if link >= 0:
+				rich.pop()
+	# A finger that moved was scrolling, not tapping.
+	var down := [Vector2.ZERO]
+	rich.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			down[0] = rich.get_global_mouse_position()
+	)
+	rich.meta_clicked.connect(func(meta: Variant) -> void:
+		if rich.get_global_mouse_position().distance_to(down[0]) < fs(font_sz):
+			on_link.call(int(meta))
+	)
+	tag_hud(rich, hud_id)
+	return rich
 
 static func apply_btn_style(
 	btn_node: Button,
@@ -398,7 +448,8 @@ static func progress_bar(pct: float, fill_col: Color, h: float = 8.0) -> Progres
 	pb.add_theme_stylebox_override("fill", style_box(fill_col, Color(0, 0, 0, 0), int(h * 0.5), 0, 0, 0))
 	return pb
 
-static func async_icon(asset_ref: String, fallback_text: String, sz: Vector2 = Vector2(36, 36)) -> Control:
+## `light` is that of the item (`SlotLight.gd`).
+static func async_icon(asset_ref: String, fallback_text: String, sz: Vector2 = Vector2(36, 36), light: int = 0) -> Control:
 	var box := CenterContainer.new()
 	box.custom_minimum_size = sz
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -412,6 +463,7 @@ static func async_icon(asset_ref: String, fallback_text: String, sz: Vector2 = V
 	fb.visible = (fallback_text != "")
 	box.add_child(fb)
 	box.add_child(tr)
+	SlotLight.put(box, light)
 	if asset_ref != "" and bridge != null:
 		var tex: Texture2D = bridge.get_texture(asset_ref)
 		if tex != null:
@@ -435,7 +487,7 @@ static func load_texture(tr: TextureRect, uri: String, on_done: Callable) -> voi
 	tr.set_meta("on_done", on_done)
 	async_tex_nodes.append(tr)
 
-static func attach_btn_icon(btn_node: Button, asset_ref: String, icon_sz: Vector2 = Vector2(26, 26), left_pad: int = 38) -> Button:
+static func attach_btn_icon(btn_node: Button, asset_ref: String, icon_sz: Vector2 = Vector2(26, 26), left_pad: int = 38, light: int = 0) -> Button:
 	if asset_ref == "":
 		return btn_node
 	for st_name in ["normal", "hover", "pressed", "focus", "disabled"]:
@@ -444,7 +496,7 @@ static func attach_btn_icon(btn_node: Button, asset_ref: String, icon_sz: Vector
 			var dup := (sb as StyleBoxFlat).duplicate() as StyleBoxFlat
 			dup.content_margin_left = left_pad
 			btn_node.add_theme_stylebox_override(st_name, dup)
-	var ic := async_icon(asset_ref, "", icon_sz)
+	var ic := async_icon(asset_ref, "", icon_sz, light)
 	ic.anchor_top = 0.5
 	ic.anchor_bottom = 0.5
 	ic.offset_left = 7.0
@@ -454,10 +506,10 @@ static func attach_btn_icon(btn_node: Button, asset_ref: String, icon_sz: Vector
 	btn_node.add_child(ic)
 	return btn_node
 
-static func attach_slot_icon(btn_node: Button, asset_ref: String, icon_sz: Vector2 = Vector2(22, 22)) -> Button:
+static func attach_slot_icon(btn_node: Button, asset_ref: String, icon_sz: Vector2 = Vector2(22, 22), light: int = 0) -> Button:
 	if asset_ref == "":
 		return btn_node
-	var ic := async_icon(asset_ref, "", icon_sz)
+	var ic := async_icon(asset_ref, "", icon_sz, light)
 	ic.anchor_left = 0.0
 	ic.anchor_top = 0.5
 	ic.anchor_bottom = 0.5
@@ -506,16 +558,21 @@ static func _texture_done(tr: TextureRect, tex: Texture2D) -> void:
 	layout_dirty = true
 
 const RAIL_W := 108.0
+## As many tabs as fit under each other; more stand in two columns.
+const RAIL_ROWS := 8
 
 ## Tabs one under the other, for the left or right edge of a window.
 static func tab_rail(hud_id: String, tabs: Array, active_tab: String, on_select: Callable) -> Control:
-	var rail := VBoxContainer.new()
-	rail.custom_minimum_size = Vector2(RAIL_W, 0)
-	rail.add_theme_constant_override("separation", 7)
+	var two := tabs.size() > RAIL_ROWS
+	var width := 80.0 if two else RAIL_W
+	var rail := GridContainer.new()
+	rail.columns = 2 if two else 1
+	rail.add_theme_constant_override("h_separation", 6)
+	rail.add_theme_constant_override("v_separation", 7)
 	for t in tabs:
 		var tid := str(t["id"])
 		var tb := btn(str(t["label"]), "%s.tab.%s" % [hud_id, tid], "active" if tid == active_tab else "default", 14, 56.0)
-		tb.custom_minimum_size = Vector2(RAIL_W, 56)
+		tb.custom_minimum_size = Vector2(width, 56)
 		tb.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		tb.pressed.connect(func() -> void: on_select.call(tid))
 		rail.add_child(tb)
@@ -556,6 +613,7 @@ static func make_sheet(
 	backdrop.add_child(center)
 
 	var sheet := card_panel(Color(COL_BG_DARK, 0.985), COL_GOLD, 12, 16, 10, hud_id)
+	FrameArt.dress(sheet, "window")
 	sheet.custom_minimum_size = Vector2(sheet_w, sheet_h)
 	sheet.mouse_filter = Control.MOUSE_FILTER_STOP
 	center.add_child(sheet)
@@ -580,6 +638,11 @@ static func make_sheet(
 	header.add_child(spacer)
 	# Where `MessageStrip` lies.
 	backdrop.set_meta("title_gap", spacer)
+
+	# Behind the gap: a narrow gap lends `MessageStrip` the title in front of it.
+	var topic := str(bridge.guide_topic(hud_id, active_tab)) if bridge != null else ""
+	if topic != "":
+		header.add_child(GuidePage.key(topic, "%s.guide" % hud_id))
 
 	var header_right := HBoxContainer.new()
 	header_right.add_theme_constant_override("separation", 8)
@@ -691,7 +754,8 @@ static func export_hud_to_bridge(vp: Viewport) -> void:
 				rects_dict[k] = prev_hud_rects[k]
 				texts_dict[ks] = extract_control_text(ctrl)
 			continue
-		var gr: Rect2 = _clip_to_scroll_ancestors(ctrl, ctrl.get_global_rect())
+		# What hangs over the edge of the screen cannot be touched there.
+		var gr: Rect2 = _clip_to_scroll_ancestors(ctrl, ctrl.get_global_rect()).intersection(vp.get_visible_rect())
 		if gr.size.x < 8.0 or gr.size.y < 14.0:
 			continue
 		var p0: Vector2 = final_xform * gr.position

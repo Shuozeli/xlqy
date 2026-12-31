@@ -105,15 +105,12 @@ pub(super) fn announce(writer: &mut Out, player: &PlayerState, loaded: &Loaded, 
             changed_at_server_ms: now_ms,
         }));
     }
-    writer.push(Outgoing::Message(S2cMsg::Chat {
-        channel: xlqy3_shared::chat_channel::SYSTEM,
-        from: String::new(),
-        to: String::new(),
-        text: xlqy3_shared::tr!(
+    writer.push(Outgoing::Message(
+        xlqy3_shared::chat_channel::assistant_line(xlqy3_shared::tr!(
             "仙侣助手没有可用的攻击技能，已自动加载：{}",
             loaded.skill_names.join("、")
-        ),
-    }));
+        )),
+    ));
 }
 
 #[cfg(test)]

@@ -4,7 +4,7 @@ use xlqy3_test_world::{parse, EquipmentSlotSeed, ItemReference, StaticReferenceC
 const WORLD: &str = include_str!("fixtures/assistant-maintenance.world.json");
 
 #[test]
-fn maintenance_browser_world_has_one_damaged_unidentified_weapon() {
+fn maintenance_browser_world_has_one_damaged_weapon() {
     // Arrange
     let references = StaticReferenceCatalogue {
         maps: BTreeSet::from(["杭州城".to_string()]),
@@ -35,5 +35,4 @@ fn maintenance_browser_world_has_one_damaged_unidentified_weapon() {
     assert_eq!(weapon.slot, 7);
     assert_eq!(weapon.item, "金鳞刀");
     assert_eq!(weapon.wear, Some(50));
-    assert!(!weapon.identified);
 }

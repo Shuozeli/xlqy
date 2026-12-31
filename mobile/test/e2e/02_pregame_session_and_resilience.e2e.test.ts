@@ -47,10 +47,18 @@ describe('02 · Pre-Game Lifecycle, Auto-Resume, Server Reconnect & Duplicate-Lo
 
     // TC-02.3: Register fresh account
     const acct = `ses${Date.now() % 1_000_000}`;
-    await harness.fillInput('login.account', acct);
-    await harness.fillInput('login.password', 'pass1234');
-    await sleep(100);
     await harness.tapHud('login.register');
+    await harness.waitForHud('register.qq', 5_000);
+    await harness.tapHud('register.submit');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.session?.register?.note?.includes('3–30') ? true : null),
+      4_000,
+      'an empty form is refused',
+    );
+    harness.pressBack();
+    await harness.waitForHud('login.submit', 5_000);
+    await harness.registerAccount(acct, 'pass1234');
+    await harness.tapHud('login.submit');
 
     await harness.waitUntil(
       async () => {

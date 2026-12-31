@@ -10,12 +10,10 @@ use xlqy_core::system_settings::UiScale;
 use crate::ui::{self, SystemOption};
 
 /// Options the phone does not offer. A window covers the stick and the world,
-/// so nobody can walk with one open; the phone has no error reports at all;
-/// the rest change nothing on the desktop either (kept there as the original
+/// so nobody can walk with one open; the rest change nothing on the desktop either (kept there as the original
 /// has them).
-const NOT_ON_PHONE: [SystemOption; 7] = [
+const NOT_ON_PHONE: [SystemOption; 6] = [
     SystemOption::CloseWindowsOnMove,
-    SystemOption::ErrorReports,
     SystemOption::TradeEnabled,
     SystemOption::AutoMedicine,
     SystemOption::GoldAcquisitionTip,

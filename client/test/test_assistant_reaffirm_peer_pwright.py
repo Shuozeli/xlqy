@@ -37,7 +37,7 @@ def arrange(monkeypatch, fail_peer=False):
         role: {"account": role, "name": role} for role in ("owner", "peer")}}}
     monkeypatch.setattr(SUBJECT, "server_clock",
                         lambda backend, command: calls.append(("server", command)))
-    monkeypatch.setattr(SUBJECT.PEER, "select",
+    monkeypatch.setattr(SUBJECT.MOTION, "select",
                         lambda browser: calls.append((browser.role, "select")))
 
     def login(browser, url, account, name):
@@ -46,7 +46,7 @@ def arrange(monkeypatch, fail_peer=False):
             raise RuntimeError("peer login failed")
         return {"opened": True}
 
-    monkeypatch.setattr(SUBJECT.PEER, "login_seeded", login)
+    monkeypatch.setattr(SUBJECT.MOTION, "login_seeded", login)
     return owner, peer, args, report, calls
 
 
@@ -102,8 +102,8 @@ def test_sample_distinguishes_drawn_pose_authority_and_clock_bases(monkeypatch) 
     peer.ev = lambda expression: {"paused": True, "seconds": 3}
     remote = {"remote": {"world_x": 300, "world_y": 400, "frame_url": "/run",
                          "render_intent": {"world_position": [100, 200], "state": 2}}}
-    monkeypatch.setattr(SUBJECT.PEER, "actor_view", lambda browser, actor: remote)
-    monkeypatch.setattr(SUBJECT.PEER, "peer_sprite_gate", lambda view, actor: True)
+    monkeypatch.setattr(SUBJECT.MOTION, "actor_view", lambda browser, actor: remote)
+    monkeypatch.setattr(SUBJECT.MOTION, "peer_sprite_gate", lambda view, actor: True)
 
     # Act
     row = SUBJECT.sample(owner, peer, "actor", 100, 10000)
@@ -124,7 +124,7 @@ def test_initialize_mainloop_uses_due_poll_then_verifies_counter_zero(monkeypatc
     after = {"mainloop_initialized": 1, "mainloop_counter": 0, "sim_ms": 1120,
              "mainloop_last_ms": 1120, "mainloop_next_due_ms": 2120}
     phases = iter((before, after))
-    monkeypatch.setattr(SUBJECT.PHASE, "scheduler_phase", lambda *unused: next(phases))
+    monkeypatch.setattr(SUBJECT.MOTION, "scheduler_phase", lambda *unused: next(phases))
     monkeypatch.setattr(SUBJECT, "advance_natural_pair", lambda *arguments:
                         calls.append(("natural", arguments[-1])) or {"before": before, "after": after})
 
@@ -139,7 +139,7 @@ def test_initialize_mainloop_uses_due_poll_then_verifies_counter_zero(monkeypatc
 def test_prestart_callback_credit_is_rejected_not_silently_reset(monkeypatch) -> None:
     # Arrange
     owner, peer, args, report, calls = arrange(monkeypatch)
-    monkeypatch.setattr(SUBJECT.PHASE, "scheduler_phase",
+    monkeypatch.setattr(SUBJECT.MOTION, "scheduler_phase",
                         lambda *unused: {"mainloop_initialized": 1, "mainloop_counter": 1})
 
     # Act
@@ -156,7 +156,7 @@ def test_next_callback_is_derived_from_phase_and_acknowledged(monkeypatch) -> No
     before = {"mainloop_initialized": 1, "mainloop_counter": 0, "sim_ms": 1120,
               "mainloop_next_due_ms": 2120}
     after = {**before, "mainloop_counter": 1, "sim_ms": 2120}
-    monkeypatch.setattr(SUBJECT.PHASE, "scheduler_phase", lambda *unused: before)
+    monkeypatch.setattr(SUBJECT.MOTION, "scheduler_phase", lambda *unused: before)
     monkeypatch.setattr(SUBJECT, "advance_natural_pair", lambda *arguments:
                         calls.append(("natural", arguments[-1])) or {"before": before, "after": after})
 
@@ -170,7 +170,7 @@ def test_next_callback_is_derived_from_phase_and_acknowledged(monkeypatch) -> No
 def test_natural_advance_preserves_clock_order_without_explicit_ai(monkeypatch) -> None:
     # Arrange
     owner, peer, args, report, calls = arrange(monkeypatch)
-    monkeypatch.setattr(SUBJECT.PHASE, "advance_natural_frames", lambda backend, frames, name, browsers:
+    monkeypatch.setattr(SUBJECT.MOTION, "advance_natural_frames", lambda backend, frames, name, browsers:
                         calls.append(("natural_frames", frames, name, browsers)) or {"frames": frames})
 
     # Act
@@ -190,8 +190,8 @@ def test_sample_labels_live_scheduler_clock_separately(monkeypatch) -> None:
     peer.ev = lambda expression: {"paused": True, "seconds": 3}
     remote = {"remote": {"world_x": 300, "world_y": 400, "frame_url": "/run",
                          "render_intent": {"world_position": [100, 200], "state": 2}}}
-    monkeypatch.setattr(SUBJECT.PEER, "actor_view", lambda browser, actor: remote)
-    monkeypatch.setattr(SUBJECT.PEER, "peer_sprite_gate", lambda view, actor: True)
+    monkeypatch.setattr(SUBJECT.MOTION, "actor_view", lambda browser, actor: remote)
+    monkeypatch.setattr(SUBJECT.MOTION, "peer_sprite_gate", lambda view, actor: True)
     phase = {"sim_ms": 12345, "mainloop_counter": 2, "paused": 1}
 
     # Act

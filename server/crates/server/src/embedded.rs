@@ -77,6 +77,8 @@ impl EmbeddedServer {
             ws_plain_bind: format!("127.0.0.1:{port}"),
             #[cfg(unix)]
             ws_unix_socket: None,
+            #[cfg(unix)]
+            admin_socket: None,
             data: options.data.clone(),
             storage_url,
             desktop_local: true,
@@ -216,6 +218,8 @@ fn run_embedded(
     status: &Arc<(Mutex<EmbeddedStatus>, Condvar)>,
     workers: usize,
 ) -> Result<()> {
+    // A phone has no operator who could ask for the conversion.
+    crate::old_save::check(&config.storage_url, false)?;
     // Same stack as the dedicated server's workers (see `main.rs`).
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .enable_all()
@@ -286,6 +290,40 @@ mod tests {
         // Assert
         assert!(matches!(status, EmbeddedStatus::Failed(_)), "{status:?}");
         assert!(server.port() > 0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_save_from_before_3_0_is_refused_and_not_changed() {
+        // Arrange
+        let dir = std::env::temp_dir().join(format!("xlqy-embedded-old-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let save = dir.join("save.sqlite3");
+        crate::db::init_schema(&format!("sqlite:{}", save.display())).unwrap();
+        let old = rusqlite::Connection::open(&save).unwrap();
+        old.execute_batch(
+            "INSERT INTO characters (account, name, data, revision) VALUES ('a', 'b', '{}', 1);
+             PRAGMA user_version = 3;",
+        )
+        .unwrap();
+        let options = EmbeddedOptions {
+            data: dir.join("no-such-data"),
+            save,
+            log_file: None,
+            worker_threads: 1,
+        };
+
+        // Act
+        let server = EmbeddedServer::start(options).unwrap();
+        let status = server.wait_ready(Duration::from_secs(30));
+
+        // Assert
+        let refused = matches!(&status, EmbeddedStatus::Failed(why) if why.contains("before XLQY 3.0"));
+        assert!(refused, "{status:?}");
+        let version: i64 = old
+            .pragma_query_value(None, "user_version", |row| row.get(0))
+            .unwrap();
+        assert_eq!(version, 3);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

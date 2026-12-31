@@ -1,6 +1,6 @@
 //! Where messages and events for one online character go.
 //!
-//! Every character with an owner (a connected session or the offline-trust
+//! Every character with an owner (a connected session or a parked character's
 //! loop) has a mailbox: one typed lane per kind of delivery. Code that wants
 //! to reach a character names it and posts to the lane, resolved at the time
 //! of the post; the owner drains the lanes it holds the receivers of
@@ -12,23 +12,27 @@
 //! The lanes and their priority are unchanged from the per-kind sender and
 //! receiver maps they replace.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 
 use tokio::sync::mpsc;
 use xlqy3_shared::models::S2cMsg;
 
 use super::{
-    CombatSessionEvent, FriendListSessionEvent, GoldUpdateSessionEvent, NpcAggroHit,
-    RemoteRecallSessionEvent, StorageResult,
+    CombatSessionEvent, FriendListSessionEvent, GoldUpdateSessionEvent, LaterStep, NpcAggroHit,
+    RemoteRecallSessionEvent,
 };
 
-/// Bounded capacity for every per-character mailbox lane so a stalled or slow
-/// session can never cause unbounded server memory growth.
-pub(crate) const LANE_CAPACITY: usize = 512;
+/// How much may wait for one character on one lane. A session that reads
+/// never comes near it: a crowded map's burst is a few thousand events. One
+/// that fell this far behind is disconnected ([`Mailboxes::hang_up_stalled`])
+/// so it can log in again to a complete picture; nothing is dropped from the
+/// middle of a session that goes on. An empty lane costs no memory for it.
+pub(crate) const LANE_CAPACITY: usize = 32_768;
 
-/// A character's address on one lane, kept to post after the world lock is
-/// released (a two-step exchange that waits for the owner's answer, or a
-/// fan-out built under the lock and sent outside it).
+/// A character's address on one lane, kept to post after the world is
+/// closed (a two-step exchange that waits for the owner's answer, or a
+/// fan-out built first and sent later).
 #[derive(Debug)]
 pub(crate) struct Address<T>(mpsc::Sender<T>);
 
@@ -46,11 +50,13 @@ impl<T> Address<T> {
 }
 
 /// One kind of delivery for every character: the posting side, and the
-/// receiving side until the owner takes it. Bounded to `LANE_CAPACITY`.
+/// receiving side until the owner takes it.
 #[derive(Debug)]
 pub(crate) struct Lane<T> {
     senders: HashMap<String, mpsc::Sender<T>>,
     receivers: HashMap<String, mpsc::Receiver<T>>,
+    /// Characters whose lane was full.
+    stalled: RefCell<Vec<String>>,
 }
 
 impl<T> Default for Lane<T> {
@@ -58,6 +64,7 @@ impl<T> Default for Lane<T> {
         Self {
             senders: HashMap::new(),
             receivers: HashMap::new(),
+            stalled: RefCell::default(),
         }
     }
 }
@@ -93,12 +100,20 @@ impl<T> Lane<T> {
     /// Post `item` to `name`. False when the lane is closed, its owner has
     /// gone, or the bounded lane is full.
     pub(crate) fn post(&self, name: &str, item: T) -> bool {
-        self.senders
-            .get(name)
-            .is_some_and(|sender| sender.try_send(item).is_ok())
+        let Some(sender) = self.senders.get(name) else {
+            return false;
+        };
+        match sender.try_send(item) {
+            Ok(()) => true,
+            Err(mpsc::error::TrySendError::Closed(_)) => false,
+            Err(mpsc::error::TrySendError::Full(_)) => {
+                self.stalled.borrow_mut().push(name.to_owned());
+                false
+            }
+        }
     }
 
-    /// `name`'s address, to post after the world lock is released.
+    /// `name`'s address, to post after the world is closed.
     pub(crate) fn address(&self, name: &str) -> Option<Address<T>> {
         self.senders.get(name).cloned().map(Address)
     }
@@ -107,16 +122,22 @@ impl<T> Lane<T> {
         self.senders.contains_key(name)
     }
 
+    pub(crate) fn is_closed(&self, name: &str) -> bool {
+        self.senders.get(name).is_some_and(mpsc::Sender::is_closed)
+    }
+
     /// Every character this lane is open for.
-    pub(crate) fn names(&self) -> impl Iterator<Item = &String> {
-        self.senders.keys()
+    pub(crate) fn names(&self) -> impl Iterator<Item = String> {
+        self.senders.keys().cloned().collect::<Vec<_>>().into_iter()
     }
 
     /// Every open lane's character and address.
-    pub(crate) fn addresses(&self) -> impl Iterator<Item = (&String, Address<T>)> {
+    pub(crate) fn addresses(&self) -> impl Iterator<Item = (String, Address<T>)> {
         self.senders
             .iter()
-            .map(|(name, sender)| (name, Address(sender.clone())))
+            .map(|(name, sender)| (name.clone(), Address(sender.clone())))
+            .collect::<Vec<_>>()
+            .into_iter()
     }
 
     fn rekey(&mut self, old_name: &str, new_name: &str) {
@@ -169,9 +190,9 @@ pub(crate) struct Mailboxes {
     /// exposed to unrelated clients. Open exactly while a client is attached,
     /// so it is also the connected-character population.
     pub messages: Lane<S2cMsg>,
-    /// Results of storage jobs the session submitted to the storage writer
-    /// (`World::storage_writer`). Open only while a link is attached.
-    pub storage: Lane<StorageResult>,
+    /// Step two of what the session asked storage (`World::ask_storage`) or
+    /// a worker (`World::ask_worker`). Open only while a link is attached.
+    pub later: Lane<LaterStep>,
     /// The events of the map the character is on, delivered by the world
     /// after every access (stage 3c, `World::deliver_map_events`) instead of
     /// a per-session channel subscription. Bounded to `LANE_CAPACITY`
@@ -181,7 +202,31 @@ pub(crate) struct Mailboxes {
 }
 
 impl Mailboxes {
-    /// Whether a session or offline trust owns `name`: the owner lanes
+    /// Disconnect every character whose session no longer takes what is sent
+    /// to it: its link lanes close, which ends the session
+    /// (`SessionChannelEvent::Stalled`).
+    pub(crate) fn hang_up_stalled(&mut self) {
+        let mut stalled = self.npc_hits.stalled.take();
+        stalled.append(&mut self.combat.stalled.take());
+        stalled.append(&mut self.gold_updates.stalled.take());
+        stalled.append(&mut self.remote_recall.stalled.take());
+        stalled.append(&mut self.friend_list.stalled.take());
+        stalled.append(&mut self.messages.stalled.take());
+        stalled.append(&mut self.later.stalled.take());
+        stalled.append(&mut self.map_events.stalled.take());
+        stalled.sort();
+        stalled.dedup();
+        for name in stalled {
+            tracing::error!(
+                character = %name,
+                waiting = LANE_CAPACITY,
+                "a session no longer takes its events; disconnecting it"
+            );
+            self.close_link_lanes(&name);
+        }
+    }
+
+    /// Whether a session or a parked character's actor owns `name`: the owner lanes
     /// (combat, remote recall) are open exactly while one does.
     pub(crate) fn has_owner(&self, name: &str) -> bool {
         self.combat.is_open(name)
@@ -195,18 +240,18 @@ impl Mailboxes {
         self.remote_recall.open(name);
         self.friend_list.open(name);
         self.messages.open(name);
-        self.storage.open(name);
+        self.later.open(name);
         self.map_events.open(name);
     }
 
     /// Close the lanes that exist only while a client is attached; the
-    /// offline-trust loop keeps combat and remote recall.
+    /// parked character's loop keeps combat and remote recall.
     pub(crate) fn close_link_lanes(&mut self, name: &str) {
         self.npc_hits.close(name);
         self.gold_updates.close(name);
         self.friend_list.close(name);
         self.messages.close(name);
-        self.storage.close(name);
+        self.later.close(name);
         self.map_events.close(name);
     }
 
@@ -225,7 +270,7 @@ impl Mailboxes {
         self.remote_recall.rekey(old_name, new_name);
         self.friend_list.rekey(old_name, new_name);
         self.messages.rekey(old_name, new_name);
-        self.storage.rekey(old_name, new_name);
+        self.later.rekey(old_name, new_name);
         self.map_events.rekey(old_name, new_name);
     }
 }
@@ -269,6 +314,33 @@ mod tests {
 
         // Assert: bounded channel rejects overflow cleanly instead of growing RAM
         assert!(!overflow);
+    }
+
+    #[test]
+    fn a_session_that_stopped_reading_is_disconnected_and_others_stay() {
+        // Arrange
+        let mut mailboxes = Mailboxes::default();
+        mailboxes.open_all("甲");
+        mailboxes.open_all("乙");
+        let mut stuck = mailboxes.messages.take_receiver("甲").unwrap();
+        let mut events = mailboxes.map_events.take_receiver("甲").unwrap();
+
+        // Act
+        while mailboxes.messages.post("甲", chat("hi")) {}
+        mailboxes.hang_up_stalled();
+
+        // Assert: what was sent before is still there, in order, then the end.
+        let mut waiting = 0;
+        while stuck.try_recv().is_ok() {
+            waiting += 1;
+        }
+        assert_eq!(waiting, LANE_CAPACITY);
+        assert!(matches!(
+            events.try_recv(),
+            Err(mpsc::error::TryRecvError::Disconnected)
+        ));
+        assert!(!mailboxes.messages.is_open("甲") && mailboxes.combat.is_open("甲"));
+        assert!(mailboxes.messages.is_open("乙"));
     }
 
     #[test]
@@ -320,7 +392,7 @@ mod tests {
     }
 
     #[test]
-    fn an_address_kept_past_the_lock_still_delivers() {
+    fn an_address_kept_for_later_still_delivers() {
         // Arrange
         let mut lane = Lane::<S2cMsg>::default();
         let mut receiver = lane.open_owned("甲");
@@ -335,7 +407,7 @@ mod tests {
     }
 
     #[test]
-    fn leaving_for_offline_trust_keeps_only_the_owner_lanes() {
+    fn parking_keeps_only_the_owner_lanes() {
         // Arrange
         let mut mailboxes = Mailboxes::default();
         mailboxes.open_all("甲");
@@ -353,7 +425,7 @@ mod tests {
             mailboxes.messages.is_open("甲"),
         ];
         assert_eq!(open, [false, true, false, true, false, false]);
-        assert!(!mailboxes.storage.is_open("甲"));
+        assert!(!mailboxes.later.is_open("甲"));
     }
 
     #[test]

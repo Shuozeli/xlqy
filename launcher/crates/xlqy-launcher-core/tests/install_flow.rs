@@ -288,7 +288,7 @@ fn repair_restores_only_missing_map_packs() {
     ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
     let version = Layout::new(&cfg.root).version_dir(1);
     let sprite_pack = version.join("content/assets/xsf/enemies/sheets/abc1.xsp");
-    fs::write(&sprite_pack, b"marker: kept unless the sprite step reruns").unwrap();
+    let made = fs::metadata(&sprite_pack).unwrap().modified().unwrap();
     fs::remove_dir_all(version.join("content/assets/xsm")).unwrap();
 
     // Act
@@ -298,7 +298,7 @@ fn repair_restores_only_missing_map_packs() {
     assert!(report.bad.is_empty());
     assert!(xsf::maps_index_path(&version).is_file());
     assert!(version.join("content/assets/xsm/tiles/七星洞.xmp").is_file());
-    assert_eq!(fs::read(&sprite_pack).unwrap(), b"marker: kept unless the sprite step reruns");
+    assert_eq!(fs::metadata(&sprite_pack).unwrap().modified().unwrap(), made, "the sprite step reran");
 }
 
 #[test]
@@ -398,6 +398,58 @@ fn repair_rebuilds_the_packs_from_the_repaired_files() {
     assert_eq!(report.bad.len(), 1);
     let members = pack_members(&version, "ui-game-hud.xsb");
     assert_eq!(members, vec![("ui/game-hud/bar.png".to_string(), noise(1200, 8))]);
+}
+
+#[test]
+fn repair_finds_a_damaged_byte_in_every_kind_of_pack() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    let tree = dir.path().join("tree");
+    write_tree_with_big_sheet(&tree);
+    fs::create_dir_all(tree.join("content/assets/ui/game-hud")).unwrap();
+    fs::write(tree.join("content/assets/ui/game-hud/bar.png"), noise(1200, 8)).unwrap();
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&tree, 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+    ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
+    let version = Layout::new(&cfg.root).version_dir(1);
+    let packs = ["xsf/enemies/sheets/abc1.xsp", "xsm/tiles/七星洞.xmp", "xsb/ui-game-hud.xsb"]
+        .map(|pack| version.join("content/assets").join(pack));
+    let good = packs.each_ref().map(|pack| fs::read(pack).unwrap());
+    for pack in &packs {
+        let mut bytes = fs::read(pack).unwrap();
+        *bytes.last_mut().unwrap() ^= 1;
+        fs::write(pack, bytes).unwrap();
+    }
+
+    // Act
+    let report = ops::verify(&cfg, Some(&DefaultTransport::new()), &Progress::default()).unwrap();
+
+    // Assert
+    assert!(report.bad.is_empty());
+    assert!(packs.each_ref().map(|pack| fs::read(pack).unwrap()) == good);
+}
+
+#[test]
+fn repair_makes_one_missing_pack_again() {
+    // Arrange
+    let dir = tempfile::tempdir().unwrap();
+    write_tree_with_small_images(&dir.path().join("tree"));
+    let mut publisher = Publisher::new(dir.path());
+    publisher.publish(&dir.path().join("tree"), 1, &[]);
+    let site = publisher.assemble(&dir.path().join("site"));
+    let cfg = config(&dir.path().join("game"), vec![site], publisher.roots());
+    ops::update(&cfg, &DefaultTransport::new(), &Progress::default()).unwrap();
+    let version = Layout::new(&cfg.root).version_dir(1);
+    fs::remove_file(version.join("content").join(xsb::XSB_DIR).join("skill-icons.xsb")).unwrap();
+
+    // Act
+    let report = ops::verify(&cfg, Some(&DefaultTransport::new()), &Progress::default()).unwrap();
+
+    // Assert
+    assert!(report.bad.is_empty());
+    assert_eq!(pack_members(&version, "skill-icons.xsb").len(), 1);
 }
 
 #[test]

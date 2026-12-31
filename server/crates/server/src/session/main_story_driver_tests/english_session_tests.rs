@@ -35,13 +35,8 @@ impl Story {
         self.shown
             .iter()
             .filter_map(|msg| match msg {
-                S2cMsg::Chat { channel, text, .. }
-                    if *channel == xlqy3_shared::chat_channel::SYSTEM =>
-                {
-                    Some(text.clone())
-                }
                 S2cMsg::ItemReceived { text } => Some(text.clone()),
-                _ => None,
+                msg => xlqy3_shared::chat_channel::system_text_of(msg).map(str::to_owned),
             })
             .collect()
     }
@@ -218,6 +213,7 @@ async fn english_kill_reward_notice_names_the_item_in_english() {
         target_player: story.player.name.clone(),
         map_id: story.player.map.clone(),
         npc_name: "骷髅战将".into(),
+        npc_class: 0,
         pet_exp_calls: Vec::new(),
         exp: 0,
         numen: 0,

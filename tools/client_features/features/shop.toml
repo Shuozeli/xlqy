@@ -67,32 +67,6 @@ note = "两边都能一次卖掉整堆，打开“卖出物品确认”后都会
 tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 
 [[feature]]
-id = "shop.identify"
-name = "鉴定一件"
-desktop = "商店 → 鉴定 → 点背包物品"
-desktop_events = ["SetShopService", "ApplyShopService"]
-desktop_commands = ["ItemService"]
-phone = "商店 → 出售页 → 鉴定"
-phone_verbs = ["shop_service_item"]
-phone_commands = ["ItemService"]
-status = "same"
-note = "手机只对还没鉴定的物品显示按钮。"
-tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
-
-[[feature]]
-id = "shop.identify_all"
-name = "全部鉴定"
-desktop = "商店 → 全鉴"
-desktop_events = ["ApplyShopServiceAll"]
-desktop_commands = ["ItemService"]
-phone = "商店 → 出售页 → 全部鉴定"
-phone_verbs = ["shop_identify_all"]
-phone_commands = ["ItemService"]
-status = "same"
-note = "没有要鉴定的物品时，手机的按钮是灰的。"
-tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
-
-[[feature]]
 id = "shop.repair_bag"
 name = "修理背包物品"
 desktop = "商店 → 修理 → 点背包物品"
@@ -134,14 +108,14 @@ tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 [[feature]]
 id = "shop.recycle_open"
 name = "打开装备回收"
-desktop = "背包 → 回收"
+desktop = "背包 → 分解"
 desktop_events = ["EquipmentRecycle::Open", "EquipmentRecycle::Close"]
 desktop_commands = ["EquipmentRecycle"]
 phone = "工坊 → 回收"
-phone_verbs = ["recycle_open", "recycle_close"]
+phone_verbs = ["v3_tab", "recycle_close"]
 phone_commands = ["EquipmentRecycle"]
 status = "same"
-tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+tests = ["mobile/test/e2e/08_workshop_v3_and_craft.e2e.test.ts"]
 
 [[feature]]
 id = "shop.recycle"
@@ -154,7 +128,7 @@ phone_verbs = ["recycle_toggle", "recycle_exec"]
 phone_commands = ["EquipmentRecycle"]
 status = "same"
 note = "两边都不再问一次。"
-tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+tests = ["mobile/test/e2e/08_workshop_v3_and_craft.e2e.test.ts"]
 
 [[feature]]
 id = "shop.decompose_all"
@@ -167,7 +141,7 @@ phone_verbs = ["recycle_decompose"]
 phone_commands = ["EquipmentRecycle"]
 status = "same"
 note = "两边都不再问一次。"
-tests = ["mobile/test/e2e/08_workshop_inlay_refine_recycle_and_craft.e2e.test.ts"]
+tests = ["mobile/test/e2e/08_workshop_v3_and_craft.e2e.test.ts"]
 
 [[feature]]
 id = "shop.auto_recycle"
@@ -179,4 +153,4 @@ phone = "工坊 → 回收 → 自动分解、等级、品级"
 phone_verbs = ["recycle_auto"]
 phone_commands = ["EquipmentRecycle"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/26_settings_hud_bag_and_mail.e2e.test.ts"]

@@ -60,7 +60,6 @@ pub(crate) fn source_voice_free(playing: usize) -> bool {
 
 /// Which pooled voice a play reuses: the first idle one, else a new voice
 /// while fewer than `SOURCE_VOICES_PER_SOUND` play, else none (dropped).
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Voice {
     Reuse(usize),
@@ -68,7 +67,6 @@ pub(crate) enum Voice {
     Drop,
 }
 
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 pub(crate) fn choose_voice(playing: &[bool]) -> Voice {
     if let Some(idle) = playing.iter().position(|playing| !playing) {
         return Voice::Reuse(idle);
@@ -103,7 +101,11 @@ pub(crate) fn silence_if(silent: bool) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn silence_if(_silent: bool) {}
+pub(crate) fn silence_if(silent: bool) {
+    if silent {
+        crate::net::audio::hold();
+    }
+}
 
 /// Fetch and decode one idle voice of `url` ahead of its first play.
 #[cfg(target_arch = "wasm32")]
@@ -123,7 +125,7 @@ pub(crate) fn preload(url: &str) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn preload(_url: &str) {}
+pub(crate) use crate::net::audio::preload_effect as preload;
 
 #[cfg(target_arch = "wasm32")]
 pub(crate) fn play(url: &str, gain: f32) {
@@ -160,7 +162,7 @@ pub(crate) fn play(url: &str, gain: f32) {
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) fn play(_url: &str, _gain: f32) {}
+pub(crate) use crate::net::audio::play_effect as play;
 
 #[cfg(test)]
 mod tests {

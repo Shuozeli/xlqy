@@ -13,8 +13,12 @@ async fn production_ambassador_dialogue_pwright_flatbuffers_e2e() -> Result<()> 
     // Arrange
     const WORLD: &str =
         include_str!("../../test-world/tests/fixtures/ambassador-dialogue.world.json");
+    // The 通天塔 entry costs 50,000 钱 (data/v3/economy.json, sky_tower
+    // entry_fee); the shared world's 10,000 would be refused at the door.
+    let world = WORLD.replacen("\"gold\": 10000", "\"gold\": 100000", 1);
+    anyhow::ensure!(world != WORLD, "the ambassador world has no 10,000 钱 to raise");
     let server =
-        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new("dev")).await?;
+        ProductionServer::spawn_with_world(&world, TestWorldCredentials::new("dev")).await?;
     let browser_test_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../../../client/test")
         .canonicalize()?;

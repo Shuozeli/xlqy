@@ -194,7 +194,7 @@ impl WebClient {
         }
     }
 
-    /// 上马 / 下马 (`C2sSetMount`); a queued cast dismounts by itself.
+    /// 上坐骑 / 下坐骑 (`C2sSetMount`); a queued cast dismounts by itself.
     pub fn set_mount(&mut self, mounted: bool) {
         if self.world().is_some() {
             self.send_command(&ClientCommand::SetMount { mounted });

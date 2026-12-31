@@ -1,4 +1,4 @@
-//! 宠物资质, 坐骑升阶, 坐骑升级 60→90 and the progression declaration.
+//! 宠物资质, 坐骑升阶, 坐骑升级 50→90 and the progression declaration.
 #![cfg(test)]
 use std::path::Path;
 
@@ -9,6 +9,7 @@ use super::progression::{next_step, raise, Line};
 use super::{test_items, test_rules_shared, PetMountRules, MOUNT_SLOT, PET_SLOT};
 use crate::equipment::EffectiveItemStats;
 use crate::equipment_lines::{apply_upgrade, upgrade_plan, EquipmentLineCatalogue, UpgradeContext};
+use crate::equipment_progression::classes::ALL_ROLL_BITS;
 
 const DAY: i32 = 20_776;
 
@@ -300,7 +301,7 @@ fn mount_in_craft(name: &str, feathers: u16) -> PlayerState {
 }
 
 #[test]
-fn every_profession_mount_line_runs_from_sixty_to_ninety() {
+fn every_profession_mount_line_runs_from_fifty_to_ninety() {
     // Arrange
     let lines = &upgrade_world().lines;
 
@@ -323,9 +324,9 @@ fn every_profession_mount_line_runs_from_sixty_to_ninety() {
     .collect();
 
     // Assert
-    assert_eq!(mounts[0], ["60灵风", "70锦簇", "80烨火", "90天灵焰"]);
-    assert_eq!(mounts[1], ["60金华", "70青黛", "80风火", "90云晶雀"]);
-    assert_eq!(mounts[2], ["60耀仙", "70御天", "80逐仙", "90化神剑"]);
+    assert_eq!(mounts[0], ["50雷霆", "60灵风", "70锦簇", "80烨火", "90天灵焰"]);
+    assert_eq!(mounts[1], ["50乱羽", "60金华", "70青黛", "80风火", "90云晶雀"]);
+    assert_eq!(mounts[2], ["50幻象", "60耀仙", "70御天", "80逐仙", "90化神剑"]);
 }
 
 #[test]
@@ -349,9 +350,9 @@ fn mount_upgrade_charges_feathers_and_the_gem_and_keeps_the_tier() {
 }
 
 #[test]
-fn mount_upgrade_steps_cost_twenty_forty_sixty_feathers() {
+fn mount_upgrade_steps_cost_ten_twenty_forty_sixty_feathers() {
     // Arrange
-    let names = ["灵风", "锦簇", "烨火"];
+    let names = ["雷霆", "灵风", "锦簇", "烨火"];
 
     // Act
     let counts: Vec<Option<(String, u16)>> = names
@@ -366,7 +367,7 @@ fn mount_upgrade_steps_cost_twenty_forty_sixty_feathers() {
     // Assert
     assert_eq!(
         counts,
-        [20, 40, 60].map(|count| Some(("坐骑灵羽".to_owned(), count)))
+        [10, 20, 40, 60].map(|count| Some(("坐骑灵羽".to_owned(), count)))
     );
 }
 
@@ -449,6 +450,35 @@ fn artifact_starter_mount_upgrades_from_sixty_to_ninety_preserving_tier_stars_an
 }
 
 #[test]
+fn the_starter_mount_upgrades_to_ninety_and_keeps_every_attribute() {
+    // Arrange
+    let mut player = PlayerState::default();
+    let mut mount = item("雷霆");
+    (mount.item_class, mount.quality, mount.bound) = (2, 4, true);
+    mount.appearance_flags = ALL_ROLL_BITS;
+    player.inventory.craft[0] = Some(mount);
+    player.inventory.bag[0] = Some(test_items().new_slot("精致升级宝石", 34).unwrap());
+    player.inventory.bag[1] = Some(test_items().new_slot("坐骑灵羽", 130).unwrap());
+    player.gold = 10_000_000_000;
+    player.numen = i32::MAX;
+
+    // Act
+    let mut names = Vec::new();
+    for _ in 0..4 {
+        let plan = upgrade_plan(upgrade_context(), &player).expect("plan");
+        names.push(apply_upgrade(upgrade_context(), &mut player, &plan).expect("upgrade").name);
+    }
+
+    // Assert
+    assert_eq!(names, ["灵风", "锦簇", "烨火", "天灵焰"]);
+    let mount = player.inventory.craft[0].as_ref().unwrap();
+    assert_eq!((mount.item_class, mount.quality, mount.bound), (2, 4, true));
+    assert_eq!(mount.appearance_flags, ALL_ROLL_BITS);
+    assert_eq!(bag_count(&player, "精致升级宝石"), 0);
+    assert_eq!(bag_count(&player, "坐骑灵羽"), 0);
+}
+
+#[test]
 fn equipment_upgrades_carry_no_extra_material() {
     // Arrange
     let mut player = PlayerState::default();
@@ -491,7 +521,7 @@ fn the_production_progression_declaration_validates() {
         .iter()
         .map(|exchange| (exchange.id.as_str(), exchange.days))
         .collect();
-    assert_eq!(exchanges, [("dew", 7), ("numen", 7), ("knot", 7)]);
+    assert_eq!(exchanges, [("dew", 7), ("single_dew", 1), ("numen", 7), ("knot", 7)]);
     assert_eq!(rules.aptitude_bonus_pct(10), 35);
 }
 

@@ -25,7 +25,7 @@ run_id="$(date +%s)-$$-$RANDOM"
 compact_id=${run_id//-/}
 account="e2e${compact_id}"
 character="c${compact_id[-12,-1]}"
-password="play"
+password=playpass
 wrong_password="anything"
 browser_dir="$output_dir/pwright-state-$run_id"
 mkdir -p "$browser_dir"
@@ -202,7 +202,15 @@ click_semantic session.login.account
 type_canvas "$account"
 click_semantic session.login.password
 type_canvas "$password"
-click_semantic session.login.register
+click_semantic session.login.tab.register
+for field in account:"$account" qq:1008611 password:"$password" password2:"$password"; do
+  "${pw[@]}" wait-until "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='session.login.reg.'+'${field%%:*}'&&n.rect)" --timeout 10000
+  click_semantic "session.login.reg.${field%%:*}"
+  type_canvas "${field#*:}"
+done
+click_semantic session.login.reg.submit
+"${pw[@]}" wait-until "JSON.parse(window.xlqy_render()).ui_trace.nodes.some(n=>n.id==='session.login.submit'&&n.rect)" --timeout 10000
+click_semantic session.login.submit
 
 # Assert: registration reaches the independent character selection screen.
 wait_screen CharacterSelect

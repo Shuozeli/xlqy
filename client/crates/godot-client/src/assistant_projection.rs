@@ -6,6 +6,7 @@
 use std::hash::{Hash, Hasher};
 
 use serde_json::{json, Value};
+use xlqy_app::{AssistantAsked, AssistantNotes, WaitNote};
 
 use crate::assistant::{AssistantPhase, AssistantServerStatus};
 use xlqy_core::assistant::{items::ItemContainer, statistics};
@@ -23,14 +24,33 @@ pub(crate) struct RunControl {
 
 pub(crate) fn run_control(status: &AssistantServerStatus) -> RunControl {
     RunControl {
-        enabled: status.can_stop() || status.can_start(),
-        reason: blocked_reason(status).unwrap_or_default(),
+        enabled: match status.asked {
+            AssistantAsked::Nothing => status.can_stop() || status.can_start(),
+            // A start can be taken back; a stop is on its way already.
+            asked => asked == AssistantAsked::Start,
+        },
+        reason: match status.asked {
+            AssistantAsked::Nothing => blocked_reason(status).unwrap_or_default(),
+            _ => String::new(),
+        },
         stopped: if status.run_checkbox_checked {
             ""
         } else {
             status.stop_reason.label().unwrap_or_default()
         },
     }
+}
+
+/// The waiting notices of the sheet; `LoadingRing.gd` draws them.
+pub(crate) fn waits(notes: &AssistantNotes) -> Value {
+    let doing = |note: Option<WaitNote>| note.map_or("", |note| note.doing);
+    json!({
+        "run": doing(notes.run),
+        "save": doing(notes.saving),
+        "stats": doing(notes.statistics),
+        "veil": doing(notes.veil()),
+        "line": notes.line().map_or("", |note| note.text),
+    })
 }
 
 fn blocked_reason(status: &AssistantServerStatus) -> Option<String> {
@@ -62,7 +82,8 @@ pub(crate) fn hash_run<H: Hasher>(status: &AssistantServerStatus, h: &mut H) {
     (status.synchronized, editor.initialized, editor.config_version).hash(h);
     editor.saved_bindings_ready().hash(h);
     editor.validation_error().hash(h);
-    (status.phase.wire(), status.run_checkbox_checked).hash(h);
+    (status.phase.wire(), status.run_checkbox_checked, status.asked).hash(h);
+    status.notes.hash(h);
     status.stop_reason.label().hash(h);
     status.last_control_kind.hash(h);
     status.last_control_reason.hash(h);

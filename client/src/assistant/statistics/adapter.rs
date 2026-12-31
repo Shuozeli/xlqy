@@ -1,9 +1,10 @@
 use xlqy_app::assistant_statistics::{import, request, Authority};
+use xlqy_app::StatisticsChange;
 use xlqy_core::assistant::statistics::{Action, Snapshot};
 
 pub(crate) fn dispatch(action: Action) {
     let mut status = crate::ASSISTANT_SERVER_VIEW.lock().unwrap();
-    let id = crate::ASSISTANT_CLIENT_REQUEST_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let id = crate::runtime::inbox::next_assistant_request_id();
     send_request(&mut status, id, action, crate::net::try_send_bytes);
 }
 
@@ -48,6 +49,7 @@ pub(crate) fn send_prepared_import(
     mut send: impl FnMut(&[u8]) -> Result<(), &'static str>,
 ) -> Result<(), &'static str> {
     status.statistics_pending = Some(id);
+    status.statistics_change = StatisticsChange::Import;
     status.statistics_request_accepted = false;
     status.statistics_feedback = xlqy_core::tr!("正在导入设置文件中的助手统计").into();
     if send(bytes).is_err() {
@@ -80,6 +82,10 @@ pub(super) fn send_request(
     let bytes =
         xlqy_wire::encode_client_command(&xlqy_app::ClientCommand::AssistantStatistics(command));
     status.statistics_pending = Some(id);
+    status.statistics_change = match action {
+        Action::Clear => StatisticsChange::Clear,
+        Action::Refresh => StatisticsChange::None,
+    };
     status.statistics_request_accepted = false;
     status.statistics_feedback.clear();
     if send(&bytes).is_err() {

@@ -1,5 +1,7 @@
 //! NPC dialogue replies and 挂机 start/stop through the shared builders.
 
+use xlqy_app::AssistantOrder;
+
 use crate::WebClient;
 
 /// `AssistantPhase` wire values a 开始挂机 is accepted from.
@@ -53,36 +55,54 @@ impl WebClient {
             .is_some_and(|state| state.run_checkbox_checked)
     }
 
-    /// 开始挂机 / 停止挂机 with the same revision guards as the desktop.
-    /// 断线续挂: start the run the dropped connection interrupted once the
-    /// reconnected session's assistant status arrived (`xlqy_app::AssistantResume`).
-    pub(crate) fn resume_assistant(&mut self) {
-        // The game state (and its assistant status) is reset with every
-        // connection, so a missing status is "not synchronized", not "stopped".
-        let view = match self.game.assistant.as_ref() {
+    /// The game state (and its assistant status) is reset with every
+    /// connection, so a missing status is "not synchronized", not "stopped".
+    fn assistant_resume_view(&self) -> xlqy_app::AssistantResumeView {
+        match self.game.assistant.as_ref() {
             Some(state) => xlqy_app::AssistantResumeView {
                 synchronized: true,
                 running: state.run_checkbox_checked,
                 // Idle, or an exchange the start switches back to normal.
                 can_start: !state.run_checkbox_checked
                     && matches!(state.phase, ASSISTANT_PHASE_IDLE | ASSISTANT_PHASE_EXCHANGING),
+                saving: false,
+                revision: state.runtime_revision,
             },
             None => xlqy_app::AssistantResumeView::default(),
-        };
-        if self.assistant_resume.follow(&self.session, view) {
-            self.assistant_toggle(true);
         }
     }
 
+    /// 开始挂机 / 停止挂机 by the player. A stop holds from here on, also
+    /// when the connection drops before the server has it.
     pub(crate) fn assistant_toggle(&mut self, start: bool) {
-        let Some(state) = self.game.assistant.clone() else {
+        if self.game.assistant.is_none() && self.assistant_resume.asked() == Default::default() {
             self.game.notice(xlqy_core::tr!("仙侣助手尚未同步，请稍候"));
+            return;
+        }
+        let view = self.assistant_resume_view();
+        self.assistant_resume.press(start, &self.session, view);
+        self.follow_assistant();
+    }
+
+    /// Send what the player asked for or, after a reconnect, start the run
+    /// the dropped connection interrupted (`xlqy_app::AssistantResume`).
+    pub(crate) fn follow_assistant(&mut self) {
+        let view = self.assistant_resume_view();
+        if let Some(order) = self.assistant_resume.follow(&self.session, view) {
+            self.order_assistant(order);
+        }
+    }
+
+    /// With the same revision guards as the desktop.
+    fn order_assistant(&mut self, order: AssistantOrder) {
+        let Some(state) = self.game.assistant.clone() else {
             return;
         };
         self.game.assistant_request_id = self.game.assistant_request_id.wrapping_add(1);
         let request_id = self.game.assistant_request_id;
-        let frame = match (start, state.run_checkbox_checked) {
-            (true, false) => {
+        self.assistant_resume.sent(request_id);
+        let frame = match order {
+            AssistantOrder::Start => {
                 if self.game.navigator.is_active() {
                     self.stop_travel();
                 }
@@ -92,10 +112,9 @@ impl WebClient {
                     state.config_revision,
                 )
             }
-            (false, true) => {
+            AssistantOrder::Stop => {
                 xlqy_wire::encode_assistant_stop(request_id, state.run_id, state.runtime_revision)
             }
-            _ => return,
         };
         self.outbox.push_back(frame);
         self.revision = self.revision.wrapping_add(1);

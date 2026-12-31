@@ -7,6 +7,9 @@
 //! - Reads answer `C2sPlayerLogRequest` pages via the covering B-tree indices
 //!   `(character_name, seq)` and `(character_name, cat, seq DESC)` with zero
 //!   linear scans and zero `serde_json` serialization.
+//! - The game thread never waits here: a session opens its character's log
+//!   first ([`EventLogStore::open_character`]), appending only queues, and a
+//!   page arrives when it is awaited.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -15,12 +18,12 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use rusqlite::{params, Connection};
+use tokio::sync::oneshot;
 use xlqy3_shared::player_log::{
     PlayerLogCategory, PlayerLogEntry, PlayerLogKind, CAPACITY, PAGE_DEFAULT, PAGE_MAX,
 };
 
 const FLUSH_INTERVAL: Duration = Duration::from_millis(50);
-const CHANNEL_CAPACITY: usize = 2_048;
 /// Prune a character's tail once it grows this many entries past `CAPACITY`.
 const PRUNE_SLACK: u64 = 200;
 
@@ -58,28 +61,23 @@ enum Command {
         character: String,
         entries: Vec<PlayerLogEntry>,
     },
-    ImportLegacy {
+    OpenCharacter {
         character: String,
-        entries: Vec<PlayerLogEntry>,
-        reply: mpsc::SyncSender<u64>,
+        legacy: Vec<PlayerLogEntry>,
+        reply: oneshot::Sender<u64>,
     },
     QueryPage {
         character: String,
         before_seq: u64,
         limit: usize,
         category: PlayerLogCategory,
-        reply: mpsc::SyncSender<EventLogPage>,
-    },
-    MaxSeq {
-        character: String,
-        reply: mpsc::SyncSender<u64>,
+        reply: oneshot::Sender<EventLogPage>,
     },
     Rename {
         old_name: String,
         new_name: String,
         reply: mpsc::SyncSender<()>,
     },
-    #[cfg(test)]
     Flush {
         reply: mpsc::SyncSender<()>,
     },
@@ -87,14 +85,23 @@ enum Command {
 
 #[derive(Debug)]
 pub(crate) struct EventLogStore {
-    tx: mpsc::SyncSender<Command>,
-    next_seqs: Mutex<HashMap<String, u64>>,
+    /// Unbounded: a full queue would make the game thread wait or lose
+    /// entries.
+    tx: mpsc::Sender<Command>,
+}
+
+/// One character's log, owned by its session.
+#[derive(Debug)]
+pub(crate) struct CharacterLog {
+    store: Arc<EventLogStore>,
+    /// The number of the newest entry.
+    last_seq: u64,
 }
 
 impl EventLogStore {
-    /// Return the process-shared `EventLogStore` for `storage_url`, creating it
-    /// on first use. Empty/non-sqlite URLs (in-memory unit tests) get an
-    /// isolated in-memory SQLite store.
+    /// Return the process-shared `EventLogStore` for `storage_url`, opening its
+    /// file on first use: call it off the game thread. Empty/non-sqlite URLs
+    /// (in-memory unit tests) get an isolated in-memory SQLite store.
     pub(crate) fn for_storage_url(storage_url: &str) -> Arc<Self> {
         let Some(db_path) = sibling_event_log_path(storage_url) else {
             return Arc::new(Self::open_in_memory().expect("open in-memory event log store"));
@@ -123,6 +130,7 @@ impl EventLogStore {
     }
 
     pub(crate) fn open_path(path: &Path) -> Result<Self> {
+        crate::game_thread::may_block("opening the player log");
         if let Some(parent) = path.parent() {
             if !parent.as_os_str().is_empty() {
                 std::fs::create_dir_all(parent)
@@ -146,114 +154,40 @@ impl EventLogStore {
         conn.execute_batch(SCHEMA_SQL)
             .context("initialize player_event_log schema")?;
 
-        let (tx, rx) = mpsc::sync_channel::<Command>(CHANNEL_CAPACITY);
+        let (tx, rx) = mpsc::channel::<Command>();
         std::thread::Builder::new()
             .name("xlqy-event-log".into())
             .spawn(move || writer_loop(conn, rx))
             .context("spawn xlqy-event-log writer thread")?;
 
-        Ok(Self {
-            tx,
-            next_seqs: Mutex::new(HashMap::new()),
-        })
+        Ok(Self { tx })
     }
 
-    fn current_max_seq(&self, character: &str) -> u64 {
-        {
-            let guard = self
-                .next_seqs
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            if let Some(&seq) = guard.get(character) {
-                return seq;
-            }
-        }
-        let (reply_tx, reply_rx) = mpsc::sync_channel(1);
-        let max_seq = if self
-            .tx
-            .send(Command::MaxSeq {
-                character: character.to_string(),
-                reply: reply_tx,
-            })
-            .is_ok()
-        {
-            reply_rx.recv().unwrap_or(0)
-        } else {
-            0
-        };
-        let mut guard = self
-            .next_seqs
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        *guard
-            .entry(character.to_string())
-            .and_modify(|v| *v = (*v).max(max_seq))
-            .or_insert(max_seq)
-    }
-
-    /// Assign monotonic sequences to `entries`, enqueue them for batched WAL
-    /// persistence, and immediately return the stamped entries for live push.
-    pub(crate) fn append_batch(
-        &self,
+    /// Get `character`'s log ready for its session: store the entries a
+    /// v10..=13 save still carried and learn the last number.
+    pub(crate) async fn open_character(
+        self: Arc<Self>,
         character: &str,
-        mut entries: Vec<PlayerLogEntry>,
-    ) -> Vec<PlayerLogEntry> {
-        if entries.is_empty() || character.is_empty() {
-            return Vec::new();
-        }
-        let _ = self.current_max_seq(character);
-        {
-            let mut guard = self
-                .next_seqs
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner);
-            let seq = guard.entry(character.to_string()).or_insert(0);
-            for entry in &mut entries {
-                *seq = seq.saturating_add(1);
-                entry.seq = *seq;
-            }
-        }
-        if let Err(err) = self.tx.try_send(Command::AppendBatch {
+        legacy: Vec<PlayerLogEntry>,
+    ) -> Result<CharacterLog> {
+        let (reply, answer) = oneshot::channel();
+        let command = Command::OpenCharacter {
             character: character.to_string(),
-            entries: entries.clone(),
-        }) {
-            tracing::warn!(character, error = %err, "event log WAL channel full or closed; dropping batch");
-        }
-        entries
-    }
-
-    /// Idempotently import entries migrated from a legacy v10..=13 save.
-    pub(crate) fn import_legacy(&self, character: &str, entries: Vec<PlayerLogEntry>) {
-        if entries.is_empty() || character.is_empty() {
-            return;
-        }
-        let (reply_tx, reply_rx) = mpsc::sync_channel(1);
-        if self
-            .tx
-            .send(Command::ImportLegacy {
-                character: character.to_string(),
-                entries,
-                reply: reply_tx,
-            })
-            .is_ok()
-        {
-            if let Ok(max_seq) = reply_rx.recv() {
-                let mut guard = self
-                    .next_seqs
-                    .lock()
-                    .unwrap_or_else(std::sync::PoisonError::into_inner);
-                guard
-                    .entry(character.to_string())
-                    .and_modify(|v| *v = (*v).max(max_seq))
-                    .or_insert(max_seq);
-            }
-        }
+            legacy,
+            reply,
+        };
+        let _ = self.tx.send(command);
+        let last_seq = answer.await.context("the event log writer stopped")?;
+        Ok(CharacterLog {
+            store: self,
+            last_seq,
+        })
     }
 
     /// Query one newest-first page from the indexed `player_event_log` table.
     /// Pending buffered writes are flushed first so newly committed entries are
     /// immediately visible.
-    pub(crate) fn query_page(
+    pub(crate) async fn query_page(
         &self,
         character: &str,
         before_seq: u64,
@@ -264,33 +198,32 @@ impl EventLogStore {
             0 => PAGE_DEFAULT,
             n => n.min(PAGE_MAX),
         };
-        let (reply_tx, reply_rx) = mpsc::sync_channel(1);
-        if self
-            .tx
-            .send(Command::QueryPage {
-                character: character.to_string(),
-                before_seq,
-                limit: clamped_limit,
-                category,
-                reply: reply_tx,
-            })
-            .is_ok()
-        {
-            if let Ok(page) = reply_rx.recv() {
-                return page;
-            }
-        }
-        EventLogPage {
+        let (reply, answer) = oneshot::channel();
+        let command = Command::QueryPage {
+            character: character.to_string(),
+            before_seq,
+            limit: clamped_limit,
+            category,
+            reply,
+        };
+        let page = match self.tx.send(command) {
+            Ok(()) => answer.await.ok(),
+            Err(_) => None,
+        };
+        page.unwrap_or(EventLogPage {
             entries: Vec::new(),
             next_before_seq: 0,
             retained: 0,
-        }
+        })
     }
 
+    /// Give a renamed character its entries. Waits for the writer: part of
+    /// the rename's save, off the game thread.
     pub(crate) fn rename_character(&self, old_name: &str, new_name: &str) {
         if old_name.is_empty() || new_name.is_empty() || old_name == new_name {
             return;
         }
+        crate::game_thread::may_block("the player log");
         let (reply_tx, reply_rx) = mpsc::sync_channel(1);
         if self
             .tx
@@ -303,17 +236,11 @@ impl EventLogStore {
         {
             let _ = reply_rx.recv();
         }
-        let mut guard = self
-            .next_seqs
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if let Some(seq) = guard.remove(old_name) {
-            guard.insert(new_name.to_string(), seq);
-        }
     }
 
-    #[cfg(test)]
+    /// Write what is queued, before the process ends.
     pub(crate) fn flush(&self) {
+        crate::game_thread::may_block("the player log");
         let (reply_tx, reply_rx) = mpsc::sync_channel(1);
         if self.tx.send(Command::Flush { reply: reply_tx }).is_ok() {
             let _ = reply_rx.recv();
@@ -346,6 +273,36 @@ pub(crate) fn sibling_event_log_path(storage_url: &str) -> Option<PathBuf> {
     })
 }
 
+impl CharacterLog {
+    pub(crate) fn store(&self) -> &EventLogStore {
+        &self.store
+    }
+
+    /// Number `entries`, queue them for `character` (its name now) and
+    /// return them for the live push.
+    pub(crate) fn append(
+        &mut self,
+        character: &str,
+        mut entries: Vec<PlayerLogEntry>,
+    ) -> Vec<PlayerLogEntry> {
+        if entries.is_empty() || character.is_empty() {
+            return Vec::new();
+        }
+        for entry in &mut entries {
+            self.last_seq += 1;
+            entry.seq = self.last_seq;
+        }
+        let command = Command::AppendBatch {
+            character: character.to_string(),
+            entries: entries.clone(),
+        };
+        if self.store.tx.send(command).is_err() {
+            tracing::error!(character, "the event log writer stopped");
+        }
+        entries
+    }
+}
+
 fn writer_loop(mut conn: Connection, rx: mpsc::Receiver<Command>) {
     let mut pending: Vec<(String, Vec<PlayerLogEntry>)> = Vec::new();
     let mut last_flush = Instant::now();
@@ -368,14 +325,16 @@ fn writer_loop(mut conn: Connection, rx: mpsc::Receiver<Command>) {
                     last_flush = Instant::now();
                 }
             }
-            Ok(Command::ImportLegacy {
+            Ok(Command::OpenCharacter {
                 character,
-                entries,
+                legacy,
                 reply,
             }) => {
+                if !legacy.is_empty() {
+                    pending.push((character.clone(), legacy));
+                }
                 flush_pending(&mut conn, &mut pending, &mut last_pruned_seq);
-                let max_seq = import_legacy_tx(&mut conn, &character, &entries);
-                let _ = reply.send(max_seq);
+                let _ = reply.send(query_max_seq(&conn, &character));
             }
             Ok(Command::QueryPage {
                 character,
@@ -387,11 +346,6 @@ fn writer_loop(mut conn: Connection, rx: mpsc::Receiver<Command>) {
                 flush_pending(&mut conn, &mut pending, &mut last_pruned_seq);
                 let page = query_page_db(&conn, &character, before_seq, limit, category);
                 let _ = reply.send(page);
-            }
-            Ok(Command::MaxSeq { character, reply }) => {
-                flush_pending(&mut conn, &mut pending, &mut last_pruned_seq);
-                let max_seq = query_max_seq(&conn, &character);
-                let _ = reply.send(max_seq);
             }
             Ok(Command::Rename {
                 old_name,
@@ -410,7 +364,6 @@ fn writer_loop(mut conn: Connection, rx: mpsc::Receiver<Command>) {
                 }
                 let _ = reply.send(());
             }
-            #[cfg(test)]
             Ok(Command::Flush { reply }) => {
                 flush_pending(&mut conn, &mut pending, &mut last_pruned_seq);
                 let _ = reply.send(());
@@ -510,13 +463,6 @@ fn flush_pending(
     if let Err(err) = tx.commit() {
         tracing::error!(error = %err, "event_log commit failed");
     }
-}
-
-fn import_legacy_tx(conn: &mut Connection, character: &str, entries: &[PlayerLogEntry]) -> u64 {
-    let mut batches = vec![(character.to_string(), entries.to_vec())];
-    let mut dummy = HashMap::new();
-    flush_pending(conn, &mut batches, &mut dummy);
-    query_max_seq(conn, character)
 }
 
 fn query_max_seq(conn: &Connection, character: &str) -> u64 {
@@ -632,57 +578,89 @@ fn query_page_db(
 mod tests {
     use super::*;
 
-    #[test]
-    fn append_page_filter_and_prune_work_without_linear_scans() {
-        let store = EventLogStore::open_in_memory().unwrap();
+    #[tokio::test]
+    async fn append_page_filter_and_prune_work_without_linear_scans() {
+        let store = Arc::new(EventLogStore::open_in_memory().unwrap());
+        let mut log = Arc::clone(&store)
+            .open_character("测试侠", Vec::new())
+            .await
+            .unwrap();
         let mut batch = Vec::new();
         for i in 0..5 {
             batch.push(PlayerLogEntry::kill(&format!("野猪{i}"), "杭州城", 40));
         }
         batch.push(PlayerLogEntry::upgrade("青铜剑", true, 1, 2, 300));
-        let stamped = store.append_batch("测试侠", batch);
+        let stamped = log.append("测试侠", batch);
         assert_eq!(stamped.len(), 6);
         assert_eq!(stamped[0].seq, 1);
         assert_eq!(stamped[5].seq, 6);
 
-        let page1 = store.query_page("测试侠", 0, 3, PlayerLogCategory::All);
+        let page1 = store.query_page("测试侠", 0, 3, PlayerLogCategory::All).await;
         assert_eq!(page1.entries.len(), 3);
         assert_eq!(page1.entries[0].seq, 6);
         assert_eq!(page1.entries[2].seq, 4);
         assert_eq!(page1.next_before_seq, 4);
         assert_eq!(page1.retained, 6);
 
-        let page2 = store.query_page("测试侠", page1.next_before_seq, 10, PlayerLogCategory::All);
+        let page2 = store.query_page("测试侠", page1.next_before_seq, 10, PlayerLogCategory::All).await;
         assert_eq!(page2.entries.len(), 3);
         assert_eq!(page2.entries[0].seq, 3);
         assert_eq!(page2.entries[2].seq, 1);
         assert_eq!(page2.next_before_seq, 0);
 
-        let upgrades = store.query_page("测试侠", 0, 10, PlayerLogCategory::Upgrade);
+        let upgrades = store.query_page("测试侠", 0, 10, PlayerLogCategory::Upgrade).await;
         assert_eq!(upgrades.entries.len(), 1);
         assert_eq!(upgrades.entries[0].subject, "青铜剑");
         assert_eq!(upgrades.next_before_seq, 0);
     }
 
-    #[test]
-    fn rename_and_reopen_persist_entries() {
+    #[tokio::test]
+    async fn rename_and_reopen_persist_entries() {
         let dir = std::env::temp_dir().join(format!("xlqy-event-log-test-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&dir).unwrap();
         let db_path = dir.join("save.event_log.sqlite3");
         {
-            let store = EventLogStore::open_path(&db_path).unwrap();
-            store.append_batch("旧名字", vec![PlayerLogEntry::kill("野猪", "杭州城", 10)]);
+            let store = Arc::new(EventLogStore::open_path(&db_path).unwrap());
+            let mut log = Arc::clone(&store)
+                .open_character("旧名字", Vec::new())
+                .await
+                .unwrap();
+            log.append("旧名字", vec![PlayerLogEntry::kill("野猪", "杭州城", 10)]);
             store.rename_character("旧名字", "新名字");
             store.flush();
         }
-        let reopened = EventLogStore::open_path(&db_path).unwrap();
-        let page = reopened.query_page("新名字", 0, 10, PlayerLogCategory::All);
+        let reopened = Arc::new(EventLogStore::open_path(&db_path).unwrap());
+        let page = reopened.query_page("新名字", 0, 10, PlayerLogCategory::All).await;
         assert_eq!(page.entries.len(), 1);
         assert_eq!(page.entries[0].subject, "野猪");
-        let appended =
-            reopened.append_batch("新名字", vec![PlayerLogEntry::kill("狐狸", "杭州城", 20)]);
+        let mut log = reopened.open_character("新名字", Vec::new()).await.unwrap();
+        let appended = log.append("新名字", vec![PlayerLogEntry::kill("狐狸", "杭州城", 20)]);
         assert_eq!(appended[0].seq, 2);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[tokio::test]
+    async fn entries_of_an_old_save_are_stored_once_and_numbering_goes_on() {
+        // Arrange
+        let store = Arc::new(EventLogStore::open_in_memory().unwrap());
+        let mut old = PlayerLogEntry::kill("野猪", "杭州城", 10);
+        old.seq = 41;
+
+        // Act: the same save is loaded twice.
+        for _ in 0..2 {
+            let opened = Arc::clone(&store).open_character("老玩家", vec![old.clone()]);
+            opened.await.unwrap();
+        }
+        let mut log = Arc::clone(&store)
+            .open_character("老玩家", Vec::new())
+            .await
+            .unwrap();
+        let next = log.append("老玩家", vec![PlayerLogEntry::kill("狐狸", "杭州城", 20)]);
+        let page = store.query_page("老玩家", 0, 10, PlayerLogCategory::All).await;
+
+        // Assert
+        assert_eq!(next[0].seq, 42);
+        assert_eq!(page.entries.len(), 2);
     }
 
     #[test]

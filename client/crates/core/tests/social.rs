@@ -90,9 +90,9 @@ fn every_source_team_control_and_distribution_option_is_typed() {
 #[test]
 fn team_invitation_prompt_accepts_and_rejects_with_typed_identity() {
     let mut s = sim();
-    s.backend.world.pending_team_invitation = Some(TeamInvitation {
+    s.backend.world.pending_team_invitations = vec![TeamInvitation {
         leader: "队长甲".into(),
-    });
+    }];
     assert_eq!(
         s.view().server_prompt,
         Some(ServerPromptView::TeamInvitation {
@@ -108,9 +108,9 @@ fn team_invitation_prompt_accepts_and_rejects_with_typed_identity() {
 fn team_application_prompt_accepts_and_rejects_with_typed_identity() {
     // Arrange
     let mut s = sim();
-    s.backend.world.pending_team_application = Some(TeamApplication {
+    s.backend.world.pending_team_applications = vec![TeamApplication {
         applicant: "申请人甲".into(),
-    });
+    }];
 
     // Act / Assert
     assert_eq!(
@@ -189,11 +189,11 @@ fn friend_list_matches_source_online_grouping_and_preserves_source_identity() {
     assert!(entries[0].unread);
 
     s.dispatch("friendinspect:2");
-    let xlqy_core::ServerAction::Act { idx, .. } = &s.actions_sent()[0] else {
+    let xlqy_core::ServerAction::Act { arg, .. } = &s.actions_sent()[0] else {
         panic!("friend inspection must cross the typed action boundary")
     };
     assert_eq!(
-        *idx, 2,
+        arg, "在线丙",
         "render regrouping must not address the wrong friend"
     );
 }
@@ -255,9 +255,7 @@ fn clicking_offline_friend_shows_inline_favor_only() {
 fn seeing_online_friend_opens_userdata_window() {
     let mut s = sim();
     s.dispatch("open:好友");
-    s.dispatch("friendrow:0"); // 任盈盈 在线
-    s.clear_sent();
-    s.dispatch("seeuser"); // renderer 在在线时发
+    s.dispatch("friendinspect:0"); // 任盈盈 在线
     assert_eq!(s.verbs_sent(), vec!["seefriend"], "看好友拉资料");
     assert!(s.view().windows_open.contains(&WindowId::UserData));
     let u = s.view().user_data.expect("用户资料窗");
@@ -285,6 +283,7 @@ fn add_friend_opens_input_modal_then_submits() {
             owner: ModalOwner::Shared,
             prompt: "输入名称：".into(),
             draft: String::new(),
+            money: false,
         })
     );
     assert!(s.actions_sent().is_empty());
@@ -350,9 +349,9 @@ fn shared_source_add_button_routes_by_active_relationship_tab() {
 #[test]
 fn friend_invitation_prompt_accepts_and_rejects_with_typed_identity() {
     let mut s = sim();
-    s.backend.world.pending_friend_invitation = Some(xlqy_core::FriendInvitation {
+    s.backend.world.pending_friend_invitations = vec![xlqy_core::FriendInvitation {
         requester: "令狐冲".into(),
-    });
+    }];
     assert_eq!(
         s.view().server_prompt,
         Some(ServerPromptView::FriendInvitation {
@@ -473,10 +472,10 @@ fn trade_buttons_send_actions() {
 #[test]
 fn trade_invitation_prompt_accepts_and_rejects_with_typed_identity() {
     let mut s = sim();
-    s.backend.world.pending_trade_invitation = Some(TradeInvitation {
+    s.backend.world.pending_trade_invitations = vec![TradeInvitation {
         requester_id: "entity/player/trader".into(),
         requester_name: "商人乙".into(),
-    });
+    }];
     assert_eq!(
         s.view().server_prompt,
         Some(ServerPromptView::TradeInvitation {
@@ -486,4 +485,27 @@ fn trade_invitation_prompt_accepts_and_rejects_with_typed_identity() {
     s.dispatch("tradeinvite:accept:商人乙");
     s.dispatch("tradeinvite:reject:商人乙");
     assert_eq!(s.verbs_sent(), vec!["tradeaccept", "tradedecline"]);
+}
+
+#[test]
+fn the_prompt_shows_the_oldest_request_and_then_the_next() {
+    // Arrange
+    let mut s = sim();
+    let applicant = |name: &str| TeamApplication {
+        applicant: name.into(),
+    };
+    s.backend.world.pending_team_applications = vec![applicant("甲"), applicant("乙")];
+    let prompt = |name: &str| {
+        Some(ServerPromptView::TeamApplication {
+            applicant: name.into(),
+        })
+    };
+
+    // Act
+    let first = s.view().server_prompt;
+    s.backend.world.pending_team_applications.remove(0);
+    let next = s.view().server_prompt;
+
+    // Assert
+    assert_eq!([first, next], [prompt("甲"), prompt("乙")]);
 }

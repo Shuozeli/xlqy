@@ -253,6 +253,18 @@ fn delete_read_sends_the_delete_request() {
 }
 
 #[test]
+fn the_gift_code_button_works_in_an_empty_mailbox() {
+    // Arrange
+    let view = view_of(Some(status(Vec::new())), &[]);
+
+    // Act
+    let events = click(&view, "mailbox.gift-code");
+
+    // Assert
+    assert!(matches!(events.as_slice(), [UiEvent::Mailbox(MailboxEvent::GiftCode)]));
+}
+
+#[test]
 fn footer_actions_are_disabled_when_they_have_nothing_to_do() {
     // Arrange
     let context = egui::Context::default();

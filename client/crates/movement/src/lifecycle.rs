@@ -80,9 +80,41 @@ pub fn finish_source_run(walker: &mut Walker, out: &mut Outbox) {
 /// Only an actual Run cancels SitDown. A failed/pending path is not a Run,
 /// and unrelated cast/attack clips retain their own completion policy.
 pub fn reconcile_run_pose(walker: &mut Walker) {
-    if (walker.run_active || walker.moving) && walker.act == "打坐" {
+    if walker.run_active || walker.moving {
+        get_up(walker);
+    }
+}
+
+/// Up from 打坐 at once, as `DoStand` does; the server gets its own Stand.
+/// It does not answer the owner's, and nobody jumps while sitting.
+pub fn get_up(walker: &mut Walker) {
+    if walker.act == "打坐" {
         walker.act.clear();
         walker.act_started_at = 0.0;
         walker.act_until = 0.0;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn getting_up_ends_the_sitting_pose_and_no_other() {
+        for (act, left) in [("打坐", ""), ("跳跃", "跳跃")] {
+            // Arrange
+            let mut walker = Walker {
+                act: act.into(),
+                act_until: f64::INFINITY,
+                ..Default::default()
+            };
+
+            // Act
+            get_up(&mut walker);
+
+            // Assert
+            assert_eq!(walker.act, left);
+            assert_eq!(walker.act_until.is_infinite(), !left.is_empty());
+        }
     }
 }

@@ -13,7 +13,6 @@ enum SourceCursorKind {
     Pick,
     Talk,
     Attack,
-    CheckUp,
     Repair,
 }
 
@@ -24,7 +23,6 @@ impl SourceCursorKind {
             Self::Pick => "pick",
             Self::Talk => "talk",
             Self::Attack => "attack",
-            Self::CheckUp => "check-up",
             Self::Repair => "repair",
         }
     }
@@ -37,7 +35,6 @@ fn source_cursor_kind(
 ) -> SourceCursorKind {
     if let Some(service) = service {
         return match service {
-            crate::ui::ShopItemService::Identify => SourceCursorKind::CheckUp,
             crate::ui::ShopItemService::Repair => SourceCursorKind::Repair,
         };
     }

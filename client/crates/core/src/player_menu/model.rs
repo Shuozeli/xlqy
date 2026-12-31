@@ -7,12 +7,8 @@ pub enum PlayerMenuSource {
     /// Row `member_index` of the team list HUD.
     TeamHud { member_index: usize },
     /// A player under the cursor in the world; `nearby_index` is its row in
-    /// the nearby-player list, needed for 交易. Only a friend's 资料 is
-    /// answered with a profile, so `friend` decides whether it has a window.
-    World {
-        nearby_index: Option<usize>,
-        friend: bool,
-    },
+    /// the nearby-player list, needed for 交易.
+    World { nearby_index: Option<usize> },
 }
 
 /// One open menu: the player's name and the logical cursor anchor.
@@ -33,10 +29,7 @@ impl PlayerMenu {
             .iter()
             .position(|row| row.name == name);
         Some(Self {
-            source: PlayerMenuSource::World {
-                nearby_index,
-                friend: world.friends.iter().any(|row| row.name == name),
-            },
+            source: PlayerMenuSource::World { nearby_index },
             name: name.into(),
             anchor,
         })

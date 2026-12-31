@@ -1,18 +1,20 @@
-"""Real-input 藏珍阁 E2E: the 元宝 balance is drawn and the quantity box works.
+"""Real-input 藏珍阁 E2E: the 钱 balance is drawn and the quantity box works.
 
-Source `KmItemShop` (GameClient ItemShop.cpp:74-82) draws `m_GoldNum`, the
-character's remaining 元宝, on the shop's bottom row; GameMain.cpp:3460-3461
-refreshes it after every purchase. `KmItemShop::OnMouseDown` opens
+Source `KmItemShop` (GameClient ItemShop.cpp:74-82) draws `m_GoldNum` on the
+shop's bottom row; GameMain.cpp:3460-3461 refreshes it after every purchase.
+3.0 has one currency, so the number is the character's 钱. `KmItemShop::OnMouseDown` opens
 `GpInputBox->Input("输入购买数量：", ...)`, an empty, focused edit box that
 takes digits and confirms on Return (InputBox.cpp:56-118).
 
-A freshly registered character starts with 100,000 元宝. The script opens the
-藏珍阁 from the HUD, buys 土地神符 (10 元宝 each, 符纸 page) by typing the
-quantity without clicking the edit box first, and checks the drawn balance,
-the bag, and that Return did not leak into the chat editor. Before that it
-cancels the same quantity box with Escape, and afterwards it repeats
-"open, Escape, buy" in an NPC shop opened from 物品助手, whose window stays open.
-It never injects state. (Treasure keys left 藏珍阁 on 2026-11-22; the menu has no 钥匙 row.)
+A freshly registered character starts with 100,000 钱 (data/v3/economy.json
+starter_pack.money) and no 元宝. The HUD button opens the one 3.0 shelf
+(`cash/藏珍阁/其他`, no category menu), which lists utility_shop.items in order
+without the delisted ones. The script buys 滤鼎催化液 (7,000 钱, the first cell)
+by typing the quantity without clicking the edit box first, and checks the
+drawn balance, the bag, and that Return did not leak into the chat editor.
+Before that it cancels the same quantity box with Escape, and afterwards it
+repeats "open, Escape, buy" in an NPC shop opened from 物品助手, whose window
+stays open. It never injects state.
 """
 
 from __future__ import annotations
@@ -31,13 +33,23 @@ from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
 R = "JSON.parse(window.xlqy_render())"
 UI = "JSON.parse(window.xlqy_ui_state())"
-KEY = "土地神符"
-UNIT_PRICE = 10
+ECONOMY = json.loads(
+    (Path(__file__).resolve().parents[2] / "data/v3/economy.json").read_text(encoding="utf-8")
+)
+SHELF = [
+    item for item in ECONOMY["utility_shop"]["items"]
+    if item["name"] not in ECONOMY["utility_shop"]["delisted_items"]
+]
+KEY = "滤鼎催化液"
+UNIT_PRICE = next(item["price"] for item in SHELF if item["name"] == KEY)
 QUANTITY = 3
-# 土地神符 is the 4th 符纸 cell since data/items/shop_changes.json (#187) took
-# 五行炼化符 off the page and closed the gap.
-KEY_SLOT = "shop.slot.3"
-START_ITEM_GOLD = 100_000
+KEY_SLOT = f"shop.slot.{[item['name'] for item in SHELF].index(KEY)}"
+START_MONEY = ECONOMY["starter_pack"]["money"]
+
+
+def money_text(amount: int) -> str:
+    """Money below 1000万 is drawn with commas (v3_ui/money.rs)."""
+    return f"{amount:,}"
 
 
 def build_url(base_url: str, ws_url: str, backend_url: str, asset_base: str) -> str:
@@ -60,11 +72,11 @@ def create_character(browser: GameBrowser, account: str) -> None:
     browser.websocket_preflight()
     browser.forget_remembered_login()
     browser.click("session.login.clear")
-    for identifier, value in [("account", account), ("password", "play")]:
+    for identifier, value in [("account", account), ("password", "playpass")]:
         browser.click("session.login." + identifier)
         for character in value:
             browser.pw("press", character)
-    browser.click("session.login.register")
+    browser.register(account, "playpass")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterSelect'")
     browser.click("session.character-select.create")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterCreate'")
@@ -77,7 +89,7 @@ def create_character(browser: GameBrowser, account: str) -> None:
     browser.ready()
 
 
-def drawn_item_gold(browser: GameBrowser):
+def drawn_money(browser: GameBrowser):
     return browser.ev(
         "(()=>{const n=" + R + ".ui_trace.nodes.find(n=>n.id==='shop.cash.item-gold');"
         "return n?{visible:n.visible,text:n.components?.text_value??null,rect:n.rect}:null;})()"
@@ -152,24 +164,21 @@ def main() -> None:
         create_character(browser, options.account)
         assert bag_quantity(browser, KEY) == 0
 
-        # Act 1: open 藏珍阁 -> 符纸 from the HUD button (no 钥匙 row any more).
+        # Act 1: open 藏珍阁 from the HUD button: the shelf itself, no menu.
         browser.click("hud.action.shop")
-        browser.wait(R + ".dialogue?.options?.includes('符纸')")
-        assert "钥匙" not in browser.ev(R + ".dialogue.options")
-        browser.click("dialogue.table.row.1")
-        browser.click("dialogue.table.confirm")
         browser.wait(UI + ".open.includes('Shop')")
+        assert browser.ev(R + ".dialogue") is None
         browser.wait(
             "(()=>{const n=" + R + ".ui_trace.nodes.find(n=>n.id==='shop.cash.item-gold');"
-            "return n?.visible&&n.components?.text_value===" + json.dumps(str(START_ITEM_GOLD)) + ";})()"
+            "return n?.visible&&n.components?.text_value===" + json.dumps(money_text(START_MONEY)) + ";})()"
         )
         browser.settle_paint()
-        opened = drawn_item_gold(browser)
+        opened = drawn_money(browser)
         report["opened"] = opened
         browser.pw("screenshot", "--filename", str(options.out / "cash-shop-opened.png"))
 
         # Assert 1: KmItemShop m_GoldNum at source (89, 18+347).
-        assert opened and opened["text"] == str(START_ITEM_GOLD), opened
+        assert opened and opened["text"] == money_text(START_MONEY), opened
         assert (opened["rect"]["x"], opened["rect"]["y"]) == (8900, 36500), opened
 
         # Act 2a: open the quantity box, type a digit, then cancel it with Escape
@@ -190,7 +199,7 @@ def main() -> None:
         assert bag_quantity(browser, KEY) == 0, "Escape must not buy"
         browser.pw("screenshot", "--filename", str(options.out / "cash-shop-escaped.png"))
 
-        # Act 2b: buy again: click the 土地神符 shelf item (4th 符纸 cell), then type
+        # Act 2b: buy again: click the 滤鼎催化液 shelf item, then type
         # with the keyboard only; the source edit box is focused as soon as it opens.
         browser.click(KEY_SLOT)
         browser.wait(UI + ".modal?.startsWith('ShopQuantityInput:')")
@@ -206,20 +215,20 @@ def main() -> None:
         browser.pw("press", "Enter")
 
         # Assert 2: exact purchase, drawn balance drops, Enter stayed in the box.
-        expected = START_ITEM_GOLD - QUANTITY * UNIT_PRICE
+        expected = money_text(START_MONEY - QUANTITY * UNIT_PRICE)
         browser.wait(
             "(()=>{const r=" + R + ";return r.inventory_state.bag.some(i=>i.name==="
             + json.dumps(KEY, ensure_ascii=False) + "&&i.quantity===" + str(QUANTITY) + ")"
             "&&r.ui_trace.nodes.some(n=>n.id==='shop.cash.item-gold'&&n.components?.text_value==="
-            + json.dumps(str(expected)) + ");})()"
+            + json.dumps(expected) + ");})()"
         )
         browser.settle_paint()
-        bought = drawn_item_gold(browser)
+        bought = drawn_money(browser)
         after = browser.ev(UI)
-        report["bought"] = {"item_gold": bought, "bag": bag_quantity(browser, KEY),
+        report["bought"] = {"money": bought, "bag": bag_quantity(browser, KEY),
                             "modal": after.get("modal"), "chat_focus": after.get("chat_focus")}
         browser.pw("screenshot", "--filename", str(options.out / "cash-shop-bought.png"))
-        assert bought["text"] == str(expected), bought
+        assert bought["text"] == expected, bought
         assert bag_quantity(browser, KEY) == QUANTITY
         assert after.get("modal") is None, after.get("modal")
         assert after.get("chat_focus") in (None, "None"), after.get("chat_focus")

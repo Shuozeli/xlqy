@@ -31,7 +31,6 @@ const SUITE_11_WORLD = {
           equipment: [{ slot: 'weapon', item: '青霜剑' }],
           bag: [
             { slot: 0, item: '金创药', quantity: 10 },
-            { slot: 1, item: '托管丹', quantity: 1 },
           ],
           skills: [{ skill: '道家/剑术/001', level: 5 }],
           quick_skills: [{ slot: 0, skill: '道家/剑术/001' }],
@@ -123,7 +122,7 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     await harness.stop();
   });
 
-  it('TC-11.1..11.10: protects in Peace mode, duels in 切磋, kills & revives in wild 仇杀, configures all Assistant tabs + live auto-kill stats, and enters OfflineTrust', async () => {
+  it('TC-11.1..11.10: protects in Peace mode, duels in 切磋, kills & revives in wild 仇杀, configures all Assistant tabs + live auto-kill stats, and leaves', async () => {
     await harness.launchApp({ clearData: true });
     await harness.fillInput('login.account', 'pvp-account-a');
     await harness.fillInput('login.password', 'pass1234');
@@ -300,7 +299,7 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
       'the key offers to stop',
     );
     await harness.applyAssistant();
-    await harness.tapHud('assistant.toggle_run'); // stop assistant before OfflineTrust
+    await harness.tapHud('assistant.toggle_run'); // stop the assistant before leaving
     await harness.waitUntil(
       async () => ((await harness.snap())?.assistant?.running === false ? true : null),
       5_000,
@@ -310,30 +309,14 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     await harness.tapHud('sheet.assistant.close');
     await sleep(200);
 
-    // TC-11.10: Use 托管丹 (+24h AFK trust time) then trigger Offline AFK Trust (🌙 离线托管挂机)!
-    await harness.tapHud('menu.inventory');
-    await harness.waitForHud('sheet.bag', 5_000);
-    await harness.tapHud('bag.slot.1');
-    await sleep(100);
-    await harness.tapHud('bag.use_btn');
-    await harness.waitUntil(
-      async () =>
-        !((await harness.snap())?.bag?.items ?? []).some((i: any) => i.name === '托管丹')
-          ? true
-          : null,
-      6_000,
-      '托管丹 consumed to grant 24h AFK trust time',
-    );
-    await harness.tapHud('sheet.bag.close');
-    await sleep(150);
-
+    // TC-11.10: leave through the settings page.
     await harness.tapHud('menu.more');
     await harness.tapHud('more.settings');
     await harness.waitForHud('sheet.settings', 5_000);
-    await harness.tapHud('settings.trust');
+    await harness.tapHud('settings.logout');
     await harness.waitForHud('login.panel', 12_000);
 
-    // Relaunch app with clean storage & fresh client PK timer while pvp-account-a stays in OfflineTrust!
+    // Relaunch app with clean storage & fresh client PK timer.
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'pvp-account-c' });
     expect((await harness.snap()).hero.map).toBe('仙霞岭');
@@ -485,6 +468,17 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
       async () => ((await peer.snap())?.hero?.dead === true ? true : null),
       12_000,
       '野外受敌丁 slain in 仇杀 PvP',
+    );
+    // The winner walks off first: a revive is on the spot, and an attack that
+    // still runs would kill 野外受敌丁 again before anyone looks.
+    await harness.act('walk_to', '', victimPos.x - 900, victimPos.y);
+    await harness.waitUntil(
+      async () => {
+        const me = (await harness.snap())?.hero;
+        return me && Math.hypot(victimPos.x - me.x, victimPos.y - me.y) > 600 ? true : null;
+      },
+      12_000,
+      '仇杀狂客丙 walked away from 野外受敌丁',
     );
     await peer.act('revive');
     await peer.waitUntil(

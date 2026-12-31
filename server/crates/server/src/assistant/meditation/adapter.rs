@@ -17,11 +17,11 @@ pub(crate) fn threat(player_name: &str, npc: &NpcInstance) -> Threat {
 
 /// Running and AutoEscape are supplied by the authoritative MainLoop driver.
 /// No default false escape decision is manufactured by this projection.
-pub(crate) fn observe(
+pub(crate) fn observe<'a>(
     player: &PlayerState,
     items: &ItemCatalogue,
     skills: &SkillCatalogue,
-    npcs: &[NpcInstance],
+    npcs: impl IntoIterator<Item = &'a NpcInstance>,
     running: bool,
     escape_selected: bool,
 ) -> Observation {
@@ -44,7 +44,7 @@ pub(crate) fn observe(
         })
         .unwrap_or_default();
     let threats: Vec<_> = npcs
-        .iter()
+        .into_iter()
         .filter(|npc| super::super::source_npcs::in_source_npc_list(npc))
         .map(|npc| threat(&player.name, npc))
         .collect();

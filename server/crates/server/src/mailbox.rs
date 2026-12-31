@@ -5,7 +5,7 @@
 //!
 //! The durable mailbox lives on the character (`PlayerState::mailbox`,
 //! `xlqy3_shared::mailbox`). A claim grants through the single reward helper
-//! ([`grant_reward`]) with the ledger source `mail:<original source>`, so the
+//! ([`grant_reward_on`]) with the ledger source `mail:<original source>`, so the
 //! ledger, the weekly 元宝 cap and a full bag behave like every other grant.
 
 use xlqy3_shared::mailbox::{
@@ -14,7 +14,7 @@ use xlqy3_shared::mailbox::{
 use xlqy3_shared::models::PlayerState;
 
 use crate::items::ItemCatalogue;
-use crate::reward_grant::{grant_reward, RewardEntry, RewardSource};
+use crate::reward_grant::{grant_reward_on, RewardEntry, RewardSource};
 
 /// The durable twin of each reward.
 pub(crate) fn attachments(rewards: &[RewardEntry]) -> Vec<MailAttachment> {
@@ -55,7 +55,7 @@ fn entries(attachments: &[MailAttachment]) -> Vec<RewardEntry> {
         .collect()
 }
 
-/// `坐骑灵羽×4、仙币×50000` (the panels' reward-list form).
+/// `坐骑灵羽×4、钱×50000` (the panels' reward-list form).
 pub(crate) fn describe(attachments: &[MailAttachment]) -> String {
     let parts: Vec<String> = attachments
         .iter()
@@ -124,7 +124,9 @@ fn claim(
         detail: mail.source.clone(),
         day,
     };
-    let outcome = grant_reward(player, items, &source, &rewards).map_err(|error| {
+    let terms = crate::holiday_gifts::terms_of(&mail.source);
+    let granted = terms.and_then(|terms| grant_reward_on(player, items, &source, &rewards, terms));
+    let outcome = granted.map_err(|error| {
         tracing::warn!(%error, mail = id, player = %player.name, "mail claim failed");
         xlqy3_shared::tr!("领取失败，邮件保留，请整理背包后再试").to_owned()
     })?;
@@ -145,6 +147,7 @@ pub(crate) fn perform(
     now_ms: i64,
 ) -> Handled {
     player.mailbox.prune(now_ms);
+    let lapsed = crate::holiday_gifts::lapse(&mut player.mailbox, day);
     let refused = |result, message: &str| Handled {
         result,
         message: message.to_owned(),
@@ -161,6 +164,9 @@ pub(crate) fn perform(
         },
         MailboxAction::Claim => match player.mailbox.mail(mail_id) {
             None => refused(MailboxResult::UnknownMail, xlqy3_shared::tr!("邮件不存在")),
+            Some(mail) if lapsed.contains(&mail.id) => {
+                refused(MailboxResult::NothingToClaim, xlqy3_shared::tr!("这份礼物已经过期，不能领了"))
+            }
             Some(mail) if !mail.claimable() => {
                 refused(MailboxResult::NothingToClaim, xlqy3_shared::tr!("这封邮件没有可领取的奖励"))
             }

@@ -14,7 +14,7 @@ pub(crate) fn migrate_profile(profile: &mut AssistantProfile) -> Result<bool> {
     if matches!(profile.schema_version, 1..=7) && config.auto_team {
         bail!("legacy assistant version cannot declare auto team configuration");
     }
-    if matches!(profile.schema_version, 1..=8) && (config.auto_repair || config.auto_identify) {
+    if matches!(profile.schema_version, 1..=8) && config.auto_repair {
         bail!("legacy assistant version cannot declare maintenance configuration");
     }
     if matches!(profile.schema_version, 1..=9) && config.auto_open_package {

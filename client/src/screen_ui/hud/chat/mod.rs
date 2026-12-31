@@ -3,13 +3,17 @@ mod history;
 mod input;
 #[cfg(test)]
 mod input_focus_tests;
+pub(in crate::screen_ui) mod line_layout;
 mod log;
 mod log_chrome;
+mod log_links;
+mod name_list;
 mod menus;
 mod modal;
 mod player_menu;
 #[cfg(test)]
 mod player_menu_tests;
+mod system_box;
 
 use bevy_egui::egui;
 use xlqy_testkit::UiNodeKind;
@@ -66,8 +70,14 @@ pub fn draw(
     if model.chat_channel_menu_open {
         menus::channel::draw(ui, frame, model);
     }
+    if model.chat_window.phrases_open {
+        name_list::draw_phrases(ui, frame);
+    }
     history::draw(ui, frame, model);
+    name_list::draw_mentions(ui, frame, world, model);
 }
 
+pub(in crate::screen_ui) use input::cursor_after_insertion;
 pub use input::draw_inputs;
+pub(in crate::screen_ui) use log::{chat_color, wheel};
 pub use modal::draw_overlay as draw_modal_overlay;

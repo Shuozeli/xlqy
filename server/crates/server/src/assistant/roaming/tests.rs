@@ -220,137 +220,26 @@ fn production_plan_uses_remembered_destination_and_real_pathfinder() {
 }
 
 #[test]
-fn visible_standing_npc_blocks_roam_path_at_the_previous_cell() {
-    // Arrange
-    let (mut world, player, visibility) = corridor_fixture();
-    let occupancy = source_visible_npc_occupancy(&player, &world, &visibility);
-    let intent = corridor_roam_intent();
-
-    // Act
-    let (route, _) =
-        plan_roam_navigation_with_occupancy(&player, &mut world, &intent, 55, 1750, &occupancy)
-            .unwrap();
-
-    // Assert
-    assert!(occupancy.contains_point(224, 16));
-    assert_eq!(route.fixed_destination, Some((160, 16)));
-    assert_eq!(route.waypoints.last(), Some(&(160, 16)));
-}
-
-#[test]
-fn vacated_npc_cell_allows_roam_to_reach_its_remembered_destination() {
-    // Arrange
-    let (mut world, player, visibility) = corridor_fixture();
-    world.maps.get_mut("测试").unwrap().npcs[0].state = EntityState::Run;
-    let occupancy = source_visible_npc_occupancy(&player, &world, &visibility);
-    let intent = corridor_roam_intent();
-
-    // Act
-    let (route, _) =
-        plan_roam_navigation_with_occupancy(&player, &mut world, &intent, 55, 1750, &occupancy)
-            .unwrap();
-
-    // Assert
-    assert!(!occupancy.contains_point(224, 16));
-    assert_eq!(route.fixed_destination, Some((416, 16)));
-    assert_eq!(route.waypoints.last(), Some(&(416, 16)));
-}
-
-#[test]
-fn same_visible_npc_stand_to_run_vacates_roam_cell_without_moving_or_restarting() {
-    // Arrange: the source DoStand marks the NPC's current cell; the first
-    // RandomMove FindPath can only reach the cell before that standing actor.
-    let (mut world, player, visibility) = corridor_fixture();
+fn roam_runs_straight_through_a_standing_npc() {
+    // Arrange: the corridor is one cell high and the NPC stands in it.
+    let (mut world, mut player, _) = corridor_fixture();
     let npc = &world.maps["测试"].npcs[0];
-    let actor_id = npc.id.clone();
-    let actor_position = (npc.x, npc.y);
-    let run_id = world.assistant_runtimes[&player.name].run_id;
-    let intent = corridor_roam_intent();
-    let standing = source_visible_npc_occupancy(&player, &world, &visibility);
-    let (blocked_route, blocked_message) =
-        plan_roam_navigation_with_occupancy(&player, &mut world, &intent, 55, 1750, &standing)
-            .unwrap();
-
-    // Act: source DoRun clears SetObst(0) in the same cell after FindPath
-    // succeeds. A fresh route attempt sees the same introduced actor and the
-    // same Assistant run; only its pose/obstacle contribution has changed.
-    world.maps.get_mut("测试").unwrap().npcs[0].state = EntityState::Run;
-    let running = source_visible_npc_occupancy(&player, &world, &visibility);
-    let (clear_route, clear_message) =
-        plan_roam_navigation_with_occupancy(&player, &mut world, &intent, 56, 1790, &running)
-            .unwrap();
-
-    // Assert: the identity and coordinates did not change, but the original
-    // source-obstacle cell is now traversable in the *same* Assistant run.
-    let same_actor = &world.maps["测试"].npcs[0];
-    assert_eq!(same_actor.id, actor_id);
-    assert_eq!((same_actor.x, same_actor.y), actor_position);
-    assert_eq!(same_actor.state, EntityState::Run);
-    assert!(visibility.source_npc_visible(&player.map, &actor_id));
-    assert!(standing.contains_point(actor_position.0, actor_position.1));
-    assert!(!running.contains_point(actor_position.0, actor_position.1));
-    assert_eq!(blocked_route.fixed_destination, Some((160, 16)));
-    assert!(!blocked_route.waypoints.contains(&actor_position));
-    assert_eq!(clear_route.fixed_destination, Some((416, 16)));
-    assert!(clear_route.waypoints.contains(&actor_position));
-    assert_eq!(blocked_route.run_id, run_id);
-    assert_eq!(clear_route.run_id, run_id);
-    assert_eq!(world.assistant_runtimes[&player.name].run_id, run_id);
-    let xlqy3_shared::models::S2cMsg::ActorMotionPlan { plan: blocked_plan } = blocked_message
-    else {
-        panic!("first RandomMove motion plan")
-    };
-    let xlqy3_shared::models::S2cMsg::ActorMotionPlan { plan: clear_plan } = clear_message else {
-        panic!("second RandomMove motion plan")
-    };
-    assert_eq!((blocked_plan.run_id, clear_plan.run_id), (run_id, run_id));
-    assert_eq!((blocked_plan.movement_id, clear_plan.movement_id), (55, 56));
-}
-
-#[test]
-fn mounted_roam_uses_mount_grid_not_the_occupied_on_foot_cell() {
-    // Arrange
-    let (mut world, mut player, visibility) = corridor_fixture();
-    player.entity_state = EntityState::MountedRun;
-    player.mount_active = true;
-    player.mount_id = 1;
-    player.inventory.equip[8] = Some(Default::default());
-    let occupancy = source_visible_npc_occupancy(&player, &world, &visibility);
+    assert_eq!(npc.state, EntityState::Stand);
+    let npc_at = (npc.x, npc.y);
     let intent = corridor_roam_intent();
 
     // Act
-    let (route, _) =
-        plan_roam_navigation_with_occupancy(&player, &mut world, &intent, 55, 1750, &occupancy)
-            .unwrap();
-
-    // Assert
-    assert!(player.is_mounted());
-    assert!(occupancy.contains_point(224, 16));
-    assert_eq!(route.fixed_destination, Some((416, 16)));
-    assert_eq!(route.waypoints.last(), Some(&(416, 16)));
-}
-
-#[test]
-fn new_visible_obstacle_on_roam_waypoint_stops_source_run() {
-    // Arrange: the NPC begins running and only stands on the next waypoint
-    // after the player has already traversed the first two cells.
-    let (mut world, mut player, visibility) = corridor_fixture();
-    world.maps.get_mut("测试").unwrap().npcs[0].state = EntityState::Run;
-    let occupancy = source_visible_npc_occupancy(&player, &world, &visibility);
-    let intent = corridor_roam_intent();
-    let (mut route, _) =
-        plan_roam_navigation_with_occupancy(&player, &mut world, &intent, 55, 1750, &occupancy)
-            .unwrap();
+    let (mut route, _) = plan_roam_navigation(&player, &mut world, &intent, 55, 1750).unwrap();
     (player.x, player.y) = (160, 16);
     route.waypoint_index = 2;
-    world.maps.get_mut("测试").unwrap().npcs[0].state = EntityState::Stand;
+    let planned = route.waypoints.clone();
+    let outcome = advance_navigation(&mut route, &mut player, &world, 2_750);
 
-    // Act
-    let outcome = advance_navigation_visible(&mut route, &mut player, &world, &visibility, 1790);
-
-    // Assert
-    assert_eq!(outcome, NavigationAdvance::Blocked);
-    assert_eq!((player.x, player.y), (160, 16));
+    // Assert: planned through the NPC, and walked past it.
+    assert!(planned.contains(&npc_at));
+    assert_eq!(planned.last(), Some(&(416, 16)));
+    assert_eq!(outcome, NavigationAdvance::Progress);
+    assert!(player.x > npc_at.0, "stopped at {}", player.x);
 }
 
 #[test]
@@ -370,7 +259,7 @@ fn hidden_chase_target_while_running_emits_a_fresh_roam_navigation_id() {
     runtime.pending_navigation_id = Some(7);
     runtime.phase = Phase::Pursuing;
     let hidden = SessionVisibility::new(&player.name, &player.map, player.x, player.y, &[]);
-    let observation = observe_world_visible(&player, &world, &hidden);
+    let observation = observe_world(&player, &world, Some(&hidden));
     let chase = Intent::NavigateToEntity {
         run_id: 1,
         revision: 1,

@@ -94,7 +94,7 @@ impl MailRewardView {
     pub fn of(attachment: &MailAttachment) -> Self {
         let (kind, name, count) = match attachment {
             MailAttachment::Item { name, count } => (MailRewardKind::Item, name.clone(), u64::from(*count)),
-            MailAttachment::Gold { amount } => (MailRewardKind::Gold, crate::tr!("仙币").to_owned(), *amount),
+            MailAttachment::Gold { amount } => (MailRewardKind::Gold, crate::tr!("钱").to_owned(), *amount),
             MailAttachment::Numen { amount } => (
                 MailRewardKind::Numen,
                 crate::tr!("元神").to_owned(),

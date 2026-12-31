@@ -10,19 +10,13 @@ decision.
 Decided: chat is never logged, stored or shown (owner, 2026-12-09). Do not
 add it back without asking.
 
-- [ ] **Fixing flatc-rs upstream.** Its TypeScript reader follows one offset
-  too many for `[string]` elements
-  (`codegen/src/ts_table_gen/reader.rs` in Shuozeli/flatbuffers-rs). Fix it
-  there with a TypeScript test, bump the pinned revision here, and drop the
-  patch in `tests/ts_bindings.rs` (its
-  `flatc_rs_still_needs_the_string_vector_patch` test fails once the fix
-  lands).
-
 ## Coverage gaps
 
+- [ ] **A renamed character's 日志 shows twice.** The game moves the log to the
+  new name, so its newest entries (up to 1,000) are copied again under it,
+  while the ones copied before stay under the old name.
 - [ ] **Characters in offline trust (托管)** play outside a session, so they
-  write no presence lines. Their 日志 still arrives through the save
-  poll. A presence line from the trust loop would close the gap.
+  write no presence lines. Their 日志 still arrives. A presence line from the trust loop would close the gap.
 - [ ] **Session lines without a character name.** Refused logins carry only
   the account, and a resume line only links to a character when the enter
   line follows within 3 s.
@@ -38,6 +32,8 @@ add it back without asking.
   sessions into one ordered list in the drawer.
 - [ ] **Search over all history.** The feed searches only the newest 200
   lines; the drawer pages one character.
+- [ ] **Tell the operator about new feedback.** The tab shows a number, but only
+  to somebody who has the page open.
 - [ ] **Alerts.** For example: a character online for more than 12 hours, gold
   jumps above a threshold, or many refused logins from one account.
 

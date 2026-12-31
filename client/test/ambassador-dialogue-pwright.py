@@ -60,13 +60,14 @@ TOWER_NODE = "ambassador/tower"
 TRIALS_NODE = "ambassador/trials"
 MAIN_OPTIONS = [
     "今日日常",
-    "每日任务与挂机",
+    "每日任务",
     "本周周常",
     "活跃度与福利",
     "赛季与成就",
     "进入通天塔",
     "灵兽谷与御风台",
     "灵兽使者（灵泉、资质、升阶）",
+    "兑换礼包码",
     "活动日历",
     "离开",
 ]

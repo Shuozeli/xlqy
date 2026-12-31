@@ -6,16 +6,19 @@ use std::collections::HashSet;
 
 use super::event::ServerAction;
 use super::model::EquipSlot;
-use super::world::{ItemInstance, SkillEntry, WorldSnapshot};
+use super::world::{ItemInstance, SkillEntry, UserData, WorldSnapshot};
 
 pub struct FakeBackend {
     /// the current server state (same shape the wire fills)
     pub world: WorldSnapshot,
+    /// The player whose data the server gives when he is asked for.
+    profile: UserData,
 }
 
 impl FakeBackend {
     pub fn new(world: WorldSnapshot) -> Self {
-        FakeBackend { world }
+        let profile = world.userdata.clone();
+        FakeBackend { world, profile }
     }
 
     /// Apply one action, mutating the world the way the real server would.
@@ -60,6 +63,7 @@ impl FakeBackend {
             "upskill" => self.upskill(arg),
             "cast" => self.cast(arg),
             "use" => self.use_bag_item(*idx as i64),
+            "seefriend" if *arg == self.profile.name => self.world.userdata = self.profile.clone(),
             "portrait" => self.world.char.portrait = *idx as i64,
             _ => {}
         }

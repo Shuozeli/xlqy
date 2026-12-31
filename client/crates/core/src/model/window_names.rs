@@ -1,9 +1,39 @@
-//! Stable names, Chinese titles, the console/text parser and the dock origin
+//! The list, stable names, Chinese titles, the console/text parser and the dock origin
 //! of [`WindowId`].
 
 use super::WindowId;
 
 impl WindowId {
+    pub const ALL: [Self; 27] = [
+        Self::Character,
+        Self::Inventory,
+        Self::Skill,
+        Self::Task,
+        Self::TaskQuery,
+        Self::Nearby,
+        Self::UserData,
+        Self::LifeSkill,
+        Self::Storage,
+        Self::NpcSearch,
+        Self::Shop,
+        Self::VendingSeller,
+        Self::VendingBuyer,
+        Self::VendingMessages,
+        Self::Trade,
+        Self::Team,
+        Self::Friend,
+        Self::Guild,
+        Self::Assistant,
+        Self::TopTen,
+        Self::System,
+        Self::PlayerLog,
+        Self::ActivityHub,
+        Self::Mailbox,
+        Self::DailyPanel,
+        Self::Feedback,
+        Self::Chat,
+    ];
+
     pub fn name(self) -> &'static str {
         match self {
             WindowId::Character => "Character",
@@ -31,6 +61,8 @@ impl WindowId {
             WindowId::ActivityHub => "ActivityHub",
             WindowId::Mailbox => "Mailbox",
             WindowId::DailyPanel => "DailyPanel",
+            WindowId::Feedback => "Feedback",
+            WindowId::Chat => "Chat",
         }
     }
     pub fn title(self) -> &'static str {
@@ -60,6 +92,8 @@ impl WindowId {
             WindowId::ActivityHub => crate::tr!("日常活动"),
             WindowId::Mailbox => crate::tr!("邮箱"),
             WindowId::DailyPanel => crate::tr!("每日日常"),
+            WindowId::Feedback => crate::tr!("问题反馈"),
+            WindowId::Chat => crate::tr!("聊天"),
         }
     }
     pub fn parse(s: &str) -> Option<Self> {
@@ -89,6 +123,8 @@ impl WindowId {
             "ActivityHub" => WindowId::ActivityHub,
             "Mailbox" => WindowId::Mailbox,
             "DailyPanel" => WindowId::DailyPanel,
+            "Feedback" => WindowId::Feedback,
+            "Chat" => WindowId::Chat,
             _ => return None,
         })
     }
@@ -124,7 +160,9 @@ impl WindowId {
             | Self::PlayerLog
             | Self::ActivityHub
             | Self::Mailbox
-            | Self::DailyPanel => None,
+            | Self::DailyPanel
+            | Self::Feedback
+            | Self::Chat => None,
         }
     }
 }

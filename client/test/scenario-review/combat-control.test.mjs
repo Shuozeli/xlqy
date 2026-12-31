@@ -17,6 +17,7 @@ import {
   latestTypedCombatTarget,
   mainStoryPartyCombatPolicy,
   navigationRecoveryStopIsUnsafe,
+  mountToggleRefusedForNow,
   navigationDismountBlockedReason,
   dismountRetreatSegmentDecision,
   observedDismountRetreatDeadline,
@@ -324,6 +325,21 @@ test('navigation recovery recognizes a new original low-obstacle dismount reject
   const rejected = [...oldChat, { text: '不能在这里下坐骑' }];
   assert.equal(navigationDismountBlockedReason(oldChat, rejected), '不能在这里下坐骑');
   assert.equal(navigationDismountBlockedReason(rejected, rejected), null);
+});
+
+test('a mount refusal that passes by itself is told from one that stays', () => {
+  // Arrange
+  const chat = (text) => [{ text: '小金猪出现在杭州城外！' }, { text }];
+
+  // Act
+  const refused = [
+    '减速时不能上坐骑', '加速时不能上下坐骑', '上下坐骑过于频繁', '刚被打下坐骑，1 秒后才能再上',
+    '你还没有装备坐骑',
+  ].map((text) => mountToggleRefusedForNow(chat(text)));
+
+  // Assert
+  assert.deepEqual(refused, [true, true, true, true, false]);
+  assert.equal(mountToggleRefusedForNow(undefined), false);
 });
 
 test('return-city recovery retries only the original shared item cooldown', () => {

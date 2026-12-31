@@ -3,8 +3,8 @@ title = "人物与技能"
 [[feature]]
 id = "character.attributes"
 name = "查看人物属性"
-desktop = "按 A 或 HUD 人物"
-desktop_events = ["ToggleWindow", "CloseWindow"]
+desktop = "按 A，或 HUD 技能按钮（和技能一起打开）"
+desktop_events = ["ToggleWindow", "CloseWindow", "ToggleCharacterAndSkill"]
 desktop_commands = []
 phone = "HUD 角色，或背包 → 属性"
 phone_verbs = []
@@ -102,8 +102,8 @@ tests = ["mobile/test/e2e/05_character_bag_equip_lock_and_pet.e2e.test.ts"]
 [[feature]]
 id = "character.skill_list"
 name = "查看技能"
-desktop = "按 S 或 HUD 技能"
-desktop_events = ["ToggleWindow", "CloseWindow"]
+desktop = "按 S，或 HUD 技能按钮（和人物属性一起打开）"
+desktop_events = ["ToggleWindow", "CloseWindow", "ToggleCharacterAndSkill"]
 desktop_commands = []
 phone = "HUD 技能"
 phone_verbs = []
@@ -136,7 +136,7 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "内容一样，也显示还要等多久才能再用。"
-tests = []
+tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
 
 [[feature]]
 id = "character.skill_upgrade"

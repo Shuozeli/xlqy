@@ -230,3 +230,34 @@ fn reset_defaults_restores_the_ui_scale_to_one_hundred_percent() {
     assert_eq!(model.settings.ui_scale, UiScale::Full);
     assert_eq!(model.settings.chosen_ui_scale(), None);
 }
+
+#[test]
+fn a_player_who_picked_no_pictures_follows_the_default_of_the_client() {
+    // Arrange
+    let mut untouched = UiModel::default();
+    let mut chosen = UiModel::default();
+    chosen.settings.restore_art(Some(ArtSet::Original));
+
+    // Act
+    untouched.settings.set_default_art(ArtSet::Enlarged);
+    chosen.settings.set_default_art(ArtSet::Enlarged);
+    let stored = prefs::encode(&prefs::current(&untouched));
+
+    // Assert: the default is never stored as a choice.
+    assert_eq!((untouched.settings.art, chosen.settings.art), (ArtSet::Enlarged, ArtSet::Original));
+    assert!(!stored.contains("art="), "{stored}");
+}
+
+#[test]
+fn resetting_the_settings_returns_to_the_pictures_of_the_client() {
+    // Arrange
+    let mut model = UiModel::default();
+    model.settings.set_default_art(ArtSet::Enlarged);
+    model.settings.restore_art(Some(ArtSet::Original));
+
+    // Act
+    reduce_ui(&mut model, UiEvent::SystemSettings(SystemSettingsEvent::ResetDefaults));
+
+    // Assert
+    assert_eq!((model.settings.art, model.settings.chosen_art()), (ArtSet::Enlarged, None));
+}

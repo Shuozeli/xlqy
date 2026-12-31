@@ -54,7 +54,7 @@ pub(super) fn paint(
     };
     let id = format!("skills.cooldown.{}", skill.skill_id);
     let uri = assets::cooldown_uri(strip_frame);
-    let state = assets::paint(ui, uri.clone(), frame.rect(icon.0, icon.1, 30.0, 30.0));
+    let state = assets::paint_over(ui, uri.clone(), frame.rect(icon.0, icon.1, 30.0, 30.0));
     frame.record(
         &id,
         parent,

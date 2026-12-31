@@ -14,6 +14,7 @@ use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, root::SourcePla
 const WINDOW: (f32, f32, f32, f32) = (0.0, 18.0, 309.0, 376.0);
 
 #[allow(clippy::too_many_arguments)]
+#[cfg(test)]
 pub fn draw(
     context: &egui::Context,
     plane: SourcePlane,
@@ -21,6 +22,33 @@ pub fn draw(
     world: &crate::ui::WorldSnapshot,
     data: &crate::ui::LifeSkillView,
     effect: Option<(&'static str, f64)>,
+    interactive_rects: &mut Vec<egui::Rect>,
+    events: &mut Vec<crate::ui::UiEvent>,
+    trace: &mut UiRenderTree,
+) {
+    draw_with_v3(
+        context,
+        plane,
+        assets,
+        world,
+        data,
+        effect,
+        None,
+        interactive_rects,
+        events,
+        trace,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_with_v3(
+    context: &egui::Context,
+    plane: SourcePlane,
+    assets: &ScreenAssets,
+    world: &crate::ui::WorldSnapshot,
+    data: &crate::ui::LifeSkillView,
+    effect: Option<(&'static str, f64)>,
+    mut v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
     interactive_rects: &mut Vec<egui::Rect>,
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
@@ -36,6 +64,6 @@ pub fn draw(
         .show(context, |ui| {
             ui.set_min_size(window_rect.size());
             ui.set_max_size(window_rect.size());
-            view::draw(ui, &mut frame, assets, world, data, effect);
+            view::draw(ui, &mut frame, assets, world, data, effect, v3_hud.as_deref_mut());
         });
 }

@@ -3,6 +3,7 @@ use std::fmt;
 use super::PlayerFrameError;
 
 const PREFIX: &str = "xlqy://generated/player/";
+const ENLARGED: &str = "hd/";
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlayerFrameKey {
@@ -14,9 +15,18 @@ pub struct PlayerFrameKey {
     pub(super) weapon: u32,
     // Source m_WeaponClass; 0 unless this action declares that class's glow.
     pub(super) weapon_class: u32,
+    // From the enlarged sheets, `layers::PLAYER` times as large.
+    pub(super) enlarged: bool,
 }
 
 impl PlayerFrameKey {
+    /// The same frame of the enlarged sheets, if every one of them is there.
+    pub fn enlarged(self) -> Self {
+        let key = Self { enlarged: true, ..self };
+        let enlarged = key.required_sheets().is_ok();
+        Self { enlarged, ..key }
+    }
+
     pub fn new(
         variant: &str,
         action: Option<&str>,
@@ -48,6 +58,7 @@ impl PlayerFrameKey {
             cloth,
             weapon,
             weapon_class: 0,
+            enlarged: false,
         })
     }
 
@@ -85,6 +96,10 @@ impl PlayerFrameKey {
         let path = uri
             .strip_prefix(PREFIX)
             .ok_or(PlayerFrameError::InvalidKey)?;
+        let (enlarged, path) = match path.strip_prefix(ENLARGED) {
+            Some(path) => (true, path),
+            None => (false, path),
+        };
         let parts = path
             .strip_suffix(".png")
             .ok_or(PlayerFrameError::InvalidKey)?
@@ -109,6 +124,7 @@ impl PlayerFrameKey {
             decimal(weapon)?,
         )?
         .with_weapon_class(decimal(class)?);
+        let key = Self { enlarged, ..key };
         (key.uri() == uri)
             .then_some(key)
             .ok_or(PlayerFrameError::InvalidKey)
@@ -131,7 +147,8 @@ impl PlayerFrameKey {
             class => format!("/{class}"),
         };
         format!(
-            "{PREFIX}{}/{action}/{}/{}/{}/{}{class}.png",
+            "{PREFIX}{}{}/{action}/{}/{}/{}/{}{class}.png",
+            if self.enlarged { ENLARGED } else { "" },
             self.variant, self.direction, self.frame, self.cloth, self.weapon
         )
     }

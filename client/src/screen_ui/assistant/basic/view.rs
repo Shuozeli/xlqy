@@ -13,12 +13,7 @@ pub fn draw(
     let s = frame.plane.scale;
     let rect =
         |x, y, w, h| egui::Rect::from_min_size(origin + egui::vec2(x, y) * s, egui::vec2(w, h) * s);
-    ui.painter().rect_stroke(
-        rect(8.0, 8.0, 409.0, 129.0),
-        0.0,
-        egui::Stroke::new(s, egui::Color32::GRAY),
-        egui::StrokeKind::Inside,
-    );
+    super::super::source_controls::glass_group_box(ui, rect(8.0, 8.0, 409.0, 129.0), s);
     ui.put(rect(20.0, 2.0, 64.0, 14.0), egui::Label::new(xlqy_core::tr!("基本功能")));
     ui.add_enabled_ui(server.config_editor.editable(), |ui| {
         // Original GroupBox1 child positions. Unimplemented functions are not
@@ -135,32 +130,10 @@ pub fn draw(
                 xlqy_core::assistant::basic::Edit::AutoRepair(auto_repair),
             ));
         }
-        let mut auto_identify = server.config_editor.draft.auto_identify;
-        let source_rect = rect(120.0, 104.0, 73.0, 17.0);
-        let response = super::super::source_controls::source_checkbox(
-            ui,
-            source_rect,
-            "assistant.auto-identify.master.control",
-            &mut auto_identify,
-            xlqy_core::tr!("自动鉴定"),
-            s,
-        );
-        super::super::source_controls::observe_at(
-            frame,
-            "assistant.auto-identify.master",
-            source_rect,
-            if auto_identify { xlqy_core::tr!("开") } else { xlqy_core::tr!("关") },
-            ui.is_enabled(),
-        );
-        if response.changed() {
-            frame.events.push(xlqy_core::UiEvent::AssistantBasic(
-                xlqy_core::assistant::basic::Edit::AutoIdentify(auto_identify),
-            ));
-        }
-        // Remake-only 自动捕捉 (no original control): the free GroupBox1 cell
-        // (288, 96) right of 生命显示, i.e. page (296, 104).
+        // Remake-only 自动捕捉 (no original control), where the original had
+        // 自动鉴定.
         let mut auto_capture = server.config_editor.draft.auto_capture;
-        let source_rect = rect(296.0, 104.0, 73.0, 17.0);
+        let source_rect = rect(120.0, 104.0, 73.0, 17.0);
         let response = super::super::source_controls::source_checkbox(
             ui,
             source_rect,
@@ -335,18 +308,13 @@ pub fn draw(
 }
 
 fn group(ui: &mut egui::Ui, rect: egui::Rect, title: &str, scale: f32) {
-    ui.painter().rect_stroke(
-        rect,
-        0.0,
-        egui::Stroke::new(scale, egui::Color32::GRAY),
-        egui::StrokeKind::Inside,
-    );
+    super::super::source_controls::glass_group_box(ui, rect, scale);
     ui.painter().text(
         rect.min + egui::vec2(12.0, -6.0) * scale,
         egui::Align2::LEFT_TOP,
         title,
-        crate::screen_ui::fonts::source(scale),
-        egui::Color32::BLACK,
+        crate::screen_ui::fonts::modern((10.5 * scale).max(9.0)),
+        crate::screen_ui::activity_hub::theme::LABEL,
     );
 }
 

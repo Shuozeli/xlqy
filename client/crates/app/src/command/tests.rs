@@ -297,17 +297,20 @@ fn chat_is_a_first_class_typed_command() {
             channel: 5,
             text: "hello".into(),
             to: "好友乙".into(),
+            show: String::new(),
         }),
         Ok(ClientCommand::Chat {
             channel: 5,
             text: "hello".into(),
             to: "好友乙".into(),
+            show: String::new(),
         })
     );
     assert!(ClientCommand::try_from(ServerAction::Chat {
         channel: 5,
         text: "hello".into(),
         to: String::new(),
+        show: String::new(),
     })
     .is_err());
 }

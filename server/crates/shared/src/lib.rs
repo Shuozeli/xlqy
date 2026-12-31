@@ -29,7 +29,9 @@ pub mod afk;
 pub mod formulas;
 pub mod goals;
 pub mod i18n;
+pub mod item_ledger;
 pub mod jump;
+pub mod feedback;
 pub mod mailbox;
 pub mod latency;
 pub mod resume;
@@ -42,6 +44,7 @@ pub mod npc_task_marks;
 pub mod pet_mount;
 pub mod player_log;
 pub mod tower;
+pub mod v3;
 pub mod welfare;
 pub mod wu_xing;
 

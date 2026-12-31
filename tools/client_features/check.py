@@ -21,6 +21,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True  # a check leaves nothing behind
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import answers  # noqa: E402
 import code_facts  # noqa: E402
 import code_report  # noqa: E402
 import feature_list as fl  # noqa: E402
@@ -36,7 +37,8 @@ def check(root: Path) -> tuple[list[str], list[str]]:
     errors = listing.errors + errors + fl.entry_errors(listing.features, root)
     facts = code_facts.collect(root, set(internal["choices"]))
     found, warnings = fl.code_errors(listing.features, facts, internal)
-    errors += found + fl.accepted_errors(listing.features, root) + fl.document_errors(listing, root)
+    errors += found + answers.answer_errors(listing.features, facts, root)
+    errors += fl.accepted_errors(listing.features, root) + fl.document_errors(listing, root)
     untested = sum(f.status == "same" and not f.tests for f in listing.features)
     if untested:
         warnings.append(f"Features marked same that name no phone test: {untested}.")

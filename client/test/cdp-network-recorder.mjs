@@ -10,6 +10,7 @@
 //
 // Usage: node cdp-network-recorder.mjs --target <id> --out <file.jsonl>
 //          [--cdp http://127.0.0.1:9223] [--disable-cache] [--clear-origin <origin>]
+//          [--silent-storage]  IndexedDB never answers, neither success nor error
 import { createWriteStream } from "node:fs";
 
 function option(name, fallback) {
@@ -127,6 +128,16 @@ if (clearOrigin) {
   await send(
     "Storage.clearDataForOrigin",
     { origin: clearOrigin, storageTypes: "indexeddb,cache_storage,service_workers" },
+    sessionId,
+  );
+}
+if (process.argv.includes("--silent-storage")) {
+  await send("Page.enable", {}, sessionId);
+  await send(
+    "Page.addScriptToEvaluateOnNewDocument",
+    { source: "IDBFactory.prototype.open=function(){window.xlqySilentOpens=(window.xlqySilentOpens||0)+1;"
+        + "return Object.create(IDBOpenDBRequest.prototype,Object.fromEntries("
+        + "['onsuccess','onerror','onupgradeneeded'].map(k=>[k,{value:null,writable:true}])));};" },
     sessionId,
   );
 }

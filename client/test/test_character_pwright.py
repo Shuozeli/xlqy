@@ -31,9 +31,9 @@ def valid_inputs() -> tuple[list[dict], list[dict], dict]:
     actions = [
         {"driver": "pwright-cdp", "target": target}
         for target in (
-            "hud.action.status",
+            "hud.action.skill",
             "hud.action.crafting",
-            "hud.action.status",
+            "hud.action.skill",
         )
     ]
     gate = {

@@ -860,11 +860,11 @@ def register_warrior(browser: GameBrowser, account: str) -> None:
     # Arrange: create a source 武士/释家 character through the real account UI.
     browser.forget_remembered_login()
     browser.click("session.login.clear")
-    for field, value in (("account", account), ("password", "play")):
+    for field, value in (("account", account), ("password", "playpass")):
         browser.click("session.login." + field)
         for character in value:
             browser.pw("press", character)
-    browser.click("session.login.register")
+    browser.register(account, "playpass")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterSelect'")
     browser.click("session.character-select.create")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterCreate'")

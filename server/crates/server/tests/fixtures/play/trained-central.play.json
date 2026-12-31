@@ -1,0 +1,71 @@
+{
+  "question": "四飞 120 级、点数全加攻击、强化 +8 和 +16：助手打华中",
+  "trained": [
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 8
+    },
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 16
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 8
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 16
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 8
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 16
+    }
+  ],
+  "maps": [
+    "桐柏山",
+    "巫山",
+    "洞庭湖",
+    "武当山",
+    "衡山"
+  ],
+  "minutes": 60,
+  "runs": 2,
+  "bag": [
+    {
+      "item": "九转金丹",
+      "quantity": 2000
+    }
+  ],
+  "medicine": {
+    "enabled": true,
+    "life": {
+      "enabled": true,
+      "threshold_percent": 50,
+      "interval_seconds": 1,
+      "item_name": "九转金丹"
+    },
+    "mana": {
+      "enabled": true,
+      "threshold_percent": 50,
+      "interval_seconds": 1,
+      "item_name": "九转金丹"
+    }
+  }
+}

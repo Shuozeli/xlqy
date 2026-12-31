@@ -7,7 +7,7 @@ fn local_assistant_edits_cannot_be_sent_as_gameplay_commands() {
         ServerAction::AssistantMedicine(Edit::Master(true)),
         ServerAction::AssistantBasic(xlqy_core::assistant::basic::Edit::AutoTeam(true)),
         ServerAction::AssistantBasic(xlqy_core::assistant::basic::Edit::AutoRepair(true)),
-        ServerAction::AssistantBasic(xlqy_core::assistant::basic::Edit::AutoIdentify(true)),
+        ServerAction::AssistantBasic(xlqy_core::assistant::basic::Edit::AutoRepair(true)),
         ServerAction::AssistantBasic(xlqy_core::assistant::basic::Edit::AutoOpenPackage(true)),
         ServerAction::AssistantChat(xlqy_core::assistant::chat::Edit::Enabled(true)),
         ServerAction::AssistantFilters(xlqy_core::assistant::filters::Command::DiscardLegacy {

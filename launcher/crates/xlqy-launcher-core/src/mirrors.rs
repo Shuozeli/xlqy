@@ -119,6 +119,13 @@ impl std::fmt::Display for HttpStatus {
 
 impl std::error::Error for HttpStatus {}
 
+/// True when the host answers but does not have (or give) this file: a mirror
+/// that is still being filled.
+pub fn missing(err: &anyhow::Error) -> bool {
+    let status = err.chain().find_map(|c| c.downcast_ref::<HttpStatus>());
+    status.is_some_and(|HttpStatus(code)| matches!(code, 403 | 404 | 410))
+}
+
 /// True when `err` says the mirror itself is unusable right now (cool it
 /// down), false when only this file failed there.
 pub fn host_level(err: &anyhow::Error) -> bool {
@@ -151,6 +158,13 @@ pub struct Health {
     /// is treated, [`Health::leave_unstable_primary`]).
     pub region: RegionCell,
     slow: Arc<SlowState>,
+    /// Take the host that is fast for this player ([`crate::choice`]) instead
+    /// of the primaries first; the tiers, the slow-primary policy and the
+    /// region then decide nothing.
+    choice: Option<crate::choice::ChoicePolicy>,
+    chosen: Arc<Mutex<Option<(String, u64)>>>,
+    /// Who answered the last small file (no measure of its speed).
+    answered: Arc<Mutex<Option<String>>>,
 }
 
 /// When Cloudflare counts as too slow (policy rule 1).
@@ -210,7 +224,7 @@ pub struct Moved;
 
 impl std::fmt::Display for Moved {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("moved to the backup mirror (primary too slow)")
+        f.write_str("moved to another host (too slow)")
     }
 }
 
@@ -261,7 +275,42 @@ impl Health {
             state: Arc::new(Mutex::new(HashMap::new())),
             region: RegionCell::default(),
             slow: Arc::new(SlowState::default()),
+            choice: None,
+            chosen: Arc::default(),
+            answered: Arc::default(),
         }
+    }
+
+    pub fn with_choice(self, choice: Option<crate::choice::ChoicePolicy>) -> Self {
+        Self { choice, ..self }
+    }
+
+    pub fn choice(&self) -> Option<crate::choice::ChoicePolicy> {
+        self.choice
+    }
+
+    /// The host that this operation measured as the best, and with how many
+    /// bytes: a small file says little about the speed.
+    pub fn chosen(&self) -> Option<(String, u64)> {
+        self.chosen.lock().unwrap_or_else(|p| p.into_inner()).clone()
+    }
+
+    pub fn set_chosen(&self, url: &str, bytes: u64) {
+        *self.chosen.lock().unwrap_or_else(|p| p.into_inner()) = Some((url.to_string(), bytes));
+    }
+
+    pub fn answered(&self) -> Option<String> {
+        self.answered.lock().unwrap_or_else(|p| p.into_inner()).clone()
+    }
+
+    pub fn set_answered(&self, url: &str) {
+        *self.answered.lock().unwrap_or_else(|p| p.into_inner()) = Some(url.to_string());
+    }
+
+    /// Do not use `url` for the cooldown.
+    pub fn leave_out(&self, url: &str) {
+        let mut map = self.state.lock().unwrap_or_else(|p| p.into_inner());
+        map.entry(url.to_string()).or_default().until = Some(Instant::now() + self.cooldown);
     }
 
     /// Same, with the slow-primary policy.

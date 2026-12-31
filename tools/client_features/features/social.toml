@@ -36,8 +36,8 @@ phone = "弹窗 → 同意 / 婉拒"
 phone_verbs = ["prompt_decide"]
 phone_commands = ["Team::Accept", "Team::Reject"]
 status = "same"
-note = "两边一样。手机的自动测试还没有真正点过这两个按钮。"
-tests = []
+note = "两边一样。手机的自动测试还没有真正点过这两个按钮。几个人同时请求时，一个接一个显示，回答只对画面上写着的那个人有效；太久没回答的自己消失。"
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "team.apply"
@@ -62,7 +62,8 @@ phone = "弹窗 → 同意 / 婉拒"
 phone_verbs = ["prompt_decide"]
 phone_commands = ["Team::AcceptApplication", "Team::RejectApplication"]
 status = "same"
-tests = []
+note = "几个人同时请求时，一个接一个显示，回答只对画面上写着的那个人有效；太久没回答的自己消失。"
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "team.kick"
@@ -74,8 +75,8 @@ phone = "社交 → 队伍 → 请离"
 phone_verbs = ["team_kick"]
 phone_commands = ["Team::Kick"]
 status = "same"
-note = "两边都不再问一次。手机只给队长显示这个按钮。"
-tests = []
+note = "两边都不再问一次。离线的队员也能踢出。手机只给队长显示这个按钮。"
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "team.transfer"
@@ -87,7 +88,7 @@ phone = "社交 → 队伍 → 移交队长"
 phone_verbs = ["team_transfer"]
 phone_commands = ["Team::TransferLeader"]
 status = "same"
-note = "两边都不再问一次。"
+note = "两边都不再问一次。对方离线时会被拒绝，原因看得到。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
@@ -139,7 +140,7 @@ phone = "社交 → 队伍 → 座标"
 phone_verbs = ["team_locate"]
 phone_commands = ["Team::InspectCoordinates"]
 status = "same"
-note = "两边都显示地图和坐标。只有同一张地图上的队友才有回答；手机在等回答时会写明这一点。"
+note = "两边都显示地图和坐标。队员离线时，手机不显示这个按钮。只有同一张地图上的队友才有回答，没有回答时两边都写明原因。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
@@ -152,7 +153,8 @@ phone = "社交 → 队伍 → 属性"
 phone_verbs = ["inspect_player"]
 phone_commands = ["Team::InspectAttributes"]
 status = "same"
-tests = []
+note = "电脑和手机都先打开窗口，等回答时写明在读谁的哪一页；对方不在同一张地图或已下线时写明看不到的原因。"
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "team.inspect_equipment"
@@ -164,7 +166,8 @@ phone = "社交 → 队伍 → 装备"
 phone_verbs = ["inspect_player"]
 phone_commands = ["Team::InspectEquipment"]
 status = "same"
-tests = []
+note = "电脑和手机都先打开窗口，等回答时写明在读谁的哪一页；对方不在同一张地图或已下线时写明看不到的原因。"
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "team.members"
@@ -177,7 +180,7 @@ phone_verbs = []
 phone_commands = []
 window = "Team"
 status = "same"
-note = "手机还多显示等级、职业和队长标记。"
+note = "不在线的队员也在名单里，名字是灰色，写着“离线”。手机还多显示等级、职业和队长标记。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
@@ -231,7 +234,7 @@ phone_verbs = ["follow_player"]
 phone_commands = []
 status = "same"
 note = "两边都只是走到对方现在站的地方一次，不会一直跟着。手机走过去时页面不会自己关掉。"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "nearby.stall"
@@ -283,30 +286,33 @@ phone_verbs = ["inspect_player", "close_userdata"]
 phone_commands = ["FriendInspect"]
 window = "UserData"
 status = "same"
+note = "资料只有在线的好友才能看；不是好友时两边都写明。电脑和手机都先打开窗口，等回答时写明在读谁的哪一页；对方不在同一张地图或已下线时写明看不到的原因。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "player.attributes"
 name = "查看玩家属性"
-desktop = "附近窗口 → 属性"
+desktop = "附近窗口 → 属性；Ctrl+右键玩家 → 属性"
 desktop_events = ["Social::Attributes", "PlayerMenuAction::Attributes"]
 desktop_commands = ["Team::InspectAttributes"]
 phone = "社交 → 附近 → 属性"
 phone_verbs = ["inspect_player"]
 phone_commands = ["Team::InspectAttributes"]
 status = "same"
+note = "电脑和手机都先打开窗口，等回答时写明在读谁的哪一页；对方不在同一张地图或已下线时写明看不到的原因。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "player.equipment"
 name = "查看玩家装备"
-desktop = "附近窗口 → 装备"
+desktop = "附近窗口 → 装备；Ctrl+右键玩家 → 装备"
 desktop_events = ["Social::Equipment", "PlayerMenuAction::Equipment"]
 desktop_commands = ["Team::InspectEquipment"]
 phone = "社交 → 附近 → 装备"
 phone_verbs = ["inspect_player"]
 phone_commands = ["Team::InspectEquipment"]
 status = "same"
+note = "电脑和手机都先打开窗口，等回答时写明在读谁的哪一页；对方不在同一张地图或已下线时写明看不到的原因。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
@@ -319,7 +325,7 @@ phone = "点场景里的玩家 → 好友；社交 → 附近 → 加好友"
 phone_verbs = ["friend_add", "player_menu_act"]
 phone_commands = ["FriendAdd"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "friend.add_by_name"
@@ -344,6 +350,7 @@ phone = "弹窗 → 同意 / 婉拒"
 phone_verbs = ["prompt_decide"]
 phone_commands = ["FriendInvitationDecision"]
 status = "same"
+note = "几个人同时请求时，一个接一个显示，回答只对画面上写着的那个人有效；太久没回答的自己消失。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
@@ -384,7 +391,7 @@ phone_verbs = ["chat_target"]
 phone_commands = ["Chat"]
 status = "same"
 note = "手机的好友那一行直接有“私聊”按钮，比电脑方便。"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "enemy.manage"
@@ -475,7 +482,8 @@ phone = "弹窗 → 同意 / 婉拒"
 phone_verbs = ["prompt_decide"]
 phone_commands = ["GuildInvitationDecision"]
 status = "same"
-tests = []
+note = "几个人同时请求时，一个接一个显示，回答只对画面上写着的那个人有效；太久没回答的自己消失。"
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "guild.application_answer"
@@ -487,6 +495,7 @@ phone = "弹窗 → 同意 / 婉拒"
 phone_verbs = ["prompt_decide"]
 phone_commands = ["GuildApplicationDecision"]
 status = "same"
+note = "几个人同时请求时，一个接一个显示，回答只对画面上写着的那个人有效；太久没回答的自己消失。"
 tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
 
 [[feature]]
@@ -604,7 +613,7 @@ phone_verbs = ["guild_dissolve", "modal_input"]
 phone_commands = ["GuildDissolve"]
 status = "same"
 note = "两边都先输入原因，可以取消。手机有专门的按钮，电脑在聊天框里输入命令。自动测试还没有真的解散过。"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "trade.request"
@@ -628,6 +637,7 @@ phone = "弹窗 → 同意 / 婉拒"
 phone_verbs = ["prompt_decide"]
 phone_commands = ["TradeInvitationDecision"]
 status = "same"
+note = "几个人同时请求时，一个接一个显示，回答只对画面上写着的那个人有效；太久没回答的自己消失。"
 tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
 
 [[feature]]
@@ -784,8 +794,8 @@ phone_verbs = ["vending_view"]
 phone_commands = ["Vending"]
 window = "VendingBuyer"
 status = "same"
-note = "两边都是点摊位招牌或摊主。手机的自动测试没有真正点过场景里的招牌。"
-tests = []
+note = "两边都是点摊位招牌或摊主。"
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "stall.buy"

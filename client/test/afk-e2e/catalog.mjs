@@ -35,7 +35,9 @@ export const TRIAL_REALM_SMOKE = Object.freeze({
   }),
   run: Object.freeze({
     stepMilliseconds: 100,
-    maximumSimulatedMilliseconds: 120_000,
+    // The assistant shows its kill count once a minute (statistics.rs), so a
+    // kill in the second minute is only seen at the end of it.
+    maximumSimulatedMilliseconds: 180_000,
     reconnectAfterStop: true,
   }),
   expected: Object.freeze({

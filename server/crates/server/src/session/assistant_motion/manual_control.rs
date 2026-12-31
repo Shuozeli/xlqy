@@ -65,7 +65,9 @@ pub(in crate::session) fn defer_client_run(
     route.desired_range_y = 0;
     route.desired_distance = None;
     route.pending_destination = (destination != route.route_destination).then_some(destination);
-    Some(route.last_accepted_checkpoint)
+    let origin = route.last_accepted_checkpoint;
+    world.ask_next_walk(player);
+    Some(origin)
 }
 
 /// DoStand ends the physical route but not Assistant.m_Running. The motion

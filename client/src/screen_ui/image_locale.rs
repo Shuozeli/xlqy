@@ -19,7 +19,8 @@
 //! English is painted by [`paint_runtime_labels`] with the client's song12
 //! painter.
 
-use std::sync::Arc;
+use std::collections::HashSet;
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use bevy_egui::egui;
 use egui::load::{
@@ -27,7 +28,9 @@ use egui::load::{
 };
 use xlqy_core::i18n::Locale;
 
+use crate::runtime_config::art_set;
 use crate::screen_ui::root::SourcePlane;
+use xlqy_core::system_settings::ArtSet;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum UiLabelAlign {
@@ -108,17 +111,30 @@ pub fn localized_uri(uri: &str, locale: Locale) -> Option<String> {
     Some(format!("{prefix}{}", variant.variant))
 }
 
-/// egui texture loader that substitutes English variants (see module docs).
+/// The pictures to load for `uri`: the enlarged copy when those are shown,
+/// and the English variant it is a copy of. Without both it is the source.
+fn replacements(uri: &str, locale: Locale, art: ArtSet) -> (Option<String>, Option<String>) {
+    let localized = localized_uri(uri, locale);
+    (art_set::enlarged(localized.as_deref().unwrap_or(uri), art), localized)
+}
+
+/// egui texture loader that substitutes English variants (see module docs)
+/// and enlarged pictures (`runtime_config::art_set`). An enlarged picture that
+/// cannot be loaded is replaced by the original, so nothing is ever empty for
+/// want of the larger file.
 #[derive(Default)]
 pub struct LocalizedUiTextureLoader {
     inner: DefaultTextureLoader,
+    /// Enlarged pictures that could not be loaded. Not asked for again until
+    /// the pictures are forgotten: the original would vanish meanwhile.
+    failed: Mutex<HashSet<String>>,
 }
 
 impl LocalizedUiTextureLoader {
     pub const ID: &'static str = egui::generate_loader_id!(LocalizedUiTextureLoader);
 
     /// The loader decision for an explicit locale (the installed loader uses
-    /// the process UI locale).
+    /// the process UI locale and the pictures now shown).
     pub fn load_in(
         &self,
         context: &egui::Context,
@@ -126,13 +142,28 @@ impl LocalizedUiTextureLoader {
         options: egui::TextureOptions,
         size_hint: SizeHint,
         locale: Locale,
+        art: ArtSet,
     ) -> TextureLoadResult {
-        match localized_uri(uri, locale) {
-            // The inner loader caches under the variant URI, so switching
-            // the language never shows a stale texture of the other one.
+        // The inner loader caches under the variant URI, so switching the
+        // language or the pictures never shows a stale texture.
+        let (enlarged, localized) = replacements(uri, locale, art);
+        if let Some(enlarged) = enlarged.filter(|copy| !self.failed().contains(copy)) {
+            match self.inner.load(context, &enlarged, options, size_hint) {
+                Ok(poll) => return Ok(poll),
+                Err(error) => {
+                    bevy::log::warn!("{enlarged} is replaced by the original: {error}");
+                    self.failed().insert(enlarged);
+                }
+            }
+        }
+        match localized {
             Some(variant) => self.inner.load(context, &variant, options, size_hint),
             None => Err(LoadError::NotSupported),
         }
+    }
+
+    fn failed(&self) -> MutexGuard<'_, HashSet<String>> {
+        self.failed.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 }
 
@@ -148,17 +179,26 @@ impl TextureLoader for LocalizedUiTextureLoader {
         options: egui::TextureOptions,
         size_hint: SizeHint,
     ) -> TextureLoadResult {
-        self.load_in(context, uri, options, size_hint, xlqy_core::i18n::ui_locale())
+        self.load_in(context, uri, options, size_hint, xlqy_core::i18n::ui_locale(), art_set::shown())
     }
 
     fn forget(&self, uri: &str) {
-        if let Some(variant) = localized_uri(uri, Locale::En) {
-            self.inner.forget(&variant);
+        for (locale, art) in [
+            (Locale::En, ArtSet::Original),
+            (Locale::En, ArtSet::Enlarged),
+            (Locale::ZhCn, ArtSet::Enlarged),
+        ] {
+            let (enlarged, localized) = replacements(uri, locale, art);
+            for variant in enlarged.into_iter().chain(localized) {
+                self.inner.forget(&variant);
+                self.failed().remove(&variant);
+            }
         }
     }
 
     fn forget_all(&self) {
         self.inner.forget_all();
+        self.failed().clear();
     }
 
     fn end_pass(&self, pass_index: u64) {

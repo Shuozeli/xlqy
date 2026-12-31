@@ -49,11 +49,10 @@ pub(crate) fn retire(
     let orphaned = owner_changed || current.as_ref().is_none_or(|owner| owner.dead);
     *previous = current;
     if orphaned {
-        if preparation.active.is_some() {
-            preparation.active = None;
-            // The held 法术 pose belongs to the same interrupted preparation.
-            preparation.actor_animation = Default::default();
-        }
+        preparation.active = None;
+        // The held 法术 pose belongs to the same interrupted preparation, and
+        // may outlive its bar while the release is awaited.
+        preparation.actor_animation = Default::default();
         return;
     }
     let expired = preparation.active.as_ref().is_some_and(|active| {
@@ -61,6 +60,7 @@ pub(crate) fn retire(
     });
     if expired {
         preparation.active = None;
+        preparation.actor_animation.expect_release(now_ms);
     }
 }
 

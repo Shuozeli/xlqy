@@ -11,11 +11,13 @@ var keyboard_lift := KeyboardLift.new()
 var prompt_host: Control = null
 var player_menu: PlayerMenu = null
 var message_strip: MessageStrip = null
+var wait_plaque := WaitPlaque.new()
 var exit_menu: ExitMenu = null
 
 var primary_sheets := PrimarySheets.new()
 var secondary_sheets := SecondarySheets.new()
 var utility_sheets := UtilitySheets.new()
+var v3_page := V3Page.new()
 
 var snap: Dictionary = {}
 var last_rev: int = 0
@@ -27,7 +29,7 @@ var sheet_needs_rebuild: bool = false
 var last_convo_sig: String = ""
 var last_prompt_sig: String = ""
 var hud_export_timer: float = 0.0
-var last_back_frame: int = -10
+var back_press := BackPress.new()
 var deferred_scrolls: Array[String] = []
 var active_ui_touches: Dictionary = {}
 var ui_press_safety_sec: float = 0.0
@@ -39,11 +41,15 @@ var prev_has_storage: bool = false
 var prev_has_workshop: bool = false
 var prev_has_trade: bool = false
 var prev_has_vending_buyer: bool = false
+## The last page of 3.0 the server had opened.
+var v3_open_count: int = 0
 
 func _ready() -> void:
 	get_tree().set_auto_accept_quit(false)
 	get_tree().set_quit_on_go_back(false)
 	ClientLog.start()
+	# Window pictures are drawn smaller than they are (`interface_art.rs`).
+	get_viewport().canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 	if ClassDB.class_exists("XlqyBridge"):
 		bridge = ClassDB.instantiate("XlqyBridge")
@@ -54,12 +60,15 @@ func _ready() -> void:
 		return
 
 	UIKit.bridge = bridge
+	ClientLog.tell_last_end(bridge)
 	audio_mgr = AudioManager.new()
 	audio_mgr.name = "AudioManager"
 	add_child(audio_mgr)
 
 	var world_stage: Node2D = $WorldStage
 	world_stage.bridge = bridge
+	# The map and the actors are drawn larger than they are: no smaller sizes there.
+	world_stage.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 	var system_fonts := SystemGlyphs.load_fonts()
 	var font: FontFile = bridge.load_cjk_font()
@@ -100,10 +109,10 @@ func _ready() -> void:
 	chat_drawer.on_close_cb = func() -> void: set_active_sheet("")
 	ui_layer.add_child(chat_drawer)
 	secondary_sheets.whisper = func(pname: String) -> void:
-		chat_drawer.target_name = pname
-		chat_drawer.set_send_channel(5)
+		chat_drawer.whisper(pname)
 	utility_sheets.whisper = secondary_sheets.whisper
 	utility_sheets.assistant.open_sheet = set_active_sheet
+	utility_sheets.open_sheet = set_active_sheet
 
 	exit_menu = ExitMenu.new()
 	exit_menu.chosen.connect(_on_exit_chosen)
@@ -117,6 +126,7 @@ func _ready() -> void:
 
 	message_strip = MessageStrip.new()
 	ui_layer.add_child(message_strip)
+	ui_layer.add_child(wait_plaque)
 
 	get_viewport().size_changed.connect(func() -> void: UIKit.mark_dirty())
 	RenderingServer.frame_pre_draw.connect(_on_frame_pre_draw)
@@ -134,11 +144,8 @@ func _make_overlay_host(node_name: String) -> Control:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		var f := Engine.get_process_frames()
-		if f == last_back_frame:
-			return
-		last_back_frame = f
-		if not _handle_back():
+		var fresh := back_press.is_new("request", Time.get_ticks_msec())
+		if fresh and not _handle_back():
 			_quit()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_quit()
@@ -189,17 +196,17 @@ func _is_ui_pointer_busy() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var ke := event as InputEventKey
-		if ke.pressed and not ke.echo and (ke.keycode == KEY_ESCAPE or ke.keycode == KEY_BACK):
-			var f := Engine.get_process_frames()
-			if f == last_back_frame:
-				get_viewport().set_input_as_handled()
-				return
-			last_back_frame = f
+		if ke.keycode != KEY_ESCAPE and ke.keycode != KEY_BACK:
+			return
+		if not ke.pressed:
+			back_press.key_released(Time.get_ticks_msec())
+		elif not ke.echo:
 			get_viewport().set_input_as_handled()
+			if not back_press.is_new("key", Time.get_ticks_msec()):
+				return
 			# Nothing left to close before the game: Back leaves the app, as
-			# the GO_BACK notification means to (this key event marks the
-			# frame, so that notification returns early). In the world a
-			# stray Back never closes the game.
+			# the GO_BACK notification means to. In the world a stray Back
+			# never closes the game.
 			if not _handle_back() and not UIKit.b(snap, "inGame", false):
 				_quit()
 
@@ -283,9 +290,11 @@ func _process(delta: float) -> void:
 		bridge.note_cost("draw_calls", int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
 	process_at = Time.get_ticks_usec()
 	bridge.tick(delta)
+	ClientLog.hand_over(bridge)
 	if audio_mgr != null:
 		audio_mgr.poll(bridge)
 	UIKit.pump_async_textures()
+	FrameArt.pump()
 
 	if bridge.consume_back_request():
 		_handle_back()
@@ -297,6 +306,7 @@ func _process(delta: float) -> void:
 	if sheet_needs_rebuild and not _is_ui_pointer_busy():
 		_sync_sheet_layers()
 	message_strip.place(_title_gap())
+	wait_plaque.follow(str(bridge.waiting_note()))
 	keyboard_lift.follow($UILayer, DisplayServer.virtual_keyboard_get_height(), DisplayServer.window_get_size().y)
 	_apply_pending_input_fills()
 
@@ -425,7 +435,7 @@ func _apply_snapshot_delta(raw: String) -> void:
 	var has_shop := UIKit.has_dict(snap, "shop")
 	var has_storage := UIKit.b(UIKit.dict(snap, "storage"), "open")
 	# 欧冶子's window, or his older 强化 question: both need the box on screen.
-	var has_workshop := UIKit.b(UIKit.dict(UIKit.dict(snap, "workshop"), "tools"), "atSmith")
+	var has_workshop := UIKit.b(UIKit.dict(snap, "workshop"), "atSmith")
 	var has_trade := _trade_active()
 	var has_vending_buyer := UIKit.b(UIKit.dict(snap, "vending"), "buyerOpen")
 
@@ -447,6 +457,14 @@ func _apply_snapshot_delta(raw: String) -> void:
 		set_active_sheet("")
 	if has_vending_buyer and not prev_has_vending_buyer:
 		set_active_sheet("vending")
+
+	# A 秘境卷轴 or 天兽令 used from the bag opens its page.
+	var v3_hud := UIKit.dict(snap, "v3Hud")
+	var open_count := UIKit.i(v3_hud, "openCount")
+	if open_count != v3_open_count:
+		v3_open_count = open_count
+		if UIKit.s(v3_hud, "openSheet") != "":
+			set_active_sheet(UIKit.s(v3_hud, "openSheet"))
 
 	prev_has_shop = has_shop
 	prev_has_storage = has_storage
@@ -491,7 +509,7 @@ func _on_exit_chosen(id: String) -> void:
 	match id:
 		"settings":
 			set_active_sheet("settings")
-		"trust", "login", "quit":
+		"login", "quit":
 			UIKit.act("logout", id)
 
 func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
@@ -507,9 +525,18 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 		"skills":
 			return delta_d.has("skills") or delta_d.has("quickSkills") or delta_d.has("skillCooldowns")
 		"bag":
-			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems") or delta_d.has("character") or delta_d.has("shop")
+			return delta_d.has("bag") or delta_d.has("equip") or delta_d.has("quickItems") or delta_d.has("character") or delta_d.has("shop") or delta_d.has("craft")
 		"craft":
-			return delta_d.has("craft") or delta_d.has("workshop") or delta_d.has("recycle") or delta_d.has("bag") or delta_d.has("equip")
+			if delta_d.has("v3Page"):
+				return true
+			match UIKit.s(UIKit.dict(snap, "v3Page"), "tab"):
+				"make":
+					return delta_d.has("craft") or delta_d.has("bag") or delta_d.has("equip")
+				"recycle":
+					return delta_d.has("recycle")
+			return false
+		"vault", "farm", "altar":
+			return delta_d.has("v3Page")
 		"map":
 			# Both can arrive together while the character walks.
 			if delta_d.has("guide"):
@@ -537,6 +564,10 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 			return delta_d.has("playerLog")
 		"settings":
 			return delta_d.has("settings")
+		"guide":
+			return false
+		"feedback":
+			return delta_d.has("feedback") and not utility_sheets.feedback.sync_live(snap)
 	return true
 
 func _sync_sheet_layers(force: bool = false) -> void:
@@ -589,6 +620,11 @@ func _sync_sheet_layers(force: bool = false) -> void:
 			primary_sheets.build_bag(sheet_host, snap, close_cb, open_cb, rerender_cb)
 		"craft":
 			secondary_sheets.build_craft(sheet_host, snap, close_cb, open_cb, rerender_cb)
+		"vault":
+			primary_sheets.build_vault(sheet_host, snap, close_cb, open_cb)
+		"farm", "altar":
+			var page := v3_page.build(sheet_host, snap, active_sheet, close_cb, open_cb)
+			v3_page.fill(page["body"], page["page"])
 		"map":
 			secondary_sheets.build_map_search(sheet_host, snap, bridge, close_cb, rerender_cb)
 		"shop":
@@ -609,7 +645,7 @@ func _sync_sheet_layers(force: bool = false) -> void:
 			)
 		"vending":
 			secondary_sheets.build_vending(sheet_host, snap, open_cb, close_cb, rerender_cb)
-		"activity", "mail", "assistant", "ranking", "log", "settings":
+		"activity", "mail", "assistant", "ranking", "log", "settings", "feedback", "guide":
 			utility_sheets.build_utility(sheet_host, active_sheet, snap, close_cb)
 	if not kept.is_empty():
 		UIKit.restore_scrolls(sheet_host, kept)
@@ -754,10 +790,13 @@ func _handle_back() -> bool:
 		return false
 	if not UIKit.b(snap, "inGame", false):
 		var sess := UIKit.dict(snap, "session")
-		if UIKit.has_dict(sess, "deletePrompt"):
+		if sess.get("deletePrompt") != null:  # the name typed so far, a text
 			UIKit.act("session_delete_cancel")
 			return true
 		var scr := UIKit.s(sess, "screen")
+		if scr == "login" and RegisterCard.is_open(sess):
+			UIKit.act("session_register_close")
+			return true
 		if scr == "create":
 			UIKit.act("session_back_select")
 			return true

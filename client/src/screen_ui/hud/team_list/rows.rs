@@ -10,6 +10,7 @@ const PANEL: (f32, f32) = (135.0, 37.0);
 const LIFE: (f32, f32, f32, f32) = (4.0, 27.0, 95.0, 7.0);
 /// `GpDotFont->DrawText(..., 0xfff0)` for `m_TeamHeader`, RGB565 → RGB888.
 const LEADER_COLOR: egui::Color32 = egui::Color32::from_rgb(255, 255, 131);
+const OFFLINE_COLOR: egui::Color32 = egui::Color32::from_rgb(160, 160, 160);
 
 pub(super) fn draw(
     ui: &mut egui::Ui,
@@ -57,15 +58,20 @@ pub(super) fn draw(
 }
 
 fn name(ui: &egui::Ui, frame: &mut HudFrame<'_>, parent: &str, row: &ui::TeamHudRow, y: f32) {
-    let color = if row.leader {
-        LEADER_COLOR
+    let (role, color) = match (row.offline, row.leader) {
+        (true, _) => ("team-offline", OFFLINE_COLOR),
+        (false, true) => ("team-leader", LEADER_COLOR),
+        (false, false) => ("team-member", egui::Color32::WHITE),
+    };
+    let label = if row.offline {
+        format!("{} {}", row.name, xlqy_core::tr!("离线"))
     } else {
-        egui::Color32::WHITE
+        row.name.clone()
     };
     ui.painter().text(
         frame.rect(X + 5.0, y + 10.0, 120.0, 12.0).left_top(),
         egui::Align2::LEFT_TOP,
-        &row.name,
+        &label,
         crate::screen_ui::fonts::source(frame.plane.scale),
         color,
     );
@@ -75,13 +81,8 @@ fn name(ui: &egui::Ui, frame: &mut HudFrame<'_>, parent: &str, row: &ui::TeamHud
         UiNodeKind::Text,
         (X + 5.0, y + 10.0, 120.0, 12.0),
         vec![UiPaintTrace::Text {
-            value: row.name.clone(),
-            role: if row.leader {
-                "team-leader"
-            } else {
-                "team-member"
-            }
-            .into(),
+            value: label,
+            role: role.into(),
             font_size_centi: 1200,
             color: format!("#{:02x}{:02x}{:02x}", color.r(), color.g(), color.b()),
         }],

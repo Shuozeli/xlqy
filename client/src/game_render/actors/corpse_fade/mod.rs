@@ -8,7 +8,7 @@
 //! takes `ChangeState(NPC_DIE)` without the alpha flag, so a late viewer keeps
 //! seeing the persistent opened image until the server relives it.
 use bevy::prelude::*;
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 /// Source `EntityState::Dead`.
 const DEAD_STATE: i64 = 8;

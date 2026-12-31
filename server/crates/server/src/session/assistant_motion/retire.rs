@@ -1,8 +1,14 @@
 use crate::session::Outgoing;
 use crate::{assistant, movement, session::assistant_cast::SessionPort, world::World};
-use xlqy3_shared::models::{MotionStopReason, PlayerState, S2cMsg};
+use xlqy3_shared::models::{EntityState, MotionStopReason, PlayerState, S2cMsg};
 
 /// Apply a correlated reducer cancellation before its next intent is executed.
+///
+/// The character then stands, as after every other end of a route. The owner
+/// follows the route of the server and does not run himself, so nobody else
+/// would end this Run: the server went on taking the character for a running
+/// one, whose later walks only repeat a Run (`roam`) and whose unreachable
+/// drops stay in the list (`reject_plan`).
 pub(in crate::session) fn cancel_navigation(
     player: &mut PlayerState,
     world: &mut World,
@@ -22,6 +28,13 @@ pub(in crate::session) fn cancel_navigation(
         &execution.map_id,
         execution.last_accepted_checkpoint,
     );
+    if matches!(
+        player.entity_state,
+        EntityState::Run | EntityState::MountedRun
+    ) {
+        player.move_running = false;
+        player.entity_state = EntityState::Stand;
+    }
     Some(publish_stopped_route(
         player,
         world,

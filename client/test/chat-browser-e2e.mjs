@@ -203,6 +203,101 @@ async function checkpoint(id, title) {
   checkpoints.push({ id, title, state });
 }
 
+const nodeText = (value, id) => {
+  const node = (value.ui_trace?.nodes ?? []).find((entry) => entry.id === id);
+  return node && (node.paint ?? []).filter((paint) => paint.value != null).map((paint) => paint.value).join(' ');
+};
+const waitNode = (player, id, words = '') => player.page.waitForFunction(([wanted, part]) => {
+  const node = JSON.parse(window.xlqy_render()).ui_trace.nodes.find((entry) => entry.id === wanted);
+  return node && JSON.stringify(node.paint ?? []).includes(part);
+}, [id, words], { timeout });
+const openWindows = async (player) => (await uiState(player)).open;
+const popupProof = {};
+
+// The chat popup: beta was spoken to and answers in it.
+async function popupChecks(alpha, beta) {
+  await waitNode(beta, 'hud.action.chat', '1');
+  popupProof.buttonCountsUnread = true;
+  await beta.page.keyboard.press('v');
+  await waitNode(beta, 'window.Chat');
+  await pointer(beta, 'chat.popup.talk.0');
+  await waitNode(beta, 'chat.popup.line.0', 'chat-private-pointer');
+  await beta.page.waitForFunction(() => !JSON.stringify(JSON.parse(window.xlqy_render()).ui_trace.nodes
+    .find((entry) => entry.id === 'hud.action.chat').paint).includes('value'), null, { timeout });
+  popupProof.readingTakesTheMarkAway = true;
+
+  // Letters that open windows go into the line and nowhere else.
+  await pointer(beta, 'chat.popup.input');
+  const before = await openWindows(beta);
+  const standing = (await render(beta)).player.predicted;
+  await beta.page.keyboard.type('popup das ew', { delay: 10 });
+  await beta.page.waitForFunction(() => JSON.parse(window.xlqy_ui_state()).chat_draft === 'popup das ew', null, { timeout });
+  popupProof.typingOpensNoWindow = JSON.stringify(await openWindows(beta)) === JSON.stringify(before);
+  for (const key of ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown']) await beta.page.keyboard.press(key, { delay: 80 });
+  await beta.page.keyboard.press('End');
+  popupProof.typingDoesNotWalk = standing != null
+    && JSON.stringify((await render(beta)).player.predicted) === JSON.stringify(standing);
+  await checkpoint('02-popup-writing', '聊天窗口：私聊标签里打字');
+  await waitSendInterval(beta);
+  await beta.page.keyboard.press('Enter');
+  beta.lastSubmitAt = Date.now();
+  const answer = { channel: 5, from: beta.character, to: alpha.character, text: 'popup das ew' };
+  await Promise.all([waitChat(alpha, answer), waitChat(beta, answer)]);
+  popupProof.answerArrives = true;
+
+  // Escape ends the writing first; then the keys are the game's again.
+  await beta.page.keyboard.press('Escape');
+  await nextFrames(beta);
+  popupProof.stillOpenAfterWriting = (await openWindows(beta)).includes('Chat');
+  await beta.page.keyboard.press('e');
+  await beta.page.waitForFunction(() => JSON.parse(window.xlqy_ui_state()).open.includes('Inventory'), null, { timeout });
+  await beta.page.keyboard.press('e');
+  await beta.page.waitForFunction(() => !JSON.parse(window.xlqy_ui_state()).open.includes('Inventory'), null, { timeout });
+  popupProof.keysPlayTheGame = true;
+
+  await pointer(beta, 'chat.popup.tab.0');
+  await pointer(beta, 'chat.popup.search');
+  await beta.page.keyboard.type('1357', { delay: 10 });
+  await waitNode(beta, 'chat.popup.line.0', 'MAP 1357');
+  popupProof.searchFinds = !nodeText(await render(beta), 'chat.popup.line.1');
+  await pointer(beta, 'chat.popup.search.clear');
+
+  await pointer(beta, 'chat.popup.people');
+  await waitNode(beta, 'chat.popup.person.0', alpha.character);
+  popupProof.nearbyPeople = true;
+  await checkpoint('02-popup-people', '聊天窗口：附近的人');
+
+  const title = await semanticPosition(beta, 'chat.popup.title');
+  const bounds = await beta.canvas.boundingBox();
+  const from = [bounds.x + title.position.x - 60, bounds.y + title.position.y];
+  const place = async () => (await render(beta)).ui_trace.nodes.find((entry) => entry.id === 'window.Chat').rect;
+  const start = await place();
+  await beta.page.mouse.move(...from);
+  await nextFrames(beta);
+  await beta.page.mouse.down();
+  await nextFrames(beta);
+  await beta.page.mouse.move(from[0] + 30, from[1] + 20, { steps: 4 });
+  await nextFrames(beta);
+  await beta.page.mouse.up();
+  await nextFrames(beta);
+  const end = await place();
+  popupProof.dragMoves = Math.abs(end.x - start.x - 3_000) < 200 && Math.abs(end.y - start.y - 2_000) < 200;
+  await beta.page.keyboard.press('v');
+  await beta.page.waitForFunction(() => !JSON.parse(window.xlqy_ui_state()).open.includes('Chat'), null, { timeout });
+
+  // The system box: a line of its own, a click on 清空 takes it off the screen.
+  await pointer(alpha, 'hud.system-log.filter');
+  await waitNode(alpha, 'hud.system-log.menu.short');
+  await checkpoint('02-system-box-menu', '【系】的筛选菜单');
+  await pointer(alpha, 'hud.system-log.menu.clear');
+  await alpha.page.waitForFunction(() => !JSON.parse(window.xlqy_render()).ui_trace.nodes
+    .some((entry) => /^hud\.system-log\.\d+$/.test(entry.id)), null, { timeout });
+  popupProof.clearEmptiesTheBoxOnly = (await render(alpha)).chat.some((line) => line.channel === 6);
+  if ((await render(alpha)).ui_trace.nodes.some((entry) => entry.id === 'hud.system-log.menu')) {
+    await pointer(alpha, 'hud.system-log.filter');
+  }
+}
+
 let fatal = null;
 try {
   const alpha = await openPlayer(fixtures[0]);
@@ -239,6 +334,8 @@ try {
   };
   await Promise.all([waitChat(alpha, privateLine), waitChat(beta, privateLine)]);
   await checkpoint('02-private-target', '私聊目标与双端投递');
+
+  await popupChecks(alpha, beta);
 
   // Team membership is scenario setup; chat controls below remain real input.
   // Since f99c407b0 (SOC-07) an invite needs a team the inviter already
@@ -282,15 +379,22 @@ try {
   await alpha.page.waitForFunction(() => JSON.parse(window.xlqy_ui_state()).chat_color_menu_open);
   await checkpoint('04-color-menu', '原版颜色面板');
   await pointer(alpha, 'hud.chat.color-menu.4');
-  if ((await uiState(alpha)).chat_colors[3] !== 4) throw new Error('team chat colour 4 was not selected');
+  await alpha.page.waitForFunction(() => {
+    const state = JSON.parse(window.xlqy_ui_state());
+    return state.chat_colors[3] === 4 && !state.chat_color_menu_open;
+  }, null, { timeout });
 
-  const beforeClear = (await render(alpha)).chat.length;
+  const beforeClear = (await render(alpha)).chat;
   await pointer(alpha, 'hud.chat.clear');
   await alpha.page.waitForFunction(() => JSON.parse(window.xlqy_ui_state()).chat_clear_confirmation);
   await checkpoint('06-clear-confirmation', '清屏确认框');
   await pointer(alpha, 'hud.chat.clear-confirm.cancel');
   await alpha.page.waitForFunction(() => !JSON.parse(window.xlqy_ui_state()).chat_clear_confirmation);
-  if ((await render(alpha)).chat.length !== beforeClear) throw new Error('cancel cleared chat');
+  // New lines may come in meanwhile; none of the old ones may go.
+  const afterCancel = (await render(alpha)).chat;
+  if (!beforeClear.every((line) => afterCancel.some((kept) => kept.channel === line.channel && kept.text === line.text))) {
+    throw new Error(`cancel cleared chat: ${JSON.stringify({ beforeClear, afterCancel })}`);
+  }
   await pointer(alpha, 'hud.chat.clear');
   await alpha.page.waitForFunction(() => JSON.parse(window.xlqy_ui_state()).chat_clear_confirmation);
   await pointer(alpha, 'hud.chat.clear-confirm.ok');
@@ -324,6 +428,9 @@ const assertions = {
   guildNegativeCovered: checkpoints.some((entry) => entry.id === '01-guild-negative'),
   privateAndTeamPositiveCovered: ['02-private-target', '03-team-positive']
     .every((id) => checkpoints.some((entry) => entry.id === id)),
+  popup: ['buttonCountsUnread', 'readingTakesTheMarkAway', 'typingOpensNoWindow', 'typingDoesNotWalk', 'answerArrives',
+    'stillOpenAfterWriting', 'keysPlayTheGame', 'searchFinds', 'nearbyPeople', 'dragMoves', 'clearEmptiesTheBoxOnly']
+    .every((proof) => popupProof[proof] === true),
   colorRealPointer: pointerTargets.has('hud.chat.color-menu.4'),
   clearCancelConfirmAndBlankNegative: ['06-clear-confirmation', '07-clear-confirmed', '08-blank-submit-negative']
     .every((id) => checkpoints.some((entry) => entry.id === id)),
@@ -343,6 +450,7 @@ const report = {
   captureContracts,
   screenshotScale: '800x600 DPR 1',
   assertions,
+  popupProof,
   errors,
   actions,
   checkpoints,
@@ -351,5 +459,5 @@ await writeFile(resolve(outputDir, 'report.json'), `${JSON.stringify(report, nul
 const cards = checkpoints.flatMap((entry) => Object.entries(entry.state).map(([role, state]) =>
   `<article><h2>${entry.id} · ${role}</h2><p>${entry.title}</p><img src="${state.screenshot}" alt="${entry.id} ${role}"><pre>${JSON.stringify({ chat: state.chat, ui: state.ui }, null, 2)}</pre></article>`)).join('\n');
 await writeFile(resolve(outputDir, 'index.html'), `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><base href="./"><title>聊天 HUD E2E</title><style>:root{color-scheme:dark}body{margin:24px;background:#0d1117;color:#e6edf3;font:14px/1.45 system-ui,sans-serif}.summary{color:${passed ? '#3fb950' : '#f85149'}}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}article{padding:14px;background:#161b22;border:1px solid #30363d;border-radius:8px}img{width:100%;height:auto;background:#000}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style></head><body><h1>聊天 HUD 分类化 E2E</h1><p class="summary">${passed ? 'PASS' : 'FAIL'} · 六频道真实点击 / 键盘输入 / 发送 / 颜色 / 清屏正反断言</p><main>${cards}</main></body></html>`);
-console.log(JSON.stringify({ passed, assertions, errors, outputDir }, null, 2));
+console.log(JSON.stringify({ passed, assertions, popupProof, errors, outputDir }, null, 2));
 if (!passed) process.exitCode = 1;

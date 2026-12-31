@@ -10,9 +10,10 @@ pub struct TeamMemberView {
     pub hp: [i64; 2],
     pub is_leader: bool,
     pub selected: bool,
-    /// 客户端在线 / 网页端在线, or 离线 while the member's slot waits for a
-    /// reconnect (the server sends no client kind for an absent member).
+    /// 客户端在线 / 网页端在线, or 离线 (the server sends no client kind for
+    /// somebody who is not in the game; the place in the team is kept).
     pub presence: Option<&'static str>,
+    pub offline: bool,
 }
 #[derive(Clone, PartialEq, Debug)]
 pub struct TeamNearbyView {
@@ -32,7 +33,7 @@ pub struct TeamView {
     pub selected_nearby: usize,
     pub actions: Vec<String>,
 }
-/// A team member's presence; an Unknown client is a member in the reconnect grace.
+/// A team member's presence; an Unknown client is somebody who is offline.
 pub fn team_presence(client: crate::OnlineClient) -> Option<&'static str> {
     match client {
         crate::OnlineClient::Unknown => Some(crate::tr!("离线")),
@@ -41,8 +42,8 @@ pub fn team_presence(client: crate::OnlineClient) -> Option<&'static str> {
 }
 
 pub(super) fn build_team(model: &UiModel, w: &WorldSnapshot) -> TeamView {
-    let sel = model.win(WindowId::Team).map_or(0, |ws| ws.selected);
-    let nearby_sel = model.win(WindowId::Nearby).map_or(0, |ws| ws.selected);
+    let sel = crate::player_sheet::picked_row(model, w, WindowId::Team);
+    let nearby_sel = crate::player_sheet::picked_row(model, w, WindowId::Nearby);
     let members = w
         .team
         .members
@@ -56,6 +57,7 @@ pub(super) fn build_team(model: &UiModel, w: &WorldSnapshot) -> TeamView {
             is_leader: m.is_leader,
             selected: i == sel,
             presence: team_presence(m.online_client),
+            offline: m.online_client == crate::OnlineClient::Unknown,
         })
         .collect();
     TeamView {

@@ -151,7 +151,7 @@ const FUNCTION_KEYS: [KeyCode; 10] = [
 
 /// Source GameMain.cpp window keys, plus `J` (unused by the source) for the
 /// server-kept 日志 window.
-const WINDOW_KEYS: [(KeyCode, ui::WindowId); 15] = [
+const WINDOW_KEYS: [(KeyCode, ui::WindowId); 16] = [
     (KeyCode::KeyA, ui::WindowId::Character),
     (KeyCode::KeyE, ui::WindowId::Inventory),
     (KeyCode::KeyR, ui::WindowId::Trade),
@@ -167,6 +167,7 @@ const WINDOW_KEYS: [(KeyCode, ui::WindowId); 15] = [
     (KeyCode::KeyL, ui::WindowId::LifeSkill),
     (KeyCode::KeyP, ui::WindowId::Guild),
     (KeyCode::KeyJ, ui::WindowId::PlayerLog),
+    (KeyCode::KeyV, ui::WindowId::Chat),
 ];
 
 #[cfg(test)]

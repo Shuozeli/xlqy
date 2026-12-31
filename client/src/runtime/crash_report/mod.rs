@@ -3,9 +3,8 @@
 //! The page's `window.xlqyReport` bridge (client/web/observe, the pinned
 //! Sentry SDK) does the reporting; this module feeds it what only the WASM
 //! client knows: Rust panics (message, location, backtrace), asset downloads
-//! that gave up, the 系统设置 发送错误报告 switch and the hashed character
-//! tag. Without a DSN in the page the bridge is a no-op; native builds
-//! report nothing.
+//! that gave up and the 系统设置 发送错误报告 switch. Without a DSN in the
+//! page the bridge is a no-op; native builds report nothing.
 
 use bevy::prelude::*;
 
@@ -16,7 +15,7 @@ mod tests;
 
 /// Installs the panic hook after the engine's own (DefaultPlugins' panic
 /// handler replaces any earlier hook), and keeps the bridge in step with
-/// the 发送错误报告 option and the selected character.
+/// the 发送错误报告 option.
 pub(crate) struct CrashReportPlugin;
 
 impl Plugin for CrashReportPlugin {
@@ -25,7 +24,7 @@ impl Plugin for CrashReportPlugin {
         {
             install_panic_hook();
             bridge::install_test_panic();
-            app.add_systems(Update, (sync_switch, sync_character));
+            app.add_systems(Update, sync_switch);
         }
         #[cfg(not(target_arch = "wasm32"))]
         let _ = app;
@@ -74,27 +73,6 @@ fn sync_switch(model: Res<crate::ui::UiRes>, mut reported: Local<Option<bool>>) 
     if *reported != Some(on) {
         bridge::call("setEnabled", &[on.into()]);
         *reported = Some(on);
-    }
-}
-
-#[cfg(target_arch = "wasm32")]
-fn sync_character(mut seen: Local<(u64, String)>) {
-    use std::sync::atomic::Ordering;
-    let revision = crate::runtime::inbox::FBS_WORLD_REVISION.load(Ordering::Relaxed);
-    if seen.0 == revision {
-        return;
-    }
-    seen.0 = revision;
-    let name = crate::runtime::inbox::FBS_WORLD
-        .lock()
-        .unwrap()
-        .as_ref()
-        .map(|world| world.char.name.clone())
-        .unwrap_or_default();
-    if name != seen.1 {
-        let tag = format::character_tag(&name).unwrap_or_default();
-        bridge::call("setCharacter", &[tag.as_str().into()]);
-        seen.1 = name;
     }
 }
 

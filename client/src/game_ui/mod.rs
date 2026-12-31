@@ -22,7 +22,9 @@ impl Plugin for GameUiPlugin {
                 Update,
                 (
                     binding::advance_ui_clock,
+                    crate::runtime::chat_store::observe,
                     binding::drain_ui_events,
+                    crate::runtime::chat_store::save,
                     skin::apply_font,
                 )
                     .chain()

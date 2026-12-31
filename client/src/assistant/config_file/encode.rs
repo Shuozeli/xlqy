@@ -7,7 +7,6 @@ use xlqy_wire::{AssistantConfigState, AssistantSkillSlotState};
 /// Original Button15 `m_IniFile.Save`: KmIniFile writes ANSI (GBK) bytes, so
 /// the original client can read the exported file. Text that GBK cannot
 /// represent fails closed instead of being written as replacement entities.
-#[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
 pub(crate) fn encode_file(
     config: &AssistantConfigState,
     statistics: &Snapshot,
@@ -40,7 +39,6 @@ pub(crate) fn encode(
         ("自动坐骑", config.auto_mount),
         ("自动开包", config.auto_open_package),
         ("自动修理", config.auto_repair),
-        ("自动鉴定", config.auto_identify),
         ("生命显示", config.show_life),
         // Remake-only key; original config.ini files never contain it.
         ("自动捕捉", config.auto_capture),

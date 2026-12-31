@@ -14,7 +14,12 @@ use bevy::image::{
 use bevy::reflect::TypePath;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
+use crate::package_assets::blocks::{self, KeptBox};
 use crate::package_assets::frames::raw;
+
+/// The pictures of the package. A WebP arrives here decoded (`package_source`,
+/// `bevy_reader`), so Bevy itself need not know that format.
+const EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "webp", blocks::EXTENSION];
 
 #[derive(TypePath)]
 pub(crate) struct FrameImageLoader {
@@ -34,6 +39,9 @@ impl AssetLoader for FrameImageLoader {
     ) -> Result<Image, Self::Error> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;
+        if let Some(kept) = blocks::split_off(&mut bytes) {
+            return Ok(block_image(bytes, kept, settings, super::art_set::blocks_read()));
+        }
         let bytes = match raw_image_owned(bytes, settings) {
             Ok(image) => return Ok(image),
             Err(bytes) => bytes,
@@ -43,8 +51,28 @@ impl AssetLoader for FrameImageLoader {
     }
 
     fn extensions(&self) -> &[&str] {
-        ImageLoader::SUPPORTED_FILE_EXTENSIONS
+        EXTENSIONS
     }
+}
+
+/// The texture of BC7 blocks, as they are when the graphics card reads them
+/// (`packed`), else as pixels. The box they were cut from travels behind them
+/// until `image_crop` takes it, before the upload.
+fn block_image(blocks: Vec<u8>, kept: KeptBox, settings: &ImageLoaderSettings, packed: bool) -> Image {
+    let mut image = Image::default();
+    image.texture_descriptor.size =
+        Extent3d { width: kept.width, height: kept.height, depth_or_array_layers: 1 };
+    image.texture_descriptor.format = match (packed, settings.is_srgb) {
+        (true, true) => TextureFormat::Bc7RgbaUnormSrgb,
+        (true, false) => TextureFormat::Bc7RgbaUnorm,
+        (false, true) => TextureFormat::Rgba8UnormSrgb,
+        (false, false) => TextureFormat::Rgba8Unorm,
+    };
+    let data = if packed { blocks } else { blocks::pixels(&blocks, kept.width) };
+    image.data = Some(blocks::join(data, kept));
+    image.asset_usage = settings.asset_usage;
+    image.sampler = settings.sampler.clone();
+    image
 }
 
 /// The Bevy image for an owned raw frame without duplicating the pixel buffer.
@@ -126,6 +154,40 @@ mod tests {
             TextureFormat::Rgba8UnormSrgb
         );
         assert_eq!(image.data.as_deref(), Some(&[5_u8; 24][..]));
+    }
+
+    #[test]
+    fn a_block_picture_keeps_its_blocks_and_brings_its_box() {
+        // Arrange
+        let kept = KeptBox { x: 1, y: 2, width: 8, height: 4, full_width: 20, full_height: 10 };
+
+        // Act
+        let mut image = block_image(vec![3; 32], kept, &ImageLoaderSettings::default(), true);
+
+        // Assert
+        assert_eq!(image.texture_descriptor.format, TextureFormat::Bc7RgbaUnormSrgb);
+        assert_eq!((image.width(), image.height()), (8, 4));
+        let data = image.data.as_mut().unwrap();
+        assert_eq!(blocks::split_off(data), Some(kept));
+        assert_eq!(data, &vec![3; 32]);
+    }
+
+    #[test]
+    fn a_card_that_reads_no_blocks_gets_the_pixels_with_the_same_box() {
+        // Arrange: two clear blocks.
+        let kept = KeptBox { x: 1, y: 2, width: 8, height: 4, full_width: 20, full_height: 10 };
+        let mut clear = [0; 16];
+        clear[0] = 0x40;
+
+        // Act
+        let settings = ImageLoaderSettings::default();
+        let mut image = block_image([clear, clear].concat(), kept, &settings, false);
+
+        // Assert
+        assert_eq!(image.texture_descriptor.format, TextureFormat::Rgba8UnormSrgb);
+        let data = image.data.as_mut().unwrap();
+        assert_eq!(blocks::split_off(data), Some(kept));
+        assert_eq!(data, &vec![0; 8 * 4 * 4]);
     }
 
     /// A runtime image (map tile, actor frame or sheet, effect) is only drawn.

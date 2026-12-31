@@ -1,10 +1,10 @@
-//! Standalone floating "日常追踪" iOS Live Activity Widget anchored cleanly
-//! below the minimap. Tracks only custom daily commissions & activity goals —
-//! never normal NPC main/side quests.
+//! The 任务追踪 widget below the minimap: the accepted quests, each a click
+//! away from its next place, then the daily commissions and activity goals.
 
 use bevy_egui::egui::{self, Align2, Pos2};
 use xlqy_core::activity_hub::{ActivityHubEvent, DailyTrackerView};
-use xlqy_core::UiEvent;
+use xlqy_core::quest_tracker::TrackedQuest;
+use xlqy_core::{UiEvent, WindowId};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
 use super::HudFrame;
@@ -13,6 +13,7 @@ use crate::screen_ui::activity_hub::{fx, theme};
 const PARENT: &str = "hud.daily-tracker";
 const WIDTH: f32 = 166.0;
 const RIGHT_EDGE: f32 = 796.0;
+const ROW_STEP: f32 = 30.0;
 
 pub(crate) fn top(minimap_visible: bool, minimap_height: Option<f32>, minimap_state: u8) -> f32 {
     if !minimap_visible {
@@ -34,11 +35,8 @@ pub(crate) fn draw(
     let header_h = 24.0;
     let visible_rows = tracker.rows.len().min(3);
     let body_h = if tracker.expanded {
-        let rows_h = if visible_rows == 0 {
-            24.0
-        } else {
-            visible_rows as f32 * 30.0 + 4.0
-        };
+        let rows = visible_rows + tracker.quests.len();
+        let rows_h = if rows == 0 { 24.0 } else { rows as f32 * ROW_STEP + 4.0 };
         let extra_h = if tracker.unaccepted_commissions > 0 { 20.0 } else { 0.0 };
         rows_h + extra_h + 30.0
     } else {
@@ -69,7 +67,7 @@ pub(crate) fn draw(
     // Header row (no separate boxed bar — pure clean iOS widget header)
     let head_center_y = frame.rect(x, top_y, WIDTH, header_h).center().y;
     let dot_pos = Pos2::new(panel_rect.left() + 10.0 * s, head_center_y);
-    ui.painter().circle_filled(dot_pos, 2.5 * s, theme::IOS_BLUE);
+    ui.painter().circle_filled(dot_pos, 2.5 * s, theme::GOLD_TITLE);
 
     // Click title to toggle expand/collapse (vector chevron)
     let toggle_src = (x + 2.0, top_y + 1.0, 82.0, header_h - 2.0);
@@ -78,7 +76,7 @@ pub(crate) fn draw(
     ui.painter().text(
         Pos2::new(panel_rect.left() + 17.0 * s, head_center_y),
         Align2::LEFT_CENTER,
-        xlqy_core::tr!("日常追踪"),
+        xlqy_core::tr!("任务追踪"),
         font_md,
         theme::LABEL,
     );
@@ -102,7 +100,7 @@ pub(crate) fn draw(
         UiNodeKind::Button,
         toggle_src,
         vec![UiPaintTrace::Text {
-            value: xlqy_core::tr!("日常追踪").into(),
+            value: xlqy_core::tr!("任务追踪").into(),
             role: "hud.daily-tracker.title".into(),
             font_size_centi: 1050,
             color: "text".into(),
@@ -116,7 +114,11 @@ pub(crate) fn draw(
 
     // Body rows inside elevated iOS rounded tiles
     let mut cursor_y = top_y + header_h + 2.0;
-    if visible_rows == 0 {
+    for (i, quest) in tracker.quests.iter().enumerate() {
+        quest_row(ui, frame, quest, i, (x + 6.0, cursor_y), &font_sm);
+        cursor_y += ROW_STEP;
+    }
+    if visible_rows == 0 && tracker.quests.is_empty() {
         ui.painter().text(
             frame.rect(x + 8.0, cursor_y, WIDTH - 16.0, 20.0).center(),
             Align2::CENTER_CENTER,
@@ -155,7 +157,7 @@ pub(crate) fn draw(
                 ui.painter(),
                 frame.rect(x + 11.0, cursor_y + 17.0, WIDTH - 22.0, 3.8),
                 ratio,
-                if row.completed { theme::IOS_GREEN } else { theme::IOS_BLUE },
+                if row.completed { theme::IOS_GREEN } else { theme::GOLD_TITLE },
             );
             frame.record(
                 &format!("{PARENT}.row.{i}"),
@@ -170,7 +172,7 @@ pub(crate) fn draw(
                 }],
                 None,
             );
-            cursor_y += 30.0;
+            cursor_y += ROW_STEP;
         }
     }
 
@@ -178,9 +180,9 @@ pub(crate) fn draw(
         let offer_src = (x + 6.0, cursor_y, WIDTH - 12.0, 17.0);
         let offer_rect = frame.rect(offer_src.0, offer_src.1, offer_src.2, offer_src.3);
         let resp = frame.interact(ui, "hud.daily-tracker.offers", offer_rect);
-        ui.painter().rect_filled(offer_rect, 8.5 * s, theme::IOS_BLUE_SOFT);
+        ui.painter().rect_filled(offer_rect, 8.5 * s, theme::IOS_ORANGE_SOFT);
         let txt = xlqy_core::tr!("+ 还能选{}个每日任务", tracker.unaccepted_commissions);
-        ui.painter().text(offer_rect.center(), Align2::CENTER_CENTER, &txt, font_sm.clone(), theme::IOS_BLUE);
+        ui.painter().text(offer_rect.center(), Align2::CENTER_CENTER, &txt, font_sm.clone(), theme::GOLD_BRIGHT);
         if resp.clicked() {
             frame
                 .events
@@ -247,6 +249,50 @@ pub(crate) fn draw(
         vec![UiPaintTrace::Text {
             value: claim_txt,
             role: "hud.daily-tracker.claim".into(),
+            font_size_centi: 940,
+            color: "text".into(),
+        }],
+        Some("typed_ui_event"),
+    );
+}
+
+/// One accepted quest; a click walks to its next place, or opens the quest
+/// window when there is nowhere to walk.
+fn quest_row(
+    ui: &mut egui::Ui,
+    frame: &mut HudFrame<'_>,
+    quest: &TrackedQuest,
+    index: usize,
+    (x, y): (f32, f32),
+    font: &egui::FontId,
+) {
+    let id = format!("{PARENT}.quest.{index}");
+    let source = (x, y, WIDTH - 12.0, 26.0);
+    let rect = frame.rect(source.0, source.1, source.2, source.3);
+    let response = frame.interact(ui, &id, rect);
+    fx::paint_ios_card(ui.painter(), rect, 8.0 * frame.plane.scale, false);
+    let words = frame.rect(x + 5.0, y, WIDTH - 22.0, 26.0);
+    let painter = ui.painter().with_clip_rect(words.intersect(ui.clip_rect()));
+    let goal = if quest.ready { theme::IOS_GREEN } else { theme::LABEL_2 };
+    let goal = if response.hovered() { theme::GOLD_BRIGHT } else { goal };
+    for (text, at, colour) in [(&quest.title, 7.5, theme::GOLD_TITLE), (&quest.goal, 19.0, goal)] {
+        let left = frame.rect(x + 5.0, y + at, 0.0, 0.0).min;
+        painter.text(left, Align2::LEFT_CENTER, text, font.clone(), colour);
+    }
+    if response.clicked() {
+        frame.events.push(match &quest.link {
+            Some(link) => UiEvent::GoTo(link.clone()),
+            None => UiEvent::OpenWindow(WindowId::Task),
+        });
+    }
+    frame.record(
+        &id,
+        PARENT,
+        UiNodeKind::Button,
+        source,
+        vec![UiPaintTrace::Text {
+            value: format!("{} {}", quest.title, quest.goal),
+            role: "hud.daily-tracker.quest".into(),
             font_size_centi: 940,
             color: "text".into(),
         }],

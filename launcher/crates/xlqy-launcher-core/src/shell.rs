@@ -40,6 +40,11 @@ pub fn create_shortcuts(_paths: &InstallPaths) -> Vec<Result<PathBuf>> {
     Vec::new()
 }
 
+/// The icon inside the launcher may be another one after a self-update, at the
+/// same path. Explorer keeps pictures by path: tell it to read them again.
+#[cfg(not(windows))]
+pub fn refresh_icons() {}
+
 #[cfg(not(windows))]
 pub fn register_uninstall(_paths: &InstallPaths, _version: &str) -> Result<bool> {
     Ok(false)
@@ -190,6 +195,11 @@ mod win {
             shortcut(paths.start_menu.as_deref(), "Programs", paths),
             shortcut(paths.desktop.as_deref(), "Desktop", paths),
         ]
+    }
+
+    pub fn refresh_icons() {
+        use windows::Win32::UI::Shell::{SHChangeNotify, SHCNE_ASSOCCHANGED, SHCNF_IDLIST};
+        unsafe { SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, None, None) };
     }
 
     fn wide(s: &str) -> Vec<u16> {

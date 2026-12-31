@@ -86,8 +86,10 @@ pub(super) fn submit_chat(
     }
     model.chat_draft.clear();
     model.chat_notice = None;
+    let shown = model.chat_window.shown.take();
     out.push(ServerAction::Chat {
         channel: model.chat_channel.source_id(),
+        show: shown.filter(|(_, tag)| text.contains(tag.as_str())).map_or_else(String::new, |(place, _)| place),
         text,
         to: if model.chat_channel == ChatChannel::Private {
             model.chat_target.clone()
@@ -277,5 +279,75 @@ fn remember_chat_history(history: &mut Vec<String>, value: &str) {
 pub(super) fn switch_channel(model: &mut UiModel, channel: u8) {
     if let Some(enabled) = model.chat_channel_enabled.get_mut(usize::from(channel)) {
         *enabled = !*enabled;
+    }
+}
+
+/// Opening a tab also picks the channel its lines are sent to; the other tabs
+/// give back the channel the player chose himself.
+pub(super) fn open_tab(model: &mut UiModel, tab: crate::chat_window::ChatTab) {
+    model.chat_window.tab = tab;
+    model.chat_window.people_open = false;
+    match tab.send_channel() {
+        Some(channel) => {
+            model.chat_window.chosen_channel.get_or_insert(model.chat_channel);
+            model.chat_channel = channel;
+        }
+        None => {
+            if let Some(channel) = model.chat_window.chosen_channel.take() {
+                model.chat_channel = channel;
+            }
+        }
+    }
+    if tab == crate::chat_window::ChatTab::Private {
+        model.chat_target = model.chat_window.partner.clone().unwrap_or_default();
+    }
+}
+
+/// The private lines with one person; what is typed next goes to them.
+pub(super) fn open_partner(model: &mut UiModel, partner: Option<String>) {
+    model.chat_window.partner = partner;
+    open_tab(model, crate::chat_window::ChatTab::Private);
+    if model.chat_window.partner.is_some() {
+        write_on(model);
+    }
+}
+
+/// One line shows one thing: a second one takes the place of the first.
+pub(super) fn show(model: &mut UiModel, place: String, name: &str) {
+    if let Some((_, old)) = model.chat_window.shown.take() {
+        model.chat_draft = model.chat_draft.replace(&old, "");
+    }
+    let tag = format!("[{name}]");
+    insert_text(model, &tag);
+    if model.chat_draft.contains(&tag) {
+        model.chat_window.shown = Some((place, tag));
+    }
+}
+
+/// Adds to the line being written, as far as it fits.
+pub(super) fn insert_text(model: &mut UiModel, text: &str) {
+    write_draft(model, format!("{}{text}", model.chat_draft));
+}
+
+/// Speaks to `name`: "@name " at the end of the line being written.
+pub(crate) fn mention(model: &mut UiModel, name: &str) {
+    write_draft(model, crate::chat_window::with_mention(&model.chat_draft, name));
+}
+
+fn write_draft(model: &mut UiModel, joined: String) {
+    if crate::source_byte_len(&joined) <= crate::CHAT_DRAFT_MAX_BYTES {
+        model.chat_draft = joined;
+        model.chat_window.inserted = model.chat_window.inserted.wrapping_add(1);
+    } else {
+        model.chat_notice = Some(crate::tr!("这句话太长了，放不下").into());
+    }
+    write_on(model);
+}
+
+/// The cursor goes into the line being written: the one of the popup when that
+/// was in use, otherwise the one on the bottom bar.
+pub(crate) fn write_on(model: &mut UiModel) {
+    if model.chat_focus != crate::event::ChatFocus::Popup {
+        model.chat_focus = crate::event::ChatFocus::Draft;
     }
 }

@@ -83,7 +83,7 @@ fn original_panel_geometry_and_real_image_failure_are_observable() {
         .as_ref()
         .unwrap()
         .ends_with("ui/items/panel-top-ten_f000.png"));
-    for index in 0..6 {
+    for index in 0..RankingCategory::ALL.len() {
         assert!(trace
             .nodes
             .iter()
@@ -154,7 +154,7 @@ fn row_and_close_have_independent_pointer_targets() {
 }
 
 #[test]
-fn source_scroll_down_is_not_disabled_when_all_six_categories_fit() {
+fn source_scroll_down_is_not_disabled_when_all_categories_fit() {
     // Arrange
     let context = egui::Context::default();
     let view = RankingState::default().view();

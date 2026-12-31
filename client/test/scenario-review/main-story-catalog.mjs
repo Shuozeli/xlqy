@@ -944,7 +944,7 @@ export const mainStoryScenarios = [
   {
     id: 'main-story-14-butterfly-dismount-probe',
     arc: '第一章/牛刀小试/坐骑低障碍回归',
-    title: '救死扶伤：坐骑跨越低障碍后在最近权威停稳点下马并取得蝴蝶粉末',
+    title: '救死扶伤：坐骑跨越低障碍后在最近权威停稳点下坐骑并取得蝴蝶粉末',
     expectedTaskId: '【启缘篇】救死扶伤',
     expectedMapName: '杭州城',
     expectedObjective: { kind: 'item', target: '蝴蝶粉末', required: 5 },

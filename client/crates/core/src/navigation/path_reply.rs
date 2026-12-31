@@ -27,8 +27,9 @@ pub enum PathReplyPlan {
         target: NavPoint,
         waypoints: Vec<NavPoint>,
     },
-    /// The occupied NPC cell fell back outside talk range: request a path to
-    /// this reachable talk-range cell centre instead.
+    /// The NPC stands on a cell that terrain blocks, and the route to it ended
+    /// outside talk range: request a path to this reachable talk-range cell
+    /// centre instead.
     Retry(NavPoint),
     /// Already inside the pending action's rectangle: complete it here.
     ApplyPendingHere,
@@ -95,10 +96,10 @@ pub fn plan_path_reply(
         return PathReplyPlan::ApplyPendingHere;
     }
     // A Run interrupted between cell centres can leave the actor in the cell
-    // next to an occupied target yet outside the strict rectangle, and
-    // KmMapPath rejects that one-step occupied route (`EndObst && Length == 1`).
-    // The source actor would stand on its own cell centre; that cell is the
-    // one it already occupies, so approaching from there crosses no obstacle.
+    // next to a target on blocked terrain yet outside the strict rectangle, and
+    // no route enters that cell. The source actor would stand on its own cell
+    // centre; the actor is already in that cell, so approaching from there
+    // crosses no obstacle.
     if context.cell_size.0 > 0.0 && context.cell_size.1 > 0.0 {
         let own_centre = (
             (position.0 / context.cell_size.0).floor() * context.cell_size.0

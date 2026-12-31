@@ -45,6 +45,13 @@ pub(crate) fn carries_auto_revive_scroll(player: &PlayerState, today: i32) -> bo
     })
 }
 
+/// The pet that the character has with him stays dead until it is revived.
+pub(crate) fn equipped_pet_is_dead(player: &PlayerState) -> bool {
+    player.inventory.equip[EQUIPPED_PET_SLOT]
+        .as_ref()
+        .is_some_and(|item| item.kind == PET_KIND && item.pet_life == 0)
+}
+
 /// The equipped pet has just reached zero life (`PetBeAttackByNpc` death
 /// branch). Without a carried 宠物自动复活卷轴 it loses one faith point,
 /// clamped at zero (`AddPetFaith(-1)`, GameMain.cpp:14407), and stays dead
@@ -129,7 +136,11 @@ pub(crate) fn migrate_legacy_faith_scrolls(player: &mut PlayerState) -> bool {
 /// 雪刃虎, the 新手大礼包 pet.
 pub(crate) const SNOWBLADE_TIGER: &str = "雪刃虎";
 
-/// Raise every 雪刃虎 the character owns to the starter pack's 11 stars
+/// The stars every 雪刃虎 of an old save was raised to; the 3.0 starter pack
+/// gives fewer.
+const RAISED_TIGER_STARS: u8 = 11;
+
+/// Raise every 雪刃虎 the character owns to 11 stars
 /// (owner request 2026-12-11 to raise all of them; 11 stars decided
 /// 2026-12-12: "雪虎改成11星吧"). Every pet
 /// item named 雪刃虎 counts, whatever its source (the 新手大礼包, the
@@ -144,7 +155,7 @@ pub(crate) const SNOWBLADE_TIGER: &str = "雪刃虎";
 /// save loader runs it once, for saves written before version 13, so a
 /// 雪刃虎 obtained later keeps its own stars.
 pub(crate) fn raise_snowblade_tigers(player: &mut PlayerState) -> bool {
-    let target = crate::starter_pack::contents::PET_STARS;
+    let target = RAISED_TIGER_STARS;
     let mut changed = false;
     let inventory = &mut player.inventory;
     let slots = inventory

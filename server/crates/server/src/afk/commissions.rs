@@ -146,10 +146,13 @@ pub(crate) fn record_kill(
     player: &mut PlayerState,
     ctx: &Context<'_>,
     npc_name: &str,
+    npc_class: u8,
     map: &str,
 ) -> Vec<Completed> {
     let mut completed = progress(player, ctx, CommissionKind::Kill, npc_name, map);
     completed.extend(daily::record_kill(player, ctx, npc_name, map));
+    let goals = super::activity::record_kill(player, ctx, npc_name, npc_class, map);
+    completed.extend(goals.into_iter().map(|message| Completed { message }));
     completed
 }
 
@@ -235,7 +238,7 @@ pub(crate) fn describe_rewards(rewards: &[crate::reward_grant::RewardEntry]) -> 
         .iter()
         .map(|reward| match reward {
             RewardEntry::Numen { amount } => xlqy3_shared::tr!(fmt "元神×{amount}"),
-            RewardEntry::Gold { amount } => xlqy3_shared::tr!(fmt "仙币×{amount}"),
+            RewardEntry::Gold { amount } => xlqy3_shared::tr!(fmt "钱×{amount}"),
             RewardEntry::Yuanbao { amount } => xlqy3_shared::tr!(fmt "元宝×{amount}"),
             RewardEntry::Item { name, count } => format!("{name}×{count}"),
             RewardEntry::RandomInlayGem { count } => xlqy3_shared::tr!(fmt "随机属性宝石×{count}"),

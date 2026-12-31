@@ -70,6 +70,7 @@ async fn production_world_chat_speaker_invite_apply_and_team_hud_commands() -> R
             channel: chat_channel::WORLD,
             text: text.into(),
             to: String::new(),
+            show: String::new(),
         })
         .await?;
     let speaker_name = world_speaker(&mut leader, text).await?;
@@ -122,6 +123,7 @@ async fn production_world_chat_speaker_invite_apply_and_team_hud_commands() -> R
             channel: chat_channel::WORLD,
             text: "还差一人".into(),
             to: String::new(),
+            show: String::new(),
         })
         .await?;
     let leader_name = world_speaker(&mut applicant, "还差一人").await?;

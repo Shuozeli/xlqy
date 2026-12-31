@@ -75,7 +75,7 @@ fn hud_base_nodes() -> Vec<UiNodeContract> {
             "hud.daily-tracker.toggle",
             "hud.daily-tracker",
             (632.0, 142.0, 82.0, 22.0),
-            "日常追踪",
+            "任务追踪",
             "hud.daily-tracker.title",
             1050,
             "text",
@@ -152,6 +152,15 @@ fn hub_shell_nodes() -> Vec<UiNodeContract> {
             "activity-hub.close",
             1200,
             "text",
+        ),
+        button_contract(
+            "window.ActivityHub.guide",
+            "window.ActivityHub",
+            (125.0, 64.0, 14.0, 14.0),
+            "?",
+            "guide",
+            960,
+            "#f6d58a",
         ),
     ];
 
@@ -247,29 +256,27 @@ fn daily_tab_nodes() -> Vec<UiNodeContract> {
             "activity-hub.daily.more-offers",
             "activity-hub.daily",
             (263.6, 385.0, 58.0, 18.0),
-            "接取更多",
+            "专项大厅",
             "activity-hub.action",
             1020,
             "text",
         ),
-        button_contract(
-            "activity-hub.daily.activity.0.abandon",
-            "activity-hub.daily",
-            (281.6, 412.0, 40.0, 18.0),
-            "放弃",
-            "activity-hub.action",
-            1020,
-            "text",
-        ),
-        button_contract(
-            "activity-hub.daily.toggle-offline",
-            "activity-hub.daily",
-            (349.6, 445.0, 190.4, 24.0),
-            "离线挂机 · 已开",
-            "activity-hub.action",
-            980,
-            "text",
-        ),
+        {
+            let mut node = UiNodeContract::layout(
+                "activity-hub.daily.track-rule",
+                ContractProvenance::ApprovedExtension,
+                "activity-hub.daily",
+                UiNodeKind::Text,
+                LogicalRect::from_f32(349.6, 446.0, 190.4, 22.0),
+            );
+            node.paint = Some(text_paint(
+                "华东/秘境可挂机 · 华中手打",
+                "activity-hub.track-rule",
+                980,
+                "text",
+            ));
+            node
+        },
     ]);
     nodes
 }
@@ -798,4 +805,93 @@ fn dsl_contracts_fail_closed_and_render_structured_diffs() {
     let html = render_first_difference_html("ActivityHub DSL Diff", &passing, &failing);
     assert!(html.contains("ui.activity-hub.daily.chest.2.rect"));
     assert!(html.contains("EXPECTED FAIL"));
+}
+
+#[test]
+fn daily_quest_acceptance_and_special_hall_never_pop_legacy_ambassador_dialogue() {
+    let mut renderer = EguiSoftwareRenderer::new();
+    let (mut model, world) = demo_fixture();
+    let _ = reduce(&mut model, UiEvent::ActivityHub(ActivityHubEvent::SelectTab(ActivityTab::Daily)));
+
+    // 1. Both ways to pick a daily task open the 每日任务 tab of the 每日日常 panel.
+    for node in ["activity-hub.daily.accept-commissions", "activity-hub.daily.commission.1.accept"] {
+        let (_, emitted) = click_node(&mut renderer, &model, &world, node);
+        let event = emitted.into_iter().next().expect(node);
+        assert!(matches!(event, UiEvent::ActivityHub(ActivityHubEvent::ChooseDailyTasks)), "{node}");
+        let (mut chosen, _) = demo_fixture();
+        reduce(&mut chosen, event);
+        assert!(chosen.is_open(xlqy_core::WindowId::DailyPanel), "{node}");
+        assert_eq!(chosen.daily_panel.tab, xlqy_core::daily_panel::DailyTab::Tasks, "{node}");
+    }
+
+    // 2. Clicking "专项大厅" toggles the inline glass hall (0 network requests), then clicking an offer
+    //    accepts it through the 每日日常 panel, which answers the 活动大使 page itself.
+    let (_, emitted_hall) = click_node(&mut renderer, &model, &world, "activity-hub.daily.more-offers");
+    let ev_hall = emitted_hall.into_iter().next().expect("more-offers event");
+    assert!(matches!(ev_hall, UiEvent::ActivityHub(ActivityHubEvent::ToggleSpecialHall)));
+    assert!(reduce(&mut model, ev_hall).is_empty());
+    assert!(model.activity_hub.special_hall_open);
+
+    // In demo_fixture, special.0 (daily/tower) is active, special.1 (daily/beast_valley) is done -> special.2 (daily/wind_terrace) is accept!
+    let (_, emitted_offer) = click_node(&mut renderer, &model, &world, "activity-hub.daily.special.2.accept");
+    let ev_offer = emitted_offer.into_iter().next().expect("special.2.accept event");
+    assert!(matches!(
+        &ev_offer,
+        UiEvent::ActivityHub(ActivityHubEvent::AcceptActivityOffer(k)) if k == "daily/wind_terrace"
+    ));
+    let (mut accepting, mut asked) = demo_fixture();
+    let actions_offer = xlqy_core::dispatch_with_world(&mut accepting, ev_offer, &mut asked);
+    assert!(actions_offer.contains(&ServerAction::Welfare(WelfareAction::OpenAmbassador("daily".into()))));
+    assert!(accepting.is_open(xlqy_core::WindowId::DailyPanel));
+    let (_, emitted_back) = click_node(&mut renderer, &model, &world, "activity-hub.daily.special-hall.back");
+    let ev_back = emitted_back.into_iter().next().expect("special-hall.back event");
+    assert!(reduce(&mut model, ev_back).is_empty());
+    assert!(!model.activity_hub.special_hall_open);
+}
+
+/// An accepted quest and a newcomer's first one: one click walks there.
+#[test]
+fn a_click_on_a_tracked_quest_walks_to_its_next_place() {
+    use xlqy_core::world::{Quest, QuestObj};
+    let accepted = Quest {
+        id: "【启缘篇】消灭害虫".into(),
+        title: "消灭害虫".into(),
+        status: "进行中".into(),
+        npc: "严老汉".into(),
+        objectives: vec![QuestObj {
+            target: "花蝴蝶".into(),
+            progress: 3,
+            required: 20,
+            ..QuestObj::default()
+        }],
+        ..Quest::default()
+    };
+    for (quests, words, place) in [
+        (vec![accepted], "消灭害虫 花蝴蝶 3/20", "花蝴蝶"),
+        (Vec::new(), "消灭害虫 去找严老汉", "严老汉"),
+    ] {
+        // Arrange
+        let mut renderer = EguiSoftwareRenderer::new();
+        let (model, mut world) = demo_fixture();
+        world.char.level = 2;
+        world.char.map = "杭州城".into();
+        world.quests.retain(|quest| quest.activity);
+        world.quests.extend(quests);
+
+        // Act
+        let (_, events) = click_node(&mut renderer, &model, &world, "hud.daily-tracker.quest.0");
+        let (_, trace, _) = renderer.render_frame(Vec::new(), None, |ctx, plane, ev, tr| {
+            draw_full_demo_scene(ctx, plane, &model, &world, 1.25, ev, tr);
+        });
+
+        // Assert
+        let [UiEvent::GoTo(link)] = &events[..] else { panic!("{} events", events.len()) };
+        assert_eq!(link.name, place);
+        let row = trace.nodes.iter().find(|node| node.id == "hud.daily-tracker.quest.0");
+        assert_eq!(
+            row.expect("the row").paint,
+            text_paint(words, "hud.daily-tracker.quest", 940, "text")
+        );
+        assert_no_hud_overlaps(&trace, words);
+    }
 }

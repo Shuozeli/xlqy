@@ -11,13 +11,13 @@ fn gender_label(gender: Gender) -> &'static str {
     }
 }
 
+/// The original's 财富 page. It is gone: nobody sees what others own.
+pub(crate) const WEALTH: u8 = 2;
+
 fn player_metric(player: &PlayerState, category: u8) -> i128 {
     match category {
         0 => i128::from(player.level),
         1 => i128::from(player.numen),
-        // The selected database stored 财富 beside 现金 and 存款. The
-        // standalone save model retains those components as gold/store_gold.
-        2 => i128::from(player.gold) + i128::from(player.store_gold),
         3 => i128::from(player.favor),
         4 => i128::from(player.honor),
         _ => 0,
@@ -37,7 +37,7 @@ fn rank_key(player: &PlayerState, category: u8) -> (u8, i128) {
 }
 
 pub fn player_rows(players: &[PlayerState], category: u8) -> Vec<TopTenRow> {
-    if category > 4 {
+    if category > 4 || category == WEALTH {
         return Vec::new();
     }
     mmorpg_leaderboard::top_n(
@@ -146,7 +146,7 @@ mod tests {
                 item3: "30".into(),
             }
         );
-        assert_eq!(player_rows(&[low, high], 2)[0].item0, "甲");
+        assert_eq!(player_rows(&[low, high], WEALTH), Vec::new());
     }
 
     #[test]

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "archive": {
+    "name": "item6",
+    "sha256": "bf0bb077b57dafacadbf75b7e8e3f887a71a6098395ba5aedba8193d9b860f2a"
+  },
+  "entries": [
+    {
+      "id": "item-visual/760c61432ddbbe3e",
+      "virtual_path": "/item/宠物/123_2.img",
+      "source_img_sha256": "ba4d3e986fa2aae5a9a1d3b97fc9a692b5a55642796bac756226df9c3a4b0faf",
+      "source_pixel_sha256": "209871eb44186f7737de6aa7fc7f135b2f836fee476f7731c3c0e84585b3d3d3",
+      "png": "items/760c61432ddbbe3e.png",
+      "png_sha256": "61896b012b4c6363f7b6ffae70c0ff9d29a95268f70effd13181bbc71ae30475"
+    },
+    {
+      "id": "item-visual/258b6e034e0494e9",
+      "virtual_path": "/item/宠物/124_2.img",
+      "source_img_sha256": "8d14fab0b122ddb557d365ec16f97d7941048149adf9c7cbd80984f190ebcdc6",
+      "source_pixel_sha256": "07078f33f298c16c7ff95081b5fa6914e3b44722ebf1e88983eecbcbf032313e",
+      "png": "items/258b6e034e0494e9.png",
+      "png_sha256": "5d4f0c76be140fcfebccb3444c5d348a79219d339b5cfd12696b8d26c09b95af"
+    }
+  ]
+}

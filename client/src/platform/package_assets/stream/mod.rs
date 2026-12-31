@@ -19,6 +19,7 @@ pub mod origins;
 pub mod packed;
 pub mod progress;
 pub mod retry;
+pub mod silence;
 pub mod stats;
 pub mod turns;
 pub mod waiters;

@@ -44,6 +44,7 @@ pub(crate) const COMMISSION_KEY: &str = "commission/";
 /// Key prefixes of the other 今日日常 rows ([`offers`]).
 const DELIVER_KEY: &str = "deliver/";
 const PICK_KEY: &str = "pick/";
+const GOAL_KEY: &str = "goal/";
 /// Choice id prefix of those rows. Older clients accept every
 /// [`ID_PREFIX`] row at once on 「全部接取」; they must not hand in materials
 /// or pick rewards that way.
@@ -117,11 +118,13 @@ pub(crate) struct Offer {
 
 /// 今日日常 rows, so a client without the 每日任务 panel can do everything
 /// there: pick an option (`activity:commission/<n>`, in the order of the
-/// status rows), hand in a picked material task (`daily:deliver/<n>`) and
-/// take a 自选奖励 (`daily:pick/<kind code>-<n>`).
+/// status rows), hand in a picked material task (`daily:deliver/<n>`), hand
+/// in the materials of a goal (`daily:goal/<goal id>`) and take a 自选奖励
+/// (`daily:pick/<kind code>-<n>`).
 pub(crate) fn offers(
     player: &PlayerState,
     catalogue: Option<&DailyCatalogue>,
+    display: Option<&Display>,
     today: i32,
 ) -> Vec<Offer> {
     let daily = &player.afk.daily;
@@ -137,9 +140,18 @@ pub(crate) fn offers(
             } else if task.active() && task.kind == DailyKind::Deliver {
                 rows.push(Offer {
                     id: format!("{ACTION_PREFIX}{DELIVER_KEY}{}", index + 1),
-                    label: text::deliver_label(&task.target, task.required),
+                    label: text::deliver_label(&task.target, u32::from(task.required)),
                 });
             }
+        }
+    }
+    let goals = display.map_or(&[][..], |display| &display.activities.tasks);
+    for decl in goals.iter().filter(|decl| open_goal(player, decl, today).is_some()) {
+        if let Some(item) = &decl.item {
+            rows.push(Offer {
+                id: format!("{ACTION_PREFIX}{GOAL_KEY}{}", decl.id),
+                label: text::deliver_label(item, decl.count),
+            });
         }
     }
     let Some(catalogue) = catalogue else {
@@ -182,6 +194,8 @@ pub(crate) fn accept(
     } else if let Some(index) = key.strip_prefix(DELIVER_KEY) {
         let index = number(index).ok_or_else(refused)?;
         super::daily::deliver(player, ctx, index, revision)
+    } else if let Some(goal) = key.strip_prefix(GOAL_KEY) {
+        deliver(player, ctx, goal).unwrap_or_else(|| Err(refused()))
     } else {
         let (kind, choice) = key
             .strip_prefix(PICK_KEY)
@@ -190,6 +204,61 @@ pub(crate) fn accept(
         let kind = DailyKind::from_code(kind.parse().map_err(|_| refused())?);
         let choice = number(choice).ok_or_else(refused)?;
         super::daily::pick_reward(player, ctx, kind, choice, revision)
+    }
+}
+
+/// Where the unfinished goal `decl` of this day or week is.
+fn open_goal(player: &PlayerState, decl: &ActivityDecl, today: i32) -> Option<usize> {
+    let period = period_of(decl.period, today);
+    let open = |task: &ActivityTask| {
+        task.id == decl.id && task.period == period && !task.completed
+    };
+    player.afk.activities.iter().position(open)
+}
+
+/// Hand in all materials of the goal `id`: they go and the reward comes, or
+/// nothing changes. `None`: there is no such open goal.
+fn deliver(
+    player: &mut PlayerState,
+    ctx: &super::daily::Context<'_>,
+    id: &str,
+) -> Option<std::result::Result<String, String>> {
+    let decl = ctx.display?.activities.get(id)?;
+    let item = decl.item.as_deref()?;
+    let index = open_goal(player, decl, ctx.today)?;
+    let mut next = player.clone();
+    let count = u16::try_from(decl.count).ok()?;
+    if let Err(missing) = super::daily::take_materials(&mut next, item, count, ctx.today) {
+        return Some(Err(missing));
+    }
+    crate::pet_mount::ledger_spend(
+        &mut next,
+        format!("{LEDGER_KIND}.spend:{id}"),
+        ctx.today,
+        0,
+        vec![(item.to_owned(), decl.count)],
+    );
+    next.afk.activities[index].progress = decl.count;
+    let done = complete(&mut next, decl, index, ctx.items, ctx.today)
+        .ok_or_else(super::daily::bag_full)
+        .and_then(|message| super::daily::reconcile(&mut next).map(|()| message));
+    if done.is_ok() {
+        super::daily::commit(player, next);
+    }
+    Some(done)
+}
+
+/// Count a kill for the goals. Returns the completion messages.
+pub(crate) fn record_kill(
+    player: &mut PlayerState,
+    ctx: &super::daily::Context<'_>,
+    npc_name: &str,
+    npc_class: u8,
+    map: &str,
+) -> Vec<String> {
+    match ActivityEvent::kill(npc_name, npc_class, map) {
+        Some(event) => record(player, ctx.display, ctx.items, event, ctx.today),
+        None => Vec::new(),
     }
 }
 
@@ -326,7 +395,7 @@ pub(crate) fn record(
         let Some(decl) = display.activities.get(&task.id) else {
             continue;
         };
-        if decl.event != event
+        if !decl.event.counts(event)
             || event == ActivityEvent::WeekActivity
             || task.completed
             || task.period != period_of(decl.period, today)
@@ -540,7 +609,9 @@ pub(crate) fn snapshot_rows(
             task.revision,
         ));
         let map = match decl.event {
-            ActivityEvent::WeekActivity => "",
+            ActivityEvent::WeekActivity
+            | ActivityEvent::CentralEliteKill
+            | ActivityEvent::WorldBossKill => "",
             _ => crate::rewards::ambassador::MAP_NAME,
         };
         records.push(record_row(

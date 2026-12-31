@@ -1,5 +1,5 @@
 //! Source client checks around a sale to an NPC shop (SHOP-07, SHOP-16 /
-//! ITEM-09), the 鉴定 / 修理 cursor (SHOP-24) and the trade-gold clamp
+//! ITEM-09), the 修理 cursor (SHOP-24) and the trade-gold clamp
 //! (SHOP-15), applied where the reducer can see the world.
 
 use crate::event::{ServerAction, TradeIntent, UiEvent};
@@ -81,7 +81,7 @@ pub(crate) fn refusal(model: &UiModel, ev: &UiEvent, world: &WorldSnapshot) -> O
     not_for_sale.then(|| crate::tr!("此物品不可出售！").into())
 }
 
-/// Equip.cpp:256-272: the 鉴定 / 修理 cursor sends its command only for a bag
+/// Equip.cpp:256-272: the 修理 cursor sends its command only for a bag
 /// or equipment item that needs it; otherwise the click does nothing.
 pub(crate) fn shop_service(ev: &UiEvent, world: &WorldSnapshot) -> Option<Vec<ServerAction>> {
     let UiEvent::ApplyShopService {

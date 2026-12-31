@@ -19,6 +19,11 @@ val gameVersionCode =
         (semverParts.getOrElse(1) { 8 } * 100) +
         semverParts.getOrElse(2) { 26 }
 
+// The app icon is not in the repository (tools/app_icon/README.md). It replaces
+// the old emblem in src/main/res, which only a developer build may show.
+val appIconRes = rootProject.file("../../app-icon/out/android/res")
+val hasAppIcon = appIconRes.resolve("mipmap-anydpi-v26/ic_launcher.xml").isFile
+
 android {
     namespace = "com.xlqy.mobile"
     compileSdk = 35
@@ -71,6 +76,10 @@ android {
         }
     }
 
+    if (hasAppIcon) {
+        listOf("debug", "release").forEach { sourceSets[it].res.srcDir(appIconRes) }
+    }
+
     // Keep Godot `.pck` and offline XLPK v1 game asset shards uncompressed inside the APK
     // for zero-copy `pread64` random access directly from `base.apk`. The 单机版 server
     // data (`xlqy-offline-data.tgz`, already gzip) is read the same way.
@@ -93,6 +102,13 @@ android {
 
     kotlinOptions {
         jvmTarget = "17"
+    }
+}
+
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    val ready = hasAppIcon
+    doFirst {
+        if (!ready) throw GradleException("no app icon: run tools/app_icon/make.py (see its README.md)")
     }
 }
 

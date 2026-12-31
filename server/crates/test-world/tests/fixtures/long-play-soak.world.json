@@ -35,13 +35,11 @@
             {
               "slot": 0,
               "item": "虎影刀",
-              "item_class": 1,
-              "identified": true
+              "item_class": 1
             },
             {
               "slot": 1,
-              "item": "金鳞刀",
-              "identified": false
+              "item": "金鳞刀"
             },
             {
               "slot": 2,

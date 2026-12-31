@@ -2,6 +2,7 @@ use super::super::super::PackageRead;
 use super::{render, MountFrameError};
 
 const PREFIX: &str = "xlqy://generated/mount/";
+const ENLARGED: &str = "hd/";
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MountFrameKey {
@@ -18,9 +19,18 @@ pub struct MountFrameKey {
     pub(super) weapon: u32,
     // Source m_WeaponClass; 0 unless the rider action declares its glow.
     pub(super) weapon_class: u32,
+    // From the enlarged sheets, `layers::MOUNT` times as large.
+    pub(super) enlarged: bool,
 }
 
 impl MountFrameKey {
+    /// The same frame of the enlarged sheets, if every one of them is there.
+    pub fn enlarged(self) -> Self {
+        let key = Self { enlarged: true, ..self };
+        let enlarged = key.required_sheets().is_ok();
+        Self { enlarged, ..key }
+    }
+
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         profession: &str,
@@ -64,6 +74,7 @@ impl MountFrameKey {
             cloth: (cloth & 0xff).max(1),
             weapon: weapon & 0xff,
             weapon_class: 0,
+            enlarged: false,
         })
     }
 
@@ -122,6 +133,10 @@ impl MountFrameKey {
         let path = path
             .strip_suffix(".png")
             .ok_or(MountFrameError::InvalidKey)?;
+        let (enlarged, path) = match path.strip_prefix(ENLARGED) {
+            Some(path) => (true, path),
+            None => (false, path),
+        };
         let mut parts = path.split('/').collect::<Vec<_>>();
         let class = match parts.len() {
             9 => parts
@@ -159,6 +174,7 @@ impl MountFrameKey {
             decimal(weapon)?,
         )?
         .with_weapon_class(decimal(class)?);
+        let key = Self { enlarged, ..key };
         (key.uri() == uri)
             .then_some(key)
             .ok_or(MountFrameError::InvalidKey)
@@ -170,7 +186,8 @@ impl MountFrameKey {
             class => format!("/{class}"),
         };
         format!(
-            "{PREFIX}{}/{}/{}/{}/{}/{}/{}/{}{class}.png",
+            "{PREFIX}{}{}/{}/{}/{}/{}/{}/{}/{}{class}.png",
+            if self.enlarged { ENLARGED } else { "" },
             self.profession_slug,
             self.mount_id,
             self.gender_slug,
@@ -195,15 +212,16 @@ impl MountFrameKey {
     }
 
     /// Package sheets this frame reads, in paint order.
-    #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
+    #[allow(dead_code)]
     pub fn required_sheets(&self) -> Result<Vec<&'static str>, MountFrameError> {
-        Ok(
-            render::plan(self, super::MOUNT_VISUALS, super::RIDER_VISUALS)?
-                .layers
-                .into_iter()
-                .map(|layer| layer.sheet())
-                .collect(),
-        )
+        render::plan(self, super::MOUNT_VISUALS, super::RIDER_VISUALS)?
+            .layers
+            .into_iter()
+            .map(|layer| match self.enlarged {
+                true => layer.enlarged_sheet(self.direction).map(|(sheet, _)| sheet),
+                false => Ok(layer.sheet()),
+            })
+            .collect()
     }
 }
 

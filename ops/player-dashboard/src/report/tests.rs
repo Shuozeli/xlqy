@@ -31,8 +31,6 @@ fn character(account: &str, name: &str, level: i64, deleted: bool) -> Character 
         exp: Some(920_000),
         vending: false,
         guild: String::new(),
-        log_version: Some(1),
-        log_seq: 5,
     }
 }
 
@@ -113,6 +111,7 @@ pub fn sample() -> Sample {
         last_attempt_ms: ts_ms("2026-12-07T23:59:55"),
         follow_error: String::new(),
         poll_error: String::new(),
+        log_error: String::new(),
     };
     let presence_at = |ts: &str, x: i64, commands: &str| Presence {
         ts_ms: ts_ms(ts).unwrap(),
@@ -152,7 +151,46 @@ fn encode_sample() -> Vec<u8> {
         recent_points: &s.points,
         feed: &feed,
         presence: &s.presence,
+        feedback: FeedbackStatus::of(&sample_inbox(), &sample_triage()),
     })
+}
+
+/// Three reports, one of them decided; the odd one is all plain text.
+fn sample_inbox() -> Inbox {
+    let report = |id: i64, ts: &str, character: &str, text: &str| crate::feedback::Report {
+        source: crate::feedback::GAME,
+        id,
+        at_ms: ts_ms(ts).unwrap(),
+        account: "acct-a".into(),
+        character: character.into(),
+        level: 60,
+        map: "天台山".into(),
+        x: 4521,
+        y: 880,
+        text: text.into(),
+        details: "3.0.2 | Windows 11 | 示例显卡 | 60 fps | 1280x720".into(),
+    };
+    Inbox {
+        reports: vec![
+            report(3, "2026-12-07T23:30:00", "甲侠客", "骑乘时点背包\n画面会黑一下"),
+            report(2, "2026-12-07T22:00:00", "<b>乙</b>", "<img src=x onerror=alert(2)> \"引号\" \u{1f}"),
+            report(1, "2026-12-07T21:00:00", "甲侠客", "进天台山卡住"),
+        ],
+        total: 3,
+        read_ok_ms: ts_ms("2026-12-07T23:59:55"),
+        version: 7,
+        ..Inbox::default()
+    }
+}
+
+fn sample_triage() -> HashMap<i64, Triage> {
+    let triage = Triage {
+        report_ms: ts_ms("2026-12-07T21:00:00").unwrap(),
+        state: State::Fixed,
+        note: "3.0.3 修了".into(),
+        changed_ms: ts_ms("2026-12-07T23:00:00").unwrap(),
+    };
+    HashMap::from([(1, triage)])
 }
 
 fn encode_sample_detail() -> Vec<u8> {
@@ -170,7 +208,7 @@ fn encode_sample_detail() -> Vec<u8> {
         character: &s.characters[0],
         online,
         entries: &newest_first,
-        next_before_seq: 3,
+        next_before_ms: 3,
         sessions: &mine,
         play_7d_ms: 3 * act::HOUR_MS,
         window_days: 7,
@@ -271,13 +309,13 @@ fn refusals_line_up_with_their_days() {
 }
 
 #[test]
-fn status_joins_the_follow_and_poll_errors() {
+fn status_joins_the_errors() {
     // Arrange
-    let status = Status { follow_error: "ssh exited".into(), poll_error: "timeout".into(), ..Status::default() };
+    let status = Status { follow_error: "ssh exited".into(), poll_error: "timeout".into(), log_error: "no file".into(), ..Status::default() };
     // Act
     let text = status.last_error();
     // Assert
-    assert_eq!(text, "live log: ssh exited; save poll: timeout");
+    assert_eq!(text, "live log: ssh exited; save poll: timeout; 日志: no file");
 }
 
 #[test]
@@ -288,7 +326,7 @@ fn detail_carries_a_page_of_entries_and_the_tallies() {
     assert!(flatbuffers::buffer_has_identifier(&bytes, DETAIL_IDENTIFIER, false));
     let detail = flatbuffers::root::<fb::PlayerDetail>(&bytes).unwrap();
     assert_eq!(detail.character().unwrap().name(), Some("甲侠客"));
-    assert_eq!((detail.entries().unwrap().len(), detail.next_before_seq()), (4, 3));
+    assert_eq!((detail.entries().unwrap().len(), detail.next_before_ms()), (4, 3));
     let kills = detail.kills().unwrap().get(0);
     assert_eq!((kills.name(), kills.count(), kills.total()), (Some("小妖"), 3, 370));
     assert_eq!(detail.items().unwrap().get(0).name(), Some("金创药"));
@@ -319,7 +357,11 @@ fn sample_fixtures_are_current() {
     // Arrange
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("web/src/fixtures");
     // Act
-    let bodies = [("sample-report.bin", encode_sample()), ("sample-detail.bin", encode_sample_detail())];
+    let bodies = [
+        ("sample-report.bin", encode_sample()),
+        ("sample-detail.bin", encode_sample_detail()),
+        ("sample-feedback.bin", encode_feedback(&sample_inbox(), &sample_triage())),
+    ];
     // Assert
     for (name, bytes) in bodies {
         let path = dir.join(name);
@@ -344,3 +386,29 @@ fn online_players_carry_their_live_presence_and_last_minute_commands() {
     assert_eq!(live.at_ms(), ts_ms("2026-12-07T23:59:50").unwrap());
 }
 
+#[test]
+fn report_counts_the_new_feedback_but_carries_none_of_it() {
+    // Act
+    let bytes = encode_sample();
+    // Assert
+    let report = fb::root_as_report(&bytes).unwrap();
+    let feedback = report.feedback().unwrap();
+    assert_eq!((feedback.version(), feedback.new_count(), feedback.no_file()), (7, 2, false));
+    assert_eq!(feedback.last_error(), Some(""));
+    assert!(!String::from_utf8_lossy(&bytes).contains("进天台山卡住"));
+}
+
+#[test]
+fn feedback_list_joins_the_reports_with_the_triage() {
+    // Act
+    let bytes = encode_feedback(&sample_inbox(), &sample_triage());
+    // Assert
+    assert!(flatbuffers::buffer_has_identifier(&bytes, FEEDBACK_LIST_IDENTIFIER, false));
+    let list = flatbuffers::root::<fb::FeedbackList>(&bytes).unwrap();
+    let items = list.items().unwrap();
+    assert_eq!((list.version(), list.total(), items.len()), (7, 3, 3));
+    let (first, last) = (items.get(0), items.get(2));
+    assert_eq!((first.source(), first.id(), first.state(), first.changed_ms()), (Some("game"), 3, fb::FeedbackState::New, -1));
+    assert_eq!((first.text(), first.level(), first.x()), (Some("骑乘时点背包\n画面会黑一下"), 60, 4521));
+    assert_eq!((last.state(), last.note()), (fb::FeedbackState::Fixed, Some("3.0.3 修了")));
+}

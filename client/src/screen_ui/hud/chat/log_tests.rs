@@ -1,17 +1,392 @@
+use xlqy_testkit::UiRenderTree;
+
 use super::super::log_chrome::scroll_index_from_thumb_y;
 use super::*;
-use crate::ui::system_log_option_allows;
+use crate::screen_ui::root::SourcePlane;
+use crate::ui::{system_log_option_allows, UiEvent};
+
+struct Screen {
+    context: egui::Context,
+    world: ui::WorldSnapshot,
+    model: ui::UiModel,
+}
+
+fn line(channel: u8, from: &str, text: &str) -> ui::ChatLine {
+    ui::ChatLine { channel, from: from.into(), text: text.into(), ..Default::default() }
+}
+
+impl Screen {
+    fn with(lines: Vec<ui::ChatLine>) -> Self {
+        // Without the game's fonts Chinese text has no width.
+        let context = egui::Context::default();
+        context.set_fonts(crate::screen_ui::fonts::definitions());
+        let mut world = ui::WorldSnapshot::default();
+        world.char.name = "我".into();
+        let log = std::sync::Arc::make_mut(&mut world.chat_log);
+        for line in lines {
+            ui::push_capped_line(log, line);
+        }
+        Self { context, world, model: ui::UiModel::default() }
+    }
+
+    fn frame(&self, events: Vec<egui::Event>) -> (Vec<UiEvent>, UiRenderTree) {
+        let (out, trace, _) = self.frame_with_areas(events);
+        (out, trace)
+    }
+
+    /// Whether the window keeps a click at `at` from the map.
+    fn takes(&self, at: egui::Pos2) -> bool {
+        self.frame(Vec::new());
+        self.frame_with_areas(Vec::new()).2.iter().any(|area| area.contains(at))
+    }
+
+    fn frame_with_areas(&self, events: Vec<egui::Event>) -> (Vec<UiEvent>, UiRenderTree, Vec<egui::Rect>) {
+        let viewport = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+        let plane = SourcePlane::from_viewport(viewport);
+        let (mut rects, mut out, mut trace) = Default::default();
+        let input = egui::RawInput { screen_rect: Some(viewport), events, ..Default::default() };
+        let _ = self.context.run_ui(input, |ui| {
+            let mut frame = HudFrame::new(plane, &mut rects, &mut out, &mut trace);
+            super::draw(ui, &mut frame, &self.world, &self.model);
+            super::super::name_list::draw_mentions(ui, &mut frame, &self.world, &self.model);
+        });
+        (out, trace, rects)
+    }
+
+    fn click(&self, at: egui::Pos2) -> Vec<UiEvent> {
+        self.press(at, egui::PointerButton::Primary)
+    }
+
+    fn press(&self, at: egui::Pos2, button: egui::PointerButton) -> Vec<UiEvent> {
+        self.frame(Vec::new());
+        self.frame(vec![egui::Event::PointerMoved(at)]);
+        let button = |pressed| egui::Event::PointerButton {
+            pos: at,
+            button,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        };
+        self.frame(vec![button(true)]);
+        self.frame(vec![button(false)]).0
+    }
+
+    /// Middle of the recorded node.
+    fn centre(&self, id: &str) -> egui::Pos2 {
+        self.frame(Vec::new());
+        let (_, trace) = self.frame(Vec::new());
+        let rect = trace.nodes.iter().find(|node| node.id == id).and_then(|node| node.rect).expect(id);
+        egui::pos2(
+            (rect.x as f32 + rect.width as f32 * 0.5) / 100.0,
+            (rect.y as f32 + rect.height as f32 * 0.5) / 100.0,
+        )
+    }
+}
+
+fn said(index: usize) -> ui::ChatLine {
+    line(ui::chat_channel::WORLD, "甲", &format!("第{index}句"))
+}
+
+/// The top of a recorded line in source pixels.
+fn top(trace: &UiRenderTree, id: &str) -> f32 {
+    trace.nodes.iter().find(|node| node.id == id).and_then(|node| node.rect).expect(id).y as f32 / 100.0
+}
+
+fn has(trace: &UiRenderTree, id: &str) -> bool {
+    trace.nodes.iter().any(|node| node.id == id)
+}
 
 #[test]
-fn source_text_width_matches_six_pixel_ansi_bytes() {
+fn a_click_on_a_name_opens_the_name_menu() {
     // Arrange
-    let text = "【公】甲：abc";
+    let screen = Screen::with(vec![line(ui::chat_channel::WORLD, "云游子", "缺一个道家")]);
+    let name = screen.centre("hud.chat.log.0.sender");
 
     // Act
-    let width = source_text_width(text);
+    let events = screen.click(name);
 
-    // Assert: five full-width glyphs at 12px plus three ASCII at 6px.
-    assert_eq!(width, 78.0);
+    // Assert
+    assert!(matches!(events.as_slice(), [UiEvent::ChatPlayerMenuOpened { name, .. }] if name == "云游子"));
+}
+
+#[test]
+fn the_right_button_on_a_name_speaks_to_him() {
+    // Arrange
+    let screen = Screen::with(vec![line(ui::chat_channel::WORLD, "云游子", "缺一个道家")]);
+    let name = screen.centre("hud.chat.log.0.sender");
+
+    // Act
+    let events = screen.press(name, egui::PointerButton::Secondary);
+
+    // Assert
+    assert!(matches!(events.as_slice(), [UiEvent::ChatMention(name)] if name == "云游子"));
+}
+
+#[test]
+fn a_click_on_a_place_walks_there() {
+    // Arrange
+    let screen = Screen::with(vec![line(ui::chat_channel::WORLD, "云游子", "首领在 [杭州城 (12800, 6400)]")]);
+    let place = screen.centre("hud.chat.log.0.place");
+
+    // Act
+    let events = screen.click(place);
+
+    // Assert
+    assert!(matches!(events.as_slice(), [UiEvent::ChatPlace(place)] if place.map_name == "杭州城" && place.x == 12_800));
+}
+
+#[test]
+fn a_click_on_an_offered_name_puts_it_into_the_line() {
+    // Arrange
+    let mut screen = Screen::with(vec![line(ui::chat_channel::WORLD, "云游子", "早")]);
+    screen.model.chat_draft = "你好@".into();
+    let offered = screen.centre("hud.chat.mention.0");
+
+    // Act
+    let events = screen.click(offered);
+
+    // Assert
+    assert!(matches!(events.as_slice(), [UiEvent::ChatMention(name)] if name == "云游子"));
+}
+
+#[test]
+fn only_names_and_places_take_a_click_from_the_map() {
+    // Arrange
+    let screen = Screen::with(vec![line(ui::chat_channel::WORLD, "云游子", "缺一个道家")]);
+    let name = screen.centre("hud.chat.log.0.sender");
+
+    // Act
+    let taken = [name, egui::pos2(150.0, name.y), egui::pos2(150.0, name.y - 40.0)].map(|at| screen.takes(at));
+
+    // Assert
+    assert_eq!(taken, [true, false, false]);
+}
+
+#[test]
+fn the_newest_of_seven_rows_stands_at_the_bottom() {
+    // Arrange
+    let screen = Screen::with((0..9).map(said).collect());
+
+    // Act
+    let (_, trace) = screen.frame(Vec::new());
+
+    // Assert
+    assert_eq!((top(&trace, "hud.chat.log.8"), top(&trace, "hud.chat.log.2")), (436.0, 352.0));
+    assert!(!has(&trace, "hud.chat.log.1"));
+}
+
+#[test]
+fn the_newest_of_six_system_rows_stands_on_the_bottom_bar() {
+    // Arrange
+    let screen = Screen::with((0..9).map(|index| system(&format!("你得到了{index}经验"))).collect());
+
+    // Act
+    let (_, trace) = screen.frame(Vec::new());
+
+    // Assert
+    assert_eq!((top(&trace, "hud.system-log.8"), top(&trace, "hud.system-log.3")), (521.0, 451.0));
+    assert!(!has(&trace, "hud.system-log.2"));
+}
+
+#[test]
+fn both_boxes_full_stand_above_each_other_and_only_their_bars_take_clicks() {
+    // Arrange
+    let mut lines: Vec<ui::ChatLine> = (0..20).map(said).collect();
+    lines.extend((0..20).map(|index| system(&format!("你得到了{index}经验"))));
+    lines.push(line(ui::chat_channel::GM, "", "停机维护"));
+    let mut screen = Screen::with(lines);
+    screen.model.system_options[ui::SystemOption::ChatBackground.index()] = true;
+
+    // Act
+    let (_, trace, taken) = screen.frame_with_areas(Vec::new());
+
+    // Assert: every chat row ends above the system rows, and those on the bar.
+    let ends = |prefix: &str| {
+        let rows = trace
+            .nodes
+            .iter()
+            .filter(|node| node.id.starts_with(prefix) && !node.id.ends_with(".edge"));
+        let rects: Vec<_> = rows.filter_map(|node| node.rect).collect();
+        let top = rects.iter().map(|rect| rect.y).min().expect("rows");
+        let bottom = rects.iter().map(|rect| rect.y + rect.height as i32).max().expect("rows");
+        (top as f32 / 100.0, bottom as f32 / 100.0)
+    };
+    assert_eq!(ends("hud.chat.log."), (351.0, 450.0));
+    assert_eq!(ends("hud.system-log."), (449.0, 535.0));
+    assert_eq!(top(&trace, "hud.gm-log"), 336.0);
+    // A click beside the names goes to the map, in all thirteen rows.
+    for y in [355.0, 445.0, 458.0, 528.0] {
+        assert!(!taken.iter().any(|area| area.contains(egui::pos2(300.0, y))), "{y}");
+    }
+}
+
+#[test]
+fn without_the_system_log_the_chat_stands_where_the_original_one_does() {
+    // Arrange
+    let mut screen = Screen::with(vec![said(0), system("你得到了120仙币")]);
+    screen.model.system_options[ui::SystemOption::SystemLog.index()] = false;
+
+    // Act
+    let (_, trace) = screen.frame(Vec::new());
+
+    // Assert
+    assert_eq!((top(&trace, "hud.chat.log.0"), top(&trace, "hud.chat-log.scroll.up")), (478.0, 390.0));
+    assert!(!has(&trace, "hud.system-log.0"));
+}
+
+#[test]
+fn a_higher_system_box_lifts_the_chat_as_much() {
+    // Arrange
+    let mut screen = Screen::with(vec![said(0), system("你得到了120仙币")]);
+    screen.model.chat_window.system_box.set_rows(9);
+
+    // Act
+    let (_, trace) = screen.frame(Vec::new());
+
+    // Assert: three rows of fourteen pixels more than with six.
+    let ids = ["hud.chat.log.0", "hud.system-log.0", "hud.system-log.scroll.up"];
+    assert_eq!(ids.map(|id| top(&trace, id)), [436.0 - 42.0, 521.0, 449.0 - 42.0]);
+}
+
+#[test]
+fn dragging_the_upper_edge_changes_the_number_of_rows() {
+    // Arrange
+    let screen = Screen::with(vec![system("你得到了120仙币")]);
+    let edge = screen.centre("hud.system-log.edge");
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    screen.frame(vec![egui::Event::PointerMoved(edge)]);
+    screen.frame(vec![button(edge, true)]);
+
+    // Act
+    let events = screen.frame(vec![egui::Event::PointerMoved(edge - egui::vec2(0.0, 28.0))]).0;
+
+    // Assert
+    assert!(matches!(events.as_slice(), [UiEvent::SystemBoxRows(8)]));
+}
+
+fn gain(text: &str) -> ui::ChatLine {
+    ui::ChatLine {
+        system_kind: xlqy_core::SystemLineKind::Gain,
+        ..system(text)
+    }
+}
+
+#[test]
+fn a_kind_left_out_is_not_in_the_box() {
+    // Arrange
+    let mut screen = Screen::with(vec![system("传送阵已打开"), gain("你得到了120仙币")]);
+    let before = screen.frame(Vec::new()).1;
+    xlqy_core::reduce(&mut screen.model, UiEvent::SystemBoxShort);
+
+    // Act
+    let after = screen.frame(Vec::new()).1;
+
+    // Assert
+    assert!(has(&before, "hud.system-log.1"));
+    assert!(has(&after, "hud.system-log.0") && !has(&after, "hud.system-log.1"));
+}
+
+#[test]
+fn the_menu_of_the_system_box_offers_every_choice() {
+    // Arrange
+    let mut screen = Screen::with(vec![system("传送阵已打开")]);
+    let opened = screen.click(screen.centre("hud.system-log.filter"));
+    screen.model.chat_window.system_box.menu_open = true;
+
+    // Act
+    let short = screen.click(screen.centre("hud.system-log.menu.short"));
+    let refusals = screen.click(screen.centre("hud.system-log.menu.kind.2"));
+    let clear = screen.click(screen.centre("hud.system-log.menu.clear"));
+
+    // Assert
+    assert!(matches!(opened.as_slice(), [UiEvent::SystemBoxMenu]));
+    assert!(matches!(short.as_slice(), [UiEvent::SystemBoxShort]));
+    assert!(matches!(
+        refusals.as_slice(),
+        [UiEvent::SystemBoxKind(xlqy_core::SystemLineKind::Refusal)]
+    ));
+    assert!(matches!(clear.as_slice(), [UiEvent::SystemBoxClear]));
+}
+
+#[test]
+fn a_press_beside_the_menu_closes_it() {
+    // Arrange
+    let mut screen = Screen::with(vec![system("传送阵已打开")]);
+    screen.model.chat_window.system_box.menu_open = true;
+    screen.frame(Vec::new());
+    let beside = egui::pos2(700.0, 200.0);
+    screen.frame(vec![egui::Event::PointerMoved(beside)]);
+    let press = egui::Event::PointerButton {
+        pos: beside,
+        button: egui::PointerButton::Primary,
+        pressed: true,
+        modifiers: egui::Modifiers::NONE,
+    };
+
+    // Act
+    let events = screen.frame(vec![press]).0;
+
+    // Assert
+    assert!(matches!(events.as_slice(), [UiEvent::SystemBoxMenu]));
+}
+
+#[test]
+fn a_long_line_goes_on_in_the_next_row() {
+    // Arrange
+    let screen = Screen::with(vec![line(ui::chat_channel::WORLD, "甲", &"仙".repeat(50))]);
+
+    // Act
+    screen.frame(Vec::new());
+    let (_, trace) = screen.frame(Vec::new());
+
+    // Assert
+    assert_eq!(top(&trace, "hud.chat.log.0"), 422.0);
+}
+
+#[test]
+fn system_lines_stand_below_the_chat() {
+    // Arrange
+    let screen = Screen::with(vec![said(0), system("你得到了120仙币")]);
+
+    // Act
+    let (_, trace) = screen.frame(Vec::new());
+
+    // Assert
+    assert_eq!((top(&trace, "hud.chat.log.0"), top(&trace, "hud.system-log.0")), (436.0, 521.0));
+}
+
+#[test]
+fn both_scroll_bars_are_as_high_as_their_rows() {
+    // Arrange
+    let screen = Screen::with(vec![said(0), system("你得到了120仙币")]);
+
+    // Act
+    let (_, trace) = screen.frame(Vec::new());
+
+    // Assert
+    let ends = ["hud.chat-log.scroll.up", "hud.chat-log.scroll.down", "hud.system-log.scroll.up", "hud.system-log.scroll.down"];
+    assert_eq!(ends.map(|id| top(&trace, id)), [348.0, 437.0, 449.0, 522.0]);
+}
+
+#[test]
+fn lines_stand_still_when_the_player_reads_further_up() {
+    // Arrange
+    let mut screen = Screen::with((0..20).map(said).collect());
+    screen.frame(Vec::new());
+    screen.model.chat_scroll = 5;
+    screen.frame(Vec::new());
+
+    // Act
+    ui::push_capped_line(std::sync::Arc::make_mut(&mut screen.world.chat_log), said(20));
+    let (events, trace) = screen.frame(Vec::new());
+
+    // Assert
+    assert!(matches!(events.as_slice(), [UiEvent::ChatScroll(6)]));
+    assert_eq!(top(&trace, "hud.chat.log.14"), 436.0);
 }
 
 fn system(text: &str) -> ui::ChatLine {
@@ -109,12 +484,4 @@ fn scroll_thumb_drag_maps_pointer_y_to_line_index() {
     assert_eq!(scroll_index_from_thumb_y(479.0, 390.0, 479.0, 20), 0);
     assert_eq!(scroll_index_from_thumb_y(390.0, 390.0, 479.0, 20), 20);
     assert_eq!(scroll_index_from_thumb_y(434.5, 390.0, 479.0, 20), 12);
-}
-
-#[test]
-fn chat_line_wraps_by_source_pixel_width() {
-    let wrapped = wrap_chat_line("abcdefghij", 30.0);
-    assert_eq!(wrapped, vec!["abcde", "fghij"]);
-    let cjk = wrap_chat_line("一二三四", 24.0);
-    assert_eq!(cjk, vec!["一二", "三四"]);
 }

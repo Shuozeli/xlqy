@@ -141,7 +141,7 @@ impl MountCatalogue {
 
     pub fn equipped_definition(&self, player: &PlayerState) -> Option<&MountDefinition> {
         let item = player.inventory.equip.get(8)?.as_ref()?;
-        if item.kind != 7 || item.quantity != 1 || !item.identified {
+        if item.kind != 7 || item.quantity != 1 {
             return None;
         }
         self.definition(&item.name)
@@ -154,7 +154,7 @@ impl MountCatalogue {
         let Some(mount) = definition else {
             player.mount_id = 0;
             player.mount_active = false;
-            player.speed = SOURCE_BASE_SPEED;
+            crate::effects::set_own_speed(player, SOURCE_BASE_SPEED);
             return false;
         };
 
@@ -162,17 +162,41 @@ impl MountCatalogue {
         if player.life <= 0 || player.on_sale || player.is_body_transformed() {
             player.mount_active = false;
         }
-        let item_effects_active = player.inventory.equip[8].as_ref().is_some_and(|item| {
-            !(item.wear_max > 0 && item.wear == 0)
-                && !crate::inventory::is_expired(item, crate::inventory::source_local_day())
-        });
-        player.speed = if player.mount_active && item_effects_active {
-            effective_speed(mount.speed_bonus)
-        } else {
-            SOURCE_BASE_SPEED
-        };
+        let today = crate::inventory::source_local_day();
+        let speed = own_speed(player, mount.speed_bonus, today);
+        crate::effects::set_own_speed(player, speed);
         true
     }
+
+    /// Check once a second that the character has the speed its mount or its
+    /// feet give it. A difference is a fault of the code that changed it: it
+    /// is written to the log and lasts a second, not until the player gets
+    /// off the mount and on again.
+    pub fn correct_speed(&self, player: &mut PlayerState) -> bool {
+        let (speed, riding) = (player.speed, player.mount_active);
+        self.synchronize_player(player);
+        let wrong = player.speed != speed;
+        if wrong {
+            let (player, right) = (&player.name, player.speed);
+            tracing::warn!(player, speed, right, riding, "corrected a wrong speed");
+        }
+        wrong
+    }
+}
+
+/// The time between two changes of the mount; being knocked off is one.
+const TOGGLE_PAUSE: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// Why the last change is too recent for another one. Who was knocked off did
+/// not click too often: the text says what happened and how long to wait.
+pub(crate) fn pause_refuses(player: &PlayerState, now: std::time::Instant) -> Option<String> {
+    let passed = now.duration_since(player.last_mount_toggle?);
+    let left = TOGGLE_PAUSE.checked_sub(passed).filter(|left| !left.is_zero())?;
+    if !player.knocked_off_mount {
+        return Some(xlqy3_shared::tr!("上下坐骑过于频繁").into());
+    }
+    let seconds = left.as_secs() + u64::from(left.subsec_nanos() > 0);
+    Some(xlqy3_shared::tr!("刚被打下坐骑，{} 秒后才能再上", seconds))
 }
 
 /// Selected client `RecvSpcLife` (GameClient GameMain.cpp:1259-1263): when
@@ -193,7 +217,7 @@ pub(crate) fn source_hit_knocks_off_mount(
         && roll == 1
         && player
             .last_mount_toggle
-            .is_none_or(|last| now.duration_since(last) >= std::time::Duration::from_secs(1))
+            .is_none_or(|last| now.duration_since(last) >= TOGGLE_PAUSE)
         && player.pk == 0
         && !player.on_sale
         && !player.is_body_transformed()
@@ -201,6 +225,44 @@ pub(crate) fn source_hit_knocks_off_mount(
         && player.entity_state == xlqy3_shared::models::EntityState::Stand
         && !player.move_running
         && player.effects.timers[crate::effects::TIMER_SPEED_TIME] <= 0
+}
+
+/// Why a 减速 or 加速 in force refuses to get on or off the mount. The source
+/// refuses both ways for both (`GetDownMount`). A slowed rider may get off
+/// here: monsters renew a slow, and a rider can do little but wait (owner
+/// decision 2026-12-28).
+pub(crate) fn speed_effect_refuses(player: &PlayerState, mounted: bool) -> Option<&'static str> {
+    if player.effects.timers[crate::effects::TIMER_SPEED_TIME] <= 0 {
+        return None;
+    }
+    if !crate::effects::slowed(player) {
+        return Some(xlqy3_shared::tr!("加速时不能上下坐骑"));
+    }
+    mounted.then_some(xlqy3_shared::tr!("减速时不能上坐骑"))
+}
+
+/// The speed of the character without timed effects: that of the mount in
+/// slot 8 while it is ridden and works, else the speed on foot.
+///
+/// [`MountCatalogue::synchronize_player`] and
+/// [`crate::equipment::recalculate_player`] share this rule. The second one
+/// once reset every rider to the speed on foot, and only the callers that
+/// remembered to synchronize the mount afterwards gave the speed back.
+pub(crate) fn own_speed(player: &PlayerState, speed_bonus: i8, today: i32) -> u8 {
+    let rides = player.mount_active
+        && player.life > 0
+        && !player.on_sale
+        && !player.is_body_transformed();
+    let works = player.inventory.equip.get(8).is_some_and(|slot| {
+        slot.as_ref().is_some_and(|item| {
+            !(item.wear_max > 0 && item.wear == 0) && !crate::inventory::is_expired(item, today)
+        })
+    });
+    if rides && works {
+        effective_speed(speed_bonus)
+    } else {
+        SOURCE_BASE_SPEED
+    }
 }
 
 pub fn effective_speed(speed_bonus: i8) -> u8 {

@@ -201,6 +201,11 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
       5_000,
       'hero mounted',
     );
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['hud.mount'] === '下坐骑' ? true : null),
+      3_000,
+      'the key says 下坐骑',
+    );
     await peer.waitUntil(
       async () => {
         const pr = await peer.renderReport();
@@ -220,6 +225,11 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
       async () => ((await harness.snap())?.hero?.mount === false ? true : null),
       5_000,
       'hero dismounted',
+    );
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['hud.mount'] === '上坐骑' ? true : null),
+      3_000,
+      'the key says 上坐骑',
     );
     peer.close();
 

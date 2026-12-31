@@ -43,19 +43,29 @@ function pageQuery(env) {
   return env.XLQY_TEST_DROP_SOCKET === "1" ? { "debug-simulation": "1" } : {};
 }
 
+/** The page could not read one of the launcher's picture packs (client
+ * `package_source::pack_unusable`). */
+const PACK_UNUSABLE = /^\[assets\] pack \S.* unusable/;
+
 /** A hang is reported once the page stays unresponsive this long. */
 const HANG_REPORT_MS = 10_000;
 
 /**
  * `reporter` (crash_report.js ShellReporter, optional): renderer crashes and
  * hangs become reports, and the page's 发送错误报告 marker line is applied.
+ * `fault` gets a word when the page crashes or cannot read a picture pack
+ * (inuse.js).
  */
-function installPageHooks(window, { env = process.env, log = console.log, record, reporter = null, timers = { setTimeout, clearTimeout } }) {
+function installPageHooks(window, { env = process.env, log = console.log, record, reporter = null, fault = () => {}, timers = { setTimeout, clearTimeout } }) {
   const contents = window.webContents;
   const printConsole = env.XLQY_LOG_CONSOLE === "1";
   contents.on("console-message", (event) => {
     const line = `[page:${event.level}] ${event.message}`;
-    if (reporter) reporter.observeMarker(event.message);
+    if (reporter) {
+      reporter.observeMarker(event.message);
+      reporter.observeCard(event.message);
+    }
+    if (PACK_UNUSABLE.test(event.message)) fault("picture");
     if (printConsole) log(line);
     else record(line);
   });
@@ -65,6 +75,7 @@ function installPageHooks(window, { env = process.env, log = console.log, record
   });
   contents.on("render-process-gone", (_event, details) => {
     log(`[shell] game page process gone: ${details.reason} (exit ${details.exitCode})`);
+    if (abnormalExit(details)) fault("crashed");
     if (reporter && abnormalExit(details)) {
       void reporter.report("renderer", `game page process gone: ${details.reason}`, {
         level: "fatal",

@@ -1,9 +1,10 @@
-//! 新手入门, 升级与飞升 and 组队与PK.
+//! 新手入门, 升级与飞升 and 组队与PK. The shop's goods and prices are
+//! `utility_shop` of `data/v3/economy`.
 //!
-//! - Starter state: `session::new_character` (1,000,000 gold, 100,000 元宝),
-//!   `starter_pack::contents` / `open` / `skills` (tier-50 仙器 极品 set,
-//!   profession mount, 雪刃虎, 飞升丹 1-4, 3 经验丹, rank-1 skills); more
-//!   经验丹 left 藏珍阁 on 2026-12-14 (`shop_changes.json`).
+//! - Starter state: `starter_pack` of the economy rules in `data/v3` (100,000 钱, a
+//!   level 50 set, the base mount, 仙灵兽, 飞升丹, 3 经验丹, the two
+//!   permanent scrolls) and `starter_pack::skills` (rank-1 skills); more
+//!   经验丹 left 藏珍阁 on 2026-12-14 (the `shop_changes` declaration).
 //! - Levels: shared `formulas::SOURCE_TOP_LEVELS` (60/70/80/90/120/150),
 //!   capped exp to 元神 at 100,000:1, `task_ir::exp_pill` (2e9 per pill),
 //!   `combat` kill exp (20-level gap gives 1 exp), `ascension` (60 + 10 per
@@ -23,15 +24,15 @@ pub(super) fn start_guide() -> GuideEntry {
             GuideSection {
                 heading: crate::tr!("开局"),
                 lines: vec![
-                    crate::tr!("新角色出生于杭州城，自带100万仙币、10万元宝，门派技能与生活技能均已学会，挖矿、采集、剥取直接5级，其余1级。"),
-                    crate::tr!("打开新手大礼包：全身50级仙器极品装备、本门派60级满阶神器坐骑、80级11星神兽雪刃虎、一次飞升丹1颗、经验丹3颗。"),
+                    crate::tr!("新角色出生于杭州城，自带10万钱，门派技能与生活技能均已学会，挖矿、采集、剥取直接5级，其余1级。"),
+                    crate::tr!("打开新手大礼包：本门派50级装备一套、50级宝器坐骑、宠物仙灵兽、一次飞升丹1颗、经验丹3颗，以及永久的土地卷轴、秘境卷轴、回城卷轴和随机传送卷轴。"),
                 ],
             },
             GuideSection {
                 heading: crate::tr!("核心玩法"),
                 lines: vec![
                     crate::tr!("一、升级：经验丹每颗20亿经验，用到当前等级上限后飞升，进入下一阶段。"),
-                    crate::tr!("二、强化装备：强化星级、洗练属性、镶嵌宝石，再锻造神器、升级装备。"),
+                    crate::tr!("二、变强：打怪和打首领得到更好的装备，再强化星级、镶嵌宝石、附魔24小时、同系列升级。"),
                     crate::tr!("三、日常活动：签到、活跃度宝箱、每日任务、通天塔、灵兽谷、御风台，产出全部强化材料。"),
                     crate::tr!("四、组队与PK：组队打怪有经验加成；帮会、好友、摆摊交易；切磋无惩罚，仇杀30级起（飞升后不限）。"),
                 ],
@@ -40,9 +41,9 @@ pub(super) fn start_guide() -> GuideEntry {
                 heading: crate::tr!("常用入口"),
                 lines: vec![
                     crate::tr!("活动大使（杭州城）：今日日常、每日任务、周常、通天塔、灵兽谷与御风台、灵兽使者、活动日历。"),
-                    crate::tr!("小地图旁的活动、每日、日历按钮打开「每日日常」，福利、周常、副本按钮打开活动中心。"),
-                    crate::tr!("欧冶子（杭州城）：点击直接打开「神兵工坊」，一站式强化、升级、锻造神器、洗练与宝石镶嵌，直接点选已穿戴装备操作。"),
-                    crate::tr!("仙侣使者用声望兑换强化宝石；藏珍阁用元宝购买丹药、符纸、坐骑与宠物。"),
+                    crate::tr!("小地图旁有四个按钮：活动（签到、每日任务、周常、副本、日历）、打宝（推荐地图和掉率）、工坊（装备、宠物坐骑、炼丹、修理）、仙坛（用天兽令抽宠物）。"),
+                    crate::tr!("欧冶子（杭州城）：点击直接打开「神兵工坊」，强化、镶嵌、附魔、升级、养宠物坐骑、炼丹和修理都在这里。"),
+                    crate::tr!("仙侣使者用声望兑换强化宝石；藏珍阁用钱购买丹药、符纸和卷轴。"),
                 ],
             },
         ],
@@ -69,7 +70,7 @@ pub(super) fn level_guide() -> GuideEntry {
                     crate::tr!("经验丹：每颗20亿经验，到上限时无法使用且不消耗；新手大礼包送3颗，藏珍阁已不再出售。"),
                     crate::tr!("主线、支线任务奖励大量经验；循环任务每日10次。"),
                     crate::tr!("打怪：比怪物高20级以上只得1点经验且没有元神；打高等级怪物没有惩罚，每次击杀另得1点元神。"),
-                    crate::tr!("凝心丹双倍、大凝心丹三倍经验1小时；每晚20:00-22:00全服经验。离线挂机不给经验。"),
+                    crate::tr!("凝心丹双倍、大凝心丹三倍经验1小时；每晚20:00-22:00全服经验。没有离线挂机。"),
                 ],
             },
             GuideSection {
@@ -85,7 +86,7 @@ pub(super) fn level_guide() -> GuideEntry {
                 heading: crate::tr!("门派、属性与技能"),
                 lines: vec![
                     crate::tr!("建角时选定门派：释家武道、密宗、禅宗；儒家火、电、冰；道家剑术、咒术、符术。"),
-                    crate::tr!("属性点加在力量、敏捷、体质、精神；杭州城上灵仙子可洗点，需四世开源卷轴（藏珍阁200元宝）。"),
+                    crate::tr!("属性点加在力量、敏捷、体质、精神；杭州城上灵仙子可洗点，需四世开源卷轴（藏珍阁50万钱）。"),
                     crate::tr!("技能每升1级耗1战斗点，不收钱，受等级与本系点数限制；启世轮回卷轴可重置技能。"),
                     crate::tr!("打坐每秒回复各项上限的2%，修炼心法回复更快。"),
                 ],
@@ -112,9 +113,9 @@ pub(super) fn team_pk_guide() -> GuideEntry {
                 heading: crate::tr!("社交"),
                 lines: vec![
                     crate::tr!("帮会免费创建，容量为帮会等级×10人；好友上限60人。"),
-                    crate::tr!("摆摊需20级、和平模式、不骑马，每分钟2仙币，持摆摊执照免费。"),
+                    crate::tr!("摆摊需20级、和平模式、不骑坐骑，每分钟2钱，没有交易税。"),
                     crate::tr!("面对面交易需20级、同一地图，绑定与任务物品不能交易，没有手续费。"),
-                    crate::tr!("世界频道20级起，每句100仙币，持公聊令牌免费。"),
+                    crate::tr!("世界频道20级起，每句100钱，持公聊令牌免费。"),
                 ],
             },
             GuideSection {
@@ -124,13 +125,14 @@ pub(super) fn team_pk_guide() -> GuideEntry {
                     crate::tr!("双方都选切磋可在任意地图对战，没有任何惩罚。"),
                     crate::tr!("仇杀需30级（飞升过的角色不受此限），城镇内不能仇杀；不能攻击队友、同帮会成员与伴侣。"),
                     crate::tr!("杀死白名PK值+1，超过20被通缉，达到100关进桃花岛；护身符保护和平模式的白名玩家。"),
-                    crate::tr!("PK值越高被杀损失越大：PK值20以上损失3%经验与50%仙币（各最多50万）并掉落10件物品。"),
+                    crate::tr!("PK值越高被杀损失越大：PK值20以上损失3%经验与50%的钱（各最多50万）并掉落10件物品。"),
                 ],
             },
             GuideSection {
                 heading: crate::tr!("死亡"),
                 lines: vec![
-                    crate::tr!("被怪物击杀只损失全身20%耐久，不掉经验与仙币；原地复活需要仙币。"),
+                    crate::tr!("被怪物击杀只损失全身20%耐久，不掉经验和钱；原地复活要花钱。"),
+                    crate::tr!("免死丹（藏珍阁500万钱）24小时内抵御怪物的致命伤害，在华中地图无效。"),
                 ],
             },
         ],

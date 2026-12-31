@@ -38,12 +38,10 @@ pub use attack_chase::{
     refused_repeat_target, RefusedAction, BASIC_ATTACK_KIND, REJECTED_RESULT, SOURCE_TRACK_X,
     SOURCE_TRACK_Y,
 };
-pub use command::{
-    source_point, world_occupancy, EmptyWorld, MoveCommand, NavGrid, NoGrid, Outbox, RouteWorld,
-};
+pub use command::{source_point, EmptyWorld, MoveCommand, NavGrid, NoGrid, Outbox, RouteWorld};
 pub use control::{interrupt_run, observe_control, refuses_run};
 pub use lifecycle::{
-    finish_source_run, reconcile_run_pose, report_stop_point, reported_position,
+    finish_source_run, get_up, reconcile_run_pose, report_stop_point, reported_position,
     send_move_checkpoint, stand_in_place,
 };
 pub use move_result::apply_move_result;

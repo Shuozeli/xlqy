@@ -59,13 +59,12 @@ fn registry_static_aliases_and_actor_sheet_read_real_files() {
 }
 
 #[test]
-fn missing_duplicate_and_traversing_registry_entries_fail_at_startup() {
+fn duplicate_and_traversing_registry_entries_fail_at_startup() {
     // Arrange
     let root = TestRoot::new();
     root.file("items/icon.png", b"item");
 
     // Act
-    let missing = PackageAssets::from_entries(&root.0, &[("missing", "items/absent.png")]);
     let duplicate = PackageAssets::from_entries(
         &root.0,
         &[("same", "items/icon.png"), ("same", "items/icon.png")],
@@ -73,9 +72,22 @@ fn missing_duplicate_and_traversing_registry_entries_fail_at_startup() {
     let traversal = PackageAssets::from_entries(&root.0, &[("escape", "../outside.png")]);
 
     // Assert
-    assert!(matches!(missing, Err(AssetError::MissingFile)));
     assert!(matches!(duplicate, Err(AssetError::DuplicateId)));
     assert!(matches!(traversal, Err(AssetError::InvalidReference)));
+}
+
+#[test]
+fn a_missing_file_fails_when_it_is_read() {
+    // Arrange
+    let root = TestRoot::new();
+    let package =
+        PackageAssets::from_entries(&root.0, &[("missing", "items/absent.png")]).unwrap();
+
+    // Act
+    let missing = package.read(AssetReference::RegistryId("missing"));
+
+    // Assert
+    assert!(matches!(missing, Err(AssetError::MissingFile)));
 }
 
 #[test]
@@ -105,7 +117,7 @@ fn static_paths_reject_network_absolute_encoded_and_parent_references() {
 
 #[cfg(unix)]
 #[test]
-fn symlink_escape_is_rejected_at_startup_and_after_file_replacement() {
+fn symlink_escape_is_rejected_before_and_after_file_replacement() {
     use std::os::unix::fs::symlink;
 
     // Arrange
@@ -114,8 +126,9 @@ fn symlink_escape_is_rejected_at_startup_and_after_file_replacement() {
     outside.file("secret.png", b"secret");
     root.file("items/icon.png", b"item");
     symlink(&outside.0, root.0.join("external")).unwrap();
-    let startup = PackageAssets::from_entries(&root.0, &[("bad", "external/secret.png")]);
-    let package = PackageAssets::from_entries(&root.0, &[("good", "items/icon.png")]).unwrap();
+    let entries = [("bad", "external/secret.png"), ("good", "items/icon.png")];
+    let package = PackageAssets::from_entries(&root.0, &entries).unwrap();
+    let registered = package.read(AssetReference::RegistryId("bad"));
     std::fs::remove_file(root.0.join("items/icon.png")).unwrap();
     symlink(outside.0.join("secret.png"), root.0.join("items/icon.png")).unwrap();
 
@@ -124,7 +137,7 @@ fn symlink_escape_is_rejected_at_startup_and_after_file_replacement() {
     let direct = package.read(AssetReference::Static("external/secret.png"));
 
     // Assert
-    assert!(matches!(startup, Err(AssetError::Symlink)));
+    assert!(matches!(registered, Err(AssetError::Symlink)));
     assert!(matches!(changed, Err(AssetError::Symlink)));
     assert!(matches!(direct, Err(AssetError::Symlink)));
 }

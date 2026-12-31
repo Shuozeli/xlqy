@@ -29,6 +29,18 @@ pub fn runtime_uri(reference: &str) -> String {
 pub fn paint(ui: &egui::Ui, uri: String, rect: egui::Rect) -> &'static str {
     let state = texture_state(ui.ctx(), &uri);
     crate::screen_ui::loading_placeholder::paint_if_unavailable(ui, rect, state);
+    paint_loaded(ui, uri, rect, state)
+}
+
+/// Paint a picture that lies over another one, such as the cooling sweep over a
+/// skill's icon. Until it is there nothing is drawn: a placeholder would hide
+/// what is below it.
+pub fn paint_over(ui: &egui::Ui, uri: String, rect: egui::Rect) -> &'static str {
+    let state = texture_state(ui.ctx(), &uri);
+    paint_loaded(ui, uri, rect, state)
+}
+
+fn paint_loaded(ui: &egui::Ui, uri: String, rect: egui::Rect, state: &'static str) -> &'static str {
     if state == "Loaded" {
         egui::Image::from_uri(uri)
             .texture_options(crate::screen_ui::root::sampling::ui_texture_options())

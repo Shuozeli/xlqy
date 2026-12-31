@@ -5,7 +5,7 @@
 //! changes back to NPC_STAND when the frame wraps. Peers replay a broadcast
 //! Accepted basic attack the same way (`KmMpc` NPC_ATTACK command).
 
-use std::collections::{HashMap, HashSet};
+use bevy::platform::collections::{HashMap, HashSet};
 
 use crate::game_render::actors::pose_clock;
 use crate::ui;

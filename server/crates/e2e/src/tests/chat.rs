@@ -20,6 +20,7 @@ async fn chat_broadcast_to_map() {
         channel: 1,
         text: "大家好".into(),
         to: String::new(),
+        show: String::new(),
     })
     .await;
     tokio::time::sleep(Duration::from_millis(300)).await;
@@ -61,6 +62,7 @@ async fn chat_echo_to_sender() {
         channel: 1,
         text: "独自说".into(),
         to: String::new(),
+        show: String::new(),
     })
     .await;
     let chat_back = c

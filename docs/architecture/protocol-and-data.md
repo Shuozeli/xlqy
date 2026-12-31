@@ -2,10 +2,10 @@
 
 ## Pure-Rust FlatBuffers Toolchain (`Shuozeli/flatbuffers-rs` + `build_support/`)
 
-All structured wire traffic — gameplay WebSockets, binary catalogues, and launcher distribution manifests — uses **FlatBuffers**. Rather than requiring contributors to install a matching system `flatc` C++ binary or vendoring the compiler source, crates pull [`flatc-rs-build`](https://github.com/Shuozeli/flatbuffers-rs) directly as a pinned Cargo `[build-dependencies]` git dependency.
+All structured wire traffic — gameplay WebSockets, binary catalogues, and launcher distribution manifests — uses **FlatBuffers**. Rather than requiring contributors to install a matching system `flatc` C++ binary or vendoring the compiler source, crates pull [`flatc-rs-compiler`](https://github.com/Shuozeli/flatbuffers-rs) directly as a pinned Cargo `[build-dependencies]` git dependency.
 
-- `build_support/flatc.rs` wraps `flatc_rs_build::Builder` and is invoked by Cargo `build.rs` scripts across `server/crates/shared`, `client/crates/wire`, and `dist/crates/xlqy-dist-core`.
-- `flatc-rs-build` compiles `schema/*.fbs` in-process during `build.rs`, emits precise `cargo::rerun-if-changed` directives for transitive includes, and writes generated Rust bindings into `OUT_DIR` without rewriting unchanged files.
+- `build_support/flatc.rs` wraps `flatc_rs_compiler::build::Builder` and is invoked by Cargo `build.rs` scripts across `server/crates/shared`, `client/crates/wire`, and `dist/crates/xlqy-dist-core`.
+- `flatc-rs-compiler` compiles `schema/*.fbs` in-process during `build.rs`, emits precise `cargo::rerun-if-changed` directives for transitive includes, and writes generated Rust bindings into `OUT_DIR` without rewriting unchanged files.
 
 ## Schema Layout (`schema/`)
 

@@ -127,12 +127,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, config: &AssistantCo
         |x, y, w, h| egui::Rect::from_min_size(origin + egui::vec2(x, y) * s, egui::vec2(w, h) * s);
     // Assistant.dfm GroupBox3 and GroupBox4, coordinates relative to protection page.
     for (x, w, label) in [(8.0, 265.0, xlqy_core::tr!("自动打坐")), (280.0, 137.0, xlqy_core::tr!("自动逃跑"))] {
-        ui.painter().rect_stroke(
-            rect(x, 144.0, w, 121.0),
-            0.0,
-            egui::Stroke::new(s, egui::Color32::GRAY),
-            egui::StrokeKind::Inside,
-        );
+        super::super::source_controls::glass_group_box(ui, rect(x, 144.0, w, 121.0), s);
         ui.put(rect(x + 12.0, 138.0, 64.0, 14.0), egui::Label::new(label));
     }
     let choices = (1..10).map(|v| (v * 10).to_string()).collect::<Vec<_>>();
@@ -251,9 +246,11 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, config: &AssistantCo
                 )));
         }
     }
-    // Assistant.dfm Label3 (152,277,240,12) explains the interval box.
+    // Assistant.dfm Label3 (152,277,240,12) explains the interval box. It
+    // names the 卷轴 too, which 3.0 uses before a 符; more than 20 characters
+    // do not fit.
     ui.put(
         rect(152.0, 277.0, 240.0, 12.0),
-        egui::Label::new(xlqy_core::tr!("秒没有移动或有效行动则自动使用随机传送符")),
+        egui::Label::new(xlqy_core::tr!("秒没有移动或有效行动就用随机传送卷轴或符")),
     );
 }

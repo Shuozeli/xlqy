@@ -39,7 +39,7 @@ fn texts(messages: &[S2cMsg]) -> Vec<String> {
     messages
         .iter()
         .filter_map(|message| match message {
-            S2cMsg::Chat { text, .. } => Some(text.clone()),
+            S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } => Some(text.clone()),
             _ => None,
         })
         .collect()

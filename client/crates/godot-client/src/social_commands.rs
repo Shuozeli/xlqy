@@ -110,7 +110,7 @@ pub fn guild_inspect(name: &str, model: &mut UiModel, ui_events: &mut Vec<UiEven
 /// 申请入帮 to the guild being looked at: the player who was looked up when he
 /// may take people in, otherwise the master.
 pub fn inspected_recruiter(world: &WorldSnapshot, model: &UiModel) -> Option<String> {
-    let guild = world.inspected_guild.as_ref()?;
+    let guild = ui::player_sheet::shown_guild(model, world)?;
     let asked = model.see_group_player.trim();
     let officer = guild
         .members
@@ -126,7 +126,7 @@ pub fn inspected_recruiter(world: &WorldSnapshot, model: &UiModel) -> Option<Str
 
 /// The `inspectedGuild` section: the whole window of SeeGroup.cpp.
 pub fn project_inspected_guild(world: &WorldSnapshot, model: &UiModel) -> Option<Value> {
-    let guild = world.inspected_guild.as_ref()?;
+    let guild = ui::player_sheet::shown_guild(model, world)?;
     Some(json!({
         "name": guild.name,
         "master": guild.master,
@@ -255,14 +255,18 @@ pub fn chat_menu_act(
     }
 }
 
+/// The channel one can speak on, by its number.
+pub fn channel_of(id: i32) -> Option<ChatChannel> {
+    use ChatChannel::{Guild, Map, Near, Private, Team, World};
+    [World, Map, Near, Team, Guild, Private]
+        .into_iter()
+        .find(|known| i32::from(known.source_id()) == id)
+}
+
 /// Give a channel one of the palette colours: the reducer colours the channel
 /// one speaks on, so that channel comes first.
 pub fn chat_color(channel: i32, color: i32, ui_events: &mut Vec<UiEvent>) {
-    use ChatChannel::{Guild, Map, Near, Private, Team, World};
-    let channel = [World, Map, Near, Team, Guild, Private]
-        .into_iter()
-        .find(|known| i32::from(known.source_id()) == channel);
-    if let (Some(channel), Ok(color)) = (channel, u8::try_from(color)) {
+    if let (Some(channel), Ok(color)) = (channel_of(channel), u8::try_from(color)) {
         ui_events.push(UiEvent::ChatChannel(channel));
         ui_events.push(UiEvent::ChatColorSelected(color));
     }

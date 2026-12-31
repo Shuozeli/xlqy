@@ -62,7 +62,7 @@ fn crafter(skill: &str, level: u8, materials: &[(&str, u16)]) -> PlayerState {
     player
 }
 
-const FIXED: [(u8, &str, &str, u8, &[(&str, u16)]); 8] = [
+const FIXED: [(u8, &str, &str, u8, &[(&str, u16)]); 9] = [
     (
         7,
         "天王保命丹",
@@ -136,8 +136,8 @@ const FIXED: [(u8, &str, &str, u8, &[(&str, u16)]); 8] = [
         8,
         &[
             ("硝石", 4),
-            ("玄精石", 1),
-            ("银星石", 2),
+            ("阳起石", 1),
+            ("云母石", 2),
             ("雄黄", 1),
             ("金牙石", 1),
             ("炭石", 2),
@@ -154,10 +154,28 @@ const FIXED: [(u8, &str, &str, u8, &[(&str, u16)]); 8] = [
             ("火灵石", 2),
             ("水灵石", 1),
             ("木灵石", 1),
-            ("金星石", 2),
+            ("金牙石", 2),
+        ],
+    ),
+    (
+        8,
+        "五色仙石丹",
+        "炼丹",
+        10,
+        &[
+            ("硝石", 5),
+            ("土灵石", 2),
+            ("水灵石", 1),
+            ("木灵石", 1),
+            ("火灵石", 1),
+            ("金灵石", 2),
+            ("阳起石", 1),
         ],
     ),
 ];
+
+#[path = "recipe_stone_tests.rs"]
+mod stones;
 
 #[test]
 fn every_fixed_recipe_crafts_with_the_proposed_inputs() {

@@ -151,6 +151,13 @@ impl<'a> Fetch<'a> {
     }
 }
 
+/// Which copy of a small signed file is the newest: its version or `seq`;
+/// `None` for one that is not valid or older than what was seen before.
+type Rank<'r> = Option<&'r dyn Fn(&[u8]) -> Option<u64>>;
+
+/// A body and the base that served it.
+type Answer = (Vec<u8>, String);
+
 /// What a downloaded small file must be (manifest: digest and length).
 type Expect<'e> = Option<(&'e Hash, u64)>;
 
@@ -160,15 +167,33 @@ type Expect<'e> = Option<(&'e Hash, u64)>;
 /// append `tiers.backup`. Mirrors that cool down are skipped while another
 /// candidate is left. A body that fails `expect` counts as a failed attempt
 /// at that base. Returns the body and the base that served it.
+///
+/// When the host is chosen by its speed ([`crate::choice`]), all are asked at
+/// once and `rank` picks the newest copy: a mirror that is being filled may
+/// still have an old key set or channel pointer, and must neither lead back
+/// to an older version nor hide a new one.
 fn fetch_first(
     f: &Fetch<'_>,
     tiers: &Tiers,
     rel: &str,
     limit: u64,
     expect: Expect<'_>,
+    rank: Rank<'_>,
 ) -> Result<(Vec<u8>, String)> {
     if tiers.primary.is_empty() && tiers.backup.is_empty() {
         return Err(fail(Kind::Config, "no download base URL configured"));
+    }
+    let hosts: Vec<String> = tiers.primary.iter().chain(&tiers.backup).cloned().collect();
+    let choice = f.health.choice().filter(|_| crate::choice::raceable(&hosts));
+    let rank = rank.filter(|_| choice.is_some());
+    // A copy that `rank` refuses, for the caller to say what is wrong with it.
+    let mut refused = None;
+    if let (Some(policy), Some(rank)) = (choice, rank) {
+        match newest_answer(f, &hosts, rel, &policy, rank)? {
+            Some((found, true)) => return Ok(found),
+            Some((found, false)) => refused = Some(found),
+            None => {}
+        }
     }
     let attempts = f.policy.attempts.max(1);
     let primary_only = if tiers.backup.is_empty() {
@@ -196,6 +221,7 @@ fn fetch_first(
             round.clone()
         };
         let round = if usable.is_empty() { round } else { usable };
+        let round = if choice.is_some() { by_choice(f, &hosts) } else { round };
         for base in round {
             let tier = if tiers.is_backup(base) { " (backup mirror)" } else { "" };
             if f.progress.is_some_and(|p| p.cancelled()) {
@@ -206,8 +232,9 @@ fn fetch_first(
             if let (Some(p), Some((_, len))) = (f.progress, expect) {
                 p.reset(len, 0);
             }
-            let result = f
-                .transport
+            let others = choice.is_some() && hosts.iter().any(|h| h != base && !f.health.cooling(h));
+            let transport = f.transport.impatient().filter(|_| others).unwrap_or(f.transport);
+            let result = transport
                 .fetch(&url, limit, &mut |chunk| {
                     out.extend_from_slice(chunk);
                     if expect.is_some() {
@@ -233,6 +260,11 @@ fn fetch_first(
                 Ok(()) => {
                     f.health.succeeded(base);
                     crate::logfile::write(&format!("GET {url}{tier}: {} bytes", out.len()));
+                    if rank.is_some_and(|rank| rank(&out).is_none()) {
+                        crate::logfile::write(&format!("GET {url}: old or not valid, asking the others"));
+                        refused.get_or_insert((out, base.clone()));
+                        continue;
+                    }
                     return Ok((out, base.clone()));
                 }
                 Err(e) => {
@@ -255,6 +287,9 @@ fn fetch_first(
                 }
             }
         }
+        if let Some(refused) = refused.take() {
+            return Ok(refused);
+        }
         if attempt + 1 < attempts {
             let delay = backoff_delay(f.policy.backoff_base, f.policy.backoff_max, attempt);
             if !sleep_unless_cancelled(delay, f.progress) {
@@ -263,6 +298,51 @@ fn fetch_first(
         }
     }
     Err(last.unwrap_or_else(|| fail(Kind::Network, "no response")))
+}
+
+/// The newest copy of a small signed file that the hosts have, all asked at
+/// once ([`crate::choice::gather`]). False: only copies that `rank` refuses.
+/// `None`: nobody answered.
+fn newest_answer(
+    f: &Fetch<'_>,
+    hosts: &[String],
+    rel: &str,
+    policy: &crate::choice::ChoicePolicy,
+    rank: &dyn Fn(&[u8]) -> Option<u64>,
+) -> Result<Option<(Answer, bool)>> {
+    let up: Vec<String> = hosts.iter().filter(|h| !f.health.cooling(h)).cloned().collect();
+    let up = if up.is_empty() { hosts.to_vec() } else { up };
+    let source = up.first() == hosts.first();
+    let cancelled = || f.progress.is_some_and(|p| p.cancelled());
+    let mut tried = crate::choice::gather(&up, source, rel, policy, &cancelled);
+    if cancelled() {
+        return Err(fail(Kind::Cancelled, "check cancelled"));
+    }
+    crate::logfile::write(&format!("{}: {}", rel.split('?').next().unwrap_or(rel), crate::choice::describe(&up, &tried)));
+    // The first of the newest: the order of the list.
+    let ranks: Vec<Option<u64>> = tried.iter().map(|t| t.complete.then(|| rank(&t.body)).flatten()).collect();
+    let newest = ranks.iter().flatten().max().and_then(|best| ranks.iter().position(|r| r.as_ref() == Some(best)));
+    let Some(from) = newest.or_else(|| tried.iter().position(|t| t.complete)) else {
+        return Ok(None);
+    };
+    // Who said nothing is not waited for again soon.
+    for (host, t) in up.iter().zip(&tried).filter(|_| !(source && tried[0].complete)) {
+        let dead = t.error.as_ref().map_or(!t.complete, crate::mirrors::host_level);
+        if dead {
+            f.health.leave_out(host);
+        }
+    }
+    f.health.set_answered(&up[from]);
+    Ok(Some(((std::mem::take(&mut tried[from].body), up[from].clone()), newest.is_some())))
+}
+
+/// All hosts: the one that answered first, then the list; those that failed a
+/// moment ago only when there is no other.
+fn by_choice<'h>(f: &Fetch<'_>, hosts: &'h [String]) -> Vec<&'h String> {
+    let first = f.health.chosen().map(|(host, _)| host).or_else(|| f.health.answered());
+    let mut round: Vec<&String> = hosts.iter().collect();
+    round.sort_by_key(|host| (f.health.cooling(host), Some(*host) != first.as_ref()));
+    round
 }
 
 /// A replay/rollback rejection of a file served by a backup mirror means the
@@ -375,12 +455,18 @@ pub fn fetch_pointer_with(
 ) -> Result<PointerCheck> {
     let mut next = trust.clone();
     let small = Tiers::build(bases, std::iter::empty(), &f.backup_bases);
+    let newest_keys = |bytes: &[u8]| {
+        let keyset = open(bytes, KEYSET_TYPE, roots).and_then(|p| decode_keyset(&p)).ok()?;
+        trust.clone().accept_keyset(&keyset, sha256(bytes)).ok()?;
+        Some(keyset.version)
+    };
     let (keyset_bytes, keyset_base) = fetch_first(
         f,
         &small,
         &format!("v1/keys.xsg{}", nonce_query()),
         MAX_SMALL_FILE,
         None,
+        Some(&newest_keys),
     )?;
     let keyset = match open(&keyset_bytes, KEYSET_TYPE, roots).and_then(|p| decode_keyset(&p)) {
         Ok(k) => k,
@@ -400,12 +486,18 @@ pub fn fetch_pointer_with(
         .kind(Kind::Signature)?;
     let release_keys = keyset.trusted().kind(Kind::Signature)?;
 
+    let newest_pointer = |bytes: &[u8]| {
+        let pointer = open(bytes, CHANNEL_TYPE, &release_keys).and_then(|p| decode_channel(&p)).ok()?;
+        next.clone().accept_channel(&pointer, sha256(bytes)).ok()?;
+        (pointer.channel == channel).then_some(pointer.seq)
+    };
     let (pointer_bytes, pointer_base) = fetch_first(
         f,
         &small,
         &format!("v1/channels/{channel}.xsg{}", nonce_query()),
         MAX_SMALL_FILE,
         None,
+        Some(&newest_pointer),
     )?;
     let pointer = open(&pointer_bytes, CHANNEL_TYPE, &release_keys)
         .and_then(|p| decode_channel(&p))
@@ -441,10 +533,15 @@ pub fn fetch_pointer_with(
             )
         })?;
 
+    let configured: &[String] = if f.health.choice().is_some() && !pointer.backup_base_urls.is_empty() {
+        &[] // the signed list alone, in its order
+    } else {
+        &small.backup
+    };
     let tiers = Tiers::build(
         &small.primary,
         &pointer.base_urls,
-        small.backup.iter().chain(&pointer.backup_base_urls),
+        configured.iter().chain(&pointer.backup_base_urls),
     );
     let expired = pointer.expires_unix != 0 && pointer.expires_unix < crate::now_unix();
     *trust = next;
@@ -493,7 +590,7 @@ pub fn fetch_release_with(
                 (Some(dir), Some(opts)) => download_manifest(f, &tiers, &dir.join(".download"), &rel, &entry, opts)?,
                 _ => {
                     let expect = Some((&entry.manifest_sha256, entry.manifest_length));
-                    fetch_first(f, &tiers, &rel, entry.manifest_length, expect)?.0
+                    fetch_first(f, &tiers, &rel, entry.manifest_length, expect, None)?.0
                 }
             }
         }

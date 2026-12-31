@@ -11,7 +11,7 @@
 #
 #   sync-dist-mirror.sh --site <assembled site> [--previous-site <site>] [--label rel-X.Y.Z]
 #       [--host user@deploy-host] [--target mirror-host] [--base https://mirror/dist/]
-#       [--cdn https://dl.example.com] [--rate 4M] [--full-verify]
+#       [--cdn https://dl.example.com] [--rate 4M] [--full-verify] [--keep-on-mirror]
 #
 # * SHA256SUMS = every file of --site except _headers; KEEP.SHA256SUMS = the
 #   blobs/manifests only --previous-site has (so updating from it keeps
@@ -25,6 +25,11 @@
 # * Then checks over HTTPS: keys.xsg and both pointers byte-for-byte,
 #   octet-stream + no-cache, and a Range request on the largest blob (206).
 #   --full-verify downloads and hashes every file.
+# * --keep-on-mirror (a mirror behind a slow link): the files only
+#   --previous-site has are not sent again if the mirror proves it holds them.
+#   Before anything is sent it hashes each one against KEEP.SHA256SUMS; one that
+#   is missing or wrong is sent as usual, and all of them if the check does not
+#   finish. xlqy-dist-sync still hashes the whole set before it switches.
 # Settings (~/.config/xlqy-ops/deploy.env): XLQY_DEPLOY_HOST,
 # XLQY_DIST_MIRROR_TARGET, XLQY_DIST_MIRROR_BASE, XLQY_DL_DOMAIN.
 # Rollback: on the mirror host `ln -sfn <older tree> /srv/xlqy-dist/.c && mv -T
@@ -39,7 +44,7 @@ host=${XLQY_DEPLOY_HOST:-deploy@build-host.example.com}
 target=${XLQY_DIST_MIRROR_TARGET:-}
 base=${XLQY_DIST_MIRROR_BASE:-}
 cdn=https://${XLQY_DL_DOMAIN:-dl.example.com}
-site= previous= label= rate=4M full=0
+site= previous= label= rate=4M full=0 on_mirror=0
 while [ $# -gt 0 ]; do
   case $1 in
     --site) site=$2; shift 2 ;;
@@ -51,6 +56,7 @@ while [ $# -gt 0 ]; do
     --cdn) cdn=$2; shift 2 ;;
     --rate) rate=$2; shift 2 ;;
     --full-verify) full=1; shift ;;
+    --keep-on-mirror) on_mirror=1; shift ;;
     *) echo "unknown argument: $1" >&2; exit 64 ;;
   esac
 done
@@ -73,9 +79,26 @@ if [ -n "$previous" ]; then
   sums "$previous" | grep -E '  v1/(blobs|manifests)/' | LC_ALL=C sort > "$stage/prev"
   LC_ALL=C sort "$in/SHA256SUMS" > "$stage/new"
   LC_ALL=C comm -23 "$stage/prev" "$stage/new" > "$in/KEEP.SHA256SUMS"
-  awk '{print $2}' "$in/KEEP.SHA256SUMS" | while read -r p; do
+  awk '{print $2}' "$in/KEEP.SHA256SUMS" > "$stage/send"
+  if [ "$on_mirror" = 1 ] && [ -s "$stage/send" ]; then
+    total=$(wc -l < "$stage/send" | tr -d ' ')
+    # Prints each path the mirror cannot prove, then how many it looked at.
+    ssh -o BatchMode=yes "$host" "ssh -o BatchMode=yes '$target' 'cd /srv/xlqy-dist && n=0 && while read -r sha p; do
+        ok=; for t in current rel-*; do
+          [ -f \"\$t/\$p\" ] && [ \"\$(sha256sum < \"\$t/\$p\" | cut -c1-64)\" = \"\$sha\" ] && { ok=1; break; }
+        done
+        [ -n \"\$ok\" ] || echo \"\$p\"; n=\$((n+1)); done && echo \"checked \$n\"'" \
+      < "$in/KEEP.SHA256SUMS" > "$stage/proof" || : > "$stage/proof"
+    if [ "$(tail -n 1 "$stage/proof")" = "checked $total" ]; then
+      sed '$d' "$stage/proof" > "$stage/send"
+      echo "== mirror proved $((total - $(wc -l < "$stage/send"))) of $total previous-only files; the rest is sent"
+    else
+      echo "== the mirror could not prove the previous-only files: sending all $total" >&2
+    fi
+  fi
+  while read -r p; do
     mkdir -p "$in/files/$(dirname "$p")"; ln "$previous/$p" "$in/files/$p" 2>/dev/null || cp "$previous/$p" "$in/files/$p"
-  done
+  done < "$stage/send"
 fi
 cp "$site/v1/keys.xsg" "$in/files/v1/keys.xsg"
 cp "$site"/v1/channels/*.xsg "$in/files/v1/channels/"

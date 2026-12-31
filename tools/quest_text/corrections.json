@@ -3480,6 +3480,54 @@
   {
    "from": "由于『%s』打败五毒虫王，五毒虫开始疯狂的攻击百姓！",
    "to": "由于『%s』打败五毒虫王，五毒虫开始疯狂地攻击百姓！"
+  },
+  {
+   "from": "在七星洞一层(38,256)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
+   "to": "在七星洞二层(35,38)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
+   "en_from": "Near (38,256) on the first floor of Seven Star Cave, look for <color=10,250,200>Formation Clan - Luosha</color>",
+   "en_to": "Near Seven Star Cave 2F (35,38), look for <color=10,250,200>Formation Clan - Luosha</color>"
+  },
+  {
+   "from": "在七星洞一层(38,256)附近，寻找守阵一族--罗刹",
+   "to": "在七星洞二层(35,38)附近，寻找守阵一族--罗刹",
+   "en_from": "Search near (38,256) on the first floor of Seven Star Cave for Formation Clan - Luosha.",
+   "en_to": "Search near Seven Star Cave 2F (35,38) for Formation Clan - Luosha."
+  },
+  {
+   "from": "在七星洞(38,257)找到罗刹后，帮助他在(44,262)附近的三个小头目身上收集伏魔三圣器。",
+   "to": "在七星洞二层(35,38)找到罗刹后，帮助他从这一层的邪灵猪仙、银铠牛神和金铠牛神身上收集伏魔三圣器。",
+   "en_from": "After finding Luosha at (38,257) in Seven Star Cave, help him collect the Three Sacred Demon-Subduing Artifacts from the three minor bosses near (44,262).",
+   "en_to": "After finding Luosha at Seven Star Cave 2F (35,38), help him collect the Three Sacred Demon-Subduing Artifacts from the Evil Pig Immortal, the Silver Mail Ox God and the Gold Mail Ox God on that floor."
+  },
+  {
+   "from": "天帝命令天兵天将都化装成凡人，去杭州城放火，需要天眼灵符方可辨出谁是天兵，可天眼灵符制作必须要有仙气，所以每制作2张天眼灵符需要1个仙侣结方可。",
+   "to": "天帝命令天兵天将都化装成凡人，去杭州城放火，需要天眼灵符方可辨出谁是天兵，可天眼灵符制作必须要有仙气，所以1个仙侣结只能制作1张天眼灵符。兑换时还会送你缉毒令、五行显形符、寻宝锄和圣诞节礼盒各1个，这些东西都会认主。",
+   "en_from": "The Heavenly Emperor ordered the celestial troops and generals to disguise themselves as mortals and set Fire in Hangzhou City. You need Sky Eye Talismans to tell who is a celestial soldier, yet crafting Sky Eye Talismans requires Immortal aura, so making every 2 Sky Eye Talismans requires 1 Immortal Bond Knot.",
+   "en_to": "The Heavenly Emperor ordered the celestial troops and generals to disguise themselves as mortals and set fire to Hangzhou City. You need Sky Eye Talismans to tell who is a celestial soldier, yet crafting Sky Eye Talismans requires Immortal aura, so 1 Immortal Bond Knot makes only 1 Sky Eye Talisman. With it you also get 1 each of Narcotics Warrant, 5E Reveal Talisman, Treasure Hoe and Christmas Gift Box. All of these are bound to you."
+  },
+  {
+   "from": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!",
+   "to": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>!",
+   "en_from": "Mm! Go on then, <color=255,128,0>10 Dragon-Seal Stones</color>!",
+   "en_to": "Mm! Go on then, <color=255,128,0>1 Dragon-Seal Stone</color>!"
+  },
+  {
+   "from": "啊，好好好，你的订单我收下了！现在结婚的人很多，结婚礼服的材料供不应求。你需要准备一些材料，包括<color=255,128,0>金丝</color>10份、<color=255,128,0>银丝</color>10份和<color=255,128,0>上好的锦缎</color>10份 ，其中上好的锦缎要在花雨洞里去找！",
+   "to": "啊，好好好，你的订单我收下了！现在结婚的人很多，结婚礼服的材料要你自己准备：<color=255,128,0>金丝</color>10份、<color=255,128,0>银丝</color>10份，杭州城和江陵府的丝线商人都有卖；<color=255,128,0>上好的锦缎</color>10份，花雨洞里的黑寡妇、多目狼蛛和金甲魔蛛身上有！",
+   "en_from": "Ah, good, good, good, I will take your order! Plenty of folks are getting married these days, so Marriage Robe Materials are in short supply. You need to prepare some Materials, including <color=255,128,0>Metal</color> thread, 10 portions, <color=255,128,0>Silver Thread</color>, 10 portions, and <color=255,128,0>Fine Brocade</color>, 10 portions - and you must look for the Fine Brocade inside Flower Rain Cave!",
+   "en_to": "Ah, good, good, good, I will take your order! Plenty of folks are getting married these days, so you have to bring the materials for the robe yourself: <color=255,128,0>Golden Thread</color>, 10 portions, and <color=255,128,0>Silver Thread</color>, 10 portions - the Silk Merchants in Hangzhou City and Jiangling Prefecture sell both; and <color=255,128,0>Fine Brocade</color>, 10 portions, which the Black Widows, Many-Eyed Wolf Spiders and Gold Demon Spiders in Flower Rain Cave carry!"
+  },
+  {
+   "from": "这样，那好，你去找一些<color=255,128,0>彩绸</color>、<color=255,128,0>香料</color>来，还要一些<color=255,128,0>金线</color>！",
+   "to": "这样，那好，你去找5份<color=255,128,0>彩绸</color>、5份<color=255,128,0>香料</color>和5份<color=255,128,0>金线</color>来！彩绸在花雨洞的蜘蛛身上，香料在天台山的蜜蜂身上，金线找丝线商人买就行！",
+   "en_from": "In that case, go bring me some <color=255,128,0>Colored Silk</color>, <color=255,128,0>spices</color>, and some <color=255,128,0>Gold Yarn</color>!",
+   "en_to": "In that case, go bring me 5 <color=255,128,0>Colored Silk</color>, 5 <color=255,128,0>spices</color> and 5 <color=255,128,0>Gold Yarn</color>! The spiders in Flower Rain Cave have the Colored Silk, the Bees on Tiantai Mountain have the spices, and the Silk Merchant sells the Gold Yarn!"
+  },
+  {
+   "from": "这样，那好，你去找一些<color=255,128,0>铂金片</color>、<color=255,128,0>香料</color>来，还要一些<color=255,128,0>珍珠</color>！",
+   "to": "这样，那好，你去找5份<color=255,128,0>铂金片</color>、5份<color=255,128,0>香料</color>和5颗<color=255,128,0>珍珠</color>来！铂金片在花雨洞的黑寡妇和金甲魔蛛身上，香料在天台山的蜜蜂身上，珍珠在太湖湖底的水草、田螺、螃蟹和龙虾身上！",
+   "en_from": "In that case, go bring me some <color=255,128,0>Platinum Sheet</color> pieces, <color=255,128,0>spices</color>, and some <color=255,128,0>pearls</color>!",
+   "en_to": "In that case, go bring me 5 <color=255,128,0>Platinum Sheet</color> pieces, 5 <color=255,128,0>spices</color> and 5 <color=255,128,0>pearls</color>! The Black Widows and Gold Demon Spiders in Flower Rain Cave have the Platinum Sheets, the Bees on Tiantai Mountain have the spices, and the Water Weeds, Field Snails, Crabs and Lobsters on the Lake Tai Bed have the pearls!"
   }
  ]
 }

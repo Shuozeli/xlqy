@@ -85,18 +85,6 @@
    "note": "glossary term not used: Xian Lv Qi Yuan"
   },
   {
-   "key": "<color=10,250,200><BR>经验：16500<BR>声望：1</color>",
-   "source": "<color=10,250,200><BR>经验：16500<BR>声望：1</color>",
-   "source_sha256": "0e6e9e0aaa67f9a77e06928854f0c5fccc1930c8e5b1de53c2a3fd06f1e1e044",
-   "target": "<color=10,250,200><BR>EXP: 16500<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
-  },
-  {
    "key": "<color=10,250,200><BR>经验：44000<BR>声望：1</color>",
    "source": "<color=10,250,200><BR>经验：44000<BR>声望：1</color>",
    "source_sha256": "3005944a1e3bf2c7a5eeb4ccd46dcdfc38f94c818939f602ffb75daefccd1b30",
@@ -129,16 +117,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>一定经验<BR>一定金钱<BR>一定声望</color>",
-   "source": "<color=10,250,200>一定经验<BR>一定金钱<BR>一定声望</color>",
-   "source_sha256": "c37f9973cf2011df70bb4a11e0afa1243ce80569b86639bf977cbdbbc1e94b0a",
-   "target": "<color=10,250,200>Certain EXP<BR>Certain Money<BR>Certain Reputation</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>仙币:600<BR>经验:52000<BR>声望：1<BR>物品:52级下品法器帽子</color>",
    "source": "<color=10,250,200>仙币:600<BR>经验:52000<BR>声望：1<BR>物品:52级下品法器帽子</color>",
    "source_sha256": "aa11c7132a75c2926b0318a49d20786512aee4ce97dba70b914f965c0471d024",
@@ -153,16 +131,6 @@
    "source": "<color=10,250,200>仙币:700<BR>经验:51000<BR>声望：1</color>",
    "source_sha256": "ba28eaee4af7391c090211098fe6a71b4a560b59e452725990ccf90954930690",
    "target": "<color=10,250,200>Immortal Coins: 700<BR>EXP: 51000<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币:700<BR>经验:62000<BR>声望：1</color>",
-   "source": "<color=10,250,200>仙币:700<BR>经验:62000<BR>声望：1</color>",
-   "source_sha256": "50256eba7409fe81494e3846f4d6ad9de77b5cfa53a8ff24beb69896e4e2e149",
-   "target": "<color=10,250,200>Immortal Coins: 700<BR>EXP: 62000<BR>Reputation: 1</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -209,33 +177,11 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：1000<BR>经验：110000</color>",
-   "source": "<color=10,250,200>仙币：1000<BR>经验：110000</color>",
-   "source_sha256": "6d6db51757aa0afa96194c70787d0d9f35b5ed8a017a5d9bd1be58cc0ddc7561",
-   "target": "<color=10,250,200>Immortal Coins: 1000<BR>EXP: 110000</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>仙币：1000<BR>经验：110000<BR>声望：1</color>",
    "source": "<color=10,250,200>仙币：1000<BR>经验：110000<BR>声望：1</color>",
    "source_sha256": "19da6defed57e43a357351ba4e2053482a4bc66a85b1cab9c85c4a9daf50b86f",
    "target": "<color=10,250,200>Immortal Coins: 1000<BR>EXP: 110000<BR>Reputation: 1</color>",
    "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：1000<BR>经验：19500<BR>声望：1</color>",
-   "source": "<color=10,250,200>仙币：1000<BR>经验：19500<BR>声望：1</color>",
-   "source_sha256": "ac326fa8b95efea00a560bdd630e0513dd578e454693ed4cb089045ad7c85243",
-   "target": "<color=10,250,200>Immortal Coins: 1000<BR>EXP: 19500<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
    "checks": []
   },
   {
@@ -319,16 +265,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：100<BR>经验：17050<BR>声望：1</color>",
-   "source": "<color=10,250,200>仙币：100<BR>经验：17050<BR>声望：1</color>",
-   "source_sha256": "f79d81e224d1189342caf7917dc5d03f6f75eb16c0342ebd5b04d024983376a8",
-   "target": "<color=10,250,200>Immortal Coins: 100<BR>EXP: 17050<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>仙币：100<BR>经验：41000<BR>声望：1</color>",
    "source": "<color=10,250,200>仙币：100<BR>经验：41000<BR>声望：1</color>",
    "source_sha256": "a545f386f2d8b219a33bcbae5d1b929d3c52c54dfc6a71447fbf89aa79cbc823",
@@ -381,16 +317,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：100<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source": "<color=10,250,200>仙币：100<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source_sha256": "e93f458d0ce8e63a7d74675ceab1cb05cb38fd7581f4106ec1b5a423897d39f1",
-   "target": "<color=10,250,200>Immortal Coins: 100<BR>EXP: Set EXP<BR>Random Material Reward</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>仙币：120<BR>经验：12350<BR>声望：1</color>",
    "source": "<color=10,250,200>仙币：120<BR>经验：12350<BR>声望：1</color>",
    "source_sha256": "1571fe2341f87e030ec57254cb2e10d130feae00a3bbf6483c7ad39f7daf92fd",
@@ -415,16 +341,6 @@
    "source": "<color=10,250,200>仙币：120<BR>经验：5800<BR>声望：1</color>",
    "source_sha256": "cbd7d99d7dde982e95ef42f577129ab8bdd7be97a552bb4737c658dd876eadbb",
    "target": "<color=10,250,200>Immortal Coins: 120<BR>EXP: 5800<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：120<BR>经验：8500<BR>声望: 1</color>",
-   "source": "<color=10,250,200>仙币：120<BR>经验：8500<BR>声望: 1</color>",
-   "source_sha256": "8ee8b770b36aaf7b3b879b9417366a8e5a380ada90659b038a48f9d448d99f20",
-   "target": "<color=10,250,200>Immortal Coins: 120<BR>EXP: 8500<BR>Reputation: 1</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -533,18 +449,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：150<BR>经验：4050<BR>声望：1</color>",
-   "source": "<color=10,250,200>仙币：150<BR>经验：4050<BR>声望：1</color>",
-   "source_sha256": "c9252f4ca2cb621e4ca39d481b1739f406d0c17ab9b4ef93ebdd0ab4e58461a4",
-   "target": "<color=10,250,200>Immortal Coins: 150<BR>EXP: 4050<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
-  },
-  {
    "key": "<color=10,250,200>仙币：155<BR>经验：9550<BR>声望：1</color>",
    "source": "<color=10,250,200>仙币：155<BR>经验：9550<BR>声望：1</color>",
    "source_sha256": "e848c66434cf29ce9cabfc9b0186d362907f4b51df27f07cc21cd68e78c298e6",
@@ -565,30 +469,10 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：160<BR>经验：9500</color>",
-   "source": "<color=10,250,200>仙币：160<BR>经验：9500</color>",
-   "source_sha256": "d0d208fb6d0efb997f219bfecc896a58387151464f0c734a9305c2f0deed759a",
-   "target": "<color=10,250,200>Immortal Coins: 160<BR>EXP: 9500</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>仙币：1730<BR>经验：118500<BR>声望：1<BR>装备：58级下品法器戒指</color>",
    "source": "<color=10,250,200>仙币：1730<BR>经验：118500<BR>声望：1<BR>装备：58级下品法器戒指</color>",
    "source_sha256": "62606e684008c22cd89252462a27e4eed214189c9f8e7aef9a92a2efe98983b6",
    "target": "<color=10,250,200>Immortal Coins: 1730<BR>EXP: 118500<BR>Reputation: 1<BR>Equipment: Lv. 58 Low Magic Gear Ring</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：200<BR>经验：15000<BR>声望：1<BR>物品：血气丸*3，红花酒*3，宫保鸡丁*3</color>",
-   "source": "<color=10,250,200>仙币：200<BR>经验：15000<BR>声望：1<BR>物品：血气丸*3，红花酒*3，宫保鸡丁*3</color>",
-   "source_sha256": "0e21be9da4a68557a0febd54c95ad8d3e2d1aaae4ac1130bb58bcdc50f0e1c61",
-   "target": "<color=10,250,200>Immortal Coins: 200<BR>EXP: 15000<BR>Reputation: 1<BR>Item: Blood Qi Pill*3, Safflower Wine*3, Kung Pao Chicken*3</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -900,26 +784,6 @@
    "note": "agent-edited (Claude): hand translation; the source's broken `<BR经验` tag is a comma in English"
   },
   {
-   "key": "<color=10,250,200>仙币：40<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source": "<color=10,250,200>仙币：40<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source_sha256": "487f5da0203111886f1ac2b9ff9818d51c710a3ff89d429e1b0151466cbad752",
-   "target": "<color=10,250,200>Immortal Coins: 40<BR>EXP: Certain EXP<BR>Random Material Reward</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：4400<BR>物品：56级下品宝器鞋子<BR></color>",
-   "source": "<color=10,250,200>仙币：4400<BR>物品：56级下品宝器鞋子<BR></color>",
-   "source_sha256": "5dc1850cac3ff3a33407e2d64ded5039daf8b6de7c3180a3961f464fafb5856a",
-   "target": "<color=10,250,200>Immortal Coins: 4400<BR>Item: Lv. 56 Low Treasure Gear Shoes<BR></color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>仙币：45<BR>经验：2000<BR>声望：1<BR>物品：辣子鸡丁3个</color>",
    "source": "<color=10,250,200>仙币：45<BR>经验：2000<BR>声望：1<BR>物品：辣子鸡丁3个</color>",
    "source_sha256": "1cf75bb2fe41421265c12ca564ee1a661f186c81b6ed48361b7ae6fb06c7bea9",
@@ -954,16 +818,6 @@
    "source": "<color=10,250,200>仙币：50<BR>经验：5400<BR>声望：1</color>",
    "source_sha256": "bc413c6d7ac32ba33404714a74827333bcd26d23de84e3142ce60a91839a1a74",
    "target": "<color=10,250,200>Immortal Coins: 50<BR>EXP: 5400<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：50<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source": "<color=10,250,200>仙币：50<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source_sha256": "441053d179580809cd76b8ba726b694f9274cb07373dbe33b18a174f176fe9f4",
-   "target": "<color=10,250,200>Immortal Coins: 50<BR>EXP: Certain EXP<BR>Random Material Reward</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1010,39 +864,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：60<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source": "<color=10,250,200>仙币：60<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source_sha256": "91cbda0e9c984a086da27eb5a33cce47938b1889974e6d1e62edc01c8fbed766",
-   "target": "<color=10,250,200>Immortal Coins: 60<BR>EXP: Certain EXP<BR>Random Material Reward</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：620<BR>经验：一定经验</color>",
-   "source": "<color=10,250,200>仙币：620<BR>经验：一定经验</color>",
-   "source_sha256": "24d8a9dbd29c96de31853846a1e0f3b1ee0a05c228f2a319d4297a8be797e8d1",
-   "target": "<color=10,250,200>Immortal Coins: 620<BR>EXP: Certain EXP</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：650<BR>经验：一定经验</color>",
-   "source": "<color=10,250,200>仙币：650<BR>经验：一定经验</color>",
-   "source_sha256": "a71c63bddd7e2cea4ea812a9a97e0f4080a8b6f4584e22904e89fe83400a5b76",
-   "target": "<color=10,250,200>Immortal Coins: 650<BR>EXP: Fixed EXP</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review",
-    "llm-review-fixed"
-   ]
-  },
-  {
    "key": "<color=10,250,200>仙币：700<BR>经验：55000<BR>声望：1</color>",
    "source": "<color=10,250,200>仙币：700<BR>经验：55000<BR>声望：1</color>",
    "source_sha256": "f0c5660ac5a2c3219db8f6409bb319691ca9474b52cc5f556df7929e0b38b34f",
@@ -1073,16 +894,6 @@
    "checks": [
     "llm-review"
    ]
-  },
-  {
-   "key": "<color=10,250,200>仙币：700<BR>经验：一定经验</color>",
-   "source": "<color=10,250,200>仙币：700<BR>经验：一定经验</color>",
-   "source_sha256": "0c7975be679db30856d5a2d5a858d5cb2f02fd336b60f332ce743326edffdc57",
-   "target": "<color=10,250,200>Immortal Coins: 700<BR>EXP: Certain EXP</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
   },
   {
    "key": "<color=10,250,200>仙币：70<BR>经验：11350<BR>声望: 1</color>",
@@ -1135,26 +946,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：70<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source": "<color=10,250,200>仙币：70<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source_sha256": "fcd4eed735633c7d57154e2f2d628ae7d719618b9880857f9b3b642796c2c2cf",
-   "target": "<color=10,250,200>Immortal Coins: 70<BR>EXP: Certain EXP<BR>Random Material reward</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：730<BR>经验：一定经验</color>",
-   "source": "<color=10,250,200>仙币：730<BR>经验：一定经验</color>",
-   "source_sha256": "07cc59555cfa659146c5d477b6ad201cd448e041148fbba6b2fb4bfac8f345d1",
-   "target": "<color=10,250,200>Immortal Coins: 730<BR>EXP: Certain EXP</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>仙币：750<BR>经验：60000<BR>声望:1</color>",
    "source": "<color=10,250,200>仙币：750<BR>经验：60000<BR>声望:1</color>",
    "source_sha256": "d57f7319da11d070703f5cb58271739a683fbe65e282e7aafa65bdd4af812d5f",
@@ -1169,16 +960,6 @@
    "source": "<color=10,250,200>仙币：780<BR>经验：59000<BR>声望:1</color>",
    "source_sha256": "b1ae9ace3c052f77cded9b508817b43511c057ca3abb306b484cd946291fbbbd",
    "target": "<color=10,250,200>Immortal Coins: 780<BR>EXP: 59000<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：790<BR>经验：一定经验</color>",
-   "source": "<color=10,250,200>仙币：790<BR>经验：一定经验</color>",
-   "source_sha256": "a7b0d55c90e10479c503a3c6022caf470ebf7b8fa959a9b2e9fb94ac7f78cf0c",
-   "target": "<color=10,250,200>Immortal Coins: 790<BR>EXP: Certain EXP</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1219,16 +1000,6 @@
    "source": "<color=10,250,200>仙币：800<BR>经验：58000<BR>声望:1</color>",
    "source_sha256": "3fc58afbea2a569f4b61b9325861f973512767aa701ee65eab3f576b291b7579",
    "target": "<color=10,250,200>Immortal Coins: 800<BR>EXP: 58000<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：800<BR>经验：一定经验</color>",
-   "source": "<color=10,250,200>仙币：800<BR>经验：一定经验</color>",
-   "source_sha256": "c220a4750899d320e62a4336e00bc81543825a22cb76f43c8f2929cb0be2a2f9",
-   "target": "<color=10,250,200>Immortal Coins: 800<BR>EXP: Certain EXP</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1289,26 +1060,6 @@
    "source": "<color=10,250,200>仙币：80<BR>经验：6050<BR>声望：1</color>",
    "source_sha256": "7874c6cf25cf01804e96d6dc67e2b6d9344ada474cfead136925c8b84ad8be02",
    "target": "<color=10,250,200>Immortal Coins: 80<BR>EXP: 6050<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：80<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source": "<color=10,250,200>仙币：80<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source_sha256": "a0286ba4841b2bff7ed89734b511cb873d1540ec683d1ee2daeae8f0a6a5238b",
-   "target": "<color=10,250,200>Immortal Coins: 80<BR>EXP: Certain EXP<BR>Random Material reward</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：810<BR>经验：一定经验</color>",
-   "source": "<color=10,250,200>仙币：810<BR>经验：一定经验</color>",
-   "source_sha256": "53cd42ad03215bc2f506a3f36e3eea41bce9b7624a7cdecd6c73f203e18ff3b8",
-   "target": "<color=10,250,200>Immortal Coins: 810<BR>EXP: Certain EXP</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1377,26 +1128,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>仙币：860<BR>经验：一定经验</color>",
-   "source": "<color=10,250,200>仙币：860<BR>经验：一定经验</color>",
-   "source_sha256": "eee00594fc535f3a96d6aca06c24ab8d2b37b281edb84a88aa3231c0584999b2",
-   "target": "<color=10,250,200>Immortal Coins: 860<BR>EXP: Certain EXP</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：870<BR>经验：66000<BR>声望：1</color>",
-   "source": "<color=10,250,200>仙币：870<BR>经验：66000<BR>声望：1</color>",
-   "source_sha256": "802fad57da72b06cb615f9e4a99be8b6249fc4970554590d096bbe99aa9f1cf1",
-   "target": "<color=10,250,200>Immortal Coins: 870<BR>EXP: 66000<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>仙币：900<BR>经验：62000<BR>声望：1</color>",
    "source": "<color=10,250,200>仙币：900<BR>经验：62000<BR>声望：1</color>",
    "source_sha256": "0adf5cb81fb25532a51b685fc9bfac1668c6a5fd7a1c657cfc94f7653b220df0",
@@ -1413,16 +1144,6 @@
    "source": "<color=10,250,200>仙币：900<BR>经验：65000<BR>声望：1</color>",
    "source_sha256": "95f45aa817fd5c76c9f2e96e30716cc378b70a9b144ffbf7d7ae8d3f47131de7",
    "target": "<color=10,250,200>Immortal Coins: 900<BR>EXP: 65000<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>仙币：90<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source": "<color=10,250,200>仙币：90<BR>经验：一定经验<BR>随机材料奖励</color>",
-   "source_sha256": "7a9af468de7de28181b26c8375d15258f34ceac59367fc24a9ea1dff32783cef",
-   "target": "<color=10,250,200>Immortal Coins: 90<BR>EXP: Certain EXP<BR>Random Material reward</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1527,19 +1248,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "<color=10,250,200>声望：1</color>",
-   "source": "<color=10,250,200>声望：1</color>",
-   "source_sha256": "715f71ca7a2dd3316aeb019e04c405627e750e342a3b39b689683b2de2931f40",
-   "target": "<color=10,250,200>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review",
-    "main-story"
-   ]
   },
   {
    "key": "<color=10,250,200>妙善</color>让你去找3个人：百草仙、赵老爵爷、人厨子。",
@@ -1684,16 +1392,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>经验:若干<BR>金钱:若干<BR>声望：2</color>",
-   "source": "<color=10,250,200>经验:若干<BR>金钱:若干<BR>声望：2</color>",
-   "source_sha256": "cdb234c2670231bc0854826a53f3abf7137f058a8413a02024b6d8fd5898b68b",
-   "target": "<color=10,250,200>EXP: Some<BR>Money: Some<BR>Reputation: 2</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>经验：1000<BR>声望：1<BR>物品：12级上品凡器帽子</color>",
    "source": "<color=10,250,200>经验：1000<BR>声望：1<BR>物品：12级上品凡器帽子</color>",
    "source_sha256": "41e30afeb6e3e0952a5076028a5c272fef301397e55edebc48c9ea6ecd7621fb",
@@ -1738,26 +1436,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>经验：13000<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：13000<BR>声望：1</color>",
-   "source_sha256": "a3b9fb79321a87df165d4f4abc76cbdd6707369fe8f37edd465c1a4f19d022e9",
-   "target": "<color=10,250,200>EXP: 13000<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：13500<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：13500<BR>声望：1</color>",
-   "source_sha256": "03fe18eb6b051d7b46f4752174bc27e921ea7ca1b06273298b5daae6c9564b67",
-   "target": "<color=10,250,200>EXP: 13500<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>经验：1380<BR>声望：1<BR>物品：五行定位符*2，五行传送符*2</color>",
    "source": "<color=10,250,200>经验：1380<BR>声望：1<BR>物品：五行定位符*2，五行传送符*2</color>",
    "source_sha256": "1507351e9d629c14d9137bf4fa23795056a0bade4c6d0c29ca27995919ca9de1",
@@ -1790,36 +1468,6 @@
    ]
   },
   {
-   "key": "<color=10,250,200>经验：17050<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：17050<BR>声望：1</color>",
-   "source_sha256": "94d254aaaacfb839fef5e0db291b36de044f76cb891eb195df0432ab7c393ef1",
-   "target": "<color=10,250,200>EXP: 17050<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：17100<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：17100<BR>声望：1</color>",
-   "source_sha256": "15944368690693e455d218445eb4af980fac22df0987a202f0f844c9ce9479f3",
-   "target": "<color=10,250,200>EXP: 17100<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：19500<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：19500<BR>声望：1</color>",
-   "source_sha256": "09e9da479d3e731df9a8135e5d567dc9e7fb00506aff18fc192eff017911c8db",
-   "target": "<color=10,250,200>EXP: 19500<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "<color=10,250,200>经验：1950<BR>声望：1<BR>物品：红花酒3个</color>",
    "source": "<color=10,250,200>经验：1950<BR>声望：1<BR>物品：红花酒3个</color>",
    "source_sha256": "f6bd9685f123746c1b6ee45e04b211c4903b04878bac4d5168e0f4b03415710c",
@@ -1844,16 +1492,6 @@
    "source": "<color=10,250,200>经验：2000<BR>声望：1<BR>物品：14级中品凡器护腕</color>",
    "source_sha256": "2f895808979c260a3704891b6d2486df97eb01ecf6d843c575b0300f6c6cd283",
    "target": "<color=10,250,200>EXP: 2000<BR>Reputation: 1<BR>Item: Lv. 14 Mid Mortal Gear Bracer</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：23000<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：23000<BR>声望：1</color>",
-   "source_sha256": "b091ad2cde23d882082155e83c518c202152bc6617dc254104cabd7d0dd35935",
-   "target": "<color=10,250,200>EXP: 23000<BR>Reputation: 1</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1892,26 +1530,6 @@
    "checks": [
     "llm-review"
    ]
-  },
-  {
-   "key": "<color=10,250,200>经验：25200<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：25200<BR>声望：1</color>",
-   "source_sha256": "69d9d03d1d5f128a1efeebef536eb7bb61a5f199650b9cbe57d20c5a3b3dfe13",
-   "target": "<color=10,250,200>EXP: 25200<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：30000<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：30000<BR>声望：1</color>",
-   "source_sha256": "e50f7596774d41bc9590838c970b1555586014c77ce0e624d792c65a8cfade74",
-   "target": "<color=10,250,200>EXP: 30000<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
   },
   {
    "key": "<color=10,250,200>经验：3000<BR>声望：1<BR>物品：18级戒指</color>",
@@ -2086,110 +1704,6 @@
    "checks": []
   },
   {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR></color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR></color>",
-   "source_sha256": "ebfc7b3c4c84c6106573b59c1de4ef5c1de9300cc75008dddde2f338670392a2",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR></color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>声望：1</color>",
-   "source_sha256": "9afc200e0dbf067ba1c709b705311298b5cfdb12a2b088403a9bcf67e0b1d3cc",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：初级戒指</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：初级戒指</color>",
-   "source_sha256": "402f5ae046ab1df82a8520c33526b58414290b781a5bd520c645cc9a6e2c229c",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>Reputation: 1<BR>Item: Novice Ring</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：初级护腕</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：初级护腕</color>",
-   "source_sha256": "96e83fa49822bdaa1b7ece72a238b475d5c06ccc3145028a75100e42669f0222",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>Reputation: 1<BR>Item: Novice Bracer</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：止血散2个</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：止血散2个</color>",
-   "source_sha256": "62e75d56272a5aebe1b2907f4afb866bd14820448cbc5f740af8588632fb7546",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>Reputation: 1<BR>Item: Hemostatic Powder x2</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：止血散5个</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：止血散5个</color>",
-   "source_sha256": "7ad0bd34b119595de4d016151d087d781f67a0c9d9b2a40c25507488c9629174",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>Reputation: 1<BR>Item: Hemostatic Powder x5</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：清酒3份</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：清酒3份</color>",
-   "source_sha256": "d28ca25fc66e6b5fa3a6ab9a3b46729167692921cf609f2189e46f308fe9f45e",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>Reputation: 1<BR>Item: Clear Wine x3</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：馒头3个或清酒3个</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>声望：1<BR>物品：馒头3个或清酒3个</color>",
-   "source_sha256": "a81cdc5c8687debbffc823f39656e415d9c3df8aaa262ffeb00bfb3d1d41b240",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>Reputation: 1<BR>Item: Mantou x3 or Clear Wine x3</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>经验：290<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>经验：290<BR>声望：1</color>",
-   "source_sha256": "aa7f6ba8077f3986ec8f6051a2fe0c6a6a96119c6b7ca5cc248c76561e87b7d6",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>EXP: 290<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "<color=10,250,200>经验：根据等级奖励<BR>经验：500<BR>声望：1</color>",
-   "source": "<color=10,250,200>经验：根据等级奖励<BR>经验：500<BR>声望：1</color>",
-   "source_sha256": "37b3dcc7fa1a133966fa86bb5ee9c40d26b37f5b0bc26664c731a089ec978692",
-   "target": "<color=10,250,200>EXP: Reward based on Level<BR>EXP: 500<BR>Reputation: 1</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
-  },
-  {
    "key": "<color=10,250,200>询问小青</color>盗取银两的原因.",
    "source": "<color=10,250,200>询问小青</color>盗取银两的原因.",
    "source_sha256": "9c71096589171e4026a94090d4a2bef0b699bb3c3bb824f0836f481734020d9f",
@@ -2228,18 +1742,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "<color=10,250,40>仙币：840<BR>经验：一定经验</color>",
-   "source": "<color=10,250,40>仙币：840<BR>经验：一定经验</color>",
-   "source_sha256": "b1af58b6c1d65ca998bdd84e2186160d3a17af55e73e61b32b8cec81b7d7901f",
-   "target": "<color=10,250,40>Immortal Coins: 840<BR>EXP: Fixed EXP</color>",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
   },
   {
    "key": "<color=255,128,64>杭州城</color>里的<color=255,128,64>赵大妈</color>身子一直不好，想办法帮助她!",
@@ -13085,10 +12587,10 @@
    "checks": []
   },
   {
-   "key": "在七星洞(38,257)找到罗刹后，帮助他在(44,262)附近的三个小头目身上收集伏魔三圣器。",
-   "source": "在七星洞(38,257)找到罗刹后，帮助他在(44,262)附近的三个小头目身上收集伏魔三圣器。",
-   "source_sha256": "40c78008346dc233e1bd6d72a09bc8c7b4f004ac8db077fd1c43fb2ef32d8aca",
-   "target": "After finding Luosha at (38,257) in Seven Star Cave, help him collect the Three Sacred Demon-Subduing Artifacts from the three minor bosses near (44,262).",
+   "key": "在七星洞二层(35,38)找到罗刹后，帮助他从这一层的邪灵猪仙、银铠牛神和金铠牛神身上收集伏魔三圣器。",
+   "source": "在七星洞二层(35,38)找到罗刹后，帮助他从这一层的邪灵猪仙、银铠牛神和金铠牛神身上收集伏魔三圣器。",
+   "source_sha256": "7768ebd8818e732ee29471d5a7e282bf1b4d05fcfcd7dd82206d1a07457c0b33",
+   "target": "After finding Luosha at Seven Star Cave 2F (35,38), help him collect the Three Sacred Demon-Subduing Artifacts from the Evil Pig Immortal, the Silver Mail Ox God and the Gold Mail Ox God on that floor.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -13099,10 +12601,10 @@
    "note": "glossary term not used: Nearby"
   },
   {
-   "key": "在七星洞一层(38,256)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
-   "source": "在七星洞一层(38,256)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
-   "source_sha256": "5b0cabf947d993cbbd5abbe1b4a2e629e2a1ea4e7490592a7100e90b25a13b56",
-   "target": "Near (38,256) on the first floor of Seven Star Cave, look for <color=10,250,200>Formation Clan - Luosha</color>",
+   "key": "在七星洞二层(35,38)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
+   "source": "在七星洞二层(35,38)附近，寻找<color=10,250,200>守阵一族--罗刹</color>",
+   "source_sha256": "a3cb009b16e3b16646369861d3b28d00f6cfae8a1be19d5461ad6f9e0c2f9569",
+   "target": "Near Seven Star Cave 2F (35,38), look for <color=10,250,200>Formation Clan - Luosha</color>",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -13114,10 +12616,10 @@
    "note": "glossary term not used: Nearby"
   },
   {
-   "key": "在七星洞一层(38,256)附近，寻找守阵一族--罗刹",
-   "source": "在七星洞一层(38,256)附近，寻找守阵一族--罗刹",
-   "source_sha256": "9b0407f9f2c2ee2a75f5c656b60c142f7101dfe505370217f4b3314d8103e382",
-   "target": "Search near (38,256) on the first floor of Seven Star Cave for Formation Clan - Luosha.",
+   "key": "在七星洞二层(35,38)附近，寻找守阵一族--罗刹",
+   "source": "在七星洞二层(35,38)附近，寻找守阵一族--罗刹",
+   "source_sha256": "b5ab4bc526a66117156cda03e38b087468475875f776439a5f794ceb42d57195",
+   "target": "Search near Seven Star Cave 2F (35,38) for Formation Clan - Luosha.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -31853,6 +31355,646 @@
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：20<BR>经验：6500<BR>声望：1<BR>物品：止血散3个，本门派武器1件</color>",
+   "source": "<color=10,250,200>仙币：20<BR>经验：6500<BR>声望：1<BR>物品：止血散3个，本门派武器1件</color>",
+   "source_sha256": "c69c84e43474856accbb889da1a93a558ff1decf9e6be4eaf22f1e7ecdd1538f",
+   "target": "<color=10,250,200>Immortal Coins: 20<BR>EXP: 6500<BR>Reputation: 1<BR>Items: Hemostatic Powder x3, 1 weapon for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：35<BR>经验：8000<BR>声望：1<BR>物品：本门派衣服1件</color>",
+   "source": "<color=10,250,200>仙币：35<BR>经验：8000<BR>声望：1<BR>物品：本门派衣服1件</color>",
+   "source_sha256": "6c3bfc67181c35204565e33092685d774f9b29814e4d531bb237172ef7bd1559",
+   "target": "<color=10,250,200>Immortal Coins: 35<BR>EXP: 8000<BR>Reputation: 1<BR>Items: 1 piece of armour for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：45<BR>经验：10000<BR>声望：1<BR>物品：馒头3个或清酒3个（看门派），本门派头饰1件</color>",
+   "source": "<color=10,250,200>仙币：45<BR>经验：10000<BR>声望：1<BR>物品：馒头3个或清酒3个（看门派），本门派头饰1件</color>",
+   "source_sha256": "28f7140bd753e571790ad688969cb3394a5d988bad90a461feb8459ee480b95d",
+   "target": "<color=10,250,200>Immortal Coins: 45<BR>EXP: 10000<BR>Reputation: 1<BR>Items: 3 Mantou or 3 Clear Wine, depending on your class, 1 headwear for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：40<BR>经验：12500<BR>声望：1<BR>物品：馒头4个，或馒头1个和清酒3个（看门派）</color>",
+   "source": "<color=10,250,200>仙币：40<BR>经验：12500<BR>声望：1<BR>物品：馒头4个，或馒头1个和清酒3个（看门派）</color>",
+   "source_sha256": "c4e338a398948c0eef7667ca4828cabb76d5b8194387643033acb35feb520f4c",
+   "target": "<color=10,250,200>Immortal Coins: 40<BR>EXP: 12500<BR>Reputation: 1<BR>Items: 4 Mantou, or 1 Mantou and 3 Clear Wine, depending on your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：35<BR>经验：12000<BR>声望：1<BR>物品：馒头3个或清酒3个（看门派），本门派护腕1件</color>",
+   "source": "<color=10,250,200>仙币：35<BR>经验：12000<BR>声望：1<BR>物品：馒头3个或清酒3个（看门派），本门派护腕1件</color>",
+   "source_sha256": "ba403b3c5b8c1e4223bbba0ca8ad6a20b97d9066f375abc4629346aa56380e7b",
+   "target": "<color=10,250,200>Immortal Coins: 35<BR>EXP: 12000<BR>Reputation: 1<BR>Items: 3 Mantou or 3 Clear Wine, depending on your class, 1 bracer for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：35<BR>经验：15000<BR>声望：1</color>",
+   "source": "<color=10,250,200>仙币：35<BR>经验：15000<BR>声望：1</color>",
+   "source_sha256": "ce040241bfa9cd6560275ffbf7718b721d3f79428bed5588346e1012570763ac",
+   "target": "<color=10,250,200>Immortal Coins: 35<BR>EXP: 15000<BR>Reputation: 1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：45<BR>经验：14000<BR>声望：1<BR>物品：馒头3个或清酒3个（看门派），本门派鞋子1双</color>",
+   "source": "<color=10,250,200>仙币：45<BR>经验：14000<BR>声望：1<BR>物品：馒头3个或清酒3个（看门派），本门派鞋子1双</color>",
+   "source_sha256": "921912c4b16475c5c921b4bc7c582256c1236411769745652e49bc41a498de59",
+   "target": "<color=10,250,200>Immortal Coins: 45<BR>EXP: 14000<BR>Reputation: 1<BR>Items: 3 Mantou or 3 Clear Wine, depending on your class, 1 pair of shoes for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：60<BR>经验：12000<BR>声望：1</color>",
+   "source": "<color=10,250,200>仙币：60<BR>经验：12000<BR>声望：1</color>",
+   "source_sha256": "bbdc26b7dc4c1e1992811293d46ea1db7ec92d3f069da135794fa31b22672aa6",
+   "target": "<color=10,250,200>Immortal Coins: 60<BR>EXP: 12000<BR>Reputation: 1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：75<BR>经验：21000<BR>声望：1<BR>物品：戒指1个</color>",
+   "source": "<color=10,250,200>仙币：75<BR>经验：21000<BR>声望：1<BR>物品：戒指1个</color>",
+   "source_sha256": "8af5bb02618e6f394ca408a50124508a11ba112eb7a217d77e98cbaa98cf4567",
+   "target": "<color=10,250,200>Immortal Coins: 75<BR>EXP: 21000<BR>Reputation: 1<BR>Items: 1 ring</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：30<BR>经验：14000<BR>声望：1<BR>物品：止血散5个</color>",
+   "source": "<color=10,250,200>仙币：30<BR>经验：14000<BR>声望：1<BR>物品：止血散5个</color>",
+   "source_sha256": "70aad138205c17749de2220645b37499fdd31542e29735e0cb912f7e6f91b757",
+   "target": "<color=10,250,200>Immortal Coins: 30<BR>EXP: 14000<BR>Reputation: 1<BR>Items: Hemostatic Powder x5</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：40<BR>经验：16000<BR>声望：1<BR>物品：项链1个</color>",
+   "source": "<color=10,250,200>仙币：40<BR>经验：16000<BR>声望：1<BR>物品：项链1个</color>",
+   "source_sha256": "97f6c13b2308d3f283329325ee6150eab59ff1770af7755e41f35c18df9063f3",
+   "target": "<color=10,250,200>Immortal Coins: 40<BR>EXP: 16000<BR>Reputation: 1<BR>Items: 1 necklace</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：40<BR>经验：17000<BR>声望：1<BR>物品：清酒3个</color>",
+   "source": "<color=10,250,200>仙币：40<BR>经验：17000<BR>声望：1<BR>物品：清酒3个</color>",
+   "source_sha256": "661d2a36c37bf59fd44475c50659a9575a2d7e44c3cc3a834c3ed68f5732e385",
+   "target": "<color=10,250,200>Immortal Coins: 40<BR>EXP: 17000<BR>Reputation: 1<BR>Items: Clear Wine x3</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：500<BR>经验：19500<BR>声望：1<BR>物品：戒指1个</color>",
+   "source": "<color=10,250,200>仙币：500<BR>经验：19500<BR>声望：1<BR>物品：戒指1个</color>",
+   "source_sha256": "0c313b74b7e8147b4876a80a1dd314caff81bf5b0c7dbed61ffb8a0feb1af02c",
+   "target": "<color=10,250,200>Immortal Coins: 500<BR>EXP: 19500<BR>Reputation: 1<BR>Items: 1 ring</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：1000<BR>经验：85000<BR>声望：2</color>",
+   "source": "<color=10,250,200>仙币：1000<BR>经验：85000<BR>声望：2</color>",
+   "source_sha256": "f1a1de357f930a40bbf54d7bf531b8a723f52c9c23c074cbdba470dae0c9040b",
+   "target": "<color=10,250,200>Immortal Coins: 1000<BR>EXP: 85000<BR>Reputation: 2</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：400<BR>经验：39000<BR>声望：1</color>",
+   "source": "<color=10,250,200>仙币：400<BR>经验：39000<BR>声望：1</color>",
+   "source_sha256": "25edf9235b73319cd0fbf2b8b31de71dca371214138e89fd522902a59354e1bb",
+   "target": "<color=10,250,200>Immortal Coins: 400<BR>EXP: 39000<BR>Reputation: 1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：600<BR>经验：46000<BR>声望：1</color>",
+   "source": "<color=10,250,200>仙币：600<BR>经验：46000<BR>声望：1</color>",
+   "source_sha256": "e17b2981816a99ef7816cd9e300dfeff54cc10e2b557145c44758383d55fbc7d",
+   "target": "<color=10,250,200>Immortal Coins: 600<BR>EXP: 46000<BR>Reputation: 1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：40000<BR>声望：1<BR>二选一：本门派武器1件和200仙币，或700仙币（修铁胆要先付200仙币）</color>",
+   "source": "<color=10,250,200>经验：40000<BR>声望：1<BR>二选一：本门派武器1件和200仙币，或700仙币（修铁胆要先付200仙币）</color>",
+   "source_sha256": "5c07d5a626c22859fffd42c4408dd82a7d6a7928d4e7b96d2d5532c1e8f31a60",
+   "target": "<color=10,250,200>EXP: 40000<BR>Reputation: 1<BR>Choose one: 1 weapon for your class and 200 Immortal Coins, or 700 Immortal Coins (opening the iron ball costs 200 first)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：150<BR>经验：4050</color>",
+   "source": "<color=10,250,200>仙币：150<BR>经验：4050</color>",
+   "source_sha256": "cd7329e4a2d76c8e0e54d560deef008b7ebf3c536e9fbf187a177a1dba73cbc6",
+   "target": "<color=10,250,200>Immortal Coins: 150<BR>EXP: 4050</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：150<BR>经验：2000<BR>声望：1<BR>物品：本门派衣服1件</color>",
+   "source": "<color=10,250,200>仙币：150<BR>经验：2000<BR>声望：1<BR>物品：本门派衣服1件</color>",
+   "source_sha256": "59be45f825cc6eda22478032bf479c884e6f0dfab2a5e7fc2f93773b098b3706",
+   "target": "<color=10,250,200>Immortal Coins: 150<BR>EXP: 2000<BR>Reputation: 1<BR>Items: 1 piece of armour for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：160<BR>经验：9500<BR>声望：1</color>",
+   "source": "<color=10,250,200>仙币：160<BR>经验：9500<BR>声望：1</color>",
+   "source_sha256": "07e320b891ed496e55fffcc7e4f6d2922ef10ab3bd8ed0e2429c477569125ac6",
+   "target": "<color=10,250,200>Immortal Coins: 160<BR>EXP: 9500<BR>Reputation: 1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：4400<BR>声望：1<BR>物品：56级下品宝器鞋子1双</color>",
+   "source": "<color=10,250,200>仙币：4400<BR>声望：1<BR>物品：56级下品宝器鞋子1双</color>",
+   "source_sha256": "d8d2113cca56f935d893cf2fb3581bbdef9c0fee7330b704947dc265249895b2",
+   "target": "<color=10,250,200>Immortal Coins: 4400<BR>Reputation: 1<BR>Items: 1 pair of Lv. 56 Low Treasure Gear Shoes</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：200<BR>经验：15000<BR>声望：1<BR>物品：血气丸20个，红花酒20个，宫保鸡丁20个</color>",
+   "source": "<color=10,250,200>仙币：200<BR>经验：15000<BR>声望：1<BR>物品：血气丸20个，红花酒20个，宫保鸡丁20个</color>",
+   "source_sha256": "6a6060e085523d08bbc2d66315c91697fde43d3f524daf04fdd1099886f624a5",
+   "target": "<color=10,250,200>Immortal Coins: 200<BR>EXP: 15000<BR>Reputation: 1<BR>Items: Blood Qi Pill x20, Safflower Wine x20, Kung Pao Chicken x20</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：13000<BR>声望：1<BR>物品：黑曜石1个</color>",
+   "source": "<color=10,250,200>经验：13000<BR>声望：1<BR>物品：黑曜石1个</color>",
+   "source_sha256": "c41437862dd9bbb0ef51abd3db0a36832d47525261e7535939c8082b6c7edbf5",
+   "target": "<color=10,250,200>EXP: 13000<BR>Reputation: 1<BR>Items: Obsidian x1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：120<BR>经验：12350<BR>声望：1<BR>物品：鹤顶丹9个</color>",
+   "source": "<color=10,250,200>仙币：120<BR>经验：12350<BR>声望：1<BR>物品：鹤顶丹9个</color>",
+   "source_sha256": "ef7a7a65bf619a95e196f261418b715c081d9fa472127fa7cf3d74e925d85d88",
+   "target": "<color=10,250,200>Immortal Coins: 120<BR>EXP: 12350<BR>Reputation: 1<BR>Items: Crane Crest Pill x9</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：25200<BR>声望：1<BR>物品：镇心理气丹6个</color>",
+   "source": "<color=10,250,200>经验：25200<BR>声望：1<BR>物品：镇心理气丹6个</color>",
+   "source_sha256": "2cb6579f542f8aa1386d7a7760c99ca81af77dc67eb9e4cf71cf58d85cda5090",
+   "target": "<color=10,250,200>EXP: 25200<BR>Reputation: 1<BR>Items: Mind Calming Pill x6</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：17050<BR>声望：1<BR>物品：戒指1个</color>",
+   "source": "<color=10,250,200>经验：17050<BR>声望：1<BR>物品：戒指1个</color>",
+   "source_sha256": "9e32d163f60ea6acd684183f1779cfc53b555182eaa76586ba22171f15754128",
+   "target": "<color=10,250,200>EXP: 17050<BR>Reputation: 1<BR>Items: 1 ring</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：19500<BR>声望：1<BR>物品：知世酒3个</color>",
+   "source": "<color=10,250,200>经验：19500<BR>声望：1<BR>物品：知世酒3个</color>",
+   "source_sha256": "b40ab17be125689e7c57fb83f08e135a39b47ca8916457dbb7f387d699a91175",
+   "target": "<color=10,250,200>EXP: 19500<BR>Reputation: 1<BR>Items: Worldly Wisdom Wine x3</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：17100<BR>声望：1<BR>物品：项链1个</color>",
+   "source": "<color=10,250,200>经验：17100<BR>声望：1<BR>物品：项链1个</color>",
+   "source_sha256": "9c27edba0fe10dc6cbaec2e6571a44ad17b84898d6985b11418255fc38481a04",
+   "target": "<color=10,250,200>EXP: 17100<BR>Reputation: 1<BR>Items: 1 necklace</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：23000<BR>声望：1<BR>物品：本门派武器1件</color>",
+   "source": "<color=10,250,200>经验：23000<BR>声望：1<BR>物品：本门派武器1件</color>",
+   "source_sha256": "4bf6dea83da45bf9accb179721f953fd02229ca9b8a2f33803e103ebfecb0b95",
+   "target": "<color=10,250,200>EXP: 23000<BR>Reputation: 1<BR>Items: 1 weapon for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：13500<BR>声望：1<BR>物品：五色珍珠3个，月亮石1个</color>",
+   "source": "<color=10,250,200>经验：13500<BR>声望：1<BR>物品：五色珍珠3个，月亮石1个</color>",
+   "source_sha256": "d35d40e817c9cacfe1533c8b56fc1d01b088bc083669f071e31f13d341a76603",
+   "target": "<color=10,250,200>EXP: 13500<BR>Reputation: 1<BR>Items: 5-Color Pearl x3, Moonstone x1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：30000<BR>声望：1<BR>物品：七彩珍珠3个，混沌绿松石1个，黑暗闪灵钻1个，光之堇青石1个，本门派衣服1件，本门派头饰1件</color>",
+   "source": "<color=10,250,200>经验：30000<BR>声望：1<BR>物品：七彩珍珠3个，混沌绿松石1个，黑暗闪灵钻1个，光之堇青石1个，本门派衣服1件，本门派头饰1件</color>",
+   "source_sha256": "55c0d29ada6c7d23962394d9802cf4639bf13201b371de1e964305a7ade95232",
+   "target": "<color=10,250,200>EXP: 30000<BR>Reputation: 1<BR>Items: Rainbow Pearl x3, Chaos Turquoise x1, Dark Flash Spirit Diamond x1, Light Iolite x1, 1 piece of armour for your class, 1 headwear for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：100<BR>经验：17050<BR>声望：1<BR>物品：五行通商符10个，五行定位符5个，五行传送符5个</color>",
+   "source": "<color=10,250,200>仙币：100<BR>经验：17050<BR>声望：1<BR>物品：五行通商符10个，五行定位符5个，五行传送符5个</color>",
+   "source_sha256": "fdd9a9177b7539985fda1cf4268bbc7a085a8ff624c46acbc074db72cb1aee7d",
+   "target": "<color=10,250,200>Immortal Coins: 100<BR>EXP: 17050<BR>Reputation: 1<BR>Items: 5E Trade Charm x10, 5E Anchor Charm x5, 5E Port Charm x5</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：16500<BR>声望：1<BR>物品：本门派护腕1件</color>",
+   "source": "<color=10,250,200>经验：16500<BR>声望：1<BR>物品：本门派护腕1件</color>",
+   "source_sha256": "8a42413b5b72d9f2b519a40c14b78cf89af49d4847ff27617820548ecc1dc7e3",
+   "target": "<color=10,250,200>EXP: 16500<BR>Reputation: 1<BR>Items: 1 bracer for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：700<BR>经验：62000<BR>声望：1<BR>物品：项链1个</color>",
+   "source": "<color=10,250,200>仙币：700<BR>经验：62000<BR>声望：1<BR>物品：项链1个</color>",
+   "source_sha256": "ec7ff663775b8a94b5866242cbff790ba67f3035913012c086e9a8d17e5c4096",
+   "target": "<color=10,250,200>Immortal Coins: 700<BR>EXP: 62000<BR>Reputation: 1<BR>Items: 1 necklace</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：870<BR>经验：66000<BR>声望：1<BR>物品：蛇胆酒10个</color>",
+   "source": "<color=10,250,200>仙币：870<BR>经验：66000<BR>声望：1<BR>物品：蛇胆酒10个</color>",
+   "source_sha256": "aae4f9ef6324f1b54ba56dcc9c686ddae73dd5ddfbefa5eb8739f5518edbbb3d",
+   "target": "<color=10,250,200>Immortal Coins: 870<BR>EXP: 66000<BR>Reputation: 1<BR>Items: Snake Gall Wine x10</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：120<BR>经验：8500<BR>声望：1<BR>物品：翠松石1个</color>",
+   "source": "<color=10,250,200>仙币：120<BR>经验：8500<BR>声望：1<BR>物品：翠松石1个</color>",
+   "source_sha256": "9e8ed288655f12645a9deb7a8705da0a679c57291276f7fee6ac0df8d2f9f46c",
+   "target": "<color=10,250,200>Immortal Coins: 120<BR>EXP: 8500<BR>Reputation: 1<BR>Items: Turquoise Stone x1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：500<BR>经验：8000<BR>声望：10<BR>元神：200<BR>物品：本门派武器1件</color>",
+   "source": "<color=10,250,200>仙币：500<BR>经验：8000<BR>声望：10<BR>元神：200<BR>物品：本门派武器1件</color>",
+   "source_sha256": "af1657b2650159f09ec3b29d8971e0ff0defe0d33cc3bd973db913fe6093c8d7",
+   "target": "<color=10,250,200>Immortal Coins: 500<BR>EXP: 8000<BR>Reputation: 10<BR>Yuan Shen: 200<BR>Items: 1 weapon for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：800<BR>经验：120000<BR>声望：10<BR>元神：800<BR>物品：本门派衣服1件</color>",
+   "source": "<color=10,250,200>仙币：800<BR>经验：120000<BR>声望：10<BR>元神：800<BR>物品：本门派衣服1件</color>",
+   "source_sha256": "529cb6fb02871ef74084e7a559bce59a7eb9b243f046ce526d5260db77353013",
+   "target": "<color=10,250,200>Immortal Coins: 800<BR>EXP: 120000<BR>Reputation: 10<BR>Yuan Shen: 800<BR>Items: 1 piece of armour for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>完成\"月色五香\"得到最终奖励</color>",
+   "source": "<color=10,250,200>完成\"月色五香\"得到最终奖励</color>",
+   "source_sha256": "3bee8fe1f20ee077c989af46377ea48b370a2fb91737055cf544486b73c28b18",
+   "target": "<color=10,250,200>Get the final reward after completing \"Moonlit Five-Spice\"</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>完成\"血图天月\"得到最终奖励</color>",
+   "source": "<color=10,250,200>完成\"血图天月\"得到最终奖励</color>",
+   "source_sha256": "ccac9ebad370f8a595b8ae9127e8af377d402d1faf82ba6e4b2a065aad16ae5e",
+   "target": "<color=10,250,200>Get the final reward after completing \"Blood Map of Sky Moon\"</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>完成\"慈航普渡\"得到最终奖励</color>",
+   "source": "<color=10,250,200>完成\"慈航普渡\"得到最终奖励</color>",
+   "source_sha256": "879a083c9819bf44cb561a3e02728afd0280b0d84cd2cf4f67abf852324297b4",
+   "target": "<color=10,250,200>Get the final reward after completing \"Mercy Ferry\"</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：600<BR>经验：200000<BR>声望：5<BR>元神：600</color>",
+   "source": "<color=10,250,200>仙币：600<BR>经验：200000<BR>声望：5<BR>元神：600</color>",
+   "source_sha256": "23f7071aba4917cc84ff1adf49f34402e1044e1e466030bc0773eba2de760694",
+   "target": "<color=10,250,200>Immortal Coins: 600<BR>EXP: 200000<BR>Reputation: 5<BR>Yuan Shen: 600</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：1200<BR>经验：520000<BR>声望：10<BR>元神：1200<BR>物品：本门派武器1件</color>",
+   "source": "<color=10,250,200>仙币：1200<BR>经验：520000<BR>声望：10<BR>元神：1200<BR>物品：本门派武器1件</color>",
+   "source_sha256": "123ab8a5ad189fc2a35c8715637223ba17179351925b37c0b45694f4cd0dbe4a",
+   "target": "<color=10,250,200>Immortal Coins: 1200<BR>EXP: 520000<BR>Reputation: 10<BR>Yuan Shen: 1200<BR>Items: 1 weapon for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：1500<BR>经验：1400000<BR>声望：10<BR>元神：1500<BR>物品：本门派头饰1件</color>",
+   "source": "<color=10,250,200>仙币：1500<BR>经验：1400000<BR>声望：10<BR>元神：1500<BR>物品：本门派头饰1件</color>",
+   "source_sha256": "e15e79ea8a7b3c8b298fb063e8b356866a75c0f5cb8d64b961689072f0c25c5f",
+   "target": "<color=10,250,200>Immortal Coins: 1500<BR>EXP: 1400000<BR>Reputation: 10<BR>Yuan Shen: 1500<BR>Items: 1 headwear for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：1800<BR>经验：2210000<BR>声望：10<BR>元神：1800<BR>物品：本门派护腕1件</color>",
+   "source": "<color=10,250,200>仙币：1800<BR>经验：2210000<BR>声望：10<BR>元神：1800<BR>物品：本门派护腕1件</color>",
+   "source_sha256": "9875692d073c2d40215c8e285787c65380bba4ba71a975ef3b7fa3a790721a63",
+   "target": "<color=10,250,200>Immortal Coins: 1800<BR>EXP: 2210000<BR>Reputation: 10<BR>Yuan Shen: 1800<BR>Items: 1 bracer for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：2400<BR>经验：2400000<BR>声望：10<BR>元神：2400<BR>物品：本门派鞋子1双</color>",
+   "source": "<color=10,250,200>仙币：2400<BR>经验：2400000<BR>声望：10<BR>元神：2400<BR>物品：本门派鞋子1双</color>",
+   "source_sha256": "99c1ea70e848508c7179ab882307e9e417a4d18f1fc6d0dcfb884ee205a29a04",
+   "target": "<color=10,250,200>Immortal Coins: 2400<BR>EXP: 2400000<BR>Reputation: 10<BR>Yuan Shen: 2400<BR>Items: 1 pair of shoes for your class</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：4500<BR>经验：240000<BR>声望：10<BR>元神：4500</color>",
+   "source": "<color=10,250,200>仙币：4500<BR>经验：240000<BR>声望：10<BR>元神：4500</color>",
+   "source_sha256": "c24743e9145e00decd1c1feed6b9d9d4e411017aff9523ad82436a047ec49257",
+   "target": "<color=10,250,200>Immortal Coins: 4500<BR>EXP: 240000<BR>Reputation: 10<BR>Yuan Shen: 4500</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：5200<BR>经验：290000<BR>声望：10<BR>元神：5200</color>",
+   "source": "<color=10,250,200>仙币：5200<BR>经验：290000<BR>声望：10<BR>元神：5200</color>",
+   "source_sha256": "1af2f4488c7f0cc74fb1f517998e0441e8b1d308cd30cc8a22f7f28071da7bb3",
+   "target": "<color=10,250,200>Immortal Coins: 5200<BR>EXP: 290000<BR>Reputation: 10<BR>Yuan Shen: 5200</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：8100<BR>经验：440000<BR>声望：10<BR>元神：8100</color>",
+   "source": "<color=10,250,200>仙币：8100<BR>经验：440000<BR>声望：10<BR>元神：8100</color>",
+   "source_sha256": "7625cdaef75d91917be9736f889e72d2819413a61dd30d7ac9c790950fe80c08",
+   "target": "<color=10,250,200>Immortal Coins: 8100<BR>EXP: 440000<BR>Reputation: 10<BR>Yuan Shen: 8100</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：10000000</color>",
+   "source": "<color=10,250,200>经验：10000000</color>",
+   "source_sha256": "31759e950ef880ccb4684a10ee37b43a8c641a1427c3dc02fea66efae7c3b112",
+   "target": "<color=10,250,200>EXP: 10000000</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>经验：96938888<BR>物品：三次飞升礼包1个</color>",
+   "source": "<color=10,250,200>经验：96938888<BR>物品：三次飞升礼包1个</color>",
+   "source_sha256": "29a7b1cd8de592f3a982fa8fe2995915dd8f038ee6da5c49aa3180ac52bdbd83",
+   "target": "<color=10,250,200>EXP: 96938888<BR>Items: 3rd Ascension Pack x1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：40<BR>好感：100<BR>物品：比翼双飞符4个，蓝玫瑰5个，黑玫瑰5个</color>",
+   "source": "<color=10,250,200>仙币：40<BR>好感：100<BR>物品：比翼双飞符4个，蓝玫瑰5个，黑玫瑰5个</color>",
+   "source_sha256": "10412115d5276e38f5603e165a6cb21eee99e08a1cc8da3107c9edcd9ebcce96",
+   "target": "<color=10,250,200>Immortal Coins: 40<BR>Favor: 100<BR>Items: Twin Wings Talisman x4, Blue Rose x5, Black Rose x5</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：40<BR>好感：100<BR>物品：比翼双飞符4个，蓝玫瑰5个，紫玫瑰5个</color>",
+   "source": "<color=10,250,200>仙币：40<BR>好感：100<BR>物品：比翼双飞符4个，蓝玫瑰5个，紫玫瑰5个</color>",
+   "source_sha256": "0dd82cae17362b60169c5fb82b813b3c01c661b2700a9a665abff30e0256eb63",
+   "target": "<color=10,250,200>Immortal Coins: 40<BR>Favor: 100<BR>Items: Twin Wings Talisman x4, Blue Rose x5, Purple Rose x5</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：60<BR>好感：100<BR>物品：二生石1个，比翼双飞符6个，红玫瑰10个，黑玫瑰5个</color>",
+   "source": "<color=10,250,200>仙币：60<BR>好感：100<BR>物品：二生石1个，比翼双飞符6个，红玫瑰10个，黑玫瑰5个</color>",
+   "source_sha256": "a10c0aba1e62eacbce1d163ab3aa0dbc11bd5b1ee133bd6a1af96dd5dcdd5e95",
+   "target": "<color=10,250,200>Immortal Coins: 60<BR>Favor: 100<BR>Items: Two-Life Stone x1, Twin Wings Talisman x6, Red Rose x10, Black Rose x5</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>好感：100</color>",
+   "source": "<color=10,250,200>好感：100</color>",
+   "source_sha256": "5f6176781d5eed76599842c21617e7648c7202a37741fc598d31c2f7766d1b08",
+   "target": "<color=10,250,200>Favor: 100</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：1200<BR>好感：1200<BR>物品：礼花5个，爆竹5个，雪纷飞1个，心心相印1个，鸾凤合鸣1个</color>",
+   "source": "<color=10,250,200>仙币：1200<BR>好感：1200<BR>物品：礼花5个，爆竹5个，雪纷飞1个，心心相印1个，鸾凤合鸣1个</color>",
+   "source_sha256": "6ca34651104430a658ff9effd6755b553f631b63a4c4e0a048a23c9b4f36d0d3",
+   "target": "<color=10,250,200>Immortal Coins: 1200<BR>Favor: 1200<BR>Items: Festive Flare x5, Firecracker x5, Snow Flurry x1, Hearts Aligned x1, Phoenix Harmony x1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：600<BR>好感：600<BR>物品：礼花5个，星光灿烂1个，荧光点点1个</color>",
+   "source": "<color=10,250,200>仙币：600<BR>好感：600<BR>物品：礼花5个，星光灿烂1个，荧光点点1个</color>",
+   "source_sha256": "18d7a6f81752b53477fef3f1b43ab9a7bb8b06230a797216c31783d60983c66c",
+   "target": "<color=10,250,200>Immortal Coins: 600<BR>Favor: 600<BR>Items: Festive Flare x5, Starlight Splendor x1, Firefly Sparks x1</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：840<BR>经验：21750/43500/65250/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：840<BR>经验：21750/43500/65250/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "4ac594ee8f2d6d1d57ea50cf128d5932b61a4cdf7d45d55fc393cf56757920f8",
+   "target": "<color=10,250,200>Immortal Coins: 840<BR>EXP: 21750/43500/65250/100000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：860<BR>经验：22800/45600/68400/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：860<BR>经验：22800/45600/68400/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "3e63be6c44e91a84b2025377691cf8c12ed97af6516a8e58017bf1d5f0b4329c",
+   "target": "<color=10,250,200>Immortal Coins: 860<BR>EXP: 22800/45600/68400/100000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：100<BR>经验：12300/24600/36900/80000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：100<BR>经验：12300/24600/36900/80000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "499029d496d09ae48fbe07c3afc6a056659213da50f7ade4347b489a0028320d",
+   "target": "<color=10,250,200>Immortal Coins: 100<BR>EXP: 12300/24600/36900/80000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：810<BR>经验：20550/41100/61650/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：810<BR>经验：20550/41100/61650/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "ab01220bc5aa04076f779e6c3eb1ef0770f99ba32fed740cef3af98efcb44402",
+   "target": "<color=10,250,200>Immortal Coins: 810<BR>EXP: 20550/41100/61650/100000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：800<BR>经验：19950/39900/59850/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：800<BR>经验：19950/39900/59850/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "f76f9d799617bd6b45aaa74699fb609a1ebb2d2cef096932321a1cea9a3b02d7",
+   "target": "<color=10,250,200>Immortal Coins: 800<BR>EXP: 19950/39900/59850/100000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：790<BR>经验：20100/40200/60300/85000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：790<BR>经验：20100/40200/60300/85000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "b23d5de2d56fd637b717bf502c5767711fd94e6669a0d079797fa7997fb3ecd0",
+   "target": "<color=10,250,200>Immortal Coins: 790<BR>EXP: 20100/40200/60300/85000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：50<BR>经验：450/900/1350/3000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：50<BR>经验：450/900/1350/3000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "95364971279424f21d2a88d5e24e3e303c74723f282aea309788f7e8e62d230c",
+   "target": "<color=10,250,200>Immortal Coins: 50<BR>EXP: 450/900/1350/3000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：60<BR>经验：1500/3000/4500/9000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：60<BR>经验：1500/3000/4500/9000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "5f86c7bad2328a0dd8520a1fa7d1c2af33e5511ac0b6ef04a1f3596a9d28332b",
+   "target": "<color=10,250,200>Immortal Coins: 60<BR>EXP: 1500/3000/4500/9000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：80<BR>经验：5700/11400/17100/35000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：80<BR>经验：5700/11400/17100/35000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "f5c890cd511ae91034d17347b9f593593cde12e64e5644122963bbc4007b03b0",
+   "target": "<color=10,250,200>Immortal Coins: 80<BR>EXP: 5700/11400/17100/35000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：40<BR>经验：300/600/900/1800（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：40<BR>经验：300/600/900/1800（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "f82403f6b0a481003c81c4970e8c230366d84905359b4b35714cc6e7efeab6b9",
+   "target": "<color=10,250,200>Immortal Coins: 40<BR>EXP: 300/600/900/1800 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：40<BR>经验：150/300/450/1000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：40<BR>经验：150/300/450/1000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "19698306c34dfa90ed3405c5b9ab260513350be348b57f92260172a5391c73d0",
+   "target": "<color=10,250,200>Immortal Coins: 40<BR>EXP: 150/300/450/1000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：90<BR>经验：7500/15000/22500/40000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：90<BR>经验：7500/15000/22500/40000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "a57be88861262e29420c2dcb7777d75f00e14821ec9f44f201a219ff3a5518bd",
+   "target": "<color=10,250,200>Immortal Coins: 90<BR>EXP: 7500/15000/22500/40000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：90<BR>经验：9750/19500/29250/60000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：90<BR>经验：9750/19500/29250/60000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "e7116e92a44ac69af70bfd7ec181834d8ca1fec5df6af55a0bc8325f76e0ff20",
+   "target": "<color=10,250,200>Immortal Coins: 90<BR>EXP: 9750/19500/29250/60000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：730<BR>经验：16500/33000/49500/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：730<BR>经验：16500/33000/49500/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "5f334adda130d354a810010b63aaa44cc14038df628ceccfe9ed51ca1b07b8aa",
+   "target": "<color=10,250,200>Immortal Coins: 730<BR>EXP: 16500/33000/49500/100000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：620<BR>经验：13950/27900/41850/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：620<BR>经验：13950/27900/41850/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "d11f5429030faa966efee9caf87e37fa58e96bfeeaf1688edf59051da75a4a2e",
+   "target": "<color=10,250,200>Immortal Coins: 620<BR>EXP: 13950/27900/41850/100000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：60<BR>经验：750/1500/2250/4500（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：60<BR>经验：750/1500/2250/4500（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "502e7c96951e9311dfd51fc874750803760fd121f7fa9df4519720f06e240bec",
+   "target": "<color=10,250,200>Immortal Coins: 60<BR>EXP: 750/1500/2250/4500 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：80<BR>经验：4125/8250/12375/25000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：80<BR>经验：4125/8250/12375/25000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "1e78bcab8742c782a0e2aa4e82b43aed821ca10fc82ff82c27fe0cf3e1fcd23d",
+   "target": "<color=10,250,200>Immortal Coins: 80<BR>EXP: 4125/8250/12375/25000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：70<BR>经验：2850/5700/8550/10000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：70<BR>经验：2850/5700/8550/10000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "f8846e6d4391e7cc50cd3f09277ad84009b9c63687e7b08f87894868467e3c54",
+   "target": "<color=10,250,200>Immortal Coins: 70<BR>EXP: 2850/5700/8550/10000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：50<BR>经验：600/1200/1800/3000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：50<BR>经验：600/1200/1800/3000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "67e3374a8289939e6d0ab898a85678db3c58a121a9d080b15c2c97ce88ebaaed",
+   "target": "<color=10,250,200>Immortal Coins: 50<BR>EXP: 600/1200/1800/3000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：650<BR>经验：14850/29700/43550/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：650<BR>经验：14850/29700/43550/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "6ee01d19d6b46f22cdbb3022ffa87ea72543ad231d0d136f7773f69b75c939a3",
+   "target": "<color=10,250,200>Immortal Coins: 650<BR>EXP: 14850/29700/43550/100000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：70<BR>经验：2175/4350/6525/10000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source": "<color=10,250,200>仙币：70<BR>经验：2175/4350/6525/10000（未飞升和一飞/二飞/三飞/四飞）<BR>物品：有小机会得到材料</color>",
+   "source_sha256": "0242bf36c194a3c2cb6b3561678a65b3fa7e95cec328e8aea9b2404238014318",
+   "target": "<color=10,250,200>Immortal Coins: 70<BR>EXP: 2175/4350/6525/10000 (up to 1st/2nd/3rd/4th Ascension)<BR>Items: a small chance of materials</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：700<BR>经验：15750/31500/47250/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：700<BR>经验：15750/31500/47250/100000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "3ec4cac450919df143dedc4f2db441cf0b3cae7c91973381dd2a1045738836aa",
+   "target": "<color=10,250,200>Immortal Coins: 700<BR>EXP: 15750/31500/47250/100000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
+   "checks": []
+  },
+  {
+   "key": "<color=10,250,200>仙币：810<BR>经验：20550/41100/61650/90000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source": "<color=10,250,200>仙币：810<BR>经验：20550/41100/61650/90000（未飞升和一飞/二飞/三飞/四飞）</color>",
+   "source_sha256": "3219ef30e996639012d20d98f190fa42c88b979f5e186cf0b4366cede57788f0",
+   "target": "<color=10,250,200>Immortal Coins: 810<BR>EXP: 20550/41100/61650/90000 (up to 1st/2nd/3rd/4th Ascension)</color>",
+   "status": "machine",
    "checks": []
   }
  ]

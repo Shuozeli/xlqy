@@ -226,25 +226,21 @@ fn v8_migration_defaults_maintenance_off_and_rejects_backported_enablement() {
     assert_eq!(legacy.schema_version, ASSISTANT_CONFIG_SCHEMA_VERSION);
     assert_eq!(legacy.config_revision, 41);
     assert!(!legacy.config.auto_repair);
-    assert!(!legacy.config.auto_identify);
 
-    for edit in [(true, false), (false, true)] {
-        // Arrange: claiming a v9 field under v8 is ambiguous.
-        let mut smuggled = AssistantProfile {
-            schema_version: 8,
-            ..Default::default()
-        };
-        smuggled.config.auto_repair = edit.0;
-        smuggled.config.auto_identify = edit.1;
-        let before = smuggled.clone();
+    // Arrange: claiming a v9 field under v8 is ambiguous.
+    let mut smuggled = AssistantProfile {
+        schema_version: 8,
+        ..Default::default()
+    };
+    smuggled.config.auto_repair = true;
+    let before = smuggled.clone();
 
-        // Act
-        let result = migrate_profile(&mut smuggled);
+    // Act
+    let result = migrate_profile(&mut smuggled);
 
-        // Assert
-        assert!(result.is_err());
-        assert_eq!(smuggled, before);
-    }
+    // Assert
+    assert!(result.is_err());
+    assert_eq!(smuggled, before);
 }
 
 #[test]

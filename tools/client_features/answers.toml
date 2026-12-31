@@ -1,0 +1,33 @@
+# Commands that change nothing and only ask the server something, and where the
+# player sees the answer. A button that sends one of these and shows nothing is
+# broken, although its event and its command both exist. So every way to it
+# stands here with a test that presses it and looks at what is shown.
+#
+# shows   the words in the test that name what the player sees
+# events  every UiEvent that asks this; `Select...` events only pick a row
+# tests   "<file>::<test>"; together they name every event, each names `shows`
+
+["Team::InspectAttributes"]
+shows = "WindowId::UserData"
+events = ["Social::Attributes", "TeamAction::InspectAttributes", "PlayerMenuAction::Attributes"]
+tests = ["client/crates/core/src/player_sheet_tests.rs::every_way_opens_the_window_and_shows_the_page_of_the_player_who_was_picked"]
+
+["Team::InspectEquipment"]
+shows = "WindowId::UserData"
+events = ["Social::Equipment", "TeamAction::InspectEquipment", "PlayerMenuAction::Equipment"]
+tests = ["client/crates/core/src/player_sheet_tests.rs::every_way_opens_the_window_and_shows_the_page_of_the_player_who_was_picked"]
+
+["Team::InspectCoordinates"]
+shows = "WindowId::UserData"
+events = ["TeamAction::Locate"]
+tests = ["client/crates/core/src/player_sheet_tests.rs::every_way_opens_the_window_and_shows_the_page_of_the_player_who_was_picked"]
+
+["FriendInspect"]
+shows = "WindowId::UserData"
+events = ["Social::Profile", "FriendInspect", "PlayerMenuAction::Profile"]
+tests = ["client/crates/core/src/player_sheet_tests.rs::every_way_opens_the_window_and_shows_the_page_of_the_player_who_was_picked"]
+
+["GuildInspect"]
+shows = "shown_guild"
+events = ["Social::Guild", "PlayerMenuAction::Guild"]
+tests = ["client/crates/core/src/player_sheet_tests.rs::a_guild_is_shown_only_for_the_player_asked_about_last"]

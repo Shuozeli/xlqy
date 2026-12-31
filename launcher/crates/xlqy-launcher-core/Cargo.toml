@@ -1,6 +1,6 @@
 [package]
 name = "xlqy-launcher-core"
-version = "0.5.6"
+version = "0.5.10"
 description = "XLQY launcher core: verified downloader, install transaction, launch (no UI)"
 edition.workspace = true
 license.workspace = true
@@ -28,16 +28,23 @@ hex = "0.4"
 xlqy-dist-core = { path = "../../../dist/crates/xlqy-dist-core" }
 anyhow = "1"
 ed25519-dalek = "2"
-flatbuffers = "25.12.19"
+flatbuffers = "26.12.11"
 getrandom = "0.2"
 hex = "0.4"
 # Install-time XSF sprite conversion (xsf/); png is the version Tauri and
 # the client already lock, zstd the one the workspace already locks.
 png = "0.18"
+# Install-time block pictures (xbp.rs): WebP in, BC7 blocks out.
+image-webp = "0.2.4"
 serde_json = "1"
 sha2 = "0.10"
 zstd = { version = "0.13", default-features = false }
 ureq = { version = "3.4", default-features = false, features = ["rustls", "platform-verifier", "gzip"] }
+
+# The encoder of the block pictures comes with compiled kernels, none of them
+# for Android: the phone reads the pictures as they are.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+intel_tex_2 = "0.5"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

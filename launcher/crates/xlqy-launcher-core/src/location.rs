@@ -18,11 +18,12 @@ pub const SUBFOLDER: &str = "XLQY";
 
 const GIB: u64 = 1024 * 1024 * 1024;
 
-/// Free space a first install needs before the manifest is known: the game
-/// tree (about 3.2 GiB), the XSF sprite packs written at install time and
-/// the download cache, rounded up. The install checks the exact figure
-/// again once it has the manifest.
-pub const FIRST_INSTALL_BYTES: u64 = 6 * GIB;
+/// Free space a first install needs before the manifest is known: the
+/// download or the files it comes from, the game tree and the pictures made
+/// at install time. With the margin it is the 18 GB of the guides, a little
+/// more than what the install itself asks for (`install.rs`, exact, once it
+/// has the manifest).
+pub const FIRST_INSTALL_BYTES: u64 = 16_350_000_000;
 
 /// Margin on top of what an operation needs: 10%, at least 256 MiB.
 pub fn with_margin(bytes: u64) -> u64 {
@@ -89,7 +90,8 @@ pub enum Problem {
     NotEnoughSpace { need: u64, free: u64 },
 }
 
-fn gb(bytes: u64) -> String {
+/// As the Windows Explorer counts them.
+pub fn gb(bytes: u64) -> String {
     format!("{:.1}", bytes as f64 / GIB as f64)
 }
 
@@ -236,18 +238,31 @@ pub fn is_game_root(dir: &Path) -> bool {
     dir.join("state").join("installed.xst").is_file() || dir.join("versions").is_dir()
 }
 
+/// Entries the launcher creates in a game root ([`crate::layout::Layout`]).
+pub(crate) const GAME_ROOT_ENTRIES: &[&str] = &["versions", "staging", "state", "logs"];
+
+/// What a first install that stopped (disk full, cancelled) leaves: only the
+/// launcher's own entries. The next one goes on there.
+fn is_unfinished_install(dir: &Path) -> bool {
+    dir.join("state").is_dir()
+        && fs::read_dir(dir).is_ok_and(|mut entries| {
+            entries.all(|e| e.is_ok_and(|e| GAME_ROOT_ENTRIES.iter().any(|name| e.file_name() == *name)))
+        })
+}
+
 fn is_empty_dir(dir: &Path) -> bool {
     fs::read_dir(dir).is_ok_and(|mut it| it.next().is_none())
 }
 
 /// The game root for a folder the player picked in the folder picker: the
-/// folder itself when it is missing, empty or already a game root;
+/// folder itself when it is missing, empty or already a game root (also one
+/// whose first install stopped);
 /// otherwise (other files in it, or a drive root) its `XLQY` subfolder.
 pub fn resolve_choice(picked: &Path) -> PathBuf {
     if is_volume_root(picked) {
         return picked.join(SUBFOLDER);
     }
-    if !picked.exists() || is_empty_dir(picked) || is_game_root(picked) {
+    if !picked.exists() || is_empty_dir(picked) || is_game_root(picked) || is_unfinished_install(picked) {
         return picked.to_path_buf();
     }
     picked.join(SUBFOLDER)
@@ -284,7 +299,7 @@ pub fn check(path: &Path, purpose: &Purpose, rules: &Rules, disk: &dyn Disk) -> 
         if !path.is_dir() {
             return Err(Problem::NotAFolder);
         }
-        let reuse = matches!(purpose, Purpose::Install) && is_game_root(path);
+        let reuse = matches!(purpose, Purpose::Install) && (is_game_root(path) || is_unfinished_install(path));
         if !reuse && !is_empty_dir(path) {
             return Err(Problem::NotEmpty);
         }
@@ -309,9 +324,10 @@ pub fn check(path: &Path, purpose: &Purpose, rules: &Rules, disk: &dyn Disk) -> 
 
 /// Front-end check of a first-install location (Setup's 安装 button, the
 /// CLI): [`check`] with the free space a first install needs, none when
-/// `dir` already holds the game (Setup over an install updates it).
+/// `dir` already holds the game (Setup over an install updates it) or a part
+/// of it (the install itself knows what is still missing).
 pub fn check_first_install(dir: &Path, launcher_owned: Vec<PathBuf>, disk: &dyn Disk) -> Result<(), Problem> {
-    let need = if is_game_root(dir) { 0 } else { FIRST_INSTALL_BYTES };
+    let need = if is_game_root(dir) || is_unfinished_install(dir) { 0 } else { FIRST_INSTALL_BYTES };
     check(dir, &Purpose::Install, &Rules::for_this_machine(launcher_owned, need), disk)
 }
 
@@ -412,6 +428,27 @@ mod tests {
         assert_eq!(result, Err(Problem::NotEnoughSpace { need, free: 2 * GIB }));
         let text = result.unwrap_err().to_string();
         assert!(text.contains("磁盘空间不足") && text.contains("2.0 GB"), "{text}");
+    }
+
+    #[test]
+    fn a_stopped_first_install_goes_on_in_its_folder() {
+        // Arrange: what is left after a full disk; and the same beside a letter.
+        let dir = tempfile::tempdir().unwrap();
+        let (stopped, mine) = (dir.path().join("game"), dir.path().join("mine"));
+        for root in [&stopped, &mine] {
+            for name in ["state", "logs", "staging/blobs"] {
+                fs::create_dir_all(root.join(name)).unwrap();
+            }
+        }
+        fs::write(mine.join("letter.txt"), "mine").unwrap();
+
+        // Act
+        let goes_on = check_first_install(&stopped, Vec::new(), &FakeDisk { free: Some(GIB), ..FakeDisk::roomy() });
+        let refused = check_first_install(&mine, Vec::new(), &FakeDisk::roomy());
+
+        // Assert
+        assert_eq!((goes_on, refused), (Ok(()), Err(Problem::NotEmpty)));
+        assert_eq!((resolve_choice(&stopped), resolve_choice(&mine)), (stopped, mine.join(SUBFOLDER)));
     }
 
     #[test]

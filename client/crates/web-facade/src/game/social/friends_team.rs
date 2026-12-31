@@ -42,39 +42,42 @@ impl WebClient {
         let action = match action {
             SocialAction::FriendAdd { name } => act("friendadd", name.trim().to_owned()),
             SocialAction::FriendRemove { name } => act("frienddel", name),
-            SocialAction::FriendDecision { accept } => {
-                let invitation = world
-                    .pending_friend_invitation
-                    .as_ref()
+            SocialAction::FriendDecision { requester, accept } => {
+                world
+                    .pending_friend_invitations
+                    .iter()
+                    .find(|open| open.requester == requester)
                     .ok_or(xlqy_core::tr!("没有待处理的好友请求"))?;
                 let verb = if accept {
                     "friendaccept"
                 } else {
                     "friendreject"
                 };
-                act(verb, invitation.requester.clone())
+                act(verb, requester)
             }
             SocialAction::TeamCreate => act("newteam", String::new()),
             SocialAction::TeamInvite { name } => act("teaminvite", name.trim().to_owned()),
-            SocialAction::TeamDecision { accept } => {
-                let invitation = world
-                    .pending_team_invitation
-                    .as_ref()
+            SocialAction::TeamDecision { leader, accept } => {
+                world
+                    .pending_team_invitations
+                    .iter()
+                    .find(|open| open.leader == leader)
                     .ok_or(xlqy_core::tr!("没有待处理的组队邀请"))?;
                 let verb = if accept { "teamaccept" } else { "teamreject" };
-                act(verb, invitation.leader.clone())
+                act(verb, leader)
             }
-            SocialAction::TeamApplicationDecision { accept } => {
-                let application = world
-                    .pending_team_application
-                    .as_ref()
+            SocialAction::TeamApplicationDecision { applicant, accept } => {
+                world
+                    .pending_team_applications
+                    .iter()
+                    .find(|open| open.applicant == applicant)
                     .ok_or(xlqy_core::tr!("没有待处理的入队申请"))?;
                 let verb = if accept {
                     "teamapplicationaccept"
                 } else {
                     "teamapplicationreject"
                 };
-                act(verb, application.applicant.clone())
+                act(verb, applicant)
             }
             SocialAction::TeamLeave => act("leaveteam", String::new()),
             SocialAction::TeamKick { member: index } => act("kick", member(index)?),

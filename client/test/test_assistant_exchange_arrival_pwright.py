@@ -176,8 +176,21 @@ def test_item_and_reward_gates_separate_arrival_from_exchange():
     assert family == "exp"
 
 
+def test_the_experience_may_come_with_one_random_reward():
+    # Arrange
+    before, rewarded = snapshots()
+    rewarded["character"]["numen"] = 1
+
+    # Act
+    family = SUBJECT.assert_reward(before, rewarded, 3)
+
+    # Assert
+    assert family == "numen"
+
+
 @pytest.mark.parametrize("mutation", ("early_item", "early_reward", "early_exhaustion",
-                                      "new_run_id", "multiple_rewards", "fame_only"))
+                                      "new_run_id", "two_random_rewards", "no_experience",
+                                      "fame_only"))
 def test_item_and_reward_gates_reject_false_green(mutation):
     # Arrange
     before, rewarded = snapshots()
@@ -190,15 +203,17 @@ def test_item_and_reward_gates_reject_false_green(mutation):
         quiet["chat"] = [{"text": SUBJECT.EXHAUSTED}]
     elif mutation == "new_run_id":
         quiet["status"]["run_id"] = 4
-    elif mutation == "multiple_rewards":
-        rewarded["character"]["numen"] = 1
+    elif mutation == "two_random_rewards":
+        rewarded["character"].update(numen=1, gold=1)
+    elif mutation == "no_experience":
+        rewarded["character"].update(exp=0, gold=1)
     else:
         rewarded["character"]["exp"] = 0
         rewarded["character"]["fame"] = 1
 
     # Act / Assert
     with pytest.raises(AssertionError):
-        if mutation in ("multiple_rewards", "fame_only"):
+        if mutation in ("two_random_rewards", "no_experience", "fame_only"):
             SUBJECT.assert_reward(before, rewarded, 3)
         else:
             SUBJECT.assert_quiet(before, quiet, 3)

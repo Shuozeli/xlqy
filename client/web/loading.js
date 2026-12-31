@@ -17,6 +17,14 @@
 // bar shows a retry button that resumes in the page (no reload, bytes kept)
 // and, when the page names one (`xlqy-fallback-entry`), a link to the backup
 // entry page. A start-up crash shows the message and reloads on retry.
+// A browser too old for the game is told so: before the download when it lacks
+// WebAssembly reference types (Chromium < 96), or when it cannot read the page's
+// module (Chromium < 89). One that cannot even read this file gets the same
+// text from the small script after it in client/index.html.
+// On a phone nothing is fetched until the player has chosen the web version
+// (web/phone_gate.js).
+// The page also names how many bytes travel (`xlqy-wasm-packed`: servers send
+// the WASM compressed): the bar counts those, not the unpacked ones.
 // The language follows the client rule (runtime/locale_pref.rs): `?locale=`,
 // then the remembered `xlqy.locale`, then the browser language (zh* is
 // Chinese, anything else English), Chinese when nothing is known.
@@ -30,12 +38,15 @@
       index: "加载资源索引",
       start: "启动中",
       failed: "加载失败，请检查网络后重试",
+      noGraphics: "画面打不开：显卡没有响应。请重试，或更新显卡驱动",
+      oldBrowser: "这个浏览器太旧，打不开网页版。请用新版的 Edge 或 Chrome，或者下载电脑版。",
       retry: "重试",
       fallback: "切换备用线路",
       step: (n, of) => `第 ${n}/${of} 步`,
-      rate: (speed, seconds) => `${speed} MB/s · 还需约 ${seconds}`,
+      size: (received, total) => `约 ${received} / ${total} MB`,
+      rate: (speed, seconds) => `${speed} · 还需约 ${seconds}`,
       seconds: (n) => (n >= 60 ? `${Math.ceil(n / 60)} 分钟` : `${Math.max(1, Math.round(n))} 秒`),
-      hintDownload: "首次进入需要下载游戏，之后再进入会快很多",
+      hintDownload: "首次进入需要下载游戏，进城时再下约 20 MB，之后会快很多",
       hintStart: "正在启动，请稍候，不要关闭页面",
     },
     en: {
@@ -44,12 +55,15 @@
       index: "Loading asset index",
       start: "Starting",
       failed: "Loading failed. Check your network and try again.",
+      noGraphics: "No picture: the graphics card did not answer. Try again, or update its driver.",
+      oldBrowser: "This browser is too old for the web version. Use a current Edge or Chrome, or download the desktop version.",
       retry: "Retry",
       fallback: "Try the backup server",
       step: (n, of) => `Step ${n}/${of}`,
-      rate: (speed, seconds) => `${speed} MB/s · about ${seconds} left`,
+      size: (received, total) => `about ${received} / ${total} MB`,
+      rate: (speed, seconds) => `${speed} · about ${seconds} left`,
       seconds: (n) => (n >= 60 ? `${Math.ceil(n / 60)} min` : `${Math.max(1, Math.round(n))} s`),
-      hintDownload: "The first visit downloads the game; later visits are much faster",
+      hintDownload: "The first visit downloads the game, and about 20 MB more in the city; later visits are much faster",
       hintStart: "Starting, please wait and keep this page open",
     },
   };
@@ -71,6 +85,10 @@
     moduleMs: 30000,
     backoffMs: [500, 1000, 2000, 4000, 8000],
   };
+  // A module with one table of externref, as the client has.
+  const REFERENCE_TYPES = [0, 0x61, 0x73, 0x6d, 1, 0, 0, 0, 4, 4, 1, 0x6f, 0, 0];
+  // The page's script waits for it when there is no use going on.
+  const NEVER = new Promise(() => {});
   // winit starts its event loop by throwing this on purpose.
   const CONTROL_FLOW = "Using exceptions for control flow";
 
@@ -89,16 +107,40 @@
     return "zh";
   }
 
+  /** What a browser too old for the game lacks, or null. */
+  function missingFeature(window) {
+    const wasm = window.WebAssembly;
+    if (!wasm || typeof wasm.validate !== "function") return "WebAssembly";
+    return wasm.validate(new Uint8Array(REFERENCE_TYPES)) ? null : "WebAssembly reference types";
+  }
+
+  /** Whether `error` says that this browser cannot read the game's script.
+   * One that knows Object.hasOwn is new enough: there it is another script. */
+  function unreadable(error, message, window) {
+    const syntax = (error && error.name === "SyntaxError") || /\bSyntaxError\b/.test(message);
+    return syntax && !(window.Object && window.Object.hasOwn);
+  }
+
   function megabytes(bytes) {
     return (bytes / (1024 * 1024)).toFixed(1);
+  }
+
+  // Slow lines in KB/s: "0.1 MB/s" says too little.
+  function speed(perSecond) {
+    const kilobytes = perSecond / 1024;
+    return kilobytes < 1024 ? `${Math.round(kilobytes)} KB/s` : `${megabytes(perSecond)} MB/s`;
   }
 
   // The loader's state machine; `view.render(model)` draws it, `view.remove()`
   // takes it off the page; `report(stage, error)` hears a failure (the page's
   // error reporting, web/observe).
   // `options`: `bases` (origins, the page's first), `policy` (POLICY
-  // overrides), `reload` (retry after a start-up failure), `fallbackEntry`
-  // and `page` (the backup entry page and the current page URL).
+  // overrides), `reload` (retry after a start-up failure), `noGraphics`
+  // (whether the graphics card is why: graphics_card.js), `missing` (what the
+  // browser lacks, missingFeature), `engine` (its globals), `fallbackEntry`
+  // and `page` (the backup entry page and the current page URL), `packed`
+  // (how many bytes of the WASM travel) and `ready` (a promise the downloads
+  // wait for).
   function createLoader(view, locale, clock, report, options) {
     const text = TEXT[locale] || TEXT.zh;
     const now = clock || (() => Date.now());
@@ -111,10 +153,14 @@
       total: 0,
       fraction: 0,
       failed: false,
+      noGraphics: false,
+      oldBrowser: false,
       resumable: false,
       done: false,
       startedAt: null,
     };
+    // The share of `total` that travels; 1 when the page does not say.
+    const weight = () => (config.packed > 0 && config.packed < state.total ? config.packed / state.total : 1);
     const history = [];
     // Counters for browser tests; `preferred` is the origin new requests start on.
     const network = { attempts: 0, retries: 0, resumed: 0, restarted: 0, mirrored: 0, preferred: 0, lastError: null };
@@ -136,7 +182,8 @@
       remember(state.failed ? "failed" : state.stage);
       let detail = "";
       if (state.stage === "download" && state.total > 0) {
-        detail = `${megabytes(state.received)} / ${megabytes(state.total)} MB`;
+        const [received, total] = [state.received * weight(), state.total * weight()].map(megabytes);
+        detail = weight() < 1 ? text.size(received, total) : `${received} / ${total} MB`;
       }
       let rate = "";
       if (!state.failed && state.stage === "download" && state.total > 0 && state.startedAt !== null) {
@@ -144,23 +191,29 @@
         if (elapsed >= RATE_MIN_MS && state.received > 0) {
           const perSecond = (state.received * 1000) / elapsed;
           const left = Math.max(0, state.total - state.received) / perSecond;
-          rate = text.rate(megabytes(perSecond), text.seconds(left));
+          rate = text.rate(speed(perSecond * weight()), text.seconds(left));
         }
       }
       view.render({
         name: text.name,
         stage: state.failed ? "failed" : state.stage,
-        title: state.failed ? text.failed : text[state.stage],
+        title: state.failed ? failure() : text[state.stage],
         detail: state.failed ? "" : detail,
         fraction: state.fraction,
         retry: state.failed ? text.retry : null,
-        fallback: state.failed ? fallback : null,
+        // Another server has the same game.
+        fallback: state.failed && !state.oldBrowser ? fallback : null,
         percent: `${Math.floor(state.fraction * 100)}%`,
         step: state.failed ? "" : text.step(STAGE_STEP[state.stage], 3),
         rate,
         hint: state.failed ? "" : state.stage === "download" ? text.hintDownload : text.hintStart,
         busy: !state.failed && state.stage !== "download",
       });
+    }
+
+    function failure() {
+      if (state.oldBrowser) return text.oldBrowser;
+      return state.noGraphics ? text.noGraphics : text.failed;
     }
 
     function advance(fraction) {
@@ -190,6 +243,8 @@
         const message = String((error && (error.message || error.reason)) || error || "");
         if (message.includes(CONTROL_FLOW)) return false;
         state.failed = true;
+        state.oldBrowser = !!config.missing || unreadable(error, message, config.engine || root);
+        state.noGraphics = !!(config.noGraphics && config.noGraphics());
         state.resumable = !!resumable;
         render();
         if (report) {
@@ -228,6 +283,7 @@
       // join them; the total length must match the page's figure. A part
       // that used up its attempts shows the retry button and waits for it.
       wasm(parts, total, fetchFn) {
+        if (config.missing) return NEVER;
         if (!wasmPromise) wasmPromise = downloadWasm(parts, total, fetchFn);
         return wasmPromise;
       },
@@ -235,6 +291,8 @@
       // deadline per attempt, moving to the next origin on failure; a URL
       // tried before gets a query so the browser does not reuse its failure.
       async module(path, importFn) {
+        if (config.missing) return NEVER;
+        await config.ready;
         const load = importFn || ((url) => import(url));
         let lastError = null;
         for (let attempt = 0; attempt < policy.attempts; attempt += 1) {
@@ -268,6 +326,7 @@
     }
 
     async function downloadWasm(parts, total, fetchFn) {
+      await config.ready;
       const get = fetchFn || root.fetch.bind(root);
       const jobs = parts.map((part) =>
         typeof part === "string" ? { path: part, size: null, chunks: [], received: 0 } : { ...part, chunks: [], received: 0 },
@@ -388,7 +447,8 @@
       }
     }
 
-    render();
+    if (config.missing) loader.fail(new Error(`browser too old: no ${config.missing}`));
+    else render();
     return loader;
   }
 
@@ -546,6 +606,10 @@
         fallbackEntry: pageMeta(document, "xlqy-fallback-entry"),
         page: window.location.href,
         reload: () => window.location.reload(),
+        noGraphics: () => !!window.xlqyNoGraphics,
+        missing: missingFeature(window),
+        packed: Number(pageMeta(document, "xlqy-wasm-packed")),
+        ready: window.xlqyPhoneGate && window.xlqyPhoneGate.ask(window, locale),
       },
     );
     // The deployed page lists its WASM parts: start them now, while the
@@ -575,6 +639,7 @@
     resolveBases,
     parseParts,
     megabytes,
+    missingFeature,
     createLoader,
     install,
   };

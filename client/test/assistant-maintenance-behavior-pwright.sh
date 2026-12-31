@@ -105,21 +105,21 @@ trap cleanup EXIT
 
 # Arrange: the server clock was paused before login, so the source callback
 # lifetime starts at zero. Require a complete playable frame and the exact
-# damaged/unidentified source item before editing the assistant configuration.
+# damaged source item before editing the assistant configuration.
 wait_for "(() => { const r=JSON.parse(window.xlqy_render()); return window.xlqy_ready === true && r.frame_rendered === true && r.map?.ready === true && r.map.background?.failed === 0 && r.map.textures?.failed === 0 && r.player?.sprite_drawn === true && r.actor_sprites?.failed === 0 && r.assistant_status_ui?.synchronized === true && r.assistant_config_ui?.initialized === true && r.assistant_config_ui?.config_version === 13; })()"
 wait_for "(() => { const item=JSON.parse(window.xlqy_render()).inventory_state?.bag?.find(item => item.index === 7); return item?.name === '金鳞刀' && item.quantity === 1; })()"
 pw press e >/dev/null
 wait_for "JSON.parse(window.xlqy_ui_state()).open.includes('Inventory')"
 wait_for "(() => { const icon=JSON.parse(window.xlqy_render()).ui_trace.nodes.find(node => node.id === 'inventory.bag.7.icon'); return icon?.visible === true && icon.components?.image_asset_state === 'Loaded'; })()"
 hover_semantic inventory.bag.7
-wait_for "(() => JSON.parse(window.xlqy_render()).ui_trace.nodes.some(node => node.id.startsWith('inventory.tooltip.line.') && node.components?.text_value === '物品未鉴定'))()"
+wait_for "(() => JSON.parse(window.xlqy_render()).ui_trace.nodes.some(node => node.id.startsWith('inventory.tooltip.line.') && /^耐久度 50\/\d+$/.test(node.components?.text_value ?? '')))()"
 before_lines=$(tooltip_lines)
 before=$(value "JSON.stringify((() => { const r=JSON.parse(window.xlqy_render()); return { gold:r.character_state.gold, running:r.assistant_status_ui.running, action_history:JSON.parse(window.xlqy_action_history(0)), gate:{ background:r.map.background, textures:r.map.textures, actor_sprites:r.actor_sprites, actor_count:r.actor_count, player_sprite_drawn:r.player.sprite_drawn } }; })())")
 pw screenshot --filename "$output_dir/maintenance-before.png" >/dev/null
 pw press e >/dev/null
 wait_for "!JSON.parse(window.xlqy_ui_state()).open.includes('Inventory')"
 
-# Act: turn on both original basic-page checkboxes and save, but deliberately
+# Act: turn on the original 自动修理 checkbox and save, but deliberately
 # never start the assistant. Source maintenance runs before the Running gate.
 pw press k >/dev/null
 wait_for "JSON.parse(window.xlqy_ui_state()).open.includes('Assistant')"
@@ -130,36 +130,32 @@ if [[ $(jq -r '.saved_auto_repair' <<<"$config") != true ]]; then
   click_semantic assistant.auto-repair.master
   config_changed=true
 fi
-if [[ $(jq -r '.saved_auto_identify' <<<"$config") != true ]]; then
-  click_semantic assistant.auto-identify.master
-  config_changed=true
-fi
 if [[ $config_changed == true ]]; then
-  wait_for "(() => { const c=JSON.parse(window.xlqy_render()).assistant_config_ui; return c.draft_auto_repair === true && c.draft_auto_identify === true && c.dirty === true; })()"
+  wait_for "(() => { const c=JSON.parse(window.xlqy_render()).assistant_config_ui; return c.draft_auto_repair === true && c.dirty === true; })()"
   click_semantic assistant.save
-  wait_for "(() => { const c=JSON.parse(window.xlqy_render()).assistant_config_ui; return c.server_revision > ${revision} && c.saving === false && c.dirty === false && c.saved_auto_repair === true && c.saved_auto_identify === true; })()"
+  wait_for "(() => { const c=JSON.parse(window.xlqy_render()).assistant_config_ui; return c.server_revision > ${revision} && c.saving === false && c.dirty === false && c.saved_auto_repair === true; })()"
 else
-  wait_for "(() => { const c=JSON.parse(window.xlqy_render()).assistant_config_ui; return c.server_revision === ${revision} && c.saving === false && c.dirty === false && c.draft_auto_repair === true && c.draft_auto_identify === true && c.saved_auto_repair === true && c.saved_auto_identify === true; })()"
+  wait_for "(() => { const c=JSON.parse(window.xlqy_render()).assistant_config_ui; return c.server_revision === ${revision} && c.saving === false && c.dirty === false && c.draft_auto_repair === true && c.saved_auto_repair === true; })()"
 fi
 wait_for "JSON.parse(window.xlqy_render()).assistant_status_ui.running === false"
 
 # The first second establishes the source callback epoch. After 599 logical
-# seconds only counters 1..598 have fired, so neither service may run early.
+# seconds only counters 1..598 have fired, so the repair may not run early.
 advance_callbacks 599
 early=$(value "JSON.stringify(JSON.parse(window.xlqy_action_history(0)))")
-if jq -e '.events | any(.kind == "repair" or .kind == "identify")' <<<"$early" >/dev/null; then
+if jq -e '.events | any(.kind == "repair")' <<<"$early" >/dev/null; then
   echo 'maintenance fired before source callback 600' >&2
   exit 1
 fi
 
 # Two more seconds admit counters 599 and 600. The ordinary item-service path
-# must publish repair first, then identify, while the assistant stays stopped.
+# must publish the repair while the assistant stays stopped.
 advance_callbacks 2
-wait_for "(() => { const events=JSON.parse(window.xlqy_action_history(0)).events.filter(event => event.kind === 'repair' || event.kind === 'identify'); return events.length === 2 && events[0].kind === 'repair' && events[0].result === 'accepted' && events[0].quantity === 1 && events[1].kind === 'identify' && events[1].result === 'accepted' && events[1].quantity === 1; })()"
+wait_for "(() => { const events=JSON.parse(window.xlqy_action_history(0)).events.filter(event => event.kind === 'repair'); return events.length === 1 && events[0].kind === 'repair' && events[0].result === 'accepted' && events[0].quantity === 1; })()"
 wait_for "JSON.parse(window.xlqy_render()).assistant_status_ui.running === false"
 
-# Assert through the visible inventory: identification removes the warning and
-# repair exposes a full-durability line. The authoritative gold balance must
+# Assert through the visible inventory: the repair exposes a full-durability
+# line. The authoritative gold balance must
 # decrease, and all renderer preconditions remain healthy.
 if [[ $(value "JSON.parse(window.xlqy_ui_state()).open.includes('Assistant')") == true ]]; then
   click_semantic assistant.close
@@ -168,7 +164,7 @@ wait_for "!JSON.parse(window.xlqy_ui_state()).open.includes('Assistant')"
 pw press e >/dev/null
 wait_for "JSON.parse(window.xlqy_ui_state()).open.includes('Inventory')"
 hover_semantic inventory.bag.7
-wait_for "(() => { const lines=JSON.parse(window.xlqy_render()).ui_trace.nodes.filter(node => node.id.startsWith('inventory.tooltip.line.')).map(node => node.components?.text_value ?? ''); const durability=lines.find(line => line.startsWith('耐久度 ')); if (!durability) return false; const match=durability.match(/^耐久度 (\d+)\/(\d+)$/); return match && match[1] === match[2] && !lines.includes('物品未鉴定'); })()"
+wait_for "(() => { const lines=JSON.parse(window.xlqy_render()).ui_trace.nodes.filter(node => node.id.startsWith('inventory.tooltip.line.')).map(node => node.components?.text_value ?? ''); const durability=lines.find(line => line.startsWith('耐久度 ')); if (!durability) return false; const match=durability.match(/^耐久度 (\d+)\/(\d+)$/); return match && match[1] === match[2]; })()"
 after_lines=$(tooltip_lines)
 pw screenshot --filename "$output_dir/maintenance-after.png" >/dev/null
 after=$(value "JSON.stringify((() => { const r=JSON.parse(window.xlqy_render()); return { gold:r.character_state.gold, running:r.assistant_status_ui.running, action_history:JSON.parse(window.xlqy_action_history(0)), config:r.assistant_config_ui, gate:{ background:r.map.background, textures:r.map.textures, actor_sprites:r.actor_sprites, actor_count:r.actor_count, player_sprite_drawn:r.player.sprite_drawn } }; })())")

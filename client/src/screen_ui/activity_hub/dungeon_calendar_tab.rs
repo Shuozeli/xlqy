@@ -22,6 +22,7 @@ pub(super) fn draw_dungeon(
     data: &ActivityHubView,
     origin: (f32, f32, f32, f32),
     now: f64,
+    v3_hud: Option<&mut crate::screen_ui::v3_panels::V3HudState>,
 ) {
     let (ox, oy, ow, _oh) = origin;
     let s = frame.plane.scale;
@@ -35,14 +36,14 @@ pub(super) fn draw_dungeon(
         ui.painter(),
         frame.rect(ox + 14.0, oy + 14.0, 32.0, 32.0),
         IOS_INDIGO,
-        |p, c, r| theme::paint_shortcut_icon(p, ActivityShortcut::Dungeon, c, r * 0.95, Color32::WHITE),
+        |p, c, r| theme::paint_shortcut_icon(p, ActivityShortcut::Dungeon, c, r * 0.95, theme::GOLD_TITLE),
     );
     ui.painter().text(
         frame.rect(ox + 56.0, oy + 12.0, 220.0, 16.0).left_center(),
         Align2::LEFT_CENTER,
         xlqy_core::tr!("通天塔 · 周常爬塔挑战"),
         font_md.clone(),
-        LABEL,
+        theme::GOLD_TITLE,
     );
     // The floor count comes from the server's 通天塔 declaration.
     let floors = data.welfare.tower_top_floor;
@@ -61,7 +62,7 @@ pub(super) fn draw_dungeon(
     ui.painter().text(
         frame.rect(ox + 14.0, oy + 60.0, ow - 148.0, 14.0).left_center(),
         Align2::LEFT_CENTER,
-        xlqy_core::tr!("核心产出：洗练石 · 升级宝石 · 神器碎片（10/20/30层）· 每日首层+10活跃"),
+        xlqy_core::tr!("核心产出：钱 · 天兽令 · 强化宝石（周日24:00周榜结算）· 每日首层+10活跃"),
         font_sm.clone(),
         IOS_GREEN,
     );
@@ -76,17 +77,35 @@ pub(super) fn draw_dungeon(
         now,
         ActivityHubEvent::OpenAmbassadorPage("tower".into()),
     );
-    draw_ios_pill(
-        ui,
-        frame,
-        "activity-hub.dungeon.spirit",
-        (ox + ow - 118.0, oy + 48.0, 104.0, 24.0),
-        xlqy_core::tr!("灵兽使者兑换"),
-        PILL_NEUTRAL,
-        LABEL,
-        now,
-        ActivityHubEvent::OpenAmbassadorPage("spirit".into()),
-    );
+    if let Some(v3) = v3_hud {
+        if crate::screen_ui::v3_panels::glass_pill_button(
+            ui,
+            frame,
+            "activity-hub.daily",
+            "activity-hub.dungeon.spirit",
+            (ox + ow - 118.0, oy + 48.0, 104.0, 24.0),
+            xlqy_core::tr!("工坊·宠骑养成"),
+            false,
+            true,
+        ) {
+            v3.open_workshop(4);
+            frame
+                .events
+                .push(UiEvent::ActivityHub(ActivityHubEvent::Close));
+        }
+    } else {
+        draw_ios_pill(
+            ui,
+            frame,
+            "activity-hub.dungeon.spirit",
+            (ox + ow - 118.0, oy + 48.0, 104.0, 24.0),
+            xlqy_core::tr!("灵兽使者兑换"),
+            PILL_NEUTRAL,
+            LABEL,
+            now,
+            ActivityHubEvent::OpenAmbassadorPage("spirit".into()),
+        );
+    }
 
     // 2. 灵兽谷 & 御风台 Trial Cards with Mini iOS Segmented Controls
     let ty = oy + 98.0;
@@ -151,7 +170,7 @@ pub(super) fn draw_dungeon(
                 Align2::CENTER_CENTER,
                 dlabel,
                 font_sm.clone(),
-                if is_sel { Color32::WHITE } else { LABEL_2 },
+                if is_sel { theme::GOLD_BRIGHT } else { LABEL_2 },
             );
             if resp.clicked() {
                 frame.events.push(UiEvent::ActivityHub(
@@ -234,7 +253,7 @@ pub(super) fn draw_calendar(
         Align2::LEFT_CENTER,
         xlqy_core::tr!("今日定时活动时间轴"),
         font_md,
-        LABEL,
+        theme::GOLD_TITLE,
     );
     let live_chip = frame.rect(ox + ow - 86.0, oy + 3.0, 86.0, 20.0);
     ui.painter().rect_filled(live_chip, 10.0 * s, IOS_GREEN_SOFT);

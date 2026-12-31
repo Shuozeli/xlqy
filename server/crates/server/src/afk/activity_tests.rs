@@ -18,6 +18,18 @@ use crate::items::ItemCatalogue;
 /// A server-local day number (2025-11-14).
 const DAY: i32 = 20_406;
 
+const ALL_GOALS: [&str; 9] = [
+    "daily/tower",
+    "daily/beast_valley",
+    "daily/wind_terrace",
+    "weekly/active",
+    "daily/east_materials",
+    "daily/central_elites",
+    "daily/dungeon_runs",
+    "weekly/east_harvest",
+    "weekly/world_bosses",
+];
+
 fn catalogue() -> &'static DailyCatalogue {
     static CATALOGUE: std::sync::OnceLock<DailyCatalogue> = std::sync::OnceLock::new();
     CATALOGUE.get_or_init(|| production_for_tests(granting_items()))
@@ -28,6 +40,7 @@ fn context() -> Context<'static> {
         catalogue: catalogue(),
         items: granting_items(),
         goals: Some(crate::goals::test_rules()),
+        display: Some(crate::afk::activity::test_display()),
         today: DAY,
     }
 }
@@ -112,7 +125,7 @@ fn production_activity_declaration_parses_with_daily_and_weekly_goals() {
     let ids: Vec<_> = catalogue.tasks.iter().map(|task| task.id.as_str()).collect();
     assert_eq!(
         ids,
-        ["daily/tower", "daily/beast_valley", "daily/wind_terrace", "weekly/active"]
+        ALL_GOALS
     );
 }
 
@@ -155,7 +168,7 @@ fn choosing_a_daily_task_puts_it_in_the_task_log() {
     assert_eq!(record.npc_names, ["活动大使"]);
     assert_eq!(record.activity_map, "仙霞岭");
     assert_eq!(record.requirement_text, "到仙霞岭击败野狗，共2只");
-    assert_eq!(record.reward_text, "元神×80、仙币×15000、随机属性宝石×1");
+    assert_eq!(record.reward_text, "元神×80、钱×15000、随机属性宝石×1");
     let objective = &task_objectives(&player)[0];
     assert_eq!(objective.kind, TaskObjectiveKind::Kill);
     assert_eq!((objective.target.as_str(), objective.progress, objective.required), ("野狗", 0, 2));
@@ -186,9 +199,9 @@ fn kills_advance_and_complete_the_task_log_row() {
     let revision_before = player.afk.daily.tasks[0].revision;
 
     // Act
-    commissions::record_kill(&mut player, &context(), "野狗", "仙霞岭");
+    commissions::record_kill(&mut player, &context(), "野狗", 0, "仙霞岭");
     let halfway = (task_records(&player)[0].clone(), task_objectives(&player)[0].clone());
-    commissions::record_kill(&mut player, &context(), "野狗", "仙霞岭");
+    commissions::record_kill(&mut player, &context(), "野狗", 0, "仙霞岭");
 
     // Assert
     assert_eq!((halfway.1.progress, halfway.1.required), (1, 2));
@@ -211,7 +224,7 @@ fn the_day_and_week_goals_start_without_accepting() {
     assert!(changed && messages.is_empty());
     assert!(player.task_state.transition_seq > seq_before);
     let ids: Vec<_> = player.afk.activities.iter().map(|task| task.id.as_str()).collect();
-    assert_eq!(ids, ["daily/tower", "daily/beast_valley", "daily/wind_terrace", "weekly/active"]);
+    assert_eq!(ids, ALL_GOALS);
 }
 
 #[test]
@@ -230,15 +243,20 @@ fn a_tower_goal_counts_real_clears_and_grants_its_reward_once() {
     // Assert
     assert_eq!(first.len(), 1, "{first:?}");
     assert!(first[0].starts_with("活动任务「每日通天塔」完成"), "{first:?}");
-    assert!(second.is_empty());
-    assert_eq!(player.gold, gold_before + 10_000);
+    // The second floor finishes only the goal of two dungeon runs.
+    assert_eq!(second.len(), 1, "{second:?}");
+    assert!(second[0].starts_with("活动任务「秘境历练」完成"), "{second:?}");
+    assert_eq!(player.gold, gold_before + 10_000 + 120_000);
     let grants: Vec<_> = player
         .welfare
         .pending_grants
         .iter()
         .map(|grant| grant.source.as_str())
         .collect();
-    assert_eq!(grants, [format!("activity_task:daily/tower@{DAY}")]);
+    assert_eq!(
+        grants,
+        ["tower", "dungeon_runs"].map(|goal| format!("activity_task:daily/{goal}@{DAY}"))
+    );
     let record = task_records(&player)
         .into_iter()
         .find(|record| record.id == "activity:daily/tower")
@@ -275,7 +293,7 @@ fn the_ambassador_rows_follow_the_state_of_each_task() {
     player.afk.daily.kill_picks = 1;
 
     // Act
-    let offers = activity::offers(&player, Some(catalogue()), DAY);
+    let offers = activity::offers(&player, Some(catalogue()), display(), DAY);
 
     // Assert
     let rows: Vec<_> = offers.iter().map(|o| (o.id.as_str(), o.label.as_str())).collect();
@@ -286,7 +304,7 @@ fn the_ambassador_rows_follow_the_state_of_each_task() {
             ("daily:deliver/2", "交付：铁矿石×10"),
             ("daily:pick/0-1", "自选奖励：强化宝石×1"),
             ("daily:pick/0-2", "自选奖励：兽魂石×1"),
-            ("daily:pick/0-3", "自选奖励：洗练石×1"),
+            ("daily:pick/0-3", "自选奖励：精致升级宝石×3"),
         ]
     );
 }
@@ -330,7 +348,7 @@ fn abandoning_a_daily_task_returns_it_to_the_options() {
     // Arrange
     let mut player = player();
     choose(&mut player, 1);
-    commissions::record_kill(&mut player, &context(), "野狗", "仙霞岭");
+    commissions::record_kill(&mut player, &context(), "野狗", 0, "仙霞岭");
     let revision = task_records(&player)[0].revision;
 
     // Act
@@ -370,7 +388,7 @@ fn a_goal_that_runs_by_itself_cannot_be_abandoned() {
 
     // Assert
     assert!(result.is_err());
-    assert_eq!(player.afk.activities.len(), 4);
+    assert_eq!(player.afk.activities.len(), ALL_GOALS.len());
 }
 
 #[test]
@@ -486,4 +504,103 @@ fn english_sessions_get_translated_activity_task_text() {
             assert!(!xlqy3_shared::i18n::text::contains_cjk(text), "{text}");
         }
     }
+}
+
+#[test]
+fn elites_of_central_china_count_for_their_goal_and_pay_once() {
+    // Arrange
+    let mut player = player_with_goals();
+    let kill = |player: &mut PlayerState, class, map| {
+        activity::record_kill(player, &context(), "狼妖", class, map)
+    };
+    let gold_before = player.gold;
+
+    // Act
+    for (class, map) in [(0, "武当山"), (3, "武当山"), (1, "仙霞岭")] {
+        assert!(kill(&mut player, class, map).is_empty());
+    }
+    let ignored = goal(&player, "daily/central_elites").progress;
+    let messages: Vec<String> =
+        (0..12).flat_map(|n| kill(&mut player, 1 + n % 2, "武当山")).collect();
+
+    // Assert
+    assert_eq!(ignored, 0);
+    assert_eq!(messages.len(), 1, "{messages:?}");
+    assert!(messages[0].contains("天兽令×1"), "{messages:?}");
+    assert!(goal(&player, "daily/central_elites").completed);
+    assert_eq!(player.gold, gold_before + 180_000);
+}
+
+#[test]
+fn any_two_dungeon_runs_finish_the_dungeon_goal() {
+    // Arrange
+    let mut player = player_with_goals();
+    let items = granting_items();
+
+    // Act
+    for event in [ActivityEvent::TowerFloorClear, ActivityEvent::WindTerraceRun] {
+        activity::record(&mut player, display(), items, event, DAY);
+    }
+
+    // Assert
+    assert!(goal(&player, "daily/dungeon_runs").completed);
+    assert!(goal(&player, "daily/tower").completed);
+    assert!(!goal(&player, "daily/beast_valley").completed);
+}
+
+#[test]
+fn a_world_boss_counts_for_the_week() {
+    // Arrange
+    let mut player = player_with_goals();
+
+    // Act
+    activity::record_kill(&mut player, &context(), "武当魔尊", 4, "武当山");
+
+    // Assert
+    assert_eq!(goal(&player, "weekly/world_bosses").progress, 1);
+}
+
+#[test]
+fn the_materials_of_a_goal_are_handed_in_at_the_ambassador_once() {
+    // Arrange
+    const ROW: &str = "daily:goal/daily/east_materials";
+    let mut player = player_with_goals();
+    let mut ore = granting_items().new_slot("一级矿藏", 1).unwrap();
+    ore.quantity = 25;
+    player.inventory.bag[0] = Some(ore);
+    let offered = |player: &PlayerState| {
+        let offers = activity::offers(player, Some(catalogue()), display(), DAY);
+        offers.into_iter().find(|offer| offer.id == ROW).map(|offer| offer.label)
+    };
+    let before = offered(&player);
+    let gold_before = player.gold;
+
+    // Act
+    let first = activity::accept(&mut player, &context(), ROW);
+    let second = activity::accept(&mut player, &context(), ROW);
+
+    // Assert
+    assert_eq!(before.as_deref(), Some("交付：一级矿藏×20"));
+    assert!(first.unwrap().contains("天兽令×1"));
+    assert!(second.is_err());
+    assert_eq!(offered(&player), None);
+    assert_eq!(crate::pet_mount::bag_count(&player, "一级矿藏", DAY), 5);
+    assert_eq!(crate::pet_mount::bag_count(&player, "天兽令", DAY), 1);
+    assert_eq!(player.gold, gold_before + 150_000);
+}
+
+#[test]
+fn too_few_materials_change_nothing() {
+    // Arrange
+    let mut player = player_with_goals();
+    player.inventory.bag[0] = Some(granting_items().new_slot("一级矿藏", 5).unwrap());
+    let before = player.clone();
+
+    // Act
+    let refused = activity::accept(&mut player, &context(), "daily:goal/daily/east_materials");
+
+    // Assert
+    assert!(refused.unwrap_err().contains("背包里有5个能交的，需要20个"));
+    assert_eq!(player.inventory.bag, before.inventory.bag);
+    assert_eq!(player.afk, before.afk);
 }

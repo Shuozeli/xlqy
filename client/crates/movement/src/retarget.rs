@@ -91,7 +91,7 @@ pub fn request_walk_path(
             (destination.x, destination.y),
         ) {
             // Already inside the action rectangle, or exactly on the source
-            // cell boundary. Avoid a path request to the entity's occupied
+            // cell boundary. Avoid a path request to the entity's own
             // point and let the walk step perform the final validated step.
             walker.target = Some(Vec2::new(x, y));
             walker.path_waiting = false;

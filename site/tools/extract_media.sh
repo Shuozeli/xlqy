@@ -1,44 +1,51 @@
 #!/bin/sh
-# Re-create the gallery stills and the video poster in site/static/img/.
-# Inputs: the raw gameplay clips the progress ad was cut from (CLIPS dir) and
-# the 720p ad itself. Outputs are small WebP files committed to the repo, so a
+# Re-create the gallery stills, the hero picture and the video poster in
+# site/static/img/. Outputs are small WebP files committed to the repo, so a
 # normal site build never needs ffmpeg.
 #
-#   sh site/tools/extract_media.sh <clips-dir>
+#   sh site/tools/extract_media.sh <takes-dir> <site-video.mp4>
 #
-# <clips-dir> holds capture.mp4 gather.mp4 hangzhou-ride.mp4 mine.mp4
-# qixing.mp4 trial-ride.mp4 (1440x1080 captures of the desktop client).
+# <takes-dir> holds the recordings of the desktop client (1920x1440): nfshi1,
+# nfdao1, nfru1, nfboss1 (fights), nequip (clothes, mounts, workshop) and
+# ntour (every window once).
 set -eu
-CLIPS=${1:?usage: extract_media.sh <clips-dir>}
+TAKES=${1:?usage: extract_media.sh <takes-dir> <site-video.mp4>}
+VIDEO=${2:?usage: extract_media.sh <takes-dir> <site-video.mp4>}
 HERE=$(cd "$(dirname "$0")/.." && pwd)
-REPO=$(cd "$HERE/.." && pwd)
 OUT="$HERE/static/img"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$OUT/shots"
 
-# name clip seconds
-while read -r name clip at; do
+still() { # take second file
+  ffmpeg -nostdin -v error -y -ss "$2" -i "$TAKES/$1.mp4" -frames:v 1 "$TMP/$3.png"
+}
+
+# name take seconds
+while read -r name take at; do
   [ -n "$name" ] || continue
-  ffmpeg -nostdin -v error -y -ss "$at" -i "$CLIPS/$clip.mp4" -frames:v 1 "$TMP/$name.png"
-  cwebp -quiet -q 60 -m 6 -resize 960 720 "$TMP/$name.png" -o "$OUT/shots/$name.webp"
-  cwebp -quiet -q 62 -m 6 -resize 480 360 "$TMP/$name.png" -o "$OUT/shots/$name-s.webp"
+  still "$take" "$at" "$name"
+  cwebp -quiet -q 72 -m 6 -resize 1280 960 "$TMP/$name.png" -o "$OUT/shots/$name.webp"
+  cwebp -quiet -q 66 -m 6 -resize 480 360 "$TMP/$name.png" -o "$OUT/shots/$name-s.webp"
 done <<LIST
-hangzhou hangzhou-ride 5
-capture capture 4.5
-gather gather 6
-mine mine 6.5
-qixing-a qixing 8
-qixing-b qixing 24
-trial-a trial-ride 3
-trial-b trial-ride 12
+shi nfshi1 10
+dao nfdao1 12
+ru nfru1 12
+boss nfboss1 38
+ride ntour 61
+fashion nequip 92
+mount nequip 138
+workshop nequip 172
+map ntour 44
+hunting ntour 73
+altar ntour 88
+activity ntour 104
+assistant ntour 136
 LIST
 
-# Hero background: one wide, dim frame.
-ffmpeg -nostdin -v error -y -ss 12 -i "$CLIPS/trial-ride.mp4" -frames:v 1 "$TMP/hero.png"
-cwebp -quiet -q 55 -m 6 -resize 1200 900 "$TMP/hero.png" -o "$OUT/hero.webp"
+# Behind the title: the middle of the picture, without the game's own windows.
+still ntour 61 hero
+cwebp -quiet -q 60 -m 6 -crop 370 330 1180 740 -resize 1600 0 "$TMP/hero.png" -o "$OUT/hero.webp"
 
-# Video poster from the 720p ad (title card).
-ffmpeg -nostdin -v error -y -ss 3 -i "$REPO/docs/media/xlqy-progress-ad-720p.mp4" -frames:v 1 "$TMP/poster.png"
-cwebp -quiet -q 65 -m 6 -resize 1280 720 "$TMP/poster.png" -o "$OUT/video-poster.webp"
-ls -l "$OUT" "$OUT/shots"
+ffmpeg -nostdin -v error -y -ss 26 -i "$VIDEO" -frames:v 1 "$TMP/poster.png"
+cwebp -quiet -q 60 -m 6 -resize 1280 720 "$TMP/poster.png" -o "$OUT/video-poster.webp"

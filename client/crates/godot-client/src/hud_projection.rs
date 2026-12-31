@@ -84,8 +84,12 @@ fn leads(world: &ui::WorldSnapshot) -> bool {
     ui::team_hud_rows(world).iter().any(|row| row.me && row.leader)
 }
 
-/// The desktop shows the profession by the portrait behind the row.
+/// The desktop shows the profession by the portrait behind the row. For
+/// somebody who is offline that counts more.
 fn profession(row: &ui::TeamHudRow) -> &'static str {
+    if row.offline {
+        return xlqy_core::tr!("离线");
+    }
     match row.frame / 2 {
         1 => xlqy_core::tr!("儒"),
         2 => xlqy_core::tr!("道"),
@@ -103,6 +107,7 @@ fn team(world: &ui::WorldSnapshot) -> Vec<Value> {
                 "name": row.name,
                 "leader": row.leader,
                 "prof": profession(row),
+                "offline": row.offline,
                 "hpPct": row.life_fraction() * 100.0,
             })
         })
@@ -131,27 +136,36 @@ pub fn hex(index: u8) -> String {
 /// Chat line as the desktop prints it, with its channel colour.
 pub fn line_view(line: &ui::ChatLine, world: &ui::WorldSnapshot, model: &ui::UiModel) -> (String, String) {
     let text = match chat_route::chat_route(line.channel) {
-        Some(ChatRoute::ChatWindow) => chat_route::chat_window_label(line, &world.char.name),
+        Some(ChatRoute::ChatWindow) => {
+            let text = xlqy_core::chat_window::readable_text(&line.text);
+            chat_route::chat_window_label(&ui::ChatLine { text, ..line.clone() }, &world.char.name)
+        }
         Some(ChatRoute::GmBanner) => chat_route::gm_banner_label(line),
         _ => chat_route::system_log_label(line),
     };
-    let color = match line.channel {
+    (crate::mobile_snapshot_impl::strip_color_tags(&text), line_color(line, model))
+}
+
+pub fn line_color(line: &ui::ChatLine, model: &ui::UiModel) -> String {
+    match line.channel {
         chat_channel::GM => "#e97121".to_owned(),
         channel => model
             .chat_colors
             .get(usize::from(channel))
             .map_or_else(|| "#ffe9a8".to_owned(), |index| hex(*index)),
-    };
-    (crate::mobile_snapshot_impl::strip_color_tags(&text), color)
+    }
 }
 
 /// The player lets this line through: its channel is on, and the options that
 /// hide single system lines do not.
 pub fn switched_on(line: &ui::ChatLine, model: &ui::UiModel) -> bool {
     let enabled = model.chat_channel_enabled.get(usize::from(line.channel));
-    enabled.copied().unwrap_or(true)
-        && (!chat_route::routes_to(line, ChatRoute::SystemLog)
-            || ui::system_log_option_allows(&model.system_options, line))
+    enabled.copied().unwrap_or(true) && option_allows(line, model)
+}
+
+/// The options that hide single system lines let this one through.
+pub fn option_allows(line: &ui::ChatLine, model: &ui::UiModel) -> bool {
+    chat_route::options_allow(&model.system_options, line)
 }
 
 fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
@@ -162,6 +176,7 @@ fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             .rev()
             .filter(|line| chat_route::routes_to(line, route))
             .filter(|line| switched_on(line, model))
+            .filter(|line| route != ChatRoute::SystemLog || model.chat_window.system_box.shows(line))
             .take(count)
             .map(|line| {
                 let (text, color) = line_view(line, world, model);
@@ -179,6 +194,7 @@ fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             Vec::new()
         },
         "gm": last(ChatRoute::GmBanner, 1),
+        "unread": xlqy_core::chat_window::unread_marks(model, world),
         // The number of the newest line of any kind: lower again after 清屏.
         "n": world.chat_log.last().map_or(0, |line| line.serial),
     })

@@ -469,9 +469,22 @@ fn every_explainer_page_has_a_lead_and_lines() {
     let ids: Vec<&str> = pages.iter().map(|t| t.id).collect();
 
     // Assert
-    assert_eq!(ids, ["claim", "enhance", "aptitude", "tiger"]);
+    assert_eq!(ids, ["claim", "enhance", "aptitude", "starter-pet"]);
     assert!(pages.iter().all(|t| !t.lead.is_empty() && t.lines.len() >= 3));
-    assert!(pages[3].lead.contains("+11"));
+    assert!(pages[3].lead.contains("+5"));
+}
+
+#[test]
+fn a_server_that_pays_nothing_offline_shows_no_offline_card() {
+    // Arrange
+    let mut model = UiModel::default();
+    model.assistant.tasks.afk = Some(afk(Vec::new()));
+
+    // Act
+    let view = project(&model, &WorldSnapshot::default(), &[]);
+
+    // Assert
+    assert!(view.cards.iter().all(|card| card.id != "offline"));
 }
 
 #[test]
@@ -479,7 +492,7 @@ fn offline_afk_is_a_switch_outside_the_done_count() {
     // Arrange
     let mut model = UiModel::default();
     let mut world = WorldSnapshot::default();
-    model.assistant.tasks.afk = Some(afk(Vec::new()));
+    model.assistant.tasks.afk = Some(AfkStatus { offline_percent: 25, ..afk(Vec::new()) });
 
     // Act
     let view = project(&model, &world, &[]);

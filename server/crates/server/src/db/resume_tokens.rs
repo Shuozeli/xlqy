@@ -16,11 +16,6 @@ pub fn resume(storage_url: &str, token: &str) -> Result<Option<String>> {
     engine_persist::resume_tokens::resume(&super::local_sqlite::connect(storage_url)?, token)
 }
 
-/// Revoke the token of `account`, if any.
-pub fn revoke(storage_url: &str, account: &str) -> Result<()> {
-    engine_persist::resume_tokens::revoke(&super::local_sqlite::connect(storage_url)?, account)
-}
-
 /// Revoke exactly `token` (a client forgetting its remembered login). A
 /// newer token of the same account, from another device, is untouched.
 pub fn revoke_token(storage_url: &str, token: &str) -> Result<()> {
@@ -42,7 +37,7 @@ mod tests {
 
         // Act
         let resumed = resume(&url, &token).unwrap();
-        revoke(&url, "resumer").unwrap();
+        revoke_token(&url, &token).unwrap();
         let revoked = resume(&url, &token).unwrap();
 
         // Assert

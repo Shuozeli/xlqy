@@ -42,6 +42,11 @@ ASSET_BASE_SCRIPT = re.compile(
 )
 
 
+ICON_LINK = re.compile(
+    r'\s*<link rel="(?:icon|apple-touch-icon)"[^>]* href="((?:favicon|apple)[^"?]+)\?v=[0-9a-f]+">'
+)
+
+
 class OfflineError(Exception):
     pass
 
@@ -59,6 +64,20 @@ def set_meta(page: str, name: str, value: str) -> str:
     if count != 1:
         raise OfflineError(f"meta {name} appears {count} times")
     return page
+
+
+def inline_icon(tree: Path, page: str) -> str:
+    """The icon of the browser tab inside the page; the big ones, for home
+    screens, are left out: a file cannot be put there."""
+
+    def one(match: re.Match[str]) -> str:
+        name = match.group(1)
+        if name not in ("favicon-16.png", "favicon-32.png"):
+            return ""
+        text = base64.b64encode((tree / name).read_bytes()).decode("ascii")
+        return re.sub(r'href="[^"]*"', f'href="data:image/png;base64,{text}"', match.group(0))
+
+    return ICON_LINK.sub(one, page)
 
 
 def wasm_bytes(tree: Path, page: str) -> bytes:
@@ -194,7 +213,7 @@ def build(tree: Path) -> str:
     page, removed = ASSET_BASE_SCRIPT.subn("", page, count=1)
     if removed != 1:
         raise OfflineError("the script that sets the asset base is missing")
-    page = PRELOAD.sub("", page)
+    page = inline_icon(tree, PRELOAD.sub("", page))
     page = set_meta(page, "xlqy-asset-base", mirrors[0].rstrip("/"))
     page = set_meta(page, "xlqy-wasm-parts", "")
     page = MODULE_SCRIPT.sub("", page, count=1)

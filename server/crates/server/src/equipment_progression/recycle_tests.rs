@@ -27,10 +27,9 @@ fn ctx() -> RecycleContext<'static> {
     }
 }
 
-fn make_gear(class: i32, identified: bool) -> ItemSlot {
+fn make_gear(class: i32) -> ItemSlot {
     let mut item = fixtures().items.new_source_slot("霜冥刃", 1).unwrap();
     item.item_class = class;
-    item.identified = identified;
     item.bound = false;
     item
 }
@@ -44,22 +43,22 @@ fn production_recycle_declaration_loads_all_four_classes() {
 }
 
 #[test]
-fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
+fn protected_items_are_skipped_and_ordinary_above_mortal_are_recycled() {
     let mut player = PlayerState::default();
     // Mortal (class 0) -> skipped.
-    player.inventory.bag[0] = Some(make_gear(0, true));
-    // Unidentified 法器 (class 1) -> recyclable!
-    player.inventory.bag[1] = Some(make_gear(1, false));
+    player.inventory.bag[0] = Some(make_gear(0));
+    // Ordinary 法器 (class 1) -> recyclable!
+    player.inventory.bag[1] = Some(make_gear(1));
     // Bound 宝器 -> skipped.
-    let mut bound_gear = make_gear(2, true);
+    let mut bound_gear = make_gear(2);
     bound_gear.bound = true;
     player.inventory.bag[2] = Some(bound_gear);
     // Enchanted 宝器 -> skipped.
-    let mut enchanted = make_gear(2, true);
+    let mut enchanted = make_gear(2);
     enchanted.enchant = 1;
     player.inventory.bag[3] = Some(enchanted);
     // Inlaid 宝器 -> skipped.
-    let mut inlaid = make_gear(2, true);
+    let mut inlaid = make_gear(2);
     inlaid.inlay_stacks.push(InlayStack {
         stat: InlayStat::Life,
         count: 1,
@@ -67,7 +66,7 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
     });
     player.inventory.bag[4] = Some(inlaid);
     // Refined 仙器 -> skipped.
-    let mut refined = make_gear(3, true);
+    let mut refined = make_gear(3);
     refined.refine_lines.push(RefineLine {
         stat: RefineStat::FireAttack,
         tier: RefineTier::Blue,
@@ -75,7 +74,7 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
     });
     player.inventory.bag[5] = Some(refined);
     // Clean 神器 (class 4) -> recyclable when mask includes bit 3.
-    player.inventory.bag[6] = Some(make_gear(4, true));
+    player.inventory.bag[6] = Some(make_gear(4));
 
     let preview = state(ctx(), &player, 0b1111, String::new());
     assert_eq!(preview.count_class1, 1);
@@ -83,7 +82,7 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
     assert_eq!(preview.count_class3, 0);
     assert_eq!(preview.count_class4, 1);
     assert_eq!(preview.preview_items, 2);
-    assert_eq!(preview.preview_gold, 51_000);
+    assert_eq!(preview.preview_gold, 100_500);
     assert_eq!(preview.preview_numen, 151);
 
     let mut rng = StdRng::seed_from_u64(7);
@@ -98,15 +97,18 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
         .filter(|i| i.name == "霜冥刃")
         .count();
     assert_eq!(remaining_weapons, 5);
-    assert!(player.inventory.bag.iter().flatten().any(|i| i.name == "神器碎片"));
+    assert!(
+        !player.inventory.bag.iter().flatten().any(|i| i.name == "神器碎片"),
+        "XLQY 3.0 must never grant 神器碎片 from recycling"
+    );
     // All protected items remain untouched.
     assert!(player.inventory.bag[0].is_some());
     assert!(player.inventory.bag[2].is_some());
     assert!(player.inventory.bag[3].is_some());
     assert!(player.inventory.bag[4].is_some());
     assert!(player.inventory.bag[5].is_some());
-    // 神器 guarantees 1 fragment.
-    assert!(outcome.items.iter().any(|(name, qty)| name == "神器碎片" && *qty >= 1));
+    // 神器 recycling grants gold/numen/enhance or inlay gems, never 神器碎片.
+    assert!(!outcome.items.iter().any(|(name, _)| name == "神器碎片"));
 }
 
 /// A bag holding one clean 神器 in slot 0 and bound (unrecyclable) gear in
@@ -114,11 +116,11 @@ fn protected_items_are_skipped_and_unidentified_above_mortal_are_recycled() {
 fn full_bag_with_one_artifact() -> PlayerState {
     let mut player = PlayerState::default();
     for slot in player.inventory.bag.iter_mut() {
-        let mut bound = make_gear(2, true);
+        let mut bound = make_gear(2);
         bound.bound = true;
         *slot = Some(bound);
     }
-    player.inventory.bag[0] = Some(make_gear(4, true));
+    player.inventory.bag[0] = Some(make_gear(4));
     player
 }
 
@@ -127,7 +129,7 @@ fn two_output_seed() -> u64 {
     (0..10_000)
         .find(|seed| {
             let mut player = PlayerState::default();
-            player.inventory.bag[0] = Some(make_gear(4, true));
+            player.inventory.bag[0] = Some(make_gear(4));
             let outcome = execute(ctx(), &mut player, 0b1000, &mut StdRng::seed_from_u64(*seed));
             outcome.items.len() >= 2
         })
@@ -161,7 +163,7 @@ fn recycle_with_no_room_for_the_outputs_refuses_and_keeps_everything() {
 fn recycle_gold_stops_at_max_gold_and_reports_only_the_credit() {
     // Arrange: one clean 神器 near the 2,100,000,000 cap.
     let mut player = PlayerState::default();
-    player.inventory.bag[0] = Some(make_gear(4, true));
+    player.inventory.bag[0] = Some(make_gear(4));
     player.gold = crate::shop::SOURCE_MAX_GOLD - 100;
     let mut rng = StdRng::seed_from_u64(7);
 

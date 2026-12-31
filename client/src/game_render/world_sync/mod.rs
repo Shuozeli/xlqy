@@ -88,9 +88,10 @@ pub(super) fn sync_world_visuals(
     mut preparation: ResMut<crate::preparation_lifecycle::CastPreparation>,
     overlay_debug: Res<crate::ActorOverlayDebug>,
     mut combat: ResMut<crate::Combat>,
-    (ui_model, screen_runtime): (
+    (ui_model, screen_runtime, mut titles): (
         Res<crate::ui::UiRes>,
         Res<super::selection_highlight::SelectionSource>,
+        ResMut<crate::overhead_titles::OverheadTitles>,
     ),
     vending_sign_hover: Res<input::VendingSignHover>,
     mut registry: ResMut<WorldVisualRegistry>,
@@ -101,6 +102,7 @@ pub(super) fn sync_world_visuals(
     let mut guard = crate::FBS_WORLD.lock().unwrap();
     let Some(world) = guard.as_mut().filter(|world| !world.char.name.is_empty()) else {
         drop(guard);
+        crate::runtime::asset_loading::set_viewport_map_ready(false);
         registry.finish(&mut commands);
         return;
     };
@@ -213,30 +215,39 @@ pub(super) fn sync_world_visuals(
         &mut registry,
         &mut map_animation,
     );
+    let map_frame_pending = !world.char.map.is_empty()
+        && grid.loaded_for != world.char.map
+        && crate::package_assets::map_file(&world.char.map).is_some();
+    if grid.loaded_for != world.char.map {
+        crate::runtime::asset_loading::set_viewport_map_ready(false);
+    }
     map::warm_portal_destinations(&grid.loaded_for, walker.pos, &world.portals);
-    actors::spawn(
-        &mut commands,
-        &assets,
-        world,
-        &walker,
-        &positions,
-        &entity_lifts,
-        screen_runtime.selected_object.as_deref(),
-        scale,
-        timeline.now_seconds(),
-        now_ms,
-        &mut preparation,
-        &entity_depths,
-        &portal_depths,
-        player_depth,
-        &overlay_debug,
-        &mut combat,
-        &ui_model.0.system_options,
-        ui_model.0.assistant.config.show_life,
-        &vending_sign_hover,
-        &mut registry,
-        &skin.font,
-    );
+    if !map_frame_pending {
+        actors::spawn(
+            &mut commands,
+            &assets,
+            world,
+            &walker,
+            &positions,
+            &entity_lifts,
+            screen_runtime.selected_object.as_deref(),
+            scale,
+            timeline.now_seconds(),
+            now_ms,
+            &mut preparation,
+            &entity_depths,
+            &portal_depths,
+            player_depth,
+            &overlay_debug,
+            &mut combat,
+            &ui_model.0.system_options,
+            ui_model.0.assistant.config.show_life,
+            &vending_sign_hover,
+            &mut registry,
+            &skin.font,
+        );
+        std::mem::swap(&mut titles.anchors, &mut registry.overhead_titles);
+    }
     let target_ring_point = vfx::click_marker::locked_target_ground_position(
         world,
         &positions,

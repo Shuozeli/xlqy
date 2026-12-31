@@ -76,6 +76,7 @@ fn draw_inside(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &EquipmentI
         subtitle: (xlqy_core::tr!("消耗宝石为装备逐层叠加属性"), theme::LABEL_2),
         close_id: "inlay.title-close",
         close: close(),
+        guide: Some(xlqy_core::guide_links::GuideTopic::Gems),
     };
     glass::header(ui, frame, header);
 

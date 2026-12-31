@@ -1,5 +1,5 @@
 use super::TeamHudRow;
-use crate::{Gender, TeamMember, WorldSnapshot};
+use crate::{Gender, OnlineClient, TeamMember, WorldSnapshot};
 
 /// Source `GpPro` order used by `Profession * 2 + Sex`: 释家, 儒家, 道家.
 fn source_profession_index(label: &str) -> u8 {
@@ -20,6 +20,7 @@ fn row(member: &TeamMember, world: &WorldSnapshot) -> TeamHudRow {
         leader: member.is_leader
             || (!world.team.leader.is_empty() && member.name == world.team.leader),
         me,
+        offline: !me && member.online_client == OnlineClient::Unknown,
         // DrawList reads the local character's live m_Life for its own row.
         life: if me && world.char.life[1] > 0 {
             world.char.life

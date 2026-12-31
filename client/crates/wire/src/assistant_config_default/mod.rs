@@ -15,7 +15,6 @@ impl Default for AssistantConfigState {
             chat: Default::default(),
             auto_team: false,
             auto_repair: false,
-            auto_identify: false,
             auto_open_package: false,
             efficiency: Default::default(),
             show_life: true,

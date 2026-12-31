@@ -34,6 +34,7 @@ var slot := 0
 var armed := false
 ## The finger is still down since it touched the key.
 var held := false
+var held_since := 0
 ## ... and has been outside it: back on the key it gives up.
 var left_key := false
 var at := Vector2.INF
@@ -51,7 +52,7 @@ func build(wheel: SkillWheel, host: Control) -> void:
 	jump_btn.pressed.connect(func() -> void: UIKit.act("jump"))
 	wheel.add_child(jump_btn)
 	watch(jump_btn, "jump")
-	companion_btn = RoundButton.new().setup(COMPANION_D, "指挥", "hud.companion", false, 13).with_glyph("paw")
+	companion_btn = RoundButton.new().setup(COMPANION_D, "指挥", "hud.companion", false, 13).with_glyph("paw", "fox")
 	companion_btn.set_center(COMPANION_AT)
 	companion_btn.visible = false
 	# An order always needs a place: one tap is enough to ask for it.
@@ -121,6 +122,7 @@ func _press(target: BaseButton, what: String, picked: int) -> void:
 	kind = what
 	slot = picked
 	held = true
+	held_since = Time.get_ticks_msec()
 	left_key = false
 	at = Vector2.INF
 	serial += 1
@@ -131,6 +133,9 @@ func _press(target: BaseButton, what: String, picked: int) -> void:
 	)
 
 func _release(point: Vector2) -> void:
+	# On a slow frame the finger comes up before the timer is looked at.
+	if held and not armed and Time.get_ticks_msec() - held_since >= int(HOLD_SECS * 1000.0):
+		_arm(key, kind, slot)
 	if muted != null:
 		muted.set_deferred("disabled", false)
 		muted = null

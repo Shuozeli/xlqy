@@ -15,6 +15,7 @@ import {
 import { IconAlertTriangle, IconRefresh, IconSearch } from '@tabler/icons-react';
 import { useState } from 'react';
 import type { LiveState } from './live';
+import { FeedbackLabel, FeedbackTab } from './FeedbackTab';
 import { Feed, OnlinePlayers } from './LiveTab';
 import {
   SESSION_ENDS,
@@ -109,6 +110,9 @@ export function Dashboard({ report, nowMs, live, refreshing, loadError, onRefres
           <Tabs.Tab value="accounts">玩家（{report.accounts.length}）</Tabs.Tab>
           <Tabs.Tab value="sessions">上线记录（{report.sessions.length}）</Tabs.Tab>
           <Tabs.Tab value="refusals">被拒绝的登录</Tabs.Tab>
+          <Tabs.Tab value="feedback">
+            <FeedbackLabel report={report} />
+          </Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="live" pt="md">
           <Stack gap="md">
@@ -131,11 +135,14 @@ export function Dashboard({ report, nowMs, live, refreshing, loadError, onRefres
         <Tabs.Panel value="refusals" pt="md">
           <Refusals report={report} />
         </Tabs.Panel>
+        <Tabs.Panel value="feedback" pt="md">
+          <FeedbackTab report={report} nowMs={nowMs} onOpen={open} />
+        </Tabs.Panel>
       </Tabs>
 
       <Text size="xs" c="dimmed">
-        上下线记录从 {t(report.historyStartMs, true)} 开始。账号 = 一个玩家。“在做什么”和“实时动态”来自每个角色存档里的游戏日志
-        （击杀、拾取、获得物品、买卖、交易、强化、任务、升级、死亡、金钱、挂机），存档每 {status.pollSecs} 秒读一次；
+        上下线记录从 {t(report.historyStartMs, true)} 开始。账号 = 一个玩家。“在做什么”和“实时动态”来自游戏服务器上每个角色的游戏日志
+        （击杀、拾取、获得物品、买卖、交易、强化、任务、升级、死亡、金钱、挂机），存档和日志每 {status.pollSecs} 秒读一次；
         这里保存看到过的每一条，不会像游戏里那样只留最近 1000 条。数据只读地取自游戏服务器，不含密码。
       </Text>
 

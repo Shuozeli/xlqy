@@ -1,0 +1,13 @@
+{
+  "format": "xlqy-quest-ring",
+  "version": 1,
+  "weekly": true,
+  "silver_from_level": 58,
+  "gold_percent": 10,
+  "rolls": [
+    { "lines": 2, "percent": 45, "tier": "treasure", "sure_gold": false },
+    { "lines": 3, "percent": 35, "tier": "immortal", "sure_gold": false },
+    { "lines": 4, "percent": 15, "tier": "divine", "sure_gold": true },
+    { "lines": 5, "percent": 5, "tier": "divine", "sure_gold": true }
+  ]
+}

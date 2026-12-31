@@ -5,9 +5,10 @@ pub fn uri(path: &str) -> String {
 }
 
 pub fn paint(ui: &egui::Ui, uri: String, rect: egui::Rect) -> &'static str {
+    let options = crate::screen_ui::root::sampling::ui_texture_options();
     let state = match ui.ctx().try_load_texture(
         &uri,
-        egui::TextureOptions::NEAREST,
+        options,
         egui::load::SizeHint::default(),
     ) {
         Ok(egui::load::TexturePoll::Ready { .. }) => "Loaded",
@@ -17,7 +18,7 @@ pub fn paint(ui: &egui::Ui, uri: String, rect: egui::Rect) -> &'static str {
     crate::screen_ui::loading_placeholder::paint_if_unavailable(ui, rect, state);
     if state == "Loaded" {
         egui::Image::from_uri(uri)
-            .texture_options(egui::TextureOptions::NEAREST)
+            .texture_options(options)
             .fit_to_exact_size(rect.size())
             .paint_at(ui, rect);
     }
@@ -176,29 +177,39 @@ pub fn play_voice(archetype: xlqy_app::SourceArchetype) {
     crate::play_sound(&voice(archetype));
 }
 
-pub fn preload_hero_frames(context: &egui::Context, archetype: xlqy_app::SourceArchetype) -> bool {
+/// Every frame of a hero's two animations.
+fn hero_frames(archetype: xlqy_app::SourceArchetype) -> impl Iterator<Item = String> {
+    use super::character_animation::{action_frame_count, standing_frame_count};
     let phases = [
-        (
-            "standing",
-            super::character_animation::standing_frame_count(archetype),
-        ),
-        (
-            "action",
-            super::character_animation::action_frame_count(archetype),
-        ),
+        ("standing", standing_frame_count(archetype)),
+        ("action", action_frame_count(archetype)),
     ];
-    let mut ready = true;
-    for (phase, count) in phases {
-        for frame in 0..count {
-            ready &= matches!(
-                context.try_load_texture(
-                    &hero_frame(archetype, phase, frame),
-                    egui::TextureOptions::NEAREST,
-                    egui::load::SizeHint::default(),
-                ),
-                Ok(egui::load::TexturePoll::Ready { .. })
-            );
+    phases
+        .into_iter()
+        .flat_map(move |(phase, count)| (0..count).map(move |frame| hero_frame(archetype, phase, frame)))
+}
+
+/// Load the frames of the hero that is shown, and only of that one: the
+/// enlarged animations of a hero have 400 to 500 MB.
+pub fn preload_hero_frames(context: &egui::Context, archetype: xlqy_app::SourceArchetype) -> bool {
+    let id = egui::Id::new("xlqy.session.hero-frames");
+    let before = context.data_mut(|data| {
+        let before = data.get_temp::<xlqy_app::SourceArchetype>(id);
+        data.insert_temp(id, archetype);
+        before
+    });
+    if let Some(before) = before.filter(|before| *before != archetype) {
+        for uri in hero_frames(before) {
+            context.forget_image(&uri);
         }
+    }
+    let options = crate::screen_ui::root::sampling::ui_texture_options();
+    let mut ready = true;
+    for uri in hero_frames(archetype) {
+        ready &= matches!(
+            context.try_load_texture(&uri, options, egui::load::SizeHint::default()),
+            Ok(egui::load::TexturePoll::Ready { .. })
+        );
     }
     ready
 }

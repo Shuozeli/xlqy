@@ -285,6 +285,31 @@ fn clicking_thirty_sets_and_persists_the_frame_cap_only() {
 }
 
 #[test]
+fn clicking_the_enlarged_pictures_shows_and_stores_them_only() {
+    // Arrange: a package without enlarged pictures offers no choice.
+    let mut model = open_model(SettingsSection::Display);
+    let mut renderer = EguiSoftwareRenderer::new();
+    if !crate::runtime_config::art_set::offered() {
+        let (_, trace, _) = render(&mut renderer, &model, Vec::new());
+        assert!(!trace.nodes.iter().any(|node| node.id.starts_with("system.art")));
+        return;
+    }
+
+    // Act
+    let events = click(&mut renderer, &model, "system.art.enlarged");
+    let emitted = events.len();
+    for event in events {
+        reduce(&mut model, event);
+    }
+    let stored = crate::runtime::options_pref::encode(&crate::runtime::options_pref::current(&model));
+
+    // Assert
+    assert_eq!(emitted, 1);
+    assert_eq!(model.settings.art, xlqy_core::system_settings::ArtSet::Enlarged);
+    assert!(stored.contains("art=enlarged\n") && !stored.contains("frame_cap="), "{stored}");
+}
+
+#[test]
 fn the_ui_scale_card_offers_seventy_to_one_hundred_twenty_in_order() {
     // Arrange
     let model = open_model(SettingsSection::Display);

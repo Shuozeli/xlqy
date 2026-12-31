@@ -3,15 +3,40 @@
 //! is `xlqy_core::system_settings::prefs`; this module stores it.
 //!
 //! - Browser / Electron WASM: `localStorage["xlqy.options"]`
-//! - Native desktop: `${XDG_CONFIG_HOME:-$HOME/.config}/xlqy-client/options.ini`
+//! - Native desktop: `options.ini` of the desktop shell's store; scripted runs
+//!   `${XDG_CONFIG_HOME:-$HOME/.config}/xlqy-client/options.ini`
 
-use xlqy_core::system_settings::{UiScale, WorldZoom};
+use xlqy_core::system_settings::{ArtSet, UiScale, WorldZoom};
 use xlqy_core::UiModel;
+#[cfg(not(target_arch = "wasm32"))]
+use {crate::net::desktop_shell, xlqy_desktop_shell::StoredValue};
 pub(crate) use xlqy_core::system_settings::prefs::{current, decode, encode, Prefs};
 
+#[cfg(target_arch = "wasm32")]
 const STORAGE_KEY: &str = "xlqy.options";
 
+/// The enlarged pictures where they are on the player's disk (the desktop
+/// client); a browser would have to download them first.
+fn default_art(installed: bool, offered: bool) -> ArtSet {
+    if installed && offered {
+        ArtSet::Enlarged
+    } else {
+        ArtSet::Original
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+fn installed() -> bool {
+    crate::runtime_config::platform::current().local_content()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn installed() -> bool {
+    desktop_shell::is_running()
+}
+
 pub(crate) fn load_into(model: &mut UiModel) {
+    model.settings.set_default_art(default_art(installed(), crate::runtime_config::art_set::offered()));
     if let Some(raw) = read_raw() {
         xlqy_core::system_settings::prefs::apply(model, decode(&raw));
     }
@@ -53,7 +78,6 @@ fn write_raw(raw: &str) {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn native_path() -> Option<std::path::PathBuf> {
-    let _ = STORAGE_KEY;
     if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME").filter(|v| !v.is_empty()) {
         return Some(std::path::PathBuf::from(xdg).join("xlqy-client/options.ini"));
     }
@@ -64,12 +88,18 @@ fn native_path() -> Option<std::path::PathBuf> {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn read_raw() -> Option<String> {
+    if desktop_shell::is_running() {
+        return desktop_shell::load(StoredValue::Options);
+    }
     let path = native_path()?;
     std::fs::read_to_string(path).ok()
 }
 
 #[cfg(not(target_arch = "wasm32"))]
 fn write_raw(raw: &str) {
+    if desktop_shell::is_running() {
+        return desktop_shell::store(StoredValue::Options, Some(raw));
+    }
     let Some(path) = native_path() else {
         return;
     };

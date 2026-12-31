@@ -30,7 +30,7 @@ fn fixture() -> (Runtime, PlayerObservation) {
         .meditation
         .life
         .threshold_percent = 20;
-    let observed = assistant::observe_world(&player, &world).player;
+    let observed = assistant::observe_world(&player, &world, None).player;
     let mut runtime = Runtime::default();
     runtime
         .start_at(

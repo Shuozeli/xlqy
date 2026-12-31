@@ -70,10 +70,11 @@ pub(super) fn plan<'a>(
     }
 }
 
-/// Source catch rules evaluated against the authoritative world.
+/// Source catch rules evaluated against `npcs`, the actors the assistant sees.
 pub(super) fn observe(
     player: &xlqy3_shared::models::PlayerState,
     world: &crate::world::World,
+    npcs: &[&xlqy3_shared::models::NpcInstance],
 ) -> Observation {
     use xlqy3_shared::models::EntityKind;
 
@@ -88,27 +89,21 @@ pub(super) fn observe(
     });
     let bag_has_room = player.inventory.bag.iter().any(Option::is_none);
     let capturable = match (enabled, learned) {
-        (true, Some(entry)) => world
-            .maps
-            .get(&player.map)
-            .map(|map| {
-                map.npcs
-                    .iter()
-                    .filter(|npc| {
-                        npc.entity_kind == EntityKind::Enemy
-                            && npc.is_alive()
-                            && world
-                                .data
-                                .items
-                                .definition(&npc.template.name)
-                                .is_some_and(|definition| definition.kind.source_id == 8)
-                            && player.level >= npc.template.level
-                            && i32::from(entry.level) >= i32::from(npc.template.level) / 10
-                    })
-                    .map(|npc| npc.id.clone())
-                    .collect()
+        (true, Some(entry)) => npcs
+            .iter()
+            .filter(|npc| {
+                npc.entity_kind == EntityKind::Enemy
+                    && npc.is_alive()
+                    && world
+                        .data
+                        .items
+                        .definition(&npc.template.name)
+                        .is_some_and(|definition| definition.kind.source_id == 8)
+                    && player.level >= npc.template.level
+                    && i32::from(entry.level) >= i32::from(npc.template.level) / 10
             })
-            .unwrap_or_default(),
+            .map(|npc| npc.id.clone())
+            .collect(),
         _ => HashSet::new(),
     };
     Observation {

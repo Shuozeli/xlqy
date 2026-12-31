@@ -125,6 +125,9 @@ fn localize_one(locale: Locale, frame: &[u8]) -> Option<Vec<u8>> {
     if chat.item_receipt() {
         return Some(encode_s2c(&S2cMsg::ItemReceived { text }));
     }
+    if let Ok(S2cMsg::SystemLine { kind, .. }) = crate::encode::decode_s2c(frame) {
+        return Some(encode_s2c(&S2cMsg::SystemLine { kind, text }));
+    }
     Some(encode_s2c(&S2cMsg::Chat {
         channel: chat.channel().0,
         from: chat.from().unwrap_or("").to_owned(),

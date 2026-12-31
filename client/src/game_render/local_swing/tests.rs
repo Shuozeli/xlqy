@@ -306,3 +306,196 @@ fn a_server_owned_route_still_sends_the_cast_without_a_guess() {
     // Assert
     assert_eq!(press, super::quick_skill::QuickSkillPress::Cast { predict: false });
 }
+
+#[test]
+fn right_click_typed_use_skill_stops_running_walker_instead_of_sending_mid_run() {
+    // Arrange: hero is running across multiple waypoints when right-click casts.
+    let _serial = crate::runtime::inbox::LOCAL_ACTION_TEST_SERIAL
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    let mut walker = crate::movement_sync::Walker::default();
+    walker.motion.pos = Vec2::new(1000.0, 1000.0);
+    walker.motion.moving = true;
+    walker.motion.target = Some(Vec2::new(1064.0, 1000.0));
+    walker
+        .motion
+        .waypoints
+        .push(Vec2::new(1128.0, 1000.0));
+    let world = crate::ui::WorldSnapshot::default();
+    let preparation = crate::preparation_lifecycle::CastPreparation::default();
+    let cmd = xlqy_app::ClientCommand::UseSkill {
+        skill_id: "道家/剑术/001".into(),
+        target_id: "enemy-1".into(),
+        target_x: 1120,
+        target_y: 1000,
+        client_action_id: 0,
+    };
+
+    // Act
+    let admitted = super::admit_typed(&mut walker, &world, &preparation, &cmd);
+
+    // Assert: first press only shortens path to next waypoint (GameMain.cpp:2296-2298).
+    assert!(!admitted);
+    assert!(walker.motion.waypoints.is_empty());
+}
+
+#[test]
+fn right_click_typed_use_skill_while_standing_turns_facing_and_predicts_cast() {
+    // Arrange
+    let _serial = crate::runtime::inbox::LOCAL_ACTION_TEST_SERIAL
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    *crate::runtime::inbox::CAST_PREDICTION.lock().unwrap() = Default::default();
+    let mut walker = crate::movement_sync::Walker::default();
+    walker.motion.pos = Vec2::new(1000.0, 1000.0);
+    walker.motion.facing = Vec2::new(0.0, 1.0); // initially facing South
+    let world = crate::ui::WorldSnapshot::default();
+    let preparation = crate::preparation_lifecycle::CastPreparation::default();
+    let cmd = xlqy_app::ClientCommand::UseSkill {
+        skill_id: "道家/剑术/001".into(),
+        target_id: "enemy-1".into(),
+        target_x: 1160,
+        target_y: 1000, // due East
+        client_action_id: 0,
+    };
+
+    // Act
+    let admitted = super::admit_typed(&mut walker, &world, &preparation, &cmd);
+
+    // Assert: turns East immediately and sets CAST_PREDICTION.requested.
+    assert!(admitted);
+    assert!(walker.motion.facing.x > 0.5);
+    assert!(crate::runtime::inbox::CAST_PREDICTION.lock().unwrap().requested);
+}
+
+#[test]
+fn right_click_typed_use_skill_is_refused_while_vending() {
+    // Arrange
+    let _serial = crate::runtime::inbox::LOCAL_ACTION_TEST_SERIAL
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    let mut walker = crate::movement_sync::Walker::default();
+    let mut world = crate::ui::WorldSnapshot::default();
+    world.on_sale = true;
+    let preparation = crate::preparation_lifecycle::CastPreparation::default();
+    let cmd = xlqy_app::ClientCommand::UseSkill {
+        skill_id: "道家/剑术/001".into(),
+        target_id: String::new(),
+        target_x: 1000,
+        target_y: 1000,
+        client_action_id: 0,
+    };
+
+    // Act / Assert
+    assert!(!super::admit_typed(&mut walker, &world, &preparation, &cmd));
+}
+
+/// A standing hero whose skill `s1` costs 10 法力 and needs `target`.
+fn world_with_skill(target: xlqy_core::SkillTarget) -> crate::ui::WorldSnapshot {
+    let mut world = crate::ui::WorldSnapshot::default();
+    world.char.mana = [100, 100];
+    world.skills = vec![xlqy_core::SkillEntry {
+        skill_id: "s1".into(),
+        level: 1,
+        ..Default::default()
+    }];
+    let mut definition = xlqy_core::SkillDef {
+        skill_id: "s1".into(),
+        levels: vec![xlqy_core::SkillLevel { mana: 10, ..Default::default() }],
+        ..Default::default()
+    };
+    definition.automation.target = target;
+    world.skill_defs = std::sync::Arc::new(vec![definition]);
+    world
+}
+
+/// Press `s1` at a point east of the standing hero. Returns whether the cast
+/// left, whether its 法术 started, whether the hero turned, and the last
+/// system line.
+fn press_s1(world: crate::ui::WorldSnapshot, target_id: &str, x: u16) -> (bool, bool, bool, String) {
+    let _serial = crate::runtime::inbox::LOCAL_ACTION_TEST_SERIAL
+        .lock()
+        .unwrap_or_else(|poison| poison.into_inner());
+    *crate::runtime::inbox::CAST_PREDICTION.lock().unwrap() = Default::default();
+    *crate::FBS_WORLD.lock().unwrap() = Some(world.clone());
+    let mut walker = crate::movement_sync::Walker::default();
+    walker.motion.pos = Vec2::new(1000.0, 1000.0);
+    walker.motion.facing = Vec2::new(0.0, 1.0);
+    let command = xlqy_app::ClientCommand::UseSkill {
+        skill_id: "s1".into(),
+        target_id: target_id.into(),
+        target_x: x,
+        target_y: 1000,
+        client_action_id: 0,
+    };
+
+    let admitted = super::admit_typed(&mut walker, &world, &Default::default(), &command);
+
+    let predicted = std::mem::take(&mut *crate::runtime::inbox::CAST_PREDICTION.lock().unwrap());
+    let world = crate::FBS_WORLD.lock().unwrap().take().unwrap();
+    let line = world.chat_log.last().map(|line| line.text.clone()).unwrap_or_default();
+    (admitted, predicted.requested, walker.motion.facing.x > 0.5, line)
+}
+
+#[test]
+fn a_skill_that_needs_a_target_does_nothing_without_one() {
+    // Arrange
+    let world = world_with_skill(xlqy_core::SkillTarget::Entity);
+
+    // Act
+    let pressed = press_s1(world, "", 1160);
+
+    // Assert: KmSpc::UseSkill says so and returns before DoMagic.
+    assert_eq!(pressed, (false, false, false, "需要施法目标".into()));
+}
+
+#[test]
+fn a_skill_aimed_at_a_target_casts() {
+    // Arrange
+    let world = world_with_skill(xlqy_core::SkillTarget::Entity);
+
+    // Act
+    let pressed = press_s1(world, "entity/enemy/1", 1160);
+
+    // Assert
+    assert_eq!(pressed, (true, true, true, String::new()));
+}
+
+#[test]
+fn an_area_skill_casts_without_a_target() {
+    // Arrange
+    let world = world_with_skill(xlqy_core::SkillTarget::SelfOrCasterArea);
+
+    // Act
+    let pressed = press_s1(world, "", 1160);
+
+    // Assert
+    assert_eq!(pressed, (true, true, true, String::new()));
+}
+
+#[test]
+fn a_target_that_is_too_far_starts_no_cast() {
+    // Arrange
+    let world = world_with_skill(xlqy_core::SkillTarget::Entity);
+
+    // Act
+    let (admitted, predicted, turned, line) = press_s1(world, "entity/enemy/1", 1401);
+
+    // Assert
+    assert_eq!((admitted, predicted, turned), (false, false, false));
+    assert!(!line.is_empty());
+}
+
+#[test]
+fn a_skill_the_hero_cannot_pay_for_starts_no_cast() {
+    // Arrange
+    let mut world = world_with_skill(xlqy_core::SkillTarget::SelfOrCasterArea);
+    world.char.mana = [9, 100];
+
+    // Act
+    let (admitted, predicted, turned, line) = press_s1(world, "", 1160);
+
+    // Assert
+    assert_eq!((admitted, predicted, turned), (false, false, false));
+    assert!(!line.is_empty());
+}

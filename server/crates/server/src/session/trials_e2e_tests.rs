@@ -122,7 +122,6 @@ impl Scene {
                     screen_fade: crate::task_ir::SourceScreenFadeState::default(),
                     dialogue_selection: 0,
                     takeover: Default::default(),
-                    checkpoint: Default::default(),
                     locale: Default::default(),
                 },
             },
@@ -227,6 +226,7 @@ async fn the_spirit_page_exchanges_dew_into_spring_on_the_equipped_pet() {
         ids(&page),
         [
             "spring:dew",
+            "spring:single_dew",
             "spring:numen",
             "spring:knot",
             "aptitude",
@@ -305,6 +305,9 @@ async fn a_beast_valley_floor_from_the_ambassador_mails_the_daily_and_first_clea
         ))
         .await;
     assert_eq!(nodes(&answer)[0].2, DialogueNodeKind::End);
+    assert!(answer
+        .iter()
+        .any(|message| matches!(message, S2cMsg::Inventory { gold: 960_000, .. })));
     scene.deliver().await;
     let key = scene.player.map.clone();
     assert!(xlqy3_shared::map_key::is_instance_key(&key));
@@ -335,15 +338,15 @@ async fn a_beast_valley_floor_from_the_ambassador_mails_the_daily_and_first_clea
     // Assert: mailed (not straight into the bag), then claimed.
     assert!(!cleared.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text.contains("评分")
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("评分")
     )));
     assert!(cleared.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text.contains("灵兽谷第1层首次通关奖励已发到邮箱")
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("灵兽谷第1层首次通关奖励已发到邮箱")
     )));
     assert!(cleared.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text.contains("灵兽谷（第1层）通关奖励已发到邮箱")
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("灵兽谷（第1层）通关奖励已发到邮箱")
     )));
     assert_eq!(in_bag_before_claim, 0);
     assert_eq!(bag_count(&scene.player, "灵泉露"), 3);
@@ -358,6 +361,43 @@ async fn a_beast_valley_floor_from_the_ambassador_mails_the_daily_and_first_clea
             && row.source == "mail:beast_valley.clear:floor=1"
             && row.numen == 300
     }));
+}
+
+/// The scroll used to take the fee and leave the player on 天乾, 地兑 or
+/// 小比武场, where nothing happens.
+#[tokio::test]
+async fn the_secret_realm_scroll_opens_a_dungeons_page_and_takes_no_money() {
+    // Arrange
+    let mut scene = Scene::new().await;
+    let gold = scene.player.gold;
+    let mut pages = Vec::new();
+
+    // Act
+    for destination in ["beast_valley", "wind_terrace"] {
+        let mut out = crate::session::Out::new();
+        v3::handle_v3_action(
+            &mut scene.player,
+            &scene.world,
+            &mut out,
+            &mut Vec::new(),
+            &mut Vec::new(),
+            xlqy3_shared::v3::codec::V3ActionKind::SecretRealmTravel,
+            destination.into(),
+            0,
+            0,
+            0,
+            0,
+            Default::default(),
+        )
+        .await
+        .expect("handled");
+        pages.push(nodes(&messages(&out))[0].1.clone());
+    }
+
+    // Assert
+    assert_eq!(pages, ["ambassador/trials", "ambassador/trials"]);
+    assert_eq!(scene.player.gold, gold);
+    assert_eq!(scene.player.map, MAP);
 }
 
 #[tokio::test]
@@ -397,7 +437,7 @@ async fn a_wind_terrace_run_on_foot_passes_every_checkpoint_and_mails_the_reward
 
     // Assert
     let text = |messages: &[S2cMsg], needle: &str| {
-        messages.iter().any(|message| matches!(message, S2cMsg::Chat { text, .. } if text.contains(needle)))
+        messages.iter().any(|message| matches!(message, S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains(needle)))
     };
     assert_eq!(stages[0], Some(1), "the first checkpoint passed on foot");
     assert!(text(&cleared, "御风台（普通）通关奖励已发到邮箱"), "{cleared:?}");
@@ -440,7 +480,7 @@ async fn a_known_floor_after_the_daily_runs_grants_nothing() {
     // Assert
     assert!(messages.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text.contains("奖励次数已用完")
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text.contains("奖励次数已用完")
     )));
     assert_eq!(bag_count(&scene.player, "灵泉露"), 0);
     assert_eq!(scene.player.welfare.trial_points, 0);

@@ -173,11 +173,10 @@ fn channel_hint(channel: ui::ChatChannel) -> &'static str {
 
 fn chat_control_hint(id: &str) -> &'static str {
     match id {
-        "channel-menu" => xlqy_core::tr!("频道开关"),
+        "channel-menu" => xlqy_core::tr!("频道开关、坐标、短语"),
         "enter" => xlqy_core::tr!("回车"),
         "color" => xlqy_core::tr!("字体颜色"),
-        // Status.cpp:285 gives m_Button[16] the text 删 but no SetHint.
-        _ => "",
+        _ => xlqy_core::tr!("清空记录"),
     }
 }
 
@@ -189,10 +188,10 @@ mod tests {
     fn all_source_chat_controls_expose_their_original_hover_text() {
         // Arrange
         let controls = [
-            ("channel-menu", "频道开关"),
+            ("channel-menu", "频道开关、坐标、短语"),
             ("enter", "回车"),
             ("color", "字体颜色"),
-            ("clear", ""),
+            ("clear", "清空记录"),
         ];
         let channels = [
             (ui::ChatChannel::World, "世界频道[ALT+1]"),

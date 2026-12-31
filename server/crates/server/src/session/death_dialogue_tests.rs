@@ -125,6 +125,49 @@ async fn lethal_player_hit_starts_the_exact_source_revive_menu() {
         .contains_key(&player.name));
 }
 
+#[tokio::test]
+async fn an_instance_that_revives_its_dead_player_closes_the_revive_menu() {
+    // Arrange: dead on a floor, with the menu open
+    let mut player = PlayerState {
+        name: "复活链测试者".into(),
+        map: "天乾@beast_valley:2".into(),
+        life: 0,
+        life_max: 1_000,
+        dead: true,
+        ..PlayerState::default()
+    };
+    let world = death_dialogue_world(&player);
+    let (publication, _) = begin_source_player_death_dialogue(&mut player, &world)
+        .await
+        .unwrap();
+    publication.publish(&world).await;
+    let transfer = crate::dungeon::exit_transfer(&*world.lease().await, true, "");
+    let mut writer = Out::new();
+    let mut visibility = SessionVisibility::new(&player.name, &player.map, 0, 0, &[]);
+
+    // Act
+    instance::deliver_dungeon_event(
+        "account",
+        &mut 1,
+        &mut player,
+        &world,
+        &mut writer,
+        &mut None,
+        &mut visibility,
+        crate::dungeon::DungeonSessionEvent::Transfer(transfer),
+    )
+    .await
+    .unwrap();
+
+    // Assert
+    assert!(!player.dead);
+    assert!(!world.lease().await.task_dialogues.contains_key(&player.name));
+    assert!(outgoing::game_messages(&writer).iter().any(|message| matches!(
+        message,
+        S2cMsg::DialogueNode { kind: DialogueNodeKind::End, .. }
+    )));
+}
+
 #[test]
 fn dead_players_may_only_answer_detached_source_dialogues() {
     // Arrange
@@ -467,4 +510,69 @@ async fn failed_paid_revive_reopens_the_source_revive_menu() {
         ["1.回城复活", "2.还魂丹原地复活", "3.花费仙币原地复活"]
     );
     assert!(!resumed.complete);
+}
+
+#[tokio::test]
+async fn a_scroll_journey_ends_the_open_dialogue_before_the_new_map() {
+    // Arrange: a living player with a dialogue still open on the server
+    let mut player = PlayerState {
+        name: "卷轴旅人".into(),
+        map: "试炼幻境".into(),
+        life: 0,
+        life_max: 1_000,
+        dead: true,
+        ..PlayerState::default()
+    };
+    let world = death_dialogue_world(&player);
+    let (publication, _) = begin_source_player_death_dialogue(&mut player, &world)
+        .await
+        .unwrap();
+    publication.publish(&world).await;
+    (player.dead, player.life) = (false, 1_000);
+    world
+        .lease()
+        .await
+        .online
+        .insert(player.name.clone(), player.clone());
+    let mut writer = Out::new();
+
+    // Act
+    v3::handle_v3_action(
+        &mut player,
+        &world,
+        &mut writer,
+        &mut Vec::new(),
+        &mut Vec::new(),
+        xlqy3_shared::v3::codec::V3ActionKind::LandScrollTravel,
+        "杭州城".into(),
+        0,
+        0,
+        0,
+        0,
+        Default::default(),
+    )
+    .await
+    .unwrap();
+
+    // Assert
+    let messages = outgoing::game_messages(&writer);
+    let ended = messages.iter().position(|message| {
+        matches!(
+            message,
+            S2cMsg::DialogueNode {
+                kind: DialogueNodeKind::End,
+                ..
+            }
+        )
+    });
+    let entered = messages
+        .iter()
+        .position(|message| matches!(message, S2cMsg::EnterMap { .. }));
+    assert_eq!(player.map, "杭州城");
+    assert!(!world
+        .lease()
+        .await
+        .task_dialogues
+        .contains_key(&player.name));
+    assert!(ended.is_some() && ended < entered, "{ended:?} {entered:?}");
 }

@@ -93,7 +93,7 @@ fn commerce_reasons_use_shop_stall_and_trade_wording() {
         ("sell-cash-shop-item", "藏珍阁物品不能卖出"),
         ("sell-bound-item", "认主绑定物品不能卖出"),
         ("sale-bound-item", "此物品不可交易"),
-        ("vending-insufficient-gold", "您的仙币不足"),
+        ("vending-insufficient-gold", "您的钱不足"),
     ];
     // Act / Assert
     assert_wording(&cases);
@@ -130,9 +130,6 @@ fn life_skill_and_refine_reasons_use_the_operation_specific_original_text() {
         ("decompose-player-level-too-low", "主角等级太低无法分解"),
         ("artifact-equipment", "神器装备不能被分解"),
         ("source-decomposition-rule-missing", "这件装备不能分解"),
-        ("epurate-unidentified-item", "未鉴定的物品不能被精炼"),
-        ("refine-unidentified-item", "未鉴定的物品无法炼化"),
-        ("sublime-unidentified-item", "未鉴定的物品无法升华"),
         ("refine-maximum-quality", "您的物品无需炼化"),
         ("sublime-maximum-quality", "您的物品无需升华"),
         ("refine-player-level-too-low:30", "炼化此物品需要角色达到30级"),

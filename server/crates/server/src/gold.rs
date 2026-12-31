@@ -5,15 +5,26 @@
 //! cap; the excess is simply not credited. Every grant, sale and transfer
 //! goes through [`add_gold`] so no path can push a balance past the cap.
 
-/// Source `#define MAX_GOLD 2100000000` (GameMain.cpp:23).
-pub const SOURCE_MAX_GOLD: u64 = 2_100_000_000;
+/// Dynamic XLQY 3.0 maximum carried/stored money (`data/v3/economy.json`,
+/// default `10^18` = 100 京, safely within both `u64` and SQLite `i64::MAX`).
+pub fn max_money() -> u64 {
+    crate::v3_config::current()
+        .economy
+        .currency
+        .max_balance
+        .min(i64::MAX as u64)
+}
 
-/// Add `delta` to `balance`, clamped to `0..=SOURCE_MAX_GOLD`, and return the
+/// Legacy alias retained for callers expecting a constant cap; prefer [`max_money`].
+pub const SOURCE_MAX_GOLD: u64 = xlqy3_shared::v3::currency::DEFAULT_MAX_MONEY;
+
+/// Add `delta` to `balance`, clamped to `0..=max_money()`, and return the
 /// change actually applied (negative for a debit).
 pub fn add_gold(balance: &mut u64, delta: i128) -> i128 {
+    let cap = max_money();
     let before = i128::from(*balance);
-    let after = (before + delta).clamp(0, i128::from(SOURCE_MAX_GOLD));
-    *balance = u64::try_from(after).expect("clamped to 0..=MAX_GOLD");
+    let after = (before + delta).clamp(0, i128::from(cap));
+    *balance = u64::try_from(after).expect("clamped to 0..=max_money");
     after - before
 }
 

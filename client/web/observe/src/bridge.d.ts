@@ -15,7 +15,6 @@ export interface SentryFacade {
 export interface ReportBridge {
   enabled(): boolean;
   setEnabled(on: boolean): void;
-  setCharacter(tag: string): void;
   panic(text: string): boolean;
   loadingFailed(stage: string, error: unknown): boolean;
   gpuFailed(message: string): boolean;

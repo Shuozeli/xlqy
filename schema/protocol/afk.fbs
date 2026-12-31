@@ -17,7 +17,7 @@ enum AfkAction : uint8 {
   SetQuestConfig = 1,  // DEPRECATED (任务挂机 removed): refused with Rejected
   StartQuest = 2,      // DEPRECATED (任务挂机 removed): refused with Rejected
   StopQuest = 3,       // DEPRECATED (任务挂机 removed): refused with Rejected
-  SetOffline = 4,      // turn 离线挂机 on/off (`offline_enabled`)
+  SetOffline = 4,      // RETIRED in 3.0 (离线挂机 removed): refused with Rejected
   // 每日任务 v2 (2026-12-13). Each carries the `revision` it was made for;
   // a stale one is refused, so a double click or a resend charges once.
   ChooseDaily = 5,     // pick today's task `index` (at most `picks` of them)
@@ -153,6 +153,10 @@ table AfkDailyTasks {
   deliver_choices:[string];
   purchases_left:uint8;
   purchases:[AfkMaterialPurchase];
+  /// Days on which every task was finished, and how many of them a character
+  /// needs before it may trade (0: no limit).
+  finished_days:uint16;
+  trade_days:uint16;
 }
 
 table C2sAfkRequest {

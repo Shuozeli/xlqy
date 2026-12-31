@@ -1,4 +1,4 @@
-use std::collections::{HashMap, HashSet};
+use bevy::platform::collections::{HashMap, HashSet};
 
 /// Active specialized clip plus body stand/run/death, mounted stand/run, the
 /// eight single-frame meditation directions, one spell bridge per direction,
@@ -47,6 +47,10 @@ impl<T: Clone, const LIMIT: usize> PreparedImages<T, LIMIT> {
 
     pub(crate) fn get(&self, url: &str) -> Option<&T> {
         self.images.get(url)
+    }
+
+    pub(crate) fn has_all(&self, urls: &[String]) -> bool {
+        self.pending.is_empty() && urls.iter().all(|url| self.images.contains_key(url))
     }
 
     pub(crate) fn replace_with(

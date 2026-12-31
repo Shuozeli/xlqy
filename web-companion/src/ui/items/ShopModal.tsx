@@ -104,7 +104,7 @@ export function ShopModal({ shop, bag }: { readonly shop: Shop; readonly bag: re
     <Modal opened onClose={() => driver.closePanel()} title={shop.title} zIndex={220}>
       <Stack>
         {shop.balance && (
-          // KmItemShop m_GoldNum: the 藏珍阁 always shows the remaining 元宝.
+          // KmItemShop m_GoldNum: the 藏珍阁 always shows the money left.
           <Text size="sm" fw={600} aria-live="polite" data-testid="shop-balance">
             {shop.balance}
           </Text>

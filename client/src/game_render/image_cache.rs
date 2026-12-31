@@ -4,7 +4,7 @@
 //! Prepared plans (local player, map halo, remote actors) retain their own
 //! images; this cache only keeps everything else warm.
 
-use std::collections::HashMap;
+use bevy::platform::collections::HashMap;
 
 use bevy::prelude::*;
 

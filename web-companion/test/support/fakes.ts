@@ -350,8 +350,8 @@ export class FakeFacade implements FacadePort {
   friend_remove(name: string): void {
     this.record(`friend_remove:${name}`);
   }
-  friend_decision(accept: boolean): void {
-    this.record(`friend_decision:${accept}`);
+  friend_decision(requester: string, accept: boolean): void {
+    this.record(`friend_decision:${requester}:${accept}`);
   }
   team_create(): void {
     this.record(`team_create`);
@@ -359,11 +359,11 @@ export class FakeFacade implements FacadePort {
   team_invite(name: string): void {
     this.record(`team_invite:${name}`);
   }
-  team_decision(accept: boolean): void {
-    this.record(`team_decision:${accept}`);
+  team_decision(leader: string, accept: boolean): void {
+    this.record(`team_decision:${leader}:${accept}`);
   }
-  team_application_decision(accept: boolean): void {
-    this.record(`team_application_decision:${accept}`);
+  team_application_decision(applicant: string, accept: boolean): void {
+    this.record(`team_application_decision:${applicant}:${accept}`);
   }
   team_leave(): void {
     this.record(`team_leave`);
@@ -374,11 +374,11 @@ export class FakeFacade implements FacadePort {
   team_transfer(member: number): void {
     this.record(`team_transfer:${member}`);
   }
-  guild_invitation_decision(accept: boolean): void {
-    this.record(`guild_invitation_decision:${accept}`);
+  guild_invitation_decision(guild: string, accept: boolean): void {
+    this.record(`guild_invitation_decision:${guild}:${accept}`);
   }
-  guild_application_decision(application: number, accept: boolean): void {
-    this.record(`guild_application_decision:${application}:${accept}`);
+  guild_application_decision(applicant: string, accept: boolean): void {
+    this.record(`guild_application_decision:${applicant}:${accept}`);
   }
   guild_invite(name: string): void {
     this.record(`guild_invite:${name}`);
@@ -410,8 +410,8 @@ export class FakeFacade implements FacadePort {
   trade_request(player: number): void {
     this.record(`trade_request:${player}`);
   }
-  trade_decision(accept: boolean): void {
-    this.record(`trade_decision:${accept}`);
+  trade_decision(requester: string, accept: boolean): void {
+    this.record(`trade_decision:${requester}:${accept}`);
   }
   trade_offer_item(bagSlot: number): void {
     this.record(`trade_offer_item:${bagSlot}`);
@@ -491,10 +491,10 @@ export function fakeWelfare(fields: Partial<Record<string, unknown>> = {}): unkn
     sign_mask: 0b111,
     sign_today: 19,
     signed_today: false,
-    sign_daily_contents: '仙币×10000、元神×10',
+    sign_daily_contents: '钱×10000、元神×10',
     milestone_days: Uint32Array.from([7]),
     milestone_reached: Uint8Array.from([0]),
-    milestone_contents: ['强化宝石×2、元宝×30'],
+    milestone_contents: ['强化宝石×2、钱×300'],
     week_item_gold: 20,
     week_item_gold_cap: 500,
     at_level_cap: false,
@@ -519,7 +519,7 @@ export function fakeWelfare(fields: Partial<Record<string, unknown>> = {}): unkn
     season_level_points: Uint32Array.from([900, 1000, 1100]),
     season_level_states: Uint8Array.from([2, 1, 0]),
     season_level_major: Uint8Array.from([0, 1, 0]),
-    season_level_contents: ['仙币×5000', '赛季武器', '元宝×10'],
+    season_level_contents: ['钱×5000', '赛季武器', '元神×10'],
     achievement_ids: ['level_30', 'kill_100'],
     achievement_names: ['初窥门径', '百战'],
     achievement_categories: ['成长', '战斗'],
@@ -547,7 +547,7 @@ export function fakeAfk(fields: Partial<Record<string, unknown>> = {}): unknown 
     commission_required: Uint32Array.from([20, 5]),
     commission_progress: Uint32Array.from([7, 5]),
     commission_states: Uint8Array.from([1, 2]),
-    commission_rewards: ['仙币×2000', '元神×5'],
+    commission_rewards: ['钱×2000', '元神×5'],
     offline_enabled: false,
     numen_per_hour: 30,
     gold_per_hour: 12000,
@@ -674,19 +674,19 @@ function side(): unknown {
 /** A wasm-like empty social view. */
 export function fakeSocial(fields: Partial<Record<string, unknown>> = {}): unknown {
   return freeable({
-    friend_request: '',
-    team: freeable({ in_team: false, is_leader: false, members: [], invitation: '', application: '' }),
+    friend_requests: [],
+    team: freeable({ in_team: false, is_leader: false, members: [], invitations: [], applications: [] }),
     guild: freeable({
       joined: false,
       name: '',
       info: [],
       members: [],
       notices: [],
-      invitation: '',
+      invitations: [],
       applications: [],
       result: '',
     }),
-    trade: freeable({ active: false, partner: '', mine: side(), theirs: side(), reason: '', invitation: '' }),
+    trade: freeable({ active: false, partner: '', mine: side(), theirs: side(), reason: '', invitations: [] }),
     nearby_players: [],
     ...fields,
   });

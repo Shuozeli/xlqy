@@ -1,3 +1,4 @@
+use super::decode::fallback_relative;
 use super::*;
 
 #[test]

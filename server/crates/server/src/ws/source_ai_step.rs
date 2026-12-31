@@ -11,11 +11,7 @@ use axum::{
     http::HeaderValue,
     response::IntoResponse,
 };
-use std::sync::OnceLock;
-use tokio::sync::Mutex;
 use xlqy3_shared::models::{EntityKind, EntityState, NpcTargetKind};
-
-static STEP_SERIALIZER: OnceLock<Mutex<()>> = OnceLock::new();
 
 #[derive(serde::Deserialize)]
 pub(super) struct QueryArgs {
@@ -403,30 +399,28 @@ pub(super) async fn step(
     State(state): State<AppState>,
     Query(query): Query<QueryArgs>,
 ) -> impl IntoResponse {
-    // Both debug HTTP listeners may serve the same World. Serialize their
-    // explicit passes so a second request cannot consume the actor's first
-    // AI decision before the first request checks its result.
-    let _serial = STEP_SERIALIZER.get_or_init(|| Mutex::new(())).lock().await;
+    // One turn: a second request cannot consume the actor's first AI decision
+    // before this one checks its result.
+    crate::session::world_job::turn::in_one_go("a debug AI step", step_in(&state, &query)).await
+}
+
+async fn step_in(state: &AppState, query: &QueryArgs) -> axum::response::Response {
     let before = {
         let world = state.world.lease().await;
-        check_before(&world, &query)
+        check_before(&world, query)
     };
     let result = match before {
         Err(error) => Err(error),
         Ok(before) => {
             if let Some(value) = crate::world::tick_once(&state.world).await {
-                if let Err(error) = crate::session::commit_global_experience_to_all(
-                    &state.world,
-                    &state.storage_url,
-                    value,
-                )
-                .await
+                if let Err(error) =
+                    crate::session::commit_global_experience_to_all(&state.world, value).await
                 {
                     return debug_control_response(Err(error));
                 }
             }
             let world = state.world.lease().await;
-            check_after(&world, &query, before)
+            check_after(&world, query, before)
         }
     };
     let passed = result.is_ok();
@@ -504,8 +498,7 @@ mod tests {
         // Arrange
         let mut world = empty_world();
         world.debug_simulation = true;
-        world.simulation_clock =
-            engine_clock::controlled_clock_start_paused(Some(1_000_920));
+        world.simulation_clock = engine_clock::controlled_clock_start_paused(Some(1_000_920));
         let now = world.simulation_clock.now();
         world.debug_world_tick_phase = crate::world::DebugWorldTickPhase {
             completed_frames: 24,
@@ -646,8 +639,7 @@ mod tests {
         {
             let mut world = world.lease().await;
             world.debug_simulation = true;
-            world.simulation_clock =
-                engine_clock::controlled_clock_start_paused(Some(1_000_000));
+            world.simulation_clock = engine_clock::controlled_clock_start_paused(Some(1_000_000));
             let now = world.simulation_clock.now();
             world.debug_world_tick_phase = crate::world::DebugWorldTickPhase {
                 completed_frames: 1,

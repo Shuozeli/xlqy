@@ -31,7 +31,6 @@ PAGES: tuple[tuple[str, tuple[str, ...], frozenset[str]], ...] = (
             "assistant.auto-mount.master",
             "assistant.auto-open-package.master",
             "assistant.auto-repair.master",
-            "assistant.auto-identify.master",
             "assistant.show-life",
             "assistant.learning.discipline",
             "assistant.settings.reload",
@@ -311,7 +310,6 @@ def validate_fixed_checkbox_heights(controls: list[dict]) -> dict[str, object]:
         "assistant.auto-mount.master",
         "assistant.auto-open-package.master",
         "assistant.auto-repair.master",
-        "assistant.auto-identify.master",
         "assistant.show-life",
         "assistant.efficiency.enabled",
         "assistant.statistics.autosave",
@@ -334,7 +332,6 @@ def validate_fixed_checkbox_heights(controls: list[dict]) -> dict[str, object]:
         "assistant.auto-mount.master": 73,
         "assistant.auto-open-package.master": 73,
         "assistant.auto-repair.master": 81,
-        "assistant.auto-identify.master": 73,
         "assistant.show-life": 73,
         "assistant.escape.green.enabled": 92,
         "assistant.escape.blue.enabled": 97,
@@ -634,11 +631,11 @@ def create_character(browser: GameBrowser, account: str) -> None:
     browser.websocket_preflight()
     browser.forget_remembered_login()
     browser.click("session.login.clear")
-    for field, value in (("account", account), ("password", "play")):
+    for field, value in (("account", account), ("password", "playpass")):
         browser.click("session.login." + field)
         for character in value:
             browser.pw("press", character)
-    browser.click("session.login.register")
+    browser.register(account, "playpass")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterSelect'")
     browser.click("session.character-select.create")
     browser.wait("JSON.parse(window.xlqy_session_state()).screen==='CharacterCreate'")

@@ -9,7 +9,6 @@ var strip_gap: Control = null
 
 const ROWS := [
 	["settings", "系统设置", "default"],
-	["trust", "离线托管", "default"],
 	["login", "返回登录", "default"],
 	["quit", "退出游戏", "danger"],
 	["return", "返回游戏", "gold"],
@@ -37,6 +36,7 @@ func open() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.add_child(center)
 	var card := UIKit.card_panel(UIKit.COL_BG_DARK, UIKit.COL_GOLD, 12, 18, 14, "sheet.exit")
+	FrameArt.dress(card, "window")
 	card.custom_minimum_size = Vector2(320, 0)
 	center.add_child(card)
 	var v := VBoxContainer.new()

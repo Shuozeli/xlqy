@@ -10,6 +10,9 @@ HTTP cache disabled, the origin's persistent asset store cleared first):
                   comes from the persistent asset store (no HTTP request
                   for it) and the WebSocket again carries no catalogue.
 
+A web build of an older release has an older catalogue. Its first login gets
+the server's own one over the socket, once; the second login gets none.
+
 Both logins must reach the game (map ready, player sprite drawn). The report
 lists per phase the catalogue requests, the WebSocket inbound bytes, frames
 and largest frame.
@@ -23,6 +26,7 @@ import json
 import sys
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
+from urllib.request import urlopen
 
 from gameplay_browser import GameBrowser
 from gameplay_browser.asset_traffic import Phase
@@ -40,6 +44,9 @@ CITY = "杭州城"
 # The in-band catalogue is ~1.9 MB; every other entry frame is under 20 KB.
 MAX_WS_FRAME_BYTES = 100_000
 MAX_WS_ENTRY_BYTES = 200_000
+# One whole catalogue on the socket (about 540 KB compressed): what a client of
+# an older release gets once, because its asset is not this program's.
+MAX_WS_ENTRY_BYTES_WITH_CATALOGUE = 750_000
 
 
 def page_url(options: argparse.Namespace) -> str:
@@ -93,10 +100,13 @@ def run(options: argparse.Namespace, browser: GameBrowser, report: dict) -> None
     events = recorder.events()
     path = "catalogue/zh-cn.fbs" if options.locale == "zh" else "catalogue/en.fbs"
     report["phases"] = {phase.name: summarize(events, phase, path) for phase in phases}
+    with urlopen(f"{options.asset_base.rstrip('/')}/assets/{path}", timeout=30) as served:
+        report["asset_is_current"] = served.read() == options.current_catalogue.read_bytes()
 
 
 def assess(report: dict) -> dict:
     first, second = report["phases"]["first_login"], report["phases"]["second_login"]
+    most = MAX_WS_ENTRY_BYTES if report["asset_is_current"] else MAX_WS_ENTRY_BYTES_WITH_CATALOGUE
     checks = {
         "first_login_fetched_the_asset": any(
             request["status"] == 200 for request in first["catalogue_requests"]
@@ -105,7 +115,7 @@ def assess(report: dict) -> dict:
         "no_in_band_catalogue": all(
             phase["ws_largest_frame"] < MAX_WS_FRAME_BYTES for phase in (first, second)
         ),
-        "small_entry": all(phase["ws_bytes"] < MAX_WS_ENTRY_BYTES for phase in (first, second)),
+        "small_entry": first["ws_bytes"] < most and second["ws_bytes"] < MAX_WS_ENTRY_BYTES,
         "entered_and_drawn": all(
             render["player"]["sprite_drawn"] for render in report["renders"].values()
         ),
@@ -120,6 +130,7 @@ def main() -> None:
     parser.add_argument("--backend-url", required=True)
     parser.add_argument("--ws-url", required=True)
     parser.add_argument("--asset-base", required=True)
+    parser.add_argument("--current-catalogue", type=Path, required=True)
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--locale", choices=["zh", "en"], default="zh")

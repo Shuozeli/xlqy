@@ -130,6 +130,12 @@ pub fn system_log_option_allows(options: &[bool; 26], line: &ChatLine) -> bool {
     !hidden
 }
 
+/// The options that hide single lines of the 【系】 box let this one through.
+/// They are about system lines only, whatever a player may write.
+pub fn options_allow(options: &[bool; 26], line: &ChatLine) -> bool {
+    !routes_to(line, ChatRoute::SystemLog) || system_log_option_allows(options, line)
+}
+
 /// Whether `text` is the 上线了/下线了 line of some friend, as the client
 /// writes it in the language of the interface.
 fn is_friend_presence(text: &str) -> bool {

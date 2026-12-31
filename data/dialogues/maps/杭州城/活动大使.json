@@ -35,6 +35,11 @@
           "condition": ""
         },
         {
+          "text": "兑换礼包码",
+          "goto_node": "",
+          "condition": ""
+        },
+        {
           "text": "离开",
           "goto_node": "",
           "condition": ""
@@ -42,7 +47,7 @@
       ],
       "metadata": {
         "generated_by": "server/crates/server/src/rewards/ambassador.rs",
-        "note": "The server builds this menu from today's data; the original 游戏推广员 options (活动奖励, CDKEY) were removed (design afk-quest-reward-design.md 6.1, decision 12)."
+        "note": "The server builds this menu from today's data; the original 游戏推广员 options (活动奖励, CDKEY) were removed (design afk-quest-reward-design.md 6.1, decision 12). 兑换礼包码 is new (docs/design/old-player-gifts.md)."
       }
     }
   ],

@@ -4,12 +4,13 @@
 //! a crash, each time resuming the same character without the login screen,
 //! and a page reload logs in again by itself (记住登录状态). The character
 //! is AFK-farming (仙侣助手 挂机) when each outage hits, and the assistant
-//! must be running again after every reconnect (断线续挂).
+//! must be running again after every reconnect (断线续挂), unless the player
+//! stopped it while the link was dead.
 
 mod support;
 
 use anyhow::{anyhow, Context, Result};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 use support::{ProductionServer, SilentLink, TestWorldCredentials};
 use tokio::process::Command;
@@ -69,12 +70,10 @@ fn finish(output: std::process::Output, phase: &str, label: &str) -> Result<Stri
     Ok(stdout)
 }
 
-#[tokio::test]
-#[ignore = "requires headless E2E Chrome CDP, Pwright and a served web client"]
-async fn browser_page_reconnects_into_the_game_without_the_login_screen() -> Result<()> {
-    // Arrange: the page talks to the server through a relay that can make
-    // its link half-open; the server and relay listen on the Tailscale IP.
-    let mut server =
+/// A server, a page logged in and AFK-farming, and between them a relay that
+/// can make the link half-open; both listen on the Tailscale IP.
+async fn farming_page() -> Result<(ProductionServer, SilentLink, Page)> {
+    let server =
         ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
     let link = SilentLink::start(server.ws_plain_addr).await?;
     let host = std::env::var("XLQY_E2E_PUBLIC_HOST")
@@ -98,6 +97,77 @@ async fn browser_page_reconnects_into_the_game_without_the_login_screen() -> Res
         out,
     };
     page.run("login", "start").await?;
+    Ok((server, link, page))
+}
+
+/// Until the page's script left `file` beside its reports.
+async fn wait_for(file: &Path) -> Result<()> {
+    for _ in 0..600 {
+        if file.exists() {
+            return Ok(());
+        }
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    Err(anyhow!("{} did not appear", file.display()))
+}
+
+/// Run `phase` of the page's script with the link dead from its `running`
+/// signal to its `pressed` one.
+async fn on_a_dead_link(link: &SilentLink, page: &Page, phase: &str, label: &str) -> Result<()> {
+    let signal = |name: &str| page.out.join(format!("{label}.{name}"));
+    let watcher = page.command(phase, label).output();
+    let outage = async {
+        wait_for(&signal("running")).await?;
+        link.hold();
+        std::fs::write(signal("cut"), "")?;
+        let pressed = wait_for(&signal("pressed")).await;
+        link.release();
+        pressed
+    };
+    let (output, outage) = tokio::join!(watcher, outage);
+    finish(output?, phase, label)?;
+    outage
+}
+
+#[tokio::test]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a served web client"]
+async fn a_stop_pressed_on_a_dead_link_holds_after_the_reconnect() -> Result<()> {
+    // Arrange
+    let (server, link, page) = farming_page().await?;
+
+    // Act: 停止 before the page knows of the outage, then during the reconnect.
+    let mut reports = Vec::new();
+    for label in ["stop-on-a-dead-link", "stop-while-reconnecting"] {
+        reports.push(on_a_dead_link(&link, &page, "stop", label).await);
+    }
+
+    // Assert: both, so that one failure does not hide the other.
+    let failures: Vec<_> = reports.iter().filter_map(|report| report.as_ref().err()).collect();
+    assert!(failures.is_empty(), "{failures:#?}");
+    drop(link);
+    server.shutdown().await
+}
+
+#[tokio::test]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a served web client"]
+async fn settings_applied_on_a_dead_link_are_saved_after_the_reconnect() -> Result<()> {
+    // Arrange
+    let (server, link, page) = farming_page().await?;
+
+    // Act
+    let report = on_a_dead_link(&link, &page, "save", "save-on-a-dead-link").await;
+
+    // Assert
+    report?;
+    drop(link);
+    server.shutdown().await
+}
+
+#[tokio::test]
+#[ignore = "requires headless E2E Chrome CDP, Pwright and a served web client"]
+async fn browser_page_reconnects_into_the_game_without_the_login_screen() -> Result<()> {
+    // Arrange
+    let (mut server, link, page) = farming_page().await?;
     let mut reports = Vec::new();
 
     // Act / Assert: each outage is watched by the page while it happens.

@@ -24,12 +24,18 @@
           { "min_aptitude": 3, "floor": 9 }
         ],
         "daily_rewards": [
-          { "kind": "item", "name": "灵泉露", "count": 3 },
+          { "kind": "item", "name": "单宠灵泉露", "count": 1 },
           { "kind": "item", "name": "兽魂石", "count": 3 },
-          { "kind": "item", "name": "宠物经验丹", "count": 3 },
+          { "kind": "item", "name": "宠物经验丹", "count": 2 },
           { "kind": "item", "name": "宠物自动复活卷轴", "count": 1 },
-          { "kind": "numen", "amount": 300 }
+          { "kind": "numen", "amount": 300 },
+          { "kind": "gold", "amount": 60000 }
         ],
+        "high_floor_bonus": {
+          "min_floor": 10,
+          "chance": 0.25,
+          "reward": { "kind": "item", "name": "天兽令", "count": 1 }
+        },
         "first_clear_rewards": [
           { "kind": "item", "name": "兽魂石", "count": 1 },
           { "kind": "numen", "amount": 100 }
@@ -75,12 +81,13 @@
       "rewards": [
         { "grade": "S", "rewards": [
           { "kind": "item", "name": "坐骑灵羽", "count": 4 },
-          { "kind": "item", "name": "无瑕升级宝石", "count": 1 },
-          { "kind": "gold", "amount": 50000 }
+          { "kind": "item", "name": "无瑕升级宝石", "count": 2 },
+          { "kind": "gold", "amount": 60000 }
         ] },
         { "grade": "A", "rewards": [
           { "kind": "item", "name": "坐骑灵羽", "count": 3 },
-          { "kind": "gold", "amount": 40000 }
+          { "kind": "item", "name": "无瑕升级宝石", "count": 1 },
+          { "kind": "gold", "amount": 45000 }
         ] },
         { "grade": "B", "rewards": [
           { "kind": "item", "name": "坐骑灵羽", "count": 2 },

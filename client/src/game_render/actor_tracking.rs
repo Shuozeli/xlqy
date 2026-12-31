@@ -3,7 +3,7 @@
 //! thousands of distinct actors (source-script spawns get a fresh id each
 //! time) does not keep one entry per actor ever drawn.
 
-use std::collections::HashSet;
+use bevy::platform::collections::HashSet;
 
 use crate::ui;
 

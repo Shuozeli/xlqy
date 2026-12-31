@@ -65,7 +65,7 @@ fn ghosts(world: &World) -> Vec<(String, u16, u16)> {
 fn chat(events: &mut tokio::sync::broadcast::Receiver<S2cMsg>) -> Vec<String> {
     let mut messages = Vec::new();
     while let Ok(event) = events.try_recv() {
-        if let S2cMsg::Chat { text, .. } = event {
+        if let S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } = event {
             messages.push(text);
         }
     }

@@ -48,8 +48,8 @@ phone = "助手 → 右上角的开始或停止"
 phone_verbs = ["assistant_run"]
 phone_commands = []
 status = "same"
-note = "两边用同一套规则：不能开始时按钮变灰，并写出原因。"
-tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts"]
+note = "两边用同一套规则：不能开始时按钮变灰，并写出原因；点下去马上显示正在开始或正在停止，5 秒没有回答就说明网络慢（所有改动共用一个等待提示）；停止从点下去起算数，断线重连后不再自动开始。"
+tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/13_endgame_afk_dungeons_and_exchange.e2e.test.ts", "mobile/test/e2e/32_assistant_waits.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.hotkey"
@@ -140,9 +140,9 @@ tests = ["mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/te
 
 [[feature]]
 id = "assistant.basic_help"
-name = "自动组队、修理、鉴定、开包、捕捉"
-desktop = "助手 → 基本 → 五个勾选"
-desktop_events = ["AssistantBasic::AutoTeam", "AssistantBasic::AutoRepair", "AssistantBasic::AutoIdentify", "AssistantBasic::AutoOpenPackage", "AssistantBasic::AutoCapture"]
+name = "自动组队、修理、开包、捕捉"
+desktop = "助手 → 基本 → 四个勾选"
+desktop_events = ["AssistantBasic::AutoTeam", "AssistantBasic::AutoRepair", "AssistantBasic::AutoOpenPackage", "AssistantBasic::AutoCapture"]
 desktop_commands = []
 phone = "助手 → 基本 → 顺手帮忙"
 phone_verbs = ["assistant_set:basic"]
@@ -160,7 +160,7 @@ phone = "助手 → 基本 → 显示血量数字"
 phone_verbs = ["assistant_set:show_life"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.exchange"
@@ -185,7 +185,7 @@ phone_verbs = ["assistant_learn"]
 phone_commands = ["AssistantLearning"]
 status = "same"
 note = "手机点了以后会关掉页面，让你看到结果。"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.skills_attack"
@@ -209,7 +209,7 @@ phone = "助手 → 技能 → 辅助技能"
 phone_verbs = ["assistant_set:skill"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.medicine_master"
@@ -282,7 +282,7 @@ phone = "助手 → 保护 → 效率保护"
 phone_verbs = ["assistant_set:efficiency"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.filter_lists"
@@ -307,7 +307,7 @@ phone = "助手 → 基本 → 打哪些怪"
 phone_verbs = ["assistant_set:filter"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.filter_legacy"
@@ -332,7 +332,7 @@ phone_verbs = ["assistant_set:filter"]
 phone_commands = []
 status = "phone_only"
 note = "直接点附近的名字就能加进名单；电脑要自己输入。"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.chat"
@@ -371,7 +371,7 @@ phone_verbs = ["assistant_items_op:use"]
 phone_commands = ["UseBagItem"]
 status = "same"
 note = "只有包裹里的东西能用；看别的容器时，手机不显示这个按钮，电脑把它变灰。"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.items_sell"
@@ -396,7 +396,7 @@ phone = "助手 → 物品 → 打开商店"
 phone_verbs = ["assistant_items_op:shop"]
 phone_commands = ["OpenShop"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.items_storage"
@@ -409,7 +409,7 @@ phone_verbs = ["assistant_items_op:storage"]
 phone_commands = []
 window = ["Storage"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.items_ranking"
@@ -446,7 +446,7 @@ phone_verbs = []
 phone_commands = ["Afk"]
 status = "same"
 note = "还没读到数字时，两边都写“待同步”。"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.statistics"

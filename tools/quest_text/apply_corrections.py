@@ -10,6 +10,8 @@ holds the string. Run it again after any of those files is regenerated:
     uv run python tools/quest_text/apply_corrections.py          # write
     uv run python tools/quest_text/apply_corrections.py --check  # CI: exit 1 if any is left
 
+The reward sentences of `rewards.json` are written after them (`rewards.py`).
+
 Only complete JSON strings and complete quoted script arguments are replaced,
 so a name used as a lookup key never changes because it occurs in a sentence.
 `raw` lines of quest definitions stay as the source has them; the game does not
@@ -28,9 +30,12 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rewards  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = Path(__file__).with_name("corrections.json")
-DIRS = ("data/tasks", "data/dialogues", "data/quests", "data/i18n")
+DIRS = ("data/tasks", "data/dialogues", "data/i18n")
 OBJECTIVES = ROOT / "data/tasks/task_objectives.json"
 PRESENTATION = ROOT / "data/tasks/task_presentation.json"
 TASK_IR = ROOT / "data/tasks/task_ir.json"
@@ -149,6 +154,11 @@ def main() -> int:
                     after = drop_duplicate_entries(after)
                 json.loads(after)
                 path.write_bytes(after.encode("utf-8"))
+    for path, text in rewards.changed_files().items():
+        left += 1
+        print(path.relative_to(ROOT))
+        if not args.check:
+            path.write_bytes(text.encode("utf-8"))
     if left and not args.check:
         refresh_hashes(old)
     print(f"{left} files {'need corrections' if args.check else 'corrected'}")

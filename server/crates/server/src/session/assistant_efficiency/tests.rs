@@ -87,6 +87,68 @@ async fn active_efficiency_charm_uses_ordinary_authority_and_enters_source_wait(
 }
 
 #[tokio::test]
+async fn the_scroll_gets_the_same_way_without_the_wait_of_a_charm() {
+    // Arrange
+    let mut player = PlayerState {
+        name: "效率保护卷轴".into(),
+        map: "测试地图".into(),
+        ..Default::default()
+    };
+    player.inventory.bag[2] = Some(ItemSlot {
+        name: "随机传送卷轴".into(),
+        quantity: 1,
+        source_instance_id: 21,
+        ..Default::default()
+    });
+    player.inventory.normalize_source_item_order();
+    player.effects.item_use_cooldown = 1;
+    let config = assistant::Config {
+        activities: Vec::new(),
+        attack_skills: Vec::new(),
+        support_skills: Vec::new(),
+    };
+    let mut runtime = assistant::Runtime::default();
+    runtime.start_at(8, 0, config, 0).unwrap();
+    let (run_id, runtime_revision) = (runtime.run_id, runtime.revision);
+    let mut world = World::new(
+        HashMap::new(),
+        SkillCatalogue::default(),
+        crate::passability::PassabilityMap::new(),
+        crate::mounts::MountCatalogue::default(),
+    );
+    let name = player.name.clone();
+    world.assistant_runtimes.insert(name.clone(), runtime);
+    let selection = crate::travel_scrolls::for_the_assistant(&player, &world).unwrap();
+    let world = crate::world::share(world);
+    let mut out = crate::session::Out::new();
+    let mut visibility = SessionVisibility::new(&name, &player.map, 0, 0, &[]);
+
+    // Act
+    execute(
+        "efficiency-test",
+        &mut 0,
+        &mut player,
+        &world,
+        "invalid://native-world-without-storage",
+        &mut out,
+        &mut None,
+        &mut visibility,
+        1_000,
+        run_id,
+        runtime_revision,
+        selection,
+    )
+    .await
+    .unwrap();
+
+    // Assert
+    let world = world.lease().await;
+    let runtime = &world.assistant_runtimes[&name];
+    assert_eq!(runtime.charm_wait_for_test(), (0, false));
+    assert_eq!(runtime.item_use_attempts.get("随机传送卷轴"), Some(&1));
+}
+
+#[tokio::test]
 async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
     // Arrange: a charm interrupts an Assistant route between two Pos packets.
     let mut player = PlayerState {
@@ -163,6 +225,7 @@ async fn charm_route_stop_keeps_last_accepted_pos_for_the_next_run() {
             last_advanced_at_ms: 1_000,
             speed: 5,
             presentation_replan: None,
+            next_route: None,
         },
     );
     let mut peer = world.maps[&player.map].observe();

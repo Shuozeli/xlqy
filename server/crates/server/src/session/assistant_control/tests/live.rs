@@ -56,7 +56,7 @@ async fn accepted_start_and_stop_stand_then_dismount_without_automounting_again(
         assert!(stand < mount);
         assert!(!messages
             .iter()
-            .any(|m| matches!(m,S2cMsg::Chat{text,..} if text=="只能在站立状态上下坐骑")));
+            .any(|m| matches!(m,S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text=="只能在站立状态上下坐骑")));
     }
 }
 
@@ -139,7 +139,7 @@ async fn cooldown_refusal_keeps_the_accepted_toggle_and_actual_mounted_state() {
         assert!(f.player.is_mounted());
         assert!(messages
             .iter()
-            .any(|m| matches!(m,S2cMsg::Chat{text,..} if text=="上下坐骑过于频繁")));
+            .any(|m| matches!(m,S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text=="上下坐骑过于频繁")));
         let w = f.world.lease().await;
         assert_eq!(
             w.assistant_runtimes[&f.player.name].phase == Phase::Idle,
@@ -315,6 +315,7 @@ async fn ground_run_checkpoint_and_route_end_stand_preserve_the_assistant_run() 
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
+                next_route: None,
             },
         );
         (run_id, revision, old_waypoints)
@@ -496,6 +497,7 @@ async fn applying_chat_settings_keeps_live_combat_route_and_cached_target() {
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
+                next_route: None,
             },
         );
         (target_a, run_id, revision)
@@ -583,6 +585,7 @@ async fn stop_cancels_the_real_navigation_and_later_ticks_cannot_keep_walking() 
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
+                next_route: None,
             },
         );
     }
@@ -680,6 +683,7 @@ async fn interpolated_assistant_route() -> Fixture {
                 last_advanced_at_ms: 1_000_000,
                 speed: 5,
                 presentation_replan: None,
+                next_route: None,
             },
         );
     }
@@ -841,11 +845,12 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
     }
     let mut peer = f.world.lease().await.maps[&f.player.map].observe();
 
-    // Act: 289 is beyond RecvSpcPos's 128-pixel limit from accepted Pos 160.
+    // Act: an impassable checkpoint on an owned assistant route is rejected
+    // and rolls back to the authoritative origin while retiring the route.
     let messages = f
         .send(C2sMsg::Move {
-            dest_x: 289,
-            dest_y: 100,
+            dest_x: u16::MAX,
+            dest_y: u16::MAX,
         })
         .await;
 
@@ -854,12 +859,12 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
     assert!(matches!(
         messages.first(),
         Some(S2cMsg::MoveResult {
-            x: 100,
+            x: 160,
             y: 100,
             accepted: false,
         })
     ));
-    assert_eq!((f.player.x, f.player.y), (100, 100));
+    assert_eq!((f.player.x, f.player.y), (160, 100));
     assert_eq!(f.player.entity_state, EntityState::Stand);
     assert!(!f.player.move_running);
     {
@@ -877,7 +882,7 @@ async fn rejected_client_checkpoint_retires_the_owned_route_at_the_rollback_orig
     )));
     assert!(peer_messages
         .iter()
-        .any(|message| matches!(message, S2cMsg::PlayerStand { x: 100, y: 100, .. })));
+        .any(|message| matches!(message, S2cMsg::PlayerStand { x: 160, y: 100, .. })));
 }
 
 #[tokio::test]
@@ -998,4 +1003,36 @@ async fn assistant_stop_between_waypoints_keeps_the_next_run_origin_authoritativ
     drop(world);
     assert!(std::iter::from_fn(|| peer.try_recv().ok())
         .any(|event| matches!(event, S2cMsg::PlayerRun { x: 110, y: 105, .. })));
+}
+
+#[tokio::test]
+async fn snapshot_request_always_returns_latest_authoritative_config_and_runtime() {
+    for running in [false, true] {
+        // Arrange: server-side profile changes (e.g. another session or backend mutation).
+        let mut f = Fixture::new(running).await;
+        f.player.assistant_profile.config_revision = 9;
+        f.player.assistant_profile.config.auto_team = true;
+        f.player.assistant_profile.config.auto_capture = true;
+
+        // Act: client opens the Assistant window and sends an unconditional pull.
+        let messages = f
+            .send(C2sMsg::AssistantSnapshotRequest {
+                client_request_id: 77,
+            })
+            .await;
+
+        // Assert: server always answers with an authoritative S2cAssistantSnapshot
+        // carrying the latest config, runtime state, and refreshed statistics.
+        assert!(messages.iter().any(|m| matches!(
+            m,
+            S2cMsg::AssistantSnapshot {
+                config_revision: 9,
+                validated_config,
+                run_checkbox_checked,
+                ..
+            } if validated_config.auto_team
+                && validated_config.auto_capture
+                && *run_checkbox_checked == running
+        )));
+    }
 }

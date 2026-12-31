@@ -38,13 +38,14 @@ pub(crate) fn now() -> LocalClock {
     }
 }
 
-/// Other native targets have no time-zone source here; show UTC.
-#[cfg(all(not(unix), not(target_arch = "wasm32")))]
+/// The Windows clock in the player's time zone.
+#[cfg(windows)]
 pub(crate) fn now() -> LocalClock {
-    utc(unix_seconds())
+    let (month, day, hour, minute) = xlqy_desktop_shell::local_time_of_day();
+    LocalClock { month, day, hour, minute }
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(unix)]
 fn unix_seconds() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
@@ -53,7 +54,7 @@ fn unix_seconds() -> i64 {
 }
 
 /// Civil date from Unix seconds (Howard Hinnant's days-from-civil inverse).
-#[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+#[cfg_attr(not(unix), allow(dead_code))]
 pub(crate) fn utc(seconds: i64) -> LocalClock {
     let days = seconds.div_euclid(86_400);
     let second_of_day = seconds.rem_euclid(86_400);

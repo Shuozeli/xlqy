@@ -7,14 +7,14 @@ const reloadEvent = (logicalMs, label) => ({ logicalMs, driver: 'reload', label 
 const keyEvent = (logicalMs, key, label) => ({ logicalMs, driver: 'key', key, label });
 
 const HUD_ACTION_MATRIX = [
-  ['status', 582, 549, '状态[A]', 'window', 'Character'],
+  ['chat', 582, 549, '聊天[V]', 'window', 'Chat'],
   ['inventory', 608, 549, '装备[E]', 'window', 'Inventory'],
   ['task', 634, 549, '任务[T]', 'window', 'Task'],
   ['guild', 660, 549, '帮派[P]', 'window', 'Guild'],
   ['battle', 686, 549, 'PK模式', 'popup', 'Battle'],
   ['mount', 712, 549, '坐骑[Q]', 'mount', null],
   ['action', 738, 549, '动作[Z]', 'popup', 'Action'],
-  ['skill', 582, 576, '技能[S]', 'window', 'Skill'],
+  ['skill', 582, 576, '角色[A] 技能[S]', 'window', 'Skill'],
   ['crafting', 608, 576, '生活[L]', 'window', 'LifeSkill'],
   ['team', 634, 576, '组队[D]', 'window', 'Team'],
   ['friend', 660, 576, '好友[F]', 'window', 'Friend'],
@@ -28,6 +28,8 @@ const HUD_ACTION_MATRIX = [
 ].map(([id, x, y, hint, outcome, value], index) => ({
   id, x, y, hint, outcome, value, base: 100 + index * 300,
 }));
+// 聊天 is painted by the client; the other buttons have their source pictures.
+const PICTURE_BUTTONS = HUD_ACTION_MATRIX.filter((entry) => entry.id !== 'chat');
 
 const hudActionMatrixEvents = HUD_ACTION_MATRIX.flatMap((entry) => {
   const events = [
@@ -84,11 +86,11 @@ export const HUD_CASES = [
     },
   },
   {
-    id: 'cursor-services', title: 'Cursor · 鉴定与修理服务', windowId: null,
+    id: 'cursor-services', title: 'Cursor · 修理服务', windowId: null,
     prefixes: ['cursor.', 'window.Shop', 'shop.'],
-    requiredIds: ['cursor.source', 'window.Shop', 'shop.identify', 'shop.repair'],
+    requiredIds: ['cursor.source', 'window.Shop', 'shop.repair'],
     durationMs: 1_300,
-    // aadcca459: the 藏珍阁 is KmItemShop, which has no 鉴定/修理 buttons, so
+    // aadcca459: the 藏珍阁 is KmItemShop, which has no 修理 buttons, so
     // the services world stands the character beside 铁铺掌柜 and opens the
     // NPC KmShop through its source dialogue.
     events: [
@@ -98,8 +100,6 @@ export const HUD_CASES = [
       event(300, 'dialoguecontinue', '继续对话'),
       event(400, 'dialoguecontinue', '继续对话'),
       event(500, 'dialoguecontinue', '确认并打开武器商店'),
-      pointerEvent(700, 'click', { target: 'shop.identify' }, '选择鉴定服务'),
-      pointerEvent(800, 'move', { x: 650, y: 250 }, '鉴定 cursor 跟随到背包'),
       pointerEvent(900, 'click', { target: 'shop.repair' }, '选择修理服务'),
       pointerEvent(1_000, 'move', { x: 650, y: 250 }, '修理 cursor 跟随到背包'),
       pointerEvent(1_100, 'click', { target: 'shop.mode.buy-sell' }, '恢复买卖模式'),
@@ -109,12 +109,10 @@ export const HUD_CASES = [
       const cursorAt = (ms) => at(ms)?.nodes.find((node) => node.id === 'cursor.source');
       const pathAt = (ms) => cursorAt(ms)?.components?.image_path ?? '';
       return {
-        identifySelectsOriginalCheckUpCursor: pathAt(800).includes('/assets/ui/cursors/check-up_f'),
         repairSelectsOriginalRepairCursor: pathAt(1_000).includes('/assets/ui/cursors/repair_f'),
-        serviceCursorOverridesInventoryWindow: pathAt(800).includes('/check-up_f')
-          && pathAt(1_000).includes('/repair_f'),
+        serviceCursorOverridesInventoryWindow: pathAt(1_000).includes('/repair_f'),
         buySellModeRestoresMoveCursor: pathAt(1_200).includes('/assets/ui/cursors/move_f'),
-        serviceCursorFramesLoaded: [800, 940, 1_200]
+        serviceCursorFramesLoaded: [1_000, 1_200]
           .every((ms) => cursorAt(ms)?.components?.image_asset_state === 'Loaded'),
       };
     },
@@ -193,7 +191,7 @@ export const HUD_CASES = [
       'hud.experience', 'hud.experience.label', 'hud.chat', 'hud.chat.channel.world',
       'hud.chat.channel.private', 'hud.chat.target', 'hud.chat.input', 'hud.chat.enter',
       'hud.chat.color', 'hud.chat.clear', 'hud.assistant-toggle',
-      'hud.action.status', 'hud.action.inventory', 'hud.action.skill', 'hud.action.guild'],
+      'hud.action.chat', 'hud.action.inventory', 'hud.action.skill', 'hud.action.guild'],
     durationMs: 1_000,
     events: [
       event(200, 'channel:Guild', '切到帮派频道'),
@@ -309,13 +307,13 @@ export const HUD_CASES = [
       return {
         exactOriginalSourceMatrix: HUD_ACTION_MATRIX.length === 18
           && new Set(HUD_ACTION_MATRIX.map((entry) => entry.id)).size === 18,
-        everyIconLoaded: HUD_ACTION_MATRIX.every((entry) =>
+        everyIconLoaded: PICTURE_BUTTONS.every((entry) =>
           node(entry, 0)?.components?.image_asset_state === 'Loaded'),
         everyHoverObserved: HUD_ACTION_MATRIX.every((entry) =>
           node(entry, 0)?.components?.interaction_state === 'Hovered'),
         everyPressObserved: HUD_ACTION_MATRIX.every((entry) =>
           node(entry, 40)?.components?.interaction_state === 'Pressed'),
-        everyPressUsesSecondSourceFrame: HUD_ACTION_MATRIX.every((entry) =>
+        everyPressUsesSecondSourceFrame: PICTURE_BUTTONS.every((entry) =>
           node(entry, 40)?.components?.image_path?.endsWith('_f001.png')),
         everyWindowPopupAndShopReachedItsResult: HUD_ACTION_MATRIX.every(outcomeReached),
         mountWithoutEquipmentRemainsUnmounted: at(HUD_ACTION_MATRIX[5].base + 240)?.ui.mounted === false
@@ -409,7 +407,7 @@ export const HUD_CASES = [
       'hud.action.battle', 'hud.pk-menu', 'hud.pk-menu.row.0', 'hud.pk-menu.row.2',
       'hud.action.action', 'hud.action-menu', 'hud.action-menu.row.0', 'hud.action-menu.row.9',
       'hud.action.help', 'hud.help', 'hud.help.row.0', 'hud.help.fullscreen',
-      'hud.action.exit', 'hud.exit', 'hud.exit.system', 'hud.exit.trust', 'hud.exit.quit',
+      'hud.action.exit', 'hud.exit', 'hud.exit.system', 'hud.exit.quit',
       'hud.exit.return', 'window.Character', 'window.LifeSkill',
     ],
     durationMs: 4_000,
@@ -704,14 +702,14 @@ export const HUD_CASES = [
       const queryButton = at(600)?.nodes.find((node) => node.id === 'task-query.auto-find')?.rect;
       const modalAtReset = at(200)?.ui?.modal;
       return {
-        sourceTaskGeometry: taskRoot?.x === 0 && taskRoot?.y === 1_800
-          && taskRoot?.width === 30_900 && taskRoot?.height === 37_600,
+        sourceTaskGeometry: taskRoot?.x === 1_600 && taskRoot?.y === 2_600
+          && taskRoot?.width === 36_600 && taskRoot?.height === 44_400,
         resetUsesSourceConfirmation: modalAtReset === 'Confirm:确定重置该任务吗？',
         resetCancelIsLocal: at(400)?.ui?.modal == null,
-        sourceQueryGeometry: queryRoot?.x === 49_000 && queryRoot?.y === 1_800
-          && queryRoot?.width === 30_900 && queryRoot?.height === 37_600,
-        sourceQueryButtonGeometry: queryButton?.x === 59_000 && queryButton?.y === 36_300
-          && queryButton?.width === 9_800 && queryButton?.height === 2_000,
+        sourceQueryGeometry: queryRoot?.x === 39_400 && queryRoot?.y === 2_600
+          && queryRoot?.width === 39_000 && queryRoot?.height === 44_400,
+        sourceQueryButtonGeometry: queryButton?.x === 51_900 && queryButton?.y === 43_500
+          && queryButton?.width === 14_000 && queryButton?.height === 2_500,
         sourceQueryHeadingsPresent: ['npc', 'task', 'level'].every((id) =>
           at(600)?.nodes.some((node) => node.id === `task-query.heading.${id}`)),
       };
@@ -897,9 +895,9 @@ export const HUD_CASES = [
         firstClickOpenedQuantityModal: at(700)?.ui.modal?.startsWith('ShopQuantityInput:输入购买数量'),
         pointerCancelClosedModal: at(800)?.ui.modal == null,
         secondClickReopenedQuantityModal: at(900)?.ui.modal?.startsWith('ShopQuantityInput:输入购买数量'),
-        // aadcca459: KmItemShop draws the remaining 元宝 instead of 鉴定/修理.
+        // aadcca459: KmItemShop draws the remaining 元宝 instead of 修理.
         cashShopShowsItemGoldWithoutServices: shopFrame?.nodes.some((node) => node.id === 'shop.cash.item-gold')
-          && !shopFrame?.nodes.some((node) => node.id === 'shop.identify'),
+          && !shopFrame?.nodes.some((node) => node.id === 'shop.repair'),
         confirmedPurchaseReachedAuthoritativeProjection: at(1_200)?.ui.modal == null
           && at(1_400)?.render.window.shop?.item_gold === 90 && bought === true,
         sourceShopAssetsLoaded: ['shop.panel', 'window.Shop.close']

@@ -1,5 +1,5 @@
-use super::friend_row;
-use super::see_items::see_items;
+use super::row::{colored_row, row, OFFLINE};
+use super::{friend_row, see_items::see_items, sheet_notice};
 use crate::screen_ui::{
     assets::ScreenAssets,
     frame::ScreenFrame,
@@ -435,12 +435,13 @@ fn team(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, assets: &ScreenAssets, s
             Some(presence) => format!("{} {presence}", value.name),
             None => value.name.clone(),
         };
-        row(
+        let color = if value.offline { OFFLINE } else { TEXT };
+        colored_row(
             ui,
             frame,
             &format!("team.member.{index}"),
             (652.0, 78.0 + index as f32 * 14.0, 120.0, 14.0),
-            &label,
+            (label.as_str(), color),
             value.selected,
             UiEvent::SelectTeamMember(index),
         );
@@ -697,15 +698,15 @@ fn userdata(
     world: &crate::ui::WorldSnapshot,
 ) {
     let Some(data) = &state.user_data else { return };
+    if let Some(notice) = &data.notice {
+        sheet_notice::draw(ui, frame, notice, &data.inspection_kind);
+        return;
+    }
     match data.inspection_kind {
         TeamInspectionKind::Attributes | TeamInspectionKind::Coordinates => {
-            see_state(ui, frame, data);
-            return;
+            return see_state(ui, frame, data);
         }
-        TeamInspectionKind::Equipment => {
-            see_items(ui, frame, data, world);
-            return;
-        }
+        TeamInspectionKind::Equipment => return see_items(ui, frame, data, world),
         TeamInspectionKind::Unspecified => {}
     }
     let gender = match data.gender {
@@ -1010,44 +1011,6 @@ fn wu_xing_name(value: i64) -> &'static str {
     }
 }
 
-fn row(
-    ui: &mut egui::Ui,
-    frame: &mut ScreenFrame<'_>,
-    id: &str,
-    rect: (f32, f32, f32, f32),
-    label: &str,
-    selected: bool,
-    event: UiEvent,
-) {
-    let response = frame.interact(ui, id, frame.rect(rect.0, rect.1, rect.2, rect.3));
-    if selected {
-        ui.painter().rect_filled(
-            frame.rect(rect.0, rect.1, rect.2, rect.3),
-            0.0,
-            egui::Color32::from_rgba_unmultiplied(51, 140, 191, 89),
-        );
-    }
-    if response.clicked() {
-        frame.events.push(event);
-    }
-    text(
-        ui,
-        frame,
-        &format!("{id}.label"),
-        id,
-        (rect.0 + 4.0, rect.1 + 3.0, rect.2 - 8.0, 12.0),
-        label,
-        TEXT,
-    );
-    frame.record(
-        id,
-        "ui.social",
-        UiNodeKind::Button,
-        rect,
-        Vec::new(),
-        Some("typed_ui_event"),
-    );
-}
 fn source_nearby_action(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,

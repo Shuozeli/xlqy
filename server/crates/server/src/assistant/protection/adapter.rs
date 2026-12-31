@@ -1,36 +1,16 @@
 use super::Observation;
 use crate::{
     assistant::{escape, meditation, Phase},
-    world::{SessionVisibility, World},
+    world::World,
 };
 use xlqy3_shared::models::{NpcInstance, PlayerState};
 
-pub(crate) fn observe(player: &PlayerState, world: &World) -> Observation {
-    let npcs = world
-        .maps
-        .get(&player.map)
-        .map(|map| map.npcs.as_slice())
-        .unwrap_or_default();
-    observe_npcs(player, world, npcs)
-}
-
-pub(crate) fn observe_visible(
+/// `npcs` are the actors this player's assistant sees.
+pub(crate) fn observe(
     player: &PlayerState,
     world: &World,
-    visibility: &SessionVisibility,
+    npcs: &[&NpcInstance],
 ) -> Observation {
-    let npcs: Vec<_> = world
-        .maps
-        .get(&player.map)
-        .into_iter()
-        .flat_map(|map| map.npcs.iter())
-        .filter(|npc| visibility.source_npc_visible(&player.map, &npc.id))
-        .cloned()
-        .collect();
-    observe_npcs(player, world, &npcs)
-}
-
-fn observe_npcs(player: &PlayerState, world: &World, npcs: &[NpcInstance]) -> Observation {
     let running = world
         .assistant_runtimes
         .get(&player.name)
@@ -46,10 +26,10 @@ fn observe_npcs(player: &PlayerState, world: &World, npcs: &[NpcInstance]) -> Ob
             player,
             &world.data.items,
             &world.data.skills,
-            npcs,
+            npcs.iter().copied(),
             running,
             already_escaping,
         ),
-        escape: escape::observe(player, npcs, running),
+        escape: escape::observe(player, npcs.iter().copied(), running),
     }
 }

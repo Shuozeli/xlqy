@@ -55,7 +55,7 @@ async fn active_roam_session() -> Fixture {
             .remove(&fixture.player.name)
             .unwrap();
         runtime.remember_roam_destination_for_test(SOURCE_DESTINATION);
-        let observation = assistant::observe_world(&fixture.player, &world);
+        let observation = assistant::observe_world(&fixture.player, &world, None);
         let mut intents = runtime.tick(
             START_MS,
             &observation.player,
@@ -179,8 +179,8 @@ async fn accepted_manual_run_retains_assistant_and_reaffirms_on_natural_callback
 }
 
 #[tokio::test]
-async fn rejected_manual_run_retains_assistant_and_next_natural_callback() {
-    // Arrange: a malformed speed cannot become a physical Run command.
+async fn a_manual_run_with_a_stale_speed_corrects_it_and_retains_the_assistant() {
+    // Arrange
     let mut fixture = active_roam_session().await;
     let (run_id, revision) = {
         let world = fixture.world.lease().await;
@@ -200,8 +200,8 @@ async fn rejected_manual_run_retains_assistant_and_next_natural_callback() {
         })
         .await;
 
-    // Assert: source RecvSpcRun answers a wrong speed with the speed
-    // correction (StateUpdate) and leaves the Assistant and its route alone.
+    // Assert: the client learns its speed, and the click counts like any
+    // other: it changes the pending destination, not the Assistant's route.
     assert!(response
         .iter()
         .any(|message| matches!(message, S2cMsg::StateUpdate { .. })));
@@ -213,15 +213,13 @@ async fn rejected_manual_run_retains_assistant_and_next_natural_callback() {
         }
     )));
     no_manual_stop(&response);
-    assert!(std::iter::from_fn(|| map_events.try_recv().ok())
-        .all(|event| !matches!(event, S2cMsg::PlayerRun { .. })));
     {
         let world = fixture.world.lease().await;
         let runtime = &world.assistant_runtimes[&fixture.player.name];
         assert_eq!((runtime.run_id, runtime.revision), (run_id, revision));
         assert_eq!(
             world.assistant_navigations[&fixture.player.name].pending_destination,
-            None
+            Some(MANUAL_DESTINATION)
         );
     }
     let movement_id = assert_next_source_callback_continues(&mut fixture, run_id, revision).await;
@@ -501,7 +499,7 @@ async fn seated_manual_mount_request_is_rejected_without_stopping_assistant() {
     // Assert: the original stand-only rule holds without revoking Assistant.
     assert!(response.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text == "只能在站立状态上下坐骑"
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "只能在站立状态上下坐骑"
     )));
     assert_eq!(fixture.player.entity_state, EntityState::Sit);
     assert!(!fixture.player.is_mounted());
@@ -556,7 +554,7 @@ async fn obstructed_seated_mount_request_reports_obstacle_before_pose() {
     // Assert: the source's earlier obstacle reason wins over seated posture.
     assert!(response.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text == "不能在这里下坐骑"
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "不能在这里下坐骑"
     )));
     assert!(!fixture.player.is_mounted());
     no_manual_stop(&response);
@@ -583,7 +581,7 @@ async fn mounted_stand_dismounts_without_stopping_assistant() {
     assert!(!fixture.player.is_mounted());
     assert!(!response.iter().any(|message| matches!(
         message,
-        S2cMsg::Chat { text, .. } if text == "只能在站立状态上下坐骑"
+        S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } if text == "只能在站立状态上下坐骑"
     )));
     no_manual_stop(&response);
     let early = session_tick(&mut fixture, Duration::from_millis(999)).await;

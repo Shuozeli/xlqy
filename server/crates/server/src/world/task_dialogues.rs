@@ -146,3 +146,109 @@ pub(crate) async fn next_deadlines(
         dialogue.and_then(TaskDialogueSession::screen_fade_deadline),
     )
 }
+
+/// End the player's running dialogue, whatever it waits for. The messages
+/// close its window; none when there was no dialogue.
+pub(crate) fn end(
+    world: &mut crate::world::World,
+    player_name: &str,
+) -> Vec<xlqy3_shared::models::S2cMsg> {
+    let Some(mut dialogue) = world.task_dialogues.remove(player_name) else {
+        return Vec::new();
+    };
+    let ended = dialogue.abort_for_authoritative_lifecycle();
+    world.client_script_variables.insert(
+        player_name.to_owned(),
+        dialogue.connection_client_variables().clone(),
+    );
+    if let Some(active) = world.owners.linked.get_mut(player_name) {
+        active.screen_fade = dialogue.connection_screen_fade().clone();
+        active.dialogue_selection = dialogue.connection_compact_selection();
+    }
+    let Ok(ended) = ended else {
+        return Vec::new();
+    };
+    ended.presentation_messages.into_iter().chain(ended.message).collect()
+}
+
+/// A living player leaves for another map by himself: the client closes the
+/// dialogue window when it enters a map, so the dialogue ends here too. One
+/// left open refuses every later item and trap. A script that moves its own
+/// player goes on after the move and must not come here.
+pub(crate) fn end_for_travel(
+    world: &mut crate::world::World,
+    player: &xlqy3_shared::models::PlayerState,
+) -> Vec<xlqy3_shared::models::S2cMsg> {
+    if player.dead {
+        return Vec::new();
+    }
+    end(world, &player.name)
+}
+
+/// A dialogue timer's step has failed. It runs again after a while; a script
+/// that keeps failing ends, and the messages say so to its player. Without
+/// this one player's broken script takes the game thread for itself.
+pub(crate) async fn timer_failed(
+    world: &crate::world::SharedWorld,
+    player_name: &str,
+) -> Vec<xlqy3_shared::models::S2cMsg> {
+    let mut world = world.lease().await;
+    let goes_on = world
+        .task_dialogues
+        .get_mut(player_name)
+        .is_none_or(|dialogue| dialogue.postpone_failed_timers(Instant::now()));
+    if goes_on {
+        return Vec::new();
+    }
+    stopped(&mut world, player_name)
+}
+
+/// The player's script cannot go on where it is: it ends, and the messages
+/// say so.
+fn stopped(
+    world: &mut crate::world::World,
+    player_name: &str,
+) -> Vec<xlqy3_shared::models::S2cMsg> {
+    let mut messages = end(world, player_name);
+    messages.push(not_done());
+    messages
+}
+
+fn not_done() -> xlqy3_shared::models::S2cMsg {
+    xlqy3_shared::models::S2cMsg::Chat {
+        channel: xlqy3_shared::chat_channel::SYSTEM,
+        from: String::new(),
+        to: String::new(),
+        text: xlqy3_shared::tr!("刚才的事没有办成，请过一会儿再试").into(),
+    }
+}
+
+/// A step of the player was taken back, since the other one of the two does
+/// not take part in it. A dialogue whose timer has run out would start the
+/// same step again at once, and without end: it stops here.
+pub(crate) async fn step_refused(
+    world: &crate::world::SharedWorld,
+    player_name: &str,
+) -> Vec<xlqy3_shared::models::S2cMsg> {
+    let mut world = world.lease().await;
+    let now = Instant::now();
+    let runs_again = world.task_dialogues.get(player_name).is_some_and(|dialogue| {
+        [dialogue.source_sleep_deadline(), dialogue.screen_fade_deadline()]
+            .into_iter()
+            .flatten()
+            .any(|deadline| deadline <= now)
+    });
+    if runs_again {
+        return stopped(&mut world, player_name);
+    }
+    vec![not_done()]
+}
+
+/// A dialogue timer fired again and again without any effect, see
+/// `ws::idle_timer`. Its script ends.
+pub(crate) async fn timer_without_effect(
+    world: &crate::world::SharedWorld,
+    player_name: &str,
+) -> Vec<xlqy3_shared::models::S2cMsg> {
+    stopped(&mut *world.lease().await, player_name)
+}

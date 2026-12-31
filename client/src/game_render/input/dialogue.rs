@@ -7,5 +7,15 @@ pub(super) fn owns_page_keys() -> bool {
         .unwrap()
         .as_ref()
         .and_then(|world| world.convo.as_ref())
-        .is_some_and(|convo| crate::screen_ui::dialogue::pages_with_keyboard(convo.kind))
+        .is_some_and(|convo| convo.kind.pages_with_keyboard())
+}
+
+/// Any open NPC dialogue (including `ChoiceTable` and `Input`) consumes Escape
+/// to cancel/advance the dialogue instead of popping the global Exit menu.
+pub(super) fn owns_escape() -> bool {
+    crate::FBS_WORLD
+        .lock()
+        .unwrap()
+        .as_ref()
+        .is_some_and(|world| world.convo.is_some())
 }

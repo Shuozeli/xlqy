@@ -1,6 +1,6 @@
 //! Map-owned movement lifecycle. AI requests routes; only the 40ms scheduler
 //! advances positions. All publications use existing typed wire messages.
-use super::{NavigationFrame, NpcNavigationRoute, NpcNavigationState};
+use super::{NavigationFrame, NpcNavigationRoute, NpcNavigationState, RouteWish};
 use crate::passability::PassabilityMap;
 use crate::world::{npc_view, MapInstance};
 use std::collections::HashSet;
@@ -13,7 +13,7 @@ use xlqy3_shared::models::{
 #[derive(Debug, Clone)]
 pub(in crate::world) struct NpcMotion {
     pub(super) route: NpcNavigationRoute,
-    pub(super) plan: ActorMotionPlan,
+    pub(in crate::world) plan: ActorMotionPlan,
     advanced_at: Instant,
 }
 
@@ -63,6 +63,7 @@ impl MapInstance {
         self.last_npc_movement_pass_ms
     }
 
+    #[cfg(test)]
     pub(in crate::world) fn install_npc_route(&mut self, id: String, route: NpcNavigationRoute) {
         self.install_npc_route_with_source(id, route, MotionPlanSource::Scripted);
     }
@@ -146,9 +147,15 @@ impl MapInstance {
     ) {
         self.motion_time_ms = now_ms;
         self.motion_clock = now;
+        if self.npc_routes.is_empty() {
+            self.last_npc_movement_pass_ms = now_ms;
+            return;
+        }
         let mut events = Vec::new();
+        let mut wishes = Vec::new();
         self.npc_routes.retain(|id, motion| {
-            let Some(npc) = self.npcs.iter_mut().find(|npc| npc.id == *id) else {
+            let index = self.npc_index.find_id_mut(&self.npcs, id);
+            let Some(npc) = index.and_then(|index| self.npcs.get_mut(index)) else {
                 // Despawn/map transfer owns its own publication. No ghost stop
                 // may recreate an actor which is already absent from this map.
                 return false;
@@ -172,6 +179,9 @@ impl MapInstance {
                 events.push(S2cMsg::NpcChanged { npc: npc_view(npc) });
                 return false;
             }
+            // The clients walk the published plan by the clock, so the actor
+            // makes every frame it missed: skipping some would leave it
+            // behind the place every player sees it at.
             while now
                 .checked_duration_since(motion.advanced_at)
                 .unwrap_or_default()
@@ -212,8 +222,12 @@ impl MapInstance {
                     events.push(S2cMsg::NpcChanged { npc: npc_view(npc) });
                 }
             }
+            if motion.route.pending_destination.is_some() && motion.route.next_route.is_none() {
+                wishes.push(RouteWish::turn(id));
+            }
             true
         });
+        self.want_routes(wishes, passability);
         for event in events {
             self.broadcast(event);
         }

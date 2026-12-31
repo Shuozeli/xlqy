@@ -66,7 +66,7 @@ fn total(world: &World) -> usize {
 fn chat(events: &mut tokio::sync::broadcast::Receiver<S2cMsg>) -> Vec<String> {
     let mut messages = Vec::new();
     while let Ok(event) = events.try_recv() {
-        if let S2cMsg::Chat { text, .. } = event {
+        if let S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } = event {
             messages.push(text);
         }
     }
@@ -1094,4 +1094,60 @@ fn spawned_event_bosses_resolve_rewarding_death_scripts() {
             .count(),
         5
     );
+}
+
+/// An unpopulated map as production starts it, with its event monsters.
+fn wu_xing_event_on_an_unloaded_map() -> World {
+    let mut world = event_world();
+    world.maps.get_mut(WU_XING_MAP).expect("map").populated = false;
+    world.run_source_wu_xing_minute(time(12, 0));
+    world
+}
+
+#[test]
+fn the_first_visitor_does_not_wipe_the_event_monsters() {
+    // Arrange
+    let mut world = wu_xing_event_on_an_unloaded_map();
+
+    // Act
+    let loaded = world.ensure_map_populated(WU_XING_MAP);
+
+    // Assert
+    assert!(loaded);
+    assert_eq!(count(&world, WU_XING_MAP, "五行妖王"), 1);
+    assert_eq!(count(&world, WU_XING_MAP, "涅火刀将"), 4);
+    assert!(world.maps[WU_XING_MAP].npcs.len() > 7, "its own monsters are there too");
+}
+
+#[test]
+fn an_idle_map_unloads_its_own_monsters_and_keeps_the_events() {
+    // Arrange
+    let mut world = wu_xing_event_on_an_unloaded_map();
+    world.ensure_map_populated(WU_XING_MAP);
+    let start = std::time::Instant::now();
+    world.evict_idle_public_maps(start);
+
+    // Act
+    let idle = std::time::Duration::from_secs(crate::world::PUBLIC_MAP_IDLE_EVICT_SECS + 1);
+    world.evict_idle_public_maps(start + idle);
+
+    // Assert
+    assert!(!world.maps[WU_XING_MAP].populated);
+    assert_eq!(world.maps[WU_XING_MAP].npcs.len(), 7);
+    assert_eq!(count(&world, WU_XING_MAP, "五行妖王"), 1);
+}
+
+#[test]
+fn event_monsters_on_an_unloaded_map_still_expire() {
+    // Arrange
+    let mut world = wu_xing_event_on_an_unloaded_map();
+    let data = std::sync::Arc::clone(&world.data);
+    let mut rng = rand::rngs::SmallRng::seed_from_u64(3);
+
+    // Act
+    let map = world.maps.get_mut(WU_XING_MAP).expect("map");
+    map.process_source_npc_lifecycle(24 * 3_600, &data.passability, &mut rng);
+
+    // Assert
+    assert!(world.maps[WU_XING_MAP].npcs.is_empty());
 }

@@ -79,9 +79,10 @@ def catalogue(root: Path) -> dict[str, list[dict]]:
     peeling = json.loads((root / "data/gathering/peeling.json").read_text())
     categories = {row["id"]: row["tables"] for row in gathering["categories"]}
     # data/gathering/herb_additions.json (9fb043cd7) adds the orphan herbs to
-    # the 六级/七级药草 tables, so they are valid rewards of those nodes too.
+    # the 六级/七级药草 tables, and 3.0 the ore a vein is named after, so they
+    # are valid rewards of those nodes too.
     additions = json.loads((root / "data/gathering/herb_additions.json").read_text())
-    for table in categories["gather"]:
+    for table in categories["gather"] + categories["dig"]:
         for row in additions["additions"]:
             if row["table"] == table["name"]:
                 table["entries"].append({"name": row["item"], "value": row["value"]})
@@ -311,6 +312,21 @@ def main() -> None:
     opened = False
     try:
         first = rows["dig"][0]
+        browser.pw("open", build_url(options.base_url, options.backend_url, options.ws_url))
+        opened = True
+        browser.wait("window.xlqy_ready===true&&document.visibilityState==='visible'")
+        browser.wait(
+            "(()=>{const s=JSON.parse(window.xlqy_session_state()),r="
+            + R
+            + ";return s.screen==='Game'&&s.account==="
+            + json.dumps(ACCOUNT)
+            + "&&r.hud?.name==="
+            + json.dumps(CHARACTER, ensure_ascii=False)
+            + ";})()"
+        )
+        # A map is populated when the first player enters it
+        # (World::ensure_map_populated), which would drop a resource that was
+        # arranged before that.
         assert post(
             options.backend_url.rstrip("/")
             + "/debug/simulation/resources/showcase?"
@@ -326,19 +342,11 @@ def main() -> None:
                 }
             )
         ) == 204
-        browser.pw("open", build_url(options.base_url, options.backend_url, options.ws_url))
-        opened = True
-        browser.wait("window.xlqy_ready===true&&document.visibilityState==='visible'")
         browser.wait(
-            "(()=>{const s=JSON.parse(window.xlqy_session_state()),r="
-            + R
-            + ";return s.screen==='Game'&&s.account==="
-            + json.dumps(ACCOUNT)
-            + "&&r.hud?.name==="
-            + json.dumps(CHARACTER, ensure_ascii=False)
-            + "&&r.entities.some(e=>e.name==="
+            R
+            + ".entities.some(e=>e.name==="
             + json.dumps(first["name"], ensure_ascii=False)
-            + ");})()"
+            + ")"
         )
         browser.ready()
         evidence["websocket_preflight"] = browser.websocket_preflight()

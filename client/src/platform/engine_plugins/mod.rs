@@ -6,6 +6,9 @@ use bevy::asset::io::web::WebAssetPlugin;
 use bevy::image::{ImageFilterMode, ImagePlugin, ImageSamplerDescriptor};
 use bevy::log::{LogPlugin, DEFAULT_FILTER};
 
+#[cfg(not(target_arch = "wasm32"))]
+mod threads;
+
 /// WebGL2 lacks the storage-buffer and downlevel features that order-
 /// independent transparency and background motion vectors need, so Bevy
 /// skips both plugins and warns on every start. The 2D client draws neither
@@ -32,6 +35,10 @@ pub(crate) fn log_filter() -> String {
 /// references resolve to `xlqy://invalid/...`), which is the check it asks
 /// for, so its notice is silenced.
 pub(crate) fn configure(plugins: PluginGroupBuilder) -> PluginGroupBuilder {
+    #[cfg(all(feature = "stage", not(target_arch = "wasm32")))]
+    let plugins = crate::net::stage::without_window(plugins);
+    #[cfg(not(target_arch = "wasm32"))]
+    let plugins = threads::one_for_the_game(plugins);
     small_gpu_memory_blocks(plugins)
         .set(LogPlugin {
             filter: log_filter(),

@@ -12,7 +12,7 @@
 //! (`NpcInstance::contributions`) supplies that damage, so a stranger killing
 //! a monster which this character cannot reach is not progress, and neither is
 //! life that healed and was beaten down again.
-use super::{ActivityKind, Runtime, TargetObservation};
+use super::{ActivityKind, Intent, PlayerObservation, Runtime, TargetObservation};
 
 /// Original `m_AttackCount` limit.
 pub(super) const ATTACKS_WITHOUT_PROGRESS: u8 = 50;
@@ -83,7 +83,34 @@ impl Runtime {
             progress.measured_again = 0;
         }
         self.source_attempt_count = 0;
+        self.is_reached(&target.entity_id);
         true
+    }
+
+    /// Gives the monster up after 50 attacks without progress, for as long as
+    /// it stays in sight, or for a while when there is no way to it or its
+    /// life does not fall.
+    pub(super) fn give_up_monster(
+        &mut self,
+        player: &PlayerObservation,
+        target: &TargetObservation,
+    ) -> Option<Intent> {
+        let for_a_while =
+            self.has_no_way_to(&target.entity_id) || self.gets_nowhere_with(&target.entity_id);
+        if !for_a_while && !self.combat_attempts_exhausted(target) {
+            return None;
+        }
+        // Source clears both companion object pointers unconditionally.
+        // A dead companion is absent from the living observation but can
+        // still retain its previous owned target in the authoritative map.
+        let release = self.release_companions(player, target);
+        if for_a_while {
+            self.release_target();
+        } else {
+            self.tell_fruitless(self.decision_at_ms);
+            self.exhaust_combat_target(&target.entity_id);
+        }
+        Some(release)
     }
 
     /// Both places that check the original limit ask here.

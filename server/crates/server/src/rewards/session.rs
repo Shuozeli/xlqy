@@ -35,7 +35,7 @@ pub(crate) fn assistant_running(world: &World, character: &str) -> bool {
         .is_some_and(|runtime| runtime.phase != crate::assistant::Phase::Idle)
 }
 
-fn status_for(player: &PlayerState, world: &World) -> WelfareStatus {
+pub(crate) fn status_for(player: &PlayerState, world: &World) -> WelfareStatus {
     let today = today(world);
     let (claimers, held) = match world.process_player_account(&player.name) {
         Some(account) => (
@@ -316,6 +316,7 @@ fn facts<'a>(
         tower: tower_facts(player, world),
         pet_mount: pet_mount_facts(player, world),
         daily: world.afk.daily.as_ref(),
+        goals: world.data.afk_display.as_deref(),
     }
 }
 
@@ -427,6 +428,19 @@ pub(crate) fn open_remote_in(
         return refused(&world, player, WelfareResult::Unavailable);
     }
     crate::session::afk_requests::roll_commissions(player, &mut *world, today);
+    crate::afk::activity::refresh(
+        player,
+        world.data.afk_display.as_deref(),
+        &world.data.items,
+        today,
+    );
+
+    // Direct glass-UI actions (XLQY 3.0): remote unified workshop actions on
+    // ANY equipment/pet/mount (equipped OR in bag) with zero legacy dialogue.
+    if let Some(cmd) = page.strip_prefix("workshop:") {
+        return super::workshop_remote::handle(player, world, cmd, today);
+    }
+
     world.next_ambassador_interaction = world.next_ambassador_interaction.wrapping_add(1);
     let interaction_id = format!("ambassador-{}", world.next_ambassador_interaction);
     let status = status_for(player, &world);
@@ -509,6 +523,7 @@ pub(crate) fn respond_in(
     node_id: &str,
     kind: DialogueResponseKind,
     choice_id: &str,
+    input_value: &str,
 ) -> Outcome {
     let Some(mut dialogue): Option<AmbassadorDialogue> =
         world.ambassador_dialogues.remove(&player.name)
@@ -604,22 +619,11 @@ pub(crate) fn respond_in(
             let message = ambassador::daily_result(&mut dialogue, text, player);
             (message, Some(frame), granted)
         }
-        Intent::SetOffline(enabled) => {
-            player.afk.offline.enabled = enabled;
-            let text = if enabled {
-                xlqy3_shared::tr!("已开启离线挂机：下线后按最近7天在线挂机效率的70%结算，每天免费8小时，托管时间可延长到16小时。")
-            } else {
-                xlqy3_shared::tr!("已关闭离线挂机。")
-            }
-            .to_owned();
-            let frame = crate::session::afk_requests::status_frame(
-                player,
-                &world,
-                xlqy3_shared::afk::AfkResult::Ok,
-                &text,
-            );
-            let message = ambassador::afk_result(&mut dialogue, text, player);
-            (message, Some(frame), false)
+        Intent::RedeemCode => {
+            let result = crate::gift_codes::redeem_in(player, world, input_value);
+            let granted = result.is_ok();
+            let message = ambassador::gift_code_result(&mut dialogue, result, player);
+            (message, None, granted)
         }
         Intent::ClaimChest(_)
         | Intent::SignIn

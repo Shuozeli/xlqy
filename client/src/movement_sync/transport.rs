@@ -2,7 +2,7 @@
 //! ordered commands leave over the game socket (or the local action queue),
 //! and its world and grid questions read the authoritative world store.
 
-use xlqy_core::navigation::source_path::{SourceObstacleGrid, SourceOccupancy};
+use xlqy_core::navigation::source_path::SourceObstacleGrid;
 use xlqy_movement::{MoveCommand, NavGrid, Outbox, RouteWorld, RunContext};
 
 use super::MapGrid;
@@ -63,15 +63,6 @@ impl RouteWorld for StoreWorld {
             .unwrap()
             .as_ref()
             .is_some_and(|world| world.char.mount)
-    }
-
-    fn occupancy(&self) -> SourceOccupancy {
-        FBS_WORLD
-            .lock()
-            .unwrap()
-            .as_ref()
-            .map(xlqy_movement::world_occupancy)
-            .unwrap_or_default()
     }
 }
 

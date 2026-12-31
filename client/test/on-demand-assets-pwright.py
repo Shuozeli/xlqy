@@ -122,14 +122,14 @@ def page_url(options: argparse.Namespace, credentials: tuple[str, str] | None) -
 
 
 class Recorder:
-    def __init__(self, browser: GameBrowser, out: Path, origin: str):
+    def __init__(self, browser: GameBrowser, out: Path, origin: str, *extra: str):
         state = json.loads((Path(browser.work_dir) / ".pwright/state.json").read_text())
         self.path = out / "network.jsonl"
         self.process = subprocess.Popen(
             [
                 "node", str(RECORDER), "--cdp", browser.cdp,
                 "--target", state["target_id"], "--out", str(self.path),
-                "--disable-cache", "--clear-origin", origin,
+                "--disable-cache", "--clear-origin", origin, *extra,
             ],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
@@ -362,6 +362,8 @@ def image_requests(events: list[dict], phases: list[Phase], assets_dir: Path) ->
     Chinese source sharing a pack with other drawn images is only reported.
     """
     declaration = assets_dir.parent / "data/i18n/images/en.json"
+    if not declaration.is_file():
+        declaration = Path(__file__).resolve().parents[2] / "data/i18n/images/en.json"
     images = json.loads(declaration.read_text(encoding="utf-8"))["images"]
     sources = {image["source"] for image in images}
     variants = {image["variant"] for image in images}

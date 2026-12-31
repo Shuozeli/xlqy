@@ -92,7 +92,7 @@ impl<'a> PackageRequest<'a> {
     }
 
     /// Every package file `render` reads, deduplicated, in first-use order.
-    #[cfg(any(target_arch = "wasm32", test, feature = "godot_host"))]
+    #[allow(dead_code)]
     pub fn required(&self) -> Result<Vec<AssetReference<'_>>, RequestError> {
         let mut references = match self {
             Self::Sprite(key) => vec![key.sheet_reference()],
@@ -119,9 +119,30 @@ impl<'a> PackageRequest<'a> {
         Ok(references)
     }
 
-    /// Bytes for the client image loader: generated frames as in-process RGBA
+    /// The file and the frame in it when this request is a block picture
+    /// (`blocks`): column and row.
+    pub fn block_frame(&self) -> Option<(AssetReference<'_>, u32, u32)> {
+        match self {
+            Self::Sprite(key) => {
+                let (column, row) = key.block_cell()?;
+                Some((key.sheet_reference(), column, row))
+            }
+            Self::File(reference @ AssetReference::Static(path)) => {
+                let blocks = path.rsplit_once('.')?.1 == super::blocks::EXTENSION;
+                blocks.then_some((*reference, 0, 0))
+            }
+            _ => None,
+        }
+    }
+
+    /// Bytes for the client image loader: block pictures as in-process blocks
+    /// (`blocks`), generated frames as in-process RGBA
     /// frames (`frames::raw`), package files unchanged.
     pub fn render_image(&self, package: &dyn PackageRead) -> Result<Vec<u8>, RequestError> {
+        if let Some((reference, column, row)) = self.block_frame() {
+            return super::blocks::BlockDecoder::decode(&package.read(reference)?, column, row)
+                .ok_or_else(|| RequestError::Invalid("damaged block picture".into()));
+        }
         Ok(match self {
             Self::Sprite(key) => super::frames::raw::encode(key.render_rgba(package)?),
             Self::Player(key) => super::frames::raw::encode(key.render_rgba(package)?),
@@ -131,7 +152,7 @@ impl<'a> PackageRequest<'a> {
     }
 
     /// Whether this request composes a frame from package sheets.
-    #[cfg(any(target_arch = "wasm32", feature = "godot_host"))]
+    #[allow(dead_code)]
     pub fn is_generated(&self) -> bool {
         !matches!(self, Self::File(_))
     }

@@ -1,5 +1,5 @@
-//! Client-side enhancement preview mirroring the crafting declaration
-//! (`equipment_enhancement`) and `server/crates/server/src/crafting.rs`.
+//! Client-side enhancement preview mirroring `data/items/enhancement_rules`
+//! and `server/crates/server/src/crafting.rs`.
 //!
 //! Server remains 100% authoritative when `C2sCraft { action: ENHANCE_ACTION }`
 //! executes; this module only surfaces accurate cost, success rate, risk, charm
@@ -9,29 +9,28 @@ use crate::auto_enhance::box_item;
 use crate::world::{ItemInstance, WorldSnapshot};
 
 /// `(gem_quantity, gold_factor, numen_factor, success_percent, failure_regress)`
-/// for current star `0..=15` (exact copy of the crafting declaration table).
-const RULES_BY_STAR: [(u16, u64, i32, u8, u8); 16] = [
-    (1, 100, 10, 90, 0),
-    (2, 200, 20, 80, 1),
-    (3, 300, 30, 80, 2),
-    (4, 400, 40, 70, 3),
-    (5, 500, 50, 70, 1),
-    (6, 600, 60, 60, 2),
-    (7, 700, 70, 60, 1),
-    (8, 800, 80, 50, 2),
-    (9, 900, 90, 50, 1),
-    (10, 1000, 100, 40, 1),
-    (15, 2000, 200, 30, 2),
-    (20, 3000, 300, 20, 3),
-    (25, 4000, 400, 10, 1),
-    (30, 5000, 500, 10, 2),
-    (35, 6000, 600, 10, 3),
-    (40, 7000, 700, 5, 4),
+/// for current star `0..=15` (a copy of `data/items/enhancement_rules`; a test compares them).
+pub(super) const RULES_BY_STAR: [(u16, u64, i32, u8, u8); 16] = [
+    (1, 30, 1, 90, 0),
+    (1, 60, 2, 80, 1),
+    (1, 90, 3, 80, 2),
+    (1, 120, 4, 70, 3),
+    (1, 150, 5, 70, 1),
+    (1, 180, 6, 60, 2),
+    (2, 210, 7, 60, 1),
+    (2, 240, 8, 50, 2),
+    (2, 240, 8, 50, 1),
+    (2, 240, 8, 40, 1),
+    (2, 240, 8, 40, 1),
+    (3, 240, 8, 40, 1),
+    (4, 300, 10, 40, 1),
+    (5, 330, 11, 40, 1),
+    (6, 360, 12, 40, 1),
+    (7, 390, 13, 40, 1),
 ];
 
-/// A pet stops here whatever its class (owner 2026-12-16;
-/// `crafting::PET_ENHANCEMENT_STAR_CAP` on the server).
-pub const PET_STAR_CAP: u8 = 11;
+/// Where pets stop on a server that does not say (before 2026-12-29).
+const PET_STAR_CAP_UNSAID: u8 = 11;
 
 /// `equip_slot` carries the source item kind (8 for a pet), not the index of
 /// the paper-doll slot (9).
@@ -40,13 +39,14 @@ pub fn is_pet(item: &ItemInstance) -> bool {
         .is_ok_and(|kind| crate::model::EquipSlot::Pet.accepts_kind(kind))
 }
 
-/// Max enhancement star of one item.
-pub fn star_cap(item: &ItemInstance) -> u8 {
+/// Max enhancement star of one item. A pet has the limit of its class and
+/// the one the server named at login.
+pub fn star_cap(world: &WorldSnapshot, item: &ItemInstance) -> u8 {
     let class_cap = star_cap_for_class(item.item_class);
-    if is_pet(item) {
-        class_cap.min(PET_STAR_CAP)
-    } else {
-        class_cap
+    match (is_pet(item), world.pet_star_cap) {
+        (false, _) => class_cap,
+        (true, 0) => class_cap.min(PET_STAR_CAP_UNSAID),
+        (true, most) => class_cap.min(most),
     }
 }
 
@@ -119,7 +119,13 @@ pub struct EnhancePreviewView {
     pub notice: Option<(bool, String)>,
 }
 
+/// The piece in 欧冶子's box.
 pub fn enhance_preview(world: &WorldSnapshot) -> EnhancePreviewView {
+    enhance_preview_of(world, box_item(&world.craft))
+}
+
+/// The next step of any piece, wherever it is.
+pub fn enhance_preview_of(world: &WorldSnapshot, item: Option<&ItemInstance>) -> EnhancePreviewView {
     let gems_available = count_bag_item(&world.bag, "强化宝石");
     let luck_charms = count_bag_item(&world.bag, "强化幸运符");
     let protect_charms = count_bag_item(&world.bag, "强化保护");
@@ -129,7 +135,7 @@ pub fn enhance_preview(world: &WorldSnapshot) -> EnhancePreviewView {
     let pity_points = world.equipment_workshop.enhance_pity;
     let notice = world.equipment_workshop.last_enhance_notice.clone();
 
-    let Some(item) = box_item(&world.craft) else {
+    let Some(item) = item else {
         return EnhancePreviewView {
             gems_available,
             gold_available,
@@ -145,7 +151,7 @@ pub fn enhance_preview(world: &WorldSnapshot) -> EnhancePreviewView {
     };
 
     let current_star = item.enchant.clamp(0, 16) as u8;
-    let star_cap = star_cap(item);
+    let star_cap = star_cap(world, item);
     let req_level = item_required_level(world, item);
     let current_mult_pct = star_bonus_percent(current_star);
 
@@ -168,17 +174,13 @@ pub fn enhance_preview(world: &WorldSnapshot) -> EnhancePreviewView {
         ..EnhancePreviewView::default()
     };
 
-    if item.unidentified {
-        base.refusal_reason = crate::tr!("未鉴定的装备不可强化").to_string();
-        return base;
-    }
     if item.item_class <= 0 || req_level <= 0 {
         base.refusal_reason = crate::tr!("凡器和0级装备不可强化").to_string();
         return base;
     }
     if current_star >= star_cap {
         base.refusal_reason = if item.item_class == 3 {
-            crate::tr!("仙器已达最高 7★，前往「锻造神器」可突破至 16★").to_string()
+            crate::tr!("仙器已达最高 7★，神器仅通过打怪与首领掉落获得（最高 16★）").to_string()
         } else {
             crate::tr!("已达到当前品类最高强化星级（{}★）", star_cap)
         };
@@ -221,7 +223,7 @@ pub fn enhance_preview(world: &WorldSnapshot) -> EnhancePreviewView {
     if gems_available < u32::from(gem_qty) {
         base.refusal_reason = crate::tr!("强化宝石不足（需要 {} 颗）", gem_qty);
     } else if gold_available < gold_required {
-        base.refusal_reason = crate::tr!("仙币不足（需要 {}）", gold_required);
+        base.refusal_reason = crate::tr!("钱不足（需要 {}）", gold_required);
     } else if numen_available < numen_required {
         base.refusal_reason = crate::tr!("元神不足（需要 {}）", numen_required);
     } else {

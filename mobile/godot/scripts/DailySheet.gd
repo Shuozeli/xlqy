@@ -156,7 +156,7 @@ func _accepted(list: Control, act_d: Dictionary, on_close: Callable) -> void:
 		row.add_child(name)
 		if UIKit.b(quest, "completed"):
 			row.add_child(UIKit.label("已完成", 13, UIKit.COL_JADE))
-		else:
+		elif UIKit.b(quest, "canGiveUp"):
 			var qid := UIKit.s(quest, "id")
 			var rev := UIKit.i(quest, "revision")
 			var drop := UIKit.btn("放弃", "activity.quest.abandon.%d" % k, "danger", 13, 42.0)

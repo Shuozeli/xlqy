@@ -534,6 +534,7 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
 
     // Act
     await harness.tapHud('map.world_btn');
+    await harness.waitForHud('map.world_canvas');
     const world = await harness.hudMap();
     await harness.tapHud('map.world_btn');
     const me = await hero();

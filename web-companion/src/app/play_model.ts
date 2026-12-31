@@ -61,7 +61,7 @@ export interface ShopRow {
 export interface Shop {
   readonly title: string;
   readonly rows: readonly ShopRow[];
-  /** 藏珍阁 remaining 元宝 (e.g. "100000元宝"); empty for an NPC shop. */
+  /** 藏珍阁 money left (e.g. "100000钱"); empty for an NPC shop. */
   readonly balance: string;
 }
 
@@ -124,7 +124,7 @@ export interface Tasks {
 export const WELFARE_CHEST_CLAIMABLE = 1;
 export const WELFARE_CHEST_CLAIMED = 2;
 
-/** 福利: 活跃度, chests, 签到 calendar, weekly 元宝 (server status). */
+/** 福利: 活跃度, chests, 签到 calendar (server status). */
 export interface Welfare {
   readonly loaded: boolean;
   readonly pending: boolean;
@@ -147,8 +147,6 @@ export interface Welfare {
   readonly signedCount: number;
   readonly signDailyContents: string;
   readonly milestones: ReadonlyArray<{ readonly days: number; readonly reached: boolean; readonly contents: string }>;
-  readonly weekItemGold: number;
-  readonly weekItemGoldCap: number;
   readonly expLine: string;
   readonly message: string;
   /** 周活跃 (Monday 00:00 reset). */
@@ -397,8 +395,6 @@ function welfare(value: WelfareView): Welfare {
         reached: milestoneReached[index] === 1,
         contents: milestoneContents[index] ?? '',
       })),
-      weekItemGold: w.week_item_gold,
-      weekItemGoldCap: w.week_item_gold_cap,
       expLine: w.at_level_cap && w.exp_per_numen > 0
         ? tf('已到等级上限：经验按${w.exp_per_numen}点换1元神，当前累计${w.exp_remainder}点', [w.exp_per_numen, w.exp_remainder])
         : '',

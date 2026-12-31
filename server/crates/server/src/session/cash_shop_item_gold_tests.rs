@@ -1,8 +1,7 @@
-//! A 藏珍阁 purchase reaches the client with the new 元宝 balance in both
-//! FlatBuffers frames the `BuyItem` handler sends (ShopResult + Inventory),
-//! so `KmItemShop::m_GoldNum` updates at once (GameMain.cpp:3460-3461).
+//! XLQY 3.0 contract: Classic 藏珍阁 settles strictly in pure 「钱」 (`gold`)
+//! and NEVER reads or mutates `item_gold` (`data/v3/economy.json`).
 
-use super::{accepted_shop_result, inventory_update, rejected_shop_result};
+use super::rejected_shop_result;
 use crate::{items::ItemCatalogue, shop::ShopCatalogue};
 use rand::{rngs::StdRng, SeedableRng};
 use std::path::Path;
@@ -26,70 +25,57 @@ fn wire_item_gold(message: &S2cMsg) -> u64 {
 }
 
 #[test]
-fn cash_purchase_frames_carry_the_reduced_item_gold() {
-    // Arrange: a new character's 100,000 元宝.
+fn cash_purchase_frames_never_touch_item_gold_and_deduct_pure_money() {
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 100_000,
+        gold: 50_000,
+        item_gold: 0,
         ..PlayerState::default()
     };
     let mut rng = StdRng::seed_from_u64(7);
 
-    // Act
-    let transaction = shops
-        .buy(
-            &mut player,
-            shop,
-            "七宝神仙图",
-            50,
-            &items,
-            20_000,
-            &mut rng,
-        )
-        .expect("affordable purchase");
-    let result = wire_item_gold(&accepted_shop_result(transaction));
-    let inventory = wire_item_gold(&inventory_update(&player));
+    // Listed utility item settles strictly in `gold` («钱»), leaving `item_gold == 0`.
+    let bought = shops
+        .buy(&mut player, shop, "滤鼎催化液", 3, &items, 20_000, &mut rng)
+        .expect("classic 藏珍阁 sells utility catalysts for pure money");
+    assert_eq!(bought.total_price, 21_000);
+    assert_eq!(player.gold, 29_000);
+    assert_eq!(player.item_gold, 0);
 
-    // Assert: 50 七宝神仙图 at 10 元宝 each.
-    assert_eq!(player.item_gold, 99_500);
-    assert_eq!(result, 99_500);
-    assert_eq!(inventory, 99_500);
+    // Delisted legacy yuanbao item is rejected cleanly without touching `item_gold`.
+    let err = shops
+        .buy(&mut player, shop, "魔魄", 50, &items, 20_000, &mut rng)
+        .expect_err("delisted legacy item must be rejected");
+    assert_eq!(err.0, "item-not-in-shop");
+    let result = wire_item_gold(&rejected_shop_result(&player, &shop.id, err.0, "魔魄", 50));
+    assert_eq!(result, 0);
 }
 
 #[test]
 fn refused_cash_purchase_frame_carries_the_unchanged_item_gold() {
-    // Arrange
     let (items, shops) = catalogues();
     let shop = shops.shop("cash/藏珍阁/其他").expect("cash shop");
     let mut player = PlayerState {
-        item_gold: 1,
+        gold: 1_000,
+        item_gold: 0,
         ..PlayerState::default()
     };
-    let mut rng = StdRng::seed_from_u64(8);
-    let reason = shops
-        .buy(
-            &mut player,
-            shop,
-            "七宝神仙图",
-            50,
-            &items,
-            20_000,
-            &mut rng,
-        )
-        .unwrap_err()
-        .0;
+    let mut rng = StdRng::seed_from_u64(9);
 
-    // Act
-    let result = wire_item_gold(&rejected_shop_result(
-        &player,
-        reason,
-        &shop.id,
-        "七宝神仙图",
-        50,
-    ));
-
-    // Assert
-    assert_eq!(reason, "insufficient-item-gold");
-    assert_eq!(result, 1);
+    let err = shops
+        .buy(&mut player, shop, "滤鼎催化液", 1, &items, 20_000, &mut rng)
+        .expect_err("insufficient money must reject purchase");
+    assert_eq!(err.0, "insufficient-gold");
+    assert_eq!(player.gold, 1_000);
+    assert_eq!(
+        wire_item_gold(&rejected_shop_result(
+            &player,
+            &shop.id,
+            err.0,
+            "滤鼎催化液",
+            1
+        )),
+        0
+    );
 }

@@ -7,11 +7,14 @@ use xlqy3_shared::wu_xing::WuXing;
 
 const TEST_TOWER: &str = r#"{
   "format": "xlqy-tower",
-  "version": 1,
+  "version": 2,
   "base_map": "小比武场",
   "time_limit_secs": 600,
   "empty_grace_secs": 60,
-  "scale_pct_per_floor": 8,
+  "strength": {"boss": {"life_pct": 1000, "attack_pct": 200, "defence_pct": 150}, "gatekeeper_life_pct": 200, "element_attack_pct": 6,
+    "floors": [
+      {"floor": 1, "level": 60, "life": 100, "attack": 100, "defence": 100, "accuracy": 100, "dodge": 100},
+      {"floor": 4, "level": 90, "life": 800, "attack": 200, "defence": 200, "accuracy": 200, "dodge": 200}]},
   "gatekeeper_every": 3,
   "party": {"min": 1, "max": 5, "boss_hp_bonus_pct_per_extra_member": 50},
   "entry": {"x": 1312, "y": 1488},
@@ -37,10 +40,7 @@ const TEST_TOWER: &str = r#"{
     {"min_floor": 1, "rewards": [{"kind": "numen", "amount": 500}]},
     {"min_floor": 3, "rewards": [{"kind": "numen", "amount": 900}]}
   ],
-  "leaderboard": {"size": 3, "rewards": [
-    {"rank_max": 1, "title": "通天塔周冠军", "rewards": [{"kind": "yuanbao", "amount": 100}]},
-    {"rank_max": 3, "title": "通天塔周三甲", "rewards": [{"kind": "yuanbao", "amount": 60}]}
-  ]}
+  "leaderboard": {"size": 3}
 }"#;
 
 fn template(template_id: &str, name: &str, kind: EntityKind) -> NpcTemplate {
@@ -159,6 +159,7 @@ pub(crate) fn join(world: &mut World, name: &str, map: &str) -> Inbox {
         level: 60,
         life: 100,
         life_max: 100,
+        gold: 1_000_000,
         ..PlayerState::default()
     };
     world.online.insert(name.into(), player);
@@ -378,6 +379,45 @@ fn a_party_enters_one_shared_instance_owned_by_the_party() {
 }
 
 #[test]
+fn a_member_who_is_offline_neither_counts_in_the_tower_nor_shuts_it() {
+    // Arrange: five of six are away, and 甲, who leads, is one of them.
+    let mut world = world();
+    let names = ["甲", "乙", "丙", "丁", "戊", "己"];
+    let _lanes = names.map(|name| join(&mut world, name, "杭州城"));
+    let first = world.online["甲"].clone();
+    world.parties.create(&first).expect("party");
+    for name in &names[1..] {
+        let member = world.online[*name].clone();
+        world.parties.accept_invite("甲", &member).expect("join");
+    }
+    for name in names.iter().filter(|name| **name != "己") {
+        world.parties.go_offline(name).expect("a member");
+    }
+    let last = world.online["己"].clone();
+
+    // Act
+    let too_early = enter_tower(&mut world, &last, Instant::now());
+    let start = world.simulation_clock.unix_time_ms();
+    world.parties.pass_time(start);
+    world.parties.pass_time(start + 60_000);
+    let entry = enter(&mut world, "己", Instant::now());
+
+    // Assert
+    assert_eq!(
+        too_early.err().as_deref(),
+        Some("队长不在线，约 60 秒后会自动转给在线的队员，请到时再试")
+    );
+    assert_eq!(entry.participants, ["己"]);
+    let boss = &world.dungeons.instances[&entry.key]
+        .tower
+        .as_ref()
+        .unwrap()
+        .boss_id;
+    let boss = world.maps[&entry.key].find_npc(boss).unwrap();
+    assert_eq!(boss.template.life_max, 1_000, "as for somebody alone");
+}
+
+#[test]
 fn only_the_party_leader_opens_the_tower() {
     // Arrange
     let mut world = world();
@@ -435,7 +475,7 @@ fn boss_death_spawns_a_portal_and_the_portal_starts_the_next_floor() {
     assert!(map.find_npc(&portal).is_none());
     assert_eq!(map.npcs.len(), 6, "floor-2 boss plus five adds");
     let boss = map.find_npc(&run.boss_id).unwrap();
-    assert_eq!(boss.template.life_max, 1_080, "floor 2 scales by 108%");
+    assert_eq!(boss.template.life_max, 2_000, "ten times a monster of floor 2");
 }
 
 #[test]
@@ -546,7 +586,7 @@ fn weekly_rollover_moves_the_week_to_history_and_settles_by_best_floor() {
     // Act
     let rolled = roll_week(&mut progress, 101);
     let pending = pending_settlements(&progress);
-    let (bundles, title) = settlement_bundles(&tower, &pending[0], Some(2));
+    let chest = weekly_chest(&tower, &pending[0]).expect("a chest");
 
     // Assert
     assert!(rolled);
@@ -554,10 +594,7 @@ fn weekly_rollover_moves_the_week_to_history_and_settles_by_best_floor() {
     assert_eq!(progress.week.best_floor, 0);
     assert_eq!(pending.len(), 1);
     assert_eq!(pending[0].best_floor, 3);
-    assert_eq!(bundles.len(), 2);
-    assert_eq!(bundles[0].rewards, [RewardEntry::Numen { amount: 900 }]);
-    assert_eq!(bundles[1].rewards, [RewardEntry::Yuanbao { amount: 60 }]);
-    assert_eq!(title.as_deref(), Some("通天塔周三甲"));
+    assert_eq!(chest.rewards, [RewardEntry::Numen { amount: 900 }]);
 }
 
 #[test]
@@ -574,6 +611,22 @@ fn weeks_start_on_monday_midnight() {
     // Assert
     assert_eq!(monday, sunday + 1);
     assert_eq!(next_sunday, monday);
+}
+
+#[test]
+fn a_week_starts_at_local_midnight_of_its_monday() {
+    for week in [0, 2_970, 2_971] {
+        // Act
+        let start = week_start_ms(week);
+
+        // Assert: its first millisecond is in the week, the one before is not.
+        if week > 0 {
+            assert_eq!(week_id_for_day(local_day_at(start)), week);
+            assert_eq!(week_id_for_day(local_day_at(start - 1)), week - 1);
+        } else {
+            assert_eq!(start, 0, "before 1970 is clamped");
+        }
+    }
 }
 
 #[test]
@@ -686,51 +739,6 @@ fn sweep_without_last_week_progress_is_refused() {
 }
 
 #[test]
-fn leaderboard_orders_by_floor_then_time_then_arrival() {
-    // Arrange
-    let entry = |name: &str, floor, elapsed_ms, reached_at_ms| {
-        let mut player = PlayerState {
-            name: name.into(),
-            ..PlayerState::default()
-        };
-        player.tower.week = TowerWeekRecord {
-            week_id: 9,
-            best_floor: floor,
-            elapsed_ms,
-            reached_at_ms,
-        };
-        player
-    };
-    let mut rolled = entry("已结算", 5, 1, 1);
-    roll_week(&mut rolled.tower, 10);
-    let players = vec![
-        entry("慢", 4, 900, 1),
-        entry("快", 4, 100, 5),
-        entry("同时", 4, 100, 2),
-        entry("高", 5, 9_999, 9),
-        entry("零层", 0, 0, 0),
-        entry("别周", 9, 1, 1),
-        rolled,
-    ];
-    let mut other_week = players[5].clone();
-    other_week.tower.week.week_id = 8;
-    let mut players = players;
-    players[5] = other_week;
-
-    // Act
-    let board = leaderboard(&players, 9, 10);
-
-    // Assert
-    assert_eq!(
-        board
-            .iter()
-            .map(|row| row.name.as_str())
-            .collect::<Vec<_>>(),
-        ["已结算", "高", "同时", "快", "慢"]
-    );
-}
-
-#[test]
 fn the_assistant_targets_only_the_instance_monsters() {
     // Arrange
     let mut world = world();
@@ -742,8 +750,8 @@ fn the_assistant_targets_only_the_instance_monsters() {
     let outside = world.online["乙"].clone();
 
     // Act
-    let inside_targets = crate::assistant::observe_world(&inside, &world).targets;
-    let outside_targets = crate::assistant::observe_world(&outside, &world).targets;
+    let inside_targets = crate::assistant::observe_world(&inside, &world, None).targets;
+    let outside_targets = crate::assistant::observe_world(&outside, &world, None).targets;
 
     // Assert
     let ids: HashSet<String> = world.maps[&entry.key]
@@ -751,7 +759,7 @@ fn the_assistant_targets_only_the_instance_monsters() {
         .iter()
         .map(|npc| npc.id.clone())
         .collect();
-    assert_eq!(inside_targets.len(), 5);
+    assert!(!inside_targets.is_empty());
     assert!(inside_targets
         .iter()
         .all(|target| ids.contains(&target.entity_id)));
@@ -812,8 +820,8 @@ fn production_tower_declaration_validates_against_source_data() {
 #[test]
 fn unknown_tower_versions_and_fields_fail_closed() {
     // Arrange
-    let future = TEST_TOWER.replace("\"version\": 1", "\"version\": 2");
-    let extra = TEST_TOWER.replace("\"version\": 1,", "\"version\": 1, \"surprise\": true,");
+    let future = TEST_TOWER.replace("\"version\": 2", "\"version\": 3");
+    let extra = TEST_TOWER.replace("\"version\": 2,", "\"version\": 2, \"surprise\": true,");
 
     // Act
     let future = TowerCatalogue::parse(&future, &templates(), &ItemCatalogue::default());

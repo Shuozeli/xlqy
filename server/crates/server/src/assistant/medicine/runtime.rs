@@ -41,6 +41,13 @@ impl Runtime {
         }
     }
 
+    /// 随机传送卷轴 carries away at once: like a charm, without the wait.
+    pub(crate) fn begin_scroll_use(&mut self) {
+        self.begin_charm_use();
+        self.medicine_wait_ticks = 0;
+        self.medicine_blocks_decision = false;
+    }
+
     /// OnUseItem runs after AutoEatItem in the same admitted callback. The
     /// callback that decrements 1 to 0 still cannot execute OnNormal, nor may
     /// intervening 100ms session ticks bypass that gate. Run/Stop reset m_State

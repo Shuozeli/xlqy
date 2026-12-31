@@ -97,10 +97,7 @@ impl NativeConnection {
                 if !worker_cancelled.load(Ordering::Acquire) {
                     // An unexpected drop: source OnDisconnect reconnects and
                     // logs in again (same as the Web socket close).
-                    crate::SESSION_INBOX
-                        .lock()
-                        .unwrap()
-                        .push(xlqy_app::SessionEvent::ConnectionInterrupted);
+                    tell_session(xlqy_app::SessionEvent::ConnectionInterrupted);
                 }
             });
         if spawned.is_err() {
@@ -170,6 +167,9 @@ fn run_worker(
         .max_frame_size(Some(MAX_INBOUND_BYTES));
     match target {
         ConnectionTarget::Tcp(url) => {
+            if !super::desktop_shell::wait_for_server() {
+                return Err("the local game server did not start".into());
+            }
             let (mut socket, protocol) = open_engine(|| {
                 tungstenite::client::connect_with_config(
                     upgrade_request(url.as_str())?,
@@ -219,6 +219,28 @@ fn run_worker(
     }
 }
 
+/// One frame that is never answered, on a connection of its own.
+pub(super) fn send_once(url: String, frame: Vec<u8>) {
+    let work = move || {
+        let sent = super::desktop_shell::wait_for_server()
+            .then(|| open_engine(|| tungstenite::connect(upgrade_request(&url)?)))
+            .unwrap_or_else(|| Err("the local game server did not start".into()))
+            .and_then(|(mut socket, protocol)| {
+                let link = ClientLink::new(protocol, MAX_FRAME_BODY_BYTES);
+                socket
+                    .send(Message::binary(link.send(frame)))
+                    .and_then(|()| socket.close(None))
+                    .map_err(|error| error.to_string())
+            });
+        if let Err(error) = sent {
+            eprintln!("native WebSocket: one frame was not sent: {error}");
+        }
+    };
+    let _ = thread::Builder::new()
+        .name("xlqy-native-send-once".into())
+        .spawn(work);
+}
+
 /// The upgrade request for `url`, offering the engine envelope's
 /// subprotocol.
 pub(super) fn upgrade_request(url: &str) -> Result<Request, Error> {
@@ -256,6 +278,10 @@ pub(super) fn open_engine<S>(
         ))) => Err(SERVER_WITHOUT_ENVELOPE.into()),
         Err(error) => Err(error.to_string()),
     }
+}
+
+fn tell_session(event: xlqy_app::SessionEvent) {
+    crate::SESSION_INBOX.lock().unwrap().push(event);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -347,7 +373,12 @@ fn run_socket<S: Read + Write>(
             }
             Ok(Message::Ping(_)) => socket.flush().map_err(|error| error.to_string())?,
             Ok(Message::Pong(_)) => {}
-            Ok(Message::Close(_)) => return Ok(()),
+            Ok(Message::Close(why)) => {
+                if why.is_some_and(|why| u16::from(why.code) == xlqy_app::RESTART_CLOSE_CODE) {
+                    tell_session(xlqy_app::SessionEvent::ServerRestarting);
+                }
+                return Ok(());
+            }
             Ok(Message::Text(_)) | Ok(Message::Frame(_)) => {
                 let _ = socket.close(None);
                 return Err("server sent a non-binary gameplay frame".into());

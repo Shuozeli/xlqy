@@ -401,25 +401,6 @@ fn quit_logout_close_ends_the_session_and_closes_the_app_without_reconnecting() 
 }
 
 #[test]
-fn offline_trust_logout_close_returns_to_login_without_reconnecting() {
-    // Arrange
-    let mut state = in_game_state();
-    update_session(
-        &mut state,
-        SessionEvent::LogoutRequested(LogoutKind::OfflineTrust),
-    );
-
-    // Act
-    let effects = update_session(&mut state, SessionEvent::ConnectionInterrupted);
-
-    // Assert
-    assert_eq!(effects, vec![SessionEffect::ForgetLogin { token: None, revoke: false }]);
-    assert_eq!(state.screen, SessionScreen::Login);
-    assert!(state.status.is_empty());
-    assert!(state.pending_logout.is_none());
-}
-
-#[test]
 fn logout_request_keeps_the_game_screen_until_the_server_closes() {
     // Arrange
     let mut state = in_game_state();
@@ -461,38 +442,6 @@ fn logout_timeout_closes_the_connection_then_closes_the_app() {
     );
     assert_eq!(state.screen, SessionScreen::Login);
     assert!(state.pending_logout.is_none());
-}
-
-#[test]
-fn refused_offline_trust_keeps_the_player_in_game() {
-    // Arrange
-    let mut state = in_game_state();
-    update_session(
-        &mut state,
-        SessionEvent::LogoutRequested(LogoutKind::OfflineTrust),
-    );
-
-    // Act
-    let effects = update_session(&mut state, SessionEvent::LogoutRefused);
-
-    // Assert
-    assert!(effects.is_empty());
-    assert!(state.pending_logout.is_none());
-    assert_eq!(state.screen, SessionScreen::Game);
-    assert!(update_session(&mut state, SessionEvent::LogoutTimedOut).is_empty());
-}
-
-#[test]
-fn trust_refusal_does_not_cancel_a_pending_quit() {
-    // Arrange
-    let mut state = in_game_state();
-    update_session(&mut state, SessionEvent::LogoutRequested(LogoutKind::Quit));
-
-    // Act
-    update_session(&mut state, SessionEvent::LogoutRefused);
-
-    // Assert
-    assert_eq!(state.pending_logout, Some(LogoutKind::Quit));
 }
 
 #[test]

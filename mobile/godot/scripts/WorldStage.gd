@@ -17,10 +17,21 @@ var pinch_start_dist: float = 0.0
 var pinch_start_zoom: float = 1.0
 var pinch_cooldown_until_ms: int = 0
 
+## The titles over the heads, after everything else in the world.
+var _titles := Node2D.new()
+
+func _ready() -> void:
+	_titles.material = TitleLetters.material()
+	_titles.draw.connect(func() -> void:
+		if bridge != null:
+			bridge.draw_world_titles(_titles))
+	add_child(_titles)
+
 func _process(_delta: float) -> void:
 	# Redraw 2D world at 60 FPS when visible in-game
 	if visible:
 		queue_redraw()
+		_titles.queue_redraw()
 
 func _draw() -> void:
 	if bridge == null:

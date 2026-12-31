@@ -1,6 +1,18 @@
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
 
-use crate::{FBS_CATALOGUE, FBS_WORLD, FBS_WORLD_REVISION, SESSION_INBOX};
+use crate::{FBS_CATALOGUE, FBS_WORLD, FBS_WORLD_REVISION, SESSION_INBOX, UI_INBOX};
+
+/// This connection has not delivered its first world yet. That world always
+/// places the player, also after a reconnect that kept the last picture.
+static AWAITING_WORLD: AtomicBool = AtomicBool::new(true);
+
+pub(super) fn expect_first_world() {
+    AWAITING_WORLD.store(true, Ordering::Release);
+}
+
+pub(in crate::net) fn entered_world() -> bool {
+    !AWAITING_WORLD.load(Ordering::Acquire)
+}
 
 pub(super) fn catalogue(
     items: Vec<crate::ui::ItemDef>,
@@ -16,8 +28,10 @@ pub(super) fn snapshot(mut incoming: Box<crate::ui::WorldSnapshot>) {
     if let Some(catalogue) = FBS_CATALOGUE.lock().unwrap().as_ref() {
         xlqy_wire::session_link::hydrate_from_catalogue(&mut incoming, catalogue);
     }
+    let first_world = AWAITING_WORLD.swap(false, Ordering::AcqRel);
     let placement_baseline =
-        xlqy_wire::session_link::merge_baseline(&mut FBS_WORLD.lock().unwrap(), *incoming);
+        xlqy_wire::session_link::merge_baseline(&mut FBS_WORLD.lock().unwrap(), *incoming)
+            || first_world;
     FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
     if placement_baseline {
         crate::runtime::inbox::begin_placement();
@@ -52,8 +66,11 @@ pub(super) fn apply(event: &xlqy_wire::S2cKind) -> bool {
         recycle_refresh = world.equipment_recycle.take_refresh();
         changed
     });
-    if changed {
+    if changed && shows_on_screen(event) {
         FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
+    }
+    if changed {
+        open_windows(event);
     }
     if let Some(step) = ouyezi_step {
         let (kind, choice_id) = match step.choice_id {
@@ -101,6 +118,31 @@ pub(super) fn apply(event: &xlqy_wire::S2cKind) -> bool {
         ));
     }
     changed
+}
+
+/// Frequent actor updates change no window, so they do not rebuild the
+/// screen (the browser build's rule).
+fn shows_on_screen(event: &xlqy_wire::S2cKind) -> bool {
+    !matches!(
+        event,
+        xlqy_wire::S2cKind::NpcUpdate { .. }
+            | xlqy_wire::S2cKind::EntityMovement(_)
+            | xlqy_wire::S2cKind::PlayerJump(_)
+    )
+}
+
+/// Answers that open their window.
+fn open_windows(event: &xlqy_wire::S2cKind) {
+    match event {
+        xlqy_wire::S2cKind::ShopList(shop) => crate::shop_windows::receive(shop),
+        xlqy_wire::S2cKind::VendingView(_) => {
+            UI_INBOX.lock().unwrap().push("open:VendingBuyer".into());
+        }
+        xlqy_wire::S2cKind::VendingWords(_) => {
+            UI_INBOX.lock().unwrap().push("open:VendingMessages".into());
+        }
+        _ => {}
+    }
 }
 
 /// Movement is consumed by the actor transport, not a screen-space UI

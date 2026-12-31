@@ -67,6 +67,9 @@ async fn pack(pack: &str) -> Option<(Arc<Vec<u8>>, Arc<MapPack>)> {
         Some(bytes) => budget::run_in(Lane::Images, || MapPack::parse(bytes).ok().map(Arc::new)).await,
         None => None,
     };
+    if parsed.is_none() {
+        super::pack_unusable(pack);
+    }
     PACKS
         .lock()
         .unwrap_or_else(|p| p.into_inner())
@@ -84,9 +87,11 @@ pub(super) async fn load(relative: &str) -> Option<(Vec<u8>, f64)> {
     let started = budget::now_ms();
     let (bytes, table) = pack(&pack_path).await?;
     let fetch_ms = budget::now_ms() - started;
-    let mut decoder = budget::run_in(Lane::Images, || ImageDecoder::new(table.image(&bytes, name)?).ok()).await?;
+    let unusable = |_: &_| super::pack_unusable(&pack_path);
+    let mut decoder =
+        budget::run_in(Lane::Images, || ImageDecoder::new(table.image(&bytes, name)?).inspect_err(unusable).ok()).await?;
     drop(bytes);
-    while !budget::run_in(Lane::Images, || decoder.step(DECODE_STEP_BYTES)).await.ok()? {}
+    while !budget::run_in(Lane::Images, || decoder.step(DECODE_STEP_BYTES)).await.inspect_err(unusable).ok()? {}
     Some((decoder.finish()?, fetch_ms))
 }
 

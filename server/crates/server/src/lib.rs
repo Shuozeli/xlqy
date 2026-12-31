@@ -4,13 +4,16 @@
 //! not duplicate domain constructors or storage codecs.
 
 mod activity_log;
+pub mod admin;
 mod afk;
 mod ascension;
-mod checkpoint_lane;
 mod assistant;
+mod character_names;
 mod combat;
 mod commands;
+mod couple_rules;
 mod crafting;
+mod daily_limits;
 mod db;
 pub use db::set_strict_accounts;
 mod death;
@@ -23,19 +26,26 @@ mod effects;
 mod equipment;
 mod equipment_lines;
 mod equipment_progression;
+mod feedback;
 mod flowers;
+mod gift_codes;
+pub mod game_thread;
 mod gathering;
 mod goals;
 mod gold;
 mod guild;
+mod holiday_gifts;
 mod inventory;
 mod item_commands;
 mod item_description_fixes;
 mod item_extensions;
+mod item_ledger;
 mod item_services;
 mod items;
 mod login_catalogue;
+mod login_addresses;
 mod login_guard;
+mod live_file;
 mod loot;
 mod mailbox;
 mod map_transport;
@@ -44,20 +54,22 @@ mod mount_render;
 mod mounts;
 mod movement;
 mod npc_task_marks;
+pub mod old_save;
 mod operations;
 mod party;
 mod passability;
-mod player_targets;
 mod pet_mount;
+mod pet_rules;
 mod pets;
 mod player_log;
+mod player_targets;
 mod potion_scaling;
+mod quest_ring;
 mod ranking;
 mod recovery;
 mod reward_grant;
 mod rewards;
 mod runtime;
-mod script_gate;
 mod session;
 mod shop;
 mod skills;
@@ -71,8 +83,16 @@ mod task_ir;
 mod task_objectives;
 mod task_state;
 mod teleport;
+mod travel_scrolls;
 mod treasure;
+mod trading;
+pub mod v3_config;
+pub mod v3_loot;
+pub mod v3_rules;
+pub mod v3_service;
+pub mod v3_store;
 mod vending;
+mod workers;
 mod world;
 mod world_chat;
 mod ws;
@@ -87,7 +107,20 @@ pub fn backfill_starter_mount(
     data: &std::path::Path,
     dry_run: bool,
 ) -> anyhow::Result<String> {
-    starter_pack::backfill::run(storage_url, data, dry_run).map(|summary| summary.render())
+    use starter_pack::backfill::{run, Gift};
+    run(storage_url, data, Gift::Maxed, dry_run).map(|summary| summary.render())
+}
+
+/// Give every character made before 2026-12-26 the level-50 宝器 mount of
+/// today's starter pack (`--give-starter-mount`): run against a stopped
+/// server's local SQLite storage. `dry_run` writes nothing.
+pub fn give_starter_mount(
+    storage_url: &str,
+    data: &std::path::Path,
+    dry_run: bool,
+) -> anyhow::Result<String> {
+    use starter_pack::backfill::{run, Gift};
+    run(storage_url, data, Gift::Starter, dry_run).map(|summary| summary.render())
 }
 
 /// Batch form of the login skill repairs (`--repair-skills`): run against a
@@ -105,6 +138,23 @@ pub fn repair_skills(
         restore_fight_points,
     };
     starter_pack::repair_skills::run(storage_url, data, options).map(|summary| summary.render())
+}
+
+/// Make the 礼包码 for the players of 2.0 (`--make-old-player-codes`): read
+/// `old_save`, a copy of the 2.0 save, without changing it, and write the
+/// codes to `codes_out`, the list of the website to `claims_out` and the hashes
+/// of the codes to the save of 3.0. `dry_run` writes
+/// nothing. Returns the printed summary, which names nobody.
+pub fn make_old_player_codes(
+    storage_url: &str,
+    data: &std::path::Path,
+    old_save: &std::path::Path,
+    codes_out: &std::path::Path,
+    claims_out: &std::path::Path,
+    dry_run: bool,
+) -> anyhow::Result<String> {
+    let out = gift_codes::issue::Files { codes: codes_out, claims: claims_out };
+    gift_codes::issue::run(storage_url, data, old_save, out, dry_run)
 }
 
 /// Build-time static catalogue assets (`--export-catalogue`): write

@@ -5,10 +5,11 @@
 
 use bevy_egui::egui::{self, Align2};
 use xlqy_core::i18n::Locale;
-use xlqy_core::system_settings::{FrameCap, SettingsSection, SystemSettingsEvent, UiScale, WorldZoom};
+use xlqy_core::system_settings::{ArtSet, FrameCap, SettingsSection, SystemSettingsEvent, UiScale, WorldZoom};
 use xlqy_core::{ScreenMode, SystemView, UiEvent};
 use xlqy_testkit::UiNodeKind;
 
+use crate::runtime_config::art_set;
 use crate::screen_ui::activity_hub::{fx, theme};
 use crate::screen_ui::glass::{self as controls, Capsule, Place, Segment, SourceRect};
 use crate::screen_ui::frame::ScreenFrame;
@@ -16,8 +17,8 @@ use crate::screen_ui::frame::ScreenFrame;
 /// The sheet in the 800x600 source plane, clear of the top bar and bottom HUD
 /// (taller since 界面缩放 added a third card to 画面).
 /// 500 tall (exactly the 600-pixel screen at 120% 界面缩放): the 画面
-/// section holds four control rows (画面缩放, 界面缩放, 显示模式, 帧率上限)
-/// above its twelve checkboxes.
+/// section holds four control rows (画面缩放, 界面缩放, 显示模式, and 帧率上限
+/// beside 界面图片) above its twelve checkboxes.
 pub(crate) const WINDOW: SourceRect = (150.0, 36.0, 500.0, 500.0);
 const PARENT: &str = "window.System";
 const PAD: f32 = 16.0;
@@ -55,6 +56,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &SystemView) {
             subtitle: (xlqy_core::tr!("设置只保存在这台设备上"), theme::LABEL_2),
             close_id: "window.System.close",
             close: UiEvent::CloseWindow(xlqy_core::WindowId::System),
+            guide: None,
         },
     );
     frame.record(
@@ -83,12 +85,20 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &SystemView) {
             y = zoom_row(ui, frame, data.world_zoom, y);
             y = ui_scale_row(ui, frame, data.ui_scale, y);
             y = screen_mode_row(ui, frame, data.screen_mode, y);
-            y = frame_cap_row(ui, frame, data.frame_cap, y);
+            let width = WINDOW.2 - PAD * 2.0;
+            let half = (width - COLUMN_GAP) * 0.5;
+            let offered = art_set::offered();
+            if offered {
+                art_card(ui, frame, data.art, (WINDOW.0 + PAD + half + COLUMN_GAP, y, half));
+            }
+            let cap_width = if offered { half } else { width };
+            y = frame_cap_card(ui, frame, data.frame_cap, (WINDOW.0 + PAD, y, cap_width));
         }
         SettingsSection::Language => {
             language_row(ui, frame, data.locale, y);
         }
-        SettingsSection::Sound | SettingsSection::Game => {}
+        SettingsSection::Game => y = system_box_row(ui, frame, data.system_box_rows, y),
+        SettingsSection::Sound => {}
     }
     option_grid(ui, frame, data, y);
 
@@ -101,7 +111,15 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &SystemView) {
         egui::Stroke::new(1.0, theme::SEPARATOR),
     );
     let hint = xlqy_core::tr!("画面缩放调整游戏世界，界面缩放调整界面大小");
-    controls::label(ui, frame, (wx + PAD, footer_y, 252.0, 26.0), hint, 9.0, theme::LABEL_3);
+    controls::paragraph(ui, frame, (wx + PAD, footer_y, 156.0, 28.0), (hint, 9.0, theme::LABEL_3));
+    controls::capsule_button(
+        ui,
+        frame,
+        Place { parent: PARENT, id: "system.feedback", src: (wx + ww - PAD - 304.0, footer_y, 96.0, 26.0) },
+        (xlqy_core::tr!("问题反馈"), "system.action", Capsule::Primary),
+        true,
+        UiEvent::OpenWindow(xlqy_core::WindowId::Feedback),
+    );
     if super::asset_pack::offered() {
         controls::capsule_button(
             ui,
@@ -126,16 +144,31 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, data: &SystemView) {
 fn control_card(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
-    (id, title, value): (&str, &str, &str),
+    texts: (&str, &str, &str),
     y: f32,
     segments: Vec<Segment<'_>>,
 ) -> f32 {
     let (wx, _, ww, _) = WINDOW;
-    let src = (wx + PAD, y, ww - PAD * 2.0, 40.0);
+    card(ui, frame, texts, (wx + PAD, y, ww - PAD * 2.0), segments)
+}
+
+/// [`control_card`] at a place `(x, y, width)` of its own.
+fn card(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    (id, title, value): (&str, &str, &str),
+    (x, y, card_width): (f32, f32, f32),
+    segments: Vec<Segment<'_>>,
+) -> f32 {
+    let src = (x, y, card_width, 40.0);
+    // Six 画面缩放 / 界面缩放 steps share the room the title and value text leave.
+    let segment_w = if segments.len() > 4 { 48.0 } else { 56.0 };
+    let width = segment_w * segments.len() as f32;
+    let text_width = (card_width - width - 24.0).min(150.0);
     let s = frame.plane.scale;
     fx::paint_ios_card(ui.painter(), frame.rect(src.0, src.1, src.2, src.3), 9.0 * s, false);
-    controls::label(ui, frame, (src.0 + 12.0, y + 6.0, 150.0, 14.0), title, 11.0, theme::LABEL);
-    let value_rect = frame.rect(src.0 + 12.0, y + 21.0, 150.0, 13.0);
+    controls::label(ui, frame, (src.0 + 12.0, y + 6.0, text_width, 14.0), title, 11.0, theme::LABEL);
+    let value_rect = frame.rect(src.0 + 12.0, y + 21.0, text_width, 13.0);
     ui.painter().text(
         value_rect.left_center(),
         Align2::LEFT_CENTER,
@@ -154,9 +187,6 @@ fn control_card(
         ],
         None,
     );
-    // Six 画面缩放 / 界面缩放 steps share the room the title and value text leave.
-    let segment_w = if segments.len() > 4 { 48.0 } else { 56.0 };
-    let width = segment_w * segments.len() as f32;
     let well = (src.0 + src.2 - width - 8.0, y + 7.0, width, 26.0);
     controls::segmented(ui, frame, (PARENT, "system.segment"), well, segments);
     y + 40.0 + CARD_GAP
@@ -196,8 +226,33 @@ fn ui_scale_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, scale: UiScale, 
     control_card(ui, frame, ("system.ui-scale", xlqy_core::tr!("界面缩放"), &value), y, segments)
 }
 
+/// The rows of the 【系】 box; its upper edge can be dragged too, so a number
+/// between the ones offered is possible.
+fn system_box_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, rows: u8, y: f32) -> f32 {
+    const OFFERED: [u8; 7] = [3, 4, 5, 6, 8, 10, 12];
+    let labels = OFFERED.map(|step| step.to_string());
+    let segments = OFFERED
+        .into_iter()
+        .zip(labels.iter())
+        .map(|(step, label)| Segment {
+            id: format!("system.system-box.{step}"),
+            label,
+            selected: step == rows,
+            event: UiEvent::SystemBoxRows(step),
+        })
+        .collect();
+    let value = xlqy_core::tr!("当前 {} 行", rows);
+    control_card(
+        ui,
+        frame,
+        ("system.system-box", xlqy_core::tr!("系统消息行数"), &value),
+        y,
+        segments,
+    )
+}
+
 /// 帧率上限: the most frames a second the game draws.
-fn frame_cap_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, cap: FrameCap, y: f32) -> f32 {
+fn frame_cap_card(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, cap: FrameCap, place: (f32, f32, f32)) -> f32 {
     let segments = FrameCap::ALL
         .into_iter()
         .map(|step| Segment {
@@ -208,7 +263,22 @@ fn frame_cap_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, cap: FrameCap, 
         })
         .collect();
     let value = format!("{} {}", xlqy_core::tr!("当前"), cap.label());
-    control_card(ui, frame, ("system.frame-cap", xlqy_core::tr!("帧率上限"), &value), y, segments)
+    card(ui, frame, ("system.frame-cap", xlqy_core::tr!("帧率上限"), &value), place, segments)
+}
+
+/// 界面图片: the original pictures or their enlarged copies, swapped at once.
+fn art_card(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, art: ArtSet, place: (f32, f32, f32)) {
+    let segments = ArtSet::ALL
+        .into_iter()
+        .map(|set| Segment {
+            id: format!("system.art.{}", set.name()),
+            label: set.label(),
+            selected: set == art,
+            event: UiEvent::SystemSettings(SystemSettingsEvent::SetArt(set)),
+        })
+        .collect();
+    let value = format!("{} {}", xlqy_core::tr!("当前"), art.label());
+    card(ui, frame, ("system.art", xlqy_core::tr!("界面图片"), &value), place, segments);
 }
 
 fn screen_mode_row(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, mode: ScreenMode, y: f32) -> f32 {

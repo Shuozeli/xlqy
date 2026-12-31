@@ -1,4 +1,5 @@
 use super::*;
+use crate::assistant::current_epoch;
 use crate::assistant::{Config, Runtime, StopReason};
 
 fn world() -> World {
@@ -107,7 +108,10 @@ fn stopped_assistant_mirrors_its_stop_reason_and_a_running_one_has_none() {
 
     // Assert
     use xlqy3_shared::models::AssistantRuntimeStopReason as Reason;
-    let stopped = player.inventory.source_receipt_context.assistant_stop_reason;
+    let stopped = player
+        .inventory
+        .source_receipt_context
+        .assistant_stop_reason;
     let running = running_player
         .inventory
         .source_receipt_context

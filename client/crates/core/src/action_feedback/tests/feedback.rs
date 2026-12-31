@@ -21,6 +21,7 @@ fn local_rejection_is_projected_as_chinese_system_log() {
             channel: 6,
             text: "目标无效或距离太远".into(),
             serial: 1,
+            system_kind: crate::SystemLineKind::Refusal,
             ..Default::default()
         }]
     );
@@ -166,6 +167,7 @@ fn source_life_skill_rejections_use_original_system_log_wording() {
                 channel: 6,
                 text: expected.into(),
                 serial: 1,
+                system_kind: crate::SystemLineKind::Refusal,
                 ..Default::default()
             }]
         );

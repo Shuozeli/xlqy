@@ -58,9 +58,9 @@ fn needs(recipe: &CraftRecipeDef) -> Vec<(&str, i64)> {
     needs
 }
 
-/// The server takes no unidentified material, and no 神器 one for gear.
+/// The server takes no 神器 material for gear.
 fn usable(recipe: &CraftRecipeDef, item: &ItemInstance, name: &str) -> bool {
-    item.name == name && !item.unidentified && (recipe.action > 4 || item.item_class <= 3)
+    item.name == name && (recipe.action > 4 || item.item_class <= 3)
 }
 
 /// The moves that fill the box for a recipe, and the box after them.
@@ -121,7 +121,7 @@ pub(super) fn stage(
                 return Err(if owned < each * count {
                     crate::tr!("缺少材料：{}（有 {}，要 {}）", shown, owned, each * count)
                 } else {
-                    crate::tr!("{}的品质不同或还没鉴定，凑不够一叠 {} 个", shown, each)
+                    crate::tr!("{}的品质不同，凑不够一叠 {} 个", shown, each)
                 });
             };
             let item = stacks.remove(pick);

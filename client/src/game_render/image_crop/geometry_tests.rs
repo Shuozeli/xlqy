@@ -62,6 +62,31 @@ fn a_cropped_frame_draws_its_pixels_where_the_full_canvas_did() {
 }
 
 #[test]
+fn an_enlarged_copy_lands_where_the_original_does() {
+    // Arrange: the same frame, and its copy with twice the pixels.
+    let crop = effect_crop();
+    let double = Crop {
+        x: crop.x * 2,
+        y: crop.y * 2,
+        width: crop.width * 2,
+        height: crop.height * 2,
+        full_width: crop.full_width * 2,
+        full_height: crop.full_height * 2,
+    };
+    let authored = Placement {
+        size: Some(Vec2::new(660.0, 480.0) * 1.5),
+        anchor: Vec2::new(0.1, -0.2),
+        rect: None,
+    };
+
+    // Act
+    let (original, enlarged) = (cropped(&crop, &authored), cropped(&double, &authored));
+
+    // Assert
+    assert_eq!(original, enlarged);
+}
+
+#[test]
 fn a_frame_without_custom_size_keeps_its_pixel_size() {
     // Arrange: no custom size, centred anchor.
     let crop = effect_crop();

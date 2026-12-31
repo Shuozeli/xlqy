@@ -10,13 +10,12 @@
 use super::{IrScript, TaskIrCatalogue};
 
 /// Functions that give the actor something; a batchable script calls one.
-const GRANTS: [&str; 12] = [
+const GRANTS: [&str; 11] = [
     "AddExp",
     "AddNumen",
     "AddFame",
     "AddHonor",
     "AddFlagTime",
-    "AddManageTime",
     "AddPetExp",
     "AddRecover",
     "DropItem",
@@ -109,7 +108,6 @@ mod tests {
             "月饼礼盒",
             "冥心丹",
             "补血丹",
-            "托管丹",
             "宠物经验丹",
         ]
         .map(|name| (name, allowed(name)));
@@ -126,6 +124,8 @@ mod tests {
             "召集令",
             "烟花",
             "组队召唤符",
+            // 离线托管 is gone from 3.0: the item is refused and stays.
+            "托管丹",
             "没有这个物品",
         ]
         .map(|name| (name, allowed(name)));

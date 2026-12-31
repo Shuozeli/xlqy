@@ -19,6 +19,7 @@ import time
 import uuid
 from pathlib import Path
 
+import assistant_motion_tools as MOTION
 from gameplay_browser import GameBrowser
 from gameplay_browser.driver import E2E_CHROME  # noqa: E402
 
@@ -45,7 +46,6 @@ def sidecar(filename: str):
 
 
 CITY = sidecar("assistant-roaming-city-pwright.py")
-LIVE = sidecar("assistant-live-occupancy-pwright.py")
 RESOURCES = sidecar("assistant-resources-pwright.py")
 
 
@@ -76,7 +76,7 @@ def source_gate() -> dict:
 
 
 def checked_server(args) -> dict:
-    identity = LIVE.validate_isolated_backend(
+    identity = MOTION.validate_isolated_backend(
         args.url, args.backend_url, args.expected_route, args.server_pid,
         args.server_binary, args.expected_server_sha256, args.storage_namespace,
     )
@@ -248,7 +248,7 @@ def run(browser: GameBrowser, args, report: dict) -> None:
     assert len(origin) == 2 and all(type(value) is int for value in origin)
     assert report["initial"]["map_name"] == CITY.MAP_NAME
     report["config"] = configure_roam_only(browser)
-    report["source_path"] = LIVE.path_request(
+    report["source_path"] = MOTION.path_request(
         args.backend_url, origin, list(CITY.NON_CITY_SAMPLE)
     )
     cursor = browser.ev("JSON.parse(window.xlqy_transport_history(0)).latest")

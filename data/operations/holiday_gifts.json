@@ -1,0 +1,27 @@
+{
+  "format": "xlqy-holiday-gifts",
+  "version": 1,
+  "provenance": "Gifts by mail for whoever is in the game on certain days, once per account (server/crates/server/src/holiday_gifts.rs). from and to are days of the server's calendar, both included. The items can be used until the end of the day that is usable_days after the day the mail came. id is kept in the save: never use one twice, and never change it while the gift runs. A computer shows seven rows of 26 characters of a mail, so the letter is short; the game adds the last day and the maps without 免死丹. Read at start; never served.",
+  "gifts": [
+    {
+      "id": "new_year_2027",
+      "title": "元旦礼物",
+      "letter": [
+        "新年好！每个账号一份，丹药都是绑定的。",
+        "骑乘时不能吃丹药。免死丹下线了也在计时。",
+        "另外四种每颗管1小时，只算在线时间。"
+      ],
+      "from": "2027-01-01",
+      "to": "2027-01-03",
+      "usable_days": 7,
+      "bound": true,
+      "items": [
+        { "name": "嗜血丹", "count": 10 },
+        { "name": "聚力丹", "count": 10 },
+        { "name": "强命丹", "count": 10 },
+        { "name": "钢体丹", "count": 10 },
+        { "name": "免死丹", "count": 3 }
+      ]
+    }
+  ]
+}

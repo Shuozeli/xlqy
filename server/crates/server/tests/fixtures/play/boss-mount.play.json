@@ -1,0 +1,61 @@
+{
+  "question": "坐骑首领：一个人打",
+  "new": [
+    "道家",
+    "儒家",
+    "释家"
+  ],
+  "trained": [
+    {
+      "profession": "道家",
+      "stage": 3,
+      "gear": "geared-taoist",
+      "enchant": 8
+    },
+    {
+      "profession": "儒家",
+      "stage": 3,
+      "gear": "geared-scholar",
+      "enchant": 8
+    },
+    {
+      "profession": "释家",
+      "stage": 3,
+      "gear": "geared-buddhist",
+      "enchant": 8
+    },
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 8
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 8
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 8
+    }
+  ],
+  "maps": [
+    "天台山",
+    "五行山东",
+    "泰山"
+  ],
+  "minutes": 20,
+  "by_hand": true,
+  "boss": true,
+  "runs": 2,
+  "bag": [
+    {
+      "item": "九转金丹",
+      "quantity": 2000
+    }
+  ]
+}

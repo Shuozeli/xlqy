@@ -1,5 +1,8 @@
 use super::fixture::Fixture;
-use xlqy3_shared::{assistant_chat::Config, models::S2cMsg};
+use xlqy3_shared::{
+    assistant_chat::Config,
+    models::{S2cMsg, SystemLineKind},
+};
 
 async fn ready(dead: bool, channel: u8) -> Fixture {
     let mut f = Fixture::new().await;
@@ -76,9 +79,9 @@ async fn missing_party_or_guild_returns_normal_feedback_not_public_broadcast() {
         // Act
         let messages = f.step(1_000).await;
         // Assert
-        assert!(messages
-            .iter()
-            .any(|m| matches!(m,S2cMsg::Chat {channel:6,text,..} if text==expected)));
+        assert!(messages.iter().any(
+            |m| matches!(m,S2cMsg::SystemLine {kind:SystemLineKind::Refusal,text} if text==expected)
+        ));
         assert!(receiver.try_recv().is_err());
     }
 }

@@ -26,6 +26,7 @@ const SUITE_09_WORLD = {
             { slot: 'weapon', item: '金鳞刀' },
             { slot: 'body', item: '古铜甲' },
           ],
+          bag: [{ slot: 0, item: '益元丹', quantity: 5 }],
         },
       ],
     },
@@ -246,8 +247,11 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       '组队', '交易', '好友', '私聊', '属性', '装备', '帮派', '资料', '申请',
     ]);
     await harness.tapHud('player_menu.equipment');
-    await harness.waitForHud('social.userdata_close', 8_000);
-    expect((await harness.snap()).social.userData.name).toBe('结义同伴乙');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.social?.userData?.name === '结义同伴乙' ? true : null),
+      8_000,
+      'the card of the player who was tapped',
+    );
     await harness.tapHud('social.userdata_close');
     await harness.tapHud('sheet.social.close');
     await sleep(200);
@@ -279,6 +283,8 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     await harness.tapHud('hud.chat_pill');
     await harness.waitForHud('sheet.chat', 5_000);
 
+    // The page still shows the talk with 结义同伴乙; the overview shows all.
+    await harness.tapHud('chat.tab.-1');
     let firstChat = true;
     for (const [chId, msgText] of [
       [0, '世界频道问好E2E'],
@@ -406,11 +412,104 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     await harness.waitForHud('chat.menu', 4_000);
     expect((await harness.snap()).chat.controls.menu).toEqual({
       name: '结义同伴乙',
-      actions: ['私聊', '好友', '屏蔽', '组队', '申请'],
+      actions: ['私聊', '好友', '屏蔽', '组队', '申请', '入帮', '@TA'],
     });
     await harness.tapHud('chat.menu.0');
     await harness.waitForHud('chat.target', 4_000);
     expect((await harness.hudTexts())['chat.target']).toBe('结义同伴乙');
+
+    // TC-09.16: 私聊 shows the lines with one person; an unread one is counted
+    // on the tab until the player looks.
+    const chat = async () => (await harness.snap()).chat;
+    // A row without a text is the date in front of a day.
+    const said = async () => ((await chat()).lines as any[]).filter((line) => line.text !== undefined);
+    const texts = async () => (await said()).map((line) => line.text);
+    expect((await chat()).partner).toBe('结义同伴乙');
+    expect((await texts()).some((text) => text.includes('千里传音密语E2E'))).toBe(true);
+    expect((await texts()).some((text) => text.includes('谁来组队'))).toBe(false);
+    await harness.tapHud('chat.tab.-1');
+
+    // TC-09.20: "@" offers who spoke last; a tap finishes the name, and what
+    // is written next stands behind it.
+    await harness.fillInput('chat.input', '早 @');
+    await harness.waitForHud('chat.mention.0', 4_000);
+    expect((await chat()).mentions[0]).toBe('结义同伴乙');
+    await harness.tapHud('chat.mention.0');
+    await harness.waitUntil(
+      async () => ((await harness.hudTexts())['chat.input'] === '早 @结义同伴乙 ' ? true : null),
+      4_000,
+      'the name is in the line',
+    );
+    expect((await harness.hudMap())['chat.mention.0']).toBeUndefined();
+    await harness.fillInput('chat.input', '');
+    await sleep(2_150);
+    await peer.act('chat_send', '@结义队长甲 在吗', 2);
+    await harness.waitUntil(
+      async () => ((await said()).some((line) => line.mention && line.text.includes('在吗')) ? true : null),
+      8_000,
+      'a line that names me stands out',
+    );
+
+    // TC-09.17: a place in a line walks there, and the page makes room.
+    const start = (await harness.snap()).hero;
+    const goal = { x: Math.round(start.x) + 128, y: Math.round(start.y) };
+    await sleep(2_150);
+    await peer.act('chat_send', `来这里[${start.map ?? '杭州城'} (${goal.x}, ${goal.y})]`, 2);
+    // An older line has such a key too, and looking for the key scrolls there:
+    // the new line has to be on the page first.
+    await harness.waitUntil(
+      async () => ((await said()).some((line) => line.text.includes('来这里')) ? true : null),
+      8_000,
+      'the line with a place',
+    );
+    await sleep(300);
+    await harness.waitForHud('chat.link.place', 8_000);
+    await harness.tapHud('chat.link.place');
+    await harness.waitUntil(
+      async () => (Math.abs((await harness.snap()).hero.x - goal.x) < 64 ? true : null),
+      15_000,
+      'the hero walks to the place in the line',
+    );
+    expect((await harness.hudMap())['sheet.chat']).toBeUndefined();
+
+    // TC-09.18: 我的坐标 goes behind what is already written.
+    await harness.tapHud('hud.chat_pill');
+    await harness.tapHud('chat.tab.-1');
+    await harness.fillInput('chat.input', '我在');
+    await sleep(300);
+    await harness.tapHud('chat.my_place');
+    await harness.waitUntil(
+      async () => (/^我在\[.+ \(\d+, \d+\)\]$/.test((await harness.hudTexts())['chat.input'] ?? '') ? true : null),
+      4_000,
+      'the own place stands behind the text',
+    );
+    await harness.fillInput('chat.input', '');
+
+    // TC-09.19: 展示 in the bag puts the name into the line; the other player
+    // reads what the thing is.
+    await harness.tapHud('chat.close');
+    await harness.act('chat_show', `bag:${(await harness.snap()).bag.items[0].slot}`);
+    await harness.tapHud('hud.chat_pill');
+    await harness.waitUntil(
+      async () => (/^\[.+\]$/.test((await harness.hudTexts())['chat.input'] ?? '') ? true : null),
+      4_000,
+      'the name of the thing is in the box',
+    );
+    await sleep(2_150);
+    await harness.tapHud('chat.send');
+    await peer.waitUntil(
+      async () => {
+        const links = ((await peer.snap()).chat.lines as any[]).flatMap((line) => line.links ?? []);
+        return links.some((link) => (link.hint ?? []).length > 0) ? true : null;
+      },
+      8_000,
+      'the other player can look at the thing',
+    );
+    await harness.waitForHud('chat.link.item', 4_000);
+    await harness.eval(`(() => {
+      const sel = document.querySelector('[data-hud-id="chat.send_ch"]');
+      if (sel) { sel.value = '2'; sel.dispatchEvent(new Event('change', { bubbles: true })); }
+    })()`);
 
     // TC-09.11: more lines than one page. The newest line stays on screen,
     // unless the player has scrolled up to read; opening the window again
@@ -470,10 +569,64 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     );
     await sleep(500);
     expect((await harness.hudMap())['chat.newest']).toBeUndefined();
+    // TC-09.21: the key over the list says so and goes there.
+    expect((await harness.hudTexts())['chat.to_newest']).toBe('有新消息');
+    await harness.tapHud('chat.to_newest');
+    await newestShows('夜来风雨声', 'newest line after the key');
+    expect((await harness.hudMap())['chat.to_newest']).toBeUndefined();
     await harness.tapHud('chat.close');
     await sleep(200);
     await harness.tapHud('hud.chat_pill');
     await newestShows('夜来风雨声', 'newest line after opening the window again');
+
+    // TC-09.22: the search leaves the lines with the words and their date.
+    await harness.fillInput('chat.search', '江陵');
+    await harness.waitUntil(
+      async () => ((await said()).length === 1 ? true : null),
+      4_000,
+      'one line has the words',
+    );
+    expect(await texts()).toEqual([expect.stringContaining('千里江陵还')]);
+    expect((await harness.hudTexts())['chat.day']).toBe('今天');
+    await harness.fillInput('chat.search', '');
+    await harness.waitUntil(
+      async () => ((await said()).length > 1 ? true : null),
+      4_000,
+      'all lines are back',
+    );
+
+    // TC-09.23: the people around, and a talk with one of them.
+    await harness.tapHud('chat.people');
+    await harness.waitForHud('chat.person.0.talk', 4_000);
+    expect((await harness.hudTexts())['chat.person.0']).toContain('结义同伴乙');
+    await harness.tapHud('chat.person.0.talk');
+    await harness.waitUntil(
+      async () => ((await chat()).partner === '结义同伴乙' && (await chat()).people == null ? true : null),
+      4_000,
+      'the talk with him is open',
+    );
+
+    // TC-09.24: one kind of system line on the 系统 tab, and 精简 for the
+    // lines on the screen.
+    await harness.tapHud('chat.tab.6');
+    await harness.tapHud('chat.kind.1');
+    await harness.waitUntil(
+      async () => ((await chat()).kinds.only === 1 ? true : null),
+      4_000,
+      'only one kind is listed',
+    );
+    await harness.tapHud('chat.kind.-1');
+    await harness.tapHud('chat.channels_btn');
+    await harness.tapHud('chat.box.short');
+    await harness.waitUntil(
+      async () => ((await chat()).kinds.short === true ? true : null),
+      4_000,
+      '精简 is on',
+    );
+    await harness.tapHud('chat.box.short');
+    await harness.tapHud('chat.box.clear');
+    await harness.tapHud('chat.channels_btn');
+    await harness.tapHud('chat.tab.-1');
     await harness.tapHud('chat.clear');
     await harness.tapHud('chat.clear_no');
     await sleep(300);

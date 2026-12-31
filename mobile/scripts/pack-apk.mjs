@@ -251,8 +251,10 @@ function arg(name, fallback) {
 }
 
 /** APK shell build: Boot.gd, the Godot engine and the assets. A logic bundle
- * names the oldest shell it runs on (docs/mobile-redesign.md §13). */
-export const ANDROID_SHELL = 1;
+ * names the oldest shell it runs on (docs/mobile-redesign.md §13).
+ * 2 = game 3.0: its logic needs the 3.0 assets, so the 2.0 apps (shell 1)
+ * must never take it. */
+export const ANDROID_SHELL = 2;
 
 export function packNativeAssets({
   assetsRoot,

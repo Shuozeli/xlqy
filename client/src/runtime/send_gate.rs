@@ -19,6 +19,10 @@ pub(crate) fn set_in_world(in_world: bool) {
     IN_WORLD.store(in_world, Ordering::Relaxed);
 }
 
+pub(crate) fn in_world() -> bool {
+    IN_WORLD.load(Ordering::Relaxed)
+}
+
 /// Follow the session every frame: this connection is in the world while the
 /// game is on screen and no reconnect is under way.
 pub(crate) fn follow(session: &xlqy_app::SessionState) {
@@ -34,7 +38,7 @@ pub(crate) fn close() {
 /// Whether `frame` may go out now.
 pub(crate) fn admits(frame: &[u8]) -> bool {
     match command_phase(frame) {
-        Some(CommandPhase::InWorld) => IN_WORLD.load(Ordering::Relaxed),
+        Some(CommandPhase::InWorld) => in_world(),
         _ => true,
     }
 }

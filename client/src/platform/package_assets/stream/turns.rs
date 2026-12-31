@@ -18,6 +18,9 @@
 //! most [`PACED_BYTES`] of pixels per rendered frame, and they wait while an
 //! on-screen actor has nothing to draw ([`HELD_FRAMES`] at most).
 //!
+//! All classes together finish at most [`FRAME_BYTES`] per rendered frame: until
+//! its upload a frame is in memory several times, and that memory never shrinks.
+//!
 //! A class that waited [`STARVED_FRAMES`] rendered frames without one unit
 //! goes first once, so everybody is served in the end.
 //!
@@ -82,6 +85,10 @@ pub const STARVED_FRAMES: u32 = 12;
 /// made a dozen 50-100 ms frames in a row right after entering a map.
 pub const PACED_BYTES: usize = 6 * 1024 * 1024;
 
+/// Picture bytes finished per rendered frame, of whatever class. The enlarged
+/// pictures of a city are some 350 MB: a quarter of a second at 60 frames.
+pub const FRAME_BYTES: usize = 24 * 1024 * 1024;
+
 /// Rendered frames in a row that wanted [`Want::Now`] frames hold the paced
 /// classes back. After that (a frame that never loads) they go on.
 pub const HELD_FRAMES: u32 = 30;
@@ -139,6 +146,8 @@ pub struct Turns {
     hungry: [u32; CLASSES],
     /// Pixel bytes the paced classes finished in this rendered frame.
     paced_bytes: usize,
+    /// Bytes all classes finished in this rendered frame.
+    finished_bytes: usize,
     /// Rendered frames in a row with a `Want::Now` URL.
     held: u32,
     next_ticket: Ticket,
@@ -264,6 +273,9 @@ impl Turns {
             Room::NowOnly => return waits(Class::Now).then_some(Class::Now),
             Room::None => return None,
         }
+        if self.finished_bytes >= FRAME_BYTES {
+            return None;
+        }
         let starved = Class::ALL
             .into_iter()
             .rev()
@@ -308,9 +320,11 @@ impl Turns {
         self.wanted.values().any(|want| *want == Want::Now)
     }
 
-    /// The load of `url` finished `bytes` of pixels, uploaded next frame.
-    pub fn finished(&mut self, url: &str, bytes: usize) {
-        if Class::BACK.contains(&self.class_of(false, Some(url))) {
+    /// The load of `url` (`None`: an image) finished `bytes` of pixels,
+    /// uploaded next frame.
+    pub fn finished(&mut self, url: Option<&str>, bytes: usize) {
+        self.finished_bytes += bytes;
+        if Class::BACK.contains(&self.class_of(url.is_none(), url)) {
             self.paced_bytes += bytes;
         }
     }
@@ -318,6 +332,7 @@ impl Turns {
     /// A rendered frame starts.
     pub fn begin_frame(&mut self) {
         self.paced_bytes = 0;
+        self.finished_bytes = 0;
         self.deadline.begin_frame(self.waiting.map(|units| units > 0));
         self.held = if self.wants_now() { self.held.saturating_add(1) } else { 0 };
         let waits = |class: Class| self.waiting[class as usize] > 0;

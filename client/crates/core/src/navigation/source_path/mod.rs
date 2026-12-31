@@ -9,9 +9,7 @@ mod finder;
 mod grid;
 
 pub use finder::{find_source_path, SourcePath};
-pub use grid::{
-    ObstacleClass, ObstacleGridError, SourceObstacleGrid, SourceOccupancy, CELL_HEIGHT, CELL_WIDTH,
-};
+pub use grid::{ObstacleClass, ObstacleGridError, SourceObstacleGrid, CELL_HEIGHT, CELL_WIDTH};
 
 use crate::{MapCoord, PathResponse};
 
@@ -30,11 +28,10 @@ pub fn local_path_response(
     start: (u16, u16),
     end: (u16, u16),
     mounted: bool,
-    occupancy: &SourceOccupancy,
 ) -> PathResponse {
     let request_end = coord(end);
     match (start != end)
-        .then(|| find_source_path(grid, start, end, mounted, occupancy))
+        .then(|| find_source_path(grid, start, end, mounted))
         .flatten()
     {
         Some(path) => PathResponse {

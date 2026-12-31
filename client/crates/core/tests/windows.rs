@@ -108,3 +108,25 @@ fn opening_a_window_replaces_only_windows_at_the_same_source_origin() {
         xlqy_core::WindowId::Task.replacement_origin()
     );
 }
+
+/// Which of 角色 and 技能 are open after one click on their common button.
+fn after_common_button(open: &[xlqy_core::WindowId]) -> (bool, bool) {
+    let mut model = xlqy_core::UiModel::default();
+    for window in open {
+        xlqy_core::reduce(&mut model, xlqy_core::UiEvent::ToggleWindow(*window));
+    }
+    xlqy_core::reduce(&mut model, xlqy_core::UiEvent::ToggleCharacterAndSkill);
+    (model.is_open(Character), model.is_open(Skill))
+}
+
+#[test]
+fn one_button_opens_character_and_skill_and_closes_them_together() {
+    // Arrange
+    let before: [&[xlqy_core::WindowId]; 4] = [&[], &[Character], &[Skill], &[Character, Skill]];
+
+    // Act
+    let after = before.map(after_common_button);
+
+    // Assert
+    assert_eq!(after, [(true, true), (true, true), (true, true), (false, false)]);
+}

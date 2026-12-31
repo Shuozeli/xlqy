@@ -16617,6 +16617,15 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
+  },
+  {
+   "key": "兑换礼包码",
+   "source": "兑换礼包码",
+   "source_sha256": "edc2c5f083a68880738a86c61febdd5e87e8356c935c3e7c95a394c134d5b1d6",
+   "target": "Redeem Gift Code",
+   "status": "locked",
+   "checks": [],
+   "note": "礼包码 for the players of 2.0 (2026-12-23)"
   }
  ]
 }

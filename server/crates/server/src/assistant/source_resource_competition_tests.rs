@@ -1187,7 +1187,7 @@ fn world_observation_projects_the_source_player_object_relationship() {
     };
 
     // Act
-    let observed = observe_world(&player, &world);
+    let observed = observe_world(&player, &world, None);
 
     // Assert
     assert_eq!(observed.targets.len(), 1);

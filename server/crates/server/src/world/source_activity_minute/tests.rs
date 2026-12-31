@@ -54,7 +54,7 @@ fn count(world: &World, map: &str, name: &str) -> usize {
 fn chat(events: &mut tokio::sync::broadcast::Receiver<S2cMsg>) -> Vec<String> {
     let mut messages = Vec::new();
     while let Ok(event) = events.try_recv() {
-        if let S2cMsg::Chat { text, .. } = event {
+        if let S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. } = event {
             messages.push(text);
         }
     }
@@ -191,7 +191,7 @@ fn qixingdong_inclusive_pre_start_boundary_only_announces() {
 }
 
 #[test]
-fn nine_nether_lord_solo_kill_in_window_grants_one_bound_artifact_fragment() {
+fn nine_nether_lord_solo_kill_in_window_grants_one_bound_enhance_gem() {
     // Arrange
     let mut world = activity_world();
     world.run_source_qixingdong_minute(time(20, 1));
@@ -201,13 +201,13 @@ fn nine_nether_lord_solo_kill_in_window_grants_one_bound_artifact_fragment() {
         kill_solo_with_outcome(&mut world, QI_XING_MAP, "九幽魔君", time(20, 30));
 
     // Assert
-    assert_eq!(bag_count(&killer, "神器碎片"), 1);
+    assert_eq!(bag_count(&killer, "强化宝石"), 1);
     assert!(killer
         .inventory
         .bag
         .iter()
         .flatten()
-        .any(|slot| slot.name == "神器碎片" && slot.bound));
+        .any(|slot| slot.name == "强化宝石" && slot.bound));
     assert_eq!(granted_exp(&outcome), 100_000);
 }
 
@@ -221,7 +221,7 @@ fn nine_nether_lord_kill_outside_the_activity_hours_grants_nothing() {
     let killer = kill_solo(&mut world, QI_XING_MAP, "九幽魔君", time(15, 0));
 
     // Assert
-    assert_eq!(bag_count(&killer, "神器碎片"), 0);
+    assert_eq!(bag_count(&killer, "强化宝石"), 0);
 }
 
 #[test]
@@ -359,23 +359,17 @@ fn hua_yu_noon_close_frees_the_floor_while_generals_remain() {
 }
 
 #[test]
-fn hua_yu_artifact_bosses_grant_their_source_fragments_to_a_solo_killer() {
+fn hua_yu_bosses_grant_an_enhance_gem_for_each_removed_fragment() {
     // Arrange
     let mut world = activity_world();
     world.run_source_hua_yu_evening_minute(time(20, 1));
-    let cases = [
-        ("幽冥鬼王", "神器碎片"),
-        ("冥界夜叉", "神器碎片"),
-        ("异域修罗", "70级神器碎片"),
-        ("赤角仙", "70级仙器碎片"),
-    ];
 
-    for (boss, fragment) in cases {
+    for boss in ["幽冥鬼王", "冥界夜叉", "异域修罗", "赤角仙"] {
         // Act
         let killer = kill_solo(&mut world, HUA_YU_MAP, boss, time(20, 40));
 
         // Assert
-        assert_eq!(bag_count(&killer, fragment), 1, "{boss}");
+        assert_eq!(bag_count(&killer, "强化宝石"), 1, "{boss}");
         assert_eq!(bag_count(&killer, "补天神石"), 1, "{boss}");
     }
 }

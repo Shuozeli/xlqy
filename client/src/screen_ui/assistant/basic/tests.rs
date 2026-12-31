@@ -92,7 +92,6 @@ fn source_basic_checkboxes_publish_their_current_state() {
         "assistant.auto-team.master",
         "assistant.auto-open-package.master",
         "assistant.auto-repair.master",
-        "assistant.auto-identify.master",
     ] {
         assert!(
             matches!(traced_text(&trace, id), Some("开" | "关")),
@@ -228,11 +227,6 @@ fn source_maintenance_checkboxes_keep_geometry_and_emit_typed_edits() {
             "assistant.auto-repair.master",
             (3_200, 10_400, 8_100, 1_700),
             xlqy_core::assistant::basic::Edit::AutoRepair(true),
-        ),
-        (
-            "assistant.auto-identify.master",
-            (12_000, 10_400, 7_300, 1_700),
-            xlqy_core::assistant::basic::Edit::AutoIdentify(true),
         ),
     ] {
         let point = center(&trace, id);
@@ -618,7 +612,7 @@ fn source_exchange_buttons_emit_start_and_stop_commands() {
 }
 
 #[test]
-fn auto_capture_checkbox_sits_right_of_life_display_and_emits_a_typed_edit() {
+fn auto_capture_checkbox_sits_right_of_auto_repair_and_emits_a_typed_edit() {
     // Arrange
     let context = egui::Context::default();
     render(&context, false, vec![], true);
@@ -650,7 +644,7 @@ fn auto_capture_checkbox_sits_right_of_life_display_and_emits_a_typed_edit() {
         );
     }
 
-    // Assert: the free GroupBox1 cell (288, 96) -> page (296, 104).
+    // Assert: the GroupBox1 cell that 自动鉴定 had, page (120, 104).
     let rect = trace
         .nodes
         .iter()
@@ -659,7 +653,7 @@ fn auto_capture_checkbox_sits_right_of_life_display_and_emits_a_typed_edit() {
         .unwrap();
     assert_eq!(
         (rect.x, rect.y, rect.width, rect.height),
-        (29_600, 10_400, 7_300, 1_700)
+        (12_000, 10_400, 7_300, 1_700)
     );
     assert!(matches!(
         emitted.as_slice(),

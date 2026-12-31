@@ -87,7 +87,17 @@ fn empty_configuration_does_not_bypass_stale_revision_protection() {
     }, &mut profile, &mut runtime, &mut next_run, 100).unwrap();
     // Assert
     assert_eq!(profile, before);
-    assert!(matches!(replies.as_slice(), [S2cMsg::AssistantControlResult {
-        kind: AssistantControlResultKind::StaleRevision, ..
-    }]));
+    assert!(matches!(
+        replies.as_slice(),
+        [
+            S2cMsg::AssistantControlResult {
+                kind: AssistantControlResultKind::StaleRevision,
+                ..
+            },
+            S2cMsg::AssistantSnapshot {
+                config_revision: 4,
+                ..
+            },
+        ]
+    ));
 }

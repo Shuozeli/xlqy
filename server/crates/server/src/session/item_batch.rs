@@ -13,11 +13,10 @@
 use super::*;
 use xlqy3_shared::models::{Inventory, ItemSlot};
 
-/// The most uses one command runs; a longer stack takes another command.
-pub(crate) const MAX_USES: u16 = 999;
-
-/// Uses per world job; about 10 ms, so the world keeps its own pace.
-const USES_PER_STEP: u16 = 20;
+/// The most uses one command runs; a longer stack takes another command. The
+/// game serves nobody else meanwhile: one use costs about 0.13 ms with 100
+/// characters online, most of it the list of them that every script gets.
+pub(crate) const MAX_USES: u16 = 200;
 
 /// Source item kinds 食物 and 宠物食物.
 const FOOD_KINDS: [u8; 2] = [11, 12];
@@ -34,27 +33,19 @@ struct Staged {
     database: Vec<crate::task_ir::TaskDatabaseAction>,
 }
 
-/// One 批量使用 command. The session runs [`Self::step_in`] as separate world
-/// jobs of [`USES_PER_STEP`] uses, so a long batch never holds the world, then
-/// [`Self::finish_in`] once. All of it stays inside the command's transaction.
+/// One 批量使用 command: [`Self::run_in`], then [`Self::finish_in`]. Both run in
+/// the command's own turn and transaction.
 pub(super) struct ItemBatch {
     container: ItemContainer,
     slot: u8,
     quantity: u16,
-    /// The stack as the first step found it, and how many uses to run.
-    started: Option<(ItemSlot, u16)>,
+    /// The stack before the first use.
+    started: Option<ItemSlot>,
     used: u16,
     sent: Out,
     staged: Staged,
     last_receipt_before: u64,
     bag_full: bool,
-}
-
-/// What a step found.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Step {
-    More,
-    Done,
 }
 
 impl ItemBatch {
@@ -76,50 +67,48 @@ impl ItemBatch {
         stack(player, self.container, self.slot)
     }
 
-    fn refuse(&mut self, player: &PlayerState, item_name: &str, reason: &str) -> Step {
+    fn refuse(&mut self, player: &PlayerState, item_name: &str, reason: &str) {
         self.sent
             .push(Outgoing::Message(refused(player, item_name, reason)));
-        Step::Done
     }
 
-    /// Check the command, then run up to [`USES_PER_STEP`] uses.
-    pub(super) fn step_in(
+    /// Check the command, then run its uses.
+    pub(super) fn run_in(
         &mut self,
         player: &mut PlayerState,
         world: &mut crate::world::World,
         visibility: &SessionVisibility,
         deleted_character_counts: &HashMap<String, u32>,
         active_character_names: &HashSet<String>,
-    ) -> Result<Step> {
-        if self.started.is_none() {
-            let Some(selected) = self.stack(player).cloned() else {
-                return Ok(self.refuse(player, "", "empty-source-slot"));
-            };
-            if world.task_dialogues.contains_key(&player.name) {
-                return Ok(self.refuse(player, &selected.name, "script-running"));
-            }
-            if !allows_batch(world, &selected) {
-                return Ok(self.refuse(player, &selected.name, "item-not-batchable"));
-            }
-            self.last_receipt_before = player
-                .inventory
-                .source_item_receipts
-                .iter()
-                .map(|receipt| receipt.id)
-                .max()
-                .unwrap_or(0);
-            let wanted = self.quantity.min(selected.quantity).min(MAX_USES);
-            self.started = Some((selected, wanted));
+    ) -> Result<()> {
+        let Some(selected) = self.stack(player).cloned() else {
+            self.refuse(player, "", "empty-source-slot");
+            return Ok(());
+        };
+        if world.task_dialogues.contains_key(&player.name) {
+            self.refuse(player, &selected.name, "script-running");
+            return Ok(());
         }
-        let (selected, wanted) = self.started.clone().expect("set above");
-        let step_end = wanted.min(self.used + USES_PER_STEP);
-        while self.used < step_end {
+        if !allows_batch(world, &selected) {
+            self.refuse(player, &selected.name, "item-not-batchable");
+            return Ok(());
+        }
+        self.last_receipt_before = player
+            .inventory
+            .source_item_receipts
+            .iter()
+            .map(|receipt| receipt.id)
+            .max()
+            .unwrap_or(0);
+        let wanted = self.quantity.min(selected.quantity).min(MAX_USES);
+        self.started = Some(selected.clone());
+        while self.used < wanted {
             let Some(left_before) = self
                 .stack(player)
                 .filter(|item| item.name == selected.name)
                 .map(|item| item.quantity)
             else {
-                return Ok(Step::Done);
+                return Ok(());
             };
             if self.used > 0 {
                 // One command, one shared 一秒 timer: it restarts with the last use.
@@ -140,9 +129,10 @@ impl ItemBatch {
             let intent = match outcome {
                 Ok(outcome) => outcome.script,
                 Err(error) if self.used == 0 => {
-                    return Ok(self.refuse(player, &selected.name, error.0));
+                    self.refuse(player, &selected.name, error.0);
+                    return Ok(());
                 }
-                Err(_) => return Ok(Step::Done),
+                Err(_) => return Ok(()),
             };
             let Some(intent) = intent else {
                 self.used += 1;
@@ -170,23 +160,19 @@ impl ItemBatch {
                 .map_or(0, |item| item.quantity);
             if left >= left_before {
                 // Refused or kept (level cap, 物品栏空间不足): its line says why.
-                return Ok(Step::Done);
+                return Ok(());
             }
             self.used += 1;
             if self.staged.needs_the_player_now() {
-                return Ok(Step::Done);
+                return Ok(());
             }
             let held = &player.inventory;
             if held.cursor.is_some() || !held.pending_pick_items.is_empty() {
                 self.bag_full = self.used < wanted;
-                return Ok(Step::Done);
+                return Ok(());
             }
         }
-        Ok(if self.used < wanted {
-            Step::More
-        } else {
-            Step::Done
-        })
+        Ok(())
     }
 
     /// Answer the client once for the whole batch and hand over what the uses
@@ -204,7 +190,7 @@ impl ItemBatch {
         task_database_actions: &mut Vec<crate::task_ir::TaskDatabaseAction>,
     ) {
         match &self.started {
-            Some((selected, _)) if self.used > 0 => {
+            Some(selected) if self.used > 0 => {
                 merge_receipts(&mut player.inventory, self.last_receipt_before);
                 writer.push(Outgoing::Message(player_action_result(
                     player,
@@ -219,17 +205,15 @@ impl ItemBatch {
                     &player.map,
                     "",
                 )));
-                writer.push(Outgoing::Message(system_line(xlqy3_shared::tr!(
-                    "批量使用了{}个{}",
-                    self.used,
-                    selected.name
-                ))));
+                writer.push(Outgoing::Message(xlqy3_shared::chat_channel::gain(
+                    xlqy3_shared::tr!("批量使用了{}个{}", self.used, selected.name),
+                )));
                 for outgoing in last_of_each(self.sent.take()) {
                     writer.push(outgoing);
                 }
                 if self.bag_full {
-                    writer.push(Outgoing::Message(system_line(
-                        xlqy3_shared::tr!("背包已满，批量使用已停止").into(),
+                    writer.push(Outgoing::Message(xlqy3_shared::chat_channel::refusal(
+                        xlqy3_shared::tr!("背包已满，批量使用已停止"),
                     )));
                 }
                 writer.push(Outgoing::Message(inventory_update(player)));
@@ -263,6 +247,9 @@ fn stack(player: &PlayerState, container: ItemContainer, slot: u8) -> Option<&It
 }
 
 fn allows_batch(world: &crate::world::World, item: &ItemSlot) -> bool {
+    if crate::v3_rules::has_its_own_use_rule(&item.name) {
+        return false;
+    }
     if FOOD_KINDS.contains(&item.kind) {
         return true;
     }
@@ -297,15 +284,6 @@ fn refused(player: &PlayerState, item_name: &str, reason: &str) -> S2cMsg {
     )
 }
 
-fn system_line(text: String) -> S2cMsg {
-    S2cMsg::Chat {
-        channel: xlqy3_shared::chat_channel::SYSTEM,
-        from: String::new(),
-        to: String::new(),
-        text,
-    }
-}
-
 /// Item receipts become one line per item name instead of one per use.
 fn merge_receipts(inventory: &mut Inventory, last_before: u64) {
     let mut merged: Vec<xlqy3_shared::models::SourceItemReceipt> = Vec::new();
@@ -335,8 +313,14 @@ fn last_of_each(messages: Vec<Outgoing>) -> Vec<Outgoing> {
             Outgoing::Message(S2cMsg::Chat { channel, text, .. }) => {
                 lines.insert((*channel, text.clone()))
             }
+            Outgoing::Message(S2cMsg::SystemLine { text, .. }) => {
+                lines.insert((xlqy3_shared::chat_channel::SYSTEM, text.clone()))
+            }
             Outgoing::Message(message) => kinds.insert(std::mem::discriminant(message)),
-            Outgoing::Encoded(_) | Outgoing::Batch(_) => true,
+            Outgoing::Encoded(_)
+            | Outgoing::Batch(_)
+            | Outgoing::MapEvent(_)
+            | Outgoing::V3State(_) => true,
         };
         if keep {
             kept.push(outgoing);

@@ -1,0 +1,77 @@
+{
+  "question": "通天塔：一个人从第1层能打到第几层",
+  "trained": [
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 8
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 8
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 8
+    },
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 12
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 12
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 12
+    },
+    {
+      "profession": "道家",
+      "stage": 4,
+      "gear": "geared-taoist",
+      "enchant": 16
+    },
+    {
+      "profession": "儒家",
+      "stage": 4,
+      "gear": "geared-scholar",
+      "enchant": 16
+    },
+    {
+      "profession": "释家",
+      "stage": 4,
+      "gear": "geared-buddhist",
+      "enchant": 16
+    }
+  ],
+  "maps": [
+    "杭州城"
+  ],
+  "minutes": 180,
+  "by_hand": true,
+  "runs": 2,
+  "bag": [
+    {
+      "item": "九转金丹",
+      "quantity": 2000
+    }
+  ],
+  "new": [
+    "道家",
+    "儒家",
+    "释家"
+  ],
+  "tower": true
+}

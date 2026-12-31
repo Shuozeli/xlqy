@@ -9,7 +9,7 @@
 //! the server and the walker holds until it answers.
 
 use glam::Vec2;
-use xlqy_core::navigation::source_path::{local_path_response, SourceOccupancy};
+use xlqy_core::navigation::source_path::local_path_response;
 use xlqy_core::PathResponse;
 
 use crate::{apply_path_reply, MoveCommand, NavGrid, Outbox, RouteWorld, Walker};
@@ -38,11 +38,7 @@ pub fn request_route(walker: &mut Walker, destination: Vec2, mounted: bool) {
 }
 
 /// The local reply for `request`, or `None` when this map has no grid.
-pub fn local_reply(
-    grid: &dyn NavGrid,
-    request: &RouteRequest,
-    occupancy: &SourceOccupancy,
-) -> Option<PathResponse> {
+pub fn local_reply(grid: &dyn NavGrid, request: &RouteRequest) -> Option<PathResponse> {
     let obstacles = grid.obstacles()?;
     let base_map = request.map.split('@').next().unwrap_or_default();
     if grid.loaded_for().is_empty() || grid.loaded_for() != base_map {
@@ -54,17 +50,11 @@ pub fn local_reply(
             xlqy_core::source_coordinate(value.y),
         )
     };
-    let occupancy = if request.mounted {
-        &SourceOccupancy::default()
-    } else {
-        occupancy
-    };
     Some(local_path_response(
         obstacles,
         point(request.start),
         point(request.end),
         request.mounted,
-        occupancy,
     ))
 }
 
@@ -87,12 +77,11 @@ pub fn resolve_route(
     if walker.route_request.is_none() {
         return;
     }
-    let occupancy = world.occupancy();
     for _ in 0..MAX_LOCAL_RESOLUTIONS {
         let Some(request) = walker.route_request.take() else {
             return;
         };
-        let Some(reply) = local_reply(grid, &request, &occupancy) else {
+        let Some(reply) = local_reply(grid, &request) else {
             ask_server(request, out);
             return;
         };

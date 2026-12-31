@@ -1,25 +1,23 @@
 //! Every way a map monster can die must end with the 10-second
 //! `ProcessMapNpc` pass reinitializing its corpse and the kill credited at
-//! most once. The lethal hit marks `kill_settlement_pending`; each test drives
-//! one kill path (melee, skill, area multi-kill, pet, a killer lost while its
-//! settlement waits on the death-script gate, a settlement that errors) and
-//! then runs the lifecycle pass until the corpse comes back.
+//! most once. The lethal hit and its settlement are one turn, so no pass runs
+//! between them. Each test drives one kill path (melee, skill, area
+//! multi-kill, pet, a settlement that errors) in one turn and then runs the
+//! lifecycle pass until the corpse comes back.
 use super::*;
 use rand::SeedableRng;
 use std::path::Path;
 use std::sync::Arc;
-use std::time::Duration;
 use xlqy3_shared::models::{EntityInteraction, ItemSlot, SkillEntry};
 
 const MAP: &str = "结算生命周期图";
-const KILLER: &str = "结算击杀者";
-const HOLDER: &str = "结算持门者";
+pub(super) const KILLER: &str = "结算击杀者";
 const MONSTER: &str = "结算怪";
 const KILL_VAR: &str = "kill_结算怪";
 const RESPAWN_SECS: u32 = 30;
 const DEATH_SCRIPT: &str = "\\Task\\宝洞\\七星洞白怪死亡脚本.txt";
 
-fn monster(id: &str, x: u16, death_script: &str) -> NpcInstance {
+pub(super) fn monster(id: &str, x: u16, death_script: &str) -> NpcInstance {
     let template = NpcTemplate {
         name: MONSTER.into(),
         level: 30,
@@ -55,7 +53,6 @@ fn monster(id: &str, x: u16, death_script: &str) -> NpcInstance {
         temporary_lifetime_secs: 0,
         ai_timer: 0,
         death_effect_cleanup_pending: false,
-        kill_settlement_pending: false,
         effects: Default::default(),
         target_player: String::new(),
         target_kind: NpcTargetKind::Player,
@@ -82,7 +79,7 @@ fn pet(owner: &str, target_id: &str) -> NpcInstance {
     pet
 }
 
-fn fighter(name: &str) -> PlayerState {
+pub(super) fn fighter(name: &str) -> PlayerState {
     let mut player = PlayerState {
         name: name.into(),
         map: MAP.into(),
@@ -99,7 +96,7 @@ fn fighter(name: &str) -> PlayerState {
     player
 }
 
-fn arena(skills: crate::skills::SkillCatalogue, npcs: Vec<NpcInstance>) -> SharedWorld {
+pub(super) fn arena(skills: crate::skills::SkillCatalogue, npcs: Vec<NpcInstance>) -> SharedWorld {
     let mut passability = crate::passability::PassabilityMap::new();
     passability.insert_test_map(MAP, 64, 64, vec![0; 64 * 64]);
     let mut world = World::new(
@@ -147,17 +144,16 @@ async fn strike(
     ability: &str,
 ) -> AttackResult {
     player.source_attack_check = 0;
-    tokio::time::timeout(
-        Duration::from_secs(2),
+    crate::session::world_job::turn::in_one_go(
+        "a kill",
         process_attack(target, player, world, kind, ability),
     )
     .await
-    .expect("a kill never hangs")
     .expect("attack settles")
     .expect("attack is valid")
 }
 
-async fn melee(player: &mut PlayerState, world: &SharedWorld, target: &str) -> AttackResult {
+pub(super) async fn melee(player: &mut PlayerState, world: &SharedWorld, target: &str) -> AttackResult {
     strike(player, world, target, ActionKind::BasicAttack, "普通攻击").await
 }
 
@@ -194,12 +190,6 @@ fn npc_died_count(result: &AttackResult) -> usize {
     })
 }
 
-async fn pending(world: &SharedWorld, id: &str) -> bool {
-    world.lease().await.maps[MAP]
-        .find_npc(id)
-        .is_some_and(|npc| npc.kill_settlement_pending)
-}
-
 fn assert_credited_once(player: &PlayerState, result: &AttackResult) {
     assert!(result.killed);
     assert_eq!(npc_died_count(result), 1, "exactly one NpcDied");
@@ -221,10 +211,6 @@ async fn a_melee_kill_settles_and_the_lifecycle_pass_respawns_the_corpse() {
 
     // Assert
     assert_credited_once(&killer, &result);
-    assert!(
-        !pending(&world, "npc/melee").await,
-        "the settlement released its hold"
-    );
     result.publication.unwrap().publish(&world).await;
     assert_eq!(
         seconds_until_respawn(&world, "npc/melee", 120).await,
@@ -253,7 +239,6 @@ async fn a_skill_kill_of_a_death_script_monster_respawns_after_settlement() {
 
     // Assert
     assert_credited_once(&killer, &result);
-    assert!(!pending(&world, "npc/skill").await);
     result.publication.unwrap().publish(&world).await;
     assert_eq!(
         seconds_until_respawn(&world, "npc/skill", 120).await,
@@ -264,7 +249,7 @@ async fn a_skill_kill_of_a_death_script_monster_respawns_after_settlement() {
 #[tokio::test]
 async fn an_area_skill_multi_kill_of_death_script_monsters_respawns_every_corpse() {
     // Arrange: one cast's hits each kill a death-script monster before any of
-    // the kills is published, so the second re-enters the gate the first holds.
+    // the kills is published.
     let (skills, entry) = attack_skill();
     let world = arena(
         skills,
@@ -303,7 +288,6 @@ async fn an_area_skill_multi_kill_of_death_script_monsters_respawns_every_corpse
         Some(&2),
         "each kill credited once"
     );
-    assert!(!pending(&world, "npc/area-a").await && !pending(&world, "npc/area-b").await);
     for result in [first, second] {
         result.publication.unwrap().publish(&world).await;
     }
@@ -348,7 +332,6 @@ async fn a_pet_kill_settles_for_its_owner_and_the_corpse_respawns() {
 
     // Assert
     assert_credited_once(&owner, &result);
-    assert!(!pending(&world, "npc/pet-target").await);
     result.publication.unwrap().publish(&world).await;
     assert_eq!(
         seconds_until_respawn(&world, "npc/pet-target", 120).await,
@@ -359,64 +342,6 @@ async fn a_pet_kill_settles_for_its_owner_and_the_corpse_respawns() {
             .find_npc("pet/结算宠物")
             .is_some(),
         "the owned pet is not a lifecycle member"
-    );
-}
-
-#[tokio::test]
-async fn a_killer_lost_while_waiting_on_the_gate_releases_the_corpse_without_credit() {
-    // Arrange: another player's unpublished death-script kill holds the gate,
-    // so the killer's lethal hit lands and its settlement parks on the gate.
-    let world = arena(
-        Default::default(),
-        vec![
-            monster("npc/held", 1_032, DEATH_SCRIPT),
-            monster("npc/lost", 968, DEATH_SCRIPT),
-        ],
-    );
-    let mut holder = fighter(HOLDER);
-    let held = melee(&mut holder, &world, "npc/held").await;
-    let task_world = world.clone();
-    let killer_task = tokio::spawn(async move {
-        let mut killer = fighter(KILLER);
-        melee(&mut killer, &task_world, "npc/lost").await
-    });
-    let mut parked = false;
-    for _ in 0..400 {
-        if pending(&world, "npc/lost").await {
-            parked = true;
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(5)).await;
-    }
-    assert!(
-        parked,
-        "the killer's lethal hit landed and waits on the gate"
-    );
-
-    // Act: the session disconnects; its task is dropped mid-await.
-    killer_task.abort();
-    let _ = killer_task.await;
-    for _ in 0..400 {
-        if !pending(&world, "npc/lost").await {
-            break;
-        }
-        tokio::time::sleep(Duration::from_millis(5)).await;
-    }
-
-    // Assert
-    assert!(
-        !pending(&world, "npc/lost").await,
-        "the drop guard released the hold"
-    );
-    held.publication.expect("held kill").publish(&world).await;
-    assert_eq!(
-        seconds_until_respawn(&world, "npc/lost", 120).await,
-        Some(RESPAWN_SECS)
-    );
-    assert_eq!(
-        holder.task_vars.get(KILL_VAR),
-        Some(&1),
-        "only the holder was credited"
     );
 }
 
@@ -454,10 +379,6 @@ async fn a_settlement_that_errors_still_releases_the_corpse_and_credits_nothing(
         result.is_err(),
         "the pet experience overflow fails the settlement"
     );
-    assert!(
-        !pending(&world, "npc/error").await,
-        "the failed settlement released its hold"
-    );
     assert_eq!(
         killer.task_vars.get(KILL_VAR),
         Some(&0),
@@ -466,67 +387,5 @@ async fn a_settlement_that_errors_still_releases_the_corpse_and_credits_nothing(
     assert_eq!(
         seconds_until_respawn(&world, "npc/error", 120).await,
         Some(RESPAWN_SECS)
-    );
-}
-
-#[tokio::test]
-async fn the_lifecycle_pass_releases_a_leaked_settlement_hold_after_the_timeout() {
-    // Arrange: a corpse whose settlement hold was never released.
-    let world = arena(Default::default(), vec![monster("npc/leaked", 1_032, "")]);
-    {
-        let mut w = world.lease().await;
-        let npc = w
-            .maps
-            .get_mut(MAP)
-            .unwrap()
-            .find_npc_mut("npc/leaked")
-            .unwrap();
-        let _ = mark_npc_killed(npc);
-    }
-
-    // Act
-    let respawned = seconds_until_respawn(&world, "npc/leaked", 300).await;
-
-    // Assert: held for the abandon timeout, then one ordinary respawn delay.
-    assert_eq!(
-        respawned,
-        Some(crate::world::KILL_SETTLEMENT_ABANDON_SECS + RESPAWN_SECS - 10)
-    );
-    assert!(!pending(&world, "npc/leaked").await);
-}
-
-#[tokio::test]
-async fn the_lifecycle_pass_keeps_a_pending_corpse_until_the_timeout() {
-    // Arrange
-    let world = arena(Default::default(), vec![monster("npc/waiting", 1_032, "")]);
-    {
-        let mut w = world.lease().await;
-        let npc = w
-            .maps
-            .get_mut(MAP)
-            .unwrap()
-            .find_npc_mut("npc/waiting")
-            .unwrap();
-        let _ = mark_npc_killed(npc);
-    }
-
-    // Act
-    let respawned = seconds_until_respawn(
-        &world,
-        "npc/waiting",
-        crate::world::KILL_SETTLEMENT_ABANDON_SECS - 10,
-    )
-    .await;
-
-    // Assert
-    assert_eq!(
-        respawned, None,
-        "a hold younger than the timeout is respected"
-    );
-    assert!(pending(&world, "npc/waiting").await);
-    let w = world.lease().await;
-    assert_eq!(
-        w.maps[MAP].find_npc("npc/waiting").unwrap().relive_timer,
-        RESPAWN_SECS
     );
 }

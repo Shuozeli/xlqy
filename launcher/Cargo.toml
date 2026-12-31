@@ -15,3 +15,9 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+# Decoding every picture of the world once (xbp.rs).
+[profile.release.package.image-webp]
+opt-level = 3
+[profile.release.package.xlqy-launcher-core]
+opt-level = 3

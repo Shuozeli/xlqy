@@ -280,20 +280,46 @@ fn argument_display_name(locale: Locale, value: &str) -> Option<&'static str> {
         .map(|entry| entry.target)
 }
 
-/// [`argument_display_name`], also for a list of such names (`甲、乙`). A
-/// list with any other text in it is left alone.
-fn argument_display_names(locale: Locale, value: &str) -> Option<Cow<'static, str>> {
+/// [`argument_display_name`], also for a number of them (`甲×3`), an
+/// attribute with its value (`暴击率 +5%`), a place (`[武当山 (12, 34)]`) and
+/// an amount of money (`12万5千`, `3千钱`).
+fn argument_part(locale: Locale, value: &str) -> Option<Cow<'static, str>> {
     if let Some(name) = argument_display_name(locale, value) {
         return Some(Cow::Borrowed(name));
+    }
+    if let Some((name, count)) = value.rsplit_once('×') {
+        let counted = !count.is_empty() && count.bytes().all(|b| b.is_ascii_digit());
+        let name = argument_display_name(locale, name.trim()).filter(|_| counted)?;
+        return Some(Cow::Owned(format!("{name} x{count}")));
+    }
+    if let Some((label, bonus)) = value.split_once(" +") {
+        let label = argument_display_name(locale, label).filter(|_| bonus.is_ascii())?;
+        return Some(Cow::Owned(format!("{label} +{bonus}")));
+    }
+    if let Some((map, at)) = value.strip_prefix('[').and_then(|place| place.split_once(" (")) {
+        let map = argument_display_name(locale, map).filter(|_| at.is_ascii())?;
+        return Some(Cow::Owned(format!("[{map} ({at}")));
+    }
+    let bare = value.trim_end_matches('钱').trim_end();
+    let amount = crate::v3::currency::parse_money_zh(bare)?;
+    let unit = if bare.len() < value.len() { " coins" } else { "" };
+    Some(Cow::Owned(format!("{}{unit}", crate::v3::currency::format_money_commas(amount))))
+}
+
+/// [`argument_part`], also for a list (`甲、乙×2`). A list with any other
+/// text in it is left alone.
+fn argument_display_names(locale: Locale, value: &str) -> Option<Cow<'static, str>> {
+    if let Some(shown) = argument_part(locale, value) {
+        return Some(shown);
     }
     if !value.contains('、') {
         return None;
     }
     value
         .split('、')
-        .map(|name| argument_display_name(locale, name))
+        .map(|part| argument_part(locale, part))
         .collect::<Option<Vec<_>>>()
-        .map(|names| Cow::Owned(names.join(", ")))
+        .map(|parts| Cow::Owned(parts.join(", ")))
 }
 
 /// Templates tried against a finished text, most specific first (the most
@@ -433,3 +459,5 @@ mod phase3_tests;
 mod tests;
 #[cfg(test)]
 mod tower_tests;
+#[cfg(test)]
+mod v3_tests;

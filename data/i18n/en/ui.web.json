@@ -327,50 +327,50 @@
    "checks": []
   },
   {
-   "key": "${social.friendRequest} 请求加你为好友",
-   "source": "${social.friendRequest} 请求加你为好友",
-   "source_sha256": "2a64fba5d61ed1772f618f0b1796f6850741a38e045c476d00d4b9be2ba405d0",
-   "target": "${social.friendRequest} requested to add you as a Friend",
+   "key": "${name} 请求加你为好友",
+   "source": "${name} 请求加你为好友",
+   "source_sha256": "f5b222b21abcc85a61f1ac301df6ef285bd08ce825b75afff8c590180e218eff",
+   "target": "${name} requested to add you as a Friend",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
   },
   {
-   "key": "${social.guild.invitation} 邀请你入帮",
-   "source": "${social.guild.invitation} 邀请你入帮",
-   "source_sha256": "1ca9b4dc48c4b5793197ebcb13eebe4efe927af662e1fb538a64c8789b2e6ec6",
-   "target": "${social.guild.invitation} invited you to join their Guild",
+   "key": "${name} 邀请你入帮",
+   "source": "${name} 邀请你入帮",
+   "source_sha256": "6bd00da98e33a86c9dc564e0bb4af90406bc7353f5fc0260f92c9db82f1b49c0",
+   "target": "${name} invited you to join their Guild",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
   },
   {
-   "key": "${social.team.application} 申请加入队伍",
-   "source": "${social.team.application} 申请加入队伍",
-   "source_sha256": "bc2ba55da490681a978f56e3c76d7e45533b26b107056b869d2d3669c3b0ebb0",
-   "target": "${social.team.application} applied to join your Party",
+   "key": "${name} 申请加入队伍",
+   "source": "${name} 申请加入队伍",
+   "source_sha256": "e79630eeec6e2df25a4e3c7f59c2b112f134c76df1b47c5e9ec600d639d39218",
+   "target": "${name} applied to join your Party",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
   },
   {
-   "key": "${social.team.invitation} 邀请你加入队伍",
-   "source": "${social.team.invitation} 邀请你加入队伍",
-   "source_sha256": "df736ec38cc83d19bf976537f17a5d6c7e4efee30e9957c970555fb742239fcf",
-   "target": "${social.team.invitation} invited you to join their Party",
+   "key": "${name} 邀请你加入队伍",
+   "source": "${name} 邀请你加入队伍",
+   "source_sha256": "458e34f1060706840d5e8c7e837f7d7a1b102ff51519c13a8e31e3ad9c2596dd",
+   "target": "${name} invited you to join their Party",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
   },
   {
-   "key": "${social.trade.invitation} 请求与你交易",
-   "source": "${social.trade.invitation} 请求与你交易",
-   "source_sha256": "ee55dddcb36d787557f3dc28445e81691cb80caa8a55196d8239602fd8bca243",
-   "target": "${social.trade.invitation} requested to Trade with you",
+   "key": "${name} 请求与你交易",
+   "source": "${name} 请求与你交易",
+   "source_sha256": "a0e2478c1ee2fb735107ccf19b104f977de210433b53ede0993bce10549e1890",
+   "target": "${name} requested to Trade with you",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -439,26 +439,6 @@
    "source": "三",
    "source_sha256": "a4c3313deb180960469d0e79a770b9deee47fdeed74fe0f74d0bf51006fcc4f0",
    "target": "Wed",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "上次离线结算",
-   "source": "上次离线结算",
-   "source_sha256": "b14982fa9f31fb32b622de51c3029382907e2eb23f41a0ea6ad2fd9f8fd5e92d",
-   "target": "Last Offline Settlement",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "上次结算（${time}）",
-   "source": "上次结算（${time}）",
-   "source_sha256": "6c5e510162ab052261773a351d8467f2a879653bd77fb75c7df926274085ca3b",
-   "target": "Last settlement (${time})",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -625,18 +605,6 @@
    "checks": []
   },
   {
-   "key": "今日免费时间剩余${afk.freeLeft}，可用托管时间${afk.extraAvailable}",
-   "source": "今日免费时间剩余${afk.freeLeft}，可用托管时间${afk.extraAvailable}",
-   "source_sha256": "e22f32d9051f7ab3bf7731f47530cea0676d77dee94195f3c5b7fabf5861cf6c",
-   "target": "Free time left today: ${afk.freeLeft}, available delegated time: ${afk.extraAvailable}",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
-  },
-  {
    "key": "今日已签到",
    "source": "今日已签到",
    "source_sha256": "202df4211d9e3e1f03b9a514788be954a0e9674d49426fafd12255266e004e8e",
@@ -747,24 +715,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "仙币 ${a.gold_per_hour}/小时",
-   "source": "仙币 ${a.gold_per_hour}/小时",
-   "source_sha256": "83ade19f00f17f8ecdfe7ba3bd985b68395934ca02d4140fa78e7284345ca2b5",
-   "target": "Coins ${a.gold_per_hour}/hr",
-   "status": "machine",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "任务",
-   "source": "任务",
-   "source_sha256": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95",
-   "target": "Quests",
-   "status": "locked",
-   "note": "tab label; the literal is a glossary identity key, so the extractor makes no unit for it"
   },
   {
    "key": "任务日志",
@@ -909,16 +859,6 @@
    "checks": []
   },
   {
-   "key": "元宝来自80点宝箱和累计签到，每周一清零重新计算上限。",
-   "source": "元宝来自80点宝箱和累计签到，每周一清零重新计算上限。",
-   "source_sha256": "23d0dc883941210779b4bda7a4a29e0f6039e8842d9e3c69f91bcc5987137212",
-   "target": "Ingots come from the 80-point chest and cumulative Check-In. The cap resets every Monday.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "元神 ${a.numen_per_hour}/小时",
    "source": "元神 ${a.numen_per_hour}/小时",
    "source_sha256": "2e0f1f645b08c6046c2dbda743286c2478ea88e00185f7ad11ece9c7034da845",
@@ -928,16 +868,6 @@
    "prompt_version": "domain-v1",
    "checks": [],
    "note": "Numen used for xianxia 元神 (primordial spirit/soul); /hr keeps concise rate formatting"
-  },
-  {
-   "key": "元神+${report.numen}，仙币+${report.gold}",
-   "source": "元神+${report.numen}，仙币+${report.gold}",
-   "source_sha256": "c5b7f9ebbbf13949abe18a250d0236b0b538965878dbd3202e20abf40b4b45a2",
-   "target": "Numen +${report.numen}, Coins +${report.gold}",
-   "status": "machine",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
-   "checks": []
   },
   {
    "key": "入帮申请",
@@ -2034,16 +1964,6 @@
    "checks": []
   },
   {
-   "key": "按在线挂机效率的${afk.percent}%结算（近${afk.sampleDays}天中位数）：",
-   "source": "按在线挂机效率的${afk.percent}%结算（近${afk.sampleDays}天中位数）：",
-   "source_sha256": "f1778729a54bd81aec251bfff533b19948389d28b3439497db500b418bf4e150",
-   "target": "Settled at ${afk.percent}% of online auto-play efficiency (median over the last ${afk.sampleDays} days):",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "搜索名字",
    "source": "搜索名字",
    "source_sha256": "c550050104f9cf6503b30325fd97aea75c617498b00aaa0c346c3fe51f6cd776",
@@ -2300,28 +2220,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "本周元宝",
-   "source": "本周元宝",
-   "source_sha256": "40073502efdde22dd44f352186b94239aa1caa9fb0c42e7d787828c91ec5da23",
-   "target": "Weekly Ingots",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "本周元宝进度",
-   "source": "本周元宝进度",
-   "source_sha256": "f2ee2175f0d1450071c6c1c123aa5bede4ba732daadaf2e6ca11a2c145e373a5",
-   "target": "Weekly Ingots Progress",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
   },
   {
    "key": "本周活跃",
@@ -2667,14 +2565,6 @@
    "source": "活动",
    "source_sha256": "9e9bead81498b8980af6092ce91f0161f6b1eea4d1836b3fdc1338e140b7a481",
    "target": "Events",
-   "status": "locked",
-   "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
-  },
-  {
-   "key": "活动大使",
-   "source": "活动大使",
-   "source_sha256": "c55583ff7d3daab13006efee5b68d67755459d95a5094c271a81ab4baf73cec4",
-   "target": "Event Envoy",
    "status": "locked",
    "note": "hand-translated: HUD/web 活动 shortcuts (活动大使 remote open)"
   },
@@ -3164,26 +3054,6 @@
    "source": "离线",
    "source_sha256": "be1b4f3c6c1cda1e6f4989ef1258bab7ceb0361f2fafc0ba9620e3ace8ff8360",
    "target": "Offline",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "离线${report.offline}，结算${report.settled}（免费${report.free}，托管${report.extra}）",
-   "source": "离线${report.offline}，结算${report.settled}（免费${report.free}，托管${report.extra}）",
-   "source_sha256": "73eeab5df7b89b49a866118a85851e40fa22d07825bc0ce21e1a5c1a454fcd66",
-   "target": "Offline ${report.offline}, settled ${report.settled} (free ${report.free}, delegated ${report.extra})",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "离线挂机",
-   "source": "离线挂机",
-   "source_sha256": "d84737e42e8da627024fcbe44816c552901d16d8da1c831cbe935d3500684a7c",
-   "target": "Offline Auto-Play",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -4235,6 +4105,51 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
+  },
+  {
+   "key": "发送错误报告",
+   "source": "发送错误报告",
+   "source_sha256": "8a737a4ebb8e7df66c3c176c3958c47f526014133b86610bfad44e0828f2eab6",
+   "target": "Send error reports",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "记住登录状态",
+   "source": "记住登录状态",
+   "source_sha256": "ec206465434dbfe96929065c79cc34df6a194dd4f6a13a9082fb3deb90326185",
+   "target": "Stay signed in",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "钱 ${a.gold_per_hour}/小时",
+   "source": "钱 ${a.gold_per_hour}/小时",
+   "source_sha256": "66db491a4df782194fe61c22620488cbe8c9619fe6c1def468082f658873e756",
+   "target": "Coins ${a.gold_per_hour}/hr",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "任务",
+   "source": "任务",
+   "source_sha256": "5253040db8643c857d0bd7823551422f0c2f91855d0d3656b4efd8b30b3edb95",
+   "target": "Quests",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
+  },
+  {
+   "key": "活动大使",
+   "source": "活动大使",
+   "source_sha256": "c55583ff7d3daab13006efee5b68d67755459d95a5094c271a81ab4baf73cec4",
+   "target": "Event Envoy",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
   }
  ]
 }

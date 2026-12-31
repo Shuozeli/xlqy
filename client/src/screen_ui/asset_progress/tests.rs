@@ -11,6 +11,7 @@ fn view(total_bytes: Option<u64>, fraction: f32) -> ProgressView {
         received_bytes: 1_572_864,
         total_bytes,
         fraction,
+        seconds_left: None,
     }
 }
 
@@ -129,4 +130,26 @@ fn panel_paints_backdrop_filled_track_and_headline_in_the_top_band() {
         })
         .count();
     assert!(title_pixels > 80, "headline/percent glyph pixels: {title_pixels}");
+}
+
+#[test]
+fn the_time_left_stands_in_the_headline() {
+    // Arrange
+    let lefts = [40, 60, 61].map(|seconds| ProgressView {
+        seconds_left: Some(seconds),
+        ..view(Some(4 * 1024 * 1024), 0.4)
+    });
+
+    // Act
+    let titles = with_ui_locale(Locale::ZhCn, || lefts.map(|left| project(&left).title));
+
+    // Assert
+    assert_eq!(
+        titles,
+        [
+            "正在下载游戏资源 · 还需约 40 秒",
+            "正在下载游戏资源 · 还需约 1 分钟",
+            "正在下载游戏资源 · 还需约 2 分钟",
+        ]
+    );
 }

@@ -4,8 +4,8 @@
 //! are stored (`xlqy_app::StoredLogin`), never the password. In a browser
 //! tab they live in `localStorage`; Electron keeps that storage in each
 //! window's own userData (one per instance slot), so every slot remembers its
-//! own account. The native desktop build stores nothing, and neither does the
-//! offline page (one HTML file opened from disk): the browser gives every
+//! own account; the native desktop build keeps it in a file there
+//! (`xlqy-desktop-shell`). Nothing is stored by the offline page (one HTML file opened from disk): the browser gives every
 //! local HTML file the same storage, so another file could read the token.
 
 pub(crate) use xlqy_app::StoredLogin;
@@ -45,7 +45,8 @@ pub(crate) fn load() -> Option<StoredLogin> {
     }
     #[cfg(not(target_arch = "wasm32"))]
     {
-        None
+        use xlqy_desktop_shell::StoredValue;
+        StoredLogin::decode(&crate::net::desktop_shell::load(StoredValue::Login)?)
     }
 }
 
@@ -55,7 +56,7 @@ pub(crate) fn save(login: &StoredLogin) {
         let _ = storage.set_item(xlqy_app::STORED_LOGIN_KEY, &login.encode());
     }
     #[cfg(not(target_arch = "wasm32"))]
-    let _ = login;
+    store(Some(&login.encode()));
 }
 
 /// Delete the stored login; returns its token.
@@ -65,7 +66,14 @@ pub(crate) fn clear() -> Option<ResumeToken> {
     if let Some(storage) = storage() {
         let _ = storage.remove_item(xlqy_app::STORED_LOGIN_KEY);
     }
+    #[cfg(not(target_arch = "wasm32"))]
+    store(None);
     stored
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn store(text: Option<&str>) {
+    crate::net::desktop_shell::store(xlqy_desktop_shell::StoredValue::Login, text);
 }
 
 /// Tell the server to forget `token`: on the open game socket, or on a
@@ -77,6 +85,8 @@ pub(crate) fn revoke(token: &ResumeToken) {
     }
     #[cfg(target_arch = "wasm32")]
     revoke_on_own_socket(frame);
+    #[cfg(not(target_arch = "wasm32"))]
+    crate::net::send_on_own_connection(frame);
 }
 
 #[cfg(target_arch = "wasm32")]

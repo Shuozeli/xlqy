@@ -1,7 +1,7 @@
 //! The facade's map digest and world store as the shared walker's grid and
 //! world.
 
-use xlqy_core::navigation::source_path::{SourceObstacleGrid, SourceOccupancy};
+use xlqy_core::navigation::source_path::SourceObstacleGrid;
 use xlqy_core::{MapNavDigest, WorldSnapshot};
 use xlqy_movement::{NavGrid, RouteWorld, RunContext};
 
@@ -34,12 +34,6 @@ pub(crate) struct StoreWorld<'a>(pub(crate) Option<&'a WorldSnapshot>);
 impl RouteWorld for StoreWorld<'_> {
     fn mounted(&self) -> bool {
         self.0.is_some_and(|world| world.char.mount)
-    }
-
-    fn occupancy(&self) -> SourceOccupancy {
-        self.0
-            .map(xlqy_movement::world_occupancy)
-            .unwrap_or_default()
     }
 }
 

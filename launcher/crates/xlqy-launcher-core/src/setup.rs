@@ -13,6 +13,9 @@
 //! payload may sit inside a translocated Setup bundle that disappears when
 //! Setup exits, so it is not handed to the installed launcher).
 //!
+//! With files to install from ([`crate::filepacks`]) and no server in reach,
+//! [`run_setup_from`] puts this very program there instead.
+//!
 //! The game root is the folder the player chose ([`run_setup`]'s
 //! `install_dir`, checked by [`crate::location`]), else the default.
 //!
@@ -26,7 +29,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 
-use crate::error::{fail, Kind};
+use crate::error::{fail, kind_of, Kind};
 use crate::fsutil::{remove_file, remove_tree};
 use crate::layout::Layout;
 use crate::ops::Config;
@@ -86,9 +89,32 @@ pub fn run_setup(
     transport: &dyn Transport,
     progress: &Progress,
 ) -> Result<SetupReport> {
+    run_setup_from(paths, game, install_dir, None, transport, progress)
+}
+
+/// [`run_setup`]; `own` is this program ([`selfupdate::own_program`]), which
+/// is installed as it is when no server answers or the channel has an older one.
+pub fn run_setup_from(
+    paths: &InstallPaths,
+    game: &Config,
+    install_dir: Option<&Path>,
+    own: Option<&Path>,
+    transport: &dyn Transport,
+    progress: &Progress,
+) -> Result<SetupReport> {
     let install_dir = setup_install_dir(paths, install_dir)?;
     let cfg = launcher_config(paths, game);
-    let staged = selfupdate::stage(&cfg, transport, progress)?;
+    let (staged, own) = match (selfupdate::stage(&cfg, transport, progress), own) {
+        (Err(e), Some(program)) if kind_of(&e) == Kind::Network => {
+            crate::logfile::write(&format!("setup: installing this program, no server: {e:#}"));
+            (selfupdate::own_build(program), Some(program))
+        }
+        // The files came before the channel had their release.
+        (Ok(staged), Some(program)) if staged.build_seq < selfupdate::own_build(program).build_seq => {
+            (selfupdate::own_build(program), Some(program))
+        }
+        (result, _) => (result?, None),
+    };
     // A Setup must not install a launcher older than itself (replayed or
     // stale channel) unless the channel explicitly allows the downgrade.
     if staged.build_seq < game.launcher_build_seq && !staged.allow_downgrade {
@@ -101,7 +127,9 @@ pub fn run_setup(
         ));
     }
     let existing = paths.installed_launcher().exists();
-    if existing {
+    if let Some(program) = own {
+        selfupdate::place_own(paths, program)?;
+    } else if existing {
         // Re-running Setup over an install: same swap as a self-update.
         selfupdate::apply(paths, &staged, 0)?;
     } else {
@@ -219,14 +247,11 @@ fn ensure_idle(root: &Path) -> Result<()> {
     LauncherLock::acquire(&layout).map(drop)
 }
 
-/// Entries the launcher creates in a game root ([`Layout`]).
-const GAME_ROOT_ENTRIES: &[&str] = &["versions", "staging", "state", "logs"];
-
 /// Remove a game root the player chose: only what the launcher put there
 /// (a folder the player pointed at is never wiped wholesale), then the
 /// folder itself if that left it empty, and a partial move copy next to it.
 fn remove_game_root(root: &Path, report: &mut UninstallReport) -> Result<()> {
-    for name in GAME_ROOT_ENTRIES {
+    for name in crate::location::GAME_ROOT_ENTRIES {
         let p = root.join(name);
         if p.exists() {
             remove_tree(&p)?;

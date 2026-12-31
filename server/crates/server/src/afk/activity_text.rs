@@ -72,6 +72,13 @@ pub(crate) fn decl_title(decl: &ActivityDecl) -> &'static str {
         ActivityEvent::BeastValleyRun => xlqy3_shared::tr!("每日灵兽谷"),
         ActivityEvent::WindTerraceRun => xlqy3_shared::tr!("每日御风台"),
         ActivityEvent::WeekActivity => xlqy3_shared::tr!("本周活跃目标"),
+        ActivityEvent::DungeonRun => xlqy3_shared::tr!("秘境历练"),
+        ActivityEvent::CentralEliteKill => xlqy3_shared::tr!("华中手打除妖"),
+        ActivityEvent::WorldBossKill => xlqy3_shared::tr!("每周世界首领征讨"),
+        ActivityEvent::MaterialDelivery => match decl.period {
+            ActivityPeriod::Daily => xlqy3_shared::tr!("华东材料筹备"),
+            ActivityPeriod::Weekly => xlqy3_shared::tr!("每周物资大宗交付"),
+        },
     }
 }
 
@@ -89,6 +96,21 @@ pub(crate) fn decl_requirement(decl: &ActivityDecl) -> String {
         ActivityEvent::WeekActivity => {
             xlqy3_shared::tr!("本周活跃达到{}点（每日活跃度累计）", decl.count)
         }
+        ActivityEvent::DungeonRun => xlqy3_shared::tr!(
+            "完成{}次副本：通天塔每通关1层、灵兽谷或御风台每完成1次都算1次",
+            decl.count
+        ),
+        ActivityEvent::CentralEliteKill => {
+            xlqy3_shared::tr!("在华中地图击败{}只绿名或蓝名精英", decl.count)
+        }
+        ActivityEvent::WorldBossKill => {
+            xlqy3_shared::tr!("参与击败{}个世界首领", decl.count)
+        }
+        ActivityEvent::MaterialDelivery => xlqy3_shared::tr!(
+            "在活动大使的今日日常里一次交{}个{}",
+            decl.count,
+            decl.item.as_deref().unwrap_or_default()
+        ),
     }
 }
 
@@ -105,12 +127,23 @@ pub(crate) fn decl_description(decl: &ActivityDecl) -> &'static str {
 
 /// Objective kind and target of a declared 活动任务 (the target is a name the
 /// clients show through their name table).
-pub(crate) fn decl_objective(decl: &ActivityDecl) -> (TaskObjectiveKind, &'static str) {
+pub(crate) fn decl_objective(decl: &ActivityDecl) -> (TaskObjectiveKind, &str) {
     match decl.event {
         ActivityEvent::TowerFloorClear => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("通天塔")),
         ActivityEvent::BeastValleyRun => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("灵兽谷")),
         ActivityEvent::WindTerraceRun => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("御风台")),
         ActivityEvent::WeekActivity => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("周活跃")),
+        ActivityEvent::DungeonRun => (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("副本")),
+        ActivityEvent::CentralEliteKill => {
+            (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("华中精英"))
+        }
+        ActivityEvent::WorldBossKill => {
+            (TaskObjectiveKind::Scripted, xlqy3_shared::tr!("世界首领"))
+        }
+        ActivityEvent::MaterialDelivery => (
+            TaskObjectiveKind::Item,
+            decl.item.as_deref().unwrap_or_default(),
+        ),
     }
 }
 
@@ -118,7 +151,7 @@ pub(crate) fn accept_label(title: &str) -> String {
     xlqy3_shared::tr!("接取：{}", title)
 }
 
-pub(crate) fn deliver_label(material: &str, count: u16) -> String {
+pub(crate) fn deliver_label(material: &str, count: u32) -> String {
     xlqy3_shared::tr!("交付：{}×{}", material, count)
 }
 

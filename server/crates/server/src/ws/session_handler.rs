@@ -11,12 +11,16 @@ use engine_clock::SharedSimulationClock;
 use engine_session::commands::Phase;
 use engine_session::{EventSource, Flow, Io, SessionHandler, Timer};
 use xlqy3_shared::encode::decode_c2s;
+use xlqy3_shared::item_ledger::{self, Cause, Kind};
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use super::{latency_probe, resource_requests, set_locale};
 use crate::commands::Handler;
+use crate::item_ledger::causes;
+use crate::session::saves_gate;
 use crate::session::takeover::SessionTakeover;
-use crate::session::world_job::storage;
+use crate::session::v3_state::{StateLink, Turn};
+use crate::session::world_job::{self, turn};
 use crate::session::{Outgoing, SessionChannelEvent, SessionChannels};
 use crate::world::{SessionVisibility, SharedWorld};
 
@@ -31,11 +35,11 @@ pub(super) struct XlqySession<'a> {
     pub session_locale: &'a xlqy3_shared::i18n::SessionLocale,
     pub takeover: &'a SessionTakeover,
     pub player: &'a mut PlayerState,
+    /// The change of the character that `player` is a copy of.
+    pub seen: turn::Seen,
     pub revision: &'a mut i64,
     pub visibility: &'a mut SessionVisibility,
     pub loop_hooks: &'a mut crate::session::loop_hooks::SessionLoopHooks,
-    /// Set when the client asked to log out (退出游戏).
-    pub logged_out: &'a mut bool,
     /// Set when a newer login of the account took this session over.
     pub taken_over: &'a mut bool,
     pub resource_limiter: resource_requests::ResourceRequestLimiter,
@@ -47,10 +51,11 @@ pub(super) struct XlqySession<'a> {
     pub dialogue_timer_epoch: u64,
     pub source_sleep_deadline: Option<Instant>,
     pub screen_fade_deadline: Option<Instant>,
-    /// The key holder this session acts for: its client frames and timers
-    /// hold its character's key (`world_job::storage::hold_character`), so
-    /// another party's change to the character waits for them to end.
-    pub holder: u64,
+    /// The moments of the timers before `ASSISTANT` in this turn of the loop.
+    pub fires_at: [Option<Instant>; ASSISTANT],
+    pub idle_timers: super::idle_timer::IdleTimers,
+    /// What this client was sent of 3.0's state and the ordinary bag.
+    pub v3_state: StateLink,
     /// The operator log of where the character is and what it does.
     pub activity: crate::activity_log::Presence,
 }
@@ -77,6 +82,36 @@ const SOURCE_SLEEP: usize = 2;
 const SCREEN_FADE: usize = 3;
 const ASSISTANT: usize = 4;
 const EFFECT: usize = 5;
+/// What the log calls a turn of each timer.
+const TIMER_TURNS: [&str; 6] = [
+    "the basic attack's timer",
+    "the skill timer",
+    "a script's sleep",
+    "a screen fade",
+    "the assistant's timer",
+    "the one-second timer",
+];
+
+/// Why a turn of each timer changes something, for the item ledger.
+fn timer_cause(index: usize) -> Cause {
+    let kind = match index {
+        ATTACK | SKILL => Kind::Fight,
+        SOURCE_SLEEP | SCREEN_FADE => Kind::Script,
+        _ => Kind::Timer,
+    };
+    Cause {
+        assistant: index == ASSISTANT,
+        ..Cause::new(kind)
+    }
+}
+
+/// A script's timer goes on with something that the player did.
+fn timer_turn(index: usize) -> Turn {
+    match index {
+        SOURCE_SLEEP | SCREEN_FADE => Turn::Other,
+        _ => Turn::ByItself,
+    }
+}
 
 /// A session's map subscription is a marker the session checks deliveries
 /// against (stage 3c): the world delivers map events on the session's
@@ -106,13 +141,17 @@ impl SessionHandler for XlqySession<'_> {
     async fn before_event(&mut self, io: &mut MapIo<'_>) -> anyhow::Result<()> {
         #[cfg(test)]
         super::session_guard::test_hooks::panic_if_armed(&self.player.name);
-        // Another party may have changed the character since the last
-        // handler (stage 3a); events handled without the key see that.
-        storage::refresh_character(self.world, self.player, self.revision).await;
+        // Another player may have changed the character since the last turn.
+        turn::refresh(self.world, self.player, &mut self.seen, self.revision);
         // Shared hooks: speed, 聚气 preparation, receipt context.
-        self.loop_hooks
-            .before_event(self.world, self.player, &mut *io.send)
-            .await
+        let hooks = turn::in_one_go(
+            "the hooks before a turn",
+            self.loop_hooks
+                .before_event(self.world, self.player, &mut *io.send),
+        )
+        .await;
+        self.settle(io, Turn::Other);
+        hooks
     }
 
     async fn timers(&mut self) -> Vec<Timer> {
@@ -129,6 +168,7 @@ impl SessionHandler for XlqySession<'_> {
         timers[SKILL] = Timer::simulation(crate::session::next_skill_deadline(self.player));
         timers[SOURCE_SLEEP] = Timer::wall(self.source_sleep_deadline);
         timers[SCREEN_FADE] = Timer::wall(self.screen_fade_deadline);
+        self.fires_at = std::array::from_fn(|index| timers[index].at);
         timers[ASSISTANT] = Timer::simulation(Some(self.assistant_tick_deadline));
         timers[EFFECT] = Timer::simulation(Some(self.effect_tick_deadline));
         timers
@@ -153,37 +193,70 @@ impl SessionHandler for XlqySession<'_> {
     }
 
     async fn on_frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
-        let holder = self.holder;
-        storage::acting_for(holder, async {
-            let hold = storage::hold_character_and_view(
+        if self.world.open().saving_has_failed() {
+            // Whatever it asks for could not be saved.
+            io.send.push(Outgoing::Message(saves_gate::farewell()));
+            return Flow::Leave;
+        }
+        let msg = match decode_c2s(&buf) {
+            Err(e) => {
+                tracing::warn!("[ws] decode: {e}");
+                return Flow::Leave;
+            }
+            Ok(msg) => msg,
+        };
+        let handler = match super::command_handler(&msg, Phase::InWorld) {
+            engine_session::lobby::Gate::Run(handler) => handler,
+            engine_session::lobby::Gate::Ignore => return Flow::Continue,
+            engine_session::lobby::Gate::Disconnect => return Flow::Leave,
+        };
+        // Requests that do not touch the game are answered outside a turn:
+        // some wait for storage or for the log.
+        if !matches!(handler, Handler::World) {
+            let flow = self.answer_request(io, &buf, msg, handler).await;
+            self.settle(io, Turn::Other);
+            return flow;
+        }
+        let kind = Turn::of_message(&msg);
+        let flow = turn::in_one_go("a client frame", async {
+            turn::begin(
+                self.world,
+                self.player,
+                &mut self.seen,
+                self.revision,
+                self.visibility,
+                io.map_events,
+            );
+            item_ledger::work_starts(&self.player.name, causes::of_message(&msg));
+            let answer_waits = saves_gate::answer_waits(&self.world.open(), self.player, &msg);
+            let flow = Box::pin(self.play(io, msg)).await;
+            if answer_waits {
+                self.world.open().answer_once_saved(&self.player.name);
+            }
+            turn::end(
                 self.world,
                 self.player,
                 self.revision,
                 self.visibility,
                 io.map_events,
-            )
-            .await;
-            let flow = Box::pin(self.frame(io, buf)).await;
-            storage::settle_character_and_view(
-                self.world,
-                self.player,
-                self.revision,
-                self.visibility,
-                io.map_events,
-                hold,
-            )
-            .await;
+            );
             flow
         })
-        .await
+        .await;
+        self.once_saved(io, kind, flow).await
     }
 
     async fn on_event(&mut self, io: &mut MapIo<'_>, event: SessionChannelEvent) -> Flow {
+        if matches!(event, SessionChannelEvent::Stalled) {
+            if self.world.open().saving_has_failed() {
+                io.send.push(Outgoing::Message(saves_gate::farewell()));
+            }
+            tracing::warn!(character = %self.player.name, "[ws] session lanes closed; ending the link");
+            return Flow::Leave;
+        }
         // Map events change the character only inside world jobs, and their
         // handler takes and rests the view inside the same lease. Every
-        // other event holds its key like a frame does (stage 3a), so what
-        // another player changes in the world (a recall, a trade) lands
-        // between handlers, never under one working on an older copy.
+        // other event is a turn like a frame.
         if let SessionChannelEvent::MapEvents(deliveries) = event {
             crate::session::loop_hooks::forward_map_event_deliveries_with_view(
                 self.world,
@@ -194,31 +267,35 @@ impl SessionHandler for XlqySession<'_> {
                 deliveries,
             )
             .await;
+            self.settle(io, Turn::Other);
             return Flow::Continue;
         }
-        let holder = self.holder;
-        storage::acting_for(holder, async {
-            let hold = storage::hold_character_and_view(
+        let flow = turn::in_one_go("a session event", async {
+            turn::begin(
                 self.world,
                 self.player,
+                &mut self.seen,
                 self.revision,
                 self.visibility,
                 io.map_events,
-            )
-            .await;
+            );
+            item_ledger::work_starts(&self.player.name, causes::of_event(&event));
+            let answer_waits = saves_gate::event_waits(&event);
             let flow = Box::pin(self.event_without_view_swap(io, event)).await;
-            storage::settle_character_and_view(
+            if answer_waits {
+                self.world.open().answer_once_saved(&self.player.name);
+            }
+            turn::end(
                 self.world,
                 self.player,
                 self.revision,
                 self.visibility,
                 io.map_events,
-                hold,
-            )
-            .await;
+            );
             flow
         })
-        .await
+        .await;
+        self.once_saved(io, Turn::Other, flow).await
     }
 
     async fn on_map_event(&mut self, io: &mut MapIo<'_>, ev: S2cMsg) -> Flow {
@@ -238,33 +315,37 @@ impl SessionHandler for XlqySession<'_> {
             vec![ev],
         )
         .await;
+        self.settle(io, Turn::Other);
         Flow::Continue
     }
 
     async fn on_timer(&mut self, io: &mut MapIo<'_>, index: usize) -> Flow {
-        let holder = self.holder;
-        storage::acting_for(holder, async {
-            let hold = storage::hold_character_and_view(
+        let flow = turn::in_one_go(TIMER_TURNS[index], async {
+            turn::begin(
                 self.world,
                 self.player,
+                &mut self.seen,
                 self.revision,
                 self.visibility,
                 io.map_events,
-            )
-            .await;
+            );
+            item_ledger::work_starts(&self.player.name, timer_cause(index));
+            let answer_waits = saves_gate::timer_waits(self.player);
             let flow = Box::pin(self.timer(io, index)).await;
-            storage::settle_character_and_view(
+            if answer_waits {
+                self.world.open().answer_once_saved(&self.player.name);
+            }
+            turn::end(
                 self.world,
                 self.player,
                 self.revision,
                 self.visibility,
                 io.map_events,
-                hold,
-            )
-            .await;
+            );
             flow
         })
-        .await
+        .await;
+        self.once_saved(io, timer_turn(index), flow).await
     }
 
     fn on_idle(&mut self, idle: Duration) {
@@ -284,6 +365,7 @@ impl SessionHandler for XlqySession<'_> {
                 (*self.revision).max(0) as u64,
                 self.simulation_clock.unix_time_ms(),
             )));
+        self.settle(io, Turn::ByItself);
         // The operator's presence line rides the same wall-clock beat.
         if let Some(line) = self.activity.due(self.player, Instant::now()) {
             crate::activity_log::log(&line);
@@ -293,6 +375,25 @@ impl SessionHandler for XlqySession<'_> {
 }
 
 impl XlqySession<'_> {
+    /// The end of a turn: what it did with other players goes out once it is
+    /// in storage. If that cannot be done, the player hears why instead and
+    /// leaves.
+    async fn once_saved(&mut self, io: &mut MapIo<'_>, turn: Turn, flow: Flow) -> Flow {
+        self.settle(io, turn);
+        if self.world.answer_may_go(&self.player.name).await {
+            return flow;
+        }
+        *io.send = Default::default();
+        io.send.push(Outgoing::Message(saves_gate::farewell()));
+        Flow::Leave
+    }
+
+    /// 3.0's state goes out behind the answers of the turn, if it has to.
+    fn settle(&mut self, io: &mut MapIo<'_>, turn: Turn) {
+        self.v3_state
+            .settle(self.world, self.player, turn, Instant::now(), io.send);
+    }
+
     /// A session event (see `on_event`) where the caller already manages the
     /// resting view (or the event arm does so within a single world lease).
     async fn event_without_view_swap(
@@ -319,20 +420,14 @@ impl XlqySession<'_> {
         Flow::Continue
     }
 
-    /// A client frame, holding this character's key (see `on_frame`).
-    async fn frame(&mut self, io: &mut MapIo<'_>, buf: Vec<u8>) -> Flow {
-        let msg = match decode_c2s(&buf) {
-            Err(e) => {
-                tracing::warn!("[ws] decode: {e}");
-                return Flow::Leave;
-            }
-            Ok(msg) => msg,
-        };
-        let handler = match super::command_handler(&msg, Phase::InWorld) {
-            engine_session::lobby::Gate::Run(handler) => handler,
-            engine_session::lobby::Gate::Ignore => return Flow::Continue,
-            engine_session::lobby::Gate::Disconnect => return Flow::Leave,
-        };
+    /// Answer a request that does not touch the game (see `on_frame`).
+    async fn answer_request(
+        &mut self,
+        io: &mut MapIo<'_>,
+        buf: &[u8],
+        msg: xlqy3_shared::models::C2sMsg,
+        handler: Handler,
+    ) -> Flow {
         match handler {
             Handler::Ping => {
                 if let Err(e) =
@@ -341,7 +436,6 @@ impl XlqySession<'_> {
                     tracing::warn!("[ws] pong: {e}");
                     return Flow::Leave;
                 }
-                return Flow::Continue;
             }
             Handler::PlayerLog => {
                 if let Err(e) = self
@@ -352,12 +446,12 @@ impl XlqySession<'_> {
                     tracing::warn!("[ws] player log page: {e}");
                     return Flow::Leave;
                 }
-                return Flow::Continue;
             }
             Handler::Locale => {
+                let before = self.session_locale.get();
                 if let Err(e) = set_locale::respond(
                     &msg,
-                    xlqy3_shared::catalogue_asset::requested_hash(&buf),
+                    xlqy3_shared::catalogue_asset::requested_hash(buf),
                     &mut *io.send,
                     self.session_locale,
                     self.world,
@@ -369,28 +463,30 @@ impl XlqySession<'_> {
                     tracing::warn!("[ws] set locale: {e}");
                     return Flow::Leave;
                 }
-                return Flow::Continue;
+                if self.session_locale.get() != before {
+                    self.v3_state.start_over();
+                }
             }
             Handler::Resource => {
                 if let Some(frame) = resource_requests::respond(
                     &msg,
-                    &self.player.map,
+                    self.player,
                     self.world,
                     &mut self.resource_limiter,
-                )
-                .await
-                {
+                ) {
                     io.send.push(Outgoing::Encoded(frame));
                 }
-                return Flow::Continue;
             }
             Handler::RevokeResume => {
                 super::revoke_remembered_login(&msg, self.storage_url).await;
-                return Flow::Continue;
             }
-            Handler::World => {}
-            Handler::Login | Handler::Lobby => return Flow::Continue,
+            Handler::World | Handler::Login | Handler::Lobby => {}
         }
+        Flow::Continue
+    }
+
+    /// A game command, as a turn (see `on_frame`).
+    async fn play(&mut self, io: &mut MapIo<'_>, msg: xlqy3_shared::models::C2sMsg) -> Flow {
         self.activity.command(msg.name());
         if let Err(e) = crate::session::handle_authenticated_msg(
             msg,
@@ -405,7 +501,6 @@ impl XlqySession<'_> {
         )
         .await
         {
-            *self.logged_out |= e.is::<engine_net::disconnect::ClientQuit>();
             if engine_net::disconnect::is_expected_close(&e) {
                 tracing::info!("[ws] '{}' left: {e}", self.player.name);
             } else {
@@ -413,14 +508,55 @@ impl XlqySession<'_> {
             }
             return Flow::Leave;
         }
-        if self.player.trust_manage_requested {
-            return Flow::Leave;
-        }
         Flow::Continue
     }
 
-    /// A timer that fired, holding this character's key (see `on_timer`).
+    /// The dialogue's timer waits, or the script ends and its player is told.
+    async fn dialogue_timer_failed(&mut self, io: &mut MapIo<'_>) {
+        let messages =
+            crate::world::task_dialogues::timer_failed(self.world, &self.player.name).await;
+        for message in messages {
+            io.send.push(Outgoing::Message(message));
+        }
+    }
+
+    /// The timer `index` fires without end and without effect: what it
+    /// belongs to is given up.
+    async fn stop_timer(&mut self, io: &mut MapIo<'_>, index: usize) {
+        tracing::error!(
+            character = %self.player.name,
+            "[ws] {} fired again and again without any effect; it is stopped",
+            TIMER_TURNS[index]
+        );
+        if matches!(index, SOURCE_SLEEP | SCREEN_FADE) {
+            let told =
+                crate::world::task_dialogues::timer_without_effect(self.world, &self.player.name)
+                    .await;
+            for message in told {
+                io.send.push(Outgoing::Message(message));
+            }
+            return;
+        }
+        world_job::run(self.world, self.player, |world, name| {
+            world_job::with_player(world, name, |_, player| match index {
+                ATTACK => crate::player_targets::clear_basic_attack(player),
+                _ => {
+                    player.pending_skill_cast = None;
+                    player.skill_release_tail = None;
+                    player.pending_skill_impacts.clear();
+                }
+            });
+        })
+        .await;
+    }
+
+    /// A timer that fired, as a turn (see `on_timer`).
     async fn timer(&mut self, io: &mut MapIo<'_>, index: usize) -> Flow {
+        let moment = self.fires_at.get(index).copied().flatten();
+        if self.idle_timers.fired(index, moment) {
+            self.stop_timer(io, index).await;
+            return Flow::Continue;
+        }
         match index {
             ATTACK => {
                 if let Err(error) = crate::session::advance_basic_attack(
@@ -468,7 +604,7 @@ impl XlqySession<'_> {
                 .await
                 {
                     tracing::warn!("[ws] source Sleep timer: {error}");
-                    tokio::time::sleep(Duration::from_millis(40)).await;
+                    self.dialogue_timer_failed(io).await;
                 }
             }
             SCREEN_FADE => {
@@ -485,7 +621,7 @@ impl XlqySession<'_> {
                 .await
                 {
                     tracing::warn!("[ws] source screen-fade timer: {error}");
-                    tokio::time::sleep(Duration::from_millis(40)).await;
+                    self.dialogue_timer_failed(io).await;
                 }
             }
             ASSISTANT => {

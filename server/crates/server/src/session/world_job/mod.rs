@@ -4,7 +4,7 @@
 //! command as a synchronous job on `&mut World`, with `World::online` as the
 //! only copy of each player. Until every writer is such a job, a session
 //! still keeps its own copy of its player, so a migrated command runs
-//! through [`run`]: under one world lock the job runs on the world's copy
+//! through [`run`]: in one step the job runs on the world's copy
 //! and the session takes the result back. A job never awaits, so it can move
 //! to the world owner unchanged. Every write to the session's player happens
 //! in a job (3a-3), so the session's copy is only a cache of the world's.
@@ -15,7 +15,7 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 
 use crate::world::{SharedWorld, World};
 
-pub(crate) mod storage;
+pub(crate) mod turn;
 
 /// Run `job` for `player` on the world (see the module docs). `job` gets the
 /// world and the player's name; the player is `world.online[name]`.

@@ -7,7 +7,10 @@
 mod quick;
 mod rule;
 
-pub use quick::{locked_target, source_quick_skill_aim};
+pub use quick::{
+    is_skill_lockable_actor, locked_target, source_quick_skill_aim,
+    source_quick_skill_aim_with_locked,
+};
 pub use rule::{source_skill_aim, SkillAim};
 
 #[cfg(test)]

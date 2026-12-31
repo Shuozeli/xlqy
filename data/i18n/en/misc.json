@@ -5,16 +5,6 @@
  "glossary_version": 1,
  "entries": [
   {
-   "key": "70级神器碎片",
-   "source": "70级神器碎片",
-   "source_sha256": "abc9d4cbb4cbe4abe3e740eed4b2138cad6bf3e2496fb3d47fbdb3e2b1a53c05",
-   "target": "Lv.70 Divine Shard",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "一级灵石",
    "source": "一级灵石",
    "source_sha256": "06394faeaadccdf16ecca42accea21cb7be34bd105a93cced3261c5c6189be83",
@@ -1879,16 +1869,6 @@
    "checks": []
   },
   {
-   "key": "君子钻戒系列",
-   "source": "君子钻戒系列",
-   "source_sha256": "643628823ecc12438b94ade1dcdeea8cf70eebca0072a5763b3af11a43288bad",
-   "target": "Gentleman Diamond Ring Series",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "含笑花",
    "source": "含笑花",
    "source_sha256": "e0be2cfbb1f7388c0fe8483246bdde54b2e15d52bd8afbfd9a26f25b05d08e66",
@@ -1913,16 +1893,6 @@
    "source": "启缘之戒",
    "source_sha256": "53938e071cddec9aef660849bf572260deffde9721bfbf5c54e0c983cab12768",
    "target": "Bond Dawn Ring",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "启缘之戒系列",
-   "source": "启缘之戒系列",
-   "source_sha256": "e6ae7922ab1faec4f439b7225cb082759ac19a5551fa2e62d4b904d30c66e4b0",
-   "target": "Bond Dawn Ring Series",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -1981,15 +1951,6 @@
    "checks": [
     "llm-review"
    ]
-  },
-  {
-   "key": "周活跃",
-   "source": "周活跃",
-   "source_sha256": "ed8fd88a767a0742ed34ab83a9850a39d044e1863fca0fe5a8523ca5762fe6e4",
-   "target": "Weekly Activity",
-   "status": "locked",
-   "checks": [],
-   "note": "Hand-written for the 活动任务 (activity quest) feature, 2026-11-19."
   },
   {
    "key": "命之丹",
@@ -3408,28 +3369,6 @@
    "checks": []
   },
   {
-   "key": "御风台",
-   "source": "御风台",
-   "source_sha256": "995731695b2092ac3ae870292d602dce9c415a8701c890e876784b0fed912044",
-   "target": "Yufeng Terrace",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
-  },
-  {
-   "key": "御风台产出的灵禽之羽。用于坐骑升阶（活动大使灵兽使者处），以及在欧冶子处把坐骑从60级升级到90级。只能在游戏中获得。",
-   "source": "御风台产出的灵禽之羽。用于坐骑升阶（活动大使灵兽使者处），以及在欧冶子处把坐骑从60级升级到90级。只能在游戏中获得。",
-   "source_sha256": "f35ee89ca446a48066ef5d8f16f6e5291e7f6b1fbf35f48bcd33945ebb9d5c2b",
-   "target": "Spirit fowl feathers produced at Wind Terrace. Used to rank up mounts at the Event Envoy's Spirit Beast Envoy, and to upgrade mounts from level 60 to level 90 at Ou Yezi. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "御风骑士",
    "source": "御风骑士",
    "source_sha256": "44071a4c563151ed32a92fbe4de58f27eae741a00efbe2a12dff7250e9e566bd",
@@ -4142,16 +4081,6 @@
    "checks": []
   },
   {
-   "key": "有效期内带在身上，出战宠物死亡时不降低忠诚度，并立即原地满血复活。卷轴不会消耗。",
-   "source": "有效期内带在身上，出战宠物死亡时不降低忠诚度，并立即原地满血复活。卷轴不会消耗。",
-   "source_sha256": "3369a58bceecf63c62d07be02d78368b0b306d80c49be2d302deef4b9cafd24c",
-   "target": "Keep it in your backpack while valid: when your active pet dies, it loses no loyalty and revives on the spot at full HP. The scroll is not consumed.",
-   "status": "machine",
-   "model": "claude-opus-5-5",
-   "prompt_version": "manual-2026-12-11",
-   "checks": []
-  },
-  {
    "key": "朝霞映日靴",
    "source": "朝霞映日靴",
    "source_sha256": "1bdbd29bcbe90bdc4513eef973c20a57171dfd91063dd7855e0f8677877b7b3d",
@@ -4416,19 +4345,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "欧冶子洗练装备所用的灵石。仙器有两条洗练属性，神器有三条；每次洗练消耗一个，锁定一条属性多消耗一个。只能在游戏中获得。",
-   "source": "欧冶子洗练装备所用的灵石。仙器有两条洗练属性，神器有三条；每次洗练消耗一个，锁定一条属性多消耗一个。只能在游戏中获得。",
-   "source_sha256": "025f9cb4a2d165bd05747fd774fb64b45b5cca484a38be13b3604f015a2013c5",
-   "target": "Spirit stones used by Ou Yezi to reroll equipment. Immortal Gear has two reroll stats, and Divine Gear has three; each reroll consumes one, and locking a stat consumes one extra. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review",
-    "llm-review-fixed"
-   ]
   },
   {
    "key": "止血草",
@@ -4698,26 +4614,6 @@
    "checks": []
   },
   {
-   "key": "洗练",
-   "source": "洗练",
-   "source_sha256": "c3d8c9e65e329841bec16cc101967481e53cb4e0b2dd6a7dea936d6844801a78",
-   "target": "Tempering",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "洗练传说",
-   "source": "洗练传说",
-   "source_sha256": "5e2a14864e30253089614d6a03da0dc2d80393a90c3d51e4ea3f5bb8cf5581a5",
-   "target": "Tempering Legend",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "洗练石",
    "source": "洗练石",
    "source_sha256": "92de8c8c63b690958ec63fd93062aef3d45f60184848b0686b8814dfba01afda",
@@ -4854,16 +4750,6 @@
    "source": "淑女钻戒",
    "source_sha256": "14968e79acfd92e57576947c57a5ea3693a21e67a469a5cc827f50156dcf73f5",
    "target": "Lady Diamond Ring",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "淑女钻戒系列",
-   "source": "淑女钻戒系列",
-   "source_sha256": "7f5c823599605bf51057d0fcf80f25327d9b93ae39110036524ee57551e9c10b",
-   "target": "Lady Diamond Ring Series",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -5100,26 +4986,6 @@
    "source": "灵兽谷",
    "source_sha256": "256643c002e16f220756a0d4ae97b8348693ce9016af738eb8248c7890045ca4",
    "target": "Spirit Beast Valley",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。只能在游戏中获得。",
-   "source": "灵兽谷产出的兽魂结晶。在活动大使的灵兽使者处提升出战宠物的资质，每级提高宠物属性。只能在游戏中获得。",
-   "source_sha256": "9cc7f8cb68c9ef9d57c8283787db2fdf5a49df5d4fd29a03604e3772ced1cecc",
-   "target": "Beast soul crystals produced in Spirit Beast Valley. Raise active pets' aptitude at the Event Envoy's Spirit Beast Envoy, increasing pet stats with each level. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。只能在游戏中获得。",
-   "source": "灵兽谷产出的灵泉精华。可在杭州城活动大使的灵兽使者处为出战宠物兑换7天灵泉；灵泉有效期内宠物每5秒回复500点生命。只能在游戏中获得。",
-   "source_sha256": "f65705f9ff93caa03dfdd5d9f18bdf909ec0216e77763c8cbc14ff46183d28bd",
-   "target": "Spirit spring essence produced in Spirit Beast Valley. Can be exchanged for a 7-day spirit spring for an active pet at the Event Envoy's Spirit Beast Envoy in Hangzhou City; while the spirit spring is active, the pet restores 500 HP every 5 seconds. Obtainable only in-game.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -5405,16 +5271,6 @@
    "source": "牛头妖人",
    "source_sha256": "5fff7c07652005266208a96cf4e2132d13efb4ee90cb5cafa757f65928a6ad5e",
    "target": "Ox-Head Demon",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "牛头武士",
-   "source": "牛头武士",
-   "source_sha256": "3e955150f742ffc43747ba61ed9c7d9c88b3bb1956c90ea7d6cbd175f3fe7c23",
-   "target": "Ox-Head Warrior",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -5735,16 +5591,6 @@
    "checks": []
   },
   {
-   "key": "玄冥妖王",
-   "source": "玄冥妖王",
-   "source_sha256": "4a318432b8ce20c2a9a226cba09cb63c5d28238ca9d9b51f2aff19c61a43079c",
-   "target": "Xuanming Demon King",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "玄武道衣",
    "source": "玄武道衣",
    "source_sha256": "a7a5ea48e89306578c6cf94e2d30f5ce959db44fc15c4b50b3f6a16513bba1a4",
@@ -5759,16 +5605,6 @@
    "source": "玄神护腕",
    "source_sha256": "d33e69abbae2fabb7162899e5a0555233bb66b53a7c1908801600aeb3babf496",
    "target": "Mysterious God Bracer",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "玄精石",
-   "source": "玄精石",
-   "source_sha256": "6d5ac0842488ccf3be601535b090a1db0151c4ab6fa7788a50b23cf108fe2305",
-   "target": "Dark Essence Stone",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -6544,16 +6380,6 @@
    ]
   },
   {
-   "key": "神器碎片",
-   "source": "神器碎片",
-   "source_sha256": "794906b9b5478e94b3b7bae484e50aad5b04e2b4abb79f2cfc340eec0129fc3f",
-   "target": "Divine Gear Shard",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "神女冠",
    "source": "神女冠",
    "source_sha256": "6a38b730b7c4176f7ee2116018ecd387ed73b53f11158e951b06e4c820b852af",
@@ -6700,16 +6526,6 @@
    "source": "穿戴一件90级装备",
    "source_sha256": "ec2314289086c1ba98768ade46f00f3f837a12282a91fa2293efa3ee5aea36e2",
    "target": "Equip a piece of Level 90 gear.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "穿戴的装备洗出一条传说（金）属性",
-   "source": "穿戴的装备洗出一条传说（金）属性",
-   "source_sha256": "8c134b773bc9327b1250d6fc569556795503770cb46a21679aad60522fc294c0",
-   "target": "Temper a Legendary (Gold) stat onto equipped gear.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -7290,16 +7106,6 @@
    "checks": []
   },
   {
-   "key": "缘启之戒系列",
-   "source": "缘启之戒系列",
-   "source_sha256": "80c435599122ad1c23ac89be9e8945e0517aaa92d27bae96f4fc92a42018df6d",
-   "target": "Bond Dawn Ring Series",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "缘启金戒",
    "source": "缘启金戒",
    "source_sha256": "340c6ee93e5de0854aa1c20d0ed21e82122959a0773484fa0ee6f1834262292e",
@@ -7376,16 +7182,6 @@
    "source": "罗刹逐梦靴",
    "source_sha256": "961791310135edba43e4601c0f1181b7c56b9c096625ed70cdb54a68d5bc8168",
    "target": "Raksha Dream-Chasing Boots",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
-   "key": "羊头武士",
-   "source": "羊头武士",
-   "source_sha256": "a61440403ef0c0af7d8f73e93cbdb85ff6104dc867624a67f67fabe2f1561f66",
-   "target": "Goat-Head Warrior",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -8528,16 +8324,6 @@
    "checks": []
   },
   {
-   "key": "赛季奖励。放在物品栏里，强化失败时自动消耗一个，本次强化不掉星。只能在游戏中获得。",
-   "source": "赛季奖励。放在物品栏里，强化失败时自动消耗一个，本次强化不掉星。只能在游戏中获得。",
-   "source_sha256": "42888ae512727e5c7db76789685f0479bef5a5aa0a585ac9eeb8e2cd255ab991",
-   "target": "Season reward. Placed in inventory, one is automatically consumed on an enhancement failure so the enhancement does not lose a star. Obtainable only in-game.",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
-  },
-  {
    "key": "赤发鬼",
    "source": "赤发鬼",
    "source_sha256": "843f89d684b172b86bdc2bf947bba37cc7bbb829a7e3881ad0fba7b26ccd469f",
@@ -8889,30 +8675,6 @@
    "note": "通天塔 is Sky Tower everywhere (one locked name across glossary, UI and server catalogs)"
   },
   {
-   "key": "通天塔周三甲",
-   "source": "通天塔周三甲",
-   "source_sha256": "720522fe8c7fcb517f855fc1ecf931a388dfe735e0cecce5bb5c1e27a1a9e4da",
-   "target": "Sky Tower Wednesday Top Rank",
-   "status": "locked",
-   "note": "通天塔 is Sky Tower everywhere (one locked name across glossary, UI and server catalogs)"
-  },
-  {
-   "key": "通天塔周冠军",
-   "source": "通天塔周冠军",
-   "source_sha256": "76cf554fddb74cdf167037351a671c707f3f08e7acab58919ceea96b9c0fbd99",
-   "target": "Sky Tower Weekly Champion",
-   "status": "locked",
-   "note": "通天塔 is Sky Tower everywhere (one locked name across glossary, UI and server catalogs)"
-  },
-  {
-   "key": "通天塔周十强",
-   "source": "通天塔周十强",
-   "source_sha256": "8cad43c3c65d1833b2e5f7dc7a1cf1c26a07551d655c7c8d9681dc7fe70f6907",
-   "target": "Sky Tower Weekly Top 10",
-   "status": "locked",
-   "note": "通天塔 is Sky Tower everywhere (one locked name across glossary, UI and server catalogs)"
-  },
-  {
    "key": "造帽子",
    "source": "造帽子",
    "source_sha256": "6b96b26eac12f910c20b234befcec5df4fd3ac215312fb0b73b639a1a39f44f9",
@@ -9203,18 +8965,6 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
-  },
-  {
-   "key": "金星石",
-   "source": "金星石",
-   "source_sha256": "fd61b85e9f01df8936bd4603fe7f19a8a66d1a6c67096779e40035902f605460",
-   "target": "Gold Star Stone",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": [
-    "llm-review"
-   ]
   },
   {
    "key": "金束蓝珊靴",
@@ -9535,16 +9285,6 @@
    "checks": [
     "llm-review"
    ]
-  },
-  {
-   "key": "银星石",
-   "source": "银星石",
-   "source_sha256": "bf7dc9c1a42e49961cace23e328ba761f60cb13647f1c0572a48aabc0639e5e6",
-   "target": "Silver Star Stone",
-   "status": "machine",
-   "model": "gemini-3-flash-preview",
-   "prompt_version": "domain-v1",
-   "checks": []
   },
   {
    "key": "银沙矿",
@@ -10718,6 +10458,2733 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
+  },
+  {
+   "key": "体力宝石",
+   "source": "体力宝石",
+   "source_sha256": "41b21bbcaf99bdee9b0480d7586bde6e1faf90fdef187c86df46afbaaf491a88",
+   "target": "Stamina Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "体质宝石",
+   "source": "体质宝石",
+   "source_sha256": "d8f9bbd9a773fad4271aff8ee8875ef92446165ed2f4fa5d664c20a73ee0c47d",
+   "target": "Constitution Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "冰攻宝石",
+   "source": "冰攻宝石",
+   "source_sha256": "4fcaefd221f51758b50c92e44b54220b9ce84cd4c894672bfce3582d4dde7458",
+   "target": "Ice ATK Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "冰防宝石",
+   "source": "冰防宝石",
+   "source_sha256": "d70b4551aa38d4619cd805d647f96b3e606fabf896f377f8659fd84619f44138",
+   "target": "Ice DEF Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "力量宝石",
+   "source": "力量宝石",
+   "source_sha256": "d24b97fc73d58cc73c3643e2bd7ebb4704bd0d5c94bbc0836112d9d07f67f099",
+   "target": "Strength Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "回体宝石",
+   "source": "回体宝石",
+   "source_sha256": "f5a606f2220e083b4e87095be1fc9d1ac89b8be75cb86620640109c412d568ff",
+   "target": "Stamina Regen Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "回蓝宝石",
+   "source": "回蓝宝石",
+   "source_sha256": "99af18750d8af6e3e924431ac8b0a37ce26140906ccd1aca79558eeab773410f",
+   "target": "Mana Regen Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "回血宝石",
+   "source": "回血宝石",
+   "source_sha256": "a9dc8a4d4168a643d33f7418641d33f837f3a648047e653e05f4d59d343e7139",
+   "target": "Life Regen Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "吸体宝石",
+   "source": "吸体宝石",
+   "source_sha256": "5a6085cc1200578422ea90bfd9d7ab9ea58abec5da60e219e04392f9e8446f6e",
+   "target": "Stamina Leech Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "吸蓝宝石",
+   "source": "吸蓝宝石",
+   "source_sha256": "749b7665ee50cecb237f22fbc7ea44b1f8d6a3eab889ff107cd6efedb3422d95",
+   "target": "Mana Leech Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "吸血宝石",
+   "source": "吸血宝石",
+   "source_sha256": "798dd0e82c13c60517b6e362d672addc674cfeb0dfe26e85fa00fb3a3497eb46",
+   "target": "Life Leech Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "敏捷宝石",
+   "source": "敏捷宝石",
+   "source_sha256": "f9030c527cee3573a9155d94e554700b56bc6d55e4c165e7e5564395bae548fc",
+   "target": "Agility Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "法力宝石",
+   "source": "法力宝石",
+   "source_sha256": "7d38ae40ce9778d556d4661cd5cc6e75f10bf12670718cca8acec4a3b17f43f5",
+   "target": "Mana Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "火攻宝石",
+   "source": "火攻宝石",
+   "source_sha256": "8331ad408bd7e44b60e0991ce3959de6575cecd3ba3643c97d0cc0ab3e20b6fd",
+   "target": "Fire ATK Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "火防宝石",
+   "source": "火防宝石",
+   "source_sha256": "fed5489bfc3cdb937b963f0e40befc6cf2e532fc71a256a073e93b067a375f2f",
+   "target": "Fire DEF Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "生命宝石",
+   "source": "生命宝石",
+   "source_sha256": "c951fad5a61abd14d3b89c6fdf921bec1ddc5a4848c3c24581a49f2ba3f976ae",
+   "target": "Life Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "电攻宝石",
+   "source": "电攻宝石",
+   "source_sha256": "52faad06f45d854e6f054e002da9f6042d863086c41fab771d7b8cbe885c0000",
+   "target": "Lightning ATK Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "电防宝石",
+   "source": "电防宝石",
+   "source_sha256": "7c8cc7189679b5fc4b472dfee5bdc510d524ee8aee68e59de25b894d334c5c64",
+   "target": "Lightning DEF Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "精神宝石",
+   "source": "精神宝石",
+   "source_sha256": "af50f2ae9292c2eb69c835d708eb4baf7b1b88e31ab4ea128b79cd78e7378d50",
+   "target": "Spirit Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "粗石修器包",
+   "source": "粗石修器包",
+   "source_sha256": "e9ff3adf870338e46230786ffdd8cbe03627a18f9533024b493d6e443fa0b5e8",
+   "target": "Rough Stone Repair Kit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "玄铁修器包",
+   "source": "玄铁修器包",
+   "source_sha256": "6bfa7f94f28e5c87f13b67cf68103c84e6944818267aedfef20a49addeb947e5",
+   "target": "Dark Iron Repair Kit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "钨金修器包",
+   "source": "钨金修器包",
+   "source_sha256": "7e5511fc88d42835bbc18d0a687fa27c19e4b309eb661daeee3e0b1cd96738ed",
+   "target": "Tungsten Repair Kit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "仙玉修器包",
+   "source": "仙玉修器包",
+   "source_sha256": "091cf9336f5d7767fd5583795234c55f56b87ad112cf764f1a5036dd6f8bd344",
+   "target": "Immortal Jade Repair Kit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "补天修器包",
+   "source": "补天修器包",
+   "source_sha256": "66961df08c6ef7d96bf89c61e266cc1c14c4922a16891d54ba06e5b83beb1857",
+   "target": "Sky-Mending Repair Kit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "凡阶灵砂",
+   "source": "凡阶灵砂",
+   "source_sha256": "d93f70c7b525eb72e0b2ab6ceaa8674c5bef582279b71300a92e23790cee1a8e",
+   "target": "Mortal Spirit Sand",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "灵阶灵砂",
+   "source": "灵阶灵砂",
+   "source_sha256": "72ac48845406852c453827fa4fb904dd90197dfe6668af3a24cceac82fbac49c",
+   "target": "Magic Spirit Sand",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "宝阶灵砂",
+   "source": "宝阶灵砂",
+   "source_sha256": "7045ff74903b1b8ab3ee8e5cfcb60390b50cf1308185eb2c8e8bb00d7f82d85c",
+   "target": "Treasure Spirit Sand",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "仙阶灵砂",
+   "source": "仙阶灵砂",
+   "source_sha256": "9bd8f45b4a739fee03ec8a7128c8feee8a662ea97466f5f0dba0ba3edb769c4d",
+   "target": "Immortal Spirit Sand",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "神阶灵砂",
+   "source": "神阶灵砂",
+   "source_sha256": "43f9e7e690b4b8a57a6688c9a1f2df088a5911de780fc8f497572cbddaedea1d",
+   "target": "Divine Spirit Sand",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "升级宝石",
+   "source": "升级宝石",
+   "source_sha256": "2a66081d720f43876edc8f03eab40fb387525720aab2514df254fff241fddeff",
+   "target": "Upgrade Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "五行精华",
+   "source": "五行精华",
+   "source_sha256": "2896086949278308b0d480bc4aca6678f89b1ea012c8b5f4cfd5e5e942de5872",
+   "target": "Five-Element Essence",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "厚甲片",
+   "source": "厚甲片",
+   "source_sha256": "0f0c298f0ff8d6ef82f89169d72485ed74771a774835444d2ff337276c5eebcc",
+   "target": "Thick Shell Plate",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "妖骨",
+   "source": "妖骨",
+   "source_sha256": "6af41e10afb84aec9ede4e618fc8ad450a01c1897d3c2e222aaf7794957ad520",
+   "target": "Demon Bone",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "血兽皮",
+   "source": "血兽皮",
+   "source_sha256": "78baba84cc703ebe095f822b7b8cc7faa89bf8cfce57aa6eab7ce1ceeb24d440",
+   "target": "Blood Beast Hide",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "灵羽",
+   "source": "灵羽",
+   "source_sha256": "0faf1d114245ed5abc1628e863e18505355fcbd620ac99f558dc904141cbfd3e",
+   "target": "Spirit Feather",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "免死丹",
+   "source": "免死丹",
+   "source_sha256": "1d6b73a9b164f8d939db42b9428990da70b0a312a318f11e4cab3b0505b14365",
+   "target": "Death Ward Pill",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "单宠灵泉露",
+   "source": "单宠灵泉露",
+   "source_sha256": "12c7c0ed81ca1d4aabf0a6ee43fada13cafd5d3a1da391110945c5162621c1a9",
+   "target": "Single-Pet Spring Dew",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "滤鼎催化液",
+   "source": "滤鼎催化液",
+   "source_sha256": "1a04be2e48ebb31a48a2e74168dbbd2e66622ccd720d6ad0820f6cf0a540d967",
+   "target": "Cauldron Catalyst",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "炼丹真火",
+   "source": "炼丹真火",
+   "source_sha256": "aa95add5e4a90a0b04a6c5478acecba1ab6001db9f8e56f28d43bef08a03af84",
+   "target": "True Alchemy Fire",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "神兵灵匣",
+   "source": "神兵灵匣",
+   "source_sha256": "97b2254f6d5f08c4b5f1e938483f94f29f1f58a698367e246f55c365d88c02a6",
+   "target": "Divine Weapon Casket",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "秘境卷轴",
+   "source": "秘境卷轴",
+   "source_sha256": "277ce9b3b47e63fb9076e4da3053c29e870bf59ba6f3e1fafa0e051d36d97056",
+   "target": "Secret Realm Scroll",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "钱袋(5万)",
+   "source": "钱袋(5万)",
+   "source_sha256": "bd72eeae29273907e062dfe759f02d91213c714393600edae87682efeb819d26",
+   "target": "Coin Pouch (50,000)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "五行攻击",
+   "source": "五行攻击",
+   "source_sha256": "54053fb33f046d0a5398e425420c432d2cf5beb606104c560978447b6071946b",
+   "target": "Five-Element Attack",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "五行防御",
+   "source": "五行防御",
+   "source_sha256": "e8079c9c5657033f94628bc513642f24ebe00c41a20aa9ff3751ad8327bf921b",
+   "target": "Five-Element Defense",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "攻击百分比",
+   "source": "攻击百分比",
+   "source_sha256": "5afc7ed32b0135fe720b9d8d1a555d1063ad73fd1bd6b65411185f8b3adc3fa7",
+   "target": "Attack %",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "防御百分比",
+   "source": "防御百分比",
+   "source_sha256": "52a871211e0be49be7cca4908f33a32e3e33f33157e763c61601024bf5021fa7",
+   "target": "Defense %",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "气血百分比",
+   "source": "气血百分比",
+   "source_sha256": "44b79de50b6d434e674e4767bb98b984d11a49c64a2c7c6c0f675d437e217eaa",
+   "target": "Life %",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "每秒回血",
+   "source": "每秒回血",
+   "source_sha256": "bee6e7f8223a2ac11d24436dc7415c4a638af0ec8e4533b8bd5a6ed3fb22b055",
+   "target": "Life per Second",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "攻击吸血",
+   "source": "攻击吸血",
+   "source_sha256": "ef8a0c1ec035b161bef06e638c780a9e101158f0c16999049639dbd14fb2a979",
+   "target": "Life Steal",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "暴击率",
+   "source": "暴击率",
+   "source_sha256": "d4b0baf9557a144096efeb174d78f716c80d0674342cc61b3c43e9b2ed1e1487",
+   "target": "Crit Rate",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "全伤减免",
+   "source": "全伤减免",
+   "source_sha256": "05b6fb3db7d205dda1c2634f73a334993f2341bd80253283fc697c95f2b118de",
+   "target": "Damage Reduction",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "移速加成",
+   "source": "移速加成",
+   "source_sha256": "12528b9b113b822d2d739f287b8dec11a99f25a97f0572b83af3578f67936132",
+   "target": "Move Speed",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "骑乘回血",
+   "source": "骑乘回血",
+   "source_sha256": "b586c6a1cd5cf344aa5a7c6025a0c1bb5af17a0b0798e5c3d10c556f9e8df8f0",
+   "target": "Mounted Life Regen",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "骑乘攻击",
+   "source": "骑乘攻击",
+   "source_sha256": "0cf50b6bea370d4ea48a73a53ce5e44936860484c9d781d058c73b79006c63d8",
+   "target": "Mounted Attack",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "骑乘气血",
+   "source": "骑乘气血",
+   "source_sha256": "e084b23c3da9dcbb83e457a458728ad27c22c3c571395da814a0e386395cead2",
+   "target": "Mounted Life",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "武当魔尊",
+   "source": "武当魔尊",
+   "source_sha256": "7fc7af878797afe883faf4fcf8e642bcaa9ab5b3ddd7604028a14573dae8b22b",
+   "target": "Wudang Demon Lord",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "衡山妖王",
+   "source": "衡山妖王",
+   "source_sha256": "f1b88ceff7d9d8ca04ed093232da00c86cfa651ea7dca8c842e31fef54b3af12",
+   "target": "Demon King of Mount Heng",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "洞庭蛟龙",
+   "source": "洞庭蛟龙",
+   "source_sha256": "269e5224e0b39ac7ad4a8fd278746e67d91e4ba34680a94852c71890466f35e2",
+   "target": "Dongting Jiaolong",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "仙霞千年古藤魔",
+   "source": "仙霞千年古藤魔",
+   "source_sha256": "660fd53b735e02384187a048199e361d7c367a318cf064349387d2d6edde2b3c",
+   "target": "Xianxia Ancient Vine Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "武夷千年龙蜕尊",
+   "source": "武夷千年龙蜕尊",
+   "source_sha256": "df495829f36952a308856d7c83cdbac5642b7ddae7ecea9a3842c863fa030c9d",
+   "target": "Wuyi Dragon-Slough Lord",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "雁荡九尾火狐尊",
+   "source": "雁荡九尾火狐尊",
+   "source_sha256": "1e6328d55a3eb1e1289800050dec33d194f176a0ee1331420f1210871013df5e",
+   "target": "Yandang Nine-Tailed Fire Fox",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "巫山太古魔神",
+   "source": "巫山太古魔神",
+   "source_sha256": "812f374c63cef86237afec9504180ba0072c91c44b125311ef0a10a084a311f3",
+   "target": "Primeval Demon God of Mount Wu",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "桐柏玄煞尊者",
+   "source": "桐柏玄煞尊者",
+   "source_sha256": "bd42f3c5aa7ecdb4fb7e9ef8f5b9eba624862ba667026154cf16d255bd5b1e05",
+   "target": "Tongbai Dark Venerable",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "天台衔云蜂王",
+   "source": "天台衔云蜂王",
+   "source_sha256": "04215972fd9d717dd79af9cb563bfdf613fc0b7b0afdb1fd4664d92aed993596",
+   "target": "Tiantai Cloud-Bearing Bee King",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "五行追风隼王",
+   "source": "五行追风隼王",
+   "source_sha256": "b8bd5865b0ea9fbae34d2c9644ec72e676080a279fa8bab5819fbb0739d6835d",
+   "target": "Wuxing Wind-Chasing Falcon King",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "泰山御风蝶尊",
+   "source": "泰山御风蝶尊",
+   "source_sha256": "d3ff4c91aa4746a314e89a12dd70965ba188d804cbfa7458f82efb68670f305b",
+   "target": "Taishan Wind-Riding Butterfly Venerable",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "平日灵气",
+   "source": "平日灵气",
+   "source_sha256": "8fe0160d3e19d5509db3258a2e4e960425d2ea41ad5cd54bbfed1936125af33f",
+   "target": "Weekday Aura",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "晚间黄金档",
+   "source": "晚间黄金档",
+   "source_sha256": "1562e854bb6eea2b9087ba639e6768301d8dea6681dab9dbabf56bb261cd1995",
+   "target": "Evening Prime Time",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "双休日狂欢",
+   "source": "双休日狂欢",
+   "source_sha256": "fcd96e47b13df143f34143c6e22a73cdb0aa91c2f163063c6579fa7304dee4e1",
+   "target": "Weekend Carnival",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "节假日盛典",
+   "source": "节假日盛典",
+   "source_sha256": "28c2baba05ee458d3ff3bca845a12aebd458cc6cc33e8e924fa2cd9dea954497",
+   "target": "Holiday Festival",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "七星洞二层（挂机宝洞）",
+   "source": "七星洞二层（挂机宝洞）",
+   "source_sha256": "ec4e496f9d463fbc6c637eac76433dcab9b65cfcb18b0de3b769ada7ea8aa850",
+   "target": "Seven Star Cave 2F (AFK cave)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "花雨洞二层（挂机宝洞）",
+   "source": "花雨洞二层（挂机宝洞）",
+   "source_sha256": "2424d95b37c0b0b0e4f6f0caf5630ec430000c937af1088c376ad19bfcf340bc",
+   "target": "Flower Rain Cave 2F (AFK cave)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "试炼幻境（试炼挂机）",
+   "source": "试炼幻境（试炼挂机）",
+   "source_sha256": "8727c0f1fe473f06e7801988ec4baa0cbc2f5a0f585d4cbfd5fae2f326601f04",
+   "target": "Trial Illusion (AFK trial)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "灵兽谷（宠物副本）",
+   "source": "灵兽谷（宠物副本）",
+   "source_sha256": "a79bc7459959e12aca2a7b3fa52108e051a4db50b7afcd29ee454e59dd5b06b9",
+   "target": "Spirit Beast Valley (pet dungeon)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "御风台（坐骑副本）",
+   "source": "御风台（坐骑副本）",
+   "source_sha256": "9a3f47c7b8810ba2586e4c99d7cd5fe2ffb0e9007f71a8712c947a81c8bd7aae",
+   "target": "Wind Terrace (mount dungeon)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "通天塔（30层周榜）",
+   "source": "通天塔（30层周榜）",
+   "source_sha256": "6a0af64c27fa13d9329c676ccc42f0a616d5b9c1ea262021390ba87539f20517",
+   "target": "Sky Tower (30 floors, weekly ranking)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "御风台",
+   "source": "御风台",
+   "source_sha256": "995731695b2092ac3ae870292d602dce9c415a8701c890e876784b0fed912044",
+   "target": "Wind Terrace",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T1 凡材",
+   "source": "T1 凡材",
+   "source_sha256": "abd1e1767c3c576ba79e5902e738dac8ae676890e62c369d57bdf42c9dd3c8e7",
+   "target": "T1 mortal materials",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T1~T2 凡灵材",
+   "source": "T1~T2 凡灵材",
+   "source_sha256": "69033dc986e75d75806659070fd7db02e9a7ceaecbeede88b04160c109592039",
+   "target": "T1-T2 materials",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T2 灵材",
+   "source": "T2 灵材",
+   "source_sha256": "64b3fdf4c0056985043cf67e973812490490905f5642d6909f3bfb01354ca3c5",
+   "target": "T2 spirit materials",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T2~T3 灵宝材",
+   "source": "T2~T3 灵宝材",
+   "source_sha256": "ece71b30786db92f045883b685d6dc6b69b606ae0a09f98b2b58f1b805b8a872",
+   "target": "T2-T3 materials",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T3 宝材",
+   "source": "T3 宝材",
+   "source_sha256": "935999998bbbb76bfeac46a8a2e4785fe42932ed25f1913001117fda5f91173f",
+   "target": "T3 treasure materials",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T3 宝材(顶)",
+   "source": "T3 宝材(顶)",
+   "source_sha256": "c3026259d19da583681a39e7a8858e64732950fee07b284aa338ad5e8f35b7de",
+   "target": "T3 materials (best)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T4 仙材(初)",
+   "source": "T4 仙材(初)",
+   "source_sha256": "4cfc0fe08b546d2ff30885ab64e8e37469a0a05d0666cc5a607c2783b7e3a21e",
+   "target": "T4 materials (entry)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T4 仙材(高)",
+   "source": "T4 仙材(高)",
+   "source_sha256": "bd3a1175a70dd7528469888a8a68faf32da5ed6f9a00fe33847f88435f6020e4",
+   "target": "T4 materials (high)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T4 仙材(密)",
+   "source": "T4 仙材(密)",
+   "source_sha256": "9386e7a2ec68c657a655236aed0a8947cbf4ccf33c972c05eccf8ea45c7a7f62",
+   "target": "T4 materials (dense)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T4~T5 过渡",
+   "source": "T4~T5 过渡",
+   "source_sha256": "a8baf5869f8992a817993a32e78ac75e4e2f156ec9dd1162cfb675146ad8c96c",
+   "target": "T4-T5 transition",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T5 神材",
+   "source": "T5 神材",
+   "source_sha256": "d3dd80369037c394adf0dadc9eb34c79ff3b5e67d7b3c3793202b4db953e9596",
+   "target": "T5 divine materials",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T5 神材(初)",
+   "source": "T5 神材(初)",
+   "source_sha256": "799b94fb780339e5cb72bfc583aaffc14df61623ec46bfb25d6951bbfd1a1d6b",
+   "target": "T5 materials (entry)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T5 神材(密)",
+   "source": "T5 神材(密)",
+   "source_sha256": "9145f67f6c0ee43ed567baca195d23f07e8d97de9d77614b32cfc0b2dbd4f96f",
+   "target": "T5 materials (dense)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T5 神材+双倍精英",
+   "source": "T5 神材+双倍精英",
+   "source_sha256": "4158d7de6d80454cd8090e81dcae792c0a16d69956e30c1670c89896e2a9c74c",
+   "target": "T5 materials + double elites",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "T5 神材+高密度精英",
+   "source": "T5 神材+高密度精英",
+   "source_sha256": "fba3a566d27af92193c079c70e81350e85d09cacddb4333cb74f7a11a21c81b8",
+   "target": "T5 materials + many elites",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "东1·新手挂机",
+   "source": "东1·新手挂机",
+   "source_sha256": "fc0ad1627c149bc5dcb3addbce895fac66936c9681f02e7c28062fa1ff7b8a8e",
+   "target": "East 1: beginner AFK",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "东2·华东进阶",
+   "source": "东2·华东进阶",
+   "source_sha256": "382b1c728ec47b864cf2bff5dc4c5aa32e75e3cbbb292edb5dbdbda9072222ab",
+   "target": "East 2: advanced",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "东2·华东顶峰",
+   "source": "东2·华东顶峰",
+   "source_sha256": "2be39d7ddb90c8c703baba9964b3d793920ed5f895c2ff69544da96fcbddd7c6",
+   "target": "East 2: peak",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "中1·华中初阶",
+   "source": "中1·华中初阶",
+   "source_sha256": "ed5fadfe65330de1db5f350aed643142451ecaf9ce386018ecdeaafb4eeb7068",
+   "target": "Central 1: entry",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "中2·华中中阶",
+   "source": "中2·华中中阶",
+   "source_sha256": "4192b6b888941407f75b040f2951a283977bca950f3ae80ec3908d12a03f0639",
+   "target": "Central 2: middle",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "中3·华中高阶",
+   "source": "中3·华中高阶",
+   "source_sha256": "a3cca9735a4ca4729b64569e694b4d580edaf861999dfef29a2e8a6adb184987",
+   "target": "Central 3: high",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "中4·华中险境",
+   "source": "中4·华中险境",
+   "source_sha256": "fb05d830f4b4e2cf8cec896e7e28d4e5dd28d1d8ab82194b10e06b6a1a766525",
+   "target": "Central 4: perilous",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "中5·终极深渊",
+   "source": "中5·终极深渊",
+   "source_sha256": "2a09f9486d54e4f0e73d51da2c1c4a597cd13562680fa5d3d2fd076a7c297097",
+   "target": "Central 5: final abyss",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "中5·绝巅深渊",
+   "source": "中5·绝巅深渊",
+   "source_sha256": "d542069d7276d5d091de04e1c35808eea2d3937a627cfbeff497264339249600",
+   "target": "Central 5: summit abyss",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "主城摆摊/工坊",
+   "source": "主城摆摊/工坊",
+   "source_sha256": "6b36f97afe48800e4cbad4a1ac0cb523012807d6fba73630b909c29d50ea9324",
+   "target": "City stalls and workshop",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "华中补给枢纽",
+   "source": "华中补给枢纽",
+   "source_sha256": "f13d8c8a38b419ecf04d1b6322b5ad89724d722031d3bdd5ac457d658311e898",
+   "target": "Central China supply hub",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "华中重镇",
+   "source": "华中重镇",
+   "source_sha256": "8f6f806c3c2270d06e3e9917b72e561d0f8d9e4c51c2f328bc9c54cff21060a9",
+   "target": "Central China stronghold",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "安全主城",
+   "source": "安全主城",
+   "source_sha256": "c0235e98144cca35cf30895d7ab705a939cffbdcce5c48ffa213d59c508d8044",
+   "target": "Safe city",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "付费挂机宝洞",
+   "source": "付费挂机宝洞",
+   "source_sha256": "2c5ffa76356561745c47b3f7e00f1a51ff839c72f7b8eb990fae9274e692023f",
+   "target": "Paid AFK cave",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "毕业双金胚子圣地",
+   "source": "毕业双金胚子圣地",
+   "source_sha256": "c6ddd7b9924149f429dda1999e3ef602c2552287f7a7c7d0e27f3648cd24afe0",
+   "target": "Best place for double-gold gear",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "秘境·挂机宝洞",
+   "source": "秘境·挂机宝洞",
+   "source_sha256": "59bb636f5da5a294e459d249072d53a28063bcab9195c1da40e5b548493a20d9",
+   "target": "Secret realm: AFK cave",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "秘境·试炼幻境",
+   "source": "秘境·试炼幻境",
+   "source_sha256": "a9a87d3cc2ae9bd7005934095efe2059f9c618aab33b1c57c8762b64dbe53d03",
+   "target": "Secret realm: Trial Illusion",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "高阶试炼秘境",
+   "source": "高阶试炼秘境",
+   "source_sha256": "e44382d1d9fdad9f820175645f8609056b316c7d69a6ef026f78e68b2c8a650b",
+   "target": "High-level trial realm",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "初入仙途",
+   "source": "初入仙途",
+   "source_sha256": "3c0bb3ffc16dac42819d0b89c9e905bdcff75d1df2d4d27587c52edad7bf10f0",
+   "target": "First Steps to Immortality",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "三飞问道",
+   "source": "三飞问道",
+   "source_sha256": "90e2caf8a5f5a5e1bda7fdbf0ef2718858a6ca14d9105ece99e5aa2dd78ce546",
+   "target": "Third Ascension Seeker",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "四飞登仙",
+   "source": "四飞登仙",
+   "source_sha256": "8656c800696eb2a2fdd5e9627fda182a8359d62df639d92ed8300c818125cd13",
+   "target": "Fourth Ascension Immortal",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "神仙眷侣",
+   "source": "神仙眷侣",
+   "source_sha256": "675b0e4bc65692601b809ecb12b855b5b6f2bd90cb5680287a2fee6c0a0febd7",
+   "target": "Immortal Couple",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "华中试炼者",
+   "source": "华中试炼者",
+   "source_sha256": "a1f1cd3e9ce5bf303e0802c64990c7153592e99b7a60662a62793d088879dbfd",
+   "target": "Central China Challenger",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "天命打宝人",
+   "source": "天命打宝人",
+   "source_sha256": "b3d61d4a16aa5497649f6a92de206dcc968d87a6af94278fbf03476a9d492a8a",
+   "target": "Fated Treasure Hunter",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "绝世神匠",
+   "source": "绝世神匠",
+   "source_sha256": "08a7c1332e1da0cf0b276572c9b19a816d0bea953a7c7fb74ebd951b2dee4ff5",
+   "target": "Peerless Divine Smith",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "魔尊克星",
+   "source": "魔尊克星",
+   "source_sha256": "7eec8041750093d7fb1634e7d0a0107a227158f35002fd14b851fff4bf8ec849",
+   "target": "Demon Lords' Bane",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "五神镇压者",
+   "source": "五神镇压者",
+   "source_sha256": "1e2ac90f58b0f4162e94932cc51bac8fd2e9d4ff31b72847b0f75e27d35de268",
+   "target": "Subduer of the Five",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "登云客",
+   "source": "登云客",
+   "source_sha256": "d096c8348731a2c6dc1d12377801a3b4a92bb769d5ba64019d4c1a32e5a6f1aa",
+   "target": "Cloud Climber",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "破界者",
+   "source": "破界者",
+   "source_sha256": "f3fef616248fb235d8ce88d329f7e29a4324f92bde2675e08e1c9f5b83019dce",
+   "target": "Realm Breaker",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "登峰造极",
+   "source": "登峰造极",
+   "source_sha256": "45c0c697eff9d5c98372c31a7a57e0e1f7bbd0a6732ff194e5f94c7f8e14a891",
+   "target": "Peak of Perfection",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "摘星问道",
+   "source": "摘星问道",
+   "source_sha256": "84b288f26cb32a90654117eeaa10a0c9b6fad86e635becde3071eeff277277c1",
+   "target": "Star Picker",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "凌霄尊者",
+   "source": "凌霄尊者",
+   "source_sha256": "36175fd3ce2a3f9e67703532306bf45b18f43afc25bfeefb9641609f829f63c3",
+   "target": "Lord of the High Clouds",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "通天剑圣",
+   "source": "通天剑圣",
+   "source_sha256": "67c9da479a41e8fb3e4118708ec89e6eb6f165a2de213d8614adc4b84a429753",
+   "target": "Sky Tower Sword Saint",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "灵兽知己",
+   "source": "灵兽知己",
+   "source_sha256": "a09ec9d31a4837787c15838330e177c82c8c2ecf66418412a0b47a40aa9356f5",
+   "target": "Friend of Spirit Beasts",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "神兽之主",
+   "source": "神兽之主",
+   "source_sha256": "33fcd58b71170ac861b332e0ac3151c302dea8dcb10e4b37a608fc7bf3a8669c",
+   "target": "Master of Divine Beasts",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "万兽至尊",
+   "source": "万兽至尊",
+   "source_sha256": "13b6d592384277563bfec8d030ebd3a01d36fcda7e663e30bde353163dc322d8",
+   "target": "Sovereign of All Beasts",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "御风仙尊",
+   "source": "御风仙尊",
+   "source_sha256": "a1433a7ae22c92a3b3cc47e839db69e88fa1fc5dc4e75c826cbabe90ef37996b",
+   "target": "Wind-Riding Immortal",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "点石成金",
+   "source": "点石成金",
+   "source_sha256": "aab1bb5cbb4bb20d17dcba077ed99e8a7b554b7f2e3119a399e2230a3386dc99",
+   "target": "Golden Touch",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "金身护体",
+   "source": "金身护体",
+   "source_sha256": "1fb5a4c9ae692d3ba1c54ad10faae12f103d2970642407bc4dfc04fe3f71d248",
+   "target": "Golden Body",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "江南巨贾",
+   "source": "江南巨贾",
+   "source_sha256": "76ba8eefa9347d7228b6f2e572ae19949f3f0fbb8568989b8145b433d63f1ad1",
+   "target": "Merchant Prince of Jiangnan",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "富甲九州",
+   "source": "富甲九州",
+   "source_sha256": "7318aeee6078b901c34d6b3bea5c10659136f8fa778f78cdde01e49e9498ed41",
+   "target": "Richest in the Nine Provinces",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "初涉图鉴",
+   "source": "初涉图鉴",
+   "source_sha256": "8a666054b899966ed2d3cf436446f104a0d869f16dea063c02b88822c44d75df",
+   "target": "New Collector",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "名动一方",
+   "source": "名动一方",
+   "source_sha256": "70197c39a0929224cf7db8795b1c3851e0fa96bf6dff2f1dff902ca82d13083a",
+   "target": "Known in the Region",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "九州闻达",
+   "source": "九州闻达",
+   "source_sha256": "be95501bc57638f2f591faebed910f9e24d078a4f810caf50963e19838e993c7",
+   "target": "Known in the Nine Provinces",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "绝代风华",
+   "source": "绝代风华",
+   "source_sha256": "234ba269814ee4417993b8bd7abb330e27dd5e5287acb615f81734bc8e144df2",
+   "target": "Unrivalled Splendor",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "万古留名",
+   "source": "万古留名",
+   "source_sha256": "eed062b5b199deac35d8fcc086025c35e19dd323f47f25c64dde3f2937acd59b",
+   "target": "Name for the Ages",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "踏入《仙侣奇缘 3.0》新江湖的起点印记。",
+   "source": "踏入《仙侣奇缘 3.0》新江湖的起点印记。",
+   "source_sha256": "0ebab2c261fd2eb2fee77398a8810882c9ee4cde7973ba6a7f0640c41c30bb30",
+   "target": "The mark of your first step into the new world of XLQY 3.0.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "历经三次飞升蜕变，气脉通明。",
+   "source": "历经三次飞升蜕变，气脉通明。",
+   "source_sha256": "6b343151c4106b5f294d13e66f2998d2b8070ad2202a2a5cc1195c5cf9618b7f",
+   "target": "Changed by three Ascensions, your meridians shine clear.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "四飞超凡入圣，俯瞰九州风云。",
+   "source": "四飞超凡入圣，俯瞰九州风云。",
+   "source_sha256": "1d0d3688686d4df85051be99e26f2ccbceac093ae38b90afa16e33561deb1e15",
+   "target": "Four Ascensions made you a saint who looks down on the Nine Provinces.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "同游三界，白首不离。",
+   "source": "同游三界，白首不离。",
+   "source_sha256": "85cbff547247f5498b4bedb7278094e577c3926435919a39d589beaea76ef5f2",
+   "target": "Together through the Three Realms until your hair turns white.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "在禁止挂机与免死丹的华中硬核区亲手搏得金词条装备。",
+   "source": "在禁止挂机与免死丹的华中硬核区亲手搏得金词条装备。",
+   "source_sha256": "ef1f0d79155a28d504c1897b66524c643e9298ff36233ea334f79832d5eaed89",
+   "target": "You won gear with a gold attribute by hand in Central China, where AFK play and Death Ward Pills do not work.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "气运加身，亲手击杀野外怪物直爆神级装备。",
+   "source": "气运加身，亲手击杀野外怪物直爆神级装备。",
+   "source_sha256": "30fcb5cab5c3dcb53016f30ed8f177526238ba7fc91463e4f289a7340c621586",
+   "target": "Fortune smiled: a field monster you killed dropped Divine Gear.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "拥有三金词条传世神兵，举世难寻。",
+   "source": "拥有三金词条传世神兵，举世难寻。",
+   "source_sha256": "3c08f9296b3c727f2e0d2439f3f4edecbe3a893876092b7ff8e151f2b878ac23",
+   "target": "Owner of a legendary piece with three gold attributes.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "凭个人最高伤害独享华中定点首领归属（7天竞技限时，不可续期）。",
+   "source": "凭个人最高伤害独享华中定点首领归属（7天竞技限时，不可续期）。",
+   "source_sha256": "d2f54b9004338ef38e6ae56b3d1599a6da129c79a26b62146848b9e0d16243d9",
+   "target": "You dealt the most damage to a boss of Central China and won its loot (7 days, cannot be extended).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "在五首领同波降临混战中力压群雄夺得归属（7天竞技限时，不可续期）。",
+   "source": "在五首领同波降临混战中力压群雄夺得归属（7天竞技限时，不可续期）。",
+   "source_sha256": "0fbea24cbe12e91195697bbd9a6fb4d40188c2f1e3d016b0b8e157025709f634",
+   "target": "You beat everyone else to a boss when all five came at once (7 days, cannot be extended).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "步入通天塔十重云境。",
+   "source": "步入通天塔十重云境。",
+   "source_sha256": "6eb8fa51ba67028180d2aba5dcd53aa995d92627de19cdeeb4ca6d48e1fc6df4",
+   "target": "You reached the tenth floor of the Sky Tower.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "连破通天塔二十层强敌。",
+   "source": "连破通天塔二十层强敌。",
+   "source_sha256": "214f1675c5844ea92c66b3e75f2aca3bfbeb7dc16bdf219efaabd4cd07ec7b90",
+   "target": "You fought through twenty floors of the Sky Tower.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "问鼎通天塔最高第三十层。",
+   "source": "问鼎通天塔最高第三十层。",
+   "source_sha256": "7485cdceadb2e57ebd1083024ed5b1747799910271f04d7a7fafa1fa2a57097f",
+   "target": "You conquered floor 30, the top of the Sky Tower.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "本周通天塔全服前十荣耀（7天限时，下周重新打榜争夺）。",
+   "source": "本周通天塔全服前十荣耀（7天限时，下周重新打榜争夺）。",
+   "source_sha256": "c503f9238bb7e058702c6061316344e6101e00d91433b12f23d368b5ff7002f9",
+   "target": "Among the ten best of the Sky Tower this week (7 days, contested again next week).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "本周通天塔全服前三强者（7天限时，下周重新打榜争夺）。",
+   "source": "本周通天塔全服前三强者（7天限时，下周重新打榜争夺）。",
+   "source_sha256": "ebb96a1386c25eb7d15e2e4a8f332a1a658ee48f324fcfc64ad5f23e40728a49",
+   "target": "Among the three best of the Sky Tower this week (7 days, contested again next week).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "全服唯一通天塔周榜榜首无上荣耀（7天限时，下周重新打榜争夺）。",
+   "source": "全服唯一通天塔周榜榜首无上荣耀（7天限时，下周重新打榜争夺）。",
+   "source_sha256": "4b0dab7c86d1189a8b84290a64e10fa4a10f036d0500bf6c4ee09de1be453b05",
+   "target": "The one and only champion of the weekly Sky Tower ranking (7 days, contested again next week).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "与天兽令唤出的珍稀灵兽缔结羁绊。",
+   "source": "与天兽令唤出的珍稀灵兽缔结羁绊。",
+   "source_sha256": "7a5fd5340a02b5c768929457801207fe64d2ab1dfaa93080002c1c83eb1c14d5",
+   "target": "You bonded with a rare beast called by a Celestial Beast Token.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "驾驭传世神兽纵横三界。",
+   "source": "驾驭传世神兽纵横三界。",
+   "source_sha256": "663b1ec2d6b6763fe142a22bac049b90d54383f0f6e8dfd9847ffb26c1543b98",
+   "target": "You roam the Three Realms with a legendary beast.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "红斗篷、冬之仙子、启娴仙子、雪刃虎、齐天大圣、从从、金猪等传世神兽尽入麾下。",
+   "source": "红斗篷、冬之仙子、启娴仙子、雪刃虎、齐天大圣、从从、金猪等传世神兽尽入麾下。",
+   "source_sha256": "be770fe0b82fa2e50246f7fd97dc884a06e20d03cb72f8a7d95b74229f8491e1",
+   "target": "Red Cloak, Winter Fairy, Qixian Fairy, Snowblade Tiger, Great Sage, Congcong, Golden Pig: legendary beasts all follow you.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "驯服稀有世界首领掉落的词条灵骑。",
+   "source": "驯服稀有世界首领掉落的词条灵骑。",
+   "source_sha256": "187a4f798ce688be510e128f752541ab30f815223a619e724201b0f480cdefce",
+   "target": "You tamed a mount with special attributes dropped by a rare World Boss.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "善用寻道大千自动滤装，化废铁为灵财。",
+   "source": "善用寻道大千自动滤装，化废铁为灵财。",
+   "source_sha256": "1380696bea1bba2373427e3f7f76ca1da8208e33f3bc5ce66d3b284dafc31e1f",
+   "target": "You let the gear filter turn scrap into wealth.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "一掷五百万钱服下免死神丹，万劫不侵。",
+   "source": "一掷五百万钱服下免死神丹，万劫不侵。",
+   "source_sha256": "b95cbf4ba859fb5dfba65b717c369a6b8984a384e79eafe98b0308cb9fff8f03",
+   "target": "You swallowed a Death Ward Pill worth 5,000,000 coins. Nothing can touch you.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "杭州城零税摆摊闻名遐迩的大掌柜。",
+   "source": "杭州城零税摆摊闻名遐迩的大掌柜。",
+   "source_sha256": "decc0aae4cee0c689d82087561699f0836d77b8a18836c6f395ae32f6e3bbed6",
+   "target": "The famous stall keeper of tax-free Hangzhou.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "坐拥十亿金钱，富冠天下。",
+   "source": "坐拥十亿金钱，富冠天下。",
+   "source_sha256": "7203cb283d495f8d9b5ef7da77a9720ffd22e0dfaa80ba3efd9775a35e99f2c7",
+   "target": "A fortune of 1,000,000,000 coins, the greatest under heaven.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "开启新手大礼包自动解锁",
+   "source": "开启新手大礼包自动解锁",
+   "source_sha256": "d56eae7d2faf55b70f45e08b61556d92afdaf02b6dd29a87c4c06ab005d7565c",
+   "target": "Unlocked by opening the Beginner Pack",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "角色完成第三次飞升",
+   "source": "角色完成第三次飞升",
+   "source_sha256": "40a173451c3e7e8eb0a28c220e5188cd72daab6c631827bc8d5b7ea287d63356",
+   "target": "Complete the Third Ascension",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "角色完成第四次飞升",
+   "source": "角色完成第四次飞升",
+   "source_sha256": "d77437cda4a44e7e6850ed7b231e86c1fb0bd212adb9c9005dee6db1fb51a299",
+   "target": "Complete the Fourth Ascension",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "与伴侣喜结良缘",
+   "source": "与伴侣喜结良缘",
+   "source_sha256": "f7c00ee3cfd4dbc6b788efda78588034c4d95d7a609093fb5e4702e3743df3f1",
+   "target": "Get married",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "在华中手打区首次爆出含金色词条的装备",
+   "source": "在华中手打区首次爆出含金色词条的装备",
+   "source_sha256": "b62ee4a748aa559a54b8232728ab104324f394da93edd8193dd6a84f158ed78e",
+   "target": "Get your first drop with a gold attribute in Central China",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "野外打怪首次直接掉落「神器」",
+   "source": "野外打怪首次直接掉落「神器」",
+   "source_sha256": "8b92043d4409ceda807877a161ef6a9bea822d7dd6434edc30068dfc2e118c3b",
+   "target": "Get your first Divine Gear drop from a field monster",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "获得含 3 条金色词条的神器",
+   "source": "获得含 3 条金色词条的神器",
+   "source_sha256": "1d78d00dc0d89390e1be03b593c49bae39eab17a467b070d46fcfe2e81325835",
+   "target": "Get Divine Gear with 3 gold attributes",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "单人最高伤害击杀武当魔尊 / 衡山妖王 / 洞庭蛟龙（7天）",
+   "source": "单人最高伤害击杀武当魔尊 / 衡山妖王 / 洞庭蛟龙（7天）",
+   "source_sha256": "42fc4132ae05e3b58ea7ae9dda162d32b1dda0618e59f4f6b16bab0113493f54",
+   "target": "Deal the most damage to the Wudang Demon Lord, the Demon King of Mount Heng or the Dongting Jiaolong (7 days)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "单人最高伤害击杀 5 大稀有世界首领之一（7天）",
+   "source": "单人最高伤害击杀 5 大稀有世界首领之一（7天）",
+   "source_sha256": "382cbfc534992f1592738f50f2e56c675f830f959487f3e92ce28df8ac99480e",
+   "target": "Deal the most damage to one of the 5 rare World Bosses (7 days)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "通天塔单次突破第 10 层",
+   "source": "通天塔单次突破第 10 层",
+   "source_sha256": "819f30c5aa5d579e2a6eb2cc2c390589edd21e45950972dc4b602c4ff4d2d5f6",
+   "target": "Clear floor 10 of the Sky Tower",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "通天塔单次突破第 20 层",
+   "source": "通天塔单次突破第 20 层",
+   "source_sha256": "0d88337ce6c6122d9f7a7240d4252ce1acacc83bd80c4298e95cbdf811c4b935",
+   "target": "Clear floor 20 of the Sky Tower",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "通天塔通关第 30 层",
+   "source": "通天塔通关第 30 层",
+   "source_sha256": "6ceeec9d3a0ee9ca3eb3f43b51594c1439e82bc24aae01c294cc4237cc524726",
+   "target": "Clear floor 30 of the Sky Tower",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "每周日 24:00 通天塔周榜结算第 4–10 名（7天）",
+   "source": "每周日 24:00 通天塔周榜结算第 4–10 名（7天）",
+   "source_sha256": "ef71c6c5581268a20d19c05be7d3a114b73ee7be237084708dab5a7c30e7fa39",
+   "target": "Rank 4-10 in the Sky Tower at midnight on Sunday (7 days)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "每周日 24:00 通天塔周榜结算第 2–3 名（7天）",
+   "source": "每周日 24:00 通天塔周榜结算第 2–3 名（7天）",
+   "source_sha256": "fecac7bb2cc6ab7ac7bd49202f62cc6c418f99c770ac98fa020373a6f6a80751",
+   "target": "Rank 2-3 in the Sky Tower at midnight on Sunday (7 days)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "每周日 24:00 通天塔周榜结算第 1 名（7天）",
+   "source": "每周日 24:00 通天塔周榜结算第 1 名（7天）",
+   "source_sha256": "841cb1ed342e358313c926b0e426e5f4608cdd26ded1c0d1d3a24722f6dcee64",
+   "target": "Rank 1 in the Sky Tower at midnight on Sunday (7 days)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "通过天兽令摇奖获得首只珍稀灵兽",
+   "source": "通过天兽令摇奖获得首只珍稀灵兽",
+   "source_sha256": "68565843f9d7458d276db7a9834ce98b10d88ecfcc0b1b3148046259a97c7758",
+   "target": "Get your first rare beast with a Celestial Beast Token",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "获得任意一只传世神兽",
+   "source": "获得任意一只传世神兽",
+   "source_sha256": "775aaff59286a1e2b3b1a004243e33b26aed390b1a3ebbf2f2e1b2e018267aa8",
+   "target": "Get any legendary beast",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "累计收集任意 6 只不同传世神兽",
+   "source": "累计收集任意 6 只不同传世神兽",
+   "source_sha256": "72bc384849dd55e8de2210ade1dd6a1e86cae44ae11d5a8fd298b207f0d51b1c",
+   "target": "Collect 6 different legendary beasts",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "击败稀有世界首领爆出带特殊词条坐骑",
+   "source": "击败稀有世界首领爆出带特殊词条坐骑",
+   "source_sha256": "c193a109cd5dc4be69fe4cbb6299a15c1396919841feff62e31ec086a5103aa3",
+   "target": "Get a mount with special attributes from a rare World Boss",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "累计通过寻道大千回收满 100 件装备",
+   "source": "累计通过寻道大千回收满 100 件装备",
+   "source_sha256": "55afd911b8c2eb156ff0984cd1393a129b8388d6729a253b5d61257bd4a8963b",
+   "target": "Recycle 100 pieces of gear with the gear filter",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "首次服用 24 小时「免死丹」",
+   "source": "首次服用 24 小时「免死丹」",
+   "source_sha256": "17af85fb6ad814991d33bedf9330d1c9b1a6822a368ec6402b310586fce553a4",
+   "target": "Take your first Death Ward Pill (24 hours)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "通过自由摆摊累计成交额突破 1 亿钱",
+   "source": "通过自由摆摊累计成交额突破 1 亿钱",
+   "source_sha256": "650cc8a74ccb816ca0aaa4db752a78e37c39cb599716eb2b685f6fd0e8d869ef",
+   "target": "Sell goods worth 100,000,000 coins at your stall",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "随身携带金钱达到 10 亿钱",
+   "source": "随身携带金钱达到 10 亿钱",
+   "source_sha256": "8c905baa324ba5707bfa1764b513177f4b5f9eef482029209611811bde42f18e",
+   "target": "Carry 1,000,000,000 coins",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "三藏洗髓经",
+   "source": "三藏洗髓经",
+   "source_sha256": "93a5a04f0aab4c2e0190ecedfbd02ae2f387da6cbd56b12c1c2b9d6e1463d032",
+   "target": "Sanzang Marrow Sutra",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "五行专精",
+   "source": "五行专精",
+   "source_sha256": "bd5769dff16d0e72b9d4e9f4a32d7daf050ec26ae951959a9ecf0f7811b7f620",
+   "target": "Five Elements",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "八爪鱼",
+   "source": "八爪鱼",
+   "source_sha256": "9979bb29388547843f454489ff5f46051c84004437f302138c9f45008eb74030",
+   "target": "Octopus",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "凶僧",
+   "source": "凶僧",
+   "source_sha256": "8391567039e9f7dce5d596c8ff9a61b65a15254b694152a6b17aa98918f956b5",
+   "target": "Fierce Monk",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "凶狼怪",
+   "source": "凶狼怪",
+   "source_sha256": "e32fb00b14316c0c7859c8abf5bcc70144b7d69ef087b5d0be5b7bea0308d48d",
+   "target": "Fierce Wolf Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "凶鬼屠魔",
+   "source": "凶鬼屠魔",
+   "source_sha256": "c18518d425d0421e83f1e78f79f8691a8e7d1435e5e69f959c85916ca12721e0",
+   "target": "Fierce Demon Slayer",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "双斧猪妖",
+   "source": "双斧猪妖",
+   "source_sha256": "23e2957ff3da883631ded06710aa351ba4e028685952fe11b125d41d8238baf8",
+   "target": "Twin-Axe Boar Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "吊睛虎",
+   "source": "吊睛虎",
+   "source_sha256": "0181bc16e1c3bebdf56f3c791107fb428a1f3683ad6978479bf59a988c9282a9",
+   "target": "Glaring Tiger",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "吸血蝙蝠",
+   "source": "吸血蝙蝠",
+   "source_sha256": "8886a497a623bb64a493394e38d6188ed9cb2839b7632fa90bcbfb3e5b069e10",
+   "target": "Bloodsucker Bat",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "吸血（续航）",
+   "source": "吸血（续航）",
+   "source_sha256": "24f155c2d5bec5a60a0cff00d3d2dc7757558ca1c4937aaa1dfeff7c81f56836",
+   "target": "Leech (Healing)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "四角鹿",
+   "source": "四角鹿",
+   "source_sha256": "06a1cc81e58f5a2b7ead24bf7b6092ea70683ff880cf59e3cef16081c053426e",
+   "target": "Four-Horned Deer",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "固元（气血）",
+   "source": "固元（气血）",
+   "source_sha256": "3b408145001988027927389ff16d53d892dac177497a35f17aec90d2f54b2e07",
+   "target": "Vigor (Life)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "土匪",
+   "source": "土匪",
+   "source_sha256": "c0271e86f5b941720b543e2979fa4ed51007e7293f1d8f95d20c2e3e4c0eb21a",
+   "target": "Bandit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "地府青羊魔",
+   "source": "地府青羊魔",
+   "source_sha256": "1ad2a01eee13a9a0a38518390bd5433d89f3fcd56105dc7b4d590d1b3eb9f32f",
+   "target": "Underworld Blue Goat Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "大力狼魔",
+   "source": "大力狼魔",
+   "source_sha256": "2d52aff7c95806064e94423f0b410aae9c6f0ff0336b55df009a6622d268c7b0",
+   "target": "Mighty Wolf Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "天兽令",
+   "source": "天兽令",
+   "source_sha256": "6ca3bd18c7570cf38f919d666dcc04c0027a6f4e756d9fff82131c33436eaf6f",
+   "target": "Celestial Beast Token",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "女狐妖",
+   "source": "女狐妖",
+   "source_sha256": "6df9d3cd0634469388a131cc92e5f8e724f2960c23e27f1127203a53eaa46608",
+   "target": "Female Fox Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "宠物忠诚卷轴",
+   "source": "宠物忠诚卷轴",
+   "source_sha256": "e36c07cb1e04b3d2357f4a88badaabf904d737337212904b0e327f0029751718",
+   "target": "Pet Loyalty Scroll",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "尚儒徙心经",
+   "source": "尚儒徙心经",
+   "source_sha256": "376f80bddd04f43c6a6979b6f4a617b6d473b0d5335969daa55b1322659c12e6",
+   "target": "Shangru Mind Sutra",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "尸刀鬼",
+   "source": "尸刀鬼",
+   "source_sha256": "4b32a49cf3507cf0ff6a8b21074cb1bffd074eda6d6bbf8e30040d161da407be",
+   "target": "Corpse-Blade Ghost",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "山妖",
+   "source": "山妖",
+   "source_sha256": "3e25f05e10da322b6e49c48313e09cf99f33d9b2828eec02848bc0af2b17bf35",
+   "target": "Mountain Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "岩魔",
+   "source": "岩魔",
+   "source_sha256": "d5564280a533ad899241f3605e2102502423ad0437536351d1730ddd11f3f004",
+   "target": "Rock Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "巡湖虾兵",
+   "source": "巡湖虾兵",
+   "source_sha256": "b83b911cfa9a7cf1ca8d02194e049c50bc0d11350c1d913193cea26d14d48a5c",
+   "target": "Lake-Patrolling Shrimp Soldier",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "巨斧怪人",
+   "source": "巨斧怪人",
+   "source_sha256": "b821e8c624ed41f5597e4b68f9cbb9f58b7132fb3b25d4edeee5bb723d7a3a7a",
+   "target": "Greataxe Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "巨斧牛头怪",
+   "source": "巨斧牛头怪",
+   "source_sha256": "84f35040d5583765f226a3d7113721659eadfbcc89a4eefd499953b90a21f752",
+   "target": "Greataxe Ox Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "巨斧牛魔",
+   "source": "巨斧牛魔",
+   "source_sha256": "798fd31a25402dda5d982fea2d69b579da630dee91a24b2ba2b2b5a36d9c7360",
+   "target": "Greataxe Bull Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "巨爪熊怪",
+   "source": "巨爪熊怪",
+   "source_sha256": "a150dca555cf73d087df4d0ed0c04d0f5214c31797c832d77205c52fa3798df6",
+   "target": "Giant Claw Bear Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "幻影蝙蝠",
+   "source": "幻影蝙蝠",
+   "source_sha256": "b8f86429216958a9b431707fa0b7c7338087c38969b2271c1d44836f4bb87cae",
+   "target": "Phantom Bat",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "弯刀象魔",
+   "source": "弯刀象魔",
+   "source_sha256": "f27d36422172a0920190a35e56d6ada08a3a825e3f7034f6a2dd23a1d847b3e0",
+   "target": "Scimitar Elephant Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "强化幸运符",
+   "source": "强化幸运符",
+   "source_sha256": "5224e318274a2f3280072c28857091c053291dd2a9b538b3369d9d166c88a2a6",
+   "target": "Enhance Luck Talisman",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "斑纹虎",
+   "source": "斑纹虎",
+   "source_sha256": "98e383d7890cb5488aad3c4288faa085d46887a6426902a25aae8b0ddfcde490",
+   "target": "Striped Tiger",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "无头战甲魔",
+   "source": "无头战甲魔",
+   "source_sha256": "dac68170fc6517a5daa369735b24cd9db8073df7574fa16b8066a8f071cf5819",
+   "target": "Headless Armor Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "无头行尸",
+   "source": "无头行尸",
+   "source_sha256": "cd986b74b871a47eceb4e8264b5c0b47a231fccc2a91acae4f1de71999c47738",
+   "target": "Headless Corpse",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "无头鬼煞",
+   "source": "无头鬼煞",
+   "source_sha256": "c5311bb72fdadcd532af49d6caea5989f43648dd850e09d9f7a7200efb5e915f",
+   "target": "Headless Ghost Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "暗灵恶骨",
+   "source": "暗灵恶骨",
+   "source_sha256": "fea67c52425e14a018a3916fd05b442ab5d67c5a07e78ad2f4e99063ef798b9e",
+   "target": "Dark Spirit Bone",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "柳鬼",
+   "source": "柳鬼",
+   "source_sha256": "00c3ec5368c0453187eee720d246bfa34c213737d06d27a5ddf7c699b50d6ce6",
+   "target": "Willow Ghost",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "毒刺兰",
+   "source": "毒刺兰",
+   "source_sha256": "044308f406c53ce010ed207f50750d3c27a25944e805e93a310c2460f3918814",
+   "target": "Poison Thorn Orchid",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "水草",
+   "source": "水草",
+   "source_sha256": "8e964de07b373589468eb8cb725e79b19c61e2952cde402a470536bcee902300",
+   "target": "Water Weed",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "泠瑶归源经",
+   "source": "泠瑶归源经",
+   "source_sha256": "0611fed506a651475946a069c988fd75a85b1c689445f5953278bb41d83fc9ff",
+   "target": "Lingyao Origin Sutra",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "流星骷髅",
+   "source": "流星骷髅",
+   "source_sha256": "d5bbc1fb82abd32cd8e3d8ace9c03c1b19fab9d8f7d445411881bfecf362ad1e",
+   "target": "Meteor Skeleton",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "浣熊",
+   "source": "浣熊",
+   "source_sha256": "03dce434b12901644ddb8526704d38fc3c58c54f653615fe454b99f0a70bf3ed",
+   "target": "Raccoon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "游魂",
+   "source": "游魂",
+   "source_sha256": "d6c684f30f597b39efc9ec861225143a6097cc4ef9a1b492073a65ba381ba584",
+   "target": "Wandering Soul",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "湖底蛟怪",
+   "source": "湖底蛟怪",
+   "source_sha256": "fc3c7a45b66590e28c6939d6f4cb6a424cda19699a695f6495985c58dd666e26",
+   "target": "Lake Flood Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "火岩精",
+   "source": "火岩精",
+   "source_sha256": "aa9178c5df83fcc320078c7f6d4b84ef9c3a85f43597ad0858f23c4f57b0f909",
+   "target": "Fire Rock Spirit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "烈鬼巨象",
+   "source": "烈鬼巨象",
+   "source_sha256": "45bd5f3c9ad29d8c3c46a8907331fe87d8c38e08478ecccdf5a94a7b33e843e0",
+   "target": "Fierce Ghost Elephant",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "狐妖",
+   "source": "狐妖",
+   "source_sha256": "e7fdaccf40260bdbda3a3a99bc8629d2c5714a4b176ec3406fb1c8e9f2c64664",
+   "target": "Fox Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "独角仙",
+   "source": "独角仙",
+   "source_sha256": "ce06eb0b682f3d75d4f974c06a1e5419a52f6c57c6bc72d71e0128d0423a8861",
+   "target": "Horned Beetle",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "狼牙猪妖",
+   "source": "狼牙猪妖",
+   "source_sha256": "66935fd17304aedd1c6995b7c22310f40b9a2390cf40ba21959cc339cb2e77e4",
+   "target": "Wolf-Fang Boar Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "田螺",
+   "source": "田螺",
+   "source_sha256": "738dbe2915fe535435edd2f2c28bb1c2f4dabba15aed47548cccefc01d2f3510",
+   "target": "Field Snail",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "男狼妖",
+   "source": "男狼妖",
+   "source_sha256": "de668138d612fb68ae5c9d23e1c1d84a39a6a2e3d353b5f3a5ae838555494603",
+   "target": "Male Wolf Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "疾风（速/减伤）",
+   "source": "疾风（速/减伤）",
+   "source_sha256": "64f85c78a3911a9bdace3a8bb472d04cf249373f92f773b904598436bb079370",
+   "target": "Gale (Speed/Guard)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "白猪妖",
+   "source": "白猪妖",
+   "source_sha256": "c34f755ef9b192ca2b1b1b3f133f527d8894a5f64a16660fb682c3bb95239567",
+   "target": "White Boar Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "白骨女妖",
+   "source": "白骨女妖",
+   "source_sha256": "bc43e63f8a227c405d2d55327186309eb61c9d014e3023c206cb3aa4df05850d",
+   "target": "White Bone Demoness",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "真武返世经",
+   "source": "真武返世经",
+   "source_sha256": "b064719a7b819a5ee20621e32dd59c31462967d11742dac0bb84f7c218258f78",
+   "target": "Zhenwu Return Sutra",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "石傀儡",
+   "source": "石傀儡",
+   "source_sha256": "37b547cbec675d75ee41c1f3fc4b227e526fc96638631c707a25bf503b58098a",
+   "target": "Stone Puppet",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "石化僵尸",
+   "source": "石化僵尸",
+   "source_sha256": "e69fbf52c243ce768d962f894843fd80bc8f37551b596e324a0eac346afa1338",
+   "target": "Petrified Corpse",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "石皮鬼煞",
+   "source": "石皮鬼煞",
+   "source_sha256": "5b7bda2fdce54585806be23fa54e90f5ca68e3643e27dc058d815dc5862b257f",
+   "target": "Stone-Skin Ghost Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "石锤盗贼",
+   "source": "石锤盗贼",
+   "source_sha256": "b21e0a5862de4d317b1a32f56eea4159ee8851acda41adbd97d347e75785e18c",
+   "target": "Hammer Bandit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "石锤象魔",
+   "source": "石锤象魔",
+   "source_sha256": "923ad62df7a9332b8668a77acd1dcebc937aaa8b73099a07f492444cc8f22c94",
+   "target": "Hammer Demon Ele",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "破军（攻/暴）",
+   "source": "破军（攻/暴）",
+   "source_sha256": "829635ae7b0988ef2e27a5c638291a20d44ff3a3f29287540947605cbffb95e6",
+   "target": "Vanguard (Attack/Crit)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "精致升级宝石",
+   "source": "精致升级宝石",
+   "source_sha256": "db8d6512ebe29162b22d100fcd6c6911c5e76b7a4f76cf5d60d800dabbffa5a0",
+   "target": "Exquisite Lv Gem",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "红发响马",
+   "source": "红发响马",
+   "source_sha256": "12c3f529a7452fa62cc22115bcc63be6f9e8928fd9fe111caf8ac1c331f8c7ee",
+   "target": "Red-Hair Raider",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "红蚂蚁",
+   "source": "红蚂蚁",
+   "source_sha256": "b05d253a0f357f38a1c491d3785a4616a056595665032542f6fb03497588bef9",
+   "target": "Red Ant",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "红蝴蝶",
+   "source": "红蝴蝶",
+   "source_sha256": "1020ab21128fb92c7686238e6f4207386b3982194c3227b90aaff32e42b20470",
+   "target": "Red Butterfly",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "绿毛水龟",
+   "source": "绿毛水龟",
+   "source_sha256": "104da2b598db59682974dd6e1b931cd4e410c76797a86008edf5b9abd72bcf34",
+   "target": "Green-Fur Turtle",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "羊头妖人",
+   "source": "羊头妖人",
+   "source_sha256": "1ac383560a2a42a4f5ff2b4c96c74fc5164033a2e7e30d4d6732914858fc66b6",
+   "target": "Goat-Head Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "羊角流星",
+   "source": "羊角流星",
+   "source_sha256": "db0ca1cfb8002a8cdacfee52d5b3b85fbce2b2b5fec967fba3c93746237afc6b",
+   "target": "Horned Meteor",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "花斑豹",
+   "source": "花斑豹",
+   "source_sha256": "f1c4c3ad3debe00904f8e3f0e7976bad6f1fe0860c1ae28053cac4a3b2a4d1c5",
+   "target": "Spotted Leopard",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "花蝴蝶",
+   "source": "花蝴蝶",
+   "source_sha256": "ce22fba202df36c9c34c0f7741703dd6cc19df5d82fc6edfbc987ad4427495e1",
+   "target": "Flowery Butterfly",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "蓝蝴蝶",
+   "source": "蓝蝴蝶",
+   "source_sha256": "7e15875461fa5d8b284096f6e5adc1228b19c7b36054310c08684f47345307e1",
+   "target": "Blue Butterfly",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "虫怪",
+   "source": "虫怪",
+   "source_sha256": "52c403fa90e7199a491f9c8af1b2f16831f8252e1d78650fed8713d54c1df744",
+   "target": "Bug Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "虫精",
+   "source": "虫精",
+   "source_sha256": "9425d64597cd4db2d0ae036045011c83b06eac8c99fdbdf7a2baa7ebefa650cb",
+   "target": "Bug Spirit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "蛇精",
+   "source": "蛇精",
+   "source_sha256": "373be28f2804e42a3aa09959d6f77dd59ac9be9ba6c88c2d4fd86a3a1e542d28",
+   "target": "Snake Spirit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "蜥蜴",
+   "source": "蜥蜴",
+   "source_sha256": "f112c3aa7ecd0d2d73a8bf85f7764b463998bde8f31612697321cf8c199410e3",
+   "target": "Lizard",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "蝙蝠",
+   "source": "蝙蝠",
+   "source_sha256": "b2b532b9581742169bec108a3c85d0853aaf67199107dd0f7d10a06fd57f9d33",
+   "target": "Bat",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "螳螂",
+   "source": "螳螂",
+   "source_sha256": "ed2ea8a415ff1cfe38a7ea4223db1b10620868b0c01a115466866f00660447e2",
+   "target": "Mantis",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "血爪妖",
+   "source": "血爪妖",
+   "source_sha256": "b84fb265876ea30590f3c80cd442d7edada223f745294e6bb7f955e8cf83549c",
+   "target": "Bloodclaw Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "血祭葵",
+   "source": "血祭葵",
+   "source_sha256": "a38940802c5d8006ea09c7c6cb35346b40e6f51cd089ed77183e532adeff2bb8",
+   "target": "Blood Sacrifice Sunflower",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "豹王",
+   "source": "豹王",
+   "source_sha256": "123393822a489cdc7ebd215fda2a827e0144a504b166ddfea9e5e34527862e37",
+   "target": "Leopard King",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "赤血蝶",
+   "source": "赤血蝶",
+   "source_sha256": "abde6ae6005c510b8147e0be806b54b82d828541e60258e17152277d119bab04",
+   "target": "Crimson Blood Butterfly",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "走路草",
+   "source": "走路草",
+   "source_sha256": "b4720268cef75c429c3c16b63e84dc4dcd1c0a0b80919b2add571455eb05f575",
+   "target": "Walking Grass",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "转职丹",
+   "source": "转职丹",
+   "source_sha256": "c47287950d6fb4c02d5fd32bf757d741cf4c3daa49399d8afb65d0877f392398",
+   "target": "Class Change Pill",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "野山羊",
+   "source": "野山羊",
+   "source_sha256": "d9f021869320367ea6d569af4bc52bf2cd9015eb2eff6e635da7d40098ab4972",
+   "target": "Wild Goat",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "野菊精",
+   "source": "野菊精",
+   "source_sha256": "a9595266d4453301c0f5935f69f2088a6211db1d970ffffb443d3b0fe1b9ae12",
+   "target": "Wild Mum Spirit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "野蝎子",
+   "source": "野蝎子",
+   "source_sha256": "dab9b589f6601b284985f82e10d8a32c9d9b75d78be4b036b307363b8a6b0879",
+   "target": "Wild Scorpion",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "野象",
+   "source": "野象",
+   "source_sha256": "f87486e35536654f8b1c23852fb1266a24dd564920598982cc9d7c14ae3c7d1b",
+   "target": "Wild Elephant",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "金匙盗贼",
+   "source": "金匙盗贼",
+   "source_sha256": "1ffd3b793ea190df50f5337e39e7ffb8e64a25ffbed1c215d281625cd8a0c480",
+   "target": "Gold Key Bandit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "金甲牛头怪",
+   "source": "金甲牛头怪",
+   "source_sha256": "b0236f7e3e846230373f72f50d2a0a5350691b67ee0cf58e24c69e8b289e91e9",
+   "target": "Gold Armor Ox Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "金锤盗贼",
+   "source": "金锤盗贼",
+   "source_sha256": "1c7012d2dd9fec63b053923ecfdb0abef86a92f3b0778b1ebd1264dedf50bfd7",
+   "target": "Gold Hammer Bandit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "金鱼妖",
+   "source": "金鱼妖",
+   "source_sha256": "0000e15797d81d22d6154e7811692b88d3bda919e6ebde80e3063451398448ac",
+   "target": "Goldfish Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "金龟子",
+   "source": "金龟子",
+   "source_sha256": "cd05b3342c6acb72b099233ced5bdf4fa6b22834ff333be5ebe4f3a7fee544a8",
+   "target": "Gold Beetle",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "镇灵花妖",
+   "source": "镇灵花妖",
+   "source_sha256": "6f50cacd8f86d7f2076e6b91e07bddc77a713beec4e3d5163241f870fbfe1bad",
+   "target": "Guard Flower Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "阴无常",
+   "source": "阴无常",
+   "source_sha256": "dd00453ada439c23a96b10bef7f3791ad9bb38d0d1da7f9758ec7d764c4b7f40",
+   "target": "Yin Wuchang",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "雉鸡怪",
+   "source": "雉鸡怪",
+   "source_sha256": "ec17164bccb53231e40738aad06ff38bb0b7b7cc2cb7c26a239ca4b4f0a1e0fb",
+   "target": "Pheasant Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "青鱼妖",
+   "source": "青鱼妖",
+   "source_sha256": "ccb0d483ee9bd7824b0b54f69edcace1c24a98840af7008481093344123d2b31",
+   "target": "Qing Fish Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "食人花",
+   "source": "食人花",
+   "source_sha256": "1542afe504181ac1c091948bb14f4e6a4fc5e0cd404913a0a676872138992765",
+   "target": "Man-Eating Flower",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "食人草",
+   "source": "食人草",
+   "source_sha256": "9187f20d872fabb57d21b181ebab8d5990397278c7c61f2247d6f7d5e62ff5b3",
+   "target": "Man-Eating Grass",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "驯鹿",
+   "source": "驯鹿",
+   "source_sha256": "0bcc3ed0cba86151cc1ca6aea5bf62e50dfc859184dce1aff561ccce801c2bba",
+   "target": "Reindeer",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "鬼火骷髅",
+   "source": "鬼火骷髅",
+   "source_sha256": "b924898f675cd04c3e78115d779167ea2270d1d925189b9e1e0d34461fa8aab0",
+   "target": "Ghostfire Skeleton",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "魔石怪",
+   "source": "魔石怪",
+   "source_sha256": "e10fc65a3335ebd330cf647a27e49c99b55676bc607768f4cd2c5d5a6c886000",
+   "target": "Demon Stone Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "鳐",
+   "source": "鳐",
+   "source_sha256": "12486aa1fef222f0e24096e9ed7628bfd1621e7abcd4e3fc60799189266cf1b5",
+   "target": "Ray",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "麦草精",
+   "source": "麦草精",
+   "source_sha256": "566ab7774b5bb40f23128f89a45a0c1423660988548b438eba863e9db64cef17",
+   "target": "Wheat Spirit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "黑暗骨魔",
+   "source": "黑暗骨魔",
+   "source_sha256": "f9de8e13e706e3af8d422e41c1057c971f3dbf159689670c67abb3dc4a83b12d",
+   "target": "Dark Bone Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "黑熊怪",
+   "source": "黑熊怪",
+   "source_sha256": "1bb45c13a369116508959e05ed584f36049f31b154d034a3299cf619685f9022",
+   "target": "Black Bear Fiend",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "黑狼妖",
+   "source": "黑狼妖",
+   "source_sha256": "ad7b45b4eaf6616dd808568efbcc7866f0a7b68184314b5908daad77133922f7",
+   "target": "Black Wolf Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "黑猪妖",
+   "source": "黑猪妖",
+   "source_sha256": "26e4bc70d54cd26aa20630eb16f4254ed83e453ab1d1f01609dc6ec1d4978354",
+   "target": "Black Boar Demon",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "黑蚂蚁",
+   "source": "黑蚂蚁",
+   "source_sha256": "94602d1c152c1896c1efb464290e62d989fcd1b88188a66b50ea31169d66560b",
+   "target": "Black Ant",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "龟甲武士",
+   "source": "龟甲武士",
+   "source_sha256": "1e9bbd513fc8cc27c591acffc9067fbd138e09731f6ee6c465f2d8ff6772daff",
+   "target": "Turtle Warrior",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "释家",
+   "source": "释家",
+   "source_sha256": "e8c8f3c67eb79ada555c8962341b509944706bbd5ec2dbe18bd1b7890af9715e",
+   "target": "Buddhist",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "儒家",
+   "source": "儒家",
+   "source_sha256": "c51146217b6181f88f9873c35ff2f2c9cee23cb3f30f03fc09b4ab9130b033d7",
+   "target": "Scholar",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "道家",
+   "source": "道家",
+   "source_sha256": "d1e21b634cf0c1b94d86e4ee9025b0df4e8d6f0564402c7954a616591a394a0b",
+   "target": "Taoist",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "仙侣故人",
+   "source": "仙侣故人",
+   "source_sha256": "e497376008dfeee1dc0b809a6ae9f575113eb3204466a23762cb50699954f9a4",
+   "target": "Old Friend",
+   "status": "locked",
+   "checks": [],
+   "note": "礼包码 for the players of 2.0 (2026-12-23)"
+  },
+  {
+   "key": "从 2.0 一路走来的老朋友，江湖还记得你。",
+   "source": "从 2.0 一路走来的老朋友，江湖还记得你。",
+   "source_sha256": "43739d3ea5f9a9a60302c00dd4dd318df70ccaf37cb7aca02b085f88bfd06ada",
+   "target": "A friend since 2.0. The world still remembers you.",
+   "status": "locked",
+   "checks": [],
+   "note": "礼包码 for the players of 2.0 (2026-12-23)"
+  },
+  {
+   "key": "兑换老玩家礼包码",
+   "source": "兑换老玩家礼包码",
+   "source_sha256": "f7bcb79fe606f66a2b10fee132a51933e0899d2d8b873db6669720c633457e96",
+   "target": "Redeem a gift code for old players",
+   "status": "locked",
+   "checks": [],
+   "note": "礼包码 for the players of 2.0 (2026-12-23)"
+  },
+  {
+   "key": "元旦礼物",
+   "source": "元旦礼物",
+   "source_sha256": "01ccf799c1aa010f409922dbdb860e3ab98b2c39abcdc7b7c6462b4d12ffcb87",
+   "target": "New Year gift",
+   "status": "locked",
+   "checks": [],
+   "note": "holiday gifts by mail (2026-12-30)"
+  },
+  {
+   "key": "新年好！每个账号一份，丹药都是绑定的。",
+   "source": "新年好！每个账号一份，丹药都是绑定的。",
+   "source_sha256": "6a19a547918a93589c4f9a0023123165f4bc5571d4f2028acc4d21c3f9b2c52a",
+   "target": "Happy New Year! One per account, all bound.",
+   "status": "locked",
+   "checks": [],
+   "note": "holiday gifts by mail (2026-12-30)"
+  },
+  {
+   "key": "骑乘时不能吃丹药。免死丹下线了也在计时。",
+   "source": "骑乘时不能吃丹药。免死丹下线了也在计时。",
+   "source_sha256": "93ef137e8c99019c0b36d76481dc283db76d4c0c62d6b368b32cdd4f943658f3",
+   "target": "No pills while riding. Death Ward runs offline too.",
+   "status": "locked",
+   "checks": [],
+   "note": "holiday gifts by mail (2026-12-30)"
+  },
+  {
+   "key": "另外四种每颗管1小时，只算在线时间。",
+   "source": "另外四种每颗管1小时，只算在线时间。",
+   "source_sha256": "2fa85f1ec186b72d13abd4dae6337bc3cac957ef91455b2eafbd1de444526fa8",
+   "target": "The others: 1 hour each, online time only.",
+   "status": "locked",
+   "checks": [],
+   "note": "holiday gifts by mail (2026-12-30)"
+  },
+  {
+   "key": "免死丹在这些地方（连同那里的洞和水底）不起作用：桐柏山、巫山、洞庭湖、武当山、衡山、泰山山洞、滇池、苗疆竹林、万邪岭",
+   "source": "免死丹在这些地方（连同那里的洞和水底）不起作用：桐柏山、巫山、洞庭湖、武当山、衡山、泰山山洞、滇池、苗疆竹林、万邪岭",
+   "source_sha256": "35f9e63c9d2885c23f04e67d1156e402f2d8ec20500324ae498880dc5a74af64",
+   "target": "No Death Ward in (caves and lake beds too): Tongbai, Mount Wu, Dongting, Wudang, Mount Heng, Mount Tai Cave, Dianchi, Miaojiang, Ten Thousand Evils",
+   "status": "locked",
+   "checks": [],
+   "note": "the last line in the letter of a holiday gift: the full names do not fit the mail window"
   }
  ]
 }

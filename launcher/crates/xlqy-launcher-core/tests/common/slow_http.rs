@@ -41,6 +41,12 @@ pub struct Behaviour {
     /// get `rate` bytes/s instead of `rate` above (a throttled link that
     /// recovers).
     pub rate_until: Option<(Duration, u64)>,
+    /// `(n, rate)`: requests after the `n`th get `rate` bytes/s (a host that
+    /// becomes slow).
+    pub rate_after: Option<(usize, u64)>,
+    /// Bytes/s for all connections together (a line shared by all players);
+    /// 0 = no such limit.
+    pub total: u64,
 }
 
 pub struct SlowServer {
@@ -67,9 +73,11 @@ impl SlowServer {
         let bytes_sent = Arc::new(AtomicU64::new(0));
         let root = root.to_path_buf();
         let started = std::time::Instant::now();
+        let shared = Arc::new(Mutex::new(started));
         {
             let (requests, log, stop, hits) = (requests.clone(), log.clone(), stop.clone(), prefix_hits.clone());
             let sent = bytes_sent.clone();
+            let shared = shared.clone();
             std::thread::spawn(move || {
                 for conn in listener.incoming() {
                     if stop.load(Ordering::Relaxed) {
@@ -79,6 +87,7 @@ impl SlowServer {
                     let n = requests.fetch_add(1, Ordering::Relaxed) + 1;
                     let (root, b, log, hits) = (root.clone(), behaviour.clone(), log.clone(), hits.clone());
                     let sent = sent.clone();
+                    let shared = shared.clone();
                     std::thread::spawn(move || {
                         let mut b = b;
                         if let Some((until, rate)) = b.rate_until {
@@ -86,7 +95,10 @@ impl SlowServer {
                                 b.rate = rate;
                             }
                         }
-                        let _ = serve(conn, &root, &b, n, &log, &hits, &sent);
+                        if let Some((_, rate)) = b.rate_after.filter(|(first, _)| n > *first) {
+                            b.rate = rate;
+                        }
+                        let _ = serve(conn, &root, &b, n, &log, &hits, &sent, &shared);
                     });
                 }
             });
@@ -119,6 +131,7 @@ impl Drop for SlowServer {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn serve(
     mut conn: TcpStream,
     root: &PathBuf,
@@ -127,6 +140,7 @@ fn serve(
     log: &Mutex<Vec<String>>,
     prefix_hits: &AtomicUsize,
     bytes_sent: &AtomicU64,
+    shared: &Mutex<std::time::Instant>,
 ) -> std::io::Result<()> {
     let mut reader = BufReader::new(conn.try_clone()?);
     let mut line = String::new();
@@ -211,6 +225,15 @@ fn serve(
                 let _ = conn.shutdown(Shutdown::Both);
                 return Ok(());
             }
+        }
+        if b.total > 0 {
+            // When the line is free for this chunk.
+            let turn = {
+                let mut free = shared.lock().unwrap();
+                *free = (*free).max(std::time::Instant::now()) + Duration::from_secs_f64(chunk.len() as f64 / b.total as f64);
+                *free
+            };
+            std::thread::sleep(turn.saturating_duration_since(std::time::Instant::now()));
         }
         conn.write_all(chunk)?;
         bytes_sent.fetch_add(chunk.len() as u64, Ordering::Relaxed);

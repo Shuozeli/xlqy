@@ -7,13 +7,16 @@ system observe_map_change
 system publish_render_report
 system record_actor_frames
 system record_atlas_alpha
+system take_block_boxes
 order apply_crops -> record_actor_frames
 order crop_new_images -> apply_crops
+order take_block_boxes -> crop_new_images
 [PreUpdate]
 system advance_craft_preparation
 system advance_item_preparation
 system advance_render_timeline
 system advance_resource_preparation
+system finger_is_left_button
 system observe_control_state
 system retire_orphaned_preparation
 order advance_craft_preparation -> advance_item_preparation
@@ -24,6 +27,7 @@ order observe_control_state -> advance_resource_preparation
 [Startup]
 system load
 system setup
+system setup_title_shader_pool
 system spawn_world_camera
 system warm_static_images
 [Update]
@@ -32,6 +36,7 @@ system advance_object_animation
 system advance_ui_clock
 system advance_vfx
 system apply_font
+system auto_walk_system
 system camera_system
 system console_drain
 system drain_ui_events
@@ -41,43 +46,52 @@ system floater_age
 system follow_held_pointer
 system keyboard_actions
 system music_system
+system observe
 system preload_skill_effects
 system retire_click_markers
+system save
 system screen_fade_system
 system session_state_system
+system sync_gpu_overhead_titles
 system sync_world_visuals
 system track_unseen_world
 system ui_state_system
 system vending_sign_hover
 system walk_system
 system warm_player_frames
+system warm_static_images
 system world_pointer
 system ws_drain
 system ws_send
 order advance_actor_action -> advance_vfx
 order advance_object_animation -> sync_world_visuals
 order advance_object_animation -> track_unseen_world
-order advance_ui_clock -> drain_ui_events
+order advance_ui_clock -> observe
 order advance_vfx -> advance_object_animation
 order advance_vfx -> draw_weather
 order advance_vfx -> preload_skill_effects
 order apply_font -> keyboard_actions
+order auto_walk_system -> walk_system
 order camera_system -> advance_actor_action
 order camera_system -> floater_age
 order console_drain -> ui_state_system
-order drain_ui_events -> apply_font
+order drain_ui_events -> save
 order draw_weather -> sync_world_visuals
 order draw_weather -> track_unseen_world
 order expire_guild_capabilities -> console_drain
 order floater_age -> ws_send
 order follow_held_pointer -> retire_click_markers
 order keyboard_actions -> vending_sign_hover
+order observe -> drain_ui_events
 order preload_skill_effects -> sync_world_visuals
 order preload_skill_effects -> track_unseen_world
 order retire_click_markers -> advance_actor_action
+order save -> apply_font
 order screen_fade_system -> expire_guild_capabilities
 order session_state_system -> ws_drain
-order ui_state_system -> walk_system
+order sync_world_visuals -> sync_gpu_overhead_titles
+order track_unseen_world -> sync_gpu_overhead_titles
+order ui_state_system -> auto_walk_system
 order vending_sign_hover -> world_pointer
 order walk_system -> camera_system
 order world_pointer -> follow_held_pointer

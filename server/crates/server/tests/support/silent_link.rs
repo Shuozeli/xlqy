@@ -9,6 +9,7 @@
 //! link. Links accepted later (the client reconnecting) relay normally.
 
 use std::net::SocketAddr;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use anyhow::Result;
@@ -19,6 +20,7 @@ use tokio::sync::watch;
 pub struct SilentLink {
     pub address: SocketAddr,
     links: Arc<Mutex<Vec<watch::Sender<bool>>>>,
+    held: Arc<AtomicBool>,
     task: tokio::task::JoinHandle<()>,
 }
 
@@ -35,13 +37,15 @@ impl SilentLink {
         let address = listener.local_addr()?;
         let links = Arc::new(Mutex::new(Vec::new()));
         let accepted = Arc::clone(&links);
+        let held = Arc::new(AtomicBool::new(false));
+        let hold_new = Arc::clone(&held);
         let task = tokio::spawn(async move {
             let mut relays = Relays(Vec::new());
             while let Ok((client, _)) = listener.accept().await {
                 let Ok(server) = TcpStream::connect(upstream).await else {
                     continue;
                 };
-                let (silent, watcher) = watch::channel(false);
+                let (silent, watcher) = watch::channel(hold_new.load(Ordering::Relaxed));
                 accepted.lock().unwrap().push(silent);
                 relays.0.push(tokio::spawn(relay(client, server, watcher)));
             }
@@ -49,6 +53,7 @@ impl SilentLink {
         Ok(Self {
             address,
             links,
+            held,
             task,
         })
     }
@@ -59,6 +64,18 @@ impl SilentLink {
         for link in self.links.lock().unwrap().iter() {
             let _ = link.send(true);
         }
+    }
+
+    /// [`SilentLink::go_silent`], for every later connection as well until
+    /// [`SilentLink::release`].
+    pub fn hold(&self) {
+        self.held.store(true, Ordering::Relaxed);
+        self.go_silent();
+    }
+
+    /// Connections made from now on work again.
+    pub fn release(&self) {
+        self.held.store(false, Ordering::Relaxed);
     }
 }
 

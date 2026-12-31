@@ -50,6 +50,9 @@ impl<'a> RouteOwnership<'a> {
 pub struct MinimapSearch {
     target: Option<Vec2>,
     map: String,
+    /// A trip walks to the target from corner to corner: no single route ends
+    /// there until the last one.
+    pub(crate) on_trip: bool,
 }
 
 impl MinimapSearch {
@@ -63,7 +66,7 @@ impl MinimapSearch {
     /// The world point to mark on the minimap, while its auto-move lasts.
     pub(crate) fn visible(&self, route: RouteOwnership<'_>) -> Option<Vec2> {
         self.target
-            .filter(|target| self.map == route.map && route.runs_toward(*target))
+            .filter(|target| self.map == route.map && (self.on_trip || route.runs_toward(*target)))
     }
 
     /// `EndAutoMove`: forget the point once its auto-move has ended, so a

@@ -16,6 +16,9 @@
 //   a regular file of at most MAX_FILE_BYTES;
 // - JSON is never returned.
 //
+// `readBlockFrame(path, column, row)` answers one frame of a block picture,
+// unpacked (block_frames.js), under the same rules.
+//
 // A refused or missing file answers `null`, never an error with a path in
 // it. Requests from any frame other than the game page are refused.
 //
@@ -24,9 +27,11 @@
 
 const fsp = require("node:fs/promises");
 const path = require("node:path");
+const { BlockFrames } = require("./block_frames");
 
 const READ_CHANNEL = "xlqy:read-content";
 const BATCH_CHANNEL = "xlqy:read-content-batch";
+const BLOCK_FRAME_CHANNEL = "xlqy:read-block-frame";
 const MAX_PATH_CHARS = 512;
 /** The client's own per-file limit (package_assets MAX_ASSET_BYTES). */
 const MAX_FILE_BYTES = 64 * 1024 * 1024;
@@ -55,6 +60,7 @@ class ContentReader {
     this.root = path.resolve(root);
     this.fs = fs;
     this.realRoot = null;
+    this.blockFrames = new BlockFrames((relative) => this.open(relative));
   }
 
   async canonicalRoot() {
@@ -62,24 +68,33 @@ class ContentReader {
     return this.realRoot;
   }
 
-  /** The bytes of `relative` under the root, or null. */
-  async read(relative) {
+  /** `relative` under the root, open for reading; null when refused or missing. */
+  async open(relative) {
     if (!validRelative(relative)) return null;
     const candidate = path.resolve(this.root, relative);
     if (!candidate.startsWith(this.root + path.sep)) return null;
-    let handle = null;
     try {
       const [realRoot, realFile] = await Promise.all([this.canonicalRoot(), this.fs.realpath(candidate)]);
       if (!realFile.startsWith(realRoot + path.sep)) return null;
       if (realFile.replace(/[. ]+$/, "").toLowerCase().endsWith(".json")) return null;
-      handle = await this.fs.open(realFile, "r");
+      return await this.fs.open(realFile, "r");
+    } catch {
+      return null;
+    }
+  }
+
+  /** The bytes of `relative` under the root, or null. */
+  async read(relative) {
+    const handle = await this.open(relative);
+    if (!handle) return null;
+    try {
       const stat = await handle.stat();
       if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return null;
       return await handle.readFile();
     } catch {
       return null;
     } finally {
-      if (handle) await handle.close().catch(() => {});
+      await handle.close().catch(() => {});
     }
   }
 
@@ -116,10 +131,17 @@ function registerContentReads(ipcMain, reader, { origin, log = null }) {
     if (!trustedSender(event, origin)) return null;
     return reader.readBatch(list);
   });
+  ipcMain.handle(BLOCK_FRAME_CHANNEL, (event, relative, column, row) => {
+    if (!trustedSender(event, origin)) return null;
+    const read = reader.blockFrames.read(relative, column, row);
+    if (log) read.then((bytes) => log(`[asset] ${bytes ? "200" : "404"} ${String(relative)} ${column},${row}`));
+    return read;
+  });
 }
 
 module.exports = {
   BATCH_CHANNEL,
+  BLOCK_FRAME_CHANNEL,
   ContentReader,
   MAX_BATCH_FILES,
   MAX_FILE_BYTES,

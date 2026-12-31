@@ -101,7 +101,8 @@ pub fn text(e: &LogEntry) -> String {
         "EquipmentRefined" => format!("{s}洗练：{who}"),
         "AfkTaskSkipped" => format!("任务挂机跳过「{s}」：{who}"),
         "AfkQuestStopped" => format!("任务挂机停止：{who}"),
-        "OfflineSettled" => format!("离线挂机结算{q}分钟：元神+{}，仙币+{}", e.amount, e.gold_delta),
+        "OfflineSettled" => format!("离线挂机结算{q}分钟：元神+{}，钱+{}", e.amount, e.gold_delta),
+        // Only a kind this version does not know, by the name `event_log` gave it.
         other => format!("{other} {s}").trim().to_string(),
     }
 }

@@ -77,8 +77,7 @@ fn portrait_wraps_0_to_50() {
 fn userdata_shows_friend_portrait() {
     let mut s = sim();
     s.dispatch("open:好友");
-    s.dispatch("friendrow:0");
-    s.dispatch("seeuser");
+    s.dispatch("friendinspect:0");
     let u = s.view().user_data.unwrap();
     assert_eq!(u.portrait, 12, "好友选择的头像");
     assert_eq!(u.gender, Gender::Female);

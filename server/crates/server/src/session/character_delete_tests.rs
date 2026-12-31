@@ -126,27 +126,26 @@ async fn a_married_character_must_divorce_first() {
 }
 
 #[tokio::test]
-async fn a_character_in_offline_trust_cannot_be_deleted() {
+async fn a_character_another_login_holds_cannot_be_deleted() {
     // Arrange
     let save = SqliteSave::new();
-    let world = account_with_character(&save, "delete-account", "托管者").await;
-    let (command_tx, _commands) = tokio::sync::mpsc::unbounded_channel();
+    let world = account_with_character(&save, "delete-account", "顶号者").await;
+    let (command_tx, _) = tokio::sync::mpsc::unbounded_channel();
     world.lease().await.owners.parked.insert(
-        "托管者".into(),
+        "顶号者".into(),
         engine_session::online::Parked {
             account: "delete-account".into(),
             state: crate::world::ManagedCharacterHandle {
-                actor_token: "trust-actor".into(),
+                actor_token: "parked-actor".into(),
                 claim_token: None,
                 command_tx,
-                detached_until: None,
             },
         },
     );
 
     // Act
-    let reply = delete(&world, &save.url, "delete-account", "托管者").await;
+    let reply = delete(&world, &save.url, "delete-account", "顶号者").await;
 
     // Assert
-    assert_eq!(refusal(&reply), Some("角色正在离线托管，不能删除"));
+    assert_eq!(refusal(&reply), Some("角色已经在线"));
 }

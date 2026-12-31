@@ -4,13 +4,11 @@ use anyhow::{bail, Context, Result};
 use rand::Rng;
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 
-use super::contents::{
-    self, ASCENSION_PILL, EXP_PILL, EXP_PILLS, PET, PET_FAITH, PET_LEVEL, PET_STARS,
-};
+use super::contents::{profession_set, PET, PET_FAITH, PET_LEVEL, PET_STARS};
 use super::mount::MountRules;
 use crate::{
     equipment::EffectiveItemStats,
-    equipment_progression::classes::{self, ARTIFACT_CLASS, IMMORTAL_CLASS, TOP_QUALITY},
+    equipment_progression::classes::{ARTIFACT_CLASS, TOP_QUALITY},
     inventory::{self, ItemScriptUse},
     items::ItemCatalogue,
 };
@@ -42,37 +40,69 @@ impl OpenRejection {
 
 /// Every item the pack grants to `player`, in bag order. All are bound
 /// (认主) like the source newcomer grants. Equipment gets the source
-/// class-three `SetItemAppe` roll from `rng`; the mount is the maxed 神器
-/// sect mount ([`super::mount`], user decision 2026-11-22).
+/// class-three `SetItemAppe` roll from `rng`; the mount is
+/// [`MountRules::new_starter`].
+/// Build the XLQY 3.0 starter pack contents from `data/v3/economy.json`
+/// (starter pet, ascension pill, the permanent scrolls, 3× 经验丹).
+pub(crate) fn contents_for_items(items: &ItemCatalogue) -> Result<Vec<ItemSlot>> {
+    let cfg = crate::v3_config::current();
+    let sp = &cfg.economy.starter_pack;
+    let mut granted = Vec::with_capacity(6);
+    granted.push(starter_pet(items)?);
+    if let Some(first_pill) = sp.ascension_pills.first() {
+        granted.push(bound(items.new_source_slot(first_pill, 1)?));
+    }
+    for scroll_name in &sp.permanent_scrolls {
+        if let Ok(slot) = items.new_source_slot(scroll_name, 1) {
+            granted.push(bound(slot));
+        } else {
+            let mut slot = ItemSlot::default();
+            slot.name = scroll_name.clone();
+            slot.quantity = 1;
+            slot.bound = true;
+            granted.push(slot);
+        }
+    }
+    if sp.exp_pill_count > 0 {
+        granted.push(bound(
+            items.new_source_slot(&sp.exp_pill_name, sp.exp_pill_count)?,
+        ));
+    }
+    Ok(granted)
+}
+
 pub(crate) fn contents_for<R: Rng + ?Sized>(
     player: &PlayerState,
     rules: &MountRules<'_>,
-    rng: &mut R,
+    _rng: &mut R,
 ) -> Result<Vec<ItemSlot>> {
-    let items = rules.items;
-    let Some(set) = contents::profession_set(player.profession, player.gender) else {
-        bail!("starter pack requires a playable profession");
-    };
-    let mut granted = Vec::with_capacity(17);
-    for name in set.equipment {
-        // 仙器, 极品, one source class-three roll, 强化 0, no scroll effects
-        // (decision 21, 2026-11-19; scroll effects are timed rewards now).
-        granted.push(items.new_task_reward_slot(
-            name,
-            IMMORTAL_CLASS,
-            TOP_QUALITY,
-            classes::roll_appearance(IMMORTAL_CLASS, rng),
-            true,
-            0,
-        )?);
+    let cfg = crate::v3_config::current();
+    let sp = &cfg.economy.starter_pack;
+    let mut granted = Vec::with_capacity(16);
+
+    // 1. Starter Lv50 8-piece equipment set (法器 starter tier, 0 stars, bound).
+    if sp.grant_legacy_equipment {
+        if let Some(set) = profession_set(player.profession, player.gender) {
+            for equip_name in set.equipment {
+                let mut piece = rules
+                    .items
+                    .new_task_reward_slot(equip_name, 1, 1, 0, true, 0)
+                    .with_context(|| format!("missing starter Lv50 gear `{equip_name}`"))?;
+                piece.wear = piece.wear_max;
+                granted.push(piece);
+            }
+        }
     }
-    granted.push(rules.new_maxed(player.profession)?);
-    granted.push(starter_pet(items)?);
-    granted.push(bound(items.new_source_slot(ASCENSION_PILL, 1)?));
-    for (name, quantity) in contents::SCROLLS {
-        granted.push(bound(items.new_source_slot(name, quantity)?));
+
+    // 2. The bound level-50 宝器 mount of the sect.
+    if sp.grant_legacy_mount {
+        if let Ok(mount) = rules.new_starter(player.profession) {
+            granted.push(mount);
+        }
     }
-    granted.push(bound(items.new_source_slot(EXP_PILL, EXP_PILLS)?));
+
+    // 3. Starter pet, ascension pill, the permanent scrolls, 3× 经验丹.
+    granted.extend(contents_for_items(rules.items)?);
     Ok(granted)
 }
 
@@ -116,7 +146,8 @@ pub(crate) fn open<R: Rng + ?Sized>(
     rng: &mut R,
 ) -> Result<std::result::Result<(), OpenRejection>> {
     let items = rules.items;
-    let granted = contents_for(player, rules, rng)?;
+    let mut granted = contents_for(player, rules, rng)?;
+    crate::travel_scrolls::gift::leave_out_a_second_time(player, &mut granted);
     let mut next = player.clone();
     inventory::consume_script_item(&mut next, intent)
         .map_err(|error| anyhow::anyhow!(error.0))
@@ -129,6 +160,7 @@ pub(crate) fn open<R: Rng + ?Sized>(
             Err(error) => bail!("starter pack item rejected: {}", error.0),
         }
     }
+    crate::travel_scrolls::gift::note(&mut next)?;
     *player = next;
     Ok(Ok(()))
 }

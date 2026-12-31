@@ -96,9 +96,36 @@ pub struct DailyTasks {
     /// 材料收购 hand-ins of `purchase_day`.
     pub purchase_day: i32,
     pub purchases: u8,
+    /// Days before `day` on which every task of the day was finished. Missing
+    /// in saves made before 2026-12-26.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub earlier_days: u16,
+}
+
+fn is_zero(days: &u16) -> bool {
+    *days == 0
 }
 
 impl DailyTasks {
+    /// All tasks a character may do on `day` are done.
+    fn finished_day(&self) -> bool {
+        self.tasks.iter().filter(|task| task.completed).count() >= DAILY_PICKS
+    }
+
+    /// Days on which the character finished all its daily tasks, this one
+    /// included. They need not follow each other.
+    pub fn finished_days(&self) -> u16 {
+        self.earlier_days.saturating_add(u16::from(self.finished_day()))
+    }
+
+    /// The options of a new day.
+    pub fn start_day(&mut self, day: i32, tasks: Vec<DailyTask>) {
+        self.earlier_days = self.finished_days();
+        self.day = day;
+        self.tasks = tasks;
+        self.revision = self.revision.wrapping_add(1);
+    }
+
     /// Options picked today, finished ones included.
     pub fn picked(&self) -> usize {
         self.tasks.iter().filter(|task| task.chosen).count()
@@ -168,6 +195,9 @@ pub struct DailyTasksView {
     pub deliver_choices: Vec<String>,
     pub purchases_left: u8,
     pub purchases: Vec<PurchaseView>,
+    /// Days with every task finished, and the days a trade needs.
+    pub finished_days: u16,
+    pub trade_days: u16,
 }
 
 type Strings<'a> = WIPOffset<Vector<'a, ForwardsUOffset<&'a str>>>;
@@ -267,6 +297,8 @@ pub(super) fn encode<'a>(
             deliver_choices: Some(deliver_choices),
             purchases_left: view.purchases_left,
             purchases: Some(purchases),
+            finished_days: view.finished_days,
+            trade_days: view.trade_days,
         },
     )
 }
@@ -323,6 +355,8 @@ pub(super) fn decode(value: p::AfkDailyTasks<'_>) -> DailyTasksView {
         kill_choices: text_list(value.kill_choices()),
         deliver_choices: text_list(value.deliver_choices()),
         purchases_left: value.purchases_left(),
+        finished_days: value.finished_days(),
+        trade_days: value.trade_days(),
         purchases: value
             .purchases()
             .map(|rows| {
@@ -339,5 +373,55 @@ pub(super) fn decode(value: p::AfkDailyTasks<'_>) -> DailyTasksView {
                     .collect()
             })
             .unwrap_or_default(),
+    }
+}
+
+#[cfg(test)]
+mod finished_day_tests {
+    use super::*;
+
+    fn tasks(finished: usize) -> Vec<DailyTask> {
+        (0..DAILY_OPTIONS)
+            .map(|index| DailyTask {
+                target: "铁矿石".into(),
+                map: "杭州城".into(),
+                required: 1,
+                chosen: index < DAILY_PICKS,
+                progress: u16::from(index < finished),
+                completed: index < finished,
+                ..DailyTask::default()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_day_counts_once_all_its_tasks_are_finished() {
+        // Arrange
+        let mut daily = DailyTasks::default();
+        let mut days = Vec::new();
+
+        // Act: two whole days, one with a task missing, days without a login.
+        for (day, finished) in [(10, 3), (11, 2), (20, 3)] {
+            daily.start_day(day, tasks(finished));
+            days.push(daily.finished_days());
+        }
+
+        // Assert
+        assert_eq!(days, [1, 1, 2]);
+        assert_eq!(daily.earlier_days, 1);
+    }
+
+    #[test]
+    fn a_save_without_the_count_still_counts_the_day_it_holds() {
+        // Arrange
+        let today = DailyTasks { day: 10, tasks: tasks(3), ..DailyTasks::default() };
+        let saved = serde_json::to_string(&today).unwrap();
+
+        // Act
+        let loaded: DailyTasks = serde_json::from_str(&saved).unwrap();
+
+        // Assert
+        assert!(!saved.contains("earlier_days"));
+        assert_eq!(loaded.finished_days(), 1);
     }
 }

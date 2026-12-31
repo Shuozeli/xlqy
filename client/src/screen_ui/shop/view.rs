@@ -1,3 +1,4 @@
+use crate::screen_ui::guide_link;
 use bevy_egui::egui;
 use xlqy_core::{ShopItemService, ShopKind, UiEvent, WindowId};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
@@ -49,6 +50,7 @@ pub fn draw(
     );
 
     if shop.kind == ShopKind::Cash {
+        guide_link::beside_close(ui, frame, "window.Shop", xlqy_core::guide_links::GuideTopic::Shop, layout::CLOSE);
         // KmItemShop has the m_GoldNum readout instead of KmShop's mode and
         // service buttons. KmUiNode::Draw paints its child list before the
         // shelf and hint (ItemShop.cpp:94-101), so the hint stays on top.
@@ -72,32 +74,10 @@ pub fn draw(
         ui,
         frame,
         assets,
-        "shop.identify",
-        layout::IDENTIFY,
-        xlqy_core::tr!("鉴定"),
-        UiEvent::SetShopService(Some(ShopItemService::Identify)),
-    );
-    service_button(
-        ui,
-        frame,
-        assets,
         "shop.repair",
         layout::REPAIR,
         xlqy_core::tr!("修理"),
         UiEvent::SetShopService(Some(ShopItemService::Repair)),
-    );
-    service_button(
-        ui,
-        frame,
-        assets,
-        "shop.identify-all",
-        layout::IDENTIFY_ALL,
-        xlqy_core::tr!("全鉴"),
-        UiEvent::ApplyShopServiceAll {
-            service: ShopItemService::Identify,
-            shop_id: shop.shop_id.clone(),
-            npc_id: shop.npc_id.clone(),
-        },
     );
     service_button(
         ui,

@@ -15,7 +15,9 @@ semantic UI trace:
 5. 一键分解 in the 装备回收 window decomposes the plain 凡器 金鳞刀;
    a cursor is visible over the 神兵工坊 and 装备回收 (owner report 0.8.11);
 6. 自动回收 on, then pick up a 金鳞刀 from the ground: the next action
-   decomposes it.
+   decomposes it;
+7. 自动冲星 of the worn pet in the 3.0 工坊 goes on over several tries; closing
+   the window ends it, and opening the window again does not go on with it.
 """
 
 from __future__ import annotations
@@ -531,6 +533,46 @@ def run(options, browser: GameBrowser, evidence: dict) -> None:
     }
     checkpoint(browser, options.out, "05-auto-recycle-pickup", evidence)
 
+    # 7. A run in the 3.0 工坊 ends with its window.
+    evidence["workshop_run"] = workshop_run(browser, actions)
+    checkpoint(browser, options.out, "06-workshop-run", evidence)
+
+
+def workshop_run(browser: GameBrowser, actions: list[dict]) -> dict:
+    def gems() -> int:
+        return bag_count(render(browser), GEM)
+
+    def open_pets() -> None:
+        pointer(browser, "hud.v3-shortcuts.workshop", actions)
+        wait_node(browser, "v3.alchemy.tab.pet_mount")
+        pointer(browser, "v3.alchemy.tab.pet_mount", actions)
+        wait_node(browser, "v3.workshop.pet.auto_start")
+
+    # The open bag lies over the shortcuts.
+    pointer(browser, "hud.action.inventory", actions)
+    browser.wait("!" + R + ".semantic_ids.includes('inventory.bag.0')")
+    open_pets()
+    begin = gems()
+    pointer(browser, "v3.workshop.pet.auto_start", actions)
+    deadline = time.time() + RUN_BUDGET_S
+    while gems() > begin - 3 and time.time() < deadline:
+        time.sleep(0.05)
+    running = node(render(browser), "v3.workshop.pet.auto_stop") is not None
+    pointer(browser, "v3.alchemy.close", actions)
+    time.sleep(1.5)
+    closed = gems()
+    time.sleep(2.5)
+    later = gems()
+    open_pets()
+    time.sleep(2.5)
+    return {
+        "gems_at_start": begin,
+        "running_before_close": running,
+        "gems_after_close": closed,
+        "gems_later": later,
+        "gems_after_reopening": gems(),
+    }
+
 
 def assess(evidence: dict) -> dict[str, bool]:
     ouyezi = evidence["ouyezi"]
@@ -539,7 +581,11 @@ def assess(evidence: dict) -> dict[str, bool]:
     decompose = evidence["decompose"]
     recycle = evidence["auto_recycle"]
     stars = re.search(r"\+(\d+) → \+(\d+)", auto["summary"])
+    run_7 = evidence["workshop_run"]
     checks = {
+        "closing_the_workshop_ends_its_run": run_7["running_before_close"]
+        and run_7["gems_at_start"] - run_7["gems_after_close"] >= 3
+        and run_7["gems_after_close"] == run_7["gems_later"] == run_7["gems_after_reopening"],
         "one_click_opens_the_workshop": ouyezi["workshop"]
         and ouyezi["box"] == ENHANCE_ITEM
         and not (ouyezi["dialogue_after"] or {}).get("requires_response"),

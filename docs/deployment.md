@@ -17,7 +17,7 @@ Edit `~/.config/xlqy-ops/deploy.env` with your own domains, build/deploy hosts, 
 
 ## 2. Online Game Server (`server/deploy/online/`)
 
-The dedicated server runs as a single Rust binary (`server`) backed by one SQLite file behind a TLS-terminating reverse proxy such as Caddy. `xlqy-server.service` sets `XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3`; the server refuses to start without a storage URL and creates the schema itself.
+The dedicated server runs as a single Rust binary (`server`) backed by one SQLite file behind a TLS-terminating reverse proxy such as Caddy. `xlqy-server.service` sets `XLQY_STORAGE_URL=sqlite:/var/lib/xlqy/save.sqlite3`; the server refuses to start without a storage URL and creates the schema itself. A 3.0 server refuses a save made before 3.0 that holds characters, and does not change it: start 3.0 with a new file. `--upgrade-save` (`XLQY_UPGRADE_SAVE=true`) converts the old file instead; copy it first, because an older server cannot open it afterwards. The offline desktop game keeps its 3.0 save in `save-3.0.sqlite3`, next to the older `save.sqlite3`.
 
 1. Customize `server/deploy/online/server.env` (or point `XLQY_ONLINE_SERVER_ENV` to a private copy) with your `XLQY_BIND` address and exact-match `XLQY_WEB_ORIGINS` allowlist.
 2. Customize `server/deploy/online/Caddyfile` (or point `XLQY_ONLINE_CADDYFILE` to a private copy) with your game domain.
@@ -31,7 +31,7 @@ server/deploy/online/deploy-online.sh \
   --setup   # first-time host setup only
 ```
 
-Use `--force` to restart when players are connected; `activate.sh` backs up `/var/lib/xlqy/save.sqlite3` before switching `/opt/xlqy/current` and rolls back automatically if the health check fails.
+Use `--force` to restart when players are connected, which tells them in the game five minutes before ([admin-tool.md](admin-tool.md)) unless `--no-notice` skips the wait in an emergency; `activate.sh` backs up `/var/lib/xlqy/save.sqlite3` before switching `/opt/xlqy/current` and rolls back automatically if the health check fails.
 
 The unit file is installed only with `--setup`. A unit installed before the storage rename still sets `XLQY_REDIS_URL`, which the server accepts only as a temporary deprecated alias; deploy once with `--setup` to install the unit with `XLQY_STORAGE_URL`.
 
@@ -40,7 +40,7 @@ The unit file is installed only with `--setup`. A unit installed before the stor
 The full Bevy/WASM client supports on-demand asset loading packed into <= 25 MiB blobs suitable for static hosts such as Cloudflare Pages Free:
 
 ```bash
-# Build & pack into a local directory
+# Build & pack into a local directory (needs the app icon, tools/app_icon/README.md; --no-app-icon for a developer build)
 tools/web_assets/build_web_client.sh \
   --out /tmp/xlqy-web-out \
   --ws-url wss://game.example.com/ws \
@@ -143,6 +143,15 @@ Architecture and privacy: [architecture/operations.md](architecture/operations.m
 Copy `site/site.toml` to `~/.config/xlqy-ops/site.toml` (or set `XLQY_SITE_CONFIG`), fill in your domains and version metadata, then build and deploy:
 
 ```bash
+uv run --with pillow --with numpy --with scipy python tools/app_icon/make.py  # once; tools/app_icon/README.md
 uv run python site/build.py
 sh site/deploy/deploy-site.sh --domain xlqy.example.com --zone example.com
 ```
+
+The pages 注册 and 老玩家礼包 post to the game server (`account_api` in `site.toml`, its HTTPS address):
+
+- Add the website's origin to `XLQY_WEB_ORIGINS` of the server, or browsers refuse the answers.
+- For the 礼包码 set `XLQY_OLD_PLAYER_CLAIMS` to the file made with `--claims-out` ([design](design/old-player-gifts.md)). It holds account names, password hashes and codes: mode 0600, owned by the server's user, never in the repository. Remove it and the variable when the exchange ends.
+- The reverse proxy must hand on `/api/auth/*` and `/api/gift/claim`, and set `X-Forwarded-For`: the limit on wrong passwords counts per address.
+
+The home page video is `XLQY_SITE_VIDEO` (at most 25 MiB, the limit of Pages). `site/tools/extract_media.sh` makes the pictures.

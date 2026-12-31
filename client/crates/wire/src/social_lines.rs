@@ -6,10 +6,9 @@
 //!   listed friend's online flag flips. The 好友上下线提示 option filters it
 //!   at display time.
 
+use crate::proto::wrapper::xlqy3::proto::SystemKind;
 use crate::S2cKind;
-use xlqy_core::{
-    chat_channel, ChatLine, FriendRow, TeamExpMode, TeamItemMode, TeamSnap, WorldSnapshot,
-};
+use xlqy_core::{chat_channel, ChatLine, FriendRow, SystemLineKind, TeamExpMode, TeamItemMode, TeamSnap, WorldSnapshot};
 
 /// One `S2cChat` frame as a line; `item_receipt` tags the RecvSpcGetItem
 /// line that the 物品提示 option gates.
@@ -20,7 +19,20 @@ pub(crate) fn from_wire(message: crate::proto::wrapper::xlqy3::proto::S2cChat<'_
         to: message.to().unwrap_or_default().to_owned(),
         text: message.text().unwrap_or_default().to_owned(),
         item_receipt: message.item_receipt(),
+        system_kind: system_kind(message.system_kind()),
+        shown: crate::decode::shown_item(message).map(std::sync::Arc::new),
         ..Default::default()
+    }
+}
+
+fn system_kind(kind: SystemKind) -> SystemLineKind {
+    match kind {
+        SystemKind::Announcement => SystemLineKind::Announcement,
+        SystemKind::Refusal => SystemLineKind::Refusal,
+        SystemKind::Gain => SystemLineKind::Gain,
+        SystemKind::Assistant => SystemLineKind::Assistant,
+        SystemKind::Social => SystemLineKind::Social,
+        _ => SystemLineKind::Other,
     }
 }
 
@@ -105,6 +117,7 @@ impl SocialBefore {
                 Some(ChatLine {
                     channel: chat_channel::SYSTEM,
                     text,
+                    system_kind: SystemLineKind::Social,
                     ..Default::default()
                 })
             })

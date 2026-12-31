@@ -196,11 +196,41 @@ fn upgradability_is_checked_before_gems() {
     assert_eq!(reject.0, EquipmentUpgradeReject::NotUpgradable);
 }
 
+/// The gems of `stacks`: units, and whether they are bound.
+fn with_gems(stacks: &[(u16, bool)]) -> PlayerState {
+    let mut player = player("霜冥刃", 4, "完美升级宝石", 0);
+    for (place, (units, bound)) in stacks.iter().enumerate() {
+        let mut gems = items().new_slot("完美升级宝石", *units).expect("gem");
+        gems.bound = *bound;
+        player.inventory.bag[place] = Some(gems);
+    }
+    player
+}
+
+fn gems(player: &PlayerState) -> Vec<(u16, bool)> {
+    let bag = player.inventory.bag.iter().flatten();
+    bag.map(|gems| (gems.quantity, gems.bound)).collect()
+}
+
 #[test]
-fn gems_count_one_stack_like_find_carry_item() {
-    // Arrange: 3 + 2 gems in two stacks.
-    let mut player = player("霜冥刃", 4, "完美升级宝石", 3);
-    player.inventory.bag[1] = Some(items().new_slot("完美升级宝石", 2).unwrap());
+fn gems_of_several_stacks_count_together() {
+    // Arrange
+    let mut player = with_gems(&[(3, false), (4, true)]);
+
+    // Act
+    let shown = preview(context(), &player);
+    let plan = upgrade_plan(context(), &player).expect("plan");
+    apply_upgrade(context(), &mut player, &plan).expect("apply");
+
+    // Assert
+    assert_eq!((shown.gem_count, shown.gem_available), (5, 7));
+    assert_eq!(gems(&player), [(2, false)]);
+}
+
+#[test]
+fn too_few_gems_in_all_stacks_are_refused() {
+    // Arrange
+    let player = with_gems(&[(3, false), (1, true)]);
 
     // Act
     let reject = reject_of(&player);
@@ -208,8 +238,46 @@ fn gems_count_one_stack_like_find_carry_item() {
 
     // Assert
     assert_eq!(reject, (EquipmentUpgradeReject::GemShort, "完美升级宝石不足5个".into()));
-    assert_eq!((preview.gem_count, preview.gem_available), (5, 3));
+    assert_eq!((preview.gem_count, preview.gem_available), (5, 4));
     assert_eq!(preview.target.map(|item| item.name), Some("古锭刀".into()));
+}
+
+/// The piece keeps the binding it had, whatever the gems are and however
+/// many stacks they come from.
+#[test]
+fn several_stacks_bind_the_piece_no_more_and_no_less_than_one() {
+    // Arrange
+    let carried = [&[(5, true)][..], &[(3, true), (2, false)]];
+
+    for bound in [false, true] {
+        // Act
+        let after = carried.map(|stacks| {
+            let mut player = with_gems(stacks);
+            player.inventory.craft[0].as_mut().unwrap().bound = bound;
+            let plan = upgrade_plan(context(), &player).expect("plan");
+            let upgraded = apply_upgrade(context(), &mut player, &plan);
+            upgraded.expect("apply").bound
+        });
+
+        // Assert
+        assert_eq!(after, [bound; 2]);
+    }
+}
+
+#[test]
+fn gems_that_are_gone_since_the_plan_cost_nothing() {
+    // Arrange
+    let mut player = with_gems(&[(3, false), (4, true)]);
+    let plan = upgrade_plan(context(), &player).expect("plan");
+    player.inventory.bag[1] = None;
+    let gold = player.gold;
+
+    // Act
+    let result = apply_upgrade(context(), &mut player, &plan);
+
+    // Assert
+    assert!(result.is_err());
+    assert_eq!((gems(&player), player.gold), (vec![(3, false)], gold));
 }
 
 #[test]
@@ -238,15 +306,15 @@ fn a_refined_enhanced_item_pays_exactly_the_cost_gap() {
     // 炼化 step s costs base(s) × (1 + level mult) × (1 + 2-star mult 4):
     // L60 ×1×5, L70 ×11×5, so each step's gap is 50 × base(s);
     // Σ base(1..=11) = 54 000 → 2 700 000 gold and numen.
-    // 强化 star k costs factor(k) × level × class: gaps (100 + 200) × 10 × 2
-    // = 6 000 gold and (10 + 20) × 10 × 2 = 600 numen.
+    // 强化 star k costs factor(k) × level × class: gaps (30 + 60) × 10 × 2
+    // = 1 800 gold and (1 + 2) × 10 × 2 = 60 numen.
     let player = refined_enhanced();
 
     // Act
     let plan = upgrade_plan(context(), &player).expect("plan");
 
     // Assert
-    assert_eq!((plan.gold, plan.numen), (2_706_000, 2_700_600));
+    assert_eq!((plan.gold, plan.numen), (2_701_800, 2_700_060));
     assert_eq!((plan.gem.as_str(), plan.gem_count), ("精致升级宝石", 5));
 }
 
@@ -282,7 +350,7 @@ fn apply_charges_exactly_the_plan() {
 fn short_gold_is_rejected_after_gems() {
     // Arrange
     let mut player = refined_enhanced();
-    player.gold = 2_705_999;
+    player.gold = 2_701_799;
 
     // Act
     let reject = reject_of(&player);
@@ -295,7 +363,7 @@ fn short_gold_is_rejected_after_gems() {
 fn short_numen_is_rejected_after_gold() {
     // Arrange
     let mut player = refined_enhanced();
-    player.numen = 2_700_599;
+    player.numen = 2_700_059;
 
     // Act
     let reject = reject_of(&player);

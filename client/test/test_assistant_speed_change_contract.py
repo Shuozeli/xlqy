@@ -204,8 +204,8 @@ def test_visible_peer_fixture_changes_only_a_passable_observer_position() -> Non
     # equivalent JSON values; only the camera observer has moved.
     assert normalized == original
     assert new_point == {"map": SUBJECT.MAP, "x": 8366, "y": 7992}
-    grid = browser_runner().LIVE.source_map()
-    assert browser_runner().LIVE.passable(grid, [new_point["x"], new_point["y"]])
+    grid = browser_runner().MOTION.source_map()
+    assert browser_runner().MOTION.passable(grid, [new_point["x"], new_point["y"]])
     for owner_point in ([8142, 7777], [8608, 8207]):
         assert abs(owner_point[0] - new_point["x"]) < 300
         assert abs(owner_point[1] - new_point["y"]) < 300
@@ -375,9 +375,9 @@ def test_login_pauses_server_before_accounts_and_each_render_clock(monkeypatch) 
         runner.REPLAY, "server_clock",
         lambda backend, command: calls.append(("server", command)),
     )
-    monkeypatch.setattr(runner.PEER, "select", lambda browser: None)
+    monkeypatch.setattr(runner.MOTION, "select", lambda browser: None)
     monkeypatch.setattr(
-        runner.PEER, "login_seeded",
+        runner.MOTION, "login_seeded",
         lambda browser, url, account, name: (
             calls.append((browser.role, "login", account, name)) or {"opened": True}
         ),

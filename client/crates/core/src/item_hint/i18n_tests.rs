@@ -129,17 +129,13 @@ fn full(kind: ItemKind, gender: i64, profession: i64, quality: i64, class: i64) 
 }
 
 /// Every variant of every kind: all genders, professions, qualities and
-/// classes, and the unidentified form.
+/// classes.
 fn every_tooltip() -> Vec<ItemTooltip> {
     let mut tooltips = Vec::new();
     for kind in KINDS {
         for value in 0..5 {
             tooltips.push(full(kind, value % 3, value % 4, value, value));
         }
-        tooltips.push(ItemTooltip {
-            unidentified: true,
-            ..full(kind, 1, 1, 0, 0)
-        });
     }
     tooltips
 }

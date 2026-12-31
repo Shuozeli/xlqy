@@ -4,6 +4,7 @@
 use serde_json::{json, Value};
 
 use crate::ui::{self, Modal, ServerAction};
+use crate::view_json::with;
 
 /// The goods, unit price and money behind the open purchase or sale question.
 /// `qty` is missing while the player still types it.
@@ -97,7 +98,7 @@ fn sale(world: &ui::WorldSnapshot, slot: i64, quantity: u16) -> Option<Value> {
 pub(crate) fn currency_name(currency: ui::ShopCurrency) -> &'static str {
     match currency {
         ui::ShopCurrency::ItemGold => "元宝",
-        _ => "银两",
+        _ => "钱",
     }
 }
 
@@ -116,48 +117,50 @@ fn text_limits(verb: &str) -> Option<(usize, usize)> {
 
 /// What the open box takes: so many `digits` of a number above 0, or a text of
 /// `minBytes` to `maxBytes`.
-fn add_limits(prompt: &mut Value, model: &ui::UiModel, world: &ui::WorldSnapshot) {
+fn limits(model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
     match model.modal.as_ref() {
         Some(Modal::Input { verb, .. }) if verb == "guild-donate" => {
-            prompt["digits"] = 8.into();
-            prompt["money"] = world.char.gold.into();
+            json!({ "digits": 8, "money": world.char.gold })
         }
-        Some(Modal::Input { verb, .. }) => {
-            if let Some((minimum, maximum)) = text_limits(verb) {
-                prompt["minBytes"] = minimum.into();
-                prompt["maxBytes"] = maximum.into();
-            }
-        }
+        Some(Modal::Input { verb, .. }) => text_limits(verb).map_or(
+            Value::Null,
+            |(min, max)| json!({ "minBytes": min, "maxBytes": max }),
+        ),
         Some(Modal::VendingPriceInput { slot, .. }) => {
-            prompt["digits"] = 8.into();
-            if let Some(item) = world.sale.iter().find(|item| item.i == i64::from(*slot)) {
-                prompt["about"] = format!("{} ×{}", item.name, item.qty).into();
-            }
+            let item = world.sale.iter().find(|item| item.i == i64::from(*slot));
+            let about = item.map_or(
+                Value::Null,
+                |item| json!({ "about": format!("{} ×{}", item.name, item.qty) }),
+            );
+            with(json!({ "digits": 8 }), about)
         }
-        Some(Modal::VendingQuantityInput { .. }) => prompt["digits"] = 5.into(),
-        _ => {}
+        Some(Modal::VendingQuantityInput { .. }) => json!({ "digits": 5 }),
+        _ => Value::Null,
     }
 }
 
-/// Adds the details to a projected question.
-pub(crate) fn add_details(prompt: &mut Value, model: &ui::UiModel, world: &ui::WorldSnapshot) {
+/// A projected question with its details.
+pub(crate) fn with_details(prompt: Value, model: &ui::UiModel, world: &ui::WorldSnapshot) -> Value {
     let verb = match model.modal.as_ref() {
         Some(Modal::Input { verb, .. }) => verb.as_str(),
         _ => "",
     };
-    prompt["secret"] = matches!(
+    let limits = limits(model, world);
+    let secret = matches!(
         verb,
         "itemunlock" | ui::LOCK_FIRST_VERB | ui::LOCK_REPEAT_VERB
-    )
-    .into();
-    add_limits(prompt, model, world);
-    prompt["numeric"] = (matches!(model.modal, Some(Modal::ShopQuantityInput { .. }))
+    );
+    let numeric = matches!(model.modal, Some(Modal::ShopQuantityInput { .. }))
         || matches!(verb, "itemsplit" | "itemusemany")
-        || prompt.get("digits").is_some())
-    .into();
-    if let Some(deal) = deal(model, world) {
-        prompt["deal"] = deal;
-    }
+        || limits.get("digits").is_some();
+    let deal = deal(model, world).map_or(Value::Null, |deal| json!({ "deal": deal }));
+    [
+        limits,
+        json!({ "secret": secret, "numeric": numeric }),
+        deal,
+    ]
+    .into_iter()
+    .fold(prompt, with)
 }
 
 #[cfg(test)]

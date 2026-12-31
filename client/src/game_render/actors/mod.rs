@@ -28,7 +28,7 @@ pub(crate) mod spell_prefetch;
 mod summon_prefetch;
 mod task_mark;
 mod vending_sign;
-pub use vending_sign::vending_sign_world_rect;
+pub use vending_sign::{has_overhead_badge as vending_sign_has_badge, vending_sign_world_rect};
 use vending_sign::spawn_vending_sign;
 pub(super) use remote_action::select as remote_entity_action;
 use super::hurt_numbers::Owner;
@@ -40,8 +40,11 @@ use crate::{
         sprite::{frame_geometry, frame_url, frame_url_with_override, sheet_frame_with_override},
         WorldVisualRegistry,
     },
+    game_ui::theme::display_text,
     preparation_lifecycle::CastPreparation, ui, ActorOverlayDebug, Combat, Walker,
 };
+mod frames;
+use frames::{actor_clip_frame_urls, actor_overlay_visibility, first_frame_offset_y, loading_placeholder_style, spawn_ground_shadow};
 
 /// `KmMpc::DrawMenpai` (`blade2/src/KmMpc.cpp:140`) paints one label above the
 /// actor: `sprintf(Buf, "%s[%s]", m_Menpai, m_Title)`. It returns before
@@ -70,21 +73,28 @@ pub(crate) fn guild_visual_key(id: &str) -> String {
     format!("actor.{id}.guild")
 }
 
-fn first_frame_offset_y(
-    descriptor: Option<&ui::Sprite>,
-    direction: i64,
-    action: Option<&str>,
-) -> f32 {
-    let Some(descriptor) = descriptor else {
-        return 0.0;
-    };
-    let direction = direction.rem_euclid(frame_geometry(descriptor, action).dirs.max(1)) as usize;
-    action
-        .and_then(|name| descriptor.actions.iter().find(|entry| entry.name == name))
-        .and_then(|entry| entry.first_frame_offset_y_by_direction.get(direction))
-        .or_else(|| descriptor.first_frame_offset_y_by_direction.get(direction))
-        .copied()
-        .unwrap_or_default()
+/// XLQY 3.0 Title System overhead label (`【称号名】`), hidden when blank.
+#[cfg(test)]
+pub(crate) fn title_label(active_title: &str) -> Option<String> {
+    let trimmed = active_title.trim();
+    (!trimmed.is_empty()).then(|| format!("【{trimmed}】"))
+}
+
+/// XLQY 3.0 Title System overhead color mapped cleanly by tier (`0` 凡 .. `4` 神).
+#[cfg(test)]
+pub(crate) fn title_tier_color(tier: u8) -> Color {
+    match tier {
+        0 => Color::srgb_u8(242, 240, 234), // 凡：素白
+        1 => Color::srgb_u8(94, 226, 138),  // 法：翠绿
+        2 => Color::srgb_u8(92, 186, 255),  // 宝：天蓝
+        3 => Color::srgb_u8(204, 134, 255), // 仙：紫霄
+        _ => Color::srgb_u8(255, 206, 86),  // 神：御金
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn title_visual_key(id: &str) -> String {
+    format!("actor.{id}.title")
 }
 
 pub fn overlay_frame_top(
@@ -121,38 +131,6 @@ fn actor_display_identity(descriptor: &ui::Sprite) -> String {
     format!("{}|{}", descriptor.frame_base, descriptor.extra)
 }
 
-fn actor_clip_frame_urls(
-    descriptor: &ui::Sprite,
-    direction: i64,
-    action: Option<&str>,
-) -> Vec<String> {
-    let frames = action
-        .and_then(|name| descriptor.actions.iter().find(|clip| clip.name == name))
-        .map_or(descriptor.frames, |clip| clip.frames)
-        .max(1) as usize;
-    (0..frames)
-        .filter_map(|frame| {
-            frame_url_with_override(descriptor, direction, action, 0.0, Some(frame))
-        })
-        .collect()
-}
-
-/// Grounded placeholder silhouette drawn while an actor's sprite image is
-/// still streaming in (or missing), ensuring players/NPCs remain immediately
-/// visible and interactive on non-blocking web loads.
-fn loading_placeholder_style(id: &str, actor_kind: &str) -> (Color, Vec2) {
-    if id == "player.local" {
-        return (Color::srgba(0.92, 0.78, 0.35, 0.65), Vec2::new(26.0, 44.0));
-    }
-    match actor_kind {
-        "player" => (Color::srgba(0.45, 0.80, 0.95, 0.55), Vec2::new(26.0, 44.0)),
-        "enemy" | "corpse" => (Color::srgba(0.88, 0.32, 0.30, 0.55), Vec2::new(28.0, 40.0)),
-        "npc" => (Color::srgba(0.38, 0.85, 0.52, 0.55), Vec2::new(24.0, 42.0)),
-        "item" | "floor_item" => (Color::srgba(0.95, 0.78, 0.35, 0.60), Vec2::new(18.0, 18.0)),
-        _ => (Color::srgba(0.65, 0.70, 0.72, 0.50), Vec2::new(24.0, 36.0)),
-    }
-}
-
 fn spawn_actor(
     commands: &mut Commands,
     assets: &AssetServer,
@@ -176,6 +154,8 @@ fn spawn_actor(
     school: &str,
     guild_title: &str,
     show_school: bool,
+    active_title: &str,
+    active_title_tier: u8,
     projected_state: Option<i64>,
     registry: &mut WorldVisualRegistry,
     font: &Handle<Font>,
@@ -234,7 +214,7 @@ fn spawn_actor(
         };
         url.map(|url| (descriptor, url))
     }) {
-        let geometry = frame_geometry(descriptor, action);
+        let geometry = super::sprite::drawn_geometry(descriptor, action);
         let viewed = registry.frame_wants.viewed(id, world_position);
         let frame_intent = intent(Some(url.clone()));
         let requested_frame = frame_override.unwrap_or_else(|| {
@@ -327,44 +307,52 @@ fn spawn_actor(
             camera,
             scale,
         );
-        registry.upsert(
+        registry.upsert_text2d(
             commands,
             format!("actor.{id}.name"),
-            (
-                Text2d::new(crate::game_ui::theme::display_text(name)),
-                TextFont {
-                    font: font.clone().into(),
-                    font_size: FontSize::Px(12.0 * scale),
-                    ..default()
-                },
-                TextColor(color),
-                Transform::from_xyz(screen.x, screen.y, z + 10.0),
-            ),
+            display_text(name),
+            TextFont {
+                font: font.clone().into(),
+                font_size: FontSize::Px(12.0 * scale),
+                ..default()
+            },
+            TextColor(color),
+            Transform::from_xyz(screen.x, screen.y, z + 10.0),
         );
     }
-    if let Some(label) = show_school
+    let painted_guild = show_school
         .then(|| guild_label(school, guild_title))
-        .flatten()
-    {
+        .flatten();
+    if let Some(label) = painted_guild.as_deref() {
         let screen = source_screen_position(
             Vec2::new(world_position.x, overlay_top - 32.0 + 6.0),
             camera,
             scale,
         );
-        registry.upsert(
+        registry.upsert_text2d(
             commands,
             guild_visual_key(id),
-            (
-                Text2d::new(crate::game_ui::theme::display_text(&label)),
-                TextFont {
-                    font: font.clone().into(),
-                    font_size: FontSize::Px(12.0 * scale),
-                    ..default()
-                },
-                TextColor(Color::srgb_u8(0, 219, 255)),
-                Transform::from_xyz(screen.x, screen.y, z + 11.0),
-            ),
+            display_text(label),
+            TextFont {
+                font: font.clone().into(),
+                font_size: FontSize::Px(12.0 * scale),
+                ..default()
+            },
+            TextColor(Color::srgb_u8(0, 219, 255)),
+            Transform::from_xyz(screen.x, screen.y, z + 11.0),
         );
+    }
+    if let Some(trimmed) = show_school.then(|| active_title.trim()).filter(|s| !s.is_empty()) {
+        let title_y = if painted_guild.is_some() { overlay_top - 49.0 } else { overlay_top - 38.0 };
+        registry.overhead_titles.push(crate::overhead_titles::OverheadTitleAnchor {
+            actor_id: id.to_string(),
+            title: trimmed.to_string(),
+            tier: active_title_tier,
+            head_logical: [400.0 + world_position.x - camera.x, 300.0 + title_y - camera.y],
+            foot_logical: [400.0 + world_position.x - camera.x, 300.0 + world_position.y - camera.y],
+            is_local: id == "player.local",
+            on_sale: false,
+        });
     }
     if let Some((current, maximum)) = hp.filter(|(_, maximum)| *maximum > 0) {
         let width = 48.0 * scale;
@@ -396,22 +384,20 @@ fn spawn_actor(
             ),
         );
         if let Some(text) = life_number::text(show_life_numbers, current, maximum) {
-            registry.upsert(
+            registry.upsert_text2d(
                 commands,
                 format!("actor.{id}.hp.number"),
-                (
-                    Text2d::new(crate::game_ui::theme::display_text(text)),
-                    TextFont {
-                        font: font.clone().into(),
-                        font_size: FontSize::Px(12.0 * scale),
-                        ..default()
-                    },
-                    TextColor(life_color),
-                    Transform::from_xyz(
-                        top_left.x + width * 0.5,
-                        top_left.y - 10.0 * scale,
-                        z + 10.0,
-                    ),
+                display_text(text),
+                TextFont {
+                    font: font.clone().into(),
+                    font_size: FontSize::Px(12.0 * scale),
+                    ..default()
+                },
+                TextColor(life_color),
+                Transform::from_xyz(
+                    top_left.x + width * 0.5,
+                    top_left.y - 10.0 * scale,
+                    z + 10.0,
                 ),
             );
         }
@@ -442,6 +428,7 @@ pub fn spawn(
     registry: &mut WorldVisualRegistry,
     font: &Handle<Font>,
 ) {
+    registry.overhead_titles.clear();
     registry.overhead_chat.observe(&world.chat_log, seconds);
     let show_overhead_chat = system_options[ui::SystemOption::OverheadChat.index()];
     let direction = crate::movement_sync::hero_direction(walker);
@@ -464,15 +451,22 @@ pub fn spawn(
         act: &walker.act,
     });
     // Keep bounded active-direction preparation separate from the rolling
-    // world cache. The active clip is admitted first, followed by the current
-    // direction's locomotion/death clips and the equipped alternate form.
-    registry.prepare_local_images(
-        assets,
-        local_prefetch::frame_urls(&world.char, direction, action),
-    );
-    let death_urls = player_descriptor
-        .map(|descriptor| local_death::frame_urls(descriptor, Some(direction)))
-        .unwrap_or_default();
+    // world cache. Defer speculative multi-clip/death prewarming until the
+    // visible map ground & scene sprites have settled.
+    let viewport_map_ready = crate::runtime::asset_loading::is_viewport_map_ready();
+    if viewport_map_ready {
+        registry.prepare_local_images(
+            assets,
+            local_prefetch::frame_urls(&world.char, direction, action),
+        );
+    }
+    let death_urls = if world.char.dead || viewport_map_ready {
+        player_descriptor
+            .map(|descriptor| local_death::frame_urls(descriptor, Some(direction)))
+            .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
     let death_ready = !death_urls.is_empty()
         && death_urls.into_iter().all(|url| {
             let image = registry.image(assets, url);
@@ -562,6 +556,8 @@ pub fn spawn(
         &world.char.guild_name,
         &world.char.guild_title,
         local_show_guild,
+        &world.char.active_title,
+        world.char.active_title_tier,
         None,
         registry,
         font,
@@ -623,6 +619,10 @@ pub fn spawn(
         }
     }
     if world.on_sale {
+        if let Some(a) = registry.overhead_titles.iter_mut().find(|a| a.actor_id == "player.local") {
+            a.on_sale = true;
+            a.head_logical[1] -= 34.0;
+        }
         spawn_vending_sign(
             commands,
             assets,
@@ -631,7 +631,11 @@ pub fn spawn(
             world.char.sprite.as_ref(),
             direction,
             Some("打坐"),
-            false,
+            vending_sign::has_overhead_badge(
+                &world.char.guild_name,
+                "",
+                &world.char.active_title,
+            ),
             render_pos,
             render_camera,
             scale,
@@ -641,14 +645,16 @@ pub fn spawn(
             font,
         );
     }
-    // 画面缩放: prewarm every actor the zoomed view shows (camera-centred).
-    let origin = remote_prefetch::ViewOrigin::around(render_camera, walker.view);
-    registry.prepare_remote_sheets(assets, remote_prefetch::sheet_urls(&world.entities, origin));
-    let summons = summon_prefetch::bound_visuals(world);
-    let plan_key = remote_prefetch::frame_plan_key(&world.entities, origin, &summons);
-    registry.prepare_remote_frames(assets, plan_key, || {
-        remote_prefetch::frame_urls(&world.entities, origin, &summons, seconds)
-    });
+    // 画面缩放: prewarm every actor the zoomed view shows once the visible map is ready.
+    if viewport_map_ready && registry.should_advance_remote_prefetch() {
+        let origin = remote_prefetch::ViewOrigin::around(render_camera, walker.view);
+        registry.prepare_remote_sheets(assets, remote_prefetch::sheet_urls(&world.entities, origin));
+        let summons = summon_prefetch::bound_visuals(world);
+        let plan_key = remote_prefetch::frame_plan_key(&world.entities, origin, &summons);
+        registry.prepare_remote_frames(assets, plan_key, || {
+            remote_prefetch::frame_urls(&world.entities, origin, &summons, seconds)
+        });
+    }
     let local_actor_id = format!("entity/player/{}", world.char.name);
     let viewer_find_hide = walker.control.finding_hidden() || world.control.find_hide_seconds > 0;
     let npc_deaths = crate::runtime::inbox::take_npc_deaths();
@@ -763,6 +769,12 @@ pub fn spawn(
             &entity.guild_name,
             &entity.guild_title,
             remote_show_guild,
+            if entity.kind == "player" && !dead && !stealthed {
+                &entity.active_title
+            } else {
+                ""
+            },
+            entity.active_title_tier,
             Some(entity.state),
             registry,
             font,
@@ -871,6 +883,10 @@ pub fn spawn(
             );
         }
         if entity.on_sale {
+            if let Some(a) = registry.overhead_titles.iter_mut().find(|a| a.actor_id == entity.id) {
+                a.on_sale = true;
+                a.head_logical[1] -= 34.0;
+            }
             spawn_vending_sign(
                 commands,
                 assets,
@@ -879,7 +895,11 @@ pub fn spawn(
                 entity.sprite.as_ref(),
                 entity.direction,
                 Some("打坐"),
-                !entity.guild_name.is_empty(),
+                vending_sign::has_overhead_badge(
+                    &entity.guild_name,
+                    &entity.school,
+                    &entity.active_title,
+                ),
                 Vec2::new(position.x, position.y),
                 render_camera,
                 scale,
@@ -892,25 +912,23 @@ pub fn spawn(
     }
     for (index, portal) in world.portals.iter().enumerate() {
         let base = Vec2::new((portal.x as f32 - render_camera.x) * scale, -(portal.y as f32 - render_camera.y) * scale);
-        registry.upsert(
+        registry.upsert_text2d(
             commands,
             format!("portal.{index}"),
-            (
-                Text2d::new(crate::game_ui::theme::display_text(xlqy_core::tr!(
-                    "传送 · {}",
-                    portal.to
-                ))),
-                TextFont {
-                    font: font.clone().into(),
-                    font_size: FontSize::Px(12.0 * scale),
-                    ..default()
-                },
-                TextColor(Color::srgb(0.80, 0.70, 0.95)),
-                Transform::from_xyz(
-                    base.x,
-                    base.y,
-                    portal_depths.get(index).copied().unwrap_or_default() + 10.0,
-                ),
+            display_text(xlqy_core::tr!(
+                "传送 · {}",
+                portal.to
+            )),
+            TextFont {
+                font: font.clone().into(),
+                font_size: FontSize::Px(12.0 * scale),
+                ..default()
+            },
+            TextColor(Color::srgb(0.80, 0.70, 0.95)),
+            Transform::from_xyz(
+                base.x,
+                base.y,
+                portal_depths.get(index).copied().unwrap_or_default() + 10.0,
             ),
         );
     }
@@ -921,35 +939,6 @@ pub fn spawn(
         id == "player.local" || world.entities.iter().any(|entity| entity.id == id)
     });
     super::hurt_numbers::draw(commands, assets, &combat.0, render_camera, scale, registry);
-}
-
-/// Ground shadow for mounted riders (`m_Z = 60`) and airborne jumpers
-/// (`m_Z = jump.z`), drawn at ground `(X, Y)` beneath the body sprite
-/// (`KmObj.cpp:111-118`) and never lit by hover brighten.
-fn spawn_ground_shadow(
-    commands: &mut Commands,
-    id: &str,
-    ground_position: Vec2,
-    camera: Vec2,
-    scale: f32,
-    depth: f32,
-    registry: &mut WorldVisualRegistry,
-) {
-    let screen = Vec2::new(
-        (ground_position.x - camera.x) * scale,
-        -(ground_position.y - camera.y) * scale,
-    );
-    registry.upsert(
-        commands,
-        format!("actor.{id}.ground_shadow"),
-        (
-            Sprite::from_color(
-                Color::srgba(0.0, 0.0, 0.0, 0.35),
-                Vec2::new(42.0 * scale, 16.0 * scale),
-            ),
-            Transform::from_xyz(screen.x, screen.y, depth - 0.005),
-        ),
-    );
 }
 
 fn actor_name_visible(
@@ -963,22 +952,6 @@ fn actor_name_visible(
         "item" => show_item_name || hovered,
         _ => true,
     }
-}
-
-/// Original `KmObj::DrawLife` (`KmObj.cpp:262-263`) and `KmMpc::DrawMenpai`
-/// (`KmMpc.cpp:148-149`) hide life bars and guild labels once an actor dies.
-fn actor_overlay_visibility(
-    dead: bool,
-    kind: &str,
-    show_character_life: bool,
-    show_guild_title: bool,
-) -> (bool, bool) {
-    if dead {
-        return (false, false);
-    }
-    let show_life = matches!(kind, "enemy" | "player" | "pet" | "summon")
-        && (kind != "player" || show_character_life);
-    (show_life, show_guild_title)
 }
 
 fn local_hurt_anchor(

@@ -8,7 +8,6 @@ missing = [
 
 different = [
   "activity.open",
-  "activity.tracker",
   "chat.hud_lines",
   "guild.create",
   "map.minimap_walk",
@@ -16,10 +15,8 @@ different = [
   "system.copy_logs",
   "system.help",
   "system.language",
-  "system.opt_error_reports",
   "system.ui_scale",
   "system.update",
   "tasks.dialogue_table",
   "tasks.hud_tracker",
-  "tasks.query_find",
 ]

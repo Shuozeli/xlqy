@@ -11,6 +11,7 @@
 //!       With an offline payload (bundled next to / inside this Setup, or
 //!       --payload) the launcher and the game come from it and the game is
 //!       installed by this process; the hand-off runs only if that failed.
+//!       With --file F... the game is installed from these packs by this process.
 //! <bin> continue-install          install/update the game from the saved settings
 //! <bin> self-update [--base-url U]... [--channel C] [--restart]
 //!       stage the channel's launcher build; swap it in if newer than this
@@ -37,7 +38,7 @@ use crate::selfupdate::{self, launcher_config, Applied};
 use crate::settings;
 use crate::error::{kind_of, zh_message};
 use crate::setup::{
-    install_game_from_payload, run_setup, setup_payload, uninstall, use_payload, UninstallOptions,
+    install_game_from_payload, run_setup_from, setup_payload, uninstall, use_payload, UninstallOptions,
 };
 use crate::transport::DefaultTransport;
 use crate::roots;
@@ -95,7 +96,9 @@ pub(crate) fn dispatch(command: &str, a: &Args) -> Result<i32> {
                 crate::location::check_first_install(dir, paths.launcher_owned(), &crate::location::RealDisk)
                     .map_err(|p| p.into_error())?;
             }
-            let r = run_setup(&paths, &cfg, chosen.as_deref(), &DefaultTransport::new(), &Progress::default())?;
+            let own = std::env::current_exe().ok().filter(|_| !a.files.is_empty()).and_then(|exe| selfupdate::own_program(&exe));
+            let (transport, progress) = (DefaultTransport::new(), Progress::default());
+            let r = run_setup_from(&paths, &cfg, chosen.as_deref(), own.as_deref(), &transport, &progress)?;
             out("launcher_build_seq", r.launcher.build_seq);
             out("launcher_version", &r.launcher.version);
             out("installed_exe", r.installed_exe.display());
@@ -103,6 +106,11 @@ pub(crate) fn dispatch(command: &str, a: &Args) -> Result<i32> {
                 out("shortcut", s.display());
             }
             out("uninstall_registered", r.registered_uninstall);
+            if !a.files.is_empty() {
+                cfg.root = settings::load(&paths.settings_file())?.install_dir;
+                crate::cli::install_files(&cfg, a)?;
+                return Ok(0);
+            }
             if payload.is_some() {
                 let t = DefaultTransport::new();
                 match install_game_from_payload(&paths, &cfg, &t, &Progress::default()) {

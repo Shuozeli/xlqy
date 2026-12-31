@@ -18643,14 +18643,6 @@
    "checks": []
   },
   {
-   "key": "使用转职丹转职后，原职业技能将被清空，生活技能保留。技能点将被重置，新职业的全部技能会自动学会1级，不花技能点。",
-   "source": "使用转职丹转职后，原职业技能将被清空，生活技能保留。技能点将被重置，新职业的全部技能会自动学会1级，不花技能点。",
-   "source_sha256": "5ab79009e41603e1d505c49cea1f4c78775b57420e7f817dbc45b2bb8da729cb",
-   "target": "After changing Class with a Class Change Pill, your old Class Skills will be cleared, while life Skills are retained. Skill points will be reset, and you learn every Skill of the new Class at rank 1 without spending Skill points.",
-   "status": "locked",
-   "checks": []
-  },
-  {
    "key": "使用转职丹转职后，角色以前职业的装备将不能继续使用，需要自行更换新的职业装备。",
    "source": "使用转职丹转职后，角色以前职业的装备将不能继续使用，需要自行更换新的职业装备。",
    "source_sha256": "e6a55abb2aec22c865093d59f0897fb243a23b4d0b50e1a02db8af5c80c6dbd4",
@@ -31459,10 +31451,10 @@
    "note": "glossary term not used: Marriage"
   },
   {
-   "key": "啊，好好好，你的订单我收下了！现在结婚的人很多，结婚礼服的材料供不应求。你需要准备一些材料，包括<color=255,128,0>金丝</color>10份、<color=255,128,0>银丝</color>10份和<color=255,128,0>上好的锦缎</color>10份 ，其中上好的锦缎要在花雨洞里去找！",
-   "source": "啊，好好好，你的订单我收下了！现在结婚的人很多，结婚礼服的材料供不应求。你需要准备一些材料，包括<color=255,128,0>金丝</color>10份、<color=255,128,0>银丝</color>10份和<color=255,128,0>上好的锦缎</color>10份 ，其中上好的锦缎要在花雨洞里去找！",
-   "source_sha256": "e2d806b88d23549792eab0f0d48ebf4d5cf39c4e6280e7133ed03607fb429b5c",
-   "target": "Ah, good, good, good, I will take your order! Plenty of folks are getting married these days, so Marriage Robe Materials are in short supply. You need to prepare some Materials, including <color=255,128,0>Metal</color> thread, 10 portions, <color=255,128,0>Silver Thread</color>, 10 portions, and <color=255,128,0>Fine Brocade</color>, 10 portions - and you must look for the Fine Brocade inside Flower Rain Cave!",
+   "key": "啊，好好好，你的订单我收下了！现在结婚的人很多，结婚礼服的材料要你自己准备：<color=255,128,0>金丝</color>10份、<color=255,128,0>银丝</color>10份，杭州城和江陵府的丝线商人都有卖；<color=255,128,0>上好的锦缎</color>10份，花雨洞里的黑寡妇、多目狼蛛和金甲魔蛛身上有！",
+   "source": "啊，好好好，你的订单我收下了！现在结婚的人很多，结婚礼服的材料要你自己准备：<color=255,128,0>金丝</color>10份、<color=255,128,0>银丝</color>10份，杭州城和江陵府的丝线商人都有卖；<color=255,128,0>上好的锦缎</color>10份，花雨洞里的黑寡妇、多目狼蛛和金甲魔蛛身上有！",
+   "source_sha256": "0abd9009227bfc35e943e130db78333d431b0acf85765091ef6dc5e59deb3165",
+   "target": "Ah, good, good, good, I will take your order! Plenty of folks are getting married these days, so you have to bring the materials for the robe yourself: <color=255,128,0>Golden Thread</color>, 10 portions, and <color=255,128,0>Silver Thread</color>, 10 portions - the Silk Merchants in Hangzhou City and Jiangling Prefecture sell both; and <color=255,128,0>Fine Brocade</color>, 10 portions, which the Black Widows, Many-Eyed Wolf Spiders and Gold Demon Spiders in Flower Rain Cave carry!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -32056,10 +32048,10 @@
    "checks": []
   },
   {
-   "key": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!",
-   "source": "嗯!~你去找吧,<color=255,128,0>10个断龙石</color>!",
-   "source_sha256": "d4e610216d05b06c30acfa004acacd922239fc92ee493d044ad9a17da7a93b4c",
-   "target": "Mm! Go on then, <color=255,128,0>10 Dragon-Seal Stones</color>!",
+   "key": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>!",
+   "source": "嗯!~你去找吧,<color=255,128,0>1个断龙石</color>!",
+   "source_sha256": "c046b66fa4eec669bb2ddbf967ccb9cfd3aebf77963b9e7ac68fd15a04945e8b",
+   "target": "Mm! Go on then, <color=255,128,0>1 Dragon-Seal Stone</color>!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -37812,10 +37804,10 @@
    "checks": []
   },
   {
-   "key": "天帝命令天兵天将都化装成凡人，去杭州城放火，需要天眼灵符方可辨出谁是天兵，可天眼灵符制作必须要有仙气，所以每制作2张天眼灵符需要1个仙侣结方可。",
-   "source": "天帝命令天兵天将都化装成凡人，去杭州城放火，需要天眼灵符方可辨出谁是天兵，可天眼灵符制作必须要有仙气，所以每制作2张天眼灵符需要1个仙侣结方可。",
-   "source_sha256": "d827f2bafbb937a4cf51570615a942fd016061a58d790e7365cd160d7689f791",
-   "target": "The Heavenly Emperor ordered the celestial troops and generals to disguise themselves as mortals and set Fire in Hangzhou City. You need Sky Eye Talismans to tell who is a celestial soldier, yet crafting Sky Eye Talismans requires Immortal aura, so making every 2 Sky Eye Talismans requires 1 Immortal Bond Knot.",
+   "key": "天帝命令天兵天将都化装成凡人，去杭州城放火，需要天眼灵符方可辨出谁是天兵，可天眼灵符制作必须要有仙气，所以1个仙侣结只能制作1张天眼灵符。兑换时还会送你缉毒令、五行显形符、寻宝锄和圣诞节礼盒各1个，这些东西都会认主。",
+   "source": "天帝命令天兵天将都化装成凡人，去杭州城放火，需要天眼灵符方可辨出谁是天兵，可天眼灵符制作必须要有仙气，所以1个仙侣结只能制作1张天眼灵符。兑换时还会送你缉毒令、五行显形符、寻宝锄和圣诞节礼盒各1个，这些东西都会认主。",
+   "source_sha256": "2584fdab8b50adb5139c0d929f18f2d1ae7be151517fe0a1b53fa039e60819ff",
+   "target": "The Heavenly Emperor ordered the celestial troops and generals to disguise themselves as mortals and set fire to Hangzhou City. You need Sky Eye Talismans to tell who is a celestial soldier, yet crafting Sky Eye Talismans requires Immortal aura, so 1 Immortal Bond Knot makes only 1 Sky Eye Talisman. With it you also get 1 each of Narcotics Warrant, 5E Reveal Talisman, Treasure Hoe and Christmas Gift Box. All of these are bound to you.",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -96607,20 +96599,20 @@
    ]
   },
   {
-   "key": "这样，那好，你去找一些<color=255,128,0>彩绸</color>、<color=255,128,0>香料</color>来，还要一些<color=255,128,0>金线</color>！",
-   "source": "这样，那好，你去找一些<color=255,128,0>彩绸</color>、<color=255,128,0>香料</color>来，还要一些<color=255,128,0>金线</color>！",
-   "source_sha256": "f5c6152077e980c3f0a3babb1d6d24a5883f73b9aa643e7d3163cc9370e6353d",
-   "target": "In that case, go bring me some <color=255,128,0>Colored Silk</color>, <color=255,128,0>spices</color>, and some <color=255,128,0>Gold Yarn</color>!",
+   "key": "这样，那好，你去找5份<color=255,128,0>彩绸</color>、5份<color=255,128,0>香料</color>和5份<color=255,128,0>金线</color>来！彩绸在花雨洞的蜘蛛身上，香料在天台山的蜜蜂身上，金线找丝线商人买就行！",
+   "source": "这样，那好，你去找5份<color=255,128,0>彩绸</color>、5份<color=255,128,0>香料</color>和5份<color=255,128,0>金线</color>来！彩绸在花雨洞的蜘蛛身上，香料在天台山的蜜蜂身上，金线找丝线商人买就行！",
+   "source_sha256": "67f15c0fefb0e95d6e84afb1b33e36ce5a993894ab192cf594f306f86f7c6454",
+   "target": "In that case, go bring me 5 <color=255,128,0>Colored Silk</color>, 5 <color=255,128,0>spices</color> and 5 <color=255,128,0>Gold Yarn</color>! The spiders in Flower Rain Cave have the Colored Silk, the Bees on Tiantai Mountain have the spices, and the Silk Merchant sells the Gold Yarn!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
   },
   {
-   "key": "这样，那好，你去找一些<color=255,128,0>铂金片</color>、<color=255,128,0>香料</color>来，还要一些<color=255,128,0>珍珠</color>！",
-   "source": "这样，那好，你去找一些<color=255,128,0>铂金片</color>、<color=255,128,0>香料</color>来，还要一些<color=255,128,0>珍珠</color>！",
-   "source_sha256": "4c0738eb992c456d8539e211f287b27ab791ea3b2942b981c3c2efd6b8ec520a",
-   "target": "In that case, go bring me some <color=255,128,0>Platinum Sheet</color> pieces, <color=255,128,0>spices</color>, and some <color=255,128,0>pearls</color>!",
+   "key": "这样，那好，你去找5份<color=255,128,0>铂金片</color>、5份<color=255,128,0>香料</color>和5颗<color=255,128,0>珍珠</color>来！铂金片在花雨洞的黑寡妇和金甲魔蛛身上，香料在天台山的蜜蜂身上，珍珠在太湖湖底的水草、田螺、螃蟹和龙虾身上！",
+   "source": "这样，那好，你去找5份<color=255,128,0>铂金片</color>、5份<color=255,128,0>香料</color>和5颗<color=255,128,0>珍珠</color>来！铂金片在花雨洞的黑寡妇和金甲魔蛛身上，香料在天台山的蜜蜂身上，珍珠在太湖湖底的水草、田螺、螃蟹和龙虾身上！",
+   "source_sha256": "8543594992c1d71cc00d96cafefd5fe60d3acf9bee55c5236f0245744e944dbb",
+   "target": "In that case, go bring me 5 <color=255,128,0>Platinum Sheet</color> pieces, 5 <color=255,128,0>spices</color> and 5 <color=255,128,0>pearls</color>! The Black Widows and Gold Demon Spiders in Flower Rain Cave have the Platinum Sheets, the Bees on Tiantai Mountain have the spices, and the Water Weeds, Field Snails, Crabs and Lobsters on the Lake Tai Bed have the pearls!",
    "status": "machine",
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
@@ -104027,6 +104019,15 @@
    "model": "gemini-3-flash-preview",
    "prompt_version": "domain-v1",
    "checks": []
+  },
+  {
+   "key": "使用转职丹转职后，职业技能将被清空，生活技能保留。技能点将被重置，需要自行学习新职业技能。",
+   "source": "使用转职丹转职后，职业技能将被清空，生活技能保留。技能点将被重置，需要自行学习新职业技能。",
+   "source_sha256": "9a0a7d41845b6b1f8d711e4d7bb17f6950eb6e18b85dfd3f256156e5bc7dffff",
+   "target": "When you change your class with a Class Change Pill, your class skills are cleared and your life skills stay. Skill points are reset; you learn the skills of the new class yourself.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0"
   }
  ]
 }

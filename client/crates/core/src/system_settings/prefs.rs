@@ -15,20 +15,23 @@
 //!   an unknown step keeps the default. Older v2 readers ignore the line, so
 //!   adding it needs no version bump. `frame_cap=<fps>` (帧率上限: 30 or 60)
 //!   follows the same rule: absent or any other value follows the default.
+//!   So does `art=<original|enlarged>` (界面图片).
 //! - any other `version=` value fails closed: the whole file is ignored and
 //!   every setting keeps its default (nothing is guessed from it).
 
-use super::{FrameCap, UiScale, WorldZoom};
+use super::{ArtSet, FrameCap, UiScale, WorldZoom};
 use crate::model::{ScreenMode, SystemOption, UiModel};
 
 /// Everything the 系统设置 window persists per device; the zoom, the UI
-/// scale and the frame cap are the player's choices (`None`: never chosen).
+/// scale, the frame cap and the pictures are the player's choices (`None`:
+/// never chosen).
 pub type Prefs = (
     [bool; 26],
     ScreenMode,
     Option<WorldZoom>,
     Option<UiScale>,
     Option<FrameCap>,
+    Option<ArtSet>,
 );
 
 const VERSION: &str = "2";
@@ -44,10 +47,11 @@ pub fn current(model: &UiModel) -> Prefs {
         model.settings.chosen_world_zoom(),
         model.settings.chosen_ui_scale(),
         model.settings.chosen_frame_cap(),
+        model.settings.chosen_art(),
     )
 }
 
-pub fn encode((options, screen_mode, zoom, ui_scale, frame_cap): &Prefs) -> String {
+pub fn encode((options, screen_mode, zoom, ui_scale, frame_cap, art): &Prefs) -> String {
     let mut out = format!("version={VERSION}\n");
     for option in SystemOption::ALL {
         let value = u8::from(options[option.index()]);
@@ -67,6 +71,9 @@ pub fn encode((options, screen_mode, zoom, ui_scale, frame_cap): &Prefs) -> Stri
     if let Some(cap) = frame_cap {
         out.push_str(&format!("frame_cap={}\n", cap.fps()));
     }
+    if let Some(art) = art {
+        out.push_str(&format!("art={}\n", art.name()));
+    }
     out
 }
 
@@ -77,12 +84,13 @@ pub fn decode(raw: &str) -> Prefs {
     let mut zoom = None;
     let mut ui_scale = None;
     let mut frame_cap = None;
+    let mut art = None;
     let entries = || raw.lines().filter_map(|line| line.trim().split_once('='));
     let version = entries().find(|(key, _)| *key == "version").map(|(_, value)| value.trim());
     let legacy = match version {
         None => true,
         Some(VERSION) => false,
-        Some(_) => return (options, screen_mode, None, None, None),
+        Some(_) => return (options, screen_mode, None, None, None, None),
     };
     for (key, value) in entries() {
         if let Some(index) = key
@@ -115,16 +123,20 @@ pub fn decode(raw: &str) -> Prefs {
         } else if key == "frame_cap" {
             // An unknown rate keeps the default.
             frame_cap = value.trim().parse().ok().and_then(FrameCap::from_fps);
+        } else if key == "art" {
+            // An unknown set keeps the default.
+            art = ArtSet::from_name(value.trim());
         }
     }
-    (options, screen_mode, zoom, ui_scale, frame_cap)
+    (options, screen_mode, zoom, ui_scale, frame_cap, art)
 }
 
 /// Put stored choices into `model`.
-pub fn apply(model: &mut UiModel, (options, mode, zoom, ui_scale, frame_cap): Prefs) {
+pub fn apply(model: &mut UiModel, (options, mode, zoom, ui_scale, frame_cap, art): Prefs) {
     model.system_options = options;
     model.screen_mode = mode;
     model.settings.restore_world_zoom(zoom);
     model.settings.restore_ui_scale(ui_scale);
     model.settings.restore_frame_cap(frame_cap);
+    model.settings.restore_art(art);
 }

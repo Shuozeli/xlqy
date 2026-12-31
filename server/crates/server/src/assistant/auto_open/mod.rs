@@ -38,6 +38,22 @@ pub(crate) fn select(enabled: bool, inventory: &Inventory) -> Option<Selection> 
     None
 }
 
+/// How long a package that did not open is left alone.
+const REST_AFTER_REFUSAL_MS: u64 = 30_000;
+
+impl super::Runtime {
+    /// The package is still there after the attempt. Without a rest the
+    /// attempt would be repeated on every callback, and as it comes before
+    /// fighting and roaming the character would do nothing else.
+    pub(crate) fn package_stayed_closed(&mut self, now_ms: u64) {
+        self.packages_rest_until_ms = now_ms.saturating_add(REST_AFTER_REFUSAL_MS);
+    }
+
+    pub(super) fn may_open_packages(&self, now_ms: u64) -> bool {
+        now_ms >= self.packages_rest_until_ms
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

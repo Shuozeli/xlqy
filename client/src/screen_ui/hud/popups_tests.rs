@@ -102,7 +102,6 @@ fn exit_popup_renders_return_to_login_button_inside_panel_without_overlap() {
         .expect("hud.exit panel missing");
     let button_ids = [
         "hud.exit.system",
-        "hud.exit.trust",
         "hud.exit.login",
         "hud.exit.quit",
         "hud.exit.return",
@@ -125,4 +124,70 @@ fn exit_popup_renders_return_to_login_button_inside_panel_without_overlap() {
     for pair in rects.windows(2) {
         assert!(pair[0].y + pair[0].height < pair[1].y);
     }
+}
+
+#[test]
+fn fullscreen_popup_predicate_covers_world_map_and_help_sheets_only() {
+    let mut model = ui::UiModel::default();
+    assert!(!super::super::is_fullscreen_popup(&model));
+
+    model.hud_popup = Some(ui::HudPopup::WorldMap);
+    assert!(super::super::is_fullscreen_popup(&model));
+
+    for idx in 0..3 {
+        model.hud_popup = Some(ui::HudPopup::Help);
+        model.help_index = idx;
+        assert!(super::super::is_fullscreen_popup(&model));
+    }
+
+    model.hud_popup = Some(ui::HudPopup::Help);
+    model.help_index = 3;
+    assert!(!super::super::is_fullscreen_popup(&model));
+
+    model.hud_popup = Some(ui::HudPopup::Exit);
+    assert!(!super::super::is_fullscreen_popup(&model));
+}
+
+#[test]
+fn help_lists_every_tutorial_and_a_click_opens_it() {
+    // Arrange
+    let topic = xlqy_core::guide_links::GuideTopic::Alchemy;
+    let ctx = egui::Context::default();
+    ctx.set_fonts(crate::screen_ui::fonts::definitions());
+    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let plane = SourcePlane::from_viewport(bounds);
+    let mut model = ui::UiModel::default();
+    model.hud_popup = Some(ui::HudPopup::Help);
+    model.help_index = 3;
+    let world = ui::WorldSnapshot::default();
+    let pass = |events: Vec<egui::Event>| {
+        let (mut rects, mut sent) = (Vec::new(), Vec::new());
+        let mut trace = xlqy_testkit::UiRenderTree::default();
+        let raw = egui::RawInput { screen_rect: Some(bounds), events, ..Default::default() };
+        let _ = ctx.run_ui(raw, |ui| {
+            crate::screen_ui::fonts::apply_text_styles(ui.ctx(), plane.scale);
+            let mut frame = HudFrame::new(plane, &mut rects, &mut sent, &mut trace);
+            draw(ui, &mut frame, &model, &world);
+        });
+        (trace, sent)
+    };
+    let (trace, _) = pass(Vec::new());
+    let place = |id: &str| trace.nodes.iter().find(|node| node.id == id).and_then(|node| node.rect);
+    let listed = xlqy_core::guide_links::GuideTopic::ALL.map(|topic| place(&format!("hud.help.guide.{}", topic.id())));
+    let row = place(&format!("hud.help.guide.{}", topic.id())).expect("the row of the topic");
+    let at = egui::pos2((row.x + row.width / 2) as f32 / 100.0, (row.y + row.height / 2) as f32 / 100.0);
+    let button = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+
+    // Act
+    let inputs = [vec![egui::Event::PointerMoved(at)], vec![button(true)], vec![button(false)]];
+    let sent: Vec<_> = inputs.into_iter().flat_map(|input| pass(input).1).collect();
+
+    // Assert
+    assert!(listed.iter().all(Option::is_some));
+    assert!(matches!(sent.as_slice(), [ui::UiEvent::OpenGuide(opened)] if *opened == topic));
 }

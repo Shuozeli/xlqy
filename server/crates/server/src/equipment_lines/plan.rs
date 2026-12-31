@@ -2,12 +2,13 @@
 //!
 //! The checks keep the order and wording of the original
 //! `\Task\活动\{60,70,80}级{class}.txt` scripts (class, single craft item,
-//! one-stack gem count) with the tier taken from the item's line instead of a
+//! gem count over all stacks) with the tier taken from the item's line instead of a
 //! menu choice. The 炼化/强化 gap charge follows (user decision 2026-11-16).
 use super::catalogue::{EquipmentLineCatalogue, LineMember};
 use crate::crafting::CraftingCatalogue;
 use crate::equipment::EffectiveItemStats;
 use crate::items::{ItemCatalogue, ItemDefinition};
+use crate::task_ir::carried;
 use xlqy3_shared::equipment_upgrade::{
     EquipmentUpgradeItem, EquipmentUpgradeMode, EquipmentUpgradePreview, EquipmentUpgradeReject,
     EquipmentUpgradeStat, EquipmentUpgradeStatChange,
@@ -54,7 +55,6 @@ pub(crate) struct UpgradePlan {
     pub(crate) gem: String,
     pub(crate) gem_count: u16,
     /// The backpack stack `TakeItem` would consume.
-    pub(crate) gem_index: usize,
     pub(crate) gold: u64,
     pub(crate) numen: i32,
     /// 坐骑升级's 坐骑灵羽 (name, count); `None` for other lines.
@@ -71,7 +71,6 @@ struct Quote {
     class_label: String,
     gem: String,
     gem_count: u16,
-    gem_index: Option<usize>,
     gem_available: u16,
     gold: u64,
     numen: i32,
@@ -87,31 +86,6 @@ pub(crate) fn craft_item(player: &PlayerState) -> Option<(usize, &ItemSlot)> {
     player.inventory.craft[index]
         .as_ref()
         .map(|item| (index, item))
-}
-
-/// `FindCarryItem`: the first unexpired backpack stack with at least `count`.
-pub(crate) fn gem_stack(
-    player: &PlayerState,
-    gem: &str,
-    count: u16,
-    today: i32,
-) -> (Option<usize>, u16) {
-    let usable = |index: &usize| {
-        player.inventory.bag[*index]
-            .as_ref()
-            .filter(|item| item.name == gem && !crate::inventory::is_expired(item, today))
-    };
-    let order = player.inventory.source_ordered_bag_indices();
-    let found = order
-        .iter()
-        .copied()
-        .find(|index| usable(index).is_some_and(|item| item.quantity >= count));
-    let largest = order
-        .iter()
-        .filter_map(|index| usable(index).map(|item| item.quantity))
-        .max()
-        .unwrap_or(0);
-    (found, largest)
 }
 
 /// Gold and numen the item's 炼化 steps and 强化 stars would have cost on the
@@ -164,12 +138,8 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
         if let Some((material, count)) = tier.and_then(|tier| context.lines.extra_material(line, tier)) {
             quote.material = material.to_owned();
             quote.material_count = count;
-            quote.material_available = u16::try_from(crate::pet_mount::bag_count(
-                player,
-                material,
-                context.today,
-            ))
-            .unwrap_or(u16::MAX);
+            let available = carried::held(player, material, 1, context.today);
+            quote.material_available = u16::try_from(available).unwrap_or(u16::MAX);
         }
         quote.line_id = line.id.clone();
         quote.current = context
@@ -202,9 +172,8 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
         return quote;
     };
     quote.gem_count = gem_count;
-    let (gem_index, available) = gem_stack(player, &class.gem, gem_count, context.today);
-    quote.gem_index = gem_index;
-    quote.gem_available = available;
+    let available = carried::held(player, &class.gem, 1, context.today);
+    quote.gem_available = u16::try_from(available).unwrap_or(u16::MAX);
     let charge = context
         .items
         .definition_by_id(&target.template_id)
@@ -215,7 +184,7 @@ fn quote(context: UpgradeContext<'_>, player: &PlayerState) -> Quote {
         return quote;
     };
     (quote.gold, quote.numen) = (gold, numen);
-    quote.reject = if gem_index.is_none() {
+    quote.reject = if quote.gem_available < gem_count {
         Some(UpgradeReject::new(
             EquipmentUpgradeReject::GemShort,
             xlqy3_shared::tr!("{}不足{gem_count}个", class.gem),
@@ -252,7 +221,6 @@ pub(crate) fn upgrade_plan(
         class_label: quote.class_label,
         gem: quote.gem,
         gem_count: quote.gem_count,
-        gem_index: quote.gem_index.ok_or_else(missing)?,
         gold: quote.gold,
         numen: quote.numen,
         material: (quote.material_count > 0).then(|| (quote.material, quote.material_count)),
@@ -284,24 +252,17 @@ pub(crate) fn apply_upgrade(
         .as_ref()
         .ok_or_else(|| anyhow::anyhow!("upgrade craft item vanished"))?;
     let upgraded = upgraded_item(item, target)?;
-    // 坐骑升级's 坐骑灵羽 first: all or nothing across stacks.
-    if let Some((material, count)) = &plan.material {
+    // All of it is there before any of it goes.
+    let gems = (&plan.gem, plan.gem_count);
+    let materials = plan.material.as_ref().map(|(name, count)| (name, *count));
+    for (name, count) in materials.into_iter().chain([gems]) {
         anyhow::ensure!(
-            crate::pet_mount::take_bag_items(player, material, u32::from(*count), context.today),
-            "upgrade material {material} vanished"
+            carried::held(player, name, u64::from(count), context.today) > 0,
+            "upgrade material {name} vanished"
         );
     }
-    let gem = player.inventory.bag[plan.gem_index]
-        .as_mut()
-        .filter(|gem| gem.name == plan.gem && gem.quantity >= plan.gem_count)
-        .ok_or_else(|| anyhow::anyhow!("upgrade gem stack vanished"))?;
-    gem.quantity -= plan.gem_count;
-    if gem.quantity == 0 {
-        let source_instance_id = gem.source_instance_id;
-        player.inventory.bag[plan.gem_index] = None;
-        player
-            .inventory
-            .note_source_item_removed(source_instance_id);
+    for (name, count) in materials.into_iter().chain([gems]) {
+        carried::take(player, name, count, context.today);
     }
     player.gold -= plan.gold;
     player.numen -= plan.numen;
@@ -309,7 +270,7 @@ pub(crate) fn apply_upgrade(
     tracing::info!(
         category = "装备升级",
         actor = %player.name,
-        text = %xlqy3_shared::tr!("{}{}提升装备 {}→{}", plan.current.tier, plan.class_label, plan.current.name, plan.target.name),
+        text = %xlqy3_shared::tr!("{}级{}提升装备 {}→{}", plan.current.tier, plan.class_label, plan.current.name, plan.target.name),
         "equipment upgrade"
     );
     Ok(upgraded)

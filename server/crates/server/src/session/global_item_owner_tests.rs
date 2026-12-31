@@ -63,6 +63,7 @@ async fn a_recipient_gets_the_item_without_its_owner() {
     std::fs::create_dir_all(&storage_dir).unwrap();
     let storage_url = format!("sqlite://{}", storage_dir.join("save.sqlite3").display());
     crate::db::init_schema(&storage_url).unwrap();
+    world.save_to(&storage_url);
     let (actor, recipient) = (hero("发物品者"), hero("收物品者"));
     crate::db::save_player(&storage_url, "item-a", &actor).unwrap();
     crate::db::save_player(&storage_url, "item-b", &recipient).unwrap();
@@ -93,30 +94,29 @@ async fn a_recipient_gets_the_item_without_its_owner() {
     };
 
     // Act
-    let result = world_job::storage::acting_for(world_job::storage::new_holder(), async {
+    let result = world_job::turn::in_one_go("the change", async {
         let prepared =
             prepare_global_item_intents(&actor, &world, &[intent(&actor.name, &recipient.name)])
                 .await
                 .unwrap();
         assert_eq!(prepared.len(), 1);
-        let (result, hold) = commit_global_item_proposals(
+        commit_global_item_proposals(
             &world,
             "item-a",
             &mut actor_revision,
             &actor,
             false,
-            &storage_url,
             prepared,
         )
         .await;
-        drop(hold);
-        result
+        Ok::<_, anyhow::Error>(())
     })
     .await;
 
     // Assert: the row, the copy and the revision have the item; the
     // recipient's client gets the update.
     result.unwrap();
+    world.saves_written().await.unwrap();
     let holds_item = |player: &PlayerState| {
         player
             .inventory

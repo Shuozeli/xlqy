@@ -54,7 +54,7 @@ def fixture_identity() -> dict:
     account = next(a for a in world["accounts"] if a["id"] == ACCOUNT)
     character = next(c for c in account["characters"] if c["name"] == CHARACTER)
     assert character["location"] == {"map": MAP, "x": START[0], "y": START[1]}
-    assert character["bag"] == [{"slot": 0, "item": ITEM, "quantity": 1}]
+    assert character["bag"] == [{"slot": 0, "item": ITEM, "quantity": 1, "bound": True}]
     return {"world_id": world["id"], "declaration_sha256": hashlib.sha256(raw).hexdigest(),
             "character": CHARACTER, "start": START, "destination": DESTINATION}
 
@@ -181,10 +181,13 @@ def assert_reward(before: dict, after: dict, run_id: int) -> str:
     assert after["quantity"] == 0, "first post-arrival callback did not consume the item"
     changed = [key for key in REWARDS
                if after["character"][key] != before["character"][key]]
-    assert len(changed) == 1 and changed[0] in ("exp", "numen", "gold"), \
-        f"expected one source reward family, got {changed}"
-    key = changed[0]
-    assert after["character"][key] > before["character"][key]
+    # Each 魔魄 gives experience (`soul_exchange` in data/v3/economy.json) and
+    # one random source reward, which can be experience too.
+    assert "exp" in changed and len(changed) <= 2 \
+        and set(changed) <= {"exp", "numen", "gold"}, \
+        f"expected experience and at most one more reward family, got {changed}"
+    key = next((name for name in changed if name != "exp"), "exp")
+    assert all(after["character"][name] > before["character"][name] for name in changed)
     assert after["status"]["running"] is True
     assert after["status"]["phase"] == "exchanging"
     assert after["status"]["run_id"] == run_id

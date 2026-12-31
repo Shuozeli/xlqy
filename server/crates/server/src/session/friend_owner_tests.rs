@@ -42,6 +42,7 @@ async fn online_pair() -> Pair {
     std::fs::create_dir_all(&storage_dir).unwrap();
     let storage_url = format!("sqlite://{}", storage_dir.join("save.sqlite3").display());
     crate::db::init_schema(&storage_url).unwrap();
+    world.save_to(&storage_url);
     let actor = hero("好友发起者");
     let target = hero("好友接受者");
     crate::db::save_player(&storage_url, "friend-a", &actor).unwrap();
@@ -96,20 +97,21 @@ async fn a_friend_change_reaches_an_online_target_without_its_owner() {
     let mut revision = actor_revision;
 
     // Act
-    let applied = world_job::storage::acting_for(
-        world_job::storage::new_holder(),
+    let applied = world_job::turn::in_one_go(
+        "the change",
         commit_friend_mutation(
             "friend-a",
             &mut revision,
             &mut actor,
             &world,
-            &storage_url,
             &target.name,
             true,
         ),
     )
     .await
     .unwrap();
+
+    world.saves_written().await.unwrap();
 
     // Assert: both copies and both rows list each other, revisions moved.
     assert!(applied);
@@ -137,60 +139,4 @@ async fn a_friend_change_reaches_an_online_target_without_its_owner() {
         .expect("the target's friend list is posted");
     assert_eq!(list.friends.len(), 1);
     assert_eq!(list.friends[0].name, actor.name);
-}
-
-#[tokio::test]
-async fn a_friend_change_waits_while_the_target_s_owner_runs_a_handler() {
-    // Arrange: the target's owner is inside a handler, holding its key.
-    let Pair {
-        world,
-        storage_url,
-        mut actor,
-        actor_revision,
-        target,
-    } = online_pair().await;
-    let owner_hold = world_job::storage::acting_for(
-        world_job::storage::new_holder(),
-        world_job::storage::gate_keys(&world, vec![target.name.clone()]),
-    )
-    .await;
-    let actor_name = actor.name.clone();
-    let change = tokio::spawn({
-        let (world, storage_url, target_name) =
-            (world.clone(), storage_url.clone(), target.name.clone());
-        async move {
-            let mut revision = actor_revision;
-            world_job::storage::acting_for(
-                world_job::storage::new_holder(),
-                commit_friend_mutation(
-                    "friend-a",
-                    &mut revision,
-                    &mut actor,
-                    &world,
-                    &storage_url,
-                    &target_name,
-                    true,
-                ),
-            )
-            .await
-        }
-    });
-
-    // Act
-    tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-    let while_held = world.lease().await.online[&target.name].friends.clone();
-    drop(owner_hold);
-    let applied = tokio::time::timeout(std::time::Duration::from_secs(5), change)
-        .await
-        .expect("the change runs once the handler ends")
-        .unwrap()
-        .unwrap();
-
-    // Assert
-    assert!(while_held.is_empty());
-    assert!(applied);
-    assert_eq!(
-        world.lease().await.online[&target.name].friends,
-        [actor_name]
-    );
 }

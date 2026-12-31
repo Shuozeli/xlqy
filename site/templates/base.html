@@ -6,16 +6,16 @@
 <title>{{page_title}}</title>
 <meta name="description" content="{{description}}">
 <meta name="theme-color" content="#1b2226">
-{{canonical}}<link rel="icon" href="{{root}}assets/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="{{root}}assets/css/site.css?v={{asset_version}}">
+{{canonical}}{{icon_links}}<link rel="stylesheet" href="{{root}}assets/css/site.css?v={{asset_version}}">
 <script src="{{root}}assets/js/site.js?v={{asset_version}}" defer></script>
+{{page_script}}
 </head>
 <body class="page-{{slug}}">
 <a class="skip" href="#main">跳到正文</a>
 <header class="topbar">
   <div class="wrap topbar-in">
     <a class="brand" href="{{root}}">
-      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 24c5-2 8-8 12-8s6 5 12 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="27" cy="13" r="3" fill="currentColor"/></svg>
+      {{brand_mark}}
       <span class="brand-text"><b>{{site_short}}</b><small>{{tagline}}</small></span>
     </a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav">菜单</button>

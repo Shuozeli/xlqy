@@ -18,6 +18,8 @@
 #   <out>/XLQY-<game version>-完整版-Windows.zip   XLQY-<v>-Windows/{XLQY-Setup.exe, xlqy-payload/, README.txt}
 #   <out>/XLQY-<game version>-完整版-macOS.zip     XLQY-<v>-macOS/{XLQY 安装程序.app (payload in Contents/Resources), README.txt}
 #   <out>/SHA256SUMS.txt
+# A bundle of 4 GiB or more becomes several archives (…-Windows-1.zip, -2.zip)
+# with the same top folder; only the first has the Setup (split_payload.py).
 # Big scratch (hard links into <site> where possible) lives in <out>/.stage-*
 # and is removed unless --keep-stage.
 set -euo pipefail
@@ -65,9 +67,23 @@ kv() { grep "^$1=" "$2" | head -1 | cut -d= -f2-; }
 cleanup() { [ "$KEEP" = 1 ] || rm -rf "$OUT"/.stage-*; rm -f "$OUT/SHA256SUMS.txt.new" "$OUT"/*.zip.partial; }
 trap cleanup EXIT
 
-readme() { # readme <platform> <version> <file>   (UTF-8 with BOM: Windows Notepad)
+readme() { # readme <platform> <version> <file> <archives>   (UTF-8 with BOM: Windows Notepad)
   printf '\xef\xbb\xbf' > "$3"
-  if [ "$1" = windows-x64 ]; then
+  if [ "$1" = windows-x64 ] && [ "$4" != 1 ]; then
+    cat >> "$3" <<EOF
+仙侣奇缘2 完整版安装包（游戏 $2，Windows，共 $4 个压缩包）
+
+1. 把 $4 个压缩包都下载到同一个文件夹，每一个都解压（右键 → “全部解压缩”），
+   解压出的文件夹不要改名、不要分开放。不要在压缩包里直接双击运行。
+2. 打开第 1 个压缩包解压出的文件夹，双击 XLQY-Setup.exe。
+   如果出现“Windows 已保护你的电脑”，点“更多信息” → “仍要运行”。
+3. 游戏直接从解压出的文件安装，不需要下载（所有文件都会按官方签名校验）。
+   少了一个压缩包时，缺的部分会从网上下载。
+   安装时会在你的电脑上转换图片，要等一会儿，请不要关掉窗口。
+   安装时请留出约 25 GB；安装完成后，可以删除解压出的文件夹和压缩包。
+4. 以后的更新由启动器自动完成，只下载有变化的文件。
+EOF
+  elif [ "$1" = windows-x64 ]; then
     cat >> "$3" <<EOF
 仙侣奇缘2 完整版安装包（游戏 $2，Windows）
 
@@ -130,19 +146,26 @@ for P in "${PLATFORMS[@]}"; do
     codesign --force --sign - "$APP"
     codesign --verify --deep --strict "$APP"
   fi
-  readme "$P" "$VER" "$ROOT/README.txt"
+  if [ "$P" = windows-x64 ]; then PAYLOAD="$ROOT/xlqy-payload"; else PAYLOAD="$APP/Contents/Resources/xlqy-payload"; fi
+  PARTS=$(python3 -I "$HERE/split_payload.py" "$PAYLOAD" "$STAGE/part" "$NAME" "${XLQY_BUNDLE_PART_BYTES:-$((MAX_BYTES - 64 * 1024 * 1024))}")
+  [ "$PARTS" = 1 ] || [ "$P" = windows-x64 ] || { echo "FAIL: only the Windows bundle can be split" >&2; exit 1; }
+  readme "$P" "$VER" "$ROOT/README.txt" "$PARTS"
   echo "== $P: zip"
-  rm -f "$ZIP"
-  python3 -I "$HERE/zip_bundle.py" $( [ "$P" = macos-arm64 ] && echo --unix ) "$STAGE/root" "$NAME" "$ZIP"
-  SIZE=$(stat -f %z "$ZIP" 2>/dev/null || stat -c %s "$ZIP")
-  [ "$SIZE" -le "$MAX_BYTES" ] || { echo "FAIL: $ZIP is $SIZE bytes (>= 4 GiB)" >&2; exit 1; }
-  SHA=$(shasum -a 256 "$ZIP" | cut -d' ' -f1)
-  echo "$SHA  $(basename "$ZIP")" >> "$OUT/SHA256SUMS.txt.new"
-  echo "bundle=$ZIP"
-  GIB=$(printf "%.2f" "$(echo "scale=4; $SIZE / 1073741824" | bc)")
-  echo "bundle_size=$SIZE"
-  echo "bundle_gib=$GIB"
-  echo "bundle_sha256=$SHA"
+  for N in $(seq "$PARTS"); do
+    if [ "$PARTS" = 1 ]; then FILE="$ZIP"; else FILE="${ZIP%.zip}-$N.zip"; fi
+    FROM="$STAGE/root"; [ "$N" = 1 ] || FROM="$STAGE/part-$N"
+    rm -f "$FILE"
+    python3 -I "$HERE/zip_bundle.py" $( [ "$P" = macos-arm64 ] && echo --unix ) "$FROM" "$NAME" "$FILE"
+    SIZE=$(stat -f %z "$FILE" 2>/dev/null || stat -c %s "$FILE")
+    [ "$SIZE" -le "$MAX_BYTES" ] || { echo "FAIL: $FILE is $SIZE bytes (>= 4 GiB)" >&2; exit 1; }
+    SHA=$(shasum -a 256 "$FILE" | cut -d' ' -f1)
+    echo "$SHA  $(basename "$FILE")" >> "$OUT/SHA256SUMS.txt.new"
+    echo "bundle=$FILE"
+    GIB=$(printf "%.2f" "$(echo "scale=4; $SIZE / 1073741824" | bc)")
+    echo "bundle_size=$SIZE"
+    echo "bundle_gib=$GIB"
+    echo "bundle_sha256=$SHA"
+  done
   echo "game_version=$VER game_build_seq=$(kv game_build_seq "$STAGE/payload.txt") launcher_build_seq=$(kv launcher_build_seq "$STAGE/payload.txt") blobs=$(kv blobs "$STAGE/payload.txt")"
   [ "$KEEP" = 1 ] || rm -rf "$STAGE"
 done

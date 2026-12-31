@@ -643,6 +643,9 @@ fn source_animation_frame_ticks(value: &str) -> u64 {
     u64::try_from((interval + 2).max(1)).unwrap_or(1)
 }
 
+/// `KmMagic::OnMove` tests `CheckObst(2, 4)` while an object is sent off.
+const FIRST_FLIGHT_SAMPLE: u16 = 2;
+
 fn source_flight_impacts(
     object_count: u16,
     launch_stagger_frames: u64,
@@ -663,7 +666,7 @@ fn source_flight_impacts(
             schedule.push(SourceImpactScheduleEntry {
                 geometry_phase,
                 geometry_step: u16::try_from(send_step).unwrap_or(u16::MAX),
-                projectile_begin: 2,
+                projectile_begin: FIRST_FLIGHT_SAMPLE,
                 projectile_end: 4,
                 timer_carry: u8::try_from(send_step.saturating_sub(1) % send_frame_ticks.max(1))
                     .unwrap_or(u8::MAX),
@@ -714,7 +717,7 @@ pub(crate) fn source_impact_schedule(
         4 => source_flight_impacts(32, 0, flight_frames, send_frame_ticks, fly_frame_ticks),
         // OnFlySingleLine (KmMagicList.cpp:208-229): one MAGIC_FLY object
         // aimed by InitMoveKind, stepped by the same OnMove/CheckObst frames,
-        // so nothing inside the first `2 * 速度` px is ever tested.
+        // which leave out the first `2 * 速度` px (but see `first_hit_sample`).
         1 => source_flight_impacts(1, 0, flight_frames, send_frame_ticks, fly_frame_ticks),
         // OnFlyDelayLine: three objects launched `m_Delay = i * 10` apart.
         5 => source_flight_impacts(3, 10, flight_frames, send_frame_ticks, fly_frame_ticks),
@@ -1123,6 +1126,21 @@ pub(crate) fn source_projectile_step_endpoint(
     Some(source_projectile_world_point(ray, distance))
 }
 
+/// Where the hit test of a step begins.
+///
+/// The original never tests the first `2 * speed` px of a flight. Its monsters
+/// held their cell, so nobody stood that close. Nobody holds a cell in 3.0: a
+/// hero can stand on the monster, and every shot flew past it. So an object
+/// aimed at one target (move 1, 5, 10 and 11) is tested from the caster on. A
+/// fan or a circle keeps the gap; all its objects would hit at once.
+pub(crate) fn first_hit_sample(move_code: i32, projectile_begin: u16) -> u16 {
+    if projectile_begin == FIRST_FLIGHT_SAMPLE && matches!(move_code, 1 | 5 | 10 | 11) {
+        0
+    } else {
+        projectile_begin
+    }
+}
+
 /// Return the first exact source sample whose collision rectangle contains
 /// the target during one projectile activation.
 #[allow(clippy::too_many_arguments)]
@@ -1154,6 +1172,18 @@ pub(crate) fn source_projectile_step_hit_point(
     let speed = speed.max(1);
     let begin = i32::from(projectile_begin).saturating_mul(speed);
     let end = i32::from(projectile_end).saturating_mul(speed);
+    // The step is a straight line, so a target clear of the box around it is
+    // clear of every unit of it. That is nearly everyone on a map.
+    let (first_x, first_y) = source_projectile_position(ray, begin);
+    let (last_x, last_y) = source_projectile_position(ray, end - 1);
+    let clear = |target: u16, first: i32, last: i32, range: i32| {
+        let target = i32::from(target);
+        target < first.min(last) - range || target > first.max(last) + range
+    };
+    let reach = range.max(0);
+    if clear(target_x, first_x, last_x, reach) || clear(target_y, first_y, last_y, reach / 2) {
+        return None;
+    }
     (begin..end).find_map(|distance| {
         let (x, y) = source_projectile_position(ray, distance);
         source_area_rect_contains(x, y, target_x, target_y, range)
@@ -2694,6 +2724,53 @@ mod tests {
     fn learn_first_level(player: &mut PlayerState, template: &SkillTemplate) {
         learn_skill(player, template).expect("learn level-zero skill");
         upgrade_skill(player, &catalogue_with(template), template).expect("buy first skill level");
+    }
+
+    #[test]
+    fn a_target_clear_of_the_step_is_ruled_out_only_when_no_unit_reaches_it() {
+        // Arrange: every ray of 移动 4, a few steps and a grid of targets
+        let (actor_x, actor_y, speed, range) = (500_u16, 400_u16, 16, 40);
+        let mut hits = 0;
+        for ray in 0..32_u16 {
+            for step in [2_u16, 5, 20] {
+                let vector =
+                    source_projectile_step_vector(4, ray, actor_x, actor_y, 600, 400).unwrap();
+                for (dx, dy) in (0..900)
+                    .step_by(37)
+                    .flat_map(|x| (0..800).step_by(29).map(move |y| (x, y)))
+                {
+                    // Act
+                    let hit = source_projectile_step_hit_point(
+                        4,
+                        ray,
+                        step,
+                        step + 2,
+                        actor_x,
+                        actor_y,
+                        600,
+                        400,
+                        speed,
+                        range,
+                        dx,
+                        dy,
+                    );
+
+                    // Assert
+                    let every_unit =
+                        (i32::from(step) * speed..i32::from(step + 2) * speed).any(|unit| {
+                            let (x, y) = source_projectile_position(vector, unit);
+                            source_area_rect_contains(x, y, dx, dy, range)
+                        });
+                    assert_eq!(
+                        hit.is_some(),
+                        every_unit,
+                        "ray {ray} step {step} at {dx},{dy}"
+                    );
+                    hits += usize::from(hit.is_some());
+                }
+            }
+        }
+        assert!(hits > 100, "{hits}");
     }
 
     #[test]

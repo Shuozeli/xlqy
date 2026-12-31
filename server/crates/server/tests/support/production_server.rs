@@ -72,10 +72,24 @@ fn child_web_origins(configured: Option<&str>, review_url: Option<&str>) -> Resu
     Ok(Some(format!("{scheme}://{authority}")))
 }
 
+/// A free port below the range the system hands to outgoing connections
+/// (32768 on Linux, 49152 on macOS). A port from that range could be taken by
+/// one of the test clients before the server binds it. Each process starts at
+/// its own place and never offers a port twice in a row.
 fn unused_tcp_address() -> Result<SocketAddr> {
+    const FIRST: u32 = 20_000;
+    const COUNT: u32 = 12_000;
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let bind_ip = std::env::var("XLQY_E2E_BIND_IP").unwrap_or_else(|_| "127.0.0.1".into());
-    let listener = StdTcpListener::bind(format!("{bind_ip}:0"))?;
-    Ok(listener.local_addr()?)
+    let start = std::process::id().wrapping_mul(97);
+    for _ in 0..COUNT {
+        let step = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let port = FIRST + start.wrapping_add(step) % COUNT;
+        if let Ok(listener) = StdTcpListener::bind(format!("{bind_ip}:{port}")) {
+            return Ok(listener.local_addr()?);
+        }
+    }
+    Err(anyhow!("no free port on {bind_ip} for a test server"))
 }
 
 /// Prefix of every throwaway storage directory; `clear_storage` refuses any
@@ -223,6 +237,10 @@ fn spawn_child(
         // harness gains the same controllable clock used by deterministic
         // browser timelines. This flag is test-process-local.
         .arg("--debug-simulation");
+    // A test of the admin tool names the socket for it.
+    if let Some(socket) = std::env::var_os("XLQY_E2E_ADMIN_SOCKET") {
+        command.arg("--admin-socket").arg(socket);
+    }
     if let Some(unix_ms) = debug_clock_unix_ms {
         command
             .arg("--debug-clock-unix-ms")
@@ -617,6 +635,12 @@ impl ProductionServer {
             .await
     }
 
+    /// Wait until the server ends by itself.
+    pub async fn wait_exit(&mut self) -> Result<std::process::ExitStatus> {
+        let ended = tokio::time::timeout(Duration::from_secs(20), self.child.wait()).await;
+        Ok(ended.context("the server still runs")??)
+    }
+
     /// Restart the real server process while preserving its isolated
     /// storage. This exercises startup recovery rather than constructing a
     /// second in-memory test world.
@@ -732,15 +756,27 @@ impl ProductionServer {
         field: &str,
         expected: u64,
     ) -> Result<()> {
+        self.wait_for_player_field_in(account, name, field, expected..=expected)
+            .await
+    }
+
+    /// As [`Self::wait_for_player_field`], for a value that chance adds to.
+    pub async fn wait_for_player_field_in(
+        &self,
+        account: &str,
+        name: &str,
+        field: &str,
+        expected: std::ops::RangeInclusive<u64>,
+    ) -> Result<()> {
         let deadline = Instant::now() + Duration::from_secs(5);
         loop {
             let observed = self.player_field(account, name, field)?;
-            if observed == Some(expected) {
+            if observed.is_some_and(|value| expected.contains(&value)) {
                 return Ok(());
             }
             if Instant::now() >= deadline {
                 return Err(anyhow!(
-                    "stored player field {field} did not become {expected}; last value was {observed:?}"
+                    "stored player field {field} did not become {expected:?}; last value was {observed:?}"
                 ));
             }
             tokio::time::sleep(Duration::from_millis(25)).await;

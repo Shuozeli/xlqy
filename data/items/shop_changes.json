@@ -3,11 +3,6 @@
   "schema_version": 1,
   "provenance": "Every change the remake makes to the original shops of shops.json. Read once when the server starts; how to edit it: docs/shop-changes.md.",
 
-  "cash_goods_are_bound": {
-    "value": true,
-    "reason": "主人 2026-12-13：藏珍阁卖出的东西一律认主，元宝货物不能转手交易。"
-  },
-
   "never_sell": [
     {
       "items": [
@@ -120,6 +115,16 @@
         "魔魄", "谪仙露"
       ],
       "reason": "主人 2026-12-17：下架。两件都能换经验等奖励，只能在游戏里得到，不用元宝卖。"
+    },
+    {
+      "shop": "normal/杭州城/符纸",
+      "items": ["鉴定符"],
+      "reason": "主人 2026-12-26：删除「未鉴定」，所有物品一拿到就看得到属性，鉴定符没有用了。"
+    },
+    {
+      "shop": "normal/江陵府/符纸",
+      "items": ["鉴定符"],
+      "reason": "主人 2026-12-26：删除「未鉴定」，所有物品一拿到就看得到属性，鉴定符没有用了。"
     }
   ],
 

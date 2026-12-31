@@ -293,7 +293,7 @@ fn selling_uses_authoritative_bag_slot_and_clears_only_local_cursor() {
 }
 
 #[test]
-fn identify_and_repair_modes_are_typed_and_close_resets_them() {
+fn the_repair_mode_is_typed_and_close_resets_them() {
     let mut sim = shop_sim();
     sim.dispatch_event(UiEvent::SetShopService(Some(ShopItemService::Repair)));
     sim.dispatch_event(UiEvent::ApplyShopService {
@@ -313,14 +313,14 @@ fn identify_and_repair_modes_are_typed_and_close_resets_them() {
     ));
 
     sim.dispatch_event(UiEvent::ApplyShopServiceAll {
-        service: ShopItemService::Identify,
+        service: ShopItemService::Repair,
         shop_id: "normal/杭州城/铁匠".into(),
         npc_id: "npc/杭州铁匠".into(),
     });
     assert!(matches!(
         sim.actions_sent().last(),
         Some(ServerAction::ItemService {
-            service: ShopItemService::Identify,
+            service: ShopItemService::Repair,
             all_items: true,
             ..
         })
@@ -333,11 +333,10 @@ fn identify_and_repair_modes_are_typed_and_close_resets_them() {
 
 #[test]
 fn shop_service_on_an_item_that_needs_nothing_sends_no_command() {
-    // Arrange (SHOP-24, Equip.cpp:256-272): 回城符 @5 is identified and has
+    // Arrange (SHOP-24, Equip.cpp:256-272): 回城符 @5 has
     // no wear; the empty weapon slot holds nothing.
     let mut sim = shop_sim();
     let events = [
-        (ShopItemService::Identify, SlotRef::Bag(5)),
         (ShopItemService::Repair, SlotRef::Bag(5)),
         (ShopItemService::Repair, SlotRef::Equip(xlqy_core::EquipSlot::Weapon)),
     ];
@@ -469,7 +468,8 @@ fn cash_shop_typed_quantity_is_sent_exactly() {
 
 #[test]
 fn cash_shop_view_carries_the_remaining_item_gold() {
-    // Arrange
+    // Arrange: XLQY 3.0 classic 藏珍阁 settles strictly in pure 「钱」 (`world.char.gold`),
+    // never 元宝 (`world.item_gold`).
     let sim = cash_shop_sim(100_000);
 
     // Act
@@ -477,7 +477,7 @@ fn cash_shop_view_carries_the_remaining_item_gold() {
 
     // Assert
     assert_eq!(shop.kind, ShopKind::Cash);
-    assert_eq!(shop.item_gold, 100_000);
+    assert_eq!(shop.item_gold, sim.backend.world.char.gold as u64);
 }
 
 #[test]

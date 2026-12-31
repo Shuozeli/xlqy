@@ -9,8 +9,8 @@
 //! NPCs, players, map broadcasts, chat 当前频道, the assistant — is isolated.
 //!
 //! Instances are process-local. They are recycled 60 s after they become
-//! empty (immediately after a failed run) and are all dropped on restart; a
-//! save never contains an instance key (`sanitize_durable_location`).
+//! empty (immediately after a failed run) and are all dropped on restart, which
+//! gives the fee of an open run back (`run_fee`); a save never contains an instance key (`sanitize_durable_location`).
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
@@ -32,7 +32,7 @@ use crate::world::World;
 
 pub const TOWER_KIND: &str = "tower";
 pub const TOWER_FORMAT: &str = "xlqy-tower";
-pub const TOWER_VERSION: u32 = 1;
+pub const TOWER_VERSION: u32 = 2;
 /// Extra `TopTenRequest` category served by the tower leaderboard.
 pub const TOWER_TOP_TEN_CATEGORY: u8 = 6;
 /// Fallback return point beside 杭州城 活动大使 (原游戏推广员). Used when a save
@@ -43,6 +43,11 @@ pub const RETURN_Y: u16 = 10_265;
 /// Source PK mode 2: field rules, but every recall/goto script refuses it.
 const INSTANCE_PK_MODE: u8 = 2;
 const HISTORY_WEEKS: usize = 4;
+
+mod run_fee;
+pub(crate) mod run_seats;
+mod strength;
+pub use strength::TowerStrength;
 
 // ── Declaration (data/dungeons/tower) ────────────────────────────────────────
 
@@ -103,10 +108,6 @@ pub struct FloorDecl {
     pub boss: String,
     #[serde(default)]
     pub gatekeeper: bool,
-    /// Stat multiplier override in percent; default
-    /// `100 + scale_pct_per_floor × (floor − 1)`.
-    #[serde(default)]
-    pub scale_pct: Option<u32>,
     pub adds: Vec<AddDecl>,
     /// Weekly first-clear rewards.
     pub first_clear: Vec<RewardEntry>,
@@ -124,18 +125,10 @@ pub struct WeeklyChest {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct RankReward {
-    /// Inclusive lowest rank (1-based) this row covers.
-    pub rank_max: u8,
-    pub title: String,
-    pub rewards: Vec<RewardEntry>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct LeaderboardDecl {
+    /// Rows of the public page. The prizes are in
+    /// `data/v3/dungeons_dailies.json` (`weekly_ranking`).
     pub size: u8,
-    pub rewards: Vec<RankReward>,
 }
 
 /// Validated tower declaration.
@@ -147,7 +140,7 @@ pub struct TowerCatalogue {
     pub base_map: String,
     pub time_limit_secs: u32,
     pub empty_grace_secs: u32,
-    pub scale_pct_per_floor: u32,
+    pub strength: TowerStrength,
     pub gatekeeper_every: u8,
     pub party: PartyRules,
     pub entry: Point,
@@ -231,6 +224,7 @@ impl TowerCatalogue {
         ensure!(self.sweep.daily_floor_cap > 0, "sweep cap must be positive");
         ensure!(!self.floors.is_empty(), "tower has no floors");
         ensure!(self.floors.len() <= usize::from(u8::MAX), "too many floors");
+        self.strength.validate(self.top_floor())?;
         for (index, floor) in self.floors.iter().enumerate() {
             let expected = u8::try_from(index + 1).expect("bounded floor count");
             ensure!(
@@ -241,11 +235,6 @@ impl TowerCatalogue {
             ensure!(
                 floor.gatekeeper == (floor.floor % self.gatekeeper_every == 0),
                 "floor {} gatekeeper flag disagrees with gatekeeper_every",
-                floor.floor
-            );
-            ensure!(
-                floor.scale_pct.is_none_or(|pct| pct > 0),
-                "floor {} has a zero scale",
                 floor.floor
             );
             check_enemy_template(templates, &floor.boss)
@@ -287,18 +276,6 @@ impl TowerCatalogue {
             (1..=10).contains(&self.leaderboard.size),
             "leaderboard size must be 1..=10"
         );
-        let mut previous = 0;
-        for row in &self.leaderboard.rewards {
-            ensure!(
-                row.rank_max > previous && row.rank_max <= self.leaderboard.size,
-                "leaderboard reward ranks must increase within the board size"
-            );
-            previous = row.rank_max;
-            ensure!(!row.title.trim().is_empty(), "leaderboard title is empty");
-            for reward in &row.rewards {
-                reward.validate(items).context("leaderboard reward")?;
-            }
-        }
         Ok(())
     }
 
@@ -313,18 +290,12 @@ impl TowerCatalogue {
     pub fn time_limit(&self) -> Duration {
         Duration::from_secs(u64::from(self.time_limit_secs))
     }
-
-    fn scale_pct(&self, floor: &FloorDecl) -> u32 {
-        floor.scale_pct.unwrap_or_else(|| {
-            100_u32.saturating_add(
-                self.scale_pct_per_floor
-                    .saturating_mul(u32::from(floor.floor.saturating_sub(1))),
-            )
-        })
-    }
 }
 
-pub(crate) fn check_enemy_template(templates: &HashMap<String, Arc<NpcTemplate>>, name: &str) -> Result<()> {
+pub(crate) fn check_enemy_template(
+    templates: &HashMap<String, Arc<NpcTemplate>>,
+    name: &str,
+) -> Result<()> {
     let template = templates
         .get(&crate::world::template_id_for_name(name))
         .with_context(|| format!("unknown monster '{name}'"))?;
@@ -375,6 +346,8 @@ pub struct InstanceRecord {
     pub trial: Option<crate::pet_mount::trials::TrialRun>,
     /// The run is over: recycle as soon as the instance is empty.
     pub closing: bool,
+    /// What it cost, while it is open.
+    pub fee: Option<run_fee::RunFee>,
 }
 
 #[derive(Debug, Default)]
@@ -384,8 +357,10 @@ pub struct DungeonRegistry {
     pub tower: Option<TowerCatalogue>,
     /// 灵兽谷 / 御风台 declaration (`data/dungeons/trials.json`).
     pub trials: Option<crate::pet_mount::TrialCatalogue>,
-    /// Storage used to rank offline characters for the weekly leaderboard.
+    /// The storage a page about stored characters reads from.
     pub storage_url: Option<String>,
+    /// Payers who lost the connection.
+    seats: run_seats::RunSeats,
 }
 
 /// Events delivered to a character's owning session through the existing
@@ -498,6 +473,7 @@ pub(crate) fn create_instance(
             tower: None,
             trial: None,
             closing: false,
+            fee: None,
         },
     );
     tracing::info!(instance = %key, "created map instance");
@@ -505,7 +481,9 @@ pub(crate) fn create_instance(
 }
 
 pub(crate) fn remove_instance(world: &mut World, key: &str) {
-    world.dungeons.instances.remove(key);
+    if let Some(record) = world.dungeons.instances.remove(key) {
+        world.run_removed(record);
+    }
     if world.maps.remove(key).is_some() {
         tracing::info!(instance = %key, "recycled map instance");
     }
@@ -589,14 +567,14 @@ pub(crate) fn exit_transfer(world: &World, revive: bool, notice: &str) -> Dungeo
 // ── Tower runtime ────────────────────────────────────────────────────────────
 
 /// Scale every combat stat by `pct` percent; boss life additionally gets the
-/// party bonus. Tower monsters never respawn and give no source EXP, drops,
-/// or death scripts: tower rewards come only from first clears and 扫荡.
+/// party bonus. Monsters of an instance never respawn and give no source EXP,
+/// drops, or death scripts: its rewards come from clearing it.
 pub(crate) fn scaled_template(base: &NpcTemplate, pct: u32, life_bonus_pct: u32) -> NpcTemplate {
     fn scale(value: i32, pct: u32) -> i32 {
         let scaled = i64::from(value) * i64::from(pct) / 100;
         scaled.clamp(i64::from(i32::MIN), i64::from(i32::MAX)) as i32
     }
-    let mut template = base.clone();
+    let mut template = without_rewards(base);
     template.life_max = scale(
         scale(base.life_max, pct),
         100_u32.saturating_add(life_bonus_pct),
@@ -616,6 +594,12 @@ pub(crate) fn scaled_template(base: &NpcTemplate, pct: u32, life_bonus_pct: u32)
     template.ice_def = scale(base.ice_def, pct);
     template.poison_atk = scale(base.poison_atk, pct);
     template.poison_def = scale(base.poison_def, pct);
+    template
+}
+
+/// `base` as a monster of an instance: it dies once and leaves nothing.
+fn without_rewards(base: &NpcTemplate) -> NpcTemplate {
+    let mut template = base.clone();
     // Source type 1: deleted on death, never respawned.
     template.source_type = 1;
     template.respawn_secs = 0;
@@ -686,7 +670,7 @@ pub(crate) fn spawn_tower_floor(
         .as_ref()
         .context("tower declaration is not loaded")?;
     let declaration = tower.floor(floor).context("unknown tower floor")?.clone();
-    let pct = tower.scale_pct(&declaration);
+    let strength = tower.strength.clone();
     let party_bonus = tower
         .party
         .boss_hp_bonus_pct_per_extra_member
@@ -699,7 +683,7 @@ pub(crate) fn spawn_tower_floor(
         .npc_templates
         .get(&crate::world::template_id_for_name(&declaration.boss))
         .context("tower boss template disappeared")?;
-    let boss_template = scaled_template(boss_base, pct, party_bonus);
+    let boss_template = strength.boss(boss_base, floor, declaration.gatekeeper, party_bonus);
     let mut adds = Vec::new();
     for add in &declaration.adds {
         let base = world
@@ -707,7 +691,7 @@ pub(crate) fn spawn_tower_floor(
             .npc_templates
             .get(&crate::world::template_id_for_name(&add.monster))
             .context("tower add template disappeared")?;
-        let template = scaled_template(base, pct, 0);
+        let template = strength.monster(base, floor);
         for _ in 0..add.count {
             adds.push(template.clone());
         }
@@ -796,6 +780,8 @@ pub struct TowerEntry {
     pub floor: u8,
     pub transfer: DungeonTransfer,
     pub participants: Vec<String>,
+    /// The run was opened now, not joined: whoever opens it pays the fee.
+    pub opened: bool,
 }
 
 /// Next floor to climb this week (1 or the floor after this week's best).
@@ -862,6 +848,7 @@ pub(crate) fn enter_tower(
                     notice: xlqy3_shared::tr!(fmt "进入通天塔第{floor}层"),
                 },
                 participants: vec![player.name.clone()],
+                opened: false,
             });
         }
         remove_instance(world, &existing);
@@ -871,8 +858,13 @@ pub(crate) fn enter_tower(
         .as_ref()
         .is_some_and(|party| party.leader() != &player.name)
     {
+        let now_ms = world.simulation_clock.unix_time_ms();
+        if let Some(text) = world.parties.leader_away_text(&player.name, now_ms) {
+            return Err(text);
+        }
         return Err("只有队长可以开启通天塔，队长开启后队员可以进入".into());
     }
+    crate::v3_rules::can_pay_dungeon(player, crate::v3_rules::TOWER)?;
     let floor = next_floor(
         &player.tower,
         world.dungeons.tower.as_ref().expect("checked"),
@@ -929,6 +921,7 @@ pub(crate) fn enter_tower(
             ),
         },
         participants,
+        opened: true,
     })
 }
 
@@ -956,12 +949,23 @@ pub(crate) fn advance_tower_floor(
     now: Instant,
 ) -> std::result::Result<PortalOutcome, String> {
     let (floor, top, time_limit) = {
-        let record = world.dungeons.instances.get(key).ok_or(xlqy3_shared::tr!("副本已关闭"))?;
-        let run = record.tower.as_ref().ok_or(xlqy3_shared::tr!("这里不是通天塔"))?;
+        let record = world
+            .dungeons
+            .instances
+            .get(key)
+            .ok_or(xlqy3_shared::tr!("副本已关闭"))?;
+        let run = record
+            .tower
+            .as_ref()
+            .ok_or(xlqy3_shared::tr!("这里不是通天塔"))?;
         if run.phase != TowerPhase::Cleared {
             return Err("请先击败本层守卫".into());
         }
-        let tower = world.dungeons.tower.as_ref().ok_or(xlqy3_shared::tr!("通天塔暂未开放"))?;
+        let tower = world
+            .dungeons
+            .tower
+            .as_ref()
+            .ok_or(xlqy3_shared::tr!("通天塔暂未开放"))?;
         (run.floor, tower.top_floor(), tower.time_limit())
     };
     if floor >= top {
@@ -1015,7 +1019,7 @@ pub(crate) fn advance_tower_floor(
 }
 
 /// One-second instance pass: ownership, deaths, boss clears, timeouts, and
-/// recycling. Called from the world tick while the world lock is held.
+/// recycling. Called from the world tick.
 pub(crate) fn tick(world: &mut World, now: Instant) {
     // Safety net: a character on an instance key that no longer exists.
     let orphaned: Vec<String> = world
@@ -1060,7 +1064,11 @@ pub(crate) fn tick(world: &mut World, now: Instant) {
             if !allowed {
                 exits.push((
                     name.clone(),
-                    exit_transfer(world, *dead, xlqy3_shared::tr!("你已不在副本队伍中，被送回杭州城")),
+                    exit_transfer(
+                        world,
+                        *dead,
+                        xlqy3_shared::tr!("你已不在副本队伍中，被送回杭州城"),
+                    ),
                 ));
             } else if *dead {
                 exits.push((
@@ -1103,7 +1111,11 @@ pub(crate) fn tick(world: &mut World, now: Instant) {
                 if !record.exiting.contains(name) && !exits.iter().any(|(exit, _)| exit == name) {
                     exits.push((
                         name.clone(),
-                        exit_transfer(world, *dead, xlqy3_shared::tr!("通天塔挑战超时，被送回杭州城")),
+                        exit_transfer(
+                            world,
+                            *dead,
+                            xlqy3_shared::tr!("通天塔挑战超时，被送回杭州城"),
+                        ),
                     ));
                 }
             }
@@ -1208,6 +1220,23 @@ pub fn week_id_for_day(day: i64) -> i64 {
     (day + 3).div_euclid(7)
 }
 
+/// When a week starts: Monday 00:00 server local time, in Unix milliseconds.
+pub fn week_start_ms(week_id: i64) -> u64 {
+    use chrono::TimeZone;
+    let monday = chrono::NaiveDate::from_ymd_opt(1970, 1, 1).expect("valid epoch")
+        + chrono::Duration::days(week_id * 7 - 3);
+    let midnight = monday.and_hms_opt(0, 0, 0).expect("midnight exists");
+    // A clock change at midnight has two or no midnights; UTC is near enough.
+    let start = chrono::Local
+        .from_local_datetime(&midnight)
+        .earliest()
+        .map_or_else(
+            || midnight.and_utc().timestamp_millis(),
+            |at| at.timestamp_millis(),
+        );
+    u64::try_from(start).unwrap_or(0)
+}
+
 /// Local day number of a Unix millisecond timestamp in the server timezone.
 pub fn local_day_at(unix_ms: u64) -> i64 {
     use chrono::TimeZone;
@@ -1261,47 +1290,6 @@ pub fn pending_settlements(progress: &TowerProgress) -> Vec<TowerWeekRecord> {
         .collect()
 }
 
-/// Record of one week on one character, for ranking.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TowerRank {
-    pub name: String,
-    pub floor: u8,
-    pub elapsed_ms: u64,
-    pub reached_at_ms: i64,
-}
-
-fn week_record(progress: &TowerProgress, week_id: i64) -> Option<&TowerWeekRecord> {
-    std::iter::once(&progress.week)
-        .chain(progress.history.iter())
-        .find(|record| record.week_id == week_id && record.best_floor > 0)
-}
-
-/// Weekly leaderboard: highest floor, then least accumulated time, then
-/// earliest arrival, then name.
-pub fn leaderboard(players: &[PlayerState], week_id: i64, size: usize) -> Vec<TowerRank> {
-    let mut ranks: Vec<TowerRank> = players
-        .iter()
-        .filter_map(|player| {
-            week_record(&player.tower, week_id).map(|record| TowerRank {
-                name: player.name.clone(),
-                floor: record.best_floor,
-                elapsed_ms: record.elapsed_ms,
-                reached_at_ms: record.reached_at_ms,
-            })
-        })
-        .collect();
-    ranks.sort_by(|left, right| {
-        right
-            .floor
-            .cmp(&left.floor)
-            .then_with(|| left.elapsed_ms.cmp(&right.elapsed_ms))
-            .then_with(|| left.reached_at_ms.cmp(&right.reached_at_ms))
-            .then_with(|| left.name.cmp(&right.name))
-    });
-    ranks.truncate(size);
-    ranks
-}
-
 /// A reward bundle with its ledger source key.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RewardBundle {
@@ -1310,42 +1298,19 @@ pub struct RewardBundle {
     pub rewards: Vec<RewardEntry>,
 }
 
-/// Weekly settlement: chest by the best floor plus the leaderboard row.
-pub fn settlement_bundles(
-    tower: &TowerCatalogue,
-    record: &TowerWeekRecord,
-    rank: Option<usize>,
-) -> (Vec<RewardBundle>, Option<String>) {
-    let mut bundles = Vec::new();
-    if let Some(chest) = tower
+/// The weekly chest of the best floor. The prize of the ranking is a 3.0
+/// rule (`V3RuntimeService::tower_prize`).
+pub fn weekly_chest(tower: &TowerCatalogue, record: &TowerWeekRecord) -> Option<RewardBundle> {
+    tower
         .weekly_chests
         .iter()
         .rev()
         .find(|chest| record.best_floor >= chest.min_floor)
-    {
-        bundles.push(RewardBundle {
+        .map(|chest| RewardBundle {
             source: "tower.weekly_chest",
             detail: format!("week={} floor={}", record.week_id, record.best_floor),
             rewards: chest.rewards.clone(),
-        });
-    }
-    let mut title = None;
-    if let Some(rank) = rank {
-        if let Some(row) = tower
-            .leaderboard
-            .rewards
-            .iter()
-            .find(|row| rank <= usize::from(row.rank_max))
-        {
-            bundles.push(RewardBundle {
-                source: "tower.leaderboard",
-                detail: format!("week={} rank={rank}", record.week_id),
-                rewards: row.rewards.clone(),
-            });
-            title = Some(row.title.clone());
-        }
-    }
-    (bundles, title)
+        })
 }
 
 /// Apply a cleared floor to progress and return the rewards it earns:

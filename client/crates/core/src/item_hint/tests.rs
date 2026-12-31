@@ -146,31 +146,6 @@ fn low_enchant_uses_the_halved_class_tone() {
 }
 
 #[test]
-fn unidentified_item_stops_after_the_marker() {
-    // Arrange
-    let tooltip = ItemTooltip {
-        name: "鞋".into(),
-        kind: ItemKind::Shoes,
-        unidentified: true,
-        wear_max: 10,
-        description: "不会出现".into(),
-        ..ItemTooltip::default()
-    };
-
-    // Act
-    let lines = hint_lines(&tooltip);
-
-    // Assert
-    assert_eq!(
-        lines,
-        vec![
-            line("鞋[鞋子]", HintTone::Class(0)),
-            line("物品未鉴定", HintTone::Red),
-        ]
-    );
-}
-
-#[test]
 fn description_is_chunked_by_ten_characters_after_flags() {
     // Arrange
     let tooltip = ItemTooltip {
@@ -291,7 +266,7 @@ fn pet_shows_its_name_class_and_combat_stats() {
             line("等级 2", HintTone::White),
             line("经验 3/16", HintTone::White),
             line("生命值 0/100", HintTone::Red),
-            line("忠诚度 80/100", HintTone::Class(1)),
+            line("忠诚度 80/220", HintTone::Class(1)),
             line("命中闪避 4/5", HintTone::Class(1)),
             line("物攻物防 6/9", HintTone::Class(1)),
             line("法攻法防 7/10", HintTone::Class(1)),
@@ -502,14 +477,13 @@ fn cash_shelf_item_shows_white_buy_price_in_ingots() {
 }
 
 /// An owned item: `(m_Cost / 2) << m_Class` (B/KmItem.cpp:455).
-fn owned(sell_cost: i64, item_class: i64, qty: i64, unidentified: bool) -> ItemTooltip {
+fn owned(sell_cost: i64, item_class: i64, qty: i64) -> ItemTooltip {
     ItemTooltip {
         name: "玄铁刀".into(),
         kind: ItemKind::Weapon,
         sell_cost,
         item_class,
         qty,
-        unidentified,
         ..ItemTooltip::default()
     }
 }
@@ -517,7 +491,7 @@ fn owned(sell_cost: i64, item_class: i64, qty: i64, unidentified: bool) -> ItemT
 #[test]
 fn owned_item_shows_half_cost_shifted_by_class() {
     // Arrange
-    let tooltip = owned(8_001, 2, 1, false);
+    let tooltip = owned(8_001, 2, 1);
 
     // Act
     let lines = hint_lines(&tooltip);
@@ -529,7 +503,7 @@ fn owned_item_shows_half_cost_shifted_by_class() {
 #[test]
 fn owned_stack_shows_unit_sell_price_times_quantity() {
     // Arrange
-    let tooltip = owned(30, 0, 7, false);
+    let tooltip = owned(30, 0, 7);
 
     // Act
     let lines = hint_lines(&tooltip);
@@ -539,21 +513,9 @@ fn owned_stack_shows_unit_sell_price_times_quantity() {
 }
 
 #[test]
-fn unidentified_item_shows_quarter_cost_without_quantity() {
-    // Arrange
-    let tooltip = owned(8_000, 1, 3, true);
-
-    // Act
-    let lines = hint_lines(&tooltip);
-
-    // Assert
-    assert!(lines.contains(&line("卖出价格 4000", HintTone::White)));
-}
-
-#[test]
 fn item_without_cost_shows_no_price_line() {
     // Arrange
-    let tooltip = owned(0, 0, 1, false);
+    let tooltip = owned(0, 0, 1);
 
     // Act
     let lines = hint_lines(&tooltip);
@@ -570,7 +532,7 @@ fn sell_price_follows_stall_price_and_precedes_requirements() {
         req_level: 10,
         req_base_level: 10,
         req_level_met: true,
-        ..owned(100, 0, 1, false)
+        ..owned(100, 0, 1)
     };
 
     // Act
@@ -599,4 +561,28 @@ fn a_level_zero_item_with_stars_hides_the_level_requirement() {
 
     // Assert
     assert!(lines.iter().all(|line| !line.text.starts_with("需要等级")));
+}
+
+#[test]
+fn v3_stall_tooltip_renders_chinese_money_innate_affixes_and_enchant_countdown() {
+    let tooltip = ItemTooltip {
+        name: "青锋剑".into(),
+        kind: ItemKind::Weapon,
+        item_class: 4,
+        quality: 4,
+        sale_price: 150_000_000,
+        v3_innate_affixes: vec![
+            "★ 天生：攻击百分比 +12%".into(),
+            "• 天生：气血百分比 +5%".into(),
+        ],
+        v3_enchant_label: "破军（攻/暴） +16%".into(),
+        v3_enchant_remaining_secs: 82_800,
+        ..ItemTooltip::default()
+    };
+    let lines = hint_lines(&tooltip);
+    let rendered = texts(&lines);
+    assert!(rendered.iter().any(|t| t.contains("折合 1亿5000万 钱")));
+    assert!(rendered.iter().any(|t| t.contains("★ 天生：攻击百分比 +12%")));
+    assert!(rendered.iter().any(|t| t.contains("◆ 24h附魔：破军")));
+    assert!(rendered.iter().any(|t| t.contains("23小时")));
 }

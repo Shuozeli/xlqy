@@ -10,6 +10,11 @@ use super::{
 };
 use std::collections::{BTreeMap, HashMap};
 
+mod craft;
+mod user_data;
+pub use craft::{CraftRecipeDef, CraftResult};
+pub use user_data::UserData;
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 #[repr(u8)]
 pub enum AscensionClass {
@@ -87,6 +92,9 @@ pub struct CharSnap {
     /// This must not be populated from profession/sect (`prof` / `menpai`).
     pub guild_name: String,
     pub guild_title: String,
+    /// XLQY 3.0 Title System: worn cosmetic overhead title (`""` = hidden) and tier `0..=4`.
+    pub active_title: String,
+    pub active_title_tier: u8,
     pub online_client: crate::OnlineClient,
     /// Source Task/仙魔 (`m_Action`): 0 none, 1 仙, 2 魔.
     pub asc_path: u8,
@@ -98,6 +106,8 @@ pub struct CharSnap {
     pub honor: i64,
     /// Authoritative source PK mode from S2cPkUpdate (0 peace, 1 duel, 2 feud).
     pub pk_mode: u8,
+    /// True when `cloth_appearance` high byte is a transformed body (1..=6).
+    pub body_transformed: bool,
     pub rank: i64,
     pub asc_class: AscensionClass,
     pub married: bool,
@@ -139,8 +149,6 @@ pub struct CharSnap {
     pub mount: bool,
     pub sprite: Option<Sprite>,
     pub mount_sprite: Option<Sprite>,
-    /// Source `m_ManageTime` from the latest state update; `None` before one.
-    pub manage_time_seconds: Option<i32>,
 }
 
 // ── sprite atlas descriptor (shared by char / mount / entity) ──
@@ -217,6 +225,9 @@ pub struct Entity {
     /// different thing — the original conflated them into one `m_Menpai` field.
     pub guild_name: String,
     pub guild_title: String,
+    /// XLQY 3.0 Title System: worn cosmetic overhead title (`""` = hidden) and tier `0..=4`.
+    pub active_title: String,
+    pub active_title_tier: u8,
     pub page: i64,
     pub level: i64,
     // semantic sprite ref (client resolves the atlas from chr_file + direction/state)
@@ -261,8 +272,6 @@ pub struct ItemInstance {
     pub wear_max: i64,
     pub bound: bool,
     pub quality: i64,
-    /// Inverted source m_CheckUp so the derived default remains identified.
-    pub unidentified: bool,
     pub item_class: i64,
     pub wu_xing: u8,
     pub appearance_flags: u32,
@@ -291,6 +300,12 @@ pub struct ItemInstance {
     pub pet_aptitude: i64,
     /// 坐骑升阶 0–10.
     pub mount_tier: i64,
+    /// XLQY 3.0 innate affix display lines carried on stalls & trade tooltips.
+    pub v3_innate_affixes: Vec<String>,
+    /// XLQY 3.0 active 24h enchant display label.
+    pub v3_enchant_label: String,
+    /// XLQY 3.0 live remaining 24h enchant seconds.
+    pub v3_enchant_remaining_secs: u64,
 }
 
 /// First source item kind that stacks (`SOURCE_STACKABLE_KIND_MIN`).
@@ -333,20 +348,6 @@ pub struct CraftIngredientDef {
     pub available: bool,
 }
 
-#[derive(Clone, PartialEq, Eq, Debug, Default)]
-pub struct CraftRecipeDef {
-    pub action: u8,
-    pub operation: String,
-    pub recipe: String,
-    pub output_item_id: String,
-    pub output_item_name: String,
-    pub output_quantity: u16,
-    pub required_skill: String,
-    pub required_skill_level: u8,
-    pub ingredients: Vec<CraftIngredientDef>,
-    pub available: bool,
-}
-
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum CraftPhase {
     #[default]
@@ -356,26 +357,6 @@ pub enum CraftPhase {
     /// KmCombined::EnhanceItem's confirm (Combined.cpp:1299-1319). Never kept
     /// in `craft_result`: decoding moves it to `enhance_prompt`.
     Confirm,
-}
-
-#[derive(Clone, PartialEq, Eq, Debug, Default)]
-pub struct CraftResult {
-    pub phase: CraftPhase,
-    pub ok: bool,
-    pub action: u8,
-    pub operation: String,
-    pub recipe: String,
-    pub output_item: String,
-    pub quantity: u16,
-    pub consumed: Vec<String>,
-    pub reason: String,
-    pub delay_seconds: u8,
-    pub gold: u64,
-    pub numen: i32,
-    pub skill_name: String,
-    pub skill_level: u8,
-    pub skill_exp: i32,
-    pub remaining: u8,
 }
 
 /// One catalogue item definition; see [`crate::item_catalogue`].
@@ -409,7 +390,7 @@ pub struct QueryDestination {
 }
 
 mod chat_line;
-pub use chat_line::ChatLine;
+pub use chat_line::{ChatLine, SystemLineKind};
 
 // ── social ──
 #[derive(Clone, PartialEq, Debug, Default)]
@@ -479,6 +460,9 @@ pub struct TradeSideSnap {
 #[derive(Clone, PartialEq, Debug, Default)]
 pub struct TradeSnap {
     pub partner: String,
+    /// Whose trade or request a terminal message was about; `partner` is
+    /// empty then.
+    pub former_partner: String,
     pub mine: TradeSideSnap,
     pub theirs: TradeSideSnap,
     /// Latest authoritative transition/rejection reason. Terminal messages
@@ -583,7 +567,7 @@ pub struct GuildSnap {
     pub member_count: i64,
     pub members: Vec<GuildMember>,
     pub notices: Vec<GuildNotice>,
-    pub pending_invitation: Option<GuildInvitation>,
+    pub pending_invitations: Vec<GuildInvitation>,
     pub pending_applications: Vec<GuildApplication>,
     pub last_command_result: Option<GuildCommandResult>,
 }
@@ -593,20 +577,13 @@ impl GuildSnap {
     /// deadline has elapsed. A zero deadline is reserved for fixtures that do
     /// not model time; production messages always carry a non-zero deadline.
     pub fn expire_capabilities_at(&mut self, server_now_unix_ms: u64) -> bool {
-        let invitation_expired = self.pending_invitation.as_ref().is_some_and(|invitation| {
-            invitation.expires_at_unix_ms != 0
-                && server_now_unix_ms >= invitation.expires_at_unix_ms
-        });
-        if invitation_expired {
-            self.pending_invitation = None;
-        }
-
-        let before = self.pending_applications.len();
-        self.pending_applications.retain(|application| {
-            application.expires_at_unix_ms == 0
-                || server_now_unix_ms < application.expires_at_unix_ms
-        });
-        invitation_expired || self.pending_applications.len() != before
+        let open = |until: u64| until == 0 || server_now_unix_ms < until;
+        let before = self.pending_invitations.len() + self.pending_applications.len();
+        self.pending_invitations
+            .retain(|invitation| open(invitation.expires_at_unix_ms));
+        self.pending_applications
+            .retain(|application| open(application.expires_at_unix_ms));
+        self.pending_invitations.len() + self.pending_applications.len() != before
     }
 }
 #[derive(Clone, PartialEq, Debug, Default)]
@@ -616,56 +593,6 @@ pub enum TeamInspectionKind {
     Attributes,
     Coordinates,
     Equipment,
-}
-
-#[derive(Clone, PartialEq, Debug, Default)]
-pub struct UserData {
-    pub inspection_kind: TeamInspectionKind,
-    pub name: String,
-    pub favor: i64,
-    pub level: i64,
-    pub fame: i64,
-    pub partner: String,
-    pub prof: String,
-    pub guild: String,
-    pub relation: String,
-    pub location: String,
-    pub x: i64,
-    pub y: i64,
-    pub portrait: i64,
-    pub gender: Gender,
-    pub asc_class: u8,
-    pub asc_path: u8,
-    pub exp: i64,
-    pub numen: i64,
-    pub honor: i64,
-    pub rank: i64,
-    pub flower: String,
-    pub married: bool,
-    pub master: String,
-    pub prentice: String,
-    pub details_visible: bool,
-    pub strength: i64,
-    pub celerity: i64,
-    pub body: i64,
-    pub soul: i64,
-    pub base_pts: i64,
-    pub attack_wu_xing: i64,
-    pub defend_wu_xing: i64,
-    pub phys: [i64; 2],
-    pub magic: [i64; 2],
-    pub fire: [i64; 2],
-    pub thunder: [i64; 2],
-    pub ice: [i64; 2],
-    pub poison: [i64; 2],
-    pub accuracy: i64,
-    pub dodge: i64,
-    pub life: [i64; 2],
-    pub thew: [i64; 2],
-    pub mana: [i64; 2],
-    pub equip: Vec<ItemInstance>,
-    pub bag: Vec<ItemInstance>,
-    pub gold: i64,
 }
 
 // ── world overlays ──
@@ -739,6 +666,9 @@ pub struct WorldSnapshot {
     pub quick_items: Vec<ItemInstance>,
     /// Source Combined.cpp m_CombItem, sparse by ItemInstance.i (32 slots).
     pub craft: Vec<ItemInstance>,
+    /// How many stars a pet may have, as the server said at login (0: it did
+    /// not say).
+    pub pet_star_cap: u8,
     /// Source SaleItem.cpp m_SaleItem, sparse by ItemInstance.i (64 slots).
     pub sale: Vec<ItemInstance>,
     /// Source Store.cpp m_StoreItem, sparse by ItemInstance.i (64 slots).
@@ -804,14 +734,15 @@ pub struct WorldSnapshot {
     pub assistant_running: bool,
     pub nearby: Vec<NearbyPlayer>,
     pub team: TeamSnap,
-    pub pending_team_invitation: Option<TeamInvitation>,
-    pub pending_team_application: Option<TeamApplication>,
+    /// Requests that wait for an answer, oldest first (`open_requests`).
+    pub pending_team_invitations: Vec<TeamInvitation>,
+    pub pending_team_applications: Vec<TeamApplication>,
     pub friends: Vec<FriendRow>,
     pub enemies: Vec<FriendRow>,
     pub blocked: Vec<FriendRow>,
-    pub pending_friend_invitation: Option<FriendInvitation>,
+    pub pending_friend_invitations: Vec<FriendInvitation>,
     pub trade: TradeSnap,
-    pub pending_trade_invitation: Option<TradeInvitation>,
+    pub pending_trade_invitations: Vec<TradeInvitation>,
     pub guild: GuildSnap,
     pub inspected_guild: Option<GuildSnap>,
     pub userdata: UserData,
