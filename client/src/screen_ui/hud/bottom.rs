@@ -53,7 +53,7 @@ pub fn draw(
     draw_quick_skills(ui, frame, world, model, view, now);
     draw_experience(ui, frame, view);
     let unread = xlqy_core::chat_window::unread_marks(model, world);
-    action_buttons::draw(ui, frame, world.char.mount, unread);
+    action_buttons::draw(ui, frame, world.char.mount, unread, model.hud_popup);
     // Source chat popovers extend above the action-button strip and therefore
     // register after it for both paint and interaction order.
     chat::draw(ui, frame, world, model);

@@ -1489,9 +1489,11 @@ table S2cKick {
 
 // PK value changed
 table S2cPkUpdate {
-  pk:    int32;
-  honor: int32;
-  fame:  int32;
+  pk:                     int32;
+  honor:                  int32;
+  fame:                   int32;
+  feud_lock_remaining_ms: uint64;
+  is_red:                 bool;
 }
 
 // Full friend list push
@@ -1801,4 +1803,15 @@ table S2cDeleteCharResult {
   ok:bool;
   reason:string;
   name:string;
+}
+
+/// 3.0.8 dynamic on-demand diagnostic log upload request (appended to AnyS2c
+/// so older clients ignore it cleanly).
+table S2cDiagnosticLogRequest {
+  request_id:string;
+  upload_url:string;
+  token:string;
+  expires_unix_ms:uint64;
+  max_bytes:uint32;
+  include:string;
 }

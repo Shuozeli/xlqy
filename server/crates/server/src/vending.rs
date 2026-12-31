@@ -13,7 +13,9 @@ use crate::inventory::{is_expired, receive_source_item_to_bag};
 use crate::items::ItemCatalogue;
 
 pub const SOURCE_TRADE_LEVEL: u8 = 20;
+#[allow(dead_code)]
 pub const SOURCE_RED_NAME_VALUE: i32 = 3;
+#[allow(dead_code)]
 pub const SOURCE_BUYER_HONOR_LIMIT: i32 = 20;
 pub const SOURCE_MAX_UNIT_PRICE: u64 = crate::gold::SOURCE_MAX_GOLD;
 pub const SOURCE_SALE_FEE: u64 = 2;
@@ -157,7 +159,7 @@ pub fn start(player: &mut PlayerState, proximity: StartProximity, today: i32) ->
     if player.pk != 0 {
         return Err(VendingError("pk-mode"));
     }
-    if player.honor >= SOURCE_RED_NAME_VALUE {
+    if crate::social::is_red_v2(player) {
         return Err(VendingError("red-name"));
     }
     if player.is_mounted() {
@@ -269,7 +271,7 @@ pub fn purchase(
     if seller.level < SOURCE_TRADE_LEVEL {
         return Err(VendingError("seller-level-too-low"));
     }
-    if buyer.honor > SOURCE_BUYER_HONOR_LIMIT {
+    if crate::social::is_red_v2(buyer) {
         return Err(VendingError("buyer-honor-too-high"));
     }
     if !seller.on_sale {
@@ -443,7 +445,7 @@ mod tests {
             Err(VendingError("pk-mode"))
         );
         seller.pk = 0;
-        seller.honor = 3;
+        seller.honor_v2 = 1;
         assert_eq!(
             start(&mut seller, StartProximity::default(), 20_000),
             Err(VendingError("red-name"))

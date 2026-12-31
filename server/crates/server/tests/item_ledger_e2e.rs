@@ -493,7 +493,7 @@ async fn what_a_death_and_a_killed_server_cost_is_in_the_ledger() -> Result<()> 
     let mut server = ProductionServer::spawn_with_world(&world, credentials).await?;
     // A character without a bad name keeps its goods.
     let bad_name =
-        "UPDATE characters SET data = json_set(data, '$.player.honor', 5) WHERE name = ?1";
+        "UPDATE characters SET data = json_set(data, '$.player.honor_v2', 30) WHERE name = ?1";
     let connection = rusqlite::Connection::open(file(&server)?)?;
     ensure!(connection.execute(bad_name, [RIGHT])? == 1);
     drop(connection);

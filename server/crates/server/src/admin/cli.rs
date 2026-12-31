@@ -88,6 +88,8 @@ pub(super) enum AdminCommand {
         #[command(flatten)]
         apply: Apply,
     },
+    /// 按需向在线客户端发起脱敏诊断日志收集，或查看最近请求状态
+    DiagLog(DiagLogArgs),
 }
 
 #[derive(Args, Debug, Clone)]
@@ -130,6 +132,40 @@ pub(super) enum LedgerCommand {
         day: String,
         /// 列出几个角色
         #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u32).range(1..=1000))]
+        limit: u32,
+    },
+}
+
+#[derive(Args, Debug, Clone)]
+pub(super) struct DiagLogArgs {
+    #[command(subcommand)]
+    pub command: DiagLogCommand,
+}
+
+#[derive(Subcommand, Debug, Clone)]
+pub(super) enum DiagLogCommand {
+    /// 向指定在线角色发送一次性诊断日志上传指令（玩家关闭“发送错误报告”时客户端静默忽略）
+    Request {
+        /// 目标在线角色名
+        #[arg(long, value_name = "NAME")]
+        character: String,
+        /// 令牌有效期（秒，60..=3600）
+        #[arg(long, default_value_t = 600, value_parser = clap::value_parser!(u32).range(60..=3600))]
+        ttl: u32,
+        /// 压缩后最大上传体积（KB，1..=1024）
+        #[arg(long, default_value_t = 512, value_parser = clap::value_parser!(u32).range(1..=1024))]
+        max_kb: u32,
+        /// 日志范围（逗号分隔，如 game,launcher）
+        #[arg(long, default_value = "game,launcher")]
+        include: String,
+        /// 上传接口 URL（未传时读取 XLQY_DIAG_UPLOAD_URL 环境变量）
+        #[arg(long, env = "XLQY_DIAG_UPLOAD_URL", value_name = "URL")]
+        upload_url: Option<String>,
+    },
+    /// 列出最近的诊断日志请求状态
+    List {
+        /// 最多显示条数
+        #[arg(long, default_value_t = 20, value_parser = clap::value_parser!(u32).range(1..=200))]
         limit: u32,
     },
 }

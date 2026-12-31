@@ -3100,9 +3100,20 @@ pub struct PlayerState {
     /// not the criminal score and it does not decay while offline.
     pub pk: i32,
     pub fame: i32, // 声望
-    /// Source criminal/PK score. Name colours and death-punishment bands are
-    /// 3, 10, and 20; hostile kills can increment it.
+    /// Legacy criminal/PK score preserved read-only for pre-3.0.8 saves so
+    /// existing characters are never penalized retroactively.
     pub honor: i32,
+    /// 3.0.8 PK criminal score (`+30` per unprovoked white-player kill; `-1`
+    /// per finished daily task). `>= 1` marks a character red.
+    #[serde(default)]
+    pub honor_v2: i32,
+    /// Remaining online milliseconds during which 仇杀 mode cannot be turned
+    /// off (24h online lock; pauses while offline).
+    #[serde(default)]
+    pub feud_lock_remaining_ms: u64,
+    /// Whether the character is currently in the 24h online 仇杀 lock.
+    #[serde(default)]
+    pub feud_locked: bool,
     #[serde(skip)]
     pub luck: i32,
     pub rank: i32,
@@ -3608,6 +3619,9 @@ impl Default for PlayerState {
             pk: 0,
             fame: 0,
             honor: 0,
+            honor_v2: 0,
+            feud_lock_remaining_ms: 0,
+            feud_locked: false,
             luck: 0,
             rank: 0,
             equipment_enhance: [0; 4],
@@ -4086,6 +4100,9 @@ pub struct FloorItem {
     pub protect_ticks: i32,
     /// Remaining source seconds before auto-despawn.
     pub life_ticks: i32,
+    /// Account of the red player who dropped this item on PvP death (empty for normal drops).
+    /// Used in 3.0.8 to block same-IP accounts from picking up a red player's dropped gear.
+    pub dropped_by_account: String,
 }
 
 // ── Protocol messages (lightweight in-memory; not FlatBuffers structs) ────────
@@ -5659,6 +5676,8 @@ pub enum S2cMsg {
         pk: i32,
         honor: i32,
         fame: i32,
+        feud_lock_remaining_ms: u64,
+        is_red: bool,
     },
     FriendList {
         friends: Vec<FriendEntry>,
@@ -5772,6 +5791,15 @@ pub enum S2cMsg {
         ok: bool,
         reason: String,
         name: String,
+    },
+    /// 3.0.8 on-demand scrubbed diagnostic log upload request.
+    DiagnosticLogRequest {
+        request_id: String,
+        upload_url: String,
+        token: String,
+        expires_unix_ms: u64,
+        max_bytes: u32,
+        include: String,
     },
 }
 

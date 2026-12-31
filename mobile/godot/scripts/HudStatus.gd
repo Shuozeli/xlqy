@@ -319,7 +319,14 @@ func sync(hero: Dictionary, hud: Dictionary) -> void:
 		_sync_portrait(UIKit.s(hero, "portraitUri"))
 		name_lbl.text = UIKit.s(hero, "name", "侠客")
 		var pk := UIKit.i(hero, "pkMode", 0)
-		pk_lbl.text = "切磋" if pk == 1 else ("仇杀" if pk == 2 else "和平")
+		var feud_lock_ms := UIKit.i(hero, "feudLockMs", 0)
+		if pk == 2 and feud_lock_ms > 0:
+			var total_mins := int((feud_lock_ms + 59999) / 60000)
+			var hrs := int(total_mins / 60)
+			var mins := total_mins % 60
+			pk_lbl.text = "仇杀(%d:%02d)" % [hrs, mins]
+		else:
+			pk_lbl.text = "切磋" if pk == 1 else ("仇杀" if pk == 2 else "和平")
 		UIKit.tint(pk_lbl, "font_color", UIKit.COL_GOLD if pk == 0 else UIKit.COL_DANGER)
 		_set_pair("hp", "生命", UIKit.arr(hero, "hp"))
 		_set_pair("mp", "内力", UIKit.arr(hero, "mp"))

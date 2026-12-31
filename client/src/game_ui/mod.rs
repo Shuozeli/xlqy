@@ -23,7 +23,9 @@ impl Plugin for GameUiPlugin {
                 (
                     binding::advance_ui_clock,
                     crate::runtime::chat_store::observe,
+                    crate::runtime::side_chat::poll_actions,
                     binding::drain_ui_events,
+                    crate::runtime::side_chat::push_state,
                     crate::runtime::chat_store::save,
                     skin::apply_font,
                 )

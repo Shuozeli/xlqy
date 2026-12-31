@@ -8,6 +8,7 @@ use crate::{
 
 pub(crate) mod click_marker;
 mod craft_sound;
+pub(crate) mod halo_shader;
 pub(crate) mod map_presentation;
 mod placement;
 mod stage;
@@ -304,6 +305,7 @@ pub fn advance_vfx(
 
 /// Paint every visible stage at its source point, lifted by `m_Z`, with the
 /// depth of its slot in the shared source painter order.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn spawn_active(
     commands: &mut Commands,
     assets: &AssetServer,
@@ -315,6 +317,8 @@ pub(crate) fn spawn_active(
     placements: &[EffectPlacement],
     slots: &[usize],
     registry: &mut WorldVisualRegistry,
+    mut halo_shader: Option<&mut halo_shader::VfxHaloShaderState>,
+    mut halo_materials: Option<&mut Assets<halo_shader::VfxHaloMaterial>>,
 ) {
     for (effect, slot) in placements.iter().zip(slots) {
         let Some(visual) = vfx.machine.active().get(effect.visual) else {
@@ -364,24 +368,18 @@ pub(crate) fn spawn_active(
         let height = geometry.height.unwrap_or(240.0) as f32 * scale;
         let anchor = source_anchor(&geometry);
         let image = registry.image(assets, url.to_owned());
-        let key = format!(
-            "vfx.{}.{}.{}",
-            visual.cast_id, visual.geometry_phase, stage_name
-        );
-        registry.upsert(
-            commands,
-            key.clone(),
-            (
-                Name::new(key),
-                Sprite {
-                    image,
-                    custom_size: Some(Vec2::new(width, height)),
-                    ..default()
-                },
-                anchor,
-                Transform::from_xyz(x, y, *slot as f32 * 0.01),
-            ),
-        );
+        let key = format!("vfx.{}.{}.{}", visual.cast_id, visual.geometry_phase, stage_name);
+        if let (Some(halo), Some(mats)) = (halo_shader.as_deref_mut(), halo_materials.as_deref_mut()) {
+            if halo.try_upsert_quad(mats, commands, registry, &key, image.clone(), x, y, *slot as f32 * 0.01, width, height, anchor) {
+                continue;
+            }
+        }
+        registry.upsert(commands, key.clone(), (
+            Name::new(key),
+            Sprite { image, custom_size: Some(Vec2::new(width, height)), ..default() },
+            anchor,
+            Transform::from_xyz(x, y, *slot as f32 * 0.01),
+        ));
     }
 }
 

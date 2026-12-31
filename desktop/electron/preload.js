@@ -27,6 +27,7 @@ const READ_CHANNEL = "xlqy:read-content";
 const BATCH_CHANNEL = "xlqy:read-content-batch";
 const BLOCK_FRAME_CHANNEL = "xlqy:read-block-frame";
 const HIDDEN_CHANNEL = "xlqy:window-hidden";
+const DIAG_UPLOAD_CHANNEL = "xlqy:upload-diag-log";
 const MAX_SAMPLES = 8192;
 
 /**
@@ -89,6 +90,10 @@ function makeBridge(invoke, now = () => performance.now(), listen = () => {}) {
     readStats() {
       return { reads: stats.reads, bytes: stats.bytes, misses: stats.misses, samples: stats.samples.slice() };
     },
+    uploadDiagnosticLog(req) {
+      if (!req || typeof req !== "object") return Promise.resolve({ uploaded: false, reason: "invalid_request" });
+      return invoke(DIAG_UPLOAD_CHANNEL, req);
+    },
   });
 }
 
@@ -111,5 +116,5 @@ if (electron && electron.contextBridge && electron.ipcRenderer) {
 }
 
 if (typeof module === "object" && module && module.exports) {
-  module.exports = { BATCH_CHANNEL, BLOCK_FRAME_CHANNEL, HIDDEN_CHANNEL, MAX_SAMPLES, READ_CHANNEL, makeBridge };
+  module.exports = { BATCH_CHANNEL, BLOCK_FRAME_CHANNEL, DIAG_UPLOAD_CHANNEL, HIDDEN_CHANNEL, MAX_SAMPLES, READ_CHANNEL, makeBridge };
 }

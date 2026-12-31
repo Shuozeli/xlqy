@@ -191,3 +191,50 @@ fn help_lists_every_tutorial_and_a_click_opens_it() {
     assert!(listed.iter().all(Option::is_some));
     assert!(matches!(sent.as_slice(), [ui::UiEvent::OpenGuide(opened)] if *opened == topic));
 }
+
+#[test]
+fn clicking_pk_feud_row_emits_pk_select_2_and_locked_banner_renders() {
+    let ctx = egui::Context::default();
+    ctx.set_fonts(crate::screen_ui::fonts::definitions());
+    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let plane = SourcePlane::from_viewport(bounds);
+    let mut model = ui::UiModel::default();
+    model.hud_popup = Some(ui::HudPopup::Battle);
+    let mut world = ui::WorldSnapshot::default();
+    let pass = |w: &ui::WorldSnapshot, events: Vec<egui::Event>| {
+        let (mut rects, mut sent) = (Vec::new(), Vec::new());
+        let mut trace = xlqy_testkit::UiRenderTree::default();
+        let raw = egui::RawInput { screen_rect: Some(bounds), events, ..Default::default() };
+        let _ = ctx.run_ui(raw, |ui| {
+            crate::screen_ui::fonts::apply_text_styles(ui.ctx(), plane.scale);
+            let mut frame = HudFrame::new(plane, &mut rects, &mut sent, &mut trace);
+            draw(ui, &mut frame, &model, w);
+        });
+        (trace, sent)
+    };
+    let (trace, _) = pass(&world, Vec::new());
+    let row = trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "hud.pk-menu.row.2")
+        .and_then(|n| n.rect)
+        .expect("hud.pk-menu.row.2");
+    let at = egui::pos2((row.x + row.width / 2) as f32 / 100.0, (row.y + row.height / 2) as f32 / 100.0);
+    let btn = |pressed| egui::Event::PointerButton {
+        pos: at,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    let sent: Vec<_> = [vec![egui::Event::PointerMoved(at)], vec![btn(true)], vec![btn(false)]]
+        .into_iter()
+        .flat_map(|ev| pass(&world, ev).1)
+        .collect();
+    assert!(matches!(sent.as_slice(), [ui::UiEvent::Pk(xlqy_core::pk_mode::PkUiEvent::Select(2))]));
+
+    // When feud_lock_remaining_ms > 0, panel expands and row 0/1 use disabled color.
+    world.char.feud_lock_remaining_ms = 24 * 3600 * 1000;
+    let (locked_trace, _) = pass(&world, Vec::new());
+    let panel = locked_trace.nodes.iter().find(|n| n.id == "hud.pk-menu").and_then(|n| n.rect).unwrap();
+    assert_eq!(panel.height, 6100);
+}

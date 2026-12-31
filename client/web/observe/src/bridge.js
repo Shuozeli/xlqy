@@ -2,9 +2,13 @@
 // loading.js and the Electron shell hooks report. `sentry` is the SDK facade
 // (page.js) or a test double; nothing here touches the network itself.
 import {
+  CRASH_TAIL_BYTES,
+  DIAG_LOG_MAX_BYTES,
+  RENDER_FALLBACK_KEY,
   assetFailureTracker,
   deviceId,
   ignoredError,
+  logRingBuffer,
   observeConfig,
   reportingAllowed,
   scrubBreadcrumb,
@@ -13,6 +17,7 @@ import {
   scrubUrl,
   sessionBudget,
   socketTracker,
+  validateDiagRequest,
 } from "./policy.js";
 
 /** The page's reporting metas (written by web_deploy_tree.py or the Electron shell). */
@@ -57,13 +62,14 @@ function messageOf(error) {
   return scrubText(String((error && (error.message || error.reason)) || error || "unknown"));
 }
 
-export function createBridge({ window, config, sentry, now = () => Date.now(), log }) {
-  const say = log || ((line) => window.console && window.console.info(line));
+export function createBridge({ window, config, sentry, now = () => Date.now(), log, fetch: customFetch }) {
+  const sayRaw = log || ((line) => window.console && window.console.info(line));
   const storage = storageOf(window);
   const identity = { device: null };
   const budget = sessionBudget();
   const assets = assetFailureTracker();
   const socket = socketTracker(now);
+  const diagLogs = logRingBuffer();
   const once = new Set();
   let switchedOn = reportingAllowed(storage);
   let started = false;
@@ -73,10 +79,66 @@ export function createBridge({ window, config, sentry, now = () => Date.now(), l
   // The world compositing path the client chose at start-up (renderPath),
   // kept so a later opt-in still records it.
   let renderPathCrumb = null;
+  let lastRenderPath = null;
+  let pendingRenderFallback = null;
+
+  const say = (line) => {
+    diagLogs.push("info", line, now());
+    sayRaw(line);
+  };
 
   // The stored choice at page load, then whatever setEnabled says (the
   // client calls it on every change of 发送错误报告, honoured at once).
   const enabled = () => Boolean(config) && switchedOn;
+
+  function watchConsole() {
+    const con = window.console;
+    if (!con || con.xlqyDiagWrapped) return;
+    for (const level of ["info", "warn", "error"]) {
+      const orig = con[level];
+      if (typeof orig !== "function") continue;
+      con[level] = (...args) => {
+        try {
+          const text = args.map((item) => (typeof item === "string" ? item : String(item))).join(" ");
+          diagLogs.push(level, text, now());
+        } catch {
+          // never disrupt console logging
+        }
+        return orig.apply(con, args);
+      };
+    }
+    con.xlqyDiagWrapped = true;
+  }
+
+  function flushRenderFallback() {
+    if (!pendingRenderFallback || !started || !enabled()) return false;
+    const { name, why } = pendingRenderFallback;
+    const releaseKey = (config && config.release) || "dev";
+    let already = null;
+    try {
+      already = storage ? storage.getItem(RENDER_FALLBACK_KEY) : null;
+    } catch {
+      already = null;
+    }
+    if (already === releaseKey) {
+      pendingRenderFallback = null;
+      return false;
+    }
+    try {
+      if (storage) storage.setItem(RENDER_FALLBACK_KEY, releaseKey);
+    } catch {
+      // blocked storage: still deduplicated within this page load
+    }
+    pendingRenderFallback = null;
+    return onlyOnce(`render_fallback:${releaseKey}`, () =>
+      report(
+        "render_fallback",
+        `world compositing fallback: ${name}${why ? `: ${why}` : ""}`,
+        { render_path: name, detail: why },
+        "info",
+      ),
+    );
+  }
 
   function start() {
     if (started || !enabled()) return;
@@ -89,6 +151,7 @@ export function createBridge({ window, config, sentry, now = () => Date.now(), l
     watchGpu();
     watchSockets();
     if (renderPathCrumb) sentry.addBreadcrumb(renderPathCrumb);
+    flushRenderFallback();
   }
 
   // Every WebSocket the page opens (the wasm-bindgen glue and the companion
@@ -160,22 +223,31 @@ export function createBridge({ window, config, sentry, now = () => Date.now(), l
     panic(text) {
       if (!started || !enabled()) return false;
       const body = scrubText(String(text || "panic"));
+      diagLogs.push("error", `[panic] ${body.split("\n")[0]}`, now());
       const error = new Error(body.split("\n")[0]);
       error.name = "RustPanic";
       panicked = true;
       const gpu = /webgl|wgpu|adapter|gpu|surface/i.test(body);
-      sentry.captureException(error, { level: "fatal", tags: { kind: "panic", gpu: gpu ? "yes" : "no" }, extra: { panic: body } });
+      const recent = diagLogs.tail(CRASH_TAIL_BYTES);
+      const extra = recent ? { panic: body, recent_logs: recent } : { panic: body };
+      sentry.captureException(error, { level: "fatal", tags: { kind: "panic", gpu: gpu ? "yes" : "no" }, extra });
       return true;
     },
     /** loading.js: the startup loading bar failed at `stage`. */
     loadingFailed(stage, error) {
       if (ignoredError(error)) return false;
-      return onlyOnce("startup", () =>
-        report("startup", `startup failed at ${stage}: ${messageOf(error)}`, { loading_stage: String(stage) }),
-      );
+      return onlyOnce("startup", () => {
+        const recent = diagLogs.tail(CRASH_TAIL_BYTES);
+        const extra = recent ? { loading_stage: String(stage), recent_logs: recent } : { loading_stage: String(stage) };
+        return report("startup", `startup failed at ${stage}: ${messageOf(error)}`, extra);
+      });
     },
     gpuFailed(message) {
-      return onlyOnce(`gpu:${message}`, () => report("gpu", `gpu: ${scrubText(String(message))}`));
+      return onlyOnce(`gpu:${message}`, () => {
+        const recent = diagLogs.tail(CRASH_TAIL_BYTES);
+        const extra = recent ? { recent_logs: recent } : {};
+        return report("gpu", `gpu: ${scrubText(String(message))}`, extra);
+      });
     },
     /** An asset/pack download gave up after its retries. */
     assetFailed(url, reason) {
@@ -193,10 +265,93 @@ export function createBridge({ window, config, sentry, now = () => Date.now(), l
     renderPath(path, detail) {
       const name = String(path || "unknown").replace(/[^a-z0-9-]/gi, "").slice(0, 40);
       const why = scrubText(String(detail || "")).slice(0, 200);
+      lastRenderPath = { name, why };
       renderPathCrumb = { category: "render", level: name === "source-gamma" ? "info" : "warning", message: `world compositing ${name}${why ? `: ${why}` : ""}` };
       say(`[render] ${renderPathCrumb.message}`);
       if (started) sentry.addBreadcrumb(renderPathCrumb);
+      if (name !== "source-gamma") {
+        pendingRenderFallback = { name, why };
+        flushRenderFallback();
+      }
     },
+    /**
+     * Server-pushed on-demand diagnostic log collection (S2cDiagnosticLogRequest).
+     * Silently skips when the player turned off 发送错误报告.
+     */
+    async handleDiagnosticLogRequest(req) {
+      if (!switchedOn) return { uploaded: false, reason: "opted_out" };
+      const valid = validateDiagRequest(req, now());
+      if (!valid.ok) return { uploaded: false, reason: valid.reason };
+
+      // Inside Electron desktop shell: delegate to main process over IPC so it
+      // can read xlqy.log / launcher.log without giving the page disk access.
+      if (window.xlqyDesktop && typeof window.xlqyDesktop.uploadDiagnosticLog === "function") {
+        try {
+          return await window.xlqyDesktop.uploadDiagnosticLog({
+            request_id: valid.requestId,
+            upload_url: valid.uploadUrl,
+            token: valid.token,
+            expires_unix_ms: valid.expiresUnixMs,
+            max_bytes: valid.maxBytes,
+            include: valid.include,
+          });
+        } catch {
+          return { uploaded: false, reason: "ipc_error" };
+        }
+      }
+
+      const fetchImpl = customFetch || window.fetch;
+      if (typeof fetchImpl !== "function") return { uploaded: false, reason: "no_fetch" };
+
+      const headerLine = [
+        `# xlqy diag-log client=web`,
+        `release=${(config && config.release) || "dev"}`,
+        `render_path=${lastRenderPath ? lastRenderPath.name : "unknown"}`,
+        `sent_at=${new Date(now()).toISOString()}`,
+      ].join(" ");
+      const rawCap = Math.min(DIAG_LOG_MAX_BYTES, valid.maxBytes * 2);
+      const bodyText = `${headerLine}\n${diagLogs.dump(rawCap)}\n`;
+      const encoder = new TextEncoder();
+      let payload = encoder.encode(bodyText);
+      let isGzip = false;
+
+      if (typeof CompressionStream === "function") {
+        try {
+          const stream = new Blob([payload]).stream().pipeThrough(new CompressionStream("gzip"));
+          const gz = new Uint8Array(await new Response(stream).arrayBuffer());
+          if (gz.byteLength <= valid.maxBytes) {
+            payload = gz;
+            isGzip = true;
+          }
+        } catch {
+          // Fall back to bounded plain text below.
+        }
+      }
+
+      if (!isGzip && payload.byteLength > valid.maxBytes) {
+        payload = payload.slice(payload.byteLength - valid.maxBytes);
+      }
+      if (payload.byteLength === 0 || payload.byteLength > valid.maxBytes) {
+        return { uploaded: false, reason: "oversized" };
+      }
+
+      const headers = {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Diag-Request-Id": valid.requestId,
+        "X-Diag-Token": valid.token,
+        "X-Diag-Client": "web",
+      };
+      if (isGzip) headers["Content-Encoding"] = "gzip";
+
+      try {
+        const res = await fetchImpl(valid.uploadUrl, { method: "POST", headers, body: payload });
+        return { uploaded: Boolean(res && res.ok), status: res ? res.status : 0, bytes: payload.byteLength, gzip: isGzip };
+      } catch {
+        return { uploaded: false, reason: "network_error" };
+      }
+    },
+    /** Read-only view of the scrubbed diagnostic ring buffer for tests/debugging. */
+    recentLogs: (limitBytes = CRASH_TAIL_BYTES) => diagLogs.tail(limitBytes),
     socketOpened() {
       socket.opened();
       if (started) sentry.addBreadcrumb({ category: "websocket", message: "open" });
@@ -217,6 +372,7 @@ export function createBridge({ window, config, sentry, now = () => Date.now(), l
     state: () => ({ configured: Boolean(config), enabled: enabled(), started, assets: { ...assets.state }, socket: { ...socket.state } }),
   };
 
+  watchConsole();
   start();
   say(`${MARKER} ${enabled() ? "on" : config ? "off" : "unconfigured"}`);
   if (config && window.setInterval) window.setInterval(() => bridge.reconnectCheck(), 30 * 1000);

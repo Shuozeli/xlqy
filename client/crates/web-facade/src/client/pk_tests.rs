@@ -23,7 +23,16 @@ fn in_world() -> WebClient {
 
 fn pk_update(pk: i32, honor: i32) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
-    let msg = p::S2cPkUpdate::create(&mut b, &p::S2cPkUpdateArgs { pk, honor, fame: 0 });
+    let msg = p::S2cPkUpdate::create(
+        &mut b,
+        &p::S2cPkUpdateArgs {
+            pk,
+            honor,
+            fame: 0,
+            feud_lock_remaining_ms: 0,
+            is_red: honor >= 1,
+        },
+    );
     finish(b, p::AnyS2c::S2cPkUpdate, msg.as_union_value())
 }
 
@@ -80,13 +89,13 @@ fn sheet_shows_the_pk_mode_value_and_tier() {
     let mut client = in_world();
 
     // Act
-    client.on_message(&pk_update(2, 12));
+    client.on_message(&pk_update(2, 30));
     let sheet = crate::projection::project_app(&client).sheet.expect("sheet");
 
     // Assert
     assert_eq!(
         (sheet.pk_mode, sheet.pk_mode_label.as_str(), sheet.pk_value, sheet.pk_tier.as_str()),
-        (2, "仇杀", 12, "红名")
+        (2, "仇杀", 30, "红名")
     );
 }
 

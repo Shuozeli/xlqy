@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use anyhow::{bail, ensure, Context, Result};
 
-use super::cli::{AdminCommand, Apply, Whom};
+use super::cli::{AdminCommand, Apply, DiagLogArgs, DiagLogCommand, Whom};
 use super::edit::{give, remove, Gift, Outcome};
 use super::engine::{Engine, Looked, Rules, Seen, Who, Work};
 use super::places::Spot;
@@ -109,6 +109,7 @@ pub(super) async fn run(engine: &Engine, request: Request) -> Result<Report> {
         AdminCommand::History { id: Some(id), .. } => super::undo::describe(engine, *id).await?,
         AdminCommand::Ledger(asked) => super::ledger::run(engine, asked).await?,
         AdminCommand::Undo { id, apply } => super::undo::run(engine, &request, *id, apply).await?,
+        AdminCommand::DiagLog(args) => diag_log_command(engine, &request, args).await?,
     };
     report::longest(&mut text, engine.take_longest());
     Ok(text)
@@ -392,4 +393,100 @@ async fn show(engine: &Engine, name: &str) -> Result<Report> {
     let mut text = Report::default();
     report::unreadable(&mut text, &looked.unreadable);
     Ok(text)
+}
+
+async fn diag_log_command(
+    engine: &Engine,
+    request: &Request,
+    args: &DiagLogArgs,
+) -> Result<Report> {
+    let now_ms = u64::try_from(chrono::Utc::now().timestamp_millis()).unwrap_or(0);
+    match &args.command {
+        DiagLogCommand::Request {
+            character,
+            ttl,
+            max_kb,
+            include,
+            upload_url,
+        } => {
+            let url = upload_url
+                .as_deref()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned)
+                .or_else(|| {
+                    std::env::var("XLQY_DIAG_UPLOAD_URL")
+                        .ok()
+                        .map(|s| s.trim().to_owned())
+                        .filter(|s| !s.is_empty())
+                })
+                .with_context(|| {
+                    xlqy3_shared::tr!("请通过 --upload-url 或 XLQY_DIAG_UPLOAD_URL 指定日志上传地址")
+                })?;
+            let target = character.clone();
+            let ttl_secs = *ttl;
+            let max_bytes = max_kb.saturating_mul(1024);
+            let include_str = include.clone();
+            let operator = request.operator.clone();
+            let entry = engine
+                .on_game(move |world| -> Result<crate::diag_log::DiagLogEntry> {
+                    ensure!(
+                        world.mailboxes.messages.is_open(&target),
+                        xlqy3_shared::tr!("角色“{}”当前不在线", target)
+                    );
+                    let (entry, msg) = world.diag_logs.issue_request(
+                        &target,
+                        &url,
+                        ttl_secs,
+                        max_bytes,
+                        &include_str,
+                        now_ms,
+                    )?;
+                    ensure!(
+                        world.mailboxes.messages.post(&target, msg),
+                        xlqy3_shared::tr!("向角色“{}”发送日志指令失败（连接队列已满或已断开）", target)
+                    );
+                    tracing::info!(
+                        target: "xlqy_audit",
+                        event = "diag_log_requested",
+                        operator = %operator,
+                        character = %entry.character,
+                        request_id = %entry.request_id,
+                        max_bytes = entry.max_bytes,
+                        expires_unix_ms = entry.expires_unix_ms,
+                        "issued on-demand diagnostic log request"
+                    );
+                    Ok(entry)
+                })
+                .await??;
+            Ok(Report::said(&xlqy3_shared::tr!(
+                "已向在线角色“{}”发出诊断日志请求 {}（上限 {} KB，{} 秒内有效）",
+                entry.character,
+                entry.request_id,
+                entry.max_bytes / 1024,
+                ttl_secs
+            )))
+        }
+        DiagLogCommand::List { limit } => {
+            let take = usize::try_from(*limit).unwrap_or(20);
+            let entries = engine
+                .on_game(move |world| world.diag_logs.list_recent(take, now_ms))
+                .await?;
+            if entries.is_empty() {
+                return Ok(Report::said(xlqy3_shared::tr!("暂无诊断日志请求记录")));
+            }
+            let mut lines = Vec::with_capacity(entries.len());
+            for entry in entries {
+                lines.push(format!(
+                    "{}  {}  {}  {}B  expires={}",
+                    entry.request_id,
+                    entry.character,
+                    entry.status.label(),
+                    entry.uploaded_bytes,
+                    entry.expires_unix_ms
+                ));
+            }
+            Ok(Report::said(&lines.join("\n")))
+        }
+    }
 }

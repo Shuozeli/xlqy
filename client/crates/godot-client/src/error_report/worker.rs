@@ -14,9 +14,20 @@ use super::{enabled, now, Topic, CRUMBS, CRUMB_LOG};
 const MEMORY_EVERY: Duration = Duration::from_secs(60);
 const MEMORY_STEP_MB: u64 = 200;
 
+pub(super) struct DiagUploadRequest {
+    pub request_id: String,
+    pub upload_url: String,
+    pub token: String,
+    pub expires_unix_ms: u64,
+    pub max_bytes: u32,
+    pub include: String,
+}
+
 pub(super) enum Job {
     Note(Crumb),
     Report(Report),
+    /// Server-pushed on-demand diagnostic log collection (3.0.8).
+    DiagUpload(DiagUploadRequest),
     /// 发送错误报告 was changed.
     Switched,
     /// The game came to the front.
@@ -113,7 +124,45 @@ impl<P: FnMut(&str, &str) -> bool> Worker<P> {
                     keep_note(Crumb { at: report.at, topic: Topic::Error.name(), text });
                 }
             }
+            Job::DiagUpload(req) => {
+                self.upload_diag_log(&req);
+            }
         }
+    }
+
+    fn upload_diag_log(&self, req: &DiagUploadRequest) {
+        if !enabled() {
+            return;
+        }
+        let now_ms = (now() * 1000.0) as u64;
+        if req.request_id.is_empty()
+            || req.token.is_empty()
+            || req.expires_unix_ms <= now_ms
+            || !(req.upload_url.starts_with("https://")
+                || req.upload_url.starts_with("http://127.0.0.1")
+                || req.upload_url.starts_with("http://localhost"))
+        {
+            return;
+        }
+        let max_bytes = (req.max_bytes as usize).clamp(1024, 1024 * 1024);
+        let known = Known::now();
+        let mut text = format!(
+            "# xlqy diag-log client=android release={} logic={} include={}\n",
+            self.phone.release, self.phone.logic, req.include
+        );
+        for crumb in kept_notes() {
+            let line = format!(
+                "{:.3} [{}] {}\n",
+                crumb.at,
+                crumb.topic,
+                scrub::note_text(&crumb.text, &known)
+            );
+            if text.len() + line.len() > max_bytes {
+                break;
+            }
+            text.push_str(&line);
+        }
+        let _ = post_diag_log(&req.upload_url, &req.request_id, &req.token, text.as_bytes());
     }
 
     /// The free memory, when it has changed much.
@@ -181,4 +230,20 @@ pub(super) fn post(url: &str, body: &str) -> bool {
         .build()
         .into();
     agent.post(url).content_type("text/plain;charset=UTF-8").send(body).is_ok()
+}
+
+pub(super) fn post_diag_log(url: &str, request_id: &str, token: &str, body: &[u8]) -> bool {
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_global(Some(Duration::from_secs(15)))
+        .http_status_as_error(false)
+        .build()
+        .into();
+    agent
+        .post(url)
+        .header("X-Diag-Request-Id", request_id)
+        .header("X-Diag-Token", token)
+        .header("X-Diag-Client", "android")
+        .content_type("text/plain; charset=utf-8")
+        .send(body)
+        .is_ok()
 }

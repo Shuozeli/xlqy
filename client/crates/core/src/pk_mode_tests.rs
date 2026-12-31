@@ -31,28 +31,27 @@ fn a_second_switch_within_three_minutes_is_refused() {
 }
 
 #[test]
-fn feud_below_level_thirty_is_refused_after_restarting_the_timer() {
+fn feud_below_feud_floor_is_refused_after_restarting_the_timer() {
     // Arrange
     let mut timer = None;
 
     // Act
-    let check = check_switch(PEACE, FEUD, 29, 5_000, &mut timer);
+    let check = check_switch(PEACE, FEUD, 79, 5_000, &mut timer);
 
     // Assert
-    assert_eq!(check, SwitchCheck::Refused("30级以下无法开启仇杀PK模式"));
+    assert_eq!(check, SwitchCheck::Refused("三飞80级以上才可开启仇杀模式"));
     assert_eq!(timer, Some(5_000));
 }
 
 #[test]
-fn an_ascended_character_below_level_thirty_may_switch_to_feud() {
-    // Arrange: 一飞 resets the level to 1.
-    let mut timer = None;
-
-    // Act
-    let check = check_switch(PEACE, FEUD, feud_level(1, true), 5_000, &mut timer);
-
-    // Assert
-    assert_eq!(check, SwitchCheck::Send);
+fn third_ascension_level_80_and_fourth_ascension_meet_feud_floor() {
+    use crate::world::AscensionClass::{First, Fourth, Mortal, Second, Third};
+    assert!(!meets_feud_level(100, Mortal));
+    assert!(!meets_feud_level(100, First));
+    assert!(!meets_feud_level(100, Second));
+    assert!(!meets_feud_level(79, Third));
+    assert!(meets_feud_level(80, Third));
+    assert!(meets_feud_level(1, Fourth));
 }
 
 #[test]
@@ -109,9 +108,9 @@ fn switching_to_peace_mid_countdown_leaves_at_the_next_pass() {
 }
 
 #[test]
-fn honor_tiers_follow_the_source_name_colours() {
+fn honor_tiers_follow_the_308_name_colours() {
     // Arrange
-    let values = [0, 3, 10, 20];
+    let values = [0, 1, 30, 90];
 
     // Act
     let tiers: Vec<&str> = values.iter().map(|value| honor_tier(*value)).collect();

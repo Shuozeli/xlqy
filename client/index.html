@@ -109,12 +109,85 @@
       background:none;border:0;text-decoration:underline;cursor:pointer}
     @media (prefers-reduced-motion:reduce){.xlqy-loading-panel,.xlqy-loading-fill::after,
       #xlqy-loading.xlqy-loading-busy .xlqy-loading-track::after{animation:none}}
+    /* 3.0.8 External 「聊天 + 系统」 combined side panel (web/side_chat.js). */
+    #xlqy-side-chat[hidden],#xlqy-side-chat-tab[hidden],.xlqy-sc-sys-menu[hidden],.xlqy-sc-target[hidden]{display:none}
+    #xlqy-side-chat{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;flex:none;
+      box-sizing:border-box;background:#120e09;border-left:1px solid rgba(222,184,92,.4);color:#efe4c8;
+      font:13px/1.45 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;user-select:text}
+    .xlqy-sc-resize{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:5}
+    .xlqy-sc-head{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 8px;
+      border-bottom:1px solid rgba(222,184,92,.25);background:#1b150d}
+    .xlqy-sc-tabs{display:flex;flex-wrap:wrap;gap:3px}
+    .xlqy-sc-tab,.xlqy-sc-btn{padding:2px 6px;font:inherit;font-size:12px;color:#d6c49a;background:#241c11;
+      border:1px solid rgba(222,184,92,.3);border-radius:4px;cursor:pointer}
+    .xlqy-sc-tab.active,.xlqy-sc-btn.active{color:#1a130a;background:#deb85c;border-color:#deb85c;font-weight:600}
+    .xlqy-sc-body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+    .xlqy-sc-chat-pane,.xlqy-sc-sys-pane{display:flex;flex-direction:column;min-height:70px;overflow:hidden}
+    .xlqy-sc-chat-list,.xlqy-sc-sys-list{flex:1 1 auto;overflow-y:auto;padding:6px 8px;word-break:break-word}
+    .xlqy-sc-line,.xlqy-sc-sys-line{margin:0 0 3px}
+    .xlqy-sc-sys-line{color:#c9b88e;font-size:12px}
+    .xlqy-sc-kind-announcement{color:#ffd875}
+    .xlqy-sc-kind-refusal{color:#ff9b82}
+    .xlqy-sc-kind-loot{color:#86e29c}
+    .xlqy-sc-name,.xlqy-sc-place{padding:0;margin:0;border:0;background:none;font:inherit;cursor:pointer;text-decoration:underline}
+    .xlqy-sc-name{color:#7cc8ff}
+    .xlqy-sc-place{color:#88e498}
+    .xlqy-sc-item{color:#f5c85b;font-weight:600}
+    .xlqy-sc-mention{color:#ffe066;font-weight:700}
+    .xlqy-sc-split{height:5px;flex:none;cursor:ns-resize;background:rgba(222,184,92,.18);border-top:1px solid rgba(222,184,92,.3)}
+    .xlqy-sc-sys-bar{position:relative;display:flex;align-items:center;justify-content:space-between;padding:4px 8px;
+      background:#18120b;border-bottom:1px solid rgba(222,184,92,.18);font-size:12px;color:#d8c18b}
+    .xlqy-sc-sys-actions{display:flex;gap:4px}
+    .xlqy-sc-sys-menu{position:absolute;right:8px;top:26px;z-index:10;padding:6px 8px;background:#1d160d;
+      border:1px solid rgba(222,184,92,.5);border-radius:6px;display:flex;flex-direction:column;gap:4px}
+    .xlqy-sc-filter-row{display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}
+    .xlqy-sc-composer{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-top:1px solid rgba(222,184,92,.25);background:#1b150d}
+    .xlqy-sc-channel,.xlqy-sc-target,.xlqy-sc-draft{background:#0e0b07;color:#f4e9cc;border:1px solid rgba(222,184,92,.35);
+      border-radius:4px;padding:3px 6px;font:inherit;font-size:12px;box-sizing:border-box}
+    .xlqy-sc-target{width:84px}
+    .xlqy-sc-draft{flex:1 1 120px;min-width:80px}
+    #xlqy-side-chat-tab{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:15;writing-mode:vertical-rl;
+      padding:10px 5px;color:#ffe8a0;background:rgba(24,18,10,.92);border:1px solid rgba(222,184,92,.55);border-right:0;
+      border-radius:6px 0 0 6px;cursor:pointer;font:13px/1.2 "PingFang SC","Microsoft YaHei",sans-serif}
   </style>
 </head>
 <body>
   <div id="game-frame">
     <canvas id="game" tabindex="0"></canvas>
   </div>
+  <aside id="xlqy-side-chat" aria-label="聊天与系统栏" hidden>
+    <div class="xlqy-sc-resize" title="拖拽调节宽度"></div>
+    <div class="xlqy-sc-head">
+      <div class="xlqy-sc-tabs"></div>
+      <button type="button" class="xlqy-sc-btn xlqy-sc-collapse" title="收起外置栏">收起</button>
+    </div>
+    <div class="xlqy-sc-body">
+      <div class="xlqy-sc-chat-pane">
+        <div class="xlqy-sc-chat-list" role="log" aria-live="polite"></div>
+      </div>
+      <div class="xlqy-sc-split" title="拖拽调节聊天与系统区比例"></div>
+      <div class="xlqy-sc-sys-pane">
+        <div class="xlqy-sc-sys-bar">
+          <span>系统消息</span>
+          <div class="xlqy-sc-sys-actions">
+            <button type="button" class="xlqy-sc-btn xlqy-sc-sys-short">精简</button>
+            <button type="button" class="xlqy-sc-btn xlqy-sc-sys-filter-btn">过滤</button>
+            <button type="button" class="xlqy-sc-btn xlqy-sc-sys-clear">清空</button>
+          </div>
+          <div class="xlqy-sc-sys-menu" hidden></div>
+        </div>
+        <div class="xlqy-sc-sys-list" role="log"></div>
+      </div>
+    </div>
+    <div class="xlqy-sc-composer">
+      <select class="xlqy-sc-channel" aria-label="聊天频道"></select>
+      <input class="xlqy-sc-target" type="text" placeholder="私聊对象" hidden>
+      <input class="xlqy-sc-draft" type="text" placeholder="输入聊天内容（Enter发送，Esc返回游戏）" maxlength="78">
+      <button type="button" class="xlqy-sc-btn xlqy-sc-pos" title="插入当前位置">位置</button>
+      <button type="button" class="xlqy-sc-btn xlqy-sc-send">发送</button>
+    </div>
+  </aside>
+  <button id="xlqy-side-chat-tab" type="button" hidden>聊天</button>
   <div id="xlqy-loading" data-stage="download" role="progressbar" aria-live="polite">
     <div class="xlqy-loading-panel">
       <div class="xlqy-loading-title">仙侣奇缘</div>
@@ -173,5 +246,6 @@
     }
   </script>
   <link data-trunk rel="inline" href="web/asset_pack.js">
+  <link data-trunk rel="inline" href="web/side_chat.js">
 </body>
 </html>

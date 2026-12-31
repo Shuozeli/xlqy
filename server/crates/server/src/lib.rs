@@ -19,6 +19,7 @@ pub use db::set_strict_accounts;
 mod death;
 mod death_scripts;
 mod default_quick_bar;
+mod diag_log;
 mod direct_trade;
 mod dungeon;
 pub mod embedded;

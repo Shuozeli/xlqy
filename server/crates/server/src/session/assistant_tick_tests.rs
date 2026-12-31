@@ -383,6 +383,7 @@ async fn assistant_motion_refreshes_npcs_and_preserves_rejected_floor_items() {
             owner: String::new(),
             protect_ticks: 0,
             life_ticks: 90,
+            dropped_by_account: String::new(),
         };
         let item_view = crate::world::floor_item_view(&item);
         map.floor_items.push(item);

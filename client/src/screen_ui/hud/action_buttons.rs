@@ -150,7 +150,13 @@ const BUTTONS: [Spec; 18] = [
     ),
 ];
 
-pub fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, mounted: bool, unread: usize) {
+pub fn draw(
+    ui: &mut egui::Ui,
+    frame: &mut HudFrame<'_>,
+    mounted: bool,
+    unread: usize,
+    active_popup: Option<ui::HudPopup>,
+) {
     for spec in BUTTONS {
         let source = (
             spec.rect.0,
@@ -206,16 +212,20 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, mounted: bool, unread: 
             response.hovered(),
             response.is_pointer_button_down_on(),
         );
-        tooltip::show(
-            ui,
-            frame,
-            &format!("hud.action.{}", spec.id),
-            "hud",
-            // Status.cpp:271 keeps 坐骑[Q] while mounted; the button toggles.
-            source_hint(spec.id),
-            &response,
-            true,
-        );
+        let popup_open =
+            matches!(spec.action, HudAction::Popup(popup) if active_popup == Some(popup));
+        if !popup_open {
+            tooltip::show(
+                ui,
+                frame,
+                &format!("hud.action.{}", spec.id),
+                "hud",
+                // Status.cpp:271 keeps 坐骑[Q] while mounted; the button toggles.
+                source_hint(spec.id),
+                &response,
+                true,
+            );
+        }
     }
 
     let source = (752.0, super::BOTTOM_Y, 48.0, 11.0);

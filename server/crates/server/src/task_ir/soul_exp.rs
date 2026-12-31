@@ -25,9 +25,12 @@ pub(super) const FIND_SOUL: &str = "GetSoulOfTheDay";
 /// `TakeItem("魔魄",1)` of that script, which also pays the experience.
 pub(super) const TAKE_SOUL: &str = "TakeSoulForExp";
 
-/// What a player who may exchange no more 魔魄 today is told.
+/// What a player who may exchange no more 魔魄 today is told (`daily_count <= 0` means unlimited).
 pub(crate) fn day_is_used_up(player: &PlayerState) -> Option<String> {
     let limit = crate::v3_config::current().economy.soul_exchange.daily_count;
+    if limit <= 0 {
+        return None;
+    }
     (crate::task_state::source_value(player, DAY, COUNT) >= limit)
         .then(|| xlqy3_shared::tr!("今日已兑换{}个魔魄，请明日再来", limit))
 }
@@ -76,12 +79,17 @@ impl PlayerTaskHost<'_> {
         let (leveled_up, _) = formulas::add_exp(self.player, rule.exp);
         self.effects.attributes_changed |= leveled_up;
         self.effects.leveled_up |= leveled_up;
-        self.effects.system_messages.push(xlqy3_shared::tr!(
-            "魔魄助你修行，获得{}经验（今日{}/{}）",
-            rule.exp,
-            crate::task_state::source_value(self.player, DAY, COUNT),
-            rule.daily_count
-        ));
+        let line = if rule.daily_count > 0 {
+            xlqy3_shared::tr!(
+                "魔魄助你修行，获得{}经验（今日{}/{}）",
+                rule.exp,
+                crate::task_state::source_value(self.player, DAY, COUNT),
+                rule.daily_count
+            )
+        } else {
+            xlqy3_shared::tr!("魔魄助你修行，获得{}经验", rule.exp)
+        };
+        self.effects.system_messages.push(line);
         Ok(())
     }
 }

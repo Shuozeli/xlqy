@@ -183,15 +183,16 @@ fn penalty_values(player: &PlayerState) -> (i64, i32, u64, i32, usize) {
     let exp = player.exp.max(0);
     let numen = player.numen.max(0);
     let gold = player.gold;
-    if player.honor < 3 {
+    let honor = player.honor_v2;
+    if honor < 1 {
         (
             (exp / 1_000).min(10_000),
             (numen / 100).min(200),
             (gold / 100).min(10_000),
             20,
-            usize::from(player.honor > 0),
+            0,
         )
-    } else if player.honor < 10 {
+    } else if honor < 30 {
         (
             (exp / 100).min(50_000),
             (numen.saturating_mul(2) / 100).min(1_000),
@@ -199,7 +200,7 @@ fn penalty_values(player: &PlayerState) -> (i64, i32, u64, i32, usize) {
             50,
             5,
         )
-    } else if player.honor < 20 {
+    } else if honor < 90 {
         (
             (exp.saturating_mul(2) / 100).min(100_000),
             (numen.saturating_mul(3) / 100).min(3_000),
@@ -598,7 +599,7 @@ mod tests {
     #[test]
     fn pvp_penalty_tables_and_drop_eligibility_match_source_order() {
         let mut player = PlayerState::default();
-        player.honor = 12;
+        player.honor_v2 = 30;
         player.exp = 10_000_000;
         player.numen = 200_000;
         player.gold = 2_000_000;
@@ -622,6 +623,8 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec!["可掉一", "可掉二"]
         );
+        // 3.0.8: bound gear never drops on PvP death, only takes wear.
+        assert!(player.inventory.equip[0].is_some());
         assert_eq!(player.inventory.equip[0].as_ref().unwrap().wear, 30);
         assert_eq!(player.inventory.equip[1].as_ref().unwrap().wear, 30);
     }

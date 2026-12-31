@@ -271,6 +271,8 @@ use crate::proto::wrapper::xlqy3::proto::{
     S2cCreateCharResultArgs,
     S2cDeleteCharResult,
     S2cDeleteCharResultArgs,
+    S2cDiagnosticLogRequest,
+    S2cDiagnosticLogRequestArgs,
     S2cDialogueNode,
     S2cDialogueNodeArgs,
     S2cDuelResult,
@@ -3077,13 +3079,21 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
             let inner = S2cKick::create(fbb, &S2cKickArgs { reason: Some(r) });
             (AnyS2c::S2cKick, inner.as_union_value())
         }
-        S2cMsg::PkUpdate { pk, honor, fame } => {
+        S2cMsg::PkUpdate {
+            pk,
+            honor,
+            fame,
+            feud_lock_remaining_ms,
+            is_red,
+        } => {
             let inner = S2cPkUpdate::create(
                 fbb,
                 &S2cPkUpdateArgs {
                     pk: *pk,
                     honor: *honor,
                     fame: *fame,
+                    feud_lock_remaining_ms: *feud_lock_remaining_ms,
+                    is_red: *is_red,
                 },
             );
             (AnyS2c::S2cPkUpdate, inner.as_union_value())
@@ -3569,6 +3579,31 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
                 },
             );
             (AnyS2c::S2cDeleteCharResult, inner.as_union_value())
+        }
+        S2cMsg::DiagnosticLogRequest {
+            request_id,
+            upload_url,
+            token,
+            expires_unix_ms,
+            max_bytes,
+            include,
+        } => {
+            let request_id = fbb.create_string(request_id);
+            let upload_url = fbb.create_string(upload_url);
+            let token = fbb.create_string(token);
+            let include = fbb.create_string(include);
+            let inner = S2cDiagnosticLogRequest::create(
+                fbb,
+                &S2cDiagnosticLogRequestArgs {
+                    request_id: Some(request_id),
+                    upload_url: Some(upload_url),
+                    token: Some(token),
+                    expires_unix_ms: *expires_unix_ms,
+                    max_bytes: *max_bytes,
+                    include: Some(include),
+                },
+            );
+            (AnyS2c::S2cDiagnosticLogRequest, inner.as_union_value())
         }
         S2cMsg::SelectCharFail { reason } => {
             let reason = fbb.create_string(reason);
@@ -7812,6 +7847,8 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
                 pk: m.pk(),
                 honor: m.honor(),
                 fame: m.fame(),
+                feud_lock_remaining_ms: m.feud_lock_remaining_ms(),
+                is_red: m.is_red(),
             })
         }
         AnyS2c::S2cGuildInfo => {
@@ -8021,6 +8058,19 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
                 ok: message.ok(),
                 reason: message.reason().unwrap_or("").to_string(),
                 name: message.name().unwrap_or("").to_string(),
+            })
+        }
+        AnyS2c::S2cDiagnosticLogRequest => {
+            let message = wrapper
+                .msg_as_s2c_diagnostic_log_request()
+                .ok_or_else(|| anyhow!("missing S2cDiagnosticLogRequest"))?;
+            Ok(S2cMsg::DiagnosticLogRequest {
+                request_id: message.request_id().unwrap_or("").to_string(),
+                upload_url: message.upload_url().unwrap_or("").to_string(),
+                token: message.token().unwrap_or("").to_string(),
+                expires_unix_ms: message.expires_unix_ms(),
+                max_bytes: message.max_bytes(),
+                include: message.include().unwrap_or("").to_string(),
             })
         }
         AnyS2c::S2cSelectCharFail => {
@@ -10961,14 +11011,18 @@ mod tests {
         assert!(matches!(
             decode_s2c(&encode_s2c(&S2cMsg::PkUpdate {
                 pk: 2,
-                honor: 19,
+                honor: 30,
                 fame: 7,
+                feud_lock_remaining_ms: 86_400_000,
+                is_red: true,
             }))
             .expect("decode typed PK update"),
             S2cMsg::PkUpdate {
                 pk: 2,
-                honor: 19,
+                honor: 30,
                 fame: 7,
+                feud_lock_remaining_ms: 86_400_000,
+                is_red: true,
             }
         ));
     }
@@ -11395,6 +11449,33 @@ mod tests {
                 validated_config,
                 ..
             } if validated_config == config
+        ));
+    }
+
+    #[test]
+    fn diagnostic_log_request_roundtrips_over_flatbuffers() {
+        let msg = S2cMsg::DiagnosticLogRequest {
+            request_id: "diag-1700000000000-abcdef".into(),
+            upload_url: "https://diag.example.com/v1/diag-log".into(),
+            token: "0123456789abcdef".repeat(4),
+            expires_unix_ms: 1_700_000_600_000,
+            max_bytes: 512 * 1024,
+            include: "game,launcher".into(),
+        };
+        let bytes = encode_s2c(&msg);
+        assert!(matches!(
+            decode_s2c(&bytes).expect("decode diag log request"),
+            S2cMsg::DiagnosticLogRequest {
+                request_id,
+                upload_url,
+                token,
+                expires_unix_ms: 1_700_000_600_000,
+                max_bytes: 524_288,
+                include,
+            } if request_id == "diag-1700000000000-abcdef"
+                && upload_url == "https://diag.example.com/v1/diag-log"
+                && token == "0123456789abcdef".repeat(4)
+                && include == "game,launcher"
         ));
     }
 }

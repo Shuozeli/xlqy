@@ -374,24 +374,10 @@ pub fn screen_frame(
             &mut trace.0,
         );
         if let Some(cursor) = &view.cursor {
-            super::cursor::draw(
-                context,
-                source_plane,
-                cursor,
-                &mut runtime.interactive_rects,
-                &mut events.0,
-                &mut trace.0,
-            );
+            super::cursor::draw(context, source_plane, cursor, &mut runtime.interactive_rects, &mut events.0, &mut trace.0);
         }
         if let Some(cursor) = &view.skill_cursor {
-            super::cursor::draw_skill(
-                context,
-                source_plane,
-                cursor,
-                &mut runtime.interactive_rects,
-                &mut events.0,
-                &mut trace.0,
-            );
+            super::cursor::draw_skill(context, source_plane, cursor, &mut runtime.interactive_rects, &mut events.0, &mut trace.0);
         }
         super::standby::draw_banner(context, source_plane, banner, &mut trace.0);
         trace.0.nodes.sort_by(|left, right| left.id.cmp(&right.id));

@@ -7,6 +7,8 @@ use crate::ui;
 use super::{assets, HudFrame};
 
 mod help_topics;
+#[path = "pk_popup.rs"]
+mod pk_popup;
 
 const ACTION_LABELS: [&str; 10] = [
     "抱拳",
@@ -21,7 +23,6 @@ const ACTION_LABELS: [&str; 10] = [
     "打坐[Z]",
 ];
 const PK_LABELS: [&str; 3] = ["和平", "切磋", "仇杀"];
-/// `KmHelp` text page panel and the `KmExit` box (source rects).
 const HELP_PANEL: (f32, f32, f32, f32) = (150.0, 160.0, 480.0, 224.0);
 const EXIT_PANEL: (f32, f32, f32, f32) = (318.0, 180.0, 164.0, 190.0);
 const HELP_LABELS: [&str; 4] = ["界面说明", "键盘说明", "五行说明", "更新公告"];
@@ -38,7 +39,7 @@ pub fn draw(
     let pk = |index| ui::UiEvent::Pk(xlqy_core::pk_mode::PkUiEvent::Select(index));
     match model.hud_popup {
         Some(ui::HudPopup::Battle) => frame.with_plane(base.place_bottom_bar(), |frame| {
-            draw_menu(ui, frame, "hud.pk-menu", (665.0, 491.0, 60.0, 45.0), &PK_LABELS, pk)
+            pk_popup::draw_pk_menu(ui, frame, world.char.feud_lock_remaining_ms, &PK_LABELS, pk, display_label)
         }),
         Some(ui::HudPopup::Action) => frame.with_plane(base.place_bottom_bar(), |frame| {
             let action = ui::UiEvent::SelectHudAction;

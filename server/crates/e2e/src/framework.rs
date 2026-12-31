@@ -398,6 +398,7 @@ impl MapInstance {
             owner,
             protect_ticks: 30,
             life_ticks: 90,
+            dropped_by_account: String::new(),
         });
     }
     pub fn pickup_item(
@@ -805,6 +806,7 @@ pub async fn run_session(
                             owner: player.name.clone(),
                             protect_ticks: 30,
                             life_ticks: 90,
+                            dropped_by_account: String::new(),
                         });
                         let floor_msg = S2cMsg::FloorItem {
                             appeared: true,
@@ -1030,6 +1032,7 @@ pub async fn run_session(
                                 owner: player.name.clone(),
                                 protect_ticks: 30,
                                 life_ticks: 90,
+                                dropped_by_account: String::new(),
                             });
                             let fi = S2cMsg::FloorItem {
                                 appeared: true,

@@ -96,6 +96,8 @@ pub(super) fn update_hero(cache: &mut SectionCache, delta: &mut Delta, input: &I
                 "bodyTransformed": world.char.body_transformed,
                 "autoplay": assistant_can_stop || world.autoplay,
                 "pkMode": world.char.pk_mode,
+                "feudLockMs": world.char.feud_lock_remaining_ms,
+                "isRed": world.char.is_red,
                 "gold": world.char.gold,
                 "itemGold": world.item_gold,
                 "storeGold": world.store_gold,

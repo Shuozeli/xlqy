@@ -156,7 +156,7 @@ fn a_new_character_killed_by_a_player_drops_nothing() {
     // Arrange: a wanted character, which loses goods when it may trade.
     let killed = |drops: bool| {
         let mut player = character("新人", 0);
-        player.honor = 12;
+        player.honor_v2 = 30;
         for slot in &mut player.inventory.bag[..4] {
             *slot = Some(ItemSlot { name: "玉佩".into(), kind: 15, quantity: 1, ..ItemSlot::default() });
         }

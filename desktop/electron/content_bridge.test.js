@@ -231,5 +231,5 @@ test("the preload bridge is frozen and exposes no Node API", () => {
 
   // Assert
   assert.equal(Object.isFrozen(api), true);
-  assert.deepEqual(keys, ["apiVersion", "onWindowHidden", "readBlockFrame", "readContent", "readContentBatch", "readStats"]);
+  assert.deepEqual(keys, ["apiVersion", "onWindowHidden", "readBlockFrame", "readContent", "readContentBatch", "readStats", "uploadDiagnosticLog"]);
 });

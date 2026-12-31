@@ -238,6 +238,10 @@ fn app_with_desktop_drain(
             post(portal_auth::old_player::claim).options(portal_auth::cors_preflight),
         )
         .route(
+            "/v1/diag-log",
+            post(diag_log_upload).options(diag_log_cors_preflight),
+        )
+        .route(
             "/ws",
             engine_net::endpoint::route(
                 Arc::new(XlqyEndpoint(state.clone())),
@@ -1263,10 +1267,29 @@ where
             );
             let storage_url = storage_url.to_owned();
             let account_copy = account.clone();
-            tokio::task::spawn_blocking(move || {
-                if let Err(err) = db::record_account_login_ip(&storage_url, &account_copy, &ip) {
-                    tracing::warn!(account = %account_copy, error = %err, "record account login IP failed");
-                }
+            let world_copy = world.clone();
+            tokio::spawn(async move {
+                let ip_for_db = ip.clone();
+                let acct_for_db = account_copy.clone();
+                let ips = tokio::task::spawn_blocking(move || {
+                    if let Err(err) =
+                        db::record_account_login_ip(&storage_url, &acct_for_db, &ip_for_db)
+                    {
+                        tracing::warn!(account = %acct_for_db, error = %err, "record account login IP failed");
+                    }
+                    let mut loaded = db::load_account_login_ips(&storage_url, &acct_for_db)
+                        .unwrap_or_default();
+                    if !loaded.iter().any(|existing| existing == &ip_for_db) {
+                        loaded.push(ip_for_db);
+                    }
+                    loaded
+                })
+                .await
+                .unwrap_or_else(|_| vec![ip]);
+                world_copy
+                    .lease()
+                    .await
+                    .record_account_login_ips(&account_copy, ips);
             });
         }
         // Off the async workers: SQLite may wait on another writer.
@@ -1663,18 +1686,13 @@ where
             ),
         )
         .await?;
-        // A character taken back after a takeover keeps its PK mode; the
-        // source re-sends `SendSpcPk`「防止离线PK无敌」(GameMain.cpp:6983-6987).
-        if player.pk != crate::social::PK_MODE_PEACE {
-            write_frame(
-                &mut send,
-                &encode_s2c(&S2cMsg::PkUpdate {
-                    pk: player.pk,
-                    honor: player.honor,
-                    fame: player.fame,
-                }),
-            )
-            .await?;
+        // Sync PK mode, honor_v2, and any active 24h feud lock right on login.
+        if player.pk != crate::social::PK_MODE_PEACE
+            || player.honor_v2 > 0
+            || crate::social::is_feud_locked(&player)
+        {
+            let pk_rules = world.open().data.pk_rules;
+            write_frame(&mut send, &encode_s2c(&pk_rules.pk_update_msg(&player))).await?;
         }
         // Every typed domain projection must follow the initial baseline. The
         // WASM client deliberately fails closed when an incremental event
@@ -2001,6 +2019,242 @@ mod desktop_drain_tests {
 
         // Assert
         assert!(result.is_ok());
+    }
+}
+
+const DIAG_LOG_RETENTION_SECS: u64 = 14 * 24 * 3600;
+const DIAG_LOG_MAX_TOTAL_BYTES: u64 = 2 * 1024 * 1024 * 1024;
+
+fn attach_diag_cors(
+    state: &AppState,
+    req_headers: &HeaderMap,
+    resp_headers: &mut HeaderMap,
+) {
+    if state.web_origins.allows(req_headers) {
+        if let Some(origin) = req_headers.get(header::ORIGIN).cloned() {
+            resp_headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin);
+            resp_headers.insert(
+                header::VARY,
+                axum::http::HeaderValue::from_static("Origin"),
+            );
+        }
+    }
+    resp_headers.insert(
+        header::ACCESS_CONTROL_ALLOW_METHODS,
+        axum::http::HeaderValue::from_static("POST, OPTIONS"),
+    );
+    resp_headers.insert(
+        header::ACCESS_CONTROL_ALLOW_HEADERS,
+        axum::http::HeaderValue::from_static(
+            "Content-Type, Content-Encoding, X-Diag-Request-Id, X-Diag-Token, X-Diag-Client",
+        ),
+    );
+}
+
+async fn diag_log_cors_preflight(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+) -> axum::response::Response {
+    let mut resp = StatusCode::NO_CONTENT.into_response();
+    attach_diag_cors(&state, &headers, resp.headers_mut());
+    resp
+}
+
+fn sanitize_diag_segment(raw: &str) -> Option<String> {
+    if raw.is_empty() || raw.len() > 96 {
+        return None;
+    }
+    if raw
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+    {
+        Some(raw.to_owned())
+    } else {
+        None
+    }
+}
+
+fn persist_diag_log_bundle(
+    root: &std::path::Path,
+    request_id: &str,
+    character: &str,
+    client_kind: &str,
+    is_gzip: bool,
+    payload: &[u8],
+    now: std::time::SystemTime,
+) -> Result<std::path::PathBuf> {
+    let safe_id = sanitize_diag_segment(request_id).ok_or_else(|| anyhow!("invalid request_id"))?;
+    let date_dir = chrono::DateTime::<chrono::Utc>::from(now)
+        .format("%Y-%m-%d")
+        .to_string();
+    let target_dir = root.join(date_dir);
+    std::fs::create_dir_all(&target_dir)?;
+    let ext = if is_gzip { "log.gz" } else { "log" };
+    let final_path = target_dir.join(format!("{safe_id}.{ext}"));
+    let tmp_path = target_dir.join(format!(".{safe_id}.{ext}.tmp"));
+    std::fs::write(&tmp_path, payload)?;
+    std::fs::rename(&tmp_path, &final_path)?;
+
+    let meta_path = target_dir.join(format!("{safe_id}.meta.txt"));
+    let meta = format!(
+        "request_id={safe_id}\ncharacter={character}\nclient={client_kind}\nbytes={}\ngzip={is_gzip}\n",
+        payload.len()
+    );
+    let _ = std::fs::write(meta_path, meta);
+
+    let _ = prune_diag_log_dir(root, now, DIAG_LOG_RETENTION_SECS, DIAG_LOG_MAX_TOTAL_BYTES);
+    Ok(final_path)
+}
+
+fn prune_diag_log_dir(
+    root: &std::path::Path,
+    now: std::time::SystemTime,
+    retention_secs: u64,
+    max_total_bytes: u64,
+) -> Result<()> {
+    let mut files: Vec<(std::time::SystemTime, u64, std::path::PathBuf)> = Vec::new();
+    let cutoff = now
+        .checked_sub(std::time::Duration::from_secs(retention_secs))
+        .unwrap_or(std::time::UNIX_EPOCH);
+    let Ok(day_entries) = std::fs::read_dir(root) else {
+        return Ok(());
+    };
+    for day in day_entries.flatten() {
+        let day_path = day.path();
+        if !day_path.is_dir() {
+            continue;
+        }
+        let Ok(items) = std::fs::read_dir(&day_path) else {
+            continue;
+        };
+        for item in items.flatten() {
+            let p = item.path();
+            let Ok(meta) = item.metadata() else {
+                continue;
+            };
+            if !meta.is_file() {
+                continue;
+            }
+            let modified = meta.modified().unwrap_or(std::time::UNIX_EPOCH);
+            if modified < cutoff {
+                let _ = std::fs::remove_file(&p);
+            } else {
+                files.push((modified, meta.len(), p));
+            }
+        }
+    }
+    files.sort_by_key(|(modified, _, _)| *modified);
+    let mut total: u64 = files.iter().map(|(_, len, _)| *len).sum();
+    for (_, len, path) in files {
+        if total <= max_total_bytes {
+            break;
+        }
+        if std::fs::remove_file(&path).is_ok() {
+            total = total.saturating_sub(len);
+        }
+    }
+    Ok(())
+}
+
+async fn diag_log_upload(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: axum::body::Bytes,
+) -> axum::response::Response {
+    let mut resp = diag_log_upload_inner(&state, &headers, body).await;
+    attach_diag_cors(&state, &headers, resp.headers_mut());
+    resp
+}
+
+async fn diag_log_upload_inner(
+    state: &AppState,
+    headers: &HeaderMap,
+    body: axum::body::Bytes,
+) -> axum::response::Response {
+    let Some(root) = std::env::var_os("XLQY_DIAG_LOG_DIR")
+        .filter(|v| !v.is_empty())
+        .map(std::path::PathBuf::from)
+    else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    let req_id = headers
+        .get("x-diag-request-id")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .unwrap_or_default()
+        .to_owned();
+    let token = headers
+        .get("x-diag-token")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .unwrap_or_default()
+        .to_owned();
+    if sanitize_diag_segment(&req_id).is_none() || token.is_empty() {
+        return (StatusCode::BAD_REQUEST, "missing diag headers").into_response();
+    }
+    if body.is_empty() || body.len() > crate::diag_log::HARD_MAX_BYTES as usize {
+        return (StatusCode::PAYLOAD_TOO_LARGE, "payload out of bounds").into_response();
+    }
+    let is_gzip = headers
+        .get(header::CONTENT_ENCODING)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.eq_ignore_ascii_case("gzip"));
+    if is_gzip && (body.len() < 2 || body[0] != 0x1f || body[1] != 0x8b) {
+        return (StatusCode::BAD_REQUEST, "invalid gzip payload").into_response();
+    }
+    let client_kind = headers
+        .get("x-diag-client")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| sanitize_diag_segment(v.trim()))
+        .unwrap_or_else(|| "unknown".to_owned());
+
+    let now_ms = u64::try_from(chrono::Utc::now().timestamp_millis()).unwrap_or(0);
+    let body_len = body.len();
+    let req_id_check = req_id.clone();
+    let world = state.world.clone();
+    let entry = match state
+        .game
+        .run(async move {
+            world
+                .open()
+                .diag_logs
+                .consume_upload(&req_id_check, &token, body_len, now_ms)
+        })
+        .await
+    {
+        Ok(Ok(entry)) => entry,
+        Ok(Err(_)) => return (StatusCode::UNAUTHORIZED, "rejected").into_response(),
+        Err(_) => return StatusCode::SERVICE_UNAVAILABLE.into_response(),
+    };
+
+    let character = entry.character.clone();
+    let saved = tokio::task::spawn_blocking(move || {
+        persist_diag_log_bundle(
+            &root,
+            &req_id,
+            &character,
+            &client_kind,
+            is_gzip,
+            &body,
+            std::time::SystemTime::now(),
+        )
+    })
+    .await;
+
+    match saved {
+        Ok(Ok(_path)) => {
+            tracing::info!(
+                target: "xlqy_audit",
+                event = "diag_log_uploaded",
+                request_id = %entry.request_id,
+                character = %entry.character,
+                bytes = body_len,
+                gzip = is_gzip,
+                "stored client diagnostic log bundle"
+            );
+            (StatusCode::OK, "ok").into_response()
+        }
+        _ => (StatusCode::INTERNAL_SERVER_ERROR, "storage error").into_response(),
     }
 }
 

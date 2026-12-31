@@ -1858,6 +1858,8 @@ fn pk_update_applies_fame_and_honor_without_reconnect() {
             pk: 3,
             honor: 8,
             fame: 13,
+            feud_lock_remaining_ms: 3_600_000,
+            is_red: true,
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -1876,12 +1878,16 @@ fn pk_update_applies_fame_and_honor_without_reconnect() {
             pk: 3,
             honor: 8,
             fame: 13,
+            feud_lock_remaining_ms: 3_600_000,
+            is_red: true,
         }
     ));
     let mut world = WorldSnapshot::default();
     assert!(apply_s2c_to_world(&mut world, &event));
     assert_eq!(world.char.honor, 8);
     assert_eq!(world.char.fame, 13);
+    assert_eq!(world.char.feud_lock_remaining_ms, 3_600_000);
+    assert!(world.char.is_red);
 }
 
 #[test]

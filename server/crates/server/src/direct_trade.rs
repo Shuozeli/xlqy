@@ -42,6 +42,7 @@ pub const SOURCE_TRADE_SLOTS: usize = 24;
 pub const SOURCE_TRADE_MIN_LEVEL: u8 = 20;
 pub const SOURCE_TRADE_GOLD_MAX: u64 = crate::gold::SOURCE_MAX_GOLD;
 /// `RecvTradeOk` refuses either side whose PK value (`m_Honor`) exceeds 20.
+#[allow(dead_code)]
 pub const SOURCE_TRADE_HONOR_LIMIT: i32 = 20;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -381,10 +382,10 @@ pub fn exchange(
     {
         return Err(DirectTradeError("trade-not-confirmed"));
     }
-    if left.honor > SOURCE_TRADE_HONOR_LIMIT {
+    if crate::social::is_red_v2(left) {
         return Err(DirectTradeError("trade-honor-too-high"));
     }
-    if right.honor > SOURCE_TRADE_HONOR_LIMIT {
+    if crate::social::is_red_v2(right) {
         return Err(DirectTradeError("partner-honor-too-high"));
     }
     if left.item_lock || right.item_lock {
@@ -655,12 +656,12 @@ mod tests {
     }
 
     #[test]
-    fn trade_is_refused_when_either_side_pk_value_exceeds_twenty() {
+    fn trade_is_refused_when_either_side_is_red_under_308() {
         // Arrange
         let catalogue = catalogue();
         let mut left = named("left");
         let mut right = PlayerState {
-            honor: SOURCE_TRADE_HONOR_LIMIT + 1,
+            honor_v2: 1,
             ..named("right")
         };
         let session = confirmed_session(&left, &right);

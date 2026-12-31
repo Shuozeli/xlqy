@@ -22,11 +22,19 @@ const STRIP = 8;
 const SAME = 3;
 
 /** The game's 4:3 field in a window of `width` x `height` (client/index.html),
- * a little smaller, so that its border never counts. */
-function gameArea({ width, height }) {
-  const w = Math.min(width, (height * 4) / 3) * 0.96;
-  const h = Math.min(height, (width * 3) / 4) * 0.96;
-  return { x: Math.round((width - w) / 2), y: Math.round((height - h) / 2), width: Math.floor(w), height: Math.floor(h) };
+ * a little smaller, so that its border never counts. When the 3.0.8 external
+ * side chat panel occupies `sideWidth` px on the right, the 4:3 frame stays
+ * centered inside the remaining `width - sideWidth`. */
+function gameArea({ width, height, sideWidth = 0 }) {
+  const usableWidth = Math.max(0, width - Math.max(0, sideWidth || 0));
+  const w = Math.min(usableWidth, (height * 4) / 3) * 0.96;
+  const h = Math.min(height, (usableWidth * 3) / 4) * 0.96;
+  return {
+    x: Math.round((usableWidth - w) / 2),
+    y: Math.round((height - h) / 2),
+    width: Math.floor(w),
+    height: Math.floor(h),
+  };
 }
 
 /** One strip across and one down the middle of `area`. */

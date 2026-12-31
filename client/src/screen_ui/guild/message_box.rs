@@ -23,6 +23,61 @@ pub const OK: (f32, f32, f32, f32) = (300.0, 302.0, 74.0, 20.0);
 pub const CANCEL: (f32, f32, f32, f32) = (426.0, 302.0, 74.0, 20.0);
 /// KmUiNode's default `m_Color = 0xffff`.
 const TEXT: egui::Color32 = egui::Color32::WHITE;
+const MULTI_WIDTH: f32 = 396.0;
+const MULTI_TEXT_WIDTH: f32 = 344.0;
+const MULTI_LINE: f32 = 16.0;
+const MULTI_MAX_LINES: usize = 16;
+const MULTI_TITLE_COLOR: egui::Color32 = egui::Color32::from_rgb(255, 224, 120);
+const MULTI_BG: egui::Color32 = egui::Color32::from_rgba_premultiplied(12, 22, 24, 244);
+const MULTI_BORDER: egui::Color32 = egui::Color32::from_rgb(198, 162, 92);
+
+/// Panel rectangle for `message`: classic `KmMessageBox` for single-paragraph
+/// messages, or an expanded centered modal when `message` contains explicit `\n`.
+pub fn panel_rect(message: &str) -> (f32, f32, f32, f32) {
+    if !message.contains('\n') {
+        return RECT;
+    }
+    let count = multiline_plain(message).len().max(1) as f32;
+    let h = (26.0 + count * MULTI_LINE + 16.0 + 20.0 + 18.0).clamp(RECT.3, 460.0);
+    let x = (800.0 - MULTI_WIDTH) * 0.5;
+    let y = ((600.0 - h) * 0.5).max(40.0);
+    (x, y, MULTI_WIDTH, h)
+}
+
+fn wrap_paragraph(paragraph: &str, max_width: f32) -> Vec<String> {
+    if paragraph.is_empty() {
+        return vec![String::new()];
+    }
+    if xlqy_core::i18n::text::contains_cjk(paragraph) {
+        let mut out = Vec::new();
+        let mut line = String::new();
+        for character in paragraph.chars() {
+            let mut next = line.clone();
+            next.push(character);
+            if source_text::width(&next) > max_width && !line.is_empty() {
+                out.push(std::mem::take(&mut line));
+                line.push(character);
+            } else {
+                line = next;
+            }
+        }
+        if !line.is_empty() {
+            out.push(line);
+        }
+        out
+    } else {
+        crate::screen_ui::image_locale::wrap(paragraph, (max_width / 6.0) as usize)
+    }
+}
+
+fn multiline_plain(message: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for para in message.split('\n') {
+        out.extend(wrap_paragraph(para, MULTI_TEXT_WIDTH));
+    }
+    out.truncate(MULTI_MAX_LINES);
+    out
+}
 
 /// One painted run of a message line.
 pub type Run = (String, egui::Color32);
@@ -110,6 +165,9 @@ pub fn lines(message: &str) -> Vec<String> {
 
 /// Paint the box for `message`; returns which of 确定/取消 was clicked.
 pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, message: &str) -> (bool, bool) {
+    if message.contains('\n') {
+        return draw_multiline(ui, frame, message);
+    }
     let panel = frame.rect(RECT.0, RECT.1, RECT.2, RECT.3);
     let uri = assets::frame_uri("chat-message-box-panel", 0);
     let state = assets::paint(ui, uri.clone(), panel);
@@ -164,6 +222,47 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, message: &str) -> (b
     }
     let ok = button(ui, frame, "modal.confirm", OK, xlqy_core::tr!("确定"));
     let cancel = button(ui, frame, "modal.cancel", CANCEL, xlqy_core::tr!("取消"));
+    (ok, cancel)
+}
+
+fn draw_multiline(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, message: &str) -> (bool, bool) {
+    let box_rect = panel_rect(message);
+    let panel = frame.rect(box_rect.0, box_rect.1, box_rect.2, box_rect.3);
+    frame.interactive_rects.push(frame.plane.rect);
+    ui.painter().rect_filled(panel, 4.0, MULTI_BG);
+    ui.painter().rect_stroke(
+        panel,
+        4.0,
+        egui::Stroke::new(1.5, MULTI_BORDER),
+        egui::StrokeKind::Inside,
+    );
+    frame.record("modal", "ui.screen-tree", UiNodeKind::Window, box_rect, Vec::new(), Some("screen_input_capture"));
+    frame.resolve_geometry("modal", Some(box_rect), Some(box_rect));
+    let text_x = box_rect.0 + 26.0;
+    let text_y = box_rect.1 + 24.0;
+    for (index, line) in multiline_plain(message).iter().enumerate() {
+        let color = if index == 0 { MULTI_TITLE_COLOR } else { TEXT };
+        let rect = (text_x, text_y + index as f32 * MULTI_LINE, MULTI_TEXT_WIDTH, 12.0);
+        let id = if index == 0 { "modal.prompt".to_owned() } else { format!("modal.prompt.{index}") };
+        if !line.is_empty() {
+            let size = source_text::paint(ui, frame.plane, frame.rect(rect.0, rect.1, 1.0, 1.0).min, &[(line.as_str(), color)]);
+            frame.record(
+                &id,
+                "modal",
+                UiNodeKind::Text,
+                rect,
+                vec![UiPaintTrace::Text { value: line.clone(), role: "modal.prompt".into(), font_size_centi: 1200, color: "#ffffff".into() }],
+                None,
+            );
+            frame.observe_text(&id, line, 12.0, size);
+            frame.resolve_geometry(&id, Some(rect), None);
+        }
+    }
+    let btn_y = box_rect.1 + box_rect.3 - 38.0;
+    let ok_rect = (box_rect.0 + 76.0, btn_y, 74.0, 20.0);
+    let cancel_rect = (box_rect.0 + box_rect.2 - 76.0 - 74.0, btn_y, 74.0, 20.0);
+    let ok = button(ui, frame, "modal.confirm", ok_rect, xlqy_core::tr!("确定"));
+    let cancel = button(ui, frame, "modal.cancel", cancel_rect, xlqy_core::tr!("取消"));
     (ok, cancel)
 }
 

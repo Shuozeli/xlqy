@@ -37,10 +37,11 @@ fn a_second_pk_switch_within_three_minutes_shows_the_source_notice() {
 }
 
 #[test]
-fn feud_below_level_thirty_is_refused_locally() {
+fn feud_below_third_ascension_lv80_is_refused_locally() {
     // Arrange
     let mut model = UiModel::default();
-    model.pk.char_level = 29;
+    model.pk.char_level = 79;
+    model.pk.asc_class = xlqy_core::AscensionClass::Third;
 
     // Act
     let actions = reduce(&mut model, UiEvent::Pk(PkUiEvent::Select(2)));
@@ -49,8 +50,40 @@ fn feud_below_level_thirty_is_refused_locally() {
     assert!(actions.is_empty());
     assert_eq!(
         model.chat_notice.as_deref(),
-        Some("30级以下无法开启仇杀PK模式")
+        Some("三飞80级以上才可开启仇杀模式")
     );
+}
+
+#[test]
+fn feud_confirmation_modal_opens_for_eligible_player_and_lock_blocks_leaving() {
+    let mut model = UiModel::default();
+    model.pk.char_level = 80;
+    model.pk.asc_class = xlqy_core::AscensionClass::Third;
+
+    // Selecting 仇杀 opens confirmation modal instead of immediately sending.
+    let actions = reduce(&mut model, UiEvent::Pk(PkUiEvent::Select(2)));
+    assert!(actions.is_empty());
+    assert!(matches!(
+        model.modal,
+        Some(xlqy_core::Modal::Confirm {
+            on_ok: ServerAction::SetPkMode(2),
+            ..
+        })
+    ));
+    assert_eq!(
+        reduce(&mut model, UiEvent::ModalConfirm),
+        vec![ServerAction::SetPkMode(2)]
+    );
+
+    // While 24h online lock is active, switching back to Peace is refused locally.
+    model.pk.mode = 2;
+    model.pk.feud_lock_remaining_ms = 3_600_000;
+    let blocked = reduce(&mut model, UiEvent::Pk(PkUiEvent::Select(0)));
+    assert!(blocked.is_empty());
+    assert!(model
+        .chat_notice
+        .as_deref()
+        .is_some_and(|s| s.contains("仇杀模式锁定中")));
 }
 
 #[test]
@@ -172,7 +205,8 @@ fn hero_and_player(
 ) -> (xlqy_core::WorldSnapshot, xlqy_core::Entity) {
     let mut world = xlqy_core::WorldSnapshot::default();
     world.char.name = "甲".into();
-    world.char.level = 40;
+    world.char.level = 80;
+    world.char.asc_class = xlqy_core::AscensionClass::Third;
     world.char.pk_mode = my_pk;
     world.map_pk_mode = map_pk_mode;
     let other = xlqy_core::Entity {
@@ -224,67 +258,45 @@ fn feud_on_a_field_map_attacks_a_peaceful_player() {
 }
 
 #[test]
-fn feud_spares_players_below_level_thirty() {
-    // Arrange
-    let (mut world, mut other) = hero_and_player(2, 0, 1);
-    other.level = 29;
-    world.entities[0].level = 29;
+fn white_player_can_attack_red_player_in_town() {
+    // Arrange: 3.0.8 allows attacking red players even in safe cities.
+    let (world, mut other) = hero_and_player(0, 0, 0);
+    other.honor = 30;
 
-    // Act
-    let attack = xlqy_core::pk_mode::can_pk(&world, &other);
-
-    // Assert
-    assert!(!attack);
+    // Act & Assert
+    assert!(xlqy_core::pk_mode::can_pk(&world, &other));
 }
 
 #[test]
-fn feud_attacks_an_ascended_target_below_level_thirty() {
-    // Arrange: 一飞 reset the target's level to 1 (server rule 7a7169733).
-    let (mut world, mut other) = hero_and_player(2, 0, 1);
-    other.level = 1;
-    other.asc_class = xlqy_core::AscensionClass::First;
-    world.entities[0] = other.clone();
-
-    // Act
-    let attack = xlqy_core::pk_mode::can_pk(&world, &other);
-
-    // Assert
-    assert!(attack);
-}
-
-#[test]
-fn an_ascended_hero_below_level_thirty_can_click_attack_in_feud() {
-    // Arrange
+fn feud_spares_white_if_attacker_below_third_ascension_lv80() {
     let (mut world, other) = hero_and_player(2, 0, 1);
-    world.char.level = 1;
-    world.char.asc_class = xlqy_core::AscensionClass::Second;
-
-    // Act
-    let attack = xlqy_core::pk_mode::can_pk(&world, &other);
-
-    // Assert
-    assert!(attack);
+    world.char.level = 79;
+    world.char.asc_class = xlqy_core::AscensionClass::Third;
+    assert!(!xlqy_core::pk_mode::can_pk(&world, &other));
 }
 
 #[test]
-fn a_mortal_hero_below_level_thirty_still_cannot_click_attack_in_feud() {
-    // Arrange
-    let (mut world, other) = hero_and_player(2, 0, 1);
-    world.char.level = 29;
+fn white_player_of_any_level_can_retaliate_against_feud_or_red() {
+    let (mut world, other) = hero_and_player(0, 2, 1);
+    world.char.level = 10;
     world.char.asc_class = xlqy_core::AscensionClass::Mortal;
-
-    // Act
-    let attack = xlqy_core::pk_mode::can_pk(&world, &other);
-
-    // Assert
-    assert!(!attack);
+    assert!(xlqy_core::pk_mode::can_pk(&world, &other));
 }
 
 #[test]
 fn the_feud_floor_matches_the_server_rule() {
     // Arrange
-    use xlqy_core::AscensionClass::{First, Fifth, Mortal, Unspecified};
-    let cases = [(29, Mortal, false), (30, Mortal, true), (1, First, true), (1, Fifth, true), (29, Unspecified, false)];
+    use xlqy_core::AscensionClass::{Fifth, First, Fourth, Mortal, Second, Third, Unspecified};
+    let cases = [
+        (99, Mortal, false),
+        (99, First, false),
+        (99, Second, false),
+        (79, Third, false),
+        (80, Third, true),
+        (1, Fourth, true),
+        (1, Fifth, true),
+        (80, Unspecified, false),
+    ];
 
     // Act
     let results: Vec<bool> = cases

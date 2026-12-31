@@ -40,6 +40,18 @@ impl SameVisual for Text2d {
     }
 }
 
+impl SameVisual for Mesh2d {
+    fn same_visual(&self, other: &Self) -> bool {
+        self.0 == other.0
+    }
+}
+
+impl<M: bevy::sprite_render::Material2d> SameVisual for bevy::sprite_render::MeshMaterial2d<M> {
+    fn same_visual(&self, other: &Self) -> bool {
+        self.0 == other.0
+    }
+}
+
 impl SameVisual for TextLayout {
     fn same_visual(&self, other: &Self) -> bool {
         self.justify == other.justify && self.linebreak == other.linebreak

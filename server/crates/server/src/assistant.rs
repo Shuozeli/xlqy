@@ -2600,11 +2600,16 @@ pub(crate) fn observe_world(
             numen: i64::from(player.numen),
             occupied_bag_slots: player.inventory.bag.iter().flatten().count(),
             package_to_open: auto_open::select(
-                player.assistant_profile.config.auto_open_package,
+                player.assistant_profile.config.auto_open_package
+                    && !crate::social::is_feud_locked(player),
                 &player.inventory,
             ),
             efficiency: player.assistant_profile.config.efficiency.clone(),
-            random_charm: crate::travel_scrolls::for_the_assistant(player, world),
+            random_charm: if crate::social::is_feud_locked(player) {
+                None
+            } else {
+                crate::travel_scrolls::for_the_assistant(player, world)
+            },
             capture: capture::observe(player, world, &npcs),
             protection: protection::observe(player, world, &sent),
             quick_skill_ids: player.quick_skill_ids.clone(),

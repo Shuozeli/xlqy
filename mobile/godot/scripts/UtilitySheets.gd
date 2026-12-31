@@ -751,7 +751,7 @@ func _build_settings(host: Control, snap: Dictionary, on_close: Callable) -> voi
 		ob.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		ob.pressed.connect(func() -> void: UIKit.act("toggle_opt", "", oidx))
 		opt_grid.add_child(ob)
-	lv.add_child(UIKit.wrap_label("「发送错误报告」：程序出错时，把出错的位置和种类、游戏版本、手机型号、安卓版本、内存，和出错前的连接、加载、页面记录发给我们，不含账号、密码、角色名和聊天。", 11, UIKit.COL_MUTED))
+	lv.add_child(UIKit.wrap_label("「发送错误报告」：包含异常自动上报与排查问题时的按需脱敏诊断日志收集，仅发送出错位置、游戏版本、设备型号、安卓版本、内存及脱敏运行记录，严格隐藏账号、密码、角色名、聊天和个人路径；关闭后两者同时停止。", 11, UIKit.COL_MUTED))
 	var reset_b := UIKit.btn("恢复默认设置", "settings.reset", "default", 13, 42.0)
 	reset_b.pressed.connect(func() -> void: UIKit.act("settings_reset"))
 	lv.add_child(reset_b)

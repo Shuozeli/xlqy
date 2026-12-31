@@ -94,7 +94,11 @@ pub(super) fn sync_world_visuals(
         ResMut<crate::overhead_titles::OverheadTitles>,
     ),
     vending_sign_hover: Res<input::VendingSignHover>,
-    mut registry: ResMut<WorldVisualRegistry>,
+    (mut registry, mut halo_shader, mut halo_materials): (
+        ResMut<WorldVisualRegistry>,
+        Option<ResMut<vfx::halo_shader::VfxHaloShaderState>>,
+        Option<ResMut<Assets<vfx::halo_shader::VfxHaloMaterial>>>,
+    ),
     skin: Res<crate::game_ui::skin::UiSkin>,
 ) {
     registry.begin();
@@ -268,6 +272,8 @@ pub(super) fn sync_world_visuals(
         &effect_placements,
         &effect_slots,
         &mut registry,
+        halo_shader.as_deref_mut(),
+        halo_materials.as_deref_mut(),
     );
     vfx::click_marker::draw_target_ring(
         &mut commands,

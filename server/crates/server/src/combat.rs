@@ -2804,8 +2804,14 @@ async fn process_player_npc_damage(
     }) {
         direct_events.push(S2cMsg::PkUpdate {
             pk: player.pk,
-            honor: player.honor,
+            honor: player.honor_v2,
             fame: player.fame,
+            feud_lock_remaining_ms: if crate::social::is_feud_locked(player) {
+                player.feud_lock_remaining_ms
+            } else {
+                0
+            },
+            is_red: crate::social::is_red_v2(player),
         });
     }
 

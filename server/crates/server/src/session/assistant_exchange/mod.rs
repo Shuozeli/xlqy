@@ -1821,12 +1821,12 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_exchange_stops_once_when_the_souls_of_the_day_are_used_up() {
-        // Arrange
+    async fn the_exchange_continues_past_100_souls_when_daily_count_is_zero() {
+        // Arrange: 3.0.8 removed the 100/day 魔魄 exchange cap (`daily_count == 0`).
         let runtime = production_world();
         let selected = spec(AssistantExchangeKind::DemonSoul);
         let mut player = PlayerState {
-            name: "魔魄今日用完".into(),
+            name: "魔魄无上限测试".into(),
             map: "杭州城".into(),
             x: selected.destination.0,
             y: selected.destination.1,
@@ -1836,10 +1836,10 @@ mod tests {
         };
         player.inventory.bag[0] = runtime.data.items.new_slot("魔魄", 5).ok();
         player.inventory.normalize_source_item_order();
-        let limit = crate::v3_config::current().economy.soul_exchange.daily_count;
-        crate::task_state::set_source_value(&mut player, "Day", "魔魄经验", limit).unwrap();
+        assert_eq!(crate::v3_config::current().economy.soul_exchange.daily_count, 0);
+        crate::task_state::set_source_value(&mut player, "Day", "魔魄经验", 200).unwrap();
         let world = crate::world::share(runtime);
-        crate::session::register_online_player(&world, "souls-used-up", &player)
+        crate::session::register_online_player(&world, "souls-unlimited", &player)
             .await
             .unwrap();
         command(&player, &world, AssistantExchangeKind::DemonSoul, true, 1_000_000).await;
@@ -1851,7 +1851,7 @@ mod tests {
         let mut told = 0;
         for advance_ms in [0, 1_000, 1_000, 1_000] {
             let messages = tick_session(
-                "souls-used-up",
+                "souls-unlimited",
                 &mut revision,
                 &mut player,
                 &world,
@@ -1866,10 +1866,9 @@ mod tests {
                 .count();
         }
 
-        // Assert
-        assert_eq!(told, 1);
-        assert_eq!(player.inventory.bag[0].as_ref().unwrap().quantity, 5);
-        assert!(world.lease().await.assistant_exchanges.is_empty());
+        // Assert: no daily-cap refusal, at least one 魔魄 exchanged.
+        assert_eq!(told, 0);
+        assert!(player.inventory.bag[0].as_ref().unwrap().quantity < 5);
     }
 
     #[tokio::test]

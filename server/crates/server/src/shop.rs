@@ -643,8 +643,11 @@ fn normal_buy<R: Rng>(
     }
     // Startup checked 出售 and 价格 behind `available`; the row's price is
     // ItemList.txt's unless `shop_changes.json` declares another.
+    if crate::social::is_red_v2(player) {
+        return Err(ShopError("red-name-no-shop"));
+    }
     let entry = available_entry(shop, item_name)?;
-    let multiplier = pk_buy_item_cost(player.honor);
+    let multiplier = pk_buy_item_cost(player.honor_v2);
     let total = checked_total(entry.unit_price, quantity, multiplier)?;
     if player.gold < total {
         return Err(ShopError("insufficient-gold"));
@@ -819,7 +822,7 @@ pub fn sell(
         2,
         item.wear,
         item.wear_max,
-        player.honor,
+        player.honor_v2,
         item.item_class,
     );
 
@@ -1035,26 +1038,36 @@ mod tests {
     }
 
     #[test]
-    fn normal_buy_uses_source_price_honor_and_fresh_instance() {
+    fn normal_buy_uses_source_price_blocks_red_and_creates_fresh_instance() {
         let (items, shops) = catalogues();
         let shop = shops.shop("normal/杭州城/药铺").unwrap();
         let definition = items.definition("跌打散").unwrap();
+        // Legacy honor does not block buying in 3.0.8; white player pays base price.
         let mut player = PlayerState {
             gold: 100_000,
             honor: 10,
+            honor_v2: 0,
             ..PlayerState::default()
         };
         let mut rng = StdRng::seed_from_u64(4);
         let outcome = shops
             .buy(&mut player, shop, "跌打散", 3, &items, 20_000, &mut rng)
             .unwrap();
-        let expected = definition.economy.base_price as u64 * 3 * 5;
+        let expected = definition.economy.base_price as u64 * 3;
         assert_eq!(outcome.total_price, expected);
         assert_eq!(player.gold, 100_000 - expected);
         let item = player.inventory.bag[0].as_ref().unwrap();
         assert_eq!((item.name.as_str(), item.quantity), ("跌打散", 3));
         assert!(!item.bound && !item.cash_shop);
         assert_eq!(player.effects.item_use_cooldown, 1);
+
+        // Red player (honor_v2 >= 1) is blocked from shop purchases in 3.0.8.
+        player.effects.item_use_cooldown = 0;
+        player.honor_v2 = 1;
+        assert_eq!(
+            shops.buy(&mut player, shop, "跌打散", 1, &items, 20_000, &mut rng),
+            Err(ShopError("red-name-no-shop"))
+        );
     }
 
     #[test]
@@ -1210,12 +1223,11 @@ mod tests {
         item.item_class = 2;
         let mut player = PlayerState {
             gold: 100,
-            honor: 3,
             ..PlayerState::default()
         };
         player.inventory.bag[4] = Some(item.clone());
         let outcome = sell(&mut player, 4, 1, &items).unwrap();
-        let expected = (((base / 2) * item.wear / item.wear_max) / 2) << 2;
+        let expected = ((base / 2) * item.wear / item.wear_max) << 2;
         assert_eq!(outcome.total_price, expected as u64);
         assert_eq!(player.gold, 100 + expected as u64);
         assert!(player.inventory.bag[4].is_none());

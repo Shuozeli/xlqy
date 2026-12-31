@@ -38,6 +38,9 @@ fn accept_refusal(
     if world.parties.find_by_member(&player.name).is_some() {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("你已经组队了")));
     }
+    if let Some(reason) = super::pk_guards::party_join_refusal(world, player, leader) {
+        return Some(AcceptRefusal::text(&reason));
+    }
     if !world.pending_party_invites.has(&player.name, leader) {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!(
             "没有匹配的有效组队邀请"
@@ -154,6 +157,9 @@ fn application_refusal(
     };
     if world.parties.find_by_member(&applicant.name).is_some() {
         return Some(AcceptRefusal::text(xlqy3_shared::tr!("对方已经组队了")));
+    }
+    if let Some(reason) = super::pk_guards::party_join_refusal(world, applicant, &leader.name) {
+        return Some(AcceptRefusal::text(&reason));
     }
     None
 }

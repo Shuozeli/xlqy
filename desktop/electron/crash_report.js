@@ -39,9 +39,13 @@ const SECRET_PAIR =
 const URL_IN_TEXT = /\b((?:https?|wss?):\/\/[^\s"'<>?#]+)[?#][^\s"'<>]*/gi;
 const IPV4 = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
 // Chat text never leaves the device (the page console may carry it).
-const CHAT_LINE = /\[page:[^\]]*\]\s*\[(chat|whisper|say|team|guild|world|private|私聊|聊天)[^\]]*\]/i;
+const CHAT_LINE = /(?:\[page:[^\]]*\]\s*)?\[(chat|whisper|say|team|guild|world|private|私聊|聊天)[^\]]*\]/i;
 // Home directories in paths (user names).
 const HOME_PATH = /(\/Users\/|\/home\/|[A-Za-z]:\\Users\\)[^/\\\s]+/g;
+
+function isChatLine(line) {
+  return CHAT_LINE.test(String(line || ""));
+}
 
 /** `{ dsn, environment, release, envelopeUrl }` or null (no / invalid DSN: reporting off). */
 function reportingConfig({ env = process.env, defaults = {}, version = "0.0.0" } = {}) {
@@ -248,6 +252,7 @@ module.exports = {
   reportingConfig,
   pageMetas,
   scrubLine,
+  isChatLine,
   buildEnvelope,
   abnormalExit,
   MARKER,

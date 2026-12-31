@@ -982,6 +982,14 @@ pub fn record_account_login_ip(storage_url: &str, account: &str, ip: &str) -> Re
     local_sqlite::record_account_login_ip(storage_url, account, ip, saved_at_unix_ms())
 }
 
+/// Load all recorded login IPs for `account` from `account_login_ips`.
+pub fn load_account_login_ips(storage_url: &str, account: &str) -> Result<Vec<String>> {
+    if account.trim().is_empty() {
+        return Ok(Vec::new());
+    }
+    local_sqlite::load_account_login_ips(storage_url, account)
+}
+
 /// 删除角色: mark the account's character deleted, like the source chat
 /// server (`删除=1`, ChatMain.cpp:382-409). The row, its account membership
 /// and the reserved name all stay, so the name cannot be taken again and the

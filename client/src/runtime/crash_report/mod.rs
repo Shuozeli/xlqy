@@ -49,6 +49,30 @@ pub(crate) fn render_path(path: &str, detail: &str) {
     let _ = (path, detail);
 }
 
+/// Server-pushed on-demand diagnostic log collection (`S2cDiagnosticLogRequest`).
+/// Handed straight to `window.xlqyReport.handleDiagnosticLogRequest` (which
+/// checks `发送错误报告`, and on Electron delegates to the main process over IPC).
+pub(crate) fn diagnostic_log_request(
+    request_id: &str,
+    upload_url: &str,
+    token: &str,
+    expires_unix_ms: u64,
+    max_bytes: u32,
+    include: &str,
+) {
+    #[cfg(target_arch = "wasm32")]
+    bridge::call_diag_log_request(
+        request_id,
+        upload_url,
+        token,
+        expires_unix_ms,
+        max_bytes,
+        include,
+    );
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = (request_id, upload_url, token, expires_unix_ms, max_bytes, include);
+}
+
 #[cfg(target_arch = "wasm32")]
 fn install_panic_hook() {
     let previous = std::panic::take_hook();
@@ -73,6 +97,16 @@ fn sync_switch(model: Res<crate::ui::UiRes>, mut reported: Local<Option<bool>>) 
     if *reported != Some(on) {
         bridge::call("setEnabled", &[on.into()]);
         *reported = Some(on);
+    }
+    for req in crate::runtime::inbox::diag_log::take_pending() {
+        diagnostic_log_request(
+            &req.request_id,
+            &req.upload_url,
+            &req.token,
+            req.expires_unix_ms,
+            req.max_bytes,
+            &req.include,
+        );
     }
 }
 
@@ -103,6 +137,24 @@ mod bridge {
             list.push(arg);
         }
         let _ = function.apply(&bridge, &list);
+    }
+
+    pub(super) fn call_diag_log_request(
+        request_id: &str,
+        upload_url: &str,
+        token: &str,
+        expires_unix_ms: u64,
+        max_bytes: u32,
+        include: &str,
+    ) {
+        let obj = js_sys::Object::new();
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("requestId"), &JsValue::from_str(request_id));
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("uploadUrl"), &JsValue::from_str(upload_url));
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("token"), &JsValue::from_str(token));
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("expiresUnixMs"), &JsValue::from_f64(expires_unix_ms as f64));
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("maxBytes"), &JsValue::from_f64(f64::from(max_bytes)));
+        let _ = js_sys::Reflect::set(&obj, &JsValue::from_str("include"), &JsValue::from_str(include));
+        call("handleDiagnosticLogRequest", &[obj.into()]);
     }
 
     /// `window.xlqy_test_panic(message)`: a real Rust panic for the error

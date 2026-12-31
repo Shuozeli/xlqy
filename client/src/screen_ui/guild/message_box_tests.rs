@@ -120,3 +120,23 @@ fn a_color_tag_paints_the_friend_name_green() {
         ]]
     );
 }
+
+#[test]
+fn multiline_feud_confirm_renders_all_lines_inside_expanded_panel() {
+    let modal = confirm(xlqy_core::pk_mode::feud_confirm_text());
+    let (_, trace) = render(&modal, Vec::new());
+
+    let panel = rect(&trace, "modal").expect("modal panel");
+    let ok = rect(&trace, "modal.confirm").expect("ok button");
+    let cancel = rect(&trace, "modal.cancel").expect("cancel button");
+    let prompt_nodes = trace
+        .nodes
+        .iter()
+        .filter(|n| n.id == "modal.prompt" || n.id.starts_with("modal.prompt."))
+        .count();
+
+    assert!(panel.3 > 200, "expanded height expected, got {panel:?}");
+    assert!(prompt_nodes >= 7, "all feud warning lines must render, got {prompt_nodes}");
+    assert!(ok.1 + ok.3 < panel.1 + panel.3);
+    assert!(cancel.1 + cancel.3 < panel.1 + panel.3);
+}

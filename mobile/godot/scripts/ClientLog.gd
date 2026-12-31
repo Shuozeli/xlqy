@@ -4,7 +4,7 @@ extends Logger
 ## (`error_report` in the Rust library). Called from any thread, also in the
 ## middle of a call into the library: it only keeps, `hand_over` tells.
 
-const LINES := 300
+const LINES := 800
 const FRESH := 100
 const LOADING := ["[boot] ", "[offline] "]
 ## `ActivityManager.getHistoricalProcessExitReasons`: Android 11 on.

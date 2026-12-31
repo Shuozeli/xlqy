@@ -1,10 +1,21 @@
 //! Skill effects.
 
 use godot::{builtin::Rect2, classes::Texture2D};
-use xlqy_core::{select_frame, FrameSelection, Playback};
+use xlqy_core::{
+    select_frame,
+    skill_presentation::{VfxHaloParams, DEFAULT_VFX_HALO_PRESET},
+    FrameSelection, Playback,
+};
 
 use super::Frame;
 use crate::{map_view::ViewGeometry, world_overlays::stage_rows_with_direction};
+
+/// Active 3.0.8 skill-VFX halo removal parameters shared with `VfxHalo.gd` /
+/// `vfx_halo.gdshader` (strictly skill VFX, never actors/terrain/UI).
+#[allow(dead_code)]
+pub(crate) fn active_vfx_halo_params() -> VfxHaloParams {
+    DEFAULT_VFX_HALO_PRESET.params()
+}
 
 pub(super) struct ActiveVfxDraw {
     pub(super) visual_idx: usize,

@@ -269,6 +269,7 @@ union AnyS2c {
   S2cDeleteCharResult, // 删除角色 outcome (protocol.fbs)
   S2cV3State, // XLQY 3.0 authoritative gameplay state (v3.fbs)
   S2cFeedbackResult, // what became of a 问题反馈 (feedback.fbs)
+  S2cDiagnosticLogRequest, // 3.0.8 on-demand scrubbed diagnostic log request (protocol.fbs)
 }
 
 /// Single root table for all server-to-client messages.

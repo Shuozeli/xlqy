@@ -10,6 +10,9 @@ pub(super) trait Port {
 /// True means an ordinary UseItem was attempted, not accepted. This distinction
 /// is intentional: source GpEquip->UseItem is void and AddUseItemStat follows it.
 pub(super) async fn execute(port: &mut impl Port, request: &ItemUse) -> Result<bool> {
+    if crate::social::is_feud_locked(port.player()) {
+        return Ok(false);
+    }
     if request.command(&port.player().inventory).is_none() {
         return Ok(false);
     }

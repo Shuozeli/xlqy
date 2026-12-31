@@ -151,6 +151,30 @@ pub(crate) fn engine_error(words: &str, place: &str, script: bool) {
     }
 }
 
+/// Server-pushed on-demand diagnostic log collection (`S2cDiagnosticLogRequest`).
+/// Silently skips when `发送错误报告` is off; runs network I/O only on the background worker thread.
+pub(crate) fn handle_diagnostic_log_request(
+    request_id: String,
+    upload_url: String,
+    token: String,
+    expires_unix_ms: u64,
+    max_bytes: u32,
+    include: String,
+) {
+    let Some(reporter) = REPORTER.get() else { return };
+    if !enabled() {
+        return;
+    }
+    let _ = reporter.jobs.try_send(Job::DiagUpload(worker::DiagUploadRequest {
+        request_id,
+        upload_url,
+        token,
+        expires_unix_ms,
+        max_bytes,
+        include,
+    }));
+}
+
 /// Whether the last run ended while the player was looking at it, without a
 /// goodbye. The caller then asks Android why and calls [`cut_run`].
 pub(crate) fn run_was_cut() -> bool {

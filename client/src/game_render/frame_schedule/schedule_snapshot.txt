@@ -28,6 +28,7 @@ order observe_control_state -> advance_resource_preparation
 system load
 system setup
 system setup_title_shader_pool
+system setup_vfx_halo_shader
 system spawn_world_camera
 system warm_static_images
 [Update]
@@ -47,7 +48,9 @@ system follow_held_pointer
 system keyboard_actions
 system music_system
 system observe
+system poll_actions
 system preload_skill_effects
+system push_state
 system retire_click_markers
 system save
 system screen_fade_system
@@ -75,16 +78,18 @@ order auto_walk_system -> walk_system
 order camera_system -> advance_actor_action
 order camera_system -> floater_age
 order console_drain -> ui_state_system
-order drain_ui_events -> save
+order drain_ui_events -> push_state
 order draw_weather -> sync_world_visuals
 order draw_weather -> track_unseen_world
 order expire_guild_capabilities -> console_drain
 order floater_age -> ws_send
 order follow_held_pointer -> retire_click_markers
 order keyboard_actions -> vending_sign_hover
-order observe -> drain_ui_events
+order observe -> poll_actions
+order poll_actions -> drain_ui_events
 order preload_skill_effects -> sync_world_visuals
 order preload_skill_effects -> track_unseen_world
+order push_state -> save
 order retire_click_markers -> advance_actor_action
 order save -> apply_font
 order screen_fade_system -> expire_guild_capabilities

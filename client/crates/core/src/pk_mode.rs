@@ -8,8 +8,8 @@
 
 /// `KmGame::SetPkMode`: `m_PkTimer.Passed(180000)`.
 pub const SWITCH_INTERVAL_MS: u64 = 180_000;
-/// `KmGame::SetPkMode`: 仇杀 needs level 30.
-pub const FEUD_MIN_LEVEL: i64 = 30;
+/// 3.0.8 仇杀 entry threshold: 3rd ascension level 80 (三飞80级, incl. 四飞).
+pub const FEUD_MIN_LEVEL: i64 = 80;
 /// `Exit.cpp` `m_LogoutTimer = 6`.
 pub const LOGOUT_COUNTDOWN_SECS: u8 = 6;
 /// One `BeginLogout` pass per second (the source one-second event timer).
@@ -37,15 +37,33 @@ pub fn name_with_mode(name: &str, pk: i64) -> String {
     }
 }
 
-/// Name colour tier of a PK value (`KmObj.cpp:225-233`: 3-9 light red,
-/// 10-19 red, 20 and above dark red).
+/// Name colour tier of a 3.0.8 PK value (`honor_v2 >= 1` is red).
 pub fn honor_tier(honor: i64) -> &'static str {
     match honor {
-        i64::MIN..=2 => crate::tr!("白名"),
-        3..=9 => crate::tr!("浅红名"),
-        10..=19 => crate::tr!("红名"),
+        i64::MIN..=0 => crate::tr!("白名"),
+        1..=29 => crate::tr!("浅红名"),
+        30..=89 => crate::tr!("红名"),
         _ => crate::tr!("深红名"),
     }
+}
+
+/// Format remaining 24h 仇杀 lock time for HUD/dialogues.
+pub fn format_lock_remaining(ms: u64) -> String {
+    let total_mins = ms.div_ceil(60_000);
+    let hours = total_mins / 60;
+    let mins = total_mins % 60;
+    if hours > 0 {
+        crate::tr!("{}小时{}分钟", hours, mins)
+    } else {
+        crate::tr!("{}分钟", mins.max(1))
+    }
+}
+
+/// Secondary confirmation prompt shown before enabling 仇杀 mode (3.0.8).
+pub fn feud_confirm_text() -> &'static str {
+    crate::tr!(
+        "确定开启仇杀模式吗？\n\n开启后将立即生效：\n1. 在线锁定24小时（下线不计时），期间禁止切回和平/切磋；\n2. 立刻离开队伍，锁定期间禁止组队、使用一切物品及修理装备；\n3. 主动击杀白名+30 PK值立即红名（主城亦可被白名追杀、爆未绑定物品、禁交易/摆摊/存仓/丢弃/收益/兑换）；\n4. 红名仅可通过每日任务消除（每完成1个日常消1点，约10天满日常消1次击杀）。"
+    )
 }
 
 /// Outcome of the client checks before `C2sSetPkMode`.
@@ -78,26 +96,26 @@ pub fn check_switch(
     }
     *timer_ms = Some(now_ms);
     if requested == FEUD && level < FEUD_MIN_LEVEL {
-        return SwitchCheck::Refused(crate::tr!("30级以下无法开启仇杀PK模式"));
+        return SwitchCheck::Refused(crate::tr!("三飞80级以上才可开启仇杀模式"));
     }
     SwitchCheck::Send
 }
 
-/// The level `check_switch` compares with the 仇杀 floor. Remake rule
-/// (2026-11-22, matching the server): an ascended character is never
-/// "under 30", although 一至三飞 reset the level to 1.
+/// Legacy helper kept for compatibility; prefer [`meets_feud_level`].
 pub fn feud_level(level: i64, ascended: bool) -> i64 {
     if ascended {
-        level.max(FEUD_MIN_LEVEL)
-    } else {
         level
+    } else {
+        level.min(FEUD_MIN_LEVEL - 1)
     }
 }
 
-/// The 仇杀 level floor and 新手保护 for one character, the same rule as the
-/// server's `social::meets_feud_level`: the raw level, or any ascension.
+/// 3.0.8 仇杀 level floor matching the server's `social::meets_feud_level`:
+/// 3rd ascension level 80 (`三飞80级`) or higher ascension (`四飞`+).
 pub fn meets_feud_level(level: i64, class: crate::world::AscensionClass) -> bool {
-    feud_level(level, is_ascended(class)) >= FEUD_MIN_LEVEL
+    use crate::world::AscensionClass;
+    matches!(class, AscensionClass::Fourth | AscensionClass::Fifth)
+        || (matches!(class, AscensionClass::Third) && level >= FEUD_MIN_LEVEL)
 }
 
 /// At least one ascension (一飞 or later).
@@ -111,8 +129,8 @@ pub fn logout_needs_countdown(pk_mode: u8, map_pk_mode: u8) -> bool {
     pk_mode != PEACE && map_pk_mode != 0
 }
 
-/// The client's hard-coded red-name value in `KmNpc::IsCanPk`.
-pub const CLIENT_RED_NAME_VALUE: i64 = 3;
+/// 3.0.8 red-name value (`honor_v2 >= 1` marks a character red).
+pub const CLIENT_RED_NAME_VALUE: i64 = 1;
 
 /// Client `KmNpc::IsCanPk` (blade2/src/KmNpc.cpp:1792-1845): whether a
 /// clicked player (or a player's pet / summon, judged by its owner) is
@@ -150,22 +168,26 @@ pub fn can_pk(world: &crate::WorldSnapshot, target: &crate::Entity) -> bool {
     }
     let same_guild = !me.guild_name.is_empty() && me.guild_name == target.guild_name;
     match world.map_pk_mode {
-        // 练级地图活动地图: 仇杀 or red name on either side
+        // 3.0.8 safe cities: any white player may attack a red player (unless same guild/partner).
+        0 => {
+            target.honor >= CLIENT_RED_NAME_VALUE && !same_guild && me.partner != target.name
+        }
+        // 练级地图活动地图: attacking red/feud targets is open to all; initiating feud on white requires 3飞80.
         1 | 2 => {
-            let feud = my_pk == i64::from(FEUD)
-                || me.honor >= CLIENT_RED_NAME_VALUE
-                || target.pk == i64::from(FEUD)
-                || target.honor >= CLIENT_RED_NAME_VALUE;
-            feud && meets_feud_level(me.level, me.asc_class)
-                && meets_feud_level(target.level, target.asc_class)
-                && !same_guild
-                && me.partner != target.name
+            if same_guild || me.partner == target.name {
+                return false;
+            }
+            if target.honor >= CLIENT_RED_NAME_VALUE || target.pk == i64::from(FEUD) {
+                true
+            } else {
+                (my_pk == i64::from(FEUD) || me.honor >= CLIENT_RED_NAME_VALUE)
+                    && meets_feud_level(me.level, me.asc_class)
+            }
         }
         // 帮派比武地图
         3 => !same_guild,
         // 个人比武地图
         4 => true,
-        // 城镇地图不能PK
         _ => false,
     }
 }
@@ -255,8 +277,14 @@ pub struct PkUiState {
     /// Optimistic source PK mode, reconciled by the authoritative PK update.
     pub mode: u8,
     pub char_level: i64,
-    /// The character has ascended at least once (see [`feud_level`]).
+    /// The character has ascended at least once.
     pub ascended: bool,
+    /// Character's ascension class (3.0.8 requires Third lv80+ or Fourth for 仇杀).
+    pub asc_class: crate::world::AscensionClass,
+    /// Remaining online milliseconds of the 3.0.8 24h 仇杀 lock (`0` when unlocked).
+    pub feud_lock_remaining_ms: u64,
+    /// Authoritative 3.0.8 red-name flag (`honor_v2 >= 1`).
+    pub is_red: bool,
     /// Source `KsMap::m_PkMode` of the current map.
     pub map_pk_mode: u8,
     /// Source `KmGame::m_PkTimer` (last passed check, `UiModel::clock_ms`).
@@ -270,6 +298,9 @@ impl PkUiState {
         self.mode = world.char.pk_mode;
         self.char_level = world.char.level;
         self.ascended = is_ascended(world.char.asc_class);
+        self.asc_class = world.char.asc_class;
+        self.feud_lock_remaining_ms = world.char.feud_lock_remaining_ms;
+        self.is_red = world.char.is_red;
         self.map_pk_mode = world.map_pk_mode;
     }
 }
@@ -327,34 +358,31 @@ pub(crate) fn reduce(
     match event {
         PkUiEvent::Select(mode) => {
             model.hud_popup = None;
-            // KmGame::SetPkMode client checks; the server re-validates.
             let state = &mut model.pk;
-            let now = model.clock_ms;
-            match check_switch(
-                state.mode,
-                mode,
-                feud_level(state.char_level, state.ascended),
-                now,
-                &mut state.switch_timer_ms,
-            ) {
+            if state.feud_lock_remaining_ms > 0 && mode != FEUD {
+                let rem = format_lock_remaining(state.feud_lock_remaining_ms);
+                model.chat_notice = Some(crate::tr!("仇杀模式锁定中（剩余在线时间{}），锁定期间无法切换PK模式", rem));
+                return;
+            }
+            let effective_level = if meets_feud_level(state.char_level, state.asc_class) { FEUD_MIN_LEVEL } else { 0 };
+            match check_switch(state.mode, mode, effective_level, model.clock_ms, &mut state.switch_timer_ms) {
                 SwitchCheck::Unchanged => {}
                 SwitchCheck::Refused(text) => model.chat_notice = Some(text.into()),
+                SwitchCheck::Send if mode == FEUD => model.modal = Some(crate::Modal::Confirm {
+                    owner: crate::ModalOwner::Shared,
+                    msg: feud_confirm_text().into(),
+                    on_ok: crate::ServerAction::SetPkMode(FEUD),
+                }),
                 SwitchCheck::Send => out.push(crate::ServerAction::SetPkMode(mode)),
             }
         }
         PkUiEvent::LogoutTick => {
             let state = model.pk;
-            let Some(mut countdown) = state.logout_countdown else {
-                return;
-            };
+            let Some(mut countdown) = state.logout_countdown else { return };
             match countdown.poll(model.clock_ms, state.mode, state.map_pk_mode) {
                 LogoutStep::Wait => {}
                 LogoutStep::Line(text) => model.chat_notice = Some(text),
-                LogoutStep::Leave(kind) => {
-                    model.pk.logout_countdown = None;
-                    out.push(logout_action(kind));
-                    return;
-                }
+                LogoutStep::Leave(kind) => { model.pk.logout_countdown = None; out.push(logout_action(kind)); return; }
             }
             model.pk.logout_countdown = Some(countdown);
         }

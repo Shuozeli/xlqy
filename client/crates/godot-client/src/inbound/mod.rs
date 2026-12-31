@@ -63,6 +63,18 @@ pub fn dispatch_s2c(frame: &[u8]) {
         } => {
             crate::path_correlation::receive_error(request_id, &map);
         }
+        xlqy_wire::S2cKind::Other(kind) if xlqy_wire::is_diag_log_kind(kind) => {
+            if let Some(req) = xlqy_wire::decode_diag_log_frame(frame) {
+                crate::error_report::handle_diagnostic_log_request(
+                    req.request_id,
+                    req.upload_url,
+                    req.token,
+                    req.expires_unix_ms,
+                    req.max_bytes,
+                    req.include,
+                );
+            }
+        }
         xlqy_wire::S2cKind::Other(kind) if crate::runtime::inbox::receive_other(kind, frame) => {}
         xlqy_wire::S2cKind::ActionResult(outcome) => dispatch_action(outcome),
         xlqy_wire::S2cKind::RankingList { category, rows } => {

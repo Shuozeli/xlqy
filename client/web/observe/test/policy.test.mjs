@@ -16,6 +16,8 @@ import {
   scrubUrl,
   sessionBudget,
   socketTracker,
+  logRingBuffer,
+  validateDiagRequest,
 } from "../src/policy.js";
 
 const DSN = "https://abc123@o1.ingest.example.test/42";
@@ -315,4 +317,42 @@ test("winit's control-flow exception is not an error", () => {
 
   // Assert
   assert.equal(ignored, true);
+});
+
+test("logRingBuffer drops chat lines, scrubs secrets/IPs/paths, and enforces bounds", () => {
+  const buf = logRingBuffer({ maxLines: 3, maxBytes: 400 });
+  assert.equal(buf.push("info", "[chat] 悄悄话: 别发出去", 1_700_000_000_000), false);
+  assert.equal(buf.push("info", "[render] path=source-gamma ip=203.0.113.5", 1_700_000_001_000), true);
+  assert.equal(buf.push("warn", "token=secret123 path=/Users/alice/xlqy.log", 1_700_000_002_000), true);
+  assert.equal(buf.push("error", "line3", 1_700_000_003_000), true);
+  assert.equal(buf.push("error", "line4", 1_700_000_004_000), true);
+
+  assert.equal(buf.size(), 3);
+  const dumped = buf.dump();
+  assert.doesNotMatch(dumped, /悄悄话/);
+  assert.doesNotMatch(dumped, /secret123/);
+  assert.doesNotMatch(dumped, /203\.0\.113\.5/);
+  assert.doesNotMatch(dumped, /\/Users\/alice/);
+  assert.match(dumped, /token=\[redacted\]/);
+  assert.match(dumped, /\/Users\/~/);
+  assert.match(dumped, /line4/);
+});
+
+test("validateDiagRequest rejects expired, insecure, or malformed requests", () => {
+  const now = 1_700_000_000_000;
+  assert.equal(validateDiagRequest(null, now).ok, false);
+  assert.equal(
+    validateDiagRequest({ requestId: "diag-1", token: "abc", uploadUrl: "http://evil.example.com/u", expiresUnixMs: now + 60_000 }, now).reason,
+    "insecure_url",
+  );
+  assert.equal(
+    validateDiagRequest({ requestId: "diag-1", token: "abc", uploadUrl: "https://diag.example.com/v1/diag-log", expiresUnixMs: now - 1 }, now).reason,
+    "expired",
+  );
+  const ok = validateDiagRequest(
+    { requestId: "diag-1", token: "tok", uploadUrl: "https://diag.example.com/v1/diag-log", expiresUnixMs: now + 60_000, maxBytes: 5_000_000 },
+    now,
+  );
+  assert.equal(ok.ok, true);
+  assert.equal(ok.maxBytes, 1024 * 1024);
 });

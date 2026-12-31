@@ -118,6 +118,31 @@ pub(crate) fn set_pk_mode(world: &mut World, name: &str, mode: i32, now: Instant
     };
     let text = match crate::social::set_pk_mode(player, mode, allow_feud, now) {
         Ok(()) => {
+            let mut replies = Vec::new();
+            // 3.0.8: entering 仇杀 immediately forces the player out of any party.
+            if world.online[name].pk == crate::social::PK_MODE_FEUD
+                && world.parties.find_by_member(name).is_some()
+            {
+                if let Some((remaining_msg, member_names, _)) =
+                    crate::session::social_notices::leave_team_with_notices(world, name)
+                {
+                    if let Some(p) = world.online.get_mut(name) {
+                        p.party_leader.clear();
+                    }
+                    let leader = match &remaining_msg {
+                        S2cMsg::TeamUpdate { leader, .. } => leader.as_str(),
+                        _ => "",
+                    };
+                    crate::session::sync_party_online_projection(world, &member_names, leader);
+                    crate::session::publish_private_team_update(
+                        world,
+                        &member_names,
+                        name,
+                        &remaining_msg,
+                    );
+                    replies.push(crate::party::dissolved_msg());
+                }
+            }
             let player = &world.online[name];
             if let Some(map) = world.maps.get(&player.map) {
                 map.broadcast(S2cMsg::NpcChanged {
@@ -130,27 +155,28 @@ pub(crate) fn set_pk_mode(world: &mut World, name: &str, mode: i32, now: Instant
                 crate::social::PK_MODE_FEUD => xlqy3_shared::tr!("仇杀"),
                 _ => unreachable!("validated PK mode"),
             };
-            return vec![
-                S2cMsg::PkUpdate {
-                    pk: player.pk,
-                    honor: player.honor,
-                    fame: player.fame,
-                },
-                system_text(xlqy3_shared::tr!(fmt "切换为{label}模式")),
-            ];
+            replies.push(world.data.pk_rules.pk_update_msg(player));
+            replies.push(system_text(xlqy3_shared::tr!(fmt "切换为{label}模式")));
+            return replies;
         }
-        Err(crate::social::PkModeFailure::InvalidMode) => xlqy3_shared::tr!("无效的PK模式"),
+        Err(crate::social::PkModeFailure::InvalidMode) => {
+            xlqy3_shared::tr!("无效的PK模式").to_string()
+        }
         Err(crate::social::PkModeFailure::Cooldown) => {
-            xlqy3_shared::tr!("每3分钟只能切换一次PK模式")
+            xlqy3_shared::tr!("每3分钟只能切换一次PK模式").to_string()
         }
         Err(crate::social::PkModeFailure::FeudDisabled) => {
-            xlqy3_shared::tr!("本服务器不允许仇杀")
+            xlqy3_shared::tr!("本服务器不允许仇杀").to_string()
         }
         Err(crate::social::PkModeFailure::LevelTooLow) => {
-            xlqy3_shared::tr!("30级以下不允许仇杀")
+            xlqy3_shared::tr!("三飞80级以上才可开启仇杀模式").to_string()
+        }
+        Err(crate::social::PkModeFailure::FeudLocked { remaining_ms }) => {
+            let rem = crate::social::format_lock_remaining(remaining_ms);
+            xlqy3_shared::tr!("仇杀模式锁定中（剩余在线时间{}），锁定期间无法切换PK模式", rem)
         }
     };
-    vec![system_text(text.into())]
+    vec![system_text(text)]
 }
 
 fn system_text(text: String) -> S2cMsg {

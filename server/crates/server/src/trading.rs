@@ -23,6 +23,9 @@ const MOST_DAYS: u16 = 365;
 /// Refusal codes; the client has the words.
 pub(crate) const LOCKED: &str = "trade-locked";
 pub(crate) const PARTNER_LOCKED: &str = "partner-trade-locked";
+pub(crate) const RED_LOCKED: &str = "red-trade-locked";
+pub(crate) const PARTNER_RED_LOCKED: &str = "partner-red-trade-locked";
+pub(crate) const SAME_IP_LOCKED: &str = "same-ip-trade-locked";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -84,7 +87,22 @@ pub(crate) fn refusal(
     player: &PlayerState,
     partner: Option<&PlayerState>,
 ) -> Option<&'static str> {
-    if !world.trading.unlocked(player) {
+    if world.data.pk_rules.is_red(player) {
+        Some(RED_LOCKED)
+    } else if partner.is_some_and(|partner| world.data.pk_rules.is_red(partner)) {
+        Some(PARTNER_RED_LOCKED)
+    } else if let Some(partner) =
+        partner.filter(|partner| world.players_share_login_ip(&player.name, &partner.name))
+    {
+        tracing::warn!(
+            target: "xlqy_audit",
+            event = "same_ip_trade_blocked",
+            player = %player.name,
+            partner = %partner.name,
+            "blocked same-IP trade between accounts"
+        );
+        Some(SAME_IP_LOCKED)
+    } else if !world.trading.unlocked(player) {
         Some(LOCKED)
     } else if partner.is_some_and(|partner| !world.trading.unlocked(partner)) {
         Some(PARTNER_LOCKED)

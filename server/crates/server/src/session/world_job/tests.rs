@@ -107,7 +107,7 @@ fn a_refused_switch_only_explains_why() {
     // Assert
     assert_eq!(world.online["甲"].pk, crate::social::PK_MODE_PEACE);
     assert!(
-        matches!(&replies[..], [S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }] if text.contains("30级"))
+        matches!(&replies[..], [S2cMsg::Chat { text, .. } | S2cMsg::SystemLine { text, .. }] if text.contains("三飞80级"))
     );
     assert!(map_events.try_recv().is_err());
 }

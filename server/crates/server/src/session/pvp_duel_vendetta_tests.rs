@@ -61,7 +61,11 @@ fn victim(level: u8, pk: i32) -> PlayerState {
 }
 
 fn killer(level: u8, pk: i32) -> PlayerState {
-    fighter(KILLER, level, pk, 340)
+    let mut p = fighter(KILLER, level, pk, 340);
+    if pk == crate::social::PK_MODE_FEUD && level >= crate::social::FEUD_MIN_LEVEL {
+        p.asc_class = xlqy3_shared::models::AscClass::Third;
+    }
+    p
 }
 
 struct Arena {
@@ -304,9 +308,9 @@ async fn level_29_feud_attacker_cannot_hurt_level_30() {
 
 #[tokio::test]
 async fn field_feud_hurts_a_peaceful_player() {
-    // Arrange
-    let mut target = victim(30, crate::social::PK_MODE_PEACE);
-    let attacker = killer(30, crate::social::PK_MODE_FEUD);
+    // Arrange: 3.0.8 feud attacker requires 3rd ascension lv80.
+    let mut target = victim(80, crate::social::PK_MODE_PEACE);
+    let attacker = killer(80, crate::social::PK_MODE_FEUD);
     let arena = arena(&target, &attacker, 1);
 
     // Act
@@ -408,10 +412,10 @@ async fn hidden_gm_neither_deals_nor_takes_damage() {
 #[tokio::test]
 async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
     // Arrange
-    let mut target = victim(35, crate::social::PK_MODE_PEACE);
+    let mut target = victim(80, crate::social::PK_MODE_PEACE);
     target.friends = vec!["好友".into()].into();
     target.guild_name = "受害帮".into();
-    let attacker = killer(35, crate::social::PK_MODE_FEUD);
+    let attacker = killer(80, crate::social::PK_MODE_FEUD);
     let (friend_tx, mut friend_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     let (mate_tx, mut mate_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
     let (guild_tx, mut guild_rx) = mpsc::channel(crate::world::mailboxes::LANE_CAPACITY);
@@ -453,7 +457,7 @@ async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
             killer: KILLER.into(),
             victim: VICTIM.into(),
             map_id: MAP.into(),
-            honor: 1,
+            honor: crate::social::FEUD_KILL_HONOR,
         }]
     );
     let chat = |receiver: &mut mpsc::Receiver<S2cMsg>| loop {
@@ -480,8 +484,8 @@ async fn feud_kill_of_a_white_player_credits_pk_value_notices_and_enemy() {
 #[tokio::test]
 async fn killer_six_levels_above_a_white_victim_skips_the_punishment_but_not_the_notices() {
     // Arrange
-    let mut target = victim(35, crate::social::PK_MODE_PEACE);
-    let attacker = killer(41, crate::social::PK_MODE_FEUD);
+    let mut target = victim(80, crate::social::PK_MODE_PEACE);
+    let attacker = killer(86, crate::social::PK_MODE_FEUD);
     let arena = arena(&target, &attacker, 1);
 
     // Act
@@ -497,14 +501,14 @@ async fn killer_six_levels_above_a_white_victim_skips_the_punishment_but_not_the
 #[tokio::test]
 async fn killer_five_levels_above_punishes_the_victim() {
     // Arrange
-    let mut target = victim(35, crate::social::PK_MODE_PEACE);
-    let attacker = killer(40, crate::social::PK_MODE_FEUD);
+    let mut target = victim(80, crate::social::PK_MODE_PEACE);
+    let attacker = killer(85, crate::social::PK_MODE_FEUD);
     let arena = arena(&target, &attacker, 1);
 
     // Act
     strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
-    // Assert: band PK<3 loses 1/1000 EXP (≤10,000) and 1% gold (≤10,000).
+    // Assert: white victim loses 1/1000 EXP (≤10,000) and 1% gold (≤10,000).
     assert_eq!(target.exp, 1_000_000 - 1_000);
     assert_eq!(target.gold, 100_000 - 1_000);
 }
@@ -512,9 +516,9 @@ async fn killer_five_levels_above_punishes_the_victim() {
 #[tokio::test]
 async fn substitute_token_is_consumed_instead_of_the_punishment() {
     // Arrange
-    let mut target = victim(35, crate::social::PK_MODE_PEACE);
+    let mut target = victim(80, crate::social::PK_MODE_PEACE);
     target.inventory.bag[3] = Some(substitute_token(2));
-    let attacker = killer(35, crate::social::PK_MODE_FEUD);
+    let attacker = killer(80, crate::social::PK_MODE_FEUD);
     let arena = arena(&target, &attacker, 1);
 
     // Act
@@ -530,23 +534,21 @@ async fn substitute_token_is_consumed_instead_of_the_punishment() {
 }
 
 #[tokio::test]
-async fn killing_a_wanted_criminal_exiles_them_with_a_world_announcement() {
-    // Arrange
+async fn killing_a_red_criminal_in_town_gives_no_honor_and_does_not_exile() {
+    // Arrange: 3.0.8 allows white players to slay red players even in safe cities (mode 0),
+    // removes wanted capture exile, and awards 0 honor to the white killer.
     let mut target = victim(35, crate::social::PK_MODE_PEACE);
-    target.honor = 24;
+    target.honor_v2 = 30;
     let attacker = killer(35, crate::social::PK_MODE_PEACE);
-    let mut arena = arena(&target, &attacker, 1);
+    let mut arena = arena(&target, &attacker, 0);
 
     // Act
     strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert
     assert!(target.dead);
-    assert_eq!(target.source_flags[crate::source_flags::PUNISH], 6 * 3_600);
-    assert_eq!(target.return_map, crate::social::PRISON_MAP);
-    assert!(drained_texts(&mut arena.map_events).contains(&format!(
-        "通缉犯『{VICTIM}』被『{KILLER}』捉拿归案并流放6小时"
-    )));
+    assert_eq!(target.honor_v2, 30, "dying does not wash red honor_v2");
+    assert_eq!(target.source_flags[crate::source_flags::PUNISH], 0);
     assert!(
         kill_credits(&mut arena).is_empty(),
         "red victims give no PK value"
@@ -624,68 +626,53 @@ async fn credit(player: &mut PlayerState, world: &SharedWorld, honor: i32) -> Ve
 }
 
 #[tokio::test]
-async fn kill_credit_adds_pk_value_and_announces_wanted_above_twenty() {
+async fn kill_credit_adds_honor_v2_without_wanted_broadcast_or_auto_prison() {
     // Arrange
-    let target = victim(35, crate::social::PK_MODE_PEACE);
-    let mut attacker = killer(35, crate::social::PK_MODE_FEUD);
-    attacker.honor = 20;
+    let target = victim(80, crate::social::PK_MODE_PEACE);
+    let mut attacker = killer(80, crate::social::PK_MODE_FEUD);
+    attacker.honor = 5; // legacy honor stays untouched
+    attacker.honor_v2 = 0;
     let mut arena = arena(&target, &attacker, 1);
 
     // Act
-    let frames = credit(&mut attacker, &arena.world, 1).await;
+    let frames = credit(&mut attacker, &arena.world, crate::social::FEUD_KILL_HONOR).await;
 
     // Assert
-    assert_eq!(attacker.honor, 21);
-    assert!(frames
-        .iter()
-        .any(|frame| matches!(frame, S2cMsg::PkUpdate { honor: 21, .. })));
+    assert_eq!(attacker.honor, 5);
+    assert_eq!(attacker.honor_v2, 30);
+    assert!(frames.iter().any(|frame| matches!(
+        frame,
+        S2cMsg::PkUpdate {
+            honor: 30,
+            is_red: true,
+            ..
+        }
+    )));
     assert!(
-        drained_texts(&mut arena.map_events).contains(&format!("『{KILLER}』因杀人过多被系统通缉"))
+        !drained_texts(&mut arena.map_events)
+            .iter()
+            .any(|text| text.contains("通缉")),
+        "3.0.8 removes wanted broadcasts"
     );
     assert_eq!(attacker.map, MAP);
 }
 
 #[tokio::test]
-async fn kill_credit_at_the_prison_value_exiles_and_moves_the_killer() {
-    // Arrange
-    let target = victim(35, crate::social::PK_MODE_PEACE);
-    let mut attacker = killer(35, crate::social::PK_MODE_FEUD);
-    attacker.honor = 99;
-    let portals = crate::teleport::SourcePortalCatalogue::load(&data()).expect("portals");
-    let prison = portals
-        .resolve_script_map(crate::social::PRISON_MAP)
-        .expect("prison map")
-        .to_string();
-    let prison_map = prison.clone();
+async fn self_defense_kill_within_60s_awards_zero_honor_even_if_attacker_is_feud() {
+    // Arrange: VICTIM previously struck KILLER within 60s, then KILLER kills VICTIM.
+    let mut target = victim(80, crate::social::PK_MODE_PEACE);
+    let attacker = killer(80, crate::social::PK_MODE_FEUD);
     let mut arena = arena_with(&target, &attacker, 1, |world| {
-        world.data_mut().source_portals = portals;
-        world
-            .maps
-            .insert(prison_map.clone(), MapInstance::new(prison_map));
+        let now_ms = world.simulation_clock.unix_time_ms();
+        world.record_feud_attack(VICTIM, KILLER, now_ms);
     });
 
     // Act
-    let frames = credit(&mut attacker, &arena.world, 1).await;
+    strike(&mut target, &arena, basic_hit(&attacker, 5_000)).await;
 
     // Assert
-    assert_eq!(attacker.honor, 100);
-    assert_eq!(
-        attacker.source_flags[crate::source_flags::PUNISH],
-        25 * 3_600
-    );
-    assert_eq!(
-        (attacker.map.as_str(), attacker.x, attacker.y),
-        (
-            prison.as_str(),
-            crate::social::PRISON_X,
-            crate::social::PRISON_Y
-        )
-    );
-    assert!(frames
-        .iter()
-        .any(|frame| matches!(frame, S2cMsg::EnterMap { map_id, .. } if *map_id == prison)));
-    assert!(drained_texts(&mut arena.map_events)
-        .contains(&format!("『{KILLER}』因杀人过多被系统流放25小时")));
+    assert!(target.dead);
+    assert!(kill_credits(&mut arena).is_empty(), "self-defense grants 0 honor");
 }
 
 // ── Rebound and owned actors ────────────────────────────────────────────────

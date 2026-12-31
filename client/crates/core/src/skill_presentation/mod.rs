@@ -16,6 +16,7 @@ mod model;
 mod placement;
 mod stage_motion;
 mod status;
+pub mod vfx_halo;
 
 pub use direction::source_magic_direction;
 pub use geometry::{
@@ -30,6 +31,9 @@ pub use model::{
 };
 pub use stage_motion::{
     source_move_motion, source_release_blow_motion, source_retire_blow_motion, source_send_motion,
+};
+pub use vfx_halo::{
+    vfx_quad_center, VfxHaloParams, VfxHaloPreset, VfxRenderLayer, DEFAULT_VFX_HALO_PRESET,
 };
 
 #[cfg(test)]

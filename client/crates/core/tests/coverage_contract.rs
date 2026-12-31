@@ -575,9 +575,11 @@ fn source_hud_popups_are_typed_and_mutually_exclusive() {
         reduce(&mut model, UiEvent::SelectHudAction(9)),
         vec![ServerAction::Sit]
     );
-    model.pk.char_level = 30;
+    model.pk.char_level = 80;
+    model.pk.asc_class = xlqy_core::AscensionClass::Third;
+    assert!(reduce(&mut model, UiEvent::Pk(pk_mode::PkUiEvent::Select(2))).is_empty());
     assert_eq!(
-        reduce(&mut model, UiEvent::Pk(pk_mode::PkUiEvent::Select(2))),
+        reduce(&mut model, UiEvent::ModalConfirm),
         vec![ServerAction::SetPkMode(2)]
     );
 

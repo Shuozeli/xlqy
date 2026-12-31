@@ -162,6 +162,7 @@ impl Plugin for GameRenderPlugin {
             weather::WeatherPlugin,
             sprite::compositing::CompositingPlugin,
             title_shader::TitleShaderPlugin,
+            vfx::halo_shader::VfxHaloShaderPlugin,
             sprite::gpu_limit::GpuAtlasLimitPlugin,
         ));
         app.init_resource::<vfx::ClickMarker>()

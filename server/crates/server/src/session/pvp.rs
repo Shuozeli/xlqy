@@ -220,11 +220,7 @@ pub(crate) fn deliver_kill_credit_in(
             w.online.insert(player.name.clone(), player.clone());
         }
     }
-    messages.push(S2cMsg::PkUpdate {
-        pk: player.pk,
-        honor: player.honor,
-        fame: player.fame,
-    });
+    messages.push(rules.pk_update_msg(player));
     messages.push(state_update_with(player, &world.data));
     let write_result = write_s2c_messages(writer, &messages);
     if let Some(publication) = session_publication {

@@ -67,6 +67,8 @@ pub mod player_log;
 pub use player_log::{decode_player_log_frame, encode_player_log_request, is_player_log_kind};
 pub mod feedback;
 pub use feedback::{decode_feedback_frame, encode_feedback, is_feedback_kind};
+pub mod diag_log;
+pub use diag_log::{decode_diag_log_frame, is_diag_log_kind, DiagLogRequest};
 pub mod mailbox;
 pub use mailbox::{decode_mailbox_frame, encode_mailbox_request, is_mailbox_kind};
 pub mod v3;

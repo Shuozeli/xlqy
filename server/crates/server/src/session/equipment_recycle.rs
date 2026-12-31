@@ -48,7 +48,7 @@ pub(super) fn auto_recycle_in(
     player: &mut PlayerState,
     world: &mut crate::world::World,
 ) -> Vec<S2cMsg> {
-    if !player.equipment_progress.auto_recycle.active() {
+    if crate::social::is_red_v2(player) || !player.equipment_progress.auto_recycle.active() {
         return Vec::new();
     }
     let outcome = crate::session::world_job::run_in(world, player, |world, job_player| {
@@ -98,6 +98,14 @@ pub(super) fn handle_in(
                 return vec![panel(&world_guard, player, class_mask, line.to_string())];
             }
             EquipmentRecycleAction::Decompose => {
+                if crate::social::is_red_v2(player) {
+                    return vec![panel(
+                        &world_guard,
+                        player,
+                        class_mask,
+                        xlqy3_shared::tr!("红名期间禁止分解装备").to_string(),
+                    )];
+                }
                 let outcome = recycle_decompose::decompose_all(
                     decompose_context(&world_guard),
                     player,
@@ -118,6 +126,14 @@ pub(super) fn handle_in(
                 return out;
             }
             EquipmentRecycleAction::Recycle => {
+                if crate::social::is_red_v2(player) {
+                    return vec![panel(
+                        &world_guard,
+                        player,
+                        class_mask,
+                        xlqy3_shared::tr!("红名期间禁止回收装备").to_string(),
+                    )];
+                }
                 let outcome = recycle::execute(ctx, player, class_mask, &mut rand::thread_rng());
                 let mut out = vec![panel(&world_guard, player, class_mask, outcome.message.clone())];
                 if outcome.recycled_count > 0 {

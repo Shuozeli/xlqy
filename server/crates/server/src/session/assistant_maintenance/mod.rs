@@ -14,11 +14,13 @@ pub(super) async fn execute(
     visibility: &mut SessionVisibility,
     callback_counter: u64,
 ) -> Result<()> {
-    if !crate::assistant::maintenance::repair_due(
-        &player.assistant_profile.config,
-        callback_counter,
-        player.dead,
-    ) {
+    if crate::social::is_feud_locked(player)
+        || !crate::assistant::maintenance::repair_due(
+            &player.assistant_profile.config,
+            callback_counter,
+            player.dead,
+        )
+    {
         return Ok(());
     }
     let mut response = super::handle_assistant_command(

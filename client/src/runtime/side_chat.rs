@@ -1,0 +1,151 @@
+//! Lightweight WASM <-> DOM bridge for the 3.0.8 external 「聊天 + 系统」
+//! side panel (`client/web/side_chat.js`).
+//!
+//! Pushes dirty-checked snapshots of `xlqy_core::chat_window` to
+//! `window.xlqySideChat` and drains tab-delimited DOM interactions into
+//! `UiEventQueue` without any dynamic parser in production.
+
+use bevy::prelude::*;
+use xlqy_core::chat_window::side_panel::{project_side_chat, SideChatAction};
+
+use crate::game_ui::semantics::UiEventQueue;
+
+#[derive(Default)]
+pub(crate) struct SideChatBridgeState {
+    last_signature: String,
+}
+
+fn unescape_field(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut chars = raw.chars();
+    while let Some(c) = chars.next() {
+        if c == '\\' {
+            match chars.next() {
+                Some('t') => out.push('\t'),
+                Some('n') => out.push('\n'),
+                Some('\\') => out.push('\\'),
+                Some(other) => {
+                    out.push('\\');
+                    out.push(other);
+                }
+                None => out.push('\\'),
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+fn parse_action_line(line: &str) -> Option<SideChatAction> {
+    let mut parts = line.split('\t');
+    match parts.next()? {
+        "set_tab" => Some(SideChatAction::SetTab { tab: unescape_field(parts.next()?) }),
+        "set_channel" => Some(SideChatAction::SetChannel { channel: unescape_field(parts.next()?) }),
+        "set_target" => Some(SideChatAction::SetTarget { target: unescape_field(parts.next()?) }),
+        "submit" => Some(SideChatAction::Submit { text: unescape_field(parts.next()?) }),
+        "focus" => Some(SideChatAction::Focus { focused: parts.next()? == "1" }),
+        "place" => Some(SideChatAction::Place {
+            map: unescape_field(parts.next()?),
+            x: parts.next()?.parse().ok()?,
+            y: parts.next()?.parse().ok()?,
+        }),
+        "mention" => Some(SideChatAction::Mention { name: unescape_field(parts.next()?) }),
+        "insert_my_place" => Some(SideChatAction::InsertMyPlace),
+        "system_short" => Some(SideChatAction::SystemShort),
+        "system_kind" => Some(SideChatAction::SystemKind { kind: unescape_field(parts.next()?) }),
+        "system_clear" => Some(SideChatAction::SystemClear),
+        _ => None,
+    }
+}
+
+/// Drain any queued DOM interactions from `window.xlqySideChat` into `UiEventQueue`.
+pub(crate) fn poll_actions(mut queue: ResMut<UiEventQueue>) {
+    let raw = drain_dom_actions();
+    if raw.is_empty() {
+        return;
+    }
+    for line in raw.lines() {
+        if let Some(action) = parse_action_line(line) {
+            for event in action.into_ui_events() {
+                queue.0.push(event);
+            }
+        }
+    }
+}
+
+/// Push a fresh snapshot to `window.xlqySideChat` whenever chat/system state changes.
+pub(crate) fn push_state(
+    model: Res<crate::ui::UiRes>,
+    mut bridge: Local<SideChatBridgeState>,
+) {
+    let world_guard = super::inbox::FBS_WORLD.lock().unwrap();
+    let Some(world) = world_guard.as_ref() else {
+        if bridge.last_signature != "offline" {
+            bridge.last_signature = "offline".into();
+            push_dom_state("H\t0\toverview\tnear\t\t0\t0\n");
+        }
+        return;
+    };
+    let in_world = !world.char.name.is_empty();
+    let last_serial = world.chat_log.last().map_or(0, |line| line.serial);
+    let sys = &model.0.chat_window.system_box;
+    let signature = format!(
+        "{}|{}|{:?}|{:?}|{}|{}|{}|{}",
+        in_world,
+        last_serial,
+        model.0.chat_window.tab,
+        model.0.chat_channel,
+        model.0.chat_target,
+        sys.is_short(),
+        model.0.chat_window.search,
+        world.chat_log.len(),
+    );
+    if bridge.last_signature == signature {
+        return;
+    }
+    bridge.last_signature = signature;
+    let snap = project_side_chat(&model.0, world, in_world);
+    push_dom_state(&snap.to_wire_lines());
+}
+
+#[cfg(target_arch = "wasm32")]
+fn push_dom_state(json: &str) {
+    use wasm_bindgen::prelude::wasm_bindgen;
+    #[wasm_bindgen(inline_js = r#"
+        export function xlqy_side_chat_push(json) {
+            if (window.xlqySideChat && typeof window.xlqySideChat.pushState === 'function') {
+                window.xlqySideChat.pushState(json);
+            }
+        }
+    "#)]
+    extern "C" {
+        fn xlqy_side_chat_push(json: &str);
+    }
+    xlqy_side_chat_push(json);
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn push_dom_state(_json: &str) {}
+
+#[cfg(target_arch = "wasm32")]
+fn drain_dom_actions() -> String {
+    use wasm_bindgen::prelude::wasm_bindgen;
+    #[wasm_bindgen(inline_js = r#"
+        export function xlqy_side_chat_drain() {
+            if (window.xlqySideChat && typeof window.xlqySideChat.drainActions === 'function') {
+                return window.xlqySideChat.drainActions() || '';
+            }
+            return '';
+        }
+    "#)]
+    extern "C" {
+        fn xlqy_side_chat_drain() -> String;
+    }
+    xlqy_side_chat_drain()
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn drain_dom_actions() -> String {
+    String::new()
+}

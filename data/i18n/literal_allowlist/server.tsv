@@ -345,6 +345,8 @@ server/crates/server/src/session/operations.rs	3	活动
 server/crates/server/src/session/operations.rs	1	用法：/运营 账本 <角色> [条数]｜撤销 <角色> <账本号>｜全服奖励 元神|铜钱|元宝 <数量>｜全服奖励 物品 <名字> <数量>｜活动 列表|开始 <活动>|结束 <活动>
 server/crates/server/src/session/operations.rs	2	结束
 server/crates/server/src/session/operations.rs	2	账本
+server/crates/server/src/session/pk_guards.rs	1	善缘果
+server/crates/server/src/session/pk_guards.rs	1	通缉流放符
 server/crates/server/src/session/projection.rs	1	天眼符
 server/crates/server/src/session/projection.rs	1	好友列表
 server/crates/server/src/session/revival_pill.rs	1	task/特殊道具/还魂丹.txt

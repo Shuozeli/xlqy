@@ -356,8 +356,31 @@ fn fits_bag(player: &PlayerState, items: &ItemCatalogue, rewards: &[RewardEntry]
 
 /// Grant the fixed reward and the 活跃度 of task `index` and leave its
 /// 自选奖励 to pick. Works in place: the caller passes a copy.
+/// 3.0.8 red-name rule: while `honor_v2 > 0`, finishing a daily task yields
+/// zero rewards/picks/activity and instead reduces `honor_v2` by 1 (10 full
+/// days × 3 dailies = 30 PK value).
 fn finish(next: &mut PlayerState, ctx: &Context<'_>, index: usize) -> anyhow::Result<Completed> {
     let task = next.afk.daily.tasks[index].clone();
+    let title = title(&task);
+    if crate::social::is_red_v2(next) {
+        let revision = crate::task_state::next_revision(next)?;
+        next.honor_v2 = next.honor_v2.saturating_sub(1);
+        let row = &mut next.afk.daily.tasks[index];
+        row.progress = row.required;
+        row.completed = true;
+        row.revision = revision;
+        crate::player_log::record(
+            next,
+            xlqy3_shared::player_log::PlayerLogEntry::quest(false, &title),
+        );
+        return Ok(Completed {
+            message: xlqy3_shared::tr!(
+                "「{}」完成：红名洗罪，PK值-1（剩余 {}，红名期间无任务奖励）。",
+                title,
+                next.honor_v2
+            ),
+        });
+    }
     let stage = ctx.catalogue.stage(next.asc_class as u8);
     let source = RewardSource {
         kind: LEDGER_TASK,
@@ -377,7 +400,6 @@ fn finish(next: &mut PlayerState, ctx: &Context<'_>, index: usize) -> anyhow::Re
     row.completed = true;
     row.revision = revision;
     crate::rewards::credit_commission(next, ctx.goals, crate::rewards::DAILY_TASK_POINTS, ctx.today);
-    let title = title(&task);
     crate::player_log::record(
         next,
         xlqy3_shared::player_log::PlayerLogEntry::quest(false, &title),
@@ -476,6 +498,9 @@ pub(crate) fn pick_reward(
     choice: usize,
     revision: u32,
 ) -> Result<String, String> {
+    if crate::social::is_red_v2(player) {
+        return Err(xlqy3_shared::tr!("红名期间无法领取日常自选奖励。").into());
+    }
     current(player, ctx.today, revision)?;
     let rewards = ctx.catalogue.choices(kind).get(choice).ok_or_else(no_task)?;
     let mut next = player.clone();
@@ -537,6 +562,9 @@ pub(crate) fn sell(
     pet: bool,
     revision: u32,
 ) -> Result<String, String> {
+    if crate::social::is_red_v2(player) {
+        return Err(xlqy3_shared::tr!("红名期间无法参与材料收购。").into());
+    }
     current(player, ctx.today, revision)?;
     let purchases = purchases(ctx.catalogue, ctx.today);
     let material = *purchases.get(index).ok_or_else(no_task)?;

@@ -147,6 +147,14 @@ fn perform(
         let result = WelfareResult::Unavailable;
         return (result, message_for(result).into());
     }
+    if !matches!(action, WelfareAction::Status | WelfareAction::OpenAmbassador)
+        && crate::social::is_red_v2(player)
+    {
+        return (
+            WelfareResult::Unavailable,
+            xlqy3_shared::tr!("红名期间无法领取活跃、签到或活动奖励").to_string(),
+        );
+    }
     let outcome = match action {
         WelfareAction::Status | WelfareAction::OpenAmbassador => {
             return (WelfareResult::None, String::new())
@@ -329,6 +337,9 @@ fn spirit_action(player: &mut PlayerState, world: &mut World, intent: &Intent) -
     };
     if player.dead {
         return (xlqy3_shared::tr!("死亡状态不能操作").into(), false);
+    }
+    if crate::social::is_red_v2(player) {
+        return (xlqy3_shared::tr!("红名期间禁止兑换或升阶操作").into(), false);
     }
     let day = today(world);
     let result = match intent {

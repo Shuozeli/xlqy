@@ -38,6 +38,7 @@ use revival_pill::{friend_profile_relation, run_source_revival_pill_script_in};
 pub(crate) mod loop_hooks;
 pub(crate) mod operations;
 pub(crate) mod outgoing;
+pub(crate) mod pk_guards;
 pub(crate) mod pvp;
 #[cfg(test)]
 mod skill_burst_tests;
@@ -5018,7 +5019,7 @@ async fn advance_effect_tick_inner(
         send!(writer, inventory_update(player));
     }
 
-    let (effect_changed, effect_inventory_changed, resource_maxima) = {
+    let (effect_changed, effect_inventory_changed, resource_maxima, feud_lock_expired_msg) = {
         // A world job (stage 3a, `session::world_job`).
         let job_result = world_job::run(world, player, |job_world, job_player| {
             world_job::with_player(job_world, job_player, |job_world, player| {
@@ -5046,11 +5047,12 @@ async fn advance_effect_tick_inner(
                 let now_ms = world.simulation_clock.unix_time_ms();
                 let enchants =
                     crate::v3_service::refresh_enchants(player, &world.data.items, now_ms);
+                let feud_lock_expired = crate::social::tick_feud_lock(player, 1_000);
                 let slip = world.data.mounts.correct_speed(player);
                 let stats = crate::effects::effective_player_stats(player, &world.data.skills);
                 {
                     (
-                        result.changed || enchants || slip,
+                        result.changed || enchants || slip || feud_lock_expired,
                         result.inventory_changed || enchants,
                         [
                             stats.life_max,
@@ -5058,6 +5060,7 @@ async fn advance_effect_tick_inner(
                             stats.mana_max,
                             stats.dander_max,
                         ],
+                        feud_lock_expired.then(|| world.data.pk_rules.pk_update_msg(player)),
                     )
                 }
             })
@@ -5065,6 +5068,15 @@ async fn advance_effect_tick_inner(
         .await;
         job_result
     };
+    if let Some(pk_msg) = feud_lock_expired_msg {
+        send!(writer, pk_msg);
+        send!(
+            writer,
+            xlqy3_shared::chat_channel::system_text(xlqy3_shared::tr!(
+                "仇杀锁定时间已结束，现在可以切换回和平模式"
+            ))
+        );
+    }
     // Windows consumes the cash-shop reserve banks after ordinary recovery
     // effects, using only the amount still missing from each current pool.
     let recovery_outcome = world_job::run(world, player, |job_world, job_player| {
@@ -6963,6 +6975,13 @@ pub(crate) fn advance_pvp_hit_in(
     // A blow that misses is a fight too: nobody leaves it by 回城卷轴.
     let now_ms = world.simulation_clock.unix_time_ms();
     world.travel.blow(&player.name, &attacker.name, now_ms);
+    if rules.feud_or_red(&attacker)
+        && !rules.feud_or_red(player)
+        && !crate::social::is_mutual_duel(&attacker, player)
+        && map_pk_mode <= 2
+    {
+        world.record_feud_attack(&attacker.name, &player.name, now_ms);
+    }
 
     let before = player.clone();
     // `DelSpcHurt` runs `SetSpcStateEffect(Spc, Skill, FALSE)` before the
@@ -7038,8 +7057,15 @@ pub(crate) fn advance_pvp_hit_in(
         // `SpcBeAttackByMpc` death order (GameMain.cpp:5035-5099): the
         // killer's PK value, the personal-arena return, then the hostile
         // branch. A mutual 切磋 death skips all criminal accounting (§7 Q1).
-        if crate::social::kill_gains_honor(&attacker, &before, map_pk_mode, &rules) {
-            honor_gain = 1;
+        let is_self_defense = world.is_self_defense_kill(&attacker.name, &before.name, now_ms);
+        if crate::social::kill_gains_honor_with_defense(
+            &attacker,
+            &before,
+            map_pk_mode,
+            &rules,
+            is_self_defense,
+        ) {
+            honor_gain = crate::social::FEUD_KILL_HONOR;
         }
         arena_exp = crate::social::arena_kill_exp(&before, map_pk_mode);
         hostile_death =
@@ -7053,7 +7079,7 @@ pub(crate) fn advance_pvp_hit_in(
                     player,
                     rules.allow_feud,
                     map_pk_mode,
-                    world.trading.unlocked(player),
+                    world.trading.unlocked(player) || rules.is_red(&before),
                     || rand::random::<u8>() % 5,
                 );
                 world.because_no_more(player, cause);
@@ -7172,6 +7198,11 @@ pub(crate) fn advance_pvp_hit_in(
             }
             let team_update = world.sync_party_player_projection(player);
             let player_view = crate::world::player_view(player, &world.data);
+            let victim_account = world
+                .process_player_account(&player.name)
+                .unwrap_or_default()
+                .to_owned();
+            let red_victim_drop = rules.is_red(&before);
             if let Some(map) = world.maps.get_mut(&player.map) {
                 let mut rng = rand::thread_rng();
                 for item in &penalty.dropped {
@@ -7179,7 +7210,18 @@ pub(crate) fn advance_pvp_hit_in(
                         .clamp(0, i32::from(u16::MAX)) as u16;
                     let y = (i32::from(player.y) + rand::Rng::gen_range(&mut rng, -32..=32))
                         .clamp(0, i32::from(u16::MAX)) as u16;
-                    let id = map.drop_item_with_rng(item.clone(), x, y, String::new(), &mut rng);
+                    let id = if red_victim_drop {
+                        map.drop_pvp_item_with_rng(
+                            item.clone(),
+                            x,
+                            y,
+                            attacker.name.clone(),
+                            victim_account.clone(),
+                            &mut rng,
+                        )
+                    } else {
+                        map.drop_item_with_rng(item.clone(), x, y, String::new(), &mut rng)
+                    };
                     let floor = map
                         .floor_items
                         .iter()
@@ -8324,11 +8366,7 @@ fn apply_teammate_mutation_in(world: &mut crate::world::World, plan: TeammatePla
         });
     }
     if plan.publish_fame {
-        messages.push(S2cMsg::PkUpdate {
-            pk: player.pk,
-            honor: player.honor,
-            fame: player.fame,
-        });
+        messages.push(world.data.pk_rules.pk_update_msg(&player));
     }
     if plan.leveled_up {
         messages.push(S2cMsg::LevelUp {
@@ -9629,11 +9667,7 @@ pub(crate) fn advance_combat_reward_in(
         )
     });
     if reward.honor != 0 || changed_fame {
-        messages.push(S2cMsg::PkUpdate {
-            pk: player.pk,
-            honor: player.honor,
-            fame: player.fame,
-        });
+        messages.push(world.data.pk_rules.pk_update_msg(player));
     }
     if leveled_up {
         messages.push(S2cMsg::LevelUp {
@@ -10927,7 +10961,7 @@ fn remote_recall_rejection_in(
                 .is_some_and(|map| map.pk_mode < 2)
             {
                 Some(xlqy3_shared::tr!("你所在的地图不能召唤").into())
-            } else if player.honor < crate::social::RED_NAME_VALUE {
+            } else if player.honor_v2 < crate::social::RED_NAME_VALUE {
                 Some(xlqy3_shared::tr!("不能召唤白名的角色").into())
             } else if crate::source_flags::active(player, crate::source_flags::PUNISH) {
                 Some(xlqy3_shared::tr!("不能召唤正在流放的角色").into())
@@ -19759,6 +19793,30 @@ async fn handle_msg_inner(
                     .and_then(Option::as_ref)
                     .map(|item| item.name.clone())
                     .unwrap_or_default();
+                    if let Some((reason, text)) =
+                        pk_guards::item_use_refusal(player, &selected_item_name)
+                    {
+                        if origin != CommandOrigin::Assistant {
+                            send!(writer, xlqy3_shared::chat_channel::refusal(text));
+                        }
+                        send!(
+                            writer,
+                            player_action_result(
+                                player,
+                                ActionKind::ItemUse,
+                                ActionResultKind::Rejected,
+                                "",
+                                "",
+                                0,
+                                0,
+                                &selected_item_name,
+                                0,
+                                &player.map,
+                                reason,
+                            )
+                        );
+                        return Ok(());
+                    }
                     if job_world.task_dialogues.contains_key(&player.name) {
                         send!(
                             writer,
@@ -20049,6 +20107,26 @@ async fn handle_msg_inner(
             // One turn, like every command: `item_batch::MAX_USES` keeps it short.
             world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |job_world, player| {
+                    let selected_name = match container {
+                        ItemContainer::Bag => Some(&player.inventory.bag),
+                        ItemContainer::Quick => Some(&player.inventory.quick),
+                        _ => None,
+                    }
+                    .and_then(|slots| slots.get(usize::from(slot)))
+                    .and_then(Option::as_ref)
+                    .map(|item| item.name.as_str())
+                    .unwrap_or("");
+                    if let Some((reason, text)) = pk_guards::item_use_refusal(player, selected_name)
+                    {
+                        if origin != CommandOrigin::Assistant {
+                            send!(writer, xlqy3_shared::chat_channel::refusal(text));
+                        }
+                        send!(
+                            writer,
+                            rejected_player_action(player, ActionKind::ItemUse, "", "", reason)
+                        );
+                        return anyhow::Ok(());
+                    }
                     let mut batch = item_batch::ItemBatch::new(container, slot, quantity);
                     batch.run_in(
                         player,
@@ -20201,6 +20279,16 @@ async fn handle_msg_inner(
             let result = world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |job_world, player| -> Result<()> {
                     let writer = &mut job_out;
+                    if let Some((reason, text)) =
+                        pk_guards::move_item_refusal(player, from_container, to_container)
+                    {
+                        send!(writer, xlqy3_shared::chat_channel::refusal(text));
+                        send!(
+                            writer,
+                            rejected_player_action(player, ActionKind::ItemMove, "", "", reason)
+                        );
+                        return Ok(());
+                    }
                     // Guard V3 stalled equipment proxies (`item_uid != 0`): they may only be
                     // rearranged within `Sale` or atomically reclaimed back to the V3 infinite
                     // equip bag via `Sale -> Bag`, NEVER escaped to `Store`/`Equip`/`Craft`/`Quick`.
@@ -20580,6 +20668,14 @@ async fn handle_msg_inner(
             }
         }
         C2sMsg::DropItem { bag_slot, quantity } => {
+            if let Some((reason, text)) = pk_guards::drop_item_refusal(player) {
+                send!(writer, xlqy3_shared::chat_channel::refusal(text));
+                send!(
+                    writer,
+                    rejected_player_action(player, ActionKind::ItemDiscard, "", "", reason)
+                );
+                return Ok(());
+            }
             let outcome = world_job::run(world, player, |world, job_player| {
                 world_job::with_player(world, job_player, |world, player| {
                     crate::inventory::discard_item(
@@ -21745,6 +21841,24 @@ async fn handle_msg_inner(
                         );
                         return Ok(());
                     }
+                    if let Some((reason, text)) =
+                        pk_guards::same_ip_red_drop_refusal(job_world, player, &drop_id)
+                    {
+                        if origin != CommandOrigin::Assistant {
+                            send!(writer, xlqy3_shared::chat_channel::refusal(text));
+                        }
+                        send!(
+                            writer,
+                            rejected_player_action(
+                                player,
+                                ActionKind::Pickup,
+                                &drop_id,
+                                "",
+                                reason
+                            )
+                        );
+                        return Ok(());
+                    }
                     let reservation = world_job::run_in(job_world, player, |w, job_player| {
                         world_job::with_player(w, job_player, |w, player| {
                             let free_party_owner = w
@@ -22127,6 +22241,10 @@ async fn handle_msg_inner(
                             Some(xlqy3_shared::tr!("队伍目标不能为空").to_string())
                         } else if target == player.name {
                             Some(xlqy3_shared::tr!("不能邀请自己加入队伍").to_string())
+                        } else if let Some(pk_reason) =
+                            pk_guards::party_join_refusal(w, player, &target)
+                        {
+                            Some(pk_reason)
                         } else if own_party.is_none() {
                             Some(xlqy3_shared::tr!("你还没有创建队伍").to_string())
                         } else if own_party.is_some_and(|party| party.leader() != &player.name) {
@@ -22319,6 +22437,15 @@ async fn handle_msg_inner(
         }
         C2sMsg::TeamControl { kind, target, mode } => match kind {
             TeamControlKind::Create => {
+                if crate::social::is_feud_locked(player) {
+                    send!(
+                        writer,
+                        xlqy3_shared::chat_channel::refusal(xlqy3_shared::tr!(
+                            "仇杀锁定期间禁止组队"
+                        ))
+                    );
+                    return Ok(());
+                }
                 let team_msg = world_job::run(world, player, |w, job_player| {
                     world_job::with_player(w, job_player, |w, player| {
                         let life_max =
@@ -22392,6 +22519,10 @@ async fn handle_msg_inner(
                                 Some(xlqy3_shared::tr!("队伍目标不能为空").to_string())
                             } else if leader == player.name {
                                 Some(xlqy3_shared::tr!("不能申请加入自己的队伍").to_string())
+                            } else if let Some(pk_reason) =
+                                pk_guards::party_join_refusal(w, player, &leader)
+                            {
+                                Some(pk_reason)
                             } else if w.parties.find_by_member(&player.name).is_some() {
                                 Some(xlqy3_shared::tr!("你已经组队了").to_string())
                             } else if !w
@@ -24397,7 +24528,9 @@ async fn handle_msg_inner(
                         ));
                         return Ok(());
                     }
-                    let donated = if w.trading.unlocked(player) {
+                    let donated = if w.data.pk_rules.is_red(player) {
+                        Err(xlqy3_shared::tr!("红名期间禁止捐献帮费").to_string())
+                    } else if w.trading.unlocked(player) {
                         w.guilds.donate(player, gold)
                     } else {
                         Err(w.trading.explain(player))
@@ -26546,11 +26679,7 @@ fn task_mutation_messages_in(
         messages.push(equipment_enhance::confirm_prompt(player, prompt.clone()));
     }
     if effects.fame_changed || effects.honor_changed {
-        messages.push(S2cMsg::PkUpdate {
-            pk: player.pk,
-            honor: player.honor,
-            fame: player.fame,
-        });
+        messages.push(world.data.pk_rules.pk_update_msg(player));
     }
     if effects.leveled_up {
         messages.push(S2cMsg::LevelUp {

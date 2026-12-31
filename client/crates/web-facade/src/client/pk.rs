@@ -9,19 +9,29 @@ use super::WebClient;
 impl WebClient {
     /// `KmGame::SetPkMode` client checks, then `C2sSetPkMode`.
     pub(super) fn set_pk_mode(&mut self, mode: u8) {
-        let Some((current, level)) = self
-            .world()
-            .map(|world| {
-                let ascended = pk_mode::is_ascended(world.char.asc_class);
-                (world.char.pk_mode, pk_mode::feud_level(world.char.level, ascended))
-            })
-        else {
+        let Some((current, effective_level, feud_lock_remaining_ms)) = self.world().map(|world| {
+            let eligible = pk_mode::meets_feud_level(world.char.level, world.char.asc_class);
+            (
+                world.char.pk_mode,
+                if eligible { pk_mode::FEUD_MIN_LEVEL } else { 0 },
+                world.char.feud_lock_remaining_ms,
+            )
+        }) else {
             return;
         };
+        if feud_lock_remaining_ms > 0 && mode != pk_mode::FEUD {
+            let rem = pk_mode::format_lock_remaining(feud_lock_remaining_ms);
+            self.game.notice(xlqy_core::tr!(
+                "仇杀模式锁定中（剩余在线时间{}），锁定期间无法切换PK模式",
+                rem
+            ));
+            self.revision = self.revision.wrapping_add(1);
+            return;
+        }
         match pk_mode::check_switch(
             current,
             mode,
-            level,
+            effective_level,
             self.now_ms,
             &mut self.game.pk_switch_timer_ms,
         ) {

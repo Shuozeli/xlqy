@@ -54,47 +54,61 @@ pub(super) fn handle_in(
             }
         }
         EquipmentRefineAction::Keep => {
-            match refine::keep(context(&world), player, pending.as_ref()) {
-                Ok(_) => {
-                    pending_after = None;
-                    messages.push(inventory_update(player));
-                    Some((EquipmentRefineReject::None, refine::KEPT.to_string()))
-                }
-                Err(rejection) => {
-                    if rejection.0 == EquipmentRefineReject::Stale {
+            if crate::social::is_red_v2(player) {
+                Some((
+                    EquipmentRefineReject::NotOpen,
+                    xlqy3_shared::tr!("红名期间禁止洗练装备").to_string(),
+                ))
+            } else {
+                match refine::keep(context(&world), player, pending.as_ref()) {
+                    Ok(_) => {
                         pending_after = None;
+                        messages.push(inventory_update(player));
+                        Some((EquipmentRefineReject::None, refine::KEPT.to_string()))
                     }
-                    Some(rejection)
+                    Err(rejection) => {
+                        if rejection.0 == EquipmentRefineReject::Stale {
+                            pending_after = None;
+                        }
+                        Some(rejection)
+                    }
                 }
             }
         }
         EquipmentRefineAction::Roll => {
-            let rolled = refine::roll(
-                context(&world),
-                player,
-                pending.as_ref(),
-                lock_mask,
-                &mut rand::thread_rng(),
-            );
-            match rolled {
-                Ok(rolled) => {
-                    if let Some(text) = &rolled.broadcast {
-                        for map in world.maps.values() {
-                            map.broadcast(xlqy3_shared::chat_channel::announcement(text.clone()));
+            if crate::social::is_red_v2(player) {
+                Some((
+                    EquipmentRefineReject::NotOpen,
+                    xlqy3_shared::tr!("红名期间禁止洗练装备").to_string(),
+                ))
+            } else {
+                let rolled = refine::roll(
+                    context(&world),
+                    player,
+                    pending.as_ref(),
+                    lock_mask,
+                    &mut rand::thread_rng(),
+                );
+                match rolled {
+                    Ok(rolled) => {
+                        if let Some(text) = &rolled.broadcast {
+                            for map in world.maps.values() {
+                                map.broadcast(xlqy3_shared::chat_channel::announcement(text.clone()));
+                            }
                         }
+                        tracing::info!(
+                            category = "洗练",
+                            actor = %player.name,
+                            text = %refine::lines_text(&rolled.pending.candidate),
+                            stones = rolled.stones,
+                            "equipment refine roll"
+                        );
+                        pending_after = Some(rolled.pending);
+                        messages.push(inventory_update(player));
+                        None
                     }
-                    tracing::info!(
-                        category = "洗练",
-                        actor = %player.name,
-                        text = %refine::lines_text(&rolled.pending.candidate),
-                        stones = rolled.stones,
-                        "equipment refine roll"
-                    );
-                    pending_after = Some(rolled.pending);
-                    messages.push(inventory_update(player));
-                    None
+                    Err(rejection) => Some(rejection),
                 }
-                Err(rejection) => Some(rejection),
             }
         }
     };

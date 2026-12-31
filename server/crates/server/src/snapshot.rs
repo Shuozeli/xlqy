@@ -460,7 +460,7 @@ pub fn encode_world_snapshot(
             exp: player.exp as i32,
             numen: player.numen,
             fame: player.fame,
-            honor: player.honor,
+            honor: player.honor_v2,
             rank: player.rank,
             asc_class: snap_ascension_class(player.asc_class),
             married: player.married,

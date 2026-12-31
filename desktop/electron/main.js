@@ -61,6 +61,7 @@ const { brokenClientFile } = require("./client_files");
 const { HangWatch } = require("./page_hang");
 const { PictureCheck } = require("./picture_check");
 const { ShellReporter, abnormalExit, pageMetas, reportingConfig } = require("./crash_report");
+const { uploadDiagnosticLog } = require("./diag_upload");
 const { reportWindowHidden } = require("./window_hidden");
 const i18n = require("./i18n");
 
@@ -168,6 +169,25 @@ const reporter = new ShellReporter({
   runtime: { platform: process.platform, electron: process.versions.electron },
 });
 reporter.know({ drawing_level: drawing.name });
+ipcMain.handle("xlqy:upload-diag-log", (_event, request) =>
+  uploadDiagnosticLog({
+    request,
+    enabled: !reporter.optedOut,
+    logDir: path.dirname(shellLog.file),
+    logName: instance.logName,
+    launcherLogPath: path.join(path.dirname(shellLog.file), "launcher.log"),
+    meta: { version: app.getVersion(), platform: process.platform, drawing_level: drawing.name },
+    post: async (url, body, headers) => {
+      const response = await net.fetch(url, {
+        method: "POST",
+        body,
+        headers,
+        bypassCustomProtocolHandlers: true,
+      });
+      return response.ok;
+    },
+  }),
+);
 /** Report, waiting at most a few seconds (used right before exiting). */
 function reportBriefly(kind, message, options) {
   return Promise.race([reporter.report(kind, message, options), new Promise((resolve) => setTimeout(resolve, 3000))]);

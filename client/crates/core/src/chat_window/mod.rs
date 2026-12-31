@@ -9,6 +9,7 @@ mod mention;
 mod model;
 mod popup;
 mod private_talks;
+pub mod side_panel;
 mod system_box;
 mod tab;
 mod unread;

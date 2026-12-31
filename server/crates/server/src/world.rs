@@ -930,7 +930,7 @@ fn source_online_player_snapshot(player: &PlayerState) -> SourceOnlinePlayerSnap
         favor: player.favor,
         asc_class: player.asc_class,
         fame: player.fame,
-        honor: player.honor,
+        honor: player.honor_v2,
         on_sale: player.on_sale,
         punished: crate::source_flags::active(player, crate::source_flags::PUNISH),
         teammate_query: SourceTeammateQuerySnapshot {
@@ -1308,6 +1308,12 @@ pub struct World {
     pub(crate) owners: CharacterOwners,
     /// Recent account takeovers (guards against legacy auto-reconnect).
     pub(crate) recent_takeovers: recent_takeovers::RecentTakeovers,
+    /// On-demand diagnostic log upload requests (3.0.8).
+    pub(crate) diag_logs: crate::diag_log::DiagLogLedger,
+    /// 3.0.8 anti-alt IP index: account -> known login IPs loaded from `account_login_ips`.
+    pub(crate) account_login_ips: HashMap<String, std::collections::HashSet<String>>,
+    /// 3.0.8 self-defense ledger: `(aggressor_name, victim_name) -> last hostile hit unix ms`.
+    pub(crate) feud_attacks: HashMap<(String, String), u64>,
     /// Characters whose disconnect save is being written outside the world
     /// lock. They stay in `owners.linked` (so admission keeps waiting)
     /// until the write has ended; a forced takeover release skips them.
@@ -1538,6 +1544,9 @@ impl World {
             pending_trade_requests: Default::default(),
             owners: CharacterOwners::default(),
             recent_takeovers: Default::default(),
+            diag_logs: Default::default(),
+            account_login_ips: HashMap::new(),
+            feud_attacks: HashMap::new(),
             parties: PartyList::new(),
             source_drops: SourceDropCatalogue::default(),
             source_death_scripts: SourceDeathScriptCatalogue::default(),
@@ -1584,6 +1593,78 @@ impl World {
             movement_timer_epoch: Instant::now(),
             v3: crate::v3_service::V3RuntimeService::without_storage(),
         }
+    }
+
+    /// Record known login IPs for an account in memory (loaded off the game thread).
+    pub(crate) fn record_account_login_ips(
+        &mut self,
+        account: &str,
+        ips: impl IntoIterator<Item = String>,
+    ) {
+        if account.is_empty() {
+            return;
+        }
+        let entry = self
+            .account_login_ips
+            .entry(account.to_owned())
+            .or_default();
+        for ip in ips {
+            if !ip.trim().is_empty() {
+                entry.insert(ip);
+            }
+        }
+    }
+
+    /// True if two accounts share at least one recorded login IP (3.0.8 anti-alt rule).
+    pub(crate) fn accounts_share_login_ip(&self, account_a: &str, account_b: &str) -> bool {
+        if account_a.is_empty() || account_b.is_empty() {
+            return false;
+        }
+        if account_a == account_b {
+            return true;
+        }
+        let Some(ips_a) = self.account_login_ips.get(account_a) else {
+            return false;
+        };
+        let Some(ips_b) = self.account_login_ips.get(account_b) else {
+            return false;
+        };
+        ips_a.iter().any(|ip| ips_b.contains(ip))
+    }
+
+    /// True if two online characters belong to accounts that share a recorded login IP.
+    pub(crate) fn players_share_login_ip(&self, name_a: &str, name_b: &str) -> bool {
+        if name_a == name_b {
+            return false;
+        }
+        let (Some(acct_a), Some(acct_b)) = (
+            self.process_player_account(name_a),
+            self.process_player_account(name_b),
+        ) else {
+            return false;
+        };
+        self.accounts_share_login_ip(acct_a, acct_b)
+    }
+
+    /// Record that hostile player `aggressor` struck white player `victim` at `now_ms`.
+    pub(crate) fn record_feud_attack(&mut self, aggressor: &str, victim: &str, now_ms: u64) {
+        self.feud_attacks
+            .insert((aggressor.to_owned(), victim.to_owned()), now_ms);
+        if self.feud_attacks.len() > 4096 {
+            let cutoff = now_ms.saturating_sub(crate::social::SELF_DEFENSE_WINDOW_SECS * 1_000);
+            self.feud_attacks.retain(|_, ts| *ts >= cutoff);
+        }
+    }
+
+    /// True if `victim` struck `killer` within the 60s self-defense window.
+    pub(crate) fn is_self_defense_kill(&self, killer: &str, victim: &str, now_ms: u64) -> bool {
+        let Some(&attacked_at) = self
+            .feud_attacks
+            .get(&(victim.to_owned(), killer.to_owned()))
+        else {
+            return false;
+        };
+        now_ms.saturating_sub(attacked_at) <= crate::social::SELF_DEFENSE_WINDOW_SECS * 1_000
     }
 
     /// Advance the XLQY 3.0 live tick (90-min 华中「灵气潮汐」 & World Boss
@@ -4974,7 +5055,7 @@ pub fn player_view_with(
         guild_name: player.guild_name.clone(),
         guild_title: player.guild_title.clone(),
         pk: player.pk,
-        honor: player.honor,
+        honor: player.honor_v2,
         mounted,
         mount_id: player.mount_id,
         speed: crate::movement::authoritative_speed(player),

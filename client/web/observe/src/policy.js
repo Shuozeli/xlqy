@@ -18,6 +18,15 @@ export const BREADCRUMB_LIMIT = 100;
 export const RECONNECT_REPORT_MS = 3 * 60 * 1000;
 /** Asset failures reported as events: the first, then at these counts. */
 export const ASSET_EVENT_COUNTS = [1, 10, 100, 1000];
+/** LocalStorage key storing the release already reported for render_fallback. */
+export const RENDER_FALLBACK_KEY = "xlqy.render-fallback-release";
+/** In-memory scrubbed diagnostic log ring buffer limits (3.0.8). */
+export const DIAG_LOG_MAX_LINES = 600;
+export const DIAG_LOG_MAX_BYTES = 128 * 1024;
+/** Bounded scrubbed log tail attached to fatal crash/startup reports (Trigger ②). */
+export const CRASH_TAIL_BYTES = 16 * 1024;
+/** Hard cap for on-demand diagnostic log upload payloads (1 MiB). */
+export const DIAG_UPLOAD_HARD_MAX_BYTES = 1024 * 1024;
 // winit starts its event loop by throwing this on purpose.
 export const CONTROL_FLOW = "Using exceptions for control flow";
 
@@ -280,4 +289,94 @@ export function socketTracker(now, reportAfterMs = RECONNECT_REPORT_MS) {
 export function ignoredError(error) {
   const message = String((error && (error.message || error.reason)) || error || "");
   return message.includes(CONTROL_FLOW);
+}
+
+/**
+ * Bounded in-memory ring buffer of scrubbed technical log lines (3.0.8).
+ * Chat lines are dropped at ingest; secrets, query strings, IPv4 addresses,
+ * and home directory names are scrubbed before storage.
+ */
+export function logRingBuffer({ maxLines = DIAG_LOG_MAX_LINES, maxBytes = DIAG_LOG_MAX_BYTES } = {}) {
+  const lines = [];
+  let totalBytes = 0;
+
+  return {
+    push(level, text, timestampMs) {
+      const raw = String(text ?? "");
+      if (!raw || isChatLine(raw)) return false;
+      const clean = scrubText(raw).slice(0, 1000);
+      const stamp = typeof timestampMs === "number" ? new Date(timestampMs).toISOString() : "";
+      const entry = `${stamp ? `${stamp} ` : ""}[${String(level || "info")}] ${clean}`;
+      const size = entry.length + 1;
+      lines.push({ text: entry, size });
+      totalBytes += size;
+      while (lines.length > maxLines || totalBytes > maxBytes) {
+        const dropped = lines.shift();
+        if (!dropped) break;
+        totalBytes = Math.max(0, totalBytes - dropped.size);
+      }
+      return true;
+    },
+    size() {
+      return lines.length;
+    },
+    dump(limitBytes = maxBytes) {
+      if (lines.length === 0 || limitBytes <= 0) return "";
+      const out = [];
+      let used = 0;
+      for (let i = lines.length - 1; i >= 0; i -= 1) {
+        const item = lines[i];
+        if (used + item.size > limitBytes && out.length > 0) break;
+        out.push(item.text);
+        used += item.size;
+      }
+      out.reverse();
+      return out.join("\n");
+    },
+    tail(limitBytes = CRASH_TAIL_BYTES) {
+      return this.dump(limitBytes);
+    },
+    clear() {
+      lines.length = 0;
+      totalBytes = 0;
+    },
+  };
+}
+
+/** Validate a server-pushed S2cDiagnosticLogRequest before uploading. */
+export function validateDiagRequest(req, nowMs = Date.now()) {
+  if (!req || typeof req !== "object") return { ok: false, reason: "invalid_request" };
+  const requestId = String(req.requestId ?? req.request_id ?? "").trim();
+  const token = String(req.token ?? "").trim();
+  const uploadUrl = String(req.uploadUrl ?? req.upload_url ?? "").trim();
+  const expiresUnixMs = Number(req.expiresUnixMs ?? req.expires_unix_ms ?? 0);
+  const rawMax = Number(req.maxBytes ?? req.max_bytes ?? 512 * 1024);
+  const include = String(req.include ?? "game,launcher").trim() || "game,launcher";
+
+  if (!requestId || !/^[A-Za-z0-9_-]{1,96}$/.test(requestId) || !token) {
+    return { ok: false, reason: "missing_credentials" };
+  }
+  let parsed;
+  try {
+    parsed = new URL(uploadUrl);
+  } catch {
+    return { ok: false, reason: "invalid_url" };
+  }
+  const isLocal = parsed.protocol === "http:" && (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost");
+  if (parsed.protocol !== "https:" && !isLocal) {
+    return { ok: false, reason: "insecure_url" };
+  }
+  if (!Number.isFinite(expiresUnixMs) || expiresUnixMs <= nowMs) {
+    return { ok: false, reason: "expired" };
+  }
+  const maxBytes = Math.max(1024, Math.min(DIAG_UPLOAD_HARD_MAX_BYTES, Math.floor(Number.isFinite(rawMax) ? rawMax : 512 * 1024)));
+  return {
+    ok: true,
+    requestId,
+    token,
+    uploadUrl: parsed.href,
+    expiresUnixMs,
+    maxBytes,
+    include,
+  };
 }

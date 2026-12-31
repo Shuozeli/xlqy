@@ -88,12 +88,16 @@ pub fn apply(
         return Err("invalid-state");
     }
     match service {
-        ItemService::Repair => {}
+        ItemService::Repair => {
+            if crate::social::is_feud_locked(player) {
+                return Err("feud-locked-no-repair");
+            }
+        }
         ItemService::Identify => return Err("item-already-identified"),
         ItemService::Unspecified => return Err("invalid-item-service"),
     }
     let mut outcome = ServiceOutcome::default();
-    let honor = player.honor;
+    let honor = player.honor_v2;
     if all_items {
         for item in player.inventory.equip.iter_mut().flatten() {
             // RepairAllItem sets NewState before checking affordability,
@@ -143,8 +147,11 @@ pub fn repair_all_by_script(
     items: &ItemCatalogue,
     free: bool,
 ) -> Result<ServiceOutcome, &'static str> {
+    if crate::social::is_feud_locked(player) {
+        return Err("feud-locked-no-repair");
+    }
     let mut outcome = ServiceOutcome::default();
-    let honor = player.honor;
+    let honor = player.honor_v2;
     let worn = player.inventory.equip.iter_mut().flatten().map(|item| (item, true));
     let carried = player.inventory.bag.iter_mut().flatten().map(|item| (item, false));
     for (item, worn) in worn.chain(carried) {

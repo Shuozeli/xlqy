@@ -171,6 +171,8 @@ fn run_action(
     let inv_before = player.inventory.clone();
     let is_summon_pet = action == V3ActionKind::Status
         && (param_str == "summon_pet" || param_str.starts_with("summon_pet:"));
+    // 3.0.8 PK / red-name gate for V3 travel, gacha, recycle, craft, and enchant actions.
+    let pk_refusal = super::pk_guards::v3_action_refusal(player, action);
     // The dead and those with a stall hear of that first.
     let land_refusal =
         (action == V3ActionKind::LandScrollTravel && !player.dead && !player.on_sale)
@@ -178,7 +180,10 @@ fn run_action(
             .flatten();
     let (state, teleport, mut inventory_changed, pet_or_mount_changed) = {
         let v3 = &mut world.v3;
-        if matches!(
+        if let Some(reason) = pk_refusal {
+            let st = v3.build_wire_summary(player, now_ms, false, reason);
+            (st, None, false, false)
+        } else if matches!(
             action,
             V3ActionKind::ListEquipToStall | V3ActionKind::ListStackToStall
         ) {

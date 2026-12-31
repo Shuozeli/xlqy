@@ -68,7 +68,7 @@ pub fn draw(
     // ShowMessage confirms/notices use KmMessageBox; only prompts that take
     // text or a number use the smaller KmInputBox.
     if let Some(crate::ui::ModalView::Confirm { msg, .. }) = modal_view {
-        let source = message_box::RECT;
+        let source = message_box::panel_rect(msg);
         frame.plane = plane.place_window(source);
         let rect = frame.rect(source.0, source.1, source.2, source.3);
         egui::Area::new("xlqy.screen.message_box".into())

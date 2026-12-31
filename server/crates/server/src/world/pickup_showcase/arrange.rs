@@ -151,6 +151,7 @@ impl World {
                     owner: player_name.into(),
                     protect_ticks: 30,
                     life_ticks: 90,
+                    dropped_by_account: String::new(),
                 })
             })
             .collect::<Result<Vec<_>>>()?;

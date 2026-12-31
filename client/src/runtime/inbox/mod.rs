@@ -3,6 +3,7 @@
 //! existing `crate::NAME` call sites keep compiling.
 
 pub(crate) mod afk;
+pub(crate) mod diag_log;
 pub(crate) mod feedback;
 pub(crate) mod mailbox;
 pub(crate) mod v3;
@@ -64,6 +65,7 @@ fn receive_v3(kind: u8, frame: &[u8]) -> bool {
 /// Returns whether one of them took the frame.
 pub(crate) fn receive_other(kind: u8, frame: &[u8]) -> bool {
     crate::runtime::reconnect::receive_token(frame)
+        || diag_log::receive(kind, frame)
         || player_log::receive(kind, frame)
         || afk::receive(kind, frame)
         || welfare::receive(kind, frame)
@@ -77,6 +79,7 @@ pub(crate) fn receive_other(kind: u8, frame: &[u8]) -> bool {
 /// A new session: drop what the typed screen inboxes queued for the previous
 /// one (each also forgets that session's state, e.g. its 邮箱 or fireworks).
 pub(crate) fn reset_screen_inboxes() {
+    diag_log::reset();
     player_log::reset();
     afk::reset();
     welfare::reset();

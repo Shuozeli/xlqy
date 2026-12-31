@@ -52,6 +52,9 @@ impl V3RuntimeService {
         player: &mut PlayerState,
         tier_filter: Option<EquipTier>,
     ) -> Result<String, String> {
+        if crate::social::is_feud_locked(player) {
+            return Err(xlqy3_shared::tr!("仇杀锁定期间无法修理装备").to_string());
+        }
         let cfg = v3_config::current();
         let rules = &cfg.economy_cycle.material_repair;
         self.ensure_player_record(player);

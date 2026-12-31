@@ -96,6 +96,7 @@ impl World {
             owner: String::new(),
             protect_ticks: 0,
             life_ticks: DEBUG_E2E_ITEM_LIFE_TICKS,
+            dropped_by_account: String::new(),
         };
         let map = self
             .maps

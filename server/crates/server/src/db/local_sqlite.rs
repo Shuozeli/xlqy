@@ -889,3 +889,12 @@ pub(super) fn record_account_login_ip(
     )?;
     Ok(())
 }
+
+/// Load all recorded login IPs for `account` from `account_login_ips`.
+pub(super) fn load_account_login_ips(storage_url: &str, account: &str) -> Result<Vec<String>> {
+    let connection = connect(storage_url)?;
+    let mut statement =
+        connection.prepare("SELECT ip FROM account_login_ips WHERE account = ?1")?;
+    let rows = statement.query_map([account], |row| row.get(0))?;
+    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}

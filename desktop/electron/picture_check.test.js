@@ -54,6 +54,13 @@ test("the game's field is the 4:3 middle of the window", () => {
   ]);
 });
 
+test("gameArea excludes the optional right side chat panel width", () => {
+  const area = gameArea({ width: 1920, height: 1080, sideWidth: 360 });
+  assert.equal(area.width, Math.floor(1440 * 0.96));
+  assert.equal(area.height, Math.floor(1080 * 0.96));
+  assert.equal(area.x, Math.round((1560 - 1440 * 0.96) / 2));
+});
+
 test("one colour with small steps is flat, a picture is not", () => {
   // Arrange
   const pictures = [BLACK, GAME, new Uint8Array(0)];

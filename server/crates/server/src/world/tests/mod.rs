@@ -538,6 +538,7 @@ fn committed_player_rename_rekeys_every_process_identity_projection() {
         owner: actor.name.clone(),
         protect_ticks: 30,
         life_ticks: 60,
+        dropped_by_account: String::new(),
     });
     let mut map_events = map.events.subscribe();
     world.maps.insert(actor.map.clone(), map);

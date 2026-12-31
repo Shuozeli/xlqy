@@ -106,6 +106,10 @@ pub struct CharSnap {
     pub honor: i64,
     /// Authoritative source PK mode from S2cPkUpdate (0 peace, 1 duel, 2 feud).
     pub pk_mode: u8,
+    /// Remaining online milliseconds of the 3.0.8 24h 仇杀 lock (`0` when unlocked).
+    pub feud_lock_remaining_ms: u64,
+    /// Authoritative 3.0.8 red-name flag (`honor_v2 >= 1`).
+    pub is_red: bool,
     /// True when `cloth_appearance` high byte is a transformed body (1..=6).
     pub body_transformed: bool,
     pub rank: i64,

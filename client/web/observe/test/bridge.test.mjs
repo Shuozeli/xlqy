@@ -311,3 +311,69 @@ test("the bundle with an empty DSN never touches the network", { skip: !existsSy
   assert.deepEqual(requests, []);
   assert.deepEqual(logs, [`${MARKER} unconfigured`]);
 });
+
+test("renderPath fallback sends one info diagnostic event per release and skips source-gamma", () => {
+  const { bridge, sentry } = bridgeWith();
+
+  bridge.renderPath("source-gamma", "ok");
+  assert.equal(sentry.calls.filter(([k, , h]) => k === "message" && h?.tags?.kind === "render_fallback").length, 0);
+
+  bridge.renderPath("linear-fallback", "Rgba16Float unavailable");
+  bridge.renderPath("linear-fallback", "Rgba16Float unavailable");
+  const fallbackEvents = sentry.calls.filter(([k, , h]) => k === "message" && h?.tags?.kind === "render_fallback");
+  assert.equal(fallbackEvents.length, 1);
+  assert.equal(fallbackEvents[0][2].level, "info");
+  assert.deepEqual(fallbackEvents[0][2].extra, { render_path: "linear-fallback", detail: "Rgba16Float unavailable" });
+});
+
+test("handleDiagnosticLogRequest respects opt-out and uploads scrubbed logs with headers", async () => {
+  const nowMs = 1_700_000_000_000;
+  const posted = [];
+  const sentry = fakeSentry();
+  const window = fakeWindow();
+  const bridge = createBridge({
+    window,
+    config: CONFIG,
+    sentry,
+    now: () => nowMs,
+    log: () => {},
+    fetch: async (url, init) => {
+      posted.push({ url, init });
+      return { ok: true, status: 200 };
+    },
+  });
+
+  bridge.renderPath("source-gamma", "ok");
+  const res = await bridge.handleDiagnosticLogRequest({
+    requestId: "diag-1",
+    uploadUrl: "https://diag.example.com/v1/diag-log",
+    token: "secret-tok",
+    expiresUnixMs: nowMs + 60_000,
+    maxBytes: 256 * 1024,
+    include: "game",
+  });
+  assert.equal(res.uploaded, true);
+  assert.equal(posted.length, 1);
+  assert.equal(posted[0].url, "https://diag.example.com/v1/diag-log");
+  assert.equal(posted[0].init.headers["X-Diag-Request-Id"], "diag-1");
+  assert.equal(posted[0].init.headers["X-Diag-Token"], "secret-tok");
+
+  bridge.setEnabled(false);
+  const blocked = await bridge.handleDiagnosticLogRequest({
+    requestId: "diag-2",
+    uploadUrl: "https://diag.example.com/v1/diag-log",
+    token: "secret-tok-2",
+    expiresUnixMs: nowMs + 60_000,
+    maxBytes: 256 * 1024,
+  });
+  assert.deepEqual(blocked, { uploaded: false, reason: "opted_out" });
+  assert.equal(posted.length, 1);
+});
+
+test("panic attaches scrubbed recent_logs tail (Trigger 2)", () => {
+  const { bridge, sentry } = bridgeWith();
+  bridge.renderPath("source-gamma", "ok");
+  bridge.panic("panicked at src/main.rs:10:5:\nboom");
+  const [, , hint] = sentry.calls.filter(([k]) => k === "exception").at(-1);
+  assert.match(hint.extra.recent_logs, /world compositing source-gamma/);
+});

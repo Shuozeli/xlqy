@@ -527,21 +527,22 @@ fn a_magic_soul_at_the_level_cap_counts_but_pays_no_fixed_experience() {
 }
 
 #[test]
-fn magic_souls_beyond_the_daily_count_stay_in_the_bag() {
-    // Arrange
+fn magic_souls_have_no_daily_exchange_cap_when_daily_count_is_zero() {
+    // Arrange: 3.0.8 lifted the 100/day cap (`daily_count == 0`).
     let cats = Catalogues::load();
     let rule = crate::v3_config::current().economy.soul_exchange;
-    let nearly = |player: &mut PlayerState| {
-        let used = rule.daily_count - 3;
-        crate::task_state::set_source_value(player, "Day", "魔魄经验", used).unwrap();
+    assert_eq!(rule.daily_count, 0);
+    let many_already = |player: &mut PlayerState| {
+        crate::task_state::set_source_value(player, "Day", "魔魄经验", 200).unwrap();
     };
 
     // Act
-    let run = exchange_run_after(&cats, &SOUL, 80, 10, SOUL_TEN, nearly);
+    let run = exchange_run_after(&cats, &SOUL, 80, 10, SOUL_TEN, many_already);
 
-    // Assert
-    assert_eq!(held(&run, "魔魄"), 7);
-    assert_eq!(day_souls(&run.player), rule.daily_count);
+    // Assert: all 10 souls exchanged without refusal and still grant fixed exp.
+    assert_eq!(held(&run, "魔魄"), 0);
+    assert_eq!(day_souls(&run.player), 210);
+    assert!(run.player.exp >= rule.exp * 10, "{}", run.player.exp);
     let refusals = run.system.iter().filter(|line| line.contains("请明日再来"));
-    assert_eq!(refusals.count(), 1);
+    assert_eq!(refusals.count(), 0);
 }

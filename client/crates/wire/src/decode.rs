@@ -893,6 +893,8 @@ fn char_(c: p::SnapChar) -> CharSnap {
         // SnapChar has no initial PK-mode field yet; the first authoritative
         // S2cPkUpdate reconciles this local default.
         pk_mode: 0,
+        feud_lock_remaining_ms: 0,
+        is_red: i64::from(c.honor()) >= xlqy_core::pk_mode::CLIENT_RED_NAME_VALUE,
         body_transformed: c.body_transformed(),
         rank: c.rank() as i64,
         asc_class: ascension_class(c.asc_class()),
@@ -3712,11 +3714,7 @@ pub enum S2cKind {
         gold: u64,
         store_gold: u64,
     },
-    PkUpdate {
-        pk: i32,
-        honor: i32,
-        fame: i32,
-    },
+    PkUpdate { pk: i32, honor: i32, fame: i32, feud_lock_remaining_ms: u64, is_red: bool },
     SkillList {
         skills: Vec<SkillEntry>,
         quick_skill_ids: [String; 10],
@@ -4280,11 +4278,7 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
             None => S2cKind::Other(message_kind),
         },
         p::AnyS2c::S2cPkUpdate => match w.msg_as_s2c_pk_update() {
-            Some(update) => S2cKind::PkUpdate {
-                pk: update.pk(),
-                honor: update.honor(),
-                fame: update.fame(),
-            },
+            Some(u) => S2cKind::PkUpdate { pk: u.pk(), honor: u.honor(), fame: u.fame(), feud_lock_remaining_ms: u.feud_lock_remaining_ms(), is_red: u.is_red() },
             None => S2cKind::Other(message_kind),
         },
         p::AnyS2c::S2cSkillList => match w.msg_as_s2c_skill_list() {
@@ -5418,10 +5412,12 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             world.map_pk_mode = *pk_mode;
             true
         }
-        S2cKind::PkUpdate { pk, honor, fame } => {
+        S2cKind::PkUpdate { pk, honor, fame, feud_lock_remaining_ms, is_red } => {
             world.char.pk_mode = (*pk).clamp(0, 2) as u8;
             world.char.honor = i64::from(*honor);
             world.char.fame = i64::from(*fame);
+            world.char.feud_lock_remaining_ms = *feud_lock_remaining_ms;
+            world.char.is_red = *is_red || i64::from(*honor) >= xlqy_core::pk_mode::CLIENT_RED_NAME_VALUE;
             true
         }
         S2cKind::SkillList {

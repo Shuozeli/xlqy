@@ -314,13 +314,22 @@ func build_character(host: Control, snap: Dictionary, on_close: Callable, on_ope
 	var hr: HBoxContainer = sh["header_right"]
 	hr.add_child(UIKit.label("PK模式:", 13, UIKit.COL_MUTED))
 	var pkm := UIKit.i(hero, "pkMode", 0)
+	var feud_lock_ms := UIKit.i(hero, "feudLockMs", 0)
 	var pk_defs := [[0, "和平"], [1, "切磋"], [2, "仇杀"]]
 	for pd in pk_defs:
 		var m_val: int = pd[0]
+		var locked_out := feud_lock_ms > 0 and m_val != 2
 		var pb := UIKit.btn(pd[1], "char.pk.%d" % m_val, "active" if pkm == m_val else "default", 14, 38.0)
 		pb.custom_minimum_size = Vector2(68, 38)
+		pb.disabled = locked_out
 		pb.pressed.connect(func() -> void: UIKit.act("set_pk", "", m_val))
 		hr.add_child(pb)
+	if feud_lock_ms > 0:
+		var total_mins := int((feud_lock_ms + 59999) / 60000)
+		var hrs := int(total_mins / 60)
+		var mins := total_mins % 60
+		var lock_txt := "锁:%d时%d分" % [hrs, mins] if hrs > 0 else "锁:%d分" % maxi(mins, 1)
+		hr.add_child(UIKit.label(lock_txt, 12, UIKit.COL_DANGER))
 
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 16)

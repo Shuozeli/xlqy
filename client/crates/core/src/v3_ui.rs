@@ -366,14 +366,8 @@ mod snapshot_tests {
 
         let coords = parse_chat_coords("【世界Boss】「武当魔尊」刷新于 [武当山 (1280, 960)]！");
         assert_eq!(coords.len(), 1);
-        assert_eq!(
-            click_chat_coord("武当山", &coords[0]),
-            UiChatCoordClickResult::WalkTo { x: 1280, y: 960 }
-        );
-        assert!(matches!(
-            click_chat_coord("杭州城", &coords[0]),
-            UiChatCoordClickResult::UseLandScrollHint(_)
-        ));
+        assert_eq!(click_chat_coord("武当山", &coords[0]), UiChatCoordClickResult::WalkTo { x: 1280, y: 960 });
+        assert!(matches!(click_chat_coord("杭州城", &coords[0]), UiChatCoordClickResult::UseLandScrollHint(_)));
     }
 
     #[test]

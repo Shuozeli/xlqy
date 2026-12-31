@@ -316,6 +316,35 @@ impl MapInstance {
             owner,
             protect_ticks: 30,
             life_ticks: 90,
+            dropped_by_account: String::new(),
+        });
+        id
+    }
+
+    /// 3.0.8 red-player PvP death drop: 60s priority for the killer and tagged
+    /// with the victim's account so same-IP accounts cannot pick it up.
+    pub(crate) fn drop_pvp_item_with_rng<R: Rng>(
+        &mut self,
+        item: ItemSlot,
+        x: u16,
+        y: u16,
+        owner: String,
+        dropped_by_account: String,
+        rng: &mut R,
+    ) -> String {
+        const SOURCE_ID_CHARS: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+        let id: String = (0..10)
+            .map(|_| SOURCE_ID_CHARS[rng.gen_range(0..SOURCE_ID_CHARS.len())] as char)
+            .collect();
+        self.floor_items.push(FloorItem {
+            id: id.clone(),
+            item,
+            x,
+            y,
+            owner,
+            protect_ticks: 60,
+            life_ticks: 90,
+            dropped_by_account,
         });
         id
     }

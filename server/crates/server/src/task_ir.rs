@@ -1581,6 +1581,7 @@ pub(crate) enum TaskWorldAction {
     /// current map before its wanted announcement and possible prison move.
     /// Carry only the public nearby-player projection across that deferred
     /// save-before-publish boundary.
+    #[allow(dead_code)]
     MapPlayerChanged {
         map_id: String,
         player: xlqy3_shared::models::NpcView,
@@ -5278,99 +5279,84 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             "GetHonor" => {
                 variables.insert(
                     argument_variable(instruction, 0)?.to_string(),
-                    i64::from(self.player.honor),
+                    i64::from(self.player.honor_v2),
                 );
             }
             "AddHonor" => {
                 let value = i32::try_from(source_scanned_integer_or(instruction, 0, 0))
                     .context("AddHonor value outside source integer")?;
-                // GameMain.cpp uses the configured value only when it is
-                // greater than twenty. The selected GameServer.inc omits the
-                // key, so GetInteger retains its source default of 100.
-                const SOURCE_PRISON_HONOR: i32 = 100;
-                const SOURCE_PRISON_MAP: &str = r"\map\海岛\桃花岛.map";
-                const SOURCE_PRISON_X: u16 = 12_800;
-                const SOURCE_PRISON_Y: u16 = 10_000;
-
-                let resulting_honor = self.player.honor.wrapping_add(value).max(0);
-                let prison =
-                    value > 0 && resulting_honor >= SOURCE_PRISON_HONOR && SOURCE_PRISON_HONOR > 20;
-                anyhow::ensure!(
-                    !(prison
-                        && !self.player.dead
-                        && self
-                            .world_actions
-                            .iter()
-                            .any(|action| matches!(action, TaskWorldAction::TaskTravelBarrier))),
-                    "multiple positive AddHonor prison moves in one source advance are unsupported"
-                );
-                // Resolve every fallible travel dependency before changing the
-                // player. A rejected web transaction must not leave the
-                // direct host fixture partially advanced.
-                let prison_destination = if prison && !self.player.dead {
-                    let portals = self.portals.ok_or_else(|| {
-                        anyhow!("positive AddHonor requires the source map catalogue")
-                    })?;
-                    let map_id = portals
-                        .resolve_script_map(SOURCE_PRISON_MAP)
-                        .ok_or_else(|| anyhow!("source prison map is unavailable"))?
-                        .to_string();
-                    let save_fight_map = self.source_map_pk_mode(&self.player.map)? == 1;
-                    Some((map_id, save_fight_map))
+                // 3.0.8: scripts cannot decrease PK value (善缘果 wash-red removed);
+                // red players must clear honor_v2 via daily tasks.
+                if value < 0 {
+                    self.effects.system_messages.push(
+                        xlqy3_shared::tr!("善缘果等道具已无法消除PK值，请通过完成每日任务消除")
+                            .into(),
+                    );
                 } else {
-                    None
-                };
+                    const SOURCE_PRISON_HONOR: i32 = 100;
+                    const SOURCE_PRISON_MAP: &str = r"\map\海岛\桃花岛.map";
+                    const SOURCE_PRISON_X: u16 = 12_800;
+                    const SOURCE_PRISON_Y: u16 = 10_000;
 
-                self.player.honor = resulting_honor;
-                // AddSpcHonor broadcasts NM_SPC_HONOR even when the clamp
-                // leaves the score unchanged. Retain the durable boundary so
-                // the actor and nearby-player projection publish only after
-                // the owning item transaction commits.
-                self.mutated = true;
-                self.effects.honor_changed = true;
-
-                if value > 0 && self.player.honor > 20 {
-                    if prison_destination.is_some() {
-                        let skills = self.skills.ok_or_else(|| {
-                            anyhow!("AddHonor requires the source skill catalogue")
+                    let resulting_honor = self.player.honor_v2.wrapping_add(value).max(0);
+                    let prison = crate::social::AUTO_PRISON_ON_KILL
+                        && value > 0
+                        && resulting_honor >= SOURCE_PRISON_HONOR
+                        && SOURCE_PRISON_HONOR > 20;
+                    anyhow::ensure!(
+                        !(prison
+                            && !self.player.dead
+                            && self
+                                .world_actions
+                                .iter()
+                                .any(|action| matches!(action, TaskWorldAction::TaskTravelBarrier))),
+                        "multiple positive AddHonor prison moves in one source advance are unsupported"
+                    );
+                    let prison_destination = if prison && !self.player.dead {
+                        let portals = self.portals.ok_or_else(|| {
+                            anyhow!("positive AddHonor requires the source map catalogue")
                         })?;
-                        self.world_actions.push(TaskWorldAction::MapPlayerChanged {
-                            map_id: self.player.map.clone(),
-                            // The world adds the mounted composite when it
-                            // publishes the view (`GameData::complete_view`).
-                            player: crate::world::player_view_with(self.player, skills, None),
+                        let map_id = portals
+                            .resolve_script_map(SOURCE_PRISON_MAP)
+                            .ok_or_else(|| anyhow!("source prison map is unavailable"))?
+                            .to_string();
+                        let save_fight_map = self.source_map_pk_mode(&self.player.map)? == 1;
+                        Some((map_id, save_fight_map))
+                    } else {
+                        None
+                    };
+
+                    self.player.honor_v2 = resulting_honor;
+                    self.mutated = true;
+                    self.effects.honor_changed = true;
+
+                    if prison {
+                        let hours = self.player.honor_v2 / 4;
+                        let seconds = hours.wrapping_mul(3_600);
+                        self.player.source_flags[crate::source_flags::PUNISH] = seconds;
+                        self.player.source_flags[crate::source_flags::BLOCK] = seconds;
+                        self.player.return_map = SOURCE_PRISON_MAP.into();
+                        self.player.return_x = SOURCE_PRISON_X;
+                        self.player.return_y = SOURCE_PRISON_Y;
+                        self.effects.state_changed = true;
+
+                        if let Some((map_id, save_fight_map)) = prison_destination {
+                            if save_fight_map {
+                                self.player.fight_map = self.player.map.clone();
+                                self.player.fight_x = self.player.x;
+                                self.player.fight_y = self.player.y;
+                            }
+                            self.world_actions.push(TaskWorldAction::TaskTravelBarrier);
+                            self.relocate(map_id, SOURCE_PRISON_X, SOURCE_PRISON_Y);
+                        }
+                        self.world_actions.push(TaskWorldAction::WorldMessage {
+                            text: xlqy3_shared::tr!(
+                                "『{}』因杀人过多被系统流放{}小时",
+                                self.player.name,
+                                hours
+                            ),
                         });
                     }
-                    self.world_actions.push(TaskWorldAction::WorldMessage {
-                        text: xlqy3_shared::tr!("『{}』因杀人过多被系统通缉", self.player.name),
-                    });
-                }
-                if prison {
-                    let hours = self.player.honor / 4;
-                    let seconds = hours.wrapping_mul(3_600);
-                    self.player.source_flags[crate::source_flags::PUNISH] = seconds;
-                    self.player.source_flags[crate::source_flags::BLOCK] = seconds;
-                    self.player.return_map = SOURCE_PRISON_MAP.into();
-                    self.player.return_x = SOURCE_PRISON_X;
-                    self.player.return_y = SOURCE_PRISON_Y;
-                    self.effects.state_changed = true;
-
-                    if let Some((map_id, save_fight_map)) = prison_destination {
-                        if save_fight_map {
-                            self.player.fight_map = self.player.map.clone();
-                            self.player.fight_x = self.player.x;
-                            self.player.fight_y = self.player.y;
-                        }
-                        self.world_actions.push(TaskWorldAction::TaskTravelBarrier);
-                        self.relocate(map_id, SOURCE_PRISON_X, SOURCE_PRISON_Y);
-                    }
-                    self.world_actions.push(TaskWorldAction::WorldMessage {
-                        text: xlqy3_shared::tr!(
-                            "『{}』因杀人过多被系统流放{}小时",
-                            self.player.name,
-                            hours
-                        ),
-                    });
                 }
             }
             "GetMapPk" => {
@@ -7081,6 +7067,61 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                     policy: TaskRemoteRecallPolicy::NamedPlayer,
                                 },
                             ));
+                        }
+                    }
+                }
+            }
+            "GotoRedPlayer" => {
+                anyhow::ensure!(
+                    instruction.arguments.len() == 1,
+                    "GotoRedPlayer requires one source task-string variable"
+                );
+                if crate::social::is_red_v2(self.player) || crate::social::is_feud_locked(self.player)
+                {
+                    self.effects.system_messages.push(
+                        xlqy3_shared::tr!("红名或仇杀锁定期间无法使用红名传送符").into(),
+                    );
+                } else {
+                    let variable = argument_variable(instruction, 0)?;
+                    let target_name = self
+                        .player
+                        .task_strings
+                        .get(variable)
+                        .cloned()
+                        .unwrap_or_default();
+                    let target = self
+                        .online_players
+                        .ok_or_else(|| {
+                            anyhow!(
+                                "GotoRedPlayer requires the authoritative online-player snapshot"
+                            )
+                        })?
+                        .players
+                        .iter()
+                        .find(|target| target.name == target_name);
+                    match target {
+                        None => self
+                            .effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("你要追踪的红名角色不在线").into()),
+                        Some(target) if target.honor < crate::social::RED_NAME_VALUE => self
+                            .effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("对方不是红名，无法传送").into()),
+                        Some(target) if target.punished => self
+                            .effects
+                            .system_messages
+                            .push(xlqy3_shared::tr!("对方正在流放中，无法传送").into()),
+                        Some(target)
+                            if !self.maps.is_some_and(|maps| maps.contains_key(&target.map))
+                                || self.source_map_pk_mode(&target.map)? >= 2 =>
+                        {
+                            self.effects
+                                .system_messages
+                                .push(xlqy3_shared::tr!("对方所在的地图无法传送").into());
+                        }
+                        Some(target) => {
+                            self.relocate(target.map.clone(), target.x, target.y);
                         }
                     }
                 }
@@ -16280,7 +16321,7 @@ mod tests {
             married: true,
             partner: "青岚".into(),
             favor: 432,
-            honor: 17,
+            honor_v2: 17,
             map: "七星洞二层".into(),
             ..PlayerState::default()
         };
@@ -25658,8 +25699,10 @@ mod tests {
 
     #[test]
     fn source_add_honor_clamps_announces_and_applies_the_selected_prison_profile() {
+        // 3.0.8: negative AddHonor (善缘果) is blocked and never reduces honor_v2.
         let mut player = PlayerState {
-            honor: 2,
+            honor: 5,
+            honor_v2: 30,
             ..PlayerState::default()
         };
         let mut variables = HashMap::new();
@@ -25670,196 +25713,134 @@ mod tests {
             "AddHonor",
             vec![argument("integer", "-1", serde_json::json!(-1))],
         );
-        assert_eq!(host.player.honor, 1);
-        assert!(host.mutated);
-        assert!(host.effects.honor_changed);
-        assert!(!host.effects.fame_changed);
-        assert!(!host.effects.state_changed);
-        assert!(host.world_actions.is_empty());
+        assert_eq!(host.player.honor, 5);
+        assert_eq!(host.player.honor_v2, 30);
+        assert!(!host.mutated);
+        assert!(host
+            .effects
+            .system_messages
+            .iter()
+            .any(|msg| msg.contains("每日任务")));
 
-        let mut zero = PlayerState::default();
-        let mut zero_host = PlayerTaskHost::new(&mut zero);
+        // Positive AddHonor updates honor_v2 without wanted broadcasts (and without
+        // automatic exile while AUTO_PRISON_ON_KILL is false).
+        let mut killer = PlayerState {
+            name: "测试红名".into(),
+            honor: 2,
+            honor_v2: 20,
+            ..PlayerState::default()
+        };
+        let mut killer_host = PlayerTaskHost::new(&mut killer);
         invoke_player_host(
-            &mut zero_host,
+            &mut killer_host,
             &mut variables,
             "AddHonor",
-            vec![argument("integer", "-1", serde_json::json!(-1))],
+            vec![argument("integer", "30", serde_json::json!(30))],
         );
-        assert_eq!(zero_host.player.honor, 0);
+        assert_eq!(killer_host.player.honor, 2);
+        assert_eq!(killer_host.player.honor_v2, 50);
+        assert!(killer_host.mutated && killer_host.effects.honor_changed);
         assert!(
-            zero_host.mutated && zero_host.effects.honor_changed,
-            "AddSpcHonor still broadcasts the clamped score"
+            killer_host.world_actions.is_empty(),
+            "3.0.8 removes wanted broadcasts"
         );
+    }
 
-        let mut wanted = PlayerState {
-            name: "通缉测试者".into(),
-            honor: 20,
-            ..PlayerState::default()
-        };
-        let mut wanted_host = PlayerTaskHost::new(&mut wanted);
-        invoke_player_host(
-            &mut wanted_host,
-            &mut variables,
-            "AddHonor",
-            vec![argument("integer", "1", serde_json::json!(1))],
-        );
-        assert_eq!(wanted_host.player.honor, 21);
-        assert_eq!(
-            wanted_host.world_actions,
-            [TaskWorldAction::WorldMessage {
-                text: "『通缉测试者』因杀人过多被系统通缉".into()
-            }]
-        );
-        assert!(!wanted_host.effects.travel_changed);
-
-        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        let portals =
-            crate::teleport::SourcePortalCatalogue::load(&data).expect("source map catalogue");
+    #[test]
+    fn goto_red_player_teleports_white_pursuer_and_blocks_red_or_locked_caller() {
         let mut maps = HashMap::new();
-        let mut origin = crate::world::MapInstance::new("太湖".into());
-        origin.pk_mode = 1;
-        maps.insert(origin.name.clone(), origin);
-        maps.insert(
-            "桃花岛".into(),
-            crate::world::MapInstance::new("桃花岛".into()),
-        );
-        let mut prison_script = fixture_script(vec![
-            {
-                let mut instruction = row("proc", 1);
-                instruction.name = "Main".into();
-                instruction
-            },
-            {
-                let mut instruction = row("host_call", 2);
-                instruction.host_name = "AddHonor".into();
-                instruction.arguments = vec![argument("integer", "1", serde_json::json!(1))];
-                instruction
-            },
-            row("end_proc", 3),
-        ]);
-        prison_script.runtime = "server".into();
-        prison_script.id = "task/test/positive-honor.txt".into();
-        prison_script.virtual_path = r"\Task\test\positive-honor.txt".into();
-        let mut prisoned = PlayerState {
-            name: "流放测试者".into(),
-            honor: 99,
-            map: "太湖".into(),
-            x: 4_000,
-            y: 5_000,
-            ..PlayerState::default()
-        };
-        let mut session = TaskDialogueSession::new(&prison_script, "honor/test".into(), &prisoned)
-            .expect("positive AddHonor session");
-        let advance = session
-            .start_with_world_runtime(
-                &mut prisoned,
-                &crate::task_objectives::TaskObjectiveCatalogue::default(),
-                &crate::items::ItemCatalogue::default(),
-                &crate::crafting::CraftingCatalogue::default(),
-                &crate::skills::SkillCatalogue::default(),
-                &TaskIrCatalogue::load(&data).expect("source task IR"),
-                &maps,
-                &portals,
-                &crate::flowers::SourceFlowerCatalogue::default(),
-                &mut crate::death_scripts::SourceDeathScriptCatalogue::default(),
-            )
-            .expect("apply positive AddHonor prison path");
-        assert_eq!(
-            (
-                prisoned.honor,
-                prisoned.map.as_str(),
-                prisoned.x,
-                prisoned.y,
-                prisoned.return_map.as_str(),
-                prisoned.return_x,
-                prisoned.return_y,
-                prisoned.fight_map.as_str(),
-                prisoned.fight_x,
-                prisoned.fight_y,
-            ),
-            (
-                100,
-                "桃花岛",
-                12_800,
-                10_000,
-                r"\map\海岛\桃花岛.map",
-                12_800,
-                10_000,
-                "太湖",
-                4_000,
-                5_000,
-            )
-        );
-        assert_eq!(
-            (
-                prisoned.source_flags[crate::source_flags::PUNISH],
-                prisoned.source_flags[crate::source_flags::BLOCK],
-            ),
-            (90_000, 90_000)
-        );
-        assert!(advance.mutated);
-        assert!(advance.effects.honor_changed);
-        assert!(advance.effects.state_changed);
-        assert!(advance.effects.travel_changed);
-        assert!(matches!(
-            advance.world_actions.as_slice(),
-            [
-                TaskWorldAction::MapPlayerChanged { map_id, player },
-                TaskWorldAction::WorldMessage { text: wanted },
-                TaskWorldAction::TaskTravelBarrier,
-                TaskWorldAction::WorldMessage { text: exiled },
-            ] if map_id == "太湖"
-                && player.honor == 100
-                && player.x == 4_000
-                && player.y == 5_000
-                && wanted == "『流放测试者』因杀人过多被系统通缉"
-                && exiled == "『流放测试者』因杀人过多被系统流放25小时"
-        ));
+        let mut town = crate::world::MapInstance::new("杭州城".into());
+        town.pk_mode = 0;
+        let mut field = crate::world::MapInstance::new("太湖".into());
+        field.pk_mode = 1;
+        maps.insert(town.name.clone(), town);
+        maps.insert(field.name.clone(), field);
 
-        let mut dead = PlayerState {
-            name: "死亡流放者".into(),
-            honor: 99,
+        let mut red_target = online_player(
+            "红名目标",
+            xlqy3_shared::models::Gender::Male,
+            "",
+            "杭州城",
+            4_200,
+            3_600,
+        );
+        red_target.honor = 30;
+        let white_target = online_player(
+            "白名路人",
+            xlqy3_shared::models::Gender::Female,
+            "",
+            "太湖",
+            1_000,
+            1_000,
+        );
+        let online = source_connections(2, vec![red_target, white_target]);
+
+        let mut pursuer = PlayerState {
+            name: "追击者".into(),
             map: "太湖".into(),
-            x: 4_000,
-            y: 5_000,
-            dead: true,
+            x: 1_200,
+            y: 1_200,
             ..PlayerState::default()
         };
-        let mut dead_host = PlayerTaskHost::new(&mut dead);
+        pursuer.task_strings.insert("Name".into(), "红名目标".into());
+        let mut variables = HashMap::new();
+        let mut host = PlayerTaskHost::new(&mut pursuer);
+        host.maps = Some(&maps);
+        host.online_players = Some(&online);
         invoke_player_host(
-            &mut dead_host,
+            &mut host,
             &mut variables,
-            "AddHonor",
-            vec![argument("integer", "1", serde_json::json!(1))],
+            "GotoRedPlayer",
+            vec![argument("variable", "Name", serde_json::Value::Null)],
         );
-        assert_eq!(
-            (
-                dead_host.player.map.as_str(),
-                dead_host.player.x,
-                dead_host.player.y,
-                dead_host.player.return_map.as_str(),
-                dead_host.effects.travel_changed,
-            ),
-            (
-                "太湖",
-                4_000,
-                5_000,
-                r"\map\海岛\桃花岛.map",
-                false,
-            ),
-            "SendSpcToPrison changes a dead player's flags/return point but does not call SpcGotoReturnMap"
+        assert_eq!((host.player.map.as_str(), host.player.x, host.player.y), ("杭州城", 4_200, 3_600));
+        assert!(host.effects.travel_changed);
+
+        // White target is refused.
+        let mut pursuer2 = PlayerState {
+            name: "追击者二".into(),
+            map: "太湖".into(),
+            x: 1_200,
+            y: 1_200,
+            ..PlayerState::default()
+        };
+        pursuer2.task_strings.insert("Name".into(), "白名路人".into());
+        let mut host2 = PlayerTaskHost::new(&mut pursuer2);
+        host2.maps = Some(&maps);
+        host2.online_players = Some(&online);
+        invoke_player_host(
+            &mut host2,
+            &mut variables,
+            "GotoRedPlayer",
+            vec![argument("variable", "Name", serde_json::Value::Null)],
         );
-        assert_eq!(
-            dead_host.world_actions,
-            [
-                TaskWorldAction::WorldMessage {
-                    text: "『死亡流放者』因杀人过多被系统通缉".into(),
-                },
-                TaskWorldAction::WorldMessage {
-                    text: "『死亡流放者』因杀人过多被系统流放25小时".into(),
-                },
-            ]
+        assert!(!host2.effects.travel_changed);
+        assert!(host2
+            .effects
+            .system_messages
+            .iter()
+            .any(|msg| msg.contains("不是红名")));
+
+        // Red caller is refused.
+        let mut red_caller = PlayerState {
+            name: "红名追击者".into(),
+            honor_v2: 30,
+            map: "太湖".into(),
+            x: 1_200,
+            y: 1_200,
+            ..PlayerState::default()
+        };
+        red_caller.task_strings.insert("Name".into(), "红名目标".into());
+        let mut host3 = PlayerTaskHost::new(&mut red_caller);
+        host3.maps = Some(&maps);
+        host3.online_players = Some(&online);
+        invoke_player_host(
+            &mut host3,
+            &mut variables,
+            "GotoRedPlayer",
+            vec![argument("variable", "Name", serde_json::Value::Null)],
         );
+        assert!(!host3.effects.travel_changed);
     }
 
     #[test]

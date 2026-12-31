@@ -83,6 +83,13 @@ pub(super) fn handle_in(
         world.equipment_refine_pending.remove(&player.name);
         return Vec::new();
     }
+    if action == EquipmentUpgradeAction::Confirm && crate::social::is_red_v2(player) {
+        return vec![rejected_result(
+            EquipmentUpgradeReject::NotOpen,
+            xlqy3_shared::tr!("红名期间禁止打造或升级装备"),
+            mode,
+        )];
+    }
     if !window_open(&world, player) {
         world.equipment_upgrade_windows.remove(&player.name);
         world.equipment_refine_pending.remove(&player.name);
