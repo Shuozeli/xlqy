@@ -69,7 +69,7 @@
 - **Changes**:
   - Added `auth_blocking` (`MAX_CONCURRENT_AUTH_HASHES = 4`) and bounded `storage_blocking` (`MAX_CONCURRENT_STORAGE_BLOCKING = 16`) in `server/crates/server/src/runtime.rs`, routing `db::register_account` and `db::verify_account` through `auth_blocking`.
   - Added reusable headless WASM + Docker load-test suite in `tools/loadtest/` (`wasm_worker.mjs`, `run_loadtest.mjs`, `README.md`) supporting `login-burst` and `combat` modes.
-  - Documented full root cause and 100 / 500 / 1,000-bot results in `docs/postmortem/2026-12-18-login-argon2-oom-and-wasm-loadtest.md`.
+  - Documented full root cause and 100 / 500 / 1,000-bot results in `docs/postmortems/2026-12-18-login-argon2-oom-and-wasm-loadtest.md`.
 - **Verification**:
   - `runtime::debug_clock_tests::auth_blocking_caps_concurrent_password_hashes` (ok), `module_size_ratchet` (2/2 ok).
   - 2G / 2CPU Docker stress tests: 1,000-account `login-burst` (`1000/1000 authed`, `pids <= 11`, `749 MiB` peak, `0 OOM`), and 1,000-account `combat` (`1000/1000 fighting`, `0` disconnects, `1.648 GiB` steady RAM, `114%` CPU, `pids = 4`, `0 OOM`).

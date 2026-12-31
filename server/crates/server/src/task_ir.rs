@@ -51,6 +51,9 @@ pub(crate) mod soul_exp;
 #[cfg(test)]
 mod exp_pill_tests;
 mod item_use_guards;
+mod fbs;
+#[cfg(test)]
+mod fbs_tests;
 mod free_guild_creation;
 #[cfg(test)]
 mod free_guild_creation_tests;
@@ -102,12 +105,15 @@ use xlqy3_shared::models::{
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct TaskIrCatalogue {
+    #[allow(dead_code)] // source-schema mirror, validated in legacy JSON differential tests
     pub schema_version: u32,
+    #[allow(dead_code)] // source-schema mirror, validated in legacy JSON differential tests
     pub contract: TaskIrContract,
     pub summary: TaskIrSummary,
     pub client_scripts: Vec<IrScript>,
     pub server_scripts: Vec<IrScript>,
     #[serde(default)]
+    #[allow(dead_code)] // source-schema mirror, validated in legacy JSON differential tests
     pub task_definitions: Vec<serde_json::Value>,
     /// Exact case-sensitive task ID -> server-owned reset capability.
     ///
@@ -125,13 +131,12 @@ pub struct TaskIrCatalogue {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+#[allow(dead_code)] // source-schema mirror, validated in legacy JSON differential tests
 pub struct TaskIrContract {
     pub format: String,
     pub authority: String,
     pub client_execution: String,
-    #[allow(dead_code)] // source-schema mirror, kept for export/diff audits
     pub browser_boundary: String,
-    #[allow(dead_code)] // source-schema mirror, kept for export/diff audits
     pub lua_boundary: String,
     pub unsupported_policy: String,
 }
@@ -140,6 +145,7 @@ pub struct TaskIrContract {
 pub struct TaskIrSummary {
     pub client_script_count: usize,
     pub server_script_count: usize,
+    #[allow(dead_code)] // source-schema mirror, validated in legacy JSON differential tests
     pub definition_count: usize,
     pub instruction_count: usize,
     #[allow(dead_code)] // source-schema mirror, kept for export/diff audits
@@ -209,6 +215,7 @@ pub struct TaskResetCapability {
     pub delete_task_log_call_count: usize,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct TaskResetPresentationCatalogue {
     schema_version: u32,
@@ -222,6 +229,7 @@ struct TaskResetPresentationCatalogue {
 }
 
 /// Source `[层次]` keys of one task record (TaskLog.cpp:175-186), in file order.
+#[cfg(test)]
 #[derive(Debug, Clone, Deserialize)]
 struct TaskPresentationHierarchy {
     id: String,
@@ -229,6 +237,7 @@ struct TaskPresentationHierarchy {
     hierarchy: Vec<TaskPresentationHierarchyLevel>,
 }
 
+#[cfg(test)]
 #[derive(Debug, Clone, Deserialize)]
 struct TaskPresentationHierarchyLevel {
     value: String,
@@ -249,12 +258,14 @@ pub struct TaskQueryDestination {
     pub y: i32,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct TaskOfferNpc {
     name: String,
     rows: Vec<TaskOfferRow>,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct TaskOfferRow {
     task_id: String,
@@ -262,12 +273,14 @@ struct TaskOfferRow {
     query_level: i32,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct TaskPresentationMap {
     name: String,
     placements: Vec<TaskPresentationPlacement>,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct TaskPresentationPlacement {
     name: String,
@@ -275,6 +288,7 @@ struct TaskPresentationPlacement {
     y: i32,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct TaskResetPresentationContract {
     format: String,
@@ -283,6 +297,7 @@ struct TaskResetPresentationContract {
     browser_execution: String,
 }
 
+#[cfg(test)]
 #[derive(Debug, Deserialize)]
 struct TaskResetPresentationSummary {
     reset_capability_count: usize,
@@ -345,6 +360,9 @@ pub struct IrInstruction {
     pub token: String,
     #[serde(default)]
     pub reason: String,
+    /// Precomputed matching `EndIf` instruction index for `op == "if"`.
+    #[serde(skip)]
+    pub(crate) jump_target: Option<usize>,
 }
 
 fn default_reachable() -> bool {
@@ -448,6 +466,63 @@ impl TaskIrCatalogue {
 
 impl TaskIrCatalogue {
     pub fn load(data_dir: &Path) -> Result<Self> {
+        let path = data_dir.join("tasks/scripts.fbs");
+        let raw = std::fs::read(&path)
+            .with_context(|| format!("read compiled script IR {}", path.display()))?;
+        let (mut catalogue, _audit) = fbs::decode_catalogue(&raw)
+            .with_context(|| format!("decode compiled script IR {}", path.display()))?;
+        catalogue.apply_load_time_patches(data_dir)?;
+        catalogue.precompute_if_jumps();
+        Ok(catalogue)
+    }
+
+    fn apply_load_time_patches(&mut self, data_dir: &Path) -> Result<()> {
+        self.repair_source_lines()?;
+        self.ask_for_one_or_more()?;
+        self.close_gear_conversion()?;
+        self.install_ouyezi_upgrade_window()?;
+        self.install_ouyezi_enhance_prompt()?;
+        self.install_free_guild_creation()?;
+        self.remove_cash_menu_pages(&crate::shop::removed_cash_pages(data_dir)?)?;
+        self.install_exp_pill_value()?;
+        self.install_item_use_guards()?;
+        self.install_daily_soul_exp()?;
+        self.install_weekly_eight_immortals()?;
+        self.install_daily_event_rewards()?;
+        self.pay_couples_once()?;
+        self.ask_both_of_a_couple()?;
+        self.ask_before_a_divorce()?;
+        self.ask_master_and_apprentice()?;
+        self.replace_quest_pieces_once()?;
+        self.tell_that_quests_need_two()?;
+        self.remove_ascension_exp_pills()?;
+        solo_team_gate::mark_handoff_pair_dependencies(self);
+        Ok(())
+    }
+
+    fn precompute_if_jumps(&mut self) {
+        for script in self
+            .client_scripts
+            .iter_mut()
+            .chain(&mut self.server_scripts)
+        {
+            let targets: Vec<Option<usize>> = (0..script.instructions.len())
+                .map(|idx| {
+                    (script.instructions[idx].op == "if")
+                        .then(|| matching_end_if(&script.instructions, idx))
+                        .flatten()
+                })
+                .collect();
+            for (ins, target) in script.instructions.iter_mut().zip(targets) {
+                ins.jump_target = target;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+impl TaskIrCatalogue {
+    pub(crate) fn load_from_json(data_dir: &Path) -> Result<Self> {
         let path = data_dir.join("tasks/task_ir.json");
         let raw = std::fs::read_to_string(&path)
             .with_context(|| format!("read task IR {}", path.display()))?;
@@ -470,27 +545,9 @@ impl TaskIrCatalogue {
         {
             bail!("task IR summary does not match catalogue payload");
         }
-        catalogue.repair_source_lines()?;
-        catalogue.ask_for_one_or_more()?;
-        catalogue.close_gear_conversion()?;
         catalogue.load_reset_capabilities(data_dir)?;
-        catalogue.install_ouyezi_upgrade_window()?;
-        catalogue.install_ouyezi_enhance_prompt()?;
-        catalogue.install_free_guild_creation()?;
-        catalogue.remove_cash_menu_pages(&crate::shop::removed_cash_pages(data_dir)?)?;
-        catalogue.install_exp_pill_value()?;
-        catalogue.install_item_use_guards()?;
-        catalogue.install_daily_soul_exp()?;
-        catalogue.install_weekly_eight_immortals()?;
-        catalogue.install_daily_event_rewards()?;
-        catalogue.pay_couples_once()?;
-        catalogue.ask_both_of_a_couple()?;
-        catalogue.ask_before_a_divorce()?;
-        catalogue.ask_master_and_apprentice()?;
-        catalogue.replace_quest_pieces_once()?;
-        catalogue.tell_that_quests_need_two()?;
-        catalogue.remove_ascension_exp_pills()?;
-        solo_team_gate::mark_handoff_pair_dependencies(&mut catalogue);
+        catalogue.apply_load_time_patches(data_dir)?;
+        catalogue.precompute_if_jumps();
         Ok(catalogue)
     }
 
@@ -722,7 +779,9 @@ impl TaskIrCatalogue {
             .collect();
         Ok(())
     }
+}
 
+impl TaskIrCatalogue {
     /// Source `[层次]` parent nodes of a task's log entry; empty for none.
     pub fn task_hierarchy(&self, task_id: &str) -> &[String] {
         self.task_hierarchies
@@ -11527,7 +11586,9 @@ impl TaskVm {
                     if taken {
                         self.refusals.branch(instruction);
                         self.pc += 1;
-                    } else if let Some(end_if) = matching_end_if(&self.script.instructions, self.pc)
+                    } else if let Some(end_if) = instruction
+                        .jump_target
+                        .or_else(|| matching_end_if(&self.script.instructions, self.pc))
                     {
                         // KsScript::DoIf resumes at the EndIf node itself,
                         // which the interpreter then steps over.

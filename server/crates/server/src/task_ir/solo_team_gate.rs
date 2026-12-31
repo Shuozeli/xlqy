@@ -115,6 +115,9 @@ fn handoffs_need_teammate(catalogue: &TaskIrCatalogue, root: &IrScript) -> bool 
     let mut visited = HashSet::from([root.id.clone()]);
     let mut pending = vec![root];
     while let Some(script) = pending.pop() {
+        if script.source_vm_parse_status == "source-vm-truncated" {
+            return true;
+        }
         for handoff in script
             .instructions
             .iter()

@@ -278,6 +278,7 @@ fn row(op: &str, line: u32) -> IrInstruction {
         resolved_sources: Vec::new(),
         token: String::new(),
         reason: String::new(),
+        jump_target: None,
     }
 }
 
@@ -3830,7 +3831,8 @@ fn golden_box_key_opens_the_original_huiqing_dialogue_branch() {
 #[test]
 fn production_catalogue_loads_every_compiled_selected_source() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let catalogue = TaskIrCatalogue::load(&data).expect("load production task IR");
+    // Audits raw source-archive counts (including comments and unreachable lines).
+    let catalogue = TaskIrCatalogue::load_from_json(&data).expect("load production task IR");
     let objectives =
         crate::task_objectives::TaskObjectiveCatalogue::load(&data).expect("task objectives");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
@@ -4174,7 +4176,7 @@ fn source_add_item_date_uses_character_cutoff_and_exact_item_lists() {
 #[test]
 fn selected_server_add_item_date_surface_is_exactly_the_two_login_calls() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let mut calls = Vec::new();
     for script in &ir.server_scripts {
         for instruction in &script.instructions {
@@ -8584,7 +8586,7 @@ fn set_map_pk_stages_source_resolution_and_same_advance_reads() {
 #[test]
 fn selected_set_map_pk_surface_pins_all_and_reachable_source_calls() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let portals = crate::teleport::SourcePortalCatalogue::load(&data).expect("source portals");
     let mut all = Vec::new();
     let mut reachable = Vec::new();
@@ -8873,7 +8875,7 @@ fn selected_random_spc_pos_items_retain_source_consumption_and_pk_rejection() {
 #[test]
 fn selected_random_spc_pos_surface_is_exactly_the_two_item_scripts() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let mut calls = Vec::new();
     for script in &ir.server_scripts {
         for instruction in &script.instructions {
@@ -9056,7 +9058,7 @@ fn goto_team_head_uses_source_leader_lookup_pk_region_and_actor_only_move() {
 #[test]
 fn selected_goto_team_head_items_preserve_scroll_retention_and_talisman_consumption() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let skills = crate::skills::SkillCatalogue::load(&data);
     let portals = crate::teleport::SourcePortalCatalogue::load(&data).expect("source portals");
@@ -10074,7 +10076,7 @@ fn recall_red_player_uses_source_honor_punishment_and_map_order() {
 #[test]
 fn selected_red_recall_surface_preserves_the_patch_client_handoff() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let item_script = ir
         .script("task/物品/红名召唤符.txt")
@@ -10643,7 +10645,7 @@ fn selected_actor_only_shared_teleport_surface_and_item_consumption_are_exact() 
     use xlqy3_shared::models::Gender;
 
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let skills = crate::skills::SkillCatalogue::load(&data);
     let mut calls = Vec::new();
@@ -13507,7 +13509,7 @@ fn source_random_npc_pos_queues_the_player_local_nearby_action() {
 #[test]
 fn selected_server_random_npc_pos_surface_preserves_reachability_and_calls() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let mut actual = std::collections::BTreeSet::new();
     for script in &ir.server_scripts {
         for instruction in &script.instructions {
@@ -16021,7 +16023,7 @@ fn source_online_reward_grants_complete_intervals_and_reports_exact_time() {
 #[test]
 fn selected_server_give_item_to_all_surface_is_exact_and_catalogue_backed() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("source items");
     let selected = ir
         .server_scripts
@@ -16185,7 +16187,7 @@ fn selected_server_set_team_exp_surface_is_exact_and_inactive() {
 #[test]
 fn selected_server_map_npc_reset_surface_is_exact() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let calls = |host_name: &str| {
         ir.server_scripts
             .iter()
@@ -16390,7 +16392,7 @@ fn selected_server_map_npc_reset_surface_is_exact() {
 #[test]
 fn selected_server_buy_item_for_map_surface_is_exact_and_catalogue_backed() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("source items");
     let selected = ir
         .server_scripts

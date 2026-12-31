@@ -94,7 +94,7 @@ pub(crate) struct EmbeddedHooks {
     /// Fires once: save every session, stop serving, flush, return.
     pub shutdown: tokio::sync::oneshot::Receiver<()>,
     /// Checkpoint-save every session and flush the storage mirror now.
-    pub flush: tokio::sync::mpsc::UnboundedReceiver<
+    pub flush: tokio::sync::mpsc::Receiver<
         tokio::sync::oneshot::Sender<std::result::Result<(), String>>,
     >,
     /// Told once the world is loaded and the listener accepts players.
@@ -784,7 +784,7 @@ fn nobody_left(world: &SharedWorld) -> bool {
 async fn serve_flush_requests(
     game: crate::game_thread::GameHandle,
     world: SharedWorld,
-    mut requests: tokio::sync::mpsc::UnboundedReceiver<
+    mut requests: tokio::sync::mpsc::Receiver<
         tokio::sync::oneshot::Sender<std::result::Result<(), String>>,
     >,
 ) {

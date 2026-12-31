@@ -1185,7 +1185,7 @@ async fn try_reconnect_managed_character(
 
     let (response, response_rx) = tokio::sync::oneshot::channel();
     if command_tx
-        .send(crate::world::ManagedCharacterCommand::Takeover {
+        .try_send(crate::world::ManagedCharacterCommand::Takeover {
             claim_token: claim_token.clone(),
             response,
         })
@@ -1513,7 +1513,9 @@ pub(crate) async fn transition_connected_to_managed(
     until: std::time::Instant,
 ) -> Result<()> {
     let actor_token = uuid::Uuid::new_v4().to_string();
-    let (command_tx, command_rx) = tokio::sync::mpsc::unbounded_channel();
+    const MANAGED_CHARACTER_COMMAND_CAPACITY: usize = 16;
+    let (command_tx, command_rx) =
+        tokio::sync::mpsc::channel(MANAGED_CHARACTER_COMMAND_CAPACITY);
     {
         let mut world = world.lease().await;
         let owns_session = world.owners.owns(&player.name, account, session_token);
@@ -1622,7 +1624,7 @@ pub(crate) async fn release_parked(world: &SharedWorld, whose: impl Fn(&str, &st
             .filter_map(|(_, managed)| {
                 let (response, released) = tokio::sync::oneshot::channel();
                 let command = crate::world::ManagedCharacterCommand::Release { response };
-                managed.command_tx.send(command).ok().map(|()| released)
+                managed.command_tx.try_send(command).ok().map(|()| released)
             })
             .collect::<Vec<_>>()
     };
@@ -1707,7 +1709,7 @@ async fn run_managed_character(
     mut revision: i64,
     mut combat_reward_rx: tokio::sync::mpsc::Receiver<crate::world::CombatSessionEvent>,
     mut remote_recall_rx: tokio::sync::mpsc::Receiver<crate::world::RemoteRecallSessionEvent>,
-    mut command_rx: tokio::sync::mpsc::UnboundedReceiver<crate::world::ManagedCharacterCommand>,
+    mut command_rx: tokio::sync::mpsc::Receiver<crate::world::ManagedCharacterCommand>,
     until: std::time::Instant,
 ) {
     let clock = world.simulation_clock().clone();

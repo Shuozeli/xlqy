@@ -100,7 +100,8 @@ fn data() -> std::path::PathBuf {
 #[test]
 fn no_script_draws_a_number_and_forgets_it() {
     // Arrange
-    let catalogue = TaskIrCatalogue::load(&data()).expect("task IR");
+    // Audits verbatim source-line spacing of `Random(...)` calls in the raw archive.
+    let catalogue = TaskIrCatalogue::load_from_json(&data()).expect("task IR");
     let scripts: Vec<_> = catalogue
         .server_scripts
         .iter()

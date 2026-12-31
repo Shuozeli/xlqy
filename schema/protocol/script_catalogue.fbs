@@ -1,0 +1,219 @@
+// Offline-compiled, server-only Task Script IR v2 binary catalogue.
+//
+// Owned solely by the server runtime (client execution of task scripts is
+// forbidden). Deliberately excluded from wire wrapper.fbs so clients never
+// embed or receive script bytecode.
+//
+// Wire layout on disk (`data/tasks/scripts.fbs`):
+//   [u32 LE size prefix]  — written by finish_size_prefixed()
+//   [FlatBuffer bytes]    — root type is ScriptCatalogueStorage
+
+namespace xlqy3.script_ir;
+
+enum IrOpStorage : ubyte {
+  Proc = 0,
+  EndProc = 1,
+  Label = 2,
+  Comment = 3,
+  Let = 4,
+  If = 5,
+  EndIf = 6,
+  Call = 7,
+  Goto = 8,
+  Return = 9,
+  Dialogue = 10,
+  ChoicePrompt = 11,
+  ReadChoice = 12,
+  ScriptHandoff = 13,
+  HostCall = 14,
+  Unsupported = 15,
+}
+
+enum OperandKindStorage : ubyte {
+  Empty = 0,
+  Variable = 1,
+  Integer = 2,
+  Identifier = 3,
+  Path = 4,
+  Invalid = 5,
+  Raw = 6,
+  String = 7,
+}
+
+enum CompareOpStorage : ubyte {
+  None = 0,
+  Eq = 1,
+  Ne = 2,
+  Ge = 3,
+  Le = 4,
+  Gt = 5,
+  Lt = 6,
+}
+
+enum ArgKindStorage : ubyte {
+  Empty = 0,
+  Integer = 1,
+  String = 2,
+  Variable = 3,
+  Raw = 4,
+  MalformedString = 5,
+  Bool = 6,
+}
+
+enum ScriptRuntimeStorage : ubyte {
+  Client = 0,
+  Server = 1,
+}
+
+enum ParseStatusStorage : ubyte {
+  Parseable = 0,
+  Truncated = 1,
+  Other = 2,
+}
+
+table OperandStorage {
+  kind:OperandKindStorage;
+  name_idx:uint;       // index into global string pool (0 = "")
+  int_value:long;
+  raw_idx:uint;        // 0 unless non-canonical / required by runtime
+}
+
+table ArgStorage {
+  kind:ArgKindStorage;
+  name_idx:uint;       // variable name index (0 = "")
+  str_idx:uint;        // string/malformed-string value index (0 = "")
+  int_value:long;
+  bool_value:bool;
+  raw_idx:uint;        // 0 when reconstructible from kind + value
+}
+
+table ChoiceStorage {
+  id_idx:uint;
+  source_ordinal:long;
+  label_idx:uint;
+}
+
+table InstructionStorage {
+  op:IrOpStorage;
+  source_line:uint;
+  // Precomputed matching EndIf index + 1 for `If` instructions (0 = none).
+  jump_target_plus_one:uint;
+  // 0 = stripped (retained only for legacy raw-scanner exceptions).
+  raw_idx:uint;
+  id_idx:uint;
+  host_name_idx:uint;
+  target:OperandStorage;
+  value:OperandStorage;
+  left:OperandStorage;
+  right:OperandStorage;
+  operator:CompareOpStorage;
+  arguments:[ArgStorage];
+  portrait_idx:uint;
+  speaker_idx:uint;
+  text_idx:uint;
+  choices:[ChoiceStorage];
+  target_runtime_idx:uint;
+  normalized_target_idx:uint;
+  resolution_idx:uint;
+  token_idx:uint;
+  reason_idx:uint;
+}
+
+table NamedIndexStorage {
+  name_idx:uint;
+  index:uint;
+}
+
+table ScriptSourceStorage {
+  path_idx:uint;
+  sha256_idx:uint;
+  bytes:uint;
+  encoding_idx:uint;
+  decode_replacement:bool;
+}
+
+table ScriptStorage {
+  id_idx:uint;
+  runtime:ScriptRuntimeStorage;
+  virtual_path_idx:uint;
+  source:ScriptSourceStorage;
+  entry_procedure_idx:uint;
+  parse_status:ParseStatusStorage;
+  parse_status_raw_idx:uint;
+  has_first_invalid_line:bool;
+  first_invalid_line:uint;
+  procedures:[NamedIndexStorage];
+  labels:[NamedIndexStorage];
+  instructions:[InstructionStorage];
+}
+
+table OpCountStorage {
+  op_idx:uint;
+  count:uint;
+}
+
+table ResetCapabilityStorage {
+  capability_id_idx:uint;
+  basename_idx:uint;
+  has_task_id:bool;
+  task_id_idx:uint;
+  ir_id_idx:uint;
+  virtual_path_idx:uint;
+  source:ScriptSourceStorage;
+  parse_status_idx:uint;
+  has_first_invalid_line:bool;
+  first_invalid_line:uint;
+  operation_counts:[OpCountStorage];
+  unsupported_instruction_count:uint;
+  delete_task_log_call_count:uint;
+}
+
+table QueryDestinationStorage {
+  map_idx:uint;
+  x:int;
+  y:int;
+}
+
+table QueryRowStorage {
+  npc_idx:uint;
+  task_id_idx:uint;
+  level:int;
+  destinations:[QueryDestinationStorage];
+}
+
+table TaskHierarchyStorage {
+  task_id_idx:uint;
+  parents:[uint];
+}
+
+table ScriptAuditSummaryStorage {
+  source_client_script_count:uint;
+  source_server_script_count:uint;
+  source_definition_count:uint;
+  source_instruction_count:uint;
+  compiled_instruction_count:uint;
+  stripped_comment_count:uint;
+  stripped_unreachable_count:uint;
+  stripped_raw_count:uint;
+  retained_raw_count:uint;
+  string_pool_count:uint;
+  precomputed_if_jump_count:uint;
+  dangling_handoff_count:uint;
+  truncated_script_count:uint;
+}
+
+table ScriptCatalogueStorage {
+  schema_version:ubyte;
+  source_ir_sha256:string;
+  presentation_sha256:string;
+  audit:ScriptAuditSummaryStorage;
+  // Global deduplicated string pool. Index 0 is always "".
+  strings:[string];
+  client_scripts:[ScriptStorage];
+  server_scripts:[ScriptStorage];
+  reset_capabilities:[ResetCapabilityStorage];
+  query_rows:[QueryRowStorage];
+  task_hierarchies:[TaskHierarchyStorage];
+}
+
+root_type ScriptCatalogueStorage;

@@ -1928,6 +1928,7 @@ dependencies = [
  "engine-sync",
  "engine-wire",
  "flatbuffers",
+ "flatc-rs-compiler",
  "futures-util",
  "image",
  "libc",

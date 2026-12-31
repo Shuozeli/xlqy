@@ -148,7 +148,7 @@ Pages 属于 Developer Platform，但我们用的是 Free 计划，条款里“P
 ### 2.4 实测行为（2026-11-15，`xlqy-dist` 项目 + `dl.example.com`，小测试站点）
 
 测试站点：`xlqy-dist` 构建的 3 个 blob（15,176,300 / 5,848,703 / 22 B）+ 清单 + `keys.xsg` + 渠道 `test`，一次性密钥（不是正式 release key）。
-客户端：build-host 上的 Python `urllib`（无自动解压），探测最大 blob。命令与流程见 [`dist-deploy-runbook.md`](dist-deploy-runbook.md)。
+客户端：build-host 上的 Python `urllib`（无自动解压），探测最大 blob。部署说明见 [`deployment.md`](deployment.md)。
 
 | 项目 | 实测 |
 | --- | --- |
@@ -1016,7 +1016,7 @@ dist/deploy/deploy-pages.sh --site <site> --root-pub <root.pub> [--run-id <name>
 - [x] 新建 Pages 项目 `xlqy-dist` + 自定义域 `dl.example.com`（Q4 已批准；2026-11-15 由 `dist/deploy/xlqy_pages_deploy.py deploy --create-project` 创建，
   DNS `dl.example.com CNAME xlqy-dist.pages.dev` proxied，域状态 `active`）。token 具备 Pages 编辑与 DNS 编辑权限，无权限错误。
 - [x] 上传测试 blob（15.2 MiB / 5.6 MiB / 22 B，由 `xlqy-dist` 用一次性密钥构建）与 `.xsg`，实测：`Content-Type`、是否被 gzip/Brotli、Range 返回 200、`ETag`/`304`、
-  随机查询参数、二次部署时 Wrangler 实际上传量。结果见 §2.4、§6.4；runbook 见 [`dist-deploy-runbook.md`](dist-deploy-runbook.md)。测试渠道 `test` 已发布。
+  随机查询参数、二次部署时 Wrangler 实际上传量。结果见 §2.4、§6.4；部署说明见 [`deployment.md`](deployment.md)。测试渠道 `test` 已发布。
 - [ ] 全量游戏站点（≈ 3.3 GB）首次部署：脚本已就绪，未执行（需正式 root/release key 与传输窗口，见 runbook §6）。
 - [x] Tauri 2 hello-world（含中文 UI）构建并实测（2026-11-16，`launcher/`）：macOS arm64 `.dmg` 1.38 MiB、Windows x64 NSIS 1.08 MiB／MSI 1.53 MiB；
   两平台系统字体 CJK 渲染自检通过；Windows 无 WebView2 时的表现已记录（NSIS 在线引导；裸 exe 弹 “Error” 框不退出）。见 §4.1。

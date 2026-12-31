@@ -130,7 +130,7 @@ async fn a_character_another_login_holds_cannot_be_deleted() {
     // Arrange
     let save = SqliteSave::new();
     let world = account_with_character(&save, "delete-account", "顶号者").await;
-    let (command_tx, _) = tokio::sync::mpsc::unbounded_channel();
+    let (command_tx, _) = tokio::sync::mpsc::channel(16);
     world.lease().await.owners.parked.insert(
         "顶号者".into(),
         engine_session::online::Parked {

@@ -3,8 +3,8 @@
 状态日期：2026-08-20
 
 这是当前产品实现的统一任务清单。它负责回答“下一步做什么、完成标准是什么”。
-细粒度视觉用例仍由
-[`screenshot-test-coverage-matrix.md`](screenshot-test-coverage-matrix.md) 跟踪；协议和数据边界由
+细粒度特性与测试覆盖现由
+[`client-features.md`](client-features.md) 与 [`declarative-semantic-test-system.md`](declarative-semantic-test-system.md) 跟踪；协议和数据边界由
 [`runtime-json-cutover.md`](runtime-json-cutover.md) 跟踪。
 
 ## 当前产品决策

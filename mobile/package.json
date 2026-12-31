@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "仙侣奇缘2 Android shell & offline XLPK packager over the unified Rust client (`client/`, xlqy-bevy WASM + client/web/mobile).",
+  "description": "仙侣奇缘2 native Godot 4 Android client (mobile/godot + client/crates/godot-client) and offline XLPK asset packager.",
   "packageManager": "pnpm@11.23.0",
   "engines": {
     "node": ">=24"

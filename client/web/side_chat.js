@@ -15,23 +15,215 @@
   var KEY_WIDTH = "xlqy.side_chat.width";
   var KEY_SPLIT = "xlqy.side_chat.split";
 
-  var TABS = [
-    ["overview", "综合"],
-    ["world", "世界"],
-    ["map", "本图"],
-    ["near", "附近"],
-    ["team", "队伍"],
-    ["guild", "帮派"],
-    ["private", "私聊"],
-  ];
-  var CHANNELS = [
-    ["world", "世界"],
-    ["map", "本图"],
-    ["near", "附近"],
-    ["team", "队伍"],
-    ["guild", "帮派"],
-    ["private", "私聊"],
-  ];
+  var TAB_IDS = ["overview", "world", "map", "near", "team", "guild", "private"];
+  var CHANNEL_IDS = ["world", "map", "near", "team", "guild", "private"];
+
+  var I18N = {
+    zh: {
+      panelAria: "聊天与系统栏",
+      resizeTitle: "拖拽调节宽度",
+      splitTitle: "拖拽调节聊天与系统区比例",
+      collapse: "收起",
+      collapseTitle: "收起外置栏",
+      expand: "聊天",
+      expandTitle: "展开外置栏",
+      systemTitle: "系统消息",
+      systemShort: "精简",
+      systemFilter: "过滤",
+      systemClear: "清空",
+      channelAria: "聊天频道",
+      targetPlaceholder: "私聊对象",
+      draftPlaceholder: "输入聊天内容（Enter发送，Esc返回游戏）",
+      pos: "位置",
+      posTitle: "插入当前位置",
+      send: "发送",
+      placeTitlePrefix: "点击自动寻路至 ",
+      tabs: {
+        overview: "综合",
+        world: "世界",
+        map: "本图",
+        near: "附近",
+        team: "队伍",
+        guild: "帮派",
+        private: "私聊",
+      },
+      channels: {
+        world: "世界",
+        map: "本图",
+        near: "附近",
+        team: "队伍",
+        guild: "帮派",
+        private: "私聊",
+      },
+      systemKinds: {
+        other: "其他",
+        announcement: "公告",
+        refusal: "操作提示",
+        loot: "得到物品",
+        gain: "经验和金钱",
+        assistant: "仙侣助手",
+        social: "好友和队伍",
+      },
+    },
+    en: {
+      panelAria: "Chat & System",
+      resizeTitle: "Drag to resize width",
+      splitTitle: "Drag to resize chat/system split",
+      collapse: "Hide",
+      collapseTitle: "Collapse side panel",
+      expand: "Chat",
+      expandTitle: "Expand side panel",
+      systemTitle: "System",
+      systemShort: "Brief",
+      systemFilter: "Filter",
+      systemClear: "Clear",
+      channelAria: "Chat channel",
+      targetPlaceholder: "Whisper target",
+      draftPlaceholder: "Type message (Enter to send, Esc for game)",
+      pos: "Pos",
+      posTitle: "Insert current location",
+      send: "Send",
+      placeTitlePrefix: "Click to auto-walk to ",
+      tabs: {
+        overview: "All",
+        world: "World",
+        map: "Map",
+        near: "Near",
+        team: "Team",
+        guild: "Guild",
+        private: "Whisper",
+      },
+      channels: {
+        world: "World",
+        map: "Map",
+        near: "Near",
+        team: "Team",
+        guild: "Guild",
+        private: "Whisper",
+      },
+      systemKinds: {
+        other: "Other",
+        announcement: "Notice",
+        refusal: "Alert",
+        loot: "Loot",
+        gain: "EXP & Gold",
+        assistant: "Assistant",
+        social: "Social",
+      },
+    },
+  };
+
+  function normalizeLocale(raw) {
+    var code = String(raw || "").trim().toLowerCase();
+    return code === "en" || code.indexOf("en-") === 0 || code.indexOf("en_") === 0 ? "en" : "zh";
+  }
+
+  function uiStrings(locale) {
+    return I18N[normalizeLocale(locale)] || I18N.zh;
+  }
+
+  function createLineTracker() {
+    return { contextKey: null, serials: [] };
+  }
+
+  /**
+   * Incrementally synchronizes a DOM message list by monotonically increasing
+   * `line.serial`, preserving existing DOM nodes so incoming messages never
+   * interrupt active mouse text selection/copy. Rebuilds only on context change
+   * (tab, filter mask, cleared watermark, locale), empty list, or serial reset.
+   */
+  function syncLineList(container, lines, tracker, contextKey, buildRow) {
+    if (!container) return { rebuilt: false, removed: 0, appended: 0 };
+    var list = lines || [];
+    var n = list.length;
+    var nextSerials = new Array(n);
+    var validIncremental = tracker.contextKey === contextKey && tracker.serials.length > 0 && n > 0;
+    for (var i = 0; i < n; i++) {
+      var s = Number(list[i] && list[i].serial);
+      nextSerials[i] = s;
+      if (!Number.isFinite(s) || s <= 0 || (i > 0 && s <= nextSerials[i - 1])) {
+        validIncremental = false;
+      }
+    }
+
+    if (validIncremental) {
+      var prev = tracker.serials;
+      var startIdx = prev.indexOf(nextSerials[0]);
+      var overlap = startIdx >= 0 ? prev.length - startIdx : -1;
+      if (startIdx >= 0 && overlap <= n) {
+        var matches = true;
+        for (var k = 0; k < overlap; k++) {
+          if (prev[startIdx + k] !== nextSerials[k]) {
+            matches = false;
+            break;
+          }
+        }
+        if (matches) {
+          for (var r = 0; r < startIdx; r++) {
+            if (container.firstChild) {
+              container.removeChild(container.firstChild);
+            }
+          }
+          for (var a = overlap; a < n; a++) {
+            container.appendChild(buildRow(list[a]));
+          }
+          tracker.serials = nextSerials;
+          return { rebuilt: false, removed: startIdx, appended: n - overlap };
+        }
+      }
+    }
+
+    container.textContent = "";
+    for (var j = 0; j < n; j++) {
+      container.appendChild(buildRow(list[j]));
+    }
+    tracker.contextKey = contextKey;
+    tracker.serials = nextSerials;
+    return { rebuilt: true, removed: 0, appended: n };
+  }
+
+  function applyLocaleLabels(els, locale, unread) {
+    var s = uiStrings(locale);
+    if (!els) return s;
+    if (els.panel && typeof els.panel.setAttribute === "function") {
+      els.panel.setAttribute("aria-label", s.panelAria);
+    }
+    if (els.resizeGrip) els.resizeGrip.title = s.resizeTitle;
+    if (els.collapseBtn) {
+      els.collapseBtn.textContent = s.collapse;
+      els.collapseBtn.title = s.collapseTitle;
+    }
+    if (els.splitter) els.splitter.title = s.splitTitle;
+    if (els.sysTitle) els.sysTitle.textContent = s.systemTitle;
+    if (els.sysShortBtn) els.sysShortBtn.textContent = s.systemShort;
+    if (els.sysFilterBtn) els.sysFilterBtn.textContent = s.systemFilter;
+    if (els.sysClearBtn) els.sysClearBtn.textContent = s.systemClear;
+    if (els.channelSel) {
+      if (typeof els.channelSel.setAttribute === "function") {
+        els.channelSel.setAttribute("aria-label", s.channelAria);
+      }
+      var opts = els.channelSel.options || els.channelSel.children || [];
+      for (var i = 0; i < opts.length; i++) {
+        var opt = opts[i];
+        if (opt && s.channels[opt.value]) {
+          opt.textContent = s.channels[opt.value];
+        }
+      }
+    }
+    if (els.targetInput) els.targetInput.placeholder = s.targetPlaceholder;
+    if (els.draftInput) els.draftInput.placeholder = s.draftPlaceholder;
+    if (els.posBtn) {
+      els.posBtn.textContent = s.pos;
+      els.posBtn.title = s.posTitle;
+    }
+    if (els.sendBtn) els.sendBtn.textContent = s.send;
+    if (els.expandTab) {
+      var count = Number(unread || 0);
+      els.expandTab.title = s.expandTitle;
+      els.expandTab.textContent = count > 0 ? s.expand + "(" + count + ")" : s.expand;
+    }
+    return s;
+  }
 
   function clamp(value, lo, hi) {
     if (!Number.isFinite(value)) return lo;
@@ -121,6 +313,7 @@
   function parseWireSnapshot(raw) {
     var next = {
       in_world: false,
+      locale: "zh",
       tab: "overview",
       channel: "near",
       target: "",
@@ -128,6 +321,7 @@
       draft_rev: 0,
       unread: 0,
       system_short: false,
+      system_cleared: 0,
       system_filters: [],
       chat_lines: [],
       system_lines: [],
@@ -145,6 +339,9 @@
         next.target = unescField(f[4] || "");
         next.unread = Number(f[5] || 0);
         next.system_short = f[6] === "1";
+      } else if (tag === "L") {
+        next.locale = normalizeLocale(f[1]);
+        next.system_cleared = Number(f[2] || 0);
       } else if (tag === "D") {
         next.draft_rev = Number(f[1] || 0);
         next.draft = unescField(f[2] || "");
@@ -187,6 +384,7 @@
     var queue = [];
     var state = {
       in_world: false,
+      locale: "zh",
       tab: "overview",
       channel: "world",
       target: "",
@@ -194,6 +392,7 @@
       draft_rev: 0,
       unread: 0,
       system_short: false,
+      system_cleared: 0,
       system_filters: [],
       chat_lines: [],
       system_lines: [],
@@ -330,6 +529,7 @@
     var chatList = panel.querySelector(".xlqy-sc-chat-list");
     var splitter = panel.querySelector(".xlqy-sc-split");
     var sysList = panel.querySelector(".xlqy-sc-sys-list");
+    var sysTitle = panel.querySelector(".xlqy-sc-sys-bar > span");
     var sysShortBtn = panel.querySelector(".xlqy-sc-sys-short");
     var sysFilterBtn = panel.querySelector(".xlqy-sc-sys-filter-btn");
     var sysFilterMenu = panel.querySelector(".xlqy-sc-sys-menu");
@@ -342,11 +542,34 @@
     var chatPane = panel.querySelector(".xlqy-sc-chat-pane");
     var sysPane = panel.querySelector(".xlqy-sc-sys-pane");
 
+    var uiEls = {
+      panel: panel,
+      resizeGrip: resizeGrip,
+      collapseBtn: collapseBtn,
+      splitter: splitter,
+      sysTitle: sysTitle,
+      sysShortBtn: sysShortBtn,
+      sysFilterBtn: sysFilterBtn,
+      sysClearBtn: sysClearBtn,
+      channelSel: channelSel,
+      targetInput: targetInput,
+      draftInput: draftInput,
+      posBtn: posBtn,
+      sendBtn: sendBtn,
+      expandTab: expandTab,
+    };
+    var chatTracker = createLineTracker();
+    var sysTracker = createLineTracker();
+    var lastLocaleKey = "";
+    var lastTabsKey = "";
+    var lastFiltersKey = "";
+
     var isTouchViewport = function () {
       return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 1024);
     };
 
     function applyLayout() {
+      var st = ctrl.getState();
       var layout = ctrl.computeLayout(window.innerWidth, window.innerHeight, isTouchViewport());
       if (!layout.available) {
         panel.hidden = true;
@@ -357,8 +580,10 @@
       if (!layout.open) {
         panel.hidden = true;
         expandTab.hidden = false;
-        var unread = ctrl.getState().unread || 0;
-        expandTab.textContent = unread > 0 ? "聊天(" + unread + ")" : "聊天";
+        var s = uiStrings(st.locale);
+        var unread = st.unread || 0;
+        expandTab.title = s.expandTitle;
+        expandTab.textContent = unread > 0 ? s.expand + "(" + unread + ")" : s.expand;
         return;
       }
       panel.hidden = false;
@@ -375,7 +600,7 @@
       return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 28;
     }
 
-    function appendParts(row, parts) {
+    function appendParts(row, parts, strings) {
       (parts || []).forEach(function (part) {
         if (part.k === "name") {
           var a = document.createElement("button");
@@ -392,7 +617,7 @@
           p.type = "button";
           p.className = "xlqy-sc-place";
           p.textContent = "[" + part.t + "]";
-          p.title = "点击自动寻路至 " + part.t;
+          p.title = strings.placeTitlePrefix + part.t;
           p.addEventListener("click", function () {
             ctrl.enqueue({ type: "place", map: part.map, x: part.x, y: part.y });
           });
@@ -416,67 +641,104 @@
 
     function renderLines() {
       var st = ctrl.getState();
+      var locale = normalizeLocale(st.locale);
+      var strings = uiStrings(locale);
+      var localeKey = locale + "|" + (st.unread || 0);
+      if (lastLocaleKey !== localeKey) {
+        lastLocaleKey = localeKey;
+        applyLocaleLabels(uiEls, locale, st.unread);
+      }
+
       if (tabsHost) {
-        tabsHost.textContent = "";
-        TABS.forEach(function (entry) {
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "xlqy-sc-tab" + (st.tab === entry[0] ? " active" : "");
-          btn.textContent = entry[1];
-          btn.addEventListener("click", function () {
-            ctrl.enqueue({ type: "set_tab", tab: entry[0] });
+        var tabsKey = locale + "|" + st.tab;
+        if (lastTabsKey !== tabsKey) {
+          lastTabsKey = tabsKey;
+          tabsHost.textContent = "";
+          TAB_IDS.forEach(function (tabId) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "xlqy-sc-tab" + (st.tab === tabId ? " active" : "");
+            btn.textContent = strings.tabs[tabId] || tabId;
+            btn.addEventListener("click", function () {
+              ctrl.enqueue({ type: "set_tab", tab: tabId });
+            });
+            tabsHost.appendChild(btn);
           });
-          tabsHost.appendChild(btn);
-        });
+        }
       }
 
       if (chatList) {
         var stickChat = nearBottom(chatList);
-        chatList.textContent = "";
-        (st.chat_lines || []).forEach(function (line) {
+        var chatCtx = (st.in_world ? "1" : "0") + "|" + st.tab + "|" + locale;
+        var chatDelta = syncLineList(chatList, st.chat_lines, chatTracker, chatCtx, function (line) {
           var row = document.createElement("div");
           row.className = "xlqy-sc-line";
           row.style.color = channelColor(line.channel);
-          appendParts(row, line.parts);
-          chatList.appendChild(row);
+          appendParts(row, line.parts, strings);
+          return row;
         });
-        if (stickChat) chatList.scrollTop = chatList.scrollHeight;
+        if (stickChat && (chatDelta.rebuilt || chatDelta.appended > 0)) {
+          chatList.scrollTop = chatList.scrollHeight;
+        }
       }
+
+      var filterMask = (st.system_filters || [])
+        .map(function (item) {
+          return item.id + ":" + (item.enabled ? "1" : "0");
+        })
+        .join(",");
 
       if (sysList) {
         var stickSys = nearBottom(sysList);
-        sysList.textContent = "";
-        (st.system_lines || []).forEach(function (line) {
+        var sysCtx =
+          (st.in_world ? "1" : "0") +
+          "|" +
+          (st.system_short ? "1" : "0") +
+          "|" +
+          filterMask +
+          "|" +
+          Number(st.system_cleared || 0) +
+          "|" +
+          locale;
+        var sysDelta = syncLineList(sysList, st.system_lines, sysTracker, sysCtx, function (line) {
           var row = document.createElement("div");
           row.className = "xlqy-sc-sys-line xlqy-sc-kind-" + (line.kind || "other");
           if (line.parts && line.parts.length > 0) {
-            appendParts(row, line.parts);
+            appendParts(row, line.parts, strings);
           } else {
             row.textContent = line.text || "";
           }
-          sysList.appendChild(row);
+          return row;
         });
-        if (stickSys) sysList.scrollTop = sysList.scrollHeight;
+        if (stickSys && (sysDelta.rebuilt || sysDelta.appended > 0)) {
+          sysList.scrollTop = sysList.scrollHeight;
+        }
       }
 
       if (sysShortBtn) {
         sysShortBtn.classList.toggle("active", Boolean(st.system_short));
       }
       if (sysFilterMenu) {
-        sysFilterMenu.textContent = "";
-        (st.system_filters || []).forEach(function (item) {
-          var label = document.createElement("label");
-          label.className = "xlqy-sc-filter-row";
-          var box = document.createElement("input");
-          box.type = "checkbox";
-          box.checked = Boolean(item.enabled);
-          box.addEventListener("change", function () {
-            ctrl.enqueue({ type: "system_kind", kind: item.id });
+        var filtersKey = locale + "|" + filterMask;
+        if (lastFiltersKey !== filtersKey) {
+          lastFiltersKey = filtersKey;
+          sysFilterMenu.textContent = "";
+          (st.system_filters || []).forEach(function (item) {
+            var label = document.createElement("label");
+            label.className = "xlqy-sc-filter-row";
+            var box = document.createElement("input");
+            box.type = "checkbox";
+            box.checked = Boolean(item.enabled);
+            box.addEventListener("change", function () {
+              ctrl.enqueue({ type: "system_kind", kind: item.id });
+            });
+            label.appendChild(box);
+            label.appendChild(
+              document.createTextNode(" " + (strings.systemKinds[item.id] || item.label))
+            );
+            sysFilterMenu.appendChild(label);
           });
-          label.appendChild(box);
-          label.appendChild(document.createTextNode(" " + item.label));
-          sysFilterMenu.appendChild(label);
-        });
+        }
       }
       if (channelSel && channelSel.value !== st.channel) {
         channelSel.value = st.channel;
@@ -503,11 +765,12 @@
     }
 
     if (channelSel) {
+      var initialStrings = uiStrings("zh");
       channelSel.textContent = "";
-      CHANNELS.forEach(function (entry) {
+      CHANNEL_IDS.forEach(function (chId) {
         var opt = document.createElement("option");
-        opt.value = entry[0];
-        opt.textContent = entry[1];
+        opt.value = chId;
+        opt.textContent = initialStrings.channels[chId] || chId;
         channelSel.appendChild(opt);
       });
       channelSel.addEventListener("change", function () {
@@ -699,6 +962,12 @@
     MIN_WIDTH: MIN_WIDTH,
     MAX_WIDTH: MAX_WIDTH,
     DEFAULT_WIDTH: DEFAULT_WIDTH,
+    I18N: I18N,
+    normalizeLocale: normalizeLocale,
+    uiStrings: uiStrings,
+    applyLocaleLabels: applyLocaleLabels,
+    createLineTracker: createLineTracker,
+    syncLineList: syncLineList,
     channelColor: channelColor,
     computeSideChatLayout: computeSideChatLayout,
     clampSplitRatio: clampSplitRatio,

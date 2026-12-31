@@ -181,3 +181,185 @@ test("tolerates throwing storage without crashing controller creation or updates
   assert.equal(ctrl.getWidth(), 300);
   assert.equal(ctrl.getSplit(), 0.5);
 });
+
+function mockContainer() {
+  const children = [];
+  return {
+    children,
+    get firstChild() {
+      return children.length > 0 ? children[0] : null;
+    },
+    set textContent(v) {
+      if (v === "") children.length = 0;
+    },
+    appendChild(node) {
+      children.push(node);
+      return node;
+    },
+    removeChild(node) {
+      const idx = children.indexOf(node);
+      if (idx >= 0) children.splice(idx, 1);
+      return node;
+    },
+  };
+}
+
+test("incremental DOM append preserves existing DOM node identity across appends and cap trimming", () => {
+  const container = mockContainer();
+  const tracker = sideChat.createLineTracker();
+  let builtCount = 0;
+  const buildRow = (line) => ({ id: ++builtCount, serial: line.serial });
+
+  // Initial render: serials 1, 2
+  const first = sideChat.syncLineList(
+    container,
+    [{ serial: 1 }, { serial: 2 }],
+    tracker,
+    "1|overview|zh",
+    buildRow
+  );
+  assert.equal(first.rebuilt, true);
+  assert.equal(container.children.length, 2);
+  const node1Before = container.children[0];
+  const node2Before = container.children[1];
+
+  // Appending serial 3 keeps exact same DOM nodes for 1 and 2 (selection preserved).
+  const appended = sideChat.syncLineList(
+    container,
+    [{ serial: 1 }, { serial: 2 }, { serial: 3 }],
+    tracker,
+    "1|overview|zh",
+    buildRow
+  );
+  assert.equal(appended.rebuilt, false);
+  assert.equal(appended.removed, 0);
+  assert.equal(appended.appended, 1);
+  assert.equal(container.children.length, 3);
+  assert.equal(container.children[0], node1Before);
+  assert.equal(container.children[1], node2Before);
+  const node3Before = container.children[2];
+
+  // Sliding capped window [2, 3, 4]: trims node 1 from top, keeps nodes 2 and 3 identical.
+  const trimmed = sideChat.syncLineList(
+    container,
+    [{ serial: 2 }, { serial: 3 }, { serial: 4 }],
+    tracker,
+    "1|overview|zh",
+    buildRow
+  );
+  assert.equal(trimmed.rebuilt, false);
+  assert.equal(trimmed.removed, 1);
+  assert.equal(trimmed.appended, 1);
+  assert.equal(container.children.length, 3);
+  assert.equal(container.children[0], node2Before);
+  assert.equal(container.children[1], node3Before);
+  assert.equal(container.children[2].serial, 4);
+
+  // Switching tab / filter / cleared watermark forces a clean rebuild.
+  const tabSwitch = sideChat.syncLineList(
+    container,
+    [{ serial: 2 }, { serial: 3 }, { serial: 4 }],
+    tracker,
+    "1|world|zh",
+    buildRow
+  );
+  assert.equal(tabSwitch.rebuilt, true);
+  assert.notEqual(container.children[0], node2Before);
+
+  // Serial reset (e.g., relogin) also forces a clean rebuild.
+  const reset = sideChat.syncLineList(
+    container,
+    [{ serial: 1 }],
+    tracker,
+    "1|world|zh",
+    buildRow
+  );
+  assert.equal(reset.rebuilt, true);
+  assert.equal(container.children.length, 1);
+  assert.equal(container.children[0].serial, 1);
+});
+
+test("parses L locale/watermark line and switches all side-panel UI labels cleanly between zh and en", () => {
+  const ctrl = sideChat.createController(memoryStorage());
+  ctrl.applySnapshot("H\t1\toverview\tnear\t\t3\t0\nD\t0\t\nL\ten\t99\n");
+  assert.equal(ctrl.getState().locale, "en");
+  assert.equal(ctrl.getState().system_cleared, 99);
+
+  ctrl.applySnapshot("H\t1\toverview\tnear\t\t0\t0\nD\t0\t\nL\tzh\t100\n");
+  assert.equal(ctrl.getState().locale, "zh");
+  assert.equal(ctrl.getState().system_cleared, 100);
+
+  const attrs = new Map();
+  const makeEl = () => ({
+    textContent: "",
+    title: "",
+    placeholder: "",
+    attrs: new Map(),
+    setAttribute(k, v) {
+      this.attrs.set(k, v);
+    },
+  });
+  const channelOptions = ["world", "map", "near", "team", "guild", "private"].map((v) => ({
+    value: v,
+    textContent: "",
+  }));
+  const els = {
+    panel: { setAttribute: (k, v) => attrs.set(k, v) },
+    resizeGrip: makeEl(),
+    collapseBtn: makeEl(),
+    splitter: makeEl(),
+    sysTitle: makeEl(),
+    sysShortBtn: makeEl(),
+    sysFilterBtn: makeEl(),
+    sysClearBtn: makeEl(),
+    channelSel: {
+      options: channelOptions,
+      attrs: new Map(),
+      setAttribute(k, v) {
+        this.attrs.set(k, v);
+      },
+    },
+    targetInput: makeEl(),
+    draftInput: makeEl(),
+    posBtn: makeEl(),
+    sendBtn: makeEl(),
+    expandTab: makeEl(),
+  };
+
+  const en = sideChat.applyLocaleLabels(els, "en", 3);
+  assert.equal(attrs.get("aria-label"), "Chat & System");
+  assert.equal(els.sysTitle.textContent, "System");
+  assert.equal(els.sysShortBtn.textContent, "Brief");
+  assert.equal(els.sysFilterBtn.textContent, "Filter");
+  assert.equal(els.sysClearBtn.textContent, "Clear");
+  assert.equal(els.posBtn.textContent, "Pos");
+  assert.equal(els.sendBtn.textContent, "Send");
+  assert.equal(els.collapseBtn.textContent, "Hide");
+  assert.equal(els.collapseBtn.title, "Collapse side panel");
+  assert.equal(els.expandTab.textContent, "Chat(3)");
+  assert.equal(els.expandTab.title, "Expand side panel");
+  assert.equal(els.draftInput.placeholder, "Type message (Enter to send, Esc for game)");
+  assert.equal(els.targetInput.placeholder, "Whisper target");
+  assert.equal(channelOptions[0].textContent, "World");
+  assert.equal(channelOptions[5].textContent, "Whisper");
+  assert.equal(en.tabs.overview, "All");
+  assert.equal(en.systemKinds.gain, "EXP & Gold");
+
+  const zh = sideChat.applyLocaleLabels(els, "zh", 0);
+  assert.equal(attrs.get("aria-label"), "聊天与系统栏");
+  assert.equal(els.sysTitle.textContent, "系统消息");
+  assert.equal(els.sysShortBtn.textContent, "精简");
+  assert.equal(els.sysFilterBtn.textContent, "过滤");
+  assert.equal(els.sysClearBtn.textContent, "清空");
+  assert.equal(els.posBtn.textContent, "位置");
+  assert.equal(els.sendBtn.textContent, "发送");
+  assert.equal(els.collapseBtn.textContent, "收起");
+  assert.equal(els.collapseBtn.title, "收起外置栏");
+  assert.equal(els.expandTab.textContent, "聊天");
+  assert.equal(els.expandTab.title, "展开外置栏");
+  assert.equal(els.draftInput.placeholder, "输入聊天内容（Enter发送，Esc返回游戏）");
+  assert.equal(channelOptions[0].textContent, "世界");
+  assert.equal(channelOptions[5].textContent, "私聊");
+  assert.equal(zh.tabs.overview, "综合");
+  assert.equal(zh.systemKinds.gain, "经验和金钱");
+});

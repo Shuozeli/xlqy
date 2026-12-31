@@ -7685,6 +7685,7 @@ dependencies = [
  "engine-space",
  "engine-sync",
  "flatbuffers",
+ "flatc-rs-compiler",
  "futures-util",
  "image",
  "libc",

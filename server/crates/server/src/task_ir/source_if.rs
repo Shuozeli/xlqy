@@ -393,7 +393,8 @@ mod tests {
             ("task\\触发\\村中惨案奖励.txt", 27, V("吞金"), "==", A),
         ];
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        let catalogue = crate::task_ir::TaskIrCatalogue::load(&data).unwrap();
+        // Audits every partially-parsed `If` in the raw source archive (including unreachable lines).
+        let catalogue = crate::task_ir::TaskIrCatalogue::load_from_json(&data).unwrap();
 
         // Act
         let mut replayed = Vec::new();

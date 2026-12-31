@@ -105,8 +105,14 @@ struct DesktopDrainState {
 }
 
 impl DesktopDrain {
+    fn lock_state(&self) -> std::sync::MutexGuard<'_, DesktopDrainState> {
+        self.state
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+    }
+
     fn register(self: &Arc<Self>) -> Option<Arc<DesktopConnectionGuard>> {
-        let mut state = self.state.lock().unwrap();
+        let mut state = self.lock_state();
         if state.closing {
             return None;
         }
@@ -119,7 +125,7 @@ impl DesktopDrain {
     }
 
     fn begin_shutdown(&self) {
-        let mut state = self.state.lock().unwrap();
+        let mut state = self.lock_state();
         state.closing = true;
         if state.active_connections == 0 {
             self.idle.notify_waiters();
@@ -132,7 +138,7 @@ impl DesktopDrain {
             tokio::pin!(notified);
             notified.as_mut().enable();
             {
-                let state = self.state.lock().unwrap();
+                let state = self.lock_state();
                 if state.active_connections == 0 {
                     anyhow::ensure!(
                         !state.unsaved_session,
@@ -146,7 +152,7 @@ impl DesktopDrain {
     }
 
     fn finish_connection(&self, unsaved_session: bool) {
-        let mut state = self.state.lock().unwrap();
+        let mut state = self.lock_state();
         state.unsaved_session |= unsaved_session;
         state.active_connections -= 1;
         if state.active_connections == 0 {
@@ -2020,6 +2026,30 @@ mod desktop_drain_tests {
         // Assert
         assert!(result.is_ok());
     }
+
+    #[tokio::test]
+    async fn recovers_from_a_poisoned_state_mutex_without_panicking() {
+        // Arrange: intentionally poison the internal mutex from another thread.
+        let drain = Arc::new(DesktopDrain::default());
+        let poisoned = Arc::clone(&drain);
+        let _ = std::thread::spawn(move || {
+            let _guard = poisoned.state.lock().unwrap();
+            panic!("intentional poison");
+        })
+        .join();
+        assert!(drain.state.is_poisoned());
+
+        // Act
+        let guard = drain.register().expect("register survives poison");
+        guard.admitted();
+        guard.saved();
+        drain.begin_shutdown();
+        drop(guard);
+        let result = drain.wait_for_saved_sessions().await;
+
+        // Assert
+        assert!(result.is_ok());
+    }
 }
 
 const DIAG_LOG_RETENTION_SECS: u64 = 14 * 24 * 3600;
@@ -2074,6 +2104,37 @@ fn sanitize_diag_segment(raw: &str) -> Option<String> {
     }
 }
 
+fn ensure_private_dir(path: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700))?;
+    }
+    Ok(())
+}
+
+fn write_private_file(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        use std::io::Write as _;
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let mut file = std::fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(path)?;
+        file.write_all(bytes)?;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))?;
+        Ok(())
+    }
+    #[cfg(not(unix))]
+    {
+        std::fs::write(path, bytes)
+    }
+}
+
 fn persist_diag_log_bundle(
     root: &std::path::Path,
     request_id: &str,
@@ -2087,12 +2148,13 @@ fn persist_diag_log_bundle(
     let date_dir = chrono::DateTime::<chrono::Utc>::from(now)
         .format("%Y-%m-%d")
         .to_string();
+    ensure_private_dir(root)?;
     let target_dir = root.join(date_dir);
-    std::fs::create_dir_all(&target_dir)?;
+    ensure_private_dir(&target_dir)?;
     let ext = if is_gzip { "log.gz" } else { "log" };
     let final_path = target_dir.join(format!("{safe_id}.{ext}"));
     let tmp_path = target_dir.join(format!(".{safe_id}.{ext}.tmp"));
-    std::fs::write(&tmp_path, payload)?;
+    write_private_file(&tmp_path, payload)?;
     std::fs::rename(&tmp_path, &final_path)?;
 
     let meta_path = target_dir.join(format!("{safe_id}.meta.txt"));
@@ -2100,7 +2162,7 @@ fn persist_diag_log_bundle(
         "request_id={safe_id}\ncharacter={character}\nclient={client_kind}\nbytes={}\ngzip={is_gzip}\n",
         payload.len()
     );
-    let _ = std::fs::write(meta_path, meta);
+    let _ = write_private_file(&meta_path, meta.as_bytes());
 
     let _ = prune_diag_log_dir(root, now, DIAG_LOG_RETENTION_SECS, DIAG_LOG_MAX_TOTAL_BYTES);
     Ok(final_path)
@@ -2113,6 +2175,7 @@ fn prune_diag_log_dir(
     max_total_bytes: u64,
 ) -> Result<()> {
     let mut files: Vec<(std::time::SystemTime, u64, std::path::PathBuf)> = Vec::new();
+    let mut day_dirs: Vec<std::path::PathBuf> = Vec::new();
     let cutoff = now
         .checked_sub(std::time::Duration::from_secs(retention_secs))
         .unwrap_or(std::time::UNIX_EPOCH);
@@ -2124,6 +2187,7 @@ fn prune_diag_log_dir(
         if !day_path.is_dir() {
             continue;
         }
+        day_dirs.push(day_path.clone());
         let Ok(items) = std::fs::read_dir(&day_path) else {
             continue;
         };
@@ -2152,6 +2216,9 @@ fn prune_diag_log_dir(
         if std::fs::remove_file(&path).is_ok() {
             total = total.saturating_sub(len);
         }
+    }
+    for day_path in day_dirs {
+        let _ = std::fs::remove_dir(&day_path);
     }
     Ok(())
 }
@@ -2286,5 +2353,75 @@ mod desktop_unix_socket_tests {
         // Assert
         assert!(result.is_err());
         fs::remove_dir(&directory).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod diag_log_storage_tests {
+    use super::{persist_diag_log_bundle, prune_diag_log_dir};
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    fn unique_temp_dir(label: &str) -> std::path::PathBuf {
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        std::env::temp_dir().join(format!("xq-diag-log-{label}-{}-{unique}", std::process::id()))
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn diag_log_bundle_sets_0700_dirs_and_0600_files() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let root = unique_temp_dir("perms");
+        let now = SystemTime::now();
+        let saved = persist_diag_log_bundle(
+            &root,
+            "diag-1000-abcdef",
+            "TestHero",
+            "desktop",
+            false,
+            b"diagnostic payload",
+            now,
+        )
+        .expect("persist bundle");
+        let day_dir = saved.parent().expect("date parent dir");
+        let meta_path = day_dir.join("diag-1000-abcdef.meta.txt");
+
+        assert_eq!(std::fs::metadata(&root).unwrap().permissions().mode() & 0o777, 0o700);
+        assert_eq!(std::fs::metadata(day_dir).unwrap().permissions().mode() & 0o777, 0o700);
+        assert_eq!(std::fs::metadata(&saved).unwrap().permissions().mode() & 0o777, 0o600);
+        assert_eq!(std::fs::metadata(&meta_path).unwrap().permissions().mode() & 0o777, 0o600);
+
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn diag_log_prune_removes_empty_parent_directories_after_expiry_and_eviction() {
+        let root = unique_temp_dir("prune");
+        let now = SystemTime::now();
+        let old_dir = root.join("2026-01-01");
+        let keep_dir = root.join("2026-12-31");
+        std::fs::create_dir_all(&old_dir).unwrap();
+        std::fs::create_dir_all(&keep_dir).unwrap();
+        std::fs::write(old_dir.join("diag-old.log"), b"expired").unwrap();
+        std::fs::write(keep_dir.join("diag-keep.log"), b"fresh").unwrap();
+
+        // When retention is 0 and `future` is ahead of file mtimes, everything expires
+        // and both empty parent date directories are removed.
+        let future = now + Duration::from_secs(60);
+        prune_diag_log_dir(&root, future, 10, 1024).expect("prune expired");
+        assert!(!old_dir.exists(), "expired date directory should be removed");
+        assert!(!keep_dir.exists(), "expired date directory should be removed");
+
+        // Size-cap eviction removing all files in a day dir also prunes that empty dir.
+        let cap_dir = root.join("2026-12-30");
+        std::fs::create_dir_all(&cap_dir).unwrap();
+        std::fs::write(cap_dir.join("diag-big.log"), vec![b'x'; 256]).unwrap();
+        prune_diag_log_dir(&root, now, 3600, 10).expect("prune over cap");
+        assert!(!cap_dir.exists(), "size-evicted empty date directory should be removed");
+
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

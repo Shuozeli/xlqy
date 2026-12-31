@@ -1051,7 +1051,7 @@ pub(crate) enum ManagedCharacterCommand {
 pub(crate) struct ManagedCharacterHandle {
     pub actor_token: String,
     pub claim_token: Option<String>,
-    pub command_tx: mpsc::UnboundedSender<ManagedCharacterCommand>,
+    pub command_tx: mpsc::Sender<ManagedCharacterCommand>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -5773,6 +5773,8 @@ pub struct TickHooks {
     pub global_experience: fn(SharedWorld, i32) -> TickPass,
 }
 
+const TICK_STORAGE_CHANNEL_CAPACITY: usize = 64;
+
 pub async fn tick_loop(world: SharedWorld, storage_url: String, hooks: TickHooks) {
     let (clock, debug_simulation) = {
         let mut world = world.lease().await;
@@ -5785,7 +5787,7 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String, hooks: TickHooks
     };
     // Source QueryTop1000 runs at start-up and every 3600 s.
     crate::ranking::refresh_level_ranks(&world, &storage_url).await;
-    let (storage, requests) = tokio::sync::mpsc::unbounded_channel();
+    let (storage, requests) = tokio::sync::mpsc::channel(TICK_STORAGE_CHANNEL_CAPACITY);
     let mut helper = tokio::spawn(tick_storage(world.clone(), storage_url, hooks, requests));
     let _helper = AbortOnDrop(helper.abort_handle());
     let _stats = AbortOnDrop(tokio::spawn(log_work_stats(world.clone())).abort_handle());
@@ -5804,7 +5806,7 @@ async fn frames(
     world: &SharedWorld,
     clock: &dyn engine_clock::SimulationClock,
     debug_simulation: bool,
-    storage: tokio::sync::mpsc::UnboundedSender<TickStorage>,
+    storage: tokio::sync::mpsc::Sender<TickStorage>,
 ) {
     let mut frame = world_frame(storage);
     let mut due = clock.now();
@@ -5885,7 +5887,7 @@ async fn log_work_stats(world: SharedWorld) {
 /// One frame of the world tick: NPC movement, then the decision pass when
 /// a second has passed since the last one.
 fn world_frame(
-    storage: tokio::sync::mpsc::UnboundedSender<TickStorage>,
+    storage: tokio::sync::mpsc::Sender<TickStorage>,
 ) -> impl FnMut(&mut World, Frame) + Send {
     // The 1 Hz decision pass is due by clock time, so frames dropped after
     // a stall do not delay it: on schedule it still falls on every 25th
@@ -5936,11 +5938,19 @@ fn world_frame(
 /// frames are acknowledged once it is done.
 fn request_tick_storage(
     world: &mut World,
-    storage: &tokio::sync::mpsc::UnboundedSender<TickStorage>,
+    storage: &tokio::sync::mpsc::Sender<TickStorage>,
     request: TickStorage,
 ) {
-    if storage.send(request).is_ok() && world.debug_simulation {
-        world.debug_world_tick_phase.work_started();
+    match storage.try_send(request) {
+        Ok(()) => {
+            if world.debug_simulation {
+                world.debug_world_tick_phase.work_started();
+            }
+        }
+        Err(tokio::sync::mpsc::error::TrySendError::Full(_)) => {
+            tracing::warn!("the world tick's storage queue is full; dropping request");
+        }
+        Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {}
     }
 }
 
@@ -5949,7 +5959,7 @@ async fn tick_storage(
     world: SharedWorld,
     storage_url: String,
     hooks: TickHooks,
-    mut requests: tokio::sync::mpsc::UnboundedReceiver<TickStorage>,
+    mut requests: tokio::sync::mpsc::Receiver<TickStorage>,
 ) {
     while let Some(request) = requests.recv().await {
         match request {

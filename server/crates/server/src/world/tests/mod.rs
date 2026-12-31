@@ -364,7 +364,7 @@ fn source_chat_route_rejects_unavailable_and_invalid_channels_with_source_feedba
         SourceChatRoute::Unavailable("聊天频道无效"),
     );
 
-    let (command_tx, _command_rx) = tokio::sync::mpsc::unbounded_channel();
+    let (command_tx, _command_rx) = tokio::sync::mpsc::channel(16);
     world.owners.parked.insert(
         "托管者".into(),
         engine_session::online::Parked {
@@ -563,7 +563,7 @@ fn committed_player_rename_rekeys_every_process_identity_projection() {
     world
         .client_script_variables
         .insert(actor.name.clone(), HashMap::from([("临时变量".into(), 4)]));
-    let (managed_tx, _managed_rx) = mpsc::unbounded_channel();
+    let (managed_tx, _managed_rx) = mpsc::channel(16);
     world.owners.parked.insert(
         actor.name.clone(),
         engine_session::online::Parked {
@@ -1723,7 +1723,7 @@ fn map_item_owner_snapshot_includes_managed_and_reentry_moves_to_the_tail() {
             },
         );
     }
-    let (managed_command, _managed_commands) = mpsc::unbounded_channel();
+    let (managed_command, _managed_commands) = mpsc::channel(16);
     world.owners.parked.insert(
         "托管宾客".into(),
         engine_session::online::Parked {

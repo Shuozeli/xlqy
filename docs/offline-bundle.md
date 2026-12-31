@@ -3,7 +3,7 @@
 > 3.0.6 起，群文件里的完整版 zip 由素材包、程序、更新三种文件代替，见 [`file-packs.md`](file-packs.md)。这里的打包脚本和启动器读取方式保留，仍然可用。
 
 状态：已实现（2026-11-19，启动器 build 3 起生效）。相关：[`installer-launcher-design.md`](installer-launcher-design.md)（内容模型、信任链、安装事务）、
-[`dist-deploy-runbook.md`](dist-deploy-runbook.md)（发布站点）、[`deployment.md`](deployment.md)。
+[`deployment.md`](deployment.md)（发布与部署说明）。
 
 ## 1. 目的
 

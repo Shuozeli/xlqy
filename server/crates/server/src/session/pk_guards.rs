@@ -220,7 +220,7 @@ mod tests {
     }
 
     fn register_test_owner(world: &mut World, account: &str, player_name: &str) {
-        let (command_tx, _command_rx) = tokio::sync::mpsc::unbounded_channel();
+        let (command_tx, _command_rx) = tokio::sync::mpsc::channel(16);
         world.owners.parked.insert(
             player_name.to_owned(),
             engine_session::online::Parked {

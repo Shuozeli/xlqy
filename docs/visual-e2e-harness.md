@@ -3,8 +3,8 @@
 Last verified: 2026-08-20
 
 This document is the operational source of truth for XLQY's deterministic
-visual tests. The detailed feature-by-feature backlog remains in
-[`screenshot-test-coverage-matrix.md`](screenshot-test-coverage-matrix.md).
+visual tests. The detailed feature-by-feature coverage tracking now lives in
+[`client-features.md`](client-features.md) and [`declarative-semantic-test-system.md`](declarative-semantic-test-system.md).
 
 ## Test philosophy
 

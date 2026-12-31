@@ -76,18 +76,30 @@ pub(crate) fn poll_actions(mut queue: ResMut<UiEventQueue>) {
     }
 }
 
+fn offline_wire_state(locale: &str) -> String {
+    format!("H\t0\toverview\tnear\t\t0\t0\nD\t0\t\nL\t{locale}\t0\n")
+}
+
+fn append_locale_meta(mut wire: String, locale: &str, system_cleared: u64) -> String {
+    use std::fmt::Write as _;
+    let _ = writeln!(wire, "L\t{locale}\t{system_cleared}");
+    wire
+}
+
 /// Push a fresh snapshot to `window.xlqySideChat` whenever chat/system state changes.
 pub(crate) fn push_state(
     model: Res<crate::ui::UiRes>,
     mut bridge: Local<SideChatBridgeState>,
 ) {
+    let locale = xlqy_core::i18n::ui_locale().code();
     let world_guard = super::inbox::FBS_WORLD
         .lock()
         .unwrap_or_else(|poison| poison.into_inner());
     let Some(world) = world_guard.as_ref() else {
-        if bridge.last_signature != "offline" {
-            bridge.last_signature = "offline".into();
-            push_dom_state("H\t0\toverview\tnear\t\t0\t0\nD\t0\t\n");
+        let offline_sig = format!("offline|{locale}");
+        if bridge.last_signature != offline_sig {
+            bridge.last_signature = offline_sig;
+            push_dom_state(&offline_wire_state(locale));
         }
         return;
     };
@@ -95,15 +107,17 @@ pub(crate) fn push_state(
     let last_serial = world.chat_log.last().map_or(0, |line| line.serial);
     let sys = &model.0.chat_window.system_box;
     let unread = unread_marks(&model.0, world);
+    let system_cleared = sys.cleared();
     let signature = format!(
-        "{}|{}|{:?}|{:?}|{}|{}|{}|{}|{}|{}|{}|{:?}|{:?}|{}",
+        "{}|{}|{}|{:?}|{:?}|{}|{}|{}|{}|{}|{}|{}|{:?}|{:?}|{}",
+        locale,
         in_world,
         last_serial,
         model.0.chat_window.tab,
         model.0.chat_channel,
         model.0.chat_target,
         sys.hidden_mask(),
-        sys.cleared(),
+        system_cleared,
         unread,
         model.0.chat_window.inserted(),
         model.0.chat_draft,
@@ -117,7 +131,8 @@ pub(crate) fn push_state(
     }
     bridge.last_signature = signature;
     let snap = project_side_chat(&model.0, world, in_world);
-    push_dom_state(&snap.to_wire_lines());
+    let wire = append_locale_meta(snap.to_wire_lines(), locale, system_cleared);
+    push_dom_state(&wire);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -159,4 +174,41 @@ fn drain_dom_actions() -> String {
 #[cfg(not(target_arch = "wasm32"))]
 fn drain_dom_actions() -> String {
     String::new()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wire_helpers_include_active_locale_and_system_cleared_watermark() {
+        assert!(offline_wire_state("en").ends_with("\nL\ten\t0\n"));
+        assert!(offline_wire_state("zh").ends_with("\nL\tzh\t0\n"));
+
+        let wire = append_locale_meta("H\t1\toverview\tnear\t\t0\t0\n".into(), "en", 42);
+        assert!(wire.ends_with("L\ten\t42\n"));
+    }
+
+    #[test]
+    fn parses_escaped_action_lines_into_side_chat_actions() {
+        assert_eq!(
+            parse_action_line("submit\thello\\tworld\\n!"),
+            Some(SideChatAction::Submit {
+                text: "hello\tworld\n!".into()
+            })
+        );
+        assert_eq!(
+            parse_action_line("place\tHangzhou\t1280\t640"),
+            Some(SideChatAction::Place {
+                map: "Hangzhou".into(),
+                x: 1280,
+                y: 640
+            })
+        );
+        assert_eq!(
+            parse_action_line("system_clear"),
+            Some(SideChatAction::SystemClear)
+        );
+        assert_eq!(parse_action_line("unknown\t1"), None);
+    }
 }

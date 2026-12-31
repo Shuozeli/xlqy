@@ -6,6 +6,7 @@
 
 # Rust and generated web builds
 target/
+/client/target
 # Static login catalogue assets (server --export-catalogue, build step)
 /assets/catalogue/
 dist/

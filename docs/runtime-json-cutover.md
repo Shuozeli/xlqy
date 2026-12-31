@@ -107,7 +107,7 @@ The asset registry now requires a versioned local declaration envelope:
 Bare maps, unknown fields/versions, duplicate IDs and empty registries fail
 closed. `tools/asset_registry_declaration.py` is the explicit offline migration
 tool; runtime loading never guesses or silently upgrades a legacy map.
-See [the migration and validation record](registry-envelope-2026-09-08.md).
+See [the protocol and data architecture doc](architecture/protocol-and-data.md).
 
 ## Removal order
 

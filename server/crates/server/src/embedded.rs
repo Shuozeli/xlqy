@@ -44,13 +44,15 @@ pub enum EmbeddedStatus {
 
 type FlushReply = oneshot::Sender<std::result::Result<(), String>>;
 
+const EMBEDDED_FLUSH_CHANNEL_CAPACITY: usize = 16;
+
 /// A running embedded server. Dropping it stops the server (without
 /// waiting); call [`EmbeddedServer::shutdown`] to wait for the save.
 pub struct EmbeddedServer {
     port: u16,
     status: Arc<(Mutex<EmbeddedStatus>, Condvar)>,
     shutdown: Option<oneshot::Sender<()>>,
-    flush: mpsc::UnboundedSender<FlushReply>,
+    flush: mpsc::Sender<FlushReply>,
     thread: Option<std::thread::JoinHandle<()>>,
 }
 
@@ -71,7 +73,7 @@ impl EmbeddedServer {
         crate::db::set_strict_accounts(true);
         let status = Arc::new((Mutex::new(EmbeddedStatus::Loading), Condvar::new()));
         let (shutdown_tx, shutdown_rx) = oneshot::channel();
-        let (flush_tx, flush_rx) = mpsc::unbounded_channel();
+        let (flush_tx, flush_rx) = mpsc::channel(EMBEDDED_FLUSH_CHANNEL_CAPACITY);
         let (ready_tx, ready_rx) = oneshot::channel();
         let config = ServerConfig {
             ws_plain_bind: format!("127.0.0.1:{port}"),
@@ -144,8 +146,15 @@ impl EmbeddedServer {
         }
         let (reply, mut answer) = oneshot::channel();
         self.flush
-            .send(reply)
-            .map_err(|_| anyhow!("the embedded server no longer runs"))?;
+            .try_send(reply)
+            .map_err(|error| match error {
+                mpsc::error::TrySendError::Full(_) => {
+                    anyhow!("too many embedded flush requests pending")
+                }
+                mpsc::error::TrySendError::Closed(_) => {
+                    anyhow!("the embedded server no longer runs")
+                }
+            })?;
         let deadline = Instant::now() + limit;
         loop {
             match answer.try_recv() {
