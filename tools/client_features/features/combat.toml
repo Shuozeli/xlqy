@@ -409,7 +409,7 @@ phone = "读条"
 phone_verbs = []
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
 
 [[feature]]
 id = "combat.hud_pet"

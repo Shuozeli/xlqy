@@ -9,6 +9,7 @@
 
 mod decode;
 
+#[cfg(test)]
 pub(crate) use decode::visible_box;
 pub use decode::VisibleBox;
 

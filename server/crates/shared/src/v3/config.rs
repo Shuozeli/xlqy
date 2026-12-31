@@ -2,7 +2,7 @@
 //!
 //! All XLQY 3.0 gameplay rules live in these external JSON configs so balance,
 //! holidays, prices, map policies, Boss drops, and gacha pools can be tuned
-//! and hot-reloaded without recompiling Rust or GDScript.
+//! without recompiling Rust or GDScript (reloaded on server restart).
 
 use std::collections::HashMap;
 use std::path::Path;

@@ -40,7 +40,6 @@ pub fn take(
                     }
                 }
             }
-            "guide_track" => guide.tracked = quest().map(|quest| quest.id.clone()),
             "guide_query" => {
                 let row = usize::try_from(cmd.a).ok().and_then(|index| world.task_query.get(index));
                 if let Some(row) = row {

@@ -323,8 +323,6 @@ fn route(method: &str, path: &str, body: &[u8]) -> (u16, String) {
                         "login.password" => crate::enqueue_mobile_cmd("session_password".into(), value.clone(), 0, 0),
                         "create.name" => crate::enqueue_mobile_cmd("session_char_name".into(), value.clone(), 0, 0),
                         "delete.input" => crate::enqueue_mobile_cmd("session_delete_name".into(), value.clone(), 0, 0),
-                        "dialogue.input" => crate::enqueue_mobile_cmd("dialogue_input".into(), value.clone(), 0, 0),
-                        "prompt.input" => crate::enqueue_mobile_cmd("modal_draft".into(), value.clone(), 0, 0),
                         _ => {}
                     }
                     PENDING_INPUT_FILLS.lock().unwrap().push((hud_id, value));

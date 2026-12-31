@@ -119,17 +119,3 @@ pub(crate) fn equip_slots(
         })
         .collect()
 }
-
-/// The 洗练 line colours: white, blue, purple, gold.
-pub(crate) fn refine_color(
-    tier: Option<xlqy_core::equipment_progression::RefineTier>,
-) -> &'static str {
-    use xlqy_core::equipment_progression::RefineTier;
-    match tier {
-        None => "#9aa4b0",
-        Some(RefineTier::White) => "#ffffff",
-        Some(RefineTier::Blue) => "#46aaff",
-        Some(RefineTier::Purple) => "#e664e6",
-        Some(RefineTier::Gold) => "#ffc800",
-    }
-}

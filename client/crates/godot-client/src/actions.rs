@@ -2,7 +2,7 @@
 
 use crate::{movement_sync, ui};
 
-pub fn peer_manual_run_event(
+pub(crate) fn peer_manual_run_event(
     world: &ui::WorldSnapshot,
     actor_id: &str,
     destination: ui::MapCoord,
@@ -11,7 +11,7 @@ pub fn peer_manual_run_event(
     movement_sync::peer_manual_path::run_event(world, actor_id, destination, speed)
 }
 
-pub fn peer_manual_stand_event(
+pub(crate) fn peer_manual_stand_event(
     world: &ui::WorldSnapshot,
     actor_id: &str,
     position: ui::MapCoord,
@@ -23,7 +23,7 @@ pub(crate) enum QueuedAction {
     Routed(String, String, u64),
     Typed(xlqy_app::ClientCommand),
     NavigateTaskNpc(usize),
-    NavigateNpc { name: String, x: i32, y: i32 },
+    NavigateNpc { x: i32, y: i32 },
     AppearanceAction(u8),
 }
 
@@ -43,8 +43,8 @@ impl Actions {
         self.0.push(QueuedAction::NavigateTaskNpc(query_index));
     }
 
-    pub fn push_npc_navigation(&mut self, name: String, x: i32, y: i32) {
-        self.0.push(QueuedAction::NavigateNpc { name, x, y });
+    pub fn push_npc_navigation(&mut self, x: i32, y: i32) {
+        self.0.push(QueuedAction::NavigateNpc { x, y });
     }
 
     pub fn push_appearance_action(&mut self, appearance_action: u8) {

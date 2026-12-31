@@ -78,11 +78,6 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
                 ));
             }
         }
-        "activity_toggle_offline" => {
-            ui_events.push(ui::UiEvent::ActivityHub(
-                xlqy_core::activity_hub::ActivityHubEvent::ToggleOffline,
-            ));
-        }
         "activity_season_claim_all" => {
             ui_events.push(ui::UiEvent::ActivityHub(
                 xlqy_core::activity_hub::ActivityHubEvent::ClaimSeasonAll,

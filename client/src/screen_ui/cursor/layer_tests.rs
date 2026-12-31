@@ -17,7 +17,6 @@ use xlqy_core::equipment_inlay::{
 use xlqy_core::equipment_progression::InlayStat;
 use xlqy_core::equipment_recycle::{EquipmentRecycleState, EquipmentRecycleUiEvent};
 use xlqy_core::equipment_refine::{EquipmentRefineState, EquipmentRefineUiEvent};
-use xlqy_core::equipment_upgrade::EquipmentUpgradeState;
 use xlqy_core::{build_view, reduce, UiEvent, UiModel, WindowId};
 use xlqy_testkit::UiRenderTree;
 
@@ -109,14 +108,6 @@ fn refine() -> DrawWindow {
     })
 }
 
-fn upgrade() -> DrawWindow {
-    let state = EquipmentUpgradeState { open: true, ..Default::default() };
-    let view = xlqy_core::equipment_upgrade::view(&state).expect("upgrade view");
-    Box::new(move |ctx, plane, rects, events, trace| {
-        crate::screen_ui::equipment_upgrade::draw(ctx, plane, &view, rects, events, trace);
-    })
-}
-
 fn opened(window: WindowId) -> xlqy_core::ViewState {
     let mut model = UiModel::default();
     reduce(&mut model, UiEvent::OpenWindow(window));
@@ -164,7 +155,6 @@ fn surfaces() -> Vec<Surface> {
         Surface { name: "宝石镶嵌", draw: inlay() },
         Surface { name: "装备回收", draw: recycle() },
         Surface { name: "欧冶子 洗练", draw: refine() },
-        Surface { name: "欧冶子 升级", draw: upgrade() },
         Surface { name: "活动中心", draw: activity_hub() },
         Surface { name: "系统设置", draw: system() },
         Surface { name: "egui Middle window", draw: plain_window(egui::Order::Middle) },

@@ -160,7 +160,7 @@ phone = "选角色或创建页 → 点人物下面的按钮"
 phone_verbs = ["session_hero_voice"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/02_pregame_session_and_resilience.e2e.test.ts"]
 
 [[feature]]
 id = "system.back_to_login"
@@ -736,4 +736,4 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "两边用同一套规则（xlqy_app::AnswerWatch）：邮箱、商店、藏珍阁、仓库、背包、摆摊、交易、帮派、好友、组队、生活技能、工坊、百宝囊、抽奖、福利、每日和活动大使都有；5 秒没有回答就写网络慢；它不挡住点击。"
-tests = []
+tests = ["mobile/test/e2e/32_assistant_waits.e2e.test.ts"]

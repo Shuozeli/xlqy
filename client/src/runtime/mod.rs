@@ -13,6 +13,7 @@ pub(crate) mod game_window;
 pub(crate) mod guide_page;
 mod guild_capabilities;
 pub(crate) mod inbox;
+pub(crate) mod inbound;
 pub(crate) mod latency;
 pub(crate) mod locale_pref;
 pub(crate) mod map_timeline;

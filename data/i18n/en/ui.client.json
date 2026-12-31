@@ -10272,13 +10272,11 @@
    "checks": []
   },
   {
-   "key": "杀死白名PK值+1，超过20被通缉，达到100关进桃花岛；护身符保护和平模式的白名玩家。",
-   "source": "杀死白名PK值+1，超过20被通缉，达到100关进桃花岛；护身符保护和平模式的白名玩家。",
-   "source_sha256": "64a51ea256f29f618e07ebf51d2e07d0653b65f41cd8b7f55d4b9c070be25bc0",
-   "target": "Killing a White Name adds 1 PK value; above 20 you are wanted, at 100 you are jailed on Peach Blossom Island. An Amulet protects White Names in Peace mode.",
-   "status": "machine",
-   "model": "claude-opus-5-5",
-   "prompt_version": "domain-v1",
+   "key": "主动击杀白名PK值+30立即红名（无通缉与桃花岛牢狱）；红名在安全区亦可被白名追杀，禁交易摆摊，可做每日任务消除PK值；护身符保护和平模式的白名玩家。",
+   "source": "主动击杀白名PK值+30立即红名（无通缉与桃花岛牢狱）；红名在安全区亦可被白名追杀，禁交易摆摊，可做每日任务消除PK值；护身符保护和平模式的白名玩家。",
+   "source_sha256": "aca2eac3d2f398f302e619c05bede5e6cc949de13e7f12d027d18301f0734719",
+   "target": "Actively killing a White Name adds 30 PK value and immediately turns you Red Name (no Wanted status or Peach Blossom Island jail); Red Names can be hunted by White Names even in safe zones, cannot trade or set up stalls, and clear PK value via daily quests. An Amulet protects White Names in Peace mode.",
+   "status": "locked",
    "checks": []
   },
   {

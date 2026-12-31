@@ -26,6 +26,7 @@ const WORLD = {
           attributes: { strength: 300, celerity: 300, body: 300, soul: 300 },
           currencies: { gold: 10000000 },
           location: { map: '杭州城', x: 9568, y: 11248 },
+          bag: [{ slot: 0, item: '伪装符', quantity: 1 }],
         },
       ],
     },
@@ -344,6 +345,39 @@ describe('24 · 百宝囊, 滤装规则, 打宝指南, 万兽仙坛 and 称号�
       'the fee is paid',
     );
     expect((await harness.hudMap())['sheet.farm']).toBeUndefined();
+    harness.assertNoJsExceptions();
+  });
+
+  it('TC-24.12: 解除变身 appears when transformed and reverts body on tap', async () => {
+    // Arrange: use 伪装符 from the bag to enter a transformed body state.
+    await harness.tapHud('menu.inventory');
+    await harness.waitForHud('sheet.bag', 5_000);
+    const card = ((await harness.snap()).bag.items as any[]).find((i) => i.name === '伪装符');
+    expect(card).toBeDefined();
+    await harness.tapHud(`bag.slot.${card.slot}`);
+    await harness.tapHud('bag.use_btn');
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.hero?.bodyTransformed ? true : null),
+      8_000,
+      'hero entered transformed body state',
+    );
+    await harness.tapHud('sheet.bag.close');
+    await harness.waitForHud('hud.revert_body', 5_000);
+
+    // Act: tap 解除变身 below the power badge.
+    await harness.tapHud('hud.revert_body');
+
+    // Assert: transformed body clears and the button hides again.
+    await harness.waitUntil(
+      async () => ((await harness.snap())?.hero?.bodyTransformed === false ? true : null),
+      8_000,
+      'hero body reverted',
+    );
+    await harness.waitUntil(
+      async () => ((await harness.hudMap())['hud.revert_body'] ? null : true),
+      4_000,
+      'hud.revert_body hidden after revert',
+    );
     harness.assertNoJsExceptions();
   });
 });

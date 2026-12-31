@@ -99,14 +99,15 @@ fn cash_shop_balance(client: &WebClient) -> String {
 }
 
 #[test]
-fn cash_shop_shows_the_remaining_item_gold_and_its_drop_after_a_purchase() {
-    // Arrange: the 藏珍阁 catalogue arrives, then the 100,000 元宝 frame.
+fn cash_shop_shows_the_remaining_gold_and_its_drop_after_a_purchase() {
+    // Arrange: the 藏珍阁 catalogue arrives, then the 100,000 钱 frame.
     let mut client = client_in_cash_shop();
     let mut cash = client.world().and_then(|world| world.shop.clone()).expect("shop");
     cash.kind = xlqy_core::ShopKind::Cash;
     client.receive_frame(S2cKind::ShopList(cash));
     client.receive_frame(S2cKind::ShopResult(xlqy_core::ShopResult {
         ok: false,
+        gold: 100_000,
         item_gold: 100_000,
         ..Default::default()
     }));
@@ -120,13 +121,14 @@ fn cash_shop_shows_the_remaining_item_gold_and_its_drop_after_a_purchase() {
         currency: xlqy_core::ShopCurrency::ItemGold,
         unit_price: 2,
         total_price: 100,
+        gold: 99_900,
         item_gold: 99_900,
         ..Default::default()
     }));
 
     // Assert
-    assert_eq!(before, "100000元宝");
-    assert_eq!(cash_shop_balance(&client), "99900元宝");
+    assert_eq!(before, "100000钱");
+    assert_eq!(cash_shop_balance(&client), "99900钱");
 }
 
 #[test]

@@ -17,9 +17,7 @@ pub const MIN_TTL_SECS: u32 = 60;
 pub const MAX_TTL_SECS: u32 = 3_600;
 pub const DEFAULT_MAX_BYTES: u32 = 512 * 1024;
 pub const HARD_MAX_BYTES: u32 = 1024 * 1024;
-pub const MAX_UNCOMPRESSED_BYTES: usize = 2 * 1024 * 1024;
 pub const CHARACTER_COOLDOWN_MS: u64 = 10 * 60 * 1_000;
-pub const MAX_BATCH_CLIENTS: usize = 20;
 const MAX_KEPT_ENTRIES: usize = 256;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -44,9 +42,6 @@ pub struct DiagLogEntry {
     pub request_id: String,
     pub character: String,
     pub token: String,
-    pub upload_url: String,
-    pub include: String,
-    pub issued_at_ms: u64,
     pub expires_unix_ms: u64,
     pub max_bytes: u32,
     pub status: DiagLogStatus,
@@ -128,9 +123,6 @@ impl DiagLogLedger {
             request_id: request_id.clone(),
             character: character.to_owned(),
             token: token.clone(),
-            upload_url: upload_url.to_owned(),
-            include: include.clone(),
-            issued_at_ms: now_ms,
             expires_unix_ms,
             max_bytes,
             status: DiagLogStatus::Pending,

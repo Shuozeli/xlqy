@@ -121,13 +121,11 @@ static func show_card(from: Control, lines: Array, icon: String = "") -> void:
 		head.add_child(UIKit.async_icon(icon, str((lines[0] as Array)[0]), Vector2(44, 44)))
 	head.add_child(UIKit.wrap_label(str((lines[0] as Array)[0]), 16, title_color(lines)))
 	col.add_child(head)
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var parts := PageKit.list("", 2)
+	var sc: ScrollContainer = parts[0]
+	sc.size_flags_vertical = Control.SIZE_FILL
 	col.add_child(sc)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 2)
-	sc.add_child(list)
+	var list: VBoxContainer = parts[1]
 	add_lines(list, lines, 12, 1)
 	col.add_child(UIKit.label("点旁边关闭", 11, UIKit.COL_MUTED))
 	# Labels wrap only once they have a width, so the height is known a frame later.

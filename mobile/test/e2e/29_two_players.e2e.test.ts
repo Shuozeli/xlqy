@@ -161,6 +161,43 @@ describe('29 · what a second player asks, and what is done about them', () => {
     await until(async () => JSON.stringify((await harness.snap()).hud.log).includes('今夜月色真好'), 'the line in the HUD');
   });
 
+  it('TC-29.4b: @TA from a chat line menu and @ autocomplete mention the peer', async () => {
+    // Arrange: open chat and tap the peer's newest line to open the player menu.
+    await harness.tapHud('hud.chat_pill');
+    await harness.waitForHud('chat.newest', 6_000);
+    await harness.tapHud('chat.newest');
+    await harness.waitForHud('chat.menu', 6_000);
+    const texts = await harness.hudTexts();
+    const mentionBtn = Object.entries(texts).find(
+      ([id, label]) => id.startsWith('chat.menu.') && label === '@TA',
+    )?.[0];
+    expect(mentionBtn).toBeDefined();
+
+    // Act 1: tap @TA in the chat player menu.
+    await harness.tapHud(mentionBtn!);
+    await until(async () => ((await harness.hudTexts())['chat.input'] ?? '').includes(`@${PEER}`), '@TA filled into input');
+
+    // Act 2: type @ to trigger autocomplete suggestions, pick the peer, and send.
+    await harness.fillInput('chat.input', '@');
+    await harness.waitForHud('chat.mention.0', 6_000);
+    await harness.tapHud('chat.mention.0');
+    await until(async () => ((await harness.hudTexts())['chat.input'] ?? '').includes(`@${PEER}`), 'mention picked from autocomplete');
+    await harness.tapHud('chat.send');
+
+    // Assert: the peer receives the line flagged as a mention.
+    await harness.waitUntil(
+      async () =>
+        (((await peer.snap())?.chat?.lines ?? []) as any[]).some(
+          (line) => Boolean(line.mention) && String(line.label ?? '').includes(PEER),
+        )
+          ? true
+          : null,
+      8_000,
+      'peer received highlighted @mention',
+    );
+    await harness.tapHud('chat.close');
+  });
+
   it('TC-29.5: a quick phrase goes into the line and is sent from there', async () => {
     // Arrange
     await harness.tapHud('hud.chat_pill');

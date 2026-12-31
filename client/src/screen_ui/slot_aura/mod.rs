@@ -11,6 +11,7 @@
 mod geometry;
 mod grade;
 mod render;
+mod streams;
 #[cfg(test)]
 mod tests;
 

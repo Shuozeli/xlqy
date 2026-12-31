@@ -8,6 +8,7 @@ mod render_report;
 mod resources;
 mod sound;
 
+#[cfg(test)]
 pub(crate) use resources::unmultiply;
 
 use std::{

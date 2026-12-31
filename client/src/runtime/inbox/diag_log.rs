@@ -18,7 +18,7 @@ pub(crate) fn receive(kind: u8, frame: &[u8]) -> bool {
     true
 }
 
-#[allow(dead_code)]
+#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 pub(crate) fn take_pending() -> Vec<DiagLogRequest> {
     std::mem::take(&mut *PENDING.lock().unwrap())
 }

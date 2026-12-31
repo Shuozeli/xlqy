@@ -40,14 +40,24 @@ static func limit(le: LineEdit, fit: Callable, on_text: Callable) -> void:
 		on_text.call(fitted)
 	)
 
+## A vertical scroll box. `UIKit.kept_scrolls` finds it by `key` when the page
+## is built again; pass `width > 0` for a fixed-width column beside another pane.
+static func scroll(key: String = "", width: float = 0.0) -> ScrollContainer:
+	var sc := ScrollContainer.new()
+	if key != "":
+		sc.set_meta("scroll_key", key)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if width > 0.0:
+		sc.custom_minimum_size = Vector2(width, 0)
+	else:
+		sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	return sc
+
 ## A list that fills the page: the scroll box and the column for its rows.
 ## `UIKit.kept_scrolls` finds it by `key` when the page is built again.
-static func list(key: String, separation: int = 5) -> Array:
-	var sc := ScrollContainer.new()
-	sc.set_meta("scroll_key", key)
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+static func list(key: String = "", separation: int = 5, width: float = 0.0) -> Array:
+	var sc := scroll(key, width)
 	var lv := VBoxContainer.new()
 	lv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lv.add_theme_constant_override("separation", separation)

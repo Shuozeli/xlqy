@@ -208,6 +208,9 @@ run = [[
   "python", "-m", "pytest", "-q",
   "--import-mode=importlib",
   "tools/tests", "tools/web_assets", "tools/test_pack_v1_sheets.py", "web-companion/scripts",
+  "tools/app_icon/test_make.py", "tools/mobile_atlas/test_build_icons.py",
+  "tools/mobile_atlas/test_mobile_atlas.py", "tools/native/test_package.py",
+  "dist/deploy/test_xlqy_pages_deploy.py",
 ]]
 needs = ["uv"]
 minutes = 1
@@ -283,6 +286,9 @@ run = [[
   "python", "-m", "pytest", "-q",
   "--import-mode=importlib",
   "tools/tests", "tools/web_assets", "tools/test_pack_v1_sheets.py", "web-companion/scripts",
+  "tools/app_icon/test_make.py", "tools/mobile_atlas/test_build_icons.py",
+  "tools/mobile_atlas/test_mobile_atlas.py", "tools/native/test_package.py",
+  "dist/deploy/test_xlqy_pages_deploy.py",
 ]]
 needs = ["uv", "assets", "original-sources"]
 minutes = 2

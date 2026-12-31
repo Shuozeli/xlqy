@@ -63,6 +63,45 @@ function flatColour(pixels) {
   return low;
 }
 
+/** Bounded probe for the 3.0.8 external side chat panel's rendered width (px).
+ * Never stalls if the renderer is hung: falls back to the last valid width. */
+const SIDE_WIDTH_EXPR =
+  "window.xlqySideChat && typeof window.xlqySideChat.panelWidth === 'function' ? window.xlqySideChat.panelWidth() : 0";
+const SIDE_WIDTH_TIMEOUT_MS = 250;
+
+function createSideWidthReader(
+  evalJs,
+  { timeoutMs = SIDE_WIDTH_TIMEOUT_MS, timers = { setTimeout, clearTimeout } } = {},
+) {
+  let cached = 0;
+  return {
+    reset() {
+      cached = 0;
+    },
+    async read() {
+      let timer = null;
+      const late = new Promise((resolve) => {
+        timer = timers.setTimeout(() => resolve(cached), timeoutMs);
+        if (timer && timer.unref) timer.unref();
+      });
+      try {
+        const value = await Promise.race([
+          Promise.resolve().then(() => evalJs(SIDE_WIDTH_EXPR)),
+          late,
+        ]);
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
+          cached = Math.round(value);
+        }
+      } catch {
+        // Keep last valid width when the page is loading, navigating, or hung.
+      } finally {
+        timers.clearTimeout(timer);
+      }
+      return cached;
+    },
+  };
+}
+
 class PictureCheck {
   /**
    * `size()` is the window's content size, or null while its picture does not
@@ -118,7 +157,7 @@ class PictureCheck {
 
   async check() {
     if (this.told && !this.question) return;
-    const size = this.size();
+    const size = await Promise.resolve(this.size()).catch(() => null);
     const area = size && gameArea(size);
     const colour = area && (await this.colourOf(strips(area)).catch(() => null));
     if (!colour) {
@@ -149,4 +188,13 @@ class PictureCheck {
   }
 }
 
-module.exports = { FLAT_MS, LOOK_MS, PictureCheck, flatColour, gameArea, strips };
+module.exports = {
+  FLAT_MS,
+  LOOK_MS,
+  SIDE_WIDTH_EXPR,
+  PictureCheck,
+  createSideWidthReader,
+  flatColour,
+  gameArea,
+  strips,
+};

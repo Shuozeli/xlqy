@@ -59,7 +59,7 @@ const { GameServer, chromiumStarted, serverEcho } = require("./server_child");
 const { holdGameSocket } = require("./socket_gate");
 const { brokenClientFile } = require("./client_files");
 const { HangWatch } = require("./page_hang");
-const { PictureCheck } = require("./picture_check");
+const { PictureCheck, createSideWidthReader } = require("./picture_check");
 const { ShellReporter, abnormalExit, pageMetas, reportingConfig } = require("./crash_report");
 const { createFetchPoster, uploadDiagnosticLog } = require("./diag_upload");
 const { loadWindowBounds, saveWindowBounds, widenBoundsForSideChat } = require("./window_bounds");
@@ -480,11 +480,14 @@ function pictureCheck(window) {
   powerMonitor.on("lock-screen", () => (locked = true));
   powerMonitor.on("unlock-screen", () => (locked = false));
   const shown = () => window.isVisible() && !window.isMinimized() && !locked;
+  const sideWidthReader = createSideWidthReader((expr) => contents.executeJavaScript(expr));
   const check = new PictureCheck({
-    size: () => {
+    size: async () => {
       if (window.isDestroyed() || !shown()) return null;
       const [width, height] = window.getContentSize();
-      return { width, height };
+      const sideWidth = await sideWidthReader.read();
+      if (window.isDestroyed() || !shown()) return null;
+      return { width, height, sideWidth };
     },
     look: async (rect) => (await contents.capturePage(rect, { stayHidden: true })).toBitmap(),
     found: ({ colour, seconds }) => {
@@ -498,7 +501,10 @@ function pictureCheck(window) {
       if (!window.isDestroyed()) contents.reload();
     },
   });
-  contents.on("did-finish-load", () => check.page());
+  contents.on("did-finish-load", () => {
+    sideWidthReader.reset();
+    check.page();
+  });
   check.start();
 }
 

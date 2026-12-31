@@ -26,7 +26,9 @@ mod text;
 pub(crate) use bag::project_item;
 pub use cache::SectionCache;
 pub use delta::{LazyBuild, LAZY_SECTIONS};
+#[cfg(test)]
 pub(crate) use minimap::build_minimap_npcs;
+#[cfg(test)]
 pub(crate) use prompt::project_prompt;
 pub use social::guild_exp_needed;
 pub(crate) use text::strip_color_tags;
@@ -80,7 +82,7 @@ struct Input<'a> {
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn update_snapshot(
+pub(crate) fn update_snapshot(
     cache: &mut SectionCache,
     rev: u64,
     in_game: bool,

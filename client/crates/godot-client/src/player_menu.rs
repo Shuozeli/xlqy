@@ -3,7 +3,7 @@
 
 use serde_json::{json, Value};
 use xlqy_app::{ClientCommand, TeamCommand};
-use xlqy_core::{player_menu_actions, PlayerMenu, PlayerMenuAction, PlayerMenuSource};
+use xlqy_core::{player_menu_actions, PlayerMenu, PlayerMenuAction};
 
 use crate::{ui, Actions};
 
@@ -13,7 +13,7 @@ fn action_id(action: PlayerMenuAction) -> String {
 }
 
 /// The phone window that shows what the action asks for.
-fn window(action: PlayerMenuAction, menu: &PlayerMenu) -> &'static str {
+fn window(action: PlayerMenuAction) -> &'static str {
     match action {
         PlayerMenuAction::Whisper => "chat",
         PlayerMenuAction::Attributes | PlayerMenuAction::Equipment | PlayerMenuAction::Profile => {
@@ -35,7 +35,7 @@ pub fn project(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
             json!({
                 "id": action_id(action),
                 "label": action.label(),
-                "window": window(action, menu),
+                "window": window(action),
             })
         })
         .collect();

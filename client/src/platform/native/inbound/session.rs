@@ -1,13 +1,13 @@
 use std::sync::Mutex;
 
-use crate::SESSION_INBOX;
+use crate::runtime::inbound;
 
 /// Automated runs (`XLQY_TEST_CHAR`): the character to enter with at once.
 static AUTO_CHARACTER: Mutex<Option<String>> = Mutex::new(None);
 
 pub(in crate::net) fn begin_connection(auto_character: Option<String>) {
     *AUTO_CHARACTER.lock().unwrap() = auto_character;
-    super::world::expect_first_world();
+    super::expect_first_world();
 }
 
 /// Session-flow frames (login result, refusals, character creation, kick).
@@ -21,9 +21,7 @@ pub(super) fn dispatch(event: &xlqy_wire::S2cKind) {
             return;
         }
     }
-    if let Some(event) = xlqy_wire::session_link::session_event(event) {
-        SESSION_INBOX.lock().unwrap().push(event);
-    }
+    inbound::push_session_event(event);
 }
 
 /// The browser build's rule: the wanted character, else the first one, else

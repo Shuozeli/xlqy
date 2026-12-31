@@ -4,161 +4,13 @@ extends Control
 signal request_sheet(sheet_name: Variant)
 signal toggle_more_requested()
 
-class JoystickPad extends Control:
-	var dragging: bool = false
-	var touch_idx: int = -1
-	var knob_offset := Vector2.ZERO
-	var active_sector: int = -1
-	var last_nx: int = 0
-	var last_ny: int = 0
-	var hold_timer: float = 0.0
-	const MAX_TRAVEL := 56.0
-	const DEADZONE_PX := 14.0
-	const PLATE_ALPHA := 0.80
-	const KNOB_R := 30.0
-	var _plate := BakedFace.new()
+## Kept as a nested alias so `OuterHud.JoystickPad` (e.g. `hud_watch.gd`) still resolves.
+const JoystickPad := preload("res://scripts/JoystickPad.gd")
 
-	func _ready() -> void:
-		for part: String in ["stick", "stick-knob", "stick-arrow"]:
-			FrameArt.when_ready(part, func(_picture: Texture2D) -> void: queue_redraw())
-
-	func _gui_input(event: InputEvent) -> void:
-		if event is InputEventScreenTouch:
-			var st := event as InputEventScreenTouch
-			if st.pressed:
-				dragging = true
-				touch_idx = st.index
-				hold_timer = 0.0
-				_update_pos(st.position, true)
-				accept_event()
-		elif event is InputEventMouseButton:
-			var mb := event as InputEventMouseButton
-			if mb.button_index == MOUSE_BUTTON_LEFT and mb.pressed and not dragging:
-				dragging = true
-				touch_idx = -2
-				hold_timer = 0.0
-				_update_pos(mb.position, true)
-				accept_event()
-
-	func _input(event: InputEvent) -> void:
-		if not dragging:
-			return
-		if not is_visible_in_tree():
-			_reset()
-			return
-		var origin := get_global_rect().position
-		if event is InputEventScreenDrag:
-			var sd := event as InputEventScreenDrag
-			if touch_idx < 0 or sd.index == touch_idx:
-				_update_pos(sd.position - origin, false)
-		elif event is InputEventMouseMotion:
-			var mm := event as InputEventMouseMotion
-			_update_pos(mm.position - origin, false)
-		elif event is InputEventScreenTouch:
-			var st := event as InputEventScreenTouch
-			if not st.pressed and (touch_idx < 0 or st.index == touch_idx):
-				_reset()
-		elif event is InputEventMouseButton:
-			var mb := event as InputEventMouseButton
-			if mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
-				_reset()
-
-	func _process(delta: float) -> void:
-		if not dragging:
-			return
-		if last_nx == 0 and last_ny == 0:
-			return
-		hold_timer += delta
-		if hold_timer >= 0.14:
-			hold_timer = 0.0
-			UIKit.act("stick", "", last_nx, last_ny)
-
-	func _update_pos(local_pos: Vector2, force_send: bool) -> void:
-		var center := size * 0.5
-		var d := local_pos - center
-		var length := d.length()
-		if length < DEADZONE_PX:
-			knob_offset = d
-			if active_sector != -1:
-				active_sector = -1
-				last_nx = 0
-				last_ny = 0
-				UIKit.act("stick_stop")
-			queue_redraw()
-			return
-		# Snap cleanly onto the 8 compass sectors (E, SE, S, SW, W, NW, N, NE)
-		var raw_sector := int(round(atan2(d.y, d.x) / (PI * 0.25)))
-		var sec := ((raw_sector % 8) + 8) % 8
-		var snap_angle := float(sec) * (PI * 0.25)
-		var snap_dir := Vector2(cos(snap_angle), sin(snap_angle))
-		var travel := minf(length, MAX_TRAVEL)
-		knob_offset = snap_dir * travel
-		queue_redraw()
-		var nx := int(round(snap_dir.x * 1000.0))
-		var ny := int(round(snap_dir.y * 1000.0))
-		if force_send or sec != active_sector:
-			active_sector = sec
-			last_nx = nx
-			last_ny = ny
-			hold_timer = 0.0
-			UIKit.act("stick", "", nx, ny)
-
-	func _reset() -> void:
-		dragging = false
-		touch_idx = -1
-		active_sector = -1
-		knob_offset = Vector2.ZERO
-		last_nx = 0
-		last_ny = 0
-		hold_timer = 0.0
-		queue_redraw()
-		UIKit.act("stick_stop")
-
-	func _draw() -> void:
-		var c := size * 0.5
-		var r := minf(c.x, c.y) - 3.0
-		if _draw_painted(c, r):
-			return
-		if not _plate.draw(self, "joystick", size, _paint_plate):
-			_paint_plate(self)
-		if active_sector >= 0:
-			var dir_v := Vector2.from_angle(float(active_sector) * (PI * 0.25))
-			draw_circle(c + dir_v * (r - 13.0), 5.5, UIKit.COL_GOLD)
-		draw_circle(c + knob_offset, KNOB_R, Color(0.92, 0.78, 0.45, 0.88))
-		draw_circle(c + knob_offset, 22.0, Color(1.0, 0.94, 0.76, 0.96))
-
-	## The pictures of the stick, or false while there are none.
-	func _draw_painted(c: Vector2, r: float) -> bool:
-		var parts: Array = ["stick", "stick-knob", "stick-arrow"].map(FrameArt.find)
-		if parts.has(null):
-			return false
-		draw_texture_rect(parts[0], Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1, 1, 1, PLATE_ALPHA))
-		draw_texture_rect(parts[1], Rect2(c + knob_offset - Vector2(KNOB_R, KNOB_R), Vector2(KNOB_R, KNOB_R) * 2.0), false)
-		# Over the knob, which lies on the edge while it is held.
-		if active_sector >= 0:
-			var half: Vector2 = parts[2].get_size() * 0.5
-			draw_set_transform(c, float(active_sector) * (PI * 0.25) + PI * 0.5)
-			draw_texture_rect(parts[2], Rect2(Vector2(-half.x, -r - 4.0), half * 2.0), false)
-			draw_set_transform(Vector2.ZERO)
-		return true
-
-	## The ring, its spokes and the eight direction marks.
-	func _paint_plate(ci: CanvasItem) -> void:
-		var c := size * 0.5
-		var r := minf(c.x, c.y) - 3.0
-		ci.draw_circle(c, r, Color(0.055, 0.085, 0.125, 0.68))
-		ci.draw_arc(c, r, 0.0, TAU, 48, UIKit.COL_GOLD_DIM, 2.2)
-		ci.draw_arc(c, 26.0, 0.0, TAU, 32, Color(1, 1, 1, 0.14), 1.2)
-		for s in range(8):
-			var ang := float(s) * (PI * 0.25)
-			var b_v := Vector2.from_angle(ang + PI * 0.125)
-			ci.draw_line(c + b_v * 26.0, c + b_v * (r - 4.0), Color(1, 1, 1, 0.08), 1.0)
-			var main_dir := s % 2 == 0
-			ci.draw_circle(c + Vector2.from_angle(ang) * (r - 13.0), 4.0 if main_dir else 2.8,
-					Color(0.92, 0.84, 0.62, 0.55) if main_dir else Color(0.75, 0.80, 0.86, 0.34))
+const TOP_D := 52.0
+const MINIMAP_SIZE := MinimapCanvas.SMALL
 
 var bridge: Node = null
-var talk_idx: int = 0
 var more_open: bool = false
 var active_sheet_name: String = ""
 var last_snap: Dictionary = {}
@@ -180,34 +32,18 @@ var minimap_canvas: MinimapCanvas = null
 var minimap_btn: Button = null
 ## 小地图坐标显示: off leaves the name of the map on the key.
 var show_position := true
-var more_btn: RoundButton = null
-var more_popover: Control = null
 var fold_btn: RoundButton = null
 var top_row: HBoxContainer = null
-var item_btn: RoundButton = null
-var has_quick_item := false
 var mount_btn: RoundButton = null
-var autoplay_btn: RoundButton = null
 var auto_notice: Label = null
 var revive_btn: Button = null
 var cast_panel: PanelContainer = null
 var cast_lbl: Label = null
 var cast_bar: ProgressBar = null
 var chat_pill_btn: Button = null
-var pickup_btn: Button = null
-var talk_btn: Button = null
-var talk_cycle_btn: Button = null
-var pot_btns: Array[Button] = []
-var wheel: SkillWheel = null
 var aim: AimPad = null
 var size_btn: Button = null
-var active_pickup_id: String = ""
-var active_talk_id: String = ""
-var active_pot_slots: Array[int] = [0, 1, 2, 3, 4]
-const QUICK_ITEMS := 5
-const TOP_D := 52.0
-const KEY_D := 62.0
-const MINIMAP_SIZE := MinimapCanvas.SMALL
+var cluster := HudQuickCluster.new()
 
 ## 自定义按键布局: key -> movable Control, key -> its built-in offsets, and the
 ## offsets in force (saved in `user://hud_layout.cfg`, see HudLayoutEditor).
@@ -463,7 +299,7 @@ func _build_static_hud() -> void:
 	revive_btn.pressed.connect(func() -> void: UIKit.act("revive"))
 	bot_center.add_child(revive_btn)
 
-	cast_panel = UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 8, 10, 5)
+	cast_panel = UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 8, 10, 5, "hud.cast")
 	FrameArt.dress(cast_panel, "panel")
 	cast_panel.visible = false
 	cast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -496,154 +332,8 @@ func _build_static_hud() -> void:
 	chat_col.add_child(chat_pill_btn)
 	_add_badge("chat", chat_pill_btn)
 
-	# 6. Bottom-Right Round Skill Wheel (SkillWheel) + Quick Items + Contextual Talk/Pickup
-	wheel = SkillWheel.new()
-	wheel.anchor_left = 1.0
-	wheel.anchor_right = 1.0
-	wheel.anchor_top = 1.0
-	wheel.anchor_bottom = 1.0
-	wheel.offset_left = -14 - SkillWheel.WHEEL_SIZE.x
-	wheel.offset_right = -14
-	wheel.offset_top = -20 - SkillWheel.WHEEL_SIZE.y
-	wheel.offset_bottom = -20
-	add_child(wheel)
-	wheel.build()
-	wheel.open_skills_requested.connect(func() -> void: request_sheet.emit("skills"))
-	aim.build(wheel, self)
-	_register_movable("jump", aim.jump_btn)
-	_register_movable("companion", aim.companion_btn)
-	var wheel_keys := wheel.movables()
-	for k in wheel_keys.keys():
-		_register_movable(k, wheel_keys[k])
-
-	# Four keys above the wheel: 背包 | 切换, 手动/自动 | the first quick item
-	var bag_btn := _window_key("bag", "背包", "menu.inventory", "bag", KEY_D)
-	bag_btn.set_center(Vector2(319, 17))
-	wheel.add_child(bag_btn)
-	_register_movable("bag", bag_btn)
-	more_btn = RoundButton.new().setup(KEY_D, "", "menu.more", false, 14).with_glyph("clover")
-	more_btn.set_center(Vector2(394, 17))
-	more_btn.pressed.connect(func() -> void: toggle_more_requested.emit())
-	wheel.add_child(more_btn)
-	_register_movable("switch", more_btn)
-	autoplay_btn = RoundButton.new().setup(KEY_D, "手动", "hud.autoplay", false, 14).with_glyph("hand")
-	autoplay_btn.set_center(Vector2(319, 90))
-	autoplay_btn.pressed.connect(func() -> void: UIKit.act("autoplay"))
-	wheel.add_child(autoplay_btn)
-	_register_movable("autoplay", autoplay_btn)
-
-	# 切换 puts these in the place of 攻击 and the skills
-	more_popover = Control.new()
-	more_popover.position = Vector2(150, 132)
-	more_popover.size = Vector2(278, 202)
-	more_popover.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	more_popover.visible = false
-	UIKit.tag_hud(more_popover, "hud.more_popover")
-	wheel.add_child(more_popover)
-	var entries := [
-		["character", "角色", "menu.character", "person"],
-		["skills", "武学", "menu.skill", "book"],
-		["tasks", "任务", "menu.task", "scroll"],
-		["assistant", "助手", "more.assistant", "gourd"],
-		["guild", "帮派", "more.guild", "flag"],
-		["social", "社交", "more.social", "people"],
-		["craft", "工坊", "more.craft", "hammer"],
-		["vault", "百宝囊", "more.vault", "bag", "bag-many"],
-		["farm", "打宝", "more.farm", "swords", "chest"],
-		["altar", "仙坛", "more.altar", "paw", "altar"],
-		["log", "日志", "more.log", "list"],
-		["settings", "设置", "more.settings", "gear"],
-	]
-	for k in range(entries.size()):
-		var e: Array = entries[k]
-		var ek := _window_key(e[0], e[1], e[2], e[3], KEY_D)
-		if e.size() > 4:
-			ek.picture = e[4]
-		ek.set_center(Vector2(34 + 70 * (k % 4), 33 + 68 * (k / 4)))
-		more_popover.add_child(ek)
-
-	# Quick items after the first (top-left of the wheel box)
-	var pots_row := GridContainer.new()
-	pots_row.columns = 3
-	pots_row.position = Vector2(6, 10)
-	pots_row.add_theme_constant_override("h_separation", 6)
-	pots_row.add_theme_constant_override("v_separation", 6)
-	pots_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wheel.add_child(pots_row)
-	_register_movable("items", pots_row)
-
-	pot_btns.clear()
-	for pi in range(QUICK_ITEMS):
-		if pi == 0:
-			item_btn = RoundButton.new().setup(KEY_D, "", "hud.item.0", false, 13).with_glyph("potion")
-			item_btn.set_center(Vector2(394, 90))
-			item_btn.pressed.connect(func() -> void:
-				if has_quick_item:
-					UIKit.act("quick_item", "", active_pot_slots[0])
-				else:
-					request_sheet.emit("bag")
-			)
-			wheel.add_child(item_btn)
-			_register_movable("item", item_btn)
-			pot_btns.append(item_btn)
-			continue
-		var pb := UIKit.btn("", "hud.item.%d" % pi, "default", 13, 48.0)
-		pb.custom_minimum_size = Vector2(58, 48)
-		pb.visible = false
-		var ptr := TextureRect.new()
-		ptr.name = "SlotIcon"
-		ptr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		ptr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ptr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ptr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ptr.modulate = Color(1.0, 1.0, 1.0, 0.42)
-		pb.add_child(ptr)
-		var cap_pi := pi
-		pb.pressed.connect(func() -> void:
-			UIKit.act("quick_item", "", active_pot_slots[cap_pi])
-		)
-		pots_row.add_child(pb)
-		pot_btns.append(pb)
-
-	# Contextual Pickup & Talk (left of the wheel, clear of the arcs)
-	var ctx_col := VBoxContainer.new()
-	ctx_col.position = Vector2(-176, 74)
-	ctx_col.add_theme_constant_override("separation", 6)
-	ctx_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	wheel.add_child(ctx_col)
-	_register_movable("context", ctx_col)
-
-	pickup_btn = UIKit.btn("✨ 拾取", "hud.pickup", "gold", 15, 48.0)
-	pickup_btn.visible = false
-	pickup_btn.pressed.connect(func() -> void:
-		if active_pickup_id != "":
-			UIKit.act("interact", active_pickup_id)
-	)
-	ctx_col.add_child(pickup_btn)
-
-	var talk_row := HBoxContainer.new()
-	talk_row.add_theme_constant_override("separation", 6)
-	talk_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ctx_col.add_child(talk_row)
-
-	talk_btn = UIKit.btn("💬 对话", "hud.talk", "jade", 15, 48.0)
-	talk_btn.visible = false
-	talk_btn.pressed.connect(func() -> void:
-		if active_talk_id != "":
-			UIKit.act("interact", active_talk_id)
-	)
-	talk_row.add_child(talk_btn)
-
-	talk_cycle_btn = UIKit.btn("换", "hud.talk_cycle", "default", 14, 48.0)
-	talk_cycle_btn.custom_minimum_size = Vector2(48, 48)
-	talk_cycle_btn.visible = false
-	talk_cycle_btn.pressed.connect(func() -> void:
-		talk_idx += 1
-		if not last_snap.is_empty():
-			sync_hud(last_snap, active_sheet_name)
-		UIKit.mark_dirty()
-	)
-	talk_row.add_child(talk_cycle_btn)
+	# 6. Bottom-Right Round Skill Wheel + Quick Items + Contextual Talk/Pickup
+	cluster.build(self, aim)
 
 ## A round icon key that opens a window, and closes it again.
 func _window_key(sheet: String, text: String, hud_id: String, icon: String, diameter: float) -> RoundButton:
@@ -754,11 +444,7 @@ func _process(delta: float) -> void:
 func set_more_open(v: bool) -> void:
 	if more_open != v:
 		more_open = v
-		if more_popover != null:
-			more_popover.visible = v
-			wheel.set_menu_open(v)
-			more_btn.gold = v
-			more_btn.queue_redraw()
+		cluster.set_more_open(v)
 		UIKit.mark_dirty()
 
 func _relabel(key: Button, text: String) -> void:
@@ -829,11 +515,11 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 		var mounted := UIKit.b(hero, "mount", false)
 		_relabel(mount_btn, "下坐骑" if mounted else "上坐骑")
 		var ap := UIKit.b(hero, "autoplay", false)
-		if autoplay_btn.gold != ap:
-			autoplay_btn.gold = ap
+		if cluster.autoplay_btn.gold != ap:
+			cluster.autoplay_btn.gold = ap
 			UIKit.mark_dirty()
-		autoplay_btn.glyph = "auto" if ap else "hand"
-		_relabel(autoplay_btn, "自动" if ap else "手动")
+		cluster.autoplay_btn.glyph = "auto" if ap else "hand"
+		_relabel(cluster.autoplay_btn, "自动" if ap else "手动")
 		_sync_auto_notice(ap, UIKit.dict(snap, "guide"))
 
 		var dead := UIKit.b(hero, "dead", false) and not UIKit.has_dict(snap, "convo")
@@ -862,83 +548,6 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 		cast_lbl.text = UIKit.s(cast_d, "name")
 		cast_bar.value = clampf(UIKit.f(cast_d, "pct", 0.0), 0.0, 100.0)
 
-	# Contextual Pickup & Talk
-	var inter := UIKit.dict(snap, "interact")
-	var pick_d := UIKit.dict(inter, "pickup")
-	var has_pick := not pick_d.is_empty()
-	if pickup_btn.visible != has_pick:
-		pickup_btn.visible = has_pick
-		UIKit.mark_dirty()
-	if has_pick:
-		active_pickup_id = UIKit.s(pick_d, "id")
-		_name_key(pickup_btn, "pickup", "✨", "拾取 %s" % UIKit.s(pick_d, "name").substr(0, 4))
-	else:
-		active_pickup_id = ""
-
-	var talks := UIKit.arr(inter, "talk")
-	var has_talk := not talks.is_empty()
-	if talk_btn.visible != has_talk:
-		talk_btn.visible = has_talk
-		UIKit.mark_dirty()
-	talk_cycle_btn.visible = talks.size() > 1
-	if has_talk:
-		var t_entry: Dictionary = talks[talk_idx % talks.size()]
-		active_talk_id = UIKit.s(t_entry, "id")
-		_name_key(talk_btn, "talk", "💬", "%s·%s" % [UIKit.s(t_entry, "label", "对话"), UIKit.s(t_entry, "name").substr(0, 4)])
-	else:
-		active_talk_id = ""
-
+	cluster.sync_interact(snap)
 	if delta.is_empty() or delta.has("quickItems") or delta.has("quickSkills"):
-		_sync_quick_keys(snap)
-
-## A key with words: its painted picture, or `sign` without one.
-func _name_key(key: Button, picture: String, sign: String, words: String) -> void:
-	key.icon = KeyPicture.find(picture)
-	key.add_theme_constant_override("icon_max_width", 34)
-	key.text = words if key.icon != null else "%s %s" % [sign, words]
-
-func _sync_quick_keys(snap: Dictionary) -> void:
-	# Quick Items (`hud.item.<slot>`)
-	var q_items := UIKit.arr(snap, "quickItems")
-	var occ: Array = []
-	for idx in range(q_items.size()):
-		if typeof(q_items[idx]) == TYPE_DICTIONARY:
-			occ.append({"slot": idx, "it": q_items[idx]})
-	has_quick_item = not occ.is_empty()
-	if has_quick_item:
-		active_pot_slots[0] = occ[0]["slot"]
-		var first: Dictionary = occ[0]["it"]
-		UIKit.tag_hud(item_btn, "hud.item.%d" % active_pot_slots[0])
-		item_btn.text = "×%d" % UIKit.i(first, "qty", 1)
-		item_btn.show_icon(UIKit.s(first, "icon"))
-	else:
-		UIKit.tag_hud(item_btn, "hud.item.none")
-		item_btn.text = ""
-		item_btn.show_icon("")
-	item_btn.queue_redraw()
-	for pi in range(1, QUICK_ITEMS):
-		var pb := pot_btns[pi]
-		var ptr := pb.get_node_or_null("SlotIcon") as TextureRect
-		if pi < occ.size():
-			var sl: int = occ[pi]["slot"]
-			var it_d: Dictionary = occ[pi]["it"]
-			active_pot_slots[pi] = sl
-			UIKit.tag_hud(pb, "hud.item.%d" % sl)
-			pb.text = "%s\n×%d" % [UIKit.s(it_d, "name").substr(0, 2), UIKit.i(it_d, "qty", 1)]
-			if ptr != null and bridge != null:
-				var ic_ref := UIKit.s(it_d, "icon")
-				ptr.texture = bridge.get_texture(ic_ref) if ic_ref != "" else null
-				if ptr.texture == null and ic_ref != "":
-					UIKit.load_texture(ptr, ic_ref, func(_tex: Texture2D) -> void: pass)
-			if not pb.visible:
-				pb.visible = true
-				UIKit.mark_dirty()
-		else:
-			if ptr != null:
-				ptr.texture = null
-			if pb.visible:
-				pb.visible = false
-				UIKit.mark_dirty()
-
-	# Quick Skills (`hud.skill.0..3`, round keys with cooldown sweeps)
-	wheel.sync_skills(UIKit.arr(snap, "quickSkills"))
+		cluster.sync_quick_keys(snap, bridge)

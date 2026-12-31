@@ -158,10 +158,8 @@ func _search(typed: String) -> Control:
 	return row
 
 func _pick_list(picks: Array) -> Control:
-	var list := PageKit.list("v3.picks", 5)
+	var list := PageKit.list("v3.picks", 5, LIST_W)
 	var sc: ScrollContainer = list[0]
-	sc.custom_minimum_size = Vector2(LIST_W, 0)
-	sc.size_flags_horizontal = Control.SIZE_FILL
 	for pick in picks:
 		var data := UIKit.dict(pick, "key")
 		var b := PageKit.row_button(
@@ -231,7 +229,7 @@ func _keys(to: Control, keys: Array) -> void:
 		to.add_child(b)
 
 func _press(data: Dictionary) -> void:
-	UIKit.act(UIKit.s(data, "verb"), UIKit.s(data, "arg"), UIKit.i(data, "a"))
+	_act_v3(UIKit.s(data, "verb"), UIKit.s(data, "arg"), UIKit.i(data, "a"))
 	match UIKit.s(data, "sheet"):
 		"":
 			pass
@@ -239,3 +237,64 @@ func _press(data: Dictionary) -> void:
 			_close.call()
 		var sheet:
 			_open.call(sheet)
+
+## Static verb dispatch for keys emitted by Rust `v3_pages/*.rs`.
+static func _act_v3(verb: String, arg: String, a: int) -> void:
+	match verb:
+		"v3_tab": UIKit.act("v3_tab", arg, a)
+		"v3_open": UIKit.act("v3_open", arg, a)
+		"v3_refresh": UIKit.act("v3_refresh", arg, a)
+		"farm_filter": UIKit.act("farm_filter", arg, a)
+		"farm_travel": UIKit.act("farm_travel", arg, a)
+		"farm_tide_walk": UIKit.act("farm_tide_walk", arg, a)
+		"tower_challenge": UIKit.act("tower_challenge", arg, a)
+		"realm_travel": UIKit.act("realm_travel", arg, a)
+		"gacha_pull": UIKit.act("gacha_pull", arg, a)
+		"gacha_pull_ten": UIKit.act("gacha_pull_ten", arg, a)
+		"gacha_next": UIKit.act("gacha_next", arg, a)
+		"gacha_card": UIKit.act("gacha_card", arg, a)
+		"gacha_quick": UIKit.act("gacha_quick", arg, a)
+		"title_filter": UIKit.act("title_filter", arg, a)
+		"title_owned": UIKit.act("title_owned", arg, a)
+		"title_show": UIKit.act("title_show", arg, a)
+		"title_wear": UIKit.act("title_wear", arg, a)
+		"title_hide": UIKit.act("title_hide", arg, a)
+		"vault_category": UIKit.act("vault_category", arg, a)
+		"vault_search": UIKit.act("vault_search", arg, a)
+		"vault_page": UIKit.act("vault_page", arg, a)
+		"vault_pick": UIKit.act("vault_pick", arg, a)
+		"vault_wear": UIKit.act("vault_wear", arg, a)
+		"revert_body": UIKit.act("revert_body", arg, a)
+		"vault_summon": UIKit.act("vault_summon", arg, a)
+		"vault_sell_piece": UIKit.act("vault_sell_piece", arg, a)
+		"vault_sell_stack": UIKit.act("vault_sell_stack", arg, a)
+		"vault_workshop": UIKit.act("vault_workshop", arg, a)
+		"vault_recycle": UIKit.act("vault_recycle", arg, a)
+		"vault_recycle_all": UIKit.act("vault_recycle_all", arg, a)
+		"filter_open": UIKit.act("filter_open", arg, a)
+		"filter_edit": UIKit.act("filter_edit", arg, a)
+		"filter_save": UIKit.act("filter_save", arg, a)
+		"filter_save_recycle": UIKit.act("filter_save_recycle", arg, a)
+		"forge_pick": UIKit.act("forge_pick", arg, a)
+		"forge_goal": UIKit.act("forge_goal", arg, a)
+		"forge_once": UIKit.act("forge_once", arg, a)
+		"forge_run": UIKit.act("forge_run", arg, a)
+		"forge_stop": UIKit.act("forge_stop", arg, a)
+		"forge_owned": UIKit.act("forge_owned", arg, a)
+		"forge_inlay": UIKit.act("forge_inlay", arg, a)
+		"forge_enchant": UIKit.act("forge_enchant", arg, a)
+		"forge_upgrade": UIKit.act("forge_upgrade", arg, a)
+		"pet_filter": UIKit.act("pet_filter", arg, a)
+		"pet_aptitude": UIKit.act("pet_aptitude", arg, a)
+		"pet_spirit_revive": UIKit.act("pet_spirit_revive", arg, a)
+		"pet_spring": UIKit.act("pet_spring", arg, a)
+		"mount_tier": UIKit.act("mount_tier", arg, a)
+		"purify_family": UIKit.act("purify_family", arg, a)
+		"purify": UIKit.act("purify", arg, a)
+		"alchemy_track": UIKit.act("alchemy_track", arg, a)
+		"alchemy_make": UIKit.act("alchemy_make", arg, a)
+		"repair_with_kits": UIKit.act("repair_with_kits", arg, a)
+		"workshop_source": UIKit.act("workshop_source", arg, a)
+		"chat_show": UIKit.act("chat_show", arg, a)
+		_:
+			push_error("V3Page: unknown verb '%s'" % verb)

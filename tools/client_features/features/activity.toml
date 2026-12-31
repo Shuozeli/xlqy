@@ -75,7 +75,7 @@ phone_verbs = ["daily_card"]
 phone_commands = ["Welfare", "DialogueResponse"]
 status = "same"
 note = "每天和每周的目标都会自己开始，现在没有要接取的，这个按钮不会出现。"
-tests = []
+tests = ["mobile/test/e2e/27_daily_rewards.e2e.test.ts"]
 
 [[feature]]
 id = "activity.accept_all"
@@ -88,7 +88,7 @@ phone_verbs = ["daily_accept_all"]
 phone_commands = ["Welfare", "DialogueResponse"]
 status = "same"
 note = "每天和每周的目标都会自己开始，现在没有要接取的，这个按钮不会出现。"
-tests = []
+tests = ["mobile/test/e2e/27_daily_rewards.e2e.test.ts"]
 
 [[feature]]
 id = "activity.card_travel"
@@ -234,7 +234,7 @@ phone = "活动 → 周常 → 宝箱"
 phone_verbs = ["welfare_weekly_chest"]
 phone_commands = ["Welfare"]
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/27_daily_rewards.e2e.test.ts"]
 
 [[feature]]
 id = "activity.season"

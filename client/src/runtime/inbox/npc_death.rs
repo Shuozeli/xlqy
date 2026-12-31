@@ -27,15 +27,6 @@ pub(crate) fn record_npc_death(event: &xlqy_wire::S2cKind) {
     }
 }
 
-/// Browser route for every world event: deaths and basic-attack outcomes.
-#[cfg(target_arch = "wasm32")]
-pub(crate) fn record_combat_event(event: &xlqy_wire::S2cKind) {
-    record_npc_death(event);
-    if let xlqy_wire::S2cKind::ActionResult(outcome) = event {
-        super::local_prediction::record_combat_outcome(outcome);
-    }
-}
-
 /// Take every recorded killing-blow life.
 pub(crate) fn take_npc_deaths() -> HashMap<String, i64> {
     std::mem::take(&mut *NPC_DEATH_LIFE.lock().unwrap())

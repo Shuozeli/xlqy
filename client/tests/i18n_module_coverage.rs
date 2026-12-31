@@ -49,7 +49,6 @@ const GUARDED: &[(&str, &[&str])] = &[
     ("src/screen_ui/character/model.rs", &["仙子", "使者"]),
     ("src/screen_ui/character/view.rs", &[]),
     ("src/screen_ui/equipment_refine/view.rs", &[]),
-    ("src/screen_ui/equipment_upgrade/view.rs", &[]),
     ("src/screen_ui/inventory/hint.rs", &[]),
     ("src/screen_ui/skills/hint.rs", &[]),
     // 每日日常 panel (2026-12-11). The 循环任务 NPC names are compared with

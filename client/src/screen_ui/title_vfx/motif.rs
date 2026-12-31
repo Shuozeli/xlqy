@@ -10,12 +10,6 @@ pub use crate::overhead_titles::{classify_motif, TitleMotif};
 /// Multi-stop palette driving every visual layer of a title crest.
 #[derive(Clone, Copy, Debug)]
 pub struct TitlePalette {
-    /// Deep plaque interior fill (high contrast behind calligraphy).
-    #[allow(dead_code)]
-    pub plaque_bg: Color32,
-    /// Secondary inner gradient highlight along upper plaque.
-    #[allow(dead_code)]
-    pub plaque_band: Color32,
     /// Outer metallic rim & wing primary color.
     pub border_outer: Color32,
     /// Inner bright specular filigree & glint color.
@@ -40,8 +34,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
         effect_colors(motif, tier);
     match motif {
         TitleMotif::SwordSovereign => TitlePalette {
-            plaque_bg: Color32::from_rgba_unmultiplied(24, 16, 10, 232),
-            plaque_band: Color32::from_rgba_unmultiplied(112, 74, 18, 128),
             border_outer: Color32::from_rgb(255, 206, 76),
             border_inner: Color32::from_rgb(255, 245, 198),
             aura_rgb,
@@ -52,8 +44,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
             sheen_rgb,
         },
         TitleMotif::DragonFlame => TitlePalette {
-            plaque_bg: Color32::from_rgba_unmultiplied(34, 10, 12, 236),
-            plaque_band: Color32::from_rgba_unmultiplied(146, 36, 22, 134),
             border_outer: Color32::from_rgb(255, 146, 52),
             border_inner: Color32::from_rgb(255, 228, 136),
             aura_rgb,
@@ -64,8 +54,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
             sheen_rgb,
         },
         TitleMotif::CelestialBeast => TitlePalette {
-            plaque_bg: Color32::from_rgba_unmultiplied(18, 16, 42, 234),
-            plaque_band: Color32::from_rgba_unmultiplied(74, 54, 152, 130),
             border_outer: if tier >= 4 {
                 Color32::from_rgb(255, 204, 92)
             } else {
@@ -84,8 +72,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
             sheen_rgb,
         },
         TitleMotif::ImmortalCloud => TitlePalette {
-            plaque_bg: Color32::from_rgba_unmultiplied(28, 14, 44, 232),
-            plaque_band: Color32::from_rgba_unmultiplied(112, 56, 164, 124),
             border_outer: Color32::from_rgb(214, 146, 255),
             border_inner: Color32::from_rgb(255, 224, 168),
             aura_rgb,
@@ -98,8 +84,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
         TitleMotif::JadeLotus => {
             if tier >= 3 {
                 TitlePalette {
-                    plaque_bg: Color32::from_rgba_unmultiplied(38, 14, 28, 232),
-                    plaque_band: Color32::from_rgba_unmultiplied(154, 58, 108, 124),
                     border_outer: Color32::from_rgb(255, 164, 206),
                     border_inner: Color32::from_rgb(255, 236, 196),
                     aura_rgb,
@@ -111,8 +95,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
                 }
             } else {
                 TitlePalette {
-                    plaque_bg: Color32::from_rgba_unmultiplied(26, 22, 12, 230),
-                    plaque_band: Color32::from_rgba_unmultiplied(120, 94, 34, 118),
                     border_outer: Color32::from_rgb(248, 206, 98),
                     border_inner: Color32::from_rgb(255, 244, 192),
                     aura_rgb,
@@ -125,8 +107,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
             }
         }
         TitleMotif::ImperialWealth => TitlePalette {
-            plaque_bg: Color32::from_rgba_unmultiplied(14, 28, 24, 232),
-            plaque_band: Color32::from_rgba_unmultiplied(54, 112, 86, 122),
             border_outer: Color32::from_rgb(246, 202, 88),
             border_inner: Color32::from_rgb(164, 255, 214),
             aura_rgb,
@@ -137,8 +117,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
             sheen_rgb,
         },
         TitleMotif::AzureCrystal => TitlePalette {
-            plaque_bg: Color32::from_rgba_unmultiplied(12, 24, 42, 228),
-            plaque_band: Color32::from_rgba_unmultiplied(44, 102, 168, 118),
             border_outer: Color32::from_rgb(104, 198, 255),
             border_inner: Color32::from_rgb(212, 244, 255),
             aura_rgb,
@@ -151,8 +129,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
         TitleMotif::CloudJade => {
             if tier >= 1 {
                 TitlePalette {
-                    plaque_bg: Color32::from_rgba_unmultiplied(14, 30, 24, 220),
-                    plaque_band: Color32::from_rgba_unmultiplied(42, 112, 78, 106),
                     border_outer: Color32::from_rgb(98, 226, 148),
                     border_inner: Color32::from_rgb(206, 255, 224),
                     aura_rgb,
@@ -164,8 +140,6 @@ pub fn palette_for(motif: TitleMotif, tier: u8) -> TitlePalette {
                 }
             } else {
                 TitlePalette {
-                    plaque_bg: Color32::from_rgba_unmultiplied(20, 24, 28, 208),
-                    plaque_band: Color32::from_rgba_unmultiplied(64, 72, 82, 86),
                     border_outer: Color32::from_rgb(196, 202, 210),
                     border_inner: Color32::from_rgb(236, 240, 244),
                     aura_rgb,

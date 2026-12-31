@@ -41,9 +41,6 @@ use crate::{
 pub const SOURCE_TRADE_SLOTS: usize = 24;
 pub const SOURCE_TRADE_MIN_LEVEL: u8 = 20;
 pub const SOURCE_TRADE_GOLD_MAX: u64 = crate::gold::SOURCE_MAX_GOLD;
-/// `RecvTradeOk` refuses either side whose PK value (`m_Honor`) exceeds 20.
-#[allow(dead_code)]
-pub const SOURCE_TRADE_HONOR_LIMIT: i32 = 20;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DirectTradeError(pub &'static str);

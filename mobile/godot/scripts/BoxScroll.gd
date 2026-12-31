@@ -89,15 +89,9 @@ func asks(slot: int) -> bool:
 func build(rv: VBoxContainer, snap: Dictionary, rerender: Callable) -> void:
 	var left := _left(snap)
 	rv.add_child(UIKit.wrap_label("「%s」×%d 用在哪一件上？" % [_name, left], 15, UIKit.COL_GOLD, "bag.scroll.title"))
-	var sc := ScrollContainer.new()
-	sc.set_meta("scroll_key", "scroll %s" % _name)
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	rv.add_child(sc)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 5)
-	sc.add_child(list)
+	var parts := PageKit.list("scroll %s" % _name, 5)
+	rv.add_child(parts[0])
+	var list: VBoxContainer = parts[1]
 	for thing in in_box(snap):
 		_offer(list, thing, "[技能格] ", Callable(), "bag.scroll.box.%d" % UIKit.i(thing, "slot"), left, rerender)
 	for eq in UIKit.arr(snap, "equip"):

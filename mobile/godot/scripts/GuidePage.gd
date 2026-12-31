@@ -20,8 +20,7 @@ static func build(host: Control, on_close: Callable) -> void:
 	host.add_child(sh["root"])
 	var body: VBoxContainer = sh["body"]
 	body.add_child(UIKit.label("点一下，用手机的浏览器打开；看完切回来，游戏还在。", 12, UIKit.COL_MUTED))
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var scroll := PageKit.scroll()
 	body.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS

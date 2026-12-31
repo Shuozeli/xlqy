@@ -14,7 +14,7 @@ use xlqy3_shared::v3::equipment::{
 
 use crate::v3_config;
 
-/// Build the live 「天时灵气看板」 HUD payload from active hot-reloadable config.
+/// Build the live 「天时灵气看板」 HUD payload from active startup-loaded config.
 pub fn current_sky_board(now_ms: u64) -> SkyBoardSnapshot {
     let cfg = v3_config::current();
     build_sky_board_snapshot(now_ms, &cfg.dynamic_rates)

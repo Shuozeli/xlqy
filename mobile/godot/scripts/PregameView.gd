@@ -316,7 +316,7 @@ func _build_hero_stage(archetype: String, caption: String, hint: String) -> Cont
 		hero_tex_rect.texture = bridge.get_texture("assets/ui/character-creation/heroes/%s_standing_f000.png" % archetype)
 	stage.add_child(hero_tex_rect)
 
-	var replay_btn := UIKit.btn(hint, "", "default", 11, 28.0)
+	var replay_btn := UIKit.btn(hint, "pregame.hero_replay", "default", 11, 28.0)
 	replay_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	replay_btn.pressed.connect(func() -> void:
 		hero_anim_elapsed = 0.0

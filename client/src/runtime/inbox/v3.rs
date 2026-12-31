@@ -26,11 +26,13 @@ pub(crate) fn latest() -> Option<V3LiveState> {
 }
 
 /// The number of the latest state; a new one means there is something to read.
+#[cfg(feature = "godot_host")]
 pub(crate) fn seq() -> u64 {
     STATE_SEQ.load(Ordering::Relaxed)
 }
 
 /// Look at the latest state without copying it.
+#[cfg(feature = "godot_host")]
 pub(crate) fn with_latest<T>(look: impl FnOnce(Option<&V3LiveState>) -> T) -> T {
     look(LIVE_STATE.lock().unwrap().as_ref())
 }

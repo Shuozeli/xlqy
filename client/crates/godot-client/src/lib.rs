@@ -6,14 +6,12 @@
 //! `entity_interaction`, `action_dispatch`, `assistant`, the touch-UI command and snapshot layer
 //! (`mobile_commands_impl`, `mobile_snapshot_impl`) without pulling in Bevy ECS, WebView, or WASM.
 
-use std::sync::atomic::Ordering;
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 #[cfg(target_os = "android")]
 use godot::classes::Os;
 use godot::prelude::*;
-use serde_json::Value;
 
 pub mod ui {
     pub use xlqy_core::*;
@@ -134,7 +132,9 @@ pub(crate) use entity_interaction_mod::{entity_interaction, world_entity_interac
 pub(crate) use runtime::inbox::*;
 pub use runtime::send_gate as runtime_send_gate;
 
-pub use actions::{peer_manual_run_event, peer_manual_stand_event, Actions};
+pub(crate) use actions::{peer_manual_run_event, peer_manual_stand_event};
+pub use actions::Actions;
+#[cfg(test)]
 pub(crate) use actions::QueuedAction;
 pub use bridge_queue::{
     enqueue_console_cmd, enqueue_mobile_cmd, full_snapshot_json, trigger_back_request,

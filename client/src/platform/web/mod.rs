@@ -1,8 +1,6 @@
-mod assistant_snapshot;
 mod catalogue_asset;
 mod catalogue_cache;
 mod deadline;
-mod equipment_upgrade;
 pub mod form_post;
 pub mod guide_page;
 mod lifecycle;
@@ -21,20 +19,15 @@ pub use socket_send::{send_bytes, send_move, send_run, send_stand, send_use_port
 use engine_wire::protocol::{Protocol, SUBPROTOCOL};
 
 use super::{
-    clock, ws_url, ConnStatus, MovementTransportEvent,
-    ASSISTANT_SERVER_VIEW, CLOCK_COMMANDS, CMDS, FBS_CATALOGUE, FBS_WORLD,
-    FBS_WORLD_REVISION, LAST_ACTION_OUTCOME, LAST_ACTION_OUTCOME_SEQ, MAP_INBOX,
-    MOVEMENT_TRANSPORT_INBOX, MOVE_INBOX, PATH_INBOX, PENDING_ANIM, PREVIEW, RENDER,
-    SCREEN_FADE_INBOX, SESSION_INBOX, SESSION_STATE, SKILL_PRESENTATION_INBOX, SNAPSHOT, UI_INBOX,
-    UI_STATE, UI_TEXT,
+    clock, ws_url, ConnStatus, MovementTransportEvent, CLOCK_COMMANDS, CMDS, FBS_WORLD, MAP_INBOX,
+    MOVEMENT_TRANSPORT_INBOX, PATH_INBOX, PREVIEW, RENDER, SESSION_INBOX, SESSION_STATE, SNAPSHOT,
+    UI_INBOX, UI_STATE, UI_TEXT,
 };
 use bevy::prelude::Vec2;
 use std::cell::RefCell;
 use std::sync::atomic::{AtomicBool, Ordering};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
-use xlqy_core::MapCoord;
-use assistant_snapshot::apply_assistant_snapshot;
 
 thread_local! {
     static WS: RefCell<Option<web_sys::WebSocket>> = const { RefCell::new(None) };
@@ -50,13 +43,6 @@ pub fn wire_log_on() -> bool {
 /// console.log with a tag — used to trace every event both directions.
 pub fn clog(msg: &str) {
     web_sys::console::log_1(&JsValue::from_str(msg));
-}
-
-/// Session-flow frames use the mapping shared with every client.
-fn push_session_event(event: &xlqy_wire::S2cKind) {
-    if let Some(event) = xlqy_wire::session_link::session_event(event) {
-        SESSION_INBOX.lock().unwrap().push(event);
-    }
 }
 
 /// pull `key` out of a `?a=1&key=val` query string (ascii values).
@@ -231,8 +217,21 @@ pub fn disconnect() {
     set_conn(ConnStatus::Lost);
 }
 
-/// Route one decoded s2c payload: drive the login handshake, cache the
-/// catalogue, and hand each world snapshot to the renderer via FBS_WORLD.
+fn mark_live() {
+    set_conn(ConnStatus::Live);
+}
+
+const INBOUND_TRANSPORT: crate::runtime::inbound::InboundTransport =
+    crate::runtime::inbound::InboundTransport {
+        send: send_bytes,
+        try_send: try_send_bytes,
+        log: clog,
+        on_live: mark_live,
+        sit_action: "打坐",
+    };
+
+/// Route one decoded s2c payload: handle browser-specific frames and hand the
+/// shared gameplay protocol to `crate::runtime::inbound`.
 fn dispatch_s2c(payload: &[u8]) {
     let message = xlqy_wire::decode_s2c(payload);
     crate::action_observation::record_transport(&message);
@@ -249,7 +248,6 @@ fn dispatch_s2c(payload: &[u8]) {
         xlqy_wire::S2cKind::ResourceError { request_id, map, .. } => {
             crate::path_correlation::receive_error(request_id, &map);
         }
-        xlqy_wire::S2cKind::Pong { nonce } => crate::runtime::latency::receive_pong(nonce),
         xlqy_wire::S2cKind::LoginOk(chars) => {
             let desired = AUTO_CHARACTER.with(|slot| slot.borrow().clone());
             if let Some(desired) = desired {
@@ -265,125 +263,18 @@ fn dispatch_s2c(payload: &[u8]) {
                     send_bytes(&xlqy_wire::encode_create_char(&desired, 1, 0, profession));
                 }
             } else {
-                push_session_event(&xlqy_wire::S2cKind::LoginOk(chars));
+                crate::runtime::inbound::push_session_event(&xlqy_wire::S2cKind::LoginOk(chars));
             }
         }
         event @ (xlqy_wire::S2cKind::CreateCharResult { .. }
+        | xlqy_wire::S2cKind::LoginFail(_)
+        | xlqy_wire::S2cKind::SelectCharFail(_)
+        | xlqy_wire::S2cKind::DeleteCharResult { .. }
         | xlqy_wire::S2cKind::Kick(_)) => {
-            clog("[fbs] session: create-char result or kick");
-            push_session_event(&event);
+            crate::runtime::inbound::push_session_event(&event);
         }
-        xlqy_wire::S2cKind::TaskPanel {
-            kind,
-            value,
-            npc_id,
-        } => match kind {
-            xlqy_core::TaskPanelKind::Shop if !value.is_empty() => {
-                send_bytes(&xlqy_wire::encode_client_command(
-                    &xlqy_app::ClientCommand::OpenShop {
-                        shop_id: value,
-                        npc_id,
-                    },
-                ));
-            }
-            xlqy_core::TaskPanelKind::Store => {
-                UI_INBOX.lock().unwrap().push("open:Storage".into());
-                UI_INBOX.lock().unwrap().push("open:Inventory".into());
-            }
-            xlqy_core::TaskPanelKind::TopTen => crate::ranking_inbox::open(),
-            other => clog(&format!("[fbs] unsupported task panel: {other:?}")),
-        },
-        xlqy_wire::S2cKind::RankingList { category, rows } => {
-            crate::ranking_inbox::receive(category, rows);
-        }
-        xlqy_wire::S2cKind::RankingFailed { category, reason } => {
-            clog(&format!("[fbs] invalid ranking: {reason}"));
-            crate::ranking_inbox::failed(category);
-        }
-        event @ xlqy_wire::S2cKind::ShopList(_) => {
-            let changed = FBS_WORLD
-                .lock()
-                .unwrap()
-                .as_mut()
-                .is_some_and(|world| xlqy_wire::apply_s2c_to_world(world, &event));
-            if changed {
-                FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-                if let xlqy_wire::S2cKind::ShopList(shop) = &event {
-                    crate::shop_windows::receive(shop);
-                }
-            }
-        }
-        event @ xlqy_wire::S2cKind::ShopResult(_) => {
-            let changed = FBS_WORLD
-                .lock()
-                .unwrap()
-                .as_mut()
-                .is_some_and(|world| xlqy_wire::apply_s2c_to_world(world, &event));
-            if changed {
-                FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-            }
-        }
-        event @ xlqy_wire::S2cKind::VendingView(_) => {
-            let changed = FBS_WORLD
-                .lock()
-                .unwrap()
-                .as_mut()
-                .is_some_and(|world| xlqy_wire::apply_s2c_to_world(world, &event));
-            if changed {
-                FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-                UI_INBOX.lock().unwrap().push("open:VendingBuyer".into());
-            }
-        }
-        event @ xlqy_wire::S2cKind::VendingResult(_) => {
-            let changed = FBS_WORLD
-                .lock()
-                .unwrap()
-                .as_mut()
-                .is_some_and(|world| xlqy_wire::apply_s2c_to_world(world, &event));
-            if changed {
-                FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-            }
-        }
-        event @ xlqy_wire::S2cKind::VendingWords(_) => {
-            let changed = FBS_WORLD
-                .lock()
-                .unwrap()
-                .as_mut()
-                .is_some_and(|world| xlqy_wire::apply_s2c_to_world(world, &event));
-            if changed {
-                FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-                UI_INBOX.lock().unwrap().push("open:VendingMessages".into());
-            }
-        }
-        xlqy_wire::S2cKind::Catalogue(idefs, sdefs, entity_visuals, task_query, craft_recipes) => {
-            clog(&format!(
-                "[fbs] catalogue: {} items, {} skills, {} entity visuals, {} task query rows, {} craft recipes",
-                idefs.len(),
-                sdefs.len(),
-                entity_visuals.len(),
-                task_query.len(),
-                craft_recipes.len()
-            ));
-            crate::runtime::inbox::install_catalogue((
-                idefs,
-                sdefs,
-                entity_visuals,
-                task_query,
-                craft_recipes,
-            ));
-        }
-        xlqy_wire::S2cKind::World(mut world) => {
-            // A full World is also used as a business-state projection after
-            // dialogue/task changes. It is an authoritative placement
-            // baseline only for initial admission or an actual map change;
-            // treating every projection as placement used to erase an
-            // in-flight owning-client walk/talk intent.
-            // The first world of a connection (also a reconnect that kept
-            // the last frame on screen) is always a placement baseline.
+        xlqy_wire::S2cKind::World(world) => {
             let first_world = link::take_first_world();
-            if let Some(catalogue) = FBS_CATALOGUE.lock().unwrap().as_ref() {
-                xlqy_wire::session_link::hydrate_from_catalogue(&mut world, catalogue);
-            }
             if wire_log_on() {
                 let with_sprite = world.entities.iter().filter(|e| e.sprite.is_some()).count();
                 clog(&format!(
@@ -396,456 +287,10 @@ fn dispatch_s2c(payload: &[u8]) {
                     world.char.sprite.is_some()
                 ));
             }
-            let placement_baseline =
-                xlqy_wire::session_link::merge_baseline(&mut FBS_WORLD.lock().unwrap(), *world)
-                    || first_world;
-            FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-            if placement_baseline {
-                crate::runtime::inbox::begin_placement();
-            }
-            set_conn(ConnStatus::Live); // first world snapshot ⇒ fully connected
-            crate::runtime::send_gate::set_in_world(true); // the server put us in the world
-            SESSION_INBOX
-                .lock()
-                .unwrap()
-                .push(xlqy_app::SessionEvent::EnteredGame);
+            crate::runtime::inbound::apply_world_snapshot(world, first_world, mark_live);
         }
-        event @ xlqy_wire::S2cKind::EnterMap { .. } => {
-            let changed = {
-                let mut world = FBS_WORLD.lock().unwrap();
-                world
-                    .as_mut()
-                    .map(|world| xlqy_wire::apply_s2c_to_world(world, &event))
-                    .unwrap_or(false)
-            };
-            if changed {
-                // Explicit map entry/teleport is a new authoritative
-                // placement baseline, unlike ordinary movement acks.
-                FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-                crate::runtime::inbox::begin_placement();
-                if wire_log_on() {
-                    clog("[fbs] applied enter-map baseline");
-                }
-            }
-        }
-        event @ (xlqy_wire::S2cKind::StateUpdate { .. }
-        | xlqy_wire::S2cKind::AttrUpdate { .. }
-        | xlqy_wire::S2cKind::Inventory { .. }
-        | xlqy_wire::S2cKind::EquipmentUpgrade(_)
-        | xlqy_wire::S2cKind::EquipmentRefine(_)
-        | xlqy_wire::S2cKind::EquipmentInlay(_)
-        | xlqy_wire::S2cKind::EquipmentRecycle(_)
-        | xlqy_wire::S2cKind::MountAppearance(_)
-        | xlqy_wire::S2cKind::CraftResult(_)
-        | xlqy_wire::S2cKind::GoldUpdate { .. }
-        | xlqy_wire::S2cKind::PkUpdate { .. } | xlqy_wire::S2cKind::MapPkMode { .. }
-        | xlqy_wire::S2cKind::SkillList { .. }
-        | xlqy_wire::S2cKind::NpcVisibility(_)
-        | xlqy_wire::S2cKind::NpcChanged(_)
-        | xlqy_wire::S2cKind::NpcDespawned(_)
-        | xlqy_wire::S2cKind::NpcUpdate { .. }
-        | xlqy_wire::S2cKind::NpcDied { .. }
-        | xlqy_wire::S2cKind::FloorItem { .. }
-        | xlqy_wire::S2cKind::PlayerRun { .. }
-        | xlqy_wire::S2cKind::PlayerStand { .. }
-        | xlqy_wire::S2cKind::PlayerSit { .. }
-        | xlqy_wire::S2cKind::PlayerJump(_)
-        | xlqy_wire::S2cKind::EntityMovement(_)
-        | xlqy_wire::S2cKind::ActionResult(_)
-        | xlqy_wire::S2cKind::DialogueNode(_)
-        | xlqy_wire::S2cKind::Chat(_)
-        | xlqy_wire::S2cKind::TaskSnapshot(_)
-        | xlqy_wire::S2cKind::TeamUpdate { .. }
-        | xlqy_wire::S2cKind::TeamInvitation { .. }
-        | xlqy_wire::S2cKind::TeamApplication { .. }
-        | xlqy_wire::S2cKind::FriendList(_)
-        | xlqy_wire::S2cKind::FriendProfile(_)
-        | xlqy_wire::S2cKind::FriendInvitation { .. }
-        | xlqy_wire::S2cKind::FriendRelations { .. }
-        | xlqy_wire::S2cKind::TradeInvitation(_)
-        | xlqy_wire::S2cKind::TradeState(_)
-        | xlqy_wire::S2cKind::GuildInfo(_)
-        | xlqy_wire::S2cKind::GuildMemberDelta { .. }
-        | xlqy_wire::S2cKind::GuildNoticeDelta { .. }
-        | xlqy_wire::S2cKind::GuildInvitation(_)
-        | xlqy_wire::S2cKind::GuildApplication(_)
-        | xlqy_wire::S2cKind::GuildCommandResult(_)
-        | xlqy_wire::S2cKind::GuildUpdate { .. }) => {
-            crate::runtime::inbox::record_combat_event(&event);
-            let local_actor = FBS_WORLD
-                .lock()
-                .unwrap()
-                .as_ref()
-                .map(|world| format!("entity/player/{}", world.char.name));
-            if let xlqy_wire::S2cKind::ActionResult(result) = &event {
-                crate::assistant_messages::sync_world();
-                crate::action_observation::record(result);
-                if local_actor.as_deref() == Some(result.actor_id.as_str()) {
-                    *LAST_ACTION_OUTCOME.lock().unwrap() = Some(result.clone());
-                    LAST_ACTION_OUTCOME_SEQ.fetch_add(1, Ordering::Relaxed);
-                    if let Some(feedback) = crate::resource_presentation::feedback_from_action(
-                        result.kind,
-                        result.result,
-                        &result.reason,
-                        &result.actor_id,
-                        &result.target_id,
-                        &result.skill_id,
-                        result.direction,
-                        &result.ability,
-                        FBS_WORLD
-                            .lock()
-                            .unwrap()
-                            .as_ref()
-                            .and_then(|world| {
-                                world.entities.iter().find(|e| e.id == result.target_id)
-                            })
-                            .map_or(0, |entity| entity.resource_delay_seconds),
-                    ) {
-                        crate::resource_presentation::enqueue(feedback);
-                    }
-                    if let Some(feedback) = crate::item_preparation::feedback_from_action(
-                        result.kind,
-                        result.result,
-                        &result.reason,
-                        &result.item_name,
-                    ) {
-                        crate::item_preparation::enqueue(feedback);
-                    }
-                }
-            }
-            crate::craft_preparation::enqueue_from_s2c(&event);
-            match &event {
-                xlqy_wire::S2cKind::PlayerSit { id }
-                    if local_actor.as_deref() == Some(id.as_str()) =>
-                {
-                    *PENDING_ANIM.lock().unwrap() = Some(super::PendingActorAction {
-                        action: "打坐".into(),
-                        direction: None,
-                    });
-                }
-                xlqy_wire::S2cKind::PlayerRun { id, .. }
-                | xlqy_wire::S2cKind::PlayerStand { id, .. }
-                    if local_actor.as_deref() == Some(id.as_str()) =>
-                {
-                    *PENDING_ANIM.lock().unwrap() = Some(super::PendingActorAction {
-                        action: String::new(),
-                        direction: None,
-                    });
-                }
-                xlqy_wire::S2cKind::PlayerJump(jump) => {
-                    crate::runtime::inbox::REMOTE_JUMP_INBOX.lock().unwrap().push(jump.clone())
-                }
-                _ => {}
-            }
-            let (changed, accepted_local_action, movement_event) = {
-                let mut world = FBS_WORLD.lock().unwrap();
-                let accepted_local_action = world.as_ref().and_then(|world| {
-                    local_basic_attack_action(world, &event)
-                        .or_else(|| local_appearance_action(world, &event))
-                });
-                let movement_event = world.as_ref().and_then(|world| match &event {
-                    xlqy_wire::S2cKind::PlayerRun {
-                        id,
-                        dest_x,
-                        dest_y,
-                        speed,
-                        ..
-                    } if local_actor.as_deref() == Some(id.as_str()) => {
-                        Some(MovementTransportEvent::LocalRun {
-                            destination: Vec2::new(f32::from(*dest_x), f32::from(*dest_y)),
-                        })
-                    }
-                    xlqy_wire::S2cKind::PlayerRun {
-                        id,
-                        dest_x,
-                        dest_y,
-                        speed,
-                        ..
-                    } => crate::movement_sync::peer_manual_path::run_event(
-                        world,
-                        id,
-                        MapCoord {
-                            x: i32::from(*dest_x),
-                            y: i32::from(*dest_y),
-                        },
-                        *speed,
-                    )
-                    .map(MovementTransportEvent::PeerManual),
-                    xlqy_wire::S2cKind::PlayerStand { id, x, y, .. } => {
-                        crate::movement_sync::peer_manual_path::stand_event(
-                            world,
-                            id,
-                            MapCoord {
-                                x: i32::from(*x),
-                                y: i32::from(*y),
-                            },
-                        )
-                        .map(MovementTransportEvent::PeerManual)
-                    }
-                    _ => None,
-                });
-                let changed = world
-                    .as_mut()
-                    .map(|world| xlqy_wire::apply_s2c_to_world(world, &event))
-                    .unwrap_or(false);
-                equipment_upgrade::send_refresh(world.as_mut());
-                crate::action_observation::record_transport_application(&event, world.as_ref());
-                (changed, accepted_local_action, movement_event)
-            };
-            if let Some(movement_event) = movement_event {
-                MOVEMENT_TRANSPORT_INBOX
-                    .lock()
-                    .unwrap()
-                    .push(movement_event);
-            }
-            if let Some(action) = accepted_local_action {
-                *PENDING_ANIM.lock().unwrap() = Some(action);
-            }
-            if changed {
-                if matches!(
-                    event,
-                    xlqy_wire::S2cKind::StateUpdate { .. }
-                        | xlqy_wire::S2cKind::AttrUpdate { .. }
-                        | xlqy_wire::S2cKind::Inventory { .. }
-                        | xlqy_wire::S2cKind::EquipmentUpgrade(_)
-                        | xlqy_wire::S2cKind::EquipmentRefine(_)
-                        | xlqy_wire::S2cKind::EquipmentInlay(_)
-                        | xlqy_wire::S2cKind::EquipmentRecycle(_)
-                        | xlqy_wire::S2cKind::MountAppearance(_)
-                        | xlqy_wire::S2cKind::CraftResult(_)
-                        | xlqy_wire::S2cKind::Chat(_)
-                        | xlqy_wire::S2cKind::GoldUpdate { .. }
-                        | xlqy_wire::S2cKind::PkUpdate { .. }
-                        | xlqy_wire::S2cKind::MapPkMode { .. }
-                        | xlqy_wire::S2cKind::SkillList { .. }
-                        | xlqy_wire::S2cKind::NpcVisibility(_)
-                        | xlqy_wire::S2cKind::NpcChanged(_)
-                        | xlqy_wire::S2cKind::NpcDespawned(_)
-                        | xlqy_wire::S2cKind::NpcDied { .. }
-                        | xlqy_wire::S2cKind::FloorItem { .. }
-                        | xlqy_wire::S2cKind::ActionResult(_)
-                        | xlqy_wire::S2cKind::DialogueNode(_)
-                        | xlqy_wire::S2cKind::TaskSnapshot(_)
-                        | xlqy_wire::S2cKind::TeamUpdate { .. }
-                        | xlqy_wire::S2cKind::TeamInvitation { .. }
-                        | xlqy_wire::S2cKind::TeamApplication { .. }
-                        | xlqy_wire::S2cKind::FriendList(_)
-                        | xlqy_wire::S2cKind::FriendProfile(_)
-                        | xlqy_wire::S2cKind::FriendInvitation { .. }
-                        | xlqy_wire::S2cKind::FriendRelations { .. }
-                        | xlqy_wire::S2cKind::TradeInvitation(_)
-                        | xlqy_wire::S2cKind::TradeState(_)
-                        | xlqy_wire::S2cKind::GuildInfo(_)
-                        | xlqy_wire::S2cKind::GuildMemberDelta { .. }
-                        | xlqy_wire::S2cKind::GuildNoticeDelta { .. }
-                        | xlqy_wire::S2cKind::GuildInvitation(_)
-                        | xlqy_wire::S2cKind::GuildApplication(_)
-                        | xlqy_wire::S2cKind::GuildCommandResult(_)
-                        | xlqy_wire::S2cKind::GuildUpdate { .. }
-                ) {
-                    // Screen projections consume these typed domains. Actor
-                    // movement remains outside this revision so it cannot
-                    // force expensive screen-tree reconstruction every tick.
-                    FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-                }
-                if wire_log_on() {
-                    clog("[fbs] applied typed world event");
-                }
-            }
-        }
-        xlqy_wire::S2cKind::MoveResult { x, y, accepted } => {
-            if wire_log_on() {
-                clog(&format!("[fbs] move-result: ({x},{y}) accepted={accepted}"));
-            }
-            {
-                let mut world = FBS_WORLD.lock().unwrap();
-                if let Some(world) = world.as_mut() {
-                    let event = xlqy_wire::S2cKind::MoveResult { x, y, accepted };
-                    let _ = xlqy_wire::apply_s2c_to_world(world, &event);
-                }
-            }
-            MOVE_INBOX.lock().unwrap().push((x, y, accepted));
-        }
-        xlqy_wire::S2cKind::MoveAck(ack) => {
-            if wire_log_on() {
-                clog(&format!(
-                    "[fbs] move-ack: seq={} kind={:?} ({},{})",
-                    ack.acked_client_move_seq, ack.kind, ack.position.x, ack.position.y
-                ));
-            }
-            let accepted = matches!(
-                ack.kind,
-                xlqy_wire::MoveAckKind::Ack | xlqy_wire::MoveAckKind::Stale
-            );
-            {
-                let mut world = FBS_WORLD.lock().unwrap();
-                if let Some(world) = world.as_mut() {
-                    let event = xlqy_wire::S2cKind::MoveAck(ack.clone());
-                    let _ = xlqy_wire::apply_s2c_to_world(world, &event);
-                }
-            }
-            MOVE_INBOX
-                .lock()
-                .unwrap()
-                .push((ack.position.x, ack.position.y, accepted));
-        }
-        xlqy_wire::S2cKind::SkillPresentation(event) => {
-            if wire_log_on() {
-                clog(&format!(
-                    "[fbs] skill-presentation: kind={:?} cast={} phase={} skill={}",
-                    event.kind, event.cast_id, event.geometry_phase, event.skill_id
-                ));
-            }
-            SKILL_PRESENTATION_INBOX.lock().unwrap().push(event);
-        }
-        xlqy_wire::S2cKind::ScreenFade(fade) => SCREEN_FADE_INBOX.lock().unwrap().push(fade),
-        event @ (xlqy_wire::S2cKind::MapPresentation { .. }
-        | xlqy_wire::S2cKind::LevelUp { .. }) => crate::runtime::inbox::route_map_presentation(event),
-        xlqy_wire::S2cKind::ActorMotionPlan(plan) => {
-            let accepted = FBS_WORLD.lock().unwrap().as_mut().is_some_and(|world| {
-                xlqy_wire::apply_s2c_to_world(
-                    world,
-                    &xlqy_wire::S2cKind::ActorMotionPlan(plan.clone()),
-                )
-            });
-            if accepted {
-                MOVEMENT_TRANSPORT_INBOX
-                    .lock()
-                    .unwrap()
-                    .push(MovementTransportEvent::Typed(
-                        xlqy_core::ActorMotionEvent::Plan(plan),
-                    ));
-            }
-        }
-        xlqy_wire::S2cKind::ActorRunReaffirmed(event) => {
-            let accepted = FBS_WORLD.lock().unwrap().as_mut().is_some_and(|world| {
-                xlqy_wire::apply_s2c_to_world(
-                    world,
-                    &xlqy_wire::S2cKind::ActorRunReaffirmed(event.clone()),
-                )
-            });
-            if accepted {
-                MOVEMENT_TRANSPORT_INBOX
-                    .lock()
-                    .unwrap()
-                    .push(MovementTransportEvent::Typed(
-                        xlqy_core::ActorMotionEvent::Reaffirmed(event),
-                    ));
-            }
-        }
-        xlqy_wire::S2cKind::ActorMotionStopped(stopped) => {
-            let accepted = FBS_WORLD.lock().unwrap().as_mut().is_some_and(|world| {
-                xlqy_wire::apply_s2c_to_world(
-                    world,
-                    &xlqy_wire::S2cKind::ActorMotionStopped(stopped.clone()),
-                )
-            });
-            if accepted {
-                FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-                MOVEMENT_TRANSPORT_INBOX
-                    .lock()
-                    .unwrap()
-                    .push(MovementTransportEvent::Typed(
-                        xlqy_core::ActorMotionEvent::Stopped(stopped),
-                    ));
-            }
-        }
-        xlqy_wire::S2cKind::AssistantSnapshot(state) => apply_assistant_snapshot(state),
-        xlqy_wire::S2cKind::AssistantStateChanged(state) => {
-            let notice = ASSISTANT_SERVER_VIEW.lock().unwrap().apply_change(state);
-            if let Some(notice) = notice {
-                if let Some(world) = FBS_WORLD.lock().unwrap().as_mut() {
-                    if xlqy_core::assistant::lifecycle::record(world, notice) {
-                        FBS_WORLD_REVISION.fetch_add(1, Ordering::Relaxed);
-                    }
-                }
-            }
-        }
-        xlqy_wire::S2cKind::AssistantControlResult(result) => {
-            clog(&format!(
-                "[assistant] control request={} kind={} reason={} runtime_rev={} config_rev={}",
-                result.client_request_id,
-                result.kind, result.reason,
-                result.runtime_revision,
-                result.config_revision,
-            ));
-            crate::runtime::inbox::assistant_answered(result.client_request_id, result.kind);
-            let mut view = ASSISTANT_SERVER_VIEW.lock().unwrap();
-            view.apply_control_receipt(result.client_request_id, result.kind, result.reason);
-            if result.kind != 0 {
-                crate::assistant_window::finish(result.client_request_id, false);
-            }
-        }
-        xlqy_wire::S2cKind::AssistantConfigChanged {
-            config_revision,
-            config_version,
-            validated_config,
-        } => {
-            let mut view = ASSISTANT_SERVER_VIEW.lock().unwrap();
-            view.config_revision = config_revision;
-            let pending = view.config_editor.pending_request_id;
-            view.config_editor
-                .apply_server(config_version, config_revision, validated_config);
-            if let Some(request) = pending {
-                if !view.config_editor.saving {
-                    crate::assistant_window::finish(
-                        request,
-                        !view.config_editor.dirty && !view.config_editor.conflict,
-                    );
-                }
-            }
-        }
-        xlqy_wire::S2cKind::Heartbeat {
-            server_time_ms,
-            sequence,
-            session_revision,
-        } => {
-            crate::runtime::latency::heartbeat_received(server_time_ms, try_send_bytes);
-            if wire_log_on() {
-                clog(&format!(
-                        "[fbs] heartbeat: seq={sequence} server_time_ms={server_time_ms} rev={session_revision}"
-                    ));
-            }
-            set_conn(ConnStatus::Live);
-        }
-        event @ (xlqy_wire::S2cKind::LoginFail(_)
-        | xlqy_wire::S2cKind::SelectCharFail(_)
-        | xlqy_wire::S2cKind::DeleteCharResult { .. }) => {
-            // Source RecvPlayerGetFail keeps character select (Main.cpp:387-391).
-            clog("[fbs] lobby reply (login or select refusal, character delete)");
-            push_session_event(&event);
-        }
-        xlqy_wire::S2cKind::Invalid(error) => {
-            if wire_log_on() {
-                clog(&format!("[fbs] invalid s2c: {error}"));
-            }
-        }
-        xlqy_wire::S2cKind::Other(kind) => {
-            if !crate::runtime::inbox::receive_other(kind, payload) && wire_log_on() {
-                clog(&format!("[fbs] unhandled s2c kind={kind}"));
-            }
-        }
+        other => crate::runtime::inbound::dispatch_event(other, payload, &INBOUND_TRANSPORT),
     }
-}
-
-fn local_basic_attack_action(
-    world: &xlqy_core::WorldSnapshot,
-    event: &xlqy_wire::S2cKind,
-) -> Option<super::PendingActorAction> {
-    let xlqy_wire::S2cKind::ActionResult(action) = event else {
-        return None;
-    };
-    super::accepted_local_basic_attack_action(world, action)
-}
-
-fn local_appearance_action(
-    world: &xlqy_core::WorldSnapshot,
-    event: &xlqy_wire::S2cKind,
-) -> Option<super::PendingActorAction> {
-    let xlqy_wire::S2cKind::ActionResult(action) = event else {
-        return None;
-    };
-    super::accepted_local_appearance_action(world, action)
 }
 
 fn path_clock() -> std::time::Duration {

@@ -111,7 +111,7 @@ pub(super) fn index_apk_stored_assets(apk_file: &File) -> Option<HashMap<String,
             break;
         }
         let method = u16_le(&cd, cur + 10)?;
-        let mut comp_size = u32_le(&cd, cur + 20)? as u64;
+        let comp_size = u32_le(&cd, cur + 20)? as u64;
         let mut uncomp_size = u32_le(&cd, cur + 24)? as u64;
         let name_len = u16_le(&cd, cur + 28)? as usize;
         let extra_len = u16_le(&cd, cur + 30)? as usize;

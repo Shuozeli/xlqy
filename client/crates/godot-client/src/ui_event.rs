@@ -109,8 +109,8 @@ pub fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut
             ui::ServerAction::NavigateTaskNpc { query_index } => {
                 actions.push_task_navigation(query_index);
             }
-            ui::ServerAction::NavigateNpc { name, x, y } => {
-                actions.push_npc_navigation(name, x, y);
+            ui::ServerAction::NavigateNpc { x, y, .. } => {
+                actions.push_npc_navigation(x, y);
             }
             // The phone's guide walks its links (`guide_link`).
             ui::ServerAction::GoTo(_) => {}

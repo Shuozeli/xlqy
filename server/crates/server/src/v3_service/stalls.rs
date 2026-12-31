@@ -241,6 +241,7 @@ impl V3RuntimeService {
     }
 
     /// 0%-tax traditional stall equipment transfer between two players.
+    #[cfg(test)]
     pub fn buy_stall_equipment(
         &self,
         (buyer, buyer_money): (&mut V3PlayerRecord, &mut u64),
@@ -248,7 +249,8 @@ impl V3RuntimeService {
         item_uid: u64,
         price: u64,
         now_ms: u64,
-    ) -> Result<StallTooltipView, String> {
+    ) -> Result<xlqy3_shared::v3::bag::StallTooltipView, String> {
+        use xlqy3_shared::v3::bag::{build_equip_stall_tooltip, settle_v3_trade};
         let cfg = v3_config::current();
         let eq = seller
             .bag

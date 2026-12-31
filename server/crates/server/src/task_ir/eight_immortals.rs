@@ -268,7 +268,7 @@ impl TaskIrCatalogue {
         let script = find(&mut self.server_scripts, SEALED_SPIRIT_SCRIPT)?;
         ensure!(
             script.source.sha256 == SEALED_SPIRIT_SHA256,
-            "{SEALED_SPIRIT_SCRIPT} source script changed; review the 被禁锢的元神 guard"
+            "{SEALED_SPIRIT_SCRIPT} source script changed; review the sealed-spirit guard"
         );
         let use_item_zero = |line: u32| -> Result<IrInstruction> {
             instruction(json!({

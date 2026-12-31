@@ -149,11 +149,6 @@ mod tests {
     }
 }
 
-#[allow(dead_code)]
-pub fn hero(archetype: xlqy_app::SourceArchetype) -> String {
-    hero_frame(archetype, "standing", 0)
-}
-
 pub fn hero_frame(archetype: xlqy_app::SourceArchetype, phase: &str, frame: usize) -> String {
     uri(&format!(
         "character-creation/heroes/{}_{phase}_f{frame:03}.png",

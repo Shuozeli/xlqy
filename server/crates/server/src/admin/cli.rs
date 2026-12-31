@@ -150,10 +150,10 @@ pub(super) enum DiagLogCommand {
         #[arg(long, value_name = "NAME")]
         character: String,
         /// 令牌有效期（秒，60..=3600）
-        #[arg(long, default_value_t = 600, value_parser = clap::value_parser!(u32).range(60..=3600))]
+        #[arg(long, default_value_t = crate::diag_log::DEFAULT_TTL_SECS, value_parser = clap::value_parser!(u32).range(60..=3600))]
         ttl: u32,
         /// 压缩后最大上传体积（KB，1..=1024）
-        #[arg(long, default_value_t = 512, value_parser = clap::value_parser!(u32).range(1..=1024))]
+        #[arg(long, default_value_t = crate::diag_log::DEFAULT_MAX_BYTES / 1024, value_parser = clap::value_parser!(u32).range(1..=1024))]
         max_kb: u32,
         /// 日志范围（逗号分隔，如 game,launcher）
         #[arg(long, default_value = "game,launcher")]

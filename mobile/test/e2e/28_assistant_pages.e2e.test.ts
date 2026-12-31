@@ -194,6 +194,37 @@ describe('28 · 仙侣助手: the settings and pages the fighting suites leave o
     const convo = await harness.waitUntil(async () => (await harness.snap())?.convo ?? null, 8_000, 'a talk');
     expect(convo.choices.length + convo.text.length).toBeGreaterThan(0);
     await harness.leaveDialogue();
+  });
+
+  it('TC-28.9: conflict banner reloads server authority on tap', async () => {
+    // Arrange: establish a saved revision, then submit a stale revision write.
+    await open();
+    await tab('basic');
+    await harness.eval(`window.xlqy_cmd && window.xlqy_cmd("assistantconfigstale")`);
+    await when((now) => now.conflict === true, 'conflict banner shown');
+    await harness.waitForHud('assistant.reload', 5_000);
+
+    // Act
+    await harness.tapHud('assistant.reload');
+
+    // Assert
+    await when((now) => !now.conflict && !now.dirty, 'conflict cleared by reload');
+  });
+
+  it('TC-28.10: legacy filter rules are cleared from the filter page', async () => {
+    // Arrange: seed a legacy combat filter rule so the banner and clear button appear.
+    await harness.eval(`window.xlqy_cmd && window.xlqy_cmd("assistantlegacyfilter")`);
+    await when((now) => (now.legacyFilters?.length ?? 0) > 0, 'legacy filter present');
+    await harness.waitForHud('assistant.legacy_go', 5_000);
+
+    // Act
+    await harness.tapHud('assistant.legacy_go');
+    await harness.waitForHud('assistant.filter.legacy.combat', 5_000);
+    await harness.tapHud('assistant.filter.legacy.combat');
+
+    // Assert
+    await when((now) => (now.legacyFilters?.length ?? 0) === 0, 'legacy filter discarded');
+    await harness.tapHud('sheet.assistant.close');
     harness.assertNoJsExceptions();
   });
 });

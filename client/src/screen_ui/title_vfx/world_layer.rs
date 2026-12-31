@@ -22,7 +22,7 @@ pub const LAYER_ID: &str = "hud.world_titles";
 
 /// Paint all live world overhead titles, Tier 3/4 ground spirit formations,
 /// and any active local equip fanfare burst onto the click-through Middle layer.
-#[allow(dead_code)]
+#[cfg(test)]
 pub fn draw_world_titles(
     ctx: &egui::Context,
     plane: SourcePlane,

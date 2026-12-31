@@ -37,10 +37,6 @@ pub const FEUD_MIN_LEVEL: u8 = 80;
 /// Source `Mpc.Level - Spc.Level <= 5`: a killer six or more levels above a
 /// white victim does not trigger `SpcDiePunish`.
 pub const PUNISH_LEVEL_GAP: i32 = 5;
-/// Legacy `m_Honor > 20` threshold retained only as constant; wanted mechanism
-/// is disabled in 3.0.8.
-#[allow(dead_code)]
-pub const WANTED_PK_VALUE: i32 = 20;
 /// Bag item that blocks feud/red damage on a white peaceful victim.
 pub const PROTECTION_CHARM: &str = "护身符";
 /// Source `[流放]` section of the selected `GameServer.inc`.
@@ -406,25 +402,17 @@ pub fn pvp_death_is_punished(
             || i32::from(attacker.level) - i32::from(victim.level) <= PUNISH_LEVEL_GAP)
 }
 
-/// 3.0.8: wanted capture exile (`WANTED_PK_VALUE`) is removed.
-pub fn capture_exile_hours(_victim: &PlayerState) -> Option<i32> {
-    None
-}
-
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct HonorChange {
-    /// Legacy 通缉 broadcast; always `false` in 3.0.8.
-    pub wanted: bool,
     /// Optional automatic exile at `prison_pk_value`, gated by `AUTO_PRISON_ON_KILL`.
     pub prison_hours: Option<i32>,
 }
 
-/// 3.0.8: update `honor_v2` (clamped at 0), never emit wanted broadcasts, and
-/// gate automatic prison exile behind the single-point `AUTO_PRISON_ON_KILL` switch.
+/// 3.0.8: update `honor_v2` (clamped at 0) and gate automatic prison exile behind
+/// the single-point `AUTO_PRISON_ON_KILL` switch.
 pub fn add_honor(player: &mut PlayerState, value: i32, rules: &PkRules) -> HonorChange {
     player.honor_v2 = player.honor_v2.saturating_add(value).max(0);
     HonorChange {
-        wanted: false,
         prison_hours: (AUTO_PRISON_ON_KILL
             && value > 0
             && rules.prison_pk_value > 0
@@ -836,7 +824,7 @@ mod tests {
         let first = add_honor(&mut killer, FEUD_KILL_HONOR, &rules());
         assert_eq!(killer.honor, 5);
         assert_eq!(killer.honor_v2, 30);
-        assert_eq!(first, HonorChange { wanted: false, prison_hours: None });
+        assert_eq!(first, HonorChange { prison_hours: None });
 
         killer.honor_v2 = 90;
         let fourth = add_honor(&mut killer, FEUD_KILL_HONOR, &rules());
@@ -844,7 +832,6 @@ mod tests {
         assert_eq!(
             fourth,
             HonorChange {
-                wanted: false,
                 prison_hours: AUTO_PRISON_ON_KILL.then_some(30),
             }
         );

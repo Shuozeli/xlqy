@@ -19,7 +19,6 @@ mod tests;
 
 pub use crest::{paint_showcase_backdrop, paint_title_crest};
 pub use motif::{classify_motif, palette_for, tier_badge};
-#[allow(unused_imports)]
-pub use world_layer::{
-    draw_world_titles, draw_world_titles_with_mode, paint_burst, TitleBurst, TitleVfxRuntime,
-};
+#[cfg(test)]
+pub use world_layer::draw_world_titles;
+pub use world_layer::{draw_world_titles_with_mode, paint_burst, TitleBurst, TitleVfxRuntime};

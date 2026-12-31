@@ -297,18 +297,47 @@ impl Sim {
 
     async fn train(&mut self, trained: &Trained) -> Result<()> {
         ensure!(matches!(trained.stage, 3 | 4), "3 or 4 飞");
-        let pills = [EXP_PILL, FOURTH_PILL].map(|item| BagItem {
-            item: item.into(),
-            quantity: 30,
-        });
-        self.pack(&pills).await?;
-        self.publish().await;
-        self.use_item(EXP_PILL).await?;
-        if trained.stage == 4 {
-            self.use_item(FOURTH_PILL).await?;
-            while self.hero.player.level < 120 {
-                self.use_item(EXP_PILL).await?;
+        // 3.0.8 forbids `经验丹` at 三飞及以上 (`exp_pill::refusal`), so level the
+        // test fixture directly to the stage cap before/after 四次飞升丹.
+        let level_to = |player: &mut PlayerState, target: u8| {
+            while player.level < target {
+                let (before_lv, before_exp) = (player.level, player.exp);
+                let _ = xlqy3_shared::formulas::add_exp(
+                    player,
+                    crate::task_ir::exp_pill::EXP_PILL_EXP,
+                );
+                if (player.level, player.exp) == (before_lv, before_exp) {
+                    break;
+                }
             }
+        };
+        let third_cap = xlqy3_shared::formulas::source_top_level(self.hero.player.asc_class);
+        level_to(&mut self.hero.player, third_cap);
+        {
+            let world = self.world.lease().await;
+            crate::equipment::recalculate_player(
+                &mut self.hero.player,
+                &world.data.items,
+                crate::inventory::source_local_day(),
+            );
+            crate::effects::clamp_player_resources(&mut self.hero.player, &world.data.skills);
+        }
+        if trained.stage == 4 {
+            let pills = [BagItem {
+                item: FOURTH_PILL.into(),
+                quantity: 1,
+            }];
+            self.pack(&pills).await?;
+            self.publish().await;
+            self.use_item(FOURTH_PILL).await?;
+            level_to(&mut self.hero.player, 120);
+            let world = self.world.lease().await;
+            crate::equipment::recalculate_player(
+                &mut self.hero.player,
+                &world.data.items,
+                crate::inventory::source_local_day(),
+            );
+            crate::effects::clamp_player_resources(&mut self.hero.player, &world.data.skills);
         }
         let bag = &mut self.hero.player.inventory.bag;
         if let Some(gear) = &trained.gear {

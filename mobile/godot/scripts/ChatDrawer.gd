@@ -353,9 +353,8 @@ func _ensure_chrome() -> void:
 	talks_row.add_theme_constant_override("separation", 6)
 	talks_scroll.add_child(talks_row)
 	body.add_child(talks_scroll)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var lines_parts := PageKit.list("", 6)
+	var scroll: ScrollContainer = lines_parts[0]
 	var stack := MarginContainer.new()
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stack.add_child(scroll)
@@ -388,10 +387,7 @@ func _ensure_chrome() -> void:
 			_settle_scroll()
 	)
 
-	lines_box = VBoxContainer.new()
-	lines_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lines_box.add_theme_constant_override("separation", 6)
-	scroll.add_child(lines_box)
+	lines_box = lines_parts[1]
 
 	var qp_row := HBoxContainer.new()
 	qp_row.add_theme_constant_override("separation", 8)

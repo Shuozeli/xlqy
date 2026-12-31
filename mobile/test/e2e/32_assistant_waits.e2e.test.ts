@@ -215,6 +215,34 @@ describe('32 · 仙侣助手 says what it waits for when the link is dead', () =
       'the change is saved',
     );
     expect(await rect('assistant.wait')).toBeUndefined();
+  });
+
+  it('TC-32.4: waiting note appears over a non-assistant window when the server is slow', async () => {
+    // Arrange: leave the assistant and open the activity window (covered by AnswerWatch).
+    if (await rect('sheet.assistant')) {
+      await harness.tapHud('sheet.assistant.close');
+      await harness.waitUntil(async () => ((await rect('sheet.assistant')) ? null : true), 4_000, 'assistant closed');
+    }
+    await harness.tapHud('menu.more');
+    await harness.tapHud('more.activity');
+    await harness.waitForHud('sheet.activity', 6_000);
+    await harness.waitForHud('activity.signin', 6_000);
+    link.silence();
+
+    // Act: tap 每日签到 while the link is silent (>0.15s triggers WaitPlaque).
+    await harness.tapHud('activity.signin');
+
+    // Assert: hud.waiting appears with the spinning waiting note, does not block taps,
+    // and clears once the link speaks again.
+    await harness.waitForHud('hud.waiting', 4_000);
+    await says('hud.waiting.text', '正在', 4_000);
+    link.speak();
+    await harness.waitUntil(
+      async () => ((await rect('hud.waiting')) ? null : true),
+      15_000,
+      'waiting plaque cleared after answer arrived',
+    );
+    await harness.tapHud('sheet.activity.close');
     harness.assertNoJsExceptions();
   });
 });

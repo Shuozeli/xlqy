@@ -1418,7 +1418,7 @@ pub struct World {
     /// Anchor for the source server's global 1 Hz `TIME_PERIODIC` tick. Every
     /// online player's movement checkpoint counter resets on these boundaries.
     pub movement_timer_epoch: Instant,
-    /// Authoritative XLQY 3.0 runtime service (hot-reloadable dynamic rates,
+    /// Authoritative XLQY 3.0 runtime service (startup-loaded dynamic rates,
     /// 90-min 华中「灵气潮汐」, World Bosses, infinite bag, gacha, weekly Tower),
     /// stored behind [`crate::v3_service::V3RuntimeService`] so [`SharedWorld::v3`] can
     /// serve V3 economy / bag / gacha / alchemy traffic outside `world.lease()`.
@@ -4083,13 +4083,6 @@ impl World {
                     // UpdateMapPkMode sends even when the value is unchanged.
                     map.broadcast(S2cMsg::MapPkMode { map_id, pk_mode });
                 }
-                crate::task_ir::TaskWorldAction::MapPlayerChanged { map_id, mut player } => {
-                    let Some(map) = self.maps.get(&map_id) else {
-                        continue;
-                    };
-                    self.data.complete_view(&mut player);
-                    map.broadcast(S2cMsg::NpcChanged { npc: player });
-                }
                 crate::task_ir::TaskWorldAction::ActorEffect(presentation) => {
                     let Some(map) = self.maps.get(&presentation.map_id) else {
                         continue;
@@ -4994,28 +4987,6 @@ pub(crate) fn test_data_with_items(items: ItemCatalogue) -> Arc<GameData> {
     );
     world.data_mut().items = items;
     Arc::clone(&world.data)
-}
-
-impl GameData {
-    /// Add the mounted composite to a player view built without the mount
-    /// renderer (task scripts build views from the skill catalogue alone).
-    pub fn complete_view(&self, view: &mut NpcView) {
-        if view.entity_kind != EntityKind::Player
-            || !view.mounted
-            || view.mount_appearance.is_some()
-        {
-            return;
-        }
-        view.mount_appearance = self.mount_render.as_deref().and_then(|mounts| {
-            mounts.descriptor(
-                xlqy3_shared::models::Profession::from_u8(view.profession),
-                xlqy3_shared::models::Gender::from_u8(view.gender),
-                view.mount_id,
-                view.cloth_appearance,
-                view.weapon_appearance,
-            )
-        });
-    }
 }
 
 /// What other players see of `player`, with the world's skill catalogue and

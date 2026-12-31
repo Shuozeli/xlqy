@@ -472,6 +472,15 @@ describe('10 · Two-Client Economy & Sect: Face-to-Face Trade, Player Stall Vend
       8_000,
       'created guild 云霄剑宗 as Master',
     );
+    // Guild creation broadcasts a world GM announcement banner into `hud.log.gm`.
+    await harness.waitUntil(
+      async () => {
+        const gm = ((await harness.snap())?.hud?.log?.gm ?? []) as Array<{ text?: string }>;
+        return gm.some((line) => String(line.text ?? '').includes('云霄剑宗')) ? true : null;
+      },
+      6_000,
+      'GM announcement banner received for guild creation',
+    );
 
     await peer.act('guild_inspect', '宗主豪商甲');
     await peer.waitUntil(

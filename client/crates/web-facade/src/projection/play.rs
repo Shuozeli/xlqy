@@ -114,7 +114,7 @@ fn shop(client: &WebClient, world: &WorldSnapshot) -> Option<ShopView> {
         .iter()
         .map(|entry| {
             let unit = match entry.currency {
-                ShopCurrency::ItemGold => xlqy_core::tr!("元宝"),
+                ShopCurrency::ItemGold => xlqy_core::tr!("钱"),
                 _ => xlqy_core::tr!("金"),
             };
             let visual = world
@@ -137,7 +137,12 @@ fn shop(client: &WebClient, world: &WorldSnapshot) -> Option<ShopView> {
         xlqy_core::tr!("{}的商店", xlqy_core::i18n::display_name(&shop.npc_name))
     };
     let balance = if shop.kind == xlqy_core::ShopKind::Cash {
-        format!("{}{}", world.item_gold.max(0), xlqy_core::tr!("元宝"))
+        let amount = if xlqy_core::v3_ui::V3FeatureVisibility::default().show_yuanbao {
+            world.item_gold.max(0)
+        } else {
+            world.char.gold.max(0)
+        };
+        format!("{amount}{}", xlqy_core::tr!("钱"))
     } else {
         String::new()
     };

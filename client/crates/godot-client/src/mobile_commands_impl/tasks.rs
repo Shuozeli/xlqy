@@ -6,7 +6,6 @@ use crate::ui;
 pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
     let world = context.world;
     let model = &mut *context.model;
-    let actions = &mut *context.actions;
     let ui_events = &mut *context.ui_events;
     let dialogue_state = &mut *context.dialogue_state;
     match cmd.verb.as_str() {
@@ -16,12 +15,6 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
             }
             ui_events.push(ui::UiEvent::TaskAction(ui::TaskAct::Hint));
         }
-        "auto_find_task" => {
-            if let Ok(idx) = usize::try_from(cmd.a) {
-                ui_events.push(ui::UiEvent::SelectTask(idx));
-                ui_events.push(ui::UiEvent::AutoFindTask);
-            }
-        }
         "abandon_task" => {
             if let Ok(idx) = usize::try_from(cmd.a) {
                 ui_events.push(ui::UiEvent::SelectTask(idx));
@@ -30,11 +23,6 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
         }
         "request_task_query" => {
             ui_events.push(ui::UiEvent::TaskAction(ui::TaskAct::Query));
-        }
-        "auto_find_query" => {
-            if let Ok(idx) = usize::try_from(cmd.a) {
-                actions.push_task_navigation(idx);
-            }
         }
 
         "dialogue_continue" => {

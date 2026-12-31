@@ -93,6 +93,7 @@ describe('27 · the rewards of the activity page', () => {
     const { quests, daily } = await activity();
     expect(quests.length).toBeGreaterThan(0);
     expect(daily.acceptable).toBe(0);
+    expect((await harness.hudMap())['daily.accept_all']).toBeDefined();
     expect(Object.keys(await harness.hudMap()).filter((id) => id.startsWith('activity.quest.abandon.'))).toEqual([]);
   });
 
@@ -189,6 +190,39 @@ describe('27 · the rewards of the activity page', () => {
       4_000,
       'the button is gone',
     );
+  });
+
+  it('TC-27.5b: weekly chests display thresholds and respond to tap', async () => {
+    // Arrange
+    await open('weekly');
+    await harness.waitForHud('activity.weekly.0', 5_000);
+    const hud = await harness.hudMap();
+    expect(hud['activity.weekly.0']).toBeDefined();
+    expect(hud['activity.weekly.1']).toBeDefined();
+    expect(hud['activity.weekly.2']).toBeDefined();
+    const texts = await harness.hudTexts();
+    expect(texts['activity.weekly.0']).toContain('300');
+    expect(texts['activity.weekly.1']).toContain('500');
+    expect(texts['activity.weekly.2']).toContain('700');
+
+    // Act
+    const before = ((await activity())?.weekly?.chests ?? [])[0];
+    await harness.tapHud('activity.weekly.0');
+
+    // Assert
+    if (before?.claimable) {
+      await harness.waitUntil(
+        async () => (((await activity())?.weekly?.chests ?? [])[0]?.claimed ? true : null),
+        8_000,
+        'weekly chest 0 claimed',
+      );
+    } else {
+      await harness.waitUntil(
+        async () => ((await activity())?.weekly?.chests?.length === 3 ? true : null),
+        4_000,
+        'weekly chest state settled',
+      );
+    }
   });
 
   it('TC-27.6: 前往 on a card closes the page and walks there', async () => {

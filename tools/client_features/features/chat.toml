@@ -181,7 +181,7 @@ phone_verbs = []
 phone_commands = []
 status = "same"
 note = "手机打开页面时看不到公告。"
-tests = []
+tests = ["mobile/test/e2e/10_multiplayer_trade_vending_and_guild.e2e.test.ts"]
 
 [[feature]]
 id = "chat.bubbles"
@@ -259,7 +259,7 @@ phone_verbs = ["chat_menu_act", "chat_mention"]
 phone_commands = []
 status = "same"
 note = "两边是同一份名单：最近说话的人、队友、在线好友。被 @ 的人看到红底，手机是整句红底。"
-tests = []
+tests = ["mobile/test/e2e/29_two_players.e2e.test.ts"]
 
 [[feature]]
 id = "chat.places"

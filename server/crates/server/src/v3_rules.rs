@@ -191,6 +191,7 @@ pub(crate) fn pay_dungeon(player: &mut PlayerState, id: &str) -> u64 {
     }
 }
 
+#[cfg(test)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UtilityPurchaseReceipt {
     pub item_name: String,
@@ -203,6 +204,7 @@ pub struct UtilityPurchaseReceipt {
 /// retired 藏珍阁 cash shop). Timed items with `duration_seconds` receive an
 /// exact `expires_at_ms` timestamp; consumable buff pills such as `免死丹` have
 /// `duration_seconds: null` so their timer only starts when consumed.
+#[cfg(test)]
 pub fn buy_utility_shop_item(
     player: &mut PlayerState,
     item_name: &str,

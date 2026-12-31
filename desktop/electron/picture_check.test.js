@@ -2,7 +2,16 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { FLAT_MS, LOOK_MS, PictureCheck, flatColour, gameArea, strips } = require("./picture_check");
+const {
+  FLAT_MS,
+  LOOK_MS,
+  SIDE_WIDTH_EXPR,
+  PictureCheck,
+  createSideWidthReader,
+  flatColour,
+  gameArea,
+  strips,
+} = require("./picture_check");
 
 const LOOKS = FLAT_MS / LOOK_MS + 1;
 const BLACK = Uint8Array.from([0, 0, 0, 255, 1, 0, 2, 255]);
@@ -164,4 +173,51 @@ test("only the strips are read while the game shows a picture", async () => {
   // Assert
   const [across] = strips(gameArea({ width: 1024, height: 768 }));
   assert.ok(seen.rects.every((rect) => rect.height === across.height));
+});
+
+test("PictureCheck awaits async size() with sideWidth and samples only the shifted 4:3 game area", async () => {
+  let reportedWidth = 360;
+  const reader = createSideWidthReader(async (expr) => {
+    assert.equal(expr, SIDE_WIDTH_EXPR);
+    return reportedWidth;
+  });
+  // Return BLACK so colourOf inspects both horizontal and vertical strips.
+  const { seen, looks } = checking(() => BLACK, {
+    size: async () => ({ width: 1920, height: 1080, sideWidth: await reader.read() }),
+  });
+
+  await looks(1);
+
+  const expectedArea = gameArea({ width: 1920, height: 1080, sideWidth: 360 });
+  const expectedStrips = strips(expectedArea);
+  assert.deepEqual(seen.rects, expectedStrips);
+  // Every sampled strip stays strictly to the left of the right side panel.
+  assert.ok(seen.rects.every((rect) => rect.x + rect.width <= 1920 - 360));
+
+  // If the panel collapses, the next check follows the updated width.
+  reportedWidth = 0;
+  seen.rects.length = 0;
+  await looks(1);
+  assert.deepEqual(seen.rects, strips(gameArea({ width: 1920, height: 1080, sideWidth: 0 })));
+});
+
+test("createSideWidthReader caches last valid width on errors/timeouts and resets on navigation", async () => {
+  let mode = "ok";
+  const reader = createSideWidthReader(
+    () => {
+      if (mode === "ok") return Promise.resolve(320.4);
+      if (mode === "throw") return Promise.reject(new Error("renderer hung"));
+      return new Promise(() => {});
+    },
+    { timeoutMs: 10 },
+  );
+
+  assert.equal(await reader.read(), 320);
+  mode = "throw";
+  assert.equal(await reader.read(), 320);
+  mode = "hang";
+  assert.equal(await reader.read(), 320);
+
+  reader.reset();
+  assert.equal(await reader.read(), 0);
 });

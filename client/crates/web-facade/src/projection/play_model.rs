@@ -70,7 +70,7 @@ pub struct ShopRowView {
 pub struct ShopView {
     pub title: String,
     pub rows: Vec<ShopRowView>,
-    /// The 藏珍阁's remaining 元宝 (`KmItemShop::m_GoldNum`), e.g. "100000元宝";
+    /// The 藏珍阁's remaining balance in 钱 (3.0 single currency), e.g. "100000钱";
     /// empty for an NPC shop, which shows no balance.
     pub balance: String,
 }
@@ -108,7 +108,7 @@ pub struct PlayView {
     pub map_asset: String,
     /// 日志 (server event log of this character).
     pub log: super::LogView,
-    /// 福利 (活跃度, 宝箱, 签到, 本周元宝).
+    /// 福利 (活跃度, 宝箱, 签到).
     pub welfare: super::WelfareView,
     /// 每日委托, 离线挂机.
     pub afk: super::AfkView,

@@ -143,21 +143,6 @@ impl WebFacade {
         self.client.tap_world(x as f32, y as f32);
     }
 
-    /// @deprecated Use `tap_entity(id)`.
-    pub fn attack_entity(&mut self, target_id: String) {
-        self.client.tap_entity(&target_id);
-    }
-
-    /// @deprecated Use `tap_entity(id)`.
-    pub fn talk_to_entity(&mut self, npc_id: String) {
-        self.client.tap_entity(&npc_id);
-    }
-
-    /// @deprecated Use `tap_entity(id)`.
-    pub fn pickup_drop(&mut self, drop_id: String) {
-        self.client.tap_entity(&drop_id);
-    }
-
     /// @deprecated Use `press_skill(slot)`. Runs the same local gate (quick
     /// bar, cooldown, cost, range) and stop/dismount-then-cast rule; the
     /// target point is resolved in Rust.
@@ -170,10 +155,5 @@ impl WebFacade {
     ) {
         let preferred = (!target_id.is_empty()).then_some(target_id.as_str());
         self.client.press_skill_at(&skill_id, preferred);
-    }
-
-    /// @deprecated Use `quick_bar_assign(skill_id, slot)`.
-    pub fn assign_quick_skill(&mut self, skill_id: String, slot: u8) {
-        self.client.quick_bar_assign(&skill_id, slot);
     }
 }

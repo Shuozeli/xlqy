@@ -7,7 +7,8 @@ use crate::event::ServerAction;
 use crate::model::{EquipSlot, SlotRef, UiModel, WindowId};
 use crate::world::{ItemDef, ItemInstance, WorldSnapshot};
 
-use super::update::{take_auto_select, take_ouyezi_shortcut};
+use super::staging::take_auto_select;
+use super::update::take_ouyezi_shortcut;
 use super::{
     dispatch_workshop, enhance_preview, view, EquipmentWorkshopUiEvent, WorkshopTab,
 };

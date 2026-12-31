@@ -2,7 +2,7 @@
 //!
 //! Exercises the entire XLQY 3.0 design specification (`docs/design/xlqy-3.0-overhaul.md`)
 //! against the real `xlqy3_server` runtime services and live `data/v3/*.json` configs:
-//!  1. Dynamic external config loading, atomic hot-reload mid-gameplay & rollback on invalid JSON
+//!  1. Dynamic external config loading & fail-closed validation on invalid JSON
 //!  2. New character 3.0 economy (`10万钱`, zero 元宝, no bound gold, 0% stall tax, no cash shop/offline AFK)
 //!  3. 3-track map policy (`仙霞岭` East AFK+gather, `武当山` Central NO AFK + NO 免死丹生效, `七星洞二层` paid `秘境卷轴`)
 //!  4. Main-city NPC 钱 utility shop (expensive `免死丹` at `500万钱` granting 24h non-stackable buff, delisted 免死金牌/强化宝石/洗练石/托管丹)
@@ -20,17 +20,16 @@ use std::path::PathBuf;
 use rand::rngs::SmallRng;
 use rand::SeedableRng;
 use xlqy3_server::v3_rules::{
-    buy_utility_shop_item, can_use_afk_on_map, can_use_death_immunity_on_map,
-    equipment_repair_cost, is_cash_shop_enabled, is_offline_afk_enabled,
-    is_permanent_refine_allowed, is_shard_direct_exchange_allowed, land_scroll_entrance,
-    secret_realm_scroll_travel,
+    can_use_afk_on_map, can_use_death_immunity_on_map, equipment_repair_cost,
+    is_cash_shop_enabled, is_offline_afk_enabled, is_permanent_refine_allowed,
+    is_shard_direct_exchange_allowed, land_scroll_entrance, secret_realm_scroll_travel,
 };
 use xlqy3_server::v3_service::{BossKillOutcome, V3RuntimeService};
 use xlqy3_server::v3_store::V3PlayerRecord;
 use xlqy3_shared::models::PlayerState;
-use xlqy3_shared::v3::bag::EquipBagQuery;
+use xlqy3_shared::v3::bag::{build_equip_stall_tooltip, settle_v3_trade, EquipBagQuery};
 use xlqy3_shared::v3::config::EquipTier;
-use xlqy3_shared::v3::currency::{format_money_zh, DEFAULT_MAX_MONEY};
+use xlqy3_shared::v3::currency::{format_money_zh, spend_money, DEFAULT_MAX_MONEY};
 use xlqy3_shared::v3::dungeons_ranking::tower_floor_reward;
 use xlqy3_shared::v3::dynamic_rates::{resolve_calendar_period, CalendarPeriodKind, SoftPityState};
 use xlqy3_shared::v3::equipment::{EquipFilterRule, V3Affix, V3EquipmentItem};
@@ -38,13 +37,6 @@ use xlqy3_shared::v3::pets_gacha::{
     active_mythic_passive, can_capture_wild_pet, pull_beast_token, GachaPityState, GachaRewardTier,
 };
 use xlqy3_shared::v3::world_boss::{parse_coord_links, resolve_coord_click, CoordClickAction};
-
-struct TempDirGuard(PathBuf);
-impl Drop for TempDirGuard {
-    fn drop(&mut self) {
-        let _ = std::fs::remove_dir_all(&self.0);
-    }
-}
 
 fn fresh_record(name: &str) -> V3PlayerRecord {
     V3PlayerRecord {
@@ -88,10 +80,12 @@ fn e2e_entire_xlqy3_gameplay_loop() {
 
     // 3. Main-city NPC 钱 utility shop: expensive 免死丹 (500万钱, 24h buff, no reuse while active);
     //    legacy 免死金牌 + 强化宝石/洗练石/托管丹 are delisted.
+    let cfg = xlqy3_server::v3_config::current();
     legacy_player.gold = 6_000_000;
-    let (receipt, pill_slot) = buy_utility_shop_item(&mut legacy_player, "免死丹", sat_ms).unwrap();
-    assert_eq!(receipt.price_paid, 5_000_000);
-    assert_eq!(pill_slot.expires_at_ms, 0);
+    let pill_entry = cfg.utility_shop_item("免死丹").expect("免死丹 in utility_shop");
+    assert_eq!(pill_entry.price, 5_000_000);
+    assert_eq!(pill_entry.duration_seconds, None);
+    assert!(spend_money(&mut legacy_player.gold, pill_entry.price));
     let act =
         xlqy3_server::v3_rules::activate_death_immunity_pill(&mut legacy_player, "免死丹", sat_ms)
             .unwrap();
@@ -104,10 +98,10 @@ fn e2e_entire_xlqy3_gameplay_loop() {
         ),
         Err(xlqy3_server::v3_rules::DeathImmunityUseError::AlreadyActive { .. })
     ));
-    assert!(buy_utility_shop_item(&mut legacy_player, "免死金牌", sat_ms).is_err());
-    assert!(buy_utility_shop_item(&mut legacy_player, "强化宝石", sat_ms).is_err());
-    assert!(buy_utility_shop_item(&mut legacy_player, "洗练石", sat_ms).is_err());
-    assert!(buy_utility_shop_item(&mut legacy_player, "托管丹", sat_ms).is_err());
+    for delisted in ["免死金牌", "强化宝石", "洗练石", "托管丹"] {
+        assert!(cfg.economy.utility_shop.delisted_items.iter().any(|d| d == delisted));
+        assert!(cfg.utility_shop_item(delisted).is_none());
+    }
 
     // Money-based equipment repair enabled in XLQY 3.0 V2.
     assert!(xlqy3_server::v3_rules::is_money_repair_enabled());
@@ -238,15 +232,24 @@ fn e2e_entire_xlqy3_gameplay_loop() {
         .is_err());
 
     // 0% tax stall purchase 2 hours later: enchant keeps ticking!
-    let stall_tip = svc
-        .buy_stall_equipment(
-            (&mut buyer, &mut buyer_money),
-            (&mut seller, &mut seller_money),
-            eq_uid,
-            150_000_000,
-            sat_ms + 7_200_000,
-        )
-        .unwrap();
+    let stall_eq = seller
+        .bag
+        .equip_bag
+        .iter()
+        .find(|e| e.item_uid == eq_uid)
+        .expect("equipment in seller bag")
+        .clone();
+    let stall_tip = build_equip_stall_tooltip(&stall_eq, 150_000_000, sat_ms + 7_200_000);
+    settle_v3_trade(
+        &mut buyer_money,
+        &mut seller_money,
+        150_000_000,
+        cfg.economy.currency.stall_tax_bps,
+        cfg.economy.currency.max_balance,
+    )
+    .unwrap();
+    let transferred = seller.bag.remove_equipment_by_uid(eq_uid).unwrap();
+    buyer.bag.add_equipment(transferred);
     assert_eq!(stall_tip.price_zh, "1亿5000万");
     assert_eq!(stall_tip.enchant_remaining_secs, Some(86_400 - 7_200));
     assert_eq!(buyer_money, 350_000_000);

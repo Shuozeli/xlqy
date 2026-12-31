@@ -430,7 +430,6 @@ server/crates/server/src/summons.rs	1	火魔
 server/crates/server/src/task_ir.rs	1	Usr/GameServer/Task/主线任务/月光宝盒.txt
 server/crates/server/src/task_ir.rs	1	\\Task\\主线任务\\月光宝盒.txt
 server/crates/server/src/task_ir.rs	3	\\\\物品\\\\
-server/crates/server/src/task_ir.rs	1	\\map\\海岛\\桃花岛.map
 server/crates/server/src/task_ir.rs	1	\\比武场.map
 server/crates/server/src/task_ir.rs	1	task\\\\删除任务\\\\
 server/crates/server/src/task_ir.rs	1	task\\主线任务\\月光宝盒.txt
@@ -477,6 +476,7 @@ server/crates/server/src/task_ir.rs	1	飞升礼包
 server/crates/server/src/task_ir.rs	1	驯服宠物
 server/crates/server/src/task_ir.rs	1	黑狼妖
 server/crates/server/src/task_ir.rs	1	黑猪妖
+server/crates/server/src/task_ir/eight_immortals.rs	1	task\\物品\\被禁锢的元神.txt
 server/crates/server/src/task_ir/exp_pill.rs	1	task\\物品\\经验丹.txt
 server/crates/server/src/task_ir/exp_pill.rs	1	{EXP_PILL_SCRIPT} source script changed; review the 经验丹 value
 server/crates/server/src/task_ir/exp_pill.rs	1	已经达到当前等级上限，经验丹无法使用
@@ -488,6 +488,13 @@ server/crates/server/src/task_ir/free_guild_creation.rs	1	成立帮派目前比�
 server/crates/server/src/task_ir/free_guild_creation.rs	1	成立帮派目前非常简单，只要起一个响亮的帮派名称即可。
 server/crates/server/src/task_ir/free_guild_creation.rs	1	若要开启帝王天命之数，则需置奉天令于聚义碑中.
 server/crates/server/src/task_ir/item_origin.rs	1	礼包
+server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\凤烛.txt
+server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\出师礼包.txt
+server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\师傅的心意.txt
+server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\打扫工具.txt
+server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\福包.txt
+server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\锄头.txt
+server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\青炔玉.txt
 server/crates/server/src/task_ir/ouyezi_enhance.rs	1	talk\\杭州城\\欧冶子.txt
 server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	talk\\杭州城\\欧冶子.txt
 server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	欧冶子 If($S == 2) does not end with Return

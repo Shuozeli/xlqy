@@ -82,6 +82,29 @@ impl GameCore {
                     let running = ASSISTANT_SERVER_VIEW.lock().unwrap().shown_running();
                     runtime::inbox::press_assistant(!running);
                 }
+                ["assistantconfigstale"] => {
+                    let mut view = ASSISTANT_SERVER_VIEW.lock().unwrap();
+                    view.config_editor
+                        .set_activity_enabled(crate::assistant::ACTIVITY_MINE, true);
+                    let request_id =
+                        ASSISTANT_CLIENT_REQUEST_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                    if view.config_editor.begin_save(request_id).is_ok() {
+                        net::send_bytes(&xlqy_wire::encode_assistant_config(
+                            request_id,
+                            0,
+                            view.runtime_revision,
+                            view.config_editor.base_revision.saturating_sub(1),
+                            view.config_editor.config_version.max(1),
+                            &view.config_editor.draft,
+                        ));
+                    }
+                }
+                ["assistantlegacyfilter"] => {
+                    let mut view = ASSISTANT_SERVER_VIEW.lock().unwrap();
+                    if let Some(act) = view.config_editor.draft.activities.get_mut(4) {
+                        act.filter.exclude_exact_names = vec!["旧怪物".into()];
+                    }
+                }
                 ["preparecast", dur_s, skill_id] => {
                     if let Ok(dur) = dur_s.parse::<u32>() {
                         self.preparation.active = Some(ActiveCastPreparation {

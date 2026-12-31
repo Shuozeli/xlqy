@@ -22,15 +22,9 @@ func build(body: Control, tab: String, act_d: Dictionary, on_close: Callable) ->
 	elif tab == "calendar":
 		_calendar_head(body, UIKit.dict(daily, "week"))
 
-	var sc := ScrollContainer.new()
-	sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(sc)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 7)
-	sc.add_child(list)
+	var parts := PageKit.list("", 7)
+	body.add_child(parts[0])
+	var list: VBoxContainer = parts[1]
 	match tab:
 		"daily":
 			_today(list, act_d, daily, on_close)

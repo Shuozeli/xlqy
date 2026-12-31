@@ -50,16 +50,6 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
                 locked: world.item_locked,
             });
         }
-        "pet_release" => {
-            if let Ok(slot) = u8::try_from(cmd.a) {
-                actions.push_typed(xlqy_app::ClientCommand::ItemCommand {
-                    command: 5,
-                    container: u8::try_from(cmd.b.max(0)).unwrap_or(0),
-                    slot,
-                    value: String::new(),
-                });
-            }
-        }
         "storage_gold" => {
             let amount = i64::from(cmd.b).max(0);
             if amount > 0 {

@@ -96,6 +96,7 @@ describe('02 · Pre-Game Lifecycle, Auto-Resume, Server Reconnect & Duplicate-Lo
         8_000,
         `hero sprite ready for ${expectedKey}`,
       );
+      await harness.tapHud('pregame.hero_replay');
     }
 
     // TC-02.5: Roll poetic name & create character #1

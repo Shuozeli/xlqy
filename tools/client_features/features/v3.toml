@@ -212,4 +212,4 @@ phone_verbs = ["revert_body"]
 phone_commands = ["V3"]
 status = "same"
 note = "仅在角色处于变身外观时显示按钮，不触碰婚服外观；服务端同步支持 V3Action::RevertBody 与聊天兜底命令。"
-tests = []
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]

@@ -105,9 +105,3 @@ Revive = "only the phone's revive raises it"
 
 # act() verbs no script sends. Better: give them a button or delete them.
 [unused_phone_verbs]
-activity_toggle_offline = "no button yet"
-auto_find_query = "replaced by guide_query"
-auto_find_task = "replaced by guide_quest_go"
-guide_track = "no button yet"
-pet_release = "no button; sends ItemCommand 5, which the desktop never sends"
-ui_raw = "test hook: raises any UiEvent from text; no test uses it now"

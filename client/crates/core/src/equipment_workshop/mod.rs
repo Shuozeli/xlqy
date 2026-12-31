@@ -5,6 +5,7 @@
 mod enhance_preview;
 mod model;
 mod projection;
+mod staging;
 #[cfg(test)]
 mod tests;
 mod update;
@@ -17,8 +18,8 @@ pub use model::{
     help_tips, EquipmentWorkshopState, EquipmentWorkshopUiEvent, MaterialSource, WorkshopSource, WorkshopTab,
 };
 pub use projection::{view, WorkshopItemRow, WorkshopItemSummary, WorkshopResources, WorkshopView};
-pub use update::{
-    aim_auto_enhance, at_smith, auto_enhance_blocked, dispatch_workshop, enhance_blocked,
-    receive_upgrade_reply, restore_actions, take_auto_select, take_ouyezi_shortcut,
-    OuyeziDialogueStep,
+pub use staging::{
+    aim_auto_enhance, at_smith, auto_enhance_blocked, enhance_blocked, restore_actions,
+    take_auto_select,
 };
+pub use update::{dispatch_workshop, receive_upgrade_reply, take_ouyezi_shortcut, OuyeziDialogueStep};

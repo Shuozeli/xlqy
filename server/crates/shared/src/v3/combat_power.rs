@@ -2,7 +2,7 @@
 //! Underpower Pressure, and Tiered Map Recommendations.
 //!
 //! All thresholds, monster baselines, underpower multipliers, and reward bonuses
-//! are driven by hot-reloadable `data/v3` map policy declarations.
+//! are driven by startup-loaded `data/v3` map policy declarations.
 
 use crate::v3::config::{
     MapPolicyConfig, MapPolicyEntry, MapTrack, MonsterOffenceConfig, UnderpowerPressureConfig,
@@ -231,7 +231,7 @@ fn elements_up_to(elements: [i32; 4], most: i32) -> [i32; 4] {
 }
 
 /// Authoritatively scale a hostile monster's template stats according to its map's
-/// hot-reloadable tier baseline (`data/v3` map policy) and its original `source_class`
+/// config-driven tier baseline (`data/v3` map policy) and its original `source_class`
 /// (`0` normal, `1` blue elite, `2` red elite, `>=3` map boss).
 #[allow(clippy::too_many_arguments)]
 pub fn scale_monster_for_map(

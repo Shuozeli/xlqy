@@ -47,7 +47,7 @@ pub(crate) fn heartbeat_received(
     server_time_ms: u64,
     try_send: fn(&[u8]) -> Result<(), &'static str>,
 ) {
-    super::inbox::SERVER_TIME_INBOX
+    crate::runtime::inbox::SERVER_TIME_INBOX
         .lock()
         .unwrap()
         .push(server_time_ms);

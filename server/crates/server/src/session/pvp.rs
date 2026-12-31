@@ -117,9 +117,6 @@ pub(crate) fn deliver_kill_credit_in(
     };
     let change = crate::social::add_honor(player, credit.honor, &rules);
     let mut world_texts = Vec::new();
-    if change.wanted {
-        world_texts.push(xlqy3_shared::tr!("『{}』因杀人过多被系统通缉", player.name).to_string());
-    }
     let mut moved = false;
     if let Some(hours) = change.prison_hours {
         crate::social::apply_prison(player, hours);

@@ -20,7 +20,6 @@ pub mod dialogue;
 pub mod equipment_inlay;
 pub mod equipment_recycle;
 pub mod equipment_refine;
-pub mod equipment_upgrade;
 pub mod equipment_workshop;
 pub mod fade;
 pub mod fonts;

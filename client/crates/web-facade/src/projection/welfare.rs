@@ -1,5 +1,5 @@
-//! 福利 page: 活跃度 progress and sources, the five chests, the 签到
-//! calendar of the month and the weekly 元宝 progress.
+//! 福利 page: 活跃度 progress and sources, the five chests, and the 签到
+//! calendar of the month.
 //!
 //! One flat, read-only class (parallel arrays instead of row classes) keeps
 //! the wasm-bindgen glue small; the page formats the Chinese labels.

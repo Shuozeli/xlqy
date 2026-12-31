@@ -1,16 +1,38 @@
-//! Native receive path for the existing size-prefixed FlatBuffers protocol.
-//! No browser or JSON gameplay boundary is involved.
+//! Native receive adapter for the size-prefixed FlatBuffers protocol.
+//! Delegates shared gameplay dispatch to `crate::runtime::inbound`.
 
-mod action;
-mod assistant;
-mod events;
 mod movement;
-mod ranking;
 mod session;
-mod world;
+
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use crate::runtime::inbound::{self, InboundTransport};
 
 pub(super) use session::begin_connection;
-pub(super) use world::entered_world;
+
+/// This connection has not delivered its first world yet. That world always
+/// places the player, also after a reconnect that kept the last picture.
+static AWAITING_WORLD: AtomicBool = AtomicBool::new(true);
+
+pub(super) fn expect_first_world() {
+    AWAITING_WORLD.store(true, Ordering::Release);
+}
+
+pub(in crate::net) fn entered_world() -> bool {
+    !AWAITING_WORLD.load(Ordering::Acquire)
+}
+
+fn log_stderr(line: &str) {
+    eprintln!("{line}");
+}
+
+const TRANSPORT: InboundTransport = InboundTransport {
+    send: super::send_bytes,
+    try_send: super::try_send_bytes,
+    log: log_stderr,
+    on_live: || {},
+    sit_action: movement::SIT_ACTION,
+};
 
 pub(super) fn dispatch_s2c(frame: &[u8]) {
     let event = xlqy_wire::decode_s2c(frame);
@@ -21,10 +43,10 @@ pub(super) fn dispatch_s2c(frame: &[u8]) {
         | xlqy_wire::S2cKind::SelectCharFail(_)
         | xlqy_wire::S2cKind::DeleteCharResult { .. }
         | xlqy_wire::S2cKind::Kick(_)) => session::dispatch(&event),
-        xlqy_wire::S2cKind::Catalogue(items, skills, visuals, query, recipes) => {
-            world::catalogue(items, skills, visuals, query, recipes)
+        xlqy_wire::S2cKind::World(snapshot) => {
+            let first_world = AWAITING_WORLD.swap(false, Ordering::AcqRel);
+            inbound::apply_world_snapshot(snapshot, first_world, TRANSPORT.on_live);
         }
-        xlqy_wire::S2cKind::World(snapshot) => world::snapshot(snapshot),
         // Maps come from the local package and paths only as correlated
         // replies; an unrequested frame must not replace the scene.
         xlqy_wire::S2cKind::MapResource(_) | xlqy_wire::S2cKind::PathResponse(_) => {}
@@ -38,8 +60,6 @@ pub(super) fn dispatch_s2c(frame: &[u8]) {
             map,
             kind,
         } => super::resources::socket_paths::receive_error(request_id, &map, kind),
-        // 日志 and 挂机 frames feed the shared core reducer.
-        xlqy_wire::S2cKind::Other(kind) if crate::runtime::inbox::receive_other(kind, frame) => {}
-        other => events::dispatch(other),
+        other => inbound::dispatch_event(other, frame, &TRANSPORT),
     }
 }

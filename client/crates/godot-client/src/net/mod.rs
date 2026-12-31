@@ -104,7 +104,7 @@ fn keep_catalogue(frame: &[u8]) {
         });
 }
 
-pub fn conn_display() -> ConnStatus {
+pub(crate) fn conn_display() -> ConnStatus {
     let guard = ACTIVE_SOCKET.lock().unwrap();
     match guard.as_ref().map(|s| s.state.load(Ordering::Acquire)) {
         Some(CONNECTING) => ConnStatus::Connecting,

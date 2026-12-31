@@ -15,9 +15,9 @@ fn line_count(rel: &str) -> usize {
 fn server_monolith_files_stay_within_ratchet_ceiling() {
     let ceilings = [
         ("src/world.rs", 6_100),
-        ("src/v3_service.rs", 500),
-        ("src/v3_service/session_action.rs", 850),
-        ("src/session.rs", 26_750),
+        ("src/v3_service.rs", 320),
+        ("src/v3_service/session_action.rs", 450),
+        ("src/session.rs", 24_500),
     ];
     for (rel, max_lines) in ceilings {
         let actual = line_count(rel);

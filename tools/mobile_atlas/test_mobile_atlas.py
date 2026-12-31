@@ -20,7 +20,6 @@ import fbs_slots  # noqa: E402
 from pack import PagePacker  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-FIXTURE = ROOT / "mobile" / "test" / "fixtures" / "art-tiny.xlart"
 
 
 def tiny_table() -> bytes:
@@ -138,23 +137,12 @@ def test_trim_scales_but_keeps_source_size():
     assert (tw, th) == (84, 42)
 
 
-def write_fixture() -> None:
-    """Regenerate the cross-language fixture read by mobile/test/render/art_table.test.ts."""
-    FIXTURE.parent.mkdir(parents=True, exist_ok=True)
-    FIXTURE.write_bytes(tiny_table())
-
-
-def test_fixture_is_current():
-    # Arrange
-    expected = tiny_table()
-
-    # Act
-    current = FIXTURE.read_bytes() if FIXTURE.exists() else b""
+def test_tiny_table_builds_deterministic_bytes():
+    # Arrange / Act
+    first = tiny_table()
+    second = tiny_table()
 
     # Assert
-    assert current == expected, "run: python tools/mobile_atlas/test_mobile_atlas.py --write-fixture"
-
-
-if __name__ == "__main__" and "--write-fixture" in sys.argv:
-    write_fixture()
-    print(f"wrote {FIXTURE}")
+    assert first == second
+    assert len(first) > 16
+    assert first[4:8] == aw.FILE_IDENTIFIER

@@ -322,9 +322,17 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
       );
       const seqBefore = Number((await harness.renderReport()).last_action_seq ?? 0);
       await harness.tapHud('hud.talk');
+      let sawHudCast = false;
       await harness.waitUntil(
         async () => {
-          const r = await harness.renderReport();
+          const [r, s, hud] = await Promise.all([
+            harness.renderReport(),
+            harness.snap(),
+            harness.hudMap(),
+          ]);
+          if (s?.cast && hud['hud.cast']) {
+            sawHudCast = true;
+          }
           return (
             Boolean(r.cast_preparation) ||
             (Number(r.last_action_seq ?? 0) > seqBefore && r.cast_preparation === null)
@@ -333,6 +341,10 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
         6_000,
         `${expectedLabel} cast started`,
       );
+      if (!sawHudCast && (await harness.snap())?.cast) {
+        await harness.waitForHud('hud.cast', 2_000);
+        sawHudCast = true;
+      }
       await harness.waitUntil(
         async () => {
           const r = await harness.renderReport();
@@ -343,6 +355,7 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
         10_000,
         `${expectedLabel} action completed`,
       );
+      expect(sawHudCast || (await harness.hudMap())['hud.cast'] === undefined).toBe(true);
     }
     const heroAfterRes = (await harness.snap()).hero;
     await harness.debugSimPost(

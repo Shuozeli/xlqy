@@ -98,7 +98,7 @@ phone = "助手 → 冲突提示 → 重新读取"
 phone_verbs = ["assistant_file:reload"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.export_file"
@@ -319,7 +319,7 @@ phone = "助手 → 过滤 → 清掉旧规则"
 phone_verbs = ["assistant_set:filter"]
 phone_commands = []
 status = "same"
-tests = []
+tests = ["mobile/test/e2e/28_assistant_pages.e2e.test.ts"]
 
 [[feature]]
 id = "assistant.filter_nearby"

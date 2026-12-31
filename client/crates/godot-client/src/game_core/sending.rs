@@ -138,7 +138,7 @@ impl GameCore {
                         request_walk_path(&mut self.walker, glam::Vec2::new(x, y));
                     }
                 }
-                QueuedAction::NavigateNpc { x, y, .. } => {
+                QueuedAction::NavigateNpc { x, y } => {
                     if x >= 0 && y >= 0 {
                         self.walker.pending = None;
                         self.walker.pending_target = None;

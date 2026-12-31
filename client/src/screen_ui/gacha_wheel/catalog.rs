@@ -11,7 +11,7 @@ use crate::runtime_config::art_set;
 use crate::runtime_config::asset_urls::{asset_url, static_asset_url};
 use xlqy_core::system_settings::ArtSet;
 pub use xlqy_core::v3_ui::{
-    gacha_hint, gacha_rates, mythic_passive_rows, passive_for_item, resolve_slot_for_outcome, wheel_slots, GachaTier,
+    gacha_hint, gacha_rates, mythic_passive_rows, passive_for_item, wheel_slots, GachaTier,
     PrizeSlot,
 };
 use xlqy_core::world::WorldSnapshot;

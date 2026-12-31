@@ -24,17 +24,9 @@ func open() -> void:
 ## `key` names the content, for `UIKit.kept_scrolls`: the same list stays where the
 ## finger left it, another one starts at the top.
 func _scroll_list(parent: Control, key: String, width: float) -> VBoxContainer:
-	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(width, 0)
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	sc.set_meta("scroll_key", key)
-	parent.add_child(sc)
-	var list := VBoxContainer.new()
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 5)
-	sc.add_child(list)
-	return list
+	var parts := PageKit.list(key, 5, width)
+	parent.add_child(parts[0])
+	return parts[1]
 
 ## One item as a wide button: icon, name with +N and what tells stacks apart.
 func _item_button(item: Dictionary, prefix: String, hud_id: String) -> Button:

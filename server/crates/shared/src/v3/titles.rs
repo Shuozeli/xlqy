@@ -1,6 +1,6 @@
 //! XLQY 3.0 Title & Gallery System (`称号系统`, inspired by classic QQ华夏).
 //!
-//! Design invariants (100% config-driven via hot-reloadable `data/v3/titles.json`):
+//! Design invariants (100% config-driven via `data/v3/titles.json`):
 //! 1. **Cosmetic & Stats Separated**: unlocking a title immediately activates its
 //!    small passive attribute bonuses regardless of which title is worn overhead.
 //!    Equipping/unequipping only changes the visible colored overhead title plate.

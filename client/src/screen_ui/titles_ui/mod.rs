@@ -3,6 +3,7 @@
 //! Coordinates the 60fps Live VFX Preview Stage (`stage.rs`), connected
 //! collection milestone spine, and 2×3 selectable title cards (`cards.rs`).
 
+mod card;
 mod cards;
 mod stage;
 #[cfg(test)]

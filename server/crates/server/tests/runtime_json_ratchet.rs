@@ -162,7 +162,7 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // item identity, kind, flat value and ladder are validated fail-closed
         // into a typed table; clients get the percentages over FlatBuffers.
         "server/src/potion_scaling.rs",
-        // XLQY 3.0 hot-reloadable `data/v3/*.json` config manager startup.
+        // XLQY 3.0 startup-loaded `data/v3/*.json` config manager.
         // Versioned odds of the 八仙 ring: format/version and every field are
         // validated fail-closed; a broken change keeps the old rules; never
         // served. Its tests parse the shipped file.
@@ -210,7 +210,7 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // field are validated fail-closed; a broken change keeps the old
         // rules; never served.
         "server/src/travel_scrolls/mod.rs",
-        // XLQY 3.0 atomic hot-reloadable `data/v3/*.json` declaration loader
+        // XLQY 3.0 startup-loaded `data/v3/*.json` declaration loader
         // and SQLite v3 durable store (`v3_store.rs`); never served over HTTP/WS.
         "server/src/v3_config.rs",
         "server/src/v3_store.rs",

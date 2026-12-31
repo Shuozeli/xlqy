@@ -48,11 +48,6 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
                 }
             }
         }
-        "ui_raw" => {
-            if let Some(ev) = ui::parse_event(cmd.arg.trim(), world) {
-                ui_events.push(ev);
-            }
-        }
         _ => return Some(cmd),
     }
     None
