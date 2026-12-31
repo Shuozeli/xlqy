@@ -93,7 +93,7 @@ pub(super) fn handle_in(
                     Ok(rolled) => {
                         if let Some(text) = &rolled.broadcast {
                             for map in world.maps.values() {
-                                map.broadcast(xlqy3_shared::chat_channel::announcement(text.clone()));
+                                map.broadcast(xlqy3_shared::chat_channel::celebration(text.clone()));
                             }
                         }
                         tracing::info!(

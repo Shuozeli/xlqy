@@ -63,16 +63,31 @@ impl ItemHint {
     }
 }
 
-/// The source hover test. `Response::hovered` alone misses a pointer that
-/// entered the rectangle without a fresh interaction this frame, which is how
-/// `inventory::slot` already reads it; keeping both in one helper stops the two
-/// spellings from drifting apart between windows.
-pub(crate) fn hovered(ui: &egui::Ui, response: &egui::Response, rect: egui::Rect) -> bool {
-    response.hovered()
-        || ui.input(|input| {
-            input
-                .pointer
-                .hover_pos()
-                .is_some_and(|position| rect.contains(position))
-        })
+/// Occlusion-aware rectangle hover test for slots that do not allocate a
+/// clicking widget (e.g. `.interactable(false)` `UserData` inspect slots or
+/// painted hover highlights).
+pub(crate) fn item_rect_hovered(ui: &egui::Ui, rect: egui::Rect) -> bool {
+    // Extract hover_pos first so the egui Context input lock is released
+    // before `pointer_covered_above` reads `ui.ctx().memory(...)`.
+    let Some(position) = ui.input(|input| input.pointer.hover_pos()) else {
+        return false;
+    };
+    rect.contains(position) && !crate::screen_ui::window_stack::pointer_covered_above(ui, position)
+}
+
+/// The unified occlusion-aware hover test. `Response::hovered` alone misses a
+/// pointer that entered the rectangle without a fresh interaction this frame,
+/// while a bare `hover_pos()` check ignores higher covering windows; both
+/// branches are guarded by `window_stack::pointer_covered_above`.
+pub(crate) fn item_hovered(ui: &egui::Ui, response: &egui::Response, rect: egui::Rect) -> bool {
+    if item_rect_hovered(ui, rect) {
+        return true;
+    }
+    if !response.hovered() {
+        return false;
+    }
+    let position = response
+        .hover_pos()
+        .or_else(|| ui.input(|input| input.pointer.hover_pos()));
+    position.is_none_or(|pos| !crate::screen_ui::window_stack::pointer_covered_above(ui, pos))
 }

@@ -130,7 +130,7 @@ impl Outcome {
         self.world_actions
             .iter()
             .filter_map(|action| match action {
-                TaskWorldAction::WorldMessage { text } => Some(text.as_str()),
+                TaskWorldAction::WorldMessage { text, .. } => Some(text.as_str()),
                 _ => None,
             })
             .collect()

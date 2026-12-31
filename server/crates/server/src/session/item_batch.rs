@@ -342,7 +342,7 @@ impl Staged {
                 .into_iter()
                 .rev()
                 .filter(|action| match action {
-                    TaskWorldAction::WorldMessage { text } => announced.insert(text.clone()),
+                    TaskWorldAction::WorldMessage { text, .. } => announced.insert(text.clone()),
                     TaskWorldAction::ActorEffect(_) => !std::mem::replace(&mut effect_seen, true),
                     _ => true,
                 })

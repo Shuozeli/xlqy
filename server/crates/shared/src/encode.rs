@@ -695,6 +695,7 @@ fn system_kind_to_gen(kind: SystemLineKind) -> SystemKind {
         SystemLineKind::Gain => SystemKind::Gain,
         SystemLineKind::Assistant => SystemKind::Assistant,
         SystemLineKind::Social => SystemKind::Social,
+        SystemLineKind::Celebration => SystemKind::Celebration,
     }
 }
 
@@ -705,6 +706,7 @@ fn system_kind_from_gen(kind: SystemKind) -> Option<SystemLineKind> {
         SystemKind::Gain => SystemLineKind::Gain,
         SystemKind::Assistant => SystemLineKind::Assistant,
         SystemKind::Social => SystemLineKind::Social,
+        SystemKind::Celebration => SystemLineKind::Celebration,
         _ => return None,
     })
 }

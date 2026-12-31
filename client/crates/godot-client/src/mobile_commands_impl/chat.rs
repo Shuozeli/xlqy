@@ -24,7 +24,7 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
         "chat_tab" | "chat_partner" | "chat_older" | "chat_channel" | "chat_loot"
         | "chat_text_size" | "chat_draft" | "chat_insert" | "chat_mention" | "chat_my_place"
         | "chat_place" | "chat_show" | "chat_search" | "chat_people" | "chat_kind"
-        | "chat_box_kind" | "chat_box_short" | "chat_box_clear" => {
+        | "chat_box_kind" | "chat_box_short" | "chat_box_preset" | "chat_box_clear" => {
             ui_events.extend(state.chat_page.events(&cmd, world).unwrap_or_default());
         }
         "chat_target" => {

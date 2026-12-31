@@ -40,7 +40,7 @@ fn seller_and_buyer_vending_windows_align_beside_inventory_with_zero_overlap() {
     });
     let seller = xlqy_core::VendingSellerView {
         seller_id: "p1".into(),
-        advertisement: "零税极品店".into(),
+        advertisement: "精品好货店".into(),
         on_sale: true,
     };
     let mut interactive = Vec::new();

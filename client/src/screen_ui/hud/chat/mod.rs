@@ -1,4 +1,5 @@
 mod controls;
+mod handles;
 mod history;
 mod input;
 #[cfg(test)]

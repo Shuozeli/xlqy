@@ -60,9 +60,18 @@ pub(super) fn reduce(model: &mut UiModel, event: UiEvent, out: &mut Vec<ServerAc
         UiEvent::ChatSearch(words) => model.chat_window.search = words,
         UiEvent::ChatOnlyKind(kind) => model.chat_window.only_kind = kind,
         UiEvent::ChatPopupPlace(place) => model.chat_window.popup = place,
-        UiEvent::SystemBoxRows(rows) => model.chat_window.system_box.set_rows(rows),
+        UiEvent::HudChatPlace(place) => {
+            let sys_rows = model.chat_window.system_box.rows();
+            model.chat_window.hud_place = place.clamped(sys_rows);
+        }
+        UiEvent::SystemBoxRows(rows) => {
+            model.chat_window.system_box.set_rows(rows);
+            let sys_rows = model.chat_window.system_box.rows();
+            model.chat_window.hud_place = model.chat_window.hud_place.clamped(sys_rows);
+        }
         UiEvent::SystemBoxKind(kind) => model.chat_window.system_box.toggle(kind),
         UiEvent::SystemBoxShort => model.chat_window.system_box.toggle_short(),
+        UiEvent::SystemBoxPreset(preset) => model.chat_window.system_box.apply_preset(preset),
         UiEvent::SystemBoxMenu => {
             let menu = &mut model.chat_window.system_box.menu_open;
             *menu = !*menu;

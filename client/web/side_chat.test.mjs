@@ -362,4 +362,43 @@ test("parses L locale/watermark line and switches all side-panel UI labels clean
   assert.equal(channelOptions[5].textContent, "私聊");
   assert.equal(zh.tabs.overview, "综合");
   assert.equal(zh.systemKinds.gain, "经验和金钱");
+  assert.equal(zh.systemKinds.celebration, "他人喜报");
+  assert.equal(en.systemKinds.celebration, "Broadcasts");
+  assert.deepEqual(zh.systemPresets, { all: "全部", compact: "精简", important: "仅重要" });
+  assert.deepEqual(en.systemPresets, { all: "All", compact: "Compact", important: "Important" });
+});
+
+test("supports 3 system filter presets, celebration kind toggle, and distinct kind colors", () => {
+  const ctrl = sideChat.createController(memoryStorage());
+  const wire = [
+    "H\t1\toverview\tnear\t\t0\t1\tcompact",
+    "D\t0\t",
+    "F\tgain\t经验和金钱\t0",
+    "F\tcelebration\t他人喜报\t0",
+    "S\t20\tannouncement",
+    "P\ttext\t服务器将在5分钟后更新",
+    "S\t21\tcelebration",
+    "P\ttext\t恭喜『甲』兑换获得神兵",
+  ].join("\n");
+
+  assert.equal(ctrl.applySnapshot(wire), true);
+  const st = ctrl.getState();
+  assert.equal(st.system_preset, "compact");
+  assert.equal(st.system_short, true);
+  assert.deepEqual(st.system_filters[1], { id: "celebration", label: "他人喜报", enabled: false });
+  assert.equal(st.system_lines[1].kind, "celebration");
+
+  ctrl.enqueue({ type: "system_preset", preset: "all" });
+  ctrl.enqueue({ type: "system_preset", preset: "important" });
+  ctrl.enqueue({ type: "system_kind", kind: "celebration" });
+  assert.deepEqual(ctrl.drainActions().split("\n"), [
+    "system_preset\tall",
+    "system_preset\timportant",
+    "system_kind\tcelebration",
+  ]);
+
+  const kinds = ["announcement", "other", "refusal", "loot", "celebration", "gain", "assistant", "social"];
+  const colors = kinds.map((k) => sideChat.systemKindColor(k));
+  assert.equal(new Set(colors).size, kinds.length);
+  assert.notEqual(sideChat.systemKindColor("announcement"), sideChat.systemKindColor("celebration"));
 });

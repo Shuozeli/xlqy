@@ -11,9 +11,10 @@ pub(super) fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &UiModel)
     }
     let height = 15.0 * ChatPlayerAction::ALL.len() as f32;
     let panel_source = (
-        f32::from(model.chat_player_menu_anchor[0]),
+        // Keep the sender menu inside the 800px plane even when the chat window is dragged right.
+        f32::from(model.chat_player_menu_anchor[0]).clamp(0.0, 800.0 - 40.0),
         // A name low in the window must not push the menu off the screen.
-        f32::from(model.chat_player_menu_anchor[1]).min(598.0 - height),
+        f32::from(model.chat_player_menu_anchor[1]).clamp(0.0, 598.0 - height),
         40.0,
         height,
     );

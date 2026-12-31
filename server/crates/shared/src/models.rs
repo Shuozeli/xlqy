@@ -5142,6 +5142,8 @@ pub enum SystemLineKind {
     Assistant,
     /// Friends, partner, team, guild.
     Social,
+    /// Non-urgent player celebrations (他人喜报).
+    Celebration,
 }
 
 /// Server → Client messages.

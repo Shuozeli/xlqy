@@ -133,3 +133,77 @@ fn a_restart_that_does_not_come_is_forgotten() {
     // Assert
     assert!(world.planned_restart.is_none());
 }
+
+#[test]
+fn broadcasts_separate_urgent_announcements_from_player_celebrations_on_the_wire() {
+    use xlqy3_shared::encode::{decode_s2c, encode_s2c};
+    use xlqy3_shared::models::SystemLineKind;
+
+    // Arrange
+    let mut world = production_world(&["杭州城"]);
+    set_clock(&mut world, 0);
+    world.online.insert(
+        NAME.into(),
+        PlayerState {
+            name: NAME.into(),
+            ..PlayerState::default()
+        },
+    );
+    let mut messages = world.mailboxes.messages.open_owned(NAME);
+    let mut rx = world.maps["杭州城"].observe();
+
+    // Act 1: Planned restart emits Announcement.
+    world.announce_restart(300_000);
+    let mut restart_kinds = Vec::new();
+    while let Ok(msg) = messages.try_recv() {
+        if let S2cMsg::SystemLine { kind, .. } = msg {
+            restart_kinds.push(kind);
+        }
+    }
+    assert_eq!(restart_kinds, [SystemLineKind::Announcement]);
+
+    // Act 2: World Boss / 灵气潮汐 / PK exile warning -> Announcement;
+    // player SendMsgToWorld (魔魄 / 恭喜 / 宝箱 / 洗练) -> Celebration.
+    let v3_lines = world.tick_v3_world();
+    assert!(!v3_lines.is_empty());
+    let v3_msg = chat_channel::announcement(v3_lines[0].clone());
+    assert!(matches!(
+        decode_s2c(&encode_s2c(&v3_msg)),
+        Ok(S2cMsg::SystemLine {
+            kind: SystemLineKind::Announcement,
+            ..
+        })
+    ));
+
+    world.publish_task_world_actions(vec![
+        crate::task_ir::TaskWorldAction::announcement("『恶霸』因杀人过多被系统流放4小时"),
+        crate::task_ir::TaskWorldAction::celebration("恭喜『甲』使用魔魄兑换获得神兵！"),
+        crate::task_ir::TaskWorldAction::celebration("恭喜『乙』开启黄金宝箱洗出极品词条！"),
+    ]);
+
+    let mut received = Vec::new();
+    while let Ok(msg) = rx.try_recv() {
+        if let S2cMsg::SystemLine { kind, text } = decode_s2c(&encode_s2c(&msg)).unwrap() {
+            received.push((kind, text));
+        }
+    }
+
+    // Assert
+    assert_eq!(
+        received,
+        vec![
+            (
+                SystemLineKind::Announcement,
+                "『恶霸』因杀人过多被系统流放4小时".to_string(),
+            ),
+            (
+                SystemLineKind::Celebration,
+                "恭喜『甲』使用魔魄兑换获得神兵！".to_string(),
+            ),
+            (
+                SystemLineKind::Celebration,
+                "恭喜『乙』开启黄金宝箱洗出极品词条！".to_string(),
+            ),
+        ]
+    );
+}

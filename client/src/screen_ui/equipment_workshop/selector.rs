@@ -98,8 +98,7 @@ fn draw_row(
     let id = format!("workshop.item.{idx}");
     // egui rounds the row to whole pixels: allow it one pixel over the edge.
     let visible = ui.clip_rect().expand(1.0).contains_rect(rect);
-    let hovered = visible
-        && ui.input(|i| i.pointer.hover_pos().is_some_and(|p| rect.contains(p)));
+    let hovered = visible && crate::screen_ui::inventory::item_rect_hovered(ui, rect);
 
     let (fill, edge) = if row.selected {
         (theme::IOS_BLUE_SOFT, theme::IOS_BLUE)

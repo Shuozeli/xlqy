@@ -207,18 +207,34 @@ fn a_kind_left_out_of_the_box_stays_on_the_page() {
         system_kind: xlqy_core::SystemLineKind::Gain,
         ..say(1, 6, "", "", "经验")
     };
-    let world = world(vec![line]);
+    let celebration = ChatLine {
+        system_kind: xlqy_core::SystemLineKind::Celebration,
+        ..say(2, 6, "", "", "恭喜『甲』获得神兵")
+    };
+    let announcement = ChatLine {
+        system_kind: xlqy_core::SystemLineKind::Announcement,
+        ..say(3, 6, "", "", "服务器即将维护")
+    };
+    let world = world(vec![line, celebration, announcement]);
 
     // Act
     let (chat, model) = page(&world, &[("chat_tab", "", 6), ("chat_box_short", "", 0)]);
+    let (important, imp_model) = page(&world, &[("chat_tab", "", 6), ("chat_box_preset", "", 2)]);
 
     // Assert
     assert_eq!(
-        (&chat["kinds"]["short"], &chat["kinds"]["box"][0][1]),
-        (&json!(true), &json!(false))
+        (&chat["kinds"]["short"], &chat["kinds"]["preset"], &chat["kinds"]["box"][0][1], &chat["kinds"]["box"][5][1]),
+        (&json!(true), &json!(1), &json!(false), &json!(false))
     );
-    assert_eq!(chat["lines"].as_array().map(Vec::len), Some(2));
+    assert_eq!(chat["lines"].as_array().map(Vec::len), Some(4));
     assert!(!model.chat_window.system_box.shows(&world.chat_log[0]));
+    assert!(!model.chat_window.system_box.shows(&world.chat_log[1]));
+    assert!(model.chat_window.system_box.shows(&world.chat_log[2]));
+
+    assert_eq!((&important["kinds"]["preset"], &important["kinds"]["short"]), (&json!(2), &json!(false)));
+    assert!(!imp_model.chat_window.system_box.shows(&world.chat_log[1]));
+    assert!(imp_model.chat_window.system_box.shows(&world.chat_log[2]));
+    assert_ne!(chat["lines"][2]["color"], chat["lines"][3]["color"]);
 }
 
 #[test]

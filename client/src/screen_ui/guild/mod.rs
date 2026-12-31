@@ -38,12 +38,19 @@ pub fn draw(
     // the modal boxes each place themselves.
     let mut frame = ScreenFrame::new(plane.place_window(layout::WINDOW), interactive_rects, events, trace);
     if let Some(data) = guild {
+        let window_rect = frame.rect(
+            layout::WINDOW.0,
+            layout::WINDOW.1,
+            layout::WINDOW.2,
+            layout::WINDOW.3,
+        );
         egui::Area::new("xlqy.screen.guild.window".into())
             .order(egui::Order::Foreground)
             .interactable(false)
-            .fixed_pos(plane.origin)
+            .fixed_pos(window_rect.min)
             .show(context, |ui| {
-                ui.set_min_size(plane.rect.size());
+                ui.set_min_size(window_rect.size());
+                ui.set_max_size(window_rect.size());
                 view::draw(ui, &mut frame, data);
             });
     }

@@ -54,7 +54,7 @@ pub(super) fn draw_header(
         ui,
         frame,
         badge_src,
-        (xlqy_core::tr!("全服可自由交易天兽令"), 8.6, theme::IOS_GREEN),
+        (xlqy_core::tr!("天兽令可交易"), 8.6, theme::IOS_GREEN),
         Align2::CENTER_CENTER,
     );
     glass::label(

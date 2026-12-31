@@ -32,6 +32,7 @@ fn system_kind(kind: SystemKind) -> SystemLineKind {
         SystemKind::Gain => SystemLineKind::Gain,
         SystemKind::Assistant => SystemLineKind::Assistant,
         SystemKind::Social => SystemLineKind::Social,
+        SystemKind::Celebration => SystemLineKind::Celebration,
         _ => SystemLineKind::Other,
     }
 }

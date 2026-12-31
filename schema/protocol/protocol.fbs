@@ -966,6 +966,7 @@ enum SystemKind : uint8 {
   Gain                  = 3,  // experience, money, materials
   Assistant             = 4,  // 仙侣助手
   Social                = 5,  // friends, partner, team, guild
+  Celebration           = 6,  // non-urgent other-player lucky/achievement broadcasts (他人喜报)
 }
 
 table S2cChat {

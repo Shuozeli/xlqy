@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 
 use super::{
     body_parts, kind_label, line_parts, log_entries, unread_marks, ChatTab, LinePart,
-    HIDEABLE_KINDS,
+    SystemFilterPreset, HIDEABLE_KINDS,
 };
 use crate::event::{ChatChannel, ChatFocus, UiEvent};
 use crate::v3_ui::UiChatCoord;
@@ -58,6 +58,7 @@ pub struct SideChatSnapshot {
     pub draft_rev: u32,
     pub unread: usize,
     pub system_short: bool,
+    pub system_preset: &'static str,
     pub system_filters: Vec<SideSystemFilter>,
     pub chat_lines: Vec<SideChatLine>,
     pub system_lines: Vec<SideSystemLine>,
@@ -124,6 +125,7 @@ pub fn system_kind_id(kind: SystemLineKind) -> &'static str {
         SystemLineKind::Gain => "gain",
         SystemLineKind::Assistant => "assistant",
         SystemLineKind::Social => "social",
+        SystemLineKind::Celebration => "celebration",
     }
 }
 
@@ -136,6 +138,7 @@ pub fn parse_system_kind_id(id: &str) -> Option<SystemLineKind> {
         "gain" => SystemLineKind::Gain,
         "assistant" => SystemLineKind::Assistant,
         "social" => SystemLineKind::Social,
+        "celebration" => SystemLineKind::Celebration,
         _ => return None,
     })
 }
@@ -226,7 +229,7 @@ impl SideChatSnapshot {
             self.channel
         );
         push_wire_field(&mut out, &self.target);
-        let _ = writeln!(out, "\t{}\t{}", self.unread, u8::from(self.system_short));
+        let _ = writeln!(out, "\t{}\t{}\t{}", self.unread, u8::from(self.system_short), self.system_preset);
         let _ = write!(out, "D\t{}\t", self.draft_rev);
         push_wire_field(&mut out, &self.draft);
         out.push('\n');
@@ -317,6 +320,7 @@ pub fn project_side_chat(
         draft_rev: model.chat_window.inserted(),
         unread: unread_marks(model, world),
         system_short: sys_box.is_short(),
+        system_preset: sys_box.active_preset().map_or("custom", SystemFilterPreset::id),
         system_filters,
         chat_lines,
         system_lines,
@@ -336,6 +340,7 @@ pub enum SideChatAction {
     Mention { name: String },
     InsertMyPlace,
     SystemShort,
+    SystemPreset { preset: String },
     SystemKind { kind: String },
     SystemClear,
 }
@@ -371,6 +376,9 @@ impl SideChatAction {
             Self::Mention { name } => vec![UiEvent::ChatMention(name)],
             Self::InsertMyPlace => vec![UiEvent::ChatInsertMyPlace],
             Self::SystemShort => vec![UiEvent::SystemBoxShort],
+            Self::SystemPreset { preset } => SystemFilterPreset::parse_id(&preset)
+                .map(|p| vec![UiEvent::SystemBoxPreset(p)])
+                .unwrap_or_default(),
             Self::SystemKind { kind } => parse_system_kind_id(&kind)
                 .map(|k| vec![UiEvent::SystemBoxKind(k)])
                 .unwrap_or_default(),

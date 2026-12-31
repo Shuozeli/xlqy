@@ -1,6 +1,9 @@
 use std::collections::BTreeMap;
 
-use super::{private_partner, tab_of, ChatHistory, ChatTab, Moment, PastLine, PopupPlace, SystemBox};
+use super::{
+    private_partner, tab_of, ChatHistory, ChatTab, HudChatPlace, Moment, PastLine, PopupPlace,
+    SystemBox,
+};
 use crate::chat_route::LOG_LINE_CAP;
 use crate::event::ChatChannel;
 use crate::world::SystemLineKind;
@@ -28,6 +31,7 @@ pub struct ChatWindow {
     /// The one kind of line the 系统 tab shows; `None` shows them all.
     pub only_kind: Option<SystemLineKind>,
     pub popup: PopupPlace,
+    pub hud_place: HudChatPlace,
     pub system_box: SystemBox,
     /// The send channel from before a channel tab was opened.
     pub(crate) chosen_channel: Option<ChatChannel>,
@@ -61,6 +65,7 @@ impl Default for ChatWindow {
             search: String::new(),
             only_kind: None,
             popup: PopupPlace::default(),
+            hud_place: HudChatPlace::default(),
             system_box: SystemBox::default(),
             chosen_channel: None,
             shown: None,

@@ -10,8 +10,8 @@ fn snapshot_v3_feature_visibility_and_money_formatting() {
     assert!(!vis.show_offline_afk);
     assert!(!vis.show_stall_global_search);
 
-    assert_eq!(stall_price_input_readout("150000000"), "1亿5000万 钱（0% 交易税）");
-    assert_eq!(stall_price_input_readout("300000"), "30万 钱（0% 交易税）");
+    assert_eq!(stall_price_input_readout("150000000"), "1亿5000万 钱");
+    assert_eq!(stall_price_input_readout("300000"), "30万 钱");
     assert_eq!(money_tier_rgb(150_000_000), [255, 143, 61]);
     assert_eq!(format_remaining_duration_zh(82_800), "剩余 23小时0分");
 }

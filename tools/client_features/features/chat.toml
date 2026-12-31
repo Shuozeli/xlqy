@@ -329,21 +329,21 @@ tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 [[feature]]
 id = "chat.system_kinds"
 name = "系统消息按种类看"
-desktop = "【系】右上角的筛选 → 精简、种类、清空；聊天窗口 → 系统 → 点种类"
-desktop_events = ["SystemBoxMenu", "SystemBoxKind", "SystemBoxShort", "SystemBoxClear", "ChatOnlyKind"]
+desktop = "【系】右上角的筛选 → 全部/精简/仅重要、种类（含他人喜报）、清空；聊天窗口 → 系统 → 点种类与主界面筛选"
+desktop_events = ["SystemBoxMenu", "SystemBoxKind", "SystemBoxShort", "SystemBoxPreset", "SystemBoxClear", "ChatOnlyKind"]
 desktop_commands = []
-phone = "聊天 → 频道设置 → 屏幕上的系统消息；聊天 → 系统 → 点种类"
-phone_verbs = ["chat_box_kind", "chat_box_short", "chat_box_clear", "chat_kind"]
+phone = "聊天 → 频道设置 → 屏幕上的系统消息（全部/精简/仅重要、含他人喜报）；聊天 → 系统 → 点种类"
+phone_verbs = ["chat_box_kind", "chat_box_short", "chat_box_preset", "chat_box_clear", "chat_kind"]
 phone_commands = []
 status = "same"
-note = "平时全部显示。「精简」隐藏经验、金钱这一类。只管主界面上的几行，「系统」标签里什么都不少；清空也只清主界面。选择存在自己的机器上。"
+note = "平时全部显示。「精简」隐藏经验金钱和他人喜报，「仅重要」只保留公告和一般提示。只管主界面上的几行，「系统」标签里什么都不少；清空也只清主界面。选择存在自己的机器上。"
 tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 
 [[feature]]
 id = "chat.system_rows"
 name = "系统消息的行数"
-desktop = "拖【系】的上边；设置 → 游戏 → 系统消息行数"
-desktop_events = ["SystemBoxRows"]
+desktop = "拖【系】的上边或聊天气泡边框移动/缩放；设置 → 游戏 → 系统消息行数"
+desktop_events = ["SystemBoxRows", "HudChatPlace"]
 desktop_commands = []
 phone = "主界面上固定两行"
 phone_verbs = []

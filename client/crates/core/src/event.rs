@@ -318,13 +318,14 @@ pub enum UiEvent {
     ChatSearch(String),
     /// Chat window: the one kind of line the 系统 tab shows.
     ChatOnlyKind(Option<crate::world::SystemLineKind>),
-    /// Chat popup: it was moved or got another size.
+    /// Chat popup / HUD chat log: moved or resized.
     ChatPopupPlace(crate::chat_window::PopupPlace),
-    /// 【系】 box: its rows; whether one kind of line shows.
+    HudChatPlace(crate::chat_window::HudChatPlace),
+    /// 【系】 box: rows, kinds, presets, menu, clear.
     SystemBoxRows(u8),
     SystemBoxKind(crate::world::SystemLineKind),
-    /// 【系】 box: 「精简」, without experience and money.
     SystemBoxShort,
+    SystemBoxPreset(crate::chat_window::SystemFilterPreset),
     SystemBoxMenu,
     /// 【系】 box: empty it; the log keeps every line.
     SystemBoxClear,
@@ -336,8 +337,7 @@ pub enum UiEvent {
     ChatInsertText(String),
     /// Speak to somebody: "@name" in the line I am writing.
     ChatMention(String),
-    /// Name something of mine in the line being written, for others to look
-    /// at. `place` is "bag:<n>", "equip:<n>" or "piece:<item_uid>".
+    /// Name something of mine in chat (`bag:<n>`, `equip:<n>`, or `piece:<item_uid>`).
     ChatShow { place: String, name: String },
     ChatFocus(ChatFocus),
     ChatTargetChanged(String),

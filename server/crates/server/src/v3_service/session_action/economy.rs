@@ -118,7 +118,7 @@ impl V3RuntimeService {
                         String::new()
                     };
                     message = xlqy3_shared::tr!(
-                        "丹器合成成功：获得「{}×{}」{}（可 0% 税自由摆摊）",
+                        "丹器合成成功：获得「{}×{}」{}",
                         out.output_item,
                         out.output_gained,
                         fee_note

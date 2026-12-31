@@ -10,27 +10,87 @@ pub const MIN_ROWS: u8 = 3;
 pub const MAX_ROWS: u8 = 12;
 
 /// The kinds that can be hidden, in the order they are offered.
-pub const HIDEABLE_KINDS: [SystemLineKind; 5] = [
+///
+/// New kinds MUST be appended at the end so persisted `hidden=01001` strings
+/// keep exact bit-index compatibility.
+pub const HIDEABLE_KINDS: [SystemLineKind; 6] = [
     SystemLineKind::Gain,
     SystemLineKind::Loot,
     SystemLineKind::Refusal,
     SystemLineKind::Assistant,
     SystemLineKind::Social,
+    SystemLineKind::Celebration,
 ];
 
 /// The kinds the 系统 tab can be narrowed to; what was picked up has a tab of
 /// its own.
-pub const LISTED_KINDS: [SystemLineKind; 6] = [
+pub const LISTED_KINDS: [SystemLineKind; 7] = [
     SystemLineKind::Announcement,
     SystemLineKind::Refusal,
     SystemLineKind::Gain,
     SystemLineKind::Assistant,
     SystemLineKind::Social,
+    SystemLineKind::Celebration,
     SystemLineKind::Other,
 ];
 
-/// What 「精简」 hides with one click.
-const SHORT_KINDS: [SystemLineKind; 1] = [SystemLineKind::Gain];
+/// Quick filter tiers for the system notification box.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum SystemFilterPreset {
+    /// Show every system line.
+    All,
+    /// Hide other players' celebrations and exp/gold gain spam.
+    Compact,
+    /// Show only announcements and general system notices.
+    Important,
+}
+
+impl SystemFilterPreset {
+    pub const ALL: [Self; 3] = [Self::All, Self::Compact, Self::Important];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::All => "all",
+            Self::Compact => "compact",
+            Self::Important => "important",
+        }
+    }
+
+    pub fn parse_id(id: &str) -> Option<Self> {
+        Some(match id {
+            "all" => Self::All,
+            "compact" => Self::Compact,
+            "important" => Self::Important,
+            _ => return None,
+        })
+    }
+
+    pub fn from_index(index: i32) -> Option<Self> {
+        Self::ALL.get(usize::try_from(index).ok()?).copied()
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::All => crate::tr!("全部"),
+            Self::Compact => crate::tr!("精简"),
+            Self::Important => crate::tr!("仅重要"),
+        }
+    }
+
+    pub fn hides(self, kind: SystemLineKind) -> bool {
+        match self {
+            Self::All => false,
+            Self::Compact => matches!(kind, SystemLineKind::Gain | SystemLineKind::Celebration),
+            Self::Important => HIDEABLE_KINDS.contains(&kind),
+        }
+    }
+
+    pub fn mask(self) -> u8 {
+        HIDEABLE_KINDS.iter().enumerate().fold(0u8, |mask, (i, &kind)| {
+            mask | (u8::from(self.hides(kind)) << i)
+        })
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SystemBox {
@@ -90,15 +150,29 @@ impl SystemBox {
         }
     }
 
-    /// 「精简」: whether experience, money and the like are left out.
+    pub fn apply_preset(&mut self, preset: SystemFilterPreset) {
+        for (kind, stored) in HIDEABLE_KINDS.iter().zip(&mut self.hidden) {
+            *stored = preset.hides(*kind);
+        }
+    }
+
+    pub fn active_preset(&self) -> Option<SystemFilterPreset> {
+        let mask = self.hidden_mask();
+        SystemFilterPreset::ALL
+            .into_iter()
+            .find(|preset| preset.mask() == mask)
+    }
+
+    /// 「精简」: whether the box is on the Compact preset (Gain + Celebration hidden).
     pub fn is_short(&self) -> bool {
-        SHORT_KINDS.iter().all(|kind| self.hides(*kind))
+        self.active_preset() == Some(SystemFilterPreset::Compact)
     }
 
     pub fn toggle_short(&mut self) {
-        let short = !self.is_short();
-        for kind in SHORT_KINDS {
-            self.set_hidden(kind, short);
+        if self.is_short() {
+            self.apply_preset(SystemFilterPreset::All);
+        } else {
+            self.apply_preset(SystemFilterPreset::Compact);
         }
     }
 
@@ -131,6 +205,7 @@ impl SystemBox {
     }
 
     pub(super) fn restore_hidden(&mut self, stored: &str) {
+        self.hidden = Default::default();
         for (hidden, stored) in self.hidden.iter_mut().zip(stored.chars()) {
             *hidden = stored == '1';
         }
@@ -147,5 +222,20 @@ pub fn kind_label(kind: SystemLineKind) -> &'static str {
         SystemLineKind::Gain => crate::tr!("经验和金钱"),
         SystemLineKind::Assistant => crate::tr!("仙侣助手"),
         SystemLineKind::Social => crate::tr!("好友和队伍"),
+        SystemLineKind::Celebration => crate::tr!("他人喜报"),
+    }
+}
+
+/// Visual severity/category color `(r, g, b)` shared by HUD, chat modal, side panel, and mobile.
+pub fn kind_color_rgb(kind: SystemLineKind) -> (u8, u8, u8) {
+    match kind {
+        SystemLineKind::Announcement => (255, 216, 117), // #ffd875 gold/amber urgent alert
+        SystemLineKind::Other => (120, 226, 240),        // #78e2f0 bright cyan notice
+        SystemLineKind::Refusal => (255, 155, 130),      // #ff9b82 warm coral refusal/tip
+        SystemLineKind::Loot => (134, 226, 156),         // #86e29c rare jade loot tint
+        SystemLineKind::Celebration => (224, 176, 232),  // #e0b0e8 soft muted lavender celebration
+        SystemLineKind::Gain => (194, 184, 156),         // #c2b89c muted parchment exp/gold
+        SystemLineKind::Assistant => (146, 200, 255),    // #92c8ff calm sky blue assistant
+        SystemLineKind::Social => (168, 224, 198),       // #a8e0c6 soft mint social
     }
 }

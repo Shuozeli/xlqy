@@ -223,6 +223,7 @@ fn a_system_line_tells_what_it_is_about() {
         p::SystemKind::Gain,
         p::SystemKind::Assistant,
         p::SystemKind::Social,
+        p::SystemKind::Celebration,
         p::SystemKind(99),
     ];
 
@@ -237,7 +238,8 @@ fn a_system_line_tells_what_it_is_about() {
         Kind::Gain,
         Kind::Assistant,
         Kind::Social,
+        Kind::Celebration,
     ];
-    assert_eq!(kinds[..6], known);
-    assert_eq!(kinds[6], Kind::Other);
+    assert_eq!(kinds[..7], known);
+    assert_eq!(kinds[7], Kind::Other);
 }

@@ -4,6 +4,7 @@
 
 mod choices;
 mod history;
+pub mod hud_place;
 mod line_text;
 mod mention;
 mod model;
@@ -14,6 +15,8 @@ mod system_box;
 mod tab;
 mod unread;
 
+#[cfg(test)]
+mod hud_place_tests;
 #[cfg(test)]
 mod mention_tests;
 #[cfg(test)]
@@ -27,12 +30,16 @@ mod unread_tests;
 
 pub use choices::{encode_choices, restore_choices};
 pub use history::{ChatHistory, Moment, PastLine, HISTORY_DAYS};
+pub use hud_place::HudChatPlace;
 pub use line_text::{body_parts, line_parts, place_label, place_text, readable_text, LinePart};
 pub use mention::{mention_choices, with_mention};
 pub use model::{ChatWindow, TEXT_SIZES};
 pub use popup::{log_entries, ListedLine, LogScroll, PopupPlace};
 pub use private_talks::{private_partner, private_talks, PrivateTalk};
-pub use system_box::{kind_label, SystemBox, HIDEABLE_KINDS, LISTED_KINDS, MAX_ROWS, MIN_ROWS};
+pub use system_box::{
+    kind_color_rgb, kind_label, SystemBox, SystemFilterPreset, HIDEABLE_KINDS, LISTED_KINDS,
+    MAX_ROWS, MIN_ROWS,
+};
 pub use tab::{tab_of, ChatTab};
 pub use unread::unread_marks;
 

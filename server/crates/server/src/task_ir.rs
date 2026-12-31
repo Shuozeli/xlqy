@@ -1790,6 +1790,7 @@ pub(crate) enum TaskWorldAction {
     MapPresentation(TaskMapPresentation),
     WorldMessage {
         text: String,
+        kind: xlqy3_shared::models::SystemLineKind,
     },
     /// A line of the system to one other player.
     TellPlayer {
@@ -1828,6 +1829,22 @@ pub(crate) enum TaskWorldAction {
         actor: String,
         text: String,
     },
+}
+
+impl TaskWorldAction {
+    pub fn announcement(text: impl Into<String>) -> Self {
+        Self::WorldMessage {
+            text: text.into(),
+            kind: xlqy3_shared::models::SystemLineKind::Announcement,
+        }
+    }
+
+    pub fn celebration(text: impl Into<String>) -> Self {
+        Self::WorldMessage {
+            text: text.into(),
+            kind: xlqy3_shared::models::SystemLineKind::Celebration,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -5394,14 +5411,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         xlqy3_shared::models::Gender::Female => xlqy3_shared::tr!("仙子"),
                         xlqy3_shared::models::Gender::Male => xlqy3_shared::tr!("使者"),
                     };
-                    self.world_actions.push(TaskWorldAction::WorldMessage {
-                        text: xlqy3_shared::tr!(
+                    self.world_actions.push(TaskWorldAction::celebration(
+                        xlqy3_shared::tr!(
                             "『{}』的前世是『{}』{}",
                             self.player.name,
                             self.player.flower,
                             suffix
                         ),
-                    });
+                    ));
                 } else {
                     self.effects
                         .system_messages
@@ -5540,13 +5557,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             self.world_actions.push(TaskWorldAction::TaskTravelBarrier);
                             self.relocate(map_id, crate::social::PRISON_X, crate::social::PRISON_Y);
                         }
-                        self.world_actions.push(TaskWorldAction::WorldMessage {
-                            text: xlqy3_shared::tr!(
+                        self.world_actions.push(TaskWorldAction::announcement(
+                            xlqy3_shared::tr!(
                                 "『{}』因杀人过多被系统流放{}小时",
                                 self.player.name,
                                 hours
                             ),
-                        });
+                        ));
                     }
                 }
             }
@@ -6412,13 +6429,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                     mutation: TaskTeammateMutation::MakePartner,
                                 },
                             ));
-                        self.world_actions.push(TaskWorldAction::WorldMessage {
-                            text: xlqy3_shared::tr!(
+                        self.world_actions.push(TaskWorldAction::celebration(
+                            xlqy3_shared::tr!(
                                 "恭喜『{}』和『{}』成为情侣",
                                 self.player.name,
                                 member.name
                             ),
-                        });
+                        ));
                     }
                 }
             }
@@ -6449,13 +6466,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let partner = self.player.partner.clone();
                 // The Windows function announces from the actor's stored name
                 // even when the target is offline or no longer reciprocal.
-                self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!(
+                self.world_actions.push(TaskWorldAction::celebration(
+                    xlqy3_shared::tr!(
                         "『{}』和『{}』解除了情侣关系",
                         self.player.name,
                         partner
                     ),
-                });
+                ));
                 if online.players.iter().any(|candidate| {
                     candidate.name == partner && candidate.partner == self.player.name
                 }) {
@@ -6535,13 +6552,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             mutation: TaskTeammateMutation::MakeMarry,
                         },
                     ));
-                self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!(
+                self.world_actions.push(TaskWorldAction::celebration(
+                    xlqy3_shared::tr!(
                         "恭喜『{}』和『{}』结婚了，祝福他们携手仙侣，共谱奇缘。",
                         self.player.name,
                         member.name
                     ),
-                });
+                ));
                 self.world_actions
                     .push(TaskWorldAction::RemoteTeammateAudits {
                         target_name: member.name.clone(),
@@ -6584,9 +6601,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     anyhow!("FreeMarry requires the authoritative connection snapshot")
                 })?;
                 let partner = self.player.partner.clone();
-                self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!("『{}』和『{}』离婚了", self.player.name, partner),
-                });
+                self.world_actions.push(TaskWorldAction::celebration(
+                    xlqy3_shared::tr!("『{}』和『{}』离婚了", self.player.name, partner),
+                ));
                 match online
                     .players
                     .iter()
@@ -6657,14 +6674,14 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 if let Some(member) =
                     source_server_team_member(online, &self.player.name, &self.player.map)
                 {
-                    self.world_actions.push(TaskWorldAction::WorldMessage {
-                        text: xlqy3_shared::tr!(
+                    self.world_actions.push(TaskWorldAction::celebration(
+                        xlqy3_shared::tr!(
                             "{}和{}准备在{}举行婚礼，特发请柬，欢迎大家前来参加。",
                             self.player.name,
                             member.name,
                             venue
                         ),
-                    });
+                    ));
                 }
             }
             "BecomeMaster" => {
@@ -6742,13 +6759,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                             mutation: TaskTeammateMutation::BecomeMaster,
                         },
                     ));
-                self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!(
+                self.world_actions.push(TaskWorldAction::celebration(
+                    xlqy3_shared::tr!(
                         "恭喜『{}』拜『{}』为师",
                         member.name,
                         self.player.name
                     ),
-                });
+                ));
             }
             "ReleaseMaster" => {
                 anyhow::ensure!(
@@ -6798,13 +6815,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                                     mutation: TaskTeammateMutation::ReleaseMaster,
                                 },
                             ));
-                        self.world_actions.push(TaskWorldAction::WorldMessage {
-                            text: xlqy3_shared::tr!(
+                        self.world_actions.push(TaskWorldAction::celebration(
+                            xlqy3_shared::tr!(
                                 "恭喜『{}』的徒弟『{}』正式出师",
                                 self.player.name,
                                 member.name
                             ),
-                        });
+                        ));
                         true
                     }
                 } else {
@@ -6831,9 +6848,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     return Ok(HostControl::Continue);
                 }
                 let master = self.player.master.clone();
-                self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!("『{}』离开了『{}』的师门", self.player.name, master),
-                });
+                self.world_actions.push(TaskWorldAction::celebration(
+                    xlqy3_shared::tr!("『{}』离开了『{}』的师门", self.player.name, master),
+                ));
                 // The selected Windows host deliberately clears only the
                 // actor; it neither resolves nor repairs the master's row.
                 self.player.master.clear();
@@ -6856,13 +6873,13 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                     return Ok(HostControl::Continue);
                 }
                 let prentice = self.player.prentice.clone();
-                self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: xlqy3_shared::tr!(
+                self.world_actions.push(TaskWorldAction::celebration(
+                    xlqy3_shared::tr!(
                         "『{}』把徒弟『{}』赶出了师门",
                         self.player.name,
                         prentice
                     ),
-                });
+                ));
                 // Like KickMaster, this is intentionally one-sided.
                 self.player.prentice.clear();
                 self.mutated = true;
@@ -10297,9 +10314,9 @@ impl TaskIrHost for PlayerTaskHost<'_> {
             }
             "SendMsgToWorld" => {
                 let format = source_scanned_string_argument(instruction, 0, false)?;
-                self.world_actions.push(TaskWorldAction::WorldMessage {
-                    text: format.replacen("%s", &self.script_actor_name, 1),
-                });
+                self.world_actions.push(TaskWorldAction::celebration(
+                    format.replacen("%s", &self.script_actor_name, 1),
+                ));
             }
             "SendCommand" => {
                 if !self.persist_current_time {

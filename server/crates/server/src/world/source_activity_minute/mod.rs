@@ -137,7 +137,7 @@ fn between(time: NaiveTime, start: (u32, u32), end: (u32, u32)) -> bool {
 }
 
 fn message(text: &str) -> TaskWorldAction {
-    TaskWorldAction::WorldMessage { text: text.into() }
+    TaskWorldAction::announcement(text)
 }
 
 fn spawns(map_id: &str, rows: &[(&str, u32)]) -> Vec<TaskWorldAction> {

@@ -55,6 +55,7 @@ fn parse_action_line(line: &str) -> Option<SideChatAction> {
         "mention" => Some(SideChatAction::Mention { name: unescape_field(parts.next()?) }),
         "insert_my_place" => Some(SideChatAction::InsertMyPlace),
         "system_short" => Some(SideChatAction::SystemShort),
+        "system_preset" => Some(SideChatAction::SystemPreset { preset: unescape_field(parts.next()?) }),
         "system_kind" => Some(SideChatAction::SystemKind { kind: unescape_field(parts.next()?) }),
         "system_clear" => Some(SideChatAction::SystemClear),
         _ => None,
@@ -77,7 +78,7 @@ pub(crate) fn poll_actions(mut queue: ResMut<UiEventQueue>) {
 }
 
 fn offline_wire_state(locale: &str) -> String {
-    format!("H\t0\toverview\tnear\t\t0\t0\nD\t0\t\nL\t{locale}\t0\n")
+    format!("H\t0\toverview\tnear\t\t0\t0\tall\nD\t0\t\nL\t{locale}\t0\n")
 }
 
 fn append_locale_meta(mut wire: String, locale: &str, system_cleared: u64) -> String {
@@ -203,6 +204,12 @@ mod tests {
                 map: "Hangzhou".into(),
                 x: 1280,
                 y: 640
+            })
+        );
+        assert_eq!(
+            parse_action_line("system_preset\timportant"),
+            Some(SideChatAction::SystemPreset {
+                preset: "important".into()
             })
         );
         assert_eq!(

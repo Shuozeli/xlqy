@@ -3,13 +3,7 @@
 use super::*;
 
 pub(super) fn pointer_in(ui: &egui::Ui, response: &egui::Response, rect: Rect) -> bool {
-    response.hovered()
-        || ui.input(|input| {
-            input
-                .pointer
-                .hover_pos()
-                .is_some_and(|position| rect.contains(position))
-        })
+    crate::screen_ui::inventory::item_hovered(ui, response, rect)
 }
 
 #[allow(clippy::too_many_arguments)]

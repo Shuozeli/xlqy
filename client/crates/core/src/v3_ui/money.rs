@@ -119,7 +119,7 @@ pub fn stall_price_input_readout(raw_input: &str) -> String {
         return crate::tr!("请输入单价（钱）").to_string();
     }
     match trimmed.parse::<u64>() {
-        Ok(val) => crate::tr!("{} 钱（0% 交易税）", format_money_zh(val)),
+        Ok(val) => crate::tr!("{} 钱", format_money_zh(val)),
         Err(_) => crate::tr!("价格格式无效").to_string(),
     }
 }

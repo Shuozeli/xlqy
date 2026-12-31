@@ -15,9 +15,14 @@ use anyhow::Result;
 use xlqy3_shared::chat_channel;
 use xlqy3_shared::models::{ActionKind, ActionResultKind, PlayerState, S2cMsg};
 
-/// Source `SendMsgToWorld`: one system line on every loaded map.
+/// Source `SendMsgToWorld` (urgent world alert): one system line on every loaded map.
 pub(crate) fn announce_to_world(world: &mut World, text: String) {
-    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::WorldMessage { text }]);
+    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::announcement(text)]);
+}
+
+/// Player-triggered celebration broadcast (`SystemLineKind::Celebration`).
+pub(crate) fn celebrate_to_world(world: &mut World, text: String) {
+    world.publish_task_world_actions(vec![crate::task_ir::TaskWorldAction::celebration(text)]);
 }
 
 /// Source kill notices of the hostile death branch (GameMain.cpp:5061-5083):

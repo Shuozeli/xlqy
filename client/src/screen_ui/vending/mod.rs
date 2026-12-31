@@ -187,20 +187,20 @@ fn draw_heading(
     let (badge_txt, badge_bg, badge_fg) = if let Some(sv) = seller {
         if sv.on_sale {
             (
-                xlqy_core::tr!("摆摊中 · 0%税"),
+                xlqy_core::tr!("摆摊中"),
                 Color32::from_rgba_unmultiplied(28, 76, 56, 220),
                 EMERALD_ACCENT,
             )
         } else {
             (
-                xlqy_core::tr!("筹备中 · 0%税"),
+                xlqy_core::tr!("筹备中"),
                 Color32::from_rgba_unmultiplied(44, 52, 58, 210),
                 GOLD_DIM,
             )
         }
     } else {
         (
-            xlqy_core::tr!("0%交易税"),
+            xlqy_core::tr!("营业中"),
             Color32::from_rgba_unmultiplied(64, 50, 24, 215),
             GOLD_BRIGHT,
         )

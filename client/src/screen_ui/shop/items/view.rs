@@ -32,7 +32,7 @@ pub(crate) fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, shop: &ShopVi
         let id = format!("shop.slot.{index}");
         let rect = frame.rect(source.0, source.1, source.2, source.3);
         let response = frame.interact(ui, &id, rect);
-        if ui.rect_contains_pointer(rect) {
+        if inventory::item_rect_hovered(ui, rect) {
             ui.painter().rect_stroke(
                 rect,
                 0.0,

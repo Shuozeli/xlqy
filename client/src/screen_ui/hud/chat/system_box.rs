@@ -1,22 +1,54 @@
 //! What the 【系】 box can be told: how high it is, which kinds of line it
 //! leaves out, and to empty it. The rules are `xlqy_core::chat_window::SystemBox`.
 use bevy_egui::egui::{self, Color32};
-use xlqy_core::chat_window::{kind_label, HIDEABLE_KINDS, MAX_ROWS, MIN_ROWS};
+use xlqy_core::chat_window::hud_place::{FREE, SCROLLBAR_WIDTH};
+use xlqy_core::chat_window::{
+    kind_color_rgb, kind_label, HudChatPlace, SystemFilterPreset, HIDEABLE_KINDS, MAX_ROWS,
+    MIN_ROWS,
+};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
 use super::super::{tooltip, HudFrame};
 use super::log::LINE_HEIGHT;
 use crate::ui::{UiEvent, UiModel};
 
-/// Behind the ends of the lines, where the map shows.
-const BUTTON_X: f32 = 493.0;
-const MENU_WIDTH: f32 = 108.0;
+const BUTTON_SIZE: f32 = 13.0;
+const MENU_WIDTH: f32 = 128.0;
 const MENU_ROW: f32 = 16.0;
+const PRESET_ROW: f32 = 19.0;
 const INK: Color32 = Color32::from_rgb(198, 162, 92);
 
+/// Computes the filter button and popover menu source rects for `place`.
+/// Flips the popover menu to the left of the button whenever opening right
+/// would clip past the right edge of `FREE` (`800.0`).
+pub(super) fn filter_layout(
+    place: HudChatPlace,
+    top: f32,
+    menu_height: f32,
+) -> ((f32, f32, f32, f32), (f32, f32, f32, f32)) {
+    let button_x = (place.right_edge() + 2.0).min(FREE.2 - BUTTON_SIZE - 2.0);
+    let button = (button_x, top + 1.0, BUTTON_SIZE, BUTTON_SIZE);
+    let right_menu_x = button_x + 16.0;
+    let menu_x = if right_menu_x + MENU_WIDTH <= FREE.2 {
+        right_menu_x
+    } else {
+        (button_x - MENU_WIDTH - 3.0).max(FREE.0)
+    };
+    let menu_y = (place.bottom - 2.0 - menu_height).clamp(FREE.1, FREE.3 - menu_height);
+    let menu = (menu_x, menu_y, MENU_WIDTH, menu_height);
+    (button, menu)
+}
+
 /// The grip on the upper edge of the box, whose first row begins at `top`.
-pub(super) fn draw_edge(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &UiModel, top: f32) {
-    let source = (221.0, top - 3.0, 60.0, 6.0);
+pub(super) fn draw_edge(
+    ui: &mut egui::Ui,
+    frame: &mut HudFrame<'_>,
+    model: &UiModel,
+    place: HudChatPlace,
+    top: f32,
+) {
+    let center_x = place.x + SCROLLBAR_WIDTH + place.width * 0.5;
+    let source = (center_x - 30.0, top - 3.0, 60.0, 6.0);
     let area = frame.rect(source.0, source.1, source.2, source.3);
     frame.interactive_rects.push(area);
     let response = ui.interact(area, egui::Id::new("hud.system-log.edge"), egui::Sense::drag());
@@ -52,40 +84,50 @@ struct Entry {
     label: &'static str,
     /// The box in front of it; `None` for something that is done at once.
     checked: Option<bool>,
+    tint: Option<Color32>,
     event: UiEvent,
 }
 
 fn entries(model: &UiModel) -> Vec<Entry> {
     let system_box = &model.chat_window.system_box;
-    let mut entries = vec![Entry {
-        id: "short".into(),
-        label: xlqy_core::tr!("精简"),
-        checked: Some(system_box.is_short()),
-        event: UiEvent::SystemBoxShort,
-    }];
-    entries.extend(HIDEABLE_KINDS.into_iter().enumerate().map(|(index, kind)| Entry {
-        id: format!("kind.{index}"),
-        label: kind_label(kind),
-        checked: Some(!system_box.hides(kind)),
-        event: UiEvent::SystemBoxKind(kind),
-    }));
+    let mut entries: Vec<Entry> = HIDEABLE_KINDS
+        .into_iter()
+        .enumerate()
+        .map(|(index, kind)| {
+            let (r, g, b) = kind_color_rgb(kind);
+            Entry {
+                id: format!("kind.{index}"),
+                label: kind_label(kind),
+                checked: Some(!system_box.hides(kind)),
+                tint: Some(Color32::from_rgb(r, g, b)),
+                event: UiEvent::SystemBoxKind(kind),
+            }
+        })
+        .collect();
     entries.push(Entry {
         id: "clear".into(),
         label: xlqy_core::tr!("清空"),
         checked: None,
+        tint: None,
         event: UiEvent::SystemBoxClear,
     });
     entries
 }
 
-pub(super) fn draw_menu(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &UiModel, top: f32) {
-    let button = draw_button(ui, frame, model, top);
+pub(super) fn draw_menu(
+    ui: &mut egui::Ui,
+    frame: &mut HudFrame<'_>,
+    model: &UiModel,
+    place: HudChatPlace,
+    top: f32,
+) {
+    let entries = entries(model);
+    let height = PRESET_ROW + 4.0 + entries.len() as f32 * MENU_ROW + 4.0;
+    let (button_source, panel_source) = filter_layout(place, top, height);
+    let button = draw_button(ui, frame, model, button_source);
     if !model.chat_window.system_box.menu_open {
         return;
     }
-    let entries = entries(model);
-    let height = entries.len() as f32 * MENU_ROW + 4.0;
-    let panel_source = (BUTTON_X + 16.0, 533.0 - height, MENU_WIDTH, height);
     let panel = frame.rect(panel_source.0, panel_source.1, panel_source.2, panel_source.3);
     ui.painter().rect_filled(panel, 0.0, Color32::from_rgb(8, 20, 22));
     ui.painter().rect_stroke(panel, 0.0, (1.0, INK), egui::StrokeKind::Inside);
@@ -99,8 +141,12 @@ pub(super) fn draw_menu(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &UiM
         Vec::new(),
         Some("typed_ui_event"),
     );
+    draw_presets(ui, frame, model, (panel_source.0 + 2.0, panel_source.1 + 3.0, MENU_WIDTH - 4.0, PRESET_ROW - 2.0));
+    let sep_y = panel_source.1 + PRESET_ROW + 2.5;
+    let sep = frame.rect(panel_source.0 + 4.0, sep_y, MENU_WIDTH - 8.0, 0.0);
+    ui.painter().line_segment([sep.left_top(), sep.right_top()], (1.0, INK.gamma_multiply(0.45)));
     for (index, entry) in entries.into_iter().enumerate() {
-        let y = panel_source.1 + 2.0 + index as f32 * MENU_ROW;
+        let y = panel_source.1 + PRESET_ROW + 5.0 + index as f32 * MENU_ROW;
         draw_entry(ui, frame, entry, (panel_source.0 + 1.0, y, MENU_WIDTH - 2.0, MENU_ROW));
     }
     let pressed_beside = ui.input(|input| {
@@ -115,11 +161,62 @@ pub(super) fn draw_menu(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &UiM
     }
 }
 
+fn draw_presets(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &UiModel, source: (f32, f32, f32, f32)) {
+    let active = model.chat_window.system_box.active_preset();
+    let presets = [
+        (SystemFilterPreset::All, "preset.all", UiEvent::SystemBoxPreset(SystemFilterPreset::All)),
+        (SystemFilterPreset::Compact, "short", UiEvent::SystemBoxShort),
+        (SystemFilterPreset::Important, "preset.important", UiEvent::SystemBoxPreset(SystemFilterPreset::Important)),
+    ];
+    let gap = 2.0;
+    let btn_w = (source.2 - gap * 2.0) / 3.0;
+    for (i, (preset, suffix, event)) in presets.into_iter().enumerate() {
+        let x = source.0 + i as f32 * (btn_w + gap);
+        let btn_src = (x, source.1, btn_w, source.3);
+        let rect = frame.rect(btn_src.0, btn_src.1, btn_src.2, btn_src.3);
+        let id = format!("hud.system-log.menu.{suffix}");
+        let response = frame.interact(ui, &id, rect);
+        let selected = active == Some(preset);
+        let fill = if selected {
+            Color32::from_rgb(176, 138, 64)
+        } else if response.hovered() {
+            Color32::from_rgb(28, 52, 56)
+        } else {
+            Color32::from_rgb(16, 34, 38)
+        };
+        let ink = if selected { Color32::from_rgb(14, 12, 8) } else { Color32::WHITE };
+        ui.painter().rect_filled(rect, 2.0, fill);
+        ui.painter().rect_stroke(rect, 2.0, (1.0, INK.gamma_multiply(0.65)), egui::StrokeKind::Inside);
+        let label = preset.label();
+        ui.painter().with_clip_rect(rect).text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            label,
+            crate::screen_ui::fonts::source(frame.plane.scale),
+            ink,
+        );
+        if response.clicked() {
+            frame.events.push(event);
+        }
+        let paint = UiPaintTrace::Text {
+            value: label.into(),
+            role: id.clone(),
+            font_size_centi: 1200,
+            color: "ui.text".into(),
+        };
+        frame.record(id, "hud.system-log.menu", UiNodeKind::Button, btn_src, vec![paint], Some("typed_ui_event"));
+    }
+}
+
 fn draw_entry(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, entry: Entry, source: (f32, f32, f32, f32)) {
     let row = frame.rect(source.0, source.1, source.2, source.3);
     let id = format!("hud.system-log.menu.{}", entry.id);
     let response = frame.interact(ui, &id, row);
-    let ink = if response.hovered() { Color32::YELLOW } else { Color32::WHITE };
+    let ink = if response.hovered() {
+        Color32::YELLOW
+    } else {
+        entry.tint.unwrap_or(Color32::WHITE)
+    };
     if let Some(checked) = entry.checked {
         let check = frame.rect(source.0 + 5.0, source.1 + 3.0, 10.0, 10.0);
         ui.painter().rect_stroke(check, 0.0, (1.0, Color32::GRAY), egui::StrokeKind::Inside);
@@ -156,9 +253,13 @@ fn draw_entry(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, entry: Entry, source:
 }
 
 /// A funnel; it is full while something is left out.
-fn draw_button(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, model: &UiModel, top: f32) -> egui::Rect {
+fn draw_button(
+    ui: &mut egui::Ui,
+    frame: &mut HudFrame<'_>,
+    model: &UiModel,
+    source: (f32, f32, f32, f32),
+) -> egui::Rect {
     let id = "hud.system-log.filter";
-    let source = (BUTTON_X, top + 1.0, 13.0, 13.0);
     let area = frame.rect(source.0, source.1, source.2, source.3);
     let response = frame.interact(ui, id, area);
     let system_box = &model.chat_window.system_box;

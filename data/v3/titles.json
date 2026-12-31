@@ -45,7 +45,7 @@
       "category": "growth_social",
       "tier": "mortal",
       "duration_seconds": null,
-      "description": "踏入《仙侣奇缘 3.0》新江湖的起点印记。",
+      "description": "踏入仙途江湖的起点印记。",
       "condition_text": "开启新手大礼包自动解锁",
       "bonus": { "flat_hp": 60, "flat_attack": 6 }
     },
@@ -255,7 +255,7 @@
       "category": "economy_life",
       "tier": "treasure",
       "duration_seconds": null,
-      "description": "杭州城零税摆摊闻名遐迩的大掌柜。",
+      "description": "杭州城摆摊闻名遐迩的大掌柜。",
       "condition_text": "通过自由摆摊累计成交额突破 1 亿钱",
       "bonus": { "flat_hp": 120, "drop_rate_pct": 0.5 }
     },

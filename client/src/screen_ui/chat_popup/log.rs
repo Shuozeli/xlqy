@@ -2,7 +2,10 @@
 use std::hash::{Hash, Hasher};
 
 use bevy_egui::egui::{self, Align2, Color32};
-use xlqy_core::chat_window::{kind_label, line_parts, log_entries, tab_of, ChatTab, ListedLine, LogScroll, LISTED_KINDS};
+use xlqy_core::chat_window::{
+    kind_color_rgb, kind_label, line_parts, log_entries, tab_of, ChatTab, ListedLine, LogScroll,
+    SystemFilterPreset, LISTED_KINDS,
+};
 use xlqy_core::{ChatLine, SystemLineKind, UiEvent, UiModel, WorldSnapshot};
 use xlqy_testkit::UiNodeKind;
 
@@ -185,6 +188,10 @@ fn lay_out_line(
     let channel = format!("[{channel}] ");
     let color = match line.channel {
         xlqy_core::chat_channel::GM => GM,
+        xlqy_core::chat_channel::SYSTEM => {
+            let (r, g, b) = kind_color_rgb(line.kind());
+            Color32::from_rgb(r, g, b)
+        }
         channel => chat_color(model.chat_colors.get(usize::from(channel)).copied().unwrap_or(SYSTEM_COLOR)),
     };
     let head = [(time.as_str(), theme::LABEL_3), (channel.as_str(), theme::LABEL_2)];
@@ -273,7 +280,7 @@ fn draw_loot_choice(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, on: bool, so
     22.0
 }
 
-/// The kinds of system line to choose one from; the height they take.
+/// The kinds of system line to choose one from, plus quick HUD filter presets; the height they take.
 fn draw_kinds(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, model: &UiModel, source: SourceRect) -> f32 {
     const HEIGHT: f32 = 17.0;
     let (mut x, mut y) = (source.0, source.1);
@@ -293,6 +300,56 @@ fn draw_kinds(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, model: &UiModel, s
             frame.events.push(UiEvent::ChatOnlyKind(kind));
         }
         x += width + 4.0;
+    }
+    // Second row: quick presets + 他人喜报 toggle for the on-screen HUD system box.
+    y += HEIGHT + 4.0;
+    let sys_box = &model.chat_window.system_box;
+    let active = sys_box.active_preset();
+    let prefix = xlqy_core::tr!("主界面筛选");
+    let prefix_w = ui
+        .painter()
+        .layout_no_wrap(prefix.to_owned(), glass::font(frame, 9.5), theme::LABEL_2)
+        .size()
+        .x
+        / frame.plane.scale
+        + 6.0;
+    glass::text(ui, frame, (source.0, y, prefix_w, HEIGHT), (prefix, 9.5, theme::LABEL_2), Align2::LEFT_CENTER);
+    x = source.0 + prefix_w + 2.0;
+    for preset in SystemFilterPreset::ALL {
+        let label = preset.label();
+        let width = ui
+            .painter()
+            .layout_no_wrap(label.to_owned(), glass::font(frame, 10.0), Color32::WHITE)
+            .size()
+            .x
+            / frame.plane.scale
+            + 12.0;
+        let id = format!("chat.popup.sys-preset.{}", preset.id());
+        if super::input::button(ui, frame, &id, (x, y, width, HEIGHT), label, active == Some(preset)) {
+            frame.events.push(UiEvent::SystemBoxPreset(preset));
+        }
+        x += width + 4.0;
+    }
+    let cel_label = kind_label(SystemLineKind::Celebration);
+    let cel_w = ui
+        .painter()
+        .layout_no_wrap(cel_label.to_owned(), glass::font(frame, 10.0), Color32::WHITE)
+        .size()
+        .x
+        / frame.plane.scale
+        + 14.0;
+    if x + cel_w > source.0 + source.2 && x > source.0 {
+        (x, y) = (source.0, y + HEIGHT + 3.0);
+    }
+    if super::input::button(
+        ui,
+        frame,
+        "chat.popup.sys-kind.celebration",
+        (x, y, cel_w, HEIGHT),
+        cel_label,
+        !sys_box.hides(SystemLineKind::Celebration),
+    ) {
+        frame.events.push(UiEvent::SystemBoxKind(SystemLineKind::Celebration));
     }
     y + HEIGHT + 5.0 - source.1
 }

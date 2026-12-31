@@ -38,11 +38,23 @@ fn projects_chat_places_and_system_filters_and_serializes_valid_json() {
             item_receipt: false,
             shown: None,
         },
+        ChatLine {
+            serial: 4,
+            channel: chat_channel::SYSTEM,
+            from: String::new(),
+            to: String::new(),
+            text: "恭喜『乙』兑换获得神兵".into(),
+            system_kind: SystemLineKind::Celebration,
+            item_receipt: false,
+            shown: None,
+        },
     ]);
 
     let snap = project_side_chat(&model, &world, true);
     assert!(snap.in_world);
-    assert_eq!(snap.system_lines.len(), 2);
+    assert_eq!(snap.system_preset, "all");
+    assert_eq!(snap.system_lines.len(), 3);
+    assert!(snap.system_filters.iter().any(|f| f.id == "celebration" && f.enabled));
     assert!(snap.chat_lines.iter().any(|l| {
         l.serial == 1
             && l.parts.iter().any(|p| {
@@ -53,8 +65,10 @@ fn projects_chat_places_and_system_filters_and_serializes_valid_json() {
     // Tab-delimited wire serialization carries header, draft, place parts, and system lines.
     let wire = snap.to_wire_lines();
     assert!(wire.starts_with("H\t1\t"));
+    assert!(wire.contains("\t0\tall\n"));
     assert!(wire.contains("\nD\t0\t\n"));
-    assert_eq!(wire.lines().filter(|l| l.starts_with("S\t")).count(), 2);
+    assert_eq!(wire.lines().filter(|l| l.starts_with("S\t")).count(), 3);
+    assert!(wire.contains("S\t4\tcelebration\n"));
     assert!(wire.contains("P\tplace\t"));
 
     // Regular System lines are excluded from the top 「综合」 tab so they don't duplicate
@@ -63,12 +77,20 @@ fn projects_chat_places_and_system_filters_and_serializes_valid_json() {
     assert_eq!(snap.chat_lines.len(), 1);
     assert_eq!(snap.chat_lines[0].serial, 1);
 
-    // Turning on 「精简」 hides Gain lines in the projected system box immediately.
+    // Turning on 「精简」 hides Gain + Celebration lines in the projected system box immediately.
     model.chat_window.system_box.toggle_short();
     let short_snap = project_side_chat(&model, &world, true);
     assert!(short_snap.system_short);
+    assert_eq!(short_snap.system_preset, "compact");
     assert_eq!(short_snap.system_lines.len(), 1);
     assert_eq!(short_snap.system_lines[0].serial, 3);
+
+    // Turning on 「仅重要」 hides Refusal as well.
+    model.chat_window.system_box.apply_preset(SystemFilterPreset::Important);
+    let important_snap = project_side_chat(&model, &world, true);
+    assert!(!important_snap.system_short);
+    assert_eq!(important_snap.system_preset, "important");
+    assert_eq!(important_snap.system_lines.len(), 0);
 }
 
 #[test]
@@ -119,7 +141,8 @@ fn converts_side_chat_actions_to_typed_ui_events_and_skips_blank_submit() {
         SideChatAction::Submit { text: "组队啦".into() },
         SideChatAction::Place { map: "杭州城".into(), x: 1280, y: 640 },
         SideChatAction::SystemShort,
-        SideChatAction::SystemKind { kind: "gain".into() },
+        SideChatAction::SystemPreset { preset: "important".into() },
+        SideChatAction::SystemKind { kind: "celebration".into() },
         SideChatAction::SystemClear,
         SideChatAction::Focus { focused: false },
     ];
@@ -127,7 +150,7 @@ fn converts_side_chat_actions_to_typed_ui_events_and_skips_blank_submit() {
         .into_iter()
         .flat_map(SideChatAction::into_ui_events)
         .collect();
-    assert_eq!(events.len(), 10);
+    assert_eq!(events.len(), 11);
     assert!(matches!(events[0], UiEvent::ChatFocus(ChatFocus::Popup)));
     assert!(matches!(events[1], UiEvent::ChatTab(ChatTab::World)));
     assert!(matches!(events[2], UiEvent::ChatChannel(ChatChannel::Team)));
@@ -135,7 +158,8 @@ fn converts_side_chat_actions_to_typed_ui_events_and_skips_blank_submit() {
     assert!(matches!(&events[4], UiEvent::ChatSubmit(t) if t == "组队啦"));
     assert!(matches!(&events[5], UiEvent::ChatPlace(c) if c.map_name == "杭州城" && c.x == 1280));
     assert!(matches!(events[6], UiEvent::SystemBoxShort));
-    assert!(matches!(events[7], UiEvent::SystemBoxKind(SystemLineKind::Gain)));
-    assert!(matches!(events[8], UiEvent::SystemBoxClear));
-    assert!(matches!(events[9], UiEvent::ChatFocus(ChatFocus::None)));
+    assert!(matches!(events[7], UiEvent::SystemBoxPreset(SystemFilterPreset::Important)));
+    assert!(matches!(events[8], UiEvent::SystemBoxKind(SystemLineKind::Celebration)));
+    assert!(matches!(events[9], UiEvent::SystemBoxClear));
+    assert!(matches!(events[10], UiEvent::ChatFocus(ChatFocus::None)));
 }

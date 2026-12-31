@@ -7,8 +7,8 @@ use std::hash::{Hash, Hasher};
 
 use serde_json::{json, Value};
 use xlqy_core::chat_window::{
-    kind_label, line_parts, log_entries, mention_choices, place_label, private_talks, tab_of, ChatTab, LinePart, ListedLine, Moment,
-    HIDEABLE_KINDS, LISTED_KINDS,
+    kind_label, line_parts, log_entries, mention_choices, place_label, private_talks, tab_of,
+    ChatTab, LinePart, ListedLine, Moment, SystemFilterPreset, HIDEABLE_KINDS, LISTED_KINDS,
 };
 use xlqy_core::v3_ui::UiChatCoord;
 use xlqy_core::{ChatLine, SlotRef, UiEvent, UiModel, WorldSnapshot};
@@ -71,6 +71,7 @@ impl ChatPage {
             }
             "chat_box_kind" => UiEvent::SystemBoxKind(kind_from(&HIDEABLE_KINDS, cmd.a)?),
             "chat_box_short" => UiEvent::SystemBoxShort,
+            "chat_box_preset" => UiEvent::SystemBoxPreset(SystemFilterPreset::from_index(cmd.a)?),
             "chat_box_clear" => UiEvent::SystemBoxClear,
             "chat_channel" => {
                 let channel = social_commands::channel_of(cmd.a)?;
@@ -198,10 +199,16 @@ fn kind_from(kinds: &[xlqy_core::SystemLineKind], at: i32) -> Option<xlqy_core::
 fn kinds(model: &UiModel) -> Value {
     let window = &model.chat_window;
     let only = LISTED_KINDS.iter().position(|kind| Some(*kind) == window.only_kind);
+    let preset = window
+        .system_box
+        .active_preset()
+        .and_then(|active| SystemFilterPreset::ALL.iter().position(|p| *p == active));
     json!({
         "only": only.map_or(-1, |at| at as i32),
         "tab": LISTED_KINDS.map(kind_label),
         "short": window.system_box.is_short(),
+        "preset": preset.map_or(-1, |at| at as i32),
+        "presets": SystemFilterPreset::ALL.map(SystemFilterPreset::label),
         "box": HIDEABLE_KINDS.map(|kind| json!([kind_label(kind), !window.system_box.hides(kind)])),
     })
 }

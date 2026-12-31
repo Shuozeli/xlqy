@@ -148,7 +148,7 @@ pub(super) async fn handle_vending_purchase(
                         from: String::new(),
                         to: String::new(),
                         text: xlqy3_shared::tr!(
-                            "摊位售出「{}」，0%税全额入账 {} 钱",
+                            "摊位售出「{}」，入账 {} 钱",
                             outcome.item_name,
                             xlqy3_shared::v3::currency::format_money_zh(outcome.total_price)
                         ),

@@ -2364,9 +2364,9 @@ impl World {
                     },
                 })
             }));
-            actions.push(TaskWorldAction::WorldMessage {
-                text: xlqy3_shared::tr!(fmt "杭州城{gate}门出现大批鬼王精锐！请将士们奋勇抗敌！"),
-            });
+            actions.push(TaskWorldAction::announcement(
+                xlqy3_shared::tr!(fmt "杭州城{gate}门出现大批鬼王精锐！请将士们奋勇抗敌！"),
+            ));
         }
         actions
     }
@@ -2391,15 +2391,15 @@ impl World {
             self.source_monster_siege_state = 0;
         }
         if source_time_between(time, 8, 59, 9, 0) {
-            self.publish_task_world_actions(vec![TaskWorldAction::WorldMessage {
-                text: xlqy3_shared::tr!("今天的『怪物攻城』活动还有1分钟就开始啦！").into(),
-            }]);
+            self.publish_task_world_actions(vec![TaskWorldAction::announcement(
+                xlqy3_shared::tr!("今天的『怪物攻城』活动还有1分钟就开始啦！"),
+            )]);
             return;
         }
         if source_time_between(time, 9, 0, 9, 1) {
-            self.publish_task_world_actions(vec![TaskWorldAction::WorldMessage {
-                text: xlqy3_shared::tr!("『怪物攻城』活动开始！").into(),
-            }]);
+            self.publish_task_world_actions(vec![TaskWorldAction::announcement(
+                xlqy3_shared::tr!("『怪物攻城』活动开始！"),
+            )]);
         }
         if source_time_between(time, 9, 0, 9, 5) {
             if self.source_monster_siege_state == 0 {
@@ -2432,9 +2432,9 @@ impl World {
                                 map_id: "杭州城".into(),
                             },
                         }),
-                        TaskWorldAction::WorldMessage {
-                            text: xlqy3_shared::tr!("幽冥鬼王分身带领援兵出现在杭州城外！").into(),
-                        },
+                        TaskWorldAction::announcement(
+                            xlqy3_shared::tr!("幽冥鬼王分身带领援兵出现在杭州城外！"),
+                        ),
                     ];
                     actions.extend(Self::source_monster_siege_gate_wave_actions());
                     self.publish_task_world_actions(actions);
@@ -2444,14 +2444,14 @@ impl World {
             return;
         }
         if source_time_between(time, 10, 59, 11, 0) {
-            self.publish_task_world_actions(vec![TaskWorldAction::WorldMessage {
-                text: xlqy3_shared::tr!("今天的『怪物攻城』活动还有1分钟就结束啦！").into(),
-            }]);
+            self.publish_task_world_actions(vec![TaskWorldAction::announcement(
+                xlqy3_shared::tr!("今天的『怪物攻城』活动还有1分钟就结束啦！"),
+            )]);
         }
         if source_time_between(time, 11, 0, 11, 1) {
-            self.publish_task_world_actions(vec![TaskWorldAction::WorldMessage {
-                text: xlqy3_shared::tr!("今天的『怪物攻城』活动结束！").into(),
-            }]);
+            self.publish_task_world_actions(vec![TaskWorldAction::announcement(
+                xlqy3_shared::tr!("今天的『怪物攻城』活动结束！"),
+            )]);
         }
     }
 
@@ -3890,7 +3890,7 @@ impl World {
                     changed_guilds.push(name.clone());
                     let text = xlqy3_shared::tr!(fmt "恭喜帮派『{name}』成立了，帮主：{master}");
                     for map in self.maps.values() {
-                        map.broadcast(xlqy3_shared::chat_channel::announcement(text.clone()));
+                        map.broadcast(xlqy3_shared::chat_channel::celebration(text.clone()));
                     }
                 }
                 crate::task_ir::TaskWorldAction::Spawn(intent) => {
@@ -4095,8 +4095,8 @@ impl World {
                     };
                     map.broadcast(presentation.message());
                 }
-                crate::task_ir::TaskWorldAction::WorldMessage { text } => {
-                    let message = xlqy3_shared::chat_channel::announcement(text);
+                crate::task_ir::TaskWorldAction::WorldMessage { text, kind } => {
+                    let message = xlqy3_shared::chat_channel::system_line(kind, text);
                     for map in self.maps.values() {
                         map.broadcast(message.clone());
                     }

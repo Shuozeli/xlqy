@@ -98,12 +98,7 @@ pub fn draw(
         // Combined.cpp::OnMouseMove resolves m_HintItem from every occupied
         // crafting slot and Draw() paints its normal KmItem hint last.
         let target = frame.rect(source.0, source.1, source.2, source.3);
-        let source_hovered = ui.input(|input| {
-            input
-                .pointer
-                .hover_pos()
-                .is_some_and(|position| target.contains(position))
-        });
+        let source_hovered = crate::screen_ui::inventory::item_hovered(ui, &response, target);
         if source_hovered && item.is_some() {
             ui.painter().rect_stroke(
                 target,

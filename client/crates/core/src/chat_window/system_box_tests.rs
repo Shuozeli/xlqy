@@ -34,11 +34,12 @@ fn nothing_is_hidden_until_the_player_asks_for_it() {
     let shown = kinds.map(|kind| system_box.shows(&line(kind, 1))).collect::<Vec<_>>();
 
     // Assert
-    assert_eq!(shown, [true; 7]);
+    assert_eq!(shown, [true; 8]);
+    assert_eq!(system_box.active_preset(), Some(SystemFilterPreset::All));
 }
 
 #[test]
-fn the_short_view_leaves_out_experience_and_money_only() {
+fn the_short_view_leaves_out_gain_and_celebration() {
     // Arrange
     let mut system_box = SystemBox::default();
 
@@ -47,9 +48,79 @@ fn the_short_view_leaves_out_experience_and_money_only() {
 
     // Assert
     assert!(system_box.is_short());
+    assert_eq!(system_box.active_preset(), Some(SystemFilterPreset::Compact));
     assert!(!system_box.shows(&line(SystemLineKind::Gain, 1)));
+    assert!(!system_box.shows(&line(SystemLineKind::Celebration, 1)));
+    assert!(system_box.shows(&line(SystemLineKind::Loot, 1)));
     assert!(system_box.shows(&line(SystemLineKind::Refusal, 1)));
+    assert!(system_box.shows(&line(SystemLineKind::Assistant, 1)));
+    assert!(system_box.shows(&line(SystemLineKind::Social, 1)));
+    assert!(system_box.shows(&line(SystemLineKind::Announcement, 1)));
     assert!(system_box.shows(&line(SystemLineKind::Other, 1)));
+}
+
+#[test]
+fn important_preset_keeps_only_announcements_and_general_notices() {
+    // Arrange
+    let mut system_box = SystemBox::default();
+
+    // Act
+    system_box.apply_preset(SystemFilterPreset::Important);
+
+    // Assert
+    assert_eq!(system_box.active_preset(), Some(SystemFilterPreset::Important));
+    assert!(!system_box.is_short());
+    for kind in HIDEABLE_KINDS {
+        assert!(!system_box.shows(&line(kind, 1)), "{kind:?} should be hidden");
+    }
+    assert!(system_box.shows(&line(SystemLineKind::Announcement, 1)));
+    assert!(system_box.shows(&line(SystemLineKind::Other, 1)));
+
+    // Switching from Important -> Compact restores non-spam kinds.
+    system_box.toggle_short();
+    assert_eq!(system_box.active_preset(), Some(SystemFilterPreset::Compact));
+    assert!(system_box.shows(&line(SystemLineKind::Loot, 1)));
+    assert!(!system_box.shows(&line(SystemLineKind::Celebration, 1)));
+}
+
+#[test]
+fn legacy_five_char_hidden_string_preserves_bits_and_defaults_celebration_visible() {
+    // Arrange
+    let mut system_box = SystemBox::default();
+
+    // Act: legacy 5-char mask (Loot=bit1 and Social=bit4 hidden).
+    system_box.restore_hidden("01001");
+
+    // Assert
+    assert!(!system_box.hides(SystemLineKind::Gain));
+    assert!(system_box.hides(SystemLineKind::Loot));
+    assert!(!system_box.hides(SystemLineKind::Refusal));
+    assert!(!system_box.hides(SystemLineKind::Assistant));
+    assert!(system_box.hides(SystemLineKind::Social));
+    assert!(!system_box.hides(SystemLineKind::Celebration));
+    assert_eq!(system_box.encode_hidden(), "010010");
+    assert_eq!(system_box.active_preset(), None);
+
+    // Round-trip 6-char Compact mask (Gain=bit0 and Celebration=bit5 hidden).
+    system_box.restore_hidden("100001");
+    assert_eq!(system_box.active_preset(), Some(SystemFilterPreset::Compact));
+    assert!(system_box.hides(SystemLineKind::Celebration));
+}
+
+#[test]
+fn severity_colors_are_distinct_across_system_kinds() {
+    let all = [
+        SystemLineKind::Announcement,
+        SystemLineKind::Other,
+        SystemLineKind::Refusal,
+        SystemLineKind::Loot,
+        SystemLineKind::Celebration,
+        SystemLineKind::Gain,
+        SystemLineKind::Assistant,
+        SystemLineKind::Social,
+    ];
+    let colors: std::collections::HashSet<_> = all.into_iter().map(kind_color_rgb).collect();
+    assert_eq!(colors.len(), all.len());
 }
 
 #[test]

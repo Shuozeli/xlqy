@@ -149,6 +149,10 @@ pub fn line_view(line: &ui::ChatLine, world: &ui::WorldSnapshot, model: &ui::UiM
 pub fn line_color(line: &ui::ChatLine, model: &ui::UiModel) -> String {
     match line.channel {
         chat_channel::GM => "#e97121".to_owned(),
+        chat_channel::SYSTEM => {
+            let (r, g, b) = xlqy_core::chat_window::kind_color_rgb(line.kind());
+            format!("#{r:02x}{g:02x}{b:02x}")
+        }
         channel => model
             .chat_colors
             .get(usize::from(channel))

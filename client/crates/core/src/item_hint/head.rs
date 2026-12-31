@@ -88,7 +88,7 @@ pub(super) fn lines(tooltip: &ItemTooltip, kind: usize) -> Vec<HintLine> {
         if tooltip.sale_price >= 10_000 {
             let zh = crate::v3_ui::format_money_zh(tooltip.sale_price as u64);
             lines.push(HintLine::new(
-                crate::tr!("折合 {} 钱 · 0%税", zh),
+                crate::tr!("折合 {} 钱", zh),
                 HintTone::Yellow,
             ));
         }

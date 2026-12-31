@@ -7292,7 +7292,7 @@ pub(crate) fn advance_pvp_hit_in(
                             message: String::new(),
                         }),
                     );
-                    pvp::announce_to_world(
+                    pvp::celebrate_to_world(
                         &mut *world,
                         xlqy3_shared::tr!(
                             "『{}』在比武中战胜『{}』，获得{}经验",
@@ -21452,7 +21452,7 @@ async fn handle_msg_inner(
                                 player.name
                             );
                             for map in w.maps.values() {
-                                map.broadcast(xlqy3_shared::chat_channel::announcement(
+                                map.broadcast(xlqy3_shared::chat_channel::celebration(
                                     announcement.clone(),
                                 ));
                             }
@@ -22420,7 +22420,7 @@ async fn handle_msg_inner(
                     match w.guilds.dissolve(player, &reason) {
                         Ok(members) => {
                             // DismissGroup (GameMain.cpp:9951) SendMsgToWorld.
-                            pvp::announce_to_world(
+                            pvp::celebrate_to_world(
                                 &mut *w,
                                 xlqy3_shared::tr!(
                                     "帮主{}因为{}把{}解散了",

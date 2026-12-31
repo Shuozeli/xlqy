@@ -298,16 +298,31 @@ fn the_menu_of_the_system_box_offers_every_choice() {
     screen.model.chat_window.system_box.menu_open = true;
 
     // Act
+    let all = screen.click(screen.centre("hud.system-log.menu.preset.all"));
     let short = screen.click(screen.centre("hud.system-log.menu.short"));
+    let important = screen.click(screen.centre("hud.system-log.menu.preset.important"));
     let refusals = screen.click(screen.centre("hud.system-log.menu.kind.2"));
+    let celebration = screen.click(screen.centre("hud.system-log.menu.kind.5"));
     let clear = screen.click(screen.centre("hud.system-log.menu.clear"));
 
     // Assert
     assert!(matches!(opened.as_slice(), [UiEvent::SystemBoxMenu]));
+    assert!(matches!(
+        all.as_slice(),
+        [UiEvent::SystemBoxPreset(xlqy_core::chat_window::SystemFilterPreset::All)]
+    ));
     assert!(matches!(short.as_slice(), [UiEvent::SystemBoxShort]));
+    assert!(matches!(
+        important.as_slice(),
+        [UiEvent::SystemBoxPreset(xlqy_core::chat_window::SystemFilterPreset::Important)]
+    ));
     assert!(matches!(
         refusals.as_slice(),
         [UiEvent::SystemBoxKind(xlqy_core::SystemLineKind::Refusal)]
+    ));
+    assert!(matches!(
+        celebration.as_slice(),
+        [UiEvent::SystemBoxKind(xlqy_core::SystemLineKind::Celebration)]
     ));
     assert!(matches!(clear.as_slice(), [UiEvent::SystemBoxClear]));
 }
@@ -484,4 +499,159 @@ fn scroll_thumb_drag_maps_pointer_y_to_line_index() {
     assert_eq!(scroll_index_from_thumb_y(479.0, 390.0, 479.0, 20), 0);
     assert_eq!(scroll_index_from_thumb_y(390.0, 390.0, 479.0, 20), 20);
     assert_eq!(scroll_index_from_thumb_y(434.5, 390.0, 479.0, 20), 12);
+}
+
+#[test]
+fn filter_menu_flips_left_when_chat_right_edge_is_near_screen_edge() {
+    let mut screen = Screen::with(vec![system("传送阵已打开")]);
+    screen.model.chat_window.hud_place = HudChatPlace {
+        x: 280.0,
+        bottom: 535.0,
+        width: 480.0,
+        chat_rows: 7,
+    };
+    screen.model.chat_window.system_box.menu_open = true;
+
+    let (_, trace) = screen.frame(Vec::new());
+    let rect_of = |id: &str| {
+        let r = trace
+            .nodes
+            .iter()
+            .find(|node| node.id == id)
+            .and_then(|node| node.rect)
+            .expect(id);
+        (
+            r.x as f32 / 100.0,
+            r.y as f32 / 100.0,
+            r.width as f32 / 100.0,
+            r.height as f32 / 100.0,
+        )
+    };
+    let button = rect_of("hud.system-log.filter");
+    let menu = rect_of("hud.system-log.menu");
+
+    assert!(
+        menu.0 + menu.2 <= button.0,
+        "menu {menu:?} must flip left of button {button:?} near right screen edge"
+    );
+    assert!(menu.0 >= 0.0 && menu.0 + menu.2 <= 800.0, "menu {menu:?} must stay on screen");
+}
+
+#[test]
+fn dragging_the_four_handles_moves_and_resizes_hud_chat_while_plain_text_stays_click_through() {
+    let mut screen = Screen::with(vec![line(ui::chat_channel::WORLD, "云游子", "缺一个道家")]);
+    screen.model.chat_window.hud_place = HudChatPlace {
+        x: 40.0,
+        bottom: 520.0,
+        width: 360.0,
+        chat_rows: 7,
+    };
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+
+    // 1. Plain non-link chat text does NOT register in interactive_rects,
+    //    while all 4 handles DO.
+    let name = screen.centre("hud.chat.log.0.sender");
+    let plain_text_pt = egui::pos2(220.0, name.y);
+    assert!(!screen.takes(plain_text_pt), "plain non-link chat text must pass clicks through to map");
+    for handle_id in [
+        "hud.chat-log.handle.move",
+        "hud.chat-log.handle.top",
+        "hud.chat-log.handle.right",
+        "hud.chat-log.handle.corner",
+    ] {
+        let pt = screen.centre(handle_id);
+        assert!(screen.takes(pt), "{handle_id} must be interactive");
+    }
+
+    // 2. Dragging move handle moves the window.
+    let move_pt = screen.centre("hud.chat-log.handle.move");
+    screen.frame(vec![egui::Event::PointerMoved(move_pt)]);
+    screen.frame(vec![button(move_pt, true)]);
+    let moved = screen
+        .frame(vec![egui::Event::PointerMoved(move_pt + egui::vec2(30.0, -20.0))])
+        .0;
+    screen.frame(vec![button(move_pt + egui::vec2(30.0, -20.0), false)]);
+    assert!(
+        matches!(moved.as_slice(), [UiEvent::HudChatPlace(p)] if (p.x - 70.0).abs() < 0.5 && (p.bottom - 500.0).abs() < 0.5),
+        "expected move event, got {} events",
+        moved.len()
+    );
+
+    // 3. Dragging right handle widens the window while keeping x anchored.
+    let right_pt = screen.centre("hud.chat-log.handle.right");
+    screen.frame(vec![egui::Event::PointerMoved(right_pt)]);
+    screen.frame(vec![button(right_pt, true)]);
+    let widened = screen
+        .frame(vec![egui::Event::PointerMoved(right_pt + egui::vec2(45.0, 0.0))])
+        .0;
+    screen.frame(vec![button(right_pt + egui::vec2(45.0, 0.0), false)]);
+    assert!(
+        matches!(widened.as_slice(), [UiEvent::HudChatPlace(p)] if (p.x - 40.0).abs() < 0.5 && (p.width - 405.0).abs() < 0.5),
+        "expected widen event, got {} events",
+        widened.len()
+    );
+
+    // 4. Dragging top resize handle increases chat_rows while keeping bottom anchored.
+    let top_pt = screen.centre("hud.chat-log.handle.top");
+    screen.frame(vec![egui::Event::PointerMoved(top_pt)]);
+    screen.frame(vec![button(top_pt, true)]);
+    let taller = screen
+        .frame(vec![egui::Event::PointerMoved(top_pt - egui::vec2(0.0, 28.0))])
+        .0;
+    screen.frame(vec![button(top_pt - egui::vec2(0.0, 28.0), false)]);
+    assert!(
+        matches!(taller.as_slice(), [UiEvent::HudChatPlace(p)] if p.chat_rows > 7 && (p.bottom - 520.0).abs() < 0.5),
+        "expected taller rows event, got {} events",
+        taller.len()
+    );
+
+    // 5. Dragging top-right corner resizes width and chat_rows simultaneously.
+    let corner_pt = screen.centre("hud.chat-log.handle.corner");
+    screen.frame(vec![egui::Event::PointerMoved(corner_pt)]);
+    screen.frame(vec![button(corner_pt, true)]);
+    let cornered = screen
+        .frame(vec![egui::Event::PointerMoved(corner_pt + egui::vec2(35.0, -28.0))])
+        .0;
+    screen.frame(vec![button(corner_pt + egui::vec2(35.0, -28.0), false)]);
+    assert!(
+        matches!(cornered.as_slice(), [UiEvent::HudChatPlace(p)] if (p.width - 395.0).abs() < 0.5 && p.chat_rows > 7),
+        "expected corner resize event, got {} events",
+        cornered.len()
+    );
+}
+
+#[test]
+fn double_clicking_move_handle_resets_hud_chat_place_to_default() {
+    let mut screen = Screen::with(vec![said(0)]);
+    screen.model.chat_window.hud_place = HudChatPlace {
+        x: 120.0,
+        bottom: 480.0,
+        width: 300.0,
+        chat_rows: 10,
+    };
+    let move_pt = screen.centre("hud.chat-log.handle.move");
+    let button = |pressed| egui::Event::PointerButton {
+        pos: move_pt,
+        button: egui::PointerButton::Primary,
+        pressed,
+        modifiers: egui::Modifiers::NONE,
+    };
+    screen.frame(vec![egui::Event::PointerMoved(move_pt)]);
+    let mut events = Vec::new();
+    for _ in 0..2 {
+        events.extend(screen.frame(vec![button(true)]).0);
+        events.extend(screen.frame(vec![button(false)]).0);
+    }
+    assert!(
+        events
+            .iter()
+            .any(|event| matches!(event, UiEvent::HudChatPlace(p) if *p == HudChatPlace::default())),
+        "double-clicking move handle must reset to default (got {} events)",
+        events.len()
+    );
 }

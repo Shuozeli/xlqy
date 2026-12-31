@@ -27420,7 +27420,28 @@
    "key": "精简",
    "source": "精简",
    "source_sha256": "75fc0214e453284d4bd777dbb1207a96ea5b6defe252402e1d4ef664ca61f45b",
-   "target": "Short",
+   "target": "Compact",
+   "status": "reviewed"
+  },
+  {
+   "key": "他人喜报",
+   "source": "他人喜报",
+   "source_sha256": "3a3739f3765e59fc1faf9a8052978170316fc69043c192c592671f3e07b502fa",
+   "target": "Broadcasts",
+   "status": "reviewed"
+  },
+  {
+   "key": "仅重要",
+   "source": "仅重要",
+   "source_sha256": "2d52321540d6fcce9c9752db1393c6dd28cf1770a070039e968326a502d7be0c",
+   "target": "Important",
+   "status": "reviewed"
+  },
+  {
+   "key": "主界面筛选",
+   "source": "主界面筛选",
+   "source_sha256": "16c6e48d15db71a0f90d20e0da319182e615442ac4fc711e13bb634a6fa006fa",
+   "target": "HUD Filter",
    "status": "reviewed"
   },
   {
@@ -27581,6 +27602,150 @@
    "status": "locked",
    "checks": [],
    "note": "3.0.8 rules"
+  },
+  {
+   "key": "拖动移动聊天窗，双击恢复默认",
+   "source": "拖动移动聊天窗，双击恢复默认",
+   "source_sha256": "35bde6a86381ba74c3ad7617893481f58c9e475aab475c2eea76bf335a4ca252",
+   "target": "Drag to move chat window (double-click to reset)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 hud chat"
+  },
+  {
+   "key": "折合 {} 钱",
+   "source": "折合 {} 钱",
+   "source_sha256": "2a42c2c33db5429c69edf38e0f39ac9fc13bf3e713e411c1f7aba47e719059c2",
+   "target": "{} coins",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "摆摊中",
+   "source": "摆摊中",
+   "source_sha256": "4168875aa6ea1f410bb6ff01db45bee1a32e7942ac7b7200246483d0c3b10d12",
+   "target": "Open",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "筹备中",
+   "source": "筹备中",
+   "source_sha256": "1663dd3dc737e3f97ba50bdf5a4bb543f7fd2d1205e6dd4b3505cc09b7d9e06c",
+   "target": "Closed",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "营业中",
+   "source": "营业中",
+   "source_sha256": "c1c9424c3de4026457382c12c7762ae9bf6d3230d9170a16ad25bad446689771",
+   "target": "Open",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "附魔余时自动保留",
+   "source": "附魔余时自动保留",
+   "source_sha256": "0519c415936923899a19d3a2b1a3460698be435d2a53dd260355e97d83edc5e0",
+   "target": "Enchantments keep their time",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "点击购买 · 悬停查看详情",
+   "source": "点击购买 · 悬停查看详情",
+   "source_sha256": "9cdadb86c0513662496a1489c4b66bebca8675ee4e87a1c1a5fd1a436ab37080",
+   "target": "Click to buy | Hover for details",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "直接入账 5万 钱",
+   "source": "直接入账 5万 钱",
+   "source_sha256": "17670ca9a1bd282d488f1840a8a25cefc1eb0c590d7f2a6c876d458de915445f",
+   "target": "50,000 coins straight to your balance",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "珍稀灵兽 · 经典战宠，可绑定单宠灵泉",
+   "source": "珍稀灵兽 · 经典战宠，可绑定单宠灵泉",
+   "source_sha256": "40dd32e1834ed9ad05e9110c2a626fcd36749434e25485a193e0910af10014ca",
+   "target": "Rare beast: a classic pet that supports Pet Spring Dew",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "免费修满凡器耐久",
+   "source": "免费修满凡器耐久",
+   "source_sha256": "6716048934d2d51446d90f4c1fb14c54e5e5e35a4fc8bc8f39162bb769468a65",
+   "target": "Fully repairs Mortal Gear for free",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "免费修满法器耐久",
+   "source": "免费修满法器耐久",
+   "source_sha256": "540c21496e76df3c39b589b6944d983a6479726cc50722357e5cd46a453f3b96",
+   "target": "Fully repairs Magic Gear for free",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "免费修满宝器耐久",
+   "source": "免费修满宝器耐久",
+   "source_sha256": "ab5589b317695c115644da4c81e000043779e62df5985ac9ba3d0b3c322a54da",
+   "target": "Fully repairs Treasure Gear for free",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "免费修满仙器耐久",
+   "source": "免费修满仙器耐久",
+   "source_sha256": "f700fc97ab1b20fd96f55bad166f1bb0fcd30bd9cb431890b08fcade0fb5e757",
+   "target": "Fully repairs Immortal Gear for free",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "免费修满神器耐久",
+   "source": "免费修满神器耐久",
+   "source_sha256": "d96cee334d1dd96afb7767e8fb335a99bdf6bcf232d363b4680e10b579d37a0b",
+   "target": "Fully repairs Divine Gear for free",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "天兽令可交易",
+   "source": "天兽令可交易",
+   "source_sha256": "16cadb0c8327a88920902f9e9d22b5e29633bf2f47e5a60f7ee613dc4cc375a9",
+   "target": "Beast Tokens tradable",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "注：全图鉴共 138 只宠物（95 只野外可捕 + 43 只天兽令专属），天兽令与灵泉宠物均可交易。",
+   "source": "注：全图鉴共 138 只宠物（95 只野外可捕 + 43 只天兽令专属），天兽令与灵泉宠物均可交易。",
+   "source_sha256": "067e210ee6cd40d9e2375aefaa876072c5fd2e62bcafa5016d62ba6e12ba66db",
+   "target": "All 138 pets are available: 95 caught in the wild and 43 from Beast Tokens. Tokens and pets are tradable.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
   }
  ]
 }

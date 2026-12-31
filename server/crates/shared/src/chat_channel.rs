@@ -96,6 +96,11 @@ pub fn social_line(text: impl Into<String>) -> S2cMsg {
     system_line(SystemLineKind::Social, text)
 }
 
+/// Non-urgent player celebration broadcast (他人喜报).
+pub fn celebration(text: impl Into<String>) -> S2cMsg {
+    system_line(SystemLineKind::Celebration, text)
+}
+
 /// One original `SendTeamMsg` line: CH_TEAM from "组队消息".
 pub fn team_notice(text: impl Into<String>) -> S2cMsg {
     S2cMsg::Chat {
@@ -189,8 +194,8 @@ mod tests {
 
     #[test]
     fn a_system_line_keeps_its_kind_on_the_wire() {
-        use SystemLineKind::{Announcement, Assistant, Gain, Refusal, Social};
-        for kind in [Announcement, Refusal, Gain, Assistant, Social] {
+        use SystemLineKind::{Announcement, Assistant, Celebration, Gain, Refusal, Social};
+        for kind in [Announcement, Refusal, Gain, Assistant, Social, Celebration] {
             // Arrange
             let message = system_line(kind, "话");
 

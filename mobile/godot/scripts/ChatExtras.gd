@@ -127,10 +127,21 @@ static func _build_box_kinds(col: Control, kinds: Dictionary) -> void:
 	var row := PageKit.row()
 	col.add_child(row)
 	row.add_child(UIKit.label("屏幕上的系统消息", 12, UIKit.COL_MUTED))
+	var preset := UIKit.i(kinds, "preset", -1)
+	var presets := UIKit.arr(kinds, "presets")
+	var all_lbl := str(presets[0]) if presets.size() > 0 else "全部"
+	var short_lbl := str(presets[1]) if presets.size() > 1 else "精简"
+	var imp_lbl := str(presets[2]) if presets.size() > 2 else "仅重要"
+	var all_b := UIKit.btn(all_lbl, "chat.box.preset.0", "active" if preset == 0 else "subtle", 12, PageKit.ROW_H)
+	all_b.pressed.connect(func() -> void: UIKit.act("chat_box_preset", "", 0))
+	row.add_child(all_b)
 	var short := UIKit.b(kinds, "short")
-	var short_b := UIKit.btn("精简 %s" % ("开" if short else "关"), "chat.box.short", "active" if short else "subtle", 12, PageKit.ROW_H)
+	var short_b := UIKit.btn("%s %s" % [short_lbl, "开" if short else "关"], "chat.box.short", "active" if short else "subtle", 12, PageKit.ROW_H)
 	short_b.pressed.connect(func() -> void: UIKit.act("chat_box_short"))
 	row.add_child(short_b)
+	var imp_b := UIKit.btn(imp_lbl, "chat.box.preset.2", "active" if preset == 2 else "subtle", 12, PageKit.ROW_H)
+	imp_b.pressed.connect(func() -> void: UIKit.act("chat_box_preset", "", 2))
+	row.add_child(imp_b)
 	var list := UIKit.arr(kinds, "box")
 	for k in range(list.size()):
 		var on := bool(list[k][1])

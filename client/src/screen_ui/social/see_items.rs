@@ -102,7 +102,11 @@ pub(super) fn inspect_item_slot(
     }
     // KmSeeItem::OnMouseMove hit-tests these grids like any other item window.
     // The slot is not a command, so it is hit-tested without claiming a click.
-    if item.is_some() && ui.rect_contains_pointer(painted) {
+    // UserData lives inside a `.interactable(false)` Area, where egui 0.35's
+    // `rect_contains_pointer` skips the area and always returns false; use the
+    // unified occlusion-aware hover helper so covered windows never bleed through.
+    let hovered = crate::screen_ui::inventory::item_rect_hovered(ui, painted);
+    if item.is_some() && hovered {
         hint.observe(true, rect, || {
             u32::try_from(index)
                 .ok()

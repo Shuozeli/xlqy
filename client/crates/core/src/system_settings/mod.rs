@@ -339,6 +339,7 @@ pub(crate) fn reduce(model: &mut UiModel, event: SystemSettingsEvent) {
             model.settings.restore_frame_cap(None);
             model.settings.restore_art(None);
             model.chat_window.system_box.reset_choices();
+            model.chat_window.hud_place = crate::chat_window::HudChatPlace::default();
         }
     }
 }

@@ -8,12 +8,13 @@ pub fn encode_choices(model: &UiModel) -> String {
         model.chat_channel_enabled.iter().map(|on| if *on { '1' } else { '0' }).collect();
     let colors = model.chat_colors.map(|color| color.to_string()).join(",");
     format!(
-        "text={}\noverview={channels}\nloot={}\ncolors={colors}\nrows={}\nhidden={}\npopup={}\n",
+        "text={}\noverview={channels}\nloot={}\ncolors={colors}\nrows={}\nhidden={}\npopup={}\nhud_chat={}\n",
         window.text_size(),
         u8::from(window.loot_in_overview),
         window.system_box.rows(),
         window.system_box.encode_hidden(),
         window.popup.encode(),
+        window.hud_place.encode(),
     )
 }
 
@@ -30,6 +31,11 @@ pub fn restore_choices(model: &mut UiModel, stored: &str) {
             "popup" => {
                 if let Some(place) = super::PopupPlace::decode(value) {
                     model.chat_window.popup = place;
+                }
+            }
+            "hud_chat" => {
+                if let Some(place) = super::HudChatPlace::decode(value) {
+                    model.chat_window.hud_place = place;
                 }
             }
             "loot" => model.chat_window.loot_in_overview = value == "1",
@@ -49,4 +55,6 @@ pub fn restore_choices(model: &mut UiModel, stored: &str) {
             _ => {}
         }
     }
+    let sys_rows = model.chat_window.system_box.rows();
+    model.chat_window.hud_place = model.chat_window.hud_place.clamped(sys_rows);
 }

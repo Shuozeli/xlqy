@@ -11711,6 +11711,15 @@
    "note": "3.0 rules and items"
   },
   {
+   "key": "踏入仙途江湖的起点印记。",
+   "source": "踏入仙途江湖的起点印记。",
+   "source_sha256": "c03308742948250dd6e68dd7bb3eab6ba10d158e1df0fb9e257a13c778e9e080",
+   "target": "The mark of your first step on the immortal path.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
    "key": "历经三次飞升蜕变，气脉通明。",
    "source": "历经三次飞升蜕变，气脉通明。",
    "source_sha256": "6b343151c4106b5f294d13e66f2998d2b8070ad2202a2a5cc1195c5cf9618b7f",
@@ -11895,6 +11904,15 @@
    "source": "杭州城零税摆摊闻名遐迩的大掌柜。",
    "source_sha256": "decc0aae4cee0c689d82087561699f0836d77b8a18836c6f395ae32f6e3bbed6",
    "target": "The famous stall keeper of tax-free Hangzhou.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 rules and items"
+  },
+  {
+   "key": "杭州城摆摊闻名遐迩的大掌柜。",
+   "source": "杭州城摆摊闻名遐迩的大掌柜。",
+   "source_sha256": "56050844199318bd135b8dbebd747f125d882f4af347cc6539f8581389b549af",
+   "target": "The famous stall keeper of Hangzhou.",
    "status": "locked",
    "checks": [],
    "note": "3.0 rules and items"

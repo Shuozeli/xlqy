@@ -12,6 +12,7 @@ pub(super) fn draw_scrollbar(
     ui: &mut egui::Ui,
     frame: &mut HudFrame<'_>,
     parent: &str,
+    left: f32,
     top: f32,
     bottom: f32,
     line_count: usize,
@@ -27,7 +28,7 @@ pub(super) fn draw_scrollbar(
     };
     let thumb_id = egui::Id::new(format!("{parent}.scroll.thumb"));
     let max_scroll = line_count.saturating_sub(page_size);
-    let track_rect = frame.rect(0.0, top + 11.0, 11.0, middle_len.max(1.0));
+    let track_rect = frame.rect(left, top + 11.0, 11.0, middle_len.max(1.0));
     let track_response = ui.interact(
         track_rect,
         egui::Id::new(format!("{parent}.scroll.track")),
@@ -51,7 +52,7 @@ pub(super) fn draw_scrollbar(
         ("down", "chat-scroll-down", bottom),
     ] {
         let semantic = format!("{parent}.scroll.{id}");
-        let source = (0.0, y, 11.0, 11.0);
+        let source = (left, y, 11.0, 11.0);
         let rect = frame.rect(source.0, source.1, source.2, source.3);
         let response = if id == "thumb" {
             frame.interactive_rects.push(rect);

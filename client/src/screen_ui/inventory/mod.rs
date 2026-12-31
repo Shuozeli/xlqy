@@ -16,7 +16,7 @@ use crate::screen_ui::{
     assets::ScreenAssets, frame::ScreenFrame, root::SourcePlane, v3_panels::V3HudState,
 };
 
-pub(crate) use hint::{hovered as item_hovered, ItemHint};
+pub(crate) use hint::{item_hovered, item_rect_hovered, ItemHint};
 pub(crate) use item::paint as paint_item;
 pub(crate) use view::{
     item_tooltip as paint_item_tooltip, item_tooltip_at as paint_item_tooltip_at,

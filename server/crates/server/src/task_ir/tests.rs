@@ -693,7 +693,8 @@ fn source_guild_lookup_retains_exact_per_execution_identity_and_subject() {
     );
     assert!(matches!(
         &first_host.world_actions[0],
-        TaskWorldAction::WorldMessage { text } if text == "青云会赢得战魔挑战"
+        TaskWorldAction::WorldMessage { text, kind: xlqy3_shared::models::SystemLineKind::Celebration }
+            if text == "青云会赢得战魔挑战"
     ));
     assert!(matches!(
         &first_host.world_actions[1],
@@ -4332,9 +4333,7 @@ fn source_message_and_log_hosts_preserve_scanner_format_and_deferred_scope() {
     assert_eq!(
         host.world_actions,
         [
-            TaskWorldAction::WorldMessage {
-                text: "恭喜『青岚』完成任务".into(),
-            },
+            TaskWorldAction::celebration("恭喜『青岚』完成任务"),
             TaskWorldAction::AuditLog {
                 category: "任务审计".into(),
                 actor: "青岚".into(),
@@ -5778,9 +5777,7 @@ fn partner_lifecycle_preserves_distinct_team_make_and_global_free_rules() {
                 party_id: "party/make-partner".into(),
                 mutation: TaskTeammateMutation::MakePartner,
             }),
-            TaskWorldAction::WorldMessage {
-                text: "恭喜『玄川』和『青岚』成为情侣".into(),
-            },
+            TaskWorldAction::celebration("恭喜『玄川』和『青岚』成为情侣"),
         ]
     );
 
@@ -5814,9 +5811,7 @@ fn partner_lifecycle_preserves_distinct_team_make_and_global_free_rules() {
     assert_eq!(
         free.world_actions,
         [
-            TaskWorldAction::WorldMessage {
-                text: "『玄川』和『青岚』解除了情侣关系".into(),
-            },
+            TaskWorldAction::celebration("『玄川』和『青岚』解除了情侣关系"),
             TaskWorldAction::RemoteTeammateMutation(TaskRemoteTeammateMutationIntent {
                 target_name: "青岚".into(),
                 actor_map: "杭州城".into(),
@@ -5851,9 +5846,7 @@ fn partner_lifecycle_preserves_distinct_team_make_and_global_free_rules() {
     assert_eq!(stale.player.favor, 0);
     assert_eq!(
         stale.world_actions,
-        [TaskWorldAction::WorldMessage {
-            text: "『玄川』和『青岚』解除了情侣关系".into(),
-        }],
+        [TaskWorldAction::celebration("『玄川』和『青岚』解除了情侣关系")],
         "a non-reciprocal online target is left untouched"
     );
 
@@ -5934,9 +5927,7 @@ fn marriage_lifecycle_preserves_source_gates_mutations_audits_and_wedding_messag
                 party_id: "party/make-marriage".into(),
                 mutation: TaskTeammateMutation::MakeMarry,
             }),
-            TaskWorldAction::WorldMessage {
-                text: "恭喜『玄川』和『青岚』结婚了，祝福他们携手仙侣，共谱奇缘。".into(),
-            },
+            TaskWorldAction::celebration("恭喜『玄川』和『青岚』结婚了，祝福他们携手仙侣，共谱奇缘。"),
             TaskWorldAction::RemoteTeammateAudits {
                 target_name: "青岚".into(),
                 audits: vec![
@@ -6070,9 +6061,7 @@ fn marriage_lifecycle_preserves_source_gates_mutations_audits_and_wedding_messag
     assert_eq!(
         free.world_actions,
         [
-            TaskWorldAction::WorldMessage {
-                text: "『玄川』和『青岚』离婚了".into(),
-            },
+            TaskWorldAction::celebration("『玄川』和『青岚』离婚了"),
             TaskWorldAction::RemoteTeammateMutation(TaskRemoteTeammateMutationIntent {
                 target_name: "青岚".into(),
                 actor_map: "杭州城".into(),
@@ -6111,9 +6100,7 @@ fn marriage_lifecycle_preserves_source_gates_mutations_audits_and_wedding_messag
     assert_eq!(
         offline.world_actions,
         [
-            TaskWorldAction::WorldMessage {
-                text: "『玄川』和『青岚』离婚了".into(),
-            },
+            TaskWorldAction::celebration("『玄川』和『青岚』离婚了"),
             TaskWorldAction::AuditLog {
                 category: "社会关系".into(),
                 actor: "玄川".into(),
@@ -6145,9 +6132,7 @@ fn marriage_lifecycle_preserves_source_gates_mutations_audits_and_wedding_messag
     invoke_player_host(&mut stale, &mut HashMap::new(), "FreeMarry", vec![]);
     assert_eq!(
         stale.world_actions,
-        [TaskWorldAction::WorldMessage {
-            text: "『玄川』和『青岚』离婚了".into(),
-        }]
+        [TaskWorldAction::celebration("『玄川』和『青岚』离婚了")]
     );
 
     let mut unmarried_actor = PlayerState::default();
@@ -6182,9 +6167,7 @@ fn marriage_lifecycle_preserves_source_gates_mutations_audits_and_wedding_messag
     );
     assert_eq!(
         wedding.world_actions,
-        [TaskWorldAction::WorldMessage {
-            text: "玄川和青岚准备在桃花岛举行婚礼，特发请柬，欢迎大家前来参加。".into(),
-        }]
+        [TaskWorldAction::celebration("玄川和青岚准备在桃花岛举行婚礼，特发请柬，欢迎大家前来参加。")]
     );
 
     let mut missing_wedding_actor = wedding.player.clone();
@@ -6264,9 +6247,7 @@ fn master_lifecycle_preserves_source_gate_order_levels_and_one_sided_breaks() {
                 party_id: "party/master-create".into(),
                 mutation: TaskTeammateMutation::BecomeMaster,
             }),
-            TaskWorldAction::WorldMessage {
-                text: "恭喜『青岚』拜『玄川』为师".into(),
-            },
+            TaskWorldAction::celebration("恭喜『青岚』拜『玄川』为师"),
         ],
         "death and party leadership are not source gates"
     );
@@ -6417,9 +6398,7 @@ fn master_lifecycle_preserves_source_gate_order_levels_and_one_sided_breaks() {
                 party_id: "party/master-release".into(),
                 mutation: TaskTeammateMutation::ReleaseMaster,
             }),
-            TaskWorldAction::WorldMessage {
-                text: "恭喜『玄川』的徒弟『青岚』正式出师".into(),
-            },
+            TaskWorldAction::celebration("恭喜『玄川』的徒弟『青岚』正式出师"),
         ]
     );
 
@@ -6495,9 +6474,7 @@ fn master_lifecycle_preserves_source_gate_order_levels_and_one_sided_breaks() {
     assert!(leaving.player.master.is_empty());
     assert_eq!(
         leaving.world_actions,
-        [TaskWorldAction::WorldMessage {
-            text: "『青岚』离开了『玄川』的师门".into(),
-        }],
+        [TaskWorldAction::celebration("『青岚』离开了『玄川』的师门")],
         "KickMaster deliberately does not repair the other owner"
     );
 
@@ -6511,9 +6488,7 @@ fn master_lifecycle_preserves_source_gate_order_levels_and_one_sided_breaks() {
     assert!(kicking.player.prentice.is_empty());
     assert_eq!(
         kicking.world_actions,
-        [TaskWorldAction::WorldMessage {
-            text: "『玄川』把徒弟『青岚』赶出了师门".into(),
-        }],
+        [TaskWorldAction::celebration("『玄川』把徒弟『青岚』赶出了师门")],
         "KickPrentice deliberately does not repair the other owner"
     );
 
@@ -6929,7 +6904,7 @@ fn selected_five_poison_boss_script_rewards_actor_and_living_party_member() {
     assert!(advance.world_actions.iter().any(|action| {
         matches!(
             action,
-            TaskWorldAction::WorldMessage { text }
+            TaskWorldAction::WorldMessage { text, .. }
                 if text == "恭喜『击杀者』打败五毒虫王，获得30万经验，队友每人获得5万经验"
         )
     }));
@@ -7187,9 +7162,7 @@ fn selected_master_scripts_execute_creation_and_every_one_sided_break_call() {
                 party_id: "party/source-master-create".into(),
                 mutation: TaskTeammateMutation::BecomeMaster,
             }),
-            TaskWorldAction::WorldMessage {
-                text: "恭喜『青岚』拜『玄川』为师".into(),
-            },
+            TaskWorldAction::celebration("恭喜『青岚』拜『玄川』为师"),
         ]
     );
     assert_eq!(advance.world_actions.len(), 3);
@@ -7255,9 +7228,7 @@ fn selected_master_scripts_execute_creation_and_every_one_sided_break_call() {
         assert_eq!(actor.gold, 0);
         assert!(actor.master.is_empty());
         assert!(actor.prentice.is_empty());
-        let message = TaskWorldAction::WorldMessage {
-            text: expected_message.into(),
-        };
+        let message = TaskWorldAction::celebration(expected_message);
         if script_id == "task/师徒/解除师徒.txt" {
             assert_eq!(advance.world_actions.len(), 2, "{script_id}/{actor_name}");
             assert_actor_effect(&advance.world_actions[0], "效果/任务/002");
@@ -7374,7 +7345,7 @@ fn selected_graduation_script_completes_actor_and_teammate_rewards_in_source_ord
         .world_actions
         .iter()
         .filter_map(|action| match action {
-            TaskWorldAction::WorldMessage { text } => Some(text.as_str()),
+            TaskWorldAction::WorldMessage { text, .. } => Some(text.as_str()),
             _ => None,
         })
         .collect::<Vec<_>>();
@@ -7472,9 +7443,7 @@ fn selected_partner_lifecycle_scripts_stage_actor_and_target_in_source_order() {
                 party_id: "party/source-make-partner".into(),
                 mutation: TaskTeammateMutation::MakePartner,
             }),
-            TaskWorldAction::WorldMessage {
-                text: "恭喜『玄川』和『青岚』成为情侣".into(),
-            },
+            TaskWorldAction::celebration("恭喜『玄川』和『青岚』成为情侣"),
         ]
     );
 
@@ -7527,9 +7496,7 @@ fn selected_partner_lifecycle_scripts_stage_actor_and_target_in_source_order() {
     assert_eq!(
         &advance.world_actions[..2],
         [
-            TaskWorldAction::WorldMessage {
-                text: "『玄川』和『青岚』解除了情侣关系".into(),
-            },
+            TaskWorldAction::celebration("『玄川』和『青岚』解除了情侣关系"),
             TaskWorldAction::RemoteTeammateMutation(TaskRemoteTeammateMutationIntent {
                 target_name: "青岚".into(),
                 actor_map: "杭州城".into(),
@@ -7622,9 +7589,7 @@ fn selected_divorce_scripts_consume_exact_source_items_and_stage_reciprocal_audi
         assert_eq!(
             &advance.world_actions[..3],
             [
-                TaskWorldAction::WorldMessage {
-                    text: "『玄川』和『青岚』离婚了".into(),
-                },
+                TaskWorldAction::celebration("『玄川』和『青岚』离婚了"),
                 TaskWorldAction::RemoteTeammateMutation(TaskRemoteTeammateMutationIntent {
                     target_name: "青岚".into(),
                     actor_map: "杭州城".into(),
@@ -12992,7 +12957,7 @@ fn source_set_flower_draws_from_the_catalogue_and_emits_the_sex_specific_world_m
         assert_eq!(host.world_actions.len(), 1);
         assert!(matches!(
             &host.world_actions[0],
-            TaskWorldAction::WorldMessage { text }
+            TaskWorldAction::WorldMessage { text, kind: xlqy3_shared::models::SystemLineKind::Celebration }
                 if text == &format!("『{}』的前世是『{}』{}", name, host.player.flower, suffix)
         ));
     }

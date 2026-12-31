@@ -15842,6 +15842,24 @@
    "status": "locked",
    "checks": [],
    "note": "3.0.8 rules and bugfixes"
+  },
+  {
+   "key": "丹器合成成功：获得「{}×{}」{}",
+   "source": "丹器合成成功：获得「{}×{}」{}",
+   "source_sha256": "bbdc282f9f214dc8185f891b6dc335463c19543dbf00bd2d625b35f9b5229757",
+   "target": "Crafted {} x{}{}",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "摊位售出「{}」，入账 {} 钱",
+   "source": "摊位售出「{}」，入账 {} 钱",
+   "source_sha256": "3d47fd1e72b65757d8910f66d33f37273d6255e9d4c462f92092a358e7b805e4",
+   "target": "Your stall sold {}: received {} coins.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0.8 concise copy"
   }
  ]
 }

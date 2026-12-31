@@ -17,6 +17,7 @@
 
   var TAB_IDS = ["overview", "world", "map", "near", "team", "guild", "private"];
   var CHANNEL_IDS = ["world", "map", "near", "team", "guild", "private"];
+  var PRESET_IDS = ["all", "compact", "important"];
 
   var I18N = {
     zh: {
@@ -55,6 +56,11 @@
         guild: "帮派",
         private: "私聊",
       },
+      systemPresets: {
+        all: "全部",
+        compact: "精简",
+        important: "仅重要",
+      },
       systemKinds: {
         other: "其他",
         announcement: "公告",
@@ -63,6 +69,7 @@
         gain: "经验和金钱",
         assistant: "仙侣助手",
         social: "好友和队伍",
+        celebration: "他人喜报",
       },
     },
     en: {
@@ -101,6 +108,11 @@
         guild: "Guild",
         private: "Whisper",
       },
+      systemPresets: {
+        all: "All",
+        compact: "Compact",
+        important: "Important",
+      },
       systemKinds: {
         other: "Other",
         announcement: "Notice",
@@ -109,6 +121,7 @@
         gain: "EXP & Gold",
         assistant: "Assistant",
         social: "Social",
+        celebration: "Broadcasts",
       },
     },
   };
@@ -321,6 +334,7 @@
       draft_rev: 0,
       unread: 0,
       system_short: false,
+      system_preset: "all",
       system_cleared: 0,
       system_filters: [],
       chat_lines: [],
@@ -339,6 +353,7 @@
         next.target = unescField(f[4] || "");
         next.unread = Number(f[5] || 0);
         next.system_short = f[6] === "1";
+        next.system_preset = f[7] ? unescField(f[7]) : next.system_short ? "compact" : "all";
       } else if (tag === "L") {
         next.locale = normalizeLocale(f[1]);
         next.system_cleared = Number(f[2] || 0);
@@ -392,6 +407,7 @@
       draft_rev: 0,
       unread: 0,
       system_short: false,
+      system_preset: "all",
       system_cleared: 0,
       system_filters: [],
       chat_lines: [],
@@ -432,6 +448,7 @@
               case "mention": return "mention\t" + esc(a.name);
               case "insert_my_place": return "insert_my_place";
               case "system_short": return "system_short";
+              case "system_preset": return "system_preset\t" + esc(a.preset);
               case "system_kind": return "system_kind\t" + esc(a.kind);
               case "system_clear": return "system_clear";
               default: return "";
@@ -513,6 +530,21 @@
       case 4: return "#7de28d"; // guild (派)
       case 5: return "#f598d2"; // private (私)
       default: return "#e8cfa0";
+    }
+  }
+
+  // Matches xlqy_core::chat_window::kind_color_rgb.
+  function systemKindColor(kind) {
+    switch (kind) {
+      case "announcement": return "#ffd875";
+      case "other": return "#78e2f0";
+      case "refusal": return "#ff9b82";
+      case "loot": return "#86e29c";
+      case "celebration": return "#e0b0e8";
+      case "gain": return "#c2b89c";
+      case "assistant": return "#92c8ff";
+      case "social": return "#a8e0c6";
+      default: return "#c2b89c";
     }
   }
 
@@ -719,13 +751,27 @@
         sysShortBtn.classList.toggle("active", Boolean(st.system_short));
       }
       if (sysFilterMenu) {
-        var filtersKey = locale + "|" + filterMask;
+        var filtersKey = locale + "|" + (st.system_preset || "custom") + "|" + filterMask;
         if (lastFiltersKey !== filtersKey) {
           lastFiltersKey = filtersKey;
           sysFilterMenu.textContent = "";
+          var presetRow = document.createElement("div");
+          presetRow.className = "xlqy-sc-preset-row";
+          PRESET_IDS.forEach(function (presetId) {
+            var pbtn = document.createElement("button");
+            pbtn.type = "button";
+            pbtn.className = "xlqy-sc-btn" + (st.system_preset === presetId ? " active" : "");
+            pbtn.textContent = strings.systemPresets[presetId] || presetId;
+            pbtn.addEventListener("click", function () {
+              ctrl.enqueue({ type: "system_preset", preset: presetId });
+            });
+            presetRow.appendChild(pbtn);
+          });
+          sysFilterMenu.appendChild(presetRow);
           (st.system_filters || []).forEach(function (item) {
             var label = document.createElement("label");
             label.className = "xlqy-sc-filter-row";
+            label.style.color = systemKindColor(item.id);
             var box = document.createElement("input");
             box.type = "checkbox";
             box.checked = Boolean(item.enabled);
@@ -969,6 +1015,8 @@
     createLineTracker: createLineTracker,
     syncLineList: syncLineList,
     channelColor: channelColor,
+    systemKindColor: systemKindColor,
+    PRESET_IDS: PRESET_IDS,
     computeSideChatLayout: computeSideChatLayout,
     clampSplitRatio: clampSplitRatio,
     createController: createController,

@@ -96,9 +96,9 @@ pub(super) fn draw_foot(
         StrokeKind::Inside,
     );
     let tax_hint = if seller.is_some() {
-        xlqy_core::tr!("免税交易 · 附魔余时自动保留")
+        xlqy_core::tr!("附魔余时自动保留")
     } else {
-        xlqy_core::tr!("免税直购 · 悬停查看详情")
+        xlqy_core::tr!("点击购买 · 悬停查看详情")
     };
     glass::text(ui, frame, TAX_BAR, (tax_hint, 8.1, GOLD_DIM), Align2::CENTER_CENTER);
 

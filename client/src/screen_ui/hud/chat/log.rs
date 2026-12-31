@@ -3,10 +3,12 @@
 //! (right button: speak to him with @), a place is walked to, a shown item
 //! gives its tooltip.
 use bevy_egui::egui::{self, Color32};
-use xlqy_core::chat_window::{body_parts, line_parts, LinePart};
+use xlqy_core::chat_window::hud_place::SCROLLBAR_WIDTH;
+use xlqy_core::chat_window::{body_parts, line_parts, HudChatPlace, LinePart};
 use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
 use super::super::HudFrame;
+use super::handles;
 use super::line_layout::{self, LaidLine, LineStyle};
 use super::log_chrome::{draw_line_background, draw_scrollbar};
 use super::system_box;
@@ -14,8 +16,6 @@ use crate::screen_ui::chat_popup;
 use crate::ui;
 
 pub(super) const LINE_HEIGHT: f32 = 14.0;
-const LEFT: f32 = 11.0;
-const WIDTH: f32 = 480.0;
 /// Older lines stay in the log but are not laid out every frame.
 const SHOWN_LINES: usize = 300;
 /// The system log ends on the bottom bar. The original shows three rows of it;
@@ -30,6 +30,10 @@ const TIME: Color32 = Color32::from_rgb(130, 146, 142);
 struct Feed {
     id: &'static str,
     line_id: &'static str,
+    /// Scrollbar left edge in source pixels.
+    left: f32,
+    /// Text column width in source pixels.
+    width: f32,
     top: f32,
     /// Top of the scroll bar; its lower end follows from the rows.
     bar_top: f32,
@@ -53,9 +57,13 @@ impl Laid<'_> {
 }
 
 pub(super) fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel) {
-    draw_chat(ui, frame, world, model);
-    draw_gm_log(ui, frame, world, model);
-    draw_system_log(ui, frame, world, model);
+    let eff_sys_rows = effective_system_rows(model);
+    let place = model.chat_window.hud_place.fitted(eff_sys_rows, frame.plane.ui_scale());
+    let chat_top = place.chat_top(eff_sys_rows);
+    draw_chat(ui, frame, world, model, place, chat_top);
+    draw_gm_log(ui, frame, world, model, place, chat_top);
+    handles::draw(ui, frame, model, place, eff_sys_rows, chat_top);
+    draw_system_log(ui, frame, world, model, place);
 }
 
 fn shows_system_log(model: &ui::UiModel) -> bool {
@@ -63,17 +71,13 @@ fn shows_system_log(model: &ui::UiModel) -> bool {
         && model.system_options[ui::SystemOption::SystemLog.index()]
 }
 
-/// How much higher than in the original the chat stands. Without the system
-/// log it stays where it always was.
-fn lift(model: &ui::UiModel) -> f32 {
-    if shows_system_log(model) {
-        f32::from(model.chat_window.system_box.rows() - SOURCE_SYSTEM_ROWS) * LINE_HEIGHT
-    } else {
-        0.0
-    }
+/// Rows reserved below the chat feed: the system box rows when visible, or
+/// the original 3-row space when hidden.
+fn effective_system_rows(model: &ui::UiModel) -> u8 {
+    if shows_system_log(model) { model.chat_window.system_box.rows() } else { SOURCE_SYSTEM_ROWS }
 }
 
-fn draw_chat(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel) {
+fn draw_chat(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel, place: HudChatPlace, chat_top: f32) {
     let me = world.char.name.as_str();
     let window = &model.chat_window;
     let shown = |line: &ui::ChatLine| {
@@ -89,7 +93,7 @@ fn draw_chat(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnaps
             let channel = usize::from(line.channel);
             let color = chat_color(model.chat_colors[channel]);
             let tag = format!("【{}】", ui::CHAT_WINDOW_TAGS[channel]);
-            let mut laid = lay_out(ui, frame.plane.scale, time.as_deref(), tag, line_parts(line, me), color);
+            let mut laid = lay_out(ui, frame.plane.scale, place.width, time.as_deref(), tag, line_parts(line, me), color);
             laid.serial = if time.is_some() { 0 } else { line.serial };
             laid.line = Some(line);
             laid
@@ -99,34 +103,36 @@ fn draw_chat(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnaps
     let feed = Feed {
         id: "hud.chat-log",
         line_id: "hud.chat.log",
-        top: 394.0 - lift(model),
-        bar_top: 390.0 - lift(model),
-        rows: 7,
+        left: place.x,
+        width: place.width,
+        top: chat_top,
+        bar_top: chat_top - 4.0,
+        rows: usize::from(place.chat_rows),
         scroll: model.chat_scroll,
         event: ui::UiEvent::ChatScroll,
     };
     draw_feed(ui, frame, world, model, &feed, &lines);
 }
 
-fn draw_gm_log(ui: &egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel) {
+fn draw_gm_log(ui: &egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel, place: HudChatPlace, chat_top: f32) {
     let banner = |line: &&ui::ChatLine| ui::routes_to(line, ui::ChatRoute::GmBanner);
-    let Some(line) = world.chat_log.iter().rev().find(banner) else {
-        return;
-    };
+    let Some(line) = world.chat_log.iter().rev().find(banner) else { return };
     let label = ui::gm_banner_label(line);
-    let top = 378.0 - lift(model);
-    draw_line_background(ui, frame, model, (LEFT, top, source_text_width(&label).min(WIDTH), LINE_HEIGHT), "hud.gm-log");
-    text(ui, frame, "hud.gm-log", "hud.chat-log", &label, LEFT, top, WIDTH, LINE_HEIGHT, GM);
+    let text_left = place.x + SCROLLBAR_WIDTH;
+    let top = chat_top - 16.0;
+    draw_line_background(ui, frame, model, (text_left, top, source_text_width(&label).min(place.width), LINE_HEIGHT), "hud.gm-log");
+    text(ui, frame, "hud.gm-log", "hud.chat-log", &label, text_left, top, place.width, LINE_HEIGHT, GM);
 }
 
-fn draw_system_log(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel) {
+fn draw_system_log(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel, place: HudChatPlace) {
     if !shows_system_log(model) {
         return;
     }
-    let top = 493.0 - lift(model);
-    system_box::draw_edge(ui, frame, model, top);
+    let sys_rows = model.chat_window.system_box.rows();
+    let top = place.system_top(sys_rows);
+    system_box::draw_edge(ui, frame, model, place, top);
     let scale = frame.plane.scale;
-    let color = chat_color(SYSTEM_COLOR);
+    let notice_color = chat_color(SYSTEM_COLOR);
     let tag = || xlqy_core::tr!("【系】{}", "");
     let me = world.char.name.as_str();
     let mut lines: Vec<Laid<'_>> = world
@@ -140,7 +146,9 @@ fn draw_system_log(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::Worl
         })
         .take(SHOWN_LINES)
         .map(|line| {
-            let mut laid = lay_out(ui, scale, None, tag(), body_parts(line, me), color);
+            let (r, g, b) = xlqy_core::chat_window::kind_color_rgb(line.kind());
+            let color = Color32::from_rgb(r, g, b);
+            let mut laid = lay_out(ui, scale, place.width, None, tag(), body_parts(line, me), color);
             laid.serial = line.serial;
             laid.line = Some(line);
             laid
@@ -148,21 +156,23 @@ fn draw_system_log(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::Worl
         .collect();
     name_lines(&mut lines, "hud.system-log");
     if let Some(notice) = model.chat_notice.as_deref() {
-        let mut laid = lay_out(ui, scale, None, tag(), vec![LinePart::Text(notice.to_owned())], color);
+        let mut laid = lay_out(ui, scale, place.width, None, tag(), vec![LinePart::Text(notice.to_owned())], notice_color);
         laid.id = "hud.system-log.local-notice".into();
         lines.insert(0, laid);
     }
     let feed = Feed {
         id: "hud.system-log",
         line_id: "hud.system-log",
+        left: place.x,
+        width: place.width,
         top,
         bar_top: top - 2.0,
-        rows: usize::from(model.chat_window.system_box.rows()),
+        rows: usize::from(sys_rows),
         scroll: model.system_log_scroll,
         event: ui::UiEvent::SystemLogScroll,
     };
     draw_feed(ui, frame, world, model, &feed, &lines);
-    system_box::draw_menu(ui, frame, model, top);
+    system_box::draw_menu(ui, frame, model, place, top);
 }
 
 /// The oldest line is number 0; `lines` starts with the newest.
@@ -172,21 +182,16 @@ fn name_lines(lines: &mut [Laid<'_>], prefix: &str) {
     }
 }
 
-fn lay_out<'a>(ui: &egui::Ui, scale: f32, time: Option<&str>, tag: String, parts: Vec<LinePart>, color: Color32) -> Laid<'a> {
+fn lay_out<'a>(ui: &egui::Ui, scale: f32, width: f32, time: Option<&str>, tag: String, parts: Vec<LinePart>, color: Color32) -> Laid<'a> {
     let style = LineStyle {
         font: crate::screen_ui::fonts::source(scale),
         row: LINE_HEIGHT * scale,
-        width: WIDTH * scale,
+        width: width * scale,
         scale,
     };
     let time = time.map(|time| format!("{time} ")).unwrap_or_default();
     let head = [(time.as_str(), TIME), (tag.as_str(), color)];
-    Laid {
-        line: None,
-        id: String::new(),
-        serial: 0,
-        text: line_layout::lay_out(ui.painter(), &style, &head, parts, color),
-    }
+    Laid { line: None, id: String::new(), serial: 0, text: line_layout::lay_out(ui.painter(), &style, &head, parts, color) }
 }
 
 /// Paints the rows in view, the newest at the bottom.
@@ -208,7 +213,8 @@ fn draw_feed(
     } else {
         remember_newest(ui, feed, lines);
     }
-    let region = frame.rect(LEFT, feed.top, WIDTH, height);
+    let text_left = feed.left + SCROLLBAR_WIDTH;
+    let region = frame.rect(text_left, feed.top, feed.width, height);
     let covered = ui
         .input(|input| input.pointer.hover_pos())
         .is_some_and(|at| chat_popup::covers(frame.plane, model, at));
@@ -233,7 +239,7 @@ fn draw_feed(
             break;
         }
     }
-    draw_scrollbar(ui, frame, feed.id, feed.bar_top, feed.top + height - 13.0, total, feed.rows, scroll, feed.event);
+    draw_scrollbar(ui, frame, feed.id, feed.left, feed.bar_top, feed.top + height - 13.0, total, feed.rows, scroll, feed.event);
 }
 
 /// The turn of the mouse wheel over `region`, upwards positive.
@@ -277,7 +283,8 @@ fn draw_line(
     region: egui::Rect,
 ) {
     let scale = frame.plane.scale;
-    let source = (LEFT, top, line.text.galley.size().x / scale, line.rows() as f32 * LINE_HEIGHT);
+    let text_left = feed.left + SCROLLBAR_WIDTH;
+    let source = (text_left, top, line.text.galley.size().x / scale, line.rows() as f32 * LINE_HEIGHT);
     draw_line_background(ui, frame, model, source, feed.line_id);
     let origin = frame.rect(source.0, source.1, source.2, source.3).min;
     ui.painter()

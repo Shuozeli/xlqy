@@ -212,12 +212,7 @@ fn slots(
             crate::screen_ui::inventory::paint_item(ui, frame.plane, target, value);
             crate::screen_ui::slot_aura::paint_slot_aura_front(ui, target, 2.5 * s, s, tier, flags);
         }
-        let source_hovered = ui.input(|input| {
-            input
-                .pointer
-                .hover_pos()
-                .is_some_and(|position| target.contains(position))
-        });
+        let source_hovered = crate::screen_ui::inventory::item_rect_hovered(ui, target);
         if source_hovered && value.is_some() {
             ui.painter().rect_stroke(
                 target,

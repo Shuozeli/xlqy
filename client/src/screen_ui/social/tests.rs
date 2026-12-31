@@ -1,6 +1,5 @@
 #![cfg(test)]
-use super::*;
-use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, root::SourcePlane};
+use crate::screen_ui::{assets::ScreenAssets, root::SourcePlane};
 use bevy_egui::egui;
 use xlqy_core::{
     ItemDef, ItemInstance, ItemKind, TeamInspectionKind, UiModel, UserData, WindowId, WindowState,
@@ -49,8 +48,10 @@ fn hovering_inspected_gear_paints_the_source_hint_like_seeitem_onmousemove() {
     );
     model.z_order.push(WindowId::UserData);
     let view = xlqy_core::build_view(&model, &world);
-    // The inspect window is docked at source (0, 18); EQUIP[0] sits at (107, 53).
-    let point = egui::pos2(107.0 + 17.0, 18.0 + 53.0 + 17.0);
+    // EQUIP[0] sits at source (107, 53, 35, 35); aim at its center and render
+    // through `super::draw` (the real `.interactable(false)` egui::Area) so any
+    // non-interactable hover regression is caught immediately.
+    let point = egui::pos2(107.0 + 17.5, 53.0 + 17.5);
     let render = |input: Vec<egui::Event>| {
         let mut trace = UiRenderTree::default();
         let mut events = Vec::new();
@@ -62,14 +63,16 @@ fn hovering_inspected_gear_paints_the_source_hint_like_seeitem_onmousemove() {
             },
             |ui| {
                 let mut interactive = Vec::new();
-                let mut frame = ScreenFrame::new(plane, &mut interactive, &mut events, &mut trace);
-                view::draw(
-                    ui,
-                    &mut frame,
+                super::draw(
+                    ui.ctx(),
+                    plane,
                     &ScreenAssets::default(),
                     WindowId::UserData,
                     &view,
                     &world,
+                    &mut interactive,
+                    &mut events,
+                    &mut trace,
                 );
             },
         );

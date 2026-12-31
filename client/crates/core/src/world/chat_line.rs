@@ -19,6 +19,8 @@ pub enum SystemLineKind {
     Assistant,
     /// Friends, partner, team, guild.
     Social,
+    /// Non-urgent other-player lucky/achievement broadcasts (他人喜报).
+    Celebration,
 }
 
 #[derive(Clone, PartialEq, Debug, Default)]

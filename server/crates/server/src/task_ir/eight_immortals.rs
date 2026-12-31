@@ -608,14 +608,14 @@ impl PlayerTaskHost<'_> {
             gold
         ));
         if lines == most {
-            self.world_actions.push(TaskWorldAction::WorldMessage {
-                text: xlqy3_shared::tr!(
+            self.world_actions.push(TaskWorldAction::celebration(
+                xlqy3_shared::tr!(
                     "恭喜『{}』完成八仙任务，得到{}条词条的{}！",
                     self.player.name,
                     lines,
                     name
                 ),
-            });
+            ));
         }
         self.mutated = true;
         self.effects.inventory_changed = true;

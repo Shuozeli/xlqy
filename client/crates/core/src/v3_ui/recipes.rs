@@ -131,11 +131,11 @@ fn effect(recipe: &AlchemyRecipeUi) -> String {
         "talisman_wx_fire" => crate::tr!("精准定为火系五行"),
         "talisman_wx_earth" => crate::tr!("精准定为土系五行"),
         "pet_spring_craft" => crate::tr!("为单宠注入 24h 绑定灵泉（随交易转移）"),
-        "repair_kit_t1" => crate::tr!("0 钱一键修满凡器耐久"),
-        "repair_kit_t2" => crate::tr!("0 钱一键修满法器耐久"),
-        "repair_kit_t3" => crate::tr!("0 钱一键修满宝器耐久"),
-        "repair_kit_t4" => crate::tr!("0 钱一键修满仙器耐久"),
-        "repair_kit_t5" => crate::tr!("0 钱一键修满神器耐久，华中刚需"),
+        "repair_kit_t1" => crate::tr!("免费修满凡器耐久"),
+        "repair_kit_t2" => crate::tr!("免费修满法器耐久"),
+        "repair_kit_t3" => crate::tr!("免费修满宝器耐久"),
+        "repair_kit_t4" => crate::tr!("免费修满仙器耐久"),
+        "repair_kit_t5" => crate::tr!("免费修满神器耐久"),
         _ => "",
     };
     text.to_owned()
