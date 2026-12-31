@@ -140,21 +140,21 @@ pub fn decode_manifest(bytes: &[u8]) -> Result<Manifest> {
         root.format_version()
     );
     let mut blobs = Vec::new();
-    for b in root.blobs().context("missing blobs")? {
+    for b in root.blobs() {
         ensure!(
             b.codec() == fb::Codec::Zstd,
             "unsupported blob codec {:?}",
             b.codec()
         );
         blobs.push(BlobRef {
-            sha256: hash32(b.sha256(), "blob sha256")?,
+            sha256: hash32(Some(b.sha256()), "blob sha256")?,
             stored_length: b.stored_length(),
             decoded_length: b.decoded_length(),
             decoded_sha256: hash32(b.decoded_sha256(), "blob decoded_sha256")?,
         });
     }
     let mut entries = Vec::new();
-    for e in root.entries().context("missing entries")? {
+    for e in root.entries() {
         let kind = match e.kind().0 {
             0 => EntryKind::File,
             1 => EntryKind::Dir,

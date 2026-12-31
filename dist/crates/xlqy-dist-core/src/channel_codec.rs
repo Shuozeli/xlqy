@@ -59,7 +59,7 @@ pub fn encode_channel(c: &ChannelPointer) -> Vec<u8> {
 pub fn decode_channel(bytes: &[u8]) -> Result<ChannelPointer> {
     let root = flatbuffers::root::<fb::ChannelPointer>(bytes).context("invalid ChannelPointer")?;
     let mut entries = Vec::new();
-    for e in root.entries().context("missing entries")? {
+    for e in root.entries() {
         let rollout = e.rollout_permille();
         ensure!(rollout <= 1000, "rollout_permille {rollout} > 1000");
         entries.push(ChannelEntry {
@@ -69,7 +69,6 @@ pub fn decode_channel(bytes: &[u8]) -> Result<ChannelPointer> {
             version: e.version().unwrap_or_default().to_string(),
             manifest_sha256: e
                 .manifest_sha256()
-                .context("missing manifest_sha256")?
                 .bytes()
                 .try_into()
                 .map_err(|_| anyhow::anyhow!("manifest_sha256 must be 32 bytes"))?,
@@ -151,7 +150,7 @@ pub fn encode_keyset(k: &KeySet) -> Vec<u8> {
 pub fn decode_keyset(bytes: &[u8]) -> Result<KeySet> {
     let root = flatbuffers::root::<fb::KeySet>(bytes).context("invalid KeySet")?;
     let mut release_keys = Vec::new();
-    for r in root.release_keys().context("missing release_keys")? {
+    for r in root.release_keys() {
         let public: [u8; 32] = r
             .ed25519_public()
             .context("missing public key")?
@@ -282,15 +281,23 @@ mod old_launcher_compat {
     }
 
     #[test]
-    fn a_pointer_without_backups_is_byte_identical_to_build4() {
+    fn a_pointer_without_backups_omits_the_backup_vtable_slot_like_build4() {
         // Arrange
         let pointer = sample();
+        let build4 = unhex(BUILD4_POINTER_HEX);
 
         // Act
         let bytes = encode_channel(&pointer);
 
-        // Assert
-        assert_eq!(bytes, unhex(BUILD4_POINTER_HEX));
+        // Assert: `flatc-rs-compiler 0.3.1+` packs table fields by alignment
+        // (saving padding bytes relative to build 4's 0.1.0 emitter), while
+        // keeping the exact same 16-byte vtable (slot 16 omitted) and full
+        // wire compatibility with build-4 readers.
+        let root = flatbuffers::root::<fb::ChannelPointer>(&bytes).unwrap();
+        let vtable_len = root._tab.vtable().num_bytes();
+        assert_eq!(vtable_len, 16, "backup_base_urls slot 16 must be omitted");
+        assert_eq!(build4_view(&bytes), build4_view(&build4));
+        assert_eq!(decode_channel(&bytes).unwrap(), pointer);
     }
 
     #[test]

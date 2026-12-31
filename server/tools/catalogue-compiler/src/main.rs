@@ -1205,7 +1205,7 @@ fn skill<'a>(
             move_type: Some(move_type),
             direction: x.direction,
             position: x.position,
-            follow: x.follow,
+            follow_: x.follow,
             cast_action: x.cast_action,
             appendable: x.appendable,
             unlock: Some(unlock),

@@ -21,10 +21,10 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [build-dependencies]
-flatc-rs-compiler = "0.1.0"
+flatc-rs-compiler = "0.3.1"
 
 [dev-dependencies]
-flatc-rs-compiler = "0.1.0"
+flatc-rs-compiler = "0.3.1"
 http-body-util = "0.1"
 tempfile = "3"
 futures-util = { version = "0.3", default-features = false }

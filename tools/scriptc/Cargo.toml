@@ -6,7 +6,7 @@ publish = false
 build = "build.rs"
 
 [build-dependencies]
-flatc-rs-compiler = "0.1.0"
+flatc-rs-compiler = "0.3.1"
 
 [dependencies]
 anyhow = "1"

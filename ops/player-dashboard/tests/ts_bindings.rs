@@ -19,7 +19,7 @@ fn generated() -> BTreeMap<PathBuf, String> {
     let source = std::fs::read_to_string(manifest().join("../../schema/ops/player_dashboard.fbs")).unwrap();
     let compiled = flatc_rs_compiler::compile_single(&source).unwrap();
     let files =
-        flatc_rs_compiler::generate_typescript_modules(&compiled.schema, &TsCodeGenOptions::default(), "player_dashboard")
+        flatc_rs_compiler::generate_typescript(&compiled.schema, &TsCodeGenOptions::default(), "player_dashboard")
             .unwrap();
     files.into_iter().map(|f| (PathBuf::from(&f.path), format!("{HEADER}{}", f.code))).collect()
 }

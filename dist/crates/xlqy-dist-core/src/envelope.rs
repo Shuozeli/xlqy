@@ -126,22 +126,16 @@ pub fn parse_unverified(bytes: &[u8]) -> Result<Unverified> {
     };
     let signed = flatbuffers::root_with_opts::<fb::Signed>(&opts, bytes)
         .context("envelope is not a valid Signed FlatBuffer")?;
-    let payload = signed
-        .payload()
-        .context("missing payload")?
-        .bytes()
-        .to_vec();
+    let payload = signed.payload().bytes().to_vec();
     let mut signatures = Vec::new();
-    for sig in signed.signatures().context("missing signatures")? {
+    for sig in signed.signatures() {
         let key_id: [u8; 8] = sig
             .key_id()
-            .context("missing key id")?
             .bytes()
             .try_into()
             .map_err(|_| anyhow::anyhow!("key id must be 8 bytes"))?;
         let signature: [u8; 64] = sig
             .ed25519()
-            .context("missing signature bytes")?
             .bytes()
             .try_into()
             .map_err(|_| anyhow::anyhow!("signature must be 64 bytes"))?;

@@ -307,9 +307,9 @@ dependencies = [
 
 [[package]]
 name = "flatc-rs-compiler"
-version = "0.1.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a88bc9ef9c761d56681624eab4ca82d653ce404eb1107834fdea5c833ae39cf9"
+checksum = "dffb477bff028e71024f98f782becd784999098265659c2af66fab53e8aa37a4"
 dependencies = [
  "flatbuffers",
  "serde",

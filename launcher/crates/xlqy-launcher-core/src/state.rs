@@ -148,7 +148,7 @@ pub fn decode(bytes: &[u8]) -> Result<InstallState> {
             Ok(Installed {
                 build_seq: v.build_seq(),
                 version: v.version().to_string(),
-                manifest_sha256: hash32(v.manifest_sha256(), "manifest_sha256")?,
+                manifest_sha256: hash32(Some(v.manifest_sha256()), "manifest_sha256")?,
             })
         })
         .transpose()
@@ -157,7 +157,7 @@ pub fn decode(bytes: &[u8]) -> Result<InstallState> {
     for c in root.channels().into_iter().flatten() {
         channels.insert(
             c.channel().to_string(),
-            (c.seq(), hash32(c.pointer_sha256(), "pointer_sha256")?),
+            (c.seq(), hash32(Some(c.pointer_sha256()), "pointer_sha256")?),
         );
     }
     Ok(InstallState {

@@ -1856,7 +1856,7 @@ fn decode_skill_template(value: p::SkillTemplateStorage<'_>) -> anyhow::Result<S
         move_type: skill_string(value.move_type(), "move type")?,
         direction: value.direction(),
         position: value.position(),
-        follow: value.follow(),
+        follow: value.follow_(),
         cast_action: value.cast_action(),
         appendable: value.appendable(),
         unlock: SkillUnlock {

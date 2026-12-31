@@ -19,5 +19,5 @@ xlqy-core = { path = "../core" }
 engine-client = { git = "https://github.com/Shuozeli/realmkit", rev = "50649bb5b50910d3d886b395d5d3aac6d36526bd" }
 
 [build-dependencies]
-flatc-rs-compiler = "0.1.0"
+flatc-rs-compiler = "0.3.1"
 serde_json = "1"
