@@ -243,7 +243,7 @@ async fn mounted_due_support_dismount_refusal_pursues_enemy_in_the_same_callback
             skill.skill_id == support_id
                 && skill.active_castable
                 && skill.ready
-                && skill.resources_available
+                && skill.shortage.is_none()
         }));
     }
     // Establish the connection's MainLoop epoch before the due callback.

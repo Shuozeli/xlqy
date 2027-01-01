@@ -27748,6 +27748,126 @@
    "note": "3.0.8 concise copy"
   },
   {
+   "key": "打怪 · 只打勾选的品质",
+   "source": "打怪 · 只打勾选的品质",
+   "source_sha256": "7ee4b6904c1508e6d2e9d8caaa416f3d0227ef35f59e0a43f875de574beb2b68",
+   "target": "Attack checked grades only",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "按全名过滤（每行一个）",
+   "source": "按全名过滤（每行一个）",
+   "source_sha256": "847542bda90b0958bd401ff19a295ad5d6f32079f8ec1e927b302f71dd516f8d",
+   "target": "Exact name per line",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "只拾取名单中的物品（全名）",
+   "source": "只拾取名单中的物品（全名）",
+   "source_sha256": "9ce078befb4b6770da468803352eb4defe766f290e7c150f322be2b182417584",
+   "target": "Pick up listed items",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "只采集名单中的资源（全名）",
+   "source": "只采集名单中的资源（全名）",
+   "source_sha256": "cf249f2fcb3049dd985a5956f6f133b5e7a35d704ed09d7b3db618805d1756f6",
+   "target": "Gather listed plants",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "只挖掘名单中的矿藏（全名）",
+   "source": "只挖掘名单中的矿藏（全名）",
+   "source_sha256": "e096803dd51c3c63b113f1b14c0d029b7188bb8d3a36a7ff08a3d8d8bb4074d0",
+   "target": "Mine listed ores",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "品质未选、名单为空，无法打怪",
+   "source": "品质未选、名单为空，无法打怪",
+   "source_sha256": "76ef963ca9dd81046405f3b30f4f7fb9884fdd4aee5b3ce3e6d54c5f4d5870d4",
+   "target": "No grades or names selected",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "未选品质，无法打怪！请恢复全选",
+   "source": "未选品质，无法打怪！请恢复全选",
+   "source_sha256": "38abde37037df45a6c100ed349830e3a3a09641cb4dd839a4282acbc5e99b1e6",
+   "target": "No attacks! Select grades.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "名单为空！填全名或关闭名称过滤",
+   "source": "名单为空！填全名或关闭名称过滤",
+   "source_sha256": "9fbddb865aa7c74ffbd6a4b9631a790425d6fc5f53c75d84261d1b82b026bbbf",
+   "target": "List empty! Add names or turn off.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "恢复全选",
+   "source": "恢复全选",
+   "source_sha256": "ddda5fcc701909292b49d183e2e9e0c59e55760cdde487f40210bca6726b557b",
+   "target": "All",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "名称名单为空",
+   "source": "名称名单为空",
+   "source_sha256": "65fcbaca90d471c4646aadb78c473607e54464f82080711145802b26108e6633",
+   "target": "Name list empty",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "关掉逃跑仍跳过勾选色",
+   "source": "关掉逃跑仍跳过勾选色",
+   "source_sha256": "91f46eae658a66151b608871b50edb41f7d105e5086ed0e307d1448231926f47",
+   "target": "Always skip checked",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "关闭自动逃跑后，仍会跳过这里勾选的颜色。想打该颜色，请取消勾选。",
+   "source": "关闭自动逃跑后，仍会跳过这里勾选的颜色。想打该颜色，请取消勾选。",
+   "source_sha256": "8cca2199872c7866007bc473b5e4a479c0a39662413447b8ad60b055e314e118",
+   "target": "Checked colors are skipped even when auto escape is off. Uncheck a color to fight it.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
    "key": "常规",
    "source": "常规",
    "source_sha256": "40fae00b7c6d8ac0cd85538a3e7fc83236c89bbcdb12577e1eb8b522b739dd77",

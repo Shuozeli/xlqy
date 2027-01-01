@@ -60,7 +60,7 @@ pub(super) fn plan<'a>(
     else {
         return Plan::Fight;
     };
-    if !skill.active_castable || !skill.resources_available {
+    if !skill.active_castable || skill.shortage.is_some() {
         return Plan::Fight;
     }
     if skill.ready {

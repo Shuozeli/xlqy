@@ -2,12 +2,14 @@
 import { Stack, Switch } from '@mantine/core';
 import type { AssistantConfig } from '../../../app/social_model';
 import { useDriver } from '../../store/driver_context';
+import { GradeControls } from './FilterPage';
 import { t } from '../../../app/i18n';
 
 export function ActivitiesPage({ config }: { readonly config: AssistantConfig }) {
   const actions = useDriver().assistantConfig;
   return (
     <Stack gap="sm">
+      <GradeControls config={config} compact />
       {config.activities.map((row) => (
         <Switch
           key={row.key}

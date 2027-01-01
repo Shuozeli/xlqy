@@ -4,6 +4,7 @@ use xlqy_core::assistant::filters::{Config, LegacyGroup, NameFilter, View};
 
 pub(super) fn project(config: &AssistantConfigState) -> View {
     let mut view = View {
+        combat_enabled: config.activities.iter().any(|a| a.kind == 4 && a.enabled),
         config: Config::default(),
         legacy: vec![],
     };

@@ -4,6 +4,11 @@ impl Config {
     /// Apply one typed draft edit; adapters decide when it is saved.
     pub fn apply(&mut self, edit: Edit) -> Result<bool, EditError> {
         match edit {
+            Edit::AllGrades => {
+                let changed = !self.excluded_grades.is_empty();
+                self.excluded_grades.clear();
+                Ok(changed)
+            }
             Edit::Enabled(kind, enabled) => {
                 let filter = self.get_mut(kind);
                 let changed = filter.enabled != enabled;

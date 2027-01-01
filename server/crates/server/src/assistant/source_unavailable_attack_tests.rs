@@ -27,7 +27,7 @@ fn unavailable_attack_pursues_or_swings_at_the_same_enemy_instead_of_suspending(
             "empty" => actor.quick_skill_ids[0].clear(),
             "unlearned" => actor.quick_skill_ids[0] = "not-learned".into(),
             "cooldown" => bound.ready = false,
-            "resources" => bound.resources_available = false,
+            "resources" => bound.shortage = Some(crate::skills::CastShortage::Thew),
             "passive" => bound.active_castable = false,
             "interval" => runtime.slot_timers.consume(TimerIndex::for_slot(false, 0)),
             _ => {}
@@ -64,7 +64,7 @@ fn a_swing_in_progress_is_left_alone_until_a_skill_can_be_paid_for() {
     let mut runtime = running(config(vec![activity(ActivityKind::Combat)]));
     let mut actor = player();
     let mut bound = skill("fire", 100);
-    bound.resources_available = false;
+    bound.shortage = Some(crate::skills::CastShortage::Thew);
     let targets = [target("enemy", "强盗", TargetCapability::Enemy, 1_010)];
     runtime.tick(1, &actor, &targets, std::slice::from_ref(&bound));
     actor.basic_attack_target = "enemy".into();
@@ -73,7 +73,7 @@ fn a_swing_in_progress_is_left_alone_until_a_skill_can_be_paid_for() {
     // Act
     let swinging = runtime.tick(1_001, &actor, &targets, std::slice::from_ref(&bound));
     let attempts = runtime.source_attempt_count;
-    bound.resources_available = true;
+    bound.shortage = None;
     let paid = runtime.tick(2_001, &actor, &targets, &[bound]);
 
     // Assert: each callback of the fight counts towards giving up.

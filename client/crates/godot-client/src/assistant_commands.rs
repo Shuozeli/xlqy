@@ -182,6 +182,9 @@ pub fn set_event(path: &str, value: i32, shown: &Shown) -> Option<Vec<ui::UiEven
                 activity: activity(key)?,
             })
         }
+        ["filter", "grade", "all"] => ui::UiEvent::AssistantFilters(filters::Command::Edit(
+            filters::Edit::AllGrades,
+        )),
         ["filter", "grade", grade] => ui::UiEvent::AssistantFilters(filters::Command::Edit(
             filters::Edit::AttackGrade(grade.parse().ok()?, on),
         )),

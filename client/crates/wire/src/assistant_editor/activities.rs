@@ -25,8 +25,13 @@ impl AssistantConfigEditor {
             return xlqy_core::tr!("全部目标").to_string();
         };
         let mut parts = Vec::new();
-        if !filter.include_exact_names.is_empty() {
-            parts.push(xlqy_core::tr!("仅 {} 项", filter.include_exact_names.len()));
+        if filter.name_filter_enabled != Some(false) {
+            let count = filter.include_exact_names.iter().filter(|s| !s.trim().is_empty()).count();
+            if count > 0 {
+                parts.push(xlqy_core::tr!("仅 {} 项", count));
+            } else if filter.name_filter_enabled == Some(true) {
+                parts.push(xlqy_core::tr!("名称名单为空").to_owned());
+            }
         }
         let excluded = filter.exclude_exact_names.len() + filter.excluded_monster_grades.len();
         if excluded > 0 {

@@ -218,6 +218,10 @@ fn nearby_names_fit_each_filter() {
 #[test]
 fn a_monster_grade_switch_names_the_wire_grade() {
     // Arrange / Act
+    assert!(matches!(
+        set_event("filter.grade.all", 1, &SHOWN).unwrap().as_slice(),
+        [ui::UiEvent::AssistantFilters(filters::Command::Edit(filters::Edit::AllGrades))]
+    ));
     let blue = set_event("filter.grade.3", 0, &SHOWN);
     let unknown = set_event("filter.grade.x", 0, &SHOWN);
     // Assert

@@ -17,12 +17,14 @@ export function CommitText({
   value,
   disabled,
   multiline,
+  emptyWarning,
   onCommit,
 }: {
   readonly label: string;
   readonly value: string;
   readonly disabled?: boolean;
   readonly multiline?: boolean;
+  readonly emptyWarning?: string | undefined;
   readonly onCommit: (value: string) => void;
 }) {
   const { draft, setDraft, editing } = useDraft(value);
@@ -39,7 +41,7 @@ export function CommitText({
     },
   };
   return multiline ? (
-    <Textarea {...common} autosize minRows={3} maxRows={10} onChange={(event) => setDraft(event.currentTarget.value)} />
+    <Textarea {...common} error={!draft.trim() ? emptyWarning : undefined} autosize minRows={3} maxRows={10} onChange={(event) => setDraft(event.currentTarget.value)} />
   ) : (
     <TextInput {...common} onChange={(event) => setDraft(event.currentTarget.value)} />
   );

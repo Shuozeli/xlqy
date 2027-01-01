@@ -26,10 +26,10 @@ pub const ESCAPE_COLORS: [(Color, &str); 4] = [
 
 /// Source 目标过滤 groups: kind, title, checkbox caption.
 pub const FILTER_GROUPS: [(Kind, &str, &str); 4] = [
-    (Kind::Pickup, "拾取过滤", "只拾取含有下列名称的物品"),
-    (Kind::Combat, "打怪过滤", "只攻击含有下列名称的怪物"),
-    (Kind::Gather, "采集过滤", "只采集含有下列名称的资源"),
-    (Kind::Mine, "挖矿过滤", "只挖掘含有下列名称的矿藏"),
+    (Kind::Pickup, "拾取过滤", "只拾取名单中的物品（全名）"),
+    (Kind::Combat, "打怪过滤", "按全名过滤（每行一个）"),
+    (Kind::Gather, "采集过滤", "只采集名单中的资源（全名）"),
+    (Kind::Mine, "挖矿过滤", "只挖掘名单中的矿藏（全名）"),
 ];
 
 /// Source 自动聊天 channels (公聊 … 帮派; 私聊 is not offered).
@@ -47,6 +47,7 @@ pub enum AssistantPageEdit {
     FilterLines { activity: u8, lines: String },
     /// Whether 自动打怪 attacks this grade; `row` indexes `MONSTER_GRADES`.
     AttackGrade { row: u32, attack: bool },
+    AllGrades,
     /// 清除此组旧规则 (draft only; saved with 保存).
     DiscardLegacyFilter { activity: u8 },
     /// `row` indexes [`MEDITATION_RESOURCES`].
@@ -81,6 +82,9 @@ pub(crate) fn apply(editor: &mut AssistantConfigEditor, edit: AssistantPageEdit)
             if let Some(kind) = Kind::from_activity(activity) {
                 editor.edit_filters(FilterCommand::Edit(FilterEdit::Lines(kind, lines)));
             }
+        }
+        AssistantPageEdit::AllGrades => {
+            editor.edit_filters(FilterCommand::Edit(FilterEdit::AllGrades));
         }
         AssistantPageEdit::AttackGrade { row, attack } => {
             if let Some((grade, _)) = MONSTER_GRADES.get(row as usize) {

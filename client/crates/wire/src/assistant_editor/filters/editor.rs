@@ -17,7 +17,7 @@ impl AssistantConfigEditor {
                 }
                 let kind = match &edit {
                     Edit::Enabled(kind, _) | Edit::Lines(kind, _) => *kind,
-                    Edit::AttackGrade(..) => Kind::Combat,
+                    Edit::AttackGrade(..) | Edit::AllGrades => Kind::Combat,
                 };
                 let mut config = view.config;
                 match config.apply(edit) {

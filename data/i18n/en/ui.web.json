@@ -4150,6 +4150,46 @@
    "status": "locked",
    "checks": [],
    "note": "3.0"
+  },
+  {
+   "key": "只打勾选的品质，开启名称过滤后还须符合名单",
+   "source": "只打勾选的品质，开启名称过滤后还须符合名单",
+   "source_sha256": "147b4affc95012494d6a4d38059c163272e68df1b20bb15a18191189d49d3c8a",
+   "target": "Only checked grades are attacked. If enabled, the name list must also match.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "未选品质，无法打怪！请点恢复全选。",
+   "source": "未选品质，无法打怪！请点恢复全选。",
+   "source_sha256": "c06767349659babea0db0b74fee85ebcba1724f7cc23a565796513a5c32fd5ee",
+   "target": "No grades selected. Choose All to attack again.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "打怪名单为空，请填写完整怪名或关闭名称过滤。",
+   "source": "打怪名单为空，请填写完整怪名或关闭名称过滤。",
+   "source_sha256": "976756986d4d90e1ce65d850fadeb560274feb716f5b2a9e4eda8f7e25bfa2a3",
+   "target": "No monsters listed. Enter exact names or disable the name filter.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "名单为空，请填写全名或关闭名称过滤。",
+   "source": "名单为空，请填写全名或关闭名称过滤。",
+   "source_sha256": "eb7ca128c06500e2548ea903057e87a31db8afc88abc9b7423306af095fb08a8",
+   "target": "Empty list. Enter exact names or disable this filter.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
   }
  ]
 }

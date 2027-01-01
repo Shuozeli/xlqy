@@ -15860,6 +15860,166 @@
    "status": "locked",
    "checks": [],
    "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "仙侣助手：未勾选任何怪物品质，不会打怪。请到「过滤助手」点「恢复全选」。",
+   "source": "仙侣助手：未勾选任何怪物品质，不会打怪。请到「过滤助手」点「恢复全选」。",
+   "source_sha256": "62237572b75f13449046bb82a6a402611c2bc2063cdc53df5a7316cd112814b7",
+   "target": "Assistant: No grades selected. Choose All in Filters to attack again.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：打怪名称名单为空，请填写完整怪名或关闭名称过滤。",
+   "source": "仙侣助手：打怪名称名单为空，请填写完整怪名或关闭名称过滤。",
+   "source_sha256": "5f1faf6561100e8f76c3dae6b7ab90ab49892e65efb5dc5119df44a130f62a63",
+   "target": "Assistant: Empty monster list. Enter exact names or disable the name filter.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：附近的怪都被过滤了。请在「过滤助手」勾选对应品质，检查怪名是否完全一致。",
+   "source": "仙侣助手：附近的怪都被过滤了。请在「过滤助手」勾选对应品质，检查怪名是否完全一致。",
+   "source_sha256": "5d84dd963e42dd174d282f9ee7aeb05e42862da864aa90e5c61f61357094019b",
+   "target": "Assistant: All nearby monsters are filtered out. Check their grades and exact names in Filters.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：逃跑设置排除了附近可打的怪。关闭总开关仍会跳过所选颜色，请取消勾选对应颜色。",
+   "source": "仙侣助手：逃跑设置排除了附近可打的怪。关闭总开关仍会跳过所选颜色，请取消勾选对应颜色。",
+   "source_sha256": "f747360a4e678b27d4df88fa7e7e747e7863122f1714b1bc7efbb21328443553",
+   "target": "Assistant: Escape colors exclude nearby monsters even with escape off. Uncheck the matching colors.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：自动逃跑持续触发，已暂停打怪。请换个安全地点或调整逃跑颜色。",
+   "source": "仙侣助手：自动逃跑持续触发，已暂停打怪。请换个安全地点或调整逃跑颜色。",
+   "source_sha256": "84ef5f1fcbd67a014dd772b218930d23dc1c0a05d57fef7816c353b3c5896281",
+   "target": "Assistant: Auto escape keeps interrupting combat. Move to safety or adjust escape colors.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：自动打坐中，恢复后继续打怪。可补药或调整打坐阈值。",
+   "source": "仙侣助手：自动打坐中，恢复后继续打怪。可补药或调整打坐阈值。",
+   "source_sha256": "09ab774a80651c5309570a74e6f9c19bf0c80682f67fac1c9d2d2325e9180e0b",
+   "target": "Assistant: Meditating. Combat resumes after recovery. Use potions or adjust meditation thresholds.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：自动打坐时被追击，正在躲避。请先补药或到安全处恢复。",
+   "source": "仙侣助手：自动打坐时被追击，正在躲避。请先补药或到安全处恢复。",
+   "source_sha256": "4ba37894383fbacf74a3363150af363cb7893a4293afeba361ba20eeb26af1bc",
+   "target": "Assistant: Evading pursuit during meditation. Use potions or recover somewhere safe.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：多次寻路失败，暂时跳过附近的怪。请移到障碍物另一侧或更换挂机点。",
+   "source": "仙侣助手：多次寻路失败，暂时跳过附近的怪。请移到障碍物另一侧或更换挂机点。",
+   "source_sha256": "230944ccf21b1a14caa1c943cbb9f3ee9ccc7ae5b2fe7d95b05bb097ad8e0fa9",
+   "target": "Assistant: Repeated path failures. Nearby monsters are temporarily skipped. Move around the obstacle or change areas.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：攻击技能的使用条件未满足。请检查目标数量、首领限制和生命、体力、法力门槛。",
+   "source": "仙侣助手：攻击技能的使用条件未满足。请检查目标数量、首领限制和生命、体力、法力门槛。",
+   "source_sha256": "38d4c63415aa901bde8c730cf198228329620a96c8c503081f96b4b637caaeb8",
+   "target": "Assistant: Attack conditions unmet. Check enemy count, boss restrictions and HP, stamina or mana thresholds.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：没有可用攻击技能。请把已学的攻击技能放到快捷栏，并启用对应攻击栏。",
+   "source": "仙侣助手：没有可用攻击技能。请把已学的攻击技能放到快捷栏，并启用对应攻击栏。",
+   "source_sha256": "4ef892ed0483a060c44c38646aea432473737902eecd7bbee8d0ac8ef768fd67",
+   "target": "Assistant: No usable attack skill. Put a learned attack on the hotbar and enable its attack slot.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：体力不足，无法释放攻击技能。请补充体力或换低消耗技能。",
+   "source": "仙侣助手：体力不足，无法释放攻击技能。请补充体力或换低消耗技能。",
+   "source_sha256": "69430421d8a8d07ffc0fc359cd5866d311672461c8c162e56d50b3785c5bf494",
+   "target": "Assistant: Not enough stamina. Restore stamina or use a cheaper attack.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：法力不足，无法释放攻击技能。请补充法力或换低消耗技能。",
+   "source": "仙侣助手：法力不足，无法释放攻击技能。请补充法力或换低消耗技能。",
+   "source_sha256": "be05ffbbc96847013ed6d918cef8dc501fdf3005217084b512936aa59da59532",
+   "target": "Assistant: Not enough mana. Restore mana or use a cheaper attack.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：生命不足，无法释放攻击技能。请先补血。",
+   "source": "仙侣助手：生命不足，无法释放攻击技能。请先补血。",
+   "source_sha256": "503824a255b5456df09cfb2e26c42e122875cc63da074c701fd2c09393324948",
+   "target": "Assistant: Not enough HP for attack skills. Heal first.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：怒气不足，请换用不消耗怒气的攻击技能。",
+   "source": "仙侣助手：怒气不足，请换用不消耗怒气的攻击技能。",
+   "source_sha256": "316ba77767dcae7d8ab161177ab53bb4113431f6ef5dbae644f6a8b3f10dafb6",
+   "target": "Assistant: Not enough rage. Use a skill that does not require rage.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：缺少施法物品，请补齐物品或换用其他攻击技能。",
+   "source": "仙侣助手：缺少施法物品，请补齐物品或换用其他攻击技能。",
+   "source_sha256": "0fd46ce8a2e89ac3886eaa0d532c5ad6a945d293992fb311a46d5ab2382d7fdb",
+   "target": "Assistant: Missing a casting item. Restock or switch skills.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "仙侣助手：目标持续未受己方伤害。请检查宠物或召唤物的状态和距离，或启用角色攻击技能。",
+   "source": "仙侣助手：目标持续未受己方伤害。请检查宠物或召唤物的状态和距离，或启用角色攻击技能。",
+   "source_sha256": "175d27aeeff77e6c4645dadbe03f236a5c650b0f92ffe95b9d21c89662019208",
+   "target": "Assistant: Your party isn't hurting the target. Check your pet or summon's status and range, or enable attack skills.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
   }
  ]
 }

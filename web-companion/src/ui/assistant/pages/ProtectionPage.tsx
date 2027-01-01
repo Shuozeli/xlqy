@@ -39,7 +39,7 @@ export function ProtectionPage({ config }: { readonly config: AssistantConfig })
       </Card>
       <Card withBorder radius="md" padding="sm">
         <Text fw={600} mb="xs">
-          自动逃跑{config.escapeEnabled ? '' : t('（未开启，在「基本」里开启）')}
+          {t('自动逃跑')}{config.escapeEnabled ? '' : t('（未开启，在「基本」里开启）')}
         </Text>
         <Group gap="md">
           {pages.escape.map((row) => (
@@ -52,6 +52,7 @@ export function ProtectionPage({ config }: { readonly config: AssistantConfig })
             />
           ))}
         </Group>
+        <Text size="sm" mt="xs">{t('关闭自动逃跑后，仍会跳过这里勾选的颜色。想打该颜色，请取消勾选。')}</Text>
       </Card>
       <Card withBorder radius="md" padding="sm">
         <Switch

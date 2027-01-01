@@ -13,6 +13,7 @@ mod companions;
 #[cfg(test)]
 mod decision_clock;
 pub(crate) mod default_attack;
+mod diagnostics;
 mod efficiency;
 pub(crate) mod escape;
 pub(crate) mod filters;
@@ -200,6 +201,8 @@ pub struct TargetObservation {
     /// Source `IsNpcCanBeAttack` is checked while acquiring an AutoAttack
     /// target; a retained target and resource counterattack use other paths.
     pub source_attack_eligible: bool,
+    /// Passes the other acquisition checks, but an escape color vetoed it.
+    pub(crate) blocked_by_escape: bool,
     pub x: u16,
     pub y: u16,
     /// Source NPC_DIE is authoritative even when a stale HP value is positive.
@@ -275,7 +278,7 @@ pub struct SkillObservation {
     /// offensive single-entity skill. An auxiliary row never self-casts it.
     pub requires_enemy_target: bool,
     pub ready: bool,
-    pub resources_available: bool,
+    pub(crate) shortage: Option<crate::skills::CastShortage>,
     pub target_range_x: u16,
     pub target_range_y: u16,
     pub aoe_range_x: u16,
@@ -571,7 +574,7 @@ pub struct Runtime {
     presented_statistics: AssistantStatistics,
     statistics_baseline: (i64, i64),
     statistics_refresh_due: bool,
-    filtered_out: filters::FilteredOut,
+    combat_notice: diagnostics::CombatNotice,
     /// Process-unique receipt IDs already observed by this connection. Retain
     /// through Clear/Run/Stop so delayed online-state clones cannot recount;
     /// a bounded window of the newest ids (see `recent_receipts`).
@@ -676,7 +679,7 @@ impl Default for Runtime {
             presented_statistics: AssistantStatistics::default(),
             statistics_baseline: (0, 0),
             statistics_refresh_due: false,
-            filtered_out: filters::FilteredOut::default(),
+            combat_notice: diagnostics::CombatNotice::default(),
             seen_item_receipts: recent_receipts::RecentReceipts::default(),
             started_at_server_ms: 0,
             current_skill_id: String::new(),
@@ -865,6 +868,9 @@ impl Runtime {
 
     pub fn update_config(&mut self, config: Config) -> Result<Vec<Intent>, ConfigError> {
         config.validate()?;
+        if self.config.as_ref() != Some(&config) {
+            self.combat_notice.interrupt();
+        }
         self.config = Some(config);
         // Source Button4Click applies and saves settings without restarting the
         // assistant or resetting its cached target, source exclusions, and
@@ -1018,6 +1024,11 @@ impl Runtime {
         }
 
         let fight_went_forward = self.observe_combat_progress(targets);
+        // The contribution ledger includes pets and summons. Only actual
+        // progress restarts the diagnostic wait, retaining the shared throttle.
+        if fight_went_forward {
+            self.combat_notice.interrupt();
+        }
         self.watch_fight(player, targets, now_ms);
         if let Some(selection) = self.efficiency_tick(player, fight_went_forward) {
             return vec![Intent::UseEfficiencyCharm {
@@ -1114,8 +1125,6 @@ impl Runtime {
                 lost_cached_resource,
             )
             .filter(|(kind, _)| !(lost_cached_combat && *kind == ActivityKind::Combat));
-        let only_filtered = selected.is_none() && self.filter_hides_every_monster(targets);
-        self.filtered_out.observe(self.run_id, now_ms, only_filtered);
         // AutoPickItem rescans its ordered list every normal callback; it has
         // no cached item target like AutoGet/AutoDig/AutoAttack do.
         let pickup_reselected = self.target.as_ref().is_some_and(|lease| {
@@ -1812,24 +1821,6 @@ impl Runtime {
         Some(self.navigate_roam())
     }
 
-    /// Monsters are near, and the filter leaves out each of them.
-    fn filter_hides_every_monster(&self, targets: &[TargetObservation]) -> bool {
-        let combat = self.config.as_ref().and_then(|config| {
-            config
-                .activities
-                .iter()
-                .find(|activity| activity.enabled && activity.kind == ActivityKind::Combat)
-        });
-        let Some(combat) = combat else {
-            return false;
-        };
-        let mut monsters = targets
-            .iter()
-            .filter(|target| target.supports(ActivityKind::Combat) && target.source_attack_eligible)
-            .peekable();
-        monsters.peek().is_some() && monsters.all(|target| !combat.filter.matches(target))
-    }
-
     /// Whether it has chosen this one, now or before something more urgent.
     fn is_after(&self, entity_id: &str) -> bool {
         [&self.target, &self.resource_resume_target, &self.pickup_resume_combat_target]
@@ -2467,6 +2458,18 @@ pub(crate) fn observe_world(
                 }
                 _ => return None,
             };
+            let eligible = capability != TargetCapability::Enemy
+                || (matches!(npc.source_action, 1 | 2)
+                    && npc.state != EntityState::Dead
+                    && world.data.passability.is_source_assistant_attack_line_clear(
+                        &player.map, player.x, player.y, npc.x, npc.y,
+                    ));
+            let blocked_by_escape = eligible
+                && capability == TargetCapability::Enemy
+                && !source_escape_allows_attack(
+                    &player.assistant_profile.config.escape,
+                    npc.template.source_class,
+                );
             Some(TargetObservation {
                 entity_id: npc.id.clone(),
                 template_id: npc.template.template_id.clone(),
@@ -2479,23 +2482,8 @@ pub(crate) fn observe_world(
                 targets_player: source_npcs::in_source_npc_list(npc)
                     && npc.target_kind == NpcTargetKind::Player
                     && npc.target_player == player.name,
-                source_attack_eligible: capability != TargetCapability::Enemy
-                    || (matches!(npc.source_action, 1 | 2)
-                        && npc.state != EntityState::Dead
-                        && source_escape_allows_attack(
-                            &player.assistant_profile.config.escape,
-                            npc.template.source_class,
-                        )
-                        && world
-                            .data
-                            .passability
-                            .is_source_assistant_attack_line_clear(
-                                &player.map,
-                                player.x,
-                                player.y,
-                                npc.x,
-                                npc.y,
-                            )),
+                source_attack_eligible: eligible && !blocked_by_escape,
+                blocked_by_escape,
                 x: npc.x,
                 y: npc.y,
                 source_dead: npc.state == EntityState::Dead,
@@ -2532,6 +2520,7 @@ pub(crate) fn observe_world(
             boss_kind: 0,
             targets_player: false,
             source_attack_eligible: true,
+            blocked_by_escape: false,
             x: item.x,
             y: item.y,
             source_dead: false,
@@ -2563,8 +2552,10 @@ pub(crate) fn observe_world(
                 requires_enemy_target: function == crate::skills::SourceSkillFunction::Catch
                     || (function.is_offensive() && template.target == "ENTITY"),
                 ready: entry.cooldown_ticks == 0 && player.pending_skill_cast.is_none(),
-                resources_available: crate::skills::source_cast_resources_available(player, &level)
-                    && crate::inventory::has_skill_cast_item(player, &level.req_item),
+                shortage: crate::skills::source_cast_shortage(player, &level).or_else(|| {
+                    (!crate::inventory::has_skill_cast_item(player, &level.req_item))
+                        .then_some(crate::skills::CastShortage::Item)
+                }),
                 target_range_x: range.0,
                 target_range_y: range.1,
                 aoe_range_x: aoe,
@@ -3454,6 +3445,9 @@ fn percent(current: i32, maximum: i32) -> u8 {
 
 #[cfg(test)]
 mod tests {
+    mod diagnostics_tests {
+        include!("assistant/diagnostics_tests.rs");
+    }
     mod source_filters {
         include!("assistant/filters/runtime_tests.rs");
     }
@@ -3582,6 +3576,7 @@ mod tests {
             boss_kind: 0,
             targets_player: false,
             source_attack_eligible: true,
+            blocked_by_escape: false,
             x,
             y: 1_000,
             source_dead: capability == TargetCapability::SkinnableCorpse,
@@ -3629,7 +3624,7 @@ mod tests {
             offensive: true,
             requires_enemy_target: false,
             ready: true,
-            resources_available: true,
+            shortage: None,
             target_range_x: range,
             target_range_y: range,
             aoe_range_x: range,
@@ -4054,7 +4049,7 @@ mod tests {
                 offensive: true,
                 requires_enemy_target: false,
                 ready: true,
-                resources_available: true,
+                shortage: None,
                 target_range_x: 100,
                 target_range_y: 100,
                 aoe_range_x: 100,

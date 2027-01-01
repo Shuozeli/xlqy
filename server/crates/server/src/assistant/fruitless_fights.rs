@@ -165,7 +165,7 @@ impl Runtime {
         if self.told.fight.take() {
             lines.push(xlqy3_shared::tr!("仙侣助手：这只怪打了很久，生命没有少下去，先去打别的怪。如果总是这样，请换一张怪物等级低一点的地图，或者看看攻击技能和宠物。").to_owned());
         }
-        lines.extend(self.filtered_out.take());
+        lines.extend(self.combat_notice.take());
         lines
     }
 }

@@ -1,31 +1,7 @@
-//! What the player reads when the monster filter leaves nothing to fight.
-//! Without these lines an assistant that only walks looks broken.
+//! Check exact monster names on save. Runtime reminders live in diagnostics.
 use std::collections::BTreeSet;
 
-use super::super::reminder::{Pace, Reminder};
 use xlqy3_shared::models::{StoredAssistantActivityKind, StoredAssistantConfig};
-
-/// Monsters stand around for this long, all of them left out by the filter.
-const PACE: Pace = Pace {
-    after: 10_000,
-    again: 300_000,
-};
-
-/// Whether to tell the player that the filter leaves out every monster near.
-#[derive(Debug, Clone, Default)]
-pub(crate) struct FilteredOut(Reminder);
-
-impl FilteredOut {
-    pub(crate) fn observe(&mut self, run_id: u64, now_ms: u64, only_filtered: bool) {
-        self.0.observe(run_id, now_ms, only_filtered, PACE);
-    }
-
-    pub(crate) fn take(&mut self) -> Option<String> {
-        self.0.take().then(|| {
-            xlqy3_shared::tr!("仙侣助手：附近的怪都被「过滤助手」挡住了，所以只跑不打。请检查打怪过滤的名单和怪物颜色。").to_owned()
-        })
-    }
-}
 
 /// One line per name on the monster list that no monster has. `known` are the
 /// names of all monsters.
@@ -40,7 +16,7 @@ pub(crate) fn unknown_name_lines<'a>(
         .filter(|activity| activity.filter.name_filter_enabled == Some(true))
         .flat_map(|activity| &activity.filter.include_exact_names)
         .map(String::as_str)
-        .filter(|name| !name.is_empty())
+        .filter(|name| !name.trim().is_empty())
         .collect();
     if listed.is_empty() {
         return Vec::new();

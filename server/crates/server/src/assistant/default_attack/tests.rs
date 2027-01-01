@@ -7,9 +7,7 @@ use xlqy3_shared::models::{
     StoredAssistantSkillSlot,
 };
 
-const START: Moment = Moment::Start {
-    has_living_companions: false,
-};
+const START: Moment = Moment::Start;
 const PROFESSIONS: [Profession; 3] = [
     Profession::Buddhist,
     Profession::Scholar,
@@ -149,47 +147,27 @@ fn rewritten_rows_bump_the_configuration_revision_once() {
 }
 
 #[test]
-fn skills_that_cannot_be_cast_are_replaced() {
+fn customized_skill_pages_are_preserved_even_without_a_castable_attack() {
     let skills = catalogue();
-    let unusable: [(&str, &dyn Fn(&mut PlayerState)); 4] = [
-        ("not learned", &|player| {
-            player
-                .skills
-                .retain(|held| held.skill_id != "道家/剑术/015");
-        }),
-        ("rank 0", &|player| {
-            for held in player.skills.iter_mut() {
-                if held.skill_id == "道家/剑术/015" {
-                    held.level = 0;
-                }
-            }
-        }),
-        ("another profession", &|player| {
-            let other = entry(&catalogue(), "释家/密宗/006", 3);
-            player.skills.push(other);
-            player.quick_skill_ids[0] = "释家/密宗/006".into();
-        }),
-        ("a buff", &|player| {
-            player.quick_skill_ids[0] = player.quick_skill_ids[6].clone();
-            player.quick_skill_ids[6].clear();
-        }),
-    ];
-    for (case, spoil) in unusable {
-        // Arrange: one attack row, on F1.
-        let mut player = on_default_bar(&skills, Profession::Taoist);
-        player.assistant_profile.config.attack_skills.truncate(1);
-        spoil(&mut player);
-
-        // Act
-        let loaded = load(&mut player, &skills, START);
-
-        // Assert
-        assert!(loaded.is_some(), "{case}");
-        assert_eq!(
-            attacks(&player)[..3],
-            ["道家/剑术/006", "道家/剑术/001", "道家/符术/001"],
-            "{case}"
-        );
+    for change in 0..8 {
+        let mut player = character(&skills, Profession::Taoist);
+        let config = &mut player.assistant_profile.config;
+        match change {
+            0 => config.attack_skills[0].disabled = true,
+            1 => config.attack_skills[0].condition.boss_only = true,
+            2 => config.attack_skills[1].min_interval_ms = 9000,
+            3 => config.attack_skills[1].quick_slot = Some(8),
+            4 => config.attack_skills.truncate(1),
+            5 => config.support_skills[1].quick_slot = Some(0),
+            6 => player.quick_skill_ids[0] = "释家/密宗/006".into(),
+            _ => config.attack_skills.clear(),
+        }
+        let before = player.clone();
+        for moment in [START, Moment::Running] {
+            assert_eq!(load(&mut player, &skills, moment), None, "case {change}");
+            assert_eq!(player.assistant_profile, before.assistant_profile);
+            assert_eq!(player.quick_skill_ids, before.quick_skill_ids);
+        }
     }
 }
 
@@ -214,11 +192,12 @@ fn a_configuration_with_one_usable_attack_is_never_changed() {
 }
 
 #[test]
-fn rows_all_off_are_filled_at_the_next_start_only() {
+fn rows_all_off_stay_off_while_running_and_on_restart() {
     // Arrange
     let skills = catalogue();
     let mut player = on_default_bar(&skills, Profession::Buddhist);
     switch_attacks_off(&mut player);
+    let before = player.clone();
 
     // Act
     let running = load(&mut player, &skills, Moment::Running);
@@ -226,8 +205,9 @@ fn rows_all_off_are_filled_at_the_next_start_only() {
 
     // Assert
     assert_eq!(running, None);
-    assert!(start.is_some());
-    assert_eq!(attacks(&player).len(), 6);
+    assert_eq!(start, None);
+    assert_eq!(player.assistant_profile, before.assistant_profile);
+    assert_eq!(player.quick_skill_ids, before.quick_skill_ids);
 }
 
 #[test]
@@ -245,13 +225,7 @@ fn modes_without_an_attack_are_respected() {
             only_activity(player, Kind::Mine);
             switch_attacks_off(player);
         }),
-        (
-            "the pet fights alone",
-            Moment::Start {
-                has_living_companions: true,
-            },
-            &switch_attacks_off,
-        ),
+        ("the pet fights alone", START, &switch_attacks_off),
         ("only 自动捕捉", START, &|player| {
             switch_attacks_off(player);
             player.assistant_profile.config.auto_capture = true;
@@ -318,11 +292,8 @@ fn a_lone_skill_too_expensive_for_the_character_keeps_its_row() {
     player.assistant_profile.config.attack_skills.truncate(1);
 
     // Act
-    let loaded = load(&mut player, &skills, START).expect("defaults loaded");
-
-    // Assert
-    assert_eq!(attacks(&player)[..2], ["道家/剑术/015", "道家/剑术/006"]);
-    assert!(!loaded.skill_names.contains(&"万仞穿心".to_owned()));
+    assert_eq!(load(&mut player, &skills, START), None);
+    assert_eq!(attacks(&player), ["道家/剑术/015"]);
 }
 
 #[test]
@@ -334,22 +305,10 @@ fn other_skills_on_the_bar_stay_where_they_are() {
     player.quick_skill_ids[0] = buff.clone();
 
     // Act
-    load(&mut player, &skills, START).expect("defaults loaded");
-
-    // Assert: the five other keys and no key of the auxiliary rows.
-    assert_eq!(player.quick_skill_ids[0], buff);
-    assert!(player.quick_skill_ids[6..].iter().all(String::is_empty));
-    assert_eq!(
-        player.quick_skill_ids[1..6],
-        [
-            "释家/密宗/006",
-            "释家/禅宗/006",
-            "释家/武道/005",
-            "释家/武道/008",
-            "释家/武道/010"
-        ]
-        .map(String::from)
-    );
+    let before = player.clone();
+    assert_eq!(load(&mut player, &skills, START), None);
+    assert_eq!(player.quick_skill_ids, before.quick_skill_ids);
+    assert_eq!(player.assistant_profile, before.assistant_profile);
 }
 
 #[test]

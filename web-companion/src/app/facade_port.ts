@@ -105,6 +105,7 @@ export interface FacadePort {
   assistant_set_filter_enabled(activity: number, enabled: boolean): void;
   assistant_set_filter_lines(activity: number, lines: string): void;
   assistant_set_attack_grade(row: number, attack: boolean): void;
+  assistant_select_all_grades(): void;
   assistant_discard_legacy_filter(activity: number): void;
   assistant_set_meditation_row(row: number, enabled: boolean, threshold: number): void;
   assistant_set_escape_color(row: number, enabled: boolean): void;

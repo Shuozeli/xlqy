@@ -7,6 +7,33 @@ import { useDriver } from '../../store/driver_context';
 import { CommitText } from '../fields';
 import { t, tf } from '../../../app/i18n';
 
+export function GradeControls({ config, compact = false }: {
+  readonly config: AssistantConfig;
+  readonly compact?: boolean;
+}) {
+  const actions = useDriver().assistantConfig;
+  const { attackGrades, filters, legacyFilters } = config.pages;
+  if (legacyFilters.length || attackGrades.length !== 5) return null;
+  const none = attackGrades.every((row) => !row.on);
+  const blocked = none && config.activities.some((row) => row.key === '4' && row.on);
+  const names = filters.find((group) => group.activity === 4);
+  return (
+    <>
+      {blocked && (
+        <Text role="alert" fw={700} c="red">{t('未选品质，无法打怪！请点恢复全选。')}</Text>
+      )}
+      {(!compact || blocked) && (
+        <Button size="xs" disabled={!config.editable} onClick={() => actions.selectAllGrades()}>
+          {none ? t('恢复全选') : t('全选')}
+        </Button>
+      )}
+      {compact && names?.enabled && !names.lines.trim() && (
+        <Text role="alert" c="red">{t('打怪名单为空，请填写完整怪名或关闭名称过滤。')}</Text>
+      )}
+    </>
+  );
+}
+
 export function FilterPage({ config }: { readonly config: AssistantConfig }) {
   const actions = useDriver().assistantConfig;
   const dialogs = useDialogs();
@@ -43,7 +70,7 @@ export function FilterPage({ config }: { readonly config: AssistantConfig }) {
       ))}
       {filters.length > 0 && (
         <Card withBorder radius="md" padding="sm">
-          <Text fw={600}>{t('自动打怪打哪些怪')}</Text>
+          <Text fw={600}>{t('只打勾选的品质，开启名称过滤后还须符合名单')}</Text>
           <Group gap="md" mt="xs">
             {attackGrades.map((row) => (
               <Switch
@@ -55,9 +82,7 @@ export function FilterPage({ config }: { readonly config: AssistantConfig }) {
               />
             ))}
           </Group>
-          {attackGrades.every((row) => !row.on) && (
-            <Text size="sm" c="red">{t('一种都没选，现在什么怪都不会打')}</Text>
-          )}
+          <GradeControls config={config} />
         </Card>
       )}
       {filters.map((group) => (
@@ -71,6 +96,7 @@ export function FilterPage({ config }: { readonly config: AssistantConfig }) {
           <CommitText
             multiline
             label={group.caption}
+            emptyWarning={group.enabled ? t('名单为空，请填写全名或关闭名称过滤。') : undefined}
             value={group.lines}
             disabled={off || !group.enabled}
             onCommit={(lines) => actions.filterLines(group.activity, lines)}
