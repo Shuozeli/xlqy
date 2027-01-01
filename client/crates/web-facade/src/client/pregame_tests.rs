@@ -18,7 +18,7 @@ fn credentials(client: &mut WebClient) {
 fn creating_client() -> WebClient {
     let mut client = WebClient::new(None);
     credentials(&mut client);
-    client.dispatch(WebUiEvent::SubmitRegistration);
+    client.dispatch(WebUiEvent::SubmitLogin);
     client.on_open();
     client.on_message(&login_ok(&[]));
     client.dispatch(WebUiEvent::OpenCharacterCreate);
@@ -28,38 +28,22 @@ fn creating_client() -> WebClient {
 }
 
 #[test]
-fn registration_opens_the_socket_and_sends_c2s_register_as_the_web_client() {
-    // Arrange
+fn registration_validates_the_same_form_as_other_clients_without_opening_a_socket() {
     let mut client = WebClient::new(None);
     credentials(&mut client);
-
-    // Act
-    client.dispatch(WebUiEvent::SubmitRegistration);
-    let transport = client.next_transport();
-    client.on_open();
-    let frame = client.next_outgoing().expect("register frame");
-
-    // Assert
-    assert_eq!(transport, Some(TransportAction::Open));
-    let register = wrapper(&frame).msg_as_c2s_register().expect("C2sRegister");
-    assert_eq!(register.account(), Some("newweb"));
-    assert_eq!(register.password(), Some("secret"));
-    assert_eq!(register.client_kind(), p::ClientKind::Web);
-}
-
-#[test]
-fn registration_with_an_empty_password_uses_the_shared_message() {
-    // Arrange
-    let mut client = WebClient::new(None);
-    client.dispatch(WebUiEvent::EditAccount("newweb".into()));
-
-    // Act
-    client.dispatch(WebUiEvent::SubmitRegistration);
-
-    // Assert
+    assert!(client
+        .registration_form("".into(), "secret".into())
+        .is_err());
+    assert!(client
+        .registration_form("12345".into(), "different".into())
+        .is_err());
+    assert_eq!(
+        client
+            .registration_form("12345".into(), "secret".into())
+            .unwrap(),
+        xlqy_app::register_request("newweb", "12345", "secret")
+    );
     assert_eq!(client.next_transport(), None);
-    assert_eq!(client.session().status, "请输入游戏账号和密码");
-    assert!(!client.register_pending);
 }
 
 #[test]
@@ -67,7 +51,7 @@ fn a_reconnect_after_registration_logs_in() {
     // Arrange
     let mut client = WebClient::new(None);
     credentials(&mut client);
-    client.dispatch(WebUiEvent::SubmitRegistration);
+    client.dispatch(WebUiEvent::SubmitLogin);
     client.on_open();
     client.next_outgoing();
     client.on_close();
@@ -86,7 +70,7 @@ fn an_existing_account_refusal_returns_to_login_with_the_server_message() {
     // Arrange
     let mut client = WebClient::new(None);
     credentials(&mut client);
-    client.dispatch(WebUiEvent::SubmitRegistration);
+    client.dispatch(WebUiEvent::SubmitLogin);
     client.on_open();
 
     // Act

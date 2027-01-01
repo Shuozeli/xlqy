@@ -1,7 +1,7 @@
 //! The state machine: the ONE place [`UiModel`] mutates. Plus the slot/move
 //! helpers ([`slot_occupant`], `move_action`) that resolve items from the game
 //! snapshot so pick-up/swap works with no UI.
-use super::event::{GuildAct, ServerAction, Stat, TaskAct, TradeIntent, UiEvent};
+use super::event::{DiscardTarget, GuildAct, ServerAction, Stat, TaskAct, TradeIntent, UiEvent};
 use super::model::*;
 use super::world::{ItemInstance, VendingCommand, WorldSnapshot};
 use crate::pk_mode::LogoutKind::{Quit, ReturnToLogin};
@@ -354,7 +354,7 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                     }
                     // ItemMenu.cpp row 6 销毁: the menu destroy command
                     // (ITEM-08), not the cursor drop.
-                    6 => request_menu_destroy(model, menu.slot),
+                    6 => request_discard(model, menu.slot, &menu.item, true),
                     _ => {}
                 }
             }
@@ -392,11 +392,8 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
                 out.push(ServerAction::act("use", "", i as u64));
             }
         }
-        UiEvent::DropSlot(slot) => {
-            if let SlotRef::Bag(i) = slot {
-                out.push(ServerAction::act("drop", "", i as u64));
-            }
-        }
+        // A slot without its authoritative occupant is never enough to delete.
+        UiEvent::DropSlot(_) => {}
 
         // ── inventory ──
         UiEvent::SortBag => out.push(ServerAction::act("sortbag", "", 0)),
@@ -697,11 +694,14 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             if let Some(Modal::Confirm { on_ok, .. }) = model.modal.take() {
                 // OnDestroyItem / ConfirmItemSale consumes the item held on the cursor.
                 match &on_ok {
-                    ServerAction::Act { verb, idx, .. } => {
-                        if let Some(held) = &model.carried {
-                            if verb == "drop" && held.source == SlotRef::Bag(*idx as u32) {
-                                model.carried = None;
-                            }
+                    ServerAction::Discard {
+                        target: DiscardTarget::Drop { slot, .. },
+                        guard,
+                    } => {
+                        if model.carried.as_ref().is_some_and(|held| {
+                            held.source == SlotRef::Bag(u32::from(*slot)) && held.item.id == *guard
+                        }) {
+                            model.carried = None;
                         }
                     }
                     ServerAction::SellItem { .. } => {
@@ -1207,12 +1207,12 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
             if model.picked_skill.is_some() {
                 drop_picked_skill(model, &mut out);
             } else {
-                if let Some((source, qty)) = model
+                if let Some(held) = model
                     .carried
-                    .as_ref()
-                    .map(|held| (held.source, held.item.qty))
+                    .clone()
+                    .filter(|held| matches!(held.source, SlotRef::Bag(_)))
                 {
-                    request_item_destroy(model, source, qty);
+                    request_discard(model, held.source, &held.item, false);
                 }
             }
         }
@@ -1399,41 +1399,64 @@ fn drop_picked_skill(model: &mut UiModel, out: &mut Vec<ServerAction>) {
 
 /// 批量使用 quantity box: the typed number of uses of one bag stack.
 const BATCH_USE_VERB: &str = "itemusemany";
-/// KmEquip::DropItem (Equip.cpp:371-389). The client snapshot carries no
-/// item-lock, task, owner or class flag on `ItemRef`, so those refusals stay
-/// authoritative on the server (`inventory::discard_item`); only bag items
-/// have a typed destroy path.
 /// `Modal::Input` verb of the first 输入加锁密码： prompt (local only).
 pub const LOCK_FIRST_VERB: &str = "itemlockfirst";
 /// `Modal::Input` verb of the 重复输入密码： prompt (local only).
 pub const LOCK_REPEAT_VERB: &str = "itemlockrepeat";
 
-/// ItemMenu.cpp row 6 销毁 (110-122): `确定要销毁这件物品吗？` then
-/// `销毁物品`. The server applies the menu rules (lock, 认主, 藏珍阁), not
-/// the cursor-drop rules.
-fn request_menu_destroy(model: &mut UiModel, slot: SlotRef) {
-    let SlotRef::Bag(index) = slot else {
-        return;
+/// Only identify the stack here. Drop, menu destroy and life skills have
+/// distinct server-side eligibility checks and must never fall back to each other.
+fn request_discard(model: &mut UiModel, slot: SlotRef, item: &ItemRef, menu: bool) {
+    let target = match slot {
+        SlotRef::Bag(index) => {
+            let (Ok(slot), Ok(quantity)) = (u8::try_from(index), u16::try_from(item.qty)) else {
+                return;
+            };
+            if menu {
+                DiscardTarget::Menu(slot)
+            } else {
+                DiscardTarget::Drop { slot, quantity }
+            }
+        }
+        SlotRef::LifeSkill(index) if !menu => DiscardTarget::Craft(index),
+        _ => return,
+    };
+    let owner = if matches!(target, DiscardTarget::Craft(_)) {
+        ModalOwner::Craft
+    } else {
+        ModalOwner::Shared
     };
     model.modal_draft.clear();
-    model.modal = Some(Modal::Confirm {
-        owner: ModalOwner::Shared,
-        msg: crate::tr!("确定要销毁这件物品吗？").into(),
-        on_ok: ServerAction::act("itemdestroy", "", u64::from(index)),
-    });
-}
-
-fn request_item_destroy(model: &mut UiModel, slot: SlotRef, qty: u32) {
-    // Other cursor sources have no typed destroy command; keep the item held.
-    let SlotRef::Bag(index) = slot else {
+    if item.id == 0 || item.qty == 0 || item.name.is_empty() {
+        model.modal = Some(Modal::Notice {
+            owner,
+            msg: crate::tr!("物品信息未同步，请更新客户端并重新登录。").into(),
+        });
         return;
+    }
+    let name = crate::i18n::display_name(&item.name);
+    let msg = match target {
+        DiscardTarget::Drop { .. } => {
+            crate::tr!("丢弃「{}」×{}？整组永久删除，不会落地。", name, item.qty)
+        }
+        DiscardTarget::Menu(_) => crate::tr!(
+            "销毁「{}」×{}？即使不可丢弃，也会整组永久删除。",
+            name,
+            item.qty
+        ),
+        DiscardTarget::Craft(_) => crate::tr!(
+            "生活技能销毁「{}」×{}？包括认主物品，整组永久删除。",
+            name,
+            item.qty
+        ),
     };
-    model.modal_draft.clear();
     model.modal = Some(Modal::Confirm {
-        owner: ModalOwner::Shared,
-        msg: crate::tr!("确定要销毁这件物品吗？").into(),
-        // The server destroys a whole stack only (`inventory::discard_item`).
-        on_ok: ServerAction::act("drop", &qty.to_string(), u64::from(index)),
+        owner,
+        msg,
+        on_ok: ServerAction::Discard {
+            target,
+            guard: item.id,
+        },
     });
 }
 

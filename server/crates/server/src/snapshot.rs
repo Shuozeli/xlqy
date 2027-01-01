@@ -281,6 +281,7 @@ fn build_snap_items<'a>(
             offs.push(snap::SnapItem::create(
                 b,
                 &snap::SnapItemArgs {
+                    discard_guard: it.discard_guard(),
                     i: i as i32,
                     name: Some(nm),
                     definition_id,

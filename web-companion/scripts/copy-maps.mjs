@@ -13,8 +13,14 @@ const web = path.resolve(here, '..');
 const dist = path.resolve(process.argv[2] ?? 'dist');
 const source = path.join(web, 'src', 'generated', 'nav');
 const target = path.join(dist, 'nav');
-// Per-file gzip ceiling (bytes): the largest map is ~7 KB. Raise only with a reason.
+// The three largest full obstacle grids are 18,002–19,983 bytes gzipped.
+// Keep the source grid for desktop-equivalent pathfinding. Limit exceptions
+// to those three large files and bound the full set (92 maps, 482,095 B).
 export const NAV_FILE_GZIP_BUDGET = 16_000;
+const LARGE_GRID_LIMIT = 20 * 1024;
+const MAX_LARGE_GRIDS = 3;
+const TOTAL_GZIP_LIMIT = 500_000;
+let largeGrids = 0;
 if (!existsSync(source)) throw new Error(`[maps] ${source} missing: run pnpm run wasm first`);
 mkdirSync(target, { recursive: true });
 let copied = 0;
@@ -24,7 +30,10 @@ for (const name of readdirSync(source)) {
   if (!/^[0-9a-f]{16}\.fbs$/.test(name)) continue;
   const file = path.join(source, name);
   const zipped = gzipSync(readFileSync(file)).length;
-  if (zipped > NAV_FILE_GZIP_BUDGET) throw new Error(`[maps] ${name}: ${zipped} gzip bytes over budget`);
+  if (zipped > NAV_FILE_GZIP_BUDGET) largeGrids += 1;
+  if (zipped > LARGE_GRID_LIMIT || largeGrids > MAX_LARGE_GRIDS || gzip + zipped > TOTAL_GZIP_LIMIT) {
+    throw new Error(`[maps] ${name}: ${zipped} gzip bytes, ${largeGrids} large grids, ${gzip + zipped} total, over budget`);
+  }
   copyFileSync(file, path.join(target, name));
   copied += 1;
   raw += statSync(file).size;

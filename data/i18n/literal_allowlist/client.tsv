@@ -437,15 +437,8 @@ client/crates/web-facade/src/game/assistant_config.rs	1	生命
 client/crates/web-facade/src/game/assistant_pages.rs	1	体力
 client/crates/web-facade/src/game/assistant_pages.rs	1	公聊
 client/crates/web-facade/src/game/assistant_pages.rs	1	区域
-client/crates/web-facade/src/game/assistant_pages.rs	1	只拾取含有下列名称的物品
-client/crates/web-facade/src/game/assistant_pages.rs	1	只挖掘含有下列名称的矿藏
-client/crates/web-facade/src/game/assistant_pages.rs	1	只攻击含有下列名称的怪物
-client/crates/web-facade/src/game/assistant_pages.rs	1	只采集含有下列名称的资源
 client/crates/web-facade/src/game/assistant_pages.rs	1	宠血
 client/crates/web-facade/src/game/assistant_pages.rs	1	帮派
-client/crates/web-facade/src/game/assistant_pages.rs	1	打怪过滤
-client/crates/web-facade/src/game/assistant_pages.rs	1	拾取过滤
-client/crates/web-facade/src/game/assistant_pages.rs	1	挖矿过滤
 client/crates/web-facade/src/game/assistant_pages.rs	1	法力
 client/crates/web-facade/src/game/assistant_pages.rs	1	生命
 client/crates/web-facade/src/game/assistant_pages.rs	1	组队
@@ -453,7 +446,6 @@ client/crates/web-facade/src/game/assistant_pages.rs	1	遇紫怪逃跑
 client/crates/web-facade/src/game/assistant_pages.rs	1	遇绿怪逃跑
 client/crates/web-facade/src/game/assistant_pages.rs	1	遇蓝怪逃跑
 client/crates/web-facade/src/game/assistant_pages.rs	1	遇金怪逃跑
-client/crates/web-facade/src/game/assistant_pages.rs	1	采集过滤
 client/crates/web-facade/src/game/assistant_pages.rs	1	附近
 client/crates/web-facade/src/game/inventory.rs	1	体质
 client/crates/web-facade/src/game/inventory.rs	1	力量

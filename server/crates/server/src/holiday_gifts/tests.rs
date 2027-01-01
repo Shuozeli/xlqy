@@ -362,7 +362,14 @@ fn a_pill_works_on_its_last_day_and_can_be_thrown_away_after_it() {
     // Act
     let uses = [use_on(last), use_on(after)];
     let destroy = |today| {
-        crate::item_commands::destroy_from_menu(&mut player.clone(), items(), bag, 0, today)
+        crate::item_commands::destroy_from_menu(
+            player.inventory.bag[0].as_ref().unwrap().discard_guard(),
+            &mut player.clone(),
+            items(),
+            bag,
+            0,
+            today,
+        )
     };
     let destroys = [destroy(last), destroy(after)];
 

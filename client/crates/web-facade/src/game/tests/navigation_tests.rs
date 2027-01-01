@@ -380,3 +380,13 @@ fn an_enter_map_back_to_the_walk_start_is_adopted() {
     // Assert
     assert_eq!(client.game.navigator.position(), (1_000.0, 1_000.0));
 }
+
+#[test]
+fn blocked_navigation_publishes_the_reason_immediately() {
+    let mut client = in_world(&[NPC], &[]);
+    client.on_message(&crate::testing::assistant_snapshot(true));
+    let before = client.revision();
+    game(&mut client, GameEvent::TalkToNearby { index: 0 });
+    assert_eq!(notices(&client), ["挂机中，请先停止挂机再前往"]);
+    assert_ne!(before, client.revision());
+}

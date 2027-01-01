@@ -177,10 +177,31 @@ async fn production_a_full_ordinary_bag_is_named_when_equipment_cannot_change() 
 
     // Act
     let refused = recycle_and_wear(&mut client).await?;
-    let pet = act(&mut client, V3ActionKind::Status, &format!("summon_pet:{PET}"), 0).await?;
+    let pet = act(
+        &mut client,
+        V3ActionKind::Status,
+        &format!("summon_pet:{PET}"),
+        0,
+    )
+    .await?;
     let helmet = take_off_the_helmet(&mut client).await?;
     let (bag_slot, quantity) = (95, 1);
-    client.send(C2sMsg::DropItem { bag_slot, quantity }).await?;
+    let mut data = server
+        .stored_player_envelope(ACCOUNT, CHARACTER)?
+        .context("save")?;
+    let inv: xlqy3_shared::models::Inventory =
+        serde_json::from_value(data["player"]["inventory"].take())?;
+    let discard_guard = inv.bag[usize::from(bag_slot)]
+        .as_ref()
+        .context("filler")?
+        .discard_guard();
+    client
+        .send(C2sMsg::DropItem {
+            discard_guard,
+            bag_slot,
+            quantity,
+        })
+        .await?;
     let gone = |message: &S2cMsg| matches!(message, S2cMsg::Inventory { inv, .. } if inv.bag[95].is_none());
     client.receive_until(gone).await?;
     let uid = refused.equips[0].item_uid;

@@ -3,16 +3,29 @@
 //! values) are the shared session reducer's; the server checks the name's
 //! GB2312 byte classes and answers with the source lobby message.
 
-use xlqy_app::{SessionEvent, SessionScreen, SourceArchetype};
+use xlqy_app::{SessionEvent, SourceArchetype};
 
 use super::{WebClient, WebUiEvent};
 
 impl WebClient {
-    /// 注册: the desktop's registration path through the shared reducer;
-    /// the web sends `C2sRegister` when the socket opens.
-    pub(super) fn submit_registration(&mut self) {
-        self.apply(SessionEvent::SubmitRegistration);
-        self.register_pending = self.session.screen == SessionScreen::Connecting;
+    /// Build the same registration form as the desktop. Never send a
+    /// simulation-only C2sRegister to the game socket.
+    pub fn registration_form(&self, qq: String, repeat: String) -> Result<String, String> {
+        let form = xlqy_app::RegisterForm {
+            account: self.session.account.clone(),
+            password: self.session.password.clone(),
+            qq,
+            password_again: repeat,
+            ..Default::default()
+        };
+        if let Some(reason) = form.mistake(true) {
+            return Err(reason.to_owned());
+        }
+        Ok(xlqy_app::register_request(
+            form.account.trim(),
+            form.qq.trim(),
+            &form.password,
+        ))
     }
 
     /// The shared session event of a 创建角色 intent, if it is one.

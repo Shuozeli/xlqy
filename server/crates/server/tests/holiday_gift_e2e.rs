@@ -385,6 +385,7 @@ async fn a_pill_works_until_its_last_day_is_over() -> Result<()> {
     let bag = act(
         &mut client,
         C2sMsg::ItemCommand {
+            discard_guard: 0,
             command,
             container: ItemContainer::Bag,
             slot,

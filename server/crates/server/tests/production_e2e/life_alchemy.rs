@@ -107,6 +107,7 @@ async fn make(
     }
     client
         .send(C2sMsg::Craft {
+            discard_guard: 0,
             action: ALCHEMY,
             recipe: recipe.into(),
             quantity: 1,

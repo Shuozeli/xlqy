@@ -35,8 +35,8 @@ export default tseslint.config(
     rules: { 'no-restricted-syntax': ['error', ...noJsonNoHtml] },
   },
   {
-    // The single static-asset reader: binary FlatBuffers map frames only.
-    files: ['src/platform/static_asset.ts'],
+    // Binary static assets and the dedicated account registration form.
+    files: ['src/platform/static_asset.ts', 'src/platform/registration.ts'],
     rules: {
       'no-restricted-syntax': ['error', ...noJsonNoHtml.filter((rule) => !rule.selector.includes("callee.name='fetch'"))],
     },

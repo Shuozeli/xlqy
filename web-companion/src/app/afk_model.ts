@@ -65,6 +65,7 @@ function milli(value: number): string {
 }
 
 function commissionTitle(kind: number, map: string, target: string, required: number): string {
+  if (kind === 2) return tf('上交${target}×${required}', [target, required]);
   return kind === 1
     ? tf('${map}采集${target}×${required}', [map, target, required])
     : tf('${map}击败${target}×${required}', [map, target, required]);

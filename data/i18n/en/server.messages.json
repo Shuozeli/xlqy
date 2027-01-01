@@ -16020,6 +16020,78 @@
    "model": "codex",
    "prompt_version": "domain-v1",
    "checks": []
+  },
+  {
+   "key": "未收到物品确认信息，请更新客户端并重新登录。",
+   "source": "未收到物品确认信息，请更新客户端并重新登录。",
+   "source_sha256": "ad5b5c88a7551f0f64810406a4c107e80f250c9403bedd9a6c17a9cb86900d67",
+   "target": "Missing item confirmation. Please update the client and sign in again.",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "物品已锁定，请先解锁再批量存取。",
+   "source": "物品已锁定，请先解锁再批量存取。",
+   "source_sha256": "5dfd4f10373c9ea5e3590a10ea5e399ed35f358624e99ed0302ae750a3394e38",
+   "target": "Unlock items before moving stacks.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "仓库空间不足，本批未存入。请腾出空格或减少选择。",
+   "source": "仓库空间不足，本批未存入。请腾出空格或减少选择。",
+   "source_sha256": "19e097fc1797e7addaf205834bd5a1a6a57b31bea816bb5e1c44e92f834cd089",
+   "target": "Storage full. Nothing deposited. Free up space or select fewer stacks.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "背包空间不足，本批未取出。请腾出空格或减少选择。",
+   "source": "背包空间不足，本批未取出。请腾出空格或减少选择。",
+   "source_sha256": "6ca48c869a7c33de5b2da52b99b385597ca58bdef93978845b2c79d7d6fe57f9",
+   "target": "Bag full. Nothing withdrawn. Free up space or select fewer stacks.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "所选物品已变化，本批未移动。请重新选择。",
+   "source": "所选物品已变化，本批未移动。请重新选择。",
+   "source_sha256": "6a8684e703cf44e36338a5dd5791a31a554f3da8b2825548ac98c402616b1f7f",
+   "target": "Selection changed. Nothing moved. Select the items again.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "所选物品无法批量存取，本批未移动。请检查后重选。",
+   "source": "所选物品无法批量存取，本批未移动。请检查后重选。",
+   "source_sha256": "9eb1257cfa92d2fa595ef1ad785c6cc989b2f9c720825c5220f62a5abfe5d4c7",
+   "target": "Cannot move these stacks. Nothing moved. Check your selection.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "已存入 {} 组物品。",
+   "source": "已存入 {} 组物品。",
+   "source_sha256": "30e818454505f741259d4fcac4f350e46a8c15e5f14548be71aa61f3056b379f",
+   "target": "Deposited {} stacks.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "已取出 {} 组物品。",
+   "source": "已取出 {} 组物品。",
+   "source_sha256": "5ae37fc4bd92745a7386447f008da95b9307f1ffe594c47915ab19624970267c",
+   "target": "Withdrew {} stacks.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
   }
  ]
 }

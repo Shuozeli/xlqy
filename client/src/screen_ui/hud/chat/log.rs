@@ -143,17 +143,15 @@ fn draw_system_log(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::Worl
     let notice_color = chat_color(SYSTEM_COLOR);
     let tag = || xlqy_core::tr!("【系】{}", "");
     let me = world.char.name.as_str();
-    let mut lines: Vec<Laid<'_>> = world
-        .chat_log
-        .iter()
-        .rev()
-        .filter(|line| {
-            ui::routes_to(line, ui::ChatRoute::SystemLog)
-                && ui::system_log_option_allows(&model.system_options, line)
-                && model.chat_window.system_box.shows(line)
-        })
-        .take(SHOWN_LINES)
-        .map(|line| {
+    let visible = world.chat_log.iter().rev().filter(|line| {
+        ui::routes_to(line, ui::ChatRoute::SystemLog)
+            && ui::system_log_option_allows(&model.system_options, line)
+            && model.chat_window.system_box.shows(line)
+    });
+    let feed_rows: Vec<_> = xlqy_core::chat_window::gain_feed(visible).take(SHOWN_LINES).collect();
+    let mut lines: Vec<Laid<'_>> = feed_rows.iter()
+        .map(|(row, _)| {
+            let line = row.as_ref();
             let (r, g, b) = xlqy_core::chat_window::kind_color_rgb(line.kind());
             let color = Color32::from_rgb(r, g, b);
             let mut laid = lay_out(ui, scale, place.width, None, tag(), body_parts(line, me), color);

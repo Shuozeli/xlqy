@@ -76,6 +76,7 @@ async fn inventory_drop_item() {
     let mut c = TestClient::connect(srv.port).await;
     c.enter_game("inv3", "弃物丙").await;
     c.send(C2sMsg::DropItem {
+        discard_guard: 0,
         bag_slot: 0,
         quantity: 1,
     })

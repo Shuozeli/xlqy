@@ -81,6 +81,7 @@ impl Sim {
                 ServerAction::Act { verb, .. } => verb.as_str(),
                 ServerAction::Trade(intent) => intent.verb(),
                 ServerAction::Chat { .. } => "chat",
+                ServerAction::Discard { .. } => "discard",
                 ServerAction::Craft { .. } => "craft",
                 ServerAction::CraftPrompt { .. } => "craft-prompt",
                 ServerAction::MoveItem { .. } => "move-item",

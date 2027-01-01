@@ -64,15 +64,6 @@ pub(super) fn verb_command(
             to: index(&verb, idx)?,
         }),
         "sortbag" => Ok(ClientCommand::SortBag),
-        "drop" => Ok(ClientCommand::DropItem {
-            bag_slot: index(&verb, idx)?,
-            quantity: arg
-                .parse::<u16>()
-                .map_err(|_| CommandError::InvalidArgument {
-                    verb: verb.clone(),
-                    value: arg.clone(),
-                })?,
-        }),
         "use" => Ok(ClientCommand::UseBagItem {
             bag_slot: index(&verb, idx)?,
         }),
@@ -198,18 +189,14 @@ pub(super) fn verb_command(
             target: arg,
         }),
         "itembind" => Ok(ClientCommand::ItemCommand {
+            discard_guard: 0,
             command: 1,
             container: 0,
             slot: index(&verb, idx)?,
             value: String::new(),
         }),
-        "itemdestroy" => Ok(ClientCommand::ItemCommand {
-            command: 6,
-            container: 0,
-            slot: index(&verb, idx)?,
-            value: String::new(),
-        }),
         "itemrenamepet" if !arg.is_empty() => Ok(ClientCommand::ItemCommand {
+            discard_guard: 0,
             command: 2,
             container: 0,
             slot: index(&verb, idx)?,
@@ -218,12 +205,14 @@ pub(super) fn verb_command(
         // An empty 加锁 password permanently removes the lock
         // (RecvLockItem, GameMain.cpp:11486-11494).
         "itemlock" => Ok(ClientCommand::ItemCommand {
+            discard_guard: 0,
             command: 3,
             container: 0,
             slot: 0,
             value: arg,
         }),
         "itemunlock" if !arg.is_empty() => Ok(ClientCommand::ItemCommand {
+            discard_guard: 0,
             command: 4,
             container: 0,
             slot: 0,

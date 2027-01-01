@@ -135,6 +135,8 @@ fn classic_scale_unified_bag_layout_clean_empty_state_and_zero_forbidden_copy() 
 
     let (trace, _) = render_inventory(&empty_world, &assets, &mut v3);
 
+    assert_eq!(text_of(&trace, "inventory.vault"), "正在同步百宝囊");
+
     // Essential semantic controls exist; retired dual tabs & 整理 do not!
     for id in [
         "window.Inventory",
@@ -360,6 +362,7 @@ fn dense_multi_page_unified_bag_filters_equipment_and_all_categories_without_cos
         let page_slots: Vec<i64> = tr
             .nodes
             .iter()
+            .filter(|n| n.interaction.as_deref() != Some("empty_bag_drop_target"))
             .filter_map(|n| n.id.strip_prefix("inventory.bag."))
             .filter(|suffix| !suffix.contains('.'))
             .filter_map(|s| s.parse::<i64>().ok())
@@ -422,12 +425,30 @@ fn interaction_of(trace: &UiRenderTree, id: &str) -> Option<String> {
 }
 
 #[test]
+fn mixed_bag_totals_do_not_change_when_search_hides_the_items() {
+    let _guard = lock_v3_inbox();
+    crate::runtime::inbox::v3::set_for_test(with_pieces(24));
+    let (bag, assets) = (with_used_places(179), ScreenAssets::default());
+    let mut v3 = V3HudState::default();
+    for keyword in ["", "不存在的装备"] {
+        v3.item_keyword = keyword.into();
+        let (page, _) = render_inventory(&bag, &assets, &mut v3);
+        assert_eq!(text_of(&page, "inventory.places.name"), "普通背包");
+        assert_eq!(text_of(&page, "inventory.places"), "179/200");
+        assert_eq!(text_of(&page, "inventory.vault"), "百宝囊不占普通背包格 · 装备 24 件");
+    }
+}
+
+#[test]
 fn the_page_after_the_ordinary_bag_does_not_look_like_free_places() {
     // Arrange
     let _guard = lock_v3_inbox();
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
     let (full, assets) = (with_used_places(200), ScreenAssets::default());
-    let mut v3 = V3HudState { item_bag_page: 5, ..Default::default() };
+    let mut v3 = V3HudState {
+        item_bag_page: 5,
+        ..Default::default()
+    };
 
     // Act
     let (page, _) = render_inventory(&full, &assets, &mut v3);
@@ -445,7 +466,10 @@ fn the_pages_of_the_ordinary_bag_show_its_free_places() {
     let _guard = lock_v3_inbox();
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
     let (bag, assets) = (with_used_places(170), ScreenAssets::default());
-    let mut v3 = V3HudState { item_bag_page: 4, ..Default::default() };
+    let mut v3 = V3HudState {
+        item_bag_page: 24,
+        ..Default::default()
+    };
 
     // Act
     let (page, _) = render_inventory(&bag, &assets, &mut v3);
@@ -453,7 +477,8 @@ fn the_pages_of_the_ordinary_bag_show_its_free_places() {
     // Assert
     assert_eq!(text_of(&page, "inventory.places"), "170/200");
     assert!(!page.nodes.iter().any(|node| node.id == "inventory.own-bag"));
-    let free = interaction_of(&page, "inventory.bag.empty.39");
+    assert_eq!(click_cell(&bag, &mut v3, 39, true), ["place 199"]);
+    let free = interaction_of(&page, "inventory.bag.199");
     assert_eq!(free.as_deref(), Some("empty_bag_drop_target"));
 }
 
@@ -496,7 +521,10 @@ fn a_cell_after_a_full_ordinary_bag_takes_nothing_and_says_why() {
     let _guard = lock_v3_inbox();
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
     let full = with_used_places(200);
-    let mut v3 = V3HudState { item_bag_page: 5, ..Default::default() };
+    let mut v3 = V3HudState {
+        item_bag_page: 5,
+        ..Default::default()
+    };
 
     // Act
     let [empty_hand, on_a_cell, on_a_piece] =
@@ -516,7 +544,10 @@ fn a_cell_after_the_ordinary_bag_puts_things_into_its_free_place() {
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
     let mut bag = with_used_places(200);
     bag.bag.remove(95);
-    let mut v3 = V3HudState { item_bag_page: 5, ..Default::default() };
+    let mut v3 = V3HudState {
+        item_bag_page: 5,
+        ..Default::default()
+    };
 
     // Act
     let events = click_cell(&bag, &mut v3, 20, true);
@@ -558,9 +589,18 @@ fn what_can_be_put_on_stands_over_how_full_the_ordinary_bag_is() {
         .map(|(used, target)| v3_menu_texts(&with_used_places(used), target));
 
     // Assert
-    assert!(texts[0].iter().any(|text| text == "普通背包 200/200"), "{texts:?}");
-    assert!(texts[1].iter().any(|text| text == "普通背包 13/200"), "{texts:?}");
-    assert!(!texts[2].iter().any(|text| text.starts_with("普通背包")), "{texts:?}");
+    assert!(
+        texts[0].iter().any(|text| text == "普通背包 200/200"),
+        "{texts:?}"
+    );
+    assert!(
+        texts[1].iter().any(|text| text == "普通背包 13/200"),
+        "{texts:?}"
+    );
+    assert!(
+        !texts[2].iter().any(|text| text.starts_with("普通背包")),
+        "{texts:?}"
+    );
 }
 
 #[test]

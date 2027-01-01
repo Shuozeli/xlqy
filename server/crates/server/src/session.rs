@@ -142,6 +142,8 @@ pub(crate) mod lifecycle;
 mod main_story_driver_tests;
 #[cfg(test)]
 mod multi_wave_projectile_tests;
+#[cfg(test)]
+mod spell_rotation_tests;
 pub(crate) mod new_character;
 pub(crate) mod npc_motion;
 mod left_alone;
@@ -5142,7 +5144,7 @@ async fn advance_effect_tick_inner(
                     let world = &mut *job_world;
                     let recipe = Cause::of(Kind::Craft, &pending.recipe);
                     let cause = world.because(player, recipe);
-                    let outcome = crate::crafting::execute(
+                    let outcome = crate::crafting::execute_guarded(
                         pending.action,
                         &pending.recipe,
                         player,
@@ -5150,12 +5152,14 @@ async fn advance_effect_tick_inner(
                         &world.data.items,
                         crate::inventory::source_local_day(),
                         &mut rand::thread_rng(),
+                        pending.discard_guard,
                     );
                     world.because_no_more(player, cause);
                     let remaining = pending.quantity_remaining.saturating_sub(1);
                     {
                         if outcome.ok && remaining > 0 {
                             player.pending_craft = Some(PendingCraft {
+                                discard_guard: pending.discard_guard,
                                 action: pending.action,
                                 recipe: pending.recipe,
                                 ticks_remaining: crate::crafting::SOURCE_CRAFT_DELAY_SECONDS,
@@ -9496,7 +9500,7 @@ pub(crate) fn advance_combat_reward_in(
         );
     }
     // 每日委托: kill progress; a reached count grants its reward at once.
-    let mut commission_texts: Vec<String> = if reward.kill_credit {
+    let mut kill_notices: Vec<S2cMsg> = if reward.kill_credit {
         let today = crate::rewards::session::today(&world);
         afk_requests::daily_context(world, today)
             .map(|ctx| {
@@ -9510,7 +9514,7 @@ pub(crate) fn advance_combat_reward_in(
             })
             .unwrap_or_default()
             .into_iter()
-            .map(|completed| completed.message)
+            .map(|completed| xlqy3_shared::chat_channel::system_text(completed.message))
             .collect()
     } else {
         Vec::new()
@@ -9526,7 +9530,7 @@ pub(crate) fn advance_combat_reward_in(
             now_ms,
             &mut rng,
         ) {
-            commission_texts.push(line);
+            kill_notices.push(line);
         }
     }
     let moon_box_recheck = if reward.kill_credit {
@@ -9690,16 +9694,9 @@ pub(crate) fn advance_combat_reward_in(
     if player.task_state.transition_seq != before.task_state.transition_seq {
         messages.push(crate::task_state::snapshot(player, &world.data));
     }
-    if !commission_texts.is_empty() {
+    if !kill_notices.is_empty() {
         messages.push(inventory_update(player));
-        for text in commission_texts {
-            messages.push(S2cMsg::Chat {
-                channel: xlqy3_shared::chat_channel::SYSTEM,
-                from: String::new(),
-                to: String::new(),
-                text,
-            });
-        }
+        messages.extend(kill_notices);
     }
     if reward.honor != 0
         || reward.exp != 0
@@ -20262,9 +20259,18 @@ async fn handle_msg_inner(
             ))
             .await?;
         }
-        C2sMsg::DropItem { bag_slot, quantity } => {
+        C2sMsg::DropItem {
+            bag_slot,
+            quantity,
+            discard_guard,
+        } => {
             Box::pin(bag_handlers::handle_drop_item(
-                bag_slot, quantity, player, world, writer,
+                bag_slot,
+                quantity,
+                discard_guard,
+                player,
+                world,
+                writer,
             ))
             .await?;
         }
@@ -20675,6 +20681,7 @@ async fn handle_msg_inner(
             result?;
         }
         C2sMsg::ItemCommand {
+            discard_guard,
             command,
             container,
             slot,
@@ -20737,6 +20744,7 @@ async fn handle_msg_inner(
                         ItemCommand::Destroy => {
                             let world = &mut *job_world;
                             crate::item_commands::destroy_from_menu(
+                                discard_guard,
                                 player,
                                 &world.data.items,
                                 container,
@@ -20835,11 +20843,13 @@ async fn handle_msg_inner(
             .await?;
         }
         C2sMsg::Craft {
+            discard_guard,
             action,
             recipe,
             quantity,
         } => {
             Box::pin(craft_handlers::handle_craft(
+                discard_guard,
                 action,
                 recipe,
                 quantity,

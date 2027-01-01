@@ -14,6 +14,7 @@ fn verb(action: &ServerAction) -> &str {
         ServerAction::Act { verb, .. } => verb,
         ServerAction::Trade(intent) => intent.verb(),
         ServerAction::Chat { .. } => "chat",
+        ServerAction::Discard { .. } => "discard",
         ServerAction::Craft { .. } => "craft",
         ServerAction::CraftPrompt { .. } => "craft-prompt",
         ServerAction::MoveItem { .. } => "move-item",

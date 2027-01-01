@@ -48,6 +48,7 @@ fn row(
 ) -> ItemRowView {
     let defs = world.item_defs.as_slice();
     ItemRowView {
+        discard_guard: item.discard_guard.to_string(),
         slot: u32::try_from(item.i).unwrap_or(0),
         slot_label,
         // Display only: actions address items by slot, never by name.

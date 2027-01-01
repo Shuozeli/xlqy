@@ -10,7 +10,7 @@ pub(super) fn draw_filter_strip(
     hovered_card: &mut Option<HoverCard>,
 ) {
     let s = frame.plane.scale;
-    // 6. Seamless bottom extension (y=394..444): single-row 8-pill filter strip + compact toolbar.
+    // 6. Seamless bottom extension (y=394..460): single-row 8-pill filter strip + compact toolbar.
     let ext_rect = frame.rect(
         layout::EXTENSION.0,
         layout::EXTENSION.1,

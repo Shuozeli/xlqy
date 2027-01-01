@@ -4,8 +4,9 @@ import { gameServerUrl } from './config';
 import init, { WebFacade } from './generated/facade/xlqy_web_facade.js';
 import { browserAccountStore } from './platform/remembered_account';
 import { browserLoginStore } from './platform/remembered_login';
-import { browserLocaleStore } from './platform/locale_pref';
+import { browserLocaleStore, systemLocale } from './platform/locale_pref';
 import { startErrorReports } from './platform/error_reports';
+import { registrationPost } from './platform/registration';
 import { fetchStaticBytes } from './platform/static_asset';
 import type { SocketLike } from './platform/socket';
 import { Root } from './ui/Root';
@@ -25,13 +26,27 @@ async function start(root: HTMLElement): Promise<void> {
   if (import.meta.env.VITE_XLQY_SENTRY_DSN) void startErrorReports().catch(() => {});
   await init();
   const accounts = browserAccountStore();
+  const url = gameServerUrl();
+  const facade = new WebFacade(accounts.load());
+  const locales = browserLocaleStore();
+  const language = locales.load() ?? systemLocale(navigator.language);
+  const key = (code: string) => new URL('/catalogue/' + code + '.fbs', location.origin).href;
+  const records = globalThis.caches?.open('xlqy-catalogue-v1').catch(() => undefined);
+  const read = async () => (await (await records)?.match(key(language)))?.arrayBuffer();
+  // A cold, blocked or corrupt cache never delays login indefinitely.
+  const saved = await Promise.race([read().catch(() => undefined),
+    new Promise<undefined>((resolve) => setTimeout(resolve, 800))]);
+  if (saved) facade.restore_catalogue(new Uint8Array(saved));
   const driver = new GameDriver({
-    facade: new WebFacade(accounts.load()),
-    url: gameServerUrl(),
+    facade, url,
+    saveCatalogue: (code, bytes) => {
+      void records?.then((cache) => cache?.put(key(code), new Response(new Uint8Array(bytes)))).catch(() => {});
+    },
+    register: registrationPost(url),
     createSocket: (url, protocol) => new WebSocket(url, protocol) as unknown as SocketLike,
     accounts,
     logins: browserLoginStore(),
-    locales: browserLocaleStore(),
+    locales,
     systemLanguage: navigator.language,
     loadAsset: fetchStaticBytes,
   });

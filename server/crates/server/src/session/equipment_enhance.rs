@@ -164,6 +164,7 @@ mod tests {
         let idle = PlayerState::default();
         let crafting = PlayerState {
             pending_craft: Some(xlqy3_shared::models::PendingCraft {
+                discard_guard: 0,
                 action: 9,
                 recipe: "x".into(),
                 ticks_remaining: 2,

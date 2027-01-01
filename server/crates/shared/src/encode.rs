@@ -946,6 +946,7 @@ fn build_item_slot<'fbb>(
     GenItemSlot::create(
         fbb,
         &GenItemSlotArgs {
+            discard_guard: item.discard_guard(),
             name: Some(name),
             quantity: item.quantity,
             enchant: item.enchant,
@@ -4294,6 +4295,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 .msg_as_c2s_drop_item()
                 .ok_or_else(|| anyhow!("missing C2sDropItem"))?;
             Ok(C2sMsg::DropItem {
+                discard_guard: m.discard_guard(),
                 bag_slot: m.bag_slot(),
                 quantity: m.quantity(),
             })
@@ -4320,6 +4322,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                     .unwrap_or(u8::MAX)
             };
             Ok(C2sMsg::Craft {
+                discard_guard: m.discard_guard(),
                 action,
                 recipe,
                 quantity: m.quantity(),
@@ -4387,6 +4390,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 .msg_as_c2s_item_command()
                 .ok_or_else(|| anyhow!("missing C2sItemCommand"))?;
             Ok(C2sMsg::ItemCommand {
+                discard_guard: m.discard_guard(),
                 command: ModelItemCommand::from_u8(m.command().0),
                 container: ModelItemContainer::from_u8(m.container().0),
                 slot: m.slot(),
@@ -5769,10 +5773,15 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             );
             (AnyC2s::C2sUseItem, inner.as_union_value())
         }
-        C2sMsg::DropItem { bag_slot, quantity } => {
+        C2sMsg::DropItem {
+            bag_slot,
+            quantity,
+            discard_guard,
+        } => {
             let inner = C2sDropItem::create(
                 fbb,
                 &C2sDropItemArgs {
+                    discard_guard: *discard_guard,
                     bag_slot: *bag_slot,
                     quantity: *quantity,
                 },
@@ -5780,6 +5789,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             (AnyC2s::C2sDropItem, inner.as_union_value())
         }
         C2sMsg::Craft {
+            discard_guard,
             action,
             recipe,
             quantity,
@@ -5793,6 +5803,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             let inner = C2sCraft::create(
                 fbb,
                 &C2sCraftArgs {
+                    discard_guard: *discard_guard,
                     operation: Some(operation),
                     output_item: Some(legacy_recipe),
                     action: *action,
@@ -5904,6 +5915,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             (AnyC2s::C2sItemService, inner.as_union_value())
         }
         C2sMsg::ItemCommand {
+            discard_guard,
             command,
             container,
             slot,
@@ -5913,6 +5925,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             let inner = C2sItemCommand::create(
                 fbb,
                 &C2sItemCommandArgs {
+                    discard_guard: *discard_guard,
                     command: GenItemCommand(*command as u8),
                     container: GenItemContainer(*container as u8),
                     slot: *slot,
@@ -10128,6 +10141,7 @@ mod tests {
                 to_slot: 8,
             },
             C2sMsg::DropItem {
+                discard_guard: 987,
                 bag_slot: 8,
                 quantity: 3,
             },
@@ -10194,12 +10208,14 @@ mod tests {
                     C2sMsg::DropItem {
                         bag_slot: a,
                         quantity: b,
+                        discard_guard: e,
                     },
                     C2sMsg::DropItem {
                         bag_slot: c,
                         quantity: d,
+                        discard_guard: f,
                     },
-                ) => assert_eq!((a, b), (c, d)),
+                ) => assert_eq!((a, b, e), (c, d, f)),
                 pair => panic!("unexpected inventory round trip: {pair:?}"),
             }
         }
@@ -10249,34 +10265,45 @@ mod tests {
                 npc_id: "entity/npc-spawn/杭州城/药铺郎中".into(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: 0,
                 command: ModelItemCommand::Bind,
                 container: ModelItemContainer::Bag,
                 slot: 3,
                 value: String::new(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: 0,
                 command: ModelItemCommand::RenamePet,
                 container: ModelItemContainer::Bag,
                 slot: 4,
                 value: "小灵".into(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: 0,
                 command: ModelItemCommand::ReleasePet,
                 container: ModelItemContainer::Cursor,
                 slot: 0,
                 value: String::new(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: 0,
                 command: ModelItemCommand::Lock,
                 container: ModelItemContainer::Unspecified,
                 slot: 0,
                 value: "secret".into(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: u64::MAX,
                 command: ModelItemCommand::Destroy,
                 container: ModelItemContainer::Bag,
                 slot: 6,
                 value: String::new(),
+            },
+            C2sMsg::Craft {
+                discard_guard: u64::MAX,
+                action: 20,
+                recipe: String::new(),
+                quantity: 1,
             },
             C2sMsg::CraftPrompt { action: 14 },
             C2sMsg::CraftPrompt { action: 15 },
@@ -10489,6 +10516,7 @@ mod tests {
         ));
 
         let request = C2sMsg::Craft {
+            discard_guard: 0,
             action: 0,
             recipe: "新手木冠".into(),
             quantity: 1,

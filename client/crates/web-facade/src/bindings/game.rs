@@ -49,6 +49,14 @@ impl WebFacade {
         self.game(GameEvent::TalkToNearby { index });
     }
 
+    pub fn refresh_guide(&mut self) {
+        self.game(GameEvent::RefreshGuide);
+    }
+
+    pub fn land_travel(&mut self, name: String) {
+        self.game(GameEvent::LandTravel(name));
+    }
+
     pub fn travel_to_portal(&mut self, index: u32) {
         self.game(GameEvent::TravelToPortal { index });
     }
@@ -166,8 +174,13 @@ impl WebFacade {
         self.item(ItemAction::Unequip { equip_slot });
     }
 
-    pub fn drop_item(&mut self, bag_slot: u32) {
-        self.item(ItemAction::Drop { bag_slot });
+    /// A decimal string keeps the full server stamp across the JS boundary.
+    pub fn discard_item(&mut self, bag_slot: u32, guard: &str, menu: bool) {
+        self.item(ItemAction::Discard {
+            bag_slot,
+            guard: guard.parse().unwrap_or(0),
+            menu,
+        });
     }
 
     pub fn deposit_item(&mut self, bag_slot: u32) {

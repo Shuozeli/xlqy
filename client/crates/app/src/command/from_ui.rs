@@ -238,6 +238,41 @@ impl TryFrom<ServerAction> for ClientCommand {
                 });
             }
             ServerAction::Trade(intent) => return Ok(ClientCommand::Trade { intent }),
+            ServerAction::Discard { target, guard } => {
+                use xlqy_core::DiscardTarget;
+                if guard == 0 {
+                    return Err(unsupported("discard-without-confirmation"));
+                }
+                match target.slot() {
+                    SlotRef::Bag(slot) if slot < xlqy_core::BAG_SLOT_COUNT => {}
+                    SlotRef::LifeSkill(slot)
+                        if slot < xlqy_core::craft_start::CRAFT_SLOTS as u32 => {}
+                    _ => return Err(unsupported("invalid-discard-slot")),
+                }
+                return Ok(match target {
+                    DiscardTarget::Drop { slot, quantity } if quantity > 0 => {
+                        ClientCommand::DropItem {
+                            bag_slot: slot,
+                            quantity,
+                            discard_guard: guard,
+                        }
+                    }
+                    DiscardTarget::Menu(slot) => ClientCommand::ItemCommand {
+                        command: 6,
+                        container: 0,
+                        slot,
+                        value: String::new(),
+                        discard_guard: guard,
+                    },
+                    DiscardTarget::Craft(_) => ClientCommand::Craft {
+                        action: 20,
+                        recipe: String::new(),
+                        quantity: 1,
+                        discard_guard: guard,
+                    },
+                    _ => return Err(unsupported("invalid-discard")),
+                });
+            }
             ServerAction::Craft {
                 action,
                 recipe,
@@ -245,7 +280,8 @@ impl TryFrom<ServerAction> for ClientCommand {
             } => {
                 // 认主/复活/驯化/修理/销毁 carry the original empty name.
                 let missing = recipe.is_empty() && xlqy_core::craft_start::needs_recipe(action);
-                if action > xlqy_core::craft_start::ENHANCE_ACTION
+                if action == 20
+                    || action > xlqy_core::craft_start::ENHANCE_ACTION
                     || missing
                     || !(1..=99).contains(&quantity)
                 {
@@ -255,6 +291,7 @@ impl TryFrom<ServerAction> for ClientCommand {
                     });
                 }
                 return Ok(ClientCommand::Craft {
+                    discard_guard: 0,
                     action,
                     recipe,
                     quantity,

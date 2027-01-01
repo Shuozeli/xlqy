@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import { initSync, WebFacade } from '../src/generated/facade/xlqy_web_facade.js';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { GameDriver } from '../src/app/driver';
 import { App } from '../src/ui/App';
 import { Providers } from '../src/ui/Root';
@@ -12,6 +14,7 @@ function renderLogin() {
   const facade = new FakeFacade();
   const driver = new GameDriver({
     facade,
+    register: async () => new Response("ok=1"),
     url: 'ws://example.test/ws',
     createSocket: (url) => new FakeSocket(url),
     accounts: { load: () => null, save: () => {} },
@@ -30,22 +33,23 @@ describe('注册', () => {
     const { facade, user } = renderLogin();
     await user.click(screen.getByText('注册新账号'));
     await user.type(screen.getByLabelText('账号'), 'newbie');
-    await user.type(screen.getByLabelText('密码'), 'pw1');
-    await user.type(screen.getByLabelText('确认密码'), 'pw1');
+    await user.type(screen.getByLabelText('QQ号'), '12345');
+    await user.type(screen.getByLabelText('密码'), 'example123');
+    await user.type(screen.getByLabelText('确认密码'), 'example123');
 
     // Act
     await user.click(screen.getByRole('button', { name: '注册并登录' }));
 
     // Assert
     expect(facade.calls).toContain('account:newbie');
-    expect(facade.calls.at(-1)).toBe('register');
+    expect(facade.calls.slice(-3)).toEqual(['register', 'registered', 'submit']);
   });
 
   it('keeps 注册 disabled while the passwords differ', async () => {
     // Arrange
     const { user } = renderLogin();
     await user.click(screen.getByText('注册新账号'));
-    await user.type(screen.getByLabelText('密码'), 'pw1');
+    await user.type(screen.getByLabelText('密码'), 'example123');
 
     // Act
     await user.type(screen.getByLabelText('确认密码'), 'pw2');
@@ -148,4 +152,54 @@ describe('语言', () => {
     // Assert
     expect(locales).toEqual(['zh', 'zh', 'en', 'en', 'en']);
   });
+});
+
+it('clears the visible password on cancellation and allows a fresh login', async () => {
+  const driver = new GameDriver({
+    facade: new WebFacade(null),
+    url: 'ws://example.test/ws',
+    createSocket: (url) => new FakeSocket(url),
+    accounts: { load: () => null, save: () => {} },
+  });
+  render(<Providers driver={driver} env="test"><App /></Providers>);
+  const user = userEvent.setup();
+  await user.type(screen.getByLabelText('账号'), 'example');
+  const login = () => user.click(screen.getByRole('button', { name: '登录' }));
+  await user.type(screen.getByLabelText('密码'), 'synthetic');
+  await login();
+  expect(driver.snapshot.screen).toBe(1);
+  await user.click(screen.getByRole('button', { name: '取消' }));
+  expect((screen.getByLabelText('密码') as HTMLInputElement).value).toBe('');
+  await login();
+  expect(driver.snapshot.screen).toBe(0);
+  await user.type(screen.getByLabelText('密码'), 'fresh');
+  await login();
+  expect(driver.snapshot.screen).toBe(1);
+});
+
+beforeAll(() => {
+  initSync({ module: readFileSync('src/generated/facade/xlqy_web_facade_bg.wasm') });
+});
+
+it('uses real registration validation and never attempts login after a refused registration', async () => {
+  let posts = 0;
+  let sockets = 0;
+  const driver = new GameDriver({
+    facade: new WebFacade(null),
+    register: async () => {
+      posts++;
+      return new Response('ok=0&message=unavailable', { status: 409 });
+    },
+    url: 'ws://example.test/ws',
+    createSocket: (url) => { sockets++; return new FakeSocket(url); },
+    accounts: { load: () => null, save: () => {} },
+  });
+  driver.editAccount('example');
+  driver.editPassword('synthetic');
+  await expect(driver.submitRegistration('', 'synthetic')).rejects.toBeDefined();
+  expect(posts).toBe(0);
+  await expect(driver.submitRegistration('12345', 'synthetic')).rejects.toBeDefined();
+  expect(posts).toBe(1);
+  expect(sockets).toBe(0);
+  expect(driver.snapshot.screen).toBe(0);
 });

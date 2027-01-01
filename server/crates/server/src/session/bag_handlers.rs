@@ -304,6 +304,7 @@ pub(super) async fn handle_split_item(
 pub(super) async fn handle_drop_item(
     bag_slot: u8,
     quantity: u16,
+    discard_guard: u64,
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,
@@ -318,7 +319,8 @@ pub(super) async fn handle_drop_item(
     }
     let outcome = world_job::run(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
-            crate::inventory::discard_item(
+            crate::inventory::discard_if_current(
+                discard_guard,
                 player,
                 &world.data.items,
                 bag_slot,

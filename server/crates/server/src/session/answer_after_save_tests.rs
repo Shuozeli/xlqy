@@ -384,6 +384,7 @@ fn what_a_timer_ends_waits_too() {
     let idle = PlayerState::default();
     let crafting = PlayerState {
         pending_craft: Some(xlqy3_shared::models::PendingCraft {
+            discard_guard: 0,
             action: 1,
             recipe: String::new(),
             ticks_remaining: 1,

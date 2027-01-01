@@ -266,6 +266,7 @@ pub struct Entity {
 // ── items (instance in bag/equip/trade; static def) ──
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct ItemInstance {
+    pub discard_guard: u64,
     pub i: i64,
     pub definition_id: String,
     pub name: String,

@@ -59,6 +59,7 @@ pub struct StatRowView {
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen(getter_with_clone))]
 pub struct ItemRowView {
+    pub discard_guard: String,
     pub slot: u32,
     /// Equipment slot name (头戴/武器/…) or 第N格.
     pub slot_label: String,
@@ -95,6 +96,8 @@ pub struct SheetView {
     pub attributes: Vec<StatRowView>,
     pub equipment: Vec<ItemRowView>,
     pub bag: Vec<ItemRowView>,
+    /// Separate from ordinary slots. Absent until the first Treasure Bag snapshot.
+    pub vault_equipment_count: Option<u32>,
     pub warehouse: Vec<ItemRowView>,
     pub friends: Vec<FriendRowView>,
     /// PK 模式 0 和平 / 1 切磋 / 2 仇杀 and its label.

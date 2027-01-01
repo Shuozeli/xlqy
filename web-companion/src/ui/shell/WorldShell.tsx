@@ -1,7 +1,8 @@
 // In-world layout: sticky status bar (+ navigation progress, trade banner),
 // one tab panel, bottom tabs / sidebar, and the pop-ups (对话, 邀请, 商店).
 import { Button, Group, Paper, Text } from '@mantine/core';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
+import { SystemFilterContext, visible } from '../chat/system_filter';
 import type { Play } from '../../app/play_model';
 import type { Sheet } from '../../app/view_model';
 import { AssistantPanel } from '../assistant/AssistantPanel';
@@ -13,6 +14,7 @@ import { NavigationPanel } from '../navigation/NavigationPanel';
 import { DialogueModal } from '../overlays/DialogueModal';
 import { LogPanel } from '../log/LogPanel';
 import { TasksPanel } from '../tasks/TasksPanel';
+import { Mailbox } from '../welfare/Mailbox';
 import { WelfarePanel } from '../welfare/WelfarePanel';
 import { InvitePrompt, pendingInvites } from '../overlays/InvitePrompt';
 import { SocialPanel } from '../social/SocialPanel';
@@ -46,13 +48,22 @@ function TradeBanner({ play }: { readonly play: Play }) {
 }
 
 /** Chat lines arrived while the 聊天 tab was not open. */
-function useUnseenChat(lines: readonly string[], open: boolean): boolean {
-  const [seen, setSeen] = useState(lines.length === 0 ? '' : lines[lines.length - 1]);
-  const last = lines.length === 0 ? '' : lines[lines.length - 1];
+function useUnseenChat(play: Play | null, open: boolean): boolean {
+  const { preset } = useContext(SystemFilterContext);
+  const lines = play?.chat ?? [];
+  let index = lines.length - 1;
+  while (index >= 0 && !visible(play?.chatKinds[index], preset)) index--;
+  const sequence = play?.chatSequence ? play.chatSequence - (lines.length - 1 - index) : 0;
+  const last = lines[index] ?? '';
+  const [seen, setSeen] = useState(last);
+  const [read, setRead] = useState(sequence);
   useEffect(() => {
-    if (open) setSeen(last);
-  }, [open, last]);
-  return !open && last !== seen;
+    if (open) {
+      setSeen(last);
+      setRead(sequence);
+    }
+  }, [open, last, sequence]);
+  return !open && index >= 0 && (last !== seen || sequence !== read);
 }
 
 /** Follow the game: an opened 仓库 shows 背包, a started 交易 shows 社交 · 交易. */
@@ -80,22 +91,23 @@ function Panel({ tab, sheet, play }: { readonly tab: TabId; readonly sheet: Shee
   if (tab === 'assistant') return <AssistantPanel assistant={play.assistant} afk={play.afk} />;
   if (tab === 'log') return <LogPanel log={play.log} />;
   if (tab === 'tasks') return <TasksPanel tasks={play.tasks} />;
-  if (tab === 'welfare') return <WelfarePanel welfare={play.welfare} />;
-  return <ChatPanel lines={play.chat} />;
+  if (tab === 'welfare') return <><Mailbox box={play.mailbox} /><WelfarePanel welfare={play.welfare} /></>;
+  return <ChatPanel lines={play.chat} kinds={play.chatKinds} summaries={play.chatSummaries} sequence={play.chatSequence} />;
 }
 
 export function WorldShell({ sheet, play }: { readonly sheet: Sheet; readonly play: Play | null }) {
   const ui = useUi();
   const dialogue = play?.dialogue ?? null;
   useFollowPanels(play);
-  const unseenChat = useUnseenChat(play?.chat ?? [], ui.tab === 'chat');
+  const unseenChat = useUnseenChat(play, ui.tab === 'chat');
   const badges = new Set<TabId>();
   if (play && (pendingInvites(play.social).length > 0 || play.social.trade.active)) badges.add('social');
+  if (play?.mailbox.attention) badges.add('welfare');
   if (unseenChat) badges.add('chat');
   if (play?.assistant.config.dirty) badges.add('assistant');
   const title = t(TABS.find((entry) => entry.id === ui.tab)?.label ?? '');
   return (
-    <div className="xl-shell">
+    <div className="xl-shell" data-chat={ui.tab === 'chat'}>
       <header className="xl-header">
         <div className="xl-header-inner">
           <StatusBar sheet={sheet} play={play} />

@@ -181,6 +181,7 @@ async fn enhance(client: &mut ProductionClient, slot: u8) -> Result<Inventory> {
     let (bag, craft) = ((ItemContainer::Bag, slot), (ItemContainer::Craft, 0));
     let ready = act(client, move_item(bag, craft), |inv| inv.craft[0].is_some()).await?;
     let confirm = C2sMsg::Craft {
+        discard_guard: 0,
         action: ENHANCE,
         recipe: String::new(),
         quantity: 1,
@@ -393,8 +394,14 @@ async fn everything_two_players_do_is_in_the_ledger_with_its_reason() -> Result<
     let bag = enhance(&mut left, slot_of(&bag, SWORD)?).await?;
     // How many the enhancement took is a matter of luck.
     let gems = count(&bag, GEM);
+    let bag_slot = slot_of(&bag, HERB)?;
+    let saved = stored(&server, LEFT)?;
     let herbs = C2sMsg::DropItem {
-        bag_slot: slot_of(&bag, HERB)?,
+        discard_guard: saved.inventory.bag[usize::from(bag_slot)]
+            .as_ref()
+            .context("herbs")?
+            .discard_guard(),
+        bag_slot,
         quantity: 5,
     };
     act(&mut left, herbs, |inv| count(inv, HERB) == 0).await?;

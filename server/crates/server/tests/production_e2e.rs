@@ -3272,6 +3272,7 @@ async fn production_crafting_batch_lifecycle_survives_restart() -> Result<()> {
 
     client
         .send(C2sMsg::Craft {
+            discard_guard: 0,
             action: 4,
             recipe: "玄铁剑".into(),
             quantity: 2,
@@ -3296,6 +3297,7 @@ async fn production_crafting_batch_lifecycle_survives_restart() -> Result<()> {
 
     client
         .send(C2sMsg::Craft {
+            discard_guard: 0,
             action: 7,
             recipe: "止血散".into(),
             quantity: 3,
@@ -3320,6 +3322,7 @@ async fn production_crafting_batch_lifecycle_survives_restart() -> Result<()> {
     // recipe and pending phase so a client cannot become spuriously unlocked.
     client
         .send(C2sMsg::Craft {
+            discard_guard: 0,
             action: 7,
             recipe: "金创药".into(),
             quantity: 1,

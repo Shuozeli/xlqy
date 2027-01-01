@@ -2459,7 +2459,7 @@ async fn process_player_npc_damage(
         // rewards are applied first because that is the Windows call order;
         // only the owning authenticated sessions receive the resulting remote
         // operations after the actor commits.
-        let mut v3_actor_notices: Vec<String> = Vec::new();
+        let mut v3_actor_notices = Vec::new();
         let v3_now_ms = w.simulation_clock.unix_time_ms();
         let mut script_players = w.online.clone();
         script_players.insert(player.name.clone(), player.clone());
@@ -2480,7 +2480,7 @@ async fn process_player_npc_damage(
             ) {
                 w.send_system_near(&player.map, target_x, target_y, &notice);
                 if owner == player.name {
-                    v3_actor_notices.push(notice);
+                    v3_actor_notices.push(xlqy3_shared::chat_channel::system_text(notice));
                 }
             }
             if let Some(actor) = script_players.get_mut(&player.name) {
@@ -2740,14 +2740,7 @@ async fn process_player_npc_damage(
             .map(crate::death_scripts::ScriptLine::into_message),
     );
     if !v3_actor_notices.is_empty() {
-        for notice in v3_actor_notices {
-            direct_events.push(S2cMsg::Chat {
-                channel: xlqy3_shared::chat_channel::SYSTEM,
-                from: String::new(),
-                to: String::new(),
-                text: notice,
-            });
-        }
+        direct_events.extend(v3_actor_notices);
         direct_events.push(S2cMsg::GoldUpdate {
             gold: player.gold,
             store_gold: player.store_gold,

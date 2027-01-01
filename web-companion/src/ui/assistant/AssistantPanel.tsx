@@ -152,7 +152,7 @@ function AssistantSection({ assistant }: { readonly assistant: Assistant }) {
               {t('停止挂机')}
             </Button>
           ) : (
-            <Button leftSection={<IconPlayerPlay size={16} />} disabled={!assistant.synchronized} onClick={() => driver.assistantStart()}>
+            <Button leftSection={<IconPlayerPlay size={16} />} disabled={!assistant.synchronized || assistant.config.dirty || assistant.config.saving} onClick={() => driver.assistantStart()}>
               {t('开始挂机')}
             </Button>
           )}

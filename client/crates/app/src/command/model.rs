@@ -147,6 +147,7 @@ pub enum ClientCommand {
         expected_unit_price: u64,
     },
     Craft {
+        discard_guard: u64,
         action: u8,
         recipe: String,
         quantity: u8,
@@ -165,6 +166,7 @@ pub enum ClientCommand {
     /// Authoritative `C2sItemCommand` (`common.fbs::ItemCommand`:
     /// 1=Bind, 2=RenamePet, 3=Lock, 4=Unlock, 5=ReleasePet).
     ItemCommand {
+        discard_guard: u64,
         command: u8,
         container: u8,
         slot: u8,
@@ -172,6 +174,7 @@ pub enum ClientCommand {
     },
     /// Source KmEquip::DropItem confirm: destroy a whole bag stack.
     DropItem {
+        discard_guard: u64,
         bag_slot: u8,
         quantity: u16,
     },

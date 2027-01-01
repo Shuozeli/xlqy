@@ -593,4 +593,5 @@ fn what_can_be_put_on_shows_how_full_the_ordinary_bag_is() {
 
     // Assert
     assert_eq!(shown, [true, true, false]);
+    assert!(phone.page().to_string().contains("百宝囊物品不占普通背包格"));
 }

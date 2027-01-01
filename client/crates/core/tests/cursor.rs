@@ -93,7 +93,12 @@ fn ground_click_while_carrying_a_bag_item_asks_to_destroy_it() {
     let mut model = xlqy_core::UiModel::default();
     model.carried = Some(xlqy_core::Carried {
         source: xlqy_core::SlotRef::Bag(4),
-        item: xlqy_core::ItemRef::default(),
+        item: ItemRef {
+            id: 71,
+            name: "馒头".into(),
+            qty: 3,
+            ..Default::default()
+        },
     });
 
     // Act
@@ -104,8 +109,8 @@ fn ground_click_while_carrying_a_bag_item_asks_to_destroy_it() {
     assert!(model.carried.is_some());
     assert!(matches!(
         &model.modal,
-        Some(xlqy_core::Modal::Confirm { msg, on_ok: xlqy_core::ServerAction::Act { verb, idx: 4, .. }, .. })
-            if msg == "确定要销毁这件物品吗？" && verb == "drop"
+        Some(xlqy_core::Modal::Confirm { msg, on_ok: xlqy_core::ServerAction::Discard { guard: 71, .. }, .. })
+            if msg.contains("丢弃「馒头」×3") && msg.contains("不会落地")
     ));
 }
 
@@ -116,6 +121,8 @@ fn confirming_the_destroy_sends_drop_and_empties_the_cursor() {
     model.carried = Some(xlqy_core::Carried {
         source: xlqy_core::SlotRef::Bag(4),
         item: xlqy_core::ItemRef {
+            id: 71,
+            name: "馒头".into(),
             qty: 3,
             ..Default::default()
         },
@@ -128,13 +135,36 @@ fn confirming_the_destroy_sends_drop_and_empties_the_cursor() {
     // Assert
     assert_eq!(
         actions,
-        vec![xlqy_core::ServerAction::Act {
-            verb: "drop".into(),
-            arg: "3".into(),
-            idx: 4,
+        vec![xlqy_core::ServerAction::Discard {
+            target: xlqy_core::DiscardTarget::Drop {
+                slot: 4,
+                quantity: 3
+            },
+            guard: 71,
         }]
     );
     assert!(model.carried.is_none());
+}
+
+#[test]
+fn dropping_the_last_bag_stack_requires_confirmation_and_rejects_a_changed_quantity() {
+    use xlqy_core::{reduce_with_world, Modal, UiModel, WorldSnapshot};
+    let mut world = WorldSnapshot::default();
+    world.bag.push(ItemInstance {
+        i: 199,
+        name: "止血散".into(),
+        qty: 8,
+        discard_guard: 71,
+        ..Default::default()
+    });
+    let mut model = UiModel::default();
+    let drop = UiEvent::DropSlot(SlotRef::Bag(199));
+    assert!(reduce_with_world(&mut model, drop, &world).is_empty());
+    assert!(matches!(&model.modal, Some(Modal::Confirm { msg, .. }) if msg.contains("止血散」×8")));
+    world.bag[0].qty = 9;
+    world.bag[0].discard_guard = 72;
+    assert!(reduce_with_world(&mut model, UiEvent::ModalConfirm, &world).is_empty());
+    assert!(matches!(&model.modal, Some(Modal::Notice { msg, .. }) if msg.contains("物品已变化")));
 }
 
 #[test]

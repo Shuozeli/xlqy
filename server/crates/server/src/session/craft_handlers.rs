@@ -68,6 +68,7 @@ pub(super) async fn handle_craft_prompt(
 
 #[allow(clippy::too_many_arguments)]
 pub(super) async fn handle_craft(
+    discard_guard: u64,
     action: u8,
     recipe: String,
     quantity: u8,
@@ -142,7 +143,17 @@ pub(super) async fn handle_craft(
     let invalid_name = recipe.chars().count() > 18;
     let invalid_quantity =
         !(1..=99).contains(&quantity) || (quantity > 1 && !(5..=8).contains(&action));
-    let result = if blocked_refine || operation.is_none() || invalid_name || invalid_quantity {
+    let destroy_error = if operation == Some(CraftOperation::Destroy) {
+        crate::crafting::validate_destroy(player, discard_guard).err()
+    } else {
+        None
+    };
+    let result = if blocked_refine
+        || operation.is_none()
+        || invalid_name
+        || invalid_quantity
+        || destroy_error.is_some()
+    {
         S2cMsg::CraftResult {
             phase: CraftPhase::Completed,
             ok: false,
@@ -155,7 +166,9 @@ pub(super) async fn handle_craft(
             output: String::new(),
             quantity: 0,
             consumed: Vec::new(),
-            reason: if blocked_refine {
+            reason: if let Some(reason) = destroy_error {
+                reason.into()
+            } else if blocked_refine {
                 xlqy3_shared::tr!("装备品阶仅通过野外打怪与首领掉落获得，已关闭炼化").into()
             } else if invalid_name {
                 "craft-recipe-name-too-long".into()
@@ -225,6 +238,7 @@ pub(super) async fn handle_craft(
         world_job::run(world, player, |job_world, job_player| {
             world_job::with_player(job_world, job_player, |_, player| {
                 player.pending_craft = Some(PendingCraft {
+                    discard_guard,
                     action,
                     recipe: recipe.clone(),
                     ticks_remaining: crate::crafting::SOURCE_CRAFT_DELAY_SECONDS,

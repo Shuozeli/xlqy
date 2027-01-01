@@ -25,8 +25,8 @@ function setup(stored: string | null) {
   const driver = new GameDriver({
     facade,
     url: 'ws://example.test/ws',
-    createSocket: (url) => {
-      const socket = new FakeSocket(url);
+    createSocket: (url, protocol) => {
+      const socket = new FakeSocket(url, protocol);
       sockets.push(socket);
       return socket;
     },
@@ -81,7 +81,8 @@ describe('记住登录状态', () => {
 
     // Act
     driver.toggleRememberLogin();
-    sockets[0].serverOpens();
+    expect(sockets[0].offered).toBe('rk1');
+    sockets[0].serverOpens('rk1');
 
     // Assert
     expect(saved).toEqual(['remembered', null]);

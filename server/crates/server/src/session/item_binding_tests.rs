@@ -30,6 +30,7 @@ fn fixture(bound: bool) -> (PlayerState, SharedWorld) {
 
 async fn bind(player: &mut PlayerState, world: &SharedWorld) -> Vec<S2cMsg> {
     let request = C2sMsg::ItemCommand {
+        discard_guard: 0,
         command: ItemCommand::Bind,
         container: ItemContainer::Bag,
         slot: 3,

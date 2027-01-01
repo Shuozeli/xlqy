@@ -5,6 +5,8 @@ import { useState } from 'react';
 import type { Shop } from '../../app/play_model';
 import type { ItemRow } from '../../app/view_model';
 import { useDialogs } from '../feedback/dialogs';
+import { unchanged } from './ItemDrawer';
+import { toast } from '../feedback/game_toasts';
 import { ItemIcon } from '../icon/ItemIcon';
 import { useDriver } from '../store/driver_context';
 import { t, tf } from '../../app/i18n';
@@ -29,6 +31,13 @@ function BuyList({ shop }: { readonly shop: Shop }) {
             size="xs"
             disabled={!row.available}
             onClick={async () => {
+              const buy = (quantity: number) => {
+                const current = driver.snapshot.play?.shop;
+                const offer = current?.rows[index];
+                if (current?.title === shop.title && offer?.name === row.name && offer.price === row.price
+                  && offer.available && quantity <= offer.maxQuantity) driver.buyItem(index, quantity);
+                else toast(t('商品已变化，请重新确认'), 'bad');
+              };
               // Only stackable merchandise asks for a quantity; anything else
               // is a one-item confirmation. A quantity is never reduced.
               if (row.maxQuantity <= 1) {
@@ -37,7 +46,7 @@ function BuyList({ shop }: { readonly shop: Shop }) {
                   message: tf('确定要购买这件物品吗？（${row.price}）', [row.price]),
                   confirmLabel: t('购买'),
                 });
-                if (ok) driver.buyItem(index, 1);
+                if (ok) buy(1);
                 return;
               }
               const quantity = Number(
@@ -51,7 +60,7 @@ function BuyList({ shop }: { readonly shop: Shop }) {
                   confirmLabel: t('购买'),
                 }),
               );
-              if (Number.isInteger(quantity) && quantity > 0) driver.buyItem(index, quantity);
+              if (Number.isInteger(quantity) && quantity > 0) buy(quantity);
             }}
           >
             {t('购买')}
@@ -86,7 +95,7 @@ function SellList({ bag }: { readonly bag: readonly ItemRow[] }) {
                 message: tf('确定把 ${row.name}×${row.quantity} 卖给商店？', [row.name, row.quantity]),
                 confirmLabel: t('出售'),
               });
-              if (ok) driver.sellItem(row.slot, row.quantity);
+              if (ok && driver.snapshot.play?.shop && unchanged(row, driver.snapshot.sheet?.bag)) driver.sellItem(row.slot, row.quantity);
             }}
           >
             {t('出售')}

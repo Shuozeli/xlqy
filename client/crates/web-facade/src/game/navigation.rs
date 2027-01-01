@@ -102,6 +102,7 @@ impl WebClient {
         if self.assistant_running() {
             self.game.route = None;
             self.game.notice(xlqy_core::tr!("挂机中，请先停止挂机再前往"));
+            self.revision = self.revision.wrapping_add(1);
             return;
         }
         self.claim_navigator();
