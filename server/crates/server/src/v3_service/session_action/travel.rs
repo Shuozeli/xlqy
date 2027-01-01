@@ -53,46 +53,34 @@ impl V3RuntimeService {
                 None,
             );
         }
-        if let Some(dest) = cfg
-            .economy
-            .secret_realm_scroll
-            .destinations
-            .iter()
+        let Some(dest) = cfg
+            .secret_realm_destination(param_str)
             .filter(|d| dungeon_page(&d.id).is_none())
-            .find(|d| d.id == param_str || d.map_name == param_str)
-        {
-            let gold = player.gold;
-            if gold < dest.entry_fee {
-                (
-                    false,
-                    xlqy3_shared::tr!(
-                        "钱不足，进入「{}」需要 {} 钱",
-                        dest.label,
-                        xlqy3_shared::v3::currency::format_money_zh(dest.entry_fee)
-                    ),
-                    None,
-                )
-            } else {
-                player.gold = gold - dest.entry_fee;
-                let (real_map, dest_x, dest_y) =
-                    Self::resolve_map_destination(cfg, &dest.map_name);
-                (
-                    true,
-                    xlqy3_shared::tr!(
-                        "消耗 {} 钱，传送至「{}」",
-                        xlqy3_shared::v3::currency::format_money_zh(dest.entry_fee),
-                        dest.label
-                    ),
-                    Some((real_map, dest_x, dest_y)),
-                )
-            }
-        } else {
-            (
+        else {
+            return (
                 false,
                 xlqy3_shared::tr!(fmt "未知秘境目的地：{param_str}"),
                 None,
-            )
-        }
+            );
+        };
+        let travel = match crate::v3_rules::secret_realm_scroll_travel(player, &dest.id) {
+            Ok(travel) => travel,
+            Err(message) => return (false, message, None),
+        };
+        let [x, y] = travel.entrance;
+        (
+            true,
+            xlqy3_shared::tr!(
+                "消耗 {} 钱，传送至「{}」",
+                xlqy3_shared::v3::currency::format_money_zh(travel.fee_paid),
+                dest.label
+            ),
+            Some((
+                travel.map_name,
+                u16::try_from(x).unwrap_or(1776),
+                u16::try_from(y).unwrap_or(770),
+            )),
+        )
     }
 
     pub(super) fn handle_land_scroll_travel(

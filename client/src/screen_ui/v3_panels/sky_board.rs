@@ -158,13 +158,9 @@ pub(super) fn draw_secret_realm(
     events: &mut Vec<UiEvent>,
     trace: &mut UiRenderTree,
 ) {
-    let mut opts = live
-        .map(|s| s.realm_options.clone())
-        .unwrap_or_default();
-    for o in &mut opts {
-        o.affordable = money >= o.entry_fee;
-    }
-    let win_src: SourceRect = (116.0, 68.0, 404.0, 332.0);
+    let opts = xlqy_core::v3_ui::ordered_realms(live.map_or(&[][..], |s| &s.realm_options));
+    let extra = opts.len().saturating_sub(6) as f32 * 40.0;
+    let win_src: SourceRect = (116.0, 68.0 - extra / 2.0, 404.0, 332.0 + extra);
     let wp = plane.place_window(win_src);
     let rect = wp.rect(win_src.0, win_src.1, win_src.2, win_src.3);
     egui::Area::new(egui::Id::new("xlqy.v3.sheet.secret_realm"))
@@ -191,7 +187,7 @@ pub(super) fn draw_secret_realm(
                 None,
             );
 
-            for (i, opt) in opts.iter().take(6).enumerate() {
+            for (i, opt) in opts.iter().enumerate() {
                 let ry = win_src.1 + 56.0 + i as f32 * 40.0;
                 let rsrc = (win_src.0 + 16.0, ry, win_src.2 - 32.0, 34.0);
                 fx::paint_ios_card(ui.painter(), frame.rect(rsrc.0, rsrc.1, rsrc.2, rsrc.3), 8.0 * s, false);
@@ -204,8 +200,8 @@ pub(super) fn draw_secret_realm(
                     &format!("v3.secret_realm.enter.{i}"),
                     (rsrc.0 + rsrc.2 - 104.0, ry + 6.0, 94.0, 22.0),
                     &btn_txt,
-                    opt.affordable,
-                    opt.affordable,
+                    money >= opt.entry_fee,
+                    money >= opt.entry_fee,
                 ) {
                     frame.events.push(UiEvent::V3Action(V3ActionRequest::SecretRealmTravel(
                         opt.id.clone(),

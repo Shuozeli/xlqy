@@ -79,6 +79,18 @@ pub struct SecretRealmOptionView {
     pub affordable: bool,
 }
 
+/// The server appends new entries for older six-row clients. Group the new
+/// cave with the other training maps on both the desktop/web and phone UIs.
+pub fn ordered_realms(options: &[SecretRealmOptionView]) -> Vec<&SecretRealmOptionView> {
+    let mut rows: Vec<_> = options.iter().collect();
+    if let Some(index) = rows.iter().position(|o| o.id == "wuxing_3f") {
+        let cave = rows.remove(index);
+        let after_trial = rows.iter().position(|o| o.id == "trial_illusion");
+        rows.insert(after_trial.map_or(index, |i| i + 1), cave);
+    }
+    rows
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GachaOutcomeUiView {
     /// `0` = 成长补给 (Growth), `1` = 珍稀灵兽 (Rare), `2` = 传世神兽 (Mythic)

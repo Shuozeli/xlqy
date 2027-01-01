@@ -292,6 +292,13 @@ Evidence (repo checkout the repo, server wins over docs):
 
 MONEY: server/crates/shared/src/v3/currency.rs, data/v3/economy.json. World chat fee: world_chat.rs.
 
+FOURTH ASCENSION AND 五行山山洞三 (also the calendar in quests-loop-daily.md)
+- The scroll fee comes from `data/v3/economy.json` (wuxing_3f). See `v3_service/wire_state.rs` for visibility and `v3_rules.rs` for the ascension check before payment and the 五行诀 landing point. The regression test is `secret_realm_wuxing_checks_ascension_before_charging_and_lands_in_open_space`.
+- The portals in `data/maps/interactions/catalogue.json` connect floors 2 and 4 directly. 混元大仙 on 五行山东 and 五行山西 in `data/monsters/by_map.json` offers 兑换五行诀 (choice 2 in both talks in `data/tasks/scripts.fbs`). See `data/scripts/task/活动/五行诀兑换.xlqy` for the price and `物品/五行诀.xlqy`, `物品/五行卷轴.xlqy` for the class check, consumption and destinations.
+- The three-person tooltip conflicts with the script. The solo rule in `server/crates/server/src/task_ir/solo_team_gate.rs` accepts a player without teammates. The test `solo_player_uses_self_team_dungeon_entry_items` checks the map call. Still to verify in game: exchange at both NPCs, use the item, land on floor 3 and start the assistant.
+- `data/v3/map_policy.json` allows AFK via the default policy. See `data/monsters/templates.json`, `data/scripts/task/活动/五行白怪死亡脚本.xlqy` and `server/crates/server/src/world/source_activity_minute/daily_events.rs` for levels, timed bonus experience and the boss. Entry has no time check.
+- For 魔魄 compare `宝洞/白怪死亡脚本.xlqy` and `宝洞/七星洞白怪死亡脚本.xlqy` under `data/scripts/task/`. The cave windows stay open via `data/operations/event_calendar.json`. See `data/v3/economy.json` (`soul_exchange`), `server/crates/server/src/task_ir/soul_exp.rs` and `session/assistant_exchange/mod.rs` for the fixed award, unlimited daily count and 杭州城 check. Level 90 requires 50,000,000 EXP in `server/crates/shared/src/formulas.rs`.
+
 WORKSHOP
 - Tabs: client/src/screen_ui/alchemy_filter/ (装备强化, 宠骑养成, 炼丹制符, 灵气滤鼎, 修理与额度). 欧冶子 click opens the workshop: client/crates/core/src/equipment_workshop/update.rs take_ouyezi_shortcut.
 - 欧冶子 position 杭州城 (9579,10951) from data/monsters/by_map.json; display coords = (x/128, y/64), verified against 新手指导员 dialogue "东施(97,148)" (东施 at 12446,9516) and client/src/screen_ui/tasks/npc_link.rs "[X/128,Y/64]".

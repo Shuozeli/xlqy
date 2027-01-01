@@ -192,7 +192,8 @@ fn realm(page: &mut Page, seen: Seen) {
     page.line(tr!("携带：{} 钱", format_money_zh(money)), "gold");
     page.empty = tr!("正在同步秘境").into();
     page.columns = 2;
-    for option in seen.live.map_or(&[][..], |live| &live.realm_options) {
+    let options = seen.live.map_or(&[][..], |live| &live.realm_options);
+    for option in xlqy_core::v3_ui::ordered_realms(options) {
         let ready = money >= option.entry_fee;
         let travel = key(tr!("传送 ({})", option.entry_fee_zh), "realm_travel", option.id.as_str());
         page.cards.push(

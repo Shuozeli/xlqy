@@ -106,6 +106,7 @@ impl V3RuntimeService {
             .secret_realm_scroll
             .destinations
             .iter()
+            .filter(|d| crate::v3_rules::can_enter_realm(player, &d.id))
             .map(|d| V3RealmOptionWire {
                 id: d.id.clone(),
                 label: d.label.clone(),
