@@ -1,0 +1,53 @@
+// Migrated from talk\杭州城\刘公子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/刘公子.txt", sha256 = "1cfb33957bb1147877c3874500e87a6fcee835122812dba2f678c93b8e906779", bytes = 1918, encoding = "utf-8-sig")]
+on_talk npc("杭州城/刘公子") id "talk\\杭州城\\刘公子.txt" vpath "\\Talk\\杭州城\\刘公子.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 23) {
+            @4 say("刘公子", "等你到了23再来找我吧!", portrait = "\\Head\\城镇\\公子\\007.Img", id = "ca13ed49fcfe331b4eac6025")
+            @5 return
+        } @6
+        @8 GetTaskLog("偷书窃玉", $tmp)
+        @9 if ($tmp >= 1) {
+            @10 say("刘公子", "多谢帮忙。", portrait = "\\Head\\城镇\\公子\\007.Img", id = "1e33aaa18b817048c37cba21")
+            @11 return
+        } @12
+        @13 if ($偷书窃玉 == 0) {
+            @14 say("刘公子", "救命啊,救命啊!", portrait = "\\Head\\城镇\\公子\\007.Img", id = "a00661da6139f3159bfd6058")
+            @15 say("主角", "你怎么了?发生什么事了?", portrait = "主角", id = "e6e412bd860dd8af1a36bd5a")
+            @16 say("刘公子", "我的包裹被偷了,里边有<color=255,128,0>一块宝玉</color>,一份当今文人的<color=255,128,0>书稿</color>,一把<color=255,128,0>金钥匙</color>.这些东西对我都很重要,求你帮我找回来吧.", portrait = "\\Head\\城镇\\公子\\007.Img", id = "992350b546aa14bb8369ef00")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "907bfe03b1ff95a2e2f5d210", [1 => ("48af3ecd0850dfeb0510a1f8", "1、哦,居然有这样的事发生?你别着急,我这就帮你把东西找回来."), 2 => ("916600b50e461ed1f2250209", "2、算了吧,多一事不如少一事.")], args = ["主角", "主角", "1、哦,居然有这样的事发生?你别着急,我这就帮你把东西找回来.", "2、算了吧,多一事不如少一事.", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 AddTaskLog("偷书窃玉")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 SetTaskVar($偷书窃玉, 1)
+                @23 say("刘公子", "真是太感谢你了,当时事发突然,我就看见他往西南边的<color=255,128,0>仙霞岭秘道</color>跑了。", portrait = "\\Head\\城镇\\公子\\007.Img", id = "22757e2c7e734d317630d1a1")
+                @24 say("主角", "嗯,知道了.你就在此等我.", portrait = "主角", id = "62e381f6a9e75dee1b7fb9c8")
+                @25 return
+            } @26
+            @27 say("刘公子", "世态冷漠啊,这可叫我如何是好啊.", portrait = "\\Head\\城镇\\公子\\007.Img", id = "cabf8d659728bb8b051f87d8")
+            @28 return
+        } @29
+        @30 if ($偷书窃玉 == 1) {
+            @31 GetItem("宝玉", 1, $宝玉)
+            @32 if ($宝玉 >= 1) {
+                @33 GetItem("书稿", 1, $书稿)
+                @34 if ($书稿 >= 1) {
+                    @35 GetItem("金钥匙", 1, $金钥匙)
+                    @36 if ($金钥匙 >= 1) {
+                        @38 run_task("\\task\\杭州城\\刘公子的奖励.txt", target = "task\\杭州城\\刘公子的奖励.txt", resolution = "resolved")
+                        @39 say("刘公子", "谢谢,谢谢,太谢谢了.", portrait = "\\Head\\城镇\\公子\\007.Img", id = "3fd503630479b608d90461a1")
+                        @40 return
+                    } @41
+                } @42
+            } @43
+            @44 say("刘公子", "赶快帮帮我啊.", portrait = "\\Head\\城镇\\公子\\007.Img", id = "08846101916c88845d4bb966")
+            @45 return
+        } @46
+        @47 if ($偷书窃玉 == 2) {
+            @48 say("刘公子", "谢谢,谢谢,太谢谢了.", portrait = "\\Head\\城镇\\公子\\007.Img", id = "35ea00b1a83b00cedfc18453")
+            @49 return
+        } @50
+    } @51
+}

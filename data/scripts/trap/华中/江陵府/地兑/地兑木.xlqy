@@ -1,0 +1,8 @@
+// Migrated from trap\华中\江陵府\地兑\地兑木.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/地兑/地兑木.txt", sha256 = "6418dcc64f5ae4cf93f1264882b7df3a6db929e986ef3ea5fb50e89727141c08", bytes = 87, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\地兑\\地兑木.txt" vpath "\\Trap\\华中\\江陵府\\地兑\\地兑木.txt" {
+    @1 proc Main {
+        @2 SetTaskLog($迷宫传送, 142)
+        @3 run_task("\\Task\\活动\\迷宫活动.txt", target = "task\\活动\\迷宫活动.txt", resolution = "resolved")
+    } @4
+}

@@ -1,0 +1,16 @@
+// Migrated from task\江陵府\路路精的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/路路精的奖励.txt", sha256 = "a092b139f391cd87ed761fd65232e543b5f7015d84b8dccd390b0741591e89bf", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\江陵府\\路路精的奖励.txt" vpath "\\Task\\江陵府\\路路精的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($天长有尽)
+        @7 if ($天长有尽 == 0) {
+            @8 SetTaskLog($天长有尽, 1)
+            @9 SetTaskVar($天长有尽, 2)
+            @10 return
+        } @11
+    } @12
+}

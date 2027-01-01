@@ -1,0 +1,33 @@
+// Migrated from task\江陵府\李捕头的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/李捕头的奖励.txt", sha256 = "8824a672bf0eac402b1c3ec1021dacdf773322590b8e59c61be61f138c6b3534", bytes = 566, encoding = "utf-8-sig")]
+script server "task\\江陵府\\李捕头的奖励.txt" vpath "\\Task\\江陵府\\李捕头的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 return
+        } @5
+        @6 GetTaskLog($案中之案)
+        @7 if ($案中之案 == 0) {
+            @8 SetTaskLog($案中之案, 1)
+            @9 SetTaskVar($案中之案, 2)
+            @10 return
+        } @11
+        @13 GetTaskLog($案中之案)
+        @14 if ($案中之案 == 1) {
+            @15 GetItem("赵虎的首级", 1, $zhsj)
+            @16 if ($zhsj < 1) {
+                @17 return
+            } @18
+            @19 TakeItem("赵虎的首级", 1)
+            @20 AddExp(44500)
+            @21 AddFame(1)
+            @22 GiveItem("参灵兽王酒", 5)
+            @23 SetTaskLog($案中之案, 2)
+            @24 SetTaskVar($案中之案, 3)
+            @25 DelTaskVar("祸不单行")
+            @26 DelTaskVar("案中之案")
+            @27 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @28 return
+        } @29
+    } @30
+}

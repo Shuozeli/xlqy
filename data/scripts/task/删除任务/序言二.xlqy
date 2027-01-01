@@ -1,0 +1,59 @@
+// Migrated from task\删除任务\序言二.txt
+#[source(path = "Usr/GameServer/Task/删除任务/序言二.txt", sha256 = "02895b3c8f4148bac819f2ba46f9487e1173fb366e53858cdb15f4cc03c1ac47", bytes = 1373, encoding = "utf-8-sig")]
+script server "task\\删除任务\\序言二.txt" vpath "\\Task\\删除任务\\序言二.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct == 1) {
+            @4 call B
+            @5 return
+        } @6
+        @7 if ($ct == 2) {
+            @8 call A
+            @9 return
+        } @10
+    } @11
+    @15 proc A {
+        @16 GetTaskLog($兴风作浪)
+        @17 if ($兴风作浪 >= 6) {
+            @18 SendMsgToSpc("此任务已经完成")
+            @19 return
+        } @20
+        @21 DeleTaskLog($序言二)
+        @22 DeleTaskLog($兴风作浪)
+        @23 SetTaskVar($兴风作浪, 0)
+        @25 DeleTaskLog($爱财如命)
+        @26 SetTaskVar($爱财如命, 0)
+        @27 SetTaskVar($西门公告栏, 0)
+        @28 SetTaskVar($北门公告栏, 0)
+        @29 SetTaskVar($东门公告栏, 0)
+        @30 SetTaskVar($南门公告栏, 0)
+        @32 DeleTaskLog($曲径通幽, 0)
+        @33 SetTaskVar($曲径通幽, 0)
+        @35 DeleTaskLog($魔途献艺)
+        @36 SetTaskVar($魔途献艺, 0)
+        @38 DeleTaskLog($清理门户)
+        @39 SetTaskVar($清理门户, 0)
+        @41 SendMsgToSpc("此任务已重置，请找华陀重新接此篇任务！")
+        @42 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @43
+    @47 proc B {
+        @48 GetTaskLog($尽释前嫌)
+        @49 if ($尽释前嫌 >= 3) {
+            @50 SendMsgToSpc("此任务已经完成")
+            @51 return
+        } @52
+        @53 DeleTaskLog($序言二)
+        @54 DeleTaskLog($绿野仙踪)
+        @55 DeleTaskLog($悬壶济世)
+        @56 DeleTaskLog($千里江陵)
+        @57 DeleTaskLog($荒原护法)
+        @58 DeleTaskLog($尽释前嫌)
+        @60 SetTaskVar($绿野仙踪, 0)
+        @61 SetTaskVar($悬壶济世, 0)
+        @62 SetTaskVar($千里江陵, 0)
+        @63 SetTaskVar($荒原护法, 0)
+        @64 SetTaskVar($尽释前嫌, 0)
+        @66 SendMsgToSpc("此任务已重置，请找华陀重新接此篇任务！")
+        @67 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @68
+}

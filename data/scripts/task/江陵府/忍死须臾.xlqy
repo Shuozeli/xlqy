@@ -1,0 +1,80 @@
+// Migrated from task\江陵府\忍死须臾.txt
+#[source(path = "Usr/GameServer/Task/江陵府/忍死须臾.txt", sha256 = "41b31fe38a748d966c26cfa7c678ff9f9d6a2641a7a86cd67b29116d2223d3b3", bytes = 1425, encoding = "utf-8-sig")]
+script server "task\\江陵府\\忍死须臾.txt" vpath "\\Task\\江陵府\\忍死须臾.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 55) {
+            @4 return
+        } @5
+        @6 GetTaskLog($三株奇草)
+        @7 if ($三株奇草 < 1) {
+            @8 return
+        } @9
+        @11 GetTaskLog($忍死须臾)
+        @12 if ($忍死须臾 == 0) {
+            @14 SetTaskLog($忍死须臾, 1)
+            @15 SetTaskVar($忍死须臾, 2)
+            @16 return
+        } @17
+        @19 if ($忍死须臾 == 1) {
+            @20 SetTaskLog($忍死须臾, 2)
+            @21 SetTaskVar($忍死须臾, 3)
+            @22 return
+        } @23
+        @25 if ($忍死须臾 == 2) {
+            @26 GetKillNum($曹正)
+            @27 if ($曹正 < 1) {
+                @28 return
+            } @29
+            @30 GiveItem("刘恭谨的回信", 1)
+            @31 SetTaskLog($忍死须臾, 3)
+            @32 SetTaskVar($忍死须臾, 4)
+            @33 return
+        } @34
+        @36 if ($忍死须臾 == 3) {
+            @37 GetItem("刘恭谨的回信", 1, $tmp)
+            @38 if ($tmp < 1) {
+                @39 return
+            } @40
+            @41 TakeItem("刘恭谨的回信", 1)
+            @42 SetTaskLog($忍死须臾, 4)
+            @43 SetTaskVar($忍死须臾, 5)
+            @44 return
+        } @45
+        @47 if ($忍死须臾 == 4) {
+            @48 AddExp(64000)
+            @49 AddFame(1)
+            @50 GiveItem("益元丹", 2)
+            @51 GiveItem("四相酒", 2)
+            @52 GetProfession($职业)
+            @53 GetSex($S)
+            @54 if ($职业 == 0) {
+                @55 if ($S == 0) {
+                    @56 GiveTaskItem("金刚护腕", 1, 0, 2170881, 1)
+                } @57
+                @58 if ($S == 1) {
+                    @59 GiveTaskItem("幻影手镯", 1, 0, 2170881, 1)
+                } @60
+            } @62
+            @64 if ($职业 == 1) {
+                @65 if ($S == 0) {
+                    @66 GiveTaskItem("疾电护手", 1, 0, 4268036, 1)
+                } @67
+                @68 if ($S == 1) {
+                    @69 GiveTaskItem("闪烁手镯", 1, 0, 4268036, 1)
+                } @70
+            } @72
+            @74 if ($职业 == 2) {
+                @75 if ($S == 0) {
+                    @76 GiveTaskItem("仙云护腕", 1, 0, 4268040, 1)
+                } @77
+                @78 if ($S == 1) {
+                    @79 GiveTaskItem("平静手镯", 1, 0, 4268040, 1)
+                } @80
+            } @82
+            @84 SetTaskLog($忍死须臾, 5)
+            @85 SetTaskVar($忍死须臾, 6)
+            @86 return
+        } @87
+    } @88
+}

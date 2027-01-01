@@ -1,0 +1,48 @@
+// Migrated from talk\江陵府\赤魔侯.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/赤魔侯.txt", sha256 = "bd87ea4a8d949a19f1a6b333a13bda0063a5d2fe3f25be2979ca74b114e03fdb", bytes = 3187, encoding = "utf-8-sig")]
+on_talk npc("江陵府/赤魔侯") id "talk\\江陵府\\赤魔侯.txt" vpath "\\Talk\\江陵府\\赤魔侯.txt" {
+    @1 proc Main {
+        @2 if ($清理门户 <= 2) {
+            @3 say("赤魔侯", "别跟别人说见过我，要不然我杀了你！", portrait = "\\head\\邪派\\掌门\\003.img", id = "3e9c6411e8d95e035d48e39a")
+            @4 return
+        } @5
+        @6 if ($清理门户 == 3) {
+            @7 if ($赤魔侯 == 0) {
+                @8 say("赤魔侯", "你是师兄派来杀我的？", portrait = "\\head\\邪派\\掌门\\003.img", id = "2fb359932aa27573ae528fe2")
+                @9 say("主角", "你现在是魔界的叛逆，我只好杀了你来请功！", portrait = "主角", id = "210e8c1de2b30c0522060800")
+                @10 say("赤魔侯", "就凭你！以为我是人人能捏的软柿子吗！", portrait = "\\head\\邪派\\掌门\\003.img", id = "86f9612a4f613648618d87f9")
+                @11 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @12 NpcAttack("赤魔侯")
+                @13 return
+            } @14
+            @15 if ($赤魔侯 >= 1) {
+                @16 say("赤魔侯", "罢了，现在新秀频出，我真的是没用了。要杀就动手吧！", portrait = "\\head\\邪派\\掌门\\003.img", id = "e9728128fe68188c8d53f838")
+                @17 say("主角", "我有件事不太明白。那些马贼我也领教过，以你的功夫杀他们费不了什么劲，怎么会弄到损兵折将的地步？", portrait = "主角", id = "9933fa1fe2f32f602a2a3958")
+                @18 say("赤魔侯", "哼！我们根本没有遇到马贼，去的时候药材已经被劫了。白跑一趟的兄弟们正要拿那几个伙计出气，不知从哪杀出一个什么仙女，一众弟兄全被打死，我中了一招全身都麻痹了，幸亏我拽住一个弟兄帮我挡了一招才有命逃出来！", portrait = "\\head\\邪派\\掌门\\003.img", id = "fb586631bc6b6d019ad70955")
+                @19 say("主角", "（看来局势混乱的很，那个什么仙女恐怕是仙界派来的人物，还是不要搅进去的好！这个赤魔侯也不是善茬，五损魔君更加不是东西，要在魔界立足只能靠我自己了！就这么办！）你拿一件信物给我，好让我去找你师兄复命。你马上去巫山的秘道里躲躲！", portrait = "主角", id = "ea8d3b56874b08362c4466c4")
+                @20 say("赤魔侯", "为什么？你为什么不杀我？", portrait = "\\head\\邪派\\掌门\\003.img", id = "dd62e14ddca28c7a5927dec6")
+                @21 say("主角", "你的功夫不错，本不是该死的人！我们有机会联手做大事。", portrait = "主角", id = "8bc4d60b070437bfc077e792")
+                @22 say("赤魔侯", "你想利用我？", portrait = "\\head\\邪派\\掌门\\003.img", id = "3092a794aba07fb2c851051a")
+                @23 say("主角", "是合作！你自己考虑清楚，现在就死还是跟我联手？", portrait = "主角", id = "c5a38bea37ffb8b1fd2ead85")
+                @24 say("赤魔侯", "我还有别的选择吗？这件赤魔牙是我随身佩带的，你拿去吧！", portrait = "\\head\\邪派\\掌门\\003.img", id = "ef6cf9af1edd276e9b2aeff3")
+                @25 say("主角", "很好！", portrait = "主角", id = "3a9cc22fef6915663034ea35")
+                @26 AddEffect("\\Skill\\效果\\任务\\008.txt")
+                @27 say("赤魔侯", "啊！你这是——", portrait = "\\head\\邪派\\掌门\\003.img", id = "dd207e0c715142c41ff1f09e")
+                @28 say("主角", "歃血为盟！", portrait = "主角", id = "2421e3e6153862df0a782b07")
+                @29 say("赤魔侯", "你在我身上做了什么？", portrait = "\\head\\邪派\\掌门\\003.img", id = "4bcc32a0cc69f5860a69cd33")
+                @30 say("主角", "听说过蜈炎蛊吗？我偶然从一个前辈那偷到的。如果你敢对我耍花招，那么全身上下都会有如蜈蚣噬咬般疼痛，又如千道烈炎灼烧肺腑……", portrait = "主角", id = "1919a5d34e10b7d78a56014a")
+                @31 say("赤魔侯", "不要说了！我听你的便是！", portrait = "\\head\\邪派\\掌门\\003.img", id = "0ad7343837b9f39d6aca45ba")
+                @32 say("主角", "很好，你去巫山秘道躲起来，时机到了我自然去通知你！", portrait = "主角", id = "bada8d573f5b8fe1ef1f9d0b")
+                @33 say("赤魔侯", "是！", portrait = "\\head\\邪派\\掌门\\003.img", id = "34bda4b4c584cdf217a5f3cc")
+                @34 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @35 run_task("\\Task\\主线任务\\清理门户.txt", target = "task\\主线任务\\清理门户.txt", resolution = "resolved")
+                @36 return
+            } @37
+            @38 return
+        } @39
+        @40 if ($清理门户 >= 3) {
+            @41 say("赤魔侯", "我马上就去密道躲起来。", portrait = "\\head\\邪派\\掌门\\003.img", id = "e9ae5c88a3bec4abae7e1302")
+            @42 return
+        } @43
+    } @44
+}

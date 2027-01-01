@@ -1,0 +1,23 @@
+// Migrated from task\杭州城\获得虎骨.txt
+#[source(path = "Usr/GameServer/Task/杭州城/获得虎骨.txt", sha256 = "e33e385f8621eb6bef3a1d31e0cfb454c8e0e1af5234d54c8144ae73d97bd4fa", bytes = 344, encoding = "utf-8-sig")]
+script server "task\\杭州城\\获得虎骨.txt" vpath "\\Task\\杭州城\\获得虎骨.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($寻找虎骨)
+        @3 GetItem("吊睛斑额虎", 1, $mh)
+        @4 GetLevel($L)
+        @5 if ($mh < 1) {
+            @6 return
+        } @7
+        @8 if ($L < 14) {
+            @9 return
+        } @10
+        @11 if ($寻找虎骨 == 0) {
+            @12 TakeItem("吊睛斑额虎", 1)
+            @13 GiveItem("虎骨", 1)
+            @14 SetTaskLog($寻找虎骨, 1)
+            @15 SetTaskVar($寻找虎骨, 2)
+            @16 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @17 return
+        } @18
+    } @19
+}

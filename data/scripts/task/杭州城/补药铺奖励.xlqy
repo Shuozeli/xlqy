@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补药铺奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补药铺奖励.txt", sha256 = "b83dd0f5c9c3215ed6a2dad03176ee29e27f03adc0fd6bbc2b8551b1ee4c86a6", bytes = 54, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补药铺奖励.txt" vpath "\\Task\\杭州城\\补药铺奖励.txt" {
+    @1 proc Main {
+        @2 GiveItem("药铺郎中的回信", 1)
+    } @3
+}

@@ -1,0 +1,1737 @@
+// Migrated from talk\杭州城\后羿.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\后羿.txt", sha256 = "80eb84426a1244bd20032eb251ec1307e57b8034d4495f869d60bac16d1f5d1e", bytes = 45868, encoding = "gb18030")]
+on_talk npc("杭州城/后羿") id "talk\\杭州城\\后羿.txt" vpath "\\Talk\\杭州城\\后羿.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("团聚中秋", $zgsh)
+        @5 if ($zgsh == 0) {
+            @6 say("后羿", "大侠慢走，可否帮我一个忙？", portrait = "\\head\\城镇\\特色\\013.Img", id = "ec5f86ebda71c1ac4d526dac")
+            @7 say("主角", "你不是射下九个太阳的后羿吗？有事尽管说。", portrait = "主角", id = "75728a73103f00b9747c458d")
+            @8 say("后羿", "我射下九个太阳之后，不少志士慕名前来投师学艺，心术不正的蓬蒙也混了进来。有一天，王母赐我一包不死药，我舍不得离开妻子，就把它留给了我的妻子嫦娥，嫦娥藏仙药的时候被蓬蒙见到……", portrait = "\\head\\城镇\\特色\\013.Img", id = "91d590709c698472322d99c6")
+            @9 say("后羿", "那天蓬蒙趁我不在，逼嫦娥交出不死药，嫦娥知道自己不是蓬蒙的对手，危急之时她当机立断，转身打开百宝匣，拿出不死药一口吞了下去……于是飞升成仙，我们再不能相见……", portrait = "\\head\\城镇\\特色\\013.Img", id = "3aa13b2fab5136e5d8995896")
+            @10 say("后羿", "每年中秋之夜，我都会到嫦娥喜爱的后花园里，摆上香案，放上她平时最爱吃的蜜食鲜果，遥祭在月宫里眷恋着我的嫦娥。幸好太上老君不忍见恋人天各一方，赐我仙药配方。可配方都是怪物的精魄，如此繁多的精魄，非一人之力可为之，你愿意帮我吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "99675c72d587f0cde036d9a1")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "7f61300710bfd5dbf8401b0e", [1 => ("c57d68e877758d3862e7c0d0", "没问题"), 2 => ("08b4b7377c5cc8250f9381d4", "我还有事，你找别人吧")], args = ["主角", "主角", "没问题", "我还有事，你找别人吧", ""])
+            @12 read_choice($s)
+            @13 if ($s == 2) {
+                @14 return
+            } @15
+            @16 say("后羿", "你把这只玉净瓶带在身边，每当你打败一只妖怪，玉净瓶都会自动吸取怪物的精魄，你只管打怪即可。收集完所有的精魄我就可以炼药成仙去月宫找嫦娥了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "b37c9486e29d11a4ece024c8")
+            @17 say("后羿", "当然，你收集多少精魄都可以拿到我这来领取奖励。收集的精魄越多奖励越多。但是领完奖励，就不能继续收集后面的物品了，只能重新到我这领取一只玉净瓶，重新收集。", portrait = "\\head\\城镇\\特色\\013.Img", id = "257ddda9eb5a0f884fa5c96d")
+            @18 say("主角", "明白了！开始吧！", portrait = "主角", id = "409e85f63ee8a10442d1baa9")
+            @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @20 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @24 if ($zgsh == 1) {
+            @25 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "fb4cdfc9010216940e34c22d")
+            @26 if ($红蚂蚁 < 5) {
+                @27 say("后羿", "没有找到红蚂蚁吗？就在杭州城外。", portrait = "\\head\\城镇\\特色\\013.Img", id = "22023c8a2e1e253b85e715d9")
+                @28 return
+            } @29
+            @31 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @32 return
+        } @33
+        @35 if ($zgsh == 2) {
+            @36 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "8e45010178cd1bd8d930fb2b")
+            @37 if ($野兔 < 5) {
+                @38 say("后羿", "没有找到野兔吗？就在杭州城外。", portrait = "\\head\\城镇\\特色\\013.Img", id = "754eb4034cf507b10f882ff6")
+                @39 return
+            } @40
+            @42 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @46 if ($zgsh == 3) {
+            @47 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "8a51eb6a8c15ccdec9b75908")
+            @48 if ($野狗 < 5) {
+                @49 say("后羿", "没有找到野狗吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "db9a2129c98506af4e771e0e")
+                @50 return
+            } @51
+            @53 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @54 return
+        } @55
+        @56 if ($zgsh == 4) {
+            @57 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c27798113e54f7cea70f5335")
+            @58 if ($疯羊 < 5) {
+                @59 say("后羿", "没有找到疯羊吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "8c1f7831a3f8ad489b48b714")
+                @60 return
+            } @61
+            @63 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @64 return
+        } @65
+        @66 if ($zgsh == 5) {
+            @67 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "39b7ba32a72a7c08d6994ee9")
+            @68 if ($血祭葵 < 5) {
+                @69 say("后羿", "没有找到血祭葵吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "697cb48ae4c26d329414aaf3")
+                @70 return
+            } @71
+            @73 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @74 return
+        } @75
+        @76 if ($zgsh == 6) {
+            @77 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "7b27cdf3e256236977e1c65b")
+            @78 if ($毒蜂 < 5) {
+                @79 say("后羿", "没有找到毒蜂吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "7d9ddb13f0aeeb604f0a5666")
+                @80 return
+            } @81
+            @83 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @84 return
+        } @85
+        @86 if ($zgsh == 7) {
+            @87 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "67e7e9f7ef2aa6334c00eb27")
+            @88 if ($杀人蜂 < 5) {
+                @89 say("后羿", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "d164fed7dcf04bee8fad85be")
+                @90 return
+            } @91
+            @93 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @94 return
+        } @95
+        @96 if ($zgsh == 8) {
+            @97 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "ac186ebb386a2dd65fca2090")
+            @98 if ($斑纹虎 < 5) {
+                @99 say("后羿", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "e398453afd5644340f6b4b21")
+                @100 return
+            } @101
+            @103 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @104 return
+        } @105
+        @106 if ($zgsh == 9) {
+            @107 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "b7fd5b79fa814a74e279b0ef")
+            @108 if ($影狼 < 5) {
+                @109 say("后羿", "没有找到影狼吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "f80df0c6dc7457c793128eca")
+                @110 return
+            } @111
+            @113 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @114 return
+        } @115
+        @116 if ($zgsh == 10) {
+            @117 say("后羿", "辛苦了。", portrait = "\\head\\城镇\\特色\\013.Img", id = "e6711df517ada9d5e754f5db")
+            @118 if ($锦鸡 < 1) {
+                @119 say("后羿", "没有找到锦鸡吗？就在杭州城外。", portrait = "\\head\\城镇\\特色\\013.Img", id = "f5de857d9bad485d8f57cb0e")
+                @120 return
+            } @121
+            @123 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @124 return
+        } @125
+        @126 if ($zgsh == 11) {
+            @127 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "80c8582f463358d6610e5aaf")
+            @128 prompt_choice(speaker = "主角", portrait = "主角", id = "c0d181910a95004daa760416", [1 => ("1747acbab9f38c7935f4efd1", "继续"), 2 => ("b7a9918b4df012809818f7d5", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @129 read_choice($s)
+            @130 if ($s == 2) {
+                @131 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @132 return
+            } @133
+            @134 if ($野狗 < 5) {
+                @135 say("后羿", "没有找到野狗吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "a0d85e4789796162f9a92ddd")
+                @136 return
+            } @137
+            @139 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @140 return
+        } @141
+        @142 if ($zgsh == 12) {
+            @143 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "73d5a84881a09de8855bf0b1")
+            @144 prompt_choice(speaker = "主角", portrait = "主角", id = "a1188d6726a20f1a7e3d44d3", [1 => ("6135ff83d8ffd45db4ade4e4", "继续"), 2 => ("71c8a2be9dc92de2b7d5bc80", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @145 read_choice($s)
+            @146 if ($s == 2) {
+                @147 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @148 return
+            } @149
+            @150 if ($血祭葵 < 5) {
+                @151 say("后羿", "没有找到血祭葵吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "85de05de408af4df947f8ee3")
+                @152 return
+            } @153
+            @155 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @156 return
+        } @157
+        @158 if ($zgsh == 13) {
+            @159 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "60bdcbba39afa2325eaff967")
+            @160 prompt_choice(speaker = "主角", portrait = "主角", id = "a499be716653e3ba2255263b", [1 => ("9ad1f85957b809f8bdb7d3b1", "继续"), 2 => ("788254ea67fa4da1ee76b8cd", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @161 read_choice($s)
+            @162 if ($s == 2) {
+                @163 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @164 return
+            } @165
+            @166 if ($毒蜂 < 5) {
+                @167 say("后羿", "没有找到毒蜂吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "6e44f83d5e24bcadf1d2c4f5")
+                @168 return
+            } @169
+            @171 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @172 return
+        } @173
+        @174 if ($zgsh == 14) {
+            @175 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "d4a58fdf3a3d10de8a0787df")
+            @176 prompt_choice(speaker = "主角", portrait = "主角", id = "9d5543006ee50f4951b0b91f", [1 => ("0fa4c2c333f7fa9c32768cbf", "继续"), 2 => ("f141d38cea71b329083a45e8", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @177 read_choice($s)
+            @178 if ($s == 2) {
+                @179 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @180 return
+            } @181
+            @182 if ($疯羊 < 5) {
+                @183 say("后羿", "没有找到疯羊吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "806ec80405a5e16dce5de61b")
+                @184 return
+            } @185
+            @187 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @188 return
+        } @189
+        @190 if ($zgsh == 15) {
+            @191 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "a1757abec5a7bbeb306be532")
+            @192 prompt_choice(speaker = "主角", portrait = "主角", id = "c93a76f8d356f79b75c8240c", [1 => ("3663e37ebb262bccd34b2942", "继续"), 2 => ("99aaeb5720103669b8cc8635", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @193 read_choice($s)
+            @194 if ($s == 2) {
+                @195 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @196 return
+            } @197
+            @198 if ($杀人蜂 < 5) {
+                @199 say("后羿", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "176b5f029d78b77dca18428f")
+                @200 return
+            } @201
+            @203 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @204 return
+        } @205
+        @206 if ($zgsh == 16) {
+            @207 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "d2316f52cf001d62238f7377")
+            @208 prompt_choice(speaker = "主角", portrait = "主角", id = "7d8f3413c71d8f29a45eb056", [1 => ("b1b7124ab9ed6d85950d9bce", "继续"), 2 => ("ec942093b15ec772a814bb26", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @209 read_choice($s)
+            @210 if ($s == 2) {
+                @211 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @212 return
+            } @213
+            @214 if ($狂牛 < 5) {
+                @215 say("后羿", "没有找到狂牛吗？就在天目山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "b6939d30f8eef9338e54f5d1")
+                @216 return
+            } @217
+            @219 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @220 return
+        } @221
+        @222 if ($zgsh == 17) {
+            @223 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "afae7d1f27c1cc4745783b3d")
+            @224 prompt_choice(speaker = "主角", portrait = "主角", id = "d28ddaccbd884a0bbd3d9e66", [1 => ("447c9565de580845255ab939", "继续"), 2 => ("b889b4d403f7ab62d7496090", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @225 read_choice($s)
+            @226 if ($s == 2) {
+                @227 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @228 return
+            } @229
+            @230 if ($金龟子 < 5) {
+                @231 say("后羿", "没有找到金龟子吗？就在天目山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "3b916d7a7d416879d75f3073")
+                @232 return
+            } @233
+            @235 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @236 return
+        } @237
+        @238 if ($zgsh == 18) {
+            @239 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "eafbf34ae0f384b0cdb15d9b")
+            @240 prompt_choice(speaker = "主角", portrait = "主角", id = "a5b22cc7969d762a5dd33b5a", [1 => ("ecfbbd63d3ce4cf7c7bca1c2", "继续"), 2 => ("8b78b0f1a40fcb7051f0203d", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @241 read_choice($s)
+            @242 if ($s == 2) {
+                @243 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @244 return
+            } @245
+            @246 if ($大马蜂 < 5) {
+                @247 say("后羿", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "2453109554f7d3da4718e2f1")
+                @248 return
+            } @249
+            @251 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @252 return
+        } @253
+        @254 if ($zgsh == 19) {
+            @255 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "9520defa8ce9a6ff0bece817")
+            @256 prompt_choice(speaker = "主角", portrait = "主角", id = "bdbc73e9a768c80199d3a32f", [1 => ("c3ce71aa126e8510bf342f5d", "继续"), 2 => ("e89eadbde9346e4526ec300b", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @257 read_choice($s)
+            @258 if ($s == 2) {
+                @259 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @260 return
+            } @261
+            @262 if ($金匙盗贼 < 5) {
+                @263 say("后羿", "没有找到金匙盗贼吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "f7d5382355e1169a6b71e291")
+                @264 return
+            } @265
+            @267 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @268 return
+        } @269
+        @270 if ($zgsh == 20) {
+            @271 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "0b6063c6b7b6df36cc6dcf36")
+            @272 prompt_choice(speaker = "主角", portrait = "主角", id = "b7b12c9073d73e5879441121", [1 => ("4974687c660984814d5fae40", "继续"), 2 => ("29d1108677075617a13377fe", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @273 read_choice($s)
+            @274 if ($s == 2) {
+                @275 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @276 return
+            } @277
+            @278 if ($三叶花魔 < 1) {
+                @279 say("后羿", "没有找到三叶花魔吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "7ecbe909eecaa8c343b92a95")
+                @280 return
+            } @281
+            @283 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @284 return
+        } @285
+        @286 if ($zgsh == 21) {
+            @287 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "c18aabd36c5d3fbb1f504845")
+            @288 prompt_choice(speaker = "主角", portrait = "主角", id = "ae7d045f966363f5fcb55f41", [1 => ("ebeea53927ce27580b50f1c8", "继续"), 2 => ("310ae0f2532e5f02437e40f4", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @289 read_choice($s)
+            @290 if ($s == 2) {
+                @291 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @292 return
+            } @293
+            @294 if ($毒蜂 < 5) {
+                @295 say("后羿", "没有找到毒蜂吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "82a49e694bf41fd3d64fb274")
+                @296 return
+            } @297
+            @299 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @300 return
+        } @301
+        @302 if ($zgsh == 22) {
+            @303 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "8b0c13e8173252d195e83039")
+            @304 prompt_choice(speaker = "主角", portrait = "主角", id = "6dd6baf79f70dfbf9e57b667", [1 => ("edba90c20496658e2a6ae3ef", "继续"), 2 => ("0f6d8bd912eab34e9f3cf666", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @305 read_choice($s)
+            @306 if ($s == 2) {
+                @307 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @308 return
+            } @309
+            @310 if ($疯羊 < 5) {
+                @311 say("后羿", "没有找到疯羊吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "b9f9bb3882c6e1119509d559")
+                @312 return
+            } @313
+            @315 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @316 return
+        } @317
+        @318 if ($zgsh == 23) {
+            @319 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "7fe55de517f5e3ef7e451ae6")
+            @320 prompt_choice(speaker = "主角", portrait = "主角", id = "db8555e8f820c3b0dc807042", [1 => ("25a6c8339d2e7c019f307425", "继续"), 2 => ("6f86d6a5d28b1e0b0efdbd0f", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @321 read_choice($s)
+            @322 if ($s == 2) {
+                @323 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @324 return
+            } @325
+            @326 if ($杀人蜂 < 5) {
+                @327 say("后羿", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c7dad5bca888d51dc3840aed")
+                @328 return
+            } @329
+            @331 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @332 return
+        } @333
+        @334 if ($zgsh == 24) {
+            @335 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "81b09a5638c402563a9dbd2b")
+            @336 prompt_choice(speaker = "主角", portrait = "主角", id = "08b418c708989efea499dbf9", [1 => ("5d61412c755b4f4adc46c891", "继续"), 2 => ("5b5554573132e089dec4efc8", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @337 read_choice($s)
+            @338 if ($s == 2) {
+                @339 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @340 return
+            } @341
+            @342 if ($狂牛 < 5) {
+                @343 say("后羿", "没有找到狂牛吗？就在天目山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "027eb33cdffefa87e6889709")
+                @344 return
+            } @345
+            @347 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @348 return
+        } @349
+        @350 if ($zgsh == 25) {
+            @351 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "06b06ef19b833d967d5f584e")
+            @352 prompt_choice(speaker = "主角", portrait = "主角", id = "cbd627a7198c225296687d6b", [1 => ("54d74e0a48dcca4781f4d6da", "继续"), 2 => ("3ccd0227a910488a617e9f23", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @353 read_choice($s)
+            @354 if ($s == 2) {
+                @355 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @356 return
+            } @357
+            @358 if ($金龟子 < 5) {
+                @359 say("后羿", "没有找到金龟子吗？就在天目山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "e9550e1ca5807637c4b17046")
+                @360 return
+            } @361
+            @363 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @364 return
+        } @365
+        @366 if ($zgsh == 26) {
+            @367 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "35444fafb2e5824320e2368c")
+            @368 prompt_choice(speaker = "主角", portrait = "主角", id = "82596dd8252b5b8870048764", [1 => ("107d51c835df76b2027ab273", "继续"), 2 => ("f2874514d468d59f88e16095", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @369 read_choice($s)
+            @370 if ($s == 2) {
+                @371 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @372 return
+            } @373
+            @374 if ($野兔 < 5) {
+                @375 say("后羿", "没有找到野兔吗？就在杭州城外。", portrait = "\\head\\城镇\\特色\\013.Img", id = "3336a207f4a1dbf6261be504")
+                @376 return
+            } @377
+            @379 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @380 return
+        } @381
+        @382 if ($zgsh == 27) {
+            @383 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "b5fa0e86baf439c47aab3eae")
+            @384 prompt_choice(speaker = "主角", portrait = "主角", id = "d5dff5dd07ed461c72207d0d", [1 => ("c3bad580d6ac6f865a691121", "继续"), 2 => ("fad89e4ce392267a07905558", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @385 read_choice($s)
+            @386 if ($s == 2) {
+                @387 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @388 return
+            } @389
+            @390 if ($斑纹虎 < 5) {
+                @391 say("后羿", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "4b86a35e9085e14ae422cfc2")
+                @392 return
+            } @393
+            @395 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @396 return
+        } @397
+        @398 if ($zgsh == 28) {
+            @399 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "3c0fd78b49917bc21e3787f2")
+            @400 prompt_choice(speaker = "主角", portrait = "主角", id = "f627770dd18eff6dbc020e22", [1 => ("e602d56d088f448be60a0c8d", "继续"), 2 => ("444ed4c6089bec186eac2619", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @401 read_choice($s)
+            @402 if ($s == 2) {
+                @403 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @404 return
+            } @405
+            @406 if ($幻影蝙蝠 < 5) {
+                @407 say("后羿", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "a397fe72bfb43e729083e7d1")
+                @408 return
+            } @409
+            @411 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @412 return
+        } @413
+        @414 if ($zgsh == 29) {
+            @415 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "8eb1b69bafd2a21eeb551d50")
+            @416 prompt_choice(speaker = "主角", portrait = "主角", id = "74cdc49ab061ba1254935e39", [1 => ("e44f969180617259e19fc77b", "继续"), 2 => ("1f69755b78c1f85ffa0213f3", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @417 read_choice($s)
+            @418 if ($s == 2) {
+                @419 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @420 return
+            } @421
+            @422 if ($石锤盗贼 < 5) {
+                @423 say("后羿", "没有找到石锤盗贼吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c80f2ca242861590c3deb0b8")
+                @424 return
+            } @425
+            @427 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @428 return
+        } @429
+        @430 if ($zgsh == 30) {
+            @431 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "1dd9d706c3517c5218d3e237")
+            @432 prompt_choice(speaker = "主角", portrait = "主角", id = "8c73438eda4d51b5a9fc4938", [1 => ("8bdfa273997144e6fe501672", "继续"), 2 => ("502cc887394f1dfb9df405a6", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @433 read_choice($s)
+            @434 if ($s == 2) {
+                @435 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @436 return
+            } @437
+            @438 if ($青翼蝠王 < 1) {
+                @439 say("后羿", "没有找到青翼蝠王吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "ba844e71abb96067e5a0eb02")
+                @440 return
+            } @441
+            @443 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @444 return
+        } @445
+        @446 if ($zgsh == 31) {
+            @447 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "117a55d2c19c4a52b3df8d81")
+            @448 prompt_choice(speaker = "主角", portrait = "主角", id = "203544d202589dfa47715cc3", [1 => ("6a24745a3e046e68928ec52a", "继续"), 2 => ("4c1992c2a9f810601584f87b", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @449 read_choice($s)
+            @450 if ($s == 2) {
+                @451 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @452 return
+            } @453
+            @454 if ($杀人蜂 < 5) {
+                @455 say("后羿", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "f6c2740da7adadbd41ddeaac")
+                @456 return
+            } @457
+            @459 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @460 return
+        } @461
+        @462 if ($zgsh == 32) {
+            @463 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "df7bb0046cebf8952f7d4947")
+            @464 prompt_choice(speaker = "主角", portrait = "主角", id = "ff53b66565c2b3c5930461bc", [1 => ("975bee98a6866d965b1163e5", "继续"), 2 => ("385fc28c38b3b99a745d9883", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @465 read_choice($s)
+            @466 if ($s == 2) {
+                @467 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @468 return
+            } @469
+            @470 if ($狂牛 < 5) {
+                @471 say("后羿", "没有找到狂牛吗？就在天目山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c8ad86da2668ca3169c0fa41")
+                @472 return
+            } @473
+            @475 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @476 return
+        } @477
+        @478 if ($zgsh == 33) {
+            @479 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "95d192e9f00160b9698bae5e")
+            @480 prompt_choice(speaker = "主角", portrait = "主角", id = "18819ce3185619ef592b6dc5", [1 => ("818e99bd439e0c722236d7ad", "继续"), 2 => ("057ea105759760aa88b380e4", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @481 read_choice($s)
+            @482 if ($s == 2) {
+                @483 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @484 return
+            } @485
+            @486 if ($金龟子 < 5) {
+                @487 say("后羿", "没有找到金龟子吗？就在天目山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "df88e7da885fa1f4224006e4")
+                @488 return
+            } @489
+            @491 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @492 return
+        } @493
+        @494 if ($zgsh == 34) {
+            @495 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "f69a57c5188fbace0802e254")
+            @496 prompt_choice(speaker = "主角", portrait = "主角", id = "65f3752147a280af07d6f64c", [1 => ("5eb5961873a065511dddf6e7", "继续"), 2 => ("071491f9bc774597b33dda60", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @497 read_choice($s)
+            @498 if ($s == 2) {
+                @499 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @500 return
+            } @501
+            @502 if ($野兔 < 5) {
+                @503 say("后羿", "没有找到野兔吗？就在杭州城外。", portrait = "\\head\\城镇\\特色\\013.Img", id = "21b78349db429752866c62a6")
+                @504 return
+            } @505
+            @507 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @508 return
+        } @509
+        @510 if ($zgsh == 35) {
+            @511 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "0ac690d01e50f8f3124c3ba4")
+            @512 prompt_choice(speaker = "主角", portrait = "主角", id = "797b74dfc0b2ad60abd427cb", [1 => ("5ccca0f39f021322ec6f6052", "继续"), 2 => ("798c72f733522c793b424ec6", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @513 read_choice($s)
+            @514 if ($s == 2) {
+                @515 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @516 return
+            } @517
+            @518 if ($斑纹虎 < 5) {
+                @519 say("后羿", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c7c9ec96dccbc24ab22128ce")
+                @520 return
+            } @521
+            @523 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @524 return
+        } @525
+        @526 if ($zgsh == 36) {
+            @527 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "1c95d503280e9068c2956d61")
+            @528 prompt_choice(speaker = "主角", portrait = "主角", id = "0cec40bb61162fe73966c885", [1 => ("f6583ebea314acb9f21cdd24", "继续"), 2 => ("f54142dca16704e4f45ee525", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @529 read_choice($s)
+            @530 if ($s == 2) {
+                @531 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @532 return
+            } @533
+            @534 if ($影狼 < 5) {
+                @535 say("后羿", "没有找到影狼吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "d1ef8d1f9c50e1061cb9500d")
+                @536 return
+            } @537
+            @539 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @540 return
+        } @541
+        @542 if ($zgsh == 37) {
+            @543 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "fc5d5385ae8c519ba841ada1")
+            @544 prompt_choice(speaker = "主角", portrait = "主角", id = "88f0e4da95013aab64a19c08", [1 => ("fc178e44332ee613326e21ed", "继续"), 2 => ("586f5e4d254bac64fc6b0fb2", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @545 read_choice($s)
+            @546 if ($s == 2) {
+                @547 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @548 return
+            } @549
+            @550 if ($大马蜂 < 5) {
+                @551 say("后羿", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "bd589882db495c90f7f78ef6")
+                @552 return
+            } @553
+            @555 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @556 return
+        } @557
+        @558 if ($zgsh == 38) {
+            @559 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "bd314f9831de18c3809acce4")
+            @560 prompt_choice(speaker = "主角", portrait = "主角", id = "8c15a4aa5cc795ee5c2507fa", [1 => ("73e6160bd8bac1157438d713", "继续"), 2 => ("0df408f6fdccf0c0de192727", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @561 read_choice($s)
+            @562 if ($s == 2) {
+                @563 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @564 return
+            } @565
+            @566 if ($雪貂 < 5) {
+                @567 say("后羿", "没有找到雪貂吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "5b116034e277b02edea098b7")
+                @568 return
+            } @569
+            @571 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @572 return
+        } @573
+        @574 if ($zgsh == 39) {
+            @575 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "9a3cef549d993174dcf64929")
+            @576 prompt_choice(speaker = "主角", portrait = "主角", id = "1127af69ad2caf9e4ef13a5c", [1 => ("290db92adb0a7046bcef2ae5", "继续"), 2 => ("0d084e778f38bfdfea6eca4f", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @577 read_choice($s)
+            @578 if ($s == 2) {
+                @579 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @580 return
+            } @581
+            @582 if ($飞天蝙蝠 < 5) {
+                @583 say("后羿", "没有找到飞天蝙蝠吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "756d1908ca11eae623d928d2")
+                @584 return
+            } @585
+            @587 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @588 return
+        } @589
+        @590 if ($zgsh == 40) {
+            @591 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "ce63e222db593bba0a6fbd93")
+            @592 prompt_choice(speaker = "主角", portrait = "主角", id = "8e48001e3e79ec0381e03259", [1 => ("17b0193ad3c26f0ced5eac26", "继续"), 2 => ("f4b15238b7c369001d7c88d3", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @593 read_choice($s)
+            @594 if ($s == 2) {
+                @595 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @596 return
+            } @597
+            @598 if ($锦鸡 < 1) {
+                @599 say("后羿", "没有找到锦鸡吗？就在杭州城外。", portrait = "\\head\\城镇\\特色\\013.Img", id = "bfcf5b90262bfcac25013454")
+                @600 return
+            } @601
+            @603 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @604 return
+        } @605
+        @606 if ($zgsh == 41) {
+            @607 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "ed333e66d5c24adc5517fa00")
+            @608 prompt_choice(speaker = "主角", portrait = "主角", id = "167bd19ac5c802cf1cc3b101", [1 => ("adf46685768aa4aae5b6a126", "继续"), 2 => ("8ed68bf79296901ca9687249", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @609 read_choice($s)
+            @610 if ($s == 2) {
+                @611 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @612 return
+            } @613
+            @614 if ($金龟子 < 5) {
+                @615 say("后羿", "没有找到金龟子吗？就在天目山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "ff2c1f3b6c62b414f87be36e")
+                @616 return
+            } @617
+            @619 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @620 return
+        } @621
+        @622 if ($zgsh == 42) {
+            @623 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "ffdc1f5817fbc158980e10bd")
+            @624 prompt_choice(speaker = "主角", portrait = "主角", id = "54deb53d2393432fe587b8a9", [1 => ("3cce653706ebed036872bbf0", "继续"), 2 => ("be30e8e6c367323caa189a5f", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @625 read_choice($s)
+            @626 if ($s == 2) {
+                @627 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @628 return
+            } @629
+            @630 if ($野兔 < 5) {
+                @631 say("后羿", "没有找到野兔吗？就在杭州城外。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c1a77001ce2590410f685ddf")
+                @632 return
+            } @633
+            @635 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @636 return
+        } @637
+        @638 if ($zgsh == 43) {
+            @639 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "632418727d9d0960923f0a5f")
+            @640 prompt_choice(speaker = "主角", portrait = "主角", id = "133b33f3cf57552720a815aa", [1 => ("ac884f0adaa42c8f575faa6f", "继续"), 2 => ("784414975ec07652d927bb58", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @641 read_choice($s)
+            @642 if ($s == 2) {
+                @643 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @644 return
+            } @645
+            @646 if ($斑纹虎 < 5) {
+                @647 say("后羿", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "de9da123ac8d460c54456124")
+                @648 return
+            } @649
+            @651 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @652 return
+        } @653
+        @654 if ($zgsh == 44) {
+            @655 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "d77f7abca95b2c22d9b7630e")
+            @656 prompt_choice(speaker = "主角", portrait = "主角", id = "852795e733fab69912637ab2", [1 => ("92981a7747ff0f37239a1f5f", "继续"), 2 => ("94312d398163edb6e3945f1a", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @657 read_choice($s)
+            @658 if ($s == 2) {
+                @659 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @660 return
+            } @661
+            @662 if ($影狼 < 5) {
+                @663 say("后羿", "没有找到影狼吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c3a193a22d1e1a5f04a320fb")
+                @664 return
+            } @665
+            @667 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @668 return
+        } @669
+        @670 if ($zgsh == 45) {
+            @671 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "873d14ab91c7fb2ca8b5c04e")
+            @672 prompt_choice(speaker = "主角", portrait = "主角", id = "9ea80d0fbda815c2f8b42363", [1 => ("d4f85ccdc18d74cb0f8172b0", "继续"), 2 => ("c2584c6d1930fe9793691b14", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @673 read_choice($s)
+            @674 if ($s == 2) {
+                @675 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @676 return
+            } @677
+            @678 if ($大马蜂 < 5) {
+                @679 say("后羿", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "2d14e0c46440e4eadec2975f")
+                @680 return
+            } @681
+            @683 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @684 return
+        } @685
+        @686 if ($zgsh == 46) {
+            @687 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "0830acc910af39ae3eed62b4")
+            @688 prompt_choice(speaker = "主角", portrait = "主角", id = "2421173cad73c2947e4ab22f", [1 => ("3e82fae37d91c6d246a907f8", "继续"), 2 => ("a297fd0e7dfcb660070f548d", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @689 read_choice($s)
+            @690 if ($s == 2) {
+                @691 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @692 return
+            } @693
+            @694 if ($金匙盗贼 < 5) {
+                @695 say("后羿", "没有找到金匙盗贼吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "2038bd533cd3130fcf58c5bc")
+                @696 return
+            } @697
+            @699 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @700 return
+        } @701
+        @702 if ($zgsh == 47) {
+            @703 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "998a1bb7c100bb9c5e07c0ca")
+            @704 prompt_choice(speaker = "主角", portrait = "主角", id = "2b45e8d16e1c988b298c337b", [1 => ("ce0ee25dbb18b1c2b86506b2", "继续"), 2 => ("02bb93ffa39eb791579293d1", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @705 read_choice($s)
+            @706 if ($s == 2) {
+                @707 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @708 return
+            } @709
+            @710 if ($幻影蝙蝠 < 5) {
+                @711 say("后羿", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "caf303053f457e34cfdddc3d")
+                @712 return
+            } @713
+            @715 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @716 return
+        } @717
+        @718 if ($zgsh == 48) {
+            @719 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "96c5d84f8aa831b98aa95c37")
+            @720 prompt_choice(speaker = "主角", portrait = "主角", id = "d40919dde9d0d714e53ecdad", [1 => ("80db0a1d05dd517770282d53", "继续"), 2 => ("9088037dbaa489684a6459a7", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @721 read_choice($s)
+            @722 if ($s == 2) {
+                @723 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @724 return
+            } @725
+            @726 if ($金甲魔蛛 < 5) {
+                @727 say("后羿", "没有找到金甲魔蛛吗？就在花雨洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "6e474f793526ce9a29b3520f")
+                @728 return
+            } @729
+            @731 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @732 return
+        } @733
+        @734 if ($zgsh == 49) {
+            @735 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "adca28d592ed96a14462fe8c")
+            @736 prompt_choice(speaker = "主角", portrait = "主角", id = "f5988f1df434b0428948f3f1", [1 => ("0697b5031b9eb47530d0a52b", "继续"), 2 => ("afefd86d13bb63628c4d2698", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @737 read_choice($s)
+            @738 if ($s == 2) {
+                @739 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @740 return
+            } @741
+            @742 if ($多目狼蛛 < 5) {
+                @743 say("后羿", "没有找到多目狼蛛吗？就在花雨洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "3887ec9e71672edc82dc90c8")
+                @744 return
+            } @745
+            @747 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @748 return
+        } @749
+        @750 if ($zgsh == 50) {
+            @751 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "4f6bff314479589fb69fbdab")
+            @752 prompt_choice(speaker = "主角", portrait = "主角", id = "65deaeae989ba781e098fc1e", [1 => ("17b2dd31a5bad3824427ae8d", "继续"), 2 => ("0e31a136a912ae1266babb76", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @753 read_choice($s)
+            @754 if ($s == 2) {
+                @755 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @756 return
+            } @757
+            @758 if ($三叶花魔 < 1) {
+                @759 say("后羿", "没有找到三叶花魔吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "24ffa0b3b5a199f67de33b8f")
+                @760 return
+            } @761
+            @763 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @764 return
+        } @765
+        @766 if ($zgsh == 51) {
+            @767 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "3bfaa27c7b8b8b4828150581")
+            @768 prompt_choice(speaker = "主角", portrait = "主角", id = "567f217a5f0a4247e6cdb3c1", [1 => ("f1a885ccdf37891be643de5a", "继续"), 2 => ("cca7d1606a4ff892c57de760", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @769 read_choice($s)
+            @770 if ($s == 2) {
+                @771 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @772 return
+            } @773
+            @774 if ($斑纹虎 < 5) {
+                @775 say("后羿", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "ae43fb5d414e33d4d3e0e2fd")
+                @776 return
+            } @777
+            @779 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @780 return
+        } @781
+        @782 if ($zgsh == 52) {
+            @783 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "7721f263d29b5333021b1948")
+            @784 prompt_choice(speaker = "主角", portrait = "主角", id = "8fadfd605badd581ab1269dd", [1 => ("664745d36652709996dbac70", "继续"), 2 => ("2ed4cea0843f9cdbc544c615", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @785 read_choice($s)
+            @786 if ($s == 2) {
+                @787 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @788 return
+            } @789
+            @790 if ($影狼 < 5) {
+                @791 say("后羿", "没有找到影狼吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "4e684534325598b08097f93d")
+                @792 return
+            } @793
+            @795 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @796 return
+        } @797
+        @798 if ($zgsh == 53) {
+            @799 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "6d9cb2fc2a40609882cbf240")
+            @800 prompt_choice(speaker = "主角", portrait = "主角", id = "44d2bd2d7cf48e6f5462e9d4", [1 => ("d468e7ade4e3d668be4a56bf", "继续"), 2 => ("a01d17fbb2911962c6009431", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @801 read_choice($s)
+            @802 if ($s == 2) {
+                @803 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @804 return
+            } @805
+            @806 if ($大马蜂 < 5) {
+                @807 say("后羿", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "63e217fcdb4bd57cf80aed07")
+                @808 return
+            } @809
+            @811 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @812 return
+        } @813
+        @814 if ($zgsh == 54) {
+            @815 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "f71f8cdf526aaf552b52b24f")
+            @816 prompt_choice(speaker = "主角", portrait = "主角", id = "5fd7279d8d42259470a3c474", [1 => ("e82b30ed6f996002e30647e9", "继续"), 2 => ("fa0c3d0c860150d95fa2cee0", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @817 read_choice($s)
+            @818 if ($s == 2) {
+                @819 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @820 return
+            } @821
+            @822 if ($金匙盗贼 < 5) {
+                @823 say("后羿", "没有找到金匙盗贼吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "7177531c4ff165f0fadba8ac")
+                @824 return
+            } @825
+            @827 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @828 return
+        } @829
+        @830 if ($zgsh == 55) {
+            @831 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "f9782d2174c1e1b32692bf26")
+            @832 prompt_choice(speaker = "主角", portrait = "主角", id = "2b3a27279ad51b1498d39847", [1 => ("08b988bf66891df5cf97435e", "继续"), 2 => ("20ac18f36320b9c096b7ef70", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @833 read_choice($s)
+            @834 if ($s == 2) {
+                @835 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @836 return
+            } @837
+            @838 if ($幻影蝙蝠 < 5) {
+                @839 say("后羿", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "2f023e83d91de1042e4cb906")
+                @840 return
+            } @841
+            @843 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @844 return
+        } @845
+        @846 if ($zgsh == 56) {
+            @847 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "f75df1ab4ffbe780846d3470")
+            @848 prompt_choice(speaker = "主角", portrait = "主角", id = "0c556fd9b0639d818f66af72", [1 => ("f4b4c053baa880fdb01da92d", "继续"), 2 => ("6a4adea755d7feba84cd310a", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @849 read_choice($s)
+            @850 if ($s == 2) {
+                @851 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @852 return
+            } @853
+            @854 if ($石锤盗贼 < 5) {
+                @855 say("后羿", "没有找到石锤盗贼吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "015fe64132f97c7c6b037454")
+                @856 return
+            } @857
+            @859 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @860 return
+        } @861
+        @862 if ($zgsh == 57) {
+            @863 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "bf74a7a23b44d874f6580a1f")
+            @864 prompt_choice(speaker = "主角", portrait = "主角", id = "b9e3f6ad97e6a5d0374098d3", [1 => ("360ef96efdf3c1866bb62758", "继续"), 2 => ("668b00736a1973e133677ea5", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @865 read_choice($s)
+            @866 if ($s == 2) {
+                @867 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @868 return
+            } @869
+            @870 if ($雪貂 < 5) {
+                @871 say("后羿", "没有找到雪貂吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "1496dd52c5ae035773449621")
+                @872 return
+            } @873
+            @875 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @876 return
+        } @877
+        @878 if ($zgsh == 58) {
+            @879 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "d76d60c8f9ccfb4007626bde")
+            @880 prompt_choice(speaker = "主角", portrait = "主角", id = "9476c6c1bef97ab225a8789c", [1 => ("eac18a1ae26ec11dc03d57d1", "继续"), 2 => ("663a95d8cfe55f6a9696a75b", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @881 read_choice($s)
+            @882 if ($s == 2) {
+                @883 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @884 return
+            } @885
+            @886 if ($岩魔 < 5) {
+                @887 say("后羿", "没有找到岩魔吗？就在奇石洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "48f0ee1be9d5f0b73240914b")
+                @888 return
+            } @889
+            @891 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @892 return
+        } @893
+        @894 if ($zgsh == 59) {
+            @895 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "0660acf95814b56be295b2c8")
+            @896 prompt_choice(speaker = "主角", portrait = "主角", id = "2c08a89d47109d0d5d6185cc", [1 => ("7a7e3308b04991e272d0de1c", "继续"), 2 => ("d63cd4469899d90839a28e28", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @897 read_choice($s)
+            @898 if ($s == 2) {
+                @899 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @900 return
+            } @901
+            @902 if ($山妖 < 5) {
+                @903 say("后羿", "没有找到山妖吗？就在奇石洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "7aa5b11bc123a507380a367c")
+                @904 return
+            } @905
+            @907 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @908 return
+        } @909
+        @910 if ($zgsh == 60) {
+            @911 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "3af793261b3c2f8525a2392b")
+            @912 prompt_choice(speaker = "主角", portrait = "主角", id = "61c850defa3f69086db4cebe", [1 => ("84efcbf1618329943780d4e7", "继续"), 2 => ("524d20c3a870c05cfb82dce6", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @913 read_choice($s)
+            @914 if ($s == 2) {
+                @915 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @916 return
+            } @917
+            @918 if ($青翼蝠王 < 1) {
+                @919 say("后羿", "没有找到青翼蝠王吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "84da505aeb763f982ba22e55")
+                @920 return
+            } @921
+            @923 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @924 return
+        } @925
+        @926 if ($zgsh == 61) {
+            @927 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "ae6dcc69aca6b5ea38d5093c")
+            @928 prompt_choice(speaker = "主角", portrait = "主角", id = "f997288d8a974b3e02b66580", [1 => ("5dad3f22e6d64f7df3cf7135", "继续"), 2 => ("e393aee96e7794857463166f", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @929 read_choice($s)
+            @930 if ($s == 2) {
+                @931 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @932 return
+            } @933
+            @934 if ($大马蜂 < 5) {
+                @935 say("后羿", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "6f2f59636083e5e06e8134b2")
+                @936 return
+            } @937
+            @939 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @940 return
+        } @941
+        @942 if ($zgsh == 62) {
+            @943 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "748c300e09cbb8cc368a5551")
+            @944 prompt_choice(speaker = "主角", portrait = "主角", id = "d56087094cff07b3e5828a76", [1 => ("3dcc2fda9d54e8e8a99cca13", "继续"), 2 => ("3345c63b536ba9a4042e3354", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @945 read_choice($s)
+            @946 if ($s == 2) {
+                @947 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @948 return
+            } @949
+            @950 if ($金匙盗贼 < 5) {
+                @951 say("后羿", "没有找到金匙盗贼吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "6e306b8ec7ca47257a7d6eed")
+                @952 return
+            } @953
+            @955 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @956 return
+        } @957
+        @958 if ($zgsh == 63) {
+            @959 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "9868ff62bfa4489202fbd607")
+            @960 prompt_choice(speaker = "主角", portrait = "主角", id = "1dcbdf42ede513635ccd67f6", [1 => ("0b56f04dd1961e69c4a8aa61", "继续"), 2 => ("2cf4f86dcbccb0af104aae93", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @961 read_choice($s)
+            @962 if ($s == 2) {
+                @963 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @964 return
+            } @965
+            @966 if ($幻影蝙蝠 < 5) {
+                @967 say("后羿", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "429301b5d0bbfc224c63ed68")
+                @968 return
+            } @969
+            @971 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @972 return
+        } @973
+        @974 if ($zgsh == 64) {
+            @975 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "4c10993ef91042c208cef5aa")
+            @976 prompt_choice(speaker = "主角", portrait = "主角", id = "70a4a719fe1019e7e2c46412", [1 => ("416cf79e8688a7dd17c869b3", "继续"), 2 => ("7f460c91a0d9d9b9deb023b6", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @977 read_choice($s)
+            @978 if ($s == 2) {
+                @979 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @980 return
+            } @981
+            @982 if ($石锤盗贼 < 5) {
+                @983 say("后羿", "没有找到石锤盗贼吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "1c39cb11917f17dead126614")
+                @984 return
+            } @985
+            @987 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @988 return
+        } @989
+        @990 if ($zgsh == 65) {
+            @991 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "294784e9fb481f0fc1c611e4")
+            @992 prompt_choice(speaker = "主角", portrait = "主角", id = "f844eaaeb8f3621dbdbd72b2", [1 => ("468eabf5a0e28cf8fdd7ccff", "继续"), 2 => ("f8e8cc1d8fc7eef3b627dfd0", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @993 read_choice($s)
+            @994 if ($s == 2) {
+                @995 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @996 return
+            } @997
+            @998 if ($雪貂 < 5) {
+                @999 say("后羿", "没有找到雪貂吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "4b796514638c2f7e2f99739a")
+                @1000 return
+            } @1001
+            @1003 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1004 return
+        } @1005
+        @1006 if ($zgsh == 66) {
+            @1007 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "6eec2d8203346e01572e88d5")
+            @1008 prompt_choice(speaker = "主角", portrait = "主角", id = "229e957cb4b50b412fb968ec", [1 => ("eb4f37f980cda032131a4f9f", "继续"), 2 => ("b260cffad44b18cf8c3e5f4e", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1009 read_choice($s)
+            @1010 if ($s == 2) {
+                @1011 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1012 return
+            } @1013
+            @1014 if ($飞天蝙蝠 < 5) {
+                @1015 say("后羿", "没有找到飞天蝙蝠吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "17f23014bc3f1430e87e592f")
+                @1016 return
+            } @1017
+            @1019 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1020 return
+        } @1021
+        @1022 if ($zgsh == 67) {
+            @1023 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "bf0e015bbc18e5c88969c8b0")
+            @1024 prompt_choice(speaker = "主角", portrait = "主角", id = "2e3b51a79cf7eb80b3dca217", [1 => ("725a838f1e2142d039aa0f4c", "继续"), 2 => ("d44a574256a8a05cf1f7f84b", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1025 read_choice($s)
+            @1026 if ($s == 2) {
+                @1027 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1028 return
+            } @1029
+            @1030 if ($金甲魔蛛 < 5) {
+                @1031 say("后羿", "没有找到金甲魔蛛吗？就在花雨洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "4c64ccc193137fc360e298c6")
+                @1032 return
+            } @1033
+            @1035 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1036 return
+        } @1037
+        @1038 if ($zgsh == 68) {
+            @1039 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "ca72acbbc31a05287c792268")
+            @1040 prompt_choice(speaker = "主角", portrait = "主角", id = "de72fc08df17f77103e86297", [1 => ("ee3ece3a33343ff4fcfab906", "继续"), 2 => ("4e66b3c25aca127127e45a3b", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1041 read_choice($s)
+            @1042 if ($s == 2) {
+                @1043 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1044 return
+            } @1045
+            @1046 if ($蓝毒蛙 < 5) {
+                @1047 say("后羿", "没有找到蓝毒蛙吗？就在太湖。", portrait = "\\head\\城镇\\特色\\013.Img", id = "ad058cdbeeaee181627f1687")
+                @1048 return
+            } @1049
+            @1051 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1052 return
+        } @1053
+        @1054 if ($zgsh == 69) {
+            @1055 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "63ca63451c618998d16c9885")
+            @1056 prompt_choice(speaker = "主角", portrait = "主角", id = "095a5761702d4506a0557db7", [1 => ("7fb75ad084b9cd80b08d5bd9", "继续"), 2 => ("1df9b84f2d2a840662d4035c", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1057 read_choice($s)
+            @1058 if ($s == 2) {
+                @1059 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1060 return
+            } @1061
+            @1062 if ($毒蟾蜍 < 5) {
+                @1063 say("后羿", "没有找到毒蟾蜍吗？就在太湖。", portrait = "\\head\\城镇\\特色\\013.Img", id = "9572fea5ce9bcf7bf991e77c")
+                @1064 return
+            } @1065
+            @1067 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1068 return
+        } @1069
+        @1070 if ($zgsh == 70) {
+            @1071 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "309fc24bae198904253e9fb5")
+            @1072 prompt_choice(speaker = "主角", portrait = "主角", id = "2398a7f7d3946f484e6278ff", [1 => ("7c58847dbea04a547137480e", "继续"), 2 => ("b395fa6b9c120cb59c1f1301", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1073 read_choice($s)
+            @1074 if ($s == 2) {
+                @1075 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1076 return
+            } @1077
+            @1078 if ($雉鸡怪 < 1) {
+                @1079 say("后羿", "没有找到雉鸡怪吗？就在江陵府。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c3dba43e12219a8c2683a4ad")
+                @1080 return
+            } @1081
+            @1083 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1084 return
+        } @1085
+        @1086 if ($zgsh == 71) {
+            @1087 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "53eae19dda5449243f25064d")
+            @1088 prompt_choice(speaker = "主角", portrait = "主角", id = "777aa3a8f9e51ee3097ae19f", [1 => ("a64347f2827af51589e48998", "继续"), 2 => ("f4ecafb28143780f2d53adac", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1089 read_choice($s)
+            @1090 if ($s == 2) {
+                @1091 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1092 return
+            } @1093
+            @1094 if ($幻影蝙蝠 < 5) {
+                @1095 say("后羿", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "f6483b1b11feffd110c1b9ae")
+                @1096 return
+            } @1097
+            @1099 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1100 return
+        } @1101
+        @1102 if ($zgsh == 72) {
+            @1103 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "6f301043947bb929259d0f81")
+            @1104 prompt_choice(speaker = "主角", portrait = "主角", id = "b7f38eec57b750839af1d738", [1 => ("d17c37cfd8747ace4f188bcb", "继续"), 2 => ("331935366a992b10c930f30c", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1105 read_choice($s)
+            @1106 if ($s == 2) {
+                @1107 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1108 return
+            } @1109
+            @1110 if ($石锤盗贼 < 5) {
+                @1111 say("后羿", "没有找到石锤盗贼吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "f8ab10928861721f9ccbc9bf")
+                @1112 return
+            } @1113
+            @1115 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1116 return
+        } @1117
+        @1118 if ($zgsh == 73) {
+            @1119 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "16c9953da28a3d8682493425")
+            @1120 prompt_choice(speaker = "主角", portrait = "主角", id = "80fadc7951e66a303c5129ef", [1 => ("3f91fa07e5e996456c1071c4", "继续"), 2 => ("67addf9351fdeb54fad30db8", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1121 read_choice($s)
+            @1122 if ($s == 2) {
+                @1123 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1124 return
+            } @1125
+            @1126 if ($雪貂 < 5) {
+                @1127 say("后羿", "没有找到雪貂吗？就在仙霞岭密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "5a2288df7c37fcf17a787d02")
+                @1128 return
+            } @1129
+            @1131 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1132 return
+        } @1133
+        @1134 if ($zgsh == 74) {
+            @1135 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "650a86620a253b5171a845b1")
+            @1136 prompt_choice(speaker = "主角", portrait = "主角", id = "de428a1fd4770d81cc0301e8", [1 => ("033708a2d34f7474b098c4e9", "继续"), 2 => ("df864666a99da5db0baabf49", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1137 read_choice($s)
+            @1138 if ($s == 2) {
+                @1139 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1140 return
+            } @1141
+            @1142 if ($飞天蝙蝠 < 5) {
+                @1143 say("后羿", "没有找到飞天蝙蝠吗？就在七星洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "8c37cd5457324940339431bd")
+                @1144 return
+            } @1145
+            @1147 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1148 return
+        } @1149
+        @1150 if ($zgsh == 75) {
+            @1151 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "2694ed38cdad6ea54d25a436")
+            @1152 prompt_choice(speaker = "主角", portrait = "主角", id = "ee56cd43329157aabc8f22e7", [1 => ("0f9609f93d4418efa7ce41cb", "继续"), 2 => ("ba6936d624901fd2c2f8ae01", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1153 read_choice($s)
+            @1154 if ($s == 2) {
+                @1155 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1156 return
+            } @1157
+            @1158 if ($金甲魔蛛 < 5) {
+                @1159 say("后羿", "没有找到金甲魔蛛吗？就在花雨洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "a9e50d095bf35d9e4fc52a06")
+                @1160 return
+            } @1161
+            @1163 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1164 return
+        } @1165
+        @1166 if ($zgsh == 76) {
+            @1167 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "407087be8934c1eca56b548d")
+            @1168 prompt_choice(speaker = "主角", portrait = "主角", id = "e7acc650fd63b54c0e3783a6", [1 => ("d67aaceb904db5eee7363b49", "继续"), 2 => ("78a3a62ddd353f7a3c36c628", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1169 read_choice($s)
+            @1170 if ($s == 2) {
+                @1171 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1172 return
+            } @1173
+            @1174 if ($多目狼蛛 < 5) {
+                @1175 say("后羿", "没有找到多目狼蛛吗？就在花雨洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "6b8cc9d1bbea05360a182f4d")
+                @1176 return
+            } @1177
+            @1179 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1180 return
+        } @1181
+        @1182 if ($zgsh == 77) {
+            @1183 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "16b2ec9a2c422c79d4573c3a")
+            @1184 prompt_choice(speaker = "主角", portrait = "主角", id = "729242940b8085142f0b0cd1", [1 => ("57ae3d875f7fa2b45b2dc89f", "继续"), 2 => ("f62dcad44ca6f4f25d46158e", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1185 read_choice($s)
+            @1186 if ($s == 2) {
+                @1187 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1188 return
+            } @1189
+            @1190 if ($岩魔 < 5) {
+                @1191 say("后羿", "没有找到岩魔吗？就在奇石洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "402c3c67a6338bfc24b529c8")
+                @1192 return
+            } @1193
+            @1195 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1196 return
+        } @1197
+        @1198 if ($zgsh == 78) {
+            @1199 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "4bbf4f5832f601ae335a9466")
+            @1200 prompt_choice(speaker = "主角", portrait = "主角", id = "fe11a18c41e64fcea5a99c8f", [1 => ("0b963fa66d60fdcbbe10955d", "继续"), 2 => ("e3eb211f4c4e8705bb333904", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1201 read_choice($s)
+            @1202 if ($s == 2) {
+                @1203 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1204 return
+            } @1205
+            @1206 if ($水草 < 5) {
+                @1207 say("后羿", "没有找到水草吗？就在太湖湖底。", portrait = "\\head\\城镇\\特色\\013.Img", id = "0f71db8c8301b12d8c78978e")
+                @1208 return
+            } @1209
+            @1211 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1212 return
+        } @1213
+        @1214 if ($zgsh == 79) {
+            @1215 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "9806ca4479f4234c8c05af55")
+            @1216 prompt_choice(speaker = "主角", portrait = "主角", id = "65698b38d8845a9e6f4d71e9", [1 => ("bb606f2349ba1298b403b3af", "继续"), 2 => ("11534b8f2015ca65044b854f", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1217 read_choice($s)
+            @1218 if ($s == 2) {
+                @1219 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1220 return
+            } @1221
+            @1222 if ($龙虾 < 5) {
+                @1223 say("后羿", "没有找到龙虾吗？就在太湖湖底。", portrait = "\\head\\城镇\\特色\\013.Img", id = "aabe49046241fdabcdc7e594")
+                @1224 return
+            } @1225
+            @1227 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1228 return
+        } @1229
+        @1230 if ($zgsh == 80) {
+            @1231 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "cd6ca61faff742fb0e14366a")
+            @1232 prompt_choice(speaker = "主角", portrait = "主角", id = "3e286cf66ff0316cfee9e6d3", [1 => ("85592b9c3c587920343df904", "继续"), 2 => ("de845c9bef8dd7416e65cb83", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1233 read_choice($s)
+            @1234 if ($s == 2) {
+                @1235 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1236 return
+            } @1237
+            @1238 if ($冰熊 < 1) {
+                @1239 say("后羿", "没有找到冰熊吗？就在桐柏山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "ac57ee82643a5462672b3fd2")
+                @1240 return
+            } @1241
+            @1243 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1244 return
+        } @1245
+        @1246 if ($zgsh == 81) {
+            @1247 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "f11260bf21aadba7f49757e8")
+            @1248 prompt_choice(speaker = "主角", portrait = "主角", id = "57c008338ca4ac1d1b784088", [1 => ("34b640f4a05a8e367b480fab", "继续"), 2 => ("c0ad0fa7414e977d2cdc6feb", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1249 read_choice($s)
+            @1250 if ($s == 2) {
+                @1251 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1252 return
+            } @1253
+            @1254 if ($岩魔 < 5) {
+                @1255 say("后羿", "没有找到岩魔吗？就在奇石洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "6b45a76127fc12db7c8050bf")
+                @1256 return
+            } @1257
+            @1259 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1260 return
+        } @1261
+        @1262 if ($zgsh == 82) {
+            @1263 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "78248dc3862d158f90af4944")
+            @1264 prompt_choice(speaker = "主角", portrait = "主角", id = "dffb85f0db935df3dbdb249a", [1 => ("bae27337865aeff2c8930e18", "继续"), 2 => ("55b57a822bb5079f06a8388e", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1265 read_choice($s)
+            @1266 if ($s == 2) {
+                @1267 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1268 return
+            } @1269
+            @1270 if ($山妖 < 5) {
+                @1271 say("后羿", "没有找到山妖吗？就在奇石洞。", portrait = "\\head\\城镇\\特色\\013.Img", id = "3607e503a923af9ca303f306")
+                @1272 return
+            } @1273
+            @1275 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1276 return
+        } @1277
+        @1278 if ($zgsh == 83) {
+            @1279 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "437e7d4fe570f9c21c061301")
+            @1280 prompt_choice(speaker = "主角", portrait = "主角", id = "64712a74ed0bd265eea250b1", [1 => ("7717a7df7e3150a856150377", "继续"), 2 => ("f8399d39727663fb8ff7ec27", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1281 read_choice($s)
+            @1282 if ($s == 2) {
+                @1283 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1284 return
+            } @1285
+            @1286 if ($蓝毒蛙 < 5) {
+                @1287 say("后羿", "没有找到蓝毒蛙吗？就在太湖。", portrait = "\\head\\城镇\\特色\\013.Img", id = "9e1e9b540087fc6963b3cf37")
+                @1288 return
+            } @1289
+            @1291 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1292 return
+        } @1293
+        @1294 if ($zgsh == 84) {
+            @1295 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "1120a1b4b0cafa4aa81c05ec")
+            @1296 prompt_choice(speaker = "主角", portrait = "主角", id = "44ffbf891e78ee0668500c07", [1 => ("0f216762582fe9b66a88fdb4", "继续"), 2 => ("28205233a0217d22ce57397b", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1297 read_choice($s)
+            @1298 if ($s == 2) {
+                @1299 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1300 return
+            } @1301
+            @1302 if ($毒蟾蜍 < 5) {
+                @1303 say("后羿", "没有找到毒蟾蜍吗？就在太湖。", portrait = "\\head\\城镇\\特色\\013.Img", id = "05ca16490ff13a18354fba2c")
+                @1304 return
+            } @1305
+            @1307 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1308 return
+        } @1309
+        @1310 if ($zgsh == 85) {
+            @1311 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "f5cb985c88a8c0ba5a975aa1")
+            @1312 prompt_choice(speaker = "主角", portrait = "主角", id = "284f67d980e0fbba17f8b50f", [1 => ("b84b843cdea6b7ad6b481697", "继续"), 2 => ("2778664b9972acfcd2f26e3f", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1313 read_choice($s)
+            @1314 if ($s == 2) {
+                @1315 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1316 return
+            } @1317
+            @1318 if ($水草 < 5) {
+                @1319 say("后羿", "没有找到水草吗？就在太湖湖底。", portrait = "\\head\\城镇\\特色\\013.Img", id = "d725bf76156de3f9bba66a32")
+                @1320 return
+            } @1321
+            @1323 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1324 return
+        } @1325
+        @1326 if ($zgsh == 86) {
+            @1327 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "aaa69d1d08b479aac857bc13")
+            @1328 prompt_choice(speaker = "主角", portrait = "主角", id = "0703890e5bdba0f14be6c421", [1 => ("a3a87ce907088a469b484845", "继续"), 2 => ("6250061bb0db73c97a813e66", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1329 read_choice($s)
+            @1330 if ($s == 2) {
+                @1331 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1332 return
+            } @1333
+            @1334 if ($龙虾 < 5) {
+                @1335 say("后羿", "没有找到龙虾吗？就在太湖湖底。", portrait = "\\head\\城镇\\特色\\013.Img", id = "4b195d59083b9c6d425b457f")
+                @1336 return
+            } @1337
+            @1339 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1340 return
+        } @1341
+        @1342 if ($zgsh == 87) {
+            @1343 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "70d01e53ac265d245fa629af")
+            @1344 prompt_choice(speaker = "主角", portrait = "主角", id = "ad53563cc066eb2d684a8702", [1 => ("8116943af3fc4a799fbef208", "继续"), 2 => ("647402981ea8268ef61e99da", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1345 read_choice($s)
+            @1346 if ($s == 2) {
+                @1347 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1348 return
+            } @1349
+            @1350 if ($蝮蛇 < 5) {
+                @1351 say("后羿", "没有找到蝮蛇吗？就在武夷山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "9541b63feef305be1e0d48c1")
+                @1352 return
+            } @1353
+            @1355 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1356 return
+        } @1357
+        @1358 if ($zgsh == 88) {
+            @1359 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "fbe317358a3a52b182d2ef9c")
+            @1360 prompt_choice(speaker = "主角", portrait = "主角", id = "be786b8564df4c97882dee46", [1 => ("308278d8dc65295daea9bb5d", "继续"), 2 => ("86067626f251c516e43c31b9", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1361 read_choice($s)
+            @1362 if ($s == 2) {
+                @1363 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1364 return
+            } @1365
+            @1366 if ($蟒蛇王 < 5) {
+                @1367 say("后羿", "没有找到蟒蛇王吗？就在武夷山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "0b60620d52d5ed3503b24d89")
+                @1368 return
+            } @1369
+            @1371 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1372 return
+        } @1373
+        @1374 if ($zgsh == 89) {
+            @1375 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "a0950538f002d462f8682311")
+            @1376 prompt_choice(speaker = "主角", portrait = "主角", id = "8de3b06fa2abd4e8376b14d1", [1 => ("5f4920c021a2a192bb1137c1", "继续"), 2 => ("8e4824a4ac040c5accc6daa0", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1377 read_choice($s)
+            @1378 if ($s == 2) {
+                @1379 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1380 return
+            } @1381
+            @1382 if ($鬼火骷髅 < 5) {
+                @1383 say("后羿", "没有找到鬼火骷髅吗？就在武夷山密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "dfc85e6a4dee3fb2b52420bd")
+                @1384 return
+            } @1385
+            @1387 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1388 return
+        } @1389
+        @1390 if ($zgsh == 90) {
+            @1391 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "24314865cdf545451d6981c6")
+            @1392 prompt_choice(speaker = "主角", portrait = "主角", id = "ab714173013c6722641c08d4", [1 => ("e143115c32b2b14655b716a4", "继续"), 2 => ("fa9cffd6944247e4e014c9ab", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1393 read_choice($s)
+            @1394 if ($s == 2) {
+                @1395 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1396 return
+            } @1397
+            @1398 if ($影狼妖 < 1) {
+                @1399 say("后羿", "没有找到影狼妖吗？就在武陵源。", portrait = "\\head\\城镇\\特色\\013.Img", id = "8406b84a8576ba9a5e03d49e")
+                @1400 return
+            } @1401
+            @1403 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1404 return
+        } @1405
+        @1406 if ($zgsh == 91) {
+            @1407 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "08fec69465d77b2059eecb40")
+            @1408 prompt_choice(speaker = "主角", portrait = "主角", id = "6d0804860583f81ed94a6b1f", [1 => ("27d95c821dab509c2b0db6f3", "继续"), 2 => ("be402b52de72e2b03006395b", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1409 read_choice($s)
+            @1410 if ($s == 2) {
+                @1411 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1412 return
+            } @1413
+            @1414 if ($毒蟾蜍 < 5) {
+                @1415 say("后羿", "没有找到毒蟾蜍吗？就在太湖。", portrait = "\\head\\城镇\\特色\\013.Img", id = "a0c73e57c6891064a9b4a47d")
+                @1416 return
+            } @1417
+            @1419 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1420 return
+        } @1421
+        @1422 if ($zgsh == 92) {
+            @1423 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "86d9bacb2e1da0b0415cf397")
+            @1424 prompt_choice(speaker = "主角", portrait = "主角", id = "00ae9bc0d43a40d97c91295f", [1 => ("2a79b2bdc8ad8fdd4351b004", "继续"), 2 => ("fe6bdceadcf05f92be910214", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1425 read_choice($s)
+            @1426 if ($s == 2) {
+                @1427 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1428 return
+            } @1429
+            @1430 if ($水草 < 5) {
+                @1431 say("后羿", "没有找到水草吗？就在太湖湖底。", portrait = "\\head\\城镇\\特色\\013.Img", id = "de26d3f5b322078e7b92e096")
+                @1432 return
+            } @1433
+            @1435 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1436 return
+        } @1437
+        @1438 if ($zgsh == 93) {
+            @1439 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "0bce4dae7b6ccbe047490bfe")
+            @1440 prompt_choice(speaker = "主角", portrait = "主角", id = "6749bfe4f705394601e08ae0", [1 => ("7404811d7ee328a80de9cf2e", "继续"), 2 => ("5e3746902089c85f395f88c1", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1441 read_choice($s)
+            @1442 if ($s == 2) {
+                @1443 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1444 return
+            } @1445
+            @1446 if ($龙虾 < 5) {
+                @1447 say("后羿", "没有找到龙虾吗？就在太湖湖底。", portrait = "\\head\\城镇\\特色\\013.Img", id = "7a071e32a1069ce815c6ce93")
+                @1448 return
+            } @1449
+            @1451 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1452 return
+        } @1453
+        @1454 if ($zgsh == 94) {
+            @1455 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "ae734bdb86611eef5c6c1420")
+            @1456 prompt_choice(speaker = "主角", portrait = "主角", id = "6e137fda69919eeaa5de677b", [1 => ("dc8b5bc1850e9d745bbf1298", "继续"), 2 => ("f4817d8da7323352870e639c", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1457 read_choice($s)
+            @1458 if ($s == 2) {
+                @1459 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1460 return
+            } @1461
+            @1462 if ($蝮蛇 < 5) {
+                @1463 say("后羿", "没有找到蝮蛇吗？就在武夷山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "0c38870b0ae0b9d264676497")
+                @1464 return
+            } @1465
+            @1467 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1468 return
+        } @1469
+        @1470 if ($zgsh == 95) {
+            @1471 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "2b9e879fe065e9ace645e67d")
+            @1472 prompt_choice(speaker = "主角", portrait = "主角", id = "0e9b35cd602d0accd497caef", [1 => ("d81783a41ea2f4399c668528", "继续"), 2 => ("b1ef6511d267233230a9c7fc", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1473 read_choice($s)
+            @1474 if ($s == 2) {
+                @1475 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1476 return
+            } @1477
+            @1478 if ($蟒蛇王 < 5) {
+                @1479 say("后羿", "没有找到蟒蛇王吗？就在武夷山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "e27fda44834bcd737cdb21d7")
+                @1480 return
+            } @1481
+            @1483 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1484 return
+        } @1485
+        @1486 if ($zgsh == 96) {
+            @1487 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "e03ea200edbc66f5bf13a08b")
+            @1488 prompt_choice(speaker = "主角", portrait = "主角", id = "996e20ae181090b4ad282d0f", [1 => ("a95d46eed9e6560444c9cfa9", "继续"), 2 => ("f068968e415f68b8cab758f9", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1489 read_choice($s)
+            @1490 if ($s == 2) {
+                @1491 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1492 return
+            } @1493
+            @1494 if ($鬼火骷髅 < 5) {
+                @1495 say("后羿", "没有找到鬼火骷髅吗？就在武夷山密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "f357abae1c2f067604fbe0b1")
+                @1496 return
+            } @1497
+            @1499 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1500 return
+        } @1501
+        @1502 if ($zgsh == 97) {
+            @1503 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "725e7f13baf7708b323cc724")
+            @1504 prompt_choice(speaker = "主角", portrait = "主角", id = "ce203c8eb9d6d25fd87a16e9", [1 => ("7d9429b7a2f376acb685b478", "继续"), 2 => ("dbed2cebac44296b39a42595", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1505 read_choice($s)
+            @1506 if ($s == 2) {
+                @1507 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1508 return
+            } @1509
+            @1510 if ($暗灵恶骨 < 5) {
+                @1511 say("后羿", "没有找到暗灵恶骨吗？就在武夷山密道。", portrait = "\\head\\城镇\\特色\\013.Img", id = "ac563c27d217f2b1f657d2cd")
+                @1512 return
+            } @1513
+            @1515 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1516 return
+        } @1517
+        @1518 if ($zgsh == 98) {
+            @1519 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "b2b5f057fe817ad341919ca9")
+            @1520 prompt_choice(speaker = "主角", portrait = "主角", id = "4c6a41b8a06bf73b45d7940f", [1 => ("ee274a107bd60d4c4da6c764", "继续"), 2 => ("cfc158eab021bceeb65a0d05", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1521 read_choice($s)
+            @1522 if ($s == 2) {
+                @1523 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1524 return
+            } @1525
+            @1526 if ($野狗 < 5) {
+                @1527 say("后羿", "没有找到野狗吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "99c9507762f9f0d3e2e02d10")
+                @1528 return
+            } @1529
+            @1531 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1532 return
+        } @1533
+        @1534 if ($zgsh == 99) {
+            @1535 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "0e19516c91b40ab5a89ae891")
+            @1536 prompt_choice(speaker = "主角", portrait = "主角", id = "973458e74c419b8a17cbfa54", [1 => ("73ee1eecb589cdb8aaa5a812", "继续"), 2 => ("abe257f478eaba6460213bb1", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1537 read_choice($s)
+            @1538 if ($s == 2) {
+                @1539 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1540 return
+            } @1541
+            @1542 if ($疯羊 < 5) {
+                @1543 say("后羿", "没有找到疯羊吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "856d8f651e3c93a622cd69d9")
+                @1544 return
+            } @1545
+            @1547 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1548 return
+        } @1549
+        @1550 if ($zgsh == 100) {
+            @1551 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "2b0b37ad839741a3ba5f8118")
+            @1552 prompt_choice(speaker = "主角", portrait = "主角", id = "af2133dcee2a3c3f7d5d7b9c", [1 => ("ab123801be9d7d92fbb53aaf", "继续"), 2 => ("7d83e873ec53677791a47b93", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1553 read_choice($s)
+            @1554 if ($s == 2) {
+                @1555 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1556 return
+            } @1557
+            @1558 if ($黑熊王 < 1) {
+                @1559 say("后羿", "没有找到黑熊王吗？就在巫山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "aac4add8c27ea9303d84a92d")
+                @1560 return
+            } @1561
+            @1563 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1564 return
+        } @1565
+        @1567 if ($zgsh == 101) {
+            @1568 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "33aaa657582db1a98cab7292")
+            @1569 prompt_choice(speaker = "主角", portrait = "主角", id = "8b8b7a435b94235cfe68b385", [1 => ("81c7af965c92b7f39ed7cbbf", "继续"), 2 => ("ba95658b2bff30b66708c03a", "领取第十步奖励")], args = ["主角", "主角", "继续", "领取第十步奖励", ""])
+            @1570 read_choice($s)
+            @1571 if ($s == 2) {
+                @1572 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1573 return
+            } @1574
+            @1575 if ($暗纹烈豹 < 1) {
+                @1576 say("后羿", "没有找到暗纹豹吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "d92ceeff6e91ce5dde4058e0")
+                @1577 return
+            } @1578
+            @1580 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1581 return
+        } @1582
+        @1583 if ($zgsh == 102) {
+            @1584 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "0cfbc7207650dd1cd4d75ed6")
+            @1585 prompt_choice(speaker = "主角", portrait = "主角", id = "d8f8ea2cceca0e954e8531a0", [1 => ("b545c34d377751f42fd2ae1e", "继续"), 2 => ("0726ee50c7e201107e073814", "领取第十步奖励")], args = ["主角", "主角", "继续", "领取第十步奖励", ""])
+            @1586 read_choice($s)
+            @1587 if ($s == 2) {
+                @1588 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1589 return
+            } @1590
+            @1591 if ($巨蝠妖 < 1) {
+                @1592 say("后羿", "没有找到蝠妖吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "5f336acc3bf9e49e53e3519f")
+                @1593 return
+            } @1594
+            @1596 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1597 return
+        } @1598
+        @1599 if ($zgsh == 103) {
+            @1600 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "07433a1f899c480380de774d")
+            @1601 prompt_choice(speaker = "主角", portrait = "主角", id = "f5fe9d205e95803b4650df53", [1 => ("dce1b7b1787ad1f30f9a40fa", "继续"), 2 => ("1cbd1620b6a650760a1ab82a", "领取第十步奖励")], args = ["主角", "主角", "继续", "领取第十步奖励", ""])
+            @1602 read_choice($s)
+            @1603 if ($s == 2) {
+                @1604 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1605 return
+            } @1606
+            @1607 if ($蓬蒙魔身 < 1) {
+                @1608 say("后羿", "没有找到蓬蒙吗？就在武夷山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "39696211e1ccab060d9f2ede")
+                @1609 return
+            } @1610
+            @1612 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1613 return
+        } @1614
+        @1616 if ($zgsh == 104) {
+            @1617 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "f7d8e1472d691907a5490ba4")
+            @1618 prompt_choice(speaker = "主角", portrait = "主角", id = "f7d40caecbfb4c8f6a60e5d9", [1 => ("1dc3c13ab74c7d91af74ed6e", "继续"), 2 => ("e97729813b8651fe951006f4", "领取第十一步奖励")], args = ["主角", "主角", "继续", "领取第十一步奖励", ""])
+            @1619 read_choice($s)
+            @1620 if ($s == 2) {
+                @1621 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1622 return
+            } @1623
+            @1624 if ($暗纹烈豹 < 1) {
+                @1625 say("后羿", "没有找到暗纹豹吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "942ec9b379e9e0323ad8cf47")
+                @1626 return
+            } @1627
+            @1629 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1630 return
+        } @1631
+        @1632 if ($zgsh == 105) {
+            @1633 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "6e474b0ff295d427371d0a9a")
+            @1634 prompt_choice(speaker = "主角", portrait = "主角", id = "9cf8e36a0a06e693bdb382d8", [1 => ("f85e85d157ba11eeb66df196", "继续"), 2 => ("c04a198f48203702248ac7a3", "领取第十一步奖励")], args = ["主角", "主角", "继续", "领取第十一步奖励", ""])
+            @1635 read_choice($s)
+            @1636 if ($s == 2) {
+                @1637 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1638 return
+            } @1639
+            @1640 if ($巨蝠妖 < 1) {
+                @1641 say("后羿", "没有找到蝠妖吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "363a19a3cf95c733d015c025")
+                @1642 return
+            } @1643
+            @1645 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1646 return
+        } @1647
+        @1648 if ($zgsh == 106) {
+            @1649 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "05804d6d50cc53b06d7c6de2")
+            @1650 prompt_choice(speaker = "主角", portrait = "主角", id = "9b3b47e66dccb7f204d85628", [1 => ("4e0f0af7a1ba6b5e88040a0f", "继续"), 2 => ("e4d929262499bd6481177e97", "领取第十一步奖励")], args = ["主角", "主角", "继续", "领取第十一步奖励", ""])
+            @1651 read_choice($s)
+            @1652 if ($s == 2) {
+                @1653 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1654 return
+            } @1655
+            @1656 if ($蓬蒙魔身 < 1) {
+                @1657 say("后羿", "没有找到蓬蒙吗？就在武夷山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "8bab4907b3f28f931cc33992")
+                @1658 return
+            } @1659
+            @1661 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1662 return
+        } @1663
+        @1665 if ($zgsh == 107) {
+            @1666 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "d42bc0bd0f40502d0aa2f719")
+            @1667 prompt_choice(speaker = "主角", portrait = "主角", id = "4f5f191d30162f7fc6ffcdd0", [1 => ("3a282979b7af97a18430eb10", "继续"), 2 => ("cf91416bc88f6b3a464e429b", "领取第十二步奖励")], args = ["主角", "主角", "继续", "领取第十二步奖励", ""])
+            @1668 read_choice($s)
+            @1669 if ($s == 2) {
+                @1670 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1671 return
+            } @1672
+            @1673 if ($暗纹烈豹 < 1) {
+                @1674 say("后羿", "没有找到暗纹豹吗？就在仙霞岭。", portrait = "\\head\\城镇\\特色\\013.Img", id = "e1f46bdcd1f060a824af349b")
+                @1675 return
+            } @1676
+            @1678 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1679 return
+        } @1680
+        @1681 if ($zgsh == 108) {
+            @1682 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "2397d0eb1562a6107971310c")
+            @1683 prompt_choice(speaker = "主角", portrait = "主角", id = "2a52241e4f4d762ce506fe02", [1 => ("1e1971ea943f0eceb5b01456", "继续"), 2 => ("375509948eb55515f06b0ec9", "领取第十二步奖励")], args = ["主角", "主角", "继续", "领取第十二步奖励", ""])
+            @1684 read_choice($s)
+            @1685 if ($s == 2) {
+                @1686 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1687 return
+            } @1688
+            @1689 if ($巨蝠妖 < 1) {
+                @1690 say("后羿", "没有找到蝠妖吗？就在天台山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "f27b9b0b506e7e9c7d41d5cf")
+                @1691 return
+            } @1692
+            @1694 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1695 return
+        } @1696
+        @1697 if ($zgsh == 109) {
+            @1698 say("后羿", "辛苦了。还要继续吗？", portrait = "\\head\\城镇\\特色\\013.Img", id = "0ebfa2135db937e6f15acb2a")
+            @1699 prompt_choice(speaker = "主角", portrait = "主角", id = "952566de1d8f79ae4980d27f", [1 => ("9418e1604a6baa53be2da828", "继续"), 2 => ("a01c5870d4bd010e5988b4f5", "领取第十二步奖励")], args = ["主角", "主角", "继续", "领取第十二步奖励", ""])
+            @1700 read_choice($s)
+            @1701 if ($s == 2) {
+                @1702 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1703 return
+            } @1704
+            @1705 if ($蓬蒙魔身 < 1) {
+                @1706 say("后羿", "没有找到蓬蒙吗？就在武夷山。", portrait = "\\head\\城镇\\特色\\013.Img", id = "c4db21a5187fa04ace529469")
+                @1707 return
+            } @1708
+            @1710 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1711 return
+        } @1712
+        @1714 if ($zgsh == 121) {
+            @1715 say("后羿", "下面是第二只怪物！", portrait = "\\head\\城镇\\特色\\013.Img", id = "6919713633e697a60a63e756")
+            @1716 prompt_choice(speaker = "主角", portrait = "主角", id = "cc6f13de8bfd267608c111f3", [1 => ("4be29f31cb5635b5696e7775", "继续"), 2 => ("737a0aa5613d16765888b081", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @1717 read_choice($s)
+            @1718 if ($s == 2) {
+                @1719 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1720 return
+            } @1721
+            @1723 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1724 return
+        } @1725
+        @1727 if ($zgsh == 122) {
+            @1728 say("后羿", "下面是第三只怪物。", portrait = "\\head\\城镇\\特色\\013.Img", id = "7b7201437f23bd12ecbfa246")
+            @1729 prompt_choice(speaker = "主角", portrait = "主角", id = "7275af936f0c666bb2000f0b", [1 => ("3bd15106b47e58061ccb81c7", "继续"), 2 => ("e5e705c908b421b6423db0e9", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @1730 read_choice($s)
+            @1731 if ($s == 2) {
+                @1732 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1733 return
+            } @1734
+            @1735 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1736 return
+        } @1737
+        @1739 if ($zgsh == 123) {
+            @1740 say("后羿", "接着是第四只怪物。", portrait = "\\head\\城镇\\特色\\013.Img", id = "b2de707b3c935eca956eb57d")
+            @1741 prompt_choice(speaker = "主角", portrait = "主角", id = "45d1f6d59f7fdb1d505d755d", [1 => ("ef2449e03693a58350ec5a4a", "继续"), 2 => ("e5f81ac29bcba3e0009e08a5", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @1742 read_choice($s)
+            @1743 if ($s == 2) {
+                @1744 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1745 return
+            } @1746
+            @1747 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1748 return
+        } @1749
+        @1751 if ($zgsh == 124) {
+            @1752 say("后羿", "接着是第五只怪物。", portrait = "\\head\\城镇\\特色\\013.Img", id = "5f94e1bad86ab593103f088a")
+            @1753 prompt_choice(speaker = "主角", portrait = "主角", id = "5bda91edb6577cf6ff931edd", [1 => ("a1eb288d6b914b2c85b541fe", "继续"), 2 => ("93afed54ea66da138efd5391", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @1754 read_choice($s)
+            @1755 if ($s == 2) {
+                @1756 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1757 return
+            } @1758
+            @1759 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1760 return
+        } @1761
+        @1763 if ($zgsh == 125) {
+            @1764 say("后羿", "第六只怪物。", portrait = "\\head\\城镇\\特色\\013.Img", id = "dfa73fbec59e1a918b6309d7")
+            @1765 prompt_choice(speaker = "主角", portrait = "主角", id = "26d0846fec9f3db05fee628f", [1 => ("b06a3c4272852b2ac4de1fb3", "继续"), 2 => ("78b8608d03723855c65e7d78", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @1766 read_choice($s)
+            @1767 if ($s == 2) {
+                @1768 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1769 return
+            } @1770
+            @1771 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1772 return
+        } @1773
+        @1775 if ($zgsh == 126) {
+            @1776 say("后羿", "这是第七只怪物。", portrait = "\\head\\城镇\\特色\\013.Img", id = "a0978e4557b3e5f76c9be020")
+            @1777 prompt_choice(speaker = "主角", portrait = "主角", id = "7e49e41d40d8777942c52535", [1 => ("de503d564de905b55f0e9da3", "继续"), 2 => ("128189c1ce35ca053775fe16", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1778 read_choice($s)
+            @1779 if ($s == 2) {
+                @1780 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1781 return
+            } @1782
+            @1783 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1784 return
+        } @1785
+        @1787 if ($zgsh == 127) {
+            @1788 say("后羿", "已经是第八只怪物。", portrait = "\\head\\城镇\\特色\\013.Img", id = "dceee195a78d9866a394a7f6")
+            @1789 prompt_choice(speaker = "主角", portrait = "主角", id = "98efce4a296cb6a9f4364d6a", [1 => ("b981355bf24298db1b6dfc09", "继续"), 2 => ("0f401158b7260309f0e6a553", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1790 read_choice($s)
+            @1791 if ($s == 2) {
+                @1792 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1793 return
+            } @1794
+            @1795 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1796 return
+        } @1797
+        @1799 if ($zgsh == 128) {
+            @1800 say("后羿", "已经是第九只怪物。", portrait = "\\head\\城镇\\特色\\013.Img", id = "9b95b0d21e07b7e65c6bdb9a")
+            @1801 prompt_choice(speaker = "主角", portrait = "主角", id = "9452b86e1955c3df004d2631", [1 => ("36b2d6e3aafd4cd9e5f4fa89", "继续"), 2 => ("4c76e0c3dc84cade5b8084a5", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1802 read_choice($s)
+            @1803 if ($s == 2) {
+                @1804 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1805 return
+            } @1806
+            @1807 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1808 return
+        } @1809
+        @1811 if ($zgsh == 129) {
+            @1812 say("后羿", "这次是第十只怪物。", portrait = "\\head\\城镇\\特色\\013.Img", id = "dcf8497d571a7ceab09554cd")
+            @1813 prompt_choice(speaker = "主角", portrait = "主角", id = "60f07431d4b53eaf75cdab9d", [1 => ("13e9e7da4b2abf628ede662c", "继续"), 2 => ("d3216a789c1ea4ab1cb2a9d8", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1814 read_choice($s)
+            @1815 if ($s == 2) {
+                @1816 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1817 return
+            } @1818
+            @1819 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1820 return
+        } @1821
+        @1824 if ($zgsh == 130) {
+            @1825 say("后羿", "已经第十一只怪物了。这只怪物是以NPC的形式存在的，对话后就会开始攻击，小心点。", portrait = "\\head\\城镇\\特色\\013.Img", id = "5208f9717c80a6a853f60d93")
+            @1826 prompt_choice(speaker = "主角", portrait = "主角", id = "a0c8d726bbb03e8a5d340603", [1 => ("4032054d80bdcdf3e4f9ebf7", "继续"), 2 => ("0927b032b19df954d04ce9a1", "领取第十步奖励")], args = ["主角", "主角", "继续", "领取第十步奖励", ""])
+            @1827 read_choice($s)
+            @1828 if ($s == 2) {
+                @1829 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1830 return
+            } @1831
+            @1832 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1833 return
+        } @1834
+        @1836 if ($zgsh == 131) {
+            @1837 say("后羿", "这是第十二只怪物。还有一只就完成了。这只怪物是以NPC的形式存在的，对话后就会开始攻击，小心点。", portrait = "\\head\\城镇\\特色\\013.Img", id = "2eba924621260173e6740d17")
+            @1838 prompt_choice(speaker = "主角", portrait = "主角", id = "13d7f4a95992da995e622aff", [1 => ("5bbafdcfbe9ca101d911b408", "继续"), 2 => ("20d44a8768a9489e2b052be7", "领取第十一步奖励")], args = ["主角", "主角", "继续", "领取第十一步奖励", ""])
+            @1839 read_choice($s)
+            @1840 if ($s == 2) {
+                @1841 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1842 return
+            } @1843
+            @1844 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1845 return
+        } @1846
+        @1848 if ($zgsh == 132) {
+            @1849 say("后羿", "最后一只怪物了！这只怪物是以NPC的形式存在的，对话后就会开始攻击，小心点。", portrait = "\\head\\城镇\\特色\\013.Img", id = "67a27f7fde2898ef1cbbb4e4")
+            @1850 prompt_choice(speaker = "主角", portrait = "主角", id = "7a954c8512e339565c5a050c", [1 => ("75bb734dd5c3e9e1a5526c25", "继续"), 2 => ("1ab613a2662162878edc2a65", "领取第十二步奖励")], args = ["主角", "主角", "继续", "领取第十二步奖励", ""])
+            @1851 read_choice($s)
+            @1852 if ($s == 2) {
+                @1853 run_task("\\task\\活动\\领团聚中秋奖励.txt", target = "task\\活动\\领团聚中秋奖励.txt", resolution = "resolved")
+                @1854 return
+            } @1855
+            @1856 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1857 return
+        } @1858
+        @1860 if ($zgsh == 133) {
+            @1861 say("后羿", "这就是全部的怪物精魄吗？太好了！这是你的奖励。", portrait = "\\head\\城镇\\特色\\013.Img", id = "6c97400455b8cd2389466d2c")
+            @1862 run_task("\\task\\活动\\团聚中秋奖励.txt", target = "task\\活动\\团聚中秋奖励.txt", resolution = "resolved")
+            @1863 return
+        } @1864
+    } @1866
+}

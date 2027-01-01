@@ -1,0 +1,63 @@
+// Migrated from talk\青水五层\混元大仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\青水五层\\混元大仙.txt", sha256 = "79862ff191db8fb7a9c3f6c1128e6e74ce74eafaab54c3786586fbef14ba490a", bytes = 2009, encoding = "gb18030")]
+on_talk npc("青水五层/混元大仙") id "talk\\青水五层\\混元大仙.txt" vpath "\\Talk\\青水五层\\混元大仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("混沌五行", $tmp)
+        @5 if ($tmp == 216) {
+            @6 say("混元大仙", "我们既已到这里，再无退路！此地乃是五行之气循环往复之所在。五魔的真身就在这里，西北，西南，东北，东南，中间这五个方向就是他们的所在。你先去西北角找木魔吧。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "8550db233816a83e2f589a04")
+            @7 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @8 return
+        } @9
+        @11 if ($tmp == 217) {
+            @12 if ($木魔 < 1) {
+                @13 say("混元大仙", "先去西北角找木魔吧！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "335cf4fe460ca8c6db40076d")
+                @14 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+                @15 return
+            } @16
+            @17 say("混元大仙", "木魔已死！接下来是东北角的火魔，小心为上。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "329923ae8f5485e09dca156e")
+            @18 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 if ($tmp == 218) {
+            @23 if ($火魔 < 1) {
+                @24 say("混元大仙", "去东北角找火魔吧！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "a5df1b0bb67f8af32ecf980e")
+                @25 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+                @26 return
+            } @27
+            @28 say("混元大仙", "火魔已死！接下来是西南角的土魔，小心为上。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "3f584039772a69c0825b52c5")
+            @29 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @30 return
+        } @31
+        @33 if ($tmp == 219) {
+            @34 if ($土魔 < 1) {
+                @35 say("混元大仙", "去西南角找土魔吧！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "f6fee80dd201a17bce2d2b95")
+                @36 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+                @37 return
+            } @38
+            @39 say("混元大仙", "土魔已死！接下来是东南角的金魔，小心为上。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "94e1050a1949751393a33393")
+            @40 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @41 return
+        } @42
+        @44 if ($tmp == 220) {
+            @45 if ($金魔 < 1) {
+                @46 say("混元大仙", "去东南角找金魔吧！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "6638bcfe1cb5d264d89bb388")
+                @47 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+                @48 return
+            } @49
+            @50 say("混元大仙", "金魔已死！最后是中间的水魔，此魔乃群魔之首，万望小心。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "890af41fd307aad274ee57a7")
+            @51 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @52 return
+        } @53
+        @54 if ($tmp == 221) {
+            @55 if ($水魔 < 1) {
+                @56 say("混元大仙", "去中间找水魔吧！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "e1eee844c66354f3dd3d96ad")
+                @57 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+                @58 return
+            } @59
+            @60 say("混元大仙", "无量佛，多谢少侠助贫道除魔，这是村民所赠，我留之无用，送与少侠。我还有事要处理，少侠先回吧，有缘再见。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "8b82e058b53530ff3f67806b")
+            @61 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @62 return
+        } @63
+        @65 say("混元大仙", "学道之人理当除魔卫道！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "f62a266311fa3d8df39f5b74")
+    } @67
+}

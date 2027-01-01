@@ -1,0 +1,14 @@
+// Migrated from talk\主角\奇门遁甲符.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/主角/奇门遁甲符.txt", sha256 = "eb3640b41b3e15f29d9cb02aaacf31e800bb977102c4956e9571467becc5d176", bytes = 203, encoding = "utf-8-sig")]
+on_talk npc("主角/奇门遁甲符") id "talk\\主角\\奇门遁甲符.txt" vpath "\\Talk\\主角\\奇门遁甲符.txt" {
+    @1 proc Main {
+        @2 InputValue("输入NPC名称", 16)
+        @3 GetInput($Name)
+        @4 CompString($Name, "", $empty)
+        @5 if ($empty == 0) {
+            @6 return
+        } @7
+        @8 SetTaskStr($Name)
+        @9 run_task("\\Task\\特殊道具\\奇门遁甲符.txt", target = "task\\特殊道具\\奇门遁甲符.txt", resolution = "resolved")
+    } @10
+}

@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\白骨之患.txt
+#[source(path = "Usr/GameServer/Task/杭州城/白骨之患.txt", sha256 = "c28be3ee78be4564a5631a725a91e27ac924042ec09dedf529f26cb144b95fc2", bytes = 404, encoding = "utf-8-sig")]
+script server "task\\杭州城\\白骨之患.txt" vpath "\\Task\\杭州城\\白骨之患.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 49) {
+            @4 return
+        } @5
+        @6 GetTaskLog($白骨之患)
+        @7 if ($白骨之患 == 0) {
+            @8 GetKillNum($拾骨骷髅)
+            @9 if ($拾骨骷髅 < 1) {
+                @10 return
+            } @11
+            @12 AddExp(30000)
+            @13 AddFame(1)
+            @14 GiveGold(400)
+            @15 SetTaskVar($白骨之患, 2)
+            @16 SetTaskLog($白骨之患, 1)
+            @17 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @18 DelKillNpc("拾骨骷髅")
+            @19 SendMsgToSpc("删除了数量记录")
+            @20 return
+        } @21
+    } @22
+}

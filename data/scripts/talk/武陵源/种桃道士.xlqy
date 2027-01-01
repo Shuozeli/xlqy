@@ -1,0 +1,29 @@
+// Migrated from talk\武陵源\种桃道士.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/种桃道士.txt", sha256 = "6f69d9bfba14016f97a7f95d3d63c4d0e484ad0f96646959e19643b7089a93b1", bytes = 895, encoding = "utf-8-sig")]
+on_talk npc("武陵源/种桃道士") id "talk\\武陵源\\种桃道士.txt" vpath "\\Talk\\武陵源\\种桃道士.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 51) {
+            @4 say("种桃道士", "紫陌红尘拂面来,无人不道看花回.", portrait = "\\Head\\城镇\\特色\\016.Img", id = "58cbc08e697c10e5b58392c8")
+            @5 return
+        } @6
+        @7 if ($礼尚往来 < 1) {
+            @8 say("种桃道士", "紫陌红尘拂面来,无人不道看花回.", portrait = "\\Head\\城镇\\特色\\016.Img", id = "e5316a2fbd7e8edc88cfdf6d")
+            @9 return
+        } @10
+        @11 if ($礼尚往来 == 1) {
+            @12 GetItem("蟠桃种子", 10, $ptz)
+            @13 if ($ptz < 10) {
+                @14 say("种桃道士", "少侠找贫道有事吗?", portrait = "\\Head\\城镇\\特色\\016.Img", id = "24bfca96af62f1d7f9e80456")
+                @15 return
+            } @16
+            @17 say("种桃道士", "刘郎真是有心,这么久了还记得贫道.蟠桃种子非常珍贵,我马上手书一封感谢信给他,请少侠帮我捎给刘郎.来日贫道自当登门造访.", portrait = "\\Head\\城镇\\特色\\016.Img", id = "0325538f975e12679afc4598")
+            @18 run_task("\\Task\\江陵府\\种桃道士的奖励.txt", target = "task\\江陵府\\种桃道士的奖励.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @21 if ($礼尚往来 > 1) {
+            @22 say("种桃道士", "武陵源上桃千树,尽是刘郎别后栽.", portrait = "\\Head\\城镇\\特色\\016.Img", id = "b6bb3a81439d2d728389d315")
+            @23 return
+        } @24
+    } @25
+}

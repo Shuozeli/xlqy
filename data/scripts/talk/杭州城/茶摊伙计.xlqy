@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\茶摊伙计.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/茶摊伙计.txt", sha256 = "ba14f2724f8bf058a9db57fd00401c51e68ca5dee32862acce174a5a4edfbb74", bytes = 354, encoding = "utf-8-sig")]
+on_talk npc("杭州城/茶摊伙计") id "talk\\杭州城\\茶摊伙计.txt" vpath "\\Talk\\杭州城\\茶摊伙计.txt" {
+    @1 proc Main {
+        @2 say("茶摊伙计", "客官,赶路累的话,就在这儿歇歇脚,喝碗茶吃些小吃,保准您舒服。", portrait = "\\head\\城镇\\伙计\\003.Img", id = "a8cedb28fec9fdeca1da6fde")
+        @3 say("主角", "呵,谢了,我会的,我先赶路去了,有时间一定来尝尝。", portrait = "主角", id = "10fed35d5d1782cff6b2456f")
+        @4 say("茶摊伙计", "好嘞~客官您慢走,一路小心。", portrait = "\\head\\城镇\\伙计\\003.Img", id = "951201c81d22d7714f2f18c2")
+    } @5
+}

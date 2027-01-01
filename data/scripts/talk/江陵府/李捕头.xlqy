@@ -1,0 +1,40 @@
+// Migrated from talk\江陵府\李捕头.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/李捕头.txt", sha256 = "7294c44eebe72a0538d75fae0c762e608920fc59f36c2053eeee1812f1c99ad4", bytes = 1700, encoding = "utf-8-sig")]
+on_talk npc("江陵府/李捕头") id "talk\\江陵府\\李捕头.txt" vpath "\\Talk\\江陵府\\李捕头.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 say("李捕头", "衙门重地,不得私闯.", portrait = "\\Head\\城镇\\路人\\003.Img", id = "1cae0b4f919eecdbed1e84a5")
+            @5 return
+        } @6
+        @7 if ($案中之案 == 0) {
+            @8 say("李捕头", "衙门重地,不得私闯.", portrait = "\\Head\\城镇\\路人\\003.Img", id = "ef5591c645226f8f98c5ddb2")
+            @9 return
+        } @10
+        @11 if ($案中之案 == 1) {
+            @12 say("李捕头", "衙门重地,不得私闯.", portrait = "\\Head\\城镇\\路人\\003.Img", id = "83f25d00217c803a79859e74")
+            @13 say("主角", "我是来打听早上卖柴人所送尸体一事的.冯寡妇在等着给他丈夫下葬.", portrait = "主角", id = "e9d9e253dbe4b390da88f556")
+            @14 say("李捕头", "仵作在尸体的头部找出了三颗铁钉,冯寡妇已经招供了,是她和姘头赵虎一起谋害了他的丈夫.现在冯寡妇已被衙门软禁了,赵虎砍倒了缉拿他的捕快逃出了西城门.你在这个案子里趟浑水,就为衙门办点正经事,去把赵虎正法,提人头来见.", portrait = "\\Head\\城镇\\路人\\003.Img", id = "b4c4066816aa33d2f81c3664")
+            @15 say("主角", "趟浑水?我冤枉啊!", portrait = "主角", id = "cb492ab9a78262b6433c5bcd")
+            @16 say("李捕头", "不必多说!快去快回!", portrait = "\\Head\\城镇\\路人\\003.Img", id = "e1687647772c2f84c7a92c84")
+            @17 run_task("\\Task\\江陵府\\李捕头的奖励.txt", target = "task\\江陵府\\李捕头的奖励.txt", resolution = "resolved")
+            @18 return
+        } @19
+        @20 if ($案中之案 == 2) {
+            @21 GetItem("赵虎的首级", 1, $zhsj)
+            @22 if ($zhsj < 1) {
+                @23 say("李捕头", "你还在这里晃什么!赵虎逃出西城门了,快去把他正法!", portrait = "\\Head\\城镇\\路人\\003.Img", id = "a8c4938d9d1ea94c2224608a")
+                @24 return
+            } @25
+            @26 say("李捕头", "年轻人,好样的.有机会我提拔你作江陵的捕快.", portrait = "\\Head\\城镇\\路人\\003.Img", id = "ff91df8105428be4f166cc59")
+            @27 say("主角", "免了,我再也不敢趟衙门的浑水了.", portrait = "主角", id = "30d08090eb21e6874a12e5b8")
+            @28 run_task("\\Task\\江陵府\\李捕头的奖励.txt", target = "task\\江陵府\\李捕头的奖励.txt", resolution = "resolved")
+            @29 return
+        } @30
+        @31 if ($案中之案 > 2) {
+            @32 say("李捕头", "年轻人,我提拔你作江陵的捕快如何?", portrait = "\\Head\\城镇\\路人\\003.Img", id = "72a2166271679d5b85cfc259")
+            @33 say("主角", "免了,我再也不敢趟衙门的浑水了.", portrait = "主角", id = "24ccb8deda97be089e1640dc")
+            @34 return
+        } @35
+    } @36
+}

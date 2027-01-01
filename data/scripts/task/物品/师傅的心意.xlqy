@@ -5,6 +5,8 @@ on_use item("师傅的心意") id "task\\物品\\师傅的心意.txt" vpath "\\T
     @1 proc Main {
         @2 GetLevel($L)
         @3 if ($L < 30) {
+            @4 UseItem(0)
+            @4 SendMsgToSpc("30级以下无法使用师傅的心意")
             @4 return
         } @5
         @6 AddFame(10)

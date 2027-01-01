@@ -1,0 +1,8 @@
+// Migrated from trap\华中\江陵府\伏羲殿\伏羲左.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/伏羲殿/伏羲左.txt", sha256 = "3f97c77b5d2bf720ab5c99cd492dc53a0461e60630ec9de5f12d34115e3866c4", bytes = 86, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\伏羲殿\\伏羲左.txt" vpath "\\Trap\\华中\\江陵府\\伏羲殿\\伏羲左.txt" {
+    @1 proc Main {
+        @2 SetTaskLog($迷宫传送, 91)
+        @3 run_task("\\Task\\活动\\迷宫活动.txt", target = "task\\活动\\迷宫活动.txt", resolution = "resolved")
+    } @4
+}

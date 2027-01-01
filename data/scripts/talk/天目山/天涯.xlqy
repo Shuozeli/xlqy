@@ -1,0 +1,16 @@
+// Migrated from talk\天目山\天涯.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天目山/天涯.txt", sha256 = "8cd69d237a949b2520bc17985363ef16efec0275f388a8ae09331d7a76599731", bytes = 512, encoding = "utf-8-sig")]
+on_talk npc("天目山/天涯") id "talk\\天目山\\天涯.txt" vpath "\\Talk\\天目山\\天涯.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 3) {
+            @3 say("主角", "请问你是天涯吗？", portrait = "主角", id = "5ddc8fd81884a56be502b032")
+            @4 say("天涯", "是的。请问有什么事吗？", portrait = "\\head\\城镇\\老板娘\\007.Img", id = "2e14ffb68ca33b471d810dcb")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "59eda4547016038aee8717b8")
+            @6 say("天涯", "哦，辛苦你了。", portrait = "\\head\\城镇\\老板娘\\007.Img", id = "96c321195b8fea8070862e9d")
+            @7 run_task("\\Task\\主线任务\\天涯的奖励.txt", target = "task\\主线任务\\天涯的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @11 say("天涯", "天目山既是修炼，也是修身的好地方啊。", portrait = "\\head\\城镇\\老板娘\\007.Img", id = "004e02a5cf3cce9a21f52420")
+    } @12
+}

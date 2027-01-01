@@ -1,0 +1,49 @@
+// Migrated from talk\主角\藏珍阁.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\藏珍阁.txt", sha256 = "16ca865fa8b6a404c7d57bb567f2c1712ad12b260625f3b0d3cdfee4cddd019d", bytes = 953, encoding = "gb18030")]
+on_talk npc("主角/藏珍阁") id "talk\\主角\\藏珍阁.txt" vpath "\\Talk\\主角\\藏珍阁.txt" {
+    @1 proc Main {
+        @3 ChoiceTitle("藏珍阁") @raw("ChoiceTitle(\"藏珍阁\");")
+        @4 AddChoice("最新", " ", " ") @raw("AddChoice(\"最新\",\" \",\" \")")
+        @5 AddChoice("符纸", " ", " ") @raw("AddChoice(\"符纸\",\" \",\" \")")
+        @6 AddChoice("丹药", " ", " ") @raw("AddChoice(\"丹药\",\" \",\" \")")
+        @7 AddChoice("补药", " ", " ") @raw("AddChoice(\"补药\",\" \",\" \")")
+        @9 AddChoice("卷轴", " ", " ") @raw("AddChoice(\"卷轴\",\" \",\" \")")
+        @10 AddChoice("坐骑", " ", " ") @raw("AddChoice(\"坐骑\",\" \",\" \")")
+        @11 AddChoice("宠物", " ", " ") @raw("AddChoice(\"宠物\",\" \",\" \")")
+        @12 AddChoice("其他", " ", " ") @raw("AddChoice(\"其他\",\" \",\" \")")
+        @13 ShowChoice()
+        @14 GetChoice($S)
+        @16 if ($S == 1) {
+            @17 ShowItemShop("\\Shop\\藏珍阁\\最新.txt")
+            @18 return
+        } @19
+        @21 if ($S == 2) {
+            @22 ShowItemShop("\\Shop\\藏珍阁\\符纸.txt")
+            @23 return
+        } @24
+        @26 if ($S == 3) {
+            @27 ShowItemShop("\\Shop\\藏珍阁\\丹药.txt")
+            @28 return
+        } @29
+        @31 if ($S == 4) {
+            @32 ShowItemShop("\\Shop\\藏珍阁\\补药.txt")
+            @33 return
+        } @34
+        @41 if ($S == 5) {
+            @42 ShowItemShop("\\Shop\\藏珍阁\\卷轴.txt")
+            @43 return
+        } @44
+        @46 if ($S == 6) {
+            @47 ShowItemShop("\\Shop\\藏珍阁\\坐骑.txt")
+            @48 return
+        } @49
+        @51 if ($S == 7) {
+            @52 ShowItemShop("\\Shop\\藏珍阁\\宠物.txt")
+            @53 return
+        } @54
+        @56 if ($S == 8) {
+            @57 ShowItemShop("\\Shop\\藏珍阁\\其他.txt")
+            @58 return
+        } @59
+    } @63
+}

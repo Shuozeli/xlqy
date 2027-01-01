@@ -1,0 +1,61 @@
+// Migrated from talk\杭州城\杭州守卫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/杭州守卫.txt", sha256 = "eb0ae4e798dcddb6115d4546f24845e38ee9d8dfb6529423955c6227b923ea80", bytes = 2352, encoding = "utf-8-sig")]
+on_talk npc("杭州城/杭州守卫") id "talk\\杭州城\\杭州守卫.txt" vpath "\\Talk\\杭州城\\杭州守卫.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 30) {
+            @4 say("杭州守卫", "当班时不得与他人讲话！", portrait = "\\head\\城镇\\特色\\024.Img", id = "70f6ab39b7f732e2b990bea8")
+            @5 return
+        } @6
+        @7 GetTaskLog("蛛患无穷", $tmp)
+        @8 if ($tmp >= 2) {
+            @9 say("杭州守卫", "你是个不错的年轻人啊。", portrait = "\\head\\城镇\\特色\\024.Img", id = "939e1ca97398e80090779a73")
+            @10 return
+        } @11
+        @12 if ($蛛患无穷 == 0) {
+            @13 say("杭州守卫", "最近，有村民路过<color=255,128,0>花雨洞</color>被那里的蜘蛛袭击。上面特悬赏有力的江湖人士前往花雨洞铲除这些巨蜘蛛。", portrait = "\\head\\城镇\\特色\\024.Img", id = "70b5b8c9a7da08b787887942")
+            @14 say("杭州守卫", "怎么，你自己觉得你的能力够吗？", portrait = "\\head\\城镇\\特色\\024.Img", id = "6b5a11e05eddc4c9fe8c7986")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "99e0dca1b301000b237b313f", [1 => ("1ddf0b4c67cdd04a93981dbf", "铲除蛛患人人有责任，当然义不容辞了。"), 2 => ("b7d93e6e59fce20eef8b6e9a", "我现在还行，等我再修练一段时间吧！")], args = ["主角", "主角", "铲除蛛患人人有责任，当然义不容辞了。", "我现在还行，等我再修练一段时间吧！", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("杭州守卫", "好，现在很多义士都加入到除害的行动当中了，你现在赶快前往<color=255,128,0>花雨洞</color>吧！你的任务是洞里的蜘蛛各除掉20只！", portrait = "\\head\\城镇\\特色\\024.Img", id = "4d63bbbc4b235880b2440ae4")
+                @19 AddTaskLog("蛛患无穷")
+                @20 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @22 ResetKillNum($黑寡妇)
+                @23 ResetKillNum($多目狼蛛)
+                @24 ResetKillNum($水蓝妖蛛)
+                @25 ResetKillNum($金甲魔蛛)
+                @26 SetTaskVar($蛛患无穷, 1)
+                @27 run_task("\\Task\\杭州城\\蛛患无穷奖励.txt", target = "task\\杭州城\\蛛患无穷奖励.txt", resolution = "resolved")
+                @28 return
+            } @29
+            @31 if ($Sel == 2) {
+                @32 say("杭州守卫", "花雨洞的确相当凶险，没有能力的人去了怕会很危险。", portrait = "\\head\\城镇\\特色\\024.Img", id = "9ad49da7848e07c08b14d408")
+                @33 return
+            } @34
+            @35 return
+        } @36
+        @38 if ($蛛患无穷 == 1) {
+            @39 if ($黑寡妇 < 20) {
+                @40 say("杭州守卫", "你还没杀够黑寡妇！", portrait = "\\head\\城镇\\特色\\024.Img", id = "9990118817e32e3a53199d28")
+                @41 return
+            } @42
+            @43 if ($多目狼蛛 < 20) {
+                @44 say("杭州守卫", "你还没杀够多目狼蛛！", portrait = "\\head\\城镇\\特色\\024.Img", id = "7a6d07faf1d66557c0221949")
+                @45 return
+            } @46
+            @48 if ($水蓝妖蛛 < 20) {
+                @49 say("杭州守卫", "你还没杀够水蓝妖蛛！", portrait = "\\head\\城镇\\特色\\024.Img", id = "d97cc4eefe780c802b2d9ab5")
+                @50 return
+            } @51
+            @53 if ($金甲魔蛛 < 20) {
+                @54 say("杭州守卫", "你还没杀够金甲魔蛛！", portrait = "\\head\\城镇\\特色\\024.Img", id = "86b241de97c1a9868dec5749")
+                @55 return
+            } @56
+            @57 say("杭州守卫", "真是不错，想不到你的本领还真是不小！这次为了表彰你的德行，这些东西是奖励给你了！", portrait = "\\head\\城镇\\特色\\024.Img", id = "d5f418efd15055307d4683de")
+            @58 run_task("\\Task\\杭州城\\蛛患无穷奖励.txt", target = "task\\杭州城\\蛛患无穷奖励.txt", resolution = "resolved")
+            @61 return
+        } @62
+        @63 say("杭州守卫", "当班时不得与他人讲话！", portrait = "\\head\\城镇\\特色\\024.Img", id = "df781e10c536c7fc9b9a4c82")
+    } @64
+}

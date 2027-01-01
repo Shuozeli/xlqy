@@ -1,0 +1,53 @@
+// Migrated from talk\天乾\钥匙孔--天乾.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天乾\\钥匙孔--天乾.txt", sha256 = "73734bba32182b2783393075b6e28819d8b6c1118927870121b74b906c31ebdd", bytes = 1152, encoding = "gb18030")]
+on_talk npc("天乾/钥匙孔--天乾") id "talk\\天乾\\钥匙孔--天乾.txt" vpath "\\Talk\\天乾\\钥匙孔--天乾.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("灵鼠藏珍", $tmp)
+        @3 if ($tmp == 1) {
+            @4 say("", "墙上刻着一个太阳，下面有一个钥匙孔，边上用篆书写着“天震”二字。", id = "c8c2dad5f3537df2a9c690fa")
+            @5 GetItem("明日之匙", 1, $mr)
+            @6 if ($mr < 1) {
+                @8 return
+            } @9
+            @10 prompt_choice(speaker = "主角", portrait = "主角", id = "b3c8f9e4797101cbf2bb1335", [1 => ("5cd153068bf7d5d17f5ed153", "用钥匙试试"), 2 => ("fa4b1cf28a26852d33c4b538", "可能有陷阱，先不动")], args = ["主角", "主角", "用钥匙试试", "可能有陷阱，先不动", ""])
+            @11 read_choice($Sel)
+            @12 if ($Sel == 2) {
+                @13 return
+            } @14
+            @15 say("", "获得白虎之匙！", id = "09d8b1fe108de527014fbc7e")
+            @16 run_task("\\task\\活动\\灵鼠天乾.txt", target = "task\\活动\\灵鼠天乾.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @19 if ($tmp == 2) {
+            @20 say("", "墙上刻着一轮阴月，下面有一个钥匙孔，边上用篆书写着“地离”二字。", id = "6ea842f74f45305042be6396")
+            @21 GetItem("暗月之匙", 1, $mr)
+            @22 if ($mr < 1) {
+                @24 return
+            } @25
+            @26 prompt_choice(speaker = "主角", portrait = "主角", id = "d40e8c0df9f4b22abc250140", [1 => ("2039d81759d87dd337b9ea80", "用钥匙试试"), 2 => ("f4da064ae6a1b028e43c9a38", "可能有陷阱，先不动")], args = ["主角", "主角", "用钥匙试试", "可能有陷阱，先不动", ""])
+            @27 read_choice($Sel)
+            @28 if ($Sel == 2) {
+                @29 return
+            } @30
+            @31 say("", "获得明日之匙！", id = "14d8ab0f792129021f52e8a6")
+            @32 run_task("\\task\\活动\\灵鼠天乾.txt", target = "task\\活动\\灵鼠天乾.txt", resolution = "resolved")
+            @33 return
+        } @34
+        @35 if ($tmp == 3) {
+            @36 say("", "墙上刻着一轮玄武，下面有一个钥匙孔，边上用篆书写着“天震”二字。", id = "e6b420b1f73ec88cb797f438")
+            @37 GetItem("玄武之匙", 1, $mr)
+            @38 if ($mr < 1) {
+                @40 return
+            } @41
+            @42 prompt_choice(speaker = "主角", portrait = "主角", id = "9d1d8625296ce0da9900caea", [1 => ("60b661302f64e30c8e707bc1", "用钥匙试试"), 2 => ("d4dd06b6887f43d2b8540ed5", "可能有陷阱，先不动")], args = ["主角", "主角", "用钥匙试试", "可能有陷阱，先不动", ""])
+            @43 read_choice($Sel)
+            @44 if ($Sel == 2) {
+                @45 return
+            } @46
+            @47 say("", "获得青龙之匙！", id = "347c02014b1792b295a6b1c7")
+            @48 run_task("\\task\\活动\\灵鼠天乾.txt", target = "task\\活动\\灵鼠天乾.txt", resolution = "resolved")
+            @49 return
+        } @50
+        @51 say("", "墙上有一个钥匙孔。", id = "9a3f9bf1fd2b2090c613f2a2")
+    } @52
+}

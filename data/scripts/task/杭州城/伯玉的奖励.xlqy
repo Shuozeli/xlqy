@@ -1,0 +1,46 @@
+// Migrated from task\杭州城\伯玉的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/伯玉的奖励.txt", sha256 = "6bae01629ff8aa25ce05856d5c877c8544e5d1d28e1df6b69232b40ee27399ff", bytes = 725, encoding = "utf-8-sig")]
+script server "task\\杭州城\\伯玉的奖励.txt" vpath "\\Task\\杭州城\\伯玉的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 29) {
+            @4 return
+        } @5
+        @6 GetTaskLog($伯玉之泣)
+        @7 if ($伯玉之泣 == 0) {
+            @8 GetItem("紫檀定魂樽", 1, $zzdhz)
+            @9 GetItem("朱砂", 1, $zs)
+            @10 GetItem("炙甘草", 1, $zgc)
+            @11 GetItem("生地黄", 1, $sdh)
+            @12 GetItem("当归", 1, $dg)
+            @13 if ($zzdhz < 1) {
+                @14 return
+            } @15
+            @16 if ($zs < 1) {
+                @17 return
+            } @18
+            @19 if ($zgc < 1) {
+                @20 return
+            } @21
+            @22 if ($sdh < 1) {
+                @23 return
+            } @24
+            @25 if ($dg < 1) {
+                @26 return
+            } @27
+            @28 TakeItem("紫檀定魂樽", 1)
+            @29 TakeItem("朱砂", 1)
+            @30 TakeItem("炙甘草", 1)
+            @31 TakeItem("生地黄", 1)
+            @32 TakeItem("当归", 1)
+            @33 GiveGold(120)
+            @34 AddExp(12350)
+            @35 AddFame(1)
+            @36 GiveItem("鹤顶丹", 9)
+            @38 SetTaskLog($伯玉之泣, 1)
+            @39 SetTaskVar($伯玉之泣, 2)
+            @40 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @41 return
+        } @42
+    } @43
+}

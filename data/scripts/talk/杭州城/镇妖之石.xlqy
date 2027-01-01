@@ -1,0 +1,19 @@
+// Migrated from talk\杭州城\镇妖之石.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/镇妖之石.txt", sha256 = "1669e25ddf4f7c3e7ccc9235e68ef9ccf13b8d3302aebbd788d623dce508c6e9", bytes = 322, encoding = "utf-8-sig")]
+on_talk npc("杭州城/镇妖之石") id "talk\\杭州城\\镇妖之石.txt" vpath "\\Talk\\杭州城\\镇妖之石.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 15) {
+            @4 return
+        } @5
+        @6 say("系统", "将此物交给灵隐寺的慧明方丈.", id = "ad50280f0ef8ddd383e7f9eb")
+        @7 prompt_choice(speaker = "主角", portrait = "主角", id = "a29e051384d1bb74e2638cea", [1 => ("9f68c02a13289b9b4273bbd7", "接受"), 2 => ("e6f0a0fa93377d224edea0e9", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+        @8 read_choice($Sel)
+        @9 if ($Sel == 1) {
+            @10 SetTaskVar($镇妖之石)
+            @11 AddTaskLog("镇妖之石")
+            @12 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @13 return
+        } @14
+    } @15
+}

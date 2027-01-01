@@ -1,0 +1,22 @@
+// Migrated from task\杭州城\钟兴的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/钟兴的奖励.txt", sha256 = "5b0f318f80357ac372a12ef77ee82e797c46cfb48f640225f24ff7171f630f4e", bytes = 322, encoding = "utf-8-sig")]
+script server "task\\杭州城\\钟兴的奖励.txt" vpath "\\Task\\杭州城\\钟兴的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 35) {
+            @4 return
+        } @5
+        @7 GetTaskLog($钟离后人)
+        @8 if ($钟离后人 == 0) {
+            @9 GiveItem("五香扇", 1)
+            @10 SetTaskLog($钟离后人, 1)
+            @11 return
+        } @12
+        @14 if ($钟离后人 == 1) {
+            @15 TakeItem("五香扇", 1)
+            @16 SetTaskLog($钟离后人, 2)
+            @17 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @18 return
+        } @19
+    } @21
+}

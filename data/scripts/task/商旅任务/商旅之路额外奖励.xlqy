@@ -1,0 +1,28 @@
+// Migrated from task\商旅任务\商旅之路额外奖励.txt
+#[source(path = "Usr/GameServer/Task/商旅任务/商旅之路额外奖励.txt", sha256 = "7172ab812acc953013b4149bec616dced6a9a21d887e2ad46ec5c1328fbecfc1", bytes = 434, encoding = "utf-8-sig")]
+script server "task\\商旅任务\\商旅之路额外奖励.txt" vpath "\\Task\\商旅任务\\商旅之路额外奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskVar($Count)
+        @3 DelTaskLog($商旅之路额外奖励)
+        @5 GetNpcNum("发货商人", $N)
+        @6 if ($N == 0) {
+            @7 SendMsgToSpc("没有发货商人")
+            @8 return
+        } @9
+        @11 if ($Count == 10) {
+            @12 GiveGold(500)
+            @13 SetTaskVar($Count, 11)
+            @14 return
+        } @15
+        @17 if ($Count == 11) {
+            @18 GetPassTime($Time, $Pass)
+            @19 if ($Pass >= 5400) {
+                @20 SetTaskVar($Count, 0)
+                @21 GetCurrTime($Time)
+                @22 run_script("\\talk\\杭州城\\发货商人.txt", target = "talk\\杭州城\\发货商人.txt", resolution = "resolved")
+                @23 return
+            } @24
+            @25 return
+        } @26
+    } @28
+}

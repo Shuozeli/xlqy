@@ -1,0 +1,39 @@
+// Migrated from task\江陵府\宝图之谜.txt
+#[source(path = "Usr/GameServer/Task/江陵府/宝图之谜.txt", sha256 = "061df9a283161fae270bb06127897672d59252a1c97b6a29f63df4d3d4a492c0", bytes = 584, encoding = "utf-8-sig")]
+script server "task\\江陵府\\宝图之谜.txt" vpath "\\Task\\江陵府\\宝图之谜.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 54) {
+            @4 return
+        } @5
+        @6 GetTaskLog($幕后真凶)
+        @7 if ($幕后真凶 < 4) {
+            @8 return
+        } @9
+        @10 GetTaskLog($宝图之谜)
+        @11 if ($宝图之谜 == 0) {
+            @12 GetItem("熊皮", 10, $xp)
+            @13 GetItem("雄黄", 5, $xh)
+            @14 GetItem("无根水", 10, $wgs)
+            @15 if ($xp < 10) {
+                @16 return
+            } @17
+            @18 if ($xh < 5) {
+                @19 return
+            } @20
+            @21 if ($wgs < 10) {
+                @22 return
+            } @23
+            @24 TakeItem("熊皮", 10)
+            @25 TakeItem("雄黄", 5)
+            @26 TakeItem("无根水", 10)
+            @27 GiveGold(700)
+            @28 AddExp(51000)
+            @29 AddFame(1)
+            @30 SetTaskLog($宝图之谜, 1)
+            @31 SetTaskVar($宝图之谜, 2)
+            @32 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @33 return
+        } @34
+    } @35
+}

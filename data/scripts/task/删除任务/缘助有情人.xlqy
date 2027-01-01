@@ -1,0 +1,9 @@
+// Migrated from task\删除任务\缘助有情人.txt
+#[source(path = "Usr/GameServer/Task/删除任务/缘助有情人.txt", sha256 = "038e533f7bc39f12107cffa7f22c4a62f12080d3a35b9a6250073380cc324356", bytes = 134, encoding = "utf-8-sig")]
+script server "task\\删除任务\\缘助有情人.txt" vpath "\\Task\\删除任务\\缘助有情人.txt" {
+    @1 proc Main {
+        @2 DeleTaskLog($缘助有情人)
+        @3 SendMsgToSpc("缘助有情人已删除")
+        @4 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @5
+}

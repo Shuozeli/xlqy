@@ -1,0 +1,105 @@
+// Migrated from talk\江陵府\魏信灵.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/魏信灵.txt", sha256 = "f51c0d4d411f1ce3c58365318bdf71d162d997c547f73da9e1ee3e351f6f60de", bytes = 4024, encoding = "utf-8-sig")]
+on_talk npc("江陵府/魏信灵") id "talk\\江陵府\\魏信灵.txt" vpath "\\Talk\\江陵府\\魏信灵.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("意气素霓生", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("魏信灵", "少侠的大恩在下铭感于心!", portrait = "\\Head\\天宫\\006.img", id = "3460a0a9c78ccfbbc932a58f")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 57) {
+            @9 say("魏信灵", "世风日下，人心不古.", portrait = "\\Head\\天宫\\006.img", id = "e46bae0a10c0c3c752634281")
+            @10 return
+        } @11
+        @13 if ($银鞍照白马 == 0) {
+            @14 say("魏信灵", "在下欲请一位侠士助我，不知过往的习武之人有没有愿意帮忙的？", portrait = "\\Head\\天宫\\006.img", id = "9b25da3475d27f13f73f5550")
+            @15 say("主角", "你有什么事？", portrait = "主角", id = "c662bd0b16c598df0bf017ca")
+            @16 say("魏信灵", "我的一匹宝马照夜玉狮子前日被武当山的一群凶僧盗走了，马上还带着我家祖传的白银马鞍。我最近要去办一件大事，急需此马，不知道大侠是不是愿意帮我找回宝马和马鞍？", portrait = "\\Head\\天宫\\006.img", id = "5d5ad99433d8681d76591dab")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "ee932480b6dabd5f9b44395b", [1 => ("01ca6e72967c950c490d4a31", "好吧，我帮你去找"), 2 => ("ddc78c6845e2397846b71934", "我还忙着呢")], args = ["主角", "主角", "好吧，我帮你去找", "我还忙着呢", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("魏信灵", "这群凶僧躲在武当山的一座破庙附近，大侠此行务必小心。", portrait = "\\Head\\天宫\\006.img", id = "4cc824f452fd3ce9720aa047")
+                @23 AddTaskLog("银鞍照白马")
+                @24 SetTaskVar($银鞍照白马, 1)
+                @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @26 return
+            } @27
+            @28 if ($Sel == 2) {
+                @29 say("魏信灵", "现在的习武之人哪还有前人的侠肝义胆？", portrait = "\\Head\\天宫\\006.img", id = "4141ef6ac4a082040899a733")
+                @30 return
+            } @31
+            @32 return
+        } @33
+        @35 if ($银鞍照白马 == 1) {
+            @37 GetItem("照夜玉狮子马", 1, $my)
+            @38 GetItem("银马鞍", 1, $ma)
+            @39 if ($my < 1) {
+                @40 say("魏信灵", "照夜玉狮子马还没抢回来！", portrait = "\\Head\\天宫\\006.img", id = "fbe7aaa50c866c6e8b15d428")
+                @41 return
+            } @42
+            @43 if ($ma < 1) {
+                @44 say("魏信灵", "银马鞍还没抢回来！", portrait = "\\Head\\天宫\\006.img", id = "a91f694f49462a2587e4b96d")
+                @45 return
+            } @46
+            @48 say("魏信灵", "多谢大侠帮我寻回宝马和马鞍，些许金银不成敬意，望大侠笑纳！", portrait = "\\Head\\天宫\\006.img", id = "d2ec29edf4ef73a43fbd0355")
+            @49 run_task("\\Task\\江陵府\\银鞍照白马.txt", target = "task\\江陵府\\银鞍照白马.txt", resolution = "resolved")
+            @50 return
+        } @51
+        @53 if ($银鞍照白马 < 2) {
+            @54 return
+        } @55
+        @56 if ($脱剑膝前横 == 0) {
+            @57 say("魏信灵", "近日衡山上土匪横行，我有心去剿灭这群土匪，但无奈人单势孤，大侠能不能帮我去找些帮手来？", portrait = "\\Head\\天宫\\006.img", id = "9533e1ab74c3e1195161f897")
+            @58 prompt_choice(speaker = "主角", portrait = "主角", id = "d58ae79debba5ebad043f99d", [1 => ("3f630d8b440f6a188a1cb560", "好吧，我现在就去"), 2 => ("1291bb5da08fc9503a349425", "我现在没空")], args = ["主角", "主角", "好吧，我现在就去", "我现在没空", ""])
+            @59 read_choice($Sel)
+            @60 if ($Sel == 1) {
+                @61 say("魏信灵", "我这里有封信，你帮我去送给武陵源的侯英，他会告诉你该做什么。", portrait = "\\Head\\天宫\\006.img", id = "c872b159948388831c72a448")
+                @62 say("主角", "好的，我这就去！", portrait = "主角", id = "91a0e5dc800fe91e20625b0c")
+                @63 AddTaskLog("脱剑膝前横")
+                @64 run_task("\\Task\\江陵府\\脱剑膝前横.txt", target = "task\\江陵府\\脱剑膝前横.txt", resolution = "resolved")
+                @65 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @66 return
+            } @67
+            @68 if ($Sel == 2) {
+                @69 say("魏信灵", "你不想管就算了。", portrait = "\\Head\\天宫\\006.img", id = "957640c4b4f1ecfbf8d7b871")
+                @70 return
+            } @71
+            @72 return
+        } @73
+        @74 if ($脱剑膝前横 == 1) {
+            @75 say("魏信灵", "世风日下，人心不古.", portrait = "\\Head\\天宫\\006.img", id = "274abbb29601e6f5ffbd340a")
+            @76 return
+        } @77
+        @79 if ($意气素霓生 == 1) {
+            @80 say("主角", "侯英已经准备得差不多了，另外带上他的朋友朱海，只问什么时候汇合！", portrait = "主角", id = "7dd00f20901b8bd7ef791a13")
+            @81 say("魏信灵", "多谢大侠替我找到了这两位好帮手，在下这就通知他们出发去清剿土匪。但我现在还不太了解土匪的实力，大侠能不能帮我去打探一下？", portrait = "\\Head\\天宫\\006.img", id = "bf76b28508befd00f456de02")
+            @82 prompt_choice(speaker = "主角", portrait = "主角", id = "cda174f8467c0109711504e2", [1 => ("890d34336bc2382bdf1fd140", "愿意"), 2 => ("ac977261639a4307c78a3205", "我还忙着呢")], args = ["主角", "主角", "愿意", "我还忙着呢", ""])
+            @83 read_choice($Sel)
+            @84 if ($Sel == 1) {
+                @85 say("魏信灵", "这群土匪大都戴有斗笠，大侠帮我拿回20顶斗笠来就行了", portrait = "\\Head\\天宫\\006.img", id = "13d5393dcaf7b7ad42d749e3")
+                @86 run_task("\\Task\\江陵府\\意气素霓生.txt", target = "task\\江陵府\\意气素霓生.txt", resolution = "resolved")
+                @87 return
+            } @88
+            @89 if ($Sel == 2) {
+                @90 say("魏信灵", "既然如此，后会有期了！", portrait = "\\Head\\天宫\\006.img", id = "160529a6590ee95df21a5e25")
+                @91 return
+            } @92
+            @93 return
+        } @94
+        @96 if ($意气素霓生 == 2) {
+            @97 GetItem("土匪的斗笠", 20, $dl)
+            @98 if ($dl < 20) {
+                @99 say("魏信灵", "少侠还没有帮我打探到情况吗？", portrait = "\\Head\\天宫\\006.img", id = "1b34e951a0e5b2c60073aa18")
+                @100 return
+            } @101
+            @102 say("魏信灵", "阁下如此轻易就拿回来20顶斗笠，看来这群土匪不过尔尔。多谢大侠鼎力相助了，这件器物赠与大侠，希望您能用得上。", portrait = "\\Head\\天宫\\006.img", id = "f8baeac3541d7271fce5d26b")
+            @103 run_task("\\Task\\江陵府\\意气素霓生.txt", target = "task\\江陵府\\意气素霓生.txt", resolution = "resolved")
+            @104 return
+        } @105
+        @107 if ($意气素霓生 > 2) {
+            @108 say("魏信灵", "少侠的大恩在下铭感于心!", portrait = "\\Head\\天宫\\006.img", id = "533e08af5ed0108cddebb69f")
+            @109 return
+        } @110
+    } @111
+}

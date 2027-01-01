@@ -1,0 +1,29 @@
+// Migrated from task\删除任务\话说仙魔.txt
+#[source(path = "Usr/GameServer/Task/删除任务/话说仙魔.txt", sha256 = "e848b950a22ffc7f8412d18070a07342d99f0ab8416b8a6514c3f0d4a5dade6c", bytes = 563, encoding = "utf-8-sig")]
+script server "task\\删除任务\\话说仙魔.txt" vpath "\\Task\\删除任务\\话说仙魔.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($话说仙魔)
+        @3 GetTaskLog($渡仙之法)
+        @4 GetTaskLog($渡魔之法)
+        @5 if ($话说仙魔 < 3) {
+            @6 if ($渡仙之法 >= 3) {
+                @7 SendMsgToSpc("此任务不能删除")
+                @8 return
+            } @9
+            @10 if ($渡魔之法 >= 3) {
+                @11 SendMsgToSpc("此任务不能删除")
+                @12 return
+            } @13
+            @14 DeleTaskLog($话说仙魔)
+            @15 SetTaskVar($话说仙魔, 0)
+            @16 SetTaskVar($修魔, 0)
+            @17 SetTaskVar($修仙, 0)
+            @18 DeleTaskLog($渡魔之法)
+            @19 DeleTaskLog($渡仙之法)
+            @20 SetTaskVar($渡魔之法, 0)
+            @21 SetTaskVar($渡仙之法, 0)
+            @22 SendMsgToSpc("[话说仙魔]删除")
+            @23 return
+        } @24
+    } @27
+}

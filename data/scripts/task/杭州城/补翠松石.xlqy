@@ -1,0 +1,19 @@
+// Migrated from task\杭州城\补翠松石.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补翠松石.txt", sha256 = "2ee8d454823f652112934b2a567ecabd668fcf17f78a6f552d8b3e6d04b53b26", bytes = 222, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补翠松石.txt" vpath "\\Task\\杭州城\\补翠松石.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 24) {
+            @4 return
+        } @5
+        @7 GetTaskLog($意外之喜)
+        @8 if ($意外之喜 == 1) {
+            @9 return
+        } @10
+        @12 GetTaskLog($金石先生)
+        @13 if ($金石先生 < 1) {
+            @14 return
+        } @15
+        @16 ReplaceQuestPiece("翠松石", 1)
+    } @17
+}

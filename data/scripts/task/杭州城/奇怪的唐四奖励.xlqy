@@ -1,0 +1,60 @@
+// Migrated from task\杭州城\奇怪的唐四奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/奇怪的唐四奖励.txt", sha256 = "80637413822b2769ce49e38b38acdf8854bdcf2cc0b672989ca040cab25e3e4c", bytes = 970, encoding = "utf-8-sig")]
+script server "task\\杭州城\\奇怪的唐四奖励.txt" vpath "\\Task\\杭州城\\奇怪的唐四奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 15) {
+            @4 return
+        } @5
+        @6 GetTaskLog($奇怪的唐四)
+        @7 if ($奇怪的唐四 == 0) {
+            @8 SetTaskLog($奇怪的唐四, 1)
+            @9 SetTaskVar($奇怪唐四, 2)
+            @10 return
+        } @11
+        @13 if ($奇怪的唐四 == 1) {
+            @14 GetItem("子午虫", 10, $zwc)
+            @15 if ($zwc < 10) {
+                @16 return
+            } @17
+            @18 TakeItem("子午虫", 10)
+            @19 SetTaskLog($奇怪的唐四, 2)
+            @20 SetTaskVar($奇怪唐四, 3)
+            @21 return
+        } @22
+        @24 if ($奇怪的唐四 == 2) {
+            @25 AddExp(2430)
+            @26 AddFame(1)
+            @28 GetSex($S)
+            @29 GetProfession($P)
+            @30 if ($S == 0) {
+                @31 if ($P == 1) {
+                    @32 GiveItem("仙履靴", 1)
+                } @33
+                @34 if ($P == 2) {
+                    @35 GiveItem("七宝靴", 1)
+                } @36
+                @37 if ($P == 0) {
+                    @38 GiveItem("无影靴", 1)
+                } @39
+            } @40
+            @41 if ($S == 1) {
+                @42 if ($P == 1) {
+                    @43 GiveItem("金丝束霞靴", 1)
+                } @44
+                @45 if ($P == 2) {
+                    @46 GiveItem("金绣革履", 1)
+                } @47
+                @48 if ($P == 0) {
+                    @49 GiveItem("羞月靴", 1)
+                } @50
+            } @51
+            @53 SetTaskLog($奇怪的唐四, 3)
+            @54 SetTaskVar($奇怪唐四, 4)
+            @55 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @56 DelKillNpc("唐四")
+            @57 DelTaskVar("奇怪唐四")
+            @58 return
+        } @59
+    } @61
+}

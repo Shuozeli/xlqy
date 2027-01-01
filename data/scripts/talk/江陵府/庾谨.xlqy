@@ -1,0 +1,50 @@
+// Migrated from talk\江陵府\庾谨.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/庾谨.txt", sha256 = "575feec1d88e7dbbb649ee00c3576d66ad31dfba67ba2dc434fa819dfe862de9", bytes = 2071, encoding = "utf-8-sig")]
+on_talk npc("江陵府/庾谨") id "talk\\江陵府\\庾谨.txt" vpath "\\Talk\\江陵府\\庾谨.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("人头妖", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("庾谨", "听说鬼怕恶人,看来我应该恶起来.", portrait = "\\Head\\城镇\\路人\\037.Img", id = "3691d18006808da8c22624ef")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 51) {
+            @9 say("庾谨", "有鬼啊!有鬼啊!", portrait = "\\Head\\城镇\\路人\\037.Img", id = "6474498455d71fd6eb682eed")
+            @10 return
+        } @11
+        @12 if ($人头妖 < 1) {
+            @13 say("庾谨", "少侠是否相信鬼魂妖怪之说?", portrait = "\\Head\\城镇\\路人\\037.Img", id = "b1a363975a96f7c932bd226d")
+            @14 say("主角", "这种事信则灵,不信则无,无所谓相不相信.但是若有恶鬼行凶,我必当为民除害.", portrait = "主角", id = "6ad0a651f7e8e1eae3602413")
+            @15 say("庾谨", "上个月我母亲生病,我们兄弟三人都在床前侍护.忽然听见外面一片狗打架声,但谁也看不见狗,却看见地上有个死人的头,头上有血,两眼还在动.我们很害怕,就拿到后园子里埋掉.第二天去看,那人头又钻出土来,两眼还在闪动,就又埋了.几天后,我母亲就死了.", portrait = "\\Head\\城镇\\路人\\037.Img", id = "54a54df0bb7c2d46f93e1edb")
+            @16 say("主角", "如此说来,应该是人头妖作怪,这种妖怪法力不强,专门对生病的人下手.", portrait = "主角", id = "6d2145676b6d9fcc25074581")
+            @17 say("庾谨", "我母亲死后,那个人头还在江陵府的周围出现过,它的脖子上还挂着我母亲的头饰.请少侠为我母亲报仇,取回头饰.", portrait = "\\Head\\城镇\\路人\\037.Img", id = "de34b056d488f10a6c7f26be")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "ffa732abae20f70b94780f59", [1 => ("8026792c39ad2714dd0e3e1a", "义不容辞."), 2 => ("30c006a6e9d2ad28f07b0eb1", "杀鸡焉用牛刀?这种小角色不需要我出马!")], args = ["主角", "主角", "义不容辞.", "杀鸡焉用牛刀?这种小角色不需要我出马!", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("主角", "义不容辞.", portrait = "主角", id = "b4954fc094e46c878bce9856")
+                @22 SetTaskVar($人头妖, 1)
+                @23 AddTaskLog("人头妖")
+                @24 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @25 return
+            } @26
+            @27 if ($Sel == 2) {
+                @28 say("庾谨", "哼!一屋不扫,何以扫天下?", portrait = "\\Head\\城镇\\路人\\037.Img", id = "c45f304a6f80374fb999da1f")
+                @29 return
+            } @30
+        } @31
+        @32 if ($人头妖 == 1) {
+            @33 GetItem("头饰", 1, $ts)
+            @34 if ($ts < 1) {
+                @35 say("庾谨", "我母亲的仇报了吗?", portrait = "\\Head\\城镇\\路人\\037.Img", id = "6060c3b7819714645522d691")
+                @36 return
+            } @37
+            @38 say("庾谨", "谢谢少侠大恩,这个头饰是我母亲唯一的遗物了.", portrait = "\\Head\\城镇\\路人\\037.Img", id = "cf26b90ac492a957d2f72b73")
+            @39 run_task("\\Task\\江陵府\\庾谨的奖励.txt", target = "task\\江陵府\\庾谨的奖励.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @42 if ($人头妖 > 1) {
+            @43 say("庾谨", "听说鬼怕恶人,看来我应该恶起来.", portrait = "\\Head\\城镇\\路人\\037.Img", id = "b3e9370578667f4a47bf2d29")
+            @44 return
+        } @45
+    } @46
+}

@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\阿三的烦恼.txt
+#[source(path = "Usr/GameServer/Task/删除任务/阿三的烦恼.txt", sha256 = "d5ca061285d3045e8fc684e01f8b90c92589a3f4ab71ad22f2aca6e33781fbfc", bytes = 279, encoding = "utf-8-sig")]
+script server "task\\删除任务\\阿三的烦恼.txt" vpath "\\Task\\删除任务\\阿三的烦恼.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($阿三的烦恼)
+        @3 if ($阿三的烦恼 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($阿三的烦恼)
+        @9 SetTaskVar($阿三的烦恼, 0)
+        @10 SendMsgToSpc("阿三的烦恼已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

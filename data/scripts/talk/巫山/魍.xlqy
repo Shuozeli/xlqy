@@ -1,0 +1,59 @@
+// Migrated from talk\巫山\魍.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\巫山\\魍.txt", sha256 = "4cfdf0ffdb17345a10944eca34aa4986cec66e0c897ac169db3493e40d9dc641", bytes = 1974, encoding = "gb18030")]
+on_talk npc("巫山/魍") id "talk\\巫山\\魍.txt" vpath "\\Talk\\巫山\\魍.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl != 2) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 2) {
+            @8 say("魍", "非魔勿扰！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "109f19a4288ddbfa51bf3aa4")
+            @9 return
+        } @10
+        @11 GetLevel($l)
+        @12 if ($l < 80) {
+            @13 say("魍", "你的修为还不够呢。", portrait = "\\Head\\邪派\\掌门\\010.img", id = "f0a45543a746ac37ea0c233a")
+            @14 return
+        } @15
+        @16 if ($魔运五转 == 5) {
+            @17 say("魍", "什么？想要取我的心？我先要了你的命", portrait = "\\Head\\邪派\\掌门\\010.img", id = "691850fe33fb9f605a1d1160")
+            @18 say("主角", "别..别..别,我知道你的心事，如果有需要，我可以帮你，怎么说我也在魔界也是有一定地位的。", portrait = "主角", id = "b014c529c417bd7917c83734")
+            @19 say("魍", "你？你能帮我。。。", portrait = "\\Head\\邪派\\掌门\\010.img", id = "abec7c1f88e658c2f8cce12f")
+            @20 say("主角", "不相信吗？你可是---天~~人~~", portrait = "主角", id = "913b21c68c68a720efef3024")
+            @21 say("魍", "我信了，说实话，魔界都知道我们兄弟几个只有在这次劫难的时候才会出现，所以根本没人肯帮助我们度过难关。", portrait = "\\Head\\邪派\\掌门\\010.img", id = "11c1b3912290f92e6c177d69")
+            @22 say("主角", "（我也是为了你的心才来的，否则谁理你呀）所以啊，有什么要求尽管说吧，如果我帮了你，我就要你的 ", portrait = "主角", id = "d392505e96a21774323eb3bf", args = ["主角", "主角", "（我也是为了你的心才来的，否则谁理你呀）所以阿，有什么要求尽管说吧，如果我帮了你，我就要你的 \"嗔心\"" @raw("\"（我也是为了你的心才来的，否则谁理你呀）所以啊，有什么要求尽管说吧，如果我帮了你，我就要你的 \"嗔心\"\"")])
+            @23 say("魍", "这个。。。好吧。你要到巫山帮法命道天四种丹药各10颗，法之丹生长在幼苗之中，需要采摘；命之丹隐藏在宝藏内，需要挖掘；道之丹被一只蓝灵兽吞下，你捉回来１只即可；天之丹则蕴藏在灰熊的死尸中，需要剥取。拿到这四样东西，再来找我，我自然遵守诺言。", portrait = "\\Head\\邪派\\掌门\\010.img", id = "40a5a773c80dbfdfde1e91e3")
+            @24 say("主角", "好，你等我的好消息", portrait = "主角", id = "2a726e1bcc7c4797969f8597")
+            @25 run_task("\\Task\\飞升\\魔运五转.txt", target = "task\\飞升\\魔运五转.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @29 if ($魔运五转 == 6) {
+            @30 GetItem("法之丹", 10, $fd)
+            @31 GetItem("命之丹", 10, $md)
+            @32 GetItem("蓝灵兽", 1, $dl)
+            @33 GetItem("天之丹", 10, $td)
+            @34 if ($fd < 10) {
+                @35 say("魍", "法之丹数量不够！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "8f091361e7af666a741a9735")
+                @36 return
+            } @37
+            @38 if ($md < 10) {
+                @39 say("魍", "命之丹数量不够！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "06a1a7fc02eeaa6e4dcab7eb")
+                @40 return
+            } @41
+            @42 if ($dl < 1) {
+                @43 say("魍", "蓝灵兽还没有抓回来！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "620e8aff903d71587864e093")
+                @44 return
+            } @45
+            @46 if ($td < 10) {
+                @47 say("魍", "天之丹数量不够！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "e3f12de9e5be4a0a66a28bfb")
+                @48 return
+            } @49
+            @51 say("魍", "想不到你会遵守诺言，服下了这四种东西，这颗嗔心对我来说也已经没有用途了，我重生了，哈哈哈。", portrait = "\\Head\\邪派\\掌门\\010.img", id = "34fd3ee239a91776a69931f6")
+            @52 say("主角", "各得其所，各得其所，哈哈哈。", portrait = "主角", id = "a3a8011c58e8705e3f9b1405")
+            @53 run_task("\\Task\\飞升\\魔运五转.txt", target = "task\\飞升\\魔运五转.txt", resolution = "resolved")
+            @54 return
+        } @55
+        @56 say("魍", "我重生了，哈哈哈。", portrait = "\\Head\\邪派\\掌门\\010.img", id = "b2196386d8e3408e34f3c5ed")
+    } @57
+}

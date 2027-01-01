@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\火鸡.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\火鸡.txt", sha256 = "046328904be54f7890d7a9e04e600a789834b8476fafa1126b060ff56b8ded82", bytes = 93, encoding = "gb18030")]
+on_talk npc("杭州城/火鸡") id "talk\\杭州城\\火鸡.txt" vpath "\\Talk\\杭州城\\火鸡.txt" {
+    @1 proc Main {
+        @2 say("主角", "偷鸡贼哪里跑！", portrait = "主角", id = "5582022817d54a14a013f1df")
+        @3 run_task("\\Task\\活动\\火鸡贼脚本.txt", target = "task\\活动\\火鸡贼脚本.txt", resolution = "missing")
+    } @4
+}

@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\易秀才.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/易秀才.txt", sha256 = "aeb4e607c5d464935a0dff958d7152cf45aebda57277f49c33427644e1d92a36", bytes = 316, encoding = "utf-8-sig")]
+on_talk npc("杭州城/易秀才") id "talk\\杭州城\\易秀才.txt" vpath "\\Talk\\杭州城\\易秀才.txt" {
+    @1 proc Main {
+        @2 say("贾秀才", "远看城墙锯锯齿.", portrait = "\\head\\城镇\\特色\\006.Img", id = "fe5a09f9d7c4c1f0ea15ce4f")
+        @3 say("易秀才", "近看城墙齿齿锯.", portrait = "\\head\\城镇\\公子\\002.Img", id = "023d0a80f5aa0f8e2000810e")
+        @4 say("贾秀才", "兄台好文采!", portrait = "\\head\\城镇\\特色\\006.Img", id = "6a919fba44a7182e248736b6")
+        @5 say("易秀才", "终于遇到知音了.", portrait = "\\head\\城镇\\公子\\002.Img", id = "607d66cac60fee980e1875c7")
+    } @6
+}

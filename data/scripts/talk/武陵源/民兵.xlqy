@@ -1,0 +1,11 @@
+// Migrated from talk\武陵源\民兵.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/民兵.txt", sha256 = "55e534583fe9e353fbc71ecd4e5dceffa93d9568280f6c31450dd244e5a539a7", bytes = 443, encoding = "utf-8-sig")]
+on_talk npc("武陵源/民兵") id "talk\\武陵源\\民兵.txt" vpath "\\Talk\\武陵源\\民兵.txt" {
+    @1 proc Main {
+        @2 say("民兵", "站住，请过来一下。", portrait = "\\head\\城镇\\特色\\024.img", id = "f6bea40117b583927d614398")
+        @3 say("主角", "有什么事情吗？", portrait = "主角", id = "2a72101b1163b622c5deb4af")
+        @4 say("民兵", "让我看看，好了，你可以走了。", portrait = "\\head\\城镇\\特色\\024.img", id = "76df8c590112563fa3da03ca")
+        @5 say("主角", "到底是怎么回事？", portrait = "主角", id = "b02fbe27c3a830b3ce62fbd3")
+        @6 say("民兵", "最近来了批马贼，所以，凡是外乡人，都必须检查一下，防止马贼混进村子里来。", portrait = "\\head\\城镇\\特色\\024.img", id = "892f461ee0098aba02f91030")
+    } @7
+}

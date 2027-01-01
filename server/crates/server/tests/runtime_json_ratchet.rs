@@ -298,8 +298,12 @@ fn production_task_scripts_are_flatbuffers_only() {
 
     let dsl_count = count_xlqy_files(&data.join("scripts"));
     assert!(
-        dsl_count >= 1_000,
-        "expected >= 1000 migrated .xlqy scripts in data/scripts/, found {dsl_count}"
+        dsl_count >= 3_588,
+        "expected >= 3588 migrated .xlqy scripts in data/scripts/, found {dsl_count}"
+    );
+    assert!(
+        !data.join("tasks/task_ir.json").exists(),
+        "legacy data/tasks/task_ir.json must remain retired"
     );
 }
 

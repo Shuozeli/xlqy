@@ -1,0 +1,46 @@
+// Migrated from talk\杭州城\土地佬儿.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\土地佬儿.txt", sha256 = "3a8e1cb0b4eee148563bb4a9e2799c7debd077424e3540bf071bae9ac15c6769", bytes = 2465, encoding = "gb18030")]
+on_talk npc("杭州城/土地佬儿") id "talk\\杭州城\\土地佬儿.txt" vpath "\\Talk\\杭州城\\土地佬儿.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("孝感动天", $tmp)
+        @3 if ($tmp == 0) {
+            @4 say("土地佬儿", "大侠从何处来又往何处去？", portrait = "\\Head\\天宫\\055.img", id = "59e99b0debc30d9750a5011a")
+            @5 say("主角", "我从哪来，要往哪去……", portrait = "主角", id = "20c0674b90f382f8fa5c6e93")
+            @6 say("土地佬儿", "大侠若有闲暇时间可否听佬儿我说几句话？", portrait = "\\Head\\天宫\\055.img", id = "e12e201320f69e2e8f64de56")
+            @7 say("主角", "说吧，什么事？", portrait = "主角", id = "bfcbcd51863bb7f268353d9f")
+            @8 say("土地佬儿", "我是杭州土地，前几日大圣唤佬儿过去，要我去寻一个人", portrait = "\\Head\\天宫\\055.img", id = "3e005bb58cf433edf040111f")
+            @9 say("主角", "你是土地，找人何难之有？", portrait = "主角", id = "65a6664b9cb332aa6782ab97")
+            @10 say("土地佬儿", "大圣要找的可不是一般人。大侠莫急，且听佬儿细细道来。", portrait = "\\Head\\天宫\\055.img", id = "b48b77d0732006f735ecef13")
+            @11 say("土地佬儿", "美丽善良的三圣母与凡间书生刘彦昌相爱，产下一子，唤名沉香。三圣母的哥哥二郎真君得知后便带领天兵天将以‘私通’之罪捉走了三圣母，将其压在华山之下。小沉香自此便跟随父亲过着隐姓埋名的生活。", portrait = "\\Head\\天宫\\055.img", id = "ddb096be6601314292614dfc")
+            @12 say("土地佬儿", "可沉香一天天的长大了，有些事情再也瞒不住了。沉香知道自己的身世之后就偷偷的离家出走，一心想找回丢失的宝莲灯，救出母亲，一家团聚……这一路下来可真是吃了不少苦啊！二郎真君为了得到宝莲灯一直派人监视着小沉香。前路未卜，后有追兵，大圣本想亲自搭救于他，成全他一份孝心，可归位前曾与二郎真君有一番过节，不便出面，这才唤佬儿寻一位道法高强之人……", portrait = "\\Head\\天宫\\055.img", id = "1b86c58e953cdb943369c81f")
+            @13 say("主角", "是要我帮他打败二郎神救出三圣母？", portrait = "主角", id = "fcbf1360bb254b71b2ea251c")
+            @14 say("土地佬儿", "正是。大侠意下如何？", portrait = "\\Head\\天宫\\055.img", id = "43337278708a6a496b1e4be2")
+            @15 say("主角", "救人于危难，本是份内之事。", portrait = "主角", id = "9f8cd12a16ea42c8c863f46f")
+            @16 say("土地佬儿", "大侠莫急，你先准备18个仙侣结，小佬儿有东西要送与大侠。", portrait = "\\Head\\天宫\\055.img", id = "a72ecd127e89136f2d97987f")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "ee1d2aeaed17476bf0f949ba", [1 => ("f7bea935f9c70131a33da090", "我已经准备好了，会送我什么东西呢？"), 2 => ("d20785db944b39efe6a66770", "还要仙侣结啊，我考虑一下。")], args = ["主角", "主角", "我已经准备好了，会送我什么东西呢？", "还要仙侣结啊，我考虑一下。", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("土地佬儿", "好， 这就是小佬儿要送与大侠的事物--宝莲灯。沉香就在杭州城外，祝大侠一路顺风……", portrait = "\\Head\\天宫\\055.img", id = "fac5c472a3bdbb1469db462f")
+                @21 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @27 if ($tmp == 8) {
+            @28 say("土地佬儿", "大侠归来何事？", portrait = "\\Head\\天宫\\055.img", id = "5e647200c9fbcfa2980b7a80")
+            @29 say("主角", "沉香现在不可能打过二郎神，我想让他拜大圣为师，学一些本领", portrait = "主角", id = "dba2e39244ef0ad40f9af5a8")
+            @30 say("土地佬儿", "大圣不便出面，这是大圣让佬儿交与大侠的秘籍", portrait = "\\Head\\天宫\\055.img", id = "9519b728b10d5448cb14ace8")
+            @31 say("主角", "这……", portrait = "主角", id = "80346849c8cfb0f03475d443")
+            @32 say("土地佬儿", "精诚所至，金石为开……", portrait = "\\Head\\天宫\\055.img", id = "e389219c67c348a3226e8529")
+            @33 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @34 return
+        } @35
+        @38 if ($tmp == 76) {
+            @39 say("土地佬儿", "大圣说'精诚所至，金石为开。时机未到，顺法自然，痴心燃灯，人灯合一，孝感天地，真爱永存'，大侠可知其意？", portrait = "\\Head\\天宫\\055.img", id = "bf58aa680f8cbd9a01635bb5")
+            @40 say("主角", "'时机未到，顺法自然'，难道大圣也没有办法了？", portrait = "主角", id = "8918c39b4d3f6c09a0afc6e6")
+            @41 say("土地佬儿", "你还是先回去吧", portrait = "\\Head\\天宫\\055.img", id = "4098756407c605d63997ab29")
+            @42 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+    } @46
+}

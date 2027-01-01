@@ -1,0 +1,30 @@
+// Migrated from talk\杭州城\算命先生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/算命先生.txt", sha256 = "8bdbd746762e36b05105001a019bac238a3193b8e511a9abf44f2cc1256313e5", bytes = 1628, encoding = "utf-8-sig")]
+on_talk npc("杭州城/算命先生") id "talk\\杭州城\\算命先生.txt" vpath "\\Talk\\杭州城\\算命先生.txt" {
+    @1 proc Main {
+        @2 Random($算命, 4)
+        @3 if ($算命 == 1) {
+            @4 say("算命先生", "这位客官,我看你天庭阴晦,气色不佳,可能有难临头啊～!", portrait = "\\head\\城镇\\特色\\009.Img", id = "ed9f6d925870f1250b1ec18c")
+            @5 say("主角", "胡说八道,我看大难临头的是你……", portrait = "主角", id = "5165a5c018ee3f039f6dfc17")
+            @6 say("算命先生", "我观你文曲探阴,天马归府,玄关紧锁,近期会有……哎呀～!你打我干嘛？", portrait = "\\head\\城镇\\特色\\009.Img", id = "fc7486eea32bc9d1b7b08841")
+            @7 say("主角", "没事……,刚刚你脸上有只蚊子……", portrait = "主角", id = "762b3350a1d92c71e1065aaf")
+        } @8
+        @9 if ($算命 == 2) {
+            @10 say("算命先生", "天有不测风云,人有旦夕祸福.客官可否前来算一算前程?", portrait = "\\head\\城镇\\特色\\009.Img", id = "035b9538fc1e9a6628131394")
+            @11 say("主角", "我命由我不由天,谢谢!不必了!", portrait = "主角", id = "f74b6edaa2ef9ad5b1ce7c01")
+        } @12
+        @13 if ($算命 == 3) {
+            @14 say("算命先生", "客官丰神隽秀,英姿飒爽,必然人中龙凤!如不嫌弃就让老朽为你算上一卦", portrait = "\\head\\城镇\\特色\\009.Img", id = "27076e7ec657947a2f0f0f81")
+            @15 say("主角", "谢谢,我还有事在身,改天再劳烦先生了", portrait = "主角", id = "651781a0ea0e9e46cd03f563")
+        } @16
+        @17 if ($算命 == 4) {
+            @18 say("算命先生", "天上地下无所不知,古往今来无所不晓,算命找我就对了,客官您想算点什么?", portrait = "\\head\\城镇\\特色\\009.Img", id = "8de8adcfe9a443027f943806")
+            @19 say("主角", "我算算我何时能称霸江湖.", portrait = "主角", id = "d168bc8ed87e9ac9900071f1")
+            @20 say("算命先生", "您相貌俊朗、骨骼奇特绝对是个练武奇才,有朝一日必能练成盖世神功.", portrait = "\\head\\城镇\\特色\\009.Img", id = "c11c4ce3adfcf54c1efcf979")
+            @21 say("主角", "说的好,我很开心,那我走了!", portrait = "主角", id = "845cf084fd13c14ffa3f28ba")
+            @22 say("算命先生", "喂,你怎么算了命不给钱?", portrait = "\\head\\城镇\\特色\\009.Img", id = "e990ad53cf0f000e20d9b98c")
+            @23 say("主角", "怎么,你难道没有算出我一个钱也没有吗?", portrait = "主角", id = "5ad2d49b19ea120f8f28b959")
+        } @24
+        @25 return
+    } @26
+}

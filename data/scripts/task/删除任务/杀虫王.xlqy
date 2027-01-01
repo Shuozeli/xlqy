@@ -1,0 +1,8 @@
+// Migrated from task\删除任务\杀虫王.txt
+#[source(path = "Usr/GameServer/Task/删除任务/杀虫王.txt", sha256 = "ef3e2dd0f939db7fab9e0ab3167e3a73d7e84120b4b16d7e4f3165272c8724ed", bytes = 89, encoding = "utf-8-sig")]
+script server "task\\删除任务\\杀虫王.txt" vpath "\\Task\\删除任务\\杀虫王.txt" {
+    @1 proc Main {
+        @3 DeleTaskLog($杀虫王)
+        @4 SendMsgToSpc("『杀虫王』已经重置")
+    } @5
+}

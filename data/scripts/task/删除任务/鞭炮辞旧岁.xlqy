@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\鞭炮辞旧岁.txt
+#[source(path = "Usr/GameServer/Task/删除任务/鞭炮辞旧岁.txt", sha256 = "f56a01619eb1223aa90efdfb141b09cf996ba9e9e66ebfe54210fcb67c50cf4c", bytes = 211, encoding = "utf-8-sig")]
+script server "task\\删除任务\\鞭炮辞旧岁.txt" vpath "\\Task\\删除任务\\鞭炮辞旧岁.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($鞭炮辞旧岁)
+        @3 if ($鞭炮辞旧岁 >= 28) {
+            @4 SendMsgToSpc("您的任务已完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($鞭炮辞旧岁)
+        @8 SendMsgToSpc("『鞭炮辞旧岁』已经重置")
+    } @9
+}

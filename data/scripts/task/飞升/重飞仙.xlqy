@@ -1,0 +1,21 @@
+// Migrated from task\飞升\重飞仙.txt
+#[source(path = "Usr/GameServer/Task/飞升/重飞仙.txt", sha256 = "08af79614b1dde9292152875b776112945062faa0cd3f4889eddaf386c3ae7d9", bytes = 273, encoding = "utf-8-sig")]
+script server "task\\飞升\\重飞仙.txt" vpath "\\Task\\飞升\\重飞仙.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 60) {
+            @4 return
+        } @5
+        @7 GetTaskLog($渡仙之法)
+        @10 if ($渡仙之法 == 2) {
+            @11 GetItem("灭寂丹", 1, $mjd)
+            @12 if ($mjd < 1) {
+                @13 return
+            } @14
+            @15 GetCurrTime($lut)
+            @16 SetTaskVar($渡仙之法, 2)
+            @17 SetTaskLog($渡仙之法, 2)
+            @18 return
+        } @19
+    } @22
+}

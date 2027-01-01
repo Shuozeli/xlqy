@@ -5,14 +5,19 @@ on_use item("被禁锢的元神") id "task\\物品\\被禁锢的元神.txt" vpat
     @1 proc Main {
         @2 GetTaskLog($【八仙】杀死猪精)
         @3 if ($【八仙】杀死猪精 != 0) {
+            @4 UseItem(0)
+            @4 SendMsgToSpc("已经解封过韩湘子元神，无需重复使用")
             @4 return
         } @5
         @6 GetItem("黑曜石", 1, $Hys)
         @7 if ($Hys < 1) {
+            @8 UseItem(0)
+            @8 SendMsgToSpc("背包中需要有黑曜石才能解除元神禁锢")
             @8 return
         } @9
         @10 TakeItem("黑曜石", 1)
         @11 GiveItem("韩湘子元神", 1)
         @12 SetTaskLog($【八仙】杀死猪精, 1)
+        @13 SendMsgToSpc("已解除禁锢，获得韩湘子元神")
     } @13
 }

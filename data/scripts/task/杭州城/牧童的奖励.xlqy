@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\牧童的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/牧童的奖励.txt", sha256 = "4d6985ef4685f79e5c498104da44f98bc714afbd9f5655d399ea537abff70527", bytes = 381, encoding = "utf-8-sig")]
+script server "task\\杭州城\\牧童的奖励.txt" vpath "\\Task\\杭州城\\牧童的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 18) {
+            @4 return
+        } @5
+        @6 GetTaskLog($人小鬼大)
+        @7 if ($人小鬼大 == 0) {
+            @8 GetItem("驯鹿茸", 10, $lr)
+            @9 if ($lr < 10) {
+                @10 return
+            } @11
+            @12 TakeItem("驯鹿茸", 10)
+            @13 GiveGold(100)
+            @14 AddExp(4200)
+            @15 AddFame(1)
+            @16 SetTaskLog($人小鬼大, 1)
+            @17 SetTaskVar($人小鬼大, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 DelTaskVar("人小鬼大")
+            @20 return
+        } @21
+    } @22
+}

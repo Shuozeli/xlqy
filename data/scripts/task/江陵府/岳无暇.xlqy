@@ -1,0 +1,15 @@
+// Migrated from task\江陵府\岳无暇.txt
+#[source(path = "Usr/GameServer/Task/江陵府/岳无暇.txt", sha256 = "ba23a7edfdf770dd6c82b19339a512fb99a813136d776a664b547655678b4fa2", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\江陵府\\岳无暇.txt" vpath "\\Task\\江陵府\\岳无暇.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($除却巫山不是云)
+        @8 if ($除却巫山不是云 == 4) {
+            @9 GiveItem("岳无瑕的头钗", 1, $tc)
+            @10 return
+        } @11
+    } @12
+}

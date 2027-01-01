@@ -1,0 +1,142 @@
+// Migrated from talk\杭州城\旅行商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/旅行商人.txt", sha256 = "a025d276bd9918f3b9a1670f06bed81cf1152742d94eda03b0dfb388f879f31c", bytes = 5466, encoding = "utf-8-sig")]
+on_talk npc("杭州城/旅行商人") id "talk\\杭州城\\旅行商人.txt" vpath "\\Talk\\杭州城\\旅行商人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L <= 20) {
+            @4 call Less20
+            @5 return
+        } @6
+        @7 if ($L > 20) {
+            @8 say("旅行商人", "听说过顶顶有名的旅行商人吗?他可以让你变废为宝,也可以给你带来意想不到的收获，他出现在任何地方，任何时间，不知疲倦，永不停歇……咳、咳，说多啦，嘿嘿，想必你也猜到了，那就是我啦！", portrait = "\\Head\\城镇\\特色\\029.Img", id = "7659a4444181652f91434502")
+            @9 return
+        } @10
+    } @11
+    @13 proc Less20 {
+        @14 say("旅行商人", "听说过顶顶有名的旅行商人吗?他可以让你变废为宝,也可以给你带来意想不到的收获，他出现在任何地方，任何时间，不知疲倦，永不停歇……咳、咳，说多啦，嘿嘿，想必你也猜到了，那就是我啦！", portrait = "\\Head\\城镇\\特色\\029.Img", id = "929d4498c4cf2da17a37556c")
+        @15 GetItem("幸运红宝石", 1, $tmp)
+        @16 if ($tmp >= 1) {
+            @17 say("旅行商人", "听说过顶顶有名的旅行商人吗?他可以让你变废为宝,也可以给你带来意想不到的收获，他出现在任何地方，任何时间，不知疲倦，永不停歇……咳、咳，说多啦，嘿嘿，想必你也猜到了，那就是我啦！", portrait = "\\Head\\城镇\\特色\\029.Img", id = "92babd05f220a17b7278137a")
+            @18 say("旅行商人", "我没看错吧，你竟然有'幸运红宝石'，少侠真是好运气啊！可惜'幸运红宝石'只能在20级前使用，而且只能使用20次，少侠现在用还来得及，要不要我帮你激活了它？", portrait = "\\Head\\城镇\\特色\\029.Img", id = "bc23902742fe56f9652149a4")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "1d9b567472d3a27debe33d94", [1 => ("1a571f01cf0a462dec11ec14", "好呀，谢谢你"), 2 => ("275aa5ac707b0c481f82d97c", "先不要激活呢")], args = ["主角", "主角", "好呀，谢谢你", "先不要激活呢", ""])
+            @20 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 say("旅行商人", "'幸运红宝石'会给你带来很多意想不到奖励！", portrait = "\\Head\\城镇\\特色\\029.Img", id = "a7562b1222b7fd2d5df16d82")
+                @23 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @24 run_task("\\Task\\活动\\宝石奖励.txt", target = "task\\活动\\宝石奖励.txt", resolution = "missing")
+                @25 return
+            } @26
+        } @27
+        @28 say("旅行商人", "少侠还没到20级，想必手中也不会有什么好东西，不过为了你今后的旅途，我可以先照顾照顾你，但我们要说好了，20级后就要你来照顾我了，嘿嘿！看看下面的清单吧，如果少侠有的话，可以随时找我兑换些金钱！", portrait = "\\Head\\城镇\\特色\\029.Img", id = "380f103414858d4a0a33c00a")
+        @29 call List1
+    } @30
+    @32 proc List1 {
+        @33 ChoiceTitle("兑换物品清单") @raw("ChoiceTitle(\"兑换物品清单\");")
+        @34 AddChoice("兑换物品", "兑换数量", "兑换金钱") @raw("AddChoice(\"兑换物品\",\"兑换数量\",\"兑换金钱\")")
+        @35 AddChoice("树叶", "20", "25两") @raw("AddChoice(\"树叶\",\"20\",\"25两\")")
+        @36 AddChoice("花粉", "20", "50两") @raw("AddChoice(\"花粉\",\"20\",\"50两\")")
+        @37 AddChoice("银耳", "20", "50两") @raw("AddChoice(\"银耳\",\"20\",\"50两\")")
+        @38 AddChoice("腐木", "20", "50两") @raw("AddChoice(\"腐木\",\"20\",\"50两\")")
+        @39 AddChoice("虫卵", "20", "150两") @raw("AddChoice(\"虫卵\",\"20\",\"150两\")")
+        @40 AddChoice("蜂巢碎片", "20", "150两") @raw("AddChoice(\"蜂巢碎片\",\"20\",\"150两\")")
+        @41 AddChoice("黑玫瑰", "20", "150两") @raw("AddChoice(\"黑玫瑰\",\"20\",\"150两\")")
+        @42 AddChoice("白玫瑰", "20", "150两") @raw("AddChoice(\"白玫瑰\",\"20\",\"150两\")")
+        @43 AddChoice("蓝玫瑰", "20", "150两") @raw("AddChoice(\"蓝玫瑰\",\"20\",\"150两\")")
+        @44 ShowChoice()
+        @45 GetChoice($S)
+        @46 if ($S == 1) {
+            @47 call List1
+            @48 return
+        } @49
+        @50 if ($S == 2) {
+            @51 GetItem("树叶", 20, $tmp)
+            @52 if ($tmp < 20) {
+                @53 say("旅行商人", "少侠身上似乎没有足够的树叶。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "13381bfbb3b722db4c604324")
+                @54 return
+            } @55
+            @56 say("旅行商人", "树叶我收走了，这25两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "3b0804a029a8c0fd0bcf73df")
+            @57 run_task("\\Task\\商人\\树叶.txt", target = "task\\商人\\树叶.txt", resolution = "resolved")
+            @58 return
+        } @59
+        @60 if ($S == 3) {
+            @61 GetItem("花粉", 20, $tmp)
+            @62 if ($tmp < 20) {
+                @63 say("旅行商人", "少侠身上似乎没有足够的花粉。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "921f200dddfed8ac36d560ac")
+                @64 return
+            } @65
+            @66 say("旅行商人", "花粉我收走了，这50两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "5fe3f425fa32443839a9a851")
+            @67 run_task("\\Task\\商人\\花粉.txt", target = "task\\商人\\花粉.txt", resolution = "resolved")
+            @68 return
+        } @69
+        @70 if ($S == 4) {
+            @71 GetItem("银耳", 20, $tmp)
+            @72 if ($tmp < 20) {
+                @73 say("旅行商人", "少侠身上似乎没有足够的银耳。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "670a203b14c57362e488f147")
+                @74 return
+            } @75
+            @76 say("旅行商人", "银耳我收走了，这50两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "0cc2da3dac7e5a942c4a55e2")
+            @77 run_task("\\Task\\商人\\银耳.txt", target = "task\\商人\\银耳.txt", resolution = "resolved")
+            @78 return
+        } @79
+        @80 if ($S == 5) {
+            @81 GetItem("腐木", 20, $tmp)
+            @82 if ($tmp < 20) {
+                @83 say("旅行商人", "少侠身上似乎没有足够的腐木。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "607659fa0060958045a4f149")
+                @84 return
+            } @85
+            @86 say("旅行商人", "腐木我收走了，这50两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "d36a55a698f59b26cde68115")
+            @87 run_task("\\Task\\商人\\腐木.txt", target = "task\\商人\\腐木.txt", resolution = "resolved")
+            @88 return
+        } @89
+        @90 if ($S == 6) {
+            @91 GetItem("虫卵", 20, $tmp)
+            @92 if ($tmp < 20) {
+                @93 say("旅行商人", "少侠身上似乎没有足够的虫卵。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "85aac2d5e6951ab590b3dbdd")
+                @94 return
+            } @95
+            @96 say("旅行商人", "虫卵我收走了，这150两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "ad358df1bb2ca486021ac7fc")
+            @97 run_task("\\Task\\商人\\虫卵.txt", target = "task\\商人\\虫卵.txt", resolution = "resolved")
+            @98 return
+        } @99
+        @100 if ($S == 7) {
+            @101 GetItem("蜂巢碎片", 20, $tmp)
+            @102 if ($tmp < 20) {
+                @103 say("旅行商人", "少侠身上似乎没有足够的蜂巢碎片。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "c425bbb30c74da57115f68b6")
+                @104 return
+            } @105
+            @106 say("旅行商人", "蜂巢碎片我收走了，这150两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "01769f97123f8b4dc5c487cc")
+            @107 run_task("\\Task\\商人\\蜂巢碎片.txt", target = "task\\商人\\蜂巢碎片.txt", resolution = "resolved")
+            @108 return
+        } @109
+        @110 if ($S == 8) {
+            @111 GetItem("黑玫瑰", 20, $tmp)
+            @112 if ($tmp < 20) {
+                @113 say("旅行商人", "少侠身上似乎没有足够的黑玫瑰。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "cb954e453cb8662890459631")
+                @114 return
+            } @115
+            @116 say("旅行商人", "黑玫瑰我收走了，这150两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "f750d8cab3aa2e7ae4990cfc")
+            @117 run_task("\\Task\\商人\\黑玫瑰.txt", target = "task\\商人\\黑玫瑰.txt", resolution = "resolved")
+            @118 return
+        } @119
+        @120 if ($S == 9) {
+            @121 GetItem("白玫瑰", 20, $tmp)
+            @122 if ($tmp < 20) {
+                @123 say("旅行商人", "少侠身上似乎没有足够的白玫瑰。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "2d57bec475709f622df388b7")
+                @124 return
+            } @125
+            @126 say("旅行商人", "白玫瑰我收走了，这150两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "061c951e64d62096444b2c45")
+            @127 run_task("\\Task\\商人\\白玫瑰.txt", target = "task\\商人\\白玫瑰.txt", resolution = "resolved")
+            @128 return
+        } @129
+        @130 if ($S == 10) {
+            @131 GetItem("蓝玫瑰", 20, $tmp)
+            @132 if ($tmp < 20) {
+                @133 say("旅行商人", "少侠身上似乎没有足够的蓝玫瑰。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "fa73bd7fa33246d8545eb0ca")
+                @134 return
+            } @135
+            @136 say("旅行商人", "蓝玫瑰我收走了，这150两给你。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "e9ed796c687d16567555373a")
+            @137 run_task("\\Task\\商人\\蓝玫瑰.txt", target = "task\\商人\\蓝玫瑰.txt", resolution = "resolved")
+            @138 return
+        } @139
+    } @140
+}

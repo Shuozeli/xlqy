@@ -1,0 +1,63 @@
+// Migrated from talk\花雨洞\阿蛮.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/花雨洞/阿蛮.txt", sha256 = "d799cb1ca2ad83efa854f4252488acd824666d81f586818af7404f29411d6fff", bytes = 2145, encoding = "utf-8-sig")]
+on_talk npc("花雨洞/阿蛮") id "talk\\花雨洞\\阿蛮.txt" vpath "\\Talk\\花雨洞\\阿蛮.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 30) {
+            @4 say("阿蛮", "我们村落正遭受一些鬼怪的攻击，村里的长老说，世间有一面玲珑镜,可以镇魔驱鬼！", portrait = "\\head\\城镇\\小姐\\012.Img", id = "50b38a64ea3b79a63fbddb84")
+            @5 return
+        } @6
+        @7 GetTaskLog("村民的希望", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("阿蛮", "少侠多亏了你的帮忙。全村人都感激你", portrait = "\\head\\城镇\\小姐\\012.Img", id = "79799823402139f2306a7da6")
+            @10 return
+        } @11
+        @14 if ($村民的希望 == 0) {
+            @15 say("阿蛮", "我是从关外来的！我们村落正遭受一些鬼怪的攻击，村里的长老说，世间有一面玲珑镜，只要祭出玲珑镜，再施以雷火符，就可以驱鬼降魔！不知道少侠可否帮助我们度过此难？", portrait = "\\head\\城镇\\小姐\\012.Img", id = "7fabbee584d365693cd35844")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "fa74aeace313ed3750f2dc2d", [1 => ("1c5750ed42e37198374c8f82", "接受"), 2 => ("3746c1fec1dba288cb3a19df", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("阿蛮", "谢谢少侠，我已经收集到了部分材料，还差<color=255,128,0>1面玲珑镜、1个朱砂,5张黄符纸、1根紫毫笔、1份雄鹿血</color>。", portrait = "\\head\\城镇\\小姐\\012.Img", id = "a528c6c7e17ebe44a109c87c")
+                @20 SetTaskVar($村民的希望, 1)
+                @21 AddTaskLog("村民的希望")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 return
+            } @24
+            @25 return
+        } @26
+        @27 if ($村民的希望 == 1) {
+            @28 GetItem("玲珑镜", 1, $llj)
+            @29 GetItem("朱砂", 1, $zs)
+            @31 GetItem("黄符纸", 5, $hfz)
+            @32 GetItem("紫毫笔", 1, $zhb)
+            @33 GetItem("雄鹿血", 1, $xlx)
+            @34 if ($llj < 1) {
+                @35 say("阿蛮", "少侠，还缺少玲珑镜！", portrait = "\\head\\城镇\\小姐\\012.Img", id = "f5a986696c725d00f4764400")
+                @36 return
+            } @37
+            @38 if ($hfz < 1) {
+                @39 say("阿蛮", "少侠，还缺少朱砂！", portrait = "\\head\\城镇\\小姐\\012.Img", id = "8e97a60c24bd54faca950410")
+                @40 return
+            } @41
+            @43 if ($hfz < 5) {
+                @44 say("阿蛮", "少侠，还缺少黄符纸！", portrait = "\\head\\城镇\\小姐\\012.Img", id = "c9fe1ed4e4d76305753e7988")
+                @45 return
+            } @46
+            @47 if ($zhb < 1) {
+                @48 say("阿蛮", "少侠，还缺少紫毫笔！", portrait = "\\head\\城镇\\小姐\\012.Img", id = "6a28a23dac169383635f69ec")
+                @49 return
+            } @50
+            @51 if ($xlx < 1) {
+                @52 say("阿蛮", "少侠，还缺少雄鹿血！", portrait = "\\head\\城镇\\小姐\\012.Img", id = "b8868ad58646d77aa2d88f0f")
+                @53 return
+            } @54
+            @55 say("阿蛮", "太好了，这下村子有救了，我代表村里的所有人谢谢你!", portrait = "\\head\\城镇\\小姐\\012.Img", id = "37f4c96d1a7a351e6fdc2ee7")
+            @56 run_task("\\Task\\杭州城\\村民的希望奖励.txt", target = "task\\杭州城\\村民的希望奖励.txt", resolution = "resolved")
+            @58 return
+        } @59
+        @60 if ($村民的希望 >= 2) {
+            @61 say("阿蛮", "多谢少侠。", portrait = "\\head\\城镇\\小姐\\012.Img", id = "d5627b6bef6526d54956651b")
+            @62 return
+        } @63
+    } @64
+}

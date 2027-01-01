@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\避电禅经.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/避电禅经.txt", sha256 = "33d36165a5a0e60379f230f130aea579a45e4713545d40b9b4984ab055d6619c", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\避电禅经.txt" vpath "\\Task\\技能\\战斗技能\\避电禅经.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @9 AddSkill("\\Skill\\释家\\禅宗\\011.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

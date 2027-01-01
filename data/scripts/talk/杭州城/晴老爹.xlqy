@@ -1,0 +1,53 @@
+// Migrated from talk\杭州城\晴老爹.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/晴老爹.txt", sha256 = "07343aa2b73a65479e65c62d715c216744796f380741ea8449f93c21b066092b", bytes = 2581, encoding = "utf-8-sig")]
+on_talk npc("杭州城/晴老爹") id "talk\\杭州城\\晴老爹.txt" vpath "\\Talk\\杭州城\\晴老爹.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("晴文的嫁妆", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("晴老爹", "幸好有少侠帮忙!", portrait = "\\Head\\城镇\\特色\\019.Img", id = "30dba2e6f7765ff895bfe06b")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 13) {
+            @9 say("晴老爹", "唉，我家晴文真是命苦啊！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "ab7e35e81b5a5bca414bbe78")
+            @10 return
+        } @11
+        @12 if ($晴文的嫁妆 == 0) {
+            @13 say("晴老爹", "唉，我家晴文真是命苦啊！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "695561e556ab3337fbab37a1")
+            @14 say("主角", "怎么了晴老爹，遇上什么难事儿了吗？", portrait = "主角", id = "828f1b67974586517c77d8f4")
+            @15 say("晴老爹", "我们老两口给我家晴文订了一门亲事，可是我们太穷了,连一件儿好一点的嫁妆都没有，可苦了晴文了！女儿出嫁，一辈子也就这么一次，所以无论如何我都要给她准备一件好嫁妆！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "cfe58ce980d93b4d178407b9")
+            @16 say("晴老爹", "<color=255,128,0>焦二</color>有一次从我家里偷走了一件祖传的手镯，这个镯子叫做<color=255,128,0>清音手镯</color>，本来是留给我家晴文作嫁妆的，可是....", portrait = "\\Head\\城镇\\特色\\019.Img", id = "b36c2f84a8ff277acc4ab651")
+            @17 say("主角", "可是什么？", portrait = "主角", id = "6b6f038e3f89f62259090193")
+            @18 say("晴老爹", "因为他是一个地痞，所以我知道也不敢去找他要，如果你可以帮我拿回来的话，我愿意为你做牛做马。", portrait = "\\Head\\城镇\\特色\\019.Img", id = "e6356ff562639aa51cb7b538")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "e922f3e7e4c8207af61965e7", [1 => ("cc953705c39c17417965d139", "帮助晴老爹"), 2 => ("6f03f6c0abe7461fcc7b63a1", "身上有其它的事，没时间帮助他！")], args = ["主角", "主角", "帮助晴老爹", "身上有其它的事，没时间帮助他！", ""])
+            @20 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 say("主角", "老爹，你这就言重了，放心吧，我这就去帮你把东西拿回来！", portrait = "主角", id = "16107af4c3f3de7a9207ba40")
+                @23 say("晴老爹", "那就多谢你了！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "33308e6043f933669bd144f3")
+                @24 SetTaskVar($晴文的嫁妆, 1)
+                @25 AddTaskLog("晴文的嫁妆")
+                @26 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @27 return
+            } @28
+            @29 if ($Sel == 2) {
+                @30 say("主角", "对不起哦，晴老爹，我现在身有要事，不能帮你了！", portrait = "主角", id = "9fd2492c8412ee6683363650")
+                @31 say("晴老爹", "唉，没关系，你走吧！只能怪我家晴文命苦啊！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "b028e414100fd3c41023c3a8")
+                @32 return
+            } @33
+            @34 return
+        } @35
+        @36 if ($晴文的嫁妆 == 1) {
+            @37 GetItem("清音手镯", 1, $xsz)
+            @38 if ($xsz < 1) {
+                @39 say("晴老爹", "少侠一定要将清音手镯拿回来啊！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "be2d6b1853832f8097feb90f")
+                @40 return
+            } @41
+            @42 say("晴老爹", "您真的将清音手镯拿回来了！太好了，太好了。这下晴文不会每天都哭了！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "b81851264234a680441724c7")
+            @43 say("主角", "是啊,这下好了！你快回家去吧！", portrait = "主角", id = "6f28e24990c229ba443c0966")
+            @44 say("晴老爹", "多谢少侠，老汉这就回去！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "2b2520a84654b746e55c81ca")
+            @45 run_task("\\Task\\杭州城\\晴老爹的奖励.txt", target = "task\\杭州城\\晴老爹的奖励.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 say("晴老爹", "多谢少侠！", portrait = "\\Head\\城镇\\特色\\019.Img", id = "4a25e1d20e988ea403cb3e8b")
+    } @49
+}

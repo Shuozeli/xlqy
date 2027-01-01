@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\绣花女.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/绣花女.txt", sha256 = "1d821f64244301475a38dc8e73de0b16a5872d437d5eb6f9650ff0fb65a1670d", bytes = 166, encoding = "utf-8-sig")]
+on_talk npc("江陵府/绣花女") id "talk\\江陵府\\绣花女.txt" vpath "\\Talk\\江陵府\\绣花女.txt" {
+    @1 proc Main {
+        @2 say("绣花女", "日夜为人绣嫁裳，只为吃来只为穿；不知何时着红装，觅得郎君伴妾旁。", portrait = "\\head\\城镇\\小姐\\002.img", id = "e32021639e68f01b30f872df")
+    } @3
+}

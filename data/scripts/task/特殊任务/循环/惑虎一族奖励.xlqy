@@ -1,0 +1,53 @@
+// Migrated from task\特殊任务\循环\惑虎一族奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/惑虎一族奖励.txt", sha256 = "a72425fc5945a2f5967557c669647fcabbd194a1a323ecbb56ea726905563add", bytes = 969, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\特殊任务\\循环\\惑虎一族奖励.txt" vpath "\\Task\\特殊任务\\循环\\惑虎一族奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 DelTaskLog($惑虎一族奖励)
+        @8 GetTaskLog($惑虎一族)
+        @9 if ($惑虎一族 == 0) {
+            @10 GetKillNum($羊头妖人)
+            @11 GetKillNum($土匪)
+            @12 if ($羊头妖人 < 8) {
+                @13 return
+            } @14
+            @15 if ($土匪 < 8) {
+                @16 return
+            } @17
+            @18 GetClassLevel($cl)
+            @19 if ($cl < 2) {
+                @20 AddExp(19950)
+            } @21
+            @22 if ($cl == 2) {
+                @23 AddExp(39900)
+            } @24
+            @25 if ($cl == 3) {
+                @26 AddExp(59850)
+            } @27
+            @28 GiveGold(800)
+            @29 SetTaskVar($惑虎一族, 0)
+            @30 GetTaskValue("Day", "循环活动", $d)
+            @31 if ($d >= 10) {
+                @32 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @33 return
+            } @34
+            @35 if ($cl == 4) {
+                @36 AddExp(100000)
+            } @37
+            @39 AddTaskValue("Day", "循环活动", 1)
+            @40 DelKillNpc("羊头妖人")
+            @41 DelKillNpc("土匪")
+            @42 DeleTaskLog($惑虎一族)
+            @43 DelTaskVar("惑虎一族")
+            @45 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @48 return
+        } @49
+        @50 return
+        @51 end_if
+    } @53
+}

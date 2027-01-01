@@ -1,0 +1,19 @@
+// Migrated from task\杭州城\补千香.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补千香.txt", sha256 = "505b60e738d3a28f2dc7dd0743011ac0c429d25d44a524d8dc996faa7a1ee326", bytes = 235, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补千香.txt" vpath "\\Task\\杭州城\\补千香.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 26) {
+            @4 return
+        } @5
+        @6 GetTaskLog($清风之露任务)
+        @7 GetTaskLog($千里还魂香)
+        @8 if ($清风之露任务 < 1) {
+            @9 return
+        } @10
+        @11 if ($千里还魂香 == 1) {
+            @12 return
+        } @13
+        @14 GiveItem("千里香", 1)
+    } @15
+}

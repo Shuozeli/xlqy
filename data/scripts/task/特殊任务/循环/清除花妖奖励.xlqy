@@ -1,0 +1,92 @@
+// Migrated from task\特殊任务\循环\清除花妖奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/清除花妖奖励.txt", sha256 = "ff37e2675be4d9746f16d9815c369fe92f57ef818926c4d5bb591d4de9687743", bytes = 1703, encoding = "utf-8-sig")]
+script server "task\\特殊任务\\循环\\清除花妖奖励.txt" vpath "\\Task\\特殊任务\\循环\\清除花妖奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 GetNpcNum("钟步庭", $N)
+        @8 if ($N == 0) {
+            @9 SendMsgToSpc("没有钟步庭")
+            @10 return
+        } @11
+        @12 DelTaskLog($清除花妖奖励)
+        @13 GetTaskLog($清除花妖)
+        @14 if ($清除花妖 == 0) {
+            @15 GetKillNum($食人草)
+            @16 GetKillNum($毒刺兰)
+            @17 GetKillNum($食人花)
+            @18 GetKillNum($血祭葵)
+            @19 if ($食人草 < 10) {
+                @20 return
+            } @21
+            @22 if ($毒刺兰 < 10) {
+                @23 return
+            } @24
+            @25 if ($食人花 < 10) {
+                @26 return
+            } @27
+            @28 if ($血祭葵 < 10) {
+                @29 return
+            } @30
+            @31 GetClassLevel($l)
+            @32 if ($l == 2) {
+                @33 AddExp(600)
+            } @34
+            @35 if ($l == 3) {
+                @36 AddExp(900)
+            } @37
+            @38 if ($l < 2) {
+                @39 AddExp(300)
+            } @40
+            @41 GiveGold(40)
+            @43 SetTaskVar($清除花妖, 0)
+            @44 DelTaskVar("清除花妖")
+            @46 GetTaskValue("Day", "循环活动", $d)
+            @47 if ($d >= 10) {
+                @48 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @49 return
+            } @50
+            @51 if ($l == 4) {
+                @52 AddExp(1800)
+            } @53
+            @54 DelKillNpc("食人草")
+            @55 DelKillNpc("毒刺兰")
+            @56 DelKillNpc("食人花")
+            @57 DelKillNpc("血祭葵")
+            @59 AddTaskValue("Day", "循环活动", 1)
+            @62 DeleTaskLog($清除花妖)
+            @63 Random($ran, 1600)
+            @64 if ($ran == 1) {
+                @65 GiveTaskItem("铁矿石", 1, 0, 0)
+            } @67
+            @69 if ($ran == 2) {
+                @70 GiveTaskItem("孔雀石", 1, 0, 0)
+            } @73
+            @75 if ($ran == 3) {
+                @76 GiveTaskItem("直原木", 1, 0, 0)
+            } @78
+            @80 if ($ran == 4) {
+                @81 GiveTaskItem("兔毛", 1, 0, 0)
+                @82 GiveTaskItem("兔毛", 1, 0, 0)
+            } @84
+            @86 if ($ran == 5) {
+                @87 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @88 GiveTaskItem("野鸡羽", 1, 0, 0)
+            } @90
+            @92 if ($ran == 6) {
+                @93 GiveTaskItem("狗皮", 1, 0, 0)
+            } @95
+            @97 if ($ran == 7) {
+                @98 GiveTaskItem("骨片", 1, 0, 0)
+            } @100
+            @102 if ($ran == 8) {
+                @103 GiveTaskItem("微光珍珠", 1, 0, 0)
+            } @105
+            @106 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @107 return
+        } @108
+    } @109
+}

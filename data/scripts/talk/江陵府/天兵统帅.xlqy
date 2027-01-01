@@ -1,0 +1,53 @@
+// Migrated from talk\江陵府\天兵统帅.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\天兵统帅.txt", sha256 = "c35367abc3028300b05853d6b09d8e6c1f62b485d055c76952384f59ad8ee481", bytes = 1542, encoding = "gb18030")]
+on_talk npc("江陵府/天兵统帅") id "talk\\江陵府\\天兵统帅.txt" vpath "\\Talk\\江陵府\\天兵统帅.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("殊途同归之飞仙", $tmp)
+        @3 GetClassLevel($cl)
+        @4 if ($cl != 3) {
+            @5 return
+        } @6
+        @7 GetClassType($ct)
+        @8 if ($ct != 1) {
+            @9 say("天兵统领", "非仙勿扰！", portrait = "\\Head\\天宫\\057.img", id = "22af6c28691716899fbe19f9")
+            @10 return
+        } @11
+        @12 GetLevel($l)
+        @13 if ($l < 90) {
+            @14 say("天兵统领", "您的修为还不够呢。", portrait = "\\Head\\天宫\\057.img", id = "73aa74dc0500b470e633f78b")
+            @15 return
+        } @16
+        @17 GetFame($f)
+        @18 if ($f < 500) {
+            @19 say("天兵统领", "您的声望不够500", portrait = "\\Head\\天宫\\057.img", id = "e682b9b5dbfd8ced53470b13")
+            @20 return
+        } @21
+        @22 GetNumen($原神)
+        @23 if ($原神 < 150000) {
+            @24 say("天兵统领", "您的元神不足150000", portrait = "\\Head\\天宫\\057.img", id = "b13f163be280f153eafb2519")
+            @25 return
+        } @26
+        @27 if ($tmp == 5) {
+            @28 say("天兵统领", "居然阻挠仙将清理魔界余孽，你可知该当何罪！", portrait = "\\Head\\天宫\\057.img", id = "ae2de8756c353eddf9bee4a2")
+            @29 say("主角", "仙魔之战，使得人间界混乱不堪，救民于水火，我有何罪！", portrait = "主角", id = "2ffc95f928ee6e5ed80633f7")
+            @30 say("天兵统领", "哼，只有三界一统才会换来永远的和平，这是在造福苍生！", portrait = "\\Head\\天宫\\057.img", id = "0376e16600e7b75ef26c1dec")
+            @31 say("主角", "你已入魔，对你无话可说，把虎符交出来给我，我要去阻止这场灾难的发生！", portrait = "主角", id = "6a525edd42177f5fb2ad8611")
+            @32 say("天兵统领", "我看入魔之人是你自己吧，想要取得虎符先打败我再说！", portrait = "\\Head\\天宫\\057.img", id = "4c3ee12200eb945744a53ad9")
+            @33 run_task("\\task\\飞升\\四飞飞仙.txt", target = "task\\飞升\\四飞飞仙.txt", resolution = "resolved")
+            @34 return
+        } @35
+        @36 if ($tmp == 6) {
+            @37 if ($天兵统帅真身 < 1) {
+                @38 say("天兵统领", "想要取得虎符先打败我再说！", portrait = "\\Head\\天宫\\057.img", id = "ab892e7ddd0168750ad0f7ac")
+                @39 run_task("\\task\\飞升\\四飞飞仙.txt", target = "task\\飞升\\四飞飞仙.txt", resolution = "resolved")
+                @40 return
+            } @41
+            @42 say("天兵统领", "孰仙孰魔！难道我真的错了吗？", portrait = "\\Head\\天宫\\057.img", id = "5cd0b7cc6e81e89fac8407a4")
+            @43 say("主角", "既然你已经败了，就把虎符交给我吧！", portrait = "主角", id = "223244370adc580d4fbfbb18")
+            @44 say("天兵统领", "尘世的事情我也不想管了，此符你拿走吧，希望你是对的，我也应该回去再重新修炼一番了！", portrait = "\\Head\\天宫\\057.img", id = "6e5a54dac739f740d85e3d90")
+            @45 run_task("\\task\\飞升\\四飞飞仙.txt", target = "task\\飞升\\四飞飞仙.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 say("天兵统领", "怎么仙将那边还没有消息！", portrait = "\\Head\\天宫\\057.img", id = "fc4c54f9c6cabd8b0cc515e6")
+    } @49
+}

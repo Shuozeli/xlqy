@@ -1,0 +1,41 @@
+// Migrated from task\杭州城\鸿蒙老人的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/鸿蒙老人的奖励.txt", sha256 = "931150ab214b3b992b07213200a2e6c45c4e9aa813425de16ddc5d0e19d73b55", bytes = 638, encoding = "utf-8-sig")]
+script server "task\\杭州城\\鸿蒙老人的奖励.txt" vpath "\\Task\\杭州城\\鸿蒙老人的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 27) {
+            @4 return
+        } @5
+        @7 GetTaskLog($鸿蒙老人)
+        @8 if ($鸿蒙老人 == 0) {
+            @9 GetItem("紫缨葫芦", 1, $xd)
+            @10 GetItem("三七", 10, $sq)
+            @11 GetItem("甘草", 10, $gc)
+            @12 GetItem("山泉水", 5, $sqs)
+            @13 if ($xd < 1) {
+                @14 return
+            } @15
+            @16 if ($sq < 10) {
+                @17 return
+            } @18
+            @19 if ($gc < 10) {
+                @20 return
+            } @21
+            @22 if ($sqs < 5) {
+                @23 return
+            } @24
+            @26 TakeItem("紫缨葫芦", 1)
+            @27 TakeItem("三七", 10)
+            @28 TakeItem("甘草", 10)
+            @29 TakeItem("山泉水", 5)
+            @30 GiveGold(130)
+            @31 AddExp(10000)
+            @32 AddFame(1)
+            @33 SetTaskLog($鸿蒙老人, 1)
+            @34 SetTaskVar($鸿蒙老人, 2)
+            @35 DelTaskVar("鸿蒙老人")
+            @36 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @37 return
+        } @38
+    } @40
+}

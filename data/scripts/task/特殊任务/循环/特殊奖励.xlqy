@@ -1,0 +1,40 @@
+// Migrated from task\特殊任务\循环\特殊奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/特殊奖励.txt", sha256 = "797a6646193695a1140a391bc161b87e93cd6530b3bbb2ba84ffd5271ee4c599", bytes = 740, encoding = "utf-8-sig")]
+script server "task\\特殊任务\\循环\\特殊奖励.txt" vpath "\\Task\\特殊任务\\循环\\特殊奖励.txt" {
+    @1 proc Main {
+        @2 DelTaskLog($特殊奖励)
+        @3 GetTaskValue("Day", "循环活动", $d)
+        @4 if ($d != 10) {
+            @5 SendMsgToSpc("您今日的特殊奖励已经领取完毕或尚未完成10次任务")
+            @6 return
+        } @7
+        @8 SetTaskValue("Day", "循环活动", 11)
+        @9 GetClassLevel($L)
+        @10 if ($L == 0) {
+            @11 AddExp(5000)
+        } @12
+        @13 if ($L == 1) {
+            @14 AddExp(10000)
+            @15 GiveItem("强化宝石", 1, 1)
+        } @16
+        @17 if ($L == 2) {
+            @18 AddExp(40000)
+            @19 GiveItem("强化宝石", 1, 1)
+        } @20
+        @21 if ($L == 3) {
+            @22 AddExp(100000)
+            @23 GiveItem("强化宝石", 2, 1)
+        } @24
+        @25 if ($L == 4) {
+            @26 AddExp(200000)
+            @27 GiveItem("强化宝石", 2, 1)
+        } @28
+        @29 Random($R, 1000)
+        @30 if ($R == 2) {
+            @31 MsgLog("循环任务", "70级仙器碎片1个")
+            @32 SendMsgToWorld("恭喜%s完成循环任务获得70级仙器碎片")
+            @33 GiveItem("70级仙器碎片", 1)
+            @34 return
+        } @35
+    } @37
+}

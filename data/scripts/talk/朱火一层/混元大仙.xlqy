@@ -1,0 +1,77 @@
+// Migrated from talk\朱火一层\混元大仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\朱火一层\\混元大仙.txt", sha256 = "98e83b0f26e202ece374878eaf49f32c407639622ada9f1b5ab51d5501941f08", bytes = 2724, encoding = "gb18030")]
+on_talk npc("朱火一层/混元大仙") id "talk\\朱火一层\\混元大仙.txt" vpath "\\Talk\\朱火一层\\混元大仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("混沌五行", $tmp)
+        @3 if ($tmp == 0) {
+            @4 say("混元大仙", "少侠可是来为五行山村民除害？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "9ee44ec4cfb326465e1c3538")
+            @5 prompt_choice(speaker = "主角", portrait = "主角", id = "947b8f2e6386b7a341abf45a", [1 => ("9a71fafc0581eabdaa1a171f", "正是"), 2 => ("0fc8df60da2a2f3e790ddc1e", "非也")], args = ["主角", "主角", "正是", "非也", ""])
+            @6 read_choice($Sel)
+            @7 if ($Sel == 2) {
+                @8 return
+            } @9
+            @10 say("混元大仙", "少侠可知为何任凭你花费多大力气，妖魔总是除不尽？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "081d0d1a46885152fecaa466")
+            @11 say("主角", "愿闻其详。", portrait = "主角", id = "93ef4768978d9aa962f48e62")
+            @12 say("混元大仙", "五行山内五行循环，生生不息。山下五五二十五重地洞，本是修炼的好地方，怎奈被金木水火土五魔霸占霍乱人间。你除去的只是他们的喽罗，不能解决问题，只有除去五魔方可平乱。既是来除魔卫道，贫道自是不能做事不理。山洞内机关密布，老夫尽可指点于你。下面是一处机关，你可听声辨位，依次开启机关。去吧，老夫在白木五层等你。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "d6f6e7e0e034c2d006528f3d")
+            @13 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @16 if ($tmp == 10) {
+            @17 say("混元大仙", "少侠好身手！此地乃是木魔藏身之地。你去中间寻他吧。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "d58169bf664b68e1f5fbb719")
+            @18 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @21 if ($tmp == 30) {
+            @22 if ($木魔 < 1) {
+                @23 say("混元大仙", "你还没有打败木魔？去吧，他在中间。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "b99edc7e6c8ab2068aa649ef")
+                @24 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+                @25 return
+            } @26
+            @28 say("混元大仙", "少侠果非常人。少侠可愿陪老夫继续除魔？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "c189762ce6cc9f43bce436d6")
+            @29 prompt_choice(speaker = "主角", portrait = "主角", id = "ecffb4d7b686451c11635d7d", [1 => ("2269657c25922dbeaf10bdec", "愿意"), 2 => ("f9c1121936b2536754911cfe", "我已受内伤，不可再战")], args = ["主角", "主角", "愿意", "我已受内伤，不可再战", ""])
+            @30 read_choice($Sel)
+            @31 if ($Sel == 2) {
+                @32 say("混元大仙", "如此就不勉强了。这是山下村民所赠，老夫无用，你拿去吧。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "875c095112f0a5efbfb2f366")
+                @33 run_task("\\task\\活动\\混沌五行领奖励.txt", target = "task\\活动\\混沌五行领奖励.txt", resolution = "resolved")
+                @34 return
+            } @35
+            @36 say("混元大仙", "如此甚好。传送点在右上角，去吧，老夫在下面等你。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "f228e6fad6bad709393a9a0d")
+            @37 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @38 return
+        } @39
+        @40 if ($tmp == 50) {
+            @41 say("混元大仙", "此地机关需在短时间内打败看守的怪物，打够怪物回来找我。去吧。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "eb8034d3844d7276317c3635")
+            @42 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @45 if ($tmp == 51) {
+            @46 if ($炽火 < 10) {
+                @47 say("混元大仙", "少侠还没打够怪物么？快点，时间不多了！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "823b5358c3c176ec934aa480")
+                @48 return
+            } @49
+            @50 say("混元大仙", "少侠快来，时间不多了！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "0c79685ce3cfc0bac08b2849")
+            @51 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @52 return
+        } @53
+        @55 if ($tmp == 52) {
+            @56 say("混元大仙", "幸好赶上了。走，我们去下一层。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "63c465c73077e4b008533b23")
+            @57 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @58 return
+        } @59
+        @61 if ($tmp == 71) {
+            @62 if ($炽火 < 5) {
+                @63 say("混元大仙", "少侠还没打够怪物么？快点，时间不多了！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "50a14cf439c1291bb9221b4f")
+                @64 return
+            } @65
+            @66 say("混元大仙", "少侠快来，时间不多了！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "a5f466143446e3dfe7a36872")
+            @67 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @68 return
+        } @69
+        @71 if ($tmp == 72) {
+            @72 say("混元大仙", "机关已经打开，少侠可通过传送点到下一关，老夫先走一步。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "87046255da2175acd0eb9358")
+            @73 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @74 return
+        } @75
+        @76 say("混元大仙", "学道之人理当除魔卫道！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "2b321e2a8ff628047f279457")
+    } @78
+}

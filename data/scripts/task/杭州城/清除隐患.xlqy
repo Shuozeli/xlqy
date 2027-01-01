@@ -1,0 +1,30 @@
+// Migrated from task\杭州城\清除隐患.txt
+#[source(path = "Usr/GameServer/Task/杭州城/清除隐患.txt", sha256 = "e2fe1304f075aa19c221af97c16bbebc472806cc88a4b33db83a938c9a312d28", bytes = 537, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\清除隐患.txt" vpath "\\Task\\杭州城\\清除隐患.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog($【启缘篇】清除隐患)
+    @3 if_open ($【启缘篇】清除隐患 == 0)
+    @4 GetItem(malformed("兽王的尖牙\"1") @raw("\"兽王的尖牙\"1"), $数量) @raw("GetItem(\"兽王的尖牙\"1,$数量)")
+    @5 if ($数量 == 0) {
+        @6 return
+    } @7
+    @8 if ($数量 > 0) {
+        @9 TakeItem("兽王的尖牙", 1)
+        @10 GetSex($性别)
+        @11 if ($性别 == 0) {
+            @12 GiveTaskItem("运和三才", 1, 0, 11, 1)
+        } @13
+        @15 if ($性别 == 1) {
+            @16 GiveTaskItem("藤花项链", 1, 0, 11, 1)
+        } @17
+        @18 AddFame(1)
+        @19 GiveGold(40)
+        @20 AddExp(16000)
+        @21 SetTaskLog($【启缘篇】清除隐患, 1)
+        @22 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @23 DelTaskVar("清除隐患")
+        @24 return
+    } @25
+    @26 end_proc
+}

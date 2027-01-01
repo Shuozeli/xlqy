@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\桐柏山秘道.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/桐柏山秘道.txt", sha256 = "7166df7d5b80a075f84e396187d60cc6ceecd63f30e0c2b90e87e7049b7414e8", bytes = 85, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\桐柏山秘道.txt" vpath "\\Trap\\华东\\杭州城\\快速\\桐柏山秘道.txt" {
+    @1 proc Main {
+        @4 LoadMap("\\map\\华中\\桐柏山秘道.map")
+        @5 Stand(806, 628, 7)
+    } @7
+}

@@ -1,0 +1,81 @@
+// Migrated from talk\杭州城\王母娘娘.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\王母娘娘.txt", sha256 = "a36ed6afd564c9549edbef8bfddb21198d20831bfe613167ef776d5c0b2b388f", bytes = 2364, encoding = "gb18030")]
+on_talk npc("杭州城/王母娘娘") id "talk\\杭州城\\王母娘娘.txt" vpath "\\Talk\\杭州城\\王母娘娘.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("真情七夕", $tmp)
+        @4 if ($tmp == 0) {
+            @5 say("王母娘娘", "你是何人？", portrait = "\\Head\\天宫\\060.img", id = "72b59359491348a4073c0ffb")
+            @6 say("主角", "我是谁不重要，我只想问问王母，怎样你才能放过牛郎织女，让他们在一起。", portrait = "主角", id = "a0a20db7695b70d6051bdddd")
+            @7 say("王母娘娘", "大胆！何时轮到你来管天宫了！你若真愿管他们的闲事，就先去帮我做几件事，让我看看你是否真心要帮他们。", portrait = "\\Head\\天宫\\060.img", id = "dcea92b49a98d3835439063f")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "3d6efe5aae6adc6ac1eb0d9d", [1 => ("afd55322def81b87d43b1134", "好吧，你说话可要算话"), 2 => ("43f0bfca891c0e2073f5c154", "那算了，你真不好说话")], args = ["主角", "主角", "好吧，你说话可要算话", "那算了，你真不好说话", ""])
+            @9 read_choice($s)
+            @10 if ($s == 2) {
+                @11 return
+            } @12
+            @13 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+            @14 return
+        } @15
+        @17 if ($tmp == 1) {
+            @18 say("王母娘娘", "怎么连仙霞岭的银尾妖狐都制伏不了吗？", portrait = "\\Head\\天宫\\060.img", id = "c42681713df2686dd8229192")
+            @19 return
+        } @20
+        @22 if ($tmp == 2) {
+            @23 GetItem("龙筋", 10, $lj)
+            @24 if ($lj >= 10) {
+                @25 GetItem("蛟筋", 10, $jj)
+                @26 if ($jj >= 10) {
+                    @27 say("王母娘娘", "这你都办得到……不过人仙是不能在一起的，你还是死了这条心吧！", portrait = "\\Head\\天宫\\060.img", id = "d5f0b14e39a088324c3abfd6")
+                    @28 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+                    @29 return
+                } @30
+                @31 say("王母娘娘", "你去找10个龙筋，10个蛟筋来。", portrait = "\\Head\\天宫\\060.img", id = "dc1378b5ffaa3c972917c6a7")
+                @32 return
+            } @33
+            @34 say("王母娘娘", "你去找10个龙筋，10个蛟筋来。", portrait = "\\Head\\天宫\\060.img", id = "107f663f94b8378bad9a78a6")
+            @35 return
+        } @36
+        @38 if ($tmp == 3) {
+            @39 GetItem("水灵石", 10, $sls)
+            @40 if ($sls >= 10) {
+                @41 GetItem("土灵石", 10, $tls)
+                @42 if ($tls >= 10) {
+                    @43 say("王母娘娘", "不管你做了什么，他们不可能在一起的。你快走吧！", portrait = "\\Head\\天宫\\060.img", id = "3b53712a452ee6d2f115cd81")
+                    @44 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+                    @45 return
+                } @46
+                @47 say("王母娘娘", "你去找水灵石，土灵石各10个。", portrait = "\\Head\\天宫\\060.img", id = "58da27fab45115cdb5747832")
+                @48 return
+            } @49
+            @50 say("王母娘娘", "你去找水灵石，土灵石各10个。", portrait = "\\Head\\天宫\\060.img", id = "fe7e80c1e24a2d0d2f3c53ca")
+            @51 return
+        } @52
+        @54 if ($tmp == 4) {
+            @55 say("王母娘娘", "你去太湖找兰亭雪帮我要一件七彩羽衣来。", portrait = "\\Head\\天宫\\060.img", id = "24856462b4ca7b7ea94a6bc0")
+            @56 return
+        } @57
+        @59 if ($tmp == 5) {
+            @60 say("王母娘娘", "兰亭雪给你七彩羽衣了么？", portrait = "\\Head\\天宫\\060.img", id = "03fe0a2bcf64b38cbea6ed6c")
+            @61 return
+        } @62
+        @64 if ($tmp == 6) {
+            @65 GetItem("七彩羽衣", 1, $qcyy)
+            @66 if ($qcyy < 1) {
+                @67 say("王母娘娘", "我要的七彩羽衣呢？", portrait = "\\Head\\天宫\\060.img", id = "6cc41562167c8bc7ecbfdbc9")
+                @68 return
+            } @69
+            @71 say("王母娘娘", "你真的找来了？也许他们应该在一起，但我不能允许这样的事情发生！你快走吧！", portrait = "\\Head\\天宫\\060.img", id = "83b9257da45b97238bf2cff5")
+            @72 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+            @73 return
+        } @74
+        @76 if ($tmp == 7) {
+            @77 if ($银尾妖狐 < 1) {
+                @78 say("王母娘娘", "怎么连仙霞岭的银尾妖狐都制伏不了吗？", portrait = "\\Head\\天宫\\060.img", id = "c6f1c197f193c2d0a9a2e3a5")
+                @79 return
+            } @80
+            @81 say("王母娘娘", "还算有点本事，但天条是不容更改的，拿上你的奖励回去吧！", portrait = "\\Head\\天宫\\060.img", id = "2d63177d9d6602490a438f3a")
+            @82 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+            @83 return
+        } @84
+        @86 say("王母娘娘", "人跟仙是不可能的！", portrait = "\\Head\\天宫\\060.img", id = "817687c4f5807604f143da49")
+    } @88
+}

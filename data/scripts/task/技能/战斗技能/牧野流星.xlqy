@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\牧野流星.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/牧野流星.txt", sha256 = "f43bc3b9823fa41b77a945c4e45fbd4a34085073cdbd5c7fd01d90f7e13f5392", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\牧野流星.txt" vpath "\\Task\\技能\\战斗技能\\牧野流星.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10) {
+            @5 return
+        } @6
+        @7 TakeGold(10)
+        @9 AddSkill("\\Skill\\儒家\\火系\\002.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

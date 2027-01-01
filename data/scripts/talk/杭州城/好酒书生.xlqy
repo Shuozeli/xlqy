@@ -1,0 +1,50 @@
+// Migrated from talk\杭州城\好酒书生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/好酒书生.txt", sha256 = "e74d8b19b6903b75f56a7047e124aa831c180d518d934a8adc0e89867b30ae13", bytes = 2039, encoding = "utf-8-sig")]
+on_talk npc("杭州城/好酒书生") id "talk\\杭州城\\好酒书生.txt" vpath "\\Talk\\杭州城\\好酒书生.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("好酒如狂", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("好酒书生", "真是太感谢少侠了!", portrait = "\\head\\城镇\\公子\\003.Img", id = "1b0e8b6234b10295d481f274")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 33) {
+            @9 say("主角", "你干嘛呢？四处乱窜的.", portrait = "主角", id = "38132090af3079ff05f31df4")
+            @10 say("好酒书生", "可怜我的天仙壶啊！", portrait = "\\head\\城镇\\公子\\003.Img", id = "a5cf6a2fc1db8c5e42bf6540")
+            @11 return
+        } @12
+        @13 GetTaskLog("好酒如狂", $tmp)
+        @14 if ($tmp >= 1) {
+            @15 say("好酒书生", "多谢少侠成全。", portrait = "\\head\\城镇\\公子\\003.Img", id = "e2ab85cfaec30a328d2aa745")
+            @16 return
+        } @17
+        @21 if ($好酒如狂 == 0) {
+            @22 say("主角", "你干嘛呢？四处乱窜的.", portrait = "主角", id = "4b63aefef0c730d2da2dc4af")
+            @23 say("好酒书生", "暴殄天物啊！天仙壶乃是仙酒壶。灌入清水便成美酒。可如今却被那怪盗<color=255,128,0>踏风而来</color>用来当了茶壶.", portrait = "\\head\\城镇\\公子\\003.Img", id = "957524400ddd9f8e305f24d3")
+            @24 say("好酒书生", "这位一看就是博学多才，亦好杯中物的我辈中人。可否拯救天仙壶于那粗人之手？", portrait = "\\head\\城镇\\公子\\003.Img", id = "60080527c9109ac523533c6e")
+            @25 prompt_choice(speaker = "主角", portrait = "主角", id = "12f0906a102543a5cfe881b3", [1 => ("76fc7b7ca2e0e3cfa5c587d9", "我定要将那天仙壶救出苦海."), 2 => ("a50ffebc9236ada22b5cd0a9", "对不起。我不好这口.")], args = ["主角", "主角", "我定要将那天仙壶救出苦海.", "对不起。我不好这口.", ""])
+            @26 read_choice($Sel)
+            @27 if ($Sel == 1) {
+                @28 say("主角", "<color=255,128,0>踏风而来</color>在哪里出没？", portrait = "主角", id = "ea92d67f328898edd32f0197")
+                @29 say("好酒书生", "此贼就在那<color=255,128,0>奇石洞</color>内出没", portrait = "\\head\\城镇\\公子\\003.Img", id = "64850bd14d9f6dfb6bfe5302")
+                @30 say("主角", "好，等着我夺回<color=255,128,0>天仙壶</color>吧！", portrait = "主角", id = "5cdcb96a2dcf6a824b09f63c")
+                @31 SetTaskVar($好酒如狂, 1)
+                @32 AddTaskLog("好酒如狂")
+                @33 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @34 return
+            } @35
+            @36 say("好酒书生", "唉！那壶再多泡几次茶叶就失去神效了。", portrait = "\\head\\城镇\\公子\\003.Img", id = "8f462a3f766abbd87564197b")
+            @37 return
+        } @38
+        @39 if ($好酒如狂 == 1) {
+            @40 GetItem("天仙壶", 1, $txh)
+            @41 if ($txh < 1) {
+                @42 say("好酒书生", "可千万别弄坏啊!", portrait = "\\head\\城镇\\公子\\003.Img", id = "ca7e341643a8f1891b8b8807")
+                @43 return
+            } @44
+            @45 say("主角", "天仙壶让我夺回来了!", portrait = "主角", id = "6defad936f10cad957bbf858")
+            @46 say("好酒书生", "真是太感谢少侠了!", portrait = "\\head\\城镇\\公子\\003.Img", id = "a39fc7b331664e600ed9641d")
+            @48 run_task("\\Task\\杭州城\\好酒书生的奖励.txt", target = "task\\杭州城\\好酒书生的奖励.txt", resolution = "resolved")
+        } @49
+    } @50
+}

@@ -1,0 +1,12 @@
+// Migrated from trap\五行山\杭州城.txt
+#[source(path = "Usr/GameServer/Trap/五行山/杭州城.txt", sha256 = "8b06c9fe5a8a5cf7c2b8448eb44c1594788e082aad68960de9d14e5877409141", bytes = 136, encoding = "utf-8-sig")]
+script server "trap\\五行山\\杭州城.txt" vpath "\\Trap\\五行山\\杭州城.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("五行山使者", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @7 LoadMap("\\map\\华东\\杭州城.map")
+        @8 Stand(20118, 9235, 1)
+    } @9
+}

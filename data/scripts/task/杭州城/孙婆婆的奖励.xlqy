@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\孙婆婆的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/孙婆婆的奖励.txt", sha256 = "14debfbe32f83b2dfad4276122be3a50e5721e688c2e207cf08bac6ae2eb9724", bytes = 402, encoding = "utf-8-sig")]
+script server "task\\杭州城\\孙婆婆的奖励.txt" vpath "\\Task\\杭州城\\孙婆婆的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 18) {
+            @4 return
+        } @5
+        @6 GetTaskLog($孙婆婆的蜂蜜)
+        @7 if ($孙婆婆的蜂蜜 == 0) {
+            @8 GetItem("蜂巢", 2, $fc)
+            @9 if ($fc < 2) {
+                @10 return
+            } @11
+            @12 TakeItem("蜂巢", 2)
+            @13 GiveGold(55)
+            @14 AddExp(4080)
+            @15 AddFame(1)
+            @16 SetTaskLog($孙婆婆的蜂蜜, 1)
+            @17 SetTaskVar($孙婆婆的蜂蜜, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 DelTaskVar("孙婆婆的蜂蜜")
+            @20 return
+        } @21
+    } @22
+}

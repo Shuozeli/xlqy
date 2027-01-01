@@ -1,0 +1,14 @@
+// Migrated from talk\杭州城\民政官.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\民政官.txt", sha256 = "1f9c6e43408e900026c7011eb44322f9aa5ba4de35a9525fd45f562236171eef", bytes = 358, encoding = "gb18030")]
+on_talk npc("杭州城/民政官") id "talk\\杭州城\\民政官.txt" vpath "\\Talk\\杭州城\\民政官.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("绿化杭州城", $tmp)
+        @3 if ($tmp == 7) {
+            @4 say("民政官", "你最近的表现我都看见了，为了表彰你对杭州城绿化做出的贡献，特此奖励。", portrait = "\\Head\\天宫\\075.Img", id = "62e6de2684f600f04aee18f4")
+            @5 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @6 run_task("\\task\\活动\\绿化杭州城.txt", target = "task\\活动\\绿化杭州城.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @9 say("民政官", "最近天目山的树木被破坏得很严重啊！得想想办法才行。", portrait = "\\Head\\天宫\\075.Img", id = "2772dec6aec12e3ee9cefbeb")
+    } @10
+}

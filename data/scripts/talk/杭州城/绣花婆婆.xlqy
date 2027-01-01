@@ -1,0 +1,45 @@
+// Migrated from talk\杭州城\绣花婆婆.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/绣花婆婆.txt", sha256 = "29e8b06b55e0479830f9c6c3d199581142702fe089a503146f8625f0a972be12", bytes = 1899, encoding = "utf-8-sig")]
+on_talk npc("杭州城/绣花婆婆") id "talk\\杭州城\\绣花婆婆.txt" vpath "\\Talk\\杭州城\\绣花婆婆.txt" {
+    @1 proc Main {
+        @2 GetPartner($情侣)
+        @3 if ($情侣 != 0) {
+            @4 say("绣花婆婆", "针线闲拈伴伊坐，窗前笑看月季红。", portrait = "\\head\\城镇\\夫人\\014.Img", id = "2adb3db643a97b57180c2176")
+            @5 return
+        } @6
+        @7 GetTeamNum($Num)
+        @8 if ($Num != 2) {
+            @9 say("绣花婆婆", "针线闲拈伴伊坐，窗前笑看月季红。", portrait = "\\head\\城镇\\夫人\\014.Img", id = "283a4b2c6185ae5b24f1fa29")
+            @10 return
+        } @11
+        @12 GetFriendFavor($好友好感)
+        @13 if ($好友好感 < 100) {
+            @14 say("绣花婆婆", "针线闲拈伴伊坐，窗前笑看月季红。", portrait = "\\head\\城镇\\夫人\\014.Img", id = "833115fc72b004fb1d7634b7")
+            @15 return
+        } @16
+        @17 GetTeamFriendFavor($好感)
+        @18 if ($好感 < 100) {
+            @19 say("绣花婆婆", "针线闲拈伴伊坐，窗前笑看月季红。", portrait = "\\head\\城镇\\夫人\\014.Img", id = "d508d262c2da80e689e13b92")
+            @20 return
+        } @21
+        @23 GetSex($Sex)
+        @24 if ($Sex != 1) {
+            @25 say("绣花婆婆", "针线闲拈伴伊坐，窗前笑看月季红。", portrait = "\\head\\城镇\\夫人\\014.Img", id = "9ded179d13fbacb2d219ebb7")
+            @26 return
+        } @27
+        @28 say("绣花婆婆", "针线闲拈伴伊坐，窗前笑看月季红。看你焦急的眼神就知道，是为了荷包而来吧？", portrait = "\\head\\城镇\\夫人\\014.Img", id = "b658bff7812fb784f8d7fa49")
+        @29 say("主角", "啊?是啊,绣花婆婆,我就是为了荷包而来。请你老人家帮帮我。", portrait = "主角", id = "1cb2bb73f38c75ac7a0a8415")
+        @30 say("绣花婆婆", "嗯，好的，我这里还有现成的荷包，你拿去吧，不过你得用钱买，可以吗？", portrait = "\\head\\城镇\\夫人\\014.Img", id = "230e79038de8d830c7435081")
+        @31 say("主角", "嗯，好的，婆婆，我就用钱来买，您说多少钱？", portrait = "主角", id = "ac8cf4588b0dcf8502f55851")
+        @32 say("绣花婆婆", "一个仙币就好。", portrait = "\\head\\城镇\\夫人\\014.Img", id = "a3b4b4f07e00f64561efba9f")
+        @33 say("主角", "嗯，好的。婆婆给你钱", portrait = "主角", id = "d3a373326a21c8b95398ebe5")
+        @34 GetGold($money)
+        @35 if ($money < 1) {
+            @36 say("绣花婆婆", "你带的钱不够。", portrait = "\\head\\城镇\\夫人\\014.Img", id = "f99e1304e7f21b8620040b91")
+            @37 return
+        } @38
+        @39 say("绣花婆婆", "拿好这个荷包，祝福你们可以在仙侣II中白头到老。", portrait = "\\head\\城镇\\夫人\\014.Img", id = "629b21b349da6ae08622af59")
+        @40 say("主角", "多谢婆婆吉言。", portrait = "主角", id = "12eebb5951c4a202b18f01a5")
+        @41 run_task("\\task\\杭州城\\绣花婆婆的荷包.txt", target = "task\\杭州城\\绣花婆婆的荷包.txt", resolution = "resolved")
+    } @42
+}

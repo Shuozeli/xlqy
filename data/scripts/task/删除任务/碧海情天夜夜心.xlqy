@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\碧海情天夜夜心.txt
+#[source(path = "Usr/GameServer/Task/删除任务/碧海情天夜夜心.txt", sha256 = "2998f571c1b7ef162179116915cd7ed8fdb0a37e6ac649548c91cb4f3149692c", bytes = 307, encoding = "utf-8-sig")]
+script server "task\\删除任务\\碧海情天夜夜心.txt" vpath "\\Task\\删除任务\\碧海情天夜夜心.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($碧海情天夜夜心)
+        @3 if ($碧海情天夜夜心 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($碧海情天夜夜心)
+        @8 SetTaskVar($碧海情天夜夜心, 0)
+        @9 SendMsgToSpc("碧海情天夜夜心已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

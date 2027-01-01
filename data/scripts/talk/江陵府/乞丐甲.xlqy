@@ -1,0 +1,10 @@
+// Migrated from talk\江陵府\乞丐甲.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/乞丐甲.txt", sha256 = "d9a0bd7c32a0c9cc375c3fc889fe9c83bbde148f7f0bb1a7366291521d943b13", bytes = 599, encoding = "utf-8-sig")]
+on_talk npc("江陵府/乞丐甲") id "talk\\江陵府\\乞丐甲.txt" vpath "\\Talk\\江陵府\\乞丐甲.txt" {
+    @1 proc Main {
+        @2 say("乞丐甲", "哎，最近什么东西的价格都涨了，日子难过啊！", portrait = "\\head\\城镇\\特色\\007.img", id = "5f256f930424825709b16dfc")
+        @3 say("乞丐乙", "就是，还是做乞丐好啊，一不用找工作，二不用找房子，三不用找老婆，往这里一坐，伸伸手，一天的饭钱就有了！舒服啊！", portrait = "\\head\\城镇\\特色\\015.img", id = "191dfebfb34dd4fc64b48f28")
+        @4 say("乞丐甲", "嘘！小点声，有人来了，别让他听见了，也想当乞丐，抢我们的生意啊！", portrait = "\\head\\城镇\\特色\\007.img", id = "a2f67d803df08716dfe1cf58")
+        @5 say("主角", "（。。。。。。谁会抢着当乞丐啊！）", portrait = "主角", id = "9fded36d2483fffd2eff1a41")
+    } @6
+}

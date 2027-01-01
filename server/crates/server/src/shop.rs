@@ -205,7 +205,8 @@ pub struct ShopCatalogue {
     cash_items: HashMap<String, CashItemDefinition>,
 }
 
-/// The 藏珍阁 pages the remake took away; the category menu drops their rows.
+/// The 藏珍阁 pages the remake took away; verified against `talk\主角\藏珍阁.xlqy`.
+#[cfg(test)]
 pub(crate) fn removed_cash_pages(data_root: &Path) -> Result<Vec<String>> {
     Ok(changes::ShopChanges::load(data_root)?
         .removed_pages()

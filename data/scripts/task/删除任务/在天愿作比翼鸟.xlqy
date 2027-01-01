@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\在天愿作比翼鸟.txt
+#[source(path = "Usr/GameServer/Task/删除任务/在天愿作比翼鸟.txt", sha256 = "a39f430c83ad3ef262bb09cd14a924112ff308b354fd074d1bf8b72861d15959", bytes = 240, encoding = "utf-8-sig")]
+script server "task\\删除任务\\在天愿作比翼鸟.txt" vpath "\\Task\\删除任务\\在天愿作比翼鸟.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($在天愿作比翼鸟)
+        @3 if ($在天愿作比翼鸟 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($在天愿作比翼鸟)
+        @8 SetTaskVar($在天愿作比翼鸟, 0)
+        @9 SetTaskVar($五九, 2)
+    } @10
+}

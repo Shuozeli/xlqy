@@ -1,0 +1,94 @@
+// Migrated from talk\武当山\常娥道姑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武当山/常娥道姑.txt", sha256 = "17601f4ad720e2ff370a5631d023b2d86b5663d38f2df089f46cecb4631eda7f", bytes = 5038, encoding = "utf-8-sig")]
+on_talk npc("武当山/常娥道姑") id "talk\\武当山\\常娥道姑.txt" vpath "\\Talk\\武当山\\常娥道姑.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("道姑的请求", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("常娥道姑", "少侠以侠义为本，日后必能成就一番大事!", portrait = "\\Head\\主角\\女主角\\027.Img", id = "7e17aaf6cbd227b05bb647b2")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 56) {
+            @9 say("常娥道姑", "但愿我苦心修炼能逃过此劫……", portrait = "\\Head\\主角\\女主角\\027.Img", id = "01822b65c48d1c6d8ceda0d2")
+            @10 return
+        } @11
+        @13 if ($道姑的请求 < 1) {
+            @14 say("主角", "这位道长，看你印堂发暗，面有晦色，是否最近招惹了什么不祥之事？", portrait = "主角", id = "6e7ed3b0d9af4f401932793e")
+            @15 say("常娥道姑", "这位少侠，我因为做了一件错事，引来邪魔缠身，不知您是否愿意为我排忧解难？", portrait = "\\Head\\主角\\女主角\\027.Img", id = "d801fd6d9d66f581e760179f")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "2359294e7a1e53592f2bde58", [1 => ("7c6df70183c556f830abf2c2", "愿闻其详."), 2 => ("ce3406e52aa74dd95625e2e0", "你做错了事那自己承担吧.")], args = ["主角", "主角", "愿闻其详.", "你做错了事那自己承担吧.", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("常娥道姑", "我姓常名娥，我的丈夫是洞庭湖畔的渔民候易.三年前我的丈夫偶得了一张能让人长生不死的药方，花了一年时间炼出了一颗.本想我们二人择吉日每人半颗分食，可我起了贪心，将灵药盗走，自己服食了.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "66fa9246c52be23b02442bfd")
+                @20 say("主角", "你自己服了灵药，那是不是长生不死了？", portrait = "主角", id = "6eb59a85bdb789093863c25c")
+                @21 say("常娥道姑", "那药力非我身体所能承受，所以我只好在这武当山修炼化解药力.可哪知当日服药时我缺少了一味非常重要的药引，导致心魔渐生.假如您能为我找来一些材料助我炼成一种奇药就能逐出心魔，化解药力.否则再过一段时间，心魔将食我魂魄，占我身体，为天下造成浩劫.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "6cc2722ab0e9e6f569bf09d5")
+                @22 say("主角", "这些材料是什么呢？", portrait = "主角", id = "453697b3c702e641b0408ec0")
+                @23 say("常娥道姑", "制造这种奇药需要衡山的<color=255,128,0>白虎骨1副</color>、洞庭湖的<color=255,128,0>百年人蛇胆4个</color>、武当山的<color=255,128,0>黑鹰羽8个</color>.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "f1aa29e0c6fc8a362cb87e7d")
+                @24 say("主角", "好，我这就去找这些材料！", portrait = "主角", id = "a4ad7a0c38eb2b909735e35e")
+                @25 SetTaskVar($道姑的请求, 1)
+                @26 AddTaskLog("道姑的请求")
+                @27 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @28 return
+            } @29
+            @30 if ($Sel == 2) {
+                @31 say("常娥道姑", "唉，一失足成千古恨啊……", portrait = "\\Head\\主角\\女主角\\027.Img", id = "dc8842c177f2693dd0a7ba4c")
+                @32 return
+            } @33
+            @34 return
+        } @35
+        @37 if ($道姑的请求 == 1) {
+            @38 GetItem("白虎骨", 1, $bhg)
+            @39 GetItem("百年人蛇胆", 4, $rsd)
+            @40 GetItem("黑鹰羽", 8, $hyx)
+            @41 if ($bhg < 1) {
+                @42 say("常娥道姑", "还没有白虎骨呢，少侠快快去找.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "5ef2720878198d452b04c3fc")
+                @43 return
+            } @44
+            @45 if ($rsd < 4) {
+                @46 say("常娥道姑", "百年人蛇胆还不够呢，少侠快快去找.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "f8a0ae28a8ca95ed02f01fb6")
+                @47 return
+            } @48
+            @49 if ($hyx < 8) {
+                @50 say("常娥道姑", "黑鹰羽还不够呢，少侠快快去找.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "b9e3133239fcca12c168d185")
+                @51 return
+            } @52
+            @53 say("主角", "材料为你找齐了，你快炼药吧.", portrait = "主角", id = "87d31f29838ddd2391b856c4")
+            @54 say("常娥道姑", "多谢少侠助我除去心魔。我还有一事相求，请少侠再收集一套那益寿延年的灵药的材料，我想制作益寿延年的灵药送给我的丈夫候易。", portrait = "\\Head\\主角\\女主角\\027.Img", id = "27f285168d6589e0f3057771")
+            @55 say("主角", "好，那都需要什么东西?", portrait = "主角", id = "97c28ef71b87d282ed7dd411")
+            @56 say("常娥道姑", "炼制那灵药的材料有桐柏山的<color=255,128,0>柳鬼的树根4个</color>，武当山的<color=255,128,0>毒火蝎精的内丹5颗</color>，衡山的<color=255,128,0>石傀儡的头8个</color>。", portrait = "\\Head\\主角\\女主角\\027.Img", id = "b2b68494ffb9ccc4c71ea09f")
+            @57 say("主角", "啊，要这么多东西啊？", portrait = "主角", id = "29ab14b60bc936bdeb258020")
+            @58 say("常娥道姑", "唉，没办法炼制益寿延年的灵药就需要这些材料。", portrait = "\\Head\\主角\\女主角\\027.Img", id = "4d85f15b44fac9ff5a132a23")
+            @59 say("主角", "好的我去去就回。", portrait = "主角", id = "df0036f3136b69d2e66ee756")
+            @60 run_task("\\Task\\江陵府\\道姑请求奖励.txt", target = "task\\江陵府\\道姑请求奖励.txt", resolution = "resolved")
+            @61 SetTaskVar($道姑的请求, 2)
+            @62 return
+        } @63
+        @65 if ($道姑的请求 == 2) {
+            @66 GetItem("柳鬼的树根", 4, $柳鬼的树根)
+            @67 if ($柳鬼的树根 < 4) {
+                @68 say("常娥道姑", "柳鬼的树根还不够呢，少侠快快去找.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "81df2ab9d9a8fbeb99dc2c84")
+                @69 return
+            } @70
+            @71 GetItem("毒火蝎精的内丹", 5, $毒火蝎精的内丹)
+            @72 if ($毒火蝎精的内丹 < 5) {
+                @73 say("常娥道姑", "毒火蝎精的内丹还不够呢，少侠快快去找.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "37c09567b8651f74fb1bd52d")
+                @74 return
+            } @75
+            @76 GetItem("石傀儡的头", 8, $石傀儡的头)
+            @77 if ($石傀儡的头 < 8) {
+                @78 say("常娥道姑", "黑鹰羽还不够呢，少侠快快去找.", portrait = "\\Head\\主角\\女主角\\027.Img", id = "d55a884c74f4dd7dde400073")
+                @79 return
+            } @80
+            @81 say("常娥道姑", "感谢少侠帮我找到这些材料，我现在就去炼制益寿延年的灵药。", portrait = "\\Head\\主角\\女主角\\027.Img", id = "f6e08795ce19e6015ec28dc5")
+            @82 say("主角", "好的。", portrait = "主角", id = "e9254770ea860ebe89cdac4d")
+            @83 say("常娥道姑", "益寿延年的灵药已经做好了，劳烦少侠把这灵药交给我丈夫<color=255,128,0>候易</color>，他现在就在<color=255,128,0>洞庭湖</color>。", portrait = "\\Head\\主角\\女主角\\027.Img", id = "3f4fcce17fd0d734cc9be57d")
+            @84 say("主角", "好的我这就去。", portrait = "主角", id = "f7d2b4e6444515afef474c29")
+            @85 run_task("\\Task\\江陵府\\道姑请求奖励.txt", target = "task\\江陵府\\道姑请求奖励.txt", resolution = "resolved")
+            @86 SetTaskVar($道姑的请求, 3)
+            @87 return
+        } @88
+        @90 if ($道姑的请求 >= 3) {
+            @91 say("常娥道姑", "少侠以侠义为本，日后必能成就一番大事!", portrait = "\\Head\\主角\\女主角\\027.Img", id = "0f8709caad427a5ff816c578")
+            @92 return
+        } @93
+    } @95
+}

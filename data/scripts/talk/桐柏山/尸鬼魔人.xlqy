@@ -1,0 +1,191 @@
+// Migrated from talk\桐柏山\尸鬼魔人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/桐柏山/尸鬼魔人.txt", sha256 = "88ae022943ab614c0170d9e991de4a137898506451d5aee794b240708970e6ec", bytes = 7981, encoding = "utf-8-sig")]
+on_talk npc("桐柏山/尸鬼魔人") id "talk\\桐柏山\\尸鬼魔人.txt" vpath "\\Talk\\桐柏山\\尸鬼魔人.txt" {
+    @1 proc Main {
+        @3 GetClassType($ct)
+        @5 if ($ct == 0) {
+            @6 say("尸鬼魔人", "小的们！尽情地快活吧！哈哈哈！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "26bdd2ba8b1243538c6c8ebc")
+            @7 return
+        } @8
+        @10 if ($ct == 1) {
+            @11 say("尸鬼魔人", "小的们！尽情地快活吧！哈哈哈！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "e5a68b6ba48d2a1329385dbf")
+            @12 return
+        } @13
+        @15 if ($ct == 2) {
+            @16 call B
+            @17 return
+        } @18
+    } @19
+    @27 proc B {
+        @29 if ($死债生讨 < 1) {
+            @30 say("尸鬼魔人", "小的们！尽情地快活吧！哈哈哈！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "5d878f97c242e8d80de7808c")
+            @31 return
+        } @32
+        @34 if ($死债生讨 == 1) {
+            @35 say("尸鬼魔人", "你是什么人？竟敢打扰我宴饮！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "71592b17d9308e0219809540")
+            @36 say("主角", "黑炎子让我来找你讨债的！", portrait = "主角", id = "e40c8e45515b2ba9eeeeac4e")
+            @37 say("尸鬼魔人", "哼哼，找我要钱！胆子倒不小！多少钱，说说看？", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "e720803066f9f784579c4c67")
+            @38 say("主角", "你当时借了三万两，五分利，利滚利再加上逾期的罚款，总共是七十四万三千二百八十一两银子。", portrait = "主角", id = "6c1dc8358d460baf4e4d7968")
+            @39 say("尸鬼魔人", "哈哈哈！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "62601a103ef15b696bdaffa0")
+            @40 say("魔人手下甲", "哈哈哈！", portrait = "\\Head\\野外\\007.Img", id = "900e326fa193a84808678cae")
+            @41 say("魔人手下乙", "嘻嘻嘻！", portrait = "\\Head\\野外\\006.Img", id = "45ec942c2e7d00745bd1272b")
+            @42 say("尸鬼魔人", "众位兄弟听到了？高利贷放到老子头上！实话告诉你，那三万两只当是孝敬我的！再不识相，就把你一锅煮了！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "6129cb8d65840f72ebfc0cfb")
+            @43 say("主角", "欠债还钱，天经地义，不教训你是不知好歹了！", portrait = "主角", id = "95dacb1f5f614f4c0d0230c8")
+            @44 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @45 run_task("\\Task\\主线任务\\死债生讨的奖励.txt", target = "task\\主线任务\\死债生讨的奖励.txt", resolution = "resolved")
+            @46 ResetKillNum($尸鬼魔人)
+            @47 ResetKillNum($魔人手下甲)
+            @48 ResetKillNum($魔人手下乙)
+            @49 ResetKillNum($魔人手下丙)
+            @50 ResetKillNum($魔人手下丁)
+            @51 ResetKillNum($魔人手下戊)
+            @52 ResetKillNum($魔人手下己)
+            @53 NpcAttack("尸鬼魔人")
+            @54 NpcAttack("魔人手下甲")
+            @55 NpcAttack("魔人手下乙")
+            @56 NpcAttack("魔人手下丙")
+            @57 NpcAttack("魔人手下丁")
+            @58 NpcAttack("魔人手下戊")
+            @59 NpcAttack("魔人手下己")
+            @60 return
+        } @61
+        @63 if ($死债生讨 == 2) {
+            @64 if ($尸鬼魔人 < 1) {
+                @65 say("尸鬼魔人", "跟我死磕！活得不耐烦了！小的们，上！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "8550055c6bfbb15583e608e4")
+                @66 NpcAttack("尸鬼魔人")
+                @67 return
+            } @68
+            @69 if ($魔人手下甲 < 1) {
+                @70 say("尸鬼魔人", "跟我死磕！活得不耐烦了！小的们，上！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "de44bf4dffc5ef0d6d6e7526")
+                @71 NpcAttack("魔人手下甲")
+                @72 return
+            } @73
+            @74 if ($魔人手下乙 < 1) {
+                @75 say("尸鬼魔人", "跟我死磕！活得不耐烦了！小的们，上！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "bae07c2bba6764294bc36f44")
+                @76 NpcAttack("魔人手下乙")
+                @77 return
+            } @78
+            @79 if ($魔人手下丙 < 1) {
+                @80 say("尸鬼魔人", "跟我死磕！活得不耐烦了！小的们，上！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "b49627bf60eac109530f20d7")
+                @81 NpcAttack("魔人手下丙")
+                @82 return
+            } @83
+            @84 if ($魔人手下丁 < 1) {
+                @85 say("尸鬼魔人", "跟我死磕！活得不耐烦了！小的们，上！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "be0126dcb01bc37167dae035")
+                @86 NpcAttack("魔人手下丁")
+                @87 return
+            } @88
+            @89 if ($魔人手下戊 < 1) {
+                @90 say("尸鬼魔人", "跟我死磕！活得不耐烦了！小的们，上！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "7954e2bf219109bb525e627e")
+                @91 NpcAttack("魔人手下戊")
+                @92 return
+            } @93
+            @94 if ($魔人手下己 < 1) {
+                @95 say("尸鬼魔人", "跟我死磕！活得不耐烦了！小的们，上！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "a3b3be9fb4b3625de712ae8c")
+                @96 NpcAttack("魔人手下己")
+                @97 return
+            } @98
+            @99 say("尸鬼魔人", "混帐！你真敢跟我动手！知不知道我是谁？", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "df927f34621f4184692878c4")
+            @100 say("主角", "白虎煞神的小舅子喽！！", portrait = "主角", id = "26a4e0a52f0c4e5c4d2b9186")
+            @101 say("尸鬼魔人", "知道你还敢放肆！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "841a98ba8bc4f01127985f41")
+            @102 say("主角", "别的我不管，横竖是得罪了你，不还钱的话我就只好杀你灭口了！", portrait = "主角", id = "f237c89bd05ede33a6eb3200")
+            @103 say("尸鬼魔人", "你敢！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "1d0633a4b1f9c007ad1e68d9")
+            @104 AddEffect("\\Skill\\效果\\任务\\008.txt")
+            @105 Sleep(30)
+            @106 say("尸鬼魔人", "大侠饶命！我确实还不起那么多钱！身上值钱的只有这颗七宝夜光珠，约莫值个五、六十万两，情愿送给大侠。", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "8b7f2322bbac44855b0ea099")
+            @107 say("主角", "不是送给我，是还黑炎子，我只是奉命要债而已！起来吧，咱没仇！", portrait = "主角", id = "be815d6f1d86c231f4796b3f")
+            @108 say("尸鬼魔人", "谢大侠！（哼！黑炎子这个混帐！我早晚要收拾你！）", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "c472b7f5f797e975e3880c91")
+            @109 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @110 run_task("\\Task\\主线任务\\死债生讨的奖励.txt", target = "task\\主线任务\\死债生讨的奖励.txt", resolution = "resolved")
+            @111 return
+        } @112
+        @114 if ($死债生讨 > 2) {
+            @115 if ($快意恩仇 < 2) {
+                @116 say("尸鬼魔人", "黑炎子你个混帐！等我姐夫来了再收拾你！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "bc467fdf8da489cb477ede38")
+                @117 return
+            } @118
+            @119 if ($快意恩仇 == 2) {
+                @120 say("尸鬼魔人", "你命还真大，两批杀手都解决不了你！！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "98a744d8d07d3366dce5ccb8")
+                @121 say("主角", "真的是你派的杀手！", portrait = "主角", id = "bcb92d9dc4b33ff439c5a791")
+                @122 say("尸鬼魔人", "如何！找我报仇是不是！哈哈哈，我姐夫白虎煞神在这，你敢放肆？", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "b038c3705779c0edc8ac5e97")
+                @123 say("主角", "…………（哼！这些狗头在这里吃喝，看我用变身术把泻药下在酒缸里！）", portrait = "主角", id = "e351ac90abe97799ab615660")
+                @124 return
+            } @125
+            @127 if ($快意恩仇 == 3) {
+                @128 say("尸鬼魔人", "是你——哎呦，又来了，我先去茅厕！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "1c0c321c3a099a1796d85a32")
+                @129 say("主角", "不必了，就在这里解决吧！", portrait = "主角", id = "79f3b1eee78433db3f554f74")
+                @130 NpcAttack("魔人手下甲")
+                @131 NpcAttack("魔人手下乙")
+                @132 NpcAttack("魔人手下丙")
+                @133 NpcAttack("魔人手下丁")
+                @134 NpcAttack("魔人手下戊")
+                @135 NpcAttack("魔人手下己")
+                @136 run_task("\\Task\\主线任务\\快意恩仇.txt", target = "task\\主线任务\\快意恩仇.txt", resolution = "resolved")
+                @137 ResetKillNum($魔人手下甲)
+                @138 ResetKillNum($魔人手下乙)
+                @139 ResetKillNum($魔人手下丙)
+                @140 ResetKillNum($魔人手下丁)
+                @141 ResetKillNum($魔人手下戊)
+                @142 ResetKillNum($魔人手下己)
+                @143 return
+            } @144
+            @146 if ($快意恩仇 == 4) {
+                @147 if ($魔人手下甲 < 1) {
+                    @148 say("尸鬼魔人", "啊！住手……", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "7db9cff30e7bdf467e22609f")
+                    @149 NpcAttack("魔人手下甲")
+                    @150 return
+                } @151
+                @152 if ($魔人手下乙 < 1) {
+                    @153 say("尸鬼魔人", "啊！住手……", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "1f176ceb4dd7025d391b17c3")
+                    @154 NpcAttack("魔人手下乙")
+                    @155 return
+                } @156
+                @157 if ($魔人手下丙 < 1) {
+                    @158 say("尸鬼魔人", "啊！住手……", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "0a7252628987a380aec233e7")
+                    @159 NpcAttack("魔人手下丙")
+                    @160 return
+                } @161
+                @162 if ($魔人手下丁 < 1) {
+                    @163 say("尸鬼魔人", "啊！住手……", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "b1690f48bdc419e027f296a8")
+                    @164 NpcAttack("魔人手下丁")
+                    @165 return
+                } @166
+                @167 if ($魔人手下戊 < 1) {
+                    @168 say("尸鬼魔人", "啊！住手……", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "5225ef7f0a6312d7a2fce76d")
+                    @169 NpcAttack("魔人手下戊")
+                    @170 return
+                } @171
+                @172 if ($魔人手下己 < 1) {
+                    @173 say("尸鬼魔人", "啊！住手……", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "e6a8b1e6db11e596224228b0")
+                    @174 NpcAttack("魔人手下己")
+                    @175 return
+                } @176
+                @177 say("尸鬼魔人", "啊！憋不住了！！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "131029debfd20ee8e4a1b8ca")
+                @178 say("主角", "真是恶心！哼哼，现在就给你送葬！！", portrait = "主角", id = "99e2cd4ba061bd2fae0f32f8")
+                @179 FadeOut()
+                @180 say("白虎煞神", "住手！", portrait = "\\Head\\邪派\\护法\\014.Img", id = "a9f2d3976a241bc8108bd507")
+                @181 say("主角", "难怪刚才找不见你，看来是偷着去茅厕了！", portrait = "主角", id = "57a7d3bc80a9db84d06da830")
+                @182 say("白虎煞神", "这点泻药算什么，还容不得你放肆！", portrait = "\\Head\\邪派\\护法\\014.Img", id = "fcf00a8df8b328d8b16b7ab6")
+                @183 ResetKillNum($白虎煞神)
+                @184 run_task("\\Task\\主线任务\\快意恩仇.txt", target = "task\\主线任务\\快意恩仇.txt", resolution = "resolved")
+                @185 return
+            } @186
+            @188 if ($快意恩仇 == 5) {
+                @189 if ($白虎煞神 < 1) {
+                    @190 say("尸鬼魔人", "我的老大来了，看你还敢造次.", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "2892367602169356b4581304")
+                    @191 run_task("\\Task\\主线任务\\快意一.txt", target = "task\\主线任务\\快意一.txt", resolution = "resolved")
+                    @192 return
+                } @193
+                @194 FadeOut()
+                @195 say("白虎煞神", "混帐！今天是虎落平川……不好，肚子里又来了……我们走，改日再来领教！！", portrait = "\\Head\\邪派\\护法\\014.Img", id = "547e918ca6ca9030cf126d0e")
+                @196 say("主角", "元神脱壳！糟糕，被他和尸鬼魔人跑了，只捞到些小虾米，看来以后麻烦不小。先去找五损魔君吧。", portrait = "主角", id = "8fb3ce37a21e52e9c1b8d49a")
+                @197 run_task("\\Task\\主线任务\\快意恩仇.txt", target = "task\\主线任务\\快意恩仇.txt", resolution = "resolved")
+                @198 return
+            } @199
+            @201 if ($快意恩仇 > 5) {
+                @202 say("主角", "跟白虎煞神算是结了梁子，也罢，先去找五损魔君吧。", portrait = "主角", id = "11ace9c1c4b1987802823912")
+                @203 return
+            } @204
+        } @205
+    } @207
+}

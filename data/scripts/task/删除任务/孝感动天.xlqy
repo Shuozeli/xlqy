@@ -1,0 +1,11 @@
+// Migrated from task\删除任务\孝感动天.txt
+#[source(path = "Usr/GameServer/Task/删除任务/孝感动天.txt", sha256 = "7a0c401422c820944930c31b5006d30b7d5a70201d33f7f57afbc4ab4468fb69", bytes = 174, encoding = "utf-8-sig")]
+script server "task\\删除任务\\孝感动天.txt" vpath "\\Task\\删除任务\\孝感动天.txt" {
+    @1 proc Main {
+        @2 DelKillNpc("二郎神")
+        @3 DelKillNpc("天庭追兵")
+        @4 DelKillNpc("狐妖小九")
+        @5 DeleTaskLog($孝感动天)
+        @6 SendMsgToSpc("『孝感动天』已经重置")
+    } @7
+}

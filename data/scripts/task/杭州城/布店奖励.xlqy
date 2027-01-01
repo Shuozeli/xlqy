@@ -1,0 +1,37 @@
+// Migrated from task\杭州城\布店奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/布店奖励.txt", sha256 = "49b366c019b23cfe795441fab098291c10b942f23b39a628d78715a18dd18d24", bytes = 593, encoding = "utf-8-sig")]
+script server "task\\杭州城\\布店奖励.txt" vpath "\\Task\\杭州城\\布店奖励.txt" {
+    @1 proc Main {
+        @2 GetItem("新手指导员的信", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 return
+        } @5
+        @7 GetSex($性别)
+        @8 GetProfession($职业)
+        @9 if ($性别 == 0) {
+            @10 if ($职业 == 0) {
+                @11 GiveItem("古铜甲", 1)
+            } @12
+            @14 if ($职业 == 1) {
+                @15 GiveItem("夕云法袍", 1)
+            } @16
+            @18 if ($职业 == 2) {
+                @19 GiveItem("蓝缎道袍", 1)
+            } @20
+        } @21
+        @23 if ($性别 == 1) {
+            @24 if ($职业 == 0) {
+                @25 GiveItem("紫罗衫", 1)
+            } @26
+            @28 if ($职业 == 1) {
+                @29 GiveItem("珍珠法裙", 1)
+            } @30
+            @32 if ($职业 == 2) {
+                @33 GiveItem("仙舞之裙", 1)
+            } @34
+        } @35
+        @37 TakeItem("新手指导员的信", 1)
+        @38 GiveItem("布店老板娘回信", 1)
+        @39 AddFame(1)
+    } @41
+}

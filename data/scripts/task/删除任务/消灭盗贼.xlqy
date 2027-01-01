@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\消灭盗贼.txt
+#[source(path = "Usr/GameServer/Task/删除任务/消灭盗贼.txt", sha256 = "aff56aa2ea5fa3a8d556abd55c86f9dc8c6d018df08a04463bfe062c9dbe9498", bytes = 302, encoding = "utf-8-sig")]
+script server "task\\删除任务\\消灭盗贼.txt" vpath "\\Task\\删除任务\\消灭盗贼.txt" {
+    @1 proc Main {
+        @2 if ($消灭盗贼 >= 0) {
+            @3 SetKillNum($金匙盗贼, 0)
+            @4 SetKillNum($独眼盗贼, 0)
+            @5 SetKillNum($石锤盗贼, 0)
+            @6 SetKillNum($金锤盗贼, 0)
+            @7 DeleTaskLog($消灭盗贼)
+            @8 SetTaskVar($消灭盗贼, 0)
+            @9 SendMsgToSpc("[消灭盗贼]已删除")
+            @10 return
+        } @11
+    } @12
+}

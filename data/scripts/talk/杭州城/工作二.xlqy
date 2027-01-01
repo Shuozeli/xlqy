@@ -1,0 +1,718 @@
+// Migrated from talk\杭州城\工作二.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/工作二.txt", sha256 = "44f92f357a3b1a7171286acfcae467d8f1fb63484b706a7bc80e050b62aa0938", bytes = 23467, encoding = "utf-8-sig")]
+on_talk npc("杭州城/工作二") id "talk\\杭州城\\工作二.txt" vpath "\\Talk\\杭州城\\工作二.txt" {
+    @1 proc Main {
+        @3 CheckNpcPos("钟步庭", $aa)
+        @4 if ($aa == 0) {
+            @5 return
+        } @6
+        @7 if ($清除赤血蝶 >= 1) {
+            @8 call A
+            @9 return
+        } @10
+        @11 if ($清除花妖 >= 1) {
+            @12 call A
+            @13 return
+        } @14
+        @15 if ($消灭恶蜂 >= 1) {
+            @16 call A
+            @17 return
+        } @18
+        @19 if ($蚂蚁之祸 >= 1) {
+            @20 call A
+            @21 return
+        } @22
+        @23 if ($生态平衡 >= 1) {
+            @24 call A
+            @25 return
+        } @26
+        @27 if ($消灭盗贼 >= 1) {
+            @28 call A
+            @29 return
+        } @30
+        @31 if ($蝙蝠作祟 >= 1) {
+            @32 call A
+            @33 return
+        } @34
+        @35 if ($药农之请 >= 1) {
+            @36 call A
+            @37 return
+        } @38
+        @39 if ($石怪横行 >= 1) {
+            @40 call A
+            @41 return
+        } @42
+        @43 if ($清理毒蛙 >= 1) {
+            @44 call A
+            @45 return
+        } @46
+        @47 if ($渔民之苦 >= 1) {
+            @48 call A
+            @49 return
+        } @50
+        @51 if ($漫蛇之灾 >= 1) {
+            @52 call A
+            @53 return
+        } @54
+        @55 if ($古迹驱鬼 >= 1) {
+            @56 call A
+            @57 return
+        } @58
+        @60 say("钟步庭", "少侠需要新的任务么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "d8418443b4edac2cffcee2df")
+        @61 prompt_choice(speaker = "主角", portrait = "主角", id = "a1a8df9090b379c3e7065e4f", [1 => ("664a694895f22f7a88a36b38", "需要."), 2 => ("45cc09f74435da67eb4273af", "不需要.")], args = ["主角", "主角", "需要.", "不需要.", ""])
+        @62 read_choice($s)
+        @63 if ($s == 1) {
+            @64 call viewc
+            @65 return
+        } @66
+    } @68
+    @71 proc A {
+        @73 say("钟步庭", "你还有任务在身呢,想怎么处理以前的任务?", portrait = "\\head\\主角\\男主角\\015.Img", id = "c44a6a9857cd49dd0bc7abc1")
+        @74 prompt_choice(speaker = "主角", portrait = "主角", id = "fc843004f1bae2346b41b76f", [1 => ("61032c183e216b8cd6a9098b", "提交."), 2 => ("826757fe70f18207fc2a60be", "保留.")], args = ["主角", "主角", "提交.", "保留.", ""])
+        @75 read_choice($c)
+        @76 if ($c == 1) {
+            @77 call ftask
+            @78 return
+        } @79
+        @82 if ($c == 2) {
+            @83 say("钟步庭", "那你赶快去完成任务吧", portrait = "\\head\\主角\\男主角\\015.Img", id = "9696c90ddaba2c8e6a45295e")
+            @84 return
+        } @85
+    } @88
+    @90 proc viewc {
+        @92 GetLevel($l)
+        @94 if ($l >= 49) {
+            @95 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @96 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @97 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @98 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @99 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @100 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @101 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @102 AddChoice("消灭盗贼", "大于20", "仙霞岭密道") @raw("AddChoice(\"消灭盗贼\",\"大于20\",\"仙霞岭密道\")")
+            @103 AddChoice("蝙蝠作祟", "大于24", "七星洞") @raw("AddChoice(\"蝙蝠作祟\",\"大于24\",\"七星洞\")")
+            @104 AddChoice("药农之请", "大于28", "花雨洞一层") @raw("AddChoice(\"药农之请\",\"大于28\",\"花雨洞一层\")")
+            @105 AddChoice("石怪横行", "大于32", "奇石洞") @raw("AddChoice(\"石怪横行\",\"大于32\",\"奇石洞\")")
+            @106 AddChoice("清理毒蛙", "大于36", "太湖") @raw("AddChoice(\"清理毒蛙\",\"大于36\",\"太湖\")")
+            @107 AddChoice("渔民之苦", "大于40", "太湖湖底") @raw("AddChoice(\"渔民之苦\",\"大于40\",\"太湖湖底\")")
+            @108 AddChoice("漫蛇之灾", "大于44", "武夷山") @raw("AddChoice(\"漫蛇之灾\",\"大于44\",\"武夷山\")")
+            @109 AddChoice("古迹驱鬼", "大于48", "武夷山密道") @raw("AddChoice(\"古迹驱鬼\",\"大于48\",\"武夷山密道\")")
+            @110 ShowChoice()
+            @111 GetChoice($tmp)
+            @112 call stask
+            @113 return
+        } @114
+        @116 if ($l >= 45) {
+            @117 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @118 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @119 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @120 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @121 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @122 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @123 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @124 AddChoice("消灭盗贼", "大于20", "仙霞岭密道") @raw("AddChoice(\"消灭盗贼\",\"大于20\",\"仙霞岭密道\")")
+            @125 AddChoice("蝙蝠作祟", "大于24", "七星洞") @raw("AddChoice(\"蝙蝠作祟\",\"大于24\",\"七星洞\")")
+            @126 AddChoice("药农之请", "大于28", "花雨洞一层") @raw("AddChoice(\"药农之请\",\"大于28\",\"花雨洞一层\")")
+            @127 AddChoice("石怪横行", "大于32", "奇石洞") @raw("AddChoice(\"石怪横行\",\"大于32\",\"奇石洞\")")
+            @128 AddChoice("清理毒蛙", "大于36", "太湖") @raw("AddChoice(\"清理毒蛙\",\"大于36\",\"太湖\")")
+            @129 AddChoice("渔民之苦", "大于40", "太湖湖底") @raw("AddChoice(\"渔民之苦\",\"大于40\",\"太湖湖底\")")
+            @130 AddChoice("漫蛇之灾", "大于44", "武夷山") @raw("AddChoice(\"漫蛇之灾\",\"大于44\",\"武夷山\")")
+            @131 ShowChoice()
+            @132 GetChoice($tmp)
+            @133 call stask
+            @134 return
+        } @135
+        @137 if ($l >= 41) {
+            @138 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @139 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @140 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @141 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @142 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @143 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @144 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @145 AddChoice("消灭盗贼", "大于20", "仙霞岭密道") @raw("AddChoice(\"消灭盗贼\",\"大于20\",\"仙霞岭密道\")")
+            @146 AddChoice("蝙蝠作祟", "大于24", "七星洞") @raw("AddChoice(\"蝙蝠作祟\",\"大于24\",\"七星洞\")")
+            @147 AddChoice("药农之请", "大于28", "花雨洞一层") @raw("AddChoice(\"药农之请\",\"大于28\",\"花雨洞一层\")")
+            @148 AddChoice("石怪横行", "大于32", "奇石洞") @raw("AddChoice(\"石怪横行\",\"大于32\",\"奇石洞\")")
+            @149 AddChoice("清理毒蛙", "大于36", "太湖") @raw("AddChoice(\"清理毒蛙\",\"大于36\",\"太湖\")")
+            @150 AddChoice("渔民之苦", "大于40", "太湖湖底") @raw("AddChoice(\"渔民之苦\",\"大于40\",\"太湖湖底\")")
+            @151 ShowChoice()
+            @152 GetChoice($tmp)
+            @153 call stask
+            @154 return
+        } @155
+        @158 if ($l >= 37) {
+            @159 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @160 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @161 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @162 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @163 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @164 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @165 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @166 AddChoice("消灭盗贼", "大于20", "仙霞岭密道") @raw("AddChoice(\"消灭盗贼\",\"大于20\",\"仙霞岭密道\")")
+            @167 AddChoice("蝙蝠作祟", "大于24", "七星洞") @raw("AddChoice(\"蝙蝠作祟\",\"大于24\",\"七星洞\")")
+            @168 AddChoice("药农之请", "大于28", "花雨洞一层") @raw("AddChoice(\"药农之请\",\"大于28\",\"花雨洞一层\")")
+            @169 AddChoice("石怪横行", "大于32", "奇石洞") @raw("AddChoice(\"石怪横行\",\"大于32\",\"奇石洞\")")
+            @170 AddChoice("清理毒蛙", "大于36", "太湖") @raw("AddChoice(\"清理毒蛙\",\"大于36\",\"太湖\")")
+            @171 ShowChoice()
+            @172 GetChoice($tmp)
+            @173 call stask
+            @174 return
+        } @175
+        @178 if ($l >= 33) {
+            @179 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @180 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @181 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @182 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @183 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @184 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @185 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @186 AddChoice("消灭盗贼", "大于20", "仙霞岭密道") @raw("AddChoice(\"消灭盗贼\",\"大于20\",\"仙霞岭密道\")")
+            @187 AddChoice("蝙蝠作祟", "大于24", "七星洞") @raw("AddChoice(\"蝙蝠作祟\",\"大于24\",\"七星洞\")")
+            @188 AddChoice("药农之请", "大于28", "花雨洞一层") @raw("AddChoice(\"药农之请\",\"大于28\",\"花雨洞一层\")")
+            @189 AddChoice("石怪横行", "大于32", "奇石洞") @raw("AddChoice(\"石怪横行\",\"大于32\",\"奇石洞\")")
+            @190 ShowChoice()
+            @191 GetChoice($tmp)
+            @192 call stask
+            @193 return
+        } @194
+        @196 if ($l >= 29) {
+            @197 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @198 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @199 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @200 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @201 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @202 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @203 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @204 AddChoice("消灭盗贼", "大于20", "仙霞岭密道") @raw("AddChoice(\"消灭盗贼\",\"大于20\",\"仙霞岭密道\")")
+            @205 AddChoice("蝙蝠作祟", "大于24", "七星洞") @raw("AddChoice(\"蝙蝠作祟\",\"大于24\",\"七星洞\")")
+            @206 AddChoice("药农之请", "大于28", "花雨洞一层") @raw("AddChoice(\"药农之请\",\"大于28\",\"花雨洞一层\")")
+            @207 ShowChoice()
+            @208 GetChoice($tmp)
+            @209 call stask
+            @210 return
+        } @211
+        @213 if ($l >= 25) {
+            @214 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @215 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @216 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @217 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @218 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @219 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @220 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @221 AddChoice("消灭盗贼", "大于20", "仙霞岭密道") @raw("AddChoice(\"消灭盗贼\",\"大于20\",\"仙霞岭密道\")")
+            @222 AddChoice("蝙蝠作祟", "大于24", "七星洞") @raw("AddChoice(\"蝙蝠作祟\",\"大于24\",\"七星洞\")")
+            @223 ShowChoice()
+            @224 GetChoice($tmp)
+            @225 call stask
+            @226 return
+        } @227
+        @229 if ($l >= 21) {
+            @230 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @231 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @232 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @233 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @234 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @235 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @236 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @237 AddChoice("消灭盗贼", "大于20", "仙霞岭密道") @raw("AddChoice(\"消灭盗贼\",\"大于20\",\"仙霞岭密道\")")
+            @238 ShowChoice()
+            @239 GetChoice($tmp)
+            @240 call stask
+            @241 return
+        } @242
+        @244 if ($l >= 17) {
+            @245 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @246 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @247 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @248 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @249 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @250 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @251 AddChoice("生态平衡", "大于16", "雁荡山") @raw("AddChoice(\"生态平衡\",\"大于16\",\"雁荡山\")")
+            @252 ShowChoice()
+            @253 GetChoice($tmp)
+            @254 call stask
+            @255 return
+        } @256
+        @258 if ($l >= 13) {
+            @259 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @260 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @261 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @262 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @263 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @264 AddChoice("蚂蚁之祸", "大于12", "天目山") @raw("AddChoice(\"蚂蚁之祸\",\"大于12\",\"天目山\")")
+            @265 ShowChoice()
+            @266 GetChoice($tmp)
+            @267 call stask
+            @268 return
+        } @269
+        @271 if ($l >= 9) {
+            @272 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @273 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @274 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @275 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @276 AddChoice("消灭恶蜂", "大于8", "天台山") @raw("AddChoice(\"消灭恶蜂\",\"大于8\",\"天台山\")")
+            @277 ShowChoice()
+            @278 GetChoice($tmp)
+            @279 call stask
+            @280 return
+        } @281
+        @284 if ($l >= 5) {
+            @285 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @286 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @287 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @288 AddChoice("清除花妖", "大于4", "仙霞岭") @raw("AddChoice(\"清除花妖\",\"大于4\",\"仙霞岭\")")
+            @289 ShowChoice()
+            @290 GetChoice($tmp)
+            @291 call stask
+            @292 return
+        } @293
+        @296 if ($l >= 1) {
+            @297 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @298 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @299 AddChoice("清除赤血蝶", "无", "杭州城") @raw("AddChoice(\"清除赤血蝶\",\"无\",\"杭州城\")")
+            @300 ShowChoice()
+            @301 GetChoice($tmp)
+            @302 call stask
+            @303 return
+        } @304
+    } @307
+    @310 proc stask {
+        @313 if ($tmp == 14) {
+            @315 say("钟步庭", "武夷山密道出没着很多恶鬼孤魂,武夷山这等名胜古迹怎能被恶鬼所污.你愿意帮忙清除恶鬼么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "b84e47209b64b73785f01c2a")
+            @316 prompt_choice(speaker = "主角", portrait = "主角", id = "9dbebdcafb86c344b2be8646", [1 => ("f3022e6b94f8bf1967d3811f", "接受"), 2 => ("5b8383b2edcbb8b90c0cda66", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @317 read_choice($s)
+            @318 if ($s == 1) {
+                @319 AddTaskLog("古迹驱鬼")
+                @320 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @321 ResetKillNum($拾骨骷髅)
+                @322 ResetKillNum($流星骷髅)
+                @323 ResetKillNum($鬼火骷髅)
+                @324 ResetKillNum($暗灵恶骨)
+                @325 SetTaskVar($古迹驱鬼, 1)
+                @326 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @327 return
+            } @328
+            @329 return
+        } @330
+        @333 if ($tmp == 13) {
+            @335 say("钟步庭", "武夷山的蛇害严重,毒蛇遍布.你愿意帮忙清理武夷山的毒蛇么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "a74c1d14b4b75bd660eac2bc")
+            @336 prompt_choice(speaker = "主角", portrait = "主角", id = "1602f909323ad2c6d6f96bb9", [1 => ("80d06fd4b70e2dfeb32b99cd", "接受"), 2 => ("4c14160aa5fba024e361a910", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @337 read_choice($s)
+            @338 if ($s == 1) {
+                @339 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @340 AddTaskLog("漫蛇之灾")
+                @341 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @342 ResetKillNum($眼镜蛇)
+                @343 ResetKillNum($蝮蛇)
+                @344 ResetKillNum($竹叶青)
+                @345 ResetKillNum($蟒蛇王)
+                @346 SetTaskVar($漫蛇之灾, 1)
+                @347 return
+            } @348
+            @349 return
+        } @350
+        @353 if ($tmp == 12) {
+            @355 say("钟步庭", "太湖湖底的水草滋生蔓延,给渔民的生产生活带来了极大的危害.你愿意帮忙么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "fb25fc34dda8d95909c2caeb")
+            @356 prompt_choice(speaker = "主角", portrait = "主角", id = "5399d7e6d3bf171a8e8fcfe1", [1 => ("271a4a3c62f242599cfefa05", "接受"), 2 => ("fc35b39f46d4f31b905a5ab6", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @357 read_choice($s)
+            @358 if ($s == 1) {
+                @359 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @360 AddTaskLog("渔民之苦")
+                @361 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @362 ResetKillNum($水草)
+                @363 SetTaskVar($渔民之苦, 1)
+                @364 return
+            } @365
+            @366 return
+        } @367
+        @370 if ($tmp == 11) {
+            @372 say("钟步庭", "蟾蜍青蛙本是有益之物,但是太湖却出现了一些剧毒蛙.这些毒蛙时刻威胁着太湖百姓的生命安全,你愿意帮忙清理太湖么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "a9a5ffc24f1c78c856b7b33b")
+            @373 prompt_choice(speaker = "主角", portrait = "主角", id = "c1da8a29b6785df85deb05ca", [1 => ("94d1099d2b9ca39c507a6573", "接受"), 2 => ("e71248ecea9201bd0bf22ec0", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @374 read_choice($s)
+            @375 if ($s == 1) {
+                @376 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @377 AddTaskLog("清理毒蛙")
+                @378 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @379 ResetKillNum($绿毒蛙)
+                @380 ResetKillNum($蓝毒蛙)
+                @381 SetTaskVar($清理毒蛙, 1)
+                @382 return
+            } @383
+            @384 return
+        } @385
+        @387 if ($tmp == 10) {
+            @389 say("钟步庭", "奇石洞矿藏丰富,却有石怪横行,矿工们的安全受到了极大的威胁.你愿意帮忙么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "8928503a35f70ce778eb3592")
+            @390 prompt_choice(speaker = "主角", portrait = "主角", id = "325b12ce65fac2275b05313e", [1 => ("a4dd75efb211d6007290ad8d", "接受"), 2 => ("61a8df02bf1172a132c8daf7", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @391 read_choice($s)
+            @392 if ($s == 1) {
+                @393 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @394 AddTaskLog("石怪横行")
+                @395 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @396 ResetKillNum($石藤怪)
+                @397 ResetKillNum($山妖)
+                @398 ResetKillNum($岩魔)
+                @399 ResetKillNum($火岩精)
+                @400 SetTaskVar($石怪横行, 1)
+                @401 return
+            } @402
+            @403 return
+        } @404
+        @407 if ($tmp == 9) {
+            @409 say("钟步庭", "花雨洞药材丰富,但是最近被蜘蛛咬伤的药农骤增,需要人手清理蜘蛛.你愿意帮忙么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "54f0ebf525593b12467335b4")
+            @410 prompt_choice(speaker = "主角", portrait = "主角", id = "44709e068ea4dea90b563b97", [1 => ("9f70b4523335cdaad5b07acb", "接受"), 2 => ("f468a627add8a6a200d010ae", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @411 read_choice($s)
+            @412 if ($s == 1) {
+                @413 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @414 AddTaskLog("药农之请")
+                @415 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @416 ResetKillNum($黑寡妇)
+                @417 ResetKillNum($多目狼蛛)
+                @418 ResetKillNum($水蓝妖蛛)
+                @419 ResetKillNum($金甲魔蛛)
+                @420 SetTaskVar($药农之请, 1)
+                @421 return
+            } @422
+            @423 return
+        } @424
+        @426 if ($tmp == 8) {
+            @428 say("钟步庭", "七星洞的蝙蝠最近总是伤害百姓养的牲畜,大家很头疼.你愿意帮忙消灭蝙蝠么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "c39da47ccb5ef129436a5117")
+            @429 prompt_choice(speaker = "主角", portrait = "主角", id = "c7e342c6f015674f754e10ef", [1 => ("ee74536a65ef3abd96efa60f", "接受"), 2 => ("51fd122582ae214a0802865b", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @430 read_choice($s)
+            @431 if ($s == 1) {
+                @432 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @433 AddTaskLog("蝙蝠作祟")
+                @434 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @435 ResetKillNum($蝙蝠)
+                @436 ResetKillNum($飞天蝙蝠)
+                @437 ResetKillNum($吸血蝙蝠)
+                @438 ResetKillNum($幻影蝙蝠)
+                @439 SetTaskVar($蝙蝠作祟, 1)
+                @440 return
+            } @441
+            @442 return
+        } @443
+        @445 if ($tmp == 7) {
+            @447 say("钟步庭", "仙霞岭密道都成了盗贼的老巢了,再不整治会民怨四起的.你愿意帮忙消灭盗贼么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "a467cc916057f5b9d56ae1c0")
+            @448 prompt_choice(speaker = "主角", portrait = "主角", id = "505af1cee67492732b8f7321", [1 => ("fc01064f18cd480f27105b12", "接受"), 2 => ("22e47bce0c9f8fa20d1e3511", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @449 read_choice($s)
+            @450 if ($s == 1) {
+                @451 AddTaskLog("消灭盗贼")
+                @452 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @453 ResetKillNum($金匙盗贼)
+                @454 ResetKillNum($独眼盗贼)
+                @455 ResetKillNum($石锤盗贼)
+                @456 ResetKillNum($金锤盗贼)
+                @457 SetTaskVar($消灭盗贼, 1)
+                @458 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @459 return
+            } @460
+            @461 return
+        } @462
+        @464 if ($tmp == 6) {
+            @466 say("钟步庭", "雁荡山上的肉食动物实在太多了,这样下去雁荡山的生态平衡就要瓦解了.你愿意帮忙清除狼群么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "5bea131e345b1684681c5958")
+            @467 prompt_choice(speaker = "主角", portrait = "主角", id = "b9bd587c7f5ddcdfbb9d18b9", [1 => ("ced6d3643411766769040ae3", "接受"), 2 => ("7971b824bbabadff03a68623", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @468 read_choice($s)
+            @469 if ($s == 1) {
+                @470 AddTaskLog("生态平衡")
+                @471 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @472 ResetKillNum($土狼)
+                @473 ResetKillNum($白狼)
+                @474 ResetKillNum($影狼)
+                @475 SetTaskVar($生态平衡, 1)
+                @476 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @477 return
+            } @478
+            @479 return
+        } @480
+        @482 if ($tmp == 5) {
+            @484 say("钟步庭", "最近天目山上的蚂蚁数量骤增,啃啮树木,乡亲们人手不够.你愿意帮忙么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "5708ad2777c83a3855a64f1d")
+            @485 prompt_choice(speaker = "主角", portrait = "主角", id = "960718b7271e65f670aab450", [1 => ("28ca1e2ae6c5fcdb7830a9c4", "接受"), 2 => ("c54c786322adcc9e6972d1e9", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @486 read_choice($s)
+            @487 if ($s == 1) {
+                @488 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @489 AddTaskLog("蚂蚁之祸")
+                @490 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @491 ResetKillNum($白蚂蚁)
+                @492 ResetKillNum($黑蚂蚁)
+                @493 SetTaskVar($蚂蚁之祸, 1)
+                @494 return
+            } @495
+            @496 return
+        } @497
+        @499 if ($tmp == 4) {
+            @501 say("钟步庭", "天台山出现了一些恶蜂,大家对此意见很大.你愿意帮忙消灭恶蜂么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "95a4d634b73f324c9f3e04d8")
+            @502 prompt_choice(speaker = "主角", portrait = "主角", id = "8bf4b8f6960209bdcd1ccb16", [1 => ("3bd63b877a53abf84cb1afc8", "接受"), 2 => ("5fee4c750240daea890e0afa", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @503 read_choice($s)
+            @504 if ($s == 1) {
+                @505 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @506 ResetKillNum($毒蜂)
+                @507 ResetKillNum($剧毒蜂)
+                @508 ResetKillNum($杀人蜂)
+                @509 AddTaskLog("消灭恶蜂")
+                @510 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @511 SetTaskVar($消灭恶蜂, 1)
+                @512 return
+            } @513
+            @514 return
+        } @515
+        @517 if ($tmp == 3) {
+            @519 say("钟步庭", "仙霞岭的花妖虽然并不很危险,但是驿站车夫害怕影响生意.你愿意帮他清除花妖么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "1c6d17d472c1d977b4b4570d")
+            @520 prompt_choice(speaker = "主角", portrait = "主角", id = "20255bab47620616e8a9ef2e", [1 => ("e503fcd7bf6b3b02c91712d6", "接受"), 2 => ("81caa00efb9509b315fd417c", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @521 read_choice($s)
+            @522 if ($s == 1) {
+                @523 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @524 AddTaskLog("清除花妖")
+                @525 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @526 ResetKillNum($食人草)
+                @527 ResetKillNum($毒刺兰)
+                @528 ResetKillNum($食人花)
+                @529 ResetKillNum($血祭葵)
+                @530 SetTaskVar($清除花妖, 1)
+                @531 return
+            } @532
+            @533 return
+        } @534
+        @536 if ($tmp == 2) {
+            @538 say("钟步庭", "城外出现一些少有的赤血蝶.赤血蝶是个外来物种,为了避免造成本地的生态平衡被打破,需要清除这些赤血蝶.你愿意帮忙么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "79f6f7573da1df1d36560503")
+            @539 prompt_choice(speaker = "主角", portrait = "主角", id = "3e3380603e95f399d97c04f8", [1 => ("5f7dcde2d8342a8711b3e355", "愿意."), 2 => ("44bb1b7c9dab721853a81700", "不愿意.")], args = ["主角", "主角", "愿意.", "不愿意.", ""])
+            @540 read_choice($s)
+            @541 if ($s == 1) {
+                @542 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @543 AddTaskLog("清除赤血蝶")
+                @544 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @545 ResetKillNum($赤血蝶)
+                @546 SetTaskVar($清除赤血蝶, 1)
+                @547 return
+            } @548
+            @549 return
+        } @550
+    } @552
+    @555 proc ftask {
+        @557 if ($清除赤血蝶 == 1) {
+            @559 if ($赤血蝶 < 30) {
+                @560 say("钟步庭", "你杀的赤血蝶的数量还不够呢.", portrait = "\\head\\主角\\男主角\\015.Img", id = "64ae1c31e5c9af41ed338fe9")
+                @561 return
+            } @562
+            @563 say("钟步庭", "赤血蝶果然不是你的对手.", portrait = "\\head\\主角\\男主角\\015.Img", id = "8233537dd0ed78ce4548a56a")
+            @564 run_task("\\task\\特殊任务\\循环\\清除赤血蝶奖励.txt", target = "task\\特殊任务\\循环\\清除赤血蝶奖励.txt", resolution = "resolved")
+            @565 return
+        } @566
+        @568 if ($清除花妖 == 1) {
+            @570 if ($食人草 < 10) {
+                @571 say("钟步庭", "清除花妖的任务就那么难?", portrait = "\\head\\主角\\男主角\\015.Img", id = "850837b823c891a7f4bf8006")
+                @572 return
+            } @573
+            @574 if ($毒刺兰 < 10) {
+                @575 say("钟步庭", "清除花妖的任务就那么难?", portrait = "\\head\\主角\\男主角\\015.Img", id = "a279e96b2cbbfb1dfbe9998a")
+                @576 return
+            } @577
+            @578 if ($食人花 < 10) {
+                @579 say("钟步庭", "清除花妖的任务就那么难?", portrait = "\\head\\主角\\男主角\\015.Img", id = "037fcec50e29978bc5d3c78f")
+                @580 return
+            } @581
+            @582 if ($血祭葵 < 10) {
+                @583 say("钟步庭", "清除花妖的任务就那么难?", portrait = "\\head\\主角\\男主角\\015.Img", id = "b5cba0de6c240bbb07b53bf7")
+                @584 return
+            } @585
+            @587 say("钟步庭", "你是一个值得信任的人.", portrait = "\\head\\主角\\男主角\\015.Img", id = "64a5dabfe2a1848056fea618")
+            @588 run_task("\\task\\特殊任务\\循环\\清除花妖奖励.txt", target = "task\\特殊任务\\循环\\清除花妖奖励.txt", resolution = "resolved")
+            @589 return
+        } @590
+        @593 if ($消灭恶蜂 == 1) {
+            @595 if ($毒蜂 < 17) {
+                @596 say("钟步庭", "消灭恶蜂的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "bbcd8701e8c1e19a5b12f241")
+                @597 return
+            } @598
+            @599 if ($剧毒蜂 < 17) {
+                @600 say("钟步庭", "消灭恶蜂的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "68086c175bf59e93fd02220c")
+                @601 return
+            } @602
+            @603 if ($杀人蜂 < 17) {
+                @604 say("钟步庭", "消灭恶蜂的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "9f7b81e005f3b9d4631ccde2")
+                @605 return
+            } @606
+            @607 say("钟步庭", "谢谢你的帮助,天台山的恶蜂少多了.", portrait = "\\head\\主角\\男主角\\015.Img", id = "a65bf994f7f81d7651f9dfc2")
+            @608 run_task("\\task\\特殊任务\\循环\\消灭恶蜂奖励.txt", target = "task\\特殊任务\\循环\\消灭恶蜂奖励.txt", resolution = "resolved")
+            @609 return
+        } @610
+        @613 if ($蚂蚁之祸 == 1) {
+            @615 if ($白蚂蚁 < 25) {
+                @616 say("钟步庭", "蚂蚁之祸的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "4a1f1cbc8d066f4c6f0b28d0")
+                @617 return
+            } @618
+            @619 if ($黑蚂蚁 < 25) {
+                @620 say("钟步庭", "蚂蚁之祸的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "40435b7e8e30e8e6ad54bb8d")
+                @621 return
+            } @622
+            @624 say("钟步庭", "谢谢你的帮助,保护了大量的植物.", portrait = "\\head\\主角\\男主角\\015.Img", id = "ec13eb3ad4f2b46b627f4e48")
+            @625 run_task("\\task\\特殊任务\\循环\\蚂蚁之祸奖励.txt", target = "task\\特殊任务\\循环\\蚂蚁之祸奖励.txt", resolution = "resolved")
+            @626 return
+        } @627
+        @629 if ($生态平衡 == 1) {
+            @632 if ($土狼 < 18) {
+                @633 say("钟步庭", "生态平衡的任务你没有完成啊.", portrait = "\\head\\主角\\男主角\\015.Img", id = "117a0db8ca2da2ce6e2a032f")
+                @634 return
+            } @635
+            @636 if ($影狼 < 18) {
+                @637 say("钟步庭", "生态平衡的任务你没有完成啊.", portrait = "\\head\\主角\\男主角\\015.Img", id = "71336113f35ddfb70115a28d")
+                @638 return
+            } @639
+            @640 if ($白狼 < 18) {
+                @641 say("钟步庭", "生态平衡的任务你没有完成啊.", portrait = "\\head\\主角\\男主角\\015.Img", id = "c5d8872db048da8fa3dd84d5")
+                @642 return
+            } @643
+            @645 say("钟步庭", "现在认识到生态问题的越来越多了,谢谢你.", portrait = "\\head\\主角\\男主角\\015.Img", id = "11b0538ff993611e992c6ec2")
+            @646 run_task("\\task\\特殊任务\\循环\\生态平衡奖励.txt", target = "task\\特殊任务\\循环\\生态平衡奖励.txt", resolution = "resolved")
+            @647 return
+        } @648
+        @651 if ($消灭盗贼 == 1) {
+            @654 if ($金锤盗贼 < 15) {
+                @655 say("钟步庭", "消灭盗贼的任务还没完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "6807aa12f596e628db8ebff9")
+                @656 return
+            } @657
+            @658 if ($石锤盗贼 < 15) {
+                @659 say("钟步庭", "消灭盗贼的任务还没完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "0e40eb8765898ecd896f98d6")
+                @660 return
+            } @661
+            @662 if ($独眼盗贼 < 15) {
+                @663 say("钟步庭", "消灭盗贼的任务还没完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "116ca34682dc5c6e2e367eb3")
+                @664 return
+            } @665
+            @666 if ($金锤盗贼 < 15) {
+                @667 say("钟步庭", "消灭盗贼的任务还没完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "b86d1eebe04677688f8419e8")
+                @668 return
+            } @669
+            @671 say("钟步庭", "少侠侠义之气果然非同一般.", portrait = "\\head\\主角\\男主角\\015.Img", id = "27e01ebf7082fc37a6624554")
+            @672 run_task("\\task\\特殊任务\\循环\\消灭盗贼奖励.txt", target = "task\\特殊任务\\循环\\消灭盗贼奖励.txt", resolution = "resolved")
+            @673 return
+        } @674
+        @676 if ($蝙蝠作祟 == 1) {
+            @679 if ($幻影蝙蝠 < 17) {
+                @680 say("钟步庭", "蝙蝠作祟的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "6ba3a004d49f10bb1b5fd138")
+                @681 return
+            } @682
+            @683 if ($吸血蝙蝠 < 17) {
+                @684 say("钟步庭", "蝙蝠作祟的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "29e3301567f8e1d67e6ca219")
+                @685 return
+            } @686
+            @687 if ($飞天蝙蝠 < 17) {
+                @688 say("钟步庭", "蝙蝠作祟的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "156ad260c8ba30a8ade46001")
+                @689 return
+            } @690
+            @691 if ($蝙蝠 < 17) {
+                @692 say("钟步庭", "蝙蝠作祟的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "a828822f42463faa8dbd0b36")
+                @693 return
+            } @694
+            @696 say("钟步庭", "你是一个值得信任的人.", portrait = "\\head\\主角\\男主角\\015.Img", id = "9a08d5db7447bde52060d873")
+            @697 run_task("\\task\\特殊任务\\循环\\蝙蝠作祟奖励.txt", target = "task\\特殊任务\\循环\\蝙蝠作祟奖励.txt", resolution = "resolved")
+            @698 return
+        } @699
+        @702 if ($药农之请 == 1) {
+            @704 if ($黑寡妇 < 18) {
+                @705 say("钟步庭", "药农之请的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "e7f624ff9930bb2fd3663042")
+                @706 return
+            } @707
+            @708 if ($多目狼蛛 < 18) {
+                @709 say("钟步庭", "药农之请的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "e00f10a93aeeeeced91045c8")
+                @710 return
+            } @711
+            @712 if ($水蓝妖蛛 < 18) {
+                @713 say("钟步庭", "药农之请的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "21bee7a5a3fec5f0efd7990f")
+                @714 return
+            } @715
+            @716 if ($金甲魔蛛 < 18) {
+                @717 say("钟步庭", "药农之请的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "2670f792745ff7f7b776eff3")
+                @718 return
+            } @719
+            @721 say("钟步庭", "药农们很感激你的仗义之行.", portrait = "\\head\\主角\\男主角\\015.Img", id = "9d82892e411b243d3b796bb3")
+            @722 run_task("\\task\\特殊任务\\循环\\药农之请奖励.txt", target = "task\\特殊任务\\循环\\药农之请奖励.txt", resolution = "resolved")
+            @723 return
+        } @724
+        @728 if ($石怪横行 == 1) {
+            @730 if ($石藤怪 < 20) {
+                @731 say("钟步庭", "石怪横行的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "7cb7d4efe3112cba5ae485f9")
+                @732 return
+            } @733
+            @734 if ($山妖 < 20) {
+                @735 say("钟步庭", "石怪横行的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "860237e483def76a552bf528")
+                @736 return
+            } @737
+            @738 if ($岩魔 < 20) {
+                @739 say("钟步庭", "石怪横行的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "0ee3e0f940031c8fb5b4b0f3")
+                @740 return
+            } @741
+            @742 if ($火岩精 < 20) {
+                @743 say("钟步庭", "石怪横行的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "36d849116178cbb8def368b6")
+                @744 return
+            } @745
+            @747 say("钟步庭", "矿工们个个夸你能干呢.", portrait = "\\head\\主角\\男主角\\015.Img", id = "43f79e60d2a512772772227e")
+            @748 run_task("\\task\\特殊任务\\循环\\石怪横行奖励.txt", target = "task\\特殊任务\\循环\\石怪横行奖励.txt", resolution = "resolved")
+            @749 return
+        } @750
+        @752 if ($清理毒蛙 == 1) {
+            @754 if ($绿毒蛙 < 35) {
+                @755 say("钟步庭", "清理毒蛙的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "35f9911e62f25319f2b495ff")
+                @756 return
+            } @757
+            @758 if ($蓝毒蛙 < 35) {
+                @759 say("钟步庭", "清理毒蛙的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "a4186b48f31c4dd0af8da6e1")
+                @760 return
+            } @761
+            @763 say("钟步庭", "受过毒蛙之苦的人都很感激你.", portrait = "\\head\\主角\\男主角\\015.Img", id = "1c9d056753913274c6e9fdb8")
+            @764 run_task("\\task\\特殊任务\\循环\\清理毒蛙奖励.txt", target = "task\\特殊任务\\循环\\清理毒蛙奖励.txt", resolution = "resolved")
+            @765 return
+        } @766
+        @769 if ($渔民之苦 == 1) {
+            @771 if ($水草 < 50) {
+                @772 say("钟步庭", "渔民之苦的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "8fca9e8a4c71a4a7323858b7")
+                @773 return
+            } @774
+            @776 say("钟步庭", "太湖渔民会记住你的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "aec9949144bc049ac0f0367c")
+            @777 run_task("\\task\\特殊任务\\循环\\渔民之苦奖励.txt", target = "task\\特殊任务\\循环\\渔民之苦奖励.txt", resolution = "resolved")
+            @778 return
+        } @779
+        @781 if ($漫蛇之灾 == 1) {
+            @783 if ($眼镜蛇 < 23) {
+                @784 say("钟步庭", "漫蛇之灾的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "345a892dda7bbbffcd2b220b")
+                @785 return
+            } @786
+            @787 if ($蝮蛇 < 23) {
+                @788 say("钟步庭", "漫蛇之灾的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "4c4d6a37ee3af5bffd734a02")
+                @789 return
+            } @790
+            @791 if ($竹叶青 < 23) {
+                @792 say("钟步庭", "漫蛇之灾的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "f9ee2e95b5d096e9d788055d")
+                @793 return
+            } @794
+            @795 if ($蟒蛇王 < 23) {
+                @796 say("钟步庭", "漫蛇之灾的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "661978a0352d1001cf496869")
+                @797 return
+            } @798
+            @799 say("钟步庭", "任务也不是很难,你是一个值得信任的人.", portrait = "\\head\\主角\\男主角\\015.Img", id = "f32309332ec4e34468ecddfc")
+            @800 run_task("\\task\\特殊任务\\循环\\漫蛇之灾奖励.txt", target = "task\\特殊任务\\循环\\漫蛇之灾奖励.txt", resolution = "resolved")
+            @801 return
+        } @802
+        @804 if ($古迹驱鬼 == 1) {
+            @806 if ($拾骨骷髅 < 25) {
+                @807 say("钟步庭", "古迹驱鬼的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "21b945e361b62089c414d06c")
+                @808 return
+            } @809
+            @810 if ($流星骷髅 < 25) {
+                @811 say("钟步庭", "古迹驱鬼的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "2785d2d218b77b6cb83a192b")
+                @812 return
+            } @813
+            @814 if ($鬼火骷髅 < 25) {
+                @815 say("钟步庭", "古迹驱鬼的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "727f35433cd12fc29018f076")
+                @816 return
+            } @817
+            @818 if ($暗灵恶骨 < 25) {
+                @819 say("钟步庭", "古迹驱鬼的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "a52177fb56b1a9688b1d6fdb")
+                @820 return
+            } @821
+            @822 say("钟步庭", "古迹很有更多人来参观的,感激你的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "62baa244a826bfa00a66fbc7")
+            @823 run_task("\\task\\特殊任务\\循环\\古迹驱鬼奖励.txt", target = "task\\特殊任务\\循环\\古迹驱鬼奖励.txt", resolution = "resolved")
+            @824 return
+        } @825
+    } @827
+}

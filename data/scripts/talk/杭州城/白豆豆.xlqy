@@ -1,0 +1,17 @@
+// Migrated from talk\杭州城\白豆豆.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/白豆豆.txt", sha256 = "429b4cc59da730bc178a88c7ff9b472bad96d19e004e7e05c048ae0653b66b09", bytes = 663, encoding = "utf-8-sig")]
+on_talk npc("杭州城/白豆豆") id "talk\\杭州城\\白豆豆.txt" vpath "\\Talk\\杭州城\\白豆豆.txt" {
+    @1 proc Main {
+        @2 if ($白豆豆 == 0) {
+            @3 say("白豆豆", "一斤猪肉,二两生姜……", portrait = "\\head\\城镇\\小孩\\002.Img", id = "c2189abf0185b1c52b911ebd")
+            @4 say("主角", "小朋友,你在说什么哪?", portrait = "主角", id = "ef98e9501f59c2c2e2b5811a")
+            @5 say("白豆豆", "妈妈让我去集市买东西,我必须不停的念着,才能记住买什么.", portrait = "\\head\\城镇\\小孩\\002.Img", id = "57e3d834368b57b84a80b40a")
+            @6 say("主角", "哦,原来是这样.", portrait = "主角", id = "cb4d7e025f1a4a54f756bcf1")
+            @7 say("白豆豆", "哎呀!都怪你啦,我又记不清要买什么了,嗯……好像是一两猪肉,二斤生姜.", portrait = "\\head\\城镇\\小孩\\002.Img", id = "d28132d7c10bbf26a6bf6406")
+            @8 let $白豆豆 = 1
+        } @9
+        @10 if ($白豆豆 == 1) {
+            @11 say("白豆豆", "一两猪肉,二斤生姜……", portrait = "\\head\\城镇\\小孩\\002.Img", id = "73a99e4b019cd5486543def3")
+        } @12
+    } @13
+}

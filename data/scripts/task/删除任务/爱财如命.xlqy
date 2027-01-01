@@ -1,0 +1,28 @@
+// Migrated from task\删除任务\爱财如命.txt
+#[source(path = "Usr/GameServer/Task/删除任务/爱财如命.txt", sha256 = "08d2112c1db12f6d65b4d31187331a9f7a4a622d61195b02b854e65156b738ca", bytes = 689, encoding = "utf-8-sig")]
+script server "task\\删除任务\\爱财如命.txt" vpath "\\Task\\删除任务\\爱财如命.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($兴风作浪)
+        @3 if ($兴风作浪 >= 6) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($序言二)
+        @8 DeleTaskLog($兴风作浪)
+        @9 SetTaskVar($兴风作浪, 0)
+        @11 DeleTaskLog($爱财如命)
+        @12 SetTaskVar($爱财如命, 0)
+        @13 SetTaskVar($西门公告栏, 0)
+        @14 SetTaskVar($北门公告栏, 0)
+        @15 SetTaskVar($东门公告栏, 0)
+        @16 SetTaskVar($南门公告栏, 0)
+        @18 DeleTaskLog($曲径通幽, 0)
+        @19 SetTaskVar($曲径通幽, 0)
+        @21 DeleTaskLog($魔途献艺)
+        @22 SetTaskVar($魔途献艺, 0)
+        @24 DeleTaskLog($清理门户)
+        @25 SetTaskVar($清理门户, 0)
+        @27 SendMsgToSpc("此任务已重置，请找华陀重新接此篇任务！")
+        @28 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @29
+}

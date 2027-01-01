@@ -1,0 +1,18 @@
+// Migrated from task\删除任务\商旅芙蓉.txt
+#[source(path = "Usr/GameServer/Task/删除任务/商旅芙蓉.txt", sha256 = "5b886261d77da0edaa2d5aeab2599e8053b184cc4d8ba657d3028634d1279d49", bytes = 312, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\删除任务\\商旅芙蓉.txt" vpath "\\Task\\删除任务\\商旅芙蓉.txt" {
+    @2 proc Main @raw("ProcMain") {
+        @3 DelTaskLog($商旅芙蓉) @raw("DelTaskLog($商旅芙蓉)")
+        @5 GetTaskLog($商旅芙蓉) @raw("GetTaskLog($商旅芙蓉)")
+        @6 if (2 == invalid("", raw = "")) @raw("If(商旅芙蓉 >= 2)") {
+            @7 SendMsgToSpc("此任务已经完成") @raw("SendMsgToSpc(\"此任务已经完成\")")
+            @8 return @raw("Return")
+        } @9 @raw("EndIf")
+        @10 TakeItem("雪芙蓉", 1) @raw("TakeItem(\"雪芙蓉\",1)")
+        @11 DeleTaskLog($商旅芙蓉) @raw("DeleTaskLog($商旅芙蓉)")
+        @12 SetTaskVar($商旅, 0) @raw("SetTaskVar($商旅,0)")
+        @13 SendMsgToSpc("商旅芙蓉已删除") @raw("SendMsgToSpc(\"商旅芙蓉已删除\")")
+        @14 AddEffect("\\Skill\\效果\\任务\\004.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\004.txt\")")
+    } @15 @raw("EndProc")
+}

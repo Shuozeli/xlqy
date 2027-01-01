@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\武器铺老板.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/武器铺老板.txt", sha256 = "d537b5e4cb1e4131152117f66c26de8ebce9dbee92a3561d47c505299c037ae0", bytes = 259, encoding = "utf-8-sig")]
+on_talk npc("江陵府/武器铺老板") id "talk\\江陵府\\武器铺老板.txt" vpath "\\Talk\\江陵府\\武器铺老板.txt" {
+    @1 proc Main {
+        @2 say("武器铺老板", "江陵府外有大量的凶兽猛禽，还是从我这里买把上好的武器以便防身吧。", portrait = "\\head\\城镇\\铁匠\\002.Img", id = "74e00e7e18fca2d38d1ad36e")
+        @3 say("主角", "那我挑挑看好了.", portrait = "主角", id = "79abced2e959e3583908ef3b")
+        @4 Shop("\\Shop\\江陵府\\武器.txt")
+    } @5
+}

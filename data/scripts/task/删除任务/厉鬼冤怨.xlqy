@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\厉鬼冤怨.txt
+#[source(path = "Usr/GameServer/Task/删除任务/厉鬼冤怨.txt", sha256 = "7caeda74ff71c1f106eac3afc5167a750663595321bbb4d38f26cbf5a878e15b", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\厉鬼冤怨.txt" vpath "\\Task\\删除任务\\厉鬼冤怨.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($厉鬼冤怨)
+        @3 if ($厉鬼冤怨 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($厉鬼冤怨)
+        @8 SetTaskVar($厉鬼冤怨, 0)
+        @9 SendMsgToSpc("厉鬼冤怨已删除")
+    } @10
+}

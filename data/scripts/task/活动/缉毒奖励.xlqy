@@ -7,11 +7,10 @@ script server "task\\活动\\缉毒奖励.txt" vpath "\\Task\\活动\\缉毒奖�
             @6 SendMsgToSpc("活动尚未开始或已经结束")
             @7 return
         } @8
-        @10 GetTaskValue("Day", "惩恶缉毒", $tmp)
-        @11 if ($tmp >= 1) {
-            @12 SendMsgToSpc("每天只能完成1次任务！")
-            @13 return
-        } @14
+        @16 AskDaily("惩恶缉毒", 1)
+        @16 if ($DailyRefused == 1) {
+            @16 return
+        } @16
         @16 GetItem("缉毒令", 1, $jdl)
         @17 if ($jdl < 1) {
             @18 SendMsgToSpc("您身上没有缉毒令！")
@@ -99,6 +98,7 @@ script server "task\\活动\\缉毒奖励.txt" vpath "\\Task\\活动\\缉毒奖�
         @107 if ($惩恶缉毒 == 25) {
             @108 DelTaskLog($缉毒奖励)
             @109 DeleTaskLog($惩恶缉毒)
+            @110 ClaimDaily("惩恶缉毒", 1)
             @110 GiveItem("赃物", 10, 1)
             @111 return
         } @112
@@ -135,6 +135,7 @@ script server "task\\活动\\缉毒奖励.txt" vpath "\\Task\\活动\\缉毒奖�
             @148 TakeItem("戒毒药", 1)
             @149 DelTaskLog($缉毒奖励)
             @150 DeleTaskLog($惩恶缉毒)
+            @151 ClaimDaily("惩恶缉毒", 1)
             @151 GiveItem("赃物", 10, 1)
             @152 return
         } @153

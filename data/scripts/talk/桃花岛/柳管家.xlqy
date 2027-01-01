@@ -1,0 +1,21 @@
+// Migrated from talk\桃花岛\柳管家.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/桃花岛/柳管家.txt", sha256 = "8646a01a0cd6b0e59487cea9b67a041215801432dfb0fc4eaf7309d487d71d77", bytes = 531, encoding = "utf-8-sig")]
+on_talk npc("桃花岛/柳管家") id "talk\\桃花岛\\柳管家.txt" vpath "\\Talk\\桃花岛\\柳管家.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 if ($杭州画舫 == 2) {
+            @8 GetItem("柳府腰牌", 1, $tmp)
+            @9 if ($tmp < 1) {
+                @10 say("柳管家", "庄主正在此地休息，闲杂人等不得入内!", portrait = "\\head\\城镇\\老板\\032.Img", id = "64836de39d094feadc1154da")
+                @11 return
+            } @12
+            @14 say("柳管家", "哦，原来是这样，你等等，我去给你通报。", portrait = "\\head\\城镇\\老板\\032.Img", id = "639af918820d6f2eb0458406")
+            @15 run_task("\\Task\\主线任务\\杭州画舫奖励.txt", target = "task\\主线任务\\杭州画舫奖励.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @19 say("柳管家", "柳老爷在这里休息，外人不得打搅。", portrait = "\\head\\城镇\\老板\\032.Img", id = "32856a88b49e3c587946195a")
+    } @20
+}

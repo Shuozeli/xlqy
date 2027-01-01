@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\牛郎.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\牛郎.txt", sha256 = "fba0ef200877f38b1337ad14343dbbd405729fdb7f7f0fcce06f98a428c8b3c1", bytes = 130, encoding = "gb18030")]
+on_talk npc("杭州城/牛郎") id "talk\\杭州城\\牛郎.txt" vpath "\\Talk\\杭州城\\牛郎.txt" {
+    @1 proc Main {
+        @3 say("牛郎", "谢谢你帮忙，我们才能重新团聚。", portrait = "\\Head\\城镇\\公子\\010.img", id = "85ef64e679415f1b7a7bd7ae")
+        @4 run_task("\\Task\\活动\\牛郎奖励.txt", target = "task\\活动\\牛郎奖励.txt", resolution = "missing")
+    } @6
+}

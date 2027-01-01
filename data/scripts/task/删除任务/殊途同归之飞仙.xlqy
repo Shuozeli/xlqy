@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\殊途同归之飞仙.txt
+#[source(path = "Usr/GameServer/Task/删除任务/殊途同归之飞仙.txt", sha256 = "38418e7f5d15525ee2a9b803630e618ffb26010469356f634fa3469e4fc446ac", bytes = 241, encoding = "utf-8-sig")]
+script server "task\\删除任务\\殊途同归之飞仙.txt" vpath "\\Task\\删除任务\\殊途同归之飞仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($殊途同归之飞仙)
+        @3 if ($殊途同归之飞仙 >= 9) {
+            @4 SendMsgToSpc("该任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($殊途同归之飞仙)
+        @9 DelKillNpc("天宫刀兵")
+        @10 DelKillNpc("天兵统帅真身")
+    } @11
+}

@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\水落石出.txt
+#[source(path = "Usr/GameServer/Task/删除任务/水落石出.txt", sha256 = "d7496563302acf21dae85ea68dda47c7200d43e36d6e6ce0dbf61cf6c33a8dec", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\水落石出.txt" vpath "\\Task\\删除任务\\水落石出.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($水落石出)
+        @3 if ($水落石出 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($水落石出)
+        @8 SetTaskVar($水落石出, 0)
+        @9 SendMsgToSpc("水落石出已删除")
+    } @10
+}

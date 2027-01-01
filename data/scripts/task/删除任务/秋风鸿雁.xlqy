@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\秋风鸿雁.txt
+#[source(path = "Usr/GameServer/Task/删除任务/秋风鸿雁.txt", sha256 = "4c5755074a09884e6755e31e64e4f0c9c81a8d41c3f457bf939f13defb04fa2d", bytes = 360, encoding = "utf-8-sig")]
+script server "task\\删除任务\\秋风鸿雁.txt" vpath "\\Task\\删除任务\\秋风鸿雁.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($秋风鸿雁)
+        @3 if ($秋风鸿雁 < 13) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($秋风鸿雁)
+            @6 SetTaskVar($秋风鸿雁, 0)
+            @7 SendMsgToSpc("此任务已重置，请找慧明方丈重新接此任务！")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

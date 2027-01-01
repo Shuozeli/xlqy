@@ -1,0 +1,61 @@
+// Migrated from talk\杭州城\少林叛僧.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/少林叛僧.txt", sha256 = "84246e2c17181206464e188a220a31f3aea87fc41a714c30c485dbc15eed47cc", bytes = 2261, encoding = "utf-8-sig")]
+on_talk npc("杭州城/少林叛僧") id "talk\\杭州城\\少林叛僧.txt" vpath "\\Talk\\杭州城\\少林叛僧.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 36) {
+            @4 say("少林叛僧", "少林寺!!!哼.......", portrait = "\\Head\\城镇\\特色\\002.img", id = "bdf723dbcc94732788fc4045")
+            @5 return
+        } @6
+        @8 if ($无师自通 < 2) {
+            @9 say("少林叛僧", "什么破烂佛经......", portrait = "\\Head\\城镇\\特色\\002.img", id = "e682112ed57ea20244b077f2")
+            @10 return
+        } @11
+        @13 if ($少林叛僧 == 0) {
+            @14 run_task("\\Task\\杭州城\\找少林叛僧.txt", target = "task\\杭州城\\找少林叛僧.txt", resolution = "resolved")
+            @15 say("少林叛僧", "总有一天我会有钱,有权,有女人的!少林寺要不要我都没有关系,哼!", portrait = "\\Head\\城镇\\特色\\002.img", id = "31ed8c08ff12e5c4597bfb9c")
+            @16 say("主角", "听说你有一件宝贝？", portrait = "主角", id = "2b8e67b36dce71cae1f983e7")
+            @17 say("少林叛僧", "何仙姑的在世元神!", portrait = "\\Head\\城镇\\特色\\002.img", id = "4f0f0da5b6203b73340d3594")
+            @18 say("主角", "是了是了!让给我行不行!", portrait = "主角", id = "ae866a3d6e37ed44f803ba59")
+            @19 say("少林叛僧", "行,当然行了。我的条件不高,20个<color=255,128,0>天青石</color>，20个<color=255,128,0>上等紫檀木</color>.", portrait = "\\Head\\城镇\\特色\\002.img", id = "66b2611ecf2f60fb74190328")
+            @20 say("主角", "啊!这么多,能不能少一点？", portrait = "主角", id = "5f81703493a8ee3f8eab2cc7")
+            @21 say("少林叛僧", "不行!要不要随你！", portrait = "\\Head\\城镇\\特色\\002.img", id = "39c40bc76e251935d0f4a414")
+            @22 prompt_choice(speaker = "主角", portrait = "主角", id = "6237d8f9246ad8cdd6bd04d9", [1 => ("245e2c95b93541a6c5b643cd", "好的,我去找找看。"), 2 => ("2c1e044c8a6fd8296b3eec9f", "还是以后再说吧！")], args = ["主角", "主角", "好的,我去找找看。", "还是以后再说吧！", ""])
+            @23 read_choice($Sel)
+            @25 if ($Sel == 1) {
+                @26 say("少林叛僧", "这就对了！", portrait = "\\Head\\城镇\\特色\\002.img", id = "8084ed2b014288f9a8742214")
+                @27 SetTaskVar($少林叛僧, 1)
+                @28 AddTaskLog("【八仙】贪婪的叛僧")
+                @29 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @30 return
+            } @31
+            @33 say("少林叛僧", "那你还是想好了再来吧！", portrait = "\\Head\\城镇\\特色\\002.img", id = "8f8de221074a0ffe98a596fe")
+            @35 return
+        } @36
+        @38 if ($少林叛僧 == 1) {
+            @39 GetItem("天青石", 20, $tmp)
+            @40 if ($tmp < 20) {
+                @41 say("少林叛僧", "天青石不够啊！", portrait = "\\Head\\城镇\\特色\\002.img", id = "d3cbe19be4e4cac708c1e16b")
+                @42 return
+            } @43
+            @44 GetItem("上等紫檀木", 20, $tmp)
+            @45 if ($tmp < 20) {
+                @46 say("少林叛僧", "上等紫檀木不够啊！", portrait = "\\Head\\城镇\\特色\\002.img", id = "d9f710c19731262844e5e287")
+                @47 return
+            } @48
+            @50 say("少林叛僧", "嗯，这样最公道，东西给你了!", portrait = "\\Head\\城镇\\特色\\002.img", id = "1083aacc17d3583bdd498ede")
+            @51 run_task("\\Task\\杭州城\\少林叛僧的奖励.txt", target = "task\\杭州城\\少林叛僧的奖励.txt", resolution = "resolved")
+            @53 return
+        } @54
+        @56 if ($少林叛僧 >= 3) {
+            @57 GetItem("何仙姑元神", 1, $tmp)
+            @58 if ($tmp < 1) {
+                @59 say("少林叛僧", "一手交钱一手交货真是硬道理!!!", portrait = "\\Head\\城镇\\特色\\002.img", id = "95c87969421b1f26336d0bfa")
+                @60 run_task("\\Task\\杭州城\\补何仙姑元神.txt", target = "task\\杭州城\\补何仙姑元神.txt", resolution = "resolved")
+                @61 return
+            } @62
+            @63 say("少林叛僧", "少林寺...哼哼!!!", portrait = "\\Head\\城镇\\特色\\002.img", id = "27f138f3aa60c7c716cc8e07")
+            @64 return
+        } @65
+    } @66
+}

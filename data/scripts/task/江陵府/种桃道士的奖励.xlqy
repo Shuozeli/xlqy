@@ -1,0 +1,22 @@
+// Migrated from task\江陵府\种桃道士的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/种桃道士的奖励.txt", sha256 = "81e670aba61287d9a4a8b3551ff369db228924316fa9d2eac1bd581402549f4b", bytes = 305, encoding = "utf-8-sig")]
+script server "task\\江陵府\\种桃道士的奖励.txt" vpath "\\Task\\江陵府\\种桃道士的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 51) {
+            @4 return
+        } @5
+        @6 GetTaskLog($礼尚往来)
+        @7 if ($礼尚往来 == 0) {
+            @8 GetItem("蟠桃种子", 10, $ptz)
+            @9 if ($ptz < 10) {
+                @10 return
+            } @11
+            @12 TakeItem("蟠桃种子", 10)
+            @13 GiveItem("道士回信", 1)
+            @14 SetTaskLog($礼尚往来, 1)
+            @15 SetTaskVar($礼尚往来, 2)
+            @16 return
+        } @17
+    } @18
+}

@@ -1,0 +1,8 @@
+// Migrated from talk\江陵府\丝线商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/丝线商人.txt", sha256 = "60b86b4a443b3060292d359e6bb52b5f288ac6aa8800463ad7f880c94f7532bb", bytes = 153, encoding = "utf-8-sig")]
+on_talk npc("江陵府/丝线商人") id "talk\\江陵府\\丝线商人.txt" vpath "\\Talk\\江陵府\\丝线商人.txt" {
+    @1 proc Main {
+        @2 say("丝线商人", "各种丝线应有尽有，快来看看吧.", portrait = "head\\城镇\\老板娘\\005.Img", id = "a5062f83945dcca99e2b8f2f")
+        @3 Shop("\\shop\\江陵府\\丝线.txt")
+    } @4
+}

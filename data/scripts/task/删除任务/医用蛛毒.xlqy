@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\医用蛛毒.txt
+#[source(path = "Usr/GameServer/Task/删除任务/医用蛛毒.txt", sha256 = "c5bee5dce501f83ded00580d41d9f884da7736633805f920ff02f5849f61e855", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\删除任务\\医用蛛毒.txt" vpath "\\Task\\删除任务\\医用蛛毒.txt" {
+    @1 proc Main {
+        @2 if ($医用蛛毒 >= 0) {
+            @3 DeleTaskLog($医用蛛毒)
+            @4 SetTaskVar($医用蛛毒, 0)
+            @5 SendMsgToSpc("[医用蛛毒]已删除")
+            @6 return
+        } @7
+    } @8
+}

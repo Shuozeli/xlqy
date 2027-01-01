@@ -1,0 +1,17 @@
+// Migrated from task\特殊任务\循环\循控江陵.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/循控江陵.txt", sha256 = "b4d4cec358a327bc0cb0594557af04fec9bbc40839837ede8673b624c4561a93", bytes = 263, encoding = "utf-8-sig")]
+script server "task\\特殊任务\\循环\\循控江陵.txt" vpath "\\Task\\特殊任务\\循环\\循控江陵.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("钟步修", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有钟步修")
+            @5 return
+        } @6
+        @7 GetTaskValue("Day", "循环活动", $d)
+        @8 if ($d >= 10) {
+            @9 run_script("\\talk\\江陵府\\工作一.txt", target = "talk\\江陵府\\工作一.txt", resolution = "resolved")
+            @10 return
+        } @11
+        @12 run_script("\\talk\\江陵府\\工作二.txt", target = "talk\\江陵府\\工作二.txt", resolution = "resolved")
+    } @13
+}

@@ -1,0 +1,47 @@
+// Migrated from talk\杭州城\阿三.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/阿三.txt", sha256 = "c16a3ca025b1b30f85720a3725b20b2e9941fbaf0114bbe45ffe7d9d7bf89a80", bytes = 1614, encoding = "utf-8-sig")]
+on_talk npc("杭州城/阿三") id "talk\\杭州城\\阿三.txt" vpath "\\Talk\\杭州城\\阿三.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("阿三的烦恼", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("阿三", "实在是太感谢少侠了!", portrait = "\\Head\\城镇\\路人\\003.Img", id = "d205da6e6c5611e76b45f2df")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 11) {
+            @9 say("阿三", "我老婆好可怜啊!可惜你目前还帮不了我，唉，如何是好啊！", portrait = "\\Head\\城镇\\路人\\003.Img", id = "5f1d89c703d062e90be55fca")
+            @10 return
+        } @11
+        @12 if ($阿三的烦恼 < 1) {
+            @13 say("阿三", "我老婆好可怜啊!呜呜呜......", portrait = "\\Head\\城镇\\路人\\003.Img", id = "7ec1246688bf5422d76e7303")
+            @14 say("主角", "你老婆怎么了?", portrait = "主角", id = "abbe713916cb6ce9b55d881f")
+            @15 say("阿三", "她得了疟疾,已经奄奄一息了,她临死前还有一个小小的愿望!", portrait = "\\Head\\城镇\\路人\\003.Img", id = "3f45afa0b45d71b24ff8b7d4")
+            @16 say("主角", "什么愿望呢?", portrait = "主角", id = "8c206f0368f112e2b96f066d")
+            @17 say("阿三", "她说死后想用<color=255,128,0>20朵白玫瑰</color>铺满她的棺材!听说只有<color=255,128,0>天台山</color>才能收集到。", portrait = "\\Head\\城镇\\路人\\003.Img", id = "b411e05458b24d2eb36a91d3")
+            @18 say("阿三", "少侠可以帮我一下吗?", portrait = "\\Head\\城镇\\路人\\003.Img", id = "eb2c7b8d327db0b879c6b397")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "efe8b5ea2055192719770bd2", [1 => ("43e317b63d9e1ea65044f549", "接受"), 2 => ("a0b27f77685d05e62610dd98", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @20 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 say("阿三", "谢谢你!", portrait = "\\Head\\城镇\\路人\\003.Img", id = "3b85230017699d62bf39e88b")
+                @23 SetTaskVar($阿三的烦恼, 1)
+                @24 AddTaskLog("阿三的烦恼")
+                @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @26 return
+            } @27
+        } @28
+        @29 if ($阿三的烦恼 == 1) {
+            @30 GetItem("白玫瑰", 20, $bmg)
+            @31 if ($bmg < 20) {
+                @32 say("阿三", "还是无法铺满啊!", portrait = "\\Head\\城镇\\路人\\003.Img", id = "659e67710039782c88b178de")
+                @33 return
+            } @34
+            @35 say("阿三", "实在是太感谢少侠了!", portrait = "\\Head\\城镇\\路人\\003.Img", id = "d614c3c9981e9fa01ac5e12c")
+            @37 run_task("\\Task\\杭州城\\阿三奖励.txt", target = "task\\杭州城\\阿三奖励.txt", resolution = "resolved")
+            @38 return
+        } @39
+        @40 if ($阿三的烦恼 > 1) {
+            @41 say("阿三", "真是太感谢少侠了!", portrait = "\\Head\\城镇\\路人\\003.Img", id = "028cae7318bd51a0b5d01341")
+            @42 return
+        } @43
+    } @44
+}

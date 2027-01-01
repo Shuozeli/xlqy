@@ -1,0 +1,12 @@
+// Migrated from talk\杭州城\丫鬟小莲.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/丫鬟小莲.txt", sha256 = "79dc39f9c427f0299b41ce88c84177b1b2115390479a9ca45b104f060605f94d", bytes = 579, encoding = "utf-8-sig")]
+on_talk npc("杭州城/丫鬟小莲") id "talk\\杭州城\\丫鬟小莲.txt" vpath "\\Talk\\杭州城\\丫鬟小莲.txt" {
+    @1 proc Main {
+        @2 say("主角", "这位姑娘为什么一直偷着笑呢?", portrait = "主角", id = "915874a8aaefc9d340937737")
+        @3 say("丫鬟小莲", "嘘!小点声,我可以告诉你原因,不过千万不要让我家小姐知道.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "ce4d978ad292fc6b50c3b39c")
+        @4 say("主角", "你放心吧,我不会说出去的.", portrait = "主角", id = "47469d28adce9cd57d86d0cb")
+        @5 say("丫鬟小莲", "我家小姐想减肥,所以她每天除了逛街就是去骑马.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "b7d3764ef93615c899f5e968")
+        @6 say("主角", "这有什么值得笑的?", portrait = "主角", id = "fe380d44b04207094854d508")
+        @7 say("丫鬟小莲", "小姐体重如初,马在一个月之中瘦了八十斤.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "453870994972d1f2b449dc38")
+    } @8
+}

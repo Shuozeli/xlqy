@@ -1,0 +1,57 @@
+// Migrated from talk\奇石洞\百草仙.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/奇石洞/百草仙.txt", sha256 = "0d0ef0b0726877e5d32128f02054301e87c2392ee412a953d95ec9ad2ead3e9e", bytes = 2593, encoding = "utf-8-sig")]
+on_talk npc("奇石洞/百草仙") id "talk\\奇石洞\\百草仙.txt" vpath "\\Talk\\奇石洞\\百草仙.txt" {
+    @1 proc Main {
+        @2 if ($十方之墓 != 1) {
+            @3 say("百草仙", "噫？!这里的草药还是稍微少了些。", portrait = "\\head\\城镇\\老板\\028.Img", id = "d01b3ac832108b63a0cf03e6")
+            @4 return
+        } @5
+        @6 if ($采集仙芝 == 0) {
+            @7 say("主角", "是妙善让我来找你的。", portrait = "主角", id = "4227560286b3218aca9dd5cc")
+            @8 say("百草仙", "哦!!!慈航静斋？", portrait = "\\head\\城镇\\老板\\028.Img", id = "711d527237c76fa08f1588f7")
+            @9 say("主角", "？？？", portrait = "主角", id = "98c0aee72ce656b40bb1b8f6")
+            @10 GetSkillLevel("采集", $等级)
+            @11 if ($等级 < 3) {
+                @12 say("百草仙", "你的采集技能太低了，应该练习练习。", portrait = "\\head\\城镇\\老板\\028.Img", id = "77f2e0d01c5eae441033e9c5")
+                @13 say("主角", "我？", portrait = "主角", id = "6e4f047788bbcf1ff55cb76b")
+                @14 say("百草仙", "这样吧，你去帮我采集<color=255,128,0>洛羽仙芝</color>来吧。", portrait = "\\head\\城镇\\老板\\028.Img", id = "6e655f1aaa52f1d25e5a8ca6")
+                @15 say("主角", "我没听过这件东西？", portrait = "主角", id = "9bfb41f26f5570792444a092")
+                @16 say("百草仙", "那是因为你采集技能还不够高。你要知道，慈航静斋让你来我这里，就是为了让你修练自己的心性。你现在修为虽然已经不错了，但是另一方面却很不好。所以你应该锻炼锻炼。", portrait = "\\head\\城镇\\老板\\028.Img", id = "df9c213bdc7d8c36a3ff560a")
+                @17 prompt_choice(speaker = "主角", portrait = "主角", id = "80ffda595588c84e9d32d3f6", [1 => ("668f0a3fae26b51c1019cffe", "1、好吧!我去找就是了!"), 2 => ("df466108f489dda3cd3f59bd", "2、我可没空，我得想想!")], args = ["主角", "主角", "1、好吧!我去找就是了!", "2、我可没空，我得想想!", ""])
+                @18 read_choice($S)
+                @19 if ($S == 1) {
+                    @20 say("百草仙", "嗯!找到之后就来找我!", portrait = "\\head\\城镇\\老板\\028.Img", id = "9b83b6cf614fffe9ef42c02f")
+                    @21 AddTaskLog("采集仙芝")
+                    @22 run_task("\\task\\主线任务\\采集仙芝.txt", target = "task\\主线任务\\采集仙芝.txt", resolution = "resolved")
+                    @23 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                    @24 return
+                } @25
+                @26 say("百草仙", "(心道：全看你自己了。)", portrait = "\\head\\城镇\\老板\\028.Img", id = "15a77e49ca45b9ae8fd23757")
+                @27 return
+            } @28
+            @29 say("百草仙", "看你的采集技能不错。你去帮我采集<color=255,128,0>洛羽仙芝</color>来吧。", portrait = "\\head\\城镇\\老板\\028.Img", id = "37e2f4f19ee686b6a7542f10")
+            @30 prompt_choice(speaker = "主角", portrait = "主角", id = "753ddc5759bd582aeb818043", [1 => ("047b5e415f7c4d42788f2345", "1、好的，我去找就是了!"), 2 => ("122f8998aad01d8d0d82eb40", "2、我现在有别的事，我可没空。")], args = ["主角", "主角", "1、好的，我去找就是了!", "2、我现在有别的事，我可没空。", ""])
+            @31 read_choice($Sl)
+            @32 if ($Sl == 1) {
+                @33 say("百草仙", "嗯!找到之后就来找我!", portrait = "\\head\\城镇\\老板\\028.Img", id = "2c654e968bbf385ca7986612")
+                @34 AddTaskLog("采集仙芝")
+                @35 run_task("\\task\\主线任务\\采集仙芝.txt", target = "task\\主线任务\\采集仙芝.txt", resolution = "resolved")
+                @36 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @37 return
+            } @38
+            @39 say("百草仙", "(心道：全看你自己了。)", portrait = "\\head\\城镇\\老板\\028.Img", id = "b3627c107a44e414d74be59d")
+            @40 return
+        } @41
+        @42 if ($采集仙芝 == 1) {
+            @43 GetItem("洛羽仙芝", 1, $洛羽仙芝)
+            @44 if ($洛羽仙芝 < 1) {
+                @45 say("百草仙", "<color=255,128,0>洛羽仙芝</color>的数目不够", portrait = "\\head\\城镇\\老板\\028.Img", id = "5b5c94a4877ad1980487b3f1")
+                @46 return
+            } @47
+            @48 say("百草仙", "嗯,还不错,找到了洛羽仙芝。", portrait = "\\head\\城镇\\老板\\028.Img", id = "61c7199bfc524acbf1890fd3")
+            @49 run_task("\\task\\主线任务\\采集仙芝.txt", target = "task\\主线任务\\采集仙芝.txt", resolution = "resolved")
+            @50 return
+        } @51
+        @52 say("百草仙", "有了洛羽仙芝,离我大功告成就不远了。", portrait = "\\head\\城镇\\老板\\028.Img", id = "bfea52d927fa6f87894bedda")
+    } @53
+}

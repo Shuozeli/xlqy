@@ -1,0 +1,16 @@
+// Migrated from talk\仙霞岭秘道\巧姑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/仙霞岭秘道/巧姑.txt", sha256 = "94588f6115f39cf6f7e65eeccbb8615f95228bca702897f9e719709cf3ccad73", bytes = 485, encoding = "utf-8-sig")]
+on_talk npc("仙霞岭秘道/巧姑") id "talk\\仙霞岭秘道\\巧姑.txt" vpath "\\Talk\\仙霞岭秘道\\巧姑.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 4) {
+            @3 say("主角", "请问你是巧姑吗？", portrait = "主角", id = "93643010cbff28f2e987bf34")
+            @4 say("巧姑", "正是。请问有什么事吗？", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "f0b42b507a370c303c9f5bf5")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "bf39e3850dc116385a39459c")
+            @6 say("巧姑", "哦，谢谢你啊。", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "e3f35c0a2491718e230a01f1")
+            @7 run_task("\\Task\\主线任务\\巧姑的奖励.txt", target = "task\\主线任务\\巧姑的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @11 say("巧姑", "今天我要替天行道。", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "a9aba6336a4c61b6ebe83738")
+    } @12
+}

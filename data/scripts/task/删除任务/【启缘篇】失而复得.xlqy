@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\【启缘篇】失而复得.txt
+#[source(path = "Usr/GameServer/Task/删除任务/【启缘篇】失而复得.txt", sha256 = "bc44a39ecf381003c22c64d6b8100a87cc43246ae6384acf43c6de86d0332b5b", bytes = 322, encoding = "utf-8-sig")]
+script server "task\\删除任务\\【启缘篇】失而复得.txt" vpath "\\Task\\删除任务\\【启缘篇】失而复得.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】失而复得)
+        @3 if ($【启缘篇】失而复得 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($【启缘篇】失而复得)
+        @8 SetTaskVar($失而复得, 0)
+        @9 SendMsgToSpc("【启缘篇】失而复得已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

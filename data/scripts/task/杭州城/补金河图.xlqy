@@ -1,0 +1,19 @@
+// Migrated from task\杭州城\补金河图.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补金河图.txt", sha256 = "ff90d8e9a177cf96ab834a598abc6355ef806583a2b2de5eda31a21ea269b05f", bytes = 229, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补金河图.txt" vpath "\\Task\\杭州城\\补金河图.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 26) {
+            @4 return
+        } @5
+        @6 GetTaskLog($棋鬼黑白子)
+        @7 GetTaskLog($归还金河图)
+        @8 if ($棋鬼黑白子 < 1) {
+            @9 return
+        } @10
+        @11 if ($归还金河图 == 1) {
+            @12 return
+        } @13
+        @14 GiveItem("金河图", 1)
+    } @15
+}

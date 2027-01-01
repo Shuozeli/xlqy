@@ -1,0 +1,50 @@
+// Migrated from task\杭州城\再遇学徒奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/再遇学徒奖励.txt", sha256 = "902dba765fe3bac073bcbb2e2bfd84588d5fd4f9b11bd6f855933f016c4b0c6b", bytes = 810, encoding = "utf-8-sig")]
+script server "task\\杭州城\\再遇学徒奖励.txt" vpath "\\Task\\杭州城\\再遇学徒奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 32) {
+            @4 return
+        } @5
+        @6 GetTaskLog($再遇学徒)
+        @7 GetItem("五倍子", 5, $wbz)
+        @8 GetItem("灵芝", 5, $lz)
+        @9 GetItem("金龙石", 2, $jls)
+        @10 GetItem("秋风碧露", 2, $qfl)
+        @11 if ($再遇学徒 != 0) {
+            @12 return
+        } @13
+        @14 if ($wbz < 5) {
+            @15 return
+        } @16
+        @17 if ($lz < 5) {
+            @18 return
+        } @19
+        @20 if ($jls < 2) {
+            @21 return
+        } @22
+        @23 if ($qfl < 2) {
+            @24 return
+        } @25
+        @26 TakeItem("五倍子", 5)
+        @27 TakeItem("灵芝", 5)
+        @28 TakeItem("金龙石", 2)
+        @29 TakeItem("秋风碧露", 2)
+        @30 GiveGold(100)
+        @31 AddExp(12500)
+        @32 AddFame(1)
+        @33 Random($ran, 3)
+        @34 if ($ran == 1) {
+            @35 GiveTaskItem("混沌绿松石", 1, 0, 0)
+        } @36
+        @37 if ($ran == 2) {
+            @38 GiveTaskItem("黑暗闪灵钻", 1, 0, 0)
+        } @39
+        @40 if ($ran == 3) {
+            @41 GiveTaskItem("光之堇青石", 1, 0, 0)
+        } @42
+        @43 SetTaskLog($再遇学徒, 1)
+        @44 SetTaskVar($再遇学徒, 2)
+        @45 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @46
+}

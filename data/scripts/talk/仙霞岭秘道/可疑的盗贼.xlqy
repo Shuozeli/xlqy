@@ -1,0 +1,14 @@
+// Migrated from talk\仙霞岭秘道\可疑的盗贼.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\仙霞岭秘道\\可疑的盗贼.txt", sha256 = "4ae5911c33c409d77259100dac48cbb9f327f606b987bb2c3e405a24ddc7ca4c", bytes = 267, encoding = "gb18030")]
+on_talk npc("仙霞岭秘道/可疑的盗贼") id "talk\\仙霞岭秘道\\可疑的盗贼.txt" vpath "\\Talk\\仙霞岭秘道\\可疑的盗贼.txt" {
+    @1 proc Main {
+        @2 Random($R, 2)
+        @3 if ($R == 1) {
+            @4 say("可疑的盗贼", "你是怎么混进来的！快快受死！", portrait = "\\head\\邪派\\弟子\\001.Img", id = "7afef624160665f09fe5cd8a")
+        } @5
+        @6 if ($R == 2) {
+            @7 say("可疑的盗贼", "就凭你还想抓到我，真是笑话啊！", portrait = "\\head\\邪派\\弟子\\001.Img", id = "2495cc7f89b4099509b7f66a")
+        } @8
+        @9 run_task("\\task\\活动\\可疑强盗随机.txt", target = "task\\活动\\可疑强盗随机.txt", resolution = "missing")
+    } @10
+}

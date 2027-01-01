@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\惠延的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/惠延的奖励.txt", sha256 = "986a02b8b22f0d85d0f3ca5dc9b561b9abcf5647349d1e9aeef2ce6e93e8442d", bytes = 508, encoding = "utf-8-sig")]
+script server "task\\杭州城\\惠延的奖励.txt" vpath "\\Task\\杭州城\\惠延的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 42) {
+            @4 return
+        } @5
+        @6 GetTaskLog($神秘僧人)
+        @7 if ($神秘僧人 == 0) {
+            @8 GetItem("田螺壳", 20, $tlk)
+            @9 if ($tlk < 20) {
+                @10 return
+            } @11
+            @12 TakeItem("田螺壳", 20)
+            @13 AddExp(17100)
+            @14 AddFame(1)
+            @15 GetSex($S)
+            @16 if ($S == 0) {
+                @17 GiveTaskItem("情投意合", 1, 1, 4194312)
+            } @18
+            @19 if ($S == 1) {
+                @20 GiveTaskItem("灼热项链", 1, 1, 4194312)
+            } @21
+            @22 SetTaskLog($神秘僧人, 1)
+            @23 SetTaskVar($神秘僧人, 2)
+            @24 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @25 DelTaskVar("神秘僧人")
+            @26 return
+        } @27
+    } @29
+}

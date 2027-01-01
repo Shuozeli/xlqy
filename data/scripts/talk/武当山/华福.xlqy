@@ -1,0 +1,50 @@
+// Migrated from talk\武当山\华福.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武当山/华福.txt", sha256 = "87623fe8cc60606fe5155956af8ce1562104f13463c9fdd62f5551275cd12bcd", bytes = 2133, encoding = "utf-8-sig")]
+on_talk npc("武当山/华福") id "talk\\武当山\\华福.txt" vpath "\\Talk\\武当山\\华福.txt" {
+    @1 proc Main {
+        @2 if ($魔途献艺 < 2) {
+            @3 say("华福", "赶路可真累啊。", portrait = "\\head\\城镇\\家丁\\001.img", id = "7502c05e40d6449df2e55f31")
+            @4 return
+        } @5
+        @6 if ($魔途献艺 == 2) {
+            @7 say("华福", "糟了，好多魔物，我们被包围了！", portrait = "\\head\\城镇\\家丁\\002.img", id = "a0536252bcd45ce7493dccc9")
+            @8 say("华禄", "不要怕，我已经飞鸽传书给华大官人了，很快就会来救兵的。", portrait = "\\head\\城镇\\家丁\\001.img", id = "160c63286c0208add60629f6")
+            @9 say("主角", "这就是华氏药铺的药材车队？", portrait = "主角", id = "fd13ce1c2f2fc0e08f644514")
+            @10 say("华福", "你——你想做什么！住手！", portrait = "\\head\\城镇\\家丁\\002.img", id = "d80baa4c3208577a2ed154f5")
+            @11 say("主角", "交出药材能保你们不死，不要不识相！", portrait = "主角", id = "1f73b2a0dd48f9848a6d584a")
+            @12 say("华禄", "岂有此理！我和你拼了！", portrait = "\\head\\城镇\\家丁\\001.img", id = "3ddd7c4c771a65f2a774fcd3")
+            @13 say("主角", "不识好歹！", portrait = "主角", id = "bef2c38d23e2a7955134b244")
+            @14 AddEffect("\\Skill\\效果\\任务\\008.txt")
+            @15 say("华禄", "啊！你——好厉害！你和这些魔物是一伙的！", portrait = "\\head\\城镇\\家丁\\001.img", id = "9283ac2acf8e200af9b2327c")
+            @16 say("华福", "太好了，华仁大哥来了！大哥救我们！", portrait = "\\head\\城镇\\家丁\\002.img", id = "f5afffcdde3b659c3dd5ab7f")
+            @17 say("主角", "唉，本不想伤你们，别逼我！", portrait = "主角", id = "fbbd818909e479eb56386b8b")
+            @18 ResetKillNum($华仁)
+            @19 ResetKillNum($华府家丁)
+            @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @21 run_task("\\Task\\主线任务\\魔途献艺.txt", target = "task\\主线任务\\魔途献艺.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @24 if ($华仁 < 1) {
+            @25 say("华福", "太好了，华仁大哥来了！大哥救我们！", portrait = "\\head\\城镇\\家丁\\002.img", id = "6fe93f66a96a87dee90dc894")
+            @26 run_task("\\Task\\主线任务\\魔途献艺一.txt", target = "task\\主线任务\\魔途献艺一.txt", resolution = "resolved")
+            @27 return
+        } @28
+        @29 if ($华府家丁 < 3) {
+            @30 say("华福", "太好了，华仁大哥来了！大哥救我们！", portrait = "\\head\\城镇\\家丁\\002.img", id = "c9377d908d1a324f4cbf9bc9")
+            @31 run_task("\\Task\\主线任务\\魔途献艺一.txt", target = "task\\主线任务\\魔途献艺一.txt", resolution = "resolved")
+            @32 return
+        } @33
+        @34 if ($魔途献艺 == 3) {
+            @35 say("华福", "你——要杀要剐随便你！", portrait = "\\head\\城镇\\家丁\\002.img", id = "8c8d1b9507691781cb274129")
+            @36 say("主角", "哼哼，我还不屑杀你们这些小角色，这些药材我收下了，告辞！", portrait = "主角", id = "0a5452608ef5cc20c8bbb8f5")
+            @37 say("华禄", "我们早晚会报仇的！", portrait = "\\head\\城镇\\家丁\\001.img", id = "76236c912fcdf7e28abd4a41")
+            @38 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @39 run_task("\\Task\\主线任务\\魔途献艺.txt", target = "task\\主线任务\\魔途献艺.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @42 if ($魔途献艺 > 3) {
+            @43 say("华福", "哼，我们早晚会报仇的！", portrait = "\\head\\城镇\\家丁\\001.img", id = "0051d3021a6c98d1d2f9e4a9")
+            @44 return
+        } @45
+    } @46
+}

@@ -1,0 +1,27 @@
+// Migrated from talk\江陵府\小虎.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/小虎.txt", sha256 = "6dd98cd29472f7ef68bbca87ed5469b7f32fdf3fb9de3309d18c86c6ac193750", bytes = 1546, encoding = "utf-8-sig")]
+on_talk npc("江陵府/小虎") id "talk\\江陵府\\小虎.txt" vpath "\\Talk\\江陵府\\小虎.txt" {
+    @1 proc Main {
+        @2 Random($小丫, 2)
+        @3 if ($小丫 == 1) {
+            @4 say("主角", "你们在玩什么啊？", portrait = "主角", id = "642019a176ce7db07fcadb9a")
+            @5 say("小丫", "我们在玩过家家，我当妈妈，小虎当爸爸，大牛当孩子！", portrait = "\\head\\城镇\\小孩\\002.img", id = "0c468f715c07938d4a6acf62")
+            @6 say("大牛", "不，我不要当孩子！我要当爸爸！", portrait = "\\head\\城镇\\小孩\\004.img", id = "3530aa53a5cd56a6e23bd3f0")
+            @7 say("小虎", "不要，不要，我也要当爸爸！", portrait = "\\head\\城镇\\小孩\\008.img", id = "104818d83c98a71e62155da8")
+            @8 say("小丫", "不要争了，不要争了！你们谁敢到湖边,去摸那个怪小孩的金色虫子，谁就当爸爸好了！", portrait = "\\head\\城镇\\小孩\\002.img", id = "f62c9f7a08f470158ccdaf0c")
+            @9 say("小虎", "他好可怕，我不去！", portrait = "\\head\\城镇\\小孩\\008.img", id = "36074cc84d497f0b4d5f1cd4")
+            @10 say("大牛", "是啊，是啊！他的虫子也好可怕啊，我也不要去！", portrait = "\\head\\城镇\\小孩\\004.img", id = "d2e20710a120b1006183c30b")
+            @11 say("小丫", "那就听我的，不许再吵了！", portrait = "\\head\\城镇\\小孩\\002.img", id = "887c8a120d68c0eb08965e0f")
+            @12 say("主角", "金色的虫子？会是什么东西呢？", portrait = "主角", id = "938d63cd2fd0cd68deecdc9d")
+            @13 return
+        } @14
+        @16 if ($小丫 == 2) {
+            @17 say("小丫", "大牛，快来吃饭了，你看我给你盛了一大碗呢！", portrait = "\\head\\城镇\\小孩\\002.img", id = "3bbf20f9046f37f90c627945")
+            @18 say("大牛", "好啊，好啊，我饿了！（装出吃饭的样子）", portrait = "\\head\\城镇\\小孩\\004.img", id = "3fc6ba29080643b5460765b3")
+            @19 say("小虎", "大牛你怎么不吃啊~别光做动作啊！不听话爸爸打你哦！", portrait = "\\head\\城镇\\小孩\\008.img", id = "87b6511bac7c07bf443e2e80")
+            @20 say("大牛", "你当我跟你一样笨啊，我们这是过家家，又不是真饭！", portrait = "\\head\\城镇\\小孩\\004.img", id = "3ed753e4052039e6f8fc7689")
+            @21 say("主角", "。。。。。。", portrait = "主角", id = "84bc5dc19451594da4d85ac3")
+            @22 return
+        } @23
+    } @24
+}

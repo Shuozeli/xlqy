@@ -1,0 +1,58 @@
+// Migrated from talk\杭州城\钟兴.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/钟兴.txt", sha256 = "b03bb15ee67457f3f21ed3a6bc8c8932cbce981fe9adea712b0f8a8829958619", bytes = 2457, encoding = "utf-8-sig")]
+on_talk npc("杭州城/钟兴") id "talk\\杭州城\\钟兴.txt" vpath "\\Talk\\杭州城\\钟兴.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 36) {
+            @4 say("钟兴", "哼......", portrait = "\\Head\\城镇\\路人\\003.img", id = "5ea3bc83e8aaac863b0138c0")
+            @5 return
+        } @6
+        @8 if ($为蓝迦报仇 < 2) {
+            @9 say("钟兴", "离我远点......", portrait = "\\Head\\城镇\\路人\\003.img", id = "f222f38369d7f90a05822e85")
+            @10 return
+        } @11
+        @13 if ($钟离后人 == 0) {
+            @14 say("钟兴", "想不到躲了这么久，还是被人找到了!", portrait = "\\Head\\城镇\\路人\\003.img", id = "acadf17eed5203cb39f52628")
+            @15 say("主角", "你知道我找你？", portrait = "主角", id = "e466719cdf106b976040e97f")
+            @16 say("钟兴", "该来的终究会来，没什么知道不知道的!这都是注定的!来吧，你要是赢得了我，东西我就交给你!", portrait = "\\Head\\城镇\\路人\\003.img", id = "c21bd8e2e10509478685703d")
+            @17 say("主角", "这么爽快!", portrait = "主角", id = "da090ac70a505a61ca1da01c")
+            @18 ResetKillNum($钟兴)
+            @19 NpcAttack("钟兴")
+            @20 SetTaskVar($钟离后人, 1)
+            @21 return
+        } @22
+        @24 if ($钟离后人 == 1) {
+            @25 if ($钟兴 == 1) {
+                @26 say("钟兴", "唉，看来我还没有练到家啊!这东西就给你吧!", portrait = "\\Head\\城镇\\路人\\003.img", id = "bb3a5c7ef0bf8cd4f19101fe")
+                @27 run_task("\\Task\\杭州城\\寻找钟兴.txt", target = "task\\杭州城\\寻找钟兴.txt", resolution = "resolved")
+                @29 return
+            } @30
+            @31 say("钟兴", "赢了我再说!", portrait = "\\Head\\城镇\\路人\\003.img", id = "1d39999e41caa988cd24ef3c")
+            @32 ResetKillNum($钟兴)
+            @33 NpcAttack("钟兴")
+            @34 return
+        } @35
+        @38 if ($钟离后人 == 2) {
+            @39 GetItem("五香扇", 1, $扇子)
+            @40 if ($扇子 < 1) {
+                @41 say("钟兴", "唉，看来我还没有练到家啊!", portrait = "\\Head\\城镇\\路人\\003.img", id = "720a1b6a9f6c5b7a37366f75")
+                @42 return
+            } @43
+            @44 say("主角", "不对啊，我不是要这个!你搞错了。", portrait = "主角", id = "e86f18a5bb63db93bc88e275")
+            @45 say("钟兴", "我哪有搞错啊？找我的人都是打算得到我钟家秘传的五香扇，难道你不是？因为五香扇到我这一代只剩这最后一把了。", portrait = "\\Head\\城镇\\路人\\003.img", id = "5fa9998fedbe96d6bb3b82fe")
+            @46 say("主角", "我对你说的扇子没兴趣，我只想知道钟离权当年留下的元神是不是在你这里？", portrait = "主角", id = "365baaac3caaf6ca9ab60197")
+            @47 say("钟兴", "早就没在我这里了!", portrait = "\\Head\\城镇\\路人\\003.img", id = "e200ac09a149e4fc420390d5")
+            @48 say("主角", "那现在它在哪里？", portrait = "主角", id = "42e93dd27055ecf327b1717f")
+            @49 say("钟兴", "几天前卖给了一个叫做<color=255,128,64>断水流</color>的方士!听说他打算用那个修仙。反正我是不知道有什么用了，他价钱出得挺合理的，所以就卖给他了,他就住在<color=255,128,64>杭州城</color>!", portrait = "\\Head\\城镇\\路人\\003.img", id = "e5e896ca915158120fbcd227")
+            @50 say("主角", "这把扇子我要来也没用，你还是自己留着吧！", portrait = "主角", id = "f4987bb7819d21e8e6b36199")
+            @51 run_task("\\Task\\杭州城\\寻找钟兴.txt", target = "task\\杭州城\\寻找钟兴.txt", resolution = "resolved")
+            @54 AddTaskLog("【八仙】断水流")
+            @55 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @56 return
+        } @57
+        @60 if ($钟离后人 >= 3) {
+            @61 say("钟兴", "人活一世......", portrait = "\\Head\\城镇\\路人\\003.img", id = "1949846bebf414a2c8fd8100")
+            @62 return
+        } @63
+    } @64
+}

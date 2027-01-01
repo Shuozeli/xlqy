@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\马场风波.txt
+#[source(path = "Usr/GameServer/Task/删除任务/马场风波.txt", sha256 = "e9c2699ba40c0ac8774e539279babcb6219a69aa57fe8dfad72550eee21f0130", bytes = 266, encoding = "utf-8-sig")]
+script server "task\\删除任务\\马场风波.txt" vpath "\\Task\\删除任务\\马场风波.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($马场风波)
+        @3 if ($马场风波 == 0) {
+            @4 SetTaskVar($马场风波, 0)
+            @5 DeleTaskLog($马场风波)
+            @6 SendMsgToSpc("马场风波已删除")
+            @7 return
+        } @8
+        @9 SendMsgToSpc("马场风波已经完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

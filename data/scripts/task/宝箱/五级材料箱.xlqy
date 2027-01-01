@@ -1,0 +1,55 @@
+// Migrated from task\宝箱\五级材料箱.txt
+#[source(path = "Usr/GameServer/Task/宝箱/五级材料箱.txt", sha256 = "07dff6e27aed7dec6fa43beba745ebaa06d01ea71a1727910472189affb51d63", bytes = 877, encoding = "utf-8-sig")]
+script server "task\\宝箱\\五级材料箱.txt" vpath "\\Task\\宝箱\\五级材料箱.txt" {
+    @1 proc Main {
+        @2 if ($五级材料箱 == 0) {
+            @3 SendMsgToSpc("没有打开宝箱")
+            @4 return
+        } @5
+        @7 DelTaskLog($五级材料箱)
+        @8 Random($tmp, 5)
+        @9 if ($tmp == 1) {
+            @10 GiveItem("天兽令", 1)
+        } @11
+        @14 Random($ran, 13)
+        @15 if ($ran == 1) {
+            @16 GiveTaskItem("红宝石", 2, 0, 0)
+        } @17
+        @18 if ($ran == 2) {
+            @19 GiveTaskItem("蓝宝石", 2, 0, 0)
+        } @20
+        @21 if ($ran == 3) {
+            @22 GiveTaskItem("蛇皮", 2, 0, 0)
+        } @23
+        @24 if ($ran == 4) {
+            @25 GiveTaskItem("蛟筋", 2, 0, 0)
+        } @26
+        @27 if ($ran == 5) {
+            @28 GiveTaskItem("龙筋", 2, 0, 0)
+        } @29
+        @30 if ($ran == 6) {
+            @31 GiveTaskItem("金片", 2, 0, 0)
+        } @32
+        @33 if ($ran == 7) {
+            @34 GiveTaskItem("黑珍珠", 2, 0, 0)
+        } @35
+        @36 if ($ran == 8) {
+            @37 GiveTaskItem("虎眼石", 2, 0, 0)
+        } @38
+        @39 if ($ran == 9) {
+            @40 GiveTaskItem("蛋白石", 2, 0, 0)
+        } @41
+        @42 if ($ran == 10) {
+            @43 GiveTaskItem("橄榄石", 2, 0, 0)
+        } @44
+        @45 if ($ran == 11) {
+            @46 GiveTaskItem("黑曜石", 2, 0, 0)
+        } @47
+        @48 if ($ran == 12) {
+            @49 GiveTaskItem("黑陨石", 2, 0, 0)
+        } @50
+        @51 if ($ran == 13) {
+            @52 GiveTaskItem("七星阵", 2, 0, 0)
+        } @53
+    } @54
+}

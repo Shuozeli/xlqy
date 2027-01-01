@@ -1,0 +1,884 @@
+// Migrated from talk\太湖\四号天官.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\太湖\\四号天官.txt", sha256 = "a918c1fb8b41733cb1d5ce8ca6cab50acec051341a40bbe9bc95c047c64f2432", bytes = 26486, encoding = "gb18030")]
+on_talk npc("太湖/四号天官") id "talk\\太湖\\四号天官.txt" vpath "\\Talk\\太湖\\四号天官.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("五子闯天关", $wzctg)
+        @5 if ($wzctg == 4) {
+            @6 GetItem("参赛卷", 1, $csj)
+            @7 if ($csj < 1) {
+                @8 say("四号天官", "你没参赛卷吗？赶快找找，是不是丢了？", portrait = "\\head\\天宫\\076.Img", id = "6ae2011932513cd3b2c35e70")
+                @9 return
+            } @10
+            @11 say("四号天官", "我是四号天官，在此把守第四关。准备好了吗？我要出题了。", portrait = "\\head\\天宫\\076.Img", id = "3c613f6ec837585e1a163e1d")
+            @12 prompt_choice(speaker = "主角", portrait = "主角", id = "6058b322d86cd084917adb32", [1 => ("aa0a66d0d97f163e433e98ff", "准备好了"), 2 => ("f8cc00e37b01cff7b5d66b27", "还没准备好……")], args = ["主角", "主角", "准备好了", "还没准备好……", ""])
+            @13 read_choice($s)
+            @14 if ($s == 2) {
+                @15 return
+            } @16
+            @17 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @18 call QST
+            @19 return
+        } @20
+        @21 if ($wzctg == 24) {
+            @22 say("四号天官", "文关过了，接下来我要看看你的武力，去收服一只怪物吧。", portrait = "\\head\\天宫\\076.Img", id = "6ee38e4c9d1e9df0c2ef38da")
+            @23 run_task("\\task\\活动\\闯关打怪.txt", target = "task\\活动\\闯关打怪.txt", resolution = "missing")
+            @24 return
+        } @25
+        @26 if ($wzctg == 131) {
+            @27 if ($蛇精 < 1) {
+                @28 say("四号天官", "没有找到蛇精吗？就在太湖。", portrait = "\\head\\天宫\\076.Img", id = "28df817dcd5945f3f8e352e5")
+                @29 return
+            } @30
+            @31 if ($水草 < 1) {
+                @32 say("四号天官", "没有找到水草吗？就在太湖湖底。", portrait = "\\head\\天宫\\076.Img", id = "035b507b91c6ba119011eefb")
+                @33 return
+            } @34
+            @35 say("四号天官", "恭喜过关，去找五号天官吧！", portrait = "\\head\\天宫\\076.Img", id = "517dd35e24dc37910e753ffe")
+            @36 run_task("\\task\\活动\\闯关打怪.txt", target = "task\\活动\\闯关打怪.txt", resolution = "missing")
+            @37 return
+        } @38
+        @39 if ($wzctg == 132) {
+            @40 if ($蛇精 < 1) {
+                @41 say("四号天官", "没有找到蛇精吗？就在太湖。", portrait = "\\head\\天宫\\076.Img", id = "138b5f419d802b0abbf17916")
+                @42 return
+            } @43
+            @44 if ($螃蟹 < 1) {
+                @45 say("四号天官", "没有找到螃蟹吗？就在太湖湖底。", portrait = "\\head\\天宫\\076.Img", id = "971df73eb9d50eb930799271")
+                @46 return
+            } @47
+            @48 say("四号天官", "恭喜过关，去找五号天官吧！", portrait = "\\head\\天宫\\076.Img", id = "b02bb6eb14bcea1895f0a532")
+            @49 run_task("\\task\\活动\\闯关打怪.txt", target = "task\\活动\\闯关打怪.txt", resolution = "missing")
+            @50 return
+        } @51
+        @52 if ($wzctg == 133) {
+            @53 if ($蛇精 < 1) {
+                @54 say("四号天官", "没有找到蛇精吗？就在太湖。", portrait = "\\head\\天宫\\076.Img", id = "0ab5884bf0e2583355b767e3")
+                @55 return
+            } @56
+            @57 if ($田螺 < 1) {
+                @58 say("四号天官", "没有找到田螺吗？就在太湖湖底。", portrait = "\\head\\天宫\\076.Img", id = "dde03fc8ef43f725bac7ff46")
+                @59 return
+            } @60
+            @61 say("四号天官", "恭喜过关，去找五号天官吧！", portrait = "\\head\\天宫\\076.Img", id = "27658a523f2951e3dae8c98d")
+            @62 run_task("\\task\\活动\\闯关打怪.txt", target = "task\\活动\\闯关打怪.txt", resolution = "missing")
+            @63 return
+        } @64
+        @65 if ($wzctg == 134) {
+            @66 if ($蛇精 < 1) {
+                @67 say("四号天官", "没有找到蛇精吗？就在太湖。", portrait = "\\head\\天宫\\076.Img", id = "61d59494982f92d6cdb27cfd")
+                @68 return
+            } @69
+            @70 if ($龙虾 < 1) {
+                @71 say("四号天官", "没有找到龙虾吗？就在太湖湖底。", portrait = "\\head\\天宫\\076.Img", id = "2336b91c53201940bbcd6961")
+                @72 return
+            } @73
+            @74 say("四号天官", "恭喜过关，去找五号天官吧！", portrait = "\\head\\天宫\\076.Img", id = "6107ea90a35b6cfcf60daa22")
+            @75 run_task("\\task\\活动\\闯关打怪.txt", target = "task\\活动\\闯关打怪.txt", resolution = "missing")
+            @76 return
+        } @77
+        @78 say("四号天官", "还没闯过天关吗？要加油了！", portrait = "\\head\\天宫\\076.Img", id = "ca87c7aac1dcb0e83035f695")
+    } @80
+    @83 proc QST {
+        @84 Random($r, 50)
+        @85 if ($r == 1) {
+            @86 say("四号天官", "四角鹿是哪里的怪？", portrait = "\\head\\天宫\\076.Img", id = "5c2462dab78771a1f7883cdf")
+            @87 prompt_choice(speaker = "四角鹿是哪里的怪？", portrait = "主角", id = "068ce91297ab4fe4bb2debcb", [1 => ("3ea38af8a29ee1576b0239c8", "1、天目山"), 2 => ("269b6070a709c6c66762303d", "2、雁荡山"), 3 => ("6dcfd098ad1357a625cd6723", "3、巫山")], args = ["主角", "四角鹿是哪里的怪？", "1、天目山", "2、雁荡山", "3、巫山", ""])
+            @88 read_choice($s)
+            @89 if ($s != 1) {
+                @90 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "86495264dfcff6a9fb13a787")
+                @91 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @92 return
+            } @93
+            @94 if ($s == 1) {
+                @95 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "59b16199daa95c60497fb5ef")
+                @96 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @97 return
+            } @98
+            @99 return
+        } @100
+        @101 if ($r == 2) {
+            @102 say("四号天官", "相思藤是哪张地图的怪？", portrait = "\\head\\天宫\\076.Img", id = "c796907dc21b00d75b8a4191")
+            @103 prompt_choice(speaker = "相思藤是哪张地图的怪？", portrait = "主角", id = "f388be634fb71b4e8283102f", [1 => ("ab7248c79bb8dd68218e2e05", "1、仙霞岭"), 2 => ("38d5f2683c3b4d7e6c6004e5", "2、奇石洞"), 3 => ("b8178c99ef322e243055f331", "3、江陵府")], args = ["主角", "相思藤是哪张地图的怪？", "1、仙霞岭", "2、奇石洞", "3、江陵府", ""])
+            @104 read_choice($s)
+            @105 if ($s != 3) {
+                @106 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "adbd435babbb849bd6c9f424")
+                @107 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @108 return
+            } @109
+            @110 if ($s == 3) {
+                @111 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "56a41dee71f87837db95f09a")
+                @112 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @113 return
+            } @114
+            @115 return
+        } @116
+        @117 if ($r == 3) {
+            @118 say("四号天官", "龙女是哪张地图的怪？", portrait = "\\head\\天宫\\076.Img", id = "a7929b4fad5d2566b59378c1")
+            @119 prompt_choice(speaker = "龙女是哪张地图的怪？", portrait = "主角", id = "5fd97cab20936824ed2b12ac", [1 => ("c3ed41b2f745811c2d3357ef", "1、太湖"), 2 => ("2b6233e715691cebdaa12fcd", "2、太湖湖底"), 3 => ("ca3ca97869adf308a04a0a33", "3、洞庭湖湖底")], args = ["主角", "龙女是哪张地图的怪？", "1、太湖", "2、太湖湖底", "3、洞庭湖湖底", ""])
+            @120 read_choice($s)
+            @121 if ($s != 2) {
+                @122 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "a237626ab184280e7c22d324")
+                @123 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @124 return
+            } @125
+            @126 if ($s == 2) {
+                @127 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "8534bd4bef5464c0bd6b5475")
+                @128 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @129 return
+            } @130
+            @131 return
+        } @132
+        @133 if ($r == 4) {
+            @134 say("四号天官", "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", portrait = "\\head\\天宫\\076.Img", id = "f83f1542e5bb96998cd0fbde")
+            @135 prompt_choice(speaker = "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", portrait = "主角", id = "c268577340501af90378e6dd", [1 => ("78888a33c2fce73eadd3cdfa", "1、巨斧强盗"), 2 => ("5f2a1a6d7810d781a4986a66", "2、吸血蝙蝠"), 3 => ("59d57bec9ae270d86c2bdd60", "3、一样高")], args = ["主角", "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", "1、巨斧强盗", "2、吸血蝙蝠", "3、一样高", ""])
+            @136 read_choice($s)
+            @137 if ($s != 2) {
+                @138 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "3538fea1971590816600d165")
+                @139 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @140 return
+            } @141
+            @142 if ($s == 2) {
+                @143 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "3f2e6f636d1d9d7176281046")
+                @144 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @145 return
+            } @146
+            @147 return
+        } @148
+        @149 if ($r == 5) {
+            @150 say("四号天官", "与天目山相邻的是天台山吗？", portrait = "\\head\\天宫\\076.Img", id = "a6cd9e26f88d40915a0a91c3")
+            @151 prompt_choice(speaker = "与天目山相邻的是天台山吗？", portrait = "主角", id = "bd7b88a3879a0688c1f4b537", [1 => ("bdee46c737ccedfe1e93ba99", "1、是"), 2 => ("cd7c1c3e816d7be14ea0b103", "2、不是")], args = ["主角", "与天目山相邻的是天台山吗？", "1、是", "2、不是", ""])
+            @152 read_choice($s)
+            @153 if ($s != 2) {
+                @154 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "9e7a26c6f5951f9554b0cfe8")
+                @155 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @156 return
+            } @157
+            @158 if ($s == 2) {
+                @159 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "dd58cf85ef78e8740975d814")
+                @160 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @161 return
+            } @162
+            @163 return
+        } @164
+        @165 if ($r == 6) {
+            @166 say("四号天官", "游戏中太湖在杭州城哪边？", portrait = "\\head\\天宫\\076.Img", id = "8e4a9d98bacc4a12dcf3b6ac")
+            @167 prompt_choice(speaker = "游戏中太湖在杭州城哪边？", portrait = "主角", id = "7a5c76e43c7c56f4a910d276", [1 => ("5a20ab7b9196637a0b7614cb", "1、东边"), 2 => ("0a7890b9562d25e5da6d5a21", "2、西边"), 3 => ("fbc6e1bcaaada2b1d5e502ec", "3、北边")], args = ["主角", "游戏中太湖在杭州城哪边？", "1、东边", "2、西边", "3、北边", ""])
+            @168 read_choice($s)
+            @169 if ($s != 3) {
+                @170 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "6deedbc6841492bdfa2aec76")
+                @171 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @172 return
+            } @173
+            @174 if ($s == 3) {
+                @175 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "5a280cef2601f513b37b3f3d")
+                @176 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @177 return
+            } @178
+            @179 return
+        } @180
+        @181 if ($r == 7) {
+            @182 say("四号天官", "七星洞在天台山吗？", portrait = "\\head\\天宫\\076.Img", id = "4e4c94d3f2470b5dae65eb73")
+            @183 prompt_choice(speaker = "七星洞在天台山吗？", portrait = "主角", id = "0f4d37cdf74e1eb58ba675b1", [1 => ("61ce07e3b81d5679e0877e67", "1、是的"), 2 => ("77424c7b89fe9028e9aa91b4", "2、不是")], args = ["主角", "七星洞在天台山吗？", "1、是的", "2、不是", ""])
+            @184 read_choice($s)
+            @185 if ($s != 1) {
+                @186 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "8e4e27a32f9b1e73ff502e03")
+                @187 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @188 return
+            } @189
+            @190 if ($s == 1) {
+                @191 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "e68fdf8da88a62f51c372b6c")
+                @192 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @193 return
+            } @194
+            @195 return
+        } @196
+        @197 if ($r == 8) {
+            @198 say("四号天官", "花雨洞在哪里？", portrait = "\\head\\天宫\\076.Img", id = "ad52ddfd28fdfafb11613edf")
+            @199 prompt_choice(speaker = "花雨洞在哪里？", portrait = "主角", id = "fafaa8025cf07f7c145f94a9", [1 => ("6526aeb32f402efebf1ef300", "1、天台山"), 2 => ("12c728ff017deace91b0816c", "2、天目山"), 3 => ("e7c4c759c75011aa9d347123", "3、雁荡山")], args = ["主角", "花雨洞在哪里？", "1、天台山", "2、天目山", "3、雁荡山", ""])
+            @200 read_choice($s)
+            @201 if ($s != 2) {
+                @202 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "0f1721bdaefe62a551eae06d")
+                @203 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @204 return
+            } @205
+            @206 if ($s == 2) {
+                @207 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "9053550a5004c8fba4e4856f")
+                @208 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @209 return
+            } @210
+            @211 return
+        } @212
+        @213 if ($r == 9) {
+            @214 say("四号天官", "装备的类别由低到高依次是？", portrait = "\\head\\天宫\\076.Img", id = "2e24513ce1d0b6492843e593")
+            @215 prompt_choice(speaker = "装备的类别由低到高依次是？", portrait = "主角", id = "cfe1ce59372101512f122303", [1 => ("9e266d55ad918a8ad1e38ab3", "1、凡、法、宝、神、仙"), 2 => ("18b5937c10e7e37a3d4f2785", "2、凡、法、仙、宝、神"), 3 => ("2add0805b7c18a3c7eeba7b3", "3、凡、法、宝、仙、神")], args = ["主角", "装备的类别由低到高依次是？", "1、凡、法、宝、神、仙", "2、凡、法、仙、宝、神", "3、凡、法、宝、仙、神", ""])
+            @216 read_choice($s)
+            @217 if ($s != 3) {
+                @218 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "056e5be16e030518f392f64b")
+                @219 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @220 return
+            } @221
+            @222 if ($s == 3) {
+                @223 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "ada5fa262c606237c3e8ba18")
+                @224 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @225 return
+            } @226
+            @227 return
+        } @228
+        @229 if ($r == 10) {
+            @230 say("四号天官", "加属性点时加力量会增加物理防御吗？", portrait = "\\head\\天宫\\076.Img", id = "32d583251992740719247651")
+            @231 prompt_choice(speaker = "加属性点时加力量会增加物理防御吗？", portrait = "主角", id = "7169aaff7ec3f658100ce071", [1 => ("b3066a73e7c6d5573c864645", "1、会"), 2 => ("4618f6ffd29d7c61d6327acb", "2、不会")], args = ["主角", "加属性点时加力量会增加物理防御吗？", "1、会", "2、不会", ""])
+            @232 read_choice($s)
+            @233 if ($s != 1) {
+                @234 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "7916cf914d1ca9bab18cd427")
+                @235 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @236 return
+            } @237
+            @238 if ($s == 1) {
+                @239 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "81c5182f26e38b3ea4d50cd4")
+                @240 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @241 return
+            } @242
+            @243 return
+        } @244
+        @245 if ($r == 11) {
+            @246 say("四号天官", "五行相克中，火克什么？", portrait = "\\head\\天宫\\076.Img", id = "c8d16c1e9542180cb0032cf4")
+            @247 prompt_choice(speaker = "五行相克中，火克什么？", portrait = "主角", id = "6a56598d4d985318d4dc9fac", [1 => ("46e5704d2de1e810c9942772", "1、水"), 2 => ("6e295324be21df6b1ba734cb", "2、木"), 3 => ("b2e325c02745eb57b0f7e341", "3、金")], args = ["主角", "五行相克中，火克什么？", "1、水", "2、木", "3、金", ""])
+            @248 read_choice($s)
+            @249 if ($s != 3) {
+                @250 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "28855259427b7d18daf3bee6")
+                @251 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @252 return
+            } @253
+            @254 if ($s == 3) {
+                @255 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "6b3360a555fb58580f3ea864")
+                @256 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @257 return
+            } @258
+            @259 return
+        } @260
+        @261 if ($r == 12) {
+            @262 say("四号天官", "五行相克中，水克什么？", portrait = "\\head\\天宫\\076.Img", id = "acf236fdd878045e444e2890")
+            @263 prompt_choice(speaker = "五行相克中，水克什么？", portrait = "主角", id = "d5504ddbfa4ba631b2dfbfff", [1 => ("d08ced4ccef1b236b74742db", "1、火"), 2 => ("e8b4e693d57570d407ce762b", "2、木"), 3 => ("2394e8e9320959bdcc623ee6", "3、土")], args = ["主角", "五行相克中，水克什么？", "1、火", "2、木", "3、土", ""])
+            @264 read_choice($s)
+            @265 if ($s != 1) {
+                @266 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "84b5d059d09e1ed3d8cbe725")
+                @267 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @268 return
+            } @269
+            @270 if ($s == 1) {
+                @271 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "ba4d3a45a3e7ea68bd47e548")
+                @272 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @273 return
+            } @274
+            @275 return
+        } @276
+        @277 if ($r == 13) {
+            @278 say("四号天官", "五行相生中，什么生土？", portrait = "\\head\\天宫\\076.Img", id = "3018cc0aa902f40c60526bba")
+            @279 prompt_choice(speaker = "五行相生中，什么生土？", portrait = "主角", id = "953256953f653bc25550dd01", [1 => ("1f080ada7db4e13fd7d99fca", "1、火"), 2 => ("cddc95ada2caf0614cae9eaa", "2、木"), 3 => ("94a2ceed4b618b3f9b208f14", "3、金")], args = ["主角", "五行相生中，什么生土？", "1、火", "2、木", "3、金", ""])
+            @280 read_choice($s)
+            @281 if ($s != 1) {
+                @282 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "f4b38c2d151f0aafc61cffab")
+                @283 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @284 return
+            } @285
+            @286 if ($s == 1) {
+                @287 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "f44e0d89abcabf53cdd2e8a5")
+                @288 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @289 return
+            } @290
+            @291 return
+        } @292
+        @293 if ($r == 14) {
+            @294 say("四号天官", "五行相生中，什么生金？", portrait = "\\head\\天宫\\076.Img", id = "e5ede3510eebe50228724184")
+            @295 prompt_choice(speaker = "五行相生中，什么生金？", portrait = "主角", id = "373f70a646015fc348f20ac5", [1 => ("1280cbd9b23d106ed1baa479", "1、火"), 2 => ("13a14c7674c1f10ff791bf29", "2、木"), 3 => ("415661eea5afb95d7fef1a4c", "3、土")], args = ["主角", "五行相生中，什么生金？", "1、火", "2、木", "3、土", ""])
+            @296 read_choice($s)
+            @297 if ($s != 3) {
+                @298 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "0a0d98cb055cd67335b53eb3")
+                @299 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @300 return
+            } @301
+            @302 if ($s == 3) {
+                @303 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "fcabe5766e57e8856d167c1f")
+                @304 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @305 return
+            } @306
+            @307 return
+        } @308
+        @309 if ($r == 15) {
+            @310 say("四号天官", "与百草堂有关的NPC是？", portrait = "\\head\\天宫\\076.Img", id = "6f1d33721bd5a0e90a0da268")
+            @311 prompt_choice(speaker = "与百草堂有关的NPC是？", portrait = "主角", id = "f7b0819e93e772fa705bff47", [1 => ("091a9ed6b2b72b9ecb62872a", "1、章大夫"), 2 => ("82cf5a89a031c6ba1bfe231c", "2、官府师爷"), 3 => ("10c1a8f5c3a8bc19577481c5", "3、白夫子")], args = ["主角", "与百草堂有关的NPC是？", "1、章大夫", "2、官府师爷", "3、白夫子", ""])
+            @312 read_choice($s)
+            @313 if ($s != 2) {
+                @314 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "2df208be9a92239f11dae6cc")
+                @315 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @316 return
+            } @317
+            @318 if ($s == 2) {
+                @319 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "4a2db05a8ef21108299bc0e1")
+                @320 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @321 return
+            } @322
+            @323 return
+        } @324
+        @325 if ($r == 16) {
+            @326 say("四号天官", "千年之恋任务可以重复做吗？", portrait = "\\head\\天宫\\076.Img", id = "7018f5ef3f2b0d5cf515240f")
+            @327 prompt_choice(speaker = "千年之恋任务可以重复做吗？", portrait = "主角", id = "83c85e8c21ba117786967405", [1 => ("3bea617cded31e61d05b722a", "1、可以"), 2 => ("e3032e8a9ba8a09fa235cce3", "2、不可以")], args = ["主角", "千年之恋任务可以重复做吗？", "1、可以", "2、不可以", ""])
+            @328 read_choice($s)
+            @329 if ($s != 1) {
+                @330 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "ae34555ede834280055ff024")
+                @331 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @332 return
+            } @333
+            @334 if ($s == 1) {
+                @335 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "f5d02229919155909e78444d")
+                @336 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @337 return
+            } @338
+            @339 return
+        } @340
+        @341 if ($r == 17) {
+            @342 say("四号天官", "花雨洞二层可以随时进入吗？", portrait = "\\head\\天宫\\076.Img", id = "08581c7c03106ad39a925149")
+            @343 prompt_choice(speaker = "花雨洞二层可以随时进入吗？", portrait = "主角", id = "c4323dca31f868d185de18d1", [1 => ("b8e941eca22d082b28d39747", "1、可以"), 2 => ("53f05086e2522dfc7503c1dc", "2、不可以")], args = ["主角", "花雨洞二层可以随时进入吗？", "1、可以", "2、不可以", ""])
+            @344 read_choice($s)
+            @345 if ($s != 2) {
+                @346 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "88fe3b32c3042c89720aff37")
+                @347 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @348 return
+            } @349
+            @350 if ($s == 2) {
+                @351 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "2de9670045e1ad60fbb466b6")
+                @352 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @353 return
+            } @354
+            @355 return
+        } @356
+        @357 if ($r == 18) {
+            @358 say("四号天官", "送桂花糕的任务中是把桂花糕送给谁？", portrait = "\\head\\天宫\\076.Img", id = "e0996986847594452a2a9d39")
+            @359 prompt_choice(speaker = "送桂花糕的任务中是把桂花糕送给谁？", portrait = "主角", id = "12bf5efe0eb10653cdec176a", [1 => ("e4d84cf9474969b027fa6537", "1、丫鬟月娥"), 2 => ("9a6d87fabb059536bc78a715", "2、丫鬟翠霞"), 3 => ("c483a671597864c09946b443", "3、丫鬟翠玉")], args = ["主角", "送桂花糕的任务中是把桂花糕送给谁？", "1、丫鬟月娥", "2、丫鬟翠霞", "3、丫鬟翠玉", ""])
+            @360 read_choice($s)
+            @361 if ($s != 2) {
+                @362 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "9ff0036f12847547b467cd31")
+                @363 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @364 return
+            } @365
+            @366 if ($s == 2) {
+                @367 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "7ce537b2bbe95784818b1b87")
+                @368 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @369 return
+            } @370
+            @371 return
+        } @372
+        @373 if ($r == 19) {
+            @374 say("四号天官", "送桂花糕的任务中是帮谁送桂花糕？", portrait = "\\head\\天宫\\076.Img", id = "fca9b71a78121377b7f93bbc")
+            @375 prompt_choice(speaker = "送桂花糕的任务中是帮谁送桂花糕？", portrait = "主角", id = "72decf3431d3d2367474e752", [1 => ("87efd7bc532e99b033c641ae", "1、丫鬟月娥"), 2 => ("a8d0501e1c828714bd6a88f2", "2、丫鬟翠霞"), 3 => ("59e27d501566141f62cb2c2f", "3、丫鬟翠玉")], args = ["主角", "送桂花糕的任务中是帮谁送桂花糕？", "1、丫鬟月娥", "2、丫鬟翠霞", "3、丫鬟翠玉", ""])
+            @376 read_choice($s)
+            @377 if ($s != 1) {
+                @378 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "35752c4b20ec1cae6c5f3fd2")
+                @379 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @380 return
+            } @381
+            @382 if ($s == 1) {
+                @383 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "b9b1ea72165dd25cac0174d2")
+                @384 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @385 return
+            } @386
+            @387 return
+        } @388
+        @389 if ($r == 20) {
+            @390 say("四号天官", "兄弟情深任务中，谁是哥哥？", portrait = "\\head\\天宫\\076.Img", id = "8ac60dd51b0456735d392ed3")
+            @391 prompt_choice(speaker = "兄弟情深任务中，谁是哥哥？", portrait = "主角", id = "927afbf1695f8f4a908ca278", [1 => ("2ad26e943573b2c03a6a40de", "1、莫再讲"), 2 => ("e82c80eee4b0357cc8f62051", "2、莫再提")], args = ["主角", "兄弟情深任务中，谁是哥哥？", "1、莫再讲", "2、莫再提", ""])
+            @392 read_choice($s)
+            @393 if ($s != 2) {
+                @394 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "649042cb44cf258e26d57423")
+                @395 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @396 return
+            } @397
+            @398 if ($s == 2) {
+                @399 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "bb7a2c97796567d1cc40ae77")
+                @400 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @401 return
+            } @402
+            @403 return
+        } @404
+        @405 if ($r == 21) {
+            @406 say("四号天官", "仇恨东来的任务中，东来为什么仇恨狼群？", portrait = "\\head\\天宫\\076.Img", id = "b91872e8c17fb77e8f6a18bc")
+            @407 prompt_choice(speaker = "仇恨东来的任务中，东来为什么仇恨狼群？", portrait = "主角", id = "5f6320ed527a6f851c84d2f2", [1 => ("644960220e79f369dccd7133", "1、狼群咬伤了自己"), 2 => ("041a93ac36c81c07affad098", "2、狼群咬死了表妹")], args = ["主角", "仇恨东来的任务中，东来为什么仇恨狼群？", "1、狼群咬伤了自己", "2、狼群咬死了表妹", ""])
+            @408 read_choice($s)
+            @409 if ($s != 2) {
+                @410 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "2eb9b728302368926990b39b")
+                @411 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @412 return
+            } @413
+            @414 if ($s == 2) {
+                @415 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "3b632cbd59de814dc49d0ef6")
+                @416 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @417 return
+            } @418
+            @419 return
+        } @420
+        @421 if ($r == 22) {
+            @422 say("四号天官", "帮助凤仙的任务中，行脚商为什么换掉麝香？", portrait = "\\head\\天宫\\076.Img", id = "2c0ca1814983a8d6313378b0")
+            @423 prompt_choice(speaker = "帮助凤仙的任务中，行脚商为什么换掉麝香？", portrait = "主角", id = "47ba32b6704ddfac0cb9355b", [1 => ("40f6c7306500c43f9ab33826", "1、为了养家糊口"), 2 => ("5e14f987a4ea0ba1c95c4b4e", "2、被强盗所逼")], args = ["主角", "帮助凤仙的任务中，行脚商为什么换掉麝香？", "1、为了养家糊口", "2、被强盗所逼", ""])
+            @424 read_choice($s)
+            @425 if ($s != 2) {
+                @426 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "c2a751d6296066c1810ec8af")
+                @427 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @428 return
+            } @429
+            @430 if ($s == 2) {
+                @431 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "375a67a8b92c563d48666657")
+                @432 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @433 return
+            } @434
+            @435 return
+        } @436
+        @437 if ($r == 23) {
+            @438 say("四号天官", "孝感动天任务中，宝莲灯是从谁手里得到的？", portrait = "\\head\\天宫\\076.Img", id = "7ccd1345d29ba7f8fabe765c")
+            @439 prompt_choice(speaker = "孝感动天任务中，宝莲灯是从谁手里得到的？", portrait = "主角", id = "bf3f98d67a9b43a58bf8c1a5", [1 => ("ba823e8550b1eb5ba0f55fb3", "1、沉香"), 2 => ("6422397da49d2e2cc0d72ecd", "2、小九"), 3 => ("e896bf7c593bd92d15584c7f", "3、土地佬儿")], args = ["主角", "孝感动天任务中，宝莲灯是从谁手里得到的？", "1、沉香", "2、小九", "3、土地佬儿", ""])
+            @440 read_choice($s)
+            @441 if ($s != 3) {
+                @442 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "231a6178f14e422691458467")
+                @443 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @444 return
+            } @445
+            @446 if ($s == 3) {
+                @447 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "d2f87669a82f5656e31d1abb")
+                @448 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @449 return
+            } @450
+            @451 return
+        } @452
+        @453 if ($r == 24) {
+            @454 say("四号天官", "上下坐骑的快捷键是哪个键？", portrait = "\\head\\天宫\\076.Img", id = "0f6ebd338c785118f35a66ee")
+            @455 prompt_choice(speaker = "上下坐骑的快捷键是哪个键？", portrait = "主角", id = "a6071268078534ff0be3f033", [1 => ("20a7383cc4c5a8f31f1e68b7", "1、Q"), 2 => ("1dcfe430ccb970a9767b1d9d", "2、Z"), 3 => ("596d19fe4dfafa4eeed59f2f", "3、O")], args = ["主角", "上下坐骑的快捷键是哪个键？", "1、Q", "2、Z", "3、O", ""])
+            @456 read_choice($s)
+            @457 if ($s != 1) {
+                @458 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "c24bb47f4a91eb57e59c8b77")
+                @459 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @460 return
+            } @461
+            @462 if ($s == 1) {
+                @463 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "cc575c556c70c9466eccf845")
+                @464 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @465 return
+            } @466
+            @467 return
+        } @468
+        @469 if ($r == 25) {
+            @470 say("四号天官", "查看道具装备的快捷键是哪个？", portrait = "\\head\\天宫\\076.Img", id = "911efae5e403920b68de72e5")
+            @471 prompt_choice(speaker = "查看道具装备的快捷键是哪个？", portrait = "主角", id = "7e09f0ae4eab47bc1f8269b1", [1 => ("b0e215f8700969ac334038ac", "1、E"), 2 => ("3d2de41327d89a84c9252816", "2、C"), 3 => ("52f637d207478e6b147bf28a", "3、I")], args = ["主角", "查看道具装备的快捷键是哪个？", "1、E", "2、C", "3、I", ""])
+            @472 read_choice($s)
+            @473 if ($s != 1) {
+                @474 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "e7c0ff914aa318e8dde47732")
+                @475 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @476 return
+            } @477
+            @478 if ($s == 1) {
+                @479 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "c82fe846df9bf551bb880bdc")
+                @480 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @481 return
+            } @482
+            @483 return
+        } @484
+        @485 if ($r == 26) {
+            @486 say("四号天官", "端午节除了叫五毒节，还叫什么节？", portrait = "\\head\\天宫\\076.Img", id = "60a95dbbc1ed712cc42fbacb")
+            @487 prompt_choice(speaker = "端午节除了叫五毒节，还叫什么节？", portrait = "主角", id = "2fed792e54d92667d1a8173e", [1 => ("2c6cd5113f14c655ca36cbcb", "1、春忙节"), 2 => ("1f67d900974f1ca534539381", "2、娃娃节")], args = ["主角", "端午节除了叫五毒节，还叫什么节？", "1、春忙节", "2、娃娃节", ""])
+            @488 read_choice($s)
+            @489 if ($s != 2) {
+                @490 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "45bcfbeca581af98bff893f0")
+                @491 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @492 return
+            } @493
+            @494 if ($s == 2) {
+                @495 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "a7d20901afda05e2ed29f0af")
+                @496 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @497 return
+            } @498
+            @499 return
+        } @500
+        @501 if ($r == 27) {
+            @502 say("四号天官", "端午节是阴历哪天？", portrait = "\\head\\天宫\\076.Img", id = "e49bbefae6874ccb15c0d8c9")
+            @503 prompt_choice(speaker = "端午节是阴历哪天？", portrait = "主角", id = "09b11251b4bc49e31cfb7d84", [1 => ("6ae8fafcc9761f0b2992a6f8", "1、五月一日"), 2 => ("1a903db9c148d84f522877dd", "2、五月五日"), 3 => ("b1dcaa40fefeb2c9e29312d5", "3、五月十五")], args = ["主角", "端午节是阴历哪天？", "1、五月一日", "2、五月五日", "3、五月十五", ""])
+            @504 read_choice($s)
+            @505 if ($s != 2) {
+                @506 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "6d7fa3f644ad07f6211fae71")
+                @507 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @508 return
+            } @509
+            @510 if ($s == 2) {
+                @511 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "38e0bc7b7648322ead738139")
+                @512 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @513 return
+            } @514
+            @515 return
+        } @516
+        @517 if ($r == 28) {
+            @518 say("四号天官", "端午节是为了纪念谁？", portrait = "\\head\\天宫\\076.Img", id = "1b8b2d72f3d9889267bf1a79")
+            @519 prompt_choice(speaker = "端午节是为了纪念谁？", portrait = "主角", id = "05a3be3f31dd0ef130b914f5", [1 => ("6e9bfa2df02e6878de159296", "1、屈原"), 2 => ("dc31b172b50e098c32be42b0", "2、龙女"), 3 => ("267419e02b775771a2318a9c", "3、关羽")], args = ["主角", "端午节是为了纪念谁？", "1、屈原", "2、龙女", "3、关羽", ""])
+            @520 read_choice($s)
+            @521 if ($s != 1) {
+                @522 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "43466e3627f0e14b18490a96")
+                @523 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @524 return
+            } @525
+            @526 if ($s == 1) {
+                @527 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "b92c3282b1f0d38521dd783d")
+                @528 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @529 return
+            } @530
+            @531 return
+        } @532
+        @533 if ($r == 29) {
+            @534 say("四号天官", "使用坐骑可以提升移动速度吗？", portrait = "\\head\\天宫\\076.Img", id = "4ef1ac84b0f4a4907789cbf0")
+            @535 prompt_choice(speaker = "使用坐骑可以提升移动速度吗？", portrait = "主角", id = "72ef4168cd1e3a74d93f6709", [1 => ("9119480e901929e7906cde10", "1、是的"), 2 => ("0ea727edc4d3704f554ca536", "2、不是")], args = ["主角", "使用坐骑可以提升移动速度吗？", "1、是的", "2、不是", ""])
+            @536 read_choice($s)
+            @537 if ($s != 1) {
+                @538 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "0ce3844948e5e1c37f849430")
+                @539 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @540 return
+            } @541
+            @542 if ($s == 1) {
+                @543 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "7184d6aac012a5899d036e03")
+                @544 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @545 return
+            } @546
+            @547 return
+        } @548
+        @549 if ($r == 30) {
+            @550 say("四号天官", "坐骑可以增加人物属性吗？", portrait = "\\head\\天宫\\076.Img", id = "4f6b3f181101a95a662cf3c1")
+            @551 prompt_choice(speaker = "坐骑可以增加人物属性吗？", portrait = "主角", id = "eda000b6b01a832f145a4189", [1 => ("dece58888ebc8986ff4b6384", "1、是的"), 2 => ("90c3be58bfc2d5660642a0b1", "2、不是")], args = ["主角", "坐骑可以增加人物属性吗？", "1、是的", "2、不是", ""])
+            @552 read_choice($s)
+            @553 if ($s != 1) {
+                @554 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "f71374b72eaf455eeac77c56")
+                @555 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @556 return
+            } @557
+            @558 if ($s == 1) {
+                @559 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "f536e6118c17948fae9d50dd")
+                @560 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @561 return
+            } @562
+            @563 return
+        } @564
+        @565 if ($r == 31) {
+            @566 say("四号天官", "不同职业的装备可以通用吗？", portrait = "\\head\\天宫\\076.Img", id = "a675db06eeeb3eeedf538abd")
+            @567 prompt_choice(speaker = "不同职业的装备可以通用吗？", portrait = "主角", id = "16f1a1823525704048c1a345", [1 => ("9d344a6e146f1d26d855236e", "1、可以"), 2 => ("8ee7e15ff3d1d7a2da2147c0", "2、不可以")], args = ["主角", "不同职业的装备可以通用吗？", "1、可以", "2、不可以", ""])
+            @568 read_choice($s)
+            @569 if ($s != 2) {
+                @570 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "4eed6001fed24684db1e2fa4")
+                @571 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @572 return
+            } @573
+            @574 if ($s == 2) {
+                @575 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "51ba87add19550bcadc42ade")
+                @576 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @577 return
+            } @578
+            @579 return
+        } @580
+        @581 if ($r == 32) {
+            @582 say("四号天官", "鞋店可以买到多少级以下的鞋？", portrait = "\\head\\天宫\\076.Img", id = "1d2a144712684c27494cdeff")
+            @583 prompt_choice(speaker = "鞋店可以买到多少级以下的鞋？", portrait = "主角", id = "4ea78f1b4f521a51072aa440", [1 => ("8ea5b9a13ff3a098f730ac52", "1、50级以下"), 2 => ("b5420c57aba0157d4e87dd2f", "2、40级以下"), 3 => ("736427cb6b481d36aad11cd2", "3、30级以下")], args = ["主角", "鞋店可以买到多少级以下的鞋？", "1、50级以下", "2、40级以下", "3、30级以下", ""])
+            @584 read_choice($s)
+            @585 if ($s != 2) {
+                @586 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "02e59723b618cacc4d470142")
+                @587 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @588 return
+            } @589
+            @590 if ($s == 2) {
+                @591 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "8c370afef62071bdf34cecba")
+                @592 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @593 return
+            } @594
+            @595 return
+        } @596
+        @597 if ($r == 33) {
+            @598 say("四号天官", "天一居士在杭州城什么位置？", portrait = "\\head\\天宫\\076.Img", id = "9d3abd77b26b28703a227f9d")
+            @599 prompt_choice(speaker = "天一居士在杭州城什么位置？", portrait = "主角", id = "c4822bc6afbf13ac564af34a", [1 => ("a8cd26bbc742e5a2801f6811", "1、城南"), 2 => ("faf03469a7f738ca897e6b23", "2、城北"), 3 => ("619e0c4a89e17398033dca4b", "3、四个城门都有")], args = ["主角", "天一居士在杭州城什么位置？", "1、城南", "2、城北", "3、四个城门都有", ""])
+            @600 read_choice($s)
+            @601 if ($s != 3) {
+                @602 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "6c8816f8d86370fe3f3df103")
+                @603 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @604 return
+            } @605
+            @606 if ($s == 3) {
+                @607 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "455ec299cde09feb445f6c6f")
+                @608 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @609 return
+            } @610
+            @611 return
+        } @612
+        @613 if ($r == 34) {
+            @614 say("四号天官", "每升5级可到谁那里领取奖励？", portrait = "\\head\\天宫\\076.Img", id = "70ef5981c9c78d658d94c4fe")
+            @615 prompt_choice(speaker = "每升5级可到谁那里领取奖励？", portrait = "主角", id = "42abf77d56e8d0998f479f8a", [1 => ("3ae405388fe56ea84c94b359", "1、福星"), 2 => ("2947b17ea8a601d65c7248ce", "2、禄星"), 3 => ("1fe1bc86a5a52e544eee2b71", "3、寿星")], args = ["主角", "每升5级可到谁那里领取奖励？", "1、福星", "2、禄星", "3、寿星", ""])
+            @616 read_choice($s)
+            @617 if ($s != 2) {
+                @618 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "bc9006a6ce78494add44b189")
+                @619 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @620 return
+            } @621
+            @622 if ($s == 2) {
+                @623 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "f7cfdff8c2b5aa796bd7d9fc")
+                @624 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @625 return
+            } @626
+            @627 return
+        } @628
+        @629 if ($r == 35) {
+            @630 say("四号天官", "在哪里兑换谪仙露？", portrait = "\\head\\天宫\\076.Img", id = "7e6212c3ee3ede5d7e701f5f")
+            @631 prompt_choice(speaker = "在哪里兑换谪仙露？", portrait = "主角", id = "c0a98a728dbd8f9e0e3d4140", [1 => ("449e7da952fa454567e11758", "1、福星"), 2 => ("88299b7ca5d8eec8cfc1c9bd", "2、禄星"), 3 => ("7c0212574aadd79a3e2d12f0", "3、寿星")], args = ["主角", "在哪里兑换谪仙露？", "1、福星", "2、禄星", "3、寿星", ""])
+            @632 read_choice($s)
+            @633 if ($s != 3) {
+                @634 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "795ae928f77b87c86e79cca7")
+                @635 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @636 return
+            } @637
+            @638 if ($s == 3) {
+                @639 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "359ec40966ce0a1492238e73")
+                @640 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @641 return
+            } @642
+            @643 return
+        } @644
+        @645 if ($r == 36) {
+            @646 say("四号天官", "用天兽令跟谁兑换宠物？", portrait = "\\head\\天宫\\076.Img", id = "a5081946b6a564e438801eb0")
+            @647 prompt_choice(speaker = "用天兽令跟谁兑换宠物？", portrait = "主角", id = "bc1c349706f7bbdd5660e430", [1 => ("65c8a605430a450ec8d08ae3", "1、福星"), 2 => ("41cdb60fa6d72fd27081ebb6", "2、禄星"), 3 => ("87bb4c18f6b5ce9c082f84e8", "3、寿星")], args = ["主角", "用天兽令跟谁兑换宠物？", "1、福星", "2、禄星", "3、寿星", ""])
+            @648 read_choice($s)
+            @649 if ($s != 1) {
+                @650 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "5572a8fc89cff1de9659dfe9")
+                @651 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @652 return
+            } @653
+            @654 if ($s == 1) {
+                @655 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "1b5d384e5fa0b3a421a3987d")
+                @656 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @657 return
+            } @658
+            @659 return
+        } @660
+        @661 if ($r == 37) {
+            @662 say("四号天官", "杂货店卖灵符吗？", portrait = "\\head\\天宫\\076.Img", id = "abab4b0b50985cad5ede2e85")
+            @663 prompt_choice(speaker = "杂货店卖灵符吗？", portrait = "主角", id = "527b5025f45f8b5818182a87", [1 => ("88c4ab0902e6773afb520881", "1、卖"), 2 => ("0219bc8edcee0ca6cf0e13d2", "2、不卖")], args = ["主角", "杂货店卖灵符吗？", "1、卖", "2、不卖", ""])
+            @664 read_choice($s)
+            @665 if ($s != 1) {
+                @666 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "bde65dd2831e83f6d8fcb472")
+                @667 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @668 return
+            } @669
+            @670 if ($s == 1) {
+                @671 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "c9a086d2692ed52a9d2072a8")
+                @672 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @673 return
+            } @674
+            @675 return
+        } @676
+        @677 if ($r == 38) {
+            @678 say("四号天官", "仙霞岭有收货商人吗？", portrait = "\\head\\天宫\\076.Img", id = "5544bbb76251994aa060e76d")
+            @679 prompt_choice(speaker = "仙霞岭有收货商人吗？", portrait = "主角", id = "650b5aa75d0f959481186f92", [1 => ("8b071a393dc36c75f50380b1", "1、有"), 2 => ("73889c3a808892726b77fce2", "2、没有")], args = ["主角", "仙霞岭有收货商人吗？", "1、有", "2、没有", ""])
+            @680 read_choice($s)
+            @681 if ($s != 1) {
+                @682 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "84760afee30174ee1fa05948")
+                @683 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @684 return
+            } @685
+            @686 if ($s == 1) {
+                @687 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "eca1019df59801a3f0e3f884")
+                @688 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @689 return
+            } @690
+            @691 return
+        } @692
+        @693 if ($r == 39) {
+            @694 say("四号天官", "采集树木的时候用的是哪个生活技能？", portrait = "\\head\\天宫\\076.Img", id = "80788bcea01acb9fd9716b12")
+            @695 prompt_choice(speaker = "采集树木的时候用的是哪个生活技能？", portrait = "主角", id = "abfb7b6bc0ae1a008c616a7d", [1 => ("cf9dfa241291dbeca97695d0", "1、摘取"), 2 => ("4dee47400ff071c67dc97155", "2、采矿"), 3 => ("7ba6cb89804912d3bb1b2ab0", "3、剥取")], args = ["主角", "采集树木的时候用的是哪个生活技能？", "1、摘取", "2、采矿", "3、剥取", ""])
+            @696 read_choice($s)
+            @697 if ($s != 1) {
+                @698 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "57b8f981edbe755cb952203e")
+                @699 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @700 return
+            } @701
+            @702 if ($s == 1) {
+                @703 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "36743e2656a0758f86c7b81e")
+                @704 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @705 return
+            } @706
+            @707 return
+        } @708
+        @709 if ($r == 40) {
+            @710 say("四号天官", "要剥取武夷山的蛇皮，需要几级的剥取技能？", portrait = "\\head\\天宫\\076.Img", id = "e9f6564bc2f8a0dc52c2e981")
+            @711 prompt_choice(speaker = "要剥取武夷山的蛇皮，需要几级的剥取技能？", portrait = "主角", id = "f28ee4fea9b89aa2b65005ab", [1 => ("d25955a5020404c0e7c00fa0", "1、7级"), 2 => ("5693fbe23bcb93523d056866", "2、6级"), 3 => ("e71da95417fab2251a57edb3", "3、5级")], args = ["主角", "要剥取武夷山的蛇皮，需要几级的剥取技能？", "1、7级", "2、6级", "3、5级", ""])
+            @712 read_choice($s)
+            @713 if ($s != 2) {
+                @714 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "dddd3ab11a41c4f0591324f9")
+                @715 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @716 return
+            } @717
+            @718 if ($s == 2) {
+                @719 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "9c06b2e8bc57c19834ea0a1a")
+                @720 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @721 return
+            } @722
+            @723 return
+        } @724
+        @727 if ($r == 41) {
+            @728 say("四号天官", "兄弟情深任务中，谁是弟弟？", portrait = "\\head\\天宫\\076.Img", id = "f73b0eed32ba9b4fc743a3f1")
+            @729 prompt_choice(speaker = "兄弟情深任务中，谁是弟弟？", portrait = "主角", id = "01467b9d4458c5c03eb17c04", [1 => ("c25e90c8c5e388b7221fc2d5", "1、莫再讲"), 2 => ("7b95344ed6b0913a6f006c16", "2、莫再提")], args = ["主角", "兄弟情深任务中，谁是弟弟？", "1、莫再讲", "2、莫再提", ""])
+            @730 read_choice($s)
+            @731 if ($s != 1) {
+                @732 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "5c6d21a22c9478216b80213d")
+                @733 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @734 return
+            } @735
+            @736 if ($s == 1) {
+                @737 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "a798d780fd039406978e900d")
+                @738 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @739 return
+            } @740
+            @741 return
+        } @742
+        @743 if ($r == 42) {
+            @744 say("四号天官", "今年的端午节是阳历哪天？", portrait = "\\head\\天宫\\076.Img", id = "9171d2b2a929e040674a2e8b")
+            @745 prompt_choice(speaker = "今年的端午节是阳历哪天？", portrait = "主角", id = "1f13a7bab407767fc21b6a5a", [1 => ("fa8e9ad67f847bb05f0602ba", "1、五月一日"), 2 => ("9eefd624ef87d5dc83b12514", "2、五月五日"), 3 => ("63104a5c941e2393f40d50dd", "3、六月十九")], args = ["主角", "今年的端午节是阳历哪天？", "1、五月一日", "2、五月五日", "3、六月十九", ""])
+            @746 read_choice($s)
+            @747 if ($s != 3) {
+                @748 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "9c9ab8246401cdf82af45d27")
+                @749 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @750 return
+            } @751
+            @752 if ($s == 3) {
+                @753 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "a746a9894550bbc995f9e616")
+                @754 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @755 return
+            } @756
+            @757 return
+        } @758
+        @759 if ($r == 43) {
+            @760 say("四号天官", "下面哪项不是端午节才吃的食品？", portrait = "\\head\\天宫\\076.Img", id = "6f699c9b72c319e44f3175c3")
+            @761 prompt_choice(speaker = "下面哪项不是端午节才吃的食品？", portrait = "主角", id = "33d76ee2b6834a8fd177ae39", [1 => ("02832b807e9935b4f87de472", "1、粽子"), 2 => ("8d896028ab672def350122cf", "2、五毒饼"), 3 => ("94de545a9a7db367ac5858d8", "3、黄松糕")], args = ["主角", "下面哪项不是端午节才吃的食品？", "1、粽子", "2、五毒饼", "3、黄松糕", ""])
+            @762 read_choice($s)
+            @763 if ($s != 3) {
+                @764 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "bef10d899cc87a67eb91ca34")
+                @765 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @766 return
+            } @767
+            @768 if ($s == 3) {
+                @769 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "2e2fa2cc98ad7880ec317f75")
+                @770 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @771 return
+            } @772
+            @773 return
+        } @774
+        @775 if ($r == 44) {
+            @776 say("四号天官", "屈原是哪国人？", portrait = "\\head\\天宫\\076.Img", id = "355a28d93c0057884026af94")
+            @777 prompt_choice(speaker = "屈原是哪国人？", portrait = "主角", id = "51fb33efe064f0b3b3b44431", [1 => ("d8f2558f3faba1c79cc82833", "1、赵国"), 2 => ("044b8f006e30b9e920284e12", "2、楚国"), 3 => ("91f5f952df155b6784d9514a", "3、燕国")], args = ["主角", "屈原是哪国人？", "1、赵国", "2、楚国", "3、燕国", ""])
+            @778 read_choice($s)
+            @779 if ($s != 2) {
+                @780 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "10775dfa9be7510ae4e118bd")
+                @781 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @782 return
+            } @783
+            @784 if ($s == 2) {
+                @785 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "029ae000f04bc3c288c21269")
+                @786 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @787 return
+            } @788
+            @789 return
+        } @790
+        @791 if ($r == 45) {
+            @792 say("四号天官", "屈原曾做过什么官？", portrait = "\\head\\天宫\\076.Img", id = "8003d69df396b9d48803ec1a")
+            @793 prompt_choice(speaker = "屈原曾做过什么官？", portrait = "主角", id = "64994118e631cdec034087e1", [1 => ("457b6a0095dec56fc0fcdc06", "1、上大夫"), 2 => ("268b53ff58c0282e5bdb743d", "2、左徒"), 3 => ("18298045da4d09c2c0c7aaaf", "3、司马")], args = ["主角", "屈原曾做过什么官？", "1、上大夫", "2、左徒", "3、司马", ""])
+            @794 read_choice($s)
+            @795 if ($s != 2) {
+                @796 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "17075675cf1ca0b6f8d03283")
+                @797 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @798 return
+            } @799
+            @800 if ($s == 2) {
+                @801 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "0ec02f720edda2c3921065ba")
+                @802 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @803 return
+            } @804
+            @805 return
+        } @806
+        @807 if ($r == 46) {
+            @808 say("四号天官", "下面哪项运动是源自端午节？", portrait = "\\head\\天宫\\076.Img", id = "b033fab00a77c37dcd40f912")
+            @809 prompt_choice(speaker = "下面哪项运动是源自端午节？", portrait = "主角", id = "3145e1b5b9d7093b5093e52d", [1 => ("e187690b2694a93efe0e2bfd", "1、赛龙舟"), 2 => ("945fc719ba5c078184f140dd", "2、橡皮艇")], args = ["主角", "下面哪项运动是源自端午节？", "1、赛龙舟", "2、橡皮艇", ""])
+            @810 read_choice($s)
+            @811 if ($s != 1) {
+                @812 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "6916707d14f2f67a3c7d6f69")
+                @813 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @814 return
+            } @815
+            @816 if ($s == 1) {
+                @817 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "48381d7c3961a1d8ea976446")
+                @818 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @819 return
+            } @820
+            @821 return
+        } @822
+        @823 if ($r == 47) {
+            @824 say("四号天官", "屈原是在哪里自杀的？", portrait = "\\head\\天宫\\076.Img", id = "dc31c8f45e0b6921ed679da3")
+            @825 prompt_choice(speaker = "屈原是在哪里自杀的？", portrait = "主角", id = "f10f0087ff8dd4a380d9703d", [1 => ("64ce90c8df080745c8efb113", "1、太湖"), 2 => ("b09b7cb87dd2983ea4c8b21f", "2、汩罗江"), 3 => ("038dd01ac4bdd37a86a23b63", "2、洞庭湖")], args = ["主角", "屈原是在哪里自杀的？", "1、太湖", "2、汩罗江", "2、洞庭湖", ""])
+            @826 read_choice($s)
+            @827 if ($s != 2) {
+                @828 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "1d17e5bd21d8932e7b92763c")
+                @829 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @830 return
+            } @831
+            @832 if ($s == 2) {
+                @833 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "47b6e6d266098f45c731d7c9")
+                @834 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @835 return
+            } @836
+            @837 return
+        } @838
+        @839 if ($r == 48) {
+            @840 say("四号天官", "哪一种叶不是用来包粽子的？", portrait = "\\head\\天宫\\076.Img", id = "f42f045ec552051761a43098")
+            @841 prompt_choice(speaker = "哪一种叶不是用来包粽子的？", portrait = "主角", id = "4d5289426089eef28a650fa2", [1 => ("60bd5982064ac3b7aa4b179d", "1、艾叶"), 2 => ("401caf948a565cc3047f5c61", "2、桑叶"), 3 => ("41c0fb5c11f7e48755edd519", "3、芦苇叶")], args = ["主角", "哪一种叶不是用来包粽子的？", "1、艾叶", "2、桑叶", "3、芦苇叶", ""])
+            @842 read_choice($s)
+            @843 if ($s != 2) {
+                @844 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "b3023048bc96e73073f3d6da")
+                @845 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @846 return
+            } @847
+            @848 if ($s == 2) {
+                @849 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "afc7f9f89007fd509481400b")
+                @850 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @851 return
+            } @852
+            @853 return
+        } @854
+        @855 if ($r == 49) {
+            @856 say("四号天官", "为什么人们都喜欢用糯米或大黄米包粽子？", portrait = "\\head\\天宫\\076.Img", id = "acbb25d54c4d2957e8ae2257")
+            @857 prompt_choice(speaker = "为什么人们都喜欢用糯米或大黄米包粽子？", portrait = "主角", id = "045ef80208bc7c9662d544eb", [1 => ("cba8afb230399638683cc6db", "1、好吃"), 2 => ("ce3aeb5bb759058520b2965a", "2、便宜"), 3 => ("0f821b29be94a35f3831cb27", "3、这类米比较粘")], args = ["主角", "为什么人们都喜欢用糯米或大黄米包粽子？", "1、好吃", "2、便宜", "3、这类米比较粘", ""])
+            @858 read_choice($s)
+            @859 if ($s != 3) {
+                @860 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "94ae30d2f318cfc6426fcc62")
+                @861 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @862 return
+            } @863
+            @864 if ($s == 3) {
+                @865 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "9e0bdbe564f138b9f7aa21eb")
+                @866 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @867 return
+            } @868
+            @869 return
+        } @870
+        @871 if ($r == 50) {
+            @872 say("四号天官", "与《以毒攻毒》任务有关的NPC是？", portrait = "\\head\\天宫\\076.Img", id = "488815f11f1db9afd81b9a46")
+            @873 prompt_choice(speaker = "与《以毒攻毒》任务有关的NPC是？", portrait = "主角", id = "f39a764ef549d140a2ab2e35", [1 => ("efa7d1a13468fb34fd0a3e94", "1、章大夫"), 2 => ("301018de41679280f21de324", "2、薛大夫"), 3 => ("1abd8412c0e0eb40eb545834", "3、白夫子")], args = ["主角", "与《以毒攻毒》任务有关的NPC是？", "1、章大夫", "2、薛大夫", "3、白夫子", ""])
+            @874 read_choice($s)
+            @875 if ($s != 2) {
+                @876 say("四号天官", "大侠，你答错了，还是重新来过吧！", portrait = "\\head\\天宫\\076.Img", id = "9366b262958d55d104f3ce1c")
+                @877 run_task("\\task\\活动\\闯关问答错误.txt", target = "task\\活动\\闯关问答错误.txt", resolution = "missing")
+                @878 return
+            } @879
+            @880 if ($s == 2) {
+                @881 say("四号天官", "嗯，答得不错。", portrait = "\\head\\天宫\\076.Img", id = "1785561546b17d4d362d9744")
+                @882 run_task("\\task\\活动\\闯关问答正确.txt", target = "task\\活动\\闯关问答正确.txt", resolution = "missing")
+                @883 return
+            } @884
+            @885 return
+        } @886
+    } @887
+}

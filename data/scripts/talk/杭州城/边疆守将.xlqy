@@ -1,0 +1,28 @@
+// Migrated from talk\杭州城\边疆守将.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\边疆守将.txt", sha256 = "08dc676d9d1853e285d63a1dc02a94693ded6cbc2b79b57b06669a2d04744149", bytes = 984, encoding = "gb18030")]
+on_talk npc("杭州城/边疆守将") id "talk\\杭州城\\边疆守将.txt" vpath "\\Talk\\杭州城\\边疆守将.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("天道酬勤", $tmp)
+        @3 if ($tmp == 12) {
+            @4 say("主角", "将军，听说您这里需要人手帮忙，有什么需要我来做的吗？", portrait = "主角", id = "f521d3fbd2572a5bb9bf0688")
+            @5 say("边疆守将", "你来得正好，这劳动节到了，几个巡逻兵请假回家探亲，我正在发愁再去哪里找人帮忙，可巧你来了", portrait = "\\head\\城镇\\特色\\024.Img", id = "70efb0750985f4d3c7d83c62")
+            @6 say("主角", "那义不容辞，您下命令吧", portrait = "主角", id = "bf45762cf8bb82cb59ca0ef5")
+            @7 say("边疆守将", "好吧，辛苦你去边界碑处探查一下情况吧！", portrait = "\\head\\城镇\\特色\\024.Img", id = "af12c410ea850fc30d020cf1")
+            @8 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @9 return
+        } @10
+        @11 if ($tmp == 14) {
+            @12 say("主角", "将军，边界碑处的状况已经探查清楚，这里是记录，请您收好！", portrait = "主角", id = "5aadee90f4a94bed65b52f3a")
+            @13 say("边疆守将", "干得不错，你也休息休息吧。", portrait = "\\head\\城镇\\特色\\024.Img", id = "f1f759e3e8e3827e2951b9a7")
+            @14 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @15 return
+        } @16
+        @18 if ($tmp == 16) {
+            @19 say("主角", "将军，边界碑处的状况已经探查清楚，这里是记录，请您收好！", portrait = "主角", id = "fd152a83e98efb2c2b7668c8")
+            @20 say("边疆守将", "干得不错，你也休息休息吧。", portrait = "\\head\\城镇\\特色\\024.Img", id = "69e3765654e90d5827c40701")
+            @21 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @22 return
+        } @23
+        @26 say("边疆守将", "边界不可一日无兵！", portrait = "\\head\\城镇\\特色\\024.Img", id = "7617a15002c9004293b18d69")
+    } @27
+}

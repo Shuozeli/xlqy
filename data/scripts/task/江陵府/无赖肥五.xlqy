@@ -1,0 +1,26 @@
+// Migrated from task\江陵府\无赖肥五.txt
+#[source(path = "Usr/GameServer/Task/江陵府/无赖肥五.txt", sha256 = "07914a7490bd8d650446470791b87e76e8786aff01e7e2a42bb2a2d992ce6df4", bytes = 401, encoding = "utf-8-sig")]
+script server "task\\江陵府\\无赖肥五.txt" vpath "\\Task\\江陵府\\无赖肥五.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 54) {
+            @4 return
+        } @5
+        @6 GetTaskLog($无赖肥五)
+        @7 if ($无赖肥五 == 0) {
+            @8 GetItem("百草锄", 1, $tmp)
+            @9 if ($tmp < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("百草锄", 1)
+            @13 GiveGold(600)
+            @14 AddExp(51500)
+            @15 AddFame(1)
+            @16 SetTaskLog($无赖肥五, 1)
+            @17 SetTaskVar($无赖肥五, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 run_script("\\Talk\\武当山\\谷神农.txt", target = "talk\\武当山\\谷神农.txt", resolution = "resolved")
+            @20 return
+        } @21
+    } @23
+}

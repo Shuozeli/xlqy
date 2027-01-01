@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\怪事接连.txt
+#[source(path = "Usr/GameServer/Task/删除任务/怪事接连.txt", sha256 = "777ebea9420c8c5a837d4e2bdeca82f2fe1539132433d25c1f539f29e65e6ee4", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\怪事接连.txt" vpath "\\Task\\删除任务\\怪事接连.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($怪事接连)
+        @3 if ($怪事接连 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($怪事接连)
+        @8 SetTaskVar($怪事接连, 0)
+        @9 SendMsgToSpc("怪事接连已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

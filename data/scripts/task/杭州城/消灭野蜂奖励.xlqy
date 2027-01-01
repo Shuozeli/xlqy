@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\消灭野蜂奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/消灭野蜂奖励.txt", sha256 = "406ed9982bf9ccaa99c0492e64b76022f3238ab912955df10caedb700a204ab2", bytes = 506, encoding = "utf-8-sig")]
+script server "task\\杭州城\\消灭野蜂奖励.txt" vpath "\\Task\\杭州城\\消灭野蜂奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 return
+        } @5
+        @6 GetTaskLog($消灭野蜂)
+        @7 if ($消灭野蜂 == 0) {
+            @8 SetKillNum($大马蜂, 0)
+            @9 SetTaskLog($消灭野蜂, 1)
+            @10 SetTaskVar($消灭野蜂, 1)
+            @11 return
+        } @12
+        @13 if ($消灭野蜂 == 1) {
+            @14 GetKillNum($大马蜂)
+            @15 if ($大马蜂 < 20) {
+                @16 return
+            } @17
+            @18 GiveGold(80)
+            @19 AddExp(4050)
+            @20 AddFame(1)
+            @21 SetTaskLog($消灭野蜂, 2)
+            @22 SetTaskVar($消灭野蜂, 2)
+            @23 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @24 DelKillNpc("大马蜂")
+            @25 DelTaskVar("消灭野蜂")
+            @26 return
+        } @27
+    } @28
+}

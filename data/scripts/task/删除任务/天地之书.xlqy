@@ -1,0 +1,25 @@
+// Migrated from task\删除任务\天地之书.txt
+#[source(path = "Usr/GameServer/Task/删除任务/天地之书.txt", sha256 = "cadc705a8ec2f8ac2bb3f4b2b541f811876f11d49da85d77f25fa2743c6bbf39", bytes = 546, encoding = "utf-8-sig")]
+script server "task\\删除任务\\天地之书.txt" vpath "\\Task\\删除任务\\天地之书.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($天地之书)
+        @4 if ($天地之书 == 0) {
+            @5 SetTaskVar($天地之书, 0)
+            @6 DeleTaskLog($天地之书)
+            @7 SendMsgToSpc("天地之书之天书卷已删除")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @12 if ($天地之书 >= 1) {
+            @13 if ($天地之书 < 3) {
+                @14 SetTaskLog($天地之书, 1)
+                @15 SetTaskVar($天地之书, 2)
+                @16 SendMsgToSpc("天地之书之地书卷已删除")
+                @17 AddEffect("\\Skill\\效果\\任务\\004.txt")
+                @18 return
+            } @19
+        } @20
+        @21 SendMsgToSpc("天地之书已完成")
+        @22 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @23
+}

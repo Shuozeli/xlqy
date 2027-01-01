@@ -1,0 +1,22 @@
+// Migrated from task\删除任务\青炔火玉.txt
+#[source(path = "Usr/GameServer/Task/删除任务/青炔火玉.txt", sha256 = "af5c041ffa99f80f67deda2780657881693680744ee30e0afd39c99655473da1", bytes = 497, encoding = "utf-8-sig")]
+script server "task\\删除任务\\青炔火玉.txt" vpath "\\Task\\删除任务\\青炔火玉.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($青炔火玉)
+        @3 if ($青炔火玉 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($风花雪月)
+        @9 DeleTaskLog($太公垂钓)
+        @10 DeleTaskLog($青炔火玉)
+        @11 DeleTaskLog($月色五香)
+        @13 SetTaskVar($风花雪月, 0)
+        @14 SetTaskVar($太公垂钓, 0)
+        @15 SetTaskVar($青炔火玉, 0)
+        @16 SetTaskVar($月色五香, 0)
+        @17 SendMsgToSpc("月落西陲已删除")
+        @18 SendMsgToSpc("你可以到风月婆婆处重新接任务")
+        @19 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @20
+}

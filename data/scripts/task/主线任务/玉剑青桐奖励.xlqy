@@ -18,7 +18,7 @@ script server "task\\主线任务\\玉剑青桐奖励.txt" vpath "\\Task\\主线
             @17 if ($amc < 1) @raw("If($amc << 1)") {
                 @18 return @raw("Return")
             } @19 @raw("EndIf")
-            @21 if ($amc < 1) @raw("If($amc << 1)") {
+            @21 if ($bmc < 1) @raw("If($bmc << 1)") {
                 @22 return @raw("Return")
             } @23 @raw("EndIf")
             @24 TakeItem("古玉剑", 1) @raw("TakeItem(\"古玉剑\",1)")

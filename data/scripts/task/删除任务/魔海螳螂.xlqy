@@ -1,0 +1,24 @@
+// Migrated from task\删除任务\魔海螳螂.txt
+#[source(path = "Usr/GameServer/Task/删除任务/魔海螳螂.txt", sha256 = "c1d872a2e80c0808836b23400f4ec3ac01ff741bb153dda320e11bc583894c3f", bytes = 524, encoding = "utf-8-sig")]
+script server "task\\删除任务\\魔海螳螂.txt" vpath "\\Task\\删除任务\\魔海螳螂.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($一拍两散)
+        @3 if ($一拍两散 >= 12) {
+            @4 SendMsgToSpc("任务【魔界四将－魔】已完成")
+            @5 return
+        } @6
+        @7 SetTaskVar($魔海螳螂, 0)
+        @8 SetTaskVar($引蛇出洞, 0)
+        @9 SetTaskVar($同室操戈, 0)
+        @10 SetTaskVar($快意恩仇, 0)
+        @11 SetTaskVar($一拍两散, 0)
+        @12 DeleTaskLog($魔海螳螂)
+        @13 DeleTaskLog($引蛇出洞)
+        @14 DeleTaskLog($同室操戈)
+        @15 DeleTaskLog($快意恩仇)
+        @16 DeleTaskLog($一拍两散)
+        @17 DelKillNpc("无头魔")
+        @18 DelKillNpc("夜叉")
+        @19 SendMsgToSpc("任务【魔海螳螂】已删除")
+    } @20
+}

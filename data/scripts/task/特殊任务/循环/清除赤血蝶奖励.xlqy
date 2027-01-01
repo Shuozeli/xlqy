@@ -1,0 +1,66 @@
+// Migrated from task\特殊任务\循环\清除赤血蝶奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/清除赤血蝶奖励.txt", sha256 = "18730f590093d697621cd6e4c440de9f70a36b5b61df2e9e730c048b9f906277", bytes = 1225, encoding = "utf-8-sig")]
+script server "task\\特殊任务\\循环\\清除赤血蝶奖励.txt" vpath "\\Task\\特殊任务\\循环\\清除赤血蝶奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 GetNpcNum("钟步庭", $N)
+        @8 if ($N == 0) {
+            @9 SendMsgToSpc("没有钟步庭")
+            @10 return
+        } @11
+        @12 DelTaskLog($清除赤血蝶奖励)
+        @13 GetTaskLog($清除赤血蝶)
+        @14 if ($清除赤血蝶 == 0) {
+            @15 GetKillNum($赤血蝶)
+            @16 if ($赤血蝶 >= 30) {
+                @17 GetClassLevel($cl)
+                @18 if ($cl < 2) {
+                    @19 AddExp(150)
+                } @20
+                @21 if ($cl == 2) {
+                    @22 AddExp(300)
+                } @23
+                @24 if ($cl == 3) {
+                    @25 AddExp(450)
+                } @26
+                @27 GiveGold(40)
+                @28 SetTaskVar($清除赤血蝶, 0)
+                @29 DelTaskVar("清除赤血蝶")
+                @31 GetTaskValue("Day", "循环活动", $d)
+                @32 if ($d >= 10) {
+                    @33 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                    @34 return
+                } @35
+                @36 if ($cl == 4) {
+                    @37 AddExp(1000)
+                } @38
+                @39 DelKillNpc("赤血蝶")
+                @41 AddTaskValue("Day", "循环活动", 1)
+                @43 DeleTaskLog($清除赤血蝶)
+                @44 Random($ran, 1000)
+                @45 if ($ran == 1) {
+                    @46 GiveTaskItem("铁矿石", 1, 0, 0)
+                } @47
+                @49 if ($ran == 2) {
+                    @50 GiveTaskItem("孔雀石", 1, 0, 0)
+                } @51
+                @53 if ($ran == 3) {
+                    @54 GiveTaskItem("直原木", 1, 0, 0)
+                } @55
+                @57 if ($ran == 4) {
+                    @58 GiveTaskItem("骨片", 1, 0, 0)
+                } @59
+                @61 if ($ran == 5) {
+                    @62 GiveTaskItem("微光珍珠", 1, 0, 0)
+                } @63
+                @65 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @67 return
+            } @68
+            @69 return
+        } @70
+    } @72
+}

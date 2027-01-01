@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\杂货铺掌柜.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\杂货铺掌柜.txt", sha256 = "ab060633c799357b2b7f3d0c7f65b43ddb84fbeea6dd4c07c18710df73fa8124", bytes = 2064, encoding = "gb18030")]
+on_talk npc("杭州城/杂货铺掌柜") id "talk\\杭州城\\杂货铺掌柜.txt" vpath "\\Talk\\杭州城\\杂货铺掌柜.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L > 10) {
+            @4 call ZW
+            @5 return
+        } @6
+        @7 if ($新手指导 != 4) {
+            @8 call ZW
+            @9 return
+        } @10
+        @11 if ($拜见杂货店老板 != 1) {
+            @12 call ZW
+            @13 return
+        } @14
+        @16 if ($新手指导 == 4) {
+            @17 if ($拜见杂货店老板 == 1) {
+                @18 say("杂货铺掌柜", "欢迎来到仙侣奇缘2游戏世界，我是杂货店老板，负责出售游戏里初级的物品材料。也负责游戏中关于物品方面知识的讲解，你想听听吗？", portrait = "\\Head\\城镇\\老板\\001.img", id = "6967a032a4fb1ce5df816be8")
+                @19 prompt_choice(speaker = "名字", portrait = "头像", id = "947b56ab9648c266c7dc752a", [1 => ("e89bb450135547ffa0e83893", "好的，就请你给我讲讲这方面的知识吧"), 2 => ("d9d65ea37681ca8838504093", "我还有事，下次再讲吧！")], args = ["头像", "名字", "好的，就请你给我讲讲这方面的知识吧", "我还有事，下次再讲吧！", ""])
+                @20 read_choice($Sel)
+                @21 if ($Sel == 1) {
+                    @22 say("杂货铺掌柜", "世界上的东西，千奇百怪，难以尽数。你若是不了解它们的价值，可能会将很难得到的东西给丢掉了，那岂不是暴殄天物。一些丝，皮，麻，可以用来制造防具；一些矿石、宝石可以用来制作镶嵌物品；一些五谷杂粮肉食，可以用来烹饪佳肴等等；一些朱砂，黄纸，鸡血，可以用来制作灵符。总之只要得到一件物品可弄明白它的用途。", portrait = "\\Head\\城镇\\老板\\001.img", id = "fbc9ceebec5a71d3e38e3983")
+                    @23 say("杂货铺掌柜", "我这杂货店老板倒没什么好东西，比不了其它的老板，这里有几件材料就送给你吧！希望你可以用得着。", portrait = "\\Head\\城镇\\老板\\001.img", id = "293f8ebf5631d73e813bbdc1")
+                    @24 SetTaskVar($新手指导, 5)
+                    @25 SetTaskVar($拜见杂货店老板, 2)
+                    @26 AddTaskLog("拜见宠物店老板")
+                    @27 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @28 SetTaskVar($拜见宠物店老板, 1)
+                    @29 run_task("\\Task\\杭州城\\杂货店老板奖励.txt", target = "task\\杭州城\\杂货店老板奖励.txt", resolution = "missing")
+                    @30 return
+                } @31
+                @32 if ($Sel == 2) {
+                    @33 return
+                } @34
+                @35 return
+            } @36
+        } @37
+    } @38
+    @40 proc ZW {
+        @41 say("杂货铺掌柜", "客官,您要点儿什么?我们这儿的东西最齐全,应有尽有,居家旅行必备.", portrait = "\\Head\\城镇\\老板\\001.img", id = "5c860df8124d86ab4ad13556")
+        @42 prompt_choice(speaker = "主角", portrait = "主角", id = "f04ede3ac6eb255433a378b2", [1 => ("445f5eb94a89f930c6016a5e", "我想买点杂货"), 2 => ("37d6e5ba4787d84ff8c8ad98", "听说你这里有机关木人卖？"), 3 => ("fbc7a67993bac2caf0d1d77c", "随便看看。")])
+        @43 read_choice($Sel)
+        @44 if ($Sel == 1) {
+            @45 Shop("\\shop\\杭州城\\杂货.txt")
+            @46 return
+        } @47
+        @48 if ($Sel == 2) {
+            @49 GetTaskLog("幽冥界再袭", $tmp)
+            @50 if ($tmp == 21) {
+                @51 say("杂货铺掌柜", "机关木人？以前卖过，不过销量不太好，已经停卖了。", portrait = "\\Head\\城镇\\老板\\001.img", id = "85560438689ae48511b15e95")
+                @52 say("主角", "那请问您以前木人是从哪里进货的？", portrait = "主角", id = "f2571a758b375d3fd5dc9053")
+                @53 say("杂货铺掌柜", "机关木人是我以前从墨翟那里买的，你去问问他吧。", portrait = "\\Head\\城镇\\老板\\001.img", id = "c81c34e1257a97abb9deaf93")
+                @54 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+                @55 return
+            } @56
+            @57 say("杂货铺掌柜", "机关木人？以前卖过，不过销量不太好，已经停卖了。", portrait = "\\Head\\城镇\\老板\\001.img", id = "656c9d044a3b3ed46b26f16a")
+            @58 return
+        } @59
+    } @60
+}

@@ -1,0 +1,18 @@
+// Migrated from task\杭州城\再找尚书.txt
+#[source(path = "Usr/GameServer/Task/杭州城/再找尚书.txt", sha256 = "1a67912e634f983d51e61b01cd8060d06fe00133c65c269ddec85cd33f067f29", bytes = 297, encoding = "utf-8-sig")]
+script server "task\\杭州城\\再找尚书.txt" vpath "\\Task\\杭州城\\再找尚书.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 35) {
+            @4 return
+        } @5
+        @7 GetTaskLog($【八仙】回复尚书)
+        @9 if ($【八仙】回复尚书 == 0) {
+            @10 GiveItem("曹国舅元神")
+            @11 SetTaskLog($【八仙】回复尚书, 1)
+            @12 SetTaskVar($刑部尚书, 5)
+            @13 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @14 return
+        } @15
+    } @16
+}

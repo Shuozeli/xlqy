@@ -1,0 +1,11 @@
+// Migrated from talk\杭州城\小燕.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小燕.txt", sha256 = "bf7369f75780de2785632fe816c12efdea01cd49aeb79b7ab051c90d881e0ad9", bytes = 453, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小燕") id "talk\\杭州城\\小燕.txt" vpath "\\Talk\\杭州城\\小燕.txt" {
+    @1 proc Main {
+        @2 say("小燕", "你觉得是太阳有用还是月亮有用呢?", portrait = "\\head\\城镇\\小孩\\005.Img", id = "986b95215f4ee79925abbad1")
+        @3 say("主角", "应该是太阳!", portrait = "主角", id = "97f1dfd560c72f68ee43ab6c")
+        @4 say("小燕", "不对……!应该是月亮!", portrait = "\\head\\城镇\\小孩\\005.Img", id = "fbf9e5b712ba65907f5f4234")
+        @5 say("主角", "为什么是月亮", portrait = "主角", id = "3b112eacb807c4613b46bcb9")
+        @6 say("小燕", "月亮总是在夜晚人们需要光亮的时候出来,而太阳则是大白天不需要它的时候才挂在那!", portrait = "\\head\\城镇\\小孩\\005.Img", id = "d5d7d6d5c3dc151a4c90b6dd")
+    } @7
+}

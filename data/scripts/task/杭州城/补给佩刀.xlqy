@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补给佩刀.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补给佩刀.txt", sha256 = "719d1ec40d957f543535c77db63723d461850ab6222bf13b8f9a09277a9206b4", bytes = 39, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补给佩刀.txt" vpath "\\Task\\杭州城\\补给佩刀.txt" {
+    @1 proc Main {
+        @2 GiveItem("佩刀", 1)
+    } @3
+}

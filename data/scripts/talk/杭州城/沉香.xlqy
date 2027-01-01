@@ -1,0 +1,624 @@
+// Migrated from talk\杭州城\沉香.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\沉香.txt", sha256 = "1d1d449dc9b03c6445ae580f9de1480f745a8f84a251e9495675c405d1825cb7", bytes = 24108, encoding = "gb18030")]
+on_talk npc("杭州城/沉香") id "talk\\杭州城\\沉香.txt" vpath "\\Talk\\杭州城\\沉香.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("孝感动天", $tmp)
+        @3 if ($tmp == 0) {
+            @4 say("沉香", "我想救我的母亲。", portrait = "\\Head\\城镇\\公子\\005.img", id = "b132da153165b34f75720490")
+            @5 GetItem("宝莲灯", 1, $bld)
+            @6 if ($bld >= 1) {
+                @7 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+                @8 return
+            } @9
+            @10 return
+        } @11
+        @12 if ($tmp == 1) {
+            @13 say("沉香", "小九你没事吧？我们快走", portrait = "\\Head\\城镇\\公子\\005.img", id = "258cd3bbca588035ced1705a")
+            @14 say("小九", "不行了，还是歇歇吧", portrait = "\\Head\\城镇\\小姐\\022.img", id = "3e666f1014118d61b0f5d325")
+            @15 say("主角", "你可是沉香？", portrait = "主角", id = "0ed8c4f27023f011702ab1a0")
+            @16 say("沉香", "我是刘沉香，你是？", portrait = "\\Head\\城镇\\公子\\005.img", id = "d867c9be0648bd8e6cbe02e7")
+            @17 say("主角", "我是来帮助你的，你们是被何人所伤？", portrait = "主角", id = "3753983a0d076f44c67f15ba")
+            @18 say("小九", "不用理他，天兵天将就要追来了，我们还是找个地方藏起来吧。", portrait = "\\Head\\城镇\\小姐\\022.img", id = "c8769a9eb4758e24c2aaab0f")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "8c91a89424e2e6f1a07ab3db", [1 => ("8fd3d349e52710a55a7c8a3b", "天兵天将？还是先躲躲吧"), 2 => ("633c9a5eec0afb08234df28d", "我去对付他们"), 3 => ("53d9dd6f3366868e1634ffea", "不用怕，有我在呢")])
+            @20 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 say("小九", "你不是要帮我们吗？怎么不去把追兵赶跑呢？", portrait = "\\Head\\城镇\\小姐\\022.img", id = "224f976f775dbb683d9591f1")
+                @23 say("沉香", "小九，你还是少说话吧，伤口又裂了。我这就去给你找药", portrait = "\\Head\\城镇\\公子\\005.img", id = "2679f4deb067ff077d63ec66")
+                @24 say("主角", "还是我去吧，你留下来陪她", portrait = "主角", id = "d1558cde29fa20d1bae26c29")
+                @25 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+                @26 return
+            } @27
+            @28 if ($Sel == 2) {
+                @29 say("小九", "如此，多谢大侠。这是幻化符，可以把追兵引走。一切小心", portrait = "\\Head\\城镇\\小姐\\022.img", id = "74e8e11de9bd9002a0b605f4")
+                @30 run_task("\\Task\\活动\\孝感动天支线2.txt", target = "task\\活动\\孝感动天支线2.txt", resolution = "resolved")
+                @31 return
+            } @32
+            @33 if ($Sel == 3) {
+                @34 say("小九", "沉香！！小心！！", portrait = "\\Head\\城镇\\小姐\\022.img", id = "6c3672a8cf992f592c145f19")
+                @35 say("沉香", "小九！！！", portrait = "\\Head\\城镇\\公子\\005.img", id = "286be1aec12e07e0192e4ab7")
+                @36 say("主角", "（正当说话间，天庭追兵赶到想要杀死沉香，多亏小九替沉香挡下了一枪，并杀死了来犯的追兵）", portrait = "主角", id = "289e8a3a5e04bba77e3bb43c")
+                @37 say("主角", "小九受伤不轻，你在这里好好照顾她，我去找一些伤药来。", portrait = "主角", id = "696a76eb7b05b12cdab4b624")
+                @38 run_task("\\Task\\活动\\孝感动天支线3.txt", target = "task\\活动\\孝感动天支线3.txt", resolution = "resolved")
+                @39 return
+            } @40
+            @41 return
+        } @42
+        @44 if ($tmp == 2) {
+            @45 GetItem("止血散", 10, $zxs)
+            @46 if ($zxs < 10) {
+                @47 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "f718632deeb8861fa595bfb4")
+                @48 return
+            } @49
+            @50 say("主角", "赶快给她敷药吧", portrait = "主角", id = "f0bb5e9de0d6126571e170e7")
+            @51 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "03110e51bc7f9940a6c4408e")
+            @52 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @53 return
+        } @54
+        @55 if ($tmp == 3) {
+            @56 GetItem("金创药", 10, $jcy)
+            @57 if ($jcy < 10) {
+                @58 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "8331488285205cc311f659e8")
+                @59 return
+            } @60
+            @61 say("主角", "赶快给她敷药吧", portrait = "主角", id = "a7d1e43f7b9a42c2214d6429")
+            @62 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "53345adf103c2975e38b1f03")
+            @63 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @64 return
+        } @65
+        @66 if ($tmp == 4) {
+            @67 GetItem("血气丸", 10, $xqw)
+            @68 if ($xqw < 10) {
+                @69 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "7cbf70e95748fbc260dc2f85")
+                @70 return
+            } @71
+            @72 say("主角", "赶快给她敷药吧", portrait = "主角", id = "2acf434230b3abff8e585df2")
+            @73 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "7080195ee9226edb37b29705")
+            @74 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @75 return
+        } @76
+        @77 if ($tmp == 5) {
+            @78 GetItem("小还丹", 10, $xhd)
+            @79 if ($xhd < 10) {
+                @80 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "a3313d73fd87f3a9a1e05ab6")
+                @81 return
+            } @82
+            @83 say("主角", "赶快给她敷药吧", portrait = "主角", id = "c63c0d08576201b36d7d8317")
+            @84 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "4cab975b1811532b82acfcaa")
+            @85 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @86 return
+        } @87
+        @88 if ($tmp == 6) {
+            @89 GetItem("保济丸", 10, $bjw)
+            @90 if ($bjw < 10) {
+                @91 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "072d9dd7d4cc14f5b6f00ff8")
+                @92 return
+            } @93
+            @94 say("主角", "赶快给她敷药吧", portrait = "主角", id = "3748746209ee139416e8b437")
+            @95 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "48ce667cdaad40ed414f1ebb")
+            @96 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @97 return
+        } @98
+        @99 if ($tmp == 7) {
+            @100 say("主角", "沉香，我有样东西要给你", portrait = "主角", id = "93aa44cca559a56b992eaf43")
+            @101 say("沉香", "啊？怎么，怎么会在你这？", portrait = "\\Head\\城镇\\公子\\005.img", id = "97b364d50a6371129f8914cd")
+            @102 say("主角", "小点声，万万不可让人听见。你舅舅二郎神要的就是这个，没了宝莲灯你就救不出母亲了", portrait = "主角", id = "61247af1a278dd1bef8dbae3")
+            @103 say("沉香", "还是放在你那里安全些，等时机成熟再给我也不迟。", portrait = "\\Head\\城镇\\公子\\005.img", id = "3160a8314345709a6a87b53e")
+            @104 say("小九", "你们背着我说什么呢？", portrait = "\\Head\\城镇\\小姐\\022.img", id = "abb793b238c843111f8fd611")
+            @105 say("主角", "没什么，我在问你的病情", portrait = "主角", id = "71cee2c1d44a257d6f1bbe8e")
+            @106 say("小九", "我没事，我们快去找宝莲灯吧！", portrait = "\\Head\\城镇\\小姐\\022.img", id = "ae3e8d7d34c7abb8031d081a")
+            @107 say("主角", "先不急，沉香即便得到宝莲灯也难敌二郎神。还是先去找斗战胜佛学一些御敌的本领吧，我去问问土地大圣身在何处", portrait = "主角", id = "faaa0ac8707e6b81d0c579b8")
+            @108 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @109 return
+        } @110
+        @111 if ($tmp == 8) {
+            @112 say("主角", "我马上就去找土地佬儿", portrait = "主角", id = "5ed53c9378e52cc5da07558a")
+            @113 return
+        } @114
+        @115 if ($tmp == 9) {
+            @116 say("沉香", "这，这也太难了，还要这么多的事物以助修炼……", portrait = "\\Head\\城镇\\公子\\005.img", id = "7fb5a7257ab712457ac8b9b2")
+            @117 say("主角", "你就放心的修炼吧，找东西有我呢", portrait = "主角", id = "45d8fe3fa9df7716b9ada8a2")
+            @118 say("沉香", "你先帮我把这些东西找一下吧", portrait = "\\Head\\城镇\\公子\\005.img", id = "d73e47c3d9b5c3b2fb4e0555")
+            @119 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @120 return
+        } @121
+        @124 if ($tmp == 10) {
+            @125 GetItem("雄黄", 10, $xh)
+            @126 if ($xh < 10) {
+                @127 say("沉香", "雄黄数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "8b96fec19e2964754535d9e0")
+                @128 return
+            } @129
+            @130 say("沉香", "好了，雄黄够了，还缺少一些别的东西，希望大侠能继续帮忙", portrait = "\\Head\\城镇\\公子\\005.img", id = "e66e3acc1c4021ebf91b1f20")
+            @131 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @132 return
+        } @133
+        @134 if ($tmp == 11) {
+            @135 GetItem("盐石", 10, $ys)
+            @136 if ($ys < 10) {
+                @137 say("沉香", "盐石数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "13e54810e0bf1acda2c86a83")
+                @138 return
+            } @139
+            @140 say("沉香", "好了，盐石够了，还缺少一些别的东西，希望大侠能继续帮忙", portrait = "\\Head\\城镇\\公子\\005.img", id = "c1fe6ed2b97d8caf06592315")
+            @141 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @142 return
+        } @143
+        @144 if ($tmp == 12) {
+            @145 GetItem("炭石", 10, $ts)
+            @146 if ($ts < 10) {
+                @147 say("沉香", "炭石数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "520c530c90aa64cf04c0a0fc")
+                @148 return
+            } @149
+            @150 say("沉香", "好了，炭石够了，还缺少一些别的东西，希望大侠能继续帮忙", portrait = "\\Head\\城镇\\公子\\005.img", id = "45d1e7c5a1bad49a7c78a5ea")
+            @151 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @152 return
+        } @153
+        @154 if ($tmp == 13) {
+            @155 GetItem("木灵石", 10, $mls)
+            @156 if ($mls < 10) {
+                @157 say("沉香", "木灵石数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "e3d9b499fa3047dbb4c13435")
+                @158 return
+            } @159
+            @160 say("沉香", "好了，木灵石够了，还缺少一些别的东西，希望大侠能继续帮忙", portrait = "\\Head\\城镇\\公子\\005.img", id = "ab7817a04685b1c0f13ae6ae")
+            @161 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @162 return
+        } @163
+        @166 if ($tmp == 14) {
+            @167 GetItem("红花", 10, $hh)
+            @168 if ($hh < 10) {
+                @169 say("沉香", "红花数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "4cc7365939d7a3ad8ce82b7c")
+                @170 return
+            } @171
+            @172 say("沉香", "好了，红花够了，还缺少一些别的东西，希望大侠能继续帮忙", portrait = "\\Head\\城镇\\公子\\005.img", id = "16e5d90d0185d51f11102b46")
+            @173 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @174 return
+        } @175
+        @176 if ($tmp == 15) {
+            @177 GetItem("紫参", 10, $zs)
+            @178 if ($zs < 10) {
+                @179 say("沉香", "紫参数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "a101453128830e908b971b04")
+                @180 return
+            } @181
+            @182 say("沉香", "好了，紫参够了，还缺少一些别的东西，希望大侠能继续帮忙", portrait = "\\Head\\城镇\\公子\\005.img", id = "a62209196518327eedb63890")
+            @183 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @184 return
+        } @185
+        @186 if ($tmp == 16) {
+            @187 GetItem("三七", 10, $sq)
+            @188 if ($sq < 10) {
+                @189 say("沉香", "三七数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "9b59bdc55df60adb8c8d7db7")
+                @190 return
+            } @191
+            @192 say("沉香", "好了，三七够了，还缺少一些别的东西，希望大侠能继续帮忙", portrait = "\\Head\\城镇\\公子\\005.img", id = "286cbf62cc18c921168ff2a4")
+            @193 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @194 return
+        } @195
+        @196 if ($tmp == 17) {
+            @197 GetItem("降真香", 10, $xzx)
+            @198 if ($xzx < 10) {
+                @199 say("沉香", "降真香数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "5d727ccb4a3b99742a638a92")
+                @200 return
+            } @201
+            @202 say("沉香", "好了，降真香够了，还缺少一些别的东西，希望大侠能继续帮忙", portrait = "\\Head\\城镇\\公子\\005.img", id = "50de823430ae78da197a6312")
+            @203 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @204 return
+        } @205
+        @208 if ($tmp == 18) {
+            @209 GetItem("鸡肉", 10, $jr)
+            @210 if ($jr < 10) {
+                @211 say("沉香", "鸡肉数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "b9882e27109ac8f798071b96")
+                @212 return
+            } @213
+            @214 say("沉香", "终于小成，多谢大侠成全。", portrait = "\\Head\\城镇\\公子\\005.img", id = "f41235214965087944ab9548")
+            @215 say("主角", "你现在法力尚浅，我去寻一些丹药帮你增加法力。此刻太上老君正在天台山寻药，我去他那里看看", portrait = "主角", id = "97f4b559a935d50739379c85")
+            @216 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @217 return
+        } @218
+        @219 if ($tmp == 19) {
+            @220 GetItem("狗肉", 10, $gr)
+            @221 if ($gr < 10) {
+                @222 say("沉香", "狗肉数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "2505b4223142cb9f05bf1d67")
+                @223 return
+            } @224
+            @225 say("沉香", "终于小成，多谢大侠成全。", portrait = "\\Head\\城镇\\公子\\005.img", id = "bbd030038aa9f31c49011aca")
+            @226 say("主角", "你现在法力尚浅，我去寻一些丹药帮你增加法力。此刻太上老君正在天台山寻药，我去他那里看看", portrait = "主角", id = "fc2e0e59d02cd477dd4e0161")
+            @227 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @228 return
+        } @229
+        @230 if ($tmp == 20) {
+            @231 GetItem("羊肉", 10, $yr)
+            @232 if ($yr < 10) {
+                @233 say("沉香", "羊肉数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "c2e5b83c8ed5ee1306e02563")
+                @234 return
+            } @235
+            @236 say("沉香", "终于小成，多谢大侠成全。", portrait = "\\Head\\城镇\\公子\\005.img", id = "96f86764e43c8e8c37be304a")
+            @237 say("主角", "你现在法力尚浅，我去寻一些丹药帮你增加法力。此刻太上老君正在天台山寻药，我去他那里看看", portrait = "主角", id = "b72d902f94ea03e472556d95")
+            @238 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @239 return
+        } @240
+        @241 if ($tmp == 21) {
+            @242 GetItem("狼肉", 10, $lr)
+            @243 if ($lr < 10) {
+                @244 say("沉香", "狼肉数量不够啊，请大侠再费点心吧。", portrait = "\\Head\\城镇\\公子\\005.img", id = "54595d2da7d645eebee34e7e")
+                @245 return
+            } @246
+            @247 say("沉香", "终于小成，多谢大侠成全。", portrait = "\\Head\\城镇\\公子\\005.img", id = "ab199b64fc9fa155e8d63386")
+            @248 say("主角", "你现在法力尚浅，我去寻一些丹药帮你增加法力。此刻太上老君正在天台山寻药，我去他那里看看", portrait = "主角", id = "194459476934fca2f512d577")
+            @249 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @250 return
+        } @251
+        @252 if ($tmp < 30) {
+            @253 say("沉香", "少侠还没有去天台山找太上老君吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "fd4dcd548c488a7e78a93f15")
+            @254 return
+        } @255
+        @256 if ($tmp == 30) {
+            @257 GetItem("仙丹", 1, $xd)
+            @258 if ($xd < 1) {
+                @259 say("沉香", "希望大侠能顺利帮我求来仙丹。", portrait = "\\Head\\城镇\\公子\\005.img", id = "b23ce64dde86fbd026c5362e")
+                @260 return
+            } @261
+            @262 say("主角", "（沉香倒在地上熟睡不醒，小九在他身上翻东西）", portrait = "主角", id = "1bd78c8ed52eaa34775d587e")
+            @263 say("主角", "你在干什么？", portrait = "主角", id = "31bf7fd5e4f8f8fb0ec7e68d")
+            @264 say("小九", "啊？……没，没干什么。我想给沉香盖上衣服，别着凉了……", portrait = "\\Head\\城镇\\小姐\\022.img", id = "90c555bb0233f570276bde23")
+            @265 say("主角", "沉香？沉香！说！你把他怎么了？你这个九尾妖狐！", portrait = "主角", id = "4d6f7c321928e69f9f1262f6")
+            @266 say("小九", "啊？你怎么知道的？", portrait = "\\Head\\城镇\\小姐\\022.img", id = "b35dd6706e07a2012794fd43")
+            @267 say("主角", "第一次见到你我就知道了，想看看你究竟有什么阴谋！说！是不是想偷宝莲灯？亏沉香对你这么好，你竟然这样对他！", portrait = "主角", id = "5419dae85660f9cffccaca2e")
+            @268 say("小九", "不是，不是你想的那样的。我……没有……", portrait = "\\Head\\城镇\\小姐\\022.img", id = "1196e89166f9c95ce3cf1ee0")
+            @269 say("小九", "我是一只小狐仙。跟随着姥姥一起修道，因为偷吃了仙界蟠桃，姥姥被二郎神关进了天牢，要我接近沉香偷出宝莲灯才肯放我姥姥……我真的是逼不得已啊……呜呜呜……", portrait = "\\Head\\城镇\\小姐\\022.img", id = "7cb9727916658c17cade392f")
+            @270 say("主角", "你还是走吧……我不允许你继续跟着我们", portrait = "主角", id = "0a99c1acfb0581dc3332e222")
+            @271 say("小九", "可……好吧，请你一定好好照顾沉香，这是醉仙散的解药，用山泉水送服。我走了", portrait = "\\Head\\城镇\\小姐\\022.img", id = "aea5f46703b86ebebde798c2")
+            @272 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @273 return
+        } @274
+        @276 if ($tmp == 31) {
+            @277 GetItem("山泉水", 10, $sqs)
+            @278 if ($sqs < 10) {
+                @279 say("主角", "还是赶紧找点山泉水吧.", portrait = "主角", id = "dae5c6e55e6a28d20dde95bc")
+                @280 return
+            } @281
+            @282 say("主角", "沉香？沉香？醒醒，醒醒啊", portrait = "主角", id = "ce3d5d45ec2801f2c0de1d66")
+            @283 say("沉香", "……头好疼，我这是怎么了？", portrait = "\\Head\\城镇\\公子\\005.img", id = "ebccf99697ed826100b6c30c")
+            @284 say("主角", "小九是二郎神派来偷宝莲灯的一只九尾狐妖。她把你迷倒要偷宝莲灯时被我发现，我把她赶走了", portrait = "主角", id = "f5e77b370a0edcb237dc81c7")
+            @285 say("沉香", "这……不可能的，她一直在保护我！不可能的！小九不会那样对我的……", portrait = "\\Head\\城镇\\公子\\005.img", id = "4a3aac76f01e78e0c7d625a2")
+            @286 say("主角", "还是冷静的想想吧，她有没有真正关心过你？她要的只是宝莲灯！不要再想她了，这是仙丹，吃了可以增长法力。小九失败了，二郎神会亲自找上门来的。", portrait = "主角", id = "f845257f72b4247f1fefcf21")
+            @287 say("主角", "与其让他来找我们，不如我们找个有利地势引他出来。用你放我这里的宝莲灯找个地方引他出来，然后你在后面杀他个出其不意。", portrait = "主角", id = "10e77d64847ed79b81781ffa")
+            @288 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @289 return
+        } @290
+        @292 if ($tmp == 32) {
+            @293 say("沉香", "打败二郎神才能救我的母亲,还请侠客帮帮我啊.", portrait = "\\Head\\城镇\\公子\\005.img", id = "24d8124ea7eb96457da98235")
+            @294 return
+        } @295
+        @297 if ($tmp == 33) {
+            @298 if ($二郎神 < 1) {
+                @299 say("沉香", "打败二郎神才能救我的母亲,还请侠客帮帮我啊.", portrait = "\\Head\\城镇\\公子\\005.img", id = "d7c2a0f587f28426906756cb")
+                @300 return
+            } @301
+            @302 say("沉香", "谢谢大侠，我这就去华山接我的母亲，这些都是你应得的，请收下吧", portrait = "\\Head\\城镇\\公子\\005.img", id = "9438377bac54488e4acc1980")
+            @303 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @304 return
+        } @305
+        @308 if ($tmp == 34) {
+            @309 say("小九", "快去快回,我们在这里等你.", portrait = "\\Head\\城镇\\小姐\\022.img", id = "9072b6424c7cd1ccb065fd54")
+            @310 return
+        } @311
+        @313 if ($tmp == 35) {
+            @314 if ($天庭追兵 < 1) {
+                @315 say("小九", "快去快回,我们在这里等你.", portrait = "\\Head\\城镇\\小姐\\022.img", id = "9acdd838df100c8cd6668bca")
+                @316 return
+            } @317
+            @318 say("小九", "多谢大侠相助（沉香正伏地痛哭）", portrait = "\\Head\\城镇\\小姐\\022.img", id = "fe1132c9bcb562fb08172d98")
+            @319 say("主角", "沉香这是怎么了？", portrait = "主角", id = "be0345369193a14bba076ad0")
+            @320 say("小九", "刚才村里人捎信过来，说叔叔被妖怪杀害了……", portrait = "\\Head\\城镇\\小姐\\022.img", id = "88fb8c10b3aa6c41898cc748")
+            @321 say("主角", "我倒有一个办法可以救他", portrait = "主角", id = "edf41b6272730b6a30630519")
+            @322 say("沉香", "什么办法？！", portrait = "\\Head\\城镇\\公子\\005.img", id = "90f663e5751da3812a3e02af")
+            @323 say("主角", "听闻招魂幡可以招回死人的魂魄，只要还没入黄泉路我们就可以招回来，再施以还魄丹，死人就可还阳。", portrait = "主角", id = "3f5411bd4640e1ef0cbf5a64")
+            @324 say("沉香", "可招魂幡和还魄丹哪里有啊？", portrait = "\\Head\\城镇\\公子\\005.img", id = "8414beff38d411c51f26d8d1")
+            @325 say("主角", "莫急，此事包在我身上。", portrait = "主角", id = "14be1e19f6a8a22a08ff3e79")
+            @326 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @327 return
+        } @328
+        @331 if ($tmp == 36) {
+            @332 say("沉香", "还没有找回叔叔的魂魄吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "fcd4b5a5eb1a08c87cb9811a")
+            @333 return
+        } @334
+        @335 if ($tmp == 37) {
+            @336 GetItem("刘彦昌魂魄", 1, $hp)
+            @337 if ($hp < 1) {
+                @338 say("沉香", "还没有找回叔叔的魂魄吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "8bb98e6ab6f23c25d844bae6")
+                @339 return
+            } @340
+            @341 say("刘彦昌魂魄", "这里是？……我不是死了吗？沉香,你知道叔叔找你找得有多苦吗？", id = "89fd7ae269a237c070846c07")
+            @342 say("沉香", "叔叔，是这位侠客从黑白无常手里把你夺回来的，侠客，还魄丹我们要怎么样才能弄到？", portrait = "\\Head\\城镇\\公子\\005.img", id = "c959aa04e208a5159081a058")
+            @343 say("主角", "别急，我这就去跟太上老君要一颗还魄丹", portrait = "主角", id = "12c81568b595c196de78da8f")
+            @344 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @345 return
+        } @346
+        @348 if ($tmp < 43) {
+            @349 say("沉香", "还没有找到还魄丹吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "c5700f3d1ccfde3272745db7")
+            @350 return
+        } @351
+        @352 if ($tmp == 43) {
+            @353 GetItem("还魄丹", 1, $zxs)
+            @354 if ($zxs < 1) {
+                @355 say("沉香", "还没有找到还魄丹吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "132bba58e6a0ba144914fd7a")
+                @356 return
+            } @357
+            @358 say("沉香", "多谢大侠！", portrait = "\\Head\\城镇\\公子\\005.img", id = "2f5c32a9e66c7b7e4c68dcf0")
+            @359 say("主角", "不必，我是大圣派来解救于你的。（小九妖气十足，不可轻信，还是小心为妙）", portrait = "主角", id = "34e85688a49778a5c90ee96c")
+            @360 say("主角", "这是大圣托我带给你的一些旧物。（把装宝莲灯的包裹递给沉香）", portrait = "主角", id = "46a6fb08525c57c3252b314c")
+            @361 say("沉香", "啊？！这，这是……", portrait = "\\Head\\城镇\\公子\\005.img", id = "ee6d8fb9f192ce99a79021b0")
+            @362 say("主角", "不错，正是你母亲用过的一些事物，还请收好", portrait = "主角", id = "df4b9c8751d1e371b3752395")
+            @363 say("沉香", "我带这些多有不便，还请大侠代为保管", portrait = "\\Head\\城镇\\公子\\005.img", id = "12dc83b18d0cb791970a2248")
+            @364 say("主角", "（难道他也发现小九有问题了？接过宝莲灯）", portrait = "主角", id = "3d33db75aa5542bfdc8a1f4d")
+            @365 say("小九", "我们现在怎么办啊？一点宝莲灯的下落都没有，可怎么救你母亲啊？", portrait = "\\Head\\城镇\\小姐\\022.img", id = "6905f4097e6091accbcda0a8")
+            @366 say("主角", "依我看，要救三圣母少不了要劈山断狱，还是先给沉香找一把合适的武器吧。", portrait = "主角", id = "b6cea3e11b7911a8dbdeb338")
+            @367 say("沉香", "依大侠所见，去往何处寻趁手的兵器呢？", portrait = "\\Head\\城镇\\公子\\005.img", id = "9f24415c7f5d5ebff7e05134")
+            @368 say("小九", "你们怎么一点都不急啊？还不赶快去找宝莲灯？", portrait = "\\Head\\城镇\\小姐\\022.img", id = "e0e118b7736d4042b1ce1a4f")
+            @369 say("主角", "有些事情是急不来的。听说龙宫宝贝多，我去太湖找老龙王看看", portrait = "主角", id = "fbd6d218b21c029048fc1ba0")
+            @370 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @371 return
+        } @372
+        @373 if ($tmp < 46) {
+            @374 say("沉香", "帮我找到兵器了吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "5ec2f5938d09fae5677962d0")
+            @375 return
+        } @376
+        @377 if ($tmp == 46) {
+            @378 GetItem("砍柴的斧子", 1, $fz)
+            @379 if ($fz < 1) {
+                @380 return
+            } @381
+            @382 say("主角", "（沉香倒在地上熟睡不醒，小九在他身上翻东西）", portrait = "主角", id = "6787e98543faaf0b990f3730")
+            @383 say("主角", "你在找这个吧？（拿出宝莲灯）", portrait = "主角", id = "8e0c76fd4246e349d65cd6eb")
+            @384 say("小九", "果然不在沉香身边，快给我！", portrait = "\\Head\\城镇\\小姐\\022.img", id = "8616f4f45fb96f9d301e42e6")
+            @385 say("主角", "有本事就自己来拿！", portrait = "主角", id = "849b3b72b07d9cc7c56bcf59")
+            @386 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @387 return
+        } @388
+        @389 if ($tmp == 47) {
+            @390 if ($狐妖小九 < 1) {
+                @391 say("小九", "把宝莲灯给我！！", portrait = "\\Head\\城镇\\小姐\\022.img", id = "9cf08903d0f88fb3c3d5466b")
+                @392 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+                @393 return
+            } @394
+            @395 say("主角", "（翻出解药，给沉香服下）", portrait = "主角", id = "dac6babe7eb027cceaae6121")
+            @396 say("主角", "沉香？沉香？醒醒，醒醒啊", portrait = "主角", id = "7b64ff2077382cf4ed291815")
+            @397 say("沉香", "……头好疼，我这是怎么了？", portrait = "\\Head\\城镇\\公子\\005.img", id = "58899f6b36988de45021e52e")
+            @398 say("主角", "小九中了噬心散的毒，被人控制了，刚才要抢宝莲灯，被我打昏过去了。", portrait = "主角", id = "c13068c9fdf03b3bbd63f3d1")
+            @399 say("沉香", "从到了杭州我就觉得不对劲，果然失去了心智……此毒可有解？", portrait = "\\Head\\城镇\\公子\\005.img", id = "64becee4a5e4b929c5855f52")
+            @400 say("主角", "只需5瓶谪仙露即可。我这就去取", portrait = "主角", id = "be319476bd2923306aea6553")
+            @401 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @402 return
+        } @403
+        @404 if ($tmp == 48) {
+            @405 GetItem("谪仙露", 5, $zxl)
+            @406 if ($zxl < 5) {
+                @407 say("沉香", "还没有找到谪仙露吗?", portrait = "\\Head\\城镇\\公子\\005.img", id = "c6a0435f81180fb2e12c4510")
+                @408 return
+            } @409
+            @410 say("主角", "（沉香喂小九喝下谪仙露）", portrait = "主角", id = "ba6bb0bf67657b88e1f9f4fc")
+            @411 say("主角", "小九失败了，二郎神一定亲自找上门来的。你在这里照顾小九，他的目的是宝莲灯。只要亮出宝莲灯他就一定会出现的", portrait = "主角", id = "393a755f8a1eaf242953f22c")
+            @412 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @413 return
+        } @414
+        @415 if ($tmp == 49) {
+            @416 say("主角", "我这就去找二郎神算帐,你现在这里照顾小九", portrait = "主角", id = "f4bb0046762f8c0632d40077")
+            @417 return
+        } @418
+        @419 if ($tmp == 50) {
+            @420 if ($二郎神 < 1) {
+                @421 say("主角", "我这就去找二郎神算帐,你现在这里照顾小九", portrait = "主角", id = "89ebceae781dfe52bf3a1d68")
+                @422 return
+            } @423
+            @424 say("沉香", "多谢大侠成全！如果没有你我是无论如何都打不倒二郎神的。", portrait = "\\Head\\城镇\\公子\\005.img", id = "7c471a1f129746e20e55ac3a")
+            @425 say("主角", "受人之托，忠人之事。二郎神受了重伤，不会再来骚扰你们了。小九没事了吧？你们还是快去救三圣母吧。", portrait = "主角", id = "b88d9b4a3f55618a87490d99")
+            @426 say("小九", "已经没事了。给大家带来这么多麻烦真是对不起……", portrait = "\\Head\\城镇\\小姐\\022.img", id = "24ec979820566d2339b68a51")
+            @427 say("沉香", "多谢大侠，我们才能一家团聚", portrait = "\\Head\\城镇\\公子\\005.img", id = "9d6b9fed6034e8528d033124")
+            @428 say("沉香", "小九我们去接母亲吧，以后我们就在城外的桃花林盖一间小木屋，一家人永远在一起。你再给我生几只小狐狸……", portrait = "\\Head\\城镇\\公子\\005.img", id = "f8fb62ca6665aeb8802ff8eb")
+            @429 say("小九", "你早就知道了？那你还……", portrait = "\\Head\\城镇\\小姐\\022.img", id = "d88131fa7439068c2b29982e")
+            @430 say("沉香", "不要再说了,我们永远是一家人,神仙,妖怪又如何?", portrait = "\\Head\\城镇\\公子\\005.img", id = "d3caf6c699ed611434276c37")
+            @431 say("小九", "沉香.....", portrait = "\\Head\\城镇\\小姐\\022.img", id = "cd6bd5238e0f15afcbaff447")
+            @432 say("沉香", "小九.....", portrait = "\\Head\\城镇\\公子\\005.img", id = "6e81d2012ec505e2e75643c0")
+            @433 say("主角", "咳咳!你们继续,我先走了,嘿嘿（鸡皮疙瘩掉了一地了，赶紧跑路吧！）", portrait = "主角", id = "958339f94dbb170656f5ca36")
+            @434 say("沉香", "多谢大侠的帮助，后会有期。", portrait = "\\Head\\城镇\\公子\\005.img", id = "913349f082bd3eba81538762")
+            @435 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @436 return
+        } @437
+        @441 if ($tmp == 51) {
+            @442 GetItem("止血散", 10, $zxs)
+            @443 if ($zxs < 10) {
+                @444 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "2c809b666afd04609459e594")
+                @445 return
+            } @446
+            @447 say("主角", "你，这是怎么了？", portrait = "主角", id = "8944b1758128afe850264b84")
+            @448 say("沉香", "刚才追兵把小九掳走了，让我用宝莲灯换她的性命……留了一张符纸，让我找到宝莲灯就焚烧符纸，他们就会赶来。", portrait = "\\Head\\城镇\\公子\\005.img", id = "6348020d8fc8271c907f524e")
+            @449 say("主角", "宝莲灯确实在我这里，不过绝不能交给他们！你收好，不到万不得已不要拿出来", portrait = "主角", id = "4800665a0b364ad6d905a7cc")
+            @450 say("沉香", "啊？宝莲灯？……哎……还是大侠替我保管吧，在我身上很难不被抢走。", portrait = "\\Head\\城镇\\公子\\005.img", id = "b3cb6fb9826716b4bd12c71a")
+            @451 say("主角", "那好吧，我先去救小九", portrait = "主角", id = "a63ede29037bcfb4a05f7a11")
+            @452 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "0e5fd9ce092b716cd43ca69e")
+            @453 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @454 return
+        } @455
+        @456 if ($tmp == 52) {
+            @457 GetItem("金创药", 10, $jcy)
+            @458 if ($jcy < 10) {
+                @459 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "6ae96e2d991b5f7fa70339a1")
+                @460 return
+            } @461
+            @462 say("主角", "你，这是怎么了？", portrait = "主角", id = "cb894075a53e1a49d03ad386")
+            @463 say("沉香", "刚才追兵把小九掳走了，让我用宝莲灯换她的性命……留了一张符纸，让我找到宝莲灯就焚烧符纸，他们就会赶来。", portrait = "\\Head\\城镇\\公子\\005.img", id = "cc0e17f2d25df97eb30a2bbf")
+            @464 say("主角", "宝莲灯确实在我这里，不过绝不能交给他们！你收好，不到万不得已不要拿出来", portrait = "主角", id = "33a670924fa26b691bc08e06")
+            @465 say("沉香", "啊？宝莲灯？……哎……还是大侠替我保管吧，在我身上很难不被抢走。", portrait = "\\Head\\城镇\\公子\\005.img", id = "83dead32b612a5cf9c12f896")
+            @466 say("主角", "那好吧，我先去救小九", portrait = "主角", id = "961b9076023970d275558230")
+            @467 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "2e2c78a15b6a45729e45f254")
+            @468 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @469 return
+        } @470
+        @471 if ($tmp == 53) {
+            @472 GetItem("血气丸", 10, $xqw)
+            @473 if ($xqw < 10) {
+                @474 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "65d528b5c43de9a7eed93d6c")
+                @475 return
+            } @476
+            @477 say("主角", "你，这是怎么了？", portrait = "主角", id = "8f08d54c9acbeb13d5b53eb2")
+            @478 say("沉香", "刚才追兵把小九掳走了，让我用宝莲灯换她的性命……留了一张符纸，让我找到宝莲灯就焚烧符纸，他们就会赶来。", portrait = "\\Head\\城镇\\公子\\005.img", id = "dc9e85220468b622f2e63a76")
+            @479 say("主角", "宝莲灯确实在我这里，不过绝不能交给他们！你收好，不到万不得已不要拿出来", portrait = "主角", id = "ee79cf3c62ea3d259116db4b")
+            @480 say("沉香", "啊？宝莲灯？……哎……还是大侠替我保管吧，在我身上很难不被抢走。", portrait = "\\Head\\城镇\\公子\\005.img", id = "1b8e46d3eecf7459c7adaf49")
+            @481 say("主角", "那好吧，我先去救小九", portrait = "主角", id = "5061810810bf458c07a7d347")
+            @482 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "9147fb79c98ab3654ad393d1")
+            @483 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @484 return
+        } @485
+        @486 if ($tmp == 54) {
+            @487 GetItem("小还丹", 10, $xhd)
+            @488 if ($xhd < 10) {
+                @489 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "d7747c2227f2c11449503398")
+                @490 return
+            } @491
+            @492 say("主角", "你，这是怎么了？", portrait = "主角", id = "2856b2cf1bdb36aba836b8b8")
+            @493 say("沉香", "刚才追兵把小九掳走了，让我用宝莲灯换她的性命……留了一张符纸，让我找到宝莲灯就焚烧符纸，他们就会赶来。", portrait = "\\Head\\城镇\\公子\\005.img", id = "b305a9e55f0a4f7e3c45f15f")
+            @494 say("主角", "宝莲灯确实在我这里，不过绝不能交给他们！你收好，不到万不得已不要拿出来", portrait = "主角", id = "707c557f82d8cc5817d817e1")
+            @495 say("沉香", "啊？宝莲灯？……哎……还是大侠替我保管吧，在我身上很难不被抢走。", portrait = "\\Head\\城镇\\公子\\005.img", id = "9e7f094685f9c8a99fbee078")
+            @496 say("主角", "那好吧，我先去救小九", portrait = "主角", id = "0f7a711bd1a8e9a1ca516aa5")
+            @497 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "ce90762ddbfabb30c4152d45")
+            @498 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @499 return
+        } @500
+        @501 if ($tmp == 55) {
+            @502 GetItem("保济丸", 10, $bjw)
+            @503 if ($bjw < 10) {
+                @504 say("沉香", "还没有找到药吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "9b4376b886705e8c42d214d1")
+                @505 return
+            } @506
+            @507 say("主角", "你，这是怎么了？", portrait = "主角", id = "ab4e7cd2001820d6e6684ff2")
+            @508 say("沉香", "刚才追兵把小九掳走了，让我用宝莲灯换她的性命……留了一张符纸，让我找到宝莲灯就焚烧符纸，他们就会赶来。", portrait = "\\Head\\城镇\\公子\\005.img", id = "2119e0d3f074ff64fa923586")
+            @509 say("主角", "宝莲灯确实在我这里，不过绝不能交给他们！你收好，不到万不得已不要拿出来", portrait = "主角", id = "25b549e43b0364c2f1357f90")
+            @510 say("沉香", "啊？宝莲灯？……哎……还是大侠替我保管吧，在我身上很难不被抢走。", portrait = "\\Head\\城镇\\公子\\005.img", id = "c9d240045656f4a1b6e4529f")
+            @511 say("主角", "那好吧，我先去救小九", portrait = "主角", id = "c46073635cbfa49322d92a9c")
+            @512 say("沉香", "谢大侠", portrait = "\\Head\\城镇\\公子\\005.img", id = "d8bc2c8fce0c2a4bec4b20cc")
+            @513 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @514 return
+        } @515
+        @516 if ($tmp == 56) {
+            @517 say("沉香", "还没有救出小九吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "b72aca935cfbf427b16928e4")
+            @518 return
+        } @519
+        @521 if ($tmp == 57) {
+            @522 if ($天庭追兵 < 1) {
+                @523 say("沉香", "还没有救出小九吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "6a16a072c951520da040a847")
+                @524 return
+            } @525
+            @526 say("小九", "多谢大侠相救，小女子永世不忘", portrait = "\\Head\\城镇\\小姐\\022.img", id = "c4eb4e75155cddd508946ebc")
+            @527 say("主角", "现在沉香法力还不够驾驭宝莲灯，我去找太上老君，看能不能要一颗仙丹来增加沉香的法力。", portrait = "主角", id = "932f26e22402703eec34fb09")
+            @528 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @529 return
+        } @530
+        @532 if ($tmp < 66) {
+            @533 say("沉香", "这就是仙丹吗？怎么什么味道都没有啊。", portrait = "\\Head\\城镇\\公子\\005.img", id = "5053fa28274566a3f8349537")
+            @534 return
+        } @535
+        @538 if ($tmp == 66) {
+            @539 GetItem("仙丹", 1, $xd)
+            @540 if ($xd < 1) {
+                @541 say("沉香", "找到仙丹了吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "d886c17e535d1636c7cba04b")
+                @542 return
+            } @543
+            @544 say("沉香", "这就是仙丹吗？怎么什么味道都没有啊。", portrait = "\\Head\\城镇\\公子\\005.img", id = "34d568840ca026b15589aa16")
+            @545 say("主角", "快试试可不可以控制宝莲灯", portrait = "主角", id = "4cabd73772be91fad00f8ee3")
+            @546 say("沉香", "……", portrait = "\\Head\\城镇\\公子\\005.img", id = "acbb760f2fb3a4ef39e4baac")
+            @547 say("沉香", "还不行，记得父亲曾说过这宝莲灯要懂得驾驭之法才行。太湖龙王的女儿和我母亲是闺中好友，去问问太湖龙王吧", portrait = "\\Head\\城镇\\公子\\005.img", id = "7f006e160dcce1bb53ca0647")
+            @548 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @549 return
+        } @550
+        @551 if ($tmp < 72) {
+            @552 say("沉香", "还没有打探到控制宝莲灯吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "6fdd171dcd9c8f11a20782f2")
+            @553 return
+        } @554
+        @556 if ($tmp == 72) {
+            @557 say("沉香", "小九，小九你醒醒啊！", portrait = "\\Head\\城镇\\公子\\005.img", id = "5c588bd5e82e99ef6008df5f")
+            @558 say("主角", "怎么了？发生什么事了？", portrait = "主角", id = "69959e8b7c933350b888cb44")
+            @559 say("沉香", "刚才哮天犬带天兵天将来抢宝莲灯，情急之下小九吞食了灯芯功力大增，虽击退了天兵天将，可现在灯火焚身，小九已经不醒人世了", portrait = "\\Head\\城镇\\公子\\005.img", id = "5d39a404d83ee7edd54d88c6")
+            @560 say("主角", "现在只有找些至寒之物保其肉身不被焚化，然后再修养调息或有好转。我这就去寻一些至寒之物来。", portrait = "主角", id = "2b4033bc6e7f0f62085f26c7")
+            @561 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @562 return
+        } @563
+        @565 if ($tmp == 73) {
+            @566 GetItem("冥霜石", 1, $mss)
+            @567 if ($mss < 1) {
+                @568 say("沉香", "怎么还没有找到冥霜石吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "ef61aa7f544b25c20c8947e0")
+                @569 return
+            } @570
+            @571 say("主角", "快用这些冰住他的身体", portrait = "主角", id = "25a9e0154c611b4cfd077343")
+            @572 say("沉香", "呼吸已经平稳下来了，就是昏迷不醒", portrait = "\\Head\\城镇\\公子\\005.img", id = "44f19e40cf189801cc464ac4")
+            @573 say("主角", "应无大碍，现在灯没了灯芯，怎么打败二郎神啊", portrait = "主角", id = "03114115eb43b0133af1bcd2")
+            @574 say("主角", "我还是去问问土地佬儿，大圣有没有给留下什么提示？", portrait = "主角", id = "7d64ef4a62a74fbde6499c6f")
+            @575 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @576 return
+        } @577
+        @578 if ($tmp == 74) {
+            @579 GetItem("千年寒冰", 1, $qnhb)
+            @580 if ($qnhb < 1) {
+                @581 say("沉香", "怎么还没有找到千年寒冰吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "6bcefacc47c8497e2c31e364")
+                @582 return
+            } @583
+            @584 say("主角", "快用这些冰住他的身体", portrait = "主角", id = "5fa9d9c7054299d06d7be976")
+            @585 say("沉香", "呼吸已经平稳下来了，就是昏迷不醒", portrait = "\\Head\\城镇\\公子\\005.img", id = "d32e58877cfa2e93552752c8")
+            @586 say("主角", "应无大碍，现在灯没了灯芯，怎么打败二郎神啊", portrait = "主角", id = "17dafe0e1d460266830a4e6f")
+            @587 say("主角", "我还是去问问土地佬儿，大圣有没有给留下什么提示？", portrait = "主角", id = "c1eca738f4d3467b53be6666")
+            @588 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @589 return
+        } @590
+        @591 if ($tmp == 75) {
+            @592 GetItem("冰魄", 1, $bp)
+            @593 if ($bp < 1) {
+                @594 say("沉香", "怎么还没有找到冰魄吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "d98f98bcbe45468d3674bfc6")
+                @595 return
+            } @596
+            @597 say("主角", "快用这些冰住他的身体", portrait = "主角", id = "7277c8854ea81f479d88f852")
+            @598 say("沉香", "呼吸已经平稳下来了，就是昏迷不醒", portrait = "\\Head\\城镇\\公子\\005.img", id = "49dd20462b25242853532db1")
+            @599 say("主角", "应无大碍，现在灯没了灯芯，怎么打败二郎神啊", portrait = "主角", id = "ede8e2c91ddf34a1cb814029")
+            @600 say("主角", "我还是去问问土地佬儿，大圣有没有给留下什么提示？", portrait = "主角", id = "3d84c8716ff321d960eac94f")
+            @601 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @602 return
+        } @603
+        @604 if ($tmp == 76) {
+            @605 say("沉香", "少侠不是找土地佬儿去了吗？", portrait = "\\Head\\城镇\\公子\\005.img", id = "a12d91ce738b78afefa68894")
+            @606 return
+        } @607
+        @609 if ($tmp == 77) {
+            @610 say("主角", "小九好点了吗？", portrait = "主角", id = "a3bcd8810a863e38673afb93")
+            @611 say("小九", "多亏大侠以至寒之物相救，现已无大碍了", portrait = "\\Head\\城镇\\小姐\\022.img", id = "2986efa5e3dd835db3133bad")
+            @612 say("沉香", "大圣怎么说？", portrait = "\\Head\\城镇\\公子\\005.img", id = "10b04b25915791c2fb18b534")
+            @613 say("主角", "大圣说'精诚所至，金石为开。时机未到，顺法自然，痴心燃灯，人灯合一，孝感天地，真爱永存'", portrait = "主角", id = "9daf5bcd47469fcd1fba2ca3")
+            @614 say("小九", "哦……", portrait = "\\Head\\城镇\\小姐\\022.img", id = "76e370c420013435c8533dc9")
+            @615 say("沉香", "小九，你明白吗？是什么意思？", portrait = "\\Head\\城镇\\公子\\005.img", id = "5693313f44e7a10c1aebd518")
+            @616 say("小九", "没，没什么", portrait = "\\Head\\城镇\\小姐\\022.img", id = "615fd650ca8d8e9bde12d0c4")
+            @617 say("沉香", "你现在身子虚，还是好好休息吧，想吃点什么？要不要我去给你熬些粥？", portrait = "\\Head\\城镇\\公子\\005.img", id = "cdd73cb15f40b757d19bbbf2")
+            @618 say("小九", "不要，我只要你陪着我，多陪我一会，不要离开我", portrait = "\\Head\\城镇\\小姐\\022.img", id = "d4397ffa3f45c76118bdc62a")
+            @619 say("主角", "真羡慕你们啊，等救出三圣母，你们一家就团圆了……", portrait = "主角", id = "6ada41d604d66e1d7b12e6c0")
+            @620 say("小九", "宝莲灯给我瞧瞧好吗？", portrait = "\\Head\\城镇\\小姐\\022.img", id = "5f6f3808a1150a69243ff887")
+            @621 say("沉香", "没关系，我们还会有别的办法的", portrait = "\\Head\\城镇\\公子\\005.img", id = "cc58a39c2851fdb24d753b9f")
+            @622 say("小九", "你要永远记着我，答应我，要好好的活下去！", portrait = "\\Head\\城镇\\小姐\\022.img", id = "d5cfa255a4d42734d9cc28d5")
+            @623 say("小九", "（小九接过灯，莹光一闪，瞬间化做灯芯，点燃了宝莲灯）", portrait = "\\Head\\城镇\\小姐\\022.img", id = "7bfb79a3c77819fc9757ca58")
+            @624 say("沉香", "小九？！你，别吓我，快出来！出来啊！……", portrait = "\\Head\\城镇\\公子\\005.img", id = "17e591a8b5048b9c4cd96e87")
+            @625 say("主角", "别再难过了，小九用自己点燃了宝莲灯，就是要你救出三圣母啊！趁现在赶快去找二郎神吧", portrait = "主角", id = "83b163f24d9911d4a26ea1af")
+            @626 say("沉香", "小九……", portrait = "\\Head\\城镇\\公子\\005.img", id = "faf0a3b4186a76b567798a77")
+            @627 say("主角", "我去把二郎神引出来，你在后面伏击他，莫要辜负了小九", portrait = "主角", id = "ba578ea0823d97e001afa782")
+            @628 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @629 return
+        } @630
+        @632 if ($tmp == 78) {
+            @633 say("主角", "我去把二郎神引出来，你在后面伏击他，莫要辜负了小九", portrait = "主角", id = "8ee2e3e6298d8057e8cc88ea")
+            @634 return
+        } @635
+        @638 if ($tmp == 79) {
+            @639 if ($二郎神 < 1) {
+                @640 say("主角", "我去把二郎神引出来，你在后面伏击他，莫要辜负了小九", portrait = "主角", id = "2f22fc2ce0b21ef160e45d47")
+                @641 return
+            } @642
+            @643 say("主角", "要不是刚才小九人灯合一，咱们联手也斗不过二郎神啊", portrait = "主角", id = "c66c1bae7e7e7620cb6489f2")
+            @644 say("沉香", "小九，我会一直陪着你，我这就去接母亲，以后我们就住在城外的桃花林盖一间小木屋，我会永远陪着你，永远……", portrait = "\\Head\\城镇\\公子\\005.img", id = "fb50877100ee55a116f1040d")
+            @645 say("沉香", "多谢大侠相助，咱们有缘再见……", portrait = "\\Head\\城镇\\公子\\005.img", id = "ef3d9c93f1dcfd91ebbbe1f4")
+            @646 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @647 return
+        } @648
+    } @650
+}

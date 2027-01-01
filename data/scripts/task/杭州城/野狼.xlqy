@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\野狼.txt
+#[source(path = "Usr/GameServer/Task/杭州城/野狼.txt", sha256 = "f354490e6aaea5f6fb198627463dcbe64c47cdfac66fe86794df9b98c45bc697", bytes = 42, encoding = "utf-8-sig")]
+script server "task\\杭州城\\野狼.txt" vpath "\\Task\\杭州城\\野狼.txt" {
+    @1 proc Main {
+        @2 SetKillNum($野狼, 60)
+    } @3
+}

@@ -1,0 +1,24 @@
+// Migrated from talk\杭州城\程义.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/程义.txt", sha256 = "52dd69da0d49b5a43d0766fd8f07115db56b67e0f9bf43fe7851976b06e6c619", bytes = 865, encoding = "utf-8-sig")]
+on_talk npc("杭州城/程义") id "talk\\杭州城\\程义.txt" vpath "\\Talk\\杭州城\\程义.txt" {
+    @1 proc Main {
+        @2 if ($兄弟情深 == 1) {
+            @3 say("主角", "你就是程义吧?你哥哥托我把你的<color=255,128,0>佩刀</color>带过来.", portrait = "主角", id = "8747a1f86bba8c0bbfb286f2")
+            @4 say("程义", "我正发愁忘记带刀呢,被守卫长看到肯定又要挨骂了.", portrait = "\\head\\城镇\\特色\\024.Img", id = "178c3abd64f64287cdaf9ff5")
+            @5 GetItem("佩刀", 1, $佩刀)
+            @6 if ($佩刀 < 1) {
+                @7 say("程义", "<color=255,128,0>佩刀</color>呢?你不是把<color=255,128,0>佩刀</color>忘记在我哥哥那里了吧?", portrait = "\\head\\城镇\\特色\\024.Img", id = "c1adef1c5bb6fd96a093e355")
+                @8 return
+            } @9
+            @10 if ($佩刀 > 0) {
+                @11 say("主角", "那以后千万不要再忘记了.", portrait = "主角", id = "5776d2dc3133fa59ddf09d22")
+                @12 say("程义", "我会记得的,多谢.", portrait = "\\head\\城镇\\特色\\024.Img", id = "f85315f3dfaf61da88cfa914")
+                @14 run_task("\\Task\\杭州城\\手足情深.txt", target = "task\\杭州城\\手足情深.txt", resolution = "resolved")
+                @15 SetTaskVar($兄弟情深, 2)
+                @16 return
+            } @17
+            @18 return
+        } @19
+        @20 say("程义", "城里很多居民都需要帮忙,多走走会帮助很多人.", portrait = "\\head\\城镇\\特色\\024.Img", id = "a84f404f10f8026d5525573c")
+    } @21
+}

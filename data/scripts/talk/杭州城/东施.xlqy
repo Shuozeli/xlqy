@@ -1,0 +1,53 @@
+// Migrated from talk\杭州城\东施.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/东施.txt", sha256 = "b0db71f47459e71e2907bfff83e3211e40c59c5d489321fc9d498c35cb50c9ac", bytes = 2255, encoding = "utf-8-sig")]
+on_talk npc("杭州城/东施") id "talk\\杭州城\\东施.txt" vpath "\\Talk\\杭州城\\东施.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】东施借镜", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("东施", "多谢你的开导,我现在很开心.", portrait = "\\head\\邪派\\弟子\\022.Img", id = "c6ecf7c0588055d7dc1ad08b")
+            @5 return
+        } @6
+        @8 if ($东施借镜 == 0) {
+            @9 say("主角", "东施姑娘,听说你最近很不开心,能和我说说为什么吗?", portrait = "主角", id = "9fc03eeb4e6d1bf811fd4ca5")
+            @10 say("东施", "每个人都躲着我,从不愿意主动和我说话,甚至从来不敢看我一眼,我真的那么丑吗?", portrait = "\\head\\邪派\\弟子\\022.Img", id = "9322fbaebdac99b07c420183")
+            @11 say("主角", "如果一个人貌若天仙却毒如蛇蝎,就算美又能如何?姑娘把美和丑看得太重了.", portrait = "主角", id = "66e890380a7f970fd7bb139d")
+            @12 say("东施", "听你这样说,我很宽慰,不过我还是想看见自己的容貌,你能帮我找到一面<color=255,128,0>镜子</color>吗?", portrait = "\\head\\邪派\\弟子\\022.Img", id = "f4c29da4ef42785e635125aa")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "1c7d721ba950a39157622862", [1 => ("4c2737d73fc016ab2870462d", "好,我这就去帮你找镜子."), 2 => ("7909c6acad654f60b7cb8b32", "我还有要事在身,改天再帮姑娘你找镜子.")], args = ["主角", "主角", "好,我这就去帮你找镜子.", "我还有要事在身,改天再帮姑娘你找镜子.", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 say("东施", "城里有名的美女<color=255,128,0>颜碧玉</color>身上肯定带着<color=255,128,0>镜子</color>,你帮我问她借好了.", portrait = "\\head\\邪派\\弟子\\022.Img", id = "717e871caa5a6962a304d024")
+                @17 SetTaskVar($东施借镜, 1)
+                @18 AddTaskLog("【启缘篇】东施借镜")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 return
+            } @21
+            @22 if ($Sel == 1) {
+                @23 say("东施", "唉!好人难寻!", portrait = "\\head\\邪派\\弟子\\022.Img", id = "6e22c3d11d332821a27e5f64")
+            } @24
+            @25 return
+        } @26
+        @27 if ($东施借镜 == 1) {
+            @28 say("东施", "快去快回,我等你把<color=255,128,0>镜子</color>拿回来.", portrait = "\\head\\邪派\\弟子\\022.Img", id = "9c56b0efadf945a47c1e2231")
+            @29 return
+        } @30
+        @31 if ($东施借镜 == 2) {
+            @32 GetItem(malformed("铜镜\"1") @raw("\"铜镜\"1"), $铜镜) @raw("GetItem(\"铜镜\"1,$铜镜)")
+            @33 if ($铜镜 == 0) {
+                @34 say("东施", "你是不是把<color=255,128,0>镜子</color>弄丢了?", portrait = "\\head\\邪派\\弟子\\022.Img", id = "9116d599df3b3be73255efe0")
+                @35 return
+            } @36
+            @37 if ($铜镜 > 0) {
+                @38 say("东施", "多谢你的帮忙,这个东西就送给你了,我要自己单独坐一会.", portrait = "\\head\\邪派\\弟子\\022.Img", id = "1e7baf859c0cac0682dabc70")
+                @39 say("主角", "谢谢东施姑娘.", portrait = "主角", id = "7716471b478415c670b8d45e")
+                @41 run_task("\\Task\\杭州城\\东施借镜.txt", target = "task\\杭州城\\东施借镜.txt", resolution = "resolved")
+                @42 SetTaskVar($东施借镜, 3)
+            } @43
+            @44 return
+        } @45
+        @46 if ($东施借镜 >= 3) {
+            @47 say("东施", "多谢你的开导,我现在很开心.", portrait = "\\head\\邪派\\弟子\\022.Img", id = "9a49efd5e9c34bacd25ee289")
+            @48 return
+        } @49
+        @50 say("东施", "每个人都躲着我,从不愿意主动和我说话,甚至从来不敢看我一眼,我真的那么丑吗?", portrait = "\\head\\邪派\\弟子\\022.Img", id = "d77f9764cdb6771260a7a0b8")
+    } @51
+}

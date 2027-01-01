@@ -1,0 +1,7 @@
+// Migrated from talk\桃花岛室内\善财.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/桃花岛室内/善财.txt", sha256 = "2338e3fe71c4bd9c002c42ebf9fffc125d9ad75da67519e7a42ed69944fe0f01", bytes = 78, encoding = "utf-8-sig")]
+on_talk npc("桃花岛室内/善财") id "talk\\桃花岛室内\\善财.txt" vpath "\\Talk\\桃花岛室内\\善财.txt" {
+    @1 proc Main {
+        @2 say("善财", "招财进宝", portrait = "\\Head\\城镇\\小孩\\001.img", id = "db84937dea0d5fc307abe250")
+    } @3
+}

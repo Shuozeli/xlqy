@@ -1,0 +1,88 @@
+// Migrated from talk\杭州城\贾富商.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\贾富商.txt", sha256 = "3b5d921633700f8e237317c2fb6f80cc982c96bd0a18da6855ec598a9ba13ea5", bytes = 2544, encoding = "gb18030")]
+on_talk npc("杭州城/贾富商") id "talk\\杭州城\\贾富商.txt" vpath "\\Talk\\杭州城\\贾富商.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("观音托梦", $tmp)
+        @3 GetTaskLog("五行变量", $wxbl)
+        @4 if ($tmp == 0) {
+            @5 say("主角", "您在这呢。听说您喜得贵子，恭喜恭喜！", portrait = "主角", id = "d10c8dec77de9e11cba39ab5")
+            @6 say("贾富商", "同喜同喜！多亏你帮我才能公德圆满。我打算继续做善事，你还愿意帮我吗？", portrait = "\\head\\天宫\\013.Img", id = "b78616cf0c3b9f63ebb2b1af")
+            @7 prompt_choice(speaker = "主角", portrait = "主角", id = "a6a80d4b4a9d62efdf03cdbf", [1 => ("042962fff5c99b5c07f89034", "做善事当然没问题。"), 2 => ("3f54f71f6e7e912a00440662", "我还有事，下次再帮你")], args = ["主角", "主角", "做善事当然没问题。", "我还有事，下次再帮你", ""])
+            @8 read_choice($Sel)
+            @9 if ($Sel == 2) {
+                @10 return
+            } @11
+            @12 if ($Sel == 1) {
+                @13 say("贾富商", "那真是太感谢你了！观音大士告诉我这几个人有困难，你去看看吧。", portrait = "\\head\\天宫\\013.Img", id = "ef11c17cace127830c524a3c")
+                @14 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @15 return
+            } @16
+            @17 return
+        } @18
+        @19 if ($tmp == 31) {
+            @20 say("主角", "你的五行有缘人水灵眼睛被熏瞎了，听说用明目泉的泉水能治。可我找遍全城都没有找到，明目泉在哪呢？", portrait = "主角", id = "25ba0bc5e748618e90be9f2c")
+            @21 say("贾富商", "明目泉我不知道在哪，但有些怪物经常会收集一些明目泉的泉水，你去它们那里看看吧。", portrait = "\\head\\天宫\\013.Img", id = "70c6385e13fd413b4abac658")
+            @22 say("主角", "那太好了！我这就去！", portrait = "主角", id = "1717495324b3a7ebf8f8e059")
+            @23 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @26 if ($tmp == 60) {
+            @27 if ($wxbl >= 240) {
+                @28 say("贾富商", "麻烦你这么多次，老朽心里实在过意不去，这些还请大侠收下，以后再有事情也好再找大侠帮忙。", portrait = "\\head\\天宫\\013.Img", id = "596c3b1b01888123113f5502")
+                @29 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @30 return
+            } @31
+            @32 if ($wxbl >= 200) {
+                @33 if ($wxbl < 240) {
+                    @34 say("贾富商", "您可回来了，还有一个人需要帮助，只有再麻烦您了。", portrait = "\\head\\天宫\\013.Img", id = "b80245698d2fc06e7403787b")
+                    @35 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                    @36 return
+                } @37
+                @38 return
+            } @39
+            @40 if ($wxbl > 100) {
+                @41 if ($wxbl < 200) {
+                    @42 say("贾富商", "这几个就是五行有缘人，你打算去帮助哪个？", portrait = "\\head\\天宫\\013.Img", id = "c6fe90d82c0196196c8835b8")
+                    @43 ChoiceTitle("五行有缘人") @raw("\t\t\tChoiceTitle(\"五行有缘人\");")
+                    @44 AddChoice("NPC名", "任务属性", "") @raw("\t\t\tAddChoice(\"NPC名\",\"任务属性\",\"\")")
+                    @45 AddChoice("金得利", "金", "") @raw("\t\t\tAddChoice(\"金得利\",\"金\",\"\")")
+                    @46 AddChoice("木沐", "木", "") @raw("\t\t\tAddChoice(\"木沐\",\"木\",\"\")")
+                    @47 AddChoice("水灵", "水", "") @raw("\t\t\tAddChoice(\"水灵\",\"水\",\"\")")
+                    @48 AddChoice("火得罡", "火", "") @raw("\t\t\tAddChoice(\"火得罡\",\"火\",\"\")")
+                    @49 AddChoice("土婆婆", "土", "") @raw("\t\t\tAddChoice(\"土婆婆\",\"土\",\"\")")
+                    @50 ShowChoice()
+                    @51 GetChoice($swsq)
+                    @52 if ($swsq == 2) {
+                        @53 say("贾富商", "那就有劳大侠了。", portrait = "\\head\\天宫\\013.Img", id = "fda4888d8d30033ccfd451bb")
+                        @54 run_task("\\task\\活动\\五行金.txt", target = "task\\活动\\五行金.txt", resolution = "resolved")
+                        @55 return
+                    } @56
+                    @57 if ($swsq == 3) {
+                        @58 say("贾富商", "那就有劳大侠了。", portrait = "\\head\\天宫\\013.Img", id = "c7f6acd9acb68099d921b783")
+                        @59 run_task("\\task\\活动\\五行木.txt", target = "task\\活动\\五行木.txt", resolution = "resolved")
+                        @60 return
+                    } @61
+                    @62 if ($swsq == 4) {
+                        @63 say("贾富商", "那就有劳大侠了。", portrait = "\\head\\天宫\\013.Img", id = "138d314cf1b7f5d0c1f9ee30")
+                        @64 run_task("\\task\\活动\\五行水.txt", target = "task\\活动\\五行水.txt", resolution = "resolved")
+                        @65 return
+                    } @66
+                    @67 if ($swsq == 5) {
+                        @68 say("贾富商", "那就有劳大侠了。", portrait = "\\head\\天宫\\013.Img", id = "1fe27218eb621551e8c5fda6")
+                        @69 run_task("\\task\\活动\\五行火.txt", target = "task\\活动\\五行火.txt", resolution = "resolved")
+                        @70 return
+                    } @71
+                    @72 if ($swsq == 6) {
+                        @73 say("贾富商", "那就有劳大侠了。", portrait = "\\head\\天宫\\013.Img", id = "06cce612866032b4d4d809f8")
+                        @74 run_task("\\task\\活动\\五行土.txt", target = "task\\活动\\五行土.txt", resolution = "resolved")
+                        @75 return
+                    } @76
+                    @77 return
+                } @78
+                @79 return
+            } @80
+            @81 return
+        } @82
+        @83 say("贾富商", "勿以恶小而为之，勿以善小而不为。", portrait = "\\head\\天宫\\013.Img", id = "3b8baf9c97dd9e8f1dbe6faf")
+    } @85
+}

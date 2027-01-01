@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\案中之案.txt
+#[source(path = "Usr/GameServer/Task/删除任务/案中之案.txt", sha256 = "aa2f114f9f749204bbbebd01a5ec63f136f8bff38cbbe2bbd65982c2d9148e6e", bytes = 226, encoding = "utf-8-sig")]
+script server "task\\删除任务\\案中之案.txt" vpath "\\Task\\删除任务\\案中之案.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($案中之案)
+        @3 if ($案中之案 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($案中之案)
+        @8 SetTaskVar($案中之案, 0)
+        @9 SendMsgToSpc("案中之案已删除")
+    } @10
+}

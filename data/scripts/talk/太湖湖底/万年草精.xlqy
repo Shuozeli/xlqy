@@ -1,0 +1,22 @@
+// Migrated from talk\太湖湖底\万年草精.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/万年草精.txt", sha256 = "6932dde0c45e18b3b0b082c0ece2f6fc728e34be0ce5c84fab3cdc8a34b3d949", bytes = 456, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/万年草精") id "talk\\太湖湖底\\万年草精.txt" vpath "\\Talk\\太湖湖底\\万年草精.txt" {
+    @1 proc Main {
+        @3 GetLevel($l)
+        @4 if ($l < 40) {
+            @5 return
+        } @6
+        @8 if ($捕捉草精 == 1) {
+            @9 GetItem("万年草精", 10, $wwy)
+            @10 if ($wwy >= 10) {
+                @11 say("主角", "我都已经抓够了啊.", portrait = "主角", id = "d572b60681424ea3d3dee319")
+                @12 return
+            } @13
+            @14 say("主角", "哈哈……抓到一只万年草精.", portrait = "主角", id = "77cab416e0b4cf94bf24f6db")
+            @15 run_task("\\task\\主线任务\\万年草精奖励.txt", target = "task\\主线任务\\万年草精奖励.txt", resolution = "resolved")
+            @16 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @17 return
+        } @18
+        @20 say("主角", "这是什么东西?", portrait = "主角", id = "0195e542ce0a2ad13a2b0f92")
+    } @21
+}

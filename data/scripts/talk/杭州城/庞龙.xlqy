@@ -1,0 +1,49 @@
+// Migrated from talk\杭州城\庞龙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\庞龙.txt", sha256 = "a0c323ef6ea6cfb7722b74eaa4a1aa14f2f075683a649c8c0774dc1a3b31b6ac", bytes = 2146, encoding = "gb18030")]
+on_talk npc("杭州城/庞龙") id "talk\\杭州城\\庞龙.txt" vpath "\\Talk\\杭州城\\庞龙.txt" {
+    @1 proc Main {
+        @2 say("庞龙", "缠缠绵绵翩翩飞，飞跃红尘永相随，追逐一生，爱恋千回，寻找一生永远爱着的玫瑰。", portrait = "\\Head\\活动\\庞龙.Img", id = "7683ca6fb35d5d9a9fe93990")
+        @3 say("主角", "哇哇～！你就是庞龙大哥啊？", portrait = "主角", id = "47031b8f08c15d12e6470e08")
+        @4 say("庞龙", "是的啊，嘿嘿我可是穿越时空来到仙侣奇缘II中的。哪知这里的景色真的很迷人。我都不想回去了，周围还有神仙在。", portrait = "\\Head\\活动\\庞龙.Img", id = "f094c9f44387a838bb3aa4e7")
+        @5 say("主角", "那你给我们带来什么礼物了啊？", portrait = "主角", id = "c6d32378610730af87ee2f6f")
+        @6 say("庞龙", "礼物，我来的匆忙没有带啊。", portrait = "\\Head\\活动\\庞龙.Img", id = "334440ee039478fbe48ba157")
+        @7 say("主角", "哇哇～！这怎么可以啊～！各路神仙都有大礼送我们，你是少不了的。", portrait = "主角", id = "8d3ab74c1910e7fdb8bcd5fb")
+        @8 say("庞龙", "那我和你们做个小游戏好了，不过是有些条件的，条件当然是...", portrait = "\\Head\\活动\\庞龙.Img", id = "931219f25ce10b9507eb4582")
+        @9 say("主角", "玫瑰花呗。", portrait = "主角", id = "2ae09a607433ccc7125e3144")
+        @10 say("庞龙", "对，还真的猜对了。这个活动是为情侣玩家准备的。用99朵玫瑰代表天长地久。情侣玩家必须组队，送我<color=255,128,0>99朵白玫瑰增加双方好感50点</color>。用<color=255,128,0>99朵红玫瑰不但可以增加双方好感80</color>，还可以将你和你的情侣变成蝴蝶和玫瑰。你是来兑换玫瑰的吗？", portrait = "\\Head\\活动\\庞龙.Img", id = "371ef65cb495d9cf9d18ea71")
+        @11 prompt_choice(speaker = "主角", portrait = "主角", id = "b6c74db35884b60f825c47a8", [1 => ("a90d8d299649802ea6e85b1e", "1、我们是情侣玩家，我们是来做这个游戏的"), 2 => ("56bd5f5dc291f0791b7c6b3c", "2、不，我是专程来看你的。")], args = ["主角", "主角", "1、我们是情侣玩家，我们是来做这个游戏的", "2、不，我是专程来看你的。", ""])
+        @12 read_choice($S)
+        @14 if ($S == 1) {
+            @15 GetTeamPartner($队友情侣)
+            @16 if ($队友情侣 != 1) {
+                @17 say("庞龙", "必须是情侣组队才能做这个活动。", portrait = "\\Head\\活动\\庞龙.Img", id = "2f70df5a8f74e1ec036b7145")
+                @18 return
+            } @19
+            @20 prompt_choice(speaker = "庞龙", portrait = "\\Head\\活动\\庞龙.Img", id = "179660db0e3d4418bd4ba354", [1 => ("b562efc9d50885e462276acf", "1、你是来做<color=255,128,0>白玫瑰</color>活动的？"), 2 => ("c9c5f7bac55918b272220b87", "2、你是来做<color=255,128,0>红玫瑰</color>活动的？"), 3 => ("f93916e0e2ea55ffa17178e9", "3、你是专程来看看我？")])
+            @21 read_choice($Z)
+            @22 if ($Z == 1) {
+                @23 GetItem("白玫瑰", 99, $白玫瑰)
+                @24 if ($白玫瑰 < 99) {
+                    @25 say("庞龙", "你身上玫瑰花数量不够。", portrait = "\\Head\\活动\\庞龙.Img", id = "a3c8ff7afc6dae82763a2c5d")
+                    @26 return
+                } @27
+                @28 run_task("\\task\\活动\\庞龙活动3.txt", target = "task\\活动\\庞龙活动3.txt", resolution = "resolved")
+                @29 say("庞龙", "祝你们在仙侣II中玩的开心。", portrait = "\\Head\\活动\\庞龙.Img", id = "23064dcb8d760d336fc4bb4b")
+                @30 return
+            } @31
+            @32 if ($Z == 2) {
+                @33 GetItem("红玫瑰", 99, $红玫瑰)
+                @34 if ($红玫瑰 < 99) {
+                    @35 say("庞龙", "你身上的红玫瑰数量不够。", portrait = "\\Head\\活动\\庞龙.Img", id = "2238569d5d3b386fa4754866")
+                    @36 return
+                } @37
+                @38 run_task("\\task\\活动\\庞龙活动4.txt", target = "task\\活动\\庞龙活动4.txt", resolution = "resolved")
+                @39 say("庞龙", "祝你们在仙侣II中玩的开心。", portrait = "\\Head\\活动\\庞龙.Img", id = "9e55be63ecbb9de1da1e2ce7")
+                @40 return
+            } @41
+            @42 say("庞龙", "谢谢你专程来看我，祝你在仙侣II中玩的开心。", portrait = "\\Head\\活动\\庞龙.Img", id = "6487c73bc1b9aecafdc2067a")
+            @43 return
+        } @44
+        @45 say("庞龙", "谢谢你专程来看我，祝你在仙侣II中玩的开心。", portrait = "\\Head\\活动\\庞龙.Img", id = "a09aaf55c9ff0e31b2f026a9")
+    } @46
+}

@@ -1,0 +1,24 @@
+// Migrated from task\技能\新增技能\困仙咒.txt
+#[source(path = "Usr/GameServer/Task/技能/新增技能/困仙咒.txt", sha256 = "61701e729f9a595115cea0a243d8a85f5019187678a5a93ae0e92d61e4974692", bytes = 425, encoding = "utf-8-sig")]
+script server "task\\技能\\新增技能\\困仙咒.txt" vpath "\\Task\\技能\\新增技能\\困仙咒.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 82) {
+            @4 SendMsgToSpc("您的等级不足82级")
+            @5 return
+        } @6
+        @7 GetProfession($P)
+        @8 if ($P != 2) {
+            @9 SendMsgToSpc("您的职业与技能不符！")
+            @10 return
+        } @11
+        @12 GetItem("天书残卷", 10, $Ts)
+        @13 if ($Ts < 10) {
+            @14 SendMsgToSpc("您身上的天书残卷不足10个")
+            @15 return
+        } @16
+        @17 TakeItem("天书残卷", 10)
+        @18 AddSkill("\\Skill\\道家\\咒术\\016.txt")
+        @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @20
+}

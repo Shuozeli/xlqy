@@ -1,0 +1,23 @@
+// Migrated from talk\杭州城\钟步庭.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\钟步庭.txt", sha256 = "7f25b623a3758623709a734069aaf708cbc7e2b23acd1aaaa23ed8e1214fdf23", bytes = 701, encoding = "gb18030")]
+on_talk npc("杭州城/钟步庭") id "talk\\杭州城\\钟步庭.txt" vpath "\\Talk\\杭州城\\钟步庭.txt" {
+    @1 proc Main {
+        @3 CheckNpcPos("钟步庭", $aa)
+        @4 if ($aa == 0) {
+            @5 return
+        } @6
+        @8 say("钟步庭", "我是钟步庭，负责杭州城的循环任务。在仙侣世界里，存在着大量的任务，只要有足够的能力，就可以接到相应难度的任务，当然，这里还有可能会出现一些希奇古怪的特殊任务，而这些任务的奖励是很丰厚的。", portrait = "\\head\\主角\\男主角\\015.Img", id = "29966d0c05820c4133a0246e")
+        @9 say("钟步庭", "循环任务每天可以完成10次.", portrait = "\\head\\主角\\男主角\\015.Img", id = "e0296acf22c9a3c3ee835698")
+        @10 prompt_choice(speaker = "主角", portrait = "主角", id = "d4993c8365ba688700391940", [1 => ("4a58635e75e1069068a96c96", "开始下一步"), 2 => ("8f3ee8630b43758e8c8929f1", "我是来领取每天10次的特殊奖励"), 3 => ("db2cc102ccf64e98ff26cd39", "不，我还没准备好")])
+        @11 read_choice($Sel)
+        @12 if ($Sel == 1) {
+            @13 say("钟步庭", "请稍等……", portrait = "\\head\\主角\\男主角\\015.Img", id = "69f7173e2e49538aea1cfd94")
+            @14 run_task("\\task\\特殊任务\\循环\\循环控制.txt", target = "task\\特殊任务\\循环\\循环控制.txt", resolution = "resolved")
+            @15 return
+        } @16
+        @17 if ($Sel == 2) {
+            @18 run_task("\\task\\特殊任务\\循环\\特殊奖励.txt", target = "task\\特殊任务\\循环\\特殊奖励.txt", resolution = "resolved")
+            @19 return
+        } @20
+    } @21
+}

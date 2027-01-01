@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\心火之怒.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/心火之怒.txt", sha256 = "9814ffb86e1e0820f6c82ea35a74e86671bac29faa2613573063897dceec70f9", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\心火之怒.txt" vpath "\\Task\\技能\\战斗技能\\心火之怒.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10) {
+            @5 return
+        } @6
+        @7 TakeGold(10)
+        @9 AddSkill("\\Skill\\儒家\\火系\\004.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

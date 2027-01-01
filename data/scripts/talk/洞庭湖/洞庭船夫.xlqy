@@ -1,0 +1,24 @@
+// Migrated from talk\洞庭湖\洞庭船夫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/洞庭湖/洞庭船夫.txt", sha256 = "6896cc43b7ccd6f39e9ab4dac3c1da99cf092d9718c98dac22f96530b679a5c0", bytes = 589, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("洞庭湖/洞庭船夫") id "talk\\洞庭湖\\洞庭船夫.txt" vpath "\\Talk\\洞庭湖\\洞庭船夫.txt" {
+    @1 proc Main {
+        @2 say("洞庭船夫", "少侠要去衡山吗？给我1200两就可以送你过去。", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "1d4cb4e2f33a1b6fcb91de68")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "bd8c6061ebe0db925a0789e4", [1 => ("146167d7c4104abbe2b03ef3", "好的，我要去衡山。"), 2 => ("451d823abd95e0e606c89bf6", "我只是在附近转转。")], args = ["主角", "主角", "好的，我要去衡山。", "我只是在附近转转。", ""])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 GetGold($Gold)
+            @7 if ($Gold < 1200) {
+                @8 say("洞庭船夫", "似乎钱不够。", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "5b48a9c2f524797ee21dbbe2")
+                @9 return
+            } @10
+            @11 run_task("\\trap\\华中\\洞庭湖\\衡山.txt", target = "trap\\华中\\洞庭湖\\衡山.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @14 if ($Sel == 2) {
+            @15 say("洞庭船夫", "哦，要是你前往衡山，就来找我吧。", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "94215fd1ace2c05b996f7989")
+            @16 return
+        } @17
+        @18 end_if
+    } @19
+}

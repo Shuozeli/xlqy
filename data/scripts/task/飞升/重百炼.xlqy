@@ -1,0 +1,25 @@
+// Migrated from task\飞升\重百炼.txt
+#[source(path = "Usr/GameServer/Task/飞升/重百炼.txt", sha256 = "f7ac018e7b36ada93e9e9690a3a781826bc81de39246f29781261b82a27cad92", bytes = 292, encoding = "utf-8-sig")]
+script server "task\\飞升\\重百炼.txt" vpath "\\Task\\飞升\\重百炼.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl != 1) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 2) {
+            @8 return
+        } @9
+        @10 GetLevel($l)
+        @11 if ($l < 70) {
+            @12 return
+        } @13
+        @14 GetTaskLog($百炼真魔)
+        @15 if ($百炼真魔 == 4) {
+            @16 GetCurrTime($t)
+            @17 SetTaskVar($百炼真魔, 4)
+            @18 SetTaskLog($百炼真魔, 4)
+            @19 return
+        } @20
+    } @21
+}

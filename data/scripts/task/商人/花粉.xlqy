@@ -1,0 +1,13 @@
+// Migrated from task\商人\花粉.txt
+#[source(path = "Usr/GameServer/Task/商人/花粉.txt", sha256 = "b797eee1f42d0ae39cc4ead07393013a5ad925b95e9b166d294292022aced252", bytes = 133, encoding = "utf-8-sig")]
+script server "task\\商人\\花粉.txt" vpath "\\Task\\商人\\花粉.txt" {
+    @1 proc Main {
+        @2 GetItem("花粉", 20, $tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeItem("花粉", 20)
+        @7 DelTaskLog($花粉)
+        @8 GiveGold(50)
+    } @9
+}

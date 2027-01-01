@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\九世乞丐.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/九世乞丐.txt", sha256 = "4509b958478d380bbf0712cad5c09895a874a7fb1cb232e8b321895b7a9bef18", bytes = 131, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\九世乞丐.txt" vpath "\\Trap\\华东\\杭州城\\等级\\九世乞丐.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(9286, 8549, 4)
+        @5 FadeIn()
+    } @6
+}

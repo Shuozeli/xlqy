@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\小诚.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/小诚.txt", sha256 = "f520355b794729cad58e12b832afdc5096392441e5cd785900bb4c684380f60e", bytes = 133, encoding = "utf-8-sig")]
+on_talk npc("江陵府/小诚") id "talk\\江陵府\\小诚.txt" vpath "\\Talk\\江陵府\\小诚.txt" {
+    @1 proc Main {
+        @2 say("小诚", "爸爸出去了，要我看店，不让我出去玩，呜呜呜。", portrait = "\\head\\城镇\\小孩\\007.img", id = "eb4aa1f7162400ea0416a621")
+    } @3
+}

@@ -1,0 +1,51 @@
+// Migrated from talk\杭州城\胡老汉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/胡老汉.txt", sha256 = "f39e6167d53b0b75aab65dc13e1d7057accfc890a1812bbc25234393fbd6765d", bytes = 2789, encoding = "utf-8-sig")]
+on_talk npc("杭州城/胡老汉") id "talk\\杭州城\\胡老汉.txt" vpath "\\Talk\\杭州城\\胡老汉.txt" {
+    @1 proc Main {
+        @2 if ($胡猎人的请求 == 2) {
+            @3 if ($鳞片的奥秘 == 0) {
+                @4 say("胡老汉", "我听孙子说你帮他打了兔子？", portrait = "\\head\\城镇\\路人\\017.Img", id = "2607cc096212e5ab2a372d1f")
+                @5 say("主角", "是的，有什么不妥吗？老先生。", portrait = "主角", id = "e66163a37b8f4174208dbd44")
+                @6 say("胡老汉", "这么多年了，我们家祖祖辈辈都在武夷山杀怪，唯独今年兔子少了很多很多，据各个猎户们说，武夷山的蛇多了很多。少侠，你帮去看看吧。如果见到蟒蛇王就多杀几个吧,找到<color=255,128,0>10个蟒蛇的鳞</color>然后给我带回来。", portrait = "\\head\\城镇\\路人\\017.Img", id = "88c783d9bdecf8418081dee6")
+                @7 prompt_choice(speaker = "主角", portrait = "主角", id = "d726c5c9c2042dfdbbb27557", [1 => ("ff4862476b8bc32a5769f8c0", "1、嗯，好的，我再过去看看。"), 2 => ("82d1a26bc4439474c755198d", "2、我还有别事，以后再帮你好了。")], args = ["主角", "主角", "1、嗯，好的，我再过去看看。", "2、我还有别事，以后再帮你好了。", ""])
+                @8 read_choice($S)
+                @9 if ($S == 1) {
+                    @10 say("主角", "嗯，好的，我再过去看看。", portrait = "主角", id = "3092554d10a7bd0a1e310de6")
+                    @11 say("胡老汉", "太谢谢你了。", portrait = "\\head\\城镇\\路人\\017.Img", id = "4056a8d184610fa7ff18d83d")
+                    @12 AddTaskLog("鳞片的奥秘")
+                    @13 SetTaskVar($鳞片的奥秘, 1)
+                    @14 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @15 return
+                } @16
+                @17 say("胡老汉", "嗯，我也不强人所难，我再找他人吧。", portrait = "\\head\\城镇\\路人\\017.Img", id = "43c649d5a017604bd6b93218")
+                @18 return
+            } @19
+            @20 if ($鳞片的奥秘 == 1) {
+                @21 GetItem("蟒蛇鳞", 10, $蟒蛇鳞)
+                @22 if ($蟒蛇鳞 < 10) {
+                    @23 say("胡老汉", "<color=255,128,0>10个蟒蛇鳞</color>还没有打够。", portrait = "\\head\\城镇\\路人\\017.Img", id = "b5fc3f56452795d04b03c31e")
+                    @24 return
+                } @25
+                @26 say("胡老汉", "果然厉害，这么快就打来了10个蟒蛇鳞，通过鳞片的大小，纹路可知道现在的蟒蛇到多少代了，由此可见武夷山的蟒蛇的多少。这可不好，你居然打出的鳞片全是一代的。说明他们繁殖得太快了，这下得找施老汉想想对策了。事不宜迟，你赶紧帮我去找找施老头，如若再没行动的话，武夷山的其它动物就算遭殃了。", portrait = "\\Head\\城镇\\路人\\017.Img", id = "3cdb88271ec4660f0a87897f")
+                @27 prompt_choice(speaker = "主角", portrait = "主角", id = "98feb415279778a5f85e95c9", [1 => ("c2dde8da62304622adf21fb1", "1、好的，我这就去找他。"), 2 => ("4def58ba287d2cfa647a4d31", "2、这事和我无关，我可管不了那么多。")], args = ["主角", "主角", "1、好的，我这就去找他。", "2、这事和我无关，我可管不了那么多。", ""])
+                @28 read_choice($S)
+                @29 if ($S == 1) {
+                    @30 say("主角", "1、好的，我这就去找他。", portrait = "主角", id = "f4e87e182a876c2aa80e5dbf")
+                    @31 say("胡老汉", "他就住在第二个房子那。把这些鳞片带过去，看看他有什么好的主意。", portrait = "\\Head\\城镇\\路人\\017.Img", id = "77b521be49940eaaad95732c")
+                    @32 run_task("\\Task\\杭州城\\鳞片的奥秘.txt", target = "task\\杭州城\\鳞片的奥秘.txt", resolution = "resolved")
+                    @33 return
+                } @34
+                @35 say("胡老汉", "那我再找别的人好了。", portrait = "\\head\\城镇\\路人\\017.Img", id = "f6fe566694c0c937fff4d38d")
+                @36 return
+            } @37
+            @38 if ($鳞片的奥秘 == 2) {
+                @39 say("胡老汉", "找到<color=255,128,0>施老头</color>了吗？他怎么说？", portrait = "\\head\\城镇\\路人\\017.Img", id = "c145bde35c2eb87df29c9f3a")
+                @40 return
+            } @41
+            @42 say("胡老汉", "少侠，这次可就多亏你了。", portrait = "\\head\\城镇\\路人\\017.Img", id = "47ab00101172980c6e8257de")
+            @43 run_task("\\Task\\杭州城\\补蟒蛇鳞.txt", target = "task\\杭州城\\补蟒蛇鳞.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @46 say("胡老汉", "小孙孙出去狩猎如何了。", portrait = "\\head\\城镇\\路人\\017.Img", id = "5e0996d1f3a58d69a29c81e8")
+    } @47
+}

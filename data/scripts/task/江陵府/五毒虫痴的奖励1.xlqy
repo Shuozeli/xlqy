@@ -1,0 +1,25 @@
+// Migrated from task\江陵府\五毒虫痴的奖励1.txt
+#[source(path = "Usr/GameServer/Task/江陵府/五毒虫痴的奖励1.txt", sha256 = "b06e6d63d23df6c67e42820a891bcaa8a5a57069c6a79af82456fa3ba1fde499", bytes = 357, encoding = "utf-8-sig")]
+script server "task\\江陵府\\五毒虫痴的奖励1.txt" vpath "\\Task\\江陵府\\五毒虫痴的奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 55) {
+            @4 return
+        } @5
+        @6 GetTaskLog($五毒虫痴)
+        @7 if ($五毒虫痴 == 0) {
+            @8 GetItem("金蚕蛊", 13, $jcg)
+            @9 if ($jcg < 13) {
+                @10 return
+            } @11
+            @12 TakeItem("金蚕蛊", 13)
+            @13 GiveGold(950)
+            @14 AddExp(62000)
+            @15 AddFame(1)
+            @16 SetTaskLog($五毒虫痴, 1)
+            @17 SetTaskVar($五毒虫痴, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 return
+        } @20
+    } @21
+}

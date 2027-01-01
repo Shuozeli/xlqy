@@ -1,0 +1,41 @@
+// Migrated from task\旅行任务\苍生救赎奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/苍生救赎奖励.txt", sha256 = "525b293911c6b91e9774ac4bbcc784d33308f4fd9c9d798aa30a87bef9f33daf", bytes = 749, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\苍生救赎奖励.txt" vpath "\\Task\\旅行任务\\苍生救赎奖励.txt" {
+    @1 proc Main {
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($苍生救赎)
+        @5 if ($人数 != 2) {
+            @6 return
+        } @7
+        @9 if ($苍生救赎 == 0) {
+            @11 AddTeamLog($苍生救赎)
+            @12 SetTeamVar($苍生救赎, 1)
+            @13 SetTeamLog($苍生救赎, 1)
+            @14 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @15 return
+        } @16
+        @18 GetTaskVar($苍生救赎)
+        @19 if ($苍生救赎 == 1) {
+            @21 GetItem("香烛", 10, $qmp)
+            @22 GetItem("珍果", 5, $wmp)
+            @24 if ($qmp < 10) {
+                @26 return
+            } @27
+            @29 if ($wmp < 5) {
+                @31 return
+            } @32
+            @34 TakeItem("香烛", 10)
+            @35 TakeItem("珍果", 5)
+            @36 SetTeamVar($苍生救赎, 2)
+        } @37
+        @39 if ($苍生救赎 == 2) {
+            @40 GiveItem("比翼双飞符", 2)
+            @41 GiveItem("白玫瑰", 5)
+            @42 GiveGold(20)
+            @43 SetTaskVar($苍生救赎, 3)
+            @44 SetTaskLog($苍生救赎, 2)
+            @45 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @47 return
+        } @48
+    } @50
+}

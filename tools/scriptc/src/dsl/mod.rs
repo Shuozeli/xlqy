@@ -33,6 +33,7 @@ pub struct LoadedDslDirectory {
     pub tr_registry: TrRegistry,
     pub sources_sha256: String,
     pub legacy_unguarded_returns: usize,
+    pub total_source_bytes: usize,
 }
 
 pub fn compile_dsl_source(source: &str, tr_reg: &mut TrRegistry) -> Result<CompiledDslScript> {
@@ -67,6 +68,7 @@ pub fn load_dsl_directory(scripts_dir: &Path) -> Result<LoadedDslDirectory> {
     let mut scripts = HashMap::with_capacity(files.len());
     let mut tr_registry = TrRegistry::default();
     let mut legacy_unguarded_returns = 0usize;
+    let mut total_source_bytes = 0usize;
 
     for path in &files {
         let rel = path
@@ -76,6 +78,7 @@ pub fn load_dsl_directory(scripts_dir: &Path) -> Result<LoadedDslDirectory> {
             .replace('\\', "/");
         let content =
             std::fs::read_to_string(path).with_context(|| format!("read {}", path.display()))?;
+        total_source_bytes += content.len();
         hasher.update(rel.as_bytes());
         hasher.update([0u8]);
         hasher.update(content.as_bytes());
@@ -106,6 +109,7 @@ pub fn load_dsl_directory(scripts_dir: &Path) -> Result<LoadedDslDirectory> {
         tr_registry,
         sources_sha256,
         legacy_unguarded_returns,
+        total_source_bytes,
     })
 }
 

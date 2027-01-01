@@ -1,0 +1,53 @@
+// Migrated from talk\奇石洞\齐云.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/奇石洞/齐云.txt", sha256 = "e538f27530003bb48e24bfecb804abf0f111879677d914018455b6d0f3a45fc8", bytes = 1859, encoding = "utf-8-sig")]
+on_talk npc("奇石洞/齐云") id "talk\\奇石洞\\齐云.txt" vpath "\\Talk\\奇石洞\\齐云.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("齐云涉水", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("齐云", "已经够了哎，谢谢你了！", portrait = "\\head\\城镇\\路人\\021.Img", id = "49e568a3a0e47cfbc29e960e")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 33) {
+            @9 say("齐云", "我只是个过路的！", portrait = "\\head\\城镇\\路人\\021.Img", id = "53b066badea9cdd98704a2e0")
+            @10 return
+        } @11
+        @13 if ($齐云涉水 == 0) {
+            @14 say("齐云", "我和哥哥是从很远的地方不远千里而来，打算在这里收购一些物品，带回我们那儿，你身上有我需要的物品吗？", portrait = "\\head\\城镇\\路人\\021.Img", id = "71f723c4759819e0f4fb9c50")
+            @15 say("主角", "那，也不知道你到底需要什么东西？", portrait = "主角", id = "c09cedb597fc64eb2132d7d1")
+            @16 say("齐云", "嗯，我需要寒铁矿和天青石。怎么样，你能帮我找一些来吗？", portrait = "\\head\\城镇\\路人\\021.Img", id = "3e294e1b1d7c3b2412701b5c")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "479fb24d836dd3634b4054a1", [1 => ("ab63e365e0bbc91290bbb83f", "好，你大老远的来这里一趟，我就帮你找找吧！"), 2 => ("5744e243d39d3971890c2a11", "我现在还有事在身，帮不了你啊！")], args = ["主角", "主角", "好，你大老远的来这里一趟，我就帮你找找吧！", "我现在还有事在身，帮不了你啊！", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("齐云", "那真是太好了！谢谢你！", portrait = "\\head\\城镇\\路人\\021.Img", id = "c915dcc8c7f29ef4f351585a")
+                @21 say("主角", "你需要多少这些东西？", portrait = "主角", id = "0bf3831730ca3dd8230adf62")
+                @22 say("齐云", "各10块就行了！", portrait = "\\head\\城镇\\路人\\021.Img", id = "30affdef35a73abfc3f8e57d")
+                @23 AddTaskLog("齐云涉水")
+                @24 SetTaskVar($齐云涉水, 1)
+                @25 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @26 return
+            } @27
+            @28 if ($Sel == 2) {
+                @29 say("齐云", "那下次再见！", portrait = "\\head\\城镇\\路人\\021.Img", id = "f70927ab6e18571f18d0fb99")
+                @30 return
+            } @31
+            @32 return
+        } @33
+        @35 if ($齐云涉水 == 1) {
+            @36 GetItem("寒铁矿", 10, $tmp)
+            @37 GetItem("天青石", 10, $amp)
+            @38 if ($tmp < 10) {
+                @39 say("齐云", "寒铁矿还不够呢！", portrait = "\\head\\城镇\\路人\\021.Img", id = "328c40fc5352a5138636aab5")
+                @40 return
+            } @41
+            @43 if ($amp < 10) {
+                @44 say("齐云", "天青石还不够呢！", portrait = "\\head\\城镇\\路人\\021.Img", id = "474d344702ec365acc4302bd")
+                @45 return
+            } @46
+            @48 say("齐云", "已经够了哎，谢谢你了！", portrait = "\\head\\城镇\\路人\\021.Img", id = "94ccb0dec1d158dadb7ca199")
+            @49 run_task("\\Task\\杭州城\\齐云涉水奖励.txt", target = "task\\杭州城\\齐云涉水奖励.txt", resolution = "resolved")
+            @51 return
+        } @52
+        @54 say("齐云", "已经够了哎，谢谢你了！", portrait = "\\head\\城镇\\路人\\021.Img", id = "5d98bb66e1632e3be7098653")
+    } @55
+}

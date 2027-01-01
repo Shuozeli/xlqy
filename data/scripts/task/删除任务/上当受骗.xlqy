@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\上当受骗.txt
+#[source(path = "Usr/GameServer/Task/删除任务/上当受骗.txt", sha256 = "5b48de1c1adee41ea78887ffdc3343362843e0a98bd0dad85b425858c5c1d765", bytes = 263, encoding = "utf-8-sig")]
+script server "task\\删除任务\\上当受骗.txt" vpath "\\Task\\删除任务\\上当受骗.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($上当受骗)
+        @3 if ($上当受骗 <= 1) {
+            @4 SendMsgToSpc("上当受骗已删除")
+            @5 SetTaskVar($上当受骗, 0)
+            @6 DeleTaskLog($上当受骗)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("上当受骗已完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\阿浩.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/阿浩.txt", sha256 = "7fa3293eb79f941e4d2738867c1b0c5b27d288fbbcae14b5e094b0c5c84366e0", bytes = 390, encoding = "utf-8-sig")]
+on_talk npc("杭州城/阿浩") id "talk\\杭州城\\阿浩.txt" vpath "\\Talk\\杭州城\\阿浩.txt" {
+    @1 proc Main {
+        @2 say("囡囡", "那位章大夫说假话,他根本不会“无痛拔牙”.", portrait = "\\head\\城镇\\小孩\\009.img", id = "43519cef71f31b757cade3e4")
+        @3 say("阿浩", "那他给你拔牙的时候,你很疼吗?", portrait = "\\head\\城镇\\小孩\\004.img", id = "047b7af7ad3cbedcf7a9f8a9")
+        @4 say("囡囡", "不疼!不过我咬着他的手指的时候,他和别的人一样直叫痛.", portrait = "\\head\\城镇\\小孩\\009.img", id = "45356f6b2999995a1ec9929f")
+        @5 say("主角", "厉害,厉害!", portrait = "主角", id = "598fad6bda16f4aae6e0c5d9")
+    } @6
+}

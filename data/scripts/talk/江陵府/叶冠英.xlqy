@@ -1,0 +1,10 @@
+// Migrated from talk\江陵府\叶冠英.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/叶冠英.txt", sha256 = "ac4db54c1c87c26864b5cf73c8d2bc554a29801bce29cafe1ad761eeb414318d", bytes = 451, encoding = "utf-8-sig")]
+on_talk npc("江陵府/叶冠英") id "talk\\江陵府\\叶冠英.txt" vpath "\\Talk\\江陵府\\叶冠英.txt" {
+    @1 proc Main {
+        @2 say("叶冠英", "书山有路勤为径。", portrait = "\\head\\城镇\\公子\\002.img", id = "9249b8348376d1e9c6f7cbfd")
+        @3 say("柳承志", "学海无涯苦作舟。", portrait = "\\head\\城镇\\公子\\019.img", id = "cbc312f010c42cc4fe19ea4a")
+        @4 say("叶冠英", "承志兄，与君共勉！今年的科举我们一定要有所作为。", portrait = "\\head\\城镇\\公子\\002.img", id = "4224f4e928f7d09009c670e6")
+        @5 say("柳承志", "冠英兄说得对，只要我们以苦为乐，以书为伴，今年的科考我们必能有所作为。", portrait = "\\head\\城镇\\公子\\019.img", id = "f8171f30c4bd3a069569035c")
+    } @6
+}

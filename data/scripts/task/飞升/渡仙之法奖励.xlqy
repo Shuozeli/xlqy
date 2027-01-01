@@ -1,0 +1,69 @@
+// Migrated from task\飞升\渡仙之法奖励.txt
+#[source(path = "Usr/GameServer/Task/飞升/渡仙之法奖励.txt", sha256 = "8c33a79fc6ad9507e5eb08b0a9cb5aed1a018310a353eabc8abab4791493acb6", bytes = 1353, encoding = "utf-8-sig")]
+script server "task\\飞升\\渡仙之法奖励.txt" vpath "\\Task\\飞升\\渡仙之法奖励.txt" {
+    @1 proc Main {
+        @3 GetLevel($l)
+        @4 if ($l < 60) {
+            @5 SendMsgToSpc("等级不到60不能飞升")
+            @6 return
+        } @7
+        @9 GetClassLevel($cl)
+        @10 if ($cl >= 1) {
+            @11 SendMsgToSpc("已经完成第一次飞升")
+            @12 return
+        } @13
+        @15 GetTaskLog($渡仙之法)
+        @17 if ($渡仙之法 == 0) {
+            @18 SetTaskVar($渡仙之法, 1)
+            @19 SetTaskLog($渡仙之法, 1)
+            @20 return
+        } @21
+        @23 if ($渡仙之法 == 1) {
+            @24 GetItem("灭寂果", 10, $mjg)
+            @25 if ($mjg < 10) {
+                @26 return
+            } @27
+            @28 GetCurrTime($lut)
+            @29 TakeItem("灭寂果", 10)
+            @30 SetTaskVar($渡仙之法, 2)
+            @31 SetTaskLog($渡仙之法, 2)
+            @32 GiveItem("灭寂丹", 1)
+            @33 return
+        } @34
+        @36 if ($渡仙之法 == 2) {
+            @37 GetPassTime($lut, $lup)
+            @38 if ($lup > 900) {
+                @39 SendMsgToSpc("已经超出规定时间")
+                @40 return
+            } @41
+            @42 GetKillNum($流星骷髅)
+            @43 if ($流星骷髅 < 30) {
+                @44 SendMsgToSpc("流星骷髅数量不够")
+                @45 return
+            } @46
+            @47 GetKillNum($鬼火骷髅)
+            @48 if ($鬼火骷髅 < 30) {
+                @49 SendMsgToSpc("鬼火骷髅数量不够")
+                @50 return
+            } @51
+            @52 GetItem("灭寂丹", 1, $mjd)
+            @53 if ($mjd < 1) {
+                @54 SendMsgToSpc("没有灭寂丹")
+                @55 return
+            } @56
+            @57 TakeItem("灭寂丹", 1)
+            @58 ClassType(1)
+            @59 ClassUpgrade(1)
+            @60 ResetPoint(0)
+            @61 ResetFightPoint(0)
+            @62 ClearTaskLog()
+            @63 SetTaskVar($渡仙之法, 3)
+            @64 SetTaskLog($渡仙之法, 3)
+            @65 SetTaskLog($话说仙魔, 3)
+            @66 SetTaskVar($话说仙魔, 3)
+            @67 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @68 SendMsgToWorld("恭喜『%s』成功飞升成仙")
+            @69 return
+        } @70
+    } @71
+}

@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\制造师鲁南.txt
+#[source(path = "Usr/GameServer/Task/删除任务/制造师鲁南.txt", sha256 = "3f144167fc1822502cfe08952e98dfcf37c3711d31df0721f1bfc3876537c116", bytes = 277, encoding = "utf-8-sig")]
+script server "task\\删除任务\\制造师鲁南.txt" vpath "\\Task\\删除任务\\制造师鲁南.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($制造师鲁南)
+        @3 if ($制造师鲁南 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($制造师鲁南)
+        @8 SetTaskVar($制造师鲁南, 0)
+        @9 SendMsgToSpc("制造师鲁南已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

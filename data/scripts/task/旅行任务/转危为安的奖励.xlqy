@@ -1,0 +1,39 @@
+// Migrated from task\旅行任务\转危为安的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/转危为安的奖励.txt", sha256 = "ed1faf45abd34b7b723abcf6193d9c2c3690530f7352d3fa0acd43508207f7ae", bytes = 719, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\转危为安的奖励.txt" vpath "\\Task\\旅行任务\\转危为安的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @6 GetTeamNum($人数)
+        @8 GetTaskLog($转危为安)
+        @9 if ($人数 != 2) {
+            @10 return
+        } @11
+        @14 if ($转危为安 == 0) {
+            @16 AddTeamLog($转危为安)
+            @17 SetTeamVar($转危为安, 1)
+            @18 SetTeamLog($转危为安, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @20 return
+        } @21
+        @23 GetTaskVar($转危为安)
+        @25 if ($转危为安 == 1) {
+            @26 GetItem("驱魔珠", 1, $tmp)
+            @27 if ($tmp < 1) {
+                @28 return
+            } @29
+            @30 TakeItem("驱魔珠", 1)
+            @31 SetTeamVar($转危为安, 2)
+        } @32
+        @34 if ($转危为安 == 2) {
+            @35 AddFavor(100)
+            @36 SetTaskVar($转危为安, 3)
+            @37 SetTaskLog($转危为安, 2)
+            @38 run_script("\\Talk\\测试\\旅行任务\\佳偶天成\\小牧.txt", target = "talk\\测试\\旅行任务\\佳偶天成\\小牧.txt", resolution = "missing")
+            @39 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @40 return
+        } @41
+    } @44
+}

@@ -1,0 +1,8 @@
+// Migrated from trap\华中\江陵府\天震\天震火.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/天震/天震火.txt", sha256 = "5817f205448213de0164e31fc489e815355e4a761f8cbe9cfdc5ae871bf38143", bytes = 86, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\天震\\天震火.txt" vpath "\\Trap\\华中\\江陵府\\天震\\天震火.txt" {
+    @1 proc Main {
+        @2 SetTaskLog($迷宫传送, 34)
+        @3 run_task("\\Task\\活动\\迷宫活动.txt", target = "task\\活动\\迷宫活动.txt", resolution = "resolved")
+    } @4
+}

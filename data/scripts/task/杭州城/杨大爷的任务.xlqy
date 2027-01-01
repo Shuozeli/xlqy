@@ -1,0 +1,11 @@
+// Migrated from task\杭州城\杨大爷的任务.txt
+#[source(path = "Usr/GameServer/Task/杭州城/杨大爷的任务.txt", sha256 = "391815fd1459cea15dc31a3f85460d69a1d676c31087001659f615eef3aef04e", bytes = 119, encoding = "utf-8-sig")]
+script server "task\\杭州城\\杨大爷的任务.txt" vpath "\\Task\\杭州城\\杨大爷的任务.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($夕阳无限)
+        @3 if ($夕阳无限 != 0) {
+            @4 return
+        } @5
+        @6 SetTaskLog($夕阳无限, 1)
+    } @7
+}

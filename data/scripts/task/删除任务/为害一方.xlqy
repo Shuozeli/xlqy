@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\为害一方.txt
+#[source(path = "Usr/GameServer/Task/删除任务/为害一方.txt", sha256 = "45bf9fd61b95b13972e79c7c42a83f13ae78c9a2e9207a430e36f3bd1442d13b", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\为害一方.txt" vpath "\\Task\\删除任务\\为害一方.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($为害一方)
+        @3 if ($为害一方 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($为害一方)
+        @8 SetTaskVar($为害一方, 0)
+        @9 SendMsgToSpc("为害一方已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

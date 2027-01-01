@@ -1,0 +1,127 @@
+// Migrated from talk\杭州城\百花仙子.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\百花仙子.txt", sha256 = "77910ac5256a7c657422b469f6f1657b7ce31890ea2d352366032994a416852e", bytes = 3683, encoding = "gb18030")]
+on_talk npc("杭州城/百花仙子") id "talk\\杭州城\\百花仙子.txt" vpath "\\Talk\\杭州城\\百花仙子.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "百花仙子", portrait = "\\Head\\主角\\女主角\\050.img", id = "bb93ed2270f81d9019963a38", [1 => ("51babdce7bbdf953b872b86e", "领取花名"), 2 => ("df0c27c889a25e60c6e21ba1", "改变花名同自己的队友的花名一样")], args = ["\\Head\\主角\\女主角\\050.img", "百花仙子", "领取花名", "改变花名同自己的队友的花名一样", ""])
+        @3 read_choice($s)
+        @4 if ($s == 1) {
+            @5 call LF
+            @6 return
+        } @7
+        @8 if ($s == 2) {
+            @9 say("百花仙子", "又是一对痴男信女，也罢，我可以帮助你们改变花名.", portrait = "\\Head\\主角\\女主角\\050.img", id = "4dd2a78deb5ebce08ad530e0")
+            @10 say("百花仙子", "但逆天改名，需要消耗大量的材料，其中金银铁花我可以找人帮你们打造，但黑、红、白、蓝紫色的玫瑰花则需要你各收集10朵，你收集好这些玫瑰花带上用来打造金银铁花的成本2000给我，我就可以帮你们改变花名.", portrait = "\\Head\\主角\\女主角\\050.img", id = "d638a8052672da48422bff3b")
+            @11 prompt_choice(speaker = "百花仙子", portrait = "\\Head\\主角\\女主角\\050.img", id = "0b8392d3f983b52d465ea7cd", [1 => ("2b0ea5d1e455733445065009", "我都收集好了"), 2 => ("5ed7bcb362d17dff8cd97f42", "还差一些等等再来吧")], args = ["\\Head\\主角\\女主角\\050.img", "百花仙子", "我都收集好了", "还差一些等等再来吧", ""])
+            @12 read_choice($sl)
+            @13 if ($sl == 1) {
+                @14 call B
+                @15 return
+            } @16
+            @17 return
+        } @18
+    } @20
+    @22 proc B {
+        @23 GetItem("黑玫瑰", 1, $hmg)
+        @24 if ($hmg < 10) {
+            @25 say("百花仙子", "您的黑玫瑰数量不够", portrait = "\\Head\\主角\\女主角\\050.img", id = "c382765979d8c442b16f5cc2")
+            @26 return
+        } @27
+        @28 GetItem("红玫瑰", 1, $hnmg)
+        @29 if ($hnmg < 10) {
+            @30 say("百花仙子", "您的红玫瑰数量不够", portrait = "\\Head\\主角\\女主角\\050.img", id = "d174c33dafd9f57ae3249ed5")
+            @31 return
+        } @32
+        @33 GetItem("白玫瑰", 1, $bmg)
+        @34 if ($bmg < 10) {
+            @35 say("百花仙子", "您的白玫瑰数量不够", portrait = "\\Head\\主角\\女主角\\050.img", id = "8b8de87885bdd8efca7a77c2")
+            @36 return
+        } @37
+        @38 GetItem("蓝玫瑰", 1, $lmg)
+        @39 if ($lmg < 10) {
+            @40 say("百花仙子", "您的蓝玫瑰数量不够", portrait = "\\Head\\主角\\女主角\\050.img", id = "f045f5dfbfc3113fbfc4b0ac")
+            @41 return
+        } @42
+        @43 GetItem("紫玫瑰", 1, $zmg)
+        @44 if ($zmg < 10) {
+            @45 say("百花仙子", "您的紫玫瑰数量不够", portrait = "\\Head\\主角\\女主角\\050.img", id = "f9afe195af1b39316a1d1403")
+            @46 return
+        } @47
+        @48 GetGold($G)
+        @49 if ($G < 2000) {
+            @50 say("百花仙子", "您的金钱数量不够", portrait = "\\Head\\主角\\女主角\\050.img", id = "1c6e8d41f39676c12d3f5823")
+            @51 return
+        } @52
+        @53 say("百花仙子", "同花名再续前缘、共携手情留仙侣。", portrait = "\\Head\\主角\\女主角\\050.img", id = "26f70930dafb75eb9f4b879a")
+        @54 run_task("\\Task\\活动\\同花名.txt", target = "task\\活动\\同花名.txt", resolution = "resolved")
+    } @55
+    @57 proc LF {
+        @58 GetFlower($花名)
+        @59 CompString($花名, "", $花名)
+        @61 if ($花名 != 0) {
+            @62 say("百花仙子", "恭喜你已经知道了自己前世，祝愿你从此幸福一生！", portrait = "\\Head\\主角\\女主角\\050.img", id = "0d1d286395e2cb2022f5a98b")
+            @63 return
+        } @64
+        @66 GetLevel($L)
+        @67 if ($L < 10) {
+            @68 say("百花仙子", "你不够10级，还不能取得前世花神或花神使者的身份！", portrait = "\\Head\\主角\\女主角\\050.img", id = "9896839044e71d4a46ea0d3b")
+            @69 return
+        } @70
+        @72 GetSex($Sex)
+        @73 say("百花仙子", "相传世间的每个女子都曾经是仙界的一位花神，而每个男子都是一位守护花神的使者.", portrait = "\\Head\\主角\\女主角\\050.img", id = "78406bf0a5a0fda479306ef2")
+        @74 say("百花仙子", "轮回转世，在今世你究竟是仙界的哪位花神或花神使者，我会根据你的出生时间、姓名以及相关的属性来确定。", portrait = "\\Head\\主角\\女主角\\050.img", id = "b986669a9b6fe5aec3b8ed1b")
+        @76 if ($Sex == 1) {
+            @77 say("百花仙子", "姑娘需要知道你今世是什么花神的化身吗？", portrait = "\\Head\\主角\\女主角\\050.img", id = "a5d773f8d24ec25350464477")
+            @78 prompt_choice(speaker = "主角", portrait = "主角", id = "4606823cc2aa0341ebba7d71", [1 => ("ac550a61eec32a76a16b6c02", "我想知道"), 2 => ("19f920a008cd370f5f74d0ad", "没什么兴趣")], args = ["主角", "主角", "我想知道", "没什么兴趣", ""])
+            @79 read_choice($Sel)
+            @80 if ($Sel == 1) {
+                @81 say("百花仙子", "恭喜姑娘了，希望你能找到属于你的花神使者，从此幸福一生！", portrait = "\\Head\\主角\\女主角\\050.img", id = "2e413e9511ac10b67e1d9762")
+                @82 run_task("\\Task\\活动\\领取花名.txt", target = "task\\活动\\领取花名.txt", resolution = "resolved")
+                @83 AddEffect("\\Skill\\效果\\烟花\\002.txt")
+                @84 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+            } @85
+        } @86
+        @88 if ($Sex == 0) {
+            @89 say("百花仙子", "公子需要知道你今世是什么花神使者的化身吗？", portrait = "\\Head\\主角\\女主角\\050.img", id = "413fee5c984f69c6fc4fd125")
+            @90 prompt_choice(speaker = "主角", portrait = "主角", id = "e0fc64b498b7822ac22bbc4e", [1 => ("17f3346d9f1df899ed180000", "我想知道"), 2 => ("e48efad128da84c5c28a14ca", "没什么兴趣")], args = ["主角", "主角", "我想知道", "没什么兴趣", ""])
+            @91 read_choice($Sel)
+            @92 if ($Sel == 1) {
+                @93 say("百花仙子", "恭喜公子了，希望你能找到属于你的花神，从此幸福一生！", portrait = "\\Head\\主角\\女主角\\050.img", id = "fcf35a583d5cfb9c7d30e60d")
+                @94 run_task("\\Task\\活动\\领取花名.txt", target = "task\\活动\\领取花名.txt", resolution = "resolved")
+                @95 AddEffect("\\Skill\\效果\\烟花\\002.txt")
+                @96 AddEffect("\\Skill\\效果\\烟花\\004.txt")
+                @97 return
+            } @98
+        } @99
+    } @101
+    @103 proc C {
+        @104 ChoiceTitle("随机改变花名") @raw("ChoiceTitle(\"随机改变花名\");")
+        @105 AddChoice("所需玫瑰", "", "所需金钱") @raw("AddChoice(\"所需玫瑰\",\"\",\"所需金钱\")")
+        @106 AddChoice("黑玫瑰99朵", "", "2万") @raw("AddChoice(\"黑玫瑰99朵\",\"\",\"2万\")")
+        @107 AddChoice("白玫瑰99朵", "", "2万") @raw("AddChoice(\"白玫瑰99朵\",\"\",\"2万\")")
+        @108 AddChoice("红玫瑰99朵", "", "2万") @raw("AddChoice(\"红玫瑰99朵\",\"\",\"2万\")")
+        @109 AddChoice("蓝玫瑰99朵", "", "2万") @raw("AddChoice(\"蓝玫瑰99朵\",\"\",\"2万\")")
+        @110 AddChoice("紫玫瑰99朵", "", "2万") @raw("AddChoice(\"紫玫瑰99朵\",\"\",\"2万\")")
+        @111 ShowChoice()
+        @112 GetChoice($swsq)
+        @113 if ($swsq == 2) {
+            @114 run_task("\\Task\\活动\\黑玫瑰易花名.txt", target = "task\\活动\\黑玫瑰易花名.txt", resolution = "missing")
+            @115 return
+        } @116
+        @117 if ($swsq == 3) {
+            @118 run_task("\\Task\\活动\\白玫瑰易花名.txt", target = "task\\活动\\白玫瑰易花名.txt", resolution = "missing")
+            @119 return
+        } @120
+        @121 if ($swsq == 4) {
+            @122 run_task("\\Task\\活动\\红玫瑰易花名.txt", target = "task\\活动\\红玫瑰易花名.txt", resolution = "missing")
+            @123 return
+        } @124
+        @125 if ($swsq == 5) {
+            @126 run_task("\\Task\\活动\\蓝玫瑰易花名.txt", target = "task\\活动\\蓝玫瑰易花名.txt", resolution = "missing")
+            @127 return
+        } @128
+        @129 if ($swsq == 6) {
+            @130 run_task("\\Task\\活动\\紫玫瑰易花名.txt", target = "task\\活动\\紫玫瑰易花名.txt", resolution = "missing")
+            @131 return
+        } @132
+    } @133
+}

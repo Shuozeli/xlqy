@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\怒雪狂暴.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/怒雪狂暴.txt", sha256 = "3487109f8d6ec9adb289436cd8dc551ce2c0ad426990e561aacc65552813d229", bytes = 168, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\怒雪狂暴.txt" vpath "\\Task\\技能\\战斗技能\\怒雪狂暴.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10000) {
+            @4 return
+        } @5
+        @6 TakeGold(10000)
+        @7 AddSkill("\\Skill\\儒家\\冰系\\015.txt")
+        @8 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @9
+}

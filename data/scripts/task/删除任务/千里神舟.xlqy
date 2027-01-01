@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\千里神舟.txt
+#[source(path = "Usr/GameServer/Task/删除任务/千里神舟.txt", sha256 = "b23b926a1faaff0f636888c33ca62806fdc08e90dd2afb7342430dc1b92c9558", bytes = 274, encoding = "utf-8-sig")]
+script server "task\\删除任务\\千里神舟.txt" vpath "\\Task\\删除任务\\千里神舟.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($千里神舟)
+        @3 if ($千里神舟 >= 4) {
+            @4 SendMsgToSpc("任务已完成!")
+            @5 return
+        } @6
+        @7 DeleTaskLog($千里神舟)
+        @8 SetTaskVar($千里神舟, 0)
+        @9 SendMsgToSpc("任务已删除，请找墨翟接任务.")
+        @10 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @11
+}

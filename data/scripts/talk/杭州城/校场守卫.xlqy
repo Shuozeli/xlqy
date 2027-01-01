@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\校场守卫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/校场守卫.txt", sha256 = "d41279819d584e13169c52690d20f11904128afb644d53b154b628ec016e5dc9", bytes = 108, encoding = "utf-8-sig")]
+on_talk npc("杭州城/校场守卫") id "talk\\杭州城\\校场守卫.txt" vpath "\\Talk\\杭州城\\校场守卫.txt" {
+    @1 proc Main {
+        @2 say("校场守卫", "当班时不得与他人讲话！", portrait = "\\head\\城镇\\特色\\024.Img", id = "a37635f593973a4bfc6fe710")
+    } @3
+}

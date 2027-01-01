@@ -1,0 +1,12 @@
+// Migrated from task\传送\江_桐柏山.txt
+#[source(path = "Usr/GameServer/Task/传送/江_桐柏山.txt", sha256 = "0cb44794b9cb795eab07c133e881166fd8e3a479ddf6df0e8196fb335a0c86dd", bytes = 128, encoding = "utf-8-sig")]
+script server "task\\传送\\江_桐柏山.txt" vpath "\\Task\\传送\\江_桐柏山.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 51) {
+            @4 return
+        } @5
+        @6 TakeGold(51)
+        @7 run_task("\\trap\\华中\\江陵府\\桐柏山.txt", target = "trap\\华中\\江陵府\\桐柏山.txt", resolution = "resolved")
+    } @8
+}

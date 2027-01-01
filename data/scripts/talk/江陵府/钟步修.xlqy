@@ -1,0 +1,31 @@
+// Migrated from talk\江陵府\钟步修.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\钟步修.txt", sha256 = "3a94fa5e22a42a5bd0d0e7b41225e3fb6aff594e433b333d69ca233bf34baf2a", bytes = 889, encoding = "gb18030")]
+on_talk npc("江陵府/钟步修") id "talk\\江陵府\\钟步修.txt" vpath "\\Talk\\江陵府\\钟步修.txt" {
+    @1 proc Main {
+        @3 CheckNpcPos("钟步修", $aa)
+        @4 if ($aa == 0) {
+            @5 return
+        } @6
+        @7 GetLevel($l)
+        @8 if ($l < 50) {
+            @9 say("钟步修", "你的能力还不够啊。还是去杭州城，找我弟弟钟步庭吧！", portrait = "\\head\\主角\\男主角\\015.Img", id = "aaa67c1d0c5988c06757bfb6")
+            @10 return
+        } @11
+        @12 say("主角", "我好像在哪里见过你啊。你不是钟步庭么?", portrait = "主角", id = "6678b4fbb4400f064a94d178")
+        @13 say("钟步修", "钟步庭是我双胞胎的弟弟.我叫钟步修.", portrait = "\\head\\主角\\男主角\\015.Img", id = "a603cb4a8d8a983297c4c937")
+        @14 say("主角", "明白了那你一定也是负责发放循环任务的了？", portrait = "主角", id = "6aabacdc7683c748a52a7a8e")
+        @15 say("钟步修", "没错！我负责江陵府的循环任务。", portrait = "\\head\\主角\\男主角\\015.Img", id = "635ef8364d0d60a86fee4d5f")
+        @16 say("钟步修", "循环任务每天可以完成10次。", portrait = "\\head\\主角\\男主角\\015.Img", id = "dbd9e31222fee8db5f3472b2")
+        @17 prompt_choice(speaker = "主角", portrait = "主角", id = "ee29305b596375119107189a", [1 => ("157dd45ddfb4717f8f61a0a0", "开始下一步"), 2 => ("4bf49d1b3a0663a1e6691bc1", "我是来领取每天10次的特殊奖励"), 3 => ("1c072acf109d9be0f84c5914", "不，我还没准备好")])
+        @18 read_choice($Sel)
+        @19 if ($Sel == 1) {
+            @20 say("钟步修", "请稍等……", portrait = "\\head\\主角\\男主角\\015.Img", id = "73f70de29711c87cefc68ea3")
+            @21 run_task("\\task\\特殊任务\\循环\\循控江陵.txt", target = "task\\特殊任务\\循环\\循控江陵.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @24 if ($Sel == 2) {
+            @25 run_task("\\task\\特殊任务\\循环\\特殊奖励.txt", target = "task\\特殊任务\\循环\\特殊奖励.txt", resolution = "resolved")
+            @26 return
+        } @27
+    } @28
+}

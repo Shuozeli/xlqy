@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\碧柔.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/碧柔.txt", sha256 = "fbe388972ccbb291840658f118a63169a1c2f48c70bf883f20cf9f9519f2bfab", bytes = 346, encoding = "utf-8-sig")]
+on_talk npc("杭州城/碧柔") id "talk\\杭州城\\碧柔.txt" vpath "\\Talk\\杭州城\\碧柔.txt" {
+    @1 proc Main {
+        @2 say("碧柔", "唧唧复唧唧,碧柔当户织.不闻机杼声,唯闻女叹息.唉!", portrait = "\\head\\城镇\\小姐\\010.Img", id = "702f40de0ee7dab537689647")
+        @3 say("主角", "姑娘为什么要叹气呢?", portrait = "主角", id = "c8827a0749aafb31633920cf")
+        @4 say("碧柔", "天天都没完没了的织,我又不是织女.再说人家织女还有牛郎呢,我什么都没有.", portrait = "\\head\\城镇\\小姐\\010.Img", id = "b17a0d823a5745b577d2bd72")
+    } @5
+}

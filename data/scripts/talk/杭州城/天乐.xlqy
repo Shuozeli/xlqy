@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\天乐.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/天乐.txt", sha256 = "129553a6d6cc8485f09c8eecf31f74aea68da2b3620e6dd0bb62548a29777e05", bytes = 159, encoding = "utf-8-sig")]
+on_talk npc("杭州城/天乐") id "talk\\杭州城\\天乐.txt" vpath "\\Talk\\杭州城\\天乐.txt" {
+    @1 proc Main {
+        @2 say("天乐", "雪妹，放心吧!我一定会带你到桃源仙境。放心吧，一切都会好起来的!", portrait = "\\head\\城镇\\公子\\002.Img", id = "097149ea6c510b854f310c02")
+    } @3
+}

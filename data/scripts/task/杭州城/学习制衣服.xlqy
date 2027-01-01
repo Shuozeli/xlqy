@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\学习制衣服.txt
+#[source(path = "Usr/GameServer/Task/杭州城/学习制衣服.txt", sha256 = "c586fd3cefcd4d26fa129eb0e8a40f64961cf28ef584d6b18746d9a14091f7c8", bytes = 58, encoding = "utf-8-sig")]
+script server "task\\杭州城\\学习制衣服.txt" vpath "\\Task\\杭州城\\学习制衣服.txt" {
+    @1 proc Main {
+        @2 AddSkill("\\Skill\\生活\\制衣服.txt")
+    } @3
+}

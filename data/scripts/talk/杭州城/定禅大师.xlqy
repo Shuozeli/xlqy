@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\定禅大师.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/定禅大师.txt", sha256 = "f077101f13ce899b44cc12533cbdbe2bad91fe8abe20fb173866e1e47da5378d", bytes = 327, encoding = "utf-8-sig")]
+on_talk npc("杭州城/定禅大师") id "talk\\杭州城\\定禅大师.txt" vpath "\\Talk\\杭州城\\定禅大师.txt" {
+    @1 proc Main {
+        @2 say("定禅", "心为一身之主,有一无二,若起二心,是谓之念也!此念一萌,便生出许多虚妄之事,而心也不能作主,致使此身陷于沉溺,叹乎! 难以拔度也!", portrait = "\\head\\城镇\\特色\\014.Img", id = "3b599faf94f1716bfcd00f35")
+        @3 say("虚业", "师傅所教,弟子谨记在心!", portrait = "\\head\\城镇\\特色\\021.Img", id = "3b5594ff551963a1f58bb85a")
+    } @4
+}

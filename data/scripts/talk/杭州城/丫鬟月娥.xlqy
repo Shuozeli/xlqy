@@ -1,0 +1,34 @@
+// Migrated from talk\杭州城\丫鬟月娥.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/丫鬟月娥.txt", sha256 = "04225442b64165bdf411f09abeeb1b0da79455a825fcb1fb2f17376b3df1a409", bytes = 1613, encoding = "utf-8-sig")]
+on_talk npc("杭州城/丫鬟月娥") id "talk\\杭州城\\丫鬟月娥.txt" vpath "\\Talk\\杭州城\\丫鬟月娥.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】送桂花糕", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("月娥", "我们家小姐喜欢去西湖湖心亭赏荷.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "0cb052e973083c88bb65fbaa")
+            @5 return
+        } @6
+        @7 if ($送桂花糕 == 0) {
+            @8 say("月娥", "我们家小姐去游湖了,可是翠霞忘记带上小姐最爱吃的桂花糕了,如果小姐发现了,肯定会不高兴的,该怎么办呢?", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "7b08f292f27fab3ccb5f2358")
+            @9 say("主角", "把桂花糕送过去就可以了,这点小事不用着急.", portrait = "主角", id = "dfcb9cc21f24309a7d40698b")
+            @10 say("月娥", "可是我要留下布置小姐的闺房,没有时间送桂花糕的,你能帮帮我吗?", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "18c1fbb27c8b2e3d8c931bbf")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "a66a1d69592d2a65b9c5d45a", [1 => ("e8461a478e7656dfac454d5f", "好,我也打算去西湖看看,顺便帮你送过去好了."), 2 => ("c09d710a8879d2b043be4089", "我还有要事在身,你另请高明吧.")], args = ["主角", "主角", "好,我也打算去西湖看看,顺便帮你送过去好了.", "我还有要事在身,你另请高明吧.", ""])
+            @12 read_choice($Sel)
+            @13 if ($Sel == 1) {
+                @14 say("月娥", "多谢你了,小姐她们应该在<color=255,128,0>西湖湖心亭</color>赏荷,把桂花糕交给<color=255,128,0>翠霞</color>就行了.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "3e11c08c252f75760f10626e")
+                @15 say("主角", "包在我身上,放心好了.", portrait = "主角", id = "585d13de49c5258dc5bfe5d0")
+                @17 AddTaskLog("【启缘篇】送桂花糕")
+                @18 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @19 run_task("\\Task\\杭州城\\送桂花糕.txt", target = "task\\杭州城\\送桂花糕.txt", resolution = "resolved")
+                @20 SetTaskVar($送桂花糕, 1)
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @26 if ($送桂花糕 == 1) {
+            @27 say("月娥", "小姐她们应该在<color=255,128,0>西湖湖心亭</color>赏荷,把桂花糕交给<color=255,128,0>翠霞</color>就行了.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "85d604cdbad9409c46c2a77b")
+            @28 say("主角", "包在我身上,放心好了.", portrait = "主角", id = "0ca0f5f69bcba2a321af926e")
+            @29 return
+        } @30
+        @31 say("月娥", "我们家小姐喜欢去西湖湖心亭赏荷.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "515f06726f4b45007320129f")
+    } @32
+}

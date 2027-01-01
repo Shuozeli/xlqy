@@ -1,0 +1,13 @@
+// Migrated from task\技能\生活技能\造帽子.txt
+#[source(path = "Usr/GameServer/Task/技能/生活技能/造帽子.txt", sha256 = "76a77631afe848074962c2391f3bf0fc8b3d92e8a1903ce2cdb549b672b18000", bytes = 162, encoding = "utf-8-sig")]
+script server "task\\技能\\生活技能\\造帽子.txt" vpath "\\Task\\技能\\生活技能\\造帽子.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 120) {
+            @5 return
+        } @6
+        @7 TakeGold(120)
+        @8 AddSkill("\\Skill\\生活\\头戴.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @10
+}

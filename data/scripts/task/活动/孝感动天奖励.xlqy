@@ -929,7 +929,7 @@ script server "task\\活动\\孝感动天奖励.txt" vpath "\\Task\\活动\\孝�
             @943 if ($ys < 1) {
                 @944 return
             } @945
-            @946 TakeItem("盐石", 1)
+            @946 TakeItem("土灵石", 1)
             @947 SetTaskLog($孝感动天, 72)
             @948 return
         } @949

@@ -1,0 +1,39 @@
+// Migrated from talk\杭州城\陆大侠.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\陆大侠.txt", sha256 = "00ef0157fcde1f26b09ea3a6171c18f1bc115943b12fa8d8c4f63a4e3d297e8c", bytes = 1190, encoding = "gb18030")]
+on_talk npc("杭州城/陆大侠") id "talk\\杭州城\\陆大侠.txt" vpath "\\Talk\\杭州城\\陆大侠.txt" {
+    @1 proc Main {
+        @2 say("陆大侠", "哎，有心为民除害，却无法进入魔境，可悲可叹啊！", portrait = "\\Head\\城镇\\公子\\006.Img", id = "9e9504078eba6ef1c56e76ad")
+        @3 say("主角", "陆大侠何出此言？", portrait = "主角", id = "30e5fc3cb892431616344f5a")
+        @4 say("陆大侠", "我本有心去花雨洞二层斩妖除魔却怎奈没有七宝神仙图无法进入，地仙总说我修为不够，不肯将宝图给我，真是空有一身武艺，却无处可施展啊！", portrait = "\\Head\\城镇\\公子\\006.Img", id = "ce9f9fc459d563e2971bc2d8")
+        @5 prompt_choice(speaker = "主角", portrait = "主角", id = "09dfb1ba89a252c2bd0f1291", [1 => ("42de37426494e0f34cc3abef", "大侠不必担心，宝图我这里有，送于大侠如何？"), 2 => ("62f62f472dfde78b99288359", "地仙也是为了您好，您就不要再为此难过了")], args = ["主角", "主角", "大侠不必担心，宝图我这里有，送于大侠如何？", "地仙也是为了您好，您就不要再为此难过了", ""])
+        @6 read_choice($s)
+        @7 if ($s == 1) {
+            @8 say("陆大侠", "多谢少侠高义，但少侠获得宝图不易，我又怎可平白得了少侠的便宜，这里有些许散碎银子，权当我从少侠处购得此物吧！", portrait = "\\Head\\城镇\\公子\\006.Img", id = "9d574fb64b776730826128ad")
+            @9 ChoiceTitle("抽大奖活动") @raw("ChoiceTitle(\"抽大奖活动\");")
+            @10 AddChoice("1.", "100张宝图兑换", "") @raw("AddChoice(\"1.\",\"100张宝图兑换\",\"\")")
+            @11 AddChoice("2.", "50张宝图兑换", "") @raw("AddChoice(\"2.\",\"50张宝图兑换\",\"\")")
+            @12 AddChoice("3.", "10张宝图兑换", "") @raw("AddChoice(\"3.\",\"10张宝图兑换\",\"\")")
+            @13 AddChoice("4.", "1张宝图兑换", "") @raw("AddChoice(\"4.\",\"1张宝图兑换\",\"\")")
+            @14 ShowChoice()
+            @15 GetChoice($Name)
+            @16 if ($Name == 1) {
+                @17 run_task("\\Task\\活动\\回收七宝神仙图100.txt", target = "task\\活动\\回收七宝神仙图100.txt", resolution = "resolved")
+                @18 return
+            } @19
+            @20 if ($Name == 2) {
+                @21 run_task("\\Task\\活动\\回收七宝神仙图50.txt", target = "task\\活动\\回收七宝神仙图50.txt", resolution = "resolved")
+                @22 return
+            } @23
+            @24 if ($Name == 3) {
+                @25 run_task("\\Task\\活动\\回收七宝神仙图10.txt", target = "task\\活动\\回收七宝神仙图10.txt", resolution = "resolved")
+                @26 return
+            } @27
+            @28 if ($Name == 4) {
+                @29 run_task("\\Task\\活动\\回收七宝神仙图.txt", target = "task\\活动\\回收七宝神仙图.txt", resolution = "resolved")
+                @30 return
+            } @31
+            @32 say("陆大侠", "哎。。。。。。", portrait = "\\Head\\城镇\\公子\\006.Img", id = "eb7d4947bd440534a8379473")
+            @33 return
+        } @34
+    } @35
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\地煞符.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/地煞符.txt", sha256 = "e884b7c2d4915a29fe195b9f3c422d821e814605b8a8b932d3611e0091b210f7", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\地煞符.txt" vpath "\\Task\\技能\\战斗技能\\地煞符.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10) {
+            @5 return
+        } @6
+        @7 TakeGold(10)
+        @9 AddSkill("\\Skill\\道家\\符术\\003.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

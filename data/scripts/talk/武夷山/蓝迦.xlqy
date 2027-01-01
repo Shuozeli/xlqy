@@ -1,0 +1,64 @@
+// Migrated from talk\武夷山\蓝迦.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/蓝迦.txt", sha256 = "0aa145db8ba060d19d067f4e090900339b0378884b8d14164851d8163b472387", bytes = 4197, encoding = "utf-8-sig")]
+on_talk npc("武夷山/蓝迦") id "talk\\武夷山\\蓝迦.txt" vpath "\\Talk\\武夷山\\蓝迦.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 36) {
+            @4 say("蓝迦", "月为何明......", portrait = "\\Head\\城镇\\路人\\009.img", id = "9fef75aced0b36874feb74a5")
+            @5 return
+        } @6
+        @8 if ($手足情深 < 7) {
+            @9 say("蓝迦", "繁星障目......", portrait = "\\Head\\城镇\\路人\\009.img", id = "1d1429002c1ef6497558937c")
+            @10 return
+        } @11
+        @13 if ($为蓝迦报仇 == 0) {
+            @14 GetItem("莫再提的信物", 1, $信物)
+            @15 if ($信物 < 1) {
+                @16 say("蓝迦", "繁星障目......", portrait = "\\Head\\城镇\\路人\\009.img", id = "16537517baf6afada5a5d4f2")
+                @17 return
+            } @18
+            @19 say("蓝迦", "今夜明月人尽望，不知秋思落谁家？", portrait = "\\Head\\城镇\\路人\\009.img", id = "4cb6987208725dc209d92704")
+            @20 say("主角", "你是蓝迦？", portrait = "主角", id = "76607a8acb93dd99081610d9")
+            @21 say("蓝迦", "......", portrait = "\\Head\\城镇\\路人\\009.img", id = "a6d4c5ce8a2ca156c835b4e3")
+            @22 say("主角", "还不理人？莫再提，你听说过吗？", portrait = "主角", id = "e1d32bc14380025a4866bde0")
+            @23 say("蓝迦", "莫大先生？……你是谁？", portrait = "\\Head\\城镇\\路人\\009.img", id = "8469d1b66760d737bfaf9c9f")
+            @24 say("主角", "我是莫再提介绍来找你的！这是他的信物。", portrait = "主角", id = "e0db5f1de101fb17e7cbd27e")
+            @25 run_task("\\Task\\杭州城\\寻找蓝迦.txt", target = "task\\杭州城\\寻找蓝迦.txt", resolution = "resolved")
+            @26 say("蓝迦", "果真是莫大先生当年所持信物。不知道恩人让你来找我有什么事？", portrait = "\\Head\\城镇\\路人\\009.img", id = "a580bf274c43160028970f70")
+            @27 say("主角", "是这样的，听说你有<color=255,128,64>铁拐李的元神</color>，能不能给我？", portrait = "主角", id = "bf305576724ce96612876fde")
+            @28 say("蓝迦", "唉！其实我已经被这东西害得家破人亡，妻离子散了，给你又有何难！只是你可知道，我妻子本姓李，是拐李先生李玄的后代。现在我妻子已经过世，我也没有其它的要求，当年我与妻子为了保护元神，遭<color=255,128,64>木魈</color>追杀，我妻子也因此死在了它手里，你现在如果可以将它的头颅取来，为我妻子报仇，我就将元神交给你！", portrait = "\\Head\\城镇\\路人\\009.img", id = "3b26434881ad4468f7bbb157")
+            @29 say("主角", "好，没问题!留它在世上也是为祸人间，我现在就去！", portrait = "主角", id = "2b6ed20585f9021e6dcb1aa8")
+            @30 say("蓝迦", "那妖怪就在这<color=255,128,64>武夷山</color>上，多加小心！！", portrait = "\\Head\\城镇\\路人\\009.img", id = "43a154bb92618aaae0192591")
+            @31 AddTaskLog("【八仙】罪魁木魈")
+            @32 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @33 run_task("\\Task\\杭州城\\蓝迦的奖励.txt", target = "task\\杭州城\\蓝迦的奖励.txt", resolution = "resolved")
+            @34 SetTaskVar($为蓝迦报仇, 1)
+            @36 return
+        } @37
+        @40 if ($为蓝迦报仇 == 1) {
+            @41 GetItem("木魈头颅", 1, $头颅)
+            @42 if ($头颅 < 1) {
+                @43 say("蓝迦", "它是个很厉害的怪物!!", portrait = "\\Head\\城镇\\路人\\009.img", id = "23f6f61fad60c45cadcab947")
+                @44 return
+            } @45
+            @46 run_task("\\Task\\杭州城\\蓝迦的奖励.txt", target = "task\\杭州城\\蓝迦的奖励.txt", resolution = "resolved")
+            @47 say("蓝迦", "真是苍天有眼啊,多谢少侠了！", portrait = "\\Head\\城镇\\路人\\009.img", id = "f0b73d7abeba814eafbadb44")
+            @48 say("蓝迦", "少侠可知道，八仙的元神只有凑齐八个，才能让一个人瞬间飞升。我花了这么多年也没找到其它的几个，少侠你难道还要打算找下去？", portrait = "\\Head\\城镇\\路人\\009.img", id = "9acc36d7e5f2e06d4a079813")
+            @49 say("主角", "是的!", portrait = "主角", id = "20950060f93719e612848ada")
+            @50 say("蓝迦", "少侠的勇气可嘉，好吧，我把我知道的关于另外的元神的去处的一些消息告诉你，以感谢你帮我妻子报了仇。传说八仙当年飞升之际，各自分出一部分元神，飞向世间。有一些落在了他们的后人身上，有一些落在了妖魔鬼怪之处。具体在哪里，谁也不知道!我这枚元神，就是因为我妻子和铁拐李是亲缘关系。", portrait = "\\Head\\城镇\\路人\\009.img", id = "0f3d92b662ca0767ec63a551")
+            @51 say("蓝迦", "我听说八仙里钟离权的元神也是落在了一个叫做<color=255,128,64>钟兴</color>的人手里，听说他现在住在<color=255,128,64>杭州城</color>，你可以去找找看!还有就是韩湘子的元神，落在一个妖物手里，此妖物叫做<color=255,128,64>猪精</color>，在<color=255,128,64>太湖</color>附近.因为我没有能力得到，所以一直以来也没去找过。至于其它的元神，有一个叫做<color=255,128,64>无师通</color>的人他住在<color=255,128,64>天目山</color>，好像知道的很多，不过这个人太怪了，我求见几次都不愿意理我!", portrait = "\\Head\\城镇\\路人\\009.img", id = "7b1f1967198b382261cd54c7")
+            @52 say("主角", "是这样啊，那太好了!谢谢你了!", portrait = "主角", id = "6b122203b08af1b88bcd0c13")
+            @53 AddTaskLog("【八仙】寻找钟兴")
+            @54 AddTaskLog("【八仙】杀死猪精")
+            @55 AddTaskLog("【八仙】拜访无师通")
+            @56 SetTaskVar($为蓝迦报仇, 2)
+            @57 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @58 return
+        } @59
+        @61 if ($为蓝迦报仇 >= 2) {
+            @62 say("蓝迦", "多谢少侠为我妻子报仇！", portrait = "\\Head\\城镇\\路人\\009.img", id = "9ee34d44752bc2afcaba427e")
+            @63 run_task("\\Task\\杭州城\\补铁拐李元神.txt", target = "task\\杭州城\\补铁拐李元神.txt", resolution = "resolved")
+            @64 return
+        } @65
+    } @68
+}

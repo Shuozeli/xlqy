@@ -1,0 +1,13 @@
+// Migrated from trap\华东\武夷山秘道\武夷山2.txt
+#[source(path = "Usr/GameServer/Trap/华东/武夷山秘道/武夷山2.txt", sha256 = "359a8db8de6c311f410f3250d57097f437e2e51147120c287f35b9b894640853", bytes = 134, encoding = "utf-8-sig")]
+script server "trap\\华东\\武夷山秘道\\武夷山2.txt" vpath "\\Trap\\华东\\武夷山秘道\\武夷山2.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 LoadMap("\\map\\华东\\武夷山.map")
+        @7 Stand(1862, 16245, 5)
+        @8 FadeIn()
+    } @9
+}

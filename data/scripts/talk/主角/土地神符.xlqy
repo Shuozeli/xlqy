@@ -1,0 +1,62 @@
+// Migrated from talk\主角\土地神符.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\土地神符.txt", sha256 = "ba3c1fec49fa568527a53dbcec0fd6ff0e1723bafcd65bc292f54c910946a57b", bytes = 1361, encoding = "gb18030")]
+on_talk npc("主角/土地神符") id "talk\\主角\\土地神符.txt" vpath "\\Talk\\主角\\土地神符.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "f68d73173ad9e6d52bd73c37", [1 => ("cad34f0f8fd98bbe7cc1bea5", "我要去华东"), 2 => ("689d6b3ecd3428838c0d9cd4", "我要去华中")], args = ["主角", "主角", "我要去华东", "我要去华中", ""])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 call A
+            @6 return
+        } @7
+        @8 if ($S == 2) {
+            @9 call B
+            @10 return
+        } @11
+    } @12
+    @14 proc A {
+        @15 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @16 AddChoice("杭州城", " ", "  ") @raw("AddChoice(\"杭州城\",\" \",\"  \")")
+        @17 AddChoice("仙霞岭", " ", "  ") @raw("AddChoice(\"仙霞岭\",\" \",\"  \")")
+        @18 AddChoice("仙霞岭秘道", " ", "  ") @raw("AddChoice(\"仙霞岭秘道\",\" \",\"  \")")
+        @19 AddChoice("天台山", " ", "  ") @raw("AddChoice(\"天台山\",\" \",\"  \")")
+        @20 AddChoice("七星洞", " ", "  ") @raw("AddChoice(\"七星洞\",\" \",\"  \")")
+        @21 AddChoice("天目山", " ", "  ") @raw("AddChoice(\"天目山\",\" \",\"  \")")
+        @22 AddChoice("花雨洞", " ", "  ") @raw("AddChoice(\"花雨洞\",\" \",\"  \")")
+        @23 AddChoice("雁荡山", " ", "  ") @raw("AddChoice(\"雁荡山\",\" \",\"  \")")
+        @24 AddChoice("奇石洞", " ", "  ") @raw("AddChoice(\"奇石洞\",\" \",\"  \")")
+        @25 AddChoice("武夷山", " ", "  ") @raw("AddChoice(\"武夷山\",\" \",\"  \")")
+        @26 AddChoice("武夷山秘道", " ", "  ") @raw("AddChoice(\"武夷山秘道\",\" \",\"  \")")
+        @27 AddChoice("太湖", " ", "  ") @raw("AddChoice(\"太湖\",\" \",\"  \")")
+        @28 AddChoice("太湖湖底", " ", "  ") @raw("AddChoice(\"太湖湖底\",\" \",\"  \")")
+        @29 AddChoice("情缘岛", " ", "  ") @raw("AddChoice(\"情缘岛\",\" \",\"  \")")
+        @30 AddChoice("桃花岛", " ", "  ") @raw("AddChoice(\"桃花岛\",\" \",\"  \")")
+        @31 ShowChoice()
+        @32 GetChoice($Name)
+        @33 if ($Name != 0) {
+            @34 SendTaskVar($Name)
+            @35 run_task("\\Task\\特殊道具\\土地神符.txt", target = "task\\特殊道具\\土地神符.txt", resolution = "resolved")
+        } @36
+    } @38
+    @40 proc B {
+        @41 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @42 AddChoice("江陵府", " ", "  ") @raw("AddChoice(\"江陵府\",\" \",\"  \")")
+        @43 AddChoice("武陵源", " ", "  ") @raw("AddChoice(\"武陵源\",\" \",\"  \")")
+        @44 AddChoice("巫山", " ", "  ") @raw("AddChoice(\"巫山\",\" \",\"  \")")
+        @45 AddChoice("巫山秘道", " ", "  ") @raw("AddChoice(\"巫山秘道\",\" \",\"  \")")
+        @46 AddChoice("武当山", " ", "  ") @raw("AddChoice(\"武当山\",\" \",\"  \")")
+        @47 AddChoice("武当山洞", " ", "  ") @raw("AddChoice(\"武当山洞\",\" \",\"  \")")
+        @48 AddChoice("衡山", " ", "  ") @raw("AddChoice(\"衡山\",\" \",\"  \")")
+        @49 AddChoice("衡山山洞", " ", "  ") @raw("AddChoice(\"衡山山洞\",\" \",\"  \")")
+        @50 AddChoice("桐柏山", " ", "  ") @raw("AddChoice(\"桐柏山\",\" \",\"  \")")
+        @51 AddChoice("桐柏山秘道", " ", "  ") @raw("AddChoice(\"桐柏山秘道\",\" \",\"  \")")
+        @52 AddChoice("洞庭湖", " ", "  ") @raw("AddChoice(\"洞庭湖\",\" \",\"  \")")
+        @53 AddChoice("洞庭湖底", " ", "  ") @raw("AddChoice(\"洞庭湖底\",\" \",\"  \")")
+        @54 AddChoice("幽冥之界", " ", "  ") @raw("AddChoice(\"幽冥之界\",\" \",\"  \")")
+        @56 ShowChoice()
+        @57 GetChoice($Name)
+        @58 if ($Name != 0) {
+            @59 SendTaskVar($Name)
+            @60 run_task("\\Task\\特殊道具\\土地符华中.txt", target = "task\\特殊道具\\土地符华中.txt", resolution = "resolved")
+        } @61
+    } @62
+}

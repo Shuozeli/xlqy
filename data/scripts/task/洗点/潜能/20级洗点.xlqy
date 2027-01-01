@@ -1,0 +1,17 @@
+// Migrated from task\洗点\潜能\20级洗点.txt
+#[source(path = "Usr/GameServer/Task/洗点/潜能/20级洗点.txt", sha256 = "ff65bd2fe0aeaccd1edc031b3779885b67d2bcbf1b0ce97a2c303ac136ab50fa", bytes = 213, encoding = "utf-8-sig")]
+script server "task\\洗点\\潜能\\20级洗点.txt" vpath "\\Task\\洗点\\潜能\\20级洗点.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetGold($G)
+        @4 if ($L <= 20) {
+            @5 if ($G >= 1000) {
+                @6 TakeGold(1000)
+                @7 ResetPoint(0)
+                @8 AddEffect("\\Skill\\效果\\任务\\001.txt")
+                @9 return
+            } @10
+            @11 SendMsgToSpc("洗点所需仙币不足")
+        } @12
+    } @13
+}

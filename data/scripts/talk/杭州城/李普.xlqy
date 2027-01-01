@@ -1,0 +1,61 @@
+// Migrated from talk\杭州城\李普.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/李普.txt", sha256 = "454c3a8958dd04e9f43ec04f6c3d93cce1b0435a129f6be328ec7a60075d00f8", bytes = 3347, encoding = "utf-8-sig")]
+on_talk npc("杭州城/李普") id "talk\\杭州城\\李普.txt" vpath "\\Talk\\杭州城\\李普.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】情定终生", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("李普", "物性本真纯,人心亦善初.人与物相随,物是人已殊.可怜我情痴,枉揣遣物术.回首风月明,空吟相思赋.", portrait = "\\head\\城镇\\公子\\024.Img", id = "8ebc9f88184cf7b8bdf02628")
+            @5 return
+        } @6
+        @7 if ($情定终生 == 0) {
+            @8 say("李普", "物性本真纯,人心亦善初.人与物相随,物是人已殊.可怜我情痴,枉揣遣物术.回首风月明,空吟相思赋.", portrait = "\\head\\城镇\\公子\\024.Img", id = "0fa9943c0d1884db7dcf8c4a")
+            @9 say("主角", "这位公子似乎心情不佳,不知道我能不能帮上什么忙?", portrait = "主角", id = "52438159d45c5b0e80b6dd2e")
+            @10 say("李普", "我寒窗苦读十数年,终于成了举人,可是自从去年庙会时候看到了柳府的姑娘,我才发现我这十多年的书是白读了!", portrait = "\\head\\城镇\\公子\\024.Img", id = "4af39e0bd0022fbe844c0d0e")
+            @11 say("主角", "柳如烟小姐文采绝佳,聪慧过人，我也早有耳闻.", portrait = "主角", id = "d8d5cacce1a88e0a72d9c58b")
+            @12 say("李普", "我说的不是柳小姐,是柳府的<color=255,128,0>翠玉</color>姑娘!我用尽平生所学,也无法描述翠玉的绝代风华,想尽办法也不能说出我对翠玉的爱慕之情.", portrait = "\\head\\城镇\\公子\\024.Img", id = "4fe1f60b329ceefe2eb85a47")
+            @13 say("主角", "我还以为公子喜欢的是柳如烟小姐呢.既然说不出口,公子为什么不写信给<color=255,128,0>翠玉</color>姑娘呢?", portrait = "主角", id = "b959b7e7604562b70d49bc21")
+            @14 say("李普", "写信？对了,写信这么好的办法,书上为什么不说呢!我马上修书一封,你能帮我送去给<color=255,128,0>翠玉</color>姑娘吗?", portrait = "\\head\\城镇\\公子\\024.Img", id = "926e1dcb46f3e2bf348289ab")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "7644b06fb59cec6a1b59cd8d", [1 => ("a41b41bb688bcc1fd7291145", "正好,我也打算看看公子口中的<color=255,128,0>翠玉</color>姑娘到底有多美."), 2 => ("77ea10f2202fe56cc5d3c0be", "我还有要事在身,你另请高明吧.")], args = ["主角", "主角", "正好,我也打算看看公子口中的<color=255,128,0>翠玉</color>姑娘到底有多美.", "我还有要事在身,你另请高明吧.", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("李普", "多谢成全,信送到了后,我必有重谢.", portrait = "\\head\\城镇\\公子\\024.Img", id = "2b37e9d1e4f6a10685455180")
+                @20 AddTaskLog("【启缘篇】情定终生")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 run_task("\\Task\\杭州城\\情定终生.txt", target = "task\\杭州城\\情定终生.txt", resolution = "resolved")
+                @23 SetTaskVar($情定终生, 1)
+            } @24
+            @25 return
+        } @26
+        @27 if ($情定终生 == 1) {
+            @28 GetItem("李普书信", 1, $数量)
+            @29 if ($数量 > 0) {
+                @30 say("李普", "多谢成全,信送到了后,我必有重谢.", portrait = "\\head\\城镇\\公子\\024.Img", id = "0518e9bbd730d1f56a448eed")
+                @31 return
+            } @32
+            @33 say("李普", "啊?少侠把信丢了吧，我再写一封，千万别丢了，你再帮我带过去吧.", portrait = "\\head\\城镇\\公子\\024.Img", id = "e034657897237515eb07bbb9")
+            @34 say("主角", "好的，好的，这次不会再出现这样的问题了.", portrait = "主角", id = "2afa7f170adb9ede1d9a3ed0")
+            @35 run_task("\\Task\\杭州城\\补李普书信.txt", target = "task\\杭州城\\补李普书信.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @38 if ($情定终生 == 2) {
+            @39 say("主角", "信已经送到翠玉姑娘手中,这是翠玉让我转交给你的手帕.", portrait = "主角", id = "8e0c6b184aa3bb495c0ae777")
+            @40 GetItem("翠玉的手帕", 1, $手帕)
+            @41 if ($手帕 == 0) {
+                @42 say("李普", "<color=255,128,0>翠玉的手帕</color>呢?是不是都被你偷藏起来了?还给我!!", portrait = "\\head\\城镇\\公子\\024.Img", id = "2f54b2af7929d8e33c10d952")
+                @43 return
+            } @44
+            @45 if ($手帕 > 0) {
+                @46 say("李普", "翠玉她收下信了?实在太感谢你了,小小礼物,不成敬意,希望你能收下.", portrait = "\\head\\城镇\\公子\\024.Img", id = "bacfc7960656dfb4f603722a")
+                @47 say("主角", "那我就不客气了.", portrait = "主角", id = "1b68092e22c7f96273798232")
+                @49 run_task("\\Task\\杭州城\\情定终生.txt", target = "task\\杭州城\\情定终生.txt", resolution = "resolved")
+                @50 SetTaskVar($情定终生, 3)
+            } @51
+            @52 return
+        } @53
+        @54 if ($情定终生 == 3) {
+            @55 say("李普", "实在太感谢你了.", portrait = "\\head\\城镇\\公子\\024.Img", id = "23e9653197c5d91c68a2c17b")
+            @56 return
+        } @57
+        @58 say("李普", "物性本真纯,人心亦善初.人与物相随,物是人已殊.可怜我情痴,枉揣遣物术.回首风月明,空吟相思赋.", portrait = "\\head\\城镇\\公子\\024.Img", id = "1bca54fb3bc01addb25b9560")
+    } @59
+}

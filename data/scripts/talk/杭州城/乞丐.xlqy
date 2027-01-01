@@ -1,0 +1,47 @@
+// Migrated from talk\杭州城\乞丐.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/乞丐.txt", sha256 = "aacba4e2c1d79ff66338580d3c0e44ee143c39eb80807fd33a4df9ce7e5c73e4", bytes = 2715, encoding = "utf-8-sig")]
+on_talk npc("杭州城/乞丐") id "talk\\杭州城\\乞丐.txt" vpath "\\Talk\\杭州城\\乞丐.txt" {
+    @1 proc Main {
+        @2 Random($乞丐, 5)
+        @3 if ($乞丐 == 1) {
+            @4 say("乞丐", "人穷志不能短,这个道理对吗?", portrait = "head\\城镇\\特色\\015.Img", id = "95da5e6a8911f32df24fe9a7")
+            @5 say("主角", "对.", portrait = "主角", id = "65581c6d165d5e69eaec4498")
+            @6 say("乞丐", "做事要有始有终有恒心,遇到挫折不退缩,坚韧不拔百折不挠,这些道理都对吗?", portrait = "head\\城镇\\特色\\015.Img", id = "389664a9697161d0e69d2d8c")
+            @7 say("主角", "对,这些都是人生的道理.", portrait = "主角", id = "23e1e1ca3838041aa8cbc878")
+            @8 say("乞丐", "既然道理是对的,那我就决定了,把我的要饭事业进行到底.", portrait = "head\\城镇\\特色\\015.Img", id = "0958de5ed72221c56c59d615")
+            @9 say("主角", "…………,算我什么都没说过.", portrait = "主角", id = "24e9d8f4c02b6739bfe1493a")
+        } @10
+        @11 if ($乞丐 == 2) {
+            @12 say("小乞丐", "大侠行行好,赏点银子吧.", portrait = "head\\城镇\\特色\\015.Img", id = "1a7e509a7d4f56391807ab9a")
+            @13 say("主角", "有手有脚,正当壮年,为何不做点正当营生?", portrait = "主角", id = "219dd35f3e188bdcc0e3859c")
+            @14 say("小乞丐", "我在靠体力赚钱啊,腿都蹲麻了.", portrait = "head\\城镇\\特色\\015.Img", id = "524fff09f005a02cdb20f4a8")
+            @15 say("主角", "…………", portrait = "主角", id = "5c350c51670d7c17c597705f")
+        } @16
+        @17 if ($乞丐 == 3) {
+            @18 say("乞丐", "可以让您名镇天下的武功秘籍要么?很便宜的,只要100两银子……", portrait = "head\\城镇\\特色\\015.Img", id = "539e0194ace7b7208b82c810")
+            @19 say("主角", "一百两买秘籍?你以为我是小孩子啊……", portrait = "主角", id = "ad7a1a1e77881b81ab1b5883")
+            @20 say("乞丐", "大侠不买也可以看看啊!价钱好商量!", portrait = "head\\城镇\\特色\\015.Img", id = "32be7925f81a6cedaa16d870")
+            @21 say("主角", "不看!!", portrait = "主角", id = "454e0aa8d2d6db20a0ba57a5")
+            @22 say("乞丐", "您看这本《大悲掌》,练成此功后所向披靡无坚不摧,天下无敌,只要一百两.", portrait = "head\\城镇\\特色\\015.Img", id = "2d10a6a55606e10279547586")
+            @23 say("主角", "不要!!", portrait = "主角", id = "c8ada05f47168e3ecd9950a1")
+            @24 say("乞丐", "您再看这个《金钟罩》,练成此功后刀枪不入水火不侵,立于不败之地,也只要一百两.", portrait = "head\\城镇\\特色\\015.Img", id = "d292beb3eff18d3ef69a4c19")
+            @25 say("主角", "等等,如果用你的《大悲掌》打你的《金钟罩》,谁会赢?", portrait = "主角", id = "2bd083b317498a07fc4c806b")
+            @26 say("乞丐", "这个……,小乞丐还有其它要事,先走一步.", portrait = "head\\城镇\\特色\\015.Img", id = "4088365b8f70997e08b695df")
+        } @27
+        @28 if ($乞丐 == 4) {
+            @29 say("乞丐", "可怜可怜我吧,施舍点银子.", portrait = "head\\城镇\\特色\\015.Img", id = "13dd806e9cb14216b7578c0b")
+            @30 say("主角", "这大热天的你为什么老抖呢?很冷吗?", portrait = "主角", id = "fe57bb3a519dba184a2546b2")
+            @31 say("乞丐", "我是乞丐啊!", portrait = "head\\城镇\\特色\\015.Img", id = "494f5c5bbbe2c924697215f8")
+            @32 say("主角", "乞丐和抖有什么关系吗?", portrait = "主角", id = "a17a4c7e6d5f403bf7a5cb75")
+            @33 say("乞丐", "乞丐都必须冷啊!", portrait = "head\\城镇\\特色\\015.Img", id = "c58f79f275303a6ec5de472d")
+            @34 say("主角", "难道抖就不冷了么?", portrait = "主角", id = "21f30c01c66faed192101ca0")
+            @35 say("乞丐", "不是啊!只有这样才有人可怜啊!", portrait = "head\\城镇\\特色\\015.Img", id = "d5739229d345e436459c47b1")
+        } @36
+        @37 if ($乞丐 == 5) {
+            @38 say("乞丐", "行行好,赏点银子吧.", portrait = "head\\城镇\\特色\\015.Img", id = "7e8af9e0f18b139f7ed100c1")
+            @39 say("主角", "你身强力壮,又没有残疾,凭啥要我给你钱?", portrait = "主角", id = "c238f1167d931c095d1a452a")
+            @40 say("乞丐", "难道为了向你讨几个臭钱,我还要把自己弄成残疾不成?", portrait = "head\\城镇\\特色\\015.Img", id = "4ba7ebaaf434012a5a2ed314")
+        } @41
+        @42 return
+    } @43
+}

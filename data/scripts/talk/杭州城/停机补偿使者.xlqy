@@ -1,0 +1,23 @@
+// Migrated from talk\杭州城\停机补偿使者.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\停机补偿使者.txt", sha256 = "55e256da3dbb6ab3c41d361e3a8706ff485e5b80f1199120bf819346e8b57386", bytes = 1014, encoding = "gb18030")]
+on_talk npc("杭州城/停机补偿使者") id "talk\\杭州城\\停机补偿使者.txt" vpath "\\Talk\\杭州城\\停机补偿使者.txt" {
+    @1 proc Main {
+        @2 say("停机补偿使者", "汶川大地震的震撼，仍然回荡在人们的心中，在这3天的哀悼日里我们关闭所有的服务器为灾区送去我们的哀思和祝福，三天的停机时间也给玩家带来了一定的损失，在我这里玩家可以选择自己所要领取的损失奖励", portrait = "\\Head\\天宫\\028.Img", id = "8791917526384d0eff39837f")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "e2d24f5df18b24f1e8eec0af", [1 => ("11c18f71ec85ed373c575313", "上线经验补偿"), 2 => ("ce6493623fdb45c1dc9bfe15", "22日至24日玩家每日经验补偿"), 3 => ("8682cf55860eacbc7e9c317a", "补偿说明")])
+        @4 read_choice($s)
+        @5 if ($s == 1) {
+            @6 run_task("\\task\\活动\\停机补偿奖励.txt", target = "task\\活动\\停机补偿奖励.txt", resolution = "missing")
+            @7 return
+        } @8
+        @9 if ($s == 2) {
+            @10 run_task("\\task\\活动\\每日补偿奖励.txt", target = "task\\活动\\每日补偿奖励.txt", resolution = "missing")
+            @11 return
+        } @12
+        @13 if ($s == 3) {
+            @14 say("停机补偿使者", "服务器开放后，玩家可以在6月3日服务器更新前于停机补偿使者处领取一次性的经验奖励，满级玩家也可以领取一定的元神奖励", portrait = "\\Head\\天宫\\028.Img", id = "3d7612025de5c523ce98c780")
+            @15 say("停机补偿使者", "5月22日到5月24日间每天的18：00到20：00可以在停机补偿使者处领取一次经验补偿，玩家每人每天都可以领取一次，若当天没有领取，则当天奖励按放弃处理，第2天不能领取前一天的奖励，满级玩家可以领取一次元神奖励", portrait = "\\Head\\天宫\\028.Img", id = "a731e1d43d459053b5cef9f7")
+            @16 say("停机补偿使者", "以上奖励所有玩家都可以领取到，奖励额度同玩家的等级有关。", portrait = "\\Head\\天宫\\028.Img", id = "a9e94e99c7f2fd8ef2b9e663")
+            @17 return
+        } @18
+    } @19
+}

@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\清除花妖.txt
+#[source(path = "Usr/GameServer/Task/删除任务/清除花妖.txt", sha256 = "6450cd3fed0583289ce793099c14c0edf9034888214f469006b712394f3811c8", bytes = 286, encoding = "utf-8-sig")]
+script server "task\\删除任务\\清除花妖.txt" vpath "\\Task\\删除任务\\清除花妖.txt" {
+    @1 proc Main {
+        @2 if ($清除花妖 >= 0) {
+            @3 SetKillNum($食人草, 0)
+            @4 SetKillNum($毒刺兰, 0)
+            @5 SetKillNum($食人花, 0)
+            @6 SetKillNum($血祭葵, 0)
+            @7 DeleTaskLog($清除花妖)
+            @8 SetTaskVar($清除花妖, 0)
+            @9 SendMsgToSpc("[清除花妖]已删除")
+            @10 return
+        } @11
+    } @12
+}

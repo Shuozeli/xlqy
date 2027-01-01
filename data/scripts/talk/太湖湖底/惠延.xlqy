@@ -1,0 +1,50 @@
+// Migrated from talk\太湖湖底\惠延.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/惠延.txt", sha256 = "5f9aeffa10c2ab4fcdba9d4f5eac63a1e2b32bce8c64e0bcddf41b52313b7e12", bytes = 1841, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/惠延") id "talk\\太湖湖底\\惠延.txt" vpath "\\Talk\\太湖湖底\\惠延.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("神秘僧人", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("惠延", "今日缘尽,后会无期.", portrait = "\\head\\城镇\\特色\\014.Img", id = "8f5ae6ae3eefdd78c9737f70")
+            @5 return
+        } @6
+        @7 GetLevel($等级)
+        @8 if ($等级 < 42) {
+            @9 say("惠延", "佛法之所存,修行之所在.", portrait = "\\head\\城镇\\特色\\014.Img", id = "c1e1831d709c4fcb20eec874")
+            @10 return
+        } @11
+        @12 if ($神秘僧人 == 0) {
+            @13 say("主角", "大师为何在这种地方?", portrait = "主角", id = "92b2000709a4c1099f6531b8")
+            @14 say("惠延", "僧人修行不受时间空间的局限,佛法之所存,修行之所在.", portrait = "\\head\\城镇\\特色\\014.Img", id = "068fb6490f08f3caa6a04a25")
+            @15 say("主角", "您是在修行?打扰了.", portrait = "主角", id = "a6ba370e8cdf4244a6554d91")
+            @16 say("惠延", "无妨,无妨.既然相见,便是有缘.贫僧送一件法器与你,如何?", portrait = "\\head\\城镇\\特色\\014.Img", id = "889bf940ba6e1569d45bdeb0")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "b2db5076e581cd3c21186cd8", [1 => ("a452f6695ad6464f62be483b", "白送我?那敢情好."), 2 => ("4b18e9a89543050dd1166289", "无功不受禄,大师留着送别人吧!")], args = ["主角", "主角", "白送我?那敢情好.", "无功不受禄,大师留着送别人吧!", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("惠延", "你去找<color=255,128,0>二十个田螺壳</color>来.其余休问,找来便知;二十足矣,切勿滥杀.", portrait = "\\head\\城镇\\特色\\014.Img", id = "863941693a46820a9041de91")
+                @21 SetTaskVar($神秘僧人, 1)
+                @22 AddTaskLog("神秘僧人")
+                @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @24 return
+            } @25
+            @26 if ($Sel == 2) {
+                @27 say("惠延", "施主颇有慧根,难得,难得.", portrait = "\\head\\城镇\\特色\\014.Img", id = "f8ffe1633433fdcd7a74489a")
+                @28 return
+            } @29
+        } @30
+        @31 if ($神秘僧人 == 1) {
+            @32 GetItem("田螺壳", 20, $tlk)
+            @33 if ($tlk < 20) {
+                @34 say("惠延", "田螺壳尚未凑足,施主仍需努力.", portrait = "\\head\\城镇\\特色\\014.Img", id = "55f254b29de34bbd2dcfbf18")
+                @35 return
+            } @36
+            @37 say("主角", "大师,找齐了,你的葫芦里到底卖的什么药啊?", portrait = "主角", id = "c6c8f6ce1e19e34c81084b5f")
+            @38 say("惠延", "你我有缘,贫僧便做一件装备与你,这太湖湖底的田螺壳刚而不折韧而不断,正是制作装备的极品材料.今日缘尽,后会无期.", portrait = "\\head\\城镇\\特色\\014.Img", id = "29f277f9dfbdef59e61cca20")
+            @39 run_task("\\Task\\杭州城\\惠延的奖励.txt", target = "task\\杭州城\\惠延的奖励.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @42 if ($神秘僧人 > 1) {
+            @43 say("惠延", "今日缘尽,后会无期.", portrait = "\\head\\城镇\\特色\\014.Img", id = "0b5794c48d4562d2c55576a8")
+            @44 return
+        } @45
+    } @46
+}

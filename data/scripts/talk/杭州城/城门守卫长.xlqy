@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\城门守卫长.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/城门守卫长.txt", sha256 = "061c7028f78c946853c786fbc97c1a561d1e32b8d61782d3271add0bfa7593ea", bytes = 336, encoding = "utf-8-sig")]
+on_talk npc("杭州城/城门守卫长") id "talk\\杭州城\\城门守卫长.txt" vpath "\\Talk\\杭州城\\城门守卫长.txt" {
+    @1 proc Main {
+        @2 say("城门守卫长", "看什么看,通缉令上面没你名.", portrait = "\\head\\城镇\\特色\\025.Img", id = "76c02cf665ed7cad2b408c92")
+        @3 say("主角", "你怎么知道没有我名字呢?", portrait = "主角", id = "7e0469a17dffe1f18916f3fe")
+        @4 say("城门守卫长", "来人啊!……要犯在此,抓住他!", portrait = "\\head\\城镇\\特色\\025.Img", id = "1674965604be4e909b14a43f")
+        @5 say("主角", "别,我说笑的,别误会.", portrait = "主角", id = "c36d1215c247fe9c36b23437")
+    } @6
+}

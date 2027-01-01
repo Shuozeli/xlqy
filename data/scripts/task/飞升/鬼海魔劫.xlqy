@@ -1,0 +1,75 @@
+// Migrated from task\飞升\鬼海魔劫.txt
+#[source(path = "Usr/GameServer/Task/飞升/鬼海魔劫.txt", sha256 = "bc5b874fd80451ed1c70cf9c7cd49e5479be4612cdb096a7cc0a1fcd12d3f2c9", bytes = 1476, encoding = "utf-8-sig")]
+script server "task\\飞升\\鬼海魔劫.txt" vpath "\\Task\\飞升\\鬼海魔劫.txt" {
+    @1 proc Main {
+        @3 GetClassLevel($Cl)
+        @4 if ($Cl != 4) {
+            @5 SendMsgToSpc("您不是四飞玩家")
+            @6 return
+        } @7
+        @10 GetClassType($Ct)
+        @11 if ($Ct != 2) {
+            @12 return
+        } @13
+        @15 GetLevel($L)
+        @16 if ($L < 120) {
+            @17 return
+        } @18
+        @20 GetFame($F)
+        @21 if ($F < 500) {
+            @22 SendMsgToSpc("您的声望不足500")
+            @23 return
+        } @24
+        @27 GetTaskLog($鬼海魔劫)
+        @28 if ($鬼海魔劫 == 0) {
+            @29 GetNpcNum("厉妄魔君", $tmp)
+            @30 if ($tmp < 1) {
+                @31 SendMsgToSpc("您附近没有NPC厉妄魔君")
+                @32 return
+            } @33
+            @34 SetTaskLog($鬼海魔劫, 1)
+            @35 return
+        } @36
+        @38 if ($鬼海魔劫 == 1) {
+            @39 GetItem("水结晶", 1, $sly)
+            @40 if ($sly < 100) {
+                @41 SendMsgToSpc("您身上的水灵元不足100个")
+                @42 return
+            } @43
+            @45 GetItem("土结晶", 1, $sly)
+            @46 if ($sly < 100) {
+                @47 SendMsgToSpc("您身上的土灵元不足100个")
+                @48 return
+            } @49
+            @51 GetItem("天癸水", 1, $sly)
+            @52 if ($sly < 1) {
+                @53 SendMsgToSpc("您身上的天癸水不足1个")
+                @54 return
+            } @55
+            @56 TakeItem("天癸水", 1)
+            @57 TakeItem("水结晶", 100)
+            @58 TakeItem("土结晶", 100)
+            @59 GiveItem("癸水魔符", 1)
+            @60 SetTaskLog($鬼海魔劫, 2)
+            @61 SetKillNpc("魔蛟", 0)
+            @62 return
+        } @63
+        @65 if ($鬼海魔劫 == 2) {
+            @66 GetNpcNum("厉妄魔君", $tmp)
+            @67 if ($tmp < 1) {
+                @68 SendMsgToSpc("您附近没有NPC厉妄魔君")
+                @69 return
+            } @70
+            @71 GetKillNum($魔蛟)
+            @72 if ($魔蛟 < 1) {
+                @73 SendMsgToSpc("你还没有杀死魔蛟")
+                @74 return
+            } @75
+            @76 DelKillNpc($魔蛟)
+            @77 ClassUpgrade(1)
+            @78 AddExp(10000000)
+            @79 SetTaskLog($鬼海魔劫, 3)
+            @80 return
+        } @81
+    } @86
+}

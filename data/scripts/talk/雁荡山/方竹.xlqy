@@ -1,0 +1,16 @@
+// Migrated from talk\雁荡山\方竹.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/雁荡山/方竹.txt", sha256 = "3294bb7d215b57c94f0730f98d4e84c3ae2af756277e52e3df4a579c2654ab71", bytes = 506, encoding = "utf-8-sig")]
+on_talk npc("雁荡山/方竹") id "talk\\雁荡山\\方竹.txt" vpath "\\Talk\\雁荡山\\方竹.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 5) {
+            @3 say("主角", "请问你是方竹吗？", portrait = "主角", id = "1a618324e8bb038d59978713")
+            @4 say("方竹", "正是小女子。请问有什么事吗？", portrait = "\\head\\城镇\\老板娘\\006.Img", id = "ce78469ed8d1f089214562b5")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "e5301e2628bd5c445a620c1b")
+            @6 say("方竹", "哦，谢谢你啊。", portrait = "\\head\\城镇\\老板娘\\006.Img", id = "b5ab4823b9b3c17215c308c0")
+            @7 run_task("\\Task\\主线任务\\方竹的奖励.txt", target = "task\\主线任务\\方竹的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @11 say("方竹", "雁荡山的风景真的是很美啊。", portrait = "\\head\\城镇\\老板娘\\006.Img", id = "deea84edb8011e573d771ea8")
+    } @12
+}

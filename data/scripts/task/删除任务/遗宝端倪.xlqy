@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\遗宝端倪.txt
+#[source(path = "Usr/GameServer/Task/删除任务/遗宝端倪.txt", sha256 = "6e30ba78e3a7ee25e5ee01ff6719ebb9104a93777530e24e1df06b0ab439fff7", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\遗宝端倪.txt" vpath "\\Task\\删除任务\\遗宝端倪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($遗宝端倪)
+        @3 if ($遗宝端倪 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($遗宝端倪)
+        @8 SetTaskVar($遗宝端倪, 0)
+        @9 SendMsgToSpc("遗宝端倪已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

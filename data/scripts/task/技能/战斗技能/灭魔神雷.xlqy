@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\灭魔神雷.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/灭魔神雷.txt", sha256 = "57440840a4f3aeb205d1adcca4a787d3b49e041e9d77c0766998f385c0e5f9e2", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\灭魔神雷.txt" vpath "\\Task\\技能\\战斗技能\\灭魔神雷.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 160) {
+            @4 return
+        } @5
+        @6 TakeGold(160)
+        @8 AddSkill("\\Skill\\道家\\咒术\\013.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

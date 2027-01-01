@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\红眼魅.txt
+#[source(path = "Usr/GameServer/Task/删除任务/红眼魅.txt", sha256 = "04415515e72e99ec7b9d8fc246d99a8a092757894d2a0f796521703fc058b2b3", bytes = 247, encoding = "utf-8-sig")]
+script server "task\\删除任务\\红眼魅.txt" vpath "\\Task\\删除任务\\红眼魅.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($红眼魅)
+        @3 if ($红眼魅 >= 4) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($红眼魅)
+        @8 SetTaskVar($红眼魅, 0)
+        @9 SendMsgToSpc("红眼魅已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

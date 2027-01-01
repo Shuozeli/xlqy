@@ -1,0 +1,34 @@
+// Migrated from talk\杭州城\李长生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/李长生.txt", sha256 = "098bbcff1ca9948275d345bc1b5048efb8cebf1e743e47d8b6869dfab892f398", bytes = 2080, encoding = "utf-8-sig")]
+on_talk npc("杭州城/李长生") id "talk\\杭州城\\李长生.txt" vpath "\\Talk\\杭州城\\李长生.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 36) {
+            @4 say("李长生", "道、道、道...？", portrait = "\\Head\\天宫\\001.img", id = "d5af6a49f5bc0bab8ef5c1f9")
+            @5 return
+        } @6
+        @8 if ($洞宾指剑 < 1) {
+            @9 say("李长生", "何为正道......？", portrait = "\\Head\\天宫\\001.img", id = "cf0863aa780e7d54b6fa6e89")
+            @10 return
+        } @11
+        @14 if ($洞宾指剑 == 1) {
+            @15 say("李长生", "河东河西又一年，世间轮回任变迁。莫道仙路无人送，岂知已等千万年!", portrait = "\\Head\\天宫\\001.img", id = "2987829f27c4fe97629b994d")
+            @16 say("主角", "道长，我是来求一成仙之法的！", portrait = "主角", id = "cbf9d8abbb135a7d171f9686")
+            @17 say("李长生", "哈哈，成仙不难，不难!你听好了，一要东海龙王角，二要虾子头上浆，三要万年陈壁土，四要千年瓦上霜，五要阳雀蛋一对，六要蚂蝗肚内肠，七要仙山灵芝草，八要王母身上香，九要观音净瓶水，十要蟠桃酒一缸。", portrait = "\\Head\\天宫\\001.img", id = "0961346ae94371a4ef9161c5")
+            @18 say("主角", "......", portrait = "主角", id = "a812f9e6de0b20a20acf5d8b")
+            @19 say("李长生", "怎么样，听清楚了吗？", portrait = "\\Head\\天宫\\001.img", id = "cb1d1ff959fdd05f80d2d902")
+            @20 say("主角", "道长，你这不是开玩笑吗？这叫不难，我上哪儿去找什么万年陈壁土，千年瓦上霜啊，什么王母身上香，观音净瓶水，还蟠桃酒一缸!我看我还是算了吧!", portrait = "主角", id = "826770d4ff429b3081553d94")
+            @21 say("李长生", "不要急着走嘛!其实我知道你是为了白牡丹来的，我也不怕直话对你说，白牡丹与吕洞宾是孽缘，我帮不了她。你告诉她如果她想成仙，那么就是我上面说的十样东西，如果她真能找到，就可以成仙!", portrait = "\\Head\\天宫\\001.img", id = "6b3027457c42fb87b2ede5ba")
+            @22 say("主角", "......好吧，我只能这么回她了!", portrait = "主角", id = "149b5d7025c8651a51564512")
+            @23 say("李长生", "少侠，回去的时候，记得去找<color=255,128,64>龙蜒草、鹿肉精华、灵芝、鸡蛋和女儿红</color>每样各5个，给她带回去。", portrait = "\\Head\\天宫\\001.img", id = "31a0351ab53411090114c82c")
+            @24 say("主角", "这好像不是成仙用的东西吧？", portrait = "主角", id = "1ef1cf21b89b4a8b9c5e97eb")
+            @25 say("李长生", "你给她这些东西她自然就明白了！", portrait = "\\Head\\天宫\\001.img", id = "5069b04a882fc03fbeb13da6")
+            @27 run_task("\\Task\\杭州城\\白牡丹的奖励.txt", target = "task\\杭州城\\白牡丹的奖励.txt", resolution = "resolved")
+            @29 return
+        } @30
+        @33 if ($洞宾指剑 >= 2) {
+            @34 say("李长生", "天机不可泄漏！", portrait = "\\Head\\天宫\\001.img", id = "b1c13d82e8fd970c98852659")
+            @35 return
+        } @36
+    } @37
+}

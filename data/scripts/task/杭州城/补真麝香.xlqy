@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\补真麝香.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补真麝香.txt", sha256 = "9680b7272dbacf64d8bceda940b7f7084718f7254d12dd171d60112a4ba28bce", bytes = 151, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补真麝香.txt" vpath "\\Task\\杭州城\\补真麝香.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @6 GetTaskLog($行商艰难)
+        @7 if ($行商艰难 < 1) {
+            @8 return
+        } @9
+        @10 GiveItem("真麝香", 1)
+    } @11
+}

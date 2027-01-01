@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\天眼符.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/天眼符.txt", sha256 = "ff830d8b0da3cca506298d96477ac062056bea3a793be531a8f5063de8c91904", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\天眼符.txt" vpath "\\Task\\技能\\战斗技能\\天眼符.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @9 AddSkill("\\Skill\\道家\\符术\\011.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

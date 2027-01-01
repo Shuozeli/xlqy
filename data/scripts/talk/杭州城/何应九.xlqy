@@ -1,0 +1,46 @@
+// Migrated from talk\杭州城\何应九.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/何应九.txt", sha256 = "dcc574cf029c03b25eca401829a193dbb8067ff05e6e80238b652e5c79156d43", bytes = 1437, encoding = "utf-8-sig")]
+on_talk npc("杭州城/何应九") id "talk\\杭州城\\何应九.txt" vpath "\\Talk\\杭州城\\何应九.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 say("何应九", "少侠找我有事吗？", portrait = "\\Head\\城镇\\伙计\\008.Img", id = "58cc89e371a9c53d88f9f284")
+            @5 return
+        } @6
+        @7 if ($修桥任务 != 3) {
+            @8 say("何应九", "少侠找我有事吗？", portrait = "\\Head\\城镇\\伙计\\008.Img", id = "eacea6a38451320351a4d34a")
+            @9 return
+        } @10
+        @11 if ($招集人手 == 0) {
+            @12 say("何应九", "啊，守桥人让你来找一些劳力？好的，没问题。不过我的招集牌不知掉在哪里了，你去帮我找一找吧!", portrait = "\\Head\\城镇\\伙计\\008.Img", id = "6cb9792101a6f0b0c05c11fa")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "86345819e0cc4313f0b01462", [1 => ("377f80e140b6b9317d1ca05a", "愿意"), 2 => ("6e1269492981e1371e4fe3b3", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 say("主角", "好吧，我去帮你找找！", portrait = "主角", id = "8be35b7770bec8fc4a3bfe87")
+                @17 let $招集人手 = 1
+                @18 SetTaskVar($招集人手, 1)
+                @19 AddTaskLog("寻找招集牌")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 return
+            } @22
+            @23 return
+        } @24
+        @25 if ($招集人手 >= 2) {
+            @26 say("何应九", "我会尽快去村子的，少侠请先回去吧。", portrait = "\\Head\\城镇\\伙计\\008.Img", id = "0293c4555dd97ba1ef336579")
+            @27 return
+        } @28
+        @29 if ($招集人手 == 1) {
+            @30 GetItem("招集牌", 1, $a)
+            @31 if ($a < 1) {
+                @32 say("何应九", "没有“招集牌”无法召集到人啊，少侠再辛苦辛苦多找找。", portrait = "\\Head\\城镇\\伙计\\008.Img", id = "8881752ad7847bed090f1731")
+                @33 return
+            } @34
+            @35 say("何应九", "多谢少侠现在可以召集劳力了，少侠请先回吧。人手够了我就马上赶过去。", portrait = "\\Head\\城镇\\伙计\\008.Img", id = "8d5827678e0af0c1317ea5b1")
+            @36 let $招集人手 = 2
+            @37 SetTaskVar($招集人手, 2)
+            @38 let $修桥任务 = 4
+            @40 run_task("\\Task\\杭州城\\修桥任务\\何应九任务.txt", target = "task\\杭州城\\修桥任务\\何应九任务.txt", resolution = "missing")
+            @41 SetTaskVar($修桥任务, 4)
+        } @42
+    } @43
+}

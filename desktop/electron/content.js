@@ -3,7 +3,7 @@
 // The game content (data/ for the local server, assets/ for the server and
 // the web client) lives in a "content root" directory with this layout:
 //
-//   <content>/data/...                 server declarations (incl. tasks/task_ir.json)
+//   <content>/data/...                 server declarations (incl. tasks/scripts.fbs)
 //   <content>/assets/...               sprites, maps, audio, asset-registry.json
 //
 // The launcher installs it outside the app bundle (design §4.6) and passes
@@ -26,7 +26,7 @@ const REQUIRED_CONTENT = [
   { rel: "data", dir: true },
   { rel: "assets", dir: true },
   { rel: path.join("assets", "asset-registry.json"), dir: false },
-  { rel: path.join("data", "tasks", "task_ir.json"), dir: false },
+  { rel: path.join("data", "tasks", "scripts.fbs"), dir: false },
 ];
 
 class ContentError extends Error {}

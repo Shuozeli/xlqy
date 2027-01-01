@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\秋老伯.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/秋老伯.txt", sha256 = "49649f4d962113f3fa7f8f4076efd3cfcffaa10f3681700638541cbb3e75523c", bytes = 555, encoding = "utf-8-sig")]
+on_talk npc("江陵府/秋老伯") id "talk\\江陵府\\秋老伯.txt" vpath "\\Talk\\江陵府\\秋老伯.txt" {
+    @1 proc Main {
+        @2 say("秋老伯", "人老了，走不动路了。每日里，就在这里一坐，太阳日出东而落于西，看着朝阳的壮丽，看着夕阳的凄美，回忆着曾经的往昔，也是不错的生活啊。", portrait = "\\head\\城镇\\老人\\006.img", id = "da8179cd1b214a3af7448a5b")
+        @3 say("主角", "老爷子真是好享受啊，我要是能有老爷子的半分悠闲，也就好了。", portrait = "主角", id = "d6f2f7b2c3e0da98cf024b2c")
+        @4 say("秋老伯", "年轻人，有年轻人的事业，人在江湖就要有个江湖人的样子，去闯吧，天下是年轻人的天下。", portrait = "\\head\\城镇\\老人\\006.img", id = "93988e48c82111ba7f43d505")
+    } @5
+}

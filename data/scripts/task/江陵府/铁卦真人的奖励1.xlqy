@@ -1,0 +1,32 @@
+// Migrated from task\江陵府\铁卦真人的奖励1.txt
+#[source(path = "Usr/GameServer/Task/江陵府/铁卦真人的奖励1.txt", sha256 = "9ebbb9491c6c60833a6a0629018d08ee2532ede338ae6a44194d1eeae4aefdb5", bytes = 464, encoding = "utf-8-sig")]
+script server "task\\江陵府\\铁卦真人的奖励1.txt" vpath "\\Task\\江陵府\\铁卦真人的奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 return
+        } @5
+        @6 GetTaskLog($失魂落魄)
+        @7 if ($失魂落魄 == 0) {
+            @8 SetTaskLog($失魂落魄, 1)
+            @9 SetTaskVar($失魂落魄, 2)
+            @10 return
+        } @11
+        @12 if ($失魂落魄 == 1) {
+            @13 GetItem("灵骨", 5, $lg)
+            @14 GetItem("蕨根", 6, $jg)
+            @15 if ($lg < 5) {
+                @16 return
+            } @17
+            @18 if ($jg < 6) {
+                @19 return
+            } @20
+            @21 TakeItem("灵骨", 5)
+            @22 TakeItem("蕨根", 6)
+            @23 GiveItem("紫魄灵蕨丹", 1)
+            @24 SetTaskLog($失魂落魄, 2)
+            @25 SetTaskVar($失魂落魄, 3)
+            @26 return
+        } @27
+    } @28
+}

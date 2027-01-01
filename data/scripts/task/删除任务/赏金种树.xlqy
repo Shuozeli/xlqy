@@ -1,0 +1,8 @@
+// Migrated from task\删除任务\赏金种树.txt
+#[source(path = "Usr/GameServer/Task/删除任务/赏金种树.txt", sha256 = "3f8cfa8c95c91432f206cf7d748069a9f7d8b81ed9428b0b86ad785b8f6677f7", bytes = 95, encoding = "utf-8-sig")]
+script server "task\\删除任务\\赏金种树.txt" vpath "\\Task\\删除任务\\赏金种树.txt" {
+    @1 proc Main {
+        @3 DeleTaskLog($赏金种树)
+        @4 SendMsgToSpc("『赏金种树』已经重置")
+    } @5
+}

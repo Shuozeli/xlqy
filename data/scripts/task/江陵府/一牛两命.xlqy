@@ -1,0 +1,51 @@
+// Migrated from task\江陵府\一牛两命.txt
+#[source(path = "Usr/GameServer/Task/江陵府/一牛两命.txt", sha256 = "bc089606d30791c7c4bbb32bcb282ea58d44e572d7e20286e10928bccd7d319f", bytes = 891, encoding = "utf-8-sig")]
+script server "task\\江陵府\\一牛两命.txt" vpath "\\Task\\江陵府\\一牛两命.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 53) {
+            @4 return
+        } @5
+        @7 GetTaskLog($一牛两命)
+        @8 if ($一牛两命 == 0) {
+            @9 SetTaskLog($一牛两命, 1)
+            @10 SetTaskVar($一牛两命, 2)
+            @11 return
+        } @12
+        @14 if ($一牛两命 == 1) {
+            @15 GetGold($tmp)
+            @16 if ($tmp < 200) {
+                @17 return
+            } @18
+            @19 TakeGold(200)
+            @20 SetTaskLog($一牛两命, 2)
+            @21 SetTaskVar($一牛两命, 3)
+            @22 return
+        } @23
+        @25 if ($一牛两命 == 2) {
+            @26 GetItem("死去的水牛", 1, $ssn)
+            @27 GetItem("胡子能的尸体", 1, $hzn)
+            @28 GetItem("胡子兴的尸体", 1, $hzx)
+            @29 if ($ssn < 1) {
+                @30 return
+            } @31
+            @32 if ($hzn < 1) {
+                @33 return
+            } @34
+            @35 if ($hzx < 1) {
+                @36 return
+            } @37
+            @39 TakeItem("死去的水牛", 1)
+            @40 TakeItem("胡子能的尸体", 1)
+            @41 TakeItem("胡子兴的尸体", 1)
+            @42 GiveGold(1000)
+            @43 AddExp(48500)
+            @44 AddFame(1)
+            @45 SetTaskLog($一牛两命, 3)
+            @46 SetTaskVar($一牛两命, 4)
+            @47 run_script("\\Talk\\江陵府\\农夫胡谷.txt", target = "talk\\江陵府\\农夫胡谷.txt", resolution = "resolved")
+            @48 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @49 return
+        } @50
+    } @51
+}

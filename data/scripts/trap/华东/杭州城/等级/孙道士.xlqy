@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\孙道士.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/孙道士.txt", sha256 = "bc6d8bdf1e2cf404fc82aff38e73d828e9edb1465386b8c87fef718cf3d84498", bytes = 132, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\孙道士.txt" vpath "\\Trap\\华东\\杭州城\\等级\\孙道士.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\天目山.map")
+        @4 Stand(12718, 7678, 3)
+        @5 FadeIn()
+    } @6
+}

@@ -1,0 +1,24 @@
+// Migrated from task\40级后任务\杭州城\小二郎的奖励.txt
+#[source(path = "Usr/GameServer/Task/40级后任务/杭州城/小二郎的奖励.txt", sha256 = "65f9e71831bc86c9ff76a0d750e63d053f2cc9235b0a9d632ecd0cdd7fc47275", bytes = 326, encoding = "utf-8-sig")]
+script server "task\\40级后任务\\杭州城\\小二郎的奖励.txt" vpath "\\Task\\40级后任务\\杭州城\\小二郎的奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($止咳药)
+        @3 GetLevel($L)
+        @4 if ($L < 41) {
+            @5 return
+        } @6
+        @7 GetItem("水草粉", 8, $scf)
+        @8 if ($scfj < 8) {
+            @9 return
+        } @10
+        @11 if ($止咳药 < 1) {
+            @12 TakeItem("水草粉", 8)
+            @13 GiveItem("黑曜石", 1)
+            @14 AddExp(5000)
+            @15 AddFame(1)
+            @16 SetTaskLog($止咳药, 1)
+            @17 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @18 return
+        } @19
+    } @20
+}

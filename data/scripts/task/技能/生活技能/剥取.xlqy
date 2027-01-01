@@ -1,0 +1,13 @@
+// Migrated from task\技能\生活技能\剥取.txt
+#[source(path = "Usr/GameServer/Task/技能/生活技能/剥取.txt", sha256 = "dc3aa250b4e8850ab0254777a5707100a2ac0e8e73a6cad532a83bbe48b1a9c9", bytes = 162, encoding = "utf-8-sig")]
+script server "task\\技能\\生活技能\\剥取.txt" vpath "\\Task\\技能\\生活技能\\剥取.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 100) {
+            @4 return
+        } @5
+        @7 TakeGold(100)
+        @8 AddSkill("\\Skill\\生活\\剥取.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @10
+}

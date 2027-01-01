@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\学习酿酒.txt
+#[source(path = "Usr/GameServer/Task/杭州城/学习酿酒.txt", sha256 = "64af606a1b6ab4f4789fd2ba9373dc48434a3938510d59e0589eabaa5a130fd8", bytes = 55, encoding = "utf-8-sig")]
+script server "task\\杭州城\\学习酿酒.txt" vpath "\\Task\\杭州城\\学习酿酒.txt" {
+    @1 proc Main {
+        @2 AddSkill("\\Skill\\生活\\酿酒.txt")
+    } @3
+}

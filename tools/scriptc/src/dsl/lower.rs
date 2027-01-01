@@ -577,6 +577,15 @@ impl LowerCtx {
                         ..IrInstruction::default()
                     });
                 }
+                DslStmtKind::Comment(text) => {
+                    self.instructions.push(IrInstruction {
+                        op: "comment".into(),
+                        source_line: line,
+                        raw: text.clone(),
+                        source_vm_reachable: true,
+                        ..IrInstruction::default()
+                    });
+                }
                 DslStmtKind::Unsupported { token, reason } => {
                     self.instructions.push(IrInstruction {
                         op: "unsupported".into(),
@@ -631,7 +640,7 @@ pub fn lower_dsl_file(file: &DslFile) -> Result<IrScript> {
         procedure_indices: HashMap::new(),
         label_indices: HashMap::new(),
     };
-    if has_explicit_proc {
+    if has_explicit_proc || file.attrs.no_implicit_proc {
         let _ = ctx.emit_stmts(&file.body, false)?;
     } else {
         let first_line = file.body.first().map_or(1, |s| s.line);

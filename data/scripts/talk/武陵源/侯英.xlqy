@@ -1,0 +1,73 @@
+// Migrated from talk\武陵源\侯英.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武陵源\\侯英.txt", sha256 = "b949496d4082d84ecabbd98d4be9f396a2fd95d0d8cdb7806ab5001889af0f12", bytes = 2058, encoding = "gb18030")]
+on_talk npc("武陵源/侯英") id "talk\\武陵源\\侯英.txt" vpath "\\Talk\\武陵源\\侯英.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 57) {
+            @4 say("侯英", "江湖险恶，年轻人要多加小心啊.", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "a2725d64e893f1e0b2b64e5f")
+            @5 return
+        } @6
+        @8 if ($脱剑膝前横 == 1) {
+            @9 GetItem("魏信灵的书信", 1, $sx)
+            @10 if ($sx < 1) {
+                @11 say("侯英", "找老夫何事？", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "2d6c43d77848e13485b69e6b")
+                @12 return
+            } @13
+            @14 say("侯英", "我已经封剑多年，但信灵的这件事我不能不管。可惜多年未动，手边没有趁手的剑了，我得现炼一把。这样吧，你去帮我找来15块双斧猪妖的盾牌，我即刻炼剑。这些妖怪躲藏在终年不见天日的桐柏山秘道里，大侠要多加小心。", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "71cd10158d3e714187782caa")
+            @15 say("主角", "我会小心的，多谢提醒！", portrait = "主角", id = "0919382c1f065645dc5a2eda")
+            @16 run_task("\\Task\\江陵府\\脱剑膝前横.txt", target = "task\\江陵府\\脱剑膝前横.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @20 if ($脱剑膝前横 == 2) {
+            @21 GetItem("双斧猪妖的盾牌", 15, $dp)
+            @22 if ($dp < 15) {
+                @23 say("侯英", "盾牌还没有集齐，我无法铸剑啊！", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "97e06250694f0c43a42ee424")
+                @24 return
+            } @25
+            @26 say("侯英", "盾牌已集齐，我这就动手炼剑！", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "417fac53db2733ff906dee60")
+            @27 run_task("\\Task\\江陵府\\脱剑膝前横.txt", target = "task\\江陵府\\脱剑膝前横.txt", resolution = "resolved")
+            @28 return
+        } @29
+        @32 if ($脱剑膝前横 < 3) {
+            @33 return
+        } @34
+        @35 if ($五岳倒为轻 == 0) {
+            @36 say("侯英", "我的剑还需要一点时间才能炼好。大侠能不能帮我再去找我的一位朋友，他叫朱海，是武陵源的一位屠夫。", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "c8d863c89c4d119a75425050")
+            @37 prompt_choice(speaker = "主角", portrait = "主角", id = "19adb0c411cfd29f0e8a0a08", [1 => ("4f7614f01f365b532e8397ea", "好吧，我现在就去"), 2 => ("2a4c18d65c75e33376593ec0", "我现在没空")], args = ["主角", "主角", "好吧，我现在就去", "我现在没空", ""])
+            @38 read_choice($Sel)
+            @39 if ($Sel == 1) {
+                @40 say("侯英", "你把这封信交给朱海，我在信里已经把事情都写明了。", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "1247fad86aad5842f957b699")
+                @41 say("主角", "好的，我这就去！", portrait = "主角", id = "2c89d830f3a7fd137f89e4c2")
+                @42 AddTaskLog("五岳倒为轻")
+                @43 run_task("\\Task\\江陵府\\五岳倒为轻.txt", target = "task\\江陵府\\五岳倒为轻.txt", resolution = "resolved")
+                @44 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @45 return
+            } @46
+            @48 if ($Sel == 2) {
+                @49 say("侯英", "那这里没你什么事了，阁下请便吧。", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "359dbe9067fa4382d21ef55c")
+                @50 return
+            } @51
+            @52 return
+        } @53
+        @54 if ($五岳倒为轻 == 1) {
+            @55 say("侯英", "事情办得怎么样了?", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "ab416a7e79e8b1ad4fb59f80")
+            @56 return
+        } @57
+        @58 if ($五岳倒为轻 == 2) {
+            @59 say("侯英", "事情办得怎么样了?", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "094c7bea423b6038b7bdae73")
+            @60 return
+        } @61
+        @62 if ($五岳倒为轻 == 3) {
+            @63 say("侯英", "事情办得怎么样了?", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "0669a98ce14da0123f703fac")
+            @64 return
+        } @65
+        @66 if ($五岳倒为轻 == 4) {
+            @67 say("侯英", "事情办得怎么样了?", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "dfcd23fddb2a24f5bf97b67d")
+            @68 return
+        } @69
+        @70 if ($五岳倒为轻 > 4) {
+            @71 say("侯英", "事情办得怎么样了?", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "52d0e63fea26d0e49e6b1038")
+            @72 return
+        } @73
+    } @75
+}

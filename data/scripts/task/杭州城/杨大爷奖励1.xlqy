@@ -1,0 +1,13 @@
+// Migrated from task\杭州城\杨大爷奖励1.txt
+#[source(path = "Usr/GameServer/Task/杭州城/杨大爷奖励1.txt", sha256 = "13feb7f64b740b8d6eb644833a084884e11b4424315774aed675537a5fbb09fd", bytes = 183, encoding = "utf-8-sig")]
+script server "task\\杭州城\\杨大爷奖励1.txt" vpath "\\Task\\杭州城\\杨大爷奖励1.txt" {
+    @1 proc Main {
+        @2 GetItem("步景", 1, $步景)
+        @3 if ($步景 < 1) {
+            @4 return
+        } @5
+        @6 TakeItem("步景", 1)
+        @7 SetTaskLog($夕阳无限, 2)
+        @8 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @9
+}

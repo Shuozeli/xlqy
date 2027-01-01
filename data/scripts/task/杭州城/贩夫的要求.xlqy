@@ -1,0 +1,27 @@
+// Migrated from task\杭州城\贩夫的要求.txt
+#[source(path = "Usr/GameServer/Task/杭州城/贩夫的要求.txt", sha256 = "893b479c1b4ce85e8b0bcd6906aae6963fa14185ffb47662cf26f8fc550db133", bytes = 400, encoding = "utf-8-sig")]
+script server "task\\杭州城\\贩夫的要求.txt" vpath "\\Task\\杭州城\\贩夫的要求.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTaskLog($贩夫的要求)
+        @4 if ($L < 17) {
+            @5 return
+        } @6
+        @7 GetItem("桃木", 1, $tm)
+        @8 GetItem("蚕丝", 1, $cs)
+        @9 if ($tm < 10) {
+            @10 return
+        } @11
+        @12 if ($cs < 10) {
+            @13 return
+        } @14
+        @15 if ($贩夫的要求 == 0) {
+            @16 TakeItem("桃木", 10)
+            @17 TakeItem("蚕丝", 10)
+            @20 SetTaskLog($贩夫的要求, 1)
+            @21 SetTaskVar($贩夫的要求, 2)
+            @22 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @23 return
+        } @24
+    } @25
+}

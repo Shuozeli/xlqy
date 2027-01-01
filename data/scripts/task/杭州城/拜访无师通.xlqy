@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\拜访无师通.txt
+#[source(path = "Usr/GameServer/Task/杭州城/拜访无师通.txt", sha256 = "3dc6d5a475056ba78be9ca8fe5db7e80ea546f06cb29cd24b8774b89c6cbc6a2", bytes = 203, encoding = "utf-8-sig")]
+script server "task\\杭州城\\拜访无师通.txt" vpath "\\Task\\杭州城\\拜访无师通.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【八仙】拜访无师通)
+        @4 if ($【八仙】拜访无师通 == 0) {
+            @5 SetTaskLog($【八仙】拜访无师通, 1)
+            @6 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @7 return
+        } @8
+    } @9
+}

@@ -1,0 +1,37 @@
+// Migrated from task\杭州城\白姑娘的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/白姑娘的奖励.txt", sha256 = "812244594bac6f99250c81392fbb9362f174a6a94ad4330e5475b53539002a80", bytes = 585, encoding = "utf-8-sig")]
+script server "task\\杭州城\\白姑娘的奖励.txt" vpath "\\Task\\杭州城\\白姑娘的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 22) {
+            @4 return
+        } @5
+        @6 GetTaskLog($噩梦醒来)
+        @7 GetKillNum($斑纹虎)
+        @8 GetKillNum($白狼)
+        @9 if ($噩梦醒来 == 0) {
+            @10 SetKillNum($斑纹虎, 0)
+            @11 SetKillNum($白狼, 0)
+            @12 SetTaskLog($噩梦醒来, 1)
+            @13 SetTaskVar($噩梦醒来, 1)
+            @14 return
+        } @15
+        @17 if ($噩梦醒来 == 1) {
+            @18 if ($斑纹虎 < 20) {
+                @19 return
+            } @20
+            @22 if ($白狼 < 15) {
+                @23 return
+            } @24
+            @26 GiveGold(50)
+            @27 AddExp(5400)
+            @28 AddFame(1)
+            @29 SetTaskLog($噩梦醒来, 2)
+            @30 SetTaskVar($噩梦醒来, 2)
+            @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @32 DelKillNpc("白狼")
+            @33 DelKillNpc("斑纹虎")
+            @34 return
+        } @35
+    } @36
+}

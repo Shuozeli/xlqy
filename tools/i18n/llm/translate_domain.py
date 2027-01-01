@@ -311,7 +311,10 @@ def script_order() -> dict[tuple[str, str], int]:
     global _SCRIPT_ORDER
     if _SCRIPT_ORDER is None:
         order: dict[tuple[str, str], int] = {}
-        doc = json.loads((ROOT / "data" / "tasks" / "task_ir.json").read_text())
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "tools"))
+        import script_ir  # noqa: E402
+        doc = script_ir.load_scripts(ROOT / "data" / "tasks" / "scripts.fbs")
         for which in ("client_scripts", "server_scripts"):
             for script in doc[which]:
                 sid = script.get("id", "")

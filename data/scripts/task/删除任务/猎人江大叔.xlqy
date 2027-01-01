@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\猎人江大叔.txt
+#[source(path = "Usr/GameServer/Task/删除任务/猎人江大叔.txt", sha256 = "4e88ff85dcc7fb6438e06b90a1af405960e53b9602b7a20577b00c205808cebc", bytes = 281, encoding = "utf-8-sig")]
+script server "task\\删除任务\\猎人江大叔.txt" vpath "\\Task\\删除任务\\猎人江大叔.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($猎人江大叔)
+        @3 if ($猎人江大叔 <= 1) {
+            @4 SendMsgToSpc("猎人江大叔已删除")
+            @5 SetTaskVar($猎人江大叔, 0)
+            @6 DeleTaskLog($猎人江大叔)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("猎人江大叔已完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

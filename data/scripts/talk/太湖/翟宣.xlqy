@@ -1,0 +1,80 @@
+// Migrated from talk\太湖\翟宣.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/翟宣.txt", sha256 = "bf39535ec52edb4efd37a4fef4da7c29fc7dcb72cfcc485c9fc949769a619256", bytes = 3347, encoding = "utf-8-sig")]
+on_talk npc("太湖/翟宣") id "talk\\太湖\\翟宣.txt" vpath "\\Talk\\太湖\\翟宣.txt" {
+    @1 proc Main {
+        @2 GetLevel($等级)
+        @3 if ($等级 < 43) {
+            @4 say("翟宣", "最近家中总出一些怪事.", portrait = "\\head\\城镇\\老爷\\003.Img", id = "c5094f473934869aa5e52fb6")
+            @5 return
+        } @6
+        @7 if ($失镜案 == 0) {
+            @8 say("翟宣", "真是奇怪,家中的七面古铜镜昨夜一起丢失了.", portrait = "\\head\\城镇\\老爷\\003.Img", id = "7daec0bbd1e442b3dc5860f3")
+            @9 say("主角", "果真是怪事,为何不去卜一卦看看?", portrait = "主角", id = "1f45e6eb204596f1d8a493c3")
+            @10 say("翟宣", "我已经占卜过了,卦师说古铜镜在太湖湖底的螃蟹身上,真是匪夷所思.你是否愿意帮我验证一番?", portrait = "\\head\\城镇\\老爷\\003.Img", id = "32886c7183633dd4cc99206e")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "c62dd67b753ca9c815588979", [1 => ("cd403991eaad55318694e59f", "也好,我倒要看看古铜镜怎么跑到螃蟹身上的."), 2 => ("58b48a5ee5ad2edba2bb744a", "这种荒诞的事我没兴趣.")], args = ["主角", "主角", "也好,我倒要看看古铜镜怎么跑到螃蟹身上的.", "这种荒诞的事我没兴趣.", ""])
+            @12 read_choice($Sel)
+            @13 if ($Sel == 1) {
+                @14 say("翟宣", "丢失的总共是<color=255,128,0>七面古铜镜</color>.", portrait = "\\head\\城镇\\老爷\\003.Img", id = "4b0836ade617b42299f18f5f")
+                @15 SetTaskVar($失镜案, 1)
+                @16 AddTaskLog("失镜案")
+                @17 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @18 return
+            } @19
+            @20 if ($Sel == 2) {
+                @21 say("翟宣", "也罢,连我自己都不相信这种事.", portrait = "\\head\\城镇\\老爷\\003.Img", id = "d17743ff3c6662bb82ba658d")
+                @22 return
+            } @23
+        } @24
+        @25 if ($失镜案 == 1) {
+            @26 GetItem("古铜镜", 7, $tj)
+            @27 if ($tj < 7) {
+                @28 say("翟宣", "还没有凑齐七面之数,莫非卦象不准?", portrait = "\\head\\城镇\\老爷\\003.Img", id = "dd6dd02c61793f3832131382")
+                @29 return
+            } @30
+            @31 say("翟宣", "真的在螃蟹身上!到底是怎么回事?无论如何得谢谢你.", portrait = "\\head\\城镇\\老爷\\003.Img", id = "97d39a69590c512b21106f7e")
+            @32 run_task("\\Task\\杭州城\\翟宣的奖励.txt", target = "task\\杭州城\\翟宣的奖励.txt", resolution = "resolved")
+            @33 return
+        } @34
+        @35 if ($失镜案 > 1) {
+            @36 if ($怪事接连 == 0) {
+                @37 say("翟宣", "怪事又接连发生了,我家里有时饭作熟了,饭锅却不见了.衣箱会突然起火,里面的内衣不翼而飞.类似的事情最近出了好几件.", portrait = "\\head\\城镇\\老爷\\003.Img", id = "ed25aaac05420403b771378c")
+                @38 say("主角", "莫非有什么妖怪缠上了你?", portrait = "主角", id = "599ccb038dec8460f35e1959")
+                @39 say("翟宣", "占卜的卦师说了两句莫名其妙的话:太湖一人名盖喜,湖底一犬青狗妖.我实在参不透.你愿意帮我解决吗?", portrait = "\\head\\城镇\\老爷\\003.Img", id = "ed2d2a6c5366a38a31610a87")
+                @40 prompt_choice(speaker = "主角", portrait = "主角", id = "a8c4cfbb8abc42939d1f3533", [1 => ("05b111740ed9a6256ac14b2e", "好吧,我对这件怪事越来越感兴趣了!"), 2 => ("f8913775b765fcce979aa2e0", "我不想再趟这锅浑水了.")], args = ["主角", "主角", "好吧,我对这件怪事越来越感兴趣了!", "我不想再趟这锅浑水了.", ""])
+                @41 read_choice($Sel)
+                @42 if ($Sel == 1) {
+                    @43 say("翟宣", "太湖一人名盖喜,湖底一犬青狗妖.究竟是什么意思呢?", portrait = "\\head\\城镇\\老爷\\003.Img", id = "456a6922a2ca51bd7df7dd39")
+                    @44 SetTaskVar($怪事接连, 1)
+                    @45 AddTaskLog("怪事接连")
+                    @46 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @47 return
+                } @48
+                @49 if ($Sel == 2) {
+                    @50 say("翟宣", "唉!这种事为何会发生在我身上?", portrait = "\\head\\城镇\\老爷\\003.Img", id = "e75c68e010046976253cc856")
+                    @51 return
+                } @52
+            } @53
+            @54 if ($怪事接连 == 1) {
+                @55 GetItem("内衣", 1, $ny)
+                @56 GetItem("饭锅", 1, $fg)
+                @57 if ($ny < 1) {
+                    @58 say("翟宣", "太湖的盖喜?太湖湖底的青狗妖?与我有何瓜葛?", portrait = "\\head\\城镇\\老爷\\003.Img", id = "f5e5fde386b394b88ce88b75")
+                    @59 return
+                } @60
+                @61 if ($fg < 1) {
+                    @62 say("翟宣", "太湖的盖喜?太湖湖底的青狗妖?与我有何瓜葛?", portrait = "\\head\\城镇\\老爷\\003.Img", id = "b7816312b6623b522b020528")
+                    @63 return
+                } @64
+                @65 say("翟宣", "这……这些正是我家丢失的东西.我想起来了,那个盖喜是上个月请来的仆役,那条青狗我家已经养了十年.到底是怎么回事?", portrait = "\\head\\城镇\\老爷\\003.Img", id = "34e66615114753dbc8827c35")
+                @66 say("主角", "大概是青狗成精了,和盖喜一起恶作剧吧.", portrait = "主角", id = "f333f9c21ec6c279b0deef5c")
+                @67 say("翟宣", "这太不像话了,看来我也该学些驱魔制妖的法术.", portrait = "\\head\\城镇\\老爷\\003.Img", id = "3b70a18adefde757e85689bc")
+                @68 run_task("\\Task\\杭州城\\翟宣的奖励.txt", target = "task\\杭州城\\翟宣的奖励.txt", resolution = "resolved")
+                @69 return
+            } @70
+            @71 if ($怪事接连 > 1) {
+                @72 say("翟宣", "看来我也该学些驱魔制妖的法术.", portrait = "\\head\\城镇\\老爷\\003.Img", id = "88800fff52707c9e8e37dc91")
+                @73 return
+            } @74
+        } @75
+    } @76
+}

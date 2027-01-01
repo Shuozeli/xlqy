@@ -1,0 +1,20 @@
+// Migrated from task\江陵府\给藏宝图.txt
+#[source(path = "Usr/GameServer/Task/江陵府/给藏宝图.txt", sha256 = "33e08259453effa87dd17f1618c2151d277606d6cf12e174d5405ebc047bdb3f", bytes = 282, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\江陵府\\给藏宝图.txt" vpath "\\Task\\江陵府\\给藏宝图.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 58) {
+        @4 return
+    } @5
+    @6 GetTaskLog($象魔的宝藏)
+    @7 if_open ($象魔的宝藏 == 0)
+    @8 GetItem("象魔的藏宝图", 1, $cbt)
+    @9 if ($cbt < 1) {
+        @10 return
+    } @11
+    @12 TakeItem("象魔的藏宝图", 1)
+    @13 GiveItem("万能钥匙", 1)
+    @14 SetTaskVar($象魔的宝藏, 1)
+    @15 end_proc
+}

@@ -1,0 +1,42 @@
+// Migrated from talk\杭州城\刑老六.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/刑老六.txt", sha256 = "eb095b623604f3eab6a3f0f6fc9598a9a29599385b37594c242b6db6eae4779f", bytes = 1818, encoding = "utf-8-sig")]
+on_talk npc("杭州城/刑老六") id "talk\\杭州城\\刑老六.txt" vpath "\\Talk\\杭州城\\刑老六.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 28) {
+            @4 say("刑老六", "娘……,娘……孩儿不孝，回来晚了!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "4be2aa41c7baaff15421e0bd")
+            @5 return
+        } @6
+        @7 if ($千里还魂香 == 0) {
+            @8 GetItem("千里香", 1, $qlx)
+            @9 if ($qlx < 1) {
+                @10 say("刑老六", "娘……,娘……孩儿不孝，回来晚了!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "5d1f8a04b217936f8531b642")
+                @11 return
+            } @12
+            @13 say("刑老六", "娘……,娘……孩儿不孝，回来晚了!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "ddc6a8fda152a80ba984b3ca")
+            @14 say("主角", "这位兄弟，你哭什么呢？", portrait = "主角", id = "a737a482235070d274b1fb2a")
+            @15 say("刑老六", "我……我……我刚从外地做生意回来，却发现家中老娘已经奄奄一息，现在我不知道如何是好!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "1bb32b04773bd722eecf3d0b")
+            @16 say("主角", "这还用说，当然是赶紧请医生啊!", portrait = "主角", id = "069c998e3ff83f47f72a4001")
+            @17 say("刑老六", "医生已经来看过了，说是除非有<color=255,128,64>千里还魂香</color>，否则我娘就没救了，这千里还魂香，我听都没有听过，怎么知道上哪儿去找？所以只能眼睁睁的看着娘……", portrait = "\\head\\城镇\\伙计\\003.Img", id = "6bf5d5d1a8c0e805dd9b4d98")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "67aac8e72723fdea75f8f853", [1 => ("53ddef69792c5ac209e95aba", "帮助他!"), 2 => ("56828937fea59aa86ea65f73", "不帮")], args = ["主角", "主角", "帮助他!", "不帮", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("主角", "你这人也真糊涂，千里还魂香，正好，我这里有一包，交给你吧!快拿去救你的娘!", portrait = "主角", id = "c27607a87a0146b35c2fe478")
+                @23 AddTaskLog("千里还魂香")
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 run_task("\\Task\\杭州城\\千里还魂香任务奖励.txt", target = "task\\杭州城\\千里还魂香任务奖励.txt", resolution = "resolved")
+                @27 say("刑老六", "啊!!!你真的有千里还魂香？太好了!太好了，多谢少侠救命之恩，在下没齿难忘！", portrait = "\\head\\城镇\\伙计\\003.Img", id = "2e9c5f9179e506a03a13bec5")
+                @30 return
+            } @31
+            @32 if ($Sel == 2) {
+                @33 say("刑老六", "对不起我可帮不上你!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "a6a28ad4607907d085ab2975")
+                @34 return
+            } @35
+            @36 return
+        } @37
+        @40 if ($千里还魂香 >= 1) {
+            @41 say("刑老六", "真的是太感谢你了！", portrait = "\\head\\城镇\\伙计\\003.Img", id = "52dfcaf3c7630d305c286413")
+            @42 return
+        } @43
+    } @44
+}

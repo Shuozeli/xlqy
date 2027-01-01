@@ -1,0 +1,14 @@
+// Migrated from talk\情缘岛\鸾凤合鸣.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/情缘岛/鸾凤合鸣.txt", sha256 = "2f2f5efffbe3d7b4ab62f44fce66cdc929efb3a6ef42e50d476c3908124d97d4", bytes = 302, encoding = "utf-8-sig")]
+on_talk npc("情缘岛/鸾凤合鸣") id "talk\\情缘岛\\鸾凤合鸣.txt" vpath "\\Talk\\情缘岛\\鸾凤合鸣.txt" {
+    @1 proc Main {
+        @3 AddEffect("\\Skill\\效果\\烟花\\013.txt")
+        @4 AddEffect("\\Skill\\效果\\结婚\\006.txt")
+        @5 Sleep(30)
+        @6 AddEffect("\\Skill\\效果\\烟花\\013.txt")
+        @7 AddEffect("\\Skill\\效果\\结婚\\006.txt")
+        @8 Sleep(30)
+        @9 AddEffect("\\Skill\\效果\\烟花\\013.txt")
+        @10 AddEffect("\\Skill\\效果\\结婚\\006.txt")
+    } @12
+}

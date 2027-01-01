@@ -1,0 +1,19 @@
+// Migrated from talk\杭州城\张大妈.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\张大妈.txt", sha256 = "10fb34f196f8253c9cf9319104c4e769a295dca6ec428bd641c85f7fbde510d8", bytes = 766, encoding = "gb18030")]
+on_talk npc("杭州城/张大妈") id "talk\\杭州城\\张大妈.txt" vpath "\\Talk\\杭州城\\张大妈.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("饺子贺新春", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("张大妈", "你也是来煮饺子的吧？水都开了，我这就给你下饺子，一会就好。", portrait = "\\Head\\城镇\\老板娘\\010.Img", id = "ab497bf9353ee8b6ee7f6dd7")
+            @5 say("主角", "那就有劳大妈了", portrait = "主角", id = "864f66e6cedac83a46a8bc7c")
+            @7 say("张大妈", "哪的话呀？不碍事，都是屋里屋外的住着，能帮就帮一把。你不是也帮了大家不少忙吗？哎呦，淤锅了……", portrait = "\\Head\\城镇\\老板娘\\010.Img", id = "c3b5d2f300d1b0fecf2f9aa5")
+            @8 say("张大妈", "好了，这是你的饺子拿好。啥时候想吃了，啥时候就拿饺子过来，大妈还给你煮。", portrait = "\\Head\\城镇\\老板娘\\010.Img", id = "379b0923795332945415c15c")
+            @9 say("主角", "真是太感谢了，您真是热心肠。", portrait = "主角", id = "9abf41205c1dd7e9626fc285")
+            @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @11 run_task("\\task\\活动\\饺子贺新春奖励.txt", target = "task\\活动\\饺子贺新春奖励.txt", resolution = "missing")
+            @12 return
+        } @13
+        @14 say("张大妈", "过节就要吃饺子，吃饺子就吃张大妈煮的饺子！", portrait = "\\head\\城镇\\老板娘\\010.img", id = "330608699aefa02f945a3115")
+        @15 say("主角", "这词怎么听着那么耳熟。。。", portrait = "主角", id = "3dd15808081ea4dd1c48295e")
+    } @16
+}

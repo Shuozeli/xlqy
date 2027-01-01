@@ -1,0 +1,20 @@
+// Migrated from talk\江陵府\地仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\地仙.txt", sha256 = "c0d5f20e25bdf7d067f1fde505ba49483463f8f058eaf00a03e1821008214e3b", bytes = 581, encoding = "gb18030")]
+on_talk npc("江陵府/地仙") id "talk\\江陵府\\地仙.txt" vpath "\\Talk\\江陵府\\地仙.txt" {
+    @1 proc Main {
+        @2 say("地仙", "传闻幽冥鬼王兵败幽冥界，带着神器碎片，率其残兵剩卒逃匿花雨洞二层中，为防止它修养生机之后为祸人间，希望少侠能够组成6人的队伍，使用七宝神仙图，就可进入花雨洞中斩妖除魔，杀怪夺宝了。", portrait = "\\Head\\天宫\\028.Img", id = "931d4e034a1eb463c8a20e31")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "f14fadb3be356971c0c0d4ed", [1 => ("4987e6ef9f0e62ca78b6c9fd", "我要进入地图。"), 2 => ("2cb3a83678e74526263e269c", "如何获得七宝神仙图？"), 3 => ("6d2dc988b6fb26ee01a76ffd", "还是等等再来吧。")])
+        @4 read_choice($Sl)
+        @5 if ($Sl == 1) {
+            @6 run_task("\\Task\\宝洞\\传送.txt", target = "task\\宝洞\\传送.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @9 if ($Sl == 2) {
+            @10 say("地仙", "如果想要七宝神仙图，需要许多特殊的材料，也只有符纸道人才可以制成。你可以去他那里问问。", portrait = "\\Head\\天宫\\028.Img", id = "a537d2475f887805554b1703")
+            @11 return
+        } @12
+        @13 if ($Sl == 3) {
+            @14 return
+        } @15
+    } @16
+}

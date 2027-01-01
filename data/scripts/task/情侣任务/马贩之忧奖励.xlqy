@@ -8,6 +8,7 @@ script server "task\\情侣任务\\马贩之忧奖励.txt" vpath "\\Task\\情侣
         } @5
         @7 GetTeamNum($人数)
         @8 if ($人数 != 2) {
+            @9 TellTwoPersonQuest()
             @9 return
         } @10
         @12 GetPartner($情侣)
@@ -16,6 +17,7 @@ script server "task\\情侣任务\\马贩之忧奖励.txt" vpath "\\Task\\情侣
         } @15
         @17 GetTeamPartner($队友情侣)
         @18 if ($队友情侣 != 1) {
+            @19 TellTwoPersonQuest()
             @19 return
         } @20
         @21 GetTaskLog($马贩之忧)

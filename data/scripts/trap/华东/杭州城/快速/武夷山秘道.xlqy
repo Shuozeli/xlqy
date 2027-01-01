@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\武夷山秘道.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/武夷山秘道.txt", sha256 = "9239a99081efcf1eaa960667e45a1b794d499ca417bec1eebc11bdedfe69e2ee", bytes = 84, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\武夷山秘道.txt" vpath "\\Trap\\华东\\杭州城\\快速\\武夷山秘道.txt" {
+    @1 proc Main {
+        @3 LoadMap("\\map\\华东\\武夷山秘道.map")
+        @4 Stand(957, 627, 7)
+    } @6
+}

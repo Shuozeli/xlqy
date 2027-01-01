@@ -1,0 +1,7 @@
+// Migrated from talk\武夷山\恩惠盒子.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武夷山\\恩惠盒子.txt", sha256 = "d3b44d04527ac823beedf5757efcb2ccfbb8c334746b4e014f9f2bae2b2da275", bytes = 54, encoding = "gb18030")]
+on_talk npc("武夷山/恩惠盒子") id "talk\\武夷山\\恩惠盒子.txt" vpath "\\Talk\\武夷山\\恩惠盒子.txt" {
+    @1 proc Main {
+        @2 run_task("\\Task\\活动\\恩惠盒子.txt", target = "task\\活动\\恩惠盒子.txt", resolution = "resolved")
+    } @3
+}

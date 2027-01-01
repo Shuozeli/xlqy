@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\药铺郎中.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/药铺郎中.txt", sha256 = "f1eb8e35766476fb7efcf40ff1e3e7d13e0ce2c5f8451cb2a6f4d0e6d310832f", bytes = 280, encoding = "utf-8-sig")]
+on_talk npc("杭州城/药铺郎中") id "talk\\杭州城\\药铺郎中.txt" vpath "\\Talk\\杭州城\\药铺郎中.txt" {
+    @1 proc Main {
+        @2 say("药铺郎中", "客官,我这儿虽小,可货很全的,上好人参有,灵芝也有,看您想要什么了.", portrait = "head\\城镇\\老板\\013.Img", id = "55a190470a17ca5bd58c49ce")
+        @3 say("主角", "这么贵,我还是先看看别的药材再说吧.", portrait = "主角", id = "6262c53e1d64804efa271714")
+        @4 Shop("\\shop\\杭州城\\药铺.txt")
+    } @5
+}

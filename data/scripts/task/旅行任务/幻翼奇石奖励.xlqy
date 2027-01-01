@@ -1,0 +1,26 @@
+// Migrated from task\旅行任务\幻翼奇石奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/幻翼奇石奖励.txt", sha256 = "2ed19212889038982eaff2e8545747c58088d94aeb8c06904f5714500a725378", bytes = 682, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 28)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\旅行任务\\幻翼奇石奖励.txt" vpath "\\Task\\旅行任务\\幻翼奇石奖励.txt" {
+    @1 proc_open Main
+    @3 GetTeamNum($人数)
+    @4 GetTaskLog($幻翼奇石)
+    @6 if ($人数 != 2) {
+        @7 return
+    } @8
+    @10 if ($幻翼奇石 == 0) {
+        @12 AddTeamLog($幻翼奇石)
+        @13 SetTeamVar($幻翼奇石, 1)
+        @14 SetTeamLog($幻翼奇石, 1)
+        @15 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @16 return
+    } @17
+    @19 GetTaskVar($幻翼奇石)
+    @20 if_open ($幻翼奇石 == 1)
+    @23 GetItem("星缘幻翼石", 1, $emp)
+    @24 if ($emp < 1) {
+        @25 return
+    } @26
+    @28 unsupported(token = "TaskItem", reason = "unregistered-command") @raw("TaskItem(\"星缘幻翼石\",1)")
+}

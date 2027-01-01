@@ -1,0 +1,13 @@
+// Migrated from trap\五行山\五行山关卡\木2-上.txt
+#[source(path = "Usr/GameServer/Trap/五行山/五行山关卡/木2-上.txt", sha256 = "e5b6c8addfa341030980aabf4b0218ab008995a4c11ad2dc01fa4e5070021eee", bytes = 134, encoding = "utf-8-sig")]
+script server "trap\\五行山\\五行山关卡\\木2-上.txt" vpath "\\Trap\\五行山\\五行山关卡\\木2-上.txt" {
+    @1 proc Main {
+        @3 SpcInTrap($In)
+        @4 if ($In == 0) {
+            @5 return
+        } @6
+        @8 LoadMap("\\Map\\五行山\\白木一层.map")
+        @9 Stand(12180, 470, 5)
+        @10 FadeIn()
+    } @12
+}

@@ -1,0 +1,37 @@
+// Migrated from talk\杭州城\货郎.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\货郎.txt", sha256 = "ea4d67173dfaa8cbb83d988e8e0344640489dd6e03919b9e3c2274323d82193d", bytes = 1258, encoding = "gb18030")]
+on_talk npc("杭州城/货郎") id "talk\\杭州城\\货郎.txt" vpath "\\Talk\\杭州城\\货郎.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("惩恶缉毒", $tmp)
+        @3 if ($tmp == 21) {
+            @4 say("主角", "站住！你在这鬼鬼祟祟的干什么呢！把东西都掏出来，我怀疑你偷运鸦片。", portrait = "主角", id = "3618559744bfb3e7c2af4a0f")
+            @5 say("货郎", "官爷，行行好，让我过去吧。我八十老母卧病在床，等着我拿药治病呢！", portrait = "\\Head\\城镇\\铁匠\\004.img", id = "555235696944c7c907dd2e71")
+            @6 say("主角", "不会耽误你太长时间的，一会就好，让我看看都有什么。", portrait = "主角", id = "027d76084965f70be7d8b48a")
+            @7 say("货郎", "没什么，都是些土特产……对了，刚才城北的船夫看到检查的官爷慌慌张张的跑了，他会不会有什么问题啊？", portrait = "\\Head\\城镇\\铁匠\\004.img", id = "964bdaaf525c3c583901d285")
+            @8 say("主角", "哦？那我得去检查检查。", portrait = "主角", id = "eead9a338b46a558d5e13f7a")
+            @9 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @10 return
+        } @11
+        @12 if ($tmp == 23) {
+            @13 say("货郎", "兄弟们！上！", portrait = "\\Head\\城镇\\铁匠\\004.img", id = "d2e715a70ed28bcd8cf20ec4")
+            @14 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @15 return
+        } @16
+        @17 if ($tmp == 24) {
+            @18 if ($独眼盗贼 < 1) {
+                @19 say("主角", "好象漏掉了一个独眼盗贼，又逃回仙霞岭密道了吧。去抓他回来。", portrait = "主角", id = "6c2336b072fd4d737aee6e38")
+                @20 return
+            } @21
+            @22 if ($金锤盗贼 < 1) {
+                @23 say("主角", "好象漏掉了一个金锤盗贼，又逃回仙霞岭密道了吧。去抓他回来。", portrait = "主角", id = "8bc2a25fc05eafd549ba9b8c")
+                @24 return
+            } @25
+            @26 say("主角", "这等伤天害理之事你们也做，就不怕遭报应吗？走！跟我回衙门！", portrait = "主角", id = "a4244b2a4ebd89b6ddbe767f")
+            @27 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @28 return
+        } @29
+        @31 say("货郎", "大哥？城门盘查的可紧？", portrait = "\\Head\\城镇\\铁匠\\004.img", id = "adf1d2765459b59d6501fee0")
+        @32 say("主角", "问这干什么？", portrait = "主角", id = "a3cc46ca4448a2f75ff10dcb")
+        @33 say("货郎", "哦，没事没事。", portrait = "\\Head\\城镇\\铁匠\\004.img", id = "b28afe38452a30a0f39fede8")
+    } @34
+}

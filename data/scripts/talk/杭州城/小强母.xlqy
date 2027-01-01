@@ -1,0 +1,15 @@
+// Migrated from talk\杭州城\小强母.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\小强母.txt", sha256 = "068c1fcd6c7dd91cdd4edc172914c895f0f47bf3f6e2ed14fa471d86fdd15fd2", bytes = 518, encoding = "gb18030")]
+on_talk npc("杭州城/小强母") id "talk\\杭州城\\小强母.txt" vpath "\\Talk\\杭州城\\小强母.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("远离毒品", $tmp)
+        @3 if ($tmp == 5) {
+            @4 say("小强母", "小强啊小强,你怎么可以干这种伤天害理的事啊！都是我教子无方……", portrait = "\\Head\\城镇\\夫人\\009.img", id = "e2718e30291e31b09e4757ee")
+            @5 say("主角", "小强纵有千般罪,妻儿老小并无过错，他理应受到惩罚。不要太难过，这些银两请您收下，以解清贫之苦。", portrait = "主角", id = "cc325819bf4ac9aaba221442")
+            @6 say("小强母", "民女谢过大侠,此乃是我随身玉佩,还请大侠找到我儿,劝他尽快自首。", portrait = "\\Head\\城镇\\夫人\\009.img", id = "0906702174fd9d8a220c112d")
+            @7 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+            @8 return
+        } @9
+        @10 say("小强母", "哎……我那儿什么时候才能回来啊！", portrait = "\\Head\\城镇\\夫人\\009.img", id = "938c0f5aab95053dab601fe1")
+    } @11
+}

@@ -10,6 +10,6 @@ script server "task\\杭州城\\补何仙姑元神.txt" vpath "\\Task\\杭州城
         @7 if ($【八仙】贪婪的叛僧 < 1) {
             @8 return
         } @9
-        @10 GiveItem("何仙姑元神", 1)
+        @10 ReplaceEightImmortalsSpirit("何仙姑元神", 1)
     } @11
 }

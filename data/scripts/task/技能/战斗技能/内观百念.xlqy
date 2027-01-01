@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\内观百念.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/内观百念.txt", sha256 = "1d44df5bb1333d5f19a8d8c95c9df7c7c4653ca2c8573034a2115ef38042fc70", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\内观百念.txt" vpath "\\Task\\技能\\战斗技能\\内观百念.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 160) {
+            @4 return
+        } @5
+        @6 TakeGold(160)
+        @8 AddSkill("\\Skill\\儒家\\电系\\014.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

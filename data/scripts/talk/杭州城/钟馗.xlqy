@@ -1,0 +1,1742 @@
+// Migrated from talk\杭州城\钟馗.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\钟馗.txt", sha256 = "f5e4426fc945f0e3f61d4cb80cfc6ffaa3bc86a364bd7a0f2635c52e54e1dd6f", bytes = 44629, encoding = "gb18030")]
+on_talk npc("杭州城/钟馗") id "talk\\杭州城\\钟馗.txt" vpath "\\Talk\\杭州城\\钟馗.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("捉鬼收魂", $zgsh)
+        @5 if ($zgsh == 0) {
+            @6 say("钟馗", "可愿助我降妖除魔？", portrait = "\\head\\天宫\\028.Img", id = "50f32528b29444916950701c")
+            @7 say("主角", "怎么个助法？", portrait = "主角", id = "e37e1b984a94b4c54036715e")
+            @8 say("钟馗", "清明节世人祭奠亲友的举动引发了地府鬼魂的骚乱。一些因为思念亲人而不肯转世投胎的思亲鬼魂，为了见亲人一面竟从地府偷跑了出来，附身在凡间的怪物身上。玉帝恐这些怨鬼幽魂霍乱人间，特命我捉他们回去。可鬼魂数量太多，我需要帮手。", portrait = "\\head\\天宫\\028.Img", id = "d214d5c5565d83b2cad7665e")
+            @9 prompt_choice(speaker = "主角", portrait = "主角", id = "7b6e71846bb9cc53c9609070", [1 => ("9c122f1864cdae85a24320ef", "好吧，我帮你"), 2 => ("d64019bc72ca3e9cd157371a", "这本是你份内之事，他人怎可代劳？")], args = ["主角", "主角", "好吧，我帮你", "这本是你份内之事，他人怎可代劳？", ""])
+            @10 read_choice($s)
+            @11 if ($s == 2) {
+                @12 return
+            } @13
+            @14 say("主角", "说吧，我怎么帮你？", portrait = "主角", id = "1feff77ed06e0df7c11315c4")
+            @15 say("钟馗", "这是七宝玲珑塔，乃仙家法宝。一共十三层，每当你收服一只鬼魂，鬼魂就会被吸入塔内。捉满十三只，把塔交给我，你的任务就完成了，我会给你奖励。", portrait = "\\head\\天宫\\028.Img", id = "b508ecdf7e55800f7daf574c")
+            @16 say("钟馗", "当然，你每捉到一只鬼魂都可以领取一次奖励，但是因为七宝玲珑塔开启后只能运用一次，所以领取奖励后就不能继续捉鬼了。只能重新领取一个七宝玲珑塔从头再来。", portrait = "\\head\\天宫\\028.Img", id = "6b5436f9b2890cd0dac1c2f6")
+            @17 say("主角", "那我去哪里找鬼魂呢？", portrait = "主角", id = "f43311f9f280ae5a1464e005")
+            @18 say("钟馗", "这个不用担心，我已推算出鬼魂的方位，会告知与你。七宝玲珑塔要用仙币2000元神300来换取，要换吗？", portrait = "\\head\\天宫\\028.Img", id = "7287074eaf0101b3b23c4781")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "d195fa522b279c637c175207", [1 => ("25b7c0b3508a8a639f8745c7", "我要换宝塔"), 2 => ("cac57246dfb79aba3b82e9b6", "我随便问问")], args = ["主角", "主角", "我要换宝塔", "我随便问问", ""])
+            @20 read_choice($s)
+            @21 if ($s == 2) {
+                @22 return
+            } @23
+            @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @25 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @26 return
+        } @27
+        @29 if ($zgsh == 1) {
+            @30 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "56da53f8bca53448e53a658d")
+            @31 if ($红蚂蚁 < 1) {
+                @32 say("钟馗", "没有找到红蚂蚁吗？就在杭州城外。", portrait = "\\head\\天宫\\028.Img", id = "ba2963a402aff88170583659")
+                @33 return
+            } @34
+            @36 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @37 return
+        } @38
+        @40 if ($zgsh == 2) {
+            @41 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "04f39e090c57ea89d0ba6001")
+            @42 if ($野兔 < 1) {
+                @43 say("钟馗", "没有找到野兔吗？就在杭州城外。", portrait = "\\head\\天宫\\028.Img", id = "e091419355a1b23100217607")
+                @44 return
+            } @45
+            @47 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @48 return
+        } @49
+        @51 if ($zgsh == 3) {
+            @52 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "df5a12b996c2007470fe3fbb")
+            @53 if ($野狗 < 1) {
+                @54 say("钟馗", "没有找到野狗吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "07b727b2bbfcc718f1fdc678")
+                @55 return
+            } @56
+            @58 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @59 return
+        } @60
+        @61 if ($zgsh == 4) {
+            @62 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "2d5e978c97c75adccb235720")
+            @63 if ($疯羊 < 1) {
+                @64 say("钟馗", "没有找到疯羊吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "d18e6923fd35c4d80cc6213c")
+                @65 return
+            } @66
+            @68 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @69 return
+        } @70
+        @71 if ($zgsh == 5) {
+            @72 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "1be891fbdc751662a3db1484")
+            @73 if ($血祭葵 < 1) {
+                @74 say("钟馗", "没有找到血祭葵吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "b6358a4be3d0d94238b59607")
+                @75 return
+            } @76
+            @78 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @79 return
+        } @80
+        @81 if ($zgsh == 6) {
+            @82 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "f54b6ec0fb8b564e0933578c")
+            @83 if ($毒蜂 < 1) {
+                @84 say("钟馗", "没有找到毒蜂吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "e7cefbdca2055d80ef3691c0")
+                @85 return
+            } @86
+            @88 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @89 return
+        } @90
+        @91 if ($zgsh == 7) {
+            @92 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "8dee7bc49f0200d42f08a867")
+            @93 if ($杀人蜂 < 1) {
+                @94 say("钟馗", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "909c2af6d7bc71e0fb5644c6")
+                @95 return
+            } @96
+            @98 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @99 return
+        } @100
+        @101 if ($zgsh == 8) {
+            @102 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "e1ce3bbf6f5d28145eddf97a")
+            @103 if ($斑纹虎 < 1) {
+                @104 say("钟馗", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "970c44c6841a58b688b7b4e4")
+                @105 return
+            } @106
+            @108 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @109 return
+        } @110
+        @111 if ($zgsh == 9) {
+            @112 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "e0546ecfe8ded276567c501c")
+            @113 if ($影狼 < 1) {
+                @114 say("钟馗", "没有找到影狼吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "ec60b9523dd4abd37cc94e92")
+                @115 return
+            } @116
+            @118 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @119 return
+        } @120
+        @121 if ($zgsh == 10) {
+            @122 say("钟馗", "辛苦了。", portrait = "\\head\\天宫\\028.Img", id = "5c020630ef21e5c76e47f5ac")
+            @123 if ($锦鸡 < 1) {
+                @124 say("钟馗", "没有找到锦鸡吗？就在杭州城外。", portrait = "\\head\\天宫\\028.Img", id = "00c636465d89385fd86985e0")
+                @125 return
+            } @126
+            @128 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @129 return
+        } @130
+        @131 if ($zgsh == 11) {
+            @132 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "f44f793243019134096e239d")
+            @133 prompt_choice(speaker = "主角", portrait = "主角", id = "88873e909edefae2faba7672", [1 => ("e44ad99fea159896a5aff03f", "继续"), 2 => ("ca9657e0b62807c299518116", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @134 read_choice($s)
+            @135 if ($s == 2) {
+                @136 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @137 return
+            } @138
+            @139 if ($野狗 < 1) {
+                @140 say("钟馗", "没有找到野狗吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "b99e1972e4c9209f24c22016")
+                @141 return
+            } @142
+            @144 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @145 return
+        } @146
+        @147 if ($zgsh == 12) {
+            @148 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "d3c42734ae3877ac622abb63")
+            @149 prompt_choice(speaker = "主角", portrait = "主角", id = "6d42d9de639b615437ca9779", [1 => ("152a3cc8b0899186209a68ac", "继续"), 2 => ("28bfef108d4347b7cfb87752", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @150 read_choice($s)
+            @151 if ($s == 2) {
+                @152 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @153 return
+            } @154
+            @155 if ($血祭葵 < 1) {
+                @156 say("钟馗", "没有找到血祭葵吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "c6729b486b42be8590a310d5")
+                @157 return
+            } @158
+            @160 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @161 return
+        } @162
+        @163 if ($zgsh == 13) {
+            @164 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "d310564cbc2acc518dca8ca4")
+            @165 prompt_choice(speaker = "主角", portrait = "主角", id = "0b13467458d03a4bb2815de1", [1 => ("a64432e73536acf0a2a68d5a", "继续"), 2 => ("9dcc05e54b952a3120df50ce", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @166 read_choice($s)
+            @167 if ($s == 2) {
+                @168 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @169 return
+            } @170
+            @171 if ($毒蜂 < 1) {
+                @172 say("钟馗", "没有找到毒蜂吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "9f6174c86a851ffa632a1b5f")
+                @173 return
+            } @174
+            @176 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @177 return
+        } @178
+        @179 if ($zgsh == 14) {
+            @180 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "e371503ec5924751024840cc")
+            @181 prompt_choice(speaker = "主角", portrait = "主角", id = "50a460b41bbc4f27684373a8", [1 => ("014ace1fda3c62e85a79be0b", "继续"), 2 => ("b6621f6d6a1a82493269b257", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @182 read_choice($s)
+            @183 if ($s == 2) {
+                @184 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @185 return
+            } @186
+            @187 if ($疯羊 < 1) {
+                @188 say("钟馗", "没有找到疯羊吗？就在疯羊。", portrait = "\\head\\天宫\\028.Img", id = "9b7f13b0e38ddf5266ca595a")
+                @189 return
+            } @190
+            @192 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @193 return
+        } @194
+        @195 if ($zgsh == 15) {
+            @196 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "90eae57ed7c4bb6b0a61d8ef")
+            @197 prompt_choice(speaker = "主角", portrait = "主角", id = "14acec5476d12b3a60b91c53", [1 => ("6f0d6c7f513da9d2a8f6418b", "继续"), 2 => ("b9b75aa16cb3e08d94b32cb1", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @198 read_choice($s)
+            @199 if ($s == 2) {
+                @200 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @201 return
+            } @202
+            @203 if ($杀人蜂 < 1) {
+                @204 say("钟馗", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "330b5c61f17506465cc971e0")
+                @205 return
+            } @206
+            @208 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @209 return
+        } @210
+        @211 if ($zgsh == 16) {
+            @212 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b95efb874ddef70bf0bd4bad")
+            @213 prompt_choice(speaker = "主角", portrait = "主角", id = "8afebe5a0b53e93e25744689", [1 => ("d3ba46f00954aa44386e4ec9", "继续"), 2 => ("6345c8afa7a9664b14b660a3", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @214 read_choice($s)
+            @215 if ($s == 2) {
+                @216 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @217 return
+            } @218
+            @219 if ($狂牛 < 1) {
+                @220 say("钟馗", "没有找到狂牛吗？就在天目山。", portrait = "\\head\\天宫\\028.Img", id = "1db76e587b96aebc5eb6e892")
+                @221 return
+            } @222
+            @224 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @225 return
+        } @226
+        @227 if ($zgsh == 17) {
+            @228 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "9838d80f61781b271b517406")
+            @229 prompt_choice(speaker = "主角", portrait = "主角", id = "269ff6f23ae11d28e610297c", [1 => ("6c4cf4db5f88374d57cf3bbd", "继续"), 2 => ("4ef7af1840b0f87c9c69936f", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @230 read_choice($s)
+            @231 if ($s == 2) {
+                @232 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @233 return
+            } @234
+            @235 if ($金龟子 < 1) {
+                @236 say("钟馗", "没有找到金龟子吗？就在天目山。", portrait = "\\head\\天宫\\028.Img", id = "e4242ab2db4a7fceef5fe9e6")
+                @237 return
+            } @238
+            @240 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @241 return
+        } @242
+        @243 if ($zgsh == 18) {
+            @244 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "9be166292adf8eb93ddd9d34")
+            @245 prompt_choice(speaker = "主角", portrait = "主角", id = "54107d22ff5317a4d5c0ca3e", [1 => ("7169d7e551cf70aeb3af4b85", "继续"), 2 => ("42c732980abb72383b9a47dd", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @246 read_choice($s)
+            @247 if ($s == 2) {
+                @248 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @249 return
+            } @250
+            @251 if ($大马蜂 < 1) {
+                @252 say("钟馗", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "aca88287d746a80b6861a9dd")
+                @253 return
+            } @254
+            @256 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @257 return
+        } @258
+        @259 if ($zgsh == 19) {
+            @260 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "8983b0d65dd9242be3571fa6")
+            @261 prompt_choice(speaker = "主角", portrait = "主角", id = "b1500111eed6302e9b9d19af", [1 => ("bf8f5d32834308b1f71be4a5", "继续"), 2 => ("a6d990212b08aaeb19dce2b4", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @262 read_choice($s)
+            @263 if ($s == 2) {
+                @264 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @265 return
+            } @266
+            @267 if ($金匙盗贼 < 1) {
+                @268 say("钟馗", "没有找到金匙盗贼吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "ab0ceabcd605f8ed46672be6")
+                @269 return
+            } @270
+            @272 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @273 return
+        } @274
+        @275 if ($zgsh == 20) {
+            @276 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "e1457fd1181c4c3b1642077b")
+            @277 prompt_choice(speaker = "主角", portrait = "主角", id = "d0db7c1cb09754d72c8797f4", [1 => ("0ee237590590a730e58793af", "继续"), 2 => ("2f1f3c9965f9de5101ce0f48", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @278 read_choice($s)
+            @279 if ($s == 2) {
+                @280 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @281 return
+            } @282
+            @283 if ($三叶花魔 < 1) {
+                @284 say("钟馗", "没有找到三叶花魔吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "72d49cf4789f0376b25f8908")
+                @285 return
+            } @286
+            @288 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @289 return
+        } @290
+        @291 if ($zgsh == 21) {
+            @292 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "2040e9e256857a85ac8bf0fb")
+            @293 prompt_choice(speaker = "主角", portrait = "主角", id = "3b32d16ab5fb955c30a1a0c8", [1 => ("1f6bfd90032321395bf08782", "继续"), 2 => ("21514235c07b54ee53496bc4", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @294 read_choice($s)
+            @295 if ($s == 2) {
+                @296 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @297 return
+            } @298
+            @299 if ($毒蜂 < 1) {
+                @300 say("钟馗", "没有找到毒蜂吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "31908e30d375fffc38a14141")
+                @301 return
+            } @302
+            @304 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @305 return
+        } @306
+        @307 if ($zgsh == 22) {
+            @308 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "211a333e9d65f4dd4d44601e")
+            @309 prompt_choice(speaker = "主角", portrait = "主角", id = "75666c8e6cf7a606221de811", [1 => ("18f3a38f11a92946a3bf0917", "继续"), 2 => ("494bca0f513524dd12364649", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @310 read_choice($s)
+            @311 if ($s == 2) {
+                @312 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @313 return
+            } @314
+            @315 if ($疯羊 < 1) {
+                @316 say("钟馗", "没有找到疯羊吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "d6dfadae3c53df8b51ca7614")
+                @317 return
+            } @318
+            @320 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @321 return
+        } @322
+        @323 if ($zgsh == 23) {
+            @324 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "df751f31c7a5974bfbf7c83d")
+            @325 prompt_choice(speaker = "主角", portrait = "主角", id = "9afbe195cc6e4b2bc2b4b2a4", [1 => ("86cebd6d704e3e0a61a7e953", "继续"), 2 => ("e037aec65c030c229346124f", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @326 read_choice($s)
+            @327 if ($s == 2) {
+                @328 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @329 return
+            } @330
+            @331 if ($杀人蜂 < 1) {
+                @332 say("钟馗", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "bf2d79cac8ea10420b577f65")
+                @333 return
+            } @334
+            @336 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @337 return
+        } @338
+        @339 if ($zgsh == 24) {
+            @340 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "d2e35e73d9b0760dcbf3602c")
+            @341 prompt_choice(speaker = "主角", portrait = "主角", id = "15a383150280c6f552196854", [1 => ("33b15190e315606ebdf5c9ca", "继续"), 2 => ("85bce51ed9b31b6a7a77fff9", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @342 read_choice($s)
+            @343 if ($s == 2) {
+                @344 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @345 return
+            } @346
+            @347 if ($狂牛 < 1) {
+                @348 say("钟馗", "没有找到狂牛吗？就在天目山。", portrait = "\\head\\天宫\\028.Img", id = "bb3c6c3dd8ce0ad198e62fe5")
+                @349 return
+            } @350
+            @352 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @353 return
+        } @354
+        @355 if ($zgsh == 25) {
+            @356 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "fe4690a51b63d582f176f702")
+            @357 prompt_choice(speaker = "主角", portrait = "主角", id = "d2881aadcb430375f218167a", [1 => ("6d6de5e72cb97334821f6493", "继续"), 2 => ("cb9c0306275dee94f79291c6", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @358 read_choice($s)
+            @359 if ($s == 2) {
+                @360 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @361 return
+            } @362
+            @363 if ($金龟子 < 1) {
+                @364 say("钟馗", "没有找到金龟子吗？就在天目山。", portrait = "\\head\\天宫\\028.Img", id = "fa500325903d230f249d672a")
+                @365 return
+            } @366
+            @368 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @369 return
+        } @370
+        @371 if ($zgsh == 26) {
+            @372 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "37aa34839e517e840351d875")
+            @373 prompt_choice(speaker = "主角", portrait = "主角", id = "6970c6e5113a9715f7349f0f", [1 => ("999e8fe02107d7215fa146d4", "继续"), 2 => ("db3633c80a3452e116b29db5", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @374 read_choice($s)
+            @375 if ($s == 2) {
+                @376 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @377 return
+            } @378
+            @379 if ($野兔 < 1) {
+                @380 say("钟馗", "没有找到野兔吗？就在杭州城外。", portrait = "\\head\\天宫\\028.Img", id = "d4af527fb67cd967c1d9f4fd")
+                @381 return
+            } @382
+            @384 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @385 return
+        } @386
+        @387 if ($zgsh == 27) {
+            @388 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "c906617b1ca39b9228a45b02")
+            @389 prompt_choice(speaker = "主角", portrait = "主角", id = "38a3b6bc2b3cea170fd0aa94", [1 => ("e70889272873a00dacabc552", "继续"), 2 => ("80325971e51db62b73c46cd3", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @390 read_choice($s)
+            @391 if ($s == 2) {
+                @392 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @393 return
+            } @394
+            @395 if ($斑纹虎 < 1) {
+                @396 say("钟馗", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "1ae9db36ca3d6b6ed69646e1")
+                @397 return
+            } @398
+            @400 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @401 return
+        } @402
+        @403 if ($zgsh == 28) {
+            @404 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "ef90f87c95101abe145148fe")
+            @405 prompt_choice(speaker = "主角", portrait = "主角", id = "23e30be09d50c49e6ebf29b4", [1 => ("a6643e28942ed7ac2cf3662f", "继续"), 2 => ("0ba11fe53160490021c4f1ed", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @406 read_choice($s)
+            @407 if ($s == 2) {
+                @408 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @409 return
+            } @410
+            @411 if ($幻影蝙蝠 < 1) {
+                @412 say("钟馗", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "58950e6309bd037be2b83ef4")
+                @413 return
+            } @414
+            @416 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @417 return
+        } @418
+        @419 if ($zgsh == 29) {
+            @420 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "4e2f966c12c45186e540c607")
+            @421 prompt_choice(speaker = "主角", portrait = "主角", id = "1c522e619c2ee945419f2cf8", [1 => ("5240df10d119e29499edcb20", "继续"), 2 => ("5a7ec16845588f01329dc812", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @422 read_choice($s)
+            @423 if ($s == 2) {
+                @424 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @425 return
+            } @426
+            @427 if ($石锤盗贼 < 1) {
+                @428 say("钟馗", "没有找到石锤盗贼吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "e45e67897faf35476330babd")
+                @429 return
+            } @430
+            @432 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @433 return
+        } @434
+        @435 if ($zgsh == 30) {
+            @436 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "0e586f050d428fbe28040647")
+            @437 prompt_choice(speaker = "主角", portrait = "主角", id = "630bae193d647c2eeccc21be", [1 => ("b2cb61258c00fdd8ce35e706", "继续"), 2 => ("439c0296b6b7fc84660a0e4e", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @438 read_choice($s)
+            @439 if ($s == 2) {
+                @440 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @441 return
+            } @442
+            @443 if ($青翼蝠王 < 1) {
+                @444 say("钟馗", "没有找到青翼蝠王吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "fd5c62c50e477174115cd9a0")
+                @445 return
+            } @446
+            @448 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @449 return
+        } @450
+        @451 if ($zgsh == 31) {
+            @452 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "5a014ecd1a2d2725a3f77d94")
+            @453 prompt_choice(speaker = "主角", portrait = "主角", id = "db02868a80d026502a37686b", [1 => ("87a774d0148ddcf97597aae5", "继续"), 2 => ("7ce759b4dbc0ed42ff8e1e35", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @454 read_choice($s)
+            @455 if ($s == 2) {
+                @456 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @457 return
+            } @458
+            @459 if ($杀人蜂 < 1) {
+                @460 say("钟馗", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "346587fc92fcac13a1dd4e32")
+                @461 return
+            } @462
+            @464 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @465 return
+        } @466
+        @467 if ($zgsh == 32) {
+            @468 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "d1f32c46b31aee2439715ae5")
+            @469 prompt_choice(speaker = "主角", portrait = "主角", id = "ab61a3c856a66fbfda5263fc", [1 => ("1177ff9eb378a7802136411c", "继续"), 2 => ("62ec1852210e58972dd87636", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @470 read_choice($s)
+            @471 if ($s == 2) {
+                @472 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @473 return
+            } @474
+            @475 if ($狂牛 < 1) {
+                @476 say("钟馗", "没有找到狂牛吗？就在天目山。", portrait = "\\head\\天宫\\028.Img", id = "f38c1b7a8e89c8c002bfe2c7")
+                @477 return
+            } @478
+            @480 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @481 return
+        } @482
+        @483 if ($zgsh == 33) {
+            @484 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "fc477d305babc3a209c532a0")
+            @485 prompt_choice(speaker = "主角", portrait = "主角", id = "9bdcd95aedc6c9bd9a68c0b2", [1 => ("acaeb8af8be4bbdd5db76b5f", "继续"), 2 => ("bbefaf4543b7f97173458401", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @486 read_choice($s)
+            @487 if ($s == 2) {
+                @488 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @489 return
+            } @490
+            @491 if ($金龟子 < 1) {
+                @492 say("钟馗", "没有找到金龟子吗？就在天目山。", portrait = "\\head\\天宫\\028.Img", id = "1f4ff1cd80a255592c5f0f3f")
+                @493 return
+            } @494
+            @496 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @497 return
+        } @498
+        @499 if ($zgsh == 34) {
+            @500 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "c705856b2ab54e8456096fef")
+            @501 prompt_choice(speaker = "主角", portrait = "主角", id = "de9540be96d5bb68a14ca932", [1 => ("166d6463cef4c8bf4da42465", "继续"), 2 => ("d18b23db81a2010b4dbadb9a", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @502 read_choice($s)
+            @503 if ($s == 2) {
+                @504 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @505 return
+            } @506
+            @507 if ($野兔 < 1) {
+                @508 say("钟馗", "没有找到野兔吗？就在杭州城外。", portrait = "\\head\\天宫\\028.Img", id = "9d1b1c91bced1766b91be87d")
+                @509 return
+            } @510
+            @512 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @513 return
+        } @514
+        @515 if ($zgsh == 35) {
+            @516 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b9ee2b72a376ebc1f761e5fe")
+            @517 prompt_choice(speaker = "主角", portrait = "主角", id = "c634035c6fab20256c318981", [1 => ("5e9b8a6c2bae7fbff8187de5", "继续"), 2 => ("9fed791052335d10e938abd3", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @518 read_choice($s)
+            @519 if ($s == 2) {
+                @520 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @521 return
+            } @522
+            @523 if ($斑纹虎 < 1) {
+                @524 say("钟馗", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "481ef6917a6f275d81630b8e")
+                @525 return
+            } @526
+            @528 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @529 return
+        } @530
+        @531 if ($zgsh == 36) {
+            @532 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "7f93fc5556da40de8e536aae")
+            @533 prompt_choice(speaker = "主角", portrait = "主角", id = "b016bb4b8929a48ec6a1a2d3", [1 => ("5245d5865dc1d8feb271fec3", "继续"), 2 => ("fd515dc8addcd257722fe351", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @534 read_choice($s)
+            @535 if ($s == 2) {
+                @536 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @537 return
+            } @538
+            @539 if ($影狼 < 1) {
+                @540 say("钟馗", "没有找到影狼吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "f8e0ffa593efbabc9ae481a9")
+                @541 return
+            } @542
+            @544 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @545 return
+        } @546
+        @547 if ($zgsh == 37) {
+            @548 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "46e5ab8dee70733bf42cee15")
+            @549 prompt_choice(speaker = "主角", portrait = "主角", id = "2230db27775b856a456e1c32", [1 => ("89557f970352a693159bf8e6", "继续"), 2 => ("237b1202f2b06bd14e8825f1", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @550 read_choice($s)
+            @551 if ($s == 2) {
+                @552 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @553 return
+            } @554
+            @555 if ($大马蜂 < 1) {
+                @556 say("钟馗", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "5e67b037a1dea7f4bb89a447")
+                @557 return
+            } @558
+            @560 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @561 return
+        } @562
+        @563 if ($zgsh == 38) {
+            @564 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "dff54db9a711b32eebde5cb5")
+            @565 prompt_choice(speaker = "主角", portrait = "主角", id = "621ef65831db6f3a952d7dc9", [1 => ("69a30f2a675583c07458e0fa", "继续"), 2 => ("6eb0d855219fd0fd847ca95c", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @566 read_choice($s)
+            @567 if ($s == 2) {
+                @568 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @569 return
+            } @570
+            @571 if ($雪貂 < 1) {
+                @572 say("钟馗", "没有找到雪貂吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "29cb3dacde7c868617112b33")
+                @573 return
+            } @574
+            @576 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @577 return
+        } @578
+        @579 if ($zgsh == 39) {
+            @580 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b72e87d684b1f5aee27400bb")
+            @581 prompt_choice(speaker = "主角", portrait = "主角", id = "d86c28ae5ae45ac86aa2203c", [1 => ("5733c8a4c49b9ae0f9d74304", "继续"), 2 => ("1621d3f9705a5dde9e04a5d8", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @582 read_choice($s)
+            @583 if ($s == 2) {
+                @584 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @585 return
+            } @586
+            @587 if ($飞天蝙蝠 < 1) {
+                @588 say("钟馗", "没有找到飞天蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "41087db702796226bfef4aab")
+                @589 return
+            } @590
+            @592 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @593 return
+        } @594
+        @595 if ($zgsh == 40) {
+            @596 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "41f48e3068c1bae294785d9f")
+            @597 prompt_choice(speaker = "主角", portrait = "主角", id = "2f1aadde5b90a9261546ff94", [1 => ("ae9ae6be735f85f5d4a11d1d", "继续"), 2 => ("8f52f0f99e3165479020df97", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @598 read_choice($s)
+            @599 if ($s == 2) {
+                @600 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @601 return
+            } @602
+            @603 if ($锦鸡 < 1) {
+                @604 say("钟馗", "没有找到锦鸡吗？就在杭州城外。", portrait = "\\head\\天宫\\028.Img", id = "eb4731ef05e8682d9c36acd2")
+                @605 return
+            } @606
+            @608 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @609 return
+        } @610
+        @611 if ($zgsh == 41) {
+            @612 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "68bc91e7d5c6aeb1fb085175")
+            @613 prompt_choice(speaker = "主角", portrait = "主角", id = "1e70e36461ae3fb74611eba6", [1 => ("4354f0a36387203a7b9fb20a", "继续"), 2 => ("80efb57132bd76f3831397ba", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @614 read_choice($s)
+            @615 if ($s == 2) {
+                @616 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @617 return
+            } @618
+            @619 if ($金龟子 < 1) {
+                @620 say("钟馗", "没有找到金龟子吗？就在天目山。", portrait = "\\head\\天宫\\028.Img", id = "4aa3cbfd4adb4b7247af116c")
+                @621 return
+            } @622
+            @624 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @625 return
+        } @626
+        @627 if ($zgsh == 42) {
+            @628 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "fba5496f0c4a81d9154f5811")
+            @629 prompt_choice(speaker = "主角", portrait = "主角", id = "2bdf7280c1259d3c5349b7f2", [1 => ("22519199459801a298356959", "继续"), 2 => ("0e8567e513496db2c75db8ac", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @630 read_choice($s)
+            @631 if ($s == 2) {
+                @632 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @633 return
+            } @634
+            @635 if ($野兔 < 1) {
+                @636 say("钟馗", "没有找到野兔吗？就在杭州城外。", portrait = "\\head\\天宫\\028.Img", id = "ea5a69e482772f5c8684d072")
+                @637 return
+            } @638
+            @640 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @641 return
+        } @642
+        @643 if ($zgsh == 43) {
+            @644 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "ca76215e4aa8bf1c7f5b4413")
+            @645 prompt_choice(speaker = "主角", portrait = "主角", id = "981f31ca124ae9b860342497", [1 => ("577937c4baad03340f599e75", "继续"), 2 => ("5e2b259389671baa9a69c983", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @646 read_choice($s)
+            @647 if ($s == 2) {
+                @648 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @649 return
+            } @650
+            @651 if ($斑纹虎 < 1) {
+                @652 say("钟馗", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "fc97a59d9d300fe900c276fa")
+                @653 return
+            } @654
+            @656 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @657 return
+        } @658
+        @659 if ($zgsh == 44) {
+            @660 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "68bd3aea93531360a1bf78bd")
+            @661 prompt_choice(speaker = "主角", portrait = "主角", id = "7a1c58437dd1a9c46691659d", [1 => ("5fa969fe5979284a7a1eceaf", "继续"), 2 => ("04483b5073505ca9a899d3f6", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @662 read_choice($s)
+            @663 if ($s == 2) {
+                @664 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @665 return
+            } @666
+            @667 if ($影狼 < 1) {
+                @668 say("钟馗", "没有找到影狼吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "c9cb9f4a15bddf65422b249c")
+                @669 return
+            } @670
+            @672 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @673 return
+        } @674
+        @675 if ($zgsh == 45) {
+            @676 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "a40d56cf95ed718a5709e416")
+            @677 prompt_choice(speaker = "主角", portrait = "主角", id = "f422e84149bf21b23ef442e3", [1 => ("88d2ebede115e83153c39251", "继续"), 2 => ("7d3f65855e3af881200970e8", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @678 read_choice($s)
+            @679 if ($s == 2) {
+                @680 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @681 return
+            } @682
+            @683 if ($大马蜂 < 1) {
+                @684 say("钟馗", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "64282ba560e7da8c3db99304")
+                @685 return
+            } @686
+            @688 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @689 return
+        } @690
+        @691 if ($zgsh == 46) {
+            @692 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "9421242730d2fabce50b0766")
+            @693 prompt_choice(speaker = "主角", portrait = "主角", id = "d3c47d26c1fa5eaa89bbf79e", [1 => ("d77803a5258235b2199a7b3c", "继续"), 2 => ("c4bd53c055cd1d9e98e0a10a", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @694 read_choice($s)
+            @695 if ($s == 2) {
+                @696 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @697 return
+            } @698
+            @699 if ($金匙盗贼 < 1) {
+                @700 say("钟馗", "没有找到金匙盗贼吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "1f15c989123e683b0d939032")
+                @701 return
+            } @702
+            @704 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @705 return
+        } @706
+        @707 if ($zgsh == 47) {
+            @708 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "c3ca399e7573c971aecaed76")
+            @709 prompt_choice(speaker = "主角", portrait = "主角", id = "4573680bd1b76ef01e91173f", [1 => ("3d584029232f8d749f78ecce", "继续"), 2 => ("c43579c4153d5adec118a798", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @710 read_choice($s)
+            @711 if ($s == 2) {
+                @712 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @713 return
+            } @714
+            @715 if ($幻影蝙蝠 < 1) {
+                @716 say("钟馗", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "9fbb2b9182caa872e7887eaa")
+                @717 return
+            } @718
+            @720 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @721 return
+        } @722
+        @723 if ($zgsh == 48) {
+            @724 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "139cee3bbe03308be02d5ad3")
+            @725 prompt_choice(speaker = "主角", portrait = "主角", id = "937ae387f69c917ffab490e6", [1 => ("cc0112edc5256dd45f305b6f", "继续"), 2 => ("dadef2f19e24857587aaa6a7", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @726 read_choice($s)
+            @727 if ($s == 2) {
+                @728 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @729 return
+            } @730
+            @731 if ($金甲魔蛛 < 1) {
+                @732 say("钟馗", "没有找到金甲魔蛛吗？就在花雨洞。", portrait = "\\head\\天宫\\028.Img", id = "d267916832eea55731012c03")
+                @733 return
+            } @734
+            @736 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @737 return
+        } @738
+        @739 if ($zgsh == 49) {
+            @740 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "4e52c3c8e1b79591001edbd1")
+            @741 prompt_choice(speaker = "主角", portrait = "主角", id = "52f948940319f6fdc7a68c0a", [1 => ("8ad0f77a7d46ba2acdf5a3b1", "继续"), 2 => ("36ad35527cbfba9e8cfd5410", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @742 read_choice($s)
+            @743 if ($s == 2) {
+                @744 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @745 return
+            } @746
+            @747 if ($多目狼蛛 < 1) {
+                @748 say("钟馗", "没有找到多目狼蛛吗？就在花雨洞。", portrait = "\\head\\天宫\\028.Img", id = "25c1411676f6b83a4ac6c213")
+                @749 return
+            } @750
+            @752 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @753 return
+        } @754
+        @755 if ($zgsh == 50) {
+            @756 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "4d5a5350c1856df0131a7066")
+            @757 prompt_choice(speaker = "主角", portrait = "主角", id = "a00625f1f969285a76072a12", [1 => ("9f1470c73c17b7f13f9ac41c", "继续"), 2 => ("c60e69c361ed404fc3bb915b", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @758 read_choice($s)
+            @759 if ($s == 2) {
+                @760 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @761 return
+            } @762
+            @763 if ($三叶花魔 < 1) {
+                @764 say("钟馗", "没有找到三叶花魔吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "7c55d1283b54e3fb8a0e901e")
+                @765 return
+            } @766
+            @768 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @769 return
+        } @770
+        @771 if ($zgsh == 51) {
+            @772 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "dc95002540f85247ca80220c")
+            @773 prompt_choice(speaker = "主角", portrait = "主角", id = "36fdd8e8edef9c81359eafcc", [1 => ("ce92020c86b36cbdb6deb088", "继续"), 2 => ("bdfc2cc3bec7d1b2028cf4a6", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @774 read_choice($s)
+            @775 if ($s == 2) {
+                @776 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @777 return
+            } @778
+            @779 if ($斑纹虎 < 1) {
+                @780 say("钟馗", "没有找到斑纹虎吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "d886f1e165015511cb6d7e5c")
+                @781 return
+            } @782
+            @784 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @785 return
+        } @786
+        @787 if ($zgsh == 52) {
+            @788 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "53dd609a8cb06c2f357f1dc7")
+            @789 prompt_choice(speaker = "主角", portrait = "主角", id = "5e294d76755ef5090f4848bc", [1 => ("57080996d87ffe56f4406ac7", "继续"), 2 => ("434053ea08a1bad26bd8d65c", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @790 read_choice($s)
+            @791 if ($s == 2) {
+                @792 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @793 return
+            } @794
+            @795 if ($影狼 < 1) {
+                @796 say("钟馗", "没有找到影狼吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "10d743cd4279af69b4b1b09b")
+                @797 return
+            } @798
+            @800 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @801 return
+        } @802
+        @803 if ($zgsh == 53) {
+            @804 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b1db27198accea342a8271b8")
+            @805 prompt_choice(speaker = "主角", portrait = "主角", id = "609e3f1dc63c998cf4379b5e", [1 => ("e8fb68ee05965240fe3b72db", "继续"), 2 => ("2da80222a400914fe3eac0e6", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @806 read_choice($s)
+            @807 if ($s == 2) {
+                @808 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @809 return
+            } @810
+            @811 if ($大马蜂 < 1) {
+                @812 say("钟馗", "没有找到大马蜂吗？就在杭州城外。", portrait = "\\head\\天宫\\028.Img", id = "f959fe94039cb150bf2db4cb")
+                @813 return
+            } @814
+            @816 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @817 return
+        } @818
+        @819 if ($zgsh == 54) {
+            @820 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "f95dfd133a67c0cb49bd3abc")
+            @821 prompt_choice(speaker = "主角", portrait = "主角", id = "0669d76e96035f1471256b73", [1 => ("e35cc13f952a6e166be390bb", "继续"), 2 => ("eee78686b480534d1f81390e", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @822 read_choice($s)
+            @823 if ($s == 2) {
+                @824 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @825 return
+            } @826
+            @827 if ($金匙盗贼 < 1) {
+                @828 say("钟馗", "没有找到金匙盗贼吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "7513e0704594e70cd1fed0bb")
+                @829 return
+            } @830
+            @832 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @833 return
+        } @834
+        @835 if ($zgsh == 55) {
+            @836 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "778853dd0aa0b1869bb3e3b0")
+            @837 prompt_choice(speaker = "主角", portrait = "主角", id = "f2e0aa4e74266c9defe4a5f7", [1 => ("945f67dff345cf22d4d37a30", "继续"), 2 => ("70bbb1d0c3bc32606bfb7311", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @838 read_choice($s)
+            @839 if ($s == 2) {
+                @840 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @841 return
+            } @842
+            @843 if ($幻影蝙蝠 < 1) {
+                @844 say("钟馗", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "c0c0f3d8e2f4ff33bcacae75")
+                @845 return
+            } @846
+            @848 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @849 return
+        } @850
+        @851 if ($zgsh == 56) {
+            @852 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "38fa0607a604b0b950b80f43")
+            @853 prompt_choice(speaker = "主角", portrait = "主角", id = "c83c27dda16fbce859eef1ee", [1 => ("d8db1fbf5a16ebfbc462124e", "继续"), 2 => ("fa81f6e39fe251e0cfc3befe", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @854 read_choice($s)
+            @855 if ($s == 2) {
+                @856 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @857 return
+            } @858
+            @859 if ($石锤盗贼 < 1) {
+                @860 say("钟馗", "没有找到石锤盗贼吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "d6d42a234d4087adc99aadac")
+                @861 return
+            } @862
+            @864 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @865 return
+        } @866
+        @867 if ($zgsh == 57) {
+            @868 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "11b9aa36ccb9c4d5e5e6d5fa")
+            @869 prompt_choice(speaker = "主角", portrait = "主角", id = "2c78e19d6c448363f82be1c7", [1 => ("05489fa9c3a503fcc8703f37", "继续"), 2 => ("8f876b4ec7b4aed76d647d7b", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @870 read_choice($s)
+            @871 if ($s == 2) {
+                @872 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @873 return
+            } @874
+            @875 if ($雪貂 < 1) {
+                @876 say("钟馗", "没有找到雪貂吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "fb5241282b01c4c505a22d6f")
+                @877 return
+            } @878
+            @880 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @881 return
+        } @882
+        @883 if ($zgsh == 58) {
+            @884 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "9400360d53efbe5a9c72ee1f")
+            @885 prompt_choice(speaker = "主角", portrait = "主角", id = "121cd4d393a0bee734d5a3bf", [1 => ("c4a9b0fca0a635f59fc1aeb8", "继续"), 2 => ("3c7ce925af27fff60457d26e", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @886 read_choice($s)
+            @887 if ($s == 2) {
+                @888 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @889 return
+            } @890
+            @891 if ($岩魔 < 1) {
+                @892 say("钟馗", "没有找到岩魔吗？就在奇石洞。", portrait = "\\head\\天宫\\028.Img", id = "bc3ac89bda157430ee2681fb")
+                @893 return
+            } @894
+            @896 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @897 return
+        } @898
+        @899 if ($zgsh == 59) {
+            @900 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "96f5adad8ea13f1f017e500f")
+            @901 prompt_choice(speaker = "主角", portrait = "主角", id = "85a7ff741e7ec11893f5583c", [1 => ("b1bfa46e5c9df551f92827d0", "继续"), 2 => ("9faa95a8160e0ee831885f50", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @902 read_choice($s)
+            @903 if ($s == 2) {
+                @904 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @905 return
+            } @906
+            @907 if ($山妖 < 1) {
+                @908 say("钟馗", "没有找到山妖吗？就在奇石洞。", portrait = "\\head\\天宫\\028.Img", id = "aa1b79867410ee926b874f0d")
+                @909 return
+            } @910
+            @912 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @913 return
+        } @914
+        @915 if ($zgsh == 60) {
+            @916 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "459a28a759239a185a4bc394")
+            @917 prompt_choice(speaker = "主角", portrait = "主角", id = "e0176b3cb5d0ff1523d4d1f7", [1 => ("b8754733dbde5b1966e771e7", "继续"), 2 => ("eea3ef8346016a2db00d44e4", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @918 read_choice($s)
+            @919 if ($s == 2) {
+                @920 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @921 return
+            } @922
+            @923 if ($青翼蝠王 < 1) {
+                @924 say("钟馗", "没有找到青翼蝠王吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "83ccf96f6ffe3941aa8f7784")
+                @925 return
+            } @926
+            @928 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @929 return
+        } @930
+        @931 if ($zgsh == 61) {
+            @932 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "f6acc5495305769561b48023")
+            @933 prompt_choice(speaker = "主角", portrait = "主角", id = "d32b84f5765fd248c3da67e7", [1 => ("7a8a898ddd406338086f9f57", "继续"), 2 => ("84d0319df199b68b5aa42934", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @934 read_choice($s)
+            @935 if ($s == 2) {
+                @936 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @937 return
+            } @938
+            @939 if ($大马蜂 < 1) {
+                @940 say("钟馗", "没有找到大马蜂吗？就在雁荡山。", portrait = "\\head\\天宫\\028.Img", id = "0c6fbb282111223799b5fb5f")
+                @941 return
+            } @942
+            @944 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @945 return
+        } @946
+        @947 if ($zgsh == 62) {
+            @948 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "d112175d28b4b2a1cdf226de")
+            @949 prompt_choice(speaker = "主角", portrait = "主角", id = "e975405e84d9baf3098ae28a", [1 => ("adfc6682fe5b307346f31e7d", "继续"), 2 => ("87032b8ff3d9553dee6c5abe", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @950 read_choice($s)
+            @951 if ($s == 2) {
+                @952 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @953 return
+            } @954
+            @955 if ($金匙盗贼 < 1) {
+                @956 say("钟馗", "没有找到金匙盗贼吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "5ddf0135f2573c650e3fdaa1")
+                @957 return
+            } @958
+            @960 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @961 return
+        } @962
+        @963 if ($zgsh == 63) {
+            @964 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "1dbd867d226b874c0d427c8b")
+            @965 prompt_choice(speaker = "主角", portrait = "主角", id = "816446e31ceb63ca4b591519", [1 => ("8d51c32ab0e51a513d151367", "继续"), 2 => ("8edf1bcce97b0b265cba3da0", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @966 read_choice($s)
+            @967 if ($s == 2) {
+                @968 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @969 return
+            } @970
+            @971 if ($幻影蝙蝠 < 1) {
+                @972 say("钟馗", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "2ebba59ce8d77e9babfb14ef")
+                @973 return
+            } @974
+            @976 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @977 return
+        } @978
+        @979 if ($zgsh == 64) {
+            @980 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "655b536309466162a58ffd2a")
+            @981 prompt_choice(speaker = "主角", portrait = "主角", id = "86edab2e5fa85037713a66f8", [1 => ("3494b32fef18b1426b1f943f", "继续"), 2 => ("d7847ff732be80d6299fb15e", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @982 read_choice($s)
+            @983 if ($s == 2) {
+                @984 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @985 return
+            } @986
+            @987 if ($石锤盗贼 < 1) {
+                @988 say("钟馗", "没有找到石锤盗贼吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "35f6ba208fb8a38f457b2928")
+                @989 return
+            } @990
+            @992 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @993 return
+        } @994
+        @995 if ($zgsh == 65) {
+            @996 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "fd6a0b57f5a9a1dbddc8f6e9")
+            @997 prompt_choice(speaker = "主角", portrait = "主角", id = "23ca7d4f3ec442d8517ebff8", [1 => ("250590bfc3201e985edfb6bc", "继续"), 2 => ("1a881750f51e9db879e62cb5", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @998 read_choice($s)
+            @999 if ($s == 2) {
+                @1000 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1001 return
+            } @1002
+            @1003 if ($雪貂 < 1) {
+                @1004 say("钟馗", "没有找到雪貂吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "e0842b8ee585e446990d2b02")
+                @1005 return
+            } @1006
+            @1008 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1009 return
+        } @1010
+        @1011 if ($zgsh == 66) {
+            @1012 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "7ae223fb4ec8a421a20b591f")
+            @1013 prompt_choice(speaker = "主角", portrait = "主角", id = "fa1b5c5bb5d2aff7e6e7a45a", [1 => ("479f1c37242bd1bfc2e3c880", "继续"), 2 => ("30b8132305391a686857c4d2", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1014 read_choice($s)
+            @1015 if ($s == 2) {
+                @1016 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1017 return
+            } @1018
+            @1019 if ($飞天蝙蝠 < 1) {
+                @1020 say("钟馗", "没有找到飞天蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "9a2188024589c52eb26dc514")
+                @1021 return
+            } @1022
+            @1024 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1025 return
+        } @1026
+        @1027 if ($zgsh == 67) {
+            @1028 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b54ae04ea22081c3b3931cf5")
+            @1029 prompt_choice(speaker = "主角", portrait = "主角", id = "199d25ccd34d392387eff9cf", [1 => ("de69507adb61e7198dd90080", "继续"), 2 => ("e596bed275a7905ef530efc5", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1030 read_choice($s)
+            @1031 if ($s == 2) {
+                @1032 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1033 return
+            } @1034
+            @1035 if ($金甲魔蛛 < 1) {
+                @1036 say("钟馗", "没有找到金甲魔蛛吗？就在花雨洞。", portrait = "\\head\\天宫\\028.Img", id = "8774a9d548231e1a1427f66f")
+                @1037 return
+            } @1038
+            @1040 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1041 return
+        } @1042
+        @1043 if ($zgsh == 68) {
+            @1044 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "2b61cecfceb25c0a5fac9030")
+            @1045 prompt_choice(speaker = "主角", portrait = "主角", id = "2006e025caeb870e6a1f9eb3", [1 => ("d6f4e1452cd65c69ccb5843e", "继续"), 2 => ("74a4e3ca8abd68e02870eeb5", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1046 read_choice($s)
+            @1047 if ($s == 2) {
+                @1048 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1049 return
+            } @1050
+            @1051 if ($蓝毒蛙 < 1) {
+                @1052 say("钟馗", "没有找到蓝毒蛙吗？就在太湖。", portrait = "\\head\\天宫\\028.Img", id = "41bddef4a73e7b55f1342865")
+                @1053 return
+            } @1054
+            @1056 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1057 return
+        } @1058
+        @1059 if ($zgsh == 69) {
+            @1060 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "615622197c4dd3698a808e3b")
+            @1061 prompt_choice(speaker = "主角", portrait = "主角", id = "8872688740d7ea7e0038fa55", [1 => ("96f06f0df0edd34f3fa69b7e", "继续"), 2 => ("2619cc0fd8990fe3ddf431e5", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1062 read_choice($s)
+            @1063 if ($s == 2) {
+                @1064 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1065 return
+            } @1066
+            @1067 if ($毒蟾蜍 < 1) {
+                @1068 say("钟馗", "没有找到毒蟾蜍吗？就在太湖。", portrait = "\\head\\天宫\\028.Img", id = "b98d2ca07b13b7c4d7b1dc55")
+                @1069 return
+            } @1070
+            @1072 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1073 return
+        } @1074
+        @1075 if ($zgsh == 70) {
+            @1076 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "1a65882ecf027e427d88465d")
+            @1077 prompt_choice(speaker = "主角", portrait = "主角", id = "75f96d7905a2e3ab21d7773b", [1 => ("8ec454658dcf9d9fff0a6685", "继续"), 2 => ("61dc42a1b4452c9901a1c422", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1078 read_choice($s)
+            @1079 if ($s == 2) {
+                @1080 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1081 return
+            } @1082
+            @1083 if ($雉鸡怪 < 1) {
+                @1084 say("钟馗", "没有找到雉鸡怪吗？就在江陵府。", portrait = "\\head\\天宫\\028.Img", id = "93ab23c9cd7cc092bbbe59a7")
+                @1085 return
+            } @1086
+            @1088 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1089 return
+        } @1090
+        @1091 if ($zgsh == 71) {
+            @1092 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "518d66db1fd1d9be269711cc")
+            @1093 prompt_choice(speaker = "主角", portrait = "主角", id = "c9a9e10feca202f37d88147e", [1 => ("e6a8874b9068b98807524381", "继续"), 2 => ("13d2f4797f418a382fcf45e4", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1094 read_choice($s)
+            @1095 if ($s == 2) {
+                @1096 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1097 return
+            } @1098
+            @1099 if ($幻影蝙蝠 < 1) {
+                @1100 say("钟馗", "没有找到幻影蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "9d9003b34f9ecbb8b23eb716")
+                @1101 return
+            } @1102
+            @1104 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1105 return
+        } @1106
+        @1107 if ($zgsh == 72) {
+            @1108 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "18713d8abefc96719ba762f0")
+            @1109 prompt_choice(speaker = "主角", portrait = "主角", id = "5069738c17b2d197637686ae", [1 => ("c2cb618773435134353d90fb", "继续"), 2 => ("10a665a0b14dafd3530a9156", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1110 read_choice($s)
+            @1111 if ($s == 2) {
+                @1112 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1113 return
+            } @1114
+            @1115 if ($石锤盗贼 < 1) {
+                @1116 say("钟馗", "没有找到石锤盗贼吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "a1dab3ef873754954f0e3ad9")
+                @1117 return
+            } @1118
+            @1120 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1121 return
+        } @1122
+        @1123 if ($zgsh == 73) {
+            @1124 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "c61a25fcdd25358efdb3a5e2")
+            @1125 prompt_choice(speaker = "主角", portrait = "主角", id = "cc00fe9a78e2425f5b8408a9", [1 => ("b8fa2b8e88e5240322083aa2", "继续"), 2 => ("a5a699b7abee43ad3cf5f111", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1126 read_choice($s)
+            @1127 if ($s == 2) {
+                @1128 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1129 return
+            } @1130
+            @1131 if ($雪貂 < 1) {
+                @1132 say("钟馗", "没有找到雪貂吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\028.Img", id = "26225376d018e35c9080056e")
+                @1133 return
+            } @1134
+            @1136 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1137 return
+        } @1138
+        @1139 if ($zgsh == 74) {
+            @1140 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "37e63f3a36beb7a71afe6180")
+            @1141 prompt_choice(speaker = "主角", portrait = "主角", id = "8f4c778bfc65f93c840dc2ca", [1 => ("9b5754edd773b463035f32d2", "继续"), 2 => ("e7e7ad827eef178535d988f0", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1142 read_choice($s)
+            @1143 if ($s == 2) {
+                @1144 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1145 return
+            } @1146
+            @1147 if ($飞天蝙蝠 < 1) {
+                @1148 say("钟馗", "没有找到飞天蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\028.Img", id = "e308c6c0710a27d5bcffdc02")
+                @1149 return
+            } @1150
+            @1152 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1153 return
+        } @1154
+        @1155 if ($zgsh == 75) {
+            @1156 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "09d3fce2796f2ba46cae7abe")
+            @1157 prompt_choice(speaker = "主角", portrait = "主角", id = "9ec069537cd9814e163f3a57", [1 => ("27b237b5dc5c095c99f15a0d", "继续"), 2 => ("9e9c99e248e1d00c24cbc5b2", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1158 read_choice($s)
+            @1159 if ($s == 2) {
+                @1160 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1161 return
+            } @1162
+            @1163 if ($金甲魔蛛 < 1) {
+                @1164 say("钟馗", "没有找到金甲魔蛛吗？就在花雨洞。", portrait = "\\head\\天宫\\028.Img", id = "fef81e59214eec7d0eff005f")
+                @1165 return
+            } @1166
+            @1168 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1169 return
+        } @1170
+        @1171 if ($zgsh == 76) {
+            @1172 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "31bda6db1e70efe2858e1b76")
+            @1173 prompt_choice(speaker = "主角", portrait = "主角", id = "2a2655f6eccbcec96e38b1f0", [1 => ("b7b7137b05692f90fe517679", "继续"), 2 => ("a7b6a587ff560068be3a7cbb", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1174 read_choice($s)
+            @1175 if ($s == 2) {
+                @1176 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1177 return
+            } @1178
+            @1179 if ($多目狼蛛 < 1) {
+                @1180 say("钟馗", "没有找到多目狼蛛吗？就在花雨洞。", portrait = "\\head\\天宫\\028.Img", id = "45dbcb789d034f128f88ad89")
+                @1181 return
+            } @1182
+            @1184 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1185 return
+        } @1186
+        @1187 if ($zgsh == 77) {
+            @1188 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b4e10c489214b50e38c2e9aa")
+            @1189 prompt_choice(speaker = "主角", portrait = "主角", id = "bbeb4b6877a51ca1fa654086", [1 => ("8ac185170a2f944f4810d32f", "继续"), 2 => ("278487d2d45319e876b0f9e4", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1190 read_choice($s)
+            @1191 if ($s == 2) {
+                @1192 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1193 return
+            } @1194
+            @1195 if ($岩魔 < 1) {
+                @1196 say("钟馗", "没有找到岩魔吗？就在奇石洞。", portrait = "\\head\\天宫\\028.Img", id = "6cf72f5de952b9fcfd31774a")
+                @1197 return
+            } @1198
+            @1200 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1201 return
+        } @1202
+        @1203 if ($zgsh == 78) {
+            @1204 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "be695296ed12db3d158e5bc8")
+            @1205 prompt_choice(speaker = "主角", portrait = "主角", id = "52d3242e48fc6e6ba6489d33", [1 => ("25dbe198fdd4bfd62453f4be", "继续"), 2 => ("3d5d8e89b31625999fd09165", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1206 read_choice($s)
+            @1207 if ($s == 2) {
+                @1208 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1209 return
+            } @1210
+            @1211 if ($水草 < 1) {
+                @1212 say("钟馗", "没有找到水草吗？就在太湖湖底。", portrait = "\\head\\天宫\\028.Img", id = "ea38d95140f3b25c3fef279c")
+                @1213 return
+            } @1214
+            @1216 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1217 return
+        } @1218
+        @1219 if ($zgsh == 79) {
+            @1220 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "79f5c80811bd3829cdbed218")
+            @1221 prompt_choice(speaker = "主角", portrait = "主角", id = "6183a899be643c1bc3b4785c", [1 => ("f539ba0865f956a55a374cee", "继续"), 2 => ("1d1d248071aa1b990b551ff0", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1222 read_choice($s)
+            @1223 if ($s == 2) {
+                @1224 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1225 return
+            } @1226
+            @1227 if ($龙虾 < 1) {
+                @1228 say("钟馗", "没有找到龙虾吗？就在太湖湖底。", portrait = "\\head\\天宫\\028.Img", id = "112e8d6c26ddcf52a49f4e26")
+                @1229 return
+            } @1230
+            @1232 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1233 return
+        } @1234
+        @1235 if ($zgsh == 80) {
+            @1236 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "0f3d94ecdcbc7631bc694be2")
+            @1237 prompt_choice(speaker = "主角", portrait = "主角", id = "111a80840620265c6e483784", [1 => ("166c36ff38d86c04ec6f1741", "继续"), 2 => ("684ada01de6945bc51d0f215", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1238 read_choice($s)
+            @1239 if ($s == 2) {
+                @1240 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1241 return
+            } @1242
+            @1243 if ($冰熊 < 1) {
+                @1244 say("钟馗", "没有找到冰熊吗？就在桐柏山。", portrait = "\\head\\天宫\\028.Img", id = "f02666126667f4d3b2c49724")
+                @1245 return
+            } @1246
+            @1248 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1249 return
+        } @1250
+        @1251 if ($zgsh == 81) {
+            @1252 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "796d0838e72e107805d9989f")
+            @1253 prompt_choice(speaker = "主角", portrait = "主角", id = "f8add07580160a18cc3f1228", [1 => ("27108863cdd94baab5f96b6c", "继续"), 2 => ("77ce9c43aefe2896c39c1ad9", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1254 read_choice($s)
+            @1255 if ($s == 2) {
+                @1256 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1257 return
+            } @1258
+            @1259 if ($岩魔 < 1) {
+                @1260 say("钟馗", "没有找到岩魔吗？就在奇石洞。", portrait = "\\head\\天宫\\028.Img", id = "a9fd3e36c40f747652a47665")
+                @1261 return
+            } @1262
+            @1264 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1265 return
+        } @1266
+        @1267 if ($zgsh == 82) {
+            @1268 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "3313d8dcfb587b8f3e0879d0")
+            @1269 prompt_choice(speaker = "主角", portrait = "主角", id = "c48e74b774a774d95a72409b", [1 => ("ef59c0245880fa12c9736d37", "继续"), 2 => ("29da0f2bfdc04d113691c24d", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1270 read_choice($s)
+            @1271 if ($s == 2) {
+                @1272 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1273 return
+            } @1274
+            @1275 if ($山妖 < 1) {
+                @1276 say("钟馗", "没有找到山妖吗？就在奇石洞。", portrait = "\\head\\天宫\\028.Img", id = "82dacdb3705286b86247a560")
+                @1277 return
+            } @1278
+            @1280 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1281 return
+        } @1282
+        @1283 if ($zgsh == 83) {
+            @1284 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "28aee075cd5eca166c43a188")
+            @1285 prompt_choice(speaker = "主角", portrait = "主角", id = "c51e1c806859c0ea130a6c9d", [1 => ("d23c5f2771b32d4115b086fe", "继续"), 2 => ("0ac297f3852ec608d396520b", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1286 read_choice($s)
+            @1287 if ($s == 2) {
+                @1288 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1289 return
+            } @1290
+            @1291 if ($蓝毒蛙 < 1) {
+                @1292 say("钟馗", "没有找到蓝毒蛙吗？就在太湖。", portrait = "\\head\\天宫\\028.Img", id = "cba1d8eb52b2442c4f84c6e2")
+                @1293 return
+            } @1294
+            @1296 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1297 return
+        } @1298
+        @1299 if ($zgsh == 84) {
+            @1300 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "170455032236920f0af079e1")
+            @1301 prompt_choice(speaker = "主角", portrait = "主角", id = "e2de985ab512089d0e7af25c", [1 => ("4e731a811615dd299114866a", "继续"), 2 => ("6256a6839e5018a48c03e126", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1302 read_choice($s)
+            @1303 if ($s == 2) {
+                @1304 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1305 return
+            } @1306
+            @1307 if ($毒蟾蜍 < 1) {
+                @1308 say("钟馗", "没有找到毒蟾蜍吗？就在太湖。", portrait = "\\head\\天宫\\028.Img", id = "12281fd071623d47406efa9c")
+                @1309 return
+            } @1310
+            @1312 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1313 return
+        } @1314
+        @1315 if ($zgsh == 85) {
+            @1316 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "1e4cbf0414e681e9d2878e64")
+            @1317 prompt_choice(speaker = "主角", portrait = "主角", id = "ef656fb3ffa8eb22cdd5c033", [1 => ("1db0701c50001448d9f52b4e", "继续"), 2 => ("f5115b238400dd3e236250a3", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1318 read_choice($s)
+            @1319 if ($s == 2) {
+                @1320 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1321 return
+            } @1322
+            @1323 if ($水草 < 1) {
+                @1324 say("钟馗", "没有找到水草吗？就在太湖湖底。", portrait = "\\head\\天宫\\028.Img", id = "6cbfb4dbcbfb7fa2f77a5069")
+                @1325 return
+            } @1326
+            @1328 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1329 return
+        } @1330
+        @1331 if ($zgsh == 86) {
+            @1332 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "afb2de55dd3dd970417ddbcb")
+            @1333 prompt_choice(speaker = "主角", portrait = "主角", id = "256fe3b6e76ace717a07c993", [1 => ("37fbfa090e2c421e75d55e6c", "继续"), 2 => ("8cb5f8fb542d0264e9d975dc", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1334 read_choice($s)
+            @1335 if ($s == 2) {
+                @1336 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1337 return
+            } @1338
+            @1339 if ($龙虾 < 1) {
+                @1340 say("钟馗", "没有找到龙虾吗？就在太湖湖底。", portrait = "\\head\\天宫\\028.Img", id = "474e0e083d459c1496f1d944")
+                @1341 return
+            } @1342
+            @1344 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1345 return
+        } @1346
+        @1347 if ($zgsh == 87) {
+            @1348 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "ea8832ebc34b8a95c2403ed8")
+            @1349 prompt_choice(speaker = "主角", portrait = "主角", id = "baa9ef46b8b457b2d313be50", [1 => ("f2edc9a48bc1450e82eb535e", "继续"), 2 => ("53f59b4b823a54190c353ede", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1350 read_choice($s)
+            @1351 if ($s == 2) {
+                @1352 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1353 return
+            } @1354
+            @1355 if ($蝮蛇 < 1) {
+                @1356 say("钟馗", "没有找到蝮蛇吗？就在武夷山。", portrait = "\\head\\天宫\\028.Img", id = "cf99c325767fb795a9ecccf6")
+                @1357 return
+            } @1358
+            @1360 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1361 return
+        } @1362
+        @1363 if ($zgsh == 88) {
+            @1364 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "47ed06e98c093be9eb1219cc")
+            @1365 prompt_choice(speaker = "主角", portrait = "主角", id = "d52ed8db524fe8e93b5131f1", [1 => ("6d02acc283c5cb6b8a5b8024", "继续"), 2 => ("931430d1fce482721c476566", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1366 read_choice($s)
+            @1367 if ($s == 2) {
+                @1368 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1369 return
+            } @1370
+            @1371 if ($蟒蛇王 < 1) {
+                @1372 say("钟馗", "没有找到蟒蛇王吗？就在武夷山。", portrait = "\\head\\天宫\\028.Img", id = "15479e97f4f11af1c4f7ccf8")
+                @1373 return
+            } @1374
+            @1376 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1377 return
+        } @1378
+        @1379 if ($zgsh == 89) {
+            @1380 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "107c56675099c3391f4dea0c")
+            @1381 prompt_choice(speaker = "主角", portrait = "主角", id = "045faad6e8c78691dfb9e750", [1 => ("c9f5ba32be453f69dfac923a", "继续"), 2 => ("3e14d23f42dfdb986fd85f7b", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1382 read_choice($s)
+            @1383 if ($s == 2) {
+                @1384 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1385 return
+            } @1386
+            @1387 if ($鬼火骷髅 < 1) {
+                @1388 say("钟馗", "没有找到鬼火骷髅吗？就在武夷山密道。", portrait = "\\head\\天宫\\028.Img", id = "bd7dc05a4aa75fa8bafa6d97")
+                @1389 return
+            } @1390
+            @1392 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1393 return
+        } @1394
+        @1395 if ($zgsh == 90) {
+            @1396 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b1698e10c19f9987d767cfed")
+            @1397 prompt_choice(speaker = "主角", portrait = "主角", id = "abb2cecbf5cec0561dec3ccf", [1 => ("0787b248fe7695e3b387b1b0", "继续"), 2 => ("2b65816428f3fc0853c5f697", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1398 read_choice($s)
+            @1399 if ($s == 2) {
+                @1400 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1401 return
+            } @1402
+            @1403 if ($影狼妖 < 1) {
+                @1404 say("钟馗", "没有找到影狼妖吗？就在武陵源。", portrait = "\\head\\天宫\\028.Img", id = "0023620a44c2db376d00bbaf")
+                @1405 return
+            } @1406
+            @1408 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1409 return
+        } @1410
+        @1411 if ($zgsh == 91) {
+            @1412 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "4f8c560192da166dba4a449f")
+            @1413 prompt_choice(speaker = "主角", portrait = "主角", id = "022e28ba8994a63d0fc6f646", [1 => ("82abfb88b37054d65d0d7a58", "继续"), 2 => ("928d8b8909835b900444cf44", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1414 read_choice($s)
+            @1415 if ($s == 2) {
+                @1416 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1417 return
+            } @1418
+            @1419 if ($毒蟾蜍 < 1) {
+                @1420 say("钟馗", "没有找到毒蟾蜍吗？就在太湖。", portrait = "\\head\\天宫\\028.Img", id = "e4b68f76c9416f4a9a133fb2")
+                @1421 return
+            } @1422
+            @1424 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1425 return
+        } @1426
+        @1427 if ($zgsh == 92) {
+            @1428 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "a28e01b7dd94ee399e1e84fb")
+            @1429 prompt_choice(speaker = "主角", portrait = "主角", id = "d2a6bfa32614819d2124a66a", [1 => ("dc56f40ad1073f32cd5714db", "继续"), 2 => ("a233217012ede36bddacc08e", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1430 read_choice($s)
+            @1431 if ($s == 2) {
+                @1432 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1433 return
+            } @1434
+            @1435 if ($水草 < 1) {
+                @1436 say("钟馗", "没有找到水草吗？就在太湖湖底。", portrait = "\\head\\天宫\\028.Img", id = "3b393a5aaa47f1dae2c23ca9")
+                @1437 return
+            } @1438
+            @1440 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1441 return
+        } @1442
+        @1443 if ($zgsh == 93) {
+            @1444 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "f567379e63e30cc2e3598708")
+            @1445 prompt_choice(speaker = "主角", portrait = "主角", id = "49e4e264a4dc69f2d7ab6659", [1 => ("69e6b08d4857e0f650a6cf4c", "继续"), 2 => ("4ff5816b8ddab7c4bbd6c72e", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1446 read_choice($s)
+            @1447 if ($s == 2) {
+                @1448 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1449 return
+            } @1450
+            @1451 if ($龙虾 < 1) {
+                @1452 say("钟馗", "没有找到龙虾吗？就在太湖湖底。", portrait = "\\head\\天宫\\028.Img", id = "562a40765daefc9dd9fab674")
+                @1453 return
+            } @1454
+            @1456 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1457 return
+        } @1458
+        @1459 if ($zgsh == 94) {
+            @1460 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "69081feffaf8623858429599")
+            @1461 prompt_choice(speaker = "主角", portrait = "主角", id = "a9b740ea3b67756f7c876fa4", [1 => ("ddca70fceaa4036888875fab", "继续"), 2 => ("71716bdbbc59bdbe4ad82e05", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1462 read_choice($s)
+            @1463 if ($s == 2) {
+                @1464 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1465 return
+            } @1466
+            @1467 if ($蝮蛇 < 1) {
+                @1468 say("钟馗", "没有找到蝮蛇吗？就在武夷山。", portrait = "\\head\\天宫\\028.Img", id = "a754911d199259e150a52028")
+                @1469 return
+            } @1470
+            @1472 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1473 return
+        } @1474
+        @1475 if ($zgsh == 95) {
+            @1476 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "24c250d42b7d375bc5196b19")
+            @1477 prompt_choice(speaker = "主角", portrait = "主角", id = "ad519bb109dfc218682ad527", [1 => ("e277522c1dbaaa316f6cb4dd", "继续"), 2 => ("f0745ed490bda4d22be72650", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1478 read_choice($s)
+            @1479 if ($s == 2) {
+                @1480 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1481 return
+            } @1482
+            @1483 if ($蟒蛇王 < 1) {
+                @1484 say("钟馗", "没有找到蟒蛇王吗？就在武夷山。", portrait = "\\head\\天宫\\028.Img", id = "979aaabb0c8dbacdccee24d2")
+                @1485 return
+            } @1486
+            @1488 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1489 return
+        } @1490
+        @1491 if ($zgsh == 96) {
+            @1492 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "ce1143ab05016e3d187becf7")
+            @1493 prompt_choice(speaker = "主角", portrait = "主角", id = "c949f1a53814e80c50bd6636", [1 => ("c58850397a1dbe4182e89039", "继续"), 2 => ("2ab76c78e4848341b1ef5d54", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1494 read_choice($s)
+            @1495 if ($s == 2) {
+                @1496 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1497 return
+            } @1498
+            @1499 if ($鬼火骷髅 < 1) {
+                @1500 say("钟馗", "没有找到鬼火骷髅吗？就在武夷山密道。", portrait = "\\head\\天宫\\028.Img", id = "e33a409a4abd6b9590e034e8")
+                @1501 return
+            } @1502
+            @1504 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1505 return
+        } @1506
+        @1507 if ($zgsh == 97) {
+            @1508 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "ca6b572fb9201a5a3143ea0b")
+            @1509 prompt_choice(speaker = "主角", portrait = "主角", id = "c64e668e5e9a769464976c09", [1 => ("68718e21f572ea1ae4cb1e7b", "继续"), 2 => ("6f8da8ecdc13bcb6f1e52333", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1510 read_choice($s)
+            @1511 if ($s == 2) {
+                @1512 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1513 return
+            } @1514
+            @1515 if ($暗灵恶骨 < 1) {
+                @1516 say("钟馗", "没有找到暗灵恶骨吗？就在武夷山密道。", portrait = "\\head\\天宫\\028.Img", id = "e43c132b569fb1a0f819e48f")
+                @1517 return
+            } @1518
+            @1520 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1521 return
+        } @1522
+        @1523 if ($zgsh == 98) {
+            @1524 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "a38e97db4bc1977791b8e6b7")
+            @1525 prompt_choice(speaker = "主角", portrait = "主角", id = "5d06579630bbc983406bae41", [1 => ("6fe4bcb8699c796806761fdd", "继续"), 2 => ("27dc17cfe945ea1f135b4eea", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1526 read_choice($s)
+            @1527 if ($s == 2) {
+                @1528 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1529 return
+            } @1530
+            @1531 if ($野狗 < 1) {
+                @1532 say("钟馗", "没有找到野狗吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "b0e1f460d5d107aedb36ffb7")
+                @1533 return
+            } @1534
+            @1536 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1537 return
+        } @1538
+        @1539 if ($zgsh == 99) {
+            @1540 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "6e8df2432b50a6222137b15c")
+            @1541 prompt_choice(speaker = "主角", portrait = "主角", id = "1898ed19a285c79d8a10a255", [1 => ("02d581d68704b5805806f5f7", "继续"), 2 => ("2419e6df7cedcd32c9409512", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1542 read_choice($s)
+            @1543 if ($s == 2) {
+                @1544 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1545 return
+            } @1546
+            @1547 if ($疯羊 < 1) {
+                @1548 say("钟馗", "没有找到疯羊吗？就在天台山。", portrait = "\\head\\天宫\\028.Img", id = "d072e689cfd14e795b09f85e")
+                @1549 return
+            } @1550
+            @1552 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1553 return
+        } @1554
+        @1555 if ($zgsh == 100) {
+            @1556 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "26e426e63abbada6de74002a")
+            @1557 prompt_choice(speaker = "主角", portrait = "主角", id = "31fa61c62bb58285eb79b6a4", [1 => ("6b2e52a6dcce7028f73fe403", "继续"), 2 => ("2e2ebf7109f88416f8eeff27", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1558 read_choice($s)
+            @1559 if ($s == 2) {
+                @1560 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1561 return
+            } @1562
+            @1563 if ($黑熊王 < 1) {
+                @1564 say("钟馗", "没有找到黑熊王吗？就在巫山。", portrait = "\\head\\天宫\\028.Img", id = "e11d2f7767ed33252cf96157")
+                @1565 return
+            } @1566
+            @1568 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1569 return
+        } @1570
+        @1572 if ($zgsh == 101) {
+            @1573 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "e03575a65a1288648fe3c2c1")
+            @1574 prompt_choice(speaker = "主角", portrait = "主角", id = "f554cdbde00f7a13a5dc1ea9", [1 => ("61982e61dbbceedf6d8d8069", "继续"), 2 => ("b6669bda26a009c63c7692d5", "领取第十步奖励")], args = ["主角", "主角", "继续", "领取第十步奖励", ""])
+            @1575 read_choice($s)
+            @1576 if ($s == 2) {
+                @1577 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1578 return
+            } @1579
+            @1580 if ($虚弱的鬼魂 < 1) {
+                @1581 say("钟馗", "没有找到虚弱的鬼魂吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "9c72d6cf699974d0a80d8103")
+                @1582 return
+            } @1583
+            @1585 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1586 return
+        } @1587
+        @1588 if ($zgsh == 102) {
+            @1589 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "c275dcdf34d0c86aaad23be7")
+            @1590 prompt_choice(speaker = "主角", portrait = "主角", id = "a7d20d42f174c58b8d0e08a0", [1 => ("66b73f6c1aa3d1ae3cd41e4e", "继续"), 2 => ("fb871433038d496487cb0f61", "领取第十步奖励")], args = ["主角", "主角", "继续", "领取第十步奖励", ""])
+            @1591 read_choice($s)
+            @1592 if ($s == 2) {
+                @1593 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1594 return
+            } @1595
+            @1596 if ($妖魂 < 1) {
+                @1597 say("钟馗", "没有找到妖魂吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "e6c3cf128f5b9c375cedf5eb")
+                @1598 return
+            } @1599
+            @1601 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1602 return
+        } @1603
+        @1604 if ($zgsh == 103) {
+            @1605 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "62b373dd7208e8ed3718a2d8")
+            @1606 prompt_choice(speaker = "主角", portrait = "主角", id = "7d74066499170ae8b172bcf1", [1 => ("2687f25a127db896e1b18b84", "继续"), 2 => ("4123e1d7fad3421ce6379ad7", "领取第十步奖励")], args = ["主角", "主角", "继续", "领取第十步奖励", ""])
+            @1607 read_choice($s)
+            @1608 if ($s == 2) {
+                @1609 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1610 return
+            } @1611
+            @1612 if ($强大的鬼魂 < 1) {
+                @1613 say("钟馗", "没有找到强大的鬼魂吗？就在仙霞岭。", portrait = "\\head\\天宫\\028.Img", id = "03dfa19bbcdb1470dbadb903")
+                @1614 return
+            } @1615
+            @1617 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1618 return
+        } @1619
+        @1621 if ($zgsh == 104) {
+            @1622 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "042f1d2443102bc0e235c095")
+            @1623 prompt_choice(speaker = "主角", portrait = "主角", id = "83f2c88b50c144dc780e9b77", [1 => ("ded2cc42c0c928349ba84961", "继续"), 2 => ("b069b32da372ab9865418709", "领取第十一步奖励")], args = ["主角", "主角", "继续", "领取第十一步奖励", ""])
+            @1624 read_choice($s)
+            @1625 if ($s == 2) {
+                @1626 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1627 return
+            } @1628
+            @1629 if ($虚弱的鬼魂 < 1) {
+                @1630 say("钟馗", "没有找到虚弱的鬼魂吗？就在武夷山。", portrait = "\\head\\天宫\\028.Img", id = "4d8af3d49b9338c2c3574874")
+                @1631 return
+            } @1632
+            @1634 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1635 return
+        } @1636
+        @1637 if ($zgsh == 105) {
+            @1638 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b9f507958f6f114c083171ea")
+            @1639 prompt_choice(speaker = "主角", portrait = "主角", id = "8a1fb3d4743bf9891605e98e", [1 => ("ca5ec33004264f0d64b443bb", "继续"), 2 => ("018af045f74211be897925fb", "领取第十一步奖励")], args = ["主角", "主角", "继续", "领取第十一步奖励", ""])
+            @1640 read_choice($s)
+            @1641 if ($s == 2) {
+                @1642 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1643 return
+            } @1644
+            @1645 if ($妖魂 < 1) {
+                @1646 say("钟馗", "没有找到妖魂吗？就在武夷山。", portrait = "\\head\\天宫\\028.Img", id = "e4b99d5f721fbb33bf092e6a")
+                @1647 return
+            } @1648
+            @1650 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1651 return
+        } @1652
+        @1653 if ($zgsh == 106) {
+            @1654 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "991f448aab38938e70343313")
+            @1655 prompt_choice(speaker = "主角", portrait = "主角", id = "2608f5e50fc05c93c54a11d0", [1 => ("c4658d70113847557adc5d2c", "继续"), 2 => ("078e9275501fb5c0f54cb341", "领取第十一步奖励")], args = ["主角", "主角", "继续", "领取第十一步奖励", ""])
+            @1656 read_choice($s)
+            @1657 if ($s == 2) {
+                @1658 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1659 return
+            } @1660
+            @1661 if ($强大的鬼魂 < 1) {
+                @1662 say("钟馗", "没有找到强大的鬼魂吗？就在武夷山。", portrait = "\\head\\天宫\\028.Img", id = "9117dbee622c5fe7f3d6038e")
+                @1663 return
+            } @1664
+            @1666 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1667 return
+        } @1668
+        @1670 if ($zgsh == 107) {
+            @1671 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "3bf88d9256f4e86e9cc4a27a")
+            @1672 prompt_choice(speaker = "主角", portrait = "主角", id = "fc2e7474c3c705c2edcbd2b0", [1 => ("d94d3fd219065bc23949b997", "继续"), 2 => ("92f9ed3c8d68ef10d1e124b5", "领取第十二步奖励")], args = ["主角", "主角", "继续", "领取第十二步奖励", ""])
+            @1673 read_choice($s)
+            @1674 if ($s == 2) {
+                @1675 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1676 return
+            } @1677
+            @1678 if ($虚弱的鬼魂 < 1) {
+                @1679 say("钟馗", "没有找到虚弱的鬼魂吗？就在江陵府。", portrait = "\\head\\天宫\\028.Img", id = "19472307989bdb8101d1dae4")
+                @1680 return
+            } @1681
+            @1683 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1684 return
+        } @1685
+        @1686 if ($zgsh == 108) {
+            @1687 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "e2702b66ef039007a3a34f0c")
+            @1688 prompt_choice(speaker = "主角", portrait = "主角", id = "5055d121d0a3908e2d48e2c6", [1 => ("1e1679d5209f5aa13871877e", "继续"), 2 => ("4415fe06dad5ac9699e682c4", "领取第十二步奖励")], args = ["主角", "主角", "继续", "领取第十二步奖励", ""])
+            @1689 read_choice($s)
+            @1690 if ($s == 2) {
+                @1691 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1692 return
+            } @1693
+            @1694 if ($妖魂 < 1) {
+                @1695 say("钟馗", "没有找到鬼魂吗？就在江陵府。", portrait = "\\head\\天宫\\028.Img", id = "f37da582cdc2291fbf17677c")
+                @1696 return
+            } @1697
+            @1699 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1700 return
+        } @1701
+        @1702 if ($zgsh == 109) {
+            @1703 say("钟馗", "辛苦了。还要继续吗？", portrait = "\\head\\天宫\\028.Img", id = "b13203ce02368a8548a0effc")
+            @1704 prompt_choice(speaker = "主角", portrait = "主角", id = "2f227b091fce0dec7864955c", [1 => ("f9ff80f87fa4c553b2040aa4", "继续"), 2 => ("e58d8f368c32d6019b08a455", "领取第十二步奖励")], args = ["主角", "主角", "继续", "领取第十二步奖励", ""])
+            @1705 read_choice($s)
+            @1706 if ($s == 2) {
+                @1707 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1708 return
+            } @1709
+            @1710 if ($强大的鬼魂 < 1) {
+                @1711 say("钟馗", "没有找到强大的鬼魂吗？就在江陵府。", portrait = "\\head\\天宫\\028.Img", id = "db64b51e3501b35334d3734f")
+                @1712 return
+            } @1713
+            @1715 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1716 return
+        } @1717
+        @1719 if ($zgsh == 121) {
+            @1720 say("钟馗", "下面是第二只鬼魂！", portrait = "\\head\\天宫\\028.Img", id = "dba045aa216602e252e8a146")
+            @1721 prompt_choice(speaker = "主角", portrait = "主角", id = "9c8cf34fdb0f49760b9fbab4", [1 => ("79f70def20b4fe52c68ec3cd", "继续"), 2 => ("0c8a94f13cd1ecd421b33aac", "领取第一步奖励")], args = ["主角", "主角", "继续", "领取第一步奖励", ""])
+            @1722 read_choice($s)
+            @1723 if ($s == 2) {
+                @1724 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1725 return
+            } @1726
+            @1728 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1729 return
+        } @1730
+        @1732 if ($zgsh == 122) {
+            @1733 say("钟馗", "下面是第三只鬼魂。", portrait = "\\head\\天宫\\028.Img", id = "5bace663cf54f98f3d4bb913")
+            @1734 prompt_choice(speaker = "主角", portrait = "主角", id = "43c345e0857ba04b63c12434", [1 => ("7156dd0c8a9daff44a00d1eb", "继续"), 2 => ("7e6abf16b554e439253ee011", "领取第二步奖励")], args = ["主角", "主角", "继续", "领取第二步奖励", ""])
+            @1735 read_choice($s)
+            @1736 if ($s == 2) {
+                @1737 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1738 return
+            } @1739
+            @1740 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1741 return
+        } @1742
+        @1744 if ($zgsh == 123) {
+            @1745 say("钟馗", "接着是第四只鬼魂。", portrait = "\\head\\天宫\\028.Img", id = "6e0e722b828cf69cdec418f4")
+            @1746 prompt_choice(speaker = "主角", portrait = "主角", id = "c286ec53186be86ca73664f3", [1 => ("8ca65e1f7e06cf197d34ce6a", "继续"), 2 => ("e6c8c80f1b36838b81758636", "领取第三步奖励")], args = ["主角", "主角", "继续", "领取第三步奖励", ""])
+            @1747 read_choice($s)
+            @1748 if ($s == 2) {
+                @1749 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1750 return
+            } @1751
+            @1752 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1753 return
+        } @1754
+        @1756 if ($zgsh == 124) {
+            @1757 say("钟馗", "接着是第五只鬼魂。", portrait = "\\head\\天宫\\028.Img", id = "bd3c096ac67229555ba4fa4c")
+            @1758 prompt_choice(speaker = "主角", portrait = "主角", id = "7cfbc24f8c34fafd3e1d05db", [1 => ("3e1aae9ca717d06586a15791", "继续"), 2 => ("7744a4e1a470506468587043", "领取第四步奖励")], args = ["主角", "主角", "继续", "领取第四步奖励", ""])
+            @1759 read_choice($s)
+            @1760 if ($s == 2) {
+                @1761 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1762 return
+            } @1763
+            @1764 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1765 return
+        } @1766
+        @1768 if ($zgsh == 125) {
+            @1769 say("钟馗", "第六只鬼魂。", portrait = "\\head\\天宫\\028.Img", id = "238b76b244691df5badfbe55")
+            @1770 prompt_choice(speaker = "主角", portrait = "主角", id = "21d761b13b47235e800600bd", [1 => ("9abb0343545096b07e60f92a", "继续"), 2 => ("a1fd5310a58ada6e3fff277c", "领取第五步奖励")], args = ["主角", "主角", "继续", "领取第五步奖励", ""])
+            @1771 read_choice($s)
+            @1772 if ($s == 2) {
+                @1773 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1774 return
+            } @1775
+            @1776 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1777 return
+        } @1778
+        @1780 if ($zgsh == 126) {
+            @1781 say("钟馗", "这是第七只鬼魂。", portrait = "\\head\\天宫\\028.Img", id = "f9499818bf67cf9fc7420842")
+            @1782 prompt_choice(speaker = "主角", portrait = "主角", id = "5a07bbbfb4b1d3402b6a7573", [1 => ("f319695bcb72bf17eadab85e", "继续"), 2 => ("feefc504e91099b01aa86779", "领取第六步奖励")], args = ["主角", "主角", "继续", "领取第六步奖励", ""])
+            @1783 read_choice($s)
+            @1784 if ($s == 2) {
+                @1785 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1786 return
+            } @1787
+            @1788 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1789 return
+        } @1790
+        @1792 if ($zgsh == 127) {
+            @1793 say("钟馗", "已经是第八只鬼魂。", portrait = "\\head\\天宫\\028.Img", id = "d5de6d0d999d2e55afb6d9cc")
+            @1794 prompt_choice(speaker = "主角", portrait = "主角", id = "bf8a079658637cd8cf99b679", [1 => ("87851eea4534b468dfc6bca1", "继续"), 2 => ("7bafbee89f872e10b159848b", "领取第七步奖励")], args = ["主角", "主角", "继续", "领取第七步奖励", ""])
+            @1795 read_choice($s)
+            @1796 if ($s == 2) {
+                @1797 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1798 return
+            } @1799
+            @1800 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1801 return
+        } @1802
+        @1804 if ($zgsh == 128) {
+            @1805 say("钟馗", "已经是第九只鬼魂。", portrait = "\\head\\天宫\\028.Img", id = "f177420808ae14157626d1f1")
+            @1806 prompt_choice(speaker = "主角", portrait = "主角", id = "f47dd589e37bd6cc1616f5d7", [1 => ("63655fbfb307b80abc514626", "继续"), 2 => ("02f6999e68bd360e26ad652b", "领取第八步奖励")], args = ["主角", "主角", "继续", "领取第八步奖励", ""])
+            @1807 read_choice($s)
+            @1808 if ($s == 2) {
+                @1809 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1810 return
+            } @1811
+            @1812 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1813 return
+        } @1814
+        @1816 if ($zgsh == 129) {
+            @1817 say("钟馗", "这次是第十只鬼魂。", portrait = "\\head\\天宫\\028.Img", id = "4f2cea5d8842cffd91360d70")
+            @1818 prompt_choice(speaker = "主角", portrait = "主角", id = "539150460e594439d94627e4", [1 => ("2d001ebe49fa59ef1271f59c", "继续"), 2 => ("dd4425cc125aeafd37e750f8", "领取第九步奖励")], args = ["主角", "主角", "继续", "领取第九步奖励", ""])
+            @1819 read_choice($s)
+            @1820 if ($s == 2) {
+                @1821 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1822 return
+            } @1823
+            @1824 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1825 return
+        } @1826
+        @1829 if ($zgsh == 130) {
+            @1830 say("钟馗", "已经第十一只鬼魂了。这只鬼魂在仙霞岭，是以NPC的形式存在的，对话后就会开始攻击，小心点。", portrait = "\\head\\天宫\\028.Img", id = "630865de69d88d7741f99d00")
+            @1831 prompt_choice(speaker = "主角", portrait = "主角", id = "e01e3827db6b196a307f0ef5", [1 => ("3b903ecc3ef49d9eb5c8bf34", "继续"), 2 => ("528f10570fbb4ae7e40ad94d", "领取第十步奖励")], args = ["主角", "主角", "继续", "领取第十步奖励", ""])
+            @1832 read_choice($s)
+            @1833 if ($s == 2) {
+                @1834 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1835 return
+            } @1836
+            @1837 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1838 return
+        } @1839
+        @1841 if ($zgsh == 131) {
+            @1842 say("钟馗", "这是第十二只鬼魂。还有一只就完成了。这只鬼魂在武夷山，是以NPC的形式存在的，对话后就会开始攻击，小心点。", portrait = "\\head\\天宫\\028.Img", id = "33b9669ef218a1f61c421b50")
+            @1843 prompt_choice(speaker = "主角", portrait = "主角", id = "ddc988b89f791247d4fdc38d", [1 => ("88f4ec22b1dbade20dab3863", "继续"), 2 => ("c099d1841c493673d5577bff", "领取第十一步奖励")], args = ["主角", "主角", "继续", "领取第十一步奖励", ""])
+            @1844 read_choice($s)
+            @1845 if ($s == 2) {
+                @1846 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1847 return
+            } @1848
+            @1849 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1850 return
+        } @1851
+        @1853 if ($zgsh == 132) {
+            @1854 say("钟馗", "最后一只鬼魂！这只鬼魂在江陵府，是以NPC的形式存在的，对话后就会开始攻击，小心点。", portrait = "\\head\\天宫\\028.Img", id = "78e19a249c343fdb649d0a76")
+            @1855 prompt_choice(speaker = "主角", portrait = "主角", id = "52325cc19b1ad3b2b276584f", [1 => ("65d1a32b10f2044220fd4b17", "继续"), 2 => ("6dca77aab1b70fa9ea319c29", "领取第十二步奖励")], args = ["主角", "主角", "继续", "领取第十二步奖励", ""])
+            @1856 read_choice($s)
+            @1857 if ($s == 2) {
+                @1858 run_task("\\task\\活动\\领捉鬼收魂奖励.txt", target = "task\\活动\\领捉鬼收魂奖励.txt", resolution = "missing")
+                @1859 return
+            } @1860
+            @1861 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1862 return
+        } @1863
+        @1865 if ($zgsh == 133) {
+            @1866 say("钟馗", "终于把宝塔装满了，这是你的奖励。", portrait = "\\head\\天宫\\028.Img", id = "9a41fa6c647b7f61003bc4d3")
+            @1867 run_task("\\task\\活动\\捉鬼收魂奖励.txt", target = "task\\活动\\捉鬼收魂奖励.txt", resolution = "missing")
+            @1868 return
+        } @1869
+    } @1871
+}

@@ -1,0 +1,18 @@
+// Migrated from task\删除任务\商旅虎皮.txt
+#[source(path = "Usr/GameServer/Task/删除任务/商旅虎皮.txt", sha256 = "3bd0f8d8579938bfcc8e11c62be4b8de28b7bdc8099da887b367e847c3e16bf9", bytes = 313, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\删除任务\\商旅虎皮.txt" vpath "\\Task\\删除任务\\商旅虎皮.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 DelTaskLog($商旅虎皮) @raw("DelTaskLog($商旅虎皮)")
+        @4 GetTaskLog($商旅虎皮) @raw("GetTaskLog($商旅虎皮)")
+        @5 if (2 == invalid("", raw = "")) @raw("If(商旅虎皮 >= 2)") {
+            @6 SendMsgToSpc("此任务已经完成") @raw("SendMsgToSpc(\"此任务已经完成\")")
+            @7 return @raw("Return")
+        } @8 @raw("EndIf")
+        @9 TakeItem("白山虎皮", 1) @raw("TakeItem(\"白山虎皮\",1)")
+        @10 DeleTaskLog($商旅虎皮) @raw("DeleTaskLog($商旅虎皮)")
+        @11 SetTaskVar($商旅, 0) @raw("SetTaskVar($商旅,0)")
+        @12 SendMsgToSpc("商旅虎皮已删除") @raw("SendMsgToSpc(\"商旅虎皮已删除\")")
+        @13 AddEffect("\\Skill\\效果\\任务\\004.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\004.txt\")")
+    } @14 @raw("EndProc")
+}

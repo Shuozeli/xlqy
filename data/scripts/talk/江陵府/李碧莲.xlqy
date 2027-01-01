@@ -1,0 +1,12 @@
+// Migrated from talk\江陵府\李碧莲.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/李碧莲.txt", sha256 = "ea5d7e921aedc963c407092dc3c7040b55d521d418524fb572b08d559f2777b2", bytes = 519, encoding = "utf-8-sig")]
+on_talk npc("江陵府/李碧莲") id "talk\\江陵府\\李碧莲.txt" vpath "\\Talk\\江陵府\\李碧莲.txt" {
+    @1 proc Main {
+        @2 say("李碧莲", "我的目标就是成为一名淑女。", portrait = "\\head\\城镇\\小姐\\002.img", id = "b6abb08a7b99972dbe4e075b")
+        @3 say("主角", "那你觉得淑女应该是什么样子的呢？", portrait = "主角", id = "bd50ea43907ce8d6a432b8bf")
+        @4 say("李碧莲", "说话要小声的说，走路要慢慢的走，吃饭要缓缓的吃。", portrait = "\\head\\城镇\\小姐\\002.img", id = "8af02a9f2af822fe163220ec")
+        @5 say("主角", "那淑女做事情呢？", portrait = "主角", id = "f94e22d173c90f25e12a2d87")
+        @6 say("李碧莲", "你好笨啊，人家都是淑女了，还用做事情吗？", portrait = "\\head\\城镇\\小姐\\002.img", id = "d4422479f8fbc5e4d5b8ea40")
+        @7 say("主角", "。。。。。。", portrait = "主角", id = "892a94d76fe978d5fcd54084")
+    } @8
+}

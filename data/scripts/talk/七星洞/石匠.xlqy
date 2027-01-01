@@ -1,0 +1,19 @@
+// Migrated from talk\七星洞\石匠.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\七星洞\\石匠.txt", sha256 = "b605dfad38759040dc76e0ec15a8436cb4a8dce13769f569a1cad194c45dc714", bytes = 415, encoding = "gb18030")]
+on_talk npc("七星洞/石匠") id "talk\\七星洞\\石匠.txt" vpath "\\Talk\\七星洞\\石匠.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("百草学堂", $tmp)
+        @3 if ($tmp == 21) {
+            @4 GetItem("石料订单", 1, $sl)
+            @5 if ($sl < 1) {
+                @6 say("石匠", "工作真辛苦", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "a8c19dbf14113a8cc939bc85")
+                @7 return
+            } @8
+            @9 say("主角", "先生，这是鲁老夫子让我交给你的建学堂用的订单.", portrait = "主角", id = "7d7dcb6f3440ec7cd50ac518")
+            @10 say("石匠", "好的.我这就筹备材料.", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "a566979e72094e367b5969e8")
+            @11 run_task("\\task\\活动\\百草堂奖励.txt", target = "task\\活动\\百草堂奖励.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @14 say("石匠", "累死了，忙死了。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "dfefb71ba9074106b6a615b4")
+    } @15
+}

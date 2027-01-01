@@ -1,0 +1,13 @@
+// Migrated from talk\杭州城\流浪汉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/流浪汉.txt", sha256 = "d757b275c390c7c750f341c1a7eef7f343c1c66ab5dd8c3d9942457821f422c7", bytes = 488, encoding = "utf-8-sig")]
+on_talk npc("杭州城/流浪汉") id "talk\\杭州城\\流浪汉.txt" vpath "\\Talk\\杭州城\\流浪汉.txt" {
+    @1 proc Main {
+        @2 say("主角", "堂堂七尺男儿,为何在路边哭哭啼啼的呢?", portrait = "主角", id = "f5c87ca02ec01ee9d3f09465")
+        @3 say("流浪汉", "想妻心切!", portrait = "\\Head\\城镇\\船夫\\011.img", id = "92efa5a497654c3aeea02fa8")
+        @4 say("主角", "你的妻子呢?", portrait = "主角", id = "9678e0e1422aeccbd837ada4")
+        @5 say("流浪汉", "我将她卖了还了赌债.", portrait = "\\Head\\城镇\\船夫\\011.img", id = "93358b63d853b7ed61c45069")
+        @6 say("主角", "那你还有颜面想她?", portrait = "主角", id = "a02c8537f7a8814b7a219509")
+        @7 say("流浪汉", "因为又没赌本了嘛.", portrait = "\\Head\\城镇\\船夫\\011.img", id = "3397b206aa4a5469f9060455")
+        @8 say("主角", "禽兽不如的家伙!!", portrait = "主角", id = "c687c6635d5674ecd83d382e")
+    } @9
+}

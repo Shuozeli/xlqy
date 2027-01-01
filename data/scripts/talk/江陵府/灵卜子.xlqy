@@ -1,0 +1,597 @@
+// Migrated from talk\江陵府\灵卜子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/灵卜子.txt", sha256 = "8f2e7192bbc545ce76c3cff6692de3ec0b9e6bdd57172fd199fd8616186a05c0", bytes = 21485, encoding = "utf-8-sig")]
+on_talk npc("江陵府/灵卜子") id "talk\\江陵府\\灵卜子.txt" vpath "\\Talk\\江陵府\\灵卜子.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 60) {
+            @4 say("灵卜子", "人算不如天算，天算不如我算，哈哈哈！", portrait = "\\head\\邪派\\新增\\007.Img", id = "d305f22c014380e22ba00934")
+            @5 return
+        } @6
+        @8 if ($寻访鬼卜子 == 1) {
+            @9 say("主角", "你就灵卜子？", portrait = "主角", id = "a61c8ac6f5386f6f84113b04")
+            @10 say("灵卜子", "正是，你是我那笨蛋师弟派来要《冥冥定数》的？", portrait = "\\head\\邪派\\新增\\007.Img", id = "2292aa3a0f029967a2d4f70d")
+            @11 say("主角", "你...你怎么知道的？", portrait = "主角", id = "c379c45d08fcc5e591ba55b2")
+            @12 say("灵卜子", "人算不如天算，天算不如我算，哈哈哈！", portrait = "\\head\\邪派\\新增\\007.Img", id = "2d299f13681830c5d81cddea")
+            @13 say("主角", "废话少说，快将《冥冥定数》交出来。", portrait = "主角", id = "68ad344502661f358b1e01ad")
+            @14 say("灵卜子", "你要我就给，你当我是我那笨蛋师弟鬼卜子么？", portrait = "\\head\\邪派\\新增\\007.Img", id = "ea5f27ef6e0441b35298de0a")
+            @15 say("主角", "那你要怎样才肯将《冥冥定数》交出来？", portrait = "主角", id = "54af8036550e15a2d4371795")
+            @16 say("灵卜子", "很简单，我欣赏有智慧有学问的人，只要你能回答出我的3个问题我就把《冥冥定数》送给你。", portrait = "\\head\\邪派\\新增\\007.Img", id = "f51f3b7a97440778f4ad2b7c")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "a85aa7ee324d0a45f0c8a6fc", [1 => ("4e8b7f67aafeed8864fb7720", "好，我倒要看看是什么样的问题。"), 2 => ("3329d34e34d15a3b1d6611e1", "没工夫理你...")], args = ["主角", "主角", "好，我倒要看看是什么样的问题。", "没工夫理你...", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 call PTT1
+                @21 return
+            } @22
+            @23 if ($Sel == 2) {
+                @24 say("灵卜子", "人算不如天算，天算不如我算，我算你是笨蛋，哈哈哈！", portrait = "\\head\\邪派\\新增\\007.Img", id = "6cb0d94ff29ea553a29a2b80")
+                @25 return
+            } @26
+            @27 return
+        } @28
+        @30 if ($寻访鬼卜子 == 2) {
+            @31 GetItem("《冥冥定数》", 1, $《冥冥定数》)
+            @32 if ($《冥冥定数》 < 1) {
+                @33 say("主角", "我不小心将《冥冥定数》遗失了，这可如何是好。", portrait = "主角", id = "4123f2c0637a38c47cddce91")
+                @34 say("灵卜子", "少侠莫急，好在我这里还有一份抄本，再将此抄本送与少侠便是。", portrait = "\\head\\邪派\\新增\\007.Img", id = "48187d0393719f4db2b9db19")
+                @35 say("主角", "如此甚好！", portrait = "主角", id = "f59b0a9fdb9f4e8e5d1e5fc2")
+                @36 run_task("\\Task\\江陵府\\补寻访鬼卜子的奖励.txt", target = "task\\江陵府\\补寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @37 return
+            } @38
+            @39 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，甘拜下风...", portrait = "\\head\\邪派\\新增\\007.Img", id = "ce9887b4db86f76be2714e24")
+            @40 return
+        } @41
+        @43 if ($寻访鬼卜子 > 2) {
+            @44 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，甘拜下风...", portrait = "\\head\\邪派\\新增\\007.Img", id = "58cac12932f6829f9a0a7354")
+            @45 return
+        } @46
+    } @48
+    @53 proc PTT1 {
+        @54 Random($tmp, 10)
+        @55 if ($tmp == 1) {
+            @56 say("灵卜子", "第一道题：半部春秋。", portrait = "\\head\\邪派\\新增\\007.Img", id = "a7accb734c889aa614c76673")
+            @57 prompt_choice(speaker = "主角", portrait = "主角", id = "4bf203e614f8b3fea657436a", [1 => ("53ce0617c172797df283d66e", "1、香"), 2 => ("bf861e9cde5c931873a6d12a", "2、倍"), 3 => ("14100974d3b3af0643165541", "3、秦")])
+            @58 read_choice($Sel)
+            @59 if ($Sel == 1) {
+                @60 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "73ac9dcad2a3a0089a0a7876")
+                @61 return
+            } @62
+            @63 if ($Sel == 2) {
+                @64 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "971018c160d309a9d6a83171")
+                @65 return
+            } @66
+            @67 if ($Sel == 3) {
+                @68 call PTT2
+                @69 return
+            } @70
+        } @71
+        @73 if ($tmp == 2) {
+            @74 say("灵卜子", "第一道题：一家十一口。", portrait = "\\head\\邪派\\新增\\007.Img", id = "2515a03d81f3b8beaae555af")
+            @75 prompt_choice(speaker = "主角", portrait = "主角", id = "b38be1f8bff95ceb307237bc", [1 => ("8047739362a26da0e419fbcf", "1、早"), 2 => ("ee1f719fbc85bbbd6e626291", "2、香"), 3 => ("feb71fed38ff815425571c7a", "3、吉")])
+            @76 read_choice($Sel)
+            @77 if ($Sel == 1) {
+                @78 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "61059187422d0be6ec834511")
+                @79 return
+            } @80
+            @81 if ($Sel == 2) {
+                @82 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "80984758f56593f3ed469b98")
+                @83 return
+            } @84
+            @85 if ($Sel == 3) {
+                @86 call PTT2
+                @87 return
+            } @88
+        } @89
+        @91 if ($tmp == 3) {
+            @92 say("灵卜子", "第一道题：黄昏前后。", portrait = "\\head\\邪派\\新增\\007.Img", id = "b9d512b64ad61fc8bca1c97f")
+            @93 prompt_choice(speaker = "主角", portrait = "主角", id = "d65705f7377d89fc34135db7", [1 => ("36a2fba43b92a0ef21334f29", "1、苗"), 2 => ("d5166a37ffd2f55cf61ec0fd", "2、旦"), 3 => ("6eb85b48ce5198fed5472461", "3、昔")])
+            @94 read_choice($Sel)
+            @95 if ($Sel == 1) {
+                @96 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "c69ac4ce8b411df5857a6f2b")
+                @97 return
+            } @98
+            @99 if ($Sel == 2) {
+                @100 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "940737cd4e02eb303fd7ab1e")
+                @101 return
+            } @102
+            @103 if ($Sel == 3) {
+                @104 call PTT2
+                @105 return
+            } @106
+        } @107
+        @109 if ($tmp == 4) {
+            @110 say("灵卜子", "第一道题：多多协作。", portrait = "\\head\\邪派\\新增\\007.Img", id = "561cb1b254c7cc35e4f30e3d")
+            @111 prompt_choice(speaker = "主角", portrait = "主角", id = "dd1d47856722c5440ebd8a67", [1 => ("efce3fcd1fa2108ed31c95b8", "1、罗"), 2 => ("146a603c8a28e40e257c126f", "2、众"), 3 => ("c2f1424c3c9c420275c6e726", "3、歹")])
+            @112 read_choice($Sel)
+            @113 if ($Sel == 1) {
+                @114 call PTT2
+                @115 return
+            } @116
+            @117 if ($Sel == 2) {
+                @118 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "2c0732d36a326c39bf881b39")
+                @119 return
+            } @120
+            @121 if ($Sel == 3) {
+                @122 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "949c75b1469b361ad1145310")
+                @123 return
+            } @124
+        } @125
+        @127 if ($tmp == 5) {
+            @128 say("灵卜子", "第一道题：人对人。", portrait = "\\head\\邪派\\新增\\007.Img", id = "f32a25361339d93a50ac086a")
+            @129 prompt_choice(speaker = "主角", portrait = "主角", id = "17636720d7ed3740277d7074", [1 => ("19f07f430d6a12516a6d60a7", "1、从"), 2 => ("1491e0434b16f265ed3b1214", "2、丛"), 3 => ("569cd1a1c117446d367dbf22", "3、众")])
+            @130 read_choice($Sel)
+            @131 if ($Sel == 1) {
+                @132 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "81765f9fdc6fa70fd901c55b")
+                @133 return
+            } @134
+            @135 if ($Sel == 2) {
+                @136 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "a7a275a00a0005c6a1d7842e")
+                @137 return
+            } @138
+            @139 if ($Sel == 3) {
+                @140 call PTT2
+                @141 return
+            } @142
+        } @143
+        @145 if ($tmp == 6) {
+            @146 say("灵卜子", "第一道题：四方归心。", portrait = "\\head\\邪派\\新增\\007.Img", id = "fad6c38ad98347c3e9f518bc")
+            @147 prompt_choice(speaker = "主角", portrait = "主角", id = "8fe863519d7d752d5fce573c", [1 => ("7519fc57fe7eaa7f344039d8", "1、椤"), 2 => ("3a742e2cda4c6f3e299c8e5e", "2、回"), 3 => ("2d584b067fd4036c7fcbc6a5", "3、蕊")])
+            @148 read_choice($Sel)
+            @149 if ($Sel == 1) {
+                @150 call PTT2
+                @151 return
+            } @152
+            @153 if ($Sel == 2) {
+                @154 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "05e2fc1a6658dc0b019f5f1e")
+                @155 return
+            } @156
+            @157 if ($Sel == 3) {
+                @158 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "769e9334a8e3debb7a750734")
+                @159 return
+            } @160
+        } @161
+        @163 if ($tmp == 7) {
+            @164 say("灵卜子", "第一道题：千古一绝。", portrait = "\\head\\邪派\\新增\\007.Img", id = "15e7de88a8b469dee0ff78c5")
+            @165 prompt_choice(speaker = "主角", portrait = "主角", id = "2f9839253b908a426c945bbd", [1 => ("411643133fd0e12ebc2002eb", "1、舌"), 2 => ("b2f0f5998282241c6ae6ceb2", "2、早"), 3 => ("f0d7c15a597570865d2d5044", "3、估")])
+            @166 read_choice($Sel)
+            @167 if ($Sel == 1) {
+                @168 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "3c43e1a4a30eae104ef7d390")
+                @169 return
+            } @170
+            @171 if ($Sel == 2) {
+                @172 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "521ce3f97bd861a79ba5ad52")
+                @173 return
+            } @174
+            @175 if ($Sel == 3) {
+                @176 call PTT2
+                @177 return
+            } @178
+        } @179
+        @181 if ($tmp == 8) {
+            @182 say("灵卜子", "第一道题：春夏之交。", portrait = "\\head\\邪派\\新增\\007.Img", id = "e82da13e59d2fb70f8583d84")
+            @183 prompt_choice(speaker = "主角", portrait = "主角", id = "58fcc8e034abb420f98b2cb8", [1 => ("68619b09549e6d7156a36a1a", "1、旦"), 2 => ("922169f0ae6e316e589a422c", "2、早"), 3 => ("220295e3f5112b426df8cdeb", "3、日")])
+            @184 read_choice($Sel)
+            @185 if ($Sel == 1) {
+                @186 call PTT2
+                @187 return
+            } @188
+            @189 if ($Sel == 2) {
+                @190 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "cfd3d98f9fcd5a3393b267d6")
+                @191 return
+            } @192
+            @193 if ($Sel == 3) {
+                @194 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "cf56cfaefa772b8645ed6a3b")
+                @195 return
+            } @196
+        } @197
+        @199 if ($tmp == 9) {
+            @200 say("灵卜子", "第一道题：岁岁除夕团聚。", portrait = "\\head\\邪派\\新增\\007.Img", id = "31b72a5f5316c7f4b368437c")
+            @201 prompt_choice(speaker = "主角", portrait = "主角", id = "ae77637ff86442bc03508be7", [1 => ("367e98cb1d167321291d22e6", "1、多"), 2 => ("1c47ac62c2d2525ed3edfd94", "2、出"), 3 => ("27f0b9f4afc82b3c81d06417", "3、囱")])
+            @202 read_choice($Sel)
+            @203 if ($Sel == 1) {
+                @204 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "f17421eca6289fa95cadc318")
+                @205 return
+            } @206
+            @207 if ($Sel == 2) {
+                @208 call PTT2
+                @209 return
+            } @210
+            @211 if ($Sel == 3) {
+                @212 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "6361ca3f17f5c5ec2ffad4fa")
+                @213 return
+            } @214
+        } @215
+        @217 if ($tmp == 10) {
+            @218 say("灵卜子", "第一道题：心存不善有口难开。", portrait = "\\head\\邪派\\新增\\007.Img", id = "6e17da9cf259079b5f7facaf")
+            @219 prompt_choice(speaker = "主角", portrait = "主角", id = "c4248de6e3566b658d849e5f", [1 => ("817e802f69548890b0155e07", "1、申"), 2 => ("cd4c48fad1c5832c748e8bac", "2、平"), 3 => ("e595b1a219c63c97841b3c4a", "3、亚")])
+            @220 read_choice($Sel)
+            @221 if ($Sel == 1) {
+                @222 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "83ce7534d3ffbbe414ab9e46")
+                @223 return
+            } @224
+            @225 if ($Sel == 2) {
+                @226 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "e0b6a570a22bd9305af27c81")
+                @227 return
+            } @228
+            @229 if ($Sel == 3) {
+                @230 call PTT2
+                @231 return
+            } @232
+        } @233
+    } @234
+    @245 proc PTT2 {
+        @246 Random($tmp, 10)
+        @248 if ($tmp == 1) {
+            @249 say("灵卜子", "第二道题：月色灯山满帝都，的下一句是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "c75e75672303f3bbf4fb4cb9")
+            @250 prompt_choice(speaker = "主角", portrait = "主角", id = "35a108e558c65c1580dced9f", [1 => ("833875295c7924c065d31fa9", "1、宝马香车拾坠钿"), 2 => ("ea22acd086955176d46f0092", "2、香车宝盖隘通衢"), 3 => ("518679a613650e41c78bd34a", "3、明月多应在故乡")])
+            @251 read_choice($Sel)
+            @252 if ($Sel == 1) {
+                @253 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "87a517df9379dfea4503259f")
+                @254 return
+            } @255
+            @256 if ($Sel == 2) {
+                @257 call PTT3
+                @258 return
+            } @259
+            @260 if ($Sel == 3) {
+                @261 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "b3f61eba8f43cf2d4f45aa1b")
+                @262 return
+            } @263
+        } @264
+        @266 if ($tmp == 2) {
+            @267 say("灵卜子", "第二道题：缛彩遥分地，繁光远缀天。出自卢照邻的《十五夜观灯》，请问作者所属朝代是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "d92aa33ff193b2a42d3d17ae")
+            @268 prompt_choice(speaker = "主角", portrait = "主角", id = "36c12a041ae65e765385a2c9", [1 => ("030f640457a240de532e42cb", "1、明代"), 2 => ("58df6e225cb4d377645bd2a6", "2、南北朝"), 3 => ("22b1f127d1b6c16642dcc6b0", "3、唐代")])
+            @269 read_choice($Sel)
+            @270 if ($Sel == 1) {
+                @271 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "25699400f9c7fef8084d951b")
+                @272 return
+            } @273
+            @274 if ($Sel == 2) {
+                @275 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "5728d86a7750e835f2f32620")
+                @276 return
+            } @277
+            @278 if ($Sel == 3) {
+                @279 call PTT3
+                @280 return
+            } @281
+        } @282
+        @284 if ($tmp == 3) {
+            @285 say("灵卜子", "第二道题：东风夜放花千树，更吹落，星如雨。的下一句是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "c5c369640e0fe18ab6ef1823")
+            @286 prompt_choice(speaker = "主角", portrait = "主角", id = "2d97336c2b3693b15d81f8f8", [1 => ("f9933b5501095f8aa00a740f", "1、蛾儿雪柳黄金缕，笑语盈盈暗香去。"), 2 => ("1a614218c1f2fced37374fca", "2、宝马雕车香满路，凤箫声动，壶光转，一夜鱼龙舞。"), 3 => ("1f5b1bc4b34311931b8557de", "3、月满冰轮，灯烧陆海，人踏春阳。")])
+            @287 read_choice($Sel)
+            @288 if ($Sel == 1) {
+                @289 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "75a84203ef941c57914ba977")
+                @290 return
+            } @291
+            @292 if ($Sel == 2) {
+                @293 call PTT3
+                @294 return
+            } @295
+            @296 if ($Sel == 3) {
+                @297 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "9df50d73b9ba57f51bba5afb")
+                @298 return
+            } @299
+        } @300
+        @302 if ($tmp == 4) {
+            @303 say("灵卜子", "第二道题：去年元夜时，花市灯如昼。月到柳梢头，人约黄昏后。的作者是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "23e8e3862257fb422699e033")
+            @304 prompt_choice(speaker = "主角", portrait = "主角", id = "06843a0f944ce754abf5ab5f", [1 => ("10e21b6e8218c4d08bdcc249", "1、辛弃疾"), 2 => ("527ece06146c4db279eb7555", "2、欧阳修"), 3 => ("fbbfea623782d91e7e8e5aca", "3、元好问")])
+            @305 read_choice($Sel)
+            @306 if ($Sel == 1) {
+                @307 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "7abfbcb591d6ed1788f82bdc")
+                @308 return
+            } @309
+            @310 if ($Sel == 2) {
+                @311 call PTT3
+                @312 return
+            } @313
+            @314 if ($Sel == 3) {
+                @315 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "6092319146f237d08734d6d6")
+                @316 return
+            } @317
+        } @318
+        @320 if ($tmp == 5) {
+            @321 say("灵卜子", "第二道题：五更飞梦渡鲲洋 ,的上一句是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "b8dc4ea96b0c5b3746891aae")
+            @322 prompt_choice(speaker = "主角", portrait = "主角", id = "398dabad6affc0fb5d158aa5", [1 => ("db557f92e0c6cb554f2d5dcc", "1、欲向海天寻月去"), 2 => ("fb05f1c168abfd89fdbff2b2", "2、明月多应在故乡"), 3 => ("0c9f59caaefba054e1f93432", "3、出海鲛珠犹带水")])
+            @323 read_choice($Sel)
+            @324 if ($Sel == 1) {
+                @325 call PTT3
+                @326 return
+            } @327
+            @328 if ($Sel == 2) {
+                @329 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "262321e7a85611ef795c71de")
+                @330 return
+            } @331
+            @332 if ($Sel == 3) {
+                @333 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "6fa63de49d403fa4cf81f939")
+                @334 return
+            } @335
+        } @336
+        @338 if ($tmp == 6) {
+            @339 say("灵卜子", "第二道题：正怜火树千春妍，忽见清辉映月阑.出自：", portrait = "\\head\\邪派\\新增\\007.Img", id = "fe119487154e63325d8693aa")
+            @340 prompt_choice(speaker = "主角", portrait = "主角", id = "800c442956b2f5c7554eb962", [1 => ("406b9aa067b7470c594a6bc9", "1、符曾《上元竹枝词》"), 2 => ("f19d94e02d5a9232ba50c2d6", "2、唐顺之《元夕影永冰灯》"), 3 => ("719555dbef34e8b29d31335f", "3、丘逢甲《元夕无月》")])
+            @341 read_choice($Sel)
+            @342 if ($Sel == 1) {
+                @343 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "82942cb56b09fb9b2b4fdb56")
+                @344 return
+            } @345
+            @346 if ($Sel == 2) {
+                @347 call PTT3
+                @348 return
+            } @349
+            @350 if ($Sel == 3) {
+                @351 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "5d4303d99e4e855bc51d8621")
+                @352 return
+            } @353
+        } @354
+        @356 if ($tmp == 7) {
+            @357 say("灵卜子", "第二道题：众里寻他千百度，的下一句是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "94d8c040efbda0e8f3f85132")
+            @358 prompt_choice(speaker = "主角", portrait = "主角", id = "f1fce178ba1001ee8fcb210d", [1 => ("81cef39d6ab6f1d8a766e9eb", "1、笑语盈盈暗香去"), 2 => ("f3ea04582ca9c821d12d2768", "2、蓦然回首，那人却在，灯火阑珊处。"), 3 => ("87990bae68291ca84bf35661", "3、花市如灯昼")])
+            @359 read_choice($Sel)
+            @360 if ($Sel == 1) {
+                @361 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "3a2dd271b52e5f26b80b0daf")
+                @362 return
+            } @363
+            @364 if ($Sel == 2) {
+                @365 call PTT3
+                @366 return
+            } @367
+            @368 if ($Sel == 3) {
+                @369 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "a95bce22598ffef08eb66016")
+                @370 return
+            } @371
+        } @372
+        @374 if ($tmp == 8) {
+            @375 say("灵卜子", "第二道题：宋代姜白石诗曰：贵客钩帘看御街，市中珍品一时来。诗中‘珍品’指：", portrait = "\\head\\邪派\\新增\\007.Img", id = "05881fce183e804d0e749865")
+            @376 prompt_choice(speaker = "主角", portrait = "主角", id = "7f7f348c99e627b589db007c", [1 => ("0df246164c430f22b6488c67", "1、明月"), 2 => ("ddc6fca3d2771291c496b5a4", "2、月饼"), 3 => ("309d5e5858b84537875721da", "3、元宵")])
+            @377 read_choice($Sel)
+            @378 if ($Sel == 1) {
+                @379 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "b2095ea2588beafd9c069d78")
+                @380 return
+            } @381
+            @382 if ($Sel == 2) {
+                @383 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "48676274788bed3ceac012e5")
+                @384 return
+            } @385
+            @386 if ($Sel == 3) {
+                @387 call PTT3
+                @388 return
+            } @389
+        } @390
+        @392 if ($tmp == 9) {
+            @393 say("灵卜子", "第二道题：诗句‘千门开锁万灯明，正月中旬动地京。’描写的是什么节日的景象", portrait = "\\head\\邪派\\新增\\007.Img", id = "79f9b017cc529ca19021f56f")
+            @394 prompt_choice(speaker = "主角", portrait = "主角", id = "572e150064237d5b4733aade", [1 => ("69d943d531a010f7b6ba990b", "1、中秋节"), 2 => ("2daf80e764ca2f52757909d4", "2、元宵节"), 3 => ("5d0114aeac132fb7f1abb0e1", "3、旧历新年")])
+            @395 read_choice($Sel)
+            @396 if ($Sel == 1) {
+                @397 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "ced6bcb8da787d7f45c8b57b")
+                @398 return
+            } @399
+            @400 if ($Sel == 2) {
+                @401 call PTT3
+                @402 return
+            } @403
+            @404 if ($Sel == 3) {
+                @405 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "d346d34150c679cdab2debf9")
+                @406 return
+            } @407
+        } @408
+        @410 if ($tmp == 10) {
+            @411 say("灵卜子", "第二道题：接汉疑星落，下句是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "1c8652f505fe36222935c3a9")
+            @412 prompt_choice(speaker = "主角", portrait = "主角", id = "8eda74a0362781e35131d31e", [1 => ("7108a55941f012b0019ddcd5", "1、来映九枝前"), 2 => ("f2efe09a366dd7106a3da145", "2、兰红艳早年"), 3 => ("f1d63f239ff3d8e1a9787dcc", "3、依楼似月悬")])
+            @413 read_choice($Sel)
+            @414 if ($Sel == 1) {
+                @415 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "35e4d926ed2690e791ae3483")
+                @416 return
+            } @417
+            @418 if ($Sel == 2) {
+                @419 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "3b557f5ff55394ee79ac1a04")
+                @420 return
+            } @421
+            @422 if ($Sel == 3) {
+                @423 call PTT3
+                @424 return
+            } @425
+        } @426
+    } @428
+    @439 proc PTT3 {
+        @440 Random($tmp, 10)
+        @442 if ($tmp == 1) {
+            @443 say("灵卜子", "第三道题：日出满山去，黄昏归满堂，年年出新主，日日采花郎。形容的是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "0ee81c3bbe31d923258e99cb")
+            @444 prompt_choice(speaker = "主角", portrait = "主角", id = "6bbdde85206a96a8b7b19f2e", [1 => ("597fffa6d45ffbbd3e5044b6", "1、蜜蜂"), 2 => ("870cf02fe8172d5828747749", "2、蝴蝶"), 3 => ("f4a238bffce57a2fd2156e05", "3、蛾子")])
+            @445 read_choice($Sel)
+            @446 if ($Sel == 1) {
+                @447 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "2f3dbc46831014342411455f")
+                @448 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @449 SetTaskVar($寻访鬼卜子, 2)
+                @450 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @451 return
+            } @452
+            @453 if ($Sel == 2) {
+                @454 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "34660d4615bce0e605238d68")
+                @455 return
+            } @456
+            @457 if ($Sel == 3) {
+                @458 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "39fc8d243cd2ab4c7abae2b0")
+                @459 return
+            } @460
+        } @461
+        @463 if ($tmp == 2) {
+            @464 say("灵卜子", "第三道题：‘芭蕾舞’是从哪国传进的外来语？", portrait = "\\head\\邪派\\新增\\007.Img", id = "8a36f0d6b59500dd4cedad4b")
+            @465 prompt_choice(speaker = "主角", portrait = "主角", id = "4ca43c05b13195d87269f2a7", [1 => ("39e6ff2b932ca0165acb3ba7", "1、英国"), 2 => ("02191edb34279bd55cf6a15b", "2、法国"), 3 => ("bb2f05853ea56e08ab0c0acd", "3、美国")])
+            @466 read_choice($Sel)
+            @467 if ($Sel == 1) {
+                @468 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "10279cb34ba1f61e2a0863e8")
+                @469 return
+            } @470
+            @471 if ($Sel == 2) {
+                @472 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "dd9c050841b4b22c282700bb")
+                @473 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @474 SetTaskVar($寻访鬼卜子, 2)
+                @475 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @476 return
+            } @477
+            @478 if ($Sel == 3) {
+                @479 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "adf3645d17605a25adb01724")
+                @480 return
+            } @481
+        } @482
+        @484 if ($tmp == 3) {
+            @485 say("灵卜子", "第三道题：藏历新年，人们见面时都要说‘扎西德勒’是什么意思？", portrait = "\\head\\邪派\\新增\\007.Img", id = "36188ba68f3fdbfdcd7b623f")
+            @486 prompt_choice(speaker = "主角", portrait = "主角", id = "ba2f8f8281014748ea720a75", [1 => ("3740c0abb23e314557c1cb2e", "1、吉祥如意"), 2 => ("79d97d11ed11179aa9861cb6", "2、万事如意"), 3 => ("1105c153a5475e29dec74f86", "3、吉祥幸福")])
+            @487 read_choice($Sel)
+            @488 if ($Sel == 1) {
+                @489 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "8f27afc435684dc2c8e4a0e2")
+                @490 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @491 SetTaskVar($寻访鬼卜子, 2)
+                @492 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @493 return
+            } @494
+            @495 if ($Sel == 2) {
+                @496 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "8f7f7a5a8a6f7fe89e90799e")
+                @497 return
+            } @498
+            @499 if ($Sel == 3) {
+                @500 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "8d66493f5fdc8258aaaeb950")
+                @501 return
+            } @502
+        } @503
+        @505 if ($tmp == 4) {
+            @506 say("灵卜子", "第三道题：元宵节什么时候就有了？", portrait = "\\head\\邪派\\新增\\007.Img", id = "a5fd446513f6c4ed534c3e2a")
+            @507 prompt_choice(speaker = "主角", portrait = "主角", id = "9e4243b7c86516661774bf17", [1 => ("69f3afa0d097b36875fa58d0", "1、东汉"), 2 => ("610ef2341cbd23371baf8438", "2、春秋"), 3 => ("b25cd25309baf4fe13532508", "3、西汉")])
+            @508 read_choice($Sel)
+            @509 if ($Sel == 1) {
+                @510 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "699340d5fd948202786b6b0a")
+                @511 return
+            } @512
+            @513 if ($Sel == 2) {
+                @514 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "53f5c3a84c9a26a0a8ba737b")
+                @515 return
+            } @516
+            @517 if ($Sel == 3) {
+                @518 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "06752f50de6f3d6da3794ab3")
+                @519 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @520 SetTaskVar($寻访鬼卜子, 2)
+                @521 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @522 return
+            } @523
+        } @524
+        @526 if ($tmp == 5) {
+            @527 say("灵卜子", "第三道题：元宵节还有‘走百病’的习俗，下列哪个不是元宵节的习俗：", portrait = "\\head\\邪派\\新增\\007.Img", id = "89220ce6393823742869e25a")
+            @528 prompt_choice(speaker = "主角", portrait = "主角", id = "f4b50f7c8c6b2a6320900d1a", [1 => ("11165c22d57a11e34b2400ad", "1、‘烤百病’"), 2 => ("93a9b154dbf1c1fde42b963b", "2、‘驱百病’"), 3 => ("9f47f460d37f03091bfcbcbc", "3、‘散百病’")])
+            @529 read_choice($Sel)
+            @530 if ($Sel == 1) {
+                @531 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "95ddfdb6362b4d93393c1783")
+                @532 return
+            } @533
+            @534 if ($Sel == 2) {
+                @535 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "ea1166d18f6d6ffc30bccbe5")
+                @536 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @537 SetTaskVar($寻访鬼卜子, 2)
+                @538 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @539 return
+            } @540
+            @541 if ($Sel == 3) {
+                @542 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "1e94ffb4a882601de0cf5bbb")
+                @543 return
+            } @544
+        } @545
+        @547 if ($tmp == 6) {
+            @548 say("灵卜子", "第三道题：黄酒名品‘加饭酒’的产地在哪？", portrait = "\\head\\邪派\\新增\\007.Img", id = "29429cb4c313b06bade80017")
+            @549 prompt_choice(speaker = "主角", portrait = "主角", id = "4278a04cad557b8b36250806", [1 => ("aa161a86f9f9b5a5309a59e0", "1、浙江"), 2 => ("98419ea1ad3f17879f73f20b", "2、江苏"), 3 => ("e888c15f93b3adaa4f928933", "3、武汉")])
+            @550 read_choice($Sel)
+            @551 if ($Sel == 1) {
+                @552 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "9277b5369c0f1904ecfbb24e")
+                @553 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @554 SetTaskVar($寻访鬼卜子, 2)
+                @555 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @556 return
+            } @557
+            @558 if ($Sel == 2) {
+                @559 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "f94e151830e32865f8fd12fc")
+                @560 return
+            } @561
+            @562 if ($Sel == 3) {
+                @563 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "711ffff3c44f172347321dc9")
+                @564 return
+            } @565
+        } @566
+        @568 if ($tmp == 7) {
+            @569 say("灵卜子", "第三道题：目前人类已知的最软的石头是：", portrait = "\\head\\邪派\\新增\\007.Img", id = "c6235f1fdc65b03652c0779d")
+            @570 prompt_choice(speaker = "主角", portrait = "主角", id = "c60fc5ee001691f1bf87e7bc", [1 => ("c3b9967fb6b9612e470822aa", "1、墨石"), 2 => ("23d6993192efe01448b8e40f", "2、滑石"), 3 => ("d34c918c3cc435cc58eceb5d", "3、石灰石")])
+            @571 read_choice($Sel)
+            @572 if ($Sel == 1) {
+                @573 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "1729fbf46da7cd729e8121b2")
+                @574 return
+            } @575
+            @576 if ($Sel == 2) {
+                @577 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "0b4b963e7c1296d3066dad76")
+                @578 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @579 SetTaskVar($寻访鬼卜子, 2)
+                @580 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @581 return
+            } @582
+            @583 if ($Sel == 3) {
+                @584 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "3f68680e5bf86c20b8cddf25")
+                @585 return
+            } @586
+        } @587
+        @589 if ($tmp == 8) {
+            @590 say("灵卜子", "第三道题：‘建元’是我国哪一个皇帝使用的年号？", portrait = "\\head\\邪派\\新增\\007.Img", id = "c393171a534db3e02be4c3a8")
+            @591 prompt_choice(speaker = "主角", portrait = "主角", id = "1b1d6d20ef62d20db7fefebf", [1 => ("d8458c110079705ce68fe51b", "1、汉文帝"), 2 => ("98582ee403ea20404bb44cc6", "2、汉高宗"), 3 => ("50e536555ba8cd1622c61026", "3、汉武帝")])
+            @592 read_choice($Sel)
+            @593 if ($Sel == 1) {
+                @594 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "db5c359b7e3af54f9dd2f87e")
+                @595 return
+            } @596
+            @597 if ($Sel == 2) {
+                @598 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "560195d688ae87411d2f9c25")
+                @599 return
+            } @600
+            @601 if ($Sel == 3) {
+                @602 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "6ff9aede3b0cc0a80fdafc51")
+                @603 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @604 SetTaskVar($寻访鬼卜子, 2)
+                @605 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @606 return
+            } @607
+        } @608
+        @610 if ($tmp == 9) {
+            @611 say("灵卜子", "第三道题：最早的血压计用于测量谁的血压？", portrait = "\\head\\邪派\\新增\\007.Img", id = "6977857826720cf5e91c3886")
+            @612 prompt_choice(speaker = "主角", portrait = "主角", id = "4bab451343898c9500fd8b42", [1 => ("96c35a24496f6b0c507dbbba", "1、狗"), 2 => ("9faf5bc6c9369beb741e53d2", "2、马"), 3 => ("4d5c066afaaf94412fc6bca6", "3、猪")])
+            @613 read_choice($Sel)
+            @614 if ($Sel == 1) {
+                @615 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "308c4d725c38f1d78379c5a0")
+                @616 return
+            } @617
+            @618 if ($Sel == 2) {
+                @619 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "934374ac6e80cef5ea4fd72e")
+                @620 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @621 SetTaskVar($寻访鬼卜子, 2)
+                @622 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @623 return
+            } @624
+            @625 if ($Sel == 3) {
+                @626 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "207ab23771fd16f472e059c8")
+                @627 return
+            } @628
+        } @629
+        @631 if ($tmp == 10) {
+            @632 say("灵卜子", "第三道题：每一个少数民族都有自己喜爱的颜色，生长在大草原的蒙古族喜爱：", portrait = "\\head\\邪派\\新增\\007.Img", id = "06e3133198035b5cdaaa0e4c")
+            @633 prompt_choice(speaker = "主角", portrait = "主角", id = "2c71a8dc2d078253f1259de8", [1 => ("bcceacf08758931224a5cc88", "1、绿色"), 2 => ("58f7ca2763488fcc51706d11", "2、白色"), 3 => ("663c0c38ae49f989a4139e29", "3、红色")])
+            @634 read_choice($Sel)
+            @635 if ($Sel == 1) {
+                @636 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "cf77820adc9a4bfb2fce5148")
+                @637 return
+            } @638
+            @639 if ($Sel == 2) {
+                @640 say("灵卜子", "少侠果然是人中龙凤，在下甘拜下风，我愿交出《冥冥定数》！", portrait = "\\head\\邪派\\新增\\007.Img", id = "0e1376f3ca4b88aa1ba3d0da")
+                @641 run_task("\\Task\\江陵府\\寻访鬼卜子的奖励.txt", target = "task\\江陵府\\寻访鬼卜子的奖励.txt", resolution = "resolved")
+                @642 SetTaskVar($寻访鬼卜子, 2)
+                @643 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @644 return
+            } @645
+            @646 if ($Sel == 3) {
+                @647 say("灵卜子", "这么简单的题都不会还想要《冥冥定数》？", portrait = "\\head\\邪派\\新增\\007.Img", id = "379da667bdb195bd45623c27")
+                @648 return
+            } @649
+        } @650
+    } @652
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\三昧真火.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/三昧真火.txt", sha256 = "c7c7f41899c6ec865debdd500b3984685906eeba18062a26989880b95ae60abb", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\三昧真火.txt" vpath "\\Task\\技能\\战斗技能\\三昧真火.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 160) {
+            @4 return
+        } @5
+        @6 TakeGold(160)
+        @8 AddSkill("\\Skill\\儒家\\火系\\014.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

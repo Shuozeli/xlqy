@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\人头妖.txt
+#[source(path = "Usr/GameServer/Task/删除任务/人头妖.txt", sha256 = "5f795bcec2e1fae50fc390e7b7866da7275fbc57c49a589dcfad94cfaeae77c3", bytes = 205, encoding = "utf-8-sig")]
+script server "task\\删除任务\\人头妖.txt" vpath "\\Task\\删除任务\\人头妖.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($人头妖)
+        @3 if ($人头妖 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($人头妖)
+        @8 SetTaskVar($人头妖, 0)
+        @9 SendMsgToSpc("人头妖已删除")
+    } @10
+}

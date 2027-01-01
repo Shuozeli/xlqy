@@ -1,0 +1,13 @@
+// Migrated from task\技能\生活技能\造武器.txt
+#[source(path = "Usr/GameServer/Task/技能/生活技能/造武器.txt", sha256 = "c58665c6ca0cd6fa80388c2ec118202f7369450cb88a2e7b85f4bb3a22c3e47d", bytes = 162, encoding = "utf-8-sig")]
+script server "task\\技能\\生活技能\\造武器.txt" vpath "\\Task\\技能\\生活技能\\造武器.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 120) {
+            @5 return
+        } @6
+        @7 TakeGold(120)
+        @8 AddSkill("\\Skill\\生活\\武器.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @10
+}

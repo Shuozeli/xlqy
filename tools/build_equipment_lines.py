@@ -32,7 +32,7 @@ from pathlib import Path
 GAME_ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY_ROOT = GAME_ROOT.parent
 CATALOGUE = REPOSITORY_ROOT / "xlqy3/data/items/catalogue.json"
-TASK_IR = GAME_ROOT / "data/tasks/task_ir.json"
+TASK_IR = GAME_ROOT / "data/tasks/scripts.fbs"
 OUTPUT = GAME_ROOT / "data/items/equipment_lines.json"
 
 FORMAT = "xlqy-equipment-lines"
@@ -80,6 +80,14 @@ LINT_STATS = ["attack0", "attack1", "defend0", "defend1", "accuracy", "dodge",
 
 class DeclarationError(ValueError):
     pass
+
+
+def load_task_ir(path: Path) -> dict:
+    if path.suffix == ".fbs":
+        sys.path.insert(0, str(GAME_ROOT / "tools"))
+        import script_ir  # noqa: E402
+        return script_ir.load_scripts(path)
+    return load_json(path)
 
 
 def load_json(path: Path):
@@ -291,7 +299,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--check", action="store_true", help="fail if the declaration is stale")
     args = parser.parse_args(argv)
-    text = render(build(load_json(args.catalogue), load_json(args.task_ir)))
+    text = render(build(load_json(args.catalogue), load_task_ir(args.task_ir)))
     if args.check:
         if not args.output.exists() or args.output.read_text(encoding="utf-8") != text:
             print(f"{args.output} is stale; rerun tools/build_equipment_lines.py", file=sys.stderr)

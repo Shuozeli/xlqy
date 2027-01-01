@@ -1,0 +1,23 @@
+// Migrated from task\杭州城\寻找蓝迦.txt
+#[source(path = "Usr/GameServer/Task/杭州城/寻找蓝迦.txt", sha256 = "85435fac7dd8d29bc870d04d447d8cdf8ab68ace8676d28b9fb7cfc32344d5b3", bytes = 444, encoding = "utf-8-sig")]
+script server "task\\杭州城\\寻找蓝迦.txt" vpath "\\Task\\杭州城\\寻找蓝迦.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【八仙】寻找蓝迦)
+        @4 if ($【八仙】寻找蓝迦 == 0) {
+            @5 GiveItem("莫再提的信物", 1)
+            @6 SetTaskLog($【八仙】寻找蓝迦, 1)
+            @7 SetTaskVar($手足情深, 8)
+            @8 return
+        } @9
+        @11 if ($【八仙】寻找蓝迦 == 1) {
+            @12 GetItem("莫再提的信物", 1, $信物)
+            @13 if ($信物 < 1) {
+                @14 return
+            } @15
+            @16 TakeItem("莫再提的信物", 1)
+            @17 SetTaskLog($【八仙】寻找蓝迦, 2)
+            @18 SetTaskVar($手足情深, 9)
+            @19 return
+        } @20
+    } @21
+}

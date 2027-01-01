@@ -1,0 +1,193 @@
+// Migrated from task\飞升\四飞飞魔.txt
+#[source(path = "Usr/GameServer/Task/飞升/四飞飞魔.txt", sha256 = "e5c9f75e1a53a16815474e934dfdf6a4d963775571b7059ee222a75694433f16", bytes = 4183, encoding = "utf-8-sig")]
+script server "task\\飞升\\四飞飞魔.txt" vpath "\\Task\\飞升\\四飞飞魔.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($殊途同归之飞魔)
+        @3 GetLevel($L)
+        @4 if ($L < 90) {
+            @5 SendMsgToSpc("您的等级不足90级")
+            @6 return
+        } @7
+        @9 GetClassLevel($Cl)
+        @10 if ($Cl != 3) {
+            @11 SendMsgToSpc("您不是三飞玩家，不能进行四次飞升")
+            @12 return
+        } @13
+        @15 GetClassType($Cp)
+        @16 if ($Cp != 2) {
+            @17 return
+        } @18
+        @20 GetNumen($N)
+        @21 if ($N < 150000) {
+            @22 SendMsgToSpc("您的元神不足15万")
+            @23 return
+        } @24
+        @25 GetFame($F)
+        @26 if ($F < 500) {
+            @27 SendMsgToSpc("您的声望不足500")
+            @28 return
+        } @29
+        @31 if ($殊途同归之飞魔 == 0) {
+            @32 GetNpcNum("魔尊", $N)
+            @33 if ($N < 1) {
+                @34 SendMsgToSpc("您的附近没有魔尊")
+                @35 return
+            } @36
+            @37 GiveItem("粮草", 1)
+            @38 SetTaskLog($殊途同归之飞魔, 1)
+            @39 return
+        } @40
+        @42 if ($殊途同归之飞魔 == 1) {
+            @43 GetNpcNum("魔刀将", $N)
+            @44 if ($N < 1) {
+                @45 SendMsgToSpc("您的附近没有魔刀将")
+                @46 return
+            } @47
+            @48 GetItem("粮草", 1, $WZ)
+            @49 if ($WZ < 1) {
+                @50 SendMsgToSpc("您没有携带粮草")
+                @51 return
+            } @52
+            @53 TakeItem("粮草", 1)
+            @54 DeleteNpc("魔界刀将")
+            @55 AddNpc("魔界刀将")
+            @56 AddNpc("魔界刀将")
+            @57 SetKillNum($魔界刀将, 0)
+            @58 SetTaskLog($殊途同归之飞魔, 2)
+            @59 return
+        } @60
+        @62 if ($殊途同归之飞魔 == 2) {
+            @63 GetNpcNum("魔刀将", $N)
+            @64 if ($N < 1) {
+                @65 SendMsgToSpc("您的身边没有魔刀将")
+                @66 return
+            } @67
+            @68 GetKillNum($魔界刀将)
+            @69 if ($魔界刀将 < 2) {
+                @70 DeleteNpc("魔界刀将")
+                @71 AddNpc("魔界刀将")
+                @72 AddNpc("魔界刀将")
+                @73 return
+            } @74
+            @75 DelKillNpc("魔界刀将")
+            @76 SetTaskLog($殊途同归之飞魔, 3)
+            @77 return
+        } @78
+        @80 if ($殊途同归之飞魔 == 3) {
+            @81 GetNpcNum("神君", $N)
+            @82 if ($N < 1) {
+                @83 SendMsgToSpc("您的身边没有神君")
+                @84 return
+            } @85
+            @86 SetTaskLog($殊途同归之飞魔, 4)
+            @87 return
+        } @88
+        @90 if ($殊途同归之飞魔 == 4) {
+            @91 GetNpcNum("神君", $N)
+            @92 if ($N < 1) {
+                @93 SendMsgToSpc("您的身边没有NPC神君")
+                @94 return
+            } @95
+            @96 GetItem("蟹肉烧麦", 10, $N)
+            @97 if ($N < 10) {
+                @98 SendMsgToSpc("您身上没有携带足够的蟹肉烧麦")
+                @99 return
+            } @100
+            @101 TakeItem("蟹肉烧麦", 10)
+            @102 SetTaskLog($殊途同归之飞魔, 5)
+            @103 return
+        } @104
+        @106 if ($殊途同归之飞魔 == 5) {
+            @107 GetNpcNum("魔界统领", $N)
+            @108 if ($N < 1) {
+                @109 SendMsgToSpc("您的身边没有魔界统领")
+                @110 return
+            } @111
+            @112 DeleteNpc("魔界统领真身")
+            @113 DeleteNpc("魔帅侍卫")
+            @114 AddNpc("魔界统领真身")
+            @115 AddNpc("魔帅侍卫")
+            @116 AddNpc("魔帅侍卫")
+            @117 AddNpc("魔帅侍卫")
+            @118 SetKillNum($魔界统领真身, 0)
+            @119 SetTaskLog($殊途同归之飞魔, 6)
+            @120 return
+        } @121
+        @123 if ($殊途同归之飞魔 == 6) {
+            @124 GetKillNum($魔界统领真身)
+            @125 if ($魔界统领真身 < 1) {
+                @126 DeleteNpc("魔界统领真身")
+                @127 DeleteNpc("魔帅侍卫")
+                @128 AddNpc("魔界统领真身")
+                @129 AddNpc("魔帅侍卫")
+                @130 AddNpc("魔帅侍卫")
+                @131 AddNpc("魔帅侍卫")
+                @132 return
+            } @133
+            @134 DelKillNpc("魔界统领真身")
+            @135 SetTaskLog($殊途同归之飞魔, 7)
+            @136 GiveItem("血令", 1)
+            @137 return
+        } @138
+        @140 if ($殊途同归之飞魔 == 7) {
+            @142 GetNpcNum("神君", $N)
+            @143 if ($N < 1) {
+                @144 SendMsgToSpc("您的身边没有NPC神君")
+                @145 return
+            } @146
+            @147 GetItem("血令", 1, $hf)
+            @148 if ($hf < 1) {
+                @149 SendMsgToSpc("您身上没有血令")
+                @150 return
+            } @151
+            @152 SetTaskLog($殊途同归之飞魔, 8)
+            @153 TakeItem("血令", 1)
+            @154 return
+        } @155
+        @157 if ($殊途同归之飞魔 == 8) {
+            @158 GetNpcNum("神君", $N)
+            @159 if ($N < 1) {
+                @160 SendMsgToSpc("您的身边没有NPC神君")
+                @161 return
+            } @162
+            @163 GetItem("金灵石", 100, $JL)
+            @164 if ($JL < 100) {
+                @165 SendMsgToSpc("您身上的金灵石不足100个")
+                @166 return
+            } @167
+            @168 GetItem("木灵石", 100, $JL)
+            @169 if ($JL < 100) {
+                @170 SendMsgToSpc("您身上的木灵石不足100个")
+                @171 return
+            } @172
+            @173 GetItem("水灵石", 100, $JL)
+            @174 if ($JL < 100) {
+                @175 SendMsgToSpc("您身上的水灵石不足100个")
+                @176 return
+            } @177
+            @178 GetItem("火灵石", 100, $JL)
+            @179 if ($JL < 100) {
+                @180 SendMsgToSpc("您身上的火灵石不足100个")
+                @181 return
+            } @182
+            @183 GetItem("土灵石", 100, $JL)
+            @184 if ($JL < 100) {
+                @185 SendMsgToSpc("您身上的土灵石不足100个")
+                @186 return
+            } @187
+            @188 TakeItem("金灵石", 100)
+            @189 TakeItem("木灵石", 100)
+            @190 TakeItem("水灵石", 100)
+            @191 TakeItem("火灵石", 100)
+            @192 TakeItem("土灵石", 100)
+            @194 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\001.txt")
+            @195 SendCommandToMap("天气效果", "\\Skill\\效果\\天气\\002.txt")
+            @196 AddEffect("\\Skill\\效果\\升级\\001.txt")
+            @197 ClassUpgrade(1)
+            @198 SetTaskLog($殊途同归之飞魔, 9)
+            @199 SetItemDate(3)
+            @200 GiveItem("四次飞升礼包", 1, 1)
+            @201 return
+        } @202
+    } @204
+}

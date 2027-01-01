@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\守卫军官.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/守卫军官.txt", sha256 = "385aba8e3a8a80d62a17da478bd2aa0f15759fae1611180618dca190f4210323", bytes = 135, encoding = "utf-8-sig")]
+on_talk npc("杭州城/守卫军官") id "talk\\杭州城\\守卫军官.txt" vpath "\\Talk\\杭州城\\守卫军官.txt" {
+    @1 proc Main {
+        @3 say("守卫军官", "最近匪患真是猖獗啊！出入要小心一些！", portrait = "\\head\\城镇\\特色\\025.Img", id = "738fe3c0917cffdd9a87602e")
+    } @5
+}

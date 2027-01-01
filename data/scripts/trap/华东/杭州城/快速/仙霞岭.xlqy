@@ -1,0 +1,9 @@
+// Migrated from trap\华东\杭州城\快速\仙霞岭.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/仙霞岭.txt", sha256 = "5262d7e0408d9873376c770e22712865a347e5eed2a0a263fd842538a724673d", bytes = 92, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\仙霞岭.txt" vpath "\\Trap\\华东\\杭州城\\快速\\仙霞岭.txt" {
+    @1 proc Main {
+        @3 LoadMap("\\map\\华东\\仙霞岭.map")
+        @4 Stand(25247, 11263, 1)
+        @5 FadeIn()
+    } @6
+}

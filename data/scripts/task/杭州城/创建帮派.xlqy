@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\创建帮派.txt
+#[source(path = "Usr/GameServer/Task/杭州城/创建帮派.txt", sha256 = "1a890764163ad7a4edef5e5bb0d27d0cecac30febc04f33f7ca722f0222383a4", bytes = 500, encoding = "utf-8-sig")]
+script server "task\\杭州城\\创建帮派.txt" vpath "\\Task\\杭州城\\创建帮派.txt" {
+    @1 proc Main {
+        @2 CheckGroupName($帮派, $temp)
+        @3 if ($temp == 0) {
+            @4 return
+        } @5
+        @28 CreateGroup($帮派)
+        @29 AddFirework(8)
+    } @30
+}

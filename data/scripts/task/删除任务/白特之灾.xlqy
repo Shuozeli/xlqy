@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\白特之灾.txt
+#[source(path = "Usr/GameServer/Task/删除任务/白特之灾.txt", sha256 = "6e85d8c85be4893906730d6fefc27c6e4cfe6e28f1bade7fb1f3efa572d04fbb", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\白特之灾.txt" vpath "\\Task\\删除任务\\白特之灾.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($白特之灾)
+        @3 if ($白特之灾 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($白特之灾)
+        @8 SetTaskVar($白特之灾, 0)
+        @9 SendMsgToSpc("白特之灾已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

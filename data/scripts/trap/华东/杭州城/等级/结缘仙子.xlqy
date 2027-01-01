@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\结缘仙子.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/结缘仙子.txt", sha256 = "0bfb27902bd0b7752f4c8c14e714c92fae9f27cef9118ecdf188f0a5d3568e19", bytes = 132, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\结缘仙子.txt" vpath "\\Trap\\华东\\杭州城\\等级\\结缘仙子.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(20011, 8822, 4)
+        @5 FadeIn()
+    } @6
+}

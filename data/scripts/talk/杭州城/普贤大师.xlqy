@@ -1,0 +1,79 @@
+// Migrated from talk\杭州城\普贤大师.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/普贤大师.txt", sha256 = "215e646e42347b2432b61cdeb958b2da61d310f9d06e0e39ec641922f455425a", bytes = 3005, encoding = "utf-8-sig")]
+on_talk npc("杭州城/普贤大师") id "talk\\杭州城\\普贤大师.txt" vpath "\\Talk\\杭州城\\普贤大师.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("普贤大师", "老衲出家六十年，一心向佛,普度众生.", portrait = "\\head\\城镇\\特色\\014.Img", id = "6375444bbfb6363c15ae45a4")
+            @5 return
+        } @6
+        @8 GetTeamNum($人数)
+        @9 if ($人数 != 2) {
+            @10 TellTwoPersonQuest("talk\\杭州城\\普贤大师.txt")
+            @10 say("普贤大师", "老衲出家六十年，一心向佛,普度众生.", portrait = "\\head\\城镇\\特色\\014.Img", id = "cb382a9d4134c42a15903d9b")
+            @11 return
+        } @12
+        @14 GetPartner($情侣)
+        @15 if ($情侣 != 1) {
+            @16 say("普贤大师", "老衲出家六十年，一心向佛,普度众生.", portrait = "\\head\\城镇\\特色\\014.Img", id = "7d2cfe379c2d009d6bc441c8")
+            @17 return
+        } @18
+        @20 GetTeamPartner($队友情侣)
+        @21 if ($队友情侣 != 1) {
+            @22 TellTwoPersonQuest("talk\\杭州城\\普贤大师.txt")
+            @22 say("普贤大师", "老衲出家六十年，一心向佛,普度众生.", portrait = "\\head\\城镇\\特色\\014.Img", id = "2706c9d191cb3070296b57f6")
+            @23 return
+        } @24
+        @26 if ($事之缘由 < 3) {
+            @27 return
+        } @28
+        @30 if ($聚魂灵丹 == 0) {
+            @31 say("普贤大师", "听说最近妖物横行，还卷走了赴考考生，幻化成自己的奴仆.", portrait = "\\head\\城镇\\特色\\014.Img", id = "a068d9bcb756de0903dbad27")
+            @32 say("主角", "是啊，", portrait = "主角", id = "5e523752e3ca470e9881a70d")
+            @33 say("普贤大师", "办法是有，可极难做到，你们二位可想好了？", portrait = "\\head\\城镇\\特色\\014.Img", id = "a270dba46dc33511db46a2f4")
+            @34 prompt_choice(speaker = "主角", portrait = "主角", id = "9a977c8999d5e6de77b60d7a", [1 => ("db2e3279e0baa113bec11d21", "1、是的，请大师明示"), 2 => ("95e5accdd9093004b11ae3c5", "2、乖乖，太可怕了，还是不去了")], args = ["主角", "主角", "1、是的，请大师明示", "2、乖乖，太可怕了，还是不去了", ""])
+            @35 read_choice($Sel)
+            @36 if ($Sel == 1) {
+                @37 AddTaskLog("聚魂灵丹")
+                @38 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @39 say("普贤大师", "你们必须找到灵符5张，聚魂丹3颗，加上冰凝滴露5瓶，炼成驱魔珠，此珠只需要在离被施法者5丈之内的距离释放，便会大放异彩，清除被施法者被魔幻的记忆。", portrait = "\\head\\城镇\\特色\\014.Img", id = "47605c2d531bb136e3a5435d")
+                @40 say("主角", "好的，我们这就去办！", portrait = "主角", id = "f735a6cc80bb5998a96732d3")
+                @41 run_task("\\Task\\情侣任务\\聚魂灵丹的奖励.txt", target = "task\\情侣任务\\聚魂灵丹的奖励.txt", resolution = "resolved")
+                @42 return
+            } @43
+            @45 if ($Sel == 2) {
+                @46 say("普贤大师", "这灾难总要有人破除~等待有缘人。", portrait = "\\head\\城镇\\特色\\014.Img", id = "4eec036edecb9b407c55dfc5")
+                @47 return
+            } @48
+            @49 say("普贤大师", "去救萧木吧！", portrait = "\\head\\城镇\\特色\\014.Img", id = "2a0e4c75d68e1df698297231")
+            @50 return
+        } @51
+        @54 if ($聚魂灵丹 == 1) {
+            @55 GetItem("灵符", "5", "$lf")
+            @56 GetItem("聚魂丹", "3", "$jhd")
+            @57 GetItem("冰凝滴露", "5", "$bn")
+            @58 if ($lf < 5) {
+                @59 say("普贤大师", "灵符数量不够！", portrait = "\\head\\城镇\\特色\\014.Img", id = "3b09d5a5ccdbab91e3fb2cd4")
+                @60 return
+            } @61
+            @62 if ($jhd < 3) {
+                @63 say("普贤大师", "聚魂丹数量不够！", portrait = "\\head\\城镇\\特色\\014.Img", id = "ceacc21f69ce36156bb415de")
+                @64 return
+            } @65
+            @66 if ($bn < 5) {
+                @67 say("普贤大师", "冰凝滴露数量不够！", portrait = "\\head\\城镇\\特色\\014.Img", id = "9b087f1c884878319dbe05a4")
+                @68 return
+            } @69
+            @70 say("普贤大师", "两位少侠速度还真快。", portrait = "\\head\\城镇\\特色\\014.Img", id = "4dbba16f6e4211fc4523bc45")
+            @71 run_task("\\Task\\情侣任务\\聚魂灵丹的奖励.txt", target = "task\\情侣任务\\聚魂灵丹的奖励.txt", resolution = "resolved")
+            @72 return
+        } @73
+        @75 if ($聚魂灵丹 == 2) {
+            @76 say("普贤大师", "嗯。不错，就是这些东西。驱魔珠制好了，你们带着它去天目山找到被幻化的萧木，望你们能齐心协力，斩妖锄魔，救人于水火。老衲在这里谢过了。", portrait = "\\head\\城镇\\特色\\014.Img", id = "7a9d6af127e43eb4c9319acc")
+            @77 say("主角", "多谢道长，我们一定尽心尽力。", portrait = "主角", id = "39fd58ec79f516191a7b79cb")
+            @78 run_task("\\Task\\情侣任务\\聚魂灵丹的奖励.txt", target = "task\\情侣任务\\聚魂灵丹的奖励.txt", resolution = "resolved")
+            @79 return
+        } @80
+        @81 say("普贤大师", "阿弥陀佛...", portrait = "\\head\\城镇\\特色\\014.Img", id = "16b6ea6da1d108cdcc15b0b0")
+    } @82
+}

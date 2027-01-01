@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\天目山寻药.txt
+#[source(path = "Usr/GameServer/Task/删除任务/天目山寻药.txt", sha256 = "bb8b1f9047a7e95a34e376c5fcb999b91fc05cc357db6f3a56b5a93e760f2326", bytes = 277, encoding = "utf-8-sig")]
+script server "task\\删除任务\\天目山寻药.txt" vpath "\\Task\\删除任务\\天目山寻药.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($天目山寻药)
+        @3 if ($天目山寻药 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($天目山寻药)
+        @8 SetTaskVar($天目山寻药, 0)
+        @9 SendMsgToSpc("天目山寻药已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

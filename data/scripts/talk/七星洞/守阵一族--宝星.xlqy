@@ -1,0 +1,14 @@
+// Migrated from talk\七星洞\守阵一族--宝星.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/七星洞/守阵一族--宝星.txt", sha256 = "ba4468c7fc5f0c07ad034d0ceac912caf27ac6a55869b76ee932064b39e73e1f", bytes = 353, encoding = "utf-8-sig")]
+on_talk npc("七星洞/守阵一族--宝星") id "talk\\七星洞\\守阵一族--宝星.txt" vpath "\\Talk\\七星洞\\守阵一族--宝星.txt" {
+    @1 proc Main {
+        @2 say("守阵一族--宝星", "少侠是否要进入七星洞二层?", portrait = "head\\天宫\\023.Img", id = "4b4a1a679f45ef28a2db0ae6")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "9fbcb336afb7b69ccf89b330", [1 => ("02f3b150e968a76552d69659", "是的"), 2 => ("e2fe7a901b1afc2b06e574fe", "不,我还不打算进去")], args = ["主角", "主角", "是的", "不,我还不打算进去", ""])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 say("守阵一族--宝星", "少侠准备好!", portrait = "head\\天宫\\023.Img", id = "101a8437e533f1ad693d8c19")
+            @7 run_task("\\trap\\华东\\七星洞\\七星洞二层.txt", target = "trap\\华东\\七星洞\\七星洞二层.txt", resolution = "resolved")
+            @8 return
+        } @9
+    } @10
+}

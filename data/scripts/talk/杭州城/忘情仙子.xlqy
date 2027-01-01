@@ -1,0 +1,35 @@
+// Migrated from talk\杭州城\忘情仙子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/忘情仙子.txt", sha256 = "d513050d26250dac86bd2329f83fa4e6096533aa6869ba0f637d204d1f2e915d", bytes = 1491, encoding = "utf-8-sig")]
+on_talk npc("杭州城/忘情仙子") id "talk\\杭州城\\忘情仙子.txt" vpath "\\Talk\\杭州城\\忘情仙子.txt" {
+    @1 proc Main {
+        @2 say("忘情仙子", "欢迎来到仙侣奇缘II。我是仙侣世界中的忘情仙子，你找我有事吗？", portrait = "\\Head\\天宫\\009.Img", id = "e0cd6acaddaf4a6612582fdc")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "86a2a09c2a9e8d36577dcc21", [1 => ("1beaa940a30df48c7b9a1713", "1.我想了解如何解除情侣关系？"), 2 => ("226f31230c0ba7cb9eee4c34", "2.我要解除情侣关系。"), 3 => ("8125d79a8ab32c8dd7aaa55c", "3.没事，谢谢。")])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 say("忘情仙子", "要解除情侣关系需要<color=255,128,0>三碗忘情水</color>，我可以在忘情水中施下仙术，喝了它就可以忘记旧情了。", portrait = "\\Head\\天宫\\009.Img", id = "4acdb61034bf95acb954a6c5")
+            @7 say("忘情仙子", "而<color=255,128,0>忘情水</color>则需要找<color=255,128,0>药王</color>制作。", portrait = "\\Head\\天宫\\009.Img", id = "220fbc127d23c81deae293e5")
+            @8 return
+        } @9
+        @11 if ($Sel == 2) {
+            @12 GetPartner($情侣)
+            @13 if ($情侣 == 0) {
+                @14 say("忘情仙子", "你尚无钟情之人，何来忘情之苦。", portrait = "\\Head\\天宫\\009.Img", id = "f75632a3a47a900e2a7fdf26")
+                @15 return
+            } @16
+            @17 GetItem("忘情水", 3, $tmp)
+            @18 if ($tmp < 3) {
+                @19 say("忘情仙子", "你带来的忘情水数量不够，需要准备三碗忘情水，我才可以帮你忘记旧情。", portrait = "\\Head\\天宫\\009.Img", id = "49cee55e16e2bb60dfe075e0")
+                @20 return
+            } @21
+            @22 say("忘情仙子", "'忘'字心头绕，前缘尽勾消！你确定要忘记旧情吗？", portrait = "\\Head\\天宫\\009.Img", id = "74024d0b4ab633573886e0de")
+            @23 prompt_choice(speaker = "主角", portrait = "主角", id = "b9f174a18f8b6c3874879355", [1 => ("06a545112c3f984c9ebb75ce", "1.是的，我已经考虑清楚了"), 2 => ("97b73db0737713e440e80fa3", "2.还是让我再想想吧")], args = ["主角", "主角", "1.是的，我已经考虑清楚了", "2.还是让我再想想吧", ""])
+            @24 read_choice($Sel)
+            @25 if ($Sel == 1) {
+                @26 say("忘情仙子", "好吧，我现在把忘字打进你的脑子里。今后的日子里望各自珍重！", portrait = "\\Head\\天宫\\009.Img", id = "f45246d8b0c8a14f2423cedd")
+                @27 run_task("\\Task\\结婚\\解除情侣.txt", target = "task\\结婚\\解除情侣.txt", resolution = "resolved")
+                @28 return
+            } @29
+            @30 return
+        } @31
+    } @33
+}

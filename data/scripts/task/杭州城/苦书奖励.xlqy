@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\苦书奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/苦书奖励.txt", sha256 = "1e8edf62428e186fd9b3887da2d398c7febfb5312a30f10a1087f95fdfec108b", bytes = 393, encoding = "utf-8-sig")]
+script server "task\\杭州城\\苦书奖励.txt" vpath "\\Task\\杭州城\\苦书奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 19) {
+            @4 return
+        } @5
+        @6 GetTaskLog($万卷书)
+        @7 if ($万卷书 == 0) {
+            @8 GetItem("细丝卷轴", 20, $mdh)
+            @9 if ($mdh < 20) {
+                @10 return
+            } @11
+            @12 TakeItem("细丝卷轴", 20)
+            @13 AddExp(4100)
+            @14 AddFame(1)
+            @15 GiveItem("五行通商符", 3)
+            @16 SetTaskLog($万卷书, 1)
+            @17 SetTaskVar($万卷书, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 DelTaskVar("万卷书")
+            @20 return
+        } @21
+    } @22
+}

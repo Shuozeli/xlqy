@@ -1,0 +1,421 @@
+// Migrated from task\特殊任务\循环\古迹驱鬼奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/古迹驱鬼奖励.txt", sha256 = "9a84f8c5810376b100b4fa393f2e27c7a25e57c9668b6a724dfdbfaf181ac404", bytes = 9982, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\特殊任务\\循环\\古迹驱鬼奖励.txt" vpath "\\Task\\特殊任务\\循环\\古迹驱鬼奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 GetNpcNum("钟步庭", $N)
+        @8 if ($N == 0) {
+            @9 SendMsgToSpc("没有钟步庭")
+            @10 return
+        } @11
+        @12 DelTaskLog($古迹驱鬼奖励)
+        @13 GetTaskLog($古迹驱鬼)
+        @14 if ($古迹趋鬼 == 0) {
+            @16 GetKillNum($拾骨骷髅)
+            @17 GetKillNum($流星骷髅)
+            @18 GetKillNum($鬼火骷髅)
+            @19 GetKillNum($暗灵恶骨)
+            @22 if ($拾骨骷髅 < 25) {
+                @23 return
+            } @24
+            @25 if ($流星骷髅 < 25) {
+                @26 return
+            } @27
+            @28 if ($鬼火骷髅 < 25) {
+                @29 return
+            } @30
+            @31 if ($暗灵恶骨 < 25) {
+                @32 return
+            } @33
+            @34 GetClassLevel($l)
+            @35 if ($l == 2) {
+                @36 AddExp(24600)
+            } @37
+            @38 if ($l == 3) {
+                @39 AddExp(36900)
+            } @40
+            @41 if ($l < 2) {
+                @42 AddExp(12300)
+            } @43
+            @44 GiveGold(100)
+            @45 SetTaskVar($古迹驱鬼, 0)
+            @46 DelTaskVar("古迹驱鬼")
+            @47 GetTaskValue("Day", "循环活动", $d)
+            @48 if ($d >= 10) {
+                @49 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @50 return
+            } @51
+            @52 if ($l == 4) {
+                @53 AddExp(80000)
+            } @54
+            @55 DelKillNpc("拾骨骷髅")
+            @56 DelKillNpc("流星骷髅")
+            @57 DelKillNpc("鬼火骷髅")
+            @58 DelKillNpc("暗灵恶骨")
+            @60 AddTaskValue("Day", "循环活动", 1)
+            @63 Random($ran, 13800)
+            @64 if ($ran == 1) {
+                @65 GiveTaskItem("铁矿石", 1, 0, 0)
+                @66 GiveTaskItem("铁矿石", 1, 0, 0)
+                @67 GiveTaskItem("铁矿石", 1, 0, 0)
+                @68 GiveTaskItem("铁矿石", 1, 0, 0)
+                @69 GiveTaskItem("铁矿石", 1, 0, 0)
+                @70 GiveTaskItem("铁矿石", 1, 0, 0)
+            } @71
+            @73 if ($ran == 2) {
+                @74 GiveTaskItem("孔雀石", 1, 0, 0)
+                @75 GiveTaskItem("孔雀石", 1, 0, 0)
+                @76 GiveTaskItem("孔雀石", 1, 0, 0)
+                @77 GiveTaskItem("孔雀石", 1, 0, 0)
+                @78 GiveTaskItem("孔雀石", 1, 0, 0)
+                @79 GiveTaskItem("孔雀石", 1, 0, 0)
+            } @81
+            @83 if ($ran == 3) {
+                @84 GiveTaskItem("锡矿石", 1, 0, 0)
+                @85 GiveTaskItem("锡矿石", 1, 0, 0)
+                @86 GiveTaskItem("锡矿石", 1, 0, 0)
+                @87 GiveTaskItem("锡矿石", 1, 0, 0)
+                @88 GiveTaskItem("锡矿石", 1, 0, 0)
+            } @90
+            @92 if ($ran == 4) {
+                @93 GiveTaskItem("玄铁矿", 1, 0, 0)
+                @94 GiveTaskItem("玄铁矿", 1, 0, 0)
+                @95 GiveTaskItem("玄铁矿", 1, 0, 0)
+                @96 GiveTaskItem("玄铁矿", 1, 0, 0)
+                @97 GiveTaskItem("玄铁矿", 1, 0, 0)
+            } @99
+            @101 if ($ran == 5) {
+                @102 GiveTaskItem("铝矿石", 1, 0, 0)
+                @103 GiveTaskItem("铝矿石", 1, 0, 0)
+                @104 GiveTaskItem("铝矿石", 1, 0, 0)
+                @105 GiveTaskItem("铝矿石", 1, 0, 0)
+            } @107
+            @109 if ($ran == 6) {
+                @110 GiveTaskItem("铅矿石", 1, 0, 0)
+                @111 GiveTaskItem("铅矿石", 1, 0, 0)
+                @112 GiveTaskItem("铅矿石", 1, 0, 0)
+                @113 GiveTaskItem("铅矿石", 1, 0, 0)
+            } @115
+            @117 if ($ran == 7) {
+                @118 GiveTaskItem("寒铁矿", 1, 0, 0)
+                @119 GiveTaskItem("寒铁矿", 1, 0, 0)
+                @120 GiveTaskItem("寒铁矿", 1, 0, 0)
+            } @122
+            @124 if ($ran == 8) {
+                @125 GiveTaskItem("天青石", 1, 0, 0)
+                @126 GiveTaskItem("天青石", 1, 0, 0)
+                @127 GiveTaskItem("天青石", 1, 0, 0)
+            } @129
+            @131 if ($ran == 9) {
+                @132 GiveTaskItem("银沙矿", 1, 0, 0)
+                @133 GiveTaskItem("银沙矿", 1, 0, 0)
+            } @135
+            @137 if ($ran == 10) {
+                @138 GiveTaskItem("钨金矿石", 1, 0, 0)
+                @139 GiveTaskItem("钨金矿石", 1, 0, 0)
+            } @141
+            @143 if ($ran == 11) {
+                @144 GiveTaskItem("红宝石", 1, 0, 0)
+            } @146
+            @149 if ($ran == 12) {
+                @150 GiveTaskItem("蓝宝石", 1, 0, 0)
+            } @152
+            @154 if ($ran == 13) {
+                @155 GiveTaskItem("直原木", 1, 0, 0)
+                @156 GiveTaskItem("直原木", 1, 0, 0)
+                @157 GiveTaskItem("直原木", 1, 0, 0)
+                @158 GiveTaskItem("直原木", 1, 0, 0)
+                @159 GiveTaskItem("直原木", 1, 0, 0)
+                @160 GiveTaskItem("直原木", 1, 0, 0)
+            } @162
+            @164 if ($ran == 14) {
+                @165 GiveTaskItem("梨木", 1, 0, 0)
+                @166 GiveTaskItem("梨木", 1, 0, 0)
+                @167 GiveTaskItem("梨木", 1, 0, 0)
+                @168 GiveTaskItem("梨木", 1, 0, 0)
+                @169 GiveTaskItem("梨木", 1, 0, 0)
+            } @171
+            @173 if ($ran == 15) {
+                @174 GiveTaskItem("枣木", 1, 0, 0)
+                @175 GiveTaskItem("枣木", 1, 0, 0)
+                @176 GiveTaskItem("枣木", 1, 0, 0)
+                @177 GiveTaskItem("枣木", 1, 0, 0)
+            } @179
+            @181 if ($ran == 16) {
+                @182 GiveTaskItem("紫檀木", 1, 0, 0)
+                @183 GiveTaskItem("紫檀木", 1, 0, 0)
+                @184 GiveTaskItem("紫檀木", 1, 0, 0)
+            } @186
+            @188 if ($ran == 17) {
+                @189 GiveTaskItem("沉香木", 1, 0, 0)
+                @190 GiveTaskItem("沉香木", 1, 0, 0)
+            } @192
+            @194 if ($ran == 18) {
+                @195 GiveTaskItem("降龙木", 1, 0, 0)
+            } @197
+            @199 if ($ran == 19) {
+                @200 GiveTaskItem("兔毛", 1, 0, 0)
+                @201 GiveTaskItem("兔毛", 1, 0, 0)
+                @202 GiveTaskItem("兔毛", 1, 0, 0)
+                @203 GiveTaskItem("兔毛", 1, 0, 0)
+                @204 GiveTaskItem("兔毛", 1, 0, 0)
+                @205 GiveTaskItem("兔毛", 1, 0, 0)
+            } @207
+            @209 if ($ran == 20) {
+                @210 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @211 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @212 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @213 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @214 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @215 GiveTaskItem("野鸡羽", 1, 0, 0)
+            } @217
+            @219 if ($ran == 21) {
+                @220 GiveTaskItem("狗皮", 1, 0, 0)
+                @221 GiveTaskItem("狗皮", 1, 0, 0)
+                @222 GiveTaskItem("狗皮", 1, 0, 0)
+                @223 GiveTaskItem("狗皮", 1, 0, 0)
+                @224 GiveTaskItem("狗皮", 1, 0, 0)
+            } @226
+            @228 if ($ran == 22) {
+                @229 GiveTaskItem("羊皮", 1, 0, 0)
+                @230 GiveTaskItem("羊皮", 1, 0, 0)
+                @231 GiveTaskItem("羊皮", 1, 0, 0)
+                @232 GiveTaskItem("羊皮", 1, 0, 0)
+            } @234
+            @236 if ($ran == 23) {
+                @237 GiveTaskItem("羊毛", 1, 0, 0)
+                @238 GiveTaskItem("羊毛", 1, 0, 0)
+                @239 GiveTaskItem("羊毛", 1, 0, 0)
+                @240 GiveTaskItem("羊毛", 1, 0, 0)
+            } @242
+            @244 if ($ran == 24) {
+                @245 GiveTaskItem("牛皮", 1, 0, 0)
+                @246 GiveTaskItem("牛皮", 1, 0, 0)
+                @247 GiveTaskItem("牛皮", 1, 0, 0)
+                @248 GiveTaskItem("牛皮", 1, 0, 0)
+            } @250
+            @252 if ($ran == 25) {
+                @253 GiveTaskItem("牛筋", 1, 0, 0)
+                @254 GiveTaskItem("牛筋", 1, 0, 0)
+                @255 GiveTaskItem("牛筋", 1, 0, 0)
+                @256 GiveTaskItem("牛筋", 1, 0, 0)
+            } @258
+            @260 if ($ran == 26) {
+                @261 GiveTaskItem("狐皮", 1, 0, 0)
+                @262 GiveTaskItem("狐皮", 1, 0, 0)
+                @263 GiveTaskItem("狐皮", 1, 0, 0)
+            } @265
+            @267 if ($ran == 27) {
+                @268 GiveTaskItem("狼皮", 1, 0, 0)
+                @269 GiveTaskItem("狼皮", 1, 0, 0)
+                @270 GiveTaskItem("狼皮", 1, 0, 0)
+            } @272
+            @274 if ($ran == 28) {
+                @275 GiveTaskItem("狼牙", 1, 0, 0)
+                @276 GiveTaskItem("狼牙", 1, 0, 0)
+                @277 GiveTaskItem("狼牙", 1, 0, 0)
+            } @279
+            @281 if ($ran == 29) {
+                @282 GiveTaskItem("貂皮", 1, 0, 0)
+                @283 GiveTaskItem("貂皮", 1, 0, 0)
+                @284 GiveTaskItem("貂皮", 1, 0, 0)
+            } @286
+            @288 if ($ran == 30) {
+                @289 GiveTaskItem("蛛丝", 1, 0, 0)
+                @290 GiveTaskItem("蛛丝", 1, 0, 0)
+            } @292
+            @294 if ($ran == 31) {
+                @295 GiveTaskItem("蛇皮", 1, 0, 0)
+            } @297
+            @299 if ($ran == 32) {
+                @300 GiveTaskItem("龙筋", 1, 0, 0)
+            } @302
+            @304 if ($ran == 33) {
+                @305 GiveTaskItem("蛟筋", 1, 0, 0)
+            } @307
+            @309 if ($ran == 34) {
+                @310 GiveTaskItem("骨片", 1, 0, 0)
+                @311 GiveTaskItem("骨片", 1, 0, 0)
+                @312 GiveTaskItem("骨片", 1, 0, 0)
+                @313 GiveTaskItem("骨片", 1, 0, 0)
+                @314 GiveTaskItem("骨片", 1, 0, 0)
+                @315 GiveTaskItem("骨片", 1, 0, 0)
+            } @317
+            @319 if ($ran == 35) {
+                @320 GiveTaskItem("微光珍珠", 1, 0, 0)
+                @321 GiveTaskItem("微光珍珠", 1, 0, 0)
+                @322 GiveTaskItem("微光珍珠", 1, 0, 0)
+                @323 GiveTaskItem("微光珍珠", 1, 0, 0)
+                @324 GiveTaskItem("微光珍珠", 1, 0, 0)
+                @325 GiveTaskItem("微光珍珠", 1, 0, 0)
+            } @327
+            @329 if ($ran == 36) {
+                @330 GiveTaskItem("铁片", 1, 0, 0)
+                @331 GiveTaskItem("铁片", 1, 0, 0)
+                @332 GiveTaskItem("铁片", 1, 0, 0)
+                @333 GiveTaskItem("铁片", 1, 0, 0)
+                @334 GiveTaskItem("铁片", 1, 0, 0)
+            } @336
+            @338 if ($ran == 37) {
+                @339 GiveTaskItem("荧光珍珠", 1, 0, 0)
+                @340 GiveTaskItem("荧光珍珠", 1, 0, 0)
+                @341 GiveTaskItem("荧光珍珠", 1, 0, 0)
+                @342 GiveTaskItem("荧光珍珠", 1, 0, 0)
+                @343 GiveTaskItem("荧光珍珠", 1, 0, 0)
+            } @345
+            @347 if ($ran == 38) {
+                @348 GiveTaskItem("铜片", 1, 0, 0)
+                @349 GiveTaskItem("铜片", 1, 0, 0)
+                @350 GiveTaskItem("铜片", 1, 0, 0)
+                @351 GiveTaskItem("铜片", 1, 0, 0)
+            } @353
+            @355 if ($ran == 39) {
+                @356 GiveTaskItem("闪光珍珠", 1, 0, 0)
+                @357 GiveTaskItem("闪光珍珠", 1, 0, 0)
+                @358 GiveTaskItem("闪光珍珠", 1, 0, 0)
+                @359 GiveTaskItem("闪光珍珠", 1, 0, 0)
+            } @361
+            @363 if ($ran == 40) {
+                @364 GiveTaskItem("绿松石", 1, 0, 0)
+                @365 GiveTaskItem("绿松石", 1, 0, 0)
+                @366 GiveTaskItem("绿松石", 1, 0, 0)
+                @367 GiveTaskItem("绿松石", 1, 0, 0)
+            } @369
+            @371 if ($ran == 41) {
+                @372 GiveTaskItem("闪灵钻", 1, 0, 0)
+                @373 GiveTaskItem("闪灵钻", 1, 0, 0)
+                @374 GiveTaskItem("闪灵钻", 1, 0, 0)
+                @375 GiveTaskItem("闪灵钻", 1, 0, 0)
+            } @377
+            @379 if ($ran == 42) {
+                @380 GiveTaskItem("堇青石", 1, 0, 0)
+                @381 GiveTaskItem("堇青石", 1, 0, 0)
+                @382 GiveTaskItem("堇青石", 1, 0, 0)
+                @383 GiveTaskItem("堇青石", 1, 0, 0)
+            } @385
+            @387 if ($ran == 43) {
+                @388 GiveTaskItem("血石", 1, 0, 0)
+                @389 GiveTaskItem("血石", 1, 0, 0)
+                @390 GiveTaskItem("血石", 1, 0, 0)
+                @391 GiveTaskItem("血石", 1, 0, 0)
+            } @393
+            @395 if ($ran == 44) {
+                @396 GiveTaskItem("碧玺", 1, 0, 0)
+                @397 GiveTaskItem("碧玺", 1, 0, 0)
+                @398 GiveTaskItem("碧玺", 1, 0, 0)
+                @399 GiveTaskItem("碧玺", 1, 0, 0)
+            } @401
+            @403 if ($ran == 45) {
+                @404 GiveTaskItem("紫龙晶", 1, 0, 0)
+                @405 GiveTaskItem("紫龙晶", 1, 0, 0)
+                @406 GiveTaskItem("紫龙晶", 1, 0, 0)
+                @407 GiveTaskItem("紫龙晶", 1, 0, 0)
+            } @409
+            @411 if ($ran == 46) {
+                @412 GiveTaskItem("龟甲", 1, 0, 0)
+                @413 GiveTaskItem("龟甲", 1, 0, 0)
+                @414 GiveTaskItem("龟甲", 1, 0, 0)
+            } @416
+            @418 if ($ran == 47) {
+                @419 GiveTaskItem("月光珍珠", 1, 0, 0)
+                @420 GiveTaskItem("月光珍珠", 1, 0, 0)
+                @421 GiveTaskItem("月光珍珠", 1, 0, 0)
+            } @423
+            @425 if ($ran == 48) {
+                @426 GiveTaskItem("猫眼石", 1, 0, 0)
+                @427 GiveTaskItem("猫眼石", 1, 0, 0)
+                @428 GiveTaskItem("猫眼石", 1, 0, 0)
+            } @430
+            @432 if ($ran == 49) {
+                @433 GiveTaskItem("紫萤石", 1, 0, 0)
+                @434 GiveTaskItem("紫萤石", 1, 0, 0)
+                @435 GiveTaskItem("紫萤石", 1, 0, 0)
+            } @437
+            @439 if ($ran == 50) {
+                @440 GiveTaskItem("海蓝宝", 1, 0, 0)
+                @441 GiveTaskItem("海蓝宝", 1, 0, 0)
+                @442 GiveTaskItem("海蓝宝", 1, 0, 0)
+            } @444
+            @446 if ($ran == 51) {
+                @447 GiveTaskItem("鹰眼石", 1, 0, 0)
+                @448 GiveTaskItem("鹰眼石", 1, 0, 0)
+                @449 GiveTaskItem("鹰眼石", 1, 0, 0)
+            } @451
+            @453 if ($ran == 52) {
+                @454 GiveTaskItem("红纹石", 1, 0, 0)
+                @455 GiveTaskItem("红纹石", 1, 0, 0)
+                @456 GiveTaskItem("红纹石", 1, 0, 0)
+            } @458
+            @460 if ($ran == 53) {
+                @461 GiveTaskItem("发晶", 1, 0, 0)
+                @462 GiveTaskItem("发晶", 1, 0, 0)
+                @463 GiveTaskItem("发晶", 1, 0, 0)
+            } @465
+            @467 if ($ran == 54) {
+                @468 GiveTaskItem("玉片", 1, 0, 0)
+                @469 GiveTaskItem("玉片", 1, 0, 0)
+            } @471
+            @473 if ($ran == 55) {
+                @474 GiveTaskItem("金色珍珠", 1, 0, 0)
+                @475 GiveTaskItem("金色珍珠", 1, 0, 0)
+            } @477
+            @479 if ($ran == 56) {
+                @480 GiveTaskItem("虎眼石", 1, 0, 0)
+                @481 GiveTaskItem("虎眼石", 1, 0, 0)
+            } @483
+            @485 if ($ran == 57) {
+                @486 GiveTaskItem("蛋白石", 1, 0, 0)
+                @487 GiveTaskItem("蛋白石", 1, 0, 0)
+            } @489
+            @491 if ($ran == 58) {
+                @492 GiveTaskItem("橄榄石", 1, 0, 0)
+                @493 GiveTaskItem("橄榄石", 1, 0, 0)
+            } @495
+            @497 if ($ran == 59) {
+                @498 GiveTaskItem("黑曜石", 1, 0, 0)
+                @499 GiveTaskItem("黑曜石", 1, 0, 0)
+            } @501
+            @503 if ($ran == 60) {
+                @504 GiveTaskItem("黑陨石", 1, 0, 0)
+                @505 GiveTaskItem("黑陨石", 1, 0, 0)
+            } @507
+            @509 if ($ran == 61) {
+                @510 GiveTaskItem("七星阵", 1, 0, 0)
+                @511 GiveTaskItem("七星阵", 1, 0, 0)
+            } @513
+            @515 if ($ran == 62) {
+                @516 GiveTaskItem("金片", 1, 0, 0)
+            } @518
+            @520 if ($ran == 63) {
+                @521 GiveTaskItem("黑珍珠", 1, 0, 0)
+            } @523
+            @525 if ($ran == 64) {
+                @526 GiveTaskItem("天铁", 1, 0, 0)
+            } @528
+            @530 if ($ran == 65) {
+                @531 GiveTaskItem("舍利子", 1, 0, 0)
+            } @533
+            @535 if ($ran == 66) {
+                @536 GiveTaskItem("蓝王髓", 1, 0, 0)
+            } @538
+            @540 if ($ran == 67) {
+                @541 GiveTaskItem("月亮石", 1, 0, 0)
+            } @543
+            @545 if ($ran == 68) {
+                @546 GiveTaskItem("玉髓", 1, 0, 0)
+            } @548
+            @550 if ($ran == 69) {
+                @551 GiveTaskItem("金字水晶", 1, 0, 0)
+            } @553
+            @554 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @555 return
+        } @556
+        @558 return
+        @559 end_if
+    } @560
+}

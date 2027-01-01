@@ -1,0 +1,35 @@
+// Migrated from talk\杭州城\风雷.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/风雷.txt", sha256 = "f521b460ae249c832decdd01606590e4e133b8c52020f9dc0e1b54854fb75fb5", bytes = 2136, encoding = "utf-8-sig")]
+on_talk npc("杭州城/风雷") id "talk\\杭州城\\风雷.txt" vpath "\\Talk\\杭州城\\风雷.txt" {
+    @1 proc Main {
+        @2 GetBodyChange($kind, $file)
+        @3 if ($file != 99 @raw("099")) {
+            @4 say("风雷", "哎，絮妹，我该怎么才好啊？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "9daaf5cd20d4a0a3de8521a5")
+            @5 say("主角", "这位公子发生了什么事，让你这样一筹莫展？", portrait = "主角", id = "33c2eb6486002debb51fd781")
+            @6 say("风雷", "说来话长，絮妹有2只非常可爱的宠物，可是有次她去武夷山玩耍，玩的累了，她就在青石上睡着了，当她醒来发现那两只宠物不知跑到哪去了。找遍了整个武夷山，脚都磨破了也没找到，她坚信在武夷山秘道里，非要去那里找，我怎么劝说她都不听。那里是如何的危险啊！你说万一絮妹有个什么三长两短的，这可怎么办啊。", portrait = "\\Head\\城镇\\公子\\024.Img", id = "06c2d3003383e8458a2e34e8")
+            @7 GetTeamNum($人数)
+            @8 if ($人数 != 2) {
+                @9 say("风雷", "虽然没找到那2只宠物，但我遇到一世外高人，她教我变身之法，我倒是想了个好的方法，但你需要2人组队来帮忙。", portrait = "\\Head\\城镇\\公子\\024.Img", id = "bb9bd1fb2bbde61aeaea2444")
+                @10 say("主角", "嗯，好的，我这就去找人。", portrait = "主角", id = "8b893a7757e9dd38155e7d70")
+                @11 return
+            } @12
+            @13 say("风雷", "虽然没找到那2只宠物，但我遇到一世外高人，她教我变身之法。我倒是想到个好的方法，不知道你们2位是否乐意帮忙？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "c8225d0629c49d115c347837")
+            @14 say("主角", "怎么帮呢？", portrait = "主角", id = "41fe0355a865e378c3511e52")
+            @15 say("风雷", "变身每人需用5个仙侣结，我帮你们变成絮妹的宠物，你们去武夷山秘道里，找到絮妹，让她到杭州城来，其他的事我来处理。你们乐意帮助我吗？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "3ea9696918c6f8a0688a3a54")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "63bc465324efcbca61f06690", [1 => ("e5d03a48f0d029d546482bf5", "1、好的，我们决定帮助你了。"), 2 => ("9e166b2ee40cebc5d623b4d5", "2、我们还没有想好。我们再考虑考虑。")], args = ["主角", "主角", "1、好的，我们决定帮助你了。", "2、我们还没有想好。我们再考虑考虑。", ""])
+            @17 read_choice($S)
+            @18 if ($S == 1) {
+                @19 GetItem("仙侣结", 5, $仙侣结)
+                @20 if ($仙侣结 < 5) {
+                    @21 say("风雷", "你身上的仙侣结不够用。", portrait = "\\Head\\城镇\\公子\\024.Img", id = "168f230e13b3b63939e9cbb4")
+                    @22 return
+                } @23
+                @24 run_task("\\task\\活动\\风雷的请求.txt", target = "task\\活动\\风雷的请求.txt", resolution = "resolved")
+                @25 say("风雷", "那真是太好了。", portrait = "\\Head\\城镇\\公子\\024.Img", id = "2ba4caf231cc141b3f7d20bf")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @30 say("风雷", "飞絮在武夷山秘道里,切记，2个人组队去找她。", portrait = "\\Head\\城镇\\公子\\024.Img", id = "b6b205d6bcbf28020761a996")
+    } @31
+}

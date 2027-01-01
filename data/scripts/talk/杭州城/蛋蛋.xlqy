@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\蛋蛋.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/蛋蛋.txt", sha256 = "3dd2b0bd8f2cb8c5fbd695db94a45880bf259d5c1fe5cc80311ca2bd52dbbc9e", bytes = 380, encoding = "utf-8-sig")]
+on_talk npc("杭州城/蛋蛋") id "talk\\杭州城\\蛋蛋.txt" vpath "\\Talk\\杭州城\\蛋蛋.txt" {
+    @1 proc Main {
+        @2 say("虎虎", "我爹爹游水游得特别好,在水里一个时辰都没关系.", portrait = "\\head\\城镇\\小孩\\007.Img", id = "6de4d1dcb34b0b9eb1a9029d")
+        @3 say("蛋蛋", "我叔叔才厉害呢,他在水里游一天都没问题.", portrait = "\\head\\城镇\\小孩\\001.Img", id = "11a5908d77b5ec1e01b72e49")
+        @4 say("丹丹", "那有什么,我爷爷的水性更好!他去年掉到水里,到现在都还没上来呢!", portrait = "\\head\\城镇\\小孩\\009.Img", id = "f59ba31d786c720642fa179b")
+    } @5
+}

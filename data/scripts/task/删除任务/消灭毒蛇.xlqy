@@ -1,0 +1,17 @@
+// Migrated from task\删除任务\消灭毒蛇.txt
+#[source(path = "Usr/GameServer/Task/删除任务/消灭毒蛇.txt", sha256 = "ae5c237a33bfc187fc1e4a2ce1489f4d1acc34aef03130b5154298c034bea74d", bytes = 382, encoding = "utf-8-sig")]
+script server "task\\删除任务\\消灭毒蛇.txt" vpath "\\Task\\删除任务\\消灭毒蛇.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($消灭毒蛇)
+        @3 if ($消灭毒蛇 < 2) {
+            @4 DeleTaskLog($消灭毒蛇)
+            @5 SetTaskVar($消灭毒蛇, 0)
+            @6 SetTaskLog($鳞片的奥秘, 1)
+            @7 SetTaskVar($鳞片的奥秘, 3)
+            @8 SendMsgToSpc("消灭毒蛇已删除，找胡老汉取得蟒蛇鳞片交给施老头")
+            @9 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @10 return
+        } @11
+        @12 SendMsgToSpc("此任务已经完成")
+    } @13
+}

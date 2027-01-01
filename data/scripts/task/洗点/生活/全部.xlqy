@@ -1,0 +1,14 @@
+// Migrated from task\洗点\生活\全部.txt
+#[source(path = "Usr/GameServer/Task/洗点/生活/全部.txt", sha256 = "f7fd939a3c6c581a37662860deab228f4dcdd260af8e29214fdc644b7f9faba4", bytes = 236, encoding = "utf-8-sig")]
+script server "task\\洗点\\生活\\全部.txt" vpath "\\Task\\洗点\\生活\\全部.txt" {
+    @1 proc Main {
+        @2 GetItem("创世衍宏卷轴", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("你没有[创世衍宏卷轴]")
+            @5 return
+        } @6
+        @7 TakeItem("创世衍宏卷轴", 1)
+        @8 ResetLivePoint("全部")
+        @9 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @10
+}

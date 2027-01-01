@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\雷啸千里.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/雷啸千里.txt", sha256 = "3c3ca9f0381035ece15eb167957698de3bf940c54c04f71b08fce1c069ea3eec", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\雷啸千里.txt" vpath "\\Task\\技能\\战斗技能\\雷啸千里.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @9 AddSkill("\\Skill\\儒家\\电系\\011.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

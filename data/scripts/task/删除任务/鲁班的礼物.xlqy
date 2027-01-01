@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\鲁班的礼物.txt
+#[source(path = "Usr/GameServer/Task/删除任务/鲁班的礼物.txt", sha256 = "e5575357dde4cbc51dbe1bbf5c3647a2663dcd5e333cf7af363157e8613d4df5", bytes = 277, encoding = "utf-8-sig")]
+script server "task\\删除任务\\鲁班的礼物.txt" vpath "\\Task\\删除任务\\鲁班的礼物.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($鲁班的礼物)
+        @3 if ($鲁班的礼物 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($鲁班的礼物)
+        @8 SetTaskVar($鲁班的礼物, 0)
+        @9 SendMsgToSpc("鲁班的礼物已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

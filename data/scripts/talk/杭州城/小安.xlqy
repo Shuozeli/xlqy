@@ -1,0 +1,34 @@
+// Migrated from talk\杭州城\小安.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小安.txt", sha256 = "8bec61cdf9ada5bee2016b45650ca351c551999ef37d52bc80735fd87fad38d0", bytes = 2210, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小安") id "talk\\杭州城\\小安.txt" vpath "\\Talk\\杭州城\\小安.txt" {
+    @1 proc Main {
+        @2 if ($搜集羊毛 == 3) {
+            @3 say("主角", "这位小哥,翠兰让我送一点东西给你.", portrait = "主角", id = "baeb3255899b9b72c5b01f2c")
+            @4 say("小安", "翠兰是一个好姑娘,可是我的全部心思都在柳如烟小姐身上了,实在无颜面对翠兰妹妹.", portrait = "\\head\\城镇\\家丁\\002.Img", id = "0180c2b45cc3cb8d5372b96b")
+            @5 say("主角", "原来竟然这么复杂,我想你还是找个机会跟翠兰当面说清楚为好,不要误人误己.", portrait = "主角", id = "71101c5a08dd3ffd1ab2d07b")
+            @6 say("小安", "多谢提醒,小安无以回报,还望你能帮我转告<color=255,128,0>翠兰</color>,这几天我会去找她.", portrait = "\\head\\城镇\\家丁\\002.Img", id = "c7e1feb55e409dbe929e7f6d")
+            @7 say("主角", "那好吧,把毛衣收好,我告辞了.", portrait = "主角", id = "923a349960e9f16f0439db35")
+            @8 GetItem("毛衣", 1, $毛衣)
+            @9 if ($毛衣 == 0) {
+                @10 say("小安", "<color=255,128,0>毛衣</color>在哪里呢?不是被你弄丢了吧?", portrait = "\\head\\城镇\\家丁\\002.Img", id = "142fd203a2b6d9ed8a5abc23")
+                @11 return
+            } @12
+            @13 if ($毛衣 > 0) {
+                @14 say("小安", "多谢你特意送来,不要忘记帮我转告<color=255,128,0>翠兰</color>,这几天我会去找她.", portrait = "\\head\\城镇\\家丁\\002.Img", id = "bd4d40b0ac8e9b84df9e3181")
+                @15 run_task("\\Task\\杭州城\\毛衣传情.txt", target = "task\\杭州城\\毛衣传情.txt", resolution = "resolved")
+                @16 SetTaskVar($搜集羊毛, 4)
+            } @18
+            @19 return
+        } @20
+        @21 say("小安", "你看我做什么,我有什么不对吗?", portrait = "\\head\\城镇\\家丁\\002.Img", id = "33fba4034d3513c26989dee8")
+        @22 say("主角", "当然,你很可疑,赶快坦白,不然我把你送去官府.", portrait = "主角", id = "15d4ed697f7d72ed364c5e93")
+        @23 say("小安", "其实我是没有恶意的,只要能远远的看上小姐一眼,我就知足了.", portrait = "\\head\\城镇\\家丁\\002.Img", id = "3f3c4c4d75ae2bda51f5e85a")
+        @24 say("主角", "你在说什么?我怎么听不懂.", portrait = "主角", id = "c4579599d1aeb4016208080d")
+        @25 say("小安", "简单来说,我本是江西才子唐伯虎,因仰慕小姐的芳容,乔装改扮投入朱府当一个家丁,化名小安.", portrait = "\\head\\城镇\\家丁\\002.Img", id = "0e36e80950a4656339c4915f")
+        @26 say("主角", "仁兄果然是个痴情种子,不过为什么你的故事我听起来很耳熟呢？", portrait = "主角", id = "f230208811e3a6832d925703")
+        @27 say("小安", "唉!别提了,上次遇到我堂兄,把我的事情告诉了他,谁知道他那么没创意,居然抄袭我的做法,还弄得妇孺皆知.", portrait = "\\head\\城镇\\家丁\\002.Img", id = "624aa4093ec1fb12df0a3952")
+        @28 say("主角", "其实我什么破绽都没看出来,吓唬你玩的,以后有什么新故事的时候告诉我,别告诉你堂兄.", portrait = "主角", id = "0bc809feb3866050e1a0f225")
+        @29 say("小安", "不小心被你骗了,你一定要帮我保密.", portrait = "\\head\\城镇\\家丁\\002.Img", id = "b7764b4f4e112c951a0b7e53")
+        @30 say("主角", "一定一定.", portrait = "主角", id = "364deefc54285b7874602263")
+    } @31
+}

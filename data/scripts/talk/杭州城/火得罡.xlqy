@@ -1,0 +1,64 @@
+// Migrated from talk\杭州城\火得罡.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\火得罡.txt", sha256 = "f9f1776ecfa751e180dbee5fab611f645a14ce84db1a71ba647d17d4f10183f5", bytes = 2148, encoding = "gb18030")]
+on_talk npc("杭州城/火得罡") id "talk\\杭州城\\火得罡.txt" vpath "\\Talk\\杭州城\\火得罡.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("观音托梦", $tmp)
+        @3 if ($tmp == 4) {
+            @4 say("主角", "火得罡？急什么呢？有什么我可以帮忙的吗？", portrait = "主角", id = "6439e9a507fcccd61ee9b30c")
+            @5 say("火得罡", "哎呀，都火烧眉毛了！客人下订单要订一桌子酒菜，我已经忙得不可开交了，材料又快没了,我能不急吗？信誉比什么都重要，总不能让人说我没信誉啊！", portrait = "\\head\\天宫\\047.Img", id = "9a2180aeca7ade726b8ff107")
+            @6 say("主角", "这事好办，我帮你找材料，你就安心的做菜吧。", portrait = "主角", id = "7336b5152fb52105420b9189")
+            @7 say("火得罡", "那这几样就麻烦你了！快去快回，人家等着呢！", portrait = "\\head\\天宫\\047.Img", id = "922f3b503053716f9ae28c59")
+            @8 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @9 return
+        } @10
+        @11 if ($tmp == 41) {
+            @12 GetItem("青椒", 20, $qj)
+            @13 if ($qj < 20) {
+                @14 say("火得罡", "这点青椒好干啥，快去再买些来，时间不够了！", portrait = "\\head\\天宫\\047.Img", id = "25072bbb71a38a32a66b3f1f")
+                @15 return
+            } @16
+            @17 GetItem("特级鹿茸", 20, $lr)
+            @18 if ($lr < 20) {
+                @19 say("火得罡", "不够不够啊！快再去弄些特级鹿茸来！", portrait = "\\head\\天宫\\047.Img", id = "9b20dc0722118cae81d8df0c")
+                @20 return
+            } @21
+            @22 say("主角", "东西齐了，还有何吩咐？", portrait = "主角", id = "659c67c7d856763a54169e40")
+            @23 say("火得罡", "把东西放下，你就在边上等着吧！别烦我，忙着呢。", portrait = "\\head\\天宫\\047.Img", id = "812f97cfd748bc612139c03c")
+            @24 say("火得罡", "终于做完了，你能帮我把饭菜送去吗？我一个人拿不了那么多，送给陆管家就行。", portrait = "\\head\\天宫\\047.Img", id = "a007b14e3e634623881cab46")
+            @25 say("主角", "好吧好吧。", portrait = "主角", id = "702d2c3f4c9bb2568af2799d")
+            @26 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @27 return
+        } @28
+        @29 if ($tmp == 42) {
+            @30 GetItem("田鸡腿", 20, $tjt)
+            @31 if ($tjt < 20) {
+                @32 say("火得罡", "这点田鸡腿好干啥，快去再买些来，时间不够了！", portrait = "\\head\\天宫\\047.Img", id = "7fc56f24e495b3ee07a9c7e9")
+                @33 return
+            } @34
+            @35 GetItem("蟹肉", 20, $xr)
+            @36 if ($xr < 20) {
+                @37 say("火得罡", "不够不够啊！快再去弄些蟹肉来！", portrait = "\\head\\天宫\\047.Img", id = "15f383d62ccefacf3fd5c0af")
+                @38 return
+            } @39
+            @40 say("主角", "东西齐了，还有何吩咐？", portrait = "主角", id = "2d09d7c664966740347ebc68")
+            @41 say("火得罡", "把东西放下，你就在边上等着吧！别烦我，忙着呢。", portrait = "\\head\\天宫\\047.Img", id = "6582dca656b6eeae6507b21b")
+            @42 say("火得罡", "终于做完了，你能帮我把饭菜送去吗？我一个人拿不了那么多，送给陆管家就行。", portrait = "\\head\\天宫\\047.Img", id = "6d8b0d4ccdb2b6c4a1cc39e9")
+            @43 say("主角", "好吧好吧。", portrait = "主角", id = "f4574786d64ab7d5c9737ce3")
+            @44 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @45 return
+        } @46
+        @47 if ($tmp == 44) {
+            @48 GetItem("饭钱", 1, $fq)
+            @49 if ($fq < 1) {
+                @50 say("主角", "饭钱哪去了？", portrait = "主角", id = "7ba2183036e00b2a5b290a4f")
+                @51 return
+            } @52
+            @53 say("主角", "给，这是他们付的饭钱。", portrait = "主角", id = "73c9cc1bbcd43fdce315c92b")
+            @54 say("火得罡", "忙了半天把要紧的都忘了，呵呵。谢谢啊。", portrait = "\\head\\天宫\\047.Img", id = "ef6ea4e73b657423f8863b41")
+            @55 say("主角", "可以回去交差了吧。", portrait = "主角", id = "5a44be5e8cfd233c2c212b58")
+            @56 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @57 return
+        } @58
+        @60 say("火得罡", "人以信为本，以孝为先。", portrait = "\\head\\天宫\\047.Img", id = "0d7b9a3e2e6d4eedbdedb583")
+    } @61
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\入影随行.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/入影随行.txt", sha256 = "4a532310e16706c8ad1f67d2c6f047a0ddd7760553b2d881c9712fee9d6b1fe3", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\入影随行.txt" vpath "\\Task\\技能\\战斗技能\\入影随行.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @9 AddSkill("\\Skill\\释家\\密宗\\011.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

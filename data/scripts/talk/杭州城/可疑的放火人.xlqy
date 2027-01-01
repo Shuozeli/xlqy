@@ -1,0 +1,13 @@
+// Migrated from talk\杭州城\可疑的放火人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\可疑的放火人.txt", sha256 = "aa1aabc48919b2fc544a57cdde1cf966dc8546dbd36a2cf9fe05f61430638740", bytes = 274, encoding = "gb18030")]
+on_talk npc("杭州城/可疑的放火人") id "talk\\杭州城\\可疑的放火人.txt" vpath "\\Talk\\杭州城\\可疑的放火人.txt" {
+    @1 proc Main {
+        @2 GetItem("天眼灵符", 1, $tylf)
+        @3 if ($tylf < 1) {
+            @4 say("可疑的放火人", "你是哪个，闪边上去。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "ee05e9ea4de9e53f0b50b527")
+            @5 return
+        } @6
+        @7 say("可疑的放火人", "没想到被你发现了，那就只能动手了！", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "bbe89a4d02b2de4419ce9e54")
+        @8 run_task("\\Task\\活动\\可疑的放火人.txt", target = "task\\活动\\可疑的放火人.txt", resolution = "resolved")
+    } @9
+}

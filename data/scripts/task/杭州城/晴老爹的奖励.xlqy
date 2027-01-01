@@ -1,0 +1,25 @@
+// Migrated from task\杭州城\晴老爹的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/晴老爹的奖励.txt", sha256 = "ec96bb061c671cb939ce37d98dd6d69cc42c8409b09fd041c0d076baa12f342d", bytes = 389, encoding = "utf-8-sig")]
+script server "task\\杭州城\\晴老爹的奖励.txt" vpath "\\Task\\杭州城\\晴老爹的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 13) {
+            @4 return
+        } @5
+        @6 GetTaskLog($晴文的嫁妆)
+        @7 if ($晴文的嫁妆 == 0) {
+            @8 GetItem("清音手镯", 1, $xsz)
+            @9 if ($xsz < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("清音手镯", 1)
+            @13 AddExp(1100)
+            @14 AddFame(1)
+            @15 SetTaskLog($晴文的嫁妆, 1)
+            @16 SetTaskVar($晴文的嫁妆, 2)
+            @17 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @18 DelTaskVar("晴文的嫁妆")
+            @19 return
+        } @20
+    } @22
+}

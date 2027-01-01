@@ -1,0 +1,31 @@
+// Migrated from talk\杭州城\太白金星.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\太白金星.txt", sha256 = "7a675473740f87d946c071298c75d66ef2b303728474844d0ddf244137e53cad", bytes = 1326, encoding = "gb18030")]
+on_talk npc("杭州城/太白金星") id "talk\\杭州城\\太白金星.txt" vpath "\\Talk\\杭州城\\太白金星.txt" {
+    @1 proc Main {
+        @2 say("太白金星", "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。", portrait = "\\Head\\天宫\\054.Img", id = "62c48805998bf7d081af6169")
+        @3 say("主角", "啊！！太白金星，久仰，久仰，您都下凡了？", portrait = "主角", id = "335563c0dc78491041e79049")
+        @4 say("太白金星", "玉帝降旨，命我前来恭贺仙侣II公测。", portrait = "\\Head\\天宫\\054.Img", id = "122b0837836a7bd7d20a1fcc")
+        @5 say("主角", "那你给我们带来什么礼物啊?", portrait = "主角", id = "e0bee387eb9e8b656ce36b03")
+        @6 say("太白金星", "还真有好东西,<color=255,128,0>仙侣结</color>此物乃天界宝物。可用它来兑换开心券，也可用它兑换<color=255,128,0>凝神丹</color>，<color=255,128,0>凝心丹</color>，<color=255,128,0>冥神丹</color>，<color=255,128,0>冥心丹</color>。", portrait = "\\Head\\天宫\\054.Img", id = "369667b4b04ac9423af2174e")
+        @7 say("主角", "那你给我些吧？？", portrait = "主角", id = "0dd19b4c5c3e8b7815e8ad64")
+        @8 say("太白金星", "可以，只需累计在线一个小时，便可获得<color=255,128,0>仙侣结</color>，你是来换取仙侣结的吗？", portrait = "\\Head\\天宫\\054.Img", id = "8a3afe5b5dd4935ef8245775")
+        @9 prompt_choice(speaker = "主角", portrait = "主角", id = "fb3764d13bc724af7a0599f7", [1 => ("00260100066bbe0f59e67b97", "1、是的，我是来兑换仙侣结的。"), 2 => ("e2e7029eeff3277c9c16087b", "2、我是来绑定仙侣结的。"), 3 => ("68cb60e231b732738e14e82c", "3、我是来看看您老的。")])
+        @10 read_choice($S)
+        @11 if ($S == 1) {
+            @12 say("太白金星", "祝你们在仙侣II中玩的开心。", portrait = "\\Head\\天宫\\054.Img", id = "b069d03655393f4fb8e49c6b")
+            @13 run_task("\\Task\\活动\\领取仙侣结.txt", target = "task\\活动\\领取仙侣结.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @16 if ($S == 2) {
+            @17 say("太白金星", "你确定你的合成栏里只有最多一组仙侣结吗？", portrait = "\\Head\\天宫\\054.Img", id = "728fbe4c18fb22a49bb8f47b")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "d0a9f75a0bbde943deae7cee", [1 => ("6fe39d6e39da1368bff73255", "是的，我确定"), 2 => ("158bdc295f28bcc31ae1e679", "让我再查看一下")], args = ["主角", "主角", "是的，我确定", "让我再查看一下", ""])
+            @19 read_choice($Sa)
+            @20 if ($Sa == 1) {
+                @21 run_task("\\Task\\活动\\绑定仙侣结.txt", target = "task\\活动\\绑定仙侣结.txt", resolution = "resolved")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @26 say("太白金星", "祝你生活幸福快乐。", portrait = "\\Head\\天宫\\054.Img", id = "53d48362a4dfc8489df650a0")
+    } @27
+}

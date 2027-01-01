@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\九世乞丐.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\九世乞丐.txt", sha256 = "c5c6a8c32c17a09db4ce1625ab411305ccb1cca220dd37e3c22d9bb1a25ba345", bytes = 2454, encoding = "gb18030")]
+on_talk npc("杭州城/九世乞丐") id "talk\\杭州城\\九世乞丐.txt" vpath "\\Talk\\杭州城\\九世乞丐.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 24) {
+            @4 say("九世乞丐", "几时才可以遇到神仙呢，我可以求他给我变出很多钱，这样就可以做个有钱的乞丐了！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "6158e8bf9049fc9c885c5039")
+            @5 return
+        } @6
+        @7 GetTaskLog("意外之喜", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("九世乞丐", "你还有什么事要找我呀！！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "4915eddd732c04426081f48a")
+            @10 return
+        } @11
+        @13 if ($上当受骗 == 0) {
+            @14 say("九世乞丐", "你有钱吗？ 我有祖传宝物一件，现如今对我来说已经没有用了。还不如换点钱，让我吃顿饱饭那。", portrait = "\\Head\\城镇\\特色\\007.Img", id = "bb589a3621f4852fd5a93f1f")
+            @15 say("主角", "那你先拿给我看看。", portrait = "主角", id = "d63e4c606ed70143ee791c30")
+            @16 say("九世乞丐", "没门，给你看了还不让你抢了啊。不如这样吧，刚才出去乞讨的时候被<color=255,128,0>仙霞岭密道</color>可恶的<color=255,128,0>独眼盗贼</color>欺负了，真是来气，只要你帮我报仇，我自会给你！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "0f8b9e8a0236a2bd57690871")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "b802b2429faae85630e12ef0", [1 => ("79ff4e8262f9968d29436275", "好吧，我倒要看看什么好东西！"), 2 => ("d0775cff7dfd50165f8720f8", "你还不如去抢，懒得理你！")], args = ["主角", "主角", "好吧，我倒要看看什么好东西！", "你还不如去抢，懒得理你！", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 AddTaskLog("上当受骗")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 ResetKillNum($独眼盗贼)
+                @23 say("九世乞丐", "你帮我去仙霞岭密道杀20个盗贼。", portrait = "\\Head\\城镇\\特色\\007.Img", id = "def4cb62159ea6aaf1891845")
+                @24 say("主角", "好的，我知道了。", portrait = "主角", id = "2731a996eecde0f3cff88e2d")
+                @25 run_task("\\Task\\杭州城\\上当受骗奖励.txt", target = "task\\杭州城\\上当受骗奖励.txt", resolution = "resolved")
+                @26 return
+            } @27
+            @28 say("九世乞丐", "看你也不是神仙富人，只能穷一辈子！走吧，走吧，不要挡着我做生意！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "5f8bc31f134a60788aae62ad")
+            @29 say("主角", "真是势利眼，转眼就不认人了！", portrait = "主角", id = "47c2165e23c6e4bf75363de4")
+            @30 return
+        } @31
+        @32 if ($上当受骗 == 1) {
+            @33 if ($独眼盗贼 < 20) {
+                @34 say("九世乞丐", "还不够20个呢，这帮强盗就欺负我这叫花子！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "eba4daf7196ae1dfa85d9ce6")
+                @35 return
+            } @36
+            @37 say("九世乞丐", "既然你已经帮我了，那就把祖上留给我的破碗送你吧！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "950eb9170bdf50ca8fb87e9e")
+            @38 say("主角", "啊？居然是一只破碗!你...你....", portrait = "主角", id = "c1d622dad7d2bbbb355facd7")
+            @39 say("九世乞丐", "我哪知道啊，祖上留下的，你不妨找杭州城的金石商人李源鉴定一下，没准让你捡个大便宜呢！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "ff6cc3f3b8155c4cce13349c")
+            @40 say("主角", "我服了你了，算我倒霉！", portrait = "主角", id = "e6047df39dd8a3216a4d9990")
+            @41 run_task("\\Task\\杭州城\\上当受骗奖励.txt", target = "task\\杭州城\\上当受骗奖励.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @44 if ($上当受骗 == 2) {
+            @45 if ($意外之喜 == 2) {
+                @46 say("九世乞丐", "你还有什么事要我呀！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "eb85c2f94b01307862341480")
+                @47 return
+            } @48
+            @49 GetItem("破碗", "1", $tmp)
+            @50 if ($tmp == 0) {
+                @51 say("九世乞丐", "既然你已经帮我了，那就把祖上留给我的<color=255,128,0>破碗</color>送你吧！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "df4f0bea2d15c0eb8444f149")
+                @52 run_task("\\Task\\杭州城\\补破碗.txt", target = "task\\杭州城\\补破碗.txt", resolution = "resolved")
+                @53 return
+            } @54
+            @55 say("九世乞丐", "去找杭州城的金石商人<color=255,128,0>李源</color>鉴定一下吧!", portrait = "\\Head\\城镇\\特色\\007.Img", id = "fe7995ba70022ae8d000a8e4")
+            @56 return
+        } @57
+        @58 say("九世乞丐", "你还有什么事要找我呀！", portrait = "\\Head\\城镇\\特色\\007.Img", id = "70376dfcc053df0197999c36")
+    } @59
+}

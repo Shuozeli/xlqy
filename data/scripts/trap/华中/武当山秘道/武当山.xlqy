@@ -1,0 +1,14 @@
+// Migrated from trap\华中\武当山秘道\武当山.txt
+#[source(path = "Usr/GameServer/Trap/华中/武当山秘道/武当山.txt", sha256 = "f0bea3328f104c33b2195ef49240d0e063d39a66b2e21a893523c85c072b4c29", bytes = 145, encoding = "utf-8-sig")]
+script server "trap\\华中\\武当山秘道\\武当山.txt" vpath "\\Trap\\华中\\武当山秘道\\武当山.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 FadeOut()
+        @7 LoadMap("\\map\\华中\\武当山.map")
+        @8 Stand(6447, 6672, 1)
+        @9 FadeIn()
+    } @10
+}

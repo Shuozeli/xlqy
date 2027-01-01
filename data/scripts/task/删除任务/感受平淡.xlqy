@@ -1,0 +1,17 @@
+// Migrated from task\删除任务\感受平淡.txt
+#[source(path = "Usr/GameServer/Task/删除任务/感受平淡.txt", sha256 = "8bf5763a67508317c25c1d0b3cf8c7317c13c80e25d96559002ad562d9582a47", bytes = 356, encoding = "utf-8-sig")]
+script server "task\\删除任务\\感受平淡.txt" vpath "\\Task\\删除任务\\感受平淡.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($感受平淡)
+        @3 if ($感受平淡 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($感受平淡)
+        @8 SetTaskVar($感受平淡, 0)
+        @9 DeleTaskLog($马贩之忧)
+        @10 SetTaskVar($马贩之忧, 0)
+        @11 SendMsgToSpc("此篇已删除，请找杨大爷重新领取该篇任务.")
+        @12 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @13
+}

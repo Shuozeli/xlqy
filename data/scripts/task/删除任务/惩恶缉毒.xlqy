@@ -1,0 +1,8 @@
+// Migrated from task\删除任务\惩恶缉毒.txt
+#[source(path = "Usr/GameServer/Task/删除任务/惩恶缉毒.txt", sha256 = "3c5ea8d570daeec105bac17431f81ad75c29547fe6d944e699ab10e7e9c8e531", bytes = 95, encoding = "utf-8-sig")]
+script server "task\\删除任务\\惩恶缉毒.txt" vpath "\\Task\\删除任务\\惩恶缉毒.txt" {
+    @1 proc Main {
+        @3 DeleTaskLog($惩恶缉毒)
+        @4 SendMsgToSpc("『惩恶缉毒』已经重置")
+    } @5
+}

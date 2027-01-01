@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\小旺.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小旺.txt", sha256 = "5f67c7795a07a3f8830a7ba4583c540f137e94c71b43ce5e3ef09c122f28e1fd", bytes = 403, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小旺") id "talk\\杭州城\\小旺.txt" vpath "\\Talk\\杭州城\\小旺.txt" {
+    @1 proc Main {
+        @2 say("小旺", "走开,没看见我在练武吗?", portrait = "\\head\\城镇\\小孩\\008.Img", id = "cc4a1932486699e11a78c999")
+        @3 say("主角", "请问小兄弟练的是什么武功?", portrait = "主角", id = "af784ec81a47097ee1447160")
+        @4 say("小旺", "我练的名堂叫做九天十地菩萨摇头怕怕,霹雳闪电金光掌.一掌打出,方圆百里无论虾蟹人畜跳蚤全都化为灰烬.", portrait = "\\head\\城镇\\小孩\\008.Img", id = "efde53f337e1df6517065422")
+        @5 say("主角", "…………", portrait = "主角", id = "2e2ca056c8539efc32f1bfc2")
+    } @6
+}

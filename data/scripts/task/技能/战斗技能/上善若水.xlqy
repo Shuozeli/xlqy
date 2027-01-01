@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\上善若水.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/上善若水.txt", sha256 = "3038bd74d7ebc9768783f134ca75dac8ddfb9800789055c872aae44d254b52cf", bytes = 170, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\上善若水.txt" vpath "\\Task\\技能\\战斗技能\\上善若水.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20000) {
+            @4 return
+        } @5
+        @6 TakeGold(20000)
+        @8 AddSkill("\\Skill\\道家\\剑术\\016.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

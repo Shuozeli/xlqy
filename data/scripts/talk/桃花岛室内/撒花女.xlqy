@@ -1,0 +1,22 @@
+// Migrated from talk\桃花岛室内\撒花女.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/桃花岛室内/撒花女.txt", sha256 = "f688bbd77cbe610dd6e60362c93688db06ebf369a5c7507e574a31e8198ec631", bytes = 652, encoding = "utf-8-sig")]
+on_talk npc("桃花岛室内/撒花女") id "talk\\桃花岛室内\\撒花女.txt" vpath "\\Talk\\桃花岛室内\\撒花女.txt" {
+    @1 proc Main {
+        @2 Random($撒花女, 5)
+        @3 if ($撒花女 == 1) {
+            @4 say("撒花女", "喜庆吉祥相伴，唯愿一世平安", portrait = "\\head\\城镇\\丫鬟\\002.Img", id = "d4c66041477f680b76776109")
+        } @5
+        @6 if ($撒花女 == 2) {
+            @7 say("撒花女", "在天愿做比翼鸟，在地愿为连理枝", portrait = "\\head\\城镇\\丫鬟\\002.Img", id = "51e9232a9273a39770a832a5")
+        } @8
+        @9 if ($撒花女 == 3) {
+            @10 say("撒花女", "良辰美景，愿与心爱之人共赏！", portrait = "\\head\\城镇\\丫鬟\\002.Img", id = "019c9550d8ed8cc446c96cf8")
+        } @11
+        @12 if ($撒花女 == 4) {
+            @13 say("撒花女", "白头携老，永结同心！", portrait = "\\head\\城镇\\丫鬟\\002.Img", id = "7b60c8c063c273cd844d74fd")
+        } @14
+        @15 if ($撒花女 == 5) {
+            @16 say("撒花女", "执子之手，与子偕老！", portrait = "\\head\\城镇\\丫鬟\\002.Img", id = "f18bb81e27cbf0ec60f6bf96")
+        } @17
+    } @18
+}

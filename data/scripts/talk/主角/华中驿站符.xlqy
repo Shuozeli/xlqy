@@ -1,0 +1,24 @@
+// Migrated from talk\主角\华中驿站符.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\华中驿站符.txt", sha256 = "2c130db3dcb70174fd9b3d473733e4627ee1dd07e84c94a048549a6b01476762", bytes = 549, encoding = "gb18030")]
+on_talk npc("主角/华中驿站符") id "talk\\主角\\华中驿站符.txt" vpath "\\Talk\\主角\\华中驿站符.txt" {
+    @1 proc Main {
+        @2 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @3 AddChoice("巫山", " ", "500两") @raw("AddChoice(\"巫山\",\" \",\"500两\")")
+        @4 AddChoice("衡山", " ", "500两") @raw("AddChoice(\"衡山\",\" \",\"500两\")")
+        @5 AddChoice("桐柏山", " ", "500两") @raw("AddChoice(\"桐柏山\",\" \",\"500两\")")
+        @6 AddChoice("武当山", " ", "500两") @raw("AddChoice(\"武当山\",\" \",\"500两\")")
+        @7 AddChoice("武陵源", " ", "500两") @raw("AddChoice(\"武陵源\",\" \",\"500两\")")
+        @8 AddChoice("洞庭湖", " ", "500两") @raw("AddChoice(\"洞庭湖\",\" \",\"500两\")")
+        @9 AddChoice("江陵府东门", " ", "500两") @raw("AddChoice(\"江陵府东门\",\" \",\"500两\")")
+        @10 AddChoice("江陵府西门", " ", "500两") @raw("AddChoice(\"江陵府西门\",\" \",\"500两\")")
+        @11 AddChoice("江陵府南门", " ", "500两") @raw("AddChoice(\"江陵府南门\",\" \",\"500两\")")
+        @12 AddChoice("江陵府北门", " ", "500两") @raw("AddChoice(\"江陵府北门\",\" \",\"500两\")")
+        @13 AddChoice("江陵府码头", " ", "500两") @raw("AddChoice(\"江陵府码头\",\" \",\"500两\")")
+        @14 ShowChoice()
+        @15 GetChoice($Name)
+        @16 if ($Name != 0) {
+            @17 SendTaskVar($Name)
+            @18 run_task("\\Task\\特殊道具\\华中驿站符.txt", target = "task\\特殊道具\\华中驿站符.txt", resolution = "resolved")
+        } @19
+    } @20
+}

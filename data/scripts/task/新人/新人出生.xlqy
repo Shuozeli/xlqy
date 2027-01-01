@@ -1,0 +1,134 @@
+// Migrated from task\新人\新人出生.txt
+#[source(path = "Usr/GameServer/Task/新人/新人出生.txt", sha256 = "c0b9b17957d3d36e280c964c6841a6178154f30d858cdb7222c68420804cd366", bytes = 4045, encoding = "utf-8-sig")]
+script server "task\\新人\\新人出生.txt" vpath "\\Task\\新人\\新人出生.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L == 1) {
+            @4 GiveItem("尺素仙笺", 1, 1)
+            @5 GiveItem("新手大礼包", 1, 1)
+            @6 GiveGold(0)
+            @7 call ZhuangBei
+            @8 call JiNeng
+        } @9
+    } @10
+    @12 proc ZhuangBei {
+        @13 GetSex($性别)
+        @14 GetProfession($职业)
+        @15 if ($性别 == 0) {
+            @16 if ($职业 == 0) {
+                @17 GiveTaskItem("霜冥刃", 4, 1, 7688479, 1)
+                @18 GiveTaskItem("武圣战甲", 4, 1, 7688479, 1)
+                @19 GiveTaskItem("辟邪头盔", 4, 1, 7688479, 1)
+                @20 GiveTaskItem("鬼煞护腕", 4, 1, 7688479, 1)
+                @21 GiveTaskItem("赤壁回春", 4, 1, 7688479, 1)
+                @22 GiveTaskItem("狂战靴", 4, 1, 7688479, 1)
+                @23 GiveTaskItem("启缘钻戒", 4, 1, 7688479, 1)
+                @24 GiveTaskItem("启缘钻戒", 4, 1, 7688479, 1)
+                @25 GiveTaskItem("雷霆", 3, 0, 0, 1)
+                @26 GiveTaskItem("雪刃虎", 4, 4, 9999999, 1)
+                @28 return
+            } @29
+            @30 if ($职业 == 1) {
+                @31 GiveTaskItem("炎钺杖", 4, 1, 7688479, 1)
+                @32 GiveTaskItem("沧海法衣", 4, 1, 7688479, 1)
+                @33 GiveTaskItem("金光冠", 4, 1, 7688479, 1)
+                @34 GiveTaskItem("霹雳护手", 4, 1, 7688479, 1)
+                @35 GiveTaskItem("赤壁回春", 4, 1, 7688479, 1)
+                @36 GiveTaskItem("魔舞之靴", 4, 1, 7688479, 1)
+                @37 GiveTaskItem("启缘钻戒", 4, 1, 7688479, 1)
+                @38 GiveTaskItem("启缘钻戒", 4, 1, 7688479, 1)
+                @39 GiveTaskItem("乱羽", 3, 0, 0, 1)
+                @40 GiveTaskItem("雪刃虎", 4, 4, 9999999, 1)
+                @41 return
+            } @42
+            @43 if ($职业 == 2) {
+                @44 GiveTaskItem("斩龙剑", 4, 1, 7688479, 1)
+                @45 GiveTaskItem("玄武道衣", 4, 1, 7688479, 1)
+                @46 GiveTaskItem("麒麟道冠", 4, 1, 7688479, 1)
+                @47 GiveTaskItem("神机护腕", 4, 1, 7688479, 1)
+                @48 GiveTaskItem("赤壁回春", 4, 1, 7688479, 1)
+                @49 GiveTaskItem("智者之靴", 4, 1, 7688479, 1)
+                @50 GiveTaskItem("启缘钻戒", 4, 1, 7688479, 1)
+                @51 GiveTaskItem("启缘钻戒", 4, 1, 7688479, 1)
+                @52 GiveTaskItem("幻象", 3, 0, 0, 1)
+                @53 GiveTaskItem("雪刃虎", 4, 4, 9999999, 1)
+                @54 return
+            } @55
+        } @56
+        @57 if ($性别 == 1) {
+            @58 if ($职业 == 0) {
+                @59 GiveTaskItem("祝融宝刀", 4, 1, 7688479, 1)
+                @60 GiveTaskItem("炎灵宝衣", 4, 1, 7688479, 1)
+                @61 GiveTaskItem("红玉金冠", 4, 1, 7688479, 1)
+                @62 GiveTaskItem("藏玉手镯", 4, 1, 7688479, 1)
+                @63 GiveTaskItem("吉祥项链", 4, 1, 7688479, 1)
+                @64 GiveTaskItem("追星踏影靴", 4, 1, 7688479, 1)
+                @65 GiveTaskItem("缘启钻戒", 4, 1, 7688479, 1)
+                @66 GiveTaskItem("缘启钻戒", 4, 1, 7688479, 1)
+                @67 GiveTaskItem("雷霆", 3, 0, 0, 1)
+                @68 GiveTaskItem("雪刃虎", 4, 4, 9999999, 1)
+                @69 return
+            } @70
+            @71 if ($职业 == 1) {
+                @72 GiveTaskItem("寒戈杖", 4, 1, 7688479, 1)
+                @73 GiveTaskItem("澜沧法裙", 4, 1, 7688479, 1)
+                @74 GiveTaskItem("凤眼笄", 4, 1, 7688479, 1)
+                @75 GiveTaskItem("帝女手镯", 4, 1, 7688479, 1)
+                @76 GiveTaskItem("吉祥项链", 4, 1, 7688479, 1)
+                @77 GiveTaskItem("紫霞逐月靴", 4, 1, 7688479, 1)
+                @78 GiveTaskItem("缘启钻戒", 4, 1, 7688479, 1)
+                @79 GiveTaskItem("缘启钻戒", 4, 1, 7688479, 1)
+                @80 GiveTaskItem("乱羽", 3, 0, 0, 1)
+                @81 GiveTaskItem("雪刃虎", 4, 4, 9999999, 1)
+                @82 return
+            } @83
+            @84 if ($职业 == 2) {
+                @85 GiveTaskItem("业火剑", 4, 1, 7688479, 1)
+                @86 GiveTaskItem("三霄法裙", 4, 1, 7688479, 1)
+                @87 GiveTaskItem("金蝶钗", 4, 1, 7688479, 1)
+                @88 GiveTaskItem("含香手镯", 4, 1, 7688479, 1)
+                @89 GiveTaskItem("吉祥项链", 4, 1, 7688479, 1)
+                @90 GiveTaskItem("莲花环绕靴", 4, 1, 7688479, 1)
+                @91 GiveTaskItem("缘启钻戒", 4, 1, 7688479, 1)
+                @92 GiveTaskItem("缘启钻戒", 4, 1, 7688479, 1)
+                @93 GiveTaskItem("幻象", 3, 0, 0, 1)
+                @94 GiveTaskItem("雪刃虎", 4, 4, 9999999, 1)
+                @96 return
+            } @97
+        } @98
+    } @99
+    @102 proc JiNeng {
+        @103 AddSkill("\\Skill\\生活\\剥取.txt")
+        @104 AddSkill("\\Skill\\生活\\捕捉.txt")
+        @105 AddSkill("\\Skill\\生活\\采集.txt")
+        @106 AddSkill("\\Skill\\生活\\挖矿.txt")
+        @107 GetProfession($P)
+        @108 if ($P == 0) {
+            @109 AddSkill("\\Skill\\释家\\武道\\001.txt")
+            @110 AddSkill("\\Skill\\释家\\禅宗\\001.txt")
+            @111 AddSkill("\\Skill\\释家\\禅宗\\002.txt")
+            @112 AddSkill("\\Skill\\释家\\密宗\\001.txt")
+            @113 return
+        } @114
+        @115 if ($P == 1) {
+            @116 AddSkill("\\Skill\\儒家\\火系\\001.txt")
+            @117 AddSkill("\\Skill\\儒家\\火系\\003.txt")
+            @118 AddSkill("\\Skill\\儒家\\电系\\001.txt")
+            @119 AddSkill("\\Skill\\儒家\\电系\\002.txt")
+            @120 AddSkill("\\Skill\\儒家\\电系\\003.txt")
+            @121 AddSkill("\\Skill\\儒家\\冰系\\001.txt")
+            @122 AddSkill("\\Skill\\儒家\\冰系\\002.txt")
+            @123 AddSkill("\\Skill\\儒家\\冰系\\003.txt")
+            @124 return
+        } @125
+        @126 if ($P == 2) {
+            @127 AddSkill("\\Skill\\道家\\咒术\\001.txt")
+            @128 AddSkill("\\Skill\\道家\\咒术\\002.txt")
+            @129 AddSkill("\\Skill\\道家\\符术\\001.txt")
+            @130 AddSkill("\\Skill\\道家\\符术\\002.txt")
+            @131 AddSkill("\\Skill\\道家\\剑术\\001.txt")
+            @132 AddSkill("\\Skill\\道家\\剑术\\002.txt")
+            @133 return
+        } @134
+    } @135
+}

@@ -1,0 +1,49 @@
+// Migrated from talk\杭州城\严老汉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/严老汉.txt", sha256 = "ff123d1544d214ec2613f88a26f595772e390336d43a5e353d5e4421618c7988", bytes = 2225, encoding = "utf-8-sig")]
+on_talk npc("杭州城/严老汉") id "talk\\杭州城\\严老汉.txt" vpath "\\Talk\\杭州城\\严老汉.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】消灭害虫", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("严老汉", "多谢你了,年轻人,我这就要去种地了!", portrait = "\\head\\城镇\\老人\\009.Img", id = "96aa01ef9639c39d2105cbf3")
+            @5 return
+        } @6
+        @7 if ($消灭害虫 == 0) {
+            @8 say("严老汉", "唉,这些蝴蝶真可恨,要想个办法才行。", portrait = "\\head\\城镇\\老人\\009.Img", id = "8f052781a234e90b6c8b7310")
+            @9 say("主角", "老伯,有什么需要我帮忙的吗?", portrait = "主角", id = "a7d39c2e3ccb7fb467cb5b80")
+            @10 say("严老汉", "这杭州城外本来是很太平的,最近不知道哪里来了一群<color=255,128,0>花蝴蝶</color>,今年的庄稼全都给花蝴蝶糟蹋了 !", portrait = "\\head\\城镇\\老人\\009.Img", id = "ff2949329277f71693e07cfa")
+            @11 say("主角", "这些花蝴蝶真可恶!", portrait = "主角", id = "50267db23c88eaef9c5c3afe")
+            @12 say("严老汉", "要是有人把花蝴蝶除掉的话,这个季节还来得及种点容易成熟的庄稼.", portrait = "\\head\\城镇\\老人\\009.Img", id = "65e62afb99728b15f1b97165")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "fd9d91172bf860377eb83aa9", [1 => ("a9f23527b80855490075123a", "既然这样,那我就去把它们杀掉。"), 2 => ("4eb7a18cb908fad738715a51", "花蝴蝶可是很毒的,您还是找别人帮忙吧。")], args = ["主角", "主角", "既然这样,那我就去把它们杀掉。", "花蝴蝶可是很毒的,您还是找别人帮忙吧。", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 ResetKillNum($花蝴蝶)
+                @17 say("严老汉", "出了<color=255,128,0>南城门</color>应该就能看到花蝴蝶了,帮我杀死<color=255,128,0>二十只花蝴蝶</color>就够了,你可要多加小心。", portrait = "\\head\\城镇\\老人\\009.Img", id = "5381259e8d1b749fa8f23bd8")
+                @18 say("主角", "区区几只怪物,还不能伤到我。", portrait = "主角", id = "7df6f878f9ef31319d8cfa20")
+                @20 AddTaskLog("【启缘篇】消灭害虫")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 run_task("\\Task\\杭州城\\消灭害虫.txt", target = "task\\杭州城\\消灭害虫.txt", resolution = "resolved")
+                @23 SetTaskVar($消灭害虫, 1)
+                @24 return
+            } @25
+            @26 return
+        } @27
+        @28 if ($消灭害虫 == 1) {
+            @29 if ($花蝴蝶 < 20) {
+                @30 say("严老汉", "看来这些花蝴蝶还真比较厉害呢,你还没杀够<color=255,128,0>20只花蝴蝶</color>吧?", portrait = "\\head\\城镇\\老人\\009.Img", id = "68f0ebe3b0158f7b40fef913")
+                @31 return
+            } @32
+            @33 if ($花蝴蝶 >= 20) {
+                @34 say("严老汉", "你杀死二十只花蝴蝶了?太好了,多谢你年轻人。", portrait = "\\head\\城镇\\老人\\009.Img", id = "ad92f1ba234806df666dc91c")
+                @35 say("主角", "为民除害,老伯何需客气呢!", portrait = "主角", id = "91eb36f2912d030c3c59f722")
+                @36 run_task("\\Task\\杭州城\\消灭害虫.txt", target = "task\\杭州城\\消灭害虫.txt", resolution = "resolved")
+                @37 SetTaskVar($消灭害虫, 2)
+            } @39
+            @40 return
+        } @41
+        @42 if ($消灭害虫 == 2) {
+            @43 say("严老汉", "多谢你了,年轻人,我这就要去种地了!", portrait = "\\head\\城镇\\老人\\009.Img", id = "7d4f4d6c0875fc074a0e3c45")
+            @44 return
+        } @45
+        @46 say("严老汉", "生活真是艰难啊，可恶的蝴蝶把庄稼全给糟蹋了！", portrait = "\\head\\城镇\\老人\\009.Img", id = "c02df855d1bb747a45e82f51")
+    } @47
+}

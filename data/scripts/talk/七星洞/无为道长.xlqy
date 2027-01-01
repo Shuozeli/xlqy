@@ -1,0 +1,71 @@
+// Migrated from talk\七星洞\无为道长.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/七星洞/无为道长.txt", sha256 = "f6ce84f2a0e4d6c31de2591aad5a7e18c2c0e41da5df80e4777434a7f7169cc1", bytes = 2519, encoding = "utf-8-sig")]
+on_talk npc("七星洞/无为道长") id "talk\\七星洞\\无为道长.txt" vpath "\\Talk\\七星洞\\无为道长.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 30) {
+            @4 say("无为道长", "有妖气...", portrait = "\\Head\\正派\\掌门\\002.img", id = "4d1ce2b0a5dea91ef53ee40c")
+            @5 return
+        } @6
+        @7 GetTaskLog("瘟疫的恐慌", $tmp)
+        @8 if ($tmp >= 3) {
+            @9 say("无为道长", "多谢少侠的帮助。", portrait = "\\Head\\正派\\掌门\\002.img", id = "3c6a532a7d7cf7f5630100a8")
+            @10 return
+        } @11
+        @12 if ($瘟疫的恐慌 < 1) {
+            @13 say("无为道长", "这里很危险，快离开这里！", portrait = "\\Head\\正派\\掌门\\002.img", id = "4494340058b4db8f7d27f7c8")
+            @14 return
+        } @15
+        @17 if ($瘟疫的恐慌 == 1) {
+            @18 say("无为道长", "啊!村里发生了瘟疫？嗯，这样吧，我这里倒是有一个药方，不过还差<color=255,128,64>10份黄芪、15份丹参、10份雪水</color>，你先去找来再说。", portrait = "\\Head\\正派\\掌门\\002.img", id = "b3c4ec34eb1d8d59d864e761")
+            @19 say("主角", "桂花，丹参倒是可以找到，可这雪水我上哪儿去找呀，现在又不是下雪的天？", portrait = "主角", id = "3f28eb8d63664b87a51d2698")
+            @20 say("无为道长", "你可以到<color=255,128,64>七星洞</color>找找看，蝙蝠收藏着雪水.", portrait = "\\Head\\正派\\掌门\\002.img", id = "6925bd77c579ad6a0a11fbb0")
+            @21 prompt_choice(speaker = "主角", portrait = "主角", id = "b5567b5875ffa6e9122cf1a5", [1 => ("f31ca2591e255da13013af08", "好吧，我这就去!"), 2 => ("57b8e37b71ab5ac62c7de8f0", "我没空")], args = ["主角", "主角", "好吧，我这就去!", "我没空", ""])
+            @22 read_choice($Sel)
+            @23 if ($Sel == 1) {
+                @24 run_task("\\Task\\杭州城\\瘟疫1.txt", target = "task\\杭州城\\瘟疫1.txt", resolution = "resolved")
+                @25 return
+            } @26
+            @27 if ($Sel == 2) {
+                @28 say("无为道长", "只好等下去了，唉！", portrait = "\\Head\\正派\\掌门\\002.img", id = "91d6fa2277cb0bf70eda3a14")
+                @29 return
+            } @30
+            @31 return
+        } @32
+        @35 if ($瘟疫的恐慌 == 2) {
+            @36 GetItem("桂花", 10, $hq)
+            @37 GetItem("丹参", 15, $ds)
+            @38 GetItem("雪水", 10, $xs)
+            @40 if ($hq < 10) {
+                @41 say("无为道长", "桂花还不够，再多找些！", portrait = "\\Head\\正派\\掌门\\002.img", id = "23010468697f1e0fd26ec259")
+                @42 return
+            } @43
+            @44 if ($ds < 15) {
+                @45 say("无为道长", "丹参还不够，再多找些！", portrait = "\\Head\\正派\\掌门\\002.img", id = "41fc98bf5fc613e6e149074b")
+                @46 return
+            } @47
+            @48 if ($xs < 10) {
+                @49 say("无为道长", "雪水还不够，再多找些！", portrait = "\\Head\\正派\\掌门\\002.img", id = "46fb72e1bbed7475306622cb")
+                @50 return
+            } @51
+            @53 say("无为道长", "好，东西都找齐了，我给他们配好了药，让他们把这个药包里的药煎了，喝下就会好了!再就是将死掉的鸡都埋了，千万不能再吃那些有病的鸡了。", portrait = "\\Head\\正派\\掌门\\002.img", id = "98972e0a041395b6246e96cf")
+            @54 say("主角", "好吧，我记住了！", portrait = "主角", id = "e13343fd1b018ee7a13e910b")
+            @55 run_task("\\Task\\杭州城\\瘟疫2.txt", target = "task\\杭州城\\瘟疫2.txt", resolution = "resolved")
+            @56 return
+        } @57
+        @59 if ($瘟疫的恐慌 == 3) {
+            @60 GetItem("无为道长的药包", "0", $tmp)
+            @61 if ($tmp > 0) {
+                @62 say("无为道长", "把药包带给婉秀吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "97fbd6b1a2f93df76e25f567")
+                @63 return
+            } @64
+            @65 say("无为道长", "这是我配好的药，你带给婉秀吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "c1aae8c59ba9c344358c0ede")
+            @66 run_task("\\Task\\杭州城\\补无为道长的药包.txt", target = "task\\杭州城\\补无为道长的药包.txt", resolution = "resolved")
+            @68 return
+        } @69
+        @70 if ($瘟疫的恐慌 > 3) {
+            @71 say("无为道长", "公德无量...", portrait = "\\Head\\正派\\掌门\\002.img", id = "224012abe26cccab7d5a3542")
+            @72 return
+        } @73
+    } @75
+}

@@ -1,0 +1,14 @@
+// Migrated from trap\华东\杭州城\桃花岛.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/桃花岛.txt", sha256 = "515395802eb7bf5aeab30ef23711f314ce434de57b929d82845db5cc9fb43789", bytes = 153, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\桃花岛.txt" vpath "\\Trap\\华东\\杭州城\\桃花岛.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 FadeOut()
+        @7 LoadMap("\\map\\海岛\\桃花岛.map")
+        @8 Stand(14052, 14874, 5)
+        @9 FadeIn()
+    } @10
+}

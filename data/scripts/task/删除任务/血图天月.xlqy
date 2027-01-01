@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\血图天月.txt
+#[source(path = "Usr/GameServer/Task/删除任务/血图天月.txt", sha256 = "401d4b851a5c88de461b7105bf414d5673dcdeb49e8988bb374135311afaff82", bytes = 359, encoding = "utf-8-sig")]
+script server "task\\删除任务\\血图天月.txt" vpath "\\Task\\删除任务\\血图天月.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($血图天月)
+        @3 if ($血图天月 < 1) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($血图天月)
+            @6 SetTaskVar($血图天月, 0)
+            @7 SendMsgToSpc("此任务已重置，请找慧明方丈重新接此任务！")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

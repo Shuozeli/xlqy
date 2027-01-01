@@ -1,0 +1,86 @@
+// Migrated from task\杭州城\黄石老人的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/黄石老人的奖励.txt", sha256 = "44c4815222cdcf1542cd5e76591f5c942874161c2355fd7cf8c7b469416d0b34", bytes = 1490, encoding = "utf-8-sig")]
+script server "task\\杭州城\\黄石老人的奖励.txt" vpath "\\Task\\杭州城\\黄石老人的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTaskLog($天地之书)
+        @8 if ($天地之书 == 1) {
+            @9 SetTaskLog($天地之书, 2)
+            @10 SetTaskVar($天地之书, 3)
+            @11 return
+        } @12
+        @14 GetTaskLog($天地之书)
+        @15 if ($天地之书 == 2) {
+            @16 GetItem("地书卷子", 1, $ds1)
+            @17 GetItem("地书卷丑", 1, $ds2)
+            @18 GetItem("地书卷寅", 1, $ds3)
+            @19 GetItem("地书卷卯", 1, $ds4)
+            @20 GetItem("地书卷辰", 1, $ds5)
+            @21 GetItem("地书卷巳", 1, $ds6)
+            @22 GetItem("地书卷午", 1, $ds7)
+            @23 GetItem("地书卷未", 1, $ds8)
+            @24 GetItem("地书卷申", 1, $ds9)
+            @25 GetItem("地书卷酉", 1, $ds10)
+            @26 GetItem("地书卷戌", 1, $ds11)
+            @27 GetItem("地书卷亥", 1, $ds12)
+            @28 if ($ds1 < 1) {
+                @29 return
+            } @30
+            @31 if ($ds2 < 1) {
+                @32 return
+            } @33
+            @34 if ($ds3 < 1) {
+                @35 return
+            } @36
+            @37 if ($ds4 < 1) {
+                @38 return
+            } @39
+            @40 if ($ds5 < 1) {
+                @41 return
+            } @42
+            @43 if ($ds6 < 1) {
+                @44 return
+            } @45
+            @46 if ($ds7 < 1) {
+                @47 return
+            } @48
+            @49 if ($ds8 < 1) {
+                @50 return
+            } @51
+            @52 if ($ds9 < 1) {
+                @53 return
+            } @54
+            @55 if ($ds10 < 1) {
+                @56 return
+            } @57
+            @58 if ($ds11 < 1) {
+                @59 return
+            } @60
+            @61 if ($ds12 < 1) {
+                @62 return
+            } @63
+            @64 TakeItem("地书卷子", 1)
+            @65 TakeItem("地书卷丑", 1)
+            @66 TakeItem("地书卷寅", 1)
+            @67 TakeItem("地书卷卯", 1)
+            @68 TakeItem("地书卷辰", 1)
+            @69 TakeItem("地书卷巳", 1)
+            @70 TakeItem("地书卷午", 1)
+            @71 TakeItem("地书卷未", 1)
+            @72 TakeItem("地书卷申", 1)
+            @73 TakeItem("地书卷酉", 1)
+            @74 TakeItem("地书卷戌", 1)
+            @75 TakeItem("地书卷亥", 1)
+            @77 GiveGold(70)
+            @78 AddExp(6100)
+            @79 AddFame(1)
+            @81 SetTaskLog($天地之书, 3)
+            @82 SetTaskVar($天地之书, 4)
+            @84 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @86 return
+        } @87
+    } @88
+}

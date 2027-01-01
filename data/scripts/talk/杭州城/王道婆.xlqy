@@ -1,0 +1,58 @@
+// Migrated from talk\杭州城\王道婆.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/王道婆.txt", sha256 = "6fdb0478ac690b63c07af896486fed56799f5f11bb8ecb1d9924d62b1720ce4a", bytes = 2940, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/王道婆") id "talk\\杭州城\\王道婆.txt" vpath "\\Talk\\杭州城\\王道婆.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 28) {
+            @4 say("王道婆", "我最近正在研制一种新的可以让女孩子越来越漂亮的药膏，可惜就差一种叫做清风之露的东西。也不知道在什么地方!", portrait = "\\head\\城镇\\夫人\\004.Img", id = "0af005d874b8778988627eae")
+            @5 return
+        } @6
+        @8 if ($清风之露任务 == 0) {
+            @9 GetItem("清风之露", 1, $qfzl)
+            @10 if ($qfzl < 1) {
+                @11 say("王道婆", "我最近正在研制一种新的可以让女孩子越来越漂亮的药膏，可惜就差一种叫做<color=255,128,64>清风之露</color>的东西。也不知道在什么地方!", portrait = "\\head\\城镇\\夫人\\004.Img", id = "6b32c705cf9258309adb178a")
+                @12 return
+            } @13
+            @14 say("王道婆", "我最近正在研制一种新的可以让女孩子越来越漂亮的药膏，可惜就差一种叫做<color=255,128,64>清风之露</color>的东西。也不知道在什么地方!", portrait = "\\head\\城镇\\夫人\\004.Img", id = "4e1df51a76c7df92a02d1cc1")
+            @15 say("主角", "清风之露？!好像王五曾经给过我一个这样的东西，不过不知道是不是和你所说的是同一件物品!", portrait = "主角", id = "ccfa9cde7506bb49977e00d6")
+            @16 say("王道婆", "怎么!？你身上有清风之露？啊!真的是清风之露，你能不能给我？", portrait = "\\head\\城镇\\夫人\\004.Img", id = "a16017b528189d5e83d93faf")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "0bfcd8d2dab341d78cf19b9b", [1 => ("47c0995c9d87071fcf3d8f95", "1.反正也没什么用，就送给你吧!"), 2 => ("76b2a3266117d3cb64b506a2", "2.拿千里香和我换吧!")], args = ["主角", "主角", "1.反正也没什么用，就送给你吧!", "2.拿千里香和我换吧!", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("王道婆", "少侠真是好人啊，可是老婆子不能白要你的东西，这样吧，这瓶<color=255,128,64>千里香</color>就送给你吧!", portrait = "\\head\\城镇\\夫人\\004.Img", id = "c1a3016d006c5ef76c90555f", args = ["\\head\\城镇\\夫人\\004.Img", "王道婆", malformed("少侠真是好人啊，可是老婆子不能白要你的东西，这样吧，这瓶<color=255,128,64>千里香</color>就送给你吧!") @raw("\"少侠真是好人啊，可是老婆子不能白要你的东西，这样吧，这瓶<color=255,128,64>千里香</color>就送给你吧!")])
+                @22 SetTaskVar($清风之露任务, 1)
+                @23 AddTaskLog("清风之露任务")
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 say("王道婆", "这东西很珍贵的，是治病的良药哦！听说<color=255,128,64>刑老六(58,138)</color>的母亲病了，不知道他是否需要这种药.", portrait = "\\head\\城镇\\夫人\\004.Img", id = "f0e0a1b364d90cccd18435d8")
+                @26 say("主角", "多谢夫人提醒！", portrait = "主角", id = "9f09048023f085ced7ef3571")
+                @28 run_task("\\Task\\杭州城\\清风之露1.txt", target = "task\\杭州城\\清风之露1.txt", resolution = "resolved")
+                @30 return
+            } @31
+            @33 if ($Sel == 2) {
+                @34 say("王道婆", "唉，我有千里香，你居然知道……好吧，我就用千里香和你换!", portrait = "\\head\\城镇\\夫人\\004.Img", id = "cf8eb0c572f86718b6d28f7e")
+                @36 AddTaskLog("清风之露任务")
+                @37 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @38 say("王道婆", "这东西很珍贵的，是治病的良药哦！听说<color=255,128,64>刑老六(58,138)</color>的母亲病了，不知道他是否需要这种药.", portrait = "\\head\\城镇\\夫人\\004.Img", id = "a8884ae5bfe35c5196337cda")
+                @39 say("主角", "多谢夫人提醒！", portrait = "主角", id = "503cada997e744cd5ef07541")
+                @40 run_task("\\Task\\杭州城\\清风之露1.txt", target = "task\\杭州城\\清风之露1.txt", resolution = "resolved")
+                @42 return
+            } @43
+            @44 return
+        } @45
+        @47 if ($清风之露任务 >= 2) {
+            @48 if ($千里还魂香 == 1) {
+                @49 return
+            } @50
+            @51 say("王道婆", "这千里香可是很名贵的，你要收好，不要搞丢了!", portrait = "\\head\\城镇\\夫人\\004.Img", id = "0e25f874e8a9f3294d2cc77c")
+            @52 GetItem("千里香", 1, $qlx)
+            @53 if ($qlx < 1) {
+                @54 run_task("\\Task\\杭州城\\补千香.txt", target = "task\\杭州城\\补千香.txt", resolution = "resolved")
+                @55 return
+            } @56
+            @57 say("王道婆", "这千里香可是很名贵的，你要收好，不要搞丢了!", portrait = "\\head\\城镇\\夫人\\004.Img", id = "e087bd4363eff440ee98b729")
+            @58 return
+        } @59
+    } @61
+    @65 end_proc
+}

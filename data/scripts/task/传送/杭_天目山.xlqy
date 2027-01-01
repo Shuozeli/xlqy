@@ -1,0 +1,17 @@
+// Migrated from task\传送\杭_天目山.txt
+#[source(path = "Usr/GameServer/Task/传送/杭_天目山.txt", sha256 = "3c67e214b32c9ff241e7825b92bca5dbf7e3d9f95142cdf679846876e1c6f54b", bytes = 200, encoding = "utf-8-sig")]
+script server "task\\传送\\杭_天目山.txt" vpath "\\Task\\传送\\杭_天目山.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("驿站车夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 36) {
+            @8 return
+        } @9
+        @10 TakeGold(36)
+        @11 LoadMap("\\map\\华东\\天目山.map")
+        @12 Stand(25182, 18916, 3)
+    } @13
+}

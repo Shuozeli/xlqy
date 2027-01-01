@@ -1,0 +1,13 @@
+// Migrated from task\技能\生活技能\制造鞋.txt
+#[source(path = "Usr/GameServer/Task/技能/生活技能/制造鞋.txt", sha256 = "b2baa1a2880c50bb4f258158834c7a1dc3b0636701a19ae5b554b01e019b3944", bytes = 162, encoding = "utf-8-sig")]
+script server "task\\技能\\生活技能\\制造鞋.txt" vpath "\\Task\\技能\\生活技能\\制造鞋.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 120) {
+            @5 return
+        } @6
+        @7 TakeGold(120)
+        @8 AddSkill("\\Skill\\生活\\脚穿.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @10
+}

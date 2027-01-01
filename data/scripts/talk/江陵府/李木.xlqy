@@ -1,0 +1,79 @@
+// Migrated from talk\江陵府\李木.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/李木.txt", sha256 = "7f8afaf6e2748cd075aa76b1402c675a4afe5a6be3720b661a9db20ac132b582", bytes = 3844, encoding = "utf-8-sig")]
+on_talk npc("江陵府/李木") id "talk\\江陵府\\李木.txt" vpath "\\Talk\\江陵府\\李木.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("魔虫末日", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("李木", "少侠竟然能说动五毒虫痴!江陵有你这样的后生,是我等百姓之福啊!", portrait = "\\Head\\城镇\\老板\\001.Img", id = "97ec9290f01a6587217955c8")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 55) {
+            @9 say("李木", "这到底是怎么了?我的店也断了货源.", portrait = "\\Head\\城镇\\老板\\001.Img", id = "eca602db6505f0e037a72377")
+            @10 return
+        } @11
+        @12 if ($朽木之谜 == 0) {
+            @13 say("李木", "真是晦气!小店一向生意不错,想不到这一个月来竟然断了货源.", portrait = "\\Head\\城镇\\老板\\001.Img", id = "e98a184f7d1e4fea9cda8f17")
+            @14 say("主角", "店家作的什么生意?", portrait = "主角", id = "56d8ee38b95982cbd86fa0a0")
+            @15 say("李木", "从我的名字就能看出,我是木材店的老板,负责江陵府家具店和寿材点的木材供应.最近一个月以来,我连一批好木材都进不到.运木料的马车夫说从衡山运出来的时候还好好的,木材到不了江陵就腐烂了.我的伙计去衡山查看,已经走了三天,到现在还没有消息.真是愁死我了.", portrait = "\\Head\\城镇\\老板\\001.Img", id = "bf2a3f2dab33407beba05a6d")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "8dda205e8963636db577cb7e", [1 => ("58a2ab9068e67e668ef03da0", "店家不要发愁,我帮你去衡山看一看."), 2 => ("b741902a84b47f80f4e52d95", "真是太不幸了,深表同情.")], args = ["主角", "主角", "店家不要发愁,我帮你去衡山看一看.", "真是太不幸了,深表同情.", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "店家不要发愁,我帮你去衡山看一看.好歹找回伙计.", portrait = "主角", id = "5f55adc0bdab64413477688b")
+                @20 say("李木", "多谢少侠,衡山路途遥远,请少侠多加小心.若能找到伙计,请帮我把这封盘缠给他,算是小小的补偿.", portrait = "\\Head\\城镇\\老板\\001.Img", id = "aa1a6a1d350bf12657133d40")
+                @21 SetTaskVar($朽木之谜, 1)
+                @22 AddTaskLog("朽木之谜")
+                @23 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @24 run_task("\\Task\\江陵府\\李木的信件.txt", target = "task\\江陵府\\李木的信件.txt", resolution = "resolved")
+                @25 return
+            } @26
+            @27 if ($Sel == 2) {
+                @28 say("李木", "唉,我离关门大吉不远了!", portrait = "\\Head\\城镇\\老板\\001.Img", id = "dcc4d6d134aaa4ef0ce04729")
+                @29 return
+            } @30
+        } @31
+        @32 if ($朽木之谜 > 0) {
+            @33 if ($衡山虫怪 < 2) {
+                @34 say("李木", "这到底是怎么了?唉,但愿能平安无事!", portrait = "\\Head\\城镇\\老板\\001.Img", id = "f25b25d979b8c7592c32d138")
+                @35 return
+            } @36
+            @37 if ($治标之方 == 0) {
+                @38 say("李木", "原来如此!这么说起来,这些虫怪应该是一个月前就开始在衡山滋生了.只是不知道它们为何会在衡山出现?我开店多年,以前从未有过这种事.", portrait = "\\Head\\城镇\\老板\\001.Img", id = "6518d3ffc5ce9862e896dcd2")
+                @39 say("主角", "店家可知道有什么方法可以治虫吗?", portrait = "主角", id = "5b0e7f90ec782d2236cc976a")
+                @40 say("李木", "这些虫既然长了一个月才变得这么大,那么如果将它们的数量削减,至少可保一个月的安宁.少侠愿意帮忙除掉它们吗?", portrait = "\\Head\\城镇\\老板\\001.Img", id = "7918a41f01884fd231385092")
+                @41 prompt_choice(speaker = "主角", portrait = "主角", id = "82e4026dc7235c9d90b5cce0", [1 => ("0c85b4c89c45a2aa5500f4ba", "好吧,帮人帮到底,我这就去."), 2 => ("61f2f944ba147c91b90a6309", "治标不治本,不要再做无用功了.")], args = ["主角", "主角", "好吧,帮人帮到底,我这就去.", "治标不治本,不要再做无用功了.", ""])
+                @42 read_choice($Sel)
+                @43 if ($Sel == 1) {
+                    @44 say("主角", "好吧,帮人帮到底,我这就去.", portrait = "主角", id = "e20a2bd12d54d1c4d290e455")
+                    @45 say("李木", "请少侠帮忙杀死20只虫怪,只要多招募一些侠士,虫害必然能够尽除.", portrait = "\\Head\\城镇\\老板\\001.Img", id = "04866c655f778ab6e6a48266")
+                    @46 ResetKillNum($虫怪)
+                    @47 SetTaskVar($治标之方, 1)
+                    @48 AddTaskLog("治标之方")
+                    @49 run_task("\\Task\\江陵府\\李木的奖励.txt", target = "task\\江陵府\\李木的奖励.txt", resolution = "resolved")
+                    @50 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                    @51 return
+                } @52
+                @53 if ($Sel == 2) {
+                    @54 say("李木", "笑话!难道就这么罢了不成!你请便吧,我再找高人相助.", portrait = "\\Head\\城镇\\老板\\001.Img", id = "4c8ab0fc144357af81ec8dc5")
+                    @55 return
+                } @56
+            } @57
+            @58 if ($治标之方 == 1) {
+                @59 if ($虫怪 < 20) {
+                    @60 say("李木", "少侠还没有杀够<color=255,128,0>20只虫怪</color>吗?", portrait = "\\Head\\城镇\\老板\\001.Img", id = "e15ec55bf902c8e86865bace")
+                    @61 return
+                } @62
+                @63 say("李木", "太好了,我拜托了很多大侠相助,他们除害也很顺利.这些心意请少侠笑纳.说起来,如果本城的怪人五毒虫痴肯出山,大家又何必如此费力劳神!", portrait = "\\Head\\城镇\\老板\\001.Img", id = "a45e27d2b4ed35fb80895269")
+                @64 run_task("\\Task\\江陵府\\李木的奖励.txt", target = "task\\江陵府\\李木的奖励.txt", resolution = "resolved")
+                @65 return
+            } @66
+            @67 if ($治标之方 > 1) {
+                @68 if ($五毒虫痴 < 2) {
+                    @69 say("李木", "五毒虫痴若肯出山,江陵岂容这些虫子放肆!唉,那个老怪物!", portrait = "\\Head\\城镇\\老板\\001.Img", id = "169aa05f6d7fd05c2d8f3f18")
+                    @70 return
+                } @71
+                @72 say("李木", "少侠竟然能说动五毒虫痴!江陵有你这样的后生,是我等百姓之福啊!", portrait = "\\Head\\城镇\\老板\\001.Img", id = "66582347558b01ee3bbc7e9b")
+            } @73
+        } @74
+    } @75
+}

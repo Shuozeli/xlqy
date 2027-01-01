@@ -1,0 +1,18 @@
+// Migrated from talk\杭州城\小鱼.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小鱼.txt", sha256 = "09e36db54535ef8a67a6a272cb0d67f4bff80fbc811fbcd4af347928885f9836", bytes = 801, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小鱼") id "talk\\杭州城\\小鱼.txt" vpath "\\Talk\\杭州城\\小鱼.txt" {
+    @1 proc Main {
+        @2 GetSex($Sex)
+        @3 if ($Sex == 1) {
+            @4 say("小鱼", "姐姐,这棵树上有只大鸟,你武功高强,能帮我把它打下来吗?", portrait = "\\head\\城镇\\小孩\\007.Img", id = "34a499e5f4f46ad2fe7e4007")
+            @5 say("主角", "乖弟弟,那些鸟儿很可怜的,不要去抓它们.你怎么知道树上有大鸟的?", portrait = "主角", id = "7800eef753bda81f38c57d4c")
+            @6 say("小鱼", "刚才我在树下玩,那只鸟儿拉了我一头的鸟屎.", portrait = "\\head\\城镇\\小孩\\007.Img", id = "0875f1be6b519e12f46c2e5d")
+        } @7
+        @8 if ($Sex == 0) {
+            @9 say("小鱼", "哥哥,这棵树上有只大鸟,你武功高强,能帮我把它打下来吗?", portrait = "\\head\\城镇\\小孩\\007.Img", id = "2d7c98424803990719e3cb94")
+            @10 say("主角", "小兄弟,那些鸟儿很可怜的,不要去抓它们.你怎么知道树上有大鸟的?", portrait = "主角", id = "60ed3cecbdf2bef419395397")
+            @11 say("小鱼", "刚才我在树下玩,那只鸟儿拉了我一头的鸟屎.", portrait = "\\head\\城镇\\小孩\\007.Img", id = "10b0e771d1700feb6dbac7ee")
+            @12 return
+        } @13
+    } @14
+}

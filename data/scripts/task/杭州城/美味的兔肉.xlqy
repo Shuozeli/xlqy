@@ -1,0 +1,22 @@
+// Migrated from task\杭州城\美味的兔肉.txt
+#[source(path = "Usr/GameServer/Task/杭州城/美味的兔肉.txt", sha256 = "9fb2a305d5e577c57f618a7a3590940049b48b0c94f3346373a3de792d736a50", bytes = 369, encoding = "utf-8-sig")]
+script server "task\\杭州城\\美味的兔肉.txt" vpath "\\Task\\杭州城\\美味的兔肉.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 48) {
+            @4 return
+        } @5
+        @6 GetTaskLog($美味的烤兔肉)
+        @7 if ($美味的烤兔肉 == 0) {
+            @8 GetItem("海棠兔肉", 2, $海棠兔肉)
+            @9 if ($海棠兔肉 < 2) {
+                @10 return
+            } @11
+            @12 TakeItem("海棠兔肉", 2)
+            @13 GiveItem("烤兔肉", 1)
+            @14 SetTaskVar($美味的烤兔肉, 2)
+            @15 SetTaskLog($美味的烤兔肉, 1)
+            @16 return
+        } @17
+    } @18
+}

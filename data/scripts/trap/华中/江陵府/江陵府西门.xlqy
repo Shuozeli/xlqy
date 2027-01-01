@@ -1,0 +1,14 @@
+// Migrated from trap\华中\江陵府\江陵府西门.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/江陵府西门.txt", sha256 = "936201c1a1af04517ab0d79bf729ee700e6e144bf7145a144bfd6d00e1b26fda", bytes = 147, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\江陵府西门.txt" vpath "\\Trap\\华中\\江陵府\\江陵府西门.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 FadeOut()
+        @7 LoadMap("\\map\\华中\\江陵府.map")
+        @8 Stand(14691, 10467, 7)
+        @9 FadeIn()
+    } @10
+}

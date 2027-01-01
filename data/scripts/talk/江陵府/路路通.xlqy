@@ -1,0 +1,55 @@
+// Migrated from talk\江陵府\路路通.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/路路通.txt", sha256 = "7610bc6aca44b4dff44fff2bc959c842b20605acfa120cdbcd8d7d301a91b7f0", bytes = 2223, encoding = "utf-8-sig")]
+on_talk npc("江陵府/路路通") id "talk\\江陵府\\路路通.txt" vpath "\\Talk\\江陵府\\路路通.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 58) {
+            @4 say("路路通", "愁啊，想去倒附近的一个大斗，可是太危险了，要有人能帮我弄到那几件东西就好了.", portrait = "\\Head\\天宫\\056.Img", id = "7127e9afc61d56dedd8741de")
+            @5 return
+        } @6
+        @8 if ($猎人之子 < 2) {
+            @9 say("路路通", "你有兴趣和我一起倒斗吗?", portrait = "\\Head\\天宫\\056.Img", id = "4e53794b153435c9d131d584")
+            @10 return
+        } @11
+        @13 if ($象魔的宝藏 == 0) {
+            @14 GetItem("象魔的藏宝图", 1, $cbt)
+            @15 if ($cbt < 1) {
+                @16 say("路路通", "你有兴趣和我一起倒斗吗?", portrait = "\\Head\\天宫\\056.Img", id = "473329211a89481fcac5de8d")
+                @17 return
+            } @18
+            @19 say("路路通", "哎，这张宝图莫非就是传说中象魔的宝藏？我可以帮你解读这张藏宝图，不过你必须答应我的条件.", portrait = "\\Head\\天宫\\056.Img", id = "21827f28ce2f6c2ecea3daf5")
+            @20 say("主角", "哦?什么条件?", portrait = "主角", id = "d45793badb54dc9f53842cc5")
+            @21 say("路路通", "我要得宝藏里的一件叫做隐幻兜的东西，当然我也不会白要,我会用价值相当的钱和你换.", portrait = "\\Head\\天宫\\056.Img", id = "b6126c05145c3a41851ffda8")
+            @23 prompt_choice(speaker = "主角", portrait = "主角", id = "ffc8ada425fa6ce70ff8b221", [1 => ("49d2cd0f9ca981c341ef1154", "好吧,我答应."), 2 => ("5fe00984ef2e1e3cc6087c3d", "还是不去好了.")], args = ["主角", "主角", "好吧,我答应.", "还是不去好了.", ""])
+            @24 read_choice($Sel)
+            @25 if ($Sel == 1) {
+                @26 say("路路通", "看这张宝图上说的地形象是在巫山秘道，具体方位图上也没标明.还得提醒你一句,那个地方凶险得很,最好小心点,我这有把万能钥匙,你带在身上,用来开启宝箱.", portrait = "\\Head\\天宫\\056.Img", id = "86b8b6ee872d53884ff24d25")
+                @27 say("主角", "条件还不错,我这就动身!", portrait = "主角", id = "42a2b2e975b4732c084e1c6c")
+                @28 run_task("\\Task\\江陵府\\给藏宝图.txt", target = "task\\江陵府\\给藏宝图.txt", resolution = "resolved")
+                @29 AddTaskLog("象魔的宝藏")
+                @31 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @32 return
+            } @33
+            @34 if ($Sel == 2) {
+                @35 say("路路通", "奉劝你还是不要再打这个宝藏的主意了，性命比钱重要多了.", portrait = "\\Head\\天宫\\056.Img", id = "337cce8f93f5f77f38eef23f")
+                @36 return
+            } @37
+            @38 return
+        } @39
+        @40 if ($象魔的宝藏 == 1) {
+            @41 say("路路通", "路上小心,尽快拿回我要的东西!", portrait = "\\Head\\天宫\\056.Img", id = "5c4bdb06dd91cfaf47f9b97c")
+            @42 return
+        } @43
+        @44 if ($象魔的宝藏 == 2) {
+            @45 GetItem("隐幻兜", 1, $yhd)
+            @46 if ($yhd < 1) {
+                @47 say("路路通", "宝藏开起来很费劲吧!", portrait = "\\Head\\天宫\\056.Img", id = "3676772a86765c9bf4eb2a1a")
+                @48 return
+            } @49
+            @51 say("路路通", "你还真厉害，居然把我梦寐以求的东西给弄回来了.既然如此，这件东西就归我了，买卖成交!", portrait = "\\Head\\天宫\\056.Img", id = "b5c10a735553f2c4508c568d")
+            @52 say("主角", "嘿嘿，各取所需啦，合作愉快!", portrait = "主角", id = "3ff73efed8d0e3d671ff0422")
+            @53 run_task("\\Task\\江陵府\\象魔的宝藏.txt", target = "task\\江陵府\\象魔的宝藏.txt", resolution = "resolved")
+            @54 return
+        } @55
+    } @56
+}

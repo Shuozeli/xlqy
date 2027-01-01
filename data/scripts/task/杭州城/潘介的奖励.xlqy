@@ -1,0 +1,40 @@
+// Migrated from task\杭州城\潘介的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/潘介的奖励.txt", sha256 = "83d322a59d6cda0fb936010183e69dfd1f6736f1834a4b7c247ad925143a5002", bytes = 662, encoding = "utf-8-sig")]
+script server "task\\杭州城\\潘介的奖励.txt" vpath "\\Task\\杭州城\\潘介的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 41) {
+            @4 return
+        } @5
+        @6 GetTaskLog($不肖之子)
+        @7 if ($不肖之子 == 2) {
+            @8 GiveGold(150)
+            @9 AddExp(15500)
+            @10 AddFame(1)
+            @11 SetTaskLog($不肖之子, 3)
+            @12 SetTaskVar($不肖之子, 4)
+            @13 run_script("\\Talk\\太湖\\潘介.txt", target = "talk\\太湖\\潘介.txt", resolution = "resolved")
+            @14 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @15 return
+        } @16
+        @18 GetLevel($L)
+        @19 if ($L < 42) {
+            @20 return
+        } @21
+        @22 GetTaskLog($浪子回头)
+        @23 if ($浪子回头 == 2) {
+            @24 GetItem("活肺止痰膏", 1, $ztg)
+            @25 if ($ztg < 1) {
+                @26 return
+            } @27
+            @28 TakeItem("活肺止痰膏", 1)
+            @29 GiveGold(280)
+            @30 AddExp(17100)
+            @31 AddFame(1)
+            @32 SetTaskLog($浪子回头, 3)
+            @33 SetTaskVar($浪子回头, 4)
+            @34 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @35 return
+        } @36
+    } @37
+}

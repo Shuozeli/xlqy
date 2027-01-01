@@ -1,0 +1,78 @@
+// Migrated from talk\五行山西\混元大仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\五行山西\\混元大仙.txt", sha256 = "c11b76bfc2c461c6bb7132dcc4bf7d548571bbbd083bf71c443a560f2288840a", bytes = 2643, encoding = "gb18030")]
+on_talk npc("五行山西/混元大仙") id "talk\\五行山西\\混元大仙.txt" vpath "\\Talk\\五行山西\\混元大仙.txt" {
+    @1 proc Main {
+        @2 ChoiceTitle("五行山任务列表") @raw("ChoiceTitle(\"五行山任务列表\")")
+        @3 AddChoice("1.", "混沌五行任务", "") @raw("AddChoice(\"1.\",\"混沌五行任务\",\"\")")
+        @4 AddChoice("2.", "兑换五行诀", "") @raw("AddChoice(\"2.\",\"兑换五行诀\",\"\")")
+        @5 AddChoice("3.", "五行幻石兑换", "") @raw("AddChoice(\"3.\",\"五行幻石兑换\",\"\")")
+        @6 AddChoice("4.", "试炼诀兑换五行诀", "") @raw("AddChoice(\"4.\",\"试炼诀兑换五行诀\",\"\")")
+        @7 AddChoice("5.", "兑换五行卷轴", "") @raw("AddChoice(\"5.\",\"兑换五行卷轴\",\"\")")
+        @8 ShowChoice()
+        @9 GetChoice($G)
+        @10 if ($G == 1) {
+            @11 call WX
+            @12 return
+        } @13
+        @14 if ($G == 2) {
+            @15 say("混元大仙", "少侠可是要进入五行山山洞三层？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "961dabdc21678f4ee28bfad0")
+            @16 say("主角", "正是", portrait = "主角", id = "ce2e766440b3a8303ef5859e")
+            @17 say("混元大仙", "现五行山山洞三层出现大量强力妖怪，更有五行妖王把守，为了百姓安全我已将五行山山洞三层封闭，进入五行山山洞三层只有用五行诀进入，而制作五行诀的成本需要2万仙币，请问少侠准备好了吗？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "ac98562730d43fad4c2d1c22")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "23104a08a51b6308ccfdaf2f", [1 => ("6348f19e02d6a144be38dc04", "是的，我准备好了2万仙币"), 2 => ("c61074f2b5e95f8e6cc66a43", "让我再考虑一下")], args = ["主角", "主角", "是的，我准备好了2万仙币", "让我再考虑一下", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 run_task("\\task\\活动\\五行诀兑换.txt", target = "task\\活动\\五行诀兑换.txt", resolution = "resolved")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @27 if ($G == 3) {
+            @28 say("混元大仙", "少侠可以在这里用五行幻石兑换包括经验、元神、声望、强化宝石等奖励在内的随机一种奖励", portrait = "\\Head\\正派\\掌门\\009.Img", id = "430e16e45d3faa8c2fc52b66")
+            @29 say("混元大仙", "您确定要兑换吗？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "27790f7ac2cccb7a1e55ff2e")
+            @30 prompt_choice(speaker = "主角", portrait = "主角", id = "bbec80a69af0f940c8b2a487", [1 => ("8f66a9beb1de0869bca07b3c", "是的，我确定要用五行幻石兑换奖励"), 2 => ("242ef059a77bd297e340ae8a", "让我再考虑一下")], args = ["主角", "主角", "是的，我确定要用五行幻石兑换奖励", "让我再考虑一下", ""])
+            @31 read_choice($Sel)
+            @32 if ($Sel == 1) {
+                @33 run_task("\\task\\活动\\五行幻石兑换脚本.txt", target = "task\\活动\\五行幻石兑换脚本.txt", resolution = "resolved")
+                @34 return
+            } @35
+            @36 return
+        } @37
+        @38 if ($G == 4) {
+            @40 GetItem("试炼诀", 1, $lf)
+            @41 if ($lf >= 1) {
+                @42 run_task("\\task\\活动\\试炼诀兑换五行诀.txt", target = "task\\活动\\试炼诀兑换五行诀.txt", resolution = "resolved")
+                @43 return
+            } @44
+            @45 say("混元大仙", "不要糊弄老夫，你没有试炼诀！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "d0d9322999ffaa5b9c53feb1")
+            @47 return
+        } @48
+        @49 if ($G == 5) {
+            @50 say("混元大仙", "请将五行卷轴放到生活技能栏中并保证技能栏中只有一个五行卷轴才可以兑换", portrait = "\\Head\\正派\\掌门\\009.Img", id = "d3435f3e42ec2d8364efa139")
+            @51 prompt_choice(speaker = "主角", portrait = "主角", id = "4d8dd5b26eba95b2abb7990a", [1 => ("cfb59367d4719c0797b6d79b", "我已经按要求准备好了"), 2 => ("b40f3ad1993b48b53c9ec9f3", "我再看一遍要求")], args = ["主角", "主角", "我已经按要求准备好了", "我再看一遍要求", ""])
+            @52 read_choice($A)
+            @53 if ($A == 1) {
+                @54 run_task("\\task\\活动\\试炼卷轴换五行.txt", target = "task\\活动\\试炼卷轴换五行.txt", resolution = "resolved")
+                @55 return
+            } @56
+            @57 say("混元大仙", "请您稍后再来！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "0a2d33a36bb13a036b945082")
+            @59 return
+        } @60
+    } @61
+    @63 proc WX {
+        @64 GetTaskLog("混沌五行", $tmp)
+        @66 if ($tmp == 0) {
+            @67 say("混元大仙", "少侠可是来为五行山村民除害？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "3f06a8eb04d64505f0a138b2")
+            @68 prompt_choice(speaker = "主角", portrait = "主角", id = "c12cf8fc578d87e71d03aeda", [1 => ("71e5a06b4a54ea161ee3cf1c", "正是"), 2 => ("fc5f370c03c204913acbf49a", "非也")], args = ["主角", "主角", "正是", "非也", ""])
+            @69 read_choice($Sel)
+            @70 if ($Sel == 2) {
+                @71 return
+            } @72
+            @73 say("混元大仙", "少侠可知为何任凭你花费多大力气，妖魔总是除不尽？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "c1eecd22766b399c3df9ed38")
+            @74 say("主角", "愿闻其详。", portrait = "主角", id = "20ed4ab7be37b54a0840e97f")
+            @75 say("混元大仙", "五行山内五行循环，生生不息。山下五五二十五重地洞，本是修炼的好地方，怎奈被金木水火土五魔霸占祸乱人间。你除去的只是他们的喽罗，不能解决问题，只有除去五魔方可平乱。既是来除魔卫道，贫道自是不能坐视不理。山洞内机关密布，老夫尽可指点于你。下面是一处机关，你可听声辨位，依次开启机关。去吧，老夫在白木五层等你。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "c4899113d04328c655f7a779")
+            @76 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @77 return
+        } @78
+        @80 say("混元大仙", "学道之人理当除魔卫道！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "4a0c50a17057091b65b00610")
+    } @82
+}

@@ -1,0 +1,13 @@
+// Migrated from talk\杭州城\阿德.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/阿德.txt", sha256 = "0ea7da7260f4756d485224d0729b3f9e64cb568cc0063ada451b2f2dafa519e4", bytes = 519, encoding = "utf-8-sig")]
+on_talk npc("杭州城/阿德") id "talk\\杭州城\\阿德.txt" vpath "\\Talk\\杭州城\\阿德.txt" {
+    @1 proc Main {
+        @2 say("阿德", "我老婆给我生了个孩子……", portrait = "\\head\\城镇\\路人\\007.Img", id = "af3856fa595cbc1e75129237")
+        @3 say("主角", "恭喜,恭喜,是公子还是千金", portrait = "主角", id = "cc56dc510c6d16c5c4b03348")
+        @4 say("阿德", "你猜?", portrait = "\\head\\城镇\\路人\\007.Img", id = "db958694c60bd3ac849785b1")
+        @5 say("主角", "看你这么高兴一定是个公子了?", portrait = "主角", id = "8f573f42dbef1d836b63cbab")
+        @6 say("阿德", "不对.你再猜!", portrait = "\\head\\城镇\\路人\\007.Img", id = "7a628dded6a1d62d4994a0e3")
+        @7 say("主角", "那一定是个漂亮千金!", portrait = "主角", id = "d42c101dfd32d951893b264b")
+        @8 say("阿德", "你真聪明.只用两下就猜中了……!", portrait = "\\head\\城镇\\路人\\007.Img", id = "f8f8d6dcfc4cda794e7df223")
+    } @9
+}

@@ -1,0 +1,42 @@
+// Migrated from talk\杭州城\欧阳小强.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\欧阳小强.txt", sha256 = "b3de79039f48633c1a0c0caad00abcd0780dd137cd8b5e36810f847f246ba735", bytes = 1645, encoding = "gb18030")]
+on_talk npc("杭州城/欧阳小强") id "talk\\杭州城\\欧阳小强.txt" vpath "\\Talk\\杭州城\\欧阳小强.txt" {
+    @1 proc Main {
+        @3 GetLevel($l)
+        @4 if ($l < 20) {
+            @5 say("欧阳小强", "少侠还未到20级，你帮不了我。", portrait = "\\Head\\城镇\\路人\\028.img", id = "d9dcbb1a55db9366774694df")
+            @6 return
+        } @7
+        @9 GetTaskLog("远离毒品", $tmp)
+        @10 if ($tmp == 0) {
+            @11 say("欧阳小强", "侠士侠士，帮帮我吧，我现在真的是走投无路了。", portrait = "\\Head\\城镇\\路人\\028.img", id = "948f9a2ebde9e11b93c75cff")
+            @12 say("主角", "真烦人，小爷忙着呢，没工夫跟你聊闲天。", portrait = "主角", id = "3a8fe94b5cf072b7d3984f51")
+            @13 say("欧阳小强", "你这人一点爱心都没有，你看我都瘸了，况且我上有妻儿，下有老母。", portrait = "\\Head\\城镇\\路人\\028.img", id = "64c950f101060422d2d43cb4")
+            @14 say("主角", "上有妻儿？不孝之人。好吧,我就棒棒你，你带木棍了吗？", portrait = "主角", id = "8a0dff974467176c1bf1921c")
+            @15 say("欧阳小强", "......", portrait = "\\Head\\城镇\\路人\\028.img", id = "dee7c1a300a4453910e40e4a")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "8d6430ed47d08ab1acb49a41", [1 => ("1a4271a30f878fdfa1516c60", "1，看你这么可怜我就帮你一次。"), 2 => ("c514eaae9426341923cd1d29", "2，说不帮就不帮，就不帮就不帮。")], args = ["主角", "主角", "1，看你这么可怜我就帮你一次。", "2，说不帮就不帮，就不帮就不帮。", ""])
+            @17 read_choice($gs)
+            @18 if ($gs == 2) {
+                @19 return
+            } @20
+            @21 if ($gs == 1) {
+                @22 say("欧阳小强", "我手里有一批货，必须按时送到小弱的手中，耽误了就会危及一些百姓的性命，侠士乃正义之士必当助我。", portrait = "\\Head\\城镇\\路人\\028.img", id = "44eba59c7e16d7728543f3e0")
+                @23 say("主角", "不早说，我一定按时送到。", portrait = "主角", id = "28538d7c700379a2c613c8d7")
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @31 if ($tmp == 6) {
+            @32 say("主角", "你可知罪？", portrait = "主角", id = "faf9eefe8170652fa6e91d41")
+            @33 AddEffect("\\Skill\\效果\\儒家\\电系\\001.txt")
+            @34 say("欧阳小强", "大侠饶命,官府正在追查我,放我一条生路吧", portrait = "\\Head\\城镇\\路人\\028.img", id = "8cf78bc3da20ac39a282121e")
+            @35 say("主角", "你可认得此物？你虽家境贫寒却也不应做此勾当！此物害人害己，你可想过家人的感受？父母含辛茹苦养育你成人，你却……哎……快去投案自首吧！", portrait = "主角", id = "c94a82c91d1656229c232dbf")
+            @36 say("欧阳小强", "我知错了，定当悔改，鸦片摧毁心智，迷惑本能，真希望世间再无此物，我这就去投案自首。谢大侠教诲之恩！", portrait = "\\Head\\城镇\\路人\\028.img", id = "752ada821ba63e0abb1a04ca")
+            @37 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+            @38 return
+        } @39
+        @41 say("欧阳小强", "哎呦，哎呦……", portrait = "\\Head\\城镇\\路人\\028.img", id = "695592b04cf8e4da443e815e")
+    } @42
+}

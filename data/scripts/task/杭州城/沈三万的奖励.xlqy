@@ -1,0 +1,31 @@
+// Migrated from task\杭州城\沈三万的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/沈三万的奖励.txt", sha256 = "ba4dd47d3a0baabb64607f59d17effb7b5ebe3a1c907849ba2b6396a58de50e5", bytes = 530, encoding = "utf-8-sig")]
+script server "task\\杭州城\\沈三万的奖励.txt" vpath "\\Task\\杭州城\\沈三万的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 17) {
+            @4 return
+        } @5
+        @6 GetTaskLog($贩夫的要求)
+        @7 GetTaskLog($商人的烦恼)
+        @8 GetTaskLog($蛮横行货商)
+        @9 if ($贩夫的要求 != 1) {
+            @10 return
+        } @11
+        @12 if ($蛮横行货商 != 1) {
+            @13 return
+        } @14
+        @15 if ($商人的烦恼 == 0) {
+            @16 AddExp(4200)
+            @17 AddFame(1)
+            @18 GiveItem("灵花酒", 4)
+            @19 SetTaskLog($商人的烦恼, 1)
+            @20 SetTaskVar($商人的烦恼, 3)
+            @21 DelTaskVar("商人的烦恼")
+            @22 DelTaskVar("贩夫的要求")
+            @23 DelTaskVar("蛮横行货商")
+            @25 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @26 return
+        } @27
+    } @28
+}

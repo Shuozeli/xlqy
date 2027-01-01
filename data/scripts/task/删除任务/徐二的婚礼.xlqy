@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\徐二的婚礼.txt
+#[source(path = "Usr/GameServer/Task/删除任务/徐二的婚礼.txt", sha256 = "deba271f47a84aa9ddba36318240a038000ea743c9fd8a4ec0b553dc8331ee98", bytes = 281, encoding = "utf-8-sig")]
+script server "task\\删除任务\\徐二的婚礼.txt" vpath "\\Task\\删除任务\\徐二的婚礼.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($徐二的婚礼)
+        @3 if ($徐二的婚礼 == 0) {
+            @4 SendMsgToSpc("徐二的婚礼已删除")
+            @5 SetTaskVar($徐二的婚礼, 0)
+            @6 DeleTaskLog($徐二的婚礼)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("徐二的婚礼已完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

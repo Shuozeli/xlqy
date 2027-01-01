@@ -1,0 +1,434 @@
+// Migrated from talk\杭州城\项处.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/项处.txt", sha256 = "8ab874b0cca0e76dc12e4051c7e1c62b67a37522767c0119831f1c9af11ee68f", bytes = 17232, encoding = "utf-8-sig")]
+on_talk npc("杭州城/项处") id "talk\\杭州城\\项处.txt" vpath "\\Talk\\杭州城\\项处.txt" {
+    @1 proc Main {
+        @2 say("项处", "世界杯时间太短了，我还没看过瘾就已经结束了，哎！", portrait = "\\head\\城镇\\路人\\007.img", id = "8325c2844639639e074d8595")
+        @3 say("主角", "世界杯足球赛你都知道啊？", portrait = "主角", id = "6afc69ae23cd2a077756f47f")
+        @4 say("项处", "有什么不知道的吗？我可是第一个踢足球的人啊。当时我们称足球为蹴鞠，现在也就是换了个名字，变成全天下人都在玩的运动而已。我此次就是为了和球迷切磋技艺的。", portrait = "\\head\\城镇\\路人\\007.img", id = "2b70d3afb72a975ba327382f")
+        @5 say("主角", "切磋什么技艺啊？", portrait = "主角", id = "b7c53a2da13afb618e1f8307")
+        @6 say("项处", "凡是等级在20级以上的玩家，答对我所提出的3个问题便可获得我送的礼物。", portrait = "\\head\\城镇\\路人\\007.img", id = "bcf4feca33e8236e46805ea7")
+        @7 say("项处", "怎么样，那你是来准备回答我提出的问题吗？", portrait = "\\head\\城镇\\路人\\007.img", id = "ddc615b67c77e124cfa3bf16")
+        @8 prompt_choice(speaker = "主角", portrait = "主角", id = "49a2e8065791a637f7efcf52", [1 => ("e5ba7aaf0264828a4a7b7d51", "1、我是来回答问题的。"), 2 => ("607ae0f1afd69a3f483ece74", "2、我还需要再考虑考虑。")], args = ["主角", "主角", "1、我是来回答问题的。", "2、我还需要再考虑考虑。", ""])
+        @9 read_choice($S)
+        @10 if ($S == 1) {
+            @11 GetLevel($L)
+            @12 if ($L < 20) {
+                @13 say("项处", "你的等级不够20级，不能做此次活动。", portrait = "\\head\\城镇\\路人\\007.img", id = "044f0cfa481ac599a2f65617")
+                @14 return
+            } @15
+            @16 say("项处", "祝你好运。", portrait = "\\head\\城镇\\路人\\007.img", id = "dc282390a0d0c770d572e25b")
+            @17 call cup1
+            @18 return
+        } @19
+        @20 say("项处", "祝你在仙侣II中玩的开心。", portrait = "\\head\\城镇\\路人\\007.img", id = "e801d8f20460b2d9af729dab")
+    } @22
+    @24 proc cup1 {
+        @25 Random($tmp, 10)
+        @27 if ($tmp == 1) {
+            @28 say("项处", "神奇教练米卢蒂诺维奇率队征战过几次世界杯？", portrait = "\\head\\城镇\\路人\\007.img", id = "ed1f7db6c1fa0ae112071f4c")
+            @29 prompt_choice(speaker = "主角", portrait = "主角", id = "abb168497256a210c91e0149", [1 => ("1382e7a2f7c3b4da009c7c6a", "1、4次"), 2 => ("8cb213f669430d3cbcb86562", "2、5次"), 3 => ("7ffefd487b15d206b500abb6", "3、6次")])
+            @30 read_choice($Sel)
+            @31 if ($Sel == 1) {
+                @32 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "85fa696b8361f500b25687c5")
+                @33 return
+            } @34
+            @35 if ($Sel == 2) {
+                @36 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "2fb5a93c59988ac80b06a28e")
+                @37 return
+            } @38
+            @39 if ($Sel == 3) {
+                @40 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "16fdd1e03189c008dd09e283")
+                @41 call cup2
+                @42 return
+            } @43
+        } @44
+        @46 if ($tmp == 2) {
+            @47 say("项处", "世界杯将参加决赛阶段的球队增加到32支是在哪一届? ", portrait = "\\head\\城镇\\路人\\007.img", id = "f609c4ef775f4ad6cd88cba0")
+            @48 prompt_choice(speaker = "主角", portrait = "主角", id = "5d5ffceea8ce4ea4de8fc1a3", [1 => ("871df919adf047ec1cd0779b", "1、第16届世界杯"), 2 => ("7a09bb47b17aa296a7273a37", "2、第15届世界杯"), 3 => ("405883ab9ee5204aa3239b9a", "3、第13届世界杯")])
+            @49 read_choice($Sel)
+            @50 if ($Sel == 1) {
+                @51 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "02ec409fd5502fa51110336d")
+                @52 call cup2
+                @53 return
+            } @54
+            @55 if ($Sel == 2) {
+                @56 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "774b648189e8ccbd977795e8")
+                @57 return
+            } @58
+            @59 if ($Sel == 3) {
+                @60 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "e4cb67520bf6b18270c216fc")
+                @61 return
+            } @62
+        } @63
+        @65 if ($tmp == 3) {
+            @66 say("项处", "世界杯历史上第1支在非本大陆夺取冠军的球队是? ", portrait = "\\head\\城镇\\路人\\007.img", id = "48905a74a7b94668f99f762c")
+            @67 prompt_choice(speaker = "主角", portrait = "主角", id = "57154f4513c2778770c54f98", [1 => ("33cdba31bf5a6ccab3fea4e9", "1、意大利。"), 2 => ("cdfd228df8a4bce65d7a69f7", "2、德国。"), 3 => ("ad828a536d98943052459475", "3、巴西。")])
+            @68 read_choice($Sel)
+            @69 if ($Sel == 1) {
+                @70 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "240c3378c46db52da361bb31")
+                @71 return
+            } @72
+            @73 if ($Sel == 2) {
+                @74 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "b957f8cff411a7bdf813ebac")
+                @75 return
+            } @76
+            @77 if ($Sel == 3) {
+                @78 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "d1d7173ceebbddd3d0e88345")
+                @79 call cup2
+                @80 return
+            } @81
+        } @82
+        @84 if ($tmp == 4) {
+            @85 say("项处", "世界杯历史上仅有一次是由两个国家联合主办的，这两个国家是?", portrait = "\\head\\城镇\\路人\\007.img", id = "68507bf66f6214f2ae899aa3")
+            @86 prompt_choice(speaker = "主角", portrait = "主角", id = "6aa77cbf2bbc0dd93b01316a", [1 => ("b171b81ebbdc44cb4b932e39", "1、韩国和中国"), 2 => ("0d227e4db60f14f6e77eeba1", "2、韩国和印尼"), 3 => ("b0b867b3b85116e7596fc654", "3、韩国和日本")])
+            @87 read_choice($Sel)
+            @88 if ($Sel == 1) {
+                @89 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "51f9ab360f8c1279074242fa")
+                @90 return
+            } @91
+            @92 if ($Sel == 2) {
+                @93 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "9d6b6f0a3757c43b0f905a97")
+                @94 return
+            } @95
+            @96 if ($Sel == 3) {
+                @97 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "4d04ed45efa57daff95cd581")
+                @98 call cup2
+                @99 return
+            } @100
+        } @101
+        @103 if ($tmp == 5) {
+            @104 say("项处", "被称为“意大利之夏”的世界杯是第几届?", portrait = "\\head\\城镇\\路人\\007.img", id = "a15232ca6db1024416df16ed")
+            @105 prompt_choice(speaker = "主角", portrait = "主角", id = "6264f5bd396021dcc62dad6d", [1 => ("3477b56675d6f599db788eb0", "1、13次"), 2 => ("c45bdd375d905480f3134283", "2、14次"), 3 => ("a9986f5893c471ebc1397c5e", "3、15次")])
+            @106 read_choice($Sel)
+            @107 if ($Sel == 1) {
+                @108 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "3ee9266a8948a1e79dd883d7")
+                @109 return
+            } @110
+            @111 if ($Sel == 2) {
+                @112 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "04702f38a5b36b802254882c")
+                @113 call cup2
+                @114 return
+            } @115
+            @116 if ($Sel == 3) {
+                @117 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "f29cd63863cf1a240adb648b")
+                @118 return
+            } @119
+        } @120
+        @121 if ($tmp == 6) {
+            @122 say("项处", "第一位在世界杯中出示黄牌的裁判是谁?", portrait = "\\head\\城镇\\路人\\007.img", id = "7dfbd87ad01dd75a5238b5ce")
+            @123 prompt_choice(speaker = "主角", portrait = "主角", id = "4029affa0c577e95ba053f58", [1 => ("528f64e394565d7fb29ae7d6", "1、比利时的兰格纽斯"), 2 => ("71c9a23150bfc487733fcfb3", "2、联邦德国裁判科特.特琴塞尔"), 3 => ("bb425d83a5c43022ca22b375", "3、土耳其的巴巴坎")])
+            @124 read_choice($Sel)
+            @125 if ($Sel == 1) {
+                @126 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "c79f8abf5e6ec42916e1063e")
+                @127 return
+            } @128
+            @129 if ($Sel == 2) {
+                @130 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "7bf96fb341835cf921df65c3")
+                @131 call cup2
+                @132 return
+            } @133
+            @134 if ($Sel == 3) {
+                @135 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "7e09504dd4abefea158dd491")
+                @136 return
+            } @137
+        } @138
+        @139 if ($tmp == 7) {
+            @140 say("项处", "1966年世界杯冠军是谁?", portrait = "\\head\\城镇\\路人\\007.img", id = "6999892363dd0e8e66195d0b")
+            @141 prompt_choice(speaker = "主角", portrait = "主角", id = "b21c8ad4a427d7e2d59a0788", [1 => ("1e7fb747dce8e5a043dab3f6", "1、葡萄牙"), 2 => ("416cde68774e1fb165e076cd", "2、苏联"), 3 => ("f853da79e4b6e19ef440f80a", "3、英格兰")])
+            @142 read_choice($Sel)
+            @143 if ($Sel == 1) {
+                @144 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "64e8f281332f22f57751d730")
+                @145 return
+            } @146
+            @147 if ($Sel == 2) {
+                @148 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "724d85244e1590ee04877d5a")
+                @149 return
+            } @150
+            @151 if ($Sel == 3) {
+                @152 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "550a7f5023963fdf6f50ac97")
+                @153 call cup2
+                @154 return
+            } @155
+        } @156
+        @157 if ($tmp == 8) {
+            @158 say("项处", "乌拉圭与阿根廷世界杯史上交锋战绩如何?", portrait = "\\head\\城镇\\路人\\007.img", id = "0491ac7824277da9a8f1a3b9")
+            @159 prompt_choice(speaker = "主角", portrait = "主角", id = "8a626d79f03b51e7c48da760", [1 => ("bdecad75ef2e978b59e32600", "1、乌拉圭一胜一负"), 2 => ("c8378808b2ea369fe7da0aa2", "2、阿根廷两胜"), 3 => ("af10204fcb8965bced979ee6", "3、阿根廷一平")])
+            @160 read_choice($Sel)
+            @161 if ($Sel == 1) {
+                @162 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "cc5e3e559d9d4ed90a4fb7ca")
+                @163 call cup2
+                @164 return
+            } @165
+            @166 if ($Sel == 2) {
+                @167 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "2672aad45035bcd8cc291ebc")
+                @168 return
+            } @169
+            @170 if ($Sel == 3) {
+                @171 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "e99e3dda5ff764401cd9d08d")
+                @172 return
+            } @173
+        } @174
+        @175 if ($tmp == 9) {
+            @176 say("项处", "1970第九届世界杯金靴奖获得者是谁?", portrait = "\\head\\城镇\\路人\\007.img", id = "d8e59410cd7902a02e88905f")
+            @177 prompt_choice(speaker = "主角", portrait = "主角", id = "8bf5f4b1c4decc78a4de1a12", [1 => ("8ce8ba01427c37ae8b15f3d6", "1、巴西的阿德米尔"), 2 => ("74ccde8796e85054d277b6d1", "2、葡萄牙的欧塞比奥"), 3 => ("b0a0c6b8204a7dbdde2d02bd", "3、德国的穆勒")])
+            @178 read_choice($Sel)
+            @179 if ($Sel == 1) {
+                @180 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "5ac23065a1d910cf182ba979")
+                @181 return
+            } @182
+            @183 if ($Sel == 2) {
+                @184 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "f8d6565bd1464c81cb1b0a6b")
+                @185 return
+            } @186
+            @187 if ($Sel == 3) {
+                @188 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "fd12332544c1a806379206e5")
+                @189 call cup2
+                @190 return
+            } @191
+        } @192
+        @194 if ($tmp == 10) {
+            @195 say("项处", "阿根廷著名球星马里奥·肯佩斯共为国家队贡献了多少粒进球?", portrait = "\\head\\城镇\\路人\\007.img", id = "569071df1251ab10b92dc270")
+            @196 prompt_choice(speaker = "主角", portrait = "主角", id = "8b5d7e4645f48b66cf8c7cdf", [1 => ("4521f153d3c99b3cff37f28b", "1、20"), 2 => ("1f97a680300afa6b6dd5018a", "2、21"), 3 => ("c552f92e8bfecfb63c83b390", "3、22")])
+            @197 read_choice($Sel)
+            @198 if ($Sel == 1) {
+                @199 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "b32586071b55802935cab98b")
+                @200 call cup2
+                @201 return
+            } @202
+            @203 if ($Sel == 2) {
+                @204 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "c049896648be14a29ec6a544")
+                @205 return
+            } @206
+            @207 if ($Sel == 3) {
+                @208 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "d1107ca14b0a587d198382af")
+                @209 return
+            } @210
+        } @211
+    } @212
+    @214 proc cup2 {
+        @215 Random($tmp, 10)
+        @216 if ($tmp == 1) {
+            @217 say("项处", "本届世界杯的吉祥物是狮子，最早用狮子做吉祥物的是哪一届世界杯?", portrait = "\\head\\城镇\\路人\\007.img", id = "5bb27c183de20de408db0bd5")
+            @218 prompt_choice(speaker = "主角", portrait = "主角", id = "b57c34de6ddde56c8bb64ab0", [1 => ("b4d90232093d9e49bdc773b8", "1、1966"), 2 => ("85ec9910ea5b32337cd535e6", "2、1968"), 3 => ("f375bb7fd2b287e5af657bad", "3、1969")])
+            @219 read_choice($Sel)
+            @220 if ($Sel == 1) {
+                @221 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "99fbeb66d3c55cf2d2e9c614")
+                @222 call cup3
+                @223 return
+            } @224
+            @225 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "9094c17f5a13f200a0810513")
+        } @226
+        @228 if ($tmp == 2) {
+            @229 say("项处", "哪个国家第一次用狮子作为吉祥物?", portrait = "\\head\\城镇\\路人\\007.img", id = "b29c2c3e9c9714f9a7ac59f3")
+            @230 prompt_choice(speaker = "主角", portrait = "主角", id = "693646966191b831d479233a", [1 => ("82433689a4cbd764f110efb1", "1、法国"), 2 => ("68642273a98f5cb985beec3c", "2、英格兰"), 3 => ("f2e06a29c5d8713d74929cfa", "3、德国")])
+            @231 read_choice($Sel)
+            @232 if ($Sel == 2) {
+                @233 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "e34bb7b72ffd2405cbdcf36d")
+                @234 call cup3
+                @235 return
+            } @236
+            @237 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "c9d6d05e961b2ba83d9f427e")
+        } @238
+        @240 if ($tmp == 3) {
+            @241 say("项处", "哪届世界杯上还首次创立了换人和红黄牌制度?", portrait = "\\head\\城镇\\路人\\007.img", id = "26aa65282e424e00623476ab")
+            @242 prompt_choice(speaker = "主角", portrait = "主角", id = "16103bed5031f735a2cf9b2b", [1 => ("467b8995e8967ef5a0be95a5", "1、1974"), 2 => ("1db23f5c7afcae4c6d296ba0", "2、1978"), 3 => ("22edb9973575fbddecf64146", "3、1970")])
+            @243 read_choice($Sel)
+            @244 if ($Sel == 3) {
+                @245 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "38b3aba128e2fdb89ab26ccd")
+                @246 call cup3
+                @247 return
+            } @248
+            @249 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "91fcaad4054b7aab8866f93c")
+        } @250
+        @252 if ($tmp == 4) {
+            @253 say("项处", "哪两支球队卫冕了世界杯?", portrait = "\\head\\城镇\\路人\\007.img", id = "9756c8d0ad5a35c734956783")
+            @254 prompt_choice(speaker = "主角", portrait = "主角", id = "2d7a9f9599dd151afdc35523", [1 => ("a8bcc3204e2507aac7986686", "1、英格兰和法国"), 2 => ("db32255d99c78f7564bbcdd8", "2、德国和巴西"), 3 => ("260d731b87aad727542ce3ab", "3、意大利和巴西")])
+            @255 read_choice($Sel)
+            @256 if ($Sel == 3) {
+                @257 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "792f79edc3bde631e7057cb3")
+                @258 call cup3
+                @259 return
+            } @260
+            @261 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "ec3a8302a7c786fe338feed0")
+        } @262
+        @264 if ($tmp == 5) {
+            @265 say("项处", "第一支参加世界杯的亚洲国家是?", portrait = "\\head\\城镇\\路人\\007.img", id = "b317932af7f1a539dc7f9cce")
+            @266 prompt_choice(speaker = "主角", portrait = "主角", id = "abc9b4dd8dd65e2f76ac42a1", [1 => ("7e186a2f90aab1442defbfda", "1、荷属东印度群岛"), 2 => ("dd8a62d94de16a489dcb6d34", "2、沙特"), 3 => ("c98f059d268844b9d88fef3d", "3、伊朗")])
+            @267 read_choice($Sel)
+            @268 if ($Sel == 1) {
+                @269 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "c7dc5352284c25a4de28a368")
+                @270 call cup3
+                @271 return
+            } @272
+            @273 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "dff9f4815b132aae2115cd0e")
+        } @274
+        @276 if ($tmp == 6) {
+            @277 say("项处", "哪个国家参加了全部的世界杯比赛？", portrait = "\\head\\城镇\\路人\\007.img", id = "85a3c6e18a68bc58bfa58c8f")
+            @278 prompt_choice(speaker = "主角", portrait = "主角", id = "cd2e47aa6bcb78721444d907", [1 => ("0370399ff33ab9474e85206e", "1、英格兰"), 2 => ("44b57a26fd091786994c7f0f", "2、德国"), 3 => ("3cdba10848f65dbaea06e4ae", "3、巴西")])
+            @279 read_choice($Sel)
+            @280 if ($Sel == 3) {
+                @281 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "b55b527be7292790695727b9")
+                @282 call cup3
+                @283 return
+            } @284
+            @285 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "f546ce105c78c73b19e2ca47")
+        } @286
+        @288 if ($tmp == 7) {
+            @289 say("项处", "哪届世界杯没有卫冕冠军参加?", portrait = "\\head\\城镇\\路人\\007.img", id = "c1bfcf8a3758dabeb710c99f")
+            @290 prompt_choice(speaker = "主角", portrait = "主角", id = "091566c4a6f26eb3f23db7a3", [1 => ("d1ae110de2bb9028726ef34d", "1、1950"), 2 => ("ad19f060fc59a688025ac520", "2、1938"), 3 => ("273ce3ab29f2f9e51b6d003d", "3、1966")])
+            @291 read_choice($Sel)
+            @292 if ($Sel == 2) {
+                @293 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "6d3a3893b78cb913933ea5ee")
+                @294 call cup3
+                @295 return
+            } @296
+            @297 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "8c42aec576f31b939948f765")
+        } @298
+        @300 if ($tmp == 8) {
+            @301 say("项处", "哪位球员曾经力捧过三次雷米特杯?", portrait = "\\head\\城镇\\路人\\007.img", id = "2e7c2f983311d620530e24ae")
+            @302 prompt_choice(speaker = "主角", portrait = "主角", id = "b1edce447ab7b02ba9e3ec24", [1 => ("01413bc7dc67a262cdb3373d", "1、马拉多纳"), 2 => ("04c8844f58a40f39d141d747", "2、贝利"), 3 => ("1ffc5191de25981ed9909a9e", "3、贝肯鲍尔")])
+            @303 read_choice($Sel)
+            @304 if ($Sel == 2) {
+                @305 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "c21737ba46f7a9c312610b6e")
+                @306 call cup3
+                @307 return
+            } @308
+            @309 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "e8dfd051fca975f33c4662f9")
+        } @310
+        @312 if ($tmp == 9) {
+            @313 say("项处", "2006年本届比赛最矮的球员身高是？", portrait = "\\head\\城镇\\路人\\007.img", id = "536c02bb93ab1887f1f3c390")
+            @314 prompt_choice(speaker = "主角", portrait = "主角", id = "6eda0c3f4cfd70a4eac90072", [1 => ("37ad1a59ca9efa57a4b6ee15", "1、161"), 2 => ("d5be528c6d964acab020e8e0", "2、162"), 3 => ("ccbb0aa54367fdf7be4922a6", "3、163")])
+            @315 read_choice($Sel)
+            @316 if ($Sel == 2) {
+                @317 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "ad3d69cdc04a42e82211e902")
+                @318 call cup3
+                @319 return
+            } @320
+            @321 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "1c7d967e0f0deeaf6a8f1b7f")
+        } @322
+        @324 if ($tmp == 10) {
+            @325 say("项处", "2006世界杯由多少个城市共同主办?", portrait = "\\head\\城镇\\路人\\007.img", id = "61ff8ef3140844a4247c6d36")
+            @326 prompt_choice(speaker = "主角", portrait = "主角", id = "430f8f2367bf39e87e8bca25", [1 => ("c979c6e8eac64610880000c3", "1、11"), 2 => ("9e5382920453e4c0bb4ab2f9", "2、12"), 3 => ("c1449ad8e40596541614020e", "3、13")])
+            @327 read_choice($Sel)
+            @328 if ($Sel == 2) {
+                @329 say("项处", "恭喜你答对了，开始下道题吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "6ea6510166b3c0f6b56aae09")
+                @330 call cup3
+                @331 return
+            } @332
+            @333 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "1ff8278682e7c450e9089c23")
+        } @334
+    } @335
+    @337 proc cup3 {
+        @338 Random($tmp, 10)
+        @339 if ($tmp == 1) {
+            @340 say("项处", "足球中，角旗杆高度为?", portrait = "\\head\\城镇\\路人\\007.img", id = "6189cd6958fe1acc6d3577c7")
+            @341 prompt_choice(speaker = "主角", portrait = "主角", id = "122faf0d659b73ca73729dc6", [1 => ("47609b0c3613aa7a6ba783f8", "1、1.5公尺"), 2 => ("6d5dfda7cca808491924ed10", "2、1.45公尺"), 3 => ("89fd0ec8ec593fc479cea99b", "3、1.6公尺")])
+            @342 read_choice($Sel)
+            @343 if ($Sel == 1) {
+                @344 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "b73682fc028fd3e4c90cc3a7")
+                @345 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @346 return
+            } @347
+            @348 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "868d353725529204196fdc7c")
+        } @349
+        @351 if ($tmp == 2) {
+            @352 say("项处", "足球圆周不得超过？", portrait = "\\head\\城镇\\路人\\007.img", id = "6c5b93ccf27570152e181ee3")
+            @353 prompt_choice(speaker = "主角", portrait = "主角", id = "abef804f042324cc9645d386", [1 => ("00d3408d334e354ab24c04d1", "1、60cm"), 2 => ("c71a0b6357873670b7cc49b1", "2、70cm"), 3 => ("d80eee42ca94e2d6a63a2af9", "3、80cm")])
+            @354 read_choice($Sel)
+            @355 if ($Sel == 2) {
+                @356 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "34a818735f9b138c7d191839")
+                @357 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @358 return
+            } @359
+            @360 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "53a9734f0646dd16a979167b")
+        } @361
+        @363 if ($tmp == 3) {
+            @364 say("项处", "足球的气压，在海平面为多少大气压力？", portrait = "\\head\\城镇\\路人\\007.img", id = "27c80f2c6e8607d5a4d4d8d3")
+            @365 prompt_choice(speaker = "主角", portrait = "主角", id = "d3810df4681bd863244d2e80", [1 => ("22537e3aef2bde3cfd6e6995", "1、.6至1.1"), 2 => ("471e7d7e82e3a6003b3dff9a", "2、0.5至1.2"), 3 => ("fae2d9da71534bf5cea188c2", "3、0.9至1.3")])
+            @366 read_choice($Sel)
+            @367 if ($Sel == 1) {
+                @368 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "380d055e073ccbde7a138687")
+                @369 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @370 return
+            } @371
+            @372 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "dc22e003547c1cef5167dba9")
+        } @373
+        @375 if ($tmp == 4) {
+            @376 say("项处", "世界杯赛从1930年至今有过几奖杯？", portrait = "\\head\\城镇\\路人\\007.img", id = "2729c322b5bc4cf29608ea2f")
+            @377 prompt_choice(speaker = "主角", portrait = "主角", id = "7ba58d442a1a4c4615a8527f", [1 => ("36cea949ea2786403df8308d", "1、1"), 2 => ("b54cef0e6d68851cca713890", "2、2"), 3 => ("73a2fda0fac4757403f19df1", "3、3")])
+            @378 read_choice($Sel)
+            @379 if ($Sel == 1) {
+                @380 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "c0b0e9009a6bcb0853709492")
+                @381 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @382 return
+            } @383
+            @384 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "4ebd088d1fdb09ef10b801e4")
+        } @385
+        @387 if ($tmp == 5) {
+            @388 say("项处", "世界杯赛的奖杯分别叫?", portrait = "\\head\\城镇\\路人\\007.img", id = "b909d3012cf2382b3a270d85")
+            @389 prompt_choice(speaker = "主角", portrait = "主角", id = "a3ca45a767d7bb7b5ea196cd", [1 => ("e81bf4eaf9d4bfee27e9f275", "1、金球杯和和平杯."), 2 => ("b69c772cb25cf8b2dc19bfa6", "2、雷米特杯和自由女神杯."), 3 => ("b6ef32a051d0d13217abc504", "3、雷米特杯和大力神杯")])
+            @390 read_choice($Sel)
+            @391 if ($Sel == 3) {
+                @392 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "1adb95f47c42c0b07ce2befd")
+                @393 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @394 return
+            } @395
+            @396 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "2cf0408de054ea8170f0d773")
+        } @397
+        @399 if ($tmp == 6) {
+            @400 say("项处", "世界杯历史上第一个两次吃到红牌的球员是谁?", portrait = "\\head\\城镇\\路人\\007.img", id = "fbff552dae968ca01d75cf2d")
+            @401 prompt_choice(speaker = "主角", portrait = "主角", id = "5abab933488d64f4213771ed", [1 => ("4b040d01eb66ecd0a59a80c8", "1、巴西的加尔维奥"), 2 => ("2cf3fc8227c7e3a96252cdc9", "2、喀麦隆的里格贝特.宋"), 3 => ("c74ae9b20eb57e6b235b500e", "3、哥伦比亚的埃斯科巴")])
+            @402 read_choice($Sel)
+            @403 if ($Sel == 2) {
+                @404 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "9f0c0464aef3ae7ca91853e3")
+                @405 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @406 return
+            } @407
+            @408 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "d2ee54ee7b6e6b0ffc0b2d93")
+        } @409
+        @411 if ($tmp == 7) {
+            @412 say("项处", "从1930年第一届到1970年第9届，使用的奖杯都是？", portrait = "\\head\\城镇\\路人\\007.img", id = "fe3fabc31d9b7ffeb69bfe70")
+            @413 prompt_choice(speaker = "主角", portrait = "主角", id = "02abdf77fcd1c0626f3ae25e", [1 => ("58181df00e3dbfb96413ae8b", "1、大力神杯"), 2 => ("86ce9782da7e659d822299ce", "2、金球杯"), 3 => ("7cec52909a346117dcab8833", "3、雷米特杯")])
+            @414 read_choice($Sel)
+            @415 if ($Sel == 3) {
+                @416 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "fefccdd093791bdb31738e18")
+                @417 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @418 return
+            } @419
+            @420 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "ed9cf1701e2a7a5017ffb244")
+        } @421
+        @423 if ($tmp == 8) {
+            @424 say("项处", "最后一个捧起雷米特杯的人是?", portrait = "\\head\\城镇\\路人\\007.img", id = "6372a4550ef8955e0fae993f")
+            @425 prompt_choice(speaker = "主角", portrait = "主角", id = "d2e813340bd322f96552a513", [1 => ("c81ce5bb5be6a2370accf24d", "1、阿尔贝托"), 2 => ("c8b1ec3d91b76f7adfb6fb58", "2、贝利"), 3 => ("ec5fc4e8d18ae698025968c4", "3、马拉多纳")])
+            @426 read_choice($Sel)
+            @427 if ($Sel == 1) {
+                @428 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "dd12af53898a301a8f6cbdf4")
+                @429 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @430 return
+            } @431
+            @432 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "021f8d5fccffc26a9a2175c7")
+        } @433
+        @435 if ($tmp == 9) {
+            @436 say("项处", "世界杯单场进球最多达到?", portrait = "\\head\\城镇\\路人\\007.img", id = "9e6fd4379f717884f723fd1e")
+            @437 prompt_choice(speaker = "主角", portrait = "主角", id = "48c4573812cb5ebe2c83137a", [1 => ("1021ca713b4f063ea4888dbe", "1、11颗"), 2 => ("0611a75cb23eef5086d3ac9a", "2、12颗"), 3 => ("8ecdd8c60fc243e4d84cee56", "3、13颗")])
+            @438 read_choice($Sel)
+            @439 if ($Sel == 2) {
+                @440 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "12249fc0138d0be1f790dd20")
+                @441 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @442 return
+            } @443
+            @444 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "26bfa23867147b133c46c69a")
+        } @445
+        @447 if ($tmp == 10) {
+            @448 say("项处", "世界杯单场进球最多的比赛中比分是?", portrait = "\\head\\城镇\\路人\\007.img", id = "c365d1635d7eb7ed9210cc75")
+            @449 prompt_choice(speaker = "主角", portrait = "主角", id = "c5ee3d76e6826b2f6a1c222d", [1 => ("d2159401b19ce18b7ee841e9", "1、7-5"), 2 => ("aae9160a85ff194c65e86d64", "2、6-5"), 3 => ("1907e1b9b8a5e199fa838695", "3、7-3")])
+            @450 read_choice($Sel)
+            @451 if ($Sel == 1) {
+                @452 say("项处", "恭喜你全答对了，这个礼物就送给你好了。", portrait = "\\head\\城镇\\路人\\007.img", id = "ce3e8fb7bf349c542ade1599")
+                @453 run_task("\\task\\活动\\世界杯奖励.txt", target = "task\\活动\\世界杯奖励.txt", resolution = "missing")
+                @454 return
+            } @455
+            @456 say("项处", "很可惜你答错了。重新开始吧。", portrait = "\\head\\城镇\\路人\\007.img", id = "03240802ffdd107a2dbd3c6b")
+        } @457
+    } @458
+}

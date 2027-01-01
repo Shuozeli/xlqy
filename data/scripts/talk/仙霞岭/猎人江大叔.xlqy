@@ -1,0 +1,51 @@
+// Migrated from talk\仙霞岭\猎人江大叔.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/仙霞岭/猎人江大叔.txt", sha256 = "0d91ae38615317370cdfc6551cf2954b5186beffb8ad83c8884d78f02a0c8c73", bytes = 2397, encoding = "utf-8-sig")]
+on_talk npc("仙霞岭/猎人江大叔") id "talk\\仙霞岭\\猎人江大叔.txt" vpath "\\Talk\\仙霞岭\\猎人江大叔.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 say(" 猎人江大叔", "山上野兽多，要小心啊！！", portrait = "\\Head\\城镇\\路人\\017.img", id = "98447160f4d295e293e95f10")
+            @5 return
+        } @6
+        @9 if ($猎人江大叔 == 0) {
+            @10 say("猎人江大叔", "最近山里出现一批毒蜘蛛。铺天盖地，真是百年难遇啊!", portrait = "\\Head\\城镇\\路人\\017.img", id = "4af9e4be2620f59e1f4f570e")
+            @11 say("主角", "可是听说这群毒蜘蛛法力高强，还到处伤人呢。", portrait = "主角", id = "61085960c4722645b4c8ac6b")
+            @12 say("猎人江大叔", "是啊，毒蜘蛛百年难得一见，可是一出现就连伤了村里四五个人。不能再让这样了!虽然杀不得，不过我要想办法将它赶出这里。少侠你可愿意帮我？！", portrait = "\\Head\\城镇\\路人\\017.img", id = "23d38109d6bf4d3d3a3e1f1f")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "19d52f29d254ba10ff29c529", [1 => ("55b7ad868138e6a36f0090c1", "答应帮忙"), 2 => ("aa0a1a147cc189a36ec122e4", "不答应")], args = ["主角", "主角", "答应帮忙", "不答应", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 AddTaskLog("猎人江大叔")
+                @17 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @18 SetTaskVar($猎人江大叔, 1)
+                @19 say("猎人江大叔", "我要在毒蜘蛛经常出现的地方设置一些障碍，不过还差一些东西，你去帮我找些材料吧!", portrait = "\\Head\\城镇\\路人\\017.img", id = "4093df180397e93a389fdcc8")
+                @20 say("主角", "行啊，没问题!不知都需要什么材料？", portrait = "主角", id = "b23012f4d995fadd7bff760c")
+                @21 say("猎人江大叔", "我需要<color=255,128,64>10捆铁丝</color>，还需要<color=255,128,64>10块木材、10块毛毡</color>!", portrait = "\\Head\\城镇\\路人\\017.img", id = "e9db427d60bd8f1a422a629d")
+                @22 say("主角", "好的，我这就去找这些东西。", portrait = "主角", id = "3c1c6327d64d1acdcca06ef3")
+                @23 return
+            } @24
+            @25 say("猎人江大叔", "哎......只好另找别人帮忙了！！", portrait = "\\Head\\城镇\\路人\\017.img", id = "ab3a11dae77752bdbe511460")
+            @26 return
+        } @27
+        @28 if ($猎人江大叔 == 1) {
+            @29 GetItem("铁丝", 10, $铁丝)
+            @30 GetItem("木材", 10, $木材)
+            @31 GetItem("毛毡", 10, $毛毡)
+            @32 if ($铁丝 < 10) {
+                @33 say("猎人江大叔", "铁丝的数量还不够啊！", portrait = "\\Head\\城镇\\路人\\017.img", id = "4fecdbf4d82714e0ba7876c7")
+                @34 return
+            } @35
+            @36 if ($木材 < 10) {
+                @37 say("猎人江大叔", "木材的数量还不够啊！", portrait = "\\Head\\城镇\\路人\\017.img", id = "28abfa5f43c80b39a9a8eb1c")
+                @38 return
+            } @39
+            @40 if ($毛毡 < 10) {
+                @41 say("猎人江大叔", "毛毡的数量还不够啊！", portrait = "\\Head\\城镇\\路人\\017.img", id = "05927b4246f9adb71f1cb9c9")
+                @42 return
+            } @43
+            @44 say("猎人江大叔", "嗯，有了这些东西就可以阻挡那群毒蜘蛛了，你辛苦了。", portrait = "\\Head\\城镇\\路人\\017.img", id = "912e165d75cb2dd88f6409c8")
+            @45 run_task("\\Task\\杭州城\\猎人江大叔的奖励.txt", target = "task\\杭州城\\猎人江大叔的奖励.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 say("猎人江大叔", "不是我吹牛，没有谁比我更清楚这里的野兽出没规律了！", portrait = "\\Head\\城镇\\路人\\017.img", id = "150b7c4fd9a181769e165b4f")
+    } @49
+}

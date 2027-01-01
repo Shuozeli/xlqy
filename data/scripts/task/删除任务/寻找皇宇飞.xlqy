@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\寻找皇宇飞.txt
+#[source(path = "Usr/GameServer/Task/删除任务/寻找皇宇飞.txt", sha256 = "8635407b90974870b9b5d0066d1372e123f7c6c1f7fb8bb04fa362f7e36d4df6", bytes = 279, encoding = "utf-8-sig")]
+script server "task\\删除任务\\寻找皇宇飞.txt" vpath "\\Task\\删除任务\\寻找皇宇飞.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($寻找皇宇飞)
+        @3 if ($寻找皇宇飞 >= 5) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($寻找皇宇飞)
+        @9 SetTaskVar($寻找皇宇飞, 0)
+        @10 SendMsgToSpc("寻找皇宇飞已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

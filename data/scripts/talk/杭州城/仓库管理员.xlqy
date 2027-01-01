@@ -1,0 +1,23 @@
+// Migrated from talk\杭州城\仓库管理员.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/仓库管理员.txt", sha256 = "d83f8e7c2b9023fac2eac19c3667190b6a28ce51a163b48ac60c75823ce10c31", bytes = 725, encoding = "utf-8-sig")]
+on_talk npc("杭州城/仓库管理员") id "talk\\杭州城\\仓库管理员.txt" vpath "\\Talk\\杭州城\\仓库管理员.txt" {
+    @1 proc Main {
+        @3 say("仓库管理员", "客官,您要存东西或者购买稀有的东西吗?本管理员信誉一流,东西交给我保管,绝对没问题.在打开仓库的同时，您也可以把回城点设置到这里.另外本店新进一批稀有物品，欢迎选购。", portrait = "\\head\\正派\\掌门\\003.Img", id = "dc9dbd8477249b61aac3247e")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "803ff2e1467f5411fddedae7", [1 => ("fab28ca646027fe5303cd4c7", "打开仓库"), 2 => ("d9b794bbd26b6c55e976f59b", "设定回城点"), 3 => ("f1f75a3e595df53543675458", "打开藏珍阁")])
+        @5 read_choice($Sel)
+        @7 if ($Sel == 1) {
+            @8 Store()
+            @9 run_task("\\Task\\杭州城\\删除变量.txt", target = "task\\杭州城\\删除变量.txt", resolution = "resolved")
+            @10 return
+        } @11
+        @13 if ($Sel == 2) {
+            @14 SaveReturnMap()
+            @15 say("仓库管理员", "已经把您的回城点设定在这里了。", portrait = "\\head\\正派\\掌门\\003.Img", id = "2f49d2bd17263fdfa8f6551e")
+            @16 return
+        } @17
+        @19 if ($Sel == 3) {
+            @20 run_script("\\Talk\\主角\\藏珍阁.txt", target = "talk\\主角\\藏珍阁.txt", resolution = "resolved")
+            @21 return
+        } @22
+    } @24
+}

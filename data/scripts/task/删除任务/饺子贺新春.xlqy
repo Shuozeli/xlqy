@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\饺子贺新春.txt
+#[source(path = "Usr/GameServer/Task/删除任务/饺子贺新春.txt", sha256 = "572056553bf7d518ea14e7ceff3e12405f86cc60b3ddefaece7fa498059d372f", bytes = 210, encoding = "utf-8-sig")]
+script server "task\\删除任务\\饺子贺新春.txt" vpath "\\Task\\删除任务\\饺子贺新春.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($鞭炮辞旧岁)
+        @3 if ($鞭炮辞旧岁 >= 4) {
+            @4 SendMsgToSpc("您的任务已完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($饺子贺新春)
+        @8 SendMsgToSpc("『饺子贺新春』已经重置")
+    } @9
+}

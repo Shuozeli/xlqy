@@ -1,0 +1,143 @@
+// Migrated from task\飞升\魔运五转.txt
+#[source(path = "Usr/GameServer/Task/飞升/魔运五转.txt", sha256 = "e9ee5943d58c5222817a39be42f1132be8c7a5a0fa205e614cf019207d72f45b", bytes = 2597, encoding = "utf-8-sig")]
+script server "task\\飞升\\魔运五转.txt" vpath "\\Task\\飞升\\魔运五转.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl != 2) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 2) {
+            @8 return
+        } @9
+        @10 GetLevel($l)
+        @11 if ($l < 80) {
+            @12 return
+        } @13
+        @14 GetTaskLog($魔运五转)
+        @15 if ($魔运五转 == 0) {
+            @16 GetFame($f)
+            @17 if ($f < 460) {
+                @18 SendMsgToSpc("你的声望不够")
+                @19 return
+            } @20
+            @21 GetNumen($原神)
+            @22 if ($原神 < 100000) {
+                @23 SendMsgToSpc("你的原神不足100000")
+                @24 return
+            } @25
+            @26 SetTaskLog($魔运五转, 1)
+            @27 SetTaskVar($魔运五转, 1)
+            @28 return
+        } @29
+        @31 if ($魔运五转 == 1) {
+            @32 GetItem("贪心", 1, $tx)
+            @33 if ($tx < 1) {
+                @34 return
+            } @35
+            @36 SetKillNpc("魅", 0)
+            @37 TakeItem("贪心", 1)
+            @38 SetTaskLog($魔运五转, 2)
+            @39 SetTaskVar($魔运五转, 2)
+            @40 return
+        } @41
+        @43 if ($魔运五转 == 2) {
+            @44 SetTaskLog($魔运五转, 3)
+            @45 SetTaskVar($魔运五转, 3)
+            @46 return
+        } @47
+        @51 if ($魔运五转 == 3) {
+            @52 GetKillNum($魅)
+            @53 if ($魅 < 1) {
+                @54 return
+            } @55
+            @56 GiveItem("痴心", 1)
+            @57 SetTaskLog($魔运五转, 4)
+            @58 SetTaskVar($魔运五转, 4)
+            @59 return
+        } @60
+        @63 if ($魔运五转 == 4) {
+            @64 GetItem("痴心", 1, $cx)
+            @65 if ($cx < 1) {
+                @66 return
+            } @67
+            @68 TakeItem("痴心", 1)
+            @69 SetTaskLog($魔运五转, 5)
+            @70 SetTaskVar($魔运五转, 5)
+            @71 return
+        } @72
+        @76 if ($魔运五转 == 5) {
+            @77 SetTaskLog($魔运五转, 6)
+            @78 SetTaskVar($魔运五转, 6)
+            @79 return
+        } @80
+        @83 if ($魔运五转 == 6) {
+            @84 GetItem("法之丹", 10, $fd)
+            @85 GetItem("命之丹", 10, $md)
+            @86 GetItem("蓝灵兽", 1, $dl)
+            @87 GetItem("天之丹", 10, $td)
+            @88 if ($fd < 10) {
+                @89 return
+            } @90
+            @91 if ($md < 10) {
+                @92 return
+            } @93
+            @94 if ($dl < 1) {
+                @95 return
+            } @96
+            @97 if ($td < 10) {
+                @98 return
+            } @99
+            @100 GiveItem("嗔心", 1)
+            @101 TakeItem("命之丹", 10)
+            @102 TakeItem("蓝灵兽", 1)
+            @103 TakeItem("法之丹", 10)
+            @104 TakeItem("天之丹", 10)
+            @105 SetTaskLog($魔运五转, 7)
+            @106 SetTaskVar($魔运五转, 7)
+            @107 return
+        } @108
+        @112 if ($魔运五转 == 7) {
+            @113 GetItem("嗔心", 1, $cx)
+            @114 if ($cx < 1) {
+                @115 return
+            } @116
+            @117 TakeItem("嗔心", 1)
+            @118 GiveItem("聚魂塔", 1)
+            @119 SetKillNpc("魉", 0)
+            @120 SetTaskLog($魔运五转, 8)
+            @121 SetTaskVar($魔运五转, 8)
+            @122 return
+        } @123
+        @126 if ($魔运五转 == 8) {
+            @127 GetKillNum($魉)
+            @128 if ($魉 < 1) {
+                @129 return
+            } @130
+            @131 SetTaskLog($魔运五转, 9)
+            @132 SetTaskVar($魔运五转, 9)
+            @133 return
+        } @134
+        @136 if ($魔运五转 == 9) {
+            @137 GetItem("疑心", 1, $yx)
+            @138 if ($yx < 1) {
+                @139 return
+            } @140
+            @141 TakeItem("疑心", 1)
+            @143 ClassUpgrade(1)
+            @144 ResetPoint(0)
+            @145 ResetFightPoint(0)
+            @146 AddExp(96938888)
+            @147 SetItemDate(3)
+            @148 GiveItem("三次飞升礼包", 1, 1)
+            @149 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @150 SendMsgToWorld("恭喜『%s』成功飞升成天魔")
+            @152 SetTaskLog($魔运五转, 10)
+            @153 SetTaskVar($魔运五转, 10)
+            @154 DelKillNpc("魑")
+            @155 DelKillNpc("魅")
+            @156 DelKillNpc("魉")
+            @157 return
+        } @158
+    } @159
+}

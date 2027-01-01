@@ -1,0 +1,31 @@
+// Migrated from talk\文王殿\灵鼠精.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\文王殿\\灵鼠精.txt", sha256 = "315f46393e2d54bacf4b48e5257da7537d26bb8dbd3c1f83a0c8ebb13b388da1", bytes = 943, encoding = "gb18030")]
+on_talk npc("文王殿/灵鼠精") id "talk\\文王殿\\灵鼠精.txt" vpath "\\Talk\\文王殿\\灵鼠精.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("灵鼠藏珍", $tmp)
+        @3 if ($tmp == 0) {
+            @4 say("主角", "你是谁？怎么会在这里？", portrait = "主角", id = "bc08e6e5d6acf05b6305221c")
+            @5 say("灵鼠精", "我本是塔中的地鼠。终日听费大师讲经颂道，悟得天道，现化为人型。看施主聪慧过人，能否帮我去寻一事物？", portrait = "\\head\\邪派\\弟子\\011.Img", id = "a36a4c6498f5447d9035340f")
+            @6 prompt_choice(speaker = "主角", portrait = "主角", id = "e0fb8fc15ddabd61db0d79d5", [1 => ("3a425aaddd323bd3fcad13d8", "当然可以，找东西我最拿手了。"), 2 => ("9702463d220bc7e59496698d", "我还有事，下次再帮你")], args = ["主角", "主角", "当然可以，找东西我最拿手了。", "我还有事，下次再帮你", ""])
+            @7 read_choice($Sel)
+            @8 if ($Sel == 2) {
+                @9 return
+            } @10
+            @11 say("主角", "说吧找什么？", portrait = "主角", id = "e4f3fd748436da1a6a16c4cd")
+            @12 say("灵鼠精", "我把一样东西藏在迷宫墙里，你去帮我寻来，你我有缘，自是亏待不了你。", portrait = "\\head\\邪派\\弟子\\011.Img", id = "02f0e634c595b2242568afb7")
+            @13 run_task("\\task\\活动\\灵鼠藏珍奖励.txt", target = "task\\活动\\灵鼠藏珍奖励.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @16 if ($tmp == 10) {
+            @17 GetItem("地藏珍卷", 1, $mr)
+            @18 if ($mr < 1) {
+                @19 say("主角", "哎呀！地藏珍卷哪去了？", portrait = "主角", id = "9e83c2bf19022a1d943835c6")
+                @20 return
+            } @21
+            @22 say("灵鼠精", "施主果然慧眼识珍。你我有缘，这些送与施主。此处不益久留，施主还是出去吧！", portrait = "\\head\\邪派\\弟子\\011.Img", id = "7970c51d3606e7439e632c43")
+            @23 run_task("\\task\\活动\\灵鼠藏珍奖励.txt", target = "task\\活动\\灵鼠藏珍奖励.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @27 say("灵鼠精", "生人`~", portrait = "\\head\\邪派\\弟子\\011.Img", id = "a94acb465e461fc6506ced89")
+    } @28
+}

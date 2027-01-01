@@ -1,0 +1,17 @@
+// Migrated from talk\江陵府\酒贩子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/酒贩子.txt", sha256 = "3c9ae7a3636845ee9834c2d3348b28e6409733c9b6045b59cd4d043ecaf0662d", bytes = 432, encoding = "utf-8-sig")]
+on_talk npc("江陵府/酒贩子") id "talk\\江陵府\\酒贩子.txt" vpath "\\Talk\\江陵府\\酒贩子.txt" {
+    @1 proc Main {
+        @2 Random($酒贩子, 2)
+        @3 if ($酒贩子 == 1) {
+            @4 say("酒贩子", "卖了卖了,种类齐全，价格便宜了啊！", portrait = "\\head\\城镇\\伙计\\006.img", id = "b3b09e2628a9b27dcc28f7e8")
+            @5 Shop("\\shop\\江陵府\\酒贩.txt")
+            @6 return
+        } @7
+        @8 if ($酒贩子 == 2) {
+            @9 say("酒贩子", "日子不好过啊,最近生意都被客栈抢走了！到我这里买酒的人越来越少了！", portrait = "\\head\\城镇\\伙计\\006.img", id = "24d5d85f6641eda40ee87c2b")
+            @10 Shop("\\shop\\江陵府\\酒贩.txt")
+            @11 return
+        } @12
+    } @13
+}

@@ -1,0 +1,735 @@
+// Migrated from talk\杭州城\一灯大师.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/一灯大师.txt", sha256 = "898568b1ae0a50b1b873d4c35a6564812257183ab5b170f6ee55e6183cad58e3", bytes = 29534, encoding = "utf-8-sig")]
+on_talk npc("杭州城/一灯大师") id "talk\\杭州城\\一灯大师.txt" vpath "\\Talk\\杭州城\\一灯大师.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-02-10 10:00", $tmp)
+        @3 if ($tmp < 0) {
+            @4 say("一灯大师", "非活动时间，让我老人家休息一下吧。", portrait = "\\head\\城镇\\特色\\014.img", id = "503bf3957ff33c48664aa3a7")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-02-13 09:00", $tmp)
+        @8 if ($tmp > 0) {
+            @9 say("一灯大师", "非活动时间，让我老人家休息一下吧。", portrait = "\\head\\城镇\\特色\\014.img", id = "7a4ca9f8e80ab2f92c99ba36")
+            @10 return
+        } @11
+        @12 say("一灯大师", "元宵节在中国已经有两千多年的历史，也称‘元夕节’。按照中国古代的习惯，‘元’指月亮正圆，一年之中有所谓‘三元’，正月十五称为‘上元’，七月十五称为‘中元’，十月十五称为‘下元’，故元宵节亦称为‘上元节’；‘宵’即夜也，所以元宵节亦有一年之中第一个月圆之夜的意思。", portrait = "\\head\\城镇\\特色\\014.img", id = "99e4991399c7e81c5aee94ac")
+        @13 say("一灯大师", "相传，元宵节的来历，有说与祭祀‘泰一神’有关。泰一神亦称‘太乙神’，主宰人间的风雨、饥馑和瘟疫。据说，汉朝武帝曾久病不愈，求助太乙神后竟奇迹治愈，乃于元鼎5年（公元前122年）开始建太乙祠坛祭祀，每逢正月十五通宵达旦以盛大的灯火祭祀，从此便形成元宵节张灯结彩的习俗了。", portrait = "\\head\\城镇\\特色\\014.img", id = "d14edc18c925d68a14249105")
+        @14 say("主角", "原来元宵节是这么来的!", portrait = "主角", id = "cb479ca5515f04da72e4ef74")
+        @15 say("一灯大师", "你还有事吗？", portrait = "\\head\\城镇\\特色\\014.img", id = "ce6313688f08c549fcab17b3")
+        @17 prompt_choice(speaker = "主角", portrait = "主角", id = "5179a744fc1e4cc5412654ad", [1 => ("d96305285c29a6dce3f327f4", "我要领取题卷。"), 2 => ("13eb65f8e1758438037967c0", "我要回答问题。"), 3 => ("7d7ebec35e923ca4fa39a5fb", "没事。")])
+        @18 read_choice($Se)
+        @20 if ($Se == 1) {
+            @21 say("一灯大师", "领到题卷后，请用右键点击，抽取要答题的类型。", portrait = "\\head\\城镇\\特色\\014.img", id = "e1036e435c2e6533a1442306")
+            @22 run_task("\\Task\\杭州城\\给问题.txt", target = "task\\杭州城\\给问题.txt", resolution = "resolved")
+            @23 return
+        } @24
+        @26 if ($Se == 2) {
+            @27 say("一灯大师", "猜谜过程很简单，拿到题卷后，点击右键获取相应的题型。得到相应题型后即可开始答题，共三题，随着难度的增加，奖励也会越好。", portrait = "\\head\\城镇\\特色\\014.img", id = "7af25f16a6fb7617fb1b3d98")
+            @28 GetItem("普通题", 1, $t1)
+            @29 GetItem("幸运题", 1, $t2)
+            @30 if ($t1 >= 1) {
+                @31 if ($t2 >= 1) {
+                    @32 say("一灯大师", "发现你身上有两种题，请问先答哪类题？", portrait = "\\head\\城镇\\特色\\014.img", id = "3421e2a64e1a0036725607b7")
+                    @33 prompt_choice(speaker = "主角", portrait = "主角", id = "e00f2e9ece35ac626324dc68", [1 => ("842a3e49bdacfd1be457a049", "先答幸运题。"), 2 => ("f8b2cad9bc66bc7840638769", "先答普通题。"), 3 => ("a98cf5ca4daaf460bbd032d7", "都不答！")])
+                    @34 read_choice($Sel)
+                    @35 if ($Sel == 1) {
+                        @36 say("一灯大师", "准备好，现在是幸运题。", portrait = "\\head\\城镇\\特色\\014.img", id = "55180ef387a7768d359f2233")
+                        @37 call XYT
+                        @38 return
+                    } @39
+                    @41 if ($Sel == 2) {
+                        @42 say("一灯大师", "准备好，现在是普通题。", portrait = "\\head\\城镇\\特色\\014.img", id = "907aee51208305ddfad1f128")
+                        @43 call PTT1
+                        @44 return
+                    } @45
+                    @47 if ($Sel == 3) {
+                        @48 return
+                    } @49
+                } @51
+                @52 say("一灯大师", "准备好，现在是普通题。", portrait = "\\head\\城镇\\特色\\014.img", id = "32dc1030edf200e7ea172b65")
+                @53 call PTT1
+                @54 return
+            } @55
+            @57 if ($t2 >= 1) {
+                @58 say("一灯大师", "准备好，现在是幸运题。", portrait = "\\head\\城镇\\特色\\014.img", id = "7214cf0afbf0824d6e1574c6")
+                @59 call XYT
+                @60 return
+            } @61
+            @62 say("一灯大师", "答题需要有相应的题型。", portrait = "\\head\\城镇\\特色\\014.img", id = "33aaf2703deb3417dd3d939a")
+        } @63
+    } @65
+    @68 proc PTT1 {
+        @69 Random($tmp, 10)
+        @71 if ($tmp == 1) {
+            @72 say("一灯大师", "第一道题：半部春秋。", portrait = "\\head\\城镇\\特色\\014.img", id = "677f7f8de201975badea1863")
+            @73 prompt_choice(speaker = "主角", portrait = "主角", id = "0b71d2a297da614d173541cf", [1 => ("709ccb6c28c592ae980aa412", "1、香"), 2 => ("f8634181037ff4d21c5bcf23", "2、倍"), 3 => ("f25510790686274d5403cb7f", "3、秦")])
+            @74 read_choice($Sel)
+            @75 if ($Sel == 1) {
+                @76 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "2c05d457ea8a3c5f3004947e")
+                @77 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @78 return
+            } @79
+            @80 if ($Sel == 2) {
+                @81 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "f507c0ac4a7a31d36bb31738")
+                @82 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @83 return
+            } @84
+            @85 if ($Sel == 3) {
+                @86 call PTT2
+                @87 return
+            } @88
+        } @89
+        @91 if ($tmp == 2) {
+            @92 say("一灯大师", "第一道题：一家十一口。", portrait = "\\head\\城镇\\特色\\014.img", id = "dfc75971168e34abbb1f5ad1")
+            @93 prompt_choice(speaker = "主角", portrait = "主角", id = "ba8bcd94c64b1d3cb6b60dba", [1 => ("47cbd74d682d52f95323852f", "1、早"), 2 => ("eac25f196b0cbefc1ebf1401", "2、香"), 3 => ("813d851d5bad58f1e3561953", "3、吉")])
+            @94 read_choice($Sel)
+            @95 if ($Sel == 1) {
+                @96 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "bcedcf2c1307986ed810403e")
+                @97 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @98 return
+            } @99
+            @100 if ($Sel == 2) {
+                @101 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "2d40a778d5ebe23f19843429")
+                @102 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @103 return
+            } @104
+            @105 if ($Sel == 3) {
+                @106 call PTT2
+                @107 return
+            } @108
+        } @109
+        @111 if ($tmp == 3) {
+            @112 say("一灯大师", "第一道题：黄昏前后。", portrait = "\\head\\城镇\\特色\\014.img", id = "eec318c951fc150c56bb8c09")
+            @113 prompt_choice(speaker = "主角", portrait = "主角", id = "4853ae09851d8bd3ebf90367", [1 => ("fbb6fc835d221bc16a409ff7", "1、苗"), 2 => ("23615cbec7746befeb1c577f", "2、旦"), 3 => ("6f52214d66ac7268e30bd10c", "3、昔")])
+            @114 read_choice($Sel)
+            @115 if ($Sel == 1) {
+                @116 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "cf1a83060c77feb38baecb39")
+                @117 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @118 return
+            } @119
+            @120 if ($Sel == 2) {
+                @121 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "da452167496dbcd991741970")
+                @122 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @123 return
+            } @124
+            @125 if ($Sel == 3) {
+                @126 call PTT2
+                @127 return
+            } @128
+        } @129
+        @131 if ($tmp == 4) {
+            @132 say("一灯大师", "第一道题：多多协作。", portrait = "\\head\\城镇\\特色\\014.img", id = "19f51f82af011589c386545b")
+            @133 prompt_choice(speaker = "主角", portrait = "主角", id = "ff444899d6a5ec537b495317", [1 => ("05f4dce5826cedfaa8419cee", "1、罗"), 2 => ("18eff1a4d6a7a224eda37e7f", "2、众"), 3 => ("814ec461d5f8827f8825323b", "3、歹")])
+            @134 read_choice($Sel)
+            @135 if ($Sel == 1) {
+                @136 call PTT2
+                @137 return
+            } @138
+            @139 if ($Sel == 2) {
+                @140 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "334201fd94bb84e09fd095e8")
+                @141 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @142 return
+            } @143
+            @144 if ($Sel == 3) {
+                @145 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "5fb6990fad6a90ee5db2cc45")
+                @146 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @147 return
+            } @148
+        } @149
+        @151 if ($tmp == 5) {
+            @152 say("一灯大师", "第一道题：人对人。", portrait = "\\head\\城镇\\特色\\014.img", id = "046f8849aac5cd7e6ec9fa02")
+            @153 prompt_choice(speaker = "主角", portrait = "主角", id = "c9807736892de3786d0433a6", [1 => ("873276f8735d0e90ce584ac0", "1、从"), 2 => ("24e1272a9453ae196d32aa4a", "2、丛"), 3 => ("b8cbe2b9f0d002ad1afacb3c", "3、众")])
+            @154 read_choice($Sel)
+            @155 if ($Sel == 1) {
+                @156 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "6430318458d30631820f2ca9")
+                @157 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @158 return
+            } @159
+            @160 if ($Sel == 2) {
+                @161 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "3d482ed94a390fb8e9565782")
+                @162 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @163 return
+            } @164
+            @165 if ($Sel == 3) {
+                @166 call PTT2
+                @167 return
+            } @168
+        } @169
+        @171 if ($tmp == 6) {
+            @172 say("一灯大师", "第一道题：四方归心。", portrait = "\\head\\城镇\\特色\\014.img", id = "6f63014aa5dd5f5f58cb5ee8")
+            @173 prompt_choice(speaker = "主角", portrait = "主角", id = "53a4a1fc6db98f765c38e384", [1 => ("abe76f2a0d35a2a2c035b820", "1、椤"), 2 => ("b809fbe5d31395843d89a1e6", "2、回"), 3 => ("14f41225368333a77c71d49c", "3、蕊")])
+            @174 read_choice($Sel)
+            @175 if ($Sel == 1) {
+                @176 call PTT2
+                @177 return
+            } @178
+            @179 if ($Sel == 2) {
+                @180 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "d2652459ad607501c43a8918")
+                @181 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @182 return
+            } @183
+            @184 if ($Sel == 3) {
+                @185 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "fd894b30e3f02f60f6bf7fc8")
+                @186 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @187 return
+            } @188
+        } @189
+        @191 if ($tmp == 7) {
+            @192 say("一灯大师", "第一道题：千古一绝。", portrait = "\\head\\城镇\\特色\\014.img", id = "a25234c2448ba3a76e82e8c0")
+            @193 prompt_choice(speaker = "主角", portrait = "主角", id = "7a0d20c0d376768e1c82ff37", [1 => ("2c7483355c9f4206601957b7", "1、舌"), 2 => ("a32909f0d235a879848770a1", "2、早"), 3 => ("7eec0189e41fa270576d3a78", "3、估")])
+            @194 read_choice($Sel)
+            @195 if ($Sel == 1) {
+                @196 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "ff143ef96ca3dc364c8049c1")
+                @197 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @198 return
+            } @199
+            @200 if ($Sel == 2) {
+                @201 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "92985b09a642f7383db8098c")
+                @202 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @203 return
+            } @204
+            @205 if ($Sel == 3) {
+                @206 call PTT2
+                @207 return
+            } @208
+        } @209
+        @211 if ($tmp == 8) {
+            @212 say("一灯大师", "第一道题：春夏之交。", portrait = "\\head\\城镇\\特色\\014.img", id = "3adfa6c3976bccdd7c8660ec")
+            @213 prompt_choice(speaker = "主角", portrait = "主角", id = "3d2e1e58345f62c88e3f9bab", [1 => ("b5b3ad5846344e8ea438f5d9", "1、旦"), 2 => ("219ddfcabca588d0a63fae6a", "2、早"), 3 => ("86079eec9e8dba4edb5688cb", "3、日")])
+            @214 read_choice($Sel)
+            @215 if ($Sel == 1) {
+                @216 call PTT2
+                @217 return
+            } @218
+            @219 if ($Sel == 2) {
+                @220 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "877513c3048a526ecec5fb07")
+                @221 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @222 return
+            } @223
+            @224 if ($Sel == 3) {
+                @225 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "3c3131e36ce7c62ebe8c9cd6")
+                @226 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @227 return
+            } @228
+        } @229
+        @231 if ($tmp == 9) {
+            @232 say("一灯大师", "第一道题：岁岁除夕团聚。", portrait = "\\head\\城镇\\特色\\014.img", id = "f6f58c49baee87bcd2d141d3")
+            @233 prompt_choice(speaker = "主角", portrait = "主角", id = "c58a6d3c493bcbdfd198ec01", [1 => ("acbc8aaa4d5959b0e436dbab", "1、多"), 2 => ("234a46491a25d5d42904c686", "2、出"), 3 => ("3557938b0a4e9f2e05efda3c", "3、囱")])
+            @234 read_choice($Sel)
+            @235 if ($Sel == 1) {
+                @236 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "f2a360f600f1e7046d9166cc")
+                @237 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @238 return
+            } @239
+            @240 if ($Sel == 2) {
+                @241 call PTT2
+                @242 return
+            } @243
+            @244 if ($Sel == 3) {
+                @245 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "64a147bfb09e53b0e54c754f")
+                @246 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @247 return
+            } @248
+        } @249
+        @251 if ($tmp == 10) {
+            @252 say("一灯大师", "第一道题：心存不善有口难开。", portrait = "\\head\\城镇\\特色\\014.img", id = "b96e861a883c19a0ca2a8b7d")
+            @253 prompt_choice(speaker = "主角", portrait = "主角", id = "8ef1e6e51f4afd7cca742fe2", [1 => ("6f3d609cd59b1b254ec40e12", "1、申"), 2 => ("9fa2a62b597a2b088b92acca", "2、平"), 3 => ("ceff19c77247fe4ef219943a", "3、亚")])
+            @254 read_choice($Sel)
+            @255 if ($Sel == 1) {
+                @256 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "6731b216fdf9c7daefb51271")
+                @257 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @258 return
+            } @259
+            @260 if ($Sel == 2) {
+                @261 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "5028eaecec57b1d70fcf417b")
+                @262 run_task("\\Task\\杭州城\\第一题奖励.txt", target = "task\\杭州城\\第一题奖励.txt", resolution = "resolved")
+                @263 return
+            } @264
+            @265 if ($Sel == 3) {
+                @266 call PTT2
+                @267 return
+            } @268
+        } @269
+    } @270
+    @272 proc PTT2 {
+        @273 Random($tmp, 10)
+        @275 if ($tmp == 1) {
+            @276 say("一灯大师", "第二道题：月色灯山满帝都，的下一句是：", portrait = "\\head\\城镇\\特色\\014.img", id = "ee4d6a37a1736e2b72991a55")
+            @277 prompt_choice(speaker = "主角", portrait = "主角", id = "d091cb178a7e760620a01bd8", [1 => ("b3fe677217ae8e3d96085faf", "1、宝马香车拾坠钿"), 2 => ("813cf6bb8b6ead40be7794c4", "2、香车宝盖隘通衢"), 3 => ("6d3a74ef0720a823acdafb19", "3、明月多应在故乡")])
+            @278 read_choice($Sel)
+            @279 if ($Sel == 1) {
+                @280 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "2d0324e36289aa35ea4d2e22")
+                @281 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @282 return
+            } @283
+            @284 if ($Sel == 2) {
+                @285 call PTT3
+                @286 return
+            } @287
+            @288 if ($Sel == 3) {
+                @289 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "8a264ef83e337d51c82ebf32")
+                @290 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @291 return
+            } @292
+        } @293
+        @295 if ($tmp == 2) {
+            @296 say("一灯大师", "第二道题：缛彩遥分地，繁光远缀天。出自卢照邻的《十五夜观灯》，请问作者所属朝代是：", portrait = "\\head\\城镇\\特色\\014.img", id = "d643f495d24872950945ae7a")
+            @297 prompt_choice(speaker = "主角", portrait = "主角", id = "039f686ef76f53e5f5e4a8e7", [1 => ("70c7d62070db24f4a4c756d2", "1、明代"), 2 => ("78f99b13de16706889ebd40c", "2、南北朝"), 3 => ("0b4bb898b8e337afb5fb26ba", "3、唐代")])
+            @298 read_choice($Sel)
+            @299 if ($Sel == 1) {
+                @300 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "319dd512ef96ebd93861f0f0")
+                @301 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @302 return
+            } @303
+            @304 if ($Sel == 2) {
+                @305 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "2d4a7ce76985ecaca6aaa61b")
+                @306 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @307 return
+            } @308
+            @309 if ($Sel == 3) {
+                @310 call PTT3
+                @311 return
+            } @312
+        } @313
+        @315 if ($tmp == 3) {
+            @316 say("一灯大师", "第二道题：东风夜放花千树，更吹落，星如雨。的下一句是：", portrait = "\\head\\城镇\\特色\\014.img", id = "7467206578656d9bef47ba1a")
+            @317 prompt_choice(speaker = "主角", portrait = "主角", id = "f96bd060980adb0e64f4a443", [1 => ("1b0ff57de5c58906b40a834e", "1、蛾儿雪柳黄金缕，笑语盈盈暗香去。"), 2 => ("7f5bd78343de0c0b4b5e03f1", "2、宝马雕车香满路，凤箫声动，壶光转，一夜鱼龙舞。"), 3 => ("037f6139270af6b260f7604a", "3、月满冰轮，灯烧陆海，人踏春阳。")])
+            @318 read_choice($Sel)
+            @319 if ($Sel == 1) {
+                @320 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "e47e514a22348f8358ad6bdd")
+                @321 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @322 return
+            } @323
+            @324 if ($Sel == 2) {
+                @325 call PTT3
+                @326 return
+            } @327
+            @328 if ($Sel == 3) {
+                @329 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "f35dbc6dfecb3f2aaa52f63d")
+                @330 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @331 return
+            } @332
+        } @333
+        @335 if ($tmp == 4) {
+            @336 say("一灯大师", "第二道题：去年元夜时，花市灯如昼。月到柳梢头，人约黄昏后。的作者是：", portrait = "\\head\\城镇\\特色\\014.img", id = "ee11621e81260cbfbd45448c")
+            @337 prompt_choice(speaker = "主角", portrait = "主角", id = "40b987da6491a7de0b922047", [1 => ("fae2dac4fe8ba24f58f93d87", "1、辛弃疾"), 2 => ("65b09b4c62bf302ef587a755", "2、欧阳修"), 3 => ("fe684e45a999f5496f14bf27", "3、元好问")])
+            @338 read_choice($Sel)
+            @339 if ($Sel == 1) {
+                @340 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "24cd8c0ce687878c484471b0")
+                @341 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @342 return
+            } @343
+            @344 if ($Sel == 2) {
+                @345 call PTT3
+                @346 return
+            } @347
+            @348 if ($Sel == 3) {
+                @349 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "c4f273f26ec707919618a7cc")
+                @350 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @351 return
+            } @352
+        } @353
+        @355 if ($tmp == 5) {
+            @356 say("一灯大师", "第二道题：五更飞梦渡鲲洋 ,的上一句是：", portrait = "\\head\\城镇\\特色\\014.img", id = "9f741e4e0a31c443e1d0941d")
+            @357 prompt_choice(speaker = "主角", portrait = "主角", id = "06567c6b16eaf48912c6ba32", [1 => ("54159619e8176ef39b06fed9", "1、欲向海天寻月去"), 2 => ("e55283fb092a7c7f6d98a7ff", "2、明月多应在故乡"), 3 => ("5a3e16f3adca79655b0463e1", "3、出海鲛珠犹带水")])
+            @358 read_choice($Sel)
+            @359 if ($Sel == 1) {
+                @360 call PTT3
+                @361 return
+            } @362
+            @363 if ($Sel == 2) {
+                @364 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "e54a0d39ebcaf5444585e4c5")
+                @365 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @366 return
+            } @367
+            @368 if ($Sel == 3) {
+                @369 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "909763f73d6e19f6d6b5db6d")
+                @370 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @371 return
+            } @372
+        } @373
+        @375 if ($tmp == 6) {
+            @376 say("一灯大师", "第二道题：正怜火树千春妍，忽见清辉映月阑.出自：", portrait = "\\head\\城镇\\特色\\014.img", id = "c6a32435a05f3e6ee046e580")
+            @377 prompt_choice(speaker = "主角", portrait = "主角", id = "2f5b050518d6b6a155edd1b7", [1 => ("b7bc78df98b91249fa191591", "1、符曾《上元竹枝词》"), 2 => ("91b5e8d63f7b6891b7525b23", "2、唐顺之《元夕影永冰灯》"), 3 => ("212f87561ff0e7afa2969084", "3、丘逢甲《元夕无月》")])
+            @378 read_choice($Sel)
+            @379 if ($Sel == 1) {
+                @380 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "5eb074a75ba5ea01720b854c")
+                @381 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @382 return
+            } @383
+            @384 if ($Sel == 2) {
+                @385 call PTT3
+                @386 return
+            } @387
+            @388 if ($Sel == 3) {
+                @389 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "cc090c9c0b98dfb3059d73c0")
+                @390 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @391 return
+            } @392
+        } @393
+        @395 if ($tmp == 7) {
+            @396 say("一灯大师", "第二道题：众里寻他千百度，的下一句是：", portrait = "\\head\\城镇\\特色\\014.img", id = "749e835f3bc473b699dc5f56")
+            @397 prompt_choice(speaker = "主角", portrait = "主角", id = "651b17d9fb55bf64ef4867ab", [1 => ("b2a30d4b3719cd388df4d406", "1、笑语盈盈暗香去"), 2 => ("47d98b1c1436a554cb8ffcba", "2、蓦然回首，那人却在，灯火阑珊处。"), 3 => ("111f60dde919a6e0cafb1c82", "3、花市如灯昼")])
+            @398 read_choice($Sel)
+            @399 if ($Sel == 1) {
+                @400 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "54a50c4c1a22334df8112467")
+                @401 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @402 return
+            } @403
+            @404 if ($Sel == 2) {
+                @405 call PTT3
+                @406 return
+            } @407
+            @408 if ($Sel == 3) {
+                @409 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "25a16faa613188f34b00d9f7")
+                @410 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @411 return
+            } @412
+        } @413
+        @415 if ($tmp == 8) {
+            @416 say("一灯大师", "第二道题：宋代姜白石诗曰：贵客钩帘看御街，市中珍品一时来。诗中‘珍品’指：", portrait = "\\head\\城镇\\特色\\014.img", id = "351ead44d4d68f30d2dc6f83")
+            @417 prompt_choice(speaker = "主角", portrait = "主角", id = "d770ea8124960927d47f9d6b", [1 => ("9c65a10df3df7096e0c57aa6", "1、明月"), 2 => ("fcc9ac94de5236585173c6c6", "2、月饼"), 3 => ("5de7eeb4993ac168e7175ce3", "3、元宵")])
+            @418 read_choice($Sel)
+            @419 if ($Sel == 1) {
+                @420 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "461aabeae212325369cc63bd")
+                @421 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @422 return
+            } @423
+            @424 if ($Sel == 2) {
+                @425 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "eeccdc2f13e09c2a5f0fbf0d")
+                @426 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @427 return
+            } @428
+            @429 if ($Sel == 3) {
+                @430 call PTT3
+                @431 return
+            } @432
+        } @433
+        @435 if ($tmp == 9) {
+            @436 say("一灯大师", "第二道题：诗句‘千门开锁万灯明，正月中旬动地京。’描写的是什么节日的景象", portrait = "\\head\\城镇\\特色\\014.img", id = "bc7e08e8d9b7856230a98439")
+            @437 prompt_choice(speaker = "主角", portrait = "主角", id = "10e8e52b06d0047a54fc9889", [1 => ("1148c7563878bd60f562d56d", "1、中秋节"), 2 => ("a5c7679d5c980e352cc2e819", "2、元宵节"), 3 => ("28cf848c9d2409c70d503d94", "3、旧历新年")])
+            @438 read_choice($Sel)
+            @439 if ($Sel == 1) {
+                @440 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "9b5b53ae86248807ce029bcb")
+                @441 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @442 return
+            } @443
+            @444 if ($Sel == 2) {
+                @445 call PTT3
+                @446 return
+            } @447
+            @448 if ($Sel == 3) {
+                @449 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "7e86099cba2d700b6d7f5216")
+                @450 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @451 return
+            } @452
+        } @453
+        @455 if ($tmp == 10) {
+            @456 say("一灯大师", "第二道题：接汉疑星落，下句是：", portrait = "\\head\\城镇\\特色\\014.img", id = "259d528ea0b9362088b2296a")
+            @457 prompt_choice(speaker = "主角", portrait = "主角", id = "00e8f50a74266482d2e6c53b", [1 => ("bba15a086bce88cc31475e49", "1、来映九枝前"), 2 => ("a8c6b32cdeabceee0319e7db", "2、兰红艳早年"), 3 => ("8c231619163ff67fc1457526", "3、依楼似月悬")])
+            @458 read_choice($Sel)
+            @459 if ($Sel == 1) {
+                @460 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "a670d7622ff8b9f5ecef1624")
+                @461 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @462 return
+            } @463
+            @464 if ($Sel == 2) {
+                @465 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "7e0f4fef75e127f97a798263")
+                @466 run_task("\\Task\\杭州城\\第二题奖励.txt", target = "task\\杭州城\\第二题奖励.txt", resolution = "resolved")
+                @467 return
+            } @468
+            @469 if ($Sel == 3) {
+                @470 call PTT3
+                @471 return
+            } @472
+        } @473
+    } @475
+    @477 proc PTT3 {
+        @478 Random($tmp, 10)
+        @480 if ($tmp == 1) {
+            @481 say("一灯大师", "第三道题：日出满山去，黄昏归满堂，年年出新主，日日采花郎。形容的是：", portrait = "\\head\\城镇\\特色\\014.img", id = "76a6bfa3e1142bf229f1bc28")
+            @482 prompt_choice(speaker = "主角", portrait = "主角", id = "10ae61d2d1a09a7c56c6df8b", [1 => ("3d5bf41c971a09e9029c97ef", "1、蜜蜂"), 2 => ("0ea238391ba52a18ec94d3ad", "2、蝴蝶"), 3 => ("79e4c63d79123176d5fee113", "3、蛾子")])
+            @483 read_choice($Sel)
+            @484 if ($Sel == 1) {
+                @485 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "d51f97146bdd889340cfda85")
+                @486 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @487 return
+            } @488
+            @489 if ($Sel == 2) {
+                @490 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "1ed03d7d4393234892f4b4d4")
+                @491 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @492 return
+            } @493
+            @494 if ($Sel == 3) {
+                @495 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "f98f8f5a3e3c42ee6144e29e")
+                @496 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @497 return
+            } @498
+        } @499
+        @501 if ($tmp == 2) {
+            @502 say("一灯大师", "第三道题：‘芭蕾舞’是从哪国传进的外来语？", portrait = "\\head\\城镇\\特色\\014.img", id = "e446751a749a1f16cf2f1ebc")
+            @503 prompt_choice(speaker = "主角", portrait = "主角", id = "da1a04f91de221cd6bea38c1", [1 => ("5d365c2fdb0adabb3c0d2b82", "1、英国"), 2 => ("534dd4f247fd5a4097c8225b", "2、法国"), 3 => ("aa69579361d309c7865abe66", "3、美国")])
+            @504 read_choice($Sel)
+            @505 if ($Sel == 1) {
+                @506 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "3cc55b4d64a51d3336ae26d6")
+                @507 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @508 return
+            } @509
+            @510 if ($Sel == 2) {
+                @511 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "1a816f3a1aeb90c1a52bb692")
+                @512 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @513 return
+            } @514
+            @515 if ($Sel == 3) {
+                @516 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "5a8e678acee852e96c66d149")
+                @517 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @518 return
+            } @519
+        } @520
+        @522 if ($tmp == 3) {
+            @523 say("一灯大师", "第三道题：藏历新年，人们见面时都要说‘扎西德勒’是什么意思？", portrait = "\\head\\城镇\\特色\\014.img", id = "89c9b32a51ef9197d6e2d2fb")
+            @524 prompt_choice(speaker = "主角", portrait = "主角", id = "552ee81e1e00fb46e0066040", [1 => ("37a8d032b2f2bcf55526f7d6", "1、吉祥如意"), 2 => ("d52483547f1b7539b698a49b", "2、万事如意"), 3 => ("4df1a1a96061265eb70225a6", "3、吉祥幸福")])
+            @525 read_choice($Sel)
+            @526 if ($Sel == 1) {
+                @527 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "5a85d44f10ba4bc4f89aa332")
+                @528 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @529 return
+            } @530
+            @531 if ($Sel == 2) {
+                @532 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "8748566368d0d9431f976f3a")
+                @533 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @534 return
+            } @535
+            @536 if ($Sel == 3) {
+                @537 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "59112b635c805ba04ee26d5c")
+                @538 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @539 return
+            } @540
+        } @541
+        @543 if ($tmp == 4) {
+            @544 say("一灯大师", "第三道题：元宵节什么时候就有了？", portrait = "\\head\\城镇\\特色\\014.img", id = "a9dd86574546cd1fca8859ad")
+            @545 prompt_choice(speaker = "主角", portrait = "主角", id = "995378098eb6438314f1523d", [1 => ("eb6020759b568b0de8c7cc9a", "1、东汉"), 2 => ("e1f9bd74cac38cfbd94f5ec1", "2、春秋"), 3 => ("1e406d64850a4312722bebab", "3、西汉")])
+            @546 read_choice($Sel)
+            @547 if ($Sel == 1) {
+                @548 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "53a7d76350a54362e060d18a")
+                @549 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @550 return
+            } @551
+            @552 if ($Sel == 2) {
+                @553 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "f6fe338b97ef5e4018e6c529")
+                @554 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @555 return
+            } @556
+            @557 if ($Sel == 3) {
+                @558 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "bef0f8679181b73603c9a8e1")
+                @559 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @560 return
+            } @561
+        } @562
+        @564 if ($tmp == 5) {
+            @565 say("一灯大师", "第三道题：元宵节还有‘走百病’的习俗，下列哪个不是元宵节的习俗：", portrait = "\\head\\城镇\\特色\\014.img", id = "c091cbf808aae12a7ccbd51c")
+            @566 prompt_choice(speaker = "主角", portrait = "主角", id = "3a6d9b15641141fccc589a6a", [1 => ("c224ad29516ffa7e8ed8596a", "1、‘烤百病’"), 2 => ("22ac504fbdee219152b645c6", "2、‘驱百病’"), 3 => ("98c8c806f3a0521dde2e1ad4", "3、‘散百病’")])
+            @567 read_choice($Sel)
+            @568 if ($Sel == 1) {
+                @569 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "255caa98caa5ba71aa3bc8fb")
+                @570 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @571 return
+            } @572
+            @573 if ($Sel == 2) {
+                @574 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "9e13f9be66d7cdc928f23b96")
+                @575 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @576 return
+            } @577
+            @578 if ($Sel == 3) {
+                @579 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "a09ed7d6c871cf6a5daa12f6")
+                @580 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @581 return
+            } @582
+        } @583
+        @585 if ($tmp == 6) {
+            @586 say("一灯大师", "第三道题：黄酒名品‘加饭酒’的产地在哪？", portrait = "\\head\\城镇\\特色\\014.img", id = "1501cfd3c953551d465b9a65")
+            @587 prompt_choice(speaker = "主角", portrait = "主角", id = "e510b62aef2c8f8618a33671", [1 => ("0424764718542a3789c42dab", "1、浙江"), 2 => ("ea65554a917f6c92b5b441a3", "2、江苏"), 3 => ("111fa0a94d102124d568a963", "3、武汉")])
+            @588 read_choice($Sel)
+            @589 if ($Sel == 1) {
+                @590 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "cd704cd32a1d8194c1bfbea1")
+                @591 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @592 return
+            } @593
+            @594 if ($Sel == 2) {
+                @595 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "d5a870b43dc38954ead1f13d")
+                @596 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @597 return
+            } @598
+            @599 if ($Sel == 3) {
+                @600 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "e0a167dca159c60f2b61e32c")
+                @601 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @602 return
+            } @603
+        } @604
+        @606 if ($tmp == 7) {
+            @607 say("一灯大师", "第三道题：目前人类已知的最软的石头是：", portrait = "\\head\\城镇\\特色\\014.img", id = "b55b92176a311071e9a5cc90")
+            @608 prompt_choice(speaker = "主角", portrait = "主角", id = "b6126cfa1844be38063f74f2", [1 => ("158a32059ba776fab7242ea3", "1、墨石"), 2 => ("a8ac3423f3e996545dcab8d2", "2、滑石"), 3 => ("be0f25bf88a6911ec897899d", "3、石灰石")])
+            @609 read_choice($Sel)
+            @610 if ($Sel == 1) {
+                @611 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "13ace2ca5f40eb74152b9424")
+                @612 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @613 return
+            } @614
+            @615 if ($Sel == 2) {
+                @616 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "e14ee0e48f57171890484ba1")
+                @617 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @618 return
+            } @619
+            @620 if ($Sel == 3) {
+                @621 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "9f1cfea44ce80f01a2d59cec")
+                @622 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @623 return
+            } @624
+        } @625
+        @627 if ($tmp == 8) {
+            @628 say("一灯大师", "第三道题：‘建元’是我国哪一个皇帝使用的年号？", portrait = "\\head\\城镇\\特色\\014.img", id = "0096dd6d54de7d0986e3efb8")
+            @629 prompt_choice(speaker = "主角", portrait = "主角", id = "9b15de6be21a56dd3675bc3a", [1 => ("be8b263cb924f8213540f9e8", "1、汉文帝"), 2 => ("961896ed8b8df4da649a8f98", "2、汉高宗"), 3 => ("714888428553eb762f9650d1", "3、汉武帝")])
+            @630 read_choice($Sel)
+            @631 if ($Sel == 1) {
+                @632 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "be4fb1bc52b5bf2edc9fbdab")
+                @633 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @634 return
+            } @635
+            @636 if ($Sel == 2) {
+                @637 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "0fb6a6941c99bc0a50a634b3")
+                @638 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @639 return
+            } @640
+            @641 if ($Sel == 3) {
+                @642 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "882acfaf9740fc4d46dd300e")
+                @643 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @644 return
+            } @645
+        } @646
+        @648 if ($tmp == 9) {
+            @649 say("一灯大师", "第三道题：最早的血压计用于测量谁的血压？", portrait = "\\head\\城镇\\特色\\014.img", id = "3c5421c7811310687838095b")
+            @650 prompt_choice(speaker = "主角", portrait = "主角", id = "3634add9a29b28dcb9a36317", [1 => ("0d510e9c6855448f0b61fc80", "1、狗"), 2 => ("cb053c91ed9e557b941837f5", "2、马"), 3 => ("1d239514400e4c236478a650", "3、猪")])
+            @651 read_choice($Sel)
+            @652 if ($Sel == 1) {
+                @653 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "f5e56c649932eae00b83bca9")
+                @654 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @655 return
+            } @656
+            @657 if ($Sel == 2) {
+                @658 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "8bf8fa7fe24565271598c8cf")
+                @659 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @660 return
+            } @661
+            @662 if ($Sel == 3) {
+                @663 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "8e9c37af3cc0dcd4fa292da7")
+                @664 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @665 return
+            } @666
+        } @667
+        @669 if ($tmp == 10) {
+            @670 say("一灯大师", "第三道题：每一个少数民族都有自己喜爱的颜色，生长在大草原的蒙古族喜爱：", portrait = "\\head\\城镇\\特色\\014.img", id = "d4c6b46522e49d5efdc705fb")
+            @671 prompt_choice(speaker = "主角", portrait = "主角", id = "86922475559c5e14e568fb56", [1 => ("dbe1f42d17fd4b8d6f2aac30", "1、绿色"), 2 => ("a0cd51bb4f31a10e6c1e6b04", "2、白色"), 3 => ("b58c564bdfe83d23f0a8c94a", "3、红色")])
+            @672 read_choice($Sel)
+            @673 if ($Sel == 1) {
+                @674 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "e6ec910e9feeb161a0689ad8")
+                @675 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @676 return
+            } @677
+            @678 if ($Sel == 2) {
+                @679 say("一灯大师", "恭喜您，答对所有题目。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "3bbc56da8d70afa3e1a3c30b")
+                @680 run_task("\\Task\\杭州城\\全对奖励.txt", target = "task\\杭州城\\全对奖励.txt", resolution = "resolved")
+                @681 return
+            } @682
+            @683 if ($Sel == 3) {
+                @684 say("一灯大师", "很可惜，你回答错了。但是我们一样有礼物送给您。元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "044ca383be555c17a6efc56c")
+                @685 run_task("\\Task\\杭州城\\第三题奖励.txt", target = "task\\杭州城\\第三题奖励.txt", resolution = "resolved")
+                @686 return
+            } @687
+        } @688
+    } @690
+    @694 proc XYT {
+        @695 if ($幸运题答案 == 0) {
+            @696 say("一灯大师", "问题一：你是否喜欢仙侣II？", portrait = "\\head\\城镇\\特色\\014.img", id = "5bdddfa494f85ae373c52bcf")
+            @697 prompt_choice(speaker = "主角", portrait = "主角", id = "c9255dd8f9f208d9ac4d0b73", [1 => ("e7ae6d8a1a3428fac0c2809d", "喜欢。"), 2 => ("2f4ec304e0567f28513ca43c", "一般。"), 3 => ("3430ae32511693b5ac552366", "不喜欢。")])
+            @698 read_choice($Sel)
+            @699 if ($Sel == 1) {
+                @700 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "1accde6e7393155ffa2b59fd")
+                @701 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @702 SetTaskVar($幸运题答案, 1)
+            } @703
+            @704 if ($Sel == 2) {
+                @705 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "07d5529e31d4ea74da663272")
+                @706 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @707 SetTaskVar($幸运题答案, 3)
+            } @708
+            @709 if ($Sel == 3) {
+                @710 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "5486b195f8628302358fe426")
+                @711 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @712 SetTaskVar($幸运题答案, 3)
+            } @713
+            @714 return
+        } @715
+        @717 if ($幸运题答案 == 1) {
+            @718 say("一灯大师", "问题一：你是否喜欢仙侣II？", portrait = "\\head\\城镇\\特色\\014.img", id = "27ce2da63baa0beb5689cc23")
+            @719 prompt_choice(speaker = "主角", portrait = "主角", id = "9f802b0ccf34929bcd11920a", [1 => ("d025f33cd9eef155f0fb3ac3", "喜欢。"), 2 => ("d5884122e8e7dc6f99a7bfdb", "一般。"), 3 => ("a1123cf5bf261e539ae07e97", "不喜欢。")])
+            @720 read_choice($Sel)
+            @721 if ($Sel == 1) {
+                @722 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "8ed1bcb2838fc8b80a1145dd")
+                @723 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @724 SetTaskVar($幸运题答案, 2)
+            } @725
+            @726 if ($Sel == 2) {
+                @727 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "3767e0554cdaa2fe64b23b97")
+                @728 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @729 SetTaskVar($幸运题答案, 3)
+            } @730
+            @731 if ($Sel == 3) {
+                @732 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "8890a0333f02d88dabbfa528")
+                @733 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @734 SetTaskVar($幸运题答案, 3)
+            } @735
+            @736 return
+        } @737
+        @739 if ($幸运题答案 == 2) {
+            @740 say("一灯大师", "问题一：你是否喜欢仙侣II？", portrait = "\\head\\城镇\\特色\\014.img", id = "da8bcd007033e9cbef3b4e1d")
+            @741 prompt_choice(speaker = "主角", portrait = "主角", id = "3c5067b49eb4346fad55a573", [1 => ("c25e0a3e9402bbd8f00133c2", "喜欢。"), 2 => ("d6bc117db943aa91ffabb753", "一般。"), 3 => ("e79b345bb58859dcbd9a789a", "不喜欢。")])
+            @742 read_choice($Sel)
+            @743 if ($Sel == 1) {
+                @744 say("一灯大师", "对于您的支持，我们感到无比的欣慰，在此送您我们最衷心的问候，元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "901c48ae84d0359b4ef99853")
+                @745 run_task("\\Task\\杭州城\\幸运题特殊奖励.txt", target = "task\\杭州城\\幸运题特殊奖励.txt", resolution = "resolved")
+            } @746
+            @747 if ($Sel == 2) {
+                @748 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "aeb5eb92674ef654823387d4")
+                @749 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @750 SetTaskVar($幸运题答案, 3)
+            } @751
+            @752 if ($Sel == 3) {
+                @753 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "5b6a46b6b8fbfcadd02782e7")
+                @754 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @755 SetTaskVar($幸运题答案, 3)
+            } @756
+            @757 return
+        } @758
+        @760 if ($幸运题答案 == 3) {
+            @761 say("一灯大师", "问题一：你是否喜欢仙侣II？", portrait = "\\head\\城镇\\特色\\014.img", id = "5c5566ec3f49f03f499004c7")
+            @762 prompt_choice(speaker = "主角", portrait = "主角", id = "4a4071b81737b90196ba5bb1", [1 => ("7fec4f6eb94087888e72bde6", "喜欢。"), 2 => ("50f013c0d96549cf3931cc76", "一般。"), 3 => ("77cf3a9467934fb7cf7c5a81", "不喜欢。")])
+            @763 read_choice($Sel)
+            @764 if ($Sel == 1) {
+                @765 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "10c4a9a79d39696835aaffd0")
+                @766 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @767 SetTaskVar($幸运题答案, 3)
+            } @768
+            @769 if ($Sel == 2) {
+                @770 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "8caf07ebc278c4201cc8ee38")
+                @771 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @772 SetTaskVar($幸运题答案, 3)
+            } @773
+            @774 if ($Sel == 3) {
+                @775 say("一灯大师", "谢谢您对我们的支持！元宵节快乐！", portrait = "\\head\\城镇\\特色\\014.img", id = "8ae69a9223b02f75611783f4")
+                @776 run_task("\\Task\\杭州城\\幸运题奖励.txt", target = "task\\杭州城\\幸运题奖励.txt", resolution = "resolved")
+                @777 SetTaskVar($幸运题答案, 3)
+            } @778
+            @779 return
+        } @780
+    } @782
+}

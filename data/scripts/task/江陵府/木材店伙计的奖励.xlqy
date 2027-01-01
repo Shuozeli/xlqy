@@ -1,0 +1,39 @@
+// Migrated from task\江陵府\木材店伙计的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/木材店伙计的奖励.txt", sha256 = "e3a66f84628ac974a4ce79544ef11ba9abcf9fa1a5d7d2c473b98e8784dc773a", bytes = 657, encoding = "utf-8-sig")]
+script server "task\\江陵府\\木材店伙计的奖励.txt" vpath "\\Task\\江陵府\\木材店伙计的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 55) {
+            @4 return
+        } @5
+        @6 GetTaskLog($朽木之谜)
+        @7 if ($朽木之谜 == 0) {
+            @8 GetItem("一封盘缠", 1, $pc)
+            @9 if ($pc < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("一封盘缠", 1)
+            @13 AddExp(11000)
+            @14 AddFame(1)
+            @15 SetTaskLog($朽木之谜, 1)
+            @16 SetTaskVar($朽木之谜, 2)
+            @17 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @18 return
+        } @19
+        @21 GetTaskLog($衡山虫怪)
+        @22 if ($衡山虫怪 == 0) {
+            @23 GetItem("消毒止疼膏", 10, $xdzt)
+            @24 if ($xdzt < 10) {
+                @25 return
+            } @26
+            @27 TakeItem("消毒止疼膏", 10)
+            @28 GiveGold(900)
+            @29 AddExp(62000)
+            @30 AddFame(1)
+            @31 SetTaskLog($衡山虫怪, 1)
+            @32 SetTaskVar($衡山虫怪, 2)
+            @33 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @34 return
+        } @35
+    } @36
+}

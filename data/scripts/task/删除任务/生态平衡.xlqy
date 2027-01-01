@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\生态平衡.txt
+#[source(path = "Usr/GameServer/Task/删除任务/生态平衡.txt", sha256 = "41e211d416ecbf31b66b7b5c2e14dad682a475e7c80d272f63c54ab2a1140997", bytes = 257, encoding = "utf-8-sig")]
+script server "task\\删除任务\\生态平衡.txt" vpath "\\Task\\删除任务\\生态平衡.txt" {
+    @1 proc Main {
+        @2 if ($生态平衡 >= 0) {
+            @3 SetKillNum($土狼, 0)
+            @4 SetKillNum($白狼, 0)
+            @5 SetKillNum($影狼, 0)
+            @6 DeleTaskLog($生态平衡)
+            @7 SetTaskVar($生态平衡, 0)
+            @8 SendMsgToSpc("[生态平衡]已删除")
+            @9 return
+        } @10
+    } @12
+}

@@ -1,0 +1,148 @@
+// Migrated from talk\江陵府\韩闯.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/韩闯.txt", sha256 = "c4abe7497b054ca701def137c8ad448b2ff4321ce2b6e338ec54e9a9c16ede5e", bytes = 7520, encoding = "utf-8-sig")]
+on_talk npc("江陵府/韩闯") id "talk\\江陵府\\韩闯.txt" vpath "\\Talk\\江陵府\\韩闯.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl < 1) {
+            @4 say("韩闯", "你的修为还不够啊", portrait = "\\head\\天宫\\028.Img", id = "fdbb140fd129c3a85b06dfb7")
+            @5 return
+        } @6
+        @9 GetClassType($ct)
+        @10 if ($ct == 2) {
+            @11 call A
+        } @12
+        @14 if ($ct == 1) {
+            @15 call B
+            @16 return
+        } @17
+    } @20
+    @23 proc A {
+        @25 if ($魔海螳螂 == 1) {
+            @26 if ($韩闯 < 1) {
+                @27 say("韩闯", "久违了！许久不见，听说你的功力精进不少！", portrait = "\\head\\天宫\\028.Img", id = "11ece2f1a09e177b236e7993")
+                @28 say("主角", "多亏韩大侠当初相助，不然在下哪能有今天？", portrait = "主角", id = "c1efd9489a15db5278c30c08")
+                @29 say("韩闯", "你确是习武的奇才，可惜堕入了魔道！", portrait = "\\head\\天宫\\028.Img", id = "4b7025589f7c4d092fd4032c")
+                @30 say("主角", "人各有志，韩大侠何必强求？", portrait = "主角", id = "0c4204b5374f4bb04ba2b96d")
+                @31 say("韩闯", "你的脸上充满杀气，眼里满是凶光，这次找我怕是来者不善吧？", portrait = "\\head\\天宫\\028.Img", id = "8edfa43e90d5e6599c6183ee")
+                @32 say("主角", "魔界大军即将开进，黄鹤楼危险重重，请韩大侠离开这里！", portrait = "主角", id = "71b86aebaf176600938025ba")
+                @33 say("韩闯", "我要是不走呢？", portrait = "\\head\\天宫\\028.Img", id = "75436a4d69dd6a98c4ddb9d0")
+                @34 say("主角", "那我只好执行魔君的命令，“请”韩大侠离开了！", portrait = "主角", id = "3f8571d89301955fbd20667d")
+                @35 say("韩闯", "动手吧！我正想看看你现在的功夫高到何等境界！", portrait = "\\head\\天宫\\028.Img", id = "b16b44b413181dec120b9b35")
+                @36 say("主角", "得罪了！", portrait = "主角", id = "27d362b90591d7a0f9f0505b")
+                @37 NpcAttack("韩闯")
+                @38 ResetKillNum($韩闯)
+                @39 return
+            } @40
+            @41 say("韩闯", "看来搓衣板跪多了，功夫也倒退得厉害，既然要杀我，你动手吧！", portrait = "\\head\\天宫\\028.Img", id = "ffbc9202fa70a80247bbf888")
+            @42 say("主角", "我绝无此意，只是想请韩大侠离开这里。", portrait = "主角", id = "0dc08b9bf392ede25c27c41d")
+            @43 say("韩闯", "休想！要进黄鹤楼，你就踩着我的尸体过去！", portrait = "\\head\\天宫\\028.Img", id = "1fb908b659557679158c1b21")
+            @44 say("主角", "糟糕！是魔界的杀手！韩大侠小心！", portrait = "主角", id = "c247de59a0b33f4d371d9f1b")
+            @45 run_task("\\Task\\主线任务\\魔海螳螂.txt", target = "task\\主线任务\\魔海螳螂.txt", resolution = "resolved")
+            @46 ResetKillNum($无头魔)
+            @47 return
+        } @48
+        @51 if ($魔海螳螂 == 2) {
+            @52 if ($无头魔 < 4) {
+                @53 say("韩闯", "我不会离开这里的。", portrait = "\\head\\天宫\\028.Img", id = "10486b4078cb61bcc48d6dd4")
+                @54 run_task("\\Task\\主线任务\\魔海一.txt", target = "task\\主线任务\\魔海一.txt", resolution = "resolved")
+                @55 return
+            } @56
+            @57 say("韩闯", "你小心些！这些怪物怎么看都是冲你来的！！", portrait = "\\head\\天宫\\028.Img", id = "24d774ace698346c4a3a4789")
+            @58 say("主角", "这怎么可能！（是谁？莫非是五损魔君？怎么会在这个时候派出杀手对付我？）", portrait = "主角", id = "8ab4c5f566a8dbe8ed2cec78")
+            @59 say("韩闯", "人心险恶，魔界的饭也不容易吃！", portrait = "\\head\\天宫\\028.Img", id = "9c673c2cd059093ec5782181")
+            @60 say("主角", "岂有此理！我这就回去问个清楚！", portrait = "主角", id = "f819230474d4010004e6ecdc")
+            @61 say("韩闯", "小心！", portrait = "\\head\\天宫\\028.Img", id = "89821dc026e59bd1a1ad91bb")
+            @62 AddEffect("\\Skill\\效果\\任务\\008.txt")
+            @63 say("主角", "韩大侠！！！", portrait = "主角", id = "1014a0c35cd312946ec4fe7c")
+            @64 ResetKillNum($夜叉)
+            @65 run_task("\\Task\\主线任务\\魔海螳螂.txt", target = "task\\主线任务\\魔海螳螂.txt", resolution = "resolved")
+            @66 return
+        } @67
+        @69 if ($魔海螳螂 == 3) {
+            @70 if ($夜叉 < 4) {
+                @71 say("韩闯", "这些怪物很难对付，我来帮你消灭他们。", portrait = "\\head\\天宫\\028.Img", id = "722b43ff87c5f486f089a080")
+                @72 run_task("\\Task\\主线任务\\魔海一.txt", target = "task\\主线任务\\魔海一.txt", resolution = "resolved")
+                @73 return
+            } @74
+            @75 say("韩闯", "幸好有护心镜！不然刚才那一下我就归西了！", portrait = "\\head\\天宫\\028.Img", id = "8d1c91ef002dfcaeb1d18f87")
+            @76 say("主角", "韩大侠……你……你为何救我？", portrait = "主角", id = "1b1b8ff4f1ecb0d20387f911")
+            @77 say("韩闯", "你在杭州帮我不少忙，让我少跪了一回搓衣板，这一下大家扯平了，你好自为之吧！", portrait = "\\head\\天宫\\028.Img", id = "2a558a0a5aa68028731e8384")
+            @78 say("主角", "谢韩大侠教诲！（是谁暗算我？先去找五损魔君问清楚再说。）", portrait = "主角", id = "96ff3eee131a09e4c460ecc8")
+            @79 run_task("\\Task\\主线任务\\魔海螳螂.txt", target = "task\\主线任务\\魔海螳螂.txt", resolution = "resolved")
+            @80 return
+        } @81
+        @83 if ($魔海螳螂 == 4) {
+            @84 say("韩闯", "你在杭州帮我不少忙，让我少跪了一回搓衣板，这一下大家扯平了，你好自为之吧！", portrait = "\\head\\天宫\\028.Img", id = "1e48c62116d57e135cb52145")
+            @85 say("主角", "是谁暗算我？先去找五损魔君问清楚再说.", portrait = "主角", id = "cfc109617941070cfcaf1946")
+            @86 return
+        } @87
+    } @89
+    @91 proc B {
+        @93 if ($虎煞淫威 < 2) {
+            @94 return
+        } @95
+        @97 if ($他乡故知 == 0) {
+            @98 say("主角", "韩大侠！你怎么……", portrait = "主角", id = "4a277922ccbf0f53a156fdf4")
+            @99 say("韩闯", "小心！这里很危险，你别管我，快走！", portrait = "\\head\\天宫\\028.Img", id = "4c459735e031072ad64d4147")
+            @100 prompt_choice(speaker = "主角", portrait = "主角", id = "a8f8957c28f978200d8cf901", [1 => ("1d2b4b620b645281e64adc3c", "这怎么行！我和你并肩解决这些妖怪！"), 2 => ("64a6defb08d066f3bd0830ed", "我这就闪开，韩大侠你自己小心应付！")], args = ["主角", "主角", "这怎么行！我和你并肩解决这些妖怪！", "我这就闪开，韩大侠你自己小心应付！", ""])
+            @101 read_choice($s)
+            @102 if ($s == 1) {
+                @103 say("韩闯", "你小心些，这些怪物很棘手！", portrait = "\\head\\天宫\\028.Img", id = "b49a103550b1684306b1ee1b")
+                @104 ResetKillNum($夜叉)
+                @105 AddTaskLog("他乡故知")
+                @106 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @107 run_task("\\Task\\主线任务\\他乡故知.txt", target = "task\\主线任务\\他乡故知.txt", resolution = "resolved")
+                @108 return
+            } @109
+            @110 if ($s == 2) {
+                @111 say("韩闯", "不用管我，你快离开！", portrait = "\\head\\天宫\\028.Img", id = "6d80fb1406c1d4eec0698687")
+                @112 return
+            } @113
+            @114 return
+        } @115
+        @117 if ($他乡故知 == 1) {
+            @118 if ($夜叉 < 4) {
+                @119 say("韩闯", "这些怪物很难对付，你快点消灭他们啊。", portrait = "\\head\\天宫\\028.Img", id = "1b80a41a0c668dacd3421f37")
+                @120 run_task("\\Task\\主线任务\\他乡一.txt", target = "task\\主线任务\\他乡一.txt", resolution = "resolved")
+                @121 return
+            } @122
+            @123 say("韩闯", "真是厉害，看来黄鹤楼果然是“华中之眼”的所在。", portrait = "\\head\\天宫\\028.Img", id = "ba17a7d3441c5bfa40bfefd7")
+            @124 say("主角", "“华中之眼”？什么意思？", portrait = "主角", id = "d556692d8f52727951b937fb")
+            @125 say("韩闯", "小心背后！", portrait = "\\head\\天宫\\028.Img", id = "9b9eb85cea9920346f65e5c2")
+            @126 ResetKillNum($刀隼)
+            @127 ResetKillNum($九尾狐)
+            @128 run_task("\\Task\\主线任务\\他乡故知.txt", target = "task\\主线任务\\他乡故知.txt", resolution = "resolved")
+            @129 return
+        } @130
+        @132 if ($他乡故知 == 2) {
+            @133 if ($刀隼 < 2) {
+                @134 say("韩闯", "这些怪物很难对付，你快点消灭他们啊。", portrait = "\\head\\天宫\\028.Img", id = "d64db673a1cc9ef415442e7f")
+                @135 run_task("\\Task\\主线任务\\他乡一.txt", target = "task\\主线任务\\他乡一.txt", resolution = "resolved")
+                @136 return
+            } @137
+            @138 if ($九尾狐 < 1) {
+                @139 say("韩闯", "这些怪物很难对付，你快点消灭他们啊。", portrait = "\\head\\天宫\\028.Img", id = "65a019b4d1161e2b613bf49f")
+                @140 run_task("\\Task\\主线任务\\他乡一.txt", target = "task\\主线任务\\他乡一.txt", resolution = "resolved")
+                @141 return
+            } @142
+            @143 say("韩闯", "呼——呼——看来这次真的不妙，释武尊前辈的顾虑是对的。", portrait = "\\head\\天宫\\028.Img", id = "2faad8cbf23de9a216b1955d")
+            @144 say("主角", "释武尊前辈派您来华中的？", portrait = "主角", id = "718d91bc7cd30d0fa2995550")
+            @145 say("韩闯", "不错，魔神降世的预言就要实现了。预言说神州九脉将全部打通，凡间通往魔界的九处要害将尽数被魔界占据，之后魔神降世，带来末日浩劫。而神州九脉的脉眼便是仙魔争抢的关键。弦真君夜观天象，判断“华中之眼”在黄鹤楼，于是释武尊前辈便派我来江陵府广发英雄帖。", portrait = "\\head\\天宫\\028.Img", id = "086d4c93bd3b9f44754822ca")
+            @146 say("主角", "原来如此……", portrait = "主角", id = "d113b4d34ab894200d5d35b1")
+            @147 say("韩闯", "我到了江陵府报上姓名却发现江湖中人个个捂着嘴偷笑，仔细打听才发现是赤风子和胡八卦两个混球在到处传我的闲话，于是刚才教训了他们一顿。", portrait = "\\head\\天宫\\028.Img", id = "f7f58939b68bd6c53739ffe5")
+            @148 say("主角", "……（果然如此，我早就知道这两个家伙胡说八道早晚会惹祸上身。）", portrait = "主角", id = "e47b67c50b93904b8482d347")
+            @149 say("韩闯", "虽然释武尊前辈一再嘱咐我不要单独行动，必须齐集华中侠士共赴“华中之眼”退魔，但我还是忍不住好奇跑了过来。说起来还真要多谢你了。", portrait = "\\head\\天宫\\028.Img", id = "876288e9da3bedf2819c7bf8")
+            @150 say("主角", "韩大侠过奖了！", portrait = "主角", id = "63a5cb2963588ddf8eaee551")
+            @151 say("韩闯", "一段日子不见，你的修为竟然已经达到如此高的造诣，真是长江后浪推前浪，后生可畏啊！闲话不说了，英雄帖我已经发完了，朱妮还在家里等着我呢，再不回去晚上又要跪搓衣板了！后会有期！", portrait = "\\head\\天宫\\028.Img", id = "91e7091c461f8223dd8137f0")
+            @152 say("主角", "韩大侠留步！", portrait = "主角", id = "64fc33b89d1b5a0f7ea65ec2")
+            @153 say("韩闯", "还有什么事？", portrait = "\\head\\天宫\\028.Img", id = "e2cca081769e0972f310b1f7")
+            @154 say("主角", "我想问问“华东之眼”在何处？有谁在看守呢？", portrait = "主角", id = "e148103202ea0b387ab6686d")
+            @155 say("韩闯", "这个你无需担心，“华东之眼”在灵隐寺内，释武尊前辈和元元师太、红叶居士等一众高手都已经去守护了。黄鹤楼这边不日也将有众多大侠到来，魔界想要卷土重来没那么容易。", portrait = "\\head\\天宫\\028.Img", id = "f2610e7e12a86544ff771243")
+            @156 say("主角", "如此我就放心了。", portrait = "主角", id = "b7592132e222b6d65e6ab730")
+            @157 say("韩闯", "告辞！", portrait = "\\head\\天宫\\028.Img", id = "fbee38de647a1e6255c21350")
+            @158 say("主角", "后会有期！（出来了这么久，飞飞仙女那边怎么样了？）", portrait = "主角", id = "98bfe969819c1cda69b6f1a5")
+            @159 run_task("\\Task\\主线任务\\他乡故知.txt", target = "task\\主线任务\\他乡故知.txt", resolution = "resolved")
+            @160 return
+        } @161
+    } @163
+}

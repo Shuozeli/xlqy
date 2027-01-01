@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\酒瘾又犯奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/酒瘾又犯奖励.txt", sha256 = "2b7a1c20ed74bfcc25b3678f803d7deb5dc2fc3a04f7c0500c278a133bad9ebf", bytes = 394, encoding = "utf-8-sig")]
+script server "task\\杭州城\\酒瘾又犯奖励.txt" vpath "\\Task\\杭州城\\酒瘾又犯奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 28) {
+            @4 return
+        } @5
+        @7 GetTaskLog($酒瘾又犯)
+        @8 if ($酒瘾又犯 == 0) {
+            @9 GetItem("七星老窖", 1, $qxlj)
+            @10 if ($qxlj < 10) {
+                @11 return
+            } @12
+            @13 TakeItem("七星老窖", 10)
+            @14 GiveGold(100)
+            @15 AddExp(14280)
+            @16 AddFame(1)
+            @17 GiveItem("清风之露", 1)
+            @18 SetTaskLog($酒瘾又犯, 1)
+            @19 SetTaskVar($酒瘾又犯, 2)
+            @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @21 return
+        } @22
+    } @23
+}

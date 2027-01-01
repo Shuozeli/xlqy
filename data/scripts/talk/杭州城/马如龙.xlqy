@@ -1,0 +1,45 @@
+// Migrated from talk\杭州城\马如龙.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/马如龙.txt", sha256 = "e90d1ff99d02af13333348a81ebc241eeb22bae01e9923107ce7ab004901fb41", bytes = 1391, encoding = "utf-8-sig")]
+on_talk npc("杭州城/马如龙") id "talk\\杭州城\\马如龙.txt" vpath "\\Talk\\杭州城\\马如龙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("为害一方", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("马如龙", "你太棒了！", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "a9991e9dd305e6cf52720ffc")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 34) {
+            @9 say("马如龙", "条条大路通杭州，这都是少侠的功劳啊!", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "341532a5d1f5403fcfc3f408")
+            @10 return
+        } @11
+        @13 if ($为害一方 == 0) {
+            @14 say("马如龙", "城郊最近出现了一批<color=255,128,0>影狼</color>，搞得旅人都不敢上路，望少侠能够扫除祸害。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "983da18ea9bec2f5e7364a46")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "f173e3b4f566ebe15272ca92", [1 => ("ce6cb7a31c8a7b7b703f4724", "好的，放心吧，我一定帮你扫除这些祸害！"), 2 => ("ace3b9957e693ca7346875ce", "我有要事在身，我有空了就帮你好吗？")], args = ["主角", "主角", "好的，放心吧，我一定帮你扫除这些祸害！", "我有要事在身，我有空了就帮你好吗？", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("主角", "义不容辞!", portrait = "主角", id = "68a114d0cf4116d292a45ff2")
+                @19 SetTaskVar($为害一方, 1)
+                @20 AddTaskLog("为害一方")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 ResetKillNum($影狼)
+                @23 run_task("\\Task\\杭州城\\马如龙奖励.txt", target = "task\\杭州城\\马如龙奖励.txt", resolution = "resolved")
+                @24 return
+            } @25
+            @26 say("主角", "我现在还有急事儿，以后再说吧！", portrait = "主角", id = "7b6a2d6caae4aea336894db6")
+            @27 return
+        } @28
+        @30 if ($为害一方 == 1) {
+            @31 if ($影狼 < 30) {
+                @32 say("马如龙", "还没满30只呢！少侠一定要为民除害啊！", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "9210e060cae8a8b6ccac6d08")
+                @33 return
+            } @34
+            @36 say("马如龙", "你太棒了！", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "06e535fb317c3ddffd2dc3a6")
+            @37 run_task("\\Task\\杭州城\\马如龙奖励.txt", target = "task\\杭州城\\马如龙奖励.txt", resolution = "resolved")
+            @38 return
+        } @39
+        @40 if ($为害一方 == 2) {
+            @41 say("马如龙", "你太棒了！", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "11aa54f182fe28cb54577e0d")
+            @42 return
+        } @43
+    } @44
+}

@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\十年生死两茫茫.txt
+#[source(path = "Usr/GameServer/Task/删除任务/十年生死两茫茫.txt", sha256 = "932dcdfda26344b5eed5c0933b660f300526bda4a33c7bd07241a1c7f6719920", bytes = 215, encoding = "utf-8-sig")]
+script server "task\\删除任务\\十年生死两茫茫.txt" vpath "\\Task\\删除任务\\十年生死两茫茫.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($十年生死两茫茫)
+        @3 if ($十年生死两茫茫 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($十年生死两茫茫)
+        @8 SetTaskVar($十年生死两茫茫, 0)
+    } @9
+}

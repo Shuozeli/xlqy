@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\柳叔.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/柳叔.txt", sha256 = "38c5b253123ab1a2cf4fdffee1e8ed3994fedf414df0c697a174147a320aa486", bytes = 3176, encoding = "utf-8-sig")]
+on_talk npc("杭州城/柳叔") id "talk\\杭州城\\柳叔.txt" vpath "\\Talk\\杭州城\\柳叔.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @6 if ($柳家大院 == 1) {
+            @7 say("柳叔", "走了，都走了!", portrait = "\\head\\城镇\\老人\\003.Img", id = "384b8e3e287ae89751abfc16")
+            @8 say("主角", "这位大叔，这里怎么只有你一个人呢？其它人呢？", portrait = "主角", id = "7754364b36d73e9b54816abc")
+            @9 say("柳叔", "人都走了!都走了!~ 都去画舫了!老爷说，今天所有人都去桃花岛。", portrait = "\\head\\城镇\\老人\\003.Img", id = "e53d5304abf39586372f15f2")
+            @10 say("主角", "哦，所有的人都走了吗？那为什么你还留在这里呢？", portrait = "主角", id = "2192472afb545ee17a56a225")
+            @11 say("柳叔", "这么大个家总不能一个人都不留吧!老爷让我留下看守。", portrait = "\\head\\城镇\\老人\\003.Img", id = "6298b0d1d2e0ddec8236e10b")
+            @12 say("主角", "哦，原来有这种事，是不是因为庄院里闹鬼？", portrait = "主角", id = "8999e8ecb7e37a101e471abf")
+            @13 say("柳叔", "怎么，你也知道这件事吗？是啊，是啊，老头子我可是很担心啊!", portrait = "\\head\\城镇\\老人\\003.Img", id = "a5ad4f27143c9ebe01d5c171")
+            @14 say("主角", "话说回来，你们真的见过那只鬼吗？", portrait = "主角", id = "793f6d7c102414d7d4bac1cb")
+            @15 say("柳叔", "当然是真的了，这还有假。那鬼可是很厉害的，老爷请了很多捉鬼的道士法师，可是都被那只鬼给打跑了。我还亲眼见过，吓人得很呢，每个月月圆的时候，那只鬼就会出来了。今天是十五了!小老儿也心里发毛!", portrait = "\\head\\城镇\\老人\\003.Img", id = "800c0504cf492639bdd0a0ab")
+            @16 say("主角", "那要怎么样才见得到呢!", portrait = "主角", id = "a3888c0904396358d57e83bd")
+            @17 say("柳叔", "你不怕吗？居然还想见识一下？这样吧，你去帮我打二斤清酒，我就告诉你。", portrait = "\\head\\城镇\\老人\\003.Img", id = "8ccc81758fc054dbe781332d")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "3f01b719e8e7ff8bd0eec0de", [1 => ("082853f453159c695bd30b5d", "好，没问题!"), 2 => ("1eba2b9cfd37b80f6f2eaff7", "我可没空哦，你自己找酒喝去吧!")], args = ["主角", "主角", "好，没问题!", "我可没空哦，你自己找酒喝去吧!", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("柳叔", "那我在这里等你哦。", portrait = "\\head\\城镇\\老人\\003.Img", id = "6f397d530873b41db39a124d")
+                @22 say("主角", "嗯，好!", portrait = "主角", id = "9ba964d2256c2cba62a0042f")
+                @23 SetTaskVar($柳家大院, 2)
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 return
+            } @26
+            @27 if ($Sel == 2) {
+                @28 say("柳叔", "现在就感觉阴森森的，好吓人哦。", portrait = "\\head\\城镇\\老人\\003.Img", id = "525700846f0bb47946f16b3d")
+                @29 return
+            } @30
+            @31 return
+        } @32
+        @34 if ($柳家大院 == 2) {
+            @35 GetItem("清酒", 2, $tmp)
+            @36 if ($tmp < 2) {
+                @37 say("柳叔", "要是能喝点酒，全身就不会发毛了!", portrait = "\\head\\城镇\\老人\\003.Img", id = "b418be0f08baf5340bfd6266")
+                @38 return
+            } @39
+            @40 say("柳叔", "这只凤烛给你，一会儿你点着它，自己进去吧!", portrait = "\\head\\城镇\\老人\\003.Img", id = "2415963af231cb605002638d")
+            @41 run_task("\\Task\\主线任务\\柳家大院奖励.txt", target = "task\\主线任务\\柳家大院奖励.txt", resolution = "resolved")
+            @42 ResetKillNum($鬼魂)
+            @43 return
+        } @44
+        @46 if ($柳家大院 == 3) {
+            @48 if ($鬼魂 < 1) {
+                @49 return
+            } @50
+            @52 say("柳叔", "想不到你武艺这么高。不过好像不太管用，它只是暂时的离开了，并没有被你给杀掉。我看你还是去找我们老爷吧!", portrait = "\\head\\城镇\\老人\\003.Img", id = "b320c42bf78912fe60a09e43")
+            @53 say("主角", "说的也是，先去找柳老爷问问清楚! ", portrait = "主角", id = "20b9b20829601a46bcaa0077")
+            @54 say("柳叔", "老爷在城北的画舫里，也不知道现在有没有离开去桃花岛。你可以先去码头找看守画舫的小青问问!", portrait = "\\head\\城镇\\老人\\003.Img", id = "4b0bc40224836953f3caf835")
+            @55 say("主角", "我去看看就知道了!", portrait = "主角", id = "a3cb0c848b2c030289f87140")
+            @56 run_task("\\Task\\主线任务\\柳家大院奖励.txt", target = "task\\主线任务\\柳家大院奖励.txt", resolution = "resolved")
+            @57 SetTaskVar($柳家大院, 4)
+            @58 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @59 return
+        } @60
+        @61 say("柳叔", "老爷在城北的画舫里，也不知道现在有没有离开去桃花岛。你可以先去码头找看守画舫的小青问问!", portrait = "\\head\\城镇\\老人\\003.Img", id = "01cc12f59623f423c3457143")
+    } @62
+}

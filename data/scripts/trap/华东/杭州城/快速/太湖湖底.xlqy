@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\太湖湖底.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/太湖湖底.txt", sha256 = "e04c67de7bed322fa634c09668391c5704958ec8b489800370782a887595606f", bytes = 84, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\太湖湖底.txt" vpath "\\Trap\\华东\\杭州城\\快速\\太湖湖底.txt" {
+    @1 proc Main {
+        @3 LoadMap("\\map\\华东\\太湖湖底.map")
+        @4 Stand(24955, 417, 1)
+    } @6
+}

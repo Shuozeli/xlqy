@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\幸运题奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/幸运题奖励.txt", sha256 = "1efd97d629df02f85cb2ad0536e6f427971bc9c4485721678aadca047d35c3c0", bytes = 450, encoding = "utf-8-sig")]
+script server "task\\杭州城\\幸运题奖励.txt" vpath "\\Task\\杭州城\\幸运题奖励.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-02-10 10:00", $tmp)
+        @3 if ($tmp < 0) {
+            @4 SendMsgToSpc("非活动时间。")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-02-13 09:00", $tmp)
+        @8 if ($tmp > 0) {
+            @9 SendMsgToSpc("非活动时间。")
+            @10 return
+        } @11
+        @13 GetItem("幸运题", 1, $tmp)
+        @14 if ($tmp < 1) {
+            @15 SendMsgToSpc("缺少物品")
+            @16 return
+        } @17
+        @18 TakeItem("幸运题", 1)
+        @19 GiveItem("龙凤汤圆", 10)
+        @20 GiveItem("八宝汤圆", 10)
+        @21 GiveItem("思念汤圆", 10)
+        @22 AddFirework(8)
+    } @23
+}

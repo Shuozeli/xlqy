@@ -1,0 +1,83 @@
+// Migrated from talk\杭州城\翠兰.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/翠兰.txt", sha256 = "4b7f056b0ad08d78e4ce72de9b4fa0f1cd26f32da97f05d997e200b3c7983cee", bytes = 4144, encoding = "utf-8-sig")]
+on_talk npc("杭州城/翠兰") id "talk\\杭州城\\翠兰.txt" vpath "\\Talk\\杭州城\\翠兰.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】毛衣传情", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("翠兰", "多谢你的帮忙!", portrait = "\\head\\城镇\\小姐\\003.img", id = "45126b3d3645506327f3cfc7")
+            @5 return
+        } @6
+        @7 if ($搜集羊毛 == 0) {
+            @8 say("翠兰", "如果能织一件衣服送给他,他肯定会很开心的.", portrait = "\\head\\城镇\\小姐\\003.img", id = "aceba770b82dfc4cb3925b2b")
+            @9 say("主角", "姑娘在和我说话吗?", portrait = "主角", id = "0fbd3f0b5eb2c68fa839ae24")
+            @10 say("翠兰", "我有一个不情之请,不知道你是不是能帮我呢 ?", portrait = "\\head\\城镇\\小姐\\003.img", id = "18f43d3fb39bcf8095615b32")
+            @11 say("主角", "姑娘说说看吧,只要能帮得上忙,我会尽力的.", portrait = "主角", id = "1e3a0b387945100fcf37ef62")
+            @12 say("翠兰", "我想给我的……我的哥哥织一件毛衣,可是家里没有<color=255,128,0>山羊毛</color>,集市上也买不到,你能不能帮我弄到一些呢?", portrait = "\\head\\城镇\\小姐\\003.img", id = "85c872f81c72641d0ef726c4")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "bf82f324814fb73ccd71302c", [1 => ("b7fc94a3dde23d8b96b1e1e7", "我可以帮你,不过哪里才有山羊毛呢?"), 2 => ("a4af0d81dccc1f6f871b5f1e", "这种鸡毛蒜皮的小事,不值得我浪费时间.")], args = ["主角", "主角", "我可以帮你,不过哪里才有山羊毛呢?", "这种鸡毛蒜皮的小事,不值得我浪费时间.", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 say("翠兰", "出了城门应该就能看到一些野山羊了,你帮我搜集<color=255,128,0>十捆山羊毛</color>吧!", portrait = "\\head\\城镇\\小姐\\003.img", id = "6840f3bfcdea2dab22ddace7")
+                @17 say("主角", "为了姑娘的情郎,这些野山羊要牺牲一下了.", portrait = "主角", id = "bcd76e8d077cae56c8556edd")
+                @18 SetTaskVar($搜集羊毛, 1)
+                @19 AddTaskLog("【启缘篇】搜集羊毛")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            } @21
+            @22 return
+        } @23
+        @24 if ($搜集羊毛 == 1) {
+            @25 GetItem("山羊毛", 10, $数量)
+            @26 if ($数量 < 10) {
+                @27 say("翠兰", "<color=255,128,0>山羊毛</color>数量还不够呢,至少需要<color=255,128,0>十捆山羊毛</color>才行,山羊跑得很快,你不是没有追上它们吧?", portrait = "\\head\\城镇\\小姐\\003.img", id = "a368b58325c637c2ebcfdc60")
+                @28 return
+            } @29
+            @30 if ($数量 >= 10) {
+                @31 say("翠兰", "太好了,终于有足够的山羊毛了,只要把山羊毛纺上线,我就可以动手织毛衣了.", portrait = "\\head\\城镇\\小姐\\003.img", id = "245cc2f90f32e6a1eb403607")
+                @32 say("主角", "只是可怜了那些野山羊!", portrait = "主角", id = "620fdd71793a949e5b75593c")
+                @33 say("翠兰", "非常感谢少侠,可能还会有事情麻烦少侠呢！", portrait = "\\head\\城镇\\小姐\\003.img", id = "02d3856d656203978ad28820")
+                @34 say("主角", "姑娘不用客气，稍候我会再来！", portrait = "主角", id = "c64fd9ebb01e1025600ba3d4")
+                @36 run_task("\\task\\杭州城\\搜集羊毛.txt", target = "task\\杭州城\\搜集羊毛.txt", resolution = "resolved")
+                @37 SetTaskVar($搜集羊毛, 2)
+                @38 return
+            } @39
+        } @40
+        @41 if ($搜集羊毛 == 2) {
+            @42 say("翠兰", "看看,毛衣已经织好了!", portrait = "\\head\\城镇\\小姐\\003.img", id = "2a35841314866b264a121581")
+            @43 say("主角", "姑娘的手脚还真不是一般的快呢!", portrait = "主角", id = "c34da80b4b3521a73e41fe04")
+            @44 say("翠兰", "那也是多亏了你帮忙才织好的,说起来还要感谢你才是,而且,我还有点小事想请你帮忙呢.", portrait = "\\head\\城镇\\小姐\\003.img", id = "faf4e66660c4b6e2563c7c7b")
+            @45 prompt_choice(speaker = "主角", portrait = "主角", id = "ebfaeacd3776dd2ba4a0505e", [1 => ("7a5f637b40a1f8a2b208ecc8", "姑娘说说看吧,帮人帮到底,我会尽力的."), 2 => ("3316106b70e2f4d06584e594", "既然是小事就找别人帮忙吧.")], args = ["主角", "主角", "姑娘说说看吧,帮人帮到底,我会尽力的.", "既然是小事就找别人帮忙吧.", ""])
+            @46 read_choice($Sel)
+            @47 if ($Sel == 1) {
+                @48 say("翠兰", "我想让你帮我把这件毛衣送到<color=255,128,0>小安</color>哥哥那里去,他就在喷泉旁边的一处院落里面做工.", portrait = "\\head\\城镇\\小姐\\003.img", id = "36412582f688de7cc7a33351")
+                @49 say("主角", "为了姑娘的情郎,那我就再跑一趟好了.", portrait = "主角", id = "95dea9d3db255ef6fa3ac7d0")
+                @51 AddTaskLog("【启缘篇】毛衣传情")
+                @52 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @53 run_task("\\task\\杭州城\\毛衣传情.txt", target = "task\\杭州城\\毛衣传情.txt", resolution = "resolved")
+                @54 SetTaskVar($搜集羊毛, 3)
+            } @55
+            @56 return
+        } @57
+        @59 if ($搜集羊毛 == 3) {
+            @60 GetItem("毛衣", 1, $毛衣)
+            @61 if ($毛衣 == 0) {
+                @62 say("主角", "真是对不起啊，姑娘你刚才给我的那件毛衣我找不到了......", portrait = "主角", id = "f8d967e8c89c45b090b29385")
+                @63 say("翠兰", "哎...你这个人怎么这么马虎呢...还好刚才我多织了一件，还是拜托你再跑一趟吧,这次可别再弄丢了！", portrait = "\\head\\城镇\\小姐\\003.img", id = "ea34aa0676841761fda4f29e")
+                @64 run_task("\\task\\杭州城\\补毛衣传情.txt", target = "task\\杭州城\\补毛衣传情.txt", resolution = "resolved")
+                @65 return
+            } @66
+            @67 say("翠兰", "快帮我把毛衣送过去吧,人家心里很着急呢!", portrait = "\\head\\城镇\\小姐\\003.img", id = "730c01b1f2ee6adef13af450")
+            @68 return
+        } @69
+        @71 if ($搜集羊毛 == 4) {
+            @72 say("翠兰", "毛衣送过去了吧?我知道他一定会喜欢的,多谢你了.", portrait = "\\head\\城镇\\小姐\\003.img", id = "515e38290fd9bd61a79ded8b")
+            @73 say("主角", "多谢姑娘,小安让我转告你,最近两天他会来找你的.", portrait = "主角", id = "b70961d4ddbd71ead0422a56")
+            @75 run_task("\\task\\杭州城\\毛衣传情.txt", target = "task\\杭州城\\毛衣传情.txt", resolution = "resolved")
+            @76 SetTaskVar($搜集羊毛, 6)
+            @77 return
+        } @78
+        @79 if ($搜集羊毛 == 5) {
+            @80 say("翠兰", "多谢你的帮忙!", portrait = "\\head\\城镇\\小姐\\003.img", id = "9e610bacdb09ed5599ff2965")
+            @81 return
+        } @82
+        @83 say("翠兰", "如果能织一件衣服送给他,他肯定会很开心的.", portrait = "\\head\\城镇\\小姐\\003.img", id = "da68c6318119fcf17e8d419e")
+    } @84
+}

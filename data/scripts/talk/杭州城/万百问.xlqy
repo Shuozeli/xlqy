@@ -1,0 +1,47 @@
+// Migrated from talk\杭州城\万百问.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/万百问.txt", sha256 = "222f3bad7c45ed9daf31432f66295cef5b8b41281add687198594166e87365ca", bytes = 2576, encoding = "utf-8-sig")]
+on_talk npc("杭州城/万百问") id "talk\\杭州城\\万百问.txt" vpath "\\Talk\\杭州城\\万百问.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-03-21 10:00", $temp)
+        @3 if ($temp < 0) {
+            @4 say("万百问", "大浪淘沙，智者胜，久者存，学高八斗,才富五车，你知道这是说谁吗？就是我了－－万百问。知道怎么才能有这么多的知识吗？", portrait = "\\Head\\城镇\\特色\\029.Img", id = "0594114897226926d696e521")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-03-24 12:00", $temp)
+        @8 if ($temp > 0) {
+            @9 say("万百问", "大浪淘沙，智者胜，久者存，学高八斗,才富五车，你知道这是说谁吗？就是我了－－万百问。知道怎么才能有这么多的知识吗？", portrait = "\\Head\\城镇\\特色\\029.Img", id = "aa620ad4376c41bf73055087")
+            @10 return
+        } @11
+        @12 GetLevel($L)
+        @13 if ($L < 10) {
+            @14 say("万百问", "大浪淘沙，智者胜，久者存，学高八斗,才富五车，你知道这是说谁吗？就是我了－－万百问。知道怎么才能有这么多的知识吗？", portrait = "\\Head\\城镇\\特色\\029.Img", id = "1046727fcd9bb0512590c945")
+            @15 return
+        } @16
+        @17 say("万百问", "大浪淘沙，智者胜，久者存，学高八斗,才富五车，你知道这是说谁吗？就是我了－－万百问。知道怎么才能有这么多的知识吗？", portrait = "\\Head\\城镇\\特色\\029.Img", id = "89ac0181a99da87b9ba7466e")
+        @18 say("主角", "......这个..那个...不太清楚啊！（心想：不清楚你有多渊博。学高八斗,才富五车,说的都有问题，应该是才高八斗,学富五车）", portrait = "主角", id = "7c304742ef39539ca4930280")
+        @19 say("万百问", "就是因为我用了百问券。只要在线一个小时，就可获得一券。花费三个仙币,便可在我这里回答问题。获得更大奖励了啊～！！百问券就是好，智慧的宝库，知识的海洋。哎？你是来兑换百问券的吗？？？", portrait = "\\Head\\城镇\\特色\\029.Img", id = "03a2ad9c1e9681ed20c2673b")
+        @20 prompt_choice(speaker = "万百问", portrait = "\\Head\\城镇\\特色\\029.Img", id = "7453fe60e81a6e96ede0a44e", [1 => ("9e3a87e92fad6e2a2378c8cd", "1、我是来领取百问券的。"), 2 => ("577f1180715b6ec891519146", "2、我是来回答智力题的。"), 3 => ("ff5c5356b1fd36c79928af0b", "3、我只是随便看看的。")])
+        @21 read_choice($S)
+        @22 if ($S == 1) {
+            @23 say("万百问", "祝你好运,学海无涯有券陪。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "bd46f13a8cb5470688859ab6")
+            @24 run_task("\\Task\\活动\\领取百问券.txt", target = "task\\活动\\领取百问券.txt", resolution = "missing")
+            @25 return
+        } @26
+        @27 if ($S == 2) {
+            @28 GetGold($G)
+            @29 if ($G < 3) {
+                @30 say("万百问", "等你有了三个仙币后再来答题吧。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "eebf27b174d7f646ce155898")
+                @31 return
+            } @32
+            @33 GetItem("百问券", 1, $百问券)
+            @34 if ($百问券 < 1) {
+                @35 say("万百问", "你身上并没有百问券。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "559cfcaf4a80cf539e1066d6")
+                @36 return
+            } @37
+            @38 say("万百问", "那就准备答题吧。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "845bc702098a369a6901fbbb")
+            @39 run_task("\\Task\\活动\\收取百问券.txt", target = "task\\活动\\收取百问券.txt", resolution = "missing")
+            @40 return
+        } @41
+        @42 say("万百问", "有钱捧个钱场，没钱捧个人场了啊。", portrait = "\\Head\\城镇\\特色\\029.Img", id = "e58a7f62258b5b6acfbf8e58")
+    } @43
+}

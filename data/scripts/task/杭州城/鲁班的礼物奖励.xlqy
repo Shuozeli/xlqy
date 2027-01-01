@@ -1,0 +1,64 @@
+// Migrated from task\杭州城\鲁班的礼物奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/鲁班的礼物奖励.txt", sha256 = "425d8a9adeb6ff2271cb6879980b3635d67b024a866aac8df97e764f0904bcdf", bytes = 1034, encoding = "utf-8-sig")]
+script server "task\\杭州城\\鲁班的礼物奖励.txt" vpath "\\Task\\杭州城\\鲁班的礼物奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 29) {
+            @4 return
+        } @5
+        @6 GetTaskLog($鲁班的礼物)
+        @7 if ($鲁班的礼物 == 0) {
+            @8 GetItem("上等紫檀木", 1, $ztm)
+            @9 GetItem("杨柳木", 10, $ylm)
+            @10 GetItem("蚕丝", 5, $cs)
+            @11 GetItem("定风珠", 1, $dfz)
+            @12 if ($ztm < 1) {
+                @13 return
+            } @14
+            @15 if ($ylm < 10) {
+                @16 return
+            } @17
+            @18 if ($cs < 5) {
+                @19 return
+            } @20
+            @21 if ($dfz < 1) {
+                @22 return
+            } @23
+            @24 TakeItem("上等紫檀木", 1)
+            @25 TakeItem("杨柳木", 10)
+            @26 TakeItem("蚕丝", 5)
+            @27 TakeItem("定风珠", 1)
+            @28 GiveItem("紫檀定魂樽", 1)
+            @29 AddExp(12350)
+            @30 AddFame(1)
+            @32 GetSex($S)
+            @33 GetProfession($P)
+            @34 if ($S == 0) {
+                @35 if ($P == 1) {
+                    @36 GiveTaskItem("乾坤杖", 0, 2, 0)
+                } @37
+                @38 if ($P == 2) {
+                    @39 GiveTaskItem("斩魔剑", 0, 2, 0)
+                } @40
+                @41 if ($P == 0) {
+                    @42 GiveTaskItem("雁羽刀", 0, 2, 0)
+                } @43
+            } @44
+            @45 if ($S == 1) {
+                @46 if ($P == 1) {
+                    @47 GiveTaskItem("疯魔杖", 0, 2, 0)
+                } @48
+                @49 if ($P == 2) {
+                    @50 GiveTaskItem("鸳鸯剑", 0, 2, 0)
+                } @51
+                @52 if ($P == 0) {
+                    @53 GiveTaskItem("分金刀", 0, 2, 0)
+                } @54
+            } @55
+            @57 SetTaskLog($鲁班的礼物, 1)
+            @58 SetTaskVar($鲁班的礼物, 2)
+            @59 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @60 return
+        } @61
+    } @62
+}

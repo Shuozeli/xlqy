@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\太湖龙王.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/太湖龙王.txt", sha256 = "df55b28c75735259ece7a0fd9f8f4d5117b260e6d5ec65689541dff99dc6fab0", bytes = 136, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\太湖龙王.txt" vpath "\\Trap\\华东\\杭州城\\等级\\太湖龙王.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\太湖湖底.map")
+        @4 Stand(19233, 11532, 3)
+        @5 FadeIn()
+    } @6
+}

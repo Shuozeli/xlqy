@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\帮助王难姑.txt
+#[source(path = "Usr/GameServer/Task/删除任务/帮助王难姑.txt", sha256 = "716df6d2c25351f4da9aa9ff679a693a0860134eb071e484297d747f1654dc18", bytes = 273, encoding = "utf-8-sig")]
+script server "task\\删除任务\\帮助王难姑.txt" vpath "\\Task\\删除任务\\帮助王难姑.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($帮助王难姑)
+        @3 if ($帮助王难姑 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($帮助王难姑)
+        @10 SetTaskVar($归还金河图, 2)
+        @11 SetTaskVar($帮助王难姑, 0)
+        @13 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @14
+}

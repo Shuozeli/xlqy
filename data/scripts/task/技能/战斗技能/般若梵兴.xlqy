@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\般若梵兴.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/般若梵兴.txt", sha256 = "c1431ef61560a74d782e09b908e603253c93e4ffd24a517f067b819c6fa1a1fc", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\般若梵兴.txt" vpath "\\Task\\技能\\战斗技能\\般若梵兴.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 160) {
+            @4 return
+        } @5
+        @6 TakeGold(160)
+        @8 AddSkill("\\Skill\\释家\\密宗\\014.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

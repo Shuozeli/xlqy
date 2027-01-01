@@ -1,0 +1,43 @@
+// Migrated from task\江陵府\象魔的宝藏.txt
+#[source(path = "Usr/GameServer/Task/江陵府/象魔的宝藏.txt", sha256 = "561ff483c7a282a195514d1e535d27f75ad145695cb4cf3763102b49eb8b1a00", bytes = 759, encoding = "utf-8-sig")]
+script server "task\\江陵府\\象魔的宝藏.txt" vpath "\\Task\\江陵府\\象魔的宝藏.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 58) {
+            @4 return
+        } @5
+        @6 GetTaskLog($猎人之子)
+        @7 if ($猎人之子 < 2) {
+            @8 return
+        } @9
+        @11 GetTaskLog($象魔的宝藏)
+        @13 if ($象魔的宝藏 == 0) {
+            @14 GetItem("万能钥匙", 1, $cb)
+            @15 if ($cb < 1) {
+                @16 SendMsgToSpc("没有钥匙无法开启.")
+                @17 return
+            } @18
+            @19 GiveItem("隐幻兜", 1)
+            @20 TakeItem("万能钥匙", 1)
+            @21 SetTaskLog($象魔的宝藏, 1)
+            @22 SetTaskVar($象魔的宝藏, 2)
+            @23 return
+        } @24
+        @26 if ($象魔的宝藏 == 1) {
+            @27 GetItem("隐幻兜", 1, $yhd)
+            @28 if ($yhd < 1) {
+                @29 return
+            } @30
+            @31 TakeItem("隐幻兜", 1)
+            @32 GiveGold(830)
+            @33 AddExp(60000)
+            @34 AddFame(1)
+            @35 SetTaskLog($象魔的宝藏, 2)
+            @36 SetTaskVar($象魔的宝藏, 3)
+            @37 DelTaskVar("象魔的宝藏")
+            @38 DelTaskVar("猎人之子")
+            @39 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @40 return
+        } @41
+    } @42
+}

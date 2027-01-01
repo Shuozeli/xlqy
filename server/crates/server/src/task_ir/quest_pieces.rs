@@ -10,11 +10,10 @@
 //! The day stands in the character's `Day` section, which the source day
 //! change clears and the save already carries.
 
-use super::eight_immortals::{find, is_call, place};
-use super::{IrArgument, IrInstruction, PlayerTaskHost, TaskIrCatalogue};
+use super::{IrArgument, IrInstruction, PlayerTaskHost};
 use crate::daily_limits::DAY;
 use crate::task_state::{set_source_value, source_log, source_value};
-use anyhow::{anyhow, ensure, Context, Result};
+use anyhow::{anyhow, Context, Result};
 use xlqy3_shared::models::{ItemSlot, PlayerState};
 use xlqy3_shared::tr;
 
@@ -22,6 +21,7 @@ use xlqy3_shared::tr;
 pub(super) const REPLACE: &str = "ReplaceQuestPiece";
 
 pub(super) struct QuestPiece {
+    #[cfg(test)]
     pub(super) script: &'static str,
     pub(super) name: &'static str,
     /// The task log from which on the character has it.
@@ -32,36 +32,42 @@ pub(super) struct QuestPiece {
 
 pub(super) const QUEST_PIECES: [QuestPiece; 6] = [
     QuestPiece {
+        #[cfg(test)]
         script: tr!(r"task\杭州城\补无为道长的药包.txt"),
         name: tr!("无为道长的药包"),
         got: (tr!("瘟疫的恐慌"), 2),
         handed_in: (tr!("瘟疫的恐慌"), 3),
     },
     QuestPiece {
+        #[cfg(test)]
         script: tr!(r"task\杭州城\补破碗.txt"),
         name: tr!("破碗"),
         got: (tr!("上当受骗"), 2),
         handed_in: (tr!("意外之喜"), 1),
     },
     QuestPiece {
+        #[cfg(test)]
         script: tr!(r"task\杭州城\补翠松石.txt"),
         name: tr!("翠松石"),
         got: (tr!("金石先生"), 1),
         handed_in: (tr!("意外之喜"), 1),
     },
     QuestPiece {
+        #[cfg(test)]
         script: tr!(r"task\杭州城\补雷盟的法杖.txt"),
         name: tr!("雷盟的法杖"),
         got: (tr!("雷盟法杖"), 3),
         handed_in: (tr!("雷盟法杖"), 4),
     },
     QuestPiece {
+        #[cfg(test)]
         script: tr!(r"task\杭州城\补雪里烧.txt"),
         name: WINE,
         got: (tr!("制造师鲁南"), 1),
         handed_in: (GIFT, 1),
     },
     QuestPiece {
+        #[cfg(test)]
         script: tr!(r"task\杭州城\补紫檀定魂樽.txt"),
         name: tr!("紫檀定魂樽"),
         got: (GIFT, 1),
@@ -102,24 +108,6 @@ fn owns(player: &PlayerState, name: &str) -> bool {
         || inventory.cursor.as_ref().is_some_and(named)
         || inventory.pending_pick_items.iter().any(named)
         || player.v3_bag().is_some_and(|bag| bag.count_item(name) > 0)
-}
-
-impl TaskIrCatalogue {
-    pub(super) fn replace_quest_pieces_once(&mut self) -> Result<()> {
-        for piece in QUEST_PIECES {
-            let script = find(&mut self.server_scripts, piece.script)?;
-            let at = place(script, |line| is_call(line, "GiveItem"))?;
-            let gift = &mut script.instructions[at];
-            ensure!(
-                gift.arguments.first().and_then(IrArgument::string) == Some(piece.name)
-                    && gift.arguments.get(1).and_then(IrArgument::integer) == Some(1),
-                "{} gives something else",
-                piece.script
-            );
-            gift.host_name = REPLACE.into();
-        }
-        Ok(())
-    }
 }
 
 impl PlayerTaskHost<'_> {

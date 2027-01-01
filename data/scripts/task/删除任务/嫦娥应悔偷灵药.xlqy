@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\嫦娥应悔偷灵药.txt
+#[source(path = "Usr/GameServer/Task/删除任务/嫦娥应悔偷灵药.txt", sha256 = "cd95c7367022c90d25612020c40134c0a0040f883c63c3bc8b916d9d60fb5b23", bytes = 307, encoding = "utf-8-sig")]
+script server "task\\删除任务\\嫦娥应悔偷灵药.txt" vpath "\\Task\\删除任务\\嫦娥应悔偷灵药.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($嫦娥应悔偷灵药)
+        @3 if ($嫦娥应悔偷灵药 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($嫦娥应悔偷灵药)
+        @8 SetTaskVar($嫦娥应悔偷灵药, 0)
+        @9 SendMsgToSpc("嫦娥应悔偷灵药已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

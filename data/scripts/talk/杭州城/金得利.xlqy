@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\金得利.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\金得利.txt", sha256 = "379e4536dd2010b6f0d4cdc72a5dac000c0358c694852fe6099b772439241e5a", bytes = 2499, encoding = "gb18030")]
+on_talk npc("杭州城/金得利") id "talk\\杭州城\\金得利.txt" vpath "\\Talk\\杭州城\\金得利.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("观音托梦", $tmp)
+        @3 if ($tmp == 1) {
+            @4 say("金得利", "我可怎么活啊？！", portrait = "\\head\\城镇\\老板\\007.Img", id = "9aeaca57769f0c57ac6506e0")
+            @5 say("主角", "慢慢慢！这是干什么啊？好死不如赖活着，就是天塌下来也先砸个高的。什么事这么要死要活的？", portrait = "主角", id = "c0f78807213d943cdb8abe8b")
+            @6 say("金得利", "我原本有一家酒楼，前几天忽然一把大火把一切都烧没了……家父也为此一病不起，一家老小无以为生。都是因我而起，我还不如死了算了……", portrait = "\\head\\城镇\\老板\\007.Img", id = "f25848a8c06753556661a264")
+            @7 say("主角", "钱财乃身外之物，生不带来死不带去。没就没了，旧的不去新的不来。身为一个男儿，怎么连东山再起的勇气都没有！家里人还等着你呢！", portrait = "主角", id = "f124efdc0039a6c3e2d8b95a")
+            @8 say("金得利", "可我现在一无所有，从何做起啊！", portrait = "\\head\\城镇\\老板\\007.Img", id = "b04f153ca88fb703f8c7211d")
+            @9 say("主角", "莫急，从哪爬下的还从哪站起来。我帮你物色个地方，咱们还做酒楼生意。", portrait = "主角", id = "b8f9663b5820bfa9c4fe300a")
+            @10 say("金得利", "真能如此，您就是我们一家的大恩人呐！恩人慢走。", portrait = "\\head\\城镇\\老板\\007.Img", id = "eaf3f1f512fd512c79137f2a")
+            @11 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @14 if ($tmp == 12) {
+            @15 say("主角", "房子已经找好了，你看看还缺什么咱们马上操办起来。", portrait = "主角", id = "26bc0233282d839d38dfc3ac")
+            @16 say("金得利", "恩人大恩大德在下没齿难忘！只是有些调料还找不到，上个月杂货铺掌柜去进货被山贼抢了去，已经很长时间没有调料卖了。", portrait = "\\head\\城镇\\老板\\007.Img", id = "1f339d2f51e38dd8053eb0e7")
+            @17 say("主角", "交给我吧。", portrait = "主角", id = "15ef51c80594ecda60c1b1fb")
+            @18 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 if ($tmp == 13) {
+            @23 GetItem("酱油", 20, $jy)
+            @24 if ($jy < 20) {
+                @25 say("金得利", "大侠武功盖世，采购就不行了。还没弄到酱油吗？", portrait = "\\head\\城镇\\老板\\007.Img", id = "8aeef4a8b233ade5bd6bac7d")
+                @26 return
+            } @27
+            @28 say("主角", "东西都找到了，选个良辰吉日开张营业吧。", portrait = "主角", id = "cdd104a258d80b4136d2a76c")
+            @29 say("金得利", "大侠恩德在下做牛做马报答不尽……", portrait = "\\head\\城镇\\老板\\007.Img", id = "68dfe58c8fb88950a1eb5d90")
+            @30 say("主角", "好了，收拾收拾准备开张去吧。", portrait = "主角", id = "6b2fb4cec9f5896a4ac3a993")
+            @31 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @32 return
+        } @33
+        @34 if ($tmp == 14) {
+            @35 GetItem("海盐", 20, $hy)
+            @36 if ($hy < 20) {
+                @37 say("金得利", "大侠武功盖世，采购就不行了。还没弄到海盐吗？", portrait = "\\head\\城镇\\老板\\007.Img", id = "e905b49edcdf39a3cf1f2cfc")
+                @38 return
+            } @39
+            @40 say("主角", "东西都找到了，选个良辰吉日开张营业吧。", portrait = "主角", id = "6ebce5a0cb6c8991490fa02f")
+            @41 say("金得利", "大侠恩德在下做牛做马报答不尽……", portrait = "\\head\\城镇\\老板\\007.Img", id = "433ac3e8b3760dff8f855d1c")
+            @42 say("主角", "好了，收拾收拾准备开张去吧。", portrait = "主角", id = "636e4cea2942ac24eb7a6793")
+            @43 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @46 if ($tmp == 15) {
+            @47 GetItem("醋", 20, $syc)
+            @48 if ($syc < 20) {
+                @49 say("金得利", "大侠武功盖世，采购就不行了。还没弄到醋吗？", portrait = "\\head\\城镇\\老板\\007.Img", id = "5abfc3d4ba9130a5b6c314e0")
+                @50 return
+            } @51
+            @52 say("主角", "东西都找到了，选个良辰吉日开张营业吧。", portrait = "主角", id = "1cf5883ba9d89989bcb893f0")
+            @53 say("金得利", "大侠恩德在下做牛做马报答不尽……", portrait = "\\head\\城镇\\老板\\007.Img", id = "1aca7c496b5b09b245d831ec")
+            @54 say("主角", "好了，收拾收拾准备开张去吧。", portrait = "主角", id = "5a24fe7800d61d43701132c7")
+            @55 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @56 return
+        } @57
+        @60 say("金得利", "钱财如粪土，富贵如浮云……", portrait = "\\head\\城镇\\老板\\007.Img", id = "d916180dbed3065569a67183")
+    } @61
+}

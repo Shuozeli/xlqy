@@ -1,0 +1,124 @@
+// Migrated from task\飞升\百炼真魔.txt
+#[source(path = "Usr/GameServer/Task/飞升/百炼真魔.txt", sha256 = "1baee46932f74020fce5e6aa655e07dc5408fc32ff97ffb3db297a6f71c609e1", bytes = 2320, encoding = "utf-8-sig")]
+script server "task\\飞升\\百炼真魔.txt" vpath "\\Task\\飞升\\百炼真魔.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl != 1) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 2) {
+            @8 return
+        } @9
+        @10 GetLevel($l)
+        @11 if ($l < 70) {
+            @12 return
+        } @13
+        @14 GetTaskLog($百炼真魔)
+        @15 if ($百炼真魔 == 0) {
+            @16 GetFame($f)
+            @17 if ($f < 360) {
+                @18 SendMsgToSpc("你的声望不够")
+                @19 return
+            } @20
+            @21 GetNumen($原神)
+            @22 if ($原神 < 60000) {
+                @23 SendMsgToSpc("你的元神不足60000")
+                @24 return
+            } @25
+            @26 SetTaskVar($百炼真魔, 1)
+            @27 SetTaskLog($百炼真魔, 1)
+            @28 return
+        } @29
+        @30 if ($百炼真魔 == 1) {
+            @31 GetItem("何首乌", 88, $hsw)
+            @32 if ($hsw < 88) {
+                @33 SendMsgToSpc("何首乌数量不够")
+                @34 return
+            } @35
+            @36 TakeItem("何首乌", 88)
+            @37 SetTaskVar($百炼真魔, 2)
+            @38 SetTaskLog($百炼真魔, 2)
+            @39 return
+        } @40
+        @41 if ($百炼真魔 == 2) {
+            @42 GetItem("鳄鱼肉", 99, $ey)
+            @43 if ($ey < 99) {
+                @44 SendMsgToSpc("鳄鱼肉数量不够")
+                @45 return
+            } @46
+            @47 TakeItem("鳄鱼肉", 99)
+            @48 SetTaskVar($百炼真魔, 3)
+            @49 SetTaskLog($百炼真魔, 3)
+            @50 return
+        } @51
+        @52 if ($百炼真魔 == 3) {
+            @53 GetItem("凝水石", 81, $ns)
+            @54 if ($ns < 81) {
+                @55 SendMsgToSpc("凝水石数量不够")
+                @56 return
+            } @57
+            @58 TakeItem("凝水石", 81)
+            @59 GetCurrTime($t)
+            @60 SetTaskVar($百炼真魔, 4)
+            @61 SetTaskLog($百炼真魔, 4)
+            @62 return
+        } @63
+        @64 if ($百炼真魔 == 4) {
+            @65 GetPassTime($t, $p)
+            @66 if ($p > 1800) {
+                @67 SendMsgToSpc("你已经超出了要求时间")
+                @68 return
+            } @69
+            @70 GetKillNum($青鱼妖)
+            @71 if ($青鱼妖 < 20) {
+                @72 SendMsgToSpc("青鱼妖的数量不够")
+                @73 return
+            } @74
+            @75 GetKillNum($金鱼妖)
+            @76 if ($金鱼妖 < 20) {
+                @77 SendMsgToSpc("金鱼妖的数量不够")
+                @78 return
+            } @79
+            @80 SetTaskVar($百炼真魔, 5)
+            @81 SetTaskLog($百炼真魔, 5)
+            @82 FadeOut()
+            @83 LoadMap("\\map\\华中\\桐柏山秘道二层.map")
+            @84 Stand(12803, 7902, 7)
+            @85 FadeIn()
+            @86 return
+        } @87
+        @88 if ($百炼真魔 == 5) {
+            @89 GetItem("幽冥邪魄", 1, $ymxz)
+            @90 if ($ymxz < 1) {
+                @91 SendMsgToSpc("缺少幽冥邪魄")
+                @92 FadeOut()
+                @93 LoadMap("\\map\\华中\\桐柏山秘道二层.map")
+                @94 Stand(12803, 7902, 7)
+                @95 FadeIn()
+                @96 return
+            } @97
+            @98 GetGold($gold)
+            @99 if ($gold < 100000) {
+                @100 SendMsgToSpc("金钱不足")
+                @101 return
+            } @102
+            @103 TakeItem("幽冥邪魄", 1)
+            @104 TakeGold(100000)
+            @106 ClassUpgrade(1)
+            @107 ResetPoint(0)
+            @108 ResetFightPoint(0)
+            @109 ClearTaskLog()
+            @110 SetItemDate(3)
+            @111 GiveItem("飞升礼包", 1, 1)
+            @112 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @113 SendMsgToWorld("恭喜『%s』成功飞升成地魔")
+            @114 SetTaskVar($百炼真魔, 6)
+            @115 SetTaskLog($百炼真魔, 6)
+            @116 DelTaskVar("百炼真魔")
+            @117 DelKillNpc("金鱼妖")
+            @118 DelKillNpc("青鱼妖")
+            @119 return
+        } @120
+    } @121
+}

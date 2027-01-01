@@ -1,0 +1,154 @@
+// Migrated from talk\杭州城\月老.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\月老.txt", sha256 = "a45fbe5f9f0b9b6aa7361a5749fa58a01c149468390eac21281eb37fbf8351c0", bytes = 4477, encoding = "gb18030")]
+on_talk npc("杭州城/月老") id "talk\\杭州城\\月老.txt" vpath "\\Talk\\杭州城\\月老.txt" {
+    @1 proc Main {
+        @3 prompt_choice(speaker = "月老", portrait = "\\Head\\天宫\\070.img", id = "98cb93513ec7498ecc9e15c4", [1 => ("19af8c0dbfcf481cf9bdd2fd", "千年之恋任务"), 2 => ("989f8297986fcd9b2891c555", "兑换情侣戒指"), 3 => ("d925776f64c5f18d60da11a2", "七夕节活动")], args = ["\\Head\\天宫\\070.img", "月老", "千年之恋任务", "兑换情侣戒指", "七夕节活动", ""])
+        @4 read_choice($s)
+        @5 if ($s == 1) {
+            @6 call A
+            @7 return
+        } @8
+        @9 if ($s == 2) {
+            @10 call B
+            @11 return
+        } @12
+        @13 if ($s == 3) {
+            @14 call C
+            @15 return
+        } @16
+    } @17
+    @20 proc A {
+        @21 GetTaskLog("千年之恋", $tmp)
+        @22 if ($tmp == 1) {
+            @23 say("月老", "问世间情是何物?直叫人生死相许，情之一字真是害人不浅。", portrait = "\\Head\\天宫\\070.img", id = "ccf7187a838a3d5fb05d9294")
+            @24 say("主角", "行了，别拽文了，有事让你帮忙。", portrait = "主角", id = "4c7c2cacba3b6528c0586374")
+            @25 say("月老", "请我帮忙还这么不客气！现在的年轻人可真是的。说吧，有什么事啊？", portrait = "\\Head\\天宫\\070.img", id = "e02bf36f4affb77133b80cd5")
+            @26 say("主角", "想让你帮忙查一个人的姻缘", portrait = "主角", id = "fdd02c1b6443d3f958e6064b")
+            @27 say("月老", "何人？", portrait = "\\Head\\天宫\\070.img", id = "dccc0be7c8185743bb12d482")
+            @28 say("主角", "白素贞", portrait = "主角", id = "41229bd12474b2f8da9cdb88")
+            @29 say("月老", "叫白素真的有二百多人，你说的哪个？", portrait = "\\Head\\天宫\\070.img", id = "312b6ac06c217bf8cf6f477e")
+            @30 say("主角", "......一条修炼一千八百年的蛇精", portrait = "主角", id = "a4ad67f7e64f69a4530d1527")
+            @31 say("月老", "真是奇怪，蛇精怎么会与人有一段姻缘？", portrait = "\\Head\\天宫\\070.img", id = "e634bcc6131ffb441f98e427")
+            @32 say("主角", "他们两个的缘分始于一千多年前，你又怎会明白.", portrait = "主角", id = "2bf6c1b3e97b32a5bd0e635e")
+            @33 say("月老", "看不出来你知道的不少啊，你还知道些什么？", portrait = "\\Head\\天宫\\070.img", id = "b9c2e40a57b8ac33f3b7d63c")
+            @34 say("主角", "我还知道他们两个将相识于西湖断桥.", portrait = "主角", id = "8ab21de3104121fb51db62d1")
+            @35 say("月老", "那你可知道他们俩的结局是什么？", portrait = "\\Head\\天宫\\070.img", id = "8833768c8b60330390e425eb")
+            @36 say("主角", "原本是金山寒寺终独老，雷峰孤塔锁千秋.不过我定要使有情人终成眷属.", portrait = "主角", id = "dd8787cbc35dead85207fa7a")
+            @37 say("月老", "看来你什么都知道啊，那你来这做什么？", portrait = "\\Head\\天宫\\070.img", id = "e4fd657cd703d7839d69206a")
+            @38 say("主角", "哪有您老知道的多啊，我想问一下牧童今生托生何处，叫什么名字。", portrait = "主角", id = "e85b041da044ffedf3eb581a")
+            @39 say("月老", "既然你都知道这么多了，我再告诉你一点也不算泄露天机，他托生于杭州，今生名字叫许仙。", portrait = "\\Head\\天宫\\070.img", id = "9ad22876198dbd2b73ac0e1a")
+            @40 say("主角", "多谢指点", portrait = "主角", id = "951c04bb8c50917428aa405d")
+            @41 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @44 say("月老", "问世间情是何物?直叫人生死相许，情之一字真是害人不浅。", portrait = "\\Head\\天宫\\070.img", id = "6f46424cff543e4e13b7d251")
+    } @45
+    @49 proc B {
+        @50 say("月老", "合成栏里只能有一个戒指。你要换哪个？", portrait = "\\Head\\天宫\\070.img", id = "76fe2e2c395df6493a15e820")
+        @51 ChoiceTitle("提升情侣戒指") @raw("ChoiceTitle(\"提升情侣戒指\");")
+        @52 AddChoice("提升物品", "所需好感/金钱", "提升后物品") @raw("AddChoice(\"提升物品\",\"所需好感/金钱\",\"提升后物品\")")
+        @53 AddChoice("淑女/君子", "5万/10万", "金戒") @raw("AddChoice(\"淑女/君子\",\"5万/10万\",\"金戒\")")
+        @54 AddChoice("金戒", "20万/40万", "钻戒") @raw("AddChoice(\"金戒\",\"20万/40万\",\"钻戒\")")
+        @55 AddChoice("钻戒", "40万/80万", "无暇钻戒") @raw("AddChoice(\"钻戒\",\"40万/80万\",\"无暇钻戒\")")
+        @56 AddChoice("无暇钻戒", "100万/200万", "精致钻戒") @raw("AddChoice(\"无暇钻戒\",\"100万/200万\",\"精致钻戒\")")
+        @57 AddChoice("精致钻戒", "200万/400万", "完美钻戒") @raw("AddChoice(\"精致钻戒\",\"200万/400万\",\"完美钻戒\")")
+        @58 AddChoice("完美钻戒", "300万/600万", "提升戒指为神器") @raw("AddChoice(\"完美钻戒\",\"300万/600万\",\"提升戒指为神器\")")
+        @59 ShowChoice()
+        @60 GetChoice($swsq)
+        @61 if ($swsq == 2) {
+            @62 GetFavor($FA)
+            @63 GetGold($G)
+            @64 if ($FA < 50000) {
+                @65 say("月老", "你的情侣好感不足50000", portrait = "\\Head\\天宫\\070.img", id = "bed393fb658e824139986713")
+                @66 return
+            } @67
+            @68 if ($G < 100000) {
+                @69 say("月老", "你的金钱不足10万", portrait = "\\Head\\天宫\\070.img", id = "0b906489efddadce7440cdeb")
+                @70 return
+            } @71
+            @72 run_task("\\Task\\活动\\兑换金戒.txt", target = "task\\活动\\兑换金戒.txt", resolution = "resolved")
+            @73 return
+        } @74
+        @75 if ($swsq == 3) {
+            @76 GetFavor($FA)
+            @77 GetGold($G)
+            @78 if ($FA < 200000) {
+                @79 say("月老", "你的情侣好感不足20万", portrait = "\\Head\\天宫\\070.img", id = "43a4fa611e11c7eb30998aea")
+                @80 return
+            } @81
+            @82 if ($G < 400000) {
+                @83 say("月老", "你的金钱不足40万", portrait = "\\Head\\天宫\\070.img", id = "ebba93c7df51e5fd2df23b68")
+                @84 return
+            } @85
+            @86 run_task("\\Task\\活动\\兑换钻戒.txt", target = "task\\活动\\兑换钻戒.txt", resolution = "resolved")
+            @87 return
+        } @88
+        @89 if ($swsq == 4) {
+            @90 GetFavor($FA)
+            @91 GetGold($G)
+            @92 if ($FA < 400000) {
+                @93 say("月老", "你的情侣好感不足40万", portrait = "\\Head\\天宫\\070.img", id = "b19f85a2b7fc6b58ac235861")
+                @94 return
+            } @95
+            @96 if ($G < 800000) {
+                @97 say("月老", "你的金钱不足80万", portrait = "\\Head\\天宫\\070.img", id = "9fcd9f8c6fd206bc8db810e2")
+                @98 return
+            } @99
+            @100 run_task("\\Task\\活动\\兑换无暇钻戒.txt", target = "task\\活动\\兑换无暇钻戒.txt", resolution = "resolved")
+            @101 return
+        } @102
+        @103 if ($swsq == 5) {
+            @104 GetFavor($FA)
+            @105 GetGold($G)
+            @106 if ($FA < 1000000) {
+                @107 say("月老", "你的情侣好感不足100万", portrait = "\\Head\\天宫\\070.img", id = "1ac84bddac916f3a2f0f4a4c")
+                @108 return
+            } @109
+            @110 if ($G < 2000000) {
+                @111 say("月老", "你的金钱不足200万", portrait = "\\Head\\天宫\\070.img", id = "4664697ea753cc0ab3d1645f")
+                @112 return
+            } @113
+            @114 run_task("\\Task\\活动\\兑换精致钻戒.txt", target = "task\\活动\\兑换精致钻戒.txt", resolution = "resolved")
+            @115 return
+        } @116
+        @117 if ($swsq == 6) {
+            @118 GetFavor($FA)
+            @119 GetGold($G)
+            @120 if ($FA < 2000000) {
+                @121 say("月老", "你的情侣好感不足200万", portrait = "\\Head\\天宫\\070.img", id = "7b075e84fb8a28f23d27c2ff")
+                @122 return
+            } @123
+            @124 if ($G < 4000000) {
+                @125 say("月老", "你的金钱不足400万", portrait = "\\Head\\天宫\\070.img", id = "18c6e7f1dd2e59054ca20467")
+                @126 return
+            } @127
+            @128 run_task("\\Task\\活动\\兑换完美钻戒.txt", target = "task\\活动\\兑换完美钻戒.txt", resolution = "resolved")
+            @129 return
+        } @130
+        @131 if ($swsq == 7) {
+            @132 GetFavor($FA)
+            @133 GetGold($G)
+            @134 if ($FA < 3000000) {
+                @135 say("月老", "你的情侣好感不足300万", portrait = "\\Head\\天宫\\070.img", id = "c7926f1161480b457ce6a92e")
+                @136 return
+            } @137
+            @138 if ($G < 6000000) {
+                @139 say("月老", "你的金钱不足600万", portrait = "\\Head\\天宫\\070.img", id = "0535c2fbaceb0d32cb63f755")
+                @140 return
+            } @141
+            @142 run_task("\\Task\\活动\\提升神器完美钻戒.txt", target = "task\\活动\\提升神器完美钻戒.txt", resolution = "resolved")
+            @143 return
+        } @144
+    } @146
+    @148 proc C {
+        @149 say("月老", "无情不似多情苦，一寸还成千万缕；天涯地角有穷时，只有相思无尽处！", portrait = "\\Head\\天宫\\070.img", id = "6c81416e5a070215659039d2")
+        @150 say("主角", "月老也很多愁善感啊。", portrait = "主角", id = "b8b8b366e1823333ae3a325d")
+        @151 say("月老", "一年一度一迢迢，脉脉银河两相邀。七夕望断情深处，早把相思寄鹊桥。今年的七夕情人节，你找到了你的另一半了吗？带着他/她来找我吧，13朵红玫瑰14朵白玫瑰1个仙侣结，就可以从我这里换取一份心心相印礼盒。", portrait = "\\Head\\天宫\\070.img", id = "1c5adca59202adfd4ea59663")
+        @152 prompt_choice(speaker = "主角", portrait = "主角", id = "38ec9d1cdac078329a8df89f", [1 => ("413ffc553e64ed14c3a0780a", "我准备好了"), 2 => ("3f1bfade4ac6aec79c1d85a0", "我再去找找看")], args = ["主角", "主角", "我准备好了", "我再去找找看", ""])
+        @153 read_choice($s)
+        @154 if ($s == 1) {
+            @155 run_task("\\Task\\活动\\七夕玫瑰活动.txt", target = "task\\活动\\七夕玫瑰活动.txt", resolution = "resolved")
+            @156 return
+        } @157
+    } @160
+}

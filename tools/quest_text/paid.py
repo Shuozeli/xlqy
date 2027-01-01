@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the quest scripts pay, read from `data/tasks/task_ir.json`.
+"""What the quest scripts pay, read from `data/tasks/scripts.fbs`.
 
 The reward sentence of a quest and the script that pays it are two separate
 texts of the original package, and they disagree in many places. This module
@@ -18,15 +18,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TASK_IR = ROOT / "data/tasks/task_ir.json"
+sys.path.insert(0, str(ROOT / "tools"))
+import script_ir  # noqa: E402
+
+SCRIPTS_FBS = ROOT / "data/tasks/scripts.fbs"
 OBJECTIVES = ROOT / "data/tasks/task_objectives.json"
 MONEY = {"AddExp": 0, "GiveGold": 1, "AddFame": 2, "AddNumen": 3, "AddFavor": 4}
 GIFTS = {"GiveItem", "GiveTaskItem"}
 PROGRESS = {"SetTaskLog", "AddTaskLog", "DeleTaskLog", "DelTaskLog", "SetTaskVar", "DelTaskVar"}
 COMPARE = {"==": operator.eq, "<": operator.lt, ">": operator.gt, "<=": operator.le, ">=": operator.ge,
            "<<": operator.lt, ">>": operator.gt, "!=": operator.ne}
-# `task_ir/source_line_repairs.rs` pays the money behind this script's `EndIf`.
-TRAVELLER = ("行者之路奖励", "GiveGold(860)", 860)
 ASCENSIONS = range(5)
 # Festivals, trade runs and items: hundreds of branches, and no quest step
 # promises what they pay.
@@ -62,8 +63,6 @@ def end_of(lines: list[dict], start: int) -> int:
 
 def step(line: dict, way: Way, script: str, ascension: int) -> None:
     host, arguments = line.get("host_name"), line.get("arguments", [])
-    if script == TRAVELLER[0] and line["op"] == "end_if" and line["raw"].endswith(TRAVELLER[1]):
-        way.pay[1] += TRAVELLER[2]
     if not arguments:
         return
     first = arguments[0].get("name") or arguments[0].get("value")
@@ -146,12 +145,11 @@ def merged(ways) -> list[Way]:
 
 class Scripts:
     def __init__(self) -> None:
-        catalogue = json.loads(TASK_IR.read_text(encoding="utf-8"))
+        catalogue = script_ir.load_scripts(SCRIPTS_FBS)
         self.paying = {
             script["id"]: script for script in catalogue["server_scripts"]
             if not script["id"].startswith(LEFT_OUT)
-            and any(line.get("host_name") in MONEY or line["raw"].endswith(TRAVELLER[1])
-                    for line in script["instructions"])
+            and any(line.get("host_name") in MONEY for line in script["instructions"])
         }
         # Whatever a script asks for or takes: gifts that belong to a quest.
         self.quest_items = {

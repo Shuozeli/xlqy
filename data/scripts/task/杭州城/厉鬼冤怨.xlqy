@@ -1,0 +1,31 @@
+// Migrated from task\杭州城\厉鬼冤怨.txt
+#[source(path = "Usr/GameServer/Task/杭州城/厉鬼冤怨.txt", sha256 = "169b15642d3f53a67b1510f67b37b6b0c3979adf5d8ce2cc7b29dbfefe2afdfb", bytes = 506, encoding = "utf-8-sig")]
+script server "task\\杭州城\\厉鬼冤怨.txt" vpath "\\Task\\杭州城\\厉鬼冤怨.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 50) {
+            @4 return
+        } @5
+        @6 GetTaskLog($厉鬼冤怨)
+        @7 if ($厉鬼冤怨 == 0) {
+            @8 SetTaskLog($厉鬼冤怨, 1)
+            @9 SetTaskVar($厉鬼冤怨, 2)
+            @10 return
+        } @11
+        @13 if ($厉鬼冤怨 == 1) {
+            @14 GetItem("血衣", 1, $xy)
+            @15 if ($xy < 1) {
+                @16 return
+            } @17
+            @18 TakeItem("血衣", 1)
+            @19 GiveGold(400)
+            @20 AddExp(39000)
+            @21 AddFame(1)
+            @22 SetTaskLog($厉鬼冤怨, 2)
+            @23 SetTaskVar($厉鬼冤怨, 3)
+            @24 run_script("\\Talk\\杭州城\\万事通.txt", target = "talk\\杭州城\\万事通.txt", resolution = "resolved")
+            @25 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @26 return
+        } @27
+    } @28
+}

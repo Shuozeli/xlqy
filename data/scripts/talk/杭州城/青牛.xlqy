@@ -1,0 +1,14 @@
+// Migrated from talk\杭州城\青牛.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\青牛.txt", sha256 = "b2266dc13237224ed781049685fe8c7ec77c884dc3deae1206df76c2f589266a", bytes = 320, encoding = "gb18030")]
+on_talk npc("杭州城/青牛") id "talk\\杭州城\\青牛.txt" vpath "\\Talk\\杭州城\\青牛.txt" {
+    @1 proc Main {
+        @2 say("青牛", "本神奉太上老君之命前来考验汝等实力情况，你可做好准备了", portrait = "\\Head\\邪派\\护法\\010.img", id = "b68ac4c42299074228ea57d6")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "f66a6fb071b5d33037200f78", [1 => ("2f1a18613f133a37140cb219", "好的，我准备好。"), 2 => ("4e5a1863c690f9493456a79d", "让我再准备一下吧")], args = ["主角", "主角", "好的，我准备好。", "让我再准备一下吧", ""])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 run_task("\\Task\\活动\\青牛出怪脚本.txt", target = "task\\活动\\青牛出怪脚本.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @9 say("青牛", "速去速回吧！", portrait = "\\Head\\邪派\\护法\\010.img", id = "66a03506d4626083f6b8a32b")
+    } @10
+}

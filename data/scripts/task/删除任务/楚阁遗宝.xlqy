@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\楚阁遗宝.txt
+#[source(path = "Usr/GameServer/Task/删除任务/楚阁遗宝.txt", sha256 = "a215101cf61241ac0ced6093b609da88de4ebd38304379e87dc80b189f752cbf", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\楚阁遗宝.txt" vpath "\\Task\\删除任务\\楚阁遗宝.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($楚阁遗宝)
+        @3 if ($楚阁遗宝 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($楚阁遗宝)
+        @8 SetTaskVar($楚阁遗宝, 0)
+        @9 SendMsgToSpc("楚阁遗宝已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

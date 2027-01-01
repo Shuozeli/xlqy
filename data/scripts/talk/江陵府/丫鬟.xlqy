@@ -1,0 +1,15 @@
+// Migrated from talk\江陵府\丫鬟.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/丫鬟.txt", sha256 = "81f494ad137e93e43d48d6e2fba1da8e1e8d7837dce873ec68de89935a796cd0", bytes = 377, encoding = "utf-8-sig")]
+on_talk npc("江陵府/丫鬟") id "talk\\江陵府\\丫鬟.txt" vpath "\\Talk\\江陵府\\丫鬟.txt" {
+    @1 proc Main {
+        @2 Random($丫鬟, 2)
+        @3 if ($丫鬟 == 1) {
+            @4 say("丫鬟", "听说少爷打算要养豹子当护院，好可怕啊。", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "236298bbb3fbebef65716d15")
+            @5 return
+        } @6
+        @7 if ($丫鬟 == 2) {
+            @8 say("丫鬟", "少爷总是想一些希奇古怪的东西，总是想比别人更有派头。哎，可苦了我们这些做下人的了。", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "b9ea440a3deba269af3c26fe")
+            @9 return
+        } @10
+    } @11
+}

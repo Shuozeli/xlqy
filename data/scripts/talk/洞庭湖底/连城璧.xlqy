@@ -1,0 +1,151 @@
+// Migrated from talk\洞庭湖底\连城璧.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/洞庭湖底/连城璧.txt", sha256 = "b09083e28c97c12cb2b855ee35be6f059eeb3d7c90815491fafca054be40fd77", bytes = 7090, encoding = "utf-8-sig")]
+on_talk npc("洞庭湖底/连城璧") id "talk\\洞庭湖底\\连城璧.txt" vpath "\\Talk\\洞庭湖底\\连城璧.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 say("连城璧", "洞庭湖底太美了，真是人间仙境!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "394580b91f66767274b5a621")
+            @5 return
+        } @6
+        @8 if ($寻找连城璧 < 1) {
+            @9 say("连城璧", "洞庭湖底太美了，真是人间仙境!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "1193bdb7459fecf3ddaa5c94")
+            @10 return
+        } @11
+        @13 if ($寻找连城璧 == 1) {
+            @14 if ($连城璧 < 1) {
+                @15 say("主角", "你就是连城璧吗？你的未婚妻在家苦苦等待你回去，你还在这里做什么？", portrait = "主角", id = "d0cd198b5afeee60264f04ad")
+                @16 say("连城璧", "你是何人？我又不认识你，看打！", portrait = "\\Head\\城镇\\公子\\005.Img", id = "63c30ebf2330d5d2738ae588")
+                @17 NpcAttack("连城璧")
+                @18 return
+            } @19
+            @20 if ($连城璧 == 1) {
+                @21 say("连城璧", "少侠住手，您的武功卓绝，已经夺下我的佩剑了，就不要再打了。我一直在这洞庭湖底生活，我的妻子是这洞庭湖的龙王的女儿清瑶公主，哪在岸上有什么未婚妻啊？你让我离开这里是万万不能从命，就算杀了我也不行！", portrait = "\\Head\\城镇\\公子\\005.Img", id = "28294fd8aaeafd63db1a4b67")
+                @22 say("主角", "这是怎么回事？那我就拿你的佩剑回去，问问那个女子到底是怎么回事！", portrait = "主角", id = "e639834ffea914b6c9c55bd4")
+                @23 run_task("\\Task\\江陵府\\寻找连城璧奖励.txt", target = "task\\江陵府\\寻找连城璧奖励.txt", resolution = "resolved")
+                @24 SetTaskVar($寻找连城璧, 2)
+                @25 return
+            } @26
+            @27 return
+        } @28
+        @30 if ($往生之镜 < 3) {
+            @31 if ($寻找连城璧 >= 2) {
+                @32 say("连城璧", "我的妻子是这洞庭湖的龙王的女儿清瑶公主...", portrait = "\\Head\\城镇\\公子\\005.Img", id = "2c9a16bb10107bc890d9bc64")
+                @33 return
+            } @34
+            @35 return
+        } @36
+        @46 if ($往生之镜 == 3) {
+            @47 GetItem("岳无瑕头钗", 1, $岳无瑕头钗)
+            @48 if ($岳无瑕头钗 < 1) {
+                @49 say("连城璧", "我的妻子是这洞庭湖的龙王的女儿清瑶公主...", portrait = "\\Head\\城镇\\公子\\005.Img", id = "fd9eab91955e27c77880edf4")
+                @50 return
+            } @51
+            @52 GetItem("往生之镜", 1, $tmp)
+            @53 if ($tmp < 1) {
+                @54 say("连城璧", "我的妻子是这洞庭湖的龙王的女儿清瑶公主...", portrait = "\\Head\\城镇\\公子\\005.Img", id = "ab5b56b6e1a543ed98fe706d")
+                @55 return
+            } @56
+            @57 if ($守卫虾兵甲 < 1) {
+                @59 say("主角", "连城璧，你说你在人间没有未婚妻，你看这是什么东西？", portrait = "主角", id = "16af77fd9900400acb121d56")
+                @60 say("连城璧", "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?", portrait = "\\Head\\城镇\\公子\\005.Img", id = "7bfc9944b8d6dea6ed1a30be")
+                @61 say("主角", "不过是些小喽罗，我先收拾了他们再说。", portrait = "主角", id = "90917f261b9a3df9f81d3e49")
+                @62 NpcAttack("守卫虾兵甲")
+                @63 NpcAttack("守卫虾兵乙")
+                @64 NpcAttack("守卫虾兵丙")
+                @65 NpcAttack("守卫虾兵丁")
+                @66 NpcAttack("守卫虾兵戊")
+                @67 NpcAttack("守卫虾兵己")
+                @68 return
+            } @69
+            @70 if ($守卫虾兵乙 < 1) {
+                @72 say("主角", "连城璧，你说你在人间没有未婚妻，你看这是什么东西？", portrait = "主角", id = "54677f13b019e957eec35056")
+                @73 say("连城璧", "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?", portrait = "\\Head\\城镇\\公子\\005.Img", id = "f2b9c1c3fe17d1ba67a46f0a")
+                @74 say("主角", "不过是些小喽罗，我先收拾了他们再说。", portrait = "主角", id = "5e3a1509d373d5778ec6c3be")
+                @75 NpcAttack("守卫虾兵甲")
+                @76 NpcAttack("守卫虾兵乙")
+                @77 NpcAttack("守卫虾兵丙")
+                @78 NpcAttack("守卫虾兵丁")
+                @79 NpcAttack("守卫虾兵戊")
+                @80 NpcAttack("守卫虾兵己")
+                @81 return
+            } @82
+            @83 if ($守卫虾兵丙 < 1) {
+                @85 say("主角", "连城璧，你说你在人间没有未婚妻，你看这是什么东西？", portrait = "主角", id = "3ab732c3eb5a00c05fda87f8")
+                @86 say("连城璧", "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?", portrait = "\\Head\\城镇\\公子\\005.Img", id = "794d66cb2578c80535bfda8b")
+                @87 say("主角", "不过是些小喽罗，我先收拾了他们再说。", portrait = "主角", id = "a27471941ca24df140022075")
+                @88 NpcAttack("守卫虾兵甲")
+                @89 NpcAttack("守卫虾兵乙")
+                @90 NpcAttack("守卫虾兵丙")
+                @91 NpcAttack("守卫虾兵丁")
+                @92 NpcAttack("守卫虾兵戊")
+                @93 NpcAttack("守卫虾兵己")
+                @94 return
+            } @95
+            @96 if ($守卫虾兵丁 < 1) {
+                @98 say("主角", "连城璧，你说你在人间没有未婚妻，你看这是什么东西？", portrait = "主角", id = "bbfe72a14b1f3f731cede6e0")
+                @99 say("连城璧", "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?", portrait = "\\Head\\城镇\\公子\\005.Img", id = "e419a07be3489791c280f3b6")
+                @100 say("主角", "不过是些小喽罗，我先收拾了他们再说。", portrait = "主角", id = "6d038cca9ae18b9a4547d539")
+                @101 NpcAttack("守卫虾兵甲")
+                @102 NpcAttack("守卫虾兵乙")
+                @103 NpcAttack("守卫虾兵丙")
+                @104 NpcAttack("守卫虾兵丁")
+                @105 NpcAttack("守卫虾兵戊")
+                @106 NpcAttack("守卫虾兵己")
+                @107 return
+            } @108
+            @109 if ($守卫虾兵戊 < 1) {
+                @111 say("主角", "连城璧，你说你在人间没有未婚妻，你看这是什么东西？", portrait = "主角", id = "ea14b8c120e7b82e467eea76")
+                @112 say("连城璧", "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?", portrait = "\\Head\\城镇\\公子\\005.Img", id = "289d03600a495ba54531d711")
+                @113 say("主角", "不过是些小喽罗，我先收拾了他们再说。", portrait = "主角", id = "37707ce063a4b26c741ad672")
+                @114 NpcAttack("守卫虾兵甲")
+                @115 NpcAttack("守卫虾兵乙")
+                @116 NpcAttack("守卫虾兵丙")
+                @117 NpcAttack("守卫虾兵丁")
+                @118 NpcAttack("守卫虾兵戊")
+                @119 NpcAttack("守卫虾兵己")
+                @120 return
+            } @121
+            @122 if ($守卫虾兵己 < 1) {
+                @123 say("主角", "连城璧，你说你在人间没有未婚妻，你看这是什么东西？", portrait = "主角", id = "45ad673cbe82feca053795d3")
+                @124 say("连城璧", "这头钗...怎么好像很熟悉的样子?你为什么要用那镜子照我?我的头好疼啊?这些怪物是什么?", portrait = "\\Head\\城镇\\公子\\005.Img", id = "d2620e56b1b471d5fd07c5b0")
+                @125 say("主角", "不过是些小喽罗，我先收拾了他们再说。", portrait = "主角", id = "5ff0135c726a7608770dc780")
+                @126 NpcAttack("守卫虾兵甲")
+                @127 NpcAttack("守卫虾兵乙")
+                @128 NpcAttack("守卫虾兵丙")
+                @129 NpcAttack("守卫虾兵丁")
+                @130 NpcAttack("守卫虾兵戊")
+                @131 NpcAttack("守卫虾兵己")
+                @132 return
+            } @133
+            @134 say("主角", "怪物都被我杀死了，你想起来什么了吗？", portrait = "主角", id = "fd0cb451c9f83a3e31780a0f")
+            @135 say("连城璧", "我想起来了，这是无瑕的头钗！她还好吗？", portrait = "\\Head\\城镇\\公子\\005.Img", id = "1a0ac9b84a2683908ba5f683")
+            @136 say("主角", "她一直在盼着你回去呢，你快跟我走吧。", portrait = "主角", id = "4877a280b2ec1dc7bb3ed752")
+            @137 say("连城璧", "不行，我一直在被清瑶公主监视着。她在封印我记忆的时候还在我身上下了一道禁咒，她要不打开我的禁咒我离开洞庭湖底就会死的。你能帮我去找她解开这道禁咒吗？", portrait = "\\Head\\城镇\\公子\\005.Img", id = "f7873434d8d10b8f77cb4ed5")
+            @138 say("主角", "这个女人竟然这么歹毒,我去会会她。", portrait = "主角", id = "4b006cb01cffce8afa6985ae")
+            @139 say("连城璧", "清瑶公主现在就在<color=255,128,0>洞庭湖底龙宫之内</color>她身怀绝技，不是那么容易对付的你要多加小心。", portrait = "\\Head\\城镇\\公子\\005.Img", id = "511dcb3b6cf4ccc7e7443578")
+            @140 run_task("\\Task\\江陵府\\往生之镜奖励.txt", target = "task\\江陵府\\往生之镜奖励.txt", resolution = "resolved")
+            @141 SetTaskVar($往生之镜, 4)
+            @142 ResetKillNum($清瑶公主)
+            @143 return
+        } @144
+        @146 if ($瑕璧重圆 == 0) {
+            @147 if ($往生之镜 >= 4) {
+                @148 say("连城璧", "清瑶公主现在就在<color=255,128,0>洞庭湖底龙宫之内</color>她身怀绝技，不是那么容易对付的你要多加小心。", portrait = "\\Head\\城镇\\公子\\005.Img", id = "81c96b340a78b37470b063ab")
+                @149 return
+            } @150
+            @151 return
+        } @152
+        @159 if ($瑕璧重圆 == 1) {
+            @160 say("主角", "公主已经答应愿意解开你的禁咒，你在解开禁咒以后就速速回江陵府去找无瑕姑娘吧！", portrait = "主角", id = "5531049c35a132ee49ff9499")
+            @161 say("连城璧", "谢谢少侠的仗义援手。", portrait = "\\Head\\城镇\\公子\\005.Img", id = "f14767cdec14c5088816b1b6")
+            @162 run_task("\\Task\\江陵府\\瑕璧重圆奖励.txt", target = "task\\江陵府\\瑕璧重圆奖励.txt", resolution = "resolved")
+            @163 SetTaskVar($瑕璧重圆, 2)
+            @164 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @165 return
+        } @166
+        @168 if ($瑕璧重圆 >= 2) {
+            @169 say("连城璧", "谢谢少侠的仗义援手，我终于可以和无瑕团聚了！", portrait = "\\Head\\城镇\\公子\\005.Img", id = "7d0d462abf45076c2df47007")
+            @170 return
+        } @171
+    } @173
+}

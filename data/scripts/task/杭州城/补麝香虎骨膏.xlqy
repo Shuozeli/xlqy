@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\补麝香虎骨膏.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补麝香虎骨膏.txt", sha256 = "2d8955844f8004f8e048dcf6df108c669eb2569f538a686415dc564d91cc4cc7", bytes = 157, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补麝香虎骨膏.txt" vpath "\\Task\\杭州城\\补麝香虎骨膏.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @6 GetTaskLog($帮助凤仙)
+        @7 if ($帮助凤仙 < 2) {
+            @8 return
+        } @9
+        @10 GiveItem("麝香虎骨膏", 1)
+    } @11
+}

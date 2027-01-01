@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\杨大妈.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/杨大妈.txt", sha256 = "079ca359d0b32df98c9833daf28a9a7dbb2f247b215a84fecdbee4454fc15bfb", bytes = 125, encoding = "utf-8-sig")]
+on_talk npc("杭州城/杨大妈") id "talk\\杭州城\\杨大妈.txt" vpath "\\Talk\\杭州城\\杨大妈.txt" {
+    @1 proc Main {
+        @2 say("杨大妈", "呜呜～！死老头子，死老头子，呜呜～！", portrait = "\\head\\城镇\\夫人\\007.Img", id = "59dce5f6ef59a8138f9ca907")
+    } @3
+}

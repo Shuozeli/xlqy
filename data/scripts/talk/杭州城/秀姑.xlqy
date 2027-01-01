@@ -1,0 +1,114 @@
+// Migrated from talk\杭州城\秀姑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/秀姑.txt", sha256 = "2b10d68b4039784e61993bb703ef7713322d03c4b4dcc3093d047aa349a53b52", bytes = 4400, encoding = "utf-8-sig")]
+on_talk npc("杭州城/秀姑") id "talk\\杭州城\\秀姑.txt" vpath "\\Talk\\杭州城\\秀姑.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 30) {
+            @4 say("秀姑", "你的等级还不够，结婚需要30级才可以。", portrait = "\\Head\\城镇\\小姐\\025.img", id = "669b8448e5af370d61c98a66")
+            @5 return
+        } @6
+        @8 GetFavor($好感)
+        @9 GetPartner($情侣)
+        @10 if ($情侣 != 1) {
+            @11 say("秀姑", "你还没有情人哦！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "aeefeb5833231bb6ac2b0911")
+            @12 return
+        } @13
+        @14 if ($好感 < 30000) {
+            @15 say("秀姑", "你俩的感情还不是太深！好感还差一些!", portrait = "\\Head\\城镇\\小姐\\025.img", id = "600d2315dd6fdcd85fa1c3bb")
+            @16 return
+        } @17
+        @20 GetSex($性别)
+        @21 if ($性别 != 0) {
+            @22 if ($同心同锁 == 0) {
+                @23 say("秀姑", "同心同性，结锁连心！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "9a0909695a7d94b916e1c561")
+                @24 say("主角", "请问，我从媒婆那儿知道，你会做同心结，可以帮我做一件吗？", portrait = "主角", id = "43dd04e53581a0e237992253")
+                @25 say("秀姑", "同心结！如结如劫。结婚的两个人，同心一气，才可以走到爱情的尽头。在做同心结之前，你答应我，好好珍惜你现在的爱人！很多事只有经历过了才知道现在拥有的幸福！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "24b43274b9cb0329457f6795")
+                @26 prompt_choice(speaker = "主角", portrait = "主角", id = "2123a473af06d7391da826ae", [1 => ("cbe1d0575462fc416aff8fd0", "是的，我会对我身边的爱人不离不弃的。"), 2 => ("478bb33e5e13e1cfc5a10804", "我才不要承诺！")], args = ["主角", "主角", "是的，我会对我身边的爱人不离不弃的。", "我才不要承诺！", ""])
+                @27 read_choice($sel)
+                @28 if ($sel == 1) {
+                    @29 say("秀姑", "同心同性，结锁连心！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "4db0ff97849d809bbd6fbc9b")
+                    @30 say("秀姑", "这样，那好，你去找5份<color=255,128,0>彩绸</color>、5份<color=255,128,0>香料</color>和5份<color=255,128,0>金线</color>来！彩绸在花雨洞的蜘蛛身上，香料在天台山的蜜蜂身上，金线找丝线商人买就行！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "de4b5c25510ec6b9b82b2288")
+                    @31 say("主角", "好的，我这就去找！", portrait = "主角", id = "394422ee9c0373b4e8f20996")
+                    @32 AddTaskLog("同心同锁")
+                    @33 SetTaskVar($同心同锁, 1)
+                    @34 return
+                } @35
+                @37 if ($sel == 2) {
+                    @38 say("秀姑", "既然如此，那你想好了再来找我吧！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "de794629aeafb5b09b41f839")
+                    @39 return
+                } @40
+                @42 return
+            } @43
+            @45 GetItem("彩绸", 5, $a)
+            @46 GetItem("香料", 5, $b)
+            @47 GetItem("金线", 5, $c)
+            @49 if ($同心同锁 == 1) {
+                @50 if ($a < 5) {
+                    @51 say("秀姑", "还没找到彩绸吧！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "90eb7a63e4fc6918c1d44f46")
+                    @52 return
+                } @53
+                @54 if ($b < 5) {
+                    @55 say("秀姑", "还没找到香料吧！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "d95161e8ce95c7d8c7c8c6d7")
+                    @56 return
+                } @57
+                @58 if ($c < 5) {
+                    @59 say("秀姑", "还没找到金线吧！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "8cc7010e0fbcdeb2a2301669")
+                    @60 return
+                } @61
+                @62 say("秀姑", "已经找到了吗？好，你稍等一下，我这就帮你做！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "a549e3701842bc85359e784b")
+                @63 say("主角", "多谢你了！！", portrait = "主角", id = "6a72782986217da248466015")
+                @64 run_task("\\Task\\结婚\\给同心结.txt", target = "task\\结婚\\给同心结.txt", resolution = "resolved")
+                @65 return
+            } @66
+            @67 if ($同心同锁 == 2) {
+                @68 say("秀姑", "好好遵守你的誓言！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "dde58e3bf9117780bc66500a")
+                @69 return
+            } @70
+        } @71
+        @74 if ($同心同锁 == 0) {
+            @75 say("秀姑", "同心同性，结锁连心！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "fceda62f694d491a7ce1fc22")
+            @76 say("主角", "请问，我从媒婆那儿知道，你会做同心结，可以帮我做一件吗？", portrait = "主角", id = "bcecc336fc133dc7b76ace9e")
+            @77 say("秀姑", "同心结！如结如劫。结婚的两个人，同心一气，才可以走到爱情的尽头。在做同心结之前，你答应我，好好珍惜你现在的爱人！很多事只有经历过了才知道现在拥有的幸福！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "621a1428267bfea4c7230d1a")
+            @78 prompt_choice(speaker = "主角", portrait = "主角", id = "5bb81ccb93832c9b7f6d7b7c", [1 => ("4aafcefe815a9d20dfb4997f", "是的，我不会放弃继续爱我身边的人的。"), 2 => ("7b8fa4e68b60f4f9cb456820", "我才不要承诺！")], args = ["主角", "主角", "是的，我不会放弃继续爱我身边的人的。", "我才不要承诺！", ""])
+            @79 read_choice($sel)
+            @80 if ($sel == 1) {
+                @81 say("秀姑", "同心同性，结锁连心！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "cd2026ac2dd3ba87bf6dfa68")
+                @82 say("秀姑", "这样，那好，你去找5份<color=255,128,0>铂金片</color>、5份<color=255,128,0>香料</color>和5颗<color=255,128,0>珍珠</color>来！铂金片在花雨洞的黑寡妇和金甲魔蛛身上，香料在天台山的蜜蜂身上，珍珠在太湖湖底的水草、田螺、螃蟹和龙虾身上！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "f96725a5051f5ff23f2cab49")
+                @83 say("主角", "好的，我这就去找！", portrait = "主角", id = "496b79c98a9b05451b98fc6d")
+                @84 AddTaskLog("同心同锁")
+                @85 SetTaskVar($同心同锁, 1)
+                @87 return
+            } @88
+            @89 if ($sel == 2) {
+                @90 say("秀姑", "既然如此，那你想好了再来找我吧！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "9e2cfac664989200fbf10f29")
+                @91 return
+            } @92
+            @93 return
+        } @94
+        @96 GetItem("铂金片", 5, $s)
+        @97 GetItem("香料", 5, $d)
+        @98 GetItem("珍珠", 5, $f)
+        @100 if ($同心同锁 == 1) {
+            @101 if ($s < 5) {
+                @102 say("秀姑", "还没找到铂金片吧！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "4d178ae430fe9de3d5d3d21f")
+                @103 return
+            } @104
+            @105 if ($d < 5) {
+                @106 say("秀姑", "还没找到香料吧！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "e0f586aec50a4978ff8f2840")
+                @107 return
+            } @108
+            @109 if ($f < 5) {
+                @110 say("秀姑", "还没找到珍珠吧！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "51414777edc8828474307abe")
+                @111 return
+            } @112
+            @113 say("秀姑", "已经找到了吗？好，你稍等一下，我这就帮你做！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "0c23a0739ecbfd87607031fb")
+            @114 say("主角", "多谢你了！！", portrait = "主角", id = "afd1358073a8577ce43bcada")
+            @115 run_task("\\Task\\结婚\\给同心锁.txt", target = "task\\结婚\\给同心锁.txt", resolution = "resolved")
+            @116 return
+        } @117
+        @119 if ($同心同锁 == 2) {
+            @120 say("秀姑", "好好遵守你的誓言！", portrait = "\\Head\\城镇\\小姐\\025.img", id = "c4d9d40024d2a6185d8269e6")
+            @121 return
+        } @122
+    } @123
+}

@@ -1,0 +1,174 @@
+// Migrated from talk\杭州城\小破孩.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小破孩.txt", sha256 = "2153ca5a8ac9c7eb2936c6503de82b2a17edcb0d4e9eab75c46645e072aa7773", bytes = 8771, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/小破孩") id "talk\\杭州城\\小破孩.txt" vpath "\\Talk\\杭州城\\小破孩.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 10) {
+        @4 say("小破孩", "小丫，你就别闹了", portrait = "\\head\\城镇\\小孩\\004.Img", id = "c30e18c611d370e99351f644")
+        @5 return
+    } @6
+    @8 GetTeamNum($人数)
+    @9 GetPartner($情侣)
+    @10 GetTeamPartner($队友情侣)
+    @11 if ($人数 != 2) {
+        @12 TellTwoPersonQuest("talk\\杭州城\\小破孩.txt")
+        @12 say("小破孩", "你一个人吗？一个人可不好玩儿!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "7fd5262422112870998a01b6")
+        @13 return
+    } @14
+    @16 if ($情侣 != 1) {
+        @17 say("小破孩", "你一个人吗？一个人可不好玩儿!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "b905cc7c493e4cec3b57cdee")
+        @18 return
+    } @19
+    @21 if ($队友情侣 != 1) {
+        @22 TellTwoPersonQuest("talk\\杭州城\\小破孩.txt")
+        @22 say("小破孩", "你一个人吗？一个人可不好玩儿!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "b7ea985d1930cb94d89cd5f9")
+        @23 return
+    } @24
+    @26 if ($缘起八戒 == 0) {
+        @27 say("小破孩", "小丫，你就别闹了", portrait = "\\head\\城镇\\小孩\\004.Img", id = "fe7e5d8278cb0ee57e6bd128")
+        @28 say("小丫", "我不管，猪八戒都欺负到咱们头上了，你都不闻不问的。这日子没法跟你过了…", portrait = "\\head\\城镇\\小孩\\003.Img", id = "04b66b8b7a4809496988f9d4")
+        @29 say("主角", "你们俩吵什么呢？", portrait = "主角", id = "994eee188309c6069b9dd256")
+        @30 say("小丫", "城外<color=255,128,0>猪八戒</color>断了我们财路，叫小破孩去教训一下，他死活不去，5555伤心死了，看我回去怎么修理他。", portrait = "\\head\\城镇\\小孩\\003.Img", id = "d824b18074aacbbcaa2c993d")
+        @31 say("小破孩", "其实不是我不去，唉，实在是有难言之隐啊，前几天练<<葵花宝典>>走火入魔，险些丢了性命，哎，其实我不做老大已经很多年~可是小丫还对我不依不饶的，二位能不能帮我修理一下那只臭猪？", portrait = "\\head\\城镇\\小孩\\004.Img", id = "732ebc4b9f36e2ac6b8b3c15")
+        @32 say("主角", "我得先问问当家的是不是愿意？", portrait = "主角", id = "1715912d237ef81f47448d74")
+        @33 say("小破孩", "哦？原来也是惧内…", portrait = "\\head\\城镇\\小孩\\004.Img", id = "5e56e17bcbd56875b22a5452")
+        @35 prompt_choice(speaker = "主角", portrait = "主角", id = "3e74a7428e67d6091cf5d209", [1 => ("a2562cc27d88ae49d7af62c3", "我当家的同意帮你了"), 2 => ("bd080af44d72b3752ec6ab87", "抱歉，我们还有别的事情要做。")], args = ["主角", "主角", "我当家的同意帮你了", "抱歉，我们还有别的事情要做。", ""])
+        @36 read_choice($Sel)
+        @38 if ($Sel == 1) {
+            @39 say("小破孩", "先谢谢你们了，最好以最快的速度把猪八戒赶走，这样我的小丫才能安静下来。", portrait = "\\head\\城镇\\小孩\\004.Img", id = "b631510095bb31060798a7a1")
+            @40 say("小破孩", "小丫，那只臭猪已经被我施了咒，一会它会被扁的很惨的，我们回家等吧~", portrait = "\\head\\城镇\\小孩\\004.Img", id = "6e2982e5b740730feed15686")
+            @41 say("小丫", "不行，我一定要在这等，亲眼看到那只臭猪的下场才行~", portrait = "\\head\\城镇\\小孩\\003.Img", id = "111ddf3a4e6e29d27d9f7f95")
+            @42 say("小破孩", "二位快去吧，记得扁完回来告诉我一声，我和小丫就在这里等你们的好消息了。", portrait = "\\head\\城镇\\小孩\\004.Img", id = "b0d4dedd013e633828a849a9")
+            @43 say("主角", "好的，我们马上出发。", portrait = "主角", id = "db041a123cfbc647412da2a0")
+            @44 AddTaskLog("缘起八戒")
+            @45 run_task("\\Task\\情侣任务\\缘起八戒奖励.txt", target = "task\\情侣任务\\缘起八戒奖励.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @49 if ($Sel == 2) {
+            @50 say("小破孩", "这下要哄得她不发脾气可就难了!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "ea395f458df8e1318a1b1687")
+            @51 return
+        } @52
+        @54 return
+    } @55
+    @57 if ($缘起八戒 == 1) {
+        @59 GetItem("猪八戒的牙", 1, $tmp)
+        @60 if ($tmp < 1) {
+            @61 say("小破孩", "怎么样了？有找到那只猪吗？", portrait = "\\head\\城镇\\小孩\\004.Img", id = "c5f551464d58ea2a6393d5d0")
+            @62 return
+        } @63
+        @64 say("主角", "我们已经教训过猪八戒了。你看这是被我们打掉的猪牙！", portrait = "主角", id = "b134349e622d67ab6af0d647")
+        @65 say("小破孩", "哈，真是太好啦，我这就告诉小丫去!谢谢你们，这回小丫不会再唠叨我了~~~……", portrait = "\\head\\城镇\\小孩\\004.Img", id = "47b03899deeba0fbca8b5647")
+        @66 run_task("\\Task\\情侣任务\\缘起八戒奖励.txt", target = "task\\情侣任务\\缘起八戒奖励.txt", resolution = "resolved")
+        @67 return
+    } @68
+    @71 if ($缘起八戒 == 2) {
+        @72 say("小破孩", "真是多亏你们了!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "c144ef35b139b6353ea6605a")
+        @73 run_task("\\Task\\情侣任务\\缘起八戒奖励.txt", target = "task\\情侣任务\\缘起八戒奖励.txt", resolution = "resolved")
+        @74 return
+    } @75
+    @77 if ($缘起八戒 < 3) {
+        @78 return
+    } @79
+    @80 if ($天台夺符 == 0) {
+        @81 say("小破孩", "哎呦，小丫，又怎么了，已经教训过猪八戒帮你出气了，你怎么还打我。", portrait = "\\head\\城镇\\小孩\\004.Img", id = "b30624939fa7e674df6071a5")
+        @82 say("小丫", "光教训完猪八戒就行啦？我的宠呢？5555555555555", portrait = "\\head\\城镇\\小孩\\003.Img", id = "36a2721be8c0d3d6d035f227")
+        @83 say("主角", "你们这又是怎么了呀？", portrait = "主角", id = "cef4212ad9fb4e1a3dd8950f")
+        @84 say("小破孩", "唉，都怪我，恰在我功力全失的时候发生这么多事，前些日子来了一伙盗贼，抢走了小丫精心喂养的雪貂。据路过的人说，这些盗贼还非常嚣张的把雪貂当成了自己的宠，和它们一起住在山洞里。我好不容易才劝住了小丫，谁知道今天她又想起了这回事…我实在不好意思再麻烦你们。", portrait = "\\head\\城镇\\小孩\\004.Img", id = "a398c06683dc1be6e335bbf4")
+        @86 prompt_choice(speaker = "主角", portrait = "主角", id = "de1113e8d2bfca3015198c82", [1 => ("75656ffe21d83babf4919972", "帮人帮到底，我们再跑一趟吧！"), 2 => ("bcbd77cbc212c8fefc346858", "你还是别麻烦我们了。")], args = ["主角", "主角", "帮人帮到底，我们再跑一趟吧！", "你还是别麻烦我们了。", ""])
+        @88 read_choice($Sel)
+        @89 if ($Sel == 1) {
+            @90 say("小破孩", "这雪貂是一只灵兽，强盗抢走了控制雪貂的召唤符，在一次抢劫的过程中又遗落在了天台山，被毒蜂据为己有，幸好毒蜂不知道此符的用途，强盗们也到处在找呢。千万不能让强盗捷足先登，否则再想夺回那就是难上加难了。", portrait = "\\head\\城镇\\小孩\\004.Img", id = "ba305105a0730e6202395791")
+            @91 say("小破孩", "只要能找回<color=255,128,0>召唤符</color>，我们便能重新召回雪貂，并使它重新认主。", portrait = "\\head\\城镇\\小孩\\004.Img", id = "ceedf35da50d547cc4c0519d")
+            @92 say("主角", "好的，我明白了，我们马上就出发。", portrait = "主角", id = "40f4bd229f8ed92c6d75fa91")
+            @93 AddTaskLog("天台夺符")
+            @94 run_task("\\Task\\情侣任务\\天台夺符奖励.txt", target = "task\\情侣任务\\天台夺符奖励.txt", resolution = "resolved")
+            @95 return
+        } @96
+        @98 if ($Sel == 2) {
+            @99 say("小破孩", "......不打搅就不打搅，哼!!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "e0cfcfb66cff7b2076e7af3f")
+            @100 return
+        } @101
+        @103 return
+    } @104
+    @107 if ($天台夺符 == 1) {
+        @108 GetItem("召唤符", 1, $qmp)
+        @109 if ($qmp < 1) {
+            @110 say("小破孩", "找到召唤符了吗!!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "dd94642a0781d82c352f28b8")
+            @111 say("主角", "我们这就去。", portrait = "主角", id = "ba41560ef691d7323bd8aef1")
+            @112 say("小破孩", "那你们路上小心点!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "2f0a1c7233bdc8b6729f85a3")
+            @113 return
+        } @114
+        @116 say("主角", "看看这个是不是你要的东西？", portrait = "主角", id = "d91ca57e7c85617cf825b83b")
+        @117 say("小破孩", "嗯，就是这个召唤符，谢谢二位……", portrait = "\\head\\城镇\\小孩\\004.Img", id = "687cfe0308875bab0a100933")
+        @118 run_task("\\Task\\情侣任务\\天台夺符奖励.txt", target = "task\\情侣任务\\天台夺符奖励.txt", resolution = "resolved")
+        @119 return
+    } @120
+    @123 if ($天台夺符 == 2) {
+        @124 say("小破孩", "这次又要谢谢你们了，下次等我内功恢复了，你们就不会这么累了!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "220ff8b293a71300f191171c")
+        @125 run_task("\\Task\\情侣任务\\天台夺符奖励.txt", target = "task\\情侣任务\\天台夺符奖励.txt", resolution = "resolved")
+        @126 return
+    } @127
+    @130 if ($天台夺符 < 3) {
+        @131 return
+    } @132
+    @133 if ($唤醒爱宠 == 0) {
+        @134 say("小破孩", "哎，你们等等，有件事儿，我刚刚想起来了，就是让雪貂认主需要一种特殊的配方，我查看了一下，目前还缺少两样材料，如果没有这两种东西，即使雪貂重新回来，我们无法重新驯化，也是不能长期豢养的.", portrait = "\\head\\城镇\\小孩\\004.Img", id = "334a40399ac528b3b810717a")
+        @136 prompt_choice(speaker = "主角", portrait = "主角", id = "d163118c382d282beaecaa02", [1 => ("b95108ffc2a61181f231525a", "说说都需要什么？"), 2 => ("6d89a8284f409965c259f655", "晕倒，还赖上了，打死都不去了。")], args = ["主角", "主角", "说说都需要什么？", "晕倒，还赖上了，打死都不去了。", ""])
+        @137 read_choice($Sel)
+        @139 if ($Sel == 1) {
+            @140 say("小破孩", "缺少的东西是<color=255,128,0>灯芯草</color>10根，<color=255,128,0>孔雀石</color>10块，最珍贵的要属一种叫做<color=255,128,0>蓝色矿石</color>的东西，据说这样物品被天台山的妖怪收藏着，此物品异常珍贵，恐怕不易得到。", portrait = "\\head\\城镇\\小孩\\004.Img", id = "6b982dbb78cc2548e41f3b91")
+            @141 say("主角", "我们这就出发了，期望能如你们所愿", portrait = "主角", id = "d4f0305df1e4512e944b8e29")
+            @142 AddTaskLog("唤醒爱宠")
+            @143 run_task("\\Task\\情侣任务\\唤醒爱宠奖励.txt", target = "task\\情侣任务\\唤醒爱宠奖励.txt", resolution = "resolved")
+            @144 return
+        } @145
+        @147 if ($Sel == 2) {
+            @148 say("小破孩", "......", portrait = "\\head\\城镇\\小孩\\004.Img", id = "5e427fc63c3c69bf078b7e3d")
+            @149 say("小破孩", "你不去，下次等我武功恢复了，看我怎么修理你!哼~~", portrait = "\\head\\城镇\\小孩\\004.Img", id = "9033e52fdb8b4c5bc38ba706")
+            @150 say("主角", "......哇，你这不是过河拆桥嘛!", portrait = "主角", id = "ba56513850d8e30927cbbd69")
+            @151 say("小破孩", "切切切!我就过河拆桥了你能怎么着吧!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "30f7360ee73c6c5608aaf7ac")
+            @152 say("主角", "哼，不和你这个孩儿一般计较!", portrait = "主角", id = "82cca6abe7a3ae3c294fd4d6")
+            @153 say("小破孩", "哼，我还不和你这个大人计较呢!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "836486902033eba45970d7ce")
+            @154 return
+        } @155
+        @157 return
+    } @158
+    @160 if ($唤醒爱宠 == 1) {
+        @162 GetItem("灯芯草", 10, $rmp)
+        @163 GetItem("孔雀石", 10, $amp)
+        @164 GetItem("蓝色矿石", 10, $dmp)
+        @165 if ($rmp < 10) {
+            @166 say("小破孩", "还差灯芯草哟!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "4b9c852e4935518775cbe06f")
+            @167 return
+        } @168
+        @170 if ($amp < 10) {
+            @171 say("小破孩", "还差孔雀石哟!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "845925cc306cb76a31e3a833")
+            @173 return
+        } @174
+        @176 if ($dmp < 10) {
+            @177 say("小破孩", "还差蓝色矿石哟!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "773987abb09c3c3f6b78ed8f")
+            @179 return
+        } @180
+        @181 say("小破孩", "呀，果然是蓝色矿石，真太谢谢你们，我也没什么可送你们的，这块二生石就当作礼物送给你们了。", portrait = "\\head\\城镇\\小孩\\004.Img", id = "f19e06aa2b01b8466edadae2")
+        @182 say("主角", "多谢多谢~", portrait = "主角", id = "aeaa1d9d4a51d0dde024b630")
+        @183 run_task("\\Task\\情侣任务\\唤醒爱宠奖励.txt", target = "task\\情侣任务\\唤醒爱宠奖励.txt", resolution = "resolved")
+        @184 return
+    } @185
+    @187 if ($唤醒爱宠 == 2) {
+        @188 run_task("\\Task\\情侣任务\\唤醒爱宠奖励.txt", target = "task\\情侣任务\\唤醒爱宠奖励.txt", resolution = "resolved")
+        @189 return
+    } @190
+    @191 if_open ($唤醒爱宠 == 3)
+    @192 if ($双宿双栖 > 2) {
+        @193 return
+    } @194
+    @195 GetItem("二生石", 1, $tmp)
+    @196 if ($tmp < 1) {
+        @197 run_task("\\Task\\情侣任务\\补二生石.txt", target = "task\\情侣任务\\补二生石.txt", resolution = "resolved")
+    } @198
+    @199 say("小破孩", "这回可以陪小丫一起回家了，哎哟喟，这一天哟，可累死我了!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "366141f75a6ea996e76dc5dc")
+    @200 say("主角", "真是的，这一天明明累的是我们哎，你有什么好累的!", portrait = "主角", id = "17e22441766d57787778d0c6")
+    @201 say("小破孩", "我就累，就累，就累!哼!走了，不和你们玩!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "f014e5e58c55ab7f2451f5b2")
+    @202 end_proc
+}

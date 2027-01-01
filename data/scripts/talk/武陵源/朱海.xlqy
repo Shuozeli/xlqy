@@ -1,0 +1,64 @@
+// Migrated from talk\武陵源\朱海.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/朱海.txt", sha256 = "8a7af614326067321331c08c17da383e9fbf457e2b9a4dd49b9f9b3d1752fec9", bytes = 2218, encoding = "utf-8-sig")]
+on_talk npc("武陵源/朱海") id "talk\\武陵源\\朱海.txt" vpath "\\Talk\\武陵源\\朱海.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 57) {
+            @4 say("朱海", "大隐隐于市，你知道是什么意思吧？", portrait = "\\head\\城镇\\路人\\038.Img", id = "5da4d65d24661eb64a9b7a8e")
+            @5 return
+        } @6
+        @8 if ($五岳倒为轻 == 1) {
+            @9 GetItem("侯英的信", 1, $sx)
+            @10 if ($sx < 1) {
+                @11 say("朱海", "找我有什么事？", portrait = "\\head\\城镇\\路人\\038.Img", id = "fe1502296d1c5ffb2d27a645")
+                @12 return
+            } @13
+            @14 say("朱海", "老侯叫你给我送信来？快快拿来我看！啊，既然你是魏信灵信得过的人，那我就得称称你的斤两。最近我肉铺里货不多了，桐柏山秘道里的黑猪怪是修炼多年的野猪成精，你去帮我杀上一些，有现出原形的就给我带回来，我要18头。", portrait = "\\head\\城镇\\路人\\038.Img", id = "7fedc6930a1586ce29526062")
+            @15 say("主角", "好吧，我这就去！", portrait = "主角", id = "9d4910ad462638b10c412822")
+            @16 run_task("\\Task\\江陵府\\五岳倒为轻.txt", target = "task\\江陵府\\五岳倒为轻.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @20 if ($五岳倒为轻 == 2) {
+            @21 GetItem("现形的野猪", 18, $yzg)
+            @22 if ($yzg < 18) {
+                @23 say("朱海", "<color=255,128,0>现形的野猪</color>不够，货源注定要断绝了！", portrait = "\\head\\城镇\\路人\\038.Img", id = "ceeea9b227dedb0eb39e9151")
+                @24 return
+            } @25
+            @27 say("朱海", "嘿，有这些野猪我出门几天也不会断货了。事情不让你白干，这是你的酬劳，拿去吧！", portrait = "\\head\\城镇\\路人\\038.Img", id = "1a02ae63c72376a61a450766")
+            @28 run_task("\\Task\\江陵府\\五岳倒为轻.txt", target = "task\\江陵府\\五岳倒为轻.txt", resolution = "resolved")
+            @29 return
+        } @30
+        @32 if ($五岳倒为轻 < 3) {
+            @33 return
+        } @34
+        @35 if ($意气素霓生 == 0) {
+            @36 say("朱海", "老侯的剑应该差不多了，能否麻烦少侠去魏信灵那问问什么时候才能出发？", portrait = "\\head\\城镇\\路人\\038.Img", id = "0734fe4861000d6ce193d34a")
+            @37 prompt_choice(speaker = "主角", portrait = "主角", id = "b16377cb6e6f2a6a7deb0cfd", [1 => ("d3fdcac22efc270eee7d6b6d", "好吧，我现在去问"), 2 => ("2e2464be78952df0a9dea0be", "我还忙着呢")], args = ["主角", "主角", "好吧，我现在去问", "我还忙着呢", ""])
+            @38 read_choice($Sel)
+            @39 if ($Sel == 1) {
+                @40 say("朱海", "麻烦少侠了！", portrait = "\\head\\城镇\\路人\\038.Img", id = "d85e2574d66e4355aa5fb42b")
+                @42 AddTaskLog("意气素霓生")
+                @43 SetTaskVar($意气素霓生, 1)
+                @44 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @45 return
+            } @46
+            @47 if ($Sel == 2) {
+                @48 say("朱海", ".......", portrait = "\\head\\城镇\\路人\\038.Img", id = "cb33003557fac296521c666c")
+                @49 return
+            } @50
+            @51 return
+        } @52
+        @53 if ($意气素霓生 == 1) {
+            @54 say("朱海", "少侠问好了吗?", portrait = "\\head\\城镇\\路人\\038.Img", id = "6577ecea337f388e27591203")
+            @55 return
+        } @56
+        @57 if ($意气素霓生 == 2) {
+            @58 say("朱海", "少侠问好了吗?", portrait = "\\head\\城镇\\路人\\038.Img", id = "a790a7f7dc9d27e9031912bc")
+            @59 return
+        } @60
+        @61 if ($意气素霓生 > 2) {
+            @62 say("朱海", "大隐隐于市，你知道是什么意思吧？", portrait = "\\head\\城镇\\路人\\038.Img", id = "715038977055e24cb133b5d0")
+            @63 return
+        } @64
+    } @65
+}

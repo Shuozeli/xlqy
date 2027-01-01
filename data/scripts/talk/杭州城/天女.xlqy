@@ -1,0 +1,13 @@
+// Migrated from talk\杭州城\天女.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\天女.txt", sha256 = "9066ac56e2dd97b938fa4c2866df0111fb1a39a783673cf0006f661577db3c10", bytes = 373, encoding = "gb18030")]
+on_talk npc("杭州城/天女") id "talk\\杭州城\\天女.txt" vpath "\\Talk\\杭州城\\天女.txt" {
+    @1 proc Main {
+        @2 say("天女", "天帝命令天兵天将都化装成凡人，去杭州城放火，需要天眼灵符方可辨出谁是天兵，可天眼灵符制作必须要有仙气，所以1个仙侣结只能制作1张天眼灵符。兑换时还会送你缉毒令、五行显形符、寻宝锄和圣诞节礼盒各1个，这些东西都会认主。", portrait = "\\Head\\主角\\女主角\\050.img", id = "3d1cceff661905b921a8c634")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "77926766ba4747bc4d25433e", [1 => ("4920ca1e241da6ff9bcc19ff", "我这里有仙侣结，请给我兑换一下"), 2 => ("4f08216375a053e8d1d91615", "还要仙侣结，让我想想吧")], args = ["主角", "主角", "我这里有仙侣结，请给我兑换一下", "还要仙侣结，让我想想吧", ""])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 run_task("\\Task\\活动\\兑换天眼符.txt", target = "task\\活动\\兑换天眼符.txt", resolution = "resolved")
+            @7 return
+        } @8
+    } @9
+}

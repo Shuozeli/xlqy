@@ -1,0 +1,77 @@
+// Migrated from talk\武陵源\李绅.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/李绅.txt", sha256 = "52b458f02c8714b6eb3a20336a138e670bb9e17589c25a51339c0922583920cf", bytes = 3631, encoding = "utf-8-sig")]
+on_talk npc("武陵源/李绅") id "talk\\武陵源\\李绅.txt" vpath "\\Talk\\武陵源\\李绅.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 54) {
+            @4 say("李绅", "唉....", portrait = "\\Head\\城镇\\老板\\024.Img", id = "edaa1a38dc2f59019fa01879")
+            @5 return
+        } @6
+        @8 if ($前尘往事 < 2) {
+            @9 say("李绅", "唉....", portrait = "\\Head\\城镇\\老板\\024.Img", id = "7436f5d9759c0b1e3379d78c")
+            @10 return
+        } @11
+        @12 if ($见面礼物 == 0) {
+            @13 say("李绅", "就是这封密函,终于等到了,这或许是决定性的证据.雷啸现在怎么样了?", portrait = "\\Head\\城镇\\老板\\024.Img", id = "a889d8f35a17e7eea9b0311e")
+            @14 say("主角", "他的毒发间隔越来越短,状况很糟糕.", portrait = "主角", id = "5eed18e8e42f6a670a84334a")
+            @15 say("李绅", "少侠是否愿意救他?", portrait = "\\Head\\城镇\\老板\\024.Img", id = "5b55aeaeea54108c2de235da")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "c1974de8abdfa161ad3256c8", [1 => ("c7a9a3fab6d3f5d90fc2cfd1", "当然愿意,请问先生有何办法?"), 2 => ("31723b9cc87e0bc6ed207d2c", "他杀了太多无辜,我不能救他.")], args = ["主角", "主角", "当然愿意,请问先生有何办法?", "他杀了太多无辜,我不能救他.", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("李绅", "武当山有个奇人谷神农,是归隐的御医,他的医术高明但脾气像个顽童,每次见他非要带上十棵麦苗才和你说话.少侠如果有心救雷啸,就去武当山碰碰运气吧.武当山的麦草精是麦苗所化,从它们那里应该不难找到麦苗.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "2aa5de85b3edd2e5e416b7c0")
+                @20 AddTaskLog("见面礼物")
+                @21 run_task("\\Task\\江陵府\\见面礼物.txt", target = "task\\江陵府\\见面礼物.txt", resolution = "resolved")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 return
+            } @24
+            @26 if ($Sel == 2) {
+                @27 say("李绅", "唉,他也是身不由己!", portrait = "\\Head\\城镇\\老板\\024.Img", id = "ec4b82b76a94ed69b052bf7a")
+                @28 return
+            } @29
+            @30 return
+        } @31
+        @32 if ($见面礼物 == 1) {
+            @33 say("李绅", "去武当山谷神农那给雷啸求解药吧!", portrait = "\\Head\\城镇\\老板\\024.Img", id = "0c500f64341f463ebd681f11")
+            @34 return
+        } @35
+        @37 if ($l < 55) {
+            @38 return
+        } @39
+        @40 if ($忍死须臾 == 1) {
+            @41 say("主角", "李大人,我……", portrait = "主角", id = "7b6f39f1649d57d1374e2021")
+            @42 say("李绅", "你来得正好,有一件事我们官府的人不方便去做,一般的江湖中人又不能轻易托付.我一直头痛找谁来办,你是最合适的人选.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "2e14ccc037c3e94d11db2990")
+            @43 say("主角", "你在说什么啊?我越听越糊涂.我是来替雷啸问你的,现在的证据是否足够扳倒曹正?", portrait = "主角", id = "834df12b28f0b6182213e258")
+            @44 say("李绅", "我说的就是这件事.雷啸找到的那封密函非同小可,是曹正在江陵科考舞弊的重要证据.但事情没有这么简单,曹正能在江陵府一手遮天,有礼部侍郎刘恭谨作他的后台.这起舞弊案也是这两人勾结作出的.如果能在曹正身上找到刘恭谨的回信,那么就可以上奏皇上一举弹劾这两人.你去曹正那里,威逼也好,利诱也好,抢劫也好,只要能干净利落的拿到回信,就能顺利结案了.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "2a26a3072b6c6f2558d84b9c")
+            @45 say("主角", "利用江湖中人打劫朝廷命官,亏你这个密探能想得出.好吧,为了让真凶正法,我帮你.", portrait = "主角", id = "e4a5dc8cc574a0607af85eb0")
+            @46 say("李绅", "曹正今天在黄鹤楼踏青,身边没带侍卫,正是下手的好机会.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "fff1e19bea9f350f309be172")
+            @47 run_task("\\Task\\江陵府\\忍死须臾.txt", target = "task\\江陵府\\忍死须臾.txt", resolution = "resolved")
+            @48 return
+        } @49
+        @50 if ($忍死须臾 == 2) {
+            @51 say("李绅", "这封信太重要了,少侠一定要想办法拿回来.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "c2bd8cdbc04beceee318f42e")
+            @52 return
+        } @53
+        @54 if ($忍死须臾 == 3) {
+            @55 say("李绅", "这封信太重要了,少侠一定要想办法拿回来.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "bd782f34d9a4962beb51c3a1")
+            @56 return
+        } @57
+        @59 if ($忍死须臾 == 4) {
+            @60 GetItem("刘恭谨的回信", 1, $tmp)
+            @61 if ($tmp < 1) {
+                @62 say("李绅", "拿到信了吗？", portrait = "\\Head\\城镇\\老板\\024.Img", id = "bd63dd71dc23b704b5f1a231")
+                @63 return
+            } @64
+            @65 say("李绅", "正是这封信,现在铁证如山,我即日便要返回吏部起草弹劾刘恭谨和曹正的奏章.请少侠转告雷啸,他的心愿就要完成了.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "1173569a571c32c763bd30f1")
+            @66 run_task("\\Task\\江陵府\\忍死须臾.txt", target = "task\\江陵府\\忍死须臾.txt", resolution = "resolved")
+            @67 return
+        } @68
+        @69 if ($忍死须臾 == 5) {
+            @70 say("李绅", "赶快把这个消息告诉雷啸吧!", portrait = "\\Head\\城镇\\老板\\024.Img", id = "9dc87dcdb86e0789bc59145c")
+            @71 return
+        } @72
+        @74 if ($忍死须臾 > 5) {
+            @75 say("李绅", "总算了却了一桩心愿...", portrait = "\\Head\\城镇\\老板\\024.Img", id = "2e1c34faf5e8fbe9e672a963")
+            @76 return
+        } @77
+    } @79
+}

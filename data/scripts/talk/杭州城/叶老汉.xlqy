@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\叶老汉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/叶老汉.txt", sha256 = "f46be9c4a19ee8c2ce00c83e9ae444c8c935cdba6dd60f987765a37c5eefb08c", bytes = 612, encoding = "utf-8-sig")]
+on_talk npc("杭州城/叶老汉") id "talk\\杭州城\\叶老汉.txt" vpath "\\Talk\\杭州城\\叶老汉.txt" {
+    @1 proc Main {
+        @2 say("叶老汉", "年轻人,你是专门来听我讲故事的吧?多谢你站得这么直,靠得这么近来听我讲故事!", portrait = "\\head\\城镇\\老人\\003.Img", id = "be5a062936f8ee6e8508e898")
+        @3 say("叶老汉", "今天我要说的人就是地天会的总舵主陈远南,所谓平生不见陈远南,便称英雄也枉然,此人身高八尺,腰围也是八尺....", portrait = "\\head\\城镇\\老人\\003.Img", id = "6203ffb54c31f4d706ab3dba")
+        @4 say("主角", "身高八尺,腰围八尺,那岂不是成了四方的吗?", portrait = "主角", id = "d19d55d67c2159891b4891fb")
+        @5 say("叶老汉", "四方的又怎样,所谓一样米养百样人,我告诉你,连八角型的都有呢,哈哈...", portrait = "\\head\\城镇\\老人\\003.Img", id = "cf70a85088d7236ae59233d2")
+    } @6
+}

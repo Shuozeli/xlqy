@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\再补信.txt
+#[source(path = "Usr/GameServer/Task/杭州城/再补信.txt", sha256 = "ad0b7d9b82348bec5b6890626f855b01c40b9ad821e9f9da2c763d9dcbd97da1", bytes = 56, encoding = "utf-8-sig")]
+script server "task\\杭州城\\再补信.txt" vpath "\\Task\\杭州城\\再补信.txt" {
+    @1 proc Main {
+        @2 GiveItem("新手指导员的信", 1)
+    } @3
+}

@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\行者之路.txt
+#[source(path = "Usr/GameServer/Task/删除任务/行者之路.txt", sha256 = "3831bf1c4fcf52cdd66209f023013d06749e421361135ee8c1d7879e29deda81", bytes = 216, encoding = "utf-8-sig")]
+script server "task\\删除任务\\行者之路.txt" vpath "\\Task\\删除任务\\行者之路.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($行者之路)
+        @3 if ($行者之路 >= 0) {
+            @4 DeleTaskLog($行者之路)
+            @5 SetTaskVar($行者之路, 0)
+            @6 SendMsgToSpc("[行者之路]已删除")
+            @7 return
+        } @8
+    } @9
+}

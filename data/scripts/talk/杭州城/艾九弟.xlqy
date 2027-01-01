@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\艾九弟.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/艾九弟.txt", sha256 = "85a91ed9a32f6c8d1ffd5ec5661f06a5132f727c97d36dd3017036b20ac704a1", bytes = 239, encoding = "utf-8-sig")]
+on_talk npc("杭州城/艾九弟") id "talk\\杭州城\\艾九弟.txt" vpath "\\Talk\\杭州城\\艾九弟.txt" {
+    @1 proc Main {
+        @2 say("艾九弟", "世人多数只识读书,不好饮酒,岂不知酒中也有颜如玉,酒中也有黄金屋啊!", portrait = "head\\城镇\\路人\\030.Img", id = "3aaa93243bc47a0ed0a8b96b")
+        @3 say("主角", "有吗?那肯定是喝醉了做梦梦到的.", portrait = "主角", id = "b5a9a57469edc25d8daf78a5")
+    } @4
+}

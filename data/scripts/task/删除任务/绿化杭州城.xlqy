@@ -1,0 +1,10 @@
+// Migrated from task\删除任务\绿化杭州城.txt
+#[source(path = "Usr/GameServer/Task/删除任务/绿化杭州城.txt", sha256 = "1bbf4c0cdab3535de578ad471e7e6032cf371ed18b3200cebee5621f45cb345c", bytes = 155, encoding = "utf-8-sig")]
+script server "task\\删除任务\\绿化杭州城.txt" vpath "\\Task\\删除任务\\绿化杭州城.txt" {
+    @1 proc Main {
+        @2 DeleTaskLog($绿化杭州城)
+        @3 SendMsgToSpc("绿化杭州城已删除")
+        @4 DelKillNpc($树虫)
+        @5 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @6
+}

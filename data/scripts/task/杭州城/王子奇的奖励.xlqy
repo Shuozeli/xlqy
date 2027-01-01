@@ -1,0 +1,27 @@
+// Migrated from task\杭州城\王子奇的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/王子奇的奖励.txt", sha256 = "ee5b4e933717c98a61a683af197c5807e2c22f6be20cfbc5c0ed7c39de5259f6", bytes = 422, encoding = "utf-8-sig")]
+script server "task\\杭州城\\王子奇的奖励.txt" vpath "\\Task\\杭州城\\王子奇的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 41) {
+            @4 return
+        } @5
+        @6 GetTaskLog($侠之大者)
+        @7 if ($侠之大者 == 0) {
+            @8 GetItem("百宝箱", 1, $bbx)
+            @9 if ($bbx < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("百宝箱", 1)
+            @13 GiveItem("五色珍珠", 3)
+            @14 GiveItem("月亮石", 1)
+            @15 AddExp(13500)
+            @16 AddFame(1)
+            @17 SetTaskLog($侠之大者, 1)
+            @18 SetTaskVar($侠之大者, 2)
+            @19 DelTaskVar("侠之大者")
+            @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @21 return
+        } @22
+    } @24
+}

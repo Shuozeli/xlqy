@@ -1,0 +1,16 @@
+// Migrated from trap\华东\杭州城\查询\唐天极.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/查询/唐天极.txt", sha256 = "c92a42c66af3f82886908036a0a2dab2e390221c5dfd7ffd5ecf93d473e8c461", bytes = 251, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\查询\\唐天极.txt" vpath "\\Trap\\华东\\杭州城\\查询\\唐天极.txt" {
+    @1 proc Main {
+        @2 GetGold($G)
+        @3 if ($G < 100) {
+            @4 SendMsgToSpc("您的金钱不足100,无法传递到相应NPC处")
+            @5 return
+        } @6
+        @7 TakeGold(100)
+        @8 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @9 LoadMap("\\map\\华东\\杭州城.map")
+        @10 Stand(12721, 9173, 7)
+        @11 FadeIn()
+    } @12
+}

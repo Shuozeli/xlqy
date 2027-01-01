@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\市井无赖.txt
+#[source(path = "Usr/GameServer/Task/删除任务/市井无赖.txt", sha256 = "6a14510ce07417439f07790a082d4e4710bd083202af14205a7b373889da6f43", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\市井无赖.txt" vpath "\\Task\\删除任务\\市井无赖.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($市井无赖)
+        @3 if ($市井无赖 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($市井无赖)
+        @8 SetTaskVar($市井无赖, 0)
+        @9 SendMsgToSpc("市井无赖已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

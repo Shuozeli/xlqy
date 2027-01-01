@@ -1,0 +1,40 @@
+// Migrated from talk\杭州城\码头船夫.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\码头船夫.txt", sha256 = "eb888acb8cc4345a4b8ce396dbde770eb309b27b214948b1877ff3b45a30d1f0", bytes = 839, encoding = "gb18030")]
+on_talk npc("杭州城/码头船夫") id "talk\\杭州城\\码头船夫.txt" vpath "\\Talk\\杭州城\\码头船夫.txt" {
+    @1 proc Main {
+        @2 say("码头船夫", "少侠要去哪里？坐我的船包管又快又便宜。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "4c65fa86435fa082a6e2dc9e")
+        @4 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @5 AddChoice("太湖", " ", "87两") @raw("AddChoice(\"太湖\",\" \", \"87两\")")
+        @6 AddChoice("情缘岛", " ", "150两") @raw("AddChoice(\"情缘岛\",\" \",\"150两\")")
+        @7 AddChoice("桃花岛", " ", "150两") @raw("AddChoice(\"桃花岛\",\" \",\"150两\")")
+        @8 ShowChoice()
+        @9 GetChoice($S)
+        @11 if ($S == 1) {
+            @13 GetGold($tmp)
+            @14 if ($tmp < 87) {
+                @15 say("码头船夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "30132d7d37f5a222a7044ce5")
+                @16 return
+            } @17
+            @18 run_task("\\Trap\\华东\\杭州城\\船夫\\杭_太.txt", target = "trap\\华东\\杭州城\\船夫\\杭_太.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 if ($S == 2) {
+            @24 GetGold($tmp)
+            @25 if ($tmp < 150) {
+                @26 say("码头船夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "a1b2003f8d7f7b1cd168eb7e")
+                @27 return
+            } @28
+            @29 run_task("\\Trap\\华东\\杭州城\\船夫\\杭_情.txt", target = "trap\\华东\\杭州城\\船夫\\杭_情.txt", resolution = "resolved")
+            @30 return
+        } @31
+        @33 if ($S == 3) {
+            @35 GetGold($tmp)
+            @36 if ($tmp < 150) {
+                @37 say("码头船夫", "少侠您的金钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "6693379d460f842bee45773d")
+                @38 return
+            } @39
+            @40 run_task("\\Trap\\华东\\杭州城\\船夫\\杭_桃.txt", target = "trap\\华东\\杭州城\\船夫\\杭_桃.txt", resolution = "resolved")
+            @41 return
+        } @42
+    } @44
+}

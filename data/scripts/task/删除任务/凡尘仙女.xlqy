@@ -1,0 +1,23 @@
+// Migrated from task\删除任务\凡尘仙女.txt
+#[source(path = "Usr/GameServer/Task/删除任务/凡尘仙女.txt", sha256 = "a03f9784322edc73e6d4f6521365ac2c4e822b9cd49230deb3351f3c3fc2a6a2", bytes = 498, encoding = "utf-8-sig")]
+script server "task\\删除任务\\凡尘仙女.txt" vpath "\\Task\\删除任务\\凡尘仙女.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($神归仙界)
+        @3 if ($神归仙界 >= 3) {
+            @4 SendMsgToSpc("任务【飞飞仙女－仙】已完成")
+            @5 return
+        } @6
+        @7 SetTaskVar($凡尘仙女, 0)
+        @8 SetTaskVar($虎煞淫威, 0)
+        @9 SetTaskVar($他乡故知, 0)
+        @10 SetTaskVar($往日重现, 0)
+        @11 SetTaskVar($神归仙界, 0)
+        @12 DeleTaskLog($凡尘仙女)
+        @13 DeleTaskLog($虎煞淫威)
+        @14 DeleTaskLog($他乡故知)
+        @15 DeleTaskLog($往日重现)
+        @16 DeleTaskLog($神归仙界)
+        @17 DelKillNpc("凶鬼")
+        @18 SendMsgToSpc("任务【凡尘仙女】已删除")
+    } @19
+}

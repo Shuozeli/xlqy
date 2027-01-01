@@ -1,0 +1,55 @@
+// Migrated from talk\杭州城\酒楼老板娘.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/酒楼老板娘.txt", sha256 = "f463fe42f75602f8798b6d3c796e80455cae02060dacfc0e3febb2720e5116f3", bytes = 2006, encoding = "utf-8-sig")]
+on_talk npc("杭州城/酒楼老板娘") id "talk\\杭州城\\酒楼老板娘.txt" vpath "\\Talk\\杭州城\\酒楼老板娘.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("生意兴隆", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("酒楼老板娘", "多谢少侠，以后常来照顾生意啊。", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "db835f50693b5bd175870e62")
+            @5 return
+        } @6
+        @7 GetLevel($l)
+        @8 if ($l < 18) {
+            @9 say("酒楼老板娘", "等你到了18级后再来找我吧。", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "4029745fdb60bbf640c81c80")
+            @10 return
+        } @11
+        @12 if ($生意兴隆 == 0) {
+            @13 say("酒楼老板娘", "最近小店生意太好了，很多食物货源不够了啊。因为他们都有了灵性想要抓住非常困难，相信少侠一定有办法搞到。不知少侠意下如何？", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "29ee1e53a768f1afbcb45f29")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "89f94362d356db78026f80e5", [1 => ("569d80d3b0b1340fb8997b63", "愿意"), 2 => ("9c71d33a525d7916e92c5767", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 say("主角", "好的，就交给我吧。", portrait = "主角", id = "14b1924f30a6c8b2b1c3fcd4")
+                @18 say("酒楼老板娘", "需要的材料分别是，<color=255,128,0>鹿肉精华、虎肉精华、狼肉精华</color>,每种需要十个。这些东西你可以在<color=255,128,0>雁荡山</color>找到！", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "02add7bb8e1f26f25ce5484c")
+                @19 SetTaskVar($生意兴隆, 1)
+                @20 AddTaskLog("生意兴隆")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 return
+            } @23
+            @24 if ($Sel == 2) {
+                @25 say("主角", "现在没空啊，以后再说吧！", portrait = "主角", id = "96109f42175b4e092932178f")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @30 if ($生意兴隆 == 1) {
+            @31 GetItem("鹿肉精华", 10, $a)
+            @32 GetItem("虎肉精华", 10, $b)
+            @33 GetItem("狼肉精华", 10, $c)
+            @34 if ($a < 10) {
+                @35 say("酒楼老板娘", "鹿肉精华还不够，少侠再多收集点来吧。", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "e5e2cffdee0ba7b010d767fc")
+                @36 return
+            } @37
+            @38 if ($b < 10) {
+                @39 say("酒楼老板娘", "虎肉精华还不够，少侠再多收集点来吧。", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "ceee4a0b7805b8ac10d2278d")
+                @40 return
+            } @41
+            @42 if ($c < 10) {
+                @43 say("酒楼老板娘", "狼肉精华还不够，少侠再多收集点来吧。", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "51f25c19d9105cc41808ac9a")
+                @44 return
+            } @45
+            @46 say("酒楼老板娘", "嗯，多谢少侠！", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "5964ce5e9adc5545ed4b44cd")
+            @47 run_task("\\Task\\杭州城\\生意兴隆奖励.txt", target = "task\\杭州城\\生意兴隆奖励.txt", resolution = "resolved")
+            @48 return
+        } @49
+        @50 say("酒楼老板娘", "多谢少侠，以后常来照顾生意啊。", portrait = "\\Head\\城镇\\老板娘\\005.Img", id = "bf24c4ac88f8aca4d41f8394")
+    } @51
+}

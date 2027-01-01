@@ -1,0 +1,41 @@
+// Migrated from task\杭州城\楚老伯的酒.txt
+#[source(path = "Usr/GameServer/Task/杭州城/楚老伯的酒.txt", sha256 = "0f1e0cd8b805ffcc10c93bf8d65deaeb6989980ef7bc9b41b461c57d528f39c5", bytes = 859, encoding = "utf-8-sig")]
+script server "task\\杭州城\\楚老伯的酒.txt" vpath "\\Task\\杭州城\\楚老伯的酒.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($楚老伯的酒)
+        @3 if ($楚老伯的酒 == 0) {
+            @4 SetKillNum($眼镜蛇, 0)
+            @5 SetTaskVar($楚老伯的酒, 1)
+            @6 SetTaskLog($楚老伯的酒, 1)
+            @7 return
+        } @8
+        @9 if ($楚老伯的酒 == 1) {
+            @10 GetKillNum($眼镜蛇)
+            @11 if ($眼镜蛇 < 10) {
+                @12 return
+            } @13
+            @14 DelTaskLog($楚老伯的酒)
+            @15 SetKillNum($眼镜蛇, 0)
+            @16 GiveItem("龟蛇酒", 1)
+            @17 SetTaskLog($楚老伯的酒, 2)
+            @18 SetTaskVar($楚老伯的酒, 2)
+            @19 return
+        } @20
+        @21 if ($楚老伯的酒 == 2) {
+            @22 GetItem("龟蛇酒", 1, $龟蛇酒)
+            @23 if ($龟蛇酒 < 1) {
+                @24 return
+            } @25
+            @26 TakeItem("龟蛇酒", 1)
+            @27 GiveGold(230)
+            @28 AddExp(38000)
+            @29 AddFame(1)
+            @30 SetTaskVar($楚老伯的酒, 3)
+            @31 SetTaskLog($楚老伯的酒, 3)
+            @32 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @33 DelKillNpc("眼镜蛇")
+            @34 DelTaskVar("楚老伯的酒")
+            @35 return
+        } @36
+    } @38
+}

@@ -1,0 +1,19 @@
+// Migrated from talk\花雨洞\瓦匠.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\花雨洞\\瓦匠.txt", sha256 = "1572beef0c6edf6ec8400c4cd0af00ac56257c9d39cefba8e7d1f09ed32cb1ca", bytes = 415, encoding = "gb18030")]
+on_talk npc("花雨洞/瓦匠") id "talk\\花雨洞\\瓦匠.txt" vpath "\\Talk\\花雨洞\\瓦匠.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("百草学堂", $tmp)
+        @3 if ($tmp == 22) {
+            @4 GetItem("砖瓦订单", 1, $zw)
+            @5 if ($zw < 1) {
+                @6 say("瓦匠", "工作真辛苦", portrait = "\\Head\\城镇\\路人\\006.Img", id = "01af08a16c4425aaeb821498")
+                @7 return
+            } @8
+            @9 say("主角", "先生，这是鲁老夫子让我交给你的建学堂用的订单.", portrait = "主角", id = "9116642c9d9a650c7bffdf7d")
+            @10 say("瓦匠", "好的.我这就筹备材料.", portrait = "\\Head\\城镇\\路人\\006.Img", id = "a2bf8ae524a4d9fb1010c568")
+            @11 run_task("\\task\\活动\\百草堂奖励.txt", target = "task\\活动\\百草堂奖励.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @14 say("瓦匠", "累死了，忙死了。", portrait = "\\Head\\城镇\\路人\\006.Img", id = "12eb1a342f887c97f743be74")
+    } @15
+}

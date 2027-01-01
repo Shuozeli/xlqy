@@ -1,0 +1,82 @@
+// Migrated from talk\天目山\风月婆婆.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天目山/风月婆婆.txt", sha256 = "2977a1fea784d971ed2848d25850449139ea10d541832926265a7dde4979b1a1", bytes = 4462, encoding = "utf-8-sig")]
+on_talk npc("天目山/风月婆婆") id "talk\\天目山\\风月婆婆.txt" vpath "\\Talk\\天目山\\风月婆婆.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 if ($魔种初踪 != 6) {
+            @8 say("风月婆婆", "遨游四海，只与风月为伴！", portrait = "\\head\\天宫\\019.img", id = "78fc6074619fdc8585264f33")
+            @9 return
+        } @10
+        @12 if ($黄金玲珑 == 0) {
+            @13 say("风月婆婆", "玲珑盾是当年魔主那个老家伙送给我的。", portrait = "\\head\\天宫\\019.img", id = "59ec400bb4c3fbc237651a97")
+            @14 say("", "（这个婆婆也不知道是什么人，对魔主都是这种口气。）", id = "920ecf8d2226651db2019e39")
+            @15 say("风月婆婆", "当年老婆子云游九界的时候，正巧路过魔界与魔主那老家伙喝茶，当时他送我一个盒子，说是<color=255,128,0>玲珑盾</color>，听他说再找到古玉剑，可以用魔血召唤出上古魔兽，这些年，我也没理它。", portrait = "\\head\\天宫\\019.img", id = "46db03b807efe34c004f730c")
+            @16 say("主角", "魔兽？不是说是魔神吗？", portrait = "主角", id = "b91a5a194d35b60fc8256c6f")
+            @17 say("风月婆婆", "在一般人眼里，魔兽和魔神也就一个意思了。但是在魔主的眼里也就一只动物罢了。", portrait = "\\head\\天宫\\019.img", id = "27dde4299b20b056064fb8a7")
+            @18 say("主角", "(-_-#)!", portrait = "主角", id = "1145dd38958545578c00aaec")
+            @19 say("风月婆婆", "这样吧，装<color=255,128,0>玲珑盾</color>的盒子我放在了<color=255,128,0>奇石洞</color>，奇石洞是地灵龙脉的源头。有一股天地之气，玲珑盾因为是曾经染有魔种的血，所以带有魔性，放在那里可以让它安分一点。你如果实在要它，拿去便是了!只是我先提醒你，地灵龙脉之眼会有圣兽护卫，可不是好惹的。你不怕的话呢，就去吧!", portrait = "\\head\\天宫\\019.img", id = "d6a7681db7c060a2e0947eec")
+            @20 say("主角", "婆婆，这…...就没有别的办法了吗？听起来很厉害!你看晚辈现在的修为，怕是有所不济!还请婆婆相助。", portrait = "主角", id = "ab10b10f03c379f58f7a179f")
+            @21 say("风月婆婆", "年轻人，经验是日积月累起来的，该闯就闯，知道吗？老太婆言尽于此，去不去，你自己看着办吧。", portrait = "\\head\\天宫\\019.img", id = "d3db96e04a0293ca0b90e47c")
+            @22 prompt_choice(speaker = "主角", portrait = "主角", id = "5e57270fc519c2c28809d502", [1 => ("e6dc41773aa7eaf05f1b98a2", "1.去就去怕什么."), 2 => ("20b6f2fc936daf738d326591", "2.再考虑考虑我再决定.")], args = ["主角", "主角", "1.去就去怕什么.", "2.再考虑考虑我再决定.", ""])
+            @23 read_choice($S)
+            @24 if ($S == 1) {
+                @25 say("主角", "我怕什么啊.这就去.", portrait = "主角", id = "3b4415429f40263485a3c3c0")
+                @26 AddTaskLog("黄金玲珑")
+                @27 run_task("\\task\\主线任务\\黄金玲珑.txt", target = "task\\主线任务\\黄金玲珑.txt", resolution = "resolved")
+                @28 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @29 return
+            } @30
+            @31 return
+        } @32
+        @36 GetTeamNum($人数)
+        @37 if ($人数 != 2) {
+            @38 say("风月婆婆", "一个人走开，两个人才来跟我说话！", portrait = "\\head\\天宫\\019.img", id = "d1228486c24ced9c8021528d")
+            @39 return
+        } @40
+        @42 GetSex($性别)
+        @43 GetTeamSex($队友性别)
+        @45 if ($性别 != 0) {
+            @46 if ($队友性别 != 0) {
+                @47 say("风月婆婆", "你的男伴呢？", portrait = "\\head\\天宫\\019.img", id = "9553c64e7a2bfc5dffb90325")
+            } @48
+        } @49
+        @51 if ($性别 != 1) {
+            @52 if ($队友性别 != 1) {
+                @53 say("风月婆婆", "你的男伴呢？", portrait = "\\head\\天宫\\019.img", id = "66400716f27856b67afee3f8")
+            } @54
+        } @55
+        @57 if ($风花雪月 == 0) {
+            @58 say("风月婆婆", "啊，你们很登对啊，看样子你们像是情侣哦？", portrait = "\\head\\天宫\\019.img", id = "5770f5adab1270cbab9bf3dd")
+            @59 say("主角", "我们是朋友!", portrait = "主角", id = "7ad0cae67d30b5ff17b8fb76")
+            @60 say("风月婆婆", "哼哼!朋友，呆久了就是情侣了!", portrait = "\\head\\天宫\\019.img", id = "0cb27f1494a0299e6edc7afb")
+            @61 say("主角", "婆婆，我们想向你打听一件事。", portrait = "主角", id = "902bcce60459bad32d3452a2")
+            @62 say("风月婆婆", "哦？问我事？那得看你够不够资格了。", portrait = "\\head\\天宫\\019.img", id = "6508491211863dfc42229f61")
+            @63 say("主角", "这话怎么说？", portrait = "主角", id = "bda8dfd813c77505b7251626")
+            @64 say("风月婆婆", "这个世界可没有白吃的早餐、午餐和晚餐，更没有天上掉零食的好事。所以你付出多少就能得到多少回报。", portrait = "\\head\\天宫\\019.img", id = "2d4234c4c82cbd3d7feb2bc0")
+            @65 say("主角", "我们想知道玲珑盾的下落，还请前辈指点。", portrait = "主角", id = "0834da62e6bd2712d5d5a175")
+            @66 say("风月婆婆", "哦!这个问题的代价就是你们得帮我去还人情。", portrait = "\\head\\天宫\\019.img", id = "85637acec3e145460f27a637")
+            @67 say("主角", "啊？~~~~~", portrait = "主角", id = "14888a562d97d2236d0a3ec7")
+            @68 say("风月婆婆", "我曾经欠过一个人的人情，一直没机会还，既然你们想知道玲珑盾的下落，那好啊。帮我还了人情，我就告诉你地盾的下落。你们考虑一下吧。", portrait = "\\head\\天宫\\019.img", id = "f0e2f560f76ce84ae70c62a7")
+            @69 prompt_choice(speaker = "主角", portrait = "主角", id = "ac51e71588a009ccf364e3cd", [1 => ("af6ca103ee7e608bd75d3315", "好啊，我们帮你就是了。"), 2 => ("294ae76f229d60acfcbdbeb1", "我们还有点其它的事，过些时候再来找你吧!")], args = ["主角", "主角", "好啊，我们帮你就是了。", "我们还有点其它的事，过些时候再来找你吧!", ""])
+            @70 read_choice($Sel)
+            @71 if ($Sel == 1) {
+                @72 say("风月婆婆", "好，你现在去<color=255,128,0>杭州城外</color>找<color=255,128,0>渔翁</color>，就说我让你们去的，他就知道了", portrait = "\\head\\天宫\\019.img", id = "7137b95c6f0b5814ff9dec24")
+                @73 say("主角", "好吧，我们这就赶去杭州城。", portrait = "主角", id = "09c8f10c7dfc3c48e9b7a88a")
+                @74 run_task("\\Task\\主线任务\\风花雪月奖励.txt", target = "task\\主线任务\\风花雪月奖励.txt", resolution = "resolved")
+                @75 AddTaskLog("风花雪月")
+                @76 return
+            } @77
+            @79 if ($Sel == 2) {
+                @80 say("风月婆婆", "随便你们。", portrait = "\\head\\天宫\\019.img", id = "d27dcb65cc38ea29668309b7")
+                @81 return
+            } @82
+            @83 say("风月婆婆", "快去吧！", portrait = "\\head\\天宫\\019.img", id = "7c74e818038020f5bca88ed4")
+        } @84
+        @86 if ($风花雪月 != 2) {
+            @87 return
+        } @88
+    } @89
+}

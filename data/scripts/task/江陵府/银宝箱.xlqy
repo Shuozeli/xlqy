@@ -1,0 +1,33 @@
+// Migrated from task\江陵府\银宝箱.txt
+#[source(path = "Usr/GameServer/Task/江陵府/银宝箱.txt", sha256 = "c7d9b2898bce1a6240ba1e9427646e9004e2872192d1d05eba0fe22ba82cb055", bytes = 473, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\江陵府\\银宝箱.txt" vpath "\\Task\\江陵府\\银宝箱.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 58) {
+            @4 return
+        } @5
+        @7 GetItem("楚王宝箱", 3, $tmp)
+        @8 if ($tmp < 3) {
+            @9 return
+        } @10
+        @12 GetTaskLog($楚阁遗宝)
+        @13 if ($楚阁遗宝 == 1) {
+            @14 TakeItem("楚王宝箱", 3)
+            @15 GiveGold(1000)
+            @16 AddExp(76500)
+            @17 AddFame(1)
+            @19 GetSex($S)
+            @20 if ($S == 0) {
+                @21 GiveTaskItem("佛光戒指", 1, 0, 9576450, 1)
+            } @22
+            @23 if ($S == 1) {
+                @24 GiveTaskItem("琥珀戒指", 1, 0, 9576450, 1)
+            } @25
+        } @27
+        @28 SetTaskLog($楚阁遗宝, 2)
+        @29 SetTaskVar($楚阁遗宝, 3)
+        @30 return
+        @31 end_if
+    } @32
+}

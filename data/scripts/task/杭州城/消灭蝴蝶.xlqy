@@ -1,0 +1,66 @@
+// Migrated from task\杭州城\消灭蝴蝶.txt
+#[source(path = "Usr/GameServer/Task/杭州城/消灭蝴蝶.txt", sha256 = "799a1b295d59f91f0c09bb72e3bf490571aac846398a3079a444f842fa2b0a5f", bytes = 769, encoding = "utf-8-sig")]
+script server "task\\杭州城\\消灭蝴蝶.txt" vpath "\\Task\\杭州城\\消灭蝴蝶.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($消灭害虫)
+        @3 if ($消灭害虫 == 0) {
+            @4 SetKillNum($花蝴蝶, 0)
+            @5 return
+        } @6
+        @7 if ($消灭害虫 == 1) {
+            @8 if ($花蝴蝶 < 10) {
+                @9 return
+            } @10
+            @11 if ($花蝴蝶 > 9) {
+                @12 GiveItem("馒头", 1)
+                @13 AddFame(1)
+                @14 GiveGold(100)
+                @15 SetTaskLog($消灭害虫, 2)
+                @16 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @17 GetLevel($L)
+                @18 if ($L < 2) {
+                    @19 AddExp(1)
+                    @20 return
+                } @21
+                @22 if ($L < 3) {
+                    @23 AddExp(15)
+                    @24 return
+                } @25
+                @26 if ($L < 4) {
+                    @27 AddExp(65)
+                    @28 return
+                } @29
+                @30 if ($L < 5) {
+                    @31 AddExp(175)
+                    @32 return
+                } @33
+                @34 if ($L < 6) {
+                    @35 AddExp(369)
+                    @36 return
+                } @37
+                @38 if ($L < 7) {
+                    @39 AddExp(671)
+                    @40 return
+                } @41
+                @42 if ($L < 8) {
+                    @43 AddExp(1105)
+                    @44 return
+                } @45
+                @46 if ($L < 9) {
+                    @47 AddExp(1695)
+                    @48 return
+                } @49
+                @50 if ($L < 10) {
+                    @51 AddExp(2465)
+                    @52 return
+                } @53
+                @54 if ($L >= 10) {
+                    @55 AddExp(500)
+                    @56 return
+                } @57
+                @58 return
+            } @59
+            @60 return
+        } @61
+    } @62
+}

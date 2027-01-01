@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\故事老人.txt
+#[source(path = "Usr/GameServer/Task/删除任务/故事老人.txt", sha256 = "d7abda5e4fced07e5fe59a8ae22fafc6e69a768a460188fd81cc0bec65553d57", bytes = 306, encoding = "utf-8-sig")]
+script server "task\\删除任务\\故事老人.txt" vpath "\\Task\\删除任务\\故事老人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($故事老人)
+        @3 if ($故事老人 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($故事老人)
+        @9 SetTaskVar($故事老人, 0)
+        @10 SendMsgToSpc("此任务已重置，请找故事老人重新接此篇任务！")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

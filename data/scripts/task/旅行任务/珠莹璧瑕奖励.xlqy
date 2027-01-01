@@ -1,0 +1,45 @@
+// Migrated from task\旅行任务\珠莹璧瑕奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/珠莹璧瑕奖励.txt", sha256 = "e895dc18851949604ad240a9dbe50141bf204deabec7a60363bc343375432b56", bytes = 819, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\珠莹璧瑕奖励.txt" vpath "\\Task\\旅行任务\\珠莹璧瑕奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($珠莹璧瑕)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($珠莹璧瑕 == 0) {
+            @16 AddTeamLog($珠莹璧瑕)
+            @17 SetTeamVar($珠莹璧瑕, 1)
+            @18 SetTeamLog($珠莹璧瑕, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @20 return
+        } @21
+        @23 GetTaskVar($珠莹璧瑕)
+        @24 if ($珠莹璧瑕 == 1) {
+            @27 GetItem("碧澜圣水", 10, $qmp)
+            @28 GetItem("五味汁液", 10, $amp)
+            @30 if ($qmp < 10) {
+                @31 return
+            } @32
+            @33 if ($amp < 10) {
+                @35 return
+            } @36
+            @39 TakeItem("碧澜圣水", 5)
+            @40 TakeItem("五味汁液", 5)
+            @41 SetTeamVar($珠莹璧瑕, 2)
+        } @42
+        @44 if ($珠莹璧瑕 == 2) {
+            @45 GiveItem("比翼双飞符", 2)
+            @46 GiveItem("白玫瑰", 5)
+            @47 GiveGold(20)
+            @48 SetTaskVar($珠莹璧瑕, 3)
+            @49 SetTaskLog($珠莹璧瑕, 2)
+            @50 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @52 return
+        } @53
+    } @55
+}

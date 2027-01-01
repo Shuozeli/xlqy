@@ -1,0 +1,29 @@
+// Migrated from talk\雁荡山\寿星.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/雁荡山/寿星.txt", sha256 = "9aa382e38904d6eae6ad7ba8b9a4b1b6886ee82af79937268b4a6cb86b5a7bc5", bytes = 1971, encoding = "utf-8-sig")]
+on_talk npc("雁荡山/寿星") id "talk\\雁荡山\\寿星.txt" vpath "\\Talk\\雁荡山\\寿星.txt" {
+    @1 proc Main {
+        @2 say("寿星", "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣终极测，共赴人间贺仙缘。", portrait = "\\Head\\天宫\\079.Img", id = "ec0931c1f34eeefe74e9893d")
+        @3 say("主角", "哇～！哇～！快来看神仙啊~!,神仙下凡了~!哦，寿神仙，你这下凡给我们这些玩家带什么好东西了？", portrait = "主角", id = "bb43dd52cfb6fc455cd3f8e7")
+        @4 say("寿星", "寿神仙？第一次有人这么叫我。听说仙侣中很多人抱怨修炼慢，可修仙这事真是可遇不可求啊。既然大家觉得不够快，我就来帮大家一把，早些功德圆满。", portrait = "\\Head\\天宫\\079.Img", id = "d7f58183b02faeca7039f21d")
+        @5 say("主角", "怎么个早法啊？", portrait = "主角", id = "4e6f01c35bc81639be21ba26")
+        @6 say("寿星", "吃蟠桃啊,只要你能找到<color=255,128,0>谪仙露</color>，有了它方可品尝我的仙桃,仙桃效果会根据每个人的资质增加相应的经验，<color=255,128,0>少则上百经验，多则百万经验</color>。", portrait = "\\Head\\天宫\\079.Img", id = "7a073d98b783834792c93c17", args = ["\\Head\\天宫\\079.Img", "寿星", malformed("吃蟠桃啊,只要你能找到<color=255,128,0>谪仙露</color>，有了它方可品尝我的仙桃,仙桃效果会根据每个人的资质增加相应的经验，<color=255,128,0>少则上百经验，多则百万经验</color>。") @raw("\"吃蟠桃啊,只要你能找到<color=255,128,0>谪仙露</color>，有了它方可品尝我的仙桃,仙桃效果会根据每个人的资质增加相应的经验，<color=255,128,0>少则上百经验，多则百万经验</color>。")])
+        @7 say("主角", "哦,原来是这样的,可那<color=255,128,0>谪仙露</color>应如何获得啊?", portrait = "主角", id = "d407abad2dfb03870d401ec3")
+        @8 say("寿星", "嗯,得取方式很简单,只要杀怪,采集,挖矿,剥取都可得到<color=255,128,0>谪仙露</color>。", portrait = "\\Head\\天宫\\079.Img", id = "b5568b1aa69c6fa225687222")
+        @9 say("寿星", "你是来换取经验的吗？", portrait = "\\Head\\天宫\\079.Img", id = "f030f67aad795beca59a92bf")
+        @10 prompt_choice(speaker = "主角", portrait = "主角", id = "20a8ba3cd7b58c6cd93ff731", [1 => ("e238c34c2661ac7252ef52ec", "1、嗯，好的，好的，我是来换取经验的。"), 2 => ("a3df7f4deb96d5c7568564db", "2、我只是来看看神仙的。")], args = ["主角", "主角", "1、嗯，好的，好的，我是来换取经验的。", "2、我只是来看看神仙的。", ""])
+        @11 read_choice($S)
+        @12 if ($S == 1) {
+            @13 GetItem("谪仙露", 1, $谪仙露)
+            @14 if ($谪仙露 < 1) {
+                @15 say("寿星", "你身上都没有谪仙露，神仙你也敢骗？", portrait = "\\Head\\天宫\\079.Img", id = "f4c3a310c7cce679e9ee72f5")
+                @16 say("主角", "啊，不敢，不敢。我这就去找谪仙露去。", portrait = "主角", id = "34fd60c2697c76e7eacf6a24")
+                @17 return
+            } @18
+            @19 say("寿星", "这么快就得到了谪仙露，在品尝下蟠桃前我还有话要说明。", portrait = "\\Head\\天宫\\079.Img", id = "e22006ecc73c4ca88e292140")
+            @20 say("主角", "心想：一定是和唐僧关系不错的神仙，真是唠叨。", portrait = "主角", id = "dbfa14fac3020ad373cecc15")
+            @21 say("寿星", "祝你好运～～！！", portrait = "\\Head\\天宫\\079.Img", id = "8c5756ed3728261caf043714")
+            @22 run_task("\\task\\活动\\寿星的奖励.txt", target = "task\\活动\\寿星的奖励.txt", resolution = "resolved")
+            @23 return
+        } @24
+    } @25
+}

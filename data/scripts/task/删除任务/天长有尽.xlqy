@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\天长有尽.txt
+#[source(path = "Usr/GameServer/Task/删除任务/天长有尽.txt", sha256 = "3444d91fa33559d05ddecb6a0451da6a5ca881b32a6a17f22c8585e7e283be64", bytes = 228, encoding = "utf-8-sig")]
+script server "task\\删除任务\\天长有尽.txt" vpath "\\Task\\删除任务\\天长有尽.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($天长有尽)
+        @3 if ($天长有尽 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($天长有尽)
+        @8 SetTaskVar($天长有尽, 0)
+        @9 SendMsgToSpc("天长有尽已删除")
+    } @10
+}

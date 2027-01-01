@@ -1,0 +1,138 @@
+// Migrated from task\特殊任务\循环\生态平衡奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/生态平衡奖励.txt", sha256 = "3e23047b95791fbff252aaf1c4626c46651137ef661f9b5c1d443ef7acc1f7e1", bytes = 2750, encoding = "utf-8-sig")]
+script server "task\\特殊任务\\循环\\生态平衡奖励.txt" vpath "\\Task\\特殊任务\\循环\\生态平衡奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 GetNpcNum("钟步庭", $N)
+        @8 if ($N == 0) {
+            @9 SendMsgToSpc("没有钟步庭")
+            @10 return
+        } @11
+        @12 DelTaskLog($生态平衡奖励)
+        @13 GetTaskLog($生态平衡)
+        @14 if ($生态平衡 == 0) {
+            @15 GetKillNum($土狼)
+            @16 GetKillNum($白狼)
+            @17 GetKillNum($影狼)
+            @18 if ($土狼 < 18) {
+                @20 return
+            } @21
+            @22 if ($白狼 < 18) {
+                @24 return
+            } @25
+            @26 if ($影狼 < 18) {
+                @28 return
+            } @29
+            @30 GetClassLevel($l)
+            @31 if ($l == 2) {
+                @32 AddExp(1500)
+            } @33
+            @34 if ($l == 3) {
+                @35 AddExp(2250)
+            } @36
+            @37 if ($l < 2) {
+                @38 AddExp(750)
+            } @39
+            @41 GiveGold(60)
+            @42 GetTaskValue("Day", "循环活动", $d)
+            @43 if ($d >= 10) {
+                @44 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @45 return
+            } @46
+            @47 if ($l == 4) {
+                @48 AddExp(4500)
+            } @49
+            @50 DelKillNpc("土狼")
+            @51 DelKillNpc("白狼")
+            @52 DelKillNpc("影狼")
+            @54 AddTaskValue("Day", "循环活动", 1)
+            @55 SetTaskVar($生态平衡, 0)
+            @56 DelTaskVar("生态平衡")
+            @57 DeleTaskLog($生态平衡)
+            @58 Random($ran, 4000)
+            @59 if ($ran == 1) {
+                @60 GiveTaskItem("铁矿石", 1, 0, 0)
+                @61 GiveTaskItem("铁矿石", 1, 0, 0)
+            } @63
+            @65 if ($ran == 2) {
+                @66 GiveTaskItem("孔雀石", 1, 0, 0)
+                @67 GiveTaskItem("孔雀石", 1, 0, 0)
+            } @69
+            @71 if ($ran == 3) {
+                @72 GiveTaskItem("锡矿石", 1, 0, 0)
+            } @74
+            @76 if ($ran == 4) {
+                @77 GiveTaskItem("玄铁矿", 1, 0, 0)
+            } @79
+            @81 if ($ran == 5) {
+                @82 GiveTaskItem("直原木", 1, 0, 0)
+                @83 GiveTaskItem("直原木", 1, 0, 0)
+            } @85
+            @87 if ($ran == 6) {
+                @88 GiveTaskItem("梨木", 1, 0, 0)
+            } @90
+            @92 if ($ran == 7) {
+                @93 GiveTaskItem("兔毛", 1, 0, 0)
+                @94 GiveTaskItem("兔毛", 1, 0, 0)
+                @95 GiveTaskItem("兔毛", 1, 0, 0)
+                @96 GiveTaskItem("兔毛", 1, 0, 0)
+            } @98
+            @100 if ($ran == 8) {
+                @101 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @102 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @103 GiveTaskItem("野鸡羽", 1, 0, 0)
+                @104 GiveTaskItem("野鸡羽", 1, 0, 0)
+            } @106
+            @108 if ($ran == 9) {
+                @109 GiveTaskItem("狗皮", 1, 0, 0)
+                @110 GiveTaskItem("狗皮", 1, 0, 0)
+                @111 GiveTaskItem("狗皮", 1, 0, 0)
+            } @113
+            @115 if ($ran == 10) {
+                @116 GiveTaskItem("羊皮", 1, 0, 0)
+                @117 GiveTaskItem("羊皮", 1, 0, 0)
+            } @119
+            @121 if ($ran == 11) {
+                @122 GiveTaskItem("羊毛", 1, 0, 0)
+                @123 GiveTaskItem("羊毛", 1, 0, 0)
+            } @125
+            @127 if ($ran == 12) {
+                @128 GiveTaskItem("牛皮", 1, 0, 0)
+                @129 GiveTaskItem("牛皮", 1, 0, 0)
+            } @131
+            @133 if ($ran == 13) {
+                @134 GiveTaskItem("牛筋", 1, 0, 0)
+                @135 GiveTaskItem("牛筋", 1, 0, 0)
+            } @137
+            @139 if ($ran == 14) {
+                @140 GiveTaskItem("狐皮", 1, 0, 0)
+            } @142
+            @144 if ($ran == 15) {
+                @145 GiveTaskItem("狼皮", 1, 0, 0)
+            } @147
+            @149 if ($ran == 16) {
+                @150 GiveTaskItem("狼牙", 1, 0, 0)
+            } @152
+            @154 if ($ran == 17) {
+                @155 GiveTaskItem("骨片", 1, 0, 0)
+                @156 GiveTaskItem("骨片", 1, 0, 0)
+            } @158
+            @160 if ($ran == 18) {
+                @161 GiveTaskItem("微光珍珠", 1, 0, 0)
+                @162 GiveTaskItem("微光珍珠", 1, 0, 0)
+            } @164
+            @166 if ($ran == 19) {
+                @167 GiveTaskItem("铁片", 1, 0, 0)
+            } @169
+            @171 if ($ran == 20) {
+                @172 GiveTaskItem("荧光珍珠", 1, 0, 0)
+            } @174
+            @175 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @177 return
+        } @178
+    } @180
+}

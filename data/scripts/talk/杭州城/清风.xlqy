@@ -1,0 +1,48 @@
+// Migrated from talk\杭州城\清风.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/清风.txt", sha256 = "04be65355612b79d7c13774b1da387300029108faed4706d80ea224962233367", bytes = 1888, encoding = "utf-8-sig")]
+on_talk npc("杭州城/清风") id "talk\\杭州城\\清风.txt" vpath "\\Talk\\杭州城\\清风.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("清风的顶戴", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("清风", "真是太感谢少侠了!", portrait = "\\Head\\城镇\\路人\\033.Img", id = "9b979323e3e15e46b25a6e2f")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 11) {
+            @9 say("清风", "如今土匪猖獗啊！我该如何是好啊？！", portrait = "\\Head\\城镇\\路人\\033.Img", id = "629102c66a1af57f24bf4d2e")
+            @10 return
+        } @11
+        @12 if ($清风的顶戴 == 0) {
+            @13 say("主角", "发生了什么事让你这么焦急!", portrait = "主角", id = "bdf526875d4952edb006cf3a")
+            @14 say("清风", "小人的传家之宝在回来的路上被强盗劫去了,不知如何向家人交代啊.如今土匪强盗这么猖獗,我该如何是好啊?", portrait = "\\Head\\城镇\\路人\\033.Img", id = "ad4b53a5b90ba98ead55cf5e")
+            @15 say("清风", "这位年轻的侠士,不知你可否帮我找回我的传家宝?", portrait = "\\Head\\城镇\\路人\\033.Img", id = "6d78f806cca4a08fef384e75")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "c8ceee00bb2410cd818cbcee", [1 => ("5dedef6289fda84211cbf991", "愿意"), 2 => ("3a945b16509c3a58e3020e5e", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "你的传家宝是在哪里丢的?", portrait = "主角", id = "5a9fafe53cca9b769643b394")
+                @20 say("清风", "小人就在城北的野外被劫的,我家的宝贝名叫“<color=255,128,0>吉祥顶戴</color>”由玉器与珠宝镶嵌而成的.抢我的人好像是出了名的大盗<color=255,128,0>王二麻子</color>!", portrait = "\\Head\\城镇\\路人\\033.Img", id = "9f7c32c1c58783ea8db944f1")
+                @21 say("主角", "好了,我这就去帮你将东西拿回来!", portrait = "主角", id = "f9b966601d7b988c56d972c5")
+                @22 SetTaskVar($清风的顶戴, 1)
+                @23 AddTaskLog("清风的顶戴")
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 return
+            } @26
+            @27 say("清风", "唉,我该怎么办啊?", portrait = "\\Head\\城镇\\路人\\033.Img", id = "0a9f3b1f1f1aff146ede6965")
+            @28 return
+        } @29
+        @30 if ($清风的顶戴 >= 2) {
+            @31 say("清风", "真是太感谢少侠了!", portrait = "\\Head\\城镇\\路人\\033.Img", id = "1982ccf777615d8e8da91b27")
+            @32 return
+        } @33
+        @34 if ($清风的顶戴 == 1) {
+            @35 GetItem("吉祥顶戴", 1, $jxdd)
+            @36 if ($jxdd < 1) {
+                @37 say("清风", "唉,我该怎么办啊?", portrait = "\\Head\\城镇\\路人\\033.Img", id = "70f6da89c1afd2ea8d6a2e9a")
+                @38 return
+            } @39
+            @40 say("主角", "东西我已经帮你抢回来了,这下也不用发愁了!", portrait = "主角", id = "71bf98a25b080c7082c91c79")
+            @41 say("清风", "真是太感谢少侠了!", portrait = "\\Head\\城镇\\路人\\033.Img", id = "378c93f43e7f933d59697753")
+            @42 run_task("\\Task\\杭州城\\吉祥顶戴奖励.txt", target = "task\\杭州城\\吉祥顶戴奖励.txt", resolution = "resolved")
+        } @43
+    } @44
+}

@@ -1,0 +1,54 @@
+// Migrated from talk\杭州城\莫再讲.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/莫再讲.txt", sha256 = "f91275ad4fc6d3e5dec33894d2373d72d5db8a5e8927a25ae0191555c87b7362", bytes = 2755, encoding = "utf-8-sig")]
+on_talk npc("杭州城/莫再讲") id "talk\\杭州城\\莫再讲.txt" vpath "\\Talk\\杭州城\\莫再讲.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 36) {
+            @4 say("莫再讲", "莫再讲，莫再讲！", portrait = "\\Head\\城镇\\路人\\024.img", id = "073f175b683b1f8aba4ae6d5")
+            @5 return
+        } @6
+        @10 if ($手足情深 <= 0) {
+            @11 say("莫再讲", "莫再讲，莫再讲！", portrait = "\\Head\\城镇\\路人\\024.img", id = "8c05bf5e68c8e7dfb26772a2")
+            @12 return
+        } @13
+        @15 if ($手足情深 == 1) {
+            @16 say("主角", "听说你不认你的哥哥？", portrait = "主角", id = "b38d644ff3d1edeb9af41eb9")
+            @17 say("莫再讲", "我没有哥哥！", portrait = "\\Head\\城镇\\路人\\024.img", id = "24098032ea147efaf89f447e")
+            @18 say("主角", "两兄弟间，何必呢？", portrait = "主角", id = "006167d2acdc0d27a340c777")
+            @19 say("莫再讲", "何必？你和我谈何必？你知不知道当年他把我卖掉的时候，他有没有想到何必？", portrait = "\\Head\\城镇\\路人\\024.img", id = "dc0217c193ec94f77da1c4e6")
+            @20 say("主角", "……卖掉？什么卖掉？", portrait = "主角", id = "557118b8a3304fd7e09598b9")
+            @21 say("莫再讲", "哼！当年我与他一起出去闯江湖，可是我们俩没走了几天，就实在走不动了，于是他就把我给卖掉，拿了银子跑掉了！现在想回来认亲？哼，想都别想！", portrait = "\\Head\\城镇\\路人\\024.img", id = "d746ccfbccc6d72270787b2a")
+            @22 say("主角", "这……居然还有这么件事掺在里边！", portrait = "主角", id = "4e8f64c3eac6370b1b781fa7")
+            @24 run_task("\\Task\\杭州城\\手足情深的奖励.txt", target = "task\\杭州城\\手足情深的奖励.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @29 if ($手足情深 == 2) {
+            @30 say("莫再讲", "他算什么哥哥？？！！", portrait = "\\Head\\城镇\\路人\\024.img", id = "80aa27f71032c32017b426fc")
+            @31 return
+        } @32
+        @34 if ($手足情深 == 3) {
+            @35 say("莫再讲", "他算什么哥哥？？！！", portrait = "\\Head\\城镇\\路人\\024.img", id = "d8d259d209c4089be60d89f3")
+            @36 return
+        } @37
+        @39 if ($手足情深 == 4) {
+            @40 say("莫再讲", "他算什么哥哥？？！！", portrait = "\\Head\\城镇\\路人\\024.img", id = "b2a9b3a4642de86a17092efd")
+            @41 return
+        } @42
+        @44 if ($手足情深 == 5) {
+            @45 say("莫再讲", "你不要再说了，如果是他让你来说情的，大可不必。我是不会相信他的！", portrait = "\\Head\\城镇\\路人\\024.img", id = "89c23eeeb2900f70b25c5522")
+            @46 say("主角", "我才不是来帮谁的，我也没那个闲功夫。", portrait = "主角", id = "7de54e33a9f65460dc9c5c5b")
+            @47 say("莫再讲", "呃……那你是？", portrait = "\\Head\\城镇\\路人\\024.img", id = "081d3e00b9bd431d231d8f23")
+            @48 say("主角", "我是来告诉你，我遇上了一个叫做金仆一的老乞丐，听他说他当年在一个破庙里拐带了一个小孩子，还骗这个孩子说是他哥哥将他卖了。", portrait = "主角", id = "daf07db6c97e478ebf046c26")
+            @49 say("莫再讲", "你说什么<color=255,128,0>金仆一</color>……？难道当年……", portrait = "\\Head\\城镇\\路人\\024.img", id = "09e2fe2328a04f73e5b23a7a")
+            @50 say("主角", "真是的，天下怎么会有你这么笨的人，自己的哥哥怎么会害自己的弟弟呢？一切都是那个老乞丐干的坏事儿？知道了吗？", portrait = "主角", id = "f6b856e752d235720ff52c95")
+            @51 say("莫再讲", "哥哥~~~~!!!唔......", portrait = "\\Head\\城镇\\路人\\024.img", id = "a36c75247844f01a843d0353")
+            @52 say("主角", "真是受不了！！！！！！又做了一件好事儿！还是赶紧去告诉莫再提吧!", portrait = "主角", id = "b0a0486a96641cb47d3067fd")
+            @54 run_task("\\Task\\杭州城\\手足情深的奖励.txt", target = "task\\杭州城\\手足情深的奖励.txt", resolution = "resolved")
+            @56 return
+        } @57
+        @60 if ($手足情深 >= 6) {
+            @61 say("莫再讲", "我真是误会哥哥了！", portrait = "\\Head\\城镇\\路人\\024.img", id = "7610893059d22dc4d59572ed")
+            @62 return
+        } @63
+    } @65
+}

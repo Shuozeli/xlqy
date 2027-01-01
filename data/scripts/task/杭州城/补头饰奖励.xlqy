@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补头饰奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补头饰奖励.txt", sha256 = "ff7a7d868af594203bb5aab3f082cf2d93e6a17658a549e7cb3662c78ecc366d", bytes = 54, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补头饰奖励.txt" vpath "\\Task\\杭州城\\补头饰奖励.txt" {
+    @1 proc Main {
+        @2 GiveItem("头饰店老板回信", 1)
+    } @3
+}

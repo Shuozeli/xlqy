@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\美味的烤兔肉.txt
+#[source(path = "Usr/GameServer/Task/删除任务/美味的烤兔肉.txt", sha256 = "2936e0058abba1b56c7b69a6bd5f8b19662d08fafb1c261bce158347490a8cc1", bytes = 348, encoding = "utf-8-sig")]
+script server "task\\删除任务\\美味的烤兔肉.txt" vpath "\\Task\\删除任务\\美味的烤兔肉.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($美味的烤兔肉)
+        @3 if ($美味的烤兔肉 < 2) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($美味的烤兔肉)
+            @6 SetTaskVar($美味的烤兔肉, 0)
+            @7 SendMsgToSpc("美味的烤兔肉已删除")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

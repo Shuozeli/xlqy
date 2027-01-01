@@ -1,0 +1,25 @@
+// Migrated from task\删除任务\观音托梦.txt
+#[source(path = "Usr/GameServer/Task/删除任务/观音托梦.txt", sha256 = "4b2eb352c41308dbdcfae68535f82b456df484bd843ab0b75ee74f3bbb4c5b3d", bytes = 520, encoding = "utf-8-sig")]
+script server "task\\删除任务\\观音托梦.txt" vpath "\\Task\\删除任务\\观音托梦.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "观音托梦", $dn)
+        @3 if ($dn <= 3) {
+            @4 AddTaskValue("Day", "观音托梦", 1)
+        } @5
+        @6 DelKillNpc("蝮蛇")
+        @7 DelKillNpc("水草")
+        @8 DelKillNpc("火岩精")
+        @9 DelKillNpc("蜜蜂")
+        @10 DelKillNpc("吸血蝙蝠")
+        @11 DelKillNpc("白狼")
+        @12 DelKillNpc("杀人蜂")
+        @13 DelKillNpc("多目狼蛛")
+        @14 DelKillNpc("蓝毒蛙")
+        @15 DelKillNpc("拾骨骷髅")
+        @16 DelKillNpc("石锤盗贼")
+        @17 DelKillNpc("田螺")
+        @18 DeleTaskLog($观音托梦)
+        @19 DeleTaskLog($五行变量)
+        @20 SendMsgToSpc("『观音托梦』已经重置")
+    } @21
+}

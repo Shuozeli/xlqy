@@ -1,0 +1,15 @@
+// Migrated from talk\杭州城\陈成.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/陈成.txt", sha256 = "3e4825afff88c6110702281f87922a75ed7a6b8ba21d7d218b741ef6fa268149", bytes = 695, encoding = "utf-8-sig")]
+on_talk npc("杭州城/陈成") id "talk\\杭州城\\陈成.txt" vpath "\\Talk\\杭州城\\陈成.txt" {
+    @1 proc Main {
+        @2 say("王巍", "牛牛加油……", portrait = "\\head\\城镇\\小孩\\001.Img", id = "0154dbdeab43a8f3ec094072")
+        @3 say("陈树", "大将军加油……", portrait = "\\head\\城镇\\小孩\\007.Img", id = "fea05c041affd97c9881a064")
+        @4 say("陈成", "侠客加油……", portrait = "\\head\\城镇\\小孩\\004.Img", id = "a7b769ec0cf21d3ae67c5029")
+        @5 say("主角", "你是在和我说话么?", portrait = "主角", id = "510676e8794508bdddfa40bd")
+        @6 say("王巍", "没有,我在和我的牛说话.", portrait = "\\head\\城镇\\小孩\\001.Img", id = "1cc8181c338a63f4485528fd")
+        @7 say("陈树", "我们在斗牛呢!", portrait = "\\head\\城镇\\小孩\\007.Img", id = "a7c4763b2ff020a6f980a380")
+        @8 say("陈成", "谁的牛先爬到河边,谁就娶露露当老婆!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "5518ef2f0c41c3a6f6f62d11")
+        @9 say("主角", "是这样啊,可是你们的牛在哪呢?", portrait = "主角", id = "84a68a4fe40e1d26090697da")
+        @10 say("露露", "在这!是蜗牛…………!嘻嘻!", portrait = "\\head\\城镇\\小孩\\009.Img", id = "a778b057e3442666adcbeb60")
+    } @11
+}

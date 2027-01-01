@@ -1,0 +1,506 @@
+// Migrated from talk\江陵府\工作二.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\工作二.txt", sha256 = "d5287637c4312dbe32f10fee2554ae987a8a861f505ce2ee8fe11b87c539eca0", bytes = 13390, encoding = "gb18030")]
+on_talk npc("江陵府/工作二") id "talk\\江陵府\\工作二.txt" vpath "\\Talk\\江陵府\\工作二.txt" {
+    @1 proc Main {
+        @3 CheckNpcPos("钟步修", $aa)
+        @4 if ($aa == 0) {
+            @5 return
+        } @6
+        @7 if ($犬妖为祸 >= 1) {
+            @8 call A
+            @9 return
+        } @10
+        @11 if ($蝎子祸人 >= 1) {
+            @12 call A
+            @13 return
+        } @14
+        @15 if ($豹众为寇 >= 1) {
+            @16 call A
+            @17 return
+        } @18
+        @19 if ($熊患之忧 >= 1) {
+            @20 call A
+            @21 return
+        } @22
+        @23 if ($万鳄之覆 >= 1) {
+            @24 call A
+            @25 return
+        } @26
+        @27 if ($武当除草 >= 1) {
+            @28 call A
+            @29 return
+        } @30
+        @31 if ($惑虎一族 >= 1) {
+            @32 call A
+            @33 return
+        } @34
+        @35 if ($行者之路 >= 1) {
+            @36 call A
+            @37 return
+        } @38
+        @39 if ($巫山灭象 >= 1) {
+            @40 call A
+            @41 return
+        } @42
+        @43 if ($洞庭湖水怪 >= 1) {
+            @44 call A
+            @45 return
+        } @46
+        @47 if ($超度亡灵 >= 1) {
+            @48 call A
+            @49 return
+        } @50
+        @51 if ($历精练骨 >= 1) {
+            @52 call A
+            @53 return
+        } @54
+        @56 say("钟步修", "少侠需要新的任务么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "91ca808385b2afe4b44a660c")
+        @57 prompt_choice(speaker = "主角", portrait = "主角", id = "12e670ff0ed7ac7d78f0dc48", [1 => ("08adcc478d46508651a57d83", "需要."), 2 => ("af3ccb3785b2f8a3f5c3b788", "不需要.")], args = ["主角", "主角", "需要.", "不需要.", ""])
+        @58 read_choice($s)
+        @59 if ($s == 1) {
+            @60 call viewc
+            @61 return
+        } @62
+    } @64
+    @67 proc A {
+        @69 say("钟步修", "你还有任务在身呢,想怎么处理以前的任务?", portrait = "\\head\\主角\\男主角\\015.Img", id = "8190d194fd525a38b0bcde80")
+        @70 prompt_choice(speaker = "主角", portrait = "主角", id = "fa125f9c5d74d6a1d864662e", [1 => ("2d96229eb6323a029c6405da", "提交."), 2 => ("81e91217499ee5ea68e7971d", "保留.")], args = ["主角", "主角", "提交.", "保留.", ""])
+        @71 read_choice($c)
+        @72 if ($c == 1) {
+            @73 call ftask
+            @74 return
+        } @75
+        @78 if ($c == 2) {
+            @79 say("钟步修", "那你赶快去完成任务吧", portrait = "\\head\\主角\\男主角\\015.Img", id = "e8b0ed1c5bfb64d896b110e8")
+            @80 return
+        } @81
+    } @84
+    @86 proc viewc {
+        @88 GetLevel($l)
+        @90 if ($l >= 50) {
+            @91 ChoiceTitle("请选择您想接的任务") @raw("ChoiceTitle(\"请选择您想接的任务\");")
+            @92 AddChoice("任务名称", "等级要求", "任务地点") @raw("AddChoice(\"任务名称\",\"等级要求\",\"任务地点\")")
+            @93 AddChoice("犬妖为祸", "大于50", "江陵府") @raw("AddChoice(\"犬妖为祸\",\"大于50\",\"江陵府\")")
+            @94 AddChoice("蝎子祸人", "大于50", "武陵源") @raw("AddChoice(\"蝎子祸人\",\"大于50\",\"武陵源\")")
+            @95 AddChoice("豹众为寇", "大于50", "桐柏山") @raw("AddChoice(\"豹众为寇\",\"大于50\",\"桐柏山\")")
+            @96 AddChoice("熊患之忧", "大于50", "巫山") @raw("AddChoice(\"熊患之忧\",\"大于50\",\"巫山\")")
+            @97 AddChoice("万鳄之覆", "大于50", "洞庭湖") @raw("AddChoice(\"万鳄之覆\",\"大于50\",\"洞庭湖\")")
+            @98 AddChoice("武当除草", "大于50", "武当山") @raw("AddChoice(\"武当除草\",\"大于50\",\"武当山\")")
+            @99 AddChoice("惑虎一族", "大于50", "衡山") @raw("AddChoice(\"惑虎一族\",\"大于50\",\"衡山\")")
+            @100 AddChoice("行者之路", "大于50", "桐柏山秘道") @raw("AddChoice(\"行者之路\",\"大于50\",\"桐柏山秘道\")")
+            @101 AddChoice("巫山灭象", "大于50", "巫山秘道") @raw("AddChoice(\"巫山灭象\",\"大于50\",\"巫山秘道\")")
+            @102 AddChoice("洞庭湖水怪", "大于50", "洞庭湖底") @raw("AddChoice(\"洞庭湖水怪\",\"大于50\",\"洞庭湖底\")")
+            @103 AddChoice("超度亡灵", "大于50", "武当山洞") @raw("AddChoice(\"超度亡灵\",\"大于50\",\"武当山洞\")")
+            @104 AddChoice("历精练骨", "大于50", "衡山山洞") @raw("AddChoice(\"历精练骨\",\"大于50\",\"衡山山洞\")")
+            @105 ShowChoice()
+            @106 GetChoice($tmp)
+            @107 call stask
+            @108 return
+        } @109
+    } @111
+    @114 proc stask {
+        @117 if ($tmp == 13) {
+            @119 say("钟步修", "修行之路无非修身健魄，衡山山洞出没着很多强大的妖魔鬼怪，你愿意去修炼么？", portrait = "\\head\\主角\\男主角\\015.Img", id = "d6d4da10e576fa503baa1b7e")
+            @120 prompt_choice(speaker = "主角", portrait = "主角", id = "b6e9c9a96dcbdca5cf2f1a2c", [1 => ("19d6f7ecc9439840d221c1b8", "接受"), 2 => ("a2d9fb4caf75a69231d47072", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @121 read_choice($s)
+            @122 if ($s == 1) {
+                @123 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @124 AddTaskLog("历精练骨")
+                @125 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @126 ResetKillNum($石皮鬼煞)
+                @127 ResetKillNum($凶鬼屠魔)
+                @128 ResetKillNum($白骨女妖)
+                @129 ResetKillNum($无头战甲魔)
+                @130 SetTaskVar($历精练骨, 1)
+                @131 return
+            } @132
+            @133 return
+        } @134
+        @137 if ($tmp == 12) {
+            @139 say("钟步修", "武当山洞游走着众多冤魂孤鬼，需要清心之人前去超度，你愿意么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "bdeb91f1db4a9479bef5678b")
+            @140 prompt_choice(speaker = "主角", portrait = "主角", id = "f90b0a892a04a2191ae53aab", [1 => ("48bf74f00dd4229d65ed352c", "接受"), 2 => ("5c57b23a60b2e5cde9f10a6b", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @141 read_choice($s)
+            @142 if ($s == 1) {
+                @143 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @144 AddTaskLog("超度亡灵")
+                @145 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @146 ResetKillNum($无头行尸)
+                @147 ResetKillNum($石化僵尸)
+                @148 ResetKillNum($游魂)
+                @149 SetTaskVar($超度亡灵, 1)
+                @150 return
+            } @151
+            @152 return
+        } @153
+        @156 if ($tmp == 11) {
+            @158 say("钟步修", "最近洞庭湖附近的居民常说看到湖中有水怪，其实那些让人惊悚的是水中之物幻化的妖怪，你愿意帮忙清理一下么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "cce13e7720e7ffa90fdf9fd5")
+            @159 prompt_choice(speaker = "主角", portrait = "主角", id = "b5a79c10e9ba32fc39030a6a", [1 => ("aeb01cfde04938168c6b5751", "接受"), 2 => ("44b445b59fff5268debf0aa2", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @160 read_choice($s)
+            @161 if ($s == 1) {
+                @162 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @163 AddTaskLog("洞庭湖水怪")
+                @164 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @165 ResetKillNum($金鱼妖)
+                @166 ResetKillNum($青鱼妖)
+                @167 ResetKillNum($巡湖虾兵)
+                @168 ResetKillNum($绿毛水龟)
+                @169 SetTaskVar($洞庭湖水怪, 1)
+                @170 return
+            } @171
+            @172 return
+        } @173
+        @175 if ($tmp == 10) {
+            @177 say("钟步修", "巫山秘道里栖居着一些邪恶象怪，他们常常危害附近百姓，大侠愿意前去消灭他们么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "0e3dabe4ad69d7ecdbbf5eb3")
+            @178 prompt_choice(speaker = "主角", portrait = "主角", id = "d4e30cfbae3f04a0c7c10914", [1 => ("7b96db510f1af97bbe540d59", "接受"), 2 => ("b556ea76a0c86e7ef5e81d57", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @179 read_choice($s)
+            @180 if ($s == 1) {
+                @181 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @182 AddTaskLog("巫山灭象")
+                @183 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @184 ResetKillNum($石锤象魔)
+                @185 ResetKillNum($大力象魔)
+                @186 SetTaskVar($巫山灭象, 1)
+                @187 return
+            } @188
+            @189 return
+        } @190
+        @193 if ($tmp == 9) {
+            @195 say("钟步修", "桐柏山秘道是一个修行者常去的修行之所，那里有很厉害的怪物。你想前去修行么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "0b5cfe63aceb4e53ba861a0f")
+            @196 prompt_choice(speaker = "主角", portrait = "主角", id = "e66d2aa1b3e18d3667dbc541", [1 => ("8895fd721b2b0c16c5814195", "接受"), 2 => ("068fc9d5d0784f92ce1644dc", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @197 read_choice($s)
+            @198 if ($s == 1) {
+                @199 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @200 AddTaskLog("行者之路")
+                @201 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @202 ResetKillNum($狼牙猪妖)
+                @203 ResetKillNum($白猪妖)
+                @204 ResetKillNum($黑猪妖)
+                @205 ResetKillNum($黑狼妖)
+                @206 ResetKillNum($双斧猪妖)
+                @207 SetTaskVar($行者之路, 1)
+                @208 return
+            } @209
+            @210 return
+        } @211
+        @213 if ($tmp == 8) {
+            @215 say("钟步修", "衡山白虎，性情本善。但污秽之物蛊惑于它。导致人们越来越惧怕白虎，你愿意前往消灭蛊惑一族么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "f188d162fac4b0048b1b5118")
+            @216 prompt_choice(speaker = "主角", portrait = "主角", id = "6cd3b218514442ddf3509dfe", [1 => ("f2458388cb6a277459469ff0", "接受"), 2 => ("35ba472271802b44258362d5", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @217 read_choice($s)
+            @218 if ($s == 1) {
+                @219 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @220 AddTaskLog("惑虎一族")
+                @221 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @222 ResetKillNum($羊头妖人)
+                @223 ResetKillNum($土匪)
+                @224 SetTaskVar($惑虎一族, 1)
+                @225 return
+            } @226
+            @227 return
+        } @228
+        @230 if ($tmp == 7) {
+            @232 say("钟步修", "武当山最近很不太平，很多植物修炼成精，对踏访仙山的游客很是不利。你愿意前往清剿它们么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "b7a3745f429e88a40a716a57")
+            @233 prompt_choice(speaker = "主角", portrait = "主角", id = "9f1aa6c10e08ea21f77619a2", [1 => ("7842d678154773f808029cff", "接受"), 2 => ("046b44c2caa179e9c7571907", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @234 read_choice($s)
+            @235 if ($s == 1) {
+                @236 AddTaskLog("武当除草")
+                @237 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @238 ResetKillNum($古木精)
+                @239 ResetKillNum($走路草)
+                @240 ResetKillNum($野菊精)
+                @241 ResetKillNum($麦草精)
+                @242 SetTaskVar($武当除草, 1)
+                @243 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @244 return
+            } @245
+            @246 return
+        } @247
+        @249 if ($tmp == 6) {
+            @251 say("钟步修", "洞庭湖的鳄鱼泛滥了，多则祸。你愿意前往帮助消灭鳄鱼么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "abef34fe6361a064de67f57c")
+            @252 prompt_choice(speaker = "主角", portrait = "主角", id = "bbf194fafb558dfe28b810c3", [1 => ("4e49e0b7970c0af496f585b4", "接受"), 2 => ("ea6c36f93a444b1df3457eb9", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @253 read_choice($s)
+            @254 if ($s == 1) {
+                @255 AddTaskLog("万鳄之覆")
+                @256 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @257 ResetKillNum($猛鳄)
+                @258 ResetKillNum($食人鳄)
+                @259 ResetKillNum($绿皮鳄)
+                @260 ResetKillNum($独角妖鳄)
+                @261 SetTaskVar($万鳄之覆, 1)
+                @262 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @263 return
+            } @264
+            @265 return
+        } @266
+        @268 if ($tmp == 5) {
+            @270 say("钟步修", "巫山上的熊最近可能受到妖魔的魔化，到处伤人。你愿意前往清理熊患么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "24b7038d42ada8cc30d315aa")
+            @271 prompt_choice(speaker = "主角", portrait = "主角", id = "721f51068232d6c41171246d", [1 => ("f64fda5c9bd679a9015fca1d", "接受"), 2 => ("4f4f5ebdd6e2f3d1712c4488", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @272 read_choice($s)
+            @273 if ($s == 1) {
+                @274 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @275 AddTaskLog("熊患之忧")
+                @276 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @277 ResetKillNum($黑熊)
+                @278 ResetKillNum($白熊)
+                @279 ResetKillNum($灰熊)
+                @280 SetTaskVar($熊患之忧, 1)
+                @281 return
+            } @282
+            @283 return
+        } @284
+        @286 if ($tmp == 4) {
+            @288 say("钟步修", "桐柏山的豹子经常袭击来往商贾，商人们很怕路过桐柏山。你愿意帮忙除掉一些豹子么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "54f2faf66ebacb7061480d17")
+            @289 prompt_choice(speaker = "主角", portrait = "主角", id = "0cf2a83b220649f139e3d648", [1 => ("42cad1abb8856c9710e47c59", "接受"), 2 => ("29dac08e83856c39ad1c456f", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @290 read_choice($s)
+            @291 if ($s == 1) {
+                @292 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @293 ResetKillNum($白豹)
+                @294 ResetKillNum($黑豹)
+                @295 ResetKillNum($花斑豹)
+                @296 ResetKillNum($影豹)
+                @297 AddTaskLog("豹众为寇")
+                @298 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @299 SetTaskVar($豹众为寇, 1)
+                @300 return
+            } @301
+            @302 return
+        } @303
+        @305 if ($tmp == 3) {
+            @307 say("钟步修", "蝎子在武陵源到处横行，它们吸收了日月之华，但是却并不安分。你愿意帮忙消灭蝎子么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "896301e0d3a0d6ed0f9aa530")
+            @308 prompt_choice(speaker = "主角", portrait = "主角", id = "2a2a769de697b549b49e4434", [1 => ("eddf4c55307912daa761eebc", "接受"), 2 => ("99e55a2ab8fa09ded488b38b", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @309 read_choice($s)
+            @310 if ($s == 1) {
+                @311 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @312 AddTaskLog("蝎子祸人")
+                @313 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @314 ResetKillNum($野蝎子)
+                @315 SetTaskVar($蝎子祸人, 1)
+                @316 return
+            } @317
+            @318 return
+        } @319
+        @321 if ($tmp == 2) {
+            @323 say("钟步修", "江陵城外的犬妖常常袭击外出远足的小朋友，你愿意帮忙杀掉犬妖么?", portrait = "\\head\\主角\\男主角\\015.Img", id = "ee83d9f6bd1a1977a6864a01")
+            @324 prompt_choice(speaker = "主角", portrait = "主角", id = "d0eb740128aec33203aeea49", [1 => ("748c44c4229148a5f3c6ed7c", "愿意."), 2 => ("63fa3be0c21c176de31de648", "不愿意.")], args = ["主角", "主角", "愿意.", "不愿意.", ""])
+            @325 read_choice($s)
+            @326 if ($s == 1) {
+                @327 run_task("\\task\\特殊任务\\循环\\计时控制.txt", target = "task\\特殊任务\\循环\\计时控制.txt", resolution = "resolved")
+                @328 AddTaskLog("犬妖为祸")
+                @329 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @330 ResetKillNum($狼犬妖)
+                @331 SetTaskVar($犬妖为祸, 1)
+                @332 return
+            } @333
+            @334 return
+        } @335
+    } @337
+    @342 proc ftask {
+        @344 if ($犬妖为祸 == 1) {
+            @347 if ($狼犬妖 < 13) {
+                @348 say("钟步修", "你杀的狼犬妖的数量还不够呢.", portrait = "\\head\\主角\\男主角\\015.Img", id = "3017e23e2d90b98d627e679e")
+                @349 return
+            } @350
+            @352 say("钟步修", "狼犬妖果然不是你的对手.", portrait = "\\head\\主角\\男主角\\015.Img", id = "bb7d0a794a02b5d7f21efb57")
+            @353 run_task("\\task\\特殊任务\\循环\\犬妖为祸奖励.txt", target = "task\\特殊任务\\循环\\犬妖为祸奖励.txt", resolution = "resolved")
+            @354 return
+        } @355
+        @357 if ($蝎子祸人 == 1) {
+            @359 if ($野蝎子 < 14) {
+                @360 say("钟步修", "蝎子祸人的任务就那么难?", portrait = "\\head\\主角\\男主角\\015.Img", id = "1e84abe92fc8484bcd757bbe")
+                @361 return
+            } @362
+            @364 say("钟步修", "你是一个值得信任的人.", portrait = "\\head\\主角\\男主角\\015.Img", id = "00f8b1bb61fe01c1665b678d")
+            @365 run_task("\\task\\特殊任务\\循环\\蝎子祸人奖励.txt", target = "task\\特殊任务\\循环\\蝎子祸人奖励.txt", resolution = "resolved")
+            @366 return
+        } @367
+        @370 if ($豹众为寇 == 1) {
+            @372 if ($白豹 < 4) {
+                @373 say("钟步修", "豹众为寇的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "df8d50d586b9c1091d1c9d41")
+                @374 return
+            } @375
+            @376 if ($黑豹 < 4) {
+                @377 say("钟步修", "豹众为寇的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "3a3b3562bd1605564cd4455d")
+                @378 return
+            } @379
+            @380 if ($影豹 < 4) {
+                @381 say("钟步修", "豹众为寇的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "83e3dd7415a30a7d579a9e0a")
+                @382 return
+            } @383
+            @384 if ($花斑豹 < 4) {
+                @385 say("钟步修", "豹众为寇的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "7fd64e30c510e498dc6d68f2")
+                @386 return
+            } @387
+            @388 say("钟步修", "谢谢你的帮助,豹带来的祸害已经很小了。", portrait = "\\head\\主角\\男主角\\015.Img", id = "34207ba23c27126c5fc737ea")
+            @389 run_task("\\task\\特殊任务\\循环\\豹众为寇奖励.txt", target = "task\\特殊任务\\循环\\豹众为寇奖励.txt", resolution = "resolved")
+            @390 return
+        } @391
+        @394 if ($熊患之忧 == 1) {
+            @396 if ($灰熊 < 5) {
+                @397 say("钟步修", "熊患之忧的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "da60ddf9044a0fa68912e855")
+                @398 return
+            } @399
+            @400 if ($黑熊 < 5) {
+                @401 say("钟步修", "熊患之忧的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "d1097554a4af72e5e8da8aab")
+                @402 return
+            } @403
+            @404 if ($白熊 < 5) {
+                @405 say("钟步修", "熊患之忧的任务还没完成?", portrait = "\\head\\主角\\男主角\\015.Img", id = "209b21723c76af285c3548c3")
+                @406 return
+            } @407
+            @409 say("钟步修", "谢谢你，你不愧是我弟弟推荐的人。", portrait = "\\head\\主角\\男主角\\015.Img", id = "207fc6f32898d784e6208301")
+            @410 run_task("\\task\\特殊任务\\循环\\熊患之忧奖励.txt", target = "task\\特殊任务\\循环\\熊患之忧奖励.txt", resolution = "resolved")
+            @411 return
+        } @412
+        @414 if ($万鳄之覆 == 1) {
+            @417 if ($猛鳄 < 4) {
+                @418 say("钟步修", "万鳄之覆的任务你没有完成啊.", portrait = "\\head\\主角\\男主角\\015.Img", id = "8a6d38302aa0bc189ee557c8")
+                @419 return
+            } @420
+            @421 if ($食人鳄 < 4) {
+                @422 say("钟步修", "万鳄之覆的任务你没有完成啊.", portrait = "\\head\\主角\\男主角\\015.Img", id = "db7da735fa0f52107d066230")
+                @423 return
+            } @424
+            @425 if ($绿皮鳄 < 4) {
+                @426 say("钟步修", "万鳄之覆的任务你没有完成啊.", portrait = "\\head\\主角\\男主角\\015.Img", id = "a3453839d0fbca95f9ef51b8")
+                @427 return
+            } @428
+            @429 if ($独角妖鳄 < 4) {
+                @430 say("钟步修", "万鳄之覆的任务你没有完成啊.", portrait = "\\head\\主角\\男主角\\015.Img", id = "9a93142329df6ecea4aa319f")
+                @431 return
+            } @432
+            @434 say("钟步修", "鳄鱼终于得到了一些控制,谢谢你.", portrait = "\\head\\主角\\男主角\\015.Img", id = "6e65bee09162e8fbb73639a2")
+            @435 run_task("\\task\\特殊任务\\循环\\万鳄之覆奖励.txt", target = "task\\特殊任务\\循环\\万鳄之覆奖励.txt", resolution = "resolved")
+            @436 return
+        } @437
+        @440 if ($武当除草 == 1) {
+            @441 if ($古木精 < 4) {
+                @442 say("钟步修", "武当除草的任务还没完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "6384a52097a8b27dd16e78db")
+                @443 return
+            } @444
+            @445 if ($走路草 < 4) {
+                @446 say("钟步修", "武当除草的任务还没完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "012e4490fab8f251287cd82b")
+                @447 return
+            } @448
+            @449 if ($野菊精 < 4) {
+                @450 say("钟步修", "武当除草的任务还没完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "c61704b958ef2575d69f67ae")
+                @451 return
+            } @452
+            @453 if ($麦草精 < 4) {
+                @454 say("钟步修", "武当除草的任务还没完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "7088f95dbdf25e860a86b306")
+                @455 return
+            } @456
+            @458 say("钟步修", "少侠侠义之气果然非同一般.", portrait = "\\head\\主角\\男主角\\015.Img", id = "e196631900edd8ed9e3e6ccd")
+            @459 run_task("\\task\\特殊任务\\循环\\武当除草奖励.txt", target = "task\\特殊任务\\循环\\武当除草奖励.txt", resolution = "resolved")
+            @460 return
+        } @461
+        @463 if ($惑虎一族 == 1) {
+            @466 if ($羊头妖人 < 8) {
+                @467 say("钟步修", "惑虎一族的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "f85d53a1a7b5dc9189df097f")
+                @468 return
+            } @469
+            @470 if ($土匪 < 8) {
+                @471 say("钟步修", "惑虎一族的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "5b16914907d21b5c405c8025")
+                @472 return
+            } @473
+            @475 say("钟步修", "你是一个值得信任的人.", portrait = "\\head\\主角\\男主角\\015.Img", id = "db6798b3581f790fdd91f028")
+            @476 run_task("\\task\\特殊任务\\循环\\惑虎一族奖励.txt", target = "task\\特殊任务\\循环\\惑虎一族奖励.txt", resolution = "resolved")
+            @477 return
+        } @478
+        @481 if ($行者之路 == 1) {
+            @483 if ($狼牙猪妖 < 3) {
+                @484 say("钟步修", "行者之路的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "973ae54839ad1befe0594d97")
+                @485 return
+            } @486
+            @487 if ($白猪妖 < 3) {
+                @488 say("钟步修", "行者之路的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "5e67a63fe2eafa5fde787c70")
+                @489 return
+            } @490
+            @491 if ($黑猪妖 < 3) {
+                @492 say("钟步修", "行者之路的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "a379f73d160aee51d472f270")
+                @493 return
+            } @494
+            @495 if ($黑狼妖 < 3) {
+                @496 say("钟步修", "行者之路的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "dd221dfde4c66c501b161cb1")
+                @497 return
+            } @498
+            @499 if ($双斧猪妖 < 3) {
+                @500 say("钟步修", "行者之路的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "9b20c5b6f3753cc3e842c451")
+                @501 return
+            } @502
+            @504 say("钟步修", "修行之路漫漫，希望少侠继续努力。", portrait = "\\head\\主角\\男主角\\015.Img", id = "375a4ecfea0a624886841027")
+            @505 run_task("\\task\\特殊任务\\循环\\行者之路奖励.txt", target = "task\\特殊任务\\循环\\行者之路奖励.txt", resolution = "resolved")
+            @506 return
+        } @507
+        @511 if ($巫山灭象 == 1) {
+            @513 if ($石锤象魔 < 7) {
+                @514 say("钟步修", "巫山灭象的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "19c2fa2ba9bfccc78c248bf3")
+                @515 return
+            } @516
+            @517 if ($大力象魔 < 7) {
+                @518 say("钟步修", "巫山灭象的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "0705b3303e27d7a309b3d9b9")
+                @519 return
+            } @520
+            @521 say("钟步修", "干得漂亮。", portrait = "\\head\\主角\\男主角\\015.Img", id = "fb89452a9727b44eeb93ae30")
+            @522 run_task("\\task\\特殊任务\\循环\\巫山灭象奖励.txt", target = "task\\特殊任务\\循环\\巫山灭象奖励.txt", resolution = "resolved")
+            @523 return
+        } @524
+        @526 if ($洞庭湖水怪 == 1) {
+            @528 if ($金鱼妖 < 4) {
+                @529 say("钟步修", "洞庭湖水怪的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "047c4c99ac688f9e7d7bd048")
+                @530 return
+            } @531
+            @532 if ($青鱼妖 < 4) {
+                @533 say("钟步修", "洞庭湖水怪的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "44c54ce7cce2122710ac602c")
+                @534 return
+            } @535
+            @536 if ($巡湖虾兵 < 4) {
+                @537 say("钟步修", "洞庭湖水怪的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "092cbd4232d6ed914bc043b4")
+                @538 return
+            } @539
+            @540 if ($绿毛水龟 < 4) {
+                @541 say("钟步修", "洞庭湖水怪的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "1530aecf29d6ce0f999cc6e2")
+                @542 return
+            } @543
+            @545 say("钟步修", "水怪的事情原来如此啊。", portrait = "\\head\\主角\\男主角\\015.Img", id = "0f9eeae76b181a10899dd8cb")
+            @546 run_task("\\task\\特殊任务\\循环\\洞庭湖水怪奖励.txt", target = "task\\特殊任务\\循环\\洞庭湖水怪奖励.txt", resolution = "resolved")
+            @547 return
+        } @548
+        @551 if ($超度亡灵 == 1) {
+            @553 if ($游魂 < 5) {
+                @554 say("钟步修", "超度亡灵的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "1c27bedc7e9718524500ab6b")
+                @555 return
+            } @556
+            @557 if ($无头行尸 < 5) {
+                @558 say("钟步修", "超度亡灵的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "64af13099e48a66a295bb030")
+                @559 return
+            } @560
+            @561 if ($石化僵尸 < 5) {
+                @562 say("钟步修", "超度亡灵的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "b44a60a24db4a2ff4d47943d")
+                @563 return
+            } @564
+            @567 say("钟步修", "超度也是善事。少侠不必介怀。", portrait = "\\head\\主角\\男主角\\015.Img", id = "5478f0385233ec3dbf14119a")
+            @568 run_task("\\task\\特殊任务\\循环\\超度亡灵奖励.txt", target = "task\\特殊任务\\循环\\超度亡灵奖励.txt", resolution = "resolved")
+            @569 return
+        } @570
+        @572 if ($历精练骨 == 1) {
+            @574 if ($无头战甲魔 < 4) {
+                @575 say("钟步修", "历精练骨的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "b0a7bd85e626be5e666c492c")
+                @576 return
+            } @577
+            @578 if ($白骨女妖 < 4) {
+                @579 say("钟步修", "历精练骨的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "fecc6d9d3fa745df400a4114")
+                @580 return
+            } @581
+            @582 if ($石皮鬼煞 < 4) {
+                @583 say("钟步修", "历精练骨的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "f94d6eba263c09a3d61260f8")
+                @584 return
+            } @585
+            @586 if ($凶鬼屠魔 < 4) {
+                @587 say("钟步修", "历精练骨的任务你还没有完成.你是骗不了我的.", portrait = "\\head\\主角\\男主角\\015.Img", id = "1076ecebec60c0536ff3bb6b")
+                @588 return
+            } @589
+            @590 say("钟步修", "身体是革命的本钱。少侠身体强健，必定能成大事。", portrait = "\\head\\主角\\男主角\\015.Img", id = "335a76aa7726bc7cb049f305")
+            @591 run_task("\\task\\特殊任务\\循环\\历精练骨奖励.txt", target = "task\\特殊任务\\循环\\历精练骨奖励.txt", resolution = "resolved")
+            @592 return
+        } @593
+    } @595
+}

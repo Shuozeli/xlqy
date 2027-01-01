@@ -1,0 +1,37 @@
+// Migrated from task\江陵府\五毒虫痴的奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/五毒虫痴的奖励2.txt", sha256 = "c1bdf8eae1d3a4e6ed46030b9b9244968586fa879c116e0c49958131ac8ea6b2", bytes = 660, encoding = "utf-8-sig")]
+script server "task\\江陵府\\五毒虫痴的奖励2.txt" vpath "\\Task\\江陵府\\五毒虫痴的奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 55) {
+            @4 return
+        } @5
+        @6 GetTaskLog($魔虫末日)
+        @7 GetKillNum($虫精)
+        @8 if ($魔虫末日 == 0) {
+            @9 SetKillNum($虫精, 0)
+            @10 AddEffect("\\Skill\\效果\\任务\\001.txt")
+            @11 SetTaskLog($魔虫末日, 1)
+            @12 SetTaskVar($魔虫末日, 1)
+            @13 return
+        } @14
+        @16 if ($魔虫末日 == 1) {
+            @17 if ($虫精 < 27) {
+                @18 return
+            } @19
+            @20 GiveGold(1000)
+            @21 AddExp(62500)
+            @22 AddFame(1)
+            @23 SetTaskLog($魔虫末日, 2)
+            @24 SetTaskVar($魔虫末日, 2)
+            @25 DelKillNpc("虫精")
+            @26 DelTaskVar("魔虫末日")
+            @27 DelTaskVar("五毒虫痴")
+            @28 DelTaskVar("治标之方")
+            @29 DelTaskVar("衡山虫怪")
+            @30 DelTaskVar("朽木之谜")
+            @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @33 return
+        } @34
+    } @36
+}

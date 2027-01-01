@@ -1,0 +1,50 @@
+// Migrated from talk\杭州城\于季.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/于季.txt", sha256 = "85d97705e8c5b1fb7eb7bbb73719f35583e4ad8c2050fee96e360cb14817763b", bytes = 2260, encoding = "utf-8-sig")]
+on_talk npc("杭州城/于季") id "talk\\杭州城\\于季.txt" vpath "\\Talk\\杭州城\\于季.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("于季失信", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("于季", "新鲜的西湖鲤鱼,识货的快来买,多买了少算钱,各位走一走看一看了!!", portrait = "\\head\\城镇\\路人\\024.Img", id = "634241145b741a5c317de0f8")
+            @5 return
+        } @6
+        @7 GetLevel($等级)
+        @8 if ($等级 < 20) {
+            @9 say("于季", "新鲜的西湖鲤鱼,识货的快来买,多买了少算钱,各位走一走看一看了!!", portrait = "\\head\\城镇\\路人\\024.Img", id = "db4b535e6ee9c0a4f4805d68")
+            @10 return
+        } @11
+        @12 if ($于季失信 == 0) {
+            @13 say("于季", "我卖了一辈子鱼,从来没有这么晦气过!", portrait = "\\head\\城镇\\路人\\024.Img", id = "5a458fee31e6c94159da2419")
+            @14 say("主角", "一大早垂头丧气的,到底是怎么回事?", portrait = "主角", id = "46c165491141a41223c4842b")
+            @15 say("于季", "我做生意是出了名的诚实守信,这次收了<color=255,128,0>雁荡山</color>一个商户的订金,说好了给人家送货上门.谁知道连续三次把鱼送到雁荡山附近,都被斑纹虎抢走了鱼筐.真是气死我了.", portrait = "\\head\\城镇\\路人\\024.Img", id = "264ccebc4951c6dca37eaf3a")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "4f5a824ec80cae7a967bee3c", [1 => ("06949a0c5adfa4c3b238f905", "我帮你夺回那些鱼吧."), 2 => ("fd62d43e858c56658f85d346", "这个我可帮不了你,斑纹虎太厉害了.")], args = ["主角", "主角", "我帮你夺回那些鱼吧.", "这个我可帮不了你,斑纹虎太厉害了.", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "我帮你夺回那些鱼吧.", portrait = "主角", id = "d0bf0bccacfa1b077a0ff8e9")
+                @20 say("于季", "全靠你了,总共损失了<color=255,128,0>15条鲜草鱼</color>,请你务必找回来.我马上派人给商户送信,让他来这里取货,大不了我赔给他双倍订金.", portrait = "\\head\\城镇\\路人\\024.Img", id = "dcdfc5043c45a91036802a8d")
+                @21 SetTaskVar($于季失信, 1)
+                @22 AddTaskLog("于季失信")
+                @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @24 return
+            } @25
+            @26 if ($Sel == 2) {
+                @27 say("主角", "这个我可帮不了你,斑纹虎太厉害了.", portrait = "主角", id = "22796637d68b4b562a68bc9b")
+                @28 say("于季", "唉!晦气!真是晦气!", portrait = "\\head\\城镇\\路人\\024.Img", id = "35c24a87108a9387590f1a2f")
+                @29 return
+            } @30
+        } @31
+        @32 if ($于季失信 == 1) {
+            @33 GetItem("鲜草鱼", 15, $xcy)
+            @34 if ($xcy < 15) {
+                @35 say("于季", "损失的这<color=255,128,0>15条鲜草鱼</color>还没有找到吗?", portrait = "\\head\\城镇\\路人\\024.Img", id = "c256ee8b00047b52ab79bf5e")
+                @36 return
+            } @37
+            @38 say("于季", "唉,没想到老虎也和猫一样喜欢偷鱼吃,这次的买卖真是亏大了.无论如何要谢谢你,这点小意思请收下.", portrait = "\\head\\城镇\\路人\\024.Img", id = "2717f7f9b2784a821acf22ca")
+            @39 run_task("\\Task\\杭州城\\于季的奖励.txt", target = "task\\杭州城\\于季的奖励.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @42 if ($于季失信 > 1) {
+            @43 say("于季", "新鲜的西湖鲤鱼,识货的快来买,多买了少算钱,各位走一走看一看了!!", portrait = "\\head\\城镇\\路人\\024.Img", id = "25d07a6766736473e5752b85")
+            @44 return
+        } @45
+    } @46
+}

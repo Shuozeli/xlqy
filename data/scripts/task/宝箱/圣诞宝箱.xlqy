@@ -1,0 +1,88 @@
+// Migrated from task\宝箱\圣诞宝箱.txt
+#[source(path = "Usr/GameServer/Task/宝箱/圣诞宝箱.txt", sha256 = "f8e346954b36579e62b43c92f86497dce6c31bf19d2d64dc80ae93a85aa8967b", bytes = 2308, encoding = "utf-8-sig")]
+script server "task\\宝箱\\圣诞宝箱.txt" vpath "\\Task\\宝箱\\圣诞宝箱.txt" {
+    @1 proc Main {
+        @2 if ($圣诞宝箱 == 0) {
+            @3 SendMsgToSpc("没有打开圣诞宝箱")
+            @4 return
+        } @5
+        @7 DelTaskLog($圣诞宝箱)
+        @8 Random($sd, 6000)
+        @9 if ($sd == 17) {
+            @10 MsgLog("圣诞活动", "打开圣诞宝箱，获得圣诞大礼包1个")
+            @11 SendMsgToWorld("恭喜『%s』打开圣诞宝箱，获得圣诞大礼包1个。")
+            @12 SetItemDate(7)
+            @13 GiveItem("圣诞大礼包", 1, 1)
+        } @14
+        @15 Random($pt, 3)
+        @16 if ($pt == 1) {
+            @17 call A
+            @18 return
+        } @19
+        @21 if ($pt == 2) {
+            @22 call B
+            @23 return
+        } @24
+        @26 if ($pt == 3) {
+            @27 call C
+            @28 return
+        } @29
+    } @30
+    @33 proc A {
+        @34 Random($R1, 600)
+        @35 if ($R1 == 2) {
+            @36 SendMsgToWorld("恭喜『%s』打开圣诞宝箱获得10万经验奖励")
+            @37 MsgLog("圣诞活动", "打开圣诞宝箱，获得10万经验奖励")
+            @38 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @39 AddExp(100000)
+            @40 return
+        } @41
+        @42 Random($R1, 60)
+        @43 if ($R1 == 6) {
+            @44 SendMsgToWorld("恭喜『%s』打开圣诞宝箱获得1万经验奖励")
+            @45 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @46 AddExp(10000)
+            @47 return
+        } @48
+        @50 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+        @51 AddExp(1000)
+    } @52
+    @55 proc B {
+        @56 Random($R1, 600)
+        @57 if ($R1 == 12) {
+            @58 SendMsgToWorld("恭喜『%s』打开圣诞宝箱获得1万元神奖励")
+            @59 MsgLog("圣诞活动", "打开圣诞宝箱，获得1万元神奖励")
+            @60 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @61 AddNumen(10000)
+            @62 return
+        } @63
+        @64 Random($R1, 60)
+        @65 if ($R1 == 3) {
+            @66 SendMsgToWorld("恭喜『%s』打开圣诞宝箱获得1000元神奖励")
+            @67 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @68 AddNumen(1000)
+            @69 return
+        } @70
+        @72 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+        @73 AddNumen(100)
+    } @74
+    @77 proc C {
+        @78 Random($R1, 600)
+        @79 if ($R1 == 3) {
+            @80 SendMsgToWorld("恭喜『%s』打开圣诞宝箱获得10万金钱奖励")
+            @81 MsgLog("圣诞活动", "打开圣诞宝箱，获得10万金钱奖励")
+            @82 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+            @83 GiveGold(100000)
+            @84 return
+        } @85
+        @86 Random($R1, 60)
+        @87 if ($R1 == 8) {
+            @88 SendMsgToWorld("恭喜『%s』打开圣诞宝箱获得1万金钱奖励")
+            @89 AddEffect("\\Skill\\效果\\烟花\\006.txt")
+            @90 GiveGold(10000)
+            @91 return
+        } @92
+        @94 AddEffect("\\Skill\\效果\\烟花\\007.txt")
+        @95 GiveGold(1000)
+    } @96
+}

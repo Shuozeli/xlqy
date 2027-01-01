@@ -1,0 +1,41 @@
+// Migrated from task\江陵府\意气素霓生.txt
+#[source(path = "Usr/GameServer/Task/江陵府/意气素霓生.txt", sha256 = "f85b0d5240e45dd81745e08f4ce19f77a460f8693cd3b108f12bae6723421c5d", bytes = 751, encoding = "utf-8-sig")]
+script server "task\\江陵府\\意气素霓生.txt" vpath "\\Task\\江陵府\\意气素霓生.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 57) {
+            @4 return
+        } @5
+        @6 GetTaskLog($意气素霓生)
+        @8 if ($意气素霓生 == 0) {
+            @9 SetTaskLog($意气素霓生, 1)
+            @10 SetTaskVar($意气素霓生, 2)
+            @11 return
+        } @12
+        @14 if ($意气素霓生 == 1) {
+            @15 GetItem("土匪的斗笠", 20, $dl)
+            @16 if ($dl < 20) {
+                @17 return
+            } @18
+            @19 TakeItem("土匪的斗笠", 20)
+            @20 GiveGold(700)
+            @21 AddExp(62000)
+            @22 AddFame(1)
+            @23 SetTaskLog($意气素霓生, 2)
+            @24 SetTaskVar($意气素霓生, 3)
+            @25 DelTaskVar("意气素霓生")
+            @26 DelTaskVar("五岳倒为轻")
+            @27 DelTaskVar("脱剑膝前横")
+            @28 DelTaskVar("银鞍照白马")
+            @29 GetSex($S)
+            @30 if ($S == 0) {
+                @31 GiveTaskItem("苍山点翠", 1, 0, 18087938)
+            } @32
+            @33 if ($S == 1) {
+                @34 GiveTaskItem("五色项链", 1, 0, 18087938)
+            } @35
+            @36 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @37 return
+        } @38
+    } @39
+}

@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\幕后真凶.txt
+#[source(path = "Usr/GameServer/Task/删除任务/幕后真凶.txt", sha256 = "7b0e2d99171f35d674840a3107413fd8d46175a233a45db437834a25ea2631cc", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\幕后真凶.txt" vpath "\\Task\\删除任务\\幕后真凶.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($幕后真凶)
+        @3 if ($幕后真凶 >= 4) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($幕后真凶)
+        @8 SetTaskVar($幕后真凶, 0)
+        @9 SendMsgToSpc("幕后真凶已删除")
+    } @10
+}

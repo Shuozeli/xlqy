@@ -1,0 +1,16 @@
+// Migrated from talk\杭州城\詹天师.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\詹天师.txt", sha256 = "dafefccfe0b6d6cc03e356ea2b45347c881c32ce7763beedecb745494da0d27e", bytes = 637, encoding = "gb18030")]
+on_talk npc("杭州城/詹天师") id "talk\\杭州城\\詹天师.txt" vpath "\\Talk\\杭州城\\詹天师.txt" {
+    @1 proc Main {
+        @3 say("詹天师", "少侠可是要进黄鹤楼的地下迷宫？", portrait = "\\head\\天宫\\003.Img", id = "b576650fdeade84c7bb0be78")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "f04a79c975fcb9366abcaa33", [1 => ("ab8c910ae28c9d36d2fa35c4", "正是，你是？"), 2 => ("77381784ffb63ca6962e2b92", "听说那里有去无回，我还是看看再说")], args = ["主角", "主角", "正是，你是？", "听说那里有去无回，我还是看看再说", ""])
+        @5 read_choice($s)
+        @6 if ($s == 2) {
+            @7 return
+        } @8
+        @9 say("詹天师", "少侠可知此地下迷宫的底细？下面机关密布，魔怪甚多，又以五行八卦之法设置了迷宫，可是有去无回的凶险之地啊！即便如此，少侠仍然愿意一窥究竟？", portrait = "\\head\\天宫\\003.Img", id = "cc47abc1ccdaec1b1862e18f")
+        @10 say("主角", "那是自然。", portrait = "主角", id = "3387eafa09c57749a8cc4d7f")
+        @11 say("詹天师", "那好，我这就送少侠进去，迷宫中先天八卦以五行相生之法入之，后天八卦则以五行相克之法入之。金为上，木为左，水为右，火为左下，土为右下。切记！", portrait = "\\head\\天宫\\003.Img", id = "4bf3d97e4576c36f54e20c35")
+        @12 run_task("\\task\\活动\\詹天师奖励.txt", target = "task\\活动\\詹天师奖励.txt", resolution = "resolved")
+    } @14
+}

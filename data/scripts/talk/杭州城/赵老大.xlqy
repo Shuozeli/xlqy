@@ -1,0 +1,14 @@
+// Migrated from talk\杭州城\赵老大.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/赵老大.txt", sha256 = "d85736f146a3f640ad060056e41a4ca7839e607b264b2cb03cabd8656254e875", bytes = 692, encoding = "utf-8-sig")]
+on_talk npc("杭州城/赵老大") id "talk\\杭州城\\赵老大.txt" vpath "\\Talk\\杭州城\\赵老大.txt" {
+    @1 proc Main {
+        @2 say("赵老大", "客官您看此剑如何啊?", portrait = "\\head\\城镇\\路人\\019.Img", id = "0706076ffd172efd98f3f12a")
+        @3 say("主角", "嗯!不错!好剑!", portrait = "主角", id = "8ec5209c53d043cb3dc7b3d9")
+        @4 say("赵老大", "您再好好看看!", portrait = "\\head\\城镇\\路人\\019.Img", id = "4156995d1e809979866700d3")
+        @5 say("主角", "嗯!不错!寒光闪现,果然好剑!", portrait = "主角", id = "8d3d72b7ab2473d9de7da214")
+        @6 say("赵老大", "看客官如此喜欢此剑,那就赠与客官您吧!", portrait = "\\head\\城镇\\路人\\019.Img", id = "84038ee2cfc9f3bbb158e59a")
+        @7 say("主角", "这怎么行?不行,不行,君子不夺人所好嘛!", portrait = "主角", id = "ffc7f4f7eff1c00e2153ee61")
+        @8 say("赵老大", "啊!这样啊?既然此剑与客官您有缘,那我便宜点卖您总行了吧?就算您一百万两吧!如何?", portrait = "\\head\\城镇\\路人\\019.Img", id = "7e6e41fc45d6f62a31cc02c8")
+        @9 say("主角", "你去抢劫好了!!", portrait = "主角", id = "cf5acd16ff88d118c5c0a5a3")
+    } @10
+}

@@ -1,0 +1,120 @@
+// Migrated from talk\江陵府\驿站车夫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/驿站车夫.txt", sha256 = "387837642fabae082e2a3c5b75a600904c4713e0a3fbef1f2a083a392126d883", bytes = 3106, encoding = "utf-8-sig")]
+on_talk npc("江陵府/驿站车夫") id "talk\\江陵府\\驿站车夫.txt" vpath "\\Talk\\江陵府\\驿站车夫.txt" {
+    @1 proc Main {
+        @2 say("驿站车夫 ", "少侠要去哪里？坐我的车包管又快又便宜。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "576c710ffce07d1bdd6ccce0")
+        @4 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @6 AddChoice("巫山", " ", "480两") @raw("AddChoice(\"巫山\",\" \",\"480两\")")
+        @7 AddChoice("衡山", " ", "800两") @raw("AddChoice(\"衡山\",\" \",\"800两\")")
+        @8 AddChoice("桐柏山", " ", "510两") @raw("AddChoice(\"桐柏山\",\" \",\"510两\")")
+        @9 AddChoice("武当山", " ", "810两") @raw("AddChoice(\"武当山\",\" \",\"810两\")")
+        @10 AddChoice("武陵源", " ", "500两") @raw("AddChoice(\"武陵源\",\" \",\"500两\")")
+        @11 AddChoice("洞庭湖", " ", "530两") @raw("AddChoice(\"洞庭湖\",\" \",\"530两\")")
+        @12 AddChoice("江陵府东门", " ", "50两") @raw("AddChoice(\"江陵府东门\",\" \",\"50两\")")
+        @13 AddChoice("江陵府西门", " ", "50两") @raw("AddChoice(\"江陵府西门\",\" \",\"50两\")")
+        @14 AddChoice("江陵府南门", " ", "50两") @raw("AddChoice(\"江陵府南门\",\" \",\"50两\")")
+        @15 AddChoice("江陵府北门", " ", "50两") @raw("AddChoice(\"江陵府北门\",\" \",\"50两\")")
+        @16 AddChoice("江陵府码头", " ", "100两") @raw("AddChoice(\"江陵府码头\",\" \",\"100两\")")
+        @17 ShowChoice()
+        @18 GetChoice($S)
+        @20 if ($S == 1) {
+            @21 GetGold($tmp)
+            @22 if ($tmp < 480) {
+                @23 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "bfd1a9bfc8aff32ce2c8241c")
+                @24 return
+            } @25
+            @26 run_task("\\Trap\\华中\\江陵府\\车夫\\江_巫山.txt", target = "trap\\华中\\江陵府\\车夫\\江_巫山.txt", resolution = "resolved")
+            @27 return
+        } @28
+        @30 if ($S == 2) {
+            @31 GetGold($tmp)
+            @32 if ($tmp < 800) {
+                @33 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "d27c8de73786d1f4ea1a08f7")
+                @34 return
+            } @35
+            @36 run_task("\\Trap\\华中\\江陵府\\车夫\\江_衡山.txt", target = "trap\\华中\\江陵府\\车夫\\江_衡山.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @40 if ($S == 3) {
+            @41 GetGold($tmp)
+            @42 if ($tmp < 510) {
+                @43 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "b1861c795e581fb654fd350a")
+                @44 return
+            } @45
+            @46 run_task("\\Trap\\华中\\江陵府\\车夫\\江_桐柏山.txt", target = "trap\\华中\\江陵府\\车夫\\江_桐柏山.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @50 if ($S == 4) {
+            @51 GetGold($tmp)
+            @52 if ($tmp < 810) {
+                @53 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "1e7f662189aa77e40a4308bf")
+                @54 return
+            } @55
+            @56 run_task("\\Trap\\华中\\江陵府\\车夫\\江_武当山.txt", target = "trap\\华中\\江陵府\\车夫\\江_武当山.txt", resolution = "resolved")
+            @57 return
+        } @58
+        @60 if ($S == 5) {
+            @61 GetGold($tmp)
+            @62 if ($tmp < 500) {
+                @63 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "00d47c7ed2edeb76dcfa2274")
+                @64 return
+            } @65
+            @66 run_task("\\Trap\\华中\\江陵府\\车夫\\江_武陵源.txt", target = "trap\\华中\\江陵府\\车夫\\江_武陵源.txt", resolution = "resolved")
+            @67 return
+        } @68
+        @70 if ($S == 6) {
+            @71 GetGold($tmp)
+            @72 if ($tmp < 530) {
+                @73 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "f5f1b44335de1adee6709c77")
+                @74 return
+            } @75
+            @76 run_task("\\Trap\\华中\\江陵府\\车夫\\江_洞庭湖.txt", target = "trap\\华中\\江陵府\\车夫\\江_洞庭湖.txt", resolution = "resolved")
+            @77 return
+        } @78
+        @80 if ($S == 7) {
+            @81 GetGold($tmp)
+            @82 if ($tmp < 50) {
+                @83 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "d5223e604b2c895d7fc44660")
+                @84 return
+            } @85
+            @86 run_task("\\Trap\\华中\\江陵府\\车夫\\江_江陵府东门.txt", target = "trap\\华中\\江陵府\\车夫\\江_江陵府东门.txt", resolution = "resolved")
+            @87 return
+        } @88
+        @90 if ($S == 8) {
+            @91 GetGold($tmp)
+            @92 if ($tmp < 50) {
+                @93 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "e5c211b17fa0280c611388eb")
+                @94 return
+            } @95
+            @96 run_task("\\Trap\\华中\\江陵府\\车夫\\江_江陵府西门.txt", target = "trap\\华中\\江陵府\\车夫\\江_江陵府西门.txt", resolution = "resolved")
+            @97 return
+        } @98
+        @100 if ($S == 9) {
+            @101 GetGold($tmp)
+            @102 if ($tmp < 50) {
+                @103 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "d6ac511d080368782b9acd71")
+                @104 return
+            } @105
+            @106 run_task("\\Trap\\华中\\江陵府\\车夫\\江_江陵府南门.txt", target = "trap\\华中\\江陵府\\车夫\\江_江陵府南门.txt", resolution = "resolved")
+            @107 return
+        } @108
+        @110 if ($S == 10) {
+            @111 GetGold($tmp)
+            @112 if ($tmp < 50) {
+                @113 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "2485ec07c6529875f89f8f6a")
+                @114 return
+            } @115
+            @116 run_task("\\Trap\\华中\\江陵府\\车夫\\江_江陵府北门.txt", target = "trap\\华中\\江陵府\\车夫\\江_江陵府北门.txt", resolution = "resolved")
+            @117 return
+        } @118
+        @120 if ($S == 11) {
+            @121 GetGold($tmp)
+            @122 if ($tmp < 100) {
+                @123 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "f3f2e46a314a4ef44e45225f")
+                @124 return
+            } @125
+            @126 run_task("\\Trap\\华中\\江陵府\\车夫\\江_江陵府码头.txt", target = "trap\\华中\\江陵府\\车夫\\江_江陵府码头.txt", resolution = "resolved")
+            @127 return
+        } @128
+    } @129
+}

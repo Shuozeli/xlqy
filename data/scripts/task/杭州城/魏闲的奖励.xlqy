@@ -1,0 +1,31 @@
+// Migrated from task\杭州城\魏闲的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/魏闲的奖励.txt", sha256 = "548519cb0f5e7e87f6ac72a18594195a440e9809dac887e85517c381742df7c3", bytes = 473, encoding = "utf-8-sig")]
+script server "task\\杭州城\\魏闲的奖励.txt" vpath "\\Task\\杭州城\\魏闲的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 GetTaskLog($妄想之症)
+        @8 if ($妄想之症 == 0) {
+            @9 GetItem("蜂蜜", 10, $df)
+            @10 GetItem("毒蜂针", 10, $dfw)
+            @12 if ($df < 10) {
+                @13 return
+            } @14
+            @15 if ($dfw < 10) {
+                @16 return
+            } @17
+            @20 TakeItem("蜂蜜", 10)
+            @21 TakeItem("毒蜂针", 10)
+            @23 GiveGold(300)
+            @24 AddExp(820)
+            @25 AddFame(1)
+            @26 SetTaskLog($妄想之症, 1)
+            @27 SetTaskVar($妄想之症, 2)
+            @28 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @29 DelTaskVar("妄想之症")
+            @30 return
+        } @31
+    } @33
+}

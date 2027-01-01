@@ -1,0 +1,11 @@
+// Migrated from talk\武陵源\二黑子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/二黑子.txt", sha256 = "ccca4cc7991f6eb430497e55d46dd72d42e6afe2164e2ea97571a370e40546a4", bytes = 479, encoding = "utf-8-sig")]
+on_talk npc("武陵源/二黑子") id "talk\\武陵源\\二黑子.txt" vpath "\\Talk\\武陵源\\二黑子.txt" {
+    @1 proc Main {
+        @2 say("二黑子", "有什么事情吗？", portrait = "\\head\\城镇\\伙计\\008.img", id = "ad5e452604943eba6c17e86c")
+        @3 say("主角", "没什么，只是看看。", portrait = "主角", id = "ccecf7e197e256a032aeb4e6")
+        @4 say("二黑子", "没见过修车的吗？我在村里的手艺可是最好的，好车我能把它修坏，坏车我能把它修烂。", portrait = "\\head\\城镇\\伙计\\008.img", id = "f9392cf5277a63ea46bca8b1")
+        @5 say("主角", "。。。。。。那烂车呢？", portrait = "主角", id = "0f717306fc46fe5062ce39b1")
+        @6 say("二黑子", "烂车？你笨啊，烂车当然是没人要了。", portrait = "\\head\\城镇\\伙计\\008.img", id = "6d79c48360306ed09e8324fa")
+    } @7
+}

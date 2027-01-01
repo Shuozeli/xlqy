@@ -1,0 +1,53 @@
+// Migrated from talk\杭州城\禁毒官.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\禁毒官.txt", sha256 = "67e7bdd7e3de6f660d5df2d363a76f56e0b07c2163dd02522f695a5dcf5e0848", bytes = 1859, encoding = "gb18030")]
+on_talk npc("杭州城/禁毒官") id "talk\\杭州城\\禁毒官.txt" vpath "\\Talk\\杭州城\\禁毒官.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("远离毒品", $tmp)
+        @4 GetTaskLog("惩恶缉毒", $cejd)
+        @5 if ($tmp == 4) {
+            @6 GetItem("济民粮草", 1, $jmlc)
+            @7 if ($jmlc < 1) {
+                @8 say("禁毒官", "本大人很忙,和禁毒无关的事情不要来找我。", portrait = "\\Head\\城镇\\老板\\028.img", id = "411a81e218e75213fe541d4c")
+                @9 return
+            } @10
+            @11 say("主角", "大人，这些鸦片乃小强和小弱苟且之物，望大人为黎民做主。", portrait = "主角", id = "0789b95f7a10c0cb0f505b95")
+            @12 say("禁毒官", "果真有此等之事？你立此大功，这是给你的赏银,你且退下，我自有定论。", portrait = "\\Head\\城镇\\老板\\028.img", id = "f437c00850fb21562a14df2a")
+            @13 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+            @14 return
+        } @15
+        @17 if ($tmp == 7) {
+            @18 say("主角", "大人，现在鸦片泛滥，吸食者日益增多，朝野内外乌烟瘴气。贫民不材，想替大人分忧，为黎民早日脱离苦海尽些绵薄之力，还望大人恩准。", portrait = "主角", id = "3da4155afcd342f3350543a1")
+            @19 say("禁毒官", "你有此心，本官理当成全才是。中华青年都如你这般，何愁民不富国不强呢？这是缉毒令，你拿这个去找府衙执事，让他给你找些事做。", portrait = "\\Head\\城镇\\老板\\028.img", id = "a9a9f5ce316d902f77f948c0")
+            @20 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+            @21 return
+        } @22
+        @25 if ($cejd == 1) {
+            @26 say("禁毒官", "快去找府衙执事吧！", portrait = "\\Head\\城镇\\老板\\028.img", id = "d464ad890967084014763ce1")
+            @27 return
+        } @28
+        @30 if ($cejd == 32) {
+            @31 say("主角", "大人可有戒毒药？我在劝杨二爷戒毒。", portrait = "主角", id = "0c82c2663a61c9ff90c262e4")
+            @32 say("禁毒官", "杨二爷在商界闯荡这许多年，没想到竟然栽到毒品手里。都是我监管不力啊……现在市面上戒毒的药材匮乏，有几样无法找到，你去找一些回来，我好命药师配药。", portrait = "\\Head\\城镇\\老板\\028.img", id = "3a8a898dce27def10ab4ec1f")
+            @33 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @34 return
+        } @35
+        @36 if ($cejd == 33) {
+            @37 GetItem("丹参", 5, $ds)
+            @38 if ($ds < 5) {
+                @39 say("禁毒官", "丹参不够。", portrait = "\\Head\\城镇\\老板\\028.img", id = "1dbeefdd42678f0f5303ff3d")
+                @40 return
+            } @41
+            @42 GetItem("灵芝", 5, $lz)
+            @43 if ($lz < 5) {
+                @44 say("禁毒官", "灵芝不够。", portrait = "\\Head\\城镇\\老板\\028.img", id = "f732e86a4bc601b4a1554370")
+                @45 return
+            } @46
+            @47 say("禁毒官", "少侠稍等，我这就命人配药。", portrait = "\\Head\\城镇\\老板\\028.img", id = "1d790586c76a9e5dc3314cdb")
+            @48 say("禁毒官", "给，每日三次。", portrait = "\\Head\\城镇\\老板\\028.img", id = "a52ecf484f71a05c71adb140")
+            @49 say("主角", "谢大人。", portrait = "主角", id = "4d2c6d1f459a9d3d3f68869c")
+            @50 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @51 return
+        } @52
+        @54 say("禁毒官", "本官公务缠身,无事别来烦我。去找府衙执事吧！", portrait = "\\Head\\城镇\\老板\\028.img", id = "602ba62fe430b17bf48b8b08")
+    } @56
+}

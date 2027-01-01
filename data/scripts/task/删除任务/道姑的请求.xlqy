@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\道姑的请求.txt
+#[source(path = "Usr/GameServer/Task/删除任务/道姑的请求.txt", sha256 = "e610ad6c6e888476c7ff327c2993ff8108e2bc10740a4e9362df9029a62b4f6b", bytes = 278, encoding = "utf-8-sig")]
+script server "task\\删除任务\\道姑的请求.txt" vpath "\\Task\\删除任务\\道姑的请求.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($道姑的请求)
+        @3 if ($道姑的请求 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($道姑的请求)
+        @9 SetTaskVar($道姑的请求, 0)
+        @10 SendMsgToSpc("道姑的请求已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

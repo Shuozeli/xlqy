@@ -1,0 +1,23 @@
+// Migrated from task\40级后任务\杭州城\胡人的奖励.txt
+#[source(path = "Usr/GameServer/Task/40级后任务/杭州城/胡人的奖励.txt", sha256 = "fd771acc1802c1b91bf3967e6dfa339539f1d49c539dfa5e1afa7add87208153", bytes = 277, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\40级后任务\\杭州城\\胡人的奖励.txt" vpath "\\Task\\40级后任务\\杭州城\\胡人的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 41) {
+            @4 return
+        } @5
+        @7 GetTaskLog($水草之患)
+        @8 GetKillNum($水草)
+        @9 if ($水草 < 15) {
+            @10 return
+        } @11
+        @13 GiveGold(500)
+        @14 AddExp(4200)
+        @15 AddFame(1)
+        @16 SetTaskLog($水草之患, 1)
+        @17 AddEffect("\\Skill\\效果\\任务\\004.txt")
+        @18 return
+        @19 end_if
+    } @21
+}

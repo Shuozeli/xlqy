@@ -1,0 +1,15 @@
+// Migrated from talk\江陵府\丫鬟小红.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/丫鬟小红.txt", sha256 = "57fa70b88275177e92f31423c36ea6a28d5d5e6d7079b84d4d6907ab16520a58", bytes = 306, encoding = "utf-8-sig")]
+on_talk npc("江陵府/丫鬟小红") id "talk\\江陵府\\丫鬟小红.txt" vpath "\\Talk\\江陵府\\丫鬟小红.txt" {
+    @1 proc Main {
+        @2 GetSex($sex)
+        @3 if ($sex == 0) {
+            @4 say("丫鬟小红", "小玉总是喜欢想入非非，少侠不要见怪啊！", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "954ce64e1acfc1c16b1461c0")
+            @5 return
+        } @6
+        @7 if ($sex == 1) {
+            @8 say("丫鬟小红", "侠女是来找老爷的吗？老爷在前堂呢。", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "b07e2ce202b440c684475bc1")
+            @9 return
+        } @10
+    } @11
+}

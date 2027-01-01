@@ -12,6 +12,10 @@ script server "task\\结婚\\离婚.txt" vpath "\\Task\\结婚\\离婚.txt" {
             @9 SendMsgToSpc("离婚需要11碗忘情水")
             @10 return
         } @11
+        @12 WarnOfDivorce("task\\结婚\\离婚.txt")
+        @12 if ($DivorceGoesOn == 0) {
+            @12 return
+        } @12
         @12 TakeItem("忘情水", 11)
         @13 FreeMarry()
         @14 AddEffect("\\Skill\\效果\\任务\\002.txt")

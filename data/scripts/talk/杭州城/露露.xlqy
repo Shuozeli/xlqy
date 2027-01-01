@@ -1,0 +1,29 @@
+// Migrated from talk\杭州城\露露.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/露露.txt", sha256 = "0ff79869f978226d54aa8bcf64e1ff053fd156ba10a12c3b8b3791d468549a21", bytes = 1447, encoding = "utf-8-sig")]
+on_talk npc("杭州城/露露") id "talk\\杭州城\\露露.txt" vpath "\\Talk\\杭州城\\露露.txt" {
+    @1 proc Main {
+        @2 Random($小孩, 2)
+        @3 if ($小孩 == 1) {
+            @4 say("王巍", "牛牛加油……", portrait = "\\head\\城镇\\小孩\\001.Img", id = "ec7e2abb921ceeb57efb112e")
+            @5 say("陈树", "大将军加油……", portrait = "\\head\\城镇\\小孩\\007.Img", id = "f5f3e042f201b995422add16")
+            @6 say("陈成", "侠客加油……", portrait = "\\head\\城镇\\小孩\\004.Img", id = "88eb9684bd0cbfd9ef5326fb")
+            @7 say("主角", "你是在和我说话么?", portrait = "主角", id = "a12a1c2560237371e032a2f8")
+            @8 say("王巍", "没有,我在和我的牛说话.", portrait = "\\head\\城镇\\小孩\\001.Img", id = "a8a91f926b21d90a98cefd63")
+            @9 say("陈树", "我们在斗牛呢!", portrait = "\\head\\城镇\\小孩\\007.Img", id = "9e6c1e9831e66971fbf88b85")
+            @10 say("陈成", "谁的牛先爬到河边,谁就娶露露当老婆!", portrait = "\\head\\城镇\\小孩\\004.Img", id = "a181739dfa9f62af2b09568a")
+            @11 say("主角", "是这样啊,可是你们的牛在哪呢?", portrait = "主角", id = "8e6749ff0f324babf9e74a95")
+            @12 say("露露", "在这!是蜗牛…………!嘻嘻!", portrait = "\\head\\城镇\\小孩\\009.Img", id = "d1f3c4855da44772dcb9b36f")
+            @13 return
+        } @14
+        @15 if ($小孩 == 2) {
+            @16 say("主角", "小妹妹,刚刚我听说这三个小弟弟都想娶你呢!", portrait = "主角", id = "d16763cf471a934465841aad")
+            @17 say("露露", "我知道啊,这个很难选呢.", portrait = "\\head\\城镇\\小孩\\009.Img", id = "76c862c412b6e98c543b13b3")
+            @18 say("主角", "为什么呢?", portrait = "主角", id = "fe8ca3354af1f9a42e5278cb")
+            @19 say("露露", "小树哥哥长得比较帅气,小巍哥哥家里饭菜比较好吃,小成哥哥最会照顾人.", portrait = "\\head\\城镇\\小孩\\009.Img", id = "f14dfefbfa04425ffd1ab2d1")
+            @20 say("主角", "那你到底要选哪个呢?", portrait = "主角", id = "ed7e52fd5a8e828d5650ba19")
+            @21 say("露露", "我决定在每天小巍哥哥家吃饭,然后住在小树哥哥家里,平时让小成哥哥照顾我起居.", portrait = "\\head\\城镇\\小孩\\009.Img", id = "b301062e24ef2dfc559b3ce8")
+            @22 say("主角", "…………,小小年纪,居然这么花心.", portrait = "主角", id = "082fb0dee14c6485a4c41579")
+            @23 return
+        } @24
+    } @26
+}

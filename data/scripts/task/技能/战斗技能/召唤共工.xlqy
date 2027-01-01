@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\召唤共工.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/召唤共工.txt", sha256 = "b39182fde59e6722b3626b715528caa7a86bc8b00eb350eb4258b9f197e8eb18", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\召唤共工.txt" vpath "\\Task\\技能\\战斗技能\\召唤共工.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10) {
+            @5 return
+        } @6
+        @7 TakeGold(10)
+        @9 AddSkill("\\Skill\\道家\\咒术\\003.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

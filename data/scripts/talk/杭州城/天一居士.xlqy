@@ -1,0 +1,163 @@
+// Migrated from talk\杭州城\天一居士.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\天一居士.txt", sha256 = "4b3532b045c6167477ef1461affc889b77cff4b52d93f5cffefcc779a89e2dad", bytes = 3994, encoding = "gb18030")]
+on_talk npc("杭州城/天一居士") id "talk\\杭州城\\天一居士.txt" vpath "\\Talk\\杭州城\\天一居士.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 GetClassLevel($CL)
+        @5 GetTeamNum($Num)
+        @6 GetMaster($mas)
+        @7 GetPrentice($pre)
+        @8 CompString($mas, "", $mas)
+        @9 CompString($pre, "", $pre)
+        @11 say("天一居士", "江湖风雨真情在 一日师徒永世恩，如果你们要结为师徒就来找我吧，我可以给你们做个见证人，要拜师必须20级以下，要收徒必须30级以上。", portrait = "\\head\\城镇\\老板\\026.Img", id = "5a99de4079cdfb5409a25ee9")
+        @12 prompt_choice(speaker = "主角", portrait = "主角", id = "e06b79a4dbac69d2adce26c9", [1 => ("ddeac833d3f29dd3b66b9c45", "1.我们准备结为师徒"), 2 => ("af49244e6610e0df68b75faf", "2.我们准备完成出师"), 3 => ("c8ffe5d096f9aa8fea19b4d2", "3.我要解除师徒关系")])
+        @13 read_choice($sel)
+        @14 if ($sel == 1) {
+            @15 if ($L < 30) {
+                @16 if ($L > 20) {
+                    @17 say("天一居士", "你目前的修为当师傅差了点，当徒弟又高了点，等过一段时间再来吧！", portrait = "\\head\\城镇\\老板\\026.Img", id = "68b59cca29f48d90d94dcb08")
+                    @18 return
+                } @19
+            } @20
+            @22 if ($Num != 2) {
+                @23 say("天一居士", "请师徒两人组队后来找我！", portrait = "\\head\\城镇\\老板\\026.Img", id = "732cdcc6b404312bfc57fa24")
+                @24 return
+            } @25
+            @27 if ($L < 30) {
+                @29 if ($mas != 0) {
+                    @30 say("天一居士", "你已经有师傅了！", portrait = "\\head\\城镇\\老板\\026.Img", id = "13ba34ac47ff9ca13558ae03")
+                    @31 return
+                } @32
+                @33 if ($CL >= 1) {
+                    @34 say("天一居士", "你已经飞升过了，不可以再做别人的徒弟！", portrait = "\\head\\城镇\\老板\\026.Img", id = "d01be6d4108e70418c690836")
+                    @35 return
+                } @36
+                @38 AskCoupleConsent("apprentice")
+                @38 if ($CoupleUnfit == 1) {
+                    @38 say("天一居士", "$CoupleQuestion", portrait = "\\head\\城镇\\老板\\026.Img", id = "77b40a85d55f74ac13c8d838-unfit")
+                    @38 return
+                } @38
+                @38 if ($自己同意 == 1) {
+                    @43 say("天一居士", "既然你同意，让你的准师傅来找我谈谈吧！你先在旁边等一下！", portrait = "\\head\\城镇\\老板\\026.Img", id = "fdf0988edf90c70e74e2aa30")
+                    @38 return
+                } @38
+                @38 say("天一居士", "$CoupleQuestion", portrait = "\\head\\城镇\\老板\\026.Img", id = "77b40a85d55f74ac13c8d838")
+                @39 prompt_choice(speaker = "主角", portrait = "主角", id = "925f6a521c46206b6a02f1e3", [1 => ("70e6255e5fbe18cedd48f725", "1.是的我愿意"), 2 => ("c73814b459087cc949a4f7c8", "2.我还要考虑考虑")], args = ["主角", "主角", "1.是的我愿意", "2.我还要考虑考虑", ""])
+                @40 read_choice($s)
+                @42 if ($s == 1) {
+                    @43 say("天一居士", "既然你同意，让你的准师傅来找我谈谈吧！你先在旁边等一下！", portrait = "\\head\\城镇\\老板\\026.Img", id = "fdf0988edf90c70e74e2aa30")
+                    @44 GiveCoupleConsent("apprentice")
+                    @45 return
+                } @46
+                @48 say("天一居士", "那你再考虑考虑吧！", portrait = "\\head\\城镇\\老板\\026.Img", id = "151ef6221faf955584cd6afd")
+                @49 return
+            } @50
+            @52 if ($L >= 30) {
+                @54 if ($pre != 0) {
+                    @55 say("天一居士", "你已经有徒弟了！", portrait = "\\head\\城镇\\老板\\026.Img", id = "fc1c2728c235191c943c876d")
+                    @56 return
+                } @57
+                @59 AskCoupleConsent("apprentice")
+                @59 if ($CoupleUnfit == 1) {
+                    @59 say("天一居士", "$CoupleQuestion", portrait = "\\head\\城镇\\老板\\026.Img", id = "77b40a85d55f74ac13c8d838-unfit")
+                    @59 return
+                } @59
+                @59 if ($自己同意 == 0) {
+                    @59 say("天一居士", "$CoupleQuestion", portrait = "\\head\\城镇\\老板\\026.Img", id = "77b40a85d55f74ac13c8d838-master")
+                    @59 prompt_choice(speaker = "主角", portrait = "主角", id = "925f6a521c46206b6a02f1e3-master", [1 => ("70e6255e5fbe18cedd48f725", "1.是的我愿意"), 2 => ("c73814b459087cc949a4f7c8", "2.我还要考虑考虑")], args = ["主角", "主角", "1.是的我愿意", "2.我还要考虑考虑", ""])
+                    @59 read_choice($s)
+                    @59 if ($s == 1) {
+                        @59 GiveCoupleConsent("apprentice")
+                    } @59
+                    @59 if ($自己同意 == 0) {
+                        @59 say("天一居士", "那你再考虑考虑吧！", portrait = "\\head\\城镇\\老板\\026.Img", id = "151ef6221faf955584cd6afd-master")
+                        @59 return
+                    } @59
+                } @59
+                @59 if ($对方同意 @raw("$同意拜师") == 0) {
+                    @60 say("天一居士", "让你的准徒弟来找我谈谈，我问问他是否同意拜师。", portrait = "\\head\\城镇\\老板\\026.Img", id = "cf1ec8d95fafbb6a28be46d4")
+                    @61 return
+                } @62
+                @64 say("主角", "老先生，我们想要结为师徒，请你为我们做一下见证。", portrait = "主角", id = "df40c48b40efe12db99adb54")
+                @65 say("天一居士", "好，没问题。不过做为一个师傅，你要知道应该要做些什么？", portrait = "\\head\\城镇\\老板\\026.Img", id = "81f8aec53f9bf40a06671627")
+                @66 say("主角", "那我要做什么呢？", portrait = "主角", id = "d1c6d3f5b1b42c6f7af464d3")
+                @67 say("天一居士", "传道、授业、解惑，在游戏里，要帮助新人解答他们的问题，让他们不要被欺负。", portrait = "\\head\\城镇\\老板\\026.Img", id = "87b65b90998dd597065caed2")
+                @68 say("主角", "哦，你这么说我就明白了。", portrait = "主角", id = "86af01a5dde4b8f840c17d25")
+                @69 say("天一居士", "好，他已经同意了，现在我宣布你们正式成为师徒。", portrait = "\\head\\城镇\\老板\\026.Img", id = "e1bb17f6c2e7b46776411e3e")
+                @70 run_task("\\Task\\师徒\\拜师.txt", target = "task\\师徒\\拜师.txt", resolution = "resolved")
+                @71 let $同意拜师 = 0
+                @72 return
+            } @73
+        } @74
+        @76 if ($sel == 2) {
+            @77 if ($Num != 2) {
+                @78 say("天一居士", "请师徒两人组队后再来找我！", portrait = "\\head\\城镇\\老板\\026.Img", id = "10d77033fcd37f1f9d93977d")
+                @79 return
+            } @80
+            @82 if ($L < 30) {
+                @83 say("天一居士", "看你还没有历练成功，还有必要再多多修练！", portrait = "\\head\\城镇\\老板\\026.Img", id = "c3fa49b7629f1f2200411b7c")
+                @84 return
+            } @85
+            @87 if ($mas != 0) {
+                @88 AskCoupleConsent("release")
+                @88 if ($自己同意 == 1) {
+                    @92 say("天一居士", "好的既然你同意了，让我和你师傅谈一谈！", portrait = "\\head\\城镇\\老板\\026.Img", id = "1d44b2c9c4358af1895a6b4d")
+                    @88 return
+                } @88
+                @88 say("天一居士", "$CoupleQuestion", portrait = "\\head\\城镇\\老板\\026.Img", id = "6c39aa346f9f4a8df85cde12")
+                @89 prompt_choice(speaker = "主角", portrait = "主角", id = "22fb3b5fa0b9967bbd4d3bbb", [1 => ("d617bdd0577b82f4ee3e6c28", "1.是的我愿意"), 2 => ("f73cbfe5803381b56ae11472", "2.我还要考虑考虑")], args = ["主角", "主角", "1.是的我愿意", "2.我还要考虑考虑", ""])
+                @90 read_choice($s)
+                @91 if ($s == 1) {
+                    @92 say("天一居士", "好的既然你同意了，让我和你师傅谈一谈！", portrait = "\\head\\城镇\\老板\\026.Img", id = "1d44b2c9c4358af1895a6b4d")
+                    @93 GiveCoupleConsent("release")
+                    @94 return
+                } @95
+                @96 say("天一居士", "那你再好好考虑一下吧", portrait = "\\head\\城镇\\老板\\026.Img", id = "17a4ea5dc9ce8867acb0db56")
+                @97 return
+            } @98
+            @100 if ($pre == 0) {
+                @101 say("天一居士", "你还没有徒弟", portrait = "\\head\\城镇\\老板\\026.Img", id = "e8e60e858b6b16da21cc0578")
+                @102 return
+            } @103
+            @105 AskCoupleConsent("release")
+            @105 if ($自己同意 == 0) {
+                @105 say("天一居士", "$CoupleQuestion", portrait = "\\head\\城镇\\老板\\026.Img", id = "6c39aa346f9f4a8df85cde12-master")
+                @105 prompt_choice(speaker = "主角", portrait = "主角", id = "22fb3b5fa0b9967bbd4d3bbb-master", [1 => ("d617bdd0577b82f4ee3e6c28", "1.是的我愿意"), 2 => ("f73cbfe5803381b56ae11472", "2.我还要考虑考虑")], args = ["主角", "主角", "1.是的我愿意", "2.我还要考虑考虑", ""])
+                @105 read_choice($s)
+                @105 if ($s == 1) {
+                    @105 GiveCoupleConsent("release")
+                } @105
+                @105 if ($自己同意 == 0) {
+                    @105 say("天一居士", "那你再好好考虑一下吧", portrait = "\\head\\城镇\\老板\\026.Img", id = "17a4ea5dc9ce8867acb0db56-master")
+                    @105 return
+                } @105
+            } @105
+            @105 if ($对方同意 @raw("$同意出师") == 0) {
+                @106 say("主角", "先生，这个徒弟跟着我已经很长一段时间了，已经可以独一人在江湖上行走。现在他要出师了，还请先生做一下见证。", portrait = "主角", id = "543bd3587fd624c522b8d7c2")
+                @107 say("天一居士", "好的，让你的徒弟来和我谈一下！", portrait = "\\head\\城镇\\老板\\026.Img", id = "2210b3041d8673c54ab68f77")
+                @108 return
+            } @109
+            @110 say("天一居士", "嗯，看他神光内敛，修为已经非常不错了。你这个师傅当得非常好啊。好吧，就让他现在出师吧，希望他出师后可以为武林造福。", portrait = "\\head\\城镇\\老板\\026.Img", id = "585b506b8ad357f0fa35a33b")
+            @111 say("天一居士", "好，现在我宣布他可以正式出师了。", portrait = "\\head\\城镇\\老板\\026.Img", id = "11fdbf927b25326f0f55bcd0")
+            @112 run_task("\\Task\\师徒\\出师.txt", target = "task\\师徒\\出师.txt", resolution = "resolved")
+            @113 let $同意出师 = 0
+            @114 return
+        } @115
+        @117 if ($sel == 3) {
+            @118 if ($mas == 0) {
+                @119 if ($pre == 0) {
+                    @120 say("天一居士", "你还没有师傅和徒弟，不必解除师徒关系。", portrait = "\\head\\城镇\\老板\\026.Img", id = "0fd0d7e0f6dc0e61348fafce")
+                    @121 return
+                } @122
+            } @123
+            @124 say("天一居士", "如果解除师徒关系，需要交纳1000元违约金，你同意吗？", portrait = "\\head\\城镇\\老板\\026.Img", id = "982e4a0411b8d43946518c3f")
+            @125 prompt_choice(speaker = "主角", portrait = "主角", id = "53d53dead3bf59a7bed8ddab", [1 => ("a6f5cc01311c58e63142e259", "1.我同意交纳违约金！"), 2 => ("345ba0ce80d416355a217056", "2.让我再考虑考虑！"), 3 => ("15ff4e3c06a99e3deb30b260", "3.我只是随便逛逛!")])
+            @126 read_choice($se)
+            @127 if ($se == 1) {
+                @128 say("天一居士", "既然这样，那好吧！", portrait = "\\head\\城镇\\老板\\026.Img", id = "1a22a47533d4786e50fafdb3")
+                @129 run_task("\\Task\\师徒\\解除师徒.txt", target = "task\\师徒\\解除师徒.txt", resolution = "resolved")
+                @130 return
+            } @131
+        } @132
+    } @134
+}

@@ -25,6 +25,7 @@ pub struct TaskIrContract {
 }
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 pub struct TaskIrSummary {
     pub client_script_count: usize,
     pub server_script_count: usize,

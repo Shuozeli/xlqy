@@ -1,0 +1,13 @@
+// Migrated from trap\五行山\五行山东_西.txt
+#[source(path = "Usr/GameServer/Trap/五行山/五行山东_西.txt", sha256 = "7af757bb4259f9e66ecf0b843e4224637672406374746ce1015292a54d47a141", bytes = 141, encoding = "utf-8-sig")]
+script server "trap\\五行山\\五行山东_西.txt" vpath "\\Trap\\五行山\\五行山东_西.txt" {
+    @1 proc Main {
+        @3 SpcInTrap($In)
+        @4 if ($In == 0) {
+            @5 return
+        } @6
+        @8 LoadMap("\\map\\五行山\\五行山山洞一.map")
+        @9 Stand(11451, 8773, 5)
+        @10 FadeIn()
+    } @12
+}

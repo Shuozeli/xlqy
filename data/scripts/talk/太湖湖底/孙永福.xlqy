@@ -1,0 +1,69 @@
+// Migrated from talk\太湖湖底\孙永福.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/孙永福.txt", sha256 = "e0c688b2c0d6739b9ea37e1eb392f61953e8f7fb431090d445dca6d63fa103d2", bytes = 2402, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/孙永福") id "talk\\太湖湖底\\孙永福.txt" vpath "\\Talk\\太湖湖底\\孙永福.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("生别死恋", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("孙永福", "紫玉,我们来生再相见了.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "4ffa1f8ddaac896acdee2068")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 41) {
+            @9 say("孙永福", "别时容易见时难,流水落花春去也,天上人间.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "f688fbeec9d0a9bc790fa2e1")
+            @10 return
+        } @11
+        @12 if ($生别死恋 == 0) {
+            @13 GetSex($Sex)
+            @14 if ($Sex == 1) {
+                @15 say("孙永福", "这位姑娘可曾去过杭州?", portrait = "\\Head\\城镇\\公子\\021.Img", id = "75ac083c9abe8c7b8ef9a7df")
+            } @16
+            @17 if ($Sex == 0) {
+                @18 say("孙永福", "这位兄弟可曾去过杭州?", portrait = "\\Head\\城镇\\公子\\021.Img", id = "0a44cbc6c252060ff97bd89f")
+            } @19
+            @20 prompt_choice(speaker = "主角", portrait = "主角", id = "52e616b22a2766324a6c9a64", [1 => ("de20d7f290dd814d3eccea8b", "当然去过."), 2 => ("a866cc311799b13a8c0230ee", "杭州?听都没有听过.")], args = ["主角", "主角", "当然去过.", "杭州?听都没有听过.", ""])
+            @21 read_choice($Sel)
+            @22 if ($Sel == 1) {
+                @23 say("孙永福", "我下水摸珍珠时被田螺咬伤,五个珍珠袋全被抢走了.请你帮我收拾掉这些田螺,找回这五个珍珠袋.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "825706c48f0c6275108efea0")
+                @24 say("主角", "大哥放心吧,我一定给你找回来.", portrait = "主角", id = "de6c45e1cb9b93d0399c4d34")
+                @25 say("孙永福", "有劳了.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "3bc5a893718bb91caf3146b9")
+                @26 SetTaskVar($生别死恋, 1)
+                @27 AddTaskLog("生别死恋")
+                @28 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @29 return
+            } @30
+            @31 if ($Sel == 2) {
+                @32 say("主角", "杭州?听都没有听过.", portrait = "主角", id = "07a797ef91e55d256cc4bffa")
+                @33 say("孙永福", "唉,算了!", portrait = "\\Head\\城镇\\公子\\021.Img", id = "6f4450f91f770bd616e5d92d")
+                @34 return
+            } @35
+        } @36
+        @38 if ($生别死恋 == 1) {
+            @39 GetItem("珍珠袋", 5, $zzd)
+            @40 if ($zzd < 5) {
+                @41 say("孙永福", "珍珠袋还没有找全,田螺很厉害,你要多加小心!", portrait = "\\Head\\城镇\\公子\\021.Img", id = "fb0c1e63beec797c82da7ff5")
+                @42 return
+            } @43
+            @44 say("孙永福", "谢谢你了,请帮我把这些珍珠袋交给杭州城的紫玉,她是我未过门的妻子.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "bf07b3ef16b7c1415f6c492d")
+            @45 run_task("\\Task\\杭州城\\孙永福的奖励.txt", target = "task\\杭州城\\孙永福的奖励.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @49 if ($生别死恋 == 2) {
+            @50 say("孙永福", "珍珠袋交给紫玉了吗?她就住在杭州城.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "2d27f9e2ed14c6f26b0b48bb")
+            @51 return
+        } @52
+        @54 if ($生别死恋 == 3) {
+            @55 GetItem("蝴蝶锦帕", 1, $jp)
+            @56 if ($jp < 1) {
+                @57 say("孙永福", "珍珠袋交给紫玉了吗?她就住在杭州城.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "7900ca716a162d030bedadb1")
+                @58 return
+            } @59
+            @60 say("孙永福", "这是紫玉的蝴蝶锦帕!紫玉,我们来生再相见了.谢谢你帮我捎信,这些丹药和钱是我生前随身携带的,现在用不着了,你拿去吧.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "7f97af88aba629ba063601b5")
+            @61 run_task("\\Task\\杭州城\\孙永福的奖励.txt", target = "task\\杭州城\\孙永福的奖励.txt", resolution = "resolved")
+            @62 return
+        } @63
+        @65 if ($生别死恋 > 3) {
+            @66 say("孙永福", "紫玉,我们来生再相见了.", portrait = "\\Head\\城镇\\公子\\021.Img", id = "5000293576b86103ddab3d08")
+            @67 return
+        } @68
+    } @70
+}

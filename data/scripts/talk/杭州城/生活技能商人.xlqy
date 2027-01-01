@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\生活技能商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/生活技能商人.txt", sha256 = "87f2c757433883636665d6a6de9609fdc8455286aa1b0736d0c08502fbfc45b9", bytes = 146, encoding = "utf-8-sig")]
+on_talk npc("杭州城/生活技能商人") id "talk\\杭州城\\生活技能商人.txt" vpath "\\Talk\\杭州城\\生活技能商人.txt" {
+    @1 proc Main {
+        @2 say("生活技能商人", "临时披挂上阵，奉命传授生活技能.", id = "f8ee0beb4944055588c353aa")
+        @3 run_task("\\Task\\杭州城\\生活技能.txt", target = "task\\杭州城\\生活技能.txt", resolution = "missing")
+    } @4
+}

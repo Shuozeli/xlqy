@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\屠龙记.txt
+#[source(path = "Usr/GameServer/Task/删除任务/屠龙记.txt", sha256 = "705a51c41a9eb55a646a558d08d88bf8f9e45dfb92cd54883ddb7310348c20be", bytes = 247, encoding = "utf-8-sig")]
+script server "task\\删除任务\\屠龙记.txt" vpath "\\Task\\删除任务\\屠龙记.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($屠龙记)
+        @3 if ($屠龙记 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($屠龙记)
+        @8 SetTaskVar($屠龙记, 0)
+        @9 SendMsgToSpc("屠龙记已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

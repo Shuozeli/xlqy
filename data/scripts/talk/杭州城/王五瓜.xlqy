@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\王五瓜.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/王五瓜.txt", sha256 = "73e8ffc1da55c8c5cbc30beae701a94cae1e1e85da07548ed549bf61417964b2", bytes = 269, encoding = "utf-8-sig")]
+on_talk npc("杭州城/王五瓜") id "talk\\杭州城\\王五瓜.txt" vpath "\\Talk\\杭州城\\王五瓜.txt" {
+    @1 proc Main {
+        @2 say("王五瓜", "新鲜的大西瓜,又红又甜,不红不甜不要钱.", portrait = "\\head\\城镇\\路人\\031.Img", id = "a4ef8558ed3db5943fe13785")
+        @3 say("主角", "给我挑几个不红不甜的,我打包带走.", portrait = "主角", id = "e6a45b369a506c7a82388521")
+        @4 say("王五瓜", "…………", portrait = "\\head\\城镇\\路人\\031.Img", id = "930df39fbe5e74d483bf146d")
+    } @5
+}

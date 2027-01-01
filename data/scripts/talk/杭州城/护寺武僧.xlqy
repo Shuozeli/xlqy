@@ -1,0 +1,19 @@
+// Migrated from talk\杭州城\护寺武僧.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/护寺武僧.txt", sha256 = "3ccfbd0d1f3fdb050e42ae77f6793c115b5c768feb427d831b68b8e5b637d113", bytes = 762, encoding = "utf-8-sig")]
+on_talk npc("杭州城/护寺武僧") id "talk\\杭州城\\护寺武僧.txt" vpath "\\Talk\\杭州城\\护寺武僧.txt" {
+    @1 proc Main {
+        @2 Random($武僧, 3)
+        @3 if ($武僧 == 1) {
+            @4 say("护寺武僧", "方丈师叔是有道高僧,很多人慕名而来与方丈师叔论禅机.", portrait = "\\head\\城镇\\特色\\002.Img", id = "0e3a2a482cb2a40cc8d3f765")
+        } @5
+        @6 if ($武僧 == 2) {
+            @7 say("护寺武僧", "习武是为了强身健体,护寺卫国,这大凡学武之人,首要之事,必先牢记武德.", portrait = "\\head\\城镇\\特色\\002.Img", id = "a8303127e120e45e0eaae931")
+            @8 say("主角", "有道理,我辈习武为了强身健体,也为了匡扶正道.", portrait = "主角", id = "198b4a15254e3bb582aa445c")
+        } @9
+        @10 if ($武僧 == 3) {
+            @11 say("护寺武僧", "习武者尚德不尚力,力虽足以伤人,而人未必心悦诚服.唯德者,力虽逊于人,而人必帖然,此不易之理也.", portrait = "\\head\\城镇\\特色\\002.Img", id = "7c3c4e07c1c5bd7dda224b97")
+            @12 say("主角", "这位师傅说的有道理,受教了.", portrait = "主角", id = "91b3e2f4aa9fed73dbd086aa")
+        } @13
+        @14 return
+    } @15
+}

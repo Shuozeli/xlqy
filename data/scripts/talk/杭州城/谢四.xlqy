@@ -1,0 +1,44 @@
+// Migrated from talk\杭州城\谢四.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/谢四.txt", sha256 = "be3c21b16a8d8381d59de290409d454837b450e040322fd1120f99bb828e65ef", bytes = 1345, encoding = "utf-8-sig")]
+on_talk npc("杭州城/谢四") id "talk\\杭州城\\谢四.txt" vpath "\\Talk\\杭州城\\谢四.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("夺取火狼髓", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("谢四", "我代母亲谢过少侠了！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "212543b3850467b2b63da809")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 20) {
+            @9 say("谢四", "我母亲有一些咳嗽，听说火狼髓可以镇咳！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "44b961792e65bb96cbe2d34c")
+            @10 return
+        } @11
+        @13 if ($夺取火狼髓 < 1) {
+            @14 say("谢四", "我母亲有一些咳嗽，听说火狼髓可以镇咳，可是那些火狼太厉害了。听说被咬到的话会死人了。少侠你愿意帮我去找一些<color=255,128,0>火狼髓</color>吗？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "0208294b9bcf2fb65cd77e80")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "ba8fa83009c4f57e4ccf8c3c", [1 => ("0f04b1d4c253c7197db81035", "接受"), 2 => ("0a8b22a7fe29b078b0a1b3de", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("主角", "好的，我这就去给你找!", portrait = "主角", id = "5ac680be3ffbde19016b4d9d")
+                @19 SetTaskVar($夺取火狼髓, 1)
+                @20 AddTaskLog("夺取火狼髓")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @27 if ($夺取火狼髓 == 1) {
+            @28 GetItem("火狼髓", 1, $hls)
+            @30 if ($hls < 1) {
+                @31 say("谢四", "少侠可否找到火狼髓？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "d0d402884a4829770ebeebcd")
+                @32 return
+            } @33
+            @35 say("谢四", "多谢少侠相助！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "27d83fd02e5ad7d15b53ffe9")
+            @36 run_task("\\Task\\杭州城\\谢四的奖励.txt", target = "task\\杭州城\\谢四的奖励.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @40 if ($夺取火狼髓 == 2) {
+            @41 say("谢四", "我代母亲谢过少侠了！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "202a11a5f38038936a8ba4d6")
+            @42 run_task("\\Task\\杭州城\\谢四的奖励.txt", target = "task\\杭州城\\谢四的奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+    } @45
+}

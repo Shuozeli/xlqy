@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\江陵府悬赏.txt
+#[source(path = "Usr/GameServer/Task/删除任务/江陵府悬赏.txt", sha256 = "ab437c4d8164858814176027cb9a890cd9c5d4a33d3be2e74b7069b71c5ec216", bytes = 279, encoding = "utf-8-sig")]
+script server "task\\删除任务\\江陵府悬赏.txt" vpath "\\Task\\删除任务\\江陵府悬赏.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($江陵府悬赏)
+        @3 if ($江陵府悬赏 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($江陵府悬赏)
+        @9 SetTaskVar($江陵府悬赏, 0)
+        @10 SendMsgToSpc("江陵府悬赏已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

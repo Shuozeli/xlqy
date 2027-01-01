@@ -1,0 +1,93 @@
+// Migrated from talk\衡山\多智老人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\衡山\\多智老人.txt", sha256 = "141b7910a474c6b71b60b122f6ce46e573db0483a9969ffb16557a4a368e9c52", bytes = 2416, encoding = "gb18030")]
+on_talk npc("衡山/多智老人") id "talk\\衡山\\多智老人.txt" vpath "\\Talk\\衡山\\多智老人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("幽冥界再袭", $tmp)
+        @3 if ($tmp == 28) {
+            @4 GetItem("大愚的信", 1, $dydx)
+            @5 if ($dydx < 1) {
+                @6 say("多智老人", "真是虎落平阳被犬欺啊。", portrait = "\\Head\\天宫\\003.Img", id = "6c6b83a350175b2d1b2e7596")
+                @7 return
+            } @8
+            @9 say("多智老人", "真是虎落平阳被犬欺啊。", portrait = "\\Head\\天宫\\003.Img", id = "90b72a181b94f1474893e1a3")
+            @10 say("主角", "您是多智老人吧，这是大愚先生给您的信。", portrait = "主角", id = "89cdf982d757cc6154bada3a")
+            @11 say("多智老人", "嗯，我看看，居然发生了此等大事。只是我现在受了伤，无法前去帮忙。可否请你帮我采点草药来疗伤。", portrait = "\\Head\\天宫\\003.Img", id = "e67a6d8695399cf740271e23")
+            @12 say("主角", "没问题", portrait = "主角", id = "f7347e07914ce2aa96a28de1")
+            @13 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @17 if ($tmp == 29) {
+            @18 GetItem("乌蔹莓", 20, $wjm)
+            @19 if ($wjm < 20) {
+                @20 say("多智老人", "还缺少乌蔹莓", portrait = "\\Head\\天宫\\003.Img", id = "8a8021589773e52d52c6ed0c")
+                @21 return
+            } @22
+            @23 GetItem("芍药", 20, $sy)
+            @24 if ($sy < 20) {
+                @25 say("多智老人", "还缺少芍药", portrait = "\\Head\\天宫\\003.Img", id = "c383670dc3eb56aea2465aa0")
+                @26 return
+            } @27
+            @28 say("多智老人", "我服了药修养一下就好了，麻烦你在此期间帮我护法。", portrait = "\\Head\\天宫\\003.Img", id = "8e33f7836f24bbddad825609")
+            @29 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @30 return
+        } @31
+        @33 if ($tmp == 30) {
+            @34 GetItem("乌蔹莓", 20, $wjm)
+            @35 if ($wjm < 20) {
+                @36 say("多智老人", "还缺少乌蔹莓", portrait = "\\Head\\天宫\\003.Img", id = "c565f7abc57ac9f10f8a8e5e")
+                @37 return
+            } @38
+            @39 GetItem("薄荷", 20, $bh)
+            @40 if ($bh < 20) {
+                @41 say("多智老人", "还缺少薄荷", portrait = "\\Head\\天宫\\003.Img", id = "71bdcbf87729800b2edac919")
+                @42 return
+            } @43
+            @44 say("多智老人", "我服了药修养一下就好了，麻烦你在此期间帮我护法。", portrait = "\\Head\\天宫\\003.Img", id = "89f9cd6b7ba2e971a411eea6")
+            @45 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @49 if ($tmp == 31) {
+            @50 GetItem("薄荷", 20, $bh)
+            @51 if ($bh < 20) {
+                @52 say("多智老人", "还缺少薄荷", portrait = "\\Head\\天宫\\003.Img", id = "e3170bc3828e45bdb9b50f6a")
+                @53 return
+            } @54
+            @55 GetItem("狼牙草", 20, $lyc)
+            @56 if ($lyc < 20) {
+                @57 say("多智老人", "还缺少狼牙草", portrait = "\\Head\\天宫\\003.Img", id = "d64220a85b63e103e5440e65")
+                @58 return
+            } @59
+            @60 say("多智老人", "我服了药修养一下就好了，麻烦你在此期间帮我护法。", portrait = "\\Head\\天宫\\003.Img", id = "1ee8303c03d09356a87ae1fc")
+            @61 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @62 return
+        } @63
+        @65 if ($tmp == 32) {
+            @66 GetItem("狼牙草", 20, $lyc)
+            @67 if ($lyc < 20) {
+                @68 say("多智老人", "还缺少狼牙草", portrait = "\\Head\\天宫\\003.Img", id = "7f73a79dcf9b839ffd7ca350")
+                @69 return
+            } @70
+            @71 GetItem("芍药", 20, $sy)
+            @72 if ($sy < 20) {
+                @73 say("多智老人", "还缺少芍药", portrait = "\\Head\\天宫\\003.Img", id = "a522f74f5b087df66b23e0f0")
+                @74 return
+            } @75
+            @76 say("多智老人", "我服了药修养一下就好了，麻烦你在此期间帮我护法。", portrait = "\\Head\\天宫\\003.Img", id = "88cbeef20bdd9215bb0043dd")
+            @77 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @78 return
+        } @79
+        @81 if ($tmp == 33) {
+            @82 if ($土匪 < 10) {
+                @83 say("多智老人", "麻烦你帮我护法。", portrait = "\\Head\\天宫\\003.Img", id = "6a13ce2ba5f8ff7b2900aff0")
+                @84 return
+            } @85
+            @86 if ($衡山匪王 < 1) {
+                @87 say("多智老人", "麻烦你帮我护法。", portrait = "\\Head\\天宫\\003.Img", id = "9915cf4b9798b4765ac96b46")
+                @88 return
+            } @89
+            @90 say("多智老人", "多谢少侠帮忙，我已经痊愈了。我现在就去大愚那里帮忙。", portrait = "\\Head\\天宫\\003.Img", id = "78e62a8fde38ba9dbaa1985a")
+            @91 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @92 return
+        } @93
+    } @95
+}

@@ -1,0 +1,22 @@
+// Migrated from talk\天台山\乩童.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天台山/乩童.txt", sha256 = "8aa84c881156ce545ec9af0c155619ceacdd25033be0725a1cd591773eb5cb9b", bytes = 768, encoding = "utf-8-sig")]
+on_talk npc("天台山/乩童") id "talk\\天台山\\乩童.txt" vpath "\\Talk\\天台山\\乩童.txt" {
+    @1 proc Main {
+        @2 if ($十方之墓 == 2) {
+            @3 GetItem("封印的元神", 1, $封印的元神)
+            @4 if ($封印的元神 < 1) {
+                @5 say("乩童", "拜天台闲人不得乱闯。", portrait = "\\head\\城镇\\特色\\027.Img", id = "6842a4671ba8fbcea41cec2d")
+                @6 say("主角", "我来找慧清，把他叫出来。", portrait = "主角", id = "c955e6cec8bfec0f6aa23ccc")
+                @7 say("乩童", "哼，原来是你，居然还敢来找我师傅。看来是不要命了。师傅,快来啊~!有人找上门了。你，你有本事别走。", portrait = "\\head\\城镇\\特色\\027.Img", id = "239980bb297b3b2ccf1f2e27")
+                @8 FadeIn()
+                @9 say("", "只见乩童一阵灵动!", id = "d3056ffcca49725555c880a1")
+                @10 FadeOut()
+                @11 run_task("\\task\\主线任务\\十方之墓.txt", target = "task\\主线任务\\十方之墓.txt", resolution = "resolved")
+                @12 return
+            } @13
+            @14 say("乩童", "拜天台闲人不得乱闯。", portrait = "\\head\\城镇\\特色\\027.Img", id = "1bb2617f8ee8758505d8172b")
+            @15 return
+        } @16
+        @17 say("乩童", "拜天台闲人不得乱闯。", portrait = "\\head\\城镇\\特色\\027.Img", id = "c777e18d23e146ba9e9b59c7")
+    } @18
+}

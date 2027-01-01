@@ -21,7 +21,7 @@ from pathlib import Path, PureWindowsPath
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGUE = ROOT / "data/tasks/main_story_e2e_catalogue.json"
 DROPS = ROOT / "data/monsters/source_drops.json"
-TASK_IR = ROOT / "data/tasks/task_ir.json"
+TASK_IR = ROOT / "data/tasks/scripts.fbs"
 POPULATIONS = ROOT / "data/monsters/populations.json"
 FIXED_NPCS = ROOT / "data/monsters/by_map.json"
 CRAFTING = ROOT / "data/items/crafting.json"
@@ -642,7 +642,10 @@ def moon_fragrance_role_branches(
 def main() -> None:
     catalogue = load(CATALOGUE)
     drops = load(DROPS)
-    task_ir = load(TASK_IR)
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "tools"))
+    import script_ir  # noqa: E402
+    task_ir = script_ir.load_scripts(TASK_IR)
     populations = load(POPULATIONS)
     fixed_npcs = load(FIXED_NPCS)
     crafting = load(CRAFTING)

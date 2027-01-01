@@ -1,0 +1,53 @@
+// Migrated from talk\江陵府\刘政雪.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/刘政雪.txt", sha256 = "ead304c7bc922990c74a598b0fbee57915facbb6f8a98a4f2c2932f48b470fc4", bytes = 2266, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("江陵府/刘政雪") id "talk\\江陵府\\刘政雪.txt" vpath "\\Talk\\江陵府\\刘政雪.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog("象魔的宝藏", $tmp)
+    @3 if ($tmp >= 2) {
+        @4 say("刘政雪", "多谢大侠帮我报了杀父之仇!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "48bf074545d21617db4de03f")
+        @5 return
+    } @6
+    @7 GetLevel($L)
+    @8 if ($L < 58) {
+        @9 say("刘政雪", "我父亲被一群怪物害死了，我好想为他报仇啊.", portrait = "\\head\\城镇\\伙计\\005.Img", id = "216b619dba02450c8f5a1214")
+        @10 return
+    } @11
+    @13 if ($猎人之子 < 1) {
+        @14 say("刘政雪", "过路的爷爷奶奶叔叔阿姨大哥大姐们，谁能帮我报我的杀父之仇，我就告诉他一个藏宝的秘密!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "e985e38db29abb27d9d3e7b0")
+        @15 say("主角", "藏宝?小兄弟，告诉我这个秘密好不好?", portrait = "主角", id = "9563ddaa19a49d6012ebc77d")
+        @16 say("刘政雪", "你必须帮我给我父亲报仇我才告诉你这个秘密.", portrait = "\\head\\城镇\\伙计\\005.Img", id = "3d9a88c306cd4e6ce341a70f")
+        @17 prompt_choice(speaker = "主角", portrait = "主角", id = "39a5ff96506cd53d76664038", [1 => ("2975b7a87a065e9254d39ec7", "好吧，我可以帮你报仇."), 2 => ("5736ace118d25e3ac84f20a3", "帮你报仇好像很难，还是算了.")], args = ["主角", "主角", "好吧，我可以帮你报仇.", "帮你报仇好像很难，还是算了.", ""])
+        @18 read_choice($Sel)
+        @19 if ($Sel == 1) {
+            @20 say("刘政雪", "我父亲是江陵府很有名的猎人，可半个月前去巫山打猎的时候误入巫山秘道，遇到了一群手拿石锤的象魔，惨死在那些象魔之手。你要愿意帮我报仇的话，就帮我去杀15个石锤象魔吧.", portrait = "\\head\\城镇\\伙计\\005.Img", id = "2d96768630eb815cd6333179")
+            @21 AddTaskLog("猎人之子")
+            @22 run_task("\\Task\\江陵府\\猎人之子.txt", target = "task\\江陵府\\猎人之子.txt", resolution = "resolved")
+            @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @24 ResetKillNum($石锤象魔)
+            @25 return
+        } @26
+        @27 if ($Sel == 2) {
+            @28 say("刘政雪", "一看你就是个想骗我藏宝信息的家伙!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "486114aa164c49ab2445fa2b")
+            @29 return
+        } @30
+        @31 return
+    } @32
+    @34 if ($猎人之子 == 1) {
+        @35 if ($石锤象魔 < 15) {
+            @36 say("刘政雪", "你找到那些石锤象魔了吗?", portrait = "\\head\\城镇\\伙计\\005.Img", id = "b385168a24f8d32c27e28c08")
+            @37 return
+        } @38
+        @40 say("刘政雪", "你帮我报了父仇，那我就把这张藏宝图送给你吧。你拿着这张象魔的藏宝图去找江陵府的摸金校尉路路通，他会告诉你宝藏的地点的.", portrait = "\\head\\城镇\\伙计\\005.Img", id = "29d9f8a0ef7e69c1bff3e1fe")
+        @41 say("主角", "好，藏宝图我收下了，有时间的时候我会去寻找这些宝藏的.", portrait = "主角", id = "d8e6322a293c845ca2443c85")
+        @42 run_task("\\Task\\江陵府\\猎人之子.txt", target = "task\\江陵府\\猎人之子.txt", resolution = "resolved")
+        @43 return
+    } @44
+    @46 if_open ($猎人之子 == 2)
+    @47 say("刘政雪", "去找路路通帮忙破解宝图之谜吧!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "2c4a485514af8d265e523e20")
+    @49 if ($象魔的宝藏 == 3) {
+        @50 say("刘政雪", "多谢大侠帮我报了杀父之仇!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "a888491f57a3d0a0d46bbfb1")
+        @51 return
+    } @52
+    @54 end_proc
+}

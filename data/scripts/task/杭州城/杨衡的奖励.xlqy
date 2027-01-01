@@ -1,0 +1,59 @@
+// Migrated from task\杭州城\杨衡的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/杨衡的奖励.txt", sha256 = "cded7cf75e42677c70049e4831456a4e8843fa76ecb38bfdb6fac827aad08cf5", bytes = 909, encoding = "utf-8-sig")]
+script server "task\\杭州城\\杨衡的奖励.txt" vpath "\\Task\\杭州城\\杨衡的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 43) {
+            @4 return
+        } @5
+        @6 GetTaskLog($无支祁)
+        @7 if ($无支祁 == 0) {
+            @8 GetItem("牛骨", 1, $ng)
+            @9 if ($ng < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("牛骨", 1)
+            @13 SetTaskLog($无支祁, 1)
+            @14 SetTaskVar($无支祁, 2)
+            @15 return
+        } @16
+        @18 if ($无支祁 == 1) {
+            @19 GetKillNum($杨衡)
+            @20 if ($杨衡 < 1) {
+                @21 return
+            } @22
+            @23 AddExp(23000)
+            @24 AddFame(1)
+            @25 GetSex($S)
+            @26 GetProfession($P)
+            @27 if ($S == 0) {
+                @28 if ($P == 1) {
+                    @29 GiveTaskItem("点金杖", 1, 2, 10)
+                } @30
+                @31 if ($P == 2) {
+                    @32 GiveTaskItem("雪影剑", 1, 2, 10)
+                } @33
+                @34 if ($P == 0) {
+                    @35 GiveTaskItem("冰魄刀", 1, 2, 5)
+                } @36
+            } @37
+            @38 if ($S == 1) {
+                @39 if ($P == 1) {
+                    @40 GiveTaskItem("圣天杖", 1, 2, 10)
+                } @41
+                @42 if ($P == 2) {
+                    @43 GiveTaskItem("七星剑", 1, 2, 10)
+                } @44
+                @45 if ($P == 0) {
+                    @46 GiveTaskItem("夜雾刀", 1, 2, 5)
+                } @47
+            } @48
+            @50 SetTaskLog($无支祁, 2)
+            @51 SetTaskVar($无支祁, 3)
+            @52 DelTaskVar("无支祁")
+            @53 DelKillNpc("杨衡")
+            @54 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @55 return
+        } @56
+    } @58
+}

@@ -1,0 +1,21 @@
+// Migrated from task\江陵府\身无彩凤双飞翼奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/身无彩凤双飞翼奖励.txt", sha256 = "6a4fdfd58bfcd743edbbd104f84152b7c0a1014e4b06ad2052af222b8c1e5735", bytes = 279, encoding = "utf-8-sig")]
+script server "task\\江陵府\\身无彩凤双飞翼奖励.txt" vpath "\\Task\\江陵府\\身无彩凤双飞翼奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($身无彩凤双飞翼)
+        @8 if ($巡湖虾兵 < 6) {
+            @9 return
+        } @10
+        @11 if ($巡湖虾兵 == 6) {
+            @12 AddExp(11350)
+            @13 AddFame(1)
+            @14 SetTaskLog($身无彩凤双飞翼, 2)
+            @15 SetTaskVar($身无彩凤双飞翼, 2)
+            @16 return
+        } @17
+    } @18
+}

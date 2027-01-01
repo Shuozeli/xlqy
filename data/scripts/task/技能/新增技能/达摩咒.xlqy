@@ -1,0 +1,24 @@
+// Migrated from task\技能\新增技能\达摩咒.txt
+#[source(path = "Usr/GameServer/Task/技能/新增技能/达摩咒.txt", sha256 = "a085b23467dd4204879210d703bbeb228ba59d7bef8ae1d32b0e3959ad83ba98", bytes = 425, encoding = "utf-8-sig")]
+script server "task\\技能\\新增技能\\达摩咒.txt" vpath "\\Task\\技能\\新增技能\\达摩咒.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 92) {
+            @4 SendMsgToSpc("您的等级不足92级")
+            @5 return
+        } @6
+        @7 GetProfession($P)
+        @8 if ($P != 0) {
+            @9 SendMsgToSpc("您的职业与技能不符！")
+            @10 return
+        } @11
+        @12 GetItem("天书残卷", 30, $Ts)
+        @13 if ($Ts < 30) {
+            @14 SendMsgToSpc("您身上的天书残卷不足30个")
+            @15 return
+        } @16
+        @17 TakeItem("天书残卷", 30)
+        @18 AddSkill("\\Skill\\释家\\禅宗\\017.txt")
+        @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @20
+}

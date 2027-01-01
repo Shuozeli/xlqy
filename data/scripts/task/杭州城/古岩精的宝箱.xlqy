@@ -1,0 +1,23 @@
+// Migrated from task\杭州城\古岩精的宝箱.txt
+#[source(path = "Usr/GameServer/Task/杭州城/古岩精的宝箱.txt", sha256 = "6777491dd2cdae266f7862f5022d5dc38ac3e8bd5e25229bdce5987d73b82e13", bytes = 445, encoding = "utf-8-sig")]
+script server "task\\杭州城\\古岩精的宝箱.txt" vpath "\\Task\\杭州城\\古岩精的宝箱.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("古岩精的宝箱", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有古岩精的宝箱")
+            @5 return
+        } @6
+        @7 GetTaskLog($【八仙】古岩精)
+        @8 if ($【八仙】古岩精 == 0) {
+            @9 GetItem("炙热的金钥匙", 1, $tmp)
+            @10 if ($tmp < 1) {
+                @11 return
+            } @12
+            @13 TakeItem("炙热的金钥匙", 1)
+            @14 GiveItem("张果老元神", 1)
+            @15 SetTaskLog($【八仙】古岩精, 1)
+            @16 SetTaskVar($杀古岩精, 1)
+            @17 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        } @18
+    } @19
+}

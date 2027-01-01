@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\忍死须臾.txt
+#[source(path = "Usr/GameServer/Task/删除任务/忍死须臾.txt", sha256 = "a14bf705776013824a72c224a7ca12d4e67270afe13f6d97d06939a0afd968a3", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\忍死须臾.txt" vpath "\\Task\\删除任务\\忍死须臾.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($忍死须臾)
+        @3 if ($忍死须臾 >= 5) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($忍死须臾)
+        @8 SetTaskVar($忍死须臾, 0)
+        @9 SendMsgToSpc("忍死须臾已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @11
+}

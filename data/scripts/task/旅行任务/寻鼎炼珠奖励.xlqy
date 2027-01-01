@@ -1,0 +1,40 @@
+// Migrated from task\旅行任务\寻鼎炼珠奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/寻鼎炼珠奖励.txt", sha256 = "afb813c32d0cbb4bc72e1449080352d0fcc06e348d6232561359704552804241", bytes = 719, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\寻鼎炼珠奖励.txt" vpath "\\Task\\旅行任务\\寻鼎炼珠奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($寻鼎炼珠)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($寻鼎炼珠 == 0) {
+            @16 AddTeamLog($寻鼎炼珠)
+            @17 SetTeamVar($寻鼎炼珠, 1)
+            @18 SetTeamLog($寻鼎炼珠, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @20 return
+        } @21
+        @23 GetTaskVar($寻鼎炼珠)
+        @24 if ($寻鼎炼珠 == 1) {
+            @27 GetItem("炼阳鼎", 1, $tmp)
+            @30 if ($tmp < 1) {
+                @31 return
+            } @32
+            @35 TakeItem("炼阳鼎", 1)
+            @36 SetTeamVar($寻鼎炼珠, 2)
+        } @37
+        @39 if ($寻鼎炼珠 == 2) {
+            @40 GiveItem("比翼双飞符", 2)
+            @41 GiveItem("白玫瑰", 5)
+            @42 GiveGold(20)
+            @43 SetTaskVar($寻鼎炼珠, 3)
+            @44 SetTaskLog($寻鼎炼珠, 2)
+            @45 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @47 return
+        } @48
+    } @50
+}

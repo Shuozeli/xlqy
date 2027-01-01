@@ -1,0 +1,48 @@
+// Migrated from talk\杭州城\齐夫人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/齐夫人.txt", sha256 = "d633a2ee9b32563f25c17d500351e0c5a9a7ade30a19812b3a5797c2eceef943", bytes = 2245, encoding = "utf-8-sig")]
+on_talk npc("杭州城/齐夫人") id "talk\\杭州城\\齐夫人.txt" vpath "\\Talk\\杭州城\\齐夫人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】失而复得", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("齐夫人", "多谢你了,年轻人,我家老爷的病已经好多了!", portrait = "\\head\\城镇\\夫人\\008.Img", id = "710d1fd92b6a3a208d5031a3")
+            @5 return
+        } @6
+        @7 if ($失而复得 == 0) {
+            @8 say("齐夫人", "唉,东西丢了是小事,万一人要是有一个三长两短,日子就没法过了.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "441b20cd3a4d9aaa86ab4f14")
+            @9 say("主角", "这位夫人有什么难处吗?", portrait = "主角", id = "94b16417bda6925fb57aa14d")
+            @10 say("齐夫人", "我家老爷买到一个古董,谁知快到杭州的时候被妖怪追,把<color=255,128,0>装古董的包袱</color>给丢掉了,回家以后忧郁成疾,吃了好几副药都没见好转!", portrait = "\\head\\城镇\\夫人\\008.Img", id = "17fe8437c3f2904a4f2a9cd2")
+            @11 say("主角", "你家老爷得的是心病,只要把包袱找回来就会好了.", portrait = "主角", id = "f6bea21453909fcff41663d9")
+            @12 say("齐夫人", "说起来容易,那么多妖怪,寻常人肯定没办法找回来的.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "26479628348734337d2d8498")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "7464039a91386460ff5843a4", [1 => ("1b0e291d2daf6dca4a36c10c", "交给我好了,我这就去帮你找."), 2 => ("1ca5a3b60300221f059600ae", "别看我,我没有时间,你另请高明吧.")], args = ["主角", "主角", "交给我好了,我这就去帮你找.", "别看我,我没有时间,你另请高明吧.", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 say("齐夫人", "杭州城外的<color=255,128,0>仙霞岭</color>有很多妖怪,<color=255,128,0>装古董的包袱</color>应该在其中一只妖怪那里.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "3d13725976c746aea9fd8216")
+                @17 say("主角", "好,我去去就来!", portrait = "主角", id = "4bc016fd387f0ebc83d67e98")
+                @18 SetTaskVar($失而复得, 1)
+                @19 AddTaskLog("【启缘篇】失而复得")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 return
+            } @22
+            @23 return
+        } @24
+        @25 if ($失而复得 == 1) {
+            @26 GetItem("装古董的包袱", 1, $数量)
+            @27 if ($数量 < 1) {
+                @28 say("齐夫人", "还没找到<color=255,128,0>装古董的包袱</color>吗?我家老爷的命只有你能救得了!", portrait = "\\head\\城镇\\夫人\\008.Img", id = "b01b17926534e5ac457cdb5e")
+                @29 return
+            } @30
+            @31 if ($数量 >= 1) {
+                @32 say("齐夫人", "太好了,就是这个包袱!真是太感谢你了.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "f1302c04a71f13e2d411976e")
+                @33 say("主角", "举手之劳,夫人不必客气。", portrait = "主角", id = "12f572fc4fa5148cc9b2d0c8")
+                @36 run_task("\\task\\杭州城\\失而复得.txt", target = "task\\杭州城\\失而复得.txt", resolution = "resolved")
+                @37 SetTaskVar($失而复得, 2)
+            } @38
+            @39 return
+        } @40
+        @41 if ($失而复得 == 2) {
+            @42 say("齐夫人", "多谢你了,年轻人,我家老爷的病已经好多了!", portrait = "\\head\\城镇\\夫人\\008.Img", id = "7faf3974ed6dc52aace1c05f")
+            @43 return
+        } @44
+        @45 say("齐夫人", "唉,东西丢了是小事,万一人要是有一个三长两短,日子就没法过了.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "8c19f4aa793f3999bdb27a16")
+    } @46
+}

@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\失魂落魄.txt
+#[source(path = "Usr/GameServer/Task/删除任务/失魂落魄.txt", sha256 = "dd9fe161af0708cd908275138edef38a097e2f981e0b7c0a0a464cbdbd857dba", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\失魂落魄.txt" vpath "\\Task\\删除任务\\失魂落魄.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($失魂落魄)
+        @3 if ($失魂落魄 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($失魂落魄)
+        @8 SetTaskVar($失魂落魄, 0)
+        @9 SendMsgToSpc("失魂落魄已删除")
+    } @10
+}

@@ -1,0 +1,86 @@
+// Migrated from talk\江陵府\苏石.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\苏石.txt", sha256 = "7448c7283ca28c03cfd0e56dcd2ad9eb647f400d534b9f4d3c7cdce2b4085246", bytes = 2891, encoding = "gb18030")]
+on_talk npc("江陵府/苏石") id "talk\\江陵府\\苏石.txt" vpath "\\Talk\\江陵府\\苏石.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("幽梦还乡", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("苏石", "多谢少侠帮忙!", portrait = "\\Head\\城镇\\公子\\024.img", id = "aaf7e0ae0681212e2a27c42c")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 57) {
+            @9 say("苏石", "十年生死两茫茫，不思量，自难忘。", portrait = "\\Head\\城镇\\公子\\024.img", id = "31a1c293194e7f1f540c0927")
+            @10 return
+        } @11
+        @13 if ($生死茫茫 == 0) {
+            @14 say("苏石", "十年生死两茫茫，不思量，自难忘。爱妻啊，十年前你突遭横祸，撒手人寰，可没想到死后还不得安宁……", portrait = "\\Head\\城镇\\公子\\024.img", id = "0a8dd27f8f5ad7973198bca3")
+            @15 say("主角", "这位先生，人死不能复生，再说已经十年过去了，你为什么还这么悲伤呢？", portrait = "主角", id = "bb228e3e0ec1d9af83030c6e")
+            @16 say("苏石", "这位大侠有所不知，我与拙荆感情极好，但她十年前不幸辞世我将她埋在了武当山这个山明水秀的地方。可那个墓地后来被一群盗墓贼给挖成了山洞，山洞里面妖鬼横行。可怜我爱妻死后还不得安宁。假如您愿意帮我的话，能答应我一件事吗？", portrait = "\\Head\\城镇\\公子\\024.img", id = "643e2a3548433856322ec76b")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "2bd71bafd9fc93601f04349a", [1 => ("ea7d7cf7e9622f5ed3549a71", "好吧，说来听听"), 2 => ("83c9fcebe2386a7ed281e9be", "我还忙着呢")], args = ["主角", "主角", "好吧，说来听听", "我还忙着呢", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("苏石", "拙荆的墓现在陷进了武当山的山洞里，附近有一群游魂和石化僵尸在打扰她的安息。你帮我除去它们吧。", portrait = "\\Head\\城镇\\公子\\024.img", id = "d52ed2175d100bc0bab159ab")
+                @22 say("主角", "好的，我知道了", portrait = "主角", id = "74f5f2cc366530da443f9879")
+                @23 ResetKillNum($游魂)
+                @24 ResetKillNum($石化僵尸)
+                @25 AddTaskLog("生死茫茫")
+                @26 run_task("\\Task\\江陵府\\生死茫茫.txt", target = "task\\江陵府\\生死茫茫.txt", resolution = "resolved")
+                @27 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @28 return
+            } @29
+            @30 if ($Sel == 2) {
+                @31 say("苏石", "为什么就没人能理解我对我爱妻的思念之情呢，唉……", portrait = "\\Head\\城镇\\公子\\024.img", id = "a585ffbb9321611f23ee5e63")
+                @32 return
+            } @33
+            @34 return
+        } @35
+        @37 if ($生死茫茫 == 1) {
+            @39 if ($游魂 < 10) {
+                @40 say("苏石", "<color=255,128,0>10个游魂</color>还没有杀够呢！", portrait = "\\Head\\城镇\\公子\\024.img", id = "88bd13caf6c71e5802083179")
+                @41 return
+            } @42
+            @44 if ($石化僵尸 < 10) {
+                @45 say("苏石", "<color=255,128,0>10个石化僵尸</color>还没有杀够呢！", portrait = "\\Head\\城镇\\公子\\024.img", id = "ba63fd7ffd75e4d9d0030d9f")
+                @46 return
+            } @47
+            @49 say("苏石", "谢谢大侠帮助我！在下平日有些积蓄，送与大侠当作盘缠吧", portrait = "\\Head\\城镇\\公子\\024.img", id = "64e2c469f54118e58ab803a4")
+            @50 run_task("\\Task\\江陵府\\生死茫茫.txt", target = "task\\江陵府\\生死茫茫.txt", resolution = "resolved")
+            @51 return
+        } @52
+        @55 if ($生死茫茫 < 2) {
+            @56 return
+        } @57
+        @58 if ($幽梦还乡 == 0) {
+            @59 say("苏石", "谢谢大侠的大恩大德，不过我还有一事想请大侠帮忙，不知道您是否可以答应？", portrait = "\\Head\\城镇\\公子\\024.img", id = "7c11eb85304ca49262e51ba5")
+            @60 prompt_choice(speaker = "主角", portrait = "主角", id = "81b21603e872e749c4f29d7f", [1 => ("b9a8b9ad3e7840d84cb57ce5", "好吧，你说吧"), 2 => ("98b86a4d79405f95a77007bd", "我现在没空")], args = ["主角", "主角", "好吧，你说吧", "我现在没空", ""])
+            @61 read_choice($Sel)
+            @62 if ($Sel == 1) {
+                @63 say("苏石", "昨夜我突然梦见拙荆，她对我说她的坟已经被挖开了，她的尸骨也被拆散，被那个山洞里的一些无头行尸拿走了。这真是惨不忍睹啊，大侠帮我把拙荆剩下的尸骨找回来吧！", portrait = "\\Head\\城镇\\公子\\024.img", id = "e108b071b530ea30fe8c9e1a")
+                @64 say("主角", "好的，我这就去！", portrait = "主角", id = "8e0c7531e838d84807168730")
+                @65 AddTaskLog("幽梦还乡")
+                @66 SetTaskVar($幽梦还乡, 1)
+                @67 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @68 return
+            } @69
+            @70 if ($Sel == 2) {
+                @71 say("苏石", "这件事毕竟是太难了点啊……", portrait = "\\Head\\城镇\\公子\\024.img", id = "a2a863d3cfd3f89f20d0c8d2")
+                @72 return
+            } @73
+            @74 return
+        } @75
+        @77 if ($幽梦还乡 == 1) {
+            @78 GetItem("尸骨", 7, $my)
+            @79 if ($my < 7) {
+                @80 say("苏石", "拙荆的尸骨还在那些无头行尸手里呢！", portrait = "\\Head\\城镇\\公子\\024.img", id = "8d22cc0f2d9318b734f63d75")
+                @81 return
+            } @82
+            @83 say("苏石", "多谢大侠帮我把拙荆的尸骨找回来，我会将她另外选地安葬。些许东西，就送与大侠当作酬劳吧。", portrait = "\\Head\\城镇\\公子\\024.img", id = "25bcd7e4e79d9adac5f4abf9")
+            @85 run_task("\\Task\\江陵府\\幽梦还乡.txt", target = "task\\江陵府\\幽梦还乡.txt", resolution = "resolved")
+            @86 return
+        } @87
+        @88 if ($幽梦还乡 > 1) {
+            @89 say("苏石", "多谢少侠帮忙!", portrait = "\\Head\\城镇\\公子\\024.img", id = "3aa6f4b55c078e438e326a4b")
+            @90 return
+        } @91
+    } @92
+}

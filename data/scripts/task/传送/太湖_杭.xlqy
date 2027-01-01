@@ -1,0 +1,13 @@
+// Migrated from task\传送\太湖_杭.txt
+#[source(path = "Usr/GameServer/Task/传送/太湖_杭.txt", sha256 = "b82ecbaef79396a8c989ddff13a779a463ba5e6f3ce8807665ffd90c2e9498de", bytes = 140, encoding = "utf-8-sig")]
+script server "task\\传送\\太湖_杭.txt" vpath "\\Task\\传送\\太湖_杭.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 87) {
+            @4 return
+        } @5
+        @6 TakeGold(87)
+        @7 LoadMap("\\map\\华东\\杭州城.map")
+        @8 Stand(27066, 958, 5)
+    } @9
+}

@@ -1,0 +1,43 @@
+// Migrated from talk\武夷山\胡猎头.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/胡猎头.txt", sha256 = "c624988281322c323af1d520174cc5984f91cde5f319dd2ef8978677cbbac237", bytes = 1950, encoding = "utf-8-sig")]
+on_talk npc("武夷山/胡猎头") id "talk\\武夷山\\胡猎头.txt" vpath "\\Talk\\武夷山\\胡猎头.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 46) {
+            @4 say("胡猎头", "武夷山的兔子怎么都没有了。", portrait = "\\Head\\城镇\\路人\\012.Img", id = "4fbac075aa0bec8992709a7b")
+            @5 return
+        } @6
+        @7 if ($胡猎人的请求 == 0) {
+            @8 say("胡猎头", "武夷山的兔子怎么都没有了。", portrait = "\\Head\\城镇\\路人\\012.Img", id = "ec251c70e5545aa946d78b23")
+            @9 say("主角", "怎么了？出了什么事啊？", portrait = "主角", id = "b788f5dcaa02d36c9a94b11b")
+            @10 say("胡猎头", "最近上山打猎，结果很少见到兔子，野鸡，等其它动物了，真奇怪。少侠，看你身手不错，能不能帮我抓<color=255,128,0>10个玉桂兔</color>吧？", portrait = "\\Head\\城镇\\路人\\012.Img", id = "2b4341c41ea980444f70b445")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "323760bc240ff278d5091433", [1 => ("d8a6e174da8950194a20259e", "1、那好吧，正好我也看看到底出了什么事。"), 2 => ("ab84f0c7e7a540d8184f880b", "2、打兔子这样的小事，你还找其它人吧。")], args = ["主角", "主角", "1、那好吧，正好我也看看到底出了什么事。", "2、打兔子这样的小事，你还找其它人吧。", ""])
+            @12 read_choice($S)
+            @13 if ($S == 1) {
+                @14 say("主角", "1、那好吧，正好我也看看到底出了什么事。", portrait = "主角", id = "ac2cf5581b0b02d40cf3edb9")
+                @15 say("胡猎头", "那我就先谢谢少侠了。", portrait = "\\Head\\城镇\\路人\\012.Img", id = "c9760e56c2b5fa56850519fb")
+                @16 AddTaskLog("胡猎人的请求")
+                @17 ResetKillNum($玉桂兔)
+                @18 run_task("\\Task\\杭州城\\胡猎人的请求.txt", target = "task\\杭州城\\胡猎人的请求.txt", resolution = "resolved")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 return
+            } @21
+            @22 say("胡猎头", "嗯，那我再找别人好了。", portrait = "\\Head\\城镇\\路人\\012.Img", id = "bb5cbe8df686899dbe7a9136")
+            @23 return
+        } @24
+        @25 if ($胡猎人的请求 == 1) {
+            @26 if ($玉桂兔 < 10) {
+                @27 say("胡猎头", "少侠，你打的玉桂兔不够啊，我说这东西就不好打吧。", portrait = "\\Head\\城镇\\路人\\012.Img", id = "736a117abefc9865055d67fe")
+                @28 return
+            } @29
+            @30 say("胡猎头", "这么快就打到了10只了？真厉害,佩服，佩服。这些就送给你，做为奖励吧。", portrait = "\\Head\\城镇\\路人\\012.Img", id = "559b42348ac2eebdb07335c8")
+            @31 run_task("\\Task\\杭州城\\胡猎人的请求.txt", target = "task\\杭州城\\胡猎人的请求.txt", resolution = "resolved")
+            @32 return
+        } @33
+        @34 if ($胡猎人的请求 == 2) {
+            @35 say("胡猎头", "谢谢你的帮助。我爷爷听说你帮我打了兔子，他想见见你。他在杭州城的南边，你过去就可以找到他了。", portrait = "\\Head\\城镇\\路人\\012.Img", id = "29f2b9558ce002ec5960b1cb")
+            @36 return
+        } @37
+        @38 say("胡猎头", "武夷山的兔子真难打啊。", portrait = "\\Head\\城镇\\路人\\012.Img", id = "1afda82f65b66db1c1acefea")
+    } @39
+}

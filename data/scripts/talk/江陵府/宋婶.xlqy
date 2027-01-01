@@ -1,0 +1,70 @@
+// Migrated from talk\江陵府\宋婶.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/宋婶.txt", sha256 = "bde3e528739df652421c9ea0343f21c2ba2272d7f47efa18dddf6aedb84f9923", bytes = 3007, encoding = "utf-8-sig")]
+on_talk npc("江陵府/宋婶") id "talk\\江陵府\\宋婶.txt" vpath "\\Talk\\江陵府\\宋婶.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("八字纯阳", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("宋婶", "我家小哲哲竟有如此劫数.这次又麻烦少侠和铁卦真人了,改天我要去铁卦真人那当面道谢.少侠来尝尝宋婶的手艺.", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "e4c5c478fcba1e0ba40878bc")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 52) {
+            @9 say("宋婶", "小哲哲,我的命根子!你可别吓唬为娘的啊!", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "58e7147da636304d172e4e8b")
+            @10 return
+        } @11
+        @12 if ($失魂落魄 == 0) {
+            @13 say("宋婶", "这可如何是好?我就小哲哲这一个命根子.这孩子莫非从此就傻了?", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "c49bd3d384fbe52cecdb8380")
+            @14 say("主角", "怎么了,宋婶?小哲哲出什么事了?", portrait = "主角", id = "0770791a99dc509882841815")
+            @15 say("宋婶", "这孩子几天前去看杂技,爬到了广场临时搭建的看台顶部,突然就不动了.到现在请了好多医生,一点用也没有.这可让我怎么活呢?", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "e4785881b9ee0efa1a9c287d")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "daf853ec643e2ca98f0b5ae2", [1 => ("3cf1cc366a49b93f4d295a93", "宋婶先别急,我来帮你."), 2 => ("9dba2325d7fc355c517edddd", "这真是太邪门了,宋婶节哀!")], args = ["主角", "主角", "宋婶先别急,我来帮你.", "这真是太邪门了,宋婶节哀!", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "宋婶你别急,这或许是中邪了.我去问问城里的铁卦真人,看看到底怎么回事.", portrait = "主角", id = "b4f7b4086fa0878aeb6d75cb")
+                @20 say("宋婶", "唉!谢谢你啊!请千万救醒我家孩子!", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "fa2844825d28d9d435f74542")
+                @21 SetTaskVar($失魂落魄, 1)
+                @22 AddTaskLog("失魂落魄")
+                @23 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @24 return
+            } @25
+            @26 if ($Sel == 2) {
+                @27 say("宋婶", "节什么哀!我拼了命也要救醒小哲哲!", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "2cf0cdd0e379a542e4a7c44b")
+                @28 return
+            } @29
+        } @30
+        @31 if ($失魂落魄 == 1) {
+            @32 say("宋婶", "请务必让铁卦真人救救我家小哲哲!呜呜……", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "5ec6c28d5524387cca6429db")
+            @33 return
+        } @34
+        @35 if ($失魂落魄 == 2) {
+            @36 say("宋婶", "请务必让铁卦真人救救我家小哲哲!呜呜……", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "be1e92ec483a461cca06d81d")
+            @37 return
+        } @38
+        @39 if ($失魂落魄 == 3) {
+            @40 GetItem("紫魄灵蕨丹", 1, $zpd)
+            @41 if ($zpd < 1) {
+                @42 say("宋婶", "请务必让铁卦真人救救我家小哲哲!呜呜……", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "7ee4da95c719130bdd0226af")
+                @43 return
+            } @44
+            @45 say("宋婶", "谢谢少侠,我这就给小哲哲喂药.", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "5d9b288d24e3769386ec45b4")
+            @46 say("主角", "宋婶快些,看看能不能救醒小哲哲.", portrait = "主角", id = "30c78d226bad7eb565098373")
+            @47 say("宋婶", "你真是我们全家的大恩人,小哲哲醒了.这些东西不成敬意,你说什么也得收下.", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "e500e2a3f67861385e98fe6a")
+            @48 run_task("\\Task\\江陵府\\宋婶的奖励1.txt", target = "task\\江陵府\\宋婶的奖励1.txt", resolution = "resolved")
+            @49 return
+        } @50
+        @51 if ($失魂落魄 > 3) {
+            @52 if ($八字纯阳 < 2) {
+                @53 say("宋婶", "你真是我们全家的大恩人,有空常来玩,宋婶请你喝茶.", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "fe60dcac117f825e20c09b63")
+                @54 return
+            } @55
+            @56 GetItem("魂鸟护符", 1, $hhhf)
+            @57 if ($hhhf < 1) {
+                @58 say("宋婶", "少侠这回造访有什么事吗?", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "627d1ad2cd1649352f3449ac")
+                @59 return
+            } @60
+            @61 say("主角", "宋婶快看,这个护符能把小哲哲的病根治……", portrait = "主角", id = "bb28f26a2c3e4f0e3423f3ad")
+            @62 say("宋婶", "我家小哲哲竟有如此劫数.这次又麻烦少侠和铁卦真人了,改天我要去铁卦真人那当面道谢.少侠来尝尝宋婶的手艺.", portrait = "\\Head\\城镇\\夫人\\010.Img", id = "9c5f847ec7ca6b9826cde64b")
+            @63 run_task("\\Task\\江陵府\\宋婶的奖励2.txt", target = "task\\江陵府\\宋婶的奖励2.txt", resolution = "resolved")
+            @64 return
+        } @65
+    } @66
+}

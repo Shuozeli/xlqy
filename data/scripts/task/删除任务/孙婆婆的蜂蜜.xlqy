@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\孙婆婆的蜂蜜.txt
+#[source(path = "Usr/GameServer/Task/删除任务/孙婆婆的蜂蜜.txt", sha256 = "17a4b0769ab2ce50534ab80a47fb0fefe144fb3ae821468ca94e9c95c30c2ef5", bytes = 294, encoding = "utf-8-sig")]
+script server "task\\删除任务\\孙婆婆的蜂蜜.txt" vpath "\\Task\\删除任务\\孙婆婆的蜂蜜.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($孙婆婆的蜂蜜)
+        @3 if ($孙婆婆的蜂蜜 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($孙婆婆的蜂蜜)
+        @9 SetTaskVar($孙婆婆的蜂蜜, 0)
+        @10 SendMsgToSpc("孙婆婆的蜂蜜已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

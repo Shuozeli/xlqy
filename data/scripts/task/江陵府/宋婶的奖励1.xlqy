@@ -1,0 +1,26 @@
+// Migrated from task\江陵府\宋婶的奖励1.txt
+#[source(path = "Usr/GameServer/Task/江陵府/宋婶的奖励1.txt", sha256 = "97009ef78fdaa0dd429ee8ea4c5fddc1085f2e1d613b78e9ce2002f303aaf40a", bytes = 407, encoding = "utf-8-sig")]
+script server "task\\江陵府\\宋婶的奖励1.txt" vpath "\\Task\\江陵府\\宋婶的奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 return
+        } @5
+        @6 GetTaskLog($失魂落魄)
+        @7 if ($失魂落魄 == 2) {
+            @8 GetItem("紫魄灵蕨丹", 1, $zpd)
+            @9 if ($zpd < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("紫魄灵蕨丹", 1)
+            @13 AddExp(47700)
+            @14 AddFame(1)
+            @15 GiveItem("魔力血石", 1)
+            @16 GiveItem("王权碧玺", 1)
+            @17 SetTaskLog($失魂落魄, 3)
+            @18 SetTaskVar($失魂落魄, 4)
+            @19 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @20 return
+        } @21
+    } @22
+}

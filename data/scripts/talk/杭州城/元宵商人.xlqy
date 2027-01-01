@@ -1,0 +1,110 @@
+// Migrated from talk\杭州城\元宵商人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\元宵商人.txt", sha256 = "40f7f7a2c65c129815aee70a0481b71f0a793d4115e7042a80d5475f063ee7bd", bytes = 3476, encoding = "gb18030")]
+on_talk npc("杭州城/元宵商人") id "talk\\杭州城\\元宵商人.txt" vpath "\\Talk\\杭州城\\元宵商人.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 30) {
+            @5 say("元宵商人", "你现在经验不足，还帮不上我。等30级以后再来吧。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "06f1af7d7402fb2dd52db0d5")
+            @6 return
+        } @7
+        @9 GetTaskLog("帮助元宵商", $tmp)
+        @10 if ($tmp == 0) {
+            @11 say("主角", "好久不见，今年生意不错。", portrait = "主角", id = "d109a2f1027ad04b58aa9eca")
+            @12 say("元宵商人", "甭提了，没想到今年这么早就卖光了，我们正抓紧做呢，咱们这么有缘，帮帮忙如何？", portrait = "\\Head\\城镇\\老板\\028.Img", id = "85856da9b0922e920cf7db72")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "757badc69d12b0f6d69d3f29", [1 => ("511cedb9d773bb40c76ec39d", "你们也不容易啊，我来帮帮你吧。"), 2 => ("fd8d747a5503f9c8eb5e81c3", "我还有其他事，你还是找别人吧。")], args = ["主角", "主角", "你们也不容易啊，我来帮帮你吧。", "我还有其他事，你还是找别人吧。", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 2) {
+                @16 return
+            } @17
+            @18 if ($Sel == 1) {
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+                @21 return
+            } @22
+            @23 return
+        } @24
+        @26 if ($tmp == 1) {
+            @27 say("元宵商人", "多谢大侠再次相助。糯米快没了，你去杂货铺买10份糯米回来。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "f595af865291382ed7a004ed")
+            @28 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @29 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+            @30 return
+        } @31
+        @33 if ($tmp == 2) {
+            @34 GetItem("糯米", 10, $nm)
+            @35 if ($nm < 10) {
+                @36 say("元宵商人", "城里杂货铺就有卖的，你快点，还不少活等着你呢。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "68210b7732d597aced59674e")
+                @37 return
+            } @38
+            @39 if ($nm >= 10) {
+                @40 say("元宵商人", "你还真够磨蹭的。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "4e9f0de15a442595792dd4a0")
+                @41 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @42 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+                @43 return
+            } @44
+            @45 return
+        } @46
+        @48 if ($tmp == 3) {
+            @49 say("元宵商人", "去城外打些泉水回来，10桶就差不多了。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "5743ee55f2f7199031734d8d")
+            @50 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @51 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+            @52 return
+        } @53
+        @55 if ($tmp == 4) {
+            @56 GetItem("泉水", 10, $hsj)
+            @57 if ($hsj >= 10) {
+                @58 say("元宵商人", "行了，就放那边吧。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "d51473b6a5aa4332da169953")
+                @59 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @60 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+                @61 return
+            } @62
+            @63 say("元宵商人", "城外就有泉水，快去快回。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "f42e25ccc8ffa59a8128def3")
+            @64 return
+        } @65
+        @66 if ($tmp == 5) {
+            @67 say("元宵商人", "小五子去拿元宵馅，路过城外的时候把装元宵馅的包袱弄丢了。肯定被山鸡吃了很多，你去看看还能找回来多少。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "63b8c5a1fa5c44324a980ec1")
+            @68 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @69 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+            @70 return
+        } @71
+        @73 if ($tmp == 6) {
+            @74 GetItem("元宵馅", 10, $hdn)
+            @75 if ($hdn >= 10) {
+                @76 say("元宵商人", "还好，都找回来了。真是麻烦你了。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "fe0a0951c5db7cbf931f1a31")
+                @77 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @78 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+                @79 return
+            } @80
+            @81 say("元宵商人", "杭州城外的山鸡很爱吃元宵馅，拿回来10份元宵馅就可以了，自己要小心啊！", portrait = "\\Head\\城镇\\老板\\028.Img", id = "259612db745f2ab8ac4b411b")
+            @82 return
+        } @83
+        @85 if ($tmp == 7) {
+            @86 say("元宵商人", "去年的陈阳又来订货了，你把这包元宵给他送天台山去。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "9c6b0466b7cb85276816bb57", args = ["\\Head\\城镇\\老板\\028.Img", "元宵商人\"，\"去年的陈阳又来订货了，你把这包元宵给他送天台山去。"])
+            @87 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @88 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+            @89 return
+        } @90
+        @92 if ($tmp == 8) {
+            @93 say("元宵商人", "陈阳在天台山，你还是快点吧，别让顾客等急了。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "a2123954d8c5134dfa0b2c4c")
+            @94 say("主角", "知道了。你真麻烦。", portrait = "主角", id = "12c7a86794742490753ea01c")
+            @95 return
+        } @96
+        @98 if ($tmp == 9) {
+            @99 say("元宵商人", "你可回来了，边上那个人一直在那哭，严重影响我做生意。你去看看他怎么了。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "3d98eea541f78c91c42b7845", args = ["\\Head\\城镇\\老板\\028.Img", "元宵商人\"，\"你可回来了，边上那个人一直在那哭，严重影响我做生意。你去看看他怎么了。"])
+            @100 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @101 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+            @102 return
+        } @103
+        @104 if ($tmp == 10) {
+            @105 say("元宵商人", "还没解决好吗？他哭个不停，烦人了。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "0b2d5c9d817db5ccd43b895f")
+            @106 return
+        } @107
+        @109 if ($tmp == 11) {
+            @110 say("元宵商人", "终于忙过去了，要不是有少侠在，我们这几个非得累爬下。没啥说的，这些就送给少侠了，咱们有缘再见。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "64c8fd356ef9a4eea6140df3")
+            @111 say("主角", "谢老板。", portrait = "主角", id = "59c010ae3dc8e2637d63830d")
+            @112 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @113 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+            @114 return
+        } @115
+        @117 say("元宵商人", "现在像你这样的年轻人可不多了。", portrait = "\\Head\\城镇\\老板\\028.Img", id = "204df2c0dd37dc142da351f8")
+    } @119
+}

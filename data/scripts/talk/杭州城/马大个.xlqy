@@ -1,0 +1,50 @@
+// Migrated from talk\杭州城\马大个.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/马大个.txt", sha256 = "c8ec2d559a52eb022bcf19995949f20dc6885975d53987e52133f17f21f31121", bytes = 1830, encoding = "utf-8-sig")]
+on_talk npc("杭州城/马大个") id "talk\\杭州城\\马大个.txt" vpath "\\Talk\\杭州城\\马大个.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 21) {
+            @4 say("马大个", "咦...好像少了匹马！", portrait = "\\Head\\城镇\\路人\\008.img", id = "45b746f6cdc07f567287f923")
+            @5 return
+        } @6
+        @7 GetTaskLog("马场风波", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("马大个", "我的马都好了。", portrait = "\\Head\\城镇\\路人\\008.img", id = "657e9ecc052a50868ef1332c")
+            @10 return
+        } @11
+        @13 if ($马场风波 == 0) {
+            @14 say("马大个", "唉，我马场里的马最近不知道为什么，得了一种怪病，这一病就是一大片。真让人着急！", portrait = "\\Head\\城镇\\路人\\008.img", id = "72bba232c4d1f2c0cad4765d")
+            @15 say("主角", "没有找兽医吗？", portrait = "主角", id = "529264d1385e49e6f2fc0723")
+            @16 say("马大个", "找了，不过兽医让我到<color=255,128,64>雁荡山</color>找<color=255,128,64>10棵马钱草、10棵枯草藤</color>做药方，那雁荡山猛兽出没频繁。我不敢去啊！还请你帮我找一找。", portrait = "\\Head\\城镇\\路人\\008.img", id = "922cce228974f66c23ae7eed")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "7eb1c4d289b81ad1de5f3ddd", [1 => ("5fa2eed7649cfdb50264932e", "好吧，我顺路帮你找找"), 2 => ("e92f855b21e5bb05b5b07a29", "我没这个时间")], args = ["主角", "主角", "好吧，我顺路帮你找找", "我没这个时间", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 AddTaskLog("马场风波")
+                @21 SetTaskVar($马场风波, 1)
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 return
+            } @24
+            @26 if ($Sel == 2) {
+                @27 say("马大个", "唉，我可怜的马啊，谁能帮帮我啊！", portrait = "\\Head\\城镇\\路人\\008.img", id = "386c13bcde987eac3ab8232d")
+                @28 return
+            } @29
+            @30 return
+        } @31
+        @34 if ($马场风波 == 1) {
+            @35 GetItem("马钱草", 10, $mqc)
+            @36 GetItem("枯草藤", 10, $kct)
+            @37 if ($mqc < 10) {
+                @38 say("马大个", "马钱草的数量好像还不够啊，再多找些吧！", portrait = "\\Head\\城镇\\路人\\008.img", id = "524c0e543cd0d25ec5996625")
+                @39 return
+            } @40
+            @41 if ($kct < 10) {
+                @42 say("马大个", "枯草藤的数量好像还不够啊，再多找些吧！", portrait = "\\Head\\城镇\\路人\\008.img", id = "eb96e50283d2de75227f575d")
+                @43 return
+            } @44
+            @46 say("马大个", "这下我的马有救了，真是太感谢你了！这点东西就送给少侠了！", portrait = "\\Head\\城镇\\路人\\008.img", id = "e7476691220e5cb39e85fd99")
+            @47 run_task("\\Task\\杭州城\\马场风波的奖励.txt", target = "task\\杭州城\\马场风波的奖励.txt", resolution = "resolved")
+            @48 return
+        } @49
+        @51 say("马大个", "喂马的草一定要新鲜...", portrait = "\\Head\\城镇\\路人\\008.img", id = "c2ce1ca3e1bde8a717328a85")
+    } @52
+}

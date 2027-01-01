@@ -1,0 +1,26 @@
+// Migrated from talk\杭州城\冰熊怪.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/冰熊怪.txt", sha256 = "9b501682b8dc86d5743a7425919e412a9705004ec44fe957bfc640a7b146f866", bytes = 642, encoding = "utf-8-sig")]
+on_talk npc("杭州城/冰熊怪") id "talk\\杭州城\\冰熊怪.txt" vpath "\\Talk\\杭州城\\冰熊怪.txt" {
+    @1 proc Main {
+        @2 GetBodyChange($kind, $file)
+        @3 if ($kind != 1) {
+            @4 say("冰熊怪", "￥％&@#！", id = "9e5bef1807a5554c614c1f2e")
+            @5 return
+        } @6
+        @7 if ($file != 66 @raw("066")) {
+            @8 say("冰熊怪", "￥％&@#！", id = "c14cf51ce976aff92ae1df4a")
+            @9 return
+        } @10
+        @11 GetItem("银耳", 20, $银耳)
+        @12 if ($银耳 < 20) {
+            @13 say("冰熊怪", "银耳，银耳。", id = "e2cc6838c2b02ebcf104f73c")
+            @14 return
+        } @15
+        @16 say("冰熊怪", "银耳，银耳。", id = "8bbf4011b68081013c0a08a1")
+        @17 say("主角", "你要多少银耳啊？", portrait = "主角", id = "4a13ffb471ef299e1729701f")
+        @18 say("冰熊怪", "给我20个，让我品尝下银耳的味道。", id = "af316c4ddbf0e33c10068570")
+        @19 say("主角", "给你20个银耳。", portrait = "主角", id = "50df7d8092cc6c5a04ffc3b8")
+        @20 say("冰熊怪", "真是太好吃了，嘿嘿，这个就当奖励送你了。", id = "194561922c6729761c2be9fa")
+        @21 run_task("\\task\\活动\\冰熊怪奖励.txt", target = "task\\活动\\冰熊怪奖励.txt", resolution = "missing")
+    } @22
+}

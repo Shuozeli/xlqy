@@ -1,0 +1,19 @@
+// Migrated from task\删除任务\宝藏尽现.txt
+#[source(path = "Usr/GameServer/Task/删除任务/宝藏尽现.txt", sha256 = "5e7fde05d62d1422071dccf67db3a63aeac0302ebf63d70fff88e9e61e32dcb3", bytes = 419, encoding = "utf-8-sig")]
+script server "task\\删除任务\\宝藏尽现.txt" vpath "\\Task\\删除任务\\宝藏尽现.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($宝藏尽现)
+        @3 if ($宝藏尽现 >= 2) {
+            @4 SendMsgToSpc("此篇任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($梦之所托)
+        @8 DeleTaskLog($鸳鸯二箭)
+        @9 DeleTaskLog($宝藏尽现)
+        @10 SetTaskVar($梦之所托, 0)
+        @11 SetTaskVar($鸳鸯二箭, 0)
+        @12 SetTaskVar($宝藏尽现, 0)
+        @13 SendMsgToSpc("此任务已重置，请找苏氏重新接此篇任务！")
+        @14 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @15
+}

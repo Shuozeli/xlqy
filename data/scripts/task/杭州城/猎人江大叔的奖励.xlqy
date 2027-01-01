@@ -1,0 +1,35 @@
+// Migrated from task\杭州城\猎人江大叔的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/猎人江大叔的奖励.txt", sha256 = "2972f2b87b91d5e928b0c727fb356a75542893555e49691e0d7dc98596b8749b", bytes = 551, encoding = "utf-8-sig")]
+script server "task\\杭州城\\猎人江大叔的奖励.txt" vpath "\\Task\\杭州城\\猎人江大叔的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTaskLog($猎人江大叔)
+        @8 if ($猎人江大叔 == 0) {
+            @9 GetItem("铁丝", 10, $铁丝)
+            @10 GetItem("木材", 10, $木材)
+            @11 GetItem("毛毡", 10, $毛毡)
+            @12 if ($铁丝 < 10) {
+                @13 return
+            } @14
+            @15 if ($木材 < 10) {
+                @16 return
+            } @17
+            @18 if ($毛毡 < 10) {
+                @19 return
+            } @20
+            @22 TakeItem("铁丝", 10)
+            @23 TakeItem("木材", 10)
+            @24 TakeItem("毛毡", 10)
+            @26 GiveGold(100)
+            @27 AddExp(6200)
+            @28 AddFame(1)
+            @29 SetTaskLog($猎人江大叔, 2)
+            @30 SetTaskVar($猎人江大叔, 2)
+            @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @32 return
+        } @33
+    } @34
+}

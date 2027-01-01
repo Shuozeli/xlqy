@@ -1,0 +1,33 @@
+// Migrated from task\杭州城\刘公子的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/刘公子的奖励.txt", sha256 = "4717a1aefecd081e6941db1d0667d16a8223cd39705e91efcfb30f56478cc304", bytes = 525, encoding = "utf-8-sig")]
+script server "task\\杭州城\\刘公子的奖励.txt" vpath "\\Task\\杭州城\\刘公子的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 23) {
+            @4 return
+        } @5
+        @6 GetTaskLog($偷书窃玉)
+        @7 if ($偷书窃玉 != 0) {
+            @8 return
+        } @9
+        @10 GetItem("宝玉", 1, $宝玉)
+        @11 if ($宝玉 >= 1) {
+            @12 GetItem("书稿", 1, $书稿)
+            @13 if ($书稿 >= 1) {
+                @14 GetItem("金钥匙", 1, $金钥匙)
+                @15 if ($金钥匙 >= 1) {
+                    @16 TakeItem("宝玉", 1)
+                    @17 TakeItem("书稿", 1)
+                    @18 TakeItem("金钥匙", 1)
+                    @19 GiveGold(100)
+                    @20 AddExp(8500)
+                    @21 AddFame(1)
+                    @22 SetTaskLog($偷书窃玉, 1)
+                    @23 SetTaskVar($偷书窃玉, 2)
+                    @24 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                    @25 return
+                } @26
+            } @27
+        } @28
+    } @29
+}

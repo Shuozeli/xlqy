@@ -1,0 +1,33 @@
+// Migrated from talk\太湖\阴阳书生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/阴阳书生.txt", sha256 = "5474155d739947d95342c5bae4869191d13f75f2d7d473e25a0d30367eff6bda", bytes = 813, encoding = "utf-8-sig")]
+on_talk npc("太湖/阴阳书生") id "talk\\太湖\\阴阳书生.txt" vpath "\\Talk\\太湖\\阴阳书生.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 TellTwoPersonQuest("talk\\太湖\\阴阳书生.txt")
+            @9 return
+        } @10
+        @12 GetSex($性别)
+        @13 if ($性别 == 1) {
+            @14 say("阴阳书生", "我这里有<color=255,128,0>紫罗兰蕊</color>、<color=255,128,0>幻梦晨露</color>，你要吗？100块!", portrait = "\\head\\邪派\\护法\\005.Img", id = "b0a812d98c4718a89bb49008")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "bae3e72d87b45f45149b1ef3", [1 => ("9b0337b122416e986458e1cc", "当然要了!给你钱!"), 2 => ("36b56fbe331106886aae72f4", "我身上钱不够，再说吧!")], args = ["主角", "主角", "当然要了!给你钱!", "我身上钱不够，再说吧!", ""])
+            @16 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("阴阳书生", "好，东西给你，请收好!!!", portrait = "\\head\\邪派\\护法\\005.Img", id = "60ad0a683fde31e5dba37339")
+                @20 run_task("\\Task\\主线任务\\阴阳书生奖励.txt", target = "task\\主线任务\\阴阳书生奖励.txt", resolution = "resolved")
+                @21 return
+            } @22
+            @24 if ($Sel == 2) {
+                @25 say("阴阳书生", "没钱就不要挡我做生意!", portrait = "\\head\\邪派\\护法\\005.Img", id = "47d36fe2efa77b0b4eab011b")
+                @26 return
+            } @27
+            @29 return
+        } @30
+        @31 TellWhoOfTheTwo("talk\\太湖\\阴阳书生.txt")
+        @31 say("阴阳书生", "不要挡我做生意!", portrait = "\\head\\邪派\\护法\\005.Img", id = "e06673f2bab880ac3d80ff2c")
+    } @32
+}

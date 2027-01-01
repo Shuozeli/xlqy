@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\绣花婆婆的荷包.txt
+#[source(path = "Usr/GameServer/Task/杭州城/绣花婆婆的荷包.txt", sha256 = "461e120c976314c078beb78f383509eba29da8f169caa6b571620bdda38a9514", bytes = 109, encoding = "utf-8-sig")]
+script server "task\\杭州城\\绣花婆婆的荷包.txt" vpath "\\Task\\杭州城\\绣花婆婆的荷包.txt" {
+    @1 proc Main {
+        @2 GetGold($money)
+        @3 if ($money < 1) {
+            @4 return
+        } @5
+        @6 TakeGold(1)
+        @7 GiveItem("荷包", 1)
+    } @8
+}

@@ -1,0 +1,68 @@
+// Migrated from talk\杭州城\彩霞.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/彩霞.txt", sha256 = "93abbe4c925354c01e24c94378e9eea329b219d9b563b4a508169b47c5c21aeb", bytes = 2491, encoding = "utf-8-sig")]
+on_talk npc("杭州城/彩霞") id "talk\\杭州城\\彩霞.txt" vpath "\\Talk\\杭州城\\彩霞.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("彩霞", "日出而作，日落而息...", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "c49499ac49a07c5370a06c58")
+            @5 return
+        } @6
+        @8 GetTeamNum($人数)
+        @9 if ($人数 != 2) {
+            @10 TellTwoPersonQuest("talk\\杭州城\\彩霞.txt")
+            @10 say("彩霞", "日出而作，日落而息...", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "0972d3261d72ac97b0cc766a")
+            @11 return
+        } @12
+        @13 GetPartner($情侣)
+        @14 if ($情侣 != 1) {
+            @15 say("彩霞", "日出而作，日落而息...", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "e793057c40bea77f18ebe6f2")
+            @16 return
+        } @17
+        @18 GetTeamPartner($队友情侣)
+        @19 if ($队友情侣 != 1) {
+            @20 TellTwoPersonQuest("talk\\杭州城\\彩霞.txt")
+            @20 say("彩霞", "日出而作，日落而息...", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "ead6bc02a423cbf947d3bc0d")
+            @21 return
+        } @22
+        @24 if ($爱意绵绵 == 1) {
+            @25 say("主角", "你是彩霞吧，是萧公子托我们送一点小礼物给你.", portrait = "主角", id = "ad2b46a461763f8e8aac9fa0")
+            @26 GetItem("玫瑰花束", 1, $mghs)
+            @27 if ($mghs == 0) {
+                @28 say("彩霞", "礼物不是丢了吧！", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "aff92e0dad3d387c90860fb1")
+                @29 return
+            } @30
+            @31 say("彩霞", "谢谢你们，萧生的心意我已知晓，请代为转告。总预感今后的路不会太平，我没别的人可以来往，如果你们有空，要经常来找我好吗？", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "470f891e066e084ce0a322b2")
+            @32 say("主角", "一定,放心吧，我们会回来看你的。", portrait = "主角", id = "cb79599e9081343d4b57806c")
+            @33 run_task("\\Task\\情侣任务\\爱意绵绵的奖励.txt", target = "task\\情侣任务\\爱意绵绵的奖励.txt", resolution = "resolved")
+            @34 return
+        } @35
+        @37 if ($爱意绵绵 == 2) {
+            @38 say("彩霞", "那真是多谢你们了！", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "22ae3c417bd78c180c2452fe")
+            @39 run_task("\\Task\\情侣任务\\爱意绵绵的奖励.txt", target = "task\\情侣任务\\爱意绵绵的奖励.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @43 if ($爱意绵绵 < 3) {
+            @44 return
+        } @45
+        @47 if ($事之缘由 == 0) {
+            @49 say("彩霞", "呜呜呜，你们怎么才来看我，我该怎么办啊？", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "b11ebba85cb97c82fde7ecd5")
+            @50 say("主角", "到底发生了什么事？", portrait = "主角", id = "3d28137dde463265f9a14b5e")
+            @51 say("彩霞", "萧木上京赶考至今未归，如今考试已经结束了几个月了询问几个上京赶考回来的人，他们都吞吞吐吐的不肯言明。我想肯定是出事了。你们能帮帮我吗？", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "f10c3225bbe1c225b7a60ecf")
+            @52 prompt_choice(speaker = "主角", portrait = "主角", id = "3c63a5104dc515d4191fc6c5", [1 => ("c072c7747f46406f4ccdd22f", "1、好吧，你别着急"), 2 => ("69c08a0e0c9e31afc6cc63e5", "2、这闲事我还是不管的好。")], args = ["主角", "主角", "1、好吧，你别着急", "2、这闲事我还是不管的好。", ""])
+            @53 read_choice($Sel)
+            @54 if ($Sel == 1) {
+                @55 AddTaskLog("事之缘由")
+                @56 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @57 run_task("\\Task\\情侣任务\\事之缘由的奖励.txt", target = "task\\情侣任务\\事之缘由的奖励.txt", resolution = "resolved")
+                @58 say("彩霞", "你去灵隐寺找凌源问问吧，他是和萧郎一起赶考的，自从上京回来，他经常去那烧香的.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "9b4fe12a277d1980fc38f7e5")
+                @59 return
+            } @60
+            @61 if ($Sel == 2) {
+                @62 say("彩霞", "谁能帮帮我啊！", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "ba496e1026f3ce21183e2773")
+                @63 return
+            } @64
+            @65 return
+        } @66
+        @68 say("彩霞", "我可怜的萧郎", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "ec778c86c5fb90ca75ac5f19")
+    } @71
+}

@@ -1,0 +1,134 @@
+// Migrated from task\宝箱\六级宝箱.txt
+#[source(path = "Usr/GameServer/Task/宝箱/六级宝箱.txt", sha256 = "ceb570bb8a8f091bd19418a89d65e18af76175499276e679900b5cda4c876611", bytes = 2329, encoding = "utf-8-sig")]
+script server "task\\宝箱\\六级宝箱.txt" vpath "\\Task\\宝箱\\六级宝箱.txt" {
+    @2 proc Main {
+        @4 if ($六级宝箱 == 0) {
+            @5 SendMsgToSpc("没有打开宝箱")
+            @6 return
+        } @7
+        @9 DelTaskLog($六级宝箱)
+        @10 Random($tmp, 5)
+        @11 if ($tmp == 1) {
+            @12 GiveItem("天兽令", 1)
+        } @13
+        @15 GetProfession($职业)
+        @16 GetSex($S)
+        @17 if ($职业 == 0) {
+            @18 if ($S == 0) {
+                @19 Random($tmp, 5)
+                @20 if ($tmp == 1) {
+                    @21 GiveTaskItem("辟邪头盔", 2, 0, 15)
+                } @22
+                @23 if ($tmp == 2) {
+                    @24 GiveTaskItem("鬼煞护腕", 2, 0, 15)
+                } @25
+                @26 if ($tmp == 3) {
+                    @27 GiveTaskItem("狂战靴", 2, 0, 15)
+                } @28
+                @29 if ($tmp == 4) {
+                    @30 GiveTaskItem("赤壁回春", 2, 0, 15)
+                } @31
+                @32 if ($tmp == 5) {
+                    @33 GiveTaskItem("寒珠戒指", 2, 0, 15)
+                } @34
+            } @35
+            @37 if ($S == 1) {
+                @38 Random($tmp, 5)
+                @39 if ($tmp == 1) {
+                    @40 GiveTaskItem("红玉金冠", 2, 0, 15)
+                } @41
+                @42 if ($tmp == 2) {
+                    @43 GiveTaskItem("藏玉手镯", 2, 0, 15)
+                } @44
+                @45 if ($tmp == 3) {
+                    @46 GiveTaskItem("追星踏影靴", 2, 0, 15)
+                } @47
+                @48 if ($tmp == 4) {
+                    @49 GiveTaskItem("吉祥项链", 2, 0, 15)
+                } @50
+                @51 if ($tmp == 5) {
+                    @52 GiveTaskItem("雷鸣戒指", 2, 0, 15)
+                } @53
+            } @54
+            @55 return
+        } @56
+        @58 if ($职业 == 1) {
+            @59 if ($S == 0) {
+                @60 Random($tmp, 5)
+                @61 if ($tmp == 1) {
+                    @62 GiveTaskItem("金光冠", 2, 0, 15)
+                } @63
+                @64 if ($tmp == 2) {
+                    @65 GiveTaskItem("霹雳护手", 2, 0, 15)
+                } @66
+                @67 if ($tmp == 3) {
+                    @68 GiveTaskItem("魔舞之靴", 2, 0, 15)
+                } @69
+                @70 if ($tmp == 4) {
+                    @71 GiveTaskItem("赤壁回春", 2, 0, 15)
+                } @72
+                @73 if ($tmp == 5) {
+                    @74 GiveTaskItem("寒珠戒指", 2, 0, 15)
+                } @75
+            } @76
+            @78 if ($S == 1) {
+                @79 Random($tmp, 5)
+                @80 if ($tmp == 1) {
+                    @81 GiveTaskItem("凤眼笄", 2, 0, 15)
+                } @82
+                @83 if ($tmp == 2) {
+                    @84 GiveTaskItem("帝女手镯", 2, 0, 15)
+                } @85
+                @86 if ($tmp == 3) {
+                    @87 GiveTaskItem("紫霞逐月靴", 2, 0, 15)
+                } @88
+                @89 if ($tmp == 4) {
+                    @90 GiveTaskItem("吉祥项链", 2, 0, 15)
+                } @91
+                @92 if ($tmp == 5) {
+                    @93 GiveTaskItem("雷鸣戒指", 2, 0, 15)
+                } @94
+            } @95
+            @96 return
+        } @97
+        @99 if ($职业 == 2) {
+            @100 if ($S == 0) {
+                @101 Random($tmp, 5)
+                @102 if ($tmp == 1) {
+                    @103 GiveTaskItem("麒麟道冠", 2, 0, 15)
+                } @104
+                @105 if ($tmp == 2) {
+                    @106 GiveTaskItem("神机护腕", 2, 0, 15)
+                } @107
+                @108 if ($tmp == 3) {
+                    @109 GiveTaskItem("智者之靴", 2, 0, 15)
+                } @110
+                @111 if ($tmp == 4) {
+                    @112 GiveTaskItem("赤壁回春", 2, 0, 15)
+                } @113
+                @114 if ($tmp == 5) {
+                    @115 GiveTaskItem("寒珠戒指", 2, 0, 15)
+                } @116
+            } @117
+            @119 if ($S == 1) {
+                @120 Random($tmp, 5)
+                @121 if ($tmp == 1) {
+                    @122 GiveTaskItem("金蝶钗", 2, 0, 15)
+                } @123
+                @124 if ($tmp == 2) {
+                    @125 GiveTaskItem("含香手镯", 2, 0, 15)
+                } @126
+                @127 if ($tmp == 3) {
+                    @128 GiveTaskItem("莲花环绕靴", 2, 0, 15)
+                } @129
+                @130 if ($tmp == 4) {
+                    @131 GiveTaskItem("吉祥项链", 2, 0, 15)
+                } @132
+                @133 if ($tmp == 5) {
+                    @134 GiveTaskItem("雷鸣戒指", 2, 0, 15)
+                } @135
+            } @136
+            @137 return
+        } @138
+    } @139
+}

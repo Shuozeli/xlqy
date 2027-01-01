@@ -1,0 +1,21 @@
+// Migrated from task\江陵府\路路通.txt
+#[source(path = "Usr/GameServer/Task/江陵府/路路通.txt", sha256 = "0cf3460cb939bd652cfb6691f6f85238c3dc0c05352081b30509ce3dc907b93e", bytes = 276, encoding = "utf-8-sig")]
+script server "task\\江陵府\\路路通.txt" vpath "\\Task\\江陵府\\路路通.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 58) {
+            @4 return
+        } @5
+        @7 GetTaskLog($象魔的宝藏)
+        @8 if ($象魔的宝藏 == 0) {
+            @9 GetItem("象魔的藏宝图", 1, $cbt)
+            @10 if ($cbt < 1) {
+                @11 return
+            } @12
+            @13 TakeGold(200)
+            @14 TakeItem("藏宝图", 1)
+            @15 GiveItem("万能钥匙", 1)
+            @17 return
+        } @18
+    } @19
+}

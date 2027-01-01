@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\崔晓莹的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/崔晓莹的奖励.txt", sha256 = "a6092321a7f7a1ca1cda090b5b97fc28b236691660ceb5080b4f2b10aef1eef8", bytes = 493, encoding = "utf-8-sig")]
+script server "task\\杭州城\\崔晓莹的奖励.txt" vpath "\\Task\\杭州城\\崔晓莹的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 42) {
+            @4 return
+        } @5
+        @6 GetTaskLog($英雄救美)
+        @7 if ($英雄救美 == 0) {
+            @8 GetItem("鳄嘴钥", 1, $ezy)
+            @9 if ($ezy < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("鳄嘴钥", 1)
+            @13 AddExp(17050)
+            @14 AddFame(1)
+            @15 GetSex($S)
+            @16 if ($S == 0) {
+                @17 GiveTaskItem("护身戒指", 0, 4, 0)
+            } @18
+            @19 if ($S == 1) {
+                @20 GiveTaskItem("碧蓝戒指", 0, 4, 0)
+            } @21
+            @22 SetTaskLog($英雄救美, 1)
+            @23 SetTaskVar($英雄救美, 2)
+            @24 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @25 DelTaskVar("英雄救美")
+            @26 return
+        } @27
+    } @29
+}

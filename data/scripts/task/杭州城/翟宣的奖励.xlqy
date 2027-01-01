@@ -1,0 +1,46 @@
+// Migrated from task\杭州城\翟宣的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/翟宣的奖励.txt", sha256 = "f01e0c49055869902f7391e14237fb0ef76cb82a4001524dd2f6230c5eea6bb4", bytes = 734, encoding = "utf-8-sig")]
+script server "task\\杭州城\\翟宣的奖励.txt" vpath "\\Task\\杭州城\\翟宣的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 43) {
+            @4 return
+        } @5
+        @6 GetTaskLog($失镜案)
+        @7 if ($失镜案 == 0) {
+            @8 GetItem("古铜镜", 1, $tj)
+            @9 if ($tj < 7) {
+                @10 return
+            } @11
+            @12 TakeItem("古铜镜", 7)
+            @13 GiveGold(150)
+            @14 AddExp(15000)
+            @15 AddFame(1)
+            @16 SetTaskLog($失镜案, 1)
+            @17 SetTaskVar($失镜案, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 return
+        } @20
+        @21 GetTaskLog($怪事接连)
+        @22 if ($怪事接连 == 0) {
+            @23 GetItem("内衣", 1, $ny)
+            @24 GetItem("饭锅", 1, $fg)
+            @25 if ($ny < 1) {
+                @26 return
+            } @27
+            @28 if ($fg < 1) {
+                @29 return
+            } @30
+            @31 TakeItem("内衣", 1)
+            @32 TakeItem("饭锅", 1)
+            @33 DelTaskLog($翟宣的奖励)
+            @34 GiveGold(200)
+            @35 AddExp(18500)
+            @36 AddFame(1)
+            @37 SetTaskLog($怪事接连, 1)
+            @38 SetTaskVar($怪事接连, 2)
+            @39 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @40 return
+        } @41
+    } @42
+}

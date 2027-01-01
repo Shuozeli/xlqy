@@ -1,0 +1,19 @@
+// Migrated from task\删除任务\初探八卦阵.txt
+#[source(path = "Usr/GameServer/Task/删除任务/初探八卦阵.txt", sha256 = "7fab187f7e5de0fee6c9d09af6ca29420ff6dfbcce3281b27dab53b78c20ba41", bytes = 418, encoding = "utf-8-sig")]
+script server "task\\删除任务\\初探八卦阵.txt" vpath "\\Task\\删除任务\\初探八卦阵.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($邪魔龙神现世)
+        @3 if ($邪魔龙神现世 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($邪魔龙神现世)
+        @8 SetTaskVar($邪魔龙神现世, 0)
+        @9 DeleTaskLog($龙神三护卫)
+        @10 SetTaskVar($龙神三护卫, 0)
+        @11 DeleTaskLog($初探八卦阵)
+        @12 SetTaskVar($初探八卦阵, 0)
+        @13 SendMsgToSpc("邪魔龙神现世已删除")
+        @14 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @15
+}

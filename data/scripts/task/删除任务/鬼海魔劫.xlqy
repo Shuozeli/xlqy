@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\鬼海魔劫.txt
+#[source(path = "Usr/GameServer/Task/删除任务/鬼海魔劫.txt", sha256 = "66dbda7fb13b0e1a394434562eefceb9a227d547c4cfcf7ea54068ed566c244e", bytes = 197, encoding = "utf-8-sig")]
+script server "task\\删除任务\\鬼海魔劫.txt" vpath "\\Task\\删除任务\\鬼海魔劫.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($鬼海魔劫)
+        @3 if ($鬼海魔劫 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($鬼海魔劫)
+        @8 SendMsgToSpc("鬼海魔劫已删除")
+    } @9
+}

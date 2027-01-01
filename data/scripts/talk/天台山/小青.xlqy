@@ -1,0 +1,285 @@
+// Migrated from talk\天台山\小青.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天台山\\小青.txt", sha256 = "e04e736b7510bbe1cb4f3b09758704822e93c916f4d6d9988322b62485000f16", bytes = 6803, encoding = "gb18030")]
+on_talk npc("天台山/小青") id "talk\\天台山\\小青.txt" vpath "\\Talk\\天台山\\小青.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("千年之恋", $tmp)
+        @3 if ($tmp == 3) {
+            @4 say("小青", "历尽艰辛，终于化为人形，奈何元气尽失，行动不便。", portrait = "\\Head\\天宫\\053.img", id = "d5696ea5a1232a716dac1a86")
+            @5 say("主角", "白姑娘知道你化形在即，奈何有事脱不开身，让我前来帮忙。", portrait = "主角", id = "04a91fa0612b4acd63af86d6")
+            @6 say("小青", "我已化形完毕，元气消耗太大，你可愿帮我找来1棵天山雪莲，让我恢复元气。", portrait = "\\Head\\天宫\\053.img", id = "a2341dc32b3fd3aba858c1a2")
+            @7 prompt_choice(speaker = "主角", portrait = "主角", id = "ac7019e1146a9b6d5704aa6f", [1 => ("7fcd078bff77c1a5535a1146", "义不容辞"), 2 => ("8d71966f5fd61f6d28f8b331", "此乃天地灵物，可遇不可求啊.")], args = ["主角", "主角", "义不容辞", "此乃天地灵物，可遇不可求啊.", ""])
+            @8 read_choice($s)
+            @9 if ($s == 2) {
+                @10 return
+            } @11
+            @12 say("主角", "我这就去找天山雪莲来.", portrait = "主角", id = "6d8a6fffda6a7ec75763d824")
+            @13 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @17 if ($tmp == 4) {
+            @18 GetItem("天山雪莲", 1, $tsxl)
+            @19 if ($tsxl < 1) {
+                @20 say("小青", "雪莲不够，让我怎么恢复元气啊!", portrait = "\\Head\\天宫\\053.img", id = "c00d3553cb428985df3f142b")
+                @21 return
+            } @22
+            @23 say("小青", "多谢相助，许久不见姐姐，心中想念。我欲去找寻姐姐，有缘再会。", portrait = "\\Head\\天宫\\053.img", id = "05b86412b5df2798f41c5739")
+            @24 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @25 return
+        } @26
+        @28 if ($tmp == 5) {
+            @29 say("小青", "多谢相助，许久不见姐姐，心中想念。我欲去找寻姐姐，有缘再会。", portrait = "\\Head\\天宫\\053.img", id = "4bd6dcc34fd53419ae776802")
+            @30 return
+        } @31
+        @33 if ($tmp == 6) {
+            @34 say("小青", "恩公前来有何见教？", portrait = "\\Head\\天宫\\053.img", id = "93988bf53b29b7b195682270")
+            @35 say("主角", "闻听你欲去盗官银，特来相劝。白姑娘和许仙乃人妖结合，触犯天条，当多行功德，积累善缘，方可无事。于是乃开药铺，济世救人，广行善举。偷盗乃不义之事，有违白姑娘本意，望三思而行。", portrait = "主角", id = "c0d16142eea2a69839f14a7a")
+            @37 say("小青", "言之有理，只是我刚刚已经命五鬼前去。恐怕现在已经到了天目山了，如之奈何？", portrait = "\\Head\\天宫\\053.img", id = "af9629e51c410ac55919ad19")
+            @38 prompt_choice(speaker = "主角", portrait = "主角", id = "50952bb1ecfea4d7d635eb87", [1 => ("5f4d8eadd8d49a2c32e7f4a1", "无妨，我去阻止他们"), 2 => ("16640d327e628e9969615c75", "天意如此不可违啊")], args = ["主角", "主角", "无妨，我去阻止他们", "天意如此不可违啊", ""])
+            @39 read_choice($s)
+            @40 if ($s == 2) {
+                @41 return
+            } @42
+            @43 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @47 if ($tmp == 7) {
+            @48 if ($东方鬼 == 0) {
+                @49 say("小青", "还没有阻止五鬼的行动吗？", portrait = "\\Head\\天宫\\053.img", id = "8bd8c9b21df8a5f700da1592")
+                @50 return
+            } @51
+            @52 if ($西方鬼 == 0) {
+                @53 say("小青", "还没有阻止五鬼的行动吗？", portrait = "\\Head\\天宫\\053.img", id = "6262ad1a125c7fc448c83f78")
+                @54 return
+            } @55
+            @56 if ($南方鬼 == 0) {
+                @57 say("小青", "还没有阻止五鬼的行动吗？", portrait = "\\Head\\天宫\\053.img", id = "e298866ece924f0184a027a2")
+                @58 return
+            } @59
+            @60 if ($北方鬼 == 0) {
+                @61 say("小青", "还没有阻止五鬼的行动吗？", portrait = "\\Head\\天宫\\053.img", id = "793d982b8035508276bd4e56")
+                @62 return
+            } @63
+            @64 if ($中央鬼 == 0) {
+                @65 say("小青", "还没有阻止五鬼的行动吗？", portrait = "\\Head\\天宫\\053.img", id = "40d5a47b85fca87a19877d26")
+                @66 return
+            } @67
+            @68 say("小青", "多亏五鬼被你收服了，否则祸则来矣.", portrait = "\\Head\\天宫\\053.img", id = "35ec484e0b082cb6711b8464")
+            @69 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @70 return
+        } @71
+        @73 if ($tmp == 8) {
+            @74 say("小青", "如今没有钱了，姐姐的药铺可怎么办啊？", portrait = "\\Head\\天宫\\053.img", id = "ad4d54735fd99d2f62355b23")
+            @75 say("主角", "还差些什么药品，我可去帮你寻找.", portrait = "主角", id = "4be34f328a0bbd87371bbe15")
+            @76 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @77 return
+        } @78
+        @80 if ($tmp == 9) {
+            @81 GetItem("三七", 20, $sq)
+            @82 GetItem("五倍子", 15, $wbz)
+            @83 if ($sq < 10) {
+                @84 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "781d27f25cf6fa9e21bad384")
+                @85 return
+            } @86
+            @87 if ($wbz < 10) {
+                @88 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "47b35519aa58c7a2c1e74160")
+                @89 return
+            } @90
+            @91 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "a122b24563f153cfd5ba9a73")
+            @92 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @93 return
+        } @94
+        @96 if ($tmp == 10) {
+            @97 GetItem("三七", 20, $sq)
+            @98 GetItem("甘草", 15, $gc)
+            @99 if ($sq < 20) {
+                @100 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "db78c3c1e128d67750be2240")
+                @101 return
+            } @102
+            @103 if ($gc < 15) {
+                @104 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "e7e58317013faf4cbe10083d")
+                @105 return
+            } @106
+            @107 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "df8d06562b61de98e5380eeb")
+            @108 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @109 return
+        } @110
+        @112 if ($tmp == 11) {
+            @113 GetItem("三七", 20, $sq)
+            @114 GetItem("天麻", 15, $tm)
+            @115 if ($sq < 20) {
+                @116 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "08aa7ad36404e2eb50f5d47a")
+                @117 return
+            } @118
+            @119 if ($tm < 15) {
+                @120 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "84df80266a577a452fd28313")
+                @121 return
+            } @122
+            @123 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "1e54fd5db13c5bf095338df8")
+            @124 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @125 return
+        } @126
+        @128 if ($tmp == 12) {
+            @129 GetItem("三七", 20, $sq)
+            @130 GetItem("防风", 15, $ff)
+            @131 if ($sq < 20) {
+                @132 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "b7826c2e722f274e9b2a74aa")
+                @133 return
+            } @134
+            @135 if ($ff < 15) {
+                @136 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "6eefa4db301a5c605a61d53f")
+                @137 return
+            } @138
+            @139 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "7ef104507027ce53562e9481")
+            @140 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @141 return
+        } @142
+        @144 if ($tmp == 13) {
+            @145 GetItem("紫参", 20, $zs)
+            @146 GetItem("丹参", 15, $ds)
+            @147 if ($zs < 20) {
+                @148 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "21ba3b0017e1908f5bb65daa")
+                @149 return
+            } @150
+            @151 if ($ds < 15) {
+                @152 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "79174d08dee830e59c430121")
+                @153 return
+            } @154
+            @155 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "8b4c1f408e1706bd703f36cd")
+            @156 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @157 return
+        } @158
+        @160 if ($tmp == 14) {
+            @161 GetItem("黄芪", 10, $hq)
+            @162 GetItem("白果", 10, $bg)
+            @163 if ($hq < 10) {
+                @164 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "0dffdcddf7a974eb7ddee005")
+                @165 return
+            } @166
+            @167 if ($bg < 10) {
+                @168 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "874af08410f59d2792e857cd")
+                @169 return
+            } @170
+            @171 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "9397333d6323bacaa9825e88")
+            @172 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @173 return
+        } @174
+        @176 if ($tmp == 15) {
+            @177 GetItem("灵芝", 10, $zs)
+            @178 GetItem("芍药", 6, $ds)
+            @179 if ($zs < 10) {
+                @180 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "77f201dbe37b24640197952d")
+                @181 return
+            } @182
+            @183 if ($ds < 6) {
+                @184 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "6942e2f1f0496c93560b3865")
+                @185 return
+            } @186
+            @187 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "2ebe9797b65279521b8bfadd")
+            @188 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @189 return
+        } @190
+        @192 if ($tmp == 16) {
+            @193 GetItem("牡丹", 6, $md)
+            @194 GetItem("薄荷", 10, $bh)
+            @195 if ($md < 6) {
+                @196 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "4bd96d1fb0e4e62541d9fe08")
+                @197 return
+            } @198
+            @199 if ($bh < 10) {
+                @200 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "14269e2f93dadd860310c61c")
+                @201 return
+            } @202
+            @203 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "074082be9f3b960eb68af288")
+            @204 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @205 return
+        } @206
+        @208 if ($tmp == 17) {
+            @209 GetItem("何首乌", 6, $hsw)
+            @210 GetItem("葛根", 10, $gg)
+            @211 if ($hsw < 6) {
+                @212 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "248bdad783349865518a3ed9")
+                @213 return
+            } @214
+            @215 if ($gg < 10) {
+                @216 say("小青", "所需药品还没准备齐全啊!", portrait = "\\Head\\天宫\\053.img", id = "f2037c54c35e0b112d97d862")
+                @217 return
+            } @218
+            @219 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "4a0f5ba78ccfc76b1ee4db98")
+            @220 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @221 return
+        } @222
+        @224 if ($tmp == 18) {
+            @225 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "e15a6e2443b11da295466ae2")
+            @226 return
+        } @227
+        @228 if ($tmp == 19) {
+            @229 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "f1d7a900205b69817f90116e")
+            @230 return
+        } @231
+        @232 if ($tmp == 20) {
+            @233 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "64b55d091ef8ff639ed2476e")
+            @234 return
+        } @235
+        @236 if ($tmp == 21) {
+            @237 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "854d50fa73b57186c6104e36")
+            @238 return
+        } @239
+        @240 if ($tmp == 22) {
+            @241 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "cfa2d2432f2ed3a2cd4abb00")
+            @242 return
+        } @243
+        @245 if ($tmp == 23) {
+            @246 say("小青", "姐姐的药铺多亏你帮忙了", portrait = "\\Head\\天宫\\053.img", id = "232640faec0e4a12e6a9c56e")
+            @247 return
+        } @248
+        @250 if ($tmp == 24) {
+            @251 say("小青", "如此姐夫肉身无忧，可是刚刚接到姐姐千里传音，姐姐索取仙草不成，强抢仙草，结果被王母捉拿，这可如何是好？", portrait = "\\Head\\天宫\\053.img", id = "1f26e878a513be5936730771")
+            @252 say("主角", "我可去找王母讲情，你自护住许仙肉体.", portrait = "主角", id = "49add2dba103eaa055d32e34")
+            @253 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @254 return
+        } @255
+        @257 if ($tmp == 25) {
+            @258 say("小青", "多谢少侠帮忙。", portrait = "\\Head\\天宫\\053.img", id = "2ab17e480550d779791f4525")
+            @259 return
+        } @260
+        @261 if ($tmp == 26) {
+            @262 return
+        } @263
+        @264 if ($tmp == 27) {
+            @265 return
+        } @266
+        @267 if ($tmp == 28) {
+            @268 return
+        } @269
+        @270 if ($tmp == 29) {
+            @271 return
+        } @272
+        @273 if ($tmp == 30) {
+            @274 return
+        } @275
+        @276 if ($tmp == 31) {
+            @277 return
+        } @278
+        @279 if ($tmp == 32) {
+            @280 return
+        } @281
+        @282 if ($tmp == 33) {
+            @283 return
+        } @284
+        @285 if ($tmp == 34) {
+            @286 return
+        } @287
+        @288 if ($tmp == 35) {
+            @289 return
+        } @290
+        @291 if ($tmp == 36) {
+            @292 return
+        } @293
+        @294 if ($tmp == 37) {
+            @295 return
+        } @296
+        @297 if ($tmp == 38) {
+            @298 return
+        } @299
+    } @301
+}

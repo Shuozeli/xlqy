@@ -1,0 +1,41 @@
+// Migrated from task\江陵府\脱剑膝前横.txt
+#[source(path = "Usr/GameServer/Task/江陵府/脱剑膝前横.txt", sha256 = "9d7a659e487b1fe5077279b996fbd6a6d9c7cefa2cfa6be3e4546a635e6d5c7b", bytes = 746, encoding = "utf-8-sig")]
+script server "task\\江陵府\\脱剑膝前横.txt" vpath "\\Task\\江陵府\\脱剑膝前横.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 57) {
+            @4 return
+        } @5
+        @6 GetTaskLog($脱剑膝前横)
+        @8 if ($脱剑膝前横 == 0) {
+            @9 GiveItem("魏信灵的书信", 1)
+            @10 SetTaskLog($脱剑膝前横, 1)
+            @11 SetTaskVar($脱剑膝前横, 1)
+            @12 return
+        } @13
+        @15 if ($脱剑膝前横 == 1) {
+            @16 GetItem(raw("(\"魏信灵的书信\""), 1, $sx)
+            @17 if ($sx < 1) {
+                @18 return
+            } @19
+            @20 TakeItem("魏信灵的书信", 1)
+            @21 SetTaskLog($脱剑膝前横, 2)
+            @22 SetTaskVar($脱剑膝前横, 2)
+            @23 return
+        } @24
+        @25 if ($脱剑膝前横 == 2) {
+            @26 GetItem("双斧猪妖的盾牌", 15, $dp)
+            @27 if ($dp < 15) {
+                @28 return
+            } @29
+            @31 TakeItem("双斧猪妖的盾牌", 15)
+            @32 GiveGold(820)
+            @33 AddExp(60500)
+            @34 AddFame(1)
+            @35 SetTaskLog($脱剑膝前横, 3)
+            @36 SetTaskVar($脱剑膝前横, 3)
+            @38 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @39 return
+        } @40
+    } @41
+}

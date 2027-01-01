@@ -1,0 +1,37 @@
+// Migrated from task\补偿\酿酒.txt
+#[source(path = "Usr/GameServer/Task/补偿/酿酒.txt", sha256 = "d6f83daae064d57f6ca872b5f47cecf5c12237260c1ae71be4bd45c1bcaaaa65", bytes = 689, encoding = "utf-8-sig")]
+script server "task\\补偿\\酿酒.txt" vpath "\\Task\\补偿\\酿酒.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-07-01 18:00", $tmp)
+        @3 if ($tmp > 0) {
+            @4 SendMsgToSpc("补偿时间已经结束!")
+            @5 return
+        } @6
+        @8 GetClassLevel($l)
+        @9 if ($l < 1) {
+            @10 return
+        } @11
+        @13 GetLevel($L)
+        @14 GetLivePoint($P)
+        @15 GetTaskVar($B)
+        @16 if ($B >= 10) {
+            @17 SendMsgToSpc("最多只能领十次补偿！")
+            @18 return
+        } @19
+        @21 if ($L < 60) {
+            @22 if ($P >= 60) {
+                @23 SendMsgToSpc("你飞升时无损失飞升，不会得到补偿!")
+                @24 return
+            } @25
+            @26 AddTaskVar($B, 1)
+            @27 AddLiveExp("酿酒", "1000")
+            @28 SendMsgToSpc("获得1000点酿酒技能熟练度补偿！")
+            @29 return
+        } @30
+        @32 if ($L >= 60) {
+            @33 AddTaskVar($B, 1)
+            @34 AddLiveExp("酿酒", "1000")
+            @35 SendMsgToSpc("获得1000点酿酒技能熟练度补偿！")
+        } @36
+    } @37
+}

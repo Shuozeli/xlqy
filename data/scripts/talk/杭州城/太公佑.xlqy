@@ -1,0 +1,85 @@
+// Migrated from talk\杭州城\太公佑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/太公佑.txt", sha256 = "fa5fabbd288a80876f5f621bb5ebf7d5aa22d8103a064cd05fe3a1d859ab7c1a", bytes = 3477, encoding = "utf-8-sig")]
+on_talk npc("杭州城/太公佑") id "talk\\杭州城\\太公佑.txt" vpath "\\Talk\\杭州城\\太公佑.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 TellTwoPersonQuest("talk\\杭州城\\太公佑.txt")
+            @9 return
+        } @10
+        @12 GetSex($性别)
+        @13 GetTeamSex($队友性别)
+        @15 if ($性别 != 1) {
+            @16 if ($队友性别 != 1) {
+                @17 say("太公佑", "你的异性同伴呢？", portrait = "\\head\\城镇\\公子\\005.Img", id = "e6eb75c8b23ac9e884f2fa25")
+                @18 return
+            } @19
+            @21 if ($太公垂钓 != 2) {
+                @22 return
+            } @23
+            @25 if ($青炔火玉 == 0) {
+                @26 say("太公佑", "天下唯女子与小人难养也!", portrait = "\\head\\城镇\\公子\\005.Img", id = "d1b4244c0c2f6533f0a07ea1")
+                @27 say("主角", "这话有点偏激了点吧!事情没有绝对的哦。", portrait = "主角", id = "77be5313f084a311f94592f2")
+                @28 say("太公佑", "你是谁啊？我又不认识你。", portrait = "\\head\\城镇\\公子\\005.Img", id = "d50c878adae2c6e10a4cc4bf")
+                @29 say("主角", "是你爹叫我来的，看看你们两夫妻发生了什么事。", portrait = "主角", id = "83597e2580d04a0c5afb9b24")
+                @30 say("太公佑", "原来是父亲叫你来的。提到我家那口子，我就一肚子的火。", portrait = "\\head\\城镇\\公子\\005.Img", id = "0dad8147996911d0d522413c")
+                @31 say("主角", "有什么事解决不了的，关门一家亲，都是一家的人。", portrait = "主角", id = "2d0282169e48e7b912771a99")
+                @32 say("太公佑", "我那妻子，性格特别暴躁，动不动就打人，小孩子经常被她打得青一块紫一块的。我说她两句，她就给我一顿臭骂，你说这日子怎么过？刚才孩子被她打了，我就和她吵，她还是这个样子，以前她不是这样的，也不知道是怎么了。现在我最担心孩子，你能帮我给孩子找些治伤的药吗？", portrait = "\\head\\城镇\\公子\\005.Img", id = "a157aba0f590882abb8541a5")
+                @33 prompt_choice(speaker = "主角", portrait = "主角", id = "efe56bab93bde0bfc382aef2", [1 => ("ebce95d2e5837ef7a9025acc", "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？"), 2 => ("46ae9d33ff4b9fbe060ed8ce", "我还有别的事，一会儿我再帮你好吗？")], args = ["主角", "主角", "嗯，好啊，小孩子，不知道伤得重不重，需要什么样的药？", "我还有别的事，一会儿我再帮你好吗？", ""])
+                @34 read_choice($Sel)
+                @35 if ($Sel == 1) {
+                    @36 say("太公佑", "在杭州城外帮我采集五株葛根、在七星洞帮我找五株黄柏吧。", portrait = "\\head\\城镇\\公子\\005.Img", id = "47a28a1d672a8ab8cb6adfad")
+                    @37 run_task("\\Task\\主线任务\\太公佑奖励.txt", target = "task\\主线任务\\太公佑奖励.txt", resolution = "resolved")
+                    @38 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @39 return
+                } @40
+                @42 if ($Sel == 2) {
+                    @43 say("太公佑", "好，我等你!", portrait = "\\head\\城镇\\公子\\005.Img", id = "2f02c5c7ab57d645f8d42622")
+                    @44 return
+                } @45
+                @46 return
+            } @47
+            @49 if ($青炔火玉 == 1) {
+                @50 GetItem("葛根", 5, $tmp)
+                @51 GetItem("黄柏", 5, $amp)
+                @52 if ($tmp < 5) {
+                    @53 say("太公佑", "葛根还不够啊!", portrait = "\\head\\城镇\\公子\\005.Img", id = "eec30adb1ee437544f3cbca4")
+                    @54 return
+                } @55
+                @57 if ($amp < 5) {
+                    @58 say("太公佑", "黄柏还不够啊!", portrait = "\\head\\城镇\\公子\\005.Img", id = "6d4ebcbe24b584af32357fae")
+                    @59 return
+                } @60
+                @62 say("太公佑", "已经打到了吗？太好了，谢谢你，我先治疗孩子。你等一下。", portrait = "\\head\\城镇\\公子\\005.Img", id = "25409c7ab6fc76ecbaf5c205")
+                @63 run_task("\\Task\\主线任务\\太公佑奖励.txt", target = "task\\主线任务\\太公佑奖励.txt", resolution = "resolved")
+                @64 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @65 return
+            } @66
+            @67 TellWhoOfTheTwo("talk\\杭州城\\太公佑.txt")
+        } @67
+        @69 if ($性别 != 0) {
+            @70 if ($队友性别 != 0) {
+                @71 say("太公佑", "你的异性同伴呢？", portrait = "\\head\\城镇\\公子\\005.Img", id = "bf0defeeb208e1c51206acb3")
+                @72 return
+            } @73
+            @75 if ($青炔火玉 == 2) {
+                @76 run_task("\\Task\\主线任务\\太公佑奖励.txt", target = "task\\主线任务\\太公佑奖励.txt", resolution = "resolved")
+                @77 say("太公佑", "什么？居然有这样的事？难道我是错怪了娘子。唉，我真是不应该!多谢姑娘告诉我实情，我会好好待文清的。", portrait = "\\head\\城镇\\公子\\005.Img", id = "f1359d5bf915a7276dc7eb3c")
+                @78 say("主角", "嗯，希望你们俩夫妻可以和和睦睦，我们就先走了!", portrait = "主角", id = "d44b638631baef0490948072")
+                @79 say("太公佑", "嗯，那好，多谢你们了，你们路过河边的时候，请转告父亲，我们已经没事了，请他老人家不要担心了!", portrait = "\\head\\城镇\\公子\\005.Img", id = "cef9747dff729277c6eb5459")
+                @80 say("主角", "行了，你好好照顾孩子和你老婆吧!", portrait = "主角", id = "34fe8f975413ade15811e230")
+                @81 say("主角", "(把发生了的事转告渔翁。)", portrait = "主角", id = "da6aa1b4b2c1f67fe43e3ef1")
+                @82 run_task("\\Task\\主线任务\\太公佑奖励.txt", target = "task\\主线任务\\太公佑奖励.txt", resolution = "resolved")
+                @83 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @84 return
+            } @85
+            @86 TellWhoOfTheTwo("talk\\杭州城\\太公佑.txt")
+            @86 say("太公佑", "......", portrait = "\\head\\城镇\\公子\\005.Img", id = "17173c02abb4cf5fbd18de5a")
+            @87 return
+        } @88
+    } @89
+}

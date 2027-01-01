@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补坐骑奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补坐骑奖励.txt", sha256 = "bb414b7ea1e8eb2d5c0afb3d066b2c3c68c5b74633defa4ef29b5c69434acc82", bytes = 54, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补坐骑奖励.txt" vpath "\\Task\\杭州城\\补坐骑奖励.txt" {
+    @1 proc Main {
+        @2 GiveItem("坐骑商人的回信", 1)
+    } @3
+}

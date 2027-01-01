@@ -1,0 +1,76 @@
+// Migrated from talk\江陵府\冷铁鸣.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/冷铁鸣.txt", sha256 = "72b9ce7cae54cb29e15f3808405df9c896dd9481b6ead4ad505b3f792e28fe37", bytes = 4177, encoding = "utf-8-sig")]
+on_talk npc("江陵府/冷铁鸣") id "talk\\江陵府\\冷铁鸣.txt" vpath "\\Talk\\江陵府\\冷铁鸣.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("寻找皇宇飞", $tmp)
+        @3 if ($tmp >= 5) {
+            @4 say("冷铁鸣", "事情真是多啊，都快忙死了！", portrait = "\\head\\城镇\\特色\\003.Img", id = "b571bae7279c6e2b95673bec")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 60) {
+            @9 say("冷铁鸣", "近来的案件怎么这么多...", portrait = "\\head\\城镇\\特色\\003.Img", id = "f4c21bd5b4d2536fc6ded3c2")
+            @10 return
+        } @11
+        @13 if ($江陵府悬赏 == 0) {
+            @14 say("冷铁鸣", "近来有一群马贼频繁骚扰武陵源的村落，江陵知府大人发下榜文，招募勇士帮助官府清剿马贼。", portrait = "\\head\\城镇\\特色\\003.Img", id = "4bdbf1e6b0d25d3bcd53d2ae")
+            @15 say("主角", "哦，那现在马贼被清缴了么？", portrait = "主角", id = "9bf6fa6f74fc265ae1ec5ec1")
+            @16 say("冷铁鸣", "去了好几拨人都不是这些马贼的对手，哎...。看少侠眼中精光闪现，定是深怀绝艺之人，不知是否愿意帮助官府？", portrait = "\\head\\城镇\\特色\\003.Img", id = "1340c068a381ec7ec6c85ad9")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "cb34945aee26172a7c0a37ea", [1 => ("cc2710cb8510b21309e25b6e", "好，我倒要看看这些马贼有多厉害。"), 2 => ("27cd898bfc3c477b2ccbb035", "不巧我现在比较忙...")], args = ["主角", "主角", "好，我倒要看看这些马贼有多厉害。", "不巧我现在比较忙...", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("冷铁鸣", "非常感谢少侠仗义相助！在<color=255,128,0>武陵源东南方向</color>有<color=255,128,0>10个马贼</color>就烦劳少侠将他们一并消灭了吧。", portrait = "\\head\\城镇\\特色\\003.Img", id = "a88d46b69677e5452c485d25")
+                @21 say("主角", "我这就去教训他们。", portrait = "主角", id = "c52b9d5855ce0b135612c3cc")
+                @22 say("冷铁鸣", "好那我现在就禀报知府大人，就等少侠消灭马贼了，到时知府大人必有重赏。", portrait = "\\head\\城镇\\特色\\003.Img", id = "f7685e9c6cdb5c8dbe7916c7")
+                @23 ResetKillNum($马贼)
+                @24 AddTaskLog("江陵府悬赏")
+                @25 run_task("\\Task\\江陵府\\江陵府悬赏奖励.txt", target = "task\\江陵府\\江陵府悬赏奖励.txt", resolution = "resolved")
+                @26 SetTaskVar($江陵府悬赏, 1)
+                @27 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @28 return
+            } @29
+            @30 if ($Sel == 2) {
+                @31 say("冷铁鸣", "看来你也是个没有胆识的人...！", portrait = "\\head\\城镇\\特色\\003.Img", id = "1b34ae11894ed08f6458a5bf")
+                @32 return
+            } @33
+            @34 return
+        } @35
+        @38 if ($江陵府悬赏 == 1) {
+            @39 if ($马贼 < 10) {
+                @40 say("冷铁鸣", "马贼还没有全部消灭啊，还得劳烦少侠将10个马贼都消灭了。", portrait = "\\head\\城镇\\特色\\003.Img", id = "ec56a271583a907b7440e0c1")
+                @41 return
+            } @42
+            @43 say("冷铁鸣", "我果然没有看错，少侠在清剿马贼的战斗中功勋显赫。这是你的赏银，希望今后少侠能继续为国家出力，除暴安良。", portrait = "\\head\\城镇\\特色\\003.Img", id = "f13c1f292f2ec8785214e4ab")
+            @44 say("主角", "为百姓除害义不容辞。", portrait = "主角", id = "380e340a6564abbfaf02d657")
+            @45 say("冷铁鸣", "我还有一件事不知当讲不当讲...。", portrait = "\\head\\城镇\\特色\\003.Img", id = "8f0a2460fac130b167a7dc10")
+            @46 say("主角", "冷捕头但说无妨！", portrait = "主角", id = "2e4683475d7302d27cb0f604")
+            @47 say("冷铁鸣", "哎...，说起来算是一桩陈年疑案一直没有线索，前几日我偶然得到一封书信好像和这桩疑案有关，但我这里又因马贼的事拖不开身。", portrait = "\\head\\城镇\\特色\\003.Img", id = "9108ff448f11858c3cd26953")
+            @48 say("主角", "现在马贼都被我消灭了...", portrait = "主角", id = "b71c59373fd8c3a10f0fa9b1")
+            @49 say("冷铁鸣", "是啊，马贼虽被少侠消灭了但是曾遭马贼迫害的百姓还需要我去安顿...实在是分身乏术啊！", portrait = "\\head\\城镇\\特色\\003.Img", id = "b976375f454df12bdc9d51a3")
+            @50 say("主角", "既然这样那我就帮你查查这桩疑案吧，你不是说有封书信么？", portrait = "主角", id = "8eef58edcdd109817a46153a")
+            @51 say("冷铁鸣", "真是太感谢少侠了，这就是那封书信。经我初步调查这封信与<color=255,128,0>武陵源西北</color>一个叫<color=255,128,0>武梦回</color>的女人有关。", portrait = "\\head\\城镇\\特色\\003.Img", id = "7156d710b7e5f539ebc993f8")
+            @52 say("主角", "好，我这就赶往武陵源去找那个武梦回。", portrait = "主角", id = "558c85fc24581d47aed6b135")
+            @53 say("冷铁鸣", "少侠保重！", portrait = "\\head\\城镇\\特色\\003.Img", id = "40871e63560cb70555294506")
+            @54 ResetKillNum($武梦回)
+            @55 run_task("\\Task\\江陵府\\江陵府悬赏奖励.txt", target = "task\\江陵府\\江陵府悬赏奖励.txt", resolution = "resolved")
+            @56 SetTaskVar($江陵府悬赏, 2)
+            @57 return
+        } @58
+        @61 if ($江陵府悬赏 == 2) {
+            @62 GetItem("疑案书信", 1, $疑案书信)
+            @63 if ($疑案书信 < 1) {
+                @64 say("主角", "我不小心将疑案书信遗失了，这可如何是好？", portrait = "主角", id = "2af415690a269d89e045dba2")
+                @65 say("冷铁鸣", "少侠莫急好在我这里事先抄了一份留作备案，少侠就将我这份再拿去吧。", portrait = "\\head\\城镇\\特色\\003.Img", id = "1e43a364785a985bdf2d0987")
+                @66 say("主角", "好，这次我一定小心保管。", portrait = "主角", id = "ea42ac975ae10a6320ccc89e")
+                @67 run_task("\\Task\\江陵府\\补江陵府悬赏奖励.txt", target = "task\\江陵府\\补江陵府悬赏奖励.txt", resolution = "resolved")
+                @68 return
+            } @69
+            @70 say("冷铁鸣", "经我初步调查这封信与<color=255,128,0>武陵源西北</color>一个叫<color=255,128,0>武梦回</color>的女人有关。", portrait = "\\head\\城镇\\特色\\003.Img", id = "5c08937b12910f86fb5655ff")
+            @71 return
+        } @72
+        @74 if ($江陵府悬赏 > 2) {
+            @75 say("冷铁鸣", "事情真是多啊，都快忙死了！", portrait = "\\head\\城镇\\特色\\003.Img", id = "d6f988b8a78b8a1baa463adf")
+            @76 return
+        } @77
+    } @79
+}

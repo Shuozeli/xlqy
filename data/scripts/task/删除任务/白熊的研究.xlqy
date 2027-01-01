@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\白熊的研究.txt
+#[source(path = "Usr/GameServer/Task/删除任务/白熊的研究.txt", sha256 = "bfdbe1ec7dc8a87a90e97c5fe0775316cc03fc53c0df79128f7a2a98b25cd4f5", bytes = 277, encoding = "utf-8-sig")]
+script server "task\\删除任务\\白熊的研究.txt" vpath "\\Task\\删除任务\\白熊的研究.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($白熊的研究)
+        @3 if ($白熊的研究 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($白熊的研究)
+        @8 SetTaskVar($白熊的研究, 0)
+        @9 SendMsgToSpc("白熊的研究已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

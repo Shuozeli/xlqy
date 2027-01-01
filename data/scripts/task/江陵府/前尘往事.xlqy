@@ -1,0 +1,29 @@
+// Migrated from task\江陵府\前尘往事.txt
+#[source(path = "Usr/GameServer/Task/江陵府/前尘往事.txt", sha256 = "c51dccc939930e36985c49865fce175ff44437c0562e3ddf1bf3b3eaa1117a9f", bytes = 412, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\江陵府\\前尘往事.txt" vpath "\\Task\\江陵府\\前尘往事.txt" {
+    @1 proc_open Main
+    @2 GetLevel($l)
+    @3 if ($l < 54) {
+        @4 return
+    } @5
+    @6 GetTaskLog($前尘往事)
+    @7 if ($前尘往事 == 0) {
+        @8 SetKillNum($雷啸, 0)
+        @9 SetTaskVar($前尘往事, 1)
+        @10 SetTaskLog($前尘往事, 1)
+        @11 return
+    } @12
+    @14 GetKillNum($雷啸)
+    @15 if_open ($前尘往事 == 1)
+    @16 if ($雷啸 < 1) {
+        @17 return
+    } @18
+    @19 GiveItem("密函", 1)
+    @20 SetTaskLog($前尘往事, 2)
+    @21 SetTaskVar($前尘往事, 2)
+    @22 GiveGold(800)
+    @23 AddExp(50500)
+    @24 AddFame(1)
+    @26 end_proc
+}

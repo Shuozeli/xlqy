@@ -1,0 +1,75 @@
+// Migrated from talk\太湖湖底\潘俊.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/潘俊.txt", sha256 = "173903e98538533729aa530581374476bbd107e3b0ad7e1d6271c8404d297683", bytes = 2902, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/潘俊") id "talk\\太湖湖底\\潘俊.txt" vpath "\\Talk\\太湖湖底\\潘俊.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 41) {
+            @4 say("潘俊", "哈哈,我的摸鱼技术太湖第一!", portrait = "\\Head\\城镇\\公子\\012.Img", id = "97f9ecb64c05958734459223")
+            @5 return
+        } @6
+        @7 if ($不肖之子 < 1) {
+            @8 say("潘俊", "哈哈,我的摸鱼技术太湖第一!", portrait = "\\Head\\城镇\\公子\\012.Img", id = "655e51ac6108efb71d2a8d68")
+            @9 return
+        } @10
+        @12 if ($不肖之子 == 1) {
+            @13 say("主角", "你就是潘俊吧?让你父亲这么冷的天在岸上等算是怎么回事?快跟我回去!", portrait = "主角", id = "55602379734223f7670642f2")
+            @14 say("潘俊", "回去?你能抓得住我吗?", portrait = "\\Head\\城镇\\公子\\012.Img", id = "a94ed4d3e4921ae7e36d82ef")
+            @15 run_task("\\Task\\杭州城\\潘俊的奖励.txt", target = "task\\杭州城\\潘俊的奖励.txt", resolution = "resolved")
+            @16 ResetKillNum($潘俊)
+            @17 NpcAttack("潘俊")
+            @18 return
+        } @19
+        @21 if ($不肖之子 == 2) {
+            @22 if ($潘俊 < 1) {
+                @23 say("潘俊", "哈哈哈!如何?你来抓我啊.", portrait = "\\Head\\城镇\\公子\\012.Img", id = "098dd5ed1a0c3f2ad8b68f3e")
+                @24 NpcAttack("潘俊")
+                @25 return
+            } @26
+            @27 say("潘俊", "你的功夫真厉害啊,不如收我作徒弟如何?我可以教你摸鱼的诀窍.", portrait = "\\Head\\城镇\\公子\\012.Img", id = "faae45065531df63b63c92ad")
+            @28 say("主角", "你父亲在上面很着急,你也年纪不小了,就不能帮他分担些责任吗?", portrait = "主角", id = "6883c98727d41b48a4e5b82b")
+            @29 say("潘俊", "我才不喜欢生意的事,我要把摸鱼技术练到最好,从太湖一直游到大海去.对了,我以后不叫潘俊了,我要改名叫潘海平.", portrait = "\\Head\\城镇\\公子\\012.Img", id = "13c36dac042c9017378407da")
+            @30 say("主角", "你太让人失望了.", portrait = "主角", id = "b836f9504e945449a9f9c4d4")
+            @31 run_task("\\Task\\杭州城\\潘俊的奖励.txt", target = "task\\杭州城\\潘俊的奖励.txt", resolution = "resolved")
+            @32 return
+        } @33
+        @35 if ($不肖之子 > 2) {
+            @36 GetLevel($L)
+            @37 if ($L < 42) {
+                @38 say("潘俊", "哈哈哈!我以后就叫潘海平了.", portrait = "\\Head\\城镇\\公子\\012.Img", id = "58996fcc03a4bcebfe463b57")
+                @39 return
+            } @40
+            @41 if ($浪子回头 < 1) {
+                @42 say("潘俊", "哈哈哈!我以后就叫潘海平了.", portrait = "\\Head\\城镇\\公子\\012.Img", id = "dc3b18dd2e678e6c05ad1b56")
+                @43 return
+            } @44
+            @45 if ($浪子回头 == 1) {
+                @46 say("潘俊", "什么?老爷子犯病了!那是老毛病了,这么冷的天他干吗在太湖和我怄气?我马上去看他,你帮我找来8棵化痰草和4颗保济丸,水草身上有化痰草,保济丸是常用药,你自己想办法吧.找齐了来这和我会合,我要给老爷子配药.", portrait = "\\Head\\城镇\\公子\\012.Img", id = "ae2ae0d56a66d892f60c7490")
+                @47 run_task("\\Task\\杭州城\\潘俊的奖励.txt", target = "task\\杭州城\\潘俊的奖励.txt", resolution = "resolved")
+                @48 return
+            } @49
+            @51 if ($浪子回头 == 2) {
+                @52 GetItem("化痰草", 8, $htc)
+                @53 GetItem("保济丸", 4, $bjw)
+                @54 if ($htc < 8) {
+                    @55 say("潘俊", "化痰草还不够,拜托你快些!", portrait = "\\Head\\城镇\\公子\\012.Img", id = "73ba2065122b622b3732e9a0")
+                    @56 return
+                } @57
+                @58 if ($bjw < 4) {
+                    @59 say("潘俊", "保济丸还不够,拜托你快些!", portrait = "\\Head\\城镇\\公子\\012.Img", id = "2c52ac2c2dff0d946ae0c0e9")
+                    @60 return
+                } @61
+                @62 say("潘俊", "太好了,我父亲有救了,麻烦你把药带给他,我要给他抓两条大鱼补身子,抓到了就回去陪他.再也不让老爷子为我操心了.", portrait = "\\Head\\城镇\\公子\\012.Img", id = "626624dccc1d00a8bf3f3fff")
+                @63 run_task("\\Task\\杭州城\\潘俊的奖励.txt", target = "task\\杭州城\\潘俊的奖励.txt", resolution = "resolved")
+                @64 return
+            } @65
+            @67 if ($浪子回头 == 3) {
+                @68 say("潘俊", "麻烦你把药带给我父亲,我抓到了鱼就去看他.", portrait = "\\Head\\城镇\\公子\\012.Img", id = "44229a9f7dfbe906c839cd39")
+                @69 return
+            } @70
+            @71 if ($浪子回头 > 3) {
+                @72 say("潘俊", "我以前太不懂事了,以后我会好好照顾父亲的!", portrait = "\\Head\\城镇\\公子\\012.Img", id = "c81674dac4d487ccafa72ea7")
+                @73 return
+            } @74
+        } @75
+    } @76
+}

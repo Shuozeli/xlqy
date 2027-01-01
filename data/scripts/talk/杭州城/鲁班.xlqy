@@ -1,0 +1,139 @@
+// Migrated from talk\杭州城\鲁班.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\鲁班.txt", sha256 = "776b030e9cd777158d205433e1cab3e811d515e288c3650d1f5cb2876630d1b1", bytes = 4221, encoding = "gb18030")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/鲁班") id "talk\\杭州城\\鲁班.txt" vpath "\\Talk\\杭州城\\鲁班.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "7bfe8bae79fa5b9065aeb1e1", [1 => ("3fc8b9d7600ba0d4ad9c2e57", "鲁班的礼物及伯玉之泣任务"), 2 => ("d62e838f30c96d42c83cda50", "幽冥界再袭任务")], args = ["主角", "主角", "鲁班的礼物及伯玉之泣任务", "幽冥界再袭任务", ""])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 call A
+            @6 return
+        } @7
+        @8 if ($S == 2) {
+            @9 call B
+            @10 return
+        } @11
+    } @13
+    @17 proc B {
+        @18 GetTaskLog("幽冥界再袭", $tmp)
+        @19 if ($tmp == 35) {
+            @20 say("鲁班", "少侠找我有事吗？", portrait = "\\head\\城镇\\路人\\018.Img", id = "f40ab1d5d1373260adc5bdb3")
+            @21 say("主角", "听说您乃世间数一数二的工匠。特来请您去天目山帮大愚先生复原五行原石。", portrait = "主角", id = "b5918dc8ef90bb38f60a2fbc")
+            @22 say("鲁班", "不要以为说两句恭维话就可以让我帮忙了。还是老规矩帮我找两瓶好酒来吧。", portrait = "\\head\\城镇\\路人\\018.Img", id = "f72de1d679379caf4a48cb1b")
+            @23 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @27 if ($tmp == 36) {
+            @28 GetItem("蛇胆酒", 5, $sdj)
+            @29 if ($sdj < 5) {
+                @30 say("鲁班", "蛇胆酒呢？", portrait = "\\head\\城镇\\路人\\018.Img", id = "3a76e0010cb4eb988be6bb42")
+                @31 return
+            } @32
+            @33 say("鲁班", "嗯，果然是好酒。复原原石的事包我身上了。", portrait = "\\head\\城镇\\路人\\018.Img", id = "9e3377817071896c0447907c")
+            @34 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @35 return
+        } @36
+        @37 if ($tmp == 37) {
+            @38 GetItem("神龙酒", 5, $slj)
+            @39 if ($slj < 5) {
+                @40 say("鲁班", "神龙酒呢？", portrait = "\\head\\城镇\\路人\\018.Img", id = "cb47e2bde65bc20a91a6a15d")
+                @41 return
+            } @42
+            @43 say("鲁班", "嗯，果然是好酒。复原原石的事包我身上了。", portrait = "\\head\\城镇\\路人\\018.Img", id = "7b474744115fc0143840f8f3")
+            @44 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @45 return
+        } @46
+        @47 if ($tmp == 38) {
+            @48 GetItem("灵参酒", 5, $lcj)
+            @49 if ($lcj < 5) {
+                @50 say("鲁班", "灵参酒呢？", portrait = "\\head\\城镇\\路人\\018.Img", id = "573baedb8679e3ae72f0153d")
+                @51 return
+            } @52
+            @53 say("鲁班", "嗯，果然是好酒。复原原石的事包我身上了。", portrait = "\\head\\城镇\\路人\\018.Img", id = "b5cf91413f7dcc8f986ce6ce")
+            @54 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @55 return
+        } @56
+        @57 if ($tmp == 39) {
+            @58 GetItem("灵峰酒", 5, $lfj)
+            @59 if ($lfj < 5) {
+                @60 say("鲁班", "灵峰酒呢？", portrait = "\\head\\城镇\\路人\\018.Img", id = "fbd726c6642ee799a2fc059a")
+                @61 return
+            } @62
+            @63 say("鲁班", "嗯，果然是好酒。复原原石的事包我身上了。", portrait = "\\head\\城镇\\路人\\018.Img", id = "b2aa2173e32cd597f2ebce29")
+            @64 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @65 return
+        } @66
+        @67 say("鲁班", "我这一生最喜欢喝的就是雪里烧，可是这种酒又不太好找！", portrait = "\\head\\城镇\\路人\\018.Img", id = "0cb003a6eb3900a8ddae500d")
+    } @70
+    @76 proc A {
+        @77 GetLevel($L)
+        @78 if ($L < 29) {
+            @79 say("鲁班", "我这一生最喜欢喝的就是雪里烧，可是这种酒又不太好找！", portrait = "\\head\\城镇\\路人\\018.Img", id = "750e0249e0871e237901d5f0")
+            @80 return
+        } @81
+        @82 if ($鲁班的礼物 == 0) {
+            @83 GetItem("雪里烧", 1, $雪里烧)
+            @84 if ($雪里烧 < 1) {
+                @85 say("鲁班", "我这一生最喜欢喝的就是雪里烧，可是这种酒又不太好找！", portrait = "\\head\\城镇\\路人\\018.Img", id = "a0adcdcfe5886ea3d881744d")
+                @86 return
+            } @87
+            @88 say("鲁班", "我这一生最喜欢喝的就是雪里烧，可是这种酒又不太好找！", portrait = "\\head\\城镇\\路人\\018.Img", id = "0d1ae452a79b4c0cd5186bc3")
+            @89 say("主角", "听说鲁班是一代名匠呢，正好，我这里有一杯雪里烧，我请你喝吧！", portrait = "主角", id = "51c973cca75ebcb9c67ba1b6")
+            @90 say("鲁班", "多谢，真的是雪里烧啊！太好了！你可真是好人！这样吧，为了感谢你，尽到我的心意，你去<color=255,128,0>花雨洞</color>找<color=255,128,0>1根上等紫檀木</color>，<color=255,128,0>10根杨柳木</color>，<color=255,128,0>5份蚕丝</color>，<color=255,128,0>1粒定风珠</color>。我帮你做一件东西！", portrait = "\\head\\城镇\\路人\\018.Img", id = "ba82e5837ce1b36821e991d4")
+            @91 prompt_choice(speaker = "主角", portrait = "主角", id = "4b5a09596ee4206bb434228b", [1 => ("ad9b58f06fe410cb78678a91", "接受"), 2 => ("683168d478c93742fa9081b0", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @92 read_choice($Sel)
+            @93 if ($Sel == 1) {
+                @94 say("主角", "制器大师出手，一定非同凡响。好我这就去！", portrait = "主角", id = "f4fe9c836ce0370ab49978eb")
+                @95 run_task("\\Task\\杭州城\\雪里烧.txt", target = "task\\杭州城\\雪里烧.txt", resolution = "resolved")
+                @96 SetTaskVar($鲁班的礼物, 1)
+                @97 AddTaskLog("鲁班的礼物")
+                @98 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @99 return
+            } @100
+            @101 say("主角", "我还有很重要的事，还是以后再来吧！", portrait = "主角", id = "286333cbcf1ae7161c84f261")
+            @102 say("鲁班", "那好吧，你有机会再来吧！", portrait = "\\head\\城镇\\路人\\018.Img", id = "ccea2c650b625c38c84922e4")
+            @103 return
+        } @104
+        @105 if ($鲁班的礼物 == 1) {
+            @106 GetItem("上等紫檀木", 1, $ztm)
+            @107 GetItem("杨柳木", 10, $ylm)
+            @108 GetItem("蚕丝", 5, $cs)
+            @109 GetItem("定风珠", 1, $dfz)
+            @110 if ($ztm < 1) {
+                @111 say("鲁班", "上等紫檀木还不够！", portrait = "\\head\\城镇\\路人\\018.Img", id = "518c6f0311f2c3cc4df424ec")
+                @112 return
+            } @113
+            @114 if ($ylm < 10) {
+                @115 say("鲁班", "杨柳木还不够！", portrait = "\\head\\城镇\\路人\\018.Img", id = "2a859ee9f36311726db57807")
+                @116 return
+            } @117
+            @118 if ($cs < 5) {
+                @119 say("鲁班", "蚕丝还不够！", portrait = "\\head\\城镇\\路人\\018.Img", id = "5547c9f0bd26f1cd73b26a8e")
+                @120 return
+            } @121
+            @122 if ($dfz < 1) {
+                @123 say("鲁班", "定风珠还不够！", portrait = "\\head\\城镇\\路人\\018.Img", id = "973972c488970e4aca8f977a")
+                @124 return
+            } @125
+            @126 say("鲁班", "少侠动作还挺快，这件东西叫做<color=255,128,0>紫檀定魂樽</color>，你拿着它，可以和<color=255,128,0>伯玉(139,89)</color>换仙药哦！你可要收好了！", portrait = "\\head\\城镇\\路人\\018.Img", id = "16e4bad9176d282f1cc41f33")
+            @128 run_task("\\Task\\杭州城\\鲁班的礼物奖励.txt", target = "task\\杭州城\\鲁班的礼物奖励.txt", resolution = "resolved")
+            @130 return
+        } @131
+        @134 if ($鲁班的礼物 == 2) {
+            @135 if ($伯玉之泣 == 2) {
+                @136 return
+            } @137
+            @138 GetItem("紫檀定魂樽", "1", $tmp)
+            @139 if ($tmp == 0) {
+                @140 say("鲁班", "请收好<color=255,128,0>紫檀定魂樽</color>！", portrait = "\\head\\城镇\\路人\\018.Img", id = "6276c0b20690eb7e39360a5c")
+                @141 run_task("\\Task\\杭州城\\补紫檀定魂樽.txt", target = "task\\杭州城\\补紫檀定魂樽.txt", resolution = "resolved")
+                @142 return
+            } @143
+            @144 say("鲁班", "少侠找我有事吗？", portrait = "\\head\\城镇\\路人\\018.Img", id = "097c46e31024ddbf2a861e81")
+            @145 return
+        } @146
+        @147 return
+        @148 end_if
+        @149 say("鲁班", "少侠找我有事吗？", portrait = "\\head\\城镇\\路人\\018.Img", id = "cab507d9513206369e69b5fb")
+    } @150
+}

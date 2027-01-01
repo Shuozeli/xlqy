@@ -1,0 +1,31 @@
+// Migrated from task\杭州城\忠孝两全.txt
+#[source(path = "Usr/GameServer/Task/杭州城/忠孝两全.txt", sha256 = "43623d2df8b6cb5b9747c83e2439f8150f6f2deecaf0eb87233da3e75c4354bb", bytes = 494, encoding = "utf-8-sig")]
+script server "task\\杭州城\\忠孝两全.txt" vpath "\\Task\\杭州城\\忠孝两全.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($荒窟鬼火)
+        @3 if ($荒窟鬼火 < 1) {
+            @4 return
+        } @5
+        @6 GetTaskLog($忠孝两全)
+        @7 if ($忠孝两全 == 0) {
+            @8 GiveItem("护心镜", 1)
+            @9 SetTaskVar($忠孝两全, 1)
+            @10 SetTaskLog($忠孝两全, 1)
+            @11 return
+        } @12
+        @13 if ($忠孝两全 == 1) {
+            @14 GetItem("护心镜", 1, $hxj)
+            @15 if ($hxj < 1) {
+                @16 return
+            } @17
+            @18 TakeItem("护心镜", 1)
+            @19 AddExp(50000)
+            @20 AddFame(1)
+            @21 GiveGold(400)
+            @22 SetTaskVar($忠孝两全, 2)
+            @23 SetTaskLog($忠孝两全, 2)
+            @24 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @25 return
+        } @26
+    } @27
+}

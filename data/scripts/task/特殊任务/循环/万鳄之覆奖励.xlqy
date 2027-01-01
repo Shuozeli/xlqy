@@ -1,0 +1,63 @@
+// Migrated from task\特殊任务\循环\万鳄之覆奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/万鳄之覆奖励.txt", sha256 = "ae8472fa92d2d24cd3070c59fc5d62ef617a83a7ea1861606971d9ed2c689e0f", bytes = 1154, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\特殊任务\\循环\\万鳄之覆奖励.txt" vpath "\\Task\\特殊任务\\循环\\万鳄之覆奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 DelTaskLog($万鳄之覆奖励)
+        @8 GetTaskLog($万鳄之覆)
+        @9 if ($万鳄之覆 == 0) {
+            @10 GetKillNum($猛鳄)
+            @11 GetKillNum($食人鳄)
+            @12 GetKillNum($绿皮鳄)
+            @13 GetKillNum($独角妖鳄)
+            @14 if ($猛鳄 < 4) {
+                @15 return
+            } @16
+            @17 if ($食人鳄 < 4) {
+                @18 return
+            } @19
+            @20 if ($绿皮鳄 < 4) {
+                @21 return
+            } @22
+            @23 if ($独角妖鳄 < 4) {
+                @24 return
+            } @25
+            @26 GetClassLevel($cl)
+            @27 if ($cl < 2) {
+                @28 AddExp(21750)
+            } @29
+            @30 if ($cl == 2) {
+                @31 AddExp(43500)
+            } @32
+            @33 if ($cl == 3) {
+                @34 AddExp(65250)
+            } @35
+            @36 GiveGold(840)
+            @37 SetTaskVar($万鳄之覆, 0)
+            @38 DelTaskVar("万鳄之覆")
+            @39 GetTaskValue("Day", "循环活动", $d)
+            @40 if ($d >= 10) {
+                @41 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @42 return
+            } @43
+            @44 if ($cl == 4) {
+                @45 AddExp(100000)
+            } @46
+            @48 AddTaskValue("Day", "循环活动", 1)
+            @49 DelKillNpc("猛鳄")
+            @50 DelKillNpc("食人鳄")
+            @51 DelKillNpc("绿皮鳄")
+            @52 DelKillNpc("独角妖鳄")
+            @53 DeleTaskLog($万鳄之覆)
+            @56 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @59 return
+        } @60
+        @61 return
+        @62 end_if
+    } @64
+}

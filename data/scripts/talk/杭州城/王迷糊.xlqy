@@ -1,0 +1,11 @@
+// Migrated from talk\杭州城\王迷糊.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/王迷糊.txt", sha256 = "31343020cb4c0c4faa53c8874a1bf4c5d8d303734366e69a7c422a4ab44d7a34", bytes = 446, encoding = "utf-8-sig")]
+on_talk npc("杭州城/王迷糊") id "talk\\杭州城\\王迷糊.txt" vpath "\\Talk\\杭州城\\王迷糊.txt" {
+    @1 proc Main {
+        @2 say("王迷糊", "没事不要打扰我睡觉.", portrait = "\\head\\城镇\\船夫\\007.Img", id = "6b3e6d7b36caf23c0047f077")
+        @3 say("主角", "请问,灵隐寺怎么走?", portrait = "主角", id = "1702311ee791d347490fa72e")
+        @4 say("王迷糊", "向前走,遇到路口就右转,一共右转四次就到了.", portrait = "\\head\\城镇\\船夫\\007.Img", id = "28e5fc167b454d0309580e2e")
+        @5 say("主角", "右转四次?那不是一个圈吗?我可不想绕个圈再回来看你了.", portrait = "主角", id = "27ed5330808fd267f63247d3")
+        @6 say("王迷糊", "ZZZzzz.....ZZZzzz", portrait = "\\head\\城镇\\船夫\\007.Img", id = "8c2be56fad99cdbfa728b6e7")
+    } @7
+}

@@ -1,0 +1,9 @@
+// Migrated from talk\文王殿\费伟.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\文王殿\\费伟.txt", sha256 = "269f7a43f83809730c4a85351254c61239a8b6c28745850e4eaaed41115b5ead", bytes = 299, encoding = "gb18030")]
+on_talk npc("文王殿/费伟") id "talk\\文王殿\\费伟.txt" vpath "\\Talk\\文王殿\\费伟.txt" {
+    @1 proc Main {
+        @3 say("主角", "你是谁？怎么会在这里？这里太危险了，快跟我回去吧！", portrait = "主角", id = "76d75b30cf3e106f847eb8e3")
+        @4 say("詹天师", "不劳少侠费心。贫道费伟，在此修炼。少侠能来到这里，自是我们有缘。这有一点见面礼，少侠还是赶快回去吧，这里不是凡人该来的地方。", portrait = "\\head\\天宫\\004.Img", id = "9ebef64bfa3bb9e83d0bcd22")
+        @5 run_task("\\task\\活动\\迷宫经验奖励.txt", target = "task\\活动\\迷宫经验奖励.txt", resolution = "resolved")
+    } @7
+}

@@ -1,0 +1,72 @@
+// Migrated from task\杭州城\情定终生.txt
+#[source(path = "Usr/GameServer/Task/杭州城/情定终生.txt", sha256 = "9f0dd2a0f033f992675974af5e906142a50c05506f7c0952bf4551342b37d016", bytes = 1396, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\情定终生.txt" vpath "\\Task\\杭州城\\情定终生.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog($【启缘篇】情定终生)
+    @3 if ($【启缘篇】情定终生 == 0) {
+        @4 GiveItem("李普书信", 1)
+        @5 SetTaskLog($【启缘篇】情定终生, 1)
+        @6 return
+    } @7
+    @8 if ($【启缘篇】情定终生 == 1) {
+        @9 GetItem(malformed("李普书信\"1") @raw("\"李普书信\"1"), $数量) @raw("GetItem(\"李普书信\"1,$数量)")
+        @10 if ($数量 < 1) {
+            @11 return
+        } @12
+        @13 if ($数量 > 0) {
+            @14 TakeItem("李普书信", 1)
+            @15 GiveItem("翠玉的手帕", 1)
+            @16 SetTaskLog($【启缘篇】情定终生, 2)
+            @17 return
+        } @18
+        @19 return
+    } @20
+    @21 if_open ($【启缘篇】情定终生 == 2)
+    @22 GetItem("翠玉的手帕", 1, $手帕)
+    @23 if ($手帕 < 1) {
+        @24 return
+    } @25
+    @26 if ($手帕 >= 1) {
+        @27 TakeItem("翠玉的手帕", 1)
+        @28 GetSex($性别)
+        @29 GetProfession($职业)
+        @30 if ($性别 == 0) {
+            @31 if ($职业 == 0) {
+                @32 GiveTaskItem("暗光护腕", 1, 0, 25165824, 1)
+            } @33
+            @35 if ($职业 == 1) {
+                @36 GiveTaskItem("虎纹护腕", 1, 0, 25165824, 1)
+            } @37
+            @39 if ($职业 == 2) {
+                @40 GiveTaskItem("兽魂护腕", 1, 0, 25165824, 1)
+            } @41
+        } @42
+        @44 if ($性别 == 1) {
+            @45 if ($职业 == 0) {
+                @46 GiveTaskItem("银光手镯", 1, 0, 25165824, 1)
+            } @47
+            @49 if ($职业 == 1) {
+                @50 GiveTaskItem("柏光镯", 1, 0, 25165824, 1)
+            } @51
+            @53 if ($职业 == 2) {
+                @54 GiveTaskItem("曙光镯", 1, 0, 25165824, 1)
+            } @55
+        } @56
+        @57 AddFame(1)
+        @58 GiveGold(35)
+        @59 AddExp(12000)
+        @60 GetProfession($P)
+        @61 if ($P == 0) {
+            @62 GiveItem("馒头", 3)
+        } @63
+        @64 if ($P != 0) {
+            @65 GiveItem("清酒", 3)
+        } @66
+        @67 SetTaskLog($【启缘篇】情定终生, 3)
+        @68 DelTaskVar("情定终生")
+        @69 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @70 return
+    } @71
+    @73 end_proc
+}

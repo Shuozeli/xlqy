@@ -1,0 +1,12 @@
+// Migrated from talk\江陵府\风大侠.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/风大侠.txt", sha256 = "edce413bc79c49aa85233a21c69889d8c326f6dc6a29d655fc3b81db2124c7e1", bytes = 561, encoding = "utf-8-sig")]
+on_talk npc("江陵府/风大侠") id "talk\\江陵府\\风大侠.txt" vpath "\\Talk\\江陵府\\风大侠.txt" {
+    @1 proc Main {
+        @2 say("主角", "看你的脸色不是很好啊。", portrait = "主角", id = "83b8cd581dff7f3a27a8a591")
+        @3 say("风大侠", "是啊，我老婆夜里根本不让我睡觉。稍有动静，她就惊叫起来，以为是贼来了。", portrait = "\\head\\城镇\\特色\\013.img", id = "14ffc9e2d586ab412a3d5a6e")
+        @4 say("主角", "你可以告诉她小偷行窃是不会出声的。", portrait = "主角", id = "b1a32a6e954c8e548a0cd2ee")
+        @5 say("风大侠", "我也是这么对她说的，可那更糟了。", portrait = "\\head\\城镇\\特色\\013.img", id = "9382a7f78783f8263ec19df7")
+        @6 say("主角", "怎么了？", portrait = "主角", id = "e1bd0b63fb29069683b42c4b")
+        @7 say("风大侠", "从此，她夜里听不到声音，就把我叫醒。", portrait = "\\head\\城镇\\特色\\013.img", id = "b06434a3495e8b14e8424b7b")
+    } @8
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\斗神附体.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/斗神附体.txt", sha256 = "ff98087c484087d2f2669c657838381f841750fce8c57c8b30903b1cdd4798e0", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\斗神附体.txt" vpath "\\Task\\技能\\战斗技能\\斗神附体.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 160) {
+            @4 return
+        } @5
+        @6 TakeGold(160)
+        @8 AddSkill("\\Skill\\释家\\武道\\013.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

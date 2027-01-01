@@ -10,26 +10,6 @@ use crate::schema::xlqy_3::script_ir as fb;
 use anyhow::{bail, Result};
 use std::collections::{BTreeMap, HashSet};
 
-/// Scripts whose legacy load-time patchers or raw-line tests still inspect
-/// `instruction.raw` in Phase 1/2 (to be retired in Phase 3).
-const PHASE1_RAW_RETAINED_SCRIPTS: &[&str] = &[
-    r"talk\杭州城\儒家传功长老.txt",
-    r"talk\杭州城\道家传功长老.txt",
-    r"talk\杭州城\释家传功长老.txt",
-    r"talk\杭州城\萧木.txt",
-    r"task\情侣任务\一往情深的奖励.txt",
-    r"talk\杭州城\马致远.txt",
-    r"task\主线任务\玉剑青桐奖励.txt",
-    r"task\杭州城\意外之喜奖励.txt",
-    r"task\杭州城\补雷盟的法杖.txt",
-    r"task\情侣任务\宝藏尽现奖励.txt",
-    r"task\情侣任务\斩除蝎妖奖励.txt",
-    r"task\特殊任务\循环\行者之路奖励.txt",
-    r"talk\杭州城\智者.txt",
-    r"talk\杭州城\聚义碑.txt",
-    r"talk\杭州城\欧冶子.txt",
-];
-
 pub fn script_needs_raw_replay(script: &IrScript) -> bool {
     script.instructions.iter().any(|ins| {
         ins.source_vm_reachable && (ins.left.kind == "invalid" || ins.right.kind == "invalid")
@@ -38,9 +18,6 @@ pub fn script_needs_raw_replay(script: &IrScript) -> bool {
 
 pub fn script_keep_all_raw(script: &IrScript) -> bool {
     script_needs_raw_replay(script)
-        || PHASE1_RAW_RETAINED_SCRIPTS
-            .iter()
-            .any(|id| script.id.eq_ignore_ascii_case(id))
 }
 
 pub fn instruction_needs_raw(script_keep_all_raw: bool, ins: &IrInstruction) -> bool {
@@ -87,6 +64,7 @@ pub fn build_script<'a>(
     known_scripts: &HashSet<String>,
     allows_batch: bool,
     from_dsl: bool,
+    solo_team_gate_blocked: bool,
     stats: &mut AuditStats,
 ) -> Result<flatbuffers::WIPOffset<fb::ScriptStorage<'a>>> {
     let raw_replay = script_needs_raw_replay(script);
@@ -291,6 +269,7 @@ pub fn build_script<'a>(
             instructions,
             allows_batch,
             from_dsl,
+            solo_team_gate_blocked,
         },
     ))
 }

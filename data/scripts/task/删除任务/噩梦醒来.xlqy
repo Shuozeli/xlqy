@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\噩梦醒来.txt
+#[source(path = "Usr/GameServer/Task/删除任务/噩梦醒来.txt", sha256 = "febbb88c332e80deccc154a08ecb5d392e92507bf11cebe5e8cd77ca59555808", bytes = 266, encoding = "utf-8-sig")]
+script server "task\\删除任务\\噩梦醒来.txt" vpath "\\Task\\删除任务\\噩梦醒来.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($噩梦醒来)
+        @3 if ($噩梦醒来 <= 1) {
+            @4 SendMsgToSpc("噩梦醒来已删除")
+            @5 SetTaskVar($噩梦醒来, 0)
+            @6 DeleTaskLog($噩梦醒来)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("噩梦醒来已经完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

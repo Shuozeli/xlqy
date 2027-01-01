@@ -1,0 +1,62 @@
+// Migrated from talk\江陵府\姜子牙.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/姜子牙.txt", sha256 = "a3bca69f83586b15f07e522a646077fbbce574ce86f28573e9f835acb14f0e47", bytes = 2861, encoding = "utf-8-sig")]
+on_talk npc("江陵府/姜子牙") id "talk\\江陵府\\姜子牙.txt" vpath "\\Talk\\江陵府\\姜子牙.txt" {
+    @1 proc Main {
+        @2 say("姜子牙", "昔年封神榜，今日名人堂。丹书提一笔，千古永流芳。 玉帝委派我前来仙侣II新开资料片祝贺，特此前来主持这个封神榜活动。不，不，不，这个名人堂活动。", portrait = "\\head\\天宫\\046.Img", id = "2f730b28c80f803d7816dab8")
+        @3 say("主角", "久仰，久仰。这不是姜子牙老前辈吗？听说推出了名人堂活动，您是总负责人？", portrait = "主角", id = "df097accfe61b7a7211bedd7")
+        @4 say("姜子牙", "正是老朽负责。你是来参加名人堂活动的吗？", portrait = "\\head\\天宫\\046.Img", id = "af54a634d6e9d8ce35673c46")
+        @5 say("主角", "先让我看看有哪些名人堂活动吧。", portrait = "主角", id = "6a71538c29b7ea2a4564f01c")
+        @6 say("姜子牙", "看看吧，有以下几个种，每个活动都会收取10的金钱和2的元神。", portrait = "\\head\\天宫\\046.Img", id = "323f184b49a6b44c42fa3b8a")
+        @7 ChoiceTitle("选择要参加的名人堂") @raw("ChoiceTitle(\"选择要参加的名人堂\");")
+        @9 AddChoice("情侣名人堂", " ", "") @raw("AddChoice(\"情侣名人堂\",\" \",\"\")")
+        @10 AddChoice("帮主名人堂", " ", "") @raw("AddChoice(\"帮主名人堂\",\" \",\"\")")
+        @11 AddChoice("声望名人堂", " ", "") @raw("AddChoice(\"声望名人堂\",\" \",\"\")")
+        @12 AddChoice("元神名人堂", " ", "") @raw("AddChoice(\"元神名人堂\",\" \",\"\")")
+        @13 ShowChoice()
+        @14 GetChoice($S)
+        @15 if ($S == 1) {
+            @16 say("姜子牙", "参加情侣名人堂，需情侣玩家组队前来，需双方好感达到3万，再有就是带着信物奇缘锁前来，方有资格参加评选。你是来参加评情侣名人堂的吗？", portrait = "\\head\\天宫\\046.Img", id = "a656053ab1246747a02270cb")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "da3412a5c952bf3080af6025", [1 => ("0f40280240a711a6c83a8e18", "1、是的，我是来参加的。"), 2 => ("ed6cfe2c407a541c649b4634", "2、不，我只是来看看您老的。")], args = ["主角", "主角", "1、是的，我是来参加的。", "2、不，我只是来看看您老的。", ""])
+            @18 read_choice($Sl)
+            @19 if ($Sl == 1) {
+                @20 say("姜子牙", "祝你们好运！", portrait = "\\head\\天宫\\046.Img", id = "b16c54f5a50add43aef682e8")
+                @21 run_task("\\task\\活动\\情侣名人堂.txt", target = "task\\活动\\情侣名人堂.txt", resolution = "missing")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @26 if ($S == 2) {
+            @27 say("姜子牙", "参加帮主名人堂，只需你是帮主，并且有100个号天令牌即可。你是来参加的吗？", portrait = "\\head\\天宫\\046.Img", id = "f28c051da0432e69bb47c791")
+            @28 prompt_choice(speaker = "主角", portrait = "主角", id = "0dc6a6112d3bc580d7ef01ce", [1 => ("8f1fe323a68452839689f530", "1、是的，我是来参加的。"), 2 => ("63efee6480e2336c345de38c", "2、不，我只是来看看您老的。")], args = ["主角", "主角", "1、是的，我是来参加的。", "2、不，我只是来看看您老的。", ""])
+            @29 read_choice($Sl)
+            @30 if ($Sl == 1) {
+                @31 say("姜子牙", "祝你好运！", portrait = "\\head\\天宫\\046.Img", id = "21b7f000fb5ac6f7728de329")
+                @32 run_task("\\task\\活动\\帮主名人堂.txt", target = "task\\活动\\帮主名人堂.txt", resolution = "missing")
+                @33 return
+            } @34
+            @35 return
+        } @36
+        @37 if ($S == 3) {
+            @38 say("姜子牙", "参加声望名人堂，只需声望达到300，并有仙侣结便可。你是来参加声望名人堂的吗？", portrait = "\\head\\天宫\\046.Img", id = "112f4b1c7a43e9196c0f029a")
+            @39 prompt_choice(speaker = "主角", portrait = "主角", id = "d3623327d2c71926e84ef1eb", [1 => ("27f07cd7937b652e839df635", "1、是的，我是来参加的。"), 2 => ("01e6c476684c6fbc490308fa", "2、不，我只是来看看您老的。")], args = ["主角", "主角", "1、是的，我是来参加的。", "2、不，我只是来看看您老的。", ""])
+            @40 read_choice($Sl)
+            @41 if ($Sl == 1) {
+                @42 say("姜子牙", "祝你好运！", portrait = "\\head\\天宫\\046.Img", id = "d5e7d8da4de9d8b5f44e71ba")
+                @43 run_task("\\task\\活动\\声望名人堂.txt", target = "task\\活动\\声望名人堂.txt", resolution = "missing")
+                @44 return
+            } @45
+            @46 return
+        } @47
+        @48 if ($S == 4) {
+            @49 say("姜子牙", "参加元神名人堂，需元神到达20万。并随身携带仙侣结，你是来参加元神名人堂的吗？", portrait = "\\head\\天宫\\046.Img", id = "fcf31eeffeb241f4bb9e606d")
+            @50 prompt_choice(speaker = "主角", portrait = "主角", id = "9a124689a192d47aa4915589", [1 => ("1af1e4d4c39c638812c55770", "1、是的，我是来参加的。"), 2 => ("2661801b0089c28b9b33229f", "2、不，我只是来看看您老的。")], args = ["主角", "主角", "1、是的，我是来参加的。", "2、不，我只是来看看您老的。", ""])
+            @51 read_choice($Sl)
+            @52 if ($Sl == 1) {
+                @53 say("姜子牙", "祝你们好运！", portrait = "\\head\\天宫\\046.Img", id = "2a284cf1f8884056e10aba37")
+                @54 run_task("\\task\\活动\\元神名人堂.txt", target = "task\\活动\\元神名人堂.txt", resolution = "missing")
+                @55 return
+            } @56
+            @57 return
+        } @58
+    } @59
+}

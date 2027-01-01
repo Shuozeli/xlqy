@@ -14,6 +14,6 @@ script server "task\\杭州城\\补铁拐李元神.txt" vpath "\\Task\\杭州城
         @11 if ($【八仙】罪魁木魈 < 2) {
             @12 return
         } @13
-        @14 GiveItem("铁拐李元神", 1)
+        @14 ReplaceEightImmortalsSpirit("铁拐李元神", 1)
     } @15
 }

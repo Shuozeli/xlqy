@@ -1,0 +1,29 @@
+// Migrated from task\杭州城\范宽的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/范宽的奖励.txt", sha256 = "6e6807e1dddff45f6392ee06145c5895c5f78be88d9bfe1d8fd409123364df9b", bytes = 461, encoding = "utf-8-sig")]
+script server "task\\杭州城\\范宽的奖励.txt" vpath "\\Task\\杭州城\\范宽的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 return
+        } @5
+        @6 GetTaskLog($龙女奇缘)
+        @7 if ($龙女奇缘 == 1) {
+            @8 SetTaskLog($龙女奇缘, 2)
+            @9 SetTaskVar($龙女奇缘, 3)
+            @10 return
+        } @11
+        @13 GetTaskLog($龙女奇缘)
+        @14 if ($龙女奇缘 == 2) {
+            @15 GetItem("龙珠", 1, $lz)
+            @16 if ($lz < 1) {
+                @17 return
+            } @18
+            @19 TakeItem("龙珠", 1)
+            @20 GiveItem("溪山行旅图", 1)
+            @21 SetTaskLog($龙女奇缘, 3)
+            @22 SetTaskVar($龙女奇缘, 4)
+            @23 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @24 return
+        } @25
+    } @26
+}

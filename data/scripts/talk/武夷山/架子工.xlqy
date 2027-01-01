@@ -1,0 +1,21 @@
+// Migrated from talk\武夷山\架子工.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武夷山\\架子工.txt", sha256 = "fa9b837471d38125907e272ff889d58f0ec658d8152177102e28529e04cb152b", bytes = 657, encoding = "gb18030")]
+on_talk npc("武夷山/架子工") id "talk\\武夷山\\架子工.txt" vpath "\\Talk\\武夷山\\架子工.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("百草学堂", $tmp)
+        @3 if ($tmp == 11) {
+            @4 GetItem("架子工地址", 1, $nsg)
+            @5 if ($nsg < 1) {
+                @6 say("架子工", "躲到哪里都能被人找到，晦气。", portrait = "\\Head\\城镇\\路人\\003.img", id = "1de64ea66eba64c6cb435b96")
+                @7 return
+            } @8
+            @9 say("主角", "先生，您怎么躲到这里来了？", portrait = "主角", id = "d9a53f109fc3a33634c8fd64")
+            @10 say("架子工", "小点声，我老婆整天跟我絮絮叨叨。我出来躲躲。", portrait = "\\Head\\城镇\\路人\\003.img", id = "eb5366799a9dec2718397f09")
+            @11 say("主角", "学堂的房子正在筹建呢，您赶紧去吧。鲁老夫子正找您呢。", portrait = "主角", id = "940b82e306bd1cc7f7536fc6")
+            @12 say("架子工", "哎呀，你要不说，我差点给忘记了。都怨我老婆，害得我差点把正事给耽误了。我马上就到。", portrait = "\\Head\\城镇\\路人\\003.img", id = "4c82a9b637ab3789ec22bd12")
+            @13 run_task("\\task\\活动\\百草堂奖励.txt", target = "task\\活动\\百草堂奖励.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @16 say("架子工", "唯女人与小人难养也。", portrait = "\\Head\\城镇\\路人\\003.img", id = "d5b788f01b8c4b71fac782b3")
+    } @17
+}

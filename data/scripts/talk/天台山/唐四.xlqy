@@ -1,0 +1,90 @@
+// Migrated from talk\天台山\唐四.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天台山/唐四.txt", sha256 = "286c570ad4995b076a5696756aa3431202cd8ac14e2e1f77d13cccd6672900c4", bytes = 3614, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("天台山/唐四") id "talk\\天台山\\唐四.txt" vpath "\\Talk\\天台山\\唐四.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog("奇怪的唐四", $tmp)
+    @3 if ($tmp >= 3) {
+        @4 say("唐四", "看不出来，你还真有两下子！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "8bc0762f33a04fcb3a2899e1")
+        @5 return
+    } @6
+    @7 GetLevel($L)
+    @8 if ($L < 15) {
+        @9 say("唐四", "什么时候才能有真正的高手和我比武呢？孤独啊~~", portrait = "\\Head\\城镇\\公子\\024.Img", id = "f79b9a7401f1e34119243d9d")
+        @10 return
+    } @11
+    @13 if ($奇怪唐四 == 0) {
+        @14 say("唐四", "听说你是高手？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "12880ebe7550952557212084")
+        @15 say("主角", "哦？你听谁说的！", portrait = "主角", id = "a99dce747784506f91e06662")
+        @16 say("唐四", "听谁说的不管，我是来找你比武的！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "a0fd340d843a67f0a8057339")
+        @17 say("主角", "你有些莫名其妙，我又不认识你，为什么要同你比武？", portrait = "主角", id = "628d0af546710707cba52397")
+        @18 say("唐四", "唐四说话从来不失言，说要和你比就要和你比。你准备好了吗？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "e99c8964b03d9f029d66f84d")
+        @19 prompt_choice(speaker = "主角", portrait = "主角", id = "fb0a3620de05922a01b33f70", [1 => ("fd143d986f189d24fa588266", "准备好了！来吧"), 2 => ("f96079f6f6cb03a9fa495731", "无聊，莫名其妙，懒得理你！")], args = ["主角", "主角", "准备好了！来吧", "无聊，莫名其妙，懒得理你！", ""])
+        @20 read_choice($Sel)
+        @21 if ($Sel == 1) {
+            @22 SetTaskVar($奇怪唐四, 1)
+            @23 AddTaskLog("奇怪的唐四")
+            @24 NpcAttack("唐四")
+            @25 ResetKillNum($唐四)
+            @26 return
+        } @27
+        @28 if ($Sel == 2) {
+            @29 say("唐四", "真是的，现在的年轻人哪...", portrait = "\\Head\\城镇\\公子\\024.Img", id = "44b3af17d8a021294b55ceac")
+            @30 return
+        } @31
+        @32 return
+    } @33
+    @35 if ($奇怪唐四 == 1) {
+        @36 if ($唐四 < 1) {
+            @37 say("唐四", "再来！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "209ba8e65c1b4f08fba624ed")
+            @38 NpcAttack("唐四")
+            @39 return
+        } @40
+        @41 say("唐四", "想不到连我唐四你都打得过，你果然是高手！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "b5e935fda271da0b13d321e1")
+        @42 say("主角", "汗！这叫什么理论。你不知道刚才我差点杀了你吗？", portrait = "主角", id = "6e5e0347a79c65ccff449dd9")
+        @43 say("唐四", "不会，我知道不会！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "c65cde566eb387f8f5cefcf9")
+        @44 say("主角", "你...(天底下真是什么样的人都有)", portrait = "主角", id = "7524caeed14e4bd9296fbc89")
+        @45 say("唐四", "看你功夫不错，去<color=255,128,0>天目山</color>给我找一些<color=255,128,0>子午虫</color>来，我告诉你一个秘密！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "7d59da4726d2d47bec723dc2")
+        @46 prompt_choice(speaker = "主角", portrait = "主角", id = "4eea2df44a09dd8f17107e87", [1 => ("7ec7a59004dd5e539a60d0dd", "好啊，不知道是什么秘密！"), 2 => ("bb0ff4086f7dc6cd4d96184d", "我现在没空陪你闹，你找别人吧！")], args = ["主角", "主角", "好啊，不知道是什么秘密！", "我现在没空陪你闹，你找别人吧！", ""])
+        @47 read_choice($Sel)
+        @48 if ($Sel == 1) {
+            @49 say("主角", "哦，有秘密可以听吗？好吧，我这就去给你找你要的东西。", portrait = "主角", id = "13d1ef53ebc02a62fe874bb4")
+            @50 say("唐四", "嗯，那就快去快回！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "cfd5d7ddac4d43fa026e83a7")
+            @51 run_task("\\Task\\杭州城\\奇怪的唐四奖励.txt", target = "task\\杭州城\\奇怪的唐四奖励.txt", resolution = "resolved")
+            @52 return
+        } @53
+        @55 if ($Sel == 2) {
+            @56 say("唐四", "想不到，功夫不错胆子却这么小！没用的家伙！回家抱孩子去吧！再问你一次接不接受！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "2fd8ccdb2355b6a1070b7332")
+            @57 prompt_choice(speaker = "主角", portrait = "主角", id = "2781f364876ffc4c042dbccc", [1 => ("5755a1b663e6d10b6d26acd2", "这么看不起人，去就去！"), 2 => ("2580cd6124c737ba5c463881", "没时间陪你闹，走了！")], args = ["主角", "主角", "这么看不起人，去就去！", "没时间陪你闹，走了！", ""])
+            @58 read_choice($Sel)
+            @59 if ($Sel == 1) {
+                @60 say("唐四", "这才像话！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "f9ed5c697f476b1486975b49")
+                @61 return
+            } @62
+            @63 if ($Sel == 2) {
+                @64 say("唐四", "算我高看你了，你走吧！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "57383dc996d402e9e50f930f")
+                @65 return
+            } @66
+            @67 return
+        } @68
+        @69 return
+    } @70
+    @71 if_open ($奇怪唐四 >= 2)
+    @72 say("唐四", "你确实有两下子!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "e5b2f769e84634fd1affe5cb")
+    @73 if ($奇怪唐四 == 2) {
+        @74 GetItem("子午虫", 10, $zwc)
+        @75 if ($zwc < 10) {
+            @76 say("唐四", "子午虫不够啊!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "52ae485d081386e63b323897")
+            @77 return
+        } @78
+        @79 say("唐四", "看不出来，有两下子啊！好吧，我也不会失言。", portrait = "\\Head\\城镇\\公子\\024.Img", id = "b0babe12dbcb7c5ea3f2b5ba")
+        @80 say("唐四", "在这个杭州城里，有一个叫做<color=255,128,0>沈九</color>的人，他有一双很好的鞋子，你找到他后，就说是我让你去找他的，他就会给你！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "a15b951faa094a72bfa516ed")
+        @81 run_task("\\Task\\杭州城\\奇怪的唐四奖励.txt", target = "task\\杭州城\\奇怪的唐四奖励.txt", resolution = "resolved")
+        @82 return
+    } @83
+    @85 if ($奇怪唐四 > 3) {
+        @86 say("唐四", "看不出来，你还真有两下子！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "bc0e4140f4cd6c00b554ce46")
+        @87 return
+    } @88
+    @91 end_proc
+}

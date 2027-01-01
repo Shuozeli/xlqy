@@ -1,0 +1,23 @@
+// Migrated from task\杭州城\一线牵.txt
+#[source(path = "Usr/GameServer/Task/杭州城/一线牵.txt", sha256 = "064a43c5aa783ee23ea089543d09ee63f0eb72c45a0162f25846b13f4e66234d", bytes = 358, encoding = "utf-8-sig")]
+script server "task\\杭州城\\一线牵.txt" vpath "\\Task\\杭州城\\一线牵.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-02-12 00:00", $time)
+        @3 if ($time < 0) {
+            @4 SendMsgToSpc("活动还没开始。")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-02-20 10:00", $time)
+        @8 if ($time > 0) {
+            @9 SendMsgToSpc("活动已经结束了。")
+            @10 return
+        } @11
+        @13 GetGold($数量)
+        @14 if ($数量 < 20) {
+            @15 return
+        } @16
+        @17 TakeGold(20)
+        @18 RandomTransmit()
+        @19 AddFirework(8)
+    } @20
+}

@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\于季失信.txt
+#[source(path = "Usr/GameServer/Task/删除任务/于季失信.txt", sha256 = "a2ade83be248b5fc90a9e91a22a46c9fe85c6a5bebb1ae568730fe050c929b09", bytes = 222, encoding = "utf-8-sig")]
+script server "task\\删除任务\\于季失信.txt" vpath "\\Task\\删除任务\\于季失信.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($于季失信)
+        @3 if ($于季失信 == 0) {
+            @4 SetTaskVar($于季失信, 0)
+            @5 DeleTaskLog($于季失信)
+            @6 SendMsgToSpc("于季失信已删除")
+            @7 return
+        } @8
+        @9 SendMsgToSpc("于季失信已经完成")
+    } @10
+}

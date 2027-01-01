@@ -1,0 +1,86 @@
+// Migrated from talk\杭州城\发货商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/发货商人.txt", sha256 = "76e4b94f04d1da14d3aa1653dd3c81fed5f807f23f6ecc3a8111a0e75b357321", bytes = 4764, encoding = "utf-8-sig")]
+on_talk npc("杭州城/发货商人") id "talk\\杭州城\\发货商人.txt" vpath "\\Talk\\杭州城\\发货商人.txt" {
+    @1 proc Main {
+        @3 if ($Count == 11) {
+            @4 say("发货商人", "货还没到呢，你还得再等等...", portrait = "\\head\\城镇\\老板\\003.Img", id = "811da46568b0b2e20748cef0")
+            @5 say("主角", "唉...没办法只好再等等了...", portrait = "主角", id = "5ec21045d38254996160604f")
+            @6 run_task("\\Task\\商旅任务\\商旅之路额外奖励.txt", target = "task\\商旅任务\\商旅之路额外奖励.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @11 if ($Count == 10) {
+            @12 say("发货商人", "这批货物真是太抢手了 ,现在我这里的货物也卖完了，你过一段时间再来进货吧...", portrait = "\\head\\城镇\\老板\\003.Img", id = "c78795be183502d0437b0d11")
+            @13 say("主角", "啊...！我还想多进些货去卖呢...", portrait = "主角", id = "83ede0b80d1bb39a1b4a8755")
+            @14 say("发货商人", "呵呵，看你从我这里进了不少货物了，这点红包算是小礼品，你就收下吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "e71a13ef09a4513dc7b74fa3")
+            @15 say("主角", "哦，哈哈，好啊好啊。", portrait = "主角", id = "d764ac1abc3143a96eb6bf3e")
+            @16 run_task("\\Task\\商旅任务\\商旅之路额外奖励.txt", target = "task\\商旅任务\\商旅之路额外奖励.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @22 if ($商旅 == 0) {
+            @23 say("发货商人", "真是忙死我了...！", portrait = "\\head\\城镇\\老板\\003.Img", id = "5a8fb879a1f269aa9fc2b35a")
+            @24 say("主角", "哦，看来老板生意不错啊！", portrait = "主角", id = "f0f23b968c3334d438c6a1a0")
+            @25 say("发货商人", "看你好像很清闲，愿不愿意也拿些货物去卖呢？", portrait = "\\head\\城镇\\老板\\003.Img", id = "6129d4588d784cc821a70ce1")
+            @26 prompt_choice(speaker = "主角", portrait = "主角", id = "43ded80fa12f4e6c2f741161", [1 => ("e95be73bd7aa0851722fa1f4", "正好这几天无事可做，就赚点小钱吧。"), 2 => ("519c325714c226d5721cb79e", "没功夫当二道贩子...")], args = ["主角", "主角", "正好这几天无事可做，就赚点小钱吧。", "没功夫当二道贩子...", ""])
+            @27 read_choice($Sel)
+            @28 if ($Sel == 1) {
+                @29 say("发货商人", "你看想要哪种货物，顺便给你提个醒，进货价越高的货物卖出价也越高哦！", portrait = "\\head\\城镇\\老板\\003.Img", id = "5e65a4b1cd88bb8900b69211")
+                @30 say("主角", "好的，我先看看你都有什么货物吧。", portrait = "主角", id = "40a1533b237339cd449c7dff")
+                @31 ChoiceTitle("可选货物") @raw("ChoiceTitle(\"可选货物\")")
+                @32 AddChoice("景德瓷瓶", "进货价：", "200仙币") @raw("AddChoice(\"景德瓷瓶\",\"进货价：\",\"200仙币\")")
+                @33 AddChoice("白山虎皮", "进货价：", "300仙币") @raw("AddChoice(\"白山虎皮\",\"进货价：\",\"300仙币\")")
+                @34 AddChoice("雪芙蓉", "进货价：", "400仙币") @raw("AddChoice(\"雪芙蓉\",\"进货价：\",\"400仙币\")")
+                @35 ShowChoice()
+                @36 GetChoice($S)
+                @38 if ($S == 1) {
+                    @39 GetGold($Gold)
+                    @40 if ($Gold < 200) {
+                        @41 say("发货商人", "你身上带的钱不够啊...等你下次带够钱再来吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "0ae8c8136501986e1c3c0be2")
+                        @42 return
+                    } @43
+                    @44 say("发货商人", "好吧，由于<color=255,128,0>景德瓷瓶</color>比较贵重，所以我一次只能卖给你一件，等你把这件<color=255,128,0>景德瓷瓶</color>卖出后再来进货吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "96c5644c82de4f16c4eccdd3")
+                    @45 say("主角", "好，我也不想一次进太多货物。", portrait = "主角", id = "903fd98677bc7e51ed857184")
+                    @46 say("发货商人", "在杭州城附近的地图上有<color=255,128,0>收货商人</color>，你把货物卖给他他会根据当时的市价收购你的货物而且还有可能用<color=255,128,0>IB道具</color>交换你的货物那你就赚到了。", portrait = "\\head\\城镇\\老板\\003.Img", id = "0e0e5bd9aecf1f1e0d7987cb")
+                    @47 AddTaskLog("商旅瓷瓶")
+                    @48 run_task("\\Task\\商旅任务\\商旅瓷瓶奖励.txt", target = "task\\商旅任务\\商旅瓷瓶奖励.txt", resolution = "resolved")
+                    @49 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @50 return
+                } @51
+                @53 if ($S == 2) {
+                    @54 GetGold($Gold)
+                    @55 if ($Gold < 300) {
+                        @56 say("发货商人", "你身上带的钱不够啊...等你下次带够钱再来吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "e6c3db40708a1140bf2becb9")
+                        @57 return
+                    } @58
+                    @59 say("发货商人", "好吧，由于<color=255,128,0>白山虎皮</color>比较贵重，所以我一次只能卖给你一件，等你把这件<color=255,128,0>白山虎皮</color>卖出后再来进货吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "46ab60f570f9345b8b40c6d4")
+                    @60 say("主角", "好，我也不想一次进太多货物。", portrait = "主角", id = "5f966728065674c297d82a62")
+                    @61 say("发货商人", "在杭州城附近的地图上有<color=255,128,0>收货商人</color>，你把货物卖给他他会根据当时的市价收购你的货物而且还有可能用<color=255,128,0>IB道具</color>交换你的货物那你就赚到了。", portrait = "\\head\\城镇\\老板\\003.Img", id = "f6bfd9cd3c43bb51e75f77d5")
+                    @62 AddTaskLog("商旅虎皮")
+                    @63 run_task("\\Task\\商旅任务\\商旅虎皮奖励.txt", target = "task\\商旅任务\\商旅虎皮奖励.txt", resolution = "resolved")
+                    @64 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @65 return
+                } @66
+                @68 if ($S == 3) {
+                    @69 GetGold($Gold)
+                    @70 if ($Gold < 400) {
+                        @71 say("发货商人", "你身上带的钱不够啊...等你下次带够钱再来吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "dfbaf3f1315e160b5721ad92")
+                        @72 return
+                    } @73
+                    @74 say("发货商人", "好吧，由于<color=255,128,0>雪芙蓉</color>比较贵重，所以我一次只能卖给你一件，等你把这件<color=255,128,0>雪芙蓉</color>卖出后再来进货吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "36a52313d22435f51fd4b2a8")
+                    @75 say("主角", "好，我也不想一次进太多货物。", portrait = "主角", id = "539996af58015b26fcbc03af")
+                    @76 say("发货商人", "在杭州城附近的地图上有<color=255,128,0>收货商人</color>，你把货物卖给他他会根据当时的市价收购你的货物而且还有可能用<color=255,128,0>IB道具</color>交换你的货物那你就赚到了。", portrait = "\\head\\城镇\\老板\\003.Img", id = "b13a67fc6263822af4130119")
+                    @77 AddTaskLog("商旅芙蓉")
+                    @78 run_task("\\Task\\商旅任务\\商旅芙蓉奖励.txt", target = "task\\商旅任务\\商旅芙蓉奖励.txt", resolution = "resolved")
+                    @79 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @80 return
+                } @81
+                @82 return
+            } @83
+            @85 if ($Sel == 2) {
+                @86 say("发货商人", "哼，还看不起生意人，我还不卖给你呢，离我远点别妨碍我做生意！", portrait = "\\head\\城镇\\老板\\003.Img", id = "e22b2274ee2487495eabc6f6")
+                @87 return
+            } @88
+            @89 return
+        } @90
+        @91 say("发货商人", "你还是先将上次进的货物出手再来吧...", portrait = "\\head\\城镇\\老板\\003.Img", id = "e066ea7ef9e7384707912ed3")
+    } @93
+}

@@ -1,0 +1,24 @@
+// Migrated from task\技能\新增技能\劈空斩.txt
+#[source(path = "Usr/GameServer/Task/技能/新增技能/劈空斩.txt", sha256 = "de62d3cd54ff2efe317d4fb73272675c3acca4c165c884a6c588199c4b9fd935", bytes = 425, encoding = "utf-8-sig")]
+script server "task\\技能\\新增技能\\劈空斩.txt" vpath "\\Task\\技能\\新增技能\\劈空斩.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 92) {
+            @4 SendMsgToSpc("您的等级不足92级")
+            @5 return
+        } @6
+        @7 GetProfession($P)
+        @8 if ($P != 0) {
+            @9 SendMsgToSpc("您的职业与技能不符！")
+            @10 return
+        } @11
+        @12 GetItem("天书残卷", 30, $Ts)
+        @13 if ($Ts < 30) {
+            @14 SendMsgToSpc("您身上的天书残卷不足30个")
+            @15 return
+        } @16
+        @17 TakeItem("天书残卷", 30)
+        @18 AddSkill("\\Skill\\释家\\武道\\017.txt")
+        @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @20
+}

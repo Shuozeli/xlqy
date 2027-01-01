@@ -1,0 +1,12 @@
+// Migrated from talk\江陵府\黄大嫂.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/黄大嫂.txt", sha256 = "140ee46ab302bae204c7b17f2e961b15995e059f5556d7620a5a648a04742cdf", bytes = 657, encoding = "utf-8-sig")]
+on_talk npc("江陵府/黄大嫂") id "talk\\江陵府\\黄大嫂.txt" vpath "\\Talk\\江陵府\\黄大嫂.txt" {
+    @1 proc Main {
+        @2 say("黄大嫂", "气死我了，气死我了。", portrait = "\\head\\城镇\\小姐\\027.img", id = "a9d73a540df3987d4718aef0")
+        @3 say("主角", "这位大嫂，怎么了？", portrait = "主角", id = "476ce5100b0d66f830e6be98")
+        @4 say("黄大嫂", "昨天，我让我家那口子拿着我织布换来的钱去买头奶牛回来，好挤些牛奶给孩子喝。结果，他出去了一会就买回来了。", portrait = "\\head\\城镇\\小姐\\027.img", id = "7e3e1de0cd3fd607f0d02b35")
+        @5 say("主角", "那不是很好吗？这有什么好生气的啊？", portrait = "主角", id = "f84e060bb0a2b4c0f7f76bca")
+        @6 say("黄大嫂", "好什么好，我让他去给我买头奶牛，结果他给我弄了头蜗牛回来，我到哪里去挤牛奶啊。", portrait = "\\head\\城镇\\小姐\\027.img", id = "6e881e0989e3b6e37067b5e5")
+        @7 say("主角", "。。。。。。", portrait = "主角", id = "abb973c87edc51b597b46a1c")
+    } @8
+}

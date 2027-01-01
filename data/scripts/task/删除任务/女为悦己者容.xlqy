@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\女为悦己者容.txt
+#[source(path = "Usr/GameServer/Task/删除任务/女为悦己者容.txt", sha256 = "ade0d8535895a9d4996ec55a1777fdfcc42f66bfa65d78103f0a022dcae535d9", bytes = 292, encoding = "utf-8-sig")]
+script server "task\\删除任务\\女为悦己者容.txt" vpath "\\Task\\删除任务\\女为悦己者容.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($女为悦己者容)
+        @3 if ($女为悦己者容 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($女为悦己者容)
+        @8 SetTaskVar($女为悦己者容, 0)
+        @9 SendMsgToSpc("女为悦己者容已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

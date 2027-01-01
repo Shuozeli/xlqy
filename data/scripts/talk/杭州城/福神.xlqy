@@ -1,0 +1,15 @@
+// Migrated from talk\杭州城\福神.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\福神.txt", sha256 = "116cb08332fc470e3e795e6407ed5782392d5189a442a016078e4689e84ceafe", bytes = 480, encoding = "gb18030")]
+on_talk npc("杭州城/福神") id "talk\\杭州城\\福神.txt" vpath "\\Talk\\杭州城\\福神.txt" {
+    @1 proc Main {
+        @2 say("福神", "快来瞧！快来看啊！各种宝物任你选咯！你想要的我都有，只需要花费1个仙侣结，你就可以闭着眼从我的宝囊里抽一件礼品！你要试试吗？", portrait = "\\Head\\天宫\\076.Img", id = "3c8504ddcd343d67eb4f6da7")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "db5b759c8e86ad4da96eb2bd", [1 => ("f55961bcd762a3a20475ef88", "1、我要用1个仙侣结试试运气"), 2 => ("69545be4f7df8d6add425c2b", "2、我还有事，下次吧")], args = ["主角", "主角", "1、我要用1个仙侣结试试运气", "2、我还有事，下次吧", ""])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 say("福神", "摸到什么了？快看看是不是你需要的？", portrait = "\\Head\\天宫\\076.Img", id = "7498f1f7c29fc10d9ca7d43f")
+            @7 run_task("\\Task\\活动\\抽奖随机道具奖励.txt", target = "task\\活动\\抽奖随机道具奖励.txt", resolution = "missing")
+            @8 return
+        } @9
+        @10 say("福神", "我知道你盯上我的宝贝了！", portrait = "\\Head\\天宫\\076.Img", id = "c0c50b11e96ce73495497953")
+    } @11
+}

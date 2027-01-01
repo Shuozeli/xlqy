@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\恶鬼凶祠.txt
+#[source(path = "Usr/GameServer/Task/删除任务/恶鬼凶祠.txt", sha256 = "dc1b5af99fb730ab492cd312312a1e71a43bb47ffdd5481e3457ce7fa4472c96", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\恶鬼凶祠.txt" vpath "\\Task\\删除任务\\恶鬼凶祠.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($恶鬼凶祠)
+        @3 if ($恶鬼凶祠 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($恶鬼凶祠)
+        @8 SetTaskVar($恶鬼凶祠, 0)
+        @9 SendMsgToSpc("恶鬼凶祠已删除")
+    } @10
+}

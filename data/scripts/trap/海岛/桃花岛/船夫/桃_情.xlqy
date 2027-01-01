@@ -1,0 +1,18 @@
+// Migrated from trap\海岛\桃花岛\船夫\桃_情.txt
+#[source(path = "Usr/GameServer/Trap/海岛/桃花岛/船夫/桃_情.txt", sha256 = "7d28702fc8946285ed45f496992cac2206d946853e9bbe01ba8a2a38d5d17649", bytes = 191, encoding = "utf-8-sig")]
+script server "trap\\海岛\\桃花岛\\船夫\\桃_情.txt" vpath "\\Trap\\海岛\\桃花岛\\船夫\\桃_情.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("船夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 100) {
+            @8 return
+        } @9
+        @10 TakeGold(100)
+        @11 LoadMap("\\map\\海岛\\情缘岛.map")
+        @12 Stand(6199, 13825, 5)
+        @13 FadeIn()
+    } @14
+}

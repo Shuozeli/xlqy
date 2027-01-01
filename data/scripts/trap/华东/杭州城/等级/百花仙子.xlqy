@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\百花仙子.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/百花仙子.txt", sha256 = "afbb5e7d62bf575a3074d89c3efa248577a167a257fdd3c49799a08156d309bd", bytes = 132, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\百花仙子.txt" vpath "\\Trap\\华东\\杭州城\\等级\\百花仙子.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(19749, 8769, 5)
+        @5 FadeIn()
+    } @6
+}

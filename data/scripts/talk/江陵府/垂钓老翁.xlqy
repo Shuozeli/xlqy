@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\垂钓老翁.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/垂钓老翁.txt", sha256 = "edce0939478e49a25a84f32ff1410414ae4148c2f60b49d5c9d94e7e87a21e32", bytes = 384, encoding = "utf-8-sig")]
+on_talk npc("江陵府/垂钓老翁") id "talk\\江陵府\\垂钓老翁.txt" vpath "\\Talk\\江陵府\\垂钓老翁.txt" {
+    @1 proc Main {
+        @2 say("垂钓老翁", "年轻人也是来钓鱼的？", portrait = "\\head\\城镇\\老人\\003.img", id = "1fe285edd107fc85c08998aa")
+        @3 say("主角", "不是，打扰老伯了，今天钓鱼收获怎么样？", portrait = "主角", id = "7c7ef4cc5057b299de57e588")
+        @4 say("垂钓老翁", "我不是为鱼而钓，我想收获的只是钓鱼的心情。至于是否能够钓到鱼，就不是我关心的事情了。", portrait = "\\head\\城镇\\老人\\003.img", id = "ee1754173146668e033ba86d")
+    } @5
+}

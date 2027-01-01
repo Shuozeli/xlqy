@@ -42,31 +42,106 @@ fn strings(value: &Value) -> impl Iterator<Item = &str> {
         .filter_map(Value::as_str)
 }
 
+fn collect_xlqy_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
+    for entry in fs::read_dir(dir).expect("read scripts dir") {
+        let path = entry.expect("entry").path();
+        if path.is_dir() {
+            collect_xlqy_files(&path, out);
+        } else if path.extension().and_then(|e| e.to_str()) == Some("xlqy") {
+            out.push(path);
+        }
+    }
+}
+
+fn unescape_quoted(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut chars = s.chars();
+    while let Some(c) = chars.next() {
+        if c == '\\' {
+            match chars.next() {
+                Some('\\') => out.push('\\'),
+                Some('"') => out.push('"'),
+                Some(other) => {
+                    out.push('\\');
+                    out.push(other);
+                }
+                None => out.push('\\'),
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+fn extract_quoted_args(call_args: &str) -> Vec<String> {
+    let mut results = Vec::new();
+    let chars: Vec<char> = call_args.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == '"' {
+            i += 1;
+            let mut raw = String::new();
+            while i < chars.len() {
+                if chars[i] == '\\' && i + 1 < chars.len() {
+                    raw.push(chars[i]);
+                    raw.push(chars[i + 1]);
+                    i += 2;
+                } else if chars[i] == '"' {
+                    i += 1;
+                    break;
+                } else {
+                    raw.push(chars[i]);
+                    i += 1;
+                }
+            }
+            results.push(unescape_quoted(&raw));
+        } else {
+            i += 1;
+        }
+    }
+    results
+}
+
 fn emitted_ids() -> BTreeSet<String> {
-    let task_ir = read("../data/tasks/task_ir.json");
+    let mut script_files = Vec::new();
+    let scripts_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/scripts");
+    collect_xlqy_files(&scripts_root, &mut script_files);
     let mut ids = BTreeSet::new();
-    let mut fireworks = 0;
-    for runtime in ["client_scripts", "server_scripts"] {
-        let scripts = task_ir[runtime].as_array().expect("task IR scripts");
-        for instruction in scripts
-            .iter()
-            .flat_map(|script| script["instructions"].as_array().into_iter().flatten())
-            .filter(|instruction| instruction["source_vm_reachable"].as_bool() != Some(false))
-        {
-            let arguments = instruction["arguments"]
-                .as_array()
-                .cloned()
-                .unwrap_or_default();
-            let value = |index: usize| arguments.get(index).map(|argument| &argument["value"]);
-            match (instruction["host_name"].as_str(), arguments.len()) {
-                (Some("AddEffect" | "AddEffectToMap"), 1) => {
-                    ids.extend(value(0).and_then(Value::as_str).map(skill_id));
+    let mut fireworks = 0i64;
+    for path in script_files {
+        let content = fs::read_to_string(&path).expect("read .xlqy");
+        for line in content.lines() {
+            let trimmed = line.trim();
+            // Strip optional `@line ` prefix and trailing `@raw(...)`
+            let stmt = trimmed
+                .strip_prefix('@')
+                .and_then(|rest| rest.split_once(' ').map(|(_, s)| s.trim()))
+                .unwrap_or(trimmed);
+            let stmt = stmt.split(" @raw(").next().unwrap_or(stmt).trim();
+            let Some((host, rest)) = stmt.split_once('(') else {
+                continue;
+            };
+            let Some(args_str) = rest.strip_suffix(')') else {
+                continue;
+            };
+            match host {
+                "AddEffect" | "AddEffectToMap" => {
+                    let quoted = extract_quoted_args(args_str);
+                    if quoted.len() == 1 {
+                        ids.insert(skill_id(&quoted[0]));
+                    }
                 }
-                (Some("SendCommandToMap"), 2) => {
-                    ids.extend(value(1).and_then(Value::as_str).map(skill_id));
+                "SendCommandToMap" => {
+                    let quoted = extract_quoted_args(args_str);
+                    if quoted.len() == 2 {
+                        ids.insert(skill_id(&quoted[1]));
+                    }
                 }
-                (Some("AddFirework"), 1) => {
-                    fireworks = fireworks.max(value(0).and_then(Value::as_i64).unwrap_or(0));
+                "AddFirework" => {
+                    if let Ok(n) = args_str.trim().parse::<i64>() {
+                        fireworks = fireworks.max(n);
+                    }
                 }
                 _ => {}
             }

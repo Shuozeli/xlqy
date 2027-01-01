@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\林小姐.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/林小姐.txt", sha256 = "a4ee1d3ab516091f5ab12ed8b7abc359b1e41e83ddb6a7c4c3f8eb8af18294c2", bytes = 338, encoding = "utf-8-sig")]
+on_talk npc("江陵府/林小姐") id "talk\\江陵府\\林小姐.txt" vpath "\\Talk\\江陵府\\林小姐.txt" {
+    @1 proc Main {
+        @2 say("林小姐", "江陵府风景秀丽，还真是个出游的好地方啊！", portrait = "\\head\\城镇\\小姐\\029.img", id = "df286018bcd78879d5dfa6b7")
+        @3 say("李公子", "只要有你在，哪里都会变得美丽万分。", portrait = "\\head\\城镇\\公子\\024.img", id = "a494104246270b1761db3991")
+        @4 say("林小姐", "讨厌，油嘴滑舌，不理你了！", portrait = "\\head\\城镇\\小姐\\029.img", id = "31cdca8735e4e8742a387ccc")
+    } @5
+}

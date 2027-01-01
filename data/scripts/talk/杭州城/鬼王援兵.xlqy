@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\鬼王援兵.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\鬼王援兵.txt", sha256 = "f2b584d5d47eb020970e5d71252457a6eb379df820fa686cf59ff6d24a403078", bytes = 141, encoding = "gb18030")]
+on_talk npc("杭州城/鬼王援兵") id "talk\\杭州城\\鬼王援兵.txt" vpath "\\Talk\\杭州城\\鬼王援兵.txt" {
+    @1 proc Main {
+        @3 say("鬼王援兵", "杀！！", portrait = "\\Head\\邪派\\掌门\\003.Img", id = "4f74bfc3676586ccdbd6d8e3")
+        @4 run_task("\\task\\活动\\援兵出怪.txt", target = "task\\活动\\援兵出怪.txt", resolution = "resolved")
+    } @6
+}

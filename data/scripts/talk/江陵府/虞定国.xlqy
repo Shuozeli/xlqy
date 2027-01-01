@@ -1,0 +1,78 @@
+// Migrated from talk\江陵府\虞定国.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/虞定国.txt", sha256 = "f50069b25df281b4281e08082188d752e6f9edf0045ebe8d8a18099e0f54e33a", bytes = 3037, encoding = "utf-8-sig")]
+on_talk npc("江陵府/虞定国") id "talk\\江陵府\\虞定国.txt" vpath "\\Talk\\江陵府\\虞定国.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 say("虞定国", "哼哼,这回我终于出人头地了!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "b5b46904fb8604c473864c63")
+            @5 return
+        } @6
+        @7 if ($忘恩负义 < 1) {
+            @8 say("虞定国", "哼哼,这回我终于出人头地了!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "1a3ed4bec4dd99ffd9d9907f")
+            @9 return
+        } @10
+        @12 if ($忘恩负义 == 1) {
+            @13 say("主角", "你就是虞定国?忘恩负义!着打!", portrait = "主角", id = "bd1ae64139f057f2f6a08a77")
+            @14 say("虞定国", "你是什么人?竟敢太岁头上动土!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "b0ba92f2f4e4f4e66602c172")
+            @15 run_task("\\Task\\江陵府\\虞定国的奖励1.txt", target = "task\\江陵府\\虞定国的奖励1.txt", resolution = "resolved")
+            @16 ResetKillNum($虞定国)
+            @17 NpcAttack("虞定国")
+            @18 return
+        } @19
+        @21 if ($忘恩负义 == 2) {
+            @22 if ($虞定国 < 1) {
+                @23 say("虞定国", "跟我斗!真是不知道自己的斤两!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "74cfbb8c0d7cebf69ac29f82")
+                @24 NpcAttack("虞定国")
+                @25 return
+            } @26
+            @27 say("虞定国", "苏老头好没道理,我与他素不相识,他硬是说我受过他的恩,还雇凶打人.你殴打朝廷命官要倒霉的,咱们走着瞧!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "b1381fd8c07fbd6e342952bf")
+            @28 say("主角", "哼,忘恩负义的东西!", portrait = "主角", id = "d29ea6fe76bb78f165875fee")
+            @29 run_task("\\Task\\江陵府\\虞定国的奖励1.txt", target = "task\\江陵府\\虞定国的奖励1.txt", resolution = "resolved")
+            @30 return
+        } @31
+        @33 if ($忘恩负义 > 2) {
+            @34 GetLevel($L)
+            @35 if ($L < 53) {
+                @36 say("虞定国", "你敢殴打朝廷命官,咱们走着瞧!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "5702ef50ebbc97219a9c0dce")
+                @37 return
+            } @38
+            @39 if ($假作真时 < 2) {
+                @40 say("虞定国", "你敢殴打朝廷命官,咱们走着瞧!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "2ed9e799250133e4b6bc5a1a")
+                @41 return
+            } @42
+            @43 if ($将功补过 == 0) {
+                @44 say("虞定国", "你还有脸来见我?哎哟,疼死我了!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "5337ba51b834dbcbc194c135")
+                @45 say("主角", "上回的事纯属误会,你大人不记小人过,就原谅我一回吧.", portrait = "主角", id = "cb6f861595d9498623b11d4f")
+                @46 say("虞定国", "岂有此理!哎哟!我现在浑身都疼,上次的淤血没有化.你去武陵源给我找来18颗蜈蚣卵来治跌打,算是将功补过吧!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "4628ad3b9d274fbc1d7b8681")
+                @47 prompt_choice(speaker = "主角", portrait = "主角", id = "9b31a130efe28ec3375a55ab", [1 => ("0b9e2753aa8f9d14bad2a0ae", "好吧,说到底是我的错,我这就去找来."), 2 => ("937290523b0a19536aac756f", "蜈蚣卵?别开玩笑了!我还不想死呢.")], args = ["主角", "主角", "好吧,说到底是我的错,我这就去找来.", "蜈蚣卵?别开玩笑了!我还不想死呢.", ""])
+                @48 read_choice($Sel)
+                @49 if ($Sel == 1) {
+                    @50 say("主角", "好吧,说到底是我的错,我这就去找来.", portrait = "主角", id = "6819441b4c4ae3e5e98e4418")
+                    @51 say("虞定国", "武陵源的蜈蚣很多,怎么弄蜈蚣卵就看你的本事了.动作快点!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "581eea25500ab9c36636115d")
+                    @52 SetTaskVar($将功补过, 1)
+                    @53 AddTaskLog("将功补过")
+                    @54 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @55 return
+                } @56
+                @57 if ($Sel == 2) {
+                    @58 say("虞定国", "什么!你就等着……哎哟.", portrait = "\\Head\\城镇\\路人\\005.Img", id = "48e6063608fec321a20e6182")
+                    @59 return
+                } @60
+            } @61
+            @62 if ($将功补过 == 1) {
+                @63 GetItem("蜈蚣卵", 18, $wgl)
+                @64 if ($wgl < 18) {
+                    @65 say("虞定国", "这<color=255,128,0>18颗蜈蚣卵</color>真这么难找?你到底有没有去武陵源啊!", portrait = "\\head\\城镇\\路人\\005.Img", id = "ad7ae574b26e80e5740a95a7")
+                    @66 return
+                } @67
+                @68 say("虞定国", "看你还算有诚意,这次就饶了你.再敢冒犯朝廷命官绝不轻恕.我的兵器送你作跑腿费了,免得别人说我以官压民.", portrait = "\\Head\\城镇\\路人\\005.Img", id = "5c9b79d4bd684a776201beec")
+                @69 run_task("\\Task\\江陵府\\虞定国的奖励2.txt", target = "task\\江陵府\\虞定国的奖励2.txt", resolution = "resolved")
+                @70 return
+            } @71
+            @72 if ($将功补过 > 1) {
+                @73 say("虞定国", "我是朝廷命官,谁敢打我?谁敢打我!哈哈哈!", portrait = "\\Head\\城镇\\路人\\005.Img", id = "3ec545ecfc8994d976309149")
+                @74 return
+            } @75
+        } @76
+    } @77
+}

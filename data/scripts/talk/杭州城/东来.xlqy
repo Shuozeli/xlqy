@@ -1,0 +1,58 @@
+// Migrated from talk\杭州城\东来.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/东来.txt", sha256 = "564c87c4e7b969427b1b3c391b6b36bf3a72f8a7a5ae36f14fc64614f3711db8", bytes = 2571, encoding = "utf-8-sig")]
+on_talk npc("杭州城/东来") id "talk\\杭州城\\东来.txt" vpath "\\Talk\\杭州城\\东来.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 21) {
+            @5 say("东来", "我在等我远方的表妹哦,听说今天她就要到了!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "4ddc85893852be957c5bcb7c")
+            @6 return
+        } @7
+        @8 GetTaskLog("仇恨东来", $tmp)
+        @9 if ($tmp >= 2) {
+            @10 say("东来", "少侠之恩，永生难忘。", portrait = "\\head\\城镇\\伙计\\005.Img", id = "80a2ceb28ca461e54af3a25f")
+            @11 return
+        } @12
+        @16 if ($仇恨东来 == 0) {
+            @17 say("东来", "表妹啊!表哥无能,保护不了你!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "092d0f066d9508eb4ee15cef")
+            @18 say("主角", "你先别哭,到底怎么了?", portrait = "主角", id = "dc20f33462311edc64539976")
+            @19 say("东来", "我好不容易等来了表妹,谁知……谁知……", portrait = "\\head\\城镇\\伙计\\005.Img", id = "430f2ce975e0875e933e0acd")
+            @20 say("主角", "你别急,慢慢说,有什么事我可以帮你.", portrait = "主角", id = "40517cedf1a32955b53ca4de")
+            @21 say("东来", "我表妹要送花环给我,就去雁荡山采花,到了晚上还没有回来.我们就去雁荡山找了一夜,天亮时才找到表妹的尸体,她……她被狼吃了.哇哇哇……", portrait = "\\head\\城镇\\伙计\\005.Img", id = "565d532f14f175d8b6c0ea02")
+            @22 prompt_choice(speaker = "主角", portrait = "主角", id = "7c7998932d73b12672595566", [1 => ("ce5fbcedadc030ca5f368e51", "别哭了,我帮你报仇!"), 2 => ("51cefab6b5059db6b2986983", "我再考虑一下")], args = ["主角", "主角", "别哭了,我帮你报仇!", "我再考虑一下", ""])
+            @23 read_choice($Sel)
+            @24 if ($Sel == 1) {
+                @25 say("东来", "好,你去帮我到<color=255,128,0>雁荡山</color>杀<color=255,128,0>十五只白狼</color>,<color=255,128,0>十只影狼</color>来出气.", portrait = "\\head\\城镇\\伙计\\005.Img", id = "4712e82f4e26c1ee005f31af")
+                @26 say("主角", "可是,你又不知道到底是哪只狼害的你表妹.", portrait = "主角", id = "ca7ac7b0ac3ddb31252eb22c")
+                @27 say("东来", "你快去啊!哇!哇!哇!哇!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "0be3238e082721538062faef")
+                @28 say("主角", "好好好,我这就去替你报仇.", portrait = "主角", id = "6f12c10e56627ca1640523ac")
+                @29 ResetKillNum($白狼)
+                @30 ResetKillNum($影狼)
+                @31 AddTaskLog("仇恨东来")
+                @32 run_task("\\Task\\杭州城\\东来的奖励.txt", target = "task\\杭州城\\东来的奖励.txt", resolution = "resolved")
+                @33 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @34 return
+            } @35
+            @37 say("主角", "这个故事的教训就是别让女孩子一个人晚上出去,吸取教训吧!", portrait = "主角", id = "980b2e1f00b09fadb93dfbc4")
+            @38 say("东来", "你!你还说风凉话!再不走开我就和你拼了!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "1cf975589766b3cdaa51e56c")
+            @39 return
+        } @40
+        @42 if ($仇恨东来 == 1) {
+            @43 if ($白狼 < 15) {
+                @44 say("东来", "<color=255,128,0>十五只白狼</color>还没有杀够,你怎么这么没用!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "3d806ece22140660c1f70d03")
+                @45 return
+            } @46
+            @47 if ($影狼 < 10) {
+                @48 say("东来", "<color=255,128,0>十只影狼</color>还没有杀够,你怎么这么没用!", portrait = "\\head\\城镇\\伙计\\005.Img", id = "1696b46bc6b768584073bb45")
+                @49 return
+            } @50
+            @51 say("东来", "呜呜呜,表妹的仇终于报了,我可怜的表妹.", portrait = "\\head\\城镇\\伙计\\005.Img", id = "6d962f4d5cf9315ef6b80a82")
+            @52 say("主角", "人死不能复生,节哀吧!", portrait = "主角", id = "02a7d5c2b02b368486fd04f2")
+            @53 run_task("\\Task\\杭州城\\东来的奖励.txt", target = "task\\杭州城\\东来的奖励.txt", resolution = "resolved")
+            @54 return
+        } @55
+        @57 if ($仇恨东来 > 1) {
+            @58 say("东来", "我已经投笔从戎了,以后专杀恶狼保护乡亲.", portrait = "\\head\\城镇\\伙计\\005.Img", id = "5717822f1bfcc74d0e0097c6")
+            @59 return
+        } @60
+    } @61
+}

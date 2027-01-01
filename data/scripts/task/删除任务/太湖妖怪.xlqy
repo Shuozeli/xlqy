@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\太湖妖怪.txt
+#[source(path = "Usr/GameServer/Task/删除任务/太湖妖怪.txt", sha256 = "5cd32a9b7a8308d1e56f4a2150298f2be0e278fee5540cb2fa73a21bb15d1064", bytes = 359, encoding = "utf-8-sig")]
+script server "task\\删除任务\\太湖妖怪.txt" vpath "\\Task\\删除任务\\太湖妖怪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($太湖妖怪)
+        @3 if ($太湖妖怪 < 2) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($太湖妖怪)
+            @6 SetTaskVar($太湖妖怪, 0)
+            @7 SendMsgToSpc("此任务已重置，请找慧明方丈重新接此任务！")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

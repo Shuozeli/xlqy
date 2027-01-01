@@ -1,0 +1,23 @@
+// Migrated from talk\江陵府\怨鬼魔身.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\怨鬼魔身.txt", sha256 = "2733962cc71b795484eba7342283fa968c9eae176bb1e24018f147db36c532fc", bytes = 465, encoding = "gb18030")]
+on_talk npc("江陵府/怨鬼魔身") id "talk\\江陵府\\怨鬼魔身.txt" vpath "\\Talk\\江陵府\\怨鬼魔身.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("捉鬼收魂", $zgsh)
+        @4 if ($zgsh == 107) {
+            @5 say("怨鬼魔身", "￥%……—*", portrait = "\\head\\地府\\008.Img", id = "04e39b81e2ec3a37e6d457af")
+            @6 run_task("\\task\\活动\\捉鬼放怪.txt", target = "task\\活动\\捉鬼放怪.txt", resolution = "missing")
+            @7 return
+        } @8
+        @10 if ($zgsh == 108) {
+            @11 say("怨鬼魔身", "￥%……—*", portrait = "\\head\\地府\\008.Img", id = "5443f827f8ea1f0506f2142e")
+            @12 run_task("\\task\\活动\\捉鬼放怪.txt", target = "task\\活动\\捉鬼放怪.txt", resolution = "missing")
+            @13 return
+        } @14
+        @16 if ($zgsh == 109) {
+            @17 say("怨鬼魔身", "￥%……—*", portrait = "\\head\\地府\\008.Img", id = "c4de5974171690384a20733e")
+            @18 run_task("\\task\\活动\\捉鬼放怪.txt", target = "task\\活动\\捉鬼放怪.txt", resolution = "missing")
+            @19 return
+        } @20
+        @22 say("怨鬼魔身", "……", portrait = "\\head\\地府\\008.Img", id = "91d64dc2d89897a9d23f2d38")
+    } @23
+}

@@ -8,6 +8,7 @@ script server "task\\情侣任务\\双宿双栖奖励2.txt" vpath "\\Task\\情�
             @6 return
         } @7
         @9 if ($人数 != 2) {
+            @10 TellTwoPersonQuest()
             @10 return
         } @11
         @12 GetTaskVar($兄妹反目)

@@ -1,0 +1,11 @@
+// Migrated from talk\杭州城\芙蓉小姐.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/芙蓉小姐.txt", sha256 = "6dabaa0dc05c5b5243bee7df4ee43de11f54fa92d2383228d575e68ec290c623", bytes = 521, encoding = "utf-8-sig")]
+on_talk npc("杭州城/芙蓉小姐") id "talk\\杭州城\\芙蓉小姐.txt" vpath "\\Talk\\杭州城\\芙蓉小姐.txt" {
+    @1 proc Main {
+        @2 say("主角", "这位小姐,我看你站了半天了,是不是生病了?", portrait = "主角", id = "8853cc587a6e9022bf2247b0")
+        @3 say("芙蓉小姐", "你才有病呢!我好得很.", portrait = "\\head\\城镇\\小姐\\019.Img", id = "0e9e7f615a92a061eeadae07")
+        @4 say("主角", "既然没生病,那你站在这里发什么呆?", portrait = "主角", id = "3061c40368e2c973a07d5df0")
+        @5 say("芙蓉小姐", "我在想问题,你说凭借我妖媚性感的外形和冰清玉洁的气质,为什么买东西还要花钱呢?", portrait = "\\head\\城镇\\小姐\\019.Img", id = "abd0f4be3f6b7d2c96a79f9a")
+        @6 say("主角", "呃……这个嘛,对不起,我有些反胃,失陪了.", portrait = "主角", id = "bec6dedc4f2b1120f71aecc6")
+    } @7
+}

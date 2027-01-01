@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\杨衡.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/杨衡.txt", sha256 = "ebc20db306c2b075bc9eb54d559830253941b7dc0c7495b2e99dc0e5e7dc137f", bytes = 134, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\杨衡.txt" vpath "\\Trap\\华东\\杭州城\\等级\\杨衡.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\太湖湖底.map")
+        @4 Stand(6825, 8768, 3)
+        @5 FadeIn()
+    } @6
+}

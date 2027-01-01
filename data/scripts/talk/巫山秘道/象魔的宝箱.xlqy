@@ -1,0 +1,14 @@
+// Migrated from talk\巫山秘道\象魔的宝箱.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/巫山秘道/象魔的宝箱.txt", sha256 = "202c3645b94e4c9c83451ec31ec5aaddfd1af9cab1dc40c41d36072d1da212e8", bytes = 171, encoding = "utf-8-sig")]
+on_talk npc("巫山秘道/象魔的宝箱") id "talk\\巫山秘道\\象魔的宝箱.txt" vpath "\\Talk\\巫山秘道\\象魔的宝箱.txt" {
+    @1 proc Main {
+        @2 if ($象魔的宝藏 == 1) {
+            @3 GetItem("万能钥匙", 1, $tmp)
+            @4 if ($tmp < 1) {
+                @5 return
+            } @6
+            @7 run_task("\\Task\\江陵府\\象魔的宝藏.txt", target = "task\\江陵府\\象魔的宝藏.txt", resolution = "resolved")
+            @8 return
+        } @9
+    } @11
+}

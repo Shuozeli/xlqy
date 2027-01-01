@@ -1,0 +1,37 @@
+// Migrated from talk\杭州城\颜碧玉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/颜碧玉.txt", sha256 = "2c9bd30bfeb2ae67d19899c61824bf53e8237fee6ac05d04d576f111ede166af", bytes = 1323, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/颜碧玉") id "talk\\杭州城\\颜碧玉.txt" vpath "\\Talk\\杭州城\\颜碧玉.txt" {
+    @1 proc Main {
+        @2 if ($东施借镜 < 1) {
+            @3 say("颜碧玉", "望海楼明照曙霞,护江堤白蹋晴沙.涛声夜入伍员庙,柳色春藏苏小家.", portrait = "\\head\\城镇\\小姐\\034.Img", id = "4786a5bb05026cffa05ff312")
+            @4 say("主角", "红袖织绫夸柿蒂,青旗沽酒趁梨花.谁开湖寺西南路?草绿裙腰一道斜.", portrait = "主角", id = "6959d4320e09baa4725b4e0b")
+            @5 say("颜碧玉", "好美的诗!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "f371c5c9b09b2c6759a01f31")
+            @6 say("主角", "好美的人!", portrait = "主角", id = "9c67a2513a7e71119c839ceb")
+            @7 GetSex($Sex)
+            @8 if ($Sex == 1) {
+                @9 say("颜碧玉", "谢姐姐夸奖.", portrait = "\\head\\城镇\\小姐\\034.Img", id = "d48b57fbe596cfef84527ab7")
+            } @10
+            @11 if ($Sex == 0) {
+                @12 say("颜碧玉", "公子请自重.", portrait = "\\head\\城镇\\小姐\\034.Img", id = "743b1b03f0420c374bed3456")
+                @13 return
+            } @14
+        } @15
+        @16 if ($东施借镜 == 1) {
+            @17 say("主角", "颜小姐,东施姑娘想从你这里借一面镜子,不知是否可以达成她的愿望?", portrait = "主角", id = "bc8f6d705f4d9bcb8f4287c8")
+            @18 say("颜碧玉", "东施是一个坚强的姑娘,她的忙我肯定会帮,拜托你把镜子带给她.", portrait = "\\head\\城镇\\小姐\\034.Img", id = "643a07818c63825928873e1b")
+            @19 say("主角", "多谢颜小姐.", portrait = "主角", id = "37e1d6fec7dc16a3fa08d6fe")
+            @20 run_task("\\task\\杭州城\\东施借镜.txt", target = "task\\杭州城\\东施借镜.txt", resolution = "resolved")
+            @21 SetTaskVar($东施借镜, 2)
+            @23 return
+        } @24
+        @26 if ($东施借镜 == 2) {
+            @27 say("颜碧玉", "送给他了吗？", portrait = "\\head\\城镇\\小姐\\034.Img", id = "13f4e3388227f8a01dd40299")
+            @28 return
+        } @29
+        @30 end_if
+        @32 if ($东施借镜 > 2) {
+            @33 say("颜碧玉", "望海楼明照曙霞,护江堤白蹋晴沙.涛声夜入伍员庙,柳色春藏苏小家.", portrait = "\\head\\城镇\\小姐\\034.Img", id = "ea51d8233cc0b97c41a96760")
+        } @34
+    } @36
+}

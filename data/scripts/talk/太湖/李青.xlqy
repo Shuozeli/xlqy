@@ -1,0 +1,27 @@
+// Migrated from talk\太湖\李青.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/李青.txt", sha256 = "111f6171cae83d727d4db8526ae918fb47cbe0d240d9d4876bc10bafd4567b14", bytes = 962, encoding = "utf-8-sig")]
+on_talk npc("太湖/李青") id "talk\\太湖\\李青.txt" vpath "\\Talk\\太湖\\李青.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 1) {
+            @4 return
+        } @5
+        @7 if ($玉环玉魂 < 3) {
+            @8 say("李青", "伤别离，尚可受，怎堪忍受，遥无音，只落下相思泪一行….", portrait = "\\Head\\城镇\\路人\\033.img", id = "3d0b9c67e568bc851a015fcd")
+            @9 return
+        } @10
+        @12 if ($玉环玉魂 == 3) {
+            @13 say("李青", "上天不公平啊。让我们阴阳两隔。", portrait = "\\Head\\城镇\\路人\\033.img", id = "2e10e4c70cc93749b4b4b1d0")
+            @14 say("主角", "公子节哀，你还是要听玉玲的话，还好活着。人活着既要对自己负责，也要对亲人负责啊。", portrait = "主角", id = "055f2bf80af89f7cfad40757")
+            @15 say("李青", "大侠说的对。您放心，我不会自残的。", portrait = "\\Head\\城镇\\路人\\033.img", id = "92518586b58869b97da9cd32")
+            @16 say("主角", "公子，这是玉玲的骨灰罐，她让我交给你。", portrait = "主角", id = "f40affbe7cc98f21cc6dcd72")
+            @17 say("李青", "多谢大侠，大侠之恩，永生难忘。", portrait = "\\Head\\城镇\\路人\\033.img", id = "a9e17fa28e2a0a2f68309ebb")
+            @18 run_task("task\\触发\\玉环玉魂奖励.txt", target = "task\\触发\\玉环玉魂奖励.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 if ($玉环玉魂 == 4) {
+            @23 say("李青", "我要好好的活着，死者已矣。", portrait = "\\Head\\城镇\\路人\\033.img", id = "f84488fde47f48c1d91ca0a7")
+            @24 return
+        } @25
+    } @26
+}

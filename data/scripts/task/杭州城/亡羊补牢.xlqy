@@ -1,0 +1,31 @@
+// Migrated from task\杭州城\亡羊补牢.txt
+#[source(path = "Usr/GameServer/Task/杭州城/亡羊补牢.txt", sha256 = "82e3444336620012426e51e27be9f83f0b3dd3e1035c8b414d7f96fd3a693ca3", bytes = 523, encoding = "utf-8-sig")]
+script server "task\\杭州城\\亡羊补牢.txt" vpath "\\Task\\杭州城\\亡羊补牢.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 46) {
+            @4 return
+        } @5
+        @6 GetTaskLog($亡羊补牢)
+        @7 if ($亡羊补牢 == 0) {
+            @8 SetTaskVar($亡羊补牢, 1)
+            @9 SetTaskLog($亡羊补牢, 1)
+            @10 return
+        } @11
+        @12 if ($亡羊补牢 == 1) {
+            @13 GetItem("山羊", 5, $山羊)
+            @14 if ($山羊 < 5) {
+                @15 return
+            } @16
+            @17 TakeItem("山羊", 5)
+            @18 GiveGold(300)
+            @19 AddFame(1)
+            @20 AddExp(40000)
+            @21 SetTaskVar($亡羊补牢, 2)
+            @22 SetTaskLog($亡羊补牢, 2)
+            @23 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @24 DelTaskVar("亡羊补牢")
+            @25 return
+        } @26
+    } @28
+}

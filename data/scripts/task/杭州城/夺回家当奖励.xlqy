@@ -1,0 +1,24 @@
+// Migrated from task\杭州城\夺回家当奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/夺回家当奖励.txt", sha256 = "1445365db55167a16fa7ab7718d313765d406b2ce8c725012f595f3d7eb1371f", bytes = 384, encoding = "utf-8-sig")]
+script server "task\\杭州城\\夺回家当奖励.txt" vpath "\\Task\\杭州城\\夺回家当奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @6 GetTaskLog($行商艰难)
+        @7 if ($行商艰难 == 0) {
+            @8 GetItem("行脚商的家当", 1, $jd)
+            @9 if ($jd < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("行脚商的家当", 1)
+            @13 GiveItem("真麝香", 1)
+            @15 SetTaskLog($行商艰难, 1)
+            @16 SetTaskVar($行商艰难, 3)
+            @17 SetTaskVar($帮助凤仙, 4)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 return
+        } @20
+    } @21
+}

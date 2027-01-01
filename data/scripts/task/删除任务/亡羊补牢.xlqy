@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\亡羊补牢.txt
+#[source(path = "Usr/GameServer/Task/删除任务/亡羊补牢.txt", sha256 = "87f7ba09d4bdcb10897f368f27eeefa19a8e64beedc3d5f0f3c3fca9f8600878", bytes = 318, encoding = "utf-8-sig")]
+script server "task\\删除任务\\亡羊补牢.txt" vpath "\\Task\\删除任务\\亡羊补牢.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($亡羊补牢)
+        @3 if ($亡羊补牢 < 2) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($亡羊补牢)
+            @6 SetTaskVar($亡羊补牢, 0)
+            @7 SendMsgToSpc("亡羊补牢已删除")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

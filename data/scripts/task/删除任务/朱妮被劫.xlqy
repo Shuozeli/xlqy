@@ -1,0 +1,7 @@
+// Migrated from task\删除任务\朱妮被劫.txt
+#[source(path = "Usr/GameServer/Task/删除任务/朱妮被劫.txt", sha256 = "e9c051980011ccfc4a2f713cb05a561a7fb299f352b81c4be224f33d95ba2153", bytes = 70, encoding = "utf-8-sig")]
+script server "task\\删除任务\\朱妮被劫.txt" vpath "\\Task\\删除任务\\朱妮被劫.txt" {
+    @1 proc Main {
+        @2 run_script("\\Talk\\杭州城\\删除主线序言.txt", target = "talk\\杭州城\\删除主线序言.txt", resolution = "resolved")
+    } @3
+}

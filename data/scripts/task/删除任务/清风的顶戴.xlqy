@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\清风的顶戴.txt
+#[source(path = "Usr/GameServer/Task/删除任务/清风的顶戴.txt", sha256 = "3a0d60e03f2471c23b0282166af67a357eddd93ba339e42bc58de283a31da9a9", bytes = 277, encoding = "utf-8-sig")]
+script server "task\\删除任务\\清风的顶戴.txt" vpath "\\Task\\删除任务\\清风的顶戴.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($清风的顶戴)
+        @3 if ($清风的顶戴 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($清风的顶戴)
+        @8 SetTaskVar($清风的顶戴, 0)
+        @9 SendMsgToSpc("清风的顶戴已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

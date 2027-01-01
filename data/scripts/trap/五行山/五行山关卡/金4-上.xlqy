@@ -1,0 +1,38 @@
+// Migrated from trap\五行山\五行山关卡\金4-上.txt
+#[source(path = "Usr/GameServer/Trap/五行山/五行山关卡/金4-上.txt", sha256 = "946825134387b8ff164da9e0d4fb0ce34ca35852550773546873e0e0892c4d46", bytes = 573, encoding = "utf-8-sig")]
+script server "trap\\五行山\\五行山关卡\\金4-上.txt" vpath "\\Trap\\五行山\\五行山关卡\\金4-上.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($混沌五行)
+        @3 if ($混沌五行 == 160) {
+            @4 SpcInTrap($In)
+            @5 if ($In == 0) {
+                @6 return
+            } @7
+            @8 LoadMap("\\Map\\五行山\\耀金五层.map")
+            @9 Stand(8178, 7712, 5)
+            @10 FadeIn()
+            @11 return
+        } @12
+        @13 if ($混沌五行 == 191) {
+            @14 SpcInTrap($In)
+            @15 if ($In == 0) {
+                @16 return
+            } @17
+            @18 LoadMap("\\Map\\五行山\\耀金五层.map")
+            @19 Stand(8178, 7712, 5)
+            @20 FadeIn()
+            @21 return
+        } @22
+        @23 if ($混沌五行 == 200) {
+            @24 SpcInTrap($In)
+            @25 if ($In == 0) {
+                @26 return
+            } @27
+            @28 LoadMap("\\Map\\五行山\\耀金五层.map")
+            @29 Stand(8178, 7712, 5)
+            @30 FadeIn()
+            @31 return
+        } @32
+        @34 SendMsgToSpc("机关未开启，不可传送！")
+    } @35
+}

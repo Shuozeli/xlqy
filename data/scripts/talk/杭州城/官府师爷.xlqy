@@ -1,0 +1,25 @@
+// Migrated from talk\杭州城\官府师爷.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\官府师爷.txt", sha256 = "198f9b82abc881b8fe474b02a9fa1dc8f189bb4c8d3fc1425a5844e650a6f115", bytes = 903, encoding = "gb18030")]
+on_talk npc("杭州城/官府师爷") id "talk\\杭州城\\官府师爷.txt" vpath "\\Talk\\杭州城\\官府师爷.txt" {
+    @1 proc Main {
+        @2 GetItem("官府许可", 1, $gfps)
+        @3 if ($gfps >= 1) {
+            @4 say("官府师爷", "你找我有什么事?我现在很忙.", portrait = "\\head\\城镇\\老板\\022.Img", id = "357f1bfd330f33bd48372102")
+            @5 return
+        } @6
+        @7 say("官府师爷", "本城的鲁老夫子欲建造学堂，想要帮忙的人太多了，谁都知道鲁老夫子给的报酬丰厚的.", portrait = "\\head\\城镇\\老板\\022.Img", id = "bf6c0d0ec10ee370cf86c81d")
+        @8 say("主角", "我也想为建造学堂出一分力，不知道需要达到什么要求呢？", portrait = "主角", id = "3cf66940bb3b68f18eba0590")
+        @9 say("官府师爷", "你只需要用18个仙侣结，就可以换取我身上的官府许可，鲁老夫子对人品的考究很严格，他只认我的官府许可.", portrait = "\\head\\城镇\\老板\\022.Img", id = "040b7e7377aaab844b7bb7bd")
+        @10 prompt_choice(speaker = "主角", portrait = "主角", id = "ffde0505d4377c6e2a05783e", [1 => ("23f28b8c27567bbf39b0228e", "此乃利国利民的大事，当然义不容辞。"), 2 => ("99c914c9371d55dae126bde5", "没有兴趣")], args = ["主角", "主角", "此乃利国利民的大事，当然义不容辞。", "没有兴趣", ""])
+        @11 read_choice($s)
+        @12 if ($s == 1) {
+            @13 say("官府师爷", "少年强,则中国强;少年智,则中国智.这是官府许可,拿好，回头去找鲁老夫子.", portrait = "\\head\\城镇\\老板\\022.Img", id = "f3ec2dfa47fe8ec553b5e07a")
+            @14 run_task("\\task\\活动\\兑换许可.txt", target = "task\\活动\\兑换许可.txt", resolution = "resolved")
+            @15 return
+        } @16
+        @17 if ($s == 2) {
+            @18 say("官府师爷", "少年强,则中国强;少年智,则中国智.年轻人要多为华夏民族崛起而努力.", portrait = "\\head\\城镇\\老板\\022.Img", id = "2b05b6490bf732c6ec49f555")
+            @19 return
+        } @20
+    } @21
+}

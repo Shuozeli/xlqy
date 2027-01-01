@@ -1,0 +1,27 @@
+// Migrated from talk\杭州城\鹿妖.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/鹿妖.txt", sha256 = "a6e0dabb7cae739d14302b71732c67455d37a0b82aea66cd6c18b1c5a93522da", bytes = 673, encoding = "utf-8-sig")]
+on_talk npc("杭州城/鹿妖") id "talk\\杭州城\\鹿妖.txt" vpath "\\Talk\\杭州城\\鹿妖.txt" {
+    @1 proc Main {
+        @2 GetBodyChange($kind, $file)
+        @3 if ($kind != 1) {
+            @4 say("鹿妖", "￥％&@#！", id = "96c1104a7d748aecb13f7844")
+            @5 return
+        } @6
+        @7 if ($file != 6 @raw("006")) {
+            @8 say("鹿妖", "￥％&@#！", id = "846a15ea114e0da696398651")
+            @9 return
+        } @10
+        @11 GetItem("葛根", 20, $葛根)
+        @12 if ($葛根 < 20) {
+            @13 say("鹿妖", "你有20个葛根吗？", id = "80227f512bb9a626b5c14a7c")
+            @14 say("主角", "啊，我身上的数目不够啊。", portrait = "主角", id = "8843ebfb47da949a55732a81")
+            @15 return
+        } @16
+        @17 say("鹿妖", "20个葛根你有吗？", id = "79a8390687a913a17923af02")
+        @18 say("主角", "有啊！", portrait = "主角", id = "912106690695ec5b0fc9d41b")
+        @19 say("鹿妖", "给我吧，我最喜爱的就是葛根了。", id = "36170dbb8d4802b2c6f07caa")
+        @20 say("主角", "好就送你20个葛根吧。", portrait = "主角", id = "5f13395a5585bed8f03aed66")
+        @21 say("鹿妖", "谢谢你，这个就当送你的奖励了。", id = "242c7b35e4201ef41c0ac60e")
+        @22 run_task("\\task\\活动\\鹿妖奖励.txt", target = "task\\活动\\鹿妖奖励.txt", resolution = "missing")
+    } @23
+}

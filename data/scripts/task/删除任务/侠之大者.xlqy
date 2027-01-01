@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\侠之大者.txt
+#[source(path = "Usr/GameServer/Task/删除任务/侠之大者.txt", sha256 = "646b8bc4164b7963820972cd4f96e3b30216a7627faeae2ef9edfd4ad8b72a4a", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\侠之大者.txt" vpath "\\Task\\删除任务\\侠之大者.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($侠之大者)
+        @3 if ($侠之大者 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($侠之大者)
+        @8 SetTaskVar($侠之大者, 0)
+        @9 SendMsgToSpc("侠之大者已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

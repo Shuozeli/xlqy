@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\丫鬟春月.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/丫鬟春月.txt", sha256 = "4a27dc5fcb6f96d0ff22d7135049c84ab193c92aa663597841165c9cdca45f7d", bytes = 172, encoding = "utf-8-sig")]
+on_talk npc("江陵府/丫鬟春月") id "talk\\江陵府\\丫鬟春月.txt" vpath "\\Talk\\江陵府\\丫鬟春月.txt" {
+    @1 proc Main {
+        @2 say("丫鬟春月", "我们家小姐总是梦想成为淑女，盼望过着天天衣来伸手饭来张口的日子。", portrait = "\\head\\城镇\\丫鬟\\003.img", id = "38a345040127110a06b57446")
+    } @3
+}

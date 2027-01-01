@@ -1,0 +1,52 @@
+// Migrated from talk\太湖\王子奇.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/王子奇.txt", sha256 = "d8949f02cbebcf60243cd29fa6bac2d6049b8cbbd7a265f730c5814fac9f7f99", bytes = 2253, encoding = "utf-8-sig")]
+on_talk npc("太湖/王子奇") id "talk\\太湖\\王子奇.txt" vpath "\\Talk\\太湖\\王子奇.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("侠之大者", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("王子奇", "少侠真乃义士,以后有用得着我的地方尽管吩咐!", portrait = "\\Head\\城镇\\公子\\025.Img", id = "a8ca1ebaaa7f36bb7657e4a0")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 41) {
+            @9 say("王子奇", "唉,世道不好,鱼也能为盗了!", portrait = "\\Head\\城镇\\公子\\025.Img", id = "89cea5f23b1684f7ee5602f3")
+            @10 return
+        } @11
+        @13 if ($侠之大者 < 1) {
+            @14 say("王子奇", "这位少侠,你的潜水功夫怎么样?", portrait = "\\Head\\城镇\\公子\\025.Img", id = "249ebef921a29174938b1ef8")
+            @15 say("主角", "潜水功夫不怎么样,但对付水里的妖怪还算说得过去.", portrait = "主角", id = "b10b559f5a3484cd5d33be6f")
+            @16 say("王子奇", "这么说我找对人啦.少侠下水一趟,帮我讨回百宝箱如何?", portrait = "\\Head\\城镇\\公子\\025.Img", id = "b6d8050a78a7c1b983fdb588")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "64dc92cf8317ece296fa47fa", [1 => ("e25303c31c8f10d9e746b820", "当然可以,什么百宝箱?你说清楚些."), 2 => ("5b5a3289775382afcaa9ee60", "现在天太冷,暖和了我再考虑下水帮你.")], args = ["主角", "主角", "当然可以,什么百宝箱?你说清楚些.", "现在天太冷,暖和了我再考虑下水帮你.", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("王子奇", "太感谢了.我是作宝石生意的,全部家当都在那个箱子里.刚才一条大鱼从水里跳出来,变成人的样子,把我的百宝箱抢走了.", portrait = "\\Head\\城镇\\公子\\025.Img", id = "dbd8decb41cbde59811b2ee7")
+                @21 say("主角", "竟然有这种奇事?大鱼上岸打劫我还是头一回听说.", portrait = "主角", id = "858e8d701408c6bef64739c9")
+                @22 say("王子奇", "少侠不要取笑了,我都快急死了.只要从大鳄鱼那里找回百宝箱,我愿重谢你.", portrait = "\\Head\\城镇\\公子\\025.Img", id = "dd2ba70997e2586512445d23")
+                @23 SetTaskVar($侠之大者, 1)
+                @24 AddTaskLog("侠之大者")
+                @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @26 return
+            } @27
+            @29 if ($Sel == 2) {
+                @30 say("王子奇", "唉,等到天暖和,黄花菜都凉了!", portrait = "\\Head\\城镇\\公子\\025.Img", id = "6b85a9449a7ca3636f7d819f")
+                @31 return
+            } @32
+        } @33
+        @35 if ($侠之大者 == 1) {
+            @36 GetItem("百宝箱", 1, $bbx)
+            @37 if ($bbx < 1) {
+                @38 say("王子奇", "少侠请快些,箱子里是我的全部家当!", portrait = "\\Head\\城镇\\公子\\025.Img", id = "d0d17953caf2b85c8cd35eb7")
+                @39 return
+            } @40
+            @42 say("王子奇", "少侠真是我的再生父母,我愿以半箱珠宝相赠.", portrait = "\\Head\\城镇\\公子\\025.Img", id = "17928fd2056d9e991dae4532")
+            @43 say("主角", "那倒不必了,你以后行路可要小心些,避开危险的地方.", portrait = "主角", id = "707f16ad4f017d869602e9a3")
+            @44 say("王子奇", "真是大侠风范!无论如何,这些薄礼你得收下.", portrait = "\\Head\\城镇\\公子\\025.Img", id = "93554746b5ed6f0ceb8b5bfd")
+            @45 run_task("\\Task\\杭州城\\王子奇的奖励.txt", target = "task\\杭州城\\王子奇的奖励.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @49 if ($侠之大者 >= 2) {
+            @50 say("王子奇", "少侠真乃义士,以后有用得着我的地方尽管吩咐!", portrait = "\\Head\\城镇\\公子\\025.Img", id = "47e51ca78d9364ca87851810")
+            @51 return
+        } @52
+    } @53
+}

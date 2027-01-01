@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\湖底渔翁.txt
+#[source(path = "Usr/GameServer/Task/删除任务/湖底渔翁.txt", sha256 = "538ed9d042aa293c3bec0e697f1340c5a294587b56b1d8d3c788a8ecf4f52331", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\湖底渔翁.txt" vpath "\\Task\\删除任务\\湖底渔翁.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($湖底渔翁)
+        @3 if ($湖底渔翁 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($湖底渔翁)
+        @8 SetTaskVar($湖底渔翁, 0)
+        @9 SendMsgToSpc("湖底渔翁已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

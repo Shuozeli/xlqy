@@ -1,0 +1,66 @@
+// Migrated from task\杭州城\李道长的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/李道长的奖励.txt", sha256 = "68318398863e76293a1638e834c57237f55c2f95e18ed056b395bf57e6b2bb7d", bytes = 1063, encoding = "utf-8-sig")]
+script server "task\\杭州城\\李道长的奖励.txt" vpath "\\Task\\杭州城\\李道长的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 22) {
+            @4 return
+        } @5
+        @6 GetTaskLog($三元日的筹备)
+        @7 if ($三元日的筹备 == 1) {
+            @8 return
+        } @9
+        @10 if ($三元日的筹备 == 0) {
+            @11 GetItem("青灯", 1, $青灯)
+            @12 if ($青灯 < 1) {
+                @13 return
+            } @14
+            @15 GetItem("古卷", 1, $古卷)
+            @16 if ($古卷 < 1) {
+                @17 return
+            } @18
+            @19 GetItem("黄纸", 1, $黄纸)
+            @20 if ($黄纸 < 1) {
+                @21 return
+            } @22
+            @23 GetItem("朱砂", 1, $朱砂)
+            @24 if ($朱砂 < 1) {
+                @25 return
+            } @26
+            @27 TakeItem("青灯", 1)
+            @28 TakeItem("古卷", 1)
+            @29 TakeItem("黄纸", 1)
+            @30 TakeItem("朱砂", 1)
+            @31 AddExp(5300)
+            @32 AddFame(1)
+            @34 GetSex($S)
+            @35 GetProfession($P)
+            @36 if ($S == 0) {
+                @37 if ($P == 1) {
+                    @38 GiveTaskItem("道光冠", 0, 1, 0)
+                } @39
+                @40 if ($P == 2) {
+                    @41 GiveTaskItem("诸葛帽", 0, 1, 0)
+                } @42
+                @43 if ($P == 0) {
+                    @44 GiveTaskItem("天机头盔", 0, 1, 0)
+                } @45
+            } @46
+            @47 if ($S == 1) {
+                @48 if ($P == 1) {
+                    @49 GiveTaskItem("星耀冠", 0, 1, 0)
+                } @50
+                @51 if ($P == 2) {
+                    @52 GiveTaskItem("玉莲钗", 0, 1, 0)
+                } @53
+                @54 if ($P == 0) {
+                    @55 GiveTaskItem("凤翎冠", 0, 1, 0)
+                } @56
+            } @57
+            @59 SetTaskLog($三元日的筹备, 1)
+            @60 SetTaskVar($三元日的筹备, 2)
+            @61 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @62 return
+        } @63
+    } @64
+}

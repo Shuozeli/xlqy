@@ -1,0 +1,28 @@
+// Migrated from task\江陵府\宋婶的奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/宋婶的奖励2.txt", sha256 = "937827ea9dfea5e96f04273e374043fd80aad2b71d2e32dc015564282880d95d", bytes = 459, encoding = "utf-8-sig")]
+script server "task\\江陵府\\宋婶的奖励2.txt" vpath "\\Task\\江陵府\\宋婶的奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 return
+        } @5
+        @6 GetTaskLog($八字纯阳)
+        @7 if ($八字纯阳 == 1) {
+            @8 GetItem("魂鸟护符", 1, $hhhf)
+            @9 if ($hhhf < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("魂鸟护符", 1)
+            @13 AddExp(46000)
+            @14 AddFame(1)
+            @15 GiveItem("虾肉小笼", 3)
+            @16 GiveItem("蟹肉烧麦", 5)
+            @17 SetTaskLog($八字纯阳, 2)
+            @18 SetTaskVar($八字纯阳, 3)
+            @19 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @20 DelTaskVar("八字纯阳")
+            @21 DelTaskVar("失魂落魄")
+            @22 return
+        } @23
+    } @24
+}

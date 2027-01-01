@@ -1,0 +1,10 @@
+// Migrated from task\杭州城\谢四.txt
+#[source(path = "Usr/GameServer/Task/杭州城/谢四.txt", sha256 = "b4b6f0b18d6079692219310ac70e188b79e3ee74a0f0ea11147ed854e1cef6f7", bytes = 1200, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 4)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\杭州城\\谢四.txt" vpath "\\Task\\杭州城\\谢四.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if_open ($L < 20)
+    @4 unsupported(token = "Talk", reason = "unregistered-command") @raw("Talk(\"\\Head\\城镇\\公子\\024.Img\",\"谢四\",\"我母亲有一些咳嗽，听说火狼髓可以镇咳！\")")
+}

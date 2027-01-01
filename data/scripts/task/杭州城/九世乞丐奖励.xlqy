@@ -1,0 +1,17 @@
+// Migrated from task\杭州城\九世乞丐奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/九世乞丐奖励.txt", sha256 = "dcd866724a5b178bc1005b105e7d2549368c609ecebc6b34792cc4d43efbfc83", bytes = 278, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 11)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\杭州城\\九世乞丐奖励.txt" vpath "\\Task\\杭州城\\九世乞丐奖励.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 31) {
+        @4 return
+    } @5
+    @6 GetTaskLog($上当受骗)
+    @7 if_open ($上当受骗 == 0)
+    @8 TakeGold(3000)
+    @9 GiveItem("破碗")
+    @10 AddExp(15000)
+    @11 unsupported(token = "AddFrame", reason = "unregistered-command") @raw("AddFrame(1)")
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\天相宝轮.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/天相宝轮.txt", sha256 = "e777589246457fc6c2ce43450b2010f04143175f21f490e1de85def6f3c3d280", bytes = 164, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\天相宝轮.txt" vpath "\\Task\\技能\\战斗技能\\天相宝轮.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 40) {
+            @4 return
+        } @5
+        @6 TakeGold(40)
+        @8 AddSkill("\\Skill\\儒家\\火系\\008.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

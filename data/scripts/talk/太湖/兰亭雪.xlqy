@@ -1,0 +1,28 @@
+// Migrated from talk\太湖\兰亭雪.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\太湖\\兰亭雪.txt", sha256 = "be620299a8408998f463f6d41fd641d037eb86ba7672faa6c9188edf91c0fad2", bytes = 730, encoding = "gb18030")]
+on_talk npc("太湖/兰亭雪") id "talk\\太湖\\兰亭雪.txt" vpath "\\Talk\\太湖\\兰亭雪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("真情七夕", $tmp)
+        @4 if ($tmp == 4) {
+            @5 say("兰亭雪", "你来要七彩羽衣？王母要也不行！但是我可以给你做，你去找20个七彩羽毛来，别忘了还有1000块钱。", portrait = "\\Head\\天宫\\063.img", id = "3245d600c5090ae3b8168e82")
+            @6 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+            @7 return
+        } @8
+        @10 if ($tmp == 5) {
+            @11 GetItem("七彩羽毛", 20, $qcym)
+            @12 if ($qcym < 20) {
+                @13 say("兰亭雪", "羽毛呢？不会连蓝蝴蝶都打不过吧？", portrait = "\\Head\\天宫\\063.img", id = "420ffa32596405bc5b140973")
+                @14 return
+            } @15
+            @17 GetGold($G)
+            @18 if ($G < 1000) {
+                @19 say("兰亭雪", "连1000块钱都没有，还想要宝衣？", portrait = "\\Head\\天宫\\063.img", id = "9d9ae8fc3654104bc1f26805")
+                @20 return
+            } @21
+            @23 say("兰亭雪", "看在王母的面子上，我就勉为其难给她一件，拿好。", portrait = "\\Head\\天宫\\063.img", id = "dade1b4e345a9c630bf932b6")
+            @24 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+            @25 return
+        } @26
+        @28 say("兰亭雪", "太湖的鱼都飞到我家里……", portrait = "\\Head\\天宫\\063.img", id = "6cf6308f23728926cdf0b37f")
+    } @30
+}

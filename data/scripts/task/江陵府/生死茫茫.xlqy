@@ -1,0 +1,37 @@
+// Migrated from task\江陵府\生死茫茫.txt
+#[source(path = "Usr/GameServer/Task/江陵府/生死茫茫.txt", sha256 = "e6c29bb37ffbaf6c2c5c2791390af70a1cbf09c392ded55e961bbc404d5d3172", bytes = 603, encoding = "utf-8-sig")]
+script server "task\\江陵府\\生死茫茫.txt" vpath "\\Task\\江陵府\\生死茫茫.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 57) {
+            @4 return
+        } @5
+        @6 GetTaskLog($生死茫茫)
+        @7 GetKillNum($游魂)
+        @8 GetKillNum($石化僵尸)
+        @9 if ($生死茫茫 == 0) {
+            @10 SetKillNum($游魂, 0)
+            @11 SetKillNum($石化僵尸, 0)
+            @12 SetTaskLog($生死茫茫, 1)
+            @13 SetTaskVar($生死茫茫, 1)
+            @14 return
+        } @15
+        @17 if ($生死茫茫 == 1) {
+            @18 if ($游魂 < 10) {
+                @19 return
+            } @20
+            @22 if ($石化僵尸 < 10) {
+                @23 return
+            } @24
+            @27 GiveGold(750)
+            @28 AddExp(60000)
+            @29 AddFame(1)
+            @30 SetTaskLog($生死茫茫, 2)
+            @31 SetTaskVar($生死茫茫, 2)
+            @32 DelKillNpc("游魂")
+            @33 DelKillNpc("石化僵尸")
+            @34 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @35 return
+        } @36
+    } @38
+}

@@ -1,0 +1,14 @@
+// Migrated from trap\华中\衡山山洞\衡山二.txt
+#[source(path = "Usr/GameServer/Trap/华中/衡山山洞/衡山二.txt", sha256 = "920259af9a2299ff08608b78ec415cb30976791f90f4e49415786c0802b0af1c", bytes = 143, encoding = "utf-8-sig")]
+script server "trap\\华中\\衡山山洞\\衡山二.txt" vpath "\\Trap\\华中\\衡山山洞\\衡山二.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 FadeOut()
+        @7 LoadMap("\\map\\华中\\衡山.map")
+        @8 Stand(22882, 4817, 1)
+        @9 FadeIn()
+    } @10
+}

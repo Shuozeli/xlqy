@@ -1,0 +1,133 @@
+// Migrated from talk\仙霞岭\苦道人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/仙霞岭/苦道人.txt", sha256 = "1fd9ab607a1d778842d162c72fa3315974b90810667acbe482575f4b85d60b04", bytes = 6173, encoding = "utf-8-sig")]
+on_talk npc("仙霞岭/苦道人") id "talk\\仙霞岭\\苦道人.txt" vpath "\\Talk\\仙霞岭\\苦道人.txt" {
+    @1 proc Main {
+        @2 if ($月光宝盒 >= 1) {
+            @3 call Step3
+            @4 return
+        } @5
+        @7 if ($收服花魔 >= 1) {
+            @8 call Step2
+            @9 return
+        } @10
+        @12 if ($仙霞接人 >= 2) {
+            @13 call Step1
+            @14 return
+        } @15
+    } @16
+    @18 proc Step1 {
+        @19 if ($仙霞接人 == 2) {
+            @20 run_task("\\Task\\主线任务\\仙霞接人.txt", target = "task\\主线任务\\仙霞接人.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @24 if ($仙霞接人 == 3) {
+            @25 say("苦道人", "唉哟……唉哟……唉哟！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "4340979ccb53134e4bbb2e07")
+            @26 say("主角", "道长，你这是怎么了？", portrait = "主角", id = "8a2f54722dabda6ce6fa3c4a")
+            @27 say("苦道人", "刚才不小心中了三叶花魔的毒，现在快要毒气攻心了！我现在下半身都已经麻痹了，这<color=255,128,64>三叶花魔</color>很是害人，这里来来往往行人很多，不能留这个妖物在世上，你能帮我去把它除掉吗?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "ce3fc23c7668f54bbc77ad5b")
+            @28 say("主角", "真是可恶，居然光天化日之下伤人！", portrait = "主角", id = "89722003bd0ec0c9ae0d4982")
+            @29 say("苦道人", "……", portrait = "\\Head\\城镇\\特色\\004.Img", id = "add3934071dfd2b7242aa8ba")
+            @30 prompt_choice(speaker = "主角", portrait = "主角", id = "f66347f6a3177d4f05e7d246", [1 => ("1883696798b1c7159d664e0d", "看你伤得不轻啊，我这就去帮你除掉三叶花魔。"), 2 => ("f8d885a69b3e1eabb8210063", "我现在还打不过三叶花魔，怕心有余而力不足啊！")], args = ["主角", "主角", "看你伤得不轻啊，我这就去帮你除掉三叶花魔。", "我现在还打不过三叶花魔，怕心有余而力不足啊！", ""])
+            @31 read_choice($Sel)
+            @32 if ($Sel == 1) {
+                @33 say("苦道人", "这下太好了,终于可以除去这些妖怪了！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "03907089271369b6dbad36f3")
+                @34 AddTaskLog("收服花魔")
+                @35 SetTaskVar($收服花魔, 1)
+                @36 return
+            } @37
+            @38 if ($Sel == 2) {
+                @39 say("苦道人", "啊，那我还是再想别的办法吧！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "5d9210e21879ad709e87e8c1")
+                @40 return
+            } @41
+            @42 return
+        } @43
+    } @44
+    @46 proc Step2 {
+        @47 if ($收服花魔 == 1) {
+            @48 GetItem("粉红色花粉", 1, $tmp)
+            @49 if ($tmp < 1) {
+                @50 say("苦道人", "这三叶花魔很是害人，这里来来往往行人很多，不能留这个妖物在世上。", portrait = "\\Head\\城镇\\特色\\004.Img", id = "5e0f4a20fa51d9750a97fd1a")
+                @51 return
+            } @52
+            @53 say("苦道人", "这下太好了,终于可以除去这些妖怪了！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "3d44ccfd2d68f15f7344f543")
+            @54 run_task("\\Task\\主线任务\\收服花魔.txt", target = "task\\主线任务\\收服花魔.txt", resolution = "resolved")
+            @55 return
+        } @56
+        @58 if ($收服花魔 == 2) {
+            @59 say("主角", "看你挺痛苦的样子！", portrait = "主角", id = "83aea3c37c7d7d510a245aaf")
+            @60 say("苦道人", "我刚才被三叶花魔咬中了腿，现在下半身都不能动了。三叶花魔毒性很强，估计再过一会就到心脏了。", portrait = "\\Head\\城镇\\特色\\004.Img", id = "bfc1183edadcf64b3856daff")
+            @61 say("主角", "那要怎么办才好？", portrait = "主角", id = "5390818c89041ef3e26a6fa0")
+            @62 say("苦道人", "这附近一定有食人花，这三叶花魔就是食人花成精所致，至毒之物附近必定有解毒之药。你帮我查查食人花看看，能不能找到解药。", portrait = "\\Head\\城镇\\特色\\004.Img", id = "79b0012e5ea43498ae087240")
+            @63 prompt_choice(speaker = "主角", portrait = "主角", id = "3c9fc1d3de662745fe19a021", [1 => ("478498eb36613527fc0e3ac3", "看你伤得不轻啊，好吧，我去帮你找找！"), 2 => ("f0bbf994e6670ad321b6c9e4", "我现在能力还不够啊，我想我帮不上你。")], args = ["主角", "主角", "看你伤得不轻啊，好吧，我去帮你找找！", "我现在能力还不够啊，我想我帮不上你。", ""])
+            @64 read_choice($Sel)
+            @65 if ($Sel == 1) {
+                @66 say("苦道人", "你要小心啊！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "f709ba7f7cf93b1e51d08b2d")
+                @67 run_task("\\Task\\主线任务\\收服花魔.txt", target = "task\\主线任务\\收服花魔.txt", resolution = "resolved")
+                @68 return
+            } @69
+            @70 if ($Sel == 2) {
+                @71 say("苦道人", "那我再想办法吧！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "86d2f501cf915d87a5680d9b")
+                @72 return
+            } @73
+        } @74
+        @76 if ($收服花魔 == 3) {
+            @77 GetItem("三叶圣食", 1, $tmp)
+            @78 if ($tmp < 1) {
+                @79 say("苦道人", "三叶花魔就是食人花成精所致，至毒之物附近必定有解毒之药.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "3218a535f072d1f2ae1fb090")
+                @80 return
+            } @81
+            @82 say("苦道人", "已经找到药了吗，太好了！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "4d22744c07e4b7404645f3bb")
+            @83 run_task("\\Task\\主线任务\\收服花魔.txt", target = "task\\主线任务\\收服花魔.txt", resolution = "resolved")
+            @84 return
+        } @85
+    } @86
+    @88 proc Step3 {
+        @89 if ($月光宝盒 == 1) {
+            @90 say("主角", "这是韩大侠让我交给你的书信，是慧海禅师所写。", portrait = "主角", id = "fb627f9a925ee404986e8ecf")
+            @91 SetTaskVar($月光宝盒, 2)
+        } @92
+        @94 if ($月光宝盒 == 2) {
+            @95 say("苦道人", "……", portrait = "\\Head\\城镇\\特色\\004.Img", id = "23db6f0d6d90ef925eafac15")
+            @96 say("苦道人", "按慧海禅师所写，看来玉玲珑真的存在！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "3fb7aaf5e20f871a5909e89e")
+            @97 say("主角", "什么是玉玲珑呢！", portrait = "主角", id = "bccd0ddf520e6facb1319824")
+            @98 say("苦道人", "要你管!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "30cf75bd79c41b2d69e092c3")
+            @99 say("主角", "现在你跟我走吧，韩大侠还在杭州城等你呢！（真是奇怪的人！）", portrait = "主角", id = "cd82f9406edfaac91cecf2b4")
+            @100 say("苦道人", "这……你帮我告诉韩大侠就说我要晚些时候才能到他那儿了，对了，看你一身本领愿不愿意帮我个忙呢！在这仙霞岭上有一个<color=255,128,64>月光宝盒</color>，你能帮我把它找到吗？", portrait = "\\Head\\城镇\\特色\\004.Img", id = "3118ba522d469f88ae5b1d3f")
+            @101 prompt_choice(speaker = "主角", portrait = "主角", id = "0c3b271ab2c31b5268e6816b", [1 => ("2862d96831616d59e7d45366", "好吧。"), 2 => ("fc708cc739053a4daa4c4846", "我可没闲功夫陪你，我还有事先走了！")], args = ["主角", "主角", "好吧。", "我可没闲功夫陪你，我还有事先走了！", ""])
+            @102 read_choice($Sel)
+            @103 if ($Sel == 1) {
+                @104 say("苦道人", "那个月光宝盒可不是一般人能找到的，在仙霞岭东西南北四个角上，分别有<color=255,128,64>四只千年蟾蜍</color>，只有打败这四只蟾蜍，月之宝盒才会显现出来。", portrait = "\\Head\\城镇\\特色\\004.Img", id = "bdff5a94f4cc6fefff9a293d")
+                @105 say("主角", "不就是四只蛤蟆吗，你等我消息吧！", portrait = "主角", id = "045158994c34779ecc43ff94")
+                @106 AddTaskLog("月光宝盒")
+                @107 run_task("\\Task\\主线任务\\月光宝盒.txt", target = "task\\主线任务\\月光宝盒.txt", resolution = "resolved")
+                @108 return
+            } @109
+            @110 return
+        } @111
+        @113 if ($月光宝盒 == 3) {
+            @114 say("苦道人", "那个月光宝盒可不是一般人能找到的，在仙霞岭东西南北四个角上，分别有四只千年蟾蜍，只有打败这四只蟾蜍，月之宝盒才会显现出来。", portrait = "\\Head\\城镇\\特色\\004.Img", id = "b276a329e6e20f897306e54a")
+            @115 return
+        } @116
+        @118 if ($月光宝盒 == 4) {
+            @119 GetItem("月之宝盒", 1, $tmp)
+            @120 if ($tmp < 1) {
+                @121 say("苦道人", "那个月光宝盒可不是一般人能找到的，在仙霞岭东西南北四个角上，分别有四只千年蟾蜍，只有打败这四只蟾蜍，月之宝盒才会显现出来。", portrait = "\\Head\\城镇\\特色\\004.Img", id = "95256ccf00583ef05ba0211e")
+                @122 return
+            } @123
+            @124 run_task("\\Task\\主线任务\\月光宝盒.txt", target = "task\\主线任务\\月光宝盒.txt", resolution = "resolved")
+            @125 return
+        } @126
+        @128 if ($月光宝盒 == 5) {
+            @129 say("苦道人", "嗯，想不到你居然能找到它，太好了。我可能要几个时辰之后才能行动。你能不能帮我跑一趟<color=255,128,64>武夷山</color>找我师父<color=255,128,64>弦真君</color>？帮我带句话给他就说灵石已经有消息了，只是暂时还找不到贺天风，不过世间妖物也蠢蠢欲动了，请他老人出个良策？", portrait = "\\Head\\城镇\\特色\\004.Img", id = "1849b81740369d729603ac12")
+            @130 prompt_choice(speaker = "主角", portrait = "主角", id = "9a36fe438357b0b789fc433e", [1 => ("b71499edeb43d36b1d1c8a04", "现在我还有空余的时间就帮你跑一趟吧！"), 2 => ("e43da0b9a9e67995fe93e0c9", "现在我身上还有其它的事，这件事以后再说吧！")], args = ["主角", "主角", "现在我还有空余的时间就帮你跑一趟吧！", "现在我身上还有其它的事，这件事以后再说吧！", ""])
+            @131 read_choice($Sel)
+            @132 if ($Sel == 1) {
+                @133 say("苦道人", "此地去武夷山一路凶险，你要小心一些才好！", portrait = "\\Head\\城镇\\特色\\004.Img", id = "7d71b0aae55f8fb40c01bb57")
+                @134 AddTaskLog("弦真之虑")
+                @135 SetTaskVar($月光宝盒, 6)
+                @136 SetTaskVar($弦真之虑, 1)
+                @137 return
+            } @138
+            @139 return
+        } @140
+    } @141
+}

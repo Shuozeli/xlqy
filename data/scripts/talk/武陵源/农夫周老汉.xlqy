@@ -1,0 +1,7 @@
+// Migrated from talk\武陵源\农夫周老汉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/农夫周老汉.txt", sha256 = "13ea52c96e2b4fdfe45660e870b1573f9ccb01bcd8f634695264681c48c6e69e", bytes = 158, encoding = "utf-8-sig")]
+on_talk npc("武陵源/农夫周老汉") id "talk\\武陵源\\农夫周老汉.txt" vpath "\\Talk\\武陵源\\农夫周老汉.txt" {
+    @1 proc Main {
+        @2 say("农夫周老汉", "孩子们终于长大了，种了一辈子的田，总算可以休息休息了。", portrait = "\\head\\城镇\\老人\\009.img", id = "f06aa72fb6517e2691eccd71")
+    } @3
+}

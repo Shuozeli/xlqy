@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\删断水流.txt
+#[source(path = "Usr/GameServer/Task/杭州城/删断水流.txt", sha256 = "394e5dde479eba8f695d86e65b44c3d15d50361aca37177b0ec81e61e75465b3", bytes = 199, encoding = "utf-8-sig")]
+script server "task\\杭州城\\删断水流.txt" vpath "\\Task\\杭州城\\删断水流.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【八仙】断水流)
+        @3 if ($【八仙】断水流 == 3) {
+            @4 return
+        } @5
+        @6 SetTaskLog($【八仙】手足情深, 0)
+        @7 SendCommand("删除任务", "【八仙】手足情深") @raw("SendCommand(\"删除任务\",\"【八仙】手足情深\") ")
+    } @8
+}

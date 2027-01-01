@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\小菏.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小菏.txt", sha256 = "6ab5785c919c2a3291069cea8fa6fbe7ad8636290201f648ffad898146f77cd1", bytes = 209, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小菏") id "talk\\杭州城\\小菏.txt" vpath "\\Talk\\杭州城\\小菏.txt" {
+    @1 proc Main {
+        @2 say("小菏", "红太阳升东方,万里无云真晴朗.渔家姑娘在河畔,飞梭走线织鱼网.", portrait = "\\head\\正派\\弟子\\001.Img", id = "27dacde1428970adc15d1b37")
+        @3 say("主角", "姑娘唱的真是好听.", portrait = "主角", id = "bb91809e0473834537fc7a94")
+    } @4
+}

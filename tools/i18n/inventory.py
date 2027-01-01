@@ -159,7 +159,10 @@ def collect_data(domains: dict[str, Domain]) -> dict[str, int]:
              "skill_display_name", "label", "columns", "letter"}, skip=("extension_items.json",))
     collect("misc", ("items/extension_items.json",), {"name"})
 
-    task_ir = read_json(ROOT / "data/tasks/task_ir.json")
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "tools"))
+    import script_ir  # noqa: E402
+    task_ir = script_ir.load_scripts(ROOT / "data/tasks/scripts.fbs")
     for which in ("client_scripts", "server_scripts"):
         for script in task_ir[which]:
             where = f"task_ir:{script.get('id', '')}"

@@ -1,0 +1,53 @@
+// Migrated from talk\雁荡山\人厨子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/雁荡山/人厨子.txt", sha256 = "64ebce6b631f289a18d5541062887a4f1faf09b4c19e7228cb17c06a2367a403", bytes = 2394, encoding = "utf-8-sig")]
+on_talk npc("雁荡山/人厨子") id "talk\\雁荡山\\人厨子.txt" vpath "\\Talk\\雁荡山\\人厨子.txt" {
+    @1 proc Main {
+        @2 if ($十方之墓 != 1) {
+            @3 say("人厨子", "食尽天下，气吞山河!", portrait = "\\head\\城镇\\老板\\012.Img", id = "18d31f013ce19680d5926d99")
+            @4 return
+        } @5
+        @6 if ($天香毛囊 == 0) {
+            @7 say("人厨子", "食尽天下，气吞山河!", portrait = "\\head\\城镇\\老板\\012.Img", id = "54a31c93241ed8ecb107ac30")
+            @8 say("主角", "好大的口气啊!", portrait = "主角", id = "bd784c16a1a294ec416a41d8")
+            @9 say("人厨子", "我人厨子一生食尽天下，世间美味唯出吞云。", portrait = "\\head\\城镇\\老板\\012.Img", id = "a1e9944bd44d1aeb998d103d")
+            @10 say("主角", "我是看过一本《吞云谱》。", portrait = "主角", id = "f12f550f04a6530980d52eef")
+            @11 GetSkillLevel("剥取", $等级)
+            @12 if ($等级 < 3) {
+                @13 say("人厨子", "噫，《吞云谱》有一道锦绣河山的菜哎!没吃过，不过，这个材料……", portrait = "\\head\\城镇\\老板\\012.Img", id = "ff4bb820ade68f2800c089bc")
+                @14 say("主角", "材料怎么了？", portrait = "主角", id = "3aefddbc63373c6208d96daf")
+                @15 say("人厨子", "看看,不要总是升级,而忽视生活技能，这些技能才是我们存活的根本。", portrait = "\\head\\城镇\\老板\\012.Img", id = "f19e869e96cc68b0a127f899")
+                @16 prompt_choice(speaker = "主角", portrait = "主角", id = "a7831c9bea2c1fd773715d75", [1 => ("ea18d51e11b7f54ed329e42c", "1、好啊，我倒想看看什么菜可以让你这么馋。"), 2 => ("bcb8975783d465b6cf91605b", "2、我很忙，没空帮你做这无聊的事!")], args = ["主角", "主角", "1、好啊，我倒想看看什么菜可以让你这么馋。", "2、我很忙，没空帮你做这无聊的事!", ""])
+                @17 read_choice($S)
+                @18 if ($S == 1) {
+                    @19 say("人厨子", "我等你，快去快回。噢，对了，在<color=255,128,0>仙霞岭密道</color>可以收集到<color=255,128,0>天香囊</color>。", portrait = "\\head\\城镇\\老板\\012.Img", id = "adef12b90459f7bb74c55ace")
+                    @20 AddTaskLog("天香毛囊")
+                    @21 SetTaskVar($天香毛囊, 1)
+                    @22 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                    @23 return
+                } @24
+                @25 return
+            } @26
+            @27 say("人厨子", "正好，你看你挺能干的，帮我去找找天香囊这个材料好不好？", portrait = "\\head\\城镇\\老板\\012.Img", id = "225bdbe23d5a0b73f9cf2483")
+            @28 read_choice($Sl)
+            @29 if ($Sl == 1) {
+                @30 say("人厨子", "我等你，快去快回。噢，对了，在<color=255,128,0>仙霞岭密道</color>可以收集到<color=255,128,0>天香囊</color>。", portrait = "\\head\\城镇\\老板\\012.Img", id = "e470dd6e16902a48754b6440", args = ["\\head\\城镇\\老板\\012.Img", "人厨子", malformed("我等你，快去快回。噢，对了，在<color=255,128,0>仙霞岭密道</color>可以收集到<color=255,128,0>天香囊</color>。") @raw("\"我等你，快去快回。噢，对了，在<color=255,128,0>仙霞岭密道</color>可以收集到<color=255,128,0>天香囊</color>。")])
+                @31 AddTaskLog("天香毛囊")
+                @32 SetTaskVar($天香毛囊, 1)
+                @33 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @34 return
+            } @35
+            @36 return
+        } @37
+        @38 if ($天香毛囊 == 1) {
+            @39 GetItem("天香囊", 20, $天香囊)
+            @40 if ($天香囊 < 20) {
+                @41 say("人厨子", "<color=255,128,0>20个天香囊</color>,还没收集齐啊，赶紧去收集吧。", portrait = "\\head\\城镇\\老板\\012.Img", id = "6f717f96fa0dec605069257e")
+                @42 return
+            } @43
+            @44 say("人厨子", "太好了,有这20个天香囊,这下可以开工‘锦绣河山’了。", portrait = "\\head\\城镇\\老板\\012.Img", id = "556af8cf10c171ba9e6fd20d")
+            @45 run_task("\\task\\主线任务\\天香毛囊.txt", target = "task\\主线任务\\天香毛囊.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 say("人厨子", "食尽天下，气吞山河!", portrait = "\\head\\城镇\\老板\\012.Img", id = "5f39ad5ab8c62f395e753b0d")
+    } @49
+}

@@ -4,6 +4,6 @@
 on_use item("经验丹") id "task\\物品\\经验丹.txt" vpath "\\Task\\物品\\经验丹.txt" {
     @1 proc Main {
         @2 AddEffect("\\Skill\\效果\\任务\\002.txt")
-        @3 AddExp(5000000)
+        @3 AddExp(2000000000)
     } @4
 }

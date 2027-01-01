@@ -1,0 +1,58 @@
+// Migrated from talk\江陵府\仙将.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\仙将.txt", sha256 = "f6392b1b373309ddd91073f944c925391877bd830b239a3e57b408f31c8b4265", bytes = 1828, encoding = "gb18030")]
+on_talk npc("江陵府/仙将") id "talk\\江陵府\\仙将.txt" vpath "\\Talk\\江陵府\\仙将.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("殊途同归之飞仙", $tmp)
+        @3 GetClassLevel($cl)
+        @4 if ($cl != 3) {
+            @5 return
+        } @6
+        @7 GetClassType($ct)
+        @8 if ($ct != 1) {
+            @9 say("仙将", "非仙勿扰！", portrait = "\\Head\\天宫\\057.img", id = "63e7e4d207267cbfa38bb273")
+            @10 return
+        } @11
+        @12 GetLevel($l)
+        @13 if ($l < 90) {
+            @14 say("仙将", "您的修为还不够呢。", portrait = "\\Head\\天宫\\057.img", id = "71374adc3f21d24d16d0431e")
+            @15 return
+        } @16
+        @17 GetFame($f)
+        @18 if ($f < 500) {
+            @19 say("仙将", "您的声望不够500", portrait = "\\Head\\天宫\\057.img", id = "da4da7012f644cff7270c768")
+            @20 return
+        } @21
+        @22 GetNumen($原神)
+        @23 if ($原神 < 150000) {
+            @24 say("仙将", "您的元神不足150000", portrait = "\\Head\\天宫\\057.img", id = "af8f79008dc8e063de349a6a")
+            @25 return
+        } @26
+        @27 if ($tmp == 1) {
+            @28 say("仙将", "来者何人，莫非是魔界妖人，速速拿下。", portrait = "\\Head\\天宫\\057.img", id = "a64d522b3cd742300a21cbeb")
+            @29 say("主角", "停！停！我受太上道君的托付，护送粮草而来，这是在下护送的粮草，请验收。", portrait = "主角", id = "367fc25857822f505d97ce7d")
+            @30 say("仙将", "原来是上头派来的。不错不错，回头面见天帝给你多美言几句。", portrait = "\\Head\\天宫\\057.img", id = "3f8575de7a786f65a26f6daa")
+            @31 say("孩童", "你们这些大坏蛋！呜呜……", portrait = "\\Head\\城镇\\小孩\\001.img", id = "4b7380100850742a579dc075")
+            @32 say("主角", "小弟弟，你为什么哭啊！", portrait = "主角", id = "7b00d8a39fd1a607aefc4188")
+            @33 say("仙将", "几个魔界妖人的后裔，待我杀了他们！", portrait = "\\Head\\天宫\\057.img", id = "e0e80f814b4008c9e1c63de7")
+            @34 say("妇人", "几位仙人，你要杀就杀我吧，求你放了吾儿，他年纪尚小，什么都不懂啊！", portrait = "\\Head\\城镇\\老板娘\\001.img", id = "9edbcfc191949737082a7026")
+            @35 say("仙将", "魔界妖人，岂能与寻常人相提并论，看刀！", portrait = "\\Head\\天宫\\057.img", id = "e113f20a6fe2eb04e5642359")
+            @36 say("主角", "两位大哥快快住手，我看他二人乃是寻常人士，身上没有魔界气息，不可乱杀无辜啊！", portrait = "主角", id = "a6c1f1e77d77b70a18e17cd0")
+            @37 say("仙将", "他丈夫乃魔界妖人，她们亦脱不了关系，斩草除根，我乃是奉元帅的指令！", portrait = "\\Head\\天宫\\057.img", id = "987570724d2aabd1d426ebb4")
+            @38 say("主角", "你们这等做法与魔界妖人有何分别？", portrait = "主角", id = "4c04ff8b58bad15b96dbae29")
+            @39 say("仙将", "你一小小先锋，竟敢违抗我的命令，拿下。", portrait = "\\Head\\天宫\\057.img", id = "5572d3a8c2c1434900371f94")
+            @40 say("主角", "没有办法，看来只能动手救人了！", portrait = "主角", id = "4ab04941572ce04ed7613359")
+            @41 run_task("\\task\\飞升\\四飞飞仙.txt", target = "task\\飞升\\四飞飞仙.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @44 if ($tmp == 2) {
+            @45 if ($天宫刀兵 < 2) {
+                @46 say("魔界妇人", "小心！", portrait = "\\Head\\城镇\\老板娘\\001.img", id = "030ab5e096ae59b7d5aa7d59")
+                @47 say("仙将", "给我杀！", portrait = "\\Head\\天宫\\057.img", id = "d172c717082a4f25bcf368d8")
+                @48 say("主角", "你休想得逞！", portrait = "主角", id = "8d65faf11c2aaaf9cae1332f")
+                @49 run_task("\\task\\飞升\\四飞飞仙.txt", target = "task\\飞升\\四飞飞仙.txt", resolution = "resolved")
+                @50 return
+            } @51
+            @52 return
+        } @53
+    } @54
+}

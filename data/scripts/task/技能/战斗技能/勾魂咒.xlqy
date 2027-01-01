@@ -1,0 +1,8 @@
+// Migrated from task\技能\战斗技能\勾魂咒.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/勾魂咒.txt", sha256 = "d403562c7811a467075234d5bb28d8eb91242932c8644581765bb76903a9618c", bytes = 104, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\勾魂咒.txt" vpath "\\Task\\技能\\战斗技能\\勾魂咒.txt" {
+    @1 proc Main {
+        @3 AddSkill("\\Skill\\道家\\咒术\\002.txt")
+        @4 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @5
+}

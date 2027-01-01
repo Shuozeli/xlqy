@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补东施借镜.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补东施借镜.txt", sha256 = "c36b6542aa3ca4f65dd03d0cb8cc86b75d1b80f330becdf41a7bbb50fdc7dd0d", bytes = 41, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补东施借镜.txt" vpath "\\Task\\杭州城\\补东施借镜.txt" {
+    @1 proc Main {
+        @2 GiveItem("铜镜", 1)
+    } @3
+}

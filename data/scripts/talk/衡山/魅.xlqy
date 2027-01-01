@@ -1,0 +1,39 @@
+// Migrated from talk\衡山\魅.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\衡山\\魅.txt", sha256 = "523a060895b066367c53442569172af12855deec134716082c6e9efd00743fd0", bytes = 880, encoding = "gb18030")]
+on_talk npc("衡山/魅") id "talk\\衡山\\魅.txt" vpath "\\Talk\\衡山\\魅.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl != 2) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 2) {
+            @8 say("魅", "非魔勿扰！", portrait = "\\Head\\野外\\006.img", id = "fb5878957bdd925bdc606785")
+            @9 return
+        } @10
+        @11 GetLevel($l)
+        @12 if ($l < 80) {
+            @13 say("魅", "你的修为还不够呢。", portrait = "\\Head\\野外\\006.img", id = "060fea5fb95bd8bff5773d4f")
+            @14 return
+        } @15
+        @16 if ($魔运五转 == 2) {
+            @17 say("魅", "找我何事？", portrait = "\\Head\\野外\\006.img", id = "9e5aef88624b7dcfd8779cd2")
+            @18 say("主角", "魔尊降贵，需取得你身上的痴心来点燃五盏轮转灯", portrait = "主角", id = "c2b4947fcafa20dfbb8ee22a")
+            @19 say("魅", "简直做梦，打赢我你还有机会，否则就别痴心妄想，出招吧。", portrait = "\\Head\\野外\\006.img", id = "73b7d55d8edd60e55da7b3d1")
+            @20 NpcAttack("魅")
+            @21 run_task("\\Task\\飞升\\魔运五转.txt", target = "task\\飞升\\魔运五转.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @25 if ($魔运五转 == 3) {
+            @26 if ($魅 < 1) {
+                @27 say("魅", "再来！想你也不是我的对手", portrait = "\\Head\\野外\\006.img", id = "dca5eecb6a93cf33d184583e")
+                @28 NpcAttack("魅")
+                @29 return
+            } @30
+            @31 say("魅", "修炼数万年，竟敌不过一个后生，留这颗心还有什么用，罢了，我奉送便是！", portrait = "\\Head\\野外\\006.img", id = "46079a34962f885d84cd3f4e")
+            @32 run_task("\\Task\\飞升\\魔运五转.txt", target = "task\\飞升\\魔运五转.txt", resolution = "resolved")
+            @33 return
+        } @34
+        @35 say("魅", "找死啊，别来烦我！", portrait = "\\Head\\野外\\006.img", id = "029d70a1874279090d2b4aa1")
+    } @36
+}

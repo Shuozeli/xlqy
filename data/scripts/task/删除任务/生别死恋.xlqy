@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\生别死恋.txt
+#[source(path = "Usr/GameServer/Task/删除任务/生别死恋.txt", sha256 = "47490a5453d7dd95ccbae90fd75fc8ed1347cab9c17146968558b3ba653ff384", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\生别死恋.txt" vpath "\\Task\\删除任务\\生别死恋.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($生别死恋)
+        @3 if ($生别死恋 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($生别死恋)
+        @8 SetTaskVar($生别死恋, 0)
+        @9 SendMsgToSpc("生别死恋已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

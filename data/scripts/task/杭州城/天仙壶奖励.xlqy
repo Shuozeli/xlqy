@@ -1,0 +1,24 @@
+// Migrated from task\杭州城\天仙壶奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/天仙壶奖励.txt", sha256 = "45018e5a2aff0c6d85eb5ac343afc34ce7239b3232d41fa7cd34494f72c862f8", bytes = 322, encoding = "utf-8-sig")]
+script server "task\\杭州城\\天仙壶奖励.txt" vpath "\\Task\\杭州城\\天仙壶奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 33) {
+            @4 return
+        } @5
+        @7 GetTaskLog($天仙壶)
+        @8 if ($天仙壶 == 0) {
+            @9 GetItem("天仙壶", 1, $txh)
+            @10 if ($txh < 1) {
+                @11 return
+            } @12
+            @14 TakeItem("天仙壶", 1)
+            @15 GiveGold(230)
+            @16 AddExp(24000)
+            @17 AddFame(1)
+            @18 SetTaskLog($天仙壶, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+    } @22
+}

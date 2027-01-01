@@ -1,0 +1,25 @@
+// Migrated from task\特殊任务\赏金\赏金计数.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/赏金/赏金计数.txt", sha256 = "722a5ad8d6a6d7e312ae3f311805426a89679954225050d9fd8f93d89ed1f490", bytes = 529, encoding = "utf-8-sig")]
+script server "task\\特殊任务\\赏金\\赏金计数.txt" vpath "\\Task\\特殊任务\\赏金\\赏金计数.txt" {
+    @1 proc Main {
+        @3 GetTaskVar($mmtis)
+        @5 if ($mmtis < 3) {
+            @6 CompTime("07:00:00", $mmt)
+            @7 if ($mmt == -1) {
+                @8 run_script("\\talk\\测试\\特殊任务测试\\赏金\\赏金二.txt", target = "talk\\测试\\特殊任务测试\\赏金\\赏金二.txt", resolution = "missing")
+            } @9
+            @11 if ($mmt == 1) {
+                @12 run_script("\\talk\\测试\\特殊任务测试\\赏金\\赏金一.txt", target = "talk\\测试\\特殊任务测试\\赏金\\赏金一.txt", resolution = "missing")
+            } @13
+        } @14
+        @17 if ($mmtis >= 3) {
+            @18 GetPassTime($mmt, $mmp)
+            @19 if ($mmp > 25200) {
+                @20 SetTaskVar($mmtis, 0)
+                @21 run_script("\\talk\\测试\\特殊任务测试\\赏金\\赏金一.txt", target = "talk\\测试\\特殊任务测试\\赏金\\赏金一.txt", resolution = "missing")
+                @22 return
+            } @23
+            @24 run_script("\\talk\\测试\\特殊任务测试\\赏金\\赏金新一.txt", target = "talk\\测试\\特殊任务测试\\赏金\\赏金新一.txt", resolution = "missing")
+        } @25
+    } @27
+}

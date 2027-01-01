@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\薛大夫的请求的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/薛大夫的请求的奖励.txt", sha256 = "306356df1ec457774eaf23223c98fb0bec5fdf81767e8e0cf9a01baed10de7ac", bytes = 380, encoding = "utf-8-sig")]
+script server "task\\杭州城\\薛大夫的请求的奖励.txt" vpath "\\Task\\杭州城\\薛大夫的请求的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 32) {
+            @4 return
+        } @5
+        @6 GetTaskLog($以毒攻毒)
+        @7 if ($以毒攻毒 == 0) {
+            @8 GetItem("毒牙", 2, $dy)
+            @9 if ($dy < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("毒牙", 2)
+            @13 GiveGold(220)
+            @14 AddExp(12500)
+            @15 AddFame(1)
+            @16 SetTaskLog($以毒攻毒, 1)
+            @17 SetTaskVar($以毒攻毒, 2)
+            @18 DelTaskVar("以毒攻毒")
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+    } @23
+}

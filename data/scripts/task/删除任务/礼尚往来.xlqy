@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\礼尚往来.txt
+#[source(path = "Usr/GameServer/Task/删除任务/礼尚往来.txt", sha256 = "d41bdd99a5471acff6405ab3ac661dc68208e46c1b3a5cb1ea984f5c4ab2d2cf", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\礼尚往来.txt" vpath "\\Task\\删除任务\\礼尚往来.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($礼尚往来)
+        @3 if ($礼尚往来 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($礼尚往来)
+        @8 SetTaskVar($礼尚往来, 0)
+        @9 SendMsgToSpc("礼尚往来已删除")
+    } @10
+}

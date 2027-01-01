@@ -1,0 +1,27 @@
+// Migrated from talk\杭州城\丫鬟翠霞.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/丫鬟翠霞.txt", sha256 = "6f8994aa7ca39cf552c7af29e75c42af1821aa8bdd0524c8f1478e5339a367b2", bytes = 976, encoding = "utf-8-sig")]
+on_talk npc("杭州城/丫鬟翠霞") id "talk\\杭州城\\丫鬟翠霞.txt" vpath "\\Talk\\杭州城\\丫鬟翠霞.txt" {
+    @1 proc Main {
+        @2 if ($送桂花糕 != 1) {
+            @3 say("翠霞", "我们小姐可是杭州城最有名的才女呢,人又漂亮,提亲的人把门槛都踩平了.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "abd2ef5201cd6dab015656cc")
+            @4 return
+        } @5
+        @6 if ($送桂花糕 == 1) {
+            @7 say("主角", "翠霞姑娘,月娥让我帮她带来一些桂花糕给你.", portrait = "主角", id = "48b7ef5aadcf0a4813a78f50")
+            @8 say("翠霞", "太感谢你了,我正担心小姐知道我没带桂花糕之后会不高兴呢.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "d290917647af741dc9864c55")
+            @9 say("主角", "以后可不要那么粗心了.", portrait = "主角", id = "148f75cf56e3ed32d8861e83")
+            @10 GetItem("桂花糕", 1, $数量)
+            @11 if ($数量 == 0) {
+                @12 say("翠霞", "<color=255,128,0>桂花糕</color>呢?不是都被你偷吃了吧?", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "929ea1f9e0ffd8db09918fe6")
+                @13 return
+            } @14
+            @15 if ($数量 > 0) {
+                @16 say("翠霞", "我会记住的,让你特意跑了这么远,真是过意不去,谢谢你.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "6b8f56e795fb363b3b960daa")
+                @17 say("主角", "姑娘客气了。", portrait = "主角", id = "b51692d68a996c859d82d470")
+                @18 run_task("\\Task\\杭州城\\送桂花糕.txt", target = "task\\杭州城\\送桂花糕.txt", resolution = "resolved")
+                @19 SetTaskVar($送桂花糕, 2)
+            } @21
+            @22 return
+        } @23
+    } @24
+}

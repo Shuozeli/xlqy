@@ -1,0 +1,28 @@
+// Migrated from task\删除任务\曲径通幽.txt
+#[source(path = "Usr/GameServer/Task/删除任务/曲径通幽.txt", sha256 = "b7b14fde6e5ba918f7dc176079f7f35a44fed4ab3d2810f6dd26d5954c6c0cd2", bytes = 695, encoding = "utf-8-sig")]
+script server "task\\删除任务\\曲径通幽.txt" vpath "\\Task\\删除任务\\曲径通幽.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($兴风作浪)
+        @4 if ($兴风作浪 >= 6) {
+            @5 SendMsgToSpc("此任务已经完成")
+            @6 return
+        } @7
+        @8 DeleTaskLog($序言二)
+        @10 DeleTaskLog($兴风作浪)
+        @11 SetTaskVar($兴风作浪, 0)
+        @13 DeleTaskLog($爱财如命)
+        @14 SetTaskVar($爱财如命, 0)
+        @15 SetTaskVar($西门公告栏, 0)
+        @16 SetTaskVar($北门公告栏, 0)
+        @17 SetTaskVar($东门公告栏, 0)
+        @18 SetTaskVar($南门公告栏, 0)
+        @21 DeleTaskLog($曲径通幽, 0)
+        @22 SetTaskVar($曲径通幽, 0)
+        @24 DeleTaskLog($魔途献艺)
+        @25 SetTaskVar($魔途献艺, 0)
+        @27 DeleTaskLog($清理门户)
+        @28 SetTaskVar($清理门户, 0)
+        @30 SendMsgToSpc("此任务已重置，请找华陀重新接此篇任务！")
+        @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @32
+}

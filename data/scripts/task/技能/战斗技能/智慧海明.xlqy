@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\智慧海明.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/智慧海明.txt", sha256 = "6f2b70e3f8a576b77be45a7f68fadf7568d1717485d26cce7a599bf3cdf7a393", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\智慧海明.txt" vpath "\\Task\\技能\\战斗技能\\智慧海明.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10) {
+            @5 return
+        } @6
+        @7 TakeGold(10)
+        @9 AddSkill("\\Skill\\释家\\密宗\\003.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

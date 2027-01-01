@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\万卷书.txt
+#[source(path = "Usr/GameServer/Task/删除任务/万卷书.txt", sha256 = "d88cb56cc3131d21cf81c345b04ece0d3a84f76a2fe4eba4e8d58360dc19707b", bytes = 249, encoding = "utf-8-sig")]
+script server "task\\删除任务\\万卷书.txt" vpath "\\Task\\删除任务\\万卷书.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($万卷书)
+        @3 if ($万卷书 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($万卷书)
+        @9 SetTaskVar($万卷书, 0)
+        @10 SendMsgToSpc("万卷书已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

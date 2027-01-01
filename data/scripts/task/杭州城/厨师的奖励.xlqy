@@ -1,0 +1,59 @@
+// Migrated from task\杭州城\厨师的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/厨师的奖励.txt", sha256 = "862fd61c9c89322bd63cc098b0ceb1a2039710c322288b21d8678d22fb19a6da", bytes = 926, encoding = "utf-8-sig")]
+script server "task\\杭州城\\厨师的奖励.txt" vpath "\\Task\\杭州城\\厨师的奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($厨师佐料)
+        @3 GetLevel($L)
+        @4 if ($L < 13) {
+            @5 return
+        } @6
+        @7 GetItem("鹿筋", 10, $lj)
+        @8 GetItem("银耳", 10, $ye)
+        @9 GetItem("鹿脯", 10, $lp)
+        @10 if ($lj < 10) {
+            @11 return
+        } @12
+        @13 if ($ye < 10) {
+            @14 return
+        } @15
+        @16 if ($lp < 10) {
+            @17 return
+        } @18
+        @19 if ($厨师佐料 < 1) {
+            @20 TakeItem("鹿筋", 10)
+            @21 TakeItem("银耳", 10)
+            @22 TakeItem("鹿脯", 10)
+            @23 AddExp(2000)
+            @24 AddFame(1)
+            @26 GetSex($S)
+            @27 GetProfession($P)
+            @28 if ($S == 0) {
+                @29 if ($P == 1) {
+                    @30 GiveTaskItem("蓝蛇护腕", 0, 1, 0)
+                } @31
+                @32 if ($P == 2) {
+                    @33 GiveTaskItem("金魔护腕", 0, 1, 0)
+                } @34
+                @35 if ($P == 0) {
+                    @36 GiveTaskItem("缠绕护腕", 0, 1, 0)
+                } @37
+            } @38
+            @39 if ($S == 1) {
+                @40 if ($P == 1) {
+                    @41 GiveTaskItem("结缘镯", 0, 1, 0)
+                } @42
+                @43 if ($P == 2) {
+                    @44 GiveTaskItem("庇佑镯", 0, 1, 0)
+                } @45
+                @46 if ($P == 0) {
+                    @47 GiveTaskItem("黛玉手镯", 0, 1, 0)
+                } @48
+            } @49
+            @51 SetTaskLog($厨师佐料, 1)
+            @52 SetTaskVar($厨师佐料, 2)
+            @53 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @54 DelTaskVar("厨师佐料")
+            @55 return
+        } @56
+    } @58
+}

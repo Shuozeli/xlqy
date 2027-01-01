@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\熊患之忧.txt
+#[source(path = "Usr/GameServer/Task/删除任务/熊患之忧.txt", sha256 = "8d3e77a5505a4e66001fbe97424e5f3643ea98415ee1c8a4e73184692fbceed2", bytes = 214, encoding = "utf-8-sig")]
+script server "task\\删除任务\\熊患之忧.txt" vpath "\\Task\\删除任务\\熊患之忧.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($熊患之忧)
+        @3 if ($熊患之忧 >= 0) {
+            @4 DeleTaskLog($熊患之忧)
+            @5 SetTaskVar($熊患之忧, 0)
+            @6 SendMsgToSpc("[熊患之忧]已删除")
+            @7 return
+        } @8
+    } @9
+}

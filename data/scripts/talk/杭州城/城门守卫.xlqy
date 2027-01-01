@@ -1,0 +1,29 @@
+// Migrated from talk\杭州城\城门守卫.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\城门守卫.txt", sha256 = "fddb8ea643b7d15f12dc553d6372b2a6009fad4a10092d18c611f15def42b3f7", bytes = 921, encoding = "gb18030")]
+on_talk npc("杭州城/城门守卫") id "talk\\杭州城\\城门守卫.txt" vpath "\\Talk\\杭州城\\城门守卫.txt" {
+    @1 proc Main {
+        @2 Random($守卫, 4)
+        @3 if ($守卫 == 1) {
+            @4 say("城门守卫", "城外有野兽出没,请注意安全!", portrait = "\\head\\城镇\\特色\\024.Img", id = "3ca2b7e3add19ce0ec247a4e")
+            @5 say("主角", "多谢提醒.", portrait = "主角", id = "00f9d6967b9760c89c88388c")
+        } @6
+        @7 if ($守卫 == 2) {
+            @8 say("城门守卫", "杭州的居民可能有些事情需要帮忙,还望加以援手.", portrait = "\\head\\城镇\\特色\\024.Img", id = "052a7b666dcbe1f88e452a1b")
+            @9 say("主角", "助人乃快乐之根本,我会尽量帮忙的.", portrait = "主角", id = "2f6ee9724e1417c0086ca107")
+        } @10
+        @11 if ($守卫 == 3) {
+            @12 say("城门守卫", "城内有很多店铺,一般的必备物品,都可以买到.", portrait = "\\head\\城镇\\特色\\024.Img", id = "bf12f5af6547f725848966ea")
+            @13 say("主角", "谢谢,我正打算去看看.", portrait = "主角", id = "5052373a37d2000f950e6eab")
+        } @14
+        @15 if ($守卫 == 4) {
+            @16 say("城门守卫", "杭州城中央位置有各个职业的训练师,升级以后可以找职业训练师对话.", portrait = "\\head\\城镇\\特色\\024.Img", id = "6d4ae53b3419886251673a9e")
+            @17 say("主角", "谢谢指点.", portrait = "主角", id = "dbb8625def3fff0443161912")
+        } @18
+        @19 return
+        @20 if ($守卫 == 5) {
+            @21 say("城门守卫", "西湖中心的故事老人正在讲述有关仙侣奇缘五色仙人的故事，可是我只听了一个开头...唉，可惜，可惜了...", portrait = "\\head\\城镇\\特色\\024.Img", id = "225d30db1dbe76fbaef9cfde")
+            @22 say("主角", "是吗?那我一定要去听听了.", portrait = "主角", id = "e18589764b183a2a5b2d60af")
+        } @23
+        @24 return
+    } @25
+}

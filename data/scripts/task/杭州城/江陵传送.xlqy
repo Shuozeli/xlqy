@@ -1,0 +1,81 @@
+// Migrated from task\杭州城\江陵传送.txt
+#[source(path = "Usr/GameServer/Task/杭州城/江陵传送.txt", sha256 = "e007c259efaeb74292cc28db0d1dfb674a3cf333e8a802a053dfae081880805d", bytes = 1335, encoding = "utf-8-sig")]
+script server "task\\杭州城\\江陵传送.txt" vpath "\\Task\\杭州城\\江陵传送.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("墨翟", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetClassLevel($cl)
+        @7 if ($cl >= 2) {
+            @8 GetGold($Gold)
+            @9 if ($Gold < 200) {
+                @10 return
+            } @11
+            @12 TakeGold(200)
+            @13 FadeOut()
+            @14 LoadMap("\\map\\华中\\江陵府.map")
+            @15 Stand(36144, 11542, 2)
+            @16 FadeIn()
+            @17 return
+        } @18
+        @20 GetTaskLog($千里神舟)
+        @22 if ($千里神舟 == 0) {
+            @23 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @24 SetTaskVar($千里神舟, 1)
+            @25 SetTaskLog($千里神舟, 1)
+            @26 return
+        } @27
+        @28 if ($千里神舟 == 1) {
+            @29 GetItem("寒铁矿", 20, $htk)
+            @30 if ($htk < 20) {
+                @31 return
+            } @32
+            @33 TakeItem("寒铁矿", 20)
+            @34 SetTaskVar($千里神舟, 2)
+            @35 SetTaskLog($千里神舟, 2)
+            @36 return
+        } @37
+        @38 if ($千里神舟 == 2) {
+            @39 GetItem("紫檀木", 20, $xlm)
+            @40 if ($xlm < 20) {
+                @41 return
+            } @42
+            @43 TakeItem("紫檀木", 20)
+            @44 SetTaskVar($千里神舟, 3)
+            @45 SetTaskLog($千里神舟, 3)
+            @46 return
+        } @47
+        @48 if ($千里神舟 == 3) {
+            @49 GetItem("牛筋", 20, $jj)
+            @50 if ($jj < 20) {
+                @51 return
+            } @52
+            @53 TakeItem("牛筋", 20)
+            @54 FadeOut()
+            @55 LoadMap("\\map\\华中\\江陵府.map")
+            @56 Stand(36144, 11542, 2)
+            @57 FadeIn()
+            @58 run_script("\\talk\\江陵府\\墨.txt", target = "talk\\江陵府\\墨.txt", resolution = "resolved")
+            @59 SetTaskVar($千里神舟, 4)
+            @60 SetTaskLog($千里神舟, 4)
+            @61 return
+        } @62
+        @63 if ($千里神舟 == 4) {
+            @64 GetNpcNum("墨翟", $N)
+            @65 if ($N == 0) {
+                @66 return
+            } @67
+            @68 GetGold($Gold)
+            @69 if ($Gold < 200) {
+                @70 return
+            } @71
+            @72 TakeGold(200)
+            @73 FadeOut()
+            @74 LoadMap("\\map\\华中\\江陵府.map")
+            @75 Stand(36144, 11542, 2)
+            @76 FadeIn()
+            @77 return
+        } @78
+    } @80
+}

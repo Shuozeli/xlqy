@@ -1,0 +1,67 @@
+// Migrated from talk\杭州城\文曲星.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\文曲星.txt", sha256 = "6f6aeed716719f687f9f9ab2fdd53105567604ee3bd56118d36714596dbe4cf2", bytes = 2259, encoding = "gb18030")]
+on_talk npc("杭州城/文曲星") id "talk\\杭州城\\文曲星.txt" vpath "\\Talk\\杭州城\\文曲星.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "20aed54a17af935d91935809", [1 => ("7479532b09b67d0dec120e9c", "1、我现在要参加知识问答活动。"), 2 => ("d3b67677b9eb7e75b4178f2f", "2、我想了解知识问答的详细规则"), 3 => ("1acebfa08d1fb89d37580e60", "3、我要查询文采和兑换奖励")])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 say("文曲星", "嗯，看来你准备好了，那现在就开始。", portrait = "\\Head\\天宫\\048.Img", id = "62ca0030e018e6ca83a98ebb")
+            @6 ShowQuestion()
+            @7 run_task("\\task\\活动\\知识问答题目.txt", target = "task\\活动\\知识问答题目.txt", resolution = "resolved")
+            @8 return
+        } @9
+        @10 if ($S == 3) {
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "37a742174aa8eb8a8f21c0a5", [1 => ("fc1fddb91535c2f6a4a49501", "1、我现在要用文采兑换奖励。"), 2 => ("882924115a56be0574ee1834", "2、我想要查询文采")], args = ["主角", "主角", "1、我现在要用文采兑换奖励。", "2、我想要查询文采", ""])
+            @12 read_choice($S)
+            @13 if ($S == 1) {
+                @14 call DJ
+                @15 return
+            } @16
+            @18 if ($S == 2) {
+                @19 run_task("\\task\\活动\\查询文采.txt", target = "task\\活动\\查询文采.txt", resolution = "resolved")
+                @20 return
+            } @21
+            @24 return
+        } @25
+        @26 if ($S == 2) {
+            @27 say("文曲星", "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣庆公测，共赴人间贺奇缘。", portrait = "\\Head\\天宫\\048.Img", id = "9917d57badc0ecbd76e670a5")
+            @28 say("主角", "呵呵，神仙好，有什么礼物带给我吗？", portrait = "主角", id = "6b41604473f9d8c5c321313e")
+            @29 say("文曲星", "有，在我这里交纳一定费用即可参加仙侣开心知识问答，可以轻松获得经验，不需要打怪来升级，回答问题也能升级。", portrait = "\\Head\\天宫\\048.Img", id = "5d375eda4f468606d3dd5d43")
+            @30 say("主角", "呵呵，居然经验也可以回答问题获得，需要报名费吗？", portrait = "主角", id = "f25c686998c317f04b5cf106")
+            @31 say("文曲星", "费用和角色等级还有参加次数有关，1级玩家当天第一次答题需交纳25两，2级50两，3级75两，以此类推。", portrait = "\\Head\\天宫\\048.Img", id = "a31be95443c560b348deed8e")
+            @32 say("文曲星", "从第二次答题开始，需交纳的费用是当天第一次答题需交纳费用乘以答题次数，答题次数越多，需交纳的费用越多，但是每天最多可以参加10次答题。", portrait = "\\Head\\天宫\\048.Img", id = "75b05bb6d62a799e7a84e8cb")
+            @33 say("主角", "呵呵，那答题的规则是什么呢？", portrait = "主角", id = "087764f92a7845277c576b28")
+            @34 say("文曲星", "每次答题为30道题一轮，每天最多可以答10轮。每题回答时间为20秒，超过20秒算放弃该题目。", portrait = "\\Head\\天宫\\048.Img", id = "1bd8266ededf3f52422ff3e4")
+            @35 say("文曲星", "在答题时间内回答正确则加1分，回答错误不加分不扣分，超过20秒视为弃权，也不加分不减分。", portrait = "\\Head\\天宫\\048.Img", id = "d2fa875a61f277e1306729bd")
+            @36 say("文曲星", "在答完30题或者答题过程中都可以选择结束，我会以当前总积分为依据，给予奖励。", portrait = "\\Head\\天宫\\048.Img", id = "ecf4eb4e6f7d9462abbb376c")
+            @37 return
+        } @38
+        @39 say("文曲星", "嗯，祝你在仙侣II中玩的开心。", portrait = "\\Head\\天宫\\048.Img", id = "7fc761fb5847978e9494bb97")
+    } @40
+    @42 proc DJ {
+        @43 ChoiceTitle("文采兑换") @raw("ChoiceTitle(\"文采兑换\")")
+        @44 AddChoice("所需文采", "", "兑换奖励") @raw("AddChoice(\"所需文采\",\"\",\"兑换奖励\")")
+        @45 AddChoice("1000", "", "元神、经验") @raw("AddChoice(\"1000\",\"\",\"元神、经验\")")
+        @46 AddChoice("100", "", "元神、经验") @raw("AddChoice(\"100\",\"\",\"元神、经验\")")
+        @47 AddChoice("10", "", "元神、经验") @raw("AddChoice(\"10\",\"\",\"元神、经验\")")
+        @48 AddChoice("200", "", "随机奖励") @raw("AddChoice(\"200\",\"\",\"随机奖励\")")
+        @49 ShowChoice()
+        @50 GetChoice($tmp)
+        @51 if ($tmp == 2) {
+            @52 run_task("\\task\\活动\\兑换文采1000.txt", target = "task\\活动\\兑换文采1000.txt", resolution = "resolved")
+            @53 return
+        } @54
+        @55 if ($tmp == 3) {
+            @56 run_task("\\task\\活动\\兑换文采100.txt", target = "task\\活动\\兑换文采100.txt", resolution = "resolved")
+            @57 return
+        } @58
+        @59 if ($tmp == 4) {
+            @60 run_task("\\task\\活动\\兑换文采10.txt", target = "task\\活动\\兑换文采10.txt", resolution = "resolved")
+            @61 return
+        } @62
+        @63 if ($tmp == 5) {
+            @64 run_task("\\task\\活动\\兑换文采200.txt", target = "task\\活动\\兑换文采200.txt", resolution = "resolved")
+            @65 return
+        } @66
+    } @69
+}

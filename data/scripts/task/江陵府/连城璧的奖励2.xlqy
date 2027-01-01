@@ -1,0 +1,20 @@
+// Migrated from task\江陵府\连城璧的奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/连城璧的奖励2.txt", sha256 = "a0fc34fb2596300f2f7796821ac9c000626034d0dffbb91b850ae3bc2f63042f", bytes = 248, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 15)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\江陵府\\连城璧的奖励2.txt" vpath "\\Task\\江陵府\\连城璧的奖励2.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 56) {
+        @4 return
+    } @5
+    @7 GetTaskLog($心有灵犀一点通)
+    @8 if ($心有灵犀一点通 == 3) {
+        @9 AddExp(11350)
+        @10 AddFame(1)
+        @11 SetTaskLog($心有灵犀一点通, 4)
+        @12 SetTaskVar($心有灵犀一点通, 4)
+        @13 return
+    } @14
+    @15 unsupported(token = "Endroc", reason = "unregistered-command") @raw("Endroc")
+}

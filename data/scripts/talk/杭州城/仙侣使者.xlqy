@@ -1,0 +1,238 @@
+// Migrated from talk\杭州城\仙侣使者.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\仙侣使者.txt", sha256 = "696174ce08e1b08a5c05c6d7430086cd6979ccdc265aa4110b541fdcaa9d17e8", bytes = 6382, encoding = "gb18030")]
+on_talk npc("杭州城/仙侣使者") id "talk\\杭州城\\仙侣使者.txt" vpath "\\Talk\\杭州城\\仙侣使者.txt" {
+    @1 proc Main {
+        @2 ChoiceTitle("奖励种类") @raw("ChoiceTitle(\"奖励种类\")")
+        @3 AddChoice("兑换消耗", "数量", "奖励") @raw("AddChoice(\"兑换消耗\",\"数量\",\"奖励\")")
+        @4 AddChoice("声望", " ", "强化宝石") @raw("AddChoice(\"声望\",\" \",\"强化宝石\")")
+        @5 AddChoice("声望", " ", "精致升级宝石") @raw("AddChoice(\"声望\",\" \",\"精致升级宝石\")")
+        @6 AddChoice("七宝神仙图", "10", "天书残卷") @raw("AddChoice(\"七宝神仙图\",\"10\",\"天书残卷\")")
+        @7 AddChoice("七宝神仙图", "10", "强化灵符") @raw("AddChoice(\"七宝神仙图\",\"10\",\"强化灵符\")")
+        @8 AddChoice("声望", "兑换", "经验") @raw("AddChoice(\"声望\",\"兑换\",\"经验\")")
+        @9 AddChoice("仙侣结", "兑换", "经验") @raw("AddChoice(\"仙侣结\",\"兑换\",\"经验\")")
+        @10 AddChoice("绑定强化宝石", "", "") @raw("AddChoice(\"绑定强化宝石\",\"\",\"\")")
+        @11 AddChoice("绑定精致升级宝石", "", "") @raw("AddChoice(\"绑定精致升级宝石\",\"\",\"\")")
+        @12 AddChoice("仙侣币兑换仙侣结", "", "") @raw("AddChoice(\"仙侣币兑换仙侣结\",\"\",\"\")")
+        @13 AddChoice("仙侣结", "1", "兑换月饼礼盒") @raw("AddChoice(\"仙侣结\",\"1\",\"兑换月饼礼盒\")")
+        @16 ShowChoice()
+        @17 GetChoice($S)
+        @18 if ($S == 2) {
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "bb273a87459e9560ffc46106", [1 => ("c3cfa5a4b16b00deaff9aaa4", "我要用1声望兑换1个强化宝石"), 2 => ("47cb24db8b5fe3556d1e7cbc", "我要用10声望兑换10个强化宝石"), 3 => ("7170053483559db1122265aa", "让我再考虑一下")])
+            @20 read_choice($D)
+            @21 if ($D == 1) {
+                @22 say("仙侣使者", "你确定用1点声望换1颗强化宝石吗？", portrait = "\\Head\\天宫\\009.Img", id = "8931532f8448b8b83fb90780")
+                @23 prompt_choice(speaker = "主角", portrait = "主角", id = "a02d7f798e6111436b099adf", [1 => ("a29bc8a968f24da99af06cfe", "是的我确定用1点声望换1颗强化宝石"), 2 => ("032581cb080145d9fcbb88f2", "让我考虑一下")], args = ["主角", "主角", "是的我确定用1点声望换1颗强化宝石", "让我考虑一下", ""])
+                @24 read_choice($s)
+                @25 if ($s == 1) {
+                    @26 run_task("\\task\\活动\\声望兑换强化宝石.txt", target = "task\\活动\\声望兑换强化宝石.txt", resolution = "resolved")
+                    @27 return
+                } @28
+                @29 return
+            } @30
+            @31 if ($D == 2) {
+                @32 say("仙侣使者", "你确定用10点声望换10颗强化宝石吗？", portrait = "\\Head\\天宫\\009.Img", id = "1e3f0541f0113d47a23ceba7")
+                @33 prompt_choice(speaker = "主角", portrait = "主角", id = "b423f55a0cc6cf50d53bad0c", [1 => ("b4f3e5f1dc9a10960e3b5e64", "是的我确定用10点声望换10颗强化宝石"), 2 => ("f28a2e1e468c7be06c2e6f62", "让我考虑一下")], args = ["主角", "主角", "是的我确定用10点声望换10颗强化宝石", "让我考虑一下", ""])
+                @34 read_choice($s)
+                @35 if ($s == 1) {
+                    @36 run_task("\\task\\活动\\声望10兑换强化宝石.txt", target = "task\\活动\\声望10兑换强化宝石.txt", resolution = "resolved")
+                    @37 return
+                } @38
+                @39 return
+            } @40
+            @43 return
+        } @44
+        @46 if ($S == 3) {
+            @47 prompt_choice(speaker = "主角", portrait = "主角", id = "b11ccb39a29b7e45517e4f5d", [1 => ("67fd1ffba0505278bfd47ebf", "我要用1声望兑换1个精致升级宝石"), 2 => ("c3f12510b72e1b31f4a61277", "我要用10声望兑换10个精致升级宝石"), 3 => ("ac8e54ae18e62969d701d086", "让我再考虑一下")])
+            @48 read_choice($D)
+            @49 if ($D == 1) {
+                @50 say("仙侣使者", "你确定用1点声望换1颗精致升级宝石吗？", portrait = "\\Head\\天宫\\009.Img", id = "b31741f09b26a9184de72f14")
+                @51 prompt_choice(speaker = "主角", portrait = "主角", id = "334a14c312cfba51a0b678ee", [1 => ("44b77a10a7d5b8c6fdd684b2", "是的我确定用1点声望换1颗精致升级宝石"), 2 => ("b583133a5008d22aafa13ad1", "让我考虑一下")], args = ["主角", "主角", "是的我确定用1点声望换1颗精致升级宝石", "让我考虑一下", ""])
+                @52 read_choice($s)
+                @53 if ($s == 1) {
+                    @54 run_task("\\task\\活动\\声望兑换升级宝石.txt", target = "task\\活动\\声望兑换升级宝石.txt", resolution = "resolved")
+                    @55 return
+                } @56
+                @57 return
+            } @58
+            @59 if ($D == 2) {
+                @60 say("仙侣使者", "你确定用10点声望换10颗精致升级宝石吗？", portrait = "\\Head\\天宫\\009.Img", id = "09995184b1ad737d5aa3676f")
+                @61 prompt_choice(speaker = "主角", portrait = "主角", id = "97c847093a9cff5ae47cedab", [1 => ("5115f7af3856594cd6c9d7aa", "是的我确定用10点声望换10颗精致升级宝石"), 2 => ("e8e8ff177b88de415e703aae", "让我考虑一下")], args = ["主角", "主角", "是的我确定用10点声望换10颗精致升级宝石", "让我考虑一下", ""])
+                @62 read_choice($s)
+                @63 if ($s == 1) {
+                    @64 run_task("\\task\\活动\\声望10兑换升级宝石.txt", target = "task\\活动\\声望10兑换升级宝石.txt", resolution = "resolved")
+                    @65 return
+                } @66
+                @67 return
+            } @68
+            @70 return
+        } @71
+        @74 if ($S == 4) {
+            @75 say("仙侣使者", "你确定用10张七宝神仙图换1张天书残卷吗？", portrait = "\\Head\\天宫\\009.Img", id = "54bb2a9795fd6c08690331cf")
+            @76 prompt_choice(speaker = "主角", portrait = "主角", id = "f4278c4d2f25cc9f57e5e6c6", [1 => ("3d9b85933e70fb31b85f5cb1", "是的我确定用10张七宝神仙图换1张天书残卷"), 2 => ("3d8c028b3db182601c528a00", "让我考虑一下")], args = ["主角", "主角", "是的我确定用10张七宝神仙图换1张天书残卷", "让我考虑一下", ""])
+            @77 read_choice($s)
+            @78 if ($s == 1) {
+                @79 run_task("\\task\\活动\\神仙图兑换天书.txt", target = "task\\活动\\神仙图兑换天书.txt", resolution = "resolved")
+                @80 return
+            } @81
+            @82 return
+        } @83
+        @85 if ($S == 5) {
+            @86 say("仙侣使者", "你确定用10张七宝神仙图换1张强化灵符吗？", portrait = "\\Head\\天宫\\009.Img", id = "6fc175d566cd632810fd6773")
+            @87 prompt_choice(speaker = "主角", portrait = "主角", id = "44e8491ae6a9de60de4e7e2b", [1 => ("2cc27bdc12a42eefd1be1877", "是的我确定用10张七宝神仙图换1张强化灵符"), 2 => ("222538ceb7f8f088cde8e2c3", "让我考虑一下")], args = ["主角", "主角", "是的我确定用10张七宝神仙图换1张强化灵符", "让我考虑一下", ""])
+            @88 read_choice($s)
+            @89 if ($s == 1) {
+                @90 run_task("\\task\\活动\\神仙图兑换灵符.txt", target = "task\\活动\\神仙图兑换灵符.txt", resolution = "resolved")
+                @91 return
+            } @92
+            @93 return
+        } @94
+        @99 if ($S == 6) {
+            @100 ChoiceTitle("声望换经验") @raw("ChoiceTitle(\"声望换经验\")")
+            @101 AddChoice("声望", "1", "20万经验") @raw("AddChoice(\"声望\",\"1\",\"20万经验\")")
+            @102 AddChoice("声望", "10", "200万经验") @raw("AddChoice(\"声望\",\"10\",\"200万经验\")")
+            @103 AddChoice("声望", "100", "2000万经验") @raw("AddChoice(\"声望\",\"100\",\"2000万经验\")")
+            @104 ShowChoice()
+            @105 GetChoice($D)
+            @107 if ($D == 1) {
+                @108 say("仙侣使者", "你确定用1点声望换20万经验吗？", portrait = "\\Head\\天宫\\009.Img", id = "cc6adcd0cca588398d8825c3")
+                @109 prompt_choice(speaker = "主角", portrait = "主角", id = "10809b98d85467b0a5d969ff", [1 => ("d9ee6e64ca512432a1c00599", "是的我确定用1点声望换20万经验"), 2 => ("59086a8ae3fd826d006da79d", "让我考虑一下")], args = ["主角", "主角", "是的我确定用1点声望换20万经验", "让我考虑一下", ""])
+                @110 read_choice($s)
+                @111 if ($s == 1) {
+                    @112 run_task("\\task\\活动\\声望1兑换经验.txt", target = "task\\活动\\声望1兑换经验.txt", resolution = "resolved")
+                    @113 return
+                } @114
+                @115 return
+            } @116
+            @118 if ($D == 2) {
+                @119 say("仙侣使者", "你确定用10点声望换200万经验吗？", portrait = "\\Head\\天宫\\009.Img", id = "821b64ccc28479f909a8dbd3")
+                @120 prompt_choice(speaker = "主角", portrait = "主角", id = "45eade505d6c6dfd5ab3cb6c", [1 => ("cf5b98234aba903f576e4d11", "是的我确定用10点声望换200万经验"), 2 => ("71a4ce29aa866af6396d9869", "让我考虑一下")], args = ["主角", "主角", "是的我确定用10点声望换200万经验", "让我考虑一下", ""])
+                @121 read_choice($s)
+                @122 if ($s == 1) {
+                    @123 run_task("\\task\\活动\\声望10兑换经验.txt", target = "task\\活动\\声望10兑换经验.txt", resolution = "resolved")
+                    @124 return
+                } @125
+                @126 return
+            } @127
+            @129 if ($D == 3) {
+                @130 say("仙侣使者", "你确定用100点声望换2000万经验吗？", portrait = "\\Head\\天宫\\009.Img", id = "152ccb4cdbe55c3296f110b4")
+                @131 prompt_choice(speaker = "主角", portrait = "主角", id = "6ceb3adc39753a7d6c4e7e6f", [1 => ("2d9096b43a1264b021d58903", "是的我确定用100点声望换2000万经验"), 2 => ("625f88050bd4e1aae1c3f598", "让我考虑一下")], args = ["主角", "主角", "是的我确定用100点声望换2000万经验", "让我考虑一下", ""])
+                @132 read_choice($s)
+                @133 if ($s == 1) {
+                    @134 run_task("\\task\\活动\\声望100兑换经验.txt", target = "task\\活动\\声望100兑换经验.txt", resolution = "resolved")
+                    @135 return
+                } @136
+                @137 return
+            } @138
+            @140 return
+        } @141
+        @144 if ($S == 7) {
+            @145 ChoiceTitle("仙侣结换经验") @raw("ChoiceTitle(\"仙侣结换经验\")")
+            @146 AddChoice("仙侣结", "1", "2万经验") @raw("AddChoice(\"仙侣结\",\"1\",\"2万经验\")")
+            @147 AddChoice("仙侣结", "10", "20万经验") @raw("AddChoice(\"仙侣结\",\"10\",\"20万经验\")")
+            @148 AddChoice("仙侣结", "100", "200万经验") @raw("AddChoice(\"仙侣结\",\"100\",\"200万经验\")")
+            @149 ShowChoice()
+            @150 GetChoice($D)
+            @152 if ($D == 1) {
+                @153 say("仙侣使者", "你确定用1个仙侣结换2万经验吗？", portrait = "\\Head\\天宫\\009.Img", id = "c590a645d69674d4fd028022")
+                @154 prompt_choice(speaker = "主角", portrait = "主角", id = "dda68f45bcd4056ca4376080", [1 => ("f59eea8c1979ffb23dbcbbbc", "是的我确定用1个仙侣结换2万经验"), 2 => ("775c58ea768ca724a551d04f", "让我考虑一下")], args = ["主角", "主角", "是的我确定用1个仙侣结换2万经验", "让我考虑一下", ""])
+                @155 read_choice($s)
+                @156 if ($s == 1) {
+                    @157 run_task("\\task\\活动\\仙侣结1兑换经验.txt", target = "task\\活动\\仙侣结1兑换经验.txt", resolution = "resolved")
+                    @158 return
+                } @159
+                @160 return
+            } @161
+            @163 if ($D == 2) {
+                @164 say("仙侣使者", "你确定用10个仙侣结换20万经验吗？", portrait = "\\Head\\天宫\\009.Img", id = "c91460206960c7b80032c13c")
+                @165 prompt_choice(speaker = "主角", portrait = "主角", id = "5fdd8cbe1434fee8c8b5b821", [1 => ("1162758088de563c1e4fb8ec", "是的我确定用1个仙侣结换20万经验"), 2 => ("ca563ba7a0786649ec709069", "让我考虑一下")], args = ["主角", "主角", "是的我确定用1个仙侣结换20万经验", "让我考虑一下", ""])
+                @166 read_choice($s)
+                @167 if ($s == 1) {
+                    @168 run_task("\\task\\活动\\仙侣结10兑换经验.txt", target = "task\\活动\\仙侣结10兑换经验.txt", resolution = "resolved")
+                    @169 return
+                } @170
+                @171 return
+            } @172
+            @174 if ($D == 3) {
+                @175 say("仙侣使者", "你确定用100个仙侣结换200万经验吗？", portrait = "\\Head\\天宫\\009.Img", id = "a6d17021c8f1f79d1f1d7afe")
+                @176 prompt_choice(speaker = "主角", portrait = "主角", id = "847a5ae45658b3ae6a724f95", [1 => ("73bf3537c97e5e94f475cfbc", "是的我确定用100个仙侣结换200万经验"), 2 => ("a7fb3581d5583003bbb20979", "让我考虑一下")], args = ["主角", "主角", "是的我确定用100个仙侣结换200万经验", "让我考虑一下", ""])
+                @177 read_choice($s)
+                @178 if ($s == 1) {
+                    @179 run_task("\\task\\活动\\仙侣结100兑换经验.txt", target = "task\\活动\\仙侣结100兑换经验.txt", resolution = "resolved")
+                    @180 return
+                } @181
+                @182 return
+            } @183
+            @185 return
+        } @186
+        @189 if ($S == 8) {
+            @190 say("仙侣使者", "你确定要将生活技能栏中的强化宝石绑定吗？", portrait = "\\Head\\天宫\\009.Img", id = "1571366d77af5b9b002b5916")
+            @191 prompt_choice(speaker = "主角", portrait = "主角", id = "0e26291083b4a90d3cce7c51", [1 => ("9b48ef400fc78841d08fbbc9", "是的我确定将生活技能栏中的强化宝石绑定"), 2 => ("c97c3d676f29e59533b12c1e", "让我考虑一下")], args = ["主角", "主角", "是的我确定将生活技能栏中的强化宝石绑定", "让我考虑一下", ""])
+            @192 read_choice($s)
+            @193 if ($s == 1) {
+                @194 run_task("\\task\\活动\\绑定强化宝石.txt", target = "task\\活动\\绑定强化宝石.txt", resolution = "resolved")
+                @195 return
+            } @196
+            @197 return
+        } @198
+        @200 if ($S == 9) {
+            @201 say("仙侣使者", "你确定要将生活技能栏中的升级宝石绑定吗？", portrait = "\\Head\\天宫\\009.Img", id = "0e305f85b891c12e5722fd99")
+            @202 prompt_choice(speaker = "主角", portrait = "主角", id = "ee228a13c3aea34178f8f8b6", [1 => ("359b7e4af0b123187cce67ce", "是的我确定将生活技能栏中的升级宝石绑定"), 2 => ("6ed82c2c149742b85be46b61", "让我考虑一下")], args = ["主角", "主角", "是的我确定将生活技能栏中的升级宝石绑定", "让我考虑一下", ""])
+            @203 read_choice($s)
+            @204 if ($s == 1) {
+                @205 run_task("\\task\\活动\\绑定升级宝石.txt", target = "task\\活动\\绑定升级宝石.txt", resolution = "resolved")
+                @206 return
+            } @207
+            @208 return
+        } @209
+        @211 if ($S == 10) {
+            @212 ChoiceTitle("兑换仙侣结") @raw("ChoiceTitle(\"兑换仙侣结\")")
+            @213 AddChoice("仙侣结数量", "", "仙币消耗") @raw("AddChoice(\"仙侣结数量\",\"\",\"仙币消耗\")")
+            @214 AddChoice("1个", "", "2万") @raw("AddChoice(\"1个\",\"\",\"2万\")")
+            @215 AddChoice("10个", "", "20万") @raw("AddChoice(\"10个\",\"\",\"20万\")")
+            @216 AddChoice("20个", "", "40万") @raw("AddChoice(\"20个\",\"\",\"40万\")")
+            @217 ShowChoice()
+            @218 GetChoice($C)
+            @219 if ($C == 2) {
+                @220 say("仙侣使者", "你确定要用2万仙币兑换1个仙侣结吗？", portrait = "\\Head\\天宫\\009.Img", id = "1b996d004f2b17928f75e17c")
+                @221 prompt_choice(speaker = "主角", portrait = "主角", id = "30f74d35b4ad446724baebcd", [1 => ("49b0e8add6205b22680e31e6", "是的我确定用2万仙币兑换1个仙侣结"), 2 => ("d7a504ad1d0412804a87f55c", "让我考虑一下")], args = ["主角", "主角", "是的我确定用2万仙币兑换1个仙侣结", "让我考虑一下", ""])
+                @222 read_choice($s)
+                @223 if ($s == 1) {
+                    @224 run_task("\\task\\活动\\购买1个仙侣结.txt", target = "task\\活动\\购买1个仙侣结.txt", resolution = "resolved")
+                    @225 return
+                } @226
+                @227 return
+            } @228
+            @230 if ($C == 3) {
+                @231 say("仙侣使者", "你确定要用20万仙币兑换10个仙侣结吗？", portrait = "\\Head\\天宫\\009.Img", id = "31e86736594e84b42b1ea12b")
+                @232 prompt_choice(speaker = "主角", portrait = "主角", id = "4eebcd956a8a27d7f02e9dc0", [1 => ("6519ddaee09c56542683e735", "是的我确定用20万仙币兑换10个仙侣结"), 2 => ("96f41429a2f02d51e8b115cf", "让我考虑一下")], args = ["主角", "主角", "是的我确定用20万仙币兑换10个仙侣结", "让我考虑一下", ""])
+                @233 read_choice($s)
+                @234 if ($s == 1) {
+                    @235 run_task("\\task\\活动\\购买10个仙侣结.txt", target = "task\\活动\\购买10个仙侣结.txt", resolution = "resolved")
+                    @236 return
+                } @237
+                @238 return
+            } @239
+            @241 if ($C == 4) {
+                @242 say("仙侣使者", "你确定要用40万仙币兑换20个仙侣结吗？", portrait = "\\Head\\天宫\\009.Img", id = "6724c1fffd42e6d15a7639f8")
+                @243 prompt_choice(speaker = "主角", portrait = "主角", id = "5ac73b14b1835f4d54504cf1", [1 => ("4ad7ab2e7adbcd01a25c3177", "是的我确定用40万仙币兑换20个仙侣结"), 2 => ("3c8b9eae21f179c07990344a", "让我考虑一下")], args = ["主角", "主角", "是的我确定用40万仙币兑换20个仙侣结", "让我考虑一下", ""])
+                @244 read_choice($s)
+                @245 if ($s == 1) {
+                    @246 run_task("\\task\\活动\\购买20个仙侣结.txt", target = "task\\活动\\购买20个仙侣结.txt", resolution = "resolved")
+                    @247 return
+                } @248
+                @249 return
+            } @250
+            @254 return
+        } @255
+        @256 if ($S == 11) {
+            @257 say("仙侣使者", "中秋将至，用仙侣结领一盒月饼，添一份喜悦，送一份温馨，祝您合家欢乐，幸福美满！", portrait = "\\Head\\天宫\\009.Img", id = "b5dd894eb856867e9572b0c6")
+            @258 prompt_choice(speaker = "主角", portrait = "主角", id = "af11d1b6b576b782b462dc9c", [1 => ("aca6d5bb3cdbee5fad0d4363", "好的，中秋节快乐！"), 2 => ("cd125e4a5590200417122b06", "我只是出来打酱油的。")], args = ["主角", "主角", "好的，中秋节快乐！", "我只是出来打酱油的。", ""])
+            @259 read_choice($s)
+            @260 if ($s == 1) {
+                @261 run_task("\\task\\活动\\中秋月饼.txt", target = "task\\活动\\中秋月饼.txt", resolution = "resolved")
+                @262 return
+            } @263
+            @264 return
+        } @265
+    } @266
+}

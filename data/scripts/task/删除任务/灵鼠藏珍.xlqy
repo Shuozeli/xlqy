@@ -1,0 +1,37 @@
+// Migrated from task\删除任务\灵鼠藏珍.txt
+#[source(path = "Usr/GameServer/Task/删除任务/灵鼠藏珍.txt", sha256 = "219b68aa77e74947e33227563899e9a8bf5d420649653ff05e38b7aa9a4bcef3", bytes = 697, encoding = "utf-8-sig")]
+script server "task\\删除任务\\灵鼠藏珍.txt" vpath "\\Task\\删除任务\\灵鼠藏珍.txt" {
+    @1 proc Main {
+        @2 DeleTaskLog($灵鼠藏珍)
+        @3 AddTaskValue("Day", "灵鼠藏珍", 1)
+        @4 GetItem("青龙之匙", 1, $ql)
+        @5 if ($ql >= 1) {
+            @6 TakeItem("青龙之匙", 1)
+        } @7
+        @9 GetItem("白虎之匙", 1, $bh)
+        @10 if ($bh >= 1) {
+            @11 TakeItem("白虎之匙", 1)
+        } @12
+        @14 GetItem("朱雀之匙", 1, $zq)
+        @15 if ($zq >= 1) {
+            @16 TakeItem("朱雀之匙", 1)
+        } @17
+        @19 GetItem("玄武之匙", 1, $xw)
+        @20 if ($xw >= 1) {
+            @21 TakeItem("玄武之匙", 1)
+        } @22
+        @24 GetItem("明日之匙", 1, $mr)
+        @25 if ($mr >= 1) {
+            @26 TakeItem("明日之匙", 1)
+        } @27
+        @29 GetItem("暗月之匙", 1, $ay)
+        @30 if ($ay >= 1) {
+            @31 TakeItem("暗月之匙", 1)
+        } @32
+        @34 GetItem("天地之匙", 1, $td)
+        @35 if ($td >= 1) {
+            @36 TakeItem("天地之匙", 1)
+        } @37
+        @38 SendMsgToSpc("『灵鼠藏珍』已经重置")
+    } @39
+}

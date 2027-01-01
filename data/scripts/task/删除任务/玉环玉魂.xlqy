@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\玉环玉魂.txt
+#[source(path = "Usr/GameServer/Task/删除任务/玉环玉魂.txt", sha256 = "96e8a2120cc4e87d19bad7893a12201153571cd8db1b291b6550d75e06c3d22e", bytes = 274, encoding = "utf-8-sig")]
+script server "task\\删除任务\\玉环玉魂.txt" vpath "\\Task\\删除任务\\玉环玉魂.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($玉环玉魂)
+        @3 if ($玉环玉魂 >= 4) {
+            @4 SendMsgToSpc("『玉环玉魂』已完成")
+            @5 return
+        } @6
+        @7 AddEffect("\\Skill\\效果\\任务\\006.txt")
+        @8 DeleTaskLog($玉环玉魂)
+        @9 SetTaskVar($玉环玉魂, 0)
+        @10 SendMsgToSpc("『玉环玉魂』已删除")
+    } @11
+}

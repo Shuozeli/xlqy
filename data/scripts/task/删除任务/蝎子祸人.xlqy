@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\蝎子祸人.txt
+#[source(path = "Usr/GameServer/Task/删除任务/蝎子祸人.txt", sha256 = "ccd8ab37bd8f399d6662eeeb58dae355ee1624856bf52aad568cc873d459a539", bytes = 214, encoding = "utf-8-sig")]
+script server "task\\删除任务\\蝎子祸人.txt" vpath "\\Task\\删除任务\\蝎子祸人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($蝎子祸人)
+        @3 if ($蝎子祸人 >= 0) {
+            @4 DeleTaskLog($蝎子祸人)
+            @5 SetTaskVar($蝎子祸人, 0)
+            @6 SendMsgToSpc("[蝎子祸人]已删除")
+            @7 return
+        } @8
+    } @9
+}

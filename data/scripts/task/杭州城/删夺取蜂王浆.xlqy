@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\删夺取蜂王浆.txt
+#[source(path = "Usr/GameServer/Task/杭州城/删夺取蜂王浆.txt", sha256 = "2498692b2bef39c093f503906ffe13ff5d67409ca353a7bd98d931e62a02f1d6", bytes = 170, encoding = "utf-8-sig")]
+script server "task\\杭州城\\删夺取蜂王浆.txt" vpath "\\Task\\杭州城\\删夺取蜂王浆.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($夺取蜂王浆)
+        @3 if ($夺取蜂王浆 @raw("$$夺取蜂王浆") == 1) {
+            @4 return
+        } @5
+        @6 SetTaskLog($夺取蜂王浆, 0)
+        @7 SendCommand("删除任务", "夺取蜂王浆") @raw("SendCommand(\"删除任务\",\"夺取蜂王浆\") ")
+    } @8
+}

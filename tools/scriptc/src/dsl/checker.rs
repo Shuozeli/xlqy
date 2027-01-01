@@ -98,7 +98,7 @@ pub fn check_dsl_file(file: &DslFile, tr_reg: &mut TrRegistry) -> Result<StaticC
             DslStmtKind::Proc { .. } | DslStmtKind::ProcOpen { .. }
         )
     });
-    if !has_explicit_proc {
+    if !has_explicit_proc && !file.attrs.no_implicit_proc {
         procs.insert(
             file.attrs
                 .entry_procedure
@@ -344,7 +344,7 @@ fn collect_defs_and_validate(
                     had_effect_after_consume = true;
                 }
             }
-            DslStmtKind::Let { .. } => {}
+            DslStmtKind::Let { .. } | DslStmtKind::Comment(_) => {}
         }
     }
     Ok(())

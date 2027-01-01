@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\删寻找乐谱.txt
+#[source(path = "Usr/GameServer/Task/杭州城/删寻找乐谱.txt", sha256 = "affca86a036d2dab9d49fa8c851388c5e6840d82e1a193987b59766e8c47f5fc", bytes = 156, encoding = "utf-8-sig")]
+script server "task\\杭州城\\删寻找乐谱.txt" vpath "\\Task\\杭州城\\删寻找乐谱.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($寻找乐谱)
+        @3 if ($寻找乐谱 == 3) {
+            @4 return
+        } @5
+        @6 SetTaskLog($寻找乐谱, 0)
+        @7 SendCommand("删除任务", "寻找乐谱") @raw("SendCommand(\"删除任务\",\"寻找乐谱\")")
+    } @8
+}

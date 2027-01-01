@@ -1,0 +1,10 @@
+// Migrated from task\删除任务\天道酬勤.txt
+#[source(path = "Usr/GameServer/Task/删除任务/天道酬勤.txt", sha256 = "941969bfdc2b78487568bfe5b3435abc95256dcd754cb104035910670e592c65", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\删除任务\\天道酬勤.txt" vpath "\\Task\\删除任务\\天道酬勤.txt" {
+    @1 proc Main {
+        @2 DeleTaskLog($天道酬勤)
+        @3 SendMsgToSpc("天道酬勤已删除")
+        @4 AddEffect("\\Skill\\效果\\任务\\004.txt")
+        @5 AddTaskValue("Day", "天道酬勤", 1)
+    } @6
+}

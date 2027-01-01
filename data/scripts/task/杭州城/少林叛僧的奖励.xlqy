@@ -1,0 +1,28 @@
+// Migrated from task\杭州城\少林叛僧的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/少林叛僧的奖励.txt", sha256 = "ff389736d3ac1b756ae13ef019fa5c910e9238fb7d0f7186e2efdd11bf4d6cca", bytes = 497, encoding = "utf-8-sig")]
+script server "task\\杭州城\\少林叛僧的奖励.txt" vpath "\\Task\\杭州城\\少林叛僧的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 35) {
+            @4 return
+        } @5
+        @6 GetTaskLog($【八仙】贪婪的叛僧)
+        @8 if ($【八仙】贪婪的叛僧 == 0) {
+            @9 GetItem("天青石", 20, $tmp)
+            @10 if ($tmp < 20) {
+                @11 return
+            } @12
+            @13 GetItem("上等紫檀木", 20, $tmp)
+            @14 if ($tmp < 20) {
+                @15 return
+            } @16
+            @17 TakeItem("上等紫檀木", 20)
+            @18 TakeItem("天青石", 20)
+            @19 GiveItem(malformed("何仙姑元神\"，1") @raw("\"何仙姑元神\"，1"))
+            @20 SetTaskLog($【八仙】贪婪的叛僧, 1)
+            @21 SetTaskVar($少林叛僧, 3)
+            @22 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @23 return
+        } @24
+    } @26
+}

@@ -1,0 +1,41 @@
+// Migrated from task\旅行任务\归心似箭奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/归心似箭奖励.txt", sha256 = "ccb2aa7e40cbf4e65b6e12a68af3bf5d62fa75ebb6ed2bc310ad6c27b1e15ae0", bytes = 735, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\归心似箭奖励.txt" vpath "\\Task\\旅行任务\\归心似箭奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($归心似箭)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($归心似箭 == 0) {
+            @16 AddTeamLog($归心似箭)
+            @17 GiveItem("玲珑佩", 1)
+            @18 SetTeamVar($归心似箭, 1)
+            @19 SetTeamLog($归心似箭, 1)
+            @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @21 return
+        } @22
+        @24 GetTaskVar($归心似箭)
+        @25 if ($归心似箭 == 1) {
+            @26 GetItem("玲珑佩", 1, $tmp)
+            @28 if ($tmp < 1) {
+                @29 return
+            } @30
+            @32 TakeItem("玲珑佩", 1)
+            @33 SetTeamVar($归心似箭, 2)
+        } @34
+        @36 if ($归心似箭 == 2) {
+            @37 GiveItem("比翼双飞符", 2)
+            @38 GiveItem("白玫瑰", 5)
+            @39 GiveGold(20)
+            @40 SetTaskVar($归心似箭, 3)
+            @41 SetTaskLog($归心似箭, 2)
+            @42 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @44 return
+        } @45
+    } @47
+}

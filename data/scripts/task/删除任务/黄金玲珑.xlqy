@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\黄金玲珑.txt
+#[source(path = "Usr/GameServer/Task/删除任务/黄金玲珑.txt", sha256 = "a5df9781d3229688d6ec4a4e2834a11915dab816bc2356355b7df22325605130", bytes = 360, encoding = "utf-8-sig")]
+script server "task\\删除任务\\黄金玲珑.txt" vpath "\\Task\\删除任务\\黄金玲珑.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($黄金玲珑)
+        @3 if ($黄金玲珑 < 4) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($黄金玲珑)
+            @6 SetTaskVar($黄金玲珑, 0)
+            @7 SendMsgToSpc("此任务已重置，请找风月婆婆重新接此篇任务！")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

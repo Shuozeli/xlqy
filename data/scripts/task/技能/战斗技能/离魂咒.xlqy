@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\离魂咒.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/离魂咒.txt", sha256 = "4726fdec24323479cef1e3c3be6de4fefb18e16e714e9513d637a5b9c1815ba5", bytes = 164, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\离魂咒.txt" vpath "\\Task\\技能\\战斗技能\\离魂咒.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 40) {
+            @4 return
+        } @5
+        @6 TakeGold(40)
+        @8 AddSkill("\\Skill\\道家\\咒术\\010.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

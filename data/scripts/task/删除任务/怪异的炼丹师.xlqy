@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\怪异的炼丹师.txt
+#[source(path = "Usr/GameServer/Task/删除任务/怪异的炼丹师.txt", sha256 = "f0cdad4bdf4f622a37a56e131de5436417513336447df5ce7c1e8f375c2d00a6", bytes = 299, encoding = "utf-8-sig")]
+script server "task\\删除任务\\怪异的炼丹师.txt" vpath "\\Task\\删除任务\\怪异的炼丹师.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($怪异的炼丹师)
+        @3 if ($怪异的炼丹师 <= 1) {
+            @4 SendMsgToSpc("怪异的炼丹师已删除")
+            @5 SetTaskVar($怪异的炼丹师, 0)
+            @6 DeleTaskLog($怪异的炼丹师)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("怪异的炼丹师已完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

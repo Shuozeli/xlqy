@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\删少林叛僧.txt
+#[source(path = "Usr/GameServer/Task/杭州城/删少林叛僧.txt", sha256 = "20fc9855372aad00f67d8ee8510eaaa16dd4507e37bf494d936ae7655696b1ad", bytes = 217, encoding = "utf-8-sig")]
+script server "task\\杭州城\\删少林叛僧.txt" vpath "\\Task\\杭州城\\删少林叛僧.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【八仙】贪婪的叛僧)
+        @3 if ($【八仙】贪婪的叛僧 == 1) {
+            @4 return
+        } @5
+        @6 SetTaskLog($【八仙】贪婪的叛僧, 0)
+        @7 SendCommand("删除任务", "【八仙】贪婪的叛僧") @raw("SendCommand(\"删除任务\",\"【八仙】贪婪的叛僧\") ")
+    } @8
+}

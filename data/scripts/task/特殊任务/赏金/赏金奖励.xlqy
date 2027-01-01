@@ -1,0 +1,193 @@
+// Migrated from task\特殊任务\赏金\赏金奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/赏金/赏金奖励.txt", sha256 = "f19f2370fe1c9879c6485e33feb0aa743f74c367eff0e956fd8272123b024956", bytes = 3807, encoding = "utf-8-sig")]
+script server "task\\特殊任务\\赏金\\赏金奖励.txt" vpath "\\Task\\特殊任务\\赏金\\赏金奖励.txt" {
+    @1 proc Main {
+        @3 DelTaskLog($赏金奖励)
+        @4 GetTaskLog($杀七彩锦鸡)
+        @5 GetTaskLog($杀千年古藤)
+        @6 GetTaskLog($杀狩猎毒蜂王)
+        @7 GetTaskLog($杀嗜血蝎子王)
+        @8 GetTaskLog($杀火狐妖)
+        @9 GetTaskLog($杀蒙面大盗)
+        @10 GetTaskLog($杀吸血蝠王)
+        @11 GetTaskLog($杀石化毒蛛王)
+        @12 GetTaskLog($杀石金刚)
+        @13 GetTaskLog($杀诅咒火蟾精)
+        @14 GetTaskLog($杀黑暗龙女)
+        @15 GetTaskLog($杀千年龙蜕)
+        @16 GetTaskLog($杀邪恶骨魔)
+        @20 if ($杀七彩锦鸡 == 0) {
+            @21 GetKillNum($七彩锦鸡)
+            @22 if ($七彩锦鸡 >= 1) {
+                @23 GiveGold(800)
+                @24 SetKillNum($七彩锦鸡, 0)
+                @25 DeleTaskLog($杀七彩锦鸡)
+                @26 call C
+                @27 return
+            } @28
+            @29 return
+        } @30
+        @32 if ($杀千年古藤 == 0) {
+            @33 GetKillNum($千年古藤)
+            @34 if ($千年古藤 >= 1) {
+                @35 GiveGold(930)
+                @36 SetKillNum($千年古藤, 0)
+                @37 DeleTaskLog($杀千年古藤)
+                @38 call C
+                @39 return
+            } @40
+            @41 return
+        } @42
+        @44 if ($杀狩猎毒蜂王 == 0) {
+            @45 GetKillNum($狩猎毒蜂王)
+            @46 if ($狩猎毒蜂王 >= 1) {
+                @47 GiveGold(1080)
+                @48 SetKillNum($狩猎毒蜂王, 0)
+                @49 DeleTaskLog($杀狩猎毒蜂王)
+                @50 call C
+                @51 return
+            } @52
+            @53 return
+        } @54
+        @56 if ($杀嗜血蝎子王 == 0) {
+            @57 GetKillNum($嗜血蝎子王)
+            @58 if ($嗜血蝎子王 >= 1) {
+                @59 GiveGold(1260)
+                @60 SetKillNum($嗜血蝎子王, 0)
+                @61 DeleTaskLog($杀嗜血蝎子王)
+                @62 call C
+                @63 return
+            } @64
+            @65 return
+        } @66
+        @68 if ($杀火狐妖 == 0) {
+            @69 GetKillNum($火狐妖)
+            @70 if ($火狐妖 >= 1) {
+                @71 GiveGold(1460)
+                @72 SetKillNum($火狐妖, 0)
+                @73 DeleTaskLog($杀火狐妖)
+                @74 call C
+                @75 return
+            } @76
+            @77 return
+        } @78
+        @80 if ($杀蒙面大盗 == 0) {
+            @81 GetKillNum($蒙面大盗)
+            @82 if ($蒙面大盗 >= 1) {
+                @83 GiveGold(1690)
+                @84 SetKillNum($蒙面大盗, 0)
+                @85 DeleTaskLog($杀蒙面大盗)
+                @86 call C
+                @87 return
+            } @88
+            @89 return
+        } @90
+        @92 if ($杀吸血蝠王 == 0) {
+            @93 GetKillNum($吸血蝠王)
+            @94 if ($吸血蝠王 >= 1) {
+                @95 GiveGold(1960)
+                @96 SetKillNum($吸血蝠王, 0)
+                @97 DeleTaskLog($杀吸血蝠王)
+                @98 call C
+                @99 return
+            } @100
+            @101 return
+        } @102
+        @104 if ($杀石化毒蛛王 == 0) {
+            @105 GetKillNum($石化毒蛛王)
+            @106 if ($石化毒蛛王 >= 1) {
+                @107 GiveGold(2280)
+                @108 SetKillNum($石化毒蛛王, 0)
+                @109 DeleTaskLog($杀石化毒蛛王)
+                @110 call C
+                @111 return
+            } @112
+            @113 return
+        } @114
+        @116 if ($杀石金刚 == 0) {
+            @117 GetKillNum($石金刚)
+            @118 if ($石金刚 >= 1) {
+                @119 GiveGold(2650)
+                @120 SetKillNum($七彩锦鸡, 0)
+                @121 DeleTaskLog($杀七彩锦鸡)
+                @122 call B
+                @123 return
+            } @124
+            @125 return
+        } @126
+        @128 if ($杀诅咒火蟾精 == 0) {
+            @129 GetKillNum($诅咒火蟾精)
+            @130 if ($诅咒火蟾精 >= 1) {
+                @131 GiveGold(3070)
+                @132 SetKillNum($诅咒火蟾精, 0)
+                @133 DeleTaskLog($杀诅咒火蟾精)
+                @134 call B
+                @135 return
+            } @136
+            @137 return
+        } @138
+        @140 if ($杀黑暗龙女 == 0) {
+            @141 GetKillNum($黑暗龙女)
+            @142 if ($黑暗龙女 >= 1) {
+                @143 GiveGold(3560)
+                @144 SetKillNum($黑暗龙女, 0)
+                @145 DeleTaskLog($杀黑暗龙女)
+                @146 call B
+                @147 return
+            } @148
+            @149 return
+        } @150
+        @152 if ($杀千年龙蜕 == 0) {
+            @153 GetKillNum($千年龙蜕)
+            @154 if ($千年龙蜕 >= 1) {
+                @155 GiveGold(4130)
+                @156 SetKillNum($千年龙蜕, 0)
+                @157 DeleTaskLog($杀千年龙蜕)
+                @158 call B
+                @159 return
+            } @160
+            @161 return
+        } @162
+        @164 if ($杀邪恶骨魔 == 0) {
+            @165 GetKillNum($邪恶骨魔)
+            @166 if ($邪恶骨魔 >= 1) {
+                @167 GiveGold(4800)
+                @168 SetKillNum($邪恶骨魔, 0)
+                @169 DeleTaskLog($杀邪恶骨魔)
+                @170 call A
+                @171 return
+            } @172
+            @173 return
+        } @174
+    } @177
+    @180 proc C {
+        @182 if ($mmexp <= 12) {
+            @183 CountTaskVar($mmexp, 1)
+        } @184
+        @186 CountTaskVar($mmtis, 1)
+    } @189
+    @191 proc B {
+        @193 if ($mmtexp <= 76) {
+            @194 CountTaskVar($mmexp, 1)
+        } @195
+        @197 CountTaskVar($mmtis, 1)
+    } @199
+    @201 proc A {
+        @203 if ($mmexp <= 386) {
+            @204 CountTaskVar($mmexp, 2)
+        } @205
+        @207 CountTaskVar($mmtis, 1)
+    } @209
+    @211 proc S {
+        @213 if ($mmexp <= 1732) {
+            @214 CountTaskVar($mmexp, 4)
+        } @215
+        @217 CountTaskVar($mmtis, 1)
+    } @219
+    @222 proc SS {
+        @224 if ($mmexp <= 7207) {
+            @225 CountTaskVar($mmexp, 5)
+        } @226
+        @228 CountTaskVar($mmtis, 1)
+    } @230
+}

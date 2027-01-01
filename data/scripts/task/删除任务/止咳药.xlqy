@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\止咳药.txt
+#[source(path = "Usr/GameServer/Task/删除任务/止咳药.txt", sha256 = "7d38ffc4c570c695cdf6572cd19accdcb4b62f99d0276428ffd1a95efa09b9ac", bytes = 247, encoding = "utf-8-sig")]
+script server "task\\删除任务\\止咳药.txt" vpath "\\Task\\删除任务\\止咳药.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($止咳药)
+        @3 if ($止咳药 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($止咳药)
+        @8 SetTaskVar($止咳药, 0)
+        @9 SendMsgToSpc("止咳药已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

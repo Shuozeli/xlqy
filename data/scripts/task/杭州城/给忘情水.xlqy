@@ -1,0 +1,14 @@
+// Migrated from task\杭州城\给忘情水.txt
+#[source(path = "Usr/GameServer/Task/杭州城/给忘情水.txt", sha256 = "ef2153e4472e869baa158aeb0e0e738139e006b35c0a675adb8ac30c89f0fa70", bytes = 174, encoding = "utf-8-sig")]
+script server "task\\杭州城\\给忘情水.txt" vpath "\\Task\\杭州城\\给忘情水.txt" {
+    @1 proc Main {
+        @2 DelTaskLog("给忘情水")
+        @3 GetItem("忘情花", 10, $tmp)
+        @4 if ($tmp < 10) {
+            @5 return
+        } @6
+        @8 TakeItem("忘情花", 10)
+        @9 GiveItem("忘情水", 1)
+        @10 TakeGold(100)
+    } @11
+}

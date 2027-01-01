@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\除却巫山不是云.txt
+#[source(path = "Usr/GameServer/Task/删除任务/除却巫山不是云.txt", sha256 = "f0868920e7ed2c906237dbb4cfdb9e69804fe869ed5f852efa06b6612d28122d", bytes = 307, encoding = "utf-8-sig")]
+script server "task\\删除任务\\除却巫山不是云.txt" vpath "\\Task\\删除任务\\除却巫山不是云.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($除却巫山不是云)
+        @3 if ($除却巫山不是云 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($除却巫山不是云)
+        @8 SetTaskVar($除却巫山不是云, 0)
+        @9 SendMsgToSpc("除却巫山不是云已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

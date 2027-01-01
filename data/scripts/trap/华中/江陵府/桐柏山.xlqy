@@ -1,0 +1,14 @@
+// Migrated from trap\华中\江陵府\桐柏山.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/桐柏山.txt", sha256 = "2c4ee6e9bc82d7ae24869969dc7b337fd96809737af76216b3320e9c474f0816", bytes = 145, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\桐柏山.txt" vpath "\\Trap\\华中\\江陵府\\桐柏山.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 FadeOut()
+        @7 LoadMap("\\map\\华中\\桐柏山.map")
+        @8 Stand(335, 18861, 5)
+        @9 FadeIn()
+    } @10
+}

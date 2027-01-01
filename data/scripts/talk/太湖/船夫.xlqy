@@ -1,0 +1,20 @@
+// Migrated from talk\太湖\船夫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/船夫.txt", sha256 = "b6c07f2ba9d36a88eca9411ea357f697aaa6805cb1750bd889bbe13fcdb5eb1b", bytes = 449, encoding = "utf-8-sig")]
+on_talk npc("太湖/船夫") id "talk\\太湖\\船夫.txt" vpath "\\Talk\\太湖\\船夫.txt" {
+    @1 proc Main {
+        @3 say("船夫", "少侠要去哪里？坐我的船包管又快又便宜。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "066c3cfab0f4210946a3f2c2")
+        @5 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @6 AddChoice("杭州城", " ", "87两") @raw("AddChoice(\"杭州城\",\" \",\"87两\")")
+        @8 ShowChoice()
+        @9 GetChoice($S)
+        @11 if ($S == 1) {
+            @12 GetGold($tmp)
+            @13 if ($tmp < 87) {
+                @14 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "88e46977accf23f448502d3f")
+                @15 return
+            } @16
+            @17 run_task("\\Trap\\华东\\太湖\\船夫\\太湖_杭.txt", target = "trap\\华东\\太湖\\船夫\\太湖_杭.txt", resolution = "resolved")
+            @18 return
+        } @19
+    } @20
+}

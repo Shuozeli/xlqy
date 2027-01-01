@@ -1,0 +1,48 @@
+// Migrated from talk\太湖湖底\崔晓莹.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/崔晓莹.txt", sha256 = "a8c39dea1ea7af58dee34573285cc83602465b65160dd441b4ef1961c994cc06", bytes = 1736, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/崔晓莹") id "talk\\太湖湖底\\崔晓莹.txt" vpath "\\Talk\\太湖湖底\\崔晓莹.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("英雄救美", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("崔晓莹", "我终于自由了!多谢大侠!", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "33e8735ac204396f409e2ca3")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 42) {
+            @9 say("崔晓莹", "呜呜呜,谁能救我出去?", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "2c04de14710c16bd1b23303e")
+            @10 return
+        } @11
+        @12 if ($英雄救美 < 1) {
+            @13 say("崔晓莹", "大侠救命啊,求大侠救我出去!", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "cd73db9b148cf18e51546e2a")
+            @14 say("主角", "姑娘为何在这里?发生了什么事?", portrait = "主角", id = "f14759d83a6deeb8d076990c")
+            @15 say("崔晓莹", "我本是杭州城崔员外的独女,成婚那天被一只鳄鱼精抓到了这.鳄鱼精把我锁在这里已有多日,要逼我嫁给它.求大侠杀了它拿到钥匙,救救我吧?", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "b6b9a75542daff1256c87e67")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "7d7f56225a52ccd5fb819c5b", [1 => ("cd41be29df6bb137ad34bdde", "竟有这种事?我这就去杀了可恶的妖怪!"), 2 => ("cb57e995c25eea23d09b64ca", "这个,我手无缚鸡之力,恐怕帮不了你.")], args = ["主角", "主角", "竟有这种事?我这就去杀了可恶的妖怪!", "这个,我手无缚鸡之力,恐怕帮不了你.", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("崔晓莹", "多谢大侠,请务必找来鳄嘴钥救我,多加小心!", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "2bababdfaf16a108bfe2f6b9")
+                @20 AddTaskLog("英雄救美")
+                @21 SetTaskVar($英雄救美, 1)
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 return
+            } @24
+            @25 if ($Sel == 2) {
+                @26 say("崔晓莹", "呜呜呜,我还是咬舌自尽吧!", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "cc3ba4544bd7152aa3e8a6e0")
+                @27 return
+            } @28
+        } @29
+        @30 if ($英雄救美 == 1) {
+            @31 GetItem("鳄嘴钥", 1, $ezy)
+            @32 if ($ezy < 1) {
+                @33 say("崔晓莹", "请大侠多加小心!务必找来鳄嘴钥!", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "6ad6c439b3a40528b2def13e")
+                @34 return
+            } @35
+            @36 say("崔晓莹", "谢谢大侠相救,小女子这就回去.这枚戒指送给大侠,以报大侠救命之恩.", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "2e282e9cee727d7bc556ecae")
+            @37 run_task("\\Task\\杭州城\\崔晓莹的奖励.txt", target = "task\\杭州城\\崔晓莹的奖励.txt", resolution = "resolved")
+            @38 return
+        } @39
+        @40 if ($英雄救美 > 1) {
+            @41 say("崔晓莹", "我终于自由了!多谢大侠!", portrait = "\\Head\\城镇\\小姐\\020.Img", id = "c2e38aa7e2ad637d9fd7b158")
+            @42 return
+        } @43
+    } @44
+}

@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\贾真人的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/贾真人的奖励.txt", sha256 = "877705eee450334bdd1ba998369c9f24256bc98305413b134838fc5c7b62bc43", bytes = 382, encoding = "utf-8-sig")]
+script server "task\\杭州城\\贾真人的奖励.txt" vpath "\\Task\\杭州城\\贾真人的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 35) {
+            @4 return
+        } @5
+        @6 GetTaskLog($夺回宝经)
+        @7 if ($夺回宝经 == 0) {
+            @8 GetItem("道德经", 1, $fc)
+            @9 if ($fc < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("道德经", 1)
+            @13 GiveGold(275)
+            @14 AddExp(16500)
+            @15 AddFame(1)
+            @16 SetTaskLog($夺回宝经, 1)
+            @17 SetTaskVar($夺回宝经, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 DelTaskVar("夺回宝经")
+            @20 return
+        } @21
+    } @23
+}

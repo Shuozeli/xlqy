@@ -1,0 +1,13 @@
+// Migrated from talk\仙霞岭\仙花.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\仙霞岭\\仙花.txt", sha256 = "8d324359e43877ef4e977a9661b9679770c926e59e2a41542ce19d7569fdaf80", bytes = 201, encoding = "gb18030")]
+on_talk npc("仙霞岭/仙花") id "talk\\仙霞岭\\仙花.txt" vpath "\\Talk\\仙霞岭\\仙花.txt" {
+    @1 proc Main {
+        @2 GetItem("灵花锄", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 say("主角", "我身上的灵花锄呢？", portrait = "主角", id = "82d7c03f099569a704cec43d")
+            @5 return
+        } @6
+        @7 say("主角", "看来应该差不多可以采摘了！", portrait = "主角", id = "92f255e51836f007e9df6d92")
+        @8 run_task("\\Task\\活动\\摘花奖励.txt", target = "task\\活动\\摘花奖励.txt", resolution = "missing")
+    } @9
+}

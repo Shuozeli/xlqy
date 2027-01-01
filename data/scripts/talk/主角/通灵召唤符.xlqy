@@ -1,0 +1,14 @@
+// Migrated from talk\主角\通灵召唤符.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/主角/通灵召唤符.txt", sha256 = "0ae62cb18f8c7ead1da3f39002f9ace08443b4c08506048aa335337bcb9f5880", bytes = 206, encoding = "utf-8-sig")]
+on_talk npc("主角/通灵召唤符") id "talk\\主角\\通灵召唤符.txt" vpath "\\Talk\\主角\\通灵召唤符.txt" {
+    @1 proc Main {
+        @2 InputValue("输入玩家名称", 16)
+        @3 GetInput($Name)
+        @4 CompString($Name, "", $empty)
+        @5 if ($empty == 0) {
+            @6 return
+        } @7
+        @8 SetTaskStr($Name)
+        @9 run_task("\\Task\\特殊道具\\通灵召唤符.txt", target = "task\\特殊道具\\通灵召唤符.txt", resolution = "resolved")
+    } @10
+}

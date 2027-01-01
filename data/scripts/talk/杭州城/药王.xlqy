@@ -1,0 +1,34 @@
+// Migrated from talk\杭州城\药王.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/药王.txt", sha256 = "2cf4f49366bc34c81f41caef989c5f4c1948f3ded381e8ced45c4e77a517eab8", bytes = 1309, encoding = "utf-8-sig")]
+on_talk npc("杭州城/药王") id "talk\\杭州城\\药王.txt" vpath "\\Talk\\杭州城\\药王.txt" {
+    @1 proc Main {
+        @2 say("药王", "我隐世已经很久了!不知你找我有何事？", portrait = "\\head\\城镇\\老爷\\007.Img", id = "607987c6298fbde1180b46fb")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "2c49005d7b0668e5b1787bde", [1 => ("bd1b16ea0045265d54d49bca", "1、我想打听如何制作忘情水"), 2 => ("9141771762c1a7b276c201e6", "2、我想请你帮我制作忘情水")], args = ["主角", "主角", "1、我想打听如何制作忘情水", "2、我想请你帮我制作忘情水", ""])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 say("药王", "制作忘情水不是那么简单的，一碗需要消耗<color=255,128,0>10朵忘情花</color>。", portrait = "\\head\\城镇\\老爷\\007.Img", id = "3807dd06f936fcb0f0a1f390")
+            @7 say("药王", "据我所知，忘情花在<color=255,128,0>仙霞岭</color>有少量出现。你可以到那里去找找。", portrait = "\\head\\城镇\\老爷\\007.Img", id = "1f39dfd525cfa405a5973d49")
+            @8 return
+        } @9
+        @11 if ($Sel == 2) {
+            @12 say("药王", "制作一碗需要<color=255,128,0>10朵忘情花</color>及<color=255,128,0>100</color>仙币，你确定要做吗？", portrait = "\\head\\城镇\\老爷\\007.Img", id = "d0f4eaa5f46c4ca0f053ea3f")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "f7626ffca27e426b754baafd", [1 => ("7641af2f024c6ea2d1c238a5", "是的，我已确定，请帮我做吧"), 2 => ("9fb91160098b2741e135ac17", "还是让我再想想吧，谢谢")], args = ["主角", "主角", "是的，我已确定，请帮我做吧", "还是让我再想想吧，谢谢", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 GetItem("忘情花", 10, $tmp)
+                @17 if ($tmp < 10) {
+                    @18 say("药王", "<color=255,128,0>忘情花</color>的数量不够。", portrait = "\\head\\城镇\\老爷\\007.Img", id = "2e96a23fa8cc5a8e1238c3c3")
+                    @19 return
+                } @20
+                @21 GetGold($tmp)
+                @22 if ($tmp < 100) {
+                    @23 say("药王", "金钱数量不够。制作10朵忘情花需要100仙侣币。", portrait = "\\head\\城镇\\老爷\\007.Img", id = "a8c0ac23f048348e0d751107")
+                    @24 return
+                } @25
+                @26 run_task("\\Task\\杭州城\\给忘情水.txt", target = "task\\杭州城\\给忘情水.txt", resolution = "resolved")
+                @27 return
+            } @28
+            @29 return
+        } @30
+    } @31
+}

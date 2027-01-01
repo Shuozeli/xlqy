@@ -1,0 +1,17 @@
+// Migrated from task\江陵府\心魔.txt
+#[source(path = "Usr/GameServer/Task/江陵府/心魔.txt", sha256 = "69b2e2efd512ce74280b1e09057c13fb314e5f66ef1058fc451c7e0cee8bd00f", bytes = 210, encoding = "utf-8-sig")]
+script server "task\\江陵府\\心魔.txt" vpath "\\Task\\江陵府\\心魔.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($碧海情天夜夜心)
+        @8 if ($碧海情天夜夜心 == 1) {
+            @9 SetKillNum($心魔, 0)
+            @10 DeleteNpc("心魔")
+            @11 AddNpc("心魔", 1)
+            @12 return
+        } @13
+    } @14
+}

@@ -1,0 +1,63 @@
+// Migrated from talk\杭州城\符纸道人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\符纸道人.txt", sha256 = "350a8e0a18278feb6d0f9dd796a33a09e9b4a32010e79fcbb5944fe634f24678", bytes = 2245, encoding = "gb18030")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/符纸道人") id "talk\\杭州城\\符纸道人.txt" vpath "\\Talk\\杭州城\\符纸道人.txt" {
+    @1 proc_open Main
+    @2 say("符纸道人", "来看一下吧.你肯定会用到这些灵符.", portrait = "\\Head\\正派\\掌门\\002.img", id = "743dff445e1cbe5c682fad68")
+    @3 prompt_choice(speaker = "主角", portrait = "主角", id = "db3540406765cde32009b18e", [1 => ("0d0c0abc98d9a8a277807387", "我想要购买符纸。"), 2 => ("9294644719cd52da2691acb5", "请问您能够帮我绘制一张七宝神仙图吗？"), 3 => ("029432c40237489087e15766", "了解关于红名召唤和传送的制作.")])
+    @4 read_choice($Sel)
+    @5 if ($Sel == 1) {
+        @6 Shop("\\shop\\杭州城\\符纸.txt")
+        @7 return
+    } @8
+    @9 if ($Sel == 2) {
+        @10 say("符纸道人", "你想要制作七宝神仙图？那可是需要不少的东西，不但需要1个<color=255,128,64>谪仙露</color>灌以仙气，还需要1个<color=255,128,64>仙侣结</color>护身以防魔气袭体，最最重要的还需要本道珍藏已久的<color=255,128,64>神纸一张</color>，哎，真有些舍不得啊。", portrait = "\\Head\\正派\\掌门\\002.img", id = "a2fc2c3e3238d6cf2fae652a")
+        @11 prompt_choice(speaker = "主角", portrait = "主角", id = "8c42cdf2e04c07dcdfa3d6c0", [1 => ("3c902091323ff35c9e5c34a7", "其他倒是好说，只是那神纸，看来不给他点好处是不会帮我了。"), 2 => ("0e615223a486d4f902e9c914", "算了，再想想别的办法吧。")], args = ["主角", "主角", "其他倒是好说，只是那神纸，看来不给他点好处是不会帮我了。", "算了，再想想别的办法吧。", ""])
+        @12 read_choice($Se)
+        @13 if ($Se == 1) {
+            @14 say("主角", "<color=255,128,64>谪仙露</color>和<color=255,128,64>仙侣结</color>已经准备好了，不知道道长可不可以用您的神纸帮我绘制一张七宝神仙图呢？当然好处是不会少了道长的。", portrait = "主角", id = "ef7ea79f83fb091a4b9cec01")
+            @15 say("符纸道人", "本来这神纸珍贵无比，看你很诚恳的样子就成全你吧！给我2万两，我就给你绘制一张七宝神仙图吧。", portrait = "\\Head\\正派\\掌门\\002.img", id = "17884c1aa0b7f261b8a03c4b")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "ccdb82adb6171ee0e7dea782", [1 => ("8992d9145635ae10a3435fdd", "这。。。好吧，谪仙露和仙侣结各1个及2万两都在这里了，请快点帮我绘制吧。"), 2 => ("8e8398d9c794e578cbbd3a28", "太贵了，我再想想别的办法吧。")], args = ["主角", "主角", "这。。。好吧，谪仙露和仙侣结各1个及2万两都在这里了，请快点帮我绘制吧。", "太贵了，我再想想别的办法吧。", ""])
+            @17 read_choice($S)
+            @18 if ($S == 1) {
+                @19 run_task("\\Task\\宝洞\\宝图.txt", target = "task\\宝洞\\宝图.txt", resolution = "resolved")
+                @20 return
+            } @21
+            @22 return
+        } @23
+        @24 return
+    } @25
+    @26 if_open ($Sel == 3)
+    @27 say("符纸道人", "老道我制作的这两种符纸绝对是独一无二的，从名字上就能看得出来。即可以传送到红名玩家身边，也可以将红名的玩家召唤到你身边.", portrait = "\\Head\\正派\\掌门\\002.img", id = "13cae7126fdf630aa08fb9e1")
+    @28 prompt_choice(speaker = "主角", portrait = "主角", id = "05379e224fa21d583d60d240", [1 => ("19ae485223d5fa07458d88ef", "我想了解一下红名召唤符"), 2 => ("fef97fa11fe91154b0edce3b", "我想了解一下红名传送符"), 3 => ("133a529e9fcb71010c3557c9", "没兴趣.")])
+    @29 read_choice($G)
+    @30 if ($G == 1) {
+        @31 say("符纸道人", "红名召唤符可以用2万两或者是4个仙侣结来跟我换", portrait = "\\Head\\正派\\掌门\\002.img", id = "081eac07a86404e91b87cb1a")
+        @32 prompt_choice(speaker = "主角", portrait = "主角", id = "41360691f09149867f504647", [1 => ("c32e5179ef75d3fa41c91bca", "我正好带了2万两"), 2 => ("0c68d6f3f25a8172db75a05a", "用仙侣结来换吧"), 3 => ("20787dbaaee842a7bc45eced", "算了.")])
+        @33 read_choice($T)
+        @34 if ($T == 1) {
+            @35 run_task("\\Task\\活动\\红名召唤1.txt", target = "task\\活动\\红名召唤1.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @38 if ($T == 2) {
+            @39 run_task("\\Task\\活动\\红名召唤2.txt", target = "task\\活动\\红名召唤2.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @42 return
+    } @43
+    @44 if ($G == 2) {
+        @45 say("符纸道人", "红名传送符可以用1万两或者是2个仙侣结来跟我换", portrait = "\\Head\\正派\\掌门\\002.img", id = "b04011744a27bfd29b93270a")
+        @46 prompt_choice(speaker = "主角", portrait = "主角", id = "aa6c20bb3f2cd85bd2f2d0d4", [1 => ("c64f98a498a2c6d924f3140b", "我正好带了1万两"), 2 => ("4226a9a9837a3b254d07ee6b", "用仙侣结来换吧"), 3 => ("08e6c539741dde3ef7f1dd85", "算了.")])
+        @47 read_choice($T)
+        @48 if ($T == 1) {
+            @49 run_task("\\Task\\活动\\红名传送1.txt", target = "task\\活动\\红名传送1.txt", resolution = "resolved")
+            @50 return
+        } @51
+        @52 if ($T == 2) {
+            @53 run_task("\\Task\\活动\\红名传送2.txt", target = "task\\活动\\红名传送2.txt", resolution = "resolved")
+            @54 return
+        } @55
+        @56 return
+    } @57
+    @58 end_proc
+}

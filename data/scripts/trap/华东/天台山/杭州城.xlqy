@@ -1,0 +1,13 @@
+// Migrated from trap\华东\天台山\杭州城.txt
+#[source(path = "Usr/GameServer/Trap/华东/天台山/杭州城.txt", sha256 = "43b5f90bb8e61beecb774e59252241f0d0ebae14f06fbecb8e1a1aaba8e4f156", bytes = 135, encoding = "utf-8-sig")]
+script server "trap\\华东\\天台山\\杭州城.txt" vpath "\\Trap\\华东\\天台山\\杭州城.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 LoadMap("\\map\\华东\\杭州城.map")
+        @7 Stand(27702, 18870, 3)
+        @8 FadeIn()
+    } @9
+}

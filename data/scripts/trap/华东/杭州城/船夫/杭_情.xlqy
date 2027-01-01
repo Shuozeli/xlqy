@@ -1,0 +1,17 @@
+// Migrated from trap\华东\杭州城\船夫\杭_情.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/船夫/杭_情.txt", sha256 = "56d98c1f6fb579d34f46c86191334dd0e3d57322f5a71d5d453645966a8fa824", bytes = 187, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\船夫\\杭_情.txt" vpath "\\Trap\\华东\\杭州城\\船夫\\杭_情.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("码头船夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 150) {
+            @8 return
+        } @9
+        @10 TakeGold(150)
+        @11 LoadMap("\\map\\海岛\\情缘岛.map")
+        @12 Stand(6199, 13825, 5)
+    } @13
+}

@@ -22,7 +22,7 @@ function makeContent() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "xlqy-content-test-"));
   fs.mkdirSync(path.join(root, "data", "tasks"), { recursive: true });
   fs.mkdirSync(path.join(root, "assets", "ui"), { recursive: true });
-  fs.writeFileSync(path.join(root, "data", "tasks", "task_ir.json"), "{}");
+  fs.writeFileSync(path.join(root, "data", "tasks", "scripts.fbs"), "fbs");
   fs.writeFileSync(path.join(root, "assets", "asset-registry.json"), "{}");
   fs.writeFileSync(path.join(root, "assets", "ui", "a.png"), "png");
   return fs.realpathSync(root);

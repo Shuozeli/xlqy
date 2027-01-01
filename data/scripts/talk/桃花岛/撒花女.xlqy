@@ -1,0 +1,17 @@
+// Migrated from talk\桃花岛\撒花女.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/桃花岛/撒花女.txt", sha256 = "d091375b016f1500cd22dac84be31e37d9af125db765bcc6152a89d2cf2abd18", bytes = 429, encoding = "utf-8-sig")]
+on_talk npc("桃花岛/撒花女") id "talk\\桃花岛\\撒花女.txt" vpath "\\Talk\\桃花岛\\撒花女.txt" {
+    @1 proc Main {
+        @2 Random($撒花女, 3)
+        @3 if ($撒花女 == 1) {
+            @4 say("撒花女", "恭祝两位新人，新婚燕尔!", portrait = "\\head\\城镇\\丫鬟\\002.Img", id = "9f2d6192abcfeb60f2bcb53b")
+        } @5
+        @6 if ($撒花女 == 2) {
+            @7 say("撒花女", "恭祝两位新人，白发齐眉，新婚快乐!", portrait = "\\head\\城镇\\丫鬟\\002.Img", id = "44ece0d82f35a9271ffc56b3")
+        } @8
+        @9 if ($撒花女 == 3) {
+            @10 say("撒花女", "两位新人真是天造地设的一对!", portrait = "\\head\\城镇\\丫鬟\\002.Img", id = "a0db7652923f320c290ce9af")
+        } @11
+        @12 return
+    } @13
+}

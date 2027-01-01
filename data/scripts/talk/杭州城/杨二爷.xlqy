@@ -1,0 +1,43 @@
+// Migrated from talk\杭州城\杨二爷.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\杨二爷.txt", sha256 = "3bf38a3ec02ff53a153298c04608d7238452c9e50c96ffaef0b1ba2d1d163638", bytes = 1563, encoding = "gb18030")]
+on_talk npc("杭州城/杨二爷") id "talk\\杭州城\\杨二爷.txt" vpath "\\Talk\\杭州城\\杨二爷.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("惩恶缉毒", $tmp)
+        @3 if ($tmp == 31) {
+            @4 say("主角", "听说你从前是几家商会的会长，自从抽上了鸦片就荒废了家业，落得家破人散。", portrait = "主角", id = "42356c8aa6667a4cbbb2a781")
+            @5 say("杨二爷", "不要再提了，那都是陈年旧事了。我现在只认福寿膏，只要你给我福寿膏，让我做什么都行！", portrait = "\\Head\\城镇\\特色\\007.img", id = "1b2efc19ab38f1eba6ab31d0")
+            @6 say("主角", "你怎么到现在还不知悔改呢？你到现在妻离子散，万贯家业败坏一空，就一点悔意都没有吗？", portrait = "主角", id = "af9bd36ef0b24fd9f3a16135")
+            @7 say("杨二爷", "嘿嘿，嘿嘿……我当然想重新再来，从前我也是人人敬畏的杨二爷啊！可现在连烟都戒不了……", portrait = "\\Head\\城镇\\特色\\007.img", id = "fe37efd8f9a3e4f82fcfcde4")
+            @8 say("主角", "你只要把烟戒了，什么我都肯帮你！我先去跟禁毒官要点药来，你先忍一会。", portrait = "主角", id = "6a5ab238790f9aea1bd22c99")
+            @9 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @10 return
+        } @11
+        @12 if ($tmp == 32) {
+            @13 say("杨二爷", "戒毒药呢？……", portrait = "\\Head\\城镇\\特色\\007.img", id = "fd128486df45de898b861963")
+            @14 return
+        } @15
+        @16 if ($tmp == 33) {
+            @17 say("杨二爷", "戒毒药呢？……", portrait = "\\Head\\城镇\\特色\\007.img", id = "180695cf719e80cefb3dd458")
+            @18 return
+        } @19
+        @20 if ($tmp == 34) {
+            @21 GetItem("戒毒药", 1, $jdy)
+            @22 if ($jdy < 1) {
+                @23 say("主角", "戒毒药呢？", portrait = "主角", id = "fcf42c25a50e05492a795d4b")
+                @24 return
+            } @25
+            @26 say("主角", "这是戒毒药，每天按时服用。一个月就可戒掉毒瘾。前十天是最难熬的，希望你能挺过来。", portrait = "主角", id = "7f3508580909c966af8efb05")
+            @27 say("杨二爷", "多谢大侠相助。这么长时间我一直都是遭人白眼，从来没有人真正关心过我，连我的妻儿都……少侠放心，我一定要把毒瘾戒掉！", portrait = "\\Head\\城镇\\特色\\007.img", id = "a288587343c20d4206559aad")
+            @28 say("主角", "看他这么贫苦，还是给他点钱过活吧。", portrait = "主角", id = "d3511165d68904780003478c")
+            @29 prompt_choice(speaker = "主角", portrait = "主角", id = "ea408bb87fb714b0b0736050", [1 => ("63e90c2ef8538ad30598c308", "1、给他1000仙币。"), 2 => ("a23786666283e21d899b7ef5", "2、不给。")], args = ["主角", "主角", "1、给他1000仙币。", "2、不给。", ""])
+            @30 read_choice($gs)
+            @31 if ($gs == 2) {
+                @32 return
+            } @33
+            @34 say("杨二爷", "谢谢大侠。", portrait = "\\Head\\城镇\\特色\\007.img", id = "5286a12aa5af1c730eee3439")
+            @35 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @39 say("杨二爷", "好难受啊……", portrait = "\\Head\\城镇\\特色\\007.img", id = "b0bee9196019e6ae2e574fbf")
+    } @41
+}

@@ -4,7 +4,7 @@
 on_use item("强化礼包") id "task\\物品\\强化礼包.txt" vpath "\\Task\\物品\\强化礼包.txt" {
     @1 proc Main {
         @2 GetItemNum($Num)
-        @3 if ($Num > 38) {
+        @3 if ($Num > 37 @raw("38")) {
             @4 SendMsgToSpc("物品栏空间不足")
             @5 UseItem(0)
             @6 return

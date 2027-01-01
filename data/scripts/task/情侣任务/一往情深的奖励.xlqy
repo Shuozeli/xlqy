@@ -9,6 +9,7 @@ script server "task\\情侣任务\\一往情深的奖励.txt" vpath "\\Task\\情
         } @5 @raw("EndIf")
         @7 GetTeamNum($人数) @raw("GetTeamNum($人数)")
         @8 if ($人数 != 2) @raw("If($人数 !=2 )") {
+            @9 TellTwoPersonQuest() @raw("TellTwoPersonQuest()")
             @9 return @raw("Return")
         } @10 @raw("EndIf")
         @12 GetPartner($情侣) @raw("GetPartner($情侣)")
@@ -17,6 +18,7 @@ script server "task\\情侣任务\\一往情深的奖励.txt" vpath "\\Task\\情
         } @15 @raw("EndIf")
         @17 GetTeamPartner($队友情侣) @raw("GetTeamPartner($队友情侣)")
         @18 if ($队友情侣 != 1) @raw("If($队友情侣 != 1)") {
+            @19 TellTwoPersonQuest() @raw("TellTwoPersonQuest()")
             @19 return @raw("Return")
         } @20 @raw("EndIf")
         @22 GetTaskLog($一往情深) @raw("GetTaskLog($一往情深)")
@@ -39,16 +41,16 @@ script server "task\\情侣任务\\一往情深的奖励.txt" vpath "\\Task\\情
             @41 if ($hmg < 25) @raw("If($hmg << 25)") {
                 @42 return @raw("Return")
             } @43 @raw("EndIf")
-            @44 if ($hmg < 15) @raw("If($hmg << 15)") {
+            @44 if ($bmg < 15) @raw("If($bmg << 15)") {
                 @45 return @raw("Return")
             } @46 @raw("EndIf")
-            @47 if ($hmg < 25) @raw("If($hmg << 25)") {
+            @47 if ($lmg < 25) @raw("If($lmg << 25)") {
                 @48 return @raw("Return")
             } @49 @raw("EndIf")
-            @50 if ($hmg < 9) @raw("If($hmg << 9)") {
+            @50 if ($mg < 9) @raw("If($mg << 9)") {
                 @51 return @raw("Return")
             } @52 @raw("EndIf")
-            @53 if ($hmg < 25) @raw("If($hmg << 25)") {
+            @53 if ($zmg < 25) @raw("If($zmg << 25)") {
                 @54 return @raw("Return")
             } @55 @raw("EndIf")
             @56 TakeItem("红玫瑰", 25) @raw("TakeItem(\"红玫瑰\",25)")

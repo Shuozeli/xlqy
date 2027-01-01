@@ -1,0 +1,89 @@
+// Migrated from talk\杭州城\马贩.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/马贩.txt", sha256 = "99c072e99828ef75df43aa4ff4ea8b799f40e952912e70258e7fa04a84282f1b", bytes = 3191, encoding = "utf-8-sig")]
+on_talk npc("杭州城/马贩") id "talk\\杭州城\\马贩.txt" vpath "\\Talk\\杭州城\\马贩.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("马贩", "你要看看马吗，我这里有上好的马!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "3ee2b96ce06b4bda4448d692")
+            @5 return
+        } @6
+        @8 GetTeamNum($人数)
+        @9 GetPartner($情侣)
+        @10 GetTeamPartner($队友情侣)
+        @11 if ($人数 != 2) {
+            @12 TellTwoPersonQuest("talk\\杭州城\\马贩.txt")
+            @12 say("马贩", "你要看看马吗，我这里有上好的马!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "2431268bafc61ef99456c8f3")
+            @13 return
+        } @14
+        @16 if ($情侣 != 1) {
+            @17 say("马贩", "你要看看马吗，我这里有上好的马!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "183d0345f048171b4225d157")
+            @18 return
+        } @19
+        @21 if ($队友情侣 != 1) {
+            @22 TellTwoPersonQuest("talk\\杭州城\\马贩.txt")
+            @22 say("马贩", "你要看看马吗，我这里有上好的马!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "058aa9bba0daf013679554c0")
+            @23 return
+        } @24
+        @26 if ($感受平淡 == 1) {
+            @27 if ($马贩之忧 == 0) {
+                @28 say("主角", "我打听多时，听说就你这有布景，飞香和玉逍遥是吗？", portrait = "主角", id = "f6958cdba4de9c5ad0c2c072")
+                @29 say("马贩", "你消息还怪灵通的。不过这样没用，这三匹马是我的珍藏，我是不会卖的。", portrait = "\\head\\城镇\\伙计\\003.Img", id = "54e05a4ffcff4c47404a6f48")
+                @30 say("主角", "我可以出高价，要不你随便提条件，我真的很需要这种马~", portrait = "主角", id = "01252b107ea6faa83d3c850c")
+                @31 say("马贩", "那…看你这么心切，不如帮我做件事情吧！我妻子老毛病又犯了，需要<color=255,128,0>蜂蜜</color>10个，<color=255,128,0>丹参</color>5个，<color=255,128,0>桂花</color>5个入药，我也走不开，不如你们帮我收集一下!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "e8a25c8e5dc5b6135972cd1b")
+                @33 prompt_choice(speaker = "主角", portrait = "主角", id = "32a605115747afd00cdcd079", [1 => ("87afb8cc3b41e2e0661f8777", "好，我们试试!"), 2 => ("6aed4ba48f7d821774cd0fb2", "等等，我们先办点其它的事。")], args = ["主角", "主角", "好，我们试试!", "等等，我们先办点其它的事。", ""])
+                @34 read_choice($Sel)
+                @36 if ($Sel == 1) {
+                    @37 say("马贩", "请尽快找到这些东西。", portrait = "\\head\\城镇\\伙计\\003.Img", id = "e118e5060d95eb5499584ea2")
+                    @38 say("主角", "我们知道了!", portrait = "主角", id = "9313d79c2085acb9b0b96633")
+                    @39 run_task("\\Task\\情侣任务\\马贩之忧奖励.txt", target = "task\\情侣任务\\马贩之忧奖励.txt", resolution = "resolved")
+                    @40 AddTaskLog("马贩之忧")
+                    @42 return
+                } @43
+                @45 if ($Sel == 2) {
+                    @46 say("马贩", "......", portrait = "\\head\\城镇\\伙计\\003.Img", id = "a8d496ac42114535cd4f0744")
+                    @47 say("马贩", "不要碍着我做生意!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "146c337f4328d0b7656c8e81")
+                    @48 return
+                } @49
+                @51 return
+            } @52
+        } @53
+        @56 if ($马贩之忧 == 1) {
+            @57 GetItem("蜂蜜", 10, $tmp)
+            @58 GetItem("丹参", 5, $smp)
+            @59 GetItem("桂花", 5, $dmp)
+            @60 if ($tmp < 10) {
+                @61 say("马贩", "还有蜂蜜没有找到，你再去找找!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "d3afbf317f2177a9952e5875")
+                @62 return
+            } @63
+            @64 if ($smp < 5) {
+                @65 say("马贩", "还有丹参没有找到，你再去找找!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "ca926cdb1e9ce0aed8b6cff9")
+                @67 return
+            } @68
+            @69 if ($dmp < 5) {
+                @70 say("马贩", "还有桂花没有找到，你再去找找!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "3dd27758327943831156945e")
+                @72 return
+            } @73
+            @75 say("主角", "已经帮你收集齐了，这回该能卖给我马匹了吧~", portrait = "主角", id = "0d897e90752614218d470365")
+            @76 say("马贩", "你这个人还挺讲信用的，不过我只能送给你布景，另外两匹我还有大的用途。", portrait = "\\head\\城镇\\伙计\\003.Img", id = "5be3a3ac12cce662c2c6b54d")
+            @77 say("主角", "当然没问题~如此已经非常感谢你了", portrait = "主角", id = "34e710d6d3b9631441cb73f8")
+            @78 run_task("\\Task\\情侣任务\\马贩之忧奖励.txt", target = "task\\情侣任务\\马贩之忧奖励.txt", resolution = "resolved")
+            @79 return
+        } @80
+        @82 if ($马贩之忧 == 2) {
+            @83 say("马贩", "看来最近还得去进一批马才可以!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "7b9fdd3f26ccd1615dc8810f")
+            @84 run_task("\\Task\\情侣任务\\马贩之忧奖励.txt", target = "task\\情侣任务\\马贩之忧奖励.txt", resolution = "resolved")
+            @85 return
+        } @86
+        @87 if ($马贩之忧 == 3) {
+            @88 if ($感受平淡 > 2) {
+                @89 return
+            } @90
+            @91 GetItem("步景", 1, $fmp)
+            @92 if ($fmp < 1) {
+                @93 run_task("\\Task\\情侣任务\\补马.txt", target = "task\\情侣任务\\补马.txt", resolution = "resolved")
+                @94 return
+            } @95
+        } @96
+        @97 say("马贩", "你要看看马吗，我这里有上好的马!", portrait = "\\head\\城镇\\伙计\\003.Img", id = "fe6ddff30e9c397152e21fe5")
+    } @98
+}

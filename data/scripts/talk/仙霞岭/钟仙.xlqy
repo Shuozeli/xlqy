@@ -1,0 +1,119 @@
+// Migrated from talk\仙霞岭\钟仙.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/仙霞岭/钟仙.txt", sha256 = "9d22de33918f4e24d86db229ec7729f628a4dd9c2c986ce6e79a0a95a382cd11", bytes = 4793, encoding = "utf-8-sig")]
+on_talk npc("仙霞岭/钟仙") id "talk\\仙霞岭\\钟仙.txt" vpath "\\Talk\\仙霞岭\\钟仙.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 say("钟仙", "等你等级到达20级再来帮我的忙吧。", portrait = "\\Head\\天宫\\028.Img", id = "0474e333f36c730746068a37")
+            @5 return
+        } @6
+        @7 if ($消灭魔鬼 == 0) {
+            @8 say("钟仙", "糟糕，糟糕。恶魔鬼怪趁着中元节，跑到人间。这下可不好了，千万不要让这些妖魔鬼怪祸害人间。", portrait = "\\Head\\天宫\\028.Img", id = "ca195e0e1e11b032172a036c")
+            @9 say("主角", "哦，居然有这样的事？大仙，那如何是好啊？", portrait = "主角", id = "bd82a75b5fb8a5e5bb76ce15")
+            @10 say("钟仙", "大仙？这么难听的称呼，你居然称呼我？我叫钟大仙。记住了啊～！", portrait = "\\Head\\天宫\\028.Img", id = "efb9379a25347d9c86736760")
+            @11 say("主角", "记得了，钟大仙都到这个时候，你还在意称呼？赶紧想办法吧。", portrait = "主角", id = "da144e258f0992d82439b153")
+            @12 say("钟仙", "幸亏我及时发现，所以还不晚，只要能将他们直接除掉。你能帮我的忙吗？", portrait = "\\Head\\天宫\\028.Img", id = "705f088deb52aecbbd5952f9")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "8890f53b0834cbe49956f5cb", [1 => ("c7010de81a405a6e3ab6c617", "没问题！这么大的事，我怎么可能袖手旁观。"), 2 => ("022f9f4562bc6a9e744ddbb5", "以我现在的修为还不行。")], args = ["主角", "主角", "没问题！这么大的事，我怎么可能袖手旁观。", "以我现在的修为还不行。", ""])
+            @14 read_choice($S)
+            @15 if ($S == 1) {
+                @16 say("钟仙", "好的，有骨气，切记量力而行，你要按照自己所在的级别段来杀相应的鬼怪。20级至29级的玩家打小恶鬼；30级至39级的玩家打大恶鬼；40级至49级的玩家打小恶魔；50级至59级的玩家打大恶魔；60级以上的玩家打大魔头。只要杀掉三只就回来找我。", portrait = "\\Head\\天宫\\028.Img", id = "fb152009eec365420b837f57")
+                @17 say("主角", "明白了。我这就出发。", portrait = "主角", id = "9808b3ea037fb621acd922ba")
+                @18 run_task("\\Task\\活动\\消灭魔鬼.txt", target = "task\\活动\\消灭魔鬼.txt", resolution = "missing")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 ResetKillNum($小恶鬼)
+                @21 ResetKillNum($大恶鬼)
+                @22 ResetKillNum($小恶魔)
+                @23 ResetKillNum($大恶魔)
+                @24 ResetKillNum($大魔头)
+                @25 return
+            } @26
+            @27 return
+        } @28
+        @29 if ($消灭魔鬼 == 1) {
+            @30 if ($L < 30) {
+                @31 prompt_choice(speaker = "钟仙", portrait = "\\Head\\天宫\\028.Img", id = "1a9889424fb0596acd8a916e", [1 => ("4f1608e06e1f05405160ffe7", "你是来交任务的吗？"), 2 => ("d14786a8f25f5dbfc695d1c8", "你是来放弃任务的吗？")], args = ["\\Head\\天宫\\028.Img", "钟仙", "你是来交任务的吗？", "你是来放弃任务的吗？", ""])
+                @32 read_choice($Se)
+                @33 if ($Se == 1) {
+                    @34 if ($小恶鬼 < 3) {
+                        @35 say("钟仙", "你还没杀够3个小恶鬼。", portrait = "\\Head\\天宫\\028.Img", id = "2a4ba29c06df48d68cbfc57f")
+                        @36 return
+                    } @37
+                    @38 say("钟仙", "很不错，谢谢你帮我这么大的忙，这个就做为奖励送给你吧。", portrait = "\\Head\\天宫\\028.Img", id = "7b035974e5e1c47a355db8e2")
+                    @39 run_task("\\Task\\活动\\20级奖励.txt", target = "task\\活动\\20级奖励.txt", resolution = "missing")
+                    @40 return
+                } @41
+                @42 if ($Se == 2) {
+                    @43 say("钟仙", "嗯，太难就放弃吧。", portrait = "\\Head\\天宫\\028.Img", id = "5e4137a287713274c0b7510a")
+                    @44 run_task("\\Task\\活动\\解除任务.txt", target = "task\\活动\\解除任务.txt", resolution = "missing")
+                    @45 return
+                } @46
+                @47 return
+            } @48
+            @49 if ($L < 40) {
+                @50 prompt_choice(speaker = "钟仙", portrait = "\\Head\\天宫\\028.Img", id = "e236a248e3431ed99f01fa48", [1 => ("cd817de2232ce1be392855e5", "你是来交任务的吗？"), 2 => ("4db5f217f96518894bf680f7", "你是来放弃任务的吗？")], args = ["\\Head\\天宫\\028.Img", "钟仙", "你是来交任务的吗？", "你是来放弃任务的吗？", ""])
+                @51 read_choice($Se)
+                @52 if ($Se == 1) {
+                    @53 if ($大恶鬼 < 3) {
+                        @54 say("钟仙", "你还没杀够3个大恶鬼。", portrait = "\\Head\\天宫\\028.Img", id = "ad36644a821e84a655eb6a5c")
+                        @55 return
+                    } @56
+                    @57 say("钟仙", "很不错，谢谢你帮我这么大的忙，这个就做为奖励送给你吧。", portrait = "\\Head\\天宫\\028.Img", id = "53fcfae5505306cfc7cc5963")
+                    @58 run_task("\\Task\\活动\\30级奖励.txt", target = "task\\活动\\30级奖励.txt", resolution = "missing")
+                    @59 return
+                } @60
+                @61 say("钟仙", "嗯，太难就放弃吧。", portrait = "\\Head\\天宫\\028.Img", id = "39460e7dc8455e05b32f0e92")
+                @62 run_task("\\Task\\活动\\解除任务.txt", target = "task\\活动\\解除任务.txt", resolution = "missing")
+                @63 return
+            } @64
+            @65 if ($L < 50) {
+                @66 prompt_choice(speaker = "钟仙", portrait = "\\Head\\天宫\\028.Img", id = "d6fd844a0b32a01f250ad0d3", [1 => ("040add291fb2e5da06810357", "你是来交任务的吗？"), 2 => ("c3672521c9a84d1ad11a219b", "你是来放弃任务的吗？")], args = ["\\Head\\天宫\\028.Img", "钟仙", "你是来交任务的吗？", "你是来放弃任务的吗？", ""])
+                @67 read_choice($Se)
+                @68 if ($Se == 1) {
+                    @69 if ($小恶魔 < 3) {
+                        @70 say("钟仙", "你还没杀够3个小恶魔。", portrait = "\\Head\\天宫\\028.Img", id = "125e56b2d015fded99499d55")
+                        @71 return
+                    } @72
+                    @73 say("钟仙", "很不错，谢谢你帮我这么大的忙，这个就做为奖励送给你吧。", portrait = "\\Head\\天宫\\028.Img", id = "05145289a78f63f175413903")
+                    @74 run_task("\\Task\\活动\\40级奖励.txt", target = "task\\活动\\40级奖励.txt", resolution = "missing")
+                    @75 return
+                } @76
+                @77 say("钟仙", "嗯，太难就放弃吧。", portrait = "\\Head\\天宫\\028.Img", id = "615cbd1e202576bfc05971bb")
+                @78 run_task("\\Task\\活动\\解除任务.txt", target = "task\\活动\\解除任务.txt", resolution = "missing")
+                @79 return
+            } @80
+            @81 if ($L < 60) {
+                @82 prompt_choice(speaker = "钟仙", portrait = "\\Head\\天宫\\028.Img", id = "de68e9f2db3abfa92c5d8058", [1 => ("cae3f274817e622a66c12718", "你是来交任务的吗？"), 2 => ("453d75a65f0de8462ee6032d", "你是来放弃任务的吗？")], args = ["\\Head\\天宫\\028.Img", "钟仙", "你是来交任务的吗？", "你是来放弃任务的吗？", ""])
+                @83 read_choice($Se)
+                @84 if ($Se == 1) {
+                    @85 if ($大恶魔 < 3) {
+                        @86 say("钟仙", "你还没杀够3个大恶魔。", portrait = "\\Head\\天宫\\028.Img", id = "75f3410c7c01c37e7a7f13fa")
+                        @87 return
+                    } @88
+                    @89 say("钟仙", "很不错，谢谢你帮我这么大的忙，这个就做为奖励送给你吧。", portrait = "\\Head\\天宫\\028.Img", id = "07f8e00c20cd61d59f2e6ed9")
+                    @90 run_task("\\Task\\活动\\50级奖励.txt", target = "task\\活动\\50级奖励.txt", resolution = "missing")
+                    @91 return
+                } @92
+                @93 say("钟仙", "嗯，太难就放弃吧。", portrait = "\\Head\\天宫\\028.Img", id = "12a781e96e60c331faa524bb")
+                @94 run_task("\\Task\\活动\\解除任务.txt", target = "task\\活动\\解除任务.txt", resolution = "missing")
+                @95 return
+            } @96
+            @97 if ($L >= 60) {
+                @98 prompt_choice(speaker = "钟仙", portrait = "\\Head\\天宫\\028.Img", id = "74bf0cfb9827b900aeb3d0c4", [1 => ("85721e26d2889e061faeaff8", "你是来交任务的吗？"), 2 => ("bf2d4fde947c844ed722f7fb", "你是来放弃任务的吗？")], args = ["\\Head\\天宫\\028.Img", "钟仙", "你是来交任务的吗？", "你是来放弃任务的吗？", ""])
+                @99 read_choice($Se)
+                @100 if ($Se == 1) {
+                    @101 if ($大魔头 < 3) {
+                        @102 say("钟仙", "你还没杀够3个大魔头。", portrait = "\\Head\\天宫\\028.Img", id = "8bf4a2f29631c98f328427f9")
+                        @103 return
+                    } @104
+                    @105 say("钟仙", "很不错，谢谢你帮我这么大的忙，这个就做为奖励送给你吧。", portrait = "\\Head\\天宫\\028.Img", id = "f4535328d9862a5c97fea5a4")
+                    @106 run_task("\\Task\\活动\\60级奖励.txt", target = "task\\活动\\60级奖励.txt", resolution = "missing")
+                    @107 return
+                } @108
+                @109 say("钟仙", "嗯，太难就放弃吧。", portrait = "\\Head\\天宫\\028.Img", id = "7b43b95d9fde46eaada333db")
+                @110 run_task("\\Task\\活动\\解除任务.txt", target = "task\\活动\\解除任务.txt", resolution = "missing")
+                @111 return
+            } @112
+            @113 return
+        } @114
+    } @115
+}

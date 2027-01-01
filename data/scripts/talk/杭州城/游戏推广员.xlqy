@@ -1,0 +1,36 @@
+// Migrated from talk\杭州城\游戏推广员.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\游戏推广员.txt", sha256 = "3bd30906de1b6206e1c7f329302dd292f3e129bf5a15cd922a4aa43b68a5d724", bytes = 1268, encoding = "gb18030")]
+on_talk npc("杭州城/游戏推广员") id "talk\\杭州城\\游戏推广员.txt" vpath "\\Talk\\杭州城\\游戏推广员.txt" {
+    @1 proc Main {
+        @2 say("游戏推广员", "仙侣一世定情缘，新手推广来帮忙，行游江湖不再难，结交四海五湖客。你好！我是仙侣2的游戏推广员，有什么需要帮助的吗？", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "bef956597372b3536fb1b501")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "0bf96839c268ed136b882e16", [1 => ("d812d497161bae0dcae9d73e", "1、我要领取游戏活动奖励。"), 2 => ("ecda4aab9a34ffd8435c3601", "2、我要领取充值活动奖励。")], args = ["主角", "主角", "1、我要领取游戏活动奖励。", "2、我要领取充值活动奖励。", ""])
+        @4 read_choice($选择)
+        @6 if ($选择 == 1) {
+            @7 say("游戏推广员", "请问你要领取哪一种奖励？", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "6e79dc78e49b832747a95913")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "aabafc085ffb1afd2b4b72db", [1 => ("66342b2d5de91cd0d8f2075b", "1、新手送大礼活动奖励"), 2 => ("b68e65fc8276d5dacaf34568", "2、我就是随便看看")], args = ["主角", "主角", "1、新手送大礼活动奖励", "2、我就是随便看看", ""])
+            @9 read_choice($Sel)
+            @10 if ($Sel == 1) {
+                @11 run_task("\\Task\\活动\\新手奖励.txt", target = "task\\活动\\新手奖励.txt", resolution = "resolved")
+                @12 ShowEquip()
+                @13 return
+            } @14
+            @15 if ($Sel == 2) {
+                @16 return
+            } @17
+        } @19
+        @21 if ($选择 == 2) {
+            @22 say("游戏推广员", "为了庆祝七夕情人节的到来，仙侣2将开放充值送礼活动。", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "ff20ce1fbc382182aca8e968")
+            @23 say("游戏推广员", "活动时间为2009年8月26日18:00至2009年9月30日23:59，凡在此时间内累积充值点卡达到50元的玩家可获赠1个七夕充值礼包，打开包就能得丰厚的奖励。", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "cc1a86ae41612f8403c2b65e")
+            @24 prompt_choice(speaker = "主角", portrait = "主角", id = "43a082ed8d7d9690103e6226", [1 => ("47ba2c283e22ad63606e5f60", "1、我要领取礼盒"), 2 => ("b88844cb44c7f54e527f64ea", "2、七夕充值礼包奖励详细介绍"), 3 => ("44caf8475b66c8c0746d9e15", "3、谢谢")])
+            @25 read_choice($Sel)
+            @26 if ($Sel == 1) {
+                @27 run_task("\\Task\\活动\\充值送礼.txt", target = "task\\活动\\充值送礼.txt", resolution = "resolved")
+                @28 return
+            } @29
+            @30 if ($Sel == 2) {
+                @31 say("游戏推广员", "打开七夕充值礼包可以获得经验、元神、声望丹及特殊道具的奖励，详细奖励请关注官方网站", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "20195ba4f402434e9e2ff8d0")
+                @32 return
+            } @33
+        } @34
+    } @36
+}

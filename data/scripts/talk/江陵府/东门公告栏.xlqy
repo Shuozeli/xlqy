@@ -1,0 +1,33 @@
+// Migrated from talk\江陵府\东门公告栏.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/东门公告栏.txt", sha256 = "5ed9d5a7e3496145b141b2835d3d939281c571ee51ba9bdbe6ec9c2a8355442a", bytes = 1022, encoding = "utf-8-sig")]
+on_talk npc("江陵府/东门公告栏") id "talk\\江陵府\\东门公告栏.txt" vpath "\\Talk\\江陵府\\东门公告栏.txt" {
+    @1 proc Main {
+        @2 GetItem("造谣公告", 1, $zygg)
+        @3 if ($爱财如命 == 3) {
+            @4 say("城门守卫", "什么人！", portrait = "\\head\\城镇\\特色\\024.Img", id = "c35fd2e70e6abad727e29a71")
+            @5 say("主角", "（糟糕！快溜！啊？小广告掉了！）", portrait = "主角", id = "f4a29e5806250b17ca9a6133")
+            @6 say("城门守卫", "快来人！有人张贴非法宣传品！", portrait = "\\head\\城镇\\特色\\024.Img", id = "28ffe99b82fd75f87486e735")
+            @7 say("城门守卫", "抓住他！", portrait = "\\head\\城镇\\特色\\024.Img", id = "c9ebd8a4fd9d37a54aa1c69c")
+            @8 say("主角", "（好险！幸亏我跑得快！事情弄砸了，先找到黑炎子再说吧。）", portrait = "主角", id = "74d6b80036f0e17ae373aa44")
+            @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @10 run_task("\\Task\\主线任务\\爱财如命.txt", target = "task\\主线任务\\爱财如命.txt", resolution = "resolved")
+            @11 return
+        } @12
+        @13 if ($爱财如命 == 6) {
+            @14 if ($东门公告栏 == 1) {
+                @15 say("主角", "这里我已经贴过了，换个城门去贴吧！", portrait = "主角", id = "1df60f739af27d0ca0576e7b")
+                @16 return
+            } @17
+            @18 if ($东门公告栏 < 1) {
+                @19 if ($zygg < 1) {
+                    @20 run_task("\\Task\\主线任务\\爱财如命.txt", target = "task\\主线任务\\爱财如命.txt", resolution = "resolved")
+                    @21 return
+                } @22
+                @23 say("主角", "好，这样就贴好了。", portrait = "主角", id = "dc429798220ebfc3830beeba")
+                @24 run_task("\\Task\\主线任务\\爱财如命.txt", target = "task\\主线任务\\爱财如命.txt", resolution = "resolved")
+                @25 return
+            } @26
+            @27 return
+        } @28
+    } @29
+}

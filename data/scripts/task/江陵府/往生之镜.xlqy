@@ -1,0 +1,21 @@
+// Migrated from task\江陵府\往生之镜.txt
+#[source(path = "Usr/GameServer/Task/江陵府/往生之镜.txt", sha256 = "b2409ccad047b45be27b3a5a563369d24772cea437ff21c0e1d4f3e36e58ad3c", bytes = 330, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\江陵府\\往生之镜.txt" vpath "\\Task\\江陵府\\往生之镜.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 56) {
+        @4 return
+    } @5
+    @7 GetTaskLog($除却巫山不是云)
+    @8 if_open ($除却巫山不是云 == 1)
+    @9 GetItem("巫山云母", 20, $wsym)
+    @10 if ($wsym < 20) {
+        @11 return
+    } @12
+    @13 TakeItem("巫山云母", 20)
+    @14 GiveItem("往生之镜", 1)
+    @15 SetTaskLog($除却巫山不是云, 3)
+    @16 SetTaskVar($除却巫山不是云, 3)
+    @17 end_proc
+}

@@ -1,0 +1,27 @@
+// Migrated from task\杭州城\蛮横行货商.txt
+#[source(path = "Usr/GameServer/Task/杭州城/蛮横行货商.txt", sha256 = "519ec03fbd018676d4c713080e6ff7e3dc147c46750b16947c3d3ba2754e3fd8", bytes = 404, encoding = "utf-8-sig")]
+script server "task\\杭州城\\蛮横行货商.txt" vpath "\\Task\\杭州城\\蛮横行货商.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTaskLog($蛮横行货商)
+        @4 if ($L < 17) {
+            @5 return
+        } @6
+        @7 GetItem("狐皮", 1, $jm)
+        @8 GetItem("虎牙", 1, $mt)
+        @9 if ($jm < 10) {
+            @10 return
+        } @11
+        @12 if ($mt < 10) {
+            @13 return
+        } @14
+        @15 if ($蛮横行货商 == 0) {
+            @16 TakeItem("狐皮", 10)
+            @17 TakeItem("虎牙", 10)
+            @21 SetTaskLog($蛮横行货商, 1)
+            @22 SetTaskVar($蛮横行货商, 2)
+            @23 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @25 return
+        } @26
+    } @27
+}

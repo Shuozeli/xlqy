@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\意外之喜.txt
+#[source(path = "Usr/GameServer/Task/删除任务/意外之喜.txt", sha256 = "a9b2a24eab11c3477283454093a7c1d04af90549e7a60879ebafd074b86b8bfa", bytes = 263, encoding = "utf-8-sig")]
+script server "task\\删除任务\\意外之喜.txt" vpath "\\Task\\删除任务\\意外之喜.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($意外之喜)
+        @3 if ($意外之喜 == 0) {
+            @4 SendMsgToSpc("意外之喜已删除")
+            @5 SetTaskVar($意外之喜, 0)
+            @6 DeleTaskLog($意外之喜)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("金石先生已完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

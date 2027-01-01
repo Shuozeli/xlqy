@@ -1,0 +1,8 @@
+// Migrated from task\技能\战斗技能\召唤石俑.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/召唤石俑.txt", sha256 = "581bec901bacb0d362b2309741b7b1443980b93a316a58dd02792ff8c905a0ce", bytes = 104, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\召唤石俑.txt" vpath "\\Task\\技能\\战斗技能\\召唤石俑.txt" {
+    @1 proc Main {
+        @3 AddSkill("\\Skill\\道家\\咒术\\001.txt")
+        @4 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @5
+}

@@ -1,0 +1,11 @@
+// Migrated from talk\杭州城\孙八方.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/孙八方.txt", sha256 = "007e70813c1d2fd5a1c2bc8de1c945bf856509acbbf3bb561715ffebd07bfd6d", bytes = 627, encoding = "utf-8-sig")]
+on_talk npc("杭州城/孙八方") id "talk\\杭州城\\孙八方.txt" vpath "\\Talk\\杭州城\\孙八方.txt" {
+    @1 proc Main {
+        @2 say("孙八方", "知道为什么来我这里买东西的女主顾那么多吗?", portrait = "\\head\\城镇\\伙计\\004.Img", id = "4cea215eaf32278f2f970396")
+        @3 say("主角", "不清楚,你说来听听,有什么高招?", portrait = "主角", id = "8e8dbfccf01adede0235ab12")
+        @4 say("孙八方", "看见高的,你就说她婷婷玉立；看见矮的,那就说她小巧玲珑；看见瘦的是苗条迷人；看见胖的就是富态丰满,女人不打扮是朴素,女人勤快是贤惠...", portrait = "\\head\\城镇\\伙计\\004.Img", id = "a14ac9bd4e29daf4e653ec3a")
+        @5 say("主角", "你嘴可真够甜的.", portrait = "主角", id = "44ad682d6b256c07b971d581")
+        @6 say("孙八方", "你可不许告诉别人,这是我的绝招,一般人儿我不告诉他.", portrait = "\\head\\城镇\\伙计\\004.Img", id = "0f5de6a2966dc1338b4449cf")
+    } @7
+}

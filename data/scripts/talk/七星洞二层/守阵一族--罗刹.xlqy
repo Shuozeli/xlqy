@@ -1,0 +1,87 @@
+// Migrated from talk\七星洞二层\守阵一族--罗刹.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/七星洞二层/守阵一族--罗刹.txt", sha256 = "c06c141afcd083372093901902ed6fb611f66fce7c10ba07f7da4cba301588be", bytes = 4199, encoding = "utf-8-sig")]
+on_talk npc("七星洞二层/守阵一族--罗刹") id "talk\\七星洞二层\\守阵一族--罗刹.txt" vpath "\\Talk\\七星洞二层\\守阵一族--罗刹.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 40) {
+            @4 say("守阵一族--罗刹", "这里很危险,及早离开吧!", portrait = "head\\天宫\\029.Img", id = "0f9e6c3779c57708b371f448")
+            @5 return
+        } @6
+        @8 if ($初探八卦阵 <= 1) {
+            @9 say("守阵一族--罗刹", "这里很危险,及早离开吧!", portrait = "head\\天宫\\029.Img", id = "bcd7e840d108b6e131e5be7a")
+            @10 return
+        } @11
+        @13 if ($龙神三护卫 == 0) {
+            @15 say("守阵一族--罗刹", "少侠一定是前来降伏那邪魔龙神的吧.要想找到邪魔龙神就必须先从龙神三护卫那里弄来三件邪魔宝器.分别是<color=255,128,0>黑光石</color>.<color=255,128,0>黑光铠</color>.<color=255,128,0>黑舍利</color>.你需要先得到这三件邪魔宝器后我才有办法能够让邪魔龙神显形.", portrait = "head\\天宫\\029.Img", id = "2607742ae9b9b02b7f48824b")
+            @16 say("守阵一族--罗刹", "少侠能助我取来那些邪魔宝器吗?", portrait = "head\\天宫\\029.Img", id = "00720c1c77244236921d6587")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "64592dd9ed36bdb03b5e2855", [1 => ("218178f072fd90804ac0afed", "虽然有点困难，不过我还是决定帮你!"), 2 => ("74d95dc1a426ffc7a05eaee6", "下次见吧，这么难，我可办不到!")], args = ["主角", "主角", "虽然有点困难，不过我还是决定帮你!\"，\"下次见吧，这么难，我可办不到!", ""])
+            @19 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 say("守阵一族--罗刹", "果然是英雄出少年啊.少侠分别要从<color=255,128,0>邪灵猪仙</color>那里获得<color=255,128,0>黑舍利</color>.<color=255,128,0>银铠牛神</color>那里获得<color=255,128,0>黑光铠</color>.最后还需要从<color=255,128,0>金铠牛神</color>那里获得<color=255,128,0>黑光石</color>.找齐后交给我.我就可以将邪魔龙神所在的位置找出来.", portrait = "head\\天宫\\029.Img", id = "5b22aa362cdec4ca7ba75589")
+                @23 AddTaskLog("龙神三护卫")
+                @24 SetTaskVar($龙神三护卫, 1)
+                @25 return
+            } @26
+            @28 if ($Sel == 2) {
+                @29 say("守阵一族--罗刹", "看来我对少侠的期望真是太高了", portrait = "head\\天宫\\029.Img", id = "01185e641eee9b805f00f3aa")
+                @30 return
+            } @31
+            @33 return
+        } @34
+        @36 if ($龙神三护卫 == 1) {
+            @37 GetItem("黑光石", 1, $tmp)
+            @38 if ($tmp < 1) {
+                @39 say("守阵一族--罗刹", "少侠好像还缺少邪魔宝器<color=255,128,0>黑舍利</color>.", portrait = "head\\天宫\\029.Img", id = "6f4741eea31651f70535a3b8")
+                @40 return
+            } @41
+            @43 GetItem("黑光铠", 1, $tmp)
+            @44 if ($tmp < 1) {
+                @45 say("守阵一族--罗刹", "少侠好像还缺少邪魔宝器<color=255,128,0>黑光铠</color>.", portrait = "head\\天宫\\029.Img", id = "b48de355ee4ea05eab3834cf")
+                @46 return
+            } @47
+            @49 GetItem("黑舍利", 1, $tmp)
+            @50 if ($tmp < 1) {
+                @51 say("守阵一族--罗刹", "少侠好像还缺少邪魔宝器<color=255,128,0>黑光石</color>.", portrait = "head\\天宫\\029.Img", id = "ad832731318fcb2f989b754e")
+                @52 return
+            } @53
+            @55 say("守阵一族--罗刹", "少侠果然厉害三件邪魔宝器全齐全了.待我施法将他真身显形.", portrait = "head\\天宫\\029.Img", id = "b79462f36b026ea08680daa3")
+            @56 run_task("\\Task\\杭州城\\龙神三护卫奖励.txt", target = "task\\杭州城\\龙神三护卫奖励.txt", resolution = "resolved")
+            @57 return
+        } @58
+        @60 if ($龙神三护卫 == 2) {
+            @61 say("守阵一族--罗刹", "邪魔龙神的真身所在之处已经找到了.不知少侠是否现在就前去收服它.", portrait = "head\\天宫\\029.Img", id = "f22ee92773f4e4a5fab23d85")
+            @62 prompt_choice(speaker = "主角", portrait = "主角", id = "68a6a8c3b6765844af994316", [1 => ("aa52aaea1cbc5c5c5300df9f", "除魔卫道，我辈之己任!"), 2 => ("93cd8d7fe06578d7ab7f92e6", "我可办不到!下次见吧，这么难.")], args = ["主角", "主角", "除魔卫道，我辈之已任!\"，\"我可办不到!下次见吧，这么难." @raw("\"除魔卫道，我辈之己任!\"，\"我可办不到!下次见吧，这么难.\""), ""])
+            @63 read_choice($Sel)
+            @65 if ($Sel == 1) {
+                @66 say("守阵一族--罗刹", "邪魔龙神真身就在这八卦秘阵的最深处.少侠前去一定要小心.进入八卦阵越是深八卦阵越是艰险.祝少侠此去成功收服那邪魔龙神.", portrait = "head\\天宫\\029.Img", id = "b53b9dcc417cb64aea675dd0")
+                @67 say("守阵一族--罗刹", "少侠还是多请点帮手来协助你吧.", portrait = "head\\天宫\\029.Img", id = "a7b09c75bfab50a06b28eed1")
+                @68 ResetKillNum($邪魔龙神)
+                @69 AddTaskLog("消灭邪魔龙神")
+                @70 run_task("\\Task\\杭州城\\龙神三护卫奖励.txt", target = "task\\杭州城\\龙神三护卫奖励.txt", resolution = "resolved")
+                @71 return
+            } @72
+            @74 if ($Sel == 2) {
+                @75 say("守阵一族--罗刹", "看来我对少侠的期望真是太高了", portrait = "head\\天宫\\029.Img", id = "76e595abb291ef8a7b18b9f4")
+                @76 return
+            } @77
+            @79 return
+        } @80
+        @82 if ($龙神三护卫 == 3) {
+            @83 if ($邪魔龙神 < 1) {
+                @84 say("守阵一族--罗刹", "祝少侠此去成功收服那邪魔龙神.", portrait = "head\\天宫\\029.Img", id = "4554f9b4a8f855a84db484a1")
+                @85 return
+            } @86
+            @88 say("守阵一族--罗刹", "终于成功了.少侠可真是后生可畏啊.邪魔龙神终于收服了.希望少侠能够到<color=255,128,0>天台山</color>去与我师傅<color=255,128,0>守阵一族--万象</color>会面.", portrait = "head\\天宫\\029.Img", id = "2f7c225e8d965d0338569e57")
+            @89 run_task("\\Task\\杭州城\\龙神三护卫奖励.txt", target = "task\\杭州城\\龙神三护卫奖励.txt", resolution = "resolved")
+            @90 return
+        } @91
+        @93 if ($龙神三护卫 == 4) {
+            @94 say("守阵一族--罗刹", "快去找我师傅<color=255,128,0>守阵一族--万象</color>吧，他就在天台山.", portrait = "head\\天宫\\029.Img", id = "dcef1e466e7d7599d496b6fc")
+            @95 return
+        } @96
+        @98 if ($龙神三护卫 > 4) {
+            @99 say("守阵一族--罗刹", "少侠在八卦秘阵时刻都不能放松警惕啊!一不小心就会小命不保.", portrait = "head\\天宫\\029.Img", id = "7d32646a2d39b040212526de")
+            @100 return
+        } @101
+    } @103
+}

@@ -1,0 +1,19 @@
+// Migrated from task\删除任务\南湘之戒.txt
+#[source(path = "Usr/GameServer/Task/删除任务/南湘之戒.txt", sha256 = "b08357f1fb6228b9f923e86b385eb4cfbeca9681c1993e68cf051b789aa99eff", bytes = 420, encoding = "utf-8-sig")]
+script server "task\\删除任务\\南湘之戒.txt" vpath "\\Task\\删除任务\\南湘之戒.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($魔种初踪)
+        @3 if ($魔种初踪 >= 5) {
+            @4 return
+        } @5
+        @6 DeleTaskLog($风波无定)
+        @7 DeleTaskLog($南湘之戒)
+        @8 DeleTaskLog($玉剑青桐)
+        @9 DeleTaskLog($魔种初踪)
+        @10 SendMsgToSpc("此任务已重置，请找慧明方丈重新接此篇任务！")
+        @11 SetTaskVar($风波无定, 0)
+        @12 SetTaskVar($南湘之戒, 0)
+        @13 SetTaskVar($玉剑青桐, 0)
+        @14 SetTaskVar($魔种初踪, 0)
+    } @15
+}

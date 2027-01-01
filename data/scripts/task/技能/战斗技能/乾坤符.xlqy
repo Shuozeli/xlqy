@@ -1,0 +1,8 @@
+// Migrated from task\技能\战斗技能\乾坤符.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/乾坤符.txt", sha256 = "3131b912753d5c8a9d6a48182336e305afc59a8c29bf94df7cc7f37893749204", bytes = 104, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\乾坤符.txt" vpath "\\Task\\技能\\战斗技能\\乾坤符.txt" {
+    @1 proc Main {
+        @3 AddSkill("\\Skill\\道家\\符术\\001.txt")
+        @4 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @5
+}

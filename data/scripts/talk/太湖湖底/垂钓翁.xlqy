@@ -1,0 +1,69 @@
+// Migrated from talk\太湖湖底\垂钓翁.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\太湖湖底\\垂钓翁.txt", sha256 = "4b9c1f493fd6669188edbd054aa895638aaa6e81be050c264349c99f7c8eb2cb", bytes = 2278, encoding = "gb18030")]
+on_talk npc("太湖湖底/垂钓翁") id "talk\\太湖湖底\\垂钓翁.txt" vpath "\\Talk\\太湖湖底\\垂钓翁.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("湖底渔翁", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("垂钓翁", "湖底的宝贝如此多?此间乐,不思蜀也!", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "b4d66b2deae529d7ab45767e")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 42) {
+            @9 say("垂钓翁", "明月何时照我还?", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "097fb5d88fc2c856abea3ecf")
+            @10 return
+        } @11
+        @13 if ($湖底渔翁 == 0) {
+            @14 say("垂钓翁", "稀客,稀客,莫不是我能回去了?", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "e07724ca04dbba4760cdbb77")
+            @15 say("主角", "老伯这是?", portrait = "主角", id = "7002dca2e251a9077de4a88b")
+            @16 say("垂钓翁", "我一个月前在太湖泛舟垂钓,被一条大鱼拉进了水里.本来以为自己死定了,谁知这里却有气孔与湖面相通,老夫以生鱼充饥,侥幸不死啊.", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "059edecdbfc50ebee6096ac9")
+            @17 say("主角", "那老伯为何不回到岸上呢?", portrait = "主角", id = "b2ba4ad06cd4eb6a10b788ab")
+            @18 say("垂钓翁", "老夫不会武功,走不出这条湖底通道啊.你年纪轻,一身的力气,愿不愿意帮老夫清理这些虾兵蟹将呢?", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "c19e546464e209e70ea6b3e9")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "dca5eaaacf5821d402dbd566", [1 => ("1ea428d5e7034b3ca0701edf", "好吧，我正好活动活动筋骨!"), 2 => ("44387a99222e27a3e9712b64", "现在不行,我有急事要办.")], args = ["主角", "主角", "好吧，我正好活动活动筋骨!", "现在不行,我有急事要办.", ""])
+            @20 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 say("垂钓翁", "帮我清理<color=255,128,0>10棵水草,6只田螺,4只螃蟹,2只龙虾</color>,老夫便能突围了.", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "b21fbb217bc57c3f1611f0eb")
+                @23 say("主角", "这么复杂?我该不会是上了贼船吧?", portrait = "主角", id = "9cd0f082bf948c5b503a4502")
+                @24 ResetKillNum($水草)
+                @25 ResetKillNum($田螺)
+                @26 ResetKillNum($螃蟹)
+                @27 ResetKillNum($龙虾)
+                @28 SetTaskVar($湖底渔翁, 1)
+                @29 AddTaskLog("湖底渔翁")
+                @30 run_task("\\Task\\杭州城\\垂钓翁的奖励.txt", target = "task\\杭州城\\垂钓翁的奖励.txt", resolution = "resolved")
+                @31 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @32 return
+            } @33
+            @34 if ($Sel == 2) {
+                @35 say("垂钓翁", "年轻人真不仗义!莫非要看老夫困死在这?", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "f2729ba2da16350add297a4c")
+                @36 return
+            } @37
+            @38 return
+        } @39
+        @41 if ($湖底渔翁 == 1) {
+            @42 if ($水草 < 10) {
+                @43 say("垂钓翁", "你这么久还没处理掉<color=255,128,0>10棵水草</color>吗?真是一代不如一代!", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "3e96a3f3c374a319b080e7c5")
+                @44 return
+            } @45
+            @46 if ($田螺 < 6) {
+                @47 say("垂钓翁", "你这么久还没处理掉<color=255,128,0>6只田螺</color>吗?真是一代不如一代!", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "93cf1d311733358dfe11811a")
+                @48 return
+            } @49
+            @50 if ($螃蟹 < 4) {
+                @51 say("垂钓翁", "你这么久还没处理掉<color=255,128,0>4只螃蟹</color>吗?真是一代不如一代!", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "3ed5fed24e9e59e89791952b")
+                @52 return
+            } @53
+            @54 if ($龙虾 < 2) {
+                @55 say("垂钓翁", "你这么久还没处理掉<color=255,128,0>2只龙虾</color>吗?真是一代不如一代!", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "b8c0162f5d34c8707a4762cb")
+                @56 return
+            } @57
+            @58 say("垂钓翁", "道路畅通了?待老夫捡捡湖底的宝贝就回去.", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "9244f1d6659844912effaa55")
+            @59 SetTaskVar($湖底渔翁, 2)
+            @60 run_task("\\Task\\杭州城\\垂钓翁的奖励.txt", target = "task\\杭州城\\垂钓翁的奖励.txt", resolution = "resolved")
+            @62 return
+        } @63
+        @65 if ($湖底渔翁 > 1) {
+            @66 say("垂钓翁", "湖底的宝贝如此多?此间乐,不思蜀也!", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "a8f17f89b6ba3f3603053ad4")
+            @67 return
+        } @68
+    } @69
+}

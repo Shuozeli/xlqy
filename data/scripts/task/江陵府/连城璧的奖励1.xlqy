@@ -1,0 +1,20 @@
+// Migrated from task\江陵府\连城璧的奖励1.txt
+#[source(path = "Usr/GameServer/Task/江陵府/连城璧的奖励1.txt", sha256 = "2a7ab14086ea4120a107413d15ec21acf5c41b3a27b5be32e295e9f79e7335b0", bytes = 294, encoding = "utf-8-sig")]
+script server "task\\江陵府\\连城璧的奖励1.txt" vpath "\\Task\\江陵府\\连城璧的奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($曾经沧海难为水)
+        @8 if ($曾经沧海难为水 == 0) {
+            @9 if ($连城璧 == 1) {
+                @10 GiveItem("连城璧的佩剑", 1)
+                @11 SetTaskLog($曾经沧海难为水, 2)
+                @12 SetTaskVar($曾经沧海难为水, 2)
+                @13 return
+            } @14
+            @15 return
+        } @16
+    } @17
+}

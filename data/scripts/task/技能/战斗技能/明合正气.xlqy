@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\明合正气.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/明合正气.txt", sha256 = "f93a658ecbe2f499b03cf10afc5a2227f09e27e3b3b25bf9c04d54174e06bfd7", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\明合正气.txt" vpath "\\Task\\技能\\战斗技能\\明合正气.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @9 AddSkill("\\Skill\\释家\\密宗\\012.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

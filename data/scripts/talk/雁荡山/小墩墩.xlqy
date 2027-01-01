@@ -1,0 +1,18 @@
+// Migrated from talk\雁荡山\小墩墩.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/雁荡山/小墩墩.txt", sha256 = "a927b0e7f302b61b6427855b6e5f6445f2ff7e13b50de07cdf5ad41c03085164", bytes = 685, encoding = "utf-8-sig")]
+on_talk npc("雁荡山/小墩墩") id "talk\\雁荡山\\小墩墩.txt" vpath "\\Talk\\雁荡山\\小墩墩.txt" {
+    @1 proc Main {
+        @2 if ($铁匠的烦恼 < 3) {
+            @3 say("小墩墩", "嘘！不要让我妈妈发现了。", portrait = "\\Head\\城镇\\小孩\\009.Img", id = "e6afcf938320c685e3ba1fff")
+            @4 return
+        } @5
+        @7 if ($铁匠的烦恼 == 3) {
+            @8 say("小墩墩", "哇，哥哥好厉害哦，我藏在这里你都找得到，妈妈最笨了，每次都找不到！", portrait = "\\Head\\城镇\\小孩\\009.Img", id = "b15563c5031deff1fa200bcb")
+            @9 say("主角", "小墩墩，妈妈现在到处在找你哦，她很着急呢！听话，赶快回家哦！", portrait = "主角", id = "e5ba35e07c2bde5f98539e5f")
+            @10 say("小墩墩", "哦，好，我这就回去！谢谢你告诉我！", portrait = "\\Head\\城镇\\小孩\\009.Img", id = "e3d2e282a9bcb8f32c6107f7")
+            @11 run_task("\\Task\\杭州城\\小兰奖励.txt", target = "task\\杭州城\\小兰奖励.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @14 say("小墩墩", "嗯,我马上就回去!", portrait = "\\Head\\城镇\\小孩\\009.Img", id = "4c3983f0fd99c5eeba5e9ad4")
+    } @16
+}

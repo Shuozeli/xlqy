@@ -9,6 +9,11 @@ on_use item("休书") id "task\\物品\\休书.txt" vpath "\\Task\\物品\\休�
             @5 UseItem(0)
             @6 return
         } @7
+        @8 WarnOfDivorce("task\\物品\\休书.txt")
+        @8 if ($DivorceGoesOn == 0) {
+            @5 UseItem(0)
+            @8 return
+        } @8
         @8 FreeMarry()
         @9 UseItem(1)
         @10 AddEffect("\\Skill\\效果\\任务\\002.txt")

@@ -1,0 +1,64 @@
+// Migrated from talk\天台山\柳魂道人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天台山/柳魂道人.txt", sha256 = "0c091bc3ff458b23006c6889bb737728968f299dc68e99714b9cc596d81efa1e", bytes = 3247, encoding = "utf-8-sig")]
+on_talk npc("天台山/柳魂道人") id "talk\\天台山\\柳魂道人.txt" vpath "\\Talk\\天台山\\柳魂道人.txt" {
+    @1 proc Main {
+        @3 if ($无奈之举 == 1) {
+            @4 say("柳魂道人", "可是我没有固魂之符的材料了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "5380d74fa720db99da0b8170")
+            @5 say("主角", "那我帮你找吧。", portrait = "主角", id = "1a36d3ea2622d97fee195d65")
+            @6 say("柳魂道人", "好吧。你帮我从天目山小妖精那里夺回30个小妖角。还得从花雨洞蜘蛛那里给我剥来20张蛛丝。", portrait = "\\Head\\城镇\\老板\\024.img", id = "4b8808f54b4924f15f2d836f")
+            @7 run_task("\\task\\触发\\无奈之举奖励.txt", target = "task\\触发\\无奈之举奖励.txt", resolution = "resolved")
+            @8 return
+        } @9
+        @11 if ($无奈之举 == 2) {
+            @12 GetItem("小妖角", 30, $xyj)
+            @13 GetItem("蛛丝", 20, $zs)
+            @14 if ($xyj < 30) {
+                @15 say("柳魂道人", "小妖角的数量还不够呢.", portrait = "\\Head\\城镇\\老板\\024.img", id = "6c1e30c41294ee25fa3b7360")
+                @16 return
+            } @17
+            @18 if ($zs < 20) {
+                @19 say("柳魂道人", "蛛丝的数量还不够呢.", portrait = "\\Head\\城镇\\老板\\024.img", id = "21743bd5c9f65ac6c96b8e12")
+                @20 return
+            } @21
+            @22 say("主角", "你看这回总够了吧。", portrait = "主角", id = "d56374a79183b4a347451768")
+            @23 say("柳魂道人", "够是够了，不过我还需要一只杀人蜂来贮花魂啊。", portrait = "\\Head\\城镇\\老板\\024.img", id = "2315dbd9e4c95f441e20c5a3")
+            @24 say("主角", "好，我现在就去捉。", portrait = "主角", id = "57a8f1d3f89727e46b294ea6")
+            @25 run_task("\\task\\触发\\无奈之举奖励.txt", target = "task\\触发\\无奈之举奖励.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @29 if ($无奈之举 == 3) {
+            @30 GetItem("杀人蜂", 1, $srf)
+            @31 if ($srf < 1) {
+                @32 say("柳魂道人", "我要的杀人蜂还不够啊.", portrait = "\\Head\\城镇\\老板\\024.img", id = "f15488ad34f804b06b026073")
+                @33 return
+            } @34
+            @35 say("主角", "可算是给你抓到了。道长赶紧做吧。", portrait = "主角", id = "bfe874a02a68fa95c43c026b")
+            @36 say("柳魂道人", "好了，给你吧。可要收好了。我看你这年轻人还是挺善良的，我就送一点东西吧。", portrait = "\\Head\\城镇\\老板\\024.img", id = "2841aadbbae72de3dd5eac2b")
+            @37 run_task("\\task\\触发\\无奈之举奖励.txt", target = "task\\触发\\无奈之举奖励.txt", resolution = "resolved")
+            @38 return
+        } @39
+        @41 if ($烟魔的报复 == 1) {
+            @42 say("柳魂道人", "我正说要找你去那。", portrait = "\\Head\\城镇\\老板\\024.img", id = "2a0bf826c7a8dbc6023dc5ee")
+            @43 say("主角", "不知道长找我何事？", portrait = "主角", id = "93e989e5d34531324c7ef267")
+            @44 say("柳魂道人", "那西山老妖竟然有个结义兄弟叫烟魔。前一段时间你杀那西山老妖时正在闭关，不曾见的。这妖孽已出关就开始报复那些杀死他兄弟的人。你可要小心啊。", portrait = "\\Head\\城镇\\老板\\024.img", id = "c89cae4d0e765817cff56903")
+            @45 say("主角", "那简单我杀了这老妖便是了。有何可怕？就是不知他躲在何处。", portrait = "主角", id = "89e9263065702cb9c9e81e97")
+            @46 say("柳魂道人", "我刚才已占了一卦，那厮的手下炼魂在武夷山。你尽可去他那里查一查。若能夺得烟魔那厮的武器斩天断地棍的话，不知可否交于老朽。老朽拿去炼化一番。", portrait = "\\Head\\城镇\\老板\\024.img", id = "91453665520707ed943c42b3")
+            @47 say("主角", "好的，我这就前去.", portrait = "主角", id = "00bf9500ce785960e215f439")
+            @48 run_task("\\task\\触发\\烟魔报复奖励.txt", target = "task\\触发\\烟魔报复奖励.txt", resolution = "resolved")
+            @49 return
+        } @50
+        @52 if ($烟魔的报复 == 4) {
+            @53 GetItem("斩天断地棍", 1, $ztddg)
+            @54 if ($ztddg < 1) {
+                @55 say("柳魂道人", "斩天断地棍你没有找到么?", portrait = "\\Head\\城镇\\老板\\024.img", id = "05a72e1c41a4e02f1de8dd11")
+                @56 return
+            } @57
+            @58 say("柳魂道人", "年轻人，你这是怎么了？受了如此重的伤？", portrait = "\\Head\\城镇\\老板\\024.img", id = "261ae19126de47c3941a7c1c")
+            @59 say("主角", "道长，这是那妖孽的斩天断地棍", portrait = "主角", id = "bac90aaf745bc9293db1c088")
+            @60 say("柳魂道人", "年轻人为难你了。这是我的一点心意，你收好了。顺便我这里有些丹药可以祝你早日把伤养好。你收下吧。这是给张大贵的信,他看到信就明白，你是他的救命恩人了.", portrait = "\\Head\\城镇\\老板\\024.img", id = "43110e9acc50712578fa9ff8")
+            @61 run_task("\\task\\触发\\烟魔报复奖励.txt", target = "task\\触发\\烟魔报复奖励.txt", resolution = "resolved")
+            @62 return
+        } @63
+        @65 say("柳魂道人", "修炼终成果。", portrait = "\\Head\\城镇\\老板\\024.img", id = "b4b0b4c03d9dc52c26283e1c")
+    } @66
+}

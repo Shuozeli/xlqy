@@ -1,0 +1,18 @@
+// Migrated from talk\江陵府\丫鬟小玉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/丫鬟小玉.txt", sha256 = "34565d66fd89ba4512d8cd88c2323e404917f484a3c3e73d0fc094433fa033b8", bytes = 587, encoding = "utf-8-sig")]
+on_talk npc("江陵府/丫鬟小玉") id "talk\\江陵府\\丫鬟小玉.txt" vpath "\\Talk\\江陵府\\丫鬟小玉.txt" {
+    @1 proc Main {
+        @2 say("丫鬟小玉", "我们家老爷最喜欢结交朋友了，所以府上来往的客人很多，你也是来找老爷的吗？", portrait = "\\head\\城镇\\丫鬟\\003.img", id = "1484f520e53dafafafd29f67")
+        @3 say("主角", "我只是来看看。", portrait = "主角", id = "c05522f2b92f8450a345ba2c")
+        @4 GetSex($sex)
+        @5 if ($sex == 0) {
+            @6 say("丫鬟小玉", "难道你是来看我的吗？人家会不好意思的。", portrait = "\\head\\城镇\\丫鬟\\003.img", id = "40eb92f9a4b23e0210d4ea49")
+            @7 say("主角", "。。。。。。我想我还是先去找你们家老爷好了。", portrait = "主角", id = "7b36278880f7277250706263")
+            @8 return
+        } @9
+        @10 if ($sex == 1) {
+            @11 say("丫鬟小玉", "姑娘四处看看吧。", portrait = "\\head\\城镇\\丫鬟\\003.img", id = "027bc0a5a248145aade564e4")
+            @12 return
+        } @13
+    } @14
+}

@@ -1,0 +1,195 @@
+// Migrated from talk\江陵府\白坤子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/白坤子.txt", sha256 = "5fb0b41f9cc0548989667c3493ef4ee9408725e4e654fbb3ba6dd2f4c3a35bc5", bytes = 10437, encoding = "utf-8-sig")]
+on_talk npc("江陵府/白坤子") id "talk\\江陵府\\白坤子.txt" vpath "\\Talk\\江陵府\\白坤子.txt" {
+    @1 proc Main {
+        @3 GetClassType($ct)
+        @5 if ($ct == 0) {
+            @6 say("白坤子", "哼！终于让老小子吃了些苦头！", portrait = "\\Head\\天宫\\003.Img", id = "f903b7a2121177bb236db5c1")
+            @7 return
+        } @8
+        @10 if ($ct == 1) {
+            @11 call A
+            @12 return
+        } @13
+        @15 if ($ct == 2) {
+            @16 call B
+            @17 return
+        } @18
+    } @19
+    @23 proc A {
+        @25 if ($鹤发顽童 < 1) {
+            @26 say("白坤子", "嗯...还差一点，还差一点...", portrait = "\\Head\\天宫\\003.Img", id = "9de32e3e4c8ce9c3ae2a8a12")
+            @27 return
+        } @28
+        @30 if ($鹤发顽童 == 1) {
+            @31 GetItem("兰溪子的盒子", 1, $兰溪子的盒子)
+            @32 if ($兰溪子的盒子 < 1) {
+                @33 say("白坤子", "嗯...就差那么一点...", portrait = "\\Head\\天宫\\003.Img", id = "773cf2a1177ea1089179e38f")
+                @34 return
+            } @35
+            @36 say("主角", "老前辈，这个盒子是兰溪子前辈让我交给你的。", portrait = "主角", id = "5a10d9120b16c6f48b5c42bb")
+            @37 say("白坤子", "给我？给我...", portrait = "\\Head\\天宫\\003.Img", id = "7230a9fa0e4bc9b15c6415d4")
+            @38 AddEffect("\\Skill\\效果\\任务\\009.txt")
+            @39 say("主角", "前辈，你这是...", portrait = "主角", id = "799d3074177e65ed791bcc11")
+            @40 say("白坤子", "哈哈哈，这老小子想来坑我？没那么容易！上次在盒子里放只蛇，上上次是花蜘蛛，上上上次是跳跳豆……", portrait = "\\Head\\天宫\\003.Img", id = "3e581253b7653f118a8a5db2")
+            @41 say("主角", "这……", portrait = "主角", id = "cea666147af30be152416c19")
+            @42 say("白坤子", "不说了，接着吃我的面条。", portrait = "\\Head\\天宫\\003.Img", id = "ed57fa56cd664f44226a0e91")
+            @43 FadeOut()
+            @44 say("兰溪子", "哇！！！！！老白！！！", portrait = "\\Head\\天宫\\080.Img", id = "9ee5b551710e9fd9d26ead75")
+            @45 FadeIn()
+            @46 say("白坤子", "哇！混蛋！面条都吃到鼻子里去了！", portrait = "\\Head\\天宫\\003.Img", id = "353dfec48bf034a70be352aa")
+            @47 say("兰溪子", "哈哈哈，笑死我了！", portrait = "\\Head\\天宫\\080.Img", id = "f79d43763df5aa2d04d0386d")
+            @48 say("白坤子", "你给我出来，你这个老小子又来吓唬我！你躲到哪了？", portrait = "\\Head\\天宫\\003.Img", id = "7c86b0a7bfb0ca4f53eae497")
+            @49 AddEffect("\\Skill\\效果\\任务\\008.txt")
+            @50 say("兰溪子", "哈哈哈，打不着！怎么样啊？我的隐身术不错吧！", portrait = "\\Head\\天宫\\080.Img", id = "256ec114ed4ba36f5dea0b0e")
+            @51 say("主角", "前辈一直隐身跟着我？", portrait = "主角", id = "a22b28e1d29a42c5a3268125")
+            @52 say("兰溪子", "哈哈哈，老白的面条吃了一鼻子！笑死我了！过瘾！真过瘾！", portrait = "\\Head\\天宫\\080.Img", id = "c8cdd9189fac37cf0a575ae2")
+            @53 say("白坤子", "老小子，你给我等着！", portrait = "\\Head\\天宫\\003.Img", id = "39bd7a6ad1ed48916404f094")
+            @54 say("兰溪子", "对了，你刚才说要找我借什么东西来着？", portrait = "\\Head\\天宫\\080.Img", id = "157fe6d337c240b642069ffe")
+            @55 say("主角", "黄雷子前辈的铜雀台，我有个朋友要借用一下。", portrait = "主角", id = "da7f3bb97e20eda63cb868a9")
+            @56 say("兰溪子", "拿去，拿去，反正我已经爽够了！", portrait = "\\Head\\天宫\\080.Img", id = "ff70de60a607e3d654666cc9")
+            @57 say("主角", "对了，前辈，还有另外两座飞仙台，前辈知道在哪里吗？", portrait = "主角", id = "4d2a44d4f3f644fc33461593")
+            @58 say("兰溪子", "<color=255,128,64>白鹤台</color>在<color=255,128,64>黑炎子</color>那里，<color=255,128,64>青雉台</color>你找<color=255,128,64>白坤子</color>要吧！", portrait = "\\Head\\天宫\\080.Img", id = "eb108851d2aebbd81880b94a")
+            @59 say("白坤子", "老小子看打！", portrait = "\\Head\\天宫\\003.Img", id = "a321f2c498bb702c1ee645b0")
+            @60 say("兰溪子", "糟糕，被发现了！你自己和老白交涉，我先开溜了！", portrait = "\\Head\\天宫\\080.Img", id = "b2cb8a9cc031956cf438bc73")
+            @61 say("主角", "前辈！前辈！（唉！溜得还真快！这烫手的山芋居然交给我了！）", portrait = "主角", id = "66eb84cbe8ad0a6b8d0a556f")
+            @62 run_task("\\Task\\主线任务\\鹤发顽童奖励.txt", target = "task\\主线任务\\鹤发顽童奖励.txt", resolution = "resolved")
+            @63 SetTaskVar($鹤发顽童, 2)
+            @64 return
+        } @65
+        @67 if ($其人之道 == 0) {
+            @68 say("白坤子", "你和兰溪子那老小子串通来害我，还想找我借东西，门都没有！", portrait = "\\Head\\天宫\\003.Img", id = "bfa4e8f9c43df17f1ceede7c")
+            @69 say("主角", "（失声恸哭）前辈，我知错了，我只是来送东西，没想到兰溪子前辈来这一手啊！求您老把青雉台借我一用吧！", portrait = "主角", id = "0bf10d3885b4dc0404cc68ab")
+            @70 say("白坤子", "你还喊他前辈？气死我了！不借！不借！", portrait = "\\Head\\天宫\\003.Img", id = "56df77f862523c242c795dc1")
+            @71 say("主角", "求您老给我个赎罪的机会吧。", portrait = "主角", id = "90e2c0db0d56e236f9674321")
+            @72 say("白坤子", "那好，你跟着我喊：老小子兰溪子是混球！", portrait = "\\Head\\天宫\\003.Img", id = "41a68324da69143eb3c02aa2")
+            @73 say("主角", "这……", portrait = "主角", id = "a32d1ddd77d03b48affc2197")
+            @74 say("白坤子", "不喊？好，那由你吧！", portrait = "\\Head\\天宫\\003.Img", id = "58260c8d3022fb2ad8fcee7a")
+            @75 prompt_choice(speaker = "主角", portrait = "主角", id = "1f9d13b115ed784a296e79e2", [1 => ("c01a4fc09e3b47beff96af35", "老小子兰溪子是混球！"), 2 => ("02bbadf2eed23a99658d0008", "我实在说不出口啊！")], args = ["主角", "主角", "老小子兰溪子是混球！", "我实在说不出口啊！", ""])
+            @76 read_choice($Sel)
+            @77 if ($Sel == 1) {
+                @78 say("白坤子", "哈哈哈，喊得好，没事经常在公聊里喊喊，让这老小子欺负我！", portrait = "\\Head\\天宫\\003.Img", id = "1f431e766543de13f08c818e")
+                @79 say("主角", "前辈，那青雉台……", portrait = "主角", id = "0f4c5423c5e22518b89c5d3d")
+                @80 say("白坤子", "你去给我抓<color=255,128,64>8颗蝎子丹</color>和<color=255,128,64>8颗蜈蚣丹</color>来，我也要吓唬吓唬兰溪子那个老小子。", portrait = "\\Head\\天宫\\003.Img", id = "0b0cbfc524104ed288857ad0")
+                @81 say("主角", "好吧，我又要跑一趟<color=255,128,64>武陵源</color>了！", portrait = "主角", id = "de0e226c6b1bec21547f6c86")
+                @82 say("白坤子", "少罗嗦！想要青雉台就快去。", portrait = "\\Head\\天宫\\003.Img", id = "3395c2ce371fb778cfa378eb")
+                @83 say("主角", "是！是！", portrait = "主角", id = "3ec0a1d2767453bc708837db")
+                @84 AddTaskLog("其人之道")
+                @85 SetTaskVar($其人之道, 1)
+                @86 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @87 return
+            } @88
+            @89 if ($Sel == 2) {
+                @90 say("白坤子", "那你看着办吧！青雉台啊，青雉台……", portrait = "\\Head\\天宫\\003.Img", id = "5ae59d6e72fe12d908918325")
+                @91 return
+            } @92
+            @93 return
+        } @94
+        @96 if ($其人之道 == 1) {
+            @97 GetItem("蜈蚣丹", 8, $蜈蚣丹)
+            @98 if ($蜈蚣丹 < 8) {
+                @99 say("白坤子", "蜈蚣丹的数量还不够啊。", portrait = "\\Head\\天宫\\003.Img", id = "dd2cdc36c22d45f0eae7e14d")
+                @100 return
+            } @101
+            @102 GetItem("蝎子丹", 8, $蝎子丹)
+            @103 if ($蝎子丹 < 8) {
+                @104 say("白坤子", "蝎子丹的数量还不够啊。", portrait = "\\Head\\天宫\\003.Img", id = "417a764e5d5796726927add4")
+                @105 return
+            } @106
+            @107 say("白坤子", "这就是你弄来的毒虫丹？真是恶心！", portrait = "\\Head\\天宫\\003.Img", id = "8ed11ef2a18b3c9be23ef0f2")
+            @108 say("主角", "是！（原来这个老头害怕虫子。）", portrait = "主角", id = "e99fdce8d3e94cc8344cbc73")
+            @109 say("白坤子", "我这有一袋痒粉，你去放到那老小子的椅子上。", portrait = "\\Head\\天宫\\003.Img", id = "e339d1be45a23178cf7fd4b3")
+            @110 say("主角", "啊！那我被发现怎么办？", portrait = "主角", id = "6dd7d64cfeeec8a2efd889ff")
+            @111 say("白坤子", "你不会机灵点？快去，快去！", portrait = "\\Head\\天宫\\003.Img", id = "a5b7197430201be28bdb8759")
+            @112 say("主角", "好...（唉！最近怎么净赶上倒霉的事！）", portrait = "主角", id = "5b6417f3793b485396251876")
+            @113 run_task("\\Task\\主线任务\\其人之道奖励.txt", target = "task\\主线任务\\其人之道奖励.txt", resolution = "resolved")
+            @114 SetTaskVar($其人之道, 2)
+            @115 return
+        } @116
+        @118 if ($其人之道 == 3) {
+            @119 say("主角", "事情办妥了。", portrait = "主角", id = "c87b1ecc816cc7ca5dd69aff")
+            @120 say("白坤子", "哈哈，兰溪子那个老小子，让你也尝尝被捉弄的滋味。我把五毒盒也做好了，这就去找那老小子的晦气。青雉台拿去，<color=255,128,64>白鹤台</color>去找<color=255,128,64>黑炎子</color>要吧！", portrait = "\\Head\\天宫\\003.Img", id = "977d302b43faaf80a872c079")
+            @121 say("主角", "多谢前辈成全！", portrait = "主角", id = "983395b2579dd680a2b8b61c")
+            @122 run_task("\\Task\\主线任务\\其人之道奖励.txt", target = "task\\主线任务\\其人之道奖励.txt", resolution = "resolved")
+            @123 SetTaskVar($其人之道, 4)
+            @124 return
+        } @125
+        @127 if ($其人之道 > 3) {
+            @128 say("白坤子", "想要<color=255,128,64>白鹤台</color>就去找<color=255,128,64>黑炎子</color>！我忙得很，没空跟你罗嗦！", portrait = "\\Head\\天宫\\003.Img", id = "addcad73bcf219c0cc6bdd56")
+            @129 return
+        } @130
+    } @132
+    @135 proc B {
+        @137 if ($花露凝心 < 2) {
+            @138 say("白坤子", "哼！终于让老小子吃了些苦头！", portrait = "\\Head\\天宫\\003.Img", id = "ef454fe1592c4350d77ca4ad")
+            @139 return
+        } @140
+        @142 if ($有怨必报 == 0) {
+            @143 say("白坤子", "哼！终于让老小子吃了些苦头！", portrait = "\\Head\\天宫\\003.Img", id = "08af69531630bad6109bc430")
+            @144 say("主角", "这位前辈……", portrait = "主角", id = "7f21c38ad711f744baa6133c")
+            @145 say("白坤子", "不过事情还没有完！我在江陵府算是出糗出大了！还要再扳回来一局！", portrait = "\\Head\\天宫\\003.Img", id = "5e14a70df146d3483eeb086c")
+            @146 say("主角", "前辈！！！", portrait = "主角", id = "d33d877be3fc36080cba3dff")
+            @147 say("白坤子", "哇--你是谁？什么时候冒出来的？", portrait = "\\Head\\天宫\\003.Img", id = "848755055dad9bdb29251568")
+            @148 say("主角", "请前辈加入我们魔界！", portrait = "主角", id = "d77fa702835906a229c622d5")
+            @149 say("白坤子", "什么！这么直接的要求我！你的胆子倒不小！", portrait = "\\Head\\天宫\\003.Img", id = "424b8227133df68f60ec393e")
+            @150 say("主角", "兰溪子前辈已经加入了，如果白前辈比兰溪子前辈胆量小，那只当我没有说过！", portrait = "主角", id = "97286e1073232c108a3c9798")
+            @151 say("白坤子", "混账！那老小子算什么！我比他胆子大十倍！不！一百倍！加入就加入，我白坤子怕过谁啊？不过你要先帮我做件事！", portrait = "\\Head\\天宫\\003.Img", id = "f3da2cf10583f3ddab650d34")
+            @152 prompt_choice(speaker = "主角", portrait = "主角", id = "41aab1f8cf4c56a3eefdebf9", [1 => ("01ef39a82b8813075b2c86ba", "请白前辈吩咐！"), 2 => ("278dc889ad84311598a19023", "白前辈没胆量就算了！")], args = ["主角", "主角", "请白前辈吩咐！", "白前辈没胆量就算了！", ""])
+            @153 read_choice($Sel)
+            @154 if ($Sel == 1) {
+                @155 say("白坤子", "我做了个五毒盒，正打算弄到老小子那去。", portrait = "\\Head\\天宫\\003.Img", id = "0dd4a2b80dcd44ca4ea99ff0")
+                @156 say("主角", "我愿帮白前辈跑腿。", portrait = "主角", id = "5c7c5386c342b77108750731")
+                @157 say("白坤子", "用不着！我自己会去，你去给我找一件隐身斗篷来！", portrait = "\\Head\\天宫\\003.Img", id = "abee855e543878dd2be842a3")
+                @158 say("主角", "隐身斗篷？江湖上没听过有这么一号宝物。", portrait = "主角", id = "081ee86f949ffbf5a9966634")
+                @159 say("白坤子", "我看过《宝物通典》，书上记载着隐身斗篷的制造方法，只要把<color=255,128,0>七根黑鹰羽和七根猎鹰羽</color>缝在斗篷上施法就可以了。你现在就去找这些羽毛！", portrait = "\\Head\\天宫\\003.Img", id = "daefe0cdf8426e0c81b359a9")
+                @160 say("主角", "（什么和什么啊？这样就能隐身？简直无稽之谈！）", portrait = "主角", id = "8f4f5919e2469d8310d3b90e")
+                @161 SetTaskVar($有怨必报, 1)
+                @162 AddTaskLog("有怨必报")
+                @163 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @164 return
+            } @165
+            @166 if ($Sel == 2) {
+                @167 say("白坤子", "你少在这激我！我不欢迎你。送客！", portrait = "\\Head\\天宫\\003.Img", id = "e2f2e968e76b657d92a675bb")
+                @168 return
+            } @169
+        } @170
+        @171 if ($有怨必报 == 1) {
+            @172 GetItem("黑鹰羽", 7, $hyy)
+            @173 GetItem("猎鹰羽", 7, $lyy)
+            @174 if ($hyy < 7) {
+                @175 say("白坤子", "年轻人真不让人省心！难道还要我告诉你这些羽毛要去武当山找吗？", portrait = "\\Head\\天宫\\003.Img", id = "383457fdbdf0ff8ed27c7331")
+                @176 return
+            } @177
+            @178 if ($lyy < 7) {
+                @179 say("白坤子", "年轻人真不让人省心！难道还要我告诉你这些羽毛要去武当山找吗？", portrait = "\\Head\\天宫\\003.Img", id = "bc9f2adbc0131f57526cb7fe")
+                @180 return
+            } @181
+            @182 say("白坤子", "好了，这里没有你什么事了！我说话算数！", portrait = "\\Head\\天宫\\003.Img", id = "8e160d07b6f54e2e2697a687")
+            @183 say("主角", "欢迎前辈加盟！好了，下一个是--黄雷子！", portrait = "主角", id = "e5b51e84d5204378cfe44827")
+            @184 run_task("\\Task\\主线任务\\有怨必报的奖励.txt", target = "task\\主线任务\\有怨必报的奖励.txt", resolution = "resolved")
+            @185 return
+        } @186
+        @187 if ($有怨必报 > 1) {
+            @188 if ($长舌八卦 < 1) {
+                @189 say("白坤子", "老小子，这就让你尝尝五毒盒的厉害！", portrait = "\\Head\\天宫\\003.Img", id = "4f4e58c26ea4c13453d4accd")
+                @190 say("主角", "好了，下一个是--黄雷子！", portrait = "主角", id = "98e1428da1623eb6510f7267")
+                @191 return
+            } @192
+            @193 if ($长舌八卦 == 1) {
+                @194 say("白坤子", "哎哟，疼！老小子真能下狠手！", portrait = "\\Head\\天宫\\003.Img", id = "e9de7e206787b3c4e19e2357")
+                @195 say("主角", "前辈不要紧吧？", portrait = "主角", id = "355e6c2310f6e87a3c2208d2")
+                @196 say("白坤子", "是你？都是你！我这顿打有一半是你害的！", portrait = "\\Head\\天宫\\003.Img", id = "e9016922d630385855e7c8e3")
+                @197 say("主角", "这--这从何说起？我这次来是找前辈借《宝物通典》的。", portrait = "主角", id = "0148ae918013dbfe0e51f574")
+                @198 say("白坤子", "你还敢提！那本破书！也不知道是谁写的！我把它烧了！", portrait = "\\Head\\天宫\\003.Img", id = "011e8424677adc14c5ad3e74")
+                @199 say("主角", "啊？烧了！前辈那本书从哪得来的？", portrait = "主角", id = "d507ac8a3e736a48070c24f1")
+                @200 say("白坤子", "洞庭湖有个混蛋周生送我的，我伤好了再去找他算账！", portrait = "\\Head\\天宫\\003.Img", id = "d8af4d4de09f2dd25eb83a04")
+                @201 run_task("\\Task\\主线任务\\长舌八卦的奖励.txt", target = "task\\主线任务\\长舌八卦的奖励.txt", resolution = "resolved")
+                @202 return
+            } @203
+            @204 if ($长舌八卦 > 1) {
+                @205 say("白坤子", "哼！什么《宝物通典》？根本就是骗子！我伤好了非去洞庭湖找混蛋周生算账！", portrait = "\\Head\\天宫\\003.Img", id = "d400c083cfa45fc554993701")
+                @206 return
+            } @207
+        } @208
+    } @209
+}

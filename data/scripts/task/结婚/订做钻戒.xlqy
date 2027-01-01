@@ -13,6 +13,12 @@ script server "task\\结婚\\订做钻戒.txt" vpath "\\Task\\结婚\\订做钻�
         } @10
         @13 GetTaskLog($结婚戒指)
         @14 if ($结婚戒指 == 0) {
+            @15 HadWeddingRing()
+            @15 if ($PaidBefore == 1) {
+                @16 SetTaskLog($结婚戒指, 2)
+                @17 SetTaskVar($结婚戒指, 1)
+                @18 return
+            } @15
             @15 TakeGold(1000)
             @16 SetTaskLog($结婚戒指, 1)
             @17 SetTaskVar($结婚戒指, 1)

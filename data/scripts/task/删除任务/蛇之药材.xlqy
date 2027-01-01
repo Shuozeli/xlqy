@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\蛇之药材.txt
+#[source(path = "Usr/GameServer/Task/删除任务/蛇之药材.txt", sha256 = "c2e714ca5d2996505475bf2b256a8d48b0b6038425e2dc21c25cf7845d02dadb", bytes = 308, encoding = "utf-8-sig")]
+script server "task\\删除任务\\蛇之药材.txt" vpath "\\Task\\删除任务\\蛇之药材.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($蛇之药材)
+        @3 if ($蛇之药材 < 1) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($蛇之药材)
+            @6 SetTaskVar($蛇之药材, 0)
+            @7 SendMsgToSpc("蛇之药材已删除")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

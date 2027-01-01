@@ -1,0 +1,101 @@
+// Migrated from talk\江陵府\岳无瑕.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/岳无瑕.txt", sha256 = "b72360084c0ccb186f4d22960eab99f60efbb4dbc8f765b17ebc2842bb2f590c", bytes = 4917, encoding = "utf-8-sig")]
+on_talk npc("江陵府/岳无瑕") id "talk\\江陵府\\岳无瑕.txt" vpath "\\Talk\\江陵府\\岳无瑕.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("瑕璧重圆", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("岳无瑕", "少侠的大恩大德我与连城璧一辈子也忘不了！", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "6562a6b035e380b68ac34359")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 56) {
+            @9 say("岳无瑕", "我的夫君啊，你到底去哪里了？", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "0ed722f86f97a0423ccb5b60")
+            @10 return
+        } @11
+        @13 if ($寻找连城璧 < 1) {
+            @14 say("岳无瑕", "少侠请留步，是否可愿听小女子一言？", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "08223269627b52d75145a204")
+            @15 say("主角", "小姐有事吗？", portrait = "主角", id = "5eaf3354e352a6f2330c986b")
+            @16 say("岳无瑕", "看少侠身手矫健，定是身怀绝艺之人。我的未婚夫<color=255,128,0>连城璧</color>一个月前去<color=255,128,0>洞庭湖底</color>寻找一件宝物，一直未归。奴家放心不下，但又手无缚鸡之力，想烦请少侠帮我寻找他的下落，不知道您是否能答应我的这个请求呢？", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "8fdf1d5f31b716d1dce92860")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "16d48181e90e9b4366b6182c", [1 => ("8f437210d18a2b64e5c684cb", "好吧,我帮你."), 2 => ("6afa06529020030953ac39f9", "我还有要事在身，没有时间帮你.")], args = ["主角", "主角", "好吧,我帮你.", "我还有要事在身，没有时间帮你.", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("主角", "我替你走这一趟，也算是功德一件.", portrait = "主角", id = "a2efcca6dbad4fe7fee1ec2d")
+                @21 say("岳无瑕", "多谢少侠。如果不能将他活着带回来，那带回他身上的一件东西也好。", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "a41dc04cca8876de5fd1b6f8")
+                @22 SetTaskVar($寻找连城璧, 1)
+                @23 AddTaskLog("寻找连城璧")
+                @24 ResetKillNum($连城璧)
+                @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @26 return
+            } @27
+            @28 if ($Sel == 2) {
+                @29 say("岳无瑕", "唉，又被拒绝了，我应该怎么办才好……", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "96796c618845674ed5d1c998")
+                @30 return
+            } @31
+            @32 return
+        } @33
+        @35 if ($寻找连城璧 == 1) {
+            @36 say("岳无瑕", "您还没有找到我的未婚夫吗连城璧？", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "fc6977857d8046c879a0a802")
+            @37 return
+        } @38
+        @40 if ($寻找连城璧 == 2) {
+            @41 GetItem("连城璧佩剑", 1, $pj)
+            @42 if ($pj < 1) {
+                @43 say("岳无瑕", "您还没有找到我的未婚夫吗连城璧？", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "07c032af20be0c57b054d099")
+                @44 return
+            } @45
+            @46 say("主角", "我在洞庭湖底找到了连城璧，但是似乎他不记得你啊，这是怎么回事？还说什么妻子是洞庭湖龙王的女儿？", portrait = "主角", id = "33f4cf610ade016e93ef88fc")
+            @47 say("岳无瑕", "我听说过洞庭湖底龙王和他的女儿的事，据说他们会一种法术能封印人的记忆。要破解这种法术需要两样东西，一样是让他刻骨铭心的东西，另一样是用<color=255,128,0>巫山云母</color>所制的镜子，这镜子据说能照出人的前世今生之事，叫做<color=255,128,0>往生之镜</color>。让他刻骨铭心的东西我这里有，可这面往生之镜你能去帮我弄来吗还需要少侠帮忙才行啊！", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "2eae57471d09afe0997d3b3c")
+            @48 say("主角", "好，帮人帮到底，如何才能找到这往生之镜呢？", portrait = "主角", id = "eb6de22143084512e8fb6eb4")
+            @49 say("岳无瑕", "<color=255,128,0>江陵府</color>有一位很有名的工匠，叫做<color=255,128,0>辛可鉴</color>，他会制造<color=255,128,0>往生之镜</color>。你去问问他该怎么做吧。", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "9283908d86d832cd1c0d953d")
+            @50 run_task("\\Task\\江陵府\\寻找连城璧奖励.txt", target = "task\\江陵府\\寻找连城璧奖励.txt", resolution = "resolved")
+            @51 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @52 SetTaskVar($寻找连城璧, 3)
+            @53 return
+        } @54
+        @56 if ($往生之镜 < 2) {
+            @57 if ($寻找连城璧 == 3) {
+                @58 say("岳无瑕", "<color=255,128,0>江陵府</color>有一位很有名的工匠，叫做<color=255,128,0>辛可鉴</color>，他会制造<color=255,128,0>往生之镜</color>。你去问问他该怎么做吧。", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "1f9cd440069d9dfbc332433c")
+                @59 return
+            } @60
+            @61 return
+        } @62
+        @69 if ($往生之镜 == 2) {
+            @70 GetItem("往生之镜", 1, $tmp)
+            @71 if ($tmp < 1) {
+                @72 say("岳无瑕", "往生之镜呢?", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "5770ce7d3f4c1aa7072b7342")
+                @73 return
+            } @74
+            @75 say("岳无瑕", "少侠真是厉害，真的弄到了往生之镜。", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "6627c9f5cf9c51832ed4c1b7")
+            @76 say("主角", "哪里哪里，举手之劳。", portrait = "主角", id = "a88c6cecd1dd841c356cbc6f")
+            @77 say("岳无瑕", "这是我的头钗，也是他送我的定情信物，这应该就算让他刻骨铭心的东西了吧。那就请您拿着这头钗和往生之镜去解开连城璧记忆的封印吧。", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "e9ceb8f0360418b6a6e65a6b")
+            @78 prompt_choice(speaker = "主角", portrait = "主角", id = "d8d37f5fa383362538034af8", [1 => ("a2d4e7911f5af1221b11d78c", "好，我这就去！"), 2 => ("728d6a37db650bcb937b01fd", "这样做不知道会有什么后果，我还是不去了.")], args = ["主角", "主角", "好，我这就去！", "这样做不知道会有什么后果，我还是不去了.", ""])
+            @79 read_choice($Sel)
+            @80 if ($Sel == 1) {
+                @81 say("岳无瑕", "少侠真好人。", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "d2d02780a9361627befa9b4d")
+                @82 run_task("\\Task\\江陵府\\往生之镜奖励.txt", target = "task\\江陵府\\往生之镜奖励.txt", resolution = "resolved")
+                @83 ResetKillNum($守卫虾兵甲)
+                @84 ResetKillNum($守卫虾兵乙)
+                @85 ResetKillNum($守卫虾兵丙)
+                @86 ResetKillNum($守卫虾兵丁)
+                @87 ResetKillNum($守卫虾兵戊)
+                @88 ResetKillNum($守卫虾兵己)
+                @90 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @91 SetTaskVar($往生之镜, 3)
+                @92 return
+            } @93
+            @94 if ($Sel == 2) {
+                @95 say("岳无瑕", "少侠你就不能帮人帮到底么？", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "d1a1fd1e89ae4b10a673895f")
+                @96 return
+            } @97
+            @98 return
+        } @99
+        @105 if ($瑕璧重圆 < 2) {
+            @106 say("岳无瑕", "连城璧还没有回来啊...", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "6eddbeeb3e34b2db1864b3b4")
+            @107 return
+        } @108
+        @110 if ($瑕璧重圆 >= 2) {
+            @111 say("岳无瑕", "少侠的大恩大德我与连城璧一辈子也忘不了！", portrait = "\\Head\\城镇\\小姐\\026.Img", id = "d1d4e44ee4259cb517b75630")
+            @112 return
+        } @113
+    } @115
+}

@@ -1,0 +1,40 @@
+// Migrated from task\宝箱\二级材料箱.txt
+#[source(path = "Usr/GameServer/Task/宝箱/二级材料箱.txt", sha256 = "c12d7ec21e1c581390a10bf9e3596eb1240846ce570266ed10bdcb5d29e8d29a", bytes = 614, encoding = "utf-8-sig")]
+script server "task\\宝箱\\二级材料箱.txt" vpath "\\Task\\宝箱\\二级材料箱.txt" {
+    @1 proc Main {
+        @3 if ($二级材料箱 == 0) {
+            @4 SendMsgToSpc("没有打开宝箱")
+            @5 return
+        } @6
+        @8 DelTaskLog($二级材料箱)
+        @9 Random($tmp, 5)
+        @10 if ($tmp == 1) {
+            @11 GiveItem("天兽令", 1)
+        } @12
+        @15 Random($ran, 8)
+        @16 if ($ran == 1) {
+            @17 GiveTaskItem("铝矿石", 2, 0, 0)
+        } @18
+        @19 if ($ran == 2) {
+            @20 GiveTaskItem("铅矿石", 2, 0, 0)
+        } @21
+        @22 if ($ran == 3) {
+            @23 GiveTaskItem("牛皮", 2, 0, 0)
+        } @24
+        @25 if ($ran == 4) {
+            @26 GiveTaskItem("羊皮", 2, 0, 0)
+        } @27
+        @28 if ($ran == 5) {
+            @29 GiveTaskItem("羊毛", 2, 0, 0)
+        } @30
+        @31 if ($ran == 6) {
+            @32 GiveTaskItem("牛筋", 2, 0, 0)
+        } @33
+        @34 if ($ran == 7) {
+            @35 GiveTaskItem("铜片", 2, 0, 0)
+        } @36
+        @37 if ($ran == 8) {
+            @38 GiveTaskItem("闪光珍珠", 2, 0, 0)
+        } @39
+    } @40
+}

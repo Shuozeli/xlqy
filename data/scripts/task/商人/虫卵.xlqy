@@ -1,0 +1,13 @@
+// Migrated from task\商人\虫卵.txt
+#[source(path = "Usr/GameServer/Task/商人/虫卵.txt", sha256 = "a9268b59c4cff674f55110274c91d9d1a6c93909c4c811070732a93e3efb30ef", bytes = 134, encoding = "utf-8-sig")]
+script server "task\\商人\\虫卵.txt" vpath "\\Task\\商人\\虫卵.txt" {
+    @1 proc Main {
+        @2 GetItem("虫卵", 20, $tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeItem("虫卵", 20)
+        @7 DelTaskLog($虫卵)
+        @8 GiveGold(150)
+    } @9
+}

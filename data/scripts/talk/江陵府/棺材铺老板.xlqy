@@ -1,0 +1,39 @@
+// Migrated from talk\江陵府\棺材铺老板.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/棺材铺老板.txt", sha256 = "7648e253c406367c1ae6d58a20d2ff1ca502fe187db33e6cda5cf7e54550ea18", bytes = 1726, encoding = "utf-8-sig")]
+on_talk npc("江陵府/棺材铺老板") id "talk\\江陵府\\棺材铺老板.txt" vpath "\\Talk\\江陵府\\棺材铺老板.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 53) {
+            @4 say("棺材铺老板", "...", portrait = "\\Head\\城镇\\老板\\024.Img", id = "e76fa2001dfe8038e205c44f")
+            @5 return
+        } @6
+        @8 if ($紫檀棺木 == 1) {
+            @9 say("主角", "老板,我要两套上好的棺材,多少银两?", portrait = "主角", id = "e7625f550632520b6217ef52")
+            @10 say("棺材铺老板", "客官,很不巧,我们店里的好木材一个月以前就已经用完了.不知什么原因,最近进来的木料材质非常差,只能凑合钉成下等棺材.客官一定要好棺木的话,可以自己找木材来我们店里加工.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "6a7134c8cf04d005bf425fdc")
+            @11 say("主角", "在哪里能找到好木材?", portrait = "主角", id = "c8e490a894de1bb73d20a53b")
+            @12 say("棺材铺老板", "双溪舴艋舟,傍水紫檀秋.欲求良等木,须向武陵头.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "0aa34dd82e40c4f98269badc")
+            @13 say("主角", "是武陵源吗?", portrait = "主角", id = "c4fb2f46870f0983bc050c21")
+            @14 say("棺材铺老板", "正是.武陵源的浣熊生性喜欢收集紫檀香木,客官去取20个紫檀香木来,刚好够两套棺木的材料.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "e44e074522a5d89554a62e8d")
+            @15 say("主角", "好吧，我这就去！", portrait = "主角", id = "fba4e54a0bb5d58be4529bce")
+            @16 run_task("\\Task\\江陵府\\紫檀棺木.txt", target = "task\\江陵府\\紫檀棺木.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @20 if ($紫檀棺木 == 2) {
+            @21 GetItem("紫檀香木", 20, $tmp)
+            @22 if ($tmp < 20) {
+                @23 say("棺材铺老板", "这些紫檀香木不够打两副棺材的！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "2e8e592294f66bd6266a1d93")
+                @24 return
+            } @25
+            @26 say("棺材铺老板", "哈哈哈,好木材!客官请看,棺材做好了,只用了16块木料,其余4块就权当手工费吧.客官走好.", portrait = "\\Head\\城镇\\老板\\024.Img", id = "1f4f9f96e8f80b17ab815208")
+            @27 run_task("\\Task\\江陵府\\紫檀棺木.txt", target = "task\\江陵府\\紫檀棺木.txt", resolution = "resolved")
+            @28 return
+        } @29
+        @30 if ($紫檀棺木 == 3) {
+            @31 say("棺材铺老板", "赶快拿给农夫胡谷吧!", portrait = "\\Head\\城镇\\老板\\024.Img", id = "1d33bb665660039aa424fcd4")
+            @32 return
+        } @33
+        @34 if ($紫檀棺木 > 3) {
+            @35 say("棺材铺老板", "本店信誉第一,绝对不偷工减料!", portrait = "\\Head\\城镇\\老板\\024.Img", id = "5f4a8788b4efa72bef15234d")
+        } @36
+    } @37
+}

@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\秘道流骷.txt
+#[source(path = "Usr/GameServer/Task/删除任务/秘道流骷.txt", sha256 = "2a0a7d0b7a3eba992bc5fd7942c56ea8f55ecc1cbeff12f3e3ae5212803397c6", bytes = 275, encoding = "utf-8-sig")]
+script server "task\\删除任务\\秘道流骷.txt" vpath "\\Task\\删除任务\\秘道流骷.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($秘道流骷)
+        @3 if ($秘道流骷 >= 1) {
+            @4 SendMsgToSpc("完成任务『秘道流骷』")
+            @5 return
+        } @6
+        @7 DeleTaskLog($秘道流骷)
+        @8 SetTaskVar($秘道流骷, 0)
+        @9 SendMsgToSpc("『秘道流骷』已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

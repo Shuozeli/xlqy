@@ -1,0 +1,18 @@
+// Migrated from task\删除任务\魔运五转.txt
+#[source(path = "Usr/GameServer/Task/删除任务/魔运五转.txt", sha256 = "87ebeb0070f24e98a659668c36a34b643696e3591d3d974a3dbd677c73b22bd2", bytes = 329, encoding = "utf-8-sig")]
+script server "task\\删除任务\\魔运五转.txt" vpath "\\Task\\删除任务\\魔运五转.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($魔运五转)
+        @3 if ($魔运五转 < 10) {
+            @4 DelKillNpc("魑")
+            @5 DelKillNpc("魅")
+            @7 DelKillNpc("魉")
+            @8 DeleTaskLog($魔运五转)
+            @9 SetTaskVar($魔运五转, 0)
+            @10 SendMsgToSpc("任务魔运五转已删除")
+            @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @12 return
+        } @13
+        @14 SendMsgToSpc("此任务已经完成")
+    } @15
+}

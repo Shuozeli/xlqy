@@ -1,0 +1,19 @@
+// Migrated from talk\雁荡山\木工.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\雁荡山\\木工.txt", sha256 = "eb53e07a67e93632d898fc01629b0ce097266197d309f7906955e6c799a6d8e7", bytes = 447, encoding = "gb18030")]
+on_talk npc("雁荡山/木工") id "talk\\雁荡山\\木工.txt" vpath "\\Talk\\雁荡山\\木工.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("百草学堂", $tmp)
+        @3 if ($tmp == 9) {
+            @4 GetItem("木工地址", 1, $mg)
+            @5 if ($mg < 1) {
+                @6 say("木工", "家里事情还真多。", portrait = "\\Head\\城镇\\伙计\\008.img", id = "f3f97d5110cb4dc1aa8e645f")
+                @7 return
+            } @8
+            @9 say("主角", "先生，你怎么还在这里啊？现在就等着您一到就开工了。", portrait = "主角", id = "cbc593044fe7126aef1206eb")
+            @10 say("木工", "不好意思，家里有点事情耽误了。我马上就走。", portrait = "\\Head\\城镇\\伙计\\008.img", id = "bd0331eea689fc76c596be88")
+            @11 run_task("\\task\\活动\\百草堂奖励.txt", target = "task\\活动\\百草堂奖励.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @14 say("木工", "忙死了，忙死了。", portrait = "\\Head\\城镇\\伙计\\008.img", id = "713e408ec38823d8b1868528")
+    } @15
+}

@@ -1,0 +1,119 @@
+// Migrated from talk\杭州城\多宝道人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\多宝道人.txt", sha256 = "b94a5e49d49b96005784ca1b794f234b3f6f790bf3133ba60b1dc4806de9b045", bytes = 3935, encoding = "gb18030")]
+on_talk npc("杭州城/多宝道人") id "talk\\杭州城\\多宝道人.txt" vpath "\\Talk\\杭州城\\多宝道人.txt" {
+    @1 proc Main {
+        @2 say("多宝道人", "为了奖励人间降妖除魔的侠士，老夫可以帮大家用妖魔元神和金钱合成神器碎片，以助侠士们更好的除魔卫道，少侠是否需要帮助呢？", portrait = "\\Head\\天宫\\003.Img", id = "ab808713c9af106084f713cd")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "056cad778a39933a4f6d15c1", [1 => ("ee9141e934e3261b035579fe", "1）我要用元神和金钱合成神器碎片"), 2 => ("ba196ed84ec2fbdfd7741ad5", "2）我要用70级仙器碎片兑换70级仙器装备")], args = ["主角", "主角", "1）我要用元神和金钱合成神器碎片", "2）我要用70级仙器碎片兑换70级仙器装备", ""])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 call A
+            @7 return
+        } @8
+        @9 if ($S == 2) {
+            @10 call B
+            @11 return
+        } @12
+    } @13
+    @15 proc A {
+        @16 ChoiceTitle("合成神器碎片") @raw("ChoiceTitle(\"合成神器碎片\");")
+        @17 AddChoice("60级神器碎片", "10万元神", "10万金钱") @raw("AddChoice(\"60级神器碎片\",\"10万元神\",\"10万金钱\")")
+        @18 AddChoice("70级仙器碎片", "10万元神", "10万金钱") @raw("AddChoice(\"70级仙器碎片\",\"10万元神\",\"10万金钱\")")
+        @19 AddChoice("70级神器碎片", "20万元神", "20万金钱") @raw("AddChoice(\"70级神器碎片\",\"20万元神\",\"20万金钱\")")
+        @20 ShowChoice()
+        @21 GetChoice($Sl)
+        @22 if ($Sl == 1) {
+            @23 run_task("\\Task\\活动\\兑换神器碎片.txt", target = "task\\活动\\兑换神器碎片.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @26 if ($Sl == 2) {
+            @27 run_task("\\Task\\活动\\兑换70级仙器碎片.txt", target = "task\\活动\\兑换70级仙器碎片.txt", resolution = "resolved")
+            @28 return
+        } @29
+        @30 if ($Sl == 3) {
+            @31 run_task("\\Task\\活动\\兑换70级神器碎片.txt", target = "task\\活动\\兑换70级神器碎片.txt", resolution = "resolved")
+            @32 return
+        } @33
+    } @34
+    @36 proc B {
+        @37 ChoiceTitle("合成70级仙器") @raw("ChoiceTitle(\"合成70级仙器\");")
+        @38 AddChoice("70级下仙武器", "10个70级仙器碎片", "") @raw("AddChoice(\"70级下仙武器\",\"10个70级仙器碎片\",\"\")")
+        @39 AddChoice("70级下仙衣服", "9个70级仙器碎片", "") @raw("AddChoice(\"70级下仙衣服\",\"9个70级仙器碎片\",\"\")")
+        @40 AddChoice("70级下仙头盔", "8个70级仙器碎片", "") @raw("AddChoice(\"70级下仙头盔\",\"8个70级仙器碎片\",\"\")")
+        @41 AddChoice("70级下仙饰品", "7个70级仙器碎片", "") @raw("AddChoice(\"70级下仙饰品\",\"7个70级仙器碎片\",\"\")")
+        @42 AddChoice("70级下仙戒指", "7个70级仙器碎片", "") @raw("AddChoice(\"70级下仙戒指\",\"7个70级仙器碎片\",\"\")")
+        @43 AddChoice("70级下仙护手", "6个70级仙器碎片", "") @raw("AddChoice(\"70级下仙护手\",\"6个70级仙器碎片\",\"\")")
+        @44 AddChoice("70级下仙鞋子", "6个70级仙器碎片", "") @raw("AddChoice(\"70级下仙鞋子\",\"6个70级仙器碎片\",\"\")")
+        @45 ShowChoice()
+        @46 GetChoice($Sl)
+        @47 if ($Sl == 1) {
+            @48 GetItem("70级仙器碎片", 10, $sqsp)
+            @49 if ($sqsp >= 10) {
+                @50 say("多宝道人", "真是令人难以相信,你真的找到了70级仙器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\003.Img", id = "e6363d819df349f2960512ac")
+                @51 run_task("\\Task\\活动\\70仙武器.txt", target = "task\\活动\\70仙武器.txt", resolution = "resolved")
+                @52 return
+            } @53
+            @54 say("多宝道人", "我没看错吧,这是70级的仙器,可惜只有一部分,等你把70级仙器碎片收集全了再来找我", portrait = "\\Head\\天宫\\003.Img", id = "01bd3c97a7e27829d6ef057f")
+            @55 return
+        } @56
+        @57 if ($Sl == 2) {
+            @58 GetItem("70级仙器碎片", 9, $sqsp)
+            @59 if ($sqsp >= 9) {
+                @60 say("多宝道人", "真是令人难以相信,你真的找到了70级仙器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\003.Img", id = "3cee85813a12bfe8eb8aa849")
+                @61 run_task("\\Task\\活动\\70仙衣服.txt", target = "task\\活动\\70仙衣服.txt", resolution = "resolved")
+                @62 return
+            } @63
+            @64 say("多宝道人", "我没看错吧,这是70级的仙器,可惜只有一部分,等你把70级仙器碎片收集全了再来找我", portrait = "\\Head\\天宫\\003.Img", id = "28de519eca07b41ed3c3fd41")
+            @65 return
+        } @66
+        @67 if ($Sl == 3) {
+            @68 GetItem("70级仙器碎片", 8, $sqsp)
+            @69 if ($sqsp >= 8) {
+                @70 say("多宝道人", "真是令人难以相信,你真的找到了70级仙器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\003.Img", id = "2a81f8504c9305d11b34ddad")
+                @71 run_task("\\Task\\活动\\70仙头盔.txt", target = "task\\活动\\70仙头盔.txt", resolution = "resolved")
+                @72 return
+            } @73
+            @74 say("多宝道人", "我没看错吧,这是70级的仙器,可惜只有一部分,等你把70级仙器碎片收集全了再来找我", portrait = "\\Head\\天宫\\003.Img", id = "04eb66495caff4fc5c9868d8")
+            @75 return
+        } @76
+        @77 if ($Sl == 4) {
+            @78 GetItem("70级仙器碎片", 7, $sqsp)
+            @79 if ($sqsp >= 7) {
+                @80 say("多宝道人", "真是令人难以相信,你真的找到了70级仙器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\003.Img", id = "4322524395152bb210798ee0")
+                @81 run_task("\\Task\\活动\\70仙饰品.txt", target = "task\\活动\\70仙饰品.txt", resolution = "resolved")
+                @82 return
+            } @83
+            @84 say("多宝道人", "我没看错吧,这是70级的仙器,可惜只有一部分,等你把70级仙器碎片收集全了再来找我", portrait = "\\Head\\天宫\\003.Img", id = "ffa73281d131ca59789bd90f")
+            @85 return
+        } @86
+        @87 if ($Sl == 5) {
+            @88 GetItem("70级仙器碎片", 7, $sqsp)
+            @89 if ($sqsp >= 7) {
+                @90 say("多宝道人", "真是令人难以相信,你真的找到了70级仙器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\003.Img", id = "e3411280a5f959d6c841bd4d")
+                @91 run_task("\\Task\\活动\\70仙戒指.txt", target = "task\\活动\\70仙戒指.txt", resolution = "resolved")
+                @92 return
+            } @93
+            @94 say("多宝道人", "我没看错吧,这是70级的仙器,可惜只有一部分,等你把70级仙器碎片收集全了再来找我", portrait = "\\Head\\天宫\\003.Img", id = "dc30cc0a868391c164bb1c66")
+            @95 return
+        } @96
+        @97 if ($Sl == 6) {
+            @98 GetItem("70级仙器碎片", 6, $sqsp)
+            @99 if ($sqsp >= 6) {
+                @100 say("多宝道人", "真是令人难以相信,你真的找到了70级仙器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\003.Img", id = "51fd4bd8702785a518232d2a")
+                @101 run_task("\\Task\\活动\\70仙护手.txt", target = "task\\活动\\70仙护手.txt", resolution = "resolved")
+                @102 return
+            } @103
+            @104 say("多宝道人", "我没看错吧,这是70级的仙器,可惜只有一部分,等你把70级仙器碎片收集全了再来找我", portrait = "\\Head\\天宫\\003.Img", id = "b80efbefdcd1473acc22a229")
+            @105 return
+        } @106
+        @107 if ($Sl == 7) {
+            @108 GetItem("70级仙器碎片", 6, $sqsp)
+            @109 if ($sqsp >= 6) {
+                @110 say("多宝道人", "真是令人难以相信,你真的找到了70级仙器碎片,虽然已经碎了.不过没关系,我会帮你将它们完美的组合到一起的.", portrait = "\\Head\\天宫\\003.Img", id = "482550808f52718f98a89091")
+                @111 run_task("\\Task\\活动\\70仙鞋子.txt", target = "task\\活动\\70仙鞋子.txt", resolution = "resolved")
+                @112 return
+            } @113
+            @114 say("多宝道人", "我没看错吧,这是70级的仙器,可惜只有一部分,等你把70级仙器碎片收集全了再来找我", portrait = "\\Head\\天宫\\003.Img", id = "fb5a03516333239509dff36f")
+            @115 return
+        } @116
+    } @117
+}

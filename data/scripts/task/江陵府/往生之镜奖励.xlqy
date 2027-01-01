@@ -1,0 +1,77 @@
+// Migrated from task\江陵府\往生之镜奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/往生之镜奖励.txt", sha256 = "a10318e9e62bb52f9be5c1e3a40fec03837a52e950ca8ba7983f55196567c485", bytes = 1432, encoding = "utf-8-sig")]
+script server "task\\江陵府\\往生之镜奖励.txt" vpath "\\Task\\江陵府\\往生之镜奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($往生之镜)
+        @9 if ($往生之镜 == 0) {
+            @10 GetItem("巫山云母", 20, $巫山云母)
+            @11 if ($巫山云母 < 20) {
+                @12 return
+            } @13
+            @14 TakeItem("巫山云母", 20)
+            @15 GiveItem("往生之镜", 1)
+            @16 SetTaskLog($往生之镜, 1)
+            @17 return
+        } @18
+        @20 if ($往生之镜 == 1) {
+            @21 GetItem("往生之镜", 1, $tmp)
+            @22 if ($tmp < 1) {
+                @23 return
+            } @24
+            @25 GiveItem("岳无瑕头钗", 1)
+            @26 SetTaskLog($往生之镜, 2)
+            @27 return
+        } @28
+        @30 if ($往生之镜 == 2) {
+            @31 GetKillNum($守卫虾兵甲)
+            @32 GetKillNum($守卫虾兵乙)
+            @33 GetKillNum($守卫虾兵丙)
+            @34 GetKillNum($守卫虾兵丁)
+            @35 GetKillNum($守卫虾兵戊)
+            @36 GetKillNum($守卫虾兵己)
+            @37 if ($守卫虾兵甲 < 1) {
+                @38 if ($守卫虾兵乙 < 1) {
+                    @39 if ($守卫虾兵丙 < 1) {
+                        @40 if ($守卫虾兵丁 < 1) {
+                            @41 if ($守卫虾兵戊 < 1) {
+                                @42 if ($守卫虾兵己 < 1) {
+                                    @43 return
+                                } @44
+                                @45 return
+                            } @46
+                            @47 return
+                        } @48
+                        @49 return
+                    } @50
+                    @51 return
+                } @52
+                @53 return
+            } @54
+            @55 GetItem("往生之镜", 1, $往生之镜)
+            @56 if ($往生之镜 < 1) {
+                @57 return
+            } @58
+            @59 GetItem("岳无瑕头钗", 1, $岳无瑕头钗)
+            @60 if ($岳无瑕头钗 < 1) {
+                @61 return
+            } @62
+            @63 TakeItem("岳无瑕头钗", 1)
+            @64 TakeItem("往生之镜", 1)
+            @65 AddExp(111500)
+            @66 GiveGold(1450)
+            @67 AddFame(1)
+            @68 SetTaskLog($往生之镜, 3)
+            @69 DelKillNpc("守卫虾兵甲")
+            @70 DelKillNpc("守卫虾兵乙")
+            @71 DelKillNpc("守卫虾兵丙")
+            @72 DelKillNpc("守卫虾兵丁")
+            @73 DelKillNpc("守卫虾兵戊")
+            @74 DelKillNpc("守卫虾兵己")
+            @75 return
+        } @76
+    } @79
+}

@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\天一居士.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/天一居士.txt", sha256 = "275c3e0b0d154a1db6f5e140e49e0ba6f0e7df32c7688884b69c502b4f865595", bytes = 132, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\天一居士.txt" vpath "\\Trap\\华东\\杭州城\\等级\\天一居士.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(9215, 11360, 3)
+        @5 FadeIn()
+    } @6
+}

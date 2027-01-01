@@ -1,0 +1,51 @@
+// Migrated from talk\杭州城\徐老汉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/徐老汉.txt", sha256 = "245011e14c3163e42ed7ee43d64a9a834f82e3aeba0ccdbfda3eb89043ba0bc2", bytes = 2053, encoding = "utf-8-sig")]
+on_talk npc("杭州城/徐老汉") id "talk\\杭州城\\徐老汉.txt" vpath "\\Talk\\杭州城\\徐老汉.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("蛇皮鞋子", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("徐老汉", "这个鞋子穿上就是舒服。", portrait = "head\\城镇\\路人\\039.Img", id = "34d4b19dcc1ee161ace2afdf")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 47) {
+            @9 say("徐老汉", "大热天的,别吵我睡觉.", portrait = "head\\城镇\\路人\\039.Img", id = "6ef41843c470524c24f1bbf9")
+            @10 return
+        } @11
+        @12 if ($蛇皮鞋子 == 0) {
+            @13 say("徐老汉", "我一直想要双蛇皮鞋。据说天热的时候穿着它很是凉快。看你就是练家子，帮我去武夷山上找些青蛇皮吧，找到<color=255,128,0>20个青蛇皮</color>，放心我会给你酬劳的。", portrait = "head\\城镇\\路人\\039.Img", id = "f61950b1b8642046666b3714")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "7c8c2e20543ea38fba5ab43e", [1 => ("055238cb942bf4980aaf6d47", "1、好吧，我帮你找些蛇皮。"), 2 => ("eb8430d093d42107d2bffa24", "2、我还有其它的事，你找别人吧。")], args = ["主角", "主角", "1、好吧，我帮你找些蛇皮。", "2、我还有其它的事，你找别人吧。", ""])
+            @15 read_choice($S)
+            @16 if ($S == 1) {
+                @17 say("徐老汉", "好，事不迟疑，你赶紧去武夷山找到<color=255,128,0>20个青蛇皮</color>吧。", portrait = "head\\城镇\\路人\\039.Img", id = "52cf51d910f3d8b43e0a9cc7")
+                @18 AddTaskLog("蛇皮鞋子")
+                @19 SetTaskVar($蛇皮鞋子, 1)
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 return
+            } @22
+            @23 say("徐老汉", "那我再找别人好了。", portrait = "head\\城镇\\路人\\039.Img", id = "93888e756b45a1a9196661e8")
+            @24 return
+        } @25
+        @26 if ($蛇皮鞋子 == 1) {
+            @27 GetItem("青蛇皮", 20, $青蛇皮)
+            @28 if ($青蛇皮 < 20) {
+                @29 say("徐老汉", "青蛇皮不够啊。我还要什么时候才能穿上蛇皮鞋啊。", portrait = "head\\城镇\\路人\\039.Img", id = "ff9a095fd4c8a625cd081887")
+                @30 return
+            } @31
+            @32 say("徐老汉", "打够了，很好，找到制鞋的姑娘，她叫彩凤，她会帮你做到鞋子的。", portrait = "head\\城镇\\路人\\039.Img", id = "6eaa196b5cf98a97b22b8fbc")
+            @33 run_task("\\task\\杭州城\\蛇皮鞋子奖励.txt", target = "task\\杭州城\\蛇皮鞋子奖励.txt", resolution = "resolved")
+            @34 return
+        } @35
+        @36 if ($蛇皮鞋子 == 2) {
+            @37 GetItem("青蛇皮鞋", 1, $青蛇皮鞋)
+            @38 if ($青蛇皮鞋 < 1) {
+                @39 say("徐老汉", "青蛇皮鞋呢？怎么没带过来。", portrait = "head\\城镇\\路人\\039.Img", id = "4356871a8a23731e49f1ef60")
+                @40 return
+            } @41
+            @42 say("徐老汉", "呵呵，不错，不错。给你这些做为奖励吧。", portrait = "head\\城镇\\路人\\039.Img", id = "70d766447f8d336c68bd2e74")
+            @43 run_task("\\Task\\杭州城\\蛇皮鞋子奖励.txt", target = "task\\杭州城\\蛇皮鞋子奖励.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @46 say("徐老汉", "这个鞋子穿上就是舒服。", portrait = "head\\城镇\\路人\\039.Img", id = "3b9862707aef1cfb91ec8703")
+    } @47
+}

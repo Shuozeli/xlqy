@@ -1,0 +1,28 @@
+// Migrated from task\删除任务\奇人丑丑.txt
+#[source(path = "Usr/GameServer/Task/删除任务/奇人丑丑.txt", sha256 = "6968c68604b6889871b355b9e42f224834bfac2cc0159fc62a42ae4490316e03", bytes = 688, encoding = "utf-8-sig")]
+script server "task\\删除任务\\奇人丑丑.txt" vpath "\\Task\\删除任务\\奇人丑丑.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($奇人丑丑)
+        @3 if ($奇人丑丑 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($仁心之祸)
+        @9 DeleTaskLog($元元师太)
+        @10 DeleTaskLog($红叶剑客)
+        @11 DeleTaskLog($奇人丑丑)
+        @12 DeleTaskLog($病失三魂)
+        @13 DeleTaskLog($捕捉草精)
+        @14 DeleTaskLog($慈航普渡)
+        @16 SetTaskVar($仁心之祸, 0)
+        @17 SetTaskVar($元元师太, 0)
+        @18 SetTaskVar($红叶剑客, 0)
+        @19 SetTaskVar($奇人丑丑, 0)
+        @20 SetTaskVar($病失三魂, 0)
+        @21 SetTaskVar($捕捉草精, 0)
+        @22 SetTaskVar($慈航普渡, 0)
+        @23 SetTaskVar($十步一杀, 0)
+        @24 SendMsgToSpc("奇人丑丑已删除，请找释武尊重新接此（此篇）任务！")
+        @25 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @26
+}

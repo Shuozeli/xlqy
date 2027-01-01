@@ -1,0 +1,44 @@
+// Migrated from talk\杭州城\商贩.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/商贩.txt", sha256 = "f8d606b58a8f4e691e0b2c75ad7c6905481cd185259daba32c128f6a4306241c", bytes = 1373, encoding = "utf-8-sig")]
+on_talk npc("杭州城/商贩") id "talk\\杭州城\\商贩.txt" vpath "\\Talk\\杭州城\\商贩.txt" {
+    @1 proc Main {
+        @3 if ($治伤白药 == 1) {
+            @4 call Step1
+            @5 return
+        } @6
+        @8 if ($治伤白药 == 2) {
+            @9 call Step2
+            @10 return
+        } @11
+    } @13
+    @15 proc Step1 {
+        @16 if ($治伤白药 == 1) {
+            @17 say("主角", "我要买云南白药。", portrait = "主角", id = "baa9e0e4c79242ffe3ef907f")
+            @18 say("商贩", "云南白药吗？你可以用两份<color=255,128,64>蝴蝶粉末</color>和两份<color=255,128,64>螳螂卵</color>来换。", portrait = "\\Head\\城镇\\路人\\009.Img", id = "331d482f613b57acbcd2e863")
+            @19 say("主角", "哦，现在怎么流行换东西了吗？", portrait = "主角", id = "86f8308a91147bc74612552b")
+            @20 say("商贩", "唉，你不知道啊，我有个兄弟因为和别人打赌输了，答应帮别人收集一些蝴蝶粉末和螳螂卵。所以呢，我们现在是只要买低价物品都可以用这两样东西来换。", portrait = "\\Head\\城镇\\路人\\009.Img", id = "795561560a6979d79f86121b")
+            @21 say("主角", "好吧，我这就去找你要的东西!", portrait = "主角", id = "9080cfb35cce01d6ca9c0083")
+            @22 AddTaskLog("治伤白药")
+            @23 SetTaskVar($治伤白药, 2)
+            @24 return
+        } @25
+    } @26
+    @28 proc Step2 {
+        @29 if ($治伤白药 == 2) {
+            @30 GetItem("蝴蝶粉末", 2, $tmp)
+            @31 if ($tmp < 2) {
+                @32 say("商贩", "缺少蝴蝶粉末。", portrait = "\\Head\\城镇\\路人\\009.Img", id = "d569627d7a105dea50fcaa90")
+                @33 return
+            } @34
+            @35 GetItem("螳螂卵", 2, $tmp)
+            @36 if ($tmp < 2) {
+                @37 say("商贩", "缺少螳螂卵。", portrait = "\\Head\\城镇\\路人\\009.Img", id = "548471d6f03f330a140edd27")
+                @38 return
+            } @39
+            @40 say("主角", "给你，东西我找齐了!", portrait = "主角", id = "5334f35dfa020b079a115d21")
+            @41 say("商贩", "这是云南白药，你拿走吧!", portrait = "\\Head\\城镇\\路人\\009.Img", id = "ebb16ef505edc97f26b534cf")
+            @42 run_task("\\Task\\主线任务\\治伤白药.txt", target = "task\\主线任务\\治伤白药.txt", resolution = "resolved")
+            @43 return
+        } @44
+    } @45
+}

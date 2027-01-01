@@ -1,0 +1,99 @@
+// Migrated from talk\杭州城\朱妮.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/朱妮.txt", sha256 = "a5325094e09a874a47585173f02cc2f6f501d82c946b2e6b52e525fd31db6709", bytes = 5176, encoding = "utf-8-sig")]
+on_talk npc("杭州城/朱妮") id "talk\\杭州城\\朱妮.txt" vpath "\\Talk\\杭州城\\朱妮.txt" {
+    @1 proc Main {
+        @2 if ($朱妮被劫 >= 2) {
+            @3 call Step2
+            @4 return
+        } @5
+        @7 if ($河东母狮 == 2) {
+            @8 run_task("\\Task\\主线任务\\河东母狮.txt", target = "task\\主线任务\\河东母狮.txt", resolution = "resolved")
+            @9 return
+        } @10
+        @12 if ($河东母狮 >= 3) {
+            @13 call Step1
+            @14 return
+        } @15
+    } @16
+    @18 proc Step1 {
+        @19 if ($朱妮被劫 == 0) {
+            @20 say("朱妮", "哎哟……哎哟！", portrait = "\\Head\\主角\\女主角\\039.Img", id = "dbc7e9e1fa48a10ad2271ae6")
+            @21 say("主角", "汗……这位小姐，你这是怎么了？", portrait = "主角", id = "23c0263866363e1e2a4eb051")
+            @22 say("朱妮", "哎哟，哎哟!韩闯，你这个杀千刀的，还不快来救我!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "86bbe4ed53bc7eecdf542c64")
+            @23 say("主角", "小姐……", portrait = "主角", id = "d7898ced858bf760f14f558b")
+            @24 say("朱妮", "小什么姐，怎么说话呢你!去去去，别碍着我!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "5cd864d31c597589aedd31ea")
+            @25 say("主角", "这个……是韩大侠叫我来的!", portrait = "主角", id = "e9e85e4774a60c643795e98b")
+            @26 say("朱妮", "什么？那个死鬼人呢!还不去给我把他叫来!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "a1d50e250437111c5775549c")
+            @27 say("主角", "你这女人怎么这么凶悍，韩大侠让我告诉你，天色不早了，让你赶快回去!还有啊，我才懒得理你的事呢!哼，对我凶!你快去吧，我走了!", portrait = "主角", id = "17683dbfe06dacc8019ccb67")
+            @28 say("朱妮", "哎，哎，你别走啊!呜……呜，死韩闯，你还不快来救我!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "e9b235f724cc56396d535072")
+            @29 say("主角", "哎呀，好了，你这是怎么了嘛，把事情说清楚你再哭好不好!", portrait = "主角", id = "3f7558438dfa1b7ced96d235")
+            @30 say("朱妮", "（抽泣中……）是这样的，刚才我正想着回去，走过这条小巷子的时候突然闯出来几个大汉，把我刚买的上等的绸缎给抢走了，还把我买的一些食物也给抢走了，对了对了，还抢走我十两银子!呜……哇……啊，这叫我怎么活啊!啊……", portrait = "\\Head\\主角\\女主角\\039.Img", id = "cd66963709e3fd558411386a")
+            @31 say("主角", "好了，好了，不要再叫啦!（我的天啊，这个女人怎么这样啊!）", portrait = "主角", id = "03e7d99fb9922371e58a6b56")
+            @32 say("朱妮", "那你帮我把我的东西找回来，指望韩闯那个窝囊废是不成了!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "008b3b2e6491f8ba26946134")
+            @33 say("主角", "你也不用这么说韩大侠，他再怎么说也是有名的大侠，江湖上的人都给他面子!", portrait = "主角", id = "dff97e3430047120a0092481")
+            @34 say("朱妮", "好好好，我不说，行了吧。你帮不帮我!?", portrait = "\\Head\\主角\\女主角\\039.Img", id = "b192d4cdf4c3952fb5a4fd5b")
+            @35 prompt_choice(speaker = "主角", portrait = "主角", id = "51c3afa32f75f6d770e51122", [1 => ("b71a2b9be2e4c5d4d49d1de2", "好吧，真是的，我帮你去找"), 2 => ("5e4ce09f1a54ca7f43e12270", "我才没空管你呢，你还是找你的韩大侠吧!")], args = ["主角", "主角", "好吧，真是的，我帮你去找", "我才没空管你呢，你还是找你的韩大侠吧!", ""])
+            @36 read_choice($Sel)
+            @37 if ($Sel == 1) {
+                @38 say("朱妮", "那真是太好啦!抢我东西的人向那边跑去了，你现在赶还能赶上!拜托你了!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "a0cb5e9d05de073ae48d9b7c")
+                @39 say("主角", "哎，真是麻烦，好啦，好啦，帮你就是了!", portrait = "主角", id = "94a57d328762469b57eabac1")
+                @40 AddTaskLog("朱妮被劫")
+                @41 SetTaskVar($朱妮被劫, 1)
+                @42 return
+            } @43
+            @44 if ($Sel == 2) {
+                @45 say("朱妮", "呜……呜，这个韩死鬼，你死哪儿去啦!哇……呜……", portrait = "\\Head\\主角\\女主角\\039.Img", id = "c4792c3a6f4d7da2ef283bba")
+                @46 return
+            } @47
+        } @48
+        @50 if ($朱妮被劫 == 1) {
+            @51 GetItem("绸缎", 1, $tmp)
+            @52 if ($tmp < 1) {
+                @53 say("朱妮", "我的绸缎啊！呜……", portrait = "\\Head\\主角\\女主角\\039.Img", id = "e5be60ab4ed0cd4ddff17117")
+                @54 return
+            } @55
+            @56 GetItem("朱妮的包裹", 1, $tmp)
+            @57 if ($tmp < 1) {
+                @58 say("朱妮", "我的包裹呢？", portrait = "\\Head\\主角\\女主角\\039.Img", id = "5b43b2c3eb2ce896e1314096")
+                @59 return
+            } @60
+            @61 GetGold($tmp)
+            @62 if ($tmp < 10) {
+                @63 say("朱妮", "我的十两银子啊？", portrait = "\\Head\\主角\\女主角\\039.Img", id = "8599587cb89f7c9755280b27")
+                @64 return
+            } @65
+            @66 say("主角", "这些东西我已经帮你抢回来，但那十两银子却被他们买酒喝了，他们倒买的贼快。", portrait = "主角", id = "c7a6f7e28c2efddf1db6f90a")
+            @67 say("朱妮", "呜……这怎么办呀，韩闯会对我使用家庭暴力的。哇……呜，我还是不活了!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "ebd14e6975c7fb43ef369d62")
+            @68 say("主角", "真受不了你，这样吧，我这里有十两，给你用吧!（哎哟喂，我的天啊，韩大侠怎么受得了的呀!）", portrait = "主角", id = "df385d35536407066767c643")
+            @69 run_task("\\Task\\主线任务\\朱妮被劫.txt", target = "task\\主线任务\\朱妮被劫.txt", resolution = "resolved")
+            @70 return
+        } @71
+    } @73
+    @75 proc Step2 {
+        @76 if ($治伤白药 == 0) {
+            @77 say("朱妮", "嘻嘻，太好了，你真是个大好人，多谢你了。哎唷，刚才被抢的时候不小心磕着了，现在疼死我了，不行，不行，走不动路了!站都站不起来了!你背我!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "9ff33b2390baf6881a16a12d")
+            @78 say("主角", "你别逗了，那怎么成!", portrait = "主角", id = "01b564db7d6118f1602634c5")
+            @79 say("朱妮", "不背也成，你去那边<color=255,128,64>商贩</color>那儿给我买点<color=255,128,64>云南白药</color>来。", portrait = "\\Head\\主角\\女主角\\039.Img", id = "7ef312b1411c1ffbc94ac001")
+            @80 say("主角", "好吧，看你也不像装的。你等我会儿!", portrait = "主角", id = "2648296143ebe52ceaec520a")
+            @81 say("朱妮", "商贩那里就有云南白药，你快去快回啊！", portrait = "\\Head\\主角\\女主角\\039.Img", id = "ea94ff4d73be5709cce7e7ca")
+            @82 SetTaskVar($治伤白药, 1)
+            @83 return
+        } @84
+        @86 if ($治伤白药 == 1) {
+            @87 say("朱妮", "商贩那里就有云南白药，你不是找不到人吧！", portrait = "\\Head\\主角\\女主角\\039.Img", id = "77f75cd8713c05567a5350b5")
+            @88 return
+        } @89
+        @91 if ($治伤白药 == 3) {
+            @92 GetItem("云南白药", 1, $tmp)
+            @93 if ($tmp < 1) {
+                @94 say("朱妮", "找到云南白药了吗？", portrait = "\\Head\\主角\\女主角\\039.Img", id = "0a8dd622580b28b836f605fd")
+                @95 return
+            } @96
+            @97 run_task("\\Task\\主线任务\\治伤白药.txt", target = "task\\主线任务\\治伤白药.txt", resolution = "resolved")
+            @98 say("主角", "药给你找回来!", portrait = "主角", id = "027eac94f3ebcd3349758543")
+            @99 say("朱妮", "哎哟，这下舒服多了!你真是大好人!这下行了，我再坐在这里休息一会儿，你先去给韩闯说，我一会儿就回去! 让他乖乖给老娘等着!", portrait = "\\Head\\主角\\女主角\\039.Img", id = "0f3ed7e3326d796a27400389")
+            @100 say("主角", "（=_=!这个脸色变得可真快。）好吧，我这就去告诉他!", portrait = "主角", id = "4ecab12d1e15a3bdb344d761")
+            @101 return
+        } @102
+    } @103
+}

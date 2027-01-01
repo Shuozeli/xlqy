@@ -1,0 +1,119 @@
+// Migrated from talk\杭州城\莫言道长.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/莫言道长.txt", sha256 = "d6ceff7811f02eb59668bb93cc8580cf7cb2516276181c80a459d17f3ba1e748", bytes = 5358, encoding = "utf-8-sig")]
+on_talk npc("杭州城/莫言道长") id "talk\\杭州城\\莫言道长.txt" vpath "\\Talk\\杭州城\\莫言道长.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("莫言道长", "有事吗?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "ea05015a794be434970e58ca")
+            @5 return
+        } @6
+        @8 if ($仙石 == 0) {
+            @9 GetItem("仙石碎片<土>", 1, $sp)
+            @10 if ($sp < 1) {
+                @11 say("莫言道长", "有事吗?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "b55e94d7bfd1abc2d9fdef46")
+                @12 return
+            } @13
+            @14 say("莫言道长", "想不到我丢失多年的七彩仙石终于被人找到了,你可愿意将它交还给我?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "b83fdfcd7bb9c7c4f6d78a5f")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "d553df4ac42426265cce075f", [1 => ("b8bbfae998393243a9df5303", "好吧,正好我身上有,就交给你!"), 2 => ("46477c7c42143326daaf4f81", "这是我的东西,为什么要给你,莫名其妙!再见")], args = ["主角", "主角", "好吧,正好我身上有,就交给你!", "这是我的东西,为什么要给你,莫名其妙!再见", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("莫言道长", "真是太谢谢你了!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "e0beb667e453db4795587e21")
+                @19 say("主角", "举手之劳,何足挂齿.在下想知道的是这五彩仙石有何用处?", portrait = "主角", id = "115ef8dccd4a5f61e503533f")
+                @20 say("莫言道长", "少侠有所不知,此石是本派掌门师姐七玄寒女仙子在飞升前留下的宝器.后来因为修真之人的争夺,使这块有灵性的石头分成了五份,少侠找到的这个是其中的一块.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "a6bd023df7d6dde4d421166c")
+                @21 say("莫言道长", "至于这件宝器的用途,仙子在飞升前也没有留下任何的手记.看来,也只有有缘人可得矣!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "3398fb38d802f993c48f5b2b")
+                @22 say("莫言道长", "少侠,恕我直言,你既然可以得到这第一块仙石碎片,想必也有缘得到其他的仙石碎片,不知少侠可否代本派去找寻剩余的4块仙石碎片呢?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "2cf858d2cfeaa496e1a85f84")
+                @23 prompt_choice(speaker = "主角", portrait = "主角", id = "61ddb8281059e11fe24699e0", [1 => ("9908a0f7a438a4a1d4191e45", "接受"), 2 => ("7d3fd2c9c7950656ac4f74f8", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+                @24 read_choice($Sel)
+                @25 if ($Sel == 1) {
+                    @26 say("主角", "好吧,那我就去试试!", portrait = "主角", id = "7614e4b33cf5fbfa0f85b9f7")
+                    @27 say("莫言道长", "少侠,剩下的4块仙石碎片分别在水之天目、火之天台、金之仙霞、木之天柱.我也只可提示如此了,一切皆看少侠的缘分了.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "c4493eedfe65a6d67eab2b53")
+                    @28 say("莫言道长", "这块灵石先放在少侠身上,否则少侠无法找到其他几块灵石.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "a11b10d95426e015584d84e9")
+                    @29 let $仙石 = 1
+                    @30 SetTaskVar($仙石, 1)
+                    @31 AddTaskLog("五彩仙石碎片")
+                    @32 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @33 return
+                } @34
+                @35 return
+            } @36
+            @37 if ($Sel == 2) {
+                @38 say("莫言道长", "好吧,希望你将它收好!如果什么时候不用了,还请交给我!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "4ef0d1951519c38c1349598e")
+                @39 return
+            } @40
+            @41 return
+        } @42
+        @43 if ($仙石 == 1) {
+            @44 GetItem("仙石碎片<土>", 1, $spt)
+            @45 GetItem("仙石碎片<木>", 1, $spm)
+            @46 GetItem("仙石碎片<火>", 1, $sph)
+            @47 GetItem("仙石碎片<金>", 1, $spj)
+            @48 GetItem("仙石碎片<水>", 1, $sps)
+            @49 if ($spt < 1) {
+                @50 say("莫言道长", "少侠可否遗失‘仙石碎片<土>’", portrait = "\\Head\\城镇\\特色\\004.Img", id = "7874452037c9563680c80b68")
+                @51 return
+            } @52
+            @53 if ($spm < 1) {
+                @54 say("莫言道长", "少侠可否找到‘仙石碎片<木>’", portrait = "\\Head\\城镇\\特色\\004.Img", id = "88c25736131ad12d6ecc2e44")
+                @55 return
+            } @56
+            @57 if ($sph < 1) {
+                @58 say("莫言道长", "少侠可否找到‘仙石碎片<火>’", portrait = "\\Head\\城镇\\特色\\004.Img", id = "6821b873fdcd1bfd6aa30151")
+                @59 return
+            } @60
+            @61 if ($spj < 1) {
+                @62 say("莫言道长", "少侠可否找到‘仙石碎片<金>’", portrait = "\\Head\\城镇\\特色\\004.Img", id = "7194289c304e011f81e258aa")
+                @63 return
+            } @64
+            @65 if ($sps < 1) {
+                @66 say("莫言道长", "少侠可否找到‘仙石碎片<水>’", portrait = "\\Head\\城镇\\特色\\004.Img", id = "9e7a88b0d19803570c03ee67")
+                @67 return
+            } @68
+            @69 say("莫言道长", "我果真没看错,少侠真乃有缘人啊!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "faaf954c883f6eadbb38b353")
+            @70 say("莫言道长", "请少侠稍等片刻,容我去将此物还原.此炼器过程时间比较长,请少侠过会再来", portrait = "\\Head\\城镇\\特色\\004.Img", id = "0dd20f1405a5f931aa2d2eeb")
+            @71 GetCurrTime($Time)
+            @72 let $仙石 = 2
+            @74 run_task("\\Task\\杭州城\\收取仙石碎片.txt", target = "task\\杭州城\\收取仙石碎片.txt", resolution = "missing")
+            @75 SetTaskVar($仙石, 2)
+            @76 return
+        } @77
+        @79 if ($仙石 == 2) {
+            @80 GetPassTime($Time, $Pass)
+            @81 if ($Pass < 60) {
+                @82 say("莫言道长", "稍等请稍等,宝器正在炼制中.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "d38bb6581965c2b532696f52")
+                @83 return
+            } @84
+            @85 say("莫言道长", "哎,真是可惜呀!五彩仙石裂分五块的时候,决定仙石五行的玄冰之心同时也被毁掉了,没有灵魂的仙石,除了灵气充足外,实在没有任何的价值了.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "1f9183c5fb369d72e1a3a823")
+            @86 say("莫言道长", "少侠如果可以帮我找到上等的炼器材料,我想,这个仙石还可以恢复昔日灵光的!少侠可否再帮道士一回呢?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "b5dddd46b7982ea623261aa6")
+            @87 prompt_choice(speaker = "主角", portrait = "主角", id = "a2774ca0621dc7066a2b5dc9", [1 => ("80797e35e8e73f3b4f9ec867", "接受"), 2 => ("20cd772e84da5c6f1fe79e67", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @88 read_choice($Sel)
+            @89 if ($Sel == 1) {
+                @90 say("莫言道长", "少侠,这炼器的材料有很多种,而修复这件宝器,最重要的还是‘不死之木’‘疾天之火’‘重生之土’‘鎏幻之金’‘净源之水’任选其一,即可对此宝器定性,此器原是水属性,只要少侠找到‘净源之水’就可以了!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "a23cc2a73232a9cd0e7d7ac8")
+                @91 let $仙石 = 3
+                @92 SetTaskVar($仙石, 3)
+                @93 return
+            } @94
+            @95 return
+        } @96
+        @97 if ($仙石 == 3) {
+            @98 GetItem("净源之水", 1, $s)
+            @99 if ($s < 1) {
+                @100 say("莫言道长", "只要少侠找到‘净源之水’就可以了!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "77a19de978a08fa3ef2fe7e6")
+                @101 return
+            } @102
+            @103 say("莫言道长", "少侠果然不负期望,道士我现在便去重炼.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "c86f73a5572ec873f26a2dbd")
+            @104 GetCurrTime($Time)
+            @105 let $仙石 = 4
+            @106 SetTaskVar($仙石, 4)
+            @107 return
+        } @108
+        @109 if ($仙石 == 4) {
+            @110 GetPassTime($Time, $Pass)
+            @111 if ($Pass < 30) {
+                @112 say("莫言道长", "少侠请稍等!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "26b120d5b68c12517cbcb4c3")
+                @113 return
+            } @114
+            @115 say("莫言道长", "这百年难见的宝器又可重现了!可惜此宝已具灵性,自己认主,想来老夫强留也无任何意义了.这宝器就赠与少侠好了,缘分已定,只望少侠善加使用!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "1fa46e8ef6bb437b064480ba")
+            @116 run_task("\\Task\\杭州城\\仙石碎片奖励.txt", target = "task\\杭州城\\仙石碎片奖励.txt", resolution = "missing")
+        } @117
+    } @118
+}

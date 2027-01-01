@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\客栈老板.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/客栈老板.txt", sha256 = "7d472b7e485cf78a500be489abccba50fc1923c4e28e08b53ecf90b86f8a0636", bytes = 206, encoding = "utf-8-sig")]
+on_talk npc("江陵府/客栈老板") id "talk\\江陵府\\客栈老板.txt" vpath "\\Talk\\江陵府\\客栈老板.txt" {
+    @1 proc Main {
+        @2 say("客栈老板", "客官,您要点儿些什么?尽管跟伙计说。我们这儿的东西干净卫生，种类繁多,客房宽敞舒适，保您满意.", portrait = "\\head\\城镇\\老板\\002.Img", id = "d556196eafbdf7c79bb64abb")
+    } @3
+}

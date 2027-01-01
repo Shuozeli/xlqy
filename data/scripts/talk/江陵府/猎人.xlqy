@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\猎人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/猎人.txt", sha256 = "e8411db3817d4fadd8a27ce72a85e1698a5570156de293d8f8d6b6c445ce4696", bytes = 593, encoding = "utf-8-sig")]
+on_talk npc("江陵府/猎人") id "talk\\江陵府\\猎人.txt" vpath "\\Talk\\江陵府\\猎人.txt" {
+    @1 proc Main {
+        @2 say("皮货商人", "现在城外来了一批不知名的怪物，猎户都不能出外打猎，我都好几天没有收到货了！", portrait = "\\head\\城镇\\老板\\010.img", id = "e78cad0f90198c8d795ddb9d")
+        @3 say("猎人", "是啊是啊，外面的怪物似乎变得比以前强了好多，一个人都不敢去深山里面打猎了，今天又是一张皮都没有弄到，这日子可怎么过啊！", portrait = "\\head\\城镇\\特色\\012.img", id = "071210cb11dfd9832b72d656")
+        @4 say("皮货商人", "没办法啊，看来只能抬抬价格看看能不能收到皮了。这位客官，现在没有货，今天不做生意了。", portrait = "\\head\\城镇\\老板\\010.img", id = "ffb77b1ea80490e03528b9bc")
+    } @5
+}

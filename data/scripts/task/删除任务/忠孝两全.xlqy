@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\忠孝两全.txt
+#[source(path = "Usr/GameServer/Task/删除任务/忠孝两全.txt", sha256 = "ed195af0c53545408a428cf4ec6e2029e09694c022c7776c0a76db9ca3e4d9d5", bytes = 275, encoding = "utf-8-sig")]
+script server "task\\删除任务\\忠孝两全.txt" vpath "\\Task\\删除任务\\忠孝两全.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($忠孝两全)
+        @3 if ($忠孝两全 >= 2) {
+            @4 SendMsgToSpc("完成任务『忠孝两全』")
+            @5 return
+        } @6
+        @7 DeleTaskLog($忠孝两全)
+        @8 SetTaskVar($忠孝两全, 0)
+        @9 SendMsgToSpc("『忠孝两全』已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

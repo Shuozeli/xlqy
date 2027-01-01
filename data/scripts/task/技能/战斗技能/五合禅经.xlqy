@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\五合禅经.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/五合禅经.txt", sha256 = "46bb6bccdf050a5c4e358018a19040977c2cd6f3ff9f1a48d156e36f0cf3ba06", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\五合禅经.txt" vpath "\\Task\\技能\\战斗技能\\五合禅经.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeGold(20)
+        @9 AddSkill("\\Skill\\释家\\禅宗\\007.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

@@ -1,0 +1,36 @@
+// Migrated from task\杭州城\生意兴隆奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/生意兴隆奖励.txt", sha256 = "0cfec8acecfc251aef4c7a9c85a8dd5392f58a1698c88bb09860d28b885e8e02", bytes = 566, encoding = "utf-8-sig")]
+script server "task\\杭州城\\生意兴隆奖励.txt" vpath "\\Task\\杭州城\\生意兴隆奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 18) {
+            @4 return
+        } @5
+        @7 GetTaskLog($生意兴隆)
+        @9 if ($生意兴隆 == 0) {
+            @10 GetItem("鹿肉精华", 9, $a)
+            @11 if ($a < 10) {
+                @12 return
+            } @13
+            @14 GetItem("虎肉精华", 9, $b)
+            @15 if ($b < 10) {
+                @16 return
+            } @17
+            @18 GetItem("狼肉精华", 9, $c)
+            @19 if ($c < 10) {
+                @20 return
+            } @21
+            @22 TakeItem("鹿肉精华", 10)
+            @23 TakeItem("虎肉精华", 10)
+            @24 TakeItem("狼肉精华", 10)
+            @25 GiveGold(100)
+            @26 AddExp(4500)
+            @27 AddFame(1)
+            @28 SetTaskLog($生意兴隆, 1)
+            @29 SetTaskVar($生意兴隆, 2)
+            @30 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @31 DelTaskVar("生意兴隆")
+            @32 return
+        } @33
+    } @34
+}

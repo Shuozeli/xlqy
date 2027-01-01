@@ -1,0 +1,125 @@
+// Migrated from talk\江陵府\庙祝.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/庙祝.txt", sha256 = "c48eae64ce37128acf69b890977440a4fe0e9d3c332c77d4c96d68106427f2ed", bytes = 5233, encoding = "utf-8-sig")]
+on_talk npc("江陵府/庙祝") id "talk\\江陵府\\庙祝.txt" vpath "\\Talk\\江陵府\\庙祝.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("水落石出", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("庙祝", "多谢少侠为江陵百姓除害!", portrait = "\\Head\\城镇\\特色\\014.Img", id = "76911a22b6067e8611dedae5")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 51) {
+            @9 say("庙祝", "唉,已经是第四个了,可惜啊……", portrait = "\\Head\\城镇\\特色\\014.Img", id = "3488d7bfbf1963ab5a54640e")
+            @10 return
+        } @11
+        @12 if ($恶鬼凶祠 < 1) {
+            @13 say("庙祝", "唉,已经是第四个了,可惜啊……", portrait = "\\Head\\城镇\\特色\\014.Img", id = "26af74b05f1d990fffdecc8c")
+            @14 say("主角", "究竟发生了什么事?", portrait = "主角", id = "55d8af903311b8f6ec3350f4")
+            @15 say("庙祝", "江陵城外的一间野寺已经荒废多年,数月前却突然闹鬼,前去驱鬼的法师接连失踪,到现在已经四个人了.这样一来人心惶惶,各个寺庙香火冷清,老衲怕是要回家种田了.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "caf8645bb8696e43b096a426")
+            @16 say("主角", "竟有这种事!", portrait = "主角", id = "2a01fedc04b1244746812c78")
+            @17 say("庙祝", "少侠是武林中人,能否代老衲去一探究竟?", portrait = "\\Head\\城镇\\特色\\014.Img", id = "a3532de1af06df58046f18dd")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "a85cd0480a1de8f3bae3406c", [1 => ("47d8657a87e5398a6218f509", "好吧,行侠仗义乃我辈之职责."), 2 => ("fb4745cfcc5470925ed69d83", "现在不太方便,我改日再来理会.")], args = ["主角", "主角", "好吧,行侠仗义乃我辈之职责.", "现在不太方便,我改日再来理会.", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("主角", "既是如此,我去看看是什么鬼怪.", portrait = "主角", id = "ba91c6b55ba0abc3f414cd65")
+                @22 say("庙祝", "千万小心!少侠如能取胜,请带回鬼怪的头颅.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "9f8ea4889c9c9e56fcdf0b86")
+                @23 SetTaskVar($恶鬼凶祠, 1)
+                @24 AddTaskLog("恶鬼凶祠")
+                @25 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @26 return
+            } @27
+            @28 if ($Sel == 2) {
+                @29 say("庙祝", "唉,等你方便之时,老衲已经回家种田去了!", portrait = "\\Head\\城镇\\特色\\014.Img", id = "e4b04522094e9d31e86af868")
+                @30 return
+            } @31
+        } @32
+        @33 if ($恶鬼凶祠 == 1) {
+            @34 GetItem("鬼头", 1, $gt)
+            @35 if ($gt < 1) {
+                @36 say("庙祝", "鬼怪凶猛,少侠千万留神!", portrait = "\\Head\\城镇\\特色\\014.Img", id = "e5bfda3e26a213fb67ff9bd2")
+                @37 return
+            } @38
+            @39 say("庙祝", "就是这个妖孽行凶?想不到江陵府向来太平无事,竟然发生这样的惨剧.唉……", portrait = "\\Head\\城镇\\特色\\014.Img", id = "d3bd06d23c816a90630e7b26")
+            @40 run_task("\\Task\\江陵府\\庙祝的奖励1.txt", target = "task\\江陵府\\庙祝的奖励1.txt", resolution = "resolved")
+            @41 return
+        } @42
+        @43 if ($恶鬼凶祠 > 1) {
+            @44 if ($控尸妖法 < 1) {
+                @45 say("庙祝", "老衲有种不祥的预感,这种野鬼突然出现在江陵城外恐怕不是偶然,请少侠帮人帮到底,把这件事情查清楚.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "45f0d77914017401179314ed")
+                @46 prompt_choice(speaker = "主角", portrait = "主角", id = "b9f5adeb6990dff421f52189", [1 => ("45d7e02084b179862798c48c", "帮人帮到底,这件事我管定了."), 2 => ("c8631a2db453b610bad983c4", "帮你到何时才是尽头呢?你自己解决吧!")], args = ["主角", "主角", "帮人帮到底,这件事我管定了.", "帮你到何时才是尽头呢?你自己解决吧!", ""])
+                @47 read_choice($Sel)
+                @48 if ($Sel == 1) {
+                    @49 say("主角", "这种凶尸非常残暴,但平时只在墓穴深处活动.这次的江陵府闹鬼我也觉得事有蹊跷.请大师差遣,在下愿效犬马之劳.", portrait = "主角", id = "17d2c6fce3938f508d4f1adc")
+                    @50 say("庙祝", "老衲法力虽不高深,但对操鬼控尸的邪术略知一二,请少侠帮我收集<color=10,250,200>鸡血和狗血各五份,狼毫笔一杆</color>,再去买来<color=10,250,200>一份符卷</color>.有了这些就能解开野鬼出现的秘密了.这些东西在江陵城外应该不难找到.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "cbc148cf6c43ea9b8aea320c")
+                    @51 SetTaskVar($控尸妖法, 1)
+                    @52 AddTaskLog("控尸妖法")
+                    @53 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                    @54 return
+                } @55
+                @56 if ($Sel == 2) {
+                    @57 say("庙祝", "唉,这不是半途而废吗?", portrait = "\\Head\\城镇\\特色\\014.Img", id = "a255b741c4399ecd4bfc8e42")
+                    @58 return
+                } @59
+            } @60
+            @61 if ($控尸妖法 == 1) {
+                @62 GetItem("鸡血", 5, $jx)
+                @63 GetItem("狗血", 5, $gx)
+                @64 GetItem("狼毫笔", 1, $lhb)
+                @65 GetItem("符卷", 1, $fj)
+                @66 if ($jx < 5) {
+                    @67 say("庙祝", "<color=10,250,200>五份鸡血</color>还没有凑足.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "6f05c40f6eba2c690dddb00a")
+                    @68 return
+                } @69
+                @70 if ($gx < 5) {
+                    @71 say("庙祝", "<color=10,250,200>五份狗血</color>还没有凑足.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "25ba8b5433af2b3f8c68c855")
+                    @72 return
+                } @73
+                @74 if ($lhb < 1) {
+                    @75 say("庙祝", "<color=10,250,200>一杆狼毫笔</color>还没有找到.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "5ed428da66f5a659a4789222")
+                    @76 return
+                } @77
+                @78 if ($fj < 1) {
+                    @79 say("庙祝", "<color=10,250,200>一份符卷</color>还没有买来.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "17bd5489f51f1dd64664a077")
+                    @80 return
+                } @81
+                @82 say("庙祝", "东西准备好了?现在看老衲来作法.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "2c096e18814270790484c128")
+                @83 run_task("\\Task\\江陵府\\庙祝的奖励2.txt", target = "task\\江陵府\\庙祝的奖励2.txt", resolution = "resolved")
+                @84 return
+            } @85
+            @86 if ($控尸妖法 > 1) {
+                @87 if ($水落石出 < 1) {
+                    @88 say("庙祝", "果然不出老衲所料,这个鬼头对控尸术有很强的反应,看来是有妖人控尸作乱,不知是何目的.这股妖气从西而来,有劳少侠前去除掉妖孽.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "70bb167c5544e60f381ab330")
+                    @89 prompt_choice(speaker = "主角", portrait = "主角", id = "c78f13f8348769262670ca43", [1 => ("96806271fcd5c11ce1d34d25", "不能容这等妖孽横行,我管到底了."), 2 => ("2093ba906c95f55d060b3521", "对不起,我已经尽力了.")], args = ["主角", "主角", "不能容这等妖孽横行,我管到底了.", "对不起,我已经尽力了.", ""])
+                    @90 read_choice($Sel)
+                    @91 if ($Sel == 1) {
+                        @92 say("主角", "大师可知道是什么人在控尸作乱吗?", portrait = "主角", id = "7ade0a0b03eadc451936b506")
+                        @93 say("庙祝", "依老衲的经验,使用这种控尸术的多是些妖道,但究竟有何阴谋老衲也不清楚.", portrait = "\\Head\\城镇\\特色\\014.Img", id = "95e8acd3a1570415e142360c")
+                        @94 say("主角", "大师稍等,我去西边看看.", portrait = "主角", id = "7a676210d98f994dd3526f09")
+                        @95 SetTaskVar($水落石出, 1)
+                        @96 AddTaskLog("水落石出")
+                        @97 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                        @98 return
+                    } @99
+                    @100 if ($Sel == 2) {
+                        @101 say("庙祝", "为山九仞,功亏一篑.唉!", portrait = "\\Head\\城镇\\特色\\014.Img", id = "87783fcf3fbf1d0df265d047")
+                        @102 return
+                    } @103
+                } @104
+                @105 if ($水落石出 == 1) {
+                    @106 GetItem("恐吓信", 1, $khx)
+                    @107 if ($khx < 1) {
+                        @108 say("庙祝", "查出事情真相了吗?", portrait = "\\Head\\城镇\\特色\\014.Img", id = "4718c3a63d4c15c2fe478088")
+                        @109 return
+                    } @110
+                    @111 say("庙祝", "原来如此,这个妖道想利用闹鬼事件勒索江陵府衙,少侠为江陵百姓除了一大害啊!", portrait = "\\Head\\城镇\\特色\\014.Img", id = "bb7455952f6d8d90c8bfc8a7")
+                    @112 run_task("\\Task\\江陵府\\庙祝的奖励3.txt", target = "task\\江陵府\\庙祝的奖励3.txt", resolution = "resolved")
+                    @113 return
+                } @114
+                @115 if ($水落石出 > 1) {
+                    @116 say("庙祝", "多谢少侠为江陵百姓除害!", portrait = "\\Head\\城镇\\特色\\014.Img", id = "dfe8a382b74807ebf0ce49a0")
+                    @117 return
+                } @118
+            } @119
+        } @120
+    } @121
+}

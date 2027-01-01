@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\太湖龙王的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/太湖龙王的奖励.txt", sha256 = "8a0e2118eaa2bb2be28fad7e8c1d107a8b960f8d5867fd08760d8703ba150690", bytes = 523, encoding = "utf-8-sig")]
+script server "task\\杭州城\\太湖龙王的奖励.txt" vpath "\\Task\\杭州城\\太湖龙王的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 return
+        } @5
+        @6 GetTaskLog($龙女奇缘)
+        @7 if ($龙女奇缘 == 4) {
+            @8 GetItem("溪山行旅图", 1, $xsxl)
+            @9 if ($xsxl < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("溪山行旅图", 1)
+            @13 SetTaskLog($龙女奇缘, 5)
+            @14 SetTaskVar($龙女奇缘, 6)
+            @15 return
+        } @16
+        @18 if ($龙女奇缘 == 5) {
+            @19 GetKillNum($太湖龙王)
+            @20 if ($太湖龙王 < 1) {
+                @21 return
+            } @22
+            @23 SetTaskLog($龙女奇缘, 6)
+            @24 SetTaskVar($龙女奇缘, 7)
+            @25 DelKillNpc("太湖龙王")
+            @26 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @27 return
+        } @28
+    } @29
+}

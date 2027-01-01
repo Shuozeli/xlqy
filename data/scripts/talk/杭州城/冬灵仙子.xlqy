@@ -1,0 +1,79 @@
+// Migrated from talk\杭州城\冬灵仙子.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\冬灵仙子.txt", sha256 = "6ad7d7e835d88271126e0726dcb71e9f91d628a3ba2a91493816dec3e82aaf55", bytes = 3369, encoding = "gb18030")]
+on_talk npc("杭州城/冬灵仙子") id "talk\\杭州城\\冬灵仙子.txt" vpath "\\Talk\\杭州城\\冬灵仙子.txt" {
+    @1 proc Main {
+        @2 say("冬灵仙子", "为了您的仙侣旅途更加愉快、轻松,我们将为您提供兑换双倍经验活动。首先从太白金星那领取<color=255,128,0>仙侣结</color>。然后你可以用<color=255,128,0>仙侣结</color>便可兑换<color=255,128,0>凝神丹</color>或<color=255,128,0>凝心丹</color>，也可以用<color=255,128,0>仙侣结</color>来兑换<color=255,128,0>冥神丹</color>或<color=255,128,0>冥心丹</color>。你要兑换哪种？", portrait = "\\Head\\主角\\女主角\\030.Img", id = "b4825caea9128307fcd360d8")
+        @3 ChoiceTitle("兑换") @raw("ChoiceTitle(\"兑换\");")
+        @4 AddChoice("双倍经验时间", " ", "仙币") @raw("AddChoice(\"双倍经验时间\",\" \",\"仙币\")")
+        @5 AddChoice("双倍元神时间", " ", "仙币") @raw("AddChoice(\"双倍元神时间\",\" \",\"仙币\")")
+        @6 AddChoice("冥神丹", " ", "12个仙侣结") @raw("AddChoice(\"冥神丹\",\" \",\"12个仙侣结\")")
+        @7 AddChoice("冥心丹", " ", "12个仙侣结") @raw("AddChoice(\"冥心丹\",\" \",\"12个仙侣结\")")
+        @8 ShowChoice()
+        @9 GetChoice($Se)
+        @10 if ($Se == 1) {
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "e98ba4f6952ec1b196de636e", [1 => ("ef3b664a58b58f8e7d240b90", "我要消耗仙币换取1小时双倍经验时间"), 2 => ("516c76aa1e7526e8e1d242bc", "查看仙币消耗规则")], args = ["主角", "主角", "我要消耗仙币换取1小时双倍经验时间", "查看仙币消耗规则", ""])
+            @12 read_choice($S)
+            @13 if ($S == 1) {
+                @14 run_task("\\task\\活动\\金钱换双倍经验.txt", target = "task\\活动\\金钱换双倍经验.txt", resolution = "resolved")
+                @15 return
+            } @16
+            @17 if ($S == 2) {
+                @18 call A
+                @19 return
+            } @20
+            @21 return
+        } @22
+        @24 if ($Se == 2) {
+            @25 prompt_choice(speaker = "主角", portrait = "主角", id = "0f53d8b6b7f84e2723133270", [1 => ("ba678a010cca4844061e02fa", "我要消耗仙币换取1小时双倍经验时间"), 2 => ("27c48170a1889937e5a0a9fc", "查看仙币消耗规则")], args = ["主角", "主角", "我要消耗仙币换取1小时双倍经验时间", "查看仙币消耗规则", ""])
+            @26 read_choice($S)
+            @27 if ($S == 1) {
+                @28 run_task("\\task\\活动\\金钱换双倍元神.txt", target = "task\\活动\\金钱换双倍元神.txt", resolution = "resolved")
+                @29 return
+            } @30
+            @31 if ($S == 2) {
+                @32 call B
+                @33 return
+            } @34
+            @35 return
+        } @36
+        @37 if ($Se == 3) {
+            @38 GetItem("仙侣结", 12, $仙侣结)
+            @39 if ($仙侣结 < 12) {
+                @40 say("冬灵仙子", "你身上的仙侣结的数目不够!", portrait = "\\Head\\主角\\女主角\\030.Img", id = "45b3b15830e6e6c77ba2a5ed")
+                @41 return
+            } @42
+            @43 say("冬灵仙子", "嗯，好的这就给你冥神丹。", portrait = "\\Head\\主角\\女主角\\030.Img", id = "95a67d435c5605371596ec04")
+            @44 run_task("\\task\\活动\\兑换冥神丹.txt", target = "task\\活动\\兑换冥神丹.txt", resolution = "resolved")
+            @45 return
+        } @46
+        @47 if ($Se == 4) {
+            @48 GetItem("仙侣结", 12, $仙侣结)
+            @49 if ($仙侣结 < 12) {
+                @50 say("冬灵仙子", "你身上的仙侣结的数目不够!", portrait = "\\Head\\主角\\女主角\\030.Img", id = "8f06f5a225b8d46e2810da39")
+                @51 return
+            } @52
+            @53 say("冬灵仙子", "嗯，好的这就给你冥心丹。", portrait = "\\Head\\主角\\女主角\\030.Img", id = "0d7795099b399c6451d5e083")
+            @54 run_task("\\task\\活动\\兑换冥心丹.txt", target = "task\\活动\\兑换冥心丹.txt", resolution = "resolved")
+            @55 return
+        } @56
+        @57 say("冬灵仙子", "祝你在仙侣II中玩的开心。", portrait = "\\Head\\主角\\女主角\\030.Img", id = "9202cf19d867ce5d0dd749c2")
+    } @58
+    @61 proc A {
+        @62 say("冬灵仙子", "双倍经验每次领取1小时，双倍时间用完后才能再次领取，1-19级的玩家可以免费领取双倍经验，其他玩家按照不同的等级及飞升次数进行收费。", portrait = "\\Head\\主角\\女主角\\030.Img", id = "3bf49426f21168a972f0af10")
+        @63 say("冬灵仙子", "未飞升玩家同1飞玩家的飞升次数按照1计算，二飞玩家飞升次数为2，三飞玩家的飞升次数为3，四飞玩家的飞升次数为4。", portrait = "\\Head\\主角\\女主角\\030.Img", id = "feab6558b3b01c4e13ed8a8e")
+        @64 say("冬灵仙子", "20级到39级需要消耗2000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "d30c9e08d6756d33c8b2eef1")
+        @65 say("冬灵仙子", "40级到59级需要消耗3000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "6a32ccc9d4c38a40b86f6435")
+        @66 say("冬灵仙子", "60级到79级需要消耗6000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "a26df7853f2e0bbd8eda9d1b")
+        @67 say("冬灵仙子", "80级到99级需要消耗8000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "5b26b28b47c677679e7013da")
+        @68 say("冬灵仙子", "100级到120级需要消耗10000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "407f971030365c0090f2bf8d")
+    } @69
+    @72 proc B {
+        @73 say("冬灵仙子", "双倍元神每次领取1小时，双倍时间用完后才能再次领取，1-19级的玩家可以免费领取双倍元神，其他玩家按照不同的等级及飞升次数进行收费。", portrait = "\\Head\\主角\\女主角\\030.Img", id = "4bc2ccc297fb64a42559e774")
+        @74 say("冬灵仙子", "未飞升玩家同1飞玩家的飞升次数均按照1计算，二飞玩家飞升次数为2，三飞玩家的飞升次数为3，四飞玩家的飞升次数为4。", portrait = "\\Head\\主角\\女主角\\030.Img", id = "bdbbbc26c8630a4ac6d24c33")
+        @75 say("冬灵仙子", "20级到39级需要消耗2000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "65d5e866aaaebbd2454068fc")
+        @76 say("冬灵仙子", "40级到59级需要消耗3000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "f04b84b23a3e21d89c767214")
+        @77 say("冬灵仙子", "60级到79级需要消耗6000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "c1c0c6f0445d9189b4cb93c0")
+        @78 say("冬灵仙子", "80级到99级需要消耗8000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "6a90027bc27411ca8e6b5aea")
+        @79 say("冬灵仙子", "100级到120级需要消耗10000×飞升次数的仙币", portrait = "\\Head\\主角\\女主角\\030.Img", id = "06f7c912e776251c8ba15a76")
+    } @80
+}

@@ -1,0 +1,64 @@
+// Migrated from talk\杭州城\王难姑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/王难姑.txt", sha256 = "0906c365a538791cc22f272150b39ba2bcadc551b4084ff7bbbf023667e73945", bytes = 3274, encoding = "utf-8-sig")]
+on_talk npc("杭州城/王难姑") id "talk\\杭州城\\王难姑.txt" vpath "\\Talk\\杭州城\\王难姑.txt" {
+    @2 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 26) {
+            @5 say("王难姑", "有事吗？", portrait = "\\head\\城镇\\小姐\\014.Img", id = "d49e4f2729b250176de3689f")
+            @6 return
+        } @7
+        @8 if ($归还金河图 == 0) {
+            @9 say("王难姑", "有事吗？", portrait = "\\head\\城镇\\小姐\\014.Img", id = "cf50240f2ff3f7cdb9259a44")
+            @10 return
+        } @11
+        @12 if ($归还金河图 == 1) {
+            @13 GetItem("金河图", raw("1\"$jht\"")) @raw("GetItem(\"金河图\",1\"$jht\")")
+            @14 if ($jht < 1) {
+                @15 say("王难姑", "有事吗？", portrait = "\\head\\城镇\\小姐\\014.Img", id = "b1ecd1cb27f5202b984ddaad")
+                @16 return
+            } @17
+            @18 say("主角", "你就是王难姑吗？", portrait = "主角", id = "b08db3131f4f97d3d43446ce")
+            @20 say("主角", "我受朋友之托，将这副金河图交还于你！", portrait = "主角", id = "9f43f28b0cc28d1f3bb362d1")
+            @21 say("王难姑", "金河图！？", portrait = "\\head\\城镇\\小姐\\014.Img", id = "f0077d753a146e6298d8f856")
+            @22 say("王难姑", "……", portrait = "\\head\\城镇\\小姐\\014.Img", id = "8ca5d1d2f6512af514609265")
+            @23 say("王难姑", "果真是金河图，终于找回来了，多谢少侠！", portrait = "\\head\\城镇\\小姐\\014.Img", id = "0cde4176536440aeb91bc75a")
+            @24 run_task("\\Task\\杭州城\\归还金河图.txt", target = "task\\杭州城\\归还金河图.txt", resolution = "resolved")
+            @28 return
+        } @29
+        @31 if ($归还金河图 == 2) {
+            @32 if ($帮助王难姑 == 0) {
+                @33 say("王难姑", "少侠，不知可否帮我个忙？", portrait = "\\head\\城镇\\小姐\\014.Img", id = "887e6e12ce89f67f9f0ed474")
+                @34 say("主角", "什么事？", portrait = "主角", id = "08b2219d6d12dc5a6baa135e")
+                @35 say("王难姑", "几年前,家父为完成先师遗愿,去找[金雀刀].不料,途中被小人暗算,先是中毒,后又被强盗打伤,虽然父亲逃了回来,可最终还是逃离不了死亡的命运...而且父亲的宝物[金雀灵甲]也被他们夺了去,可恨啊!", portrait = "\\head\\城镇\\小姐\\014.Img", id = "f5ce5e257e02779f6deeb6c1")
+                @36 say("主角", "金雀...难道是那套传说消失已久的[大将军]?", portrait = "主角", id = "3cd409a57970acd955794694")
+                @37 say("王难姑", "少侠说的没错,就是那套[大将军],[大将军]总共有6件,分别是[金雀刀],[金雀灵甲],[金雀头盔],[金雀战靴],[金雀宝戒]和[金雀之眼],在战场上,只要拥有一件,便可所向披靡,以一敌百,六件集齐,如战神降临,金刚不死.只是这[大将军]消失已久,实难集齐.家父耗尽毕生精力得到[金雀灵甲],不想却遭杀身之祸.", portrait = "\\head\\城镇\\小姐\\014.Img", id = "948981ccf8d68bda737153b6")
+                @38 say("主角", "你是想我帮你找回[金雀灵甲]?", portrait = "主角", id = "ba6ffc3b9a35bc69d8cb612d")
+                @39 say("王难姑", "是的,多年前我自己也曾经去过,可是却什么都没有找到,而且险些丧命,多亏一仙长将我及时医治,保住了性命,仙长在临走前告诉我,归还<<金河图>>之人,便是帮你找回[金雀灵甲]之人.等了这么多年,我终于等到了少侠,不知少侠可否帮我去寻找家父遗失的<color=255,128,0>金雀灵甲</color>?最近听说<color=255,128,0>七星洞</color>隐有宝光闪现，你不妨去那儿看看！", portrait = "\\head\\城镇\\小姐\\014.Img", id = "57e3c9a502fe4df6df8d07ef")
+                @40 prompt_choice(speaker = "主角", portrait = "主角", id = "98e90b1928d212f623411fbc", [1 => ("12142b4ae5f2f2412ac471e5", "接受"), 2 => ("746b6b5ca1ae3d16cdc8b47b", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+                @41 read_choice($Sel)
+                @42 if ($Sel == 1) {
+                    @43 say("主角", "好的没问题。", portrait = "主角", id = "ea52ea3d0eba66a11a77f2fa")
+                    @44 SetTaskVar($归还金河图, 3)
+                    @45 SetTaskVar($帮助王难姑, 1)
+                    @47 AddTaskLog("帮助王难姑")
+                    @48 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @49 return
+                } @50
+                @51 say("主角", "对不起，我身有要事，怕帮不了你！", portrait = "主角", id = "2f0959a4670e19d3b81b443a")
+                @52 return
+            } @53
+            @54 return
+        } @55
+        @57 if ($帮助王难姑 == 1) {
+            @58 GetItem("金雀灵甲", 1, $jqlj)
+            @59 if ($jqlj < 1) {
+                @60 say("王难姑", "少侠是否找到[金雀灵甲]?", portrait = "\\head\\城镇\\小姐\\014.Img", id = "f0a48b42e5a51c8717748b20")
+                @61 return
+            } @62
+            @63 say("王难姑", "多谢少侠侠义心肠!", portrait = "\\head\\城镇\\小姐\\014.Img", id = "a91e0d0daf3ffc8729a5d0e8")
+            @64 run_task("\\Task\\杭州城\\帮助王难姑奖励.txt", target = "task\\杭州城\\帮助王难姑奖励.txt", resolution = "resolved")
+            @67 return
+        } @68
+        @69 say("王难姑", "多谢少侠侠义心肠!", portrait = "\\head\\城镇\\小姐\\014.Img", id = "f55e1f26b3e9b6aec5d283d7")
+    } @70
+}

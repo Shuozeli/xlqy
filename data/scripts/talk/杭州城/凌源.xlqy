@@ -1,0 +1,50 @@
+// Migrated from talk\杭州城\凌源.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/凌源.txt", sha256 = "e92c7eac0faf4e820e3c6b1e3dd447c6f1778a2ecddb51061d63453c4ba0d3d5", bytes = 2044, encoding = "utf-8-sig")]
+on_talk npc("杭州城/凌源") id "talk\\杭州城\\凌源.txt" vpath "\\Talk\\杭州城\\凌源.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("凌源", "阿弥陀佛...", portrait = "\\Head\\城镇\\公子\\023.Img", id = "16baff394569ba303cc86ff0")
+            @5 return
+        } @6
+        @8 GetTeamNum($人数)
+        @9 if ($人数 != 2) {
+            @10 TellTwoPersonQuest("talk\\杭州城\\凌源.txt")
+            @10 say("凌源", "阿弥陀佛...", portrait = "\\Head\\城镇\\公子\\023.Img", id = "266a2799e7e3541b04b5029f")
+            @11 return
+        } @12
+        @14 GetPartner($情侣)
+        @15 if ($情侣 != 1) {
+            @16 say("凌源", "阿弥陀佛...", portrait = "\\Head\\城镇\\公子\\023.Img", id = "ea31836768932ca1a27bd3ed")
+            @17 return
+        } @18
+        @20 GetTeamPartner($队友情侣)
+        @21 if ($队友情侣 != 1) {
+            @22 TellTwoPersonQuest("talk\\杭州城\\凌源.txt")
+            @22 say("凌源", "阿弥陀佛...", portrait = "\\Head\\城镇\\公子\\023.Img", id = "016baef4af7ae488fda0c0ee")
+            @23 return
+        } @24
+        @26 if ($事之缘由 == 1) {
+            @27 say("凌源", "阿弥陀佛，烧香拜佛，保佑我没事…", portrait = "\\Head\\城镇\\公子\\023.Img", id = "f7a8ade82cd58ea0976cae35")
+            @28 say("主角", "你念叨什么，我想找你打听点事情.", portrait = "主角", id = "0856e5ebd4eac4ea217e7145")
+            @29 say("凌源", "我什么都不知道，也什么都没看见，别问我。", portrait = "\\Head\\城镇\\公子\\023.Img", id = "a18c1736303b34430d657e56")
+            @30 say("主角", "我还没问呢，你怎么知道是什么事？", portrait = "主角", id = "8c5fb117690908a6f5846c33")
+            @31 say("凌源", "这个，这个...", portrait = "\\Head\\城镇\\公子\\023.Img", id = "836399f789052b7c28254c39")
+            @32 say("主角", "直接说吧，萧木到底怎么了？", portrait = "主角", id = "777bc1f23d8b6a6580ec3789")
+            @33 say("凌源", "不是我不肯说啊，太离奇了，赶考回来的路上，突然狂风大作，天空出现一道亮影，狂风过后萧木就不见了踪影。城内有位得道高人普贤大师，你不妨去看看是不是有什么解救之法。", portrait = "\\Head\\城镇\\公子\\023.Img", id = "52838e91c8befb3ccbab0ad1")
+            @34 say("主角", "好的，不管怎么样，还是谢谢你！", portrait = "主角", id = "8b57c740f2852a5bce324bf9")
+            @35 say("凌源", "事情说出来了也不用老是烧香拜佛，心惊胆战了，也算解除了我的心病了.", portrait = "\\Head\\城镇\\公子\\023.Img", id = "34cee617324771bc7bfa646e")
+            @36 run_task("\\Task\\情侣任务\\事之缘由的奖励.txt", target = "task\\情侣任务\\事之缘由的奖励.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @40 if ($事之缘由 == 2) {
+            @41 say("凌源", "事情说出来了也不用老是烧香拜佛，心惊胆战了，也算解除了我的心病了.盼望你们能救出萧木。", portrait = "\\Head\\城镇\\公子\\023.Img", id = "0e4be9981b17eb2094ce24fb")
+            @42 run_task("\\Task\\情侣任务\\事之缘由的奖励.txt", target = "task\\情侣任务\\事之缘由的奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @45 if ($事之缘由 == 3) {
+            @46 say("凌源", "普贤大师正好云游到此,你们不妨找他问问.", portrait = "\\Head\\城镇\\公子\\023.Img", id = "7fb7f4c67f976a16e315efab")
+            @47 return
+        } @48
+    } @50
+}

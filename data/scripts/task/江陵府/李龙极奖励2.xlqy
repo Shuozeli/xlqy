@@ -1,0 +1,25 @@
+// Migrated from task\江陵府\李龙极奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/李龙极奖励2.txt", sha256 = "9dde58b5baca5442164ab0b4fc6c94f7791728eee65fc471253f190b1e2e7ee7", bytes = 346, encoding = "utf-8-sig")]
+script server "task\\江陵府\\李龙极奖励2.txt" vpath "\\Task\\江陵府\\李龙极奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($无人私语)
+        @7 if ($无人私语 == 2) {
+            @8 GetItem("发钗", 1, $fc)
+            @9 if ($fc < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("发钗", 1)
+            @13 GiveGold(700)
+            @14 AddExp(64000)
+            @15 AddFame(1)
+            @16 SetTaskLog($无人私语, 3)
+            @17 SetTaskVar($无人私语, 4)
+            @18 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 return
+        } @20
+    } @21
+}

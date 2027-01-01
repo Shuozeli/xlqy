@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\学习捕捉.txt
+#[source(path = "Usr/GameServer/Task/杭州城/学习捕捉.txt", sha256 = "4360f8734f20efb219ad3966f1bfaa5f5e587772732b6812d4d0fea34e94153b", bytes = 55, encoding = "utf-8-sig")]
+script server "task\\杭州城\\学习捕捉.txt" vpath "\\Task\\杭州城\\学习捕捉.txt" {
+    @1 proc Main {
+        @2 AddSkill("\\Skill\\生活\\捕捉.txt")
+    } @3
+}

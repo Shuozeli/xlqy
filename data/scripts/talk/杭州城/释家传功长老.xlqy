@@ -1,0 +1,839 @@
+// Migrated from talk\杭州城\释家传功长老.txt
+#[source(path = "仙侣奇缘2_gbk_backup/2012.big::\\Talk\\杭州城\\释家传功长老.txt", sha256 = "0c6c810211ea575a530a49b930fc7855c801399eeb319e06f4ba95515369dce3", bytes = 20198, encoding = "gb18030")]
+#[keep_raw]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/释家传功长老") id "talk\\杭州城\\释家传功长老.txt" vpath "\\Talk\\杭州城\\释家传功长老.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 GetProfession($P) @raw("GetProfession($P)")
+        @4 if ($P != 0) @raw("If($P != 0)") {
+            @5 say("释家传功长老", "修禅武之人强调悟透生死之机。", portrait = "\\Head\\城镇\\特色\\014.img", id = "c868527dccc96bdc267dc6e3") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"修禅武之人强调悟透生死之机。\")")
+            @6 return @raw("Return")
+        } @7 @raw("EndIf")
+        @10 if ($启缘篇 == 0) @raw("If($启缘篇 == 0)") {
+            @11 say("释家传功长老", "不错,不错,又一个新人来报道啦!看来今年的收成不错,嘿嘿嘿!来来来,先让我给你介绍一下我们释家的特色.", portrait = "\\Head\\城镇\\特色\\014.img", id = "32604ecbb216aab4887b0780") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"不错,不错,又一个新人来报道啦!看来今年的收成不错,嘿嘿嘿!来来来,先让我给你介绍一下我们释家的特色.\")")
+            @12 say("释家传功长老", "禅宗尚静悟，贵解脱，以入定为工夫，以参证为法门，能于此而有所悟入，而后性静心空，脱离一切挂碍。无挂碍斯无恐怖矣，无恐怖则神清，神清则气足，气足则应变无方、随机生巧。如是而后，明于法而不拘于法，沉其心而不动其气", portrait = "\\Head\\城镇\\特色\\014.img", id = "2441b000a0d786d0086b1028") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"禅宗尚静悟，贵解脱，以入定为工夫，以参证为法门，能于此而有所悟入，而后性静心空，脱离一切挂碍。无挂碍斯无恐怖矣，无恐怖则神清，神清则气足，气足则应变无方、随机生巧。如是而后，明于法而不拘于法，沉其心而不动其气\")")
+            @13 say("释家传功长老", "修禅武之人强调悟透生死之机。", portrait = "\\Head\\城镇\\特色\\014.img", id = "8cf5bd4c09fae013b4b54b90") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"修禅武之人强调悟透生死之机。\")")
+            @14 say("释家传功长老", "呵呵,说多了怕你记不住,先慢慢消化吧!等你到了一定级别时再来找我吧!", portrait = "\\Head\\城镇\\特色\\014.img", id = "df3307957fd3870a83b5c2e4") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"呵呵,说多了怕你记不住,先慢慢消化吧!等你到了一定级别时再来找我吧!\")")
+            @15 SetTaskVar($启缘篇, 1) @raw("SetTaskVar($启缘篇,1)")
+        } @16 @raw("EndIf")
+        @18 say("释家传功长老", "少侠好，我是释家传功长老，负责教授释家技能和技能洗点，请问你需要帮助吗？", portrait = "\\Head\\城镇\\特色\\014.img", id = "4979cb7a29fa3b87ae029615") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"少侠好，我是释家传功长老，负责教授释家技能和技能洗点，请问你需要帮助吗？\")")
+        @20 prompt_choice(speaker = "主角", portrait = "主角", id = "860b64fc61096f6308fb4ed3", [1 => ("adb2033170dfdc6f95aa26b0", "我想学习新的释家技能。"), 2 => ("3396282a631b37836f04185c", "我想重新分配技能。"), 3 => ("344e1a6617fd321baa50e8aa", "没事，谢谢。")]) @raw("Select(\"主角\",\"主角\",\"我想学习新的释家技能。\",\"我想重新分配技能。\",\"没事，谢谢。\")")
+        @21 read_choice($Sel) @raw("GetSelection($Sel)")
+        @24 if ($Sel == 1) @raw("If($Sel == 1)") {
+            @25 call LearnSkill @raw("Call LearnSkill")
+            @26 return @raw("Return")
+        } @27 @raw("EndIf")
+        @30 if ($Sel == 2) @raw("If($Sel == 2)") {
+            @31 call ResetSkill @raw("Call ResetSkill")
+            @32 return @raw("Return")
+        } @33 @raw("EndIf")
+    } @36 @raw("EndProc")
+    @39 proc_open LearnSkill @raw("Proc LearnSkill")
+    @40 say("释家传功长老", "在这里可以学习释家的所有本领，武道、禅宗、密宗，请思量选择。", portrait = "\\Head\\城镇\\特色\\014.img", id = "a622fae522131bd0d0a01962") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"在这里可以学习释家的所有本领，武道、禅宗、密宗，请思量选择。\")")
+    @41 prompt_choice(speaker = "主角", portrait = "主角", id = "326b487fec58251ec74ee125", [1 => ("ac71d8e20e81abd994fde6e1", "学习武道技能"), 2 => ("5439f533618c46bcd9797fe9", "学习禅宗技能"), 3 => ("d6ad1c04435d6226c702c86e", "学习密宗技能")]) @raw("Select(\"主角\",\"主角\",\"学习武道技能\",\"学习禅宗技能\",\"学习密宗技能\")")
+    @42 read_choice($D) @raw("GetSelection($D)")
+    @43 if ($D == 1) @raw("If($D == 1)") {
+        @44 call LearnSkills1 @raw("Call LearnSkills1")
+        @45 return @raw("Return")
+    } @46 @raw("EndIf")
+    @48 if ($D == 2) @raw("If($D == 2)") {
+        @49 call LearnSkills2 @raw("Call LearnSkills2")
+        @50 return @raw("Return")
+    } @51 @raw("EndIf")
+    @53 if ($D == 3) @raw("If($D == 3)") {
+        @54 call LearnSkills3 @raw("Call LearnSkills3")
+        @55 return @raw("Return")
+    } @56 @raw("EndIf")
+    @57 end_if @raw("EndIf")
+    @59 proc LearnSkills1 @raw("Proc LearnSkills1") {
+        @60 ChoiceTitle("技能学习") @raw("ChoiceTitle(\"技能学习\");")
+        @61 AddChoice("无相退魔斩", "1级 ", "免费") @raw("AddChoice(\"无相退魔斩\",\"1级 \",\"免费\")")
+        @62 AddChoice("退魔真火", "2级 ", "10两") @raw("AddChoice(\"退魔真火\",\"2级 \",\"10两\")")
+        @63 AddChoice("退魔净水", "2级 ", "10两") @raw("AddChoice(\"退魔净水\",\"2级 \",\"10两\")")
+        @64 AddChoice("退魔电气", "2级 ", "10两") @raw("AddChoice(\"退魔电气\",\"2级 \",\"10两\")")
+        @65 AddChoice("须弥显圣刃", "4级 ", "20两") @raw("AddChoice(\"须弥显圣刃\",\"4级 \",\"20两\")")
+        @66 AddChoice("菩提一气", "4级 ", "20两") @raw("AddChoice(\"菩提一气\",\"4级 \",\"20两\")")
+        @67 AddChoice("梵圣真意", "4级 ", "20两") @raw("AddChoice(\"梵圣真意\",\"4级 \",\"20两\")")
+        @68 AddChoice("极乐通天斩", "6级 ", "40两") @raw("AddChoice(\"极乐通天斩\",\"6级 \",\"40两\")")
+        @69 AddChoice("佛陀引路", "6级 ", "40两") @raw("AddChoice(\"佛陀引路\",\"6级 \",\"40两\")")
+        @70 AddChoice("大日如来刃", "8级 ", "80两") @raw("AddChoice(\"大日如来刃\",\"8级 \",\"80两\")")
+        @71 AddChoice("五合升华", "8级 ", "80两") @raw("AddChoice(\"五合升华\",\"8级 \",\"80两\")")
+        @72 AddChoice("金刚护体", "10级", "160两") @raw("AddChoice(\"金刚护体\",\"10级\",\"160两\")")
+        @73 AddChoice("斗神附体", "10级", "160两") @raw("AddChoice(\"斗神附体\",\"10级\",\"160两\")")
+        @74 AddChoice("圣光耀心", "10级", "160两") @raw("AddChoice(\"圣光耀心\",\"10级\",\"160两\")")
+        @75 AddChoice("真韵圣佛击", "62级", "10000两") @raw("AddChoice(\"真韵圣佛击\",\"62级\",\"10000两\")")
+        @76 AddChoice("破胆怒吼", "65级", "20000两") @raw("AddChoice(\"破胆怒吼\",\"65级\",\"20000两\")")
+        @77 AddChoice("劈空斩", "70级", "50000两") @raw("AddChoice(\"劈空斩\",\"70级\",\"50000两\")")
+        @78 ShowChoice() @raw("ShowChoice()")
+        @79 GetChoice($S) @raw("GetChoice($S)")
+        @81 if ($S == 1) @raw("If($S == 1)") {
+            @83 GetSkill($无相退魔斩) @raw("GetSkill($无相退魔斩)")
+            @84 if ($无相退魔斩 == 1) @raw("If($无相退魔斩 == 1)") {
+                @85 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "8eb018f4c19c52bc92062a88") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @86 return @raw("Return")
+            } @87 @raw("EndIf")
+            @88 run_task("\\Task\\技能\\战斗技能\\无相退魔斩.txt", target = "task\\技能\\战斗技能\\无相退魔斩.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\无相退魔斩.txt\")")
+            @89 return @raw("Return")
+        } @90 @raw("EndIf")
+        @92 if ($S == 2) @raw("If($S == 2)") {
+            @94 GetSkill($退魔真火) @raw("GetSkill($退魔真火)")
+            @95 if ($退魔真火 == 1) @raw("If($退魔真火 == 1)") {
+                @96 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "8072034d268aefe4fad5c6dc") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @97 return @raw("Return")
+            } @98 @raw("EndIf")
+            @100 GetGold($tmp) @raw("GetGold($tmp)")
+            @101 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @102 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "3ccb7f70906e1d66db47548a") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @103 return @raw("Return")
+            } @104 @raw("EndIf")
+            @105 run_task("\\Task\\技能\\战斗技能\\退魔真火.txt", target = "task\\技能\\战斗技能\\退魔真火.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\退魔真火.txt\")")
+            @106 return @raw("Return")
+        } @107 @raw("EndIf")
+        @109 if ($S == 3) @raw("If($S == 3)") {
+            @111 GetSkill($退魔净水) @raw("GetSkill($退魔净水)")
+            @112 if ($退魔净水 == 1) @raw("If($退魔净水 == 1)") {
+                @113 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "71d386c52135d79680f44780") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @114 return @raw("Return")
+            } @115 @raw("EndIf")
+            @117 GetGold($tmp) @raw("GetGold($tmp)")
+            @118 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @119 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "a6679d844d575bc163b20dbe") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @120 return @raw("Return")
+            } @121 @raw("EndIf")
+            @122 run_task("\\Task\\技能\\战斗技能\\退魔净水.txt", target = "task\\技能\\战斗技能\\退魔净水.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\退魔净水.txt\")")
+            @123 return @raw("Return")
+        } @124 @raw("EndIf")
+        @126 if ($S == 4) @raw("If($S == 4)") {
+            @128 GetSkill($退魔电气) @raw("GetSkill($退魔电气)")
+            @129 if ($退魔电气 == 1) @raw("If($退魔电气 == 1)") {
+                @130 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "245c8044c3ecaefc0630b5dd") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @131 return @raw("Return")
+            } @132 @raw("EndIf")
+            @134 GetGold($tmp) @raw("GetGold($tmp)")
+            @135 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @136 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "10a2ed197271244e9f27f215") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @137 return @raw("Return")
+            } @138 @raw("EndIf")
+            @139 run_task("\\Task\\技能\\战斗技能\\退魔电气.txt", target = "task\\技能\\战斗技能\\退魔电气.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\退魔电气.txt\")")
+            @140 return @raw("Return")
+        } @141 @raw("EndIf")
+        @143 if ($S == 5) @raw("If($S == 5)") {
+            @145 GetSkill($须弥显圣刃) @raw("GetSkill($须弥显圣刃)")
+            @146 if ($须弥显圣刃 == 1) @raw("If($须弥显圣刃 == 1)") {
+                @147 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "c42e0714c718cb0fbadf8230") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @148 return @raw("Return")
+            } @149 @raw("EndIf")
+            @151 GetGold($tmp) @raw("GetGold($tmp)")
+            @152 if ($tmp < 20) @raw("If($tmp << 20)") {
+                @153 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "2facbb075cc37a5ac9a478d1") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @154 return @raw("Return")
+            } @155 @raw("EndIf")
+            @156 run_task("\\Task\\技能\\战斗技能\\须弥显圣刃.txt", target = "task\\技能\\战斗技能\\须弥显圣刃.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\须弥显圣刃.txt\")")
+            @157 return @raw("Return")
+        } @158 @raw("EndIf")
+        @160 if ($S == 6) @raw("If($S == 6)") {
+            @162 GetSkill($菩提一气) @raw("GetSkill($菩提一气)")
+            @163 if ($菩提一气 == 1) @raw("If($菩提一气 == 1)") {
+                @164 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "8e427dacee1dd78e76750a12") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @165 return @raw("Return")
+            } @166 @raw("EndIf")
+            @168 GetGold($tmp) @raw("GetGold($tmp)")
+            @169 if ($tmp < 20) @raw("If($tmp << 20)") {
+                @170 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "553f78d3eced34784d45e180") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @171 return @raw("Return")
+            } @172 @raw("EndIf")
+            @173 run_task("\\Task\\技能\\战斗技能\\菩提一气.txt", target = "task\\技能\\战斗技能\\菩提一气.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\菩提一气.txt\")")
+            @174 return @raw("Return")
+        } @175 @raw("EndIf")
+        @177 if ($S == 7) @raw("If($S == 7)") {
+            @179 GetSkill($梵圣真意) @raw("GetSkill($梵圣真意)")
+            @180 if ($梵圣真意 == 1) @raw("If($梵圣真意 == 1)") {
+                @181 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "34a5e9f7f2567518dd8cad7f") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @182 return @raw("Return")
+            } @183 @raw("EndIf")
+            @185 GetGold($tmp) @raw("GetGold($tmp)")
+            @186 if ($tmp < 20) @raw("If($tmp << 20)") {
+                @187 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "f059e3364c533f142103cf3b") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @188 return @raw("Return")
+            } @189 @raw("EndIf")
+            @190 run_task("\\Task\\技能\\战斗技能\\梵圣真意.txt", target = "task\\技能\\战斗技能\\梵圣真意.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\梵圣真意.txt\")")
+            @191 return @raw("Return")
+        } @192 @raw("EndIf")
+        @194 if ($S == 8) @raw("If($S == 8)") {
+            @196 GetSkill($极乐通天斩) @raw("GetSkill($极乐通天斩)")
+            @197 if ($极乐通天斩 == 1) @raw("If($极乐通天斩 == 1)") {
+                @198 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "8d8b8b2ffb10631669b84a0e") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @199 return @raw("Return")
+            } @200 @raw("EndIf")
+            @202 GetGold($tmp) @raw("GetGold($tmp)")
+            @203 if ($tmp < 40) @raw("If($tmp << 40)") {
+                @204 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "af1f112b6435a61f4b60c4b2") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @205 return @raw("Return")
+            } @206 @raw("EndIf")
+            @207 run_task("\\Task\\技能\\战斗技能\\极乐通天斩.txt", target = "task\\技能\\战斗技能\\极乐通天斩.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\极乐通天斩.txt\")")
+            @208 return @raw("Return")
+        } @209 @raw("EndIf")
+        @211 if ($S == 9) @raw("If($S == 9)") {
+            @213 GetSkill($佛陀引路) @raw("GetSkill($佛陀引路)")
+            @214 if ($佛陀引路 == 1) @raw("If($佛陀引路 == 1)") {
+                @215 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "4bdea422c4a8903be1165c26") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @216 return @raw("Return")
+            } @217 @raw("EndIf")
+            @219 GetGold($tmp) @raw("GetGold($tmp)")
+            @220 if ($tmp < 40) @raw("If($tmp << 40)") {
+                @221 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "8f0adcddca17affbf0faa598") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @222 return @raw("Return")
+            } @223 @raw("EndIf")
+            @224 run_task("\\Task\\技能\\战斗技能\\佛陀引路.txt", target = "task\\技能\\战斗技能\\佛陀引路.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\佛陀引路.txt\")")
+            @225 return @raw("Return")
+        } @226 @raw("EndIf")
+        @228 if ($S == 10) @raw("If($S == 10)") {
+            @230 GetSkill($大日如来刃) @raw("GetSkill($大日如来刃)")
+            @231 if ($大日如来刃 == 1) @raw("If($大日如来刃 == 1)") {
+                @232 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "873e0001c2b054b41abb5349") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @233 return @raw("Return")
+            } @234 @raw("EndIf")
+            @236 GetGold($tmp) @raw("GetGold($tmp)")
+            @237 if ($tmp < 80) @raw("If($tmp << 80)") {
+                @238 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "80fa33b799f46405f5f4a9f5") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @239 return @raw("Return")
+            } @240 @raw("EndIf")
+            @241 run_task("\\Task\\技能\\战斗技能\\大日如来刃.txt", target = "task\\技能\\战斗技能\\大日如来刃.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\大日如来刃.txt\")")
+            @242 return @raw("Return")
+        } @243 @raw("EndIf")
+        @245 if ($S == 11) @raw("If($S == 11)") {
+            @247 GetSkill($五合升华) @raw("GetSkill($五合升华)")
+            @248 if ($五合升华 == 1) @raw("If($五合升华 == 1)") {
+                @249 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "c734c582778a764b2ca99eea") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @250 return @raw("Return")
+            } @251 @raw("EndIf")
+            @253 GetGold($tmp) @raw("GetGold($tmp)")
+            @254 if ($tmp < 80) @raw("If($tmp << 80)") {
+                @255 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "9724bf96d71b25c19bf80efe") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @256 return @raw("Return")
+            } @257 @raw("EndIf")
+            @258 run_task("\\Task\\技能\\战斗技能\\五合升华.txt", target = "task\\技能\\战斗技能\\五合升华.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\五合升华.txt\")")
+            @259 return @raw("Return")
+        } @260 @raw("EndIf")
+        @262 if ($S == 12) @raw("If($S == 12)") {
+            @264 GetSkill($金刚护体) @raw("GetSkill($金刚护体)")
+            @265 if ($金刚护体 == 1) @raw("If($金刚护体 == 1)") {
+                @266 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "6e9c04e5341541b2914fe37f") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @267 return @raw("Return")
+            } @268 @raw("EndIf")
+            @270 GetGold($tmp) @raw("GetGold($tmp)")
+            @271 if ($tmp < 160) @raw("If($tmp << 160)") {
+                @272 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "2b9d2de393274dfe59687171") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @273 return @raw("Return")
+            } @274 @raw("EndIf")
+            @275 run_task("\\Task\\技能\\战斗技能\\金刚护体.txt", target = "task\\技能\\战斗技能\\金刚护体.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\金刚护体.txt\")")
+            @276 return @raw("Return")
+        } @277 @raw("EndIf")
+        @279 if ($S == 13) @raw("If($S == 13)") {
+            @281 GetSkill($斗神附体) @raw("GetSkill($斗神附体)")
+            @282 if ($斗神附体 == 1) @raw("If($斗神附体 == 1)") {
+                @283 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "30e938d0c025fe622f899b14") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @284 return @raw("Return")
+            } @285 @raw("EndIf")
+            @287 GetGold($tmp) @raw("GetGold($tmp)")
+            @288 if ($tmp < 160) @raw("If($tmp << 160)") {
+                @289 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "bbf5f0574b7572340d552381") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @290 return @raw("Return")
+            } @291 @raw("EndIf")
+            @292 run_task("\\Task\\技能\\战斗技能\\斗神附体.txt", target = "task\\技能\\战斗技能\\斗神附体.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\斗神附体.txt\")")
+            @293 return @raw("Return")
+        } @294 @raw("EndIf")
+        @296 if ($S == 14) @raw("If($S == 14)") {
+            @298 GetSkill($圣光耀心) @raw("GetSkill($圣光耀心)")
+            @299 if ($圣光耀心 == 1) @raw("If($圣光耀心 == 1)") {
+                @300 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "f18994b96f05ae88ca664a8c") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @301 return @raw("Return")
+            } @302 @raw("EndIf")
+            @304 GetGold($tmp) @raw("GetGold($tmp)")
+            @305 if ($tmp < 160) @raw("If($tmp << 160)") {
+                @306 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "5331b5e91c9efb095524eb28") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @307 return @raw("Return")
+            } @308 @raw("EndIf")
+            @309 run_task("\\Task\\技能\\战斗技能\\圣光耀心.txt", target = "task\\技能\\战斗技能\\圣光耀心.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\圣光耀心.txt\")")
+            @310 return @raw("Return")
+        } @311 @raw("EndIf")
+        @313 if ($S == 15) @raw("If($S == 15)") {
+            @315 GetSkill($真韵圣佛击) @raw("GetSkill($真韵圣佛击)")
+            @316 if ($真韵圣佛击 == 1) @raw("If($真韵圣佛击 == 1)") {
+                @317 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "7eb440d79de23d1d0e817745") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @318 return @raw("Return")
+            } @319 @raw("EndIf")
+            @321 GetGold($tmp) @raw("GetGold($tmp)")
+            @322 if ($tmp < 10000) @raw("If($tmp << 10000)") {
+                @323 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "f5ef4ee5be18b5c5a49cca0b") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @324 return @raw("Return")
+            } @325 @raw("EndIf")
+            @326 run_task("\\Task\\技能\\战斗技能\\真韵圣佛击.txt", target = "task\\技能\\战斗技能\\真韵圣佛击.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\真韵圣佛击.txt\")")
+            @327 return @raw("Return")
+        } @328 @raw("EndIf")
+        @333 if ($S == 16) @raw("If($S == 16)") {
+            @335 GetSkill($破胆怒吼) @raw("GetSkill($破胆怒吼)")
+            @336 if ($破胆怒吼 == 1) @raw("If($破胆怒吼 == 1)") {
+                @337 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "e5ceaa35f6faa2df72814e48") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @338 return @raw("Return")
+            } @339 @raw("EndIf")
+            @341 GetGold($tmp) @raw("GetGold($tmp)")
+            @342 if ($tmp < 20000) @raw("If($tmp << 20000)") {
+                @343 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "cdf70f70241ef19b2294d2ed") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @344 return @raw("Return")
+            } @345 @raw("EndIf")
+            @346 run_task("\\Task\\技能\\战斗技能\\破胆怒吼.txt", target = "task\\技能\\战斗技能\\破胆怒吼.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\破胆怒吼.txt\")")
+            @347 return @raw("Return")
+        } @348 @raw("EndIf")
+        @350 if ($S == 17) @raw("If($S == 17)") {
+            @352 GetSkill($劈空斩) @raw("GetSkill($劈空斩)")
+            @353 if ($劈空斩 == 1) @raw("If($劈空斩 == 1)") {
+                @354 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "32ccb604eb81166c7d46579d") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @355 return @raw("Return")
+            } @356 @raw("EndIf")
+            @358 GetGold($tmp) @raw("GetGold($tmp)")
+            @359 if ($tmp < 50000) @raw("If($tmp << 50000)") {
+                @360 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "dc4a0a7857990dee634e2c61") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @361 return @raw("Return")
+            } @362 @raw("EndIf")
+            @363 run_task("\\Task\\技能\\战斗技能\\劈空斩.txt", target = "task\\技能\\战斗技能\\劈空斩.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\劈空斩.txt\")")
+            @364 return @raw("Return")
+        } @365 @raw("EndIf")
+    } @368 @raw("EndProc")
+    @370 proc LearnSkills2 @raw("Proc LearnSkills2") {
+        @372 ChoiceTitle("技能学习") @raw("ChoiceTitle(\"技能学习\");")
+        @373 AddChoice("圣化大千斩", "1级 ", "免费") @raw("AddChoice(\"圣化大千斩\",\"1级 \",\"免费\")")
+        @374 AddChoice("圣合聚气", "1级 ", "免费") @raw("AddChoice(\"圣合聚气\",\"1级 \",\"免费\")")
+        @375 AddChoice("圣贤净合", "2级 ", "10两") @raw("AddChoice(\"圣贤净合\",\"2级 \",\"10两\")")
+        @376 AddChoice("禅释心经", "2级 ", "10两") @raw("AddChoice(\"禅释心经\",\"2级 \",\"10两\")")
+        @377 AddChoice("变易法空刃", "4级 ", "20两") @raw("AddChoice(\"变易法空刃\",\"4级 \",\"20两\")")
+        @378 AddChoice("避火禅经", "4级 ", "20两") @raw("AddChoice(\"避火禅经\",\"4级 \",\"20两\")")
+        @379 AddChoice("五合禅经", "4级 ", "20两") @raw("AddChoice(\"五合禅经\",\"4级 \",\"20两\")")
+        @380 AddChoice("光明正气刃", "6级 ", "40两") @raw("AddChoice(\"光明正气刃\",\"6级 \",\"40两\")")
+        @381 AddChoice("避水禅经", "6级 ", "40两") @raw("AddChoice(\"避水禅经\",\"6级 \",\"40两\")")
+        @382 AddChoice("灵合归元", "8级 ", "80两") @raw("AddChoice(\"灵合归元\",\"8级 \",\"80两\")")
+        @383 AddChoice("避电禅经", "8级 ", "80两") @raw("AddChoice(\"避电禅经\",\"8级 \",\"80两\")")
+        @384 AddChoice("明合凝神", "8级 ", "80两") @raw("AddChoice(\"明合凝神\",\"8级 \",\"80两\")")
+        @385 AddChoice("菩提渡凡", "10级", "160两") @raw("AddChoice(\"菩提渡凡\",\"10级\",\"160两\")")
+        @386 AddChoice("梵如正术", "10级", "160两") @raw("AddChoice(\"梵如正术\",\"10级\",\"160两\")")
+        @387 AddChoice("圣佛释心", "62级", "10000两") @raw("AddChoice(\"圣佛释心\",\"62级\",\"10000两\")")
+        @388 AddChoice("万佛归宗", "65级", "20000两") @raw("AddChoice(\"万佛归宗\",\"65级\",\"20000两\")")
+        @389 AddChoice("达摩咒", "70级", "50000两") @raw("AddChoice(\"达摩咒\",\"70级\",\"50000两\")")
+        @391 ShowChoice() @raw("ShowChoice()")
+        @392 GetChoice($S) @raw("GetChoice($S)")
+        @394 if ($S == 1) @raw("If($S == 1)") {
+            @396 GetSkill($圣化大千斩) @raw("GetSkill($圣化大千斩)")
+            @397 if ($圣化大千斩 == 1) @raw("If($圣化大千斩 == 1)") {
+                @398 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "ebc326062e7a0f6311d75d54") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @399 return @raw("Return")
+            } @400 @raw("EndIf")
+            @401 run_task("\\Task\\技能\\战斗技能\\圣化大千斩.txt", target = "task\\技能\\战斗技能\\圣化大千斩.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\圣化大千斩.txt\")")
+            @402 return @raw("Return")
+        } @403 @raw("EndIf")
+        @405 if ($S == 2) @raw("If($S == 2)") {
+            @407 GetSkill($圣合聚气) @raw("GetSkill($圣合聚气)")
+            @408 if ($圣合聚气 == 1) @raw("If($圣合聚气 == 1)") {
+                @409 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "d2bb52a182683120ba91657c") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @410 return @raw("Return")
+            } @411 @raw("EndIf")
+            @412 run_task("\\Task\\技能\\战斗技能\\圣合聚气.txt", target = "task\\技能\\战斗技能\\圣合聚气.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\圣合聚气.txt\")")
+            @413 return @raw("Return")
+        } @414 @raw("EndIf")
+        @417 if ($S == 3) @raw("If($S == 3)") {
+            @419 GetSkill($圣贤净合) @raw("GetSkill($圣贤净合)")
+            @420 if ($圣贤净合 == 1) @raw("If($圣贤净合 == 1)") {
+                @421 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "42d7960d918a7dbbd7672cd8") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @422 return @raw("Return")
+            } @423 @raw("EndIf")
+            @425 GetGold($tmp) @raw("GetGold($tmp)")
+            @426 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @427 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "a56356ffd7f8b159a7f5d809") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @428 return @raw("Return")
+            } @429 @raw("EndIf")
+            @430 run_task("\\Task\\技能\\战斗技能\\圣贤净合.txt", target = "task\\技能\\战斗技能\\圣贤净合.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\圣贤净合.txt\")")
+            @431 return @raw("Return")
+        } @432 @raw("EndIf")
+        @434 if ($S == 4) @raw("If($S == 4)") {
+            @436 GetSkill($禅释心经) @raw("GetSkill($禅释心经)")
+            @437 if ($禅释心经 == 1) @raw("If($禅释心经 == 1)") {
+                @438 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "be562df0f551a403908256b4") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @439 return @raw("Return")
+            } @440 @raw("EndIf")
+            @442 GetGold($tmp) @raw("GetGold($tmp)")
+            @443 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @444 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "15154be39813756c2e6f1234") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @445 return @raw("Return")
+            } @446 @raw("EndIf")
+            @447 run_task("\\Task\\技能\\战斗技能\\禅释心经.txt", target = "task\\技能\\战斗技能\\禅释心经.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\禅释心经.txt\")")
+            @448 return @raw("Return")
+        } @449 @raw("EndIf")
+        @451 if ($S == 5) @raw("If($S == 5)") {
+            @453 GetSkill($变易法空刃) @raw("GetSkill($变易法空刃)")
+            @454 if ($变易法空刃 == 1) @raw("If($变易法空刃 == 1)") {
+                @455 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "6adec2716fe6275180f28f87") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @456 return @raw("Return")
+            } @457 @raw("EndIf")
+            @459 GetGold($tmp) @raw("GetGold($tmp)")
+            @460 if ($tmp < 20) @raw("If($tmp << 20)") {
+                @461 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "5a080abab48648a21f144b8a") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @462 return @raw("Return")
+            } @463 @raw("EndIf")
+            @464 run_task("\\Task\\技能\\战斗技能\\变易法空刃.txt", target = "task\\技能\\战斗技能\\变易法空刃.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\变易法空刃.txt\")")
+            @465 return @raw("Return")
+        } @466 @raw("EndIf")
+        @468 if ($S == 6) @raw("If($S == 6)") {
+            @470 GetSkill($避火禅经) @raw("GetSkill($避火禅经)")
+            @471 if ($避火禅经 == 1) @raw("If($避火禅经 == 1)") {
+                @472 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "6c24a97e10cf3bd108eb4f6a") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @473 return @raw("Return")
+            } @474 @raw("EndIf")
+            @476 GetGold($tmp) @raw("GetGold($tmp)")
+            @477 if ($tmp < 20) @raw("If($tmp << 20)") {
+                @478 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "f296d4599c4e707b4cf4f03b") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @479 return @raw("Return")
+            } @480 @raw("EndIf")
+            @481 run_task("\\Task\\技能\\战斗技能\\避火禅经.txt", target = "task\\技能\\战斗技能\\避火禅经.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\避火禅经.txt\")")
+            @482 return @raw("Return")
+        } @483 @raw("EndIf")
+        @485 if ($S == 7) @raw("If($S == 7)") {
+            @487 GetSkill($五合禅经) @raw("GetSkill($五合禅经)")
+            @488 if ($五合禅经 == 1) @raw("If($五合禅经 == 1)") {
+                @489 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "5b795a812f1ed74dc5e75b01") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @490 return @raw("Return")
+            } @491 @raw("EndIf")
+            @493 GetGold($tmp) @raw("GetGold($tmp)")
+            @494 if ($tmp < 20) @raw("If($tmp << 20)") {
+                @495 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "d44b8e33fe3a49412b87ccc5") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @496 return @raw("Return")
+            } @497 @raw("EndIf")
+            @498 run_task("\\Task\\技能\\战斗技能\\五合禅经.txt", target = "task\\技能\\战斗技能\\五合禅经.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\五合禅经.txt\")")
+            @499 return @raw("Return")
+        } @500 @raw("EndIf")
+        @502 if ($S == 8) @raw("If($S == 8)") {
+            @504 GetSkill($光明正气刃) @raw("GetSkill($光明正气刃)")
+            @505 if ($光明正气刃 == 1) @raw("If($光明正气刃 == 1)") {
+                @506 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "0a5c2f04eed524793fedbfac") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @507 return @raw("Return")
+            } @508 @raw("EndIf")
+            @510 GetGold($tmp) @raw("GetGold($tmp)")
+            @511 if ($tmp < 40) @raw("If($tmp << 40)") {
+                @512 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "1bb703ca5c9c4c7937c1263a") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @513 return @raw("Return")
+            } @514 @raw("EndIf")
+            @515 run_task("\\Task\\技能\\战斗技能\\光明正气刃.txt", target = "task\\技能\\战斗技能\\光明正气刃.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\光明正气刃.txt\")")
+            @516 return @raw("Return")
+        } @517 @raw("EndIf")
+        @519 if ($S == 9) @raw("If($S == 9)") {
+            @521 GetSkill($避水禅经) @raw("GetSkill($避水禅经)")
+            @522 if ($避水禅经 == 1) @raw("If($避水禅经 == 1)") {
+                @523 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "a197af2521c992d804070e49") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @524 return @raw("Return")
+            } @525 @raw("EndIf")
+            @527 GetGold($tmp) @raw("GetGold($tmp)")
+            @528 if ($tmp < 40) @raw("If($tmp << 40)") {
+                @529 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "65bd88f7892d7f7a1e768bcc") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @530 return @raw("Return")
+            } @531 @raw("EndIf")
+            @532 run_task("\\Task\\技能\\战斗技能\\避水禅经.txt", target = "task\\技能\\战斗技能\\避水禅经.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\避水禅经.txt\")")
+            @533 return @raw("Return")
+        } @534 @raw("EndIf")
+        @536 if ($S == 10) @raw("If($S == 10)") {
+            @538 GetSkill($灵合归元) @raw("GetSkill($灵合归元)")
+            @539 if ($灵合归元 == 1) @raw("If($灵合归元 == 1)") {
+                @540 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "0688cdd9c53acc009e455668") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @541 return @raw("Return")
+            } @542 @raw("EndIf")
+            @544 GetGold($tmp) @raw("GetGold($tmp)")
+            @545 if ($tmp < 80) @raw("If($tmp << 80)") {
+                @546 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "def3547f22f13f9de39955cc") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @547 return @raw("Return")
+            } @548 @raw("EndIf")
+            @549 run_task("\\Task\\技能\\战斗技能\\灵合归元.txt", target = "task\\技能\\战斗技能\\灵合归元.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\灵合归元.txt\")")
+            @550 return @raw("Return")
+        } @551 @raw("EndIf")
+        @553 if ($S == 11) @raw("If($S == 11)") {
+            @555 GetSkill($避电禅经) @raw("GetSkill($避电禅经)")
+            @556 if ($避电禅经 == 1) @raw("If($避电禅经 == 1)") {
+                @557 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "4c4808cc025c5972adfefc71") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @558 return @raw("Return")
+            } @559 @raw("EndIf")
+            @561 GetGold($tmp) @raw("GetGold($tmp)")
+            @562 if ($tmp < 80) @raw("If($tmp << 80)") {
+                @563 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "d49bbe84cf155fead543255d") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @564 return @raw("Return")
+            } @565 @raw("EndIf")
+            @566 run_task("\\Task\\技能\\战斗技能\\避电禅经.txt", target = "task\\技能\\战斗技能\\避电禅经.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\避电禅经.txt\")")
+            @567 return @raw("Return")
+        } @568 @raw("EndIf")
+        @570 if ($S == 12) @raw("If($S == 12)") {
+            @572 GetSkill($明合凝神) @raw("GetSkill($明合凝神)")
+            @573 if ($明合凝神 == 1) @raw("If($明合凝神 == 1)") {
+                @574 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "29f051cbab992e7d1acc0e60") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @575 return @raw("Return")
+            } @576 @raw("EndIf")
+            @578 GetGold($tmp) @raw("GetGold($tmp)")
+            @579 if ($tmp < 80) @raw("If($tmp << 80)") {
+                @580 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "b1060d9904266c951ec31684") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @581 return @raw("Return")
+            } @582 @raw("EndIf")
+            @583 run_task("\\Task\\技能\\战斗技能\\明合凝神.txt", target = "task\\技能\\战斗技能\\明合凝神.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\明合凝神.txt\")")
+            @584 return @raw("Return")
+        } @585 @raw("EndIf")
+        @587 if ($S == 13) @raw("If($S == 13)") {
+            @589 GetSkill($菩提渡凡) @raw("GetSkill($菩提渡凡)")
+            @590 if ($菩提渡凡 == 1) @raw("If($菩提渡凡 == 1)") {
+                @591 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "4007b007cff73ae5960c8521") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @592 return @raw("Return")
+            } @593 @raw("EndIf")
+            @595 GetGold($tmp) @raw("GetGold($tmp)")
+            @596 if ($tmp < 160) @raw("If($tmp << 160)") {
+                @597 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "6f2fa0e2bf5483e61f74ce6c") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @598 return @raw("Return")
+            } @599 @raw("EndIf")
+            @600 run_task("\\Task\\技能\\战斗技能\\菩提渡凡.txt", target = "task\\技能\\战斗技能\\菩提渡凡.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\菩提渡凡.txt\")")
+            @601 return @raw("Return")
+        } @602 @raw("EndIf")
+        @604 if ($S == 14) @raw("If($S == 14)") {
+            @606 GetSkill($梵如正术) @raw("GetSkill($梵如正术)")
+            @607 if ($梵如正术 == 1) @raw("If($梵如正术 == 1)") {
+                @608 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "5cdf125767bcf37ed70e751e") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @609 return @raw("Return")
+            } @610 @raw("EndIf")
+            @612 GetGold($tmp) @raw("GetGold($tmp)")
+            @613 if ($tmp < 160) @raw("If($tmp << 160)") {
+                @614 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "6a3f5b51a3fb0f0008f7ab3e") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @615 return @raw("Return")
+            } @616 @raw("EndIf")
+            @617 run_task("\\Task\\技能\\战斗技能\\梵如正术.txt", target = "task\\技能\\战斗技能\\梵如正术.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\梵如正术.txt\")")
+            @618 return @raw("Return")
+        } @619 @raw("EndIf")
+        @621 if ($S == 15) @raw("If($S == 15)") {
+            @623 GetSkill($圣佛释心) @raw("GetSkill($圣佛释心)")
+            @624 if ($圣佛释心 == 1) @raw("If($圣佛释心 == 1)") {
+                @625 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "fed0698aaf0e2e3d86284c21") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @626 return @raw("Return")
+            } @627 @raw("EndIf")
+            @629 GetGold($tmp) @raw("GetGold($tmp)")
+            @630 if ($tmp < 10000) @raw("If($tmp << 10000)") {
+                @631 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "058fccfbb35e8c813168ef00") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @632 return @raw("Return")
+            } @633 @raw("EndIf")
+            @634 run_task("\\Task\\技能\\战斗技能\\圣佛释心.txt", target = "task\\技能\\战斗技能\\圣佛释心.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\圣佛释心.txt\")")
+            @635 return @raw("Return")
+        } @636 @raw("EndIf")
+        @640 if ($S == 16) @raw("If($S == 16)") {
+            @642 GetSkill($万佛归宗) @raw("GetSkill($万佛归宗)")
+            @643 if ($万佛归宗 == 1) @raw("If($万佛归宗 == 1)") {
+                @644 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "b024f1cee2159c0f923f4aae") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @645 return @raw("Return")
+            } @646 @raw("EndIf")
+            @648 GetGold($tmp) @raw("GetGold($tmp)")
+            @649 if ($tmp < 20000) @raw("If($tmp << 20000)") {
+                @650 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "05f5c4c545ec19a502717664") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @651 return @raw("Return")
+            } @652 @raw("EndIf")
+            @653 run_task("\\Task\\技能\\战斗技能\\万佛归宗.txt", target = "task\\技能\\战斗技能\\万佛归宗.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\万佛归宗.txt\")")
+            @654 return @raw("Return")
+        } @655 @raw("EndIf")
+        @658 if ($S == 17) @raw("If($S == 17)") {
+            @660 GetSkill($达摩咒) @raw("GetSkill($达摩咒)")
+            @661 if ($达摩咒 == 1) @raw("If($达摩咒 == 1)") {
+                @662 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "e7054bde80fde3ec67b2c04d") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @663 return @raw("Return")
+            } @664 @raw("EndIf")
+            @666 GetGold($tmp) @raw("GetGold($tmp)")
+            @667 if ($tmp < 50000) @raw("If($tmp << 50000)") {
+                @668 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "c592dfc4e58baf3f80820eb1") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @669 return @raw("Return")
+            } @670 @raw("EndIf")
+            @671 run_task("\\Task\\技能\\战斗技能\\达摩咒.txt", target = "task\\技能\\战斗技能\\达摩咒.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\达摩咒.txt\")")
+            @672 return @raw("Return")
+        } @673 @raw("EndIf")
+    } @675 @raw("EndProc")
+    @677 proc LearnSkills3 @raw("Proc LearnSkills3") {
+        @679 ChoiceTitle("技能学习") @raw("ChoiceTitle(\"技能学习\");")
+        @680 AddChoice("央掘魔罗斩", "1级 ", "免费") @raw("AddChoice(\"央掘魔罗斩\",\"1级 \",\"免费\")")
+        @681 AddChoice("佛法正身", "2级 ", "10两") @raw("AddChoice(\"佛法正身\",\"2级 \",\"10两\")")
+        @682 AddChoice("智慧海明", "2级 ", "10两") @raw("AddChoice(\"智慧海明\",\"2级 \",\"10两\")")
+        @683 AddChoice("善慧法届", "2级 ", "10两") @raw("AddChoice(\"善慧法届\",\"2级 \",\"10两\")")
+        @684 AddChoice("五合凝神", "4级 ", "20两") @raw("AddChoice(\"五合凝神\",\"4级 \",\"20两\")")
+        @685 AddChoice("鸠摩罗什刃", "4级 ", "20两") @raw("AddChoice(\"鸠摩罗什刃\",\"4级 \",\"20两\")")
+        @686 AddChoice("圣佛正心", "6级 ", "40两") @raw("AddChoice(\"圣佛正心\",\"6级 \",\"40两\")")
+        @687 AddChoice("竺佛图澄", "6级 ", "40两") @raw("AddChoice(\"竺佛图澄\",\"6级 \",\"40两\")")
+        @688 AddChoice("五合随神", "6级 ", "40两") @raw("AddChoice(\"五合随神\",\"6级 \",\"40两\")")
+        @689 AddChoice("惊天龙鸣", "8级 ", "80两") @raw("AddChoice(\"惊天龙鸣\",\"8级 \",\"80两\")")
+        @690 AddChoice("入影随行", "8级 ", "80两") @raw("AddChoice(\"入影随行\",\"8级 \",\"80两\")")
+        @691 AddChoice("明合正气", "8级 ", "80两") @raw("AddChoice(\"明合正气\",\"8级 \",\"80两\")")
+        @692 AddChoice("不动明王", "10级", "160两") @raw("AddChoice(\"不动明王\",\"10级\",\"160两\")")
+        @693 AddChoice("般若梵兴", "10级", "160两") @raw("AddChoice(\"般若梵兴\",\"10级\",\"160两\")")
+        @694 AddChoice("移行幻影", "62级", "10000两") @raw("AddChoice(\"移行幻影\",\"62级\",\"10000两\")")
+        @695 AddChoice("天神附体", "65级", "20000两") @raw("AddChoice(\"天神附体\",\"65级\",\"20000两\")")
+        @696 AddChoice("逆天刀", "70级", "50000两") @raw("AddChoice(\"逆天刀\",\"70级\",\"50000两\")")
+        @697 ShowChoice() @raw("ShowChoice()")
+        @698 GetChoice($S) @raw("GetChoice($S)")
+        @700 if ($S == 1) @raw("If($S == 1)") {
+            @702 GetSkill($央掘魔罗斩) @raw("GetSkill($央掘魔罗斩)")
+            @703 if ($央掘魔罗斩 == 1) @raw("If($央掘魔罗斩 == 1)") {
+                @704 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "5b8fd968e086bd20b95ada25") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @705 return @raw("Return")
+            } @706 @raw("EndIf")
+            @707 run_task("\\Task\\技能\\战斗技能\\央掘魔罗斩.txt", target = "task\\技能\\战斗技能\\央掘魔罗斩.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\央掘魔罗斩.txt\")")
+            @708 return @raw("Return")
+        } @709 @raw("EndIf")
+        @711 if ($S == 2) @raw("If($S == 2)") {
+            @713 GetSkill($佛法正身) @raw("GetSkill($佛法正身)")
+            @714 if ($佛法正身 == 1) @raw("If($佛法正身 == 1)") {
+                @715 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "738ecaced4082cafd7975636") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @716 return @raw("Return")
+            } @717 @raw("EndIf")
+            @719 GetGold($tmp) @raw("GetGold($tmp)")
+            @720 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @721 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "e1e5e72bc3b923cac5bf6fd6") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @722 return @raw("Return")
+            } @723 @raw("EndIf")
+            @724 run_task("\\Task\\技能\\战斗技能\\佛法正身.txt", target = "task\\技能\\战斗技能\\佛法正身.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\佛法正身.txt\")")
+            @725 return @raw("Return")
+        } @726 @raw("EndIf")
+        @728 if ($S == 3) @raw("If($S == 3)") {
+            @730 GetSkill($智慧海明) @raw("GetSkill($智慧海明)")
+            @731 if ($智慧海明 == 1) @raw("If($智慧海明 == 1)") {
+                @732 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "e3f1a9ff84f87f99102b3837") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @733 return @raw("Return")
+            } @734 @raw("EndIf")
+            @736 GetGold($tmp) @raw("GetGold($tmp)")
+            @737 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @738 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "7cde4e761ae901c94a8f9a6c") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @739 return @raw("Return")
+            } @740 @raw("EndIf")
+            @741 run_task("\\Task\\技能\\战斗技能\\智慧海明.txt", target = "task\\技能\\战斗技能\\智慧海明.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\智慧海明.txt\")")
+            @742 return @raw("Return")
+        } @743 @raw("EndIf")
+        @745 if ($S == 4) @raw("If($S == 4)") {
+            @747 GetSkill($善慧法届) @raw("GetSkill($善慧法届)")
+            @748 if ($善慧法届 == 1) @raw("If($善慧法届 == 1)") {
+                @749 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "af324562a4011d263f618855") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @750 return @raw("Return")
+            } @751 @raw("EndIf")
+            @753 GetGold($tmp) @raw("GetGold($tmp)")
+            @754 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @755 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "505e33127851d2749ec44e74") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @756 return @raw("Return")
+            } @757 @raw("EndIf")
+            @758 run_task("\\Task\\技能\\战斗技能\\善慧法届.txt", target = "task\\技能\\战斗技能\\善慧法届.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\善慧法届.txt\")")
+            @759 return @raw("Return")
+        } @760 @raw("EndIf")
+        @762 if ($S == 5) @raw("If($S == 5)") {
+            @764 GetSkill($五合凝神) @raw("GetSkill($五合凝神)")
+            @765 if ($五合凝神 == 1) @raw("If($五合凝神 == 1)") {
+                @766 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "b0b193ec55f8f67861ea24df") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @767 return @raw("Return")
+            } @768 @raw("EndIf")
+            @770 GetGold($tmp) @raw("GetGold($tmp)")
+            @771 if ($tmp < 20) @raw("If($tmp << 20)") {
+                @772 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "a540a7e42480fca3522a2e85") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @773 return @raw("Return")
+            } @774 @raw("EndIf")
+            @775 run_task("\\Task\\技能\\战斗技能\\五合凝神.txt", target = "task\\技能\\战斗技能\\五合凝神.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\五合凝神.txt\")")
+            @776 return @raw("Return")
+        } @777 @raw("EndIf")
+        @779 if ($S == 6) @raw("If($S == 6)") {
+            @781 GetSkill($鸠摩罗什刃) @raw("GetSkill($鸠摩罗什刃)")
+            @782 if ($鸠摩罗什刃 == 1) @raw("If($鸠摩罗什刃 == 1)") {
+                @783 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "23777aa01934621409c0cbd6") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @784 return @raw("Return")
+            } @785 @raw("EndIf")
+            @787 GetGold($tmp) @raw("GetGold($tmp)")
+            @788 if ($tmp < 20) @raw("If($tmp << 20)") {
+                @789 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "8a1ae043377d35706d9a658f") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @790 return @raw("Return")
+            } @791 @raw("EndIf")
+            @792 run_task("\\Task\\技能\\战斗技能\\鸠摩罗什刃.txt", target = "task\\技能\\战斗技能\\鸠摩罗什刃.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\鸠摩罗什刃.txt\")")
+            @793 return @raw("Return")
+        } @794 @raw("EndIf")
+        @796 if ($S == 7) @raw("If($S == 7)") {
+            @798 GetSkill($圣佛正心) @raw("GetSkill($圣佛正心)")
+            @799 if ($圣佛正心 == 1) @raw("If($圣佛正心 == 1)") {
+                @800 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "8d38c69a67fe97ccb0848ca1") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @801 return @raw("Return")
+            } @802 @raw("EndIf")
+            @804 GetGold($tmp) @raw("GetGold($tmp)")
+            @805 if ($tmp < 40) @raw("If($tmp << 40)") {
+                @806 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "8d9837f9a6b46e181367e0f3") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @807 return @raw("Return")
+            } @808 @raw("EndIf")
+            @809 run_task("\\Task\\技能\\战斗技能\\圣佛正心.txt", target = "task\\技能\\战斗技能\\圣佛正心.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\圣佛正心.txt\")")
+            @810 return @raw("Return")
+        } @811 @raw("EndIf")
+        @813 if ($S == 8) @raw("If($S == 8)") {
+            @815 GetSkill($竺佛图澄) @raw("GetSkill($竺佛图澄)")
+            @816 if ($竺佛图澄 == 1) @raw("If($竺佛图澄 == 1)") {
+                @817 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "52af3bf3855291238bab2fea") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @818 return @raw("Return")
+            } @819 @raw("EndIf")
+            @821 GetGold($tmp) @raw("GetGold($tmp)")
+            @822 if ($tmp < 40) @raw("If($tmp << 40)") {
+                @823 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "ce7e75bf432161d940b5c03b") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @824 return @raw("Return")
+            } @825 @raw("EndIf")
+            @826 run_task("\\Task\\技能\\战斗技能\\竺佛图澄.txt", target = "task\\技能\\战斗技能\\竺佛图澄.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\竺佛图澄.txt\")")
+            @827 return @raw("Return")
+        } @828 @raw("EndIf")
+        @830 if ($S == 9) @raw("If($S == 9)") {
+            @832 GetSkill($五合随神) @raw("GetSkill($五合随神)")
+            @833 if ($五合随神 == 1) @raw("If($五合随神 == 1)") {
+                @834 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "786f7afe593d94b04aee1815") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @835 return @raw("Return")
+            } @836 @raw("EndIf")
+            @838 GetGold($tmp) @raw("GetGold($tmp)")
+            @839 if ($tmp < 40) @raw("If($tmp << 40)") {
+                @840 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "795da032d357e485658fe1b1") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @841 return @raw("Return")
+            } @842 @raw("EndIf")
+            @843 run_task("\\Task\\技能\\战斗技能\\五合随神.txt", target = "task\\技能\\战斗技能\\五合随神.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\五合随神.txt\")")
+            @844 return @raw("Return")
+        } @845 @raw("EndIf")
+        @847 if ($S == 10) @raw("If($S == 10)") {
+            @849 GetSkill($惊天龙鸣) @raw("GetSkill($惊天龙鸣)")
+            @850 if ($惊天龙鸣 == 1) @raw("If($惊天龙鸣 == 1)") {
+                @851 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "c01b0a22c376935760c927cc") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @852 return @raw("Return")
+            } @853 @raw("EndIf")
+            @855 GetGold($tmp) @raw("GetGold($tmp)")
+            @856 if ($tmp < 80) @raw("If($tmp << 80)") {
+                @857 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "eaa077e9f6ba4afc7a062c76") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @858 return @raw("Return")
+            } @859 @raw("EndIf")
+            @860 run_task("\\Task\\技能\\战斗技能\\惊天龙鸣.txt", target = "task\\技能\\战斗技能\\惊天龙鸣.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\惊天龙鸣.txt\")")
+            @861 return @raw("Return")
+        } @862 @raw("EndIf")
+        @864 if ($S == 11) @raw("If($S == 11)") {
+            @866 GetSkill($入影随行) @raw("GetSkill($入影随行)")
+            @867 if ($入影随行 == 1) @raw("If($入影随行 == 1)") {
+                @868 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "494064ea21cf9e4f5de12690") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @869 return @raw("Return")
+            } @870 @raw("EndIf")
+            @872 GetGold($tmp) @raw("GetGold($tmp)")
+            @873 if ($tmp < 80) @raw("If($tmp << 80)") {
+                @874 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "342a0951846e16dc8c98d3b2") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @875 return @raw("Return")
+            } @876 @raw("EndIf")
+            @877 run_task("\\Task\\技能\\战斗技能\\入影随行.txt", target = "task\\技能\\战斗技能\\入影随行.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\入影随行.txt\")")
+            @878 return @raw("Return")
+        } @879 @raw("EndIf")
+        @881 if ($S == 12) @raw("If($S == 12)") {
+            @883 GetSkill($明合正气) @raw("GetSkill($明合正气)")
+            @884 if ($明合正气 == 1) @raw("If($明合正气 == 1)") {
+                @885 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "190cc913c16c52559109cec2") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @886 return @raw("Return")
+            } @887 @raw("EndIf")
+            @889 GetGold($tmp) @raw("GetGold($tmp)")
+            @890 if ($tmp < 80) @raw("If($tmp << 80)") {
+                @891 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "35aeea4db2158cc8b8fe5fea") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @892 return @raw("Return")
+            } @893 @raw("EndIf")
+            @894 run_task("\\Task\\技能\\战斗技能\\明合正气.txt", target = "task\\技能\\战斗技能\\明合正气.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\明合正气.txt\")")
+            @895 return @raw("Return")
+        } @896 @raw("EndIf")
+        @898 if ($S == 13) @raw("If($S == 13)") {
+            @900 GetSkill($不动明王) @raw("GetSkill($不动明王)")
+            @901 if ($不动明王 == 1) @raw("If($不动明王 == 1)") {
+                @902 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "4cddf11d99098260fb62fda1") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @903 return @raw("Return")
+            } @904 @raw("EndIf")
+            @906 GetGold($tmp) @raw("GetGold($tmp)")
+            @907 if ($tmp < 160) @raw("If($tmp << 160)") {
+                @908 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "eefc6e3a5fbf50b4140e4168") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @909 return @raw("Return")
+            } @910 @raw("EndIf")
+            @911 run_task("\\Task\\技能\\战斗技能\\不动明王.txt", target = "task\\技能\\战斗技能\\不动明王.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\不动明王.txt\")")
+            @912 return @raw("Return")
+        } @913 @raw("EndIf")
+        @915 if ($S == 14) @raw("If($S == 14)") {
+            @917 GetSkill($般若梵兴) @raw("GetSkill($般若梵兴)")
+            @918 if ($般若梵兴 == 1) @raw("If($般若梵兴 == 1)") {
+                @919 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "fa7395f11f9d3f5e658ea1ee") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @920 return @raw("Return")
+            } @921 @raw("EndIf")
+            @923 GetGold($tmp) @raw("GetGold($tmp)")
+            @924 if ($tmp < 160) @raw("If($tmp << 160)") {
+                @925 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "2222878f6a0a82323f156dac") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @926 return @raw("Return")
+            } @927 @raw("EndIf")
+            @928 run_task("\\Task\\技能\\战斗技能\\般若梵兴.txt", target = "task\\技能\\战斗技能\\般若梵兴.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\般若梵兴.txt\")")
+            @929 return @raw("Return")
+        } @930 @raw("EndIf")
+        @932 if ($S == 15) @raw("If($S == 15)") {
+            @934 GetSkill($移行幻影) @raw("GetSkill($移行幻影)")
+            @935 if ($移行幻影 == 1) @raw("If($移行幻影 == 1)") {
+                @936 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "0c0455056c9052eb3cbcc342") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @937 return @raw("Return")
+            } @938 @raw("EndIf")
+            @940 GetGold($tmp) @raw("GetGold($tmp)")
+            @941 if ($tmp < 10000) @raw("If($tmp << 10000)") {
+                @942 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "7063d0754266010b72778f8b") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @943 return @raw("Return")
+            } @944 @raw("EndIf")
+            @945 run_task("\\Task\\技能\\战斗技能\\移行幻影.txt", target = "task\\技能\\战斗技能\\移行幻影.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\移行幻影.txt\")")
+            @946 return @raw("Return")
+        } @947 @raw("EndIf")
+        @952 if ($S == 16) @raw("If($S == 16)") {
+            @954 GetSkill($天神附体) @raw("GetSkill($天神附体)")
+            @955 if ($天神附体 == 1) @raw("If($天神附体 == 1)") {
+                @956 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "c99f2edbb2ad4568a89b91e7") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @957 return @raw("Return")
+            } @958 @raw("EndIf")
+            @960 GetGold($tmp) @raw("GetGold($tmp)")
+            @961 if ($tmp < 20000) @raw("If($tmp << 20000)") {
+                @962 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "3c508e75359ee2d462824b5d") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @963 return @raw("Return")
+            } @964 @raw("EndIf")
+            @965 run_task("\\Task\\技能\\战斗技能\\天神附体.txt", target = "task\\技能\\战斗技能\\天神附体.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\天神附体.txt\")")
+            @966 return @raw("Return")
+        } @967 @raw("EndIf")
+        @969 if ($S == 17) @raw("If($S == 17)") {
+            @971 GetSkill($逆天刀) @raw("GetSkill($逆天刀)")
+            @972 if ($逆天刀 == 1) @raw("If($逆天刀 == 1)") {
+                @973 say("释家传功长老", "您已经学习了该技能", portrait = "\\Head\\城镇\\特色\\014.img", id = "0642cbd671dd1428f9767997") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"您已经学习了该技能\")")
+                @974 return @raw("Return")
+            } @975 @raw("EndIf")
+            @977 GetGold($tmp) @raw("GetGold($tmp)")
+            @978 if ($tmp < 20000) @raw("If($tmp << 20000)") {
+                @979 say("释家传功长老", "金钱不够", portrait = "\\Head\\城镇\\特色\\014.img", id = "96773152f0ad9346adafabe3") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"金钱不够\")")
+                @980 return @raw("Return")
+            } @981 @raw("EndIf")
+            @982 run_task("\\Task\\技能\\战斗技能\\逆天刀.txt", target = "task\\技能\\战斗技能\\逆天刀.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\技能\\战斗技能\\逆天刀.txt\")")
+            @983 return @raw("Return")
+        } @984 @raw("EndIf")
+    } @989 @raw("EndProc")
+    @993 proc ResetSkill @raw("Proc ResetSkill") {
+        @994 say("释家传功长老", "我先说明一下洗点的规则吧，10级以下的新手可以免费洗技能点，10级以上则需要特定的洗点道具。", portrait = "\\Head\\城镇\\特色\\014.img", id = "cb5168b3dd234f882875db6f") @raw("Talk(\"\\Head\\城镇\\特色\\014.img\",\"释家传功长老\",\"我先说明一下洗点的规则吧，10级以下的新手可以免费洗技能点，10级以上则需要特定的洗点道具。\")")
+        @995 prompt_choice(speaker = "主角", portrait = "主角", id = "f3819367cc113996680c3db4", [1 => ("fb1627296ee406dc1c96176d", "我已经懂了，我确定要洗点。"), 2 => ("4c1d7f0ac138c3ad538ded83", "让我再考虑一下吧。")], args = ["主角", "主角", "我已经懂了，我确定要洗点。", "让我再考虑一下吧。", ""]) @raw("Select(\"主角\",\"主角\",\"我已经懂了，我确定要洗点。\",\"让我再考虑一下吧。\",\"\")")
+        @996 read_choice($Q) @raw("GetSelection($Q)")
+        @998 if ($Q == 1) @raw("If($Q == 1)") {
+            @1000 GetLevel($Lv) @raw("GetLevel($Lv)")
+            @1002 if ($Lv <= 10) @raw("If ($Lv <= 10)") {
+                @1003 run_task("\\Task\\洗点\\技能\\10级洗点.txt", target = "task\\洗点\\技能\\10级洗点.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\洗点\\技能\\10级洗点.txt\")")
+                @1004 return @raw("Return")
+            } @1005 @raw("EndIf")
+            @1007 ChoiceTitle("技能洗点") @raw("ChoiceTitle(\"技能洗点\");")
+            @1008 AddChoice("全部都洗", "所需物品：", "启世轮回卷轴") @raw("AddChoice(\"全部都洗\",\"所需物品：\",\"启世轮回卷轴\")")
+            @1009 AddChoice("武道洗点", "所需物品：", "三藏洗髓经") @raw("AddChoice(\"武道洗点\",\"所需物品：\",\"三藏洗髓经\")")
+            @1010 AddChoice("禅宗洗点", "所需物品：", "三藏洗髓经") @raw("AddChoice(\"禅宗洗点\",\"所需物品：\",\"三藏洗髓经\")")
+            @1011 AddChoice("密宗洗点", "所需物品：", "三藏洗髓经") @raw("AddChoice(\"密宗洗点\",\"所需物品：\",\"三藏洗髓经\")")
+            @1012 ShowChoice() @raw("ShowChoice()")
+            @1013 GetChoice($S) @raw("GetChoice($S)")
+            @1015 if ($S == 1) @raw("If($S == 1)") {
+                @1016 run_task("\\Task\\洗点\\技能\\全部.txt", target = "task\\洗点\\技能\\全部.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\洗点\\技能\\全部.txt\")")
+            } @1017 @raw("EndIf")
+            @1018 if ($S == 2) @raw("If($S == 2)") {
+                @1019 run_task("\\Task\\洗点\\技能\\武.txt", target = "task\\洗点\\技能\\武.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\洗点\\技能\\武.txt\")")
+            } @1020 @raw("EndIf")
+            @1021 if ($S == 3) @raw("If($S == 3)") {
+                @1022 run_task("\\Task\\洗点\\技能\\禅.txt", target = "task\\洗点\\技能\\禅.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\洗点\\技能\\禅.txt\")")
+            } @1023 @raw("EndIf")
+            @1024 if ($S == 4) @raw("If($S == 4)") {
+                @1025 run_task("\\Task\\洗点\\技能\\密.txt", target = "task\\洗点\\技能\\密.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\洗点\\技能\\密.txt\")")
+            } @1026 @raw("EndIf")
+        } @1027 @raw("EndIf")
+    } @1028 @raw("EndProc")
+}

@@ -1,0 +1,19 @@
+// Migrated from task\特殊任务\循环\计时控制.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/计时控制.txt", sha256 = "5908d649f8d13bdb47de79087e291efac1b15249dab9f39cf23ddfbebcd366b0", bytes = 196, encoding = "utf-8-sig")]
+script server "task\\特殊任务\\循环\\计时控制.txt" vpath "\\Task\\特殊任务\\循环\\计时控制.txt" {
+    @1 proc Main {
+        @3 CompTime("12:00:00", $tp)
+        @5 if ($tp == -1) {
+            @6 if ($lmtism <= 3) {
+                @7 GetCurrTime($lmmt)
+            } @8
+            @9 return
+        } @10
+        @14 if ($tp == 1) {
+            @15 if ($lmtisp <= 3) {
+                @16 GetCurrTime($lmpt)
+            } @17
+            @18 return
+        } @19
+    } @21
+}

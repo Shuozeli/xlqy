@@ -1,0 +1,13 @@
+// Migrated from task\商人\蓝玫瑰.txt
+#[source(path = "Usr/GameServer/Task/商人/蓝玫瑰.txt", sha256 = "506d13fd16da60607f53783fe16a38f248ed5cf3cfb80f2895f015a644531b2d", bytes = 143, encoding = "utf-8-sig")]
+script server "task\\商人\\蓝玫瑰.txt" vpath "\\Task\\商人\\蓝玫瑰.txt" {
+    @1 proc Main {
+        @2 GetItem("蓝玫瑰", 20, $tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeItem("蓝玫瑰", 20)
+        @7 DelTaskLog($蓝玫瑰)
+        @8 GiveGold(150)
+    } @9
+}

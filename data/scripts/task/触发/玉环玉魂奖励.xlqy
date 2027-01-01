@@ -1,0 +1,85 @@
+// Migrated from task\触发\玉环玉魂奖励.txt
+#[source(path = "Usr/GameServer/Task/触发/玉环玉魂奖励.txt", sha256 = "f6e6985b3957b03dbc861ed9b0955a868e640e390c57af51f76f5121d07fe6f0", bytes = 1461, encoding = "utf-8-sig")]
+script server "task\\触发\\玉环玉魂奖励.txt" vpath "\\Task\\触发\\玉环玉魂奖励.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($玉环玉魂)
+        @4 if ($玉环玉魂 == 0) {
+            @5 SetTaskVar($玉环玉魂, 1)
+            @6 SetTaskLog($玉环玉魂, 1)
+            @7 return
+        } @8
+        @9 if ($玉环玉魂 == 1) {
+            @10 GetKillNum($控灵巫师)
+            @11 if ($控灵巫师 < 0) {
+                @12 return
+            } @13
+            @14 GiveItem("骨灰罐", 1)
+            @15 SetTaskVar($玉环玉魂, 2)
+            @16 SetTaskLog($玉环玉魂, 2)
+            @17 return
+        } @18
+        @19 if ($玉环玉魂 == 2) {
+            @20 SetTaskVar($玉环玉魂, 3)
+            @21 SetTaskLog($玉环玉魂, 3)
+            @22 return
+        } @23
+        @24 if ($玉环玉魂 == 3) {
+            @25 GetItem("骨灰罐", 1, $ghg)
+            @26 if ($ghg < 1) {
+                @27 return
+            } @28
+            @29 TakeItem("骨灰罐", 1)
+            @31 AddNumen(1000)
+            @32 AddExp(20000)
+            @33 Random($ran, 2)
+            @35 if ($ran == 1) {
+                @36 GiveTaskItem("貂皮", 1, 3, 0)
+            } @37
+            @38 if ($ran == 2) {
+                @39 GiveTaskItem("蛛丝", 1, 3, 0)
+            } @40
+            @42 Random($ran, 3)
+            @43 if ($ran == 1) {
+                @44 GiveTaskItem("沉香木", 1, 3, 0)
+            } @45
+            @46 if ($ran == 2) {
+                @47 GiveTaskItem("银沙矿", 1, 3, 0)
+            } @48
+            @49 if ($ran == 3) {
+                @50 GiveTaskItem("钨金矿石", 1, 3, 0)
+            } @51
+            @53 Random($ran, 3)
+            @54 if ($ran == 1) {
+                @55 GiveTaskItem("龟甲", 1, 2, 0)
+            } @56
+            @57 if ($ran == 2) {
+                @58 GiveTaskItem("骨片", 1, 2, 0)
+            } @59
+            @60 if ($ran == 3) {
+                @61 GiveTaskItem("狗皮", 1, 2, 0)
+            } @62
+            @64 Random($ran, 6)
+            @65 if ($ran == 1) {
+                @66 GiveTaskItem("海蓝宝", 1, 3, 0)
+            } @67
+            @68 if ($ran == 2) {
+                @69 GiveTaskItem("鹰眼石", 1, 3, 0)
+            } @70
+            @71 if ($ran == 3) {
+                @72 GiveTaskItem("红纹石", 1, 3, 0)
+            } @73
+            @74 if ($ran == 4) {
+                @75 GiveTaskItem("发晶", 1, 3, 0)
+            } @76
+            @77 if ($ran == 5) {
+                @78 GiveTaskItem("猫眼石", 1, 3, 0)
+            } @79
+            @80 if ($ran == 6) {
+                @81 GiveTaskItem("紫萤石", 1, 3, 0)
+            } @82
+            @85 SetTaskVar($玉环玉魂, 4)
+            @86 SetTaskLog($玉环玉魂, 4)
+            @87 return
+        } @88
+    } @89
+}

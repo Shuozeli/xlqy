@@ -1,0 +1,143 @@
+// Migrated from talk\江陵府\郭督军.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/郭督军.txt", sha256 = "57492e6ce98ae3b4f934ebd9672eb913ea6c0f2ff3eddaa0647bdbafa021481a", bytes = 5245, encoding = "utf-8-sig")]
+on_talk npc("江陵府/郭督军") id "talk\\江陵府\\郭督军.txt" vpath "\\Talk\\江陵府\\郭督军.txt" {
+    @1 proc Main {
+        @2 GetItem("人皮面具", 1, $rpmj)
+        @3 if ($兴风作浪 <= 1) {
+            @4 say("郭督军", "这里是督军府，不要乱闯。", portrait = "\\head\\天宫\\027.img", id = "11c9a5be58978de5e0934e0b")
+            @5 return
+        } @6
+        @7 if ($兴风作浪 == 2) {
+            @8 if ($rpmj >= 1) {
+                @9 say("郭督军", "夜闯督军府！好大的胆子！", portrait = "\\head\\天宫\\027.img", id = "79ded1489674a65d8450c9ca")
+                @10 say("主角", "拿命来！", portrait = "主角", id = "f1f04d78598fef2c60dcb091")
+                @11 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @12 run_task("\\Task\\主线任务\\兴风作浪.txt", target = "task\\主线任务\\兴风作浪.txt", resolution = "resolved")
+                @13 ResetKillNum($郭督军)
+                @14 NpcAttack("郭督军")
+                @15 return
+            } @16
+            @17 return
+        } @18
+        @19 if ($兴风作浪 == 3) {
+            @20 if ($郭督军 < 1) {
+                @21 say("郭督军", "夜闯督军府！好大的胆子！", portrait = "\\head\\天宫\\027.img", id = "0ba548f7865251a34cf89107")
+                @22 say("主角", "拿命来！", portrait = "主角", id = "935034c780b7ba2fe412701c")
+                @23 NpcAttack("郭督军")
+                @24 return
+            } @25
+            @26 if ($郭督军 >= 1) {
+                @27 say("郭督军", "好硬的爪子！来人！", portrait = "\\head\\天宫\\027.img", id = "53c965c29f92de73eed4b347")
+                @28 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @29 ResetKillNum($卫兵甲)
+                @30 ResetKillNum($卫兵乙)
+                @31 ResetKillNum($卫兵丙)
+                @32 ResetKillNum($卫兵丁)
+                @33 run_task("\\Task\\主线任务\\兴风作浪.txt", target = "task\\主线任务\\兴风作浪.txt", resolution = "resolved")
+                @34 NpcAttack("卫兵甲")
+                @35 NpcAttack("卫兵乙")
+                @36 NpcAttack("卫兵丙")
+                @37 NpcAttack("卫兵丁")
+                @38 return
+            } @39
+            @40 return
+        } @41
+        @42 if ($兴风作浪 == 4) {
+            @43 if ($卫兵甲 < 1) {
+                @45 say("郭督军", "好硬的爪子！来人！", portrait = "\\head\\天宫\\027.img", id = "554e3a7fed41be8e7ed4428f")
+                @47 NpcAttack("卫兵甲")
+                @48 NpcAttack("卫兵乙")
+                @49 NpcAttack("卫兵丙")
+                @50 NpcAttack("卫兵丁")
+                @51 return
+            } @52
+            @53 if ($卫兵乙 < 1) {
+                @54 say("郭督军", "好硬的爪子！来人！", portrait = "\\head\\天宫\\027.img", id = "c5e2e4db9e21b2b2bd7a2fe9")
+                @56 NpcAttack("卫兵甲")
+                @57 NpcAttack("卫兵乙")
+                @58 NpcAttack("卫兵丙")
+                @59 NpcAttack("卫兵丁")
+                @60 return
+            } @61
+            @63 if ($卫兵丙 < 1) {
+                @64 say("郭督军", "好硬的爪子！来人！", portrait = "\\head\\天宫\\027.img", id = "f4e7947e366ebb7129dfa711")
+                @65 NpcAttack("卫兵甲")
+                @66 NpcAttack("卫兵乙")
+                @67 NpcAttack("卫兵丙")
+                @68 NpcAttack("卫兵丁")
+                @69 return
+            } @70
+            @71 if ($卫兵丁 < 1) {
+                @72 say("郭督军", "好硬的爪子！来人！", portrait = "\\head\\天宫\\027.img", id = "9f60653dfc866c313cbf10d9")
+                @74 NpcAttack("卫兵甲")
+                @75 NpcAttack("卫兵乙")
+                @76 NpcAttack("卫兵丙")
+                @77 NpcAttack("卫兵丁")
+                @78 return
+            } @79
+            @80 say("主角", "糟糕！事情败露了，士兵越围越多，我要突围才行！", portrait = "主角", id = "293db4201a2004da69dd1eb0")
+            @82 say("郭督军", "大胆刺客！给我拿下！伏魔队何在？", portrait = "\\head\\天宫\\027.img", id = "0816531829900e109029e791")
+            @84 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @85 ResetKillNum($伏魔队员甲)
+            @86 ResetKillNum($伏魔队员乙)
+            @87 ResetKillNum($伏魔队员丙)
+            @88 ResetKillNum($伏魔队员丁)
+            @89 run_task("\\Task\\主线任务\\兴风作浪.txt", target = "task\\主线任务\\兴风作浪.txt", resolution = "resolved")
+            @90 NpcAttack("伏魔队员甲")
+            @91 NpcAttack("伏魔队员乙")
+            @92 NpcAttack("伏魔队员丙")
+            @93 NpcAttack("伏魔队员丁")
+            @94 return
+        } @95
+        @96 if ($兴风作浪 == 5) {
+            @100 if ($伏魔队员甲 < 1) {
+                @102 say("主角", "糟糕！事情败露了，士兵越围越多，我要突围才行！", portrait = "主角", id = "72dd7253b17256faa774fb44")
+                @103 say("郭督军", "大胆刺客！给我拿下！伏魔队何在？", portrait = "\\head\\天宫\\027.img", id = "b812cb27f12d96deea953abc")
+                @104 NpcAttack("伏魔队员甲")
+                @105 NpcAttack("伏魔队员乙")
+                @106 NpcAttack("伏魔队员丙")
+                @107 NpcAttack("伏魔队员丁")
+                @108 return
+            } @109
+            @110 if ($伏魔队员乙 < 1) {
+                @112 say("主角", "糟糕！事情败露了，士兵越围越多，我要突围才行！", portrait = "主角", id = "9e4fe5ba7b66f30b9548b3ca")
+                @113 say("郭督军", "大胆刺客！给我拿下！伏魔队何在？", portrait = "\\head\\天宫\\027.img", id = "900c87650eab62b0c5db0b09")
+                @114 NpcAttack("伏魔队员甲")
+                @115 NpcAttack("伏魔队员乙")
+                @116 NpcAttack("伏魔队员丙")
+                @117 NpcAttack("伏魔队员丁")
+                @118 return
+            } @119
+            @120 if ($伏魔队员丙 < 1) {
+                @122 say("主角", "糟糕！事情败露了，士兵越围越多，我要突围才行！", portrait = "主角", id = "287c749ce2e41f9fe8413760")
+                @123 say("郭督军", "大胆刺客！给我拿下！伏魔队何在？", portrait = "\\head\\天宫\\027.img", id = "cc8d9d1f8c871156278f6c0f")
+                @124 NpcAttack("伏魔队员甲")
+                @125 NpcAttack("伏魔队员乙")
+                @126 NpcAttack("伏魔队员丙")
+                @127 NpcAttack("伏魔队员丁")
+                @128 return
+            } @129
+            @130 if ($伏魔队员丁 < 1) {
+                @131 say("主角", "糟糕！事情败露了，士兵越围越多，我要突围才行！", portrait = "主角", id = "5eadc594bfa2bca3d15d3e92")
+                @132 say("郭督军", "大胆刺客！给我拿下！伏魔队何在？", portrait = "\\head\\天宫\\027.img", id = "0bf691dd3232e7885d3ac429")
+                @133 NpcAttack("伏魔队员甲")
+                @134 NpcAttack("伏魔队员乙")
+                @135 NpcAttack("伏魔队员丙")
+                @136 NpcAttack("伏魔队员丁")
+                @137 return
+            } @138
+            @139 say("郭督军", "果然有两下子，看来本督军还是大意了！", portrait = "\\head\\天宫\\027.img", id = "e080d0d33705ab48e9e2a729")
+            @140 say("主角", "青山不改，绿水长流，告辞！", portrait = "主角", id = "0c02f58a27a76a1a300dc4cd")
+            @141 say("兵士", "抓刺客！抓刺客！", portrait = "\\head\\城镇\\特色\\024.img", id = "cfcf82c3b4c6a6f9a2180004")
+            @142 say("郭督军", "不必追了！传令下去，在江陵府严密搜查，发现可疑人物一律上报！", portrait = "\\head\\天宫\\027.img", id = "8c1980751694f95a18b6caea")
+            @143 say("兵士", "是！", portrait = "\\head\\城镇\\特色\\024.img", id = "0b7e27b7800feb7b76404b42")
+            @144 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @145 run_task("\\Task\\主线任务\\兴风作浪.txt", target = "task\\主线任务\\兴风作浪.txt", resolution = "resolved")
+            @146 return
+        } @147
+        @148 if ($兴风作浪 >= 6) {
+            @149 say("郭督军", "公务繁忙，如果有事情，请下次再来。", portrait = "\\head\\天宫\\027.img", id = "08ee0a348f009bd60cb20311")
+            @150 return
+        } @151
+    } @152
+}

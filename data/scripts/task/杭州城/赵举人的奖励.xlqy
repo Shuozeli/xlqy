@@ -1,0 +1,37 @@
+// Migrated from task\杭州城\赵举人的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/赵举人的奖励.txt", sha256 = "67b661203acfd68a56c4ce687e4bacbabf9e46b86d0d24eded1e2f730c0868ef", bytes = 658, encoding = "utf-8-sig")]
+script server "task\\杭州城\\赵举人的奖励.txt" vpath "\\Task\\杭州城\\赵举人的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 12) {
+            @4 return
+        } @5
+        @6 GetTaskLog($赵举人的无奈)
+        @7 if ($赵举人的无奈 == 0) {
+            @8 GetItem("狂暴山鸡肉", 1, $sj)
+            @9 GetItem("狂暴野兔肉", 1, $yt)
+            @10 GetItem("狂暴野猪肉", 1, $yz)
+            @11 if ($sj < 1) {
+                @12 return
+            } @13
+            @14 if ($yt < 1) {
+                @15 return
+            } @16
+            @17 if ($yz < 1) {
+                @18 return
+            } @19
+            @20 TakeItem("狂暴山鸡肉", 1)
+            @21 TakeItem("狂暴野兔肉", 1)
+            @22 TakeItem("狂暴野猪肉", 1)
+            @23 GiveItem("五行定位符", 2)
+            @24 GiveItem("五行传送符", 2)
+            @25 AddExp(1380)
+            @26 AddFame(1)
+            @27 SetTaskLog($赵举人的无奈, 1)
+            @28 SetTaskVar($赵举人的无奈, 2)
+            @29 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @30 DelTaskVar("赵举人的无奈")
+            @31 return
+        } @32
+    } @34
+}

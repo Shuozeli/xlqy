@@ -1,0 +1,54 @@
+// Migrated from talk\杭州城\张生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/张生.txt", sha256 = "8ecdfcbfa61977cb922b5f9207d7419e0d1da1f0b5ea1f4a1d1d1ed4bf353049", bytes = 2442, encoding = "utf-8-sig")]
+on_talk npc("杭州城/张生") id "talk\\杭州城\\张生.txt" vpath "\\Talk\\杭州城\\张生.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("落难鸳鸯", $tmp)
+        @3 if ($tmp >= 5) {
+            @4 say("张生", "谢谢，谢谢少侠帮我！", portrait = "\\Head\\城镇\\公子\\008.Img", id = "10984572be44a049acc84cc7")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 15) {
+            @9 say("张生", "呜呜呜...，我今日就要在此投河了断。", portrait = "\\Head\\城镇\\公子\\008.Img", id = "31246c89239e7ec3fdab669c")
+            @10 say("主角", "发生什么事了，好好的为什么想自杀？", portrait = "主角", id = "6814737f62e75dc41990b5b6")
+            @11 return
+        } @12
+        @14 if ($落难鸳鸯 == 0) {
+            @15 say("张生", "呜呜呜...，我今日就要在此投河了断.", portrait = "\\Head\\城镇\\公子\\008.Img", id = "ac1427c67b7455d7943d586d")
+            @16 say("主角", "发生什么事了，好好的为什么想自杀？", portrait = "主角", id = "6c00addc6412f6e0c78b644f")
+            @17 say("张生", "哎，一言难尽，我本与杜府的小姐早有婚约，可不曾想家中突然遭遇变故，一贫如洗，杜府老员外就想毁约，生生拆散我俩，还说必须要<color=255,128,0>10个天香豆</color>才同意我们俩的婚事！", portrait = "\\Head\\城镇\\公子\\008.Img", id = "bd3d87a8a550c95c26e6ca61")
+            @18 say("张生", "我该如何是好，那天香豆又岂是轻易能得到的！我...我还是了断了算了，来世再与小姐续今世之缘！", portrait = "\\Head\\城镇\\公子\\008.Img", id = "2566523536478da98d8d672c")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "17649b6955ca05c9d054d4bf", [1 => ("ed14a930703b96b5a5d786da", "帮助"), 2 => ("31775047967aa4df3c1a283f", "不帮助")], args = ["主角", "主角", "帮助", "不帮助", ""])
+            @20 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 say("主角", "一个男子汉为了这么一点儿事要死要活，丢不丢人！让我帮你去劝劝杜老爷吧！不过你也要拿出勇气来才行！", portrait = "主角", id = "bc7564b62502729cc70bf521")
+                @23 say("张生", "你教训得是，真是太谢谢你了！我会努力的！那么杜老爷那儿就麻烦你了！", portrait = "\\Head\\城镇\\公子\\008.Img", id = "25d26503e4a7f3037109b43e")
+                @24 SetTaskVar($落难鸳鸯, 1)
+                @25 AddTaskLog("落难鸳鸯")
+                @26 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @27 return
+            } @28
+            @29 if ($Sel == 2) {
+                @30 say("主角", "真没用，懒得理你，自己不努力，就不要指望别人！", portrait = "主角", id = "063adca9c3d450236562b454")
+                @31 return
+            } @32
+            @33 return
+        } @34
+        @36 if ($落难鸳鸯 == 5) {
+            @37 say("张生", "员外爷真的答应了？！太好了，太好了！", portrait = "\\Head\\城镇\\公子\\008.Img", id = "00c2f7cec211795b68620ed2")
+            @38 say("张生", "多谢你，真不知道怎么说才好...", portrait = "\\Head\\城镇\\公子\\008.Img", id = "88ea47f4a923bdcf8108a396")
+            @39 say("主角", "行了，什么都不要说了，以后对人家杜小姐好一点就行了！", portrait = "主角", id = "69e733a860642b38a2becac0")
+            @40 say("张生", "嗯，这是一定的！一定的！谢谢你！", portrait = "\\Head\\城镇\\公子\\008.Img", id = "3a91b835d3dee20ed20cd0f5")
+            @41 run_task("\\Task\\杭州城\\张生的奖励.txt", target = "task\\杭州城\\张生的奖励.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @44 if ($落难鸳鸯 < 6) {
+            @45 say("张生", "少侠一定要帮我啊！", portrait = "\\Head\\城镇\\公子\\008.Img", id = "692cc05f5231e87cdd41f607")
+            @46 return
+        } @47
+        @48 if ($落难鸳鸯 >= 6) {
+            @49 say("张生", "谢谢，谢谢少侠！", portrait = "\\Head\\城镇\\公子\\008.Img", id = "d1218ad7101f68bc426ce503")
+            @50 return
+        } @51
+    } @52
+}

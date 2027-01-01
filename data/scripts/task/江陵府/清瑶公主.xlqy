@@ -1,0 +1,23 @@
+// Migrated from task\江陵府\清瑶公主.txt
+#[source(path = "Usr/GameServer/Task/江陵府/清瑶公主.txt", sha256 = "28da03999e328027c83530ab0b5b997dec68feb79ed78c04933a5280ea0b01f3", bytes = 299, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\江陵府\\清瑶公主.txt" vpath "\\Task\\江陵府\\清瑶公主.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 GetLevel($L) @raw("GetLevel($L)")
+        @3 if ($L < 56) @raw("If($L << 56)") {
+            @4 return @raw("Return")
+        } @5 @raw("EndIf")
+        @7 GetTaskLog($心有灵犀一点通) @raw("GetTaskLog($心有灵犀一点通)")
+        @8 if (1 == invalid("", raw = "")) @raw("If(心有灵犀一点通 == 1)") {
+            @9 if ($清瑶公主 < 1) @raw("If($清瑶公主 << 1)") {
+                @10 return @raw("Return")
+            } @11 @raw("EndIf")
+            @12 if ($清瑶公主 == 1) @raw("If($清瑶公主 == 1)") {
+                @13 SetTaskLog($心有灵犀一点通, 2) @raw("SetTaskLog($心有灵犀一点通,2)")
+                @14 SetTaskVar($心有灵犀一点通, 2) @raw("SetTaskVar($心有灵犀一点通,2)")
+                @15 return @raw("Return")
+            } @16 @raw("EndIf")
+            @17 return @raw("Return")
+        } @18 @raw("EndIf")
+    } @19 @raw("EndProc")
+}

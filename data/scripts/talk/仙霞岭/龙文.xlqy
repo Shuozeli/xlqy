@@ -1,0 +1,21 @@
+// Migrated from talk\仙霞岭\龙文.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/仙霞岭/龙文.txt", sha256 = "414987f2a35495fdb0a7249ab73add98a8268c47f187c7e1ca68b5d2e9777f49", bytes = 648, encoding = "utf-8-sig")]
+on_talk npc("仙霞岭/龙文") id "talk\\仙霞岭\\龙文.txt" vpath "\\Talk\\仙霞岭\\龙文.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 1) {
+            @3 GetItem("慧明方丈的信", 1, $慧明方丈的信)
+            @4 if ($慧明方丈的信 < 1) {
+                @5 say("主角", "慧明方丈的信哪去了？", portrait = "主角", id = "54c277e092140aea103db7ba")
+                @6 return
+            } @7
+            @8 say("主角", "请问你是龙文吗？", portrait = "主角", id = "24c009f2b90e616015370b4c")
+            @9 say("龙文", "正是在下。请问有什么事吗？", portrait = "\\head\\城镇\\公子\\006.Img", id = "bd0f8912fdc7376019a30690")
+            @10 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "e78d04c50350936e09da4a3b")
+            @11 say("龙文", "哦，谢谢你啊。", portrait = "\\head\\城镇\\公子\\006.Img", id = "e3b66c8842913772213cc444")
+            @12 run_task("\\Task\\主线任务\\文龙的奖励.txt", target = "task\\主线任务\\文龙的奖励.txt", resolution = "resolved")
+            @13 Sleep(3)
+            @14 return
+        } @15
+        @16 say("龙文", "来仙霞岭采集些草药。", portrait = "\\head\\城镇\\公子\\006.Img", id = "bea42f175086d12d4abf78fb")
+    } @17
+}

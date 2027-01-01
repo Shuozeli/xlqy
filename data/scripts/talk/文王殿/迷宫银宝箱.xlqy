@@ -1,0 +1,13 @@
+// Migrated from talk\文王殿\迷宫银宝箱.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\文王殿\\迷宫银宝箱.txt", sha256 = "9fffd6a353b953fb3acc45e6e7e7c2bf202e692c5ba9fcb046a1eea96d851ba2", bytes = 249, encoding = "gb18030")]
+on_talk npc("文王殿/迷宫银宝箱") id "talk\\文王殿\\迷宫银宝箱.txt" vpath "\\Talk\\文王殿\\迷宫银宝箱.txt" {
+    @1 proc Main {
+        @3 say("主角", "虽比不上金宝箱，这个也不错了！要不要打开呢？", portrait = "主角", id = "47aaa384c0b4f333031e5e0a")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "157c5b9ef6c329377bbc03a9", [1 => ("35d7551078b911be56777527", "有好东西当然要拿咯！"), 2 => ("7129e55d24a222d09a0f48b4", "还是算了吧，有机关就麻烦了")], args = ["主角", "主角", "有好东西当然要拿咯！", "还是算了吧，有机关就麻烦了", ""])
+        @5 read_choice($s)
+        @6 if ($s == 2) {
+            @7 return
+        } @8
+        @9 run_task("\\task\\活动\\迷宫银宝箱.txt", target = "task\\活动\\迷宫银宝箱.txt", resolution = "resolved")
+    } @11
+}

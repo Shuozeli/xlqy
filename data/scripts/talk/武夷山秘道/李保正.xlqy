@@ -1,0 +1,113 @@
+// Migrated from talk\武夷山秘道\李保正.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山秘道/李保正.txt", sha256 = "7e8086dd89aa569c61e030d77d0f85274243efc3adef53d468b469fd72f71b16", bytes = 4710, encoding = "utf-8-sig")]
+on_talk npc("武夷山秘道/李保正") id "talk\\武夷山秘道\\李保正.txt" vpath "\\Talk\\武夷山秘道\\李保正.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 49) {
+            @4 say("李保正", "你帮不了我的,先去历练历练再来找我吧.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "852dfff3536037ba3d73e266")
+            @5 say("主角", "看不起人嘛,总有一天我也会成为众人仰慕的大侠!", portrait = "主角", id = "dd5b0f46ff6829969ad6231a")
+            @6 return
+        } @7
+        @9 if ($白骨之患 == 0) {
+            @10 say("李保正", "大侠,此地危险,不易久留.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "46e44acdce777d6609b6ba37")
+            @11 say("主角", "发生什么事了，还有我摆不平的？", portrait = "主角", id = "b307e68091f04ea20701c9c5")
+            @12 say("李保正", "由于武夷山秘道中不断有骷髅出来祸害百姓，我奉命在这里坚守,不过伤员越来越多了.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "71e4b14ecbbe81dccca9b2e4")
+            @13 say("主角", "我来帮你吧.", portrait = "主角", id = "e99b5ebbc746bc487760ee4a")
+            @14 say("李保正", "在这密道中出现了不少<color=255,128,0>拾骨骷髅</color>", portrait = "\\Head\\城镇\\特色\\024.Img", id = "8542977a9c4042bb15cb8095", args = ["\\Head\\城镇\\特色\\024.Img", "李保正", malformed("在这密道中出现了不少<color=255,128,0>拾骨骷髅</color>\"!") @raw("\"在这密道中出现了不少<color=255,128,0>拾骨骷髅</color>\"!")])
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "1f7ddbca417329064684d291", [1 => ("c280a0d80243eaf3a524fb83", "帮助"), 2 => ("2044b10e361af261c8c80263", "不帮助")], args = ["主角", "主角", "帮助", "不帮助", ""])
+            @16 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "作为大侠,百姓的安危就是我的安危,百姓的生死就是我的生死,包在我身上吧!", portrait = "主角", id = "cc28d5ae4e53ca19db886446")
+                @20 say("李保正", "烦劳大侠了！大侠请多加小心!", portrait = "\\Head\\城镇\\特色\\024.Img", id = "9fff69c51174ad68b2dd8eec")
+                @21 SetTaskVar($白骨之患, 1)
+                @22 AddTaskLog("白骨之患")
+                @23 ResetKillNum($拾骨骷髅)
+                @24 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @25 return
+            } @26
+            @29 if ($Sel == 2) {
+                @30 say("主角", "骷髅太可怕了,还是别找我的好！", portrait = "主角", id = "1f68cbc77acd8ce148014102")
+                @31 return
+            } @32
+            @33 return
+        } @34
+        @36 if ($白骨之患 == 1) {
+            @37 if ($拾骨骷髅 < 40) {
+                @38 say("李保正", "大侠请多杀些骷髅吧,这样我们会轻松不少!", portrait = "\\Head\\城镇\\特色\\024.Img", id = "db69ceb5eba3aa3d073c2997")
+                @39 return
+            } @40
+            @42 say("李保正", "大侠真是厉害,收下这一点小小的心意吧.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "aff9ad50db22cfd056257a57")
+            @43 say("主角", "为民除害,这是应该的!", portrait = "主角", id = "58de1f04dc9b79042a9c73ca")
+            @44 run_task("\\Task\\杭州城\\白骨之患.txt", target = "task\\杭州城\\白骨之患.txt", resolution = "resolved")
+            @45 return
+        } @46
+        @48 if ($秘道流骷 == 0) {
+            @49 say("李保正", "大侠,再帮帮我们吧.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "cbee053f6ed6daea1e915f2d")
+            @50 say("主角", "壮士请讲,我尽力而为!", portrait = "主角", id = "3bc1680f02f52d7f45a2a118")
+            @51 say("李保正", "有种更厉害的骷髅叫做<color=255,128,0>流星骷髅</color>,希望大侠能帮我们再对付一下.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "addf0aaddfebb3745011e95f")
+            @52 prompt_choice(speaker = "主角", portrait = "主角", id = "30f33d738bff056ccd193fa6", [1 => ("b198a50dfd967c79abca8cad", "帮助"), 2 => ("355226dc1da03a2c878fc17c", "不帮助")], args = ["主角", "主角", "帮助", "不帮助", ""])
+            @53 read_choice($Sel)
+            @54 if ($Sel == 1) {
+                @55 say("主角", "作为大侠,百姓的安危就是我的安危,百姓的生死就是我的生死,包在我身上吧", portrait = "主角", id = "b16aaac3ce33f0573aaf511f")
+                @56 say("李保正", "烦劳大侠了！大侠请多加小心!", portrait = "\\Head\\城镇\\特色\\024.Img", id = "20b70cb5722b377eca76a485")
+                @57 SetTaskVar($秘道流骷, 1)
+                @58 AddTaskLog("秘道流骷")
+                @59 ResetKillNum($流星骷髅)
+                @60 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @61 return
+            } @62
+            @64 if ($Sel == 2) {
+                @65 say("主角", "骷髅太可怕了,还是别找我的好!", portrait = "主角", id = "0606cdafee2fda92cbb6460c")
+                @66 return
+            } @67
+            @68 return
+        } @69
+        @71 if ($秘道流骷 == 1) {
+            @72 if ($流星骷髅 < 45) {
+                @73 say("李保正", "大侠请多杀些骷髅吧,这样我们会轻松不少!", portrait = "\\Head\\城镇\\特色\\024.Img", id = "93139748dcff7cacde87ec26")
+                @74 return
+            } @75
+            @77 say("李保正", "大侠真是厉害,收下这一点小小的心意吧.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "5854098e68de295a248f3df8")
+            @78 say("主角", "为民除害,这是应该的!", portrait = "主角", id = "fd8694db64580559185fcaf7")
+            @79 run_task("\\Task\\杭州城\\秘道流骷.txt", target = "task\\杭州城\\秘道流骷.txt", resolution = "resolved")
+            @80 return
+        } @81
+        @84 if ($荒窟鬼火 == 0) {
+            @85 say("李保正", "大侠,再帮帮我们吧.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "bedc6611334dddb6e27989ce")
+            @86 say("主角", "壮士请讲,我尽力而为!", portrait = "主角", id = "cce67fdf8b809c11f162c3c6")
+            @87 say("李保正", "有种更厉害的骷髅叫做<color=255,128,0>鬼火骷髅</color>,希望大侠能帮我们再对付一下.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "50eb7dad34e11281be480603")
+            @88 prompt_choice(speaker = "主角", portrait = "主角", id = "adf460280ad1a624dc7d9923", [1 => ("58ac3d817814a08e270bd14c", "帮助"), 2 => ("b511c3fd524b2c834c7184be", "不帮助")], args = ["主角", "主角", "帮助", "不帮助", ""])
+            @89 read_choice($Sel)
+            @90 if ($Sel == 1) {
+                @91 say("主角", "作为大侠,百姓的安危就是我的安危,百姓的生死就是我的生死,包在我身上吧", portrait = "主角", id = "b6b829c0fb99172402a15186")
+                @92 say("李保正", "烦劳大侠了！大侠请多加小心!", portrait = "\\Head\\城镇\\特色\\024.Img", id = "2b1a12dbc1b86a30d9f4b67b")
+                @93 SetTaskVar($荒窟鬼火, 1)
+                @94 AddTaskLog("荒窟鬼火")
+                @95 ResetKillNum($鬼火骷髅)
+                @96 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @97 return
+            } @98
+            @100 if ($Sel == 2) {
+                @101 say("主角", "骷髅太可怕了,还是别找我的好！", portrait = "主角", id = "a58fb6d87e4e063a6913110f")
+                @102 return
+            } @103
+            @104 return
+        } @105
+        @108 if ($荒窟鬼火 == 1) {
+            @109 if ($鬼火骷髅 < 50) {
+                @110 say("李保正", "大侠请多杀些骷髅吧,这样我们会轻松不少!", portrait = "\\Head\\城镇\\特色\\024.Img", id = "69795fdb5a92ef1807861c37")
+                @111 return
+            } @112
+            @114 say("李保正", "大侠真是厉害,收下这一点小小的心意吧.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "616436241aa4bcbfb25c9ca6")
+            @115 say("主角", "为民除害,这是应该的!", portrait = "主角", id = "311204b13680be1d6ec28abf")
+            @116 run_task("\\Task\\杭州城\\荒窟鬼火.txt", target = "task\\杭州城\\荒窟鬼火.txt", resolution = "resolved")
+            @117 return
+        } @118
+        @120 if ($荒窟鬼火 == 2) {
+            @121 say("李保正", "大侠,再帮帮我们吧.", portrait = "\\Head\\城镇\\特色\\024.Img", id = "85697bcaee928fecf7563ec3")
+            @122 say("主角", "壮士请讲,我尽力而为!", portrait = "主角", id = "d91b1347c1cccdd8a8507fbd")
+            @123 say("我们的兄弟在这里浴血奋战,他们的家人都很担心，希望", ")", portrait = "\\Head\\城镇\\特色\\024.Img", id = "98645eefe897c35ac7efbf9b", args = ["\\Head\\城镇\\特色\\024.Img", "我们的兄弟在这里浴血奋战,他们的家人都很担心，希望你能去杭州城帮我们的兄弟问候一下他的母亲，她老人家想儿子。"])
+            @124 return
+        } @125
+    } @128
+}

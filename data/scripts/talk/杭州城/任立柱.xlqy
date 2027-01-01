@@ -1,0 +1,35 @@
+// Migrated from talk\杭州城\任立柱.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\任立柱.txt", sha256 = "bf41e89812d53ef26e5782641a41fe9a119f64ad1e7c0d503aa1ad8c0f00aef5", bytes = 1403, encoding = "gb18030")]
+on_talk npc("杭州城/任立柱") id "talk\\杭州城\\任立柱.txt" vpath "\\Talk\\杭州城\\任立柱.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("赏金种树", $tmp)
+        @4 if ($tmp == 2) {
+            @5 say("主角", "你就是任立柱吧？传令官让我来拿铁锨。哎呦！你的手怎么了？", portrait = "主角", id = "ea26d3eba804c76d39cd7d60")
+            @6 say("任立柱", "别提了，前几天路过雁荡山的时候被狼崽子咬的。几只狼羔子一直追到城外，看到灯火才没敢追过来。哎！真晦气！", portrait = "\\Head\\城镇\\路人\\011.Img", id = "dc6e6716ed4293acda68eab8")
+            @7 say("主角", "不就是几只狼吗？我去打几只帮老哥出出气！", portrait = "主角", id = "97afac81b7d15bbb4a1be45c")
+            @8 say("任立柱", "真的？那太好了，这么着吧，我也不能白搭你人情。我把铁锨送到传令官那，你回来告诉我一声就直接去找他吧。你小心点啊，别小瞧了那畜生，急眼了也挺狠的。", portrait = "\\Head\\城镇\\路人\\011.Img", id = "133afbdfbc3a282d997c3e4c")
+            @9 say("主角", "你就放心吧，我走了。", portrait = "主角", id = "33dff42581c7333cf50fd68d")
+            @10 ResetKillNum($土狼)
+            @11 ResetKillNum($白狼)
+            @12 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @13 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+            @14 return
+        } @15
+        @17 if ($tmp == 3) {
+            @18 if ($土狼 < 10) {
+                @19 say("任立柱", "不是说好了土狼白狼各10只的吗？再帮我打几只土狼解解恨怎样？", portrait = "\\Head\\城镇\\路人\\011.Img", id = "51926473fdcda843726df26a")
+                @20 return
+            } @21
+            @22 if ($白狼 < 10) {
+                @23 say("任立柱", "不是说好了土狼白狼各10只的吗？再帮我打几只白狼解解恨怎样？", portrait = "\\Head\\城镇\\路人\\011.Img", id = "b5e4cb38f75230557afe3a34")
+                @24 return
+            } @25
+            @26 say("主角", "老哥，狼我已经打死了，你下次去就不用担心了。你就安心养伤吧", portrait = "主角", id = "5514d616a5ecd1d39326cfa1")
+            @27 say("任立柱", "谢了，铁锹已经拿过去了，你去传令官那里看看吧。", portrait = "\\Head\\城镇\\路人\\011.Img", id = "a07a78ca339f7634614cfdd6")
+            @28 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @29 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+            @30 return
+        } @31
+        @33 say("任立柱", "该死的畜生！早晚要你的命！哎呦，哎呦……疼死我了！", portrait = "\\Head\\城镇\\路人\\011.Img", id = "dca61a4744a4fa75600b9ac8")
+    } @35
+}

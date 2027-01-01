@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\丧女之痛.txt
+#[source(path = "Usr/GameServer/Task/删除任务/丧女之痛.txt", sha256 = "7cdd7f0ebf13ee606600a59d672e424070623303d4fa3bbc6da27a4e4b5afb2e", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\丧女之痛.txt" vpath "\\Task\\删除任务\\丧女之痛.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($丧女之痛)
+        @3 if ($丧女之痛 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($丧女之痛)
+        @8 SetTaskVar($丧女之痛, 0)
+        @9 SendMsgToSpc("丧女之痛已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

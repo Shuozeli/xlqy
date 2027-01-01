@@ -1,0 +1,13 @@
+// Migrated from task\商人\腐木.txt
+#[source(path = "Usr/GameServer/Task/商人/腐木.txt", sha256 = "b92c4431e069e47c3748fa960b8a2b1a0fbc1715e7f23c4ab9c69b0fa135b736", bytes = 133, encoding = "utf-8-sig")]
+script server "task\\商人\\腐木.txt" vpath "\\Task\\商人\\腐木.txt" {
+    @1 proc Main {
+        @2 GetItem("腐木", 20, $tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeItem("腐木", 20)
+        @7 DelTaskLog($腐木)
+        @8 GiveGold(50)
+    } @9
+}

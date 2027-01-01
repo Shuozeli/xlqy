@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\小二的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/小二的奖励.txt", sha256 = "06b819212151ebd8af1b2298d88f5603cd431e84be2bf0fefb213516e5e11a25", bytes = 383, encoding = "utf-8-sig")]
+script server "task\\杭州城\\小二的奖励.txt" vpath "\\Task\\杭州城\\小二的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 41) {
+            @4 return
+        } @5
+        @7 GetTaskLog($止咳药)
+        @8 if ($止咳药 == 0) {
+            @9 GetItem("水草粉", 8, $scf)
+            @10 if ($scf < 8) {
+                @11 return
+            } @12
+            @14 TakeItem("水草粉", 8)
+            @15 GiveItem("黑曜石", 1)
+            @16 AddExp(13000)
+            @17 AddFame(1)
+            @18 SetTaskLog($止咳药, 1)
+            @19 SetTaskVar($止咳药, 2)
+            @20 DelTaskVar("止咳药")
+            @21 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @22 return
+        } @23
+    } @25
+}

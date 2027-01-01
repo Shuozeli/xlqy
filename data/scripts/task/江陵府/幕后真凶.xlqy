@@ -1,0 +1,74 @@
+// Migrated from task\江陵府\幕后真凶.txt
+#[source(path = "Usr/GameServer/Task/江陵府/幕后真凶.txt", sha256 = "926a1977993448f120118de712d742e5a0ed762e59b9ce5b7be0f4bbd4150e19", bytes = 1299, encoding = "utf-8-sig")]
+script server "task\\江陵府\\幕后真凶.txt" vpath "\\Task\\江陵府\\幕后真凶.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 54) {
+            @4 return
+        } @5
+        @6 GetTaskLog($紫檀棺木)
+        @7 if ($紫檀棺木 < 3) {
+            @8 return
+        } @9
+        @11 GetTaskLog($幕后真凶)
+        @12 if ($幕后真凶 == 0) {
+            @13 SetTaskLog($幕后真凶, 1)
+            @14 SetTaskVar($幕后真凶, 2)
+            @15 return
+        } @16
+        @18 if ($幕后真凶 == 1) {
+            @19 TakeItem("字迹模糊的纸片", 1)
+            @20 SetTaskLog($幕后真凶, 2)
+            @21 SetTaskVar($幕后真凶, 3)
+            @22 return
+        } @23
+        @25 if ($幕后真凶 == 2) {
+            @26 GetKillNum($无赖张四)
+            @27 if ($无赖张四 < 1) {
+                @28 return
+            } @29
+            @30 GiveItem("云梦楚阁图", 1)
+            @31 SetTaskLog($幕后真凶, 3)
+            @32 SetTaskVar($幕后真凶, 4)
+            @33 return
+        } @34
+        @36 if ($幕后真凶 == 3) {
+            @37 GetItem("云梦楚阁图", 1, $tmp)
+            @38 if ($tmp < 1) {
+                @39 return
+            } @40
+            @41 GetSex($S)
+            @42 GetProfession($P)
+            @43 if ($S == 0) {
+                @44 if ($P == 1) {
+                    @46 GiveTaskItem("八星冠", 1, 0, 5242888)
+                } @47
+                @48 if ($P == 2) {
+                    @49 GiveTaskItem("天命道冠", 1, 0, 5242888)
+                } @50
+                @51 if ($P == 0) {
+                    @52 GiveTaskItem("幽冥头盔", 1, 0, 3145729)
+                } @53
+            } @54
+            @55 if ($S == 1) {
+                @56 if ($P == 1) {
+                    @57 GiveTaskItem("金凤钗", 1, 0, 5242888)
+                } @58
+                @59 if ($P == 2) {
+                    @60 GiveTaskItem("凤羽钗", 1, 0, 5242888)
+                } @61
+                @62 if ($P == 0) {
+                    @63 GiveTaskItem("金莲冠", 1, 0, 3145729)
+                } @64
+            } @65
+            @66 GiveGold(600)
+            @67 AddExp(52000)
+            @68 AddFame(1)
+            @69 SetTaskLog($幕后真凶, 4)
+            @70 SetTaskVar($幕后真凶, 5)
+            @71 DelKillNpc("无赖张四")
+            @72 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @73 return
+        } @74
+    } @75
+}

@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\丫鬟丹儿.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/丫鬟丹儿.txt", sha256 = "0be196596c63e4a1ac12af81fa92775f816a5a2907edd95a2d02d5aa3517c738", bytes = 137, encoding = "utf-8-sig")]
+on_talk npc("杭州城/丫鬟丹儿") id "talk\\杭州城\\丫鬟丹儿.txt" vpath "\\Talk\\杭州城\\丫鬟丹儿.txt" {
+    @1 proc Main {
+        @2 say("豆儿", "我家老爷很凶的，反对小姐与张公子在一块儿！", portrait = "head\\主角\\女主角\\000.Img", id = "d269012c27557c0aa3087cdb")
+    } @4
+}

@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\守卫长.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/守卫长.txt", sha256 = "e1c8f8d93227a04248d53f6a486cd227d7f59ef313bb3578c127629bccff66c8", bytes = 173, encoding = "utf-8-sig")]
+on_talk npc("杭州城/守卫长") id "talk\\杭州城\\守卫长.txt" vpath "\\Talk\\杭州城\\守卫长.txt" {
+    @1 proc Main {
+        @2 say("守卫长", "此处是雷府！雷府的祖上是开国功臣！最近出了点事，所以我奉命在此留守！", portrait = "\\head\\城镇\\特色\\025.Img", id = "8e5428ce7fca69fc81d05f2c")
+    } @3
+}

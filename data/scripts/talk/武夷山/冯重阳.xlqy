@@ -1,0 +1,563 @@
+// Migrated from talk\武夷山\冯重阳.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武夷山\\冯重阳.txt", sha256 = "d12cde9e11802fc93205de6cb81c06e28c86b80f2ff1fbf5553e4551e742e833", bytes = 18561, encoding = "gb18030")]
+on_talk npc("武夷山/冯重阳") id "talk\\武夷山\\冯重阳.txt" vpath "\\Talk\\武夷山\\冯重阳.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("重阳登高", $tmp)
+        @4 if ($tmp == 0) {
+            @5 say("冯重阳", "少侠可是来与老夫切磋的？", portrait = "\\head\\城镇\\老人\\007.Img", id = "24e48ab7299fafc63c8a9041")
+            @6 prompt_choice(speaker = "主角", portrait = "主角", id = "62cc9debab005e25bde20dda", [1 => ("d52c1c033450f0231e324567", "正是"), 2 => ("14ad596c8bad2e0ea4b74bc5", "我只是来凑凑热闹")], args = ["主角", "主角", "正是", "我只是来凑凑热闹", ""])
+            @7 read_choice($s)
+            @8 if ($s == 2) {
+                @9 return
+            } @10
+            @11 say("冯重阳", "为了避免答题的人太多，只有找来10个茱萸的人才能答题。你去找10个茱萸来。", portrait = "\\head\\城镇\\老人\\007.Img", id = "82e567eca82c5a9aa54b01fb")
+            @12 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+            @13 return
+        } @14
+        @16 if ($tmp == 1) {
+            @17 GetItem("茱萸", 10, $zy)
+            @18 if ($zy < 10) {
+                @19 say("冯重阳", "茱萸在仙霞岭食人草那里可以找到。", portrait = "\\head\\城镇\\老人\\007.Img", id = "b933aa987caee40c58388db8")
+                @20 return
+            } @21
+            @22 say("冯重阳", "这么快就找到了，少侠果然身手不凡。", portrait = "\\head\\城镇\\老人\\007.Img", id = "52da3039bae0ba9d5bf35fe1")
+            @23 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @26 if ($tmp == 2) {
+            @27 GetItem("茱萸", 10, $zy)
+            @28 if ($zy < 10) {
+                @29 say("冯重阳", "茱萸在仙霞岭食人花那里可以找到。", portrait = "\\head\\城镇\\老人\\007.Img", id = "d197ee558b9945f1c9aadd21")
+                @30 return
+            } @31
+            @32 say("冯重阳", "这么快就找到了，少侠果然身手不凡。", portrait = "\\head\\城镇\\老人\\007.Img", id = "1de27f51147402f2f9b45b32")
+            @33 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+            @34 return
+        } @35
+        @36 if ($tmp == 3) {
+            @37 GetItem("茱萸", 10, $zy)
+            @38 if ($zy < 10) {
+                @39 say("冯重阳", "茱萸在仙霞岭血祭葵那里可以找到。", portrait = "\\head\\城镇\\老人\\007.Img", id = "0833ff32d80a92feafdc9b3e")
+                @40 return
+            } @41
+            @42 say("冯重阳", "这么快就找到了，少侠果然身手不凡。", portrait = "\\head\\城镇\\老人\\007.Img", id = "363222b7a8a854ddc040f623")
+            @43 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @47 if ($tmp == 4) {
+            @48 say("冯重阳", "老夫要开始提问了，我说上句，你接下句。准备好了吗？", portrait = "\\head\\城镇\\老人\\007.Img", id = "64bfbebf7a73fc2b7f77c615")
+            @49 prompt_choice(speaker = "主角", portrait = "主角", id = "bfae7eac6e5098846389a1b7", [1 => ("7cd130b4ab8724a7ea38488a", "开始吧"), 2 => ("67e0f6b1eeeeec2a6e8b8f3f", "还没准备好")], args = ["主角", "主角", "开始吧", "还没准备好", ""])
+            @50 read_choice($s)
+            @51 if ($s == 2) {
+                @52 return
+            } @53
+            @54 call QST1
+            @55 return
+        } @56
+        @58 if ($tmp == 5) {
+            @59 say("冯重阳", "下面一题。", portrait = "\\head\\城镇\\老人\\007.Img", id = "c215f75404a1403341fe4fa2")
+            @60 call QST2
+            @61 return
+        } @62
+        @64 if ($tmp == 6) {
+            @65 say("冯重阳", "嗯，年轻有为啊！最后一题。", portrait = "\\head\\城镇\\老人\\007.Img", id = "0f50cc03e14ff227a35b5bf5")
+            @66 call QST3
+            @67 return
+        } @68
+        @70 if ($tmp == 7) {
+            @71 say("冯重阳", "你不是今科状元来戏弄老夫吧，老夫言出必行，这是你的奖励。", portrait = "\\head\\城镇\\老人\\007.Img", id = "ad09b2421c6c3de7c89bed70")
+            @72 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+            @73 return
+        } @74
+        @75 say("冯重阳", "", portrait = "\\head\\城镇\\老人\\007.Img", id = "e98354679ce5418a72b11e91")
+    } @77
+    @80 proc QST1 {
+        @81 Random($r, 10)
+        @82 if ($r == 1) {
+            @83 say("冯重阳", "春眠不觉晓， 处处闻啼鸟。", portrait = "\\head\\城镇\\老人\\007.Img", id = "7e45523c29c73f343f52b895")
+            @84 prompt_choice(speaker = "春眠不觉晓， 处处闻啼鸟。", portrait = "主角", id = "5f12af21d22d0cc3af732b0a", [1 => ("fa04ded5dc04aad8f716d91a", "1、鸡声茅店月，人迹板桥霜。"), 2 => ("6e32cf8a5cda37048eb705c7", "2、夜来风雨声， 花落知多少？ "), 3 => ("43990efd46579b4782be0f44", "3、槲叶落山路，枳花明驿墙。")], args = ["主角", "春眠不觉晓， 处处闻啼鸟。", "1、鸡声茅店月，人迹板桥霜。", "2、夜来风雨声， 花落知多少？ ", "3、槲叶落山路，枳花明驿墙。", ""])
+            @85 read_choice($s)
+            @86 if ($s != 2) {
+                @87 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "61544fdb09d21c90209d8048")
+                @88 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @89 return
+            } @90
+            @91 if ($s == 2) {
+                @92 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "d839e134955afe88d780e23c")
+                @93 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @94 return
+            } @95
+            @96 return
+        } @97
+        @98 if ($r == 2) {
+            @99 say("冯重阳", "碧玉妆成一树高，万条垂下绿丝绦。", portrait = "\\head\\城镇\\老人\\007.Img", id = "b4b9f136e88d552a304ddc15")
+            @100 prompt_choice(speaker = "碧玉妆成一树高，万条垂下绿丝绦。", portrait = "主角", id = "723da00ec26b0f0ae7ce3cb3", [1 => ("5800bfbd4f337411050a98d5", "1、不知细叶谁裁出，二月春风似剪刀。"), 2 => ("af085f04f78dc4919284470d", "2、春潮带雨晚来急，野渡无人舟自横。"), 3 => ("101a00b43314146a25521973", "3、黄沙百战穿金甲，不破楼兰终不还。")], args = ["主角", "碧玉妆成一树高，万条垂下绿丝绦。", "1、不知细叶谁裁出，二月春风似剪刀。", "2、春潮带雨晚来急，野渡无人舟自横。", "3、黄沙百战穿金甲，不破楼兰终不还。", ""])
+            @101 read_choice($s)
+            @102 if ($s != 1) {
+                @103 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "5a4de19e3440ab1dc50a371b")
+                @104 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @105 return
+            } @106
+            @107 if ($s == 1) {
+                @108 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "f9961a506af87229e0e7545e")
+                @109 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @110 return
+            } @111
+            @112 return
+        } @113
+        @114 if ($r == 3) {
+            @115 say("冯重阳", "白发三千丈，缘愁似个长？", portrait = "\\head\\城镇\\老人\\007.Img", id = "1ef76083128b642e945f61e8")
+            @116 prompt_choice(speaker = "白发三千丈，缘愁似个长？", portrait = "主角", id = "0608fa92f743797d8c162ddb", [1 => ("41ce88a5799360166d83f020", "1、遥知不是雪，为有暗香来。"), 2 => ("fdbb27101b8b4c73a41e6cb2", "2、不知明镜里，何处得秋霜！"), 3 => ("c3c6f2943ab24f92ffffb6f4", "3、至今思项羽，不肯过江东。")], args = ["主角", "白发三千丈，缘愁似个长？", "1、遥知不是雪，为有暗香来。", "2、不知明镜里，何处得秋霜！", "3、至今思项羽，不肯过江东。", ""])
+            @117 read_choice($s)
+            @118 if ($s != 2) {
+                @119 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "97843359b13506dd177940c9")
+                @120 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @121 return
+            } @122
+            @123 if ($s == 2) {
+                @124 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "acd54cc4acb9417591e9ae5a")
+                @125 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @126 return
+            } @127
+            @128 return
+        } @129
+        @130 if ($r == 4) {
+            @131 say("冯重阳", "好雨知时节，当春乃发生。", portrait = "\\head\\城镇\\老人\\007.Img", id = "f90b88c58cf41ef6d27eaaad")
+            @132 prompt_choice(speaker = "好雨知时节，当春乃发生。", portrait = "主角", id = "9f04daa3fc4940395e4b50cf", [1 => ("ed060e096ec6fd3db5893836", "1、因思杜陵梦，凫雁满回塘。"), 2 => ("491c8e962bf7f1db95a3c91d", "2、临行密密缝，意恐迟迟归。"), 3 => ("f4d0ea565104821b9c33f0f2", "3、随风潜入夜，润物细无声。")], args = ["主角", "好雨知时节，当春乃发生。", "1、因思杜陵梦，凫雁满回塘。", "2、临行密密缝，意恐迟迟归。", "3、随风潜入夜，润物细无声。", ""])
+            @133 read_choice($s)
+            @134 if ($s != 3) {
+                @135 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "2f18e1e4b75deb557c730e1a")
+                @136 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @137 return
+            } @138
+            @139 if ($s == 3) {
+                @140 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "73e11379507d8bd5fd0a10e6")
+                @141 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @142 return
+            } @143
+            @144 return
+        } @145
+        @146 if ($r == 5) {
+            @147 say("冯重阳", "少小离家老大回", portrait = "\\head\\城镇\\老人\\007.Img", id = "9dceb2cdb23a0dd516a128ae")
+            @148 prompt_choice(speaker = "少小离家老大回", portrait = "主角", id = "963ee316f8db7a5b570e1a19", [1 => ("46c2ccae0f13e256dfa09264", "1、乡音未改鬓毛衰。"), 2 => ("2144350fde4c11b852b4323f", "2、小扣柴扉久不开。"), 3 => ("0739ccf89f7e3eac921f6bfe", "3、村庄儿女各当家。")], args = ["主角", "少小离家老大回", "1、乡音未改鬓毛衰。", "2、小扣柴扉久不开。", "3、村庄儿女各当家。", ""])
+            @149 read_choice($s)
+            @150 if ($s != 1) {
+                @151 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "30dcf52bb7468f91cd12f46f")
+                @152 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @153 return
+            } @154
+            @155 if ($s == 1) {
+                @156 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "2720cf08169ca81fe173d56e")
+                @157 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @158 return
+            } @159
+            @160 return
+        } @161
+        @162 if ($r == 6) {
+            @163 say("冯重阳", "独在异乡为异客， 每逢佳节倍思亲。", portrait = "\\head\\城镇\\老人\\007.Img", id = "1f12d4665282f70f6f621f4a")
+            @164 prompt_choice(speaker = "独在异乡为异客， 每逢佳节倍思亲。", portrait = "主角", id = "ae106f78f13d1c5723313e83", [1 => ("7ee3f32ca3c3c3382b885f87", "1、莫愁前路无知己，天下谁人不识君。"), 2 => ("a270dc0a053a288ab633498a", "2、劝君更尽一杯酒，西出阳关无故人。"), 3 => ("b5f179e52494a300fa4ae233", "3、遥知兄弟登高处， 遍插茱萸少一人。")], args = ["主角", "独在异乡为异客， 每逢佳节倍思亲。", "1、莫愁前路无知己，天下谁人不识君。", "2、劝君更尽一杯酒，西出阳关无故人。", "3、遥知兄弟登高处， 遍插茱萸少一人。", ""])
+            @165 read_choice($s)
+            @166 if ($s != 3) {
+                @167 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "f9955160ff12c77de6a7976b")
+                @168 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @169 return
+            } @170
+            @171 if ($s == 3) {
+                @172 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "8271d55ead27c4fb5642044a")
+                @173 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @174 return
+            } @175
+            @176 return
+        } @177
+        @178 if ($r == 7) {
+            @179 say("冯重阳", "月落乌啼霜满天， 江枫渔火对愁眠。", portrait = "\\head\\城镇\\老人\\007.Img", id = "2bb40d874ba7e1ccd3a9dfef")
+            @180 prompt_choice(speaker = "月落乌啼霜满天， 江枫渔火对愁眠。", portrait = "主角", id = "43796bb342b246bb1db15526", [1 => ("4b41f727d9e4959b31cb81a8", "1、姑苏城外寒山寺， 夜半钟声到客船。"), 2 => ("374f44c6fd7f60ee29cb6e6a", "2、南朝四百八十寺，多少楼台烟雨中。"), 3 => ("f6a3ff5bb2c41d10c417e3d3", "3、独在异乡为异客，每逢佳节倍思亲。")], args = ["主角", "月落乌啼霜满天， 江枫渔火对愁眠。", "1、姑苏城外寒山寺， 夜半钟声到客船。", "2、南朝四百八十寺，多少楼台烟雨中。", "3、独在异乡为异客，每逢佳节倍思亲。", ""])
+            @181 read_choice($s)
+            @182 if ($s != 1) {
+                @183 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "c93002c4ffcdbdf9e856e9fe")
+                @184 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @185 return
+            } @186
+            @187 if ($s == 1) {
+                @188 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "d3546ac446965e82a25c5e58")
+                @189 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @190 return
+            } @191
+            @192 return
+        } @193
+        @194 if ($r == 8) {
+            @195 say("冯重阳", "向晚意不适，驱车登古原。", portrait = "\\head\\城镇\\老人\\007.Img", id = "96591708654e65c4492a9670")
+            @196 prompt_choice(speaker = "向晚意不适，驱车登古原。", portrait = "主角", id = "54d306919220c62af0954c45", [1 => ("8610339b177f50d26d63e4cb", "1、深林人不知，明月来相照。"), 2 => ("2800ca4d8afb0ec8fab7ee53", "2、夕阳无限好，只是近黄昏。"), 3 => ("addb80904ccf6f68da3c91c5", "3、独坐幽篁里，弹琴复长啸。")], args = ["主角", "向晚意不适，驱车登古原。", "1、深林人不知，明月来相照。", "2、夕阳无限好，只是近黄昏。", "3、独坐幽篁里，弹琴复长啸。", ""])
+            @197 read_choice($s)
+            @198 if ($s != 2) {
+                @199 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "66023e1e3a6f014da37929e7")
+                @200 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @201 return
+            } @202
+            @203 if ($s == 2) {
+                @204 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "88407bfc48d45a2acc43ff49")
+                @205 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @206 return
+            } @207
+            @208 return
+        } @209
+        @210 if ($r == 9) {
+            @211 say("冯重阳", "蓬头稚子学垂纶，侧坐莓苔草映身。", portrait = "\\head\\城镇\\老人\\007.Img", id = "a017c624b82580f1aec20998")
+            @212 prompt_choice(speaker = "蓬头稚子学垂纶，侧坐莓苔草映身。", portrait = "主角", id = "456e7f26b1c4ca23f0fe11ff", [1 => ("36cfb34651de440567c3edd5", "1、路人借问遥招手，怕得鱼惊不应人。"), 2 => ("e6d08f1ec91cca4c3761cbcb", "2、寒雨连江夜入吴，平明送客楚山孤。"), 3 => ("0759ed907e0b7d168127c42c", "3、黄沙百战穿金甲，不破楼兰终不还。")], args = ["主角", "蓬头稚子学垂纶，侧坐莓苔草映身。", "1、路人借问遥招手，怕得鱼惊不应人。", "2、寒雨连江夜入吴，平明送客楚山孤。", "3、黄沙百战穿金甲，不破楼兰终不还。", ""])
+            @213 read_choice($s)
+            @214 if ($s != 1) {
+                @215 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "bc093406e816a85a45c3e5ba")
+                @216 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @217 return
+            } @218
+            @219 if ($s == 1) {
+                @220 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "503cf0132f9bf39ce22e75e1")
+                @221 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @222 return
+            } @223
+            @224 return
+        } @225
+        @226 if ($r == 10) {
+            @227 say("冯重阳", "煮豆然豆萁，豆在釜中泣。", portrait = "\\head\\城镇\\老人\\007.Img", id = "fb4868944af1d1c9c660c348")
+            @228 prompt_choice(speaker = "煮豆然豆萁，豆在釜中泣。", portrait = "主角", id = "901aa9d9c6d3e8f4d38b0a9d", [1 => ("a8c937b21de0beff37a818ed", "1、阳春布德泽，万物生光辉。"), 2 => ("99f98175c10074631cefed11", "2、今日把示君，谁有不平事？"), 3 => ("2c0582bdf5e3a3f0df244334", "3、本是同根生，相煎何太急!")], args = ["主角", "煮豆然豆萁，豆在釜中泣。", "1、阳春布德泽，万物生光辉。", "2、今日把示君，谁有不平事？", "3、本是同根生，相煎何太急!", ""])
+            @229 read_choice($s)
+            @230 if ($s != 3) {
+                @231 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "c6d9be4c9e00a663d8fe795d")
+                @232 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @233 return
+            } @234
+            @235 if ($s == 3) {
+                @236 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "a94f962028d922a2221264c1")
+                @237 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @238 return
+            } @239
+            @240 return
+        } @241
+    } @242
+    @245 proc QST2 {
+        @246 Random($r, 10)
+        @247 if ($r == 1) {
+            @248 say("冯重阳", "白日依山尽，黄河入海流。", portrait = "\\head\\城镇\\老人\\007.Img", id = "0f2a3856f9202d4751a3bfd3")
+            @249 prompt_choice(speaker = "白日依山尽，黄河入海流。", portrait = "主角", id = "a26bfa8a8edc622500343278", [1 => ("a881f7b197302afba66d89a9", "1、晓看红湿处，花重锦官城。"), 2 => ("8bd28f74ae9399005b8095e7", "2、欲穷千里目，更上一层楼。"), 3 => ("f1a8f562542ec8dec90faba7", "3、昔时人已没，今日水犹寒。")], args = ["主角", "白日依山尽，黄河入海流。", "1、晓看红湿处，花重锦官城。", "2、欲穷千里目，更上一层楼。", "3、昔时人已没，今日水犹寒。", ""])
+            @250 read_choice($s)
+            @251 if ($s != 2) {
+                @252 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "ab8bdae6dc6f7214ac4465a7")
+                @253 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @254 return
+            } @255
+            @256 if ($s == 2) {
+                @257 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "9a46de6674c41270066a3008")
+                @258 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @259 return
+            } @260
+            @261 return
+        } @262
+        @263 if ($r == 2) {
+            @264 say("冯重阳", "床前明月光，疑是地上霜", portrait = "\\head\\城镇\\老人\\007.Img", id = "75f3de6ddf90bf296bec9a71")
+            @265 prompt_choice(speaker = "床前明月光，疑是地上霜", portrait = "主角", id = "011d7e8e444738ee42d5f3af", [1 => ("a23bdd609cec6f9b427b0c90", "1、举头望明月，低头思故乡。"), 2 => ("38ddab8ebfaf472c431a40f0", "2、但见泪痕湿， 不知心恨谁。"), 3 => ("c32fcda09ded3c8eb4ed815f", "3、百川东到海，何时复西归？")], args = ["主角", "床前明月光，疑是地上霜", "1、举头望明月，低头思故乡。", "2、但见泪痕湿， 不知心恨谁。", "3、百川东到海，何时复西归？", ""])
+            @266 read_choice($s)
+            @267 if ($s != 1) {
+                @268 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "354bbbddf32896cacb2e873c")
+                @269 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @270 return
+            } @271
+            @272 if ($s == 1) {
+                @273 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "9648634370c0275568ac3b28")
+                @274 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @275 return
+            } @276
+            @277 return
+        } @278
+        @279 if ($r == 3) {
+            @280 say("冯重阳", "日照香炉生紫烟，遥看瀑布挂前川。", portrait = "\\head\\城镇\\老人\\007.Img", id = "4b73d13651b5f1eb72729cc4")
+            @281 prompt_choice(speaker = "日照香炉生紫烟，遥看瀑布挂前川。", portrait = "主角", id = "64e9d35c9cbe805a1ff4be7e", [1 => ("68c8bd83a8dcb270748c53e4", "1、东边日出西边雨，道是无晴还有晴"), 2 => ("ecab3fd1d01fdeae9cc2cf33", "2、人面不知何处去，桃花依旧笑春风。"), 3 => ("63d048732bcb395084e97d5d", "3、飞流直下三千尺，疑是银河落九天。")], args = ["主角", "日照香炉生紫烟，遥看瀑布挂前川。", "1、东边日出西边雨，道是无晴还有晴", "2、人面不知何处去，桃花依旧笑春风。", "3、飞流直下三千尺，疑是银河落九天。", ""])
+            @282 read_choice($s)
+            @283 if ($s != 3) {
+                @284 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "25758ce5e20ec4604183b405")
+                @285 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @286 return
+            } @287
+            @288 if ($s == 3) {
+                @289 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "eaf4173327d55700a38991e7")
+                @290 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @291 return
+            } @292
+            @293 return
+        } @294
+        @295 if ($r == 4) {
+            @296 say("冯重阳", "李白乘舟将欲行，忽闻岸上踏歌声。", portrait = "\\head\\城镇\\老人\\007.Img", id = "79e2a4bb914076ddacec7bde")
+            @297 prompt_choice(speaker = "李白乘舟将欲行，忽闻岸上踏歌声。", portrait = "主角", id = "4f99b8b93309c75996525919", [1 => ("8398328ad13151187ea33f4c", "1、羌笛何须怨杨柳，春风不度玉门关。"), 2 => ("b0f3d2eef2a2710ca59c318e", "2、桃花潭水深千尺，不及汪伦送我情。"), 3 => ("ee42e7970e220255f81fb04b", "3、葡萄美酒夜光杯，欲饮琵琶马上催。")], args = ["主角", "李白乘舟将欲行，忽闻岸上踏歌声。", "1、羌笛何须怨杨柳，春风不度玉门关。", "2、桃花潭水深千尺，不及汪伦送我情。", "3、葡萄美酒夜光杯，欲饮琵琶马上催。", ""])
+            @298 read_choice($s)
+            @299 if ($s != 2) {
+                @300 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "d6d1b5f6b7eef0e3a4307825")
+                @301 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @302 return
+            } @303
+            @304 if ($s == 2) {
+                @305 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "08682998f2477a77eaf7394b")
+                @306 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @307 return
+            } @308
+            @309 return
+        } @310
+        @311 if ($r == 5) {
+            @312 say("冯重阳", "朝辞白帝彩云间，千里江陵一日还。", portrait = "\\head\\城镇\\老人\\007.Img", id = "543e5a717b35106e30bf7953")
+            @313 prompt_choice(speaker = "朝辞白帝彩云间，千里江陵一日还。", portrait = "主角", id = "4ba98e28c4ad48ba3bf00753", [1 => ("5dcc5944e555ae05c3de2545", "1、醉卧沙场君莫笑，古人征战几人回。"), 2 => ("d28040837821143dcaa9b61a", "2、两岸猿声啼不住，轻舟已过万重山。"), 3 => ("142d4cf671ff81a2def0dc6b", "3、但使龙城飞将在，不教胡马度阴山。")], args = ["主角", "朝辞白帝彩云间，千里江陵一日还。", "1、醉卧沙场君莫笑，古人征战几人回。", "2、两岸猿声啼不住，轻舟已过万重山。", "3、但使龙城飞将在，不教胡马度阴山。", ""])
+            @314 read_choice($s)
+            @315 if ($s != 2) {
+                @316 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "246f6a73b53e5e4e8dbd4e77")
+                @317 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @318 return
+            } @319
+            @320 if ($s == 2) {
+                @321 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "29c6d1d9b0c8dd31cf36e25c")
+                @322 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @323 return
+            } @324
+            @325 return
+        } @326
+        @327 if ($r == 6) {
+            @328 say("冯重阳", "两个黄鹂鸣翠柳，一行白鹭上青天。", portrait = "\\head\\城镇\\老人\\007.Img", id = "844ecb617d430c901ff21719")
+            @329 prompt_choice(speaker = "两个黄鹂鸣翠柳，一行白鹭上青天。", portrait = "主角", id = "027e26d00afec4ae00d0ade6", [1 => ("4f83505ebb1c885770e14dd5", "1、窗含西岭千秋雪，门泊东吴万里船。"), 2 => ("c5abc002bf291408362ce066", "2、千里黄云白日曛，北风吹雁雪纷纷。"), 3 => ("c9c994c6b964f53f6b2bc01a", "3、遥知兄弟登高处，遍插茱萸少一人。")], args = ["主角", "两个黄鹂鸣翠柳，一行白鹭上青天。", "1、窗含西岭千秋雪，门泊东吴万里船。", "2、千里黄云白日曛，北风吹雁雪纷纷。", "3、遥知兄弟登高处，遍插茱萸少一人。", ""])
+            @330 read_choice($s)
+            @331 if ($s != 1) {
+                @332 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "0812ed14b9d8409a88cfb31e")
+                @333 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @334 return
+            } @335
+            @336 if ($s == 1) {
+                @337 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "fc7db3422323bc6c02219dfc")
+                @338 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @339 return
+            } @340
+            @341 return
+        } @342
+        @343 if ($r == 7) {
+            @344 say("冯重阳", "锦城丝管日纷纷，半入江风半入云。", portrait = "\\head\\城镇\\老人\\007.Img", id = "ecf48aa936a02c4d32fd6b2b")
+            @345 prompt_choice(speaker = "锦城丝管日纷纷，半入江风半入云。", portrait = "主角", id = "1a9c13a9b150cc076bb81626", [1 => ("5de1b8c63c8abd95edc8280c", "1、孤帆远影碧空尽，惟见长江天际流。"), 2 => ("dd5173dd7f24c6193735a881", "2、此曲只应天上有，人间能得几回闻。"), 3 => ("48118c85b314cee967ad15b4", "3、两岸青山相对出，孤帆一片日边来。")], args = ["主角", "锦城丝管日纷纷，半入江风半入云。", "1、孤帆远影碧空尽，惟见长江天际流。", "2、此曲只应天上有，人间能得几回闻。", "3、两岸青山相对出，孤帆一片日边来。", ""])
+            @346 read_choice($s)
+            @347 if ($s != 2) {
+                @348 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "790c35a74f1088eccf7c0efe")
+                @349 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @350 return
+            } @351
+            @352 if ($s == 2) {
+                @353 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "d50a857de63c34b9db0eafb5")
+                @354 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @355 return
+            } @356
+            @357 return
+        } @358
+        @359 if ($r == 8) {
+            @360 say("冯重阳", "岐王宅里寻常见，崔九堂前几度闻。", portrait = "\\head\\城镇\\老人\\007.Img", id = "92ee21ddec00bbf0b56c2649")
+            @361 prompt_choice(speaker = "岐王宅里寻常见，崔九堂前几度闻。", portrait = "主角", id = "b4ae81437b5edd573c0fb64c", [1 => ("6036b0bb8f95652e466b1715", "1、正是江南好风景，落花时节又逢君。"), 2 => ("5ba6f4f6977af750e3eaa591", "2、洛阳亲友如相问，一片冰心在玉壶。"), 3 => ("3b15d6546654d87825de9055", "3、即从巴峡穿巫峡，便下襄阳向洛阳。")], args = ["主角", "岐王宅里寻常见，崔九堂前几度闻。", "1、正是江南好风景，落花时节又逢君。", "2、洛阳亲友如相问，一片冰心在玉壶。", "3、即从巴峡穿巫峡，便下襄阳向洛阳。", ""])
+            @362 read_choice($s)
+            @363 if ($s != 1) {
+                @364 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "f6573a3fafa12e95e9d46415")
+                @365 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @366 return
+            } @367
+            @368 if ($s == 1) {
+                @369 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "77c4c67c4ee7e4bac7489fe9")
+                @370 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @371 return
+            } @372
+            @373 return
+        } @374
+        @375 if ($r == 9) {
+            @376 say("冯重阳", "野径云俱黑，江船火独明。", portrait = "\\head\\城镇\\老人\\007.Img", id = "2d24a42a52e6be1579d63750")
+            @377 prompt_choice(speaker = "野径云俱黑，江船火独明。", portrait = "主角", id = "bc374ef10532702fde8214e7", [1 => ("adc394b83b605db73516d3a2", "1、野旷天低树，江清月近人。"), 2 => ("27f32bd5e0579b815bdeec4e", "2、晓看红湿处，花重锦官城。"), 3 => ("849488b67a6bd1314aa9111f", "3、夜来风雨声，花落知多少。")], args = ["主角", "野径云俱黑，江船火独明。", "1、野旷天低树，江清月近人。", "2、晓看红湿处，花重锦官城。", "3、夜来风雨声，花落知多少。", ""])
+            @378 read_choice($s)
+            @379 if ($s != 2) {
+                @380 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "5c45fcedc52ba6007a0fb329")
+                @381 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @382 return
+            } @383
+            @384 if ($s == 2) {
+                @385 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "565099709d9eab810e2dbc9c")
+                @386 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @387 return
+            } @388
+            @389 return
+        } @390
+        @391 if ($r == 10) {
+            @392 say("冯重阳", "千山鸟飞绝，万径人踪灭。", portrait = "\\head\\城镇\\老人\\007.Img", id = "9c4dafd4f7cb37ca46db8e32")
+            @393 prompt_choice(speaker = "千山鸟飞绝，万径人踪灭。", portrait = "主角", id = "75d6fff1dc2a75b5e563a01b", [1 => ("5b5977d8e0d26a5f2fc3c401", "1、返景入深林，复照青苔上。"), 2 => ("a31dfaba52c32555d08ba33b", "2、相看两不厌，只有敬亭山。"), 3 => ("9fc6c6ee2ee9dcdd62aab04c", "3、孤舟蓑笠翁，独钓寒江雪。")], args = ["主角", "千山鸟飞绝，万径人踪灭。", "1、返景入深林，复照青苔上。", "2、相看两不厌，只有敬亭山。", "3、孤舟蓑笠翁，独钓寒江雪。", ""])
+            @394 read_choice($s)
+            @395 if ($s != 3) {
+                @396 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "5bbef865545309ba3de5d3ed")
+                @397 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @398 return
+            } @399
+            @400 if ($s == 3) {
+                @401 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "8b633367a541adf90e657ae0")
+                @402 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @403 return
+            } @404
+            @405 return
+        } @406
+    } @407
+    @409 proc QST3 {
+        @410 Random($r, 10)
+        @411 if ($r == 1) {
+            @412 say("冯重阳", "松下问童子，言师采药去。", portrait = "\\head\\城镇\\老人\\007.Img", id = "ff22c2e8420742bdabab560c")
+            @413 prompt_choice(speaker = "松下问童子，言师采药去。", portrait = "主角", id = "864e5a5392c91088f71934e4", [1 => ("08fb82e17ea98cc028eca447", "1、众鸟高飞尽，孤云独去闲。"), 2 => ("d47910ccac8ab0cdb4c91b8d", "2、不知明镜里，何处得秋霜。"), 3 => ("3177b7e7accf00964d12a691", "3、只在此山中，云深不知处。")], args = ["主角", "松下问童子，言师采药去。", "1、众鸟高飞尽，孤云独去闲。", "2、不知明镜里，何处得秋霜。", "3、只在此山中，云深不知处。", ""])
+            @414 read_choice($s)
+            @415 if ($s != 3) {
+                @416 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "4624a467abf03b6da780159e")
+                @417 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @418 return
+            } @419
+            @420 if ($s == 3) {
+                @421 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "e21b8b313e6ea9788525368d")
+                @422 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @423 return
+            } @424
+            @425 return
+        } @426
+        @427 if ($r == 2) {
+            @428 say("冯重阳", "春城无处不飞花，寒食东风御柳斜。", portrait = "\\head\\城镇\\老人\\007.Img", id = "d15d730bc52e536c0624883f")
+            @429 prompt_choice(speaker = "春城无处不飞花，寒食东风御柳斜。", portrait = "主角", id = "e9f2c8e95122d1e621062c00", [1 => ("a8484655319e4fbf2446aa2e", "1、白日放歌须纵酒，青春作伴好还乡。"), 2 => ("9f573cab9533e7847e511973", "2、留连戏蝶时时舞，自在娇莺恰恰啼。"), 3 => ("f9ea0c83311e377878c4ea03", "3、日暮汉宫传蜡烛，轻烟散入五侯家。")], args = ["主角", "春城无处不飞花，寒食东风御柳斜。", "1、白日放歌须纵酒，青春作伴好还乡。", "2、留连戏蝶时时舞，自在娇莺恰恰啼。", "3、日暮汉宫传蜡烛，轻烟散入五侯家。", ""])
+            @430 read_choice($s)
+            @431 if ($s != 3) {
+                @432 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "5d3834631d4b7e541e0a08c7")
+                @433 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @434 return
+            } @435
+            @436 if ($s == 3) {
+                @437 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "8b8104630156fb060873d47a")
+                @438 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @439 return
+            } @440
+            @441 return
+        } @442
+        @443 if ($r == 3) {
+            @444 say("冯重阳", "林暗草惊风，将军夜引弓。", portrait = "\\head\\城镇\\老人\\007.Img", id = "2c0192c163d18bfdef385a06")
+            @445 prompt_choice(speaker = "林暗草惊风，将军夜引弓。", portrait = "主角", id = "635f49192238b60f4e9c6725", [1 => ("c85cb0c3dd354e676f86d2ea", "1、平明寻白羽,没在石棱中。"), 2 => ("384a13fb6fc1765a45ed3760", "2、柴门闻犬吠，风雪夜归人。"), 3 => ("cef3e3b2413b95c517daf7fa", "3、谁言寸草心，报得三春晖。")], args = ["主角", "林暗草惊风，将军夜引弓。", "1、平明寻白羽,没在石棱中。", "2、柴门闻犬吠，风雪夜归人。", "3、谁言寸草心，报得三春晖。", ""])
+            @446 read_choice($s)
+            @447 if ($s != 1) {
+                @448 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "8cfd7c92be0b2f2382b2a17f")
+                @449 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @450 return
+            } @451
+            @452 if ($s == 1) {
+                @453 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "5033a07d8e8822396e37794a")
+                @454 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @455 return
+            } @456
+            @457 return
+        } @458
+        @459 if ($r == 4) {
+            @460 say("冯重阳", "朱雀桥边野草花，乌衣巷口夕阳斜。", portrait = "\\head\\城镇\\老人\\007.Img", id = "28c587af1f4cffda25ce955e")
+            @461 prompt_choice(speaker = "朱雀桥边野草花，乌衣巷口夕阳斜。", portrait = "主角", id = "d2034c3008ce880684cd0329", [1 => ("fd205a1389519b62ee020d97", "1、旧时王谢堂前燕，飞入寻常百姓家。"), 2 => ("868800dd9f8e67f26fb6862c", "2、东边日出西边雨，道是无晴却有晴。"), 3 => ("879f0362ee870838af59dd86", "3、遥望洞庭山水翠，白银盘里一青螺。")], args = ["主角", "朱雀桥边野草花，乌衣巷口夕阳斜。", "1、旧时王谢堂前燕，飞入寻常百姓家。", "2、东边日出西边雨，道是无晴却有晴。", "3、遥望洞庭山水翠，白银盘里一青螺。", ""])
+            @462 read_choice($s)
+            @463 if ($s != 1) {
+                @464 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "390c192fb612472e28104f19")
+                @465 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @466 return
+            } @467
+            @468 if ($s == 1) {
+                @469 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "7abdd94b2777b579f2ba21e5")
+                @470 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @471 return
+            } @472
+            @473 return
+        } @474
+        @475 if ($r == 5) {
+            @476 say("冯重阳", "离离原上草，一岁一枯荣。", portrait = "\\head\\城镇\\老人\\007.Img", id = "c217c5823c4b9995636bb0e2")
+            @477 prompt_choice(speaker = "离离原上草，一岁一枯荣。", portrait = "主角", id = "7d3f513e7533935c3c1d9567", [1 => ("ce76e13c2b15eb326a3dabed", "1、远芳侵古道，晴翠接荒城。"), 2 => ("0b0e9b275f084e25b57756fa", "2、野火烧不尽，春风吹又生。"), 3 => ("6eae2a20a62cdfafadd53267", "3、又送王孙去，萋萋满别情。")], args = ["主角", "离离原上草，一岁一枯荣。", "1、远芳侵古道，晴翠接荒城。", "2、野火烧不尽，春风吹又生。", "3、又送王孙去，萋萋满别情。", ""])
+            @478 read_choice($s)
+            @479 if ($s != 2) {
+                @480 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "708b5909e5a600f908cf050c")
+                @481 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @482 return
+            } @483
+            @484 if ($s == 2) {
+                @485 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "0643f5851fb5ed975ad0d484")
+                @486 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @487 return
+            } @488
+            @489 return
+        } @490
+        @491 if ($r == 6) {
+            @492 say("冯重阳", "春种一粒粟，秋收万颗子。", portrait = "\\head\\城镇\\老人\\007.Img", id = "0d02eae71b730754aba29b66")
+            @493 prompt_choice(speaker = "春种一粒粟，秋收万颗子。", portrait = "主角", id = "f693c25da7bfbe201599dafc", [1 => ("882e902a6e45ca38d9083357", "1、泥融飞燕子，沙暖睡鸳鸯。"), 2 => ("b04aacaf78b830272e61c5d6", "2、四海无闲田，农夫犹饿死。"), 3 => ("6863145c510cdd116f2d7902", "3、随风潜入夜，润物细无声。")], args = ["主角", "春种一粒粟，秋收万颗子。", "1、泥融飞燕子，沙暖睡鸳鸯。", "2、四海无闲田，农夫犹饿死。", "3、随风潜入夜，润物细无声。", ""])
+            @494 read_choice($s)
+            @495 if ($s != 2) {
+                @496 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "6a2a04d948c0f9ea4107c66a")
+                @497 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @498 return
+            } @499
+            @500 if ($s == 2) {
+                @501 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "4cbf176a802a191722af625c")
+                @502 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @503 return
+            } @504
+            @505 return
+        } @506
+        @507 if ($r == 7) {
+            @508 say("冯重阳", "锄禾日当午，汗滴禾下土。", portrait = "\\head\\城镇\\老人\\007.Img", id = "d7f4c9d13295c847128e7386")
+            @509 prompt_choice(speaker = "锄禾日当午，汗低禾下土。", portrait = "主角", id = "ca0e796c83b9268c9c3a6ede", [1 => ("c5f7a81beb53c689b444b890", "1、谁知盘中餐，粒粒皆辛苦。"), 2 => ("0dc16dc5060914c469054d00", "2、少壮不努力，老大徒伤悲！"), 3 => ("e888901f9fa9e80fc8784a9f", "3、野径云俱黑，江船火独明。")], args = ["主角", "锄禾日当午，汗低禾下土。", "1、谁知盘中餐，粒粒皆辛苦。", "2、少壮不努力，老大徒伤悲！", "3、野径云俱黑，江船火独明。", ""])
+            @510 read_choice($s)
+            @511 if ($s != 1) {
+                @512 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "9cd9e124eabf0e4fd9c0a604")
+                @513 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @514 return
+            } @515
+            @516 if ($s == 1) {
+                @517 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "a9698eb9c197eb14e6ee9f7d")
+                @518 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @519 return
+            } @520
+            @521 return
+        } @522
+        @523 if ($r == 8) {
+            @524 say("冯重阳", "远上寒山石径斜，白云深处有人家。", portrait = "\\head\\城镇\\老人\\007.Img", id = "0f9a3265a91c19b56e39cf52")
+            @525 prompt_choice(speaker = "远上寒山石径斜，白云深处有人家。", portrait = "主角", id = "1b1f1aaefc5bab0b3c7c9dd5", [1 => ("216facdc83d9da55704e7196", "1、姑苏城外寒山寺，夜半钟声到客船。"), 2 => ("a78fafd6994632f89eb984d5", "2、儿童相见不相识，笑问客从何处来。"), 3 => ("dc5bcce8daea325179f39d18", "3、停车坐爱枫林晚，霜叶红于二月花。")], args = ["主角", "远上寒山石径斜，白云深处有人家。", "1、姑苏城外寒山寺，夜半钟声到客船。", "2、儿童相见不相识，笑问客从何处来。", "3、停车坐爱枫林晚，霜叶红于二月花。", ""])
+            @526 read_choice($s)
+            @527 if ($s != 3) {
+                @528 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "1c8d10fb9e828a60c192eb6a")
+                @529 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @530 return
+            } @531
+            @532 if ($s == 3) {
+                @533 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "0f544874217d6e976de261a8")
+                @534 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @535 return
+            } @536
+            @537 return
+        } @538
+        @539 if ($r == 9) {
+            @540 say("冯重阳", "清明时节雨纷纷，路上行人欲断魂。", portrait = "\\head\\城镇\\老人\\007.Img", id = "5a90e308307949f4f33bcca4")
+            @541 prompt_choice(speaker = "清明时节雨纷纷，路上行人欲断魂。", portrait = "主角", id = "098add19adee0d01a2437338", [1 => ("fc00ee1b02e943c6ad590581", "1、正是江南好风景，落花时节又逢君。"), 2 => ("030c6d1460323739960368df", "2、借问酒家何处有，牧童遥指杏花村。"), 3 => ("80d157c050d5a6b7598c53f9", "3、却看妻子愁何在，漫卷诗书喜欲狂。")], args = ["主角", "清明时节雨纷纷，路上行人欲断魂。", "1、正是江南好风景，落花时节又逢君。", "2、借问酒家何处有，牧童遥指杏花村。", "3、却看妻子愁何在，漫卷诗书喜欲狂。", ""])
+            @542 read_choice($s)
+            @543 if ($s != 2) {
+                @544 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "bba203824e294720a2dd4fc5")
+                @545 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @546 return
+            } @547
+            @548 if ($s == 2) {
+                @549 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "cca82bc9b50a3b9f683e92ed")
+                @550 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @551 return
+            } @552
+            @553 return
+        } @554
+        @555 if ($r == 10) {
+            @556 say("冯重阳", "千里莺啼绿映红,水村山郭酒旗风。", portrait = "\\head\\城镇\\老人\\007.Img", id = "85cdbf900ee6a2f61955deec")
+            @557 prompt_choice(speaker = "千里莺啼绿映红,水村山郭酒旗风。", portrait = "主角", id = "a44478e26142b073ccf65ed5", [1 => ("0e7271aa60002d9452a24b5c", "1、南朝四百八十寺，多少楼台烟雨中。"), 2 => ("3788c40cd581cb91d29e9d0f", "2、正是江南好风景，落花时节又逢君。"), 3 => ("526a5fbac5ff76579329b770", "3、儿童散学归来早，忙趁东风放纸鸢。")], args = ["主角", "千里莺啼绿映红,水村山郭酒旗风。", "1、南朝四百八十寺，多少楼台烟雨中。", "2、正是江南好风景，落花时节又逢君。", "3、儿童散学归来早，忙趁东风放纸鸢。", ""])
+            @558 read_choice($s)
+            @559 if ($s != 1) {
+                @560 say("冯重阳", "错了，你再想想吧。", portrait = "\\head\\城镇\\老人\\007.Img", id = "85b9b1c9bd4fe2fdbba74b5a")
+                @561 run_task("\\task\\活动\\重阳错题.txt", target = "task\\活动\\重阳错题.txt", resolution = "resolved")
+                @562 return
+            } @563
+            @564 if ($s == 1) {
+                @565 say("冯重阳", "很好，答对了。", portrait = "\\head\\城镇\\老人\\007.Img", id = "b3f7030f609e915fac0f1a1c")
+                @566 run_task("\\task\\活动\\重阳登高奖励.txt", target = "task\\活动\\重阳登高奖励.txt", resolution = "resolved")
+                @567 return
+            } @568
+            @569 return
+        } @570
+    } @571
+}

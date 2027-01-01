@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\瘟疫3.txt
+#[source(path = "Usr/GameServer/Task/杭州城/瘟疫3.txt", sha256 = "a5a7b09162bbf6477634773c8c4775d0433066ea518c3be0a08148a078209c15", bytes = 427, encoding = "utf-8-sig")]
+script server "task\\杭州城\\瘟疫3.txt" vpath "\\Task\\杭州城\\瘟疫3.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 31) {
+            @4 return
+        } @5
+        @7 GetTaskLog($瘟疫的恐慌)
+        @9 if ($瘟疫的恐慌 == 2) {
+            @10 GetItem("无为道长的药包", 0, $yb)
+            @11 if ($yb < 1) {
+                @12 return
+            } @13
+            @14 TakeItem("无为道长的药包", 1)
+            @15 GiveGold(70)
+            @16 AddExp(11350)
+            @17 AddFame(1)
+            @19 SetTaskLog($瘟疫的恐慌, 3)
+            @20 SetTaskVar($瘟疫的恐慌, 4)
+            @21 DelTaskVar("瘟疫的恐慌")
+            @22 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @23 return
+        } @24
+    } @26
+}

@@ -1,0 +1,17 @@
+// Migrated from task\杭州城\给奖券.txt
+#[source(path = "Usr/GameServer/Task/杭州城/给奖券.txt", sha256 = "de757d89f3a36a9b86f80724c4d689509dbfc75d3faa7de945b6ea0b15c8e977", bytes = 273, encoding = "utf-8-sig")]
+script server "task\\杭州城\\给奖券.txt" vpath "\\Task\\杭州城\\给奖券.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-01-27 10:00", $tmp)
+        @3 if ($tmp < 0) {
+            @4 SendMsgToSpc("非活动时间。")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-02-02 09:00", $tmp)
+        @8 if ($tmp > 0) {
+            @9 SendMsgToSpc("非活动时间。")
+            @10 return
+        } @11
+        @13 GiveAwardItem(3600, "新年奖券", 1)
+    } @15
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\神灵佐佑.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/神灵佐佑.txt", sha256 = "481d623608e721bf413bf4bd7657e3ca69029ac4401a19bde118c9327d021833", bytes = 170, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\神灵佐佑.txt" vpath "\\Task\\技能\\战斗技能\\神灵佐佑.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10000) {
+            @5 return
+        } @6
+        @7 TakeGold(10000)
+        @8 AddSkill("\\Skill\\道家\\咒术\\015.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

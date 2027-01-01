@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\存心转念.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/存心转念.txt", sha256 = "fb64358a5b26917839266034fafefd0140b782b358635d9f510ed41dff8e7f86", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\存心转念.txt" vpath "\\Task\\技能\\战斗技能\\存心转念.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @9 AddSkill("\\Skill\\儒家\\火系\\012.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

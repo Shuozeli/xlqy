@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\牛筋紧缺.txt
+#[source(path = "Usr/GameServer/Task/删除任务/牛筋紧缺.txt", sha256 = "8e7ab7ddf96cffada11ba5cbf7412d261dccfac9ad6ec42f0db27a17d1b13cd2", bytes = 183, encoding = "utf-8-sig")]
+script server "task\\删除任务\\牛筋紧缺.txt" vpath "\\Task\\删除任务\\牛筋紧缺.txt" {
+    @1 proc Main {
+        @2 if ($牛筋紧缺 >= 0) {
+            @3 DeleTaskLog($牛筋紧缺)
+            @4 SetTaskVar($牛筋紧缺, 0)
+            @5 SendMsgToSpc("[牛筋紧缺]已删除")
+            @6 return
+        } @7
+    } @8
+}

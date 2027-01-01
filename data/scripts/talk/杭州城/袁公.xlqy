@@ -1,0 +1,212 @@
+// Migrated from talk\杭州城\袁公.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\袁公.txt", sha256 = "976216eeaf0fbdb9c1134d9f880249fa5d115c5ecd3ea3ed2ebe28be2a016772", bytes = 4874, encoding = "gb18030")]
+on_talk npc("杭州城/袁公") id "talk\\杭州城\\袁公.txt" vpath "\\Talk\\杭州城\\袁公.txt" {
+    @1 proc Main {
+        @2 say("袁公", "我本看守天宫天书阁的执事之人，前日打扫时，不慎将天书残卷散落人间，请少侠帮我收集天书残卷，我可用天庭神技与你交换！", portrait = "\\Head\\天宫\\055.img", id = "b3e783c23938d7990b2bdc66")
+        @3 say("主角", "早就想要提高自己的实力了，不过人间这么大，也不知道哪里能够获得天书残卷！", portrait = "主角", id = "a0a07b749b7a4d53d6b2a8b9")
+        @4 say("袁公", "来之前，我已占得一卦，天书散落人间之际，被花雨洞及试炼幻境的精怪们得到了不少，五行山也有部分残卷掉落，少侠可以去那里寻找一番，当有所收获！", portrait = "\\Head\\天宫\\055.img", id = "e09e33748c6d521a5e7d1b64")
+        @5 say("主角", "原来如此！先让我看看有什么神技可以学习吧", portrait = "主角", id = "7bb5b6a46d29c446d535b15e")
+        @6 prompt_choice(speaker = "主角", portrait = "主角", id = "df0d18c1e6bcb6e77df1b8f6", [1 => ("5005080417de6f43fcbfb6f4", "82技能学习"), 2 => ("c853a5110060d962b80aa742", "92技能学习"), 3 => ("32c19e8f72ffd8b382db1f27", "我马上去寻找天书残卷！")])
+        @7 read_choice($S)
+        @8 if ($S == 1) {
+            @9 call XJN82
+            @10 return
+        } @11
+        @12 if ($S == 2) {
+            @13 call XJN92
+            @14 return
+        } @15
+    } @17
+    @18 proc XJN82 {
+        @19 ChoiceTitle("82级新技能") @raw("ChoiceTitle(\"82级新技能\");")
+        @20 AddChoice("技能名称", "职业", "所需天书残卷") @raw("AddChoice(\"技能名称\",\"职业\",\"所需天书残卷\")")
+        @21 AddChoice("困仙咒", "道家", "10") @raw("AddChoice(\"困仙咒\",\"道家\",\"10\")")
+        @22 AddChoice("本命真源", "道家", "10") @raw("AddChoice(\"本命真源\",\"道家\",\"10\")")
+        @23 AddChoice("上善若水", "道家", "10") @raw("AddChoice(\"上善若水\",\"道家\",\"10\")")
+        @24 AddChoice("破胆怒吼", "释家", "10") @raw("AddChoice(\"破胆怒吼\",\"释家\",\"10\")")
+        @25 AddChoice("万佛归宗", "释家", "10") @raw("AddChoice(\"万佛归宗\",\"释家\",\"10\")")
+        @26 AddChoice("天神附体", "释家", "10") @raw("AddChoice(\"天神附体\",\"释家\",\"10\")")
+        @27 AddChoice("铭心之火", "儒家", "10") @raw("AddChoice(\"铭心之火\",\"儒家\",\"10\")")
+        @28 AddChoice("疾雷断月", "儒家", "10") @raw("AddChoice(\"疾雷断月\",\"儒家\",\"10\")")
+        @29 AddChoice("玄冰凝气", "儒家", "10") @raw("AddChoice(\"玄冰凝气\",\"儒家\",\"10\")")
+        @30 ShowChoice()
+        @31 GetChoice($S)
+        @32 if ($S == 2) {
+            @33 GetSkill($困仙咒)
+            @34 if ($困仙咒 == 1) {
+                @35 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "9db494bee25037cc958a7a71")
+                @36 return
+            } @37
+            @38 run_task("\\Task\\技能\\新增技能\\困仙咒.txt", target = "task\\技能\\新增技能\\困仙咒.txt", resolution = "resolved")
+            @39 return
+        } @40
+        @42 if ($S == 3) {
+            @43 GetSkill($本命真源)
+            @44 if ($本命真源 == 1) {
+                @45 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "21279bd4e9b40986fb57fcbf")
+                @46 return
+            } @47
+            @48 run_task("\\Task\\技能\\新增技能\\本命真源.txt", target = "task\\技能\\新增技能\\本命真源.txt", resolution = "resolved")
+            @49 return
+        } @50
+        @52 if ($S == 4) {
+            @53 GetSkill($上善若水)
+            @54 if ($上善若水 == 1) {
+                @55 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "b89076b5a90451137b316b06")
+                @56 return
+            } @57
+            @58 run_task("\\Task\\技能\\新增技能\\上善若水.txt", target = "task\\技能\\新增技能\\上善若水.txt", resolution = "resolved")
+            @59 return
+        } @60
+        @62 if ($S == 5) {
+            @63 GetSkill($破胆怒吼)
+            @64 if ($破胆怒吼 == 1) {
+                @65 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "d4034dc6a79e00eed0537d70")
+                @66 return
+            } @67
+            @68 run_task("\\Task\\技能\\新增技能\\破胆怒吼.txt", target = "task\\技能\\新增技能\\破胆怒吼.txt", resolution = "resolved")
+            @69 return
+        } @70
+        @72 if ($S == 6) {
+            @73 GetSkill($万佛归宗)
+            @74 if ($万佛归宗 == 1) {
+                @75 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "d68a3fd580ef7065fa429964")
+                @76 return
+            } @77
+            @78 run_task("\\Task\\技能\\新增技能\\万佛归宗.txt", target = "task\\技能\\新增技能\\万佛归宗.txt", resolution = "resolved")
+            @79 return
+        } @80
+        @82 if ($S == 7) {
+            @83 GetSkill($天神附体)
+            @84 if ($天神附体 == 1) {
+                @85 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "bc278bcd50e4e81b6974675a")
+                @86 return
+            } @87
+            @88 run_task("\\Task\\技能\\新增技能\\天神附体.txt", target = "task\\技能\\新增技能\\天神附体.txt", resolution = "resolved")
+            @89 return
+        } @90
+        @92 if ($S == 8) {
+            @93 GetSkill($凝火之心)
+            @94 if ($凝火之心 == 1) {
+                @95 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "c269db5f7dc5948eb6599a6c")
+                @96 return
+            } @97
+            @98 run_task("\\Task\\技能\\新增技能\\凝火之心.txt", target = "task\\技能\\新增技能\\凝火之心.txt", resolution = "resolved")
+            @99 return
+        } @100
+        @102 if ($S == 9) {
+            @103 GetSkill($疾雷断月)
+            @104 if ($疾雷断月 == 1) {
+                @105 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "556d403c98ddc5193bc11406")
+                @106 return
+            } @107
+            @108 run_task("\\Task\\技能\\新增技能\\疾雷断月.txt", target = "task\\技能\\新增技能\\疾雷断月.txt", resolution = "resolved")
+            @109 return
+        } @110
+        @112 if ($S == 10) {
+            @113 GetSkill($玄冰凝气)
+            @114 if ($玄冰凝气 == 1) {
+                @115 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "6a19836c88dd031fbdee0450")
+                @116 return
+            } @117
+            @118 run_task("\\Task\\技能\\新增技能\\玄冰凝气.txt", target = "task\\技能\\新增技能\\玄冰凝气.txt", resolution = "resolved")
+            @119 return
+        } @120
+    } @121
+    @123 proc XJN92 {
+        @124 ChoiceTitle("92级新技能") @raw("ChoiceTitle(\"92级新技能\");")
+        @125 AddChoice("技能名称", "职业", "所需天书残卷") @raw("AddChoice(\"技能名称\",\"职业\",\"所需天书残卷\")")
+        @126 AddChoice("玄雷噬血", "道家", "30") @raw("AddChoice(\"玄雷噬血\",\"道家\",\"30\")")
+        @127 AddChoice("仙风符", "道家", "30") @raw("AddChoice(\"仙风符\",\"道家\",\"30\")")
+        @128 AddChoice("乾坤万剑", "道家", "30") @raw("AddChoice(\"乾坤万剑\",\"道家\",\"30\")")
+        @129 AddChoice("劈空斩", "释家", "30") @raw("AddChoice(\"劈空斩\",\"释家\",\"30\")")
+        @130 AddChoice("达摩咒", "释家", "30") @raw("AddChoice(\"达摩咒\",\"释家\",\"30\")")
+        @131 AddChoice("逆天刀", "释家", "30") @raw("AddChoice(\"逆天刀\",\"释家\",\"30\")")
+        @132 AddChoice("洪荒之火", "儒家", "30") @raw("AddChoice(\"洪荒之火\",\"儒家\",\"30\")")
+        @133 AddChoice("风雷刃", "儒家", "30") @raw("AddChoice(\"风雷刃\",\"儒家\",\"30\")")
+        @134 AddChoice("霜降寒冰", "儒家", "30") @raw("AddChoice(\"霜降寒冰\",\"儒家\",\"30\")")
+        @135 ShowChoice()
+        @136 GetChoice($S)
+        @137 if ($S == 2) {
+            @138 GetSkill($玄雷嗜血)
+            @139 if ($玄雷嗜血 == 1) {
+                @140 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "30f388c32374ece08f5fe5f1")
+                @141 return
+            } @142
+            @143 run_task("\\Task\\技能\\新增技能\\玄雷嗜血.txt", target = "task\\技能\\新增技能\\玄雷嗜血.txt", resolution = "resolved")
+            @144 return
+        } @145
+        @147 if ($S == 3) {
+            @148 GetSkill($仙风符)
+            @149 if ($仙风符 == 1) {
+                @150 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "cf60d39b64f826a21b584a37")
+                @151 return
+            } @152
+            @153 run_task("\\Task\\技能\\新增技能\\仙风符.txt", target = "task\\技能\\新增技能\\仙风符.txt", resolution = "resolved")
+            @154 return
+        } @155
+        @157 if ($S == 4) {
+            @158 GetSkill($乾坤万剑)
+            @159 if ($乾坤万剑 == 1) {
+                @160 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "4a947d628b5c6ca99c340219")
+                @161 return
+            } @162
+            @163 run_task("\\Task\\技能\\新增技能\\乾坤万剑.txt", target = "task\\技能\\新增技能\\乾坤万剑.txt", resolution = "resolved")
+            @164 return
+        } @165
+        @167 if ($S == 5) {
+            @168 GetSkill($劈空斩)
+            @169 if ($劈空斩 == 1) {
+                @170 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "a7d56cc977506b7ca4c82cbf")
+                @171 return
+            } @172
+            @173 run_task("\\Task\\技能\\新增技能\\劈空斩.txt", target = "task\\技能\\新增技能\\劈空斩.txt", resolution = "resolved")
+            @174 return
+        } @175
+        @177 if ($S == 6) {
+            @178 GetSkill($达摩咒)
+            @179 if ($达摩咒 == 1) {
+                @180 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "3256761a1ea7a08287134861")
+                @181 return
+            } @182
+            @183 run_task("\\Task\\技能\\新增技能\\达摩咒.txt", target = "task\\技能\\新增技能\\达摩咒.txt", resolution = "resolved")
+            @184 return
+        } @185
+        @187 if ($S == 7) {
+            @188 GetSkill($逆天刀)
+            @189 if ($逆天刀 == 1) {
+                @190 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "267f85b968e7aa2f10adb4b1")
+                @191 return
+            } @192
+            @193 run_task("\\Task\\技能\\新增技能\\逆天刀.txt", target = "task\\技能\\新增技能\\逆天刀.txt", resolution = "resolved")
+            @194 return
+        } @195
+        @197 if ($S == 8) {
+            @198 GetSkill($洪荒之火)
+            @199 if ($洪荒之火 == 1) {
+                @200 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "c73661cd71899b769a8a8d6c")
+                @201 return
+            } @202
+            @203 run_task("\\Task\\技能\\新增技能\\洪荒之火.txt", target = "task\\技能\\新增技能\\洪荒之火.txt", resolution = "resolved")
+            @204 return
+        } @205
+        @207 if ($S == 9) {
+            @208 GetSkill($风雷刃)
+            @209 if ($风雷刃 == 1) {
+                @210 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "8e2bb9b1aeaabefa794a6e41")
+                @211 return
+            } @212
+            @213 run_task("\\Task\\技能\\新增技能\\风雷刃.txt", target = "task\\技能\\新增技能\\风雷刃.txt", resolution = "resolved")
+            @214 return
+        } @215
+        @217 if ($S == 10) {
+            @218 GetSkill($霜降寒冰)
+            @219 if ($霜降寒冰 == 1) {
+                @220 say("袁公", "您已经学习了该技能", portrait = "\\Head\\天宫\\055.img", id = "d68cb1270c4dc463701bddf7")
+                @221 return
+            } @222
+            @223 run_task("\\Task\\技能\\新增技能\\霜降寒冰.txt", target = "task\\技能\\新增技能\\霜降寒冰.txt", resolution = "resolved")
+            @224 return
+        } @225
+    } @226
+}

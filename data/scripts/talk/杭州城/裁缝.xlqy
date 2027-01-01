@@ -1,0 +1,125 @@
+// Migrated from talk\杭州城\裁缝.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/裁缝.txt", sha256 = "25e6d147c4be2e8530afe296cafee68475804d727caf415975d67208f5221536", bytes = 3335, encoding = "utf-8-sig")]
+on_talk npc("杭州城/裁缝") id "talk\\杭州城\\裁缝.txt" vpath "\\Talk\\杭州城\\裁缝.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 30) {
+            @4 say("裁缝", "你的等级还不够，结婚需要30级才可以。", portrait = "\\head\\城镇\\小姐\\038.Img", id = "12f0d555d470407919faf2a2")
+            @5 return
+        } @6
+        @8 GetFavor($好感)
+        @9 GetPartner($情侣)
+        @10 if ($情侣 != 1) {
+            @11 say("裁缝", "你还没有情侣，没必要订做结婚礼服!", portrait = "\\head\\城镇\\小姐\\038.Img", id = "b0cdd61a30ecab1a80a76e93")
+            @12 return
+        } @13
+        @14 if ($好感 < 30000) {
+            @15 say("裁缝", "你和你情人的好感还不够!", portrait = "\\head\\城镇\\小姐\\038.Img", id = "c1922dbaa316d4424d4f95ff")
+            @16 return
+        } @17
+        @19 if ($结婚礼服 == 0) {
+            @20 say("裁缝", "我这里可以订做结婚用的礼服，不过费用嘛，比一般衣服要贵一些！你要订做吗？", portrait = "\\head\\城镇\\小姐\\038.Img", id = "d30046502b2de07e2d4172e7")
+            @21 ChoiceTitle("你想订做点什么？") @raw("ChoiceTitle(\"你想订做点什么？\")")
+            @22 AddChoice("订做结婚礼服", "   ", " 1000") @raw("AddChoice(\"订做结婚礼服\",\"   \",\" 1000\")")
+            @23 ShowChoice()
+            @24 GetChoice($S)
+            @25 if ($S == 1) {
+                @26 call A
+                @27 return
+            } @28
+            @29 return
+        } @30
+        @32 if ($结婚礼服 == 1) {
+            @33 GetItem("金丝", 10, $tmp)
+            @34 GetItem("银丝", 10, $amp)
+            @35 GetItem("上好的锦缎", 10, $smp)
+            @36 if ($tmp < 10) {
+                @37 say("裁缝", "你还没找齐金丝哦！", portrait = "\\head\\城镇\\小姐\\038.Img", id = "6220b995ad8d8781d5376901")
+                @38 return
+            } @39
+            @40 if ($amp < 10) {
+                @41 say("裁缝", "你还没找够银丝哦！", portrait = "\\head\\城镇\\小姐\\038.Img", id = "5b603004810bd29f3f07d961")
+                @42 return
+            } @43
+            @44 if ($smp < 10) {
+                @45 say("裁缝", "你还没找够上好的锦缎！", portrait = "\\head\\城镇\\小姐\\038.Img", id = "d59e034463b419f122100433")
+                @46 return
+            } @47
+            @48 say("裁缝", "已经找齐了，那么，这些材料我先收下了。", portrait = "\\head\\城镇\\小姐\\038.Img", id = "deb66e82aebdbeb6590063ca")
+            @49 say("裁缝", "衣服我做了几件，你可以挑选一件你最中意的！", portrait = "\\head\\城镇\\小姐\\038.Img", id = "bd2a9633e70d39816e19a14e")
+            @50 GetSex($Sex)
+            @51 if ($Sex == 0) {
+                @52 call B
+                @53 return
+            } @54
+            @56 if ($Sex == 1) {
+                @57 call C
+                @58 return
+            } @59
+            @60 return
+        } @61
+        @63 say("裁缝", "诚定各种礼服", portrait = "\\head\\城镇\\小姐\\038.Img", id = "50ba0181fd145826b8e63fbe")
+    } @64
+    @66 proc B {
+        @67 ChoiceTitle("礼服名称") @raw("ChoiceTitle(\"礼服名称\")")
+        @68 AddChoice("佳偶天成", " ", " ") @raw("AddChoice(\"佳偶天成\",\" \",\" \")")
+        @69 AddChoice("喜结良缘", " ", " ") @raw("AddChoice(\"喜结良缘\",\" \",\" \")")
+        @70 AddChoice("龙凤呈祥", " ", " ") @raw("AddChoice(\"龙凤呈祥\",\" \",\" \")")
+        @71 AddChoice("情真意切", " ", " ") @raw("AddChoice(\"情真意切\",\" \",\" \")")
+        @72 ShowChoice()
+        @73 GetChoice($S)
+        @74 if ($S == 1) {
+            @75 run_task("\\Task\\结婚\\订做礼服1.txt", target = "task\\结婚\\订做礼服1.txt", resolution = "resolved")
+            @76 return
+        } @77
+        @78 if ($S == 2) {
+            @79 run_task("\\Task\\结婚\\订做礼服2.txt", target = "task\\结婚\\订做礼服2.txt", resolution = "resolved")
+            @80 return
+        } @81
+        @82 if ($S == 3) {
+            @83 run_task("\\Task\\结婚\\订做礼服3.txt", target = "task\\结婚\\订做礼服3.txt", resolution = "resolved")
+            @84 return
+        } @85
+        @86 if ($S == 4) {
+            @87 run_task("\\Task\\结婚\\订做礼服4.txt", target = "task\\结婚\\订做礼服4.txt", resolution = "resolved")
+            @88 return
+        } @89
+    } @91
+    @93 proc C {
+        @94 ChoiceTitle("礼服名称") @raw("ChoiceTitle(\"礼服名称\")")
+        @95 AddChoice("珠联璧合", " ", " ") @raw("AddChoice(\"珠联璧合\",\" \",\" \")")
+        @96 AddChoice("知音百年", " ", " ") @raw("AddChoice(\"知音百年\",\" \",\" \")")
+        @97 AddChoice("鸳鸯福禄", " ", " ") @raw("AddChoice(\"鸳鸯福禄\",\" \",\" \")")
+        @98 AddChoice("连枝相依", " ", " ") @raw("AddChoice(\"连枝相依\",\" \",\" \")")
+        @99 ShowChoice()
+        @100 GetChoice($S)
+        @101 if ($S == 1) {
+            @102 run_task("\\Task\\结婚\\订做礼服1.txt", target = "task\\结婚\\订做礼服1.txt", resolution = "resolved")
+            @103 return
+        } @104
+        @105 if ($S == 2) {
+            @106 run_task("\\Task\\结婚\\订做礼服2.txt", target = "task\\结婚\\订做礼服2.txt", resolution = "resolved")
+            @107 return
+        } @108
+        @109 if ($S == 3) {
+            @110 run_task("\\Task\\结婚\\订做礼服3.txt", target = "task\\结婚\\订做礼服3.txt", resolution = "resolved")
+            @111 return
+        } @112
+        @113 if ($S == 4) {
+            @114 run_task("\\Task\\结婚\\订做礼服4.txt", target = "task\\结婚\\订做礼服4.txt", resolution = "resolved")
+            @115 return
+        } @116
+    } @117
+    @119 proc A {
+        @120 GetGold($q)
+        @121 if ($q < 1000) {
+            @122 say("裁缝", "你钱不够哦,没钱可没办法做衣服！", portrait = "\\head\\城镇\\小姐\\038.Img", id = "ee7eefacb93c0d061bc64c7c")
+            @123 return
+        } @124
+        @125 say("主角", "是啊，麻烦你了！", portrait = "主角", id = "2b5121bb81b07b57895d565a")
+        @126 say("裁缝", "啊，好好好，你的订单我收下了！现在结婚的人很多，结婚礼服的材料要你自己准备：<color=255,128,0>金丝</color>10份、<color=255,128,0>银丝</color>10份，杭州城和江陵府的丝线商人都有卖；<color=255,128,0>上好的锦缎</color>10份，花雨洞里的黑寡妇、多目狼蛛和金甲魔蛛身上有！", portrait = "\\head\\城镇\\小姐\\038.Img", id = "231a6cd123283534d4f78ecd")
+        @127 AddTaskLog("结婚礼服")
+        @128 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @129 SetTaskVar($结婚礼服, 1)
+    } @130
+}

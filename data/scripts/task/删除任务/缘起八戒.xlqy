@@ -1,0 +1,19 @@
+// Migrated from task\删除任务\缘起八戒.txt
+#[source(path = "Usr/GameServer/Task/删除任务/缘起八戒.txt", sha256 = "a85fb07cfebac16279ebad094de5d99f62f267b66a9ff743d73a76d30760466a", bytes = 413, encoding = "utf-8-sig")]
+script server "task\\删除任务\\缘起八戒.txt" vpath "\\Task\\删除任务\\缘起八戒.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($唤醒爱宠)
+        @3 if ($唤醒爱宠 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($缘起八戒)
+        @8 SetTaskVar($缘起八戒, 0)
+        @9 DeleTaskLog($天台夺符)
+        @10 SetTaskVar($天台夺符, 0)
+        @11 DeleTaskLog($唤醒爱宠)
+        @12 SetTaskVar($唤醒爱宠, 0)
+        @13 SendMsgToSpc("此篇已删除，请找小破孩重新领取该篇任务.")
+        @14 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @15
+}

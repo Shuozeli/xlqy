@@ -1,0 +1,8 @@
+// Migrated from task\杭州城\免费洗技能点.txt
+#[source(path = "Usr/GameServer/Task/杭州城/免费洗技能点.txt", sha256 = "6a07c8f6e369171feffb88d122a4a0f0e8107c6db4666eff649e9a6d1d0a5b59", bytes = 79, encoding = "utf-8-sig")]
+script server "task\\杭州城\\免费洗技能点.txt" vpath "\\Task\\杭州城\\免费洗技能点.txt" {
+    @1 proc Main {
+        @2 ResetFightPoint()
+        @3 AddEffect("\\Skill\\效果\\任务\\007.txt")
+    } @4
+}

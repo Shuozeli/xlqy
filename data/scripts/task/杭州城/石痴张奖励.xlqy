@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\石痴张奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/石痴张奖励.txt", sha256 = "fb6497dc91287a406047e84ba161baa0a065914fee0540a6cf167f617dbf73a4", bytes = 397, encoding = "utf-8-sig")]
+script server "task\\杭州城\\石痴张奖励.txt" vpath "\\Task\\杭州城\\石痴张奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 34) {
+            @4 return
+        } @5
+        @7 GetTaskLog($收集魔心)
+        @8 if ($收集魔心 == 0) {
+            @9 GetItem("岩魔之心", 1, $ymzx)
+            @10 if ($ymzx < 1) {
+                @11 return
+            } @12
+            @14 TakeItem("岩魔之心", 1)
+            @15 GiveGold(255)
+            @16 AddExp(15050)
+            @17 AddFame(1)
+            @18 SetTaskLog($收集魔心, 1)
+            @19 SetTaskVar($收集魔心, 2)
+            @20 DelTaskVar("收集魔心")
+            @21 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @22 return
+        } @23
+    } @25
+}

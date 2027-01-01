@@ -1,0 +1,8 @@
+// Migrated from talk\江陵府\蔬菜贩子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/蔬菜贩子.txt", sha256 = "11175d7d3c60b1f914c85b5f1efad72ff04f7d291696e412f49390a210f0e634", bytes = 141, encoding = "utf-8-sig")]
+on_talk npc("江陵府/蔬菜贩子") id "talk\\江陵府\\蔬菜贩子.txt" vpath "\\Talk\\江陵府\\蔬菜贩子.txt" {
+    @1 proc Main {
+        @2 say("蔬菜贩子", "新鲜的蔬菜啊，快来买啊", portrait = "\\head\\城镇\\伙计\\004.Img", id = "c51fc25695b094f71f56c31a")
+        @3 Shop("\\shop\\江陵府\\蔬菜.txt")
+    } @4
+}

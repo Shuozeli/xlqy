@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\补广陵散.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补广陵散.txt", sha256 = "b2ed4576cd7c93f1397c93165654eb029c187827225299abb28687b8c5430daf", bytes = 158, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补广陵散.txt" vpath "\\Task\\杭州城\\补广陵散.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @6 GetTaskLog($寻找乐谱)
+        @7 if ($寻找乐谱 < 2) {
+            @8 return
+        } @9
+        @10 GiveItem("广陵散曲谱", 1)
+    } @11
+}

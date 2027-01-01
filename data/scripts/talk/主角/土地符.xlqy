@@ -1,0 +1,28 @@
+// Migrated from talk\主角\土地符.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/主角/土地符.txt", sha256 = "a1ea2a6464ee090643702533c84eefaad9c27183051f8b8944211636fb33f2b0", bytes = 693, encoding = "utf-8-sig")]
+on_talk npc("主角/土地符") id "talk\\主角\\土地符.txt" vpath "\\Talk\\主角\\土地符.txt" {
+    @1 proc Main {
+        @3 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @4 AddChoice("杭州城", " ", "  ") @raw("AddChoice(\"杭州城\",\" \",\"  \")")
+        @5 AddChoice("仙霞岭", " ", "  ") @raw("AddChoice(\"仙霞岭\",\" \",\"  \")")
+        @6 AddChoice("仙霞岭秘道", " ", "  ") @raw("AddChoice(\"仙霞岭秘道\",\" \",\"  \")")
+        @7 AddChoice("天台山", " ", "  ") @raw("AddChoice(\"天台山\",\" \",\"  \")")
+        @8 AddChoice("七星洞", " ", "  ") @raw("AddChoice(\"七星洞\",\" \",\"  \")")
+        @9 AddChoice("天目山", " ", "  ") @raw("AddChoice(\"天目山\",\" \",\"  \")")
+        @10 AddChoice("花雨洞", " ", "  ") @raw("AddChoice(\"花雨洞\",\" \",\"  \")")
+        @11 AddChoice("雁荡山", " ", "  ") @raw("AddChoice(\"雁荡山\",\" \",\"  \")")
+        @12 AddChoice("奇石洞", " ", "  ") @raw("AddChoice(\"奇石洞\",\" \",\"  \")")
+        @13 AddChoice("武夷山", " ", "  ") @raw("AddChoice(\"武夷山\",\" \",\"  \")")
+        @14 AddChoice("武夷山秘道", " ", "  ") @raw("AddChoice(\"武夷山秘道\",\" \",\"  \")")
+        @15 AddChoice("太湖", " ", "  ") @raw("AddChoice(\"太湖\",\" \",\"  \")")
+        @16 AddChoice("太湖湖底", " ", "  ") @raw("AddChoice(\"太湖湖底\",\" \",\"  \")")
+        @17 AddChoice("情缘岛", " ", "  ") @raw("AddChoice(\"情缘岛\",\" \",\"  \")")
+        @18 AddChoice("桃花岛", " ", "  ") @raw("AddChoice(\"桃花岛\",\" \",\"  \")")
+        @20 ShowChoice()
+        @21 GetChoice($Name)
+        @22 if ($Name != 0) {
+            @23 SendTaskVar($Name)
+            @24 run_task("\\Task\\特殊道具\\土地符.txt", target = "task\\特殊道具\\土地符.txt", resolution = "resolved")
+        } @25
+    } @27
+}

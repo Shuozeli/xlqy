@@ -1,0 +1,25 @@
+// Migrated from talk\桃花岛\柳慕年.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/桃花岛/柳慕年.txt", sha256 = "780de95f03ef865ba9c9425a99d770b246357f814edfd22101bcb074d58e95c1", bytes = 1501, encoding = "utf-8-sig")]
+on_talk npc("桃花岛/柳慕年") id "talk\\桃花岛\\柳慕年.txt" vpath "\\Talk\\桃花岛\\柳慕年.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 if ($杭州画舫 == 3) {
+            @8 say("", "(柳慕年立于海边，脸色有些暗淡。)", id = "fa2d846c496a9b4b54ded9db")
+            @9 say("柳慕年", "唉~~~~", portrait = "\\head\\天宫\\055.Img", id = "714a9fcc84e1194d4b2bd62c")
+            @10 say("主角", "柳老庄主，释武尊前辈让我来向你询问你家的事来了。", portrait = "主角", id = "22134ba1a4ba83400f2ecb90")
+            @11 say("柳慕年", "我们家现在真的是人心惶惶，看来我要再择一处家址了。", portrait = "\\head\\天宫\\055.Img", id = "528e6778e1315a27d28d2ea3")
+            @12 say("主角", "本来好好的为什么会出现这样的事呢？柳庄主能不能具体说说!", portrait = "主角", id = "5d10d1955fa77298b55dbba7")
+            @13 say("柳慕年", "事情是这样的，几个月前，小女儿如烟，到灵隐寺烧香。在灵隐寺外无意间得到一只非常漂亮的花瓶，当时如烟很喜欢，于是就带回了家。一个丫头打扫清洁的时候不小心给打破了，想不到里边还有一面镜子。后来这个小丫头看镜子上有很多灰尘，就擦了擦，当时那只鬼就一下子飞了出来。", portrait = "\\head\\天宫\\055.Img", id = "f218461bc9105dcaf28d1d88")
+            @14 say("主角", "原来是这样!", portrait = "主角", id = "edc2cd13bfa79bc492ad18ba")
+            @15 say("柳慕年", "既然你是释武尊前辈叫来的，那你就帮我查查，这其中到底是怎么回事好吗？", portrait = "\\head\\天宫\\055.Img", id = "8d2c9c033a429acf039db67b", args = ["\\head\\天宫\\055.Img", "柳慕年", malformed("既然你是释武尊前辈叫来的，那你就帮我查查，这其中到底是怎么回事好吗？") @raw("\"既然你是释武尊前辈叫来了，那你就帮我查查，这其中到底是怎么回事好吗？。")])
+            @16 say("主角", "好，依现在的情况来看，我看我先去见见如烟小姐吧!", portrait = "主角", id = "b84a022c580009f3aa819b39")
+            @17 say("柳慕年", "嗯，<color=255,128,0>柳如烟</color>现在还在西湖，你去找她就是了!", portrait = "\\head\\天宫\\055.Img", id = "f66d2ab8dfea519674014009")
+            @18 run_task("\\Task\\主线任务\\杭州画舫奖励.txt", target = "task\\主线任务\\杭州画舫奖励.txt", resolution = "resolved")
+            @20 return
+        } @21
+        @22 say("柳慕年", "唉!!!!", portrait = "\\head\\天宫\\055.Img", id = "43b16314d0788799134fd19a")
+    } @23
+}

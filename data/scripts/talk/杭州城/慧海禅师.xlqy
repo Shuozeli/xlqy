@@ -1,0 +1,97 @@
+// Migrated from talk\杭州城\慧海禅师.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\慧海禅师.txt", sha256 = "2e43b1f79425cf93bd684e7cd6ea480e7ed5af0c0d77f36ca580a5e952daf6a1", bytes = 3071, encoding = "gb18030")]
+on_talk npc("杭州城/慧海禅师") id "talk\\杭州城\\慧海禅师.txt" vpath "\\Talk\\杭州城\\慧海禅师.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "7544acbd95cd60e8c91f34b3", [1 => ("7db6f4848c12b2534e70cfb4", "我这有块青龙玉佩请大师帮忙查看一下"), 2 => ("973ed44531c27c9c01d22037", "寻找金刚符纸的制作方法")], args = ["主角", "主角", "我这有块青龙玉佩请大师帮忙查看一下", "寻找金刚符纸的制作方法", ""])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 call A
+            @6 return
+        } @7
+        @8 if ($S == 2) {
+            @9 call B
+            @10 return
+        } @11
+    } @13
+    @14 proc B {
+        @15 GetTaskLog("幽冥界再袭", $tmp)
+        @16 if ($tmp == 13) {
+            @17 say("慧海禅师", "阿弥陀佛!施主有何贵干?", portrait = "\\head\\城镇\\特色\\014.Img", id = "972c0513d897d622bcc7c9fb")
+            @18 say("主角", "听说禅师会制作金刚符纸？", portrait = "主角", id = "88be4e707fef7c85f59a85b0")
+            @19 say("慧海禅师", "我只是知晓金刚符纸的制作方法。具体制作还需找符纸商人制作。", portrait = "\\head\\城镇\\特色\\014.Img", id = "f6cfaa323f7994b583e4fdb5")
+            @20 say("主角", "可是他并不知道金刚符纸的制作方法。不知您可否传授制作方法？", portrait = "主角", id = "becf8b57dbe20561afd6c144")
+            @21 say("慧海禅师", "我的念珠上次途经江陵府的时候被可恶的红发响马抢走了，如果你去帮我抢回来我便把制作方法送你。", portrait = "\\head\\城镇\\特色\\014.Img", id = "1b9031e8a9e548bdd3b6bcd8")
+            @22 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @23 return
+        } @24
+        @25 if ($tmp == 14) {
+            @26 GetItem("念珠", 10, $nz)
+            @27 if ($nz < 10) {
+                @28 say("慧海禅师", "阿弥陀佛!施主可否找齐了老衲的念珠？", portrait = "\\head\\城镇\\特色\\014.Img", id = "ff4ba58f66733aaa04fba7b1")
+                @29 return
+            } @30
+            @31 say("慧海禅师", "真是的，好好的一串持珠被他们搞坏了，还得麻烦你帮我找条上好的筋来把它们穿起来。", portrait = "\\head\\城镇\\特色\\014.Img", id = "494abeaeee685bc27f8bd320")
+            @32 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @33 return
+        } @34
+        @36 if ($tmp == 15) {
+            @37 GetItem("蛟筋", 1, $jj)
+            @38 if ($jj < 1) {
+                @39 say("慧海禅师", "阿弥陀佛!施主可否找到了蛟筋？", portrait = "\\head\\城镇\\特色\\014.Img", id = "6cd418de9be8886690e427c1")
+                @40 return
+            } @41
+            @42 say("慧海禅师", "真是多谢你了。这金刚符纸的制作方法就交给你了。", portrait = "\\head\\城镇\\特色\\014.Img", id = "8f32e1e97ffcab864ada0ec0")
+            @43 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @47 if ($tmp == 16) {
+            @48 GetItem("龙筋", 1, $lj)
+            @49 if ($lj < 1) {
+                @50 say("慧海禅师", "阿弥陀佛!施主可否找到了龙筋？", portrait = "\\head\\城镇\\特色\\014.Img", id = "7d061f2b9629439e7b4911e8")
+                @51 return
+            } @52
+            @53 say("慧海禅师", "真是多谢你了。这金刚符纸的制作方法就交给你了。", portrait = "\\head\\城镇\\特色\\014.Img", id = "952a2f5ca049386f3b3689c8")
+            @54 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @55 return
+        } @56
+        @58 if ($tmp == 17) {
+            @59 GetItem("豹筋", 1, $bj)
+            @60 if ($bj < 1) {
+                @61 say("慧海禅师", "阿弥陀佛!施主可否找到了豹筋？", portrait = "\\head\\城镇\\特色\\014.Img", id = "3d2b973efbfc8451fc9736d9")
+                @62 return
+            } @63
+            @64 say("慧海禅师", "真是多谢你了。这金刚符纸的制作方法就交给你了。", portrait = "\\head\\城镇\\特色\\014.Img", id = "c45edfe7f66d836b7988c4d6")
+            @65 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @66 return
+        } @67
+        @69 if ($tmp == 18) {
+            @70 GetItem("熊筋", 1, $xj)
+            @71 if ($xj < 1) {
+                @72 say("慧海禅师", "阿弥陀佛!施主可否找到了熊筋？", portrait = "\\head\\城镇\\特色\\014.Img", id = "f85b5083fb9e7b26199a9e57")
+                @73 return
+            } @74
+            @75 say("慧海禅师", "真是多谢你了。这金刚符纸的制作方法就交给你了。", portrait = "\\head\\城镇\\特色\\014.Img", id = "93b776338dfb944187bc73a4")
+            @76 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @77 return
+        } @78
+    } @80
+    @81 proc A {
+        @82 if ($仙侣起程 == 1) {
+            @83 call Step1
+            @84 return
+        } @85
+        @86 say("慧海禅师", "红尘仙路,及冠年华；一骑轻云涉千渡,途惊宿鸟.征夫路长,海远天高.纵马江湖任逍遥.回首红颜老!英雄尽折腰!", portrait = "\\head\\城镇\\特色\\014.Img", id = "e8d18c469f485d68db67d9eb")
+    } @87
+    @89 proc Step1 {
+        @90 GetItem("青龙玉佩", 1, $tmp)
+        @91 if ($tmp < 1) {
+            @92 say("慧海禅师", "阿弥陀佛!施主有何贵干?", portrait = "\\head\\城镇\\特色\\014.Img", id = "8ad241236ab05f29d6a49160")
+            @93 return
+        } @94
+        @95 say("慧海禅师", "这是医仙世家的信物,怎么会在你这里呢?", portrait = "\\head\\城镇\\特色\\014.Img", id = "2c9d5407efc540539c679cdb")
+        @96 say("主角", "我也不知道,我只是帮城里韩大侠将这件东西带给你!", portrait = "主角", id = "10c060e9cc975eb87082d9ab")
+        @97 say("慧海禅师", "原来如此.那请代我向韩施主道一声谢吧!老衲这里还有<color=255,128,64>一封书信</color>,请你带给<color=255,128,64>韩大侠</color>,让他将这书信交给原来交给他玉佩的人.", portrait = "\\head\\城镇\\特色\\014.Img", id = "a9ce57c3746379e741c8a5d7")
+        @98 say("主角", "那晚辈告辞了!", portrait = "主角", id = "6c52a31012e8b6cf25e592d4")
+        @99 run_task("\\Task\\主线任务\\仙侣起程.txt", target = "task\\主线任务\\仙侣起程.txt", resolution = "resolved")
+    } @100
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\退魔净水.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/退魔净水.txt", sha256 = "ebf1881c3846254eb0fcdc8fa67c8f46fdd76fb84b6fcae6f6fa616573cda7fb", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\退魔净水.txt" vpath "\\Task\\技能\\战斗技能\\退魔净水.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10) {
+            @5 return
+        } @6
+        @7 TakeGold(10)
+        @9 AddSkill("\\Skill\\释家\\武道\\003.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

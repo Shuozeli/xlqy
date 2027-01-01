@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\【结缘篇】忘情之花.txt
+#[source(path = "Usr/GameServer/Task/删除任务/【结缘篇】忘情之花.txt", sha256 = "c9896d3da7e022167a618710c4ca84dedf4e6ee15b9ef6571ddf977d2a0eccbd", bytes = 339, encoding = "utf-8-sig")]
+script server "task\\删除任务\\【结缘篇】忘情之花.txt" vpath "\\Task\\删除任务\\【结缘篇】忘情之花.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【结缘篇】忘情之花)
+        @3 if ($【结缘篇】忘情之花 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($【结缘篇】忘情之花)
+        @9 SetTaskVar($【结缘篇】忘情之花, 0)
+        @10 SendMsgToSpc("【结缘篇】忘情之花已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

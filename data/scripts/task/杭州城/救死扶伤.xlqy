@@ -1,0 +1,44 @@
+// Migrated from task\杭州城\救死扶伤.txt
+#[source(path = "Usr/GameServer/Task/杭州城/救死扶伤.txt", sha256 = "9c99611cbd43b125aa2db0124312a57c422713505e6b8c479acf0bfcb127640e", bytes = 748, encoding = "utf-8-sig")]
+script server "task\\杭州城\\救死扶伤.txt" vpath "\\Task\\杭州城\\救死扶伤.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】救死扶伤)
+        @3 if ($【启缘篇】救死扶伤 == 0) {
+            @4 GetItem("清酒", 2, $tmp)
+            @5 if ($tmp < 2) {
+                @6 SendMsgToSpc("2")
+                @7 return
+            } @8
+            @9 GetItem("止血散", 3, $tmp)
+            @10 if ($tmp < 3) {
+                @11 return
+            } @12
+            @13 GetItem("螳螂卵", 4, $tmp)
+            @14 if ($tmp < 4) {
+                @15 return
+            } @16
+            @17 GetItem("蝴蝶粉末", 5, $tmp)
+            @18 if ($tmp < 5) {
+                @19 return
+            } @20
+            @21 TakeItem("清酒", 2)
+            @22 TakeItem("止血散", 3)
+            @23 TakeItem("螳螂卵", 4)
+            @24 TakeItem("蝴蝶粉末", 5)
+            @25 GiveGold(75)
+            @26 AddFame(1)
+            @27 AddExp(21000)
+            @28 GetSex($S)
+            @29 if ($S == 0) {
+                @30 GiveTaskItem("乌金戒指", 0, 2, 0)
+            } @31
+            @32 if ($S == 1) {
+                @33 GiveTaskItem("花雕戒指", 0, 2, 0)
+            } @34
+            @35 SetTaskLog($【启缘篇】救死扶伤, 1)
+            @36 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @37 DelTaskVar("救死扶伤")
+            @38 return
+        } @39
+    } @40
+}

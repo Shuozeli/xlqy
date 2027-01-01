@@ -1,0 +1,72 @@
+// Migrated from talk\天目山\无师通.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天目山/无师通.txt", sha256 = "f22c33927986f1f69ab0a68550f35ee0a44aa559cf1bdb9ba24e79b4a41b3301", bytes = 3621, encoding = "utf-8-sig")]
+on_talk npc("天目山/无师通") id "talk\\天目山\\无师通.txt" vpath "\\Talk\\天目山\\无师通.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 36) {
+            @4 say("无师通", "无师可自通...", portrait = "\\Head\\城镇\\老人\\007.img", id = "e7243da4166f61247497723e")
+            @5 return
+        } @6
+        @8 if ($为蓝迦报仇 < 2) {
+            @9 say("无师通", "神通、神通......", portrait = "\\Head\\城镇\\老人\\007.img", id = "ed6673181e7db14edd750e8b")
+            @10 return
+        } @11
+        @13 if ($无师自通 == 0) {
+            @14 run_task("\\Task\\杭州城\\拜访无师通.txt", target = "task\\杭州城\\拜访无师通.txt", resolution = "resolved")
+            @15 say("无师通", "我已经修到天眼通了!哈哈。", portrait = "\\Head\\城镇\\老人\\007.img", id = "cd59cd87face7d974a9155c8")
+            @16 say("主角", "这么厉害？", portrait = "主角", id = "3f0e7d949b8036e75ce7ff18")
+            @17 say("无师通", "那是当然了，世间的事，只要我愿意，一运天眼神通自当明白其中原由!", portrait = "\\Head\\城镇\\老人\\007.img", id = "903f65035b91a56827227c37")
+            @18 say("主角", "那么，正好，我正想向你打听个事儿!", portrait = "主角", id = "92995c77fa86abf467360cb3")
+            @19 say("无师通", "什么事？", portrait = "\\Head\\城镇\\老人\\007.img", id = "2b312029397e054afbb4065e")
+            @20 say("主角", "相信你一定知道八仙元神的事了!", portrait = "主角", id = "3828725740b7e2cf6fedf09a")
+            @21 say("无师通", "你……", portrait = "\\Head\\城镇\\老人\\007.img", id = "ed0b1bbdafa53e08fdf0b9e9")
+            @22 say("主角", "我想知道，其中吕洞宾，张果老，曹国舅，何仙姑，蓝采和，这五个人的元神现在在什么地方？", portrait = "主角", id = "148d3bfad81b46c3625057c6")
+            @23 say("无师通", "这几个人的在世元神我是知道在哪儿!不过不能轻易告诉你。", portrait = "\\Head\\城镇\\老人\\007.img", id = "e2f8c524edeac7d64b9f1ae8")
+            @24 say("主角", "那你要怎么样才说？", portrait = "主角", id = "3c2902cc1f0deb99868561ce")
+            @25 say("无师通", "给你个机会，只要你能帮我找到几样东西，我就告诉你！", portrait = "\\Head\\城镇\\老人\\007.img", id = "8fb875df5fbfa2f2876db792")
+            @26 say("主角", "那你先说说看吧!", portrait = "主角", id = "359cbfe658461ee5b2cc76d5")
+            @27 say("无师通", "去找1个<color=255,128,64>玉莲钗</color>,10捆<color=255,128,64>天蚕丝</color>,1个<color=255,128,64>铁仙护腕</color>给我！怎么样？答应不答应？", portrait = "\\Head\\城镇\\老人\\007.img", id = "2c0eb3f7dd50f265a49da556")
+            @28 prompt_choice(speaker = "无师通", portrait = "\\Head\\城镇\\老人\\007.img", id = "c69aa0f22c5f177d42837a58", [1 => ("49ae267da123e49e1f800e09", "看来也只有如此了，我答应你！"), 2 => ("c8f806c27b18d42af3230e0a", "你这样纯粹是刁难我，算了，我自己去找！")], args = ["\\Head\\城镇\\老人\\007.img", "无师通", "看来也只有如此了，我答应你！", "你这样纯粹是刁难我，算了，我自己去找！", ""])
+            @29 read_choice($Sel)
+            @31 if ($Sel == 1) {
+                @32 SetTaskVar($无师自通, 1)
+                @33 AddTaskLog("【八仙】无师自通")
+                @34 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @35 return
+            } @36
+            @38 return
+        } @39
+        @41 if ($无师自通 == 1) {
+            @42 GetItem("玉莲钗", 1, $tmp)
+            @43 if ($tmp < 1) {
+                @44 say("无师通", "还没找到玉莲钗么?", portrait = "\\Head\\城镇\\老人\\007.img", id = "41cd5d7453ea3f3e15b7d2f8")
+                @45 return
+            } @46
+            @47 GetItem("天蚕丝", 10, $tmp)
+            @48 if ($tmp < 10) {
+                @49 say("无师通", "天蚕丝还不够啊,再去找些!", portrait = "\\Head\\城镇\\老人\\007.img", id = "53c689cff289037663b36ef3")
+                @50 return
+            } @51
+            @52 GetItem("铁仙护腕", 1, $tmp)
+            @53 if ($tmp < 1) {
+                @54 say("无师通", "还没找到铁仙护腕么?", portrait = "\\Head\\城镇\\老人\\007.img", id = "1aebfeacd8598612442e8b4e")
+                @55 return
+            } @56
+            @57 say("无师通", "嗯...不错，是我要的东西，那我就把我知道的全都告诉你吧。吕洞宾的元神在<color=255,128,0>杭州城</color>的<color=255,128,64>白牡丹</color>那里，张果老的元神在<color=255,128,0>奇石洞</color>的<color=255,128,0>古岩精</color>身上!", portrait = "\\Head\\城镇\\老人\\007.img", id = "9034e2d17ad6b457bd5399eb")
+            @58 say("无师通", "还有，何仙姑的元神在<color=255,128,0>杭州城</color>的<color=255,128,0>少林叛僧</color>手里，曹国舅的元神则在<color=255,128,0>杭州城</color>的<color=255,128,0>刑部尚书</color>手里。蓝采和的元神在<color=255,128,0>杭州城</color>的老乞丐<color=255,128,0>金仆一</color>身上!", portrait = "\\Head\\城镇\\老人\\007.img", id = "6279862be1dec4144ddd3e05")
+            @59 say("主角", "多谢！", portrait = "主角", id = "c33a905ad9c53283703371a0")
+            @60 run_task("\\Task\\杭州城\\无师通的奖励.txt", target = "task\\杭州城\\无师通的奖励.txt", resolution = "resolved")
+            @63 AddTaskLog("【八仙】白牡丹")
+            @64 AddTaskLog("【八仙】古岩精")
+            @65 AddTaskLog("【八仙】少林叛僧")
+            @66 AddTaskLog("【八仙】尚书大人")
+            @67 AddTaskLog("【八仙】金仆一")
+            @68 AddEffect("\\Skill\\效果\\出生\\005上.txt")
+            @69 return
+        } @70
+        @72 if ($无师自通 >= 2) {
+            @73 say("无师通", "我知道的都告诉你了！", portrait = "\\Head\\城镇\\老人\\007.img", id = "31f6c55134e0e8b56bdfdf7e")
+            @74 return
+        } @75
+    } @77
+}

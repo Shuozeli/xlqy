@@ -1,0 +1,28 @@
+// Migrated from talk\衡山\梦影石.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/衡山/梦影石.txt", sha256 = "3dfc877b7bdbccf6b5b87986707f0b7f712835d65314972a567cbec8024e001f", bytes = 555, encoding = "utf-8-sig")]
+on_talk npc("衡山/梦影石") id "talk\\衡山\\梦影石.txt" vpath "\\Talk\\衡山\\梦影石.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 60) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 1) {
+            @8 return
+        } @9
+        @11 if ($往日重现 == 1) {
+            @12 FadeOut()
+            @13 GetItem("流光石", 1, $lgs)
+            @14 if ($lgs < 1) {
+                @15 say("梦影石", "……", id = "31b8d8f7f3523ef79b409f79")
+                @16 return
+            } @17
+            @18 say("主角", "这就是四个月前？好像没有什么区别嘛", portrait = "主角", id = "e538815607082b73ea6fc9c1")
+            @19 say("虬髯道人", "应该就在这里，大家再加把劲！", id = "27425521ab1433d578eca798")
+            @20 say("主角", "果然回到从前了，我还是小心点好！", portrait = "主角", id = "bd68c8c4f933e8794521a9ba")
+            @21 run_task("\\Task\\主线任务\\往日重现.txt", target = "task\\主线任务\\往日重现.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @25 say("梦影石", "……", id = "0eaf0853f3012a03c254a672")
+    } @27
+}

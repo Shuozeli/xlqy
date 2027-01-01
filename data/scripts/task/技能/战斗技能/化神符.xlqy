@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\化神符.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/化神符.txt", sha256 = "09cd74274d86e9ca972013483d0af3d31fa23981367424056e484e7361676b46", bytes = 168, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\化神符.txt" vpath "\\Task\\技能\\战斗技能\\化神符.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10000) {
+            @4 return
+        } @5
+        @6 TakeGold(10000)
+        @7 AddSkill("\\Skill\\道家\\符术\\015.txt")
+        @8 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @9
+}

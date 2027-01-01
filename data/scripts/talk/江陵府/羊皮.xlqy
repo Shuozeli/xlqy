@@ -1,0 +1,13 @@
+// Migrated from talk\江陵府\羊皮.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/羊皮.txt", sha256 = "ce080f781fb035cd68b5e9f5c48382da5420f2c57405d00163b78eca1ee5e274", bytes = 652, encoding = "utf-8-sig")]
+on_talk npc("江陵府/羊皮") id "talk\\江陵府\\羊皮.txt" vpath "\\Talk\\江陵府\\羊皮.txt" {
+    @1 proc Main {
+        @3 if ($引蛇出洞 == 1) {
+            @4 FadeOut()
+            @5 say("羊皮卷拓本内容", "仙魔争战未已，而五石全失，自来数百载，杳无音讯。世人以流于昔日战场之属，古迹缥无可考，遂为悬案。予以为考其所踪，当明其所源。盖天地万物，气数指使，律分五音，物源五行，圣延五帝，地划五方，皆一脉也！衡山南岳之冲，人杰地灵，当合五石之一属……", id = "9793b6d45a6e510de6c0e48b")
+            @6 say("主角", "后面的字迹太模糊了，不过大概知道线索在衡山。先去找五损魔君报告一下吧。", portrait = "主角", id = "e4681288c254505110c0e0b8")
+            @7 run_task("\\Task\\主线任务\\引蛇出洞.txt", target = "task\\主线任务\\引蛇出洞.txt", resolution = "resolved")
+            @8 return
+        } @9
+    } @11
+}

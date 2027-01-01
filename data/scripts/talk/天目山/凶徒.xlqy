@@ -1,0 +1,13 @@
+// Migrated from talk\天目山\凶徒.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天目山\\凶徒.txt", sha256 = "e73495ebadef1533ecbd51bb8f0cee5f5f03dadfef3f41b928d3ab501834b9ca", bytes = 225, encoding = "gb18030")]
+on_talk npc("天目山/凶徒") id "talk\\天目山\\凶徒.txt" vpath "\\Talk\\天目山\\凶徒.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("妖祸人间", $tmp)
+        @4 if ($tmp == 2) {
+            @5 say("凶徒", "小乖乖你可来啦`~！", portrait = "\\head\\邪派\\护法\\002.Img", id = "d525621cb3d9946c4ab1142d")
+            @6 run_task("\\Task\\活动\\恶灵出怪.txt", target = "task\\活动\\恶灵出怪.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @10 say("主角", "离他远点，这人不正常。", portrait = "主角", id = "15b13d5e5fe53df387dd6348")
+    } @12
+}

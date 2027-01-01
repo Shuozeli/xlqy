@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\删寻找虎骨.txt
+#[source(path = "Usr/GameServer/Task/杭州城/删寻找虎骨.txt", sha256 = "3cbc13ec90562390f5be96b3ddee24dee12560e84e6e32a3decfe418a6826bbd", bytes = 156, encoding = "utf-8-sig")]
+script server "task\\杭州城\\删寻找虎骨.txt" vpath "\\Task\\杭州城\\删寻找虎骨.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($寻找虎骨)
+        @3 if ($寻找虎骨 == 1) {
+            @4 return
+        } @5
+        @6 SetTaskLog($寻找虎骨, 0)
+        @7 SendCommand("删除任务", "寻找虎骨") @raw("SendCommand(\"删除任务\",\"寻找虎骨\")")
+    } @8
+}

@@ -1,0 +1,18 @@
+// Migrated from talk\武夷山秘道\烟魔.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山秘道/烟魔.txt", sha256 = "1ef628730df7805d7916e6ba758bff5ba16d3506dbf6cca68be9e2168e02b276", bytes = 548, encoding = "utf-8-sig")]
+on_talk npc("武夷山秘道/烟魔") id "talk\\武夷山秘道\\烟魔.txt" vpath "\\Talk\\武夷山秘道\\烟魔.txt" {
+    @1 proc Main {
+        @3 if ($烟魔的报复 == 3) {
+            @4 if ($烟魔 < 1) {
+                @5 say("主角", "你是烟魔？", portrait = "主角", id = "0e44b3775b26f5c57c1c84a6")
+                @6 say("烟魔", "我就是。你找我何事？", portrait = "\\Head\\邪派\\掌门\\003.img", id = "d146ec5c555ab9cd868aed31")
+                @7 say("主角", "我就是杀死你弟弟的人，我一人做事一人当。", portrait = "主角", id = "751ff15bf76eec7b5a7965bc")
+                @8 say("烟魔", "好，我终于找到罪魁祸首了。好，兄弟，哥哥我给你报仇了！", portrait = "\\Head\\邪派\\掌门\\003.img", id = "760d8af93998e37ba4107dc5")
+                @9 NpcAttack("烟魔")
+                @10 return
+            } @11
+            @12 return
+        } @13
+        @14 say("烟魔", "走开。当心我灭了你。", portrait = "\\Head\\邪派\\掌门\\003.img", id = "fbfddd68bc5cdd9b7337b5d8")
+    } @16
+}

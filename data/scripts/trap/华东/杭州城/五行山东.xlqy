@@ -1,0 +1,18 @@
+// Migrated from trap\华东\杭州城\五行山东.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/五行山东.txt", sha256 = "8c612c26a80f507838a3fd47d929afaaaf87b949811da201c40827c546796096", bytes = 239, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\五行山东.txt" vpath "\\Trap\\华东\\杭州城\\五行山东.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("五行山使者", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($G)
+        @7 if ($G < 2000) {
+            @8 SendMsgToSpc("您身上的仙币不足2000")
+            @9 return
+        } @10
+        @11 TakeGold(2000)
+        @12 LoadMap("\\map\\五行山\\五行山东.map")
+        @13 Stand(462, 9288, 5)
+    } @14
+}

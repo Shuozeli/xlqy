@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\魂归故里.txt
+#[source(path = "Usr/GameServer/Task/删除任务/魂归故里.txt", sha256 = "4e6e589ae3f802835d8e6c13c6022f9122d4f3c9a4d618b0948261f1674f52ef", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\魂归故里.txt" vpath "\\Task\\删除任务\\魂归故里.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($魂归故里)
+        @3 if ($魂归故里 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($魂归故里)
+        @8 SetTaskVar($魂归故里, 0)
+        @9 SendMsgToSpc("魂归故里已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

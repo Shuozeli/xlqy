@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\阿强.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/阿强.txt", sha256 = "2ba1af97bc11962d2affdb9133f8f6da5cbe7a001164178cc49b53d32d5b05bf", bytes = 258, encoding = "utf-8-sig")]
+on_talk npc("杭州城/阿强") id "talk\\杭州城\\阿强.txt" vpath "\\Talk\\杭州城\\阿强.txt" {
+    @1 proc Main {
+        @2 say("阿强", "做跟班是一项很有前途的职业,只要够机灵,工钱赏钱一样都不会少,跟着主子混,风吹不着雨淋不着,日子逍遥自在.", portrait = "\\head\\城镇\\路人\\014.img", id = "9bd868d9d07c0a9e68290a2a")
+        @3 say("主角", "软骨头!", portrait = "主角", id = "a8e8da9ccbf242e909b63e8c")
+    } @4
+}

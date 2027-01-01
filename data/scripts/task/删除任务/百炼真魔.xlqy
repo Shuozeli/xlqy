@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\百炼真魔.txt
+#[source(path = "Usr/GameServer/Task/删除任务/百炼真魔.txt", sha256 = "80f9393ba528d88e116a2bd5c08e6a1229ee91e7bc7b0763ab43e3b3126ebd66", bytes = 234, encoding = "utf-8-sig")]
+script server "task\\删除任务\\百炼真魔.txt" vpath "\\Task\\删除任务\\百炼真魔.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($百炼真魔)
+        @3 if ($百炼真魔 >= 6) {
+            @4 SendMsgToSpc("完成任务『百炼真魔』")
+            @5 return
+        } @6
+        @7 DeleTaskLog($百炼真魔)
+        @8 SetTaskVar($百炼真魔, 0)
+        @9 SendMsgToSpc("已经删除『百炼真魔』")
+    } @10
+}

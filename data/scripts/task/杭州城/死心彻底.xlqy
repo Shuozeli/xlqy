@@ -1,0 +1,54 @@
+// Migrated from task\杭州城\死心彻底.txt
+#[source(path = "Usr/GameServer/Task/杭州城/死心彻底.txt", sha256 = "8d1400fc549b5097d51ec28206b04c64fd1d9ba8082c557b856e995904349c90", bytes = 1065, encoding = "utf-8-sig")]
+script server "task\\杭州城\\死心彻底.txt" vpath "\\Task\\杭州城\\死心彻底.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($死心彻底)
+        @3 if ($死心彻底 == 0) {
+            @4 GetItem("泉水", 1, $泉水)
+            @5 if ($泉水 < 1) {
+                @6 return
+            } @7
+            @8 TakeItem("泉水", 1)
+            @9 SetTaskVar($死心彻底, 2)
+            @10 SetTaskLog($死心彻底, 1)
+            @11 return
+        } @12
+        @13 if ($死心彻底 == 1) {
+            @14 GiveItem("道冠", 1)
+            @15 DelTaskLog($死心彻底)
+            @16 SetTaskVar($死心彻底, 3)
+            @17 SetTaskLog($死心彻底, 2)
+            @18 return
+        } @19
+        @20 if ($死心彻底 == 2) {
+            @21 GetItem("道冠", 1, $道冠)
+            @22 if ($道冠 < 1) {
+                @23 return
+            } @24
+            @25 TakeItem("道冠", 1)
+            @26 SetTaskVar($死心彻底, 4)
+            @27 SetTaskLog($死心彻底, 3)
+            @28 return
+        } @29
+        @30 if ($死心彻底 == 3) {
+            @31 GetItem("龙蜕筋", 1, $龙蜕筋)
+            @32 GetItem("龙蜕皮", 1, $龙蜕皮)
+            @33 if ($龙蜕筋 < 1) {
+                @34 return
+            } @35
+            @36 if ($龙蜕皮 < 1) {
+                @37 return
+            } @38
+            @39 TakeItem("龙蜕筋", 1)
+            @40 TakeItem("龙蜕皮", 1)
+            @41 GiveGold(1000)
+            @42 AddExp(110000)
+            @43 AddFame(1)
+            @44 SetTaskVar($死心彻底, 5)
+            @45 SetTaskLog($死心彻底, 4)
+            @46 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @47 DelTaskVar("死心彻底")
+            @48 return
+        } @50
+    } @51
+}

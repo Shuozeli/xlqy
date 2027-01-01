@@ -1,0 +1,48 @@
+// Migrated from talk\杭州城\谢老汉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/谢老汉.txt", sha256 = "068c66e9608f32dfe7accc858bafb3ba1ef778e54c7269072a628c73c2b8d910", bytes = 1927, encoding = "utf-8-sig")]
+on_talk npc("杭州城/谢老汉") id "talk\\杭州城\\谢老汉.txt" vpath "\\Talk\\杭州城\\谢老汉.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】清除隐患", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("谢老汉", "杭州有你这样的人守卫着,我就放心了.", portrait = "\\head\\天宫\\054.Img", id = "41356bdd9e4e224c519d8d73")
+            @5 return
+        } @6
+        @8 if ($清除隐患 == 0) {
+            @9 say("谢老汉", "这城外野兽闹得凶,再不清理一下,恐怕要出大乱子.", portrait = "\\head\\天宫\\054.Img", id = "15c36b2c7c06181e8f92c30d")
+            @10 say("主角", "老伯,有什么需要我帮忙的吗?", portrait = "主角", id = "b559ef6e7b5a5ebf18b8206a")
+            @11 say("谢老汉", "我想让你把那些野兽除掉,尤其是那个可恶的<color=255,128,0>兽王</color>.", portrait = "\\head\\天宫\\054.Img", id = "4835db404c338c5ccbe04331")
+            @12 prompt_choice(speaker = "主角", portrait = "主角", id = "9a2cf3846534c93698df8386", [1 => ("c07f8bda3afff8efab114d8d", "为民除害,我义不容辞."), 2 => ("4cab85b499b4024bae84b525", "另请高明吧,我还想多活几天.")], args = ["主角", "主角", "为民除害,我义不容辞.", "另请高明吧,我还想多活几天.", ""])
+            @13 read_choice($Sel)
+            @14 if ($Sel == 1) {
+                @15 say("谢老汉", "注意安全,留得青山在,不怕没柴烧,记得带着<color=255,128,0>兽王的尖牙</color>回来找我.", portrait = "\\head\\天宫\\054.Img", id = "768aaaf74f3bd031c93f7f16")
+                @16 say("主角", "好,我去去就来!", portrait = "主角", id = "1c39d82214dd920ca95d9385")
+                @17 SetTaskVar($清除隐患, 1)
+                @18 AddTaskLog("【启缘篇】清除隐患")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 return
+            } @21
+            @22 return
+        } @23
+        @24 if ($清除隐患 == 1) {
+            @25 GetItem("兽王的尖牙", 1, $数量)
+            @26 if ($数量 == 0) {
+                @27 say("谢老汉", "注意安全,留得青山在,不怕没柴烧,记得带着<color=255,128,0>兽王的尖牙</color>回来找我.", portrait = "\\head\\天宫\\054.Img", id = "99e457e5ad539b44088ab14c")
+                @28 return
+            } @29
+            @30 if ($数量 > 0) {
+                @31 say("谢老汉", "太好了,你终于杀死它了!真是太好了.", portrait = "\\head\\天宫\\054.Img", id = "94e39ee8218e158730d0f3bc")
+                @32 say("主角", "举手之劳,老伯何需客气呢!", portrait = "主角", id = "8e9db3fd8c991b5fae31a502")
+                @33 say("谢老汉", "谢谢你,杭州有你这样的人守卫着,我就放心了.", portrait = "\\head\\天宫\\054.Img", id = "3cc65d0bbf44b3392199171c")
+                @34 say("主角", "老伯过奖了.", portrait = "主角", id = "fe8a5677acca84bcd5ca586d")
+                @35 run_task("\\Task\\杭州城\\清除隐患.txt", target = "task\\杭州城\\清除隐患.txt", resolution = "resolved")
+                @36 SetTaskVar($清除隐患, 2)
+            } @38
+            @39 return
+        } @40
+        @41 if ($清除隐患 == 2) {
+            @42 say("谢老汉", "杭州有你这样的人守卫着,我就放心了.", portrait = "\\head\\天宫\\054.Img", id = "2e7fa3d44941fdedbfb6bfaa")
+            @43 return
+        } @44
+        @45 say("谢老汉", "坐这儿休息一会儿，人老了，走不动了！", portrait = "\\head\\天宫\\054.Img", id = "40f9ed241bd97abb796392e7")
+    } @46
+}

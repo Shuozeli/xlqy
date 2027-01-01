@@ -53,7 +53,7 @@ mkpkg() { # mkpkg <dir> <variant>
   cp -c -R "$REPO/assets/pets" "$REPO/assets/ui" "$d/content/assets/"
   if [ "$2" = 2 ]; then
     find "$d/content/assets/pets" -name '*.png' | sort | head -25 | while read -r f; do printf 'v2' >> "$f"; done
-    printf '\n' >> "$d/content/data/tasks/task_ir.json"
+    printf '\n' >> "$d/content/data/tasks/scripts.fbs"
   fi
 }
 

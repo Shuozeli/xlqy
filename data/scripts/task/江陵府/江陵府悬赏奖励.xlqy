@@ -1,0 +1,37 @@
+// Migrated from task\江陵府\江陵府悬赏奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/江陵府悬赏奖励.txt", sha256 = "fb8a7c27981c8719d677b055c02f331ebb665c50a1b3422aa2efcc140bef22d1", bytes = 626, encoding = "utf-8-sig")]
+script server "task\\江陵府\\江陵府悬赏奖励.txt" vpath "\\Task\\江陵府\\江陵府悬赏奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 60) {
+            @4 return
+        } @5
+        @8 GetTaskLog($江陵府悬赏)
+        @9 if ($江陵府悬赏 == 0) {
+            @10 SetTaskLog($江陵府悬赏, 1)
+            @11 return
+        } @12
+        @14 if ($江陵府悬赏 == 1) {
+            @15 GetKillNum($马贼)
+            @16 if ($马贼 < 10) {
+                @17 return
+            } @18
+            @19 GiveItem("疑案书信", 1)
+            @20 SetTaskLog($江陵府悬赏, 2)
+            @21 return
+        } @22
+        @24 if ($江陵府悬赏 == 2) {
+            @25 GetKillNum($武梦回)
+            @26 if ($武梦回 < 1) {
+                @27 return
+            } @28
+            @29 TakeItem("疑案书信", 1)
+            @30 GiveGold(1500)
+            @31 GiveTaskItem("混沌绿松石", 1, 0, 0)
+            @32 GiveTaskItem("王权碧玺", 1, 0, 0)
+            @33 GiveTaskItem("鬼之紫萤石", 1, 0, 0)
+            @34 SetTaskLog($江陵府悬赏, 3)
+            @35 return
+        } @36
+    } @38
+}

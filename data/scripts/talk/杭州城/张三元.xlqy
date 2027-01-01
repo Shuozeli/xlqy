@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\张三元.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/张三元.txt", sha256 = "4c7eca19b8aabcd5deb4609eadd3c8280ed22d89914d035db167e1bc407a61e5", bytes = 242, encoding = "utf-8-sig")]
+on_talk npc("杭州城/张三元") id "talk\\杭州城\\张三元.txt" vpath "\\Talk\\杭州城\\张三元.txt" {
+    @1 proc Main {
+        @2 say("张三元", "新出锅的肉包子,吃一个想两个,吃两个想三个,客官,来尝尝吧.", portrait = "\\head\\城镇\\伙计\\002.Img", id = "b0c338db2e1c588f00d1424b")
+        @3 say("主角", "还是算了,要是真那么好吃,岂不是要吃破产了?", portrait = "主角", id = "19d64e96ddf3592b861ea676")
+    } @4
+}

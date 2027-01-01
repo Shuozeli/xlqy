@@ -1,0 +1,47 @@
+// Migrated from talk\江陵府\王怪医.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/王怪医.txt", sha256 = "61a79ccd44706a4ca1c61236b3bc3893c32d6cfcc5b9d871af910c33788b48ad", bytes = 1635, encoding = "utf-8-sig")]
+on_talk npc("江陵府/王怪医") id "talk\\江陵府\\王怪医.txt" vpath "\\Talk\\江陵府\\王怪医.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("白熊的研究", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("王怪医", "你还在这里干什么?不要打扰我的研究.", portrait = "\\head\\城镇\\老人\\011.Img", id = "69ac2a44d86bc9c5a1059e8d")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 58) {
+            @9 say("王怪医", "江陵府专治各种疑难杂症的王怪医就是我啦.", portrait = "\\head\\城镇\\老人\\011.Img", id = "71e09bde1f06aa832054a803")
+            @10 return
+        } @11
+        @13 if ($白熊的研究 < 1) {
+            @14 say("王怪医", "最近在巫山上突然出现了许多象雪一样白的熊，在村民上山的时候伤人.你能不能带些白熊熊掌回来让我研究一下，这些熊到底是什么动物?", portrait = "\\head\\城镇\\老人\\011.Img", id = "5eb8a7fe144d57fae5816a73")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "53f74e33e2336506c5af020e", [1 => ("3c34deaaa05930506280c17d", "好,我也很好奇呢!"), 2 => ("a564f05ca7de863b86d7d4a7", "我害怕熊.")], args = ["主角", "主角", "好,我也很好奇呢!", "我害怕熊.", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("王怪医", "你给我拿回来18个白熊掌来，我会有一笔可观的酬劳付给你的.", portrait = "\\head\\城镇\\老人\\011.Img", id = "5e06d54645040839b459812d")
+                @19 SetTaskVar($白熊的研究, 1)
+                @20 AddTaskLog("白熊的研究")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 return
+            } @23
+            @24 if ($Sel == 2) {
+                @25 say("王怪医", "胆小鬼，居然还害怕熊.", portrait = "\\head\\城镇\\老人\\011.Img", id = "3042e7aa90d361e7acb3fa28")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @32 if ($白熊的研究 == 1) {
+            @33 GetItem("白熊掌", 18, $xz)
+            @34 if ($xz < 18) {
+                @35 say("王怪医", "白熊掌还不够呢.", portrait = "\\head\\城镇\\老人\\011.Img", id = "c3211c1ef9c4bde9b945bc1f")
+                @36 return
+            } @37
+            @38 say("王怪医", "这些白熊是怎么会变成这样的？我可要好好研究研究。这是你的钱，快拿走，别打扰我!", portrait = "\\head\\城镇\\老人\\011.Img", id = "6eee163e768ba15d58a8cdd0")
+            @39 run_task("\\Task\\江陵府\\王怪医的奖励.txt", target = "task\\江陵府\\王怪医的奖励.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @43 if ($白熊的研究 == 2) {
+            @44 say("王怪医", "你还在这里干什么?不要打扰我的研究.", portrait = "\\head\\城镇\\老人\\011.Img", id = "e9ec151f0db8ba54e44b13ff")
+            @45 return
+        } @46
+    } @47
+}

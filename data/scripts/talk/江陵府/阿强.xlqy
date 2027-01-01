@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\阿强.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/阿强.txt", sha256 = "a0bb0b0bf4581ab5dde724abe35a818c2369b5ecdd17403b99959e3a3e6e50a1", bytes = 142, encoding = "utf-8-sig")]
+on_talk npc("江陵府/阿强") id "talk\\江陵府\\阿强.txt" vpath "\\Talk\\江陵府\\阿强.txt" {
+    @1 proc Main {
+        @2 say("阿强", "哎，现在日子难过啊。这个月的工钱啥时候给发下来啊。", portrait = "\\head\\城镇\\路人\\016.img", id = "ae9744bb3df7ab1f5e952b12")
+    } @3
+}

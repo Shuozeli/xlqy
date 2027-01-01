@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\瘟疫的恐慌.txt
+#[source(path = "Usr/GameServer/Task/删除任务/瘟疫的恐慌.txt", sha256 = "85945da762be1f715159330935375133d618f18bbfbd9b7374f53f93ccd0fb4d", bytes = 309, encoding = "utf-8-sig")]
+script server "task\\删除任务\\瘟疫的恐慌.txt" vpath "\\Task\\删除任务\\瘟疫的恐慌.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($瘟疫的恐慌)
+        @3 if ($瘟疫的恐慌 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($瘟疫的恐慌)
+        @8 SetTaskVar($瘟疫的恐慌, 0)
+        @9 SetTaskLog($瘟疫的恐慌, 0)
+        @10 SendMsgToSpc("瘟疫的恐慌已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

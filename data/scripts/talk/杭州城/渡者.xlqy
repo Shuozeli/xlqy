@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\渡者.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/渡者.txt", sha256 = "b51f469a149f07be047d1829a8c0aed5e81e919ad6450ccd9b18c78a82c1e637", bytes = 240, encoding = "utf-8-sig")]
+on_talk npc("杭州城/渡者") id "talk\\杭州城\\渡者.txt" vpath "\\Talk\\杭州城\\渡者.txt" {
+    @1 proc Main {
+        @2 say("渡者", "我在西湖载游人上岛已经二十年了,谁知最近突然来了好多大侠,个个都身轻如燕,上窜下跳就跑到岛上了,根本不用坐船,生意难做了.", portrait = "\\head\\城镇\\船夫\\003.Img", id = "5e7d76438fa106e60fed8bba")
+    } @3
+}

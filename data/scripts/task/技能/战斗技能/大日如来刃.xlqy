@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\大日如来刃.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/大日如来刃.txt", sha256 = "b6b1de63993e2a6c37edc8d634fdf8147569a6f2667fdf1b7fc43aae1c68c684", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\大日如来刃.txt" vpath "\\Task\\技能\\战斗技能\\大日如来刃.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @9 AddSkill("\\Skill\\释家\\武道\\010.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

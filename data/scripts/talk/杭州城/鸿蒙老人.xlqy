@@ -1,0 +1,68 @@
+// Migrated from talk\杭州城\鸿蒙老人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/鸿蒙老人.txt", sha256 = "e090f5a577a315e9d94c5b8d810e53b39a4defbde74323ebc2b4ed4db9c98596", bytes = 2572, encoding = "utf-8-sig")]
+on_talk npc("杭州城/鸿蒙老人") id "talk\\杭州城\\鸿蒙老人.txt" vpath "\\Talk\\杭州城\\鸿蒙老人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 27) {
+            @4 say("鸿蒙老人", "好像看到一股紫气升起...", id = "23048fca43576dde3423dab4")
+            @5 return
+        } @6
+        @7 GetTaskLog("鸿蒙老人", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("鸿蒙老人", "少侠一向可好？", id = "a6471da371e8d41d8ce2cf28")
+            @10 return
+        } @11
+        @14 if ($鸿蒙老人 == 0) {
+            @15 say("鸿蒙老人", "龙是我的宠物，我要把它装在一只葫芦里带走!", id = "d8e9eb04b9612003909233e2")
+            @16 say("主角", "吹牛，凤还是我的宠物呢！", portrait = "主角", id = "f4490a0584e1fba369aa8457")
+            @17 say("鸿蒙老人", "不信呀~难道你没听说过天下间有一个万能的葫芦能收尽天下所有的龙吗？", id = "4b9100f0cf5a4f21585bacac")
+            @18 say("主角", "好像曾经听叶公提到过这事！你要是将龙关起来谁来给天下百姓行云布雨？到时候不是要生灵涂炭了吗？", portrait = "主角", id = "3ce23a052d52a01df5264625")
+            @20 say("鸿蒙老人", "那我可管不了那么多了!不过，看你如此有侠义心肠，我可以给你一个机会。", id = "13c83e994acb955944a82e46")
+            @21 say("主角", "什么机会？", portrait = "主角", id = "c90d69d44bfb83247e286e0e")
+            @22 say("鸿蒙老人", "你去仙霞岭密道给我抓只雪貂来，有了雪貂给我做宠物我也就不收走龙了，你看怎么样？还有别忘了帮我找10份三七和10份甘草和5份山泉水，我要亲自给我的宠物配食物", id = "5ba833a9e21b71c37bb70067")
+            @23 say("主角", "啊？这么麻烦？", portrait = "主角", id = "1c62f64e9cbd2027d274daae")
+            @24 say("鸿蒙老人", "难不成还想让我的宠物饿死呀！到底去不去？", id = "6e827b1a3b955e6d03f287b1")
+            @25 prompt_choice(speaker = "主角", portrait = "主角", id = "2bc70a010752e0219e9d1cc0", [1 => ("5dc1f943651f2ce1328ac7c1", "忍了，我去!"), 2 => ("47349b49a336a6df3b33d7dd", "收不收走龙关我什么事.")], args = ["主角", "主角", "忍了，我去!", "收不收走龙关我什么事.", ""])
+            @26 read_choice($Sel)
+            @27 if ($Sel == 1) {
+                @28 say("鸿蒙老人", "快去快回，我随时有可能反悔！", id = "d4b37ca1eab685390ef00d6d")
+                @29 AddTaskLog("鸿蒙老人")
+                @30 SetTaskVar($鸿蒙老人, 1)
+                @31 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @32 return
+            } @33
+            @34 if ($Sel == 2) {
+                @35 say("鸿蒙老人", "就知道你没这个胆量！", id = "d7fb9e236b37924427215ad7")
+                @36 return
+            } @37
+            @38 return
+        } @39
+        @41 if ($鸿蒙老人 == 1) {
+            @42 GetItem("雪貂", "1", $xd)
+            @43 GetItem("三七", "10", $sq)
+            @44 GetItem("甘草", "10", $gc)
+            @45 GetItem("山泉水", "5", $sqs)
+            @46 if ($xd < 1) {
+                @47 say("鸿蒙老人", "还没带回我的宠物啊？小心我反悔！", id = "945a5aa62bfb3ee3b729cedd")
+                @48 return
+            } @49
+            @50 if ($sq < 10) {
+                @51 say("鸿蒙老人", "三七数量还不够！", id = "b00c885a33db8a5e1f0edeb6")
+                @52 return
+            } @53
+            @54 if ($gc < 10) {
+                @55 say("鸿蒙老人", "甘草数量还不够！", id = "8661c599dca7b9b1cc500b78")
+                @56 return
+            } @57
+            @58 if ($sqs < 5) {
+                @59 say("鸿蒙老人", "山泉水数量还不够！", id = "9c284f752c05ae3027dd1bf2")
+                @60 return
+            } @61
+            @63 say("鸿蒙老人", "嗯，这只雪貂看起来还不错，宠物粮食也可以自行配制了，我就实践我的诺言，留下龙给百姓行云布雨吧！看你这个年轻人还挺卖力，送你点东西。", id = "c2088386eb9972dfb358827c")
+            @64 run_task("\\Task\\杭州城\\鸿蒙老人的奖励.txt", target = "task\\杭州城\\鸿蒙老人的奖励.txt", resolution = "resolved")
+            @65 say("主角", "多谢了", portrait = "主角", id = "e558d1edae4797aaefe3e87e")
+            @67 return
+        } @68
+        @71 say("鸿蒙老人", "我相信它会给大家带来雨水的！", id = "c382c8568d856f6a8d9df362")
+    } @72
+}

@@ -1,0 +1,14 @@
+// Migrated from trap\华中\江陵府\洞庭湖.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/洞庭湖.txt", sha256 = "473b09116a8dfd44383bf376195bdc287d27e0a036bc0b6b7190cb4f30657bb8", bytes = 145, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\洞庭湖.txt" vpath "\\Trap\\华中\\江陵府\\洞庭湖.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 FadeOut()
+        @7 LoadMap("\\map\\华中\\洞庭湖.map")
+        @8 Stand(311, 18999, 5)
+        @9 FadeIn()
+    } @10
+}

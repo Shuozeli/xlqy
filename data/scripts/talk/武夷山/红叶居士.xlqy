@@ -1,0 +1,91 @@
+// Migrated from talk\武夷山\红叶居士.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/红叶居士.txt", sha256 = "c959322524c5fa9c05f4eb66afad8bc9ae8449a81ec8ecd2c6110d78362f046d", bytes = 3087, encoding = "utf-8-sig")]
+on_talk npc("武夷山/红叶居士") id "talk\\武夷山\\红叶居士.txt" vpath "\\Talk\\武夷山\\红叶居士.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 < 7) {
+            @3 say("红叶居士", "忙。", portrait = "\\head\\城镇\\公子\\011.Img", id = "e07f38814926e46ae6cded81")
+            @4 return
+        } @5
+        @6 if ($秋风鸿雁 == 7) {
+            @7 say("主角", "请问你是红叶居士吗？", portrait = "主角", id = "7cbba02154d161aa6b6bbf15")
+            @8 say("红叶居士", "是！", portrait = "\\head\\城镇\\公子\\011.Img", id = "9ace95ef3fcdbae01e1f61cb")
+            @9 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "f2e31236e310e051d1942cb6")
+            @10 say("红叶居士", "谢！", portrait = "\\head\\城镇\\公子\\011.Img", id = "21b32c1c11f45584aefdc419")
+            @11 run_task("\\Task\\主线任务\\红叶居士的奖励.txt", target = "task\\主线任务\\红叶居士的奖励.txt", resolution = "resolved")
+            @12 Sleep(3)
+            @13 return
+        } @14
+        @15 if ($秋风鸿雁 == 8) {
+            @16 say("红叶居士", "忙。", portrait = "\\head\\城镇\\公子\\011.Img", id = "444a4a70d927aa3c0247c867")
+            @17 return
+        } @18
+        @19 GetLevel($L)
+        @20 if ($L < 40) {
+            @21 say("红叶居士", "级别不够无法帮我。", portrait = "\\head\\城镇\\公子\\011.Img", id = "23ded42289b188c9d8acf1fd")
+            @22 return
+        } @23
+        @24 if ($十步一杀 == 2) {
+            @25 if ($红叶剑客 == 0) {
+                @26 say("红叶居士", "你来了？", portrait = "\\head\\城镇\\公子\\011.Img", id = "134c9fefb3ea9b729a4af58a")
+                @27 say("主角", "我来了!", portrait = "主角", id = "6b24cfc2eec11f0dc7cf66dd")
+                @28 say("红叶居士", "为何？", portrait = "\\head\\城镇\\公子\\011.Img", id = "5bddb079d3247f93aa94835c")
+                @29 say("主角", "为你!", portrait = "主角", id = "d8d56a3e7e8ad7564d498af0")
+                @30 say("红叶居士", "这么酷？", portrait = "\\head\\城镇\\公子\\011.Img", id = "6c5729529ef8bf6f10df4f22")
+                @31 say("主角", "没错!", portrait = "主角", id = "79586068003ba2df9be16d7a")
+                @32 say("红叶居士", "直说吧!", portrait = "\\head\\城镇\\公子\\011.Img", id = "1d8aaa0cafab8dbdd07bd6fe")
+                @33 say("主角", "请你出山？", portrait = "主角", id = "80744b98a1322642f14147b1")
+                @34 say("红叶居士", "理由？", portrait = "\\head\\城镇\\公子\\011.Img", id = "995cd1b7aaee8de694c086bc")
+                @35 say("主角", "释武尊的面子!", portrait = "主角", id = "afc40da6344285186020aa5b")
+                @36 say("红叶居士", "哦!现在不行!", portrait = "\\head\\城镇\\公子\\011.Img", id = "87c41e552412c17dc26cc494")
+                @37 say("主角", "我帮你!", portrait = "主角", id = "a39a25dbc338f600fcd494f1")
+                @38 say("红叶居士", "你？", portrait = "\\head\\城镇\\公子\\011.Img", id = "016c8d3233192a35a83ce738")
+                @39 say("主角", "我!", portrait = "主角", id = "442eee50537d669763e6e79b")
+                @40 say("红叶居士", "出现<color=255,128,0>10个魔盗</color>!杀!", portrait = "\\head\\城镇\\公子\\011.Img", id = "07118c811edc4690d20931a5")
+                @41 prompt_choice(speaker = "主角", portrait = "主角", id = "7ae296476715f1d164c49f06", [1 => ("0f1162b287eb15b6a1987f23", "杀~!!!!!!"), 2 => ("0b7e8f0894f508fa7967987d", "忙,等等!")], args = ["主角", "主角", "杀~!!!!!!", "忙,等等!", ""])
+                @42 read_choice($Sel)
+                @43 if ($Sel == 1) {
+                    @44 say("红叶居士", "等你!", portrait = "\\head\\城镇\\公子\\011.Img", id = "8683cdf1643c2cc3dbf6d402")
+                    @45 ResetKillNum($魔盗)
+                    @46 AddTaskLog("红叶剑客")
+                    @47 SetTaskVar($红叶剑客, 1)
+                    @48 run_task("\\Task\\主线任务\\红叶剑客奖励.txt", target = "task\\主线任务\\红叶剑客奖励.txt", resolution = "resolved")
+                    @49 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @50 return
+                } @51
+                @52 if ($Sel == 1) {
+                    @53 say("红叶居士", "好!", portrait = "\\head\\城镇\\公子\\011.Img", id = "cf4487ecc769421a660bd596")
+                    @54 return
+                } @55
+                @56 return
+            } @57
+            @60 if ($红叶剑客 == 1) {
+                @61 if ($魔盗 < 10) {
+                    @62 say("红叶居士", "没杀净!", portrait = "\\head\\城镇\\公子\\011.Img", id = "f2adae826f1f957c118c4827")
+                    @63 return
+                } @64
+                @65 say("红叶居士", "回来了？", portrait = "\\head\\城镇\\公子\\011.Img", id = "00fc7cb0f4755c8f63547184")
+                @66 say("主角", "回来了!", portrait = "主角", id = "0c8e893b5d0853b6f65ccd2e")
+                @67 say("红叶居士", "如何？", portrait = "\\head\\城镇\\公子\\011.Img", id = "1bb329acad87cdb1875a0336")
+                @68 say("主角", "搞定!", portrait = "主角", id = "2461d5ff4cfe25b1f51dbdb6")
+                @69 say("红叶居士", "先走!就到!", portrait = "\\head\\城镇\\公子\\011.Img", id = "2404632cc5a4e61ec6767cf8")
+                @70 say("主角", "好!", portrait = "主角", id = "069d7f8586dfdcb6c1f22a18")
+                @71 run_task("\\Task\\主线任务\\红叶剑客奖励.txt", target = "task\\主线任务\\红叶剑客奖励.txt", resolution = "resolved")
+                @72 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @73 return
+            } @74
+            @76 return
+        } @77
+        @79 if ($十步一杀 == 3) {
+            @80 say("红叶居士", "先走!就到!", portrait = "\\head\\城镇\\公子\\011.Img", id = "483e721b19e9ca6567553893")
+            @81 return
+        } @82
+        @84 if ($十步一杀 == 4) {
+            @85 say("红叶居士", "先走!就到!", portrait = "\\head\\城镇\\公子\\011.Img", id = "5613209c2ed4f36691412988")
+            @86 return
+        } @87
+        @89 if ($十步一杀 > 4) {
+            @90 say("红叶居士", "忙!", portrait = "\\head\\城镇\\公子\\011.Img", id = "c2a725c93c05383ea674aef0")
+            @91 return
+        } @92
+    } @95
+}

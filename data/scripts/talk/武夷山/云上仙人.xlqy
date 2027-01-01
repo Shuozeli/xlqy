@@ -1,0 +1,50 @@
+// Migrated from talk\武夷山\云上仙人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/云上仙人.txt", sha256 = "130022be3acbadd65a8f23dc69161c4a1b6ab1f0ff4f709f255bd65cc555fd07", bytes = 1520, encoding = "utf-8-sig")]
+on_talk npc("武夷山/云上仙人") id "talk\\武夷山\\云上仙人.txt" vpath "\\Talk\\武夷山\\云上仙人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 50) {
+            @4 return
+        } @5
+        @6 if ($云上仙人 == 0) {
+            @7 say("云上仙人", "本仙潇洒快活,无拘无束.", portrait = "\\Head\\天宫\\079.Img", id = "b463d0d3105f9475ac6cf358")
+            @8 return
+        } @9
+        @10 if ($云上仙人 == 1) {
+            @11 GetItem("拾骨魂魄", 10, $sg)
+            @12 GetItem("流星魂魄", 10, $lx)
+            @13 GetItem("鬼火魂魄", 10, $gh)
+            @14 if ($sg < 10) {
+                @15 say("云上仙人", "你来找我有什么事?", portrait = "\\Head\\天宫\\079.Img", id = "aff7b1981bd9e54715109151")
+                @16 return
+            } @17
+            @18 if ($lx < 10) {
+                @19 say("云上仙人", "你来找我有什么事?", portrait = "\\Head\\天宫\\079.Img", id = "3b839761a623d2aaa0cd2775")
+                @20 return
+            } @21
+            @22 if ($gh < 10) {
+                @23 say("云上仙人", "你来找我有什么事?", portrait = "\\Head\\天宫\\079.Img", id = "ea45740a68257a31a1a6d497")
+                @24 return
+            } @25
+            @26 say("云上仙人", "什么?镇妖石又坏了?本仙前段时间才施的法,看你连魂魄都带来了,也罢也罢~~看你也空来无事,就帮我收集20颗神奇种子来,听说武夷山秘道的骷髅怪有这种神奇的种子", portrait = "\\Head\\天宫\\079.Img", id = "6962f417f031ac9512343778")
+            @27 say("主角", "好吧,我这就去", portrait = "主角", id = "d055d721a8f2d57d288c9d1b")
+            @28 run_task("\\Task\\杭州城\\云上仙人.txt", target = "task\\杭州城\\云上仙人.txt", resolution = "resolved")
+            @29 return
+        } @30
+        @32 if ($云上仙人 == 2) {
+            @33 GetItem("神奇种子", 20, $zz)
+            @34 if ($zz < 20) {
+                @35 say("云上仙人", "先把种子给我,我就给你镇妖灵石.", portrait = "\\Head\\天宫\\079.Img", id = "70bcb5c8f8af93ae4b588e80")
+                @36 return
+            } @37
+            @38 say("云上仙人", "果然是我要的神奇种子,镇妖石我早就做好了,你带回村里吧", portrait = "\\Head\\天宫\\079.Img", id = "8e3cae6342cfc5e335a14720")
+            @39 say("主角", "多谢仙人.", portrait = "主角", id = "7b1b42f5389673ac8c206063")
+            @40 run_task("\\Task\\杭州城\\云上仙人.txt", target = "task\\杭州城\\云上仙人.txt", resolution = "resolved")
+            @41 return
+        } @42
+        @43 if ($云上仙人 == 3) {
+            @44 say("云上仙人", "哈哈,我要在这云层上散播神奇种子.", portrait = "\\Head\\天宫\\079.Img", id = "83cc18f9a26f91f221fcf04b")
+            @45 return
+        } @46
+    } @47
+}

@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\李氏.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/李氏.txt", sha256 = "3912e2d6bbc25e3884a39291f8140491bf485568a770ea2064530b14d13b530c", bytes = 2681, encoding = "utf-8-sig")]
+on_talk npc("杭州城/李氏") id "talk\\杭州城\\李氏.txt" vpath "\\Talk\\杭州城\\李氏.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】救死扶伤", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("李氏", "救命之恩没齿难忘,我替我家相公多谢恩人了.", portrait = "\\head\\城镇\\夫人\\013.Img", id = "ef9adf84fd4a9097e3ea79a2")
+            @5 return
+        } @6
+        @7 if ($救死扶伤 == 0) {
+            @8 say("李氏", "我家相公被毒物所伤,性命垂危,到底怎么办才好!", portrait = "\\head\\城镇\\夫人\\013.Img", id = "05faca42b116c2b0484c1d7e")
+            @9 say("主角", "那还不赶快去请郎中看看?", portrait = "主角", id = "2d33c54b67b7c004685fa561")
+            @10 say("李氏", "因为伤势严重,需要特殊的材料救治,一时之间让我去哪里找啊?", portrait = "\\head\\城镇\\夫人\\013.Img", id = "541a361566a36ff0e4971abd")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "b3741565cd5c92e57fa866d8", [1 => ("875145f6584915944c3621e1", "都需要什么材料?我帮你找."), 2 => ("59d4be9c4efb28e5e1c310e7", "现在最好的办法就是上香求菩萨保佑了.")], args = ["主角", "主角", "都需要什么材料?我帮你找.", "现在最好的办法就是上香求菩萨保佑了.", ""])
+            @12 read_choice($Sel)
+            @13 if ($Sel == 1) {
+                @14 say("李氏", "郎中说需要<color=255,128,0>清酒两瓶</color>、<color=255,128,0>止血散三份</color>、<color=255,128,0>螳螂卵四份</color>、<color=255,128,0>蝴蝶粉末五份</color>.", portrait = "\\head\\城镇\\夫人\\013.Img", id = "e5df68377ee63331bcb27d5d")
+                @15 say("主角", "好,我这就去帮你找!", portrait = "主角", id = "cb36e622ed6a3d1be2574058")
+                @16 SetTaskVar($救死扶伤, 1)
+                @17 AddTaskLog("【启缘篇】救死扶伤")
+                @18 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @19 return
+            } @20
+            @21 return
+        } @22
+        @23 if ($救死扶伤 == 1) {
+            @24 GetItem("清酒", 2, $tmp)
+            @25 if ($tmp < 2) {
+                @26 say("李氏", "你帮我找的<color=255,128,0>清酒</color>数量不足呢,我好担心我家相公!", portrait = "\\head\\城镇\\夫人\\013.Img", id = "9f9bd4361b53bf931354d7b6")
+                @27 return
+            } @28
+            @29 GetItem("止血散", 3, $tmp)
+            @30 if ($tmp < 3) {
+                @31 say("李氏", "你帮我找的<color=255,128,0>止血散</color>数量不足呢,我好担心我家相公!", portrait = "\\head\\城镇\\夫人\\013.Img", id = "09c657d7cc360aa4c623840f")
+                @32 return
+            } @33
+            @34 GetItem("螳螂卵", 4, $tmp)
+            @35 if ($tmp < 4) {
+                @36 say("李氏", "你帮我找的<color=255,128,0>螳螂卵</color>数量不足呢,我好担心我家相公!", portrait = "\\head\\城镇\\夫人\\013.Img", id = "1e756950a4d09631c6dc7c73")
+                @37 return
+            } @38
+            @39 GetItem("蝴蝶粉末", 5, $tmp)
+            @40 if ($tmp < 5) {
+                @41 say("李氏", "你帮我找的<color=255,128,0>蝴蝶粉末</color>数量不足呢,我好担心我家相公!", portrait = "\\head\\城镇\\夫人\\013.Img", id = "7f84e45660f76a24aa6e47da")
+                @42 return
+            } @43
+            @44 say("李氏", "就是这些材料,救命之恩没齿难忘,我替我家相公多谢恩人了.", portrait = "\\head\\城镇\\夫人\\013.Img", id = "8694f5f0639c82f186f06b8b")
+            @45 say("主角", "救人要紧,还是赶快去找郎中吧!", portrait = "主角", id = "e742445a1161269672f6c72c")
+            @46 say("李氏", "灵药已经找到,一点薄礼还请恩人收下.", portrait = "\\head\\城镇\\夫人\\013.Img", id = "44615314c5b97d60d1349b1b")
+            @47 say("主角", "多谢了.", portrait = "主角", id = "a9cfb04cffc1a220a98f36cd")
+            @48 run_task("\\Task\\杭州城\\救死扶伤.txt", target = "task\\杭州城\\救死扶伤.txt", resolution = "resolved")
+            @49 SetTaskVar($救死扶伤, 2)
+            @50 return
+        } @51
+        @52 if ($救死扶伤 == 2) {
+            @53 say("李氏", "救命之恩没齿难忘,我替我家相公多谢恩人了.", portrait = "\\head\\城镇\\夫人\\013.Img", id = "e2e8bcb35b32b6cfd8bf7a21")
+            @54 run_task("\\Task\\杭州城\\救死扶伤.txt", target = "task\\杭州城\\救死扶伤.txt", resolution = "resolved")
+            @55 return
+        } @56
+        @57 say("李氏", "听说最近大街上多了很多乞丐，也不知道是哪儿出了问题!", portrait = "\\head\\城镇\\夫人\\013.Img", id = "466b75dee0857dcb23364400")
+    } @58
+}

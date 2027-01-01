@@ -1,0 +1,16 @@
+// Migrated from talk\武陵源\飞飞.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/飞飞.txt", sha256 = "14148a014925187a1f4fbb0f598375cf26cd39c4e152a0e47eca325aaff63f37", bytes = 472, encoding = "utf-8-sig")]
+on_talk npc("武陵源/飞飞") id "talk\\武陵源\\飞飞.txt" vpath "\\Talk\\武陵源\\飞飞.txt" {
+    @1 proc Main {
+        @3 if ($凡尘仙女 == 1) {
+            @4 FadeOut()
+            @5 say("主角", "哎哟！真疼！滴在珠子上就行了？然后呢？", portrait = "主角", id = "5131e98475e8485afc26abbf")
+            @6 say("飞飞仙女", "对了，我忘了告诉你，这附近魔物很多，仙魄和仙血很容易把它们招来！", id = "1a01db14ecaf364a82728083")
+            @7 say("主角", "你怎么不早说！糟糕，来了！", portrait = "主角", id = "b3c59b8218623ba5ef26b766")
+            @8 say("飞飞仙女", "看你的了！", id = "a9a63a1ddf0deb6c63163b63")
+            @9 ResetKillNum($凶鬼)
+            @10 run_task("\\Task\\主线任务\\凡尘仙女.txt", target = "task\\主线任务\\凡尘仙女.txt", resolution = "resolved")
+            @11 return
+        } @12
+    } @14
+}

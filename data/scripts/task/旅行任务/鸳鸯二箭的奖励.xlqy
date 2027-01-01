@@ -1,0 +1,40 @@
+// Migrated from task\旅行任务\鸳鸯二箭的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/鸳鸯二箭的奖励.txt", sha256 = "cad0f69fa82f238326244f8bf4c16723fd74cd6853ec2b390579d8ef7c0475ae", bytes = 714, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\鸳鸯二箭的奖励.txt" vpath "\\Task\\旅行任务\\鸳鸯二箭的奖励.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 GetTaskLog($鸳鸯二箭)
+        @4 if ($人数 != 2) {
+            @5 return
+        } @6
+        @8 if ($鸳鸯二箭 == 0) {
+            @9 AddTeamLog($鸳鸯二箭)
+            @10 SetTeamVar($鸳鸯二箭, 1)
+            @11 SetTeamLog($鸳鸯二箭, 1)
+            @12 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @13 return
+        } @14
+        @16 GetTaskVar($鸳鸯二箭)
+        @17 if ($鸳鸯二箭 == 1) {
+            @18 GetItem("鸳箭", 1, $rmp)
+            @19 GetItem("鸯箭", 1, $amp)
+            @21 if ($rmp < 1) {
+                @22 return
+            } @23
+            @25 if ($amp < 1) {
+                @26 return
+            } @27
+            @29 TakeItem("鸳箭", 10)
+            @30 TakeItem("鸯箭", 10)
+            @31 SetTeamVar($鸳鸯二箭, 2)
+        } @32
+        @34 if ($鸳鸯二箭 == 2) {
+            @36 GiveItem("比翼双飞符", 2)
+            @37 AddFavor(100)
+            @38 SetTaskVar($鸳鸯二箭, 3)
+            @39 SetTaskLog($鸳鸯二箭, 2)
+            @40 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @41 return
+        } @42
+    } @44
+}

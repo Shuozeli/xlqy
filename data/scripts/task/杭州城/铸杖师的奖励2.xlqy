@@ -1,0 +1,17 @@
+// Migrated from task\杭州城\铸杖师的奖励2.txt
+#[source(path = "Usr/GameServer/Task/杭州城/铸杖师的奖励2.txt", sha256 = "ad7a40694aea720e6347240904cf4c3fb2bb29a7b2d0c57bf35232b4794336fc", bytes = 215, encoding = "utf-8-sig")]
+script server "task\\杭州城\\铸杖师的奖励2.txt" vpath "\\Task\\杭州城\\铸杖师的奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 16) {
+            @4 return
+        } @5
+        @6 GetTaskLog($雷盟法杖)
+        @7 if ($雷盟法杖 == 2) {
+            @8 GiveItem("雷盟的法杖", 1)
+            @9 SetTaskLog($雷盟法杖, 3)
+            @10 SetTaskVar($雷盟法杖, 4)
+            @11 return
+        } @12
+    } @13
+}

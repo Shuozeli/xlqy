@@ -1,0 +1,54 @@
+// Migrated from talk\杭州城\厨师老赵.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/厨师老赵.txt", sha256 = "dc1351f2157af2a87779b404b0a90a7794c393356fa920b8e0aa6ab62542c05f", bytes = 1907, encoding = "utf-8-sig")]
+on_talk npc("杭州城/厨师老赵") id "talk\\杭州城\\厨师老赵.txt" vpath "\\Talk\\杭州城\\厨师老赵.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("厨师佐料", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("老赵", "多谢少侠帮忙", portrait = "\\Head\\城镇\\路人\\015.Img", id = "9282f8c2789d8258f7f7a8cb")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 13) {
+            @9 say("老赵", "做菜的材料已经快没有了。", portrait = "\\Head\\城镇\\路人\\015.Img", id = "cb9088d35360ffa148c16370")
+            @10 return
+        } @11
+        @12 if ($厨师佐料 == 0) {
+            @13 say("老赵", "今天有个大顾客在我这里订了一些菜，包括什么砂锅煨鹿筋,鸡丝银耳,天香鲍鱼,烤鹿脯之类的，可是做这些菜可用的材料已经快没有了。", portrait = "\\Head\\城镇\\路人\\015.Img", id = "3c9d07ab90730097d1fc1698")
+            @14 say("老赵", "还差<color=255,128,0>鹿筋</color>，<color=255,128,0>银耳</color>，<color=255,128,0>鹿脯</color>。我着急啊！你能不能帮我去找一些来！感激不尽啊！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "89fe34cab798d5e0ae31a74d")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "eab0f935c0ec94aedc2d8c28", [1 => ("ec87c6615f0533ad58bf57fb", "愿意"), 2 => ("e4679f541c5999aff5b07891", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("老赵", "啊！真是太好了！先谢谢你了！请你一定尽快帮我收齐这些东西！听说在<color=255,128,0>天目山</color>有，你去看看吧。", portrait = "\\Head\\城镇\\路人\\015.Img", id = "74fee4acfba71515b95046d5")
+                @19 SetTaskVar($厨师佐料, 1)
+                @20 AddTaskLog("厨师佐料")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @27 if ($厨师佐料 == 1) {
+            @28 GetItem("鹿筋", 10, $lj)
+            @29 GetItem("银耳", 10, $ye)
+            @30 GetItem("鹿脯", 10, $lp)
+            @31 if ($lj < 10) {
+                @32 say("老赵", "少侠，鹿筋好像还不够！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "aba234e411e073b68455e0e7")
+                @33 return
+            } @34
+            @35 if ($ye < 10) {
+                @36 say("老赵", "少侠，银耳好像还不够！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "280e1aa8cdb204eaaf5a82a1")
+                @37 return
+            } @38
+            @39 if ($lp < 10) {
+                @40 say("老赵", "少侠，鹿脯好像还不够！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "2794902cf7704d82bc73d4a3")
+                @41 return
+            } @42
+            @43 say("老赵", "这么快就找齐了，真是不简单啊！真是太感谢你了。", portrait = "\\Head\\城镇\\路人\\015.Img", id = "7140eb6a6516f49c005d6c28")
+            @45 run_task("\\Task\\杭州城\\厨师的奖励.txt", target = "task\\杭州城\\厨师的奖励.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @49 if ($厨师佐料 >= 2) {
+            @50 say("老赵", "多谢少侠帮忙", portrait = "\\Head\\城镇\\路人\\015.Img", id = "ca07482084b4188b7c21458f")
+            @51 return
+        } @52
+    } @54
+}

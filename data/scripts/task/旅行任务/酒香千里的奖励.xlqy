@@ -1,0 +1,38 @@
+// Migrated from task\旅行任务\酒香千里的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/酒香千里的奖励.txt", sha256 = "7022457b314f8dfa43f3c4015e9ebe1db133bc7d52f6b9665cedbece31e969e0", bytes = 685, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\酒香千里的奖励.txt" vpath "\\Task\\旅行任务\\酒香千里的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($酒香千里)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($酒香千里 == 0) {
+            @16 AddTeamLog($酒香千里)
+            @17 SetTeamVar($酒香千里, 1)
+            @18 SetTeamLog($酒香千里, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @20 return
+        } @21
+        @23 GetTaskVar($酒香千里)
+        @24 if ($酒香千里 == 1) {
+            @25 GetItem("玫瑰红配方", 1, $tmp)
+            @26 if ($tmp < 1) {
+                @27 return
+            } @28
+            @31 TakeItem("玫瑰红配方", 1)
+            @32 SetTeamVar($酒香千里, 2)
+        } @33
+        @35 if ($酒香千里 == 2) {
+            @36 GiveItem("比翼双飞符", 2)
+            @37 SetTaskVar($酒香千里, 3)
+            @38 SetTaskLog($酒香千里, 2)
+            @39 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @41 return
+        } @42
+    } @44
+}

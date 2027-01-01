@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\忘恩负义.txt
+#[source(path = "Usr/GameServer/Task/删除任务/忘恩负义.txt", sha256 = "f668b18812a938f80ed4e00d6791a01f32cd5af4bb44386ddb52b56529fd29bf", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\忘恩负义.txt" vpath "\\Task\\删除任务\\忘恩负义.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($忘恩负义)
+        @3 if ($忘恩负义 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($忘恩负义)
+        @8 SetTaskVar($忘恩负义, 0)
+        @9 SendMsgToSpc("忘恩负义已删除")
+    } @10
+}

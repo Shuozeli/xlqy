@@ -1,0 +1,14 @@
+// Migrated from talk\主角\红名传送符.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\红名传送符.txt", sha256 = "1f17942e390dacd84a853b28e3ffb714dc0a19ee48b54bc224eeefab7df367ea", bytes = 191, encoding = "gb18030")]
+on_talk npc("主角/红名传送符") id "talk\\主角\\红名传送符.txt" vpath "\\Talk\\主角\\红名传送符.txt" {
+    @1 proc Main {
+        @2 InputValue("输入玩家名称", 16)
+        @3 GetInput($Name)
+        @4 CompString($Name, "", $empty)
+        @5 if ($empty == 0) {
+            @6 return
+        } @7
+        @8 SetTaskStr($Name)
+        @9 run_task("\\Task\\特殊道具\\红名传送符.txt", target = "task\\特殊道具\\红名传送符.txt", resolution = "resolved")
+    } @10
+}

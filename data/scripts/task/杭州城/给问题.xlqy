@@ -1,0 +1,17 @@
+// Migrated from task\杭州城\给问题.txt
+#[source(path = "Usr/GameServer/Task/杭州城/给问题.txt", sha256 = "bf646459600050fc3d74d8d062ffde676687c6414b5e6e5c34548dcf7c9e88d6", bytes = 267, encoding = "utf-8-sig")]
+script server "task\\杭州城\\给问题.txt" vpath "\\Task\\杭州城\\给问题.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-02-10 10:00", $tmp)
+        @3 if ($tmp < 0) {
+            @4 SendMsgToSpc("非活动时间。")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-02-13 09:00", $tmp)
+        @8 if ($tmp > 0) {
+            @9 SendMsgToSpc("非活动时间。")
+            @10 return
+        } @11
+        @13 GiveAwardItem(1800, "题卷", 1)
+    } @15
+}

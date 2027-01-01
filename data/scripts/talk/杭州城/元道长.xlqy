@@ -1,0 +1,36 @@
+// Migrated from talk\杭州城\元道长.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/元道长.txt", sha256 = "d018c897b5add72977b04c75e6a7602e8b2d88a54ddab66b7ce2dd33527ee3ca", bytes = 2034, encoding = "utf-8-sig")]
+on_talk npc("杭州城/元道长") id "talk\\杭州城\\元道长.txt" vpath "\\Talk\\杭州城\\元道长.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 say("元道长", "此次活动需要等级在20级以上才可参加。", portrait = "\\Head\\城镇\\特色\\016.Img", id = "2549c9c00f1e1d0328049e99")
+            @5 return
+        } @6
+        @7 say("元道长", "七月十五为中元节,又到了一年一度的鬼节了。此期间鬼门关大门常开不闭，众鬼可以出游人间。", portrait = "\\Head\\城镇\\特色\\016.Img", id = "611b8848723744535ad1ed2d")
+        @8 say("主角", "道长，道长！听说杭州城有鬼怪出现？是真的吗？", portrait = "主角", id = "7567f376d08becdf42a39aed")
+        @9 say("元道长", "无量天尊！中元节嘛，当然是真的了。", portrait = "\\Head\\城镇\\特色\\016.Img", id = "93e0f2bec822b6d494dd735c")
+        @10 say("主角", "好！我这就要去消灭它们。", portrait = "主角", id = "4db47afcd97a99929e6f8042")
+        @11 say("元道长", "不可，不可啊。只希望它们能超登三善道，超生西方极乐世界去享受大。必定有些可怜的鬼怪，因种种原因无法超度，还望你能帮它们一把。", portrait = "\\Head\\城镇\\特色\\016.Img", id = "1d94bada834f12a4d68ccec9")
+        @12 say("主角", "哦，原来是这样啊！那我应该如何做才能帮它们呢？", portrait = "主角", id = "8ba2b3ba77385af776dc76fc")
+        @13 say("元道长", "若知其心，必明其言。必须变成和它一样才知道它的想法。你完全可以通过动物变身符或怪物变身符变化其模样。如若你没有这两个符，可以用仙侣结兑换。1个仙侣结兑换1个变身符。", portrait = "\\Head\\城镇\\特色\\016.Img", id = "e7d3f695655ff0e63d52fcb4")
+        @14 say("元道长", "每次最少兑换10个变身符，你是来兑换符的吗？？", portrait = "\\Head\\城镇\\特色\\016.Img", id = "1afeab4b6531b665ae64630f")
+        @15 prompt_choice(speaker = "主角", portrait = "主角", id = "b8d58dadd205beadc80ad778", [1 => ("719acb13f7ce71d64f71d3f2", "1、我是来兑换10个怪物变身符的。"), 2 => ("de9b57ceb312a07476f73014", "2、我是来兑换10个动物变身符的。"), 3 => ("75207f9ced4f2500892f48be", "3、我就是随便看看的。")])
+        @16 GetItem("仙侣结", 10, $仙侣结)
+        @17 if ($仙侣结 < 10) {
+            @18 say("元道长", "你的仙侣结数目不够10个。", portrait = "\\Head\\城镇\\特色\\016.Img", id = "be8ef0cac29149fc4a17dd07")
+            @19 return
+        } @20
+        @21 read_choice($S)
+        @22 if ($S == 1) {
+            @23 say("元道长", "这是你要的怪物变身符。", portrait = "\\Head\\城镇\\特色\\016.Img", id = "6b92c819ce16849ddcff41b7")
+            @24 run_task("\\Task\\活动\\兑换怪物变身符.txt", target = "task\\活动\\兑换怪物变身符.txt", resolution = "resolved")
+            @25 return
+        } @26
+        @27 if ($S == 2) {
+            @28 say("元道长", "这是你要的动物变身符。", portrait = "\\Head\\城镇\\特色\\016.Img", id = "656d0a7d3df27a0d209ad879")
+            @29 run_task("\\Task\\活动\\兑换动物变身符.txt", target = "task\\活动\\兑换动物变身符.txt", resolution = "resolved")
+            @30 return
+        } @31
+    } @32
+}

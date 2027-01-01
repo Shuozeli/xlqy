@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\此恨无期.txt
+#[source(path = "Usr/GameServer/Task/删除任务/此恨无期.txt", sha256 = "71f072fe6d54da116372c059eeeb69d100c753d5dfcf322e40f349fa3edaff5e", bytes = 228, encoding = "utf-8-sig")]
+script server "task\\删除任务\\此恨无期.txt" vpath "\\Task\\删除任务\\此恨无期.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($此恨无期)
+        @3 if ($此恨无期 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($此恨无期)
+        @8 SetTaskVar($此恨无期, 0)
+        @9 SendMsgToSpc("此恨无期已删除")
+    } @10
+}

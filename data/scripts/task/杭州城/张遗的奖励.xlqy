@@ -1,0 +1,36 @@
+// Migrated from task\杭州城\张遗的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/张遗的奖励.txt", sha256 = "76593f0cc7991ea236e932a2756f673bc8f8186c9f6d3ef829b1bd04eb1be0f5", bytes = 516, encoding = "utf-8-sig")]
+script server "task\\杭州城\\张遗的奖励.txt" vpath "\\Task\\杭州城\\张遗的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 return
+        } @5
+        @6 GetTaskLog($红眼魅)
+        @7 if ($红眼魅 == 0) {
+            @8 SetTaskLog($红眼魅, 1)
+            @9 SetTaskVar($红眼魅, 2)
+            @10 return
+        } @11
+        @12 if ($红眼魅 == 1) {
+            @13 GetKillNum($张遗)
+            @14 if ($张遗 < 1) {
+                @15 return
+            } @16
+            @17 SetTaskLog($红眼魅, 2)
+            @18 SetTaskVar($红眼魅, 3)
+            @19 return
+        } @20
+        @21 if ($红眼魅 == 2) {
+            @22 GetItem("血红眼珠", 1, $hyz)
+            @23 if ($hyz < 1) {
+                @24 return
+            } @25
+            @26 TakeItem("血红眼珠", 1)
+            @27 SetTaskLog($红眼魅, 3)
+            @28 SetTaskVar($红眼魅, 4)
+            @29 DelKillNpc("张遗")
+            @30 return
+        } @31
+    } @32
+}

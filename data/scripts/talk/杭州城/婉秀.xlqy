@@ -1,0 +1,57 @@
+// Migrated from talk\杭州城\婉秀.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/婉秀.txt", sha256 = "7d3aed19640184abf90492e138f4621eb99e824b4c714e00573a8b810e6d8cff", bytes = 2382, encoding = "utf-8-sig")]
+on_talk npc("杭州城/婉秀") id "talk\\杭州城\\婉秀.txt" vpath "\\Talk\\杭州城\\婉秀.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 31) {
+            @5 say("婉秀", "咦......", portrait = "head\\城镇\\小姐\\027.Img", id = "9dc498fb795d69cf075a1e5d")
+            @6 return
+        } @7
+        @8 GetTaskLog("瘟疫的恐慌", $tmp)
+        @9 if ($tmp >= 3) {
+            @10 say("婉秀", "少侠果然英勇。", portrait = "head\\城镇\\小姐\\027.Img", id = "aefc2413a567a306058cfe0a")
+            @11 return
+        } @12
+        @14 if ($瘟疫的恐慌 == 0) {
+            @15 say("婉秀", "我们村里最近死了很多人!我爸爸妈妈也去世了!", portrait = "head\\城镇\\小姐\\027.Img", id = "9f1e36d07876bf2c73929f4f")
+            @16 say("主角", "为什么呢？", portrait = "主角", id = "741edd1be1c777cbcd7c9021")
+            @17 say("婉秀", "最开始的时候是因为村里的鸡得了鸡瘟，而有人吃了得了病的鸡。现在村里还在继续死人。真不知道该怎么办才好!", portrait = "head\\城镇\\小姐\\027.Img", id = "71810ba1a51bb0ec8ffd7655")
+            @18 say("主角", "为什么不请大夫来医治呢？", portrait = "主角", id = "7835cf28088e4ecf05ed6f63")
+            @19 say("婉秀", "唉，请了，可是要么就是要收很多钱才来我们村很穷没有钱给他，要么就是根本不来。所以我们也没办法。少侠，你能不能帮我们去找一找一个叫<color=255,128,64>无为</color>的道长，听说他有专门治瘟疫的药方？", portrait = "head\\城镇\\小姐\\027.Img", id = "7cb6ea7a7e6c7d98bc5d84da")
+            @20 prompt_choice(speaker = "主角", portrait = "主角", id = "fc4402e2ea2ffbf23ff2bdc3", [1 => ("dd8a5230437dbca6ea98eaf3", "好吧，我这就去！"), 2 => ("db61f58749eb3b577c53f5ff", "虽然很不幸，可我确实没时间！")], args = ["主角", "主角", "好吧，我这就去！", "虽然很不幸，可我确实没时间！", ""])
+            @21 read_choice($Sel)
+            @22 if ($Sel == 1) {
+                @23 AddTaskLog("瘟疫的恐慌")
+                @24 SetTaskVar($瘟疫的恐慌, 1)
+                @25 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @26 say("主角", "不知道这个无为道长身居何处呢？", portrait = "主角", id = "5d4730e745dc6b1195c35543")
+                @27 say("婉秀", "在<color=255,128,64>七星洞</color>就可以找到他.", portrait = "head\\城镇\\小姐\\027.Img", id = "3b0277c560fa049742951758")
+                @28 return
+            } @29
+            @30 if ($Sel == 2) {
+                @31 say("婉秀", "不知道这场瘟疫要延续到何时啊！", portrait = "head\\城镇\\小姐\\027.Img", id = "e3256dde175bc8ec6bf3eb01")
+                @32 return
+            } @33
+            @34 return
+        } @35
+        @39 if ($瘟疫的恐慌 < 3) {
+            @40 say("婉秀", "还没找到无为道长么？", portrait = "head\\城镇\\小姐\\027.Img", id = "a74702d9be5592bb65c993b0")
+            @41 return
+        } @42
+        @44 if ($瘟疫的恐慌 == 3) {
+            @45 GetItem("无为道长的药包", 1, $tmp)
+            @47 if ($tmp < 1) {
+                @48 say("婉秀", "咦...无为道长的药包呢，别是丢了吧？！", portrait = "head\\城镇\\小姐\\027.Img", id = "f5dbd8ab70f93263fb618212")
+                @49 return
+            } @50
+            @51 say("主角", "这是无为道长配制的药方，把它们一起用水煎了，喝了就会好了!再就是将死掉的鸡都埋了，千万不能再吃那些有病的鸡了！", portrait = "主角", id = "28c59b606abb7c087d0d0304")
+            @52 say("婉秀", "辛苦少侠了！这回村里人有救了！", portrait = "head\\城镇\\小姐\\027.Img", id = "bf7072e06956e310a6ee40d0")
+            @53 run_task("\\Task\\杭州城\\瘟疫3.txt", target = "task\\杭州城\\瘟疫3.txt", resolution = "resolved")
+            @54 return
+        } @55
+        @56 if ($瘟疫的恐慌 > 3) {
+            @57 say("婉秀", "村里人都好起来了!", portrait = "head\\城镇\\小姐\\027.Img", id = "7a3a95711bec51b1d4f8c670")
+            @58 return
+        } @59
+    } @60
+}

@@ -102,19 +102,6 @@ def changed_files() -> dict[Path, str]:
         if (after := dump(data)) != before:
             changed[path] = after
 
-    path = ROOT / "data/tasks/task_ir.json"
-    before = path.read_text(encoding="utf-8")
-    data = json.loads(before)
-    for definition in data["task_definitions"]:
-        for section in definition["sections"]:
-            for entry in section["entries"]:
-                text = wanted.get(definition["id"].strip(), {}).get(int(section["name"])) \
-                    if section["name"].isdigit() else None
-                if entry["key"] == "奖励" and text is not None:
-                    entry["value"] = text
-    if (after := dump(data)) != before:
-        changed[path] = after
-
     before = ENGLISH.read_text(encoding="utf-8")
     catalogue = json.loads(before)
     entries = {entry["key"]: entry for entry in catalogue["entries"]}

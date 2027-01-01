@@ -1,0 +1,13 @@
+// Migrated from talk\地坎\迷宫小妖.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\地坎\\迷宫小妖.txt", sha256 = "714c148b42fc7e2063bb3ecc0f13900e7358ebf8f6c409a78cc36b920b51d398", bytes = 216, encoding = "gb18030")]
+on_talk npc("地坎/迷宫小妖") id "talk\\地坎\\迷宫小妖.txt" vpath "\\Talk\\地坎\\迷宫小妖.txt" {
+    @1 proc Main {
+        @3 say("迷宫小妖", "少侠可是要回杭州城？", portrait = "\\head\\邪派\\弟子\\003.Img", id = "cac09e72cad3eb4ce772e0fe")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "2a1a84b383f190bf8a692d09", [1 => ("511e9cd6462320792d2eb797", "正是"), 2 => ("9dbd44d5e0c318d671a9d50e", "一会再回去")], args = ["主角", "主角", "正是", "一会再回去", ""])
+        @5 read_choice($s)
+        @6 if ($s == 2) {
+            @7 return
+        } @8
+        @9 run_task("\\task\\活动\\传回杭州城.txt", target = "task\\活动\\传回杭州城.txt", resolution = "resolved")
+    } @11
+}

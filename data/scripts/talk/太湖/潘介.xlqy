@@ -1,0 +1,93 @@
+// Migrated from talk\太湖\潘介.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/潘介.txt", sha256 = "e9cfbfcb0eabb579bba8336489657cd61021fbc125b31f82cfb0d1dda61884d6", bytes = 3572, encoding = "utf-8-sig")]
+on_talk npc("太湖/潘介") id "talk\\太湖\\潘介.txt" vpath "\\Talk\\太湖\\潘介.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 41) {
+            @4 say("潘介", "真是个不成器的畜牲.", portrait = "\\Head\\城镇\\老人\\004.Img", id = "cb67b1f0be79a7823ca98ec1")
+            @5 return
+        } @6
+        @8 if ($不肖之子 < 1) {
+            @9 say("潘介", "真是个不成器的畜牲.", portrait = "\\Head\\城镇\\老人\\004.Img", id = "a7895f97b01c510fc5d58f85")
+            @10 say("主角", "究竟什么事?老爷子发这么大的火.", portrait = "主角", id = "157133f6478b97c7f59fddbd")
+            @11 say("潘介", "我的独子潘俊不学古玩生意,不管我的家业,却整天喜欢在太湖湖底摸鱼.我怎么叫他都不肯出来,真是气死老夫了!你来帮老夫教训他一顿如何?", portrait = "\\Head\\城镇\\老人\\004.Img", id = "f365cfa44b203b07b266bb65")
+            @12 prompt_choice(speaker = "主角", portrait = "主角", id = "dced50dd0aaa445795dc654a", [1 => ("ae323672a6e41bf65c3325fc", "好吧,我正想看看令公子是怎样的人."), 2 => ("22eee9caca5a042099a92e18", "这是你的家事,我不方便管.")], args = ["主角", "主角", "好吧,我正想看看令公子是怎样的人.", "这是你的家事,我不方便管.", ""])
+            @13 read_choice($Sel)
+            @14 if ($Sel == 1) {
+                @15 say("主角", "我下去看看,到底令公子怎么想的.", portrait = "主角", id = "2ddfda4445a972c7db743f40")
+                @16 say("潘介", "替老夫好好教训这个畜牲一顿!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "ce6c68be95fd8815d4f0a3df")
+                @17 SetTaskVar($不肖之子, 1)
+                @18 AddTaskLog("不肖之子")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 return
+            } @21
+            @22 if ($Sel == 2) {
+                @23 say("潘介", "哼!老夫就在这等他上来!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "40b58ff345be88f16a095323")
+                @24 return
+            } @25
+            @26 return
+        } @27
+        @29 if ($不肖之子 == 1) {
+            @30 say("潘介", "快去教训这个畜牲!不必手下留情!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "6b77f56fd607f76a0746adca")
+            @31 return
+        } @32
+        @34 if ($不肖之子 == 2) {
+            @35 say("潘介", "快去教训这个畜牲!不必手下留情!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "187acab9a3cec660f03fbcaf")
+            @36 return
+        } @37
+        @39 if ($不肖之子 == 3) {
+            @40 say("潘介", "什么?潘海平?这个小畜牲,还敢擅自改名,他只要出了水面老夫非打断他的腿.", portrait = "\\Head\\城镇\\老人\\004.Img", id = "0bf99f8c47a2d434e582f44b")
+            @41 run_task("\\Task\\杭州城\\潘介的奖励.txt", target = "task\\杭州城\\潘介的奖励.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @45 if ($不肖之子 > 3) {
+            @46 GetLevel($L)
+            @47 if ($L < 42) {
+                @48 say("潘介", "老夫就在这等他上来!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "362b2ba978dafa9a000cb50a")
+                @49 return
+            } @50
+            @51 if ($浪子回头 < 1) {
+                @52 say("潘介", "气……气死老……老夫了,畜……畜牲!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "c9d3563f9caa0194a3e8018d")
+                @53 say("主角", "老爷子您消消火,别气坏了身子.", portrait = "主角", id = "07ec64368ad72e50a2844c1d")
+                @54 say("潘介", "我在这等……等了多日,受了风……风寒,年……年纪……大了,怕是不……不行了.你能……能否帮我去……叫那个逆……逆子?我有……有话说.", portrait = "\\Head\\城镇\\老人\\004.Img", id = "ac4b6f781bcfd71a2f25c0e5")
+                @55 prompt_choice(speaker = "主角", portrait = "主角", id = "21465f3131b726e3e2c2883e", [1 => ("08a4f8b72d2b39827151372c", "我这就去,你老人家别急!"), 2 => ("eed5459d08bb02be39a35874", "还要去啊?这个,容我想想再说.")], args = ["主角", "主角", "我这就去,你老人家别急!", "还要去啊?这个,容我想想再说.", ""])
+                @56 read_choice($Sel)
+                @57 if ($Sel == 1) {
+                    @58 say("主角", "老爷子你挺住,我这就去叫潘俊来.", portrait = "主角", id = "7d8268978e743d8384bcf1c3")
+                    @59 SetTaskVar($浪子回头, 1)
+                    @60 AddTaskLog("浪子回头")
+                    @61 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @62 return
+                } @63
+                @64 if ($Sel == 2) {
+                    @65 say("潘介", "你……你干脆替,老……老夫收尸吧!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "3c6b624590616b09932bda74")
+                    @66 return
+                } @67
+            } @68
+            @69 if ($浪子回头 == 1) {
+                @70 say("潘介", "快……快去!我……我撑不住了!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "a4f853271cce9e3889a6a6c6")
+                @71 return
+            } @72
+            @73 if ($浪子回头 == 2) {
+                @74 say("潘介", "快……快去!我……我撑不住了!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "313234e3d1775b1750428216")
+                @75 return
+            } @76
+            @77 if ($浪子回头 == 3) {
+                @78 GetItem("活肺止痰膏", 1, $ztg)
+                @79 if ($ztg < 1) {
+                    @80 say("潘介", "快……快去!我……我撑不住了!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "237604a5ae95917da8364aa4")
+                    @81 return
+                } @82
+                @83 say("潘介", "哼!逆子,还救我做什么?", portrait = "\\Head\\城镇\\老人\\004.Img", id = "ca9da02da69e9cabafa44cd7")
+                @84 say("主角", "老爷子别说话,先把药吃了!", portrait = "主角", id = "d62ab0121af492d82d0bd779")
+                @85 run_task("\\Task\\杭州城\\潘介的奖励.txt", target = "task\\杭州城\\潘介的奖励.txt", resolution = "resolved")
+                @86 return
+            } @87
+            @88 if ($浪子回头 > 3) {
+                @89 say("潘介", "那个逆子来看过我了,总算还有点孝心,不想把老头子气死.", portrait = "\\Head\\城镇\\老人\\004.Img", id = "07e64485124eb461a5fad7f0")
+                @90 say("主角", "浪子回头金不换,老爷子以后多约束他,令郎定能成器.", portrait = "主角", id = "a2a10fd140f687f351cc548b")
+                @91 return
+            } @92
+        } @93
+    } @94
+}

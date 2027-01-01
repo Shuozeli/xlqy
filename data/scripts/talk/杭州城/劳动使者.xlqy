@@ -1,0 +1,17 @@
+// Migrated from talk\杭州城\劳动使者.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\劳动使者.txt", sha256 = "42c4f826cbc1687930ebac933f16f90f4fea47ddf8df545f3b2531a40de691a2", bytes = 685, encoding = "gb18030")]
+on_talk npc("杭州城/劳动使者") id "talk\\杭州城\\劳动使者.txt" vpath "\\Talk\\杭州城\\劳动使者.txt" {
+    @1 proc Main {
+        @2 say("劳动使者", "劳动节快乐啊，年轻人！", portrait = "\\Head\\主角\\女主角\\050.img", id = "f3709ee34ae15be94fdd2fce")
+        @3 say("主角", "节日快乐。节假日没什么事情，我刚好四处转转。", portrait = "主角", id = "c23d968b603173ddad819d91")
+        @4 say("劳动使者", "杭州城外、仙霞岭、天目山、天台山等地有大量未锄草的田地，如果没什么事你就来帮帮忙吧？", portrait = "\\Head\\主角\\女主角\\050.img", id = "7476bbd8538d1388c240a0a8")
+        @5 prompt_choice(speaker = "主角", portrait = "主角", id = "cab25eeda24945a10a7f93db", [1 => ("496b1cc26217e9d6fcf92068", "好啊，反正也没什么事情可以做"), 2 => ("d2a21be93f70062730acb080", "我突然想起来还有点事情要做，回头再联系啊。")], args = ["主角", "主角", "好啊，反正也没什么事情可以做", "我突然想起来还有点事情要做，回头再联系啊。", ""])
+        @6 read_choice($s)
+        @7 if ($s == 1) {
+            @8 say("劳动使者", "现在像你这样乐于助人的年轻人可不多了啊，给你寻宝锄，锄完草说不准有意外的惊喜等着你哦！", portrait = "\\Head\\主角\\女主角\\050.img", id = "e89220189c83a6be17bcd5d3")
+            @9 run_task("\\task\\活动\\领取寻宝锄.txt", target = "task\\活动\\领取寻宝锄.txt", resolution = "missing")
+            @10 return
+        } @11
+        @14 say("劳动使者", "快去帮助需要帮助的人吧", portrait = "\\Head\\主角\\女主角\\050.img", id = "7df7df13ce40f40f81d27632")
+    } @15
+}

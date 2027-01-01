@@ -1,0 +1,29 @@
+// Migrated from talk\奇石洞\玲珑宝盒.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/奇石洞/玲珑宝盒.txt", sha256 = "998d5623d8859cac8ee756059df07dcc83daf93393efce55342430d483bab8c7", bytes = 1019, encoding = "utf-8-sig")]
+on_talk npc("奇石洞/玲珑宝盒") id "talk\\奇石洞\\玲珑宝盒.txt" vpath "\\Talk\\奇石洞\\玲珑宝盒.txt" {
+    @1 proc Main {
+        @2 if ($黄金玲珑 == 1) {
+            @3 say("主角", "终于找到玲珑宝盒,赶紧打开看看.", portrait = "主角", id = "a8ea6e1169a8bede3b8e2cb8")
+            @4 run_task("\\task\\主线任务\\玲珑宝盒之怪.txt", target = "task\\主线任务\\玲珑宝盒之怪.txt", resolution = "resolved")
+            @5 return
+        } @6
+        @7 if ($黄金玲珑 == 2) {
+            @8 GetItem("黄金钥匙", 1, $黄金钥匙)
+            @9 if ($黄金钥匙 < 1) {
+                @10 say("主角", "黄金钥匙放哪了，怎么没有了。", portrait = "主角", id = "07dce740283314fa83920ddc")
+                @11 return
+            } @12
+            @13 FadeOut()
+            @14 say("慧清", "终于得到玲珑盾了.", portrait = "\\head\\正派\\掌门\\014.Img", id = "ea5bdc0b22547fff648f4863")
+            @15 say("慧清", "哈哈!!!终于被我等到了!", portrait = "\\head\\正派\\掌门\\014.Img", id = "b4ae947400bb44a14e8a41e6")
+            @16 say("主角", "啊，慧清？", portrait = "主角", id = "89558772e546d06e56bcd603")
+            @17 say("慧清", "不错就是我!玲珑盾是我的!~", portrait = "\\head\\正派\\掌门\\014.Img", id = "c3048230b460df3a04b684c8")
+            @18 say("主角", "那要看你的本事了，慧明大师让我见到你就清理门户!", portrait = "主角", id = "d9390e16606dc6f54b137a46")
+            @19 say("慧清", "哼!痴人说梦!本尊这段时间已经练成了一变魔身。凭你别做梦了!", portrait = "\\head\\正派\\掌门\\014.Img", id = "90f42ed56898e5d69f8a94a7")
+            @20 FadeIn()
+            @21 run_task("\\task\\主线任务\\玲珑宝盒之怪.txt", target = "task\\主线任务\\玲珑宝盒之怪.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @24 say("", "箱子里有一个神秘的宝盒。", id = "c859d4660dec6016968c5b25")
+    } @25
+}

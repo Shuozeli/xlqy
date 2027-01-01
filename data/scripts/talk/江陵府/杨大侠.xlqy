@@ -1,0 +1,18 @@
+// Migrated from talk\江陵府\杨大侠.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/杨大侠.txt", sha256 = "f16f67a7a3c430f165993b19ebe33850cbc25635c89d25733d8f1e36130ce18d", bytes = 638, encoding = "utf-8-sig")]
+on_talk npc("江陵府/杨大侠") id "talk\\江陵府\\杨大侠.txt" vpath "\\Talk\\江陵府\\杨大侠.txt" {
+    @1 proc Main {
+        @2 Random($杨大侠, 2)
+        @3 if ($杨大侠 == 1) {
+            @4 say("主角", "你怎么一个人在这里站着？", portrait = "主角", id = "f0f10851b95e44806130fec5")
+            @5 say("杨大侠", "唉，昨天晚上我喝醉酒说错话了，老婆不让我进门。", portrait = "\\head\\城镇\\公子\\006.img", id = "e647c0a31881c52f46f989b7")
+            @6 say("主角", "你说了什么？", portrait = "主角", id = "a14fc2e2dd363201c1c79713")
+            @7 say("杨大侠", "我真该死！我酒后失言，把我打算将来再娶个妾室的想法告诉我老婆了。", portrait = "\\head\\城镇\\公子\\006.img", id = "b0e402af66bc2c23d0ca0219")
+            @8 return
+        } @9
+        @10 if ($杨大侠 == 2) {
+            @11 say("杨大侠", "每次来这里总是能听到湖中心的岛上那人长嘘短叹，似乎有什么伤心之事。", portrait = "\\head\\城镇\\公子\\006.img", id = "51298574361177f3cf600d97")
+            @12 return
+        } @13
+    } @14
+}

@@ -8,6 +8,7 @@ script server "task\\主线任务\\风花雪月奖励.txt" vpath "\\Task\\主线
         } @5
         @6 GetTeamNum($人数)
         @7 if ($人数 != 2) {
+            @8 TellTwoPersonQuest()
             @8 return
         } @9
         @10 GetTaskLog($魔种初踪)

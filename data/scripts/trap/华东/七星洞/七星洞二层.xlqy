@@ -1,0 +1,13 @@
+// Migrated from trap\华东\七星洞\七星洞二层.txt
+#[source(path = "Usr/GameServer/Trap/华东/七星洞/七星洞二层.txt", sha256 = "97e870f9a8cac7add2fadfa65441b26b55e192b8eaef412362f1cdfffefc6194", bytes = 159, encoding = "utf-8-sig")]
+script server "trap\\华东\\七星洞\\七星洞二层.txt" vpath "\\Trap\\华东\\七星洞\\七星洞二层.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("守阵一族--宝星", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 LoadMap("\\map\\华东\\七星洞二层.map")
+        @7 Stand(1776, 770, 7)
+        @8 FadeIn()
+    } @9
+}

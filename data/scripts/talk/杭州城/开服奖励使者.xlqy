@@ -1,0 +1,17 @@
+// Migrated from talk\杭州城\开服奖励使者.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\开服奖励使者.txt", sha256 = "b057dbc491daeec943000c6a16a568adabfb23d154ec060e11fcb62e47bb6ad8", bytes = 421, encoding = "gb18030")]
+on_talk npc("杭州城/开服奖励使者") id "talk\\杭州城\\开服奖励使者.txt" vpath "\\Talk\\杭州城\\开服奖励使者.txt" {
+    @1 proc Main {
+        @3 say("开服奖励使者", "巅峰新服务器开放已经一个月了，而个人冲级及帮派冲级活动的结果已经放出，玩家可以到我处领取个人冲级的比赛奖励，及帮派冲级的帮众奖励", portrait = "\\Head\\天宫\\036.img", id = "afe821d009cbd775ab07ebaf")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "9df67ed5018ff6815712ada1", [1 => ("1503d6680d85a9cb1886ca29", "领取个人冲级比赛奖励的"), 2 => ("4ef72fb6baa32495353f9610", "领取帮派冲级奖励")], args = ["主角", "主角", "领取个人冲级比赛奖励的", "领取帮派冲级奖励", ""])
+        @5 read_choice($s)
+        @6 if ($s == 1) {
+            @7 run_task("\\Task\\活动\\个人冲级奖励.txt", target = "task\\活动\\个人冲级奖励.txt", resolution = "resolved")
+            @8 return
+        } @9
+        @10 if ($s == 2) {
+            @11 run_task("\\Task\\活动\\帮派冲级奖励.txt", target = "task\\活动\\帮派冲级奖励.txt", resolution = "resolved")
+            @12 return
+        } @13
+    } @16
+}

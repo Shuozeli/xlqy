@@ -1,0 +1,60 @@
+// Migrated from talk\衡山\樵夫周.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/衡山/樵夫周.txt", sha256 = "a597650d45edaeda70adf174d3f09c4f56365210c781da21d8508b863909457d", bytes = 2883, encoding = "utf-8-sig")]
+on_talk npc("衡山/樵夫周") id "talk\\衡山\\樵夫周.txt" vpath "\\Talk\\衡山\\樵夫周.txt" {
+    @1 proc Main {
+        @4 GetClassLevel($cl)
+        @5 if ($cl < 1) {
+            @6 return
+        } @7
+        @9 if ($引蛇出洞 < 3) {
+            @10 return
+        } @11
+        @13 if ($同室操戈 == 1) {
+            @14 say("樵夫周", "这位少侠要买柴吗？一担三十文。", portrait = "\\head\\城镇\\路人\\038.img", id = "b16946d37134df1979ac2f07")
+            @15 say("主角", "柴我不买，人倒是要打听一个", portrait = "主角", id = "c0796056208e0894784338a5")
+            @16 say("樵夫周", "不买柴就不要妨碍我做生意！", portrait = "\\head\\城镇\\路人\\038.img", id = "db470fb9a082c1f34f545d0c")
+            @17 say("主角", "寒冰尸魔是阁下什么人？", portrait = "主角", id = "12382955c0ac5b3b5781cf20")
+            @18 say("樵夫周", "我是个樵夫，不认识这些鬼呀神的，你给我出去！？", portrait = "\\head\\城镇\\路人\\038.img", id = "fdaf895273b3dfd7468e8277")
+            @19 say("主角", "你既然是樵夫，为何院子里有这许多鸽子毛？", portrait = "主角", id = "5ff979f3be0720516e43b284")
+            @20 say("樵夫周", "深山到处有野鸟，这和你有什么关系", portrait = "\\head\\城镇\\路人\\038.img", id = "86e46bf23c72ce803b1b9ae0")
+            @21 say("主角", "敬酒不吃吃罚酒！那就受死吧！", portrait = "主角", id = "830366d129e1614aa2fdcd29")
+            @22 say("樵夫周", "跟我撒野！关门，放狗！", portrait = "\\head\\城镇\\路人\\038.img", id = "794bac58dbb229a2836a2177")
+            @23 ResetKillNum($雷兽)
+            @24 run_task("\\Task\\主线任务\\同室操戈.txt", target = "task\\主线任务\\同室操戈.txt", resolution = "resolved")
+            @25 return
+        } @26
+        @28 if ($同室操戈 == 2) {
+            @29 if ($雷兽 < 2) {
+                @30 say("樵夫周", "你往哪里逃,看我的雷兽的厉害.", portrait = "\\head\\城镇\\路人\\038.img", id = "84c6f70b1b42b09975f1498a")
+                @31 run_task("\\Task\\主线任务\\同室一.txt", target = "task\\主线任务\\同室一.txt", resolution = "resolved")
+                @32 return
+            } @33
+            @34 say("主角", "这是魔界的妖犬！你还敢说自己是个樵夫？", portrait = "主角", id = "1d70f0ef619743fc15a6f316")
+            @35 say("樵夫周", "哈哈哈，哈哈哈！", portrait = "\\head\\城镇\\路人\\038.img", id = "f636d14fce1c696c1c7cac35")
+            @36 say("主角", "你笑什么？", portrait = "主角", id = "00f17b952035a9b449cfbb6b")
+            @37 say("樵夫周", "我笑你无事生非枉送命，直接买担柴就走人不是挺好吗？非要多管闲事，今天只好送你一程！", portrait = "\\head\\城镇\\路人\\038.img", id = "1a7aac41890d98e25e4eabaa")
+            @38 NpcAttack("樵夫周")
+            @39 ResetKillNum($樵夫周)
+            @40 run_task("\\Task\\主线任务\\同室操戈.txt", target = "task\\主线任务\\同室操戈.txt", resolution = "resolved")
+            @41 return
+        } @42
+        @44 if ($同室操戈 == 3) {
+            @45 if ($樵夫周 < 1) {
+                @46 say("樵夫周", "你……", portrait = "\\head\\城镇\\路人\\038.img", id = "4c004dec1e83f038f24844ab")
+                @47 NpcAttack("樵夫周")
+                @48 return
+            } @49
+            @50 say("樵夫周", "厉害，果然是有备而来！不过你休想从我这得到任何消息！", portrait = "\\head\\城镇\\路人\\038.img", id = "06924f561e13cf9726c92c22")
+            @51 say("主角", "住手！", portrait = "主角", id = "0a5d42fe31d11767601bfd0b")
+            @52 AddEffect("\\Skill\\效果\\任务\\008.txt")
+            @53 say("主角", "想死！没那么容易！跟我去见五损魔君！", portrait = "主角", id = "22b437919f43ae616f5532b3")
+            @54 say("樵夫周", "你，你们是朱雀凶鬼的人！大家同属魔界中人，为何与我们过不去！", portrait = "\\head\\城镇\\路人\\038.img", id = "fb39ef4a0b1243bfc3a9b5c0")
+            @55 say("主角", "各为其主，无须与你废话！不肯说出寒冰尸魔的藏身处就把你带回去，五损魔君自然有手段让你招供！！", portrait = "主角", id = "7ae84a71e5c15bdd99a85614")
+            @56 say("樵夫周", "我说！我说！千万别把我交给那个魔头！寒冰尸魔藏在何处我并不知晓，我的任务是收发信件，转交给西边小院里的洒扫丫鬟。", portrait = "\\head\\城镇\\路人\\038.img", id = "c7f49f4de8fbbcc654982e9d")
+            @57 say("主角", "还有呢？", portrait = "主角", id = "dd1ac2387e2e2ba8558d1296")
+            @58 say("樵夫周", "我只知道这些，如有半点虚言，不得好死！", portrait = "\\head\\城镇\\路人\\038.img", id = "83feb06cad21babf8e537958")
+            @59 run_task("\\Task\\主线任务\\同室操戈.txt", target = "task\\主线任务\\同室操戈.txt", resolution = "resolved")
+            @60 return
+        } @61
+    } @63
+}

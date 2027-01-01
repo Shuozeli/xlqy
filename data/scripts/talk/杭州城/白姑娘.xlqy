@@ -1,0 +1,57 @@
+// Migrated from talk\杭州城\白姑娘.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/白姑娘.txt", sha256 = "421d48a195790cc69e65dcb7a7cf9d88a072445a6c94fb8a1fe00b6855745ed9", bytes = 2343, encoding = "utf-8-sig")]
+on_talk npc("杭州城/白姑娘") id "talk\\杭州城\\白姑娘.txt" vpath "\\Talk\\杭州城\\白姑娘.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 22) {
+            @4 say("白姑娘", "好可怕的梦哦，吓死我了~", portrait = "\\head\\邪派\\新增\\017.Img", id = "14eb48943ca70033f02cdf48")
+            @5 return
+        } @6
+        @7 GetTaskLog("噩梦醒来", $tmp)
+        @8 if ($tmp >= 2) {
+            @9 say("白姑娘", "多谢你的帮忙。我已经好了。", portrait = "\\head\\邪派\\新增\\017.Img", id = "73bfe6856019b7df0fbe5f5d")
+            @10 return
+        } @11
+        @12 if ($噩梦醒来 == 0) {
+            @13 say("白姑娘", "好可怕的梦哦，吓死我了，我说什么也不一个人在家了，呜呜呜...", portrait = "\\head\\邪派\\新增\\017.Img", id = "e345cdb615f3caf5c8841298")
+            @14 say("主角", "发生什么事了，为何如此害怕呢？", portrait = "主角", id = "f3cf8bca446735f09cee5cbc")
+            @15 say("白姑娘", "我昨天晚上做了一个梦，梦见我外出被一群野兽围攻，它们聚在我周围，好不停的发出声音，象人在说话一样，紧接着一群野兽聚在一起幻化成一个人不人鬼不鬼的东西，乱乱的头发，青面獠牙，声称要索我的命...", portrait = "\\head\\邪派\\新增\\017.Img", id = "336ff1583d0bc30f5f0710be")
+            @16 say("主角", "哇，真的有这种事呀！", portrait = "主角", id = "88c5a42e6e374822469807cb")
+            @17 say("白姑娘", "我总觉得这个家伙要害我，只有除掉它们我才能安心，少侠能帮助我吗？", portrait = "\\head\\邪派\\新增\\017.Img", id = "e50bf18b2fc435432525dae7")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "bc7a0eea43b815e2cc8111c4", [1 => ("2e35161ce713dfb5a832486e", "好吧，我帮你除掉它们"), 2 => ("ac2dd19ff625887d500b9596", "才不信你说的呢")], args = ["主角", "主角", "好吧，我帮你除掉它们", "才不信你说的呢", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("白姑娘", "你只要到雁荡山帮我除掉20只斑纹虎和15只白狼就可以了！", portrait = "\\head\\邪派\\新增\\017.Img", id = "9f409f9e10258a6dbff002da")
+                @22 say("主角", "好的，我知道了", portrait = "主角", id = "0eedee9330138f00e0257da8")
+                @23 ResetKillNum($斑纹虎)
+                @24 ResetKillNum($白狼)
+                @25 AddTaskLog("噩梦醒来")
+                @26 run_task("\\Task\\杭州城\\白姑娘的奖励.txt", target = "task\\杭州城\\白姑娘的奖励.txt", resolution = "resolved")
+                @27 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @28 return
+            } @29
+            @30 if ($Sel == 2) {
+                @31 say("白姑娘", "呜呜，我说的是真的，你怎么就不信呢！", portrait = "\\head\\邪派\\新增\\017.Img", id = "fe0a39cf54b7de7e4c324aaf")
+                @32 return
+            } @33
+            @34 return
+        } @35
+        @37 if ($噩梦醒来 == 1) {
+            @39 if ($斑纹虎 < 20) {
+                @40 say("白姑娘", "<color=255,128,0>20只斑纹虎</color>还没有杀够呢！", portrait = "\\head\\邪派\\新增\\017.Img", id = "f1a70244840b8c03ef0d67b7")
+                @41 return
+            } @42
+            @44 if ($白狼 < 15) {
+                @45 say("白姑娘", "<color=255,128,0>15只白狼</color>还没有杀够呢！", portrait = "\\head\\邪派\\新增\\017.Img", id = "236215e4970431073b2c3fb3")
+                @46 return
+            } @47
+            @48 say("白姑娘", "多谢少侠，总算解除了我的一块心病！", portrait = "\\head\\邪派\\新增\\017.Img", id = "56f1b1f5e96025411dfd4686")
+            @49 run_task("\\Task\\杭州城\\白姑娘的奖励.txt", target = "task\\杭州城\\白姑娘的奖励.txt", resolution = "resolved")
+            @50 return
+        } @51
+        @52 if ($噩梦醒来 > 1) {
+            @53 say("白姑娘", "从今以后再也不怕这些东西了！", portrait = "\\head\\邪派\\新增\\017.Img", id = "2a3b2ce403f745603d4051ba")
+            @54 return
+        } @55
+    } @57
+}

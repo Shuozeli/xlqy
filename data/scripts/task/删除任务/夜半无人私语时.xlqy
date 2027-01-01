@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\夜半无人私语时.txt
+#[source(path = "Usr/GameServer/Task/删除任务/夜半无人私语时.txt", sha256 = "e9937a6e893acaa8fa66b71db2d8b14850fe55ec0f3bf8fc3efe12f601198ff3", bytes = 240, encoding = "utf-8-sig")]
+script server "task\\删除任务\\夜半无人私语时.txt" vpath "\\Task\\删除任务\\夜半无人私语时.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($夜半无人私语时)
+        @3 if ($夜半无人私语时 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($夜半无人私语时)
+        @8 SetTaskVar($夜半无人私语时, 0)
+        @9 SetTaskVar($五九, 1)
+    } @10
+}

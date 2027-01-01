@@ -14,6 +14,10 @@ script server "task\\活动\\元旦怪人放怪.txt" vpath "\\Task\\活动\\元�
         @14 if ($tmp < 1) {
             @15 return
         } @16
+        @18 AskDaily("杭州城怪人", 1)
+        @18 if ($DailyRefused == 1) {
+            @18 return
+        } @18
         @18 HideNpc("杭州城怪人")
         @20 GetClassLevel($Cl)
         @21 if ($Cl == 0) {

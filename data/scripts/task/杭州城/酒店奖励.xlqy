@@ -1,0 +1,14 @@
+// Migrated from task\杭州城\酒店奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/酒店奖励.txt", sha256 = "d4587dfae781f718c9527d11c4be5b46e930d812dd00df95d13fc13e764b2e52", bytes = 198, encoding = "utf-8-sig")]
+script server "task\\杭州城\\酒店奖励.txt" vpath "\\Task\\杭州城\\酒店奖励.txt" {
+    @1 proc Main {
+        @3 GetItem("新手指导员的信", 1, $tmp)
+        @4 if ($tmp < 1) {
+            @5 return
+        } @6
+        @8 TakeItem("新手指导员的信", 1)
+        @9 AddFame(1)
+        @10 GiveItem("清酒", 2)
+        @11 GiveItem("酒楼伙计的回信")
+    } @12
+}

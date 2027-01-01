@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\圣佛正心.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/圣佛正心.txt", sha256 = "943ad48e1f94c94f61daa9e0d3a7a9836b034e4a6f2d55f30c3ebf6e01665577", bytes = 164, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\圣佛正心.txt" vpath "\\Task\\技能\\战斗技能\\圣佛正心.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 40) {
+            @4 return
+        } @5
+        @6 TakeGold(40)
+        @8 AddSkill("\\Skill\\释家\\密宗\\007.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

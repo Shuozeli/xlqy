@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\【启缘篇】救死扶伤.txt
+#[source(path = "Usr/GameServer/Task/删除任务/【启缘篇】救死扶伤.txt", sha256 = "a1985e88a700ea77e6880782adb78e9796af408e2aa532a07eed368c06452435", bytes = 322, encoding = "utf-8-sig")]
+script server "task\\删除任务\\【启缘篇】救死扶伤.txt" vpath "\\Task\\删除任务\\【启缘篇】救死扶伤.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】救死扶伤)
+        @3 if ($【启缘篇】救死扶伤 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($【启缘篇】救死扶伤)
+        @8 SetTaskVar($救死扶伤, 0)
+        @9 SendMsgToSpc("【启缘篇】救死扶伤已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

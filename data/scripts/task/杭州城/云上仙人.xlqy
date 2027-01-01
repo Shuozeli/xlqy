@@ -1,0 +1,56 @@
+// Migrated from task\杭州城\云上仙人.txt
+#[source(path = "Usr/GameServer/Task/杭州城/云上仙人.txt", sha256 = "5e00422a628fdca58bb8e0416a6bfa1ec3db6f7d72575b01f33103ecf129dba4", bytes = 971, encoding = "utf-8-sig")]
+script server "task\\杭州城\\云上仙人.txt" vpath "\\Task\\杭州城\\云上仙人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 50) {
+            @4 return
+        } @5
+        @6 GetTaskLog($云上仙人)
+        @7 if ($云上仙人 == 0) {
+            @8 GetItem("拾骨魂魄", 10, $sg)
+            @9 GetItem("流星魂魄", 10, $lx)
+            @10 GetItem("鬼火魂魄", 10, $gh)
+            @11 if ($sg < 10) {
+                @12 return
+            } @13
+            @14 if ($lx < 10) {
+                @15 return
+            } @16
+            @17 if ($gh < 10) {
+                @18 return
+            } @19
+            @20 TakeItem("拾骨魂魄", 10)
+            @21 TakeItem("流星魂魄", 10)
+            @22 TakeItem("鬼火魂魄", 10)
+            @24 SetTaskLog($云上仙人, 1)
+            @25 SetTaskVar($云上仙人, 2)
+            @26 return
+        } @27
+        @29 if ($云上仙人 == 1) {
+            @30 GetItem("神奇种子", 20, $zz)
+            @31 if ($zz < 20) {
+                @32 return
+            } @33
+            @34 TakeItem("神奇种子", 20)
+            @35 GiveItem("镇妖灵石", 1)
+            @37 SetTaskLog($云上仙人, 2)
+            @38 SetTaskVar($云上仙人, 3)
+            @39 return
+        } @40
+        @42 if ($云上仙人 == 2) {
+            @43 GetItem("镇妖灵石", 1, $zy)
+            @44 if ($zy < 1) {
+                @45 return
+            } @46
+            @47 TakeItem("镇妖灵石", 1)
+            @48 GiveGold(1000)
+            @49 AddExp(85000)
+            @50 AddFame(2)
+            @51 SetTaskLog($云上仙人, 3)
+            @52 SetTaskVar($云上仙人, 4)
+            @53 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @54 return
+        } @55
+    } @56
+}

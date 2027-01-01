@@ -1,0 +1,108 @@
+// Migrated from talk\情缘岛室内\情缘仙子.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\情缘岛室内\\情缘仙子.txt", sha256 = "6fd0ea98e882c1e34c9b6b169e56edc311bb2e6107d91ea0b6a1489290e47d6e", bytes = 3746, encoding = "gb18030")]
+on_talk npc("情缘岛室内/情缘仙子") id "talk\\情缘岛室内\\情缘仙子.txt" vpath "\\Talk\\情缘岛室内\\情缘仙子.txt" {
+    @1 proc Main {
+        @3 GetMarry($Mar)
+        @4 if ($Mar != 0) {
+            @5 say("情缘仙子", "恭祝两位新人，白发齐眉，新婚快乐!", portrait = "\\Head\\主角\\女主角\\050.img", id = "79bd85ac6cf63b8290532bc1")
+            @6 return
+        } @7
+        @9 GetSex($Sex)
+        @10 GetTeamNum($Num)
+        @11 GetTeamPartner($队友情侣)
+        @12 GetPartner($情侣)
+        @13 GetFavor($Fav)
+        @15 say("情缘仙子", "我是专门帮助恋人举行婚礼的情缘仙子，请问你们来找我有什么事吗？", portrait = "\\Head\\主角\\女主角\\050.img", id = "a24151420bbcfdda5a02a3ec")
+        @16 prompt_choice(speaker = "主角", portrait = "主角", id = "0d0ed7c7c0efa4de9b71c1cb", [1 => ("6e94660ce5c8883b60d50f8e", "1）我想请你为我们举行婚礼。"), 2 => ("623b00ac093926d4d181e83b", "2）我想了解一下结婚的流程。"), 3 => ("304da1322845888d09c54ee6", "3）我只是来游览的。")])
+        @18 read_choice($Sel)
+        @19 if ($Sel == 3) {
+            @20 return
+        } @21
+        @23 if ($Sel == 2) {
+            @24 say("情缘仙子", "结婚有三个基本条件，第一个就是你们必须是情侣；第二个就是你和情侣之间的好感值最好要到三万；第三个条件就是两个人都要高于三十级。", portrait = "\\Head\\主角\\女主角\\050.img", id = "d7d566123d6647b031799f0d")
+            @25 say("情缘仙子", "结婚之前必须准备一些物品，包括：一对美丽的结婚戒指，一套漂亮的结婚礼服，此外还要找到两件结婚吉祥物同心结和同心锁。", portrait = "\\Head\\主角\\女主角\\050.img", id = "3f5003c6197ed4b46aaff803")
+            @26 return
+        } @27
+        @30 if ($Num != 2) {
+            @31 say("情缘仙子", "你想和谁结婚？要结婚的话，必须和你的情侣一起来。", portrait = "\\Head\\主角\\女主角\\050.img", id = "28a6ce66ca070dd79cf51a14")
+            @32 return
+        } @33
+        @35 if ($队友情侣 != 1) {
+            @36 if ($情侣 != 1) {
+                @37 say("情缘仙子", "你们现在连情侣都不是，怎么结婚，还是先去结为情侣吧。", portrait = "\\Head\\主角\\女主角\\050.img", id = "48939c5d4d10f9c6b3b39dd2")
+                @38 return
+            } @39
+            @40 return
+        } @41
+        @43 if ($Fav < 30000) {
+            @44 say("情缘仙子", "你们之间好感不够三万，说明感情不够深，还不能结婚。", portrait = "\\Head\\主角\\女主角\\050.img", id = "7fa9e4337bec934b1ba189cd")
+            @45 return
+        } @46
+        @50 if ($结婚戒指 != 1) {
+            @51 GetTaskLog("结婚戒指", $tmp)
+            @52 if ($tmp < 1) {
+                @53 say("情缘仙子", "还没订做结婚戒指吧？去找珠宝商人帮忙吧！", portrait = "\\Head\\主角\\女主角\\050.img", id = "250a3251ca6b245239b4731e")
+                @54 return
+            } @55
+        } @56
+        @58 if ($结婚礼服 < 1) {
+            @59 say("情缘仙子", "礼服还没有拿到吧！找裁缝订做一下吧！", portrait = "\\Head\\主角\\女主角\\050.img", id = "b6b039d844ce53bebf126cb2")
+            @60 return
+        } @61
+        @63 if ($Sex == 1) {
+            @64 if ($同心同锁 < 1) {
+                @65 say("情缘仙子", "你的同心结呢？准备好同心结再来找我吧。", portrait = "\\Head\\主角\\女主角\\050.img", id = "7c85e4fb955b27c50bab336a")
+                @66 return
+            } @67
+        } @68
+        @70 if ($Sex == 0) {
+            @71 if ($同心同锁 < 1) {
+                @72 say("情缘仙子", "你的同心锁呢？准备好同心锁再来找我吧。", portrait = "\\Head\\主角\\女主角\\050.img", id = "1573b1df876f8db3788a2d8c")
+                @73 return
+            } @74
+        } @75
+        @78 AskCoupleConsent("wedding")
+        @78 if ($自己同意 == 0) {
+            @81 if ($Sex == 0) {
+                @82 say("情缘仙子", "$CoupleQuestion", portrait = "\\Head\\主角\\女主角\\050.img", id = "516f11d02c594c9700045ada")
+            } @83
+            @86 if ($Sex == 1) {
+                @87 say("情缘仙子", "$CoupleQuestion", portrait = "\\Head\\主角\\女主角\\050.img", id = "968f8289e2eafacfc139163a")
+            } @88
+            @90 prompt_choice(speaker = "主角", portrait = "主角", id = "0ff55c0c7c8e6a6b7d398a9c", [1 => ("ac7f8bd07fc6858fa977a89d", "1、是的，我愿意。"), 2 => ("44a69d9bd788101dab972fc9", "2、让我再考虑考虑。")], args = ["主角", "主角", "1、是的，我愿意。", "2、让我再考虑考虑。", ""])
+            @91 read_choice($Sel)
+            @94 if ($Sel == 1) {
+                @95 say("主角", "我们两情相悦,真心相惜，请您为我们主持婚礼", portrait = "主角", id = "e5bc98b5a2f6213aec1d8f75")
+                @96 say("情缘仙子", "我已经知道你的心意，待我问过对方的意思后，再做决定！", portrait = "\\Head\\主角\\女主角\\050.img", id = "a6e61e63d2eaa0f73c89b5aa")
+                @97 GiveCoupleConsent("wedding")
+                @99 return
+            } @100
+            @102 if ($Sel == 2) {
+                @103 say("情缘仙子", "结婚大事要考虑好是对的，那你先考虑一下吧！", portrait = "\\Head\\主角\\女主角\\050.img", id = "e4a543a9157ce3de84d6f6e8")
+                @104 return
+            } @105
+        } @107
+        @109 if ($对方同意 == 0) {
+            @110 say("情缘仙子", "我已经知道你的心意，待我问过对方的意思后，再做决定！", portrait = "\\Head\\主角\\女主角\\050.img", id = "00fe35049b540d2cb5a4661e")
+            @111 return
+        } @112
+        @114 if ($礼成 == 0) {
+            @115 say("主角", "我们两情相悦,真心相惜，请您为我们主持婚礼", portrait = "主角", id = "b9d298210a5025f22c0a9c43")
+            @116 say("情缘仙子", "好吧，既然二位真心诚意，我就为二位主持婚礼!", portrait = "\\Head\\主角\\女主角\\050.img", id = "0b7682a7346672629f22f2c3")
+            @117 say("情缘仙子", "这件物品给你，典礼何时开始由你们自己决定！过程分别为『拜天地』『拜恩师』『夫妻对拜』和『礼成』，只要右键点击『拜天地』，婚礼便可开始。", portrait = "\\Head\\主角\\女主角\\050.img", id = "4d9f359db024e98907b3c4dc")
+            @118 run_task("\\Task\\结婚\\给结婚物品.txt", target = "task\\结婚\\给结婚物品.txt", resolution = "resolved")
+            @119 let $礼成 = 1
+            @120 return
+        } @121
+        @123 if ($礼成 == 1) {
+            @124 say("情缘仙子", "只要右键点击『拜天地』，婚礼便可开始。", portrait = "\\Head\\主角\\女主角\\050.img", id = "ac43b493afb9d5d0d81265b7")
+            @125 return
+        } @126
+        @128 if ($礼成 == 2) {
+            @129 say("情缘仙子", "祝贺二位喜结良缘，从此患难与共，真情相惜", portrait = "\\Head\\主角\\女主角\\050.img", id = "e9eb5bd5d523135b363374c5")
+            @130 say("情缘仙子", "这是你们在珠宝商人那订的结婚钻戒，现在交给你们，祝愿你们白头偕老，永结同心。", portrait = "\\Head\\主角\\女主角\\050.img", id = "ee472ee3fb701ddd305bbb98")
+            @131 run_task("\\Task\\结婚\\结婚.txt", target = "task\\结婚\\结婚.txt", resolution = "resolved")
+            @132 return
+        } @133
+    } @135
+}

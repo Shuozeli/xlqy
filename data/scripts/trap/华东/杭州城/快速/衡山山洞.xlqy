@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\衡山山洞.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/衡山山洞.txt", sha256 = "98781b0bc0a9a1109c8fe427ab1dd23ba0734ad37e7fcca48dd1a30ef6fe03e1", bytes = 85, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\衡山山洞.txt" vpath "\\Trap\\华东\\杭州城\\快速\\衡山山洞.txt" {
+    @1 proc Main {
+        @4 LoadMap("\\map\\华中\\衡山山洞.map")
+        @5 Stand(814, 7480, 7)
+    } @8
+}

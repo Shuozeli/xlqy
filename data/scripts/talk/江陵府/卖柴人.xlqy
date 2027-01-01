@@ -1,0 +1,39 @@
+// Migrated from talk\江陵府\卖柴人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/卖柴人.txt", sha256 = "30ad276033fb9d801aa078eb80b404d420e11cdc92260ecce7e1610129161f9a", bytes = 1528, encoding = "utf-8-sig")]
+on_talk npc("江陵府/卖柴人") id "talk\\江陵府\\卖柴人.txt" vpath "\\Talk\\江陵府\\卖柴人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 say("卖柴人", "一担柴,两肩挑,这山望着那山高.", portrait = "\\Head\\城镇\\路人\\017.Img", id = "d02a4a073d325c1610e18833")
+            @5 return
+        } @6
+        @7 if ($祸不单行 < 2) {
+            @8 say("卖柴人", "一担柴,两肩挑,这山望着那山高.", portrait = "\\Head\\城镇\\路人\\017.Img", id = "d7b4ef9eb2a5e842f8abaa29")
+            @9 return
+        } @10
+        @11 if ($案中之案 == 0) {
+            @12 say("卖柴人", "蹊跷,蹊跷,竟有这样的怪事?", portrait = "\\Head\\城镇\\路人\\017.Img", id = "fc4334a723233bf1bffa48a5")
+            @13 say("主角", "大叔,什么怪事蹊跷啊?", portrait = "主角", id = "8b10d8236af0ddc09910d85a")
+            @14 say("卖柴人", "昨夜我起来解手,看到一个怪物扛着棺材在前面跑,一个骑剑的道士在后面追.在城外不远的地方棺材里的尸体掉了出来.怪物和道士都跑远了,谁也没顾上回来捡这尸体.", portrait = "\\Head\\城镇\\路人\\017.Img", id = "eb0a4096d279855701ea2911")
+            @15 say("主角", "那具尸体现在在哪?", portrait = "主角", id = "d49fe239352302fd60577666")
+            @16 say("卖柴人", "当然是送到衙门的李捕头那里去了.你要不要去看看?", portrait = "\\Head\\城镇\\路人\\017.Img", id = "f4ba30d8fa918b85f88fb3c3")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "77d4aa9798c96dc4859de505", [1 => ("6404f27c11958b44fe4cb0c5", "我正有此意."), 2 => ("10b86a7747f0ff6d789776ba", "多一事不如少一事,没兴趣!")], args = ["主角", "主角", "我正有此意.", "多一事不如少一事,没兴趣!", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("主角", "我正有此意,冯寡妇丈夫的尸体说什么也得找回来.", portrait = "主角", id = "cd593e684f0d08e36398b27a")
+                @21 SetTaskVar($案中之案, 1)
+                @22 AddTaskLog("案中之案")
+                @23 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @24 return
+            } @25
+            @26 if ($Sel == 2) {
+                @27 say("卖柴人", "劝你别去看热闹,李捕头脾气可不好.", portrait = "\\Head\\城镇\\路人\\017.Img", id = "72d0f2070169f63de7134581")
+                @28 return
+            } @29
+        } @30
+        @31 if ($案中之案 > 0) {
+            @32 say("卖柴人", "只卖自家木柴,不管人家闲事.别问我,什么都与我无关.", portrait = "\\Head\\城镇\\路人\\017.Img", id = "7b51b4111edb3c561e036740")
+            @33 return
+        } @34
+    } @35
+}

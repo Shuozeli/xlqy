@@ -1,0 +1,55 @@
+// Migrated from task\杭州城\修桥奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/修桥奖励.txt", sha256 = "145bec7c275da39c2dd46bf840f9cabd9b27fcac16b1b9f0780c2230d9a658a1", bytes = 913, encoding = "utf-8-sig")]
+script server "task\\杭州城\\修桥奖励.txt" vpath "\\Task\\杭州城\\修桥奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 return
+        } @5
+        @6 GetTaskLog($修桥任务)
+        @7 if ($修桥任务 < 2) {
+            @8 return
+        } @9
+        @10 if ($修桥任务 == 2) {
+            @11 GetItem("石头块", 20, $stk)
+            @12 GetItem("石灰粉末", 10, $shf)
+            @13 GetItem("优质的木材", 20, $yzm)
+            @14 GetItem("崭新的铁钉", 20, $zxd)
+            @15 if ($stk < 20) {
+                @16 return
+            } @17
+            @18 if ($shf < 10) {
+                @19 return
+            } @20
+            @21 if ($yzm < 20) {
+                @22 return
+            } @23
+            @24 if ($zxd < 20) {
+                @25 return
+            } @26
+            @27 TakeItem("石头块", 20)
+            @28 TakeItem("石灰粉末", 10)
+            @29 TakeItem("优质的木材", 20)
+            @30 TakeItem("崭新的铁钉", 20)
+            @31 return
+        } @32
+        @33 AddExp(1500)
+        @34 AddFame(1)
+        @35 GiveGold(100)
+        @36 SetTaskLog($修桥, 1)
+        @37 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @38 SendMsgToSpc("完成任务[修桥]")
+        @39 if ($修桥 == 1) {
+            @40 GetTaskLog($招集人手)
+            @41 if ($招集人手 != 0) {
+                @42 return
+            } @43
+            @44 AddExp(3500)
+            @45 GiveGold(200)
+            @46 SetTaskLog($修桥, 2)
+            @47 SetTaskLog($招集人手, 1)
+            @48 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @49 return
+        } @50
+    } @51
+}

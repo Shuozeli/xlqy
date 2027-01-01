@@ -1,0 +1,13 @@
+// Migrated from trap\华东\花雨洞\花雨洞二层.txt
+#[source(path = "Usr/GameServer/Trap/华东/花雨洞/花雨洞二层.txt", sha256 = "eb3e495d3c412c0044e5e55b458006f66cb29cc21f55587265ee94c3de217dd1", bytes = 139, encoding = "utf-8-sig")]
+script server "trap\\华东\\花雨洞\\花雨洞二层.txt" vpath "\\Trap\\华东\\花雨洞\\花雨洞二层.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 LoadMap("\\map\\华东\\花雨洞二层.map")
+        @7 Stand(2691, 7090, 5)
+        @8 FadeIn()
+    } @9
+}

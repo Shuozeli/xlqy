@@ -1,0 +1,85 @@
+// Migrated from talk\江陵府\铁卦真人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/铁卦真人.txt", sha256 = "ab67a50d22777ff7d1976283601e231193f232769c5fbbbe896c141283c4cf59", bytes = 4188, encoding = "utf-8-sig")]
+on_talk npc("江陵府/铁卦真人") id "talk\\江陵府\\铁卦真人.txt" vpath "\\Talk\\江陵府\\铁卦真人.txt" {
+    @1 proc Main {
+        @2 GetLevel($等级)
+        @3 if ($等级 < 52) {
+            @4 say("铁卦真人", "铁口直断,未卜先知.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "d28523c653e2d7b5b2acf75c")
+            @5 return
+        } @6
+        @7 if ($失魂落魄 == 0) {
+            @8 say("铁卦真人", "铁口直断,未卜先知.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "3ba9e512174827f88270b055")
+            @9 return
+        } @10
+        @11 if ($失魂落魄 == 1) {
+            @12 say("铁卦真人", "铁口直断,未卜先知.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "8b5285bcf9bfa05862db61bf")
+            @13 say("主角", "铁卦先生,宋婶家里出事了,请你来断断……", portrait = "主角", id = "0046df5a0f99547f4bb95750")
+            @14 say("铁卦真人", "待老夫来卜一卦.卦象出来了,小孩的魂魄被妖物摄走了.当务之急就是先把小孩救醒.你去找来<color=255,128,0>五根灵骨,六份蕨根</color>,老夫要配丹药救人.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "dae036872665f839a13cef3a")
+            @15 say("主角", "灵骨?蕨根?在哪里能找到?", portrait = "主角", id = "e1d6bc29b7521ffccad498de")
+            @16 say("铁卦真人", "武当山有黑鹰可取灵骨,江陵府外有相思藤可得蕨根,路途艰险,多加小心.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "ef4d04e21e95a3171768239e")
+            @17 say("主角", "谢谢铁卦先生提醒.", portrait = "主角", id = "464246517c5cfc620f4fae3d")
+            @18 run_task("\\Task\\江陵府\\铁卦真人的奖励1.txt", target = "task\\江陵府\\铁卦真人的奖励1.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @21 if ($失魂落魄 == 2) {
+            @22 GetItem("灵骨", 5, $lg)
+            @23 GetItem("蕨根", 6, $jg)
+            @24 if ($lg < 5) {
+                @25 say("铁卦真人", "去武当山黑鹰处取五根灵骨,江陵府外相思藤处取六份蕨根.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "69ab87de1ccea8fec473af6b")
+                @26 return
+            } @27
+            @28 if ($jg < 6) {
+                @29 say("铁卦真人", "去武当山黑鹰处取五根灵骨,江陵府外相思藤处取六份蕨根.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "014bb08c8b82a8728daddae8")
+                @30 return
+            } @31
+            @32 say("铁卦真人", "材料齐了就好,老夫这就动手配药.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "ce36a8dd351aaade01950b59")
+            @33 say("主角", "有劳铁卦先生.", portrait = "主角", id = "027ac1f86ff1126db6a10069")
+            @34 say("铁卦真人", "药已经配好了,你把这颗<color=255,128,0>紫魄灵蕨丹</color>给小孩服下,越快越好.一会老夫还有话说.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "7e0a98a5c6ea33fd825dfef9")
+            @35 say("主角", "遵命!", portrait = "主角", id = "2ea8afd77018edd9742a6a29")
+            @36 run_task("\\Task\\江陵府\\铁卦真人的奖励1.txt", target = "task\\江陵府\\铁卦真人的奖励1.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @39 if ($失魂落魄 == 3) {
+            @40 say("铁卦真人", "你快去把<color=255,128,0>紫魄灵蕨丹</color>给小孩服下,然后来找老夫.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "d03f7e9f2cb3ed3f604175f9")
+            @41 return
+        } @42
+        @43 if ($失魂落魄 > 3) {
+            @44 if ($八字纯阳 == 0) {
+                @45 say("铁卦真人", "那副药只能治标,治不了本啊!", portrait = "\\head\\城镇\\老爷\\016.Img", id = "2da5b547b6f2eb04d149a220")
+                @46 say("主角", "小哲哲已经醒了,怎么会治不了本呢?", portrait = "主角", id = "55a198c748e199caa0528da2")
+                @47 say("铁卦真人", "他的魂魄确实回来了,但不能保证以后不会丢.从卦象来看,那个孩子的生辰八字为纯阳,很可能会再次召来妖怪.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "32db37157b0feef132cad107")
+                @48 say("主角", "那该怎么办?有办法改变吗?", portrait = "主角", id = "13f4ae6679cebab7eff8c553")
+                @49 say("铁卦真人", "生辰为天数,人力不可改.但是有一个办法可以将他的纯阳之气隐藏起来,妖怪发现不了.你若有心救他救到底,便去城外杀死收魂鸟,取回魂鸟之羽.老夫做个护符给那个孩子戴上,可保长久平安.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "12afc1cb51bf7278ae729ae7")
+                @50 prompt_choice(speaker = "主角", portrait = "主角", id = "9e428d584f81c9bf347b2936", [1 => ("7f806619ddc96e175b99a89d", "好吧,帮人帮到底,我这就去!"), 2 => ("cc918700bea25f03c983695c", "稍等片刻,我有一些私事要处理!")], args = ["主角", "主角", "好吧,帮人帮到底,我这就去!", "稍等片刻,我有一些私事要处理!", ""])
+                @51 read_choice($Sel)
+                @52 if ($Sel == 1) {
+                    @53 say("主角", "既然有长久之法,我愿意再跑一趟.", portrait = "主角", id = "303d2fa7d4debc926bf136d3")
+                    @54 say("铁卦真人", "收魂鸟不知害了多少性命,收了多少魂魄,你可要当心!", portrait = "\\head\\城镇\\老爷\\016.Img", id = "4b4ad77c3a2278e69c2c066d")
+                    @55 SetTaskVar($八字纯阳, 1)
+                    @56 AddTaskLog("八字纯阳")
+                    @57 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                    @58 return
+                } @59
+                @60 if ($Sel == 2) {
+                    @61 say("铁卦真人", "也罢,快去快回,迟则有变!", portrait = "\\head\\城镇\\老爷\\016.Img", id = "82f070e8ee5c6c03f73b3e1d")
+                    @62 return
+                } @63
+            } @64
+            @65 if ($八字纯阳 == 1) {
+                @66 GetItem("魂鸟之羽", 1, $hnzy)
+                @67 if ($hnzy < 1) {
+                    @68 say("铁卦真人", "收魂鸟性喜阴湿,你顺着江陵府外有水的地方搜,不难寻到.请少侠务必取回<color=255,128,0>魂鸟之羽</color>.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "49cabcb0e5935a8bfad8b180")
+                    @69 return
+                } @70
+                @71 say("铁卦真人", "就是这种羽毛,有了它就能做护身符了.你把这<color=255,128,0>魂鸟护符</color>交给宋婶,给孩子戴上以后就不会再发生这种事了.", portrait = "\\head\\城镇\\老爷\\016.Img", id = "6fcb7a6984c67aa80a26cf86")
+                @72 say("主角", "遵命.", portrait = "主角", id = "41d1e2522110c9437fb6e44a")
+                @73 run_task("\\Task\\江陵府\\铁卦真人的奖励2.txt", target = "task\\江陵府\\铁卦真人的奖励2.txt", resolution = "resolved")
+                @74 return
+            } @75
+            @76 if ($八字纯阳 > 1) {
+                @77 say("铁卦真人", "八字纯阳,这小儿大难不死,将来必有非凡的造化!", portrait = "\\head\\城镇\\老爷\\016.Img", id = "89e259a11a85ce241fe297a6")
+                @78 return
+            } @79
+        } @80
+    } @81
+}

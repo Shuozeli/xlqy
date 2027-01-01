@@ -1,0 +1,70 @@
+// Migrated from talk\杭州城\祈缘仙子.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\祈缘仙子.txt", sha256 = "42c3fd5667649b0c6c8cf676cd9d063888459697d3af58f6c7f6169c884b123b", bytes = 1926, encoding = "gb18030")]
+on_talk npc("杭州城/祈缘仙子") id "talk\\杭州城\\祈缘仙子.txt" vpath "\\Talk\\杭州城\\祈缘仙子.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("真情平安夜", $tmp)
+        @3 GetTeamNum($Num)
+        @4 GetLevel($L)
+        @5 if ($L < 30) {
+            @6 say("祈缘仙子", "达到30级我可以帮你送朋友平安果哦！", portrait = "\\head\\天宫\\063.Img", id = "244b5476693c4043742c8c11")
+            @7 return
+        } @8
+        @10 say("祈缘仙子", "平安夜里送祝福，平安夜里送平安，我可以帮你送朋友平安果。", portrait = "\\head\\天宫\\063.Img", id = "30047063dd8eebf86f83df6b")
+        @11 prompt_choice(speaker = "主角", portrait = "主角", id = "70046d9ec041086a74008baf", [1 => ("45cdf70efeb936ba5f78d697", "1.我来领苹果"), 2 => ("e106ad994bdf3971205998ce", "2.我要送朋友平安果。"), 3 => ("59224e3f3be820175ffbf271", "3.我来拿朋友送的平安果。")], args = ["主角", "主角", "1.我来领苹果", "2.我要送朋友平安果。", "3.我来拿朋友送的平安果。", ""])
+        @12 read_choice($sel)
+        @14 if ($sel == 1) {
+            @15 if ($tmp == 3) {
+                @16 say("祈缘仙子", "请先领取朋友送的平安果。", portrait = "\\head\\天宫\\063.Img", id = "aaeac7a38e28a0daa617075c")
+                @17 return
+            } @18
+            @19 GetItem("香甜的果子", 1, $pg)
+            @20 if ($pg < 1) {
+                @21 say("祈缘仙子", "一次只能领一个果子哦！", portrait = "\\head\\天宫\\063.Img", id = "12a57702fac2d0c2af3460db")
+                @22 run_task("\\Task\\活动\\真情平安夜.txt", target = "task\\活动\\真情平安夜.txt", resolution = "missing")
+                @23 return
+            } @24
+            @25 if ($pg >= 1) {
+                @26 say("祈缘仙子", "你不是有果子了吗？", portrait = "\\head\\天宫\\063.Img", id = "86db5d2621d56c4adc08c352")
+                @27 return
+            } @28
+            @29 say("祈缘仙子", "你现在不可以再领果子！", portrait = "\\head\\天宫\\063.Img", id = "c6346e80e5795c1954811356")
+            @30 return
+        } @31
+        @33 if ($sel == 2) {
+            @34 if ($tmp == 3) {
+                @35 say("祈缘仙子", "请先领取朋友送的平安果。", portrait = "\\head\\天宫\\063.Img", id = "d122487125b7c5e7012cefb5")
+                @36 return
+            } @37
+            @38 if ($Num != 2) {
+                @39 say("祈缘仙子", "你不是要送朋友平安果吗？你的朋友呢？", portrait = "\\head\\天宫\\063.Img", id = "fcb541671401163997364b3c")
+                @40 return
+            } @41
+            @42 GetItem("香甜的果子", 1, $pg)
+            @43 if ($pg < 1) {
+                @44 say("祈缘仙子", "你的果子呢？", portrait = "\\head\\天宫\\063.Img", id = "a6ea8cd7b27326d6acb48b87")
+                @45 return
+            } @46
+            @47 if ($pg >= 1) {
+                @48 say("祈缘仙子", "好了，让你朋友来我这里取平安果吧！", portrait = "\\head\\天宫\\063.Img", id = "57d5ccfe791aa9bfb008ad62")
+                @49 run_task("\\Task\\活动\\真情平安夜.txt", target = "task\\活动\\真情平安夜.txt", resolution = "missing")
+                @50 return
+            } @51
+            @52 say("祈缘仙子", "平安夜里送祝福，平安夜里送平安。", portrait = "\\head\\天宫\\063.Img", id = "1bcc8b67c88eeb75184b7e5e")
+            @53 return
+        } @54
+        @56 if ($sel == 3) {
+            @57 if ($tmp == 3) {
+                @58 if ($Num != 2) {
+                    @59 say("祈缘仙子", "你的朋友呢？不是一起来的吗？你们组队我才相信你们是朋友。", portrait = "\\head\\天宫\\063.Img", id = "d3eda5adbe6a0d7911abf9db")
+                    @60 return
+                } @61
+                @62 say("祈缘仙子", "这是你朋友送给你的平安果，祝你平安幸福！", portrait = "\\head\\天宫\\063.Img", id = "58ec8ddf10738615117fe7d7")
+                @63 run_task("\\Task\\活动\\真情平安夜.txt", target = "task\\活动\\真情平安夜.txt", resolution = "missing")
+                @64 return
+            } @65
+            @66 say("祈缘仙子", "你朋友还没有把果子给我，稍等一会。", portrait = "\\head\\天宫\\063.Img", id = "28816a6719fed37d8a86254a")
+            @67 return
+        } @68
+        @69 say("祈缘仙子", "平安夜里送祝福，平安夜里送平安。", portrait = "\\head\\天宫\\063.Img", id = "61511ab477a7b961b1392d3d")
+    } @70
+}

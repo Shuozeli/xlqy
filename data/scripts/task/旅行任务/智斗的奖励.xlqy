@@ -1,0 +1,32 @@
+// Migrated from task\旅行任务\智斗的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/智斗的奖励.txt", sha256 = "16c3bb89a34e9ab50e8bd3189a1dade0e7daf0af524f6adc87303a4c80c700bf", bytes = 632, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\智斗的奖励.txt" vpath "\\Task\\旅行任务\\智斗的奖励.txt" {
+    @1 proc Main {
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($骷髅盗贼)
+        @5 if ($人数 != 2) {
+            @6 return
+        } @7
+        @9 GetKillNum($卜天雕)
+        @10 if ($骷髅盗贼 == 0) {
+            @11 SetKillNum($卜天雕, 0)
+            @12 AddTeamLog($骷髅盗贼)
+            @13 SetTeamVar($智斗卜天雕, 1)
+            @14 SetTeamLog($骷髅盗贼, 1)
+            @15 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @16 return
+        } @17
+        @19 GetTaskVar($智斗卜天雕)
+        @20 if ($智斗卜天雕 == 1) {
+            @21 SetTeamVar($智斗卜天雕, 2)
+        } @22
+        @25 if ($智斗卜天雕 == 2) {
+            @26 GiveItem("陈酿秘籍", 10)
+            @27 GiveItem("比翼双飞符", 10)
+            @28 SetTaskVar($智斗卜天雕, 3)
+            @29 SetTaskLog($骷髅盗贼, 2)
+            @30 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @31 return
+        } @32
+    } @33
+}

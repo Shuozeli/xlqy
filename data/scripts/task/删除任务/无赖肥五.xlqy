@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\无赖肥五.txt
+#[source(path = "Usr/GameServer/Task/删除任务/无赖肥五.txt", sha256 = "2e5c1427491e879a2a691acf63ac2d659aec51d14d3e57709ae39008b5d19679", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\无赖肥五.txt" vpath "\\Task\\删除任务\\无赖肥五.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($无赖肥五)
+        @3 if ($无赖肥五 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($无赖肥五)
+        @8 SetTaskVar($无赖肥五, 0)
+        @9 SendMsgToSpc("无赖肥五已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @11
+}

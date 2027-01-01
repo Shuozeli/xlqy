@@ -1,0 +1,14 @@
+// Migrated from talk\主角\答题纸.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\答题纸.txt", sha256 = "2c866f5bb079a408b703e7ed9347d081ba8efbdfd8919d9891d1852a1296f19b", bytes = 185, encoding = "gb18030")]
+on_talk npc("主角/答题纸") id "talk\\主角\\答题纸.txt" vpath "\\Talk\\主角\\答题纸.txt" {
+    @1 proc Main {
+        @2 InputValue("请输入答案", 16)
+        @3 GetInput($daan)
+        @4 CompString($daan, "", $empty)
+        @5 if ($empty == 0) {
+            @6 return
+        } @7
+        @8 SetTaskStr($daan)
+        @9 run_task("\\Task\\特殊道具\\答题纸.txt", target = "task\\特殊道具\\答题纸.txt", resolution = "resolved")
+    } @10
+}

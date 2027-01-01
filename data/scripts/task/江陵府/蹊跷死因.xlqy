@@ -1,0 +1,37 @@
+// Migrated from task\江陵府\蹊跷死因.txt
+#[source(path = "Usr/GameServer/Task/江陵府/蹊跷死因.txt", sha256 = "7f0f23ce389ce65cc119fa9bd9b4d1d1baad06f1fa417b99df69a3981b30aba0", bytes = 546, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\江陵府\\蹊跷死因.txt" vpath "\\Task\\江陵府\\蹊跷死因.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 53) {
+            @4 return
+        } @5
+        @7 GetTaskLog($蹊跷死因)
+        @8 if ($蹊跷死因 == 0) {
+            @9 SetTaskLog($蹊跷死因, 1)
+            @10 SetTaskVar($蹊跷死因, 2)
+            @11 return
+        } @12
+        @14 if ($蹊跷死因 == 1) {
+            @15 SetTaskLog($蹊跷死因, 2)
+            @16 SetTaskVar($蹊跷死因, 3)
+            @17 return
+        } @18
+        @21 if ($蹊跷死因 == 2) {
+            @22 GetKillNum($雷啸)
+            @23 if ($雷啸 < 1) {
+                @24 return
+            } @25
+            @26 GiveGold(900)
+            @27 AddExp(51000)
+            @28 AddFame(1)
+            @29 SetTaskLog($蹊跷死因, 3)
+            @30 SetTaskVar($蹊跷死因, 4)
+            @32 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @33 return
+        } @34
+        @36 return
+        @37 end_if
+    } @38
+}

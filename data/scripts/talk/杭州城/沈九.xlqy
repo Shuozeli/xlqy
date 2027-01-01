@@ -1,0 +1,19 @@
+// Migrated from talk\杭州城\沈九.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/沈九.txt", sha256 = "6ddf56a71cd4ceded16139c6e4fe876aed42800162e9e9de85864de8ee0283d3", bytes = 517, encoding = "utf-8-sig")]
+on_talk npc("杭州城/沈九") id "talk\\杭州城\\沈九.txt" vpath "\\Talk\\杭州城\\沈九.txt" {
+    @1 proc Main {
+        @2 if ($奇怪唐四 < 3) {
+            @3 say("沈九", "唐四整天都是疯疯癫癫的，哎……", portrait = "\\Head\\城镇\\老人\\009.Img", id = "b13f3971c1b4c279ef0a9beb")
+            @4 return
+        } @5
+        @6 if ($奇怪唐四 == 3) {
+            @7 say("沈九", "哦，唐四叫你来的！好吧，他那双破鞋，我就交给你了！真是的……", portrait = "\\Head\\城镇\\老人\\009.Img", id = "71c2a5d896f67a533949ba98")
+            @9 run_task("\\Task\\杭州城\\奇怪的唐四奖励.txt", target = "task\\杭州城\\奇怪的唐四奖励.txt", resolution = "resolved")
+            @10 return
+        } @11
+        @12 if ($奇怪唐四 > 3) {
+            @13 say("沈九", "唐四整天都是疯疯癫癫的，哎……", portrait = "\\Head\\城镇\\老人\\009.Img", id = "886960257495451587bb9284")
+            @14 return
+        } @15
+    } @16
+}

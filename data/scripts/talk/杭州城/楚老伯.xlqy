@@ -1,0 +1,21 @@
+// Migrated from talk\杭州城\楚老伯.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/楚老伯.txt", sha256 = "fad3df539b617821b839d235b5f941ee66f123db39367c55bc162d621c1fd320", bytes = 720, encoding = "utf-8-sig")]
+on_talk npc("杭州城/楚老伯") id "talk\\杭州城\\楚老伯.txt" vpath "\\Talk\\杭州城\\楚老伯.txt" {
+    @1 proc Main {
+        @2 if ($楚老伯的酒 == 2) {
+            @3 GetItem("龟蛇酒", 1, $龟蛇酒)
+            @4 if ($龟蛇酒 < 1) {
+                @5 say("主角", "龟蛇酒怎么不见了？", portrait = "主角", id = "39c25f915b4b74a4426319e7")
+                @6 return
+            } @7
+            @8 say("楚老伯", "呼……呼……", portrait = "\\head\\城镇\\老人\\004.Img", id = "940d2c7a442a78ae904e4e62")
+            @9 say("主角", "楚老伯，醒醒。", portrait = "主角", id = "f8c53a21c439b57b7e8d5d43")
+            @10 say("楚老伯", "嗯？你找我有事吗？", portrait = "\\head\\城镇\\老人\\004.Img", id = "8578ab12402d7e00b75cf058")
+            @11 say("主角", "这是陈久让我送你的龟蛇酒。", portrait = "主角", id = "383acbdead863a9087d2cede")
+            @12 say("楚老伯", "太谢谢你了。天天就等它了。呵呵，谢谢，谢谢。", portrait = "\\head\\城镇\\老人\\004.Img", id = "887878c762f4c73183608425")
+            @13 run_task("\\task\\杭州城\\楚老伯的酒.txt", target = "task\\杭州城\\楚老伯的酒.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @16 say("楚老伯", "呼……呼……", portrait = "\\head\\城镇\\老人\\004.Img", id = "996c5391a88b0ee9952b5109")
+    } @17
+}

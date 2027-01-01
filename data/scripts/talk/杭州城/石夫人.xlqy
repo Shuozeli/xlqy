@@ -1,0 +1,19 @@
+// Migrated from talk\杭州城\石夫人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/石夫人.txt", sha256 = "495c2432d4b7a78c7c5a8affacbd4ed78f9c425050886a088f4afb6eb2cbb6c6", bytes = 687, encoding = "utf-8-sig")]
+on_talk npc("杭州城/石夫人") id "talk\\杭州城\\石夫人.txt" vpath "\\Talk\\杭州城\\石夫人.txt" {
+    @1 proc Main {
+        @2 Random($石夫人, 2)
+        @3 if ($石夫人 == 1) {
+            @4 say("石夫人", "我要去灵隐寺烧香,愿佛祖保佑我的儿子做生意平安归来.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "7d0ce259c0fb1b30face7f5b")
+            @5 say("主角", "令公子吉人天相,肯定会平安归来的", portrait = "主角", id = "5b4f52d2e3ce732f3ceefa52")
+            @6 say("石夫人", "多谢你的吉言.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "e52d691f7517c35a15208b79")
+            @7 return
+        } @8
+        @9 if ($石夫人 == 2) {
+            @10 say("石夫人", "昨夜我做梦,梦到我活了整整一千年呢.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "3d53c7f3372c4b73a769d2cd")
+            @11 say("主角", "是吗?听说梦都是反的,梦生得死.", portrait = "主角", id = "853020fbf82f0e688a062311")
+            @12 say("石夫人", "啐!是我说差了,我正是梦到我死了整整一千年.", portrait = "\\head\\城镇\\夫人\\008.Img", id = "0fb8c969a8a20660856de582")
+            @13 return
+        } @14
+    } @15
+}

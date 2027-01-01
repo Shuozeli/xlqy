@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\藏经阁执事.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/藏经阁执事.txt", sha256 = "9f93975c754be99a6f5b2ced3aca987c952148dcf457e59c52bba1865c9d5429", bytes = 204, encoding = "utf-8-sig")]
+on_talk npc("杭州城/藏经阁执事") id "talk\\杭州城\\藏经阁执事.txt" vpath "\\Talk\\杭州城\\藏经阁执事.txt" {
+    @1 proc Main {
+        @2 say("藏经阁执事", "藏经阁乃佛门重地,没有方丈批示,施主不能入内,请回吧.", portrait = "\\head\\城镇\\路人\\029.img", id = "a48cfa784702347ab6794287")
+        @3 say("主角", "误入此地,打扰了.", portrait = "主角", id = "0d30cc86b5d7f3e8f663d3c3")
+    } @4
+}

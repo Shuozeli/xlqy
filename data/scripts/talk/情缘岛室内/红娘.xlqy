@@ -1,0 +1,63 @@
+// Migrated from talk\情缘岛室内\红娘.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/情缘岛室内/红娘.txt", sha256 = "e77f83e6495290dd2aeff0c52534db19e2ddc6ee5e97f1c0e9b4fff719337401", bytes = 2040, encoding = "utf-8-sig")]
+on_talk npc("情缘岛室内/红娘") id "talk\\情缘岛室内\\红娘.txt" vpath "\\Talk\\情缘岛室内\\红娘.txt" {
+    @1 proc Main {
+        @2 if ($发请柬 == 0) {
+            @3 if ($结婚礼服 < 2) {
+                @4 say("红娘", "发请柬之前要订做结婚礼服！", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "3f02bd5639c18f09f2f58dda")
+                @5 return
+            } @6
+            @7 if ($同心同锁 < 2) {
+                @8 say("红娘", "发请柬之前要拿到同心锁哦！", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "dce4bd505ca9e35a9aa0ee8d")
+                @9 return
+            } @10
+            @11 if ($结婚戒指 < 1) {
+                @12 say("红娘", "发请柬之前要订做结婚戒指！", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "369eb3bc822912d1c8ea7067")
+                @13 return
+            } @14
+            @15 say("红娘", "请稍等，正在检测你的同伴是否已经符合条件……", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "e4c3acac6618239207edf612")
+            @16 run_task("\\Task\\结婚\\判断礼服.txt", target = "task\\结婚\\判断礼服.txt", resolution = "resolved")
+        } @17
+        @19 if ($发请柬 == 1) {
+            @20 say("红娘", "发放请柬有两种方式，一种是我来帮你发给所有在线的人，费用是1万，你也可以买一些自己发，费用是5千，你现在需要发放结婚请柬吗？", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "7999a7344d810757f681d3e4")
+            @21 prompt_choice(speaker = "主角", portrait = "主角", id = "11f87aa2b98d182d8be26f1c", [1 => ("2f8e3cabc718bba46f25e4f4", "1.那麻烦您帮我发一下请柬吧"), 2 => ("8258d196d4245f62fff68f69", "2.我自己发放比较真诚一些"), 3 => ("c2176e01db816605837b28dc", "3.我还是再考虑一下")])
+            @23 read_choice($Sel)
+            @24 if ($Sel == 3) {
+                @25 return
+            } @26
+            @28 GetTeamPartner($Temp)
+            @29 GetTeamNum($Num)
+            @30 GetFavor($Favor)
+            @31 GetGold($tmp)
+            @32 if ($Temp == 0) {
+                @33 say("红娘", "请和你的爱人一起来", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "b1e7c7647ac5210f92ec39ce")
+                @34 return
+            } @35
+            @36 if ($Num != 2) {
+                @37 say("红娘", "你的爱人呢？", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "89fef204984c1ee0e1f1ca97")
+                @38 return
+            } @39
+            @40 if ($Favor < 30000) {
+                @41 say("红娘", "你的好感还不够三万，现在就发结婚请柬太早了吧！", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "4a30446e7b982a70205492a5")
+                @42 return
+            } @43
+            @45 if ($Sel == 2) {
+                @46 if ($tmp < 5000) {
+                    @47 say("红娘", "你的钱不够，去取了钱再来找我吧。", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "2f52441077d9d9863afba783")
+                    @48 return
+                } @49
+                @50 run_task("\\Task\\结婚\\购买菊请柬.txt", target = "task\\结婚\\购买菊请柬.txt", resolution = "resolved")
+                @51 return
+            } @52
+            @54 if ($Sel == 1) {
+                @55 if ($tmp < 10000) {
+                    @56 say("红娘", "你的钱不够，去取了钱再来找我吧。", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "9b0c7bbcb56f863a1171fbad")
+                    @57 return
+                } @58
+                @59 say("红娘", "好吧，我一定将你们结婚的喜讯传遍四方.", portrait = "\\Head\\城镇\\老板娘\\005.img", id = "3db3dbb04979a5933ce56d63")
+                @60 run_task("\\Task\\结婚\\发放菊请柬.txt", target = "task\\结婚\\发放菊请柬.txt", resolution = "resolved")
+                @61 return
+            } @62
+        } @63
+    } @65
+}

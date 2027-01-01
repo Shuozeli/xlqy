@@ -1,0 +1,14 @@
+// Migrated from task\洗点\生活\帽子.txt
+#[source(path = "Usr/GameServer/Task/洗点/生活/帽子.txt", sha256 = "ede53484e3c955f163693740a646f03f8a6f6dce5f2e54085c4abe4c3bc667b8", bytes = 230, encoding = "utf-8-sig")]
+script server "task\\洗点\\生活\\帽子.txt" vpath "\\Task\\洗点\\生活\\帽子.txt" {
+    @1 proc Main {
+        @2 GetItem("卧龙习心经", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("你没有[卧龙习心经]")
+            @5 return
+        } @6
+        @7 TakeItem("卧龙习心经", 1)
+        @8 ResetLivePoint("造帽子")
+        @9 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @10
+}

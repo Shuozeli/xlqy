@@ -1,0 +1,125 @@
+// Migrated from talk\天台山\白发老人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天台山/白发老人.txt", sha256 = "3273e1b4d841eadc3b6b2ddcfafa082441643e65e8fdf20d5c46c4a23fe67488", bytes = 4950, encoding = "utf-8-sig")]
+on_talk npc("天台山/白发老人") id "talk\\天台山\\白发老人.txt" vpath "\\Talk\\天台山\\白发老人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("白发老人", "本仙人云游四方,一般人找不到我!", portrait = "\\Head\\城镇\\老人\\007.Img", id = "9de33dd7acfb43629e86f4d1")
+            @5 return
+        } @6
+        @8 GetTeamNum($人数)
+        @9 if ($人数 != 2) {
+            @10 TellTwoPersonQuest("talk\\天台山\\白发老人.txt")
+            @10 say("白发老人", "本仙人云游四方,一般人找不到我!", portrait = "\\Head\\城镇\\老人\\007.Img", id = "dd0790c72ff18c7b593c8d39")
+            @11 return
+        } @12
+        @14 GetPartner($情侣)
+        @15 if ($情侣 != 1) {
+            @16 say("白发老人", "本仙人云游四方,一般人找不到我!", portrait = "\\Head\\城镇\\老人\\007.Img", id = "fb8b7513eeb5d62608df8683")
+            @17 return
+        } @18
+        @20 GetTeamPartner($队友情侣)
+        @21 if ($队友情侣 != 1) {
+            @22 TellTwoPersonQuest("talk\\天台山\\白发老人.txt")
+            @22 say("白发老人", "本仙人云游四方,一般人找不到我!", portrait = "\\Head\\城镇\\老人\\007.Img", id = "c1b6fe5741c7cb5afcd52bfb")
+            @23 return
+        } @24
+        @26 if ($梦之所托 == 1) {
+            @27 GetItem("幻仙紫叶", 1, $tmp)
+            @28 if ($tmp < 1) {
+                @29 say("白发老人", "二位小友找我所为何事?", portrait = "\\Head\\城镇\\老人\\007.Img", id = "d7d57b6803f9da0d47dc865f")
+                @30 return
+            } @31
+            @32 say("白发老人", "二位小友带着仙叶？定是受人之托前来寻宝的吧！", portrait = "\\Head\\城镇\\老人\\007.Img", id = "82034e5ed02bb23488964703")
+            @33 say("主角", "你….你…？莫非就是你给他们夫妻二人托梦的", portrait = "主角", id = "aa5d6444c5c001e2ed9b0481")
+            @34 say("白发老人", "是的，你们周围的百姓太苦了，你们有勇气来尝试我才相信你们。得到仙叶定然能告诉你们下一步骤该如何去做.", portrait = "\\Head\\城镇\\老人\\007.Img", id = "25420ac6219ced36549488bc")
+            @35 say("主角", "不用客气", portrait = "主角", id = "bddf7edcd25c198fa17aa09d")
+            @36 run_task("\\Task\\情侣任务\\梦之所托的奖励.txt", target = "task\\情侣任务\\梦之所托的奖励.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @40 if ($梦之所托 == 2) {
+            @41 say("白发老人", "二位小友的至诚我已感受到...", portrait = "\\Head\\城镇\\老人\\007.Img", id = "0df651741dbd43d8091ce74b")
+            @42 run_task("\\Task\\情侣任务\\梦之所托的奖励.txt", target = "task\\情侣任务\\梦之所托的奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @46 if ($梦之所托 < 3) {
+            @47 return
+        } @48
+        @49 if ($鸳鸯二箭 == 0) {
+            @50 say("主角", "敢问仙人到底是什么来历？", portrait = "主角", id = "db51ae90c2baa74ee7adc8f2")
+            @51 say("白发老人", "我是石洞仙翁，三山五岳的石窟洞府我都知道，凡是那些藏有宝物的石洞都有神鬼兽物看守，方才你们消灭的狩猎毒蜂王，就是这七星洞洞口的守护兽之一。", portrait = "\\Head\\城镇\\老人\\007.Img", id = "e6d92125cba96d0291b14477")
+            @52 say("主角", "原来如此。", portrait = "主角", id = "d3dc7a5b7b94f51564581371")
+            @53 say("白发老人", "我之所以迟迟不能取得宝藏，是苦于无法拿到射杀守护宝藏的雌雄恶龙的鸳箭和鸯箭。这两种箭可以从七星洞的众多蝙蝠身上获得，二位少侠能否帮我各取10支来？", portrait = "\\Head\\城镇\\老人\\007.Img", id = "ef59f0acd22e64b44caf1fd9")
+            @54 prompt_choice(speaker = "主角", portrait = "主角", id = "3eb248401acc3a907e7e2819", [1 => ("d4e8690b77738ab64dac9a82", "1、好的，我们这就去取两种箭"), 2 => ("260c0a690df8a333bc5f6a2f", "2、还是不去了，安全第一")], args = ["主角", "主角", "1、好的，我们这就去取两种箭", "2、还是不去了，安全第一", ""])
+            @55 read_choice($Sel)
+            @56 if ($Sel == 1) {
+                @57 AddTaskLog("鸳鸯二箭")
+                @58 run_task("\\Task\\情侣任务\\鸳鸯二箭的奖励.txt", target = "task\\情侣任务\\鸳鸯二箭的奖励.txt", resolution = "resolved")
+                @59 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @60 return
+            } @61
+            @62 if ($Sel == 2) {
+                @63 say("白发老人", "日后之事还需多费周折啊！", portrait = "\\Head\\城镇\\老人\\007.Img", id = "87be28e3ddf58203ba011688")
+                @64 return
+            } @65
+            @66 return
+        } @67
+        @69 if ($鸳鸯二箭 == 1) {
+            @70 GetItem("鸳箭", 10, $tmp)
+            @71 GetItem("鸯箭", 10, $amp)
+            @72 if ($tmp < 10) {
+                @73 say("白发老人", "还没有得回鸳箭。", portrait = "\\Head\\城镇\\老人\\007.Img", id = "13387f4f2d383b768c8ba08d")
+                @74 return
+            } @75
+            @76 if ($amp < 10) {
+                @77 say("白发老人", "还没有得回鸯箭。", portrait = "\\Head\\城镇\\老人\\007.Img", id = "ec8f24d8d0f0ef3dddb33a56")
+                @78 return
+            } @79
+            @80 say("白发老人", "这么快就拿到了。", portrait = "\\Head\\城镇\\老人\\007.Img", id = "e9815a27af3351643c81f986")
+            @81 run_task("\\Task\\情侣任务\\鸳鸯二箭的奖励.txt", target = "task\\情侣任务\\鸳鸯二箭的奖励.txt", resolution = "resolved")
+            @82 return
+        } @83
+        @85 if ($鸳鸯二箭 == 2) {
+            @86 say("白发老人", "真是太感谢二位了。", portrait = "\\Head\\城镇\\老人\\007.Img", id = "5e37feac49823a2a96a17a1c")
+            @87 run_task("\\Task\\情侣任务\\鸳鸯二箭的奖励.txt", target = "task\\情侣任务\\鸳鸯二箭的奖励.txt", resolution = "resolved")
+            @88 return
+        } @89
+        @91 if ($鸳鸯二箭 < 3) {
+            @92 return
+        } @93
+        @94 if ($宝藏尽现 == 0) {
+            @95 say("白发老人", "现在虽说可以射杀恶龙了，不过还无人趁着恶龙不在的时候去取出宝藏，二位愿意再帮我一次吗？", portrait = "\\Head\\城镇\\老人\\007.Img", id = "e98d4b14e7ca76844b3bb2de")
+            @96 prompt_choice(speaker = "主角", portrait = "主角", id = "8085157cbed835fb7e763618", [1 => ("330edcdd719375cd5259ac54", "1、好的，我们就再跑一趟"), 2 => ("cce64dccc934412895fd0f66", "2、还是不去了，安全第一")], args = ["主角", "主角", "1、好的，我们就再跑一趟", "2、还是不去了，安全第一", ""])
+            @97 read_choice($Sel)
+            @98 if ($Sel == 1) {
+                @99 AddTaskLog("宝藏尽现")
+                @100 say("白发老人", "洞中的王者才是它真正的守护兽，它保存着箱子的钥匙--金池玉匙，只要你们能拿到钥匙,接下来的事情我自会处理.", portrait = "\\Head\\城镇\\老人\\007.Img", id = "f088d5e4c3d49ad9d82ed32a")
+                @101 say("主角", "好的，我记下了。", portrait = "主角", id = "183858433fa010d778497242")
+                @102 run_task("\\Task\\情侣任务\\宝藏尽现的奖励.txt", target = "task\\情侣任务\\宝藏尽现的奖励.txt", resolution = "resolved")
+                @103 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @104 return
+            } @105
+            @107 if ($Sel == 2) {
+                @108 say("白发老人", "功亏一篑啊！", portrait = "\\Head\\城镇\\老人\\007.Img", id = "31161cacb8900158624d0615")
+                @109 return
+            } @110
+            @111 return
+        } @112
+        @114 if ($宝藏尽现 == 1) {
+            @115 GetItem("金池玉匙", "1", "$tmp")
+            @116 if ($tmp < 1) {
+                @117 say("白发老人", "没拿到金池玉匙，开不了箱子啊！", portrait = "\\Head\\城镇\\老人\\007.Img", id = "2aa8d3bf7e108eb397c8f7fa")
+                @118 return
+            } @119
+            @120 say("白发老人", "就是这把钥匙了，二位真是功德无量.", portrait = "\\Head\\城镇\\老人\\007.Img", id = "ed351cbeab6aaf460f0a0d1e")
+            @121 run_task("\\Task\\情侣任务\\宝藏尽现的奖励.txt", target = "task\\情侣任务\\宝藏尽现的奖励.txt", resolution = "resolved")
+            @122 return
+        } @123
+        @124 if ($宝藏尽现 == 2) {
+            @125 say("白发老人", "做得此事，定保你二人今后平安，机缘无限，贫道谢过了。", portrait = "\\Head\\城镇\\老人\\007.Img", id = "cb3ae2d734d170e4a71c1b19")
+            @126 run_task("\\Task\\情侣任务\\宝藏尽现的奖励.txt", target = "task\\情侣任务\\宝藏尽现的奖励.txt", resolution = "resolved")
+            @127 return
+        } @128
+        @129 say("白发老人", "玉成此事.老夫也该归隐山林了,哈哈哈!", portrait = "\\Head\\城镇\\老人\\007.Img", id = "470ac3e769b30c7f69c8fcca")
+    } @130
+}

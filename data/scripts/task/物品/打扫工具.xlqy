@@ -9,6 +9,7 @@ on_use item("打扫工具") id "task\\物品\\打扫工具.txt" vpath "\\Task\\�
             @5 GetNpcNum("粮仓管理员", $s)
             @6 if ($s < 1) {
                 @7 SendMsgToSpc("您身边没有粮仓")
+                @8 UseItem(0)
                 @8 return
             } @9
             @10 SetTaskLog($天道酬勤, 8)
@@ -19,11 +20,13 @@ on_use item("打扫工具") id "task\\物品\\打扫工具.txt" vpath "\\Task\\�
             @15 GetNpcNum("酒库管理员", $s)
             @16 if ($s < 1) {
                 @17 SendMsgToSpc("您身边没有酒库")
+                @18 UseItem(0)
                 @18 return
             } @19
             @20 SetTaskLog($天道酬勤, 11)
             @21 GiveItem("打扫工具", 1)
             @22 return
         } @23
+        @24 UseItem(0)
     } @24
 }

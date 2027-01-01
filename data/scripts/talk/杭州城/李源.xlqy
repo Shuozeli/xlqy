@@ -1,0 +1,61 @@
+// Migrated from talk\杭州城\李源.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/李源.txt", sha256 = "1c4b3fd23c1f03f3fb44c3dcd6fcf75a0fe4ff3b91324d768717d79d6cdc32e4", bytes = 2919, encoding = "utf-8-sig")]
+on_talk npc("杭州城/李源") id "talk\\杭州城\\李源.txt" vpath "\\Talk\\杭州城\\李源.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 24) {
+            @4 say("李源", "唉!!这日子真是不好过.", portrait = "\\head\\城镇\\路人\\016.Img", id = "9d8becd79be7257c34819cca")
+            @5 return
+        } @6
+        @7 if ($金石先生 == 0) {
+            @8 GetItem("破碗", "1", $tmp)
+            @9 if ($tmp < 1) {
+                @10 say("李源", "唉!!这日子真是不好过.", portrait = "\\head\\城镇\\路人\\016.Img", id = "b0d168732bbb809cee6b2539")
+                @11 return
+            } @12
+            @13 say("李源", "这两天突然患上眼疾，暂时不便帮你鉴别器物，请原谅!", portrait = "\\head\\城镇\\路人\\016.Img", id = "46b6bc41d19db046874bca15")
+            @14 say("主角", "那先生的病几时能好？我最近就要离开这里去仙霞岭密道。怕等不了先生眼睛好啊!", portrait = "主角", id = "53d85b863e9d5f47d15805e8")
+            @15 say("李源", "老医师说缺几味草药，这几味也不太好找。所以我的眼睛也一直没有好。你说你要去仙霞岭密道？正好，老医师说的药也在那儿，不知道你愿意帮我找找吗？等我眼睛好了，我就帮你看看你拿来的东西!", portrait = "\\head\\城镇\\路人\\016.Img", id = "e61152b39976f4063a38448d")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "2877b4a97a4501c6ed9300b0", [1 => ("bda7849fb6e7bf16b2af8c02", "好，反正顺道，我帮你留意一下！"), 2 => ("be47c99ff3d830a21a1be64f", "我还有其它的事，帮不了你，你找其它人吧！")], args = ["主角", "主角", "好，反正顺道，我帮你留意一下！", "我还有其它的事，帮不了你，你找其它人吧！", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "不知道你需要些什么药", portrait = "主角", id = "90ea6c6159f1cbec0ef3ca4e")
+                @20 say("李源", "需要<color=255,128,0>5份明目草</color>！出自<color=255,128,0>仙霞岭密道</color>的<color=255,128,0>石锤盗贼</color>身上。", portrait = "\\head\\城镇\\路人\\016.Img", id = "ad8a12bba617e992c867de65")
+                @21 say("主角", "嗯，我会留意的，只要有我就帮你找来！", portrait = "主角", id = "95cf412a675b3ccaf52921b7")
+                @22 say("李源", "多谢你了！", portrait = "\\head\\城镇\\路人\\016.Img", id = "303646da3a466be3a1a27393")
+                @23 AddTaskLog("金石先生")
+                @24 SetTaskVar($金石先生, 1)
+                @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @26 return
+            } @27
+            @28 say("李源", "那我还是找别人吧！", portrait = "\\head\\城镇\\路人\\016.Img", id = "7a5f3fdb6faf69d9171d9631")
+            @29 return
+        } @30
+        @31 if ($金石先生 == 1) {
+            @32 GetItem("明目草", 5, $tmp)
+            @33 if ($tmp < 5) {
+                @34 say("李源", "还没找够啊！", portrait = "\\head\\城镇\\路人\\016.Img", id = "bfc7417f340c9c5c7e460a19")
+                @35 return
+            } @36
+            @37 say("李源", "多谢你帮我找药!我的眼睛已经舒服很多了!你的碗外形上看象一个药具，还有隐隐的药味呢~你不如拿着它去章大夫那看看~这块翠松石给你，他看到就知道是我让你来的！", portrait = "\\head\\城镇\\路人\\016.Img", id = "0c52d87635d7898c234b580d")
+            @38 say("李源", "多谢！", portrait = "\\head\\城镇\\路人\\016.Img", id = "c093872b3789c0d5a6545baa")
+            @39 run_task("\\Task\\杭州城\\金石先生奖励.txt", target = "task\\杭州城\\金石先生奖励.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @42 if ($金石先生 == 2) {
+            @43 if ($意外之喜 == 2) {
+                @44 say("李源", "唉!!这日子真是不好过.", portrait = "\\head\\城镇\\路人\\016.Img", id = "63ee06d60d773013335e29d8")
+                @45 return
+            } @46
+            @47 GetItem("翠松石", "1", $tmp)
+            @48 if ($tmp == 0) {
+                @49 say("李源", "带着这块<color=255,128,0>翠松石</color>给你，章大夫便知是我让你去的了！", portrait = "\\head\\城镇\\路人\\016.Img", id = "cc4b7f5302d3b1a3fb3d455b")
+                @50 run_task("\\Task\\杭州城\\补翠松石.txt", target = "task\\杭州城\\补翠松石.txt", resolution = "resolved")
+                @51 return
+            } @52
+            @53 say("李源", "去问问<color=255,128,0>章大夫</color>看看他可识得此物。", portrait = "\\head\\城镇\\路人\\016.Img", id = "9fdef26075d31131b23a9352")
+            @54 return
+        } @55
+        @56 say("李源", "唉!!这日子真是不好过.", portrait = "\\head\\城镇\\路人\\016.Img", id = "06bf8bac1c3a30b11315312d")
+    } @57
+}

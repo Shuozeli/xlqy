@@ -1,0 +1,27 @@
+// Migrated from task\杭州城\谢四的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/谢四的奖励.txt", sha256 = "001e7f36c92921b3eef2d6e3bac0dfb166a5ebffc949abb6f9a821a2d3fb09a8", bytes = 420, encoding = "utf-8-sig")]
+script server "task\\杭州城\\谢四的奖励.txt" vpath "\\Task\\杭州城\\谢四的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 return
+        } @5
+        @6 GetTaskLog($夺取火狼髓)
+        @7 if ($夺取火狼髓 == 0) {
+            @8 GetItem("火狼髓", 1, $hls)
+            @9 if ($hls < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("火狼髓", 1)
+            @13 GiveGold(85)
+            @14 AddExp(7800)
+            @15 AddFame(1)
+            @16 GiveItem("玉华丹", 8)
+            @17 SetTaskLog($夺取火狼髓, 1)
+            @18 SetTaskVar($夺取火狼髓, 2)
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 DelTaskVar("夺取火狼髓")
+            @21 return
+        } @22
+    } @23
+}

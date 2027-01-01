@@ -1,0 +1,36 @@
+// Migrated from task\杭州城\张逞的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/张逞的奖励.txt", sha256 = "e9eda06b141d2ab296c7b5da647dd7adf5de69516e0d93a9753c65a6dfb8ecd6", bytes = 562, encoding = "utf-8-sig")]
+script server "task\\杭州城\\张逞的奖励.txt" vpath "\\Task\\杭州城\\张逞的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 return
+        } @5
+        @6 GetTaskLog($市井无赖)
+        @7 GetKillNum($螃蟹)
+        @8 GetKillNum($龙虾)
+        @10 if ($市井无赖 == 0) {
+            @11 SetKillNum($螃蟹, 0)
+            @12 SetKillNum($龙虾, 0)
+            @13 SetTaskLog($市井无赖, 1)
+            @14 SetTaskVar($市井无赖, 1)
+            @15 return
+        } @16
+        @17 if ($市井无赖 == 1) {
+            @18 if ($螃蟹 < 15) {
+                @19 return
+            } @20
+            @22 if ($龙虾 < 10) {
+                @23 return
+            } @24
+            @25 AddExp(16500)
+            @26 AddFame(1)
+            @27 SetTaskLog($市井无赖, 2)
+            @28 SetTaskVar($市井无赖, 2)
+            @29 DelKillNpc("螃蟹")
+            @30 DelKillNpc("龙虾")
+            @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @32 return
+        } @33
+    } @35
+}

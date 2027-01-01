@@ -1,0 +1,72 @@
+// Migrated from task\杭州城\情人奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/情人奖励.txt", sha256 = "e26044c694aea92de3da3cd54dc67eb3d3f4e849c4e440e433d5792db37d26e7", bytes = 1519, encoding = "utf-8-sig")]
+script server "task\\杭州城\\情人奖励.txt" vpath "\\Task\\杭州城\\情人奖励.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-02-13 00:00", $time)
+        @3 if ($time < 0) {
+            @4 SendMsgToSpc("活动还没开始。")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-02-20 10:00", $time)
+        @8 if ($time > 0) {
+            @9 SendMsgToSpc("活动已经结束了。")
+            @10 return
+        } @11
+        @12 TakeItem("仙侣结", 1)
+        @13 Random($N, 200)
+        @14 if ($N <= 1) {
+            @15 GiveItem("比翼双飞符", 10)
+            @16 GiveItem("红玫瑰", 5)
+            @17 GiveItem("紫玫瑰", 5)
+            @18 GiveItem("白玫瑰", 1)
+            @19 GiveItem("龙凤汤圆", 5)
+            @20 GiveItem("八宝汤圆", 5)
+            @21 GiveItem("思念汤圆", 5)
+            @22 GiveTaskItem("团团", 1, 0, 0)
+            @23 return
+        } @24
+        @25 Random($N, 200)
+        @26 if ($N <= 1) {
+            @27 GiveItem("比翼双飞符", 10)
+            @28 GiveItem("红玫瑰", 5)
+            @29 GiveItem("紫玫瑰", 5)
+            @30 GiveItem("白玫瑰", 1)
+            @31 GiveItem("龙凤汤圆", 5)
+            @32 GiveItem("八宝汤圆", 5)
+            @33 GiveItem("思念汤圆", 5)
+            @34 GiveTaskItem("圆圆", 1, 0, 0)
+            @35 return
+        } @36
+        @37 Random($N, 100)
+        @38 if ($N <= 1) {
+            @39 GiveItem("比翼双飞符", 9)
+            @40 GiveItem("红玫瑰", 5)
+            @41 GiveItem("紫玫瑰", 4)
+            @42 GiveItem("龙凤汤圆", 5)
+            @43 GiveItem("八宝汤圆", 5)
+            @44 GiveItem("思念汤圆", 5)
+            @45 return
+        } @46
+        @47 Random($N, 100)
+        @48 if ($N <= 2) {
+            @49 GiveItem("比翼双飞符", 8)
+            @50 GiveItem("红玫瑰", 4)
+            @51 GiveItem("紫玫瑰", 3)
+            @52 GiveItem("八宝汤圆", 5)
+            @53 GiveItem("思念汤圆", 5)
+            @54 return
+        } @55
+        @56 Random($N, 100)
+        @57 if ($N <= 4) {
+            @58 GiveItem("比翼双飞符", 6)
+            @59 GiveItem("红玫瑰", 3)
+            @60 GiveItem("紫玫瑰", 2)
+            @61 GiveItem("思念汤圆", 5)
+            @62 return
+        } @63
+        @64 GiveItem("比翼双飞符", 5)
+        @65 GiveItem("红玫瑰", 1)
+        @66 GiveItem("紫玫瑰", 1)
+        @67 GiveItem("烟花", 5)
+    } @68
+}

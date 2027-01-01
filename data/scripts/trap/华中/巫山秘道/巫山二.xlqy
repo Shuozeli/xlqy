@@ -1,0 +1,14 @@
+// Migrated from trap\华中\巫山秘道\巫山二.txt
+#[source(path = "Usr/GameServer/Trap/华中/巫山秘道/巫山二.txt", sha256 = "926faeef09bd8da73edb767cb7261634be12866d8b9790c212c5c9554b731c81", bytes = 144, encoding = "utf-8-sig")]
+script server "trap\\华中\\巫山秘道\\巫山二.txt" vpath "\\Trap\\华中\\巫山秘道\\巫山二.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 FadeOut()
+        @7 LoadMap("\\map\\华中\\巫山.map")
+        @8 Stand(18291, 17722, 3)
+        @9 FadeIn()
+    } @10
+}

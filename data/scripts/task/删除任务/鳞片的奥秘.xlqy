@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\鳞片的奥秘.txt
+#[source(path = "Usr/GameServer/Task/删除任务/鳞片的奥秘.txt", sha256 = "197f3c07ef44b765c3bd2d9fd3a42fd836d0fca425f839565cf7168055e58478", bytes = 277, encoding = "utf-8-sig")]
+script server "task\\删除任务\\鳞片的奥秘.txt" vpath "\\Task\\删除任务\\鳞片的奥秘.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($鳞片的奥秘)
+        @3 if ($鳞片的奥秘 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($鳞片的奥秘)
+        @8 SetTaskVar($鳞片的奥秘, 0)
+        @9 SendMsgToSpc("鳞片的奥秘已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

@@ -1,0 +1,12 @@
+// Migrated from task\传送\江_洞庭湖.txt
+#[source(path = "Usr/GameServer/Task/传送/江_洞庭湖.txt", sha256 = "fd3a90b363606b907d48908b2018c5d6a1ac4c227b97a2c6db833de95125032f", bytes = 128, encoding = "utf-8-sig")]
+script server "task\\传送\\江_洞庭湖.txt" vpath "\\Task\\传送\\江_洞庭湖.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 53) {
+            @4 return
+        } @5
+        @6 TakeGold(53)
+        @7 run_task("\\trap\\华中\\江陵府\\洞庭湖.txt", target = "trap\\华中\\江陵府\\洞庭湖.txt", resolution = "resolved")
+    } @8
+}

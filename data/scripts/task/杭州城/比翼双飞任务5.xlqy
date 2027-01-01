@@ -1,0 +1,13 @@
+// Migrated from task\杭州城\比翼双飞任务5.txt
+#[source(path = "Usr/GameServer/Task/杭州城/比翼双飞任务5.txt", sha256 = "76ff445c67136442ce4fb90841de54f1034dda92e8de0ff8ef45d1e03572637e", bytes = 190, encoding = "utf-8-sig")]
+script server "task\\杭州城\\比翼双飞任务5.txt" vpath "\\Task\\杭州城\\比翼双飞任务5.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($比翼双飞)
+        @3 if ($比翼双飞 != 1) {
+            @4 return
+        } @5
+        @7 TakeItem("二生石", 1)
+        @8 SetTaskLog($比翼双飞, 3)
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @10
+}

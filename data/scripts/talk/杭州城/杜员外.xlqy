@@ -1,0 +1,63 @@
+// Migrated from talk\杭州城\杜员外.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/杜员外.txt", sha256 = "2bc7cad7676dc8bb1df88623baff6171bfac009bf125f9b79374d1108593678e", bytes = 3336, encoding = "utf-8-sig")]
+on_talk npc("杭州城/杜员外") id "talk\\杭州城\\杜员外.txt" vpath "\\Talk\\杭州城\\杜员外.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 15) {
+            @4 say("杜员外", "想让我女儿嫁给那个穷鬼,没有那个可能！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "b98432ac8846fdbf6e02baa0")
+            @5 return
+        } @6
+        @8 if ($落难鸳鸯 == 1) {
+            @9 say("杜员外", "想让我女儿嫁给那个穷鬼,没有那个可能，除非你能到<color=255,128,0>天目山</color>打<color=255,128,0>10个天香豆</color>，还勉强能说得过去！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "b9449595818f84f0fb810ac0")
+            @10 say("主角", "10颗天香豆，太多了点，少一点行不行？你以为是一般的绿豆吗？说要十颗就要十颗！", portrait = "主角", id = "3551982e242c229541c4415a")
+            @11 say("杜员外", "哼！没有几分本事就不要强出头！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "987648a9452a81b451e71459")
+            @12 say("主角", "好！十颗是吧，我就给你十颗！看你到时候还有什么话说！", portrait = "主角", id = "c15d349716ab9046af0a2f63")
+            @13 say("杜员外", "找齐了天香豆再说！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "71f38e96cb542a114044ec6c")
+            @14 run_task("\\Task\\杭州城\\张生的奖励.txt", target = "task\\杭州城\\张生的奖励.txt", resolution = "resolved")
+            @15 return
+        } @16
+        @18 if ($落难鸳鸯 == 2) {
+            @19 GetItem("天香豆", 10, $txd)
+            @20 if ($txd < 10) {
+                @21 say("杜员外", "怎么样？不行了吧！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "e648e52365b50d1f190e39f0")
+                @22 return
+            } @23
+            @25 say("主角", "十个天香豆已经给你拿来了，这下你没话说了吧，是不是该答应张生与杜小姐的婚事了？", portrait = "主角", id = "d22eb08e0ad19d95cd32e385")
+            @26 say("杜员外", "......", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "6af2cda424cf97b17dcf2625")
+            @27 say("杜员外", "想拿10个天香豆就换我宝贝女儿的终身，太便宜了吧，除非你再到天目山拿<color=255,128,0>10个河曲柳</color>来", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "c98ab491276ec416d287602f")
+            @28 say("主角", "说话不算话！", portrait = "主角", id = "07dc4dd8c28d0e88ad71699b")
+            @29 say("杜员外", "女儿是我的，我爱怎么就怎么！你去不去，不去就请离开！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "4f4ab2b8ed58587840eea884")
+            @30 say("主角", "好，我就再去一次，希望你这次不要骗我！", portrait = "主角", id = "b39491613742fffcf7989b0d")
+            @31 say("杜员外", "你要能拿回来再说，先不要说大话！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "e5ac0b74a2eafdb3f394b14e")
+            @33 run_task("\\Task\\杭州城\\张生的奖励.txt", target = "task\\杭州城\\张生的奖励.txt", resolution = "resolved")
+            @34 return
+        } @35
+        @37 if ($落难鸳鸯 == 3) {
+            @38 GetItem("河曲柳", 1, $hql)
+            @39 if ($hql < 10) {
+                @40 say("杜员外", "不行就不要说大话！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "9cab0a51dda3c9e9b9ca6c1f")
+                @41 return
+            } @42
+            @43 say("杜员外", "就算你找齐了又怎么样！我是不会答应把女儿嫁给那个穷秀才的！你死了这条心吧！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "5ce0709f3274fab6566cb138")
+            @44 say("主角", "真是可恶，看来今天我非得教训教训你，怎么做人家的父亲！", portrait = "主角", id = "7324ed65b873c43c4525876e")
+            @45 run_task("\\Task\\杭州城\\张生的奖励.txt", target = "task\\杭州城\\张生的奖励.txt", resolution = "resolved")
+            @46 NpcAttack("杜员外")
+            @47 ResetKillNum($杜员外)
+            @48 return
+        } @49
+        @51 if ($落难鸳鸯 == 4) {
+            @52 if ($杜员外 < 1) {
+                @53 say("杜员外", "我死也不会同意的！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "8b2677a7f2929e956634ef39")
+                @54 NpcAttack("杜员外")
+                @55 return
+            } @56
+            @57 say("杜员外", "好了，好了，别打了！我答应你，我答应你！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "5ccebc4979bde1de7a073084")
+            @58 say("主角", "这可是你的真心话？", portrait = "主角", id = "b1af09ef4b8901a98241eacf")
+            @59 say("杜员外", "是的，是我的真心话.我想清楚了，既然女儿喜欢，就让他与那穷...不！那个张生在一起吧！", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "aef61e6a6709a373853e94cd")
+            @61 say("主角", "嗯，这就行了！早这么说不是什么事儿都没有了吗？真是浪费我时间！", portrait = "主角", id = "7e1f03a71e710903d4547c76")
+            @63 run_task("\\Task\\杭州城\\张生的奖励.txt", target = "task\\杭州城\\张生的奖励.txt", resolution = "resolved")
+            @64 return
+        } @65
+        @66 say("杜员外", "女大不由爹和娘。", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "ab7be9390d23dfc040311b4d")
+    } @67
+}

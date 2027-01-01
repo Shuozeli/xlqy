@@ -1,0 +1,26 @@
+// Migrated from talk\杭州城\毒蜂精.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/毒蜂精.txt", sha256 = "276f79500d45c6692dfc315aca49305b70b0ed8319aad2ab2a3c0110412cb468", bytes = 609, encoding = "utf-8-sig")]
+on_talk npc("杭州城/毒蜂精") id "talk\\杭州城\\毒蜂精.txt" vpath "\\Talk\\杭州城\\毒蜂精.txt" {
+    @1 proc Main {
+        @2 GetBodyChange($kind, $file)
+        @3 if ($kind != 1) {
+            @4 say("毒蜂精", "￥％&@#！", id = "968d0290c0d7ad813864513d")
+            @5 return
+        } @6
+        @7 if ($file != 18 @raw("018")) {
+            @8 say("毒蜂精", "￥％&@#！", id = "f0ffe8cb2bbc7d874aad7559")
+            @9 return
+        } @10
+        @11 GetItem("花粉", 10, $花粉)
+        @12 if ($花粉 < 10) {
+            @13 say("毒蜂精", "送我些花粉吧？", id = "bf0b334d6cb580a642788d9d")
+            @14 return
+        } @15
+        @16 say("毒蜂精", "送我些花粉吧？", id = "a4ab164f9b463aed2a476d43")
+        @17 say("主角", "你要多少啊？", portrait = "主角", id = "f24d98cd8b3f9b09444aa35c")
+        @18 say("毒蜂精", "10个吧。好吗？", id = "f987a94c5331b6532d929db9")
+        @19 say("主角", "好就送你10个花粉吧。", portrait = "主角", id = "29bc6d2ed54e5f797f7c5e54")
+        @20 say("毒蜂精", "谢谢你，这个就当送你的奖励了。", id = "24a604e6b8d3b69036218e71")
+        @21 run_task("\\task\\活动\\毒蜂精奖励.txt", target = "task\\活动\\毒蜂精奖励.txt", resolution = "resolved")
+    } @22
+}

@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\常风.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/常风.txt", sha256 = "ec226db6da2149b1551f0f069ec095f7b445768076bb8e6793ad6765460586e7", bytes = 480, encoding = "utf-8-sig")]
+on_talk npc("杭州城/常风") id "talk\\杭州城\\常风.txt" vpath "\\Talk\\杭州城\\常风.txt" {
+    @1 proc Main {
+        @2 say("常风", "哈哈,听说过我么,江湖中传说的武林独步天下无敌威震宇宙旷世快剑一招封喉滴血不溅的就是在下了!!!", portrait = "\\head\\城镇\\公子\\020.img", id = "232c635e1a918394eba7d038")
+        @3 say("主角", "哇,名声好大!请问大侠这么匆忙,有什么重要的大事吗?", portrait = "主角", id = "d5878bbb429a75546976f22c")
+        @4 say("常风", "对啊!我可要赶紧帮老婆把酱油打回去,不然有的受呢……", portrait = "\\head\\城镇\\公子\\020.img", id = "48724c4f1fce3e8fe5eb8827")
+        @5 say("主角", "………………", portrait = "主角", id = "c6d5b0445c74a4d724525783")
+    } @6
+}

@@ -1,0 +1,55 @@
+// Migrated from talk\洞庭湖\周生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/洞庭湖/周生.txt", sha256 = "8d002cb16f1640e8ccc6e6fb8603341083c8887957c15e8cd63631a86798a24c", bytes = 2615, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("洞庭湖/周生") id "talk\\洞庭湖\\周生.txt" vpath "\\Talk\\洞庭湖\\周生.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 2) {
+            @4 say("周生", "金风玉露一相逢，便胜却人间无数……", portrait = "\\Head\\城镇\\公子\\002.Img", id = "764f53517c27d84b291febc7")
+            @5 return
+        } @6
+        @7 if ($长舌八卦 < 2) {
+            @8 say("周生", "金风玉露一相逢，便胜却人间无数……", portrait = "\\Head\\城镇\\公子\\002.Img", id = "f60e828ec496d46de06ceffa")
+            @9 return
+        } @10
+        @11 if ($长舌八卦 == 2) {
+            @12 say("周生", "金风玉露一相逢，便胜却人间无数……好词句！", portrait = "\\Head\\城镇\\公子\\002.Img", id = "bf079b77f50ff5bb4b95d846")
+            @13 say("主角", "这位兄台，请问你知道《宝物通典》吗？", portrait = "主角", id = "e446e19509d9b675df1596d0")
+            @14 say("周生", "怎么？你也知道那本书？那是我的同窗吕生所著的奇闻集，自吕生亡故之后，这部书便散佚了，我手上只有两部手抄本，其中一本已经送给了恩公白坤子。", portrait = "\\Head\\城镇\\公子\\002.Img", id = "650cea7af995dcd0e338bd4f")
+            @15 say("主角", "兄台，我找这本书有急用，兄弟能否将所藏孤本割爱呢？", portrait = "主角", id = "000b31ff87b1fecba41a3415")
+            @16 say("周生", "这……", portrait = "\\Head\\城镇\\公子\\002.Img", id = "39e715181f49842847de79d1")
+            @17 say("主角", "我愿出高价！兄台有何条件尽管提吧。", portrait = "主角", id = "dd14d936dc03064b89257cb2")
+            @18 say("周生", "也好，我正有一件苦恼之事。我青梅竹马的表妹酷爱习武，下月初一便是她的生日，我想送一把贵重的鳄鞘翡翠镶金剑给她。铁匠说打造这样一把剑需要<color=255,128,0>金沙矿石十块、翡翠七块、鳄鱼皮两张</color>，在下一介书生，到哪里去找这许多东西？", portrait = "\\Head\\城镇\\公子\\002.Img", id = "f7f0c034b6ec262762120261")
+            @19 say("主角", "我来想办法吧！", portrait = "主角", id = "711deb01adfe7c9ef2ebf22f")
+            @20 run_task("\\Task\\主线任务\\长舌八卦的奖励.txt", target = "task\\主线任务\\长舌八卦的奖励.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @23 if ($长舌八卦 == 3) {
+            @24 GetItem("金沙矿石", 10, $jsks)
+            @25 GetItem("翡翠", 7, $fc)
+            @26 GetItem("鳄鱼皮", 2, $eyp)
+            @27 if ($jsks < 10) {
+                @28 say("周生", "还差<color=255,128,0>十块金沙矿石</color>，听说白雪之山的泉水中含有金沙。", portrait = "\\head\\城镇\\公子\\002.Img", id = "1487f9deed69453a1ad441cc")
+                @29 return
+            } @30
+            @31 if ($fc < 7) {
+                @32 say("周生", "还差<color=255,128,0>七块翡翠</color>，听说云雾之山富含翡翠矿石。", portrait = "\\head\\城镇\\公子\\002.Img", id = "bf7a1b18d4c10ffae288a033")
+                @33 return
+            } @34
+            @35 if ($eyp < 2) {
+                @36 say("周生", "还差<color=255,128,0>两张鳄鱼皮</color>，听说鳄鱼生长在湖水边。", portrait = "\\head\\城镇\\公子\\002.Img", id = "336cd4911e29ad306bdac235")
+                @37 return
+            } @38
+            @39 say("周生", "恩公！你对我真是恩重如山！这部《宝物通典》在下情愿赠与恩公！", portrait = "\\head\\城镇\\公子\\002.Img", id = "6e4c7cf6907b2acfd98795cc")
+            @40 say("主角", "多谢兄台割爱！", portrait = "主角", id = "83e1b3fdad8de38a45f72639")
+            @41 say("周生", "恩公后会有期！", portrait = "\\Head\\城镇\\公子\\002.Img", id = "63ff13117c5f6d020c4bff96")
+            @42 run_task("\\Task\\主线任务\\长舌八卦的奖励.txt", target = "task\\主线任务\\长舌八卦的奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @45 if ($长舌八卦 > 3) {
+            @46 say("周生", "这把鳄鞘翡翠镶金剑表妹一定会喜欢！", portrait = "\\Head\\城镇\\公子\\002.Img", id = "f25685ece628d0799c8b5a04")
+            @47 return
+        } @48
+        @49 end_if
+    } @50
+}

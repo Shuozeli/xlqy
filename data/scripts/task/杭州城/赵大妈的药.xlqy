@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\赵大妈的药.txt
+#[source(path = "Usr/GameServer/Task/杭州城/赵大妈的药.txt", sha256 = "40dd7df2ff55edc284d7f15633b93def32db9be8ca89eda909f7f50bbfc7af32", bytes = 595, encoding = "utf-8-sig")]
+script server "task\\杭州城\\赵大妈的药.txt" vpath "\\Task\\杭州城\\赵大妈的药.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 35) {
+            @4 return
+        } @5
+        @7 GetTaskLog($【八仙】帮助赵大妈)
+        @9 if ($【八仙】帮助赵大妈 == 0) {
+            @10 SetTaskLog($【八仙】帮助赵大妈, 1)
+            @11 SetTaskVar($刑部尚书, 3)
+            @12 return
+        } @13
+        @15 if ($【八仙】帮助赵大妈 == 1) {
+            @16 GetItem("千年人参", 1, $参)
+            @17 GetItem("千年雪莲", 1, $莲)
+            @18 if ($参 < 1) {
+                @19 return
+            } @20
+            @21 if ($莲 < 1) {
+                @22 return
+            } @23
+            @24 TakeItem("千年人参", 1)
+            @25 TakeItem("千年雪莲", 1)
+            @29 SetTaskLog($【八仙】帮助赵大妈, 2)
+            @30 SetTaskVar($刑部尚书, 4)
+            @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @33 return
+        } @34
+    } @35
+}

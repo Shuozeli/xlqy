@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\村民的希望.txt
+#[source(path = "Usr/GameServer/Task/删除任务/村民的希望.txt", sha256 = "c0b83b8903ec08dda1e07955342a512c42004e5411bd843960951cc0dd0f34f8", bytes = 277, encoding = "utf-8-sig")]
+script server "task\\删除任务\\村民的希望.txt" vpath "\\Task\\删除任务\\村民的希望.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($村民的希望)
+        @3 if ($村民的希望 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($村民的希望)
+        @8 SetTaskVar($村民的希望, 0)
+        @9 SendMsgToSpc("村民的希望已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\云上仙人.txt
+#[source(path = "Usr/GameServer/Task/删除任务/云上仙人.txt", sha256 = "2c65336d814867c349ec7163e5868c392809ca052ec4f6d3d5d5aa054260ec44", bytes = 320, encoding = "utf-8-sig")]
+script server "task\\删除任务\\云上仙人.txt" vpath "\\Task\\删除任务\\云上仙人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($云上仙人)
+        @3 if ($云上仙人 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($云上仙人)
+        @8 DeleTaskLog($镇妖之石)
+        @9 SetTaskVar($云上仙人, 0)
+        @10 SetTaskVar($镇妖之石, 0)
+        @11 SendMsgToSpc("云上仙人已删除,请找梁老伯重新接镇妖之石任务")
+    } @12
+}

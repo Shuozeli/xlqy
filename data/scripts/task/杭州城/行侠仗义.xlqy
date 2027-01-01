@@ -1,0 +1,55 @@
+// Migrated from task\杭州城\行侠仗义.txt
+#[source(path = "Usr/GameServer/Task/杭州城/行侠仗义.txt", sha256 = "a4ff9685072747532a134f623a8275cb5420fd2b7f64b506ad2d40cc7ee129cb", bytes = 1085, encoding = "utf-8-sig")]
+script server "task\\杭州城\\行侠仗义.txt" vpath "\\Task\\杭州城\\行侠仗义.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】行侠仗义)
+        @3 if ($【启缘篇】行侠仗义 == 0) {
+            @4 SetTaskLog($【启缘篇】行侠仗义, 1)
+            @5 return
+        } @6
+        @7 if ($【启缘篇】行侠仗义 == 1) {
+            @8 SetTaskLog($【启缘篇】行侠仗义, 2)
+            @9 return
+        } @10
+        @11 if ($【启缘篇】行侠仗义 == 2) {
+            @12 GetProfession($P)
+            @13 if ($P == 0) {
+                @14 GiveItem("馒头", 3)
+            } @15
+            @16 if ($P != 0) {
+                @17 GiveItem("清酒", 3)
+            } @18
+            @19 AddFame(1)
+            @20 GiveGold(45)
+            @21 AddExp(14000)
+            @22 GetSex($性别)
+            @23 GetProfession($职业)
+            @24 if ($性别 == 0) {
+                @25 if ($职业 == 0) {
+                    @26 GiveTaskItem("急速靴", 1, 0, 16777218, 1)
+                } @27
+                @29 if ($职业 == 1) {
+                    @30 GiveTaskItem("步云靴", 1, 0, 16777218, 1)
+                } @31
+                @33 if ($职业 == 2) {
+                    @34 GiveTaskItem("无尘靴", 1, 0, 16777218, 1)
+                } @35
+            } @36
+            @38 if ($性别 == 1) {
+                @39 if ($职业 == 0) {
+                    @40 GiveTaskItem("豹纹靴", 1, 0, 16777218, 1)
+                } @41
+                @43 if ($职业 == 1) {
+                    @44 GiveTaskItem("暗云靴", 1, 0, 16777218, 1)
+                } @45
+                @47 if ($职业 == 2) {
+                    @48 GiveTaskItem("紫玉连珠靴", 1, 0, 16777218, 1)
+                } @49
+            } @50
+            @52 SetTaskLog($【启缘篇】行侠仗义, 3)
+            @53 DelTaskVar("行侠仗义")
+            @54 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @55 return
+        } @56
+    } @60
+}

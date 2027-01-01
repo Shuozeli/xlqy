@@ -1,0 +1,71 @@
+// Migrated from talk\武夷山\诸葛一世.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/诸葛一世.txt", sha256 = "792b70b84d409ff384b9f516adaa4268276cc74391679bee6f4de7b13ec4a4ad", bytes = 3861, encoding = "utf-8-sig")]
+on_talk npc("武夷山/诸葛一世") id "talk\\武夷山\\诸葛一世.txt" vpath "\\Talk\\武夷山\\诸葛一世.txt" {
+    @1 proc Main {
+        @5 say("诸葛一世", "家住苍烟落照间，丝毫尘事不相关。 斟残玉瀣行穿竹，卷罢黄庭卧看山。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "2770acf40e71bf3e40c294b9")
+        @6 say("主角", "老者好兴致啊？", portrait = "主角", id = "e19b0c21ff9bb56f63351bf5")
+        @8 GetLevel($l)
+        @9 if ($l < 60) {
+            @10 return
+        } @11
+        @13 GetClassLevel($cl)
+        @14 if ($cl >= 1) {
+            @15 return
+        } @16
+        @18 if ($话说仙魔 == 3) {
+            @19 say("诸葛一世", "你找我还有什么事情?", portrait = "\\Head\\正派\\掌门\\009.Img", id = "358e90c6da59f8f1fbd14a57")
+            @20 return
+        } @21
+        @23 if ($话说仙魔 == 2) {
+            @24 say("诸葛一世", "想要飞升就按照我说的做吧。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "f31a46926a40630c636178fe")
+            @25 return
+        } @26
+        @28 if ($话说仙魔 == 1) {
+            @29 if ($修仙 == 1) {
+                @30 call tobea
+                @31 return
+            } @32
+            @33 if ($修魔 == 1) {
+                @34 call tobee
+                @35 return
+            } @36
+            @38 return
+        } @39
+        @41 say("诸葛一世", "看你一身修为似乎已到瓶颈，若无人提点，怕再难进分寸啊！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "0b4b83f4b05f31cd9bb408ae")
+        @42 say("主角", "(-_-#)!", portrait = "主角", id = "be46e747c3e9eaeec9dd0e1d")
+        @43 say("主角", "(这个老头这么厉害？这也看得出来！嘿，说不得怕是世外高人！)", portrait = "主角", id = "55a2625d68872939c6a587e2")
+        @44 say("主角", "前辈过誉了。晚辈末学后进，修行时日尚晚，还有很多地方需要前辈提点。", portrait = "主角", id = "4704dc1c37d6d87ee9573117")
+        @45 say("诸葛一世", "修行之路漫长无期，人力总有尽时。每当一到了修行的一定时间总会处于一个停滞不前的。这是修行之行必经之路。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "18ced82fbf2f3a948b549e8e")
+        @46 say("主角", "不知道晚辈现在的这种情况应该怎么做才好？", portrait = "主角", id = "fb28ca2eb41889fe5f5e39f1")
+        @47 say("诸葛一世", "你现在所达到的境界是人境，突破这个瓶颈之后会升到更高深的境界。现在你有两条可以选择的修练途径，一种是修仙，一种是修魔，仙与魔原本是没有对立的，只是他们在修行的过程中因为理念不一样，而造成了对立。数万年以来，仙与魔都在为谁的修练更好，而争执不休。至今也没有一个定论。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "08346404afc4b53e805f7d6a")
+        @48 say("诸葛一世", "仙家以劝人向善为本，以万法自然为根，相信世间有天道，万事万物只有顺应天道循环才会生生不息。而魔道则是求死求生为本，以违抗天道为根。修魔之人主张，以杀破道，逆天改命，以突破命运的摆布而得到永生为目的。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "222587dafc585973819fe8f6")
+        @49 say("诸葛一世", "如今，你也到了决定自己修行方向的时候了。仙与魔只在理念上有着对立，在追求生命的根本上是一样的。如果你想好了，那么，你就可以选择了，当你选择你将来要走的路的时候，我会告诉你接下来你该怎么做。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "b4afa903f7abf363455770fd")
+        @50 prompt_choice(speaker = "诸葛一世", portrait = "\\Head\\正派\\掌门\\009.Img", id = "7c9b670e463daac03c93c3dc", [1 => ("3b1f261e28f99a6dbede5ca7", "你希望自己将来修仙吗？"), 2 => ("5780443ad8d6bfc63e80edd0", "你希望自己将来修魔吗？"), 3 => ("551378d2ca9313ba20ec561a", "我还不想选择.")])
+        @51 read_choice($tmp)
+        @52 if ($tmp == 1) {
+            @53 AddTaskLog("话说仙魔")
+            @54 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @55 SetTaskVar($修仙, 1)
+            @56 run_task("\\task\\飞升\\话说仙魔奖励.txt", target = "task\\飞升\\话说仙魔奖励.txt", resolution = "resolved")
+            @57 call tobea
+            @58 return
+        } @59
+        @60 if ($tmp == 2) {
+            @61 AddTaskLog("话说仙魔")
+            @62 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @63 SetTaskVar($修魔, 1)
+            @64 run_task("\\task\\飞升\\话说仙魔奖励一.txt", target = "task\\飞升\\话说仙魔奖励一.txt", resolution = "resolved")
+            @65 call tobee
+            @66 return
+        } @67
+        @71 say("诸葛一世", "仙魔也分等级的.大家伙都在向着最高的神魔和神仙努力修行呢。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "12d54548c8600f91d4ae3777")
+    } @73
+    @76 proc tobea {
+        @77 say("诸葛一世", "你选择的修仙，那么你现在可以去天目山找大愚先生，他修为已经登峰造极。相信如何让你突破现在的瓶颈，他会帮到你的大忙。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "d38bf55338724e7016a572ef")
+        @78 say("主角", "多谢先生。", portrait = "主角", id = "6a1b5b504b9f784ddf540854")
+    } @80
+    @83 proc tobee {
+        @85 say("诸葛一世", "你选择的是修魔，那么你现在可以到武夷山密道找血魔，他修为已经登峰造极。相信如何让你突破现在的瓶颈，他会帮到你的大忙。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "166861c9cb825b2616944cf5")
+        @86 say("主角", "多谢.", portrait = "主角", id = "40ffd12a4859783f66419feb")
+    } @89
+}

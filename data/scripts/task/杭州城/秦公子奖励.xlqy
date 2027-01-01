@@ -1,0 +1,22 @@
+// Migrated from task\杭州城\秦公子奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/秦公子奖励.txt", sha256 = "bba55e0a100748583f91c1f409119e00ff38456c4ded51dd24a58ddb99277835", bytes = 410, encoding = "utf-8-sig")]
+script server "task\\杭州城\\秦公子奖励.txt" vpath "\\Task\\杭州城\\秦公子奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($美味的烤兔肉)
+        @3 if ($美味的烤兔肉 == 1) {
+            @4 GetItem("烤兔肉", 1, $烤兔肉)
+            @5 if ($烤兔肉 < 1) {
+                @6 return
+            } @7
+            @8 TakeItem("烤兔肉", 1)
+            @9 GiveGold(350)
+            @10 AddFame(2)
+            @11 AddExp(42000)
+            @12 SetTaskVar($美味的烤兔肉, 3)
+            @13 SetTaskLog($美味的烤兔肉, 2)
+            @14 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @15 DelTaskVar("美味的烤兔肉")
+            @16 return
+        } @17
+    } @18
+}

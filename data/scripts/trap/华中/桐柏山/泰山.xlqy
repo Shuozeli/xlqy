@@ -1,0 +1,18 @@
+// Migrated from trap\华中\桐柏山\泰山.txt
+#[source(path = "Usr/GameServer/Trap/华中/桐柏山/泰山.txt", sha256 = "4d9a215303fd4470bf56ac490c8c640d166e75fae925bfac67b498908c54aa6a", bytes = 252, encoding = "utf-8-sig")]
+script server "trap\\华中\\桐柏山\\泰山.txt" vpath "\\Trap\\华中\\桐柏山\\泰山.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl < 5) {
+            @4 SendMsgToSpc("您还没有完成等级上限开放任务，无法到达该地图")
+            @5 return
+        } @6
+        @7 SpcInTrap($In)
+        @8 if ($In == 0) {
+            @9 return
+        } @10
+        @12 LoadMap("\\map\\华北\\泰山.map")
+        @13 Stand(416, 18992, 5)
+        @14 FadeIn()
+    } @16
+}

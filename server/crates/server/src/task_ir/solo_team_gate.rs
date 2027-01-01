@@ -32,9 +32,8 @@
 //! teammate in the authoritative party roster (`TaskIrHost::
 //! actor_without_teammates`). Unknown shapes fall back to the source result.
 
-use super::{compare, matching_end_if, IrInstruction, IrOperand, IrScript, TaskIrCatalogue};
+use super::{compare, matching_end_if, IrInstruction, IrOperand, IrScript};
 use crate::party::MAX_PARTY_SIZE;
-use std::collections::HashSet;
 
 /// Host calls that read or mutate a specific teammate, or bind two characters
 /// together. A script containing any of them really needs a second player.
@@ -87,57 +86,6 @@ fn needs_concrete_teammate(script: &IrScript) -> bool {
         instruction.op == "host_call"
             && PAIR_DEPENDENT_HOSTS.contains(&instruction.host_name.as_str())
     })
-}
-
-/// Block solo gates in scripts whose `RunTask`/`RunTalk` handoffs (followed
-/// transitively) reach a script that needs a concrete teammate, or a target
-/// the catalogue cannot resolve: passing the gate would only start a pairing
-/// the next script cannot finish.
-pub(super) fn mark_handoff_pair_dependencies(catalogue: &mut TaskIrCatalogue) {
-    let blocked: HashSet<String> = catalogue
-        .client_scripts
-        .iter()
-        .chain(catalogue.server_scripts.iter())
-        .filter(|script| script.instructions.iter().any(is_get_team_num))
-        .filter(|script| handoffs_need_teammate(catalogue, script))
-        .map(|script| script.id.clone())
-        .collect();
-    for script in catalogue
-        .client_scripts
-        .iter_mut()
-        .chain(catalogue.server_scripts.iter_mut())
-    {
-        script.solo_team_gate_blocked = blocked.contains(&script.id);
-    }
-}
-
-fn handoffs_need_teammate(catalogue: &TaskIrCatalogue, root: &IrScript) -> bool {
-    let mut visited = HashSet::from([root.id.clone()]);
-    let mut pending = vec![root];
-    while let Some(script) = pending.pop() {
-        if script.source_vm_parse_status == "source-vm-truncated" {
-            return true;
-        }
-        for handoff in script
-            .instructions
-            .iter()
-            .filter(|instruction| instruction.op == "script_handoff")
-        {
-            if handoff.resolution != "resolved" {
-                return true;
-            }
-            let Some(target) = catalogue.script(&handoff.normalized_target) else {
-                return true;
-            };
-            if needs_concrete_teammate(target) {
-                return true;
-            }
-            if visited.insert(target.id.clone()) {
-                pending.push(target);
-            }
-        }
-    }
-    false
 }
 
 pub(super) fn is_get_team_num(instruction: &IrInstruction) -> bool {

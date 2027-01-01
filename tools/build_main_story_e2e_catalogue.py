@@ -11,7 +11,8 @@ from pathlib import Path, PureWindowsPath
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TASK_IR = ROOT / "data/tasks/task_ir.json"
+TASK_IR = ROOT / "data/tasks/scripts.fbs"
+PRESENTATION = ROOT / "data/tasks/task_presentation.json"
 OBJECTIVES = ROOT / "data/tasks/task_objectives.json"
 POPULATIONS = ROOT / "data/monsters/by_map.json"
 DIALOGUES = ROOT / "data/dialogues/maps"
@@ -934,7 +935,10 @@ def source_dialogue_nested_gates(task_id: str) -> list[dict]:
 
 
 def main() -> None:
-    task_ir = load(TASK_IR)
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "tools"))
+    import script_ir  # noqa: E402
+    task_ir = script_ir.load_scripts(TASK_IR)
     SERVER_SCRIPTS_BY_PATH.clear()
     SERVER_SCRIPTS_BY_PATH.update({
         normalized_virtual_path(script["virtual_path"]): script
@@ -945,19 +949,36 @@ def main() -> None:
         for task in load(OBJECTIVES)["tasks"]
     }
     populations_by_map = load(POPULATIONS)
+    task_definitions = [
+        {
+            "id": t["id"],
+            "source": t.get("source", {}),
+            "sections": [
+                {"name": "层次", "entries": t.get("hierarchy", [])},
+                {
+                    "name": "属性",
+                    "entries": [
+                        {"key": "类型", "value": t.get("task_type", "")},
+                        {"key": "完成", "value": str(t.get("completion_steps", 0))},
+                    ],
+                },
+            ],
+        }
+        for t in load(PRESENTATION)["tasks"]
+    ]
     task_definitions_by_id = {
         canonical_task_id(definition["id"]): definition
-        for definition in task_ir["task_definitions"]
+        for definition in task_definitions
     }
     main_story_ids = {
         canonical_task_id(definition["id"])
-        for definition in task_ir["task_definitions"]
+        for definition in task_definitions
         if "主线任务" in [entry["value"] for entry in section(definition, "层次")]
     }
     tasks = []
     duplicate_layer_keys = []
 
-    for source_ordinal, definition in enumerate(task_ir["task_definitions"]):
+    for source_ordinal, definition in enumerate(task_definitions):
         task_id = canonical_task_id(definition["id"])
         layer_entries = section(definition, "层次")
         layers = [entry["value"] for entry in layer_entries]
