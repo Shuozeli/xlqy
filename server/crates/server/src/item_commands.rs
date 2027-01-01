@@ -493,13 +493,13 @@ mod tests {
         let changed = item.discard_guard();
         item.quantity = 2;
         item.source_instance_id = 18;
-        player.inventory.bag[999] = Some(item.clone());
+        player.inventory.bag[199] = Some(item.clone());
         for guard in [0, original, changed] {
             assert!(
-                destroy_from_menu(guard, &mut player, &catalogue, ItemContainer::Bag, 999, 0)
+                destroy_from_menu(guard, &mut player, &catalogue, ItemContainer::Bag, 199, 0)
                     .is_err()
             );
-            assert_eq!(player.inventory.bag[999].as_ref(), Some(&item));
+            assert_eq!(player.inventory.bag[199].as_ref(), Some(&item));
         }
         assert_eq!(
             destroy_from_menu(
@@ -507,7 +507,7 @@ mod tests {
                 &mut player,
                 &catalogue,
                 ItemContainer::Bag,
-                999,
+                199,
                 0
             ),
             Ok(("小还丹".to_string(), 2))

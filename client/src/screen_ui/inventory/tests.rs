@@ -467,7 +467,7 @@ fn the_pages_of_the_ordinary_bag_show_its_free_places() {
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
     let (bag, assets) = (with_used_places(170), ScreenAssets::default());
     let mut v3 = V3HudState {
-        item_bag_page: 24,
+        item_bag_page: 4,
         ..Default::default()
     };
 
@@ -477,8 +477,8 @@ fn the_pages_of_the_ordinary_bag_show_its_free_places() {
     // Assert
     assert_eq!(text_of(&page, "inventory.places"), "170/200");
     assert!(!page.nodes.iter().any(|node| node.id == "inventory.own-bag"));
-    assert_eq!(click_cell(&bag, &mut v3, 39, true), ["place 199"]);
-    let free = interaction_of(&page, "inventory.bag.199");
+    assert_eq!(click_cell(&bag, &mut v3, 39, true), ["place 170"]);
+    let free = interaction_of(&page, "inventory.bag.empty.39");
     assert_eq!(free.as_deref(), Some("empty_bag_drop_target"));
 }
 
