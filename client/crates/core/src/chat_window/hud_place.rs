@@ -17,7 +17,7 @@ pub const TOP_CHROME: f32 = 12.0;
 pub struct HudChatPlace {
     /// Left edge of the scrollbar (`0.0` by default).
     pub x: f32,
-    /// Bottom edge of the system log (or reserved gap when hidden), resting on
+    /// Bottom edge of the system log (or chat when hidden), resting on
     /// top of the bottom bar (`535.0` by default).
     pub bottom: f32,
     /// Text column width (`480.0` by default; scrollbar adds `SCROLLBAR_WIDTH`).
@@ -115,6 +115,14 @@ impl HudChatPlace {
             ..self
         }
         .fitted(effective_system_rows, ui_scale)
+    }
+
+    /// Resize from the scrollbar side without moving the opposite edge.
+    pub fn resized_left(self, dx: f32, system_rows: u8, scale: f32) -> Self {
+        let base = self.fitted(system_rows, scale);
+        let span = base.x + base.width;
+        let width = (base.width - dx).clamp(Self::MIN_WIDTH, Self::MAX_WIDTH.min(span));
+        Self { x: span - width, width, ..base }
     }
 
     /// Right edge dragged by `dx` in source pixels while keeping `x` anchored.

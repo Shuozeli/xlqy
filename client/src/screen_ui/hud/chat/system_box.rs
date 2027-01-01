@@ -62,10 +62,10 @@ pub(super) fn draw_edge(
         ui.painter().line_segment([line.left_top(), line.right_top()], (1.0, ink));
     }
     if let Some(pointer) = response.interact_pointer_pos().filter(|_| response.dragged()) {
-        let bottom = top + f32::from(model.chat_window.system_box.rows()) * LINE_HEIGHT;
+        let bottom = top + f32::from(model.chat_window.hud_rows()) * LINE_HEIGHT;
         let rows = ((bottom - frame.plane.source_point(pointer).1) / LINE_HEIGHT).round();
         let rows = rows.clamp(f32::from(MIN_ROWS), f32::from(MAX_ROWS)) as u8;
-        if rows != model.chat_window.system_box.rows() {
+        if rows != model.chat_window.hud_rows() {
             frame.events.push(UiEvent::SystemBoxRows(rows));
         }
     }

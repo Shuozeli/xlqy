@@ -321,6 +321,9 @@ pub enum UiEvent {
     /// Chat popup / HUD chat log: moved or resized.
     ChatPopupPlace(crate::chat_window::PopupPlace),
     HudChatPlace(crate::chat_window::HudChatPlace),
+    HudChatCompact(bool),
+    HudChatFold(bool),
+    SideChatOpen(bool),
     /// 【系】 box: rows, kinds, presets, menu, clear.
     SystemBoxRows(u8),
     SystemBoxKind(crate::world::SystemLineKind),

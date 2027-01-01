@@ -45,7 +45,7 @@ pub(super) fn build_system(model: &UiModel) -> SystemView {
         ui_scale: model.settings.ui_scale,
         frame_cap: model.settings.frame_cap,
         art: model.settings.art,
-        system_box_rows: model.chat_window.system_box.rows(),
+        system_box_rows: model.chat_window.hud_rows(),
         section: model.settings.section,
     }
 }

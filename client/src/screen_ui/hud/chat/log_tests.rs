@@ -212,7 +212,7 @@ fn both_boxes_full_stand_above_each_other_and_only_their_bars_take_clicks() {
     };
     assert_eq!(ends("hud.chat.log."), (351.0, 450.0));
     assert_eq!(ends("hud.system-log."), (449.0, 535.0));
-    assert_eq!(top(&trace, "hud.gm-log"), 336.0);
+    assert_eq!(top(&trace, "hud.gm-log"), 324.0);
     // A click beside the names goes to the map, in all thirteen rows.
     for y in [355.0, 445.0, 458.0, 528.0] {
         assert!(!taken.iter().any(|area| area.contains(egui::pos2(300.0, y))), "{y}");
@@ -220,7 +220,7 @@ fn both_boxes_full_stand_above_each_other_and_only_their_bars_take_clicks() {
 }
 
 #[test]
-fn without_the_system_log_the_chat_stands_where_the_original_one_does() {
+fn hiding_the_system_log_reclaims_all_of_its_rows() {
     // Arrange
     let mut screen = Screen::with(vec![said(0), system("你得到了120仙币")]);
     screen.model.system_options[ui::SystemOption::SystemLog.index()] = false;
@@ -229,7 +229,7 @@ fn without_the_system_log_the_chat_stands_where_the_original_one_does() {
     let (_, trace) = screen.frame(Vec::new());
 
     // Assert
-    assert_eq!((top(&trace, "hud.chat.log.0"), top(&trace, "hud.chat-log.scroll.up")), (478.0, 390.0));
+    assert_eq!((top(&trace, "hud.chat.log.0"), top(&trace, "hud.chat-log.scroll.up")), (520.0, 432.0));
     assert!(!has(&trace, "hud.system-log.0"));
 }
 
@@ -538,7 +538,7 @@ fn filter_menu_flips_left_when_chat_right_edge_is_near_screen_edge() {
 }
 
 #[test]
-fn dragging_the_four_handles_moves_and_resizes_hud_chat_while_plain_text_stays_click_through() {
+fn dragging_the_handles_moves_and_resizes_hud_chat_while_plain_text_stays_click_through() {
     let mut screen = Screen::with(vec![line(ui::chat_channel::WORLD, "云游子", "缺一个道家")]);
     screen.model.chat_window.hud_place = HudChatPlace {
         x: 40.0,
@@ -554,13 +554,14 @@ fn dragging_the_four_handles_moves_and_resizes_hud_chat_while_plain_text_stays_c
     };
 
     // 1. Plain non-link chat text does NOT register in interactive_rects,
-    //    while all 4 handles DO.
+    //    while all five handles DO.
     let name = screen.centre("hud.chat.log.0.sender");
     let plain_text_pt = egui::pos2(220.0, name.y);
     assert!(!screen.takes(plain_text_pt), "plain non-link chat text must pass clicks through to map");
     for handle_id in [
         "hud.chat-log.handle.move",
         "hud.chat-log.handle.top",
+        "hud.chat-log.handle.left",
         "hud.chat-log.handle.right",
         "hud.chat-log.handle.corner",
     ] {
@@ -605,7 +606,7 @@ fn dragging_the_four_handles_moves_and_resizes_hud_chat_while_plain_text_stays_c
         .0;
     screen.frame(vec![button(top_pt - egui::vec2(0.0, 28.0), false)]);
     assert!(
-        matches!(taller.as_slice(), [UiEvent::HudChatPlace(p)] if p.chat_rows > 7 && (p.bottom - 520.0).abs() < 0.5),
+        matches!(taller.as_slice(), [UiEvent::HudChatPlace(p)] if p.chat_rows == 9 && (p.bottom - 520.0).abs() < 0.5),
         "expected taller rows event, got {} events",
         taller.len()
     );
@@ -619,7 +620,7 @@ fn dragging_the_four_handles_moves_and_resizes_hud_chat_while_plain_text_stays_c
         .0;
     screen.frame(vec![button(corner_pt + egui::vec2(35.0, -28.0), false)]);
     assert!(
-        matches!(cornered.as_slice(), [UiEvent::HudChatPlace(p)] if (p.width - 395.0).abs() < 0.5 && p.chat_rows > 7),
+        matches!(cornered.as_slice(), [UiEvent::HudChatPlace(p)] if (p.width - 395.0).abs() < 0.5 && p.chat_rows == 9),
         "expected corner resize event, got {} events",
         cornered.len()
     );
@@ -654,4 +655,55 @@ fn double_clicking_move_handle_resets_hud_chat_place_to_default() {
         "double-clicking move handle must reset to default (got {} events)",
         events.len()
     );
+}
+
+#[test]
+fn resizing_from_the_screen_edge_does_not_scroll_or_move_the_right_side() {
+    let mut screen = Screen::with((0..30).map(said).collect());
+    let up = screen.centre("hud.chat-log.scroll.up");
+    assert!(matches!(screen.click(up).as_slice(), [UiEvent::ChatScroll(7)]));
+    assert!(screen.takes(up + egui::vec2(0.0, 18.0)), "paging must not move the character");
+    let start = screen.centre("hud.chat-log.handle.left");
+    let button = |pos, pressed| egui::Event::PointerButton {
+        pos, pressed, button: egui::PointerButton::Primary, modifiers: egui::Modifiers::NONE,
+    };
+    screen.frame(vec![egui::Event::PointerMoved(start)]);
+    screen.frame(vec![button(start, true)]);
+    for (dx, x) in [(30.0, 30.0), (270.0, 240.0), (60.0, 60.0)] {
+        let at = start + egui::vec2(dx, 0.0);
+        let events = screen.frame(vec![egui::Event::PointerMoved(at)]).0;
+        assert!(matches!(events.as_slice(), [UiEvent::HudChatPlace(p)] if p.x == x && p.right_edge() == 491.0));
+        for e in events {
+            xlqy_core::reduce(&mut screen.model, e);
+        }
+    }
+    screen.frame(vec![button(start + egui::vec2(60.0, 0.0), false)]);
+    assert_eq!(screen.model.chat_scroll, 0);
+}
+
+#[test]
+fn compact_and_fold_keep_notices_and_restore_without_a_dead_click_area() {
+    let mut screen = Screen::with(vec![said(0), line(ui::chat_channel::GM, "", "公告")]);
+    screen.model.chat_notice = Some("提示".into());
+    let click = |screen: &mut Screen, id| {
+        let events = screen.click(screen.centre(id));
+        assert_eq!(events.len(), 1);
+        for e in events {
+            xlqy_core::reduce(&mut screen.model, e);
+        }
+    };
+    click(&mut screen, "hud.chat-log.compact");
+    assert_eq!(screen.model.chat_window.active_hud_place(), HudChatPlace::compact());
+    let old = screen.centre("hud.chat-log.handle.right");
+    click(&mut screen, "hud.chat-log.fold");
+    let (_, trace) = screen.frame(Vec::new());
+    for id in ["hud.chat-log.expand", "hud.gm-log", "hud.system-log.local-notice"] {
+        assert!(has(&trace, id), "{id}");
+    }
+    assert!(!has(&trace, "hud.chat-log.scroll.up"));
+    assert!(!screen.takes(old));
+    click(&mut screen, "hud.chat-log.expand");
+    assert!(screen.takes(old));
+    click(&mut screen, "hud.chat-log.compact");
+    assert_eq!(screen.model.chat_window.active_hud_place(), HudChatPlace::default());
 }

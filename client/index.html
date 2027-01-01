@@ -114,7 +114,12 @@
     #xlqy-side-chat{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;flex:none;
       box-sizing:border-box;background:#120e09;border-left:1px solid rgba(222,184,92,.4);color:#efe4c8;
       font:13px/1.45 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;user-select:text}
-    .xlqy-sc-resize{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:5}
+    .xlqy-sc-resize{position:absolute;left:-1px;top:0;bottom:0;width:7px;cursor:ew-resize;z-index:5;touch-action:none}
+    .xlqy-sc-resize::before{content:"";position:absolute;left:1px;top:45%;height:10%;width:3px;
+      border-inline:1px solid #deb85c;opacity:.65}
+    .xlqy-sc-resize:is(:hover,:focus-visible,.dragging){background:rgba(222,184,92,.36)}
+    .xlqy-sc-collapse{flex:none}
+    .xlqy-sc-sys-bar,.xlqy-sc-sys-actions,.xlqy-sc-preset-row{flex-wrap:wrap}
     .xlqy-sc-head{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px 8px;
       border-bottom:1px solid rgba(222,184,92,.25);background:#1b150d}
     .xlqy-sc-tabs{display:flex;flex-wrap:wrap;gap:3px}
@@ -123,6 +128,7 @@
     .xlqy-sc-tab.active,.xlqy-sc-btn.active{color:#1a130a;background:#deb85c;border-color:#deb85c;font-weight:600}
     .xlqy-sc-body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
     .xlqy-sc-chat-pane,.xlqy-sc-sys-pane{display:flex;flex-direction:column;min-height:70px;overflow:hidden}
+    .xlqy-sc-chat-pane{position:relative}
     .xlqy-sc-chat-list,.xlqy-sc-sys-list{flex:1 1 auto;overflow-y:auto;padding:6px 8px;word-break:break-word}
     .xlqy-sc-line,.xlqy-sc-sys-line{margin:0 0 3px}
     .xlqy-sc-sys-line{color:#c2b89c;font-size:12px}
@@ -143,8 +149,10 @@
     .xlqy-sc-sys-bar{position:relative;display:flex;align-items:center;justify-content:space-between;padding:4px 8px;
       background:#18120b;border-bottom:1px solid rgba(222,184,92,.18);font-size:12px;color:#d8c18b}
     .xlqy-sc-sys-actions{display:flex;gap:4px}
-    .xlqy-sc-sys-menu{position:absolute;right:8px;top:26px;z-index:10;padding:6px 8px;background:#1d160d;
+    .xlqy-sc-sys-menu{position:absolute;right:8px;bottom:0;max-width:calc(100% - 34px);z-index:10;
+      font-size:12px;max-height:calc(100% - 14px);overflow-y:auto;padding:6px 8px;background:#1d160d;
       border:1px solid rgba(222,184,92,.5);border-radius:6px;display:flex;flex-direction:column;gap:4px}
+    .xlqy-sc-sys-menu>*{flex:none}
     .xlqy-sc-preset-row{display:flex;gap:3px;padding-bottom:4px;margin-bottom:2px;border-bottom:1px solid rgba(222,184,92,.25)}
     .xlqy-sc-filter-row{display:flex;align-items:center;gap:4px;white-space:nowrap;cursor:pointer}
     .xlqy-sc-composer{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-top:1px solid rgba(222,184,92,.25);background:#1b150d}
@@ -162,7 +170,8 @@
     <canvas id="game" tabindex="0"></canvas>
   </div>
   <aside id="xlqy-side-chat" aria-label="聊天与系统栏" hidden>
-    <div class="xlqy-sc-resize" title="拖拽调节宽度"></div>
+    <div class="xlqy-sc-resize" role="separator" tabindex="0" aria-orientation="vertical"
+         aria-label="调节聊天栏宽度" title="向左拖宽，向右拖窄，双击还原"></div>
     <div class="xlqy-sc-head">
       <div class="xlqy-sc-tabs"></div>
       <button type="button" class="xlqy-sc-btn xlqy-sc-collapse" title="收起外置栏">收起</button>
@@ -170,6 +179,7 @@
     <div class="xlqy-sc-body">
       <div class="xlqy-sc-chat-pane">
         <div class="xlqy-sc-chat-list" role="log" aria-live="polite"></div>
+        <div class="xlqy-sc-sys-menu" hidden></div>
       </div>
       <div class="xlqy-sc-split" title="拖拽调节聊天与系统区比例"></div>
       <div class="xlqy-sc-sys-pane">
@@ -180,7 +190,6 @@
             <button type="button" class="xlqy-sc-btn xlqy-sc-sys-filter-btn">过滤</button>
             <button type="button" class="xlqy-sc-btn xlqy-sc-sys-clear">清空</button>
           </div>
-          <div class="xlqy-sc-sys-menu" hidden></div>
         </div>
         <div class="xlqy-sc-sys-list" role="log"></div>
       </div>

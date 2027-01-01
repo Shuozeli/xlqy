@@ -1263,6 +1263,9 @@ pub(crate) fn reduce_event(model: &mut UiModel, ev: UiEvent) -> Vec<ServerAction
         | UiEvent::ChatOnlyKind(_)
         | UiEvent::ChatPopupPlace(_)
         | UiEvent::HudChatPlace(_)
+        | UiEvent::HudChatCompact(_)
+        | UiEvent::HudChatFold(_)
+        | UiEvent::SideChatOpen(_)
         | UiEvent::SystemBoxRows(_)
         | UiEvent::SystemBoxKind(_)
         | UiEvent::SystemBoxShort

@@ -27746,6 +27746,76 @@
    "status": "locked",
    "checks": [],
    "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "常规",
+   "source": "常规",
+   "source_sha256": "40fae00b7c6d8ac0cd85538a3e7fc83236c89bbcdb12577e1eb8b522b739dd77",
+   "target": "Normal",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "紧凑",
+   "source": "紧凑",
+   "source_sha256": "5d63d587b0b05a752ae482f1acb2c12f3c7b91976371fb9767375653d2c2d5fb",
+   "target": "Compact",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "收起",
+   "source": "收起",
+   "source_sha256": "afd4b783536b8297bb2506836727af1ccae7626a7d04e89de7ad402360e0a970",
+   "target": "Fold",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "展开聊天",
+   "source": "展开聊天",
+   "source_sha256": "16d40e9976a5f3a93d9fbdf5b51580d016a65eae9ac34f82aa273191c37e4c8f",
+   "target": "Show chat",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "上下拖动调整聊天行数",
+   "source": "上下拖动调整聊天行数",
+   "source_sha256": "cfbe6e0fadfcb88ae584c0003a8733f8a9686b44e7bf0e3b04f246ef596e2cbe",
+   "target": "Drag up or down to change the number of chat lines",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "左右拖动调整聊天窗宽度",
+   "source": "左右拖动调整聊天窗宽度",
+   "source_sha256": "c9b016865b8e21550a80e1143848a2cda57d4d804330e1605cf7dfa90feee335",
+   "target": "Drag left or right to change the chat width",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "拖动同时调整宽度和行数",
+   "source": "拖动同时调整宽度和行数",
+   "source_sha256": "173ee8016335aaae69152257781dc298741d5d4107ef15543f44921e5d1cfca9",
+   "target": "Drag to change the width and number of lines",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
   }
  ]
 }

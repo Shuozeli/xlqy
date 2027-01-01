@@ -79,11 +79,24 @@ test("widenBoundsForSideChat widens 1024x768 window to fit side panel and clamps
   assert.equal(res.bounds.height, 796);
   assert.equal(res.bounds.x, 96); // clamped so 96 + 1344 === 1440
 
-  // Already wide enough (1440x900 -> spare 240 >= 200) is a no-op.
+  // Already visible and no extra desktop width available.
   const alreadyWide = widenBoundsForSideChat({
     contentSize: { width: 1440, height: 900 },
     bounds: { x: 0, y: 0, width: 1440, height: 928 },
     workArea: { x: 0, y: 0, width: 1440, height: 900 },
   });
   assert.equal(alreadyWide.widened, false);
+});
+
+test("the widen command uses available width even when the panel is already visible", () => {
+  for (const [desktop, expected] of [[1600, 1344], [1270, 1270], [1224, 1224]]) {
+    const result = widenBoundsForSideChat({
+      contentSize: { width: 1224, height: 768 },
+      bounds: { x: 0, y: 0, width: 1224, height: 796 },
+      workArea: { x: 0, y: 0, width: desktop, height: 900 },
+    });
+    assert.equal(result.widened, expected > 1224);
+    assert.equal(result.bounds.width, expected);
+    assert.equal(result.bounds.height, 796);
+  }
 });

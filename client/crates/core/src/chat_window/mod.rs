@@ -4,6 +4,7 @@
 
 mod choices;
 mod history;
+mod hud_layout;
 pub mod hud_place;
 mod line_text;
 mod mention;

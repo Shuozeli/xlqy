@@ -122,3 +122,47 @@ fn reset_defaults_restores_hud_chat_place_to_default() {
     );
     assert_eq!(model.chat_window.hud_place, HudChatPlace::default());
 }
+
+#[test]
+fn left_edge_keeps_right_fixed_even_at_limits_and_enlarged_scale() {
+    for scale in [1.0, 1.5, 2.0] {
+        let base = HudChatPlace { x: 130.0, ..HudChatPlace::default() }.fitted(6, scale);
+        for dx in [-900.0, -13.0, 19.0, 900.0] {
+            let result = base.resized_left(dx, 6, scale);
+            assert_eq!(result, result.fitted(6, scale));
+            assert!((result.right_edge() - base.right_edge()).abs() < 0.01);
+            assert_eq!(result.bottom, base.bottom);
+        }
+    }
+}
+
+#[test]
+fn side_panel_and_compact_choices_preserve_the_old_layout_across_restarts() {
+    let mut model = UiModel::default();
+    restore_choices(&mut model, "hud_chat=90,490,430,9\nrows=8\n");
+    let original = model.chat_window.hud_place;
+    crate::reduce(&mut model, UiEvent::SideChatOpen(true));
+    assert_eq!(model.chat_window.active_hud_place(), HudChatPlace::compact());
+    assert_eq!(model.chat_window.hud_rows(), 3);
+    let edited = HudChatPlace::compact().resized_left(30.0, 3, 1.0);
+    crate::reduce(&mut model, UiEvent::HudChatPlace(edited));
+    crate::reduce(&mut model, UiEvent::SystemBoxRows(5));
+    crate::reduce(&mut model, UiEvent::HudChatFold(true));
+    let mut restored = UiModel::default();
+    restore_choices(&mut restored, &encode_choices(&model));
+    assert!(!restored.chat_window.side_open());
+    assert!(!restored.chat_window.hud_folded());
+    assert_eq!(restored.chat_window.active_hud_place(), original);
+    assert_eq!(restored.chat_window.hud_rows(), 8);
+    crate::reduce(&mut restored, UiEvent::SideChatOpen(true));
+    assert!(restored.chat_window.hud_folded());
+    assert_eq!(restored.chat_window.active_hud_place(), edited);
+    assert_eq!(restored.chat_window.hud_rows(), 5);
+    crate::reduce(&mut restored, UiEvent::HudChatCompact(false));
+    assert_eq!(restored.chat_window.active_hud_place(), original);
+    crate::reduce(&mut restored, UiEvent::SystemSettings(SystemSettingsEvent::ResetDefaults));
+    assert!(restored.chat_window.side_open());
+    assert!(restored.chat_window.hud_compact());
+    assert!(!restored.chat_window.hud_folded());
+    assert_eq!(restored.chat_window.active_hud_place(), HudChatPlace::compact());
+}
