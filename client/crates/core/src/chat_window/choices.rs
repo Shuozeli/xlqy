@@ -59,6 +59,4 @@ pub fn restore_choices(model: &mut UiModel, stored: &str) {
             _ => {}
         }
     }
-    let sys_rows = model.chat_window.system_box.rows();
-    model.chat_window.hud_place = model.chat_window.hud_place.clamped(sys_rows);
 }

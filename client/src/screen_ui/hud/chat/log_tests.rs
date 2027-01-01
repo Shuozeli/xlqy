@@ -707,3 +707,20 @@ fn compact_and_fold_keep_notices_and_restore_without_a_dead_click_area() {
     click(&mut screen, "hud.chat-log.compact");
     assert_eq!(screen.model.chat_window.active_hud_place(), HudChatPlace::default());
 }
+
+#[test]
+fn scaled_filter_button_and_menu_stay_inside_the_hud() {
+    use xlqy_core::chat_window::hud_place::FREE;
+    for scale in [0.7, 0.8, 0.9, 1.0, 1.1, 1.2] {
+        for x in [0.0, 145.0, 800.0] {
+            let p = HudChatPlace::default().moved((x, -600.0), 6, scale);
+            let (button, menu) = system_box::filter_layout(p, p.system_top(6), 250.0, scale);
+            for (left, top, width, height) in [button, menu] {
+                assert!(left >= FREE.0 && (left + width) * scale <= FREE.2 + 0.001);
+                assert!(FREE.3 - (FREE.3 - top) * scale >= FREE.1 - 0.001);
+                assert!(top + height <= FREE.3);
+            }
+            assert!(menu.0 + menu.2 <= button.0 || menu.0 >= button.0 + button.2);
+        }
+    }
+}

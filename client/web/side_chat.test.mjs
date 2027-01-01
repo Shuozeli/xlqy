@@ -469,3 +469,41 @@ test("at the visibility threshold the grip can narrow without shrinking the game
   assert.equal(h.ctrl.computeLayout(1223, 768, false).open, false);
   assert.equal(h.ctrl.isOpen(), false);
 });
+
+test("chat and system remember independent follow choices through reflow and reopen", () => {
+  function list() {
+    const el = {
+      clientHeight: 200, scrollHeight: 500, scrollTop: 0,
+      addEventListener(type, listener) { this[type] = listener; },
+    };
+    el.restore = sideChat.listFollower(el);
+    el.restore();
+    el.scroll();
+    return el;
+  }
+  const chat = list(), system = list();
+  system.scrollTop = 100;
+  system.scroll();
+  for (const el of [chat, system]) {
+    el.scrollHeight += 250; // narrower panel wraps the same lines
+    el.clientHeight = 150;
+    el.restore();
+  }
+  assert.equal(chat.scrollTop, 600);
+  assert.equal(system.scrollTop, 100);
+  for (const el of [chat, system]) {
+    el.clientHeight = el.scrollHeight = el.scrollTop = 0;
+    el.scroll();
+    el.restore();
+    el.clientHeight = 200;
+    el.scrollHeight = 1100; // more lines arrived while closed
+    el.restore();
+  }
+  assert.equal(chat.scrollTop, 900);
+  assert.equal(system.scrollTop, 100);
+  system.scrollTop = 895;
+  system.scroll();
+  system.scrollHeight += 60;
+  system.restore();
+  assert.equal(system.scrollTop, 960);
+});

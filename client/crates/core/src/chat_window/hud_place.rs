@@ -1,7 +1,5 @@
 //! Placement and size of the in-game HUD chat + system log window.
 
-use super::system_box;
-
 /// The free part of the 800×600 screen: under the top bar, above the bottom one.
 pub const FREE: (f32, f32, f32, f32) = (0.0, 18.0, 800.0, 535.0);
 
@@ -197,7 +195,7 @@ impl HudChatPlace {
                 width: width as f32,
                 chat_rows,
             }
-            .clamped(system_box::MIN_ROWS),
+            .clamped(0),
         )
     }
 }

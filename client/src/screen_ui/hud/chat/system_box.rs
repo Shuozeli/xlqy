@@ -20,21 +20,25 @@ const INK: Color32 = Color32::from_rgb(198, 162, 92);
 
 /// Computes the filter button and popover menu source rects for `place`.
 /// Flips the popover menu to the left of the button whenever opening right
-/// would clip past the right edge of `FREE` (`800.0`).
+/// would clip past the scaled edge of the bottom-left anchored HUD.
 pub(super) fn filter_layout(
     place: HudChatPlace,
     top: f32,
     menu_height: f32,
+    ui_scale: f32,
 ) -> ((f32, f32, f32, f32), (f32, f32, f32, f32)) {
-    let button_x = (place.right_edge() + 2.0).min(FREE.2 - BUTTON_SIZE - 2.0);
+    let scale = ui_scale.max(1.0);
+    let right = FREE.2 / scale;
+    let upper = FREE.3 - (FREE.3 - FREE.1) / scale;
+    let button_x = (place.right_edge() + 2.0).min(right - BUTTON_SIZE - 5.0);
     let button = (button_x, top + 1.0, BUTTON_SIZE, BUTTON_SIZE);
     let right_menu_x = button_x + 16.0;
-    let menu_x = if right_menu_x + MENU_WIDTH <= FREE.2 {
+    let menu_x = if right_menu_x + MENU_WIDTH <= right {
         right_menu_x
     } else {
         (button_x - MENU_WIDTH - 3.0).max(FREE.0)
     };
-    let menu_y = (place.bottom - 2.0 - menu_height).clamp(FREE.1, FREE.3 - menu_height);
+    let menu_y = (place.bottom - 2.0 - menu_height).clamp(upper, FREE.3 - menu_height);
     let menu = (menu_x, menu_y, MENU_WIDTH, menu_height);
     (button, menu)
 }
@@ -123,7 +127,7 @@ pub(super) fn draw_menu(
 ) {
     let entries = entries(model);
     let height = PRESET_ROW + 4.0 + entries.len() as f32 * MENU_ROW + 4.0;
-    let (button_source, panel_source) = filter_layout(place, top, height);
+    let (button_source, panel_source) = filter_layout(place, top, height, frame.plane.ui_scale());
     let button = draw_button(ui, frame, model, button_source);
     if !model.chat_window.system_box.menu_open {
         return;

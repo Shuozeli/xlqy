@@ -166,3 +166,22 @@ fn side_panel_and_compact_choices_preserve_the_old_layout_across_restarts() {
     assert!(!restored.chat_window.hud_folded());
     assert_eq!(restored.chat_window.active_hud_place(), HudChatPlace::compact());
 }
+
+#[test]
+fn hidden_system_log_leaves_no_gap_after_drag_or_reload() {
+    for compact in [false, true] {
+        let mut model = UiModel::default();
+        model.system_options[crate::SystemOption::SystemLog.index()] = false;
+        crate::reduce(&mut model, UiEvent::HudChatCompact(compact));
+        let moved = model.chat_window.active_hud_place().moved((0.0, -800.0), 0, 1.0);
+        crate::reduce(&mut model, UiEvent::HudChatPlace(moved));
+        assert_eq!(model.chat_window.active_hud_place(), moved);
+        let mut restored = UiModel::default();
+        restore_choices(&mut restored, &encode_choices(&model));
+        let place = restored.chat_window.active_hud_place();
+        assert_eq!(place.chat_top(0) - hud_place::TOP_CHROME, hud_place::FREE.1);
+        let rows = restored.chat_window.hud_rows();
+        assert!(rows > 0);
+        assert_eq!(place.fitted(rows, 1.0).chat_top(rows) - hud_place::TOP_CHROME, hud_place::FREE.1);
+    }
+}

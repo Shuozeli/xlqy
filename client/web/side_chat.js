@@ -608,6 +608,24 @@
     });
   }
 
+  // Remember the reader's intent before a reflow changes the distance to the
+  // bottom. Hidden lists have zero geometry and must not reset this choice.
+  function listFollower(el) {
+    var following = true;
+    var top = 0;
+    if (el) el.addEventListener("scroll", function () {
+      if (!el.clientHeight) return;
+      top = el.scrollTop;
+      following = el.scrollHeight - top - el.clientHeight < 28;
+    });
+    return function restore() {
+      if (!el || !el.clientHeight) return;
+      var max = Math.max(0, el.scrollHeight - el.clientHeight);
+      var next = following ? max : Math.min(top, max);
+      if (el.scrollTop !== next) el.scrollTop = next;
+    };
+  }
+
   function mountDom() {
     if (typeof document === "undefined" || typeof window === "undefined") return;
     var panel = document.getElementById("xlqy-side-chat");
@@ -660,7 +678,17 @@
       return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 1024);
     };
 
-    function applyLayout() {
+    var restoreChat = listFollower(chatList);
+    var restoreSystem = listFollower(sysList);
+
+    function applyLayout(refresh) {
+      updatePanel();
+      if (refresh === true) renderLines();
+      restoreChat();
+      restoreSystem();
+    }
+
+    function updatePanel() {
       var st = ctrl.getState();
       var layout = ctrl.computeLayout(window.innerWidth, window.innerHeight, isTouchViewport());
       if (!layout.available) {
@@ -691,10 +719,6 @@
         chatPane.style.flex = String(ratio) + " 1 0%";
         sysPane.style.flex = String(1 - ratio) + " 1 0%";
       }
-    }
-
-    function nearBottom(el) {
-      return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 28;
     }
 
     function appendParts(row, parts, strings) {
@@ -765,18 +789,14 @@
       }
 
       if (chatList) {
-        var stickChat = nearBottom(chatList);
         var chatCtx = (st.in_world ? "1" : "0") + "|" + st.tab + "|" + locale;
-        var chatDelta = syncLineList(chatList, st.chat_lines, chatTracker, chatCtx, function (line) {
+        syncLineList(chatList, st.chat_lines, chatTracker, chatCtx, function (line) {
           var row = document.createElement("div");
           row.className = "xlqy-sc-line";
           row.style.color = channelColor(line.channel);
           appendParts(row, line.parts, strings);
           return row;
         });
-        if (stickChat && (chatDelta.rebuilt || chatDelta.appended > 0)) {
-          chatList.scrollTop = chatList.scrollHeight;
-        }
       }
 
       var filterMask = (st.system_filters || [])
@@ -786,7 +806,6 @@
         .join(",");
 
       if (sysList) {
-        var stickSys = nearBottom(sysList);
         var sysCtx =
           (st.in_world ? "1" : "0") +
           "|" +
@@ -797,7 +816,7 @@
           Number(st.system_cleared || 0) +
           "|" +
           locale;
-        var sysDelta = syncLineList(sysList, st.system_lines, sysTracker, sysCtx, function (line) {
+        syncLineList(sysList, st.system_lines, sysTracker, sysCtx, function (line) {
           var row = document.createElement("div");
           row.className = "xlqy-sc-sys-line xlqy-sc-kind-" + (line.kind || "other");
           if (line.parts && line.parts.length > 0) {
@@ -807,9 +826,6 @@
           }
           return row;
         });
-        if (stickSys && (sysDelta.rebuilt || sysDelta.appended > 0)) {
-          sysList.scrollTop = sysList.scrollHeight;
-        }
       }
 
       if (sysShortBtn) {
@@ -1018,8 +1034,7 @@
     window.xlqySideChat = {
       pushState: function (wire) {
         if (ctrl.applySnapshot(wire)) {
-          applyLayout();
-          renderLines();
+          applyLayout(true);
         }
       },
       drainActions: function () {
@@ -1051,6 +1066,7 @@
   var api = {
     MIN_WIDTH: MIN_WIDTH,
     MIN_PANEL_WIDTH: MIN_PANEL_WIDTH,
+    listFollower: listFollower,
     bindResizeGrip: bindResizeGrip,
     MAX_WIDTH: MAX_WIDTH,
     DEFAULT_WIDTH: DEFAULT_WIDTH,

@@ -65,7 +65,7 @@ impl HudLayouts {
         };
         if let (Some(place), Ok(rows)) = (HudChatPlace::decode(place), rows.parse::<u8>()) {
             self.rows = rows.clamp(MIN_ROWS, MAX_ROWS);
-            self.compact = place.clamped(self.rows);
+            self.compact = place;
         }
     }
 
@@ -117,10 +117,13 @@ impl ChatWindow {
     }
 
     pub(crate) fn set_hud_place(&mut self, place: HudChatPlace) {
+        // Save the requested position. The renderer fits it to the *visible*
+        // system rows and UI scale, which can change after loading preferences.
+        let place = place.clamped(0);
         if self.hud_compact() {
-            self.hud.compact = place.clamped(self.hud.rows);
+            self.hud.compact = place;
         } else {
-            self.hud_place = place.clamped(self.system_box.rows());
+            self.hud_place = place;
         }
     }
 
@@ -130,6 +133,5 @@ impl ChatWindow {
         } else {
             self.system_box.set_rows(rows);
         }
-        self.set_hud_place(self.active_hud_place());
     }
 }
