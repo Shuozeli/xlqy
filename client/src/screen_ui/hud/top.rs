@@ -185,6 +185,41 @@ pub fn draw(
             22.0,
             110.0,
         );
+        if let Some(subline) = &target.subline {
+            let s = frame.plane.scale;
+            let sub_rect = frame.rect(310.0, 38.0, 184.0, 15.0);
+            ui.painter().rect_filled(
+                sub_rect,
+                egui::CornerRadius::same((4.0 * s) as u8),
+                egui::Color32::from_rgba_unmultiplied(16, 18, 28, 215),
+            );
+            ui.painter().rect_stroke(
+                sub_rect,
+                egui::CornerRadius::same((4.0 * s) as u8),
+                egui::Stroke::new(0.8 * s, egui::Color32::from_rgba_unmultiplied(216, 166, 255, 180)),
+                egui::StrokeKind::Inside,
+            );
+            ui.painter().text(
+                sub_rect.center(),
+                egui::Align2::CENTER_CENTER,
+                subline,
+                egui::FontId::proportional(9.5 * s),
+                egui::Color32::from_rgb(238, 198, 255),
+            );
+            frame.record(
+                "hud.top.target.subline",
+                "hud.top.target",
+                UiNodeKind::Text,
+                (310.0, 38.0, 184.0, 15.0),
+                vec![UiPaintTrace::Text {
+                    value: subline.clone(),
+                    role: "hud.top.target.subline".into(),
+                    font_size_centi: 950,
+                    color: "ui.transmog".into(),
+                }],
+                None,
+            );
+        }
     }
 }
 

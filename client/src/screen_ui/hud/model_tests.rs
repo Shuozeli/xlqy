@@ -147,6 +147,7 @@ fn target_hud_projection_matches_source_draw_sel_npc_rules() {
         Some(TargetHudProjection {
             label: "山贼[12级]".into(),
             fraction: 0.45,
+            subline: None,
         })
     );
     let dead = TopHudProjection::from_world_with_target(
@@ -196,6 +197,62 @@ fn target_hud_projection_matches_source_draw_sel_npc_rules() {
         Some(TargetHudProjection {
             label: "刺客[30级]".into(),
             fraction: 0.8,
+            subline: None,
         })
     );
+}
+
+#[test]
+fn target_hud_shows_dual_identity_subline_for_transmogged_pets() {
+    let mut world = ui::WorldSnapshot::default();
+    world.entities.push(ui::Entity {
+        id: "entity/pet/other".into(),
+        kind: "pet".into(),
+        name: "小乖乖".into(),
+        owner_name: "路人甲".into(),
+        pet_species: "齐天大圣".into(),
+        transmog_skin: "冬之仙子".into(),
+        level: 95,
+        hp: 800,
+        hp_max: 1000,
+        state: 1,
+        ..Default::default()
+    });
+    world.entities.push(ui::Entity {
+        id: "entity/pet/plain".into(),
+        kind: "pet".into(),
+        name: "雪刃虎".into(),
+        owner_name: "路人乙".into(),
+        pet_species: "雪刃虎".into(),
+        transmog_skin: String::new(),
+        level: 60,
+        hp: 500,
+        hp_max: 500,
+        state: 1,
+        ..Default::default()
+    });
+    let location = super::super::location::project(&world, &Default::default(), 0);
+
+    let transmogged = TopHudProjection::from_world_with_target(
+        &world,
+        &location,
+        &Default::default(),
+        Some("entity/pet/other"),
+    );
+    assert_eq!(
+        transmogged.target,
+        Some(TargetHudProjection {
+            label: "小乖乖[95级]".into(),
+            fraction: 0.8,
+            subline: Some("本体：齐天大圣 · 幻化：冬之仙子".into()),
+        })
+    );
+
+    let plain = TopHudProjection::from_world_with_target(
+        &world,
+        &location,
+        &Default::default(),
+        Some("entity/pet/plain"),
+    );
+    assert_eq!(plain.target.and_then(|t| t.subline), None);
 }

@@ -97,6 +97,9 @@ table NpcView {
   active_title_tier: uint8;
   // Appended: XLQY 3.0 Wardrobe aura dye palette id (0 = original, 1..=13 = dyed).
   aura_tint: uint8 = 0;
+  // Appended: XLQY 3.0 Pet Transmog dual-identity metadata (empty for non-pets / non-transmogged).
+  pet_species: string;
+  transmog_skin: string;
 }
 
 // ── Floor item (source-nearby dropped loot) ──────────────────────────────────

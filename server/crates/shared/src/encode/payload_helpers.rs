@@ -21,6 +21,8 @@ pub(super) fn build_npc_views<'fbb>(
         let sale_ad = fbb.create_shared_string(&n.sale_ad);
         let owner_name = fbb.create_shared_string(&n.owner_name);
         let active_title = fbb.create_shared_string(&n.active_title);
+        let pet_species = fbb.create_shared_string(&n.pet_species);
+        let transmog_skin = fbb.create_shared_string(&n.transmog_skin);
         let mount_appearance = n
             .mount_appearance
             .as_ref()
@@ -74,6 +76,8 @@ pub(super) fn build_npc_views<'fbb>(
                 active_title: Some(active_title),
                 active_title_tier: n.active_title_tier,
                 aura_tint: n.aura_tint,
+                pet_species: Some(pet_species),
+                transmog_skin: Some(transmog_skin),
             },
         ));
     }
@@ -427,6 +431,8 @@ pub(super) fn model_npc_view(n: WrapperNpcView<'_>) -> ModelNpcView {
         active_title: n.active_title().unwrap_or("").to_string(),
         active_title_tier: n.active_title_tier(),
         aura_tint: n.aura_tint(),
+        pet_species: n.pet_species().unwrap_or("").to_string(),
+        transmog_skin: n.transmog_skin().unwrap_or("").to_string(),
     }
 }
 

@@ -28,6 +28,7 @@ var reconnect_lbl: Label = null
 var target_panel: PanelContainer = null
 var target_lbl: Label = null
 var target_hp_bar: ProgressBar = null
+var target_sub_lbl: Label = null
 var minimap_canvas: MinimapCanvas = null
 var minimap_btn: Button = null
 var timed_realm_btn: Button = null
@@ -157,8 +158,13 @@ func _build_static_hud() -> void:
 	target_lbl = UIKit.label("", 13, UIKit.COL_TEXT)
 	target_hp_bar = UIKit.progress_bar(100, Color(0.92, 0.26, 0.22), 7.0)
 	FrameArt.fill_bar(target_hp_bar, "red")
+	target_sub_lbl = UIKit.label("", 11, Color(0.93, 0.78, 1.0), "hud.target.subline")
+	target_sub_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	target_sub_lbl.clip_text = true
+	target_sub_lbl.visible = false
 	tv.add_child(target_lbl)
 	tv.add_child(target_hp_bar)
+	tv.add_child(target_sub_lbl)
 	target_panel.add_child(tv)
 	top_center.add_child(target_panel)
 
@@ -595,6 +601,9 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 			UIKit.i(tgt, "level"),
 		]
 		target_hp_bar.value = clampf(UIKit.f(tgt, "hpPct", 100.0), 0.0, 100.0)
+		var subline := UIKit.s(tgt, "subline")
+		target_sub_lbl.text = subline
+		target_sub_lbl.visible = subline != ""
 
 	var cast_d := UIKit.dict(snap, "cast")
 	cast_panel.visible = not cast_d.is_empty()

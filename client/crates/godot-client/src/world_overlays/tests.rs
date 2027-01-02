@@ -246,3 +246,27 @@ fn one_shot_attack_expires_cleanly_back_to_stand_and_painter_order_layers_effect
         ]
     );
 }
+
+#[test]
+fn transmogged_pet_dual_identity_tag_matches_desktop_rules() {
+    let mut pet = ui::Entity {
+        kind: "pet".into(),
+        name: "齐天大圣".into(),
+        owner_name: "少侠".into(),
+        pet_species: "齐天大圣".into(),
+        transmog_skin: "冬之仙子".into(),
+        ..Default::default()
+    };
+    assert_eq!(entity_label(&pet).as_deref(), Some("齐天大圣[少侠]"));
+    assert_eq!(pet_transmog_tag(&pet).as_deref(), Some("[幻·冬之仙子]"));
+
+    pet.name = "小乖乖".into();
+    assert_eq!(entity_label(&pet).as_deref(), Some("小乖乖[少侠]"));
+    assert_eq!(
+        pet_transmog_tag(&pet).as_deref(),
+        Some("[本体:齐天大圣 · 幻:冬之仙子]")
+    );
+
+    pet.transmog_skin.clear();
+    assert_eq!(pet_transmog_tag(&pet), None);
+}

@@ -452,3 +452,113 @@ fn live_inventory_npc_view_snapshot_and_v3_state_carry_wardrobe_fields() {
     assert_eq!(w.exclusives.len(), 3);
     assert!(w.exclusives.iter().any(|e| e.id == "exclusive_jiutian_solar" && e.owned));
 }
+
+#[test]
+fn transmogged_pet_dual_identity_populates_npc_view_and_snap_entity_for_default_renamed_and_reset() {
+    use xlqy3_shared::encode::{decode_s2c, encode_s2c};
+    use xlqy3_shared::proto::wrapper::xlqy3::proto::{AnyS2c, S2cWrapper};
+
+    let (items, mounts, pets) = load_catalogues();
+    let mut world = crate::world::World::new(
+        std::collections::HashMap::new(),
+        crate::skills::SkillCatalogue::default(),
+        crate::passability::PassabilityMap::new(),
+        mounts,
+    );
+    world.data_mut().items = items;
+    world.data_mut().pets = pets;
+    world
+        .maps
+        .insert("杭州城".into(), crate::world::MapInstance::new("杭州城".into()));
+    let mut player = PlayerState {
+        name: "双标识测试".into(),
+        map: "杭州城".into(),
+        x: 640,
+        y: 640,
+        ..Default::default()
+    };
+    player.inventory.equip[9] = Some(ItemSlot {
+        name: "齐天大圣".into(),
+        kind: 8,
+        quantity: 1,
+        pet_level: 80,
+        pet_life: 5_000,
+        pet_faith: 120,
+        source_instance_id: 77,
+        ..Default::default()
+    });
+    player.cosmetics.pet_skin_override = "冬之仙子".into();
+
+    // 1. Default-named transmogged pet -> NpcView + SnapEntity carry species & transmog_skin
+    assert!(world.sync_owned_pet(&player));
+    let pet_inst = world
+        .maps
+        .get("杭州城")
+        .unwrap()
+        .npcs
+        .iter()
+        .find(|n| n.owner_name == "双标识测试")
+        .expect("pet spawned");
+    let view = crate::world::npc_view(pet_inst);
+    assert_eq!(view.name, "齐天大圣");
+    assert_eq!(view.pet_species, "齐天大圣");
+    assert_eq!(view.transmog_skin, "冬之仙子");
+
+    // Wire round-trip via S2cMsg::NpcChanged
+    let wire_msg = decode_s2c(&encode_s2c(&S2cMsg::NpcChanged { npc: view.clone() }))
+        .expect("decode NpcChanged");
+    match wire_msg {
+        S2cMsg::NpcChanged { npc } => {
+            assert_eq!(npc.pet_species, "齐天大圣");
+            assert_eq!(npc.transmog_skin, "冬之仙子");
+        }
+        other => panic!("expected NpcChanged, got {other:?}"),
+    }
+
+    // Snapshot round-trip via SnapEntity
+    let snap_bytes =
+        crate::snapshot::encode_world_snapshot(&player, &[view], None, &world.data, &[]);
+    let wrap = flatbuffers::size_prefixed_root::<S2cWrapper>(&snap_bytes).expect("wrapper");
+    assert_eq!(wrap.msg_type(), AnyS2c::S2cWorldSnapshot);
+    let ent = wrap
+        .msg_as_s2c_world_snapshot()
+        .unwrap()
+        .entities()
+        .unwrap()
+        .get(0);
+    assert_eq!(ent.name(), Some("齐天大圣"));
+    assert_eq!(ent.pet_species(), Some("齐天大圣"));
+    assert_eq!(ent.transmog_skin(), Some("冬之仙子"));
+
+    // 2. Custom-renamed transmogged pet -> name is custom, pet_species stays "齐天大圣"
+    player.inventory.equip[9].as_mut().unwrap().pet_name = "小乖乖".into();
+    assert!(world.sync_owned_pet(&player));
+    let renamed_inst = world
+        .maps
+        .get("杭州城")
+        .unwrap()
+        .npcs
+        .iter()
+        .find(|n| n.owner_name == "双标识测试")
+        .expect("renamed pet");
+    let renamed_view = crate::world::npc_view(renamed_inst);
+    assert_eq!(renamed_view.name, "小乖乖");
+    assert_eq!(renamed_view.pet_species, "齐天大圣");
+    assert_eq!(renamed_view.transmog_skin, "冬之仙子");
+
+    // 3. Reset transmog -> transmog_skin clears to "", pet_species remains "齐天大圣"
+    player.cosmetics.pet_skin_override.clear();
+    assert!(world.sync_owned_pet(&player));
+    let reset_inst = world
+        .maps
+        .get("杭州城")
+        .unwrap()
+        .npcs
+        .iter()
+        .find(|n| n.owner_name == "双标识测试")
+        .expect("reset pet");
+    let reset_view = crate::world::npc_view(reset_inst);
+    assert_eq!(reset_view.name, "小乖乖");
+    assert_eq!(reset_view.pet_species, "齐天大圣");
+    assert!(reset_view.transmog_skin.is_empty());
+}

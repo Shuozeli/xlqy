@@ -205,3 +205,30 @@ fn the_jump_key_counts_its_three_seconds() {
     // Assert
     assert_eq!((fresh, ready), (3, 0));
 }
+
+#[test]
+fn own_pet_hud_strip_surfaces_active_transmog_skin() {
+    let mut world = world();
+    world.equip = vec![ItemInstance {
+        i: PET_SLOT,
+        name: "齐天大圣".into(),
+        pet_name: "小乖乖".into(),
+        pet_level: 90,
+        pet_life: 5000,
+        ..Default::default()
+    }];
+    world.entities.push(ui::Entity {
+        id: "entity/pet/我".into(),
+        kind: "pet".into(),
+        name: "小乖乖".into(),
+        owner_name: "我".into(),
+        pet_species: "齐天大圣".into(),
+        transmog_skin: "冬之仙子".into(),
+        ..Default::default()
+    });
+    let hud = section(&world, &mut HudState::default(), 0).unwrap();
+    assert_eq!(hud["pet"]["name"], "小乖乖");
+    assert_eq!(hud["pet"]["species"], "齐天大圣");
+    assert_eq!(hud["pet"]["transmogSkin"], "冬之仙子");
+    assert_eq!(hud["pet"]["transmogTag"], "幻化：冬之仙子");
+}

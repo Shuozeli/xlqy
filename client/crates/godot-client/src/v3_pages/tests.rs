@@ -527,6 +527,57 @@ fn wardrobe_tab_supports_categories_apply_and_exclusive_unlock() {
 }
 
 #[test]
+fn wardrobe_preview_updates_stage_without_spending_until_confirmed() {
+    use xlqy_core::v3_ui::{WardrobeExclusiveUiView, WardrobeUiState};
+
+    let live = V3LiveState {
+        wardrobe: Some(WardrobeUiState {
+            exclusives: vec![WardrobeExclusiveUiView {
+                id: "exclusive_hongmeng_gold".into(),
+                name: "鸿蒙紫金".into(),
+                description: "典藏限定".into(),
+                price_money: 5_000_000,
+                aura_tint_id: 11,
+                cloth_aura_class: 4,
+                owned: false,
+            }],
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    let mut phone = Phone::new(ALTAR, live);
+    phone.world.char.gold = 10_000_000;
+    phone.tap("v3_tab", "wardrobe", 0);
+
+    // Clicking a cloth option previews immediately and sends ZERO server actions!
+    let preview_sent = phone.tap("wardrobe_preview", "cloth:7", 0);
+    assert!(preview_sent.is_empty(), "try-on must not spend gold");
+    let page = phone.page();
+    assert_eq!(page["wardrobeStage"]["cloth"], 7);
+    assert_eq!(page["wardrobeStage"]["previewing"], true);
+
+    // Rotating updates direction in wardrobeStage with zero server actions
+    assert!(phone.tap("wardrobe_dir", "right", 1).is_empty());
+    assert_eq!(phone.page()["wardrobeStage"]["direction"], 5);
+
+    // Reset preview discards draft
+    assert!(phone.tap("wardrobe_reset_preview", "", 0).is_empty());
+    assert_eq!(phone.page()["wardrobeStage"]["previewing"], false);
+
+    // Preview an exclusive & confirm emits UnlockCosmetic
+    assert!(phone
+        .tap("wardrobe_preview", "exclusive:exclusive_hongmeng_gold", 0)
+        .is_empty());
+    let confirmed = phone.tap("wardrobe_confirm", "", 0);
+    assert_eq!(
+        confirmed,
+        vec![xlqy_core::ServerAction::V3(V3ActionRequest::UnlockCosmetic(
+            "exclusive_hongmeng_gold".into()
+        ))]
+    );
+}
+
+#[test]
 fn every_v3_pages_verb_is_dispatched_in_v3_page_gd() {
     use std::collections::BTreeSet;
     use std::path::Path;

@@ -268,6 +268,8 @@ pub(super) fn task_test_npc(
         owned_target_id: String::new(),
         active_ai: false,
         contributions: Vec::new(),
+        pet_species: String::new(),
+        transmog_skin: String::new(),
     }
 }
 fn invoke_player_host(

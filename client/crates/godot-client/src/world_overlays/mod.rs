@@ -27,7 +27,8 @@ pub use hurt::{
 };
 pub use labels::{
     actor_name_visible, actor_overlay_visibility, class_color, entity_label, guild_label,
-    name_color, player_color, player_label, rgb8, source_life_color,
+    name_color, pet_transmog_tag, player_color, player_label, rgb8, source_life_color,
+    transmog_tag_color,
 };
 pub use map_plan::{plan_map_presentation, MapPresentationPlan};
 pub use one_shot::{attack_clip, OneShotClips};

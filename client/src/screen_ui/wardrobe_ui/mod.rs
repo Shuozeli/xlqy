@@ -4,6 +4,8 @@
 //! (`tabs_gear.rs`), and Mount / Pet / Gold-Only Exclusive tabs
 //! (`tabs_companions.rs`).
 
+mod preview;
+mod preview_paint;
 mod stage;
 mod tabs_companions;
 mod tabs_gear;
@@ -44,6 +46,8 @@ pub fn draw_wardrobe_sheet(
     let wardrobe = live
         .and_then(|s| s.wardrobe.clone())
         .unwrap_or_default();
+    state.wardrobe_draft.sync_from_equipped(&wardrobe);
+    state.wardrobe_hovered_pet = None;
     let gold = world.char.gold.max(0) as u64;
 
     egui::Area::new(egui::Id::new("xlqy.v3.sheet.wardrobe"))
@@ -103,10 +107,7 @@ pub fn draw_wardrobe_sheet(
                 state.open_altar_tab(1);
             }
 
-            // Left column: Live preview stage & active summary
-            stage::draw_stage(ui, &mut frame, world, &wardrobe, gold, now);
-
-            // Right column: 5 sub-tab pills
+            // Right column: 5 sub-tab pills (drawn before stage so pet hover updates live!)
             let tabs: [(u8, &str, &str); 5] = [
                 (0, "v3.wardrobe.tab.gear", xlqy_core::tr!("时装武器")),
                 (1, "v3.wardrobe.tab.aura", xlqy_core::tr!("光环染色")),
@@ -133,12 +134,26 @@ pub fn draw_wardrobe_sheet(
             }
 
             match state.wardrobe_tab {
-                0 => tabs_gear::draw_gear_tab(ui, &mut frame, &wardrobe, gold),
-                1 => tabs_gear::draw_aura_tab(ui, &mut frame, &wardrobe, gold),
-                2 => tabs_companions::draw_mount_tab(ui, &mut frame, world, &wardrobe, gold),
-                3 => tabs_companions::draw_pet_tab(ui, &mut frame, state, &wardrobe, gold),
-                _ => tabs_companions::draw_exclusive_tab(ui, &mut frame, &wardrobe, gold),
+                0 => tabs_gear::draw_gear_tab(ui, &mut frame, &mut state.wardrobe_draft, &wardrobe),
+                1 => tabs_gear::draw_aura_tab(ui, &mut frame, &mut state.wardrobe_draft, &wardrobe),
+                2 => tabs_companions::draw_mount_tab(
+                    ui,
+                    &mut frame,
+                    world,
+                    &mut state.wardrobe_draft,
+                    &wardrobe,
+                ),
+                3 => tabs_companions::draw_pet_tab(ui, &mut frame, state, &wardrobe),
+                _ => tabs_companions::draw_exclusive_tab(
+                    ui,
+                    &mut frame,
+                    &mut state.wardrobe_draft,
+                    &wardrobe,
+                ),
             }
+
+            // Left column: Live animated preview stage & confirm controls
+            stage::draw_stage(ui, &mut frame, world, state, &wardrobe, gold, now);
 
             if let Some((ok, msg)) = server_msg {
                 if !msg.is_empty() {
@@ -164,6 +179,7 @@ pub fn draw_wardrobe_sheet(
         });
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn draw_option_tile(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
@@ -171,23 +187,27 @@ pub(super) fn draw_option_tile(
     src: SourceRect,
     title: &str,
     subtitle: &str,
-    active: bool,
+    equipped: bool,
+    previewed: bool,
     swatch: Option<[u8; 3]>,
-    enabled: bool,
-) -> bool {
+) -> (bool, bool) {
     let s = frame.plane.scale;
     let r = frame.rect(src.0, src.1, src.2, src.3);
     let resp = frame.interact(ui, id, r);
-    let bg = if active {
+    let bg = if previewed && !equipped {
+        theme::rgba(190, 126, 255, 48)
+    } else if equipped {
         theme::rgba(246, 200, 96, 46)
-    } else if resp.hovered() && enabled {
+    } else if resp.hovered() {
         theme::rgba(255, 255, 255, 24)
     } else {
         theme::WELL_BG
     };
-    let border = if active {
+    let border = if previewed && !equipped {
+        Color32::from_rgb(220, 168, 255)
+    } else if equipped {
         theme::GOLD_BRIGHT
-    } else if resp.hovered() && enabled {
+    } else if resp.hovered() {
         theme::GLASS_SPECULAR
     } else {
         theme::GLASS_EDGE
@@ -197,7 +217,7 @@ pub(super) fn draw_option_tile(
     ui.painter().rect_stroke(
         r,
         CornerRadius::same((7.0 * s) as u8),
-        Stroke::new(if active { 1.2 * s } else { 0.8 * s }, border),
+        Stroke::new(if previewed || equipped { 1.2 * s } else { 0.8 * s }, border),
         StrokeKind::Inside,
     );
     if let Some([cr, cg, cb]) = swatch {
@@ -212,16 +232,22 @@ pub(super) fn draw_option_tile(
     }
     let text_x = if swatch.is_some() { src.0 + 20.0 } else { src.0 + 6.0 };
     let text_w = (src.2 - (text_x - src.0) - 4.0).max(20.0);
-    let fg = if !enabled {
-        theme::LABEL_3
-    } else if active {
+    let fg = if previewed && !equipped {
+        Color32::from_rgb(238, 206, 255)
+    } else if equipped {
         theme::GOLD_BRIGHT
     } else {
         theme::LABEL
     };
     glass::label(ui, frame, (text_x, src.1 + 3.0, text_w, 13.0), title, 9.2, fg);
     if !subtitle.is_empty() {
-        let sub_fg = if active { theme::IOS_GREEN } else { theme::LABEL_2 };
+        let sub_fg = if previewed && !equipped {
+            Color32::from_rgb(232, 186, 255)
+        } else if equipped {
+            theme::IOS_GREEN
+        } else {
+            theme::LABEL_2
+        };
         glass::label(
             ui,
             frame,
@@ -232,5 +258,5 @@ pub(super) fn draw_option_tile(
         );
     }
     frame.record(id, PARENT, UiNodeKind::Button, src, Vec::new(), None);
-    enabled && resp.clicked()
+    (resp.clicked(), resp.hovered())
 }

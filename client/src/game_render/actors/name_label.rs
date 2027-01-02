@@ -109,6 +109,63 @@ pub(super) fn player_color(class: AscensionClass, honor: i64) -> Color {
     }
 }
 
+/// Second-line overhead nameplate tag for a transmogged pet.
+pub(super) fn pet_transmog_tag(entity: &ui::Entity, hovered: bool) -> Option<String> {
+    if entity.kind != "pet" || entity.transmog_skin.is_empty() {
+        return None;
+    }
+    if hovered && !entity.pet_species.is_empty() {
+        let species = xlqy_core::i18n::display_name(&entity.pet_species);
+        let skin = xlqy_core::i18n::display_name(&entity.transmog_skin);
+        return Some(xlqy_core::tr!("[本体:{} · 幻:{}]", species, skin));
+    }
+    xlqy_core::v3_ui::pet_transmog_nameplate_tag(
+        &entity.name,
+        &entity.pet_species,
+        &entity.transmog_skin,
+    )
+}
+
+pub(super) fn transmog_tag_color(hovered: bool) -> Color {
+    if hovered {
+        Color::srgb_u8(255, 224, 118)
+    } else {
+        Color::srgb_u8(232, 186, 255)
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(super) fn spawn_pet_transmog_tag(
+    commands: &mut Commands,
+    registry: &mut crate::game_render::WorldVisualRegistry,
+    id: &str,
+    tag: &str,
+    hovered: bool,
+    world_position: Vec2,
+    overlay_top: f32,
+    camera: Vec2,
+    scale: f32,
+    z: f32,
+    font: &Handle<Font>,
+) {
+    let screen = Vec2::new(
+        (world_position.x - camera.x) * scale,
+        -(overlay_top - 20.0 + 6.0 - camera.y) * scale,
+    );
+    registry.upsert_text2d(
+        commands,
+        format!("actor.{id}.transmog"),
+        super::display_text(tag),
+        TextFont {
+            font: font.clone().into(),
+            font_size: FontSize::Px(11.0 * scale),
+            ..default()
+        },
+        TextColor(transmog_tag_color(hovered)),
+        Transform::from_xyz(screen.x, screen.y, z + 10.5),
+    );
+}
+
 #[cfg(test)]
 #[path = "name_label_tests.rs"]
 mod tests;

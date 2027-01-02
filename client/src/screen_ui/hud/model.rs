@@ -4,6 +4,7 @@ use crate::ui;
 pub struct TargetHudProjection {
     pub label: String,
     pub fraction: f32,
+    pub subline: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -133,9 +134,18 @@ fn project_target(
         return None;
     }
     let fraction = (entity.hp.max(0) as f32 / entity.hp_max as f32).clamp(0.0, 1.0);
+    let subline = (entity.kind == "pet")
+        .then(|| {
+            xlqy_core::v3_ui::pet_transmog_target_subline(
+                &entity.pet_species,
+                &entity.transmog_skin,
+            )
+        })
+        .flatten();
     Some(TargetHudProjection {
         label: xlqy_core::tr!("{}[{}级]", entity.name, entity.level),
         fraction,
+        subline,
     })
 }
 

@@ -11,7 +11,7 @@
 //! all other pictures, original art and cards without BC7 to the usual loaders,
 //! also a picture whose blocks cannot be loaded.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use bevy::prelude::*;
@@ -40,10 +40,15 @@ enum Picture {
     Failed,
 }
 
+/// Maximum number of generated sprite preview frames retained in egui textures.
+const MAX_GENERATED_PICTURES: usize = 64;
+
 #[derive(Default)]
 struct State {
-    /// By the address of the blocks.
+    /// By the address of the blocks or generated frame URI.
     pictures: BTreeMap<String, Picture>,
+    /// FIFO eviction order for `xlqy://generated/` preview frames.
+    generated_order: VecDeque<String>,
     forgotten: Vec<Handle<Image>>,
 }
 
@@ -66,7 +71,20 @@ impl BlockTextures {
 
     /// The picture whose blocks are at `address`; asked for if it is new.
     fn picture(&self, context: &egui::Context, address: String) -> TextureLoadResult {
-        match self.state().pictures.entry(address).or_insert(Picture::Asked) {
+        let mut state = self.state();
+        let is_generated = address.starts_with("xlqy://generated/");
+        if is_generated && !state.pictures.contains_key(&address) {
+            state.generated_order.push_back(address.clone());
+            while state.generated_order.len() > MAX_GENERATED_PICTURES {
+                if let Some(oldest) = state.generated_order.pop_front() {
+                    if oldest != address {
+                        let evicted = state.pictures.remove(&oldest);
+                        state.forget(evicted);
+                    }
+                }
+            }
+        }
+        match state.pictures.entry(address).or_insert(Picture::Asked) {
             Picture::Ready(_, texture) => Ok(TexturePoll::Ready { texture: *texture }),
             Picture::Failed => Err(LoadError::NotSupported),
             _ => {
@@ -95,6 +113,9 @@ impl TextureLoader for BlockTextures {
         _options: egui::TextureOptions,
         _size_hint: SizeHint,
     ) -> TextureLoadResult {
+        if uri.starts_with("xlqy://generated/") {
+            return self.picture(context, uri.to_owned());
+        }
         let blocks = art_set::look().blocks.then(|| art_set::window_blocks(uri)).flatten();
         match blocks {
             Some(address) => self.picture(context, address),
@@ -103,13 +124,16 @@ impl TextureLoader for BlockTextures {
     }
 
     fn forget(&self, uri: &str) {
-        if let Some(address) = art_set::window_blocks(uri) {
+        if uri.starts_with("xlqy://generated/") {
+            self.forget_at(uri);
+        } else if let Some(address) = art_set::window_blocks(uri) {
             self.forget_at(&address);
         }
     }
 
     fn forget_all(&self) {
         let mut state = self.state();
+        state.generated_order.clear();
         for picture in std::mem::take(&mut state.pictures).into_values() {
             state.forget(Some(picture));
         }

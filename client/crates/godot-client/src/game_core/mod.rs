@@ -80,6 +80,12 @@ pub(crate) struct GameCore {
     pub(super) pending_mount_target: Option<(u64, bool)>,
 }
 
+impl GameCore {
+    pub(crate) fn entity_visuals(&self) -> &std::collections::HashMap<String, ui::Sprite> {
+        &self.cached_world.entity_visuals
+    }
+}
+
 impl Default for GameCore {
     fn default() -> Self {
         // Every kill shows its experience in the phone log, not only 1000+.

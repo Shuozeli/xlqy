@@ -61,6 +61,9 @@ impl Altar {
         if let Some(gacha) = &live.gacha {
             self.wheel.receive(gacha, live.ok, now);
         }
+        if let Some(w) = &live.wardrobe {
+            self.wardrobe.draft.sync_from_equipped(w);
+        }
     }
 
     pub(super) fn page(&self, seen: Seen) -> Page {

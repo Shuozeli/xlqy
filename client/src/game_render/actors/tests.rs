@@ -291,6 +291,7 @@ fn actor_loading_placeholder_spawns_while_sprite_is_unloaded_and_clears_when_loa
                     "",
                     0,
                     None,
+                    None,
                     &mut registry,
                     &Handle::default(),
                 );

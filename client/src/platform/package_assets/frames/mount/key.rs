@@ -78,6 +78,30 @@ impl MountFrameKey {
         })
     }
 
+    /// Construct a mount frame key from ASCII profession (`warrior`/`taoist`/`mage`),
+    /// gender (`male`/`female`), and stand/run flag.
+    #[allow(clippy::too_many_arguments)]
+    pub fn from_slug(
+        profession_slug: &str,
+        mount_id: u8,
+        gender_slug: &str,
+        run: bool,
+        direction: u32,
+        frame: u32,
+        cloth: u32,
+        weapon: u32,
+    ) -> Result<Self, MountFrameError> {
+        let action_slug = if run { "run" } else { "stand" };
+        let uri = format!(
+            "{PREFIX}{profession_slug}/{mount_id}/{gender_slug}/{action_slug}/{}/{}/{}/{}.png",
+            direction % 8,
+            frame % 10,
+            (cloth & 0xff).max(1),
+            weapon & 0xff,
+        );
+        Self::parse(&uri)
+    }
+
     /// Attach the source weapon class; only an armed rider whose action
     /// declares that class's glow keeps it, everything else normalizes to 0.
     pub fn with_weapon_class(mut self, class: u32) -> Self {

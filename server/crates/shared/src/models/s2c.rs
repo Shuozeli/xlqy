@@ -779,6 +779,12 @@ pub struct NpcView {
     /// XLQY 3.0 Wardrobe aura dye palette id (`0` = original, `1..=13` = dyed).
     #[serde(default)]
     pub aura_tint: u8,
+    /// Original pet species name (e.g. `"齐天大圣"`) for `EntityKind::Pet`; empty otherwise.
+    #[serde(default)]
+    pub pet_species: String,
+    /// Active pet transmog appearance name (e.g. `"冬之仙子"`); empty when not transmogged.
+    #[serde(default)]
+    pub transmog_skin: String,
 }
 
 /// One map-exit marker: the centre of a source transition trap and the

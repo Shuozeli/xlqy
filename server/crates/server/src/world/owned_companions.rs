@@ -66,15 +66,16 @@ impl World {
             // GetPetValue copies the raw m_PetLevel; the faith > 150 discount
             // only lowers the item's equip requirement (KsItem.cpp:268-272).
             let level = item.pet_level.max(1);
-            let visual_chr = (!player.cosmetics.pet_skin_override.is_empty())
+            let (visual_chr, transmog_skin) = (!player.cosmetics.pet_skin_override.is_empty())
                 .then(|| {
                     self.data
                         .pets
                         .runtime_visual_by_name(&player.cosmetics.pet_skin_override)
-                        .map(|v| v.chr_file)
+                        .map(|v| (v.chr_file, player.cosmetics.pet_skin_override.clone()))
                 })
                 .flatten()
-                .unwrap_or_else(|| visual.chr_file.clone());
+                .unwrap_or_else(|| (visual.chr_file.clone(), String::new()));
+            let pet_species = definition.name.clone();
             // Original 2004 Windows archive omitted `\Npc\动物\105站立.Img` (`no_draw=true`
             // for 高乐 / 极品高乐). Fall back to `/char/动物/110.chr` (humanoid mascot spirit)
             // so summoned 高乐 / 极品高乐 renders visibly beside the player instead of an
@@ -136,10 +137,10 @@ impl World {
                 exp_reward: 0,
                 drop_table: String::new(),
             };
-            Some((item.clone(), template))
+            Some((item.clone(), template, pet_species, transmog_skin))
         });
         let old = self.take_owned_pet(&player.name);
-        let Some((item, template)) = runtime else {
+        let Some((item, template, pet_species, transmog_skin)) = runtime else {
             if let Some((map_id, pet)) = old {
                 if let Some(map) = self.maps.get(&map_id) {
                     map.broadcast(S2cMsg::NpcDespawned { id: pet.id });
@@ -227,6 +228,8 @@ impl World {
             NpcSpawnProvenance::default(),
         );
         pet.owner_name = player.name.clone();
+        pet.pet_species = pet_species;
+        pet.transmog_skin = transmog_skin;
         pet.hp = item.pet_life.min(pet.template.life_max).max(0);
         pet.state = state;
         pet.owned_target_id = target;

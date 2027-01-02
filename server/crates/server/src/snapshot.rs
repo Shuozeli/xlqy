@@ -660,8 +660,8 @@ pub fn encode_world_snapshot(
         let eprof = b.create_string(snap_prof_label(Profession::from_u8(n.profession)));
         let chr = b.create_string(&n.chr_file);
         let sale_ad = b.create_string(&n.sale_ad);
-        let owner_name = b.create_string(&n.owner_name);
-        let ent_active_title = b.create_string(&n.active_title);
+        let (owner_name, ent_active_title) = (b.create_string(&n.owner_name), b.create_string(&n.active_title));
+        let (pet_species, transmog_skin) = (b.create_string(&n.pet_species), b.create_string(&n.transmog_skin));
         ent_offs.push(snap::SnapEntity::create(
             &mut b,
             &snap::SnapEntityArgs {
@@ -688,9 +688,8 @@ pub fn encode_world_snapshot(
                 element: snap::WuXing(n.element as u8),
                 pk: n.pk,
                 hidden: n.hidden,
-                active_title: Some(ent_active_title),
-                active_title_tier: n.active_title_tier,
-                aura_tint: n.aura_tint,
+                active_title: Some(ent_active_title), active_title_tier: n.active_title_tier,
+                aura_tint: n.aura_tint, pet_species: Some(pet_species), transmog_skin: Some(transmog_skin),
                 resource_delay_seconds: if n.entity_kind == EntityKind::TaskObject
                     && n.interaction == xlqy3_shared::models::EntityInteraction::Item
                 {

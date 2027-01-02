@@ -271,6 +271,8 @@ impl TestServer {
                     owned_target_id: String::new(),
                     active_ai: false,
                     contributions: Vec::new(),
+                    pet_species: String::new(),
+                    transmog_skin: String::new(),
                     template: std::sync::Arc::new(tmpl),
                 });
             }
@@ -369,6 +371,8 @@ impl MapInstance {
                 active_title: String::new(),
                 active_title_tier: 0,
                 aura_tint: 0,
+                pet_species: String::new(),
+                transmog_skin: String::new(),
             })
             .collect()
     }

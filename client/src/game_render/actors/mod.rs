@@ -159,6 +159,7 @@ fn spawn_actor(
     show_school: bool,
     active_title: &str,
     active_title_tier: u8,
+    transmog_tag: Option<(&str, bool)>,
     projected_state: Option<i64>,
     registry: &mut WorldVisualRegistry,
     font: &Handle<Font>,
@@ -305,11 +306,8 @@ fn spawn_actor(
     cloth_effect::draw(commands, assets, registry, id, descriptor, action, seconds, base, scale, z);
     let overlay_top = overlay_frame_top(world_position, descriptor, direction, action);
     if show_name {
-        let screen = source_screen_position(
-            Vec2::new(world_position.x, overlay_top - 20.0 + 6.0),
-            camera,
-            scale,
-        );
+        let name_y = if transmog_tag.is_some() { overlay_top - 32.0 + 6.0 } else { overlay_top - 20.0 + 6.0 };
+        let screen = source_screen_position(Vec2::new(world_position.x, name_y), camera, scale);
         registry.upsert_text2d(
             commands,
             format!("actor.{id}.name"),
@@ -322,6 +320,11 @@ fn spawn_actor(
             TextColor(color),
             Transform::from_xyz(screen.x, screen.y, z + 10.0),
         );
+        if let Some((tag, hovered)) = transmog_tag {
+            name_label::spawn_pet_transmog_tag(
+                commands, registry, id, tag, hovered, world_position, overlay_top, camera, scale, z, font,
+            );
+        }
     }
     let painted_guild = show_school
         .then(|| guild_label(school, guild_title))
@@ -562,6 +565,7 @@ pub fn spawn(
         &world.char.active_title,
         world.char.active_title_tier,
         None,
+        None,
         registry,
         font,
     );
@@ -742,6 +746,10 @@ pub fn spawn(
                 system_options[ui::SystemOption::GuildTitle.index()],
             )
         };
+        let is_hovered = hovered_entity == Some(entity.id.as_str());
+        let transmog_tag = (!stealthed && !dead)
+            .then(|| name_label::pet_transmog_tag(entity, is_hovered))
+            .flatten();
         spawn_actor(
             commands,
             assets,
@@ -770,7 +778,7 @@ pub fn spawn(
                     &entity.kind,
                     system_options[ui::SystemOption::CharacterName.index()],
                     system_options[ui::SystemOption::ItemName.index()],
-                    hovered_entity == Some(entity.id.as_str()),
+                    is_hovered,
                 ),
             &entity.guild_name,
             &entity.guild_title,
@@ -781,6 +789,7 @@ pub fn spawn(
                 ""
             },
             entity.active_title_tier,
+            transmog_tag.as_deref().map(|tag| (tag, is_hovered)),
             Some(entity.state),
             registry,
             font,

@@ -6,7 +6,7 @@ mod crop;
 mod key;
 mod render;
 
-pub use cloth_effect::{cloth_effect_frame, SITTING_DROP};
+pub use cloth_effect::{cloth_effect_frame, ClothEffectFrame, SITTING_DROP};
 pub use key::PlayerFrameKey;
 pub use render::PlayerFrameError;
 

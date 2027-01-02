@@ -67,6 +67,23 @@ pub fn guild_label(guild_name: &str, guild_title: &str) -> Option<String> {
     (!guild_name.is_empty()).then(|| format!("{guild_name}[{guild_title}]"))
 }
 
+/// Second-line overhead nameplate tag for a transmogged pet.
+pub fn pet_transmog_tag(entity: &ui::Entity) -> Option<String> {
+    if entity.kind != "pet" || entity.transmog_skin.is_empty() {
+        return None;
+    }
+    xlqy_core::v3_ui::pet_transmog_nameplate_tag(
+        &entity.name,
+        &entity.pet_species,
+        &entity.transmog_skin,
+    )
+}
+
+/// Gold-violet color for the pet transmog dual-identity nameplate tag.
+pub const fn transmog_tag_color() -> Color {
+    rgb8(232, 186, 255)
+}
+
 /// Exact `KmObj::DrawName` color palette (`KmObj.cpp:232-238`).
 pub fn name_color(entity: &ui::Entity) -> Color {
     if entity.kind == "npc" && entity.interaction == EntityInteraction::Talk {

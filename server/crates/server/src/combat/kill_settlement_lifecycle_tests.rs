@@ -59,6 +59,8 @@ pub(super) fn monster(id: &str, x: u16, death_script: &str) -> NpcInstance {
         owned_target_id: String::new(),
         active_ai: false,
         contributions: Vec::new(),
+        pet_species: String::new(),
+        transmog_skin: String::new(),
     }
 }
 

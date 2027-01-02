@@ -161,6 +161,8 @@ fn source_npc_view() -> ModelNpcView {
         active_title: String::new(),
         active_title_tier: 0,
         aura_tint: 0,
+        pet_species: String::new(),
+        transmog_skin: String::new(),
     }
 }
 

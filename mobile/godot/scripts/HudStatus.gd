@@ -34,6 +34,7 @@ var buff_hint: PanelContainer = null
 var buff_hint_lbl: Label = null
 var pet_card: PanelContainer = null
 var pet_lbl: Label = null
+var pet_transmog_lbl: Label = null
 var team_box: GridContainer = null
 var portrait: TextureRect = null
 var portrait_uri := ""
@@ -169,6 +170,11 @@ func build() -> void:
 	pet_lbl.clip_text = true
 	pet_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pet_rows.add_child(pet_lbl)
+	pet_transmog_lbl = UIKit.label("", 10, Color(0.93, 0.78, 1.0), "hud.pet.transmog")
+	pet_transmog_lbl.clip_text = true
+	pet_transmog_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pet_transmog_lbl.visible = false
+	pet_rows.add_child(pet_transmog_lbl)
 	pet_rows.add_child(_bar("pet", Color(0.72, 0.24, 0.40), "pink"))
 
 	team_box = GridContainer.new()
@@ -388,6 +394,9 @@ func _sync_pet(pet: Dictionary) -> void:
 		return
 	# Loyalty is not for the screen while fighting: the pet's details show it.
 	pet_lbl.text = "%s  %d级" % [UIKit.s(pet, "name"), UIKit.i(pet, "level")]
+	var transmog_tag := UIKit.s(pet, "transmogTag")
+	pet_transmog_lbl.text = transmog_tag
+	_show(pet_transmog_lbl, transmog_tag != "")
 	_set_pair("pet", "生命", UIKit.arr(pet, "life"))
 
 func _sync_team(team: Array) -> void:

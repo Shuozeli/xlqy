@@ -254,6 +254,10 @@ pub struct Entity {
     pub pk: i64,
     /// Owning character for a pet or summon (`KmObj::m_Owner`); empty otherwise.
     pub owner_name: String,
+    /// Original pet species name (e.g. `"齐天大圣"`) for `kind == "pet"`; empty otherwise.
+    pub pet_species: String,
+    /// Active pet transmog appearance name (e.g. `"冬之仙子"`); empty when not transmogged.
+    pub transmog_skin: String,
     /// Source `KmObj::m_WuXing` index: 0 none, 1 金, 2 木, 3 水, 4 火, 5 土.
     pub wu_xing: u8,
     pub on_sale: bool,

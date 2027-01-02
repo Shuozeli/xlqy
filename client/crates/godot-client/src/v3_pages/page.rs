@@ -90,6 +90,10 @@ impl Key {
     }
 }
 
+pub(super) fn key_to_json(k: &Key) -> Value {
+    k.json()
+}
+
 fn keys_json(keys: &[Key]) -> Value {
     keys.iter().map(Key::json).collect()
 }
@@ -196,6 +200,8 @@ pub(super) struct Page {
     pub lines: Vec<Line>,
     /// Stands over everything else and does not scroll.
     pub stage: Option<Stage>,
+    /// Live animated sprite preview stage for 「外观衣橱」 (`WardrobeStage.gd`).
+    pub wardrobe_stage: Option<Value>,
     /// The ring of 万兽仙坛 (`wheel.rs`); it takes the place of the cards.
     pub wheel: Option<Value>,
     /// Rows of choices, each with its name before it.
@@ -240,6 +246,7 @@ impl Page {
             "tab": self.tab,
             "lines": lines_json(&self.lines),
             "stage": self.stage.as_ref().map(Stage::json),
+            "wardrobeStage": self.wardrobe_stage,
             "wheel": self.wheel,
             "choices": self.choices.iter().map(choice).collect::<Vec<_>>(),
             "search": self.search,

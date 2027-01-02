@@ -13,6 +13,7 @@ pub(crate) mod owned_reader;
 pub(crate) mod page_flags;
 pub(crate) mod platform;
 pub(crate) mod play_mode;
+pub(crate) mod wardrobe_preview;
 pub(crate) mod world_compositing;
 mod resource_urls;
 pub use resource_urls::{asset_url, is_v3_static_item_icon, static_image_url};

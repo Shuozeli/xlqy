@@ -59,6 +59,8 @@ func build(
 func fill(body: VBoxContainer, page: Dictionary) -> void:
 	if page.get("stage") != null:
 		body.add_child(_stage(UIKit.dict(page, "stage")))
+	if page.get("wardrobeStage") != null:
+		body.add_child(_wardrobe_stage(UIKit.dict(page, "wardrobeStage")))
 	if page.get("wheel") != null:
 		body.add_child(_wheel(page))
 		return
@@ -98,6 +100,38 @@ func _stage(stage: Dictionary) -> Control:
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(side)
 	_lines(side, stage)
+	return row
+
+## Live animated sprite & aura preview stage for 「外观衣橱」 with ← / → rotation & confirm.
+func _wardrobe_stage(stage: Dictionary) -> Control:
+	var row := PageKit.row(12)
+	UIKit.tag_hud(row, "v3.wardrobe_stage")
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 4)
+	row.add_child(left)
+	left.add_child(WardrobeStage.new(stage, Vector2(180, 134)))
+	var rot_row := HBoxContainer.new()
+	rot_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	rot_row.add_theme_constant_override("separation", 8)
+	left.add_child(rot_row)
+	var rot_keys := []
+	if stage.get("rotLeft") is Dictionary:
+		rot_keys.append(stage["rotLeft"])
+	if stage.get("rotRight") is Dictionary:
+		rot_keys.append(stage["rotRight"])
+	_keys(rot_row, rot_keys)
+
+	var side := VBoxContainer.new()
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.alignment = BoxContainer.ALIGNMENT_CENTER
+	side.add_theme_constant_override("separation", 6)
+	row.add_child(side)
+	_lines(side, stage)
+	var action_keys := UIKit.arr(stage, "keys")
+	if not action_keys.is_empty():
+		var flow := _flow()
+		side.add_child(flow)
+		_keys(flow, action_keys)
 	return row
 
 ## The ring of 万兽仙坛, with its lines and keys beside it.
@@ -244,6 +278,10 @@ static func _act_v3(verb: String, arg: String, a: int) -> void:
 		"wardrobe_cat": UIKit.act("wardrobe_cat", arg, a)
 		"wardrobe_pet_filter": UIKit.act("wardrobe_pet_filter", arg, a)
 		"wardrobe_pet_page": UIKit.act("wardrobe_pet_page", arg, a)
+		"wardrobe_preview": UIKit.act("wardrobe_preview", arg, a)
+		"wardrobe_dir": UIKit.act("wardrobe_dir", arg, a)
+		"wardrobe_reset_preview": UIKit.act("wardrobe_reset_preview", arg, a)
+		"wardrobe_confirm": UIKit.act("wardrobe_confirm", arg, a)
 		"wardrobe_apply": UIKit.act("wardrobe_apply", arg, a)
 		"wardrobe_unlock": UIKit.act("wardrobe_unlock", arg, a)
 		"revert_body": UIKit.act("revert_body", arg, a)

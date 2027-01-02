@@ -556,6 +556,8 @@ pub fn npc_view(n: &NpcInstance) -> NpcView {
         active_title: String::new(),
         active_title_tier: 0,
         aura_tint: 0,
+        pet_species: n.pet_species.clone(),
+        transmog_skin: n.transmog_skin.clone(),
     }
 }
 
@@ -681,6 +683,8 @@ pub fn player_view_with(
         active_title: player.active_title.clone(),
         active_title_tier: player.active_title_tier,
         aura_tint: player.cosmetics.aura_tint,
+        pet_species: String::new(),
+        transmog_skin: String::new(),
     }
 }
 

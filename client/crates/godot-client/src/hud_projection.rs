@@ -119,12 +119,28 @@ fn pet(world: &ui::WorldSnapshot) -> Value {
         return Value::Null;
     };
     let life_max = ui::item_instance_tooltip(world, item).map_or(0, |tooltip| tooltip.life);
+    let transmog_skin = world
+        .entities
+        .iter()
+        .find(|e| e.kind == "pet" && e.owner_name == world.char.name && !e.transmog_skin.is_empty())
+        .map(|e| e.transmog_skin.clone())
+        .unwrap_or_else(|| {
+            crate::runtime::inbox::v3::with_latest(|live| {
+                live.and_then(|l| l.wardrobe.as_ref())
+                    .map(|w| w.pet_skin_override.clone())
+                    .unwrap_or_default()
+            })
+        });
+    let transmog_tag = xlqy_core::v3_ui::pet_transmog_strip_tag(&transmog_skin).unwrap_or_default();
     json!({
         "name": if item.pet_name.is_empty() { &item.name } else { &item.pet_name },
+        "species": item.name,
         "level": item.pet_level,
         "exp": [item.pet_exp, item.pet_level.pow(3) * (item.item_class + 1)],
         "life": [item.pet_life, life_max],
         "faith": item.pet_faith,
+        "transmogSkin": transmog_skin,
+        "transmogTag": transmog_tag,
     })
 }
 

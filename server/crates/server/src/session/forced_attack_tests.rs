@@ -70,6 +70,8 @@ fn monster(id: &str, x: u16, y: u16) -> NpcInstance {
         owned_target_id: String::new(),
         active_ai: false,
         contributions: Vec::new(),
+        pet_species: String::new(),
+        transmog_skin: String::new(),
     }
 }
 

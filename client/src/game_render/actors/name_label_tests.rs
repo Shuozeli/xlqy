@@ -203,3 +203,32 @@ fn red_name_players_override_the_ascension_palette() {
         assert_eq!(rgb8(color), expected, "honor {honor}");
     }
 }
+
+#[test]
+fn transmogged_pet_overhead_tag_distinguishes_default_renamed_hovered_and_plain() {
+    let mut pet = ui::Entity {
+        owner_name: "少侠".into(),
+        pet_species: "齐天大圣".into(),
+        transmog_skin: "冬之仙子".into(),
+        ..actor("pet", "齐天大圣")
+    };
+    assert_eq!(entity_label(&pet).as_deref(), Some("齐天大圣[少侠]"));
+    assert_eq!(pet_transmog_tag(&pet, false).as_deref(), Some("[幻·冬之仙子]"));
+    assert_eq!(
+        pet_transmog_tag(&pet, true).as_deref(),
+        Some("[本体:齐天大圣 · 幻:冬之仙子]")
+    );
+
+    // Custom renamed pet always displays species + transmog
+    pet.name = "小乖乖".into();
+    assert_eq!(entity_label(&pet).as_deref(), Some("小乖乖[少侠]"));
+    assert_eq!(
+        pet_transmog_tag(&pet, false).as_deref(),
+        Some("[本体:齐天大圣 · 幻:冬之仙子]")
+    );
+
+    // Non-transmogged pet has no second-line tag
+    pet.transmog_skin.clear();
+    assert_eq!(pet_transmog_tag(&pet, false), None);
+    assert_eq!(pet_transmog_tag(&pet, true), None);
+}

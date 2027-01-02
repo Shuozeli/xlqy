@@ -10,6 +10,7 @@ mod page;
 mod projection;
 mod raise;
 mod wardrobe;
+mod wardrobe_stage;
 pub(crate) mod wheel;
 mod workshop;
 
@@ -97,6 +98,9 @@ impl V3Pages {
             self.notice = None;
             self.asked_twice = None;
             self.forge.stop();
+            if sheet != ALTAR {
+                self.altar.wardrobe.draft.on_close();
+            }
             self.revision += 1;
             if matches!(sheet, FILTER | WORKSHOP | FARM | ALTAR) {
                 events.push(v3(V3ActionRequest::Status));
@@ -235,6 +239,10 @@ impl V3Pages {
             "wardrobe_pet_page" => {
                 self.altar.wardrobe.pet_page = usize::try_from(cmd.a).unwrap_or(0);
             }
+            "wardrobe_preview" => self.altar.wardrobe.select_preview(arg, seen),
+            "wardrobe_dir" => self.altar.wardrobe.draft.rotate(cmd.a.clamp(-1, 1) as i8),
+            "wardrobe_reset_preview" => self.altar.wardrobe.reset_preview(seen),
+            "wardrobe_confirm" => return Some(self.altar.wardrobe.confirm(seen)),
             "wardrobe_apply" => return one(V3ActionRequest::ApplyCosmetic(arg.into())),
             "wardrobe_unlock" => return one(V3ActionRequest::UnlockCosmetic(arg.into())),
 

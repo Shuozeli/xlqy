@@ -102,6 +102,8 @@ fn instance(name: &str, spawn_id: &str) -> NpcInstance {
         owned_target_id: String::new(),
         active_ai: false,
         contributions: Vec::new(),
+        pet_species: String::new(),
+        transmog_skin: String::new(),
     }
 }
 
@@ -6361,6 +6363,8 @@ fn idle_public_map_eviction_respects_the_timeout_and_private_maps() {
         owned_target_id: String::new(),
         active_ai: false,
         contributions: Vec::new(),
+        pet_species: String::new(),
+        transmog_skin: String::new(),
         template: Arc::new(NpcTemplate::default()),
     });
     world.maps.insert("测试公图".into(), map);

@@ -38,6 +38,8 @@ pub(super) fn update_target(cache: &mut SectionCache, delta: &mut Delta, input: 
                 ent.hp.hash(h);
                 ent.state.hash(h);
                 ent.hidden.hash(h);
+                ent.pet_species.hash(h);
+                ent.transmog_skin.hash(h);
             }
         }
     });
@@ -101,6 +103,12 @@ fn project_locked_target(
     } else {
         100.0
     };
+    let subline = (ent.kind == "pet")
+        .then(|| {
+            xlqy_core::v3_ui::pet_transmog_target_subline(&ent.pet_species, &ent.transmog_skin)
+        })
+        .flatten()
+        .unwrap_or_default();
     Some(json!({
         "id": ent.id,
         "name": ent.name,
@@ -110,6 +118,9 @@ fn project_locked_target(
         "hpPct": hp_pct,
         "kind": ent.kind,
         "boss": ent.boss_kind.is_boss(),
+        "petSpecies": ent.pet_species,
+        "transmogSkin": ent.transmog_skin,
+        "subline": subline,
     }))
 }
 

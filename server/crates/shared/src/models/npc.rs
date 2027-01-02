@@ -218,6 +218,10 @@ pub struct NpcInstance {
     /// Source `m_SpcList`, kept in first-hit order. Damage is the applied
     /// (life-capped) amount accumulated across player, pet, and summon hits.
     pub contributions: Vec<NpcContribution>,
+    /// Original pet species name (e.g. `"齐天大圣"`) for `EntityKind::Pet`; empty otherwise.
+    pub pet_species: String,
+    /// Active pet transmog appearance name (e.g. `"冬之仙子"`); empty when not transmogged.
+    pub transmog_skin: String,
 }
 
 impl NpcInstance {

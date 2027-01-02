@@ -14,7 +14,8 @@ use crate::{
     title_view::title_lift,
     world_overlays::{
         actor_name_visible, actor_overlay_visibility, bubble_world_y, entity_label, guild_label,
-        name_color, overlay_frame_top, remote_pose, rgb8, CorpsePresentation,
+        name_color, overlay_frame_top, pet_transmog_tag, remote_pose, rgb8, transmog_tag_color,
+        CorpsePresentation,
     },
 };
 
@@ -208,13 +209,26 @@ pub(super) fn draw_remote_actor(frame: &mut Frame, idx: usize) {
 
     if !stealthed && actor_name_visible(&proj_ent.kind, show_char_name, show_item_name, selected) {
         if let Some(lbl) = entity_label(&proj_ent) {
+            let tag = (!dead)
+                .then(|| pet_transmog_tag(&proj_ent))
+                .flatten();
+            let line1_y = if tag.is_some() { overlay_top - 26.0 } else { overlay_top - 14.0 };
             overlays.push(QueuedOverlay::CenteredLabel {
                 wx: pos.x,
-                wy: overlay_top - 14.0,
+                wy: line1_y,
                 text: lbl,
                 color: name_color(&proj_ent),
                 font_px: font_px_12,
             });
+            if let Some(tag_text) = tag {
+                overlays.push(QueuedOverlay::CenteredLabel {
+                    wx: pos.x,
+                    wy: overlay_top - 14.0,
+                    text: tag_text,
+                    color: transmog_tag_color(),
+                    font_px: (font_px_12 - 1).max(10),
+                });
+            }
         }
     }
 

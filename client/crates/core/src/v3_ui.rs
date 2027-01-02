@@ -16,6 +16,7 @@ mod recipes;
 #[cfg(test)] pub(crate) mod rules_tests;
 mod tables;
 pub mod wardrobe;
+pub mod wardrobe_preview;
 mod workshop;
 pub use actions::V3ActionRequest;
 pub use bag::{
@@ -39,6 +40,10 @@ pub use wardrobe::{
     mount_folder_for_profession, mounts_for_profession, wardrobe_pets, weapon_tier_label,
     WardrobeExclusiveUiView, WardrobePetDef, WardrobeUiState, COSMETIC_HIDE,
     STANDARD_AURA_TINT_IDS, WIRE_CLASS_HIDE,
+};
+pub use wardrobe_preview::{
+    pet_transmog_nameplate_tag, pet_transmog_strip_tag, pet_transmog_target_subline,
+    WardrobePreviewDiff, WardrobePreviewDraft,
 };
 pub use workshop::{
     count_item, enchant_request, enchant_state, inlay_cost, inlay_gems, workshop_rows, InlayGem,

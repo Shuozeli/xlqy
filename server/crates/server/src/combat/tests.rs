@@ -56,6 +56,8 @@ fn owned_attack_npc(id: &str, name: &str, kind: EntityKind, x: u16, y: u16) -> N
         owned_target_id: String::new(),
         active_ai: false,
         contributions: Vec::new(),
+        pet_species: String::new(),
+        transmog_skin: String::new(),
     }
 }
 

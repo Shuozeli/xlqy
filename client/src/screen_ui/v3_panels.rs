@@ -187,6 +187,10 @@ pub fn draw_v3_hud_overlay(
             events,
             trace,
         );
+    } else {
+        state.wardrobe_draft.on_close();
+        state.wardrobe_last_preview_uri = None;
+        state.wardrobe_hovered_pet = None;
     }
 
     // 5c. Unified 「神兵丹器工坊」 (Equip Enhance/Inlay/Enchant/Upgrade + Multi-Pet/Mount + Alchemy + Filter + Repair)
