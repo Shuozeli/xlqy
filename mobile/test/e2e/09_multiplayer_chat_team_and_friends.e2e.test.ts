@@ -606,11 +606,9 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
       2,
     );
     await newestShows('超长带坐标消息验收', 'long message with place link visible');
-    const linkRects = await harness.hudMap();
-    const linkRow = linkRects['chat.newest'];
-    const linkBtn = linkRects['chat.link.place'];
+    const linkRow = await harness.waitForHud('chat.newest', 5_000);
+    const linkBtn = await harness.waitForHud('chat.link.place', 5_000);
     expect(linkRow[0] + linkRow[2]).toBeLessThanOrEqual(chatSheet[0] + chatSheet[2] + 4);
-    expect(linkBtn).toBeDefined();
     expect(linkBtn[0] + linkBtn[2]).toBeLessThanOrEqual(chatSheet[0] + chatSheet[2] + 4);
     if (process.env.XLQY_E2E_SHOTS) {
       mkdirSync(process.env.XLQY_E2E_SHOTS, { recursive: true });
