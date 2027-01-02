@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Deterministic procedural generator for the XLQY 3.0 「灵材秘境」 map.
+"""Deterministic map & asset compiler for the XLQY 3.0 「灵材秘境」 map.
 
 Reads `data/maps/custom/spirit_material_realm.json` and writes public-repo
 navigation, obstacle, catalogue, trap, and population data under `data/`.
-With `--emit-assets <out_dir>`, also generates procedural 128x64 isometric
-terrain tiles, the 800x600 minimap overview JPG, and the compiled size-prefixed
-`S2cWrapper(S2cMapResource)` FlatBuffers frame — never committing anything
-under `assets/`.
+
+With `--emit-assets <out_dir>`, compiles the complete 128x64 seamless tile set,
+2.5D transparent sprites under `img/<map>/`, the true-composited 800x600 minimap
+overview JPG, and the size-prefixed `S2cWrapper(S2cMapResource)` FlatBuffers
+frame — never committing anything under `assets/`.
+
+When `--art-dir <path>` (or `$XLQY_SPIRIT_ART_DIR`, or the local custom-art
+scratch directory) contains processed seamless tiles and RGBA sprites, those
+hand-painted assets are compiled directly; otherwise the script falls back to
+clean procedural tiles and sprites so public-repo CI never depends on external
+art files.
 """
 
 from __future__ import annotations
@@ -15,9 +22,13 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import random
+import shutil
 import struct
 import zlib
+from collections import deque
+from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -35,6 +46,63 @@ WEB_MAP_NAV_DIGEST_VERSION = 1
 
 FNV_OFFSET = 0xCBF29CE484222325
 FNV_PRIME = 0x00000100000001B3
+
+BIOME_ORDER = [
+    "plaza",
+    "nw_mine",
+    "ne_herbs",
+    "sw_wood",
+    "se_beasts",
+    "avenue",
+    "border",
+]
+TILES_PER_BIOME = 32  # 4 cols x 8 rows = 512x512 seamless plate of 128x64 tiles
+
+# Procedural fallback RGB triplets (base, dark, accent) for each biome.
+BIOME_FALLBACK_PALETTES: dict[str, tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]]] = {
+    "plaza": ((186, 184, 174), (164, 162, 152), (206, 204, 194)),
+    "nw_mine": ((72, 92, 104), (54, 72, 84), (108, 144, 156)),
+    "ne_herbs": ((76, 126, 78), (58, 104, 62), (118, 164, 102)),
+    "sw_wood": ((54, 102, 88), (40, 82, 70), (88, 148, 134)),
+    "se_beasts": ((146, 126, 74), (122, 104, 58), (178, 156, 98)),
+    "avenue": ((150, 144, 132), (130, 124, 112), (172, 166, 152)),
+    "border": ((38, 54, 66), (26, 40, 52), (76, 104, 116)),
+}
+
+# Sprite metadata: name -> (fallback_w, fallback_h, kind, foot_frac, quad_rx, fallback_rgb)
+SPRITE_CATALOG: dict[str, tuple[int, int, str, float, int, tuple[int, int, int]]] = {
+    # Ground decals (flat on terrain)
+    "plaza_formation": (540, 322, "ground", 0.50, 0, (212, 204, 178)),
+    "jade_spring_pool": (380, 227, "ground", 0.50, 0, (74, 158, 156)),
+    "flower_meadow_patch": (250, 121, "ground", 0.50, 0, (118, 164, 86)),
+    "mineral_crack_decal": (250, 114, "ground", 0.50, 0, (66, 134, 138)),
+    "autumn_leaf_patch": (250, 134, "ground", 0.50, 0, (186, 132, 64)),
+    # Vertical depth-sorted scene props
+    "jade_archway": (288, 340, "scene", 0.90, 90, (194, 204, 192)),
+    "jade_pillar": (89, 290, "scene", 0.91, 30, (198, 206, 196)),
+    "stone_lantern": (90, 175, "scene", 0.91, 24, (176, 166, 144)),
+    "crystal_spire_cyan": (230, 255, "scene", 0.88, 62, (88, 176, 192)),
+    "ore_monolith_gold": (210, 203, "scene", 0.88, 60, (92, 86, 78)),
+    "spirit_peach_tree": (320, 268, "scene", 0.88, 48, (216, 164, 170)),
+    "giant_lingzhi_rock": (190, 185, "scene", 0.88, 54, (164, 148, 92)),
+    "jianmu_ancient_tree": (339, 370, "scene", 0.90, 56, (56, 118, 96)),
+    "mossy_waterfall_rock": (195, 250, "scene", 0.89, 58, (108, 148, 136)),
+    "golden_ginkgo_tree": (296, 340, "scene", 0.89, 48, (194, 134, 52)),
+    "ancient_totem_stele": (176, 245, "scene", 0.89, 44, (168, 154, 126)),
+    "border_cliff_pine": (266, 290, "scene", 0.86, 76, (82, 102, 104)),
+}
+
+
+@dataclass(frozen=True)
+class PlacedObject:
+    sprite_name: str
+    x: int
+    y: int
+    x1: int
+    y1: int
+    x2: int
+    y2: int
+    quad: tuple[tuple[int, int], tuple[int, int], tuple[int, int], tuple[int, int]] | None
 
 
 def fnv1a64(data: bytes) -> int:
@@ -56,7 +124,6 @@ class FbBuilder:
 
     def __init__(self) -> None:
         self._buf = bytearray()
-        self._vtables: list[int] = []
         self._cur_vtable: list[int] | None = None
         self._obj_start: int = 0
 
@@ -154,6 +221,12 @@ class FbBuilder:
             assert self._cur_vtable is not None
             self._cur_vtable[slot] = self.offset()
 
+    def add_i32(self, slot: int, v: int, default: int = 0) -> None:
+        if v != default:
+            self.place_i32(v)
+            assert self._cur_vtable is not None
+            self._cur_vtable[slot] = self.offset()
+
     def add_u32(self, slot: int, v: int, default: int = 0) -> None:
         if v != default:
             self.place_u32(v)
@@ -186,10 +259,8 @@ class FbBuilder:
         self.place_u16(obj_size)
         self.place_u16(vtable_size)
         vtable_off = self.offset()
-        # Patch table's soffset (table_off - vtable_off) as signed i32 LE.
         soff = vtable_off - table_off
         patched = struct.pack("<i", soff)
-        # In reversed buffer, the i32 at table_off occupies [table_off - 4 : table_off].
         self._buf[table_off - 4 : table_off] = reversed(patched)
         self._cur_vtable = None
         return table_off
@@ -226,42 +297,54 @@ def value_noise(x: float, y: float, seed: int) -> float:
     return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v
 
 
+def border_thickness_at(c: int, r: int, seed: int) -> int:
+    coast_noise = value_noise(c * 0.12, r * 0.12, seed + 17)
+    return 5 + int(coast_noise * 4)
+
+
+def is_border_cell(bp: dict, c: int, r: int) -> bool:
+    cols = bp["obs_cols"]
+    rows = bp["obs_rows"]
+    edge_dist = min(c, cols - 1 - c, r, rows - 1 - r)
+    return edge_dist < border_thickness_at(c, r, bp["seed"])
+
+
+def is_plaza_cell(bp: dict, c: int, r: int) -> bool:
+    cx = bp["plaza"]["center_col"]
+    cy = bp["plaza"]["center_row"]
+    dx_p = (c - cx) / bp["plaza"]["radius_cols"]
+    dy_p = (r - cy) / bp["plaza"]["radius_rows"]
+    return dx_p * dx_p + dy_p * dy_p <= 1.15
+
+
+def is_road_cell(bp: dict, c: int, r: int) -> bool:
+    cx = bp["plaza"]["center_col"]
+    cy = bp["plaza"]["center_row"]
+    on_ew_road = abs(r - cy) <= 6
+    on_ns_road = abs(c - cx) <= 5
+    ring_d = math.hypot((c - cx) / 56.0, (r - cy) / 84.0)
+    on_ring_road = abs(ring_d - 1.0) <= 0.10
+    return on_ew_road or on_ns_road or on_ring_road
+
+
 def generate_obstacle_grid(bp: dict) -> list[int]:
     cols = bp["obs_cols"]
     rows = bp["obs_rows"]
     seed = bp["seed"]
-    plaza = bp["plaza"]
-    cx = plaza["center_col"]
-    cy = plaza["center_row"]
-    rx = plaza["radius_cols"]
-    ry = plaza["radius_rows"]
 
     grid = [PASSABLE] * (cols * rows)
 
     for r in range(rows):
         for c in range(cols):
-            # Organic perimeter cliff/water boundary wall (5..8 cells thick).
-            edge_dist = min(c, cols - 1 - c, r, rows - 1 - r)
-            coast_noise = value_noise(c * 0.12, r * 0.12, seed + 17)
-            border_thickness = 5 + int(coast_noise * 4)
-            if edge_dist < border_thickness:
+            if is_border_cell(bp, c, r):
                 grid[r * cols + c] = MAP_OBST
                 continue
 
-            # Central sanctuary plaza: always completely passable.
-            dx_p = (c - cx) / rx
-            dy_p = (r - cy) / ry
-            if dx_p * dx_p + dy_p * dy_p <= 1.15:
+            if is_plaza_cell(bp, c, r):
                 grid[r * cols + c] = PASSABLE
                 continue
 
-            # Cardinal stone avenues (width ~9 cols / 13 rows) connecting quadrants.
-            on_ew_road = abs(r - cy) <= 6
-            on_ns_road = abs(c - cx) <= 5
-            # Diagonal ring road around mid-radius so players can flank between quadrants.
-            ring_d = math.hypot((c - cx) / 56.0, (r - cy) / 84.0)
-            on_ring_road = abs(ring_d - 1.0) <= 0.10
-            if on_ew_road or on_ns_road or on_ring_road:
+            if is_road_cell(bp, c, r):
                 grid[r * cols + c] = PASSABLE
                 continue
 
@@ -274,7 +357,7 @@ def generate_obstacle_grid(bp: dict) -> list[int]:
             elif val > 0.74:
                 grid[r * cols + c] = LOW_OBST
 
-    # Guarantee entrance and 5x5 neighborhood around (6400, 4800) are passable.
+    # Guarantee entrance and 9x9 neighborhood around (6400, 4800) are passable.
     ex = bp["entrance"][0] // bp["obs_cell_width"]
     ey = bp["entrance"][1] // bp["obs_cell_height"]
     for dr in range(-4, 5):
@@ -282,6 +365,36 @@ def generate_obstacle_grid(bp: dict) -> list[int]:
             grid[(ey + dr) * cols + (ex + dc)] = PASSABLE
 
     return grid
+
+
+def verify_spawn_reachability(bp: dict, grid: list[int], spawns: list[dict]) -> None:
+    """Verify 100% BFS passability from entrance to every spawn cell."""
+    cols = bp["obs_cols"]
+    rows = bp["obs_rows"]
+    cw = bp["obs_cell_width"]
+    ch = bp["obs_cell_height"]
+    start = (bp["entrance"][0] // cw, bp["entrance"][1] // ch)
+    visited = bytearray(cols * rows)
+    visited[start[1] * cols + start[0]] = 1
+    q: deque[tuple[int, int]] = deque([start])
+    while q:
+        c, r = q.popleft()
+        for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nc, nr = c + dc, r + dr
+            if 0 <= nc < cols and 0 <= nr < rows:
+                idx = nr * cols + nc
+                if not visited[idx] and grid[idx] == PASSABLE:
+                    visited[idx] = 1
+                    q.append((nc, nr))
+    unreachable = [
+        sp["spawn_id"]
+        for sp in spawns
+        if not visited[(sp["y"] // ch) * cols + (sp["x"] // cw)]
+    ]
+    if unreachable:
+        raise RuntimeError(
+            f"{len(unreachable)} spawns unreachable from entrance: {unreachable[:5]}"
+        )
 
 
 def pack_obstacle_classes(grid: list[int]) -> bytes:
@@ -342,7 +455,6 @@ def generate_spawns(bp: dict, grid: list[int]) -> list[dict]:
     def is_clear_cell(c: int, r: int) -> bool:
         if c < 4 or c >= cols - 4 or r < 4 or r >= rows - 4:
             return False
-        # Require the cell itself AND its 4-neighbors to be strictly passable.
         for dr, dc in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)):
             if grid[(r + dr) * cols + (c + dc)] != PASSABLE:
                 return False
@@ -374,7 +486,6 @@ def generate_spawns(bp: dict, grid: list[int]) -> list[dict]:
                             continue
                         wx = c * cw + cw // 2
                         wy = r * ch + ch // 2
-                        # Keep clear of entrance plaza center (radius 640).
                         if abs(wx - ex) + abs(wy - ey) < 700:
                             continue
                         if all(abs(wx - ux) + abs(wy - uy) >= min_dist for ux, uy in used_points):
@@ -412,146 +523,835 @@ def generate_spawns(bp: dict, grid: list[int]) -> list[dict]:
     return spawns
 
 
-# ── Procedural Art & Compiled Map Frame (--emit-assets) ──────────────────────
-
-TILE_PALETTES = [
-    # 1..4: Central sanctuary marble/jade stone plaza
-    ((186, 184, 174), (168, 166, 155), (204, 202, 192)),
-    ((176, 180, 172), (158, 164, 156), (195, 198, 190)),
-    ((192, 186, 170), (174, 168, 152), (210, 204, 188)),
-    ((166, 174, 168), (148, 158, 152), (184, 192, 186)),
-    # 5..8: NW Jade-slate mineral canyon
-    ((74, 96, 108), (58, 78, 90), (104, 134, 148)),
-    ((66, 88, 102), (52, 70, 84), (92, 122, 136)),
-    ((82, 104, 114), (66, 86, 96), (124, 162, 174)),
-    ((62, 82, 96), (48, 64, 78), (138, 186, 198)),
-    # 9..12: NE Emerald spirit herb meadow
-    ((72, 126, 78), (58, 108, 64), (104, 162, 98)),
-    ((66, 118, 74), (52, 98, 60), (96, 152, 92)),
-    ((80, 134, 82), (64, 114, 68), (144, 188, 118)),
-    ((74, 122, 84), (58, 104, 68), (168, 196, 132)),
-    # 13..16: SW Ancient mossy woodland & crystal springs
-    ((56, 108, 92), (44, 90, 76), (86, 146, 128)),
-    ((50, 98, 86), (38, 82, 72), (76, 134, 120)),
-    ((62, 116, 102), (48, 96, 86), (106, 172, 164)),
-    ((46, 112, 118), (34, 92, 98), (94, 184, 196)),
-    # 17..20: SE Golden savanna beast grove
-    ((142, 126, 74), (122, 106, 60), (174, 156, 98)),
-    ((134, 118, 68), (114, 98, 56), (164, 148, 90)),
-    ((150, 134, 80), (130, 114, 66), (184, 166, 108)),
-    ((128, 114, 66), (108, 96, 54), (156, 140, 86)),
-    # 21..22: Stone avenues & border cliff/water
-    ((152, 146, 134), (134, 128, 116), (172, 166, 154)),
-    ((144, 138, 126), (126, 120, 110), (164, 158, 146)),
-    ((40, 52, 62), (28, 38, 48), (62, 78, 92)),
-    ((34, 58, 76), (24, 44, 60), (58, 92, 116)),
-]
+# ── Seamless Biome Tiles, Sprites, Objects & Compiled Map Frame ──────────────
 
 
-def tile_index_for(bp: dict, grid: list[int], tx: int, ty: int) -> int:
-    """Return 1-based tile index (1..24) for isometric tile (tx, ty)."""
+def resolve_art_dir(explicit: Path | None) -> Path | None:
+    """Resolve optional custom AI art directory without hardcoding any user path."""
+    candidates: list[Path] = []
+    if explicit is not None:
+        candidates.append(explicit)
+    else:
+        env = os.environ.get("XLQY_SPIRIT_ART_DIR")
+        if env:
+            candidates.append(Path(env))
+        candidates.append(
+            Path.home() / "projects" / "scratch" / "xlqy-custom-art" / "spirit_material_realm"
+        )
+    for cand in candidates:
+        if (cand / "processed_tiles").is_dir() and (cand / "processed_sprites").is_dir():
+            return cand
+    return None
+
+
+def biome_for_tile(bp: dict, tx: int, ty: int) -> str:
+    """Determine biome name for tile cell (tx, ty) on the 100x150 tile grid."""
     cols = bp["obs_cols"]
     rows = bp["obs_rows"]
     oc = min(cols - 1, tx * 2 + 1)
     orow = min(rows - 1, ty * 2 + 1)
-    obs_val = grid[orow * cols + oc]
-    h = (tx * 73856093 ^ ty * 19349663) & 3
 
-    if obs_val == MAP_OBST:
-        return 23 if (h & 1) == 0 else 24
+    if is_border_cell(bp, oc, orow):
+        return "border"
+    if is_plaza_cell(bp, oc, orow):
+        return "plaza"
+    if is_road_cell(bp, oc, orow):
+        return "avenue"
 
     cx = bp["plaza"]["center_col"]
     cy = bp["plaza"]["center_row"]
-    dx_p = (oc - cx) / bp["plaza"]["radius_cols"]
-    dy_p = (orow - cy) / bp["plaza"]["radius_rows"]
-    if dx_p * dx_p + dy_p * dy_p <= 1.15:
-        return 1 + h
-
-    ring_d = math.hypot((oc - cx) / 56.0, (orow - cy) / 84.0)
-    if abs(orow - cy) <= 6 or abs(oc - cx) <= 5 or abs(ring_d - 1.0) <= 0.10:
-        return 21 + (h & 1)
-
     if oc < cx and orow < cy:
-        return 5 + h  # NW mine
+        return "nw_mine"
     if oc >= cx and orow < cy:
-        return 9 + h  # NE herbs
+        return "ne_herbs"
     if oc < cx and orow >= cy:
-        return 13 + h  # SW wood + spring
-    return 17 + h  # SE beasts
+        return "sw_wood"
+    return "se_beasts"
 
 
-def emit_assets(bp: dict, grid: list[int], out_dir: Path) -> None:
+def tile_index_for(bp: dict, tx: int, ty: int) -> int:
+    """Return 1-based tile index (1..224) selecting seamless sub-tile (tx%4, ty%8)."""
+    biome = biome_for_tile(bp, tx, ty)
+    b_idx = BIOME_ORDER.index(biome)
+    sub = (ty % 8) * 4 + (tx % 4)
+    return b_idx * TILES_PER_BIOME + sub + 1
+
+
+def _build_procedural_tile_plate(biome: str, seed: int) -> Image.Image:
+    """Clean procedural 512x512 fallback tile plate when external art is absent."""
+    base_c, dark_c, accent_c = BIOME_FALLBACK_PALETTES[biome]
+    plate = Image.new("RGB", (512, 512), base_c)
+    px = plate.load()
+    b_seed = seed + BIOME_ORDER.index(biome) * 1009
+    # Periodic trig+noise blend so even fallback tiles have smooth boundaries
+    for y in range(512):
+        ay = y * (2.0 * math.pi / 512.0)
+        for x in range(512):
+            ax = x * (2.0 * math.pi / 512.0)
+            v = (
+                0.50
+                + 0.22 * math.sin(ax * 4.0 + math.cos(ay * 4.0 + b_seed))
+                + 0.16 * math.cos(ay * 6.0 - ax * 2.0 + b_seed * 0.3)
+                + 0.12 * math.sin((ax + ay) * 8.0)
+            )
+            c = dark_c if v < 0.38 else (accent_c if v > 0.68 else base_c)
+            px[x, y] = c
+    if biome in ("plaza", "avenue"):
+        draw = ImageDraw.Draw(plate)
+        for row in range(8):
+            for col in range(4):
+                x0, y0 = col * 128, row * 64
+                draw.line(
+                    [(x0, y0 + 32), (x0 + 64, y0), (x0 + 127, y0 + 32), (x0 + 64, y0 + 63), (x0, y0 + 32)],
+                    fill=dark_c,
+                )
+    return plate
+
+
+def _build_procedural_sprite(name: str) -> Image.Image:
+    """Clean translucent procedural fallback sprite when external art is absent."""
+    w, h, kind, _foot, _rx, rgb = SPRITE_CATALOG[name]
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(im)
+    dark = (max(0, rgb[0] - 42), max(0, rgb[1] - 42), max(0, rgb[2] - 42), 235)
+    light = (min(255, rgb[0] + 28), min(255, rgb[1] + 28), min(255, rgb[2] + 28), 245)
+    if kind == "ground":
+        draw.ellipse([8, 8, w - 9, h - 9], fill=(rgb[0], rgb[1], rgb[2], 190), outline=dark, width=3)
+        draw.ellipse([w // 5, h // 5, w - w // 5, h - h // 5], fill=(light[0], light[1], light[2], 150))
+    else:
+        draw.ellipse([w // 6, h - h // 5, w - w // 6, h - 4], fill=(16, 20, 18, 70))
+        draw.polygon(
+            [(w // 2, 8), (w - 14, h - h // 4), (w // 2, h - 12), (14, h - h // 4)],
+            fill=(rgb[0], rgb[1], rgb[2], 235),
+            outline=dark,
+        )
+        draw.ellipse([w // 4, h // 6, w - w // 4, h // 2 + h // 8], fill=light)
+    return im
+
+
+def make_placed_object(
+    sprite_name: str,
+    ax: int,
+    ay: int,
+    sprite_sizes: dict[str, tuple[int, int]],
+    scale: float = 1.0,
+) -> PlacedObject:
+    sw, sh = sprite_sizes[sprite_name]
+    _, _, kind, foot_frac, quad_rx, _ = SPRITE_CATALOG[sprite_name]
+    w = max(16, int(round(sw * scale)))
+    h = max(16, int(round(sh * scale)))
+    if kind == "ground":
+        x1 = ax - w // 2
+        y1 = ay - h // 2
+        return PlacedObject(sprite_name, ax, ay, x1, y1, x1 + w, y1 + h, None)
+    x1 = ax - w // 2
+    y1 = ay - int(round(h * foot_frac))
+    rx = max(14, int(round(quad_rx * scale)))
+    ry = max(7, rx // 2)
+    # Exact XLQY KmQuad vertex order: TOP, LEFT, BOTTOM, RIGHT (2:1 isometric diamond)
+    quad = (
+        (ax, ay - ry),
+        (ax - rx, ay),
+        (ax, ay + ry),
+        (ax + rx, ay),
+    )
+    return PlacedObject(sprite_name, ax, ay, x1, y1, x1 + w, y1 + h, quad)
+
+
+def source_quad_compare(
+    existing: tuple[tuple[int, int], ...],
+    incoming: tuple[tuple[int, int], ...],
+) -> int:
+    """Exact port of `KmQuad::Compare` (`client/.../world_overlays/painter.rs`)."""
+    x01 = incoming[0][1] + (incoming[0][0] >> 1)
+    x02 = existing[0][1] + (existing[0][0] >> 1)
+    y11 = incoming[1][1] - (incoming[1][0] >> 1)
+    x22 = existing[2][1] + (existing[2][0] >> 1)
+    y31 = incoming[3][1] - (incoming[3][0] >> 1)
+    y32 = existing[3][1] - (existing[3][0] >> 1)
+
+    if y11 < y32 and x01 < x22:
+        return 2
+    if y31 > y32 and x01 > x02:
+        return 0
+
+    y12 = existing[1][1] - (existing[1][0] >> 1)
+    x21 = incoming[2][1] + (incoming[2][0] >> 1)
+    if x21 < x02 and y31 < y12:
+        return 2
+    if x01 > x02 and y31 > y32:
+        return 0
+    return 1
+
+
+def sort_scene_objects_painter_order(objects: list[PlacedObject]) -> list[PlacedObject]:
+    """Depth-sort scene objects back-to-front using exact `KmQuad::Compare`."""
+    # Pre-sort by base y so insertion runs fast and ties stay deterministic.
+    pre = sorted(objects, key=lambda o: (o.y, o.x))
+    ordered: list[PlacedObject] = []
+    for inc in pre:
+        assert inc.quad is not None
+        pos = len(ordered)
+        # Only need to scan nearby objects in Y band for exact topological order
+        lo = max(0, len(ordered) - 64)
+        for i in range(lo, len(ordered)):
+            ex_q = ordered[i].quad
+            assert ex_q is not None
+            if source_quad_compare(ex_q, inc.quad) == 2:
+                pos = i
+                break
+        ordered.insert(pos, inc)
+    return ordered
+
+
+def _find_obstacle_cluster_centers(
+    bp: dict,
+    grid: list[int],
+    target_val: int,
+) -> list[tuple[int, int, int]]:
+    """Find connected components of interior `MAP_OBST` or `LOW_OBST` islands.
+    Returns list of (world_x, world_y, cell_count)."""
+    cols = bp["obs_cols"]
+    rows = bp["obs_rows"]
+    cw = bp["obs_cell_width"]
+    ch = bp["obs_cell_height"]
+    visited = bytearray(cols * rows)
+    clusters: list[tuple[int, int, int]] = []
+    for r in range(rows):
+        for c in range(cols):
+            idx = r * cols + c
+            if visited[idx] or grid[idx] != target_val or is_border_cell(bp, c, r):
+                continue
+            visited[idx] = 1
+            q: deque[tuple[int, int]] = deque([(c, r)])
+            sx = sy = cnt = 0
+            while q:
+                cc, rr = q.popleft()
+                sx += cc * cw + cw // 2
+                sy += rr * ch + ch // 2
+                cnt += 1
+                for dc, dr in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    nc, nr = cc + dc, rr + dr
+                    if 0 <= nc < cols and 0 <= nr < rows:
+                        nidx = nr * cols + nc
+                        if not visited[nidx] and grid[nidx] == target_val and not is_border_cell(bp, nc, nr):
+                            visited[nidx] = 1
+                            q.append((nc, nr))
+            clusters.append((sx // cnt, sy // cnt, cnt))
+    return clusters
+
+
+def generate_scene_layout(
+    bp: dict,
+    grid: list[int],
+    spawns: list[dict],
+    sprite_sizes: dict[str, tuple[int, int]],
+) -> tuple[list[PlacedObject], list[PlacedObject]]:
+    """Generate tasteful, non-overlapping `ground_objects` and `scene_objects`."""
+    rng = random.Random(bp["seed"] + 202701)
+    ww = bp["world_width"]
+    wh = bp["world_height"]
+    cols = bp["obs_cols"]
+    rows = bp["obs_rows"]
+    cw = bp["obs_cell_width"]
+    ch = bp["obs_cell_height"]
+    ex, ey = bp["entrance"]
+
+    spawn_pts = [(sp["x"], sp["y"]) for sp in spawns]
+    ground_objs: list[PlacedObject] = []
+    scene_objs: list[PlacedObject] = []
+    placed_scene_anchors: list[tuple[int, int, int]] = []  # (x, y, min_clearance)
+
+    def near_any_spawn(ax: int, ay: int, min_dist: int = 115) -> bool:
+        md2 = min_dist * min_dist
+        for sx, sy in spawn_pts:
+            dx = ax - sx
+            dy = ay - sy
+            if dx * dx + dy * dy < md2:
+                return True
+        return False
+
+    def clear_of_scene_objs(ax: int, ay: int, radius: int) -> bool:
+        for ox, oy, orad in placed_scene_anchors:
+            req = radius + orad
+            dx = ax - ox
+            dy = ay - oy
+            if dx * dx + dy * dy < req * req:
+                return False
+        return True
+
+    def try_add_scene(
+        name: str,
+        ax: int,
+        ay: int,
+        scale: float = 1.0,
+        clearance: int = 90,
+        allow_road: bool = False,
+        spawn_margin: int = 115,
+    ) -> bool:
+        if ax < 180 or ax > ww - 180 or ay < 180 or ay > wh - 180:
+            return False
+        oc = min(cols - 1, max(0, ax // cw))
+        orow = min(rows - 1, max(0, ay // ch))
+        if not allow_road and (is_plaza_cell(bp, oc, orow) or is_road_cell(bp, oc, orow)):
+            return False
+        if math.hypot(ax - ex, ay - ey) < 420:
+            return False
+        if spawn_margin > 0 and near_any_spawn(ax, ay, spawn_margin):
+            return False
+        if not clear_of_scene_objs(ax, ay, clearance):
+            return False
+        scene_objs.append(make_placed_object(name, ax, ay, sprite_sizes, scale))
+        placed_scene_anchors.append((ax, ay, clearance))
+        return True
+
+    # ── 1. Central Sanctuary Plaza (6400, 4800) ──────────────────────────────
+    # Grand Eight-Trigram celestial portal medallion at exact map center
+    ground_objs.append(make_placed_object("plaza_formation", ex, ey, sprite_sizes, scale=1.18))
+
+    # Grand Jade Archways framing North & South plaza exits (and outer ring gates)
+    for ax, ay, sc in [
+        (ex, ey - 760, 1.12),
+        (ex, ey + 780, 1.12),
+        (ex, ey - 2680, 1.02),
+        (ex, ey + 2690, 1.02),
+    ]:
+        scene_objs.append(make_placed_object("jade_archway", ax, ay, sprite_sizes, sc))
+        placed_scene_anchors.append((ax, ay, 110))
+
+    # Twin Jade Pillars flanking West & East plaza gates + inner & outer plaza octagon
+    plaza_pillars = [
+        (ex - 480, ey - 235),
+        (ex + 480, ey - 235),
+        (ex - 480, ey + 265),
+        (ex + 480, ey + 265),
+        (ex - 1140, ey - 210),
+        (ex - 1140, ey + 210),
+        (ex + 1140, ey - 210),
+        (ex + 1140, ey + 210),
+    ]
+    for deg in (32, 62, 118, 148, 212, 242, 298, 328):
+        rad = math.radians(deg)
+        px = int(round(ex + math.cos(rad) * 1030))
+        py = int(round(ey + math.sin(rad) * 690))
+        plaza_pillars.append((px, py))
+    for px, py in plaza_pillars:
+        scene_objs.append(make_placed_object("jade_pillar", px, py, sprite_sizes, 1.0))
+        placed_scene_anchors.append((px, py, 75))
+
+    # Stone lanterns along inner plaza ring and lining all 4 cardinal avenues
+    for lx, ly in [
+        (ex - 360, ey - 160),
+        (ex + 360, ey - 160),
+        (ex - 360, ey + 200),
+        (ex + 360, ey + 200),
+    ]:
+        scene_objs.append(make_placed_object("stone_lantern", lx, ly, sprite_sizes, 0.94))
+        placed_scene_anchors.append((lx, ly, 55))
+    for deg in (47, 133, 227, 313):
+        rad = math.radians(deg)
+        lx = int(round(ex + math.cos(rad) * 760))
+        ly = int(round(ey + math.sin(rad) * 510))
+        scene_objs.append(make_placed_object("stone_lantern", lx, ly, sprite_sizes, 0.94))
+        placed_scene_anchors.append((lx, ly, 55))
+
+    # Cardinal avenue lanterns on shoulders (keeping road centers wide open!)
+    for dist in (1580, 2320, 3180, 4120, 4980):
+        for side in (-235, 235):
+            # West & East avenues
+            for sgn in (-1, 1):
+                lx = ex + sgn * dist
+                ly = ey + side
+                if 700 < lx < ww - 700 and not near_any_spawn(lx, ly, 90):
+                    if clear_of_scene_objs(lx, ly, 60):
+                        scene_objs.append(make_placed_object("stone_lantern", lx, ly, sprite_sizes, 0.92))
+                        placed_scene_anchors.append((lx, ly, 55))
+    for dist in (1220, 1940, 3220, 3920):
+        for side in (-350, 350):
+            # North & South avenues
+            for sgn in (-1, 1):
+                lx = ex + side
+                ly = ey + sgn * dist
+                if 560 < ly < wh - 560 and not near_any_spawn(lx, ly, 90):
+                    if clear_of_scene_objs(lx, ly, 60):
+                        scene_objs.append(make_placed_object("stone_lantern", lx, ly, sprite_sizes, 0.92))
+                        placed_scene_anchors.append((lx, ly, 55))
+
+    # ── 2. Perimeter Cliff & Pine Framing ────────────────────────────────────
+    # Top & bottom inner cliff rims
+    for wx in range(620, ww - 560, 420):
+        oc = min(cols - 1, wx // cw)
+        # Top rim
+        bt_top = border_thickness_at(oc, 0, bp["seed"])
+        ry_top = bt_top * ch + rng.randint(-10, 42)
+        try_add_scene(
+            "border_cliff_pine",
+            wx + rng.randint(-55, 55),
+            ry_top,
+            scale=rng.uniform(0.95, 1.18),
+            clearance=110,
+            allow_road=False,
+            spawn_margin=95,
+        )
+        # Bottom rim
+        bt_bot = border_thickness_at(oc, rows - 1, bp["seed"])
+        ry_bot = (rows - bt_bot) * ch + rng.randint(-24, 34)
+        try_add_scene(
+            "border_cliff_pine",
+            wx + rng.randint(-55, 55),
+            ry_bot,
+            scale=rng.uniform(0.95, 1.18),
+            clearance=110,
+            allow_road=False,
+            spawn_margin=95,
+        )
+    # Left & right inner cliff rims
+    for wy in range(520, wh - 480, 380):
+        orow = min(rows - 1, wy // ch)
+        bt_l = border_thickness_at(0, orow, bp["seed"])
+        rx_l = bt_l * cw + rng.randint(-18, 44)
+        try_add_scene(
+            "border_cliff_pine",
+            rx_l,
+            wy + rng.randint(-45, 45),
+            scale=rng.uniform(0.95, 1.18),
+            clearance=110,
+            allow_road=False,
+            spawn_margin=95,
+        )
+        bt_r = border_thickness_at(cols - 1, orow, bp["seed"])
+        rx_r = (cols - bt_r) * cw + rng.randint(-44, 18)
+        try_add_scene(
+            "border_cliff_pine",
+            rx_r,
+            wy + rng.randint(-45, 45),
+            scale=rng.uniform(0.95, 1.18),
+            clearance=110,
+            allow_road=False,
+            spawn_margin=95,
+        )
+
+    # ── 3. Decorate Scenic Interior Obstacle Islands (MAP_OBST & LOW_OBST) ───
+    def quadrant_of(wx: int, wy: int) -> str:
+        if wx < ex and wy < ey:
+            return "nw_mine"
+        if wx >= ex and wy < ey:
+            return "ne_herbs"
+        if wx < ex and wy >= ey:
+            return "sw_wood"
+        return "se_beasts"
+
+    sw_pools_placed: list[tuple[int, int]] = []
+    map_clusters = _find_obstacle_cluster_centers(bp, grid, MAP_OBST)
+    low_clusters = _find_obstacle_cluster_centers(bp, grid, LOW_OBST)
+    rng.shuffle(map_clusters)
+    rng.shuffle(low_clusters)
+
+    for wx, wy, cnt in map_clusters:
+        q = quadrant_of(wx, wy)
+        sc = rng.uniform(0.95, 1.18) if cnt >= 6 else rng.uniform(0.84, 1.04)
+        if q == "nw_mine":
+            prop = "crystal_spire_cyan" if rng.random() < 0.56 else "ore_monolith_gold"
+            if try_add_scene(prop, wx, wy, scale=sc, clearance=95):
+                if rng.random() < 0.65:
+                    ground_objs.append(
+                        make_placed_object(
+                            "mineral_crack_decal",
+                            wx + rng.randint(-70, 70),
+                            wy + rng.randint(25, 80),
+                            sprite_sizes,
+                            rng.uniform(0.85, 1.12),
+                        )
+                    )
+        elif q == "ne_herbs":
+            prop = "spirit_peach_tree" if rng.random() < 0.58 else "giant_lingzhi_rock"
+            if try_add_scene(prop, wx, wy, scale=sc, clearance=105):
+                if rng.random() < 0.65:
+                    ground_objs.append(
+                        make_placed_object(
+                            "flower_meadow_patch",
+                            wx + rng.randint(-80, 80),
+                            wy + rng.randint(20, 75),
+                            sprite_sizes,
+                            rng.uniform(0.88, 1.15),
+                        )
+                    )
+        elif q == "sw_wood":
+            # Pair glowing lotus spring pools with mossy waterfall rocks on larger clear islands!
+            if (
+                len(sw_pools_placed) < 14
+                and rng.random() < 0.34
+                and all(math.hypot(wx - px, wy - py) > 640 for px, py in sw_pools_placed)
+                and not near_any_spawn(wx, wy, 130)
+            ):
+                pool_sc = rng.uniform(0.92, 1.14)
+                ground_objs.append(make_placed_object("jade_spring_pool", wx, wy, sprite_sizes, pool_sc))
+                sw_pools_placed.append((wx, wy))
+                # Waterfall cascading into the northern bank of the lotus pond!
+                try_add_scene(
+                    "mossy_waterfall_rock",
+                    wx + rng.randint(-28, 28),
+                    wy - int(72 * pool_sc),
+                    scale=rng.uniform(0.92, 1.08),
+                    clearance=90,
+                    spawn_margin=85,
+                )
+            else:
+                prop = "jianmu_ancient_tree" if rng.random() < 0.68 else "mossy_waterfall_rock"
+                try_add_scene(prop, wx, wy, scale=sc, clearance=108)
+        else:  # se_beasts
+            prop = "golden_ginkgo_tree" if rng.random() < 0.64 else "ancient_totem_stele"
+            if try_add_scene(prop, wx, wy, scale=sc, clearance=102):
+                if rng.random() < 0.68:
+                    ground_objs.append(
+                        make_placed_object(
+                            "autumn_leaf_patch",
+                            wx + rng.randint(-80, 80),
+                            wy + rng.randint(22, 72),
+                            sprite_sizes,
+                            rng.uniform(0.88, 1.15),
+                        )
+                    )
+
+    # Secondary accents on LOW_OBST shoulders
+    for wx, wy, _cnt in low_clusters:
+        if rng.random() > 0.45:
+            continue
+        q = quadrant_of(wx, wy)
+        sc = rng.uniform(0.82, 1.02)
+        if q == "nw_mine":
+            try_add_scene(
+                "ore_monolith_gold" if rng.random() < 0.52 else "crystal_spire_cyan",
+                wx, wy, scale=sc, clearance=95,
+            )
+        elif q == "ne_herbs":
+            try_add_scene(
+                "giant_lingzhi_rock" if rng.random() < 0.55 else "spirit_peach_tree",
+                wx, wy, scale=sc, clearance=100,
+            )
+        elif q == "sw_wood":
+            if (
+                len(sw_pools_placed) < 16
+                and rng.random() < 0.28
+                and all(math.hypot(wx - px, wy - py) > 600 for px, py in sw_pools_placed)
+                and not near_any_spawn(wx, wy, 125)
+            ):
+                ground_objs.append(make_placed_object("jade_spring_pool", wx, wy, sprite_sizes, rng.uniform(0.88, 1.08)))
+                sw_pools_placed.append((wx, wy))
+                try_add_scene("mossy_waterfall_rock", wx, wy - 68, scale=0.92, clearance=88, spawn_margin=85)
+            else:
+                try_add_scene("jianmu_ancient_tree", wx, wy, scale=sc, clearance=108)
+        else:
+            try_add_scene(
+                "ancient_totem_stele" if rng.random() < 0.42 else "golden_ginkgo_tree",
+                wx, wy, scale=sc, clearance=100,
+            )
+
+    # ── 4. Natural Quadrant Groves & Feathered Ground Decals ─────────────────
+    quadrant_boxes = [
+        ("nw_mine", (760, 5650), (540, 4220), ["crystal_spire_cyan", "ore_monolith_gold"], "mineral_crack_decal", 46, 36),
+        ("ne_herbs", (7150, 12040), (540, 4220), ["spirit_peach_tree", "giant_lingzhi_rock"], "flower_meadow_patch", 50, 48),
+        ("sw_wood", (760, 5650), (5380, 9060), ["jianmu_ancient_tree", "mossy_waterfall_rock"], "jade_spring_pool", 48, 8),
+        ("se_beasts", (7150, 12040), (5380, 9060), ["golden_ginkgo_tree", "ancient_totem_stele"], "autumn_leaf_patch", 48, 44),
+    ]
+
+    for qid, (x0, x1), (y0, y1), props, decal_name, target_props, target_decals in quadrant_boxes:
+        added_props = 0
+        for _ in range(target_props * 14):
+            if added_props >= target_props:
+                break
+            ax = rng.randint(x0, x1)
+            ay = rng.randint(y0, y1)
+            oc = ax // cw
+            orow = ay // ch
+            if is_border_cell(bp, oc, orow) or is_plaza_cell(bp, oc, orow) or is_road_cell(bp, oc, orow):
+                continue
+            prop = props[0] if rng.random() < 0.58 else props[1]
+            sc = rng.uniform(0.84, 1.12)
+            if try_add_scene(prop, ax, ay, scale=sc, clearance=135, spawn_margin=125):
+                added_props += 1
+
+        # Feathered ground decals (never block walking; add rich ground detail)
+        decal_anchors: list[tuple[int, int]] = []
+        added_decals = 0
+        min_d_gap = 620 if decal_name == "jade_spring_pool" else 280
+        for _ in range(target_decals * 12):
+            if added_decals >= target_decals:
+                break
+            ax = rng.randint(x0, x1)
+            ay = rng.randint(y0, y1)
+            oc = ax // cw
+            orow = ay // ch
+            if is_border_cell(bp, oc, orow) or is_plaza_cell(bp, oc, orow) or is_road_cell(bp, oc, orow):
+                continue
+            if decal_name == "jade_spring_pool":
+                if any(math.hypot(ax - px, ay - py) < min_d_gap for px, py in sw_pools_placed):
+                    continue
+                if near_any_spawn(ax, ay, 130):
+                    continue
+                sw_pools_placed.append((ax, ay))
+                sc = rng.uniform(0.88, 1.08)
+                ground_objs.append(make_placed_object(decal_name, ax, ay, sprite_sizes, sc))
+                try_add_scene("mossy_waterfall_rock", ax, ay - 68, scale=0.92, clearance=88, spawn_margin=85)
+                added_decals += 1
+            else:
+                if any(math.hypot(ax - px, ay - py) < min_d_gap for px, py in decal_anchors):
+                    continue
+                decal_anchors.append((ax, ay))
+                sc = rng.uniform(0.82, 1.16)
+                ground_objs.append(make_placed_object(decal_name, ax, ay, sprite_sizes, sc))
+                added_decals += 1
+
+    # Deterministic painter order for scene objects
+    scene_objs = sort_scene_objects_painter_order(scene_objs)
+    return ground_objs, scene_objs
+
+
+def _encode_scene_objects(
+    b: FbBuilder,
+    objects: list[PlacedObject],
+    sprite_index_map: dict[str, int],
+) -> int:
+    obj_offs: list[int] = []
+    for obj in objects:
+        s_idx = sprite_index_map[obj.sprite_name]
+        quad_off = (
+            b.create_map_coord_vector(list(obj.quad))
+            if obj.quad is not None
+            else None
+        )
+        # MapSceneObject fields (schema/protocol/map_resource.fbs:15-31)
+        b.start_table(10)
+        b.add_u32(0, s_idx, 0)
+        b.add_i32(1, obj.x, 0)
+        b.add_i32(2, obj.y, 0)
+        b.add_i32(3, obj.x1, 0)
+        b.add_i32(4, obj.y1, 0)
+        b.add_i32(5, obj.x2, 0)
+        b.add_i32(6, obj.y2, 0)
+        b.add_uoffset(7, quad_off)
+        # frame_count (slot 8) & frame_interval (slot 9) remain 0 (static)
+        obj_offs.append(b.end_table())
+    return b.create_offset_vector(obj_offs)
+
+
+def render_composited_minimap(
+    bp: dict,
+    tiles_by_idx: dict[int, Image.Image],
+    sprites_by_name: dict[str, Image.Image],
+    ground_objs: list[PlacedObject],
+    scene_objs: list[PlacedObject],
+) -> Image.Image:
+    """Render a true 2x-supersampled (1600x1200 -> 800x600) hand-painted minimap
+    compositing real seamless tiles, ground_objects, and depth-sorted scene_objects."""
+    ww = bp["world_width"]
+    wh = bp["world_height"]
+    tcols = bp["tile_columns"]
+    trows = bp["tile_rows"]
+    # Supersample at 1:8 (1600x1200) -> downsample to 1:16 (800x600)
+    ss = 8
+    ss_w = ww // ss  # 1600
+    ss_h = wh // ss  # 1200
+    tw_s = bp["tile_width"] // ss  # 16
+    th_s = bp["tile_height"] // ss  # 8
+
+    # Downsample each of the 224 tiles once to 16x8
+    mini_tiles: dict[int, Image.Image] = {
+        idx: img.resize((tw_s, th_s), Image.Resampling.LANCZOS)
+        for idx, img in tiles_by_idx.items()
+    }
+    canvas = Image.new("RGBA", (ss_w, ss_h), (24, 34, 42, 255))
+    for ty in range(trows):
+        py = ty * th_s
+        for tx in range(tcols):
+            tidx = tile_index_for(bp, tx, ty)
+            canvas.paste(mini_tiles[tidx], (tx * tw_s, py))
+
+    # Composite ground_objects & depth-sorted scene_objects at 1:8 scale
+    resized_cache: dict[tuple[str, int, int], Image.Image] = {}
+
+    def paste_obj(obj: PlacedObject) -> None:
+        dw = max(2, int(round((obj.x2 - obj.x1) / ss)))
+        dh = max(2, int(round((obj.y2 - obj.y1) / ss)))
+        key = (obj.sprite_name, dw, dh)
+        spr = resized_cache.get(key)
+        if spr is None:
+            spr = sprites_by_name[obj.sprite_name].resize((dw, dh), Image.Resampling.LANCZOS)
+            resized_cache[key] = spr
+        px = int(round(obj.x1 / ss))
+        py = int(round(obj.y1 / ss))
+        canvas.alpha_composite(spr, (px, py))
+
+    for obj in ground_objs:
+        paste_obj(obj)
+    for obj in scene_objs:
+        paste_obj(obj)
+
+    final_w = ww // 16  # 800
+    final_h = wh // 16  # 600
+    return canvas.convert("RGB").resize((final_w, final_h), Image.Resampling.LANCZOS)
+
+
+def render_in_engine_previews(
+    bp: dict,
+    tiles_by_idx: dict[int, Image.Image],
+    sprites_by_name: dict[str, Image.Image],
+    ground_objs: list[PlacedObject],
+    scene_objs: list[PlacedObject],
+    preview_dir: Path,
+) -> None:
+    """Render 5 high-res 1280x720 in-engine-accurate 1:1 screenshots (plaza + 4 quadrants)."""
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    tw = bp["tile_width"]
+    th = bp["tile_height"]
+    tcols = bp["tile_columns"]
+    trows = bp["tile_rows"]
+    vp_w, vp_h = 1280, 720
+
+    # Pick visually rich showcase camera centers for each area
+    # For SW wood, center near the richest lotus spring pool + waterfall + Jianmu grove!
+    sw_pool = next(
+        ((o.x, o.y) for o in ground_objs if o.sprite_name == "jade_spring_pool" and 1400 < o.x < 4800 and 5900 < o.y < 8400),
+        (3100, 7150),
+    )
+    cameras = {
+        "preview_plaza": (6400, 4800),
+        "preview_nw_mine": (2850, 2250),
+        "preview_ne_herbs": (9850, 2250),
+        "preview_sw_wood": (sw_pool[0] + 60, sw_pool[1] - 40),
+        "preview_se_beasts": (9950, 7250),
+    }
+
+    for stem, (cam_x, cam_y) in cameras.items():
+        left = cam_x - vp_w // 2
+        top = cam_y - vp_h // 2
+        right = left + vp_w
+        bottom = top + vp_h
+
+        img = Image.new("RGBA", (vp_w, vp_h), (24, 30, 32, 255))
+        c0 = max(0, left // tw)
+        c1 = min(tcols - 1, right // tw)
+        r0 = max(0, top // th)
+        r1 = min(trows - 1, bottom // th)
+        for ty in range(r0, r1 + 1):
+            for tx in range(c0, c1 + 1):
+                tidx = tile_index_for(bp, tx, ty)
+                img.paste(tiles_by_idx[tidx], (tx * tw - left, ty * th - top))
+
+        def draw_obj(obj: PlacedObject) -> None:
+            if obj.x2 < left or obj.x1 > right or obj.y2 < top or obj.y1 > bottom:
+                return
+            w = obj.x2 - obj.x1
+            h = obj.y2 - obj.y1
+            spr = sprites_by_name[obj.sprite_name]
+            if spr.size != (w, h):
+                spr = spr.resize((w, h), Image.Resampling.LANCZOS)
+            dx = obj.x1 - left
+            dy = obj.y1 - top
+            # Clip cleanly against viewport edges for alpha_composite
+            sx0 = max(0, -dx)
+            sy0 = max(0, -dy)
+            sx1 = min(w, vp_w - dx)
+            sy1 = min(h, vp_h - dy)
+            if sx1 > sx0 and sy1 > sy0:
+                crop = spr if (sx0 == 0 and sy0 == 0 and sx1 == w and sy1 == h) else spr.crop((sx0, sy0, sx1, sy1))
+                img.alpha_composite(crop, (dx + sx0, dy + sy0))
+
+        for obj in ground_objs:
+            draw_obj(obj)
+        for obj in scene_objs:
+            draw_obj(obj)
+
+        out_path = preview_dir / f"{stem}.png"
+        img.convert("RGB").save(out_path, "PNG", optimize=True)
+        print(f"[preview] {stem} @ ({cam_x},{cam_y}) -> {out_path}")
+
+
+def emit_assets(
+    bp: dict,
+    grid: list[int],
+    spawns: list[dict],
+    out_dir: Path,
+    art_dir: Path | None = None,
+    preview_dir: Path | None = None,
+) -> None:
     tiles_dir = out_dir / "tiles" / bp["name"]
+    img_dir = out_dir / "img" / bp["name"]
     maps_dir = out_dir / "maps"
     tiles_dir.mkdir(parents=True, exist_ok=True)
+    img_dir.mkdir(parents=True, exist_ok=True)
     maps_dir.mkdir(parents=True, exist_ok=True)
 
     tw = bp["tile_width"]
     th = bp["tile_height"]
+    use_custom = art_dir is not None
+    mode_label = f"custom-art ({art_dir})" if use_custom else "procedural-fallback"
+
+    # 1. Emit 7 x 32 = 224 seamless 128x64 tiles
     tile_names: list[str] = []
+    tiles_by_idx: dict[int, Image.Image] = {}
+    t_idx = 0
+    for biome in BIOME_ORDER:
+        fallback_plate: Image.Image | None = None
+        for sub in range(TILES_PER_BIOME):
+            t_idx += 1
+            stem = f"{biome}_{sub:02d}"
+            tile_names.append(stem)
+            dst = tiles_dir / f"{stem}.png"
+            src = (art_dir / "processed_tiles" / biome / f"{stem}.png") if art_dir is not None else None
+            if src is not None and src.is_file():
+                shutil.copy2(src, dst)
+                tiles_by_idx[t_idx] = Image.open(dst).convert("RGB")
+            else:
+                if fallback_plate is None:
+                    fallback_plate = _build_procedural_tile_plate(biome, bp["seed"])
+                r, c = divmod(sub, 4)
+                tile_im = fallback_plate.crop((c * tw, r * th, (c + 1) * tw, (r + 1) * th))
+                tile_im.save(dst, "PNG", optimize=True)
+                tiles_by_idx[t_idx] = tile_im
 
-    # 1. Procedural 128x64 seamless tiles
-    for idx, (base_c, dark_c, accent_c) in enumerate(TILE_PALETTES, start=1):
-        stem = f"{idx:04d}_f000"
-        name = f"{stem}.png"
-        tile_names.append(stem)
-        img = Image.new("RGB", (tw, th), base_c)
-        px = img.load()
-        rng = random.Random(bp["seed"] + idx * 7919)
-        for y in range(th):
-            for x in range(tw):
-                n = value_noise(x * 0.14, y * 0.22, bp["seed"] + idx * 31)
-                if n < 0.36:
-                    c = dark_c
-                elif n > 0.72:
-                    c = accent_c
-                else:
-                    c = base_c
-                jitter = rng.randint(-6, 6)
-                px[x, y] = (
-                    max(0, min(255, c[0] + jitter)),
-                    max(0, min(255, c[1] + jitter)),
-                    max(0, min(255, c[2] + jitter)),
-                )
-        # Subtle stone tile seam for plaza/road tiles
-        if idx <= 4 or idx in (21, 22):
-            draw = ImageDraw.Draw(img)
-            draw.line([(0, th // 2), (tw // 2, 0), (tw - 1, th // 2), (tw // 2, th - 1), (0, th // 2)], fill=dark_c)
-        img.save(tiles_dir / name, "PNG", optimize=True)
+    # 2. Emit 17 RGBA sprites under assets/img/<map>/
+    sprite_order = list(SPRITE_CATALOG.keys())
+    sprite_names: list[str] = []
+    sprite_index_map: dict[str, int] = {}
+    sprites_by_name: dict[str, Image.Image] = {}
+    sprite_sizes: dict[str, tuple[int, int]] = {}
+    for s_idx, name in enumerate(sprite_order):
+        sprite_index_map[name] = s_idx
+        sprite_names.append(f"/png/source/image/{bp['name']}/{name}.png")
+        dst = img_dir / f"{name}.png"
+        src = (art_dir / "processed_sprites" / f"{name}.png") if art_dir is not None else None
+        if src is not None and src.is_file():
+            shutil.copy2(src, dst)
+            im = Image.open(dst).convert("RGBA")
+        else:
+            im = _build_procedural_sprite(name)
+            im.save(dst, "PNG", optimize=True)
+        sprites_by_name[name] = im
+        sprite_sizes[name] = im.size
 
-    # 2. 800x600 minimap overview JPG (exact 16 world units / pixel)
-    mm_w = bp["world_width"] // 16
-    mm_h = bp["world_height"] // 16
-    cols = bp["obs_cols"]
-    rows = bp["obs_rows"]
-    mini = Image.new("RGB", (mm_w, mm_h))
-    mpx = mini.load()
-    for py in range(mm_h):
-        orow = min(rows - 1, (py * 16) // bp["obs_cell_height"])
-        ty = min(bp["tile_rows"] - 1, (py * 16) // th)
-        for px_i in range(mm_w):
-            oc = min(cols - 1, (px_i * 16) // bp["obs_cell_width"])
-            tx = min(bp["tile_columns"] - 1, (px_i * 16) // tw)
-            tidx = tile_index_for(bp, grid, tx, ty)
-            col = TILE_PALETTES[tidx - 1][0]
-            if grid[orow * cols + oc] == LOW_OBST:
-                col = TILE_PALETTES[tidx - 1][1]
-            mpx[px_i, py] = col
-    mini.save(maps_dir / f"{bp['hash']}.jpg", "JPEG", quality=88)
+    # 3. Generate ground_objects & depth-sorted scene_objects
+    ground_objs, scene_objs = generate_scene_layout(bp, grid, spawns, sprite_sizes)
 
-    # 3. Compiled S2cWrapper(S2cMapResource) FlatBuffers frame
+    # 4. Composite true 800x600 hand-painted minimap overview JPG
+    mini = render_composited_minimap(bp, tiles_by_idx, sprites_by_name, ground_objs, scene_objs)
+    mini.save(maps_dir / f"{bp['hash']}.jpg", "JPEG", quality=90)
+
+    # 5. Optional 1280x720 in-engine preview screenshots
+    if preview_dir is not None:
+        render_in_engine_previews(bp, tiles_by_idx, sprites_by_name, ground_objs, scene_objs, preview_dir)
+
+    # 6. Compiled S2cWrapper(S2cMapResource) FlatBuffers frame
+    # Matches production XLQY maps: cell_width=128.0, cell_height=64.0, blocked=[],
+    # obstacle_columns=200, obstacle_rows=300, obstacle_classes=2-bit packed .obs grid.
     tcols = bp["tile_columns"]
     trows = bp["tile_rows"]
+    cols = bp["obs_cols"]
+    rows = bp["obs_rows"]
     tile_indices = [
-        tile_index_for(bp, grid, tx, ty)
+        tile_index_for(bp, tx, ty)
         for ty in range(trows)
         for tx in range(tcols)
-    ]
-    blocked_coords = [
-        (c, r)
-        for r in range(rows)
-        for c in range(cols)
-        if grid[r * cols + c] != PASSABLE
     ]
     obs_classes = pack_obstacle_classes(grid)
 
@@ -562,10 +1362,11 @@ def emit_assets(bp: dict, grid: list[int], out_dir: Path) -> None:
     tn_offs = [b.create_string(n) for n in tile_names]
     tile_names_off = b.create_offset_vector(tn_offs)
     tile_indices_off = b.create_u16_vector(tile_indices)
-    sprite_names_off = b.create_offset_vector([])
-    ground_off = b.create_offset_vector([])
-    scene_off = b.create_offset_vector([])
-    blocked_off = b.create_map_coord_vector(blocked_coords)
+    sn_offs = [b.create_string(n) for n in sprite_names]
+    sprite_names_off = b.create_offset_vector(sn_offs)
+    ground_off = _encode_scene_objects(b, ground_objs, sprite_index_map)
+    scene_off = _encode_scene_objects(b, scene_objs, sprite_index_map)
+    blocked_off = b.create_map_coord_vector([])
     npcs_off = b.create_offset_vector([])
     obs_off = b.create_byte_vector(obs_classes)
 
@@ -578,8 +1379,8 @@ def emit_assets(bp: dict, grid: list[int], out_dir: Path) -> None:
     b.add_u32(4, bp["world_height"], 0)
     b.add_u32(5, tcols, 0)
     b.add_u32(6, trows, 0)
-    b.add_f32(7, float(bp["obs_cell_width"]), 0.0)
-    b.add_f32(8, float(bp["obs_cell_height"]), 0.0)
+    b.add_f32(7, float(bp["world_width"]) / float(tcols), 0.0)
+    b.add_f32(8, float(bp["world_height"]) / float(trows), 0.0)
     b.add_uoffset(9, tile_names_off)
     b.add_uoffset(10, tile_indices_off)
     b.add_uoffset(11, sprite_names_off)
@@ -600,7 +1401,11 @@ def emit_assets(bp: dict, grid: list[int], out_dir: Path) -> None:
 
     frame = b.finish_size_prefixed(wrap_off)
     (maps_dir / f"{bp['hash']}.fbs").write_bytes(frame)
-    print(f"[emit-assets] tiles={len(tile_names)} minimap={mm_w}x{mm_h} map_fbs={len(frame)}B -> {out_dir}")
+    print(
+        f"[emit-assets] mode={mode_label} tiles={len(tile_names)} sprites={len(sprite_names)} "
+        f"ground_objs={len(ground_objs)} scene_objs={len(scene_objs)} "
+        f"minimap={mini.size[0]}x{mini.size[1]} map_fbs={len(frame)}B -> {out_dir}"
+    )
 
 
 # ── Public Data Writers ──────────────────────────────────────────────────────
@@ -759,7 +1564,24 @@ def main() -> None:
         "--emit-assets",
         type=Path,
         default=None,
-        help="Optional directory to emit procedural tiles, minimap JPG, and S2cMapResource .fbs.",
+        help="Optional directory to emit tiles, sprites, minimap JPG, and S2cMapResource .fbs.",
+    )
+    parser.add_argument(
+        "--art-dir",
+        type=Path,
+        default=None,
+        help="Optional directory holding processed_tiles/ and processed_sprites/ custom art.",
+    )
+    parser.add_argument(
+        "--no-art",
+        action="store_true",
+        help="Force procedural fallback even when custom art directory is present.",
+    )
+    parser.add_argument(
+        "--render-previews",
+        type=Path,
+        default=None,
+        help="Optional directory to render 5 high-res 1280x720 in-engine preview PNGs.",
     )
     parser.add_argument(
         "--skip-data",
@@ -771,11 +1593,20 @@ def main() -> None:
     bp = json.loads(args.blueprint.read_text(encoding="utf-8"))
     grid = generate_obstacle_grid(bp)
     spawns = generate_spawns(bp, grid)
+    verify_spawn_reachability(bp, grid, spawns)
 
     if not args.skip_data:
         update_public_data(bp, grid, spawns)
     if args.emit_assets is not None:
-        emit_assets(bp, grid, args.emit_assets)
+        resolved_art = None if args.no_art else resolve_art_dir(args.art_dir)
+        emit_assets(
+            bp,
+            grid,
+            spawns,
+            args.emit_assets,
+            art_dir=resolved_art,
+            preview_dir=args.render_previews,
+        )
 
 
 if __name__ == "__main__":
