@@ -32,7 +32,6 @@ const OVERSIZED_CEILINGS: &[(&str, usize)] = &[
     ("src/game_ui/screens/inventory/contract.rs", 500),
     ("src/main.rs", 1599),
     ("src/platform/web/mod.rs", 536),
-    ("src/screen_ui/root.rs", 418),
     ("src/screen_ui/social/view.rs", 1190),
 ];
 

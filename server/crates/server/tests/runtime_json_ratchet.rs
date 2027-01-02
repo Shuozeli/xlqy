@@ -84,7 +84,14 @@ fn production_json_readers_are_confined_to_reviewed_modules() {
         // Test-only (`#[cfg(test)] mod answer_after_save_tests`): compares the
         // stored character with the one before.
         "server/src/session/answer_after_save_tests.rs",
-        "server/src/session.rs",
+        // Durable-save dirty-comparison (`serde_json::to_vec(player)`) split from `session.rs`.
+        "server/src/session/attack_cycle.rs",
+        "server/src/session/authenticated_input.rs",
+        "server/src/session/combat_pvp_summon.rs",
+        "server/src/session/effect_tick.rs",
+        "server/src/session/item_use.rs",
+        "server/src/session/lobby_auth.rs",
+        "server/src/session/teammate_mutations.rs",
         // Versioned operations rules (time limits of saves), as above.
         "server/src/storage_snapshot/rules.rs",
         // Test-only (`#[cfg(test)] mod maze_route_tests`): reads the door

@@ -44,7 +44,10 @@ use crate::{
     preparation_lifecycle::CastPreparation, ui, ActorOverlayDebug, Combat, Walker,
 };
 mod frames;
-use frames::{actor_clip_frame_urls, actor_overlay_visibility, first_frame_offset_y, loading_placeholder_style, spawn_ground_shadow};
+use frames::{
+    actor_clip_frame_urls, actor_name_visible, actor_overlay_visibility, first_frame_offset_y,
+    loading_placeholder_style, local_hurt_anchor, spawn_ground_shadow,
+};
 
 /// `KmMpc::DrawMenpai` (`blade2/src/KmMpc.cpp:140`) paints one label above the
 /// actor: `sprintf(Buf, "%s[%s]", m_Menpai, m_Title)`. It returns before
@@ -942,30 +945,6 @@ pub fn spawn(
         id == "player.local" || world.entities.iter().any(|entity| entity.id == id)
     });
     super::hurt_numbers::draw(commands, assets, font, &combat.0, render_camera, scale, registry);
-}
-
-fn actor_name_visible(
-    kind: &str,
-    show_character_name: bool,
-    show_item_name: bool,
-    hovered: bool,
-) -> bool {
-    match kind {
-        "player" => show_character_name,
-        "item" => show_item_name || hovered,
-        _ => true,
-    }
-}
-
-fn local_hurt_anchor(
-    walker: &crate::Walker,
-    descriptor: Option<&ui::Sprite>,
-    direction: i64,
-    action: &str,
-) -> Vec2 {
-    let draw_pos = crate::movement_sync::jump_draw_position(walker);
-    let top = overlay_frame_top(draw_pos, descriptor, direction, Some(action));
-    Vec2::new(draw_pos.x, top - super::hurt_numbers::ABOVE_FRAME_TOP)
 }
 
 #[cfg(test)]

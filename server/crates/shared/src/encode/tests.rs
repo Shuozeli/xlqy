@@ -1,3 +1,5 @@
+#![cfg(test)]
+
 use super::enum_maps::*;
 use flatbuffers::FlatBufferBuilder;
 use super::*;

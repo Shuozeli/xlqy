@@ -12,7 +12,7 @@ use std::collections::{BTreeMap, HashMap};
 
 mod craft;
 mod user_data;
-pub use craft::{CraftRecipeDef, CraftResult};
+pub use craft::{CraftIngredientDef, CraftPhase, CraftRecipeDef, CraftResult};
 pub use user_data::UserData;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -344,25 +344,6 @@ pub enum TaskPanelKind {
 
 mod vending;
 pub use vending::*;
-
-#[derive(Clone, PartialEq, Eq, Debug, Default)]
-pub struct CraftIngredientDef {
-    pub item_id: String,
-    pub item_name: String,
-    pub quantity: u16,
-    pub available: bool,
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
-pub enum CraftPhase {
-    #[default]
-    Unspecified,
-    Pending,
-    Completed,
-    /// KmCombined::EnhanceItem's confirm (Combined.cpp:1299-1319). Never kept
-    /// in `craft_result`: decoding moves it to `enhance_prompt`.
-    Confirm,
-}
 
 /// One catalogue item definition; see [`crate::item_catalogue`].
 pub use crate::item_catalogue::{ItemDef, ItemReq, ItemStats};

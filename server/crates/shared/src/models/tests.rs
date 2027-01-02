@@ -1,3 +1,5 @@
+#![cfg(test)]
+
 use super::*;
 
 mod profession_contract_tests {

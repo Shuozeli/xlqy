@@ -95,3 +95,27 @@ pub(super) fn actor_overlay_visibility(
         && (kind != "player" || show_character_life);
     (show_life, show_guild_title)
 }
+
+pub(super) fn actor_name_visible(
+    kind: &str,
+    show_character_name: bool,
+    show_item_name: bool,
+    hovered: bool,
+) -> bool {
+    match kind {
+        "player" => show_character_name,
+        "item" => show_item_name || hovered,
+        _ => true,
+    }
+}
+
+pub(super) fn local_hurt_anchor(
+    walker: &crate::Walker,
+    descriptor: Option<&ui::Sprite>,
+    direction: i64,
+    action: &str,
+) -> Vec2 {
+    let draw_pos = crate::movement_sync::jump_draw_position(walker);
+    let top = overlay_frame_top(draw_pos, descriptor, direction, Some(action));
+    Vec2::new(draw_pos.x, top - super::super::hurt_numbers::ABOVE_FRAME_TOP)
+}

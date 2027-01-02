@@ -12,6 +12,7 @@ pub const SOURCE_HEIGHT: f32 = 600.0;
 
 pub mod sampling;
 mod source_plane;
+mod v3_overlay;
 mod windows;
 pub use source_plane::{SourcePlane, SourceRect};
 
@@ -216,72 +217,17 @@ pub fn screen_frame(
                 &mut trace.0,
             );
         }
-        let v3_live = crate::runtime::inbox::v3::latest();
-        if let Some(live) = v3_live.as_ref() {
-            if let Some(cp) = live.combat_power.as_ref() {
-                runtime.v3_hud.cp_surge.observe(
-                    cp,
-                    &live.map_recommendations,
-                    timeline.now_seconds(),
-                );
-            }
-        }
-        if !super::hud::is_fullscreen_popup(&bridge.model.0) {
-            let rt = &mut *runtime;
-            let left_occluded = view.windows_open.iter().any(|w| {
-                matches!(
-                    w,
-                    crate::ui::WindowId::Shop
-                        | crate::ui::WindowId::Storage
-                        | crate::ui::WindowId::Character
-                        | crate::ui::WindowId::VendingSeller
-                        | crate::ui::WindowId::VendingBuyer
-                        | crate::ui::WindowId::Trade
-                        | crate::ui::WindowId::Skill
-                        | crate::ui::WindowId::Task
-                )
-            });
-            let v3_modal_open = rt.v3_hud.any_modal_open();
-            if !left_occluded && !v3_modal_open {
-                if v3_live.is_some() {
-                    super::cp_hud::draw_emblem(
-                        context,
-                        source_plane,
-                        v3_live.as_ref(),
-                        &mut rt.v3_hud,
-                        timeline.now_seconds(),
-                        &mut rt.interactive_rects,
-                        &mut trace.0,
-                    );
-                }
-                if world.char.body_transformed {
-                    super::cp_hud::draw_revert_body_button(
-                        context,
-                        source_plane,
-                        &mut rt.interactive_rects,
-                        &mut events.0,
-                        &mut trace.0,
-                    );
-                }
-            }
-            super::v3_panels::draw_v3_hud_overlay(
-                context,
-                source_plane,
-                &world,
-                &mut rt.v3_hud,
-                &mut rt.interactive_rects,
-                &mut events.0,
-                &mut trace.0,
-            );
-            super::cp_hud::draw_surge_banner(
-                context,
-                source_plane,
-                &mut rt.v3_hud.cp_surge,
-                timeline.now_seconds(),
-                &mut trace.0,
-            );
-        }
-        runtime.v3_hud.raise_front(context, &view.windows_open);
+        v3_overlay::draw_v3_overlays(
+            context,
+            source_plane,
+            &view,
+            &world,
+            &bridge.model.0,
+            timeline.now_seconds(),
+            &mut runtime,
+            &mut events.0,
+            &mut trace.0,
+        );
         // Source dialogue, carried-item cursor, server prompts and modal input
         // are overlays rather than dock windows and therefore remain above the
         // complete window stack.

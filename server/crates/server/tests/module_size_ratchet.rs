@@ -25,7 +25,6 @@ const OVERSIZED_CEILINGS: &[(&str, usize)] = &[
     ("src/map_transport.rs", 1_213),
     ("src/passability.rs", 1_852),
     ("src/rewards/ambassador.rs", 1_147),
-    ("src/session.rs", 24_110),
     ("src/session/assistant_exchange/mod.rs", 2_521),
     ("src/session/assistant_scenarios/driver.rs", 1_002),
     ("src/shop.rs", 1_377),
@@ -34,7 +33,6 @@ const OVERSIZED_CEILINGS: &[(&str, usize)] = &[
     ("src/task_state.rs", 1_427),
     ("src/teleport.rs", 1_123),
     ("src/test_world_materializer.rs", 1_480),
-    ("src/world.rs", 5_993),
     ("src/world/map_instance.rs", 1_790),
     ("src/ws.rs", 2_447),
 ];
