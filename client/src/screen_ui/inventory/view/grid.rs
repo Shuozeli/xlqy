@@ -56,6 +56,7 @@ pub(super) fn draw_grid(
                     xlqy_core::slot_occupant(world, slot_ref),
                     view.shop_service.as_ref(),
                     false,
+                    &mut v3.v3_bag_menu,
                 );
                 *hovered_tooltip = tip.or(hovered_tooltip.take());
             }

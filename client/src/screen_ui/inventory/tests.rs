@@ -577,7 +577,7 @@ fn v3_menu_texts(world: &WorldSnapshot, target: V3BagMenuTarget) -> Vec<String> 
 }
 
 #[test]
-fn what_can_be_put_on_stands_over_how_full_the_ordinary_bag_is() {
+fn v3_menu_unifies_equip_verb_and_omits_duplicate_bag_capacity_line() {
     // Arrange
     let piece = V3BagMenuTarget::V3Equip { item_uid: 7, name: "九霄仙剑".into() };
     let stack = |name: &str, category| V3BagMenuTarget::V3Stack { item_uid: 8, name: name.into(), category };
@@ -588,19 +588,211 @@ fn what_can_be_put_on_stands_over_how_full_the_ordinary_bag_is() {
     let texts = [(1000, piece), (13, pet), (13, ore)]
         .map(|(used, target)| v3_menu_texts(&with_used_places(used), target));
 
-    // Assert
-    assert!(
-        texts[0].iter().any(|text| text == "普通背包 1000/1000"),
+    // Assert: unified 「装备」 verb and no duplicate 「普通背包 x/1000」 footer row.
+    assert_eq!(
+        texts[0],
+        vec!["装备", "去工坊附魔", "摆摊", "回收", "展示"],
         "{texts:?}"
     );
-    assert!(
-        texts[1].iter().any(|text| text == "普通背包 13/1000"),
-        "{texts:?}"
+    for lines in &texts {
+        assert!(
+            !lines.iter().any(|text| text.starts_with("普通背包")),
+            "duplicate capacity line must not appear in context menu: {lines:?}"
+        );
+        assert!(
+            !lines.iter().any(|text| text == "穿戴"),
+            "equipment verb must be unified as 装备: {lines:?}"
+        );
+    }
+}
+
+#[test]
+fn native_equip_and_v3_equip_menus_share_width_hide_dead_rows_and_are_mutually_exclusive() {
+    let mut world = WorldSnapshot::default();
+    world.bag.push(xlqy_core::ItemInstance {
+        i: 2,
+        name: "紫金神盔".into(),
+        qty: 1,
+        equippable: true,
+        equip_slot: 1,
+        ..Default::default()
+    });
+    let menu = xlqy_core::ItemMenuView {
+        slot: SlotRef::Bag(2),
+        item_name: "紫金神盔".into(),
+        x: 540.0,
+        y: 360.0,
+        rows: vec![
+            xlqy_core::ItemMenuRowView { index: 0, label: "使用" },
+            xlqy_core::ItemMenuRowView { index: 1, label: "装备" },
+            xlqy_core::ItemMenuRowView { index: 2, label: "命名" },
+            xlqy_core::ItemMenuRowView { index: 3, label: "认主" },
+            xlqy_core::ItemMenuRowView { index: 4, label: "拆分" },
+            xlqy_core::ItemMenuRowView { index: 5, label: "出售" },
+            xlqy_core::ItemMenuRowView { index: 6, label: "销毁" },
+            xlqy_core::ItemMenuRowView { index: xlqy_core::ITEM_MENU_SHOW, label: "展示" },
+        ],
+    };
+    let ctx = egui::Context::default();
+    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
+    let plane = SourcePlane::from_viewport(bounds);
+    let mut v3 = V3HudState::default();
+    let mut native_trace = UiRenderTree::default();
+    let mut native_events = Vec::new();
+    let _ = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(bounds),
+            ..Default::default()
+        },
+        |_| {
+            let mut interactive = Vec::new();
+            draw_menu_with_v3(
+                &ctx,
+                plane,
+                &menu,
+                Some(&world),
+                Some(&mut v3),
+                &mut interactive,
+                &mut native_events,
+                &mut native_trace,
+            );
+        },
     );
-    assert!(
-        !texts[2].iter().any(|text| text.starts_with("普通背包")),
-        "{texts:?}"
+    let native_labels = all_painted_text(&native_trace);
+    assert_eq!(
+        native_labels,
+        vec!["装备", "去工坊强化", "摆摊", "回收", "认主", "出售", "销毁", "展示"]
     );
+    let native_panel_w = native_trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.item-menu")
+        .and_then(|n| n.rect)
+        .expect("native panel rect")
+        .width;
+
+    // V3Equip menu matches the exact same 98px width.
+    v3.v3_bag_menu = Some(crate::screen_ui::v3_panels::V3BagContextMenu {
+        x: 540.0,
+        y: 360.0,
+        target: V3BagMenuTarget::V3Equip {
+            item_uid: 99,
+            name: "九霄仙剑".into(),
+        },
+    });
+    let mut v3_trace = UiRenderTree::default();
+    let _ = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(bounds),
+            ..Default::default()
+        },
+        |_| {
+            let mut interactive = Vec::new();
+            view::draw_v3_bag_menu(
+                &ctx,
+                &world,
+                plane,
+                &mut v3,
+                &mut interactive,
+                &mut native_events,
+                &mut v3_trace,
+            );
+        },
+    );
+    let v3_panel_w = v3_trace
+        .nodes
+        .iter()
+        .find(|n| n.id == "inventory.v3-menu")
+        .and_then(|n| n.rect)
+        .expect("v3 panel rect")
+        .width;
+    assert_eq!(native_panel_w, v3_panel_w);
+    assert_eq!(native_panel_w, 9800);
+    // Opaque backing (alpha = 255) prevents bleed-through over bright gold text.
+    assert_eq!(view::MENU_BG.a(), 255);
+
+    // Clicking 「摆摊」 and 「回收」 on native equip emits VendingSeller / EquipmentRecycle(Open) + CloseItemMenu.
+    let click_native_row = |row_id: &str| -> Vec<UiEvent> {
+        let mut v3_local = V3HudState::default();
+        let rect = native_trace
+            .nodes
+            .iter()
+            .find(|n| n.id == row_id)
+            .and_then(|n| n.rect)
+            .unwrap_or_else(|| panic!("missing {row_id}"));
+        let p = egui::pos2(
+            (rect.x as f32 + rect.width as f32 * 0.5) / 100.0,
+            (rect.y as f32 + rect.height as f32 * 0.5) / 100.0,
+        );
+        let mut out = Vec::new();
+        for step in [None, Some(true), Some(false)] {
+            let mut tr = UiRenderTree::default();
+            let mut evs = vec![egui::Event::PointerMoved(p)];
+            if let Some(pressed) = step {
+                evs.push(egui::Event::PointerButton {
+                    pos: p,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: egui::Modifiers::NONE,
+                });
+            }
+            let _ = ctx.run_ui(
+                egui::RawInput {
+                    screen_rect: Some(bounds),
+                    events: evs,
+                    ..Default::default()
+                },
+                |_| {
+                    let mut interactive = Vec::new();
+                    draw_menu_with_v3(
+                        &ctx,
+                        plane,
+                        &menu,
+                        Some(&world),
+                        Some(&mut v3_local),
+                        &mut interactive,
+                        &mut out,
+                        &mut tr,
+                    );
+                },
+            );
+        }
+        out
+    };
+    let stall_evs = click_native_row("inventory.item-menu.stall");
+    assert!(stall_evs
+        .iter()
+        .any(|e| matches!(e, UiEvent::OpenWindow(WindowId::VendingSeller))));
+    assert!(stall_evs.iter().any(|e| matches!(e, UiEvent::CloseItemMenu)));
+    let recycle_evs = click_native_row("inventory.item-menu.recycle");
+    assert!(recycle_evs.iter().any(|e| matches!(
+        e,
+        UiEvent::EquipmentRecycle(xlqy_core::equipment_recycle::EquipmentRecycleUiEvent::Open)
+    )));
+    assert!(recycle_evs.iter().any(|e| matches!(e, UiEvent::CloseItemMenu)));
+
+    // Strict mutual exclusion: while v3_bag_menu is Some, draw_menu_with_v3 renders nothing.
+    let mut suppressed_trace = UiRenderTree::default();
+    let _ = ctx.run_ui(
+        egui::RawInput {
+            screen_rect: Some(bounds),
+            ..Default::default()
+        },
+        |_| {
+            let mut interactive = Vec::new();
+            draw_menu_with_v3(
+                &ctx,
+                plane,
+                &menu,
+                Some(&world),
+                Some(&mut v3),
+                &mut interactive,
+                &mut native_events,
+                &mut suppressed_trace,
+            );
+        },
+    );
+    assert!(suppressed_trace.nodes.is_empty());
 }
 
 #[test]

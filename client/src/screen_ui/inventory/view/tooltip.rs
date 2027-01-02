@@ -78,7 +78,7 @@ pub(crate) fn item_tooltip_at(
             tip_ui.painter().rect_filled(
                 rect,
                 4.0 * s,
-                Color32::from_rgba_premultiplied(10, 18, 22, 246),
+                Color32::from_rgb(10, 18, 22),
             );
             tip_ui.painter().rect_stroke(
                 rect,

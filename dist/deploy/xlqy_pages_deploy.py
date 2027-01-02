@@ -671,9 +671,13 @@ def live_state(base, d, tolerate):
 
 
 def cmd_deploy(a):
+    # Reject placeholder-tainted staged trees before touching deploy-host state.
+    d = os.path.abspath(a.dir)
+    check_built_pages(os.path.join(d, "content"))
+    check_built_pages(os.path.join(d, "flip"))
     # Serialize releases on the deploy host, including the mirror switch.
     import fcntl
-    state_dir = os.path.expanduser(a.state_dir)
+    state_dir = os.path.expanduser(getattr(a, "state_dir", "~/.local/state/xlqy-pages-deploy"))
     os.makedirs(state_dir, exist_ok=True)
     with open(os.path.join(state_dir, a.project + ".lock"), "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

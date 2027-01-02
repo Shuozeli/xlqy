@@ -31,6 +31,9 @@ use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, source_text};
 use super::icons::{self, HoverCard, InvIcon};
 use super::{item, layout, widgets};
 
+mod context_menu;
+#[cfg(test)]
+pub(super) use context_menu::MENU_BG;
 mod entries;
 mod footer;
 mod grid;
@@ -65,7 +68,6 @@ const FAINT_JADE: Color32 = Color32::from_rgb(104, 122, 118);
 const CYAN_ENCHANT: Color32 = Color32::from_rgb(112, 224, 232);
 
 pub(super) const TEXT: Color32 = IVORY_INK;
-const GOLD: Color32 = GOLD_BRIGHT;
 const PARENT: &str = "window.Inventory";
 const GRID_SLOTS: usize = 40;
 const NATIVE_BAG_SLOTS: usize = xlqy_core::BAG_SLOT_COUNT as usize;
@@ -180,6 +182,7 @@ pub fn draw(
             xlqy_core::slot_occupant(world, slot_ref),
             view.shop_service.as_ref(),
             true,
+            &mut v3.v3_bag_menu,
         );
         hovered_tooltip = tip.or(hovered_tooltip);
     }

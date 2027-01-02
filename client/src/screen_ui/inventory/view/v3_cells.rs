@@ -157,6 +157,7 @@ pub(super) fn draw_v3_equip_cell(
             .unwrap_or(rect.center());
         let ax = ((pos.x - frame.plane.origin.x) / frame.plane.scale).clamp(6.0, 720.0);
         let ay = ((pos.y - frame.plane.origin.y) / frame.plane.scale).clamp(20.0, 440.0);
+        frame.events.push(UiEvent::CloseItemMenu);
         v3.v3_bag_menu = Some(V3BagContextMenu {
             x: ax,
             y: ay,
@@ -272,6 +273,7 @@ pub(super) fn draw_v3_stack_cell(
             .unwrap_or(rect.center());
         let ax = ((pos.x - frame.plane.origin.x) / frame.plane.scale).clamp(6.0, 720.0);
         let ay = ((pos.y - frame.plane.origin.y) / frame.plane.scale).clamp(20.0, 460.0);
+        frame.events.push(UiEvent::CloseItemMenu);
         v3.v3_bag_menu = Some(V3BagContextMenu {
             x: ax,
             y: ay,

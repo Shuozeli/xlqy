@@ -91,6 +91,7 @@ pub(super) fn native_slot(
     occupant: Option<xlqy_core::ItemRef>,
     shop_service: Option<&xlqy_core::ShopServiceContext>,
     transparent_empty: bool,
+    v3_bag_menu: &mut Option<V3BagContextMenu>,
 ) -> Option<((f32, f32, f32, f32), xlqy_core::ItemTooltip)> {
     let s = frame.plane.scale;
     let rect = frame.rect(source.0, source.1, source.2, source.3);
@@ -159,6 +160,7 @@ pub(super) fn native_slot(
                 .unwrap_or(rect.center());
             let anchor_x = ((position.x - frame.plane.origin.x) / frame.plane.scale).trunc() as i32;
             let anchor_y = ((position.y - frame.plane.origin.y) / frame.plane.scale).trunc() as i32;
+            *v3_bag_menu = None;
             frame.events.push(UiEvent::OpenItemMenu {
                 slot,
                 occupant,

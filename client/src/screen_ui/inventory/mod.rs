@@ -91,11 +91,17 @@ pub fn draw_menu_with_v3(
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
 ) {
+    // Strict mutual exclusion: if a V3 bag menu is active this frame, do not
+    // paint the ordinary item menu on top of it.
+    if v3.as_ref().is_some_and(|state| state.v3_bag_menu.is_some()) {
+        return;
+    }
     // The menu's anchor is a point in the bag's placement (decision 37).
     let plane = plane.place_window(layout::WINDOW);
     let mut frame = ScreenFrame::new(plane, interactive_rects, events, trace);
     egui::Area::new("xlqy.screen.inventory.item-menu".into())
         .order(egui::Order::Tooltip)
+        .fade_in(false)
         .fixed_pos(context.viewport_rect().min)
         .show(context, |ui| {
             ui.set_min_size(context.viewport_rect().size());

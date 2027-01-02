@@ -3,12 +3,17 @@
 use super::*;
 
 /// Classical dark-jade & burnished-bronze context menu for native bag / equip slots.
+///
+/// Shares the exact opaque backing, width, row height, border, and hover style
+/// of `v3_menu` via `context_menu`. For non-pet equippable native bag items,
+/// hides dead rows (`使用` / `命名` / `拆分`) and aligns the top actions with V3
+/// equipment (`装备 / 去工坊强化 / 摆摊 / 回收 / 认主 / 出售 / 销毁 / 展示`).
 pub fn draw_item_menu_with_v3(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     menu: &xlqy_core::ItemMenuView,
     world: Option<&xlqy_core::WorldSnapshot>,
-    v3: Option<&mut V3HudState>,
+    mut v3: Option<&mut V3HudState>,
 ) {
     use crate::screen_ui::v3_panels::WorkshopTarget;
     enum DeepLink {
@@ -18,31 +23,62 @@ pub fn draw_item_menu_with_v3(
         Gacha,
         SecretRealm,
     }
+    enum EntryAction {
+        Activate(u8),
+        DeepLink(DeepLink),
+        OpenVending,
+        OpenRecycle,
+    }
+    struct MenuEntry {
+        id: String,
+        label: &'static str,
+        accent: bool,
+        action: EntryAction,
+    }
+
+    let bag_inst = match menu.slot {
+        SlotRef::Bag(idx) => world.and_then(|w| w.bag.iter().find(|it| it.i == i64::from(idx))),
+        _ => None,
+    };
+    let is_pet_or_mount = bag_inst.is_some_and(|it| {
+        it.equip_slot == 8 || it.equip_slot == 9 || it.pet_level > 0 || !it.pet_name.is_empty()
+    });
+    let is_native_non_pet_equip = bag_inst.is_some_and(|it| it.equippable && !is_pet_or_mount);
+
     let deep_link: Option<(&'static str, DeepLink)> = if v3.is_some() {
         match menu.slot {
             SlotRef::Equip(eq_slot) => {
                 let idx = eq_slot.to_idx() as usize;
                 if idx == 8 || idx == 9 {
-                    Some((xlqy_core::tr!("去工坊养成"), DeepLink::PetMount(WorkshopTarget::Equip(idx))))
+                    Some((
+                        xlqy_core::tr!("去工坊养成"),
+                        DeepLink::PetMount(WorkshopTarget::Equip(idx)),
+                    ))
                 } else {
-                    Some((xlqy_core::tr!("去工坊强化"), DeepLink::Equip(WorkshopTarget::Equip(idx))))
+                    Some((
+                        xlqy_core::tr!("去工坊强化"),
+                        DeepLink::Equip(WorkshopTarget::Equip(idx)),
+                    ))
                 }
             }
             SlotRef::Bag(idx) => {
-                let inst = world.and_then(|w| w.bag.iter().find(|it| it.i == i64::from(idx)));
-                if let Some(it) = inst {
-                    if it.equip_slot == 8 || it.equip_slot == 9 || it.pet_level > 0 || !it.pet_name.is_empty() {
-                        Some((xlqy_core::tr!("去工坊养成"), DeepLink::PetMount(WorkshopTarget::Bag(idx as usize))))
+                if let Some(it) = bag_inst {
+                    if is_pet_or_mount {
+                        Some((
+                            xlqy_core::tr!("去工坊养成"),
+                            DeepLink::PetMount(WorkshopTarget::Bag(idx as usize)),
+                        ))
                     } else if it.equippable {
-                        Some((xlqy_core::tr!("去工坊强化"), DeepLink::Equip(WorkshopTarget::Bag(idx as usize))))
+                        Some((
+                            xlqy_core::tr!("去工坊强化"),
+                            DeepLink::Equip(WorkshopTarget::Bag(idx as usize)),
+                        ))
                     } else if it.name.contains("兽魂石")
                         || it.name.contains("灵泉露")
                         || it.name.contains("坐骑灵羽")
                     {
                         Some((xlqy_core::tr!("去工坊养成"), DeepLink::Tab(4)))
-                    } else if it.name.contains("强化宝石")
-                        || it.name.contains("宝石")
-                    {
+                    } else if it.name.contains("强化宝石") || it.name.contains("宝石") {
                         Some((xlqy_core::tr!("去工坊强化"), DeepLink::Tab(3)))
                     } else if it.name.contains("矿")
                         || it.name.contains("草")
@@ -68,145 +104,122 @@ pub fn draw_item_menu_with_v3(
         None
     };
 
-    const WIDTH: f32 = 76.0;
-    const ROW_X: f32 = 4.0;
-    const ROW_Y: f32 = 4.0;
-    const ROW_WIDTH: f32 = 68.0;
-    const ROW_HEIGHT: f32 = 22.0;
-    let total_rows = menu.rows.len() + usize::from(deep_link.is_some());
-    let height = (total_rows.max(1) as f32 * ROW_HEIGHT + 8.0).max(32.0);
-    let s = frame.plane.scale;
-    // The longest menu, with its workshop row, still ends on the screen.
-    let top = menu.y.min(596.0 - height);
-    let source = (menu.x, top, WIDTH, height);
-    let rect = frame.rect(source.0, source.1, source.2, source.3);
-    frame.interactive_rects.push(frame.plane.rect);
-    fx::paint_drop_shadow(ui.painter(), rect, 5.0 * s, 5.0 * s);
-    ui.painter().rect_filled(
-        rect,
-        5.0 * s,
-        Color32::from_rgba_premultiplied(12, 22, 26, 242),
-    );
-    ui.painter().rect_stroke(
-        rect,
-        5.0 * s,
-        Stroke::new(1.1 * s, BRONZE_EDGE),
-        StrokeKind::Inside,
-    );
-    frame.record(
-        "inventory.item-menu",
-        "ui.screen-tree",
-        UiNodeKind::Panel,
-        source,
-        Vec::new(),
-        Some("modal_item_menu"),
-    );
-    frame.resolve_geometry("inventory.item-menu", Some(source), Some(source));
-    for (position, row) in menu.rows.iter().enumerate() {
-        let row_source = (
-            menu.x + ROW_X,
-            top + ROW_Y + position as f32 * ROW_HEIGHT,
-            ROW_WIDTH,
-            ROW_HEIGHT,
-        );
-        let physical = frame.rect(row_source.0, row_source.1, row_source.2, row_source.3);
-        let response = frame.interact(
-            ui,
-            &format!("inventory.item-menu.action.{}", row.index),
-            physical,
-        );
-        if response.hovered() {
-            ui.painter().rect_filled(
-                physical,
-                CornerRadius::same((3.0 * s) as u8),
-                JADE_BTN_HOVER,
-            );
+    let mut entries: Vec<MenuEntry> = Vec::with_capacity(menu.rows.len() + 3);
+    if is_native_non_pet_equip {
+        // Non-pet equippable native bag item: hide dead 使用(0)/命名(2)/拆分(4)
+        // rows and mirror V3Equip's top order (装备 / 去工坊强化 / 摆摊 / 回收).
+        if let Some(equip_row) = menu.rows.iter().find(|r| r.index == 1) {
+            entries.push(MenuEntry {
+                id: format!("inventory.item-menu.action.{}", equip_row.index),
+                label: equip_row.label,
+                accent: false,
+                action: EntryAction::Activate(equip_row.index),
+            });
         }
-        let color = if response.hovered() { GOLD } else { IVORY_INK };
-        ui.painter().text(
-            physical.center(),
-            Align2::CENTER_CENTER,
-            row.label,
-            glass::font(frame, 10.2),
-            color,
-        );
-        if response.clicked() {
-            frame.events.push(UiEvent::ActivateItemMenu(row.index));
+        if let Some((label, link)) = deep_link {
+            entries.push(MenuEntry {
+                id: "inventory.item-menu.workshop".into(),
+                label,
+                accent: true,
+                action: EntryAction::DeepLink(link),
+            });
         }
-        let id = format!("inventory.item-menu.action.{}", row.index);
-        frame.record(
-            &id,
-            "inventory.item-menu",
-            UiNodeKind::Button,
-            row_source,
-            vec![UiPaintTrace::Text {
-                value: row.label.into(),
-                role: "inventory.item-menu.action".into(),
-                font_size_centi: 1020,
-                color: format!("#{:02x}{:02x}{:02x}", color.r(), color.g(), color.b()),
-            }],
-            Some("typed_ui_event"),
-        );
-        frame.observe_interaction(
-            &id,
-            response.hovered(),
-            response.is_pointer_button_down_on(),
-        );
-        frame.resolve_geometry(&id, Some(row_source), Some(row_source));
-    }
-    if let (Some((label, action)), Some(v3_state)) = (deep_link, v3) {
-        let row_idx = menu.rows.len();
-        let row_source = (
-            menu.x + ROW_X,
-            top + ROW_Y + row_idx as f32 * ROW_HEIGHT,
-            ROW_WIDTH,
-            ROW_HEIGHT,
-        );
-        let physical = frame.rect(row_source.0, row_source.1, row_source.2, row_source.3);
-        let id = "inventory.item-menu.workshop";
-        let response = frame.interact(ui, id, physical);
-        if response.hovered() {
-            ui.painter().rect_filled(
-                physical,
-                CornerRadius::same((3.0 * s) as u8),
-                JADE_BTN_HOVER,
-            );
-        }
-        let color = if response.hovered() { GOLD_BRIGHT } else { CYAN_ENCHANT };
-        ui.painter().text(
-            physical.center(),
-            Align2::CENTER_CENTER,
-            label,
-            glass::font(frame, 9.8),
-            color,
-        );
-        if response.clicked() {
-            match action {
-                DeepLink::Equip(t) => v3_state.open_workshop_equip(t),
-                DeepLink::PetMount(t) => v3_state.open_workshop_pet_mount(t),
-                DeepLink::Tab(tab) => v3_state.open_workshop(tab),
-                DeepLink::Gacha => v3_state.open_gacha(),
-                DeepLink::SecretRealm => v3_state.open_secret_realm(),
+        entries.push(MenuEntry {
+            id: "inventory.item-menu.stall".into(),
+            label: xlqy_core::tr!("摆摊"),
+            accent: false,
+            action: EntryAction::OpenVending,
+        });
+        entries.push(MenuEntry {
+            id: "inventory.item-menu.recycle".into(),
+            label: xlqy_core::tr!("回收"),
+            accent: false,
+            action: EntryAction::OpenRecycle,
+        });
+        for row in &menu.rows {
+            if matches!(row.index, 0 | 1 | 2 | 4) {
+                continue;
             }
-            frame.events.push(UiEvent::CloseItemMenu);
+            entries.push(MenuEntry {
+                id: format!("inventory.item-menu.action.{}", row.index),
+                label: row.label,
+                accent: false,
+                action: EntryAction::Activate(row.index),
+            });
         }
-        frame.record(
-            id,
-            "inventory.item-menu",
-            UiNodeKind::Button,
-            row_source,
-            vec![glass::text_trace(label, id, 9.8, color)],
-            Some("typed_ui_event"),
-        );
+    } else {
+        for row in &menu.rows {
+            entries.push(MenuEntry {
+                id: format!("inventory.item-menu.action.{}", row.index),
+                label: row.label,
+                accent: false,
+                action: EntryAction::Activate(row.index),
+            });
+        }
+        if let Some((label, link)) = deep_link {
+            entries.push(MenuEntry {
+                id: "inventory.item-menu.workshop".into(),
+                label,
+                accent: true,
+                action: EntryAction::DeepLink(link),
+            });
+        }
     }
-    let clicked_outside = ui.input(|input| {
-        input.pointer.any_click()
-            && input
-                .pointer
-                .latest_pos()
-                .is_some_and(|position| !rect.contains(position))
-    });
-    if clicked_outside || ui.input(|input| input.key_pressed(egui::Key::Escape)) {
+
+    let source = context_menu::menu_source(menu.x, menu.y, entries.len());
+    frame.interactive_rects.push(frame.plane.rect);
+    let rect = context_menu::paint_menu_panel(
+        ui,
+        frame,
+        source,
+        "inventory.item-menu",
+        "modal_item_menu",
+    );
+
+    for (position, entry) in entries.into_iter().enumerate() {
+        let response = context_menu::paint_menu_row(
+            ui,
+            frame,
+            source,
+            position,
+            &entry.id,
+            "inventory.item-menu",
+            entry.label,
+            entry.accent,
+            true,
+        );
+        if response.clicked() {
+            match entry.action {
+                EntryAction::Activate(index) => {
+                    frame.events.push(UiEvent::ActivateItemMenu(index));
+                }
+                EntryAction::DeepLink(link) => {
+                    if let Some(v3_state) = v3.as_deref_mut() {
+                        match link {
+                            DeepLink::Equip(t) => v3_state.open_workshop_equip(t),
+                            DeepLink::PetMount(t) => v3_state.open_workshop_pet_mount(t),
+                            DeepLink::Tab(tab) => v3_state.open_workshop(tab),
+                            DeepLink::Gacha => v3_state.open_gacha(),
+                            DeepLink::SecretRealm => v3_state.open_secret_realm(),
+                        }
+                    }
+                    frame.events.push(UiEvent::CloseItemMenu);
+                }
+                EntryAction::OpenVending => {
+                    frame.events.push(UiEvent::OpenWindow(WindowId::VendingSeller));
+                    frame.events.push(UiEvent::CloseItemMenu);
+                }
+                EntryAction::OpenRecycle => {
+                    frame.events.push(UiEvent::EquipmentRecycle(
+                        xlqy_core::equipment_recycle::EquipmentRecycleUiEvent::Open,
+                    ));
+                    frame.events.push(UiEvent::CloseItemMenu);
+                }
+            }
+        }
+    }
+
+    if context_menu::should_dismiss(ui, rect) {
         frame.events.push(UiEvent::CloseItemMenu);
     }
 }

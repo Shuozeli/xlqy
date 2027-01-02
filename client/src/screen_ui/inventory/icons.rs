@@ -204,7 +204,7 @@ pub(super) fn paint_hover_card(
     painter.rect_filled(
         rect,
         CornerRadius::same((5.0 * s) as u8),
-        Color32::from_rgba_premultiplied(10, 18, 22, 246),
+        Color32::from_rgb(10, 18, 22),
     );
     painter.rect_stroke(
         rect,
