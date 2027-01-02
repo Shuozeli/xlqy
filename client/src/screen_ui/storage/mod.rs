@@ -1,3 +1,4 @@
+mod controls;
 mod layout;
 mod tests;
 mod view;

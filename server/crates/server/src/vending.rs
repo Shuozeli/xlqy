@@ -16,8 +16,8 @@ pub const SOURCE_TRADE_LEVEL: u8 = 20;
 pub const SOURCE_MAX_UNIT_PRICE: u64 = crate::gold::SOURCE_MAX_GOLD;
 pub const SOURCE_SALE_FEE: u64 = 2;
 pub const SOURCE_SALE_FEE_SECONDS: u8 = 60;
-pub const SOURCE_NEAR_NPC_X: u16 = 128;
-pub const SOURCE_NEAR_NPC_Y: u16 = 64;
+pub const SOURCE_NEAR_PLAYER_X: u16 = 128;
+pub const SOURCE_NEAR_PLAYER_Y: u16 = 64;
 pub const SOURCE_VIEW_WIDTH: u16 = 1_024;
 pub const SOURCE_VIEW_HEIGHT: u16 = 768;
 pub const SOURCE_AD_MAX_CHARS: usize = 16;
@@ -78,7 +78,6 @@ pub fn delete_word(seller: &mut PlayerState, index: usize) -> VendingResult<()> 
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct StartProximity {
-    pub near_npc: bool,
     pub near_player: bool,
 }
 
@@ -139,15 +138,9 @@ pub fn start(player: &mut PlayerState, proximity: StartProximity, today: i32) ->
     if player.dead {
         return Err(VendingError("dead"));
     }
-    // SaleItem.cpp:38-98: without a licence the NPC and player distance
-    // checks come first, then level, PK mode, red name and the mount.
-    if !has_valid_license(player, today) {
-        if proximity.near_npc {
-            return Err(VendingError("too-close-to-npc"));
-        }
-        if proximity.near_player {
-            return Err(VendingError("too-close-to-player"));
-        }
+    // Only other players compete for stall space. NPCs include pets following the seller.
+    if proximity.near_player && !has_valid_license(player, today) {
+        return Err(VendingError("too-close-to-player"));
     }
     if player.level < SOURCE_TRADE_LEVEL {
         return Err(VendingError("level-too-low"));
@@ -412,27 +405,14 @@ mod tests {
     fn source_start_gates_and_license_proximity_exemption_are_authoritative() {
         let catalogue = catalogue();
         let mut seller = player("seller");
+        let crowded = StartProximity { near_player: true };
         assert_eq!(
-            start(
-                &mut seller,
-                StartProximity {
-                    near_npc: true,
-                    near_player: false,
-                },
-                20_000,
-            ),
-            Err(VendingError("too-close-to-npc"))
+            start(&mut seller, crowded, 20_000),
+            Err(VendingError("too-close-to-player"))
         );
+        assert!(!seller.on_sale);
         seller.inventory.bag[0] = Some(catalogue.new_slot(SOURCE_LICENSE_NAME, 1).unwrap());
-        start(
-            &mut seller,
-            StartProximity {
-                near_npc: true,
-                near_player: true,
-            },
-            20_000,
-        )
-        .unwrap();
+        start(&mut seller, crowded, 20_000).unwrap();
         assert!(seller.on_sale);
         stop(&mut seller);
         seller.pk = 1;
@@ -453,16 +433,13 @@ mod tests {
         // Arrange (SHOP-18, SaleItem.cpp:38-74)
         let mut seller = player("seller");
         seller.level = 1;
-        let near_npc = StartProximity {
-            near_npc: true,
-            near_player: false,
-        };
+        let crowded = StartProximity { near_player: true };
 
         // Act
-        let result = start(&mut seller, near_npc, 20_000);
+        let result = start(&mut seller, crowded, 20_000);
 
         // Assert
-        assert_eq!(result, Err(VendingError("too-close-to-npc")));
+        assert_eq!(result, Err(VendingError("too-close-to-player")));
     }
 
     #[test]

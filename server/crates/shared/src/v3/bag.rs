@@ -1,4 +1,4 @@
-//! XLQY 3.0 Infinite Categorized Bag (`item_uid`-keyed, zero 200-slot cap)
+//! XLQY 3.0 Infinite Categorized Bag (`item_uid`-keyed, independent of the ordinary bag cap)
 //! and 0%-tax traditional stall / direct trade helpers.
 //!
 //! Splits storage into two uncapped regions:

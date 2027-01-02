@@ -7,8 +7,6 @@ pub enum WebUiEvent {
     /// 记住登录状态 checkbox.
     ToggleRememberLogin,
     SubmitLogin,
-    /// 注册: create the account (`C2sRegister`), then continue like a login.
-    SubmitRegistration,
     SelectCharacter(u32),
     EnterGame,
     /// 返回登录: leave the world; the server saves when the socket closes.
@@ -36,6 +34,8 @@ pub enum GameEvent {
     TalkToNearby { index: u32 },
     /// 前往 the `index`-th 传送点.
     TravelToPortal { index: u32 },
+    RefreshGuide,
+    LandTravel(String),
     StopTravel,
     /// 其他地图: show `name`'s NPC table (empty closes it).
     BrowseMap { name: String },

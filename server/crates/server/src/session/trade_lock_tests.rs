@@ -157,7 +157,7 @@ fn a_new_character_killed_by_a_player_drops_nothing() {
     let killed = |drops: bool| {
         let mut player = character("新人", 0);
         player.honor_v2 = 30;
-        for slot in &mut player.inventory.bag[..4] {
+        for slot in player.inventory.bag.iter_mut().take(4) {
             *slot = Some(ItemSlot { name: "玉佩".into(), kind: 15, quantity: 1, ..ItemSlot::default() });
         }
         crate::death::apply_pvp_death_penalty(&mut player, true, 1, drops, || 1).dropped.len()

@@ -47,7 +47,14 @@ fn dropping_an_empty_slot_is_refused_locally() {
     let mut client = in_world(&[], &[]);
 
     // Act
-    let frames = item(&mut client, ItemAction::Drop { bag_slot: 9 });
+    let frames = item(
+        &mut client,
+        ItemAction::Discard {
+            bag_slot: 9,
+            guard: 123,
+            menu: false,
+        },
+    );
 
     // Assert
     assert!(frames.is_empty());

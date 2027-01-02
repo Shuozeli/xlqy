@@ -48,15 +48,13 @@ pub(crate) fn opens(intent: &ItemScriptUse) -> bool {
 /// onboarded character's bag, leaving 尺素仙笺 and the pack.
 pub(crate) fn replace_source_newcomer_equipment(player: &mut PlayerState) -> Result<usize> {
     let mut removed = 0;
-    for slot in &mut player.inventory.bag {
-        if slot
-            .as_ref()
-            .is_some_and(|item| item.kind <= LAST_EQUIPMENT_KIND)
-        {
-            *slot = None;
+    player.inventory.bag.edit_where(
+        |it| it.kind <= LAST_EQUIPMENT_KIND,
+        |cell| {
+            *cell = None;
             removed += 1;
-        }
-    }
+        },
+    );
     player.inventory.normalize_source_item_order();
     let mut kept = player
         .inventory

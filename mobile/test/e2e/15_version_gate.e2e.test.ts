@@ -44,12 +44,12 @@ describe('15 · Pre-login version gate (no logic update available)', () => {
     await harness.stop();
   }, 60_000);
 
-  it('TC-15.1: an outdated client never shows the login screen', async () => {
-    // Arrange: probe as LOGIN_VERSION 1.
+  it.each(['1', '2', '3'])('TC-15.1: login version %s never shows the login screen', async (version) => {
+    // Arrange: probe legacy, pre-expansion and bag-only protocols.
     await harness.launchApp({
       clearData: true,
       skipWaitLogin: true,
-      intentExtras: { probe_version: '1' },
+      intentExtras: { probe_version: version },
     });
 
     // Act
@@ -85,7 +85,7 @@ describe('15 · Pre-login version gate (no logic update available)', () => {
     expect(outdated.reasonText).toContain('过期');
   });
 
-  it('TC-15.2: the outdated screen points to the new APK and offers no download', async () => {
+  it('TC-15.2: the outdated screen offers recheck and a manual APK fallback', async () => {
     // Arrange
     await harness.launchApp({
       clearData: false,
@@ -102,9 +102,9 @@ describe('15 · Pre-login version gate (no logic update available)', () => {
           recheck: Boolean(document.querySelector('[data-hud-id="version.recheck"]')),
           updateNow: Boolean(document.querySelector('[data-hud-id="version.update_now"]')),
         }))()`);
-        return s.howTo ? s : null;
+        return s.howTo && !s.howTo.includes('正在检查更新') ? s : null;
       },
-      10_000,
+      45_000,
       'outdated screen text',
       60,
     );

@@ -99,6 +99,13 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
     );
 
     // TC-03.1: Virtual joystick drag with 40 consecutive frames of sprite_drawn === true (0 flicker!)
+    // Login can finish while the first actor texture is still decoding.
+    // Require it to appear before the swipe, then count every sample.
+    await harness.waitUntil(
+      async () => ((await harness.renderReport()).player?.sprite_drawn ? true : null),
+      12_000,
+      'hero sprite before joystick movement',
+    );
     const startSnap = await harness.snap();
     const startX = startSnap.hero.x as number;
     const startY = startSnap.hero.y as number;
@@ -154,14 +161,16 @@ describe('03 · Movement, 40-Frame Zero-Flicker, Mount Observer, Portal, Sit & G
 
     // Bare ground: a tap on a monster or an herb goes there (suite 22).
     const px = Number(preTapReport.viewportWidth) / Number(preTapReport.canvasWidth);
-    const bodies = ((preTapReport.entities ?? []) as any[]).map((e) => [e.view_x * px, e.view_y * px]);
+    // Clearance is in canvas units, like the actor positions. Convert
+    // only the chosen tap to device pixels, including on embedded displays.
+    const bodies = ((preTapReport.entities ?? []) as any[]).map((e) => [e.view_x, e.view_y]);
     const spot = [0.4, 0.45, 0.55, 0.6, 0.65]
       .flatMap((fx) => [0.3, 0.4, 0.6, 0.68].map((fy) => [fx, fy]))
-      .map(([fx, fy]) => [preTapReport.viewportWidth * fx, preTapReport.viewportHeight * fy])
+      .map(([fx, fy]) => [preTapReport.canvasWidth * fx, preTapReport.canvasHeight * fy])
       .map((at) => ({ at, room: Math.min(...bodies.map(([x, y]) => Math.hypot(x - at[0], y - 60 - at[1]))) }))
       .sort((m, n) => n.room - m.room)[0];
     expect(spot.room).toBeGreaterThan(120);
-    harness.adb('shell', 'input', 'tap', ...spot.at.map((n) => String(Math.round(n))));
+    harness.adb('shell', 'input', 'tap', ...spot.at.map((n) => String(Math.round(n * px))));
     await sleep(300);
     const postTapHero = (await harness.snap()).hero;
     expect(Math.hypot(postTapHero.x - preTapHero.x, postTapHero.y - preTapHero.y)).toBeLessThan(8);

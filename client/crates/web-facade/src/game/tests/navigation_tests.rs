@@ -380,3 +380,35 @@ fn an_enter_map_back_to_the_walk_start_is_adopted() {
     // Assert
     assert_eq!(client.game.navigator.position(), (1_000.0, 1_000.0));
 }
+
+#[test]
+fn blocked_navigation_publishes_the_reason_immediately() {
+    let mut client = in_world(&[NPC], &[]);
+    client.on_message(&crate::testing::assistant_snapshot(true));
+    let before = client.revision();
+    game(&mut client, GameEvent::TalkToNearby { index: 0 });
+    assert_eq!(notices(&client), ["挂机中，请先停止挂机再前往"]);
+    assert_ne!(before, client.revision());
+}
+
+#[test]
+fn skill_resync_replaces_prediction_only_on_its_own_map() {
+    use xlqy_wire::{MoveAck, MoveAckKind, MovePoint, MoveRejectReason, S2cKind};
+    let mut client = in_world(&[NPC, FAR], &[]);
+    let end = walked_with_accepted_checkpoints(&mut client);
+    let placement = |map: &str| S2cKind::MoveAck(MoveAck {
+        acked_client_move_seq: 0,
+        server_move_seq: 0,
+        server_time_ms: 123,
+        map_id: map.into(),
+        kind: MoveAckKind::Resync,
+        reason: MoveRejectReason::None,
+        position: MovePoint { x: 1000, y: 1000 },
+        direction: 0,
+        speed: 4,
+    });
+    client.receive_frame(placement("旧地图"));
+    assert_eq!(client.game.navigator.position().0, f32::from(end));
+    client.receive_frame(placement(MAP));
+    assert_eq!(client.game.navigator.position(), (1000.0, 1000.0));
+}

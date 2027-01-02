@@ -36,7 +36,7 @@ pub enum TradeIntent {
     Unlock,
     Confirm,
     Cancel,
-    AddItem { bag_slot: u8, offer_slot: u8 },
+    AddItem { bag_slot: u16, offer_slot: u8 },
     RemoveItem { offer_slot: u8 },
     SetGold { gold: u64 },
 }

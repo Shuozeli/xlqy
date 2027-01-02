@@ -6,7 +6,7 @@
 
 mod entities;
 mod equipment;
-mod hud;
+pub(super) mod hud;
 mod map;
 mod model;
 mod player;

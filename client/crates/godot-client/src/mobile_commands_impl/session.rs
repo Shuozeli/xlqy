@@ -45,7 +45,13 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
             session_events.push(xlqy_app::SessionEvent::BackToLogin);
         }
         "session_recheck_version" => {
-            crate::version_gate::start_probe();
+            // A retry from a usable login page must not close the form or
+            // start a public-server probe in single-player mode.
+            if crate::logic_update::retry()
+                && crate::version_gate::current_state().0 == crate::version_gate::STATE_OUTDATED
+            {
+                crate::version_gate::start_probe();
+            }
         }
         "session_switch_play_mode" => {
             session_events.push(xlqy_app::SessionEvent::SwitchPlayMode);

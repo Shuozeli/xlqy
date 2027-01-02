@@ -81,8 +81,8 @@ pub struct Walker {
     /// True while interpolating the most recent local route tick from
     /// `prev_tick_pos` to `pos`, including through the final arrival tick.
     pub tick_interpolating: bool,
-    /// Source ticks spent held at the confirmation leash since the last step.
-    pub leash_ticks: u32,
+    /// Retry state only for the current uninterrupted confirmation stall.
+    pub hold: xlqy_core::navigation::route_frame::RunHold,
     /// The path point of the leg being walked and its `GetDir`, taken where
     /// the leg starts and kept to its end like the source `m_Dir`.
     pub leg: Option<(Vec2, u8)>,
@@ -137,7 +137,7 @@ impl Default for Walker {
             tick_positions: Vec::new(),
             prev_tick_pos: Vec2::ZERO,
             tick_interpolating: false,
-            leash_ticks: 0,
+            hold: Default::default(),
             leg: None,
             run_direction: None,
             server_motion: None,
@@ -150,6 +150,16 @@ impl Default for Walker {
 }
 
 impl Walker {
+    /// A placement can interrupt a jump even at the last predicted point.
+    /// Clear the input lock together with the flight and its animation.
+    pub(crate) fn cancel_jump(&mut self) {
+        if self.jump.take().is_some() || self.control.in_flight() {
+            self.control.set_in_flight(false);
+            self.act.clear();
+            self.act_until = 0.0;
+        }
+    }
+
     /// Sub-tick visual position for 60/120 Hz rendering.
     ///
     /// Original C++ ran both `KmNpc::OnRun` and `Draw()` on a locked 40 ms

@@ -18,13 +18,15 @@ remote_dir=${XLQY_DIST_REMOTE_DIR:-xlqy-dist-deploy}
 domain=${XLQY_DL_DOMAIN:-dl.example.com}
 zone=${XLQY_DOMAIN_ZONE:-example.com}
 xlqy_dist=${XLQY_DIST:-$repo/dist/target/release/xlqy-dist}
-site= run_id= stage_flags= deploy_flags= root_pubs=
+site= run_id= previous_run= stage_flags= deploy_flags= root_pubs=
 
 while [ $# -gt 0 ]; do
   case $1 in
     --site) site=$2; shift 2 ;;
     --root-pub) root_pubs="$root_pubs --root-pub $2"; shift 2 ;;
     --run-id) run_id=$2; shift 2 ;;
+    --previous-run) previous_run=$2; shift 2 ;;
+    --with-mirrors) stage_flags="$stage_flags --with-mirrors"; shift ;;
     --host) host=$2; shift 2 ;;
     --remote-dir) remote_dir=$2; shift 2 ;;
     --domain) domain=$2; shift 2 ;;
@@ -37,6 +39,9 @@ done
 [ -n "$site" ] && [ -n "$root_pubs" ] || { echo "usage: $0 --site DIR --root-pub PUB [...]" >&2; exit 64; }
 [ -n "$run_id" ] || run_id=$(date -u +%Y%m%dT%H%M%SZ)
 
+case "$run_id$previous_run" in *[!a-zA-Z0-9_.-]*) echo "invalid release name" >&2; exit 64;; esac
+case "$run_id" in .|..) exit 64;; esac
+case "$previous_run" in .|..) exit 64;; esac
 stage_root=${XLQY_DEPLOY_STAGE:-$HOME/xlqy-dist-deploy/runs}
 staged=$stage_root/$run_id
 mkdir -p "$stage_root"
@@ -49,8 +54,13 @@ python3 "$here/xlqy_pages_deploy.py" stage --site "$site" --out "$staged" \
 echo "== transfer to $host:$remote_dir/runs/$run_id (tar over ssh; hard links kept)"
 bytes=$(du -sk "$staged" | cut -f1)
 start=$(date +%s)
-COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C "$staged" -cf - . |
-  ssh "$host" "set -e; mkdir -p '$remote_dir/runs/$run_id'; tar -C '$remote_dir/runs/$run_id' -xf -"
+if [ -n "$previous_run" ]; then
+  ssh "$host" "test ! -e '$remote_dir/runs/$run_id' && mkdir -p '$remote_dir/runs/$run_id'"
+  rsync -aH --checksum --link-dest="../$previous_run" "$staged/" "$host:$remote_dir/runs/$run_id/"
+else
+  COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -C "$staged" -cf - . |
+    ssh "$host" "set -e; mkdir -p '$remote_dir/runs/$run_id'; tar -C '$remote_dir/runs/$run_id' -xf -"
+fi
 end=$(date +%s)
 echo "   ${bytes} KiB on disk in $((end - start)) s"
 

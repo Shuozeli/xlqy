@@ -40,7 +40,10 @@ pub(crate) fn walk_system(
     // after DeleteSpcObj clears m_Object.
     if let Some((action, argument, _)) = walker.pending.as_ref() {
         let valid = FBS_WORLD.lock().unwrap().as_ref().is_none_or(|world| {
-            crate::entity_interaction::pending_entity_action_valid(world, action, argument)
+            // UI actions can create a placeholder before the first placement.
+            // Only a selected character's snapshot can establish target loss.
+            world.char.name.is_empty()
+                || crate::entity_interaction::pending_entity_action_valid(world, action, argument)
         });
         if !valid {
             walker.pending = None;

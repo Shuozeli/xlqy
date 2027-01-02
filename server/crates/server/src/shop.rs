@@ -770,7 +770,7 @@ pub(crate) fn source_sell_proceeds(
 
 pub fn sell(
     player: &mut PlayerState,
-    bag_slot: u8,
+    bag_slot: u16,
     quantity: u16,
     items: &ItemCatalogue,
 ) -> ShopResult<ShopTransaction> {

@@ -104,7 +104,7 @@ async fn production_e2e_inlay_preview_and_recycle_protection() -> Result<()> {
         .bag
         .iter()
         .position(|s| s.as_ref().is_some_and(|i| i.name == "闪电刀"))
-        .ok_or_else(|| anyhow!("missing 闪电刀"))? as u8;
+        .ok_or_else(|| anyhow!("missing 闪电刀"))? as u16;
     client
         .send(C2sMsg::MoveItem {
             from_container: ItemContainer::Bag,

@@ -38,7 +38,7 @@ fn player(life_max: i32, bag: &[&str]) -> PlayerState {
     player
 }
 
-fn use_bag(player: &mut PlayerState, slot: u8) -> [i32; 3] {
+fn use_bag(player: &mut PlayerState, slot: u16) -> [i32; 3] {
     let outcome = use_item(player, catalogue(), ItemContainer::Bag, slot, 20_000)
         .expect("potion use accepted");
     outcome.resources_pending

@@ -54,6 +54,7 @@ fn vending_crafting_and_item_use_do_not_synthetically_suspend_on_normal() {
             }
             "crafting" => {
                 player.pending_craft = Some(PendingCraft {
+                    discard_guard: 0,
                     ticks_remaining: 2,
                     ..Default::default()
                 })

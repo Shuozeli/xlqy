@@ -1611,7 +1611,7 @@ def window(browser: GameBrowser, name: str, control: str, opened: bool = True) -
 
 
 def starter_pet_transfer_plan(
-    inventory: dict, bag_capacity: int = 200
+    inventory: dict, bag_capacity: int = 1000
 ) -> tuple[dict, int]:
     """Return the equipped starter pet and a reversible empty bag slot."""
     equipped = [item for item in inventory["equip"] if item["index"] == 9]

@@ -90,20 +90,24 @@ pub enum ClientCommand {
         points: u8,
     },
     Equip {
-        bag_slot: u8,
+        bag_slot: u16,
     },
     Unequip {
         equip_slot: EquipSlot,
     },
     MoveBagItem {
-        from: u8,
-        to: u8,
+        from: u16,
+        to: u16,
     },
     MoveItem {
         from_container: u8,
-        from: u8,
+        from: u16,
         to_container: u8,
-        to: u8,
+        to: u16,
+    },
+    StoreBatch {
+        deposit: bool,
+        picks: Vec<(u16, u64)>,
     },
     TransferStoreGold {
         amount: i64,
@@ -122,13 +126,13 @@ pub enum ClientCommand {
     SellItem {
         shop_id: String,
         npc_id: String,
-        bag_slot: u8,
+        bag_slot: u16,
         quantity: u16,
     },
     ItemService {
         service: ShopItemService,
         container: u8,
-        slot: u8,
+        slot: u16,
         all_items: bool,
         shop_id: String,
         npc_id: String,
@@ -147,6 +151,7 @@ pub enum ClientCommand {
         expected_unit_price: u64,
     },
     Craft {
+        discard_guard: u64,
         action: u8,
         recipe: String,
         quantity: u8,
@@ -158,30 +163,32 @@ pub enum ClientCommand {
     SortBag,
     /// Split `quantity` off a bag stack into the empty bag slot `to_slot`.
     SplitItem {
-        from_slot: u8,
+        from_slot: u16,
         quantity: u16,
-        to_slot: u8,
+        to_slot: u16,
     },
     /// Authoritative `C2sItemCommand` (`common.fbs::ItemCommand`:
     /// 1=Bind, 2=RenamePet, 3=Lock, 4=Unlock, 5=ReleasePet).
     ItemCommand {
+        discard_guard: u64,
         command: u8,
         container: u8,
-        slot: u8,
+        slot: u16,
         value: String,
     },
     /// Source KmEquip::DropItem confirm: destroy a whole bag stack.
     DropItem {
-        bag_slot: u8,
+        discard_guard: u64,
+        bag_slot: u16,
         quantity: u16,
     },
     UseBagItem {
-        bag_slot: u8,
+        bag_slot: u16,
     },
     /// 批量使用: `quantity` uses of one bag stack; the server stops earlier
     /// when the stack, the level or the bag room runs out.
     UseBagItems {
-        bag_slot: u8,
+        bag_slot: u16,
         quantity: u16,
     },
     UseQuickItem {

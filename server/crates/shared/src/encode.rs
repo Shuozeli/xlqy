@@ -172,6 +172,8 @@ use crate::proto::wrapper::xlqy3::proto::{
     C2sSkillCommandArgs,
     C2sSortBag,
     C2sSortBagArgs,
+    C2sStoreBatch,
+    C2sStoreBatchArgs,
     C2sSplitItem,
     C2sSplitItemArgs,
     C2sStand,
@@ -893,15 +895,16 @@ fn build_status_effects<'fbb>(
     out
 }
 
-fn build_item_slots<'fbb>(
+fn build_item_slots<'fbb, 'a>(
     fbb: &mut FlatBufferBuilder<'fbb>,
-    slots: &[Option<ModelItemSlot>],
+    slots: impl IntoIterator<Item=&'a Option<ModelItemSlot>>,
 ) -> Vec<WIPOffset<GenItemSlot<'fbb>>> {
     // Every empty slot refers to one shared empty ItemSlot table: a player's
-    // ~250 fixed slots are mostly empty, and FlatBuffers vectors may point
+    // fixed slots are mostly empty, and FlatBuffers vectors may point
     // at the same table, so readers decode exactly the same values.
     let mut empty = None;
-    let mut out = Vec::with_capacity(slots.len());
+    let slots = slots.into_iter();
+    let mut out = Vec::with_capacity(slots.size_hint().0);
     for slot in slots {
         match slot {
             Some(item) => out.push(build_item_slot(fbb, item)),
@@ -925,7 +928,7 @@ pub fn spring_heal_fields(item: &ModelItemSlot) -> (i32, u16) {
         .map_or((0, 0), |display| (display.heal, display.interval_secs))
 }
 
-fn build_item_slot<'fbb>(
+pub(crate) fn build_item_slot<'fbb>(
     fbb: &mut FlatBufferBuilder<'fbb>,
     item: &ModelItemSlot,
 ) -> WIPOffset<GenItemSlot<'fbb>> {
@@ -946,6 +949,7 @@ fn build_item_slot<'fbb>(
     GenItemSlot::create(
         fbb,
         &GenItemSlotArgs {
+            discard_guard: item.discard_guard(),
             name: Some(name),
             quantity: item.quantity,
             enchant: item.enchant,
@@ -1098,10 +1102,15 @@ fn model_inventory(value: WrapperInventory<'_>) -> ModelInventory {
             .equip()
             .map(|items| items.iter().map(model_item_slot).collect())
             .unwrap_or_default(),
-        bag: value
-            .bag()
-            .map(|items| items.iter().map(model_item_slot).collect())
-            .unwrap_or_default(),
+        bag: {
+            let mut slots: crate::slot_pages::SlotPages = value
+                .bag()
+                .into_iter()
+                .flat_map(|v| v.iter().map(model_item_slot))
+                .collect();
+            slots.resize(slots.len().max(ModelInventory::BAG_SLOTS), None);
+            slots.into()
+        },
         quick: value
             .quick()
             .map(|items| items.iter().map(model_item_slot).collect())
@@ -1118,10 +1127,15 @@ fn model_inventory(value: WrapperInventory<'_>) -> ModelInventory {
             .sale()
             .map(|items| items.iter().map(model_item_slot).collect())
             .unwrap_or_default(),
-        store: value
-            .store()
-            .map(|items| items.iter().map(model_item_slot).collect())
-            .unwrap_or_default(),
+        store: {
+            let mut slots: crate::slot_pages::SlotPages = value
+                .store()
+                .into_iter()
+                .flat_map(|v| v.iter().map(model_item_slot))
+                .collect();
+            slots.resize(slots.len().max(ModelInventory::STORE_SLOTS), None);
+            slots.into()
+        },
         trade: value
             .trade()
             .map(|items| items.iter().map(model_item_slot).collect())
@@ -2031,11 +2045,13 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
             weapon_appearance,
         } => {
             let equip_offsets = build_item_slots(fbb, &inv.equip);
-            let bag_offsets = build_item_slots(fbb, &inv.bag);
+            let bag_end = inv.bag.iter().rposition(Option::is_some).map_or(0, |i| i + 1);
+            let bag_offsets = build_item_slots(fbb, inv.bag.iter().take(bag_end));
             let quick_offsets = build_item_slots(fbb, &inv.quick);
             let craft_offsets = build_item_slots(fbb, &inv.craft);
             let sale_offsets = build_item_slots(fbb, &inv.sale);
-            let store_offsets = build_item_slots(fbb, &inv.store);
+            let store_end = inv.store.iter().rposition(Option::is_some).map_or(0, |i| i + 1);
+            let store_offsets = build_item_slots(fbb, inv.store.iter().take(store_end));
             let trade_offsets = build_item_slots(fbb, &inv.trade);
             let equip = fbb.create_vector(&equip_offsets);
             let bag = fbb.create_vector(&bag_offsets);
@@ -2063,6 +2079,8 @@ fn build_s2c_into(fbb: &mut FlatBufferBuilder, msg: &S2cMsg) {
                 fbb,
                 &S2cInventoryArgs {
                     inventory: Some(inventory),
+                    changes: None,
+                    revision: 0,
                     gold: *gold,
                     store_gold: *store_gold,
                     item_gold: *item_gold,
@@ -4294,6 +4312,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 .msg_as_c2s_drop_item()
                 .ok_or_else(|| anyhow!("missing C2sDropItem"))?;
             Ok(C2sMsg::DropItem {
+                discard_guard: m.discard_guard(),
                 bag_slot: m.bag_slot(),
                 quantity: m.quantity(),
             })
@@ -4320,6 +4339,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                     .unwrap_or(u8::MAX)
             };
             Ok(C2sMsg::Craft {
+                discard_guard: m.discard_guard(),
                 action,
                 recipe,
                 quantity: m.quantity(),
@@ -4387,6 +4407,7 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 .msg_as_c2s_item_command()
                 .ok_or_else(|| anyhow!("missing C2sItemCommand"))?;
             Ok(C2sMsg::ItemCommand {
+                discard_guard: m.discard_guard(),
                 command: ModelItemCommand::from_u8(m.command().0),
                 container: ModelItemContainer::from_u8(m.container().0),
                 slot: m.slot(),
@@ -4445,6 +4466,17 @@ pub fn decode_c2s(buf: &[u8]) -> Result<C2sMsg> {
                 .msg_as_c2s_sort_bag()
                 .ok_or_else(|| anyhow!("missing C2sSortBag"))?;
             Ok(C2sMsg::SortBag)
+        }
+        AnyC2s::C2sStoreBatch => {
+            let m = wrapper.msg_as_c2s_store_batch().ok_or_else(|| anyhow!("missing C2sStoreBatch"))?;
+            let (slots, guards) = (m.slots(), m.guards());
+            if slots.is_empty() || slots.len() > ModelInventory::STORE_BATCH_LIMIT || slots.len() != guards.len() {
+                return Err(anyhow!("invalid storage selection"));
+            }
+            Ok(C2sMsg::StoreBatch {
+                deposit: m.deposit(),
+                picks: slots.iter().zip(guards.iter()).collect(),
+            })
         }
         AnyC2s::C2sSplitItem => {
             let m = wrapper
@@ -5168,6 +5200,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             let inner = C2sLogin::create(
                 fbb,
                 &C2sLoginArgs {
+                    inventory_deltas: false,
                     account: Some(a),
                     password: Some(p),
                     version: *version,
@@ -5190,6 +5223,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             let inner = C2sRegister::create(
                 fbb,
                 &C2sRegisterArgs {
+                    inventory_deltas: false,
                     account: Some(a),
                     password: Some(p),
                     version: *version,
@@ -5769,10 +5803,15 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             );
             (AnyC2s::C2sUseItem, inner.as_union_value())
         }
-        C2sMsg::DropItem { bag_slot, quantity } => {
+        C2sMsg::DropItem {
+            bag_slot,
+            quantity,
+            discard_guard,
+        } => {
             let inner = C2sDropItem::create(
                 fbb,
                 &C2sDropItemArgs {
+                    discard_guard: *discard_guard,
                     bag_slot: *bag_slot,
                     quantity: *quantity,
                 },
@@ -5780,6 +5819,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             (AnyC2s::C2sDropItem, inner.as_union_value())
         }
         C2sMsg::Craft {
+            discard_guard,
             action,
             recipe,
             quantity,
@@ -5793,6 +5833,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             let inner = C2sCraft::create(
                 fbb,
                 &C2sCraftArgs {
+                    discard_guard: *discard_guard,
                     operation: Some(operation),
                     output_item: Some(legacy_recipe),
                     action: *action,
@@ -5904,6 +5945,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             (AnyC2s::C2sItemService, inner.as_union_value())
         }
         C2sMsg::ItemCommand {
+            discard_guard,
             command,
             container,
             slot,
@@ -5913,6 +5955,7 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
             let inner = C2sItemCommand::create(
                 fbb,
                 &C2sItemCommandArgs {
+                    discard_guard: *discard_guard,
                     command: GenItemCommand(*command as u8),
                     container: GenItemContainer(*container as u8),
                     slot: *slot,
@@ -6003,6 +6046,13 @@ fn build_c2s_into(fbb: &mut FlatBufferBuilder, msg: &C2sMsg, catalogue_hash: u64
         C2sMsg::SortBag => {
             let inner = C2sSortBag::create(fbb, &C2sSortBagArgs {});
             (AnyC2s::C2sSortBag, inner.as_union_value())
+        }
+        C2sMsg::StoreBatch { deposit, picks } => {
+            let (slots, guards): (Vec<_>, Vec<_>) = picks.iter().copied().unzip();
+            let slots = Some(fbb.create_vector(&slots));
+            let guards = Some(fbb.create_vector(&guards));
+            let inner = C2sStoreBatch::create(fbb, &C2sStoreBatchArgs { deposit: *deposit, slots, guards });
+            (AnyC2s::C2sStoreBatch, inner.as_union_value())
         }
         C2sMsg::SplitItem {
             from_slot,
@@ -7211,7 +7261,12 @@ pub fn decode_s2c(buf: &[u8]) -> Result<S2cMsg> {
             let m = wrapper
                 .msg_as_s2c_inventory()
                 .ok_or_else(|| anyhow!("missing S2cInventory"))?;
-            let inventory = m.inventory().map(model_inventory).unwrap_or_default();
+            if m.changes().is_some() || m.revision() != 0 {
+                return Err(anyhow!("inventory patch requires a connection baseline"));
+            }
+            let inventory = model_inventory(
+                m.inventory().ok_or_else(|| anyhow!("missing inventory baseline"))?,
+            );
             Ok(S2cMsg::Inventory {
                 inv: inventory,
                 gold: m.gold(),
@@ -10102,6 +10157,18 @@ mod tests {
     }
 
     #[test]
+    fn store_batch_preserves_high_slots_and_rejects_oversized_vectors() {
+        let picks = vec![(0, 42), (1999, u64::MAX)];
+        let msg = C2sMsg::StoreBatch { deposit: false, picks: picks.clone() };
+        let C2sMsg::StoreBatch { deposit, picks: decoded } = decode_c2s(&encode_c2s(&msg)).unwrap() else { panic!() };
+        assert!(!deposit);
+        assert_eq!(decoded, picks);
+        for picks in [vec![], vec![(1, 1); 41]] {
+            assert!(decode_c2s(&encode_c2s(&C2sMsg::StoreBatch { deposit: true, picks })).is_err());
+        }
+    }
+
+    #[test]
     fn inventory_mutations_are_typed_round_trips() {
         let messages = [
             C2sMsg::Equip { bag_slot: 7 },
@@ -10128,6 +10195,7 @@ mod tests {
                 to_slot: 8,
             },
             C2sMsg::DropItem {
+                discard_guard: 987,
                 bag_slot: 8,
                 quantity: 3,
             },
@@ -10194,12 +10262,14 @@ mod tests {
                     C2sMsg::DropItem {
                         bag_slot: a,
                         quantity: b,
+                        discard_guard: e,
                     },
                     C2sMsg::DropItem {
                         bag_slot: c,
                         quantity: d,
+                        discard_guard: f,
                     },
-                ) => assert_eq!((a, b), (c, d)),
+                ) => assert_eq!((a, b, e), (c, d, f)),
                 pair => panic!("unexpected inventory round trip: {pair:?}"),
             }
         }
@@ -10249,34 +10319,45 @@ mod tests {
                 npc_id: "entity/npc-spawn/杭州城/药铺郎中".into(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: 0,
                 command: ModelItemCommand::Bind,
                 container: ModelItemContainer::Bag,
                 slot: 3,
                 value: String::new(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: 0,
                 command: ModelItemCommand::RenamePet,
                 container: ModelItemContainer::Bag,
                 slot: 4,
                 value: "小灵".into(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: 0,
                 command: ModelItemCommand::ReleasePet,
                 container: ModelItemContainer::Cursor,
                 slot: 0,
                 value: String::new(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: 0,
                 command: ModelItemCommand::Lock,
                 container: ModelItemContainer::Unspecified,
                 slot: 0,
                 value: "secret".into(),
             },
             C2sMsg::ItemCommand {
+                discard_guard: u64::MAX,
                 command: ModelItemCommand::Destroy,
                 container: ModelItemContainer::Bag,
                 slot: 6,
                 value: String::new(),
+            },
+            C2sMsg::Craft {
+                discard_guard: u64::MAX,
+                action: 20,
+                recipe: String::new(),
+                quantity: 1,
             },
             C2sMsg::CraftPrompt { action: 14 },
             C2sMsg::CraftPrompt { action: 15 },
@@ -10489,6 +10570,7 @@ mod tests {
         ));
 
         let request = C2sMsg::Craft {
+            discard_guard: 0,
             action: 0,
             recipe: "新手木冠".into(),
             quantity: 1,
@@ -10578,7 +10660,7 @@ mod tests {
             quantity: 2,
             ..ModelItemSlot::default()
         });
-        inv.store[63] = Some(ModelItemSlot {
+        inv.store[1999] = Some(ModelItemSlot {
             name: "仓库凭证".into(),
             quantity: 1,
             ..ModelItemSlot::default()
@@ -10624,7 +10706,7 @@ mod tests {
                 inv.store.len(),
                 inv.trade.len(),
             ),
-            (10, ModelInventory::BAG_SLOTS, 5, 32, 64, 64, 24)
+            (10, ModelInventory::BAG_SLOTS, 5, 32, 64, ModelInventory::STORE_SLOTS, 24)
         );
         assert!(inv.bag[6].is_none());
         assert_eq!(
@@ -10634,7 +10716,7 @@ mod tests {
             Some(("止血草", 2)),
         );
         assert_eq!(
-            inv.store[63]
+            inv.store[1999]
                 .as_ref()
                 .map(|item| (item.name.as_str(), item.quantity)),
             Some(("仓库凭证", 1)),

@@ -54,12 +54,8 @@ impl BagFilter {
     }
 }
 
-/// Build Scheme A unified grid:
-///    - In `全部` view with empty search: Page 0 preserves TRUE 40-slot spatial
-///      slot memory for all native bag items (`local == inst.i`), so dragging or
-///      unequipping stays exactly where placed! V3 equips & stacks fill free cells
-///      after native slots and spill onto Pages 1..N in RPG semantic order.
-///    - In filtered tabs or keyword search: compact RPG-semantically-sorted view.
+/// Unfiltered pages retain every native slot. V3 items fill visible gaps,
+/// then overflow into their own pages. Searches return compact matches.
 pub(super) fn page_slots<'a>(
     world: &'a xlqy_core::WorldSnapshot,
     view: &'a xlqy_core::InventoryView,
@@ -83,7 +79,7 @@ pub(super) fn page_slots<'a>(
                 .iter()
                 .find(|c| c.index == inst.i)
                 .is_some_and(|c| c.item.is_none());
-            if carried_away {
+            if carried_away || !(0..NATIVE_BAG_SLOTS as i64).contains(&inst.i) {
                 return false;
             }
             let cat = bag_item_category(world, inst);
@@ -108,13 +104,7 @@ pub(super) fn page_slots<'a>(
     let mut paged_slots: Vec<Option<UnifiedEntry<'_>>> = Vec::new();
     if spatial_all_mode {
         // Preserve exact spatial slot positions for all native bag items across pages.
-        let max_native_slot = native_rows
-            .iter()
-            .map(|(idx, ..)| *idx + 1)
-            .max()
-            .unwrap_or(0);
-        let spatial_len = max_native_slot.max(GRID_SLOTS);
-        paged_slots.resize_with(spatial_len, || None);
+        paged_slots.resize_with(NATIVE_BAG_SLOTS, || None);
         for (slot_idx, category, _, _, item_view) in native_rows {
             paged_slots[slot_idx] = Some(UnifiedEntry::NativeBag {
                 slot_idx,

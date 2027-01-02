@@ -1746,11 +1746,17 @@ journal under `files/logic/`.
   launch extras, which `getCommandLine()` turns back into the same
   parameters (the E2E port and server in debug builds). During play the download finishes silently and
   the next start loads it. When the server rejects the client version and
-  no update can be installed, the outdated screen still asks for the new
-  APK (suite 15).
+  no update can be installed, the outdated screen also offers manual
+  installation over the existing APK (suite 15).
+- **Retry.** Login and the outdated screen show classified failures with
+  recovery steps. Raw network errors and local paths stay out of the UI.
+  「重新检测」 checks the signed channel again with a fresh progress tracker
+  and reuses verified files. Only the outdated screen also probes the game
+  server. Checks, downloads and pending restarts reject duplicate requests.
+  A failed boot remains blocked while a later build can still install.
 - **Status.** The debug E2E `/health` reports `logicSeq` (running logic
   build) and `logicUpdate` (`off`, `checking`, `downloading`, `latest`,
-  `ready`, `apk_too_old`, `failed`).
+  `ready`, `apk_too_old`, `rolled_back`, `failed`).
 
 ### 13.3 Publishing a logic update
 
@@ -1791,7 +1797,10 @@ server has yet another one, it sends it, as before.
   a real signed `file://` site: install and activate, already running, a bad
   version never reinstalled, the running version kept through the install
   after a rollback, `apk_too_old`, an unreachable mirror and a site signed
-  by another root.
+  by another root. Retry tests cover interrupted transfers, duplicate
+  requests, error redaction and recovery with a newer signed build.
+- `godot --headless --path mobile/godot --script ../test/update_actions.gd`
+  exercises the update controls with simulated bridge snapshots.
 - `mobile/test/pack`: the APK records its shell and logic build.
 - **Suite 33** (`33_catalogue_memory.e2e.test.ts`) counts the bytes of each
   connection to a server with other data: the catalogue comes once, not at the
@@ -1809,7 +1818,9 @@ server has yet another one, it sends it, as before.
   TC-16.3 publishes build 4 for the next `ANDROID_SHELL`: the app reports
   `apk_too_old` and stays on 2. TC-16.4 leaves an update in the app that is
   not newer than the APK's logic: Boot forgets it and runs the APK's logic.
-  TC-16.5 then publishes build 5, which installs as usual.
+  TC-16.5 then publishes build 5, which installs as usual. TC-16.6 takes
+  the test mirror offline, verifies the network error and taps 「重新检测」
+  after publishing build 6 to verify the install and restart.
   The E2E build has no backup mirror, so no suite ever reaches a real host.
   Godot's Android export plugin stops the adb server when it exits, which
   drops every port reverse, so the mirror builds its bundle before it

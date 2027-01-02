@@ -12,7 +12,7 @@ pub fn slot(index: usize) -> (f32, f32, f32, f32) {
     let row = index / 8;
     (
         7.0 + column as f32 * 37.0,
-        58.0 + row as f32 * 37.0,
+        106.0 + row as f32 * 37.0,
         35.0,
         35.0,
     )

@@ -3514,7 +3514,20 @@ fn source_reward_log_rejects_duplicates_until_matching_del_task_log() {
             None,
         );
         let reward = || vec![argument("integer", "7", serde_json::Value::from(7))];
+        for _ in 0..2 {
+            assert!(matches!(host.plan_reward([0, 7, 0, 0]), RewardClaim::Record(_)));
+        }
+        assert_eq!(host.rewards.as_deref().unwrap().task_reward_count(), 0);
+        assert!(host.effects.system_messages.is_empty());
+        assert!(host.apply_reward(Some([1, 0, 0, 0]), |_| {
+            anyhow::bail!("grant refused")
+        }).is_err());
+        assert_eq!(host.rewards.as_deref().unwrap().task_reward_count(), 0);
         invoke_player_host(&mut host, &mut variables, "AddNumen", reward());
+        for _ in 0..2 {
+            assert!(matches!(host.plan_reward([0, 7, 0, 0]), RewardClaim::Duplicate));
+        }
+        assert!(host.effects.system_messages.is_empty());
         invoke_player_host(&mut host, &mut variables, "AddNumen", reward());
         assert_eq!(host.player.numen, 7);
         assert!(host.effects.state_changed);

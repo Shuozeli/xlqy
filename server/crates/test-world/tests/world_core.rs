@@ -108,7 +108,7 @@ fn validation_aggregates_identity_catalogue_and_layout_failures() {
     world.accounts[0].characters[0]
         .bag
         .push(xlqy3_test_world::BagItemSeed {
-            slot: 200,
+            slot: 1000,
             item: "不存在物品".to_string(),
             wear: None,
             quantity: 0,
@@ -638,7 +638,7 @@ fn compact_bag_ranges_validate_capacity_and_overlap_without_expanding_json() {
     character.bag.clear();
     character.bag_ranges.push(BagRangeSeed {
         first_slot: 0,
-        last_slot: 199,
+        last_slot: 999,
         wear: None,
         item: "金鳞刀".into(),
         quantity: 1,
@@ -657,7 +657,7 @@ fn compact_bag_ranges_validate_capacity_and_overlap_without_expanding_json() {
     world.accounts[0].characters[0]
         .bag
         .push(xlqy3_test_world::BagItemSeed {
-            slot: 199,
+            slot: 999,
             item: "金鳞刀".into(),
             wear: None,
             quantity: 1,

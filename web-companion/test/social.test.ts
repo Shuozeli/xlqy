@@ -106,6 +106,7 @@ describe('social and config projections', () => {
       map_loaded: true,
       map_npcs: [],
       nearby: [],
+      guide: [],
       portals: [],
       maps: ['天目山', '花雨洞'],
       browse_map: '花雨洞',

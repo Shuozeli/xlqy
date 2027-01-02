@@ -39,7 +39,7 @@ impl V3RuntimeService {
         npc_class: u8,
         now_ms: u64,
         rng: &mut R,
-    ) -> Option<String> {
+    ) -> Option<xlqy3_shared::models::S2cMsg> {
         self.ensure_player_record(player);
         let name = player.name.clone();
         let pet = crate::pets::pet_out(player).map(str::to_owned);
@@ -65,25 +65,30 @@ impl V3RuntimeService {
                 player.numen = player
                     .numen
                     .saturating_add(outcome.auto_recycled.numen_gained as i32);
-                notice = Some(xlqy3_shared::tr!(
+                let text = xlqy3_shared::tr!(
                     "【自动回收】击杀「{}」掉落装备已回收，获得 {} 钱、{} 元神",
                     npc_name,
                     xlqy3_shared::v3::currency::format_money_zh(outcome.auto_recycled.money_gained),
                     outcome.auto_recycled.numen_gained
-                ));
-                if rec.filter_news != crate::v3_store::FilterNews::Known {
+                );
+                // Keep the one-time explanation visible even with gains hidden.
+                notice = Some(if rec.filter_news != crate::v3_store::FilterNews::Known {
                     rec.filter_news = crate::v3_store::FilterNews::Known;
-                    notice = notice.map(|text| text + xlqy3_shared::tr!("。宝器及以下的装备默认自动回收，想留下就到背包的「滤装」里改"));
-                }
+                    xlqy3_shared::chat_channel::system_text(
+                        text + xlqy3_shared::tr!("。宝器及以下的装备默认自动回收，想留下就到背包的「滤装」里改"),
+                    )
+                } else {
+                    xlqy3_shared::chat_channel::gain(text)
+                });
             } else if let Some(eq) = outcome.kept_equipment.first() {
                 let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
-                notice = Some(xlqy3_shared::tr!(
+                notice = Some(xlqy3_shared::chat_channel::system_text(xlqy3_shared::tr!(
                     "【极品掉落】击杀「{}」获得「{}」（词条{}条，金词条{}条），已存入背包！",
                     npc_name,
                     eq.name,
                     eq.affixes.len(),
                     gold_cnt
-                ));
+                )));
             }
             leave_soul(&mut rec.bag, map_name, rng);
             self.unsaved.record(&rec);

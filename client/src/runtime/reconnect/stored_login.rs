@@ -76,13 +76,9 @@ fn store(text: Option<&str>) {
     crate::net::desktop_shell::store(xlqy_desktop_shell::StoredValue::Login, text);
 }
 
-/// Tell the server to forget `token`: on the open game socket, or on a
-/// short-lived one when no game connection is open (the login screen).
+/// The game socket may be cancelled in the same turn. Revoke independently.
 pub(crate) fn revoke(token: &ResumeToken) {
     let frame = xlqy_wire::resume_link::encode_revoke(&token.0);
-    if crate::net::try_send_bytes(&frame).is_ok() {
-        return;
-    }
     #[cfg(target_arch = "wasm32")]
     revoke_on_own_socket(frame);
     #[cfg(not(target_arch = "wasm32"))]
@@ -110,15 +106,20 @@ thread_local! {
 #[cfg(target_arch = "wasm32")]
 fn revoke_on_own_socket(frame: Vec<u8>) {
     use wasm_bindgen::{closure::Closure, JsCast};
-    let Ok(socket) = web_sys::WebSocket::new(crate::runtime_config::asset_urls::ws_url()) else {
+    let Ok(socket) = web_sys::WebSocket::new_with_str(
+        crate::runtime_config::asset_urls::ws_url(),
+        engine_wire::protocol::SUBPROTOCOL,
+    ) else {
         return;
     };
     socket.set_binary_type(web_sys::BinaryType::Arraybuffer);
     let open_socket = socket.clone();
-    let mut pending_frame = Some(frame);
+    let mut pending_frame = Some(engine_wire::envelope::wrap_game(frame));
     let on_open = Closure::<dyn FnMut()>::new(move || {
         if let Some(bytes) = pending_frame.take() {
-            let _ = open_socket.send_with_u8_array(&bytes);
+            if open_socket.protocol() == engine_wire::protocol::SUBPROTOCOL {
+                let _ = open_socket.send_with_u8_array(&bytes);
+            }
         }
         open_socket.set_onopen(None);
         // The revoke is never answered; close once it is flushed.

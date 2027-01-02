@@ -110,23 +110,23 @@ impl WebFacade {
 
     /// 背包 `bag_slot` -> quick-item slot `quick_slot` (0..4). The server keeps
     /// only usable items there (`quick-items-only`, answered as a notice).
-    pub fn move_bag_to_quick(&mut self, bag_slot: u8, quick_slot: u8) {
+    pub fn move_bag_to_quick(&mut self, bag_slot: u16, quick_slot: u8) {
         if usize::from(quick_slot) < QUICK_ITEM_SLOTS {
             self.client.send_hero_command(ClientCommand::MoveItem {
                 from_container: CONTAINER_BAG,
                 from: bag_slot,
                 to_container: CONTAINER_QUICK,
-                to: quick_slot,
+                to: quick_slot.into(),
             });
         }
     }
 
     /// Quick-item slot `quick_slot` -> 背包 `bag_slot`.
-    pub fn move_quick_to_bag(&mut self, quick_slot: u8, bag_slot: u8) {
+    pub fn move_quick_to_bag(&mut self, quick_slot: u8, bag_slot: u16) {
         if usize::from(quick_slot) < QUICK_ITEM_SLOTS {
             self.client.send_hero_command(ClientCommand::MoveItem {
                 from_container: CONTAINER_QUICK,
-                from: quick_slot,
+                from: quick_slot.into(),
                 to_container: CONTAINER_BAG,
                 to: bag_slot,
             });

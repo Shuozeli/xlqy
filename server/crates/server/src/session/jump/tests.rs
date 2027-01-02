@@ -457,7 +457,7 @@ fn a_landed_flight_stands_one_second_after_take_off() {
     player.x = 495;
 
     // Act
-    let correction = expire(&mut player, now + Duration::from_millis(1_001));
+    let correction = expire_on_open_ground(&mut player, now + Duration::from_millis(1_001));
 
     // Assert
     assert_eq!(player.entity_state, EntityState::Stand);
@@ -511,7 +511,7 @@ fn the_flight_ends_in_stand_after_its_deadline() {
     player.x = 395;
 
     // Act
-    let correction = expire(
+    let correction = expire_on_open_ground(
         &mut player,
         now + FLIGHT_DEADLINE + Duration::from_millis(1),
     );
@@ -538,7 +538,7 @@ fn a_landed_flight_ends_without_a_correction() {
     player.x = 495;
 
     // Act
-    let correction = expire(
+    let correction = expire_on_open_ground(
         &mut player,
         now + FLIGHT_DEADLINE + Duration::from_millis(1),
     );
@@ -556,7 +556,7 @@ fn the_flight_continues_before_its_deadline() {
     begin(&mut player, (320, 320), (520, 320), 200, now);
 
     // Act
-    let correction = expire(&mut player, now + Duration::from_millis(500));
+    let correction = expire_on_open_ground(&mut player, now + Duration::from_millis(500));
 
     // Assert
     assert_eq!(player.entity_state, EntityState::Jump);
@@ -589,4 +589,79 @@ async fn a_refused_jump_while_running_stands_and_broadcasts_it() {
     assert!(drain(&mut broadcasts)
         .iter()
         .any(|message| matches!(message, S2cMsg::PlayerStand { x: 320, .. })));
+}
+
+#[tokio::test]
+async fn jump_checks_actual_landing_but_allows_leaving_an_isolated_cell() {
+    let shared = world(&player(), None).await;
+    let mut world = shared.lease().await;
+    let mut grid = vec![0; COLS * ROWS];
+    for row in 9..=11 {
+        for col in 7..=9 {
+            if (col, row) != (8, 10) {
+                grid[row * COLS + col] = crate::passability::LOW_OBST;
+            }
+        }
+    }
+    world.data_mut().passability.insert_test_map(MAP, COLS, ROWS, grid);
+    let blocked = |from, to| path_blocked(&world, MAP, (from, 320), (to, 320));
+    assert!(blocked(320, 640)); // cursor on shore, actual landing in water
+    assert!(blocked(320, 570)); // isolated cell
+    assert!(!blocked(570, 320));
+    assert!(!blocked(320, 720)); // clears the entire barrier
+}
+
+fn expire_on_open_ground(player: &mut PlayerState, now: Instant) -> Option<S2cMsg> {
+    expire(player, now, &crate::passability::PassabilityMap::new())
+}
+
+#[test]
+fn a_lost_landing_checkpoint_cannot_leave_the_jumper_on_water() {
+    let mut grid = vec![0; COLS * ROWS];
+    grid[10 * COLS + 6] = crate::passability::LOW_OBST;
+    let mut map = crate::passability::PassabilityMap::new();
+    map.insert_test_map(MAP, COLS, ROWS, grid);
+    let now = Instant::now();
+    let mut player = player();
+    begin(&mut player, (320, 320), (520, 320), 200, now);
+    accept_checkpoint(&mut player, (395, 320), now).unwrap();
+    player.x = 395;
+    let reply = expire(&mut player, now + FLIGHT_DEADLINE + Duration::from_millis(1), &map);
+    assert_eq!((player.x, player.y), (320, 320));
+    assert!(matches!(reply, Some(S2cMsg::MoveResult { x: 320, y: 320, accepted: false })));
+}
+
+#[tokio::test]
+async fn saving_mid_jump_does_not_strand_the_player_or_interrupt_the_live_flight() {
+    let mut actor = player();
+    let shared = world(&actor, None).await;
+    let mut grid = vec![0; COLS * ROWS];
+    grid[10 * COLS + 6] = crate::passability::LOW_OBST;
+    shared.lease().await.data_mut().passability.insert_test_map(MAP, COLS, ROWS, grid);
+    send(&mut actor, &shared, jump(520, 320)).await;
+    send(&mut actor, &shared, checkpoint(395, 320)).await;
+    let saved = crate::session::lifecycle::player_for_disconnect_save(&*shared.lease().await, &actor);
+    assert_eq!((saved.x, saved.y), (320, 320));
+    assert_eq!((actor.x, actor.y), (395, 320));
+    send(&mut actor, &shared, checkpoint(470, 320)).await;
+    send(&mut actor, &shared, checkpoint(495, 320)).await;
+    assert_eq!((actor.x, actor.y), (495, 320));
+}
+
+#[tokio::test]
+async fn server_validates_the_same_island_routes_as_client_prediction() {
+    mod cases {
+        include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../tools/test_fixtures/jump_routes.rs"));
+    }
+    let shared = world(&player(), None).await;
+    let mut world = shared.lease().await;
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    world.data_mut().passability = crate::passability::PassabilityMap::load(&data);
+    assert_eq!(cases::ROUTES.len(), 31);
+    for &(name, _, _, _, from, bank, aim) in cases::ROUTES {
+        assert_eq!(path_blocked(&world, name, from, bank), bank != aim, "{name}");
+        assert!(!path_blocked(&world, name, from, aim), "{name}");
+        let (x, y) = xlqy3_shared::jump::source_landing(from, aim);
+        assert_eq!((x / 64, y / 32), (bank.0 / 64, bank.1 / 32), "{name}");
+    }
 }

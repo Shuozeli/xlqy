@@ -318,3 +318,30 @@ fn all_six_source_human_cast_actions_use_two_40ms_ticks_per_frame() {
         assert_eq!(timing["frames_per_direction"], 10);
     }
 }
+
+#[tokio::test]
+async fn a_successful_blink_releases_a_resync_at_the_snapped_destination() {
+    let mut f = fixture();
+    let id = "释家/密宗/015";
+    f.player.profession = Profession::Buddhist;
+    f.player.quick_skill_ids[1] = id.into();
+    f.player.skills[0].skill_id = id.into();
+    f.cast.skill_id = id.into();
+    f.cast.target_x = 520;
+    f.cast.target_y = 322;
+    {
+        let mut world = f.world.lease().await;
+        let data = world.data_mut();
+        data.passability.insert_test_map("trial", 20, 20, vec![0; 400]);
+        let skill = data.skills.by_id.get_mut(id).unwrap();
+        f.player.skills[0].name = skill.name.clone();
+        // Pin only the test's success branch (the source uses roll < chance).
+        *skill.levels[0].effects.get_mut("move").unwrap() = 101;
+    }
+    let frames = release(&mut f).await;
+    assert_eq!((f.player.x, f.player.y), (544, 336));
+    assert!(frames.iter().any(|event| matches!(event, S2cMsg::MoveAck { ack }
+        if ack.kind == xlqy3_shared::models::MoveAckKind::Resync
+            && ack.map_id == "trial" && (ack.position.x, ack.position.y) == (544, 336))));
+    assert!(!frames.iter().any(|msg| matches!(msg, S2cMsg::MoveResult { accepted: true, .. })));
+}

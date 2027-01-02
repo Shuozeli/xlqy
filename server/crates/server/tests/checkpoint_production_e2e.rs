@@ -238,3 +238,44 @@ fn take_split_frame(pending: &mut Vec<u8>) -> Option<Vec<u8>> {
     let body_len = u32::from_le_bytes(pending.get(..4)?.try_into().ok()?) as usize;
     (pending.len() >= 4 + body_len).then(|| pending.drain(..4 + body_len).collect())
 }
+
+#[tokio::test]
+async fn held_walk_recovers_over_websocket_without_a_jump() -> Result<()> {
+    let server =
+        ProductionServer::spawn_with_world(WORLD, TestWorldCredentials::new(PASSWORD)).await?;
+    server.pause_clock().await?;
+    let mut client = server.login("social-a").await?;
+    let S2cMsg::StateUpdate { speed, .. } = client
+        .receive_until(|msg| matches!(msg, S2cMsg::StateUpdate { .. }))
+        .await?
+    else {
+        unreachable!()
+    };
+    let (x, y) = FIRST_CLIENT_START;
+    let run = |at| C2sMsg::Run {
+        x: at,
+        y,
+        dest_x: x + 320,
+        dest_y: y,
+        speed,
+    };
+    client.send(run(x)).await?;
+    client
+        .send(C2sMsg::Stand {
+            x,
+            y,
+            direction: 2,
+            appearance_action: 0,
+            contact_name: String::new(),
+        })
+        .await?;
+    // An unacknowledged Move on a standing actor must not advance the owner.
+    // An unexpected reply would arrive before the two accepted checkpoints.
+    client.send(C2sMsg::Move { dest_x: x + 192, dest_y: y }).await?;
+    server.advance_clock(1_000).await?;
+    client.send(run(x + 216)).await?;
+    assert_eq!(client_move(&mut client, x + 216, y).await?, (x + 216, y, true));
+    assert_eq!(client_move(&mut client, x + 240, y).await?, (x + 240, y, true));
+    drop(client);
+    server.shutdown().await
+}

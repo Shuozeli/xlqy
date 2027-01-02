@@ -10,10 +10,22 @@ pub(super) fn index(verb: &str, value: u64) -> Result<u8, CommandError> {
     })
 }
 
-pub(super) fn argument_index(verb: &str, value: &str) -> Result<u8, CommandError> {
+pub(super) fn inventory_index(verb: &str, value: u64) -> Result<u16, CommandError> {
+    u16::try_from(value)
+        .ok()
+        .filter(|slot| u32::from(*slot) < xlqy_core::BAG_SLOT_COUNT)
+        .ok_or_else(|| CommandError::InvalidIndex {
+            verb: verb.into(),
+            value,
+        })
+}
+
+pub(super) fn argument_index(verb: &str, value: &str) -> Result<u16, CommandError> {
     value
-        .parse::<u8>()
-        .map_err(|_| CommandError::InvalidArgument {
+        .parse::<u16>()
+        .ok()
+        .filter(|slot| u32::from(*slot) < xlqy_core::BAG_SLOT_COUNT)
+        .ok_or_else(|| CommandError::InvalidArgument {
             verb: verb.into(),
             value: value.into(),
         })
@@ -33,7 +45,7 @@ pub(super) fn stat(verb: &str, value: &str) -> Result<Stat, CommandError> {
 }
 
 /// `(container, index)` of a generic item-container transfer endpoint.
-pub(super) fn move_slot(value: SlotRef) -> Result<(u8, u8), CommandError> {
+pub(super) fn move_slot(value: SlotRef) -> Result<(u8, u16), CommandError> {
     let (container, index) = match value {
         SlotRef::Bag(index) => (1, index),
         SlotRef::QuickItem(index) => (2, index),
@@ -46,7 +58,7 @@ pub(super) fn move_slot(value: SlotRef) -> Result<(u8, u8), CommandError> {
     };
     Ok((
         container,
-        u8::try_from(index).map_err(|_| CommandError::InvalidIndex {
+        u16::try_from(index).map_err(|_| CommandError::InvalidIndex {
             verb: "move-item".into(),
             value: u64::from(index),
         })?,

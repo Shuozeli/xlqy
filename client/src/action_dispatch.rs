@@ -255,7 +255,7 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             target: argument.trim().to_owned(),
         },
         "itemsplit" => {
-            let from_slot = u8::try_from(index).map_err(|_| {
+            let from_slot = u16::try_from(index).map_err(|_| {
                 DispatchError::Command(CommandError::InvalidIndex {
                     verb: action.into(),
                     value: index,
@@ -269,7 +269,7 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
                 .ok_or_else(|| DispatchError::Command(invalid_argument()))?;
             let occupied: std::collections::HashSet<i64> =
                 world.bag.iter().map(|item| item.i).collect();
-            let to_slot = (0u8..200u8)
+            let to_slot = (0..xlqy_core::BAG_SLOT_COUNT as u16)
                 .find(|slot| !occupied.contains(&i64::from(*slot)))
                 .ok_or_else(|| DispatchError::Command(invalid_argument()))?;
             ClientCommand::SplitItem {
@@ -356,7 +356,7 @@ pub fn dispatch_ui_action_at<T: UiActionTransport>(
             intent: TradeIntent::AddItem {
                 bag_slot: argument
                     .trim()
-                    .parse::<u8>()
+                    .parse::<u16>()
                     .map_err(|_| DispatchError::Command(invalid_argument()))?,
                 offer_slot: u8::try_from(index).map_err(|_| {
                     DispatchError::Command(CommandError::InvalidIndex {

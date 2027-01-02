@@ -1086,7 +1086,6 @@ impl CraftingCatalogue {
     ) -> Option<CostPrompt> {
         let (_, item) = first_craft_item(player)?;
         let score = item.item_class * 5 + item.quality;
-        let target = score + 1;
         match action {
             14 => {
                 if score >= 20 {
@@ -1096,7 +1095,7 @@ impl CraftingCatalogue {
                 }
                 let cost = items
                     .definition(&item.name)
-                    .and_then(|definition| self.refinement_step_cost(definition, item, target));
+                    .and_then(|definition| self.next_refinement_cost(definition, item));
                 let Some((gold, numen)) = cost else {
                     return Some(CostPrompt::Refuse(xlqy3_shared::tr!("此物品无法炼化").into()));
                 };
@@ -1181,6 +1180,26 @@ impl CraftingCatalogue {
         enhancement_attempt_cost(rule, i32::from(definition.requirements.level), item_class)
     }
 
+    // A material promotion can span two price rows. Quote and debit the
+    // same total, and never skip a missing price at the end of the table.
+    fn next_refinement_cost(
+        &self,
+        definition: &ItemDefinition,
+        item: &ItemSlot,
+    ) -> Option<(i32, i32)> {
+        let score = item.item_class * 5 + item.quality;
+        let mut total = (0_i32, 0_i32);
+        for step in 1..=promotion_steps(item) {
+            let (gold, numen) = self.refinement_step_cost(definition, item, score + step)?;
+            if gold <= 0 || numen <= 0 {
+                return Some((0, 0));
+            }
+            total.0 = total.0.checked_add(gold)?;
+            total.1 = total.1.checked_add(numen)?;
+        }
+        Some(total)
+    }
+
     /// Gold and numen of the 炼化 step to `target_score` (`m_Class × 5 +
     /// m_Quality`) for `item` read as `definition`, as `refine_item` charges
     /// it. `None` for items 炼化 does not accept.
@@ -1193,6 +1212,15 @@ impl CraftingCatalogue {
         let kind = refinement_kind(item.kind)?;
         let rule = self.refinement.get(kind)?;
         Some(refinement_cost(rule, definition, item, target_score))
+    }
+}
+
+// Materials skip 中品 and 精品. Old stacks at either grade still need
+// only their original final step. 极品 rolls into the next class as before.
+fn promotion_steps(item: &ItemSlot) -> i32 {
+    match (item.kind, item.quality) {
+        (10, 0 | 2) => 2,
+        _ => 1,
     }
 }
 
@@ -1241,14 +1269,18 @@ fn source_honor_cost_multiplier(honor: i32) -> i32 {
     }
 }
 
-fn find_named_slot(slots: &[Option<ItemSlot>], name: &str, quantity: u16) -> Option<usize> {
+fn find_named_slot(
+    slots: &xlqy3_shared::slot_pages::SlotPages,
+    name: &str,
+    quantity: u16,
+) -> Option<usize> {
     slots.iter().position(|slot| {
         slot.as_ref()
             .is_some_and(|item| item.name == name && item.quantity >= quantity)
     })
 }
 
-fn consume_at(slots: &mut [Option<ItemSlot>], index: usize, quantity: u16) {
+fn consume_at(slots: &mut xlqy3_shared::slot_pages::SlotPages, index: usize, quantity: u16) {
     let item = slots[index].as_mut().expect("validated source item");
     item.quantity -= quantity;
     if item.quantity == 0 {
@@ -1272,7 +1304,11 @@ pub(crate) fn consume_bag_at(
     }
 }
 
-fn consume_named(slots: &mut [Option<ItemSlot>], name: &str, quantity: u16) -> bool {
+fn consume_named(
+    slots: &mut xlqy3_shared::slot_pages::SlotPages,
+    name: &str,
+    quantity: u16,
+) -> bool {
     let Some(index) = find_named_slot(slots, name, quantity) else {
         return false;
     };
@@ -1665,7 +1701,7 @@ fn decompose<R: Rng>(
                 }
             };
             output.item_class = input.item_class;
-            output.quality = input.quality;
+            output.quality = crate::items::produced_quality(output.kind, input.quality);
             if !insert_craft(player, output) {
                 outcome.ok = false;
                 outcome.reason = "craft-container-full".to_string();
@@ -1708,12 +1744,11 @@ fn epurate<R: Rng>(
         .epuration
         .get(kind)
         .expect("validated epuration family");
-    let target_quality = input.quality + 1;
-    let Some(required) = rule
-        .requirements_by_target_quality
-        .get(&target_quality.to_string())
-        .copied()
-    else {
+    let target_quality = input.quality + promotion_steps(&input);
+    let Some(required) = (input.quality + 1..=target_quality).try_fold(1_u16, |n, grade| {
+        let count = *rule.requirements_by_target_quality.get(&grade.to_string())?;
+        n.checked_mul(count).filter(|&cost| cost > 0)
+    }) else {
         outcome.reason = "source-epuration-cost-missing".to_string();
         return outcome;
     };
@@ -1721,9 +1756,14 @@ fn epurate<R: Rng>(
         outcome.reason = "material-quantity-too-low".to_string();
         return outcome;
     }
+    let remainder = input.quantity % required;
+    if remainder != 0 && player.inventory.craft.iter().all(Option::is_some) {
+        outcome.reason = "craft-container-full".to_string();
+        return outcome;
+    }
     if rng.gen_range(1..=100) <= rule.success_odds_percent {
         player.inventory.craft[index] = None;
-        outcome.push_consumed(&input.name, input.quantity);
+        outcome.push_consumed(&input.name, input.quantity - remainder);
         let mut upgraded = items
             .new_slot(&input.name, input.quantity / required)
             .expect("validated epuration item");
@@ -1732,9 +1772,9 @@ fn epurate<R: Rng>(
         upgraded.expires_at_day = input.expires_at_day;
         upgraded.bound = input.bound;
         insert_craft(player, upgraded);
-        if input.quantity % required != 0 {
+        if remainder != 0 {
             let mut remainder = items
-                .new_slot(&input.name, input.quantity % required)
+                .new_slot(&input.name, remainder)
                 .expect("validated epuration remainder");
             remainder.quality = input.quality;
             remainder.item_class = input.item_class;
@@ -1933,8 +1973,9 @@ fn refine_item(
         outcome.reason = "refine-maximum-quality".to_string();
         return outcome;
     }
-    if i32::from(player.level) < score * SOURCE_CLASS_LEVEL {
-        let level = score * SOURCE_CLASS_LEVEL;
+    let target = score + promotion_steps(&input);
+    let level = (target - 1) * SOURCE_CLASS_LEVEL;
+    if i32::from(player.level) < level {
         outcome.reason = format!("refine-player-level-too-low:{level}");
         return outcome;
     }
@@ -1942,17 +1983,11 @@ fn refine_item(
         outcome.reason = "refine-single-item-required".to_string();
         return outcome;
     }
-    let Some(kind) = refinement_kind(input.kind) else {
+    let definition = items.definition(&input.name).expect("validated item");
+    let Some((gold, numen)) = catalogue.next_refinement_cost(definition, &input) else {
         outcome.reason = "item-cannot-be-refined".to_string();
         return outcome;
     };
-    let rule = catalogue
-        .refinement
-        .get(kind)
-        .expect("validated refinement family");
-    let target = score + 1;
-    let definition = items.definition(&input.name).expect("validated item");
-    let (gold, numen) = refinement_cost(rule, definition, &input, target);
     // GameMain.cpp:15443 / 15455 / 15458: gold, then numen, then a zero cost.
     if i128::from(player.gold) < i128::from(gold) {
         outcome.reason = "refine-insufficient-gold".to_string();
@@ -2104,18 +2139,46 @@ fn repair_items(
     outcome
 }
 
-fn destroy_item(operation: CraftOperation, player: &mut PlayerState, today: i32) -> CraftOutcome {
+/// Both start and completion must refer to the sole confirmed stack. Never
+/// fall through to whichever item now happens to head the craft list.
+pub(crate) fn validate_destroy(player: &PlayerState, guard: u64) -> Result<(), &'static str> {
+    if guard == 0 {
+        return Err(crate::inventory::missing_discard_guard());
+    }
+    let mut stacks = player.inventory.craft.iter().flatten();
+    if !stacks
+        .next()
+        .is_some_and(|item| item.discard_guard() == guard)
+        || stacks.next().is_some()
+    {
+        return Err("stale-discard");
+    }
+    Ok(())
+}
+
+fn destroy_item(
+    operation: CraftOperation,
+    player: &mut PlayerState,
+    today: i32,
+    guard: u64,
+) -> CraftOutcome {
     if player.item_lock {
         return CraftOutcome::failed(operation, "", "item-lock");
     }
+    if let Err(reason) = validate_destroy(player, guard) {
+        return CraftOutcome::failed(operation, "", reason);
+    }
     let Some((index, item)) = first_craft_item(player) else {
-        return CraftOutcome::succeeded(operation, "", "no-item");
+        return CraftOutcome::failed(operation, "", "stale-discard");
     };
     let input = item.clone();
     if input.cash_shop && !is_expired(&input, today) {
         return CraftOutcome::failed(operation, &input.name, "cash-shop-item-not-expired");
     }
     player.inventory.craft[index] = None;
+    player
+        .inventory
+        .note_source_item_removed(input.source_instance_id);
     let mut outcome = CraftOutcome::succeeded(operation, &input.name, "destroyed");
     outcome.push_consumed(&input.name, input.quantity);
     outcome
@@ -2131,6 +2194,19 @@ pub fn execute<R: Rng>(
     items: &ItemCatalogue,
     today: i32,
     rng: &mut R,
+) -> CraftOutcome {
+    execute_guarded(action, recipe, player, catalogue, items, today, rng, 0)
+}
+
+pub(crate) fn execute_guarded<R: Rng>(
+    action: u8,
+    recipe: &str,
+    player: &mut PlayerState,
+    catalogue: &CraftingCatalogue,
+    items: &ItemCatalogue,
+    today: i32,
+    rng: &mut R,
+    discard_guard: u64,
 ) -> CraftOutcome {
     let Some(operation) = CraftOperation::from_u8(action) else {
         return CraftOutcome {
@@ -2191,7 +2267,7 @@ pub fn execute<R: Rng>(
         CraftOperation::Repair => repair_items(operation, player, items),
         // Nothing is ever unidentified (owner, 2026-12-26).
         CraftOperation::Identify => CraftOutcome::failed(operation, "", "item-already-identified"),
-        CraftOperation::Destroy => destroy_item(operation, player, today),
+        CraftOperation::Destroy => destroy_item(operation, player, today, discard_guard),
     }
 }
 
@@ -2238,6 +2314,23 @@ mod tests {
         item.item_class = class;
         item.quality = quality;
         player.inventory.craft[index] = Some(item);
+    }
+
+    #[test]
+    fn manual_decomposition_uses_the_same_three_material_qualities() {
+        let (items, crafting) = catalogues();
+        let mut player = learned_player("", 0);
+        put_material(&mut player, &items, 0, "金鳞刀", 1, 0, 1);
+        let outcome = decompose(
+            CraftOperation::Decompose,
+            &mut player,
+            &crafting,
+            &items,
+            &mut StdRng::seed_from_u64(7),
+        );
+        assert!(outcome.ok);
+        let output = player.inventory.craft.iter().flatten().next().unwrap();
+        assert_eq!((output.kind, output.item_class, output.quality), (10, 0, 2));
     }
 
     #[test]
@@ -3057,7 +3150,7 @@ mod tests {
     fn epuration_preserves_source_quotient_remainder_and_binding() {
         let (items, crafting) = catalogues();
         let mut player = learned_player("", 0);
-        put_material(&mut player, &items, 0, "孔雀石", 8, 2, 0);
+        put_material(&mut player, &items, 0, "孔雀石", 32, 2, 0);
         let item = player.inventory.craft[0].as_mut().unwrap();
         item.bound = true;
         item.expires_at_day = 22_222;
@@ -3066,11 +3159,81 @@ mod tests {
         assert!(outcome.ok);
         let outputs: Vec<_> = player.inventory.craft.iter().flatten().collect();
         assert_eq!(outputs.len(), 2);
-        assert_eq!((outputs[0].quantity, outputs[0].quality), (2, 1));
+        assert_eq!((outputs[0].quantity, outputs[0].quality), (2, 2));
+        assert_eq!(outcome.consumed, ["孔雀石×30"]);
         assert_eq!((outputs[1].quantity, outputs[1].quality), (2, 0));
         assert!(outputs
             .iter()
             .all(|item| item.bound && item.expires_at_day == 22_222));
+    }
+
+    #[test]
+    fn material_epuration_preserves_step_costs_legacy_stacks_and_gem_rules() {
+        let (items, crafting) = catalogues();
+        let mut rng = StdRng::seed_from_u64(11);
+        for (name, quality, required, target) in [
+            ("孔雀石", 0, 15, 2),
+            ("孔雀石", 1, 5, 2),
+            ("孔雀石", 2, 72, 4),
+            ("孔雀石", 3, 9, 4),
+            ("生命宝石", 0, 2, 1),
+        ] {
+            let mut player = learned_player("", 0);
+            put_material(&mut player, &items, 0, name, required - 1, 2, quality);
+            let run = |p: &mut PlayerState, rng: &mut StdRng| {
+                execute(11, "", p, &crafting, &items, 20_000, rng)
+            };
+            assert_eq!(run(&mut player, &mut rng).reason, "material-quantity-too-low");
+            let slot = player.inventory.craft[0].as_mut().unwrap();
+            assert_eq!((slot.quantity, slot.quality), (required - 1, quality));
+            slot.quantity = required;
+            assert!(run(&mut player, &mut rng).ok);
+            let output = player.inventory.craft[0].as_ref().unwrap();
+            assert_eq!((output.item_class, output.quality, output.quantity), (2, target, 1));
+        }
+    }
+
+    #[test]
+    fn full_craft_box_cannot_destroy_leftover_materials() {
+        let (items, crafting) = catalogues();
+        let mut player = learned_player("", 0);
+        for index in 0..player.inventory.craft.len() {
+            put_material(&mut player, &items, index, "孔雀石", 16, 2, 0);
+        }
+        let mut rng = StdRng::seed_from_u64(11);
+        let result = execute(11, "", &mut player, &crafting, &items, 20_000, &mut rng);
+        assert_eq!(result.reason, "craft-container-full");
+        assert!(player.inventory.craft.iter().all(|slot| {
+            slot.as_ref().is_some_and(|s| (s.quality, s.quantity) == (0, 16))
+        }));
+    }
+
+    #[test]
+    fn optional_material_refinement_quotes_and_charges_all_crossed_steps() {
+        let (items, crafting) = catalogues();
+        let mut rng = StdRng::seed_from_u64(11);
+        let mut player = learned_player("", 0);
+        put_material(&mut player, &items, 0, "孔雀石", 1, 0, 0);
+        player.level = 2;
+        let run = |p: &mut PlayerState, rng: &mut StdRng| {
+            execute(14, "", p, &crafting, &items, 20_000, rng)
+        };
+        assert_eq!(run(&mut player, &mut rng).reason, "refine-player-level-too-low:3");
+        player.level = 120;
+        for (cost, class, grade) in [(30, 0, 2), (70, 0, 4), (300, 1, 0)] {
+            let before = (player.gold, player.numen);
+            assert_eq!(
+                crafting.cost_prompt(14, &player, &items),
+                Some(CostPrompt::Confirm(format!(
+                    "炼化孔雀石需要金钱{cost}，元神{cost}。确定开始炼化吗？"
+                )))
+            );
+            assert!(run(&mut player, &mut rng).ok);
+            assert_eq!(before.0 - player.gold, cost as u64);
+            assert_eq!(before.1 - player.numen, cost);
+            let slot = player.inventory.craft[0].as_ref().unwrap();
+            assert_eq!((slot.item_class, slot.quality), (class, grade));
+        }
     }
 
     #[test]
@@ -3282,23 +3445,43 @@ mod tests {
     }
 
     #[test]
-    fn destroy_takes_the_craft_list_head_not_the_lowest_slot() {
-        // Arrange
-        let (items, _) = catalogues();
-        let mut player = craft_bar_with_freed_head_slot(&items);
-        assert!(insert_craft(
-            &mut player,
-            items.new_slot("止血草", 1).unwrap()
-        ));
-
-        // Act
-        let outcome = destroy_item(CraftOperation::Destroy, &mut player, 20_000);
-
-        // Assert
-        assert!(outcome.ok);
-        assert_eq!(outcome.recipe, "金鳞刀");
-        assert!(player.inventory.craft[1].is_none());
-        assert_eq!(player.inventory.craft[0].as_ref().unwrap().name, "止血草");
+    fn destroy_rechecks_the_only_stack_when_the_timer_finishes() {
+        let (items, crafting) = catalogues();
+        let mut player = learned_player("", 0);
+        let mut item = items.new_slot("小还丹", 2).unwrap();
+        item.bound = true;
+        item.source_instance_id = 21;
+        let guard = item.discard_guard();
+        player.inventory.craft[3] = Some(item.clone());
+        assert!(validate_destroy(&player, guard).is_ok());
+        let run = |player: &mut PlayerState, stamp| {
+            execute_guarded(
+                20,
+                "",
+                player,
+                &crafting,
+                &items,
+                20_000,
+                &mut StdRng::seed_from_u64(7),
+                stamp,
+            )
+        };
+        assert!(!run(&mut player, 0).ok);
+        player.inventory.craft[0] = Some(items.new_slot("止血草", 1).unwrap());
+        assert_eq!(run(&mut player, guard).reason, "stale-discard");
+        assert!(player.inventory.craft[0].is_some());
+        player.inventory.craft[0] = None;
+        player.inventory.craft[3].as_mut().unwrap().quantity = 1;
+        assert_eq!(run(&mut player, guard).reason, "stale-discard");
+        player.inventory.craft[3] = Some(item.clone());
+        player.inventory.craft[3]
+            .as_mut()
+            .unwrap()
+            .source_instance_id += 1;
+        assert_eq!(run(&mut player, guard).reason, "stale-discard");
+        player.inventory.craft[3] = Some(item);
+        assert!(run(&mut player, guard).ok);
+        assert!(player.inventory.craft[3].is_none());
     }
 
     #[test]

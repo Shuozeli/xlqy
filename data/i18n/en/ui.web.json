@@ -4190,6 +4190,541 @@
    "model": "codex",
    "prompt_version": "domain-v1",
    "checks": []
+  },
+  {
+   "key": "QQ号",
+   "source": "QQ号",
+   "source_sha256": "242918012c18416de4118c6a6546035cdce31b6c013cbfc3d6572dd626d983f2",
+   "target": "QQ number",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "一键领取",
+   "source": "一键领取",
+   "source_sha256": "82fc64285d61e7a805fda629b49d3142d1ff1ff3ce2072cff4987737bd0311a4",
+   "target": "Claim all",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "上交${target}×${required}",
+   "source": "上交${target}×${required}",
+   "source_sha256": "95490ee153394eb9d1493ac56c58978913ae04019fd8d620b6116d0e5bfa4351",
+   "target": "Hand in ${target} x ${required}",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "商品已变化，请重新确认",
+   "source": "商品已变化，请重新确认",
+   "source_sha256": "6a11318be7e2613c669d64d97f655ea77b03fc0a8c700138fe9016dce142d26a",
+   "target": "The offer changed. Please confirm again.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "地图读取失败，点击重试",
+   "source": "地图读取失败，点击重试",
+   "source_sha256": "5fdca5a01c53691708a46ff709d260ed066c43fda8acd21c421f436683c1e1a4",
+   "target": "Map unavailable. Tap to retry.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "已学技能",
+   "source": "已学技能",
+   "source_sha256": "b1d899ba03ed4ab26d48636918cdd4ecdf6d4cdf866704469af544311c773c58",
+   "target": "Learned skills",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "待领取",
+   "source": "待领取",
+   "source_sha256": "bc1369543cd097af5933065b47ab691ed1ec1acaaf34ccc64abb340d9c77770c",
+   "target": "Unclaimed",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "快捷栏",
+   "source": "快捷栏",
+   "source_sha256": "0aeb3876caecfa81f812d5f97a950743266ea03c73a5c14cda043aa53ae9b666",
+   "target": "Quick bar",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "快捷键",
+   "source": "快捷键",
+   "source_sha256": "ee2638183d3ea8606532c78c172272a1bb4e38454b10b382c3968ad5832787cf",
+   "target": "Hotkey",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "无法绑定该技能",
+   "source": "无法绑定该技能",
+   "source_sha256": "c8c9353c087f0162573f4ce9713e9816b9009efe4ddc96d9a623a1ab3d0a991a",
+   "target": "Cannot assign this skill",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "暂无邮件",
+   "source": "暂无邮件",
+   "source_sha256": "b7880043794580cd6065cd07017fe3f5329e92517e0e2c3cadf6a4532cc959f5",
+   "target": "No mail",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "未读",
+   "source": "未读",
+   "source_sha256": "4d0680f9efaef147a78da7266585c4312a01f310dd30a10ac0593d4dcd8d275e",
+   "target": "Unread",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "正在读取邮件…",
+   "source": "正在读取邮件…",
+   "source_sha256": "3deb616d3454a92736ed1a55b505eb59f56b43c1276d34a26d5bf1147b3aea24",
+   "target": "Loading mail...",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "每次最多分配255点",
+   "source": "每次最多分配255点",
+   "source_sha256": "6879e83976e4bf3d4c56cb0dcda2643813c39162fede005d05778bb1e7d7060c",
+   "target": "Assign up to 255 points at a time.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "注册失败，请检查网络后重试",
+   "source": "注册失败，请检查网络后重试",
+   "source_sha256": "d4b6412dabc21cba7fa1cb0e738651f547464230ff4443aebb21d95c83d6f2d1",
+   "target": "Registration failed. Check your connection and try again.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "点数超出上限",
+   "source": "点数超出上限",
+   "source_sha256": "5eed81c9bfdb8daa203e852c0a2809fd3aea296be001574e1395d61717ab1753",
+   "target": "Points out of range",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "物品已变化，请重新确认",
+   "source": "物品已变化，请重新确认",
+   "source_sha256": "4dee41792d0d21d1e6e3db50b3842aeb5f5d3dd2159e53a7664ddd203d7c7608",
+   "target": "The item changed. Please confirm again.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "绑定到",
+   "source": "绑定到",
+   "source_sha256": "155536937fdda7a1668a12366437b2379f1a98d8a17492e98e02b06d20889b87",
+   "target": "Assign to",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "请输入有效的整数",
+   "source": "请输入有效的整数",
+   "source_sha256": "bed614baa0b503cab2cfadd734846f9f79db117b607de1e4bac904a0f459fe6e",
+   "target": "Enter a whole number within the allowed range.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "请选择技能",
+   "source": "请选择技能",
+   "source_sha256": "b7806966513bec63990958df3fac4a2cf022db37d031cbfe92d4920f2d649998",
+   "target": "Choose a skill",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "邮箱",
+   "source": "邮箱",
+   "source_sha256": "73075237fd0f05f024dfe25d9b5289d70c27b9232a94ddb5dbb43eb0e9292f49",
+   "target": "Mail",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "领取附件",
+   "source": "领取附件",
+   "source_sha256": "543a71f860e69bf7d3264acc2c6401c16072e5381a90387a31b4e055d5b15a01",
+   "target": "Claim attachments",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "批量存入",
+   "source": "批量存入",
+   "source_sha256": "90fdb86b6dda7a9e63aa0e2419c9abacf6d2d350ab3b0aec5305e0e67d6db4c9",
+   "target": "Batch deposit",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "批量取出",
+   "source": "批量取出",
+   "source_sha256": "af9ea445ed9a6ce7f868ad63a210e79425651edaaf518d942235ff529df5c4dc",
+   "target": "Batch withdrawal",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "确认存入",
+   "source": "确认存入",
+   "source_sha256": "c320c5f5bb3b9d9823f23e59ae9cd8c099ff1e73925c083ad6d9ffd820b8d3c4",
+   "target": "Confirm deposit",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "确认取出",
+   "source": "确认取出",
+   "source_sha256": "dc47743ee231d99ce04434f42baa6aa7832e1fe2712906ae30af7f49ec60ea1c",
+   "target": "Confirm withdrawal",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "全选本页",
+   "source": "全选本页",
+   "source_sha256": "4cabaad3579bdbdd7f2ecd2d0a4a72eb63b604e5bcce2cf503c83ab1825469c1",
+   "target": "Select page",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "取消本页",
+   "source": "取消本页",
+   "source_sha256": "4379693cbf2f2c06c96db2fa43df2b61ee2606bb502a037cd1031109ade90242",
+   "target": "Deselect page",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "清空",
+   "source": "清空",
+   "source_sha256": "1ef3de06b32e521bd52421e0fcc282ff33c8d4866268bf79e26831e4382f3ce1",
+   "target": "Clear",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "取消多选",
+   "source": "取消多选",
+   "source_sha256": "9b5ee88e58d0a2ab0203c20740533975e2c8026a62016f5b5ec281bb00dd0d88",
+   "target": "Cancel selection",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "仓库空格",
+   "source": "仓库空格",
+   "source_sha256": "6392f85b2deff465474853952a9283682d0ad52458d42460064779cb1ea78315",
+   "target": "Free warehouse slots",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "背包空格",
+   "source": "背包空格",
+   "source_sha256": "51bf7ac5b4fa9d8d36c56cfa10d7278ff8fffc38804061998a0839cc8c533a4d",
+   "target": "Free bag slots",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "仓库页码",
+   "source": "仓库页码",
+   "source_sha256": "bb5a25acc86486458db8e6891bec59cef92575086abfa1e9a1741bd973da3bee",
+   "target": "Warehouse page",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "所选物品已变化，请清空后重选",
+   "source": "所选物品已变化，请清空后重选",
+   "source_sha256": "206ec9a1067a0391973988e8968b638a65f8e58bfe37eeebed2252e583ccc23b",
+   "target": "Items changed. Clear and select again.",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": " · 跨页保留，最多选择 40 组",
+   "source": " · 跨页保留，最多选择 40 组",
+   "source_sha256": "24427d1536d4bdca0ba355f7c6802411107472c0d36f3941fc316de375c71aff",
+   "target": " - Selections carry over, up to 40 stacks",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": " 组。优先叠放，空间不足则整批取消。",
+   "source": " 组。优先叠放，空间不足则整批取消。",
+   "source_sha256": "df4e490faad65d67e323d5cdb8e42cf982c2caf46e925e585ef4b7c21aa7ef47",
+   "target": " stacks. Matching stacks merge first. Nothing moves if space runs out.",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "请逐个选择，本页全选会超过 40 组",
+   "source": "请逐个选择，本页全选会超过 40 组",
+   "source_sha256": "aa2961dd5be99ec7bba6d2ab4393a154b0af21f055525e7d8fa8f127f98e97d6",
+   "target": "Select individual stacks to stay within the 40-stack limit.",
+   "status": "locked",
+   "note": "Warehouse transfers"
+  },
+  {
+   "key": "背包页码",
+   "source": "背包页码",
+   "source_sha256": "23ca3bdc512e8d8739ed22658aec10f2a064426d2846d249b313e7f23e038940",
+   "target": "Bag page",
+   "status": "locked",
+   "note": "Bag paging and search"
+  },
+  {
+   "key": "本页为空",
+   "source": "本页为空",
+   "source_sha256": "9a20afca7a1ed7038c18ca2e113c8ceaba663230f5e16d35da37124170f59f66",
+   "target": "This page is empty",
+   "status": "locked",
+   "note": "Bag paging and search"
+  },
+  {
+   "key": "没有匹配的物品",
+   "source": "没有匹配的物品",
+   "source_sha256": "7730996a394d3787a0bd4b288a21fd17dc75edeb25b1a565626489a68552df96",
+   "target": "No matching items",
+   "status": "locked",
+   "note": "Bag paging and search"
+  },
+  {
+   "key": "搜索物品",
+   "source": "搜索物品",
+   "source_sha256": "e79b90101b7a9f5aab33203e1fc483f1521aa634a0c162501b6a9fe3ffc41932",
+   "target": "Search items",
+   "status": "locked",
+   "note": "Bag paging and search"
+  },
+  {
+   "key": "百宝囊不占普通背包格 · 装备 ${count} 件",
+   "source": "百宝囊不占普通背包格 · 装备 ${count} 件",
+   "source_sha256": "6774c91dc1fc25507032efb02101df7d24d32c24354de1b5af018248bc2d65c9",
+   "target": "Treasure Bag items use no main bag slots - ${count} pieces of gear",
+   "status": "locked",
+   "checks": [],
+   "note": "Ordinary bag capacity and Treasure Bag equipment"
+  },
+  {
+   "key": "战力找图 · 土地卷轴",
+   "source": "战力找图 · 土地卷轴",
+   "source_sha256": "509e34a1e1a8679515f12733087c7d59e0d178ff8c25693c6510916762469e7c",
+   "target": "Map Guide - Land Scroll",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "地图分类",
+   "source": "地图分类",
+   "source_sha256": "f797f0cf4d71cee387db0d200a275ad6b893e6c6404fa00291f6eebe9965832f",
+   "target": "Map type",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "全部地图",
+   "source": "全部地图",
+   "source_sha256": "c7d5412733f65110d6f951cad027d2ba74ffce322c4ac231244e3ce9752150b3",
+   "target": "All maps",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "华中手打",
+   "source": "华中手打",
+   "source_sha256": "70f6645131da6277fc3bdff91a24934a290f80bebc830d019e3591adad89e62e",
+   "target": "Central - manual",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "华东挂机",
+   "source": "华东挂机",
+   "source_sha256": "7f5935637d14d48e0d47f8d8cca633aaa01c52e53f7c915acd13896d7eb5502a",
+   "target": "East - auto",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "城镇",
+   "source": "城镇",
+   "source_sha256": "f8e6a6ef09fbb523502c1cde2ccbfc4e6b35908da5053cf22d30991e7bfc2f76",
+   "target": "Town",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "秘境宝洞",
+   "source": "秘境宝洞",
+   "source_sha256": "e769f95f5e66c91ab43dbaed004adf5bf2c0e25bf7a83b9cfbfc78c0237e3337",
+   "target": "Secret realms",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "搜索地图",
+   "source": "搜索地图",
+   "source_sha256": "62fc0543be39376cc57c982f7ebd5dbcc4d51a65f4723be50876be35e69525ed",
+   "target": "Search maps",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "刷新",
+   "source": "刷新",
+   "source_sha256": "aee88743413144a2ec6c48e348628142cd063832fdb5f1e91242ce7808cee96a",
+   "target": "Refresh",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "暂无地图数据，请刷新",
+   "source": "暂无地图数据，请刷新",
+   "source_sha256": "f169beea4f22dd68c5baa3eedef14eed74b73241bfff8149f544707db2e6ac6f",
+   "target": "No map data. Please refresh.",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "未找到匹配的地图",
+   "source": "未找到匹配的地图",
+   "source_sha256": "b7514ec788483d779f613e4e75578a747f96cc2f1edef852093c512f2270e020",
+   "target": "No matching maps",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "不可直传",
+   "source": "不可直传",
+   "source_sha256": "f1d8a5824d2748da1eeb608157896311362c5220e1937399d0df4117236525dd",
+   "target": "No direct travel",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "传送",
+   "source": "传送",
+   "source_sha256": "b381a4aa83ba9aef31bd4eed7bb67f567ed8824bc6bd77908f6df0d4ac676cca",
+   "target": "Teleport",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "推荐战力",
+   "source": "推荐战力",
+   "source_sha256": "f6af3cc071401e43d435b03c003ce579a4559171d625c65a370332988331de30",
+   "target": "Recommended power",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "轻松割草",
+   "source": "轻松割草",
+   "source_sha256": "8cf44405ab189723f6cc895a5bdbbc444741fd4c7118f4395cae20585c2390e4",
+   "target": "Easy",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "黄金推荐",
+   "source": "黄金推荐",
+   "source_sha256": "0d47cb93a8a7fcc6f13f53a4c2344bac1faf5727a244609a572e160ef4cdeee6",
+   "target": "Recommended",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "越级高压",
+   "source": "越级高压",
+   "source_sha256": "57e13232d560b78a0518b4df0501f298e80df1d376e1b717edd80e0a3e791e1f",
+   "target": "Challenging",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "极度危险",
+   "source": "极度危险",
+   "source_sha256": "827dc6e9df46117c33477d8be80324a26896e64e4fd417e164501145fbf976a1",
+   "target": "Extreme danger",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "销毁",
+   "source": "销毁",
+   "source_sha256": "f66cffa796e206c293191d838d5257d949ece6b6bf0177b150a209fa12a7ada6",
+   "target": "Destroy",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "销毁物品",
+   "source": "销毁物品",
+   "source_sha256": "5a65612da572142f1d2b83a3d37646e869579cf5887846f99a5a8a9e56bf3642",
+   "target": "Destroy item",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "丢弃 ${stack}？整组永久删除，不会落地。",
+   "source": "丢弃 ${stack}？整组永久删除，不会落地。",
+   "source_sha256": "946b3fc40c1371774942054c40d741476e6b673f86e9095c893a6e58e1d626f2",
+   "target": "Discard ${stack}? The whole stack will be permanently deleted, not dropped on the ground.",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "销毁 ${stack}？即使不可丢弃，也会整组永久删除。认主物品请使用生活技能销毁。",
+   "source": "销毁 ${stack}？即使不可丢弃，也会整组永久删除。认主物品请使用生活技能销毁。",
+   "source_sha256": "1ba6c8025f57a76f2d9f1032c2a60096467e78764a32688e2e885d74d0bd7276",
+   "target": "Destroy ${stack}? The entire stack will be permanently deleted even if it cannot be discarded. Use Life Skills for bound items.",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
   }
  ]
 }

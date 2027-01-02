@@ -278,7 +278,7 @@ impl Hero {
         self.client
             .send(C2sMsg::UseItem {
                 container: ItemContainer::Bag,
-                slot: u8::try_from(slot)?,
+                slot: u16::try_from(slot)?,
             })
             .await
     }

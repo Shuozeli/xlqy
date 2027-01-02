@@ -19,14 +19,20 @@ export function reportOrigin(dsn = process.env.VITE_XLQY_SENTRY_DSN || process.e
 
 /** @param {{dev: boolean, wsUrl?: string, sentryDsn?: string}} opts */
 export function cspFor({ dev, wsUrl, sentryDsn }) {
-  const connect = new Set(["'self'", PROD_WS]);
-  if (wsUrl) connect.add(new URL(wsUrl).origin.replace(/^http/, 'ws'));
+  const connect = new Set(["'self'", PROD_WS, PROD_WS.replace(/^ws/, 'http') + '/api/auth/register']);
+  if (wsUrl) {
+    const origin = new URL(wsUrl).origin;
+    connect.add(origin.replace(/^http/, 'ws'));
+    connect.add(origin.replace(/^ws/, 'http') + '/api/auth/register');
+  }
   const reports = reportOrigin(sentryDsn);
   if (reports) connect.add(reports);
   if (dev) {
     // Dev page talks to the local server on :7003 of whatever host serves it.
     connect.add('ws:');
     connect.add('wss:');
+    connect.add('http:');
+    connect.add('https:');
   }
   return [
     "default-src 'self'",

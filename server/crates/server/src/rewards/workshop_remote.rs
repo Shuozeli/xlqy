@@ -175,11 +175,11 @@ pub(crate) fn handle(
 /// order that arrives after the star or the piece changed must not count:
 /// it could take a finished piece below its goal. Clients before 3.0.4 send
 /// neither.
-fn still_as_seen(player: &mut PlayerState, slot: TargetSlot, seen: &[&str]) -> bool {
+fn still_as_seen(player: &PlayerState, slot: TargetSlot, seen: &[&str]) -> bool {
     let [star, name @ ..] = seen else {
         return true;
     };
-    let Some(Some(item)) = slot.slot_mut(player).map(|slot| slot.as_ref()) else {
+    let Some(item) = slot.item_ref(player) else {
         // Empty: `run_enhance` says so.
         return true;
     };
@@ -452,6 +452,22 @@ mod tests {
     use crate::pet_mount::{MOUNT_SLOT, PET_SLOT};
 
     #[test]
+    fn enhancement_check_never_detaches_shared_pages() {
+        let mut player = PlayerState::default();
+        player.inventory.bag[1] = Some(xlqy3_shared::models::ItemSlot {
+            name: "剑".into(),
+            enchant: 2,
+            ..Default::default()
+        });
+        let baseline = player.inventory.clone();
+        assert!(still_as_seen(&player, TargetSlot::Bag(1), &["2", "剑"]));
+        assert!(!still_as_seen(&player, TargetSlot::Bag(1), &["1", "剑"]));
+        assert!(still_as_seen(&player, TargetSlot::Equip(0), &["2", "剑"]));
+        assert!(player.inventory.bag.is_same(&baseline.bag));
+        assert!(player.inventory.equip.is_same(&baseline.equip));
+    }
+
+    #[test]
     fn remote_workshop_upgrades_bagged_pet_and_bagged_mount_without_touching_equipped() {
         let mut world = crate::pet_mount::trials_tests::world();
         let data_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
@@ -573,7 +589,7 @@ mod tests {
             names,
             vec!["太古神剑", "仙玄冠", "土地卷轴", "强化宝石", "五级矿藏", "一级矿藏", "雪刃虎"]
         );
-        assert!(player.inventory.bag[7..].iter().all(Option::is_none));
+        assert!(player.inventory.bag.iter().skip(7).all(Option::is_none));
     }
 }
 

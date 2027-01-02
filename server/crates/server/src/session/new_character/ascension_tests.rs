@@ -132,7 +132,7 @@ fn run_item_script(
         .expect("pill in bag");
     let intent = crate::inventory::ItemScriptUse {
         container: ItemContainer::Bag,
-        slot: u8::try_from(slot).unwrap(),
+        slot: u16::try_from(slot).unwrap(),
         selected_item: player.inventory.bag[slot].clone().unwrap(),
         script_file: script.virtual_path.clone(),
         delay_ticks: 0,

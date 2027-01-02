@@ -252,7 +252,7 @@ fn snap_entity_kind(k: EntityKind) -> &'static str {
 /// slot index `i`) for a bag/equip container.
 fn build_snap_items<'a>(
     b: &mut FlatBufferBuilder<'a>,
-    slots: &[Option<xlqy3_shared::models::ItemSlot>],
+    slots: &xlqy3_shared::slot_pages::SlotPages,
     items: &crate::items::ItemCatalogue,
 ) -> WIPOffset<flatbuffers::Vector<'a, flatbuffers::ForwardsUOffset<snap::SnapItem<'a>>>> {
     let mut offs = Vec::new();
@@ -281,6 +281,7 @@ fn build_snap_items<'a>(
             offs.push(snap::SnapItem::create(
                 b,
                 &snap::SnapItemArgs {
+                    discard_guard: it.discard_guard(),
                     i: i as i32,
                     name: Some(nm),
                     definition_id,

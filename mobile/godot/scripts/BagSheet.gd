@@ -4,6 +4,9 @@ extends RefCounted
 ## 背包 & 装备 sheet: worn gear around the hero/details pane, bag grid, quick items,
 ## slot-pick move mode, box-scroll picker, compare card, and batch use.
 
+const PAGE_SIZE := PageKit.BAG_PAGE_SIZE
+var page: int = 0
+var query: String = ""
 var cat: String = "all"
 var sel_from: String = "bag"
 var sel_slot: int = -1
@@ -15,6 +18,8 @@ var batch_slot: int = -1
 var batch_text: String = ""
 
 func open() -> void:
+	page = 0
+	query = ""
 	cat = "all"
 	sel_from = "bag"
 	sel_slot = -1
@@ -175,6 +180,68 @@ static func _show_key(place: String, height: float, leave: Callable) -> Button:
 	)
 	return key
 
+# Physical pages in 全部 and move mode. Filtering compacts only the visible list.
+# Slot numbers are never relative to the current page.
+func _page_items(items: Array, capacity: int, moving: bool) -> Dictionary:
+	var physical := moving or (cat == "all" and query.is_empty())
+	var matches: Array = []
+	if not moving:
+		for item: Dictionary in items:
+			if (cat == "all" or UIKit.s(item, "category") == cat) and (query.is_empty() or UIKit.s(item, "name").containsn(query)):
+				matches.append(item)
+	var count := capacity if physical else matches.size()
+	var pages := maxi(1, ceili(float(count) / PAGE_SIZE))
+	page = clampi(page, 0, pages - 1)
+	var start := page * PAGE_SIZE
+	var shown: Array = []
+	if moving:
+		var by_slot := SlotPick.by_slot(items)
+		for slot in range(start, mini(start + PAGE_SIZE, capacity)):
+			shown.append(by_slot.get(slot, {"slot": slot}))
+	elif physical:
+		for item: Dictionary in matches:
+			var slot := UIKit.i(item, "slot")
+			if slot >= start and slot < start + PAGE_SIZE:
+				shown.append(item)
+	else:
+		shown = matches.slice(start, start + PAGE_SIZE)
+	return {"items": shown, "pages": pages}
+
+func _pager(pages: int, rerender: Callable) -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	if not pick.holding():
+		var search := UIKit.line_edit(query, "搜索物品", "bag.search", false, 40.0)
+		search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var apply := func(text: String) -> void:
+			query = text.strip_edges()
+			page = 0
+			sel_slot = -1
+			rerender.call()
+		search.text_submitted.connect(apply)
+		var go := UIKit.btn("搜索", "bag.search.go", "default", 13, 40.0)
+		go.pressed.connect(func() -> void: apply.call(search.text))
+		bar.add_child(search)
+		bar.add_child(go)
+	var prev := UIKit.btn("‹", "bag.prev", "default", 18, 40.0)
+	var next := UIKit.btn("›", "bag.next", "default", 18, 40.0)
+	var jump := OptionButton.new()
+	for n in range(pages):
+		jump.add_item("%d/%d" % [n + 1, pages])
+	jump.select(page)
+	var choose := func(n: int) -> void:
+		page = n
+		sel_slot = -1
+		rerender.call()
+	jump.item_selected.connect(choose)
+	prev.disabled = page == 0
+	next.disabled = page + 1 >= pages
+	prev.pressed.connect(func() -> void: choose.call(page - 1))
+	next.pressed.connect(func() -> void: choose.call(page + 1))
+	bar.add_child(prev)
+	bar.add_child(jump)
+	bar.add_child(next)
+	return bar
+
 func build(host: Control, snap: Dictionary, tabs: Array, on_close: Callable, on_open_sheet: Callable, rerender: Callable) -> void:
 	UIKit.clear_children(host)
 	var hero := UIKit.dict(snap, "hero")
@@ -207,17 +274,8 @@ func build(host: Control, snap: Dictionary, tabs: Array, on_close: Callable, on_
 		back_b.pressed.connect(func() -> void: leave.call("shop"))
 		hr.add_child(back_b)
 	hr.add_child(UIKit.label("钱 %d" % UIKit.i(hero, "gold"), 13, UIKit.COL_GOLD))
-	var filtered: Array = []
-	for it_v in bag_items:
-		var it: Dictionary = it_v
-		if cat == "all" or UIKit.s(it, "category") == cat:
-			filtered.append(it)
-	if pick.holding():
-		# Every slot is a place to put it down, the empty ones too.
-		var in_slot := SlotPick.by_slot(bag_items)
-		filtered = range(UIKit.i(bag, "capacity")).map(
-			func(n: int) -> Dictionary: return in_slot.get(n, {"slot": n})
-		)
+	var result := _page_items(bag_items, UIKit.i(bag, "capacity"), pick.holding())
+	var filtered: Array = result["items"]
 
 	# Resolve active selection
 	var active_item: Variant = null
@@ -282,7 +340,8 @@ func build(host: Control, snap: Dictionary, tabs: Array, on_close: Callable, on_
 	mid_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mid_v.add_theme_constant_override("separation", 8)
 	cols.add_child(mid_v)
-	var mid_sc := PageKit.scroll("grid %s" % cat)
+	mid_v.add_child(_pager(result["pages"], rerender))
+	var mid_sc := PageKit.scroll("grid %s %d" % [cat, page])
 	mid_v.add_child(mid_sc)
 
 	var bag_grid := GridContainer.new()
@@ -327,7 +386,10 @@ func build(host: Control, snap: Dictionary, tabs: Array, on_close: Callable, on_
 	var util_r := HBoxContainer.new()
 	util_r.add_theme_constant_override("separation", 8)
 	mid_v.add_child(util_r)
-	var count_lbl := UIKit.label("%d/%d 格" % [bag_items.size(), UIKit.i(bag, "capacity")], 13, UIKit.COL_GOLD)
+	var count_lbl := UIKit.label(
+		"普通背包 %d/%d\n百宝囊物品不占普通背包格" % [bag_items.size(), UIKit.i(bag, "capacity")],
+		12, UIKit.COL_GOLD, "bag.capacity"
+	)
 	count_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	util_r.add_child(count_lbl)
 	var rec_b := UIKit.btn("批量回收", "bag.recycle", "default", 14, 44.0)
@@ -354,6 +416,9 @@ func build(host: Control, snap: Dictionary, tabs: Array, on_close: Callable, on_
 		{"id": "task", "label": "任务"},
 	], cat, func(cid: String) -> void:
 		cat = cid
+		page = 0
+		query = ""
+		sel_slot = -1
 		rerender.call()
 	))
 
@@ -475,7 +540,8 @@ func _build_detail(rv: VBoxContainer, snap: Dictionary, it: Dictionary, leave: C
 	sec_r.add_child(_show_key("bag:%d" % sl, 38.0, leave))
 	var dsb := UIKit.btn("销毁", "bag.destroy_btn", "danger", 13, 38.0)
 	dsb.custom_minimum_size = Vector2(78, 38)
-	dsb.pressed.connect(func() -> void: UIKit.act("destroy_bag", "", sl))
+	var destroy_guard := UIKit.s(it, "guard")
+	dsb.pressed.connect(func() -> void: UIKit.act("destroy_bag", destroy_guard, sl))
 	sec_r.add_child(dsb)
 	rv.add_child(sec_r)
 

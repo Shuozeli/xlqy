@@ -105,6 +105,9 @@ enum Command {
         root_pubs: Vec<PathBuf>,
         #[arg(long, default_value_t = 1)]
         root_threshold: usize,
+        /// Export the authenticated channel dependencies for mirror staging.
+        #[arg(long)]
+        mirror_plan: Option<PathBuf>,
     },
     /// Offline payload ("完整版", docs/offline-bundle.md): copy one channel's game +
     /// launcher builds for one platform out of an assembled site, verified in full.
@@ -337,6 +340,7 @@ fn main() -> Result<()> {
             site,
             root_pubs,
             root_threshold,
+            mirror_plan,
         } => {
             let keys = root_pubs
                 .iter()
@@ -350,6 +354,21 @@ fn main() -> Result<()> {
                     threshold: root_threshold,
                 },
             )?;
+            if let Some(path) = mirror_plan {
+                use std::io::Write;
+                let mut plan = std::fs::File::create_new(path)?;
+                for (name, (hash, urls)) in &report.channel_backups {
+                    writeln!(
+                        plan,
+                        "channel {name} {} {}",
+                        hex_hash(hash),
+                        urls.join(" ")
+                    )?;
+                }
+                for file in &report.channel_files {
+                    writeln!(plan, "file {file}")?;
+                }
+            }
             println!(
                 "verify OK in {:.1}s: {} files ({} bytes, max {} = {} bytes), keyset v{}, {} channels, {} manifests, {} blobs ({} decoded bytes), {} file entries",
                 started.elapsed().as_secs_f64(), report.stats.files, report.stats.total_bytes,

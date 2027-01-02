@@ -86,7 +86,7 @@ const SUITE_05_WORLD = {
           gender: 'male',
           level: 20,
           location: { map: '杭州城', x: 8142, y: 7777 },
-          bag: Array.from({ length: 45 }, (_, slot) => ({ slot, item: '馒头', quantity: 2 })),
+          bag: Array.from({ length: 79 }, (_, slot) => ({ slot, item: '馒头', quantity: 2 })),
         },
       ],
     },
@@ -268,6 +268,8 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     );
     await sleep(180);
 
+    expect((await harness.hudTexts())['bag.capacity']).toBe('普通背包 7/1000\n百宝囊物品不占普通背包格');
+
     // TC-05.6a: Bind unbound equipment (认主绑定 on 屠神战盔)
     const crownBag = ((await harness.snap()).bag.items as any[]).find((i) => i.name === '屠神战盔');
     expect(crownBag).toBeDefined();
@@ -332,7 +334,9 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
       await sleep(100);
       await harness.tapHud('bag.destroy_btn');
       await harness.waitForHud('prompt.confirm', 4_000);
-      expect(JSON.stringify((await harness.snap()).prompt)).toContain('确定要销毁这件物品吗？');
+      const prompt = JSON.stringify((await harness.snap()).prompt);
+      expect(prompt).toContain('销毁「' + name + '」×' + (await bagItem(name)).qty);
+      expect(prompt).toContain('整组永久删除');
     };
     await tapDestroy('木材');
     await harness.tapHud('prompt.cancel');
@@ -383,7 +387,7 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     await harness.waitForHud('craft.unstage.0', 5_000);
     await harness.tapHud('craft.start');
     await harness.waitForHud('prompt.confirm', 4_000);
-    expect(JSON.stringify((await harness.snap()).prompt)).toContain('销毁');
+    expect(JSON.stringify((await harness.snap()).prompt)).toContain('生活技能销毁「青霜剑」×1');
     await harness.tapHud('prompt.confirm');
     await harness.waitUntil(
       async () => {
@@ -483,31 +487,34 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
   });
 
   it('TC-05.11: the bag keeps its place when its contents change', async () => {
-    // Arrange: scroll to the last items.
+    // Fill almost two pages so the last stack requires both paging and scrolling.
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'fullbag-account' });
     await harness.tapHud('menu.inventory');
     await harness.waitForHud('bag.slot.0', 5_000);
+    await harness.tapHud('bag.next');
+    await harness.waitForHud('bag.slot.40', 5_000);
     const rects = await harness.hudMap();
-    expect(rects['bag.slot.44']).toBeUndefined();
-    const rowStep = rects['bag.slot.6'] ? rects['bag.slot.6'][3] : rects['bag.slot.0'][3];
-    for (let i = 0; i < 6 && !(await harness.hudMap())['bag.slot.44']; i++) {
+    expect(rects['bag.slot.0']).toBeUndefined();
+    expect(rects['bag.slot.78']).toBeUndefined();
+    const rowStep = rects['bag.slot.46'] ? rects['bag.slot.46'][3] : rects['bag.slot.40'][3];
+    for (let i = 0; i < 6 && !(await harness.hudMap())['bag.slot.78']; i++) {
       await harness.swipeHud(await lastVisibleSlot(harness), 0, -rowStep * 2, 500);
       await sleep(900);
     }
-    const before = await harness.waitForHud('bag.slot.44');
+    const before = await harness.waitForHud('bag.slot.78');
     const buns = async () =>
       (((await harness.snap())?.bag?.items ?? []) as any[]).reduce((sum, i) => sum + i.qty, 0);
     const count = await buns();
 
     // Act: pick an item, then split it: both build the window anew.
-    await harness.tapHud('bag.slot.44');
+    await harness.tapHud('bag.slot.78');
     await sleep(400);
-    const picked = (await harness.hudMap())['bag.slot.44'];
+    const picked = (await harness.hudMap())['bag.slot.78'];
     await harness.tapHud('bag.split_btn');
     await answer('1');
     await harness.waitUntil(
-      async () => ((await harness.snap()).bag.items.length === 46 ? true : null),
+      async () => ((await harness.snap()).bag.items.length === 80 ? true : null),
       6_000,
       'split into one more stack',
     );
@@ -515,8 +522,9 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
 
     // Assert
     expect(picked?.[1]).toBe(before[1]);
-    expect((await harness.hudMap())['bag.slot.44']?.[1]).toBe(before[1]);
+    expect((await harness.hudMap())['bag.slot.78']?.[1]).toBe(before[1]);
     expect((await harness.hudMap())['bag.slot.0']).toBeUndefined();
+    expect((await harness.hudMap())['bag.slot.40']).toBeUndefined();
     expect(await buns()).toBe(count);
   });
 });

@@ -31,7 +31,7 @@ pub(super) fn quick_item_to_free_slot(model: &UiModel, ev: UiEvent, world: &Worl
                     )
                 });
             if !target_quick_ok {
-                if let Some(free) = (0u32..200)
+                if let Some(free) = (0..crate::BAG_SLOT_COUNT)
                     .find(|i| !world.bag.iter().any(|it| it.i == i64::from(*i)))
                 {
                     UiEvent::SlotClicked {

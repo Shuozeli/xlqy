@@ -32,6 +32,7 @@ pub fn encode_resume_with_catalogue(
     let m = p::C2sResume::create(
         &mut b,
         &p::C2sResumeArgs {
+            inventory_deltas: true,
             token: Some(token),
             version,
             client_kind: p::ClientKind(client.wire_value()),

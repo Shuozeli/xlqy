@@ -88,13 +88,13 @@ pub(crate) fn for_each_item_mut(
         f(item, true);
     }
     for container in [
-        player.inventory.bag.as_mut_slice(),
-        player.inventory.quick.as_mut_slice(),
-        player.inventory.craft.as_mut_slice(),
-        player.inventory.sale.as_mut_slice(),
-        player.inventory.store.as_mut_slice(),
+        &mut player.inventory.bag,
+        &mut player.inventory.quick,
+        &mut player.inventory.craft,
+        &mut player.inventory.sale,
+        &mut player.inventory.store,
     ] {
-        for item in container.iter_mut().flatten() {
+        for item in container.items_mut() {
             f(item, false);
         }
     }

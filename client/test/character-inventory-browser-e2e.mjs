@@ -398,8 +398,7 @@ async function waitInventory(predicate, argument = null) {
   }, { source: predicate, expected: argument }, { timeout });
 }
 
-// The 3.0 bag turns its page with its own two buttons, and has only the pages
-// that its items reach.
+// The unfiltered bag always includes all 25 ordinary pages.
 async function bagPage(page) {
   for (;;) {
     const shown = (await render()).window?.inventory?.bag_page;
@@ -458,7 +457,7 @@ try {
   if (initialOutfit == null) throw new Error('initial player frame has no outfit key');
 
   await ui('open:Inventory');
-  await waitInventory('inventory.bag_pages === 5 && inventory.bag.length === 40 && inventory.equip.length === 10');
+  await waitInventory('inventory.bag_pages === 25 && inventory.bag.length === 40 && inventory.equip.length === 10');
   await waitInventory(
     'expected.every((item) => inventory.equip[item.slot]?.name === item.name && inventory.equip[item.slot]?.icon === item.icon)',
     EQUIPPED_SET.map(({ slot, name, icon }) => ({ slot, name, icon })),
@@ -713,7 +712,7 @@ const assertions = {
     entry.map?.ready === true && entry.map?.textures?.loaded > 0
       && entry.map?.textures?.loading === 0 && entry.map?.textures?.failed === 0
       && entry.map?.textures?.not_loaded === 0),
-  fivePagesAndTenEquipmentSlots: equippedSet?.inventory?.bag_pages === 5
+  twentyFivePagesAndTenEquipmentSlots: equippedSet?.inventory?.bag_pages === 25
     && equippedSet?.inventory?.equip?.length === 10,
   completeEquippedSetCovered: EQUIPPED_SET.every((item) =>
     equippedSet?.inventory?.equip?.[item.slot]?.name === item.name

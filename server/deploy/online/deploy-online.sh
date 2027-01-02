@@ -2,7 +2,7 @@
 # Deploy the dedicated online server from a release workstation.
 # See docs/deployment.md (and ~/.config/xlqy-ops/deploy.env for operator overrides).
 #
-#   server/deploy/online/deploy-online.sh [--rev <git-rev>] [--force] [--notice SECONDS | --no-notice] [--setup]
+#   server/deploy/online/deploy-online.sh [--rev <git-rev>] [--force] [--drain] [--notice SECONDS | --no-notice] [--setup]
 #       [--build-host user@build-host] [--target game-host] [--domain game.example.com]
 #
 # 1. git archive of <rev> (committed code only) -> build host ~/xlqy-nrt/src
@@ -19,7 +19,7 @@ set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
 game=$(cd "$here/../../.." && pwd)
-rev=HEAD force=0 setup=0 notice=300
+rev=HEAD force=0 setup=0 notice=300 drain=0
 build_host=${XLQY_BUILD_HOST:-deploy@build-host.example.com}
 target=${XLQY_ONLINE_TARGET:-game-host.example.com}
 remote_dir=${XLQY_ONLINE_REMOTE_DIR:-xlqy-nrt}
@@ -31,6 +31,7 @@ caddyfile_src=${XLQY_ONLINE_CADDYFILE:-$here/Caddyfile}
 while [ $# -gt 0 ]; do
   case $1 in
     --rev) rev=$2; shift 2 ;;
+    --drain) drain=1; shift ;;
     --force) force=1; shift ;;
     --notice) notice=$2; shift 2 ;;
     --no-notice) notice=0; shift ;;
@@ -42,6 +43,10 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+if [ "$drain" = 1 ] && { [ "$setup" = 1 ] || [ "$notice" != 0 ]; }; then
+  echo "--drain requires an existing service and --no-notice. Announce the maintenance window separately." >&2
+  exit 64
+fi
 sha=$(git -C "$game" rev-parse --verify "$rev^{commit}")
 short=$(echo "$sha" | cut -c1-9)
 echo "== deploying $short ($(git -C "$game" log -1 --format=%s "$sha"))"
@@ -67,15 +72,15 @@ remote "set -e; . ~/.cargo/env; cd ~/$remote_dir/src
 echo "== 3/5 ship to $target:/opt/xlqy/staging"
 cfg_stage=$(mktemp -d)
 trap 'rm -rf "$cfg_stage"' EXIT
-cp "$here/activate.sh" "$here/xlqy-server.service" "$cfg_stage/"
+cp "$here/drain.py" "$here/activate.sh" "$here/xlqy-server.service" "$cfg_stage/"
 cp "$server_env_src" "$cfg_stage/server.env"
 cp "$caddyfile_src" "$cfg_stage/Caddyfile"
-COPYFILE_DISABLE=1 tar --no-xattrs -C "$cfg_stage" -c activate.sh xlqy-server.service server.env Caddyfile |
+COPYFILE_DISABLE=1 tar --no-xattrs -C "$cfg_stage" -c activate.sh drain.py xlqy-server.service server.env Caddyfile |
   remote "ssh -o BatchMode=yes $target 'rm -rf /tmp/xlqy-deploy && mkdir -p /tmp/xlqy-deploy /opt/xlqy/staging && tar -x -C /tmp/xlqy-deploy'"
 remote "rsync -a --delete -e 'ssh -o BatchMode=yes' ~/$remote_dir/target/release/server ~/$remote_dir/src/data $target:/opt/xlqy/staging/"
 
 echo "== 4/5 activate"
-on_target "bash /tmp/xlqy-deploy/activate.sh $sha $force $setup $notice"
+on_target "bash /tmp/xlqy-deploy/activate.sh $sha $force $setup $notice $drain"
 
 echo "== 5/5 public check"
 curl -4 -fsS --max-time 10 "https://$domain/" | grep -q 'xlqy3 WebSocket Server'

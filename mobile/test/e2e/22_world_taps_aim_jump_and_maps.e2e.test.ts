@@ -61,7 +61,7 @@ const WORLD = {
       location: { map: '试炼幻境', x: 10080, y: 2160 },
       bag: [{ slot: 0, item: '土宝箱钥匙', quantity: 2 }],
     }),
-    person('feud', '仇杀出门丙', { location: { map: '仙霞岭', x: 22112, y: 4240 } }),
+    person('feud', '仇杀出门丙', { level: 80, ascension: 3, location: { map: '仙霞岭', x: 22112, y: 4240 } }),
   ],
   guilds: [],
 };
@@ -185,7 +185,7 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
 
   // The people of the towns come with the art, which a headless run may not have.
   // First: the resource fixture below takes the people off the map.
-  it.skipIf(HEADLESS)('TC-22.13: one tap on an NPC goes there and talks', async () => {
+  it.skipIf(HEADLESS && !process.env.XLQY_E2E_ASSETS)('TC-22.13: one tap on an NPC goes there and talks', async () => {
     // Arrange
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'talk-account' });
@@ -459,7 +459,10 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
 
         // Assert
         const hud = await harness.hudMap();
-        const px = Number((await harness.renderReport()).viewportHeight) / 576;
+        // Godot expands the longer axis. The shorter fit sets the pixel
+        // scale on both wide phones and the square embedded test display.
+        const view = await harness.renderReport();
+        const px = Math.min(Number(view.viewportWidth) / 1280, Number(view.viewportHeight) / 576);
         widths.push(hud['hud.minimap'][2]);
         expect(hud['hud.minimap_size'][3] / px).toBeGreaterThanOrEqual((37.5 * percent) / 100);
         for (const [i, a] of keys.entries()) {
@@ -669,12 +672,17 @@ describe('22 · The world under the finger: taps, aimed keys, jump, orders and t
     // Arrange
     await harness.launchApp({ clearData: true });
     await harness.loginExisting({ account: 'feud-account' });
-    await harness.act('set_pk', '', 2);
+    await harness.tapHud('menu.character');
+    await harness.waitForHud('sheet.character', 5_000);
+    await harness.tapHud('char.pk.2');
+    await harness.waitForHud('prompt.confirm', 5_000);
+    await harness.tapHud('prompt.confirm');
     await harness.waitUntil(
       async () => ((await hero()).pkMode === 2 ? true : null),
       5_000,
       '仇杀',
     );
+    await harness.tapHud('sheet.character.close');
     await harness.tapHud('menu.more');
     await harness.tapHud('more.settings');
     await harness.tapHud('settings.logout'); // closes the window

@@ -10,21 +10,22 @@ use xlqy3_shared::models::{ItemSlot, PlayerState};
 pub(super) fn delete(player: &mut PlayerState) -> bool {
     let shard = |item: &ItemSlot| REMOVED_V3_SHARD_ITEMS.contains(&item.name.as_str());
     let inventory = &mut player.inventory;
-    let slots = inventory
-        .equip
-        .iter_mut()
-        .chain(inventory.bag.iter_mut())
-        .chain(inventory.quick.iter_mut())
-        .chain(inventory.craft.iter_mut())
-        .chain(inventory.sale.iter_mut())
-        .chain(inventory.store.iter_mut())
-        .chain(inventory.trade.iter_mut())
-        .chain(std::iter::once(&mut inventory.cursor));
     let mut deleted = 0;
-    for slot in slots {
-        if let Some(item) = slot.take_if(|item| shard(item)) {
-            deleted += u32::from(item.quantity);
-        }
+    for cells in [
+        &mut inventory.equip,
+        &mut inventory.bag,
+        &mut inventory.quick,
+        &mut inventory.craft,
+        &mut inventory.sale,
+        &mut inventory.store,
+        &mut inventory.trade,
+    ] {
+        cells.edit_where(shard, |cell| {
+            deleted += u32::from(cell.take().unwrap().quantity)
+        });
+    }
+    if let Some(item) = inventory.cursor.take_if(|item| shard(item)) {
+        deleted += u32::from(item.quantity);
     }
     if inventory.pending_pick_items.iter().any(shard) {
         inventory.pending_pick_items.retain(|item| !shard(item));

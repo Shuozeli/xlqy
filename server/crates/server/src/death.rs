@@ -81,16 +81,10 @@ pub fn consume_bag_item(player: &mut PlayerState, name: &str, quantity: u16) -> 
 pub fn subtract_all_item_wear(player: &mut PlayerState, percent: i32) -> usize {
     let percent = percent.max(0);
     let mut changed = 0;
-    for slot in player
-        .inventory
-        .equip
-        .iter_mut()
-        .chain(player.inventory.bag.iter_mut())
-        .flatten()
+    for slot in [&mut player.inventory.equip, &mut player.inventory.bag]
+        .into_iter()
+        .flat_map(|slots| slots.matching_mut(|item| item.wear > 0).flatten())
     {
-        if slot.wear <= 0 {
-            continue;
-        }
         let loss = slot.wear_max.saturating_mul(percent) / 100;
         let next = slot.wear.saturating_sub(loss).max(0);
         if next != slot.wear {
@@ -135,7 +129,7 @@ pub fn finish_npc_death_at(player: &mut PlayerState, token_allowed: bool, now_ms
 /// something saved them, what to tell them.
 pub fn finish_monster_hit(player: &mut PlayerState) -> (bool, Option<String>) {
     let now_ms = crate::player_log::now_unix_ms();
-    if guarded_by_pet(player, now_ms) {
+    if apply_pet_guard(player, now_ms) {
         let note = xlqy3_shared::tr!("寒月庇护生效，已抵御本次致命伤害！");
         return (false, Some(note.to_string()));
     }
@@ -151,13 +145,18 @@ pub fn finish_monster_hit(player: &mut PlayerState) -> (bool, Option<String>) {
 /// 寒月庇护 of a mythic pet: a monster's lethal hit leaves the owner alive,
 /// with a share of the life back and nothing to fear for a few seconds. It
 /// also works where 免死丹 does not, and rests while 免死丹 does its work.
-pub fn guarded_by_pet(player: &mut PlayerState, now_ms: u64) -> bool {
+fn can_pet_guard(player: &PlayerState, now_ms: u64) -> bool {
     let guard = player.perks.guard;
     let token_works = crate::v3_rules::can_use_death_immunity_on_map(&player.map)
         && has_active_death_immunity_buff(player, now_ms);
-    if guard.heal_pct <= 0.0 || now_ms < player.perk_state.guard_ready_at_ms || token_works {
+    guard.heal_pct > 0.0 && now_ms >= player.perk_state.guard_ready_at_ms && !token_works
+}
+
+fn apply_pet_guard(player: &mut PlayerState, now_ms: u64) -> bool {
+    if !can_pet_guard(player, now_ms) {
         return false;
     }
+    let guard = player.perks.guard;
     player.dead = false;
     player.life = ((f64::from(player.life_max) * guard.heal_pct / 100.0) as i32).max(1);
     let immunity = &mut player.effects.timers[crate::effects::TIMER_IMMUNITY];
@@ -219,13 +218,10 @@ fn penalty_values(player: &PlayerState) -> (i64, i32, u64, i32, usize) {
     }
 }
 
-fn take_first_droppable(slots: &mut [Option<ItemSlot>]) -> Option<ItemSlot> {
+fn take_first_droppable(slots: &mut xlqy3_shared::slot_pages::SlotPages) -> Option<ItemSlot> {
     slots
-        .iter_mut()
-        .find(|slot| {
-            slot.as_ref()
-                .is_some_and(|item| !item.bound && item.kind != ITEM_TASK && item.quantity > 0)
-        })
+        .matching_mut(|item| !item.bound && item.kind != ITEM_TASK && item.quantity > 0)
+        .next()
         .and_then(Option::take)
 }
 
@@ -522,13 +518,19 @@ mod tests {
         };
 
         // Act
-        let first = guarded_by_pet(&mut player, now_ms);
+        for _ in 0..2 {
+            assert!(can_pet_guard(&player, now_ms));
+            assert_eq!(player.life, 0);
+            assert_eq!(player.perk_state.guard_ready_at_ms, 0);
+        }
+        let first = apply_pet_guard(&mut player, now_ms);
+        assert!(!can_pet_guard(&player, now_ms));
         let after = (
             player.life,
             player.effects.timers[crate::effects::TIMER_IMMUNITY],
         );
-        let resting = guarded_by_pet(&mut player, now_ms + 179_999);
-        let rested = guarded_by_pet(&mut player, now_ms + 180_000);
+        let resting = apply_pet_guard(&mut player, now_ms + 179_999);
+        let rested = apply_pet_guard(&mut player, now_ms + 180_000);
 
         // Assert
         assert_eq!((first, resting, rested), (true, false, true));
@@ -546,8 +548,8 @@ mod tests {
 
         // Assert
         let now_ms = crate::player_log::now_unix_ms();
-        assert!(!guarded_by_pet(&mut player, now_ms));
-        assert!(guarded_by_pet(&mut player, now_ms + 200_000));
+        assert!(!apply_pet_guard(&mut player, now_ms));
+        assert!(apply_pet_guard(&mut player, now_ms + 200_000));
     }
 
     #[test]

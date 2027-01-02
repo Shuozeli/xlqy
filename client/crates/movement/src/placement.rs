@@ -35,7 +35,13 @@ pub fn apply_placement(walker: &mut Walker, world: &WorldSnapshot, revision: u64
         walker.waypoints.clear();
         walker.route_destination = None;
         walker.pending_source_destination = None;
+        walker.retarget_at_end = false;
+        walker.last_navigation_request = None;
+        walker.cancel_jump();
         walker.path_waiting = false;
+        walker.route_request = None;
+        walker.pending_unrouted = false;
+        walker.hold = Default::default();
         walker.pending = None;
         walker.pending_target = None;
         walker.last_sent = server;

@@ -35,7 +35,7 @@ fn character(name: &str, level: u8, gold: u64) -> PlayerState {
         ..PlayerState::default()
     };
     if player.inventory.bag.is_empty() {
-        player.inventory.bag = vec![None; 200].into();
+        player.inventory.bag = vec![None; xlqy3_shared::models::Inventory::BAG_SLOTS].into();
     }
     player
 }

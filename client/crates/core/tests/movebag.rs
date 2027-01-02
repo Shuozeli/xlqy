@@ -68,6 +68,22 @@ fn held_item_can_be_moved_to_an_empty_slot_on_another_page() {
 }
 
 #[test]
+fn last_page_move_preserves_the_global_slot() {
+    let mut s = sim();
+    s.dispatch("open:Inventory");
+    s.dispatch("slotclick:Bag:0");
+    s.dispatch("bagpage:24");
+    s.dispatch("slotclick:Bag:999");
+
+    assert_eq!(s.verbs_sent(), vec!["movebag"]);
+    let page = s.view().inventory.unwrap();
+    assert_eq!(page.bag[39].index, 999);
+    assert_eq!(page.bag[39].item.as_ref().unwrap().name, "强化宝石");
+    s.dispatch("bagpage:0");
+    assert!(s.view().inventory.unwrap().bag[0].item.is_none());
+}
+
+#[test]
 fn sortbag_compacts_items_to_front() {
     let mut s = sim();
     s.dispatch("open:Inventory");

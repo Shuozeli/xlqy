@@ -35,7 +35,7 @@ fn changed_or_empty_slot_never_uses_a_different_item() {
                 request.source_instance_id = 0;
             }
             "quantity" => item.quantity = 0,
-            "invalid-slot" => request.slot = 255,
+            "invalid-slot" => request.slot = u16::MAX,
             "equip" => request.container = ItemContainer::Equip,
             _ => {}
         }

@@ -97,7 +97,7 @@ fn use_item(inventory: &Inventory, name: &str) -> Result<C2sMsg> {
     let slot = slots.position(|item| item.as_ref().is_some_and(|item| item.name == name));
     Ok(C2sMsg::UseItem {
         container: ItemContainer::Bag,
-        slot: u8::try_from(slot.context("no such scroll")?)?,
+        slot: u16::try_from(slot.context("no such scroll")?)?,
     })
 }
 

@@ -1,6 +1,6 @@
 use xlqy_core::assistant::runtime_text::{phase_label, stop_reason_label};
 use xlqy_core::world::{ShopCurrency, WorldSnapshot};
-use xlqy_core::{chat_route, chat_window_label, ChatRoute, DialogueNodeKind};
+use xlqy_core::DialogueNodeKind;
 
 use super::{
     AssistantView, DialogueView, NavTargetView, NavigationView, PlayView, ShopRowView, ShopView,
@@ -8,9 +8,6 @@ use super::{
 };
 use crate::game::{NavTarget, Panel};
 use crate::WebClient;
-
-/// Chat lines kept in the text view.
-pub const CHAT_LINES: usize = 40;
 
 fn target(target: NavTarget) -> NavTargetView {
     marked(target, String::new())
@@ -60,6 +57,7 @@ fn navigation(client: &WebClient, world: &WorldSnapshot) -> NavigationView {
             })
             .collect(),
         portals: client.portal_targets().into_iter().map(target).collect(),
+        guide: super::map_guide::rows(client),
         maps: client.known_maps(),
         browse_map: client
             .browsed_map()
@@ -188,22 +186,9 @@ fn assistant(client: &WebClient) -> AssistantView {
     }
 }
 
-fn chat(world: &WorldSnapshot) -> Vec<String> {
-    let lines: Vec<String> = world
-        .chat_log
-        .iter()
-        .filter_map(|line| match chat_route(line.channel)? {
-            ChatRoute::ChatWindow => Some(chat_window_label(line, &world.char.name)),
-            ChatRoute::SystemLog => Some(xlqy_core::tr!("【系】{}", line.text)),
-            ChatRoute::GmBanner => Some(format!("【GM】{}", line.text)),
-        })
-        .collect();
-    let skip = lines.len().saturating_sub(CHAT_LINES);
-    lines.into_iter().skip(skip).collect()
-}
-
 /// The in-world gameplay projection.
 pub fn project_play(client: &WebClient, world: &WorldSnapshot) -> PlayView {
+    let (chat, chat_kinds, chat_summaries) = super::chat::project(world);
     PlayView {
         navigation: navigation(client, world),
         dialogue: dialogue(world),
@@ -211,7 +196,13 @@ pub fn project_play(client: &WebClient, world: &WorldSnapshot) -> PlayView {
         warehouse_open: matches!(client.game().panel(), Panel::Warehouse { .. }),
         assistant: assistant(client),
         notices: client.game().notices().map(str::to_owned).collect(),
-        chat: chat(world),
+        chat,
+        chat_kinds,
+        chat_summaries,
+        // Locally derived balance deltas also occupy rows in this log.
+        chat_sequence: world.chat_log.last().map_or(client.chat_sequence, |row| row.serial as u32),
+        learned: super::scene::hud::skills(client, world),
+        bindings: world.quick_skill_ids.to_vec(),
         social: super::project_social(world),
         map_asset: client.wanted_map_asset().unwrap_or_default().to_owned(),
         log: super::project_log(client.game().log(), world),

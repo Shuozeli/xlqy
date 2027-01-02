@@ -101,7 +101,7 @@ async fn equip_invalid_slot_no_crash() {
     let srv = TestServer::spawn().await;
     let mut c = TestClient::connect(srv.port).await;
     c.enter_game("eq4", "装备丁").await;
-    c.send(C2sMsg::Equip { bag_slot: 200 }).await;
+    c.send(C2sMsg::Equip { bag_slot: 1000 }).await;
     let maybe = c.recv_timeout(Duration::from_millis(400)).await;
     assert!(!matches!(maybe, Some(S2cMsg::Kick { .. })));
     c.quit().await;

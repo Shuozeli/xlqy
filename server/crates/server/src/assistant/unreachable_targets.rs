@@ -84,7 +84,7 @@ impl Runtime {
     }
 
     /// The fight went forward, so the pet or a skill reaches the monster.
-    pub(super) fn is_reached(&mut self, entity_id: &str) {
+    pub(super) fn forget_unreachable_target(&mut self, entity_id: &str) {
         self.unreachable_targets
             .retain(|known| known.entity_id != entity_id);
     }

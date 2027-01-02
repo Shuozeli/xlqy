@@ -37,7 +37,7 @@ pub fn update_items(
                 return Vec::new();
             }
             let (Ok(bag_slot), Ok(quantity)) = (
-                u8::try_from(expected.item.i),
+                u16::try_from(expected.item.i),
                 u16::try_from(expected.item.qty),
             ) else {
                 model.feedback = crate::tr!("物品位置或数量无效").into();

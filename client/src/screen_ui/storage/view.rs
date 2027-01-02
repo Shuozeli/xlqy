@@ -52,9 +52,14 @@ pub fn draw(
 
     // KmStore::OnMouseMove stores the hovered slot; KmStore::Draw paints it last.
     let mut hint = inventory::ItemHint::default();
-    for cell in &view.slots {
-        let slot_ref = SlotRef::Storage(cell.index as u32);
-        let rect = layout::slot(cell.index as usize);
+    super::controls::draw(ui, frame, view);
+    for (local, cell) in view.slots.iter().enumerate() {
+        let slot_ref = if view.selection.deposit == Some(true) {
+            SlotRef::Bag(cell.index as u32)
+        } else {
+            SlotRef::Storage(cell.index as u32)
+        };
+        let rect = layout::slot(local);
         let physical = frame.rect(rect.0, rect.1, rect.2, rect.3);
         let response = frame.interact(ui, &format!("storage.slot.{}", cell.index), physical);
         if let Some(item) = cell.item.as_ref() {
@@ -78,11 +83,36 @@ pub fn draw(
                 egui::StrokeKind::Outside,
             );
         }
+        if view.selection.picked.contains_key(&(cell.index as u16)) {
+            ui.painter().rect_stroke(
+                physical,
+                2.0,
+                (2.0 * frame.plane.scale, GOLD),
+                egui::StrokeKind::Inside,
+            );
+            ui.painter().text(
+                physical.left_top(),
+                egui::Align2::LEFT_TOP,
+                "✓",
+                egui::FontId::proportional(14.0 * frame.plane.scale),
+                GOLD,
+            );
+        }
         if response.clicked() {
-            frame.events.push(UiEvent::SlotClicked {
-                slot: slot_ref,
-                occupant: xlqy_core::slot_occupant(world, slot_ref),
-            });
+            if view.selection.deposit.is_some() {
+                if cell.item.is_some() && cell.guard != 0 {
+                    frame
+                        .events
+                        .push(UiEvent::StorageEdit(xlqy_core::warehouse::Edit::Toggle(
+                            vec![(cell.index as u16, cell.guard)],
+                        )));
+                }
+            } else {
+                frame.events.push(UiEvent::SlotClicked {
+                    slot: slot_ref,
+                    occupant: xlqy_core::slot_occupant(world, slot_ref),
+                });
+            }
         }
         let id = format!("storage.slot.{}", cell.index);
         frame.record(

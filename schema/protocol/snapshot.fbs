@@ -37,6 +37,7 @@ table SnapItem {
   v3_enchant_label:string;
   v3_enchant_remaining_secs:uint64;
   v3_pet_spring_remaining_secs:uint64;
+  discard_guard:uint64; // opaque confirmation stamp, zero on older peers
 }
 
 table SnapChar {

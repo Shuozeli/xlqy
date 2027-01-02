@@ -9,7 +9,7 @@ use crate::{
 };
 use xlqy_core::{item_catalogue::definition_by_id, tr};
 
-pub(crate) const STORAGE_SLOT_COUNT: u32 = 64;
+pub(crate) const STORAGE_SLOT_COUNT: u32 = ui::STORE_SLOT_COUNT;
 const QUICK_ITEM_SLOT_COUNT: u32 = 5;
 
 /// Rows of the desktop item menu (`UiEvent::ActivateItemMenu`).
@@ -35,7 +35,15 @@ fn resolve(cmd: &MobileCmd, world: &ui::WorldSnapshot) -> Option<Vec<UiEvent>> {
         // shop is `world.shop`. Without one the menu says why it does not sell.
         "sell_bag" if sells_here(world) => sell(world, at, 0),
         "sell_bag" => item_menu(world, at, MENU_SELL),
-        "destroy_bag" => item_menu(world, at, MENU_DESTROY),
+        "destroy_bag" => {
+            let item = item_at(&world.bag, at)?;
+            if item.discard_guard == 0 || cmd.arg.parse::<u64>().ok() != Some(item.discard_guard) {
+                return Some(vec![UiEvent::ShowNotice(
+                    tr!("物品已变化，请重新确认").into(),
+                )]);
+            }
+            item_menu(world, at, MENU_DESTROY)
+        }
         "bind_item" => item_menu(world, at, MENU_BIND),
         "pet_rename" => item_menu(world, at, MENU_RENAME),
         "split_bag" if free_slot(&world.bag, ui::BAG_SLOT_COUNT).is_none() => bag_is_full(),
@@ -91,7 +99,7 @@ fn sell(world: &ui::WorldSnapshot, slot: u32, quantity: u32) -> Option<Vec<UiEve
         Some(UiEvent::ShopSellRequested {
             shop_id: shop.shop_id.clone(),
             npc_id: shop.npc_id.clone(),
-            bag_slot: u8::try_from(slot).ok()?,
+            bag_slot: u16::try_from(slot).ok()?,
             quantity: u16::try_from(quantity).ok()?,
         })
     };

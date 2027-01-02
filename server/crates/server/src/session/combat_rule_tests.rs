@@ -119,7 +119,17 @@ async fn a_rider_losing_life_is_knocked_off_on_a_one_in_five_roll() {
         .unwrap();
     let mut rng = rand::rngs::StdRng::seed_from_u64(seed);
 
-    // Act.
+    // The winning knock-off roll still leaves the rider mounted if the
+    // only dry cell has no exit. Reuse that exact roll on open ground.
+    let mut sealed = vec![crate::passability::LOW_OBST; 64 * 64];
+    sealed[5 * 64 + 5] = 0;
+    world.lease().await.data_mut().passability.insert_test_map(map, 64, 64, sealed);
+    let mut same_roll = rng.clone();
+    assert!(!knock_off_mount_after_hit(&mut player, 100, &world, &mut same_roll).await);
+    assert!(player.mount_active);
+    assert!(player.last_mount_toggle.is_none());
+    world.lease().await.data_mut().passability.insert_test_map(map, 64, 64, vec![0; 64 * 64]);
+
     let knocked = knock_off_mount_after_hit(&mut player, 100, &world, &mut rng).await;
 
     // Assert: dismounted and the one-second toggle throttle restarted.
@@ -154,4 +164,34 @@ fn the_mount_pause_names_a_knock_off_and_the_seconds_that_are_left() {
     let often = Some("上下坐骑过于频繁".to_owned());
     assert_eq!(own_change, [often.clone(), often.clone(), often, None]);
     assert_eq!(never_changed, None);
+}
+
+#[test]
+fn skill_movement_skips_islands_and_sends_a_placement_on_land() {
+    let mut actor = caster();
+    actor.map = "练功场".into();
+    (actor.x, actor.y) = (32, 16);
+    let mut grid = vec![crate::passability::LOW_OBST; 20];
+    grid[..3].fill(0);
+    grid[7] = 0;
+    let mut map = crate::passability::PassabilityMap::new();
+    map.insert_test_map(&actor.map, 10, 2, grid);
+    let mut level = crate::skills::SkillLevel::default();
+    level.effects.insert("move".into(), 101);
+    assert_eq!(super::skill_move_destination(&actor, &map, (128, 0), 50, 50), None);
+    assert_eq!(super::skill_move_destination(&actor, &map, (128, 0), 50, 49), Some((160, 16)));
+    assert_eq!((actor.x, actor.y), (32, 16));
+    let mut rng = rand::rngs::mock::StepRng::new(0, 0);
+    assert!(!super::apply_source_enhance_relocation_with_rng(
+        &mut actor, &map, &level, 1, 448, 0, &mut rng
+    ));
+    assert!(super::apply_source_enhance_relocation_with_rng(
+        &mut actor, &map, &level, 1, 128, 0, &mut rng
+    ));
+    let xlqy3_shared::models::S2cMsg::MoveAck { ack } = super::skill_placement(&actor, 123) else {
+        panic!("missing skill placement");
+    };
+    assert_eq!(ack.kind, xlqy3_shared::models::MoveAckKind::Resync);
+    assert_eq!(ack.map_id, actor.map);
+    assert_eq!((ack.position.x, ack.position.y), (160, 16));
 }

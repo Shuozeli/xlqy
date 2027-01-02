@@ -76,11 +76,17 @@ mod team_grace;
 #[path = "production_e2e/v3_live_gameplay.rs"]
 mod v3_live_gameplay;
 #[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/vending_proximity.rs"]
+mod vending_proximity;
+#[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/mount_bosses.rs"]
 mod mount_bosses;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/wear_full_bag.rs"]
 mod wear_full_bag;
+#[cfg(feature = "test-world-harness")]
+#[path = "production_e2e/inventory_delta.rs"]
+mod inventory_delta;
 #[cfg(feature = "test-world-harness")]
 #[path = "production_e2e/web_client.rs"]
 mod web_client;
@@ -2457,7 +2463,7 @@ fn main_story_taigong_checkpoint_preserves_only_the_proven_autumn_boundary() -> 
 fn trade_command(
     command: xlqy3_shared::models::TradeCommand,
     partner_name: &str,
-    bag_slot: u8,
+    bag_slot: u16,
     offer_slot: u8,
     gold: u64,
 ) -> C2sMsg {
@@ -2570,6 +2576,86 @@ async fn send_inventory_command(
 ) -> Result<xlqy3_shared::models::Inventory> {
     client.send(command).await?;
     Ok(expect_inventory(client).await?.0)
+}
+
+/// Old geometry, stale selections and the last warehouse cell through the real socket.
+#[cfg(feature = "test-world-harness")]
+#[tokio::test]
+#[ignore = "starts a real server on a throwaway SQLite save"]
+async fn warehouse_batch_survives_restart() -> Result<()> {
+    use xlqy3_shared::models::{ActionResultKind, Inventory, ItemContainer};
+    let world = include_str!("../../test-world/tests/fixtures/inventory-recovery.world.json");
+    let server =
+        ProductionServer::spawn_with_world(world, TestWorldCredentials::new("warehouse-test"))
+            .await?;
+    let mut row = server
+        .stored_player_envelope("inventory-account", "背包甲")?
+        .context("fixture")?;
+    let inv: Inventory = serde_json::from_value(row["player"]["inventory"].clone())?;
+    let blade = inv.bag[57].as_ref().unwrap().discard_guard();
+    let food = inv.bag[119].as_ref().unwrap().discard_guard();
+    let stored = inv.store[63].as_ref().unwrap().discard_guard();
+    row["version"] = 14.into();
+    row["player"]["inventory"]["bag"] = serde_json::to_value(&inv.bag.to_vec()[..200])?;
+    row["player"]["inventory"]["store"] = serde_json::to_value(&inv.store.to_vec()[..64])?;
+    server.replace_stored_player_envelope("inventory-account", "背包甲", &row)?;
+    let mut client = server.login("inventory-player").await?;
+    let initial = expect_inventory(&mut client).await?.0;
+    assert_eq!((initial.bag.len(), initial.store.len()), (1000, 2000));
+    assert_eq!(initial.store[63].as_ref().unwrap().name, "金鳞刀");
+    client
+        .send(C2sMsg::StoreBatch {
+            deposit: true,
+            picks: vec![(57, blade), (119, 0)],
+        })
+        .await?;
+    client
+        .receive_until(|m| {
+            matches!(
+                m,
+                S2cMsg::ActionResult {
+                    result: ActionResultKind::Rejected,
+                    ..
+                }
+            )
+        })
+        .await?;
+    let deposited = send_inventory_command(
+        &mut client,
+        C2sMsg::StoreBatch {
+            deposit: true,
+            picks: vec![(57, blade), (119, food)],
+        },
+    )
+    .await?;
+    assert!(deposited.bag.iter().all(Option::is_none));
+    assert_eq!(deposited.store[12].as_ref().unwrap().quantity, 8);
+    let move_last = |from_slot| C2sMsg::MoveItem {
+        from_container: ItemContainer::Store,
+        from_slot,
+        to_container: ItemContainer::Store,
+        to_slot: 1999,
+    };
+    send_inventory_command(&mut client, move_last(63)).await?;
+    let taken = send_inventory_command(
+        &mut client,
+        C2sMsg::StoreBatch {
+            deposit: false,
+            picks: vec![(1999, stored)],
+        },
+    )
+    .await?;
+    assert!(taken.store[1999].is_none());
+    assert_eq!(taken.bag[0].as_ref().unwrap().name, "金鳞刀");
+    send_inventory_command(&mut client, move_last(0)).await?;
+    tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+    let server = server.restart().await?;
+    let mut client = server.login("inventory-player").await?;
+    let saved = expect_inventory(&mut client).await?.0;
+    assert_eq!(saved.store[1999].as_ref().unwrap().name, "金鳞刀");
+    assert_eq!(saved.store[12].as_ref().unwrap().quantity, 8);
+    assert_eq!(saved.bag.iter().flatten().count(), 1);
+    server.shutdown().await
 }
 
 /// The 柳家大院 candle is a source-scripted combat trigger, not an ordinary
@@ -3067,15 +3153,15 @@ async fn production_inventory_operations_survive_restart() -> Result<()> {
         .ok_or_else(|| anyhow!("sort lost 金鳞刀: {sorted:?}"))?;
     anyhow::ensure!(
         weapon_slot < 3
-            && sorted.bag[..3].iter().all(Option::is_some)
-            && sorted.bag[3..].iter().all(Option::is_none),
+            && sorted.bag.iter().take(3).all(Option::is_some)
+            && sorted.bag.iter().skip(3).all(Option::is_none),
         "sort did not compact the two bag stacks plus the warehouse transfer: {sorted:?}"
     );
 
     let equipped = send_inventory_command(
         &mut client,
         C2sMsg::Equip {
-            bag_slot: u8::try_from(weapon_slot)?,
+            bag_slot: u16::try_from(weapon_slot)?,
         },
     )
     .await?;
@@ -3213,7 +3299,7 @@ async fn production_cash_shop_menu_and_transactions_are_typed() -> Result<()> {
         .send(C2sMsg::SellItem {
             shop_id: shop_id.clone(),
             npc_id: String::new(),
-            bag_slot: u8::try_from(bought_slot)?,
+            bag_slot: u16::try_from(bought_slot)?,
             quantity: 1,
         })
         .await?;
@@ -3272,6 +3358,7 @@ async fn production_crafting_batch_lifecycle_survives_restart() -> Result<()> {
 
     client
         .send(C2sMsg::Craft {
+            discard_guard: 0,
             action: 4,
             recipe: "玄铁剑".into(),
             quantity: 2,
@@ -3296,6 +3383,7 @@ async fn production_crafting_batch_lifecycle_survives_restart() -> Result<()> {
 
     client
         .send(C2sMsg::Craft {
+            discard_guard: 0,
             action: 7,
             recipe: "止血散".into(),
             quantity: 3,
@@ -3320,6 +3408,7 @@ async fn production_crafting_batch_lifecycle_survives_restart() -> Result<()> {
     // recipe and pending phase so a client cannot become spuriously unlocked.
     client
         .send(C2sMsg::Craft {
+            discard_guard: 0,
             action: 7,
             recipe: "金创药".into(),
             quantity: 1,
@@ -4822,7 +4911,7 @@ async fn production_direct_trade_is_atomic_and_survives_storage_recovery() -> Re
         assert!(inventory.trade.iter().all(Option::is_none));
         assert_eq!(gold, 10_000);
         if item == "馒头" {
-            right_mantou_slot = slot.expect("checked above") as u8;
+            right_mantou_slot = slot.expect("checked above") as u16;
         }
     }
 
@@ -5033,7 +5122,7 @@ async fn production_direct_trade_negative_boundaries_and_disconnect_cleanup() ->
         .context("negative trade: read full receiver initial inventory")?;
     assert_eq!((left_gold, right_gold), (10, 100));
     assert_eq!(left_initial.bag.iter().flatten().count(), 1);
-    assert_eq!(right_initial.bag.iter().flatten().count(), 200);
+    assert_eq!(right_initial.bag.iter().flatten().count(), 1000);
     assert!(left_initial
         .bag
         .iter()
@@ -5195,7 +5284,7 @@ async fn production_direct_trade_negative_boundaries_and_disconnect_cleanup() ->
     assert_eq!((left_gold, right_gold), (0, 110));
     assert_eq!(left_inventory.bag.iter().flatten().count(), 0);
     assert!(left_inventory.trade.iter().all(Option::is_none));
-    assert_eq!(right_inventory.bag.iter().flatten().count(), 200);
+    assert_eq!(right_inventory.bag.iter().flatten().count(), 1000);
     assert!(right_inventory
         .trade
         .iter()
@@ -9505,7 +9594,7 @@ async fn production_vending_two_browser_flatbuffers_e2e() -> Result<()> {
 
 /// Two independent Pwright task directories exercise the direct-trade failure
 /// boundaries through the same original controls as the successful flow.
-/// The receiver starts with all 200 bag slots occupied, allowing the browser
+/// The receiver starts with all 1000 bag slots occupied, allowing the browser
 /// proof to observe the authoritative rejection and atomic rollback instead
 /// of substituting a client-side capacity check.
 #[cfg(feature = "test-world-harness")]

@@ -22,6 +22,7 @@ fn sent(command: ClientCommand) -> Vec<Vec<u8>> {
 
 fn bag(items: &[(i64, &str, i64)]) -> S2cKind {
     S2cKind::Inventory {
+        patch: None,
         bag: items
             .iter()
             .map(|&(i, name, qty)| ItemInstance {
@@ -146,7 +147,7 @@ fn allocation_is_limited_to_the_available_points() {
 }
 
 #[test]
-fn warehouse_gold_needs_the_open_warehouse_and_is_capped() {
+fn warehouse_gold_needs_the_open_warehouse_and_refuses_excess() {
     // Arrange
     let mut client = in_world(&[], &[]);
     client.receive_frame(bag(&[]));
@@ -160,11 +161,19 @@ fn warehouse_gold_needs_the_open_warehouse_and_is_capped() {
     client.on_message(&task_panel(p::TaskPanelKind::Store, "", "inn-1"));
 
     // Act
+    let excess = item(
+        &mut client,
+        ItemAction::StoreGold {
+            deposit: false,
+            amount: 301,
+        },
+    );
+    assert!(excess.is_empty());
     let withdraw = item(
         &mut client,
         ItemAction::StoreGold {
             deposit: false,
-            amount: 5_000,
+            amount: 300,
         },
     );
 
@@ -188,4 +197,102 @@ fn bag_rows_carry_the_item_hint_text() {
     let sheet = crate::projection::project_app(&client).sheet.unwrap();
     let detail = &sheet.bag[0].detail;
     assert!(detail.iter().any(|line| line == "数量 10"), "{detail:?}");
+}
+
+#[test]
+fn drop_requires_the_servers_guard_and_echoes_it_exactly() {
+    let mut client = in_world(&[], &[]);
+    let drop = ItemAction::Discard {
+        bag_slot: 3,
+        guard: u64::MAX,
+        menu: false,
+    };
+    let mut update = bag(&[(3, "馒头", 2)]);
+    client.receive_frame(bag(&[(3, "馒头", 2)]));
+    assert!(item(&mut client, drop.clone()).is_empty());
+    if let S2cKind::Inventory { ref mut bag, .. } = update {
+        bag[0].discard_guard = u64::MAX;
+    }
+    client.receive_frame(update);
+    for menu in [false, true] {
+        for guard in [0, u64::MAX - 1] {
+            assert!(item(
+                &mut client,
+                ItemAction::Discard {
+                    bag_slot: 3,
+                    guard,
+                    menu
+                }
+            )
+            .is_empty());
+        }
+    }
+    assert_eq!(
+        item(
+            &mut client,
+            ItemAction::Discard {
+                bag_slot: 3,
+                guard: u64::MAX,
+                menu: true
+            }
+        ),
+        sent(ClientCommand::ItemCommand {
+            command: 6,
+            container: 0,
+            slot: 3,
+            value: String::new(),
+            discard_guard: u64::MAX,
+        })
+    );
+    assert_eq!(
+        item(&mut client, drop),
+        sent(ClientCommand::DropItem {
+            bag_slot: 3,
+            quantity: 2,
+            discard_guard: u64::MAX,
+        })
+    );
+}
+
+#[test]
+fn split_reaches_the_last_free_slot_and_rejects_a_full_bag() {
+    let mut client = in_world(&[], &[]);
+    let mut stacks = (0..999).map(|i| (i, "金创药", 10)).collect::<Vec<_>>();
+    client.receive_frame(bag(&stacks));
+    let split = || ItemAction::Split {
+        bag_slot: 256,
+        quantity: 4,
+    };
+    let frames = item(&mut client, split());
+    assert_eq!(
+        frames,
+        sent(ClientCommand::SplitItem {
+            from_slot: 256,
+            quantity: 4,
+            to_slot: 999
+        })
+    );
+    stacks.push((999, "金创药", 4));
+    client.receive_frame(bag(&stacks));
+    assert!(item(&mut client, split()).is_empty());
+}
+
+#[test]
+fn batch_withdrawal_uses_the_open_warehouse_and_a_single_frame() {
+    let mut client = in_world(&[], &[]);
+    client.receive_frame(bag(&[]));
+    let picks = vec![(12, 3), (1999, u64::MAX)];
+    let batch = ItemAction::StoreBatch {
+        deposit: false,
+        picks: picks.clone(),
+    };
+    assert!(item(&mut client, batch.clone()).is_empty());
+    client.on_message(&task_panel(p::TaskPanelKind::Store, "", "inn-1"));
+    assert_eq!(
+        item(&mut client, batch),
+        sent(ClientCommand::StoreBatch {
+            deposit: false,
+            picks
+        })
+    );
 }

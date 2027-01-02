@@ -266,3 +266,21 @@ fn source_distance_weights_vertical_travel_twice() {
     // Assert
     assert_eq!(distance, 500);
 }
+
+#[test]
+fn jump_checks_the_last_flight_frame_and_allows_escape_from_an_island() {
+    use ObstacleClass::LowObstacle;
+    let jump = request((640, 320));
+    assert_eq!(check_jump(&jump, open).unwrap().landing(), (600, 320));
+    let water = ground(LowObstacle, |x, _| x / 64 == 9);
+    assert_eq!(check_jump(&jump, water).unwrap_err(), JumpRefusal::Blocked);
+
+    let island = ground(LowObstacle, |x, y| {
+        let (c, r) = (x / 64, y / 32);
+        (7..=9).contains(&c) && (9..=11).contains(&r) && (c, r) != (8, 10)
+    });
+    let mut onto = request((570, 320));
+    assert_eq!(check_jump(&onto, &island).unwrap_err(), JumpRefusal::Blocked);
+    std::mem::swap(&mut onto.from, &mut onto.dest);
+    assert!(check_jump(&onto, island).is_ok());
+}

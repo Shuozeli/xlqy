@@ -379,11 +379,11 @@ impl Sim {
         world.online.insert(player.name.clone(), player.clone());
     }
 
-    pub(super) fn slot(&self, item: &str) -> Option<u8> {
+    pub(super) fn slot(&self, item: &str) -> Option<u16> {
         let bag = &self.hero.player.inventory.bag;
         bag.iter()
             .position(|slot| slot.as_ref().is_some_and(|slot| slot.name == item))
-            .and_then(|slot| u8::try_from(slot).ok())
+            .and_then(|slot| u16::try_from(slot).ok())
     }
 
     async fn use_item(&mut self, item: &str) -> Result<()> {
@@ -405,7 +405,7 @@ impl Sim {
 
     /// Wear what is in the bag; points go where a piece asks for them.
     async fn dress(&mut self) -> Result<()> {
-        for bag_slot in 0..u8::try_from(self.hero.player.inventory.bag.len()).unwrap_or(u8::MAX) {
+        for bag_slot in 0..u16::try_from(self.hero.player.inventory.bag.len()).unwrap_or(u16::MAX) {
             while self.hero.player.inventory.bag[usize::from(bag_slot)].is_some() {
                 let replies = self.send(C2sMsg::Equip { bag_slot }).await?;
                 let reason = replies.iter().find_map(|reply| match reply {

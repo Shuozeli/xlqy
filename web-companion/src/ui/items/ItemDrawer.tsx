@@ -2,9 +2,11 @@
 // where the item is (背包 / 装备 / 仓库) and what is open (商店, 仓库, 交易).
 // Consequential actions ask first; the facade and server enforce the rules.
 import { Badge, Button, Drawer, Group, List, Stack, Text } from '@mantine/core';
+import { BAG_CAPACITY } from '../../app/bag';
 import type { Play } from '../../app/play_model';
 import type { ItemRow } from '../../app/view_model';
 import { useDialogs } from '../feedback/dialogs';
+import { toast } from '../feedback/game_toasts';
 import { ItemIcon } from '../icon/ItemIcon';
 import { useDriver } from '../store/driver_context';
 import { qualityLabel } from './ItemGrid';
@@ -19,12 +21,21 @@ export interface ItemDrawerProps {
   readonly onClose: () => void;
 }
 
+export function unchanged(row: ItemRow, current: readonly ItemRow[] | undefined): boolean {
+  const item = current?.find((entry) => entry.slot === row.slot);
+  if (item && row.guard === item.guard && row.name === item.name && row.quantity === item.quantity
+    && row.quality === item.quality && row.detail.length === item.detail.length
+    && row.detail.every((line, i) => line === item.detail[i])) return true;
+  toast(t('物品已变化，请重新确认'), 'bad');
+  return false;
+}
+
 function useItemActions(item: ItemRow, place: ItemPlace, play: Play | null, done: () => void) {
   const driver = useDriver();
   const dialogs = useDialogs();
   const label = `${item.name}${item.quantity > 1 ? `×${item.quantity}` : ''}`;
   const after = (act: () => void) => () => {
-    act();
+    if (unchanged(item, driver.snapshot.sheet?.[place])) act();
     done();
   };
   const ask = (title: string, message: string, confirmLabel: string, act: () => void, danger = false) => async () => {
@@ -57,7 +68,7 @@ function useItemActions(item: ItemRow, place: ItemPlace, play: Play | null, done
     label: t('移动'),
     variant: 'default',
     run: async () => {
-      const to = Number(await dialogs.prompt({ title: tf('移动 ${item.name}', [item.name]), label: t('移到第几格'), kind: 'number', min: 1 }));
+      const to = Number(await dialogs.prompt({ title: tf('移动 ${item.name}', [item.name]), label: t('移到第几格') + ' (1–' + BAG_CAPACITY + ')', kind: 'number', min: 1, max: BAG_CAPACITY }));
       if (to > 0) after(() => driver.inventory.move(item.slot, to - 1))();
     },
   });
@@ -73,11 +84,18 @@ function useItemActions(item: ItemRow, place: ItemPlace, play: Play | null, done
       },
     });
   }
+  const stack = item.name + '×' + item.quantity;
   actions.push({
     label: t('丢弃'),
     color: 'red',
     variant: 'light',
-    run: ask(t('丢弃物品'), tf('确定丢弃 ${label}？丢弃后无法找回。', [label]), t('丢弃'), () => driver.dropItem(item.slot), true),
+    run: ask(t('丢弃物品'), tf('丢弃 ${stack}？整组永久删除，不会落地。', [stack]), t('丢弃'), () => driver.discardItem(item.slot, item.guard, 'drop'), true),
+  });
+  actions.push({
+    label: t('销毁'),
+    color: 'red',
+    variant: 'outline',
+    run: ask(t('销毁物品'), tf('销毁 ${stack}？即使不可丢弃，也会整组永久删除。认主物品请使用生活技能销毁。', [stack]), t('销毁'), () => driver.discardItem(item.slot, item.guard, 'destroy'), true),
   });
   return actions;
 }

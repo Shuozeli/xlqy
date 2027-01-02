@@ -49,15 +49,15 @@ fn left(service: &V3RuntimeService, player: &PlayerState, name: &str) -> u64 {
 
 fn fill(player: &mut PlayerState, free: usize) {
     let places = player.inventory.bag.len() - free;
-    for place in &mut player.inventory.bag[..places] {
+    for place in player.inventory.bag.iter_mut().take(places) {
         *place = Some(test_items().new_slot("雪刃虎", 1).unwrap());
     }
 }
 
-fn position(player: &PlayerState, name: &str) -> u8 {
+fn position(player: &PlayerState, name: &str) -> u16 {
     let mut bag = player.inventory.bag.iter();
     bag.position(|slot| slot.as_ref().is_some_and(|item| item.name == name))
-        .expect("in the bag") as u8
+        .expect("in the bag") as u16
 }
 
 #[test]
@@ -266,7 +266,7 @@ fn a_pet_cannot_come_out_when_the_bag_is_full() {
 
     // Assert
     assert!(!changed && !state.ok);
-    assert_eq!(state.message, "普通背包已满（200/200），请先腾出一格");
+    assert_eq!(state.message, "普通背包已满（1000/1000），请先腾出一格");
     assert_eq!(player.inventory.bag, before);
     assert!(player.inventory.equip[PET_SLOT].is_none());
     assert_eq!(left(&service, &player, "冬之仙子"), 1);

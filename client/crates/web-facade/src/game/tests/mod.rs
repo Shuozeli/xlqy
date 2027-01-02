@@ -15,6 +15,7 @@ mod inventory_tests;
 mod items_tests;
 mod log_tests;
 mod mailbox_tests;
+mod map_guide_tests;
 mod navigation_tests;
 mod routes_tests;
 mod shop_quantity_tests;

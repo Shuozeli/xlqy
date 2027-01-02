@@ -102,7 +102,7 @@ async fn catch_fixture(
     };
     player.quick_skill_ids[1] = template.id.clone();
     if player.inventory.bag.is_empty() {
-        player.inventory.bag = vec![None; 200].into();
+        player.inventory.bag = vec![None; xlqy3_shared::models::Inventory::BAG_SLOTS].into();
     }
     world.online.insert(player.name.clone(), player.clone());
     CatchFixture {

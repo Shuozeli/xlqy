@@ -154,6 +154,7 @@ pub(crate) fn answer_waits(world: &World, player: &PlayerState, message: &C2sMsg
         | C2sMsg::Unequip { .. }
         | C2sMsg::MoveItem { .. }
         | C2sMsg::SortBag
+        | C2sMsg::StoreBatch { .. }
         | C2sMsg::SplitItem { .. } => false,
 
         // Settings, and what ends with the session.
@@ -240,7 +241,7 @@ pub(crate) fn timer_waits(player: &PlayerState) -> bool {
 
 /// Whether using the item runs a script, as with a box or a scroll. A potion
 /// has none.
-fn has_script(world: &World, player: &PlayerState, container: ItemContainer, slot: u8) -> bool {
+fn has_script(world: &World, player: &PlayerState, container: ItemContainer, slot: u16) -> bool {
     let slots = match container {
         ItemContainer::Bag => &player.inventory.bag,
         ItemContainer::Quick => &player.inventory.quick,

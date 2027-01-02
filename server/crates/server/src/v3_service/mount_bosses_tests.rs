@@ -215,10 +215,13 @@ fn what_he_holds_is_the_mount_that_dropped_and_he_can_ride_it() {
 
     // Act
     let held = handed_over(&mut service, &mut winner);
-    let mut bag = winner.inventory.bag.iter();
-    let place = bag.position(|slot| slot.as_ref().is_some_and(|slot| slot.kind == MOUNT_KIND));
+    let place = winner
+        .inventory
+        .bag
+        .iter()
+        .position(|slot| slot.as_ref().is_some_and(|slot| slot.kind == MOUNT_KIND));
     let today = crate::inventory::source_local_day_at(MIDNIGHT);
-    let place = place.expect("in the bag") as u8;
+    let place = place.expect("in the bag") as u16;
     crate::equipment::equip_from_bag(&mut winner, test_items(), place, today).expect("ridden");
 
     // Assert

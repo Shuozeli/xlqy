@@ -14,7 +14,7 @@ use crate::game::EquipmentAction;
 #[wasm_bindgen]
 impl WebFacade {
     /// 背包 `bag_slot` -> 合成栏 `craft_slot`.
-    pub fn move_bag_to_craft(&mut self, bag_slot: u8, craft_slot: u8) {
+    pub fn move_bag_to_craft(&mut self, bag_slot: u16, craft_slot: u8) {
         self.client.equipment_action(EquipmentAction::BagToCraft {
             bag_slot,
             craft_slot,
@@ -22,7 +22,7 @@ impl WebFacade {
     }
 
     /// 合成栏 `craft_slot` -> 背包 `bag_slot`.
-    pub fn move_craft_to_bag(&mut self, craft_slot: u8, bag_slot: u8) {
+    pub fn move_craft_to_bag(&mut self, craft_slot: u8, bag_slot: u16) {
         self.client.equipment_action(EquipmentAction::CraftToBag {
             craft_slot,
             bag_slot,

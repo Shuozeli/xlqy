@@ -298,10 +298,10 @@ try {
     await establishTrade(alpha, beta);
     await inputTradeGold(alpha, 11);
     await Promise.all([
-      waitTrade(alpha, { partner: beta.character, reason: 'insufficient-trade-gold', mine: { gold: 0 } }),
-      waitTrade(beta, { partner: alpha.character, reason: 'insufficient-trade-gold', theirs: { gold: 0 } }),
+      waitTrade(alpha, { partner: beta.character, mine: { gold: 10 } }),
+      waitTrade(beta, { partner: alpha.character, theirs: { gold: 10 } }),
     ]);
-    await checkpoint('00-insufficient-gold-rejected');
+    await checkpoint('00-offer-clamped-to-carried-gold');
 
     await pointerSemantic(alpha, 'inventory.bag.0');
     await pointerSemantic(alpha, 'trade.self.slot.0');
@@ -318,23 +318,23 @@ try {
     await pointerSemantic(alpha, 'trade.action.confirm');
     await pointerSemantic(beta, 'trade.action.confirm');
     await Promise.all([
-      waitTrade(alpha, { partner: '', reason: 'partner-inventory-full' }),
-      waitTrade(beta, { partner: '', reason: 'partner-inventory-full' }),
-      waitInventory(alpha, 10, ['金鳞刀'], []),
-      waitInventory(beta, 100, ['馒头'], ['金鳞刀']),
+      // A full receiver keeps the incoming item in the trade list.
+      // The server integration test verifies that list after a restart.
+      waitInventory(alpha, 0, [], ['金鳞刀']),
+      waitInventory(beta, 110, ['馒头'], ['金鳞刀']),
     ]);
     const betaAfterCapacity = await render(beta);
-    if (betaAfterCapacity.inventory_state?.bag?.length !== 200) {
+    if (betaAfterCapacity.inventory_state?.bag?.length !== 1000) {
       throw new Error(`full receiver lost capacity state: ${betaAfterCapacity.inventory_state?.bag?.length}`);
     }
-    await checkpoint('01-capacity-rejected-atomic');
+    await checkpoint('01-full-receiver-completed');
 
     await establishTrade(alpha, beta);
     await checkpoint('02-active-before-disconnect');
     players.delete(alpha.role);
     await alpha.context.close();
     await waitTrade(beta, { partner: '', reason: 'partner-disconnected' });
-    await waitInventory(beta, 100, ['馒头'], ['金鳞刀']);
+    await waitInventory(beta, 110, ['馒头'], ['金鳞刀']);
     await checkpoint('03-partner-disconnect-cleanup');
   } else {
 
@@ -438,8 +438,8 @@ const assertions = {
   noHarnessFailure: fatal == null,
   noBrowserErrors: errors.length === 0,
   ...(mode === 'negative' ? {
-    insufficientGoldRejected: ids.has('00-insufficient-gold-rejected'),
-    fullCapacityRejectedAtomically: ids.has('01-capacity-rejected-atomic'),
+    overCarriedGoldClamped: ids.has('00-offer-clamped-to-carried-gold'),
+    fullReceiverCompleted: ids.has('01-full-receiver-completed'),
     activeSessionCapturedBeforeDisconnect: ids.has('02-active-before-disconnect'),
     partnerDisconnectCleanedUp: ids.has('03-partner-disconnect-cleanup'),
   } : {

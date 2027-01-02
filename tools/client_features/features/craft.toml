@@ -179,7 +179,7 @@ phone = "工坊 → 制造 → 分解 → 点物品放入 → 开始 → 确定"
 phone_verbs = ["craft_op", "craft_add_bag", "craft_stage_equip", "craft_start"]
 phone_commands = ["MoveItem", "Craft"]
 status = "same"
-note = "两边都会先问一次。不能开始时，手机的按钮是灰的，并写明原因。"
+note = "单件和批量分解都保留打造类别，新材料只有下品、上品、极品。单件分解前会确认，手机不能开始时显示原因。"
 tests = ["mobile/test/e2e/08_life_skill_item_operations.e2e.test.ts"]
 
 [[feature]]
@@ -192,7 +192,7 @@ phone = "工坊 → 制造 → 精炼 → 点物品放入 → 开始 → 确定"
 phone_verbs = ["craft_op", "craft_add_bag", "craft_stage_equip", "craft_start"]
 phone_commands = ["MoveItem", "Craft"]
 status = "same"
-note = "两边都会先问一次。不能开始时，手机的按钮是灰的，并写明原因。"
+note = "15 个下品合 1 个上品，72 个上品合 1 个极品。旧中品、精品分别按 5 个、9 个合成 1 个上品、极品。类别不变，余料保留。宝石按原规则精炼。"
 tests = ["mobile/test/e2e/08_life_skill_item_operations.e2e.test.ts"]
 
 [[feature]]

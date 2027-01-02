@@ -1,7 +1,7 @@
 //! Character reconnect, location validation, and disconnect persistence boundaries.
 
 use super::clear_basic_attack;
-use crate::{movement, world::SharedWorld};
+use crate::{movement, passability::RELOCATION_MIN_OPEN_CELLS, world::SharedWorld};
 use anyhow::Result;
 use std::time::Instant;
 use xlqy3_shared::models::{EntityState, PlayerState};
@@ -19,11 +19,6 @@ pub(super) fn restored_assistant_runtime(player: &PlayerState) -> crate::assista
     runtime.reset_statistics_baseline(0, 0);
     runtime
 }
-
-/// A repaired position must leave the walker this many reachable cells: a
-/// passable cell sealed in by walls is not a place to put a player.
-/// Characters never count: nobody occupies a cell.
-pub(crate) const RELOCATION_MIN_OPEN_CELLS: usize = 24;
 
 /// Move a saved, revived or reconnecting player off a blocked cell, or out
 /// of a sealed pocket, to the nearest open point (see
@@ -274,6 +269,11 @@ pub(crate) fn player_for_disconnect_save(
     player: &PlayerState,
 ) -> PlayerState {
     let mut persisted = world.player_with_assistant_statistics(player);
+    // Disconnect and mobile background saves must not persist an airborne
+    // checkpoint over water. Only adjust the save image, never a live flight.
+    if persisted.entity_state == xlqy3_shared::models::EntityState::Jump {
+        super::jump::restore_interrupted_jump(&mut persisted, &world.data.passability);
+    }
     // The source clears `m_OnSale` immediately before deleting/saving the
     // character on a normal logout. Only a restart of the server opens the
     // stall again, at the next login.

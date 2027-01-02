@@ -126,6 +126,9 @@ pub(super) fn apply(event: &xlqy_wire::S2cKind, send: fn(&[u8])) -> bool {
 /// Frequent actor movement/update packets change no screen window, so they do
 /// not rebuild the screen tree.
 fn shows_on_screen(event: &xlqy_wire::S2cKind) -> bool {
+    if event.is_placement() {
+        return true;
+    }
     !matches!(
         event,
         xlqy_wire::S2cKind::NpcUpdate { .. }

@@ -137,9 +137,9 @@ fn decompose_selected<R: Rng + ?Sized>(
         let Ok(mut output) = ctx.items.new_slot(&name, quantity) else {
             continue;
         };
-        // `decompose`: the material keeps the equipment's class and quality.
+        // Match the crafting window's material class and quality.
         output.item_class = input.item_class;
-        output.quality = input.quality;
+        output.quality = crate::items::produced_quality(output.kind, input.quality);
         *materials.entry(name).or_insert(0) += u32::from(quantity);
         outputs.push(output);
     }

@@ -50,7 +50,7 @@ impl WebClient {
                     })
                     .ok_or(xlqy_core::tr!("交易栏已满"))?;
                 TradeIntent::AddItem {
-                    bag_slot: u8::try_from(bag_slot).map_err(|_| xlqy_core::tr!("无效的格子"))?,
+                    bag_slot: u16::try_from(bag_slot).map_err(|_| xlqy_core::tr!("无效的格子"))?,
                     offer_slot,
                 }
             }

@@ -588,9 +588,10 @@ fn what_can_be_put_on_shows_how_full_the_ordinary_bag_is() {
     // Act
     let shown = ["piece:1", "stack:2", "stack:3"].map(|entry| {
         phone.tap("vault_pick", entry, 0);
-        phone.page().to_string().contains("普通背包 2/200")
+        phone.page().to_string().contains("普通背包 2/1000")
     });
 
     // Assert
     assert_eq!(shown, [true, true, false]);
+    assert!(phone.page().to_string().contains("百宝囊物品不占普通背包格"));
 }

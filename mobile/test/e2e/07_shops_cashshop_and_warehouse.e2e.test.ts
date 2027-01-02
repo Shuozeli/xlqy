@@ -308,7 +308,7 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
     await openNpcService('仓库管理员', 'storage');
     await harness.waitForHud('sheet.storage', 6_000);
 
-    // Deposit 馒头 into 64-slot warehouse (TC-07.7)
+    // Deposit 馒头 into 2000-slot warehouse (TC-07.7)
     const bunInBag = ((await harness.snap()).bag.items as any[]).find((i) => i.name === '馒头');
     expect(bunInBag).toBeDefined();
     await harness.tapHud(`storage.bag.${bunInBag.slot}`);
@@ -354,6 +354,21 @@ describe('07 · NPC Shop Buy/Sell/Repair/Identify, Cash Shop (藏珍阁) & Bank 
     await harness.waitUntil(() => pillAt(9), 6_000, '益元丹 and 馒头 changed places');
     expect((await storeItems()).find((i) => i.name === '馒头')?.slot).toBe(7);
     await harness.tapHud('storage.move_toggle');
+
+    // Batch withdrawal is a preview until the second tap.
+    await harness.tapHud('storage.batch.store');
+    await harness.tapHud('storage.slot.7');
+    await harness.tapHud('storage.slot.9');
+    await harness.tapHud('storage.batch.submit');
+    expect(await pillAt(9)).toBe(true);
+    await harness.tapHud('storage.batch.submit');
+    await harness.waitUntil(
+      async () => (await storeItems()).every((i) => i.slot !== 7 && i.slot !== 9) ? true : null,
+      6_000,
+      'both selected stacks left the warehouse',
+    );
+    expect((await bagItems()).some((i) => i.name === '益元丹')).toBe(true);
+    expect((await bagItems()).some((i) => i.name === '馒头')).toBe(true);
 
     // Deposit & withdraw silver in warehouse (TC-07.9)
     const storeGold0 = (await harness.snap()).storage.storeGold as number;

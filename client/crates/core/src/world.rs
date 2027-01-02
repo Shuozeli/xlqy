@@ -266,6 +266,7 @@ pub struct Entity {
 // ── items (instance in bag/equip/trade; static def) ──
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct ItemInstance {
+    pub discard_guard: u64,
     pub i: i64,
     pub definition_id: String,
     pub name: String,
@@ -664,6 +665,8 @@ pub struct WorldSnapshot {
     pub motion_versions: crate::motion_lifecycle::MotionVersions,
     pub char: CharSnap,
     pub entities: Vec<Entity>,
+    /// Full inventory starts at 0. A gap blocks patches until the next baseline.
+    pub inventory_revision: Option<u32>,
     pub bag: Vec<ItemInstance>,
     pub equip: Vec<ItemInstance>,
     /// Source 1..5 consumable bindings, sparse by `ItemInstance::i`.
@@ -675,7 +678,7 @@ pub struct WorldSnapshot {
     pub pet_star_cap: u8,
     /// Source SaleItem.cpp m_SaleItem, sparse by ItemInstance.i (64 slots).
     pub sale: Vec<ItemInstance>,
-    /// Source Store.cpp m_StoreItem, sparse by ItemInstance.i (64 slots).
+    /// Source Store.cpp m_StoreItem, sparse by ItemInstance.i (2000 slots).
     pub store: Vec<ItemInstance>,
     /// Gold held by the source warehouse rather than on the character.
     pub store_gold: i64,

@@ -1,6 +1,8 @@
 class_name ShopSheet
 extends RefCounted
 
+var bag_pages := PageKit.BagPages.new()
+
 ## NPC 商铺 & 藏珍阁 sheet: buy grid, sell/partial-sell, and repair services.
 
 var tab: String = "buy"
@@ -9,6 +11,7 @@ var part_slot: int = -1
 var part_text: String = ""
 
 func open() -> void:
+	bag_pages.current = 0
 	tab = "buy"
 	part_slot = -1
 
@@ -101,7 +104,7 @@ func _services(body: VBoxContainer, snap: Dictionary, rerender: Callable) -> voi
 		var wr := _goods_row(it, "身上 %s · 耐久 %d/%d" % [HintCard.item_title(it), UIKit.i(it, "wear"), UIKit.i(it, "wearMax")])
 		wr.add_child(_row_btn("修理", "shop.repair_worn.%d" % sidx, "default", func() -> void: UIKit.act("shop_service_item", "repair", sidx, 1)))
 		lv.add_child(wr)
-	for it_v in bag_items:
+	for it_v in bag_pages.rows(lv, bag_items, rerender):
 		var it: Dictionary = it_v
 		var sl := UIKit.i(it, "slot")
 		var stack := UIKit.i(it, "qty", 1)

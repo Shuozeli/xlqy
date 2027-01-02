@@ -345,6 +345,7 @@ fn inventory_frame_while_open_requests_a_refresh() {
     ));
     apply_s2c_to_world(&mut world, &preview);
     let inventory = S2cKind::Inventory {
+        patch: None,
         bag: Vec::new(),
         quick_items: Vec::new(),
         equip: Vec::new(),

@@ -253,3 +253,46 @@ async fn checkpoint_session_jump_bypasses_run_cap_but_counts_accepted_position()
     let online = &f.world.lease().await.online[&f.player.name];
     assert_eq!((online.x, online.move_checkpoints), (656, 5));
 }
+
+#[tokio::test]
+async fn a_held_client_can_resume_after_the_server_stood_without_a_jump() {
+    let mut f = fixture();
+    start_run(&mut f).await;
+    send(
+        &mut f,
+        C2sMsg::Stand {
+            x: START.0,
+            y: START.1,
+            direction: 2,
+            appearance_action: 0,
+            contact_name: String::new(),
+        },
+    )
+    .await;
+    let held_x = START.0 + 216;
+    let ignored = move_to(&mut f, START.0 + 192, START.1).await;
+    assert_eq!(move_result(&ignored), None);
+
+    f.world
+        .lease()
+        .await
+        .simulation_clock
+        .advance(Duration::from_secs(1))
+        .unwrap();
+    let speed = movement::authoritative_speed(&f.player);
+    send(
+        &mut f,
+        C2sMsg::Run {
+            x: held_x,
+            y: START.1,
+            dest_x: 960,
+            dest_y: START.1,
+            speed,
+        },
+    )
+    .await;
+    assert_eq!(f.player.x, START.0, "Run alone must not move the player");
+    let reply = move_to(&mut f, held_x, START.1).await;
+    assert_eq!(move_result(&reply), Some((held_x, START.1, true)));
+    assert_eq!(f.world.lease().await.online[&f.player.name].x, held_x);
+}

@@ -420,10 +420,10 @@ describe('11 · Two-Client PvP Peace/Duel/Vendetta, Full Assistant Tabs & Offlin
     );
 
     // Ensure 野外受敌丁 drops any starter 护身符 (so peaceful wild victim isn't charm-immune) & walks beside 仇杀狂客丙!
-    const peerBag = ((await peer.snap())?.bag?.items ?? []) as Array<{ slot: number; name: string }>;
+    const peerBag = ((await peer.snap())?.bag?.items ?? []) as Array<{ slot: number; name: string; guard: string }>;
     for (const bagEntry of peerBag) {
       if (bagEntry.name.includes('护身符')) {
-        await peer.act('destroy_bag', '', bagEntry.slot);
+        await peer.act('destroy_bag', bagEntry.guard, bagEntry.slot);
         await peer.waitUntil(
           async () => ((await peer.snap())?.prompt ? true : null),
           5_000,

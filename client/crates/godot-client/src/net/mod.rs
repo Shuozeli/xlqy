@@ -1,5 +1,5 @@
 //! Native background WebSocket transport (`tungstenite` + `rustls` + `webpki-roots`)
-//! speaking `engine_wire` (`rk1`) + `xlqy_wire` (`LOGIN_VERSION = 2`).
+//! speaking `engine_wire` (`rk1`) + `xlqy_wire` (`LOGIN_VERSION = 4`).
 
 mod maps;
 mod prefs;
@@ -110,6 +110,21 @@ pub(crate) fn conn_display() -> ConnStatus {
         Some(CONNECTING) => ConnStatus::Connecting,
         Some(OPEN) => ConnStatus::Live,
         _ => ConnStatus::Lost,
+    }
+}
+
+/// The session worker may already have exited when ReturnToLogin is applied.
+pub(crate) fn send_revoke(frame: Vec<u8>) {
+    let url = ws_url_string();
+    let result = thread::Builder::new()
+        .name("xlqy-revoke".into())
+        .spawn(move || {
+            if worker::send_revoke(&url, frame).is_err() {
+                note(Topic::Connection, "could not revoke remembered login");
+            }
+        });
+    if result.is_err() {
+        note(Topic::Connection, "could not start revoke worker");
     }
 }
 

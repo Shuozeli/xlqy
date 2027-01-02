@@ -22,6 +22,11 @@ export class InventoryActions {
   allocate(stat: number, points: number): void {
     this.run(() => this.facade.allocate_points(stat, points));
   }
+  storeBatch(deposit: boolean, picks: readonly { slot: number; guard: string }[]): void {
+    const slots = Uint16Array.from(picks, (p) => p.slot);
+    const guards = BigUint64Array.from(picks.map((p) => BigInt(p.guard)));
+    this.run(() => this.facade.store_batch(deposit, slots, guards));
+  }
   storeGold(deposit: boolean, amount: number): void {
     this.run(() => this.facade.store_gold(deposit, amount));
   }

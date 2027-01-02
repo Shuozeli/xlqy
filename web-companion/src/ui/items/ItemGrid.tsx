@@ -15,10 +15,12 @@ export function ItemGrid({
   empty,
   label,
   onPick,
+  selected,
 }: {
   readonly rows: readonly ItemRow[];
   readonly empty: string;
   readonly label: string;
+  readonly selected?: ReadonlySet<number>;
   readonly onPick: (row: ItemRow) => void;
 }) {
   if (rows.length === 0) {
@@ -37,9 +39,11 @@ export function ItemGrid({
           role="listitem"
           data-quality={row.quality}
           data-slot={row.slot}
+          data-selected={selected?.has(row.slot) || undefined}
           aria-label={`${row.slotLabel} ${row.name}${row.quantity > 1 ? ` ×${row.quantity}` : ''}（${qualityLabel(row.quality)}）`}
           onClick={() => onPick(row)}
         >
+          {selected && <span className="xl-batch-check" aria-hidden="true">{selected.has(row.slot) ? '✓' : ''}</span>}
           <ItemIcon iconId={row.iconId} name={row.name} />
           {row.quantity > 1 && <span className="xl-item-count">{row.quantity}</span>}
           <span className="xl-item-name">{row.name}</span>

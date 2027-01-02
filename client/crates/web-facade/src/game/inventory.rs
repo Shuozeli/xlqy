@@ -15,8 +15,8 @@ pub const STATS: [(&str, &str); 4] = [
     ("soul", "灵力"),
 ];
 
-fn slot(value: u32) -> Result<u8, String> {
-    u8::try_from(value).map_err(|_| xlqy_core::tr!("无效的格子").to_owned())
+fn slot(value: u32) -> Result<u16, String> {
+    u16::try_from(value).map_err(|_| xlqy_core::tr!("无效的格子").to_owned())
 }
 
 impl WebClient {
@@ -71,8 +71,16 @@ impl WebClient {
                 ServerAction::Act {
                     verb: "alloc".into(),
                     arg: (*name).into(),
-                    idx: u64::from(points.min(u32::from(u8::MAX))),
+                    idx: u64::from(
+                        u8::try_from(points).map_err(|_| xlqy_core::tr!("每次最多分配255点"))?,
+                    ),
                 }
+            }
+            ItemAction::StoreBatch { deposit, picks } => {
+                if !matches!(self.game.panel, Panel::Warehouse { .. }) {
+                    return Err(xlqy_core::tr!("请先到客栈找店小二打开仓库").into());
+                }
+                ServerAction::StoreBatch { deposit, picks }
             }
             ItemAction::StoreGold { deposit, amount } => {
                 if !matches!(self.game.panel, Panel::Warehouse { .. }) {
@@ -83,7 +91,10 @@ impl WebClient {
                 } else {
                     world.store_gold
                 };
-                let amount = i64::from(amount).min(available.max(0));
+                let amount = i64::from(amount);
+                if amount > available {
+                    return Err(xlqy_core::tr!("余额不足，请重新输入金额").into());
+                }
                 if amount == 0 {
                     return Err(xlqy_core::tr!("没有可存取的金钱").into());
                 }

@@ -471,3 +471,25 @@ fn an_explicit_placement_back_to_the_walk_start_is_adopted() {
     // Assert
     assert_eq!(navigator.position(), (1_000.0, 1_000.0));
 }
+
+#[test]
+fn a_stalled_route_reasserts_run_and_position_once_until_confirmed() {
+    let mut nav = walking_to((1_320, 1_000), &[(1_320, 1_000)]);
+    nav.tick(0.04, 4);
+    let sent: Vec<_> = (0..300).flat_map(|_| nav.tick(0.02, 4)).collect();
+    let retries: Vec<_> = sent
+        .windows(2)
+        .filter(|pair| matches!(pair, [NavCommand::Run { .. }, NavCommand::Move { .. }]))
+        .collect();
+    assert_eq!(retries.len(), 1);
+    let NavCommand::Move { x, y } = retries[0][1] else {
+        unreachable!()
+    };
+    assert_eq!(nav.position(), (f32::from(x), f32::from(y)));
+    assert!(x <= 1_220);
+    nav.on_move_result(x, y, true);
+    for _ in 0..30 {
+        nav.tick(0.04, 4);
+    }
+    assert_eq!(nav.position(), (1_320.0, 1_000.0));
+}

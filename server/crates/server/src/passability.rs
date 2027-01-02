@@ -22,6 +22,10 @@ pub(crate) mod client_obstacles;
 pub(crate) mod client_traps;
 mod source_route_step;
 
+/// The minimum connected area for a character placed on foot.
+pub(crate) const RELOCATION_MIN_OPEN_CELLS: usize = 24;
+/// Bound the extra region searches even if all candidates are enclosed.
+const MAX_LANDING_CANDIDATES: usize = 64;
 pub const CELL_WIDTH: u16 = 64;
 pub const CELL_HEIGHT: u16 = 32;
 /// Source `KmMapObst::SetObjObst` writes this only to the on-foot grid.
@@ -638,6 +642,7 @@ impl PassGrid {
         let min_y = i32::from(origin_y).checked_sub(height)?;
         let max_y = i32::from(origin_y).checked_add(height)?;
 
+        let mut pockets = 0;
         // The source repeats until `GetObst` returns zero. Keep the same
         // random/clamp/snap order, with a fail-closed guard for corrupt or
         // fully blocked grids.
@@ -658,7 +663,13 @@ impl PassGrid {
                 continue;
             };
             if self.collision_at(x, y) == CollisionClass::Passable {
-                return Some((x, y));
+                if self.is_open_point(x, y, false, RELOCATION_MIN_OPEN_CELLS) {
+                    return Some((x, y));
+                }
+                pockets += 1;
+                if pockets >= MAX_LANDING_CANDIDATES {
+                    return None;
+                }
             }
         }
         None
@@ -1133,6 +1144,14 @@ impl PassabilityMap {
             .is_none_or(|grid| grid.is_open_point(x, y, mounted, min_cells))
     }
 
+    /// Check ground access for both voluntary and combat dismounts.
+    pub(crate) fn can_dismount_at(&self, map_name: &str, x: u16, y: u16) -> bool {
+        match self.grid(map_name) {
+            Some(grid) => grid.is_open_point(x, y, false, RELOCATION_MIN_OPEN_CELLS),
+            None => !self.fail_closed,
+        }
+    }
+
     /// `PassGrid::nearest_open_point` on `map_name`.
     pub(crate) fn nearest_open_point(
         &self,
@@ -1179,9 +1198,24 @@ impl PassabilityMap {
         self.grid(map_name)?.random_source_npc_position(rng)
     }
 
-    /// Selected `FUNC_RANDOM` enhancement relocation. Unlike ordinary
-    /// movement, both source obstacle values are blocked and only the sampled
-    /// destination cell is tested.
+    /// Random scrolls and talismans draw from the original non-city pool,
+    /// but a player needs a walkable region. Keep NPC spawning unchanged.
+    pub(crate) fn random_player_position(
+        &self,
+        map_name: &str,
+        rng: &mut impl Rng,
+    ) -> Option<SourceNpcPosition> {
+        let grid = self.grid(map_name)?;
+        for _ in 0..MAX_LANDING_CANDIDATES {
+            let point = grid.random_source_npc_position(rng)?;
+            if grid.is_open_point(point.x, point.y, false, RELOCATION_MIN_OPEN_CELLS) {
+                return Some(point);
+            }
+        }
+        None
+    }
+
+    /// Selected `FUNC_RANDOM` enhancement relocation on open ground.
     pub fn random_source_skill_position(
         &self,
         map_name: &str,
@@ -1484,6 +1518,50 @@ mod tests {
             assert!(map.is_passable("city", position.x, position.y, false));
             assert!(!map.source_city_contains("city", position.x, position.y));
             assert!(position.direction < 8);
+        }
+    }
+
+    #[test]
+    fn dismount_requires_twenty_four_connected_cells_not_disconnected_dry_land() {
+        let mut maps = PassabilityMap::new();
+        for n in [1, 2, 23, 24, 25] {
+            let mut cells = vec![LOW_OBST; 32 * 8];
+            cells[32..32 + n].fill(0);
+            cells[5 * 32..6 * 32].fill(0);
+            maps.insert_test_map("islands", 32, 8, cells);
+            let (x, y) = center(0, 1);
+            assert_eq!(maps.can_dismount_at("islands", x, y), n >= 24);
+            assert_eq!(maps.is_open_point("islands", x, y, false, 2), n >= 2);
+            assert!(maps.is_passable("islands", x, y, true));
+        }
+    }
+
+    #[test]
+    fn random_player_landings_skip_sealed_walkable_cells() {
+        let mut map = PassabilityMap::new();
+        let mut cells = vec![MAP_OBST; 16 * 32];
+        cells[8 * 16 + 4] = 0;
+        let mut rng = rand::rngs::StdRng::seed_from_u64(7);
+        map.insert_test_map("sealed", 16, 32, cells.clone());
+        let npc = map.random_source_npc_position("sealed", &mut rng).unwrap();
+        assert!(!map.can_dismount_at("sealed", npc.x, npc.y));
+        assert!(map.random_player_position("sealed", &mut rng).is_none());
+        assert!(map
+            .random_source_skill_position("sealed", 400, 400, 1, &mut rng)
+            .is_none());
+
+        for row in 8..14 {
+            cells[row * 16 + 8..row * 16 + 12].fill(0);
+        }
+        map.insert_test_map("open", 16, 32, cells);
+        for _ in 0..128 {
+            let point = map.random_player_position("open", &mut rng).unwrap();
+            assert!(point.x >= 8 * CELL_WIDTH);
+            assert!(map.can_dismount_at("open", point.x, point.y));
+            let (x, _) = map
+                .random_source_skill_position("open", 400, 400, 1, &mut rng)
+                .unwrap();
+            assert!(x >= 8 * CELL_WIDTH);
         }
     }
 

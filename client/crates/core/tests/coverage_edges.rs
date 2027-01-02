@@ -166,7 +166,7 @@ fn movement_covers_arrival_retreat_idle_and_all_direction_bands() {
 fn reducer_exposes_drop_task_and_selection_as_typed_transitions() {
     let mut model = UiModel::default();
     let drop = reduce(&mut model, UiEvent::DropSlot(SlotRef::Bag(4)));
-    assert_eq!(drop, vec![act("drop", "", 4)]);
+    assert!(drop.is_empty(), "a bare slot cannot authorize deletion");
     assert!(reduce(
         &mut model,
         UiEvent::DropSlot(SlotRef::Equip(EquipSlot::Head))

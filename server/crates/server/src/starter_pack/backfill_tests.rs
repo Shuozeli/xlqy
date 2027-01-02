@@ -161,7 +161,7 @@ fn wearer_of(name: &str, source_profession: u16, mount: &str) -> PlayerState {
     crate::equipment::equip_from_bag(
         &mut player,
         items(),
-        u8::try_from(slot).unwrap(),
+        u16::try_from(slot).unwrap(),
         crate::inventory::source_local_day(),
     )
     .expect("wear the mount");
@@ -319,7 +319,7 @@ fn an_equipped_level_ninety_mount_keeps_its_level() {
     crate::equipment::equip_from_bag(
         &mut player,
         items(),
-        u8::try_from(slot).unwrap(),
+        u16::try_from(slot).unwrap(),
         crate::inventory::source_local_day(),
     )
     .expect("wear the level-90 mount");
@@ -479,7 +479,7 @@ fn an_older_save_version_is_migrated_and_written_at_the_current_version() {
 /// Names of the starter mounts (or better) in the bag and in storage.
 fn starters(player: &PlayerState) -> (Vec<&str>, Vec<&str>) {
     let rules = rules();
-    let names = |slots: &'_ [Option<xlqy3_shared::models::ItemSlot>]| {
+    let names = |slots: &'_ xlqy3_shared::slot_pages::SlotPages| {
         slots
             .iter()
             .flatten()

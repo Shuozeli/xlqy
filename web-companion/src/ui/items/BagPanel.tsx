@@ -1,12 +1,13 @@
 // 背包 tab: bag grid (整理), and the 仓库 (actions only while the 客栈 panel is open).
 import { Alert, Button, Group, SegmentedControl, Stack, Text, Title } from '@mantine/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Play } from '../../app/play_model';
 import type { ItemRow, Sheet } from '../../app/view_model';
 import { useDialogs } from '../feedback/dialogs';
 import { useDriver } from '../store/driver_context';
 import { ItemDrawer, type ItemPlace } from './ItemDrawer';
-import { ItemGrid } from './ItemGrid';
+import { PagedItems } from './PagedItems';
+import { BAG_CAPACITY, STORE_CAPACITY } from '../../app/bag';
 import { t, tf } from '../../app/i18n';
 
 export function useItemPicker(lists: Record<ItemPlace, readonly ItemRow[]>) {
@@ -47,18 +48,29 @@ export function BagPanel({ sheet, play }: { readonly sheet: Sheet; readonly play
   const driver = useDriver();
   const open = play?.warehouseOpen ?? false;
   const [view, setView] = useState<'bag' | 'warehouse'>(open ? 'warehouse' : 'bag');
+  useEffect(() => {
+    // The guide and the bag share one server snapshot of the Treasure Bag.
+    if (view === 'bag' && sheet.vaultEquipmentCount === undefined) driver.refreshGuide();
+  }, [driver, view, sheet.vaultEquipmentCount]);
   const picker = useItemPicker({ bag: sheet.bag, equipment: sheet.equipment, warehouse: sheet.warehouse });
   const deposit = sheet.attributes.find((row) => row.label === t('存款'))?.value ?? '0';
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={4}>{view === 'bag' ? t('背包') : t('仓库')}</Title>
+        <Title order={4}>{view === 'bag' ? t('普通背包') + ' · ' + sheet.bag.length + '/' + BAG_CAPACITY : t('仓库') + ' · ' + sheet.warehouse.length + '/' + STORE_CAPACITY}</Title>
         {view === 'bag' && (
           <Button size="xs" variant="light" onClick={() => driver.inventory.sort()}>
             {t('整理背包')}
           </Button>
         )}
       </Group>
+      {view === 'bag' && (
+        <Text size="sm" c="dimmed">
+          {sheet.vaultEquipmentCount === undefined
+            ? t('百宝囊物品不占普通背包格')
+            : tf('百宝囊不占普通背包格 · 装备 ${count} 件', [sheet.vaultEquipmentCount])}
+        </Text>
+      )}
       <SegmentedControl
         fullWidth
         value={view}
@@ -76,18 +88,12 @@ export function BagPanel({ sheet, play }: { readonly sheet: Sheet; readonly play
           </Stack>
         </Alert>
       )}
-      {view === 'bag' ? (
-        <ItemGrid rows={sheet.bag} empty={t("背包是空的")} label={t("背包")} onPick={picker.pick('bag')} />
-      ) : (
-        <>
-          {!open && (
-            <Text size="xs" c="dimmed">
-              {t('存取物品请到客栈找店小二打开仓库。')}
-            </Text>
-          )}
-          <ItemGrid rows={sheet.warehouse} empty={t("仓库是空的")} label={t("仓库")} onPick={picker.pick('warehouse')} />
-        </>
+      {view === 'warehouse' && !open && (
+        <Text size="xs" c="dimmed">{t('存取物品请到客栈找店小二打开仓库。')}</Text>
       )}
+      <PagedItems key={view + String(open)} deposit={view === 'bag'} open={open}
+        rows={sheet[view]} targetCount={view === 'bag' ? sheet.warehouse.length : sheet.bag.length}
+        onPick={picker.pick(view)} />
       <ItemDrawer item={picker.item} place={picker.place} play={play} onClose={picker.close} />
     </Stack>
   );

@@ -2,8 +2,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 pub const TEST_WORLD_FORMAT: &str = "xlqy-test-world";
-pub const BAG_SLOT_COUNT: u16 = 200;
-pub const STORE_SLOT_COUNT: u16 = 64;
+pub const BAG_SLOT_COUNT: u16 = 1000;
+pub const STORE_SLOT_COUNT: u16 = 2000;
 pub const QUICK_ITEM_SLOT_COUNT: u16 = 5;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

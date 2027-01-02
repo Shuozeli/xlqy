@@ -195,6 +195,10 @@ fn entering_the_game_stores_the_login_and_logging_out_deletes_and_revokes_it() {
     assert!(!stored.contains("secret"), "never the password");
     assert_eq!(client.take_login_store().as_deref(), Some(""));
     let revoke = client.take_revoke_frame().expect("revoke frame");
+    let Some(engine_wire::envelope::Envelope::Game(revoke)) = engine_wire::envelope::open(&revoke)
+    else {
+        panic!("the short socket must use rk1");
+    };
     let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&revoke).unwrap();
     assert_eq!(
         wrapper.msg_as_c2s_revoke_resume().unwrap().token(),
@@ -282,4 +286,42 @@ fn ui_edits_and_selection_reach_the_shared_session() {
     assert!(!client.session().remember_account);
     assert_eq!(client.session().status, "请输入游戏账号和密码");
     assert!(client.revision() > 0);
+}
+
+#[test]
+fn only_a_valid_same_language_catalogue_is_named_at_login() {
+    let mut b = flatbuffers::FlatBufferBuilder::new();
+    let table = p::S2cCatalogue::create(&mut b, &p::S2cCatalogueArgs::default());
+    let wrapper = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cCatalogue,
+            msg: Some(table.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(wrapper, None);
+    let frame = b.finished_data();
+    let mut client = logged_in_client();
+    client.on_message(frame);
+    let record = client.take_catalogue().unwrap();
+    assert!(client.take_catalogue().is_none());
+    let hash = |record, locale| {
+        let mut next = WebClient::new(None);
+        next.set_locale(locale);
+        next.restore_catalogue(record);
+        next.on_open();
+        let sent = next.next_outgoing().unwrap();
+        flatbuffers::size_prefixed_root::<p::C2sWrapper>(&sent)
+            .unwrap()
+            .msg_as_c2s_login()
+            .unwrap()
+            .catalogue_hash()
+    };
+    use xlqy_core::i18n::Locale;
+    assert_eq!(
+        hash(record.clone(), Locale::ZhCn),
+        xlqy_wire::catalogue_asset::content_hash(frame)
+    );
+    assert_eq!(hash(record, Locale::En), 0);
+    assert_eq!(hash(vec![0; 16], Locale::ZhCn), 0);
 }

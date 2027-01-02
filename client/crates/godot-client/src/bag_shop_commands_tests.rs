@@ -455,7 +455,7 @@ fn an_empty_or_unknown_slot_moves_nothing() {
     for (route, from, to) in [
         ("bag>bag", 8, 2),
         ("bag>bag", 1, 1),
-        ("bag>bag", 1, 200),
+        ("bag>bag", 1, 1000),
         ("bag>craft", 1, 0),
     ] {
         let mut model = UiModel::default();
@@ -507,7 +507,7 @@ fn a_full_warehouse_or_bag_says_so() {
     world.bag = (0..i64::from(ui::BAG_SLOT_COUNT))
         .map(|i| item(i, "刀", 1))
         .collect();
-    world.store = (0..64).map(|i| item(i, "刀", 1)).collect();
+    world.store = (0..2000).map(|i| item(i, "刀", 1)).collect();
     world.quick_items = vec![item(3, "药", 5)];
     for (verb, slot, reason) in [
         ("to_storage", 1, "仓库已满"),
@@ -581,4 +581,40 @@ fn two_quick_skills_change_places() {
         [act("assignskill", "火", 5), act("assignskill", "冰", 2),]
     );
     assert!(model.picked_skill.is_none());
+}
+
+#[test]
+fn the_last_bag_page_can_sell_and_move_without_addressing_a_low_slot() {
+    let (mut model, mut world) = (UiModel::default(), world(ShopKind::Normal));
+    world.bag = vec![item(231, "药", 1), item(999, "药", 4)];
+    let sold = tap(&mut model, &world, ("sell_bag", "", 999, 0)).0;
+    assert!(matches!(
+        sold[..],
+        [ServerAction::SellItem {
+            bag_slot: 999,
+            quantity: 4,
+            ..
+        }]
+    ));
+    let moved = tap(&mut model, &world, ("move_item", "bag>bag", 999, 256)).0;
+    assert_eq!(moved, [act("movebag", "999", 256)]);
+}
+
+#[test]
+fn storage_batch_keeps_unsigned_guards_and_needs_the_open_sheet() {
+    let (mut model, world) = (UiModel::default(), world(ShopKind::Normal));
+    let cmd = ("storage_batch", "0:45,1999:18446744073709551615", 0, 0);
+    assert!(tap(&mut model, &world, cmd).0.is_empty());
+    ui::reduce(&mut model, ui::UiEvent::OpenWindow(ui::WindowId::Storage));
+    let sent = tap(&mut model, &world, cmd).0;
+    assert_eq!(
+        sent,
+        [ServerAction::StoreBatch {
+            deposit: false,
+            picks: vec![(0, 45), (1999, u64::MAX)]
+        }]
+    );
+    assert!(tap(&mut model, &world, ("storage_batch", "1:5,2:", 1, 0))
+        .0
+        .is_empty());
 }

@@ -50,6 +50,7 @@ fn upgrade_preview(material: &str) -> S2cKind {
 /// An authoritative inventory frame (bag, 合成栏, gold, …).
 fn inventory_frame() -> S2cKind {
     S2cKind::Inventory {
+        patch: None,
         bag: Vec::new(),
         quick_items: Vec::new(),
         equip: Vec::new(),

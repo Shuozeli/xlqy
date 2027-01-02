@@ -21,6 +21,7 @@ pub(crate) fn encode_c2s<'a>(
     let resume = p::C2sResume::create(
         b,
         &p::C2sResumeArgs {
+            inventory_deltas: false,
             token: Some(token),
             version,
             client_kind: p::ClientKind(client_kind as u8),

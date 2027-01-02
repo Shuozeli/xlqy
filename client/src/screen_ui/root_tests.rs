@@ -66,3 +66,16 @@ fn pregame_images_are_released_once_when_entering_the_game() {
     assert!(!next_game_frame);
     assert!(!runtime.entered_game_after_pregame(true));
 }
+
+#[test]
+fn same_map_teleport_recenters_a_panned_minimap_only_on_placement() {
+    let mut runtime = ScreenUiRuntime::default();
+    let mut model = crate::ui::UiModel::default();
+    runtime.follow_placement(7, &mut model);
+    model.minimap_pan = Some((80, 60));
+    runtime.follow_placement(7, &mut model);
+    assert_eq!(model.minimap_pan, Some((80, 60)));
+
+    runtime.follow_placement(8, &mut model);
+    assert_eq!(model.minimap_pan, None);
+}

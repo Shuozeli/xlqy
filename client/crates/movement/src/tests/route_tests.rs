@@ -130,6 +130,13 @@ fn the_run_holds_at_the_confirmation_leash_without_checkpoint_acks() {
     // Assert
     assert!(walker.pos.distance(Vec2::new(96.0, 112.0)) <= 220.0 + 1.0);
     assert!(!walker.moving);
+    assert_eq!(
+        out.iter()
+            .filter(|cmd| matches!(cmd, MoveCommand::Run { .. }))
+            .count(),
+        2,
+        "one initial Run and only one recovery, even without a reply"
+    );
 }
 
 #[test]
@@ -271,4 +278,89 @@ fn a_hold_at_the_leash_changes_pose_once() {
     // Assert: run, then one settled stand; never alternating per frame.
     let changes = poses.windows(2).filter(|pair| pair[0] != pair[1]).count();
     assert_eq!((poses[0], changes, walker.moving), (true, 1, false));
+}
+
+#[test]
+fn an_interrupted_run_recovers_at_the_leash_without_a_jump() {
+    // The server has stood up and silently drops Move until another Run.
+    let grid = open_grid();
+    let mut walker = standing(Vec2::new(96.0, 112.0));
+    let mut out = Outbox::new();
+    let dest = Vec2::new(2_016.0, 112.0);
+    request_walk_path(&mut walker, dest, RUN, &mut out);
+    let mut runs = 0;
+    for step in 0..900 {
+        advance_clock(&mut walker, 1.0 / 60.0);
+        walk_step(
+            &mut walker,
+            StepFrame {
+                now_ms: step * 17,
+                delta_seconds: 1.0 / 60.0,
+                speed: RUN.speed,
+            },
+            &grid,
+            &EmptyWorld,
+            &mut out,
+        );
+        for cmd in out.drain(..) {
+            match cmd {
+                MoveCommand::Run { .. } => runs += 1,
+                MoveCommand::Move { x, y } if runs > 1 => {
+                    apply_move_result(&mut walker, (x, y), true, &mut Outbox::new());
+                }
+                _ => {}
+            }
+        }
+    }
+    assert_eq!(walker.pos, dest);
+    assert_eq!(walker.last_server, dest);
+    assert_eq!(runs, 2);
+}
+
+#[test]
+fn same_map_teleport_discards_an_old_queued_route_and_stall() {
+    let mut walker = standing(Vec2::new(96.0, 112.0));
+    request_walk_path(&mut walker, Vec2::new(608.0, 112.0), RUN, &mut Outbox::new());
+    assert!(walker.route_request.is_some());
+    walker.hold = walker.hold.waiting(28).next;
+    walker.retarget_at_end = true;
+    walker.control.set_in_flight(true);
+    walker.jump = Some(crate::LocalJump {
+        flight: xlqy_core::jump::JumpFlight::new((96, 112), (416, 112)).unwrap(),
+        tick_carry: 0.0,
+        applied: walker.pos,
+    });
+    let mut world = xlqy_core::WorldSnapshot::default();
+    world.char.name = "行者".into();
+    world.char.map = walker.last_map.clone();
+    world.char.x = 2016;
+    world.char.y = 112;
+    assert!(crate::apply_placement(&mut walker, &world, 1));
+    assert_eq!(walker.last_server, Vec2::new(2016.0, 112.0));
+    assert!(walker.route_request.is_none());
+    assert_eq!(walker.hold.ticks(), 0);
+    assert!(walker.jump.is_none());
+    assert!(walker.last_navigation_request.is_none());
+    assert!(!walker.retarget_at_end);
+    assert!(!walker.control.in_flight());
+    request_walk_path(&mut walker, Vec2::new(2048.0, 112.0), RUN, &mut Outbox::new());
+    assert!(walker.route_request.is_some());
+}
+
+#[test]
+fn clicking_after_a_lost_retry_reports_the_held_point_only_once() {
+    let mut walker = standing(Vec2::new(312.0, 112.0));
+    walker.last_server = Vec2::new(96.0, 112.0);
+    walker.run_active = true;
+    walker.target = Some(Vec2::new(416.0, 112.0));
+    walker.hold = walker.hold.waiting(60).next;
+    let mut out = Outbox::new();
+    for x in [640.0, 704.0] {
+        request_walk_path(&mut walker, Vec2::new(x, 112.0), RUN, &mut out);
+    }
+    assert!(matches!(
+        out.as_slice(),
+        [MoveCommand::Run { .. }, MoveCommand::Move { x: 312, y: 112 }, MoveCommand::Run { .. }]
+    ));
+    assert_eq!(walker.last_server, Vec2::new(96.0, 112.0));
 }

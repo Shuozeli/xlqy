@@ -1,7 +1,7 @@
 //! Native Godot 4.7 GDExtension (`xlqy-godot`) for XLQY Android & Desktop.
 #![recursion_limit = "512"]
 //!
-//! Shares 100% of `xlqy-core`, `xlqy-app`, `xlqy-wire` (`LOGIN_VERSION = 2`),
+//! Shares 100% of `xlqy-core`, `xlqy-app`, `xlqy-wire` (`LOGIN_VERSION = 4`),
 //! `xlqy-movement`, `engine-wire` (`xlqy.eng1`), `package_assets`, `corpse_peeling`,
 //! `entity_interaction`, `action_dispatch`, `assistant`, the touch-UI command and snapshot layer
 //! (`mobile_commands_impl`, `mobile_snapshot_impl`) without pulling in Bevy ECS, WebView, or WASM.

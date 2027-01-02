@@ -79,7 +79,7 @@ pub(crate) fn dispatch_event(
         event @ (xlqy_wire::S2cKind::PlayerRun { .. }
         | xlqy_wire::S2cKind::PlayerStand { .. }
         | xlqy_wire::S2cKind::PlayerSit { .. }) => movement::dispatch(&event, transport.sit_action),
-        event @ xlqy_wire::S2cKind::EnterMap { .. } => {
+        event if event.is_placement() => {
             if world::apply(&event, transport.send) {
                 inbox::begin_placement();
             }

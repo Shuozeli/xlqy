@@ -92,7 +92,7 @@ fn open_pack_and_wear_mount_and_pet(world: &World, player: &mut PlayerState) {
             item.as_ref()
                 .is_some_and(|item| item.name == crate::starter_pack::PACK_ITEM)
         })
-        .expect("starter pack") as u8;
+        .expect("starter pack") as u16;
     let intent = crate::inventory::ItemScriptUse {
         container: xlqy3_shared::models::ItemContainer::Bag,
         slot,
@@ -119,7 +119,7 @@ fn open_pack_and_wear_mount_and_pet(world: &World, player: &mut PlayerState) {
             .bag
             .iter()
             .position(|item| item.as_ref().is_some_and(|item| item.kind == kind))
-            .expect("pack mount and pet") as u8;
+            .expect("pack mount and pet") as u16;
         crate::equipment::equip_from_bag(
             player,
             &world.data.items,

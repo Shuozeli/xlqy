@@ -196,11 +196,12 @@ fn remove_offers(
         }
         // A staged offer already lives in `m_TradeItem`; an unstaged snapshot
         // is still taken from the bag.
-        if let Some(index) = player.inventory.trade.iter().position(|candidate| {
+        let staged = player.inventory.trade.iter().position(|candidate| {
             candidate
                 .as_ref()
                 .is_some_and(|candidate| offer_matches(candidate, offered))
-        }) {
+        });
+        if let Some(index) = staged {
             removed.push(
                 player.inventory.trade[index]
                     .take()
@@ -233,7 +234,7 @@ fn remove_offers(
 /// return the snapshot to record in the session.
 pub fn stage_offer(
     player: &mut PlayerState,
-    bag_slot: u8,
+    bag_slot: u16,
     offer_slot: u8,
     catalogue: &ItemCatalogue,
     today: i32,

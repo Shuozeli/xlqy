@@ -7,7 +7,7 @@ use xlqy3_shared::models::{C2sMsg, Inventory, ItemContainer};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct Selection {
     pub(crate) container: ItemContainer,
-    pub(crate) slot: u8,
+    pub(crate) slot: u16,
     pub(crate) item_name: String,
     pub(crate) source_instance_id: u64,
 }
@@ -56,7 +56,7 @@ pub(crate) fn select_exact(inventory: &Inventory, item_name: &str) -> Option<Sel
         };
         return Some(Selection {
             container,
-            slot: u8::try_from(index).ok()?,
+            slot: u16::try_from(index).ok()?,
             item_name: item.name.clone(),
             source_instance_id: item.source_instance_id,
         });

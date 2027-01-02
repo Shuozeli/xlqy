@@ -56,6 +56,12 @@ impl WebClient {
                 npc_id,
             } => self.open_panel(kind, value, npc_id),
             S2cKind::AssistantSnapshot(state) | S2cKind::AssistantStateChanged(state) => {
+                if self.game.assistant.as_ref().is_some_and(|old| {
+                    state.config_revision < old.config_revision
+                        || state.runtime_revision < old.runtime_revision
+                }) {
+                    return None;
+                }
                 if let Some(config) = state.validated_config.clone() {
                     self.receive_assistant_config(
                         state.config_version,
@@ -70,6 +76,15 @@ impl WebClient {
                 config_version,
                 validated_config,
             } => {
+                if config_revision < self.game.assistant_editor.server_revision
+                    || self
+                        .game
+                        .assistant
+                        .as_ref()
+                        .is_some_and(|s| config_revision < s.config_revision)
+                {
+                    return None;
+                }
                 // An idle server answers a save with this frame only: the
                 // next 开始挂机 must name the saved revision, not a stale one.
                 if let Some(state) = self.game.assistant.as_mut() {

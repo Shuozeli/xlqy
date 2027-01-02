@@ -101,6 +101,7 @@ pub(crate) fn of_message(message: &C2sMsg) -> Cause {
         | C2sMsg::Unequip { .. }
         | C2sMsg::MoveItem { .. }
         | C2sMsg::SortBag
+        | C2sMsg::StoreBatch { .. }
         | C2sMsg::SplitItem { .. } => Kind::Arrange.into(),
         C2sMsg::Ascend { .. } => Kind::Quest.into(),
 

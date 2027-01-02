@@ -15,8 +15,7 @@ use serde::Deserialize;
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 use xlqy3_shared::models::{
-    ItemSlot, PlayerState, TaskLifecycleStatus, TaskObjectiveKind, TaskObjectiveRecord,
-    TaskPresentationTimer,
+    PlayerState, TaskLifecycleStatus, TaskObjectiveKind, TaskObjectiveRecord, TaskPresentationTimer,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
@@ -1548,7 +1547,7 @@ pub fn reconcile_item_progress(player: &mut PlayerState) -> Result<bool> {
 /// What the task window shows for an item: every stack of the backpack
 /// together, as the scripts count, or else those of the quick bar.
 pub fn inventory_count(player: &PlayerState, item_name: &str) -> u32 {
-    let units = |slots: &[Option<ItemSlot>]| -> u32 {
+    let units = |slots: &xlqy3_shared::slot_pages::SlotPages| -> u32 {
         (slots.iter().flatten())
             .filter(|item| item.name == item_name)
             .map(|item| u32::from(item.quantity))

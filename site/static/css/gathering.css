@@ -1,0 +1,33 @@
+.harvest { margin: 1em 0; }
+.harvest [hidden] { display: none; }
+.harvest-tools { background: var(--paper-2); padding: 14px; border-radius: var(--radius) var(--radius) 0 0; }
+.harvest-search, .harvest-examples { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.harvest-example { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.harvest-example span { color: var(--muted); font-size: .9rem; }
+.harvest input, .harvest select, .harvest button, .harvest-example button {
+  font: inherit; color: var(--ink); border: 1px solid var(--line); background: var(--card);
+  border-radius: 6px; padding: 6px 10px;
+}
+.harvest input { flex: 1 1 200px; min-width: 0; }
+.harvest button, .harvest-example button { cursor: pointer; color: var(--jade); }
+.harvest button:hover, .harvest button:focus-visible { border-color: var(--jade); }
+.harvest-examples, .harvest [role="status"] { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+.harvest-examples button, .harvest td button { font-size: .88rem; padding: 3px 8px; }
+.harvest td button { margin-left: 6px; }
+.harvest tr > :first-child { white-space: nowrap; }
+.harvest tr > :nth-child(2) { min-width: 9.5em; }
+.harvest em { font-size: .82rem; font-style: normal; color: var(--cinnabar); margin-left: 3px; }
+.harvest [data-more] { margin-top: 8px; width: 100%; }
+@media (max-width: 740px) {
+  .harvest input { flex-basis: 100%; }
+  .harvest select { flex: 1; }
+  .harvest table, .harvest tbody { display: block; }
+  .harvest thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .harvest tr { display: grid; grid-template-columns: 1fr auto; padding: 8px; border-bottom: 1px solid var(--line); align-items: center; }
+  .harvest tr > td { border: none; padding: 4px; }
+  .harvest td:first-child { grid-column: 2; grid-row: 1; color: var(--jade); }
+  .harvest td:nth-child(2) { min-width: 0; grid-row: 1; grid-column: 1; font-size: 1rem; }
+  .harvest td:nth-child(n+3) { grid-column: 1/-1; }
+  .harvest td:nth-child(3)::before { content: "地点　"; color: var(--muted); }
+  .harvest td:nth-child(4)::before { content: "产物　"; color: var(--muted); }
+}

@@ -52,7 +52,7 @@ const waitCarry = (source) => page.waitForFunction((predicate) => {
 }, source, { timeout: 10_000 });
 
 await dispatch('open:Inventory');
-await waitInventory('inventory.bag_pages === 5 && inventory.bag.length === 40');
+await waitInventory('inventory.bag_pages === 25 && inventory.bag.length === 40');
 
 const shots = [];
 async function capture(id, title, file) {
@@ -92,7 +92,7 @@ async function capture(id, title, file) {
   });
 }
 
-await capture('default', '原版 8×5 可见区 · 第 1/5 页', '01-default.png');
+await capture('default', '原版 8×5 可见区 · 第 1/25 页', '01-default.png');
 const initial = shots[0].inventory;
 const equipCandidate = initial.bag.find((cell) => cell.item?.name === '雪刃虎');
 if (!equipCandidate) throw new Error('fresh character is missing 雪刃虎');
@@ -101,7 +101,7 @@ const equipSlot = 9;
 
 await dispatch('bagpage:1');
 await waitInventory('inventory.bag_page === 1 && inventory.bag[0].index === 40');
-await capture('page-two-empty', '第 2/5 页 · 全局槽位 40–79', '02-page-two-empty.png');
+await capture('page-two-empty', '第 2/25 页 · 全局槽位 40–79', '02-page-two-empty.png');
 
 await dispatch('bagpage:0');
 await waitInventory('inventory.bag_page === 0');
@@ -152,7 +152,7 @@ await capture('unequipped', '卸下装备回到指定背包格', '10-unequipped.
 const final = shots.at(-1).inventory;
 const shot = (id) => shots.find((entry) => entry.id === id);
 const assertions = {
-  productPagedBag: initial.bag_page === 0 && initial.bag_pages === 5 && initial.bag.length === 40,
+  productPagedBag: initial.bag_page === 0 && initial.bag_pages === 25 && initial.bag.length === 40,
   pageUsesGlobalSlots: shot('page-two-empty').inventory.bag[0].index === 40
     && shot('page-two-empty').inventory.bag[39].index === 79,
   sourceAttributes: initial.attributes.length === 6 && initial.attributes.every(Number.isFinite),
@@ -191,7 +191,7 @@ const cards = shots.map((entry) => `<article><h2>${escapeHtml(entry.title)}</h2>
 const generatedAt = new Date().toISOString();
 await writeFile(resolve(outputDir, 'index.html'), `<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <title>XLQY 分页背包 E2E</title><style>body{margin:24px;background:#0d1117;color:#e6edf3;font:14px/1.5 system-ui,sans-serif}main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;max-width:1400px}article{padding:14px;background:#161b22;border:1px solid #30363d;border-radius:10px}img{width:100%;border-radius:6px}details{margin-top:12px}pre{overflow:auto;max-height:32rem;padding:12px;background:#0d1117;border-radius:6px;color:#b7c3d0}.pass{color:#3fb950}.fail{color:#f85149}p{color:#9da7b3}a{color:#58a6ff}</style>
-<h1>200 格分页背包与装备 E2E</h1><p>${generatedAt} · 原版 8×5 可见区不变，底部新增独立操作栏（上页 / 无边框页码文本 / 下页 / 整理）。所有操作由 window.xlqy_ui Console Command 驱动，没有鼠标点击。每帧附完整 UI state 和 render state。</p>
+<h1>1000 格分页背包与装备 E2E</h1><p>${generatedAt} · 原版 8×5 可见区不变，底部新增独立操作栏（上页 / 无边框页码文本 / 下页 / 整理）。所有操作由 window.xlqy_ui Console Command 驱动，没有鼠标点击。每帧附完整 UI state 和 render state。</p>
 <ul>${checks}</ul><main>${cards}</main></html>`);
 const report = { generatedAt, url: url.toString(), viewport, passed, assertions, shots, errors };
 await writeFile(resolve(outputDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);

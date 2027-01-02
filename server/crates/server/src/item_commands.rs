@@ -56,7 +56,7 @@ pub fn bind_item(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
 ) -> Result<String, &'static str> {
     if container != ItemContainer::Bag {
         return Err("bag-item-required");
@@ -107,7 +107,7 @@ pub fn bind_item(
 
 /// Original `Equip.cpp:813`: `GpSpc->AddEffect("\效果\任务\004.txt")` on
 /// successful equipment bind.
-pub fn bind_effect_message(player: &PlayerState, slot: u8) -> S2cMsg {
+pub fn bind_effect_message(player: &PlayerState, slot: u16) -> S2cMsg {
     let cast_id = format!("item-bind/{}/{slot}", player.name);
     S2cMsg::SkillPresentation {
         kind: SkillPresentationKind::ActorEffect,
@@ -138,7 +138,7 @@ pub fn rename_pet(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
     pet_name: &str,
 ) -> Result<String, &'static str> {
     if container != ItemContainer::Bag {
@@ -175,7 +175,7 @@ pub fn release_pet(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
 ) -> Result<String, &'static str> {
     let item = match container {
         ItemContainer::Cursor if slot == 0 => player.inventory.cursor.as_ref(),
@@ -251,10 +251,11 @@ pub fn remove_lock_permanently(player: &mut PlayerState) -> Result<(), &'static 
 /// 法器-and-higher and undroppable items can be destroyed; only the lock and
 /// an unexpired 认主 or 藏珍阁 item refuse. Removes the whole stack.
 pub fn destroy_from_menu(
+    guard: u64,
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
     today: i32,
 ) -> Result<(String, u16), &'static str> {
     if container != ItemContainer::Bag {
@@ -263,7 +264,6 @@ pub fn destroy_from_menu(
     if player.item_lock {
         return Err("menu-destroy-item-lock");
     }
-    player.inventory.normalize_source_item_order();
     let item = player
         .inventory
         .bag
@@ -274,12 +274,19 @@ pub fn destroy_from_menu(
     catalogue
         .validate_slot(item)
         .map_err(|_| "invalid-source-item")?;
+    if guard == 0 {
+        return Err(crate::inventory::missing_discard_guard());
+    }
+    if item.discard_guard() != guard {
+        return Err("stale-discard");
+    }
     if item.bound && !crate::inventory::is_expired(item, today) {
         return Err("menu-destroy-bound-item");
     }
     if item.cash_shop && !crate::inventory::is_expired(item, today) {
         return Err("cash-shop-item-not-expired");
     }
+    player.inventory.normalize_source_item_order();
     let removed = player.inventory.bag[usize::from(slot)]
         .take()
         .expect("located bag item");
@@ -476,6 +483,38 @@ mod tests {
     }
 
     #[test]
+    fn menu_destroy_requires_the_confirmed_stack_even_for_an_identical_replacement() {
+        let catalogue = catalogue();
+        let mut player = PlayerState::default();
+        let mut item = catalogue.new_slot("小还丹", 2).unwrap();
+        item.source_instance_id = 17;
+        let original = item.discard_guard();
+        item.quantity = 3;
+        let changed = item.discard_guard();
+        item.quantity = 2;
+        item.source_instance_id = 18;
+        player.inventory.bag[999] = Some(item.clone());
+        for guard in [0, original, changed] {
+            assert!(
+                destroy_from_menu(guard, &mut player, &catalogue, ItemContainer::Bag, 999, 0)
+                    .is_err()
+            );
+            assert_eq!(player.inventory.bag[999].as_ref(), Some(&item));
+        }
+        assert_eq!(
+            destroy_from_menu(
+                item.discard_guard(),
+                &mut player,
+                &catalogue,
+                ItemContainer::Bag,
+                999,
+                0
+            ),
+            Ok(("小还丹".to_string(), 2))
+        );
+    }
+
+    #[test]
     fn menu_destroy_removes_task_and_class_items_that_cannot_be_dropped() {
         // Arrange (ITEM-08): an undroppable item and a 法器 equipment.
         let catalogue = catalogue();
@@ -492,8 +531,22 @@ mod tests {
         player.inventory.bag[1] = Some(class_item);
 
         // Act
-        let first = destroy_from_menu(&mut player, &catalogue, ItemContainer::Bag, 0, 0);
-        let second = destroy_from_menu(&mut player, &catalogue, ItemContainer::Bag, 1, 0);
+        let first = destroy_from_menu(
+            player.inventory.bag[0].as_ref().unwrap().discard_guard(),
+            &mut player,
+            &catalogue,
+            ItemContainer::Bag,
+            0,
+            0,
+        );
+        let second = destroy_from_menu(
+            player.inventory.bag[1].as_ref().unwrap().discard_guard(),
+            &mut player,
+            &catalogue,
+            ItemContainer::Bag,
+            1,
+            0,
+        );
 
         // Assert
         assert_eq!(first, Ok((undroppable, 1)));
@@ -513,8 +566,22 @@ mod tests {
         locked.item_lock = true;
 
         // Act
-        let bound_result = destroy_from_menu(&mut player, &catalogue, ItemContainer::Bag, 0, 0);
-        let locked_result = destroy_from_menu(&mut locked, &catalogue, ItemContainer::Bag, 0, 0);
+        let bound_result = destroy_from_menu(
+            player.inventory.bag[0].as_ref().unwrap().discard_guard(),
+            &mut player,
+            &catalogue,
+            ItemContainer::Bag,
+            0,
+            0,
+        );
+        let locked_result = destroy_from_menu(
+            locked.inventory.bag[0].as_ref().unwrap().discard_guard(),
+            &mut locked,
+            &catalogue,
+            ItemContainer::Bag,
+            0,
+            0,
+        );
 
         // Assert
         assert_eq!(bound_result, Err("menu-destroy-bound-item"));

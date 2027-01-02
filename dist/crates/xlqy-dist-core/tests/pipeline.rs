@@ -99,7 +99,7 @@ fn publish(
         name: "beta",
         sets: &sets,
         base_urls: &[],
-        backup_base_urls: &[],
+        backup_base_urls: &["https://backup.example.com/".into()],
         clear_backup_base_urls: false,
         issued_unix: 1,
         expires_unix: 2,
@@ -199,6 +199,15 @@ fn assembled_site_verifies_and_rejects_a_tampered_blob() {
     // Assert
     let report = clean.unwrap();
     assert_eq!((report.channels, report.manifests), (1, 1));
+    assert_eq!(
+        report.channel_backups["beta"].1,
+        ["https://backup.example.com/"]
+    );
+    assert_eq!(report.channel_files.len(), report.blobs + report.manifests);
+    assert!(report
+        .channel_files
+        .iter()
+        .all(|path| site.join(path).is_file()));
     assert!(tampered.is_err());
 }
 

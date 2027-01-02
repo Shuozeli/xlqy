@@ -473,12 +473,16 @@ fn destroying_a_bag_item_asks_then_sends_the_menu_command_and_not_the_drop() {
     world.bag.push(ui::ItemInstance {
         i: 12,
         name: "信物".into(),
+        discard_guard: 91,
         qty: 3,
         ..Default::default()
     });
-    run_verb(&mut core, &world, "destroy_bag", "", 12);
+    run_verb(&mut core, &world, "destroy_bag", "90", 12);
+    assert!(matches!(&core.model.modal, Some(ui::Modal::Notice { .. })));
+    ui::reduce_with_world(&mut core.model, ui::UiEvent::ModalCancel, &world);
+    run_verb(&mut core, &world, "destroy_bag", "91", 12);
     assert!(matches!(&core.model.modal,
-        Some(ui::Modal::Confirm { msg, .. }) if msg == "确定要销毁这件物品吗？"));
+        Some(ui::Modal::Confirm { msg, .. }) if msg.contains("信物」×3") && msg.contains("整组永久删除")));
 
     // Act
     let sent = ui::reduce_with_world(&mut core.model, ui::UiEvent::ModalConfirm, &world);
@@ -491,6 +495,7 @@ fn destroying_a_bag_item_asks_then_sends_the_menu_command_and_not_the_drop() {
     assert_eq!(
         commands,
         [xlqy_app::ClientCommand::ItemCommand {
+            discard_guard: 91,
             command: 6,
             container: 0,
             slot: 12,

@@ -369,7 +369,7 @@ MAILBOX: docs/mailbox.md + shared/src/mailbox/state.rs (CLAIMED_KEEP 30 d, MAX_K
 
 MARRIAGE: talk\杭州城\结缘仙子.txt, task\结婚\结为情侣.txt, 结婚.txt (via 情缘岛室内/桃花岛室内 情缘仙子), 月老 ring upgrade costs (only first 3 steps read; table labels 好感/金钱 shown in dialogue). Marriage flow not E2E-checked by me.
 
-GUILD: guild.rs create (free, 4..10 GBK bytes, capacity level*10). VENDING/TRADE: vending.rs, direct_trade.rs constants (20 级, fee 2 钱/60 s, honor limit 20) + gameplay-overview §7. "离 NPC 远一点" from SOURCE_NEAR_NPC constants (exact rule not read).
+GUILD: guild.rs create (free, 4..10 GBK bytes, capacity level*10). VENDING/TRADE: vending.rs, direct_trade.rs constants (20 级, fee 2 钱/60 s, honor limit 20) + gameplay-overview §7. Opening a stall checks only nearby players on the same map (session/vending_handlers.rs, SOURCE_NEAR_PLAYER_X/Y). A valid licence waives this check. NPCs, pets and summons do not block stalls.
 
 GATHERING: gathering.rs (dig/gather/peel tables), crafting.json operations list, life skill cap 10 (contract). "资源点有等级要求" from gameplay-overview §4.12.
 

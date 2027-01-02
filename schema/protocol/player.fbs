@@ -47,22 +47,23 @@ table ItemSlot {
   v3_enchant_label: string;
   v3_enchant_remaining_secs: uint64;
   v3_pet_spring_remaining_secs: uint64;
+  discard_guard:uint64; // opaque confirmation stamp, zero on older peers
 }
 
 // ── Inventory ─────────────────────────────────────────────────────────────────
 // Equipment: 10 slots (see character.md §Equipment Panel)
 //   0=头戴 1=佩饰 2=戒指1 3=戒指2 4=腕戴 5=身穿 6=脚穿 7=武器 8=坐骑 9=宠物
-// Bag: 40 slots (5 col × 8 row), source merge keys and limit apply
+// Bag: 25 pages of 40 slots, source merge keys and limit apply
 // Quick: 5 hotkey slots for source kinds ITEM_FOOD and above
 
 table Inventory {
   equip: [ItemSlot];   // len = 10; empty-name entry = empty slot
-  bag:   [ItemSlot];   // len = 40; empty-name entry = empty slot
+  bag:   [ItemSlot];   // up to 1000; omitted tail is empty
   quick: [ItemSlot];   // len = 5;  empty-name entry = empty slot
   craft: [ItemSlot];   // len = 32; empty-name entry = empty source m_CombItem slot
   cursor: ItemSlot;    // empty-name entry = empty source m_PickItem
   sale: [ItemSlot];    // len = 64; empty-name entry = empty source m_SaleItem slot
-  store: [ItemSlot];   // len = 64; empty-name entry = empty source m_StoreItem slot
+  store: [ItemSlot];   // up to 2000; omitted tail is empty
   trade: [ItemSlot];   // len = 24; empty-name entry = empty source m_TradeItem slot
 }
 

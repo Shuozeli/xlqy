@@ -23,6 +23,31 @@ pub fn reduce_with_world(
             &world.item_defs,
         );
     }
+    let discard_slot = match &ev {
+        UiEvent::DropSlot(SlotRef::Bag(index)) => Some(SlotRef::Bag(*index)),
+        UiEvent::StartCraft {
+            action: 20,
+            items: 1,
+            ..
+        } => {
+            let [item] = world.craft.as_slice() else {
+                model.modal = Some(Modal::Notice {
+                    owner: ModalOwner::Craft,
+                    msg: crate::tr!("物品已变化，请重新确认").into(),
+                });
+                return Vec::new();
+            };
+            Some(SlotRef::LifeSkill(item.i as u32))
+        }
+        _ => None,
+    };
+    if let Some(slot) = discard_slot {
+        model.presentation_revision = model.presentation_revision.wrapping_add(1);
+        if let Some(item) = slot_occupant(world, slot) {
+            request_discard(model, slot, &item, false);
+        }
+        return Vec::new();
+    }
     if matches!(ev, UiEvent::FriendDelete) {
         // Friend.cpp OnButton4Click names the friend: "确定删除好友%s吗？".
         let out = reduce(model, ev);

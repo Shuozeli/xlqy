@@ -21,10 +21,9 @@
 //! the 仙侣助手 is doing, ten times a second. The client gets them when they
 //! say something new.
 
-use std::hash::{DefaultHasher, Hash, Hasher};
 use std::time::{Duration, Instant};
 
-use xlqy3_shared::encode::encode_s2c;
+use xlqy3_shared::inventory_sync::InventoryLink;
 use xlqy3_shared::models::{C2sMsg, PlayerState, S2cMsg};
 use xlqy3_shared::v3::codec::{encode_state_frame, V3StateWire};
 
@@ -123,6 +122,7 @@ impl Turn {
         match message {
             C2sMsg::MoveItem { .. }
             | C2sMsg::SortBag
+            | C2sMsg::StoreBatch { .. }
             | C2sMsg::SplitItem { .. }
             | C2sMsg::Equip { .. }
             | C2sMsg::Unequip { .. }
@@ -149,8 +149,8 @@ pub(crate) struct StateLink {
     held: bool,
     /// The player has to see it as soon as the link is free.
     urgent: bool,
-    /// The ordinary bag, as a hash of its frame.
-    bag: Option<u64>,
+    /// Last inventory published to this connection.
+    pub(crate) bag: InventoryLink,
     assistant: AssistantTold,
     backlog: Backlog,
 }
@@ -184,7 +184,7 @@ impl StateLink {
     /// The client's language changed: what it holds is in the old one.
     pub(crate) fn start_over(&mut self) {
         self.held |= self.sent.take().is_some();
-        self.bag = None;
+        self.bag.reset();
     }
 
     /// The end of a turn: `out` keeps its answers and gets the state behind
@@ -245,13 +245,10 @@ impl StateLink {
                     .collect();
                 (!parts.is_empty()).then_some(Outgoing::Batch(parts))
             }
-            Outgoing::Message(message @ S2cMsg::Inventory { .. }) => {
-                let frame = encode_s2c(&message);
-                let mut hasher = DefaultHasher::new();
-                frame.hash(&mut hasher);
-                let same = self.bag.replace(hasher.finish()) == Some(hasher.finish());
-                (!same || turn != Turn::ByItself).then_some(Outgoing::Encoded(frame))
-            }
+            Outgoing::Message(message @ S2cMsg::Inventory { .. }) => self
+                .bag
+                .send(message, turn == Turn::ByItself)
+                .map(Outgoing::Encoded),
             Outgoing::Message(message @ S2cMsg::AssistantSnapshot { .. }) => {
                 if turn != Turn::ByItself {
                     self.assistant.forget();

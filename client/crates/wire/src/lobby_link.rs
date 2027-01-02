@@ -21,6 +21,7 @@ pub fn encode_register(
     let m = p::C2sRegister::create(
         &mut b,
         &p::C2sRegisterArgs {
+            inventory_deltas: true,
             account: Some(acc),
             password: Some(pw),
             version,

@@ -567,7 +567,7 @@ fn build_inventory(model: &UiModel, w: &WorldSnapshot) -> InventoryView {
         .collect();
 
     // Keep the source 8×5 panel as one visual page. Product capacity extends
-    // the authoritative bag to five pages while every cell retains one stable
+    // the authoritative bag to 25 pages while every cell retains one stable
     // global slot id for server actions and cross-page moves.
     let page = i64::from(
         model
@@ -607,47 +607,7 @@ fn build_inventory(model: &UiModel, w: &WorldSnapshot) -> InventoryView {
     }
 }
 
-// ───────────────────────────── storage / Store.cpp ─────────────────────────
-#[derive(Clone, PartialEq, Debug)]
-pub struct StorageCell {
-    pub index: i64,
-    pub item: Option<ItemView>,
-}
-
-#[derive(Clone, PartialEq, Debug)]
-pub struct StorageView {
-    pub slots: Vec<StorageCell>,
-    pub player_gold: i64,
-    pub store_gold: i64,
-}
-
-fn build_storage(model: &UiModel, w: &WorldSnapshot) -> StorageView {
-    let held = model
-        .carried
-        .as_ref()
-        .and_then(|carried| match carried.source {
-            SlotRef::Storage(index) => Some(i64::from(index)),
-            _ => None,
-        });
-    let slots = (0..64)
-        .map(|index| StorageCell {
-            index,
-            item: if held == Some(index) {
-                None
-            } else {
-                w.store
-                    .iter()
-                    .find(|item| item.i == index)
-                    .map(|item| ItemView::from_instance(item, &w.item_defs))
-            },
-        })
-        .collect();
-    StorageView {
-        slots,
-        player_gold: w.char.gold,
-        store_gold: w.store_gold,
-    }
-}
+pub use crate::warehouse::{StorageCell, StorageView};
 
 // ───────────────────────────── skill ─────────────────────────────
 /// One skill row = the static `SkillDef` (catalogue) joined with the player's
@@ -1350,7 +1310,7 @@ pub fn build_view(model: &UiModel, w: &WorldSnapshot) -> ViewState {
         item_menu: build_item_menu(model, w),
         skill: is(WindowId::Skill).then(|| build_skill(model, w)),
         life_skill: is(WindowId::LifeSkill).then(|| build_life_skill(model, w)),
-        storage: is(WindowId::Storage).then(|| build_storage(model, w)),
+        storage: is(WindowId::Storage).then(|| crate::warehouse::project(model, w)),
         shop: is(WindowId::Shop)
             .then(|| super::project_shop(model, w))
             .flatten(),

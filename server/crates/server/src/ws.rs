@@ -1034,7 +1034,16 @@ async fn run_session(
             tracing::info!("[ws] closed before login: {e:#}")
         }
         Err(e) => tracing::warn!("[ws] login: {e:#}"),
-        Ok((account, player, revision, client_kind, locale, catalogue_hash, _active_lease)) => {
+        Ok((
+            account,
+            player,
+            revision,
+            client_kind,
+            locale,
+            catalogue_hash,
+            inventory_deltas,
+            _active_lease,
+        )) => {
             // Per-recipient i18n at the send boundary: every frame of
             // this session is localized for its own locale.
             connection.locale.set(locale);
@@ -1048,6 +1057,7 @@ async fn run_session(
                 revision,
                 client_kind,
                 catalogue_hash,
+                inventory_deltas,
                 &connection.locale,
                 &connection.source_connection_id,
                 admission.desktop.as_deref(),
@@ -1121,6 +1131,7 @@ struct LoginAccount {
     /// The catalogue asset the client holds (appended login field; 0 for
     /// older clients, which then get the in-band catalogue).
     catalogue_hash: u64,
+    inventory_deltas: bool,
     active_lease: ActiveSessionLease,
 }
 
@@ -1326,6 +1337,7 @@ where
             client_kind,
             locale,
             catalogue_hash,
+            inventory_deltas: xlqy3_shared::inventory_sync::requested(frame),
             active_lease,
         }))
     }
@@ -1378,6 +1390,7 @@ async fn login_phase<S, R>(
     xlqy3_shared::models::ClientKind,
     xlqy3_shared::i18n::Locale,
     u64,
+    bool,
     ActiveSessionLease,
 )>
 where
@@ -1400,6 +1413,7 @@ where
             login.client_kind,
             login.locale,
             login.catalogue_hash,
+            login.inventory_deltas,
             login.active_lease,
         )),
         // XLQY's hooks never end the connection themselves.
@@ -1436,6 +1450,7 @@ async fn game_loop<S, R>(
     mut revision: i64,
     client_kind: xlqy3_shared::models::ClientKind,
     catalogue_hash: u64,
+    inventory_deltas: bool,
     session_locale: &xlqy3_shared::i18n::SessionLocale,
     source_connection_id: &str,
     desktop_guard: Option<&DesktopConnectionGuard>,
@@ -1710,18 +1725,23 @@ where
             &encode_s2c(&crate::session::attr_update(&player, &world).await),
         )
         .await?;
-        write_frame(
-            &mut send,
-            &encode_s2c(&S2cMsg::Inventory {
-                inv: player.inventory.clone(),
-                gold: player.gold,
-                store_gold: player.store_gold,
-                item_gold: player.item_gold,
-                cloth_appearance: player.cloth_appearance,
-                weapon_appearance: player.weapon_appearance,
-            }),
-        )
-        .await?;
+        let mut state_link = StateLink::to(backlog);
+        state_link.bag = xlqy3_shared::inventory_sync::InventoryLink::new(inventory_deltas);
+        let baseline = state_link
+            .bag
+            .send(
+                S2cMsg::Inventory {
+                    inv: player.inventory.clone(),
+                    gold: player.gold,
+                    store_gold: player.store_gold,
+                    item_gold: player.item_gold,
+                    cloth_appearance: player.cloth_appearance,
+                    weapon_appearance: player.weapon_appearance,
+                },
+                false,
+            )
+            .expect("first inventory frame");
+        write_frame(&mut send, &baseline).await?;
         write_frame(
             &mut send,
             &encode_s2c(&S2cMsg::SkillList {
@@ -1827,7 +1847,7 @@ where
             screen_fade_deadline: None,
             fires_at: [None; 4],
             idle_timers: Default::default(),
-            v3_state: StateLink::to(backlog),
+            v3_state: state_link,
             activity: crate::activity_log::Presence::new(),
         };
         let driven = Box::pin(engine_session::drive(

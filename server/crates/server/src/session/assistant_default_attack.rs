@@ -50,7 +50,7 @@ pub(super) fn while_running(player: &mut PlayerState, world: &mut World) -> Opti
         return None;
     }
     let missing = default_attack::needed(player, &world.data.skills, Moment::Running);
-    if !runtime.attack_stays_missing(missing) {
+    if !runtime.record_attack_availability(missing) {
         return None;
     }
     let loaded = load(player, world, Moment::Running)?;

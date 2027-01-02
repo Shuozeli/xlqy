@@ -23,7 +23,11 @@ fn item_use_preserves_the_requested_bag_slot() {
         typed_console_item_use(&["use", "11"]),
         Some(xlqy_app::ClientCommand::UseBagItem { bag_slot: 11 })
     );
-    assert_eq!(typed_console_item_use(&["use", "256"]), None);
+    assert_eq!(
+        typed_console_item_use(&["use", "999"]),
+        Some(xlqy_app::ClientCommand::UseBagItem { bag_slot: 999 })
+    );
+    assert_eq!(typed_console_item_use(&["use", "1000"]), None);
     assert_eq!(typed_console_item_use(&["use", "not-a-slot"]), None);
 }
 
@@ -40,7 +44,11 @@ fn equipment_commands_preserve_the_requested_slots() {
         Some(xlqy_app::ClientCommand::Equip { bag_slot: 11 })
     );
     assert_eq!(typed_console_equipment(&["unequip", "10"]), None);
-    assert_eq!(typed_console_equipment(&["equip", "256"]), None);
+    assert_eq!(
+        typed_console_equipment(&["equip", "999"]),
+        Some(xlqy_app::ClientCommand::Equip { bag_slot: 999 })
+    );
+    assert_eq!(typed_console_equipment(&["equip", "1000"]), None);
 }
 
 #[test]

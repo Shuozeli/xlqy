@@ -83,7 +83,7 @@ const WORLD = {
           { slot: 1, item: '驯兽卷轴', quantity: 1 },
           { slot: 2, item: '雷霆', item_class: 3 },
         ],
-        bag_ranges: [{ first_slot: 3, last_slot: 199, item: '金鳞刀' }],
+        bag_ranges: [{ first_slot: 3, last_slot: 999, item: '金鳞刀' }],
       }),
     ),
   ],
@@ -204,7 +204,7 @@ describe('35 · scrolls that work on the thing in the 生活技能 box', () => {
 
   it('TC-35.5: with a full bag the worn mount and pet are changed and worn again', async () => {
     await enter('scroll-full');
-    expect((await bag()).length).toBe(200);
+    expect((await bag()).length).toBe(1000);
 
     // Act
     await ask(0);
@@ -234,7 +234,7 @@ describe('35 · scrolls that work on the thing in the 生活技能 box', () => {
       await harness.act('unequip', '', slot);
       await until(async () => !(await worn(slot)), `worn slot ${slot} is empty`);
     }
-    expect((await bag()).length).toBe(200);
+    expect((await bag()).length).toBe(1000);
 
     // Act
     await harness.tapHud('bag.box.return');
@@ -246,7 +246,7 @@ describe('35 · scrolls that work on the thing in the 生活技能 box', () => {
     const again = (await box()).map((item) => item.name);
     const row = (await harness.hudTexts())['bag.box'];
     await harness.act('equip_bag', '', (await bag()).find((item) => item.name === '锦簇').slot);
-    await until(async () => (await bag()).length === 199, 'a free slot');
+    await until(async () => (await bag()).length === 999, 'a free slot');
     await harness.tapHud('bag.box.return');
     await until(async () => (await box()).length === 0, 'the box is empty');
 

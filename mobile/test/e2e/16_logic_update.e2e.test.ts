@@ -125,7 +125,7 @@ describe.skipIf(HEADLESS)('16 · Logic update without a new APK', () => {
       500,
     );
     const settled = await waitForLogic(
-      (h) => h.logicSeq === 2 && h.logicUpdate === 'latest',
+      (h) => h.logicSeq === 2 && h.logicUpdate === 'rolled_back',
       'build 2 running, build 3 skipped',
     );
     await harness.waitForHud('login.panel', 20_000);
@@ -179,5 +179,28 @@ describe.skipIf(HEADLESS)('16 · Logic update without a new APK', () => {
     // Assert: nothing goes back to the forgotten update.
     expect(health.logicSeq).toBe(5);
     expect(mirror.bootRecord()).toMatch(/seq=5\b[\s\S]*fallback=0\b/);
+  });
+
+  it('TC-16.6: an outdated client retries a failed update in place', async () => {
+    // Arrange: the server rejects the protocol while the test mirror is down.
+    mirror.takeOffline();
+    await harness.launchApp({ clearData: false, skipWaitLogin: true, intentExtras: { probe_version: '1' } });
+    await harness.waitForHud('version.outdated_panel', 15_000);
+    await waitForLogic((h) => h.logicUpdate === 'failed', 'mirror unavailable');
+    const reason = await harness.waitUntil(async () => {
+      const text = await harness.eval<string>(
+        `document.querySelector('[data-hud-id="version.how_to_update"]')?.textContent || ''`,
+      );
+      return text.includes('网络') ? text : null;
+    }, 5_000, 'network failure and retry instructions', 100);
+    expect(reason).not.toContain('http://');
+
+    // Act: only tap recheck. The installer owns the restart.
+    mirror.publish(6);
+    await harness.tapHud('version.recheck');
+
+    // Assert
+    await waitForLogic((h) => h.logicSeq === 6 && h.logicUpdate === 'latest', 'logic build 6 after retry');
+    expect(mirror.bootRecord()).toMatch(/seq=6\b/);
   });
 });

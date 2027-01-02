@@ -128,7 +128,7 @@ def test_assess_negative_accepts_atomic_rejections_and_disconnect_cleanup() -> N
     # Arrange
     full_bag = {
         "inventory_state": {
-            "bag": [{"name": "馒头", "quantity": 1} for _ in range(200)]
+            "bag": [{"name": "馒头", "quantity": 1} for _ in range(1000)]
         }
     }
     checkpoints = {
@@ -179,7 +179,7 @@ def test_assess_negative_fails_when_full_receiver_gets_partial_item() -> None:
     full_bag = {
         "inventory_state": {
             "bag": [
-                {"name": "馒头", "quantity": 1} for _ in range(199)
+                {"name": "馒头", "quantity": 1} for _ in range(999)
             ]
             + [{"name": "金鳞刀", "quantity": 1}]
         }

@@ -319,7 +319,7 @@ impl Story {
         let frames = self
             .send(C2sMsg::UseItem {
                 container: xlqy3_shared::models::ItemContainer::Bag,
-                slot: u8::try_from(slot).unwrap(),
+                slot: u16::try_from(slot).unwrap(),
             })
             .await;
         self.walk(frames, choices).await

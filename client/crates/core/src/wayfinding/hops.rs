@@ -200,7 +200,10 @@ fn search(
                 // The game refuses to aim at a fence, even when one comes down
                 // before it.
                 if !(grid.passable)(hop.to, false)
-                    || !(grid.passable)(hop.land, false)
+                    || !crate::jump::can_land((hop.land.0 as i32, hop.land.1 as i32), |x, y| {
+                        (x as f32) < grid.cols as f32 * CELL.0 && (y as f32) < grid.rows as f32 * CELL.1
+                            && (grid.passable)((x as f32, y as f32), false)
+                    })
                     || !grid.clear(hop.from, hop.to)
                 {
                     continue;

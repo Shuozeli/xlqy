@@ -446,17 +446,37 @@ pub(crate) fn source_quality_roll<R: Rng>(required_level: u8, rng: &mut R) -> i3
     0
 }
 
+#[derive(Debug, PartialEq, Eq)]
+struct GatheredQuality {
+    class: i32,
+    quality: i32,
+    wear_max: i32,
+}
+
+fn gathered_quality(kind: u8, score: i32, durability_max: i32) -> GatheredQuality {
+    let score = if kind >= 11 { 0 } else { score };
+    let class = score / 5;
+    let quality = crate::items::produced_quality(kind, score % 5);
+    let score = class * 5 + quality;
+    GatheredQuality {
+        class,
+        quality,
+        wear_max: durability_max.saturating_add(score.saturating_mul(durability_max) / 10),
+    }
+}
+
 /// `m_Class = Q / 5; m_Quality = Q % 5; LoadItemData; m_Wear = m_WearMax`
-/// for one gathered item. Kinds from food on keep class/quality 0.
+/// for one gathered item. Group material qualities before computing wear.
+/// Kinds from food on keep class/quality 0.
 pub(crate) fn apply_source_quality(
     item: &mut xlqy3_shared::models::ItemSlot,
     score: i32,
     durability_max: i32,
 ) {
-    let score = if item.kind >= 11 { 0 } else { score };
-    item.item_class = score / 5;
-    item.quality = score % 5;
-    item.wear_max = durability_max.saturating_add(score.saturating_mul(durability_max) / 10);
+    let result = gathered_quality(item.kind, score, durability_max);
+    item.item_class = result.class;
+    item.quality = result.quality;
+    item.wear_max = result.wear_max;
     item.wear = item.wear_max;
 }
 
@@ -523,6 +543,12 @@ mod tests {
         };
 
         // Act
+        for score in [6, 7, 8] {
+            assert_eq!(
+                gathered_quality(material.kind, score, 10),
+                GatheredQuality { class: 1, quality: 2, wear_max: 17 },
+            );
+        }
         apply_source_quality(&mut material, 7, 10);
 
         // Assert

@@ -1,6 +1,6 @@
 //! 「物品栏空间不足」 of the boxes whose scripts ask `GetItemNum`, through the
 //! real command path. The limits in the scripts are for the original 40-slot
-//! bag; the bag here has 200.
+//! bag; the bag here has 1000.
 
 use super::*;
 use crate::session::main_story_driver_tests::{Seed, Story};

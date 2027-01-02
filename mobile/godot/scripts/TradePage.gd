@@ -1,6 +1,8 @@
 class_name TradePage
 extends RefCounted
 
+var bag_pages := PageKit.BagPages.new()
+
 ## 当面交易. Leaving the page cancels the trade, as closing the desktop's window
 ## does (`Main.set_active_sheet`); only the chat page may stand in front of it.
 
@@ -9,7 +11,7 @@ var gold_text: String = ""
 ## Set by SecondarySheets: open the chat page on 私聊 with a name.
 var whisper: Callable = Callable()
 
-func build(body: Control, snap: Dictionary, on_open_sheet: Callable) -> void:
+func build(body: Control, snap: Dictionary, on_open_sheet: Callable, rerender: Callable) -> void:
 	var trade := UIKit.dict(UIKit.dict(snap, "social"), "trade")
 	var partner := UIKit.s(trade, "partner")
 	var mine_locked := UIKit.b(trade, "mineLocked")
@@ -46,7 +48,7 @@ func build(body: Control, snap: Dictionary, on_open_sheet: Callable) -> void:
 	var bag := PageKit.list("bag")
 	cols.add_child(bag[0])
 	(bag[1] as Control).add_child(UIKit.label("背包（点一下放上，长按看属性）", 12, UIKit.COL_GOLD))
-	for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
+	for it_v in bag_pages.rows(bag[1], UIKit.arr(UIKit.dict(snap, "bag"), "items"), rerender):
 		var it: Dictionary = it_v
 		var sl := UIKit.i(it, "slot")
 		var bound := UIKit.b(it, "bound")

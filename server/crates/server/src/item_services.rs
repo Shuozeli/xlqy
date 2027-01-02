@@ -78,7 +78,7 @@ pub fn apply(
     items: &ItemCatalogue,
     service: ItemService,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
     all_items: bool,
     today: i32,
 ) -> Result<ServiceOutcome, &'static str> {
@@ -99,14 +99,14 @@ pub fn apply(
     let mut outcome = ServiceOutcome::default();
     let honor = player.honor_v2;
     if all_items {
-        for item in player.inventory.equip.iter_mut().flatten() {
+        for item in player.inventory.equip.items_mut() {
             // RepairAllItem sets NewState before checking affordability,
             // so even an unrepaired zero-wear equipped item requests the
             // source state rebuild/publication.
             outcome.equipment_changed |= item.wear == 0 && item.wear < item.wear_max;
             outcome.add(repair_one(item, &mut player.gold, items, honor))?;
         }
-        for item in player.inventory.bag.iter_mut().flatten() {
+        for item in player.inventory.bag.items_mut() {
             outcome.add(repair_one(item, &mut player.gold, items, honor))?;
         }
     } else {
@@ -152,8 +152,8 @@ pub fn repair_all_by_script(
     }
     let mut outcome = ServiceOutcome::default();
     let honor = player.honor_v2;
-    let worn = player.inventory.equip.iter_mut().flatten().map(|item| (item, true));
-    let carried = player.inventory.bag.iter_mut().flatten().map(|item| (item, false));
+    let worn = player.inventory.equip.items_mut().map(|item| (item, true));
+    let carried = player.inventory.bag.items_mut().map(|item| (item, false));
     for (item, worn) in worn.chain(carried) {
         if item.wear_max <= 0 || item.wear >= item.wear_max {
             continue;

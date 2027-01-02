@@ -646,9 +646,12 @@ def cmd_stage(a):
         cmd = [a.xlqy_dist, "verify", "--site", os.path.join(out, tree)]
         for pub in a.root_pub:
             cmd += ["--root-pub", pub]
+        if a.with_mirrors:
+            cmd += ["--mirror-plan", os.path.join(out, tree + ".plan")]
         log("  $ " + " ".join(cmd))
         subprocess.run(cmd, check=True)
     shutil.copy2(os.path.abspath(__file__), os.path.join(out, "xlqy_pages_deploy.py"))
+    shutil.copy2(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dist_mirrors.py"), out)
     log("staged %s (content: live pointers, flip: new pointers)" % out)
 
 
@@ -668,6 +671,21 @@ def live_state(base, d, tolerate):
 
 
 def cmd_deploy(a):
+    # Serialize releases on the deploy host, including the mirror switch.
+    import fcntl
+    state_dir = os.path.expanduser(a.state_dir)
+    os.makedirs(state_dir, exist_ok=True)
+    with open(os.path.join(state_dir, a.project + ".lock"), "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        config = os.path.join(state_dir, a.project + "-mirrors.conf")
+        fleet = None
+        if os.path.isfile(config) or os.path.exists(os.path.join(a.dir, "flip.plan")):
+            from dist_mirrors import Fleet
+            fleet = Fleet(a.dir, config)
+        deploy_locked(a, fleet)
+
+
+def deploy_locked(a, fleet):
     d = os.path.abspath(a.dir)
     content, flip = os.path.join(d, "content"), os.path.join(d, "flip")
     check_built_pages(content)
@@ -691,6 +709,8 @@ def cmd_deploy(a):
 
     if live_state(base, d, a.first_deploy) == "flipped":
         log("[4/6] live pointers already equal flip/: this run completed before")
+        if fleet:
+            fleet.publish(lambda: live_state(base, d, a.first_deploy))
         flip_entries = write_list(os.path.join(d, "flip-files.txt"), flip)
         if a.force_upload:
             r = wrangler_deploy(flip, a.project, token, account, a.wrangler_version, "xlqy-dist re-run " + os.path.basename(d))
@@ -737,6 +757,11 @@ def cmd_deploy(a):
         log("DONE (content only; pointers NOT flipped: re-run without --content-only to flip)")
         return
 
+    if fleet:
+        log("Verifying all configured mirrors before flipping the primary")
+        fleet.publish(lambda: live_state(base, d, a.first_deploy))
+        report.append("mirror hashes, HTTPS pointers and Range OK: %d nodes" % len(fleet.nodes))
+    live_state(base, d, a.first_deploy)
     log("[5/6] flip deployment (new pointers)")
     flip_entries = write_list(os.path.join(d, "flip-files.txt"), flip)
     changed = sorted(p for p, v in flip_entries.items() if entries.get(p) != v)
@@ -779,6 +804,9 @@ def main():
     s.add_argument("--root-pub", action="append", required=True)
     s.add_argument("--xlqy-dist", default="xlqy-dist")
     s.add_argument("--first-deploy", action="store_true", help="tolerate an unreachable live site")
+    s.add_argument("--with-mirrors", action="store_true",
+                   default=os.environ.get("XLQY_DIST_REQUIRE_MIRRORS") == "1",
+                   help="stage verified file lists for the required deploy-host mirrors")
     s.add_argument("--via-ssh", help="fetch the live pointers from this ssh host instead of locally")
     s.add_argument("--page-template-dir", default=PAGE_TEMPLATE_DIR, help="index.html/404.html templates")
     s.add_argument("--icon-dir", default=ICON_DIR, help="the web folder made by tools/app_icon/make.py")
@@ -812,7 +840,7 @@ def main():
     a = p.parse_args()
     try:
         a.fn(a)
-    except (DeployError, subprocess.CalledProcessError) as e:
+    except (DeployError, subprocess.SubprocessError, ValueError, OSError) as e:
         log("ERROR: %s" % e)
         sys.exit(2)
 

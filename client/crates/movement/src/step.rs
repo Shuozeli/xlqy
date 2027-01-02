@@ -164,6 +164,7 @@ fn advance_run(
             dest_y,
             speed: frame.speed,
         });
+        walker.hold = Default::default();
         walker.run_active = true;
         reconcile_run_pose(walker);
         walker.checkpoint_elapsed = 0.0;

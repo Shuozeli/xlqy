@@ -298,7 +298,7 @@ fn without_room_for_all_of_it_the_mail_waits() {
         let bread = items().new_slot("馒头", 1).unwrap();
         let bag = &mut player.inventory.bag;
         let room = bag.len() - 4;
-        for (index, slot) in bag[..room].iter_mut().enumerate() {
+        for (index, slot) in bag.iter_mut().take(room).enumerate() {
             *slot = Some(ItemSlot {
                 expires_at_day: 30_000 + index as i32,
                 ..bread.clone()
@@ -362,7 +362,14 @@ fn a_pill_works_on_its_last_day_and_can_be_thrown_away_after_it() {
     // Act
     let uses = [use_on(last), use_on(after)];
     let destroy = |today| {
-        crate::item_commands::destroy_from_menu(&mut player.clone(), items(), bag, 0, today)
+        crate::item_commands::destroy_from_menu(
+            player.inventory.bag[0].as_ref().unwrap().discard_guard(),
+            &mut player.clone(),
+            items(),
+            bag,
+            0,
+            today,
+        )
     };
     let destroys = [destroy(last), destroy(after)];
 

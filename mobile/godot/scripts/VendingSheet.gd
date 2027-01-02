@@ -1,6 +1,8 @@
 class_name VendingSheet
 extends RefCounted
 
+var bag_pages := PageKit.BagPages.new()
+
 ## 摆摊市集: the player's own stall, another player's stall and the message
 ## board of either. Price, quantity and the purchase itself are asked by the
 ## desktop's questions (`UtilitySheets.build_prompt`).
@@ -58,13 +60,13 @@ func build(host: Control, snap: Dictionary, on_open_sheet: Callable, on_close: C
 	var body: VBoxContainer = sh["body"]
 	match tab:
 		"seller":
-			_build_seller(body, snap, vd, on_sale)
+			_build_seller(body, snap, vd, on_sale, rerender)
 		"buyer":
 			_build_buyer(body, buyer)
 		"words":
 			_build_words(body, snap, words, seller_id, on_open_sheet)
 
-func _build_seller(body: Control, snap: Dictionary, vd: Dictionary, on_sale: bool) -> void:
+func _build_seller(body: Control, snap: Dictionary, vd: Dictionary, on_sale: bool, rerender: Callable) -> void:
 	var split := PageKit.row(12)
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_child(split)
@@ -74,10 +76,11 @@ func _build_seller(body: Control, snap: Dictionary, vd: Dictionary, on_sale: boo
 	(bag[0] as Control).size_flags_horizontal = Control.SIZE_FILL
 	split.add_child(bag[0])
 	(bag[1] as Control).add_child(UIKit.label("收摊后才能上架" if on_sale else "背包（点一下上架，长按看属性）", 12, UIKit.COL_GOLD))
-	for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
+	var goods := UIKit.arr(UIKit.dict(snap, "bag"), "items").filter(
+		func(it: Dictionary) -> bool: return not UIKit.b(it, "bound")
+	)
+	for it_v in bag_pages.rows(bag[1], goods, rerender):
 		var it: Dictionary = it_v
-		if UIKit.b(it, "bound"):
-			continue
 		var sl := UIKit.i(it, "slot")
 		var vb := PageKit.item_button(it, "%s ×%d  上架 ▸" % [HintCard.item_title(it), UIKit.i(it, "qty", 1)], "vending.bag.%d" % sl)
 		vb.disabled = on_sale

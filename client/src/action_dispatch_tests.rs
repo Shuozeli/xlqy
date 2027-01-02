@@ -301,7 +301,7 @@ fn unmigrated_actions_fail_before_transport() {
 fn encoding_and_both_transport_failures_are_observable() {
     let mut transport = RecordingTransport::default();
     assert!(matches!(
-        dispatch_ui_action(&mut transport, &WorldSnapshot::default(), "equip", "", 999),
+        dispatch_ui_action(&mut transport, &WorldSnapshot::default(), "equip", "", 1000),
         Err(DispatchError::Command(CommandError::InvalidIndex { .. }))
     ));
 

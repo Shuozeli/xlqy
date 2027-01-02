@@ -24,9 +24,14 @@ pub(super) fn draw_grid(
     let total_pages = paged_slots.len().div_ceil(GRID_SLOTS).max(1);
     v3.item_bag_page = v3.item_bag_page.min(total_pages.saturating_sub(1));
     let page_start = v3.item_bag_page * GRID_SLOTS;
-    let first_free_native = (0..NATIVE_BAG_SLOTS)
-        .find(|idx| !world.bag.iter().any(|inst| inst.i as usize == *idx));
-    // Cells after the 200 of the ordinary bag exist only for what is in 3.0's
+    let mut occupied = [false; NATIVE_BAG_SLOTS];
+    for item in &world.bag {
+        if let Some(place) = occupied.get_mut(item.i as usize) {
+            *place = true;
+        }
+    }
+    let first_free_native = occupied.iter().position(|taken| !taken);
+    // Cells after the 1000 of the ordinary bag exist only for what is in 3.0's
     // own bag (百宝囊): a free one there is no free place.
     let past_ordinary_bag = spatial_all_mode && page_start >= NATIVE_BAG_SLOTS;
 
@@ -83,12 +88,11 @@ pub(super) fn draw_grid(
                 );
             }
             None => {
-                // Clean empty slot on panel-inventory artwork; ALWAYS clickable!
-                // In spatial `全部` Page 0 mode, clicking cell `local` drops straight into
-                // exact `SlotRef::Bag(local)` so unequipping & organizing preserves slot memory!
+                // Every unfiltered page addresses the physical slot, including empty cells.
+                let physical = spatial_all_mode && global < NATIVE_BAG_SLOTS;
                 let rect = frame.rect(cell_src.0, cell_src.1, cell_src.2, cell_src.3);
-                let empty_id = if spatial_all_mode && v3.item_bag_page == 0 && local < NATIVE_BAG_SLOTS {
-                    format!("inventory.bag.{local}")
+                let empty_id = if physical {
+                    format!("inventory.bag.{global}")
                 } else {
                     format!("inventory.bag.empty.{local}")
                 };
@@ -105,8 +109,8 @@ pub(super) fn draw_grid(
                     );
                 }
                 if resp.clicked() {
-                    let target_idx = if spatial_all_mode && v3.item_bag_page == 0 && local < NATIVE_BAG_SLOTS {
-                        Some(local)
+                    let target_idx = if physical {
+                        Some(global)
                     } else {
                         first_free_native
                     };

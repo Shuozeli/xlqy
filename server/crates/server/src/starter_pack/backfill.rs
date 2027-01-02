@@ -141,37 +141,37 @@ fn owned_slots(player: &mut PlayerState) -> Vec<(ItemContainer, &mut Option<Item
     slots.extend(
         inventory
             .equip
-            .iter_mut()
+            .matching_mut(|_| true)
             .map(|slot| (ItemContainer::Equip, slot)),
     );
     slots.extend(
         inventory
             .bag
-            .iter_mut()
+            .matching_mut(|_| true)
             .map(|slot| (ItemContainer::Bag, slot)),
     );
     slots.extend(
         inventory
             .store
-            .iter_mut()
+            .matching_mut(|_| true)
             .map(|slot| (ItemContainer::Store, slot)),
     );
     slots.extend(
         inventory
             .quick
-            .iter_mut()
+            .matching_mut(|_| true)
             .map(|slot| (ItemContainer::Quick, slot)),
     );
     slots.extend(
         inventory
             .craft
-            .iter_mut()
+            .matching_mut(|_| true)
             .map(|slot| (ItemContainer::Craft, slot)),
     );
     slots.extend(
         inventory
             .sale
-            .iter_mut()
+            .matching_mut(|_| true)
             .map(|slot| (ItemContainer::Sale, slot)),
     );
     slots.push((ItemContainer::Cursor, &mut inventory.cursor));

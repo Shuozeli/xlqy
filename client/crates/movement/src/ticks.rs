@@ -10,11 +10,12 @@
 //! step the same ticks toward those points.
 
 use glam::Vec2;
-use xlqy_core::navigation::{pending_action_in_range, source_unrouted_action_in_reach, MOVE_LEASH};
+use xlqy_core::navigation::route_frame::{prediction_limit, RunHold, LEASH_RETRY_TICKS};
+use xlqy_core::navigation::{pending_action_in_range, source_unrouted_action_in_reach};
 
 use crate::{
-    finish_source_run, request_route, resolve_route, send_move_checkpoint, source_point,
-    MoveCommand, NavGrid, Outbox, RouteWorld, Walker,
+    finish_source_run, request_route, resolve_route, send_move_checkpoint, MoveCommand, NavGrid,
+    Outbox, RouteWorld, Walker,
 };
 
 const TICK_SECONDS: f32 = xlqy_core::SOURCE_TICK_MS / 1_000.0;
@@ -24,19 +25,6 @@ const MAX_FRAME_TICKS: f32 = 5.0;
 /// Zero-length path points (a re-path from the current cell) are passed
 /// without spending a tick; bound them so a degenerate path cannot spin.
 const MAX_ZERO_LENGTH_POINTS: u32 = 8;
-/// The source foot speed the leash length was chosen for.
-const FOOT_SPEED: f32 = 4.0;
-/// Source ticks (1 s) a hero held at the leash keeps the run pose before it
-/// stands.
-const LEASH_POSE_TICKS: u32 = 25;
-
-/// How far a Run may lead its last confirmed checkpoint. `MOVE_LEASH` is
-/// about 0.7 s of unconfirmed running on foot; a mount covers it in half the
-/// time or less, so the same network delay that a walker never notices held
-/// a rider every cell. The leash grows with the speed to allow the same time.
-fn leash(speed: u8) -> f32 {
-    MOVE_LEASH * (f32::from(speed) / FOOT_SPEED).max(1.0)
-}
 
 /// Count the source ticks this display frame covers.
 pub fn advance_clock(walker: &mut Walker, frame_seconds: f32) {
@@ -50,6 +38,30 @@ pub fn advance_clock(walker: &mut Walker, frame_seconds: f32) {
         walker.tick_interpolating = false;
     }
     walker.tick_positions.clear();
+}
+
+enum TickPlan {
+    Hold { next: RunHold, report: Option<Vec2> },
+    Advance(xlqy_core::movement::SourceTickStep),
+}
+
+fn plan_tick(walker: &Walker, target: Vec2, speed: u8, remaining: u32) -> TickPlan {
+    let step = xlqy_core::advance_source_ticks(walker.pos.into(), target.into(), speed, 1);
+    let next = Vec2::new(step.step.x, step.step.y);
+    if next.distance(walker.last_server) <= prediction_limit(speed) {
+        return TickPlan::Advance(step);
+    }
+    let decision = walker.hold.waiting(remaining);
+    let report = (decision.retry && walker.run_active).then(|| {
+        walker
+            .pending_source_destination
+            .or(walker.route_destination)
+            .unwrap_or(target)
+    });
+    TickPlan::Hold {
+        next: decision.next,
+        report,
+    }
 }
 
 /// Spend `ticks` source ticks on the current route.
@@ -66,27 +78,29 @@ pub fn run_ticks(
     // hold at the leash keeps running too: standing on tick frames and
     // running on the frames between them flashed the stand pose and
     // restarted the run clip several times per hold.
-    walker.moving = walker.leash_ticks < LEASH_POSE_TICKS;
+    walker.moving = walker.hold.ticks() < LEASH_RETRY_TICKS;
     let mut left = ticks;
     let mut zero_length = 0;
     while left > 0 && zero_length < MAX_ZERO_LENGTH_POINTS {
         let Some(target) = walker.target else {
             return;
         };
-        let step = xlqy_core::advance_source_ticks(
-            (walker.pos.x, walker.pos.y),
-            (target.x, target.y),
-            speed,
-            1,
-        );
+        let step = match plan_tick(walker, target, speed, left) {
+            TickPlan::Advance(step) => step,
+            TickPlan::Hold { next, report } => {
+                walker.hold = next;
+                walker.moving = next.ticks() < LEASH_RETRY_TICKS;
+                // Stand drops Move silently. Reassert Run first and wait
+                // for the server to advance the confirmation boundary.
+                if let Some(destination) = report {
+                    crate::retarget::send_run(walker, destination, speed, out);
+                    send_move_checkpoint(walker, out);
+                }
+                return;
+            }
+        };
         let next = Vec2::new(step.step.x, step.step.y);
-        if next.distance(walker.last_server) > leash(speed) {
-            // Unconfirmed too far ahead: pause at the leash.
-            walker.leash_ticks = walker.leash_ticks.saturating_add(left);
-            walker.moving = walker.leash_ticks < LEASH_POSE_TICKS;
-            return;
-        }
-        walker.leash_ticks = 0;
+        walker.hold = Default::default();
         walker.moving = true;
         if step.ticks_used == 0 {
             zero_length += 1;
@@ -105,6 +119,37 @@ pub fn run_ticks(
     }
 }
 
+enum Arrival {
+    Next,
+    Repath { destination: Vec2, restart: bool },
+    Finish { interact: bool },
+}
+
+fn plan_arrival(walker: &Walker) -> Arrival {
+    let last = walker.waypoints.is_empty();
+    // A ground click during the final leg starts another Run without
+    // an intervening Stand. Earlier turns only need a new path.
+    if let Some(destination) = walker.pending_source_destination {
+        if !last || walker.retarget_at_end {
+            return Arrival::Repath {
+                destination,
+                restart: last,
+            };
+        }
+    }
+    if !last {
+        return Arrival::Next;
+    }
+    // At a blocked target cell the source can act from the closest point.
+    let interact = walker.pending.as_ref().is_some_and(|(action, _, _)| {
+        let here = walker.pos.into();
+        let there = walker.pending_target.unwrap_or(walker.pos).into();
+        pending_action_in_range(action, here, there)
+            || source_unrouted_action_in_reach(action, here, there)
+    });
+    Arrival::Finish { interact }
+}
+
 /// Source `OnRun` reaching its next path point. Returns whether the Run
 /// continues toward another point in this same tick sequence.
 fn arrive(
@@ -120,53 +165,32 @@ fn arrive(
     if walker.pos.distance(walker.last_sent) > 0.5 {
         send_move_checkpoint(walker, out);
     }
-    if walker.waypoints.is_empty() && walker.retarget_at_end {
-        // `OnRun` stands at the last path point before it looks at a changed
-        // destination, so a click or a held button during the last leg was
-        // lost. A mount covers a held pointer's distance between two 480 ms
-        // repeats and ran, stood and ran again for as long as the button was
-        // held. Run on as a new DoRun from this point instead.
-        if let Some(destination) = walker.pending_source_destination.take() {
-            let (x, y) = source_point(walker.pos);
-            let (dest_x, dest_y) = source_point(destination);
-            out.push(MoveCommand::Run {
-                x,
-                y,
-                dest_x,
-                dest_y,
-                speed,
-            });
+    match plan_arrival(walker) {
+        Arrival::Repath {
+            destination,
+            restart,
+        } => {
+            walker.pending_source_destination = None;
+            if restart {
+                crate::retarget::send_run(walker, destination, speed, out);
+            }
             return repath(walker, destination, grid, world, out);
         }
-    }
-    if walker.waypoints.is_empty() {
-        walker.target = None;
-        finish_source_run(walker, out);
-        if let Some((action, argument, index)) = walker.pending.clone() {
-            let interaction_target = walker.pending_target.unwrap_or(walker.pos);
-            let here = (walker.pos.x, walker.pos.y);
-            let there = (interaction_target.x, interaction_target.y);
-            // The authoritative route ended here outside the strict box
-            // (terrain blocks its target cell): the source AI's
-            // next DoRun finds no closer cell and DoWithObject swings
-            // from here, as for a refused route (InteractHere).
-            if pending_action_in_range(&action, here, there)
-                || source_unrouted_action_in_reach(&action, here, there)
-            {
+        Arrival::Finish { interact } => {
+            walker.target = None;
+            finish_source_run(walker, out);
+            if let Some((action, argument, index)) = walker.pending.take().filter(|_| interact) {
                 out.push(MoveCommand::Act {
                     action,
                     argument,
                     index,
                 });
             }
+            walker.pending_target = None;
+            walker.route_destination = None;
+            return false;
         }
-        walker.pending = None;
-        walker.pending_target = None;
-        walker.route_destination = None;
-        return false;
-    }
-    if let Some(destination) = walker.pending_source_destination.take() {
-        return repath(walker, destination, grid, world, out);
+        Arrival::Next => {}
     }
     let next_target = walker.waypoints.remove(0);
     let next_segment = next_target - walker.pos;

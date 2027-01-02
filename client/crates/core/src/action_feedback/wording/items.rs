@@ -5,7 +5,10 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
     Some(match reason {
         // GameClient KmEquip::DropItem refusals (Equip.cpp:377, 384).
         "item-lock" => crate::tr!("物品装备已经加锁，无法销毁。"),
-        "item-cannot-be-discarded" | "bound-item" | "class-item" => {
+        "item-cannot-be-discarded" | "class-item" => {
+            crate::tr!("此物品不可丢弃，可在背包物品菜单选择销毁。")
+        }
+        "bound-item" => {
             crate::tr!("此物品不可丢弃，可使用生活技能进行销毁。")
         }
         // GameClient Equip.cpp:295.
@@ -74,6 +77,7 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         "item-script-retained" => crate::tr!("物品没有被消耗"),
         "script-running" => crate::tr!("正在执行其他操作，请稍候"),
         "not-splittable" => crate::tr!("此物品不能拆分"),
+        "stale-discard" => crate::tr!("物品已变化，请重新确认"),
         "whole-stack-required" => crate::tr!("请选择整组物品"),
         "same-slot" => crate::tr!("目标位置与原位置相同"),
         "destination-occupied" => crate::tr!("目标位置已有物品"),

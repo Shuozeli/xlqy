@@ -9,7 +9,7 @@ fn empty_view() -> crate::ui::InventoryView {
             })
             .collect(),
         bag_page: 0,
-        bag_pages: 5,
+        bag_pages: i64::from(xlqy_core::BAG_PAGE_COUNT),
         bag: Vec::new(),
         gold: 0,
         attributes: [0; 6],

@@ -440,7 +440,7 @@ impl ItemCatalogue {
         match drop_kind {
             SourceNpcDropKind::Specific => {
                 item.item_class = score / 5;
-                item.quality = score % 5;
+                item.quality = produced_quality(item.kind, score % 5);
                 if item.kind <= SOURCE_EQUIPMENT_KIND_MAX {
                     item.appearance_flags = appearance_flags;
                 }
@@ -545,7 +545,10 @@ impl ItemCatalogue {
             wear_max: definition.stats.durability_max,
             expires_at_day: 0,
             item_class: definition.instance_defaults_in_source_file.class,
-            quality: definition.instance_defaults_in_source_file.quality,
+            quality: produced_quality(
+                definition.kind.source_id,
+                definition.instance_defaults_in_source_file.quality,
+            ),
             cash_shop: false,
             wu_xing: if definition.kind.source_id <= SOURCE_EQUIPMENT_KIND_MAX {
                 WuXing::from_u8(source_wu_xing + 1)
@@ -599,6 +602,16 @@ impl ItemCatalogue {
             );
         }
         Ok(definition)
+    }
+}
+
+/// Only newly produced crafting materials use three qualities. Preserve
+/// both extremes and group 中、上、精 as 上. Class still contributes five
+/// points to crafting. Never normalize on inventory load, move or merge.
+pub(crate) fn produced_quality(kind: u8, quality: i32) -> i32 {
+    match (kind, quality) {
+        (10, 1..=3) => 2,
+        _ => quality,
     }
 }
 
@@ -1132,6 +1145,38 @@ mod tests {
             pet.pet_life,
             catalogue.definition("蜗牛").unwrap().stats.life
         );
+    }
+
+    #[test]
+    fn only_new_materials_use_three_qualities_in_each_class() {
+        let catalogue = ItemCatalogue::load(&source_data()).unwrap();
+        let mut ore = catalogue.new_slot("铅矿石", 1).unwrap();
+        assert_eq!(ore.kind, 10);
+        for class in 0..=4 {
+            for (rolled, expected) in [(0, 0), (1, 2), (2, 2), (3, 2), (4, 4)] {
+                crate::gathering::apply_source_quality(&mut ore, class * 5 + rolled, 10);
+                assert_eq!((ore.item_class, ore.quality), (class, expected));
+                assert_eq!(ore.wear, 10 + class * 5 + expected);
+                assert_eq!(produced_quality(9, rolled), rolled);
+                assert_eq!(produced_quality(1, rolled), rolled);
+            }
+        }
+        let drop = catalogue
+            .new_npc_drop_slot(
+                "铅矿石",
+                2,
+                SourceNpcDropKind::Specific,
+                &mut StepRng::new(0, 0),
+            )
+            .unwrap();
+        assert_eq!((drop.item_class, drop.quality), (2, 2));
+        crate::gathering::apply_source_quality(&mut ore, 13, 10);
+        assert!(crate::inventory::can_merge(&ore, &drop));
+        for legacy in [1, 3] {
+            ore.quality = legacy;
+            assert!(!crate::inventory::can_merge(&ore, &drop));
+            assert!(crate::inventory::can_merge(&ore, &ore.clone()));
+        }
     }
 
     #[test]

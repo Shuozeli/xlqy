@@ -125,16 +125,13 @@ impl Revoked {
 /// Remove up to `quantity` of `name` from the bag; returns what was removed.
 fn take_items(player: &mut PlayerState, name: &str, quantity: u32) -> u32 {
     let mut left = quantity;
-    for slot in player.inventory.bag.iter_mut() {
+    for slot in player.inventory.bag.matching_mut(|item| item.name == name) {
         if left == 0 {
             break;
         }
         let Some(item) = slot.as_mut() else {
             continue;
         };
-        if item.name != name {
-            continue;
-        }
         let take = left.min(u32::from(item.quantity));
         item.quantity -= take as u16;
         left -= take;

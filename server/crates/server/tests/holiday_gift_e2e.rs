@@ -164,16 +164,16 @@ fn check_terms(inventory: &Inventory, last_day: i32, given: u16) -> Result<()> {
     Ok(())
 }
 
-fn slot_of(inventory: &Inventory, bound: bool) -> Result<u8> {
+fn slot_of(inventory: &Inventory, bound: bool) -> Result<u16> {
     let mut slots = inventory.bag.iter();
     let slot = slots.position(|item| {
         item.as_ref()
             .is_some_and(|item| item.name == PILL && item.bound == bound)
     });
-    Ok(u8::try_from(slot.context("no such pill")?)?)
+    Ok(u16::try_from(slot.context("no such pill")?)?)
 }
 
-fn move_item(from: (ItemContainer, u8), to: (ItemContainer, u8)) -> C2sMsg {
+fn move_item(from: (ItemContainer, u16), to: (ItemContainer, u16)) -> C2sMsg {
     C2sMsg::MoveItem {
         from_container: from.0,
         from_slot: from.1,
@@ -192,7 +192,7 @@ fn stall(command: VendingCommand, unit_price: u64) -> C2sMsg {
     }
 }
 
-fn trade(command: TradeCommand, partner: &str, bag_slot: u8) -> C2sMsg {
+fn trade(command: TradeCommand, partner: &str, bag_slot: u16) -> C2sMsg {
     C2sMsg::TradeCommand {
         command,
         target_id: String::new(),
@@ -385,6 +385,7 @@ async fn a_pill_works_until_its_last_day_is_over() -> Result<()> {
     let bag = act(
         &mut client,
         C2sMsg::ItemCommand {
+            discard_guard: 0,
             command,
             container: ItemContainer::Bag,
             slot,

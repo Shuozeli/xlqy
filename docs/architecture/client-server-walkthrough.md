@@ -63,7 +63,7 @@ realmkit（通用引擎库，github.com/Shuozeli/realmkit）
   客户端（`client/crates/wire/build.rs`）各自从同一套 `schema/protocol/*.fbs`
   生成一份。服务端另有手写的 `C2sMsg` / `S2cMsg`（`server/crates/shared/src/models.rs`）
   和互转代码（`server/crates/shared/src/encode.rs`）。
-- 登录版本 `LOGIN_VERSION`（现在是 2）在 `server/crates/shared/src/lib.rs` 和
+- 登录版本 `LOGIN_VERSION`（现在是 4，见[背包与仓库扩容迁移计划](../bag-1000-migration.md)）在 `server/crates/shared/src/lib.rs` 和
   `client/crates/wire/src/lib.rs` 各写了一份，改的时候两边一起改。
 
 ## 2. 服务端怎么运转

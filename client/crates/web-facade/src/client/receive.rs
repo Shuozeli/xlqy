@@ -4,7 +4,7 @@ use xlqy_wire::{session_link, S2cKind};
 use super::{TransportAction, WebClient};
 
 impl WebClient {
-    /// The socket opened: log in (or register) as the web client.
+    /// The socket opened: log in as the web client.
     pub fn on_open(&mut self) {
         // Every server since 0.8.26 speaks the engine envelope; one that
         // chose no subprotocol is older and is refused before the login.
@@ -14,29 +14,28 @@ impl WebClient {
             return;
         }
         self.socket_open = true;
+        let hash = self.install_catalogue();
         // The automatic reconnect logs in with its in-memory resume token.
         if let Some(token) = &self.session.resume_token {
-            self.outbox.push_back(xlqy_wire::resume_link::encode_resume(
-                &token.0,
+            self.outbox
+                .push_back(xlqy_wire::resume_link::encode_resume_with_catalogue(
+                    &token.0,
+                    xlqy_wire::LOGIN_VERSION,
+                    xlqy_core::OnlineClient::Web,
+                    self.locale,
+                    hash,
+                ));
+            return;
+        }
+        self.outbox
+            .push_back(xlqy_wire::i18n_link::encode_login_with_catalogue(
+                &self.session.account,
+                &self.session.password,
                 xlqy_wire::LOGIN_VERSION,
                 xlqy_core::OnlineClient::Web,
                 self.locale,
+                hash,
             ));
-            return;
-        }
-        // A registration is sent once; a later reconnect logs in normally.
-        let encode = if std::mem::take(&mut self.register_pending) {
-            xlqy_wire::encode_register_localized
-        } else {
-            xlqy_wire::encode_login_localized
-        };
-        self.outbox.push_back(encode(
-            &self.session.account,
-            &self.session.password,
-            xlqy_wire::LOGIN_VERSION,
-            xlqy_core::OnlineClient::Web,
-            self.locale,
-        ));
     }
 
     /// The socket closed or failed.
@@ -87,6 +86,9 @@ impl WebClient {
             return;
         }
         match xlqy_wire::decode_s2c(frame) {
+            S2cKind::Other(kind) if xlqy_wire::is_v3_kind(kind) => {
+                self.receive_guide_frame(frame);
+            }
             S2cKind::Other(kind) if xlqy_wire::is_player_log_kind(kind) => {
                 self.receive_log_frame(frame);
             }
@@ -106,6 +108,7 @@ impl WebClient {
                 self.receive_npc_task_marks_frame(frame);
             }
             kind @ S2cKind::Catalogue(..) => {
+                self.remember_catalogue(frame);
                 let names = xlqy_wire::i18n_link::display_names_of_frame(frame);
                 self.display_names = names.unwrap_or_default();
                 self.receive_frame(kind);
@@ -127,13 +130,21 @@ impl WebClient {
         // Accepted MoveResult checkpoints leave the world placement behind,
         // so the navigator ignores an unchanged one; an explicit map entry
         // or teleport must still be adopted when it lands on that point.
-        if matches!(kind, S2cKind::EnterMap { .. }) {
+        if kind.is_placement() {
+            if self.store.world().is_some_and(|world| kind.is_stale_placement(&world.char.map)) {
+                return;
+            }
             self.game.navigator.expect_placement();
             self.hero_expect_placement();
         }
         let Some(kind) = self.receive_game_frame(kind) else {
             return;
         };
+        if let S2cKind::Chat(line) = &kind {
+            if xlqy_core::chat_route(line.channel).is_some() {
+                self.chat_sequence = self.chat_sequence.wrapping_add(1);
+            }
+        }
         let baseline = self.store.receive(kind).is_some();
         if baseline {
             self.hero_expect_placement();

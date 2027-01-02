@@ -22,7 +22,7 @@ fn storage_projects_all_source_slots_and_moves_items_through_typed_containers() 
     simulation.dispatch("open:Storage");
 
     let storage = simulation.view().storage.expect("storage view");
-    assert_eq!(storage.slots.len(), 64);
+    assert_eq!(storage.slots.len(), 40);
     assert_eq!(storage.slots[12].item.as_ref().unwrap().name, "仓库药草");
     assert_eq!(storage.store_gold, 4_000);
 
@@ -111,4 +111,30 @@ fn invalid_or_cancelled_store_gold_input_never_emits_a_transfer() {
     simulation.dispatch_event(UiEvent::ModalCancel);
     assert!(simulation.model.modal.is_none());
     assert!(simulation.actions_sent().is_empty());
+}
+
+#[test]
+fn page_search_stale_selection_and_window_reset_keep_real_ids() {
+    use xlqy_core::warehouse::Edit;
+    let mut s = sim();
+    let mut last = stored_item(1999, "末页药草", 1);
+    last.discard_guard = 99;
+    s.backend.world.store = vec![last];
+    s.dispatch("open:Storage");
+    s.dispatch_event(UiEvent::StorageEdit(Edit::Mode(Some(false))));
+    s.dispatch_event(UiEvent::StorageEdit(Edit::Page(49)));
+    let view = s.view().storage.unwrap();
+    assert_eq!(view.pages, 50);
+    assert_eq!(view.slots[39].index, 1999);
+    s.dispatch_event(UiEvent::StorageEdit(Edit::Toggle(vec![(1999, 99)])));
+    s.dispatch_event(UiEvent::StorageEdit(Edit::Query("末页".into())));
+    let view = s.view().storage.unwrap();
+    assert_eq!(view.slots.len(), 1);
+    assert_eq!(view.slots[0].index, 1999);
+    assert_eq!(view.selection.picked.len(), 1);
+    s.backend.world.store[0].discard_guard = 100;
+    assert!(s.view().storage.unwrap().stale);
+    s.dispatch_event(UiEvent::CloseWindow(xlqy_core::WindowId::Storage));
+    s.dispatch("open:Storage");
+    assert!(s.view().storage.unwrap().selection.picked.is_empty());
 }

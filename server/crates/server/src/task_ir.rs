@@ -1354,7 +1354,7 @@ pub struct TaskDialogueSession {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct TaskItemUseContext {
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
     expected_item: ItemSlot,
     consume: bool,
 }
@@ -3976,7 +3976,7 @@ fn source_color_tag(bytes: &[u8], start: usize) -> Option<(usize, u32)> {
 fn task_item_slot(
     player: &PlayerState,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
 ) -> Result<&Option<ItemSlot>> {
     let slots = match container {
         ItemContainer::Bag => &player.inventory.bag,
@@ -3991,7 +3991,7 @@ fn task_item_slot(
 fn task_item_slot_mut(
     player: &mut PlayerState,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
 ) -> Result<&mut Option<ItemSlot>> {
     let slots = match container {
         ItemContainer::Bag => &mut player.inventory.bag,
@@ -4011,6 +4011,12 @@ fn same_task_item_identity(actual: &ItemSlot, expected: &ItemSlot) -> bool {
 
 /// `GameMain.cpp::SpcRelive` re-sends this client script after a failure.
 const SOURCE_PLAYER_DEATH_CLIENT_SCRIPT_ID: &str = crate::session::SOURCE_PLAYER_DEATH_SCRIPT_ID;
+
+enum RewardClaim {
+    Untracked,
+    Duplicate,
+    Record(String),
+}
 
 struct PlayerTaskHost<'a> {
     player: &'a mut PlayerState,
@@ -4465,26 +4471,47 @@ impl<'a> PlayerTaskHost<'a> {
         Ok(())
     }
 
-    fn task_reward_allowed(&mut self, exp: i32, numen: i32, gold: i32, fame: i32) -> bool {
+    fn plan_reward(&self, amounts: [i32; 4]) -> RewardClaim {
         if !self.add_reward_log {
-            return true;
+            return RewardClaim::Untracked;
         }
-        let Some(task_name) = self.source_script_name.as_deref() else {
-            return true;
+        let (Some(task), Some(rewards)) =
+            (self.source_script_name.as_deref(), self.rewards.as_deref())
+        else {
+            return RewardClaim::Untracked;
         };
-        let Some(rewards) = self.rewards.as_deref_mut() else {
-            // Direct unit hosts without a World do not own the process-wide
-            // list. Production source sessions always provide it.
-            return true;
-        };
-        if rewards.record_task_reward(&self.player.name, task_name, exp, numen, gold, fame) {
-            true
+        let key = crate::death_scripts::SourceDeathScriptCatalogue::task_reward_key(
+            &self.player.name,
+            task,
+            amounts,
+        );
+        if rewards.has_task_reward(&key) {
+            RewardClaim::Duplicate
         } else {
+            RewardClaim::Record(key)
+        }
+    }
+
+    // One synchronous VM instruction under the exclusive catalogue borrow.
+    // A later script failure restores the whole activation in next().
+    fn apply_reward(
+        &mut self,
+        amounts: Option<[i32; 4]>,
+        grant: impl FnOnce(&mut Self) -> Result<()>,
+    ) -> Result<()> {
+        let claim = amounts.map_or(RewardClaim::Untracked, |values| self.plan_reward(values));
+        if matches!(claim, RewardClaim::Duplicate) {
             self.effects
                 .system_messages
                 .push(xlqy3_shared::tr!("不能重复领取任务奖励").into());
-            false
+            return Ok(());
         }
+        grant(self)?;
+        if let RewardClaim::Record(key) = claim {
+            let rewards = self.rewards.as_deref_mut().context("missing task reward log")?;
+            anyhow::ensure!(rewards.record_task_reward_key(key), "duplicate task reward commit");
+        }
+        Ok(())
     }
 
     fn default_return_destination(&mut self) -> Result<(String, u16, u16)> {
@@ -7499,7 +7526,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                         .ok_or_else(|| {
                             anyhow!("RandomSpcPos requires authoritative source collision data")
                         })?
-                        .random_source_npc_position(&self.player.map, &mut rand::thread_rng())
+                        .random_player_position(&self.player.map, &mut rand::thread_rng())
                         .ok_or_else(|| {
                             anyhow!(
                                 "RandomSpcPos could not find a source-valid point on '{}'",
@@ -9841,80 +9868,82 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 let source_value =
                     i32::try_from(argument_integer_or(instruction, 0, variables, 0)?)
                         .context("source gold reward outside i32")?;
-                let reward_allowed = match instruction.host_name.as_str() {
-                    "GiveGold" => self.task_reward_allowed(0, 0, source_value, 0),
-                    "AddGold" if source_value > 0 => {
-                        self.task_reward_allowed(0, 0, source_value, 0)
-                    }
-                    _ => true,
+                let amounts = match instruction.host_name.as_str() {
+                    "GiveGold" => Some([0, 0, source_value, 0]),
+                    "AddGold" if source_value > 0 => Some([0, 0, source_value, 0]),
+                    _ => None,
                 };
-                if reward_allowed {
+                self.apply_reward(amounts, |host| {
                     let value = if instruction.host_name == "TakeGold" {
                         -i64::from(source_value)
                     } else {
                         i64::from(source_value)
                     };
-                    if crate::gold::add_gold(&mut self.player.gold, i128::from(value)) != 0 {
-                        self.mutated = true;
-                        self.effects.gold_changed = true;
+                    if crate::gold::add_gold(&mut host.player.gold, i128::from(value)) != 0 {
+                        host.mutated = true;
+                        host.effects.gold_changed = true;
                     }
-                }
+                    Ok(())
+                })?;
             }
             "AddExp" => {
                 let value = i32::try_from(argument_integer_or(instruction, 0, variables, 0)?)
                     .context("AddExp value outside source integer")?;
-                if self.task_reward_allowed(value, 0, 0, 0) {
-                    self.player
+                self.apply_reward(Some([value, 0, 0, 0]), |host| {
+                    host.player
                         .exp
                         .checked_add(i64::from(value))
                         .ok_or_else(|| anyhow!("AddExp would overflow player experience"))?;
-                    let capped = capped_exp_award(self.player, value);
-                    let numen_before = self.player.numen;
+                    let capped = capped_exp_award(host.player, value);
+                    let numen_before = host.player.numen;
                     let (leveled_up, _) =
-                        xlqy3_shared::formulas::add_exp(self.player, i64::from(value));
+                        xlqy3_shared::formulas::add_exp(host.player, i64::from(value));
                     if value != 0 || leveled_up {
-                        self.mutated = true;
-                        self.effects.state_changed = true;
+                        host.mutated = true;
+                        host.effects.state_changed = true;
                         // Minted 满级经验转元神 元神 rides S2cAttrUpdate.
-                        self.effects.attributes_changed |=
-                            leveled_up || self.player.numen != numen_before;
-                        self.effects.leveled_up |= leveled_up;
+                        host.effects.attributes_changed |=
+                            leveled_up || host.player.numen != numen_before;
+                        host.effects.leveled_up |= leveled_up;
                     }
                     if capped {
-                        self.effects
+                        host.effects
                             .system_messages
-                            .push(capped_exp_line(self.player, value));
+                            .push(capped_exp_line(host.player, value));
                     }
-                }
+                    Ok(())
+                })?;
             }
             "AddNumen" => {
                 let value = i32::try_from(argument_integer_or(instruction, 0, variables, 0)?)
                     .context("AddNumen value outside i32")?;
-                if self.task_reward_allowed(0, value, 0, 0) {
-                    let after = self.player.numen.saturating_add(value).max(0);
-                    if after != self.player.numen {
-                        self.player.numen = after;
-                        self.mutated = true;
-                        self.effects.state_changed = true;
+                self.apply_reward(Some([0, value, 0, 0]), |host| {
+                    let after = host.player.numen.saturating_add(value).max(0);
+                    if after != host.player.numen {
+                        host.player.numen = after;
+                        host.mutated = true;
+                        host.effects.state_changed = true;
                         // Numen is carried by S2cAttrUpdate rather than the
                         // general S2cStateUpdate.  Mark it as an attribute
                         // mutation so a task reward becomes visible to the
                         // typed client immediately, not only after reconnect.
-                        self.effects.attributes_changed = true;
+                        host.effects.attributes_changed = true;
                     }
-                }
+                    Ok(())
+                })?;
             }
             "AddFame" => {
                 let value = i32::try_from(argument_integer_or(instruction, 0, variables, 0)?)
                     .context("AddFame value outside i32")?;
-                if self.task_reward_allowed(0, 0, 0, value) {
-                    let after = self.player.fame.saturating_add(value).max(0);
-                    if after != self.player.fame {
-                        self.player.fame = after;
-                        self.mutated = true;
-                        self.effects.fame_changed = true;
+                self.apply_reward(Some([0, 0, 0, value]), |host| {
+                    let after = host.player.fame.saturating_add(value).max(0);
+                    if after != host.player.fame {
+                        host.player.fame = after;
+                        host.mutated = true;
+                        host.effects.fame_changed = true;
                     }
-                }
+                    Ok(())
+                })?;
             }
             "AddFavor" => {
                 let value = i32::try_from(argument_integer_or(instruction, 0, variables, 0)?)

@@ -16,7 +16,7 @@ use crate::envelope::{open, TrustedKeys, CHANNEL_TYPE, KEYSET_TYPE, MANIFEST_TYP
 use crate::manifest_codec::decode_manifest;
 use crate::model::{BlobRef, EntryKind, Manifest, Platform};
 use crate::site::{check_site_layout, SiteStats};
-use crate::store::blob_rel_path;
+use crate::store::{blob_rel_path, manifest_rel_path};
 use crate::{hex_hash, parse_hash, sha256, Hash};
 
 #[derive(Debug, Default)]
@@ -24,6 +24,10 @@ pub struct VerifyReport {
     pub stats: SiteStats,
     pub keyset_version: u64,
     pub channels: usize,
+    /// Backups from authenticated channel pointers, by channel name.
+    pub channel_backups: BTreeMap<String, (Hash, Vec<String>)>,
+    /// Exactly the immutable files reachable from those pointers.
+    pub channel_files: BTreeSet<String>,
     pub manifests: usize,
     pub blobs: usize,
     pub file_entries: usize,
@@ -86,8 +90,9 @@ fn verify_tree(
             .and_then(|s| s.to_str())
             .unwrap_or_default()
             .to_string();
-        let payload = open(&fs::read(&path)?, CHANNEL_TYPE, &release)
-            .with_context(|| format!("channel {stem}"))?;
+        let signed = fs::read(&path)?;
+        let payload =
+            open(&signed, CHANNEL_TYPE, &release).with_context(|| format!("channel {stem}"))?;
         let pointer = decode_channel(&payload)?;
         ensure!(
             pointer.channel == stem,
@@ -95,6 +100,9 @@ fn verify_tree(
             pointer.channel
         );
         ensure!(pointer.seq >= 1, "channel {stem} has seq 0");
+        report
+            .channel_backups
+            .insert(stem.clone(), (sha256(&signed), pointer.backup_base_urls));
         for e in &pointer.entries {
             if only.is_some_and(|p| p != e.platform) {
                 continue;
@@ -111,6 +119,12 @@ fn verify_tree(
                     == (e.product, e.platform, e.build_seq, e.version.as_str()),
                 "channel {stem}: entry does not match its manifest"
             );
+            report
+                .channel_files
+                .insert(manifest_rel_path(&e.manifest_sha256));
+            report
+                .channel_files
+                .extend(m.blobs.iter().map(|b| blob_rel_path(&b.sha256)));
         }
         report.channels += 1;
     }

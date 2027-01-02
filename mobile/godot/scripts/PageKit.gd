@@ -5,6 +5,33 @@ extends RefCounted
 ## own boxes stop, rows and lists.
 
 const ROW_H := 40.0
+const BAG_PAGE_SIZE := 40
+
+## Select a page without replacing the original slot IDs on the rows.
+class BagPages:
+	var current := 0
+
+	func add_picker(parent: Control, count: int, rerender: Callable) -> void:
+		var pages := maxi(1, ceili(float(count) / PageKit.BAG_PAGE_SIZE))
+		current = clampi(current, 0, pages - 1)
+		if pages == 1:
+			return
+		var jump := OptionButton.new()
+		jump.custom_minimum_size.y = 40.0
+		for index in range(pages):
+			jump.add_item("背包 %d/%d" % [index + 1, pages])
+		jump.select(current)
+		jump.item_selected.connect(func(index: int) -> void:
+			current = index
+			rerender.call()
+		)
+		parent.add_child(jump)
+
+	func rows(parent: Control, items: Array, rerender: Callable) -> Array:
+		add_picker(parent, items.size(), rerender)
+		var start := current * PageKit.BAG_PAGE_SIZE
+		return items.slice(start, start + PageKit.BAG_PAGE_SIZE)
+
 
 ## Bytes as the game counts them: a Chinese character is two.
 static func byte_len(text: String) -> int:

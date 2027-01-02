@@ -66,7 +66,7 @@ fn stored_ring(server: &ProductionServer, handle: &str, name: &str) -> Result<Op
     Ok(ring)
 }
 
-fn trade(command: TradeCommand, partner: &str, bag_slot: u8) -> C2sMsg {
+fn trade(command: TradeCommand, partner: &str, bag_slot: u16) -> C2sMsg {
     C2sMsg::TradeCommand {
         command,
         target_id: String::new(),
@@ -93,7 +93,7 @@ async fn trade_answer(client: &mut ProductionClient) -> Result<(bool, String)> {
 async fn give_ring(
     giver: (&mut ProductionClient, &str),
     taker: (&mut ProductionClient, &str),
-    slot: u8,
+    slot: u16,
 ) -> Result<()> {
     let (giver, giver_name) = giver;
     let (taker, taker_name) = taker;

@@ -142,6 +142,8 @@ pub(crate) mod lifecycle;
 mod main_story_driver_tests;
 #[cfg(test)]
 mod multi_wave_projectile_tests;
+#[cfg(test)]
+mod spell_rotation_tests;
 pub(crate) mod new_character;
 pub(crate) mod npc_motion;
 mod left_alone;
@@ -3000,6 +3002,18 @@ pub(crate) async fn knock_off_mount_after_hit(
     .await
 }
 
+fn should_knock_off_mount(
+    player: &PlayerState,
+    life_before: i32,
+    passability: &passability::PassabilityMap,
+    now: Instant,
+    roll: u8,
+) -> bool {
+    let ground = passability.is_passable(&player.map, player.x, player.y, false);
+    crate::mounts::source_hit_knocks_off_mount(player, life_before, ground, now, roll)
+        && passability.can_dismount_at(&player.map, player.x, player.y)
+}
+
 /// [`knock_off_mount_after_hit`] on the world itself (inside a world job).
 pub(crate) fn knock_off_mount_after_hit_in(
     player: &mut PlayerState,
@@ -3008,14 +3022,8 @@ pub(crate) fn knock_off_mount_after_hit_in(
     rng: &mut impl rand::Rng,
 ) -> bool {
     let now = world.simulation_clock.now();
-    let ground_passable =
-        world
-            .data
-            .passability
-            .is_passable(&player.map, player.x, player.y, false);
     let roll = rng.gen_range(1..=5u8);
-    if !crate::mounts::source_hit_knocks_off_mount(player, life_before, ground_passable, now, roll)
-    {
+    if !should_knock_off_mount(player, life_before, &world.data.passability, now, roll) {
         return false;
     }
     player.mount_active = false;
@@ -5142,7 +5150,7 @@ async fn advance_effect_tick_inner(
                     let world = &mut *job_world;
                     let recipe = Cause::of(Kind::Craft, &pending.recipe);
                     let cause = world.because(player, recipe);
-                    let outcome = crate::crafting::execute(
+                    let outcome = crate::crafting::execute_guarded(
                         pending.action,
                         &pending.recipe,
                         player,
@@ -5150,12 +5158,14 @@ async fn advance_effect_tick_inner(
                         &world.data.items,
                         crate::inventory::source_local_day(),
                         &mut rand::thread_rng(),
+                        pending.discard_guard,
                     );
                     world.because_no_more(player, cause);
                     let remaining = pending.quantity_remaining.saturating_sub(1);
                     {
                         if outcome.ok && remaining > 0 {
                             player.pending_craft = Some(PendingCraft {
+                                discard_guard: pending.discard_guard,
                                 action: pending.action,
                                 recipe: pending.recipe,
                                 ticks_remaining: crate::crafting::SOURCE_CRAFT_DELAY_SECONDS,
@@ -8918,7 +8928,7 @@ async fn handle_direct_trade_command(
     command: xlqy3_shared::models::TradeCommand,
     target_id: String,
     partner_name: String,
-    bag_slot: u8,
+    bag_slot: u16,
     offer_slot: u8,
     gold: u64,
 ) -> Result<()> {
@@ -9496,7 +9506,7 @@ pub(crate) fn advance_combat_reward_in(
         );
     }
     // 每日委托: kill progress; a reached count grants its reward at once.
-    let mut commission_texts: Vec<String> = if reward.kill_credit {
+    let mut kill_notices: Vec<S2cMsg> = if reward.kill_credit {
         let today = crate::rewards::session::today(&world);
         afk_requests::daily_context(world, today)
             .map(|ctx| {
@@ -9510,7 +9520,7 @@ pub(crate) fn advance_combat_reward_in(
             })
             .unwrap_or_default()
             .into_iter()
-            .map(|completed| completed.message)
+            .map(|completed| xlqy3_shared::chat_channel::system_text(completed.message))
             .collect()
     } else {
         Vec::new()
@@ -9526,7 +9536,7 @@ pub(crate) fn advance_combat_reward_in(
             now_ms,
             &mut rng,
         ) {
-            commission_texts.push(line);
+            kill_notices.push(line);
         }
     }
     let moon_box_recheck = if reward.kill_credit {
@@ -9690,16 +9700,9 @@ pub(crate) fn advance_combat_reward_in(
     if player.task_state.transition_seq != before.task_state.transition_seq {
         messages.push(crate::task_state::snapshot(player, &world.data));
     }
-    if !commission_texts.is_empty() {
+    if !kill_notices.is_empty() {
         messages.push(inventory_update(player));
-        for text in commission_texts {
-            messages.push(S2cMsg::Chat {
-                channel: xlqy3_shared::chat_channel::SYSTEM,
-                from: String::new(),
-                to: String::new(),
-                text,
-            });
-        }
+        messages.extend(kill_notices);
     }
     if reward.honor != 0
         || reward.exp != 0
@@ -15784,6 +15787,43 @@ fn source_skill_level_effect(level: &crate::skills::SkillLevel, key: &str) -> i3
     level.effects.get(key).copied().unwrap_or(0)
 }
 
+fn skill_placement(player: &PlayerState, server_time_ms: u64) -> S2cMsg {
+    use xlqy3_shared::models::{MoveAck, MoveAckKind, MovePoint, MoveRejectReason};
+    S2cMsg::MoveAck {
+        ack: MoveAck {
+            acked_client_move_seq: 0,
+            server_move_seq: 0,
+            server_time_ms,
+            map_id: player.map.clone(),
+            kind: MoveAckKind::Resync,
+            reason: MoveRejectReason::None,
+            position: MovePoint { x: player.x, y: player.y },
+            direction: player.move_direction,
+            speed: u16::from(movement::authoritative_speed(player)),
+        },
+    }
+}
+
+fn skill_move_destination(
+    player: &PlayerState,
+    passability: &passability::PassabilityMap,
+    destination: (u16, u16),
+    chance: i32,
+    roll: i32,
+) -> Option<(u16, u16)> {
+    let (x, y) = destination;
+    if roll >= chance
+        || player.x.abs_diff(x) >= 1_280
+        || player.y.abs_diff(y) >= 960
+        || passability.collision_at(&player.map, x, y) != passability::CollisionClass::Passable
+        || !passability.is_open_point(&player.map, x, y, false, 2)
+    {
+        return None;
+    }
+    let snap = |v: u16, size: u16| (v - v % size).checked_add(size / 2);
+    Some((snap(x, passability::CELL_WIDTH)?, snap(y, passability::CELL_HEIGHT)?))
+}
+
 fn apply_source_enhance_relocation_with_rng(
     player: &mut PlayerState,
     passability: &passability::PassabilityMap,
@@ -15794,36 +15834,21 @@ fn apply_source_enhance_relocation_with_rng(
     rng: &mut impl Rng,
 ) -> bool {
     let before = (player.x, player.y);
-    let move_chance = source_skill_level_effect(level, "move");
-    if move_chance > 0
-        && rng.gen_range(1..=100) < move_chance
-        && passability.collision_at(&player.map, destination_x, destination_y)
-            == passability::CollisionClass::Passable
-        && player.x.abs_diff(destination_x) < 1_280
-        && player.y.abs_diff(destination_y) < 960
-    {
-        let snapped_x = u32::from(destination_x - destination_x % passability::CELL_WIDTH)
-            + u32::from(passability::CELL_WIDTH / 2);
-        let snapped_y = u32::from(destination_y - destination_y % passability::CELL_HEIGHT)
-            + u32::from(passability::CELL_HEIGHT / 2);
-        if let (Ok(x), Ok(y)) = (u16::try_from(snapped_x), u16::try_from(snapped_y)) {
-            player.x = x;
-            player.y = y;
-        }
+    let chance = source_skill_level_effect(level, "move");
+    let mut destination = before;
+    if chance > 0 {
+        destination = skill_move_destination(
+            player, passability, (destination_x, destination_y), chance, rng.gen_range(1..=100),
+        ).unwrap_or(before);
     }
-
+    // Random displacement starts at the successful blink, if any. Publish
+    // only the final position and keep the original order of random draws.
     if source_skill_level_effect(level, "random") > 0 {
-        if let Some((x, y)) = passability.random_source_skill_position(
-            &player.map,
-            player.x,
-            player.y,
-            learned_level,
-            rng,
-        ) {
-            player.x = x;
-            player.y = y;
-        }
+        destination = passability.random_source_skill_position(
+            &player.map, destination.0, destination.1, learned_level, rng,
+        ).unwrap_or(destination);
     }
+    (player.x, player.y) = destination;
     (player.x, player.y) != before
 }
 
@@ -16314,18 +16339,13 @@ async fn release_source_skill(
         })
         .await;
         if relocated {
-            // `SendSpcStateEffect` carries the one-shot EFFECT_MOVE
-            // coordinates and immediately clears the source slot. MoveResult
-            // is the web protocol's authoritative local-position correction.
+            // A successful checkpoint only advances the prediction leash.
+            // A skill displacement must replace the owner's predicted position.
             let (moved, relocated_player) =
                 world_job::run(world, player, |job_world, job_player| {
-                    world_job::with_player(job_world, job_player, |_, player| {
+                    world_job::with_player(job_world, job_player, |world, player| {
                         player.effects.values[crate::effects::VALUE_MOVE] = 1;
-                        let moved = S2cMsg::MoveResult {
-                            x: player.x,
-                            y: player.y,
-                            accepted: true,
-                        };
+                        let moved = skill_placement(player, world.simulation_clock.unix_time_ms());
                         player.effects.values[crate::effects::VALUE_MOVE] = 0;
                         (moved, player.clone())
                     })
@@ -17863,9 +17883,12 @@ async fn handle_msg_inner(
                         (
                             w.maps.get(&player.map).map_or(1, |map| map.pk_mode),
                             player.map.contains("比武场"),
-                            !w.data
-                                .passability
-                                .is_passable(&player.map, player.x, player.y, false),
+                            if mounted {
+                                // A rider can escape a pocket by mounting here.
+                                !w.data.passability.is_passable(&player.map, player.x, player.y, false)
+                            } else {
+                                !w.data.passability.can_dismount_at(&player.map, player.x, player.y)
+                            },
                         )
                     };
                     let currently_mounted = player.is_mounted();
@@ -20211,6 +20234,9 @@ async fn handle_msg_inner(
             writer.append(&mut job_out);
             result?;
         }
+        C2sMsg::StoreBatch { deposit, picks } => {
+            bag_handlers::handle_store_batch(deposit, &picks, player, world, writer).await;
+        }
         C2sMsg::SortBag => {
             Box::pin(bag_handlers::handle_sort_bag(player, world, writer)).await?;
         }
@@ -20262,9 +20288,18 @@ async fn handle_msg_inner(
             ))
             .await?;
         }
-        C2sMsg::DropItem { bag_slot, quantity } => {
+        C2sMsg::DropItem {
+            bag_slot,
+            quantity,
+            discard_guard,
+        } => {
             Box::pin(bag_handlers::handle_drop_item(
-                bag_slot, quantity, player, world, writer,
+                bag_slot,
+                quantity,
+                discard_guard,
+                player,
+                world,
+                writer,
             ))
             .await?;
         }
@@ -20675,6 +20710,7 @@ async fn handle_msg_inner(
             result?;
         }
         C2sMsg::ItemCommand {
+            discard_guard,
             command,
             container,
             slot,
@@ -20737,6 +20773,7 @@ async fn handle_msg_inner(
                         ItemCommand::Destroy => {
                             let world = &mut *job_world;
                             crate::item_commands::destroy_from_menu(
+                                discard_guard,
                                 player,
                                 &world.data.items,
                                 container,
@@ -20835,11 +20872,13 @@ async fn handle_msg_inner(
             .await?;
         }
         C2sMsg::Craft {
+            discard_guard,
             action,
             recipe,
             quantity,
         } => {
             Box::pin(craft_handlers::handle_craft(
+                discard_guard,
                 action,
                 recipe,
                 quantity,

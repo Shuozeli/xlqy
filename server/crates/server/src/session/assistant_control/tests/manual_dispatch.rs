@@ -302,7 +302,7 @@ async fn rejected_manual_item_use_retains_assistant_through_next_natural_callbac
     let response = fixture
         .send(C2sMsg::UseItem {
             container: ItemContainer::Unspecified,
-            slot: u8::MAX,
+            slot: u16::MAX,
         })
         .await;
 

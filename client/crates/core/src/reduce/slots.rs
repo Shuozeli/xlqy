@@ -84,7 +84,7 @@ pub(super) fn move_action(from: SlotRef, to: SlotRef, item: &ItemRef) -> Option<
             to: Cursor,
         }),
         (Bag(f), Trade(t)) => Some(ServerAction::Trade(TradeIntent::AddItem {
-            bag_slot: u8::try_from(f).ok()?,
+            bag_slot: u16::try_from(f).ok()?,
             offer_slot: u8::try_from(t).ok()?,
         })),
         (Trade(f), Bag(_)) => Some(ServerAction::Trade(TradeIntent::RemoveItem {
@@ -99,7 +99,7 @@ pub(super) fn move_action(from: SlotRef, to: SlotRef, item: &ItemRef) -> Option<
 pub fn slot_occupant(w: &WorldSnapshot, slot: SlotRef) -> Option<ItemRef> {
     let project = |it: &ItemInstance, server_idx: i64| -> ItemRef {
         ItemRef {
-            id: 0,
+            id: it.discard_guard,
             name: it.name.clone(),
             icon: w
                 .item_defs

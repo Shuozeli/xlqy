@@ -1,10 +1,7 @@
 //! Pre-login protocol and `LOGIN_VERSION` gate for the Godot Android client.
 //!
-//! The APK is complete (docs/mobile-redesign.md §0, owner decision): every
-//! resource ships inside it, the app never downloads one at runtime, and its
-//! only network connection is the game server's binary WebSocket. A client or
-//! resource change is a new APK, so an outdated client is told to update and
-//! is never patched in place.
+//! This probe only checks the server protocol. Android logic updates use
+//! the signed distribution channel independently in `logic_update`.
 //!
 //! The gate keeps an outdated client from ever showing the login screen. Its
 //! probe opens one WebSocket and sends `C2sResume` with an empty token. The

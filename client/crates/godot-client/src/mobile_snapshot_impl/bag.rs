@@ -79,6 +79,7 @@ fn project_item_ext(
 
     json!({
         "slot": item.i,
+        "guard": item.discard_guard.to_string(),
         "id": item.definition_id,
         "name": item.name,
         "icon": icon,

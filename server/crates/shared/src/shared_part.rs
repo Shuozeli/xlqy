@@ -2,7 +2,7 @@
 //!
 //! The server copies a character often: every world job hands the session a
 //! fresh copy, and a transaction works on one so it can be dropped. Most of
-//! a character (200 bag slots, skills, quest records, assistant settings)
+//! a character (1000 bag slots, skills, quest records, assistant settings)
 //! does not change between two copies, so those parts are reference-counted:
 //! a copy of the character shares them, and the first write to a shared part
 //! copies that part alone.

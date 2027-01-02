@@ -272,7 +272,9 @@ fn migrated_ui_actions_become_typed_commands() {
 fn malformed_typed_actions_are_rejected() {
     for source in [
         action("alloc", "unknown", 1),
-        action("equip", "", 256),
+        action("equip", "", 1000),
+        action("movebag", "1000", 1),
+        action("movebag", "1", 1000),
         action("unequip", "", 10),
         action("movebag", "invalid", 1),
         action("cast", "", 0),
@@ -379,12 +381,42 @@ fn afk_requests_stay_typed_through_the_app_boundary() {
 }
 
 #[test]
-fn destroy_crosses_the_app_boundary_with_the_original_empty_name() {
-    // Arrange: KmCombined::GetName is "" for 销毁 (Combined.cpp:296-302).
-    let action = ServerAction::Craft {
+fn discard_needs_a_nonzero_stamp_and_an_in_range_slot() {
+    use xlqy_core::DiscardTarget;
+    for (target, guard) in [
+        (
+            DiscardTarget::Drop {
+                slot: 999,
+                quantity: 1,
+            },
+            0,
+        ),
+        (
+            DiscardTarget::Drop {
+                slot: 999,
+                quantity: 0,
+            },
+            1,
+        ),
+        (DiscardTarget::Menu(1000), 1),
+        (DiscardTarget::Craft(32), 1),
+    ] {
+        assert!(ClientCommand::try_from(ServerAction::Discard { target, guard }).is_err());
+    }
+    assert!(ClientCommand::try_from(ServerAction::Craft {
         action: 20,
         recipe: String::new(),
         quantity: 1,
+    })
+    .is_err());
+}
+
+#[test]
+fn destroy_crosses_the_app_boundary_with_the_original_empty_name() {
+    // Arrange: KmCombined::GetName is "" for 销毁 (Combined.cpp:296-302).
+    let action = ServerAction::Discard {
+        target: xlqy_core::DiscardTarget::Craft(4),
+        guard: 35,
     };
 
     // Act
@@ -394,6 +426,7 @@ fn destroy_crosses_the_app_boundary_with_the_original_empty_name() {
     assert_eq!(
         command,
         Ok(ClientCommand::Craft {
+            discard_guard: 35,
             action: 20,
             recipe: String::new(),
             quantity: 1,
@@ -415,4 +448,17 @@ fn a_recipe_operation_still_needs_its_recipe_name() {
 
     // Assert
     assert!(command.is_err());
+}
+
+#[test]
+fn store_batch_validates_direction_capacity_duplicates_and_guards() {
+    let cmd = |deposit, picks| ClientCommand::try_from(ServerAction::StoreBatch { deposit, picks });
+    assert!(cmd(true, vec![(999, 1)]).is_ok());
+    assert!(cmd(false, vec![(1999, 2)]).is_ok());
+    assert!(cmd(true, vec![(1000, 1)]).is_err());
+    assert!(cmd(false, vec![(2000, 1)]).is_err());
+    assert!(cmd(false, vec![(1, 0)]).is_err());
+    assert!(cmd(false, vec![(1, 3), (1, 2)]).is_err());
+    assert!(cmd(false, vec![]).is_err());
+    assert!(cmd(false, (0..41).map(|i| (i, 44)).collect()).is_err());
 }

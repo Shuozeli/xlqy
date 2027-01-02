@@ -48,6 +48,7 @@ pub fn stand_in_place(walker: &mut Walker, out: &mut Outbox) -> (u16, u16, u8) {
     walker.path_waiting = false;
     walker.pending = None;
     walker.pending_target = None;
+    walker.hold = Default::default();
     walker.run_active = false;
     walker.moving = false;
     let (x, y) = source_point(walker.pos);
@@ -72,6 +73,7 @@ pub fn finish_source_run(walker: &mut Walker, out: &mut Outbox) {
         y,
         direction: facing_direction(walker.facing),
     });
+    walker.hold = Default::default();
     walker.run_active = false;
     walker.checkpoint_elapsed = 0.0;
     walker.moving = false;

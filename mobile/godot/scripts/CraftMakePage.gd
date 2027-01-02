@@ -1,6 +1,8 @@
 class_name CraftMakePage
 extends RefCounted
 
+var bag_pages := PageKit.BagPages.new()
+
 ## 工坊 → 制造: the operations of 生活技能. Left the operations, in the
 ## middle the recipes or the bag, right the box, its result and 开始.
 
@@ -50,7 +52,7 @@ func _suits(op: int, item: Dictionary) -> bool:
 			return HintCard.is_damaged(item)
 	return true
 
-func _fill_items(list: VBoxContainer, op: int, snap: Dictionary) -> void:
+func _fill_items(list: VBoxContainer, op: int, snap: Dictionary, rerender: Callable) -> void:
 	list.add_child(UIKit.wrap_label("点一下放进右边的格子，长按看说明", 12, UIKit.COL_GOLD))
 	var rows: Array = []
 	for it_v in UIKit.arr(UIKit.dict(snap, "bag"), "items"):
@@ -68,13 +70,15 @@ func _fill_items(list: VBoxContainer, op: int, snap: Dictionary) -> void:
 			})
 	if rows.is_empty():
 		list.add_child(UIKit.wrap_label("背包里没有东西", 13, UIKit.COL_MUTED))
+	var ordered: Array = []
 	for suited in [true, false]:
 		for row in rows:
-			if _suits(op, row["item"]) != suited:
-				continue
-			var button := _item_button(row["item"], row["prefix"], row["hud_id"])
-			button.pressed.connect(row["put"])
-			list.add_child(button)
+			if _suits(op, row["item"]) == suited:
+				ordered.append(row)
+	for row in bag_pages.rows(list, ordered, rerender):
+		var button := _item_button(row["item"], row["prefix"], row["hud_id"])
+		button.pressed.connect(row["put"])
+		list.add_child(button)
 
 func _fill_recipes(list: VBoxContainer, craft: Dictionary) -> void:
 	var recipes := UIKit.arr(craft, "recipes")
@@ -92,6 +96,7 @@ func _fill_recipes(list: VBoxContainer, craft: Dictionary) -> void:
 		button.clip_text = true
 		UIKit.attach_btn_icon(button, UIKit.s(recipe, "outIcon"), Vector2(24, 24), 36)
 		button.pressed.connect(func() -> void:
+			bag_pages.current = 0
 			quantity = 1
 			UIKit.act("craft_recipe", "", idx)
 		)
@@ -168,7 +173,7 @@ func build(body: VBoxContainer, snap: Dictionary, on_inlay: Callable, rerender: 
 	if needs_recipe and not show_bag:
 		_fill_recipes(list, craft)
 	else:
-		_fill_items(list, op, snap)
+		_fill_items(list, op, snap, rerender)
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -137,7 +137,7 @@ async fn economy_sell_empty_slot_no_crash() {
     c.send(C2sMsg::SellItem {
         shop_id: String::new(),
         npc_id: String::new(),
-        bag_slot: 200,
+        bag_slot: 1000,
         quantity: 1,
     })
     .await;
@@ -162,8 +162,9 @@ async fn economy_drop_item_discards_without_floor_item() {
         quantity: 1,
     })
     .await;
-    drain(&mut c, 400).await;
+    let discard_guard = c.expect_bag_guard(0).await;
     c.send(C2sMsg::DropItem {
+        discard_guard,
         bag_slot: 0,
         quantity: 1,
     })
@@ -199,7 +200,8 @@ async fn economy_drop_invalid_slot_no_crash() {
     let mut c = TestClient::connect(srv.port).await;
     c.enter_game("eco7", "买卖庚").await;
     c.send(C2sMsg::DropItem {
-        bag_slot: 255,
+        discard_guard: 0,
+        bag_slot: u16::MAX,
         quantity: 1,
     })
     .await;

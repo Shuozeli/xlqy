@@ -1,5 +1,5 @@
 export const CRAFT_SLOT_COUNT = 32;
-export const BAG_SLOT_COUNT = 200;
+export const BAG_SLOT_COUNT = 1000;
 
 function inventoryState(render) {
   return render?.inventory_state ?? render?.inventoryState ?? {};

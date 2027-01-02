@@ -33,7 +33,7 @@ describe('gameplay events', () => {
     driver.useItem(3);
     driver.equipItem(4);
     driver.unequipItem(7);
-    driver.dropItem(5);
+    driver.discardItem(5, '18', 'drop');
     driver.depositItem(6);
     driver.withdrawItem(8);
     driver.buyItem(1, 2);
@@ -56,7 +56,7 @@ describe('gameplay events', () => {
       'use:3',
       'equip:4',
       'unequip:7',
-      'drop:5',
+      'drop:5:18',
       'deposit:6',
       'withdraw:8',
       'buy:1:2',
@@ -93,7 +93,7 @@ describe('gameplay events', () => {
     expect(facade.calls).toContain('map:3');
   });
 
-  it('retries a failed map load on the next change', async () => {
+  it('backs off a failed map load and allows explicit retry', async () => {
     // Arrange
     let attempts = 0;
     const { facade, driver } = setup(async () => {
@@ -109,6 +109,8 @@ describe('gameplay events', () => {
     driver.stopTravel();
 
     // Assert
+    expect(attempts).toBe(1);
+    driver.retryMap();
     expect(attempts).toBe(2);
   });
 });
@@ -176,4 +178,46 @@ describe('map asset requests', () => {
     // Assert
     expect(loads).toEqual(['nav/a.fbs', 'nav/a.fbs']);
   });
+});
+
+it('limits retries of a delivered but undecodable map and publishes a retry action', async () => {
+  let clock = 0;
+  let requests = 0;
+  const facade = new FakeFacade();
+  const driver = new GameDriver({
+    facade, accounts, now: () => clock, url: 'ws://example.test/ws',
+    createSocket: (url) => new FakeSocket(url),
+    loadAsset: async () => { requests++; return new Uint8Array([0]); },
+  });
+  const tick = async (time: number) => {
+    clock = time;
+    facade.publish({ screen: 4, play: fakePlay({ map_asset: 'nav/a.fbs' }) });
+    driver.tick();
+    await Promise.resolve();
+  };
+  await tick(0);
+  await tick(100);
+  expect(requests).toBe(1);
+  await tick(1000);
+  await tick(3000);
+  await tick(8000);
+  expect(requests).toBe(3);
+  expect(driver.mapFailed).toBe(true);
+  driver.retryMap();
+  expect(requests).toBe(4);
+});
+
+it('ignores a late response after leaving and returning to the same map', async () => {
+  const pending: Array<(data: Uint8Array) => void> = [];
+  const { facade, driver } = setup(() => new Promise<Uint8Array>((resolve) => pending.push(resolve)));
+  for (const map_asset of ['nav/a.fbs', 'nav/b.fbs', 'nav/a.fbs']) {
+    facade.publish({ screen: 4, play: fakePlay({ map_asset }) });
+    driver.tick();
+  }
+  expect(pending).toHaveLength(3);
+  pending[0](new Uint8Array(1));
+  pending[1](new Uint8Array(2));
+  pending[2](new Uint8Array(3));
+  await Promise.resolve();
+  expect(facade.calls.filter((call) => call.startsWith('map:'))).toEqual(['map:3']);
 });

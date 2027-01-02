@@ -15,7 +15,9 @@ pub use modal::{Modal, ModalOwner};
 /// Product inventory capacity. Each page intentionally preserves the source
 /// client's 8×5 geometry while global slot ids remain stable across pages.
 pub const BAG_PAGE_SLOTS: u32 = 40;
-pub const BAG_PAGE_COUNT: u32 = 5;
+pub const BAG_PAGE_COUNT: u32 = 25;
+pub const STORE_SLOT_COUNT: u32 = 2000;
+pub const STORE_BATCH_LIMIT: usize = 40;
 pub const BAG_SLOT_COUNT: u32 = BAG_PAGE_SLOTS * BAG_PAGE_COUNT;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
@@ -169,7 +171,7 @@ impl SlotRef {
             "QuickItem" => SlotRef::QuickItem(idx),
             "LifeSkill" => SlotRef::LifeSkill(idx),
             "Trade" => SlotRef::Trade(idx),
-            "Storage" => SlotRef::Storage(idx),
+            "Storage" if idx < STORE_SLOT_COUNT => SlotRef::Storage(idx),
             "Sale" if idx < 64 => SlotRef::Sale(idx),
             _ => return None,
         })
@@ -199,6 +201,7 @@ impl WindowState {
 /// A concrete item (enough to render + carry + emit server moves).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ItemRef {
+    /// Opaque snapshot stamp for menu/cursor identity, never a durable item id.
     pub id: u64,
     pub name: String,
     pub icon: String,
@@ -261,6 +264,7 @@ pub struct UiModel {
     /// invalidation signal.
     pub(crate) presentation_revision: u64,
     /// per-window open/close state machines
+    pub warehouse: crate::warehouse::Selection,
     pub windows: HashMap<WindowId, WindowState>,
     /// cursor container: `Some` while an item is held (≤1)
     pub carried: Option<Carried>,
@@ -391,6 +395,7 @@ impl Default for UiModel {
     fn default() -> Self {
         Self {
             presentation_revision: 0,
+            warehouse: Default::default(),
             windows: HashMap::new(),
             carried: None,
             item_menu: None,

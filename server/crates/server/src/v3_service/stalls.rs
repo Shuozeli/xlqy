@@ -173,15 +173,8 @@ impl V3RuntimeService {
         let Some(eq) = rec.bag.stalled_equips.remove(&item_uid) else {
             return false;
         };
-        for slot in player
-            .inventory
-            .sale
-            .iter_mut()
-            .chain(player.inventory.bag.iter_mut())
-        {
-            if slot.as_ref().is_some_and(|s| s.item_uid == item_uid) {
-                *slot = None;
-            }
+        for slots in [&mut player.inventory.sale, &mut player.inventory.bag] {
+            slots.edit_where(|item| item.item_uid == item_uid, |slot| *slot = None);
         }
         rec.bag.add_equipment(eq);
         self.unsaved.record(rec);
@@ -210,11 +203,13 @@ impl V3RuntimeService {
         // collision with buyer's equip_bag or stalled_equips across restarts).
         eq.item_uid = 0;
         buyer_rec.bag.add_equipment(eq);
-        for slot in &mut buyer.inventory.bag {
-            if slot.as_ref().is_some_and(|s| s.item_uid == item_uid) {
-                *slot = None;
-                break;
-            }
+        if let Some(slot) = buyer
+            .inventory
+            .bag
+            .matching_mut(|it| it.item_uid == item_uid)
+            .next()
+        {
+            *slot = None;
         }
         Some((buyer_rec, seller_rec))
     }

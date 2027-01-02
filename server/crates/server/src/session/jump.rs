@@ -81,6 +81,14 @@ fn path_blocked(world: &World, map: &str, start: (u16, u16), dest: (u16, u16)) -
     if world.data.passability.collision_at(map, dest.0, dest.1) != CollisionClass::Passable {
         return true;
     }
+    // OnJump stops short of the cursor. Require an on-foot exit at the
+    // actual landing, but keep jumps out of isolated cells possible.
+    let (x, y) = xlqy3_shared::jump::source_landing(start, dest);
+    if !world.data.passability.is_open_point(map, x, y, false, 2)
+        || world.data.source_portals.trap_at(map, x, y).is_some()
+    {
+        return true;
+    }
     let dx = i32::from(dest.0) - i32::from(start.0);
     let dy = i32::from(dest.1) - i32::from(start.1);
     let distance = source_distance(dx, dy).max(1);
@@ -250,7 +258,11 @@ pub(crate) fn accept_checkpoint(
 /// Leave NPC_JUMP once the flight deadline has passed (source `OnJump`
 /// frame 0 → `ChangeState(NPC_STAND)`, which sends nothing). Returns the
 /// owner correction when the server never saw the landing checkpoint.
-pub(crate) fn expire(player: &mut PlayerState, now: Instant) -> Option<S2cMsg> {
+fn expire(
+    player: &mut PlayerState,
+    now: Instant,
+    map: &crate::passability::PassabilityMap,
+) -> Option<S2cMsg> {
     if player.entity_state != EntityState::Jump {
         player.jump.flight = None;
         return None;
@@ -263,10 +275,11 @@ pub(crate) fn expire(player: &mut PlayerState, now: Instant) -> Option<S2cMsg> {
     if !overdue {
         return None;
     }
+    let restored = restore_interrupted_jump(player, map);
     player.jump.flight = None;
     player.entity_state = EntityState::Stand;
     crate::movement::stand(player, player.move_direction);
-    (!landed).then(|| S2cMsg::MoveResult {
+    (restored || !landed).then(|| S2cMsg::MoveResult {
         x: player.x,
         y: player.y,
         accepted: false,
@@ -390,9 +403,23 @@ pub(crate) fn reject_checkpoint_in(
     )
 }
 
+// The last acknowledged checkpoint may still be mid-air over water.
+// On interruption fall back to takeoff, never advance to an unreported point.
+pub(super) fn restore_interrupted_jump(
+    player: &mut PlayerState,
+    map: &crate::passability::PassabilityMap,
+) -> bool {
+    if player.jump.flight.is_none() || map.is_open_point(&player.map, player.x, player.y, false, 2) {
+        return false;
+    }
+    crate::movement::rollback_to_run_start(player);
+    true
+}
+
 /// Stand at the authoritative position and tell the map, like the source
 /// client's DoStand after a correction.
 fn stand_and_broadcast_in(player: &mut PlayerState, world: &mut crate::world::World) {
+    restore_interrupted_jump(player, &world.data.passability);
     player.jump.flight = None;
     super::enter_stand_state_in(player, world, player.move_direction);
     let w = &mut *world;
@@ -441,7 +468,7 @@ pub(crate) fn expire_overdue_in(
     }
     let now = world.simulation_clock.now();
     let was_jumping = player.entity_state == EntityState::Jump;
-    let correction = expire(player, now);
+    let correction = expire(player, now, &world.data.passability);
     if was_jumping && player.entity_state != EntityState::Jump {
         sync_online(player, &mut *world);
     }

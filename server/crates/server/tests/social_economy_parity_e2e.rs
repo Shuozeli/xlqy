@@ -532,13 +532,13 @@ fn bag_item<'a>(inventory: &'a Inventory, name: &str) -> Option<&'a ItemSlot> {
         .find(|item| item.name == name)
 }
 
-fn bag_slot(inventory: &Inventory, name: &str) -> Result<u8> {
+fn bag_slot(inventory: &Inventory, name: &str) -> Result<u16> {
     let slot = inventory
         .bag
         .iter()
         .position(|item| item.as_ref().is_some_and(|item| item.name == name))
         .with_context(|| format!("{name} is not in the bag"))?;
-    Ok(u8::try_from(slot)?)
+    Ok(u16::try_from(slot)?)
 }
 
 // ── 1. Guilds ───────────────────────────────────────────────────────────────
@@ -1101,10 +1101,11 @@ async fn world_chat_is_free_with_a_carried_chat_token() -> Result<()> {
     expect_chat(&mut listener, WORLD, "喊话甲", "令牌喊话").await?;
     let record = player_record(&server, "speaker", "喊话甲")?;
     assert_eq!(record["player"]["gold"], 0);
-    let token_kept = record["player"]["inventory"]["bag"]
+    let token_kept = record["player"]["inventory"]["bag"]["pages"]
         .as_array()
         .context("bag")?
         .iter()
+        .flat_map(|page| page[2].as_array().unwrap())
         .any(|item| item["name"] == "公聊令牌" && item["quantity"] == 1);
     assert!(token_kept, "公聊令牌 must never be consumed");
     server.shutdown().await
@@ -1384,10 +1385,11 @@ fn set_pet(
     faith: i32,
     life: i32,
 ) -> Result<()> {
-    let pet = player["inventory"]["bag"]
+    let pet = player["inventory"]["bag"]["pages"]
         .as_array_mut()
         .context("durable bag")?
         .iter_mut()
+        .flat_map(|page| page[2].as_array_mut().unwrap())
         .find(|item| item["name"] == name)
         .with_context(|| format!("{name} not in durable bag"))?;
     pet["pet_level"] = level.into();
@@ -1398,7 +1400,7 @@ fn set_pet(
 
 async fn equip_result(
     client: &mut ProductionClient,
-    bag_slot: u8,
+    bag_slot: u16,
 ) -> Result<(ActionResultKind, String)> {
     client.send(C2sMsg::Equip { bag_slot }).await?;
     match client

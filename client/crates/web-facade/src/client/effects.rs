@@ -61,7 +61,9 @@ impl WebClient {
                 self.login_store.push_back(String::new());
                 if let (true, Some(token)) = (revoke, token) {
                     self.revoke_frames
-                        .push_back(xlqy_wire::resume_link::encode_revoke(&token.0));
+                        .push_back(engine_wire::envelope::wrap_game(
+                            xlqy_wire::resume_link::encode_revoke(&token.0),
+                        ));
                 }
             }
             SessionEffect::ScheduleReconnect(delay) => {
@@ -83,6 +85,8 @@ impl WebClient {
         self.outbox.clear();
         self.next_ping_ms = None;
         self.store.clear();
+        self.display_names = Default::default();
+        self.chat_sequence = 0;
         self.game = Default::default();
     }
 }

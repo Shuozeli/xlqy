@@ -5,7 +5,7 @@ use super::{sell, ItemCatalogue, PlayerState, ShopError, ShopResult, ShopTransac
 pub fn sell_inventory(
     player: &mut PlayerState,
     map_pk_mode: Option<u8>,
-    slot: u8,
+    slot: u16,
     quantity: u16,
     items: &ItemCatalogue,
 ) -> ShopResult<ShopTransaction> {

@@ -103,13 +103,13 @@ def assess_negative(checkpoints: dict, actions: list[dict]) -> dict:
             and capacity.get("beta_gold") == 110
             and not inventory_has(capacity.get("alpha") or {}, "金鳞刀", 1)
             and not inventory_has(capacity.get("beta") or {}, "金鳞刀", 1)
-            and inventory_item_count(capacity.get("beta") or {}) == 200
+            and inventory_item_count(capacity.get("beta") or {}) == 1000
         ),
         "partner_disconnect_cleans_up_survivor": (
             disconnected.get("beta_reason") == "partner-disconnected"
             and disconnected.get("beta_partner") == ""
             and disconnected.get("beta_gold") == 110
-            and inventory_item_count(disconnected.get("beta") or {}) == 200
+            and inventory_item_count(disconnected.get("beta") or {}) == 1000
             and not inventory_has(disconnected.get("beta") or {}, "金鳞刀", 1)
         ),
         "real_pointer_keyboard_and_tab_close_only": (

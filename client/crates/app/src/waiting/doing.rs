@@ -28,8 +28,13 @@ pub fn doing(command: &ClientCommand) -> Option<&'static str> {
         C::OpenShop { .. } | C::OpenCashShopMenu => tr!("正在打开…"),
         C::BuyItem { .. } | C::BuyVendingItem { .. } => tr!("正在购买…"),
         C::SellItem { .. } => tr!("正在出售…"),
-        C::ItemService { service: ShopItemService::Repair, .. } => tr!("正在修理…"),
-        C::MoveItem { .. } | C::MoveBagItem { .. } | C::SplitItem { .. } => tr!("正在移动…"),
+        C::ItemService {
+            service: ShopItemService::Repair,
+            ..
+        } => tr!("正在修理…"),
+        C::StoreBatch { .. } | C::MoveItem { .. } | C::MoveBagItem { .. } | C::SplitItem { .. } => {
+            tr!("正在移动…")
+        }
         C::TransferStoreGold { .. } => tr!("正在存取…"),
         C::SortBag => tr!("正在整理…"),
         C::Equip { .. } | C::Unequip { .. } => tr!("正在更换装备…"),

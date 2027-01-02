@@ -35,7 +35,10 @@ const WORLD = {
             { slot: 4, item: '聚灵露', quantity: 3 },
             { slot: 5, item: '铁片', quantity: 3 },
             { slot: 6, item: '铁片', quantity: 2 },
-            { slot: 7, item: '兔毛', quantity: 3 },
+            { slot: 7, item: '兔毛', quantity: 15, item_class: 2, quality: 0 },
+            { slot: 8, item: '铅矿石', quantity: 72, item_class: 1, quality: 2 },
+            { slot: 9, item: '孔雀石', quantity: 5, item_class: 2, quality: 1 },
+            { slot: 10, item: '铁矿石', quantity: 9, item_class: 3, quality: 3 },
           ],
         },
       ],
@@ -174,21 +177,25 @@ describe('08b · Life-skill operations on one item, away from Ouyezi', () => {
     const { result, slots } = await craft();
     expect(result.ok).toBe(true);
     expect(slots).toHaveLength(1);
+    expect(slots[0].quality).toBe(2);
     await takeBack(slots[0].name, inBag);
     expect(await inBag('虎影刀')).toBeUndefined();
   });
 
-  it('TC-08.18: 精炼 makes one better piece out of three', async () => {
-    // Arrange
-    const before = await inBag('兔毛');
-
-    // Act
-    await work(OP.purify, `craft.put.${before.slot}`, '兔毛', (item) => item?.quality === 1);
-    const back = await takeBack('兔毛', inBag);
-
-    // Assert
-    expect(back).toMatchObject({ qty: 1, quality: 1 });
-  });
+  it.each([
+    ['兔毛', 15, 2, 0, 2],
+    ['铅矿石', 72, 1, 2, 4],
+    ['孔雀石', 5, 2, 1, 2],
+    ['铁矿石', 9, 3, 3, 4],
+  ] as const)('TC-08.18: 精炼 %s keeps its class and takes the next retained grade',
+    async (name, qty, itemClass, quality, target) => {
+      const before = await inBag(name);
+      expect(before).toMatchObject({ qty, itemClass, quality });
+      await work(OP.purify, `craft.put.${before.slot}`, name, (item) => item?.quality === target);
+      const back = await takeBack(name, inBag);
+      expect(back).toMatchObject({ qty: 1, itemClass, quality: target });
+    },
+  );
 
   it('TC-08.19: 合成 gathers its material from two stacks', async () => {
     // Arrange

@@ -23,6 +23,7 @@ import urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import gathering  # noqa: E402
 import guide_md  # noqa: E402  (stdlib-only Markdown renderer for docs/guide)
 
 SITE = Path(__file__).resolve().parent
@@ -66,6 +67,7 @@ GUIDE = [
     ("quests-loop-daily.md", "guide/daily", "循环与日常", "循环任务、活动大使与每日活动、副本、等级任务和支线任务。"),
     ("classes-skills.md", "guide/classes", "职业与技能", "释家、儒家、道家的全部技能，技能升级与洗点，生活技能。"),
     ("systems.md", "guide/systems", "玩法系统", "强化、镶嵌、附魔、打宝和首领、宠物、坐骑、传送、PK、邮箱、摆摊等玩法系统。"),
+    ("gathering.md", "guide/gathering", "采集、挖矿与剥取", "按材料、地图或怪物查询资源点、生活技能等级和仙侣助手的过滤名单。"),
     ("alchemy-materials.md", "guide/alchemy", "炼丹材料", "丹药、符和修器包的配方，每样材料在哪张图、哪一带，要几级技能。"),
 ]
 
@@ -616,9 +618,17 @@ def guide_link(root: str):
 
 def guide_page(md: str, rel: str, root: str) -> tuple[str, str]:
     """Render one guide Markdown file into a page fragment; returns (title, html)."""
-    doc = guide_md.render((GUIDE_DIR / md).read_text(encoding="utf-8"), guide_link(root))
+    source = (GUIDE_DIR / md).read_text(encoding="utf-8")
+    if md == "gathering.md":
+        source = source.replace("<!-- gathering-index -->", "GATHERING_INDEX")
+    doc = guide_md.render(source, guide_link(root))
     if not doc.title:
         raise SystemExit(f"guide: {md} needs a level-1 heading")
+    if md == "gathering.md":
+        marker = "<p>GATHERING_INDEX</p>"
+        if doc.body.count(marker) != 1:
+            raise ValueError("expected one gathering index marker")
+        doc.body = doc.body.replace(marker, gathering.render(REPO / "data"))
     tabs = []
     for g_md, g_rel, label, _d in GUIDE:
         cur = ' aria-current="page"' if g_rel == rel else ""
@@ -755,6 +765,12 @@ def build(out: Path, cfg: dict | None = None) -> dict:
         if s.get("canonical_base") and slug != "404":
             canon = f'<link rel="canonical" href="{html.escape(s["canonical_base"].rstrip("/"))}/{rel + "/" if rel else ""}">\n'
         page_title = s["name"] if title is None else f"{title} · {s['name']}"
+        page_script = ""
+        if slug in {"account", "gift"}:
+            page_script = f'<script src="{root}{FORMS_JS}?v={ver}" defer></script>\n'
+        elif rel == "guide/gathering":
+            page_script = (f'<link rel="stylesheet" href="{root}assets/css/gathering.css?v={ver}">\n'
+                           f'<script src="{root}assets/js/gathering.js?v={ver}" defer></script>\n')
         page = render(base, {
             **values,
             "page_title": html.escape(page_title),
@@ -763,7 +779,7 @@ def build(out: Path, cfg: dict | None = None) -> dict:
             "icon_links": icon_links(out, root),
             "brand_mark": brand_mark(out, root),
             "slug": slug,
-            "page_script": f'<script src="{root}{FORMS_JS}?v={ver}" defer></script>\n' if slug in {"account", "gift"} else "",
+            "page_script": page_script,
             "nav": nav_html(slug, root),
             "content": content,
         })

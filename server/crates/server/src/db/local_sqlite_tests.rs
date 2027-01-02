@@ -827,3 +827,36 @@ fn bringing_an_old_save_up_to_date_spares_a_newer_one() {
     let now = load_player_record(&db.url, "account", "hero").unwrap();
     assert_eq!(now.unwrap().player.level, 8);
 }
+
+#[test]
+fn materials_keep_legacy_grades_and_merge_new_rolls_across_relogin() {
+    let db = TestDatabase::new();
+    init_schema(&db.url).unwrap();
+    verify_account(&db.url, "test", "test").unwrap();
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let items = crate::items::ItemCatalogue::load(&data).unwrap();
+    let mut actor = player("行者", 7);
+    let mut ore = items.new_slot("铅矿石", 1).unwrap();
+    crate::gathering::apply_source_quality(&mut ore, 6, 10);
+    for (index, quality) in [1, 3].into_iter().enumerate() {
+        let mut legacy = ore.clone();
+        legacy.quality = quality;
+        actor.inventory.bag[index] = Some(legacy.clone());
+        actor.inventory.store[index] = Some(legacy);
+    }
+    for roll in [6, 8] {
+        crate::gathering::apply_source_quality(&mut ore, roll, 10);
+        crate::inventory::receive_source_item_to_bag(&mut actor.inventory, &items, ore.clone())
+            .unwrap();
+        save_player(&db.url, "test", &actor).unwrap();
+        actor = load_player(&db.url, "test", &actor.name).unwrap().unwrap();
+    }
+    for (index, quality) in [1, 3].into_iter().enumerate() {
+        for slots in [&actor.inventory.bag, &actor.inventory.store] {
+            let old = slots[index].as_ref().unwrap();
+            assert_eq!((old.item_class, old.quality, old.quantity), (1, quality, 1));
+        }
+    }
+    let merged = actor.inventory.bag[2].as_ref().unwrap();
+    assert_eq!((merged.item_class, merged.quality, merged.quantity), (1, 2, 2));
+}

@@ -64,7 +64,7 @@ describe('GameDriver', () => {
 
     // Assert
     expect(facade.calls).toContain('message:3');
-    expect(sockets[0].closed).toEqual([1003]);
+    expect(sockets[0].closed).toEqual([4003]);
   });
 
   it('reports a server close to the facade and closes the socket on logout', () => {

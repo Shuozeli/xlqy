@@ -92,7 +92,10 @@ impl Place {
     }
 
     /// The places that are a row of slots.
-    pub(super) fn slots(self, inventory: &Inventory) -> Option<&Vec<Option<ItemSlot>>> {
+    pub(super) fn slots(
+        self,
+        inventory: &Inventory,
+    ) -> Option<&xlqy3_shared::slot_pages::SlotPages> {
         Some(match self {
             Self::Bag => &inventory.bag,
             Self::Quick => &inventory.quick,
@@ -105,7 +108,10 @@ impl Place {
         })
     }
 
-    pub(super) fn slots_mut(self, inventory: &mut Inventory) -> Option<&mut Vec<Option<ItemSlot>>> {
+    pub(super) fn slots_mut(
+        self,
+        inventory: &mut Inventory,
+    ) -> Option<&mut xlqy3_shared::slot_pages::SlotPages> {
         Some(match self {
             Self::Bag => &mut inventory.bag,
             Self::Quick => &mut inventory.quick,

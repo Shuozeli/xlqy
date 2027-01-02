@@ -45,6 +45,12 @@ impl CombatProgress {
     }
 }
 
+pub(super) enum CombatDecision {
+    Continue,
+    RestartMeasurement(CombatProgress),
+    GiveUp,
+}
+
 impl Runtime {
     /// A newly acquired monster starts a fresh count (source `m_AttNpc`).
     pub(super) fn begin_combat_attempts(&mut self, target: &TargetObservation) {
@@ -83,7 +89,7 @@ impl Runtime {
             progress.measured_again = 0;
         }
         self.source_attempt_count = 0;
-        self.is_reached(&target.entity_id);
+        self.forget_unreachable_target(&target.entity_id);
         true
     }
 
@@ -97,7 +103,7 @@ impl Runtime {
     ) -> Option<Intent> {
         let for_a_while =
             self.has_no_way_to(&target.entity_id) || self.gets_nowhere_with(&target.entity_id);
-        if !for_a_while && !self.combat_attempts_exhausted(target) {
+        if !for_a_while && !self.apply_combat_limit(target) {
             return None;
         }
         // Source clears both companion object pointers unconditionally.
@@ -113,23 +119,37 @@ impl Runtime {
         Some(release)
     }
 
-    /// Both places that check the original limit ask here.
-    pub(super) fn combat_attempts_exhausted(&mut self, target: &TargetObservation) -> bool {
+    pub(super) fn combat_decision(&self, target: &TargetObservation) -> CombatDecision {
         if self.source_attempt_count < ATTACKS_WITHOUT_PROGRESS {
-            return false;
+            return CombatDecision::Continue;
         }
-        if let Some(progress) = self.combat_progress.as_mut() {
+        if let Some(progress) = self.combat_progress {
             if target.life > progress.life
                 && target.team_damage != progress.team_damage
                 && progress.measured_again < MEASURE_AGAIN_AFTER_HEALING
             {
-                progress.life = target.life;
-                progress.team_damage = target.team_damage;
-                progress.measured_again += 1;
-                self.source_attempt_count = 0;
-                return false;
+                return CombatDecision::RestartMeasurement(CombatProgress {
+                    life: target.life,
+                    team_damage: target.team_damage,
+                    measured_again: progress.measured_again + 1,
+                    ..progress
+                });
             }
         }
-        true
+        CombatDecision::GiveUp
+    }
+
+    /// Both combat paths apply the same decision. Only a healed target can
+    /// restart measurement without lowering its previous minimum life.
+    pub(super) fn apply_combat_limit(&mut self, target: &TargetObservation) -> bool {
+        match self.combat_decision(target) {
+            CombatDecision::Continue => false,
+            CombatDecision::GiveUp => true,
+            CombatDecision::RestartMeasurement(next) => {
+                self.combat_progress = Some(next);
+                self.source_attempt_count = 0;
+                false
+            }
+        }
     }
 }

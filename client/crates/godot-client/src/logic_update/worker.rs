@@ -2,9 +2,8 @@
 //! logic version with the launcher's installer, and point the boot record at
 //! it so `scripts/Boot.gd` loads it on the next start.
 
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::path::Path;
+use std::sync::Mutex;
 
 use xlqy_launcher_core::error::{kind_of, Kind};
 use xlqy_launcher_core::layout::Layout;
@@ -12,14 +11,14 @@ use xlqy_launcher_core::ops::{self, Config};
 use xlqy_launcher_core::progress::Progress;
 use xlqy_launcher_core::running::LauncherLock;
 use xlqy_launcher_core::state;
-use xlqy_launcher_core::transport::{DefaultTransport, Transport};
+use xlqy_launcher_core::transport::Transport;
 
 use super::boot_record::BootRecord;
-use super::config::{self, ApkInfo};
+use super::failure;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Phase {
-    /// No updater on this build (not Android, or no root keys).
+    /// No Android updater on this host.
     #[default]
     Off,
     Checking,
@@ -30,6 +29,7 @@ pub enum Phase {
     Ready,
     /// The newest version needs a newer APK.
     ApkTooOld,
+    RolledBack,
     /// Offline or a mirror failed; play continues on the running logic.
     Failed,
 }
@@ -43,6 +43,7 @@ impl Phase {
             Self::Latest => "latest",
             Self::Ready => "ready",
             Self::ApkTooOld => "apk_too_old",
+            Self::RolledBack => "rolled_back",
             Self::Failed => "failed",
         }
     }
@@ -59,15 +60,13 @@ pub struct UpdateView {
 }
 
 pub(super) struct Shared {
-    root: PathBuf,
     progress: Progress,
     view: Mutex<UpdateView>,
 }
 
 impl Shared {
-    pub(super) fn new(root: PathBuf) -> Self {
+    pub(super) fn new() -> Self {
         Self {
-            root,
             progress: Progress::default(),
             view: Mutex::new(UpdateView {
                 phase: Phase::Checking,
@@ -83,13 +82,41 @@ impl Shared {
     /// Record how the run ended.
     pub(super) fn finish(&self, outcome: anyhow::Result<Phase>) {
         self.update(|view| match outcome {
+            Ok(Phase::RolledBack) => {
+                view.phase = Phase::RolledBack;
+                view.error =
+                    "上次更新未能正常启动，已回退。请等待新版或用群里的完整安装包覆盖安装。".into();
+            }
             Ok(phase) => view.phase = phase,
-            Err(e) if kind_of(&e) == Kind::LauncherTooOld => view.phase = Phase::ApkTooOld,
             Err(e) => {
-                view.phase = Phase::Failed;
-                view.error = format!("{e:#}");
+                let kind = kind_of(&e);
+                view.error = failure::message(kind, view.phase == Phase::Downloading).into();
+                view.phase = if kind == Kind::LauncherTooOld {
+                    Phase::ApkTooOld
+                } else {
+                    Phase::Failed
+                };
             }
         });
+    }
+
+    pub(super) fn fail_to_start(&self) {
+        self.update(|view| {
+            view.phase = Phase::Failed;
+            view.error = "无法启动更新任务，请关闭其他应用后重新检测。".into();
+        });
+    }
+
+    pub(super) fn view(&self) -> UpdateView {
+        let mut view = self.snapshot();
+        if view.phase == Phase::Downloading {
+            let snap = self.progress.snapshot();
+            if snap.total_bytes > 0 {
+                view.percent =
+                    (snap.done_bytes.min(snap.total_bytes) * 100 / snap.total_bytes) as u8;
+            }
+        }
+        view
     }
 
     fn update(&self, change: impl FnOnce(&mut UpdateView)) {
@@ -97,66 +124,25 @@ impl Shared {
     }
 }
 
-static SHARED: OnceLock<Arc<Shared>> = OnceLock::new();
-static RUNNING_SEQ: AtomicU64 = AtomicU64::new(0);
-
 /// What to do about the channel's newest version `target`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Plan {
     UpToDate,
+    RolledBack,
     /// Installed already (e.g. before a restart that never happened).
     Activate(u64),
     Install(u64),
 }
 
 pub(super) fn plan(running: u64, target: u64, installed: Option<u64>, record: &BootRecord) -> Plan {
-    if target <= running || record.is_bad(target) {
+    if target <= running {
         Plan::UpToDate
+    } else if record.is_bad(target) {
+        Plan::RolledBack
     } else if installed == Some(target) {
         Plan::Activate(target)
     } else {
         Plan::Install(target)
-    }
-}
-
-/// The logic version running now: what Boot.gd loaded (`boot_seq`), else
-/// the APK's own.
-pub fn running_seq() -> u64 {
-    RUNNING_SEQ.load(Ordering::Relaxed)
-}
-
-/// Start the one background check of this process. `boot_seq` is the
-/// version Boot.gd loaded (0 = the APK's logic).
-pub fn start(files_dir: Option<&Path>, apk_cfg: &str, boot_seq: u64) {
-    let apk = ApkInfo::parse(apk_cfg);
-    let running = if boot_seq > 0 {
-        boot_seq
-    } else {
-        apk.logic_seq
-    };
-    RUNNING_SEQ.store(running, Ordering::Relaxed);
-    let (Some(files_dir), Some(platform)) = (files_dir, config::platform()) else {
-        return;
-    };
-    let root = config::logic_root(files_dir);
-    std::env::set_var(xlqy_launcher_core::logfile::ENV, root.join("logs"));
-    let _ = BootRecord::update(&root, |record| record.forget_fallback_before(apk.logic_seq));
-    let shared = Arc::new(Shared::new(root));
-    if SHARED.set(Arc::clone(&shared)).is_err() {
-        return;
-    }
-    let files_dir = files_dir.to_path_buf();
-    let spawned = std::thread::Builder::new()
-        .name("xlqy-logic-update".into())
-        .spawn(move || {
-            let outcome = config::config(&files_dir, apk, platform)
-                .and_then(|cfg| run_with(&shared, &cfg, &DefaultTransport::new(), running));
-            shared.finish(outcome);
-        });
-    if spawned.is_err() {
-        if let Some(shared) = SHARED.get() {
-            shared.update(|view| view.phase = Phase::Failed);
-        }
     }
 }
 
@@ -174,6 +160,7 @@ pub(super) fn run_with(
     let installed = quick.installed.as_ref().map(|i| i.build_seq);
     let seq = match plan(running, quick.pointer.entry.build_seq, installed, &record) {
         Plan::UpToDate => return Ok(Phase::Latest),
+        Plan::RolledBack => return Ok(Phase::RolledBack),
         Plan::Activate(seq) => seq,
         Plan::Install(seq) => {
             shared.update(|view| {
@@ -209,27 +196,4 @@ fn retire_bad_current(root: &Path, record: &BootRecord) -> anyhow::Result<()> {
     st.current = st.previous.take().filter(|p| !record.is_bad(p.build_seq));
     state::save(&layout.state_file(), &st)?;
     Ok(())
-}
-
-/// The current state, with download progress.
-pub fn view() -> UpdateView {
-    let Some(shared) = SHARED.get() else {
-        return UpdateView::default();
-    };
-    let mut view = shared.snapshot();
-    if view.phase == Phase::Downloading {
-        let snap = shared.progress.snapshot();
-        if snap.total_bytes > 0 {
-            view.percent = (snap.done_bytes.min(snap.total_bytes) * 100 / snap.total_bytes) as u8;
-        }
-    }
-    view
-}
-
-/// The login screen is up: the running version booted fine.
-pub fn mark_boot_ok() {
-    let Some(shared) = SHARED.get() else {
-        return;
-    };
-    let _ = BootRecord::update(&shared.root, |record| record.boot_ok());
 }

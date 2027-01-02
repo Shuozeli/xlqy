@@ -177,3 +177,40 @@ fn revert_restores_the_server_config() {
     assert!(!view.dirty && !view.medicine_enabled);
     assert_eq!(view.feedback, "已重新载入服务端配置");
 }
+
+#[test]
+fn start_waits_for_explicit_save_or_revert_and_never_rewinds_the_revision() {
+    let mut client = synced();
+    edit(
+        &mut client,
+        Edit::Activity {
+            kind: 4,
+            enabled: true,
+        },
+    );
+    game(&mut client, GameEvent::AssistantStart);
+    assert!(drain(&mut client).is_empty());
+    edit(&mut client, Edit::Save);
+    game(&mut client, GameEvent::AssistantStart);
+    let out = drain(&mut client);
+    assert_eq!(out.len(), 1);
+    assert!(flatbuffers::size_prefixed_root::<p::C2sWrapper>(&out[0])
+        .unwrap()
+        .msg_as_c2s_assistant_update_config()
+        .is_some());
+    client.on_message(&crate::testing::assistant_config_changed(9));
+    client.on_message(&crate::testing::assistant_config_changed(7));
+    assert_eq!(client.game.assistant_editor.server_revision, 9);
+    assert_eq!(client.game.assistant.as_ref().unwrap().config_revision, 9);
+    edit(&mut client, Edit::Revert);
+    game(&mut client, GameEvent::AssistantStart);
+    let start = drain(&mut client);
+    assert_eq!(
+        flatbuffers::size_prefixed_root::<p::C2sWrapper>(&start[0])
+            .unwrap()
+            .msg_as_c2s_assistant_start()
+            .unwrap()
+            .expected_config_revision(),
+        9
+    );
+}

@@ -1,4 +1,4 @@
-//! Classic-scale (`309×376` + `50px` extension) Unified Single Bag (`WindowId::Inventory`).
+//! Classic-scale (`309×376` + `66px` extension) Unified Single Bag (`WindowId::Inventory`).
 //!
 //! Uses the original 4× HD `panel-inventory_f000.png` artwork so the 10 worn
 //! equipment slots and the `8×5 = 40` unified single-bag grid share an exact
@@ -68,7 +68,7 @@ pub(super) const TEXT: Color32 = IVORY_INK;
 const GOLD: Color32 = GOLD_BRIGHT;
 const PARENT: &str = "window.Inventory";
 const GRID_SLOTS: usize = 40;
-const NATIVE_BAG_SLOTS: usize = 200;
+const NATIVE_BAG_SLOTS: usize = xlqy_core::BAG_SLOT_COUNT as usize;
 /// The number of taken places of a full ordinary bag.
 const FULL_BAG: Color32 = Color32::from_rgb(240, 112, 96);
 
@@ -160,7 +160,6 @@ pub fn draw(
     }
 
     footer::draw_footer(ui, frame, assets, world, money, &mut hovered_card);
-    footer::draw_places(ui, frame, world.bag.len());
 
     // 5. Classic 10 paper-doll equipment slots (36×36, matching 1:1 with the bag grid).
     for (x, y, equip_slot) in layout::EQUIPMENT {
@@ -206,6 +205,7 @@ pub fn draw(
         &mut hovered_tooltip,
     );
     toolbar::draw_toolbar(ui, frame, v3, total_pages, &mut hovered_card);
+    footer::draw_places(ui, frame, world.bag.len(), live.as_ref().map(|st| st.equips.len()));
 
     // 10. Floating hover tooltip rendered last above all cells & buttons.
     if !item_menu_open && v3.v3_bag_menu.is_none() {

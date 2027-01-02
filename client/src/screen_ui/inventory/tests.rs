@@ -135,6 +135,8 @@ fn classic_scale_unified_bag_layout_clean_empty_state_and_zero_forbidden_copy() 
 
     let (trace, _) = render_inventory(&empty_world, &assets, &mut v3);
 
+    assert_eq!(text_of(&trace, "inventory.vault"), "正在同步百宝囊");
+
     // Essential semantic controls exist; retired dual tabs & 整理 do not!
     for id in [
         "window.Inventory",
@@ -360,6 +362,7 @@ fn dense_multi_page_unified_bag_filters_equipment_and_all_categories_without_cos
         let page_slots: Vec<i64> = tr
             .nodes
             .iter()
+            .filter(|n| n.interaction.as_deref() != Some("empty_bag_drop_target"))
             .filter_map(|n| n.id.strip_prefix("inventory.bag."))
             .filter(|suffix| !suffix.contains('.'))
             .filter_map(|s| s.parse::<i64>().ok())
@@ -422,18 +425,36 @@ fn interaction_of(trace: &UiRenderTree, id: &str) -> Option<String> {
 }
 
 #[test]
+fn mixed_bag_totals_do_not_change_when_search_hides_the_items() {
+    let _guard = lock_v3_inbox();
+    crate::runtime::inbox::v3::set_for_test(with_pieces(24));
+    let (bag, assets) = (with_used_places(179), ScreenAssets::default());
+    let mut v3 = V3HudState::default();
+    for keyword in ["", "不存在的装备"] {
+        v3.item_keyword = keyword.into();
+        let (page, _) = render_inventory(&bag, &assets, &mut v3);
+        assert_eq!(text_of(&page, "inventory.places.name"), "普通背包");
+        assert_eq!(text_of(&page, "inventory.places"), "179/1000");
+        assert_eq!(text_of(&page, "inventory.vault"), "百宝囊不占普通背包格 · 装备 24 件");
+    }
+}
+
+#[test]
 fn the_page_after_the_ordinary_bag_does_not_look_like_free_places() {
     // Arrange
     let _guard = lock_v3_inbox();
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
-    let (full, assets) = (with_used_places(200), ScreenAssets::default());
-    let mut v3 = V3HudState { item_bag_page: 5, ..Default::default() };
+    let (full, assets) = (with_used_places(1000), ScreenAssets::default());
+    let mut v3 = V3HudState {
+        item_bag_page: 25,
+        ..Default::default()
+    };
 
     // Act
     let (page, _) = render_inventory(&full, &assets, &mut v3);
 
     // Assert
-    assert_eq!(text_of(&page, "inventory.places"), "200/200");
+    assert_eq!(text_of(&page, "inventory.places"), "1000/1000");
     assert_eq!(text_of(&page, "inventory.own-bag"), "这里是百宝囊，不是普通背包的空格");
     assert_eq!(interaction_of(&page, "inventory.bag.empty.4").as_deref(), Some("not_a_place"));
     assert_eq!(interaction_of(&page, "inventory.equip.slot.3").as_deref(), Some("v3_equip_tile"));
@@ -444,16 +465,20 @@ fn the_pages_of_the_ordinary_bag_show_its_free_places() {
     // Arrange: the pieces lie in free cells of the last page.
     let _guard = lock_v3_inbox();
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
-    let (bag, assets) = (with_used_places(170), ScreenAssets::default());
-    let mut v3 = V3HudState { item_bag_page: 4, ..Default::default() };
+    let (bag, assets) = (with_used_places(970), ScreenAssets::default());
+    let mut v3 = V3HudState {
+        item_bag_page: 24,
+        ..Default::default()
+    };
 
     // Act
     let (page, _) = render_inventory(&bag, &assets, &mut v3);
 
     // Assert
-    assert_eq!(text_of(&page, "inventory.places"), "170/200");
+    assert_eq!(text_of(&page, "inventory.places"), "970/1000");
     assert!(!page.nodes.iter().any(|node| node.id == "inventory.own-bag"));
-    let free = interaction_of(&page, "inventory.bag.empty.39");
+    assert_eq!(click_cell(&bag, &mut v3, 39, true), ["place 999"]);
+    let free = interaction_of(&page, "inventory.bag.999");
     assert_eq!(free.as_deref(), Some("empty_bag_drop_target"));
 }
 
@@ -495,15 +520,18 @@ fn a_cell_after_a_full_ordinary_bag_takes_nothing_and_says_why() {
     // Arrange
     let _guard = lock_v3_inbox();
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
-    let full = with_used_places(200);
-    let mut v3 = V3HudState { item_bag_page: 5, ..Default::default() };
+    let full = with_used_places(1000);
+    let mut v3 = V3HudState {
+        item_bag_page: 25,
+        ..Default::default()
+    };
 
     // Act
     let [empty_hand, on_a_cell, on_a_piece] =
         [(20, false), (20, true), (1, true)].map(|(cell, carrying)| click_cell(&full, &mut v3, cell, carrying));
 
     // Assert: before, the first place of the bag was clicked instead.
-    let full_bag = "普通背包已满（200/200），请先腾出一格";
+    let full_bag = "普通背包已满（1000/1000），请先腾出一格";
     assert_eq!(empty_hand, [""; 0]);
     assert_eq!(on_a_cell, [full_bag]);
     assert_eq!(on_a_piece, [full_bag]);
@@ -514,9 +542,12 @@ fn a_cell_after_the_ordinary_bag_puts_things_into_its_free_place() {
     // Arrange: one place is free, and the pieces fill it and a page of their own.
     let _guard = lock_v3_inbox();
     crate::runtime::inbox::v3::set_for_test(with_pieces(4));
-    let mut bag = with_used_places(200);
+    let mut bag = with_used_places(1000);
     bag.bag.remove(95);
-    let mut v3 = V3HudState { item_bag_page: 5, ..Default::default() };
+    let mut v3 = V3HudState {
+        item_bag_page: 25,
+        ..Default::default()
+    };
 
     // Act
     let events = click_cell(&bag, &mut v3, 20, true);
@@ -554,13 +585,22 @@ fn what_can_be_put_on_stands_over_how_full_the_ordinary_bag_is() {
     let ore = stack("铁矿石", V3ItemCategory::Materials);
 
     // Act
-    let texts = [(200, piece), (13, pet), (13, ore)]
+    let texts = [(1000, piece), (13, pet), (13, ore)]
         .map(|(used, target)| v3_menu_texts(&with_used_places(used), target));
 
     // Assert
-    assert!(texts[0].iter().any(|text| text == "普通背包 200/200"), "{texts:?}");
-    assert!(texts[1].iter().any(|text| text == "普通背包 13/200"), "{texts:?}");
-    assert!(!texts[2].iter().any(|text| text.starts_with("普通背包")), "{texts:?}");
+    assert!(
+        texts[0].iter().any(|text| text == "普通背包 1000/1000"),
+        "{texts:?}"
+    );
+    assert!(
+        texts[1].iter().any(|text| text == "普通背包 13/1000"),
+        "{texts:?}"
+    );
+    assert!(
+        !texts[2].iter().any(|text| text.starts_with("普通背包")),
+        "{texts:?}"
+    );
 }
 
 #[test]
@@ -646,7 +686,7 @@ fn v3_equip_right_click_menu_and_secret_realm_scroll_click_work_in_unified_bag()
         "right-clicking V3 equipment must open V3BagContextMenu"
     );
 
-    let full_bag = with_used_places(200);
+    let full_bag = with_used_places(1000);
     // Render the context menu (穿戴/附魔/摆摊/回收; 升品 removed in 3.0) and click row 3 (回收) -> emits RecycleSingleEquip(777)!
     let mut menu_trace = UiRenderTree::default();
     let _ = ctx.run_ui(

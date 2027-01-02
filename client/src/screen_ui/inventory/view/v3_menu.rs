@@ -7,7 +7,7 @@ use super::*;
 /// Right-click context menu for V3 equipment (`穿戴 / 附魔 / 摆摊 / 回收`) and
 /// V3 stack items (`使用` or `出战` / `摆摊`). What is put on goes by way of
 /// the ordinary bag, so `穿戴` and `出战` stand over how full that one is: the
-/// grid shows both bags, and free cells after its 200 places take nothing.
+/// grid shows both bags, and free cells after its 1000 places take nothing.
 pub fn draw_v3_bag_menu(
     context: &egui::Context,
     world: &xlqy_core::WorldSnapshot,

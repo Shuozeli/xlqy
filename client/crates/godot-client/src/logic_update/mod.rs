@@ -8,11 +8,14 @@
 mod boot_record;
 pub mod bridge;
 mod config;
+mod failure;
+mod runtime;
 mod worker;
 
 pub use boot_record::{BootRecord, MAX_ATTEMPTS};
 pub use config::{ApkInfo, CHANNEL};
-pub use worker::{mark_boot_ok, running_seq, start, view, Phase, UpdateView};
+pub use runtime::{mark_boot_ok, retry, running_seq, start, view};
+pub use worker::{Phase, UpdateView};
 
 #[cfg(test)]
 mod fallback_tests;

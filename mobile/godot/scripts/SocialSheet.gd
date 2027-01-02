@@ -177,7 +177,7 @@ func build(host: Control, snap: Dictionary, initial_tab: String, on_open_sheet: 
 			guild_page.build_look_box(body)
 		guild_page.build(body, snap, on_open_sheet, rerender)
 	elif social_tab == "trade":
-		trade_page.build(body, snap, on_open_sheet)
+		trade_page.build(body, snap, on_open_sheet, rerender)
 
 func _build_team(body: VBoxContainer, snap: Dictionary, team: Dictionary) -> void:
 	var members := UIKit.arr(team, "members")

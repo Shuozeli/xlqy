@@ -30,6 +30,14 @@ impl WebFacade {
         }
     }
 
+    pub fn restore_catalogue(&mut self, record: Vec<u8>) {
+        self.client.restore_catalogue(record);
+    }
+
+    pub fn take_catalogue(&mut self) -> Option<Vec<u8>> {
+        self.client.take_catalogue()
+    }
+
     pub fn edit_account(&mut self, value: String) {
         self.client.dispatch(WebUiEvent::EditAccount(value));
     }

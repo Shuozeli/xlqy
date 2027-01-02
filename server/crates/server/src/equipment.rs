@@ -713,7 +713,7 @@ fn worn_perks(player: &PlayerState, catalogue: &ItemCatalogue, today: i32) -> Pe
 fn take_item(
     player: &mut PlayerState,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
 ) -> EquipmentResult<ItemSlot> {
     let slots = match container {
         ItemContainer::Bag => &mut player.inventory.bag,
@@ -738,7 +738,7 @@ fn take_item(
 fn destination_mut(
     player: &mut PlayerState,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
 ) -> EquipmentResult<&mut Option<ItemSlot>> {
     let slots = match container {
         ItemContainer::Bag => &mut player.inventory.bag,
@@ -764,9 +764,9 @@ pub fn move_item(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
     from_container: ItemContainer,
-    from_slot: u8,
+    from_slot: u16,
     to_container: ItemContainer,
-    to_slot: u8,
+    to_slot: u16,
     today: i32,
 ) -> EquipmentResult<ItemChange> {
     if !player.inventory.has_source_geometry() {
@@ -782,7 +782,13 @@ pub fn move_item(
             .get(usize::from(from_slot))
             .and_then(Option::as_ref)
             .ok_or(EquipmentError("empty-source-slot"))?;
-        validate_equippable(player, catalogue, item, from_slot, today)?;
+        validate_equippable(
+            player,
+            catalogue,
+            item,
+            u8::try_from(from_slot).map_err(|_| EquipmentError("invalid-equipment-slot"))?,
+            today,
+        )?;
         return Ok(ItemChange {
             name: item.name.clone(),
             quantity: item.quantity,
@@ -791,8 +797,9 @@ pub fn move_item(
 
     // KmEquip::OnEquipClick / AutoEquipItem (Equip.cpp:215-219, 698-702):
     // while riding, equipment slot 8 can be neither emptied nor replaced.
-    let touches_mount_slot = (from_container == ItemContainer::Equip && from_slot == MOUNT_SLOT)
-        || (to_container == ItemContainer::Equip && to_slot == MOUNT_SLOT);
+    let touches_mount_slot = (from_container == ItemContainer::Equip
+        && from_slot == u16::from(MOUNT_SLOT))
+        || (to_container == ItemContainer::Equip && to_slot == u16::from(MOUNT_SLOT));
     if touches_mount_slot && player.is_mounted() {
         return Err(EquipmentError("mount-change-while-mounted"));
     }
@@ -806,7 +813,13 @@ pub fn move_item(
         .validate_slot(&moving)
         .map_err(|_| EquipmentError("invalid-source-item"))?;
     if to_container == ItemContainer::Equip {
-        validate_equippable(&next, catalogue, &moving, to_slot, today)?;
+        validate_equippable(
+            &next,
+            catalogue,
+            &moving,
+            u8::try_from(to_slot).map_err(|_| EquipmentError("invalid-equipment-slot"))?,
+            today,
+        )?;
         require_stand_for_formal_wear(player, catalogue, &moving)?;
     }
     let swapped = destination_mut(&mut next, to_container, to_slot)?.replace(moving.clone());
@@ -817,7 +830,13 @@ pub fn move_item(
             .validate_slot(swapped)
             .map_err(|_| EquipmentError("invalid-source-item"))?;
         if from_container == ItemContainer::Equip {
-            validate_equippable(&next, catalogue, swapped, from_slot, today)?;
+            validate_equippable(
+                &next,
+                catalogue,
+                swapped,
+                u8::try_from(from_slot).map_err(|_| EquipmentError("invalid-equipment-slot"))?,
+                today,
+            )?;
             require_stand_for_formal_wear(player, catalogue, swapped)?;
         }
     }
@@ -868,7 +887,7 @@ fn require_stand_for_formal_wear(
 pub fn equip_from_bag(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
-    bag_slot: u8,
+    bag_slot: u16,
     today: i32,
 ) -> EquipmentResult<ItemChange> {
     let item = player
@@ -893,7 +912,7 @@ pub fn equip_from_bag(
         ItemContainer::Bag,
         bag_slot,
         ItemContainer::Equip,
-        equip_slot,
+        u16::from(equip_slot),
         today,
     )
 }
@@ -909,12 +928,12 @@ pub fn unequip_to_bag(
         .bag
         .iter()
         .position(Option::is_none)
-        .ok_or(EquipmentError("inventory-full"))? as u8;
+        .ok_or(EquipmentError("inventory-full"))? as u16;
     move_item(
         player,
         catalogue,
         ItemContainer::Equip,
-        equip_slot,
+        u16::from(equip_slot),
         ItemContainer::Bag,
         bag_slot,
         today,
@@ -1061,8 +1080,11 @@ mod tests {
         sub_equip_wear(&mut player, &catalogue, 1_000_000, false);
 
         // Assert: each piece lost exactly one point.
-        let wear: Vec<i64> = player.inventory.equip[..2]
+        let wear: Vec<i64> = player
+            .inventory
+            .equip
             .iter()
+            .take(2)
             .map(|item| i64::from(item.as_ref().unwrap().wear))
             .collect();
         assert_eq!(wear, vec![4, 4]);

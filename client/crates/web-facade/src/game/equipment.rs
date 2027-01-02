@@ -41,13 +41,13 @@ pub enum EquipmentAction {
     UpgradeClose,
     /// 背包 slot -> 合成栏 slot.
     BagToCraft {
-        bag_slot: u8,
+        bag_slot: u16,
         craft_slot: u8,
     },
     /// 合成栏 slot -> 背包 slot.
     CraftToBag {
         craft_slot: u8,
-        bag_slot: u8,
+        bag_slot: u16,
     },
 }
 

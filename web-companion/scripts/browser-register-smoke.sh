@@ -23,6 +23,7 @@ js "$STATE" "[...document.querySelectorAll('label')].find(l => l.textContent.tri
 wait_for "$STATE" '确认密码' '加载失败' 'register form'
 set_field "$STATE" 'input[name=account]' "$ACCOUNT"
 set_field "$STATE" 'input[name=password]' "$PASSWORD"
+set_field "$STATE" 'input[name=qq]' "${SMOKE_REGISTRATION_CONTACT:-12345}"
 set_field "$STATE" 'input[name=password-repeat]' "$PASSWORD"
 js "$STATE" "document.querySelector('button[name=register]').click(), 1"
 wait_for "$STATE" '这个账号还没有角色' '该帐号已经存在|不合法|密码不能为空|连接已断开' 'empty character list'

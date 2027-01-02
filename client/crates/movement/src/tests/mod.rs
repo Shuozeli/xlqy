@@ -5,6 +5,7 @@ mod cast_clock_tests;
 mod cast_gate_tests;
 mod cast_intent_tests;
 mod press_tests;
+mod retry_tests;
 mod route_tests;
 mod stick_tests;
 mod unreachable_tests;

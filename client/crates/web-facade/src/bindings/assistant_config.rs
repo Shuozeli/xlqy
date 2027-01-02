@@ -102,6 +102,13 @@ impl WebFacade {
         self.inventory(ItemAction::Allocate { stat, points });
     }
 
+    pub fn store_batch(&mut self, deposit: bool, slots: Vec<u16>, guards: Vec<u64>) {
+        if slots.len() == guards.len() {
+            let picks = slots.into_iter().zip(guards).collect();
+            self.inventory(ItemAction::StoreBatch { deposit, picks });
+        }
+    }
+
     pub fn store_gold(&mut self, deposit: bool, amount: u32) {
         self.inventory(ItemAction::StoreGold { deposit, amount });
     }

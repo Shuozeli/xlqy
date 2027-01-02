@@ -1,6 +1,6 @@
 // The browser WebSocket as a dumb byte pipe for the WASM facade. It never
 // decodes anything: binary messages go to the facade as bytes; a text frame
-// violates the no-JSON contract and closes the socket (1003).
+// violates the no-JSON contract and closes the socket (4003).
 
 /** The subset of the browser WebSocket used here (fakeable in tests). */
 export interface SocketLike {
@@ -48,7 +48,7 @@ export class SocketPipe {
     socket.onmessage = (ev) => {
       if (socket !== this.socket) return;
       if (!(ev.data instanceof ArrayBuffer)) {
-        socket.close(1003, 'binary FlatBuffers only');
+        socket.close(4003, 'binary FlatBuffers only');
         return;
       }
       this.events.onBytes(new Uint8Array(ev.data));

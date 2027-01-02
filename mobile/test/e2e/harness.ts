@@ -673,7 +673,7 @@ export class MobileDeviceHarness {
   /** `app`: where the player under test keeps its files between two starts. */
   private async spawnHeadlessClient(
     firstPort: number,
-    app?: { home: string; anyScreen: boolean },
+    app?: { home: string; anyScreen: boolean; probeVersion?: string },
   ): Promise<GodotPeerClient> {
     const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
     const projectDir = path.join(repoRoot, 'mobile', 'godot');
@@ -704,6 +704,8 @@ export class MobileDeviceHarness {
         args.push(`--xlqy-assets-dir=${assetsDir}`);
       }
       if (app) args.push(`--xlqy-files-dir=${path.join(app.home, 'files')}`);
+      // Match the Android test Activity so the real server sees the requested login version.
+      if (app?.probeVersion) args.push(`--xlqy-probe-version=${app.probeVersion}`);
       const proc = spawn(godotBin, args, {
         env: { ...process.env, HOME: homeDir },
         stdio: ['ignore', logFd, logFd],
@@ -1052,6 +1054,7 @@ export class MobileDeviceHarness {
       this.headlessClient = await this.spawnHeadlessClient(await findFreePort(), {
         home,
         anyScreen: Boolean(opts.skipWaitLogin),
+        probeVersion: opts.intentExtras?.probe_version?.trim(),
       });
       this.rpcPort = this.headlessClient.rpcPort;
       if (!opts.skipWaitLogin) await this.waitForHud('login.panel', 30_000);

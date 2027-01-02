@@ -83,6 +83,7 @@ pub mod text;
 pub mod v3_ui;
 pub mod titles;
 pub mod view;
+pub mod warehouse;
 pub mod feedback;
 pub mod mailbox;
 pub mod mailbox_window;

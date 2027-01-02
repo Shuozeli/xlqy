@@ -104,15 +104,14 @@ pub(crate) fn migrate_legacy_faith_scrolls(player: &mut PlayerState) -> bool {
     let inventory = &mut player.inventory;
     let slots = inventory
         .equip
-        .iter_mut()
-        .chain(inventory.bag.iter_mut())
-        .chain(inventory.quick.iter_mut())
-        .chain(inventory.craft.iter_mut())
-        .chain(inventory.sale.iter_mut())
-        .chain(inventory.store.iter_mut())
-        .chain(inventory.trade.iter_mut())
-        .chain(std::iter::once(&mut inventory.cursor))
-        .flatten()
+        .items_mut()
+        .chain(inventory.bag.items_mut())
+        .chain(inventory.quick.items_mut())
+        .chain(inventory.craft.items_mut())
+        .chain(inventory.sale.items_mut())
+        .chain(inventory.store.items_mut())
+        .chain(inventory.trade.items_mut())
+        .chain(inventory.cursor.iter_mut())
         .chain(inventory.pending_pick_items.iter_mut());
     for item in slots {
         if item.name == LEGACY_FAITH_SCROLL {
@@ -160,15 +159,14 @@ pub(crate) fn raise_snowblade_tigers(player: &mut PlayerState) -> bool {
     let inventory = &mut player.inventory;
     let slots = inventory
         .equip
-        .iter_mut()
-        .chain(inventory.bag.iter_mut())
-        .chain(inventory.quick.iter_mut())
-        .chain(inventory.craft.iter_mut())
-        .chain(inventory.sale.iter_mut())
-        .chain(inventory.store.iter_mut())
-        .chain(inventory.trade.iter_mut())
-        .chain(std::iter::once(&mut inventory.cursor))
-        .flatten()
+        .items_mut()
+        .chain(inventory.bag.items_mut())
+        .chain(inventory.quick.items_mut())
+        .chain(inventory.craft.items_mut())
+        .chain(inventory.sale.items_mut())
+        .chain(inventory.store.items_mut())
+        .chain(inventory.trade.items_mut())
+        .chain(inventory.cursor.iter_mut())
         .chain(inventory.pending_pick_items.iter_mut());
     for item in slots {
         if item.name == SNOWBLADE_TIGER && item.kind == PET_KIND && item.enchant < target {

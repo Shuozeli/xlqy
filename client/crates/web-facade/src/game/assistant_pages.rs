@@ -25,12 +25,14 @@ pub const ESCAPE_COLORS: [(Color, &str); 4] = [
 ];
 
 /// Source 目标过滤 groups: kind, title, checkbox caption.
-pub const FILTER_GROUPS: [(Kind, &str, &str); 4] = [
-    (Kind::Pickup, "拾取过滤", "只拾取名单中的物品（全名）"),
-    (Kind::Combat, "打怪过滤", "按全名过滤（每行一个）"),
-    (Kind::Gather, "采集过滤", "只采集名单中的资源（全名）"),
-    (Kind::Mine, "挖矿过滤", "只挖掘名单中的矿藏（全名）"),
-];
+pub fn filter_groups() -> [(Kind, &'static str, &'static str); 4] {
+    [
+        (Kind::Pickup, xlqy_core::tr!("拾取过滤"), xlqy_core::tr!("只拾取名单中的物品（全名）")),
+        (Kind::Combat, xlqy_core::tr!("打怪过滤"), xlqy_core::tr!("按全名过滤（每行一个）")),
+        (Kind::Gather, xlqy_core::tr!("采集过滤"), xlqy_core::tr!("只采集名单中的资源（全名）")),
+        (Kind::Mine, xlqy_core::tr!("挖矿过滤"), xlqy_core::tr!("只挖掘名单中的矿藏（全名）")),
+    ]
+}
 
 /// Source 自动聊天 channels (公聊 … 帮派; 私聊 is not offered).
 pub const CHAT_CHANNELS: [&str; 5] = ["公聊", "区域", "附近", "组队", "帮派"];

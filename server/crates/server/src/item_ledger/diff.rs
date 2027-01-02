@@ -136,8 +136,13 @@ impl Difference {
         }
     }
 
-    fn slots(&mut self, before: &[Option<ItemSlot>], now: &[Option<ItemSlot>], stored: bool) {
-        for index in 0..before.len().max(now.len()) {
+    fn slots(
+        &mut self,
+        before: &xlqy3_shared::slot_pages::SlotPages,
+        now: &xlqy3_shared::slot_pages::SlotPages,
+        stored: bool,
+    ) {
+        for index in now.changed_indices(before) {
             let before = before.get(index).and_then(Option::as_ref);
             let now = now.get(index).and_then(Option::as_ref);
             if let (Some(before), Some(now)) = (before, now) {
@@ -389,7 +394,7 @@ fn compare(found: &mut Difference, before: Option<&Holdings>, now: &Holdings) {
         delta.amount += new.0 - old.0;
         delta.stored += new.1 - old.1;
     }
-    let empty = Shared::<Vec<Option<ItemSlot>>>::default();
+    let empty = Shared::<xlqy3_shared::slot_pages::SlotPages>::default();
     for (index, slots) in now.carried.iter().enumerate() {
         let old = before.map_or(&empty, |before| &before.carried[index]);
         if !old.is_same(slots) {

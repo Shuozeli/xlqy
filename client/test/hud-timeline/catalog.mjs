@@ -485,7 +485,7 @@ export const HUD_CASES = [
     ],
     assert({ at }) {
       return {
-        productCapacity: at(0)?.render.window.inventory.bag_pages === 5
+        productCapacity: at(0)?.render.window.inventory.bag_pages === 25
           && at(0)?.render.window.inventory.bag.length === 40,
         secondPage: at(200)?.render.window.inventory.bag_page === 1,
         firstPageRestored: at(400)?.render.window.inventory.bag_page === 0,
@@ -495,11 +495,11 @@ export const HUD_CASES = [
     },
   },
   {
-    id: 'storage', title: '我的仓库 · 64 格与存取金钱', windowId: 'Storage',
+    id: 'storage', title: '我的仓库 · 2000 格与存取金钱', windowId: 'Storage',
     prefixes: ['window.Storage', 'storage.', 'window.Inventory', 'inventory.'],
     requiredIds: [
       'window.Storage', 'storage.panel', 'window.Storage.close',
-      'storage.slot.0', 'storage.slot.63', 'storage.gold-panel',
+      'storage.slot.0', 'storage.slot.39', 'storage.put', 'storage.take', 'storage.gold-panel',
       'storage.gold-icon', 'storage.gold', 'storage.deposit', 'storage.withdraw',
       'window.Inventory', 'inventory.bag.0',
     ],
@@ -510,7 +510,7 @@ export const HUD_CASES = [
       pointerEvent(300, 'click', { x: 246, y: 371 }, '点击原版取钱按钮'),
       event(400, 'modalinput:1', '提交取出一两金钱'),
       event(500, 'open:Inventory', '打开右侧背包，建立原版仓库与背包双窗交互'),
-      pointerEvent(600, 'click', { x: 172, y: 112 }, '点击仓库第 12 格的馒头并放到鼠标'),
+      pointerEvent(600, 'click', { x: 172, y: 160 }, '点击仓库第 12 格的馒头并放到鼠标'),
       pointerEvent(700, 'click', { x: 515, y: 197 }, '点击背包第 0 格完成 typed 跨容器移动'),
     ],
     assert({ at }) {
@@ -519,8 +519,8 @@ export const HUD_CASES = [
       return {
         sourceWindowGeometry: root?.x === 0 && root?.y === 1_800
           && root?.width === 32_000 && root?.height === 40_000,
-        completeEightByEightGrid: first?.render.window.storage?.slots?.length === 64
-          && first?.nodes.filter((node) => /^storage\.slot\.\d+$/.test(node.id)).length === 64,
+        pagedWarehouseGrid: first?.render.window.storage?.slots?.length === 40
+          && first?.nodes.filter((node) => /^storage\.slot\.\d+$/.test(node.id)).length === 40,
         sourceAssetsLoaded: ['storage.panel', 'storage.gold-panel', 'storage.gold-icon']
           .every((id) => at(100)?.nodes.find((node) => node.id === id)
             ?.components?.image_asset_state === 'Loaded'),

@@ -1176,3 +1176,36 @@ fn secret_realm_wuxing_checks_ascension_before_charging_and_lands_in_open_space(
         }
     }
 }
+
+#[test]
+fn guide_land_scroll_uses_the_listed_entrance_without_bypassing_realm_access() {
+    let mut service = V3RuntimeService::without_storage();
+    let mut rng = SmallRng::seed_from_u64(17);
+    let mut hero = PlayerState {
+        name: "guide-test".into(),
+        life: 100,
+        gold: 50000,
+        ..Default::default()
+    };
+    let mut travel = |action, map: &str| {
+        service.handle_session_action(
+            &mut hero, 1_780_729_200_000, action, map, 0, 0, 0, 0, &mut rng,
+        )
+    };
+    let (state, _) = travel(V3ActionKind::Status, "");
+    let east = state
+        .map_recommendations
+        .iter()
+        .find(|m| m.map_name == "五行山东")
+        .expect("the east entrance is in the guide");
+    assert_eq!(east.track_code, 1);
+    assert!(east.land_scroll_selectable);
+    let (reply, target) = travel(V3ActionKind::LandScrollTravel, &east.map_name);
+    assert!(reply.ok);
+    assert_eq!(target, Some((east.map_name.clone(), east.entrance_x, east.entrance_y)));
+    for map in ["五行山山洞三", "太湖湖底"] {
+        let (reply, target) = travel(V3ActionKind::LandScrollTravel, map);
+        assert!(!reply.ok && target.is_none());
+    }
+    assert_eq!(hero.gold, 50000);
+}

@@ -91,9 +91,16 @@ export class FakeFacade implements FacadePort {
     let index = 0;
     return source.replace(/\$\{[^}]*\}/g, () => values[index++] ?? '');
   }
-  submit_registration(): void {
-    this.record('register');
-    this.transport.push(0);
+  registration_form(): string { this.record('register'); return 'form'; }
+  registration_answer(): void { this.record('registered'); }
+  take_catalogue(): undefined { return undefined; }
+  mailbox_open(): void {this.record('mail:open');}
+  mailbox_read(id: number): void {this.record('mail:read:' + id);}
+  mailbox_claim(id: number): void {this.record('mail:claim:' + id);}
+  mailbox_claim_all(): void {this.record('mail:all');}
+  quick_bar_assign(id: string, slot: number): boolean {
+    this.record('bind:' + id + ':' + slot);
+    return true;
   }
   open_character_create(): void {
     this.record('open-create');
@@ -170,6 +177,12 @@ export class FakeFacade implements FacadePort {
   talk_to_nearby(index: number): void {
     this.record(`talk:${index}`);
   }
+  refresh_guide(): void {
+    this.record('guide');
+  }
+  land_travel(name: string): void {
+    this.record(`land:${name}`);
+  }
   travel_to_portal(index: number): void {
     this.record(`portal:${index}`);
   }
@@ -221,8 +234,8 @@ export class FakeFacade implements FacadePort {
   unequip_item(slot: number): void {
     this.record(`unequip:${slot}`);
   }
-  drop_item(slot: number): void {
-    this.record(`drop:${slot}`);
+  discard_item(slot: number, guard: string, menu: boolean): void {
+    this.record((menu ? 'destroy:' : 'drop:') + slot + ':' + guard);
   }
   deposit_item(slot: number): void {
     this.record(`deposit:${slot}`);
@@ -283,6 +296,9 @@ export class FakeFacade implements FacadePort {
   }
   allocate_points(stat: number, points: number): void {
     this.record(`allocate_points:${stat}:${points}`);
+  }
+  store_batch(deposit: boolean, slots: Uint16Array, guards: BigUint64Array): void {
+    this.record(`batch:${deposit}:${slots.join(',')}:${guards.join(',')}`);
   }
   store_gold(deposit: boolean, amount: number): void {
     this.record(`store_gold:${deposit}:${amount}`);
@@ -584,6 +600,7 @@ export function fakePlay(fields: Partial<Record<string, unknown>> = {}): unknown
       map_loaded: false,
       map_npcs: [],
       nearby: [],
+      guide: [],
       portals: [],
       maps: [],
       browse_map: '',
@@ -603,7 +620,9 @@ export function fakePlay(fields: Partial<Record<string, unknown>> = {}): unknown
     }),
     social: fakeSocial(),
     notices: [],
-    chat: [],
+    chat: [], chat_kinds: [], chat_summaries: [], chat_sequence: 0,
+    learned: [], bindings: [],
+    mailbox: freeable({loaded: false, attention: false, unclaimed: 0, unread: 0, mail_ids: []}),
     map_asset: '',
     log: fakeLog(),
     welfare: fakeWelfare(),

@@ -16,7 +16,7 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
         }
         // 批量使用: `b` uses of the stack; the server stops at its end.
         "use_bag_many" => {
-            if let (Ok(bag_slot), Ok(quantity)) = (u8::try_from(cmd.a), u32::try_from(cmd.b)) {
+            if let (Ok(bag_slot), Ok(quantity)) = (u16::try_from(cmd.a), u32::try_from(cmd.b)) {
                 if quantity > 0 {
                     crate::play_sound("assets/ui/items/place.wav");
                     actions.push_typed(xlqy_app::ClientCommand::UseBagItems {
@@ -27,7 +27,7 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
             }
         }
         "equip_bag" => {
-            if let Ok(bag_slot) = u8::try_from(cmd.a) {
+            if let Ok(bag_slot) = u16::try_from(cmd.a) {
                 crate::play_sound("assets/ui/items/place.wav");
                 actions.push_typed(xlqy_app::ClientCommand::Equip { bag_slot });
             }
@@ -49,6 +49,22 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
             ui_events.push(ui::UiEvent::InventoryLockToggle {
                 locked: world.item_locked,
             });
+        }
+        "storage_batch" => {
+            let picks: Option<Vec<(u16, u64)>> = cmd
+                .arg
+                .split(',')
+                .map(|entry| {
+                    let (slot, guard) = entry.split_once(':')?;
+                    Some((slot.parse().ok()?, guard.parse().ok()?))
+                })
+                .collect();
+            if let (0 | 1, Some(picks)) = (cmd.a, picks) {
+                ui_events.push(ui::UiEvent::StoreBatch {
+                    deposit: cmd.a == 1,
+                    picks,
+                });
+            }
         }
         "storage_gold" => {
             let amount = i64::from(cmd.b).max(0);

@@ -7,6 +7,41 @@ use xlqy3_shared::models::{EntityInteraction, EntityKind, NpcTemplate, PlayerSta
 
 const BOSS_LIFE: i32 = 40_000;
 
+#[test]
+fn previewing_a_healed_monster_does_not_spend_another_measurement() {
+    let mut actor = Runtime::default();
+    let mut monster = gold_monster("boss", 32);
+    hurt(&mut monster, 100);
+    actor.begin_combat_attempts(&monster);
+    actor.source_attempt_count = 50;
+    monster.life += 10;
+    monster.team_damage += 1;
+    let previous = actor.combat_progress;
+    for _ in 0..2 {
+        assert!(matches!(
+            actor.combat_decision(&monster),
+            crate::assistant::combat_progress::CombatDecision::RestartMeasurement(_)
+        ));
+        assert_eq!(actor.combat_progress, previous);
+        assert_eq!(actor.source_attempt_count, 50);
+    }
+    assert!(!actor.apply_combat_limit(&monster));
+    assert_eq!(actor.source_attempt_count, 0);
+    assert_ne!(actor.combat_progress, previous);
+}
+
+#[test]
+fn checking_missing_attacks_does_not_advance_the_callback_count() {
+    let mut runtime = Runtime::default();
+    for count in 1..=5 {
+        assert_eq!(runtime.missing_attack_decision(true), (count, count == 5));
+        assert_eq!(runtime.missing_attack_decision(true), (count, count == 5));
+        assert_eq!(runtime.record_attack_availability(true), count == 5);
+    }
+    assert!(!runtime.record_attack_availability(false));
+    assert_eq!(runtime.missing_attack_decision(true), (1, false));
+}
+
 fn gold_monster(id: &str, x: u16) -> TargetObservation {
     let mut monster = target(id, "金怪", TargetCapability::Enemy, x);
     monster.monster_grade = 5;

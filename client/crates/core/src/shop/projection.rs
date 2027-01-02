@@ -30,7 +30,7 @@ pub struct ShopEntryView {
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct ShopCarriedBagItem {
-    pub bag_slot: u8,
+    pub bag_slot: u16,
     pub quantity: u16,
     pub item_name: String,
 }
@@ -114,7 +114,7 @@ pub fn project_shop(model: &UiModel, world: &WorldSnapshot) -> Option<ShopView> 
             return None;
         };
         Some(ShopCarriedBagItem {
-            bag_slot: u8::try_from(slot).ok()?,
+            bag_slot: u16::try_from(slot).ok()?,
             quantity: u16::try_from(carried.item.qty).ok()?,
             item_name: carried.item.name.clone(),
         })

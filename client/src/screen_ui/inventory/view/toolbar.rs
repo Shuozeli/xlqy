@@ -10,7 +10,7 @@ pub(super) fn draw_filter_strip(
     hovered_card: &mut Option<HoverCard>,
 ) {
     let s = frame.plane.scale;
-    // 6. Seamless bottom extension (y=394..444): single-row 8-pill filter strip + compact toolbar.
+    // 6. Seamless bottom extension (y=394..460): single-row 8-pill filter strip + compact toolbar.
     let ext_rect = frame.rect(
         layout::EXTENSION.0,
         layout::EXTENSION.1,
@@ -79,9 +79,9 @@ pub(super) fn draw_toolbar(
         hovered_card,
     ) {
         v3.item_bag_page = active_page.saturating_sub(1);
-        frame
-            .events
-            .push(UiEvent::BagPage((v3.item_bag_page.min(4)) as u32));
+        frame.events.push(UiEvent::BagPage(
+            (v3.item_bag_page as u32).min(xlqy_core::BAG_PAGE_COUNT - 1),
+        ));
     }
     let page_txt = format!("{}/{}", active_page + 1, total_pages);
     glass::text(
@@ -106,9 +106,9 @@ pub(super) fn draw_toolbar(
         hovered_card,
     ) {
         v3.item_bag_page = (active_page + 1).min(total_pages.saturating_sub(1));
-        frame
-            .events
-            .push(UiEvent::BagPage((v3.item_bag_page.min(4)) as u32));
+        frame.events.push(UiEvent::BagPage(
+            (v3.item_bag_page as u32).min(xlqy_core::BAG_PAGE_COUNT - 1),
+        ));
     }
 
     let search_rect = frame.rect(

@@ -214,7 +214,12 @@ fn in_improved_piece(place: u8, free: usize) -> (V3RuntimeService, PlayerState, 
     }
     let filler = test_items().new_slot("雪刃虎", 1).unwrap();
     let used = player.inventory.bag.len() - free;
-    player.inventory.bag[..used].fill(Some(filler));
+    player
+        .inventory
+        .bag
+        .iter_mut()
+        .take(used)
+        .for_each(|cell| *cell = Some(filler.clone()));
     let (service, uid) = owner(&player, &new, vec![affix("attack_pct", 2)]);
     (service, player, uid, slot)
 }
@@ -231,7 +236,7 @@ fn a_full_ordinary_bag_is_named_and_nothing_changes() {
 
         // Assert
         assert!(!worn && !state.ok);
-        assert_eq!(state.message, "普通背包已满（200/200），请先腾出一格");
+        assert_eq!(state.message, "普通背包已满（1000/1000），请先腾出一格");
         assert_eq!(player.inventory.bag, before.bag);
         assert_eq!(player.inventory.equip, before.equip);
         assert_eq!(service.players[&player.name].bag.equip_bag[0].item_uid, uid);
@@ -252,7 +257,7 @@ fn one_free_place_on_the_last_page_takes_the_old_piece_whole() {
         assert!(worn, "{place}: {}", state.message);
         let new = player.inventory.equip[slot].as_ref().unwrap();
         assert_eq!(new.innate_affixes, [affix("attack_pct", 2)]);
-        let returned = player.inventory.bag[199].clone().expect("the old piece");
+        let returned = player.inventory.bag[999].clone().expect("the old piece");
         // The number is given out when an item is worn.
         let source_instance_id = returned.source_instance_id;
         assert_eq!(returned, ItemSlot { source_instance_id, ..before });

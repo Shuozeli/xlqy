@@ -19,6 +19,7 @@ pub(crate) fn hash_items<H: Hasher>(h: &mut H, items: &[ui::ItemInstance]) {
     for it in items {
         (
             it.i,
+            it.discard_guard,
             &it.definition_id,
             &it.name,
             it.qty,

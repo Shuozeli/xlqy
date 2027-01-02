@@ -130,6 +130,7 @@ fn own_inventory_update_derives_classes_from_the_equipped_items() {
         ..Default::default()
     });
     let update = crate::decode::S2cKind::Inventory {
+        patch: None,
         bag: Vec::new(),
         quick_items: Vec::new(),
         equip: vec![item(5, 3), item(7, 4)],
@@ -160,6 +161,7 @@ fn own_inventory_update_derives_classes_from_the_equipped_items() {
 fn own_inventory_update_tracks_transformed_body_flag() {
     let mut world = xlqy_core::WorldSnapshot::default();
     let inv = |cloth_appearance| crate::decode::S2cKind::Inventory {
+        patch: None,
         bag: Vec::new(),
         quick_items: Vec::new(),
         equip: Vec::new(),

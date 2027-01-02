@@ -189,19 +189,20 @@ impl V3RuntimeService {
         }
         let mut rem = pulls - from_v3;
         if rem > 0 {
-            for slot in &mut player.inventory.bag {
+            for slot in player
+                .inventory
+                .bag
+                .matching_mut(|it| it.name == token_name && it.quantity > 0)
+            {
+                let it = slot.as_mut().unwrap();
+                let take = u64::from(it.quantity).min(rem);
+                it.quantity -= take as u16;
+                rem -= take;
+                if it.quantity == 0 {
+                    *slot = None;
+                }
                 if rem == 0 {
                     break;
-                }
-                if let Some(it) = slot {
-                    if it.name == token_name && it.quantity > 0 {
-                        let take = u64::from(it.quantity).min(rem);
-                        it.quantity -= take as u16;
-                        rem -= take;
-                        if it.quantity == 0 {
-                            *slot = None;
-                        }
-                    }
                 }
             }
         }

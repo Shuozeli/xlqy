@@ -33,6 +33,8 @@ server/deploy/online/deploy-online.sh \
 
 Use `--force` to restart when players are connected, which tells them in the game five minutes before ([admin-tool.md](admin-tool.md)) unless `--no-notice` skips the wait in an emergency; `activate.sh` backs up `/var/lib/xlqy/save.sqlite3` before switching `/opt/xlqy/current` and rolls back automatically if the health check fails.
 
+For a scheduled update, announce the window separately and use `--drain --no-notice` on an existing service. Add `--force` if players are connected. The usual short restart notice promises a fast reconnect. Drain mode requires Python 3, systemd journal access and a clean session save. It checks that the old process, listener and connections are gone, waits at least 120 seconds, and verifies the same stopped service before switching. A forced save, unexpected restart or failed verification blocks activation. On a failed health check it stops the new service for manual recovery. Keep a verified backup of all affected databases for schema upgrades.
+
 The unit file is installed only with `--setup`. A unit installed before the storage rename still sets `XLQY_REDIS_URL`, which the server accepts only as a temporary deprecated alias; deploy once with `--setup` to install the unit with `XLQY_STORAGE_URL`.
 
 ## 3. Web Graphical Client (`tools/web_assets/`)
@@ -89,7 +91,7 @@ Deploy `web-companion/dist/` to any static host with the response headers in `we
 3. **Package the Electron game app** with `node desktop/electron/package.js --app-only ...` (set `XLQY_SERVER_URL` to bake your online server URL).
    - Build `--client` with `cd client && trunk build --release --dist <dir>` so `client/Trunk.toml`'s `public_url = "/xlqy-bevy-native/"` is used (matching Electron's `CLIENT_ROUTE`). **Never** pass the `--public-url /` `.trunk` directory created by `tools/web_assets/build_web_client.sh` — Electron serves client assets only under `/xlqy-bevy-native/`, and `package.js` will reject mismatched `index.html` files.
    - Smoke-test the packaged app locally (confirming zero 404s and Bevy WASM startup past the loading bar) before building or publishing distribution manifests.
-4. **Build, sign, assemble, and verify the distribution tree** with `xlqy-dist` (`build` → `sign` → `keyset` → `channel` → `assemble` → `verify`), then deploy via `dist/deploy/deploy-pages.sh`.
+4. **Build, sign, assemble, and verify the distribution tree** with `xlqy-dist` (`build` → `sign` → `keyset` → `channel` → `assemble` → `verify`), then deploy via `dist/deploy/deploy-pages.sh`. For required mirrors, follow the [verified mirror release flow](../dist/deploy/README.md).
 5. **Optional offline full bundles:** run `launcher/release/make-offline-bundle.sh` to generate single-file archives combining the Setup launcher and all signed blobs for offline installation.
 
 ## 6. Client Error Reports (GlitchTip / Sentry protocol)

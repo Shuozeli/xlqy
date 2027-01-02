@@ -2,7 +2,7 @@
 
 use super::flight::JumpFlight;
 use super::model::{source_distance, JumpPose, JumpRefusal, JumpRequest, JUMP_MAX_DISTANCE};
-use crate::navigation::source_path::ObstacleClass;
+use crate::navigation::source_path::{ObstacleClass, CELL_HEIGHT, CELL_WIDTH};
 
 /// `CheckObst` samples the straight path every 8 source units.
 const PATH_STEP: usize = 8;
@@ -48,11 +48,24 @@ pub fn check_jump(
             request.from.1 + along * cos_y / 1000,
         ) == ObstacleClass::MapObstacle
     });
-    if path_blocked {
+    // Frame eight keeps the frame-seven offset. The clicked cell can be
+    // dry even when the actual landing cell is water or a single-cell island.
+    let flight = JumpFlight::new(request.from, request.dest).ok_or(JumpRefusal::NoDistance)?;
+    if path_blocked || !can_land(flight.landing(), |x, y| obstacle(x, y) == ObstacleClass::Passable) {
         return Err(JumpRefusal::Blocked);
     }
     if request.thew < i64::from(distance / 10) {
         return Err(JumpRefusal::Stamina);
     }
-    JumpFlight::new(request.from, request.dest).ok_or(JumpRefusal::NoDistance)
+    Ok(flight)
+}
+
+/// Both manual jumps and automatic routes need an on-foot exit.
+pub(crate) fn can_land((x, y): (i32, i32), open: impl Fn(i32, i32) -> bool) -> bool {
+    let (w, h) = (i32::from(CELL_WIDTH), i32::from(CELL_HEIGHT));
+    open(x, y) && [-w, 0, w].into_iter().any(|dx| {
+        [-h, 0, h].into_iter().any(|dy| {
+            (dx != 0 || dy != 0) && x + dx >= 0 && y + dy >= 0 && open(x + dx, y + dy)
+        })
+    })
 }

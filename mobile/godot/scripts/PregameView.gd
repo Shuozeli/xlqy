@@ -62,6 +62,8 @@ var outdated_reason_lbl: Label = null
 var update_view: Dictionary = {}
 var update_poll_sec := 0.0
 var update_lbl: Label = null
+var update_hint: Label = null
+var recheck_btn: Button = null
 var restart_in_sec := -1.0
 var last_session: Dictionary = {}
 # 单机版 (docs/mobile-redesign.md §15): progress while the local server starts.
@@ -112,11 +114,11 @@ func _process(delta: float) -> void:
 func _poll_logic_update() -> void:
 	var view: Dictionary = bridge.logic_update_view()
 	var phase := UIKit.s(view, "phase", "off")
-	var changed := phase != UIKit.s(update_view, "phase", "off")
+	var changed := view != update_view
 	update_view = view
-	if changed:
+	if changed and not last_session.is_empty():
 		sync_session(last_session)
-	elif update_lbl != null and is_instance_valid(update_lbl):
+	if changed and is_instance_valid(update_lbl):
 		update_lbl.text = _update_text()
 	if phase == "ready" and restart_in_sec < 0.0:
 		restart_in_sec = 1.2
@@ -129,6 +131,48 @@ func _update_text() -> String:
 			return "更新完成，正在重新启动游戏 …"
 		_:
 			return "正在检查更新 …"
+
+func _add_update_actions(parent: VBoxContainer) -> void:
+	update_hint = UIKit.wrap_label("", 13, UIKit.COL_TEXT, "version.how_to_update")
+	parent.add_child(update_hint)
+	recheck_btn = UIKit.btn("重新检测", "version.recheck", "gold", 14, 42.0)
+	recheck_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	recheck_btn.pressed.connect(_request_recheck)
+	parent.add_child(recheck_btn)
+
+func _request_recheck() -> void:
+	if recheck_btn.disabled:
+		return
+	# A fast failure can return exactly the same error between two polls.
+	# Show the tap immediately and let the next snapshot settle it.
+	update_view = update_view.merged({"phase": "checking", "error": ""}, true)
+	_refresh_update_actions(outdated_reason_lbl != null)
+	UIKit.act("session_recheck_version")
+
+func _refresh_update_actions(required: bool) -> void:
+	if update_hint == null:
+		return
+	var phase := UIKit.s(update_view, "phase", "off")
+	var checking := phase == "checking"
+	var failed := phase in ["failed", "apk_too_old", "rolled_back"]
+	update_hint.visible = required or checking or failed
+	recheck_btn.visible = required or failed
+	recheck_btn.disabled = checking
+	if checking:
+		update_hint.text = "正在检查更新，请稍候…"
+		return
+	if not update_hint.visible:
+		return
+	var reason := UIKit.s(update_view, "error", "")
+	if phase == "latest":
+		reason = "暂未找到兼容的更新，请稍后重新检测。"
+	elif phase == "off":
+		reason = "此客户端无法自动更新。"
+	elif reason.is_empty():
+		reason = "自动更新失败，请重新检测。"
+	if required:
+		reason += "\n手动更新请从 QQ 群下载新版安卓包覆盖安装，请勿卸载。"
+	update_hint.text = reason
 
 func _is_outdated_status(st: String) -> bool:
 	var s_trim := st.strip_edges()
@@ -164,6 +208,8 @@ func _offline_text(session: Dictionary) -> String:
 
 func sync_session(session: Dictionary) -> void:
 	last_session = session
+	if update_view.is_empty() and bridge != null:
+		update_view = bridge.logic_update_view()
 	var gate := UIKit.s(session, "versionGate", "checking")
 	var status_str := UIKit.s(session, "status", "")
 	var is_outdated := (gate == "outdated") or _is_outdated_status(status_str)
@@ -216,6 +262,7 @@ func sync_session(session: Dictionary) -> void:
 		_rebuild(mode, session)
 	else:
 		_refresh_live(mode, session)
+	_refresh_update_actions(mode == "outdated")
 
 ## A new account is told on the login page, until the login has news of its own.
 static func _status_text(session: Dictionary) -> String:
@@ -255,6 +302,9 @@ func _add_backdrop(bg_asset: String, root_hud_id: String = "") -> MarginContaine
 	create_name_edit = null
 	delete_edit = null
 	outdated_reason_lbl = null
+	update_lbl = null
+	update_hint = null
+	recheck_btn = null
 	current_hero_arch = ""
 
 	var base_bg := ColorRect.new()
@@ -409,7 +459,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		brand.add_theme_constant_override("separation", 8)
 		brand.add_child(UIKit.label("✦ 版本门禁保护", 12, UIKit.COL_GOLD))
 		brand.add_child(UIKit.label("仙侣奇缘 · 贰", 36, UIKit.COL_TEXT))
-		brand.add_child(UIKit.label("服务器已升级，请安装新版客户端", 13, UIKit.COL_MUTED))
+		brand.add_child(UIKit.label("更新客户端后即可连接服务器", 13, UIKit.COL_MUTED))
 		row.add_child(brand)
 
 		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 18, 16, "version.card")
@@ -432,15 +482,12 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		outdated_reason_lbl = UIKit.wrap_label(reason, 13, Color(1.0, 0.91, 0.63), "version.reason")
 		cv.add_child(outdated_reason_lbl)
 
-		# The APK is the whole game (docs/mobile-redesign.md §0): a new
-		# version is a new APK from the QQ group, never an in-app download.
-		cv.add_child(UIKit.wrap_label("请到 QQ 群下载最新的完整版安装包，覆盖安装后即可进入游戏。", 13, UIKit.COL_TEXT, "version.how_to_update"))
-		cv.add_child(UIKit.wrap_label("当前版本：%s" % rel, 11, UIKit.COL_MUTED))
-
-		var recheck_b := UIKit.btn("重新检测", "version.recheck", "gold", 14, 42.0)
-		recheck_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		recheck_b.pressed.connect(func() -> void: UIKit.act("session_recheck_version"))
-		cv.add_child(recheck_b)
+		var running := UIKit.i(update_view, "running_seq", 0)
+		var version := "安装包 %s" % rel
+		if running > 0:
+			version += " · 运行构建 %d" % running
+		cv.add_child(UIKit.wrap_label(version, 11, UIKit.COL_MUTED))
+		_add_update_actions(cv)
 		# 单机版 runs this build's own server: an outdated client still plays.
 		var off_o: Dictionary = session.get("offline", {})
 		if UIKit.b(off_o, "available", false):
@@ -470,6 +517,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		rel_row.add_child(UIKit.label(rel, 11, UIKit.COL_MUTED, "login.release_tag"))
 		rel_row.add_child(SettingsExtras.copy_log_key("login.copy_log", 38.0))
 		brand.add_child(rel_row)
+		_add_update_actions(brand)
 		row.add_child(brand)
 
 		var card := UIKit.card_panel(UIKit.COL_BG_CARD, UIKit.COL_GOLD, 12, 20, 16, "login.panel")

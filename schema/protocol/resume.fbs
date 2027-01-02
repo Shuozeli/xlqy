@@ -25,6 +25,7 @@ table C2sResume {
   // hash: no in-band S2cCatalogue. Absent (0) on older clients = the full
   // in-band S2cCatalogue, exactly as before.
   catalogue_hash: uint64;
+  inventory_deltas: bool;
 }
 
 table S2cResumeToken {

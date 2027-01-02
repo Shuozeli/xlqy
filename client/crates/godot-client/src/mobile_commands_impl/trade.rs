@@ -47,7 +47,7 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
             }
         }
         "trade_add" => {
-            if let Ok(bag_slot) = u8::try_from(cmd.a) {
+            if let Ok(bag_slot) = u16::try_from(cmd.a) {
                 let offer_slot = if cmd.b >= 0 {
                     u8::try_from(cmd.b).ok()
                 } else {

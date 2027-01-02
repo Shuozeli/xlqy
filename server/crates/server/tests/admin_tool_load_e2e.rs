@@ -84,14 +84,20 @@ fn copy_character(
     )?;
     let mut data: serde_json::Value = serde_json::from_str(&json)?;
     let record = full_record()?;
-    let bag = data["player"]["inventory"]["bag"]
-        .as_array_mut()
-        .context("bag")?;
-    let stack = bag[3].clone();
-    for (slot, id) in bag.iter_mut().zip(1_000..).take(usize::try_from(STACKS)?) {
-        *slot = stack.clone();
-        slot["source_instance_id"] = id.into();
+    let mut inventory: xlqy3_shared::models::Inventory =
+        serde_json::from_value(data["player"]["inventory"].take())?;
+    let stack = inventory.bag[3].clone().context("stack")?;
+    for (slot, id) in inventory
+        .bag
+        .iter_mut()
+        .zip(1_000..)
+        .take(usize::try_from(STACKS)?)
+    {
+        let mut item = stack.clone();
+        item.source_instance_id = id;
+        *slot = Some(item);
     }
+    data["player"]["inventory"] = serde_json::to_value(inventory)?;
     tx.execute_batch("CREATE TEMP TABLE copy AS SELECT * FROM accounts WHERE 0")?;
     tx.execute(
         "INSERT INTO copy SELECT * FROM accounts WHERE account = ?1",

@@ -10,9 +10,12 @@ fn source_value(value: u32) -> u16 {
 
 #[wasm_bindgen]
 impl WebFacade {
-    /// 注册: create the account with the edited 账号/密码, then log in.
-    pub fn submit_registration(&mut self) {
-        self.client.dispatch(WebUiEvent::SubmitRegistration);
+    pub fn registration_form(&self, qq: String, repeat: String) -> Result<String, String> {
+        self.client.registration_form(qq, repeat)
+    }
+
+    pub fn registration_answer(&self, status: u16, body: String) -> Result<(), String> {
+        xlqy_app::register_answer(Ok((status, body))).map(|_| ())
     }
 
     /// 创建角色 from the character list (ignored at four characters).

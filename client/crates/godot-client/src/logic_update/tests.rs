@@ -173,7 +173,7 @@ fn the_update_decision_skips_older_and_bad_versions() {
         [
             Plan::UpToDate,
             Plan::UpToDate,
-            Plan::UpToDate,
+            Plan::RolledBack,
             Plan::Activate(10),
             Plan::Install(10),
         ]
@@ -331,7 +331,7 @@ impl Drop for Site {
 }
 
 fn run(cfg: &Config, running: u64) -> (Phase, String) {
-    let shared = Shared::new(cfg.root.clone());
+    let shared = Shared::new();
     shared.finish(run_with(&shared, cfg, &DefaultTransport::new(), running));
     let view = shared.snapshot();
     (view.phase, view.error)
@@ -392,7 +392,7 @@ fn a_version_that_failed_to_boot_is_never_installed_again() {
     let (phase, _) = run(&cfg, 2);
 
     // Assert
-    assert_eq!(phase, Phase::Latest);
+    assert_eq!(phase, Phase::RolledBack);
     assert_eq!(BootRecord::load(&cfg.root).seq, 0);
 }
 
@@ -483,3 +483,6 @@ fn an_install_keeps_the_running_version_after_a_rollback() {
     let record = BootRecord::load(&cfg.root);
     assert_eq!((record.seq, record.fallback), (4, 2));
 }
+
+#[path = "retry_tests.rs"]
+mod retry_tests;

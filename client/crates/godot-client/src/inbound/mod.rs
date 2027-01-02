@@ -124,7 +124,7 @@ pub fn dispatch_s2c(frame: &[u8]) {
         event @ (xlqy_wire::S2cKind::PlayerRun { .. }
         | xlqy_wire::S2cKind::PlayerStand { .. }
         | xlqy_wire::S2cKind::PlayerSit { .. }) => dispatch_movement(&event),
-        event @ xlqy_wire::S2cKind::EnterMap { .. } => {
+        event if event.is_placement() => {
             if apply_world(&event) {
                 crate::runtime::inbox::begin_placement();
             }

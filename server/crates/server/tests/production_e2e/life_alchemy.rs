@@ -99,14 +99,15 @@ async fn make(
         client
             .send(C2sMsg::MoveItem {
                 from_container: ItemContainer::Bag,
-                from_slot: from as u8,
+                from_slot: from as u16,
                 to_container: ItemContainer::Craft,
-                to_slot: place as u8,
+                to_slot: place as u16,
             })
             .await?;
     }
     client
         .send(C2sMsg::Craft {
+            discard_guard: 0,
             action: ALCHEMY,
             recipe: recipe.into(),
             quantity: 1,

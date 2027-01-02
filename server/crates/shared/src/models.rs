@@ -4,6 +4,7 @@
 //! No xlqy2 code reused.
 
 use crate::shared_part::Shared;
+use crate::slot_pages::SlotPages;
 use crate::wu_xing::WuXing;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
@@ -948,7 +949,7 @@ pub enum ItemContainer {
     Cursor = 5,
     /// Source `m_SaleItem`, the durable 8 x 8 player-vending container.
     Sale = 6,
-    /// Source `m_StoreItem`, the durable 8 x 8 warehouse container.
+    /// Source `m_StoreItem`, the paged warehouse container.
     Store = 7,
     /// Source `m_TradeItem`, the persisted 24-slot direct-trade container.
     Trade = 8,
@@ -1413,6 +1414,31 @@ pub enum AscPath {
     Demon = 2,    // 修魔
 }
 
+impl ItemSlot {
+    /// Echoed only for optimistic concurrency. The durable item number stays server-side.
+    pub fn discard_guard(&self) -> u64 {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        if self.name.is_empty() {
+            return 0;
+        }
+        let mut h = DefaultHasher::new();
+        (
+            self.source_instance_id,
+            &self.name,
+            self.quantity,
+            self.enchant,
+            self.bound,
+            self.quality,
+            self.wear,
+            self.gem_count,
+            self.item_class,
+            self.appearance_flags,
+        )
+            .hash(&mut h);
+        h.finish().max(1)
+    }
+}
+
 // ── Item slot ─────────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -1609,12 +1635,16 @@ pub struct Inventory {
     #[serde(skip)]
     pub source_receipt_context: SourceReceiptContext,
     /// 10 equipment slots; None = empty.
-    pub equip: Shared<Vec<Option<ItemSlot>>>,
-    /// 200 product bag slots; the client presents these as five source-shaped
+    pub equip: Shared<SlotPages>,
+    /// 1000 product bag slots; the client presents these as 25 source-shaped
     /// 8×5 pages. None = empty.
-    pub bag: Shared<Vec<Option<ItemSlot>>>,
+    #[serde(
+        serialize_with = "crate::slot_pages::serialize_sparse",
+        deserialize_with = "crate::slot_pages::deserialize_sparse"
+    )]
+    pub bag: Shared<SlotPages>,
     /// 5 quick-item hotkey slots (`KmStatus::Init(..., 1, 5)`).
-    pub quick: Shared<Vec<Option<ItemSlot>>>,
+    pub quick: Shared<SlotPages>,
     /// Exact `m_CarryItem` linked-list traversal order, expressed as durable
     /// item identities rather than visual slot indices.
     #[serde(default)]
@@ -1627,7 +1657,7 @@ pub struct Inventory {
     pub next_source_instance_id: u64,
     /// 32 persisted source life-skill slots (`m_CombItem`).
     #[serde(default = "default_craft_slots")]
-    pub craft: Shared<Vec<Option<ItemSlot>>>,
+    pub craft: Shared<SlotPages>,
     /// Exact `m_CombItem` linked-list order: new nodes are appended with
     /// `AddTail` (GameMain.cpp:3028, 14862) and 分解/精炼/升级 take the list
     /// head. Older saves lack it and fall back to visual slot order.
@@ -1648,33 +1678,37 @@ pub struct Inventory {
     pub pending_pick_items: Shared<Vec<ItemSlot>>,
     /// 64 persisted source player-vending slots (`m_SaleItem`).
     #[serde(default = "default_sale_slots")]
-    pub sale: Shared<Vec<Option<ItemSlot>>>,
-    /// 64 persisted source warehouse slots (`m_StoreItem`).
+    pub sale: Shared<SlotPages>,
+    /// 2000 persisted warehouse slots (`m_StoreItem`).
     #[serde(default = "default_store_slots")]
-    pub store: Shared<Vec<Option<ItemSlot>>>,
+    #[serde(
+        serialize_with = "crate::slot_pages::serialize_sparse",
+        deserialize_with = "crate::slot_pages::deserialize_sparse"
+    )]
+    pub store: Shared<SlotPages>,
     /// 24 persisted source direct-trade slots (`m_TradeItem`).
     #[serde(default = "default_trade_slots")]
-    pub trade: Shared<Vec<Option<ItemSlot>>>,
+    pub trade: Shared<SlotPages>,
 }
 
-fn default_craft_slots() -> Shared<Vec<Option<ItemSlot>>> {
-    vec![None; Inventory::CRAFT_SLOTS].into()
+fn default_craft_slots() -> Shared<SlotPages> {
+    SlotPages::empty(Inventory::CRAFT_SLOTS).into()
 }
 
 const fn default_next_source_instance_id() -> u64 {
     1
 }
 
-fn default_sale_slots() -> Shared<Vec<Option<ItemSlot>>> {
-    vec![None; Inventory::SALE_SLOTS].into()
+fn default_sale_slots() -> Shared<SlotPages> {
+    SlotPages::empty(Inventory::SALE_SLOTS).into()
 }
 
-fn default_store_slots() -> Shared<Vec<Option<ItemSlot>>> {
-    vec![None; Inventory::STORE_SLOTS].into()
+fn default_store_slots() -> Shared<SlotPages> {
+    SlotPages::empty(Inventory::STORE_SLOTS).into()
 }
 
-fn default_trade_slots() -> Shared<Vec<Option<ItemSlot>>> {
-    vec![None; Inventory::TRADE_SLOTS].into()
+fn default_trade_slots() -> Shared<SlotPages> {
+    SlotPages::empty(Inventory::TRADE_SLOTS).into()
 }
 
 impl Default for Inventory {
@@ -1682,9 +1716,9 @@ impl Default for Inventory {
         Inventory {
             source_item_receipts: Vec::new(),
             source_receipt_context: SourceReceiptContext::default(),
-            equip: vec![None; 10].into(),
-            bag: vec![None; Inventory::BAG_SLOTS].into(),
-            quick: vec![None; 5].into(),
+            equip: SlotPages::empty(10).into(),
+            bag: SlotPages::empty(Inventory::BAG_SLOTS).into(),
+            quick: SlotPages::empty(5).into(),
             bag_traversal_order: Vec::new().into(),
             quick_traversal_order: Vec::new().into(),
             next_source_instance_id: default_next_source_instance_id(),
@@ -1726,32 +1760,32 @@ pub struct SourceItemReceipt {
 impl Inventory {
     pub const EQUIP_SLOTS: usize = 10;
     pub const BAG_PAGE_SLOTS: usize = 40;
-    /// Intentional product decision: the paging inventory UI shows five
-    /// 40-slot pages (200 bag slots). The original source bag (`Equip.cpp:154`)
-    /// has a single 40-slot page; keep this divergence deliberate and do not
-    /// "fix" it back to 40 without changing the paging UI design.
-    pub const BAG_PAGES: usize = 5;
+    /// Old saves are extended with empty slots, never repacked on load.
+    pub const BAG_PAGES: usize = 25;
     pub const BAG_SLOTS: usize = Self::BAG_PAGE_SLOTS * Self::BAG_PAGES;
     pub const QUICK_SLOTS: usize = 5;
     pub const CRAFT_SLOTS: usize = 32;
     pub const SALE_SLOTS: usize = 64;
-    pub const STORE_SLOTS: usize = 64;
+    pub const STORE_SLOTS: usize = 2000;
+    pub const STORE_BATCH_LIMIT: usize = 40;
     pub const TRADE_SLOTS: usize = 24;
 
     fn occupied_source_ids(&self) -> impl Iterator<Item = u64> + '_ {
-        self.equip
-            .iter()
-            .chain(&self.bag)
-            .chain(&self.quick)
-            .chain(&self.craft)
-            .chain(&self.sale)
-            .chain(&self.store)
-            .chain(&self.trade)
-            .flatten()
-            .chain(self.pending_pick_items.iter())
-            .chain(self.cursor.iter())
-            .map(|item| item.source_instance_id)
-            .filter(|id| *id != 0)
+        [
+            &self.equip,
+            &self.bag,
+            &self.quick,
+            &self.craft,
+            &self.sale,
+            &self.store,
+            &self.trade,
+        ]
+        .into_iter()
+        .flat_map(|s| s.items())
+        .chain(self.pending_pick_items.iter())
+        .chain(self.cursor.iter())
+        .map(|item| item.source_instance_id)
+        .filter(|id| *id != 0)
     }
 
     fn allocate_source_instance_id(next: &mut u64, used: &std::collections::HashSet<u64>) -> u64 {
@@ -1762,6 +1796,25 @@ impl Inventory {
             .expect("an in-memory inventory cannot exhaust every u64 item identity");
         *next = id.checked_add(1).unwrap_or(1);
         id
+    }
+
+    fn normalize_ids(
+        slots: &mut Shared<SlotPages>,
+        next: &mut u64,
+        used: &mut std::collections::HashSet<u64>,
+    ) -> bool {
+        let mut repair = Vec::new();
+        for (i, item) in slots.occupied() {
+            if item.source_instance_id == 0 || !used.insert(item.source_instance_id) {
+                let id = Self::allocate_source_instance_id(next, used);
+                used.insert(id);
+                repair.push((i, id));
+            }
+        }
+        for &(i, id) in &repair {
+            slots[i].as_mut().unwrap().source_instance_id = id;
+        }
+        !repair.is_empty()
     }
 
     fn normalize_slot_id(
@@ -1781,22 +1834,26 @@ impl Inventory {
         true
     }
 
-    fn normalize_container_order(slots: &[Option<ItemSlot>], order: &mut Vec<u64>) -> bool {
-        let before = order.clone();
-        let occupied: std::collections::HashSet<_> = slots
-            .iter()
-            .flatten()
-            .map(|item| item.source_instance_id)
-            .filter(|id| *id != 0)
-            .collect();
-        let mut seen = std::collections::HashSet::new();
-        order.retain(|id| occupied.contains(id) && seen.insert(*id));
-        for item in slots.iter().flatten() {
-            if item.source_instance_id != 0 && seen.insert(item.source_instance_id) {
-                order.push(item.source_instance_id);
-            }
+    fn order_matches(slots: &SlotPages, order: &[u64]) -> bool {
+        let mut remaining = std::collections::HashSet::with_capacity(order.len());
+        remaining.extend(slots.items().map(|it| it.source_instance_id));
+        remaining.len() == order.len() && order.iter().all(|id| remaining.remove(id))
+    }
+
+    fn normalize_container_order(slots: &SlotPages, order: &mut Shared<Vec<u64>>) -> bool {
+        if Self::order_matches(slots, order) {
+            return false;
         }
-        *order != before
+        let mut missing: std::collections::HashSet<_> =
+            slots.items().map(|it| it.source_instance_id).collect();
+        order.retain(|id| missing.remove(id));
+        order.extend(
+            slots
+                .items()
+                .map(|it| it.source_instance_id)
+                .filter(|id| missing.contains(id)),
+        );
+        true
     }
 
     /// Repair old or partially written inventory order without inventing
@@ -1815,18 +1872,22 @@ impl Inventory {
         }
 
         let mut used = std::collections::HashSet::new();
-        for slot in &mut self.equip {
-            changed |= Self::normalize_slot_id(slot, &mut self.next_source_instance_id, &mut used);
-        }
-        for slot in &mut self.bag {
-            changed |= Self::normalize_slot_id(slot, &mut self.next_source_instance_id, &mut used);
-        }
-        for slot in &mut self.quick {
-            changed |= Self::normalize_slot_id(slot, &mut self.next_source_instance_id, &mut used);
-        }
-        for slot in &mut self.craft {
-            changed |= Self::normalize_slot_id(slot, &mut self.next_source_instance_id, &mut used);
-        }
+        changed |= Self::normalize_ids(
+            &mut self.equip,
+            &mut self.next_source_instance_id,
+            &mut used,
+        );
+        changed |= Self::normalize_ids(&mut self.bag, &mut self.next_source_instance_id, &mut used);
+        changed |= Self::normalize_ids(
+            &mut self.quick,
+            &mut self.next_source_instance_id,
+            &mut used,
+        );
+        changed |= Self::normalize_ids(
+            &mut self.craft,
+            &mut self.next_source_instance_id,
+            &mut used,
+        );
         changed |= Self::normalize_slot_id(
             &mut self.cursor,
             &mut self.next_source_instance_id,
@@ -1841,15 +1902,18 @@ impl Inventory {
             used.insert(id);
             changed = true;
         }
-        for slot in &mut self.sale {
-            changed |= Self::normalize_slot_id(slot, &mut self.next_source_instance_id, &mut used);
-        }
-        for slot in &mut self.store {
-            changed |= Self::normalize_slot_id(slot, &mut self.next_source_instance_id, &mut used);
-        }
-        for slot in &mut self.trade {
-            changed |= Self::normalize_slot_id(slot, &mut self.next_source_instance_id, &mut used);
-        }
+        changed |=
+            Self::normalize_ids(&mut self.sale, &mut self.next_source_instance_id, &mut used);
+        changed |= Self::normalize_ids(
+            &mut self.store,
+            &mut self.next_source_instance_id,
+            &mut used,
+        );
+        changed |= Self::normalize_ids(
+            &mut self.trade,
+            &mut self.next_source_instance_id,
+            &mut used,
+        );
 
         changed |= Self::normalize_container_order(&self.bag, &mut self.bag_traversal_order);
         changed |= Self::normalize_container_order(&self.quick, &mut self.quick_traversal_order);
@@ -1868,104 +1932,66 @@ impl Inventory {
             return false;
         }
         let mut used = std::collections::HashSet::new();
-        let check_slot =
-            |slot: &Option<ItemSlot>, used: &mut std::collections::HashSet<u64>| -> bool {
-                let Some(item) = slot.as_ref() else {
-                    return true;
-                };
-                item.source_instance_id != 0 && used.insert(item.source_instance_id)
-            };
-        for slot in self.equip.iter() {
-            if !check_slot(slot, &mut used) {
-                return false;
-            }
-        }
-        for slot in self.bag.iter() {
-            if !check_slot(slot, &mut used) {
-                return false;
-            }
-        }
-        for slot in self.quick.iter() {
-            if !check_slot(slot, &mut used) {
-                return false;
-            }
-        }
-        for slot in self.craft.iter() {
-            if !check_slot(slot, &mut used) {
-                return false;
-            }
-        }
-        if !check_slot(&self.cursor, &mut used) {
-            return false;
-        }
-        for item in self.pending_pick_items.iter() {
+        for item in [
+            &self.equip,
+            &self.bag,
+            &self.quick,
+            &self.craft,
+            &self.sale,
+            &self.store,
+            &self.trade,
+        ]
+        .into_iter()
+        .flat_map(|s| s.items())
+        .chain(self.cursor.iter())
+        .chain(self.pending_pick_items.iter())
+        {
             if item.source_instance_id == 0 || !used.insert(item.source_instance_id) {
                 return false;
             }
         }
-        for slot in self.sale.iter() {
-            if !check_slot(slot, &mut used) {
-                return false;
-            }
-        }
-        for slot in self.store.iter() {
-            if !check_slot(slot, &mut used) {
-                return false;
-            }
-        }
-        for slot in self.trade.iter() {
-            if !check_slot(slot, &mut used) {
-                return false;
-            }
-        }
-
-        fn container_order_normalized(slots: &[Option<ItemSlot>], order: &[u64]) -> bool {
-            let mut present = std::collections::HashSet::new();
-            for item in slots.iter().flatten() {
-                if item.source_instance_id != 0 {
-                    present.insert(item.source_instance_id);
-                }
-            }
-            if order.len() != present.len() {
-                return false;
-            }
-            let mut seen = std::collections::HashSet::with_capacity(order.len());
-            for &id in order {
-                if !present.contains(&id) || !seen.insert(id) {
-                    return false;
-                }
-            }
-            true
-        }
-
-        container_order_normalized(&self.bag, &self.bag_traversal_order)
-            && container_order_normalized(&self.quick, &self.quick_traversal_order)
-            && container_order_normalized(&self.craft, &self.craft_traversal_order)
+        Self::order_matches(&self.bag, &self.bag_traversal_order)
+            && Self::order_matches(&self.quick, &self.quick_traversal_order)
+            && Self::order_matches(&self.craft, &self.craft_traversal_order)
     }
 
     pub fn has_source_item_order(&self) -> bool {
         self.source_item_order_normalized()
     }
 
-    fn ordered_indices(slots: &[Option<ItemSlot>], order: &[u64]) -> Vec<usize> {
+    fn ordered_indices(slots: &SlotPages, order: &[u64]) -> Vec<usize> {
+        // Script snapshots visit every online bag repeatedly. An absent
+        // traversal or fewer than two items cannot reorder visual slots.
+        let mut occupied = slots.occupied().map(|(index, _)| index);
+        if order.is_empty() {
+            return occupied.collect();
+        }
+        let Some(only) = occupied.next() else {
+            return Vec::new();
+        };
+        if occupied.next().is_none() {
+            return vec![only];
+        }
+
+        // Pop the first still unvisited occurrence for each id, even for
+        // legacy data with duplicate ids. Append all others in visual order.
+        let mut first = std::collections::HashMap::with_capacity(order.len());
+        let mut following = vec![None; slots.len()];
+        for (i, item) in slots.occupied().rev() {
+            following[i] = first.insert(item.source_instance_id, i);
+        }
         let mut visited = vec![false; slots.len()];
-        let mut indices = Vec::with_capacity(slots.iter().flatten().count());
+        let mut indices = Vec::with_capacity(first.len());
         for id in order.iter().copied().filter(|id| *id != 0) {
-            if let Some((index, _)) = slots.iter().enumerate().find(|(index, slot)| {
-                !visited[*index]
-                    && slot
-                        .as_ref()
-                        .is_some_and(|item| item.source_instance_id == id)
-            }) {
+            if let Some(index) = first.remove(&id) {
+                if let Some(next) = following[index] {
+                    first.insert(id, next);
+                }
                 visited[index] = true;
                 indices.push(index);
             }
         }
-        for (index, slot) in slots.iter().enumerate() {
-            if !visited[index] && slot.is_some() {
-                indices.push(index);
-            }
-        }
+        indices.extend(slots.occupied().map(|(i, _)| i).filter(|&i| !visited[i]));
         indices
     }
 
@@ -2116,7 +2142,7 @@ impl Inventory {
         // and source-shaped; `server::inventory::add_to_bag` additionally
         // validates the item identity against the catalogue.
         for index in next.source_ordered_bag_indices() {
-            let s = next.bag[index].as_mut().expect("ordered occupied bag slot");
+            let s = next.bag[index].as_ref().expect("ordered occupied bag slot");
             if s.kind >= 9
                 && slot.kind >= 9
                 && s.name == slot.name
@@ -2128,7 +2154,7 @@ impl Inventory {
                     .checked_add(slot.quantity)
                     .is_some_and(|quantity| quantity <= ITEM_STACK_LIMIT)
             {
-                s.quantity += slot.quantity;
+                next.bag[index].as_mut().unwrap().quantity += slot.quantity;
                 *self = next;
                 return true;
             }
@@ -2217,6 +2243,22 @@ mod inventory_order_tests {
                     .as_str()
             })
             .collect()
+    }
+
+    #[test]
+    fn sparse_traversal_preserves_visual_fallback_and_duplicate_id_order() {
+        let mut inventory = Inventory::default();
+        inventory.bag_traversal_order = vec![0, 40, 999, 40].into();
+        assert!(inventory.source_ordered_bag_indices().is_empty());
+        let last = inventory.bag.len() - 1;
+        inventory.bag[last] = Some(item("last", 70));
+        assert_eq!(inventory.source_ordered_bag_indices(), [last]);
+        inventory.bag[0] = Some(item("legacy", 0));
+        inventory.bag[5] = Some(item("first", 40));
+        inventory.bag[60] = Some(item("second", 40));
+        assert_eq!(inventory.source_ordered_bag_indices(), [5, 60, 0, last]);
+        inventory.bag_traversal_order.clear();
+        assert_eq!(inventory.source_ordered_bag_indices(), [0, 5, 60, last]);
     }
 
     #[test]
@@ -2390,6 +2432,7 @@ pub struct SkillEntry {
 /// Connection-local source crafting timer and selected operation.
 #[derive(Debug, Clone, Default)]
 pub struct PendingCraft {
+    pub discard_guard: u64,
     pub action: u8,
     pub recipe: String,
     pub ticks_remaining: u8,
@@ -2403,7 +2446,7 @@ pub struct PendingCraft {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingItemUse {
     pub container: ItemContainer,
-    pub slot: u8,
+    pub slot: u16,
     pub expected_item: ItemSlot,
     pub script_file: String,
     pub ticks_remaining: u8,
@@ -4633,35 +4676,40 @@ pub enum C2sMsg {
         invitation_id: String,
     },
     Equip {
-        bag_slot: u8,
+        bag_slot: u16,
     },
     Unequip {
         equip_slot: u8,
     },
     UseItem {
         container: ItemContainer,
-        slot: u8,
+        slot: u16,
     },
     /// 批量使用: `quantity` (two or more) uses of one stack in one command.
     UseItemMany {
         container: ItemContainer,
-        slot: u8,
+        slot: u16,
         quantity: u16,
     },
     MoveItem {
         from_container: ItemContainer,
-        from_slot: u8,
+        from_slot: u16,
         to_container: ItemContainer,
-        to_slot: u8,
+        to_slot: u16,
     },
     SortBag,
+    StoreBatch {
+        deposit: bool,
+        picks: Vec<(u16, u64)>,
+    },
     SplitItem {
-        from_slot: u8,
+        from_slot: u16,
         quantity: u16,
-        to_slot: u8,
+        to_slot: u16,
     },
     DropItem {
-        bag_slot: u8,
+        discard_guard: u64,
+        bag_slot: u16,
         quantity: u16,
     },
     OpenShop {
@@ -4680,7 +4728,7 @@ pub enum C2sMsg {
     SellItem {
         shop_id: String,
         npc_id: String,
-        bag_slot: u8,
+        bag_slot: u16,
         quantity: u16,
     },
     TransferStoreGold {
@@ -4693,15 +4741,16 @@ pub enum C2sMsg {
     ItemService {
         service: ItemService,
         container: ItemContainer,
-        slot: u8,
+        slot: u16,
         all_items: bool,
         shop_id: String,
         npc_id: String,
     },
     ItemCommand {
+        discard_guard: u64,
         command: ItemCommand,
         container: ItemContainer,
-        slot: u8,
+        slot: u16,
         value: String,
     },
     VendingCommand {
@@ -4721,11 +4770,12 @@ pub enum C2sMsg {
         command: TradeCommand,
         target_id: String,
         partner_name: String,
-        bag_slot: u8,
+        bag_slot: u16,
         offer_slot: u8,
         gold: u64,
     },
     Craft {
+        discard_guard: u64,
         action: u8,
         recipe: String,
         quantity: u8,
@@ -4897,7 +4947,7 @@ pub enum C2sMsg {
 
 impl C2sMsg {
     /// Every command's name, as [`C2sMsg::name`] gives it.
-    pub const NAMES: [&'static str; 110] = [
+    pub const NAMES: [&'static str; 111] = [
         "AssistantSnapshotRequest",
         "AssistantStatisticsRefresh",
         "AssistantStatisticsClear",
@@ -4956,6 +5006,7 @@ impl C2sMsg {
         "UseItem",
         "MoveItem",
         "SortBag",
+        "StoreBatch",
         "SplitItem",
         "DropItem",
         "OpenShop",
@@ -5073,6 +5124,7 @@ impl C2sMsg {
             Self::UseItemMany { .. } => "UseItem",
             Self::MoveItem { .. } => "MoveItem",
             Self::SortBag => "SortBag",
+            Self::StoreBatch { .. } => "StoreBatch",
             Self::SplitItem { .. } => "SplitItem",
             Self::DropItem { .. } => "DropItem",
             Self::OpenShop { .. } => "OpenShop",

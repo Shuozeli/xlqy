@@ -13,14 +13,12 @@ use crate::task_ir::{
 use crate::world::World;
 
 fn hero(name: &str) -> PlayerState {
-    let mut player = PlayerState {
+    PlayerState {
         name: name.into(),
         map: "global-item-trial".into(),
         level: 30,
         ..PlayerState::default()
-    };
-    player.inventory.bag = vec![None; 200].into();
-    player
+    }
 }
 
 fn intent(actor: &str, recipient: &str) -> TaskGlobalItemIntent {

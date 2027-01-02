@@ -149,6 +149,7 @@ const MAP_COMMANDS: &[&str] = &[
     "UseItem",
     "MoveItem",
     "SortBag",
+    "StoreBatch",
     "SplitItem",
     "DropItem",
     "OpenShop",
@@ -181,7 +182,7 @@ pub(crate) static COMMANDS: LazyLock<Registry<Handler>> = LazyLock::new(|| {
     // connection (stage 2c-2). Every client gates its sends by phase (the
     // Bevy client since its send gate, the phone and web companion clients
     // on their current connection's world), and clients from before that
-    // are refused at login (`LOGIN_VERSION` 2).
+    // are refused at login (`LOGIN_VERSION` 4).
     registry.out_of_phase(OutOfPhase::Disconnect);
     for &(name, phases, domain, handler) in SESSION_COMMANDS {
         registry.register(name, phases, domain, handler);

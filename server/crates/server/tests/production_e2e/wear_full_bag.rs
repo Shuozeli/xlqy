@@ -1,5 +1,5 @@
 //! 穿戴 and 出战 out of 3.0's own bag (百宝囊), against the production server:
-//! any free place of the 200 in the ordinary bag will do, on whichever page,
+//! any free place of the 1000 in the ordinary bag will do, on whichever page,
 //! and with none left the refusal names the bag that is full. The player's
 //! 百宝囊 is empty but for the piece itself, as after 一键回收.
 
@@ -22,7 +22,7 @@ const CHARACTER: &str = "人物背包甲";
 const FILLER: usize = 63;
 const HEAD: u8 = 0;
 const PET: &str = "冬之仙子";
-const FULL: &str = "普通背包已满（200/200），请先腾出一格";
+const FULL: &str = "普通背包已满（1000/1000），请先腾出一格";
 
 /// A 3.0 record with a sword worth keeping, one that 一键回收 takes, and a pet.
 fn record() -> Result<String> {
@@ -51,17 +51,17 @@ async fn serve(free: &[usize]) -> Result<ProductionServer> {
     let mut data = server
         .stored_player_envelope(ACCOUNT, CHARACTER)?
         .context("the character")?;
-    let bag = data["player"]["inventory"]["bag"]
-        .as_array_mut()
-        .context("bag")?;
-    let filler = bag[FILLER].clone();
-    for (place, id) in bag.iter_mut().zip(1_000..) {
-        *place = filler.clone();
-        place["source_instance_id"] = id.into();
+    let mut inventory: xlqy3_shared::models::Inventory =
+        serde_json::from_value(data["player"]["inventory"].take())?;
+    let filler = inventory.bag[FILLER].clone().context("filler")?;
+    for (i, place) in inventory.bag.iter_mut().enumerate() {
+        *place = (!free.contains(&i)).then(|| {
+            let mut item = filler.clone();
+            item.source_instance_id = (1000 + i) as u64;
+            item
+        });
     }
-    for place in free {
-        bag[*place] = serde_json::Value::Null;
-    }
+    data["player"]["inventory"] = serde_json::to_value(inventory)?;
     server.replace_stored_player_envelope(ACCOUNT, CHARACTER, &data)?;
     let file = server.storage_url.strip_prefix("sqlite://");
     Connection::open(file.context("storage url")?)?.execute(
@@ -140,8 +140,16 @@ async fn take_off_the_helmet(client: &mut ProductionClient) -> Result<(ActionRes
 #[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_a_free_place_on_any_page_is_enough_to_change_equipment() -> Result<()> {
     // The first, a middle and the last page; and the first page alone full.
-    let later_pages: Vec<usize> = (40..200).collect();
-    for free in [&[7][..], &[95], &[199], &later_pages] {
+    let later_pages: Vec<usize> = (40..1000).collect();
+    for free in [
+        &[7][..],
+        &[95],
+        &[199],
+        &[255],
+        &[256],
+        &[999],
+        &later_pages,
+    ] {
         // Arrange
         let (server, mut client) = play(free).await?;
 
@@ -159,7 +167,7 @@ async fn production_a_free_place_on_any_page_is_enough_to_change_equipment() -> 
 #[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_a_free_place_on_a_later_page_takes_what_is_taken_off() -> Result<()> {
     // Arrange
-    let (server, mut client) = play(&[199]).await?;
+    let (server, mut client) = play(&[999]).await?;
 
     // Act
     let (result, reason) = take_off_the_helmet(&mut client).await?;
@@ -177,10 +185,31 @@ async fn production_a_full_ordinary_bag_is_named_when_equipment_cannot_change() 
 
     // Act
     let refused = recycle_and_wear(&mut client).await?;
-    let pet = act(&mut client, V3ActionKind::Status, &format!("summon_pet:{PET}"), 0).await?;
+    let pet = act(
+        &mut client,
+        V3ActionKind::Status,
+        &format!("summon_pet:{PET}"),
+        0,
+    )
+    .await?;
     let helmet = take_off_the_helmet(&mut client).await?;
     let (bag_slot, quantity) = (95, 1);
-    client.send(C2sMsg::DropItem { bag_slot, quantity }).await?;
+    let mut data = server
+        .stored_player_envelope(ACCOUNT, CHARACTER)?
+        .context("save")?;
+    let inv: xlqy3_shared::models::Inventory =
+        serde_json::from_value(data["player"]["inventory"].take())?;
+    let discard_guard = inv.bag[usize::from(bag_slot)]
+        .as_ref()
+        .context("filler")?
+        .discard_guard();
+    client
+        .send(C2sMsg::DropItem {
+            discard_guard,
+            bag_slot,
+            quantity,
+        })
+        .await?;
     let gone = |message: &S2cMsg| matches!(message, S2cMsg::Inventory { inv, .. } if inv.bag[95].is_none());
     client.receive_until(gone).await?;
     let uid = refused.equips[0].item_uid;

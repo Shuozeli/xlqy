@@ -567,10 +567,7 @@ impl PlayerTaskHost<'_> {
             .ok_or_else(|| anyhow!("{HAND_IN} needs the item catalogue"))?;
         let mut bag = self.player.inventory.clone();
         for (spirit, ..) in SPIRITS {
-            let one = bag
-                .bag
-                .iter_mut()
-                .find(|slot| slot.as_ref().is_some_and(|item| item.name == spirit));
+            let one = bag.bag.matching_mut(|item| item.name == spirit).next();
             if let Some(slot) = one {
                 let item = slot.as_mut().expect("a spirit is in the slot");
                 item.quantity -= 1;

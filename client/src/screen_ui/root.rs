@@ -18,6 +18,7 @@ pub use source_plane::{SourcePlane, SourceRect};
 #[derive(Resource, Default)]
 pub struct ScreenUiRuntime {
     fonts_installed: bool,
+    minimap_placement: u64,
     pregame_images_may_be_loaded: bool,
     pub source_plane: Option<SourcePlane>,
     /// Populated by screen views with their real interactive bounds and
@@ -43,6 +44,15 @@ pub struct ScreenWorldBridge<'w> {
 }
 
 impl ScreenUiRuntime {
+    // EnterMap can replace the nearby actors without changing the map name.
+    // A right-dragged viewport still points at the old group of actors.
+    fn follow_placement(&mut self, revision: u64, model: &mut crate::ui::UiModel) {
+        if self.minimap_placement != revision {
+            self.minimap_placement = revision;
+            model.minimap_pan = None;
+        }
+    }
+
     fn entered_game_after_pregame(&mut self, is_game: bool) -> bool {
         if !is_game {
             self.pregame_images_may_be_loaded = true;
@@ -57,7 +67,7 @@ pub fn screen_frame(
     mut runtime: ResMut<ScreenUiRuntime>,
     mut capture: ResMut<ScreenInputCapture>,
     mut trace: ResMut<ScreenUiTrace>,
-    bridge: ScreenWorldBridge,
+    mut bridge: ScreenWorldBridge,
     mut events: ResMut<crate::game_ui::semantics::UiEventQueue>,
     preparation: Res<crate::preparation_lifecycle::CastPreparation>,
     timeline: Res<crate::clock::RenderTimeline>,
@@ -131,16 +141,16 @@ pub fn screen_frame(
     // A dropped link keeps the world and HUD usable under a small banner.
     let banner = super::standby::banner(connection, session.0.reconnect_message(), !world.char.name.is_empty());
     if (connection == crate::ConnStatus::Live || banner.is_some()) && !world.char.name.is_empty() {
+        let placement = crate::FBS_PLACEMENT_REVISION.load(std::sync::atomic::Ordering::Relaxed);
+        if runtime.minimap_placement != placement {
+            runtime.follow_placement(placement, &mut bridge.model.0);
+        }
         let view = crate::ui::build_view(&bridge.model.0, &world);
         let npc_search = view
             .windows_open
             .contains(&crate::ui::WindowId::NpcSearch)
             .then(|| crate::ui::project_npc_search(&bridge.model.0, &grid.npc_placements));
-        let mut location = super::hud::location::project(
-            &world,
-            &bridge.walker,
-            crate::FBS_PLACEMENT_REVISION.load(std::sync::atomic::Ordering::Relaxed),
-        );
+        let mut location = super::hud::location::project(&world, &bridge.walker, placement);
         let route = super::hud::minimap::search::RouteOwnership::of(&bridge.walker);
         minimap_search.settle(route);
         location.search = minimap_search

@@ -623,6 +623,9 @@ fn materialize_item(
         item.enchant = enchant;
         item.bound = bound;
         item.quality = quality;
+        if item.kind == 10 {
+            item.item_class = item_class;
+        }
         item
     };
     item.bound = bound;
@@ -1065,6 +1068,20 @@ mod tests {
     }
 
     #[test]
+    fn material_fixtures_preserve_legacy_grades_in_every_class() -> Result<()> {
+        let catalogue = ProductionReferenceCatalogue::load(&data_root())?;
+        for class in 0..=4 {
+            for grade in 0..=4 {
+                let stack = materialize_item(
+                    &catalogue.items, "兔毛", 15, 0, false, grade, class, 0, 0, 0,
+                )?;
+                assert_eq!((stack.item_class, stack.quality, stack.quantity), (class, grade, 15));
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
     fn durability_fixture_retains_source_maximum() -> Result<()> {
         // Arrange
         let mut declaration = xlqy3_test_world::parse(WORLD)?;
@@ -1306,7 +1323,10 @@ mod tests {
         let world = materialize(&declaration, &catalogue, &options())?;
         let receiver = &world.accounts[1].characters[0];
 
-        assert_eq!(receiver.inventory.bag.len(), 200);
+        assert_eq!(
+            receiver.inventory.bag.len(),
+            xlqy3_shared::models::Inventory::BAG_SLOTS
+        );
         assert!(receiver.inventory.bag.iter().all(Option::is_some));
         assert!(receiver
             .inventory

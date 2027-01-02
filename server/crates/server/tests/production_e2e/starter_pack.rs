@@ -43,12 +43,12 @@ impl Session {
         }
     }
 
-    fn bag_slot(&self, name: &str) -> Result<u8> {
+    fn bag_slot(&self, name: &str) -> Result<u16> {
         self.inventory
             .bag
             .iter()
             .position(|item| item.as_ref().is_some_and(|item| item.name == name))
-            .map(|slot| slot as u8)
+            .map(|slot| slot as u16)
             .ok_or_else(|| anyhow!("{name} is not in the bag: {:?}", self.names()))
     }
 

@@ -40,6 +40,7 @@ pub fn encode_login_with_catalogue(
     let m = p::C2sLogin::create(
         &mut b,
         &p::C2sLoginArgs {
+            inventory_deltas: true,
             account: Some(acc),
             password: Some(pw),
             version,
@@ -65,6 +66,7 @@ pub fn encode_register_localized(
     let m = p::C2sRegister::create(
         &mut b,
         &p::C2sRegisterArgs {
+            inventory_deltas: true,
             account: Some(acc),
             password: Some(pw),
             version,

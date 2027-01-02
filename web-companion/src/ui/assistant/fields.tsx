@@ -1,6 +1,6 @@
 // Small form fields for 挂机设置: text is committed to the facade on blur
 // (the draft lives in Rust); numbers are committed when they are numbers.
-import { NumberInput, Textarea, TextInput } from '@mantine/core';
+import { Textarea, TextInput } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 
 function useDraft(value: string) {
@@ -66,18 +66,27 @@ export function IntField({
   readonly width?: number;
   readonly onCommit: (value: number) => void;
 }) {
+  const { draft, setDraft, editing } = useDraft(String(value));
+  const valid = (text: string) => /^\d+$/.test(text) && Number.isSafeInteger(Number(text))
+    && Number(text) >= (min ?? 0) && Number(text) <= (max ?? 0xffff_ffff);
   return (
-    <NumberInput
+    <TextInput
       label={label}
-      value={value}
-      min={min}
-      max={max}
-      suffix={suffix}
+      inputMode="numeric"
+      value={draft}
+      rightSection={suffix}
       disabled={disabled}
-      allowDecimal={false}
+      error={draft !== '' && !valid(draft)}
       w={width ?? 110}
-      onChange={(next) => {
-        if (typeof next === 'number' && Number.isFinite(next)) onCommit(next);
+      onFocus={() => { editing.current = true; }}
+      onBlur={() => {
+        editing.current = false;
+        setDraft(String(value));
+      }}
+      onChange={(event) => {
+        const text = event.currentTarget.value;
+        setDraft(text);
+        if (valid(text)) onCommit(Number(text));
       }}
     />
   );

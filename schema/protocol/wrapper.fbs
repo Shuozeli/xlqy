@@ -154,6 +154,7 @@ union AnyC2s {
   C2sV3Action, // XLQY 3.0 gameplay actions (v3.fbs)
   C2sAssistantSnapshotRequest, // authoritative Assistant pull-on-open (assistant.fbs)
   C2sFeedback, // 问题反馈 (feedback.fbs)
+  C2sStoreBatch,
 }
 
 /// Single root table for all client-to-server messages.

@@ -86,6 +86,7 @@ pub struct Navigator {
     pub(super) pending: Option<PendingAction>,
     pub(super) run_active: bool,
     pub(super) tick_carry: f32,
+    pub(super) hold: crate::navigation::route_frame::RunHold,
     /// Run time since the last reported position (source periodic NM_SPC_POS).
     pub(super) checkpoint_elapsed: f32,
     /// The world projection's last placement. Accepted checkpoints do not

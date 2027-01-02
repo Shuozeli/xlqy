@@ -18,7 +18,7 @@ pub struct RunContext {
     pub mounted: bool,
 }
 
-fn send_run(walker: &Walker, destination: Vec2, speed: u8, out: &mut Outbox) {
+pub(crate) fn send_run(walker: &Walker, destination: Vec2, speed: u8, out: &mut Outbox) {
     let (x, y) = source_point(walker.pos);
     let (dest_x, dest_y) = source_point(destination);
     out.push(MoveCommand::Run {
@@ -59,6 +59,13 @@ pub fn request_walk_path(
         // KmNpc::DoRun only re-finds a path when not already in NPC_RUN, so
         // a retarget never passes through DoStand / a stand frame.
         send_run(walker, destination, context.speed, out);
+        if walker.target.is_some() {
+            let decision = walker.hold.retarget();
+            walker.hold = decision.next;
+            if decision.retry {
+                crate::send_move_checkpoint(walker, out);
+            }
+        }
         if walker.target.is_none() {
             // Still in NPC_RUN, waiting at a waypoint for an outstanding
             // server FindPath reply (no local grid): re-request from here to

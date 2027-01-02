@@ -309,34 +309,43 @@ fn start(s: &mut Sim, action: u8, items: u8) -> Vec<ServerAction> {
 }
 
 #[test]
-fn destroy_confirms_with_the_original_sentence_and_sends_an_empty_name() {
-    // Arrange
-    let mut s = sim();
-    start(&mut s, 20, 1);
-
-    // Act
-    let actions = reduce(&mut s.model, UiEvent::ModalConfirm);
-
-    // Assert: CombItem case 20, then BeginItem sends 合成 20 "".
-    assert!(matches!(
-        actions.as_slice(),
-        [ServerAction::Craft { action: 20, recipe, quantity: 1 }] if recipe.is_empty()
-    ));
-}
-
-#[test]
-fn destroy_shows_the_original_confirm_text() {
-    // Arrange
-    let mut s = sim();
-
-    // Act
-    start(&mut s, 20, 1);
-
-    // Assert
-    assert!(matches!(
-        &s.model.modal,
-        Some(xlqy_core::Modal::Confirm { msg, .. }) if msg == "确定开始销毁这个物品吗？"
-    ));
+fn destroy_confirms_the_displayed_stack_and_rechecks_before_sending() {
+    for replaced in [false, true] {
+        let mut s = sim();
+        let world = &mut s.backend.world;
+        world.craft = vec![ItemInstance {
+            i: 7,
+            name: "止血散".into(),
+            qty: 2,
+            discard_guard: 23,
+            ..Default::default()
+        }];
+        let start = UiEvent::StartCraft {
+            action: 20,
+            recipe: String::new(),
+            items: 1,
+        };
+        xlqy_core::reduce_with_world(&mut s.model, start, world);
+        assert!(
+            matches!(&s.model.modal, Some(xlqy_core::Modal::Confirm { msg, .. })
+            if msg.contains("止血散」×2") && msg.contains("永久删除"))
+        );
+        if replaced {
+            world.craft[0].discard_guard = 24;
+        }
+        let actions = xlqy_core::reduce_with_world(&mut s.model, UiEvent::ModalConfirm, world);
+        if replaced {
+            assert!(actions.is_empty());
+        } else {
+            assert_eq!(
+                actions,
+                [ServerAction::Discard {
+                    target: xlqy_core::DiscardTarget::Craft(7),
+                    guard: 23
+                }]
+            );
+        }
+    }
 }
 
 #[test]

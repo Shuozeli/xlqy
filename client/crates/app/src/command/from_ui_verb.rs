@@ -2,7 +2,7 @@
 //! allocation, bag moves, team, friend, trade and item commands.
 use xlqy_core::{EquipSlot, TradeAct};
 
-use super::from_ui_args::{argument_index, index, stat};
+use super::from_ui_args::{argument_index, index, inventory_index, stat};
 use super::{ClientCommand, CommandError, FriendRelationKind, TaskCommandKind, TeamCommand};
 
 pub(super) fn verb_command(
@@ -18,7 +18,7 @@ pub(super) fn verb_command(
             points: if idx == 0 { 1 } else { index(&verb, idx)? },
         }),
         "equip" => Ok(ClientCommand::Equip {
-            bag_slot: index(&verb, idx)?,
+            bag_slot: inventory_index(&verb, idx)?,
         }),
         "unequip" => {
             let raw = index(&verb, idx)?;
@@ -31,54 +31,45 @@ pub(super) fn verb_command(
         }
         "movebag" => Ok(ClientCommand::MoveBagItem {
             from: argument_index(&verb, &arg)?,
-            to: index(&verb, idx)?,
+            to: inventory_index(&verb, idx)?,
         }),
         "movetocraft" => Ok(ClientCommand::MoveItem {
             from_container: 1,
             from: argument_index(&verb, &arg)?,
             to_container: 4,
-            to: index(&verb, idx)?,
+            to: inventory_index(&verb, idx)?,
         }),
         "movefromcraft" => Ok(ClientCommand::MoveItem {
             from_container: 4,
             from: argument_index(&verb, &arg)?,
             to_container: 1,
-            to: index(&verb, idx)?,
+            to: inventory_index(&verb, idx)?,
         }),
         "movecraft" => Ok(ClientCommand::MoveItem {
             from_container: 4,
             from: argument_index(&verb, &arg)?,
             to_container: 4,
-            to: index(&verb, idx)?,
+            to: inventory_index(&verb, idx)?,
         }),
         "movefromcursor" => Ok(ClientCommand::MoveItem {
             from_container: 5,
             from: 0,
             to_container: 1,
-            to: index(&verb, idx)?,
+            to: inventory_index(&verb, idx)?,
         }),
         "movecursortocraft" => Ok(ClientCommand::MoveItem {
             from_container: 5,
             from: 0,
             to_container: 4,
-            to: index(&verb, idx)?,
+            to: inventory_index(&verb, idx)?,
         }),
         "sortbag" => Ok(ClientCommand::SortBag),
-        "drop" => Ok(ClientCommand::DropItem {
-            bag_slot: index(&verb, idx)?,
-            quantity: arg
-                .parse::<u16>()
-                .map_err(|_| CommandError::InvalidArgument {
-                    verb: verb.clone(),
-                    value: arg.clone(),
-                })?,
-        }),
         "use" => Ok(ClientCommand::UseBagItem {
-            bag_slot: index(&verb, idx)?,
+            bag_slot: inventory_index(&verb, idx)?,
         }),
         // 批量使用 input box. A number past the wire range means "all of it".
         "itemusemany" => Ok(ClientCommand::UseBagItems {
-            bag_slot: index(&verb, idx)?,
+            bag_slot: inventory_index(&verb, idx)?,
             quantity: arg
                 .trim()
                 .parse::<u32>()
@@ -198,32 +189,30 @@ pub(super) fn verb_command(
             target: arg,
         }),
         "itembind" => Ok(ClientCommand::ItemCommand {
+            discard_guard: 0,
             command: 1,
             container: 0,
-            slot: index(&verb, idx)?,
-            value: String::new(),
-        }),
-        "itemdestroy" => Ok(ClientCommand::ItemCommand {
-            command: 6,
-            container: 0,
-            slot: index(&verb, idx)?,
+            slot: inventory_index(&verb, idx)?,
             value: String::new(),
         }),
         "itemrenamepet" if !arg.is_empty() => Ok(ClientCommand::ItemCommand {
+            discard_guard: 0,
             command: 2,
             container: 0,
-            slot: index(&verb, idx)?,
+            slot: inventory_index(&verb, idx)?,
             value: arg,
         }),
         // An empty 加锁 password permanently removes the lock
         // (RecvLockItem, GameMain.cpp:11486-11494).
         "itemlock" => Ok(ClientCommand::ItemCommand {
+            discard_guard: 0,
             command: 3,
             container: 0,
             slot: 0,
             value: arg,
         }),
         "itemunlock" if !arg.is_empty() => Ok(ClientCommand::ItemCommand {
+            discard_guard: 0,
             command: 4,
             container: 0,
             slot: 0,

@@ -7,9 +7,9 @@ use xlqy_core::{ServerAction, SlotRef};
 use super::Panel;
 use crate::WebClient;
 
-/// Source `m_StoreItem` (8 x 8) and the remake's paged bag (5 x 40).
-pub const STORE_SLOTS: u32 = 64;
-pub const BAG_SLOTS: u32 = 200;
+/// Capacities shared by the warehouse and bag panels.
+pub const STORE_SLOTS: u32 = xlqy_core::STORE_SLOT_COUNT;
+pub const BAG_SLOTS: u32 = xlqy_core::BAG_SLOT_COUNT;
 
 /// A text-client item intent.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -23,9 +23,15 @@ pub enum ItemAction {
     Unequip {
         equip_slot: u32,
     },
-    /// Destroy the whole stack (source DropItem confirm).
-    Drop {
+    /// Guard is captured before opening the drawer's confirmation.
+    Discard {
         bag_slot: u32,
+        guard: u64,
+        menu: bool,
+    },
+    StoreBatch {
+        deposit: bool,
+        picks: Vec<(u16, u64)>,
     },
     Deposit {
         bag_slot: u32,
@@ -92,13 +98,33 @@ impl WebClient {
             ItemAction::Use { bag_slot } => act("use", String::new(), bag_slot),
             ItemAction::Equip { bag_slot } => act("equip", String::new(), bag_slot),
             ItemAction::Unequip { equip_slot } => act("unequip", String::new(), equip_slot),
-            ItemAction::Drop { bag_slot } => {
+            ItemAction::Discard {
+                bag_slot,
+                guard,
+                menu,
+            } => {
                 let item = world
                     .bag
                     .iter()
                     .find(|item| item.i == i64::from(bag_slot) && !item.name.is_empty())
                     .ok_or(xlqy_core::tr!("这一格没有物品"))?;
-                act("drop", item.qty.max(1).to_string(), bag_slot)
+                if guard == 0 || item.discard_guard == 0 {
+                    return Err(xlqy_core::tr!("物品信息未同步，请更新客户端并重新登录。").into());
+                }
+                if guard != item.discard_guard {
+                    return Err(xlqy_core::tr!("物品已变化，请重新确认").into());
+                }
+                let slot = u16::try_from(bag_slot).map_err(|_| xlqy_core::tr!("无效的格子"))?;
+                let target = if menu {
+                    xlqy_core::DiscardTarget::Menu(slot)
+                } else {
+                    xlqy_core::DiscardTarget::Drop {
+                        slot,
+                        quantity: u16::try_from(item.qty)
+                            .map_err(|_| xlqy_core::tr!("数量无效"))?,
+                    }
+                };
+                ServerAction::Discard { target, guard }
             }
             ItemAction::Deposit { bag_slot } => {
                 if !matches!(self.game.panel, Panel::Warehouse { .. }) {
@@ -164,7 +190,7 @@ impl WebClient {
                 ServerAction::SellItem {
                     shop_id: shop.shop_id.clone(),
                     npc_id: shop.npc_id.clone(),
-                    bag_slot: u8::try_from(bag_slot).map_err(|_| xlqy_core::tr!("无效的格子"))?,
+                    bag_slot: u16::try_from(bag_slot).map_err(|_| xlqy_core::tr!("无效的格子"))?,
                     quantity: u16::try_from(quantity).unwrap_or(u16::MAX),
                 }
             }

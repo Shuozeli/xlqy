@@ -75,7 +75,7 @@ phone = ""
 phone_verbs = []
 phone_commands = []
 status = "not_needed"
-note = "拖动是为了看小地图边上看不到的地方；手机点小地图就打开整张地图，“缩放”也有全图。"
+note = "电脑拖动查看远处，传送后重新以角色为中心。手机点小地图打开整张地图。"
 tests = []
 
 [[feature]]

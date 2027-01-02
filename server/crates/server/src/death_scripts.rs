@@ -568,6 +568,22 @@ impl SourceDeathScriptCatalogue {
         &mut self.state.variables
     }
 
+    pub(crate) fn task_reward_key(
+        player_name: &str,
+        task_name: &str,
+        [exp, numen, gold, fame]: [i32; 4],
+    ) -> String {
+        format!("{player_name}\u{0}{task_name}\u{0}{exp}\u{0}{numen}\u{0}{gold}\u{0}{fame}")
+    }
+
+    pub(crate) fn has_task_reward(&self, key: &str) -> bool {
+        self.state.reward_log.contains(key)
+    }
+
+    pub(crate) fn record_task_reward_key(&mut self, key: String) -> bool {
+        self.state.reward_log.insert(key)
+    }
+
     /// Selected `TMainForm::AddTaskLog` duplicate-reward key. The Windows
     /// list is process-wide and shared by ordinary task and NPC death scripts.
     pub(crate) fn record_task_reward(
@@ -579,9 +595,8 @@ impl SourceDeathScriptCatalogue {
         gold: i32,
         fame: i32,
     ) -> bool {
-        let key =
-            format!("{player_name}\u{0}{task_name}\u{0}{exp}\u{0}{numen}\u{0}{gold}\u{0}{fame}");
-        self.state.reward_log.insert(key)
+        let key = Self::task_reward_key(player_name, task_name, [exp, numen, gold, fame]);
+        self.record_task_reward_key(key)
     }
 
     /// Source `ClearTaskLog` removes every global reward node whose serialized

@@ -14,7 +14,7 @@ const viewport = { width: 1280, height: 800 };
 const allCases = [
   ['world', '世界、地图、角色与 HUD', null],
   ['character', '角色属性', 'Character'],
-  ['inventory', '装备与 200 格背包', 'Inventory'],
+  ['inventory', '装备与 1000 格背包', 'Inventory'],
   ['skills', '战斗技能', 'Skill'],
   ['life-skills', '生活技能', 'LifeSkill'],
   ['trade', '交易', 'Trade'],

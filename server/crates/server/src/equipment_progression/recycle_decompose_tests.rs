@@ -76,6 +76,17 @@ fn decompose_all_turns_eligible_bag_equipment_into_its_source_materials() {
 }
 
 #[test]
+fn batch_decomposition_keeps_class_and_groups_material_quality() {
+    let mut item = blade(1);
+    item.quality = 3;
+    let mut player = player_with(vec![item]);
+    let result = decompose_all(ctx(), &mut player, &mut StdRng::seed_from_u64(7));
+    assert_eq!(result.decomposed, 1);
+    let output = player.inventory.bag.iter().flatten().next().unwrap();
+    assert_eq!((output.kind, output.item_class, output.quality), (10, 1, 2));
+}
+
+#[test]
 fn protected_artifact_and_underlevel_equipment_is_kept() {
     // Arrange
     let mut bound = blade(1);

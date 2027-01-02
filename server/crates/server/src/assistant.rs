@@ -856,14 +856,20 @@ impl Runtime {
     /// Count the callbacks of a run without an attack skill. The default
     /// skills are loaded only after a few, so that a player who is moving
     /// skills around his bar can finish.
-    pub(crate) fn attack_stays_missing(&mut self, missing: bool) -> bool {
+    fn missing_attack_decision(&self, missing: bool) -> (u8, bool) {
         const PATIENCE: u8 = 5;
-        self.callbacks_without_attack = if missing {
+        let next = if missing {
             self.callbacks_without_attack.saturating_add(1)
         } else {
             0
         };
-        self.callbacks_without_attack >= PATIENCE
+        (next, next >= PATIENCE)
+    }
+
+    pub(crate) fn record_attack_availability(&mut self, missing: bool) -> bool {
+        let (next, load_defaults) = self.missing_attack_decision(missing);
+        self.callbacks_without_attack = next;
+        load_defaults
     }
 
     pub fn update_config(&mut self, config: Config) -> Result<Vec<Intent>, ConfigError> {
@@ -1282,7 +1288,7 @@ impl Runtime {
                     if player.has_living_companions {
                         prelude.push(self.direct_companions(player, target, skills));
                     }
-                    if self.combat_attempts_exhausted(target) {
+                    if self.apply_combat_limit(target) {
                         prelude.push(self.release_companions(player, target));
                         self.exhaust_combat_target(&target.entity_id);
                     } else {
@@ -4646,7 +4652,7 @@ mod tests {
     fn rejected_manual_item_use_does_not_stop_the_assistant_before_validation() {
         assert_command_preserves_active_assistant(C2sMsg::UseItem {
             container: xlqy3_shared::models::ItemContainer::Unspecified,
-            slot: u8::MAX,
+            slot: u16::MAX,
         });
     }
 

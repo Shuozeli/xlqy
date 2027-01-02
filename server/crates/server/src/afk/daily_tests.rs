@@ -492,9 +492,15 @@ fn bound_and_expired_items_are_neither_counted_nor_taken() {
     // Assert
     assert!(refused.is_err());
     assert!(accepted.is_ok());
-    let left: Vec<_> = enough.inventory.bag[..2]
+    let left: Vec<_> = enough
+        .inventory
+        .bag
         .iter()
-        .map(|slot| slot.as_ref().map(|item| (item.bound, item.expires_at_day, item.quantity)))
+        .take(2)
+        .map(|slot| {
+            slot.as_ref()
+                .map(|item| (item.bound, item.expires_at_day, item.quantity))
+        })
         .collect();
     assert_eq!(left, [Some((true, 0, 10)), Some((false, DAY - 1, 10))]);
 }

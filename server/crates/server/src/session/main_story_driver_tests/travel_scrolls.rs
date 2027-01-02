@@ -56,7 +56,7 @@ async fn click(story: &mut Story, item: &str) -> Vec<S2cMsg> {
     story.player.effects.item_use_cooldown = 0;
     let use_item = C2sMsg::UseItem {
         container: ItemContainer::Bag,
-        slot: slot.expect("the item") as u8,
+        slot: slot.expect("the item") as u16,
     };
     story.send(use_item).await
 }

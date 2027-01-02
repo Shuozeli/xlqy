@@ -37,7 +37,7 @@ struct Staged {
 /// the command's own turn and transaction.
 pub(super) struct ItemBatch {
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
     quantity: u16,
     /// The stack before the first use.
     started: Option<ItemSlot>,
@@ -49,7 +49,7 @@ pub(super) struct ItemBatch {
 }
 
 impl ItemBatch {
-    pub(super) fn new(container: ItemContainer, slot: u8, quantity: u16) -> Self {
+    pub(super) fn new(container: ItemContainer, slot: u16, quantity: u16) -> Self {
         Self {
             container,
             slot,
@@ -236,7 +236,7 @@ impl ItemBatch {
     }
 }
 
-fn stack(player: &PlayerState, container: ItemContainer, slot: u8) -> Option<&ItemSlot> {
+fn stack(player: &PlayerState, container: ItemContainer, slot: u16) -> Option<&ItemSlot> {
     match container {
         ItemContainer::Bag => &player.inventory.bag,
         ItemContainer::Quick => &player.inventory.quick,

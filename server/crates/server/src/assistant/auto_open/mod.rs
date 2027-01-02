@@ -25,7 +25,7 @@ pub(crate) const PACKAGE_PRIORITY: [&str; 11] = [
 /// hard-coded source priority; `GetItem` checks bag before quick slots for each
 /// name. `m_CarryItem.GetCount()` is occupied bag entries, not quantities.
 /// The source gate `> 40` (Assistant.cpp:999) is the whole original bag
-/// (Equip.cpp:154), so it is compared with the 200-slot bag here.
+/// (Equip.cpp:154), so it is compared with the ordinary bag here.
 pub(crate) fn select(enabled: bool, inventory: &Inventory) -> Option<Selection> {
     if !enabled || inventory.bag.iter().flatten().count() > Inventory::BAG_SLOTS {
         return None;

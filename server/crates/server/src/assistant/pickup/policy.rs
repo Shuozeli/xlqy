@@ -4,7 +4,7 @@ use super::super::{
 
 /// `AutoPickItem` skips while `m_CarryItem.GetCount() > 40` (Assistant.cpp:1032),
 /// where 40 is the whole original carry bag (Equip.cpp:154). The gate is "more
-/// entries than the bag holds", so it scales with the 200-slot bag.
+/// entries than the bag holds", so it scales with the ordinary bag.
 const SOURCE_BAG_GATE: usize = xlqy3_shared::models::Inventory::BAG_SLOTS;
 
 impl Runtime {

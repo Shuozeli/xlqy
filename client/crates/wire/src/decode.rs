@@ -18,6 +18,8 @@ use xlqy_core::{
 
 mod control_timers;
 mod item_instance;
+mod inventory;
+pub use inventory::InventoryPatch;
 mod open_requests;
 mod player_overlay;
 mod shop_entry;
@@ -1492,6 +1494,7 @@ pub fn encode_login(
     let m = p::C2sLogin::create(
         &mut b,
         &p::C2sLoginArgs {
+            inventory_deltas: true,
             account: Some(acc),
             password: Some(pw),
             version,
@@ -1662,7 +1665,7 @@ pub fn encode_alloc_stat(stat: &str, points: i32) -> Vec<u8> {
     finish_c2s(b, p::AnyC2s::C2sAllocStat, m.as_union_value())
 }
 
-pub fn encode_equip(bag_slot: u8) -> Vec<u8> {
+pub fn encode_equip(bag_slot: u16) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let m = p::C2sEquip::create(&mut b, &p::C2sEquipArgs { bag_slot });
     finish_c2s(b, p::AnyC2s::C2sEquip, m.as_union_value())
@@ -1674,7 +1677,7 @@ pub fn encode_unequip(equip_slot: u8) -> Vec<u8> {
     finish_c2s(b, p::AnyC2s::C2sUnequip, m.as_union_value())
 }
 
-pub fn encode_move_bag_item(from_slot: u8, to_slot: u8) -> Vec<u8> {
+pub fn encode_move_bag_item(from_slot: u16, to_slot: u16) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let m = p::C2sMoveItem::create(
         &mut b,
@@ -1690,9 +1693,9 @@ pub fn encode_move_bag_item(from_slot: u8, to_slot: u8) -> Vec<u8> {
 
 pub fn encode_move_item(
     from_container: u8,
-    from_slot: u8,
+    from_slot: u16,
     to_container: u8,
-    to_slot: u8,
+    to_slot: u16,
 ) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let message = p::C2sMoveItem::create(
@@ -1750,7 +1753,7 @@ pub fn encode_buy_item(shop_id: &str, npc_id: &str, item_name: &str, quantity: u
     finish_c2s(builder, p::AnyC2s::C2sBuyItem, message.as_union_value())
 }
 
-pub fn encode_sell_item(shop_id: &str, npc_id: &str, bag_slot: u8, quantity: u16) -> Vec<u8> {
+pub fn encode_sell_item(shop_id: &str, npc_id: &str, bag_slot: u16, quantity: u16) -> Vec<u8> {
     let mut builder = FlatBufferBuilder::new();
     let shop_id = builder.create_string(shop_id);
     let npc_id = builder.create_string(npc_id);
@@ -1820,7 +1823,7 @@ pub fn encode_buy_vending_item(
 pub fn encode_item_service(
     service: ShopItemService,
     container: u8,
-    slot: u8,
+    slot: u16,
     all_items: bool,
     shop_id: &str,
     npc_id: &str,
@@ -1845,12 +1848,13 @@ pub fn encode_item_service(
     finish_c2s(builder, p::AnyC2s::C2sItemService, message.as_union_value())
 }
 
-pub fn encode_craft(action: u8, recipe: &str, quantity: u8) -> Vec<u8> {
+pub fn encode_craft(action: u8, recipe: &str, quantity: u8, discard_guard: u64) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let recipe = b.create_string(recipe);
     let message = p::C2sCraft::create(
         &mut b,
         &p::C2sCraftArgs {
+            discard_guard,
             action,
             recipe: Some(recipe),
             quantity,
@@ -1875,9 +1879,16 @@ pub fn encode_craft_prompt(action: u8) -> Vec<u8> {
     finish_c2s(b, p::AnyC2s::C2sCraft, message.as_union_value())
 }
 
-pub fn encode_drop_item(bag_slot: u8, quantity: u16) -> Vec<u8> {
+pub fn encode_drop_item(bag_slot: u16, quantity: u16, discard_guard: u64) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
-    let m = p::C2sDropItem::create(&mut b, &p::C2sDropItemArgs { bag_slot, quantity });
+    let m = p::C2sDropItem::create(
+        &mut b,
+        &p::C2sDropItemArgs {
+            bag_slot,
+            quantity,
+            discard_guard,
+        },
+    );
     finish_c2s(b, p::AnyC2s::C2sDropItem, m.as_union_value())
 }
 
@@ -1887,7 +1898,7 @@ pub fn encode_sort_bag() -> Vec<u8> {
     finish_c2s(b, p::AnyC2s::C2sSortBag, m.as_union_value())
 }
 
-pub fn encode_split_item(from_slot: u8, quantity: u16, to_slot: u8) -> Vec<u8> {
+pub fn encode_split_item(from_slot: u16, quantity: u16, to_slot: u16) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let args = p::C2sSplitItemArgs {
         from_slot,
@@ -1898,7 +1909,13 @@ pub fn encode_split_item(from_slot: u8, quantity: u16, to_slot: u8) -> Vec<u8> {
     finish_c2s(b, p::AnyC2s::C2sSplitItem, m.as_union_value())
 }
 
-pub fn encode_item_command(command: u8, container: u8, slot: u8, value: &str) -> Vec<u8> {
+pub fn encode_item_command(
+    command: u8,
+    container: u8,
+    slot: u16,
+    value: &str,
+    discard_guard: u64,
+) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let value = (!value.is_empty()).then(|| b.create_string(value));
     let cmd = match command {
@@ -1918,6 +1935,7 @@ pub fn encode_item_command(command: u8, container: u8, slot: u8, value: &str) ->
     let m = p::C2sItemCommand::create(
         &mut b,
         &p::C2sItemCommandArgs {
+            discard_guard,
             command: cmd,
             container: cont,
             slot,
@@ -1927,12 +1945,12 @@ pub fn encode_item_command(command: u8, container: u8, slot: u8, value: &str) ->
     finish_c2s(b, p::AnyC2s::C2sItemCommand, m.as_union_value())
 }
 
-pub fn encode_use_bag_item(slot: u8) -> Vec<u8> {
+pub fn encode_use_bag_item(slot: u16) -> Vec<u8> {
     encode_use_bag_items(slot, 1)
 }
 
 /// 批量使用: use `quantity` of the stack in one command.
-pub fn encode_use_bag_items(slot: u8, quantity: u16) -> Vec<u8> {
+pub fn encode_use_bag_items(slot: u16, quantity: u16) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let m = p::C2sUseItem::create(
         &mut b,
@@ -1950,7 +1968,7 @@ pub fn encode_use_quick_item(slot: u8) -> Vec<u8> {
     let m = p::C2sUseItem::create(
         &mut b,
         &p::C2sUseItemArgs {
-            slot,
+            slot: u16::from(slot),
             container: p::ItemContainer::Quick,
             quantity: 1,
         },
@@ -2865,24 +2883,45 @@ pub fn encode_client_command(command: &ClientCommand) -> Vec<u8> {
             expected_unit_price,
         } => encode_buy_vending_item(seller_id, *slot, *quantity, *expected_unit_price),
         ClientCommand::Craft {
+            discard_guard,
             action,
             recipe,
             quantity,
-        } => encode_craft(*action, recipe, *quantity),
+        } => encode_craft(*action, recipe, *quantity, *discard_guard),
         ClientCommand::CraftPrompt { action } => encode_craft_prompt(*action),
         ClientCommand::SortBag => encode_sort_bag(),
+        ClientCommand::StoreBatch { deposit, picks } => {
+            let mut b = FlatBufferBuilder::new();
+            let (slots, guards): (Vec<_>, Vec<_>) = picks.iter().copied().unzip();
+            let slots = Some(b.create_vector(&slots));
+            let guards = Some(b.create_vector(&guards));
+            let m = p::C2sStoreBatch::create(
+                &mut b,
+                &p::C2sStoreBatchArgs {
+                    deposit: *deposit,
+                    slots,
+                    guards,
+                },
+            );
+            finish_c2s(b, p::AnyC2s::C2sStoreBatch, m.as_union_value())
+        }
         ClientCommand::SplitItem {
             from_slot,
             quantity,
             to_slot,
         } => encode_split_item(*from_slot, *quantity, *to_slot),
         ClientCommand::ItemCommand {
+            discard_guard,
             command,
             container,
             slot,
             value,
-        } => encode_item_command(*command, *container, *slot, value),
-        ClientCommand::DropItem { bag_slot, quantity } => encode_drop_item(*bag_slot, *quantity),
+        } => encode_item_command(*command, *container, *slot, value, *discard_guard),
+        ClientCommand::DropItem {
+            bag_slot,
+            quantity,
+            discard_guard,
+        } => encode_drop_item(*bag_slot, *quantity, *discard_guard),
         ClientCommand::UseBagItem { bag_slot } => encode_use_bag_item(*bag_slot),
         ClientCommand::UseBagItems { bag_slot, quantity } => {
             encode_use_bag_items(*bag_slot, *quantity)
@@ -3695,7 +3734,9 @@ pub enum S2cKind {
         poison_def: i32,
     },
     MountAppearance(Option<Sprite>),
+    InventoryFault,
     Inventory {
+        patch: Option<InventoryPatch>,
         bag: Vec<ItemInstance>,
         quick_items: Vec<ItemInstance>,
         equip: Vec<ItemInstance>,
@@ -4209,6 +4250,9 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
         },
         p::AnyS2c::S2cInventory => match w.msg_as_s2c_inventory() {
             Some(inventory) => {
+                let Ok(patch) = inventory::decode(inventory) else {
+                    return S2cKind::InventoryFault;
+                };
                 let (bag, quick_items, equip, craft, store, sale, cursor) = inventory
                     .inventory()
                     .map(|inv| {
@@ -4225,6 +4269,7 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
                     })
                     .unwrap_or_default();
                 S2cKind::Inventory {
+                    patch,
                     bag,
                     quick_items,
                     equip,
@@ -5317,7 +5362,9 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             }
             true
         }
+        S2cKind::InventoryFault => inventory::fault(world),
         S2cKind::Inventory {
+            patch,
             bag,
             quick_items,
             equip,
@@ -5331,29 +5378,36 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             cloth_appearance,
             weapon_appearance,
         } => {
-            world.bag = bag.clone();
-            world.quick_items = quick_items.clone();
-            world.equip = equip.clone();
-            world.craft = craft.clone();
-            world.store = store.clone();
-            world.sale = sale.clone();
-            world.cursor = cursor.clone();
+            if let Some(delta) = patch {
+                if !delta.apply(world) {
+                    return inventory::fault(world);
+                }
+            } else {
+                world.inventory_revision = Some(0);
+                world.bag = bag.clone();
+                world.quick_items = quick_items.clone();
+                world.equip = equip.clone();
+                world.craft = craft.clone();
+                world.store = store.clone();
+                world.sale = sale.clone();
+                world.cursor = cursor.clone();
+                // Live ItemSlot.name is the protocol's canonical template key.
+                // Rejoin it with the login catalogue so incremental inventory
+                // events retain the same stable definition identity as SnapItem.
+                hydrate_item_definition_ids(&mut world.bag, &world.item_defs);
+                hydrate_item_definition_ids(&mut world.quick_items, &world.item_defs);
+                hydrate_item_definition_ids(&mut world.equip, &world.item_defs);
+                hydrate_item_definition_ids(&mut world.craft, &world.item_defs);
+                hydrate_item_definition_ids(&mut world.store, &world.item_defs);
+                hydrate_item_definition_ids(&mut world.sale, &world.item_defs);
+                if let Some(cursor) = world.cursor.as_mut() {
+                    hydrate_item_definition_ids(std::slice::from_mut(cursor), &world.item_defs);
+                }
+            }
             world.equipment_upgrade.inventory_changed();
             world.equipment_refine.inventory_changed();
             world.equipment_inlay.inventory_changed();
             world.equipment_recycle.inventory_changed();
-            // Live ItemSlot.name is the protocol's canonical template key.
-            // Rejoin it with the login catalogue so incremental inventory
-            // events retain the same stable definition identity as SnapItem.
-            hydrate_item_definition_ids(&mut world.bag, &world.item_defs);
-            hydrate_item_definition_ids(&mut world.quick_items, &world.item_defs);
-            hydrate_item_definition_ids(&mut world.equip, &world.item_defs);
-            hydrate_item_definition_ids(&mut world.craft, &world.item_defs);
-            hydrate_item_definition_ids(&mut world.store, &world.item_defs);
-            hydrate_item_definition_ids(&mut world.sale, &world.item_defs);
-            if let Some(cursor) = world.cursor.as_mut() {
-                hydrate_item_definition_ids(std::slice::from_mut(cursor), &world.item_defs);
-            }
             world.char.gold = *gold as i64;
             world.store_gold_known = true;
             world.store_gold = *store_gold as i64;
@@ -5853,6 +5907,7 @@ fn apply_s2c_event(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
                 true
             }
         }
+        event if event.is_stale_placement(&world.char.map) => false,
         S2cKind::MoveAck(ack) => match ack.kind {
             MoveAckKind::Ack | MoveAckKind::Stale => false,
             MoveAckKind::Correction | MoveAckKind::Resync | MoveAckKind::Rejected => {

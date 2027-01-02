@@ -3,18 +3,26 @@
 # deploy-online.sh). Turns /opt/xlqy/staging into a release, switches
 # /opt/xlqy/current to it, and rolls back if the new server does not answer.
 #
-#   activate.sh <full-sha> <force 0|1> <setup 0|1> [notice seconds]
+#   activate.sh <full-sha> <force 0|1> <setup 0|1> [notice seconds] [drain 0|1]
 #
 # If anybody plays, they read in the game that the server will be updated, and
 # the stop waits for the notice, 300 seconds by default; 0 stops at once
 # (docs/admin-tool.md; needs --admin-socket).
 set -euo pipefail
 
-sha=$1 force=$2 setup=$3 notice=${4:-300}
+sha=$1 force=$2 setup=$3 notice=${4:-300} drain=${5:-0}
 short=${sha:0:9}
 cfg=/tmp/xlqy-deploy
 base=/opt/xlqy
 rel=$base/releases/$short
+
+if [ "$drain" = 1 ]; then
+  [ "$setup" = 0 ] && [ "$notice" = 0 ] && [ ! -e "$rel" ] || exit 64
+  # Keep each receipt separate from other deployments and the config directory.
+  guard=$(mktemp -d "$base/.drain.XXXXXXXX")
+  install -m 600 "$cfg/drain.py" "$guard/drain.py"
+  previous_revision=$(cat "$base/current/REVISION")
+fi
 
 if [ "$setup" = 1 ]; then
   echo "== setup: user, unit, env, Caddyfile"
@@ -67,7 +75,11 @@ if [ "$players" -gt 0 ] && [ "$notice" -gt 0 ]; then
     echo "== nobody was told: the running server has no restart-notice"
   fi
 fi
-systemctl stop xlqy-server || true
+if [ "$drain" = 1 ]; then
+  python3 "$guard/drain.py" drain "$previous_revision" "${XLQY_BIND##*:}" --at "$(date +%s)"
+else
+  systemctl stop xlqy-server
+fi
 
 if [ -f "$db" ]; then
   mkdir -p /var/lib/xlqy/backups
@@ -83,6 +95,9 @@ if [ -f "$db" ]; then
 fi
 
 switch_to() { ln -sfn "$1" "$base/current.new" && mv -T "$base/current.new" "$base/current"; }
+if [ "$drain" = 1 ]; then
+  python3 "$guard/drain.py" verify "$previous_revision" "${XLQY_BIND##*:}"
+fi
 switch_to "$rel"
 systemctl start xlqy-server
 
@@ -100,6 +115,11 @@ for _ in $(seq 1 60); do
   sleep 1
 done
 
+if [ "$drain" = 1 ]; then
+  systemctl stop xlqy-server
+  echo "!! new release unhealthy, stopped for manual recovery" >&2
+  exit 5
+fi
 echo "!! new release did not become healthy; last log lines:" >&2
 journalctl -u xlqy-server -n 30 --no-pager >&2 || true
 if [ -n "$prev" ] && [ -d "$prev" ]; then

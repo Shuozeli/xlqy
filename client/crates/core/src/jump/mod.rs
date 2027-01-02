@@ -14,7 +14,11 @@ pub use model::{
     JUMP_ARC_UNIT, JUMP_CHECKPOINT_X, JUMP_CHECKPOINT_Y, JUMP_COOLDOWN_TICKS, JUMP_FRAMES,
     JUMP_FRAME_INTERVAL, JUMP_MAX_DISTANCE, SOURCE_TICKS_PER_SECOND,
 };
+pub(crate) use rules::can_land;
 pub use rules::check_jump;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod map_tests;

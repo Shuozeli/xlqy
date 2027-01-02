@@ -190,7 +190,7 @@ fn put_enchant(slot: &mut ItemSlot, enchant: &V3TempEnchant, now_ms: u64) {
 }
 
 /// How old the time left of an enchantment may be on the client. Writing it
-/// more often would copy the whole bag each time.
+/// more often would detach the affected pages each time.
 const REFRESH_SECS: u64 = 60;
 
 /// Take the 24 h enchantments that have run out off the worn items and those
@@ -209,7 +209,7 @@ pub(crate) fn refresh_enchants(
     };
     let inventory = &mut player.inventory;
     let worn = inventory.equip.iter().flatten().any(old);
-    let carried = inventory.bag.iter().flatten().any(old);
+    let carried = inventory.bag.items().any(old);
     let refresh = |slot: &mut ItemSlot| V3RuntimeService::refresh_slot_v3_timers(slot, now_ms);
     if worn {
         inventory.equip.iter_mut().flatten().for_each(refresh);
@@ -217,7 +217,10 @@ pub(crate) fn refresh_enchants(
         crate::equipment::recalculate_player(player, catalogue, today);
     }
     if carried {
-        player.inventory.bag.iter_mut().flatten().for_each(refresh);
+        player
+            .inventory
+            .bag
+            .edit_where(old, |cell| refresh(cell.as_mut().unwrap()));
     }
     worn || carried
 }

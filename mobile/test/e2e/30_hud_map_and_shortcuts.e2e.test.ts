@@ -40,7 +40,7 @@ const WORLD = {
             { slot: 1, item: '青锋剑', item_class: 1, quality: 1 },
           ],
           // A full bag: what 3.0 gives stays in 百宝囊.
-          bag_ranges: [{ first_slot: 2, last_slot: 199, item: '青锋剑', item_class: 1, quality: 1 }],
+          bag_ranges: [{ first_slot: 2, last_slot: 999, item: '青锋剑', item_class: 1, quality: 1 }],
           skills: [{ skill: '道家/剑术/001', level: 5 }],
         },
       ],
@@ -282,13 +282,13 @@ describe('30 · HUD, map and the keys that lead somewhere else', () => {
     };
     await more('vault');
     await kind(PETS, '仙灵兽');
-    await page((shown) => JSON.stringify(shown).includes('普通背包 200/200'), 'how full the ordinary bag is');
+    await page((shown) => JSON.stringify(shown).includes('普通背包 1000/1000'), 'how full the ordinary bag is');
 
     // Act
     await press('v3.vault_summon');
 
     // Assert
-    await when((snap) => JSON.stringify(snap).includes('普通背包已满（200/200），请先腾出一格'), 'the reason');
+    await when((snap) => JSON.stringify(snap).includes('普通背包已满（1000/1000），请先腾出一格'), 'the reason');
 
     // Act
     await kind(MATERIALS, '铁矿石');

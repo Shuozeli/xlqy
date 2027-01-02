@@ -1,15 +1,15 @@
-//! 产品背包在保留原版 8×5 可见区的前提下扩展为五页。
+//! 产品背包在保留原版 8×5 可见区的前提下扩展为25 页。
 mod common;
 use common::{sim, world};
 use xlqy_core::{ItemInstance, Sim};
 
 #[test]
-fn default_inventory_is_first_of_five_forty_slot_pages() {
+fn default_inventory_is_first_of_twenty_five_pages() {
     let mut s = sim();
     s.dispatch("open:Inventory");
     let inv = s.view().inventory.unwrap();
     assert_eq!(inv.bag_page, 0);
-    assert_eq!(inv.bag_pages, 5);
+    assert_eq!(inv.bag_pages, 25);
     assert_eq!(inv.bag.len(), 40);
     assert_eq!(inv.bag[0].index, 0);
     assert_eq!(inv.bag[0].item.as_ref().unwrap().name, "强化宝石");
@@ -47,9 +47,14 @@ fn pages_cover_all_product_slots_without_overlap() {
     let first = s.view().inventory.unwrap().bag;
     assert_eq!(first[0].item.as_ref().unwrap().name, "强化宝石");
     assert!(first.iter().all(|cell| (0..40).contains(&cell.index)));
-    s.dispatch("bagpage:4");
-    let last = s.view().inventory.unwrap().bag;
-    assert_eq!((last[0].index, last[39].index), (160, 199));
+    for page in 0..25 {
+        s.dispatch(&format!("bagpage:{page}"));
+        let bag = s.view().inventory.unwrap().bag;
+        assert_eq!(bag.len(), 40);
+        for (offset, cell) in bag.iter().enumerate() {
+            assert_eq!(cell.index, page * 40 + offset as i64);
+        }
+    }
 }
 
 #[test]
@@ -57,7 +62,7 @@ fn out_of_range_page_is_rejected_without_changing_state() {
     let mut s = sim();
     s.dispatch("open:Inventory");
     s.dispatch("bagpage:3");
-    s.dispatch("bagpage:5");
+    s.dispatch("bagpage:25");
     assert_eq!(s.view().inventory.unwrap().bag_page, 3);
     assert!(s.actions_sent().is_empty());
 }

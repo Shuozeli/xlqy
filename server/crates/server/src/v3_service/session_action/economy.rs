@@ -173,22 +173,17 @@ impl V3RuntimeService {
                 match execute_material_repair_tier(&mut rec.bag, tier, &cfg.economy_cycle) {
                     Ok(out) => {
                         // Also restore wear on the first matching damaged equipped/bag slot if any.
-                        for slot in player
-                            .inventory
-                            .equip
-                            .iter_mut()
-                            .chain(player.inventory.bag.iter_mut())
+                        let damaged = |it: &xlqy3_shared::models::ItemSlot| {
+                            it.wear_max > 0
+                                && it.wear < it.wear_max
+                                && EquipTier::from_item_class(it.item_class.max(0) as u8) == tier
+                        };
+                        if let Some(item) = [&mut player.inventory.equip, &mut player.inventory.bag]
+                            .into_iter()
+                            .flat_map(|slots| slots.matching_mut(damaged).flatten())
+                            .next()
                         {
-                            if let Some(it) = slot.as_mut() {
-                                if it.wear_max > 0
-                                    && it.wear < it.wear_max
-                                    && EquipTier::from_item_class(it.item_class.max(0) as u8)
-                                        == tier
-                                {
-                                    it.wear = it.wear_max;
-                                    break;
-                                }
-                            }
+                            item.wear = item.wear_max;
                         }
                         self.unsaved.record(rec);
                         let used_desc = if let Some((k, c)) = out.used_kit {

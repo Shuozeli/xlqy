@@ -72,9 +72,14 @@ export class LogicMirror {
     this.dist('channel', '--store', this.store, '--channel', 'android',
       '--set', `game/${this.platform}=${seq}`, '--base-url', `http://127.0.0.1:${MIRROR_PORT}/`,
       '--key', path.join(KEYS, 'release.key'));
-    rmSync(this.site, { recursive: true, force: true });
+    this.takeOffline();
     this.dist('assemble', '--store', this.store, '--out', this.site);
     this.harness.adbReverse(MIRROR_PORT);
+  }
+
+  /** Leave the test server returning 404 until the next publish. */
+  takeOffline(): void {
+    rmSync(this.site, { recursive: true, force: true });
   }
 
   /** Read the app's boot record (debuggable build: `run-as`). */

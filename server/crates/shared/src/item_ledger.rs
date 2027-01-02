@@ -335,7 +335,7 @@ impl Money {
     }
 }
 
-type Slots = Shared<Vec<Option<ItemSlot>>>;
+type Slots = Shared<crate::slot_pages::SlotPages>;
 
 /// Everything a character owns, at one moment. Unclaimed mail is not owned.
 #[derive(Clone)]
@@ -444,6 +444,9 @@ impl PlayerState {
             if steps.last.still(self, v3) {
                 return false;
             }
+            // The first carried container is the ordinary bag (see carried).
+            self.inventory.bag.reclaim_since(&steps.last.carried[0]);
+            self.inventory.store.reclaim_since(&steps.last.store);
         }
         let (cause, work) = why(&self.name);
         let mut holdings = Holdings::of(self, v3);

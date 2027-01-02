@@ -1,7 +1,7 @@
 use super::*;
 
 pub(super) async fn handle_equip(
-    bag_slot: u8,
+    bag_slot: u16,
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,

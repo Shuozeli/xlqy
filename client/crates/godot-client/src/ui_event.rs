@@ -65,9 +65,11 @@ pub fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut
             | ui::ServerAction::AssistantLearning(_)
             | ui::ServerAction::AssistantExchange(_)
             | ui::ServerAction::Chat { .. }
+            | ui::ServerAction::Discard { .. }
             | ui::ServerAction::Craft { .. }
             | ui::ServerAction::CraftPrompt { .. }
             | ui::ServerAction::MoveItem { .. }
+            | ui::ServerAction::StoreBatch { .. }
             | ui::ServerAction::TransferStoreGold { .. }
             | ui::ServerAction::OpenCashShopMenu
             | ui::ServerAction::OpenAssistantShop(_)

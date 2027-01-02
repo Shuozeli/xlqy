@@ -255,7 +255,7 @@ async fn production_mount_bosses_give_mounts_to_wear_and_to_refine() -> Result<(
         );
 
         // Act: he puts it on and leaves.
-        let bag_slot = u8::try_from(place)?;
+        let bag_slot = u16::try_from(place)?;
         let worn = inventory_after(&mut client, C2sMsg::Equip { bag_slot }, |inventory| {
             let on = inventory.equip[MOUNT_SLOT].as_ref();
             on.is_some_and(|on| looks(on) == looks(&mount))
@@ -290,7 +290,7 @@ async fn production_mount_bosses_give_mounts_to_wear_and_to_refine() -> Result<(
             &mut client,
             C2sMsg::MoveItem {
                 from_container: ItemContainer::Bag,
-                from_slot: u8::try_from(
+                from_slot: u16::try_from(
                     from.with_context(|| format!("not in the bag: {held:?}"))?.0,
                 )?,
                 to_container: ItemContainer::Craft,
@@ -304,7 +304,7 @@ async fn production_mount_bosses_give_mounts_to_wear_and_to_refine() -> Result<(
         client
             .send(C2sMsg::UseItem {
                 container: ItemContainer::Bag,
-                slot: u8::try_from(talisman.context("no talisman")?)?,
+                slot: u16::try_from(talisman.context("no talisman")?)?,
             })
             .await?;
         let refined = client

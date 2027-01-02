@@ -59,35 +59,20 @@ pub(super) async fn handle_vending_command(
             }
         }
         VendingCommand::Start => {
-            let proximity = world_job::run(world, player, |world, job_player| {
-                world_job::with_player(world, job_player, |world, player| {
-                    let near_npc = world.maps.get(&player.map).is_some_and(|map| {
-                        map.npcs.iter().any(|npc| {
-                            npc.x.abs_diff(player.x) <= crate::vending::SOURCE_NEAR_NPC_X
-                                && npc.y.abs_diff(player.y) <= crate::vending::SOURCE_NEAR_NPC_Y
-                        })
-                    });
-                    let near_player = world.online.values().any(|other| {
-                        other.name != player.name
-                            && other.map == player.map
-                            && other.x.abs_diff(player.x) <= crate::vending::SOURCE_NEAR_NPC_X
-                            && other.y.abs_diff(player.y) <= crate::vending::SOURCE_NEAR_NPC_Y
-                    });
-                    crate::vending::StartProximity {
-                        near_npc,
-                        near_player,
-                    }
-                })
-            })
-            .await;
             match world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |job_world, player| {
                     if let Some(reason) = crate::trading::refusal(job_world, player, None) {
                         return Err(crate::vending::VendingError(reason));
                     }
+                    let near_player = job_world.online.values().any(|other| {
+                        other.name != player.name
+                            && other.map == player.map
+                            && other.x.abs_diff(player.x) <= crate::vending::SOURCE_NEAR_PLAYER_X
+                            && other.y.abs_diff(player.y) <= crate::vending::SOURCE_NEAR_PLAYER_Y
+                    });
                     crate::vending::start(
                         player,
-                        proximity,
+                        crate::vending::StartProximity { near_player },
                         crate::inventory::source_local_day(),
                     )
                 })

@@ -89,6 +89,7 @@ Tiers are cumulative (`--tier release` also runs `pr` and `nightly`).
 - **Web companion (`cd web-companion && pnpm test`)**: CSP generation, no-JSON build gate, and UI component tests.
 
 ### 2. Deterministic Test Worlds & Declarative Semantic Scenarios
+- The [movement and crafting acceptance matrix](../qa/movement-materials.md) maps player stories to reproducible steps, expected outcomes, named tests and device checks.
 - **`server/crates/test-world`**: Defines validated JSON world fixtures (maps, accounts, characters, monsters, items, quest states) materialized into fresh test server instances.
 - **Simulation clock (`server/crates/server/src/simulation_clock.rs`)**: Advances server ticks deterministically without wall-clock sleeps, making cooldown, buff expiry, assistant cadence, and offline settlement tests fast and flake-free.
 - See [Declarative Semantic Test System](../declarative-semantic-test-system.md) and [Semantic Test DSL Design](../semantic-test-dsl-design.md).

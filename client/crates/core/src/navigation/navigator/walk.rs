@@ -43,6 +43,7 @@ impl Navigator {
                 dest_y,
                 speed,
             });
+            self.hold = Default::default();
             self.run_active = true;
             self.tick_carry = 0.0;
             self.checkpoint_elapsed = 0.0;
@@ -58,6 +59,29 @@ impl Navigator {
         });
         self.position = frame.position;
         self.tick_carry = frame.tick_carry;
+        if frame.held_ticks > 0 {
+            let decision = self.hold.waiting(frame.held_ticks);
+            self.hold = decision.next;
+            if decision.retry {
+                let destination = source_run_destination(self.route_destination, target);
+                let (dest_x, dest_y) = Self::coordinates(destination);
+                let (x, y) = Self::coordinates(self.position);
+                commands.push(NavCommand::Run {
+                    x,
+                    y,
+                    dest_x,
+                    dest_y,
+                    speed,
+                });
+                commands.push(NavCommand::Move { x, y });
+                self.last_sent = (f32::from(x), f32::from(y));
+                self.checkpoint_elapsed = 0.0;
+            }
+            return commands;
+        }
+        if frame.stepped {
+            self.hold = Default::default();
+        }
         if frame.reached {
             self.reach_waypoint(&mut commands);
         } else if frame.stepped {

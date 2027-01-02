@@ -133,7 +133,7 @@ async fn until_bag(
     }
 }
 
-fn move_item(from: (ItemContainer, u8), to: (ItemContainer, u8)) -> C2sMsg {
+fn move_item(from: (ItemContainer, u16), to: (ItemContainer, u16)) -> C2sMsg {
     C2sMsg::MoveItem {
         from_container: from.0,
         from_slot: from.1,
@@ -142,7 +142,7 @@ fn move_item(from: (ItemContainer, u8), to: (ItemContainer, u8)) -> C2sMsg {
     }
 }
 
-fn trade(command: TradeCommand, partner: &str, bag_slot: u8, gold: u64) -> C2sMsg {
+fn trade(command: TradeCommand, partner: &str, bag_slot: u16, gold: u64) -> C2sMsg {
     C2sMsg::TradeCommand {
         command,
         target_id: String::new(),
@@ -169,18 +169,19 @@ fn count(inventory: &Inventory, name: &str) -> u32 {
     items.map(|item| u32::from(item.quantity)).sum()
 }
 
-fn slot_of(inventory: &Inventory, name: &str) -> Result<u8> {
+fn slot_of(inventory: &Inventory, name: &str) -> Result<u16> {
     let slot = inventory
         .bag
         .iter()
         .position(|item| item.as_ref().is_some_and(|item| item.name == name));
-    Ok(u8::try_from(slot.with_context(|| format!("no {name}"))?)?)
+    Ok(u16::try_from(slot.with_context(|| format!("no {name}"))?)?)
 }
 
-async fn enhance(client: &mut ProductionClient, slot: u8) -> Result<Inventory> {
+async fn enhance(client: &mut ProductionClient, slot: u16) -> Result<Inventory> {
     let (bag, craft) = ((ItemContainer::Bag, slot), (ItemContainer::Craft, 0));
     let ready = act(client, move_item(bag, craft), |inv| inv.craft[0].is_some()).await?;
     let confirm = C2sMsg::Craft {
+        discard_guard: 0,
         action: ENHANCE,
         recipe: String::new(),
         quantity: 1,
@@ -203,7 +204,7 @@ async fn enhance(client: &mut ProductionClient, slot: u8) -> Result<Inventory> {
 async fn trade_sword(
     left: &mut ProductionClient,
     right: &mut ProductionClient,
-    slot: u8,
+    slot: u16,
 ) -> Result<()> {
     left.send(trade(TradeCommand::Request, RIGHT, 0, 0)).await?;
     right
@@ -393,8 +394,14 @@ async fn everything_two_players_do_is_in_the_ledger_with_its_reason() -> Result<
     let bag = enhance(&mut left, slot_of(&bag, SWORD)?).await?;
     // How many the enhancement took is a matter of luck.
     let gems = count(&bag, GEM);
+    let bag_slot = slot_of(&bag, HERB)?;
+    let saved = stored(&server, LEFT)?;
     let herbs = C2sMsg::DropItem {
-        bag_slot: slot_of(&bag, HERB)?,
+        discard_guard: saved.inventory.bag[usize::from(bag_slot)]
+            .as_ref()
+            .context("herbs")?
+            .discard_guard(),
+        bag_slot,
         quantity: 5,
     };
     act(&mut left, herbs, |inv| count(inv, HERB) == 0).await?;

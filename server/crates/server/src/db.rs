@@ -67,7 +67,9 @@ const PLAYER_SAVE_FORMAT: &str = "xlqy3-player";
 /// 14 (2026-12-19): `event_log` moved out of the character JSON save into the
 /// standalone WAL-mode `event_log.sqlite3` store; legacy v10..=13 saves still
 /// decode `event_log` once for migration on login.
-pub const PLAYER_SAVE_VERSION: u32 = 14;
+/// 15: sparse 40-cell pages for the ordinary bag and warehouse.
+pub const PLAYER_SAVE_VERSION: u32 = 15;
+const PAGED_INVENTORY_VERSION: u32 = 15;
 /// Saves written before this version get their 雪刃虎 raised to 11 stars.
 const SNOWBLADE_TIGER_SAVE_VERSION: u32 = 13;
 /// First save version whose envelope carried `player.event_log` inline.
@@ -303,7 +305,7 @@ fn bind_untradable_items(inventory: &mut xlqy3_shared::models::Inventory) -> boo
         &mut inventory.store,
         &mut inventory.trade,
     ] {
-        for item in places.iter_mut().flatten() {
+        for item in places.items_mut() {
             changed |= bind_untradable(item);
         }
     }
@@ -382,7 +384,19 @@ fn migrate_v11_timed_effects_and_scrolls(value: &mut serde_json::Value) -> bool 
     };
     let mut changed = false;
     for key in ["equip", "bag", "quick", "craft", "sale", "store", "trade"] {
-        if let Some(arr) = inventory.get_mut(key).and_then(|v| v.as_array_mut()) {
+        if let Some(pages) = inventory
+            .get_mut(key)
+            .and_then(|v| v.get_mut("pages"))
+            .and_then(|v| v.as_array_mut())
+        {
+            for page in pages {
+                if let Some(items) = page.get_mut(2).and_then(|v| v.as_array_mut()) {
+                    for slot in items {
+                        changed |= migrate_item(slot);
+                    }
+                }
+            }
+        } else if let Some(arr) = inventory.get_mut(key).and_then(|v| v.as_array_mut()) {
             for slot in arr.iter_mut() {
                 changed |= migrate_item(slot);
             }
@@ -471,6 +485,22 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
         return Ok((player, true));
     }
 
+    if value
+        .get("version")
+        .and_then(|v| v.as_u64())
+        .is_some_and(|v| v >= u64::from(PAGED_INVENTORY_VERSION))
+    {
+        use xlqy3_shared::models::Inventory;
+        for (name, capacity) in [
+            ("bag", Inventory::BAG_SLOTS),
+            ("store", Inventory::STORE_SLOTS),
+        ] {
+            if value["player"]["inventory"][name]["capacity"].as_u64() != Some(capacity as u64) {
+                bail!("invalid sparse {name} capacity");
+            }
+        }
+    }
+
     // Serde supplies zero counters only for genuinely missing legacy data.
     // Current envelopes must contain their declared durable domain; explicit
     // null/malformed records are always rejected by typed decoding below.
@@ -497,7 +527,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
             PLAYER_SAVE_VERSION,
         );
     }
-    if envelope.version >= PLAYER_SAVE_VERSION && statistics_missing {
+    if envelope.version >= STANDALONE_EVENT_LOG_SAVE_VERSION && statistics_missing {
         bail!("current player save is missing assistant statistics");
     }
     if (EVENT_LOG_SAVE_VERSION..STANDALONE_EVENT_LOG_SAVE_VERSION).contains(&envelope.version)
@@ -1290,6 +1320,53 @@ mod tests {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.directory);
         }
+    }
+
+    #[test]
+    fn old_bags_expand_once_without_reordering_and_the_last_slot_round_trips() -> Result<()> {
+        for length in [40, 200, 1000] {
+            let mut player = PlayerState::default();
+            let item = ItemSlot {
+                name: "小还丹".into(),
+                quantity: 7,
+                source_instance_id: 42,
+                ..Default::default()
+            };
+            player.inventory.bag[length - 1] = Some(item.clone());
+            player.inventory.store[63] = Some(ItemSlot {
+                source_instance_id: 43,
+                ..item.clone()
+            });
+            normalize_inventory(&mut player)?;
+            let mut old: serde_json::Value = serde_json::from_str(&encode_player(&player)?)?;
+            old["version"] = 14.into();
+            old["player"]["inventory"]["bag"] =
+                serde_json::to_value(&player.inventory.bag.to_vec()[..length])?;
+            old["player"]["inventory"]["store"] =
+                serde_json::to_value(&player.inventory.store.to_vec()[..64])?;
+            let (mut loaded, migrated) = decode_player(&old.to_string())?;
+            assert_eq!(loaded.inventory.store, player.inventory.store);
+            loaded.inventory.store.swap(63, 1999);
+            assert!(migrated);
+            assert_eq!(loaded.inventory.bag.len(), 1000);
+            assert_eq!(loaded.inventory.bag, player.inventory.bag);
+            assert_eq!(loaded.inventory.store.len(), 2000);
+            assert_eq!(loaded.inventory.bag[length - 1].as_ref(), Some(&item));
+            loaded.inventory.bag.swap(length - 1, 999);
+            let saved = encode_player(&loaded)?;
+            let (again, migrated) = decode_player(&saved)?;
+            assert!(!migrated);
+            assert_eq!(again.inventory.store, loaded.inventory.store);
+            assert_eq!(again.inventory.bag, loaded.inventory.bag);
+            assert_eq!(again.inventory.bag[999].as_ref(), Some(&item));
+            let mut invalid: serde_json::Value = serde_json::from_str(&saved)?;
+            assert_eq!(invalid["version"], 15);
+            assert_eq!(invalid["player"]["inventory"]["bag"]["pages"][0][0], 24);
+            assert_eq!(invalid["player"]["inventory"]["store"]["pages"][0][0], 49);
+            invalid["player"]["inventory"]["bag"]["capacity"] = 1001.into();
+            assert!(decode_player(&invalid.to_string()).is_err());
+        }
+        Ok(())
     }
 
     #[test]

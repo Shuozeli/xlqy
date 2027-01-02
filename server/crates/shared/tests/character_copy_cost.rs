@@ -100,4 +100,22 @@ fn copying_a_character_does_not_copy_its_containers() {
          (limits {MAX_BYTES} / {MAX_CALLS}): wrap the new field in Shared"
     );
     assert!(copy.inventory.bag.is_same(&player.inventory.bag));
+
+    // Keep allocation checks in the same test so parallel tests cannot
+    // add to the process-wide counters. Budget one 40-cell page plus its
+    // short names and directory. A second edit on that page is in place.
+    let mut inv = copy.inventory;
+    let start = BYTES.load(Ordering::Relaxed);
+    inv.bag[999].as_mut().unwrap().quantity = 2;
+    let one_page = BYTES.load(Ordering::Relaxed) - start;
+    inv.bag[998].as_mut().unwrap().quantity = 3;
+    let same_page = BYTES.load(Ordering::Relaxed) - start - one_page;
+    let start = BYTES.load(Ordering::Relaxed);
+    inv.store[1999].as_mut().unwrap().quantity = 4;
+    let warehouse_page = BYTES.load(Ordering::Relaxed) - start;
+    assert!(one_page < 24 * 1024, "bag page allocated {one_page} bytes");
+    assert_eq!(same_page, 0);
+    assert!(warehouse_page < 24 * 1024, "store page allocated {warehouse_page} bytes");
+    assert_eq!(player.inventory.bag[999].as_ref().unwrap().quantity, 1);
+    assert_eq!(player.inventory.store[1999].as_ref().unwrap().quantity, 1);
 }

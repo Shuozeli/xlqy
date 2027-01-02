@@ -21,25 +21,22 @@ impl V3RuntimeService {
             return 0;
         }
         let mut moved = 0u64;
-        for slot in &mut player.inventory.bag {
-            let take = match slot {
-                Some(it)
-                    if it.name == item_name
-                        && it.quantity > 0
-                        && it.item_uid == 0
-                        && it.expires_at_day == 0
-                        && it.expires_at_ms == 0 =>
-                {
-                    Some((it.kind, u64::from(it.quantity), it.bound))
-                }
-                _ => None,
-            };
-            if let Some((kind, qty, bound)) = take {
-                *slot = None;
-                rec.bag.add_item(item_name, kind, qty, bound, vec![]);
+        player.inventory.bag.edit_where(
+            |it| {
+                it.name == item_name
+                    && it.quantity > 0
+                    && it.item_uid == 0
+                    && it.expires_at_day == 0
+                    && it.expires_at_ms == 0
+            },
+            |slot| {
+                let item = slot.take().unwrap();
+                let qty = u64::from(item.quantity);
+                rec.bag
+                    .add_item(item_name, item.kind, qty, item.bound, vec![]);
                 moved = moved.saturating_add(qty);
-            }
-        }
+            },
+        );
         moved
     }
 
@@ -110,13 +107,13 @@ impl V3RuntimeService {
             ));
         }
         player.gold -= total_cost;
-        for item in player
-            .inventory
-            .equip
-            .iter_mut()
-            .chain(player.inventory.bag.iter_mut())
-            .flatten()
-            .filter(|item| needs_repair(item, tier_filter))
+        for item in [&mut player.inventory.equip, &mut player.inventory.bag]
+            .into_iter()
+            .flat_map(|slots| {
+                slots
+                    .matching_mut(|item| needs_repair(item, tier_filter))
+                    .flatten()
+            })
         {
             item.wear = item.wear_max;
         }
@@ -170,16 +167,14 @@ impl V3RuntimeService {
         let mut used_raw = 0u32;
         let mut first_err: Option<String> = None;
 
-        for slot in player
-            .inventory
-            .equip
-            .iter_mut()
-            .chain(player.inventory.bag.iter_mut())
+        for item in [&mut player.inventory.equip, &mut player.inventory.bag]
+            .into_iter()
+            .flat_map(|slots| {
+                slots
+                    .matching_mut(|item| item.wear_max > 0 && item.wear < item.wear_max)
+                    .flatten()
+            })
         {
-            let Some(item) = slot.as_mut() else { continue };
-            if item.wear_max <= 0 || item.wear >= item.wear_max {
-                continue;
-            }
             let tier = EquipTier::from_item_class(item.item_class.max(0) as u8);
             match execute_material_repair_tier(&mut rec.bag, tier, &cfg.economy_cycle) {
                 Ok(out) => {

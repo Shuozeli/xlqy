@@ -522,3 +522,16 @@ fn a_character_that_gains_no_stamina_is_told_what_to_do() {
     let sits = asked.iter().filter(|step| **step == TripStep::Rest).count();
     assert_eq!((sits, asked.last()), (3, Some(&TripStep::Stand)));
 }
+
+#[test]
+fn automatic_jumps_can_leave_an_isolated_cell_but_never_aim_to_land_on_it() {
+    // A single dry tile in a low obstacle and a walkable bank to its right.
+    let grid = |(x, y): NavPoint, mounted: bool| {
+        mounted || ((x / 64.0) as i32, (y / 32.0) as i32) == (2, 2) || x >= 320.0
+    };
+    let island = (160.0, 80.0);
+    let bank = (416.0, 80.0);
+    let path = |from, to| hops::find(&grid, (640.0, 160.0), (from, to), 100);
+    assert_eq!(path(island, bank).unwrap().len(), 1);
+    assert!(path(bank, island).is_none());
+}

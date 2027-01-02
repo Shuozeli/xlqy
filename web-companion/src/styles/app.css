@@ -228,7 +228,31 @@ body {
   flex: 1;
 }
 
+.xl-shell[data-chat="true"] {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.xl-shell[data-chat="true"] .xl-main,
+.xl-shell[data-chat="true"] .xl-main-inner,
+.xl-chat-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.xl-shell[data-chat="true"] .xl-main-inner {
+  width: 100%;
+}
+.xl-chat-panel .xl-chat-composer {
+  position: static;
+  flex: none;
+}
 .xl-chat-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -425,3 +449,19 @@ html:has(.mantine-Modal-root:not(:empty), .mantine-Drawer-root:not(:empty)) {
 .xl-calendar-day[data-today] {
   border-color: var(--mantine-primary-color-filled);
 }
+
+.xl-item-tile[data-selected] { outline: 2px solid var(--mantine-color-teal-6); outline-offset: -2px; }
+.xl-batch-check {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  color: white;
+  background: #284241;
+  border: 1px solid #8eb3af;
+  border-radius: 5px;
+  line-height: 16px;
+  text-align: center;
+}
+.xl-item-tile[data-selected] .xl-batch-check { background: #087860; }

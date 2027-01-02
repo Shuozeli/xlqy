@@ -78,6 +78,7 @@ impl WebClient {
         };
         if self.assistant_running() {
             self.game.notice(xlqy_core::tr!("挂机中，请先停止挂机再前往"));
+            self.revision = self.revision.wrapping_add(1);
             return;
         }
         self.game.route = Some(CrossMapRoute { map, target, talk });
@@ -97,6 +98,7 @@ impl WebClient {
                 self.game.route = None;
                 let map = self.display_names.display(&route.map).to_owned();
                 self.game.notice(xlqy_core::tr!("没有通往{}的路线", map));
+                self.revision = self.revision.wrapping_add(1);
             }
             Some(hops) if hops.is_empty() => {
                 self.game.route = None;

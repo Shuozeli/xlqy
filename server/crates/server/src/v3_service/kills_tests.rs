@@ -185,5 +185,21 @@ fn a_new_character_keeps_only_better_pieces_and_is_told_once() {
     let bag = &service.players[&player.name].bag;
     assert!(!bag.equip_bag.is_empty());
     assert!(bag.equip_bag.iter().all(|piece| piece.tier >= EquipTier::Immortal || piece.gold_affix_count() > 0));
-    assert_eq!(notices.iter().filter(|text| text.contains("滤装")).count(), 1);
+    use xlqy3_shared::models::{S2cMsg, SystemLineKind};
+    let mut explained = 0;
+    let mut recycled = 0;
+    let mut rare = 0;
+    for notice in notices {
+        match notice {
+            S2cMsg::SystemLine { kind: SystemLineKind::Gain, text } => {
+                assert!(text.starts_with("【自动回收】") && !text.contains("滤装"));
+                recycled += 1;
+            }
+            S2cMsg::Chat { text, .. } if text.contains("滤装") => explained += 1,
+            S2cMsg::Chat { text, .. } if text.starts_with("【极品掉落】") => rare += 1,
+            _ => panic!("unexpected kill notification"),
+        }
+    }
+    assert_eq!(explained, 1);
+    assert!(recycled > 0 && rare > 0);
 }

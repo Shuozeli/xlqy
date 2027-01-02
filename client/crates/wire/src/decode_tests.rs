@@ -4,6 +4,19 @@ use flatbuffers::FlatBufferBuilder as Fbb;
 use xlqy_core::open_requests::guild_decision_id;
 
 #[test]
+fn guarded_warehouse_selection_preserves_slot_and_all_guard_bits() {
+    let bytes = encode_client_command(&ClientCommand::StoreBatch {
+        deposit: false,
+        picks: vec![(256, 17), (1999, u64::MAX)],
+    });
+    let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&bytes).unwrap();
+    let m = wrapper.msg_as_c2s_store_batch().unwrap();
+    assert!(!m.deposit());
+    assert_eq!(m.slots().get(1), 1999);
+    assert_eq!(m.guards().get(1), u64::MAX);
+}
+
+#[test]
 fn map_request_encoder_keeps_the_map_and_connection_request_id() {
     // Arrange
     let request_id = 41;
@@ -164,10 +177,12 @@ fn legacy_http_path_response_keeps_zero_correlation_id() {
 #[test]
 fn destroy_item_command_carries_the_bag_slot_and_whole_stack() {
     // Arrange: the confirm box's action for a 3-item stack in bag slot 4.
-    let action = xlqy_core::ServerAction::Act {
-        verb: "drop".into(),
-        arg: "3".into(),
-        idx: 4,
+    let action = xlqy_core::ServerAction::Discard {
+        target: xlqy_core::DiscardTarget::Drop {
+            slot: 4,
+            quantity: 3,
+        },
+        guard: u64::MAX,
     };
     let command = xlqy_app::ClientCommand::try_from(action).expect("typed drop command");
 
@@ -179,7 +194,33 @@ fn destroy_item_command_carries_the_bag_slot_and_whole_stack() {
         .expect("valid drop command wrapper");
     assert_eq!(wrapper.msg_type(), p::AnyC2s::C2sDropItem);
     let drop = wrapper.msg_as_c2s_drop_item().unwrap();
-    assert_eq!((drop.bag_slot(), drop.quantity()), (4, 3));
+    assert_eq!(
+        (drop.bag_slot(), drop.quantity(), drop.discard_guard()),
+        (4, 3, u64::MAX)
+    );
+}
+
+#[test]
+fn menu_and_life_skill_destroy_echo_the_confirmation_guard() {
+    use xlqy_core::{DiscardTarget, ServerAction};
+    for target in [DiscardTarget::Menu(999), DiscardTarget::Craft(7)] {
+        let action = ServerAction::Discard {
+            target,
+            guard: u64::MAX,
+        };
+        let command = xlqy_app::ClientCommand::try_from(action).unwrap();
+        let bytes = encode_client_command(&command);
+        let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&bytes).unwrap();
+        if let Some(cmd) = wrapper.msg_as_c2s_item_command() {
+            assert_eq!(
+                (cmd.command().0, cmd.slot(), cmd.discard_guard()),
+                (6, 999, u64::MAX)
+            );
+        } else {
+            let cmd = wrapper.msg_as_c2s_craft().unwrap();
+            assert_eq!((cmd.action(), cmd.discard_guard()), (20, u64::MAX));
+        }
+    }
 }
 
 #[test]
@@ -1925,6 +1966,7 @@ fn typed_events_apply_to_existing_world_without_ack_position_overwrite() {
     assert!(apply_s2c_to_world(
         &mut world,
         &S2cKind::Inventory {
+            patch: None,
             quick_items: Vec::new(),
             bag: vec![ItemInstance {
                 i: 3,
@@ -2415,7 +2457,7 @@ fn ui_action_encoder_rejects_unsupported_and_malformed_commands() {
         Err(UiActionEncodeError::UnsupportedAction { .. })
     ));
     assert!(matches!(
-        encode_ui_action("equip", "", 256),
+        encode_ui_action("equip", "", 1000),
         Err(UiActionEncodeError::InvalidIndex { .. })
     ));
     assert!(matches!(
@@ -3646,4 +3688,59 @@ fn an_auto_revived_pet_replaces_its_corpse_at_full_life() {
     let shown = &world.entities[0];
     assert_eq!((shown.hp, shown.hp_max, shown.x, shown.y), (400, 400, 300, 200));
     assert_ne!(shown.state, 8);
+}
+
+#[test]
+fn bag_commands_keep_the_full_slot_number_through_the_wire() {
+    for slot in [0u16, 199, 200, 255, 256, 999] {
+        let idx = u64::from(slot);
+        let used = encode_ui_action("use", "", idx).unwrap();
+        let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&used).unwrap();
+        assert_eq!(wrapper.msg_as_c2s_use_item().unwrap().slot(), slot);
+        let equipped = encode_ui_action("equip", "", idx).unwrap();
+        let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&equipped).unwrap();
+        assert_eq!(wrapper.msg_as_c2s_equip().unwrap().bag_slot(), slot);
+        let moved = encode_ui_action("movebag", &slot.to_string(), 999 - idx).unwrap();
+        let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&moved).unwrap();
+        let moved = wrapper.msg_as_c2s_move_item().unwrap();
+        assert_eq!((moved.from_slot(), moved.to_slot()), (slot, 999 - slot));
+        let dropped = encode_drop_item(slot, 7, 23);
+        let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&dropped).unwrap();
+        let dropped = wrapper.msg_as_c2s_drop_item().unwrap();
+        assert_eq!((dropped.bag_slot(), dropped.discard_guard()), (slot, 23));
+    }
+}
+
+#[test]
+fn a_skill_placement_moves_the_owner_but_never_back_to_a_previous_map() {
+    let mut b = Fbb::new();
+    let map = b.create_string("杭州城");
+    let point = p::MovePoint::create(&mut b, &p::MovePointArgs { x: 640, y: 320 });
+    let ack = p::S2cMoveAck::create(
+        &mut b,
+        &p::S2cMoveAckArgs {
+            kind: p::MoveAckKind::Resync,
+            map_id: Some(map),
+            position: Some(point),
+            ..Default::default()
+        },
+    );
+    let frame = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cMoveAck,
+            msg: Some(ack.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(frame, None);
+    let event = decode_s2c(b.finished_data());
+    assert!(event.is_placement());
+    let mut world = xlqy_core::WorldSnapshot::default();
+    world.char.map = "杭州城".into();
+    assert!(apply_s2c_to_world(&mut world, &event));
+    assert_eq!((world.char.x, world.char.y), (640, 320));
+    world.char.map = "扬州城".into();
+    world.char.x = 128;
+    assert!(!apply_s2c_to_world(&mut world, &event));
+    assert_eq!(world.char.x, 128);
 }

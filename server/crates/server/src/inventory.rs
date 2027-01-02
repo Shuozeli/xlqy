@@ -5,6 +5,9 @@
 //! one server-owned transaction, so malformed or interrupted requests cannot
 //! duplicate or lose an item.
 
+mod warehouse;
+pub(crate) use warehouse::store_batch;
+
 use std::fmt;
 
 use chrono::{DateTime, Local, NaiveDate, Utc};
@@ -35,7 +38,7 @@ pub struct ItemChange {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AddOutcome {
-    pub slot: u8,
+    pub slot: u16,
     pub merged: bool,
 }
 
@@ -62,7 +65,7 @@ pub struct UseOutcome {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItemScriptUse {
     pub container: ItemContainer,
-    pub slot: u8,
+    pub slot: u16,
     pub selected_item: ItemSlot,
     pub script_file: String,
     pub delay_ticks: u8,
@@ -133,7 +136,7 @@ pub(crate) fn consume_skill_cast_item(
                 .map(|index| (ItemContainer::Quick, index))
         });
     if let Some((container, index)) = selected {
-        let slot = u8::try_from(index).map_err(|_| InventoryError("invalid-source-slot"))?;
+        let slot = u16::try_from(index).map_err(|_| InventoryError("invalid-source-slot"))?;
         consume_one(&mut next, container, slot);
         player.inventory = next;
         return Ok(Some(ItemChange {
@@ -227,20 +230,24 @@ pub fn shift_source_item_dates(inventory: &mut Inventory, days: i32) -> Inventor
     }
 
     let mut shifted = 0;
-    for item in inventory
-        .bag
-        .iter_mut()
-        .chain(&mut inventory.equip)
-        .chain(&mut inventory.quick)
-        .chain(&mut inventory.store)
-        .chain(&mut inventory.trade)
-        .chain(&mut inventory.sale)
-        .chain(&mut inventory.craft)
-        .flatten()
-        .filter(|item| item.expires_at_day != 0)
-    {
-        item.expires_at_day += days;
-        shifted += usize::from(days != 0);
+    if days != 0 {
+        for places in [
+            &mut inventory.bag,
+            &mut inventory.equip,
+            &mut inventory.quick,
+            &mut inventory.store,
+            &mut inventory.trade,
+            &mut inventory.sale,
+            &mut inventory.craft,
+        ] {
+            places.edit_where(
+                |item| item.expires_at_day != 0,
+                |cell| {
+                    cell.as_mut().unwrap().expires_at_day += days;
+                    shifted += 1;
+                },
+            );
+        }
     }
     Ok(shifted)
 }
@@ -274,7 +281,7 @@ pub fn can_merge(left: &ItemSlot, right: &ItemSlot) -> bool {
 fn slots(
     inventory: &Inventory,
     container: ItemContainer,
-) -> InventoryResult<&Vec<Option<ItemSlot>>> {
+) -> InventoryResult<&xlqy3_shared::slot_pages::SlotPages> {
     match container {
         ItemContainer::Bag => Ok(&inventory.bag),
         ItemContainer::Quick => Ok(&inventory.quick),
@@ -293,7 +300,7 @@ fn slots(
 fn slots_mut(
     inventory: &mut Inventory,
     container: ItemContainer,
-) -> InventoryResult<&mut Vec<Option<ItemSlot>>> {
+) -> InventoryResult<&mut xlqy3_shared::slot_pages::SlotPages> {
     match container {
         ItemContainer::Bag => Ok(&mut inventory.bag),
         ItemContainer::Quick => Ok(&mut inventory.quick),
@@ -310,7 +317,7 @@ fn slots_mut(
 fn slot(
     inventory: &Inventory,
     container: ItemContainer,
-    index: u8,
+    index: u16,
 ) -> InventoryResult<&Option<ItemSlot>> {
     if container == ItemContainer::Cursor {
         return (index == 0)
@@ -325,7 +332,7 @@ fn slot(
 fn slot_mut(
     inventory: &mut Inventory,
     container: ItemContainer,
-    index: u8,
+    index: u16,
 ) -> InventoryResult<&mut Option<ItemSlot>> {
     if container == ItemContainer::Cursor {
         return (index == 0)
@@ -402,15 +409,15 @@ pub fn add_to_bag(
     next.normalize_source_item_order();
 
     for index in next.source_ordered_bag_indices() {
-        let destination = &mut next.bag[index];
+        let destination = &next.bag[index];
         if destination
             .as_ref()
             .is_some_and(|existing| can_merge(existing, &item))
         {
-            destination.as_mut().expect("checked stack").quantity += item.quantity;
+            next.bag[index].as_mut().expect("checked stack").quantity += item.quantity;
             *inventory = next;
             return Ok(AddOutcome {
-                slot: index as u8,
+                slot: index as u16,
                 merged: true,
             });
         }
@@ -424,7 +431,7 @@ pub fn add_to_bag(
     next.note_source_item_appended(ItemContainer::Bag, source_instance_id);
     *inventory = next;
     Ok(AddOutcome {
-        slot: index as u8,
+        slot: index as u16,
         merged: false,
     })
 }
@@ -566,9 +573,9 @@ pub fn move_item(
     inventory: &mut Inventory,
     catalogue: &ItemCatalogue,
     from_container: ItemContainer,
-    from_slot: u8,
+    from_slot: u16,
     to_container: ItemContainer,
-    to_slot: u8,
+    to_slot: u16,
 ) -> InventoryResult<ItemChange> {
     validate_geometry(inventory)?;
     let mut next = inventory.clone();
@@ -675,9 +682,9 @@ pub fn sort_bag(inventory: &mut Inventory) -> InventoryResult<usize> {
 pub fn split_item(
     inventory: &mut Inventory,
     catalogue: &ItemCatalogue,
-    from_slot: u8,
+    from_slot: u16,
     quantity: u16,
-    to_slot: u8,
+    to_slot: u16,
 ) -> InventoryResult<ItemChange> {
     validate_geometry(inventory)?;
     if from_slot == to_slot {
@@ -723,13 +730,42 @@ pub fn split_item(
     })
 }
 
+/// Older clients have no confirmation stamp and cannot translate new reason codes.
+pub(crate) fn missing_discard_guard() -> &'static str {
+    xlqy3_shared::tr!("未收到物品确认信息，请更新客户端并重新登录。")
+}
+
+/// Check the confirmed stack inside the same world job as the destructive operation.
+pub(crate) fn discard_if_current(
+    guard: u64,
+    player: &mut PlayerState,
+    catalogue: &ItemCatalogue,
+    slot: u16,
+    quantity: u16,
+    today: i32,
+) -> InventoryResult<ItemChange> {
+    if guard == 0 {
+        return Err(InventoryError(missing_discard_guard()));
+    }
+    if !player
+        .inventory
+        .bag
+        .get(usize::from(slot))
+        .and_then(Option::as_ref)
+        .is_some_and(|item| item.discard_guard() == guard)
+    {
+        return Err(InventoryError("stale-discard"));
+    }
+    discard_item(player, catalogue, slot, quantity, today)
+}
+
 /// The ordinary Windows UI's "drop" action destroys a whole selected stack;
 /// it does not create a floor item. A player must split first to destroy only
 /// part of a stack.
 pub fn discard_item(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
-    bag_slot: u8,
+    bag_slot: u16,
     quantity: u16,
     today: i32,
 ) -> InventoryResult<ItemChange> {
@@ -773,7 +809,7 @@ pub fn discard_item(
     })
 }
 
-fn consume_one(inventory: &mut Inventory, container: ItemContainer, slot: u8) {
+fn consume_one(inventory: &mut Inventory, container: ItemContainer, slot: u16) {
     inventory.normalize_source_item_order();
     let destination = slots_mut(inventory, container)
         .expect("validated container")
@@ -794,7 +830,7 @@ pub fn use_item(
     player: &mut PlayerState,
     catalogue: &ItemCatalogue,
     container: ItemContainer,
-    slot: u8,
+    slot: u16,
     today: i32,
 ) -> InventoryResult<UseOutcome> {
     validate_geometry(&player.inventory)?;
@@ -1075,6 +1111,42 @@ mod tests {
     }
 
     #[test]
+    fn material_merge_matrix_keeps_class_grade_binding_expiry_and_stack_limit() {
+        let items = catalogue();
+        let mut a = items.new_slot("铅矿石", 1).unwrap();
+        for class in 0..=4 {
+            for grade in 0..=4 {
+                a.item_class = class;
+                a.quality = grade;
+                let mut b = a.clone();
+                for other_class in 0..=4 {
+                    for other_grade in 0..=4 {
+                        b.item_class = other_class;
+                        b.quality = other_grade;
+                        let same = (class, grade) == (other_class, other_grade);
+                        assert_eq!(can_merge(&a, &b), same);
+                        assert_eq!(can_merge(&b, &a), same);
+                    }
+                }
+            }
+        }
+        let mut b = a.clone();
+        b.bound = !a.bound;
+        assert!(!can_merge(&a, &b));
+        b.bound = a.bound;
+        b.expires_at_day = a.expires_at_day + 1;
+        assert!(!can_merge(&a, &b));
+        b.expires_at_day = a.expires_at_day;
+        b.quantity = SOURCE_STACK_LIMIT - 1;
+        assert!(can_merge(&a, &b));
+        b.quantity += 1;
+        assert!(!can_merge(&a, &b));
+        b.quantity = 1;
+        b.name = "兔毛".into();
+        assert!(!can_merge(&a, &b));
+    }
+
+    #[test]
     fn product_geometry_and_whole_stack_merge_are_exact() {
         let catalogue = catalogue();
         let mut inventory = Inventory::default();
@@ -1088,7 +1160,15 @@ mod tests {
                 inventory.store.len(),
                 inventory.trade.len(),
             ),
-            (10, Inventory::BAG_SLOTS, 5, 32, 64, 64, 24)
+            (
+                10,
+                Inventory::BAG_SLOTS,
+                5,
+                32,
+                64,
+                Inventory::STORE_SLOTS,
+                24
+            )
         );
         let first = catalogue.new_slot("小还丹", 9990).unwrap();
         let second = catalogue.new_slot("小还丹", 10).unwrap();
@@ -1133,13 +1213,15 @@ mod tests {
 
         assert_eq!(sort_bag(&mut inventory), Ok(3));
         assert_eq!(
-            inventory.bag[..3]
+            inventory
+                .bag
                 .iter()
+                .take(3)
                 .map(|slot| slot.as_ref().unwrap().name.as_str())
                 .collect::<Vec<_>>(),
             ["四十", "五", "一九九"]
         );
-        assert!(inventory.bag[3..].iter().all(Option::is_none));
+        assert!(inventory.bag.iter().skip(3).all(Option::is_none));
         assert_eq!(inventory.bag_traversal_order, [22, 11, 33]);
         assert_eq!(sort_bag(&mut inventory), Ok(0));
     }
@@ -1359,6 +1441,45 @@ mod tests {
     }
 
     #[test]
+    fn high_bag_slots_keep_their_identity_and_out_of_range_operations_are_atomic() {
+        let catalogue = catalogue();
+        let mut inventory = Inventory::default();
+        inventory.bag[0] = Some(catalogue.new_slot("暗龙冠", 1).unwrap());
+        inventory.bag[255] = Some(catalogue.new_slot("小还丹", 10).unwrap());
+        split_item(&mut inventory, &catalogue, 255, 4, 256).unwrap();
+        move_item(
+            &mut inventory,
+            &catalogue,
+            ItemContainer::Bag,
+            256,
+            ItemContainer::Bag,
+            999,
+        )
+        .unwrap();
+        assert_eq!(inventory.bag[0].as_ref().unwrap().name, "暗龙冠");
+        assert_eq!(inventory.bag[255].as_ref().unwrap().quantity, 6);
+        assert!(inventory.bag[256].is_none());
+        assert_eq!(inventory.bag[999].as_ref().unwrap().quantity, 4);
+        let before = inventory.clone();
+        for bad in [1000, u16::MAX] {
+            assert!(split_item(&mut inventory, &catalogue, 999, 1, bad).is_err());
+            assert!(move_item(
+                &mut inventory,
+                &catalogue,
+                ItemContainer::Bag,
+                bad,
+                ItemContainer::Bag,
+                0
+            )
+            .is_err());
+            assert_eq!(
+                serde_json::to_value(&inventory).unwrap(),
+                serde_json::to_value(&before).unwrap()
+            );
+        }
+    }
+
+    #[test]
     fn move_split_swap_and_quick_rules_are_atomic() {
         let catalogue = catalogue();
         let mut inventory = Inventory::default();
@@ -1394,6 +1515,62 @@ mod tests {
         );
         assert_eq!(inventory.bag, before.bag);
         assert_eq!(inventory.quick, before.quick);
+    }
+
+    #[test]
+    fn warehouse_batch_is_atomic_and_uses_all_2000_slots() {
+        let cat = catalogue();
+        let mut inv = Inventory::default();
+        let item = cat.new_slot("暗龙冠", 1).unwrap();
+        inv.store.fill(Some(item.clone()));
+        inv.store[1999] = None;
+        inv.bag[999] = Some(item.clone());
+        inv.bag[256] = Some(item.clone());
+        inv.normalize_source_item_order();
+        let a = (999, inv.bag[999].as_ref().unwrap().discard_guard());
+        let b = (256, inv.bag[256].as_ref().unwrap().discard_guard());
+        let before = inv.clone();
+        for bad in [
+            vec![],
+            vec![a, a],
+            vec![a, b],
+            vec![a, (256, 0)],
+            vec![(1000, a.1)],
+            vec![a; 41],
+        ] {
+            assert!(store_batch(&mut inv, &cat, true, &bad).is_err());
+            assert_eq!(before.bag, inv.bag);
+            assert_eq!(before.store, inv.store);
+        }
+        store_batch(&mut inv, &cat, true, &[a]).unwrap();
+        assert_eq!(inv.store[1999], before.bag[999]);
+        assert!(store_batch(&mut inv, &cat, false, &[(2000, a.1)]).is_err());
+        store_batch(&mut inv, &cat, false, &[(1999, a.1)]).unwrap();
+        assert_eq!(inv.bag[0], before.bag[999]);
+        assert!(inv.store[1999].is_none());
+    }
+
+    #[test]
+    fn warehouse_batch_merges_stacks_and_rejects_stale_or_replayed_picks() {
+        let cat = catalogue();
+        let mut inv = Inventory::default();
+        let item = cat.new_slot("小还丹", 2).unwrap();
+        for slot in 960..1000 {
+            inv.bag[slot] = Some(item.clone());
+        }
+        inv.normalize_source_item_order();
+        let picks: Vec<_> = (960..1000)
+            .map(|i| (i as u16, inv.bag[i].as_ref().unwrap().discard_guard()))
+            .collect();
+        inv.bag[999].as_mut().unwrap().quantity = 1;
+        assert!(store_batch(&mut inv, &cat, true, &picks).is_err());
+        assert!(inv.store.iter().all(Option::is_none));
+        inv.bag[999].as_mut().unwrap().quantity = 2;
+        store_batch(&mut inv, &cat, true, &picks).unwrap();
+        assert!(store_batch(&mut inv, &cat, true, &picks).is_err());
+        assert!(inv.bag.iter().all(Option::is_none));
+        assert_eq!(inv.store[0].as_ref().unwrap().quantity, 80);
+        assert!(inv.source_item_order_normalized());
     }
 
     #[test]
@@ -1559,6 +1736,29 @@ mod tests {
             Err(InventoryError("skill-cast-item-missing")),
         );
         assert_eq!(serde_json::to_value(&player.inventory).unwrap(), before);
+    }
+
+    #[test]
+    fn a_replaced_stack_cannot_be_discarded_with_a_previous_confirmation() {
+        let catalogue = catalogue();
+        let mut player = PlayerState::default();
+        let mut item = catalogue.new_slot("小还丹", 2).unwrap();
+        item.source_instance_id = 1;
+        let guard = item.discard_guard();
+        item.source_instance_id = 2;
+        player.inventory.bag[0] = Some(item.clone());
+        assert_eq!(
+            discard_if_current(0, &mut player, &catalogue, 0, 2, 20_000),
+            Err(InventoryError(missing_discard_guard()))
+        );
+        assert_eq!(
+            discard_if_current(guard, &mut player, &catalogue, 0, 2, 20_000),
+            Err(InventoryError("stale-discard"))
+        );
+        assert_eq!(player.inventory.bag[0].as_ref(), Some(&item));
+        assert!(
+            discard_if_current(item.discard_guard(), &mut player, &catalogue, 0, 2, 20_000).is_ok()
+        );
     }
 
     #[test]
@@ -1739,7 +1939,7 @@ mod tests {
         let before = player.inventory.clone();
 
         assert_eq!(
-            discard_item(&mut player, &catalogue, u8::MAX, 1, 20_000),
+            discard_item(&mut player, &catalogue, u16::MAX, 1, 20_000),
             Err(InventoryError("item-lock")),
         );
         assert_eq!(player.inventory.equip, before.equip);

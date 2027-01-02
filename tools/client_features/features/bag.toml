@@ -358,6 +358,19 @@ note = "规则一样：空格放入，同类合并，其他交换。"
 tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
 
 [[feature]]
+id = "bag.store_batch"
+name = "仓库搜索与批量存取"
+desktop = "仓库 → 批量存入或取出 → 搜索或选页 → 勾选 → 确认"
+desktop_events = ["StorageEdit::Mode", "StorageEdit::Query", "StorageEdit::Page", "StorageEdit::Toggle", "StorageEdit::Clear", "StorageEdit::Review", "StoreBatch"]
+desktop_commands = ["StoreBatch"]
+phone = "仓库 → 批量存入或取出 → 勾选物品或全选本页 → 确认"
+phone_verbs = ["storage_batch"]
+phone_commands = ["StoreBatch"]
+status = "same"
+note = "按名称搜索所有页，保留跨页选择。每批最多 40 组。物品变化或空间不足则整批取消。"
+tests = ["mobile/test/e2e/07_shops_cashshop_and_warehouse.e2e.test.ts"]
+
+[[feature]]
 id = "bag.store_gold"
 name = "仓库存取银两"
 desktop = "仓库 → 存入或取出 → 输入数额"

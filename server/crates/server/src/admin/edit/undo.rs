@@ -242,7 +242,8 @@ fn put_item(
         held.quantity += units;
         return Some((Place::Bag, index as u64, u64::from(units)));
     }
-    if let Some(index) = bag.iter().position(Option::is_none) {
+    let empty = bag.iter().position(Option::is_none);
+    if let Some(index) = empty {
         insert(player, Place::Bag, index, item);
         return Some((Place::Bag, index as u64, quantity));
     }

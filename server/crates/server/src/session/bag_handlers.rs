@@ -1,5 +1,65 @@
 use super::*;
 
+pub(super) async fn handle_store_batch(
+    deposit: bool,
+    picks: &[(u16, u64)],
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    writer: &mut Out,
+) {
+    let result = world_job::run(world, player, |world, player| {
+        world_job::with_player(world, player, |world, player| {
+            if deposit {
+                if let Some(refusal) =
+                    pk_guards::move_item_refusal(player, ItemContainer::Bag, ItemContainer::Store)
+                {
+                    return Err(refusal);
+                }
+            }
+            if player.item_lock {
+                return Err((
+                    "item-locked",
+                    xlqy3_shared::tr!("物品已锁定，请先解锁再批量存取。").to_string(),
+                ));
+            }
+            crate::inventory::store_batch(&mut player.inventory, &world.data.items, deposit, picks)
+                .map_err(|e| {
+                    let text = match e.0 {
+                        "no-batch-space" if deposit => {
+                            xlqy3_shared::tr!("仓库空间不足，本批未存入。请腾出空格或减少选择。")
+                        }
+                        "no-batch-space" => xlqy3_shared::tr!("背包空间不足，本批未取出。请腾出空格或减少选择。"),
+                        "stale-selection" => xlqy3_shared::tr!("所选物品已变化，本批未移动。请重新选择。"),
+                        _ => xlqy3_shared::tr!("所选物品无法批量存取，本批未移动。请检查后重选。"),
+                    };
+                    (e.0, text.to_string())
+                })
+        })
+    })
+    .await;
+    match result {
+        Ok(()) => {
+            let receipt = if deposit {
+                xlqy3_shared::tr!("已存入 {} 组物品。", picks.len())
+            } else {
+                xlqy3_shared::tr!("已取出 {} 组物品。", picks.len())
+            };
+            send!(
+                writer,
+                xlqy3_shared::chat_channel::system_text(receipt)
+            );
+            send!(writer, inventory_update(player));
+        }
+        Err((reason, text)) => {
+            send!(writer, xlqy3_shared::chat_channel::refusal(text));
+            send!(
+                writer,
+                rejected_player_action(player, ActionKind::ItemMove, "", "", reason)
+            );
+        }
+    }
+}
+
 pub(super) async fn handle_sort_bag(
     player: &mut PlayerState,
     world: &SharedWorld,
@@ -42,9 +102,9 @@ pub(super) async fn handle_sort_bag(
 #[allow(clippy::too_many_arguments)]
 pub(super) async fn handle_move_item(
     from_container: ItemContainer,
-    from_slot: u8,
+    from_slot: u16,
     to_container: ItemContainer,
-    to_slot: u8,
+    to_slot: u16,
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,
@@ -254,9 +314,9 @@ pub(super) async fn handle_move_item(
 }
 
 pub(super) async fn handle_split_item(
-    from_slot: u8,
+    from_slot: u16,
     quantity: u16,
-    to_slot: u8,
+    to_slot: u16,
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,
@@ -302,8 +362,9 @@ pub(super) async fn handle_split_item(
 }
 
 pub(super) async fn handle_drop_item(
-    bag_slot: u8,
+    bag_slot: u16,
     quantity: u16,
+    discard_guard: u64,
     player: &mut PlayerState,
     world: &SharedWorld,
     writer: &mut Out,
@@ -318,7 +379,8 @@ pub(super) async fn handle_drop_item(
     }
     let outcome = world_job::run(world, player, |world, job_player| {
         world_job::with_player(world, job_player, |world, player| {
-            crate::inventory::discard_item(
+            crate::inventory::discard_if_current(
+                discard_guard,
                 player,
                 &world.data.items,
                 bag_slot,

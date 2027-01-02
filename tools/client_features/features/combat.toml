@@ -190,7 +190,7 @@ phone = "点资源；采集 / 挖掘键"
 phone_verbs = ["interact"]
 phone_commands = ["ResourceAction"]
 status = "same"
-note = "点一下就走过去采。手机靠近时还有“采集”或“挖掘”键，附近有好几个时用“换”来选。"
+note = "点资源后走过去采。手机靠近时还可以点采集或挖掘，用“换”切换目标。新产出的打造材料按原类别分下品、上品、极品。"
 tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]
@@ -203,7 +203,7 @@ phone = "点尸体或剥取键"
 phone_verbs = ["interact"]
 phone_commands = ["ResourceAction"]
 status = "same"
-note = "两边都可以直接点尸体。"
+note = "两边都可以直接点尸体。剥到的打造材料沿用原类别，品质分下品、上品、极品。"
 tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
 
 [[feature]]
@@ -281,6 +281,7 @@ phone = "“上坐骑 / 下坐骑”键"
 phone_verbs = ["mount"]
 phone_commands = ["SetMount"]
 status = "same"
+note = "脚下是水面或附近连通的步行格少于 24 格时，不能下坐骑，受击也不会被打落。"
 tests = ["mobile/test/e2e/03_movement_mount_resources_and_sit.e2e.test.ts"]
 
 [[feature]]
@@ -319,7 +320,7 @@ phone = "跳跃键 (朝前跳)；按住跳跃键 → 点地面"
 phone_verbs = ["jump"]
 phone_commands = []
 status = "same"
-note = "规则一样：最远 500、隔 3 秒、骑乘时不能跳、消耗体力。点得太远时，手机朝那个方向跳到最远；骑乘或落点有障碍时，手机会说明原因，电脑不说。"
+note = "最远 500，间隔 3 秒，骑乘时不能跳，消耗体力。实际落点约在全程的八分之七处，必须能步行离开。手机点得太远时会朝该方向跳到最远，骑乘或落点被挡时有提示。"
 tests = ["mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]

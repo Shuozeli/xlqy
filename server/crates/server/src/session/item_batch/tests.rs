@@ -158,14 +158,18 @@ async fn opened_packages_land_in_the_bag_with_one_line_each() {
 
     // Assert: a 药包 roll can also find nothing, never more than one item.
     assert_eq!((results(&frames)[0].2, left(&story)), (40, 20));
-    let received: u32 = story.player.inventory.bag[1..]
+    let received: u32 = story
+        .player
+        .inventory
+        .bag
         .iter()
+        .skip(1)
         .flatten()
         .map(|item| u32::from(item.quantity))
         .sum();
     assert!((1..=400).contains(&received), "received {received}");
     // One 你得到了 line per item, not one per package.
-    let received_kinds = story.player.inventory.bag[1..].iter().flatten().count();
+    let received_kinds = story.player.inventory.bag.iter().skip(1).flatten().count();
     let received_lines: Vec<&str> = frames
         .iter()
         .filter_map(|frame| match frame {

@@ -142,6 +142,7 @@ table C2sLogin {
   // hash: no in-band S2cCatalogue. Absent (0) on older clients = the full
   // in-band S2cCatalogue, exactly as before.
   catalogue_hash: uint64;
+  inventory_deltas: bool;
 }
 
 // Standalone install: create a new account. Fails (S2cLoginFail) when the
@@ -161,6 +162,7 @@ table C2sRegister {
   // hash: no in-band S2cCatalogue. Absent (0) on older clients = the full
   // in-band S2cCatalogue, exactly as before.
   catalogue_hash: uint64;
+  inventory_deltas: bool;
 }
 
 // In-game language switch (i18n Phase 3, 2026-11-19). The server applies it
@@ -370,7 +372,7 @@ table C2sQuestionCommand {
 }
 
 table C2sEquip {
-  bag_slot: uint8;
+  bag_slot: uint16;
 }
 
 table C2sUnequip {
@@ -378,18 +380,24 @@ table C2sUnequip {
 }
 
 table C2sUseItem {
-  slot: uint8;
+  slot: uint16;
   container: ItemContainer;
   // 批量使用: how many of the stack to use in one command. 0 and 1 (and older
   // clients, which never send it) mean the ordinary single use.
   quantity: uint16;
 }
 
+table C2sStoreBatch {
+  deposit:bool;
+  slots:[uint16] (required);
+  guards:[uint64] (required);
+}
+
 table C2sMoveItem {
   from_container: ItemContainer;
-  from_slot: uint8;
+  from_slot: uint16;
   to_container: ItemContainer;
-  to_slot: uint8;
+  to_slot: uint16;
 }
 
 // Compact the authoritative bag into its lowest global slots while preserving
@@ -398,14 +406,15 @@ table C2sSortBag {
 }
 
 table C2sSplitItem {
-  from_slot: uint8;
+  from_slot: uint16;
   quantity: uint16;
-  to_slot: uint8;
+  to_slot: uint16;
 }
 
 table C2sDropItem {
-  bag_slot: uint8;
+  bag_slot: uint16;
   quantity: uint16;
+  discard_guard:uint64; // opaque confirmation stamp, zero on older peers
 }
 
 table C2sBuyItem {
@@ -416,7 +425,7 @@ table C2sBuyItem {
 }
 
 table C2sSellItem {
-  bag_slot:  uint8;
+  bag_slot:  uint16;
   quantity:  uint16;
   shop_id:   string;
   npc_id:    string;
@@ -441,7 +450,7 @@ table C2sDiscardGold {
 table C2sItemService {
   service:   ItemService;
   container: ItemContainer;
-  slot:      uint8;
+  slot:      uint16;
   all_items: bool;
   shop_id:   string;
   npc_id:    string;
@@ -452,8 +461,9 @@ table C2sItemService {
 table C2sItemCommand {
   command:   ItemCommand;
   container: ItemContainer;
-  slot:      uint8;
+  slot:      uint16;
   value:     string;
+  discard_guard:uint64; // required when destroying an item
 }
 
 table C2sVendingCommand {
@@ -490,7 +500,7 @@ table C2sTradeCommand {
   command: TradeCommand;
   target_id: string;    // runtime nearby-player id for Request
   partner_name: string; // invitation capability identity for Accept/Decline
-  bag_slot: uint8;
+  bag_slot: uint16;
   offer_slot: uint8;
   gold: uint64;
 }
@@ -509,6 +519,7 @@ table C2sCraft {
   // Combined-box item (CheckRefine / CheckSublime); nothing runs. The reply
   // is S2cCraftResult { phase: Confirm, ok, reason: sentence or refusal }.
   prompt:      bool = false;
+  discard_guard:uint64; // required when destroying an item
 }
 
 // stat: "strength" | "celerity" | "body" | "soul"
@@ -983,6 +994,13 @@ table S2cChat {
 }
 
 // Full inventory snapshot (sent after any change)
+// No item means clear this cell. Indices are absolute within the container.
+table InventoryChange {
+  container: ItemContainer;
+  slot: ushort;
+  item: ItemSlot;
+}
+
 table S2cInventory {
   inventory: Inventory;
   gold:      uint64;
@@ -990,6 +1008,9 @@ table S2cInventory {
   item_gold: uint64;
   cloth_appearance:uint16;
   weapon_appearance:uint16;
+  // Exactly one of inventory (baseline) and changes (ordered patch).
+  changes: [InventoryChange];
+  revision: uint32;
 }
 
 // MountAppearance (owner refresh and NpcView remote composite) lives in npc.fbs.

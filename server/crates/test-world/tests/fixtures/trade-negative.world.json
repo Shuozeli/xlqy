@@ -41,7 +41,7 @@
           "bag_ranges": [
             {
               "first_slot": 0,
-              "last_slot": 199,
+              "last_slot": 999,
               "item": "馒头",
               "quantity": 1
             }

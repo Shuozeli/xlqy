@@ -132,7 +132,7 @@ fn unknown_refine_stat_in_a_save_fails_closed() {
     }];
     player.inventory.bag[0] = Some(item);
     let mut value = saved(&player);
-    value["player"]["inventory"]["bag"][0]["refine_lines"][0]["stat"] =
+    value["player"]["inventory"]["bag"]["pages"][0][2][0]["refine_lines"][0]["stat"] =
         serde_json::json!("MoonAttack");
 
     // Act

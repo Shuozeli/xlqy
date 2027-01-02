@@ -162,7 +162,7 @@ pub enum UiEvent {
     ShopSellRequested {
         shop_id: String,
         npc_id: String,
-        bag_slot: u8,
+        bag_slot: u16,
         quantity: u16,
     },
     SetShopService(Option<ShopItemService>),
@@ -229,6 +229,11 @@ pub enum UiEvent {
     },
     TradeAction(TradeAct), // 锁定/交易/取消
     TradeGoldInputRequested,
+    StorageEdit(crate::warehouse::Edit),
+    StoreBatch {
+        deposit: bool,
+        picks: Vec<(u16, u64)>,
+    },
     StoreGoldInputRequested {
         direction: StoreGoldDirection,
         available: u64,
@@ -440,10 +445,32 @@ pub enum UiEvent {
     Interact, // 拾取/交互
 }
 
+/// Three distinct source rules. Every destructive action must carry the
+/// stamp captured when the player chose the item, never a fresh lookup.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiscardTarget {
+    Drop { slot: u16, quantity: u16 },
+    Menu(u16),
+    Craft(u32),
+}
+
+impl DiscardTarget {
+    pub fn slot(self) -> SlotRef {
+        match self {
+            Self::Drop { slot, .. } | Self::Menu(slot) => SlotRef::Bag(u32::from(slot)),
+            Self::Craft(slot) => SlotRef::LifeSkill(slot),
+        }
+    }
+}
+
 /// What is actually sent to the server (mirrors the existing action wire
 /// `{"action":verb,"arg":arg,"idx":idx}`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ServerAction {
+    Discard {
+        target: DiscardTarget,
+        guard: u64,
+    },
     AssistantStatistics(crate::assistant::statistics::Action),
     AssistantFilters(crate::assistant::filters::Command),
     AssistantChat(crate::assistant::chat::Edit),
@@ -499,6 +526,10 @@ pub enum ServerAction {
         from: SlotRef,
         to: SlotRef,
     },
+    StoreBatch {
+        deposit: bool,
+        picks: Vec<(u16, u64)>,
+    },
     /// Positive deposits character gold; negative withdraws warehouse gold.
     TransferStoreGold {
         amount: i64,
@@ -516,14 +547,14 @@ pub enum ServerAction {
     SellItem {
         shop_id: String,
         npc_id: String,
-        bag_slot: u8,
+        bag_slot: u16,
         quantity: u16,
     },
     /// Original Assistant.cpp delegates to Equip::UseItem / Shop::SaleItem
     /// without requiring an NPC shop window to be open.
     InventoryItem {
         operation: crate::assistant::items::ItemOperation,
-        bag_slot: u8,
+        bag_slot: u16,
         quantity: u16,
     },
     ItemService {

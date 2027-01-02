@@ -28,10 +28,10 @@ tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
 [[feature]]
 id = "v3.ordinary_bag_places"
 name = "看普通背包还有没有空格"
-desktop = "背包 → 戒指下面的「普通背包 x/200」；右键百宝囊的装备、宠物或坐骑也有。200 格以后的页写着这里是百宝囊"
+desktop = "背包 → 戒指下面的「普通背包 x/1000」；右键百宝囊的装备、宠物或坐骑也有。1000 格以后的页写着这里是百宝囊"
 desktop_events = []
 desktop_commands = []
-phone = "背包 → 「x/200 格」；百宝囊 → 点装备、宠物或坐骑 → 「普通背包 x/200」"
+phone = "背包 → 「x/1000 格」；百宝囊 → 点装备、宠物或坐骑 → 「普通背包 x/1000」"
 phone_verbs = []
 phone_commands = []
 status = "same"
