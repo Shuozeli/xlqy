@@ -232,6 +232,15 @@ pub(crate) async fn run_server_with(
     xlqy3_shared::equipment_progression::install_local_day(|unix_secs| {
         crate::inventory::source_local_day_at(unix_secs.saturating_mul(1_000))
     });
+    // Load inlay rules before GoalRules::load so RewardEntry::validate sees
+    // the `--data` world_tables.fbs even when cwd is not the data parent
+    // (e.g. desktop single-player / Android offline server).
+    let equipment_inlay =
+        crate::equipment_progression::inlay::InlayRules::load(&args.data, &items)?;
+    tracing::info!(
+        stats = equipment_inlay.stats.len(),
+        "Loaded equipment inlay declaration"
+    );
     // Batch 4: 周活跃 chests, 赛季 track and 成就 (fail closed).
     let goal_rules = crate::goals::GoalRules::load(&args.data, &items)?;
     tracing::info!(
@@ -269,12 +278,6 @@ pub(crate) async fn run_server_with(
     tracing::info!(
         stats = equipment_refine.stats.len(),
         "Loaded 洗练 declaration"
-    );
-    let equipment_inlay =
-        crate::equipment_progression::inlay::InlayRules::load(&args.data, &items)?;
-    tracing::info!(
-        stats = equipment_inlay.stats.len(),
-        "Loaded equipment inlay declaration"
     );
     let equipment_recycle =
         crate::equipment_progression::recycle::RecycleRules::load(&args.data, &items)?;
