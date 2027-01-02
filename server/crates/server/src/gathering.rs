@@ -114,10 +114,44 @@ pub(crate) struct ResourceReward {
     pub required_level: u8,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub(crate) struct GatheringRollOutcome {
+    pub primary: Option<ResourceReward>,
+    pub bonus: Option<ResourceReward>,
+}
+
+/// Cap for tail-positioned high-odds quest entries (e.g. 六级矿藏/六级药草
+/// `9000`/`10000` rows that originally only rolled when every normal material
+/// missed) so independent bonus quest drops stay genuinely random without
+/// flooding bags on every swing.
+const BONUS_DROP_MAX_ODDS: u16 = 2_000;
+
+/// Quest and seasonal-event items mixed into ordinary gathering tables, keyed by
+/// immutable ASCII catalogue IDs (`谪仙露`, `断龙石`, `洛羽仙芝`, `病之凝魄`,
+/// `命之丹`, `法之丹`, `生之凝魄`). When a table also contains ordinary crafting
+/// materials, these roll on an independent bonus side-roll so they never displace
+/// normal materials.
+const BONUS_DROP_ITEM_IDS: &[&str] = &[
+    "item/d4fad67eaca00800", // 谪仙露
+    "item/0eb6a2d812a73e37", // 断龙石
+    "item/c8153dc24af5f16e", // 洛羽仙芝
+    "item/d3f4cfa09dfee326", // 病之凝魄
+    "item/0663e9e74f7da0be", // 命之丹
+    "item/3ace365fde3971a1", // 法之丹
+    "item/989185fa742b6534", // 生之凝魄
+];
+
+fn is_bonus_definition(definition: &crate::items::ItemDefinition) -> bool {
+    BONUS_DROP_ITEM_IDS.contains(&definition.id.as_str())
+}
+
 /// Mutable process-global projection of `m_DigItem`, `m_GetItem`, and `m_PeelItem`.
 #[derive(Debug, Clone, Default)]
 pub struct SourceGatheringCatalogue {
     categories: Vec<SourceCategory>,
+    /// Quest/event reward names that roll on an independent bonus side-roll
+    /// whenever a table also yields ordinary crafting materials.
+    bonus_items: HashSet<String>,
 }
 
 impl SourceGatheringCatalogue {
@@ -134,7 +168,22 @@ impl SourceGatheringCatalogue {
         herb_additions::load(data_dir, &mut categories, items)?;
         categories.push(peeling.category);
         append_v3_tables(&mut categories, v3_tables, items)?;
-        Ok(Self { categories })
+        let bonus_items = categories
+            .iter()
+            .flat_map(|category| &category.tables)
+            .flat_map(|table| &table.entries)
+            .filter(|entry| !entry.is_level)
+            .filter(|entry| {
+                items
+                    .definition(&entry.name)
+                    .is_some_and(is_bonus_definition)
+            })
+            .map(|entry| entry.name.clone())
+            .collect();
+        Ok(Self {
+            categories,
+            bonus_items,
+        })
     }
 
     pub fn len(&self) -> usize {
@@ -194,8 +243,9 @@ impl SourceGatheringCatalogue {
         })
     }
 
-    /// Test-only: give every reward row of one table the same odds
-    /// (10000 always rewards the first row, 0 never rewards).
+    /// Test-only: give every primary reward row of one table the same odds
+    /// (10000 always rewards the first normal row, 0 never rewards) and zero
+    /// bonus side-rolls on mixed tables so deterministic single-drop tests stay exact.
     #[cfg(test)]
     pub(crate) fn set_reward_odds_for_test(
         &mut self,
@@ -203,6 +253,7 @@ impl SourceGatheringCatalogue {
         resource_name: &str,
         value: u16,
     ) {
+        let bonus_items = self.bonus_items.clone();
         let table = self
             .category_mut(interaction)
             .and_then(|category| {
@@ -212,40 +263,125 @@ impl SourceGatheringCatalogue {
                     .find(|table| table.name == resource_name)
             })
             .expect("test resource table");
+        let has_normal = table
+            .entries
+            .iter()
+            .any(|entry| !entry.is_level && !bonus_items.contains(&entry.name));
         for entry in table.entries.iter_mut().filter(|entry| !entry.is_level) {
-            entry.value = value;
+            if has_normal && bonus_items.contains(&entry.name) {
+                entry.value = 0;
+            } else {
+                entry.value = value;
+            }
         }
     }
 
     /// Mirror the ordered `GmRandom(1,10000)` walk and successful-key rotation.
+    ///
+    /// When a table contains both ordinary crafting materials and bonus
+    /// quest/event items (such as `谪仙露`, `断龙石`, `洛羽仙芝`, `病之凝魄`,
+    /// `命之丹`, `法之丹`, `生之凝魄`), they roll independently:
+    /// 1. Roll 1 rolls only normal materials so bonus items never steal normal drops.
+    /// 2. Roll 2 independently rolls at most one bonus quest/event item from the
+    ///    table (capping tail-positioned high-odds entries at `BONUS_DROP_MAX_ODDS`).
+    ///
+    /// Dedicated single-purpose tables (e.g. `并蒂莲`, `乱葬岗`, `五行灵矿`) have no
+    /// split and keep their exact single-roll behavior.
+    pub(crate) fn roll_with_bonus<R: Rng>(
+        &mut self,
+        interaction: EntityInteraction,
+        resource_name: &str,
+        rng: &mut R,
+    ) -> GatheringRollOutcome {
+        let bonus_items = &self.bonus_items;
+        let Some(category) = self
+            .categories
+            .iter_mut()
+            .find(|category| category_interaction(category) == interaction)
+        else {
+            return GatheringRollOutcome::default();
+        };
+        let Some(table) = category
+            .tables
+            .iter_mut()
+            .find(|table| table.name == resource_name)
+        else {
+            return GatheringRollOutcome::default();
+        };
+        let has_normal = table
+            .entries
+            .iter()
+            .any(|entry| !entry.is_level && !bonus_items.contains(&entry.name));
+        let has_bonus = table
+            .entries
+            .iter()
+            .any(|entry| !entry.is_level && bonus_items.contains(&entry.name));
+        let split_bonus = has_normal && has_bonus;
+
+        // Roll 1: primary normal material (or full table for dedicated pure nodes).
+        let mut primary_index = None;
+        for (index, entry) in table.entries.iter().enumerate() {
+            if split_bonus && bonus_items.contains(&entry.name) {
+                continue;
+            }
+            let roll = rng.gen_range(1_u16..=10_000);
+            if roll > entry.value || entry.is_level {
+                continue;
+            }
+            primary_index = Some(index);
+            break;
+        }
+        let primary = primary_index.map(|index| {
+            let entry = table.entries.remove(index);
+            let item_name = entry.name.clone();
+            table.entries.push(entry);
+            ResourceReward {
+                item_name,
+                required_level: table.required_level,
+            }
+        });
+
+        // Roll 2: independent bonus quest/event side-roll (at most one item).
+        let mut bonus = None;
+        if split_bonus {
+            let mut bonus_index = None;
+            for (index, entry) in table.entries.iter().enumerate() {
+                if entry.is_level || !bonus_items.contains(&entry.name) {
+                    continue;
+                }
+                let odds = entry.value.min(BONUS_DROP_MAX_ODDS);
+                if odds == 0 {
+                    continue;
+                }
+                let roll = rng.gen_range(1_u16..=10_000);
+                if roll > odds {
+                    continue;
+                }
+                bonus_index = Some(index);
+                break;
+            }
+            bonus = bonus_index.map(|index| {
+                let entry = table.entries.remove(index);
+                let item_name = entry.name.clone();
+                table.entries.push(entry);
+                ResourceReward {
+                    item_name,
+                    required_level: table.required_level,
+                }
+            });
+        }
+
+        GatheringRollOutcome { primary, bonus }
+    }
+
+    #[cfg(test)]
     pub(crate) fn roll<R: Rng>(
         &mut self,
         interaction: EntityInteraction,
         resource_name: &str,
         rng: &mut R,
     ) -> Option<ResourceReward> {
-        let category = self.category_mut(interaction)?;
-        let table = category
-            .tables
-            .iter_mut()
-            .find(|table| table.name == resource_name)?;
-        let mut reward_index = None;
-        for (index, entry) in table.entries.iter().enumerate() {
-            let roll = rng.gen_range(1_u16..=10_000);
-            if roll > entry.value || entry.is_level {
-                continue;
-            }
-            reward_index = Some(index);
-            break;
-        }
-        let index = reward_index?;
-        let entry = table.entries.remove(index);
-        let item_name = entry.name.clone();
-        table.entries.push(entry);
-        Some(ResourceReward {
-            item_name,
-            required_level: table.required_level,
-        })
+        self.roll_with_bonus(interaction, resource_name, rng).primary
     }
 
     fn category(&self, interaction: EntityInteraction) -> Option<&SourceCategory> {
@@ -254,6 +390,7 @@ impl SourceGatheringCatalogue {
             .find(|category| category_interaction(category) == interaction)
     }
 
+    #[cfg(test)]
     fn category_mut(&mut self, interaction: EntityInteraction) -> Option<&mut SourceCategory> {
         self.categories
             .iter_mut()
@@ -564,208 +701,4 @@ pub(crate) fn source_client_resource_in_range(
 }
 
 #[cfg(test)]
-mod tests {
-    use std::path::PathBuf;
-
-    use rand::rngs::mock::StepRng;
-
-    use super::*;
-
-    fn source_data() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data")
-    }
-
-    #[test]
-    fn level_zero_node_rolls_quality_one_about_one_time_in_ten() {
-        // Arrange: GetQuality(1, 1, 10) is one GmRandom(1, 10) == 1 draw.
-        use rand::SeedableRng;
-        let mut rng = rand::rngs::SmallRng::seed_from_u64(7);
-
-        // Act
-        let scores = (0..10_000)
-            .map(|_| source_quality_roll(0, &mut rng))
-            .collect::<Vec<_>>();
-
-        // Assert
-        let ones = scores.iter().filter(|score| **score == 1).count();
-        assert!(scores.iter().all(|score| *score <= 1));
-        assert!((800..=1_200).contains(&ones), "{ones}");
-    }
-
-    #[test]
-    fn gathered_material_keeps_its_rolled_class_and_quality() {
-        // Arrange: score 7 is class 1, quality 2 for a kind-10 material.
-        let mut material = xlqy3_shared::models::ItemSlot {
-            kind: 10,
-            ..Default::default()
-        };
-
-        // Act
-        for score in [6, 7, 8] {
-            assert_eq!(
-                gathered_quality(material.kind, score, 10),
-                GatheredQuality { class: 1, quality: 2, wear_max: 17 },
-            );
-        }
-        apply_source_quality(&mut material, 7, 10);
-
-        // Assert
-        assert_eq!((material.item_class, material.quality), (1, 2));
-        assert_eq!((material.wear_max, material.wear), (17, 17));
-    }
-
-    #[test]
-    fn gathered_food_drops_its_rolled_quality() {
-        // Arrange: InitItemData clears class/quality for kind >= ITEM_FOOD.
-        let mut food = xlqy3_shared::models::ItemSlot {
-            kind: 11,
-            ..Default::default()
-        };
-
-        // Act
-        apply_source_quality(&mut food, 7, 10);
-
-        // Assert
-        assert_eq!((food.item_class, food.quality, food.wear_max), (0, 0, 10));
-    }
-
-    #[test]
-    fn selected_catalogue_loads_all_resource_tables_and_rewards() {
-        let data = source_data();
-        let items = ItemCatalogue::load(&data).expect("source items");
-        let catalogue =
-            SourceGatheringCatalogue::load(&data, &items).expect("source gathering tables");
-        assert_eq!(
-            catalogue.len(),
-            SELECTED_RESOURCE_TABLES + SELECTED_PEEL_TABLES + V3_RESOURCE_TABLES + V3_PEEL_TABLES
-        );
-        let ore = catalogue
-            .rule(EntityInteraction::Dig, "初级矿藏")
-            .expect("starter ore");
-        assert_eq!(ore.interaction, EntityInteraction::Dig);
-        assert_eq!(ore.source_action, 4);
-        assert_eq!(ore.skill_id, "生活/挖矿");
-        assert_eq!(ore.skill_display_name, "采矿");
-        assert_eq!(ore.server_command, "挖矿");
-        assert_eq!(ore.ready_seconds, 5);
-
-        let herbs = catalogue
-            .rule(EntityInteraction::Gather, "初级药草")
-            .expect("starter herbs");
-        assert_eq!(herbs.interaction, EntityInteraction::Gather);
-        assert_eq!(herbs.source_action, 5);
-        assert_eq!(herbs.skill_id, "生活/采集");
-        assert_eq!(herbs.skill_display_name, "摘取");
-        assert_eq!(herbs.server_command, "采集");
-        assert_eq!(herbs.ready_seconds, 5);
-
-        let peel = catalogue
-            .rule(EntityInteraction::Item, "雪貂")
-            .expect("snow-marten peeling");
-        assert_eq!(peel.interaction, EntityInteraction::Item);
-        assert_eq!(peel.source_action, 3);
-        assert_eq!(peel.skill_id, "生活/剥取");
-        assert_eq!(peel.skill_display_name, "剥取");
-        assert_eq!(peel.server_command, "剥取");
-        assert_eq!(peel.ready_seconds, 5);
-
-        // Assert
-        assert_eq!(catalogue.resource_names(EntityInteraction::Dig).len(), 20);
-        assert_eq!(
-            catalogue.resource_names(EntityInteraction::Gather).len(),
-            26
-        );
-        assert_eq!(catalogue.resource_names(EntityInteraction::Item).len(), 47);
-        for (inter, node, reward) in [
-            (EntityInteraction::Dig, "八级矿藏", "玄天陨铁"),
-            (EntityInteraction::Dig, "八级灵石", "太初灵石"),
-            (EntityInteraction::Gather, "八级药草", "九叶还魂草"),
-            (EntityInteraction::Gather, "八级神木", "建木神枝"),
-            (EntityInteraction::Gather, "八级灵泉", "瑶池仙露"),
-            (EntityInteraction::Item, "灵境雪麟", "太古兽皮"),
-            (EntityInteraction::Item, "太古玄龟", "神兽灵筋"),
-        ] {
-            let rule = catalogue.rule(inter, node).expect(node);
-            assert_eq!(rule.required_level, 8, "{node}");
-            assert!(catalogue.may_yield(inter, node, reward), "{node} -> {reward}");
-        }
-    }
-
-    #[test]
-    fn ordered_roll_consumes_level_row_and_rotates_success_to_tail() {
-        let mut catalogue = SourceGatheringCatalogue {
-            categories: vec![SourceCategory {
-                id: "dig".into(),
-                interaction: "Dig".into(),
-                source_action: 4,
-                entity_state: "Dig".into(),
-                skill_id: "生活/挖矿".into(),
-                skill_display_name: "采矿".into(),
-                server_command: "挖矿".into(),
-                ready_seconds: 5,
-                source: SourceContract {
-                    sha256: SELECTED_DIG_SHA256.into(),
-                },
-                tables: vec![ResourceTable {
-                    name: "测试矿藏".into(),
-                    required_level: 0,
-                    entries: vec![
-                        ResourceEntry {
-                            name: "等级".into(),
-                            value: 10_000,
-                            is_level: true,
-                            source_line: 1,
-                        },
-                        ResourceEntry {
-                            name: "铁矿石".into(),
-                            value: 10_000,
-                            is_level: false,
-                            source_line: 2,
-                        },
-                        ResourceEntry {
-                            name: "孔雀石".into(),
-                            value: 10_000,
-                            is_level: false,
-                            source_line: 3,
-                        },
-                    ],
-                }],
-            }],
-        };
-        let mut rng = StepRng::new(0, 0);
-        let first = catalogue
-            .roll(EntityInteraction::Dig, "测试矿藏", &mut rng)
-            .expect("first reward");
-        let second = catalogue
-            .roll(EntityInteraction::Dig, "测试矿藏", &mut rng)
-            .expect("rotated reward");
-        assert_eq!(first.item_name, "铁矿石");
-        assert_eq!(second.item_name, "孔雀石");
-    }
-
-    #[test]
-    fn source_client_range_uses_truncated_anisotropic_distance() {
-        assert!(source_client_resource_in_range(1_000, 1_000, 1_100, 1_000));
-        assert!(source_client_resource_in_range(1_000, 1_000, 1_000, 1_050));
-        assert!(!source_client_resource_in_range(1_000, 1_000, 1_000, 1_051));
-        assert!(!source_client_resource_in_range(1_000, 1_000, 1_101, 1_000));
-    }
-
-    #[test]
-    fn gathering_proficiency_stops_at_the_selected_source_cap() {
-        let mut skill = SkillEntry {
-            skill_id: "生活/采集".into(),
-            name: "摘取".into(),
-            level: 1,
-            exp: 399,
-            cooldown_ticks: 0,
-        };
-        add_source_live_exp(&mut skill, 50);
-        assert_eq!(skill.exp, 400);
-
-        skill.level = 10;
-        skill.exp = 9_999;
-        add_source_live_exp(&mut skill, 50);
-        assert_eq!(skill.exp, 9_999);
-    }
-}
+mod tests;

@@ -2,9 +2,11 @@ use super::*;
 
 pub(super) struct SourceGatheringRandomPhase {
     pub(super) reward: Option<crate::gathering::ResourceReward>,
-    pub(super) floor_id: Option<String>,
-    pub(super) floor_index: Option<usize>,
-    pub(super) floor_event: Option<S2cMsg>,
+    pub(super) bonus_reward: Option<crate::gathering::ResourceReward>,
+    pub(super) primary_in_inventory: bool,
+    pub(super) bonus_in_inventory: bool,
+    pub(super) floor_drops: Vec<(usize, String)>,
+    pub(super) floor_events: Vec<S2cMsg>,
     pub(super) node_events: Vec<S2cMsg>,
     pub(super) inventory_changed: bool,
 }
@@ -49,53 +51,71 @@ pub(super) fn apply_source_gathering_random_phase_with_rng<R: Rng>(
     catalogue_before: &crate::gathering::SourceGatheringCatalogue,
     rng: &mut R,
 ) -> Result<SourceGatheringRandomPhase> {
-    let reward = world
+    let rolled = world
         .source_gathering
-        .roll(pending.interaction, &pending.resource_name, rng);
+        .roll_with_bonus(pending.interaction, &pending.resource_name, rng);
+    // If only the bonus quest/event item hit (primary normal roll missed),
+    // promote it to the main reward so the gather counts as a Hit rather than
+    // contradicting the drop with "您什么也没有找到".
+    let (reward, bonus_reward) = match (rolled.primary, rolled.bonus) {
+        (Some(primary), bonus) => (Some(primary), bonus),
+        (None, Some(bonus)) => (Some(bonus), None),
+        (None, None) => (None, None),
+    };
+    let build_item = |reward: &crate::gathering::ResourceReward,
+                      world: &mut crate::world::World,
+                      rng: &mut R|
+     -> Result<xlqy3_shared::models::ItemSlot> {
+        let score = crate::gathering::source_quality_roll(reward.required_level, rng);
+        let mut item = world
+            .data
+            .items
+            .new_slot(&reward.item_name, 1)
+            .with_context(|| {
+                format!(
+                    "create gathering reward '{}' from '{}'",
+                    reward.item_name, pending.resource_name
+                )
+            })
+            .map_err(|error| {
+                world.source_gathering = catalogue_before.clone();
+                error
+            })?;
+        let durability_max = world
+            .data
+            .items
+            .definition(&reward.item_name)
+            .map_or(0, |definition| definition.stats.durability_max);
+        crate::gathering::apply_source_quality(&mut item, score, durability_max);
+        Ok(item)
+    };
     let mut reward_item = match reward.as_ref() {
-        Some(reward) => {
-            let score = crate::gathering::source_quality_roll(reward.required_level, rng);
-            let mut item = world
-                .data
-                .items
-                .new_slot(&reward.item_name, 1)
-                .with_context(|| {
-                    format!(
-                        "create gathering reward '{}' from '{}'",
-                        reward.item_name, pending.resource_name
-                    )
-                })
-                .map_err(|error| {
-                    world.source_gathering = catalogue_before.clone();
-                    error
-                })?;
-            let durability_max = world
-                .data
-                .items
-                .definition(&reward.item_name)
-                .map_or(0, |definition| definition.stats.durability_max);
-            crate::gathering::apply_source_quality(&mut item, score, durability_max);
-            Some(item)
-        }
+        Some(reward) => Some(build_item(reward, world, rng)?),
+        None => None,
+    };
+    let mut bonus_item = match bonus_reward.as_ref() {
+        Some(bonus) => Some(build_item(bonus, world, rng)?),
         None => None,
     };
     let peeling = pending.interaction == EntityInteraction::Item;
-    let drop_position = reward.as_ref().map(|_| {
-        source_gathering_drop_position_with_rng(
-            if peeling {
-                SourceGatheringDropKind::Peel
-            } else {
-                SourceGatheringDropKind::Explore
-            },
-            if peeling { npc_before.x } else { player.x },
-            if peeling { npc_before.y } else { player.y },
-            rng,
-        )
-    });
+    let drop_kind = if peeling {
+        SourceGatheringDropKind::Peel
+    } else {
+        SourceGatheringDropKind::Explore
+    };
+    let (origin_x, origin_y) = if peeling {
+        (npc_before.x, npc_before.y)
+    } else {
+        (player.x, player.y)
+    };
+    let drop_position = reward
+        .as_ref()
+        .map(|_| source_gathering_drop_position_with_rng(drop_kind, origin_x, origin_y, rng));
 
-    let mut floor_id = None;
-    let mut floor_index = None;
-    let mut floor_event = None;
+    let mut floor_drops = Vec::new();
+    let mut floor_events = Vec::new();
+    let mut primary_in_inventory = false;
+    let mut bonus_in_inventory = false;
     let mut inventory_changed = false;
     if let (Some(_reward), Some(item), Some((drop_x, drop_y))) =
         (reward.as_ref(), reward_item.take(), drop_position)
@@ -114,6 +134,7 @@ pub(super) fn apply_source_gathering_random_phase_with_rng<R: Rng>(
             {
                 player.inventory.cursor = Some(item);
             }
+            primary_in_inventory = true;
             inventory_changed = true;
         } else {
             let map = world
@@ -122,7 +143,7 @@ pub(super) fn apply_source_gathering_random_phase_with_rng<R: Rng>(
                 .expect("validated gathering map disappeared before floor reward");
             let index = map.floor_items.len();
             let id = map.drop_item_with_rng(item, drop_x, drop_y, player.name.clone(), rng);
-            floor_event = map
+            if let Some(event) = map
                 .floor_items
                 .iter()
                 .rev()
@@ -130,9 +151,43 @@ pub(super) fn apply_source_gathering_random_phase_with_rng<R: Rng>(
                 .map(|floor| S2cMsg::FloorItem {
                     item: crate::world::floor_item_view(floor),
                     appeared: true,
-                });
-            floor_id = Some(id);
-            floor_index = Some(index);
+                })
+            {
+                floor_events.push(event);
+            }
+            floor_drops.push((index, id));
+        }
+    }
+    // Deliver the independent bonus quest/event drop after the primary material
+    // so normal crafting materials always get first priority for bag space.
+    if let Some(item) = bonus_item.take() {
+        if crate::inventory::add_to_bag(&mut player.inventory, &world.data.items, item.clone())
+            .is_ok()
+        {
+            bonus_in_inventory = true;
+            inventory_changed = true;
+        } else {
+            let (drop_x, drop_y) =
+                source_gathering_drop_position_with_rng(drop_kind, origin_x, origin_y, rng);
+            let map = world
+                .maps
+                .get_mut(&pending.map_id)
+                .expect("validated gathering map disappeared before bonus floor reward");
+            let index = map.floor_items.len();
+            let id = map.drop_item_with_rng(item, drop_x, drop_y, player.name.clone(), rng);
+            if let Some(event) = map
+                .floor_items
+                .iter()
+                .rev()
+                .find(|floor| floor.id == id)
+                .map(|floor| S2cMsg::FloorItem {
+                    item: crate::world::floor_item_view(floor),
+                    appeared: true,
+                })
+            {
+                floor_events.push(event);
+            }
+            floor_drops.push((index, id));
         }
     }
 
@@ -217,9 +272,11 @@ pub(super) fn apply_source_gathering_random_phase_with_rng<R: Rng>(
 
     Ok(SourceGatheringRandomPhase {
         reward,
-        floor_id,
-        floor_index,
-        floor_event,
+        bonus_reward,
+        primary_in_inventory,
+        bonus_in_inventory,
+        floor_drops,
+        floor_events,
         node_events,
         inventory_changed,
     })
@@ -373,9 +430,9 @@ pub(super) fn complete_pending_resource_action_in(
             &mut rng,
         )?;
         let reward = random_phase.reward;
-        let floor_id = random_phase.floor_id;
-        let floor_index = random_phase.floor_index;
-        let floor_event = random_phase.floor_event;
+        let bonus_reward = random_phase.bonus_reward;
+        let floor_drops = random_phase.floor_drops;
+        let floor_events = random_phase.floor_events;
         let node_events = random_phase.node_events;
         inventory_changed |= random_phase.inventory_changed;
 
@@ -421,9 +478,9 @@ pub(super) fn complete_pending_resource_action_in(
                 .get_mut(&pending.map_id)
                 .expect("gathering rollback map disappeared");
             map.npcs[npc_index] = npc_before.clone();
-            if let Some(index) = floor_index {
+            for (index, floor_id) in floor_drops.into_iter().rev() {
                 let removed = map.floor_items.remove(index);
-                debug_assert_eq!(floor_id.as_deref(), Some(removed.id.as_str()));
+                debug_assert_eq!(floor_id, removed.id);
             }
             return Err(error);
         }
@@ -431,11 +488,20 @@ pub(super) fn complete_pending_resource_action_in(
         player.pending_resource_action = None;
         movement::stand(player, player.move_direction);
         player.entity_state = EntityState::Stand;
-        if random_phase.inventory_changed {
+        if random_phase.primary_in_inventory {
             if let Some(reward) = &reward {
                 crate::inventory::record_source_item_receipt(
                     &mut player.inventory,
                     &reward.item_name,
+                    1,
+                );
+            }
+        }
+        if random_phase.bonus_in_inventory {
+            if let Some(bonus) = &bonus_reward {
+                crate::inventory::record_source_item_receipt(
+                    &mut player.inventory,
+                    &bonus.item_name,
                     1,
                 );
             }
@@ -481,7 +547,7 @@ pub(super) fn complete_pending_resource_action_in(
         for event in node_events {
             map.broadcast(event);
         }
-        if let Some(event) = floor_event {
+        for event in floor_events {
             map.broadcast(event);
         }
         map.broadcast(action.clone());
