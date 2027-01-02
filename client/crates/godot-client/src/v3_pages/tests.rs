@@ -525,3 +525,132 @@ fn wardrobe_tab_supports_categories_apply_and_exclusive_unlock() {
         ))]
     );
 }
+
+#[test]
+fn every_v3_pages_verb_is_dispatched_in_v3_page_gd() {
+    use std::collections::BTreeSet;
+    use std::path::Path;
+
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let v3_dir = manifest.join("src/v3_pages");
+    let gd_path = manifest.join("../../../mobile/godot/scripts/V3Page.gd");
+    let gd_src = std::fs::read_to_string(&gd_path).expect("read V3Page.gd");
+
+    // 1. Collect all verbs dispatched in `V3Page.gd`'s `_act_v3`.
+    let act_start = gd_src
+        .find("static func _act_v3(")
+        .expect("_act_v3 in V3Page.gd");
+    let act_body = &gd_src[act_start..];
+    let mut gd_verbs = BTreeSet::new();
+    for line in act_body.lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix('"') {
+            if let Some((verb, rhs)) = rest.split_once("\":") {
+                if rhs.contains("UIKit.act(") {
+                    gd_verbs.insert(verb.to_owned());
+                }
+            }
+        }
+    }
+    assert!(
+        gd_verbs.len() >= 50,
+        "expected >= 50 verbs in V3Page.gd _act_v3, got {}",
+        gd_verbs.len()
+    );
+
+    // 2. Collect every verb handled in `v3_pages/mod.rs`'s `match cmd.verb.as_str()`.
+    let mod_src = std::fs::read_to_string(v3_dir.join("mod.rs")).expect("read v3_pages/mod.rs");
+    let match_start = mod_src
+        .find("match cmd.verb.as_str() {")
+        .expect("match cmd.verb.as_str() in mod.rs");
+    let match_tail = &mod_src[match_start..];
+    let match_end = match_tail
+        .find("_ => return None,")
+        .expect("_ => return None in mod.rs");
+    let mut rust_verbs = BTreeSet::new();
+    for line in match_tail[..match_end].lines() {
+        let trimmed = line.trim();
+        if let Some(rest) = trimmed.strip_prefix('"') {
+            if let Some((verb, _)) = rest.split_once("\" =>") {
+                rust_verbs.insert(verb.to_owned());
+            }
+        }
+    }
+
+    // 3. Also scan every `v3_pages/*.rs` non-test file for rendered `key(..., "verb", ...)` calls
+    //    and collect their verbs by verifying all `V3Page` keys emitted in live projections match.
+    for entry in std::fs::read_dir(&v3_dir).expect("read v3_pages dir") {
+        let path = entry.expect("dir entry").path();
+        if path.extension().and_then(|s| s.to_str()) != Some("rs")
+            || path.file_name().and_then(|s| s.to_str()) == Some("tests.rs")
+        {
+            continue;
+        }
+        let src = std::fs::read_to_string(&path).expect("read v3_pages rs");
+        let bytes = src.as_bytes();
+        let mut i = 0;
+        while i + 4 < bytes.len() {
+            let is_ident_before = i > 0
+                && (bytes[i - 1].is_ascii_alphanumeric()
+                    || bytes[i - 1] == b'_'
+                    || bytes[i - 1] == b'.');
+            if !is_ident_before && bytes[i..].starts_with(b"key(") {
+                // Find the 2nd argument string literal inside `key(label, "verb", ...)`.
+                let mut depth = 0i32;
+                let mut commas = 0usize;
+                let mut in_str = false;
+                let mut j = i + 4;
+                while j < bytes.len() {
+                    let b = bytes[j];
+                    if in_str {
+                        if b == b'\\' {
+                            j += 2;
+                            continue;
+                        }
+                        if b == b'"' {
+                            in_str = false;
+                        }
+                    } else {
+                        match b {
+                            b'"' => {
+                                if depth == 0 && commas == 1 {
+                                    if let Some(end) = bytes[j + 1..].iter().position(|&c| c == b'"') {
+                                        let verb = &bytes[j + 1..j + 1 + end];
+                                        if !verb.is_empty()
+                                            && verb
+                                                .iter()
+                                                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || *c == b'_')
+                                        {
+                                            rust_verbs.insert(
+                                                std::str::from_utf8(verb).unwrap().to_owned(),
+                                            );
+                                        }
+                                    }
+                                    break;
+                                }
+                                in_str = true;
+                            }
+                            b'(' | b'[' | b'{' => depth += 1,
+                            b')' | b']' | b'}' => {
+                                if depth == 0 {
+                                    break;
+                                }
+                                depth -= 1;
+                            }
+                            b',' if depth == 0 => commas += 1,
+                            _ => {}
+                        }
+                    }
+                    j += 1;
+                }
+            }
+            i += 1;
+        }
+    }
+
+    let missing: Vec<&String> = rust_verbs.difference(&gd_verbs).collect();
+    assert!(
+        missing.is_empty(),
+        "V3Page.gd `_act_v3` is missing Rust v3_pages verbs: {missing:?}"
+    );
+}
