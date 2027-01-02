@@ -481,11 +481,11 @@ func _sync_timed_realm(hero: Dictionary, v3_hud: Dictionary) -> void:
 	_refresh_timed_realm_label()
 
 func _refresh_timed_realm_label() -> void:
-	var elapsed := int(max(0, Time.get_ticks_msec() - timed_realm_sync_ms) / 1000)
-	var rem := max(0, timed_realm_base_secs - elapsed)
-	var h := rem / 3600
-	var m := (rem % 3600) / 60
-	var s := rem % 60
+	var elapsed: int = maxi(0, Time.get_ticks_msec() - timed_realm_sync_ms) / 1000
+	var rem: int = maxi(0, timed_realm_base_secs - elapsed)
+	var h: int = rem / 3600
+	var m: int = (rem % 3600) / 60
+	var s: int = rem % 60
 	var text := "%s 剩余 %02d:%02d:%02d [续时]" % [timed_realm_map, h, m, s]
 	if timed_realm_btn.text != text:
 		timed_realm_btn.text = text
