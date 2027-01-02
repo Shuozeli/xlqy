@@ -13275,6 +13275,267 @@
    "status": "locked",
    "checks": [],
    "note": "Track N1 spirit material realm & Tier 8"
+  },
+  {
+   "key": "绝域战神",
+   "source": "绝域战神",
+   "source_sha256": "1d276667759ff9b572e8dafed698478963535b0bc0c086d1485e4d6e378d1175",
+   "target": "Central Realm War God",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "神兵天尊",
+   "source": "神兵天尊",
+   "source_sha256": "adac01ad3707d967b8b250b58fe8a80f68ba0c96e1eed0d5c4ca119cdb49a80a",
+   "target": "Divine Arsenal Sovereign",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "九州第一仙",
+   "source": "九州第一仙",
+   "source_sha256": "69c619adcc08ef5963ba274ef47f036bd532603b77919328a40d4a056d77f9a4",
+   "target": "First Immortal of the Nine Realms",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "元神至尊",
+   "source": "元神至尊",
+   "source_sha256": "72c1fce21f386a7f0a5f91dfca73081d706f12477eb496c6fbd8c4dbfd23c112",
+   "target": "Supreme Primordial Spirit",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "倾世知音",
+   "source": "倾世知音",
+   "source_sha256": "910531501cf88774a62873f78aa47f2a1dd8c5769f9e8bfe17f23bf95878345f",
+   "target": "Peerless Confidant",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "天下第一帮主",
+   "source": "天下第一帮主",
+   "source_sha256": "1c6fd29faa187b94a72e58b63ffbb3187649a464cd269b32d8edc42f128e4347",
+   "target": "Supreme Guild Master",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "万器归宗",
+   "source": "万器归宗",
+   "source_sha256": "cfc9f38458ac6ad7c6db094270f7904895bcc684b854902a8a834c97061f436d",
+   "target": "Myriad Artifacts Master",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "四象天成",
+   "source": "四象天成",
+   "source_sha256": "1be5accf23aeaebd9563e79d5f51fbf19d86bb6880c7cc218209901516256891",
+   "target": "Four-Gold Artisan",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "浑身八处主装皆为绝世神器，气象万千。",
+   "source": "浑身八处主装皆为绝世神器，气象万千。",
+   "source_sha256": "6c1dfdecc48b8c38c9c3cda1e9f64e861978b6baa438c62d4d25bc2f0526e9c1",
+   "target": "All eight main gear slots filled with peerless Divine equipment.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "坐拥四金词条传世神器，巧夺天工。",
+   "source": "坐拥四金词条传世神器，巧夺天工。",
+   "source_sha256": "f089f41797cc51d80a08d354a2eec87abd59d35fb350482b2ada47332dc7d016",
+   "target": "Bearer of a four-gold-affix Divine heirloom of unmatched craft.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "本周华中手打区击杀榜首荣耀（掉榜或红名自动收回，7天限时）。",
+   "source": "本周华中手打区击杀榜首荣耀（掉榜或红名自动收回，7天限时）。",
+   "source_sha256": "f350aa3a981619bc0be6d0b34eb4f2995baa72bba04a6ddc1bf14e57419772fc",
+   "target": "Rank #1 of this week's Central China manual-hunting kills board (revoked if overtaken or red-named, 7 days).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "全服自爆装备图鉴榜首荣耀（掉榜或红名自动收回，7天限时）。",
+   "source": "全服自爆装备图鉴榜首荣耀（掉榜或红名自动收回，7天限时）。",
+   "source_sha256": "45a21b43cf031b914d6cadb8ad9a8ab9a1a2fa6a60c811155df8e821f5a6721a",
+   "target": "Rank #1 of the server-wide self-found gear codex board (revoked if overtaken or red-named, 7 days).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "全服等级榜榜首无上尊荣（掉榜或红名自动收回，7天限时）。",
+   "source": "全服等级榜榜首无上尊荣（掉榜或红名自动收回，7天限时）。",
+   "source_sha256": "3f6bf7de28282ffac7f00f0948e4e637af061f0c879eb7dae22f35375e757a6f",
+   "target": "Rank #1 of the server-wide Level Rankings (revoked if overtaken or red-named, 7 days).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "全服元神榜榜首灵力巅峰（掉榜或红名自动收回，7天限时）。",
+   "source": "全服元神榜榜首灵力巅峰（掉榜或红名自动收回，7天限时）。",
+   "source_sha256": "0f7e0d870b1b717765493324544b308e6d37ba232efbf454c3fe0f8d124e494b",
+   "target": "Rank #1 of the server-wide Numen Rankings (revoked if overtaken or red-named, 7 days).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "全服好感榜榜首德望冠绝江湖（掉榜或红名自动收回，7天限时）。",
+   "source": "全服好感榜榜首德望冠绝江湖（掉榜或红名自动收回，7天限时）。",
+   "source_sha256": "10df23622c43f353bd4c662f2da62426d184b3fa318b91333f6b480ae271daaa",
+   "target": "Rank #1 of the server-wide Favor Rankings (revoked if overtaken or red-named, 7 days).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "全服第一帮派帮主至尊荣耀（掉榜或红名自动收回，7天限时）。",
+   "source": "全服第一帮派帮主至尊荣耀（掉榜或红名自动收回，7天限时）。",
+   "source_sha256": "56a95fe85ed854b3646d5e8acafb35e428a93d757aec952954da376f947e83ce",
+   "target": "Master of the #1 ranked Guild on the server (revoked if overtaken or red-named, 7 days).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "穿满全身 8 处主装备栏神器",
+   "source": "穿满全身 8 处主装备栏神器",
+   "source_sha256": "840b781f9d95ebf631056a7238f637046a008d9530f15e3abbd52cc6b618780b",
+   "target": "Wear Divine equipment in all 8 main gear slots",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "获得含 4 条金色词条的神器",
+   "source": "获得含 4 条金色词条的神器",
+   "source_sha256": "5a09601b456603475efbcf7b8c4273cfa237e8aa928dbc67533e9e2e28c23b8a",
+   "target": "Obtain a Divine piece with 4 gold affixes",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "华中击杀榜第 1 名（本周击杀 ≥ 100 且非红名，掉榜收回）",
+   "source": "华中击杀榜第 1 名（本周击杀 ≥ 100 且非红名，掉榜收回）",
+   "source_sha256": "024c8ecc20a3acf2f552c2b1ead904d2864f35d9d33b80f8253e0f1d455ddf5c",
+   "target": "Rank #1 on Central China Kills (weekly kills >= 100, non-red, revoked if overtaken)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "装备收集榜第 1 名（收集分 ≥ 300 且非红名，掉榜收回）",
+   "source": "装备收集榜第 1 名（收集分 ≥ 300 且非红名，掉榜收回）",
+   "source_sha256": "f4c6d5832b416ac2483abf71ac5cbe1f71fe623cc61e920b306d4cb2f4f8af26",
+   "target": "Rank #1 on Gear Collection (score >= 300, non-red, revoked if overtaken)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "等级排行榜第 1 名（等级 ≥ 30 且非红名，掉榜收回）",
+   "source": "等级排行榜第 1 名（等级 ≥ 30 且非红名，掉榜收回）",
+   "source_sha256": "13473a5006cdd57cea241c6f2f1d16060128128b84017ea771bc8ae0c961a05a",
+   "target": "Rank #1 on Level Rankings (level >= 30, non-red, revoked if overtaken)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "元神排行榜第 1 名（元神 ≥ 100 且非红名，掉榜收回）",
+   "source": "元神排行榜第 1 名（元神 ≥ 100 且非红名，掉榜收回）",
+   "source_sha256": "48a248f3450cf493c31025117a289e4f7c794f790de1870d603ba005fddb0394",
+   "target": "Rank #1 on Numen Rankings (numen >= 100, non-red, revoked if overtaken)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "好感排行榜第 1 名（好感 ≥ 100 且非红名，掉榜收回）",
+   "source": "好感排行榜第 1 名（好感 ≥ 100 且非红名，掉榜收回）",
+   "source_sha256": "63ffa5c5f078da0a89b222cb4d4985d045487631170818c215891b3e42fa1159",
+   "target": "Rank #1 on Favor Rankings (favor >= 100, non-red, revoked if overtaken)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "帮派排行榜第 1 帮派帮主（帮派人数 ≥ 2 且非红名，掉榜收回）",
+   "source": "帮派排行榜第 1 帮派帮主（帮派人数 ≥ 2 且非红名，掉榜收回）",
+   "source_sha256": "4f2ce5f656a70b50a49dee579fb7344208bf765298349d798b74138aba3c1a6f",
+   "target": "Master of the #1 Guild (members >= 2, non-red, revoked if overtaken)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "{} (精英{})",
+   "source": "{} (精英{})",
+   "source_sha256": "c67d6d550511cc02b249381fcd78df246f079ae235378bc0cc3674c0edb69caa",
+   "target": "{} (Elites {})",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "{}分 ({}神/{}件)",
+   "source": "{}分 ({}神/{}件)",
+   "source_sha256": "3e39da0a1bc35a02099cea2e38a64091f4ea70a29d75828a475b9e466c02031b",
+   "target": "{} pts ({} Divine/{} pcs)",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "您的榜首称号【{}】已被「{}」超越收回",
+   "source": "您的榜首称号【{}】已被「{}」超越收回",
+   "source_sha256": "c6519e813ab75ee05c467dbcb9547beecd2788b636d5eb1d7e3553ef446efbd3",
+   "target": "Your #1 crown title [{}] has been overtaken by '{}' and revoked.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "您的榜首称号【{}】已被收回",
+   "source": "您的榜首称号【{}】已被收回",
+   "source_sha256": "03bfdd5087b3684ced6a86382dc53ef01a73a654212d9df421362e353d7ca174",
+   "target": "Your #1 crown title [{}] has been revoked.",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
+  },
+  {
+   "key": "恭喜登顶榜首！获得特殊称号【{}】（掉榜或红名将自动收回）",
+   "source": "恭喜登顶榜首！获得特殊称号【{}】（掉榜或红名将自动收回）",
+   "source_sha256": "e112ef0e653c622f6b6070cc32ad6231750df382e8ab51d5342b77c289dbaa5c",
+   "target": "Congratulations on reaching #1! You earned the crown title [{}] (auto-revoked if overtaken or red-named).",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking crowns, grinder titles, and leaderboard rows"
   }
  ]
 }

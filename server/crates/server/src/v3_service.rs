@@ -66,8 +66,8 @@ use xlqy3_shared::v3::equipment::{
 };
 use xlqy3_shared::v3::pets_gacha::{active_mythic_passive, pull_beast_token, GachaRewardTier};
 use xlqy3_shared::v3::titles::{
-    compute_effective_titles, equip_title, prune_expired_titles, unlock_title, PlayerTitleState,
-    TitleUnlockOutcome,
+    compute_effective_titles, equip_title, prune_expired_titles, revoke_title, unlock_title,
+    PlayerTitleState, TitleUnlockOutcome,
 };
 use xlqy3_shared::v3::world_boss::{
     effective_boss_respawn_ms, format_boss_spawn_announcement, roll_fixed_boss_loot,
@@ -147,6 +147,10 @@ pub struct V3RuntimeService {
     pub(crate) timed_realm_warnings: BTreeMap<(String, u64), u8>,
     /// Transient throttle timestamps (`unix_ms`) while a `TimedRealmExit` is in flight.
     pub(crate) timed_realm_exiting: BTreeMap<String, u64>,
+    /// Active ranking #1 crown title holders (`title_id -> holder_player_name`).
+    pub current_crowns: BTreeMap<String, String>,
+    /// True once the initial startup ranking crown reconciliation has completed.
+    pub(crate) crowns_initialized: bool,
 }
 
 impl V3RuntimeService {
@@ -178,6 +182,8 @@ impl V3RuntimeService {
             tower_week_cache: history.weeks,
             timed_realm_warnings: BTreeMap::new(),
             timed_realm_exiting: BTreeMap::new(),
+            current_crowns: BTreeMap::new(),
+            crowns_initialized: false,
         }
     }
 

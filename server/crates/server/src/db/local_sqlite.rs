@@ -336,6 +336,43 @@ pub(super) fn active_players(storage_url: &str) -> Result<Vec<PlayerState>> {
     Ok(players)
 }
 
+/// Every active character together with its decoded `characters.v3` record (if any).
+/// Single read-only SQLite scan; zero schema change.
+pub(crate) fn active_players_with_v3(
+    storage_url: &str,
+) -> Result<Vec<(PlayerState, Option<crate::v3_store::V3PlayerRecord>)>> {
+    let connection = connect(storage_url)?;
+    let mut statement =
+        connection.prepare("SELECT data, v3 FROM characters WHERE deleted = 0")?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, Option<String>>(1)?))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut out = Vec::with_capacity(rows.len());
+    for (data_json, v3_json) in rows {
+        let (player, _) = decode_player(&data_json)?;
+        let v3 = match v3_json.as_deref() {
+            Some(raw) if !raw.trim().is_empty() => match crate::v3_store::decode(raw, &player.name)
+            {
+                Ok(rec) => Some(rec),
+                Err(error) => {
+                    tracing::warn!(
+                        character = %player.name,
+                        %error,
+                        "ignoring malformed v3 record during ranking scan"
+                    );
+                    None
+                }
+            },
+            _ => None,
+        };
+        out.push((player, v3));
+    }
+    out.sort_by(|left, right| left.0.name.cmp(&right.0.name));
+    Ok(out)
+}
+
 /// Every active character with its account and revision, in account/name
 /// order. Saves are decoded (and migrated in memory) like a login.
 pub(super) fn active_player_records(storage_url: &str) -> Result<Vec<(String, LoadedPlayer)>> {

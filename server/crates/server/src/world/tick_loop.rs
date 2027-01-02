@@ -338,7 +338,7 @@ pub(crate) const SOURCE_WORLD_PACING: engine_clock::pacing::Pacing =
 /// the world owner and never waits for storage (stage 3a-5).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum TickStorage {
-    /// Source QueryTop1000: reload the level ranks (hourly).
+    /// Reload rankings, level ranks, and #1 crown titles (every 15 minutes).
     RefreshRanks,
     /// Commit the minute script's `AddExpToAll` value to every player.
     GlobalExperience(i32),
@@ -382,8 +382,8 @@ pub async fn tick_loop(world: SharedWorld, storage_url: String, hooks: TickHooks
         world.tick_coalesces_map_events = !world.debug_simulation;
         (world.simulation_clock.clone(), world.debug_simulation)
     };
-    // Source QueryTop1000 runs at start-up and every 3600 s.
-    crate::ranking::refresh_level_ranks(&world, &storage_url).await;
+    // Refresh rankings, level ranks, and #1 crowns at start-up and every 900 s (15 min).
+    crate::ranking::refresh_rankings(&world, &storage_url).await;
     let (storage, requests) = tokio::sync::mpsc::channel(TICK_STORAGE_CHANNEL_CAPACITY);
     let mut helper = tokio::spawn(tick_storage(world.clone(), storage_url, hooks, requests));
     let _helper = AbortOnDrop(helper.abort_handle());
@@ -500,7 +500,7 @@ fn world_frame(
         let decision_due = next_decision.is_none_or(|due| frame.due >= due);
         if decision_due {
             next_decision = Some(frame.due + std::time::Duration::from_secs(1));
-            rank_refresh_passes = (rank_refresh_passes + 1) % 3_600;
+            rank_refresh_passes = (rank_refresh_passes + 1) % 900;
             if rank_refresh_passes == 0 {
                 request_tick_storage(world, &storage, TickStorage::RefreshRanks);
             }
@@ -561,7 +561,7 @@ async fn tick_storage(
     while let Some(request) = requests.recv().await {
         match request {
             TickStorage::RefreshRanks => {
-                crate::ranking::refresh_level_ranks(&world, &storage_url).await;
+                crate::ranking::refresh_rankings(&world, &storage_url).await;
             }
             TickStorage::GlobalExperience(value) => {
                 match (hooks.global_experience)(world.clone(), value).await {

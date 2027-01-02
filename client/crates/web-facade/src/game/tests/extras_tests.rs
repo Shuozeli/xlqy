@@ -33,6 +33,39 @@ fn ranking_open_list_fail_and_close_update_projection() {
 }
 
 #[test]
+fn ranking_categories_7_and_8_project_titles_columns_and_rows() {
+    let mut client = in_world(&[], &[]);
+
+    client.ranking_open(7);
+    assert_eq!(kinds(&drain(&mut client)), [p::AnyC2s::C2sTopTenRequest]);
+    client.on_ranking_list(
+        RankingCategory::CentralChinaKills,
+        vec![RankingRow {
+            cells: ["战神".into(), "男".into(), "释家".into(), "240 (精英32)".into()],
+        }],
+    );
+    let ex = crate::projection::project_extras(&client).unwrap();
+    assert_eq!(ex.ranking.category, 7);
+    assert_eq!(ex.ranking.title, "华中击杀榜");
+    assert_eq!(ex.ranking.columns[3], "本周击杀");
+    assert_eq!(ex.ranking.rows[0].c3, "240 (精英32)");
+
+    client.ranking_open(8);
+    assert_eq!(kinds(&drain(&mut client)), [p::AnyC2s::C2sTopTenRequest]);
+    client.on_ranking_list(
+        RankingCategory::EquipCollection,
+        vec![RankingRow {
+            cells: ["移形换影".into(), "男".into(), "道家".into(), "880分 (5神/10件)".into()],
+        }],
+    );
+    let ex = crate::projection::project_extras(&client).unwrap();
+    assert_eq!(ex.ranking.category, 8);
+    assert_eq!(ex.ranking.title, "装备收集榜");
+    assert_eq!(ex.ranking.columns[3], "收集分");
+    assert_eq!(ex.ranking.rows[0].c0, "移形换影");
+}
+
+#[test]
 fn extras_commands_encode_to_expected_c2s_frames() {
     let mut client = in_world(&[], &[]);
 

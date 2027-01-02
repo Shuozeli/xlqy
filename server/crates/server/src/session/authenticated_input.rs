@@ -188,7 +188,7 @@ pub(super) async fn handle_authenticated_input(
                 let page = [S2cMsg::TopTen { category, rows }];
                 return write_s2c_messages(writer, &page);
             }
-            if category >= 6 {
+            if category > crate::ranking::EQUIP_COLLECTION {
                 tracing::warn!(
                     character = %player.name,
                     category,
@@ -202,41 +202,68 @@ pub(super) async fn handle_authenticated_input(
                 let rows = Vec::new();
                 return write_s2c_messages(writer, &[S2cMsg::TopTen { category, rows }]);
             }
-            if category < 5 {
-                // The page goes out when storage has answered.
-                let storage_url = storage_url.to_owned();
-                world.lease().await.ask_storage(
-                    &player.name,
-                    move || db::active_players(&storage_url),
-                    move |_, _, players| {
-                        let messages = match players {
-                            Ok(players) => vec![S2cMsg::TopTen {
-                                category,
-                                rows: crate::ranking::player_rows(&players, category),
-                            }],
-                            Err(error) => {
-                                tracing::warn!(%error, "a ranking page could not read storage");
-                                Vec::new()
-                            }
-                        };
-                        crate::world::StepReply {
-                            messages,
-                            changed: false,
-                        }
-                    },
-                );
-                return Ok(());
-            }
-            let rows = {
-                // A world job (stage 3a-5, `session::world_job`).
-                let job_result = world_job::on_world(world, |job_world| {
-                    let world = &mut *job_world;
-                    crate::ranking::guild_rows(&world.guilds)
+            if category == 5 {
+                let rows = world_job::on_world(world, |job_world| {
+                    crate::ranking::guild_rows(&job_world.guilds)
                 })
                 .await;
-                job_result
-            };
-            send!(writer, S2cMsg::TopTen { category, rows });
+                send!(writer, S2cMsg::TopTen { category, rows });
+                return Ok(());
+            }
+            let cached = world_job::on_world(world, |job_world| {
+                job_world.ranking_cache.populated.then(|| {
+                    job_world
+                        .ranking_cache
+                        .categories
+                        .get(&category)
+                        .cloned()
+                        .unwrap_or_default()
+                })
+            })
+            .await;
+            if let Some(rows) = cached {
+                send!(writer, S2cMsg::TopTen { category, rows });
+                return Ok(());
+            }
+            // Cache not populated yet (e.g. passive unit test): read storage off-thread.
+            let storage_url = storage_url.to_owned();
+            world.lease().await.ask_storage(
+                &player.name,
+                move || db::active_players_with_v3(&storage_url),
+                move |world, _, res| {
+                    let messages = match res {
+                        Ok(db_rows) => {
+                            let now_ms = world.simulation_clock.unix_time_ms();
+                            let week_id = crate::dungeon::week_id_for_day(
+                                crate::dungeon::local_day_at(now_ms),
+                            );
+                            let entries = crate::ranking::overlay_online_snapshot(db_rows, world);
+                            let rows = match category {
+                                crate::ranking::CENTRAL_CHINA_KILLS => {
+                                    crate::ranking::central_china_kill_rows(&entries, week_id)
+                                }
+                                crate::ranking::EQUIP_COLLECTION => {
+                                    crate::ranking::equip_collection_rows(&entries)
+                                }
+                                _ => {
+                                    let players: Vec<PlayerState> =
+                                        entries.into_iter().map(|e| e.player).collect();
+                                    crate::ranking::player_rows(&players, category)
+                                }
+                            };
+                            vec![S2cMsg::TopTen { category, rows }]
+                        }
+                        Err(error) => {
+                            tracing::warn!(%error, "a ranking page could not read storage");
+                            Vec::new()
+                        }
+                    };
+                    crate::world::StepReply {
+                        messages,
+                        changed: false,
+                    }
+                },
+            );
             return Ok(());
         }
         AuthenticatedInput::Client(xlqy3_shared::models::C2sMsg::BuyVendingItem {

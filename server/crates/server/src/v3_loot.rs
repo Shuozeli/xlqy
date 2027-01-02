@@ -3,7 +3,7 @@
 
 use rand::seq::SliceRandom;
 use rand::Rng;
-use xlqy3_shared::v3::config::MapTrack;
+use xlqy3_shared::v3::config::{EquipTier, MapTrack};
 use xlqy3_shared::v3::dynamic_rates::{
     build_sky_board_snapshot, compute_effective_multipliers, SkyBoardSnapshot, SoftPityState,
 };
@@ -45,6 +45,9 @@ pub fn luck_tide_broadcast_message(now_ms: u64) -> String {
 #[derive(Debug, Clone, Default)]
 pub struct MonsterKillLootOutcome {
     pub kept_equipment: Vec<V3EquipmentItem>,
+    /// Self-found equipment drop provenance `(base_name, tier, gold_affix_count)`,
+    /// captured before auto-recycle so recycled drops still count in `equip_codex`.
+    pub dropped_equipment_meta: Vec<(String, EquipTier, u8)>,
     pub auto_recycled: RecycleSummary,
     pub enhance_gems: u32,
     pub rare_consumables: Vec<String>,
@@ -101,7 +104,13 @@ pub fn resolve_monster_kill_loot<R: Rng + ?Sized>(
         &cfg.dynamic_rates,
         rng,
     ) {
-        hit_gold_equip = item.gold_affix_count() > 0;
+        let gold_cnt = item.gold_affix_count();
+        hit_gold_equip = gold_cnt > 0;
+        out.dropped_equipment_meta.push((
+            item.name.clone(),
+            item.tier,
+            gold_cnt.min(4) as u8,
+        ));
         if filter.auto_recycle_enabled && !should_keep_equipment(&item, filter) {
             out.auto_recycled = recycle_equipment_batch(
                 &[item],

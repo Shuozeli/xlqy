@@ -255,6 +255,12 @@ impl V3RuntimeService {
         for (player_name, damage) in contributions {
             let _ = self.record_boss_damage(boss_id, player_name, (*damage).max(1));
         }
+        let boss_in_central = self.bosses.get(boss_id).is_some_and(|b| {
+            crate::v3_rules::is_central_china_map(&b.map_name)
+                && !xlqy3_shared::map_key::is_instance_key(&b.map_name)
+        });
+        let boss_week_id =
+            crate::dungeon::week_id_for_day(crate::dungeon::local_day_at(now_ms));
         let outcome = self.finish_boss_kill(boss_id, now_ms, rng).ok()?;
         let cfg = v3_config::current();
         let enhance_gem_name = cfg
@@ -265,6 +271,12 @@ impl V3RuntimeService {
         let token_name = cfg.pets_gacha.gacha.token_item_name.clone();
         match outcome {
             BossKillOutcome::Mount { owner, loot } => {
+                if boss_in_central {
+                    let rec = self.ensure_record_by_name(&owner);
+                    rec.central_china_kills.record_kill(boss_week_id, true);
+                    let snap = rec.clone();
+                    self.unsaved.record(&snap);
+                }
                 let is_online = wearer(&owner).is_some();
                 let winner = self.wearer(&owner, wearer);
                 let settled = self.settle_mount_boss(
@@ -289,10 +301,34 @@ impl V3RuntimeService {
                     (eq.name, eq.slot_kind, eq.level) = (piece.name, piece.place, piece.level);
                 }
                 let rec = self.ensure_record_by_name(&owner);
+                if boss_in_central {
+                    rec.central_china_kills.record_kill(boss_week_id, true);
+                }
                 let mut labels = Vec::new();
                 let mut delivered = Vec::new();
                 for mut eq in loot.equipment {
                     let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
+                    rec.equip_codex.record_drop(
+                        &eq.name,
+                        eq.tier.index() as u8,
+                        gold_cnt.min(4) as u8,
+                    );
+                    if eq.tier == EquipTier::Divine && gold_cnt >= 3 {
+                        let _ = unlock_title(
+                            &mut rec.titles,
+                            &cfg.titles,
+                            "triple_gold_artisan",
+                            now_ms,
+                        );
+                    }
+                    if eq.tier == EquipTier::Divine && gold_cnt >= 4 {
+                        let _ = unlock_title(
+                            &mut rec.titles,
+                            &cfg.titles,
+                            "quad_gold_artisan",
+                            now_ms,
+                        );
+                    }
                     labels.push(xlqy3_shared::tr!(
                         "[神器] {}({}词条/{}金)",
                         eq.name,
@@ -354,6 +390,9 @@ impl V3RuntimeService {
             BossKillOutcome::Rare { owner, loot } => {
                 let is_online = wearer(&owner).is_some();
                 let rec = self.ensure_record_by_name(&owner);
+                if boss_in_central {
+                    rec.central_china_kills.record_kill(boss_week_id, true);
+                }
                 let mut labels = Vec::new();
                 let mut delivered = Vec::new();
                 if let Some((mount_name, affixes)) = loot.mount_drop {
@@ -577,6 +616,18 @@ impl V3RuntimeService {
 
         let mut inv_changed = false;
         let is_central = central_grade.is_some();
+        if let Some(grade) = central_grade {
+            if !xlqy3_shared::map_key::is_instance_key(map_name) {
+                let week_id =
+                    crate::dungeon::week_id_for_day(crate::dungeon::local_day_at(now_ms));
+                rec.central_china_kills
+                    .record_kill(week_id, grade != "normal");
+            }
+        }
+        for (eq_name, tier, gold_cnt) in &outcome.dropped_equipment_meta {
+            rec.equip_codex
+                .record_drop(eq_name, tier.index() as u8, *gold_cnt);
+        }
         for eq in &outcome.kept_equipment {
             let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
             if is_central && gold_cnt > 0 {
@@ -594,6 +645,14 @@ impl V3RuntimeService {
                         &mut rec.titles,
                         &cfg.titles,
                         "triple_gold_artisan",
+                        now_ms,
+                    );
+                }
+                if gold_cnt >= 4 {
+                    let _ = unlock_title(
+                        &mut rec.titles,
+                        &cfg.titles,
+                        "quad_gold_artisan",
                         now_ms,
                     );
                 }

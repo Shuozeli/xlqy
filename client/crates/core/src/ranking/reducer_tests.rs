@@ -158,7 +158,10 @@ fn typed_decode_failure_clears_pending_and_retry_sends_again() {
 #[test]
 fn original_scroll_can_reach_empty_tail_but_never_exceeds_count() {
     for (event, expected) in [
-        (RankingEvent::ScrollCategories(99), (5, 0)),
+        (
+            RankingEvent::ScrollCategories(99),
+            (RankingCategory::ALL.len(), 0),
+        ),
         (RankingEvent::ScrollRows(99), (0, 1)),
     ] {
         // Arrange

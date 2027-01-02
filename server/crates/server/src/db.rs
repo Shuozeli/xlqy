@@ -736,7 +736,7 @@ pub fn list_chars(storage_url: &str, account: &str) -> Result<Vec<CharBrief>> {
     }
     local_sqlite::list_chars(storage_url, account)
 }
-
+pub(crate) use local_sqlite::active_players_with_v3;
 pub fn active_players(storage_url: &str) -> Result<Vec<PlayerState>> {
     local_sqlite::active_players(storage_url)
 }

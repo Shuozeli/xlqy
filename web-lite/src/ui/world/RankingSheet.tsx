@@ -8,9 +8,11 @@ const CATEGORIES: ReadonlyArray<[number, string]> = [
   [3, '好感'],
   [4, '杀手'],
   [5, '帮派'],
+  [7, '华中击杀'],
+  [8, '装备收集'],
 ];
 
-/** 排行榜 (TopTen): level, numen, favor, killer, guild. */
+/** 排行榜 (TopTen): level, numen, favor, killer, guild, huazhong kills, equip collection. */
 export function RankingSheet({
   driver,
   extras,

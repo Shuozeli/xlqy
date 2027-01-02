@@ -13,9 +13,15 @@ impl V3RuntimeService {
         let name = player.name.clone();
         let mut unlocked = Vec::new();
         let mut dirty = false;
+        let is_red = crate::social::is_red_v2(player);
+        let crowns_initialized = self.crowns_initialized;
+        let current_crowns = self.current_crowns.clone();
 
         if let Some(rec) = self.players.get_mut(&name) {
-            let mut all_gear = player
+            if rec.equip_codex.backfill_veteran_once(player) {
+                dirty = true;
+            }
+            let all_gear = player
                 .inventory
                 .equip
                 .iter()
@@ -24,10 +30,20 @@ impl V3RuntimeService {
                 .flatten()
                 .filter(|it| it.kind <= 6);
             let has_divine = all_gear.clone().any(|it| it.item_class >= 4);
-            let has_triple_gold = all_gear.any(|it| {
+            let has_triple_gold = all_gear.clone().any(|it| {
                 it.item_class >= 4
                     && it.innate_affixes.iter().filter(|a| a.is_gold).count() >= 3
             });
+            let has_quad_gold = all_gear.clone().any(|it| {
+                it.item_class >= 4
+                    && it.innate_affixes.iter().filter(|a| a.is_gold).count() >= 4
+            });
+            let has_full_divine_gear = player.inventory.equip.len() >= 8
+                && (0..8).all(|i| {
+                    player.inventory.equip[i]
+                        .as_ref()
+                        .is_some_and(|it| it.kind <= 6 && it.item_class >= 4)
+                });
             let reached_recycle = rec.titles.progress.recycled_equips_total >= 100;
             let reached_enchant = rec.titles.progress.enchants_applied >= 10;
             let reached_stall = rec.titles.progress.stall_sales_total >= 100_000_000;
@@ -70,6 +86,12 @@ impl V3RuntimeService {
             if has_triple_gold {
                 try_unlock("triple_gold_artisan");
             }
+            if has_quad_gold {
+                try_unlock("quad_gold_artisan");
+            }
+            if has_full_divine_gear {
+                try_unlock("full_divine_gear");
+            }
             if has_mythic {
                 try_unlock("first_mythic_pet");
             }
@@ -90,6 +112,36 @@ impl V3RuntimeService {
                 dirty = true;
             }
 
+            // Reconcile ranking #1 crown titles (offline grant/revoke on login + red-name exclusion).
+            for &crown_id in &crate::ranking::ALL_RANKING_CROWN_IDS {
+                let is_holder = !is_red
+                    && current_crowns
+                        .get(crown_id)
+                        .is_some_and(|holder| holder == &name);
+                if is_holder {
+                    let already_active = rec
+                        .titles
+                        .owned
+                        .iter()
+                        .any(|o| o.id == crown_id && o.is_active_at(now_ms));
+                    if !already_active {
+                        if let Ok(out) = unlock_title(&mut rec.titles, &cfg.titles, crown_id, now_ms)
+                        {
+                            if out.newly_unlocked || out.refreshed_timed {
+                                dirty = true;
+                                if out.newly_unlocked {
+                                    unlocked.push(out);
+                                }
+                            }
+                        }
+                    }
+                } else if crowns_initialized || is_red {
+                    if revoke_title(&mut rec.titles, crown_id) {
+                        dirty = true;
+                    }
+                }
+            }
+
             if !prune_expired_titles(&mut rec.titles, now_ms).is_empty() {
                 dirty = true;
             }
@@ -102,6 +154,25 @@ impl V3RuntimeService {
             }
         }
         unlocked
+    }
+
+    /// Periodic online title sync: returns `true` if `active_title`,
+    /// `active_title_tier`, or `title_bonuses` changed (e.g. a timed title
+    /// expired or a red-named player lost a crown).
+    pub(crate) fn sync_online_titles_changed(
+        &mut self,
+        player: &mut PlayerState,
+        now_ms: u64,
+    ) -> bool {
+        let before = (
+            player.active_title.clone(),
+            player.active_title_tier,
+            player.title_bonuses,
+        );
+        self.sync_player_titles(player, now_ms);
+        player.active_title != before.0
+            || player.active_title_tier != before.1
+            || player.title_bonuses != before.2
     }
 
     /// Unlock a specific config-driven title for `player` (persists & refreshes

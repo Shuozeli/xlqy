@@ -110,6 +110,26 @@
       "bonus": { "attack_pct": 1.5, "defense_pct": 1.0 }
     },
     {
+      "id": "full_divine_gear",
+      "name": "万器归宗",
+      "category": "loot_boss",
+      "tier": "divine",
+      "duration_seconds": null,
+      "description": "浑身八处主装皆为绝世神器，气象万千。",
+      "condition_text": "穿满全身 8 处主装备栏神器",
+      "bonus": { "attack_pct": 2.0, "defense_pct": 2.0, "hp_pct": 2.0 }
+    },
+    {
+      "id": "quad_gold_artisan",
+      "name": "四象天成",
+      "category": "loot_boss",
+      "tier": "divine",
+      "duration_seconds": null,
+      "description": "坐拥四金词条传世神器，巧夺天工。",
+      "condition_text": "获得含 4 条金色词条的神器",
+      "bonus": { "attack_pct": 2.0, "defense_pct": 1.5, "drop_rate_pct": 1.0 }
+    },
+    {
       "id": "boss_slayer_fixed",
       "name": "魔尊克星",
       "category": "loot_boss",
@@ -188,6 +208,66 @@
       "description": "全服唯一通天塔周榜榜首无上荣耀（7天限时，下周重新打榜争夺）。",
       "condition_text": "每周日 24:00 通天塔周榜结算第 1 名（7天）",
       "bonus": { "attack_pct": 2.5, "defense_pct": 2.0, "hp_pct": 2.5, "move_speed_pct": 2.5 }
+    },
+    {
+      "id": "rank1_huazhong_kills",
+      "name": "绝域战神",
+      "category": "dungeon_rank",
+      "tier": "divine",
+      "duration_seconds": 604800,
+      "description": "本周华中手打区击杀榜首荣耀（掉榜或红名自动收回，7天限时）。",
+      "condition_text": "华中击杀榜第 1 名（本周击杀 ≥ 100 且非红名，掉榜收回）",
+      "bonus": { "attack_pct": 2.0, "hp_pct": 2.0, "drop_rate_pct": 1.0 }
+    },
+    {
+      "id": "rank1_equip_collection",
+      "name": "神兵天尊",
+      "category": "dungeon_rank",
+      "tier": "divine",
+      "duration_seconds": 604800,
+      "description": "全服自爆装备图鉴榜首荣耀（掉榜或红名自动收回，7天限时）。",
+      "condition_text": "装备收集榜第 1 名（收集分 ≥ 300 且非红名，掉榜收回）",
+      "bonus": { "attack_pct": 2.0, "defense_pct": 2.0, "drop_rate_pct": 1.0 }
+    },
+    {
+      "id": "rank1_level",
+      "name": "九州第一仙",
+      "category": "dungeon_rank",
+      "tier": "divine",
+      "duration_seconds": 604800,
+      "description": "全服等级榜榜首无上尊荣（掉榜或红名自动收回，7天限时）。",
+      "condition_text": "等级排行榜第 1 名（等级 ≥ 30 且非红名，掉榜收回）",
+      "bonus": { "attack_pct": 2.0, "defense_pct": 1.5, "hp_pct": 2.0 }
+    },
+    {
+      "id": "rank1_numen",
+      "name": "元神至尊",
+      "category": "dungeon_rank",
+      "tier": "divine",
+      "duration_seconds": 604800,
+      "description": "全服元神榜榜首灵力巅峰（掉榜或红名自动收回，7天限时）。",
+      "condition_text": "元神排行榜第 1 名（元神 ≥ 100 且非红名，掉榜收回）",
+      "bonus": { "attack_pct": 1.5, "defense_pct": 1.5, "move_speed_pct": 1.5 }
+    },
+    {
+      "id": "rank1_favor",
+      "name": "倾世知音",
+      "category": "dungeon_rank",
+      "tier": "divine",
+      "duration_seconds": 604800,
+      "description": "全服好感榜榜首德望冠绝江湖（掉榜或红名自动收回，7天限时）。",
+      "condition_text": "好感排行榜第 1 名（好感 ≥ 100 且非红名，掉榜收回）",
+      "bonus": { "hp_pct": 2.0, "move_speed_pct": 2.0, "drop_rate_pct": 0.5 }
+    },
+    {
+      "id": "rank1_guild_master",
+      "name": "天下第一帮主",
+      "category": "dungeon_rank",
+      "tier": "divine",
+      "duration_seconds": 604800,
+      "description": "全服第一帮派帮主至尊荣耀（掉榜或红名自动收回，7天限时）。",
+      "condition_text": "帮派排行榜第 1 帮派帮主（帮派人数 ≥ 2 且非红名，掉榜收回）",
+      "bonus": { "attack_pct": 2.0, "defense_pct": 2.0, "hp_pct": 2.0 }
     },
     {
       "id": "first_rare_pet",

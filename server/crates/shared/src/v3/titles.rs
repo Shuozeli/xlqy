@@ -323,6 +323,20 @@ pub fn prune_expired_titles(state: &mut PlayerTitleState, now_ms: u64) -> Vec<St
     expired
 }
 
+/// Revoke a title (e.g., when a ranking #1 crown is overtaken or the holder becomes red-named).
+/// Removes `title_id` from `state.owned` and clears `equipped_title_id` if it matches.
+/// Returns `true` if the player's title state changed.
+pub fn revoke_title(state: &mut PlayerTitleState, title_id: &str) -> bool {
+    let before_len = state.owned.len();
+    state.owned.retain(|o| o.id != title_id);
+    let mut changed = state.owned.len() != before_len;
+    if state.equipped_title_id.as_deref() == Some(title_id) {
+        state.equipped_title_id = None;
+        changed = true;
+    }
+    changed
+}
+
 /// Grant a title by config ID.
 /// - Permanent titles are idempotent (never duplicated).
 /// - Timed competitive titles refresh their `duration_seconds` window when re-won in gameplay.
@@ -530,5 +544,55 @@ mod tests {
         let post = compute_effective_titles(&st, &cfg, t_after_7d);
         assert!(post.active_overhead_name.is_empty());
         assert!(post.owned_count < maxed.owned_count);
+    }
+
+    #[test]
+    fn revoke_title_removes_owned_clears_equipped_and_preserves_other_titles() {
+        let cfg = load_repo_titles();
+        let t0 = 1_760_000_000_000u64;
+        let mut st = PlayerTitleState::default();
+
+        for (id, expected_name) in [
+            ("rank1_huazhong_kills", "绝域战神"),
+            ("rank1_equip_collection", "神兵天尊"),
+            ("rank1_level", "九州第一仙"),
+            ("rank1_numen", "元神至尊"),
+            ("rank1_favor", "倾世知音"),
+            ("rank1_guild_master", "天下第一帮主"),
+            ("full_divine_gear", "万器归宗"),
+            ("quad_gold_artisan", "四象天成"),
+        ] {
+            let def = cfg.find(id).expect("new title exists in data/v3/titles.json");
+            assert_eq!(def.name, expected_name);
+        }
+        // 杀手榜 crown MUST NOT exist.
+        assert!(cfg.find("rank1_killer").is_none());
+
+        unlock_title(&mut st, &cfg, "starter_welcome", t0).unwrap();
+        unlock_title(&mut st, &cfg, "rank1_huazhong_kills", t0).unwrap();
+        equip_title(&mut st, &cfg, Some("rank1_huazhong_kills"), t0).unwrap();
+
+        let before = compute_effective_titles(&st, &cfg, t0);
+        assert_eq!(before.active_overhead_name, "绝域战神");
+        assert_eq!(before.owned_count, 2);
+
+        // Revoking a non-owned title is a no-op.
+        assert!(!revoke_title(&mut st, "rank1_level"));
+
+        // Revoking the worn crown clears overhead and strips its passive bonus.
+        assert!(revoke_title(&mut st, "rank1_huazhong_kills"));
+        assert!(!revoke_title(&mut st, "rank1_huazhong_kills"));
+        assert!(st.equipped_title_id.is_none());
+
+        let after = compute_effective_titles(&st, &cfg, t0);
+        assert!(after.active_overhead_name.is_empty());
+        assert_eq!(after.owned_count, 1);
+        assert!(after.total_bonus.attack_pct < before.total_bonus.attack_pct);
+
+        // Revoking an unworn crown leaves another equipped title intact.
+        equip_title(&mut st, &cfg, Some("starter_welcome"), t0).unwrap();
+        unlock_title(&mut st, &cfg, "rank1_equip_collection", t0).unwrap();
+        assert!(revoke_title(&mut st, "rank1_equip_collection"));
+        assert_eq!(st.equipped_title_id.as_deref(), Some("starter_welcome"));
     }
 }

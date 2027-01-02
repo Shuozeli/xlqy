@@ -29,6 +29,11 @@ impl V3RuntimeService {
                 }
             }
         }
+        for holder in self.current_crowns.values_mut() {
+            if holder == old_name {
+                *holder = new_name.to_string();
+            }
+        }
         if let Some(owners) = &mut self.owners {
             if let Some(account) = owners.remove(old_name) {
                 owners.insert(new_name.to_owned(), account);
@@ -75,6 +80,7 @@ impl V3RuntimeService {
         self.gacha_pull_seqs.remove(name);
         self.last_gacha_batches.remove(name);
         self.seen.remove(name);
+        self.current_crowns.retain(|_, holder| holder != name);
         if let Some(owners) = &mut self.owners {
             owners.remove(name);
         }
@@ -135,6 +141,8 @@ impl V3RuntimeService {
                 daily_caps: DailyCoreCapTracker::default(),
                 wardrobe: Default::default(),
                 timed_realms: BTreeMap::new(),
+                central_china_kills: crate::v3_store::CentralChinaKillStats::default(),
+                equip_codex: crate::v3_store::EquipCollectionCodex::default(),
             })
     }
 }

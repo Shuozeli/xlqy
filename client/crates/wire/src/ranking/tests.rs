@@ -89,9 +89,28 @@ fn empty_guild_ranking_is_a_valid_empty_reply() {
 }
 
 #[test]
+fn v3_central_china_kills_and_equip_collection_decode_cleanly() {
+    for (code, expected) in [
+        (7, RankingCategory::CentralChinaKills),
+        (8, RankingCategory::EquipCollection),
+    ] {
+        let bytes = response(code, &["绝域战神"]);
+        let event = decode_s2c(&bytes);
+        let S2cKind::RankingList { category, rows } = event else {
+            panic!("ranking category {code} was discarded");
+        };
+        assert_eq!(category, expected);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].cells[0], "绝域战神");
+    }
+}
+
+#[test]
 fn malformed_source_category_name_or_row_count_is_rejected() {
     for bytes in [
+        response(2, &["财富"]),
         response(6, &["无效"]),
+        response(9, &["越界"]),
         response(0, &[""]),
         response(0, &["过多"; 11]),
     ] {

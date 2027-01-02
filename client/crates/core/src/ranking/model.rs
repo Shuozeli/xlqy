@@ -8,15 +8,20 @@ pub enum RankingCategory {
     Favor = 3,
     Killer = 4,
     Guild = 5,
+    // 6 is the server-side 通天塔周榜 (rendered in the V3 Tower sheet).
+    CentralChinaKills = 7,
+    EquipCollection = 8,
 }
 
 impl RankingCategory {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 7] = [
         Self::Level,
         Self::Numen,
         Self::Favor,
         Self::Killer,
         Self::Guild,
+        Self::CentralChinaKills,
+        Self::EquipCollection,
     ];
 
     pub fn from_source(value: u8) -> Option<Self> {
@@ -30,6 +35,8 @@ impl RankingCategory {
             Self::Favor => crate::tr!("好感排行榜"),
             Self::Killer => crate::tr!("杀手排行榜"),
             Self::Guild => crate::tr!("帮派排行榜"),
+            Self::CentralChinaKills => crate::tr!("华中击杀榜"),
+            Self::EquipCollection => crate::tr!("装备收集榜"),
         }
     }
 
@@ -42,6 +49,8 @@ impl RankingCategory {
             Self::Guild => {
                 return [crate::tr!("名称"), crate::tr!("等级"), crate::tr!("人数"), crate::tr!("帮主")]
             }
+            Self::CentralChinaKills => crate::tr!("本周击杀"),
+            Self::EquipCollection => crate::tr!("收集分"),
         };
         // TopTen::UpdateTopTen uses this exact source spelling.
         [crate::tr!("名称"), crate::tr!("姓别"), crate::tr!("职业"), value]
@@ -69,6 +78,6 @@ pub struct RankingState {
     pub selected_row: Option<usize>,
     pub category_scroll: usize,
     pub row_scroll: usize,
-    pub(super) rows: [Vec<RankingRow>; 6],
-    pub(super) pending: [bool; 6],
+    pub(super) rows: [Vec<RankingRow>; 9],
+    pub(super) pending: [bool; 9],
 }

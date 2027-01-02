@@ -51,7 +51,15 @@ func _build_ranking(host: Control, snap: Dictionary, on_close: Callable) -> void
 	var rk := UIKit.dict(snap, "ranking")
 	var cat := UIKit.i(rk, "category", 0)
 	# By the number of the original's page; its 财富 page (2) is gone.
-	var cats := {0: "等级榜", 1: "元神榜", 3: "好感榜", 4: "杀手榜", 5: "帮派榜"}
+	var cats := {
+		0: "等级榜",
+		1: "元神榜",
+		3: "好感榜",
+		4: "杀手榜",
+		5: "帮派榜",
+		7: "华中击杀",
+		8: "装备收集",
+	}
 	var tabs: Array = []
 	for idx: int in cats:
 		tabs.append({"id": str(idx), "label": cats[idx]})

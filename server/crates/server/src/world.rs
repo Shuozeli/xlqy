@@ -480,8 +480,11 @@ pub struct World {
     pub npc_random_run: bool,
     npc_random_run_ticks: u8,
     /// Source `m_Top1000` (全区排名), name to 1-based level rank, reloaded
-    /// at start-up and hourly; login copies it into `PlayerState::rank`.
+    /// at start-up and every 15 minutes; login copies it into `PlayerState::rank`.
     pub(crate) source_level_ranks: HashMap<String, i32>,
+    /// Cached top-10 rows for `C2sTopTenRequest` categories (`0,1,3,4,5,7,8`),
+    /// refreshed at start-up and every 15 minutes with live online overlay.
+    pub(crate) ranking_cache: crate::ranking::RankingCache,
     /// Every online character's typed delivery lanes (`world::mailboxes`).
     pub(crate) mailboxes: mailboxes::Mailboxes,
     pending_npc_hits: Vec<PendingNpcHit>,
@@ -728,6 +731,7 @@ impl World {
             npc_random_run: false,
             npc_random_run_ticks: 0,
             source_level_ranks: HashMap::new(),
+            ranking_cache: crate::ranking::RankingCache::default(),
             mailboxes: Default::default(),
             pending_npc_hits: Vec::new(),
             pending_pvp_hurts: Vec::new(),

@@ -124,7 +124,7 @@ pub(super) fn draw(
         (
             "ranking.categories",
             (178.0, 220.0, 115.0, 144.0),
-            6,
+            RankingCategory::ALL.len(),
             data.category_scroll,
             true,
         ),

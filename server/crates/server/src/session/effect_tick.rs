@@ -386,9 +386,9 @@ pub(super) async fn advance_effect_tick_inner(
         send!(writer, inventory_update(player));
     }
 
-    let (effect_changed, effect_inventory_changed, resource_maxima, feud_lock_expired_msg) = {
+    let (effect_changed, effect_inventory_changed, titles_changed, resource_maxima, feud_lock_expired_msg) = {
         // A world job (stage 3a, `session::world_job`).
-        let job_result = world_job::run(world, player, |job_world, job_player| {
+        world_job::run(world, player, |job_world, job_player| {
             world_job::with_player(job_world, job_player, |job_world, player| {
                 let world = &mut *job_world;
                 if flag_outcome.attributes_changed {
@@ -414,26 +414,26 @@ pub(super) async fn advance_effect_tick_inner(
                 let now_ms = world.simulation_clock.unix_time_ms();
                 let enchants =
                     crate::v3_service::refresh_enchants(player, &world.data.items, now_ms);
+                let titles =
+                    minute_boundary && world.v3.sync_online_titles_changed(player, now_ms);
                 let feud_lock_expired = crate::social::tick_feud_lock(player, 1_000);
                 let slip = world.data.mounts.correct_speed(player);
                 let stats = crate::effects::effective_player_stats(player, &world.data.skills);
-                {
-                    (
-                        result.changed || enchants || slip || feud_lock_expired,
-                        result.inventory_changed || enchants,
-                        [
-                            stats.life_max,
-                            stats.thew_max,
-                            stats.mana_max,
-                            stats.dander_max,
-                        ],
-                        feud_lock_expired.then(|| world.data.pk_rules.pk_update_msg(player)),
-                    )
-                }
+                (
+                    result.changed || enchants || slip || feud_lock_expired || titles,
+                    result.inventory_changed || enchants,
+                    titles,
+                    [
+                        stats.life_max,
+                        stats.thew_max,
+                        stats.mana_max,
+                        stats.dander_max,
+                    ],
+                    feud_lock_expired.then(|| world.data.pk_rules.pk_update_msg(player)),
+                )
             })
         })
-        .await;
-        job_result
+        .await
     };
     if let Some(pk_msg) = feud_lock_expired_msg {
         send!(writer, pk_msg);
@@ -838,6 +838,7 @@ pub(super) async fn advance_effect_tick_inner(
         || flag_outcome.exp_added != 0
         || flag_outcome.numen_added != 0
         || flag_outcome.attributes_changed
+        || titles_changed
     {
         writer.push(Outgoing::Message(state_update(player, world).await));
     }

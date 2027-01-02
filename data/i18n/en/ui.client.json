@@ -28245,6 +28245,42 @@
    "status": "locked",
    "checks": [],
    "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "华中击杀榜",
+   "source": "华中击杀榜",
+   "source_sha256": "03d71270c5487f6e0b30c6d027a7f6967af18b38c06bb073e1267ae0fd323a92",
+   "target": "Central China Kills",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking tabs (Central China Kills & Gear Collection)"
+  },
+  {
+   "key": "装备收集榜",
+   "source": "装备收集榜",
+   "source_sha256": "ff8d06bced64566d222974baf6c52b14585e1cea52e4c4e3b08a8e7e90870141",
+   "target": "Gear Collection",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking tabs (Central China Kills & Gear Collection)"
+  },
+  {
+   "key": "本周击杀",
+   "source": "本周击杀",
+   "source_sha256": "166d6012728ba2c360c182c31598fde5276ff3595569885a26f8eccc7eeb9328",
+   "target": "Weekly Kills",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking tabs (Central China Kills & Gear Collection)"
+  },
+  {
+   "key": "收集分",
+   "source": "收集分",
+   "source_sha256": "79222910f3d679582af3f4897f8759d90bf1b1c516b7c77a208c28424da67c40",
+   "target": "Score",
+   "status": "locked",
+   "checks": [],
+   "note": "3.0 ranking tabs (Central China Kills & Gear Collection)"
   }
  ]
 }

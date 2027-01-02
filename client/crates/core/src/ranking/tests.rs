@@ -15,7 +15,9 @@ fn the_source_categories_without_the_wealth_page() {
             "元神排行榜",
             "好感排行榜",
             "杀手排行榜",
-            "帮派排行榜"
+            "帮派排行榜",
+            "华中击杀榜",
+            "装备收集榜",
         ]
     );
     assert_eq!(
@@ -23,9 +25,50 @@ fn the_source_categories_without_the_wealth_page() {
         ["名称", "等级", "人数", "帮主"]
     );
     assert_eq!(RankingCategory::Killer.columns()[3], "PK值");
+    assert_eq!(RankingCategory::CentralChinaKills.columns()[3], "本周击杀");
+    assert_eq!(RankingCategory::EquipCollection.columns()[3], "收集分");
     for value in 0..=u8::MAX {
-        assert_eq!(RankingCategory::from_source(value).is_some(), value < 6 && value != 2);
+        let expected = matches!(value, 0 | 1 | 3 | 4 | 5 | 7 | 8);
+        assert_eq!(RankingCategory::from_source(value).is_some(), expected);
     }
+}
+
+#[test]
+fn central_china_kills_and_equip_collection_cache_and_project_independently() {
+    let mut state = RankingState::default();
+    assert_eq!(
+        state.select(RankingCategory::CentralChinaKills),
+        Some(RankingCategory::CentralChinaKills)
+    );
+    state
+        .receive(
+            RankingCategory::CentralChinaKills,
+            vec![RankingRow {
+                cells: ["战神".into(), "男".into(), "释家".into(), "320 (精英40)".into()],
+            }],
+        )
+        .unwrap();
+    let kills_view = state.view();
+    assert_eq!(kills_view.selected, RankingCategory::CentralChinaKills);
+    assert_eq!(kills_view.columns[3], "本周击杀");
+    assert_eq!(kills_view.rows[0].cells[0], "战神");
+
+    assert_eq!(
+        state.select(RankingCategory::EquipCollection),
+        Some(RankingCategory::EquipCollection)
+    );
+    state
+        .receive(
+            RankingCategory::EquipCollection,
+            vec![RankingRow {
+                cells: ["移形换影".into(), "男".into(), "道家".into(), "760分 (4神/9件)".into()],
+            }],
+        )
+        .unwrap();
+    let equip_view = state.view();
+    assert_eq!(equip_view.selected, RankingCategory::EquipCollection);
+    assert_eq!(equip_view.columns[3], "收集分");
+    assert_eq!(equip_view.rows[0].cells[0], "移形换影");
 }
 
 #[test]

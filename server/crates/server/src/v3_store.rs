@@ -53,6 +53,158 @@ fn is_empty_bag(bag: &Shared<V3InfiniteBag>) -> bool {
     bag.is_empty() && bag.next_uid == 0
 }
 
+/// Weekly and lifetime 华中 (Central China) non-instance monster kill stats.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CentralChinaKillStats {
+    #[serde(default)]
+    pub total: u64,
+    #[serde(default)]
+    pub elite_total: u64,
+    #[serde(default)]
+    pub week_id: i64,
+    #[serde(default)]
+    pub weekly: u64,
+}
+
+impl CentralChinaKillStats {
+    pub fn record_kill(&mut self, week_id: i64, is_elite: bool) {
+        if self.week_id != week_id {
+            self.week_id = week_id;
+            self.weekly = 0;
+        }
+        self.total = self.total.saturating_add(1);
+        if is_elite {
+            self.elite_total = self.elite_total.saturating_add(1);
+        }
+        self.weekly = self.weekly.saturating_add(1);
+    }
+
+    pub fn weekly_for(&self, current_week_id: i64) -> u64 {
+        if self.week_id == current_week_id {
+            self.weekly
+        } else {
+            0
+        }
+    }
+}
+
+/// Highest self-found tier and gold-affix count observed for one equipment template.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EquipCodexEntry {
+    #[serde(default)]
+    pub highest_tier: u8,
+    #[serde(default)]
+    pub max_gold_affixes: u8,
+}
+
+/// Provenance-locked self-found equipment drop codex (`装备收集图鉴`).
+/// Trade, stall, and floor-pickup never record entries; only personal loot drops
+/// (plus a one-time veteran backfill over worn/bound gear) count.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EquipCollectionCodex {
+    #[serde(default)]
+    pub entries: BTreeMap<String, EquipCodexEntry>,
+    #[serde(default)]
+    pub backfilled: bool,
+}
+
+impl EquipCollectionCodex {
+    pub fn record_drop(&mut self, name: &str, tier: u8, gold_affixes: u8) -> bool {
+        let trimmed = name.trim();
+        if trimmed.is_empty() || tier < 2 {
+            return false;
+        }
+        let clamped_tier = tier.min(4);
+        let clamped_gold = gold_affixes.min(4);
+        let entry = self.entries.entry(trimmed.to_owned()).or_default();
+        let mut changed = false;
+        if clamped_tier > entry.highest_tier {
+            entry.highest_tier = clamped_tier;
+            changed = true;
+        }
+        if clamped_tier >= 3 && clamped_gold > entry.max_gold_affixes {
+            entry.max_gold_affixes = clamped_gold;
+            changed = true;
+        }
+        changed
+    }
+
+    pub fn entry_score(entry: &EquipCodexEntry) -> u64 {
+        let tier_pts: u64 = match entry.highest_tier {
+            2 => 5,
+            3 => 25,
+            4.. => 100,
+            _ => 0,
+        };
+        let gold_pts: u64 = if entry.highest_tier >= 3 {
+            u64::from(entry.max_gold_affixes.min(4)) * 30
+        } else {
+            0
+        };
+        tier_pts + gold_pts
+    }
+
+    pub fn total_score(&self) -> u64 {
+        self.entries
+            .values()
+            .map(Self::entry_score)
+            .fold(0u64, u64::saturating_add)
+    }
+
+    pub fn divine_count(&self) -> usize {
+        self.entries
+            .values()
+            .filter(|e| e.highest_tier >= 4)
+            .count()
+    }
+
+    pub fn total_count(&self) -> usize {
+        self.entries
+            .values()
+            .filter(|e| e.highest_tier >= 2)
+            .count()
+    }
+
+    /// One-time veteran backfill scanning worn main gear (`equip[0..=7]`) and
+    /// bound (`bound == true`) gear in bag/store. Sets `backfilled = true` so
+    /// unbound/traded items can never inflate collection score later.
+    pub fn backfill_veteran_once(&mut self, player: &xlqy3_shared::models::PlayerState) -> bool {
+        if self.backfilled {
+            return false;
+        }
+        self.backfilled = true;
+        for item in player.inventory.equip.iter().take(8).flatten() {
+            if item.kind <= 6 && item.item_class >= 2 {
+                let gold = item
+                    .innate_affixes
+                    .iter()
+                    .filter(|a| a.is_gold)
+                    .count()
+                    .min(4) as u8;
+                self.record_drop(&item.name, item.item_class.clamp(0, 4) as u8, gold);
+            }
+        }
+        for item in player
+            .inventory
+            .bag
+            .iter()
+            .chain(player.inventory.store.iter())
+            .flatten()
+        {
+            if item.kind <= 6 && item.bound && item.item_class >= 2 {
+                let gold = item
+                    .innate_affixes
+                    .iter()
+                    .filter(|a| a.is_gold)
+                    .count()
+                    .min(4) as u8;
+                self.record_drop(&item.name, item.item_class.clamp(0, 4) as u8, gold);
+            }
+        }
+        true
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct V3PlayerRecord {
     /// The row it is stored in says whose it is.
@@ -76,6 +228,12 @@ pub struct V3PlayerRecord {
     /// Timed secret-realm ticket expiries: `map_name -> expires_at_ms` (wall-clock Unix ms).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub timed_realms: BTreeMap<String, u64>,
+    /// Weekly and cumulative 华中 monster kill counters (category 7 leaderboard).
+    #[serde(default)]
+    pub central_china_kills: CentralChinaKillStats,
+    /// Provenance-locked self-found equipment drop codex (category 8 leaderboard).
+    #[serde(default)]
+    pub equip_codex: EquipCollectionCodex,
 }
 
 fn or_empty<'de, D: serde::Deserializer<'de>>(
