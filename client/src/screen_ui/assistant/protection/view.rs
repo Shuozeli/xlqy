@@ -185,6 +185,11 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, config: &AssistantCo
             }
         }
     }
+    ui.put(
+        rect(282.0, 252.0, 133.0, 13.0),
+        egui::Label::new(egui::RichText::new(xlqy_core::tr!("关掉逃跑仍跳过勾选色")).size(10.0 * s)),
+    )
+    .on_hover_text(xlqy_core::tr!("关闭自动逃跑后，仍会跳过这里勾选的颜色。想打该颜色，请取消勾选。"));
     for (index, (color, key, label, width, value)) in [
         (
             Color::Green,

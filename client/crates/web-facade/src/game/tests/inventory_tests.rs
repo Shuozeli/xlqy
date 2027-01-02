@@ -146,7 +146,7 @@ fn allocation_is_limited_to_the_available_points() {
 }
 
 #[test]
-fn warehouse_gold_needs_the_open_warehouse_and_is_capped() {
+fn warehouse_gold_needs_the_open_warehouse_and_refuses_excess() {
     // Arrange
     let mut client = in_world(&[], &[]);
     client.receive_frame(bag(&[]));
@@ -160,11 +160,19 @@ fn warehouse_gold_needs_the_open_warehouse_and_is_capped() {
     client.on_message(&task_panel(p::TaskPanelKind::Store, "", "inn-1"));
 
     // Act
+    let excess = item(
+        &mut client,
+        ItemAction::StoreGold {
+            deposit: false,
+            amount: 301,
+        },
+    );
+    assert!(excess.is_empty());
     let withdraw = item(
         &mut client,
         ItemAction::StoreGold {
             deposit: false,
-            amount: 5_000,
+            amount: 300,
         },
     );
 
@@ -188,4 +196,59 @@ fn bag_rows_carry_the_item_hint_text() {
     let sheet = crate::projection::project_app(&client).sheet.unwrap();
     let detail = &sheet.bag[0].detail;
     assert!(detail.iter().any(|line| line == "数量 10"), "{detail:?}");
+}
+
+#[test]
+fn drop_requires_the_servers_guard_and_echoes_it_exactly() {
+    let mut client = in_world(&[], &[]);
+    let drop = ItemAction::Discard {
+        bag_slot: 3,
+        guard: u64::MAX,
+        menu: false,
+    };
+    let mut update = bag(&[(3, "馒头", 2)]);
+    client.receive_frame(bag(&[(3, "馒头", 2)]));
+    assert!(item(&mut client, drop.clone()).is_empty());
+    if let S2cKind::Inventory { ref mut bag, .. } = update {
+        bag[0].discard_guard = u64::MAX;
+    }
+    client.receive_frame(update);
+    for menu in [false, true] {
+        for guard in [0, u64::MAX - 1] {
+            assert!(item(
+                &mut client,
+                ItemAction::Discard {
+                    bag_slot: 3,
+                    guard,
+                    menu
+                }
+            )
+            .is_empty());
+        }
+    }
+    assert_eq!(
+        item(
+            &mut client,
+            ItemAction::Discard {
+                bag_slot: 3,
+                guard: u64::MAX,
+                menu: true
+            }
+        ),
+        sent(ClientCommand::ItemCommand {
+            command: 6,
+            container: 0,
+            slot: 3,
+            value: String::new(),
+            discard_guard: u64::MAX,
+        })
+    );
+    assert_eq!(
+        item(&mut client, drop),
+        sent(ClientCommand::DropItem {
+            bag_slot: 3,
+            quantity: 2,
+            discard_guard: u64::MAX,
+        })
+    );
 }

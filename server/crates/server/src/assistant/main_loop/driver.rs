@@ -39,6 +39,19 @@ impl Runtime {
         let Some(counter) = self.take_main_loop_callback(now_ms) else {
             return Vec::new();
         };
+        let intents = self.decide(now_ms, counter, player, targets, skills);
+        self.observe_combat(now_ms, player, targets, skills, &intents);
+        intents
+    }
+
+    fn decide(
+        &mut self,
+        now_ms: u64,
+        counter: u64,
+        player: &PlayerObservation,
+        targets: &[TargetObservation],
+        skills: &[SkillObservation],
+    ) -> Vec<Intent> {
         // Source MainLoop calls AddSkillTime(1) after its death and stopped
         // gates. A late callback adds exactly one second, not elapsed time.
         if self.phase != Phase::Idle && !player.dead {

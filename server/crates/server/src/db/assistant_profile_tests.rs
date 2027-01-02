@@ -106,7 +106,7 @@ fn assistant_fresh_characters_match_source_medicine_defaults_without_enabling_pr
 }
 
 #[test]
-fn assistant_fresh_characters_match_every_source_first_open_default() {
+fn assistant_fresh_characters_start_with_combat_pickup_and_all_grades() {
     use xlqy3_shared::models::StoredAssistantActivityKind as Activity;
 
     // Arrange
@@ -122,7 +122,7 @@ fn assistant_fresh_characters_match_every_source_first_open_default() {
     let player = build_source_character(&spec).unwrap();
     let config = &player.assistant_profile.config;
 
-    // Assert: Assistant.cpp GetFromIniFile defaults every basic master to on.
+    // Resource activities are opt-in for new characters.
     assert_eq!(
         config
             .activities
@@ -132,14 +132,17 @@ fn assistant_fresh_characters_match_every_source_first_open_default() {
         vec![
             (Activity::Combat, true),
             (Activity::Pickup, true),
-            (Activity::Gather, true),
-            (Activity::Mine, true),
-            (Activity::Skin, true),
+            (Activity::Gather, false),
+            (Activity::Mine, false),
+            (Activity::Skin, false),
         ]
     );
     assert!(config.medicine.enabled);
     assert!(config.meditation.enabled);
-    assert!(config.escape.enabled);
+    assert_eq!(config.escape, Default::default());
+    let combat = &config.activities[0].filter;
+    assert_eq!(combat.name_filter_enabled, Some(false));
+    assert!(combat.excluded_monster_grades.is_empty());
     assert!(config.auto_mount);
     assert!(config.chat.enabled);
     assert!(config.auto_team);
@@ -155,9 +158,6 @@ fn assistant_fresh_characters_match_every_source_first_open_default() {
     ]
     .into_iter()
     .all(|rule| rule.enabled && rule.threshold_percent == 20));
-    assert!(
-        config.escape.green && config.escape.blue && config.escape.purple && config.escape.gold
-    );
 
     // Assistant.cpp assigns F1-F6 at 3 seconds and F7-F10 at 30 seconds.
     assert_eq!(config.attack_skills.len(), 6);

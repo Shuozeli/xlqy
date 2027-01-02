@@ -68,6 +68,9 @@ export class AssistantConfigActions {
   attackGrade(row: number, attack: boolean): void {
     this.run(() => this.facade.assistant_set_attack_grade(row, attack));
   }
+  selectAllGrades(): void {
+    this.run(() => this.facade.assistant_select_all_grades());
+  }
   discardLegacyFilter(activity: number): void {
     this.run(() => this.facade.assistant_discard_legacy_filter(activity));
   }

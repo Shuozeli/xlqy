@@ -32,6 +32,7 @@ pub struct ChatWindow {
     pub only_kind: Option<SystemLineKind>,
     pub popup: PopupPlace,
     pub hud_place: HudChatPlace,
+    pub(crate) hud: super::hud_layout::HudLayouts,
     pub system_box: SystemBox,
     /// The send channel from before a channel tab was opened.
     pub(crate) chosen_channel: Option<ChatChannel>,
@@ -66,6 +67,7 @@ impl Default for ChatWindow {
             only_kind: None,
             popup: PopupPlace::default(),
             hud_place: HudChatPlace::default(),
+            hud: Default::default(),
             system_box: SystemBox::default(),
             chosen_channel: None,
             shown: None,

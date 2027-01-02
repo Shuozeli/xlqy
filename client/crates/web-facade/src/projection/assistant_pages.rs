@@ -8,7 +8,7 @@ use xlqy_wire::assistant_editor::AssistantConfigEditor;
 
 use super::ToggleView;
 use crate::game::{
-    CHAT_CHANNELS, EFFICIENCY_INTERVALS, ESCAPE_COLORS, FILTER_GROUPS, MEDITATION_RESOURCES,
+    CHAT_CHANNELS, EFFICIENCY_INTERVALS, ESCAPE_COLORS, filter_groups, MEDITATION_RESOURCES,
 };
 
 /// One 目标过滤 group (name list).
@@ -82,7 +82,7 @@ pub fn project_assistant_pages(editor: &AssistantConfigEditor) -> AssistantPages
     };
     AssistantPagesView {
         filters: if filter_view.legacy.is_empty() {
-            FILTER_GROUPS
+            filter_groups()
                 .iter()
                 .map(|&(kind, title, caption)| {
                     let filter = filter_view.config.get(kind);

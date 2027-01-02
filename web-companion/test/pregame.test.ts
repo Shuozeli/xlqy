@@ -15,6 +15,7 @@ function driverWith(facade: FakeFacade) {
   const sockets: FakeSocket[] = [];
   const driver = new GameDriver({
     facade,
+    register: async () => new Response("ok=1"),
     url: 'ws://example.test/ws',
     createSocket: (url) => {
       const socket = new FakeSocket(url);
@@ -27,16 +28,18 @@ function driverWith(facade: FakeFacade) {
 }
 
 describe('注册 and 创建角色 (driver)', () => {
-  it('registration opens the socket like a login', () => {
+  it('registration waits for the account service before opening the game socket', async () => {
     // Arrange
     const facade = new FakeFacade();
     const { driver, sockets } = driverWith(facade);
 
     // Act
-    driver.submitRegistration();
+    const pending = driver.submitRegistration('12345', 'secret');
+    expect(sockets).toHaveLength(0);
+    await pending;
 
     // Assert
-    expect(facade.calls).toEqual(['register']);
+    expect(facade.calls).toEqual(['register', 'registered', 'submit']);
     expect(sockets).toHaveLength(1);
   });
 
@@ -70,21 +73,17 @@ describe('注册 and 创建角色 (driver)', () => {
 });
 
 describe('注册 and 创建角色 (wasm)', () => {
-  it('registers over a new socket and refuses an empty password', () => {
-    // Arrange
+  it('checks the registration form and decodes the official response before login', () => {
     const facade = new WebFacade(null);
     facade.edit_account('newweb');
-
-    // Act
-    facade.submit_registration();
-    const refused = toSnapshot(facade.view()).status;
+    expect(() => facade.registration_form('12345', '')).toThrow();
     facade.edit_password('secret');
-    facade.submit_registration();
-    const action = facade.next_transport();
-
-    // Assert
-    expect(refused).toBe('请输入游戏账号和密码');
-    expect(action).toBe(TransportOpen);
+    expect(facade.registration_form('12345', 'secret')).toBe('account=newweb&password=secret&qq=12345');
+    expect(facade.next_transport()).toBeUndefined();
+    expect(() => facade.registration_answer(400, 'ok=0&message=refused')).toThrow();
+    facade.registration_answer(200, 'ok=1');
+    facade.submit_login();
+    expect(facade.next_transport()).toBe(TransportOpen);
     expect(toSnapshot(facade.view()).screen).toBe(Screen.Connecting);
     facade.free();
   });

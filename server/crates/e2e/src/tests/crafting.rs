@@ -20,6 +20,7 @@ async fn craft_invalid_action_fails_closed() {
     let mut c = TestClient::connect(srv.port).await;
     c.enter_game("cr1", "制造甲").await;
     c.send(C2sMsg::Craft {
+        discard_guard: 0,
         action: u8::MAX,
         recipe: "totally-fake-item".into(),
         quantity: 1,
@@ -49,6 +50,7 @@ async fn craft_produces_output_item() {
     let mut c = TestClient::connect(srv.port).await;
     c.enter_game("cr2", "制造乙").await;
     c.send(C2sMsg::Craft {
+        discard_guard: 0,
         action: CraftOperation::MakeWeapon as u8,
         recipe: "mythical_sword".into(),
         quantity: 1,
@@ -82,6 +84,7 @@ async fn craft_twice_no_crash() {
     c.enter_game("cr3", "制造丙").await;
     for _ in 0..2 {
         c.send(C2sMsg::Craft {
+            discard_guard: 0,
             action: CraftOperation::MakeHat as u8,
             recipe: "iron_ring".into(),
             quantity: 1,
@@ -101,6 +104,7 @@ async fn craft_empty_operation_no_crash() {
     let mut c = TestClient::connect(srv.port).await;
     c.enter_game("cr4", "制造丁").await;
     c.send(C2sMsg::Craft {
+        discard_guard: 0,
         action: CraftOperation::MakeHat as u8,
         recipe: String::new(),
         quantity: 1,
@@ -125,6 +129,7 @@ async fn craft_then_sell_no_crash() {
     let mut c = TestClient::connect(srv.port).await;
     c.enter_game("cr5", "制造戊").await;
     c.send(C2sMsg::Craft {
+        discard_guard: 0,
         action: CraftOperation::Combine as u8,
         recipe: "test_gem".into(),
         quantity: 1,

@@ -9,7 +9,7 @@ const ATTACK_SECONDS := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 const SUPPORT_SECONDS := [30, 60, 100, 200, 300, 400, 500, 600]
 const IDLE_SECONDS := [10, 20, 30, 60, 90, 120, 180, 300]
 const FILTERS := [
-	["combat", "打怪", "只打名单里的怪", "现在什么怪都不会打"],
+	["combat", "打怪", "只打名单里的怪（全名匹配）", "现在什么怪都不会打"],
 	["pickup", "拾取", "只捡名单里的东西", "现在什么都不会捡"],
 	["gather", "采集", "只采名单里的药材", "现在什么都不会采"],
 	["mine", "挖矿", "只挖名单里的矿", "现在什么都不会挖"],
@@ -48,7 +48,11 @@ static func page_basic(s: AssistantSheet, page: VBoxContainer) -> void:
 		["剥取", "autoPeel", "assistant.opt.peel", "activity.skin"],
 		["捕捉宠物", "autoCapture", "assistant.basic.capture", "basic.capture"],
 	])
-	_grade_row(s, page)
+	if UIKit.arr(s._asst, "legacyFilters").is_empty():
+		_grade_row(s, page)
+		var combat := UIKit.dict(UIKit.dict(s._asst, "filters"), "combat")
+		if UIKit.b(combat, "enabled") and split_lines(UIKit.s(combat, "text")).is_empty():
+			page.add_child(UIKit.wrap_label("打怪名单为空，请填写完整怪名或关闭名称过滤。", 13, UIKit.COL_DANGER, "assistant.filter.empty"))
 	_switch_group(s, page, "保护自己（细节在左边各页里调）", [
 		["自动吃药", "autoEat", "assistant.opt.eat", "medicine.enabled"],
 		["自动打坐", "autoSit", "assistant.opt.sit", "meditation.enabled"],
@@ -83,18 +87,22 @@ static func _file_card(s: AssistantSheet, page: VBoxContainer) -> void:
 
 ## Which monster colours 自动打怪 attacks, together with the name list.
 static func _grade_row(s: AssistantSheet, page: Control) -> void:
-	page.add_child(UIKit.label("打哪些怪", 12, UIKit.COL_GOLD))
-	var g := s._grid(5)
-	var none := true
+	page.add_child(UIKit.label("只打勾选的品质，开启名称过滤后还须符合名单", 12, UIKit.COL_GOLD))
+	var g := s._grid(3)
+	var none := UIKit.arr(s._asst, "attackGrades").size() == 5
 	for c_v in UIKit.arr(s._asst, "attackGrades"):
 		var c: Dictionary = c_v
 		var grade := UIKit.i(c, "grade")
 		var on := UIKit.b(c, "on")
 		none = none and not on
 		g.add_child(s._set_switch(UIKit.s(c, "label"), on, "assistant.grade.%d" % grade, "filter.grade.%d" % grade, 42.0))
+	var select_all := UIKit.btn("恢复全选" if none else "全选", "assistant.grade.all", "gold", 13, 42.0)
+	select_all.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	select_all.pressed.connect(func() -> void: s._write("filter.grade.all", 1))
+	g.add_child(select_all)
 	page.add_child(g)
-	if none:
-		page.add_child(UIKit.wrap_label("一种都没选，现在什么怪都不会打。", 12, UIKit.COL_DANGER))
+	if none and UIKit.b(s._asst, "autoAttack"):
+		page.add_child(UIKit.wrap_label("未选品质，无法打怪！请点恢复全选。", 13, UIKit.COL_DANGER, "assistant.grade.warning"))
 
 static func _switch_group(s: AssistantSheet, page: VBoxContainer, title: String, specs: Array, extra: Array = []) -> void:
 	page.add_child(UIKit.label(title, 12, UIKit.COL_GOLD))
@@ -186,9 +194,8 @@ static func page_guard(s: AssistantSheet, page: VBoxContainer) -> void:
 	var eg := s._grid(4)
 	for e in [["绿怪", "escapeGreen", "green"], ["蓝怪", "escapeBlue", "blue"], ["紫怪", "escapePurple", "purple"], ["金怪", "escapeGold", "gold"]]:
 		eg.add_child(s._set_switch(e[0], UIKit.b(s._asst, e[1]), "assistant.escape.%s" % e[2], "escape.%s" % e[2], 42.0))
-	if not esc_on:
-		eg.modulate.a = 0.6
 	esc.add_child(eg)
+	esc.add_child(UIKit.wrap_label("关闭自动逃跑后，仍会跳过这里勾选的颜色。想打该颜色，请取消勾选。", 12, UIKit.COL_GOLD))
 	page.add_child(esc.get_parent())
 
 	var eff := UIKit.dict(s._asst, "efficiency")
@@ -304,7 +311,7 @@ static func page_filters(s: AssistantSheet, page: VBoxContainer) -> void:
 		_grade_row(s, card)
 	card.add_child(s._set_switch(str(spec[2]), on, "assistant.filter.%s.toggle" % fk, "filter.%s.enabled" % fk))
 	if on and names.is_empty():
-		card.add_child(UIKit.wrap_label("名单是空的，%s。" % spec[3], 12, UIKit.COL_DANGER, "assistant.filter.empty"))
+		card.add_child(UIKit.wrap_label("名单为空，%s。请填写全名或关闭名称过滤。" % spec[3], 12, UIKit.COL_DANGER, "assistant.filter.empty"))
 	var ir := s._row()
 	var submit := func() -> void:
 		var typed := split_names(str(s.drafts.get(draft_key, "")))

@@ -199,6 +199,7 @@ impl WindowState {
 /// A concrete item (enough to render + carry + emit server moves).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ItemRef {
+    /// Opaque snapshot stamp for menu/cursor identity, never a durable item id.
     pub id: u64,
     pub name: String,
     pub icon: String,

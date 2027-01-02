@@ -327,7 +327,10 @@ func build(host: Control, snap: Dictionary, tabs: Array, on_close: Callable, on_
 	var util_r := HBoxContainer.new()
 	util_r.add_theme_constant_override("separation", 8)
 	mid_v.add_child(util_r)
-	var count_lbl := UIKit.label("%d/%d 格" % [bag_items.size(), UIKit.i(bag, "capacity")], 13, UIKit.COL_GOLD)
+	var count_lbl := UIKit.label(
+		"普通背包 %d/%d\n百宝囊物品不占普通背包格" % [bag_items.size(), UIKit.i(bag, "capacity")],
+		12, UIKit.COL_GOLD, "bag.capacity"
+	)
 	count_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	util_r.add_child(count_lbl)
 	var rec_b := UIKit.btn("批量回收", "bag.recycle", "default", 14, 44.0)
@@ -475,7 +478,8 @@ func _build_detail(rv: VBoxContainer, snap: Dictionary, it: Dictionary, leave: C
 	sec_r.add_child(_show_key("bag:%d" % sl, 38.0, leave))
 	var dsb := UIKit.btn("销毁", "bag.destroy_btn", "danger", 13, 38.0)
 	dsb.custom_minimum_size = Vector2(78, 38)
-	dsb.pressed.connect(func() -> void: UIKit.act("destroy_bag", "", sl))
+	var destroy_guard := UIKit.s(it, "guard")
+	dsb.pressed.connect(func() -> void: UIKit.act("destroy_bag", destroy_guard, sl))
 	sec_r.add_child(dsb)
 	rv.add_child(sec_r)
 

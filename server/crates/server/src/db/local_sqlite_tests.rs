@@ -60,6 +60,49 @@ fn local_sqlite_reopens_a_persisted_player_snapshot() {
 }
 
 #[test]
+fn assistant_custom_filters_survive_save_reconnect_and_login_snapshot() {
+    use crate::assistant::{handle_control_command, snapshot, Runtime};
+    use xlqy3_shared::models::{C2sMsg, MonsterGrade::*, S2cMsg, ASSISTANT_CONFIG_SCHEMA_VERSION};
+
+    let db = TestDatabase::new();
+    init_schema(&db.url).unwrap();
+    verify_account(&db.url, "test", "test").unwrap();
+    let mut actor = player("自定义助手", 7);
+    let mut config = source_assistant_config();
+    config.escape.green = true;
+    config.activities[0].enabled = false;
+    config.activities[2].enabled = true;
+    let filter = &mut config.activities[0].filter;
+    filter.excluded_monster_grades = vec![White, Green, Blue, Purple, Gold];
+    filter.name_filter_enabled = Some(true);
+    filter.include_exact_names = vec!["锦鸡".into(), "".into(), "锦鸡".into()];
+
+    let update = C2sMsg::AssistantUpdateConfig {
+        client_request_id: 9,
+        run_id: 0,
+        expected_runtime_revision: 0,
+        expected_config_revision: 0,
+        config_version: ASSISTANT_CONFIG_SCHEMA_VERSION,
+        config: config.clone(),
+    };
+    let mut runtime = Runtime::default();
+    let mut next_run = 0;
+    handle_control_command(&update, &mut actor.assistant_profile, &mut runtime, &mut next_run, 100)
+        .unwrap();
+    assert_eq!(actor.assistant_profile.config_revision, 1);
+    save_player(&db.url, "test", &actor).unwrap();
+
+    let loaded = load_player(&db.url, "test", &actor.name).unwrap().unwrap();
+    assert_eq!(loaded.assistant_profile, actor.assistant_profile);
+    assert!(matches!(
+        snapshot(&Runtime::default(), &loaded.assistant_profile),
+        S2cMsg::AssistantSnapshot {
+            config_revision: 1, validated_config, run_checkbox_checked: false, ..
+        } if validated_config == config
+    ));
+}
+
+#[test]
 fn local_sqlite_reopens_account_and_character_list() {
     // Arrange
     let db = TestDatabase::new();

@@ -164,10 +164,12 @@ fn legacy_http_path_response_keeps_zero_correlation_id() {
 #[test]
 fn destroy_item_command_carries_the_bag_slot_and_whole_stack() {
     // Arrange: the confirm box's action for a 3-item stack in bag slot 4.
-    let action = xlqy_core::ServerAction::Act {
-        verb: "drop".into(),
-        arg: "3".into(),
-        idx: 4,
+    let action = xlqy_core::ServerAction::Discard {
+        target: xlqy_core::DiscardTarget::Drop {
+            slot: 4,
+            quantity: 3,
+        },
+        guard: u64::MAX,
     };
     let command = xlqy_app::ClientCommand::try_from(action).expect("typed drop command");
 
@@ -179,7 +181,33 @@ fn destroy_item_command_carries_the_bag_slot_and_whole_stack() {
         .expect("valid drop command wrapper");
     assert_eq!(wrapper.msg_type(), p::AnyC2s::C2sDropItem);
     let drop = wrapper.msg_as_c2s_drop_item().unwrap();
-    assert_eq!((drop.bag_slot(), drop.quantity()), (4, 3));
+    assert_eq!(
+        (drop.bag_slot(), drop.quantity(), drop.discard_guard()),
+        (4, 3, u64::MAX)
+    );
+}
+
+#[test]
+fn menu_and_life_skill_destroy_echo_the_confirmation_guard() {
+    use xlqy_core::{DiscardTarget, ServerAction};
+    for target in [DiscardTarget::Menu(199), DiscardTarget::Craft(7)] {
+        let action = ServerAction::Discard {
+            target,
+            guard: u64::MAX,
+        };
+        let command = xlqy_app::ClientCommand::try_from(action).unwrap();
+        let bytes = encode_client_command(&command);
+        let wrapper = flatbuffers::size_prefixed_root::<p::C2sWrapper>(&bytes).unwrap();
+        if let Some(cmd) = wrapper.msg_as_c2s_item_command() {
+            assert_eq!(
+                (cmd.command().0, cmd.slot(), cmd.discard_guard()),
+                (6, 199, u64::MAX)
+            );
+        } else {
+            let cmd = wrapper.msg_as_c2s_craft().unwrap();
+            assert_eq!((cmd.action(), cmd.discard_guard()), (20, u64::MAX));
+        }
+    }
 }
 
 #[test]

@@ -29,6 +29,8 @@ export interface DriverOptions {
   readonly systemLanguage?: string;
   readonly now?: () => number;
   /** Loads a static map navigation file (`nav/<hash>.fbs`) as bytes. */
+  readonly saveCatalogue?: (locale: string, bytes: Uint8Array) => void;
+  readonly register?: (form: string) => Promise<Response>;
   readonly loadAsset?: (path: string) => Promise<Uint8Array>;
 }
 
@@ -38,11 +40,29 @@ export class GameDriver {
   private readonly accounts: AccountStore;
   private readonly logins: LoginStore | undefined;
   private readonly url: string;
-  private readonly createSocket: (url: string) => SocketLike;
+  private readonly createSocket: DriverOptions['createSocket'];
+  private readonly saveCatalogue: DriverOptions['saveCatalogue'];
+  private readonly register: DriverOptions['register'];
   private readonly locales: LocaleStore | undefined;
   private readonly now: () => number;
   private readonly loadAsset: ((path: string) => Promise<Uint8Array>) | undefined;
   private requestedAsset = '';
+  private requestNumber = 0;
+  private failures = 0;
+  private retryAt = 0;
+
+  get mapFailed(): boolean { return this.failures >= 3; }
+  retryMap(): void {
+    this.failures = this.retryAt = 0;
+    this.requestedAsset = '';
+    this.requestMapAsset(this.current.play?.mapAsset ?? '');
+    this.notifyMapChange();
+  }
+
+  private notifyMapChange(): void {
+    this.current = { ...this.current };
+    for (const listener of this.listeners) listener(this.current);
+  }
   private listeners: Array<(snapshot: AppSnapshot) => void> = [];
   private lastRevision = -1;
   private current: AppSnapshot;
@@ -65,6 +85,8 @@ export class GameDriver {
     this.logins = options.logins;
     this.url = options.url;
     this.createSocket = options.createSocket;
+    this.saveCatalogue = options.saveCatalogue;
+    this.register = options.register;
     this.locales = options.locales;
     const remembered = this.locales?.load();
     if (remembered) this.facade.set_locale(remembered);
@@ -152,10 +174,21 @@ export class GameDriver {
     this.accounts.save(rememberAccount ? account : null);
   }
   /** 注册: create the account, then continue like a login. */
-  submitRegistration(): void {
-    this.run(() => this.facade.submit_registration());
-    const { account, rememberAccount } = this.current;
-    this.accounts.save(rememberAccount ? account : null);
+  async submitRegistration(qq: string, repeat: string): Promise<void> {
+    const form = this.facade.registration_form(qq, repeat);
+    if (!this.register) throw new Error('registration unavailable');
+    const response = await this.register(form);
+    this.facade.registration_answer(response.status, await response.text());
+    if (!response.ok) throw new Error('registration refused');
+    this.submitLogin();
+  }
+  mailbox(action: 'open' | 'read' | 'claim' | 'claim_all', id = 0): void {
+    this.run(() => this.facade[`mailbox_${action}`](id));
+  }
+  bindSkill(id: string, slot: number): boolean {
+    let accepted = false;
+    this.run(() => { accepted = this.facade.quick_bar_assign(id, slot); });
+    return accepted;
   }
   openCharacterCreate(): void {
     this.run(() => this.facade.open_character_create());
@@ -186,6 +219,12 @@ export class GameDriver {
   }
   tick(): void {
     this.run(() => this.facade.tick(this.now()));
+    if (this.retryAt && this.now() >= this.retryAt) {
+      const path = this.requestedAsset;
+      this.requestedAsset = '';
+      this.retryAt = 0;
+      this.requestMapAsset(path, true);
+    }
   }
 
   // 导航
@@ -195,6 +234,14 @@ export class GameDriver {
   talkToNearby(index: number): void {
     this.run(() => this.facade.talk_to_nearby(index));
   }
+  refreshGuide(): void {
+    this.run(() => this.facade.refresh_guide());
+  }
+
+  landTravel(name: string): void {
+    this.run(() => this.facade.land_travel(name));
+  }
+
   travelToPortal(index: number): void {
     this.run(() => this.facade.travel_to_portal(index));
   }
@@ -260,8 +307,8 @@ export class GameDriver {
   unequipItem(slot: number): void {
     this.run(() => this.facade.unequip_item(slot));
   }
-  dropItem(slot: number): void {
-    this.run(() => this.facade.drop_item(slot));
+  discardItem(slot: number, guard: string, action: 'drop' | 'destroy'): void {
+    this.run(() => this.facade.discard_item(slot, guard, action === 'destroy'));
   }
   depositItem(slot: number): void {
     this.run(() => this.facade.deposit_item(slot));
@@ -314,7 +361,10 @@ export class GameDriver {
     call();
     for (let action = this.facade.next_transport(); action !== undefined; action = this.facade.next_transport()) {
       if (action === TransportOpen) this.pipe.open();
-      else if (action === TransportClose) this.pipe.close();
+      else if (action === TransportClose) {
+        this.link.closed();
+        this.pipe.close();
+      }
     }
     for (let frame = this.facade.next_outgoing(); frame !== undefined; frame = this.facade.next_outgoing()) {
       if (this.pipe.send(frame)) this.link.sent(this.now());
@@ -325,6 +375,8 @@ export class GameDriver {
     for (let frame = this.facade.take_revoke_frame(); frame !== undefined; frame = this.facade.take_revoke_frame()) {
       this.sendRevoke(frame);
     }
+    const record = this.facade.take_catalogue();
+    if (record) this.saveCatalogue?.(this.locale, record);
     const revision = this.facade.revision();
     if (revision === this.lastRevision) return;
     this.lastRevision = revision;
@@ -335,27 +387,36 @@ export class GameDriver {
 
   /** Tell the server to forget a remembered login, on a socket of its own. */
   private sendRevoke(frame: Uint8Array): void {
-    const socket = this.createSocket(this.url);
+    const protocol = this.facade.engine_subprotocol();
+    const socket = this.createSocket(this.url, protocol);
     socket.binaryType = 'arraybuffer';
     socket.onopen = () => {
+      if (socket.protocol !== protocol) {
+        socket.close(4002, 'protocol mismatch');
+        return;
+      }
       socket.send(frame);
       socket.close(1000, 'revoked');
     };
   }
 
   /** Fetch the current map's navigation file once; the facade ignores stale maps. */
-  private requestMapAsset(path: string): void {
-    // Nothing wanted: the last request was answered, so a later want of the
-    // same file (browse a map again after leaving it) fetches again.
-    if (path === '') this.requestedAsset = '';
-    if (path === '' || path === this.requestedAsset || !this.loadAsset) return;
+  private requestMapAsset(path: string, retry = false): void {
+    if (path === this.requestedAsset) return;
+    const attempt = ++this.requestNumber;
     this.requestedAsset = path;
-    this.loadAsset(path).then(
-      (bytes) => this.run(() => this.facade.on_map_digest(bytes)),
-      () => {
-        // Without the map table only 附近NPC and 传送点 are listed; retry later.
-        this.requestedAsset = '';
-      },
-    );
+    if (!retry) this.failures = this.retryAt = 0;
+    if (!path || !this.loadAsset) return;
+    const failed = () => {
+      if (attempt !== this.requestNumber) return;
+      if (++this.failures < 3) this.retryAt = this.now() + 1000 * this.failures;
+      else this.notifyMapChange();
+    };
+    this.loadAsset(path).then((bytes) => {
+      if (attempt !== this.requestNumber) return;
+      this.run(() => this.facade.on_map_digest(bytes));
+      // A valid digest removes or changes the wanted path.
+      if (this.current.play?.mapAsset === path) failed();
+    }, failed);
   }
 }

@@ -3,7 +3,9 @@
 //! Nothing here draws or talks to the server; both clients share it.
 
 mod choices;
+mod gain_feed;
 mod history;
+mod hud_layout;
 pub mod hud_place;
 mod line_text;
 mod mention;
@@ -15,6 +17,8 @@ mod system_box;
 mod tab;
 mod unread;
 
+#[cfg(test)]
+mod gain_feed_tests;
 #[cfg(test)]
 mod hud_place_tests;
 #[cfg(test)]
@@ -29,6 +33,7 @@ mod tests;
 mod unread_tests;
 
 pub use choices::{encode_choices, restore_choices};
+pub use gain_feed::{gain_feed, is_mergeable_gain};
 pub use history::{ChatHistory, Moment, PastLine, HISTORY_DAYS};
 pub use hud_place::HudChatPlace;
 pub use line_text::{body_parts, line_parts, place_label, place_text, readable_text, LinePart};

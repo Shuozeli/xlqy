@@ -1413,6 +1413,31 @@ pub enum AscPath {
     Demon = 2,    // 修魔
 }
 
+impl ItemSlot {
+    /// Echoed only for optimistic concurrency. The durable item number stays server-side.
+    pub fn discard_guard(&self) -> u64 {
+        use std::hash::{DefaultHasher, Hash, Hasher};
+        if self.name.is_empty() {
+            return 0;
+        }
+        let mut h = DefaultHasher::new();
+        (
+            self.source_instance_id,
+            &self.name,
+            self.quantity,
+            self.enchant,
+            self.bound,
+            self.quality,
+            self.wear,
+            self.gem_count,
+            self.item_class,
+            self.appearance_flags,
+        )
+            .hash(&mut h);
+        h.finish().max(1)
+    }
+}
+
 // ── Item slot ─────────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -2390,6 +2415,7 @@ pub struct SkillEntry {
 /// Connection-local source crafting timer and selected operation.
 #[derive(Debug, Clone, Default)]
 pub struct PendingCraft {
+    pub discard_guard: u64,
     pub action: u8,
     pub recipe: String,
     pub ticks_remaining: u8,
@@ -4661,6 +4687,7 @@ pub enum C2sMsg {
         to_slot: u8,
     },
     DropItem {
+        discard_guard: u64,
         bag_slot: u8,
         quantity: u16,
     },
@@ -4699,6 +4726,7 @@ pub enum C2sMsg {
         npc_id: String,
     },
     ItemCommand {
+        discard_guard: u64,
         command: ItemCommand,
         container: ItemContainer,
         slot: u8,
@@ -4726,6 +4754,7 @@ pub enum C2sMsg {
         gold: u64,
     },
     Craft {
+        discard_guard: u64,
         action: u8,
         recipe: String,
         quantity: u8,

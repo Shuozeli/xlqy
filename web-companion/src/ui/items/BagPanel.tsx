@@ -1,6 +1,6 @@
 // 背包 tab: bag grid (整理), and the 仓库 (actions only while the 客栈 panel is open).
 import { Alert, Button, Group, SegmentedControl, Stack, Text, Title } from '@mantine/core';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Play } from '../../app/play_model';
 import type { ItemRow, Sheet } from '../../app/view_model';
 import { useDialogs } from '../feedback/dialogs';
@@ -47,18 +47,29 @@ export function BagPanel({ sheet, play }: { readonly sheet: Sheet; readonly play
   const driver = useDriver();
   const open = play?.warehouseOpen ?? false;
   const [view, setView] = useState<'bag' | 'warehouse'>(open ? 'warehouse' : 'bag');
+  useEffect(() => {
+    // The guide and the bag share one server snapshot of the Treasure Bag.
+    if (view === 'bag' && sheet.vaultEquipmentCount === undefined) driver.refreshGuide();
+  }, [driver, view, sheet.vaultEquipmentCount]);
   const picker = useItemPicker({ bag: sheet.bag, equipment: sheet.equipment, warehouse: sheet.warehouse });
   const deposit = sheet.attributes.find((row) => row.label === t('存款'))?.value ?? '0';
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={4}>{view === 'bag' ? t('背包') : t('仓库')}</Title>
+        <Title order={4}>{view === 'bag' ? t('普通背包') + ' · ' + sheet.bag.length + '/' + 200 : t('仓库') + ' · ' + sheet.warehouse.length + '/' + 64}</Title>
         {view === 'bag' && (
           <Button size="xs" variant="light" onClick={() => driver.inventory.sort()}>
             {t('整理背包')}
           </Button>
         )}
       </Group>
+      {view === 'bag' && (
+        <Text size="sm" c="dimmed">
+          {sheet.vaultEquipmentCount === undefined
+            ? t('百宝囊物品不占普通背包格')
+            : tf('百宝囊不占普通背包格 · 装备 ${count} 件', [sheet.vaultEquipmentCount])}
+        </Text>
+      )}
       <SegmentedControl
         fullWidth
         value={view}

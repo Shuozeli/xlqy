@@ -21,7 +21,7 @@ pub(super) fn source_distance_in_range(x: u16, y: u16, tx: u16, ty: u16, distanc
     dx * dx + 4 * dy * dy < (u64::from(distance) + 1).pow(2)
 }
 
-fn in_attack_range(player: &PlayerObservation, target: &TargetObservation) -> bool {
+pub(super) fn in_attack_range(player: &PlayerObservation, target: &TargetObservation) -> bool {
     source_distance_in_range(player.x, player.y, target.x, target.y, 400)
 }
 
@@ -341,7 +341,7 @@ impl Runtime {
                     .and_then(|key| player.quick_skill_ids.get(usize::from(key)))
                     .filter(|skill_id| !skill_id.is_empty())
                     .and_then(|skill_id| skills.iter().find(|skill| skill.skill_id == *skill_id))
-                    .is_some_and(|skill| skill.active_castable && skill.resources_available)
+                    .is_some_and(|skill| skill.active_castable && skill.shortage.is_none())
             })
     }
 

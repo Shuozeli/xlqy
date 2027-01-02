@@ -30,8 +30,8 @@ pub struct WebClient {
     pub(crate) rejected_frames: u32,
     pub(crate) revision: u32,
     pub(crate) game: GameState,
-    /// The next socket open sends `C2sRegister` instead of `C2sLogin`.
-    pub(crate) register_pending: bool,
+    pub(super) catalogue: super::catalogue::Remembered,
+    pub(crate) chat_sequence: u32,
     /// Display language sent at login (i18n; chosen on the login page).
     pub(crate) locale: xlqy_core::i18n::Locale,
     /// 记住登录状态 writes for the page: the encoded `StoredLogin` to keep,
@@ -136,11 +136,7 @@ impl WebClient {
             WebUiEvent::EditPassword(value) => SessionEvent::EditPassword(value),
             WebUiEvent::ToggleRemember => SessionEvent::ToggleRemember,
             WebUiEvent::ToggleRememberLogin => SessionEvent::ToggleRememberLogin,
-            WebUiEvent::SubmitLogin => {
-                self.register_pending = false;
-                SessionEvent::SubmitLogin
-            }
-            WebUiEvent::SubmitRegistration => return self.submit_registration(),
+            WebUiEvent::SubmitLogin => SessionEvent::SubmitLogin,
             WebUiEvent::SelectCharacter(index) => SessionEvent::SelectCharacter(index as usize),
             WebUiEvent::EnterGame => SessionEvent::SubmitSelectedCharacter,
             WebUiEvent::Logout => {
@@ -172,6 +168,7 @@ impl WebClient {
     /// table), the task log and an open dialogue.
     pub fn set_locale(&mut self, locale: xlqy_core::i18n::Locale) {
         if self.locale != locale && self.socket_open && self.session.in_game_world() {
+            self.locale_changing();
             self.outbox
                 .push_back(xlqy_wire::i18n_link::encode_set_locale(locale));
         }

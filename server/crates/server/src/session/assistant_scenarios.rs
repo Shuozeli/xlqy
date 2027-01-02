@@ -150,6 +150,7 @@ scenarios! {
     pickup_does_not_retry_a_protected_drop => "pickup-protected-drop-once",
     cheap_potion_restores_a_percentage_of_a_large_pool => "medicine-scaled-low-tier-high-level",
     cash_potion_keeps_its_flat_restore => "medicine-cash-unscaled",
+    fresh_character_can_kill_a_green_monster_on_first_start => "fresh-character-green-kill",
     fresh_character_assistant_attacks_with_its_default_f1 => "fresh-character-default-f1-attack",
     capture_casts_catch_on_a_capturable_pet => "capture-catches-capturable-pet",
     capture_is_skipped_when_the_bag_is_full => "capture-skips-when-bag-full",

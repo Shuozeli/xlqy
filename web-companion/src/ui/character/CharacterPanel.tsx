@@ -1,5 +1,5 @@
 // 人物 tab: profile, 属性 (+ 加点), 装备 (tap to 卸下), 退出.
-import { Button, Card, Group, NativeSelect, NumberInput, Stack, Table, Text, Title } from '@mantine/core';
+import { Button, Card, Group, NativeSelect, TextInput, Stack, Table, Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import type { Sheet, StatRow } from '../../app/view_model';
 import { useDialogs } from '../feedback/dialogs';
@@ -17,11 +17,14 @@ function Allocate({ available }: { readonly available: number }) {
   const driver = useDriver();
   const dialogs = useDialogs();
   const [stat, setStat] = useState(0);
-  const [points, setPoints] = useState(1);
+  const [value, setValue] = useState('1');
+  const points = Number(value);
+  const valid = /^\d+$/.test(value) && points >= 1 && points <= Math.min(available, 255);
   return (
     <form
       onSubmit={async (event) => {
         event.preventDefault();
+        if (!valid) return;
         const ok = await dialogs.confirm({
           title: t('加点'),
           message: tf('把 ${points} 点潜能加到「${STATS[stat]}」？加点后不能撤回。', [points, t(STATS[stat] ?? '')]),
@@ -37,17 +40,17 @@ function Allocate({ available }: { readonly available: number }) {
           onChange={(event) => setStat(Number(event.currentTarget.value))}
           data={STATS.map((name, index) => ({ value: String(index), label: t(name) }))}
         />
-        <NumberInput
+        <TextInput
           aria-label={t("点数")}
-          min={1}
-          max={available}
-          allowDecimal={false}
-          value={points}
-          onChange={(value) => setPoints(Math.max(1, Math.min(available, Number(value) || 1)))}
+          inputMode="numeric"
+          error={value && !valid ? t('点数超出上限') : undefined}
+          value={value}
+          onChange={(event) => setValue(event.currentTarget.value)}
           w={90}
         />
-        <Button type="submit">{t('确定')}</Button>
+        <Button type="submit" disabled={!valid}>{t('确定')}</Button>
       </Group>
+      {available > 255 && <Text size="xs">{t('每次最多分配255点')}</Text>}
     </form>
   );
 }

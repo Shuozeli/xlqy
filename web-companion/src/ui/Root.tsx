@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import type { GameDriver } from '../app/driver';
 import { App } from './App';
 import { DialogsProvider } from './feedback/dialogs';
-import { DriverProvider } from './store/driver_context';
+import { DriverProvider, useSnapshot } from './store/driver_context';
 
 export const theme = createTheme({
   primaryColor: 'teal',
@@ -21,12 +21,18 @@ export const theme = createTheme({
   },
 });
 
+function SessionDialogs({ children }: { readonly children: ReactNode }) {
+  const { account, sheet } = useSnapshot();
+  // Drop outstanding prompts, open drawers and chat drafts on a world change.
+  return <DialogsProvider key={sheet ? `${account}/${sheet.name}` : 'lobby'}>{children}</DialogsProvider>;
+}
+
 export function Providers({ driver, children, env }: { readonly driver: GameDriver; readonly children: ReactNode; readonly env?: 'test' }) {
   return (
     <MantineProvider theme={theme} defaultColorScheme="auto" withCssVariables={false} withGlobalClasses={false} env={env}>
       <Notifications position="top-center" limit={3} zIndex={500} />
       <DriverProvider driver={driver}>
-        <DialogsProvider>{children}</DialogsProvider>
+        <SessionDialogs>{children}</SessionDialogs>
       </DriverProvider>
     </MantineProvider>
   );

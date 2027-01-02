@@ -129,3 +129,13 @@ describe('toPages', () => {
     expect([filter.freed, pages.freed]).toEqual([true, true]);
   });
 });
+
+it('uses the channel and sequence when localized text repeats', () => {
+  const view = (sequence: number) => toSnapshot(fakeView({
+    screen: Screen.InWorld, play: fakePlay({
+      chat: ['[SYS] hello'], chat_kinds: [1], chat_sequence: sequence,
+      notices: sequence === 2 ? ['No route to town.'] : [],
+    }),
+  }));
+  expect(toastsFor(view(1), view(2)).map((row) => row.message)).toEqual(['No route to town.', '[SYS] hello']);
+});

@@ -379,12 +379,42 @@ fn afk_requests_stay_typed_through_the_app_boundary() {
 }
 
 #[test]
-fn destroy_crosses_the_app_boundary_with_the_original_empty_name() {
-    // Arrange: KmCombined::GetName is "" for 销毁 (Combined.cpp:296-302).
-    let action = ServerAction::Craft {
+fn discard_needs_a_nonzero_stamp_and_an_in_range_slot() {
+    use xlqy_core::DiscardTarget;
+    for (target, guard) in [
+        (
+            DiscardTarget::Drop {
+                slot: 199,
+                quantity: 1,
+            },
+            0,
+        ),
+        (
+            DiscardTarget::Drop {
+                slot: 199,
+                quantity: 0,
+            },
+            1,
+        ),
+        (DiscardTarget::Menu(200), 1),
+        (DiscardTarget::Craft(32), 1),
+    ] {
+        assert!(ClientCommand::try_from(ServerAction::Discard { target, guard }).is_err());
+    }
+    assert!(ClientCommand::try_from(ServerAction::Craft {
         action: 20,
         recipe: String::new(),
         quantity: 1,
+    })
+    .is_err());
+}
+
+#[test]
+fn destroy_crosses_the_app_boundary_with_the_original_empty_name() {
+    // Arrange: KmCombined::GetName is "" for 销毁 (Combined.cpp:296-302).
+    let action = ServerAction::Discard {
+        target: xlqy_core::DiscardTarget::Craft(4),
+        guard: 35,
     };
 
     // Act
@@ -394,6 +424,7 @@ fn destroy_crosses_the_app_boundary_with_the_original_empty_name() {
     assert_eq!(
         command,
         Ok(ClientCommand::Craft {
+            discard_guard: 35,
             action: 20,
             recipe: String::new(),
             quantity: 1,

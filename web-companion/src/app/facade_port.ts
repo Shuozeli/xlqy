@@ -21,7 +21,14 @@ export interface FacadePort {
   t(source: string): string;
   tf(source: string, values: string[]): string;
   // 注册 / 创建角色.
-  submit_registration(): void;
+  registration_form(qq: string, repeat: string): string;
+  registration_answer(status: number, body: string): void;
+  take_catalogue(): Uint8Array | undefined;
+  mailbox_open(): void;
+  mailbox_read(id: number): void;
+  mailbox_claim(id: number): void;
+  mailbox_claim_all(): void;
+  quick_bar_assign(id: string, slot: number): boolean;
   open_character_create(): void;
   choose_profession(value: number): void;
   choose_gender(value: number): void;
@@ -46,6 +53,8 @@ export interface FacadePort {
   on_map_digest(bytes: Uint8Array): void;
   travel_to_map_npc(index: number, talk: boolean): void;
   talk_to_nearby(index: number): void;
+  refresh_guide(): void;
+  land_travel(name: string): void;
   travel_to_portal(index: number): void;
   stop_travel(): void;
   // 日志: newest page once, next older page, category filter (0 = 全部).
@@ -68,7 +77,7 @@ export interface FacadePort {
   use_item(bagSlot: number): void;
   equip_item(bagSlot: number): void;
   unequip_item(equipSlot: number): void;
-  drop_item(bagSlot: number): void;
+  discard_item(bagSlot: number, guard: string, menu: boolean): void;
   deposit_item(bagSlot: number): void;
   withdraw_item(storeSlot: number): void;
   buy_item(index: number, quantity: number): void;
@@ -105,6 +114,7 @@ export interface FacadePort {
   assistant_set_filter_enabled(activity: number, enabled: boolean): void;
   assistant_set_filter_lines(activity: number, lines: string): void;
   assistant_set_attack_grade(row: number, attack: boolean): void;
+  assistant_select_all_grades(): void;
   assistant_discard_legacy_filter(activity: number): void;
   assistant_set_meditation_row(row: number, enabled: boolean, threshold: number): void;
   assistant_set_escape_color(row: number, enabled: boolean): void;

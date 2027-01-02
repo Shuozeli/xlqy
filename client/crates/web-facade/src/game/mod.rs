@@ -14,6 +14,7 @@ mod hero;
 mod inventory;
 mod items;
 mod log;
+mod map_guide;
 mod mailbox;
 mod map_files;
 mod model;
@@ -29,7 +30,7 @@ mod welfare;
 pub use afk::{AfkIntent, AfkState};
 pub use assistant_config::{AssistantConfigAction, MEDICINE_RESOURCES};
 pub use assistant_pages::{
-    AssistantPageEdit, CHAT_CHANNELS, EFFICIENCY_INTERVALS, ESCAPE_COLORS, FILTER_GROUPS,
+    AssistantPageEdit, CHAT_CHANNELS, EFFICIENCY_INTERVALS, ESCAPE_COLORS, filter_groups,
     MEDITATION_RESOURCES,
 };
 pub use celebration::CelebrationState;

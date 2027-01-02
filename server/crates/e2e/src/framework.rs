@@ -1160,13 +1160,18 @@ pub async fn run_session(
                 }
             }
 
-            C2sMsg::DropItem { bag_slot, quantity } => {
+            C2sMsg::DropItem {
+                bag_slot,
+                quantity,
+                discard_guard,
+            } => {
                 let slot = bag_slot as usize;
                 if slot < player.inventory.bag.len() {
-                    if player.inventory.bag[slot]
-                        .as_ref()
-                        .is_some_and(|item| quantity == item.quantity)
-                    {
+                    if player.inventory.bag[slot].as_ref().is_some_and(|item| {
+                        quantity == item.quantity
+                            && discard_guard != 0
+                            && discard_guard == item.discard_guard()
+                    }) {
                         player.inventory.bag[slot] = None;
                         write_frame(&mut writer, &enc(&make_inventory_update(&player))).await?;
                     }
@@ -1229,6 +1234,7 @@ pub async fn run_session(
                 action,
                 recipe,
                 quantity: _,
+                ..
             } => {
                 // This lightweight E2E server does not reproduce the production
                 // crafting engine, but its wire contract must stay exact.
@@ -1791,6 +1797,28 @@ impl TestClient {
     }
 
     // ── Recv helpers ──────────────────────────────────────────────────────────
+
+    /// Read the server's opaque stamp directly. The domain decoder cannot
+    /// reconstruct it because the source instance number is private.
+    pub async fn expect_bag_guard(&mut self, slot: usize) -> u64 {
+        use xlqy3_shared::proto::wrapper::xlqy3::proto::size_prefixed_root_as_s2c_wrapper;
+        for _ in 0..50 {
+            let frame = tokio::time::timeout(Duration::from_secs(3), read_frame(&mut self.reader))
+                .await
+                .expect("inventory timeout")
+                .expect("inventory frame");
+            let wrapper = size_prefixed_root_as_s2c_wrapper(&frame).unwrap();
+            if let Some(items) = wrapper
+                .msg_as_s2c_inventory()
+                .and_then(|msg| msg.inventory()?.bag())
+            {
+                if slot < items.len() && items.get(slot).discard_guard() != 0 {
+                    return items.get(slot).discard_guard();
+                }
+            }
+        }
+        panic!("no item at slot {slot}");
+    }
 
     pub async fn recv(&mut self) -> S2cMsg {
         self.recv_timeout(Duration::from_secs(5))

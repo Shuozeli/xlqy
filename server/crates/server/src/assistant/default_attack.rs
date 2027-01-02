@@ -1,30 +1,20 @@
 //! Default attack skills for an assistant that has none it could cast
 //! (owner decision 2026-12-17: 「应该自动加载default攻击」).
 //!
-//! The attack rows name F keys, so "no attack skill" is either every row
-//! switched off or rows whose keys hold nothing castable: an empty key (the
-//! bar is empty after 转职), a skill never learned or at rank 0, one of
-//! another profession, a buff. The skills come from the default F1–F10 bar
+//! Only untouched skill settings with an empty or factory bar can load
+//! defaults. A disabled row, custom condition or binding is intentional.
+//! The skills come from the default F1–F10 bar
 //! of the profession (`data/skills/default_quick_bar.json`), the same one a
 //! new character starts with; there is no second list here.
 use xlqy3_shared::models::{PlayerState, StoredAssistantActivityKind, StoredAssistantSkillSlot};
 
 use crate::skills::{SkillCatalogue, SkillLevel, SkillTemplate, SourceSkillFunction};
 
-/// Attack rows of the assistant form (`Assistant.cpp` AutoUseSkill).
-const ATTACK_ROWS: usize = 6;
-/// Interval of a row which never had a key, as in the first-open settings.
-const ROW_INTERVAL_MS: u32 = 3_000;
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Moment {
     /// The player starts the assistant.
-    Start {
-        /// A living pet or summon of the player can fight.
-        has_living_companions: bool,
-    },
-    /// The assistant is running. Rows the player has just switched off stay
-    /// off until the next start.
+    Start,
+    /// The assistant is running and the bar has stayed empty.
     Running,
 }
 
@@ -108,53 +98,24 @@ pub(crate) fn needed(player: &PlayerState, skills: &SkillCatalogue, moment: Mome
             .any(|activity| activity.enabled && wanted.contains(&activity.kind))
     };
     use StoredAssistantActivityKind as Kind;
-    let combat = on(&[Kind::Combat]);
-    if config.attack_skills.iter().all(|row| row.disabled) {
-        // Every row switched off: the player may leave the fight to his pet
-        // or only catch pets. Otherwise nothing at all would attack.
-        return combat
-            && !config.auto_capture
-            && moment
-                == Moment::Start {
-                    has_living_companions: false,
-                };
-    }
-    if !combat && !on(&[Kind::Gather, Kind::Mine, Kind::Skin]) {
+    if !on(&[Kind::Combat, Kind::Gather, Kind::Mine, Kind::Skin])
+        || config.attack_skills.iter().all(|row| row.disabled)
+        || config.attack_skills.iter().any(|row| {
+            row_fight(player, skills, row).is_some_and(|level| {
+                moment == Moment::Running || affordable(player, skills, &level)
+            })
+        })
+    {
         return false;
     }
-    !config.attack_skills.iter().any(|row| {
-        row_fight(player, skills, row)
-            .is_some_and(|level| moment == Moment::Running || affordable(player, skills, &level))
-    })
-}
-
-/// Put `skill_id` on the quick bar without taking a castable skill off it,
-/// and without giving an attack to a key the auxiliary rows cast.
-fn place_on_bar(
-    player: &mut PlayerState,
-    skills: &SkillCatalogue,
-    skill_id: &str,
-    default_key: usize,
-) -> Option<u8> {
-    let bar = &player.quick_skill_ids;
-    let support = &player.assistant_profile.config.support_skills;
-    let free = |key: usize| {
-        !support
-            .iter()
-            .any(|row| !row.disabled && row.quick_slot.map(usize::from) == Some(key))
-    };
-    let first =
-        |wanted: &dyn Fn(&str) -> bool| (0..bar.len()).find(|key| free(*key) && wanted(&bar[*key]));
-    let key = bar
-        .iter()
-        .position(|held| held == skill_id)
-        .or_else(|| (free(default_key) && bar[default_key].is_empty()).then_some(default_key))
-        .or_else(|| first(&str::is_empty))
-        .or_else(|| first(&|held| castable(player, skills, held).is_none()))?;
-    if player.quick_skill_ids[key] != skill_id {
-        player.quick_skill_ids[key] = skill_id.to_owned();
-    }
-    u8::try_from(key).ok()
+    // Compare only the skill pages. Changing e.g. a pickup filter must not
+    // disable first-use setup. Avoid rebuilding the defaults on every tick.
+    static INITIAL: std::sync::LazyLock<xlqy3_shared::models::StoredAssistantConfig> =
+        std::sync::LazyLock::new(crate::db::source_assistant_config);
+    config.attack_skills == INITIAL.attack_skills
+        && config.support_skills == INITIAL.support_skills
+        && (player.quick_skill_ids.iter().all(String::is_empty)
+            || skills.default_quick_bar.row(player.profession) == Some(&player.quick_skill_ids))
 }
 
 /// Load the default attack skills if the settings need an attack and have
@@ -169,16 +130,6 @@ pub(crate) fn load(
     moment: Moment,
 ) -> Option<Loaded> {
     if !needed(player, skills, moment) {
-        return None;
-    }
-    let config = &player.assistant_profile.config;
-    if config
-        .attack_skills
-        .iter()
-        .chain(&config.support_skills)
-        .any(|row| !row.skill_id.is_empty())
-    {
-        // A pre-v3 binding is refused at start and must be reassigned.
         return None;
     }
     let defaults = skills.default_quick_bar.row(player.profession)?;
@@ -203,12 +154,6 @@ pub(crate) fn load(
     attacks.sort_by_key(|(order, _)| *order);
 
     let mut rows = player.assistant_profile.config.attack_skills.clone();
-    while rows.len() < ATTACK_ROWS {
-        rows.push(StoredAssistantSkillSlot {
-            disabled: true,
-            ..Default::default()
-        });
-    }
     // A learned attack that is only too expensive now keeps its row.
     let kept = rows
         .iter()
@@ -238,19 +183,10 @@ pub(crate) fn load(
             continue;
         }
         let Some(index) = free.next() else { break };
-        let Some(key) = place_on_bar(player, skills, &template.id, default_key) else {
-            break;
-        };
-        let interval = if rows[index].quick_slot.is_some() {
-            rows[index].min_interval_ms
-        } else {
-            ROW_INTERVAL_MS
-        };
-        rows[index] = StoredAssistantSkillSlot {
-            quick_slot: Some(key),
-            min_interval_ms: interval,
-            ..Default::default()
-        };
+        if player.quick_skill_ids[default_key] != template.id {
+            continue;
+        }
+        rows[index].quick_slot = Some(default_key as u8);
         skill_names.push(template.name.clone());
     }
     let rows_changed = rows != player.assistant_profile.config.attack_skills;

@@ -1129,3 +1129,83 @@ fn money_repair_deducts_tiered_gold_and_composable_filter_persists_over_wire() {
     assert!(!st_f.message.contains("寻道大千"));
     assert_eq!(st_f.filter, custom_filter);
 }
+
+#[test]
+fn secret_realm_wuxing_checks_ascension_before_charging_and_lands_in_open_space() {
+    use xlqy3_shared::models::AscClass::{Fifth, Fourth, Third};
+
+    let mut svc = V3RuntimeService::without_storage();
+    let mut rng = SmallRng::seed_from_u64(42);
+    let mut player = PlayerState {
+        name: "秘境侠客".into(),
+        life: 100,
+        ..Default::default()
+    };
+    let map = "五行山山洞三";
+    let id = "wuxing_3f";
+    let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let pass = crate::passability::PassabilityMap::load(&data);
+    assert!(pass.contains_map(map));
+    assert!(v3_config::current().policy_for_map(map).allow_afk);
+    for (class, gold, target, visible, success) in [
+        (Third, 30_000, id, false, false),
+        (Third, 30_000, map, false, false),
+        (Fourth, 19_999, id, true, false),
+        (Fourth, 20_000, id, true, true),
+        (Fifth, 20_001, map, true, true),
+    ] {
+        player.asc_class = class;
+        player.gold = gold;
+        let summary = svc.build_wire_summary(&player, 1, true, String::new());
+        let options = &summary.realm_options;
+        assert_eq!(options.len(), if visible { 7 } else { 6 });
+        assert_eq!(options[5].id, "sky_tower");
+        if visible {
+            assert_eq!(options[6].id, id);
+            assert_eq!(options[6].entry_fee, 20_000);
+        }
+        let (result, travel) = svc.handle_session_action(
+            &mut player, 1, V3ActionKind::SecretRealmTravel, target, 0, 0, 0, 0, &mut rng,
+        );
+        assert_eq!(result.ok, success);
+        assert_eq!(travel.is_some(), success);
+        assert_eq!(player.gold, if success { gold - 20_000 } else { gold });
+        if let Some((dest, x, y)) = travel {
+            assert_eq!(dest, map);
+            assert!(pass.is_open_point(map, x, y, false, 16));
+        }
+    }
+}
+
+#[test]
+fn guide_land_scroll_uses_the_listed_entrance_without_bypassing_realm_access() {
+    let mut service = V3RuntimeService::without_storage();
+    let mut rng = SmallRng::seed_from_u64(17);
+    let mut hero = PlayerState {
+        name: "guide-test".into(),
+        life: 100,
+        gold: 50000,
+        ..Default::default()
+    };
+    let mut travel = |action, map: &str| {
+        service.handle_session_action(
+            &mut hero, 1_780_729_200_000, action, map, 0, 0, 0, 0, &mut rng,
+        )
+    };
+    let (state, _) = travel(V3ActionKind::Status, "");
+    let east = state
+        .map_recommendations
+        .iter()
+        .find(|m| m.map_name == "五行山东")
+        .expect("the east entrance is in the guide");
+    assert_eq!(east.track_code, 1);
+    assert!(east.land_scroll_selectable);
+    let (reply, target) = travel(V3ActionKind::LandScrollTravel, &east.map_name);
+    assert!(reply.ok);
+    assert_eq!(target, Some((east.map_name.clone(), east.entrance_x, east.entrance_y)));
+    for map in ["五行山山洞三", "太湖湖底"] {
+        let (reply, target) = travel(V3ActionKind::LandScrollTravel, map);
+        assert!(!reply.ok && target.is_none());
+    }
+    assert_eq!(hero.gold, 50000);
+}

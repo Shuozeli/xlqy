@@ -12,11 +12,15 @@ export interface LoginScreenProps {
   readonly busy: boolean;
 }
 
-export function LoginScreen({ view, busy }: LoginScreenProps) {
+export function LoginScreen({ view, busy: connecting }: LoginScreenProps) {
   const driver = useDriver();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [password, setPassword] = useState('');
   const [repeat, setRepeat] = useState('');
+  const [qq, setQq] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const busy = connecting || sending;
   const registering = mode === 'register';
   // Typing the password twice is a form convenience; the account rules are checked in Rust/server.
   const mismatch = registering && repeat !== '' && repeat !== password;
@@ -28,7 +32,12 @@ export function LoginScreen({ view, busy }: LoginScreenProps) {
             event.preventDefault();
             if (busy) return;
             if (registering) {
-              if (repeat === password) driver.submitRegistration();
+              if (repeat !== password) return;
+              setSending(true);
+              setError('');
+              void driver.submitRegistration(qq, repeat).catch((reason: unknown) => {
+                setError(typeof reason === 'string' ? reason : t('注册失败，请检查网络后重试'));
+              }).finally(() => setSending(false));
             } else {
               driver.submitLogin();
             }
@@ -46,7 +55,10 @@ export function LoginScreen({ view, busy }: LoginScreenProps) {
               fullWidth
               value={mode}
               disabled={busy}
-              onChange={(value) => setMode(value === 'register' ? 'register' : 'login')}
+              onChange={(value) => {
+                setMode(value === 'register' ? 'register' : 'login');
+                setError('');
+              }}
               data={[
                 { value: 'login', label: driver.t('登录') },
                 { value: 'register', label: t('注册新账号') },
@@ -60,6 +72,10 @@ export function LoginScreen({ view, busy }: LoginScreenProps) {
               disabled={busy}
               onChange={(event) => driver.editAccount(event.currentTarget.value)}
             />
+            {registering && (
+              <TextInput label={t('QQ号')} name="qq" inputMode="numeric" disabled={busy}
+                value={qq} onChange={(e) => setQq(e.currentTarget.value)} />
+            )}
             <PasswordInput
               label={t("密码")}
               name="password"
@@ -105,7 +121,8 @@ export function LoginScreen({ view, busy }: LoginScreenProps) {
                 {t('登录')}
               </Button>
             )}
-            {busy && (
+            {error && <Alert color="red" role="alert">{error}</Alert>}
+            {connecting && (
               <Button type="button" variant="default" name="cancel" onClick={() => driver.logout()}>
                 {driver.t('取消')}
               </Button>

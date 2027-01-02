@@ -33,7 +33,7 @@ pub struct AfkView {
     pub cycle_done_today: u32,
     #[cfg_attr(target_arch = "wasm32", wasm_bindgen(readonly))]
     pub cycle_max: u32,
-    /// 每日委托 rows: kind (0 kill, 1 gather), target, map, required,
+    /// 每日委托 rows: kind (0 kill, 1 legacy gather, 2 deliver), target, map, required,
     /// progress, `COMMISSION_*` state, reward text.
     #[cfg_attr(target_arch = "wasm32", wasm_bindgen(readonly))]
     pub commission_kinds: Vec<u8>,
@@ -102,7 +102,29 @@ pub fn project_afk(state: &AfkState) -> AfkView {
             ..AfkView::default()
         };
     };
-    let rows = &s.commissions;
+    // The legacy compatibility view conflates material hand-in and gather.
+    let daily;
+    let rows = if let Some(d) = s.daily.as_ref().filter(|d| !d.tasks.is_empty()) {
+        let choosing = d.tasks.iter().filter(|task| task.chosen).count() < usize::from(d.picks);
+        daily = d
+            .tasks
+            .iter()
+            .filter(|task| task.chosen || choosing)
+            .map(|task| xlqy_core::afk::AfkCommission {
+                kind: if task.deliver { 2 } else { 0 },
+                target: task.target.clone(),
+                map: task.map.clone(),
+                required: task.required,
+                progress: task.progress,
+                accepted: task.chosen,
+                completed: task.completed,
+                reward: d.reward.clone(),
+            })
+            .collect::<Vec<_>>();
+        &daily
+    } else {
+        &s.commissions
+    };
     let state_of = |accepted: bool, completed: bool| match (completed, accepted) {
         (true, _) => COMMISSION_DONE,
         (false, true) => COMMISSION_ACCEPTED,

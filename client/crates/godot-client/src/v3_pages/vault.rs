@@ -159,6 +159,7 @@ impl Vault {
             self.rule_page(&mut page, live);
             return page;
         }
+        page.line(tr!("百宝囊物品不占普通背包格"), "muted");
         let tabs = V3ItemCategory::ALL_TABS.into_iter().zip(0i32..);
         let tabs = tabs.map(|(category, id)| {
             key(category.label(), "vault_category", "").number(id).chosen(self.category == category)

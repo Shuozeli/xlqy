@@ -2,11 +2,11 @@ use xlqy_core::EquipSlot;
 
 /// Classic `panel-inventory_f000.png` (`309×376`) docked flush right at
 /// `(490, 18)` — zero overlap with left-side panels (`0..318`) or the center
-/// hero viewport (`320..480`) — plus a compact `50px` bottom extension bar
-/// (`309×426` total, `y=18..444`, clear of the `y=535` bottom HUD).
-pub const WINDOW: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 426.0);
+/// hero viewport (`320..480`) — plus a compact `66px` bottom extension bar
+/// (`309×442` total, `y=18..460`, clear of the `y=535` bottom HUD).
+pub const WINDOW: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 442.0);
 pub const PANEL: (f32, f32, f32, f32) = (490.0, 18.0, 309.0, 376.0);
-pub const EXTENSION: (f32, f32, f32, f32) = (490.0, 394.0, 309.0, 50.0);
+pub const EXTENSION: (f32, f32, f32, f32) = (490.0, 394.0, 309.0, 66.0);
 
 pub const CLOSE: (f32, f32, f32, f32) = (779.0, 28.0, 15.0, 15.0);
 /// Seamless dark-jade footer strip strictly inside the panel's gold borders
@@ -73,6 +73,7 @@ pub const FILTER: (f32, f32, f32, f32) = (678.0, 419.0, 34.0, 20.0);
 pub const RECYCLE: (f32, f32, f32, f32) = (714.0, 419.0, 38.0, 20.0);
 pub const DECOMPOSE: (f32, f32, f32, f32) = (754.0, 419.0, 41.0, 20.0);
 
-/// How full the ordinary bag is, in two lines on the bare panel under 戒指.
-pub const PLACES_NAME: (f32, f32, f32, f32) = (636.0, 157.0, 53.0, 9.5);
-pub const PLACES: (f32, f32, f32, f32) = (636.0, 166.5, 53.0, 9.5);
+/// Bottom extension Row 3: ordinary slots and the separate Treasure Bag.
+pub const PLACES_NAME: (f32, f32, f32, f32) = (494.0, 441.0, 49.0, 16.0);
+pub const PLACES: (f32, f32, f32, f32) = (543.0, 441.0, 54.0, 16.0);
+pub const VAULT: (f32, f32, f32, f32) = (599.0, 441.0, 196.0, 16.0);

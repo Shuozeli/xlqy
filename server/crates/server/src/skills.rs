@@ -2524,16 +2524,36 @@ pub fn upgrade_skill(
     Ok(new_level)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CastShortage {
+    Mana,
+    Thew,
+    Life,
+    Dander,
+    Item,
+}
+
 /// Preserve the selected server's pre-cast resource gate.
 ///
 /// `RecvSpcMagic` checks all four pools before target dispatch even while
 /// `EFFECT_NO_EXPEND` is active. Numen is a learning/progression field in the
 /// selected skill rows and is not part of this cast gate.
 pub(crate) fn source_cast_resources_available(player: &PlayerState, level: &SkillLevel) -> bool {
-    player.mana >= level.costs.mana
-        && player.thew >= level.costs.thew
-        && player.life >= level.costs.life
-        && player.dander >= level.costs.dander
+    source_cast_shortage(player, level).is_none()
+}
+
+pub(crate) fn source_cast_shortage(player: &PlayerState, level: &SkillLevel) -> Option<CastShortage> {
+    if player.mana < level.costs.mana {
+        Some(CastShortage::Mana)
+    } else if player.thew < level.costs.thew {
+        Some(CastShortage::Thew)
+    } else if player.life < level.costs.life {
+        Some(CastShortage::Life)
+    } else if player.dander < level.costs.dander {
+        Some(CastShortage::Dander)
+    } else {
+        None
+    }
 }
 
 /// Apply the immediate no-ready-time cost branch after a cast is accepted.
@@ -2945,7 +2965,15 @@ mod tests {
             (7, 6, 100, 5),
         );
 
-        player.mana = 9;
+        for (pools, shortage) in [
+            ([10, 5, 7, 5], CastShortage::Thew),
+            ([10, 6, 6, 5], CastShortage::Life),
+            ([10, 6, 7, 4], CastShortage::Dander),
+            ([9, 6, 7, 5], CastShortage::Mana),
+        ] {
+            [player.mana, player.thew, player.life, player.dander] = pools;
+            assert_eq!(source_cast_shortage(&player, &level), Some(shortage));
+        }
         assert!(
             !source_cast_resources_available(&player, &level),
             "no-expenditure still requires the pre-cast pools",

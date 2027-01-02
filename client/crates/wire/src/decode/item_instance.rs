@@ -14,6 +14,7 @@ pub(super) fn item_instance_from_slot(i: usize, it: p::ItemSlot) -> Option<ItemI
         return None;
     }
     Some(ItemInstance {
+        discard_guard: it.discard_guard(),
         i: i as i64,
         name,
         qty: it.quantity() as i64,
@@ -57,6 +58,7 @@ pub(super) fn item_instance_from_slot(i: usize, it: p::ItemSlot) -> Option<ItemI
 
 pub(super) fn item(it: p::SnapItem) -> ItemInstance {
     ItemInstance {
+        discard_guard: it.discard_guard(),
         i: it.i() as i64,
         definition_id: s(it.definition_id()),
         name: s(it.name()),

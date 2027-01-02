@@ -28,6 +28,7 @@ pub struct NavigationView {
     pub map_npcs: Vec<NavTargetView>,
     pub nearby: Vec<NavTargetView>,
     pub portals: Vec<NavTargetView>,
+    pub guide: Vec<super::map_guide::GuideMapView>,
     /// 其他地图: maps the route planner knows (with an NPC table).
     pub maps: Vec<String>,
     /// The browsed map (empty when none) and its NPCs once loaded.
@@ -102,6 +103,15 @@ pub struct PlayView {
     pub notices: Vec<String>,
     /// Chat and system lines (newest last).
     pub chat: Vec<String>,
+    /// 0 ordinary, 1 system, 2 incoming whisper, 3 outgoing whisper.
+    /// 4 hidden by Important, 5 hidden by Compact and Important,
+    /// 6 merged detail and 7 summable gain (also hidden by both).
+    pub chat_kinds: Vec<u8>,
+    /// Nonempty only on the final row of a merged gain run.
+    pub chat_summaries: Vec<String>,
+    pub chat_sequence: u32,
+    pub learned: Vec<super::scene::SceneSkillView>,
+    pub bindings: Vec<String>,
     /// 队伍 / 帮派 / 交易 / 附近玩家.
     pub social: super::SocialView,
     /// `nav/<hash>.fbs` (navigation file) the page should fetch; empty if none.

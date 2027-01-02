@@ -24,15 +24,15 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &View) {
             8.0,
             145.0,
             xlqy_core::tr!("拾取过滤（每行一个名称）"),
-            xlqy_core::tr!("只拾取含有下列名称的物品"),
+            xlqy_core::tr!("只拾取名单中的物品（全名）"),
         ),
         (
             Kind::Combat,
             216.0,
             8.0,
             145.0,
-            xlqy_core::tr!("打怪过滤（每行一个名称）"),
-            xlqy_core::tr!("只攻击含有下列名称的怪物"),
+            xlqy_core::tr!("打怪 · 只打勾选的品质"),
+            xlqy_core::tr!("按全名过滤（每行一个）"),
         ),
         (
             Kind::Gather,
@@ -40,7 +40,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &View) {
             157.0,
             137.0,
             xlqy_core::tr!("采集过滤（每行一个名称）"),
-            xlqy_core::tr!("只采集含有下列名称的资源"),
+            xlqy_core::tr!("只采集名单中的资源（全名）"),
         ),
         (
             Kind::Mine,
@@ -48,7 +48,7 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &View) {
             157.0,
             137.0,
             xlqy_core::tr!("挖矿过滤（每行一个名称）"),
-            xlqy_core::tr!("只挖掘含有下列名称的矿藏"),
+            xlqy_core::tr!("只挖掘名单中的矿藏（全名）"),
         ),
     ] {
         let prefix = format!("assistant.filters.{}", kind.activity());
@@ -103,7 +103,12 @@ pub fn draw(ui: &mut egui::Ui, frame: &mut ScreenFrame<'_>, view: &View) {
         if kind == Kind::Combat {
             grade_row(ui, frame, &view.config, &rect, x + 16.0, y + 38.0, scale);
         }
-        let memo = rect(x + 16.0, y + 40.0 + grades, 169.0, height - 56.0 - grades);
+        let offset = 40.0 + grades;
+        let warning = super::controls::warning(
+            ui, frame, view, kind, rect(x + 8.0, y + offset, 185.0, 16.0),
+        );
+        let top = offset + if warning { 17.0 } else { 0.0 };
+        let memo = rect(x + 16.0, y + top, 169.0, height - 16.0 - top);
         frame.record(
             format!("{prefix}.memo"),
             format!("{prefix}.group"),
@@ -163,6 +168,9 @@ fn grade_row(
     scale: f32,
 ) {
     const WIDTH: f32 = 56.0;
+    super::controls::select_all(
+        ui, frame, rect(x + WIDTH * 2.0, y + 18.0, WIDTH, 17.0), config.attacks_no_grade(),
+    );
     for (index, (grade, _)) in MONSTER_GRADES.into_iter().enumerate() {
         let id = format!("assistant.filters.4.grade.{grade}");
         let name = [

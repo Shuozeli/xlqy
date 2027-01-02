@@ -4,6 +4,7 @@
 //! time here, drains outgoing frames and transport actions, and renders
 //! [`crate::projection::AppView`]. All game rules live in the shared crates.
 
+mod catalogue;
 mod effects;
 mod event;
 mod game_events;

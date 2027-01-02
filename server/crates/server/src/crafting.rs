@@ -2104,18 +2104,46 @@ fn repair_items(
     outcome
 }
 
-fn destroy_item(operation: CraftOperation, player: &mut PlayerState, today: i32) -> CraftOutcome {
+/// Both start and completion must refer to the sole confirmed stack. Never
+/// fall through to whichever item now happens to head the craft list.
+pub(crate) fn validate_destroy(player: &PlayerState, guard: u64) -> Result<(), &'static str> {
+    if guard == 0 {
+        return Err(crate::inventory::missing_discard_guard());
+    }
+    let mut stacks = player.inventory.craft.iter().flatten();
+    if !stacks
+        .next()
+        .is_some_and(|item| item.discard_guard() == guard)
+        || stacks.next().is_some()
+    {
+        return Err("stale-discard");
+    }
+    Ok(())
+}
+
+fn destroy_item(
+    operation: CraftOperation,
+    player: &mut PlayerState,
+    today: i32,
+    guard: u64,
+) -> CraftOutcome {
     if player.item_lock {
         return CraftOutcome::failed(operation, "", "item-lock");
     }
+    if let Err(reason) = validate_destroy(player, guard) {
+        return CraftOutcome::failed(operation, "", reason);
+    }
     let Some((index, item)) = first_craft_item(player) else {
-        return CraftOutcome::succeeded(operation, "", "no-item");
+        return CraftOutcome::failed(operation, "", "stale-discard");
     };
     let input = item.clone();
     if input.cash_shop && !is_expired(&input, today) {
         return CraftOutcome::failed(operation, &input.name, "cash-shop-item-not-expired");
     }
     player.inventory.craft[index] = None;
+    player
+        .inventory
+        .note_source_item_removed(input.source_instance_id);
     let mut outcome = CraftOutcome::succeeded(operation, &input.name, "destroyed");
     outcome.push_consumed(&input.name, input.quantity);
     outcome
@@ -2131,6 +2159,19 @@ pub fn execute<R: Rng>(
     items: &ItemCatalogue,
     today: i32,
     rng: &mut R,
+) -> CraftOutcome {
+    execute_guarded(action, recipe, player, catalogue, items, today, rng, 0)
+}
+
+pub(crate) fn execute_guarded<R: Rng>(
+    action: u8,
+    recipe: &str,
+    player: &mut PlayerState,
+    catalogue: &CraftingCatalogue,
+    items: &ItemCatalogue,
+    today: i32,
+    rng: &mut R,
+    discard_guard: u64,
 ) -> CraftOutcome {
     let Some(operation) = CraftOperation::from_u8(action) else {
         return CraftOutcome {
@@ -2191,7 +2232,7 @@ pub fn execute<R: Rng>(
         CraftOperation::Repair => repair_items(operation, player, items),
         // Nothing is ever unidentified (owner, 2026-12-26).
         CraftOperation::Identify => CraftOutcome::failed(operation, "", "item-already-identified"),
-        CraftOperation::Destroy => destroy_item(operation, player, today),
+        CraftOperation::Destroy => destroy_item(operation, player, today, discard_guard),
     }
 }
 
@@ -3282,23 +3323,43 @@ mod tests {
     }
 
     #[test]
-    fn destroy_takes_the_craft_list_head_not_the_lowest_slot() {
-        // Arrange
-        let (items, _) = catalogues();
-        let mut player = craft_bar_with_freed_head_slot(&items);
-        assert!(insert_craft(
-            &mut player,
-            items.new_slot("止血草", 1).unwrap()
-        ));
-
-        // Act
-        let outcome = destroy_item(CraftOperation::Destroy, &mut player, 20_000);
-
-        // Assert
-        assert!(outcome.ok);
-        assert_eq!(outcome.recipe, "金鳞刀");
-        assert!(player.inventory.craft[1].is_none());
-        assert_eq!(player.inventory.craft[0].as_ref().unwrap().name, "止血草");
+    fn destroy_rechecks_the_only_stack_when_the_timer_finishes() {
+        let (items, crafting) = catalogues();
+        let mut player = learned_player("", 0);
+        let mut item = items.new_slot("小还丹", 2).unwrap();
+        item.bound = true;
+        item.source_instance_id = 21;
+        let guard = item.discard_guard();
+        player.inventory.craft[3] = Some(item.clone());
+        assert!(validate_destroy(&player, guard).is_ok());
+        let run = |player: &mut PlayerState, stamp| {
+            execute_guarded(
+                20,
+                "",
+                player,
+                &crafting,
+                &items,
+                20_000,
+                &mut StdRng::seed_from_u64(7),
+                stamp,
+            )
+        };
+        assert!(!run(&mut player, 0).ok);
+        player.inventory.craft[0] = Some(items.new_slot("止血草", 1).unwrap());
+        assert_eq!(run(&mut player, guard).reason, "stale-discard");
+        assert!(player.inventory.craft[0].is_some());
+        player.inventory.craft[0] = None;
+        player.inventory.craft[3].as_mut().unwrap().quantity = 1;
+        assert_eq!(run(&mut player, guard).reason, "stale-discard");
+        player.inventory.craft[3] = Some(item.clone());
+        player.inventory.craft[3]
+            .as_mut()
+            .unwrap()
+            .source_instance_id += 1;
+        assert_eq!(run(&mut player, guard).reason, "stale-discard");
+        player.inventory.craft[3] = Some(item);
+        assert!(run(&mut player, guard).ok);
+        assert!(player.inventory.craft[3].is_none());
     }
 
     #[test]

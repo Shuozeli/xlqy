@@ -27746,6 +27746,505 @@
    "status": "locked",
    "checks": [],
    "note": "3.0.8 concise copy"
+  },
+  {
+   "key": "打怪 · 只打勾选的品质",
+   "source": "打怪 · 只打勾选的品质",
+   "source_sha256": "7ee4b6904c1508e6d2e9d8caaa416f3d0227ef35f59e0a43f875de574beb2b68",
+   "target": "Attack checked grades only",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "按全名过滤（每行一个）",
+   "source": "按全名过滤（每行一个）",
+   "source_sha256": "847542bda90b0958bd401ff19a295ad5d6f32079f8ec1e927b302f71dd516f8d",
+   "target": "Exact name per line",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "只拾取名单中的物品（全名）",
+   "source": "只拾取名单中的物品（全名）",
+   "source_sha256": "9ce078befb4b6770da468803352eb4defe766f290e7c150f322be2b182417584",
+   "target": "Pick up listed items",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "只采集名单中的资源（全名）",
+   "source": "只采集名单中的资源（全名）",
+   "source_sha256": "cf249f2fcb3049dd985a5956f6f133b5e7a35d704ed09d7b3db618805d1756f6",
+   "target": "Gather listed plants",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "只挖掘名单中的矿藏（全名）",
+   "source": "只挖掘名单中的矿藏（全名）",
+   "source_sha256": "e096803dd51c3c63b113f1b14c0d029b7188bb8d3a36a7ff08a3d8d8bb4074d0",
+   "target": "Mine listed ores",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "品质未选、名单为空，无法打怪",
+   "source": "品质未选、名单为空，无法打怪",
+   "source_sha256": "76ef963ca9dd81046405f3b30f4f7fb9884fdd4aee5b3ce3e6d54c5f4d5870d4",
+   "target": "No grades or names selected",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "未选品质，无法打怪！请恢复全选",
+   "source": "未选品质，无法打怪！请恢复全选",
+   "source_sha256": "38abde37037df45a6c100ed349830e3a3a09641cb4dd839a4282acbc5e99b1e6",
+   "target": "No attacks! Select grades.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "名单为空！填全名或关闭名称过滤",
+   "source": "名单为空！填全名或关闭名称过滤",
+   "source_sha256": "9fbddb865aa7c74ffbd6a4b9631a790425d6fc5f53c75d84261d1b82b026bbbf",
+   "target": "List empty! Add names or turn off.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "恢复全选",
+   "source": "恢复全选",
+   "source_sha256": "ddda5fcc701909292b49d183e2e9e0c59e55760cdde487f40210bca6726b557b",
+   "target": "All",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "名称名单为空",
+   "source": "名称名单为空",
+   "source_sha256": "65fcbaca90d471c4646aadb78c473607e54464f82080711145802b26108e6633",
+   "target": "Name list empty",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "关掉逃跑仍跳过勾选色",
+   "source": "关掉逃跑仍跳过勾选色",
+   "source_sha256": "91f46eae658a66151b608871b50edb41f7d105e5086ed0e307d1448231926f47",
+   "target": "Always skip checked",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "关闭自动逃跑后，仍会跳过这里勾选的颜色。想打该颜色，请取消勾选。",
+   "source": "关闭自动逃跑后，仍会跳过这里勾选的颜色。想打该颜色，请取消勾选。",
+   "source_sha256": "8cca2199872c7866007bc473b5e4a479c0a39662413447b8ad60b055e314e118",
+   "target": "Checked colors are skipped even when auto escape is off. Uncheck a color to fight it.",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "常规",
+   "source": "常规",
+   "source_sha256": "40fae00b7c6d8ac0cd85538a3e7fc83236c89bbcdb12577e1eb8b522b739dd77",
+   "target": "Normal",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "紧凑",
+   "source": "紧凑",
+   "source_sha256": "5d63d587b0b05a752ae482f1acb2c12f3c7b91976371fb9767375653d2c2d5fb",
+   "target": "Compact",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "收起",
+   "source": "收起",
+   "source_sha256": "afd4b783536b8297bb2506836727af1ccae7626a7d04e89de7ad402360e0a970",
+   "target": "Fold",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "展开聊天",
+   "source": "展开聊天",
+   "source_sha256": "16d40e9976a5f3a93d9fbdf5b51580d016a65eae9ac34f82aa273191c37e4c8f",
+   "target": "Show chat",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "上下拖动调整聊天行数",
+   "source": "上下拖动调整聊天行数",
+   "source_sha256": "cfbe6e0fadfcb88ae584c0003a8733f8a9686b44e7bf0e3b04f246ef596e2cbe",
+   "target": "Drag up or down to change the number of chat lines",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "左右拖动调整聊天窗宽度",
+   "source": "左右拖动调整聊天窗宽度",
+   "source_sha256": "c9b016865b8e21550a80e1143848a2cda57d4d804330e1605cf7dfa90feee335",
+   "target": "Drag left or right to change the chat width",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "拖动同时调整宽度和行数",
+   "source": "拖动同时调整宽度和行数",
+   "source_sha256": "173ee8016335aaae69152257781dc298741d5d4107ef15543f44921e5d1cfca9",
+   "target": "Drag to change the width and number of lines",
+   "status": "machine",
+   "model": "codex",
+   "prompt_version": "domain-v1",
+   "checks": []
+  },
+  {
+   "key": "余额不足，请重新输入金额",
+   "source": "余额不足，请重新输入金额",
+   "source_sha256": "dc6bb6b887c8b8235660ce5a25dc63fa34274eb508b5ab829eb73519ff0b659f",
+   "target": "Insufficient funds. Enter a smaller amount.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "数量无效",
+   "source": "数量无效",
+   "source_sha256": "96a7317e6fbfeebdde67ae787e440602ae8e3c39408bd4b508a879c3446cca11",
+   "target": "Invalid quantity",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "每次最多分配255点",
+   "source": "每次最多分配255点",
+   "source_sha256": "6879e83976e4bf3d4c56cb0dcda2643813c39162fede005d05778bb1e7d7060c",
+   "target": "Assign up to 255 points at a time.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "物品信息未同步，请重新登录后再丢弃",
+   "source": "物品信息未同步，请重新登录后再丢弃",
+   "source_sha256": "bbbaef3e8efda7e1518a73e8de6bb77626fa2a47d3aaa334a58e9ba2901c85b2",
+   "target": "Item data is out of sync. Log in again before discarding items.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "物品已变化，请重新确认",
+   "source": "物品已变化，请重新确认",
+   "source_sha256": "4dee41792d0d21d1e6e3db50b3842aeb5f5d3dd2159e53a7664ddd203d7c7608",
+   "target": "The item changed. Please confirm again.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "请先保存或放弃挂机设置的更改，再开始挂机",
+   "source": "请先保存或放弃挂机设置的更改，再开始挂机",
+   "source_sha256": "1a6e512425ad3a9d34b1cba2d5c6f0e998edf40c86778ff1cc2fa5786243fe5b",
+   "target": "Save or discard your changes before starting auto-play.",
+   "status": "locked",
+   "note": "Companion client actions and feedback"
+  },
+  {
+   "key": "百宝囊不占普通背包格 · 装备 {} 件",
+   "source": "百宝囊不占普通背包格 · 装备 {} 件",
+   "source_sha256": "1aa665ee27d8e0512b0e37451322c36186f0feaeaed89c0376c7deccea762c92",
+   "target": "Treasure Bag - {} gear, no slots used",
+   "status": "locked",
+   "checks": [],
+   "note": "Ordinary bag capacity and Treasure Bag equipment"
+  },
+  {
+   "key": "百宝囊物品不占普通背包格",
+   "source": "百宝囊物品不占普通背包格",
+   "source_sha256": "ef04fcdcea2e58aa60f4724c8d35d25bcfd61f6a7e3d2a11b7b19e68662c6fba",
+   "target": "Treasure Bag items use no main bag slots.",
+   "status": "locked",
+   "checks": [],
+   "note": "Ordinary bag capacity and Treasure Bag equipment"
+  },
+  {
+   "key": "地图信息读取失败，请刷新",
+   "source": "地图信息读取失败，请刷新",
+   "source_sha256": "3ba14aa69b50252db8f5834739e97e5077a0502171922982b062a84c53180609",
+   "target": "Map information unavailable. Please refresh.",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "该地图无法直接传送，请刷新地图列表",
+   "source": "该地图无法直接传送，请刷新地图列表",
+   "source_sha256": "c5a64267b9ba26846d0ab84136e23789fccbeed02b99551bb550185882cdcf34",
+   "target": "Direct travel is unavailable. Refresh the map list.",
+   "status": "locked",
+   "checks": [],
+   "note": "Land scroll navigation"
+  },
+  {
+   "key": "确定鉴定这件物品吗？",
+   "source": "确定鉴定这件物品吗？",
+   "source_sha256": "9174ce766a857c632589caa3339b97cd7b923292bb14b595d2ee31bf1c7bc504",
+   "target": "Identify this item?",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "物品信息未同步，请更新客户端并重新登录。",
+   "source": "物品信息未同步，请更新客户端并重新登录。",
+   "source_sha256": "4d0c410d3f85e7570fd9e8193a189137e12699cfa4c807b6d800d345e7ec816e",
+   "target": "Item data is out of sync. Please update the client and sign in again.",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "丢弃「{}」×{}？整组永久删除，不会落地。",
+   "source": "丢弃「{}」×{}？整组永久删除，不会落地。",
+   "source_sha256": "0fd7d85723cceed736b83939a9b99eec7ff0490d13c7a1f5854c029d6a5ade4c",
+   "target": "Discard {} x{}? The whole stack will be permanently deleted, not dropped on the ground.",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "销毁「{}」×{}？即使不可丢弃，也会整组永久删除。",
+   "source": "销毁「{}」×{}？即使不可丢弃，也会整组永久删除。",
+   "source_sha256": "73ad57420ffc4ad03952c8c29211e57f7504c105d214e9fe3b7c2ef4534dce0f",
+   "target": "Destroy {} x{}? The entire stack will be permanently deleted even if it cannot be discarded.",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "生活技能销毁「{}」×{}？包括认主物品，整组永久删除。",
+   "source": "生活技能销毁「{}」×{}？包括认主物品，整组永久删除。",
+   "source_sha256": "c7c83197d794bd69478d4bb26691405e8c03c3ce2a1548076c291081a6fb4d09",
+   "target": "Destroy {} x{} with Life Skills? This permanently deletes the entire stack, even bound items.",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "此物品不可丢弃，可在背包物品菜单选择销毁。",
+   "source": "此物品不可丢弃，可在背包物品菜单选择销毁。",
+   "source_sha256": "0aaaef6ab5ff07ff41672a778d1305e647ba68451cc0fe92ea5cb4e4b1aa78cb",
+   "target": "You cannot discard this item. Select Destroy in the bag menu.",
+   "status": "locked",
+   "checks": [],
+   "note": "Item confirmation"
+  },
+  {
+   "key": "批量存入",
+   "source": "批量存入",
+   "source_sha256": "90fdb86b6dda7a9e63aa0e2419c9abacf6d2d350ab3b0aec5305e0e67d6db4c9",
+   "target": "Deposit",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "批量取出",
+   "source": "批量取出",
+   "source_sha256": "af9ea445ed9a6ce7f868ad63a210e79425651edaaf518d942235ff529df5c4dc",
+   "target": "Withdraw",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "包",
+   "source": "包",
+   "source_sha256": "26b9c4d2448e01e48844c03a46ce419830293176f30bfe9ec116ccbfff82bf1b",
+   "target": "Bag",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "仓",
+   "source": "仓",
+   "source_sha256": "9b07b16898dcca9525313e730425c93e9970634cce66f347b5570556c39a0ee5",
+   "target": "Vault",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "搜索所有页",
+   "source": "搜索所有页",
+   "source_sha256": "171a0be0ccb9b7f54bf2b9018016d067fbef09525e63e22f1e7e8781018faff6",
+   "target": "Search all pages",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "没有匹配的物品",
+   "source": "没有匹配的物品",
+   "source_sha256": "7730996a394d3787a0bd4b288a21fd17dc75edeb25b1a565626489a68552df96",
+   "target": "No matching items",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "点击目标格放下物品",
+   "source": "点击目标格放下物品",
+   "source_sha256": "c6193b7a5068712b93352a75071b323d14644fb4cd4110c8cda14df5e67591df",
+   "target": "Click a slot to place the item",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "可跨页移动物品，点击页码跳页",
+   "source": "可跨页移动物品，点击页码跳页",
+   "source_sha256": "4bc128f765a5b2e0b5eb02a86c437f4c2c63d6bf88c8552b98eb62ba2a4ee8ae",
+   "target": "Move across pages. Click the page number to jump.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "存入",
+   "source": "存入",
+   "source_sha256": "c77eea6fd18684bc8daebf7d0ffa7d0f3f64385ab52d9984bc95bdd2b3044956",
+   "target": "Deposit",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "取出",
+   "source": "取出",
+   "source_sha256": "abb3912646e305c286ebacbaed992ecbafac73a238df02395c5bc271bfb47815",
+   "target": "Withdraw",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "物品已变化，请清空后重选",
+   "source": "物品已变化，请清空后重选",
+   "source_sha256": "6c89242df689b72c9ba05b12d3fb22272fa244e2f05d3ec7b6fbb2f7678d4aa5",
+   "target": "Items changed. Clear and reselect.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "取消本页",
+   "source": "取消本页",
+   "source_sha256": "4379693cbf2f2c06c96db2fa43df2b61ee2606bb502a037cd1031109ade90242",
+   "target": "Unselect page",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "全选本页",
+   "source": "全选本页",
+   "source_sha256": "4cabaad3579bdbdd7f2ecd2d0a4a72eb63b604e5bcce2cf503c83ab1825469c1",
+   "target": "Select page",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "物品同步中断，请重新连接以刷新背包和仓库。",
+   "source": "物品同步中断，请重新连接以刷新背包和仓库。",
+   "source_sha256": "bb4ec8f93d66a7bf66133d5f46b2c454a1d65929edc57215a27680dc56d7d79e",
+   "target": "Inventory sync interrupted. Reconnect to refresh your bag and storage.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "确认整组{verb} {n} 组？空间不足将全部取消",
+   "source": "确认整组{verb} {n} 组？空间不足将全部取消",
+   "source_sha256": "2733b1c8011585125467b21428c7fdb2bbdb59c185a0ad2910140461471dc11f",
+   "target": "{verb} {n} stacks? All must fit.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "已选 {n}/40 组 · 全选超限，请逐个选择",
+   "source": "已选 {n}/40 组 · 全选超限，请逐个选择",
+   "source_sha256": "2bc4713d77a5bbe36967f086aea65f2eba2996e5fc2e2bef7b05aacfb1c46b08",
+   "target": "{n}/40 stacks. Select individually to stay under 40.",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "已选 {n}/40 组 · {dest}空余 {} 格 · 同类优先叠放",
+   "source": "已选 {n}/40 组 · {dest}空余 {} 格 · 同类优先叠放",
+   "source_sha256": "f2b28dbf91e93d0874e8fbf24d33bc37184f932f1490950dfd3c0e5da249f8b6",
+   "target": "{n}/40 - {dest}: {} free - Merge first",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "确认{verb}",
+   "source": "确认{verb}",
+   "source_sha256": "dd26faadf33293b9bf43ec702cde0cd4a9f6e95b09bbaf06693e56578b507234",
+   "target": "Confirm: {verb}",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
+  },
+  {
+   "key": "{verb} {n} 组",
+   "source": "{verb} {n} 组",
+   "source_sha256": "99a819f4c3241b6df77f14d92e73da0ff8be9ebd852561e7f9cff1c916bb4cc0",
+   "target": "{verb} {n} stacks",
+   "status": "locked",
+   "checks": [],
+   "note": "Storage and inventory feedback"
   }
  ]
 }

@@ -12,6 +12,7 @@ export function fakeItem(fields: Partial<Record<string, unknown>> = {}) {
   return freeable({
     slot: 3,
     slot_label: '第4格',
+    discard_guard: '18446744073709551615',
     name: '馒头',
     icon_id: '',
     quantity: 3,

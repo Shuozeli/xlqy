@@ -268,6 +268,8 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     );
     await sleep(180);
 
+    expect((await harness.hudTexts())['bag.capacity']).toBe('普通背包 7/200\n百宝囊物品不占普通背包格');
+
     // TC-05.6a: Bind unbound equipment (认主绑定 on 屠神战盔)
     const crownBag = ((await harness.snap()).bag.items as any[]).find((i) => i.name === '屠神战盔');
     expect(crownBag).toBeDefined();
@@ -332,7 +334,9 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
       await sleep(100);
       await harness.tapHud('bag.destroy_btn');
       await harness.waitForHud('prompt.confirm', 4_000);
-      expect(JSON.stringify((await harness.snap()).prompt)).toContain('确定要销毁这件物品吗？');
+      const prompt = JSON.stringify((await harness.snap()).prompt);
+      expect(prompt).toContain('销毁「' + name + '」×' + (await bagItem(name)).qty);
+      expect(prompt).toContain('整组永久删除');
     };
     await tapDestroy('木材');
     await harness.tapHud('prompt.cancel');
@@ -383,7 +387,7 @@ describe('05 · Character Potential/Portrait, Bag Categories/Split/Sort/Lock, Pa
     await harness.waitForHud('craft.unstage.0', 5_000);
     await harness.tapHud('craft.start');
     await harness.waitForHud('prompt.confirm', 4_000);
-    expect(JSON.stringify((await harness.snap()).prompt)).toContain('销毁');
+    expect(JSON.stringify((await harness.snap()).prompt)).toContain('生活技能销毁「青霜剑」×1');
     await harness.tapHud('prompt.confirm');
     await harness.waitUntil(
       async () => {

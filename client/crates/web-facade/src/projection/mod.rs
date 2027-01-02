@@ -8,11 +8,15 @@ mod afk;
 mod assistant_config;
 mod assistant_pages;
 mod celebration;
+mod chat;
+#[cfg(test)]
+mod chat_tests;
 mod combat;
 mod create;
 mod items;
 mod log;
 mod mailbox;
+mod map_guide;
 mod model;
 mod play;
 mod play_model;

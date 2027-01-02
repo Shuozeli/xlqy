@@ -146,3 +146,28 @@ fn mac_command_a_then_backspace_replaces_the_memo() {
 fn windows_control_a_then_backspace_replaces_the_memo() {
     assert_eq!(select_all_backspace_and_retype("10000"), ["初级药草"]);
 }
+
+#[test]
+fn grade_warning_is_immediate_and_restore_leaves_the_empty_name_warning() {
+    let mut fixture = Fixture::new();
+    for grade in 1..=5 {
+        fixture.click(&format!("assistant.filters.4.grade.{grade}"));
+    }
+    fixture.frame(vec![]);
+    let warning = "assistant.filters.4.warning";
+    assert!(!fixture.trace.nodes.iter().any(|n| n.id == warning));
+    fixture.server.config_editor.set_activity_enabled(4, true);
+    fixture.frame(vec![]);
+    assert!(fixture.trace.nodes.iter().any(|n| n.id == warning));
+    fixture.click("assistant.filters.4.enabled");
+    let events = fixture.click("assistant.filters.4.all");
+    assert!(events.iter().any(|e| matches!(e, UiEvent::AssistantFilters(Command::Edit(Edit::AllGrades)))));
+    fixture.frame(vec![]);
+    let view = fixture.server.config_editor.filter_view();
+    assert!(view.config.excluded_grades.is_empty());
+    assert!(view.config.combat.empty_allowlist());
+    assert!(fixture.trace.nodes.iter().any(|n| n.id == warning));
+    fixture.click("assistant.filters.4.enabled");
+    fixture.frame(vec![]);
+    assert!(!fixture.trace.nodes.iter().any(|n| n.id == warning));
+}

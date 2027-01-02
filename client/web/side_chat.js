@@ -5,7 +5,8 @@
 (function (root) {
   "use strict";
 
-  var MIN_WIDTH = 200;
+  var MIN_WIDTH = 200; // Visibility threshold, independent of the dragged width.
+  var MIN_PANEL_WIDTH = 168;
   var MAX_WIDTH = 520;
   var DEFAULT_WIDTH = 320;
   var MIN_SPLIT = 0.28;
@@ -22,7 +23,7 @@
   var I18N = {
     zh: {
       panelAria: "聊天与系统栏",
-      resizeTitle: "拖拽调节宽度",
+      resizeTitle: "向左拖宽，向右拖窄，双击还原。宽度不超过游戏旁的空位，也可用方向键调整",
       splitTitle: "拖拽调节聊天与系统区比例",
       collapse: "收起",
       collapseTitle: "收起外置栏",
@@ -74,7 +75,7 @@
     },
     en: {
       panelAria: "Chat & System",
-      resizeTitle: "Drag to resize width",
+      resizeTitle: "Drag left to widen or right to narrow within the available space. Double-click to reset or use the arrow keys.",
       splitTitle: "Drag to resize chat/system split",
       collapse: "Hide",
       collapseTitle: "Collapse side panel",
@@ -201,7 +202,10 @@
     if (els.panel && typeof els.panel.setAttribute === "function") {
       els.panel.setAttribute("aria-label", s.panelAria);
     }
-    if (els.resizeGrip) els.resizeGrip.title = s.resizeTitle;
+    if (els.resizeGrip) {
+      els.resizeGrip.title = s.resizeTitle;
+      els.resizeGrip.setAttribute("aria-label", s.resizeTitle);
+    }
     if (els.collapseBtn) {
       els.collapseBtn.textContent = s.collapse;
       els.collapseBtn.title = s.collapseTitle;
@@ -266,7 +270,7 @@
       return { available: true, open: false, panelWidth: 0, gameWidth: gameWidth, spareWidth: spareWidth };
     }
     var maxAllowed = Math.min(MAX_WIDTH, spareWidth);
-    var panelWidth = Math.round(clamp(preferred, MIN_WIDTH, maxAllowed));
+    var panelWidth = Math.round(clamp(preferred, MIN_PANEL_WIDTH, maxAllowed));
     return { available: true, open: true, panelWidth: panelWidth, gameWidth: gameWidth, spareWidth: spareWidth };
   }
 
@@ -487,7 +491,7 @@
         return collapsed;
       },
       setWidth: function (w) {
-        preferredWidth = Math.round(clamp(Number(w) || DEFAULT_WIDTH, MIN_WIDTH, MAX_WIDTH));
+        preferredWidth = Math.round(clamp(Number(w) || DEFAULT_WIDTH, MIN_PANEL_WIDTH, MAX_WIDTH));
         writeStorage(storage, KEY_WIDTH, preferredWidth);
       },
       getWidth: function () {
@@ -513,6 +517,9 @@
       },
       isOpen: function () {
         return Boolean(lastLayout && lastLayout.open);
+      },
+      maxPanelWidth: function () {
+        return lastLayout && lastLayout.open ? Math.min(MAX_WIDTH, lastLayout.spareWidth) : 0;
       },
       panelWidth: function () {
         return lastLayout && lastLayout.open ? lastLayout.panelWidth : 0;
@@ -546,6 +553,77 @@
       case "social": return "#a8e0c6";
       default: return "#c2b89c";
     }
+  }
+
+  function bindResizeGrip(grip, host, ctrl, applyLayout) {
+    function resize(w) {
+      if (!ctrl.isOpen()) return;
+      var max = ctrl.maxPanelWidth();
+      var width = Math.round(clamp(w, MIN_PANEL_WIDTH, max));
+      // An outward drag against the limit must not erase a wider saved preference.
+      if (width !== ctrl.panelWidth()) {
+        ctrl.setWidth(width);
+        applyLayout();
+      }
+    }
+    function reset() {
+      ctrl.setWidth(DEFAULT_WIDTH);
+      applyLayout();
+    }
+    grip.addEventListener("dblclick", reset);
+    grip.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft") resize(ctrl.panelWidth() + 16);
+      else if (ev.key === "ArrowRight") resize(ctrl.panelWidth() - 16);
+      else if (ev.key === "Home") resize(MIN_PANEL_WIDTH);
+      else if (ev.key === "End") resize(MAX_WIDTH);
+      else if (ev.key === "Enter") reset();
+      else return;
+      ev.preventDefault();
+      ev.stopPropagation();
+    });
+    grip.addEventListener("pointerdown", function (ev) {
+      if (ev.button !== 0 || ev.isPrimary === false) return;
+      ev.preventDefault();
+      var startX = ev.clientX;
+      var startWidth = ctrl.panelWidth();
+      grip.classList.add("dragging");
+      function onMove(mv) {
+        if (mv.pointerId !== ev.pointerId) return;
+        // The game and panel are centered as a pair. Moving their shared edge
+        // one CSS pixel changes the panel's width by two.
+        resize(startWidth + 2 * (startX - mv.clientX));
+      }
+      function cleanup(end) {
+        if (end.pointerId != null && end.pointerId !== ev.pointerId) return;
+        grip.classList.remove("dragging");
+        host.removeEventListener("pointermove", onMove);
+        host.removeEventListener("pointerup", cleanup);
+        host.removeEventListener("pointercancel", cleanup);
+        host.removeEventListener("blur", cleanup);
+      }
+      host.addEventListener("pointermove", onMove);
+      host.addEventListener("pointerup", cleanup);
+      host.addEventListener("pointercancel", cleanup);
+      host.addEventListener("blur", cleanup);
+    });
+  }
+
+  // Remember the reader's intent before a reflow changes the distance to the
+  // bottom. Hidden lists have zero geometry and must not reset this choice.
+  function listFollower(el) {
+    var following = true;
+    var top = 0;
+    if (el) el.addEventListener("scroll", function () {
+      if (!el.clientHeight) return;
+      top = el.scrollTop;
+      following = el.scrollHeight - top - el.clientHeight < 28;
+    });
+    return function restore() {
+      if (!el || !el.clientHeight) return;
+      var max = Math.max(0, el.scrollHeight - el.clientHeight);
+      var next = following ? max : Math.min(top, max);
+      if (el.scrollTop !== next) el.scrollTop = next;
+    };
   }
 
   function mountDom() {
@@ -600,7 +678,17 @@
       return Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 1024);
     };
 
-    function applyLayout() {
+    var restoreChat = listFollower(chatList);
+    var restoreSystem = listFollower(sysList);
+
+    function applyLayout(refresh) {
+      updatePanel();
+      if (refresh === true) renderLines();
+      restoreChat();
+      restoreSystem();
+    }
+
+    function updatePanel() {
       var st = ctrl.getState();
       var layout = ctrl.computeLayout(window.innerWidth, window.innerHeight, isTouchViewport());
       if (!layout.available) {
@@ -621,15 +709,16 @@
       panel.hidden = false;
       expandTab.hidden = true;
       panel.style.width = layout.panelWidth + "px";
+      if (resizeGrip) {
+        resizeGrip.setAttribute("aria-valuemin", MIN_PANEL_WIDTH);
+        resizeGrip.setAttribute("aria-valuemax", ctrl.maxPanelWidth());
+        resizeGrip.setAttribute("aria-valuenow", layout.panelWidth);
+      }
       var ratio = ctrl.getSplit();
       if (chatPane && sysPane) {
         chatPane.style.flex = String(ratio) + " 1 0%";
         sysPane.style.flex = String(1 - ratio) + " 1 0%";
       }
-    }
-
-    function nearBottom(el) {
-      return !el || el.scrollHeight - el.scrollTop - el.clientHeight < 28;
     }
 
     function appendParts(row, parts, strings) {
@@ -700,18 +789,14 @@
       }
 
       if (chatList) {
-        var stickChat = nearBottom(chatList);
         var chatCtx = (st.in_world ? "1" : "0") + "|" + st.tab + "|" + locale;
-        var chatDelta = syncLineList(chatList, st.chat_lines, chatTracker, chatCtx, function (line) {
+        syncLineList(chatList, st.chat_lines, chatTracker, chatCtx, function (line) {
           var row = document.createElement("div");
           row.className = "xlqy-sc-line";
           row.style.color = channelColor(line.channel);
           appendParts(row, line.parts, strings);
           return row;
         });
-        if (stickChat && (chatDelta.rebuilt || chatDelta.appended > 0)) {
-          chatList.scrollTop = chatList.scrollHeight;
-        }
       }
 
       var filterMask = (st.system_filters || [])
@@ -721,7 +806,6 @@
         .join(",");
 
       if (sysList) {
-        var stickSys = nearBottom(sysList);
         var sysCtx =
           (st.in_world ? "1" : "0") +
           "|" +
@@ -732,7 +816,7 @@
           Number(st.system_cleared || 0) +
           "|" +
           locale;
-        var sysDelta = syncLineList(sysList, st.system_lines, sysTracker, sysCtx, function (line) {
+        syncLineList(sysList, st.system_lines, sysTracker, sysCtx, function (line) {
           var row = document.createElement("div");
           row.className = "xlqy-sc-sys-line xlqy-sc-kind-" + (line.kind || "other");
           if (line.parts && line.parts.length > 0) {
@@ -742,9 +826,6 @@
           }
           return row;
         });
-        if (stickSys && (sysDelta.rebuilt || sysDelta.appended > 0)) {
-          sysList.scrollTop = sysList.scrollHeight;
-        }
       }
 
       if (sysShortBtn) {
@@ -909,28 +990,7 @@
     wireFocusInput(draftInput, true);
     wireFocusInput(targetInput, false);
 
-    // Drag left edge to resize side panel width.
-    if (resizeGrip) {
-      resizeGrip.addEventListener("pointerdown", function (ev) {
-        ev.preventDefault();
-        var startX = ev.clientX;
-        var startWidth = ctrl.panelWidth() || ctrl.getWidth();
-        var onMove = function (mv) {
-          ctrl.setWidth(startWidth + (startX - mv.clientX));
-          applyLayout();
-        };
-        var cleanup = function () {
-          window.removeEventListener("pointermove", onMove);
-          window.removeEventListener("pointerup", cleanup);
-          window.removeEventListener("pointercancel", cleanup);
-          window.removeEventListener("blur", cleanup);
-        };
-        window.addEventListener("pointermove", onMove);
-        window.addEventListener("pointerup", cleanup);
-        window.addEventListener("pointercancel", cleanup);
-        window.addEventListener("blur", cleanup);
-      });
-    }
+    if (resizeGrip) bindResizeGrip(resizeGrip, window, ctrl, applyLayout);
 
     // Drag middle splitter to adjust Chat vs System pane height.
     if (splitter) {
@@ -974,8 +1034,7 @@
     window.xlqySideChat = {
       pushState: function (wire) {
         if (ctrl.applySnapshot(wire)) {
-          applyLayout();
-          renderLines();
+          applyLayout(true);
         }
       },
       drainActions: function () {
@@ -1006,6 +1065,9 @@
 
   var api = {
     MIN_WIDTH: MIN_WIDTH,
+    MIN_PANEL_WIDTH: MIN_PANEL_WIDTH,
+    listFollower: listFollower,
+    bindResizeGrip: bindResizeGrip,
     MAX_WIDTH: MAX_WIDTH,
     DEFAULT_WIDTH: DEFAULT_WIDTH,
     I18N: I18N,

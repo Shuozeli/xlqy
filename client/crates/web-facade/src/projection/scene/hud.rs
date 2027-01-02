@@ -6,7 +6,10 @@ use xlqy_core::world::WorldSnapshot;
 use super::{clamp_u32, SceneBuffView, SceneFxView, SceneQuickItemView, SceneSkillView};
 use crate::WebClient;
 
-pub(super) fn skills(client: &WebClient, world: &WorldSnapshot) -> Vec<SceneSkillView> {
+pub(in crate::projection) fn skills(
+    client: &WebClient,
+    world: &WorldSnapshot,
+) -> Vec<SceneSkillView> {
     let clock = client.game().hero().clock();
     world
         .skills

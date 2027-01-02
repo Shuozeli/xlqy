@@ -106,3 +106,29 @@ fn after_an_answer_the_next_change_is_sent() {
         (p::AfkAction::SetOffline, false)
     );
 }
+
+#[test]
+fn delivery_and_old_gather_are_distinct() {
+    use crate::game::AfkState;
+    use xlqy_core::afk::{AfkCommission, AfkStatus, DailyTask, DailyTasks};
+    let mut state = AfkState {
+        status: Some(AfkStatus {
+            commissions: vec![AfkCommission {
+                kind: 1,
+                ..Default::default()
+            }],
+            ..Default::default()
+        }),
+        pending: false,
+    };
+    assert_eq!(crate::projection::project_afk(&state).commission_kinds, [1]);
+    state.status.as_mut().unwrap().daily = Some(DailyTasks {
+        picks: 1,
+        tasks: vec![DailyTask {
+            deliver: true,
+            ..Default::default()
+        }],
+        ..Default::default()
+    });
+    assert_eq!(crate::projection::project_afk(&state).commission_kinds, [2]);
+}

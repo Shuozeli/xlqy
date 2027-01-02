@@ -16,6 +16,17 @@ pub fn draw(
     super::super::source_controls::glass_group_box(ui, rect(8.0, 8.0, 409.0, 129.0), s);
     ui.put(rect(20.0, 2.0, 64.0, 14.0), egui::Label::new(xlqy_core::tr!("基本功能")));
     ui.add_enabled_ui(server.config_editor.editable(), |ui| {
+        let filters = server.config_editor.filter_view();
+        if filters.legacy.is_empty() && filters.combat_enabled {
+            use super::super::filters::controls;
+            controls::warning(
+                ui, frame, &filters, xlqy_core::assistant::filters::Kind::Combat,
+                rect(95.0, 10.0, 220.0, 17.0),
+            );
+            if filters.config.attacks_no_grade() {
+                controls::select_all(ui, frame, rect(324.0, 10.0, 80.0, 18.0), true);
+            }
+        }
         // Original GroupBox1 child positions. Unimplemented functions are not
         // presented as working checkboxes.
         for (kind, name, x, y) in [

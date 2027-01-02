@@ -1,6 +1,7 @@
 // 导航 tab: 附近NPC (对话), 传送点, 本地图NPC and 其他地图 (前往 / 前往并对话).
 // The shared planner walks there; progress shows under the status bar.
 import { Button, Card, Group, NativeSelect, Stack, Text, TextInput, Title } from '@mantine/core';
+import { MapGuide } from './MapGuide';
 import { IconSearch } from '@tabler/icons-react';
 import { useState, type ReactNode } from 'react';
 import type { NavTarget, Navigation } from '../../app/play_model';
@@ -34,7 +35,7 @@ function TargetRows({
   const shown = all || query !== '' ? matches : matches.slice(0, COLLAPSED_ROWS);
   return (
     <Stack gap="xs">
-      {rows.length > COLLAPSED_ROWS && (
+      {(rows.length > COLLAPSED_ROWS || query !== '') && (
         <TextInput
           size="xs"
           placeholder={t("搜索名字")}
@@ -102,7 +103,11 @@ export function NavigationPanel({ nav }: { readonly nav: Navigation }) {
   const others = nav.maps.filter((map) => map !== nav.map);
   return (
     <Stack>
+      {driver.mapFailed && (
+        <Button color="red" variant="light" onClick={() => driver.retryMap()}>{t('地图读取失败，点击重试')}</Button>
+      )}
       <Title order={4}>{tf('导航 · ${nav.map}', [nav.map])}</Title>
+      <MapGuide maps={nav.guide} />
       <Section title={tf('附近NPC（${nav.nearby.length}）', [nav.nearby.length])}>
         <TargetRows
           rows={nav.nearby}

@@ -1,6 +1,6 @@
 // Confirmation and small input modals (replace window.confirm/prompt).
 // `confirm` resolves true only when the player presses the confirm button.
-import { Button, Group, Modal, NumberInput, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { t } from '../../app/i18n';
 
@@ -43,32 +43,31 @@ export function useDialogs(): Dialogs {
 function PromptBody({ options, done }: { readonly options: PromptOptions; readonly done: (value: string | null) => void }) {
   const [value, setValue] = useState(options.initial ?? '');
   const trimmed = value.trim();
+  const number = Number(trimmed);
+  const valid = options.kind !== 'number' ? trimmed !== '' :
+    /^\d+$/.test(trimmed) && Number.isSafeInteger(number)
+    && number >= (options.min ?? 0) && number <= (options.max ?? 0xffff_ffff);
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (trimmed !== '') done(trimmed);
+        if (valid) done(trimmed);
       }}
     >
       <Stack>
-        {options.kind === 'number' ? (
-          <NumberInput
-            data-autofocus
-            label={options.label}
-            min={options.min}
-            max={options.max}
-            allowDecimal={false}
-            value={value}
-            onChange={(next) => setValue(String(next))}
-          />
-        ) : (
-          <TextInput data-autofocus label={options.label} value={value} onChange={(e) => setValue(e.currentTarget.value)} />
-        )}
+        <TextInput
+          data-autofocus
+          label={options.label}
+          inputMode={options.kind === 'number' ? 'numeric' : 'text'}
+          value={value}
+          error={trimmed && !valid ? t('请输入有效的整数') : undefined}
+          onChange={(event) => setValue(event.currentTarget.value)}
+        />
         <Group justify="flex-end">
           <Button variant="default" onClick={() => done(null)}>
             {t('取消')}
           </Button>
-          <Button type="submit" disabled={trimmed === ''}>
+          <Button type="submit" disabled={!valid}>
             {options.confirmLabel ?? t('确定')}
           </Button>
         </Group>

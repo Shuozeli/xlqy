@@ -5,9 +5,7 @@ use super::Out;
 use crate::assistant::default_attack::{self, Loaded, Moment};
 use crate::assistant::{Config, Phase, Runtime};
 use crate::world::World;
-use xlqy3_shared::models::{
-    C2sMsg, EntityKind, PlayerState, S2cMsg, ASSISTANT_CONFIG_SCHEMA_VERSION,
-};
+use xlqy3_shared::models::{C2sMsg, PlayerState, S2cMsg, ASSISTANT_CONFIG_SCHEMA_VERSION};
 
 /// Load the defaults for a start which would otherwise be accepted, and move
 /// the command to the new configuration revision, so that the client which
@@ -37,20 +35,7 @@ pub(super) fn before_start(
     if !startable {
         return None;
     }
-    let has_living_companions = world.maps.get(&player.map).is_some_and(|map| {
-        map.npcs.iter().any(|npc| {
-            npc.owner_name == player.name
-                && matches!(npc.entity_kind, EntityKind::Pet | EntityKind::Summon)
-                && npc.is_alive()
-        })
-    });
-    let loaded = load(
-        player,
-        world,
-        Moment::Start {
-            has_living_companions,
-        },
-    )?;
+    let loaded = load(player, world, Moment::Start)?;
     *expected_config_revision = player.assistant_profile.config_revision;
     Some(loaded)
 }

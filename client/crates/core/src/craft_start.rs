@@ -141,8 +141,10 @@ pub fn popup(action: u8, recipe: String, items: usize) -> Option<Modal> {
         16 => crate::tr!("确定对宠物进行复活吗？"),
         17 => crate::tr!("确定对宠物进行驯化吗？"),
         18 => crate::tr!("确定开始修理装备吗？"),
+        19 => crate::tr!("确定鉴定这件物品吗？"),
         20 if items > 1 => return notice(crate::tr!("一次只能销毁一个物品")),
-        _ => crate::tr!("确定开始销毁这个物品吗？"),
+        // Only reduce_with_world can capture the actual stack for destruction.
+        _ => return None,
     };
     Some(Modal::Confirm {
         owner: ModalOwner::Craft,

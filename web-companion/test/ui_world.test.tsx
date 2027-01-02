@@ -10,7 +10,38 @@ async function openBagItem(user: ReturnType<typeof renderWorld>['user']) {
   await user.click(screen.getByRole('button', { name: '丢弃' }));
 }
 
+describe('bag capacity', () => {
+  it('counts ordinary slots separately from stack quantities and Treasure Bag equipment', async () => {
+    const { user, publish, facade } = renderWorld();
+    await user.click(screen.getAllByRole('button', { name: /背包/ })[0]);
+    expect(screen.getByText('百宝囊物品不占普通背包格')).toBeTruthy();
+
+    for (const count of [0, 25]) {
+      publish({ sheet: fakeSheet({ vault_equipment_count: count }) });
+      expect(screen.getByRole('heading', { name: '普通背包 · 1/200' })).toBeTruthy();
+      expect(screen.getByText(`百宝囊不占普通背包格 · 装备 ${count} 件`)).toBeTruthy();
+    }
+    await user.click(screen.getByText('仓库（0）'));
+    expect(screen.getByRole('heading', { name: '仓库 · 0/64' })).toBeTruthy();
+    expect(screen.queryByText(/百宝囊/)).toBeNull();
+    await user.click(screen.getByText('背包（1）'));
+    expect(facade.calls.filter((call) => call === 'guide')).toHaveLength(1);
+  });
+});
+
 describe('item drop confirmation', () => {
+  it('confirms the entire stack and passes its original guard through the menu destroy path', async () => {
+    const { facade, user } = renderWorld();
+    await user.click(screen.getAllByRole('button', { name: /背包/ })[0]);
+    await user.click(screen.getByRole('listitem', { name: /馒头/ }));
+    await user.click(screen.getByRole('button', { name: '销毁' }));
+    const dialog = within(screen.getByRole('dialog', { name: '销毁物品' }));
+    expect(dialog.getByText(/销毁 馒头×3.*整组永久删除/)).toBeTruthy();
+    expect(facade.calls.some((call) => call.startsWith('destroy:'))).toBe(false);
+    await user.click(dialog.getByRole('button', { name: '销毁' }));
+    expect(facade.calls).toContain('destroy:3:18446744073709551615');
+  });
+
   it('does not drop when the confirmation is cancelled', async () => {
     // Arrange
     const { facade, user } = renderWorld();
@@ -20,7 +51,7 @@ describe('item drop confirmation', () => {
     await user.click(within(screen.getByRole('dialog', { name: '丢弃物品' })).getByRole('button', { name: '取消' }));
 
     // Assert
-    expect(facade.calls).not.toContain('drop:3');
+    expect(facade.calls).not.toContain('drop:3:18446744073709551615');
   });
 
   it('drops only after 丢弃 is confirmed in the modal', async () => {
@@ -28,14 +59,14 @@ describe('item drop confirmation', () => {
     const { facade, user } = renderWorld();
     await openBagItem(user);
     const dialog = screen.getByRole('dialog', { name: '丢弃物品' });
-    expect(within(dialog).getByText('确定丢弃 馒头×3？丢弃后无法找回。')).toBeTruthy();
-    expect(facade.calls).not.toContain('drop:3');
+    expect(within(dialog).getByText('丢弃 馒头×3？整组永久删除，不会落地。')).toBeTruthy();
+    expect(facade.calls).not.toContain('drop:3:18446744073709551615');
 
     // Act
     await user.click(within(dialog).getByRole('button', { name: '丢弃' }));
 
     // Assert
-    expect(facade.calls).toContain('drop:3');
+    expect(facade.calls).toContain('drop:3:18446744073709551615');
   });
 });
 
@@ -152,6 +183,7 @@ function navigation() {
     map_loaded: false,
     map_npcs: [],
     nearby: [],
+    guide: [],
     portals: [],
     maps: [],
     browse_map: '',
@@ -160,3 +192,34 @@ function navigation() {
     route: [],
   });
 }
+
+it('keeps an active NPC search editable when the list gets shorter', async () => {
+  const play = (count: number) => fakePlay({ navigation: {
+    ...navigation(),
+    nearby: Array.from({ length: count }, (_, i) => freeable({ name: '商人' + i, where_text: '10,15', mark: '' })),
+  } });
+  const { user, publish } = renderWorld({ play: play(11) });
+  await user.click(screen.getAllByRole('button', { name: /导航/ })[0]);
+  await user.type(screen.getByLabelText('搜索名字'), '商人10');
+  publish({ play: play(2) });
+  await user.clear(screen.getByLabelText('搜索名字'));
+  expect(screen.getByText('商人0')).toBeTruthy();
+});
+
+it('uses a stable guide destination after filtering and never offers a restricted teleport', async () => {
+  const guide = [
+    freeable({ name: '秘境', label: '秘境', track: 3, range: '5万–6万', status: 3, selectable: false }),
+    freeable({ name: '五行山东', label: '五行山东', track: 1, range: '2万3千–2万7千', status: 1, selectable: true }),
+  ];
+  const { facade, user } = renderWorld({ play: fakePlay({ navigation: { ...navigation(), guide } }) });
+  await user.click(screen.getAllByRole('button', { name: /导航/ })[0]);
+  await user.click(screen.getByRole('button', { name: /战力找图/ }));
+  expect(facade.calls).toContain('guide');
+  expect(screen.getByText('不可直传')).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: '传送' })).toHaveLength(1);
+  await user.selectOptions(screen.getByLabelText('地图分类'), '华东挂机');
+  expect(screen.queryByText('不可直传')).toBeNull();
+  await user.type(screen.getByLabelText('搜索地图'), '五行');
+  await user.click(screen.getByRole('button', { name: '传送' }));
+  expect(facade.calls).toContain('land:五行山东');
+});

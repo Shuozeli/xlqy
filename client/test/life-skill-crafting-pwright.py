@@ -468,7 +468,7 @@ def main() -> None:
         wait_life(browser, "life.selected_operation===20")
         pointer(browser, "life-skill.execute", evidence["actions"])
         browser.wait(
-            "JSON.parse(window.xlqy_ui_state()).modal==='Confirm:确定开始销毁这个物品吗？'"
+            "JSON.parse(window.xlqy_ui_state()).modal?.startsWith('Confirm:生活技能销毁「止血散」×')"
         )
         settle(browser)
         checkpoint(browser, options.out, "07-destroy-confirm", "销毁确认（消息框）", evidence)

@@ -1190,7 +1190,11 @@ fn insert_source_character(
 pub(crate) fn source_assistant_config() -> StoredAssistantConfig {
     let activity = |kind| StoredAssistantActivityConfig {
         kind,
-        enabled: true,
+        // Resource work takes priority over combat. Leave it opt-in at creation.
+        enabled: matches!(
+            kind,
+            StoredAssistantActivityKind::Combat | StoredAssistantActivityKind::Pickup
+        ),
         // The source first-open filter masters are off. Skin has no matching
         // source name-filter control, so it keeps the explicit absent switch.
         filter: StoredAssistantTargetFilter {
@@ -1234,13 +1238,9 @@ pub(crate) fn source_assistant_config() -> StoredAssistantConfig {
             mana: meditation_rule(),
             pet_life: meditation_rule(),
         },
-        escape: xlqy3_shared::assistant_escape::Config {
-            enabled: true,
-            green: true,
-            blue: true,
-            purple: true,
-            gold: true,
-        },
+        // Escape colors also veto acquisition when the escape master is off.
+        // Only new characters get these defaults. Never normalize a saved profile.
+        escape: Default::default(),
         auto_mount: true,
         chat: xlqy3_shared::assistant_chat::Config::default(),
         auto_team: true,

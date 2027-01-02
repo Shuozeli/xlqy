@@ -60,14 +60,16 @@ pub(super) fn reduce(model: &mut UiModel, event: UiEvent, out: &mut Vec<ServerAc
         UiEvent::ChatSearch(words) => model.chat_window.search = words,
         UiEvent::ChatOnlyKind(kind) => model.chat_window.only_kind = kind,
         UiEvent::ChatPopupPlace(place) => model.chat_window.popup = place,
-        UiEvent::HudChatPlace(place) => {
-            let sys_rows = model.chat_window.system_box.rows();
-            model.chat_window.hud_place = place.clamped(sys_rows);
+        UiEvent::HudChatPlace(place) => model.chat_window.set_hud_place(place),
+        UiEvent::SystemBoxRows(rows) => model.chat_window.set_hud_rows(rows),
+        UiEvent::HudChatCompact(on) => model.chat_window.hud.active_mut().compact = on,
+        UiEvent::HudChatFold(on) => {
+            model.chat_window.hud.active_mut().folded = on;
+            model.chat_window.system_box.menu_open = false;
         }
-        UiEvent::SystemBoxRows(rows) => {
-            model.chat_window.system_box.set_rows(rows);
-            let sys_rows = model.chat_window.system_box.rows();
-            model.chat_window.hud_place = model.chat_window.hud_place.clamped(sys_rows);
+        UiEvent::SideChatOpen(open) => {
+            model.chat_window.hud.side_open = open;
+            model.chat_window.system_box.menu_open = false;
         }
         UiEvent::SystemBoxKind(kind) => model.chat_window.system_box.toggle(kind),
         UiEvent::SystemBoxShort => model.chat_window.system_box.toggle_short(),

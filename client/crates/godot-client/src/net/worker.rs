@@ -48,6 +48,38 @@ pub(super) fn stall_limit(world: Option<&crate::ui::WorldSnapshot>) -> Duration 
     }
 }
 
+type GameSocket = tungstenite::WebSocket<tungstenite::stream::MaybeTlsStream<std::net::TcpStream>>;
+
+fn handshake(url: &str) -> Result<(GameSocket, tungstenite::handshake::client::Response), String> {
+    let mut req = url.into_client_request().map_err(|e| e.to_string())?;
+    if let Ok(hv) = HeaderValue::from_str(SUBPROTOCOL) {
+        req.headers_mut().insert(SEC_WEBSOCKET_PROTOCOL, hv);
+    }
+    let ws_cfg = tungstenite::protocol::WebSocketConfig::default()
+        .max_message_size(Some(16 * 1024 * 1024))
+        .max_frame_size(Some(16 * 1024 * 1024));
+    let tcp = connect_tcp(&req)?;
+    let (ws, resp) = tungstenite::client_tls_with_config(req, tcp, Some(ws_cfg), None)
+        .map_err(|e| format!("websocket handshake: {e}"))?;
+    Ok((ws, resp))
+}
+
+pub(super) fn send_revoke(url: &str, frame: Vec<u8>) -> Result<(), String> {
+    let (mut ws, resp) = handshake(url)?;
+    if resp
+        .headers()
+        .get(SEC_WEBSOCKET_PROTOCOL)
+        .and_then(|h| h.to_str().ok())
+        != Some(SUBPROTOCOL)
+    {
+        return Err("missing engine protocol".into());
+    }
+    ws.send(Message::binary(engine_wire::envelope::wrap_game(frame)))
+        .map_err(|err| err.to_string())?;
+    let _ = ws.close(None);
+    Ok(())
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn run_ws_worker(
     url: &str,
@@ -61,16 +93,7 @@ pub(super) fn run_ws_worker(
 ) -> Result<(), String> {
     // Before the socket opens, so the login follows the handshake at once.
     let catalogue_hash = prepare_catalogue(locale);
-    let mut req = url.into_client_request().map_err(|e| e.to_string())?;
-    if let Ok(hv) = HeaderValue::from_str(SUBPROTOCOL) {
-        req.headers_mut().insert(SEC_WEBSOCKET_PROTOCOL, hv);
-    }
-    let ws_cfg = tungstenite::protocol::WebSocketConfig::default()
-        .max_message_size(Some(16 * 1024 * 1024))
-        .max_frame_size(Some(16 * 1024 * 1024));
-    let tcp = connect_tcp(&req)?;
-    let (mut ws, resp) = tungstenite::client_tls_with_config(req, tcp, Some(ws_cfg), None)
-        .map_err(|e| format!("websocket handshake: {e}"))?;
+    let (mut ws, resp) = handshake(url)?;
     // A connection cancelled while it was connecting never logs in.
     if cancelled.load(Ordering::Acquire) {
         let _ = ws.close(None);

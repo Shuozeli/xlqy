@@ -286,21 +286,18 @@ pub fn project_side_chat(
         .collect();
 
     let sys_box = &model.chat_window.system_box;
-    let all_sys: Vec<_> = world
-        .chat_log
-        .iter()
-        .filter(|line| line.channel == crate::chat_route::chat_channel::SYSTEM && sys_box.shows(line))
-        .collect();
-    let skip_sys = all_sys.len().saturating_sub(MAX_SIDE_LINES);
-    let system_lines = all_sys
-        .into_iter()
-        .skip(skip_sys)
-        .map(|line| SideSystemLine {
+    let visible = world.chat_log.iter().rev().filter(|line| {
+        line.channel == crate::chat_route::chat_channel::SYSTEM && sys_box.shows(line)
+    });
+    let mut system_lines: Vec<_> = super::gain_feed(visible)
+        .take(MAX_SIDE_LINES)
+        .map(|(line, _)| SideSystemLine {
             serial: line.serial,
             kind: system_kind_id(line.kind()),
-            parts: convert_parts(line, body_parts(line, me)),
+            parts: convert_parts(&line, body_parts(&line, me)),
         })
         .collect();
+    system_lines.reverse();
 
     let system_filters = HIDEABLE_KINDS
         .into_iter()

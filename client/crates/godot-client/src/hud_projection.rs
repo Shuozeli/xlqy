@@ -174,16 +174,17 @@ pub fn option_allows(line: &ui::ChatLine, model: &ui::UiModel) -> bool {
 
 fn log(world: &ui::WorldSnapshot, model: &ui::UiModel) -> Value {
     let last = |route: ChatRoute, count: usize| -> Vec<Value> {
-        let mut lines: Vec<Value> = world
+        let visible = world
             .chat_log
             .iter()
             .rev()
             .filter(|line| chat_route::routes_to(line, route))
             .filter(|line| switched_on(line, model))
-            .filter(|line| route != ChatRoute::SystemLog || model.chat_window.system_box.shows(line))
+            .filter(|line| route != ChatRoute::SystemLog || model.chat_window.system_box.shows(line));
+        let mut lines: Vec<Value> = xlqy_core::chat_window::gain_feed(visible)
             .take(count)
-            .map(|line| {
-                let (text, color) = line_view(line, world, model);
+            .map(|(line, _)| {
+                let (text, color) = line_view(&line, world, model);
                 json!({ "text": text, "color": color, "n": line.serial })
             })
             .collect();

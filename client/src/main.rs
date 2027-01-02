@@ -689,6 +689,7 @@ fn apply_ui_event(model: &mut ui::UiModel, event: ui::UiEvent, actions: &mut Act
             | ui::ServerAction::AssistantLearning(_)
             | ui::ServerAction::AssistantExchange(_)
             | ui::ServerAction::Chat { .. }
+            | ui::ServerAction::Discard { .. }
             | ui::ServerAction::Craft { .. }
             | ui::ServerAction::CraftPrompt { .. }
             | ui::ServerAction::MoveItem { .. }

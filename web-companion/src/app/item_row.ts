@@ -3,6 +3,7 @@ import type { ItemRowView } from '../generated/facade/xlqy_web_facade.js';
 import { take } from './take';
 
 export interface ItemRow {
+  readonly guard: string;
   readonly slot: number;
   readonly slotLabel: string;
   readonly name: string;
@@ -17,6 +18,7 @@ export interface ItemRow {
 
 export function item(row: ItemRowView): ItemRow {
   return take(row, (r) => ({
+    guard: r.discard_guard,
     slot: r.slot,
     slotLabel: r.slot_label,
     name: r.name,

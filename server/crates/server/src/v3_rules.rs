@@ -136,6 +136,11 @@ pub struct SecretRealmTravelResult {
     pub remaining_money: u64,
 }
 
+pub(crate) fn can_enter_realm(player: &PlayerState, id: &str) -> bool {
+    use xlqy3_shared::models::AscClass;
+    id != "wuxing_3f" || matches!(player.asc_class, AscClass::Fourth | AscClass::Fifth)
+}
+
 /// Use the permanent `秘境卷轴` to enter a secret realm or dungeon, deducting
 /// the configured 「钱」 entry fee from `player.gold`.
 pub fn secret_realm_scroll_travel(
@@ -146,6 +151,9 @@ pub fn secret_realm_scroll_travel(
     let dest = cfg
         .secret_realm_destination(dest_id_or_map)
         .ok_or_else(|| xlqy3_shared::tr!(fmt "秘境卷轴中不存在目标「{dest_id_or_map}」"))?;
+    if !can_enter_realm(player, &dest.id) {
+        return Err(xlqy3_shared::tr!("四飞及以上才能进入五行山山洞三").into());
+    }
     if !spend_money(&mut player.gold, dest.entry_fee) {
         return Err(xlqy3_shared::tr!(
             "钱不足：进入「{}」需要 {} 钱",
@@ -153,7 +161,11 @@ pub fn secret_realm_scroll_travel(
             format_money_zh(dest.entry_fee)
         ));
     }
-    let entrance = cfg.policy_for_map(&dest.map_name).entrance;
+    // Use the 五行诀 landing point without changing the ordinary map's policy.
+    let entrance = match dest.id.as_str() {
+        "wuxing_3f" => [8178, 7712],
+        _ => cfg.policy_for_map(&dest.map_name).entrance,
+    };
     Ok(SecretRealmTravelResult {
         destination_id: dest.id.clone(),
         map_name: dest.map_name.clone(),

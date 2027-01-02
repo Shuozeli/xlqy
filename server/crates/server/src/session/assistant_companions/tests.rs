@@ -254,7 +254,7 @@ fn exhaust_target(world: &mut World, player: &PlayerState) -> crate::assistant::
         offensive: true,
         requires_enemy_target: false,
         ready: true,
-        resources_available: true,
+        shortage: None,
         target_range_x: 100,
         target_range_y: 100,
         aoe_range_x: 100,

@@ -1845,12 +1845,13 @@ pub fn encode_item_service(
     finish_c2s(builder, p::AnyC2s::C2sItemService, message.as_union_value())
 }
 
-pub fn encode_craft(action: u8, recipe: &str, quantity: u8) -> Vec<u8> {
+pub fn encode_craft(action: u8, recipe: &str, quantity: u8, discard_guard: u64) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let recipe = b.create_string(recipe);
     let message = p::C2sCraft::create(
         &mut b,
         &p::C2sCraftArgs {
+            discard_guard,
             action,
             recipe: Some(recipe),
             quantity,
@@ -1875,9 +1876,16 @@ pub fn encode_craft_prompt(action: u8) -> Vec<u8> {
     finish_c2s(b, p::AnyC2s::C2sCraft, message.as_union_value())
 }
 
-pub fn encode_drop_item(bag_slot: u8, quantity: u16) -> Vec<u8> {
+pub fn encode_drop_item(bag_slot: u8, quantity: u16, discard_guard: u64) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
-    let m = p::C2sDropItem::create(&mut b, &p::C2sDropItemArgs { bag_slot, quantity });
+    let m = p::C2sDropItem::create(
+        &mut b,
+        &p::C2sDropItemArgs {
+            bag_slot,
+            quantity,
+            discard_guard,
+        },
+    );
     finish_c2s(b, p::AnyC2s::C2sDropItem, m.as_union_value())
 }
 
@@ -1898,7 +1906,13 @@ pub fn encode_split_item(from_slot: u8, quantity: u16, to_slot: u8) -> Vec<u8> {
     finish_c2s(b, p::AnyC2s::C2sSplitItem, m.as_union_value())
 }
 
-pub fn encode_item_command(command: u8, container: u8, slot: u8, value: &str) -> Vec<u8> {
+pub fn encode_item_command(
+    command: u8,
+    container: u8,
+    slot: u8,
+    value: &str,
+    discard_guard: u64,
+) -> Vec<u8> {
     let mut b = FlatBufferBuilder::new();
     let value = (!value.is_empty()).then(|| b.create_string(value));
     let cmd = match command {
@@ -1918,6 +1932,7 @@ pub fn encode_item_command(command: u8, container: u8, slot: u8, value: &str) ->
     let m = p::C2sItemCommand::create(
         &mut b,
         &p::C2sItemCommandArgs {
+            discard_guard,
             command: cmd,
             container: cont,
             slot,
@@ -2865,10 +2880,11 @@ pub fn encode_client_command(command: &ClientCommand) -> Vec<u8> {
             expected_unit_price,
         } => encode_buy_vending_item(seller_id, *slot, *quantity, *expected_unit_price),
         ClientCommand::Craft {
+            discard_guard,
             action,
             recipe,
             quantity,
-        } => encode_craft(*action, recipe, *quantity),
+        } => encode_craft(*action, recipe, *quantity, *discard_guard),
         ClientCommand::CraftPrompt { action } => encode_craft_prompt(*action),
         ClientCommand::SortBag => encode_sort_bag(),
         ClientCommand::SplitItem {
@@ -2877,12 +2893,17 @@ pub fn encode_client_command(command: &ClientCommand) -> Vec<u8> {
             to_slot,
         } => encode_split_item(*from_slot, *quantity, *to_slot),
         ClientCommand::ItemCommand {
+            discard_guard,
             command,
             container,
             slot,
             value,
-        } => encode_item_command(*command, *container, *slot, value),
-        ClientCommand::DropItem { bag_slot, quantity } => encode_drop_item(*bag_slot, *quantity),
+        } => encode_item_command(*command, *container, *slot, value, *discard_guard),
+        ClientCommand::DropItem {
+            bag_slot,
+            quantity,
+            discard_guard,
+        } => encode_drop_item(*bag_slot, *quantity, *discard_guard),
         ClientCommand::UseBagItem { bag_slot } => encode_use_bag_item(*bag_slot),
         ClientCommand::UseBagItems { bag_slot, quantity } => {
             encode_use_bag_items(*bag_slot, *quantity)

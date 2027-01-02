@@ -143,6 +143,7 @@ fn each_item_operation_asks_and_then_sends_itself() {
             CraftBoxUiEvent::Put(SlotRef::Bag(5)),
         );
         serve(&mut world, &moves);
+        world.craft[0].discard_guard = 37;
 
         // Act
         let before = tap(
@@ -154,6 +155,16 @@ fn each_item_operation_asks_and_then_sends_itself() {
 
         // Assert
         assert!(before.is_empty(), "operation {action} asks first");
+        if action == 20 {
+            assert_eq!(
+                sent,
+                [ServerAction::Discard {
+                    target: crate::DiscardTarget::Craft(0),
+                    guard: 37
+                }]
+            );
+            continue;
+        }
         assert_eq!(
             sent,
             [ServerAction::Craft {

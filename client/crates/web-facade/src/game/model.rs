@@ -20,6 +20,7 @@ pub enum Panel {
 /// Gameplay state beside the shared world projection.
 #[derive(Debug, Default)]
 pub struct GameState {
+    pub(crate) v3: Option<xlqy_core::v3_ui::V3LiveState>,
     pub(crate) navigator: Navigator,
     /// Facade API v2: the touch hero on the shared walker and cast rules.
     pub(crate) hero: super::HeroState,

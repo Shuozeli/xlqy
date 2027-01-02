@@ -723,6 +723,35 @@ pub fn split_item(
     })
 }
 
+/// Older clients have no confirmation stamp and cannot translate new reason codes.
+pub(crate) fn missing_discard_guard() -> &'static str {
+    xlqy3_shared::tr!("未收到物品确认信息，请更新客户端并重新登录。")
+}
+
+/// Check the confirmed stack inside the same world job as the destructive operation.
+pub(crate) fn discard_if_current(
+    guard: u64,
+    player: &mut PlayerState,
+    catalogue: &ItemCatalogue,
+    slot: u8,
+    quantity: u16,
+    today: i32,
+) -> InventoryResult<ItemChange> {
+    if guard == 0 {
+        return Err(InventoryError(missing_discard_guard()));
+    }
+    if !player
+        .inventory
+        .bag
+        .get(usize::from(slot))
+        .and_then(Option::as_ref)
+        .is_some_and(|item| item.discard_guard() == guard)
+    {
+        return Err(InventoryError("stale-discard"));
+    }
+    discard_item(player, catalogue, slot, quantity, today)
+}
+
 /// The ordinary Windows UI's "drop" action destroys a whole selected stack;
 /// it does not create a floor item. A player must split first to destroy only
 /// part of a stack.
@@ -1559,6 +1588,29 @@ mod tests {
             Err(InventoryError("skill-cast-item-missing")),
         );
         assert_eq!(serde_json::to_value(&player.inventory).unwrap(), before);
+    }
+
+    #[test]
+    fn a_replaced_stack_cannot_be_discarded_with_a_previous_confirmation() {
+        let catalogue = catalogue();
+        let mut player = PlayerState::default();
+        let mut item = catalogue.new_slot("小还丹", 2).unwrap();
+        item.source_instance_id = 1;
+        let guard = item.discard_guard();
+        item.source_instance_id = 2;
+        player.inventory.bag[0] = Some(item.clone());
+        assert_eq!(
+            discard_if_current(0, &mut player, &catalogue, 0, 2, 20_000),
+            Err(InventoryError(missing_discard_guard()))
+        );
+        assert_eq!(
+            discard_if_current(guard, &mut player, &catalogue, 0, 2, 20_000),
+            Err(InventoryError("stale-discard"))
+        );
+        assert_eq!(player.inventory.bag[0].as_ref(), Some(&item));
+        assert!(
+            discard_if_current(item.discard_guard(), &mut player, &catalogue, 0, 2, 20_000).is_ok()
+        );
     }
 
     #[test]

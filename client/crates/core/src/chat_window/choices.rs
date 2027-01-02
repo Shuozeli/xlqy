@@ -8,13 +8,15 @@ pub fn encode_choices(model: &UiModel) -> String {
         model.chat_channel_enabled.iter().map(|on| if *on { '1' } else { '0' }).collect();
     let colors = model.chat_colors.map(|color| color.to_string()).join(",");
     format!(
-        "text={}\noverview={channels}\nloot={}\ncolors={colors}\nrows={}\nhidden={}\npopup={}\nhud_chat={}\n",
+        "text={}\noverview={channels}\nloot={}\ncolors={colors}\nrows={}\nhidden={}\npopup={}\nhud_chat={}\nhud_compact={}\nhud_modes={}\n",
         window.text_size(),
         u8::from(window.loot_in_overview),
         window.system_box.rows(),
         window.system_box.encode_hidden(),
         window.popup.encode(),
         window.hud_place.encode(),
+        window.hud.encode_compact(),
+        window.hud.encode_modes(),
     )
 }
 
@@ -38,6 +40,8 @@ pub fn restore_choices(model: &mut UiModel, stored: &str) {
                     model.chat_window.hud_place = place;
                 }
             }
+            "hud_compact" => model.chat_window.hud.restore_compact(value),
+            "hud_modes" => model.chat_window.hud.restore_modes(value),
             "loot" => model.chat_window.loot_in_overview = value == "1",
             "overview" if value.len() == model.chat_channel_enabled.len() => {
                 for (on, stored) in model.chat_channel_enabled.iter_mut().zip(value.chars()) {
@@ -55,6 +59,4 @@ pub fn restore_choices(model: &mut UiModel, stored: &str) {
             _ => {}
         }
     }
-    let sys_rows = model.chat_window.system_box.rows();
-    model.chat_window.hud_place = model.chat_window.hud_place.clamped(sys_rows);
 }

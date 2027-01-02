@@ -6,7 +6,7 @@ use xlqy_core::{
 
 fn open_menu(model: &mut UiModel, slot: u32, qty: u32, equip_kind: Option<u8>) {
     let item = ItemRef {
-        id: 0,
+        id: 51,
         name: "测试道具".into(),
         icon: String::new(),
         qty,
@@ -60,7 +60,7 @@ fn item_menu_destroy_confirms_and_sends_the_menu_destroy_command() {
     open_menu(&mut model, 6, 4, None);
     reduce(&mut model, UiEvent::ActivateItemMenu(6));
     assert!(
-        matches!(&model.modal, Some(Modal::Confirm { msg, .. }) if msg == "确定要销毁这件物品吗？")
+        matches!(&model.modal, Some(Modal::Confirm { msg, .. }) if msg.contains("测试道具」×4") && msg.contains("整组永久删除"))
     );
 
     // Act
@@ -69,12 +69,29 @@ fn item_menu_destroy_confirms_and_sends_the_menu_destroy_command() {
     // Assert (ITEM-08: not the cursor-drop `drop`)
     assert_eq!(
         sent,
-        vec![ServerAction::Act {
-            verb: "itemdestroy".into(),
-            arg: String::new(),
-            idx: 6,
+        vec![ServerAction::Discard {
+            target: xlqy_core::DiscardTarget::Menu(6),
+            guard: 51,
         }]
     );
+}
+
+#[test]
+fn confirming_after_an_identical_replacement_sends_nothing() {
+    let mut model = UiModel::default();
+    let mut world = xlqy_core::WorldSnapshot::default();
+    world.bag.push(xlqy_core::ItemInstance {
+        i: 6,
+        name: "测试道具".into(),
+        qty: 4,
+        discard_guard: 51,
+        ..Default::default()
+    });
+    open_menu(&mut model, 6, 4, None);
+    reduce_with_world(&mut model, UiEvent::ActivateItemMenu(6), &world);
+    world.bag[0].discard_guard = 52;
+    assert!(reduce_with_world(&mut model, UiEvent::ModalConfirm, &world).is_empty());
+    assert!(matches!(model.modal, Some(Modal::Notice { msg, .. }) if msg.contains("物品已变化")));
 }
 
 #[test]

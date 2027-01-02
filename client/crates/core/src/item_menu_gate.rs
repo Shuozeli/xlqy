@@ -33,6 +33,15 @@ pub(crate) fn refusal(model: &UiModel, ev: &UiEvent, world: &WorldSnapshot) -> O
 pub(crate) fn after(model: &mut UiModel, world: &WorldSnapshot, out: &mut Vec<ServerAction>) {
     let mut notice = None;
     out.retain(|action| match action {
+        ServerAction::Discard { target, guard } => {
+            let current = *guard != 0
+                && (!matches!(target, crate::DiscardTarget::Craft(_)) || world.craft.len() == 1)
+                && crate::slot_occupant(world, target.slot()).is_some_and(|item| item.id == *guard);
+            if !current {
+                notice = Some(crate::tr!("物品已变化，请重新确认"));
+            }
+            current
+        }
         // Equip.cpp:803-814 KmEquip::Master, after the ItemMenu.cpp confirm.
         ServerAction::Act { verb, idx, .. } if verb == "itembind" => {
             let bound = i64::try_from(*idx)

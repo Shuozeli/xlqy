@@ -157,13 +157,14 @@ function widenBoundsForSideChat({
 
   const gameWidth = Math.floor((ch * 4) / 3);
   const spareWidth = cw - gameWidth;
-  if (spareWidth >= minSpareWidth) {
-    return { widened: false, bounds: { x: bx, y: by, width: bw, height: bh } };
-  }
-
   const area = validWorkArea({ workArea }) || { x: bx, y: by, width: gameWidth + targetPanelWidth + chromeW, height: bh };
   const maxContentW = Math.max(320, area.width - chromeW);
   const desiredContentW = gameWidth + targetPanelWidth;
+  // The menu can still widen an already visible but constrained panel.
+  // Never shorten an existing game view just to reach the preferred width.
+  if (spareWidth >= minSpareWidth && cw >= Math.min(desiredContentW, maxContentW)) {
+    return { widened: false, bounds: { x: bx, y: by, width: bw, height: bh } };
+  }
 
   let nextContentW;
   let nextContentH = ch;

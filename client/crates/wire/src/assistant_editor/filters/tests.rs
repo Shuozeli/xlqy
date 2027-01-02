@@ -227,3 +227,32 @@ fn an_unknown_monster_grade_changes_nothing() {
     // Assert
     assert!(!editor.dirty);
 }
+
+#[test]
+fn every_grade_subset_round_trips_and_select_all_only_edits_the_draft() {
+    for mask in 0..32 {
+        let mut editor = editor();
+        editor.set_activity_enabled(4, true);
+        editor.edit_filters(Command::Edit(Edit::Enabled(Kind::Combat, true)));
+        editor.edit_filters(Command::Edit(Edit::Lines(Kind::Combat, "狼\n\n狼".into())));
+        for grade in 1..=5 {
+            editor.edit_filters(Command::Edit(Edit::AttackGrade(grade, mask & (1 << (grade - 1)) != 0)));
+        }
+        let submitted = editor.draft.clone();
+        editor.begin_save(8).unwrap();
+        editor.apply_server(CONFIG_SCHEMA_VERSION, 32, submitted.clone());
+        editor.revert();
+        let view = editor.filter_view();
+        assert!(view.combat_enabled);
+        assert_eq!(view.config.attacks_no_grade(), mask == 0);
+        for grade in 1..=5 {
+            assert_eq!(view.config.attacks_grade(grade), mask & (1 << (grade - 1)) != 0);
+        }
+        editor.edit_filters(Command::Edit(Edit::AllGrades));
+        let restored = editor.filter_view();
+        assert!(restored.config.excluded_grades.is_empty());
+        assert_eq!(restored.config.combat, view.config.combat);
+        assert_eq!(editor.saved, submitted);
+        assert_eq!(editor.dirty, mask != 31);
+    }
+}

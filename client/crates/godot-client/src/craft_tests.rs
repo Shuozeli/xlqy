@@ -114,6 +114,7 @@ fn destroy_bind_and_repair_need_no_recipe() {
         phone.world.bag.push(blade(7));
         let put = phone.tap("craft_add_bag", "", 7);
         phone.world.craft.push(blade(0));
+        phone.world.craft[0].discard_guard = 32;
         phone.world.bag.clear();
         let page = project_craft(&phone.model, &phone.world);
 
@@ -135,6 +136,16 @@ fn destroy_bind_and_repair_need_no_recipe() {
             "operation {action}: {}",
             page["blocked"]
         );
+        if action == 20 {
+            assert_eq!(
+                sent,
+                [ServerAction::Discard {
+                    target: xlqy_core::DiscardTarget::Craft(0),
+                    guard: 32
+                }]
+            );
+            continue;
+        }
         assert_eq!(
             sent,
             [ServerAction::Craft {

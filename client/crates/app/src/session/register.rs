@@ -77,7 +77,7 @@ impl RegisterForm {
     }
 
     /// Why the form cannot be sent as it is.
-    fn mistake(&self, needs_qq: bool) -> Option<&'static str> {
+    pub fn mistake(&self, needs_qq: bool) -> Option<&'static str> {
         let qq = self.qq.trim();
         if !ACCOUNT_LENGTH.contains(&self.account.trim().len()) {
             return Some(xlqy_core::tr!("账号长度需为 3–30 位"));

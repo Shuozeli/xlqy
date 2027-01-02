@@ -37,6 +37,12 @@ pub struct NameFilter {
     pub lines: Vec<String>,
 }
 
+impl NameFilter {
+    pub fn empty_allowlist(&self) -> bool {
+        self.enabled && self.lines.iter().all(|name| name.trim().is_empty())
+    }
+}
+
 /// Monster grades 自动打怪 may attack, in display order: wire grade and name.
 /// The names are keys of the settings file too, so they stay Chinese here and
 /// the pages translate them.
@@ -96,6 +102,7 @@ pub enum Edit {
     Lines(Kind, String),
     /// Whether 自动打怪 attacks monsters of this wire grade (1 白 … 5 金).
     AttackGrade(u8, bool),
+    AllGrades,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -115,6 +122,7 @@ pub enum Command {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct View {
+    pub combat_enabled: bool,
     pub config: Config,
     pub legacy: Vec<LegacyGroup>,
 }

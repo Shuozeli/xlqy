@@ -63,7 +63,12 @@ fn parse_action_line(line: &str) -> Option<SideChatAction> {
 }
 
 /// Drain any queued DOM interactions from `window.xlqySideChat` into `UiEventQueue`.
-pub(crate) fn poll_actions(mut queue: ResMut<UiEventQueue>) {
+pub(crate) fn poll_actions(mut queue: ResMut<UiEventQueue>, model: Res<crate::ui::UiRes>) {
+    // Use actual visibility: touch mode, window width and world state also gate the panel.
+    let open = side_open();
+    if open != model.0.chat_window.side_open() {
+        queue.0.push(xlqy_core::UiEvent::SideChatOpen(open));
+    }
     let raw = drain_dom_actions();
     if raw.is_empty() {
         return;
@@ -154,6 +159,26 @@ fn push_dom_state(json: &str) {
 
 #[cfg(not(target_arch = "wasm32"))]
 fn push_dom_state(_json: &str) {}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn side_open() -> bool {
+    false
+}
+
+#[cfg(target_arch = "wasm32")]
+fn side_open() -> bool {
+    use wasm_bindgen::prelude::wasm_bindgen;
+    #[wasm_bindgen(inline_js = r#"
+        export function xlqy_side_chat_open() {
+            const panel = window.xlqySideChat;
+            return !!(panel && typeof panel.isOpen === 'function' && panel.isOpen());
+        }
+    "#)]
+    extern "C" {
+        fn xlqy_side_chat_open() -> bool;
+    }
+    xlqy_side_chat_open()
+}
 
 #[cfg(target_arch = "wasm32")]
 fn drain_dom_actions() -> String {

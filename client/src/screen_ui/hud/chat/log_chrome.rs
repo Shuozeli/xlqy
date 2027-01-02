@@ -28,7 +28,10 @@ pub(super) fn draw_scrollbar(
     };
     let thumb_id = egui::Id::new(format!("{parent}.scroll.thumb"));
     let max_scroll = line_count.saturating_sub(page_size);
-    let track_rect = frame.rect(left, top + 11.0, 11.0, middle_len.max(1.0));
+    // Preserve the original scrollbar artwork, but let the outer strip resize the HUD.
+    let grip = super::handles::LEFT_GRIP;
+    let track_rect = frame.rect(left + grip, top + 11.0, 11.0 - grip, middle_len.max(1.0));
+    frame.interactive_rects.push(track_rect);
     let track_response = ui.interact(
         track_rect,
         egui::Id::new(format!("{parent}.scroll.track")),
@@ -53,7 +56,8 @@ pub(super) fn draw_scrollbar(
     ] {
         let semantic = format!("{parent}.scroll.{id}");
         let source = (left, y, 11.0, 11.0);
-        let rect = frame.rect(source.0, source.1, source.2, source.3);
+        let artwork = frame.rect(source.0, source.1, source.2, source.3);
+        let rect = frame.rect(left + grip, y, 11.0 - grip, 11.0);
         let response = if id == "thumb" {
             frame.interactive_rects.push(rect);
             ui.interact(rect, thumb_id, egui::Sense::click_and_drag())
@@ -61,7 +65,7 @@ pub(super) fn draw_scrollbar(
             frame.interact(ui, &semantic, rect)
         };
         let uri = assets::frame_uri(asset, 0);
-        let state = assets::paint(ui, uri.clone(), rect);
+        let state = assets::paint(ui, uri.clone(), artwork);
         if id == "thumb" && response.dragged() {
             if let Some(pointer) = response.interact_pointer_pos() {
                 let source_y = (pointer.y - frame.plane.origin.y) / frame.plane.scale;

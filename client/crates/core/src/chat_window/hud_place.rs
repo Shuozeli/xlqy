@@ -1,7 +1,5 @@
 //! Placement and size of the in-game HUD chat + system log window.
 
-use super::system_box;
-
 /// The free part of the 800×600 screen: under the top bar, above the bottom one.
 pub const FREE: (f32, f32, f32, f32) = (0.0, 18.0, 800.0, 535.0);
 
@@ -17,7 +15,7 @@ pub const TOP_CHROME: f32 = 12.0;
 pub struct HudChatPlace {
     /// Left edge of the scrollbar (`0.0` by default).
     pub x: f32,
-    /// Bottom edge of the system log (or reserved gap when hidden), resting on
+    /// Bottom edge of the system log (or chat when hidden), resting on
     /// top of the bottom bar (`535.0` by default).
     pub bottom: f32,
     /// Text column width (`480.0` by default; scrollbar adds `SCROLLBAR_WIDTH`).
@@ -117,6 +115,14 @@ impl HudChatPlace {
         .fitted(effective_system_rows, ui_scale)
     }
 
+    /// Resize from the scrollbar side without moving the opposite edge.
+    pub fn resized_left(self, dx: f32, system_rows: u8, scale: f32) -> Self {
+        let base = self.fitted(system_rows, scale);
+        let span = base.x + base.width;
+        let width = (base.width - dx).clamp(Self::MIN_WIDTH, Self::MAX_WIDTH.min(span));
+        Self { x: span - width, width, ..base }
+    }
+
     /// Right edge dragged by `dx` in source pixels while keeping `x` anchored.
     pub fn resized_width(self, dx: f32, effective_system_rows: u8, ui_scale: f32) -> Self {
         let scale = ui_scale.max(1.0);
@@ -189,7 +195,7 @@ impl HudChatPlace {
                 width: width as f32,
                 chat_rows,
             }
-            .clamped(system_box::MIN_ROWS),
+            .clamped(0),
         )
     }
 }

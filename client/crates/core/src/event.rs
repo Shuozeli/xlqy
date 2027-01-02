@@ -321,6 +321,9 @@ pub enum UiEvent {
     /// Chat popup / HUD chat log: moved or resized.
     ChatPopupPlace(crate::chat_window::PopupPlace),
     HudChatPlace(crate::chat_window::HudChatPlace),
+    HudChatCompact(bool),
+    HudChatFold(bool),
+    SideChatOpen(bool),
     /// 【系】 box: rows, kinds, presets, menu, clear.
     SystemBoxRows(u8),
     SystemBoxKind(crate::world::SystemLineKind),
@@ -437,10 +440,32 @@ pub enum UiEvent {
     Interact, // 拾取/交互
 }
 
+/// Three distinct source rules. Every destructive action must carry the
+/// stamp captured when the player chose the item, never a fresh lookup.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiscardTarget {
+    Drop { slot: u8, quantity: u16 },
+    Menu(u8),
+    Craft(u32),
+}
+
+impl DiscardTarget {
+    pub fn slot(self) -> SlotRef {
+        match self {
+            Self::Drop { slot, .. } | Self::Menu(slot) => SlotRef::Bag(u32::from(slot)),
+            Self::Craft(slot) => SlotRef::LifeSkill(slot),
+        }
+    }
+}
+
 /// What is actually sent to the server (mirrors the existing action wire
 /// `{"action":verb,"arg":arg,"idx":idx}`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ServerAction {
+    Discard {
+        target: DiscardTarget,
+        guard: u64,
+    },
     AssistantStatistics(crate::assistant::statistics::Action),
     AssistantFilters(crate::assistant::filters::Command),
     AssistantChat(crate::assistant::chat::Edit),

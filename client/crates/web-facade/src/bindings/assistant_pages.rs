@@ -41,6 +41,10 @@ impl WebFacade {
         self.page(Edit::AttackGrade { row, attack });
     }
 
+    pub fn assistant_select_all_grades(&mut self) {
+        self.page(Edit::AllGrades);
+    }
+
     /// 清除此组旧规则 (`LegacyFilterView.activity`).
     pub fn assistant_discard_legacy_filter(&mut self, activity_code: u32) {
         self.page(Edit::DiscardLegacyFilter {

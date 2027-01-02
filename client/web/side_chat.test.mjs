@@ -402,3 +402,108 @@ test("supports 3 system filter presets, celebration kind toggle, and distinct ki
   assert.equal(new Set(colors).size, kinds.length);
   assert.notEqual(sideChat.systemKindColor("announcement"), sideChat.systemKindColor("celebration"));
 });
+
+function resizeHarness(width, height) {
+  const ctrl = sideChat.createController(memoryStorage());
+  ctrl.applySnapshot("H\t1\tworld\tnear\t\t0\t0");
+  const layout = () => ctrl.computeLayout(width, height, false);
+  layout();
+  const host = new EventTarget();
+  const grip = new EventTarget();
+  const classes = new Set();
+  grip.classList = { add: (v) => classes.add(v), remove: (v) => classes.delete(v) };
+  sideChat.bindResizeGrip(grip, host, ctrl, layout);
+  function fire(target, type, props = {}) {
+    target.dispatchEvent(Object.assign(new Event(type), { button: 0, pointerId: 1, ...props }));
+  }
+  return { ctrl, layout, classes,
+    press: (x) => fire(grip, "pointerdown", { clientX: x }),
+    move: (x, pointerId = 1) => fire(host, "pointermove", { clientX: x, pointerId }),
+    end: (type) => fire(host, type),
+    key: (key) => fire(grip, "keydown", { key }),
+    reset: () => fire(grip, "dblclick"),
+  };
+}
+
+test("centered edge follows the pointer and releases on up, cancel and blur", () => {
+  for (const event of ["pointerup", "pointercancel", "blur"]) {
+    const h = resizeHarness(1920, 1080);
+    const left = () => (1920 + h.layout().gameWidth - h.ctrl.panelWidth()) / 2;
+    const start = left();
+    h.press(start);
+    h.move(start - 80, 2);
+    assert.equal(left(), start);
+    h.move(start - 40);
+    assert.equal(left(), start - 40);
+    h.move(start - 300);
+    assert.equal(h.ctrl.panelWidth(), 480);
+    h.end(event);
+    assert.equal(h.classes.size, 0);
+    h.move(start + 40);
+    assert.equal(h.ctrl.panelWidth(), 480);
+    h.reset();
+    assert.equal(h.ctrl.panelWidth(), 320);
+  }
+});
+
+test("at the visibility threshold the grip can narrow without shrinking the game", () => {
+  const h = resizeHarness(1224, 768);
+  assert.equal(h.ctrl.panelWidth(), 200);
+  h.press(1024);
+  h.move(990);
+  assert.equal(h.ctrl.getWidth(), 320);
+  h.move(1034);
+  assert.equal(h.ctrl.panelWidth(), 180);
+  h.end("pointerup");
+  h.key("Home");
+  assert.equal(h.ctrl.panelWidth(), 168);
+  h.key("ArrowLeft");
+  assert.equal(h.ctrl.panelWidth(), 184);
+  h.key("ArrowRight");
+  assert.equal(h.ctrl.panelWidth(), 168);
+  h.key("End");
+  assert.equal(h.ctrl.panelWidth(), 200);
+  h.key("Enter");
+  assert.equal(h.ctrl.getWidth(), 320);
+  assert.equal(h.layout().gameWidth, 1024);
+  assert.equal(h.ctrl.computeLayout(1223, 768, false).open, false);
+  assert.equal(h.ctrl.isOpen(), false);
+});
+
+test("chat and system remember independent follow choices through reflow and reopen", () => {
+  function list() {
+    const el = {
+      clientHeight: 200, scrollHeight: 500, scrollTop: 0,
+      addEventListener(type, listener) { this[type] = listener; },
+    };
+    el.restore = sideChat.listFollower(el);
+    el.restore();
+    el.scroll();
+    return el;
+  }
+  const chat = list(), system = list();
+  system.scrollTop = 100;
+  system.scroll();
+  for (const el of [chat, system]) {
+    el.scrollHeight += 250; // narrower panel wraps the same lines
+    el.clientHeight = 150;
+    el.restore();
+  }
+  assert.equal(chat.scrollTop, 600);
+  assert.equal(system.scrollTop, 100);
+  for (const el of [chat, system]) {
+    el.clientHeight = el.scrollHeight = el.scrollTop = 0;
+    el.scroll();
+    el.restore();
+    el.clientHeight = 200;
+    el.scrollHeight = 1100; // more lines arrived while closed
+    el.restore();
+  }
+  assert.equal(chat.scrollTop, 900);
+  assert.equal(system.scrollTop, 100);
+  system.scrollTop = 895;
+  system.scroll();
+  system.scrollHeight += 60;
+  system.restore();
+  assert.equal(system.scrollTop, 960);
+});

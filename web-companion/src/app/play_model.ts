@@ -4,6 +4,7 @@ import type {
   AssistantView,
   DialogueView,
   LogView,
+  MailboxView,
   NavTargetView,
   NavigationView,
   PlayView,
@@ -23,7 +24,17 @@ export interface NavTarget {
   readonly mark: string;
 }
 
+export interface GuideMap {
+  readonly name: string;
+  readonly label: string;
+  readonly track: number;
+  readonly range: string;
+  readonly status: number;
+  readonly selectable: boolean;
+}
+
 export interface Navigation {
+  readonly guide: readonly GuideMap[];
   readonly status: string;
   readonly active: boolean;
   readonly map: string;
@@ -217,6 +228,12 @@ export interface Play {
   readonly assistant: Assistant;
   readonly notices: readonly string[];
   readonly chat: readonly string[];
+  readonly chatKinds: readonly number[];
+  readonly chatSummaries: readonly string[];
+  readonly chatSequence: number;
+  readonly mailbox: ReturnType<typeof mailbox>;
+  readonly bindings: readonly string[];
+  readonly learned: readonly {id: string; name: string; refusal: string}[];
   readonly social: Social;
   readonly mapAsset: string;
   readonly log: Log;
@@ -239,6 +256,9 @@ function navigation(value: NavigationView): Navigation {
     mapNpcs: n.map_npcs.map(target),
     nearby: n.nearby.map(target),
     portals: n.portals.map(target),
+    guide: n.guide.map((row) => take(row, (r) => ({
+      name: r.name, label: r.label, track: r.track, range: r.range, status: r.status, selectable: r.selectable,
+    }))),
     maps: n.maps,
     browseMap: n.browse_map,
     browseLoaded: n.browse_loaded,
@@ -436,6 +456,20 @@ function welfare(value: WelfareView): Welfare {
   });
 }
 
+function mailbox(value: MailboxView) {
+  return take(value, (m) => {
+    const {mail_titles, mail_bodies, mail_senders, mail_read, mail_claimable, mail_rewards} = m;
+    return {
+      loaded: m.loaded, pending: m.pending, attention: m.attention,
+      unclaimed: m.unclaimed, unread: m.unread, message: m.message,
+      rows: Array.from(m.mail_ids, (id, i) => ({
+        id, title: mail_titles[i], body: mail_bodies[i], sender: mail_senders[i],
+        read: !!mail_read[i], claimable: !!mail_claimable[i], rewards: mail_rewards[i],
+      })),
+    };
+  });
+}
+
 export function toPlay(value: PlayView): Play {
   return take(value, (p) => {
     const talk = p.dialogue;
@@ -448,6 +482,12 @@ export function toPlay(value: PlayView): Play {
       assistant: assistant(p.assistant),
       notices: p.notices,
       chat: p.chat,
+      chatKinds: Array.from(p.chat_kinds),
+      chatSummaries: Array.from(p.chat_summaries),
+      chatSequence: p.chat_sequence,
+      mailbox: mailbox(p.mailbox),
+      bindings: p.bindings,
+      learned: p.learned.map((skill) => take(skill, (s) => ({ id: s.id, name: s.name, refusal: s.pick_refusal }))),
       social: toSocial(p.social),
       mapAsset: p.map_asset,
       log: log(p.log),

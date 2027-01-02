@@ -406,6 +406,7 @@ table C2sSplitItem {
 table C2sDropItem {
   bag_slot: uint8;
   quantity: uint16;
+  discard_guard:uint64; // opaque confirmation stamp, zero on older peers
 }
 
 table C2sBuyItem {
@@ -454,6 +455,7 @@ table C2sItemCommand {
   container: ItemContainer;
   slot:      uint8;
   value:     string;
+  discard_guard:uint64; // required when destroying an item
 }
 
 table C2sVendingCommand {
@@ -509,6 +511,7 @@ table C2sCraft {
   // Combined-box item (CheckRefine / CheckSublime); nothing runs. The reply
   // is S2cCraftResult { phase: Confirm, ok, reason: sentence or refusal }.
   prompt:      bool = false;
+  discard_guard:uint64; // required when destroying an item
 }
 
 // stat: "strength" | "celerity" | "body" | "soul"

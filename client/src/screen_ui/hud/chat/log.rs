@@ -18,9 +18,6 @@ use crate::ui;
 pub(super) const LINE_HEIGHT: f32 = 14.0;
 /// Older lines stay in the log but are not laid out every frame.
 const SHOWN_LINES: usize = 300;
-/// The system log ends on the bottom bar. The original shows three rows of it;
-/// with more of them the chat above it moves up.
-const SOURCE_SYSTEM_ROWS: u8 = 3;
 /// The colour of the system log and of a local notice.
 const SYSTEM_COLOR: u8 = 4;
 const GM: Color32 = Color32::from_rgb(233, 113, 33);
@@ -58,12 +55,25 @@ impl Laid<'_> {
 
 pub(super) fn draw(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel) {
     let eff_sys_rows = effective_system_rows(model);
-    let place = model.chat_window.hud_place.fitted(eff_sys_rows, frame.plane.ui_scale());
+    let place = model.chat_window.active_hud_place().fitted(eff_sys_rows, frame.plane.ui_scale());
     let chat_top = place.chat_top(eff_sys_rows);
-    draw_chat(ui, frame, world, model, place, chat_top);
-    draw_gm_log(ui, frame, world, model, place, chat_top);
+    if model.chat_window.hud_folded() {
+        let mut top = place.bottom - 18.0;
+        if let Some(notice) = model.chat_notice.as_deref().filter(|_| shows_system_log(model)) {
+            top -= LINE_HEIGHT;
+            text(ui, frame, "hud.system-log.local-notice", "hud.chat-log", notice,
+                place.x + SCROLLBAR_WIDTH, top, place.width, LINE_HEIGHT, chat_color(SYSTEM_COLOR));
+        }
+        draw_gm_log(ui, frame, world, model, place, top);
+    } else {
+        draw_chat(ui, frame, world, model, place, chat_top);
+        draw_gm_log(ui, frame, world, model, place, chat_top - 12.0);
+    }
     handles::draw(ui, frame, model, place, eff_sys_rows, chat_top);
-    draw_system_log(ui, frame, world, model, place);
+    if !model.chat_window.hud_folded() {
+        // The filter popup must remain above the grips when it flips to the left.
+        draw_system_log(ui, frame, world, model, place);
+    }
 }
 
 fn shows_system_log(model: &ui::UiModel) -> bool {
@@ -71,10 +81,8 @@ fn shows_system_log(model: &ui::UiModel) -> bool {
         && model.system_options[ui::SystemOption::SystemLog.index()]
 }
 
-/// Rows reserved below the chat feed: the system box rows when visible, or
-/// the original 3-row space when hidden.
 fn effective_system_rows(model: &ui::UiModel) -> u8 {
-    if shows_system_log(model) { model.chat_window.system_box.rows() } else { SOURCE_SYSTEM_ROWS }
+    if shows_system_log(model) { model.chat_window.hud_rows() } else { 0 }
 }
 
 fn draw_chat(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::WorldSnapshot, model: &ui::UiModel, place: HudChatPlace, chat_top: f32) {
@@ -128,24 +136,22 @@ fn draw_system_log(ui: &mut egui::Ui, frame: &mut HudFrame<'_>, world: &ui::Worl
     if !shows_system_log(model) {
         return;
     }
-    let sys_rows = model.chat_window.system_box.rows();
+    let sys_rows = model.chat_window.hud_rows();
     let top = place.system_top(sys_rows);
     system_box::draw_edge(ui, frame, model, place, top);
     let scale = frame.plane.scale;
     let notice_color = chat_color(SYSTEM_COLOR);
     let tag = || xlqy_core::tr!("【系】{}", "");
     let me = world.char.name.as_str();
-    let mut lines: Vec<Laid<'_>> = world
-        .chat_log
-        .iter()
-        .rev()
-        .filter(|line| {
-            ui::routes_to(line, ui::ChatRoute::SystemLog)
-                && ui::system_log_option_allows(&model.system_options, line)
-                && model.chat_window.system_box.shows(line)
-        })
-        .take(SHOWN_LINES)
-        .map(|line| {
+    let visible = world.chat_log.iter().rev().filter(|line| {
+        ui::routes_to(line, ui::ChatRoute::SystemLog)
+            && ui::system_log_option_allows(&model.system_options, line)
+            && model.chat_window.system_box.shows(line)
+    });
+    let feed_rows: Vec<_> = xlqy_core::chat_window::gain_feed(visible).take(SHOWN_LINES).collect();
+    let mut lines: Vec<Laid<'_>> = feed_rows.iter()
+        .map(|(row, _)| {
+            let line = row.as_ref();
             let (r, g, b) = xlqy_core::chat_window::kind_color_rgb(line.kind());
             let color = Color32::from_rgb(r, g, b);
             let mut laid = lay_out(ui, scale, place.width, None, tag(), body_parts(line, me), color);

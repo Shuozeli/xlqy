@@ -65,7 +65,7 @@ impl WebClient {
                 // Idle, or an exchange the start switches back to normal.
                 can_start: !state.run_checkbox_checked
                     && matches!(state.phase, ASSISTANT_PHASE_IDLE | ASSISTANT_PHASE_EXCHANGING),
-                saving: false,
+                saving: self.game.assistant_editor.saving,
                 revision: state.runtime_revision,
             },
             None => xlqy_app::AssistantResumeView::default(),
@@ -75,6 +75,13 @@ impl WebClient {
     /// 开始挂机 / 停止挂机 by the player. A stop holds from here on, also
     /// when the connection drops before the server has it.
     pub(crate) fn assistant_toggle(&mut self, start: bool) {
+        let editor = &self.game.assistant_editor;
+        if start && (editor.saving || editor.dirty || editor.conflict) {
+            self.game
+                .notice(xlqy_core::tr!("请先保存或放弃挂机设置的更改，再开始挂机"));
+            self.revision = self.revision.wrapping_add(1);
+            return;
+        }
         if self.game.assistant.is_none() && self.assistant_resume.asked() == Default::default() {
             self.game.notice(xlqy_core::tr!("仙侣助手尚未同步，请稍候"));
             return;

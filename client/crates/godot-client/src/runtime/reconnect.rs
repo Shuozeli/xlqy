@@ -62,7 +62,7 @@ pub(crate) fn clear_stored() -> Option<ResumeToken> {
 
 pub(crate) fn revoke_token(token: &ResumeToken) {
     let frame = xlqy_wire::resume_link::encode_revoke(&token.0);
-    let _ = crate::net::try_send_bytes(&frame);
+    crate::net::send_revoke(frame);
 }
 
 pub(crate) fn apply(effect: SessionEffect, now: Duration) {

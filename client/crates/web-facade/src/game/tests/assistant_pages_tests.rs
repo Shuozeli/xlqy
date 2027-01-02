@@ -244,4 +244,6 @@ fn a_monster_grade_can_be_left_alone() {
     let on: Vec<_> = after.attack_grades.iter().map(|row| row.on).collect();
     assert_eq!(on, [false, true, true, true, true]);
     assert!(after.legacy_filters.is_empty());
+    edit(&mut client, Edit::AllGrades);
+    assert!(pages(&client).attack_grades.iter().all(|row| row.on));
 }

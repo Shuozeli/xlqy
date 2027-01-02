@@ -71,7 +71,9 @@ impl WebClient {
                 ServerAction::Act {
                     verb: "alloc".into(),
                     arg: (*name).into(),
-                    idx: u64::from(points.min(u32::from(u8::MAX))),
+                    idx: u64::from(
+                        u8::try_from(points).map_err(|_| xlqy_core::tr!("每次最多分配255点"))?,
+                    ),
                 }
             }
             ItemAction::StoreGold { deposit, amount } => {
@@ -83,7 +85,10 @@ impl WebClient {
                 } else {
                     world.store_gold
                 };
-                let amount = i64::from(amount).min(available.max(0));
+                let amount = i64::from(amount);
+                if amount > available {
+                    return Err(xlqy_core::tr!("余额不足，请重新输入金额").into());
+                }
                 if amount == 0 {
                     return Err(xlqy_core::tr!("没有可存取的金钱").into());
                 }

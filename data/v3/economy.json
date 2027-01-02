@@ -78,6 +78,13 @@
         "map_name": "通天塔",
         "entry_fee": 50000,
         "kind": "dungeon"
+      },
+      {
+        "id": "wuxing_3f",
+        "label": "五行山山洞三（四飞及以上）",
+        "map_name": "五行山山洞三",
+        "entry_fee": 20000,
+        "kind": "afk_cave"
       }
     ]
   },

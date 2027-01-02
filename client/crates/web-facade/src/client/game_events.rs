@@ -11,6 +11,7 @@ impl WebClient {
             event,
             GameEvent::TravelToMapNpc { .. }
                 | GameEvent::TalkToNearby { .. }
+                | GameEvent::LandTravel(_)
                 | GameEvent::TravelToPortal { .. }
                 | GameEvent::TravelToBrowseNpc { .. }
                 | GameEvent::Item(_)
@@ -21,6 +22,8 @@ impl WebClient {
             GameEvent::TravelToMapNpc { index, talk } => self.travel_to_map_npc(index, talk),
             GameEvent::TalkToNearby { index } => self.travel_to_nearby(index),
             GameEvent::TravelToPortal { index } => self.travel_to_portal(index),
+            GameEvent::RefreshGuide => self.request_guide(),
+            GameEvent::LandTravel(name) => self.travel_by_scroll(name),
             GameEvent::StopTravel => self.stop_travel(),
             GameEvent::BrowseMap { name } => self.browse_map(name),
             GameEvent::TravelToBrowseNpc { index, talk } => self.travel_to_browse_npc(index, talk),

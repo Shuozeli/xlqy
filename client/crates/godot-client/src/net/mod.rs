@@ -113,6 +113,21 @@ pub(crate) fn conn_display() -> ConnStatus {
     }
 }
 
+/// The session worker may already have exited when ReturnToLogin is applied.
+pub(crate) fn send_revoke(frame: Vec<u8>) {
+    let url = ws_url_string();
+    let result = thread::Builder::new()
+        .name("xlqy-revoke".into())
+        .spawn(move || {
+            if worker::send_revoke(&url, frame).is_err() {
+                note(Topic::Connection, "could not revoke remembered login");
+            }
+        });
+    if result.is_err() {
+        note(Topic::Connection, "could not start revoke worker");
+    }
+}
+
 pub fn disconnect() {
     if let Some(prev) = ACTIVE_SOCKET.lock().unwrap().take() {
         prev.close();
