@@ -18,7 +18,7 @@ fn checked_in_world_tables_passes_verifier_and_manifest_pins() {
     assert_eq!(root.schema_version(), WORLD_TABLES_SCHEMA_VERSION);
 
     let manifest = root.manifest().expect("manifest vector");
-    assert_eq!(manifest.len(), 50, "expected 50 pinned static JSON sources");
+    assert_eq!(manifest.len(), 52, "expected 52 pinned static JSON sources");
 
     let mut prev = "";
     for i in 0..manifest.len() {
@@ -54,8 +54,8 @@ fn compiler_output_is_byte_for_byte_deterministic_and_in_sync() {
         compiled_a, on_disk,
         "data/world_tables.fbs is out of sync with source JSON files"
     );
-    assert_eq!(report_a.source_file_count, 50);
-    assert_eq!(report_b.source_file_count, 50);
+    assert_eq!(report_a.source_file_count, 52);
+    assert_eq!(report_b.source_file_count, 52);
     assert!(
         report_a.flatbuffers_bytes < (report_a.total_json_bytes as usize) / 4,
         "FlatBuffers bundle should be significantly smaller than source JSON"

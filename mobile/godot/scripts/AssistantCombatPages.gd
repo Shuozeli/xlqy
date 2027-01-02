@@ -47,6 +47,7 @@ static func page_basic(s: AssistantSheet, page: VBoxContainer) -> void:
 		["挖矿", "autoDig", "assistant.opt.dig", "activity.mine"],
 		["剥取", "autoPeel", "assistant.opt.peel", "activity.skin"],
 		["捕捉宠物", "autoCapture", "assistant.basic.capture", "basic.capture"],
+		["自动开宝箱", "autoOpenTreasure", "assistant.basic.treasure", "basic.treasure"],
 	])
 	if UIKit.arr(s._asst, "legacyFilters").is_empty():
 		_grade_row(s, page)

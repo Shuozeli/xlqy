@@ -132,6 +132,7 @@ pub(super) fn build_assistant_config<'a>(
             efficiency: Some(efficiency),
             show_life: config.show_life,
             auto_capture: config.auto_capture,
+            auto_open_treasure: config.auto_open_treasure,
             // `auto_identify` has no effect since 2026-12-26.
             ..Default::default()
         },

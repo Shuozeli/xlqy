@@ -23,18 +23,21 @@ script server "task\\宝洞\\蓝怪死亡脚本.txt" vpath "\\Task\\宝洞\\蓝�
     @25 proc A {
         @26 DelTaskLog($蓝怪死亡脚本)
         @27 MsgLog("神器活动", "打败蓝怪，获得50万经验奖励")
-        @28 GiveItem("遗落宝箱钥匙", 1, 1)
-        @29 GetTeamNum($rs)
-        @30 if ($rs >= 2) {
-            @31 SendMsgToWorld("恭喜『%s』打败蓝怪，获得50万经验，队友每人获得25万经验")
-            @32 AddExp(250000)
-            @33 AddExpToTeam(250000)
-            @34 return
-        } @35
-        @36 if ($rs <= 1) {
-            @37 SendMsgToWorld("恭喜『%s』打败蓝怪，获得25万经验奖励。")
-            @38 AddExp(250000)
-            @39 return
-        } @40
-    } @41
+        @28 Random($R, 100)
+        @29 if ($R <= 3) {
+            @30 GiveItem("遗落宝箱钥匙", 1, 1)
+        } @31
+        @32 GetTeamNum($rs)
+        @33 if ($rs >= 2) {
+            @34 SendMsgToWorld("恭喜『%s』打败蓝怪，获得50万经验，队友每人获得25万经验")
+            @35 AddExp(250000)
+            @36 AddExpToTeam(250000)
+            @37 return
+        } @38
+        @39 if ($rs <= 1) {
+            @40 SendMsgToWorld("恭喜『%s』打败蓝怪，获得25万经验奖励。")
+            @41 AddExp(250000)
+            @42 return
+        } @43
+    } @44
 }

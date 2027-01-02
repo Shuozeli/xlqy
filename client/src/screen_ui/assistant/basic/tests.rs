@@ -662,3 +662,52 @@ fn auto_capture_checkbox_sits_right_of_auto_repair_and_emits_a_typed_edit() {
         )]
     ));
 }
+
+#[test]
+fn auto_open_treasure_checkbox_sits_right_of_show_life_and_emits_a_typed_edit() {
+    let context = egui::Context::default();
+    render(&context, false, vec![], true);
+    let trace = render(&context, false, vec![], true).0;
+    let point = center(&trace, "assistant.auto-open-treasure.master");
+    render(
+        &context,
+        false,
+        vec![egui::Event::PointerMoved(point)],
+        true,
+    );
+
+    let mut emitted = Vec::new();
+    for pressed in [true, false] {
+        emitted.extend(
+            render(
+                &context,
+                false,
+                vec![egui::Event::PointerButton {
+                    pos: point,
+                    button: egui::PointerButton::Primary,
+                    pressed,
+                    modifiers: Default::default(),
+                }],
+                true,
+            )
+            .1,
+        );
+    }
+
+    let rect = trace
+        .nodes
+        .iter()
+        .find(|node| node.id == "assistant.auto-open-treasure.master")
+        .and_then(|node| node.rect.as_ref())
+        .unwrap();
+    assert_eq!(
+        (rect.x, rect.y, rect.width, rect.height),
+        (29_600, 10_400, 8_900, 1_700)
+    );
+    assert!(matches!(
+        emitted.as_slice(),
+        [UiEvent::AssistantBasic(
+            xlqy_core::assistant::basic::Edit::AutoOpenTreasure(true)
+        )]
+    ));
+}

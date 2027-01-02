@@ -20,6 +20,42 @@ pub(crate) struct Authorization {
     pub ready_seconds: u8,
 }
 
+pub(crate) fn is_openable_chest(
+    kind: EntityKind,
+    interaction: EntityInteraction,
+    source_action: u8,
+    state: EntityState,
+) -> bool {
+    kind == EntityKind::TaskObject
+        && interaction == EntityInteraction::Item
+        && source_action == 3
+        && state != EntityState::Dead
+}
+
+pub(crate) fn find_valid_key_slot(
+    player: &PlayerState,
+    chest_name: &str,
+    today: i32,
+) -> Option<usize> {
+    let key_name = xlqy3_shared::tr!("{}钥匙", chest_name);
+    // FindCarryItem searches m_CarryItem, not quick, cursor or storage lists.
+    player
+        .inventory
+        .source_ordered_bag_indices()
+        .into_iter()
+        .find(|i| {
+            player.inventory.bag[*i].as_ref().is_some_and(|item| {
+                item.name == key_name
+                    && item.quantity >= 1
+                    && !crate::inventory::is_expired(item, today)
+            })
+        })
+}
+
+pub(crate) fn has_valid_key(player: &PlayerState, chest_name: &str, today: i32) -> bool {
+    find_valid_key_slot(player, chest_name, today).is_some()
+}
+
 pub(crate) fn authorize(
     player: &PlayerState,
     target: &Target<'_>,
@@ -45,19 +81,13 @@ pub(crate) fn authorize(
         return Err("当前状态不能打开宝箱".into());
     }
     let key_name = xlqy3_shared::tr!("{}钥匙", target.name);
-    // FindCarryItem searches m_CarryItem, not quick, cursor or storage lists.
-    let key_slot = player
-        .inventory
-        .source_ordered_bag_indices()
-        .into_iter()
-        .find(|i| {
-            player.inventory.bag[*i].as_ref().is_some_and(|item| {
-                item.name == key_name
-                    && item.quantity >= 1
-                    && !crate::inventory::is_expired(item, today)
-            })
-        })
+    let key_slot = find_valid_key_slot(player, target.name, today)
         .ok_or_else(|| xlqy3_shared::tr!(fmt "需要『{key_name}』才能打开宝箱"))?;
+    if target.name == super::lost_chest::LOST_CHEST_NAME
+        && !super::lost_chest::has_free_bag_slot(player)
+    {
+        return Err(xlqy3_shared::tr!("背包已满，无法开启遗落宝箱").into());
+    }
     Ok(Authorization {
         key_slot,
         ready_seconds: target.ready_seconds,

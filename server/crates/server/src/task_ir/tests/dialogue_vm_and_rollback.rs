@@ -717,7 +717,7 @@ fn production_catalogue_loads_every_compiled_selected_source() {
     let skills = crate::skills::SkillCatalogue::load(&data);
     assert_eq!(catalogue.summary.client_script_count, 948);
     assert_eq!(catalogue.summary.server_script_count, 2_640);
-    assert_eq!(catalogue.summary.instruction_count, 175_179);
+    assert_eq!(catalogue.summary.instruction_count, 175_188);
     assert!(
         catalogue.summary.choice_option_count >= 4_300,
         "unexpected choice_option_count {}",

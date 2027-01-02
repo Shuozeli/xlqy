@@ -24,6 +24,7 @@ fn config(attacks: usize, support: usize) -> AssistantConfigState {
         efficiency: Default::default(),
         show_life: true,
         auto_capture: false,
+        auto_open_treasure: false,
         activities: vec![AssistantActivityConfigState {
             kind: 4,
             enabled: true,

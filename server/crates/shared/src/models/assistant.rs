@@ -386,6 +386,10 @@ pub struct StoredAssistantConfig {
     /// saves never stored it, so a missing key means OFF.
     #[serde(default)]
     pub auto_capture: bool,
+    /// Remake-only 自动开宝箱. When on, the assistant approaches and opens any
+    /// live keyed field chest for which the player carries an unexpired key.
+    #[serde(default)]
+    pub auto_open_treasure: bool,
 }
 
 fn default_show_life() -> bool {
@@ -410,6 +414,7 @@ impl Default for StoredAssistantConfig {
             efficiency: Default::default(),
             show_life: default_show_life(),
             auto_capture: false,
+            auto_open_treasure: false,
         }
     }
 }

@@ -156,6 +156,8 @@ pub(crate) async fn run_server_with(
     let storage_url = args.storage_url;
     db::init_schema(&storage_url)?;
     db::check_writable(&storage_url).context("the save database cannot be written")?;
+    db::legacy_lost_keys::run_once(&storage_url)
+        .context("one-time wipe of legacy lost chest keys")?;
     let loaded_guilds = db::load_guild_registry(&storage_url)?;
     tracing::info!(
         guilds = loaded_guilds.registry.guilds.len(),

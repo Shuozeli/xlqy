@@ -36,6 +36,8 @@ pub struct AssistantConfigState {
     pub show_life: bool,
     /// Remake-only 自动捕捉 (schema v13; no original control).
     pub auto_capture: bool,
+    /// Remake-only 自动开宝箱 (no original control).
+    pub auto_open_treasure: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -229,5 +231,6 @@ pub(crate) fn assistant_config(config: p::AssistantConfig<'_>) -> AssistantConfi
         efficiency,
         show_life: config.show_life(),
         auto_capture: config.auto_capture(),
+        auto_open_treasure: config.auto_open_treasure(),
     }
 }

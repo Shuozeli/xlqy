@@ -3,6 +3,7 @@ use super::*;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ActivityKind {
     Pickup,
+    OpenTreasure,
     Skin,
     Gather,
     Mine,
@@ -118,6 +119,7 @@ pub enum ConfigError {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TargetCapability {
     PickupItem,
+    TreasureChest,
     Enemy,
     GatherNode,
     MineNode,
@@ -156,6 +158,7 @@ impl TargetObservation {
     pub(super) fn supports(&self, activity: ActivityKind) -> bool {
         match (activity, self.capability) {
             (ActivityKind::Pickup, TargetCapability::PickupItem) => true,
+            (ActivityKind::OpenTreasure, TargetCapability::TreasureChest) => !self.source_dead,
             (ActivityKind::Combat, TargetCapability::Enemy) => !self.source_dead && self.life > 0,
             (ActivityKind::Gather, TargetCapability::GatherNode)
             | (ActivityKind::Mine, TargetCapability::MineNode) => {

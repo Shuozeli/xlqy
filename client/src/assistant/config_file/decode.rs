@@ -119,6 +119,8 @@ pub(crate) fn decode(source: &str) -> Result<ImportedFile, String> {
         show_life: ini.boolean("基本设置", "生命显示", false)?,
         // Remake-only 自动捕捉: absent from every original config.ini.
         auto_capture: ini.boolean("基本设置", "自动捕捉", false)?,
+        // Remake-only 自动开宝箱: absent from every original config.ini.
+        auto_open_treasure: ini.boolean("基本设置", "自动开宝箱", false)?,
     };
     Ok(ImportedFile {
         config,

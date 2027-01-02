@@ -855,7 +855,8 @@ pub(crate) async fn handle_assistant_tick(
                 let interaction = match activity {
                     crate::assistant::ActivityKind::Gather => Some(EntityInteraction::Gather),
                     crate::assistant::ActivityKind::Mine => Some(EntityInteraction::Dig),
-                    crate::assistant::ActivityKind::Skin => Some(EntityInteraction::Item),
+                    crate::assistant::ActivityKind::Skin
+                    | crate::assistant::ActivityKind::OpenTreasure => Some(EntityInteraction::Item),
                     crate::assistant::ActivityKind::Pickup
                     | crate::assistant::ActivityKind::Combat => None,
                 };

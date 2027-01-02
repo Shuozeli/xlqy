@@ -91,3 +91,20 @@ fn auto_capture_edit_marks_only_the_capture_draft_dirty() {
     assert!(!editor.draft.auto_open_package);
     assert!(editor.dirty);
 }
+
+#[test]
+fn auto_open_treasure_edit_marks_only_the_treasure_draft_dirty() {
+    let mut editor = AssistantConfigEditor::default();
+    editor.apply_server(
+        xlqy_core::assistant::CONFIG_SCHEMA_VERSION,
+        14,
+        Default::default(),
+    );
+
+    editor.edit_basic(Edit::AutoOpenTreasure(true));
+
+    assert!(editor.draft.auto_open_treasure);
+    assert!(!editor.saved.auto_open_treasure);
+    assert!(!editor.draft.auto_capture);
+    assert!(editor.dirty);
+}

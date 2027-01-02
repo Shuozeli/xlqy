@@ -19,6 +19,9 @@ pub(crate) fn observe_world(
     };
 
     let team = world.parties.find_by_member(&player.name);
+    let today = crate::inventory::source_local_day_at(world.simulation_clock.unix_time_ms());
+    let auto_open_treasure = player.assistant_profile.config.auto_open_treasure;
+    let has_free_bag_slot = crate::treasure::has_free_bag_slot(player);
     let sees = source_npcs::sees(player, world);
     let sent = source_npcs::sent(player, world, visibility);
     let in_sight = sent.iter().copied().filter(|npc| sees(&npc.id, npc.x, npc.y));
@@ -57,6 +60,20 @@ pub(crate) fn observe_world(
                     ) =>
                 {
                     TargetCapability::MineNode
+                }
+                (EntityKind::TaskObject, EntityInteraction::Item)
+                    if auto_open_treasure
+                        && crate::treasure::is_openable_chest(
+                            npc.entity_kind,
+                            npc.interaction,
+                            npc.source_action,
+                            npc.state,
+                        )
+                        && (npc.template.name != crate::treasure::LOST_CHEST_NAME
+                            || has_free_bag_slot)
+                        && crate::treasure::has_valid_key(player, &npc.template.name, today) =>
+                {
+                    TargetCapability::TreasureChest
                 }
                 _ => return None,
             };
@@ -181,9 +198,22 @@ pub(crate) fn observe_world(
             .maps
             .get(&player.map)
             .and_then(|map| map.find_npc(&pending.npc_id))
-            .is_some_and(|_| {
-                visibility
-                    .is_none_or(|visible| visible.source_npc_visible(&player.map, &pending.npc_id))
+            .is_some_and(|npc| {
+                let visible = visibility
+                    .is_none_or(|visible| visible.source_npc_visible(&player.map, &pending.npc_id));
+                if !visible {
+                    return false;
+                }
+                if pending.treasure {
+                    crate::treasure::is_openable_chest(
+                        npc.entity_kind,
+                        npc.interaction,
+                        npc.source_action,
+                        npc.state,
+                    ) && crate::treasure::has_valid_key(player, &npc.template.name, today)
+                } else {
+                    true
+                }
             });
         (pending.npc_id.clone(), present)
     });

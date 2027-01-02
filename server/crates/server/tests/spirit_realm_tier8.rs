@@ -37,7 +37,7 @@ fn spirit_realm_map_registration_passability_and_four_quadrant_spawns() {
     assert!(!policy.scale_monsters);
     assert_eq!(policy.entrance, [6400, 4800]);
 
-    // Verify .obs grid bytes directly for entrance & all 460 spawns.
+    // Verify .obs grid bytes directly for entrance & all 476 spawns (including 16 遗落宝箱).
     let obs_cat: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(root.join("maps/obstacles/catalogue.json")).expect("obs cat"),
     )
@@ -63,7 +63,12 @@ fn spirit_realm_map_registration_passability_and_four_quadrant_spawns() {
         std::fs::read_to_string(root.join("monsters/population_by_map.json")).expect("population");
     let pop_json: serde_json::Value = serde_json::from_str(&pop_text).expect("parse population");
     let spawns = pop_json["灵材秘境"].as_array().expect("灵材秘境 spawns");
-    assert!(spawns.len() >= 400, "expected abundant spawns, got {}", spawns.len());
+    assert_eq!(spawns.len(), 476, "expected 476 spawns (460 + 16 遗落宝箱)");
+    let lost_chest_count = spawns
+        .iter()
+        .filter(|sp| sp["name"].as_str() == Some("遗落宝箱"))
+        .count();
+    assert_eq!(lost_chest_count, 16, "expected 16 遗落宝箱 across 4 quadrants");
 
     let mut ids = HashSet::new();
     let mut names = HashSet::new();
@@ -85,9 +90,23 @@ fn spirit_realm_map_registration_passability_and_four_quadrant_spawns() {
         "五级药草", "六级药草", "七级药草", "八级药草",
         "紫檀木", "金刚木", "晨露水", "八级神木", "八级灵泉",
         "白豹", "黑熊", "雪熊", "灵境雪麟", "太古玄龟",
+        "遗落宝箱",
     ] {
         assert!(names.contains(required), "missing spawn '{required}' in 灵材秘境");
     }
+
+    // Verify 遗落宝箱 template respawn is reduced to 20 minutes (1200s).
+    let templates_text =
+        std::fs::read_to_string(root.join("monsters/templates.json")).expect("templates.json");
+    let templates_json: serde_json::Value =
+        serde_json::from_str(&templates_text).expect("parse templates.json");
+    let lost_chest = templates_json
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["template_id"].as_str() == Some("npc-template/npc-list/遗落宝箱"))
+        .expect("遗落宝箱 template");
+    assert_eq!(lost_chest["respawn_secs"].as_u64(), Some(1200));
 }
 
 #[test]

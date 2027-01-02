@@ -12,16 +12,18 @@ pub enum BasicToggle {
     AutoOpenPackage,
     ShowLife,
     AutoCapture,
+    AutoOpenTreasure,
 }
 
 impl BasicToggle {
-    pub const ALL: [Self; 6] = [
+    pub const ALL: [Self; 7] = [
         Self::AutoMount,
         Self::AutoTeam,
         Self::AutoRepair,
         Self::AutoOpenPackage,
         Self::ShowLife,
         Self::AutoCapture,
+        Self::AutoOpenTreasure,
     ];
 
     /// Stable key, equal to the `AssistantConfigState` field name.
@@ -33,6 +35,7 @@ impl BasicToggle {
             Self::AutoOpenPackage => "auto_open_package",
             Self::ShowLife => "show_life",
             Self::AutoCapture => "auto_capture",
+            Self::AutoOpenTreasure => "auto_open_treasure",
         }
     }
 
@@ -45,6 +48,7 @@ impl BasicToggle {
             Self::AutoOpenPackage => xlqy_core::tr!("自动开包"),
             Self::ShowLife => xlqy_core::tr!("生命显示"),
             Self::AutoCapture => xlqy_core::tr!("自动捕捉"),
+            Self::AutoOpenTreasure => xlqy_core::tr!("自动开宝箱"),
         }
     }
 
@@ -64,6 +68,7 @@ impl AssistantConfigEditor {
             BasicToggle::AutoOpenPackage => draft.auto_open_package,
             BasicToggle::ShowLife => draft.show_life,
             BasicToggle::AutoCapture => draft.auto_capture,
+            BasicToggle::AutoOpenTreasure => draft.auto_open_treasure,
         }
     }
 
@@ -75,6 +80,7 @@ impl AssistantConfigEditor {
             BasicToggle::AutoRepair => self.edit_basic(Edit::AutoRepair(value)),
             BasicToggle::AutoOpenPackage => self.edit_basic(Edit::AutoOpenPackage(value)),
             BasicToggle::AutoCapture => self.edit_basic(Edit::AutoCapture(value)),
+            BasicToggle::AutoOpenTreasure => self.edit_basic(Edit::AutoOpenTreasure(value)),
             BasicToggle::ShowLife => {
                 if self.editable() && self.draft.show_life != value {
                     self.draft.show_life = value;

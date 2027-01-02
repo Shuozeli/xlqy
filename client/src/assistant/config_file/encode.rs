@@ -40,8 +40,9 @@ pub(crate) fn encode(
         ("自动开包", config.auto_open_package),
         ("自动修理", config.auto_repair),
         ("生命显示", config.show_life),
-        // Remake-only key; original config.ini files never contain it.
+        // Remake-only keys; original config.ini files never contain them.
         ("自动捕捉", config.auto_capture),
+        ("自动开宝箱", config.auto_open_treasure),
         ("拾取过滤", filter_enabled(config, ACTIVITY_PICKUP)),
         ("打怪过滤", filter_enabled(config, ACTIVITY_COMBAT)),
         ("采集过滤", filter_enabled(config, ACTIVITY_GATHER)),

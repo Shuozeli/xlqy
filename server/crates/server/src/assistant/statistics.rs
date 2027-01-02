@@ -134,7 +134,7 @@ impl Runtime {
             ActivityKind::Gather => &mut self.statistics.gather_attempts,
             ActivityKind::Mine => &mut self.statistics.mining_attempts,
             ActivityKind::Skin => &mut self.statistics.skinning_attempts,
-            ActivityKind::Combat => return,
+            ActivityKind::OpenTreasure | ActivityKind::Combat => return,
         };
         *counter = counter.saturating_add(1);
     }

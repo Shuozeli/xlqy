@@ -130,6 +130,7 @@ pub fn set_event(path: &str, value: i32, shown: &Shown) -> Option<Vec<ui::UiEven
             "repair" => basic::Edit::AutoRepair(on),
             "package" => basic::Edit::AutoOpenPackage(on),
             "capture" => basic::Edit::AutoCapture(on),
+            "treasure" => basic::Edit::AutoOpenTreasure(on),
             _ => return None,
         }),
         ["show_life"] => {

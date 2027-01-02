@@ -237,6 +237,7 @@ fn project_assistant(
         "autoOpenPackage": ed.draft.auto_open_package,
         "autoRepair": ed.draft.auto_repair,
         "autoCapture": ed.draft.auto_capture,
+        "autoOpenTreasure": ed.draft.auto_open_treasure,
         "autoChat": ed.draft.chat.enabled,
         "showLife": xlqy_core::assistant::project_assistant(&model.assistant).show_life,
         "chatLines": ed.draft.chat.lines.join("\n"),

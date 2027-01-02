@@ -78220,7 +78220,7 @@
     "magic_files": [],
     "behavior": 0,
     "source_respawn_secs": 3600,
-    "respawn_secs": 3600,
+    "respawn_secs": 1200,
     "min_drop_count": 2,
     "max_drop_count": 2,
     "immune_slow": false,

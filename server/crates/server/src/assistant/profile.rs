@@ -32,6 +32,9 @@ pub(crate) fn migrate_profile(profile: &mut AssistantProfile) -> Result<bool> {
     if matches!(profile.schema_version, 1..=12) && config.auto_capture {
         bail!("legacy assistant version cannot declare auto capture configuration");
     }
+    if matches!(profile.schema_version, 1..=12) && config.auto_open_treasure {
+        bail!("legacy assistant version cannot declare auto open treasure configuration");
+    }
     if matches!(profile.schema_version, 1..=4) && config.auto_mount {
         bail!("legacy assistant version cannot declare auto mount configuration");
     }

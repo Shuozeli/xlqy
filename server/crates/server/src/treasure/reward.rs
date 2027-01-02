@@ -38,6 +38,9 @@ pub(crate) fn stage<R: Rng>(
     rng: &mut R,
 ) -> Result<StagedOpening> {
     let authorized = authorize(player, target, today).map_err(|message| anyhow!(message))?;
+    if target.name == super::lost_chest::LOST_CHEST_NAME {
+        return super::lost_chest::stage_lost_chest(player, &authorized, catalogues, today, rng);
+    }
     let script_id = xlqy3_shared::tr!("task\\宝箱\\{}.txt", target.name);
     let script = catalogues
         .scripts

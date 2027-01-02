@@ -150,7 +150,10 @@ impl Runtime {
             .filter(|kind| {
                 matches!(
                     kind,
-                    ActivityKind::Skin | ActivityKind::Gather | ActivityKind::Mine
+                    ActivityKind::OpenTreasure
+                        | ActivityKind::Skin
+                        | ActivityKind::Gather
+                        | ActivityKind::Mine
                 )
             })
             .filter(|kind| current.is_none_or(|target| !target.supports(*kind)));
@@ -560,9 +563,10 @@ impl Runtime {
                 combat
             }
             ActivityKind::Pickup => self.drive_pickup(player, target),
-            ActivityKind::Gather | ActivityKind::Mine | ActivityKind::Skin => {
-                self.drive_resource(player, target, lease.activity)
-            }
+            ActivityKind::OpenTreasure
+            | ActivityKind::Gather
+            | ActivityKind::Mine
+            | ActivityKind::Skin => self.drive_resource(player, target, lease.activity),
         };
         prelude.append(&mut driven);
         prelude
@@ -577,6 +581,7 @@ impl Runtime {
                 Some(ActivityKind::Combat) => Phase::SelectingSkill,
                 Some(
                     ActivityKind::Pickup
+                    | ActivityKind::OpenTreasure
                     | ActivityKind::Gather
                     | ActivityKind::Mine
                     | ActivityKind::Skin,
@@ -649,7 +654,10 @@ impl Runtime {
             } else if self.target.as_ref().is_some_and(|target| {
                 matches!(
                     target.activity,
-                    ActivityKind::Skin | ActivityKind::Gather | ActivityKind::Mine
+                    ActivityKind::OpenTreasure
+                        | ActivityKind::Skin
+                        | ActivityKind::Gather
+                        | ActivityKind::Mine
                 )
             }) {
                 // AutoGet/AutoDig/AutoPeel keep their cached name when DoRun

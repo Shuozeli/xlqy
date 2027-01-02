@@ -161,6 +161,7 @@ pub(super) fn stored_assistant_config_from_gen(
         efficiency,
         show_life: config.show_life(),
         auto_capture: config.auto_capture(),
+        auto_open_treasure: config.auto_open_treasure(),
     }
 }
 
@@ -331,6 +332,7 @@ pub(super) fn build_stored_assistant_config<'a>(
             efficiency: Some(efficiency),
             show_life: config.show_life,
             auto_capture: config.auto_capture,
+            auto_open_treasure: config.auto_open_treasure,
         },
     )
 }

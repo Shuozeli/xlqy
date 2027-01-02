@@ -226,6 +226,10 @@ table AssistantConfig {
   // pet capture; when on, a 自动打怪 target that 捕捉宠物 can catch is cast on
   // with the learned catch skill instead of being attacked to death.
   auto_capture:bool;
+  // Remake-only 自动开宝箱. When on, the assistant approaches and opens any
+  // live keyed field chest (遗落宝箱, 五行宝箱, 一级~六级宝箱) for which the
+  // character carries an unexpired matching key in the bag.
+  auto_open_treasure:bool;
 }
 
 table C2sAssistantStart {

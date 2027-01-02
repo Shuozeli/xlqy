@@ -543,7 +543,7 @@ client/src/assistant/config_file/decode.rs	1	发言
 client/src/assistant/config_file/decode.rs	1	发言行数
 client/src/assistant/config_file/decode.rs	1	发言间隔
 client/src/assistant/config_file/decode.rs	1	发言频道
-client/src/assistant/config_file/decode.rs	12	基本设置
+client/src/assistant/config_file/decode.rs	13	基本设置
 client/src/assistant/config_file/decode.rs	2	宠物
 client/src/assistant/config_file/decode.rs	1	宠物保护
 client/src/assistant/config_file/decode.rs	1	宠物打坐
@@ -574,6 +574,7 @@ client/src/assistant/config_file/decode.rs	1	自动剥取
 client/src/assistant/config_file/decode.rs	5	自动吃药
 client/src/assistant/config_file/decode.rs	1	自动坐骑
 client/src/assistant/config_file/decode.rs	1	自动开包
+client/src/assistant/config_file/decode.rs	1	自动开宝箱
 client/src/assistant/config_file/decode.rs	3	自动打坐
 client/src/assistant/config_file/decode.rs	1	自动打怪
 client/src/assistant/config_file/decode.rs	1	自动拾取
@@ -643,6 +644,7 @@ client/src/assistant/config_file/encode.rs	1	自动剥取
 client/src/assistant/config_file/encode.rs	2	自动吃药
 client/src/assistant/config_file/encode.rs	1	自动坐骑
 client/src/assistant/config_file/encode.rs	1	自动开包
+client/src/assistant/config_file/encode.rs	1	自动开宝箱
 client/src/assistant/config_file/encode.rs	2	自动打坐
 client/src/assistant/config_file/encode.rs	1	自动打怪
 client/src/assistant/config_file/encode.rs	1	自动拾取

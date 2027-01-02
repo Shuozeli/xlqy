@@ -770,6 +770,7 @@ fn stored_combat_config() -> StoredAssistantConfig {
         efficiency: Default::default(),
         show_life: true,
         auto_capture: false,
+        auto_open_treasure: false,
         activities: vec![xlqy3_shared::models::StoredAssistantActivityConfig {
             kind: StoredAssistantActivityKind::Combat,
             enabled: true,

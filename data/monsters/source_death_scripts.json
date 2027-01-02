@@ -4027,6 +4027,38 @@
         },
         {
           "source_line": 26,
+          "raw": "Random($R,100)",
+          "op": "function",
+          "name": "Random",
+          "args": [
+            {
+              "kind": "var",
+              "value": "R"
+            },
+            {
+              "kind": "int",
+              "value": 100,
+              "raw": "100"
+            }
+          ]
+        },
+        {
+          "source_line": 27,
+          "raw": "If($R <= 8)",
+          "op": "if",
+          "left": {
+            "kind": "var",
+            "value": "R"
+          },
+          "operator": "<=",
+          "right": {
+            "kind": "int",
+            "value": 8,
+            "raw": "8"
+          }
+        },
+        {
+          "source_line": 28,
           "raw": "GiveItem(\"遗落宝箱钥匙\",1,1)",
           "op": "function",
           "name": "GiveItem",
@@ -4046,6 +4078,11 @@
               "raw": "1"
             }
           ]
+        },
+        {
+          "source_line": 29,
+          "raw": "EndIf",
+          "op": "end_if"
         },
         {
           "source_line": 27,
@@ -4393,6 +4430,38 @@
         },
         {
           "source_line": 28,
+          "raw": "Random($R,100)",
+          "op": "function",
+          "name": "Random",
+          "args": [
+            {
+              "kind": "var",
+              "value": "R"
+            },
+            {
+              "kind": "int",
+              "value": 100,
+              "raw": "100"
+            }
+          ]
+        },
+        {
+          "source_line": 29,
+          "raw": "If($R == 1)",
+          "op": "if",
+          "left": {
+            "kind": "var",
+            "value": "R"
+          },
+          "operator": "==",
+          "right": {
+            "kind": "int",
+            "value": 1,
+            "raw": "1"
+          }
+        },
+        {
+          "source_line": 30,
           "raw": "GiveItem(\"遗落宝箱钥匙\",1,1)",
           "op": "function",
           "name": "GiveItem",
@@ -4412,6 +4481,11 @@
               "raw": "1"
             }
           ]
+        },
+        {
+          "source_line": 31,
+          "raw": "EndIf",
+          "op": "end_if"
         },
         {
           "source_line": 29,
@@ -4775,6 +4849,38 @@
         },
         {
           "source_line": 28,
+          "raw": "Random($R,100)",
+          "op": "function",
+          "name": "Random",
+          "args": [
+            {
+              "kind": "var",
+              "value": "R"
+            },
+            {
+              "kind": "int",
+              "value": 100,
+              "raw": "100"
+            }
+          ]
+        },
+        {
+          "source_line": 29,
+          "raw": "If($R <= 3)",
+          "op": "if",
+          "left": {
+            "kind": "var",
+            "value": "R"
+          },
+          "operator": "<=",
+          "right": {
+            "kind": "int",
+            "value": 3,
+            "raw": "3"
+          }
+        },
+        {
+          "source_line": 30,
           "raw": "GiveItem(\"遗落宝箱钥匙\",1,1)",
           "op": "function",
           "name": "GiveItem",
@@ -4794,6 +4900,11 @@
               "raw": "1"
             }
           ]
+        },
+        {
+          "source_line": 31,
+          "raw": "EndIf",
+          "op": "end_if"
         },
         {
           "source_line": 29,

@@ -75,95 +75,57 @@ pub fn draw(
             rect(120.0, 80.0, 73.0, 17.0),
             server.config_editor.draft.chat.enabled,
         );
-        let mut auto_team = server.config_editor.draft.auto_team;
-        let source_rect = rect(208.0, 80.0, 73.0, 17.0);
-        let response = super::super::source_controls::source_checkbox(
-            ui,
-            source_rect,
-            "assistant.auto-team.master.control",
-            &mut auto_team,
-            xlqy_core::tr!("自动组队"),
-            s,
-        );
-        super::super::source_controls::observe_at(
-            frame,
-            "assistant.auto-team.master",
-            source_rect,
-            if auto_team { xlqy_core::tr!("开") } else { xlqy_core::tr!("关") },
-            ui.is_enabled(),
-        );
-        if response.changed() {
-            frame.events.push(xlqy_core::UiEvent::AssistantBasic(
-                xlqy_core::assistant::basic::Edit::AutoTeam(auto_team),
-            ));
-        }
-        let mut auto_open_package = server.config_editor.draft.auto_open_package;
-        let source_rect = rect(296.0, 80.0, 73.0, 17.0);
-        let response = super::super::source_controls::source_checkbox(
-            ui,
-            source_rect,
-            "assistant.auto-open-package.master.control",
-            &mut auto_open_package,
-            xlqy_core::tr!("自动开包"),
-            s,
-        );
-        super::super::source_controls::observe_at(
-            frame,
-            "assistant.auto-open-package.master",
-            source_rect,
-            if auto_open_package { xlqy_core::tr!("开") } else { xlqy_core::tr!("关") },
-            ui.is_enabled(),
-        );
-        if response.changed() {
-            frame.events.push(xlqy_core::UiEvent::AssistantBasic(
-                xlqy_core::assistant::basic::Edit::AutoOpenPackage(auto_open_package),
-            ));
-        }
-        let mut auto_repair = server.config_editor.draft.auto_repair;
-        let source_rect = rect(32.0, 104.0, 81.0, 17.0);
-        let response = super::super::source_controls::source_checkbox(
-            ui,
-            source_rect,
-            "assistant.auto-repair.master.control",
-            &mut auto_repair,
-            xlqy_core::tr!("自动修理"),
-            s,
-        );
-        super::super::source_controls::observe_at(
-            frame,
-            "assistant.auto-repair.master",
-            source_rect,
-            if auto_repair { xlqy_core::tr!("开") } else { xlqy_core::tr!("关") },
-            ui.is_enabled(),
-        );
-        if response.changed() {
-            frame.events.push(xlqy_core::UiEvent::AssistantBasic(
-                xlqy_core::assistant::basic::Edit::AutoRepair(auto_repair),
-            ));
-        }
-        // Remake-only 自动捕捉 (no original control), where the original had
-        // 自动鉴定.
-        let mut auto_capture = server.config_editor.draft.auto_capture;
-        let source_rect = rect(120.0, 104.0, 73.0, 17.0);
-        let response = super::super::source_controls::source_checkbox(
-            ui,
-            source_rect,
-            "assistant.auto-capture.master.control",
-            &mut auto_capture,
-            xlqy_core::tr!("自动捕捉"),
-            s,
-        );
-        super::super::source_controls::observe_at(
-            frame,
-            "assistant.auto-capture.master",
-            source_rect,
-            if auto_capture { xlqy_core::tr!("开") } else { xlqy_core::tr!("关") },
-            ui.is_enabled(),
-        );
-        if response.changed() {
-            frame.events.push(xlqy_core::UiEvent::AssistantBasic(
-                xlqy_core::assistant::basic::Edit::AutoCapture(auto_capture),
-            ));
+        let draft = &server.config_editor.draft;
+        for (id, label, x, y, w, value, make_edit) in [
+            (
+                "assistant.auto-team.master",
+                xlqy_core::tr!("自动组队"),
+                208.0,
+                80.0,
+                73.0,
+                draft.auto_team,
+                xlqy_core::assistant::basic::Edit::AutoTeam as fn(bool) -> _,
+            ),
+            (
+                "assistant.auto-open-package.master",
+                xlqy_core::tr!("自动开包"),
+                296.0,
+                80.0,
+                73.0,
+                draft.auto_open_package,
+                xlqy_core::assistant::basic::Edit::AutoOpenPackage as fn(bool) -> _,
+            ),
+            (
+                "assistant.auto-repair.master",
+                xlqy_core::tr!("自动修理"),
+                32.0,
+                104.0,
+                81.0,
+                draft.auto_repair,
+                xlqy_core::assistant::basic::Edit::AutoRepair as fn(bool) -> _,
+            ),
+            // Remake-only 自动捕捉 (no original control), where the original had 自动鉴定.
+            (
+                "assistant.auto-capture.master",
+                xlqy_core::tr!("自动捕捉"),
+                120.0,
+                104.0,
+                73.0,
+                draft.auto_capture,
+                xlqy_core::assistant::basic::Edit::AutoCapture as fn(bool) -> _,
+            ),
+            // Remake-only 自动开宝箱 (right of 生命显示).
+            (
+                "assistant.auto-open-treasure.master",
+                xlqy_core::tr!("自动开宝箱"),
+                296.0,
+                104.0,
+                89.0,
+                draft.auto_open_treasure,
+                xlqy_core::assistant::basic::Edit::AutoOpenTreasure as fn(bool) -> _,
+            ),
+        ] {
+            basic_checkbox(ui, frame, rect(x, y, w, 17.0), id, label, value, s, make_edit);
         }
     });
     // Assistant.dfm CheckBox15: GroupBox1 child (200, 96), which resolves to
@@ -316,6 +278,39 @@ pub fn draw(
         xlqy_core::assistant::basic::ExchangeCommand::Stop,
     );
     ui.allocate_rect(rect(0.0, 0.0, 427.0, 281.0), egui::Sense::hover());
+}
+
+#[allow(clippy::too_many_arguments)]
+fn basic_checkbox(
+    ui: &mut egui::Ui,
+    frame: &mut ScreenFrame<'_>,
+    source_rect: egui::Rect,
+    id: &str,
+    label: &str,
+    mut checked: bool,
+    scale: f32,
+    make_edit: fn(bool) -> xlqy_core::assistant::basic::Edit,
+) {
+    let response = super::super::source_controls::source_checkbox(
+        ui,
+        source_rect,
+        &format!("{id}.control"),
+        &mut checked,
+        label,
+        scale,
+    );
+    super::super::source_controls::observe_at(
+        frame,
+        id,
+        source_rect,
+        if checked { xlqy_core::tr!("开") } else { xlqy_core::tr!("关") },
+        ui.is_enabled(),
+    );
+    if response.changed() {
+        frame
+            .events
+            .push(xlqy_core::UiEvent::AssistantBasic(make_edit(checked)));
+    }
 }
 
 fn group(ui: &mut egui::Ui, rect: egui::Rect, title: &str, scale: f32) {

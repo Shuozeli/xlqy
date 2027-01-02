@@ -65,6 +65,11 @@ fn every_rule_can_be_switched_off_and_changed() {
             ServerAction::AssistantBasic(basic::Edit::AutoCapture(true)),
         ),
         (
+            "basic.treasure",
+            1,
+            ServerAction::AssistantBasic(basic::Edit::AutoOpenTreasure(true)),
+        ),
+        (
             "chat.channel",
             3,
             ServerAction::AssistantChat(chat::Edit::Channel(3)),

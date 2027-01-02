@@ -22,6 +22,7 @@ pub fn encode_assistant_combat_config(
         efficiency: Default::default(),
         show_life: true,
         auto_capture: false,
+        auto_open_treasure: false,
         activities: vec![AssistantActivityConfigState {
             kind: p::AssistantActivityKind::Combat.0,
             enabled: true,

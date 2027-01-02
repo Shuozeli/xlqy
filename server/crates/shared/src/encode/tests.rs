@@ -3102,6 +3102,7 @@ fn assistant_control_and_snapshot_messages_are_typed_round_trips() {
         // Non-default value proves the display flag survives the round trip.
         show_life: false,
         auto_capture: true,
+        auto_open_treasure: true,
         activities: vec![StoredAssistantActivityConfig {
             kind: StoredAssistantActivityKind::Combat,
             enabled: true,

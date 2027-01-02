@@ -19,6 +19,7 @@ impl Default for AssistantConfigState {
             efficiency: Default::default(),
             show_life: true,
             auto_capture: false,
+            auto_open_treasure: false,
         }
     }
 }

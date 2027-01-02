@@ -7,6 +7,8 @@ pub enum Edit {
     AutoOpenPackage(bool),
     /// Remake-only 自动捕捉 (config schema v13).
     AutoCapture(bool),
+    /// Remake-only 自动开宝箱.
+    AutoOpenTreasure(bool),
 }
 
 /// Original `Assistant.dfm` learning-helper choices. The browser carries this

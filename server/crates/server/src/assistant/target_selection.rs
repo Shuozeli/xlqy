@@ -76,7 +76,10 @@ impl Runtime {
         let lease = self.target.as_ref()?;
         if !matches!(
             lease.activity,
-            ActivityKind::Gather | ActivityKind::Mine | ActivityKind::Skin
+            ActivityKind::OpenTreasure
+                | ActivityKind::Gather
+                | ActivityKind::Mine
+                | ActivityKind::Skin
         ) {
             return None;
         }
@@ -276,7 +279,10 @@ impl Runtime {
         if let Some(current) = self.target.take() {
             if matches!(
                 current.activity,
-                ActivityKind::Skin | ActivityKind::Gather | ActivityKind::Mine
+                ActivityKind::OpenTreasure
+                    | ActivityKind::Skin
+                    | ActivityKind::Gather
+                    | ActivityKind::Mine
             ) {
                 self.resource_resume_target = Some(current);
             } else if current.activity == ActivityKind::Combat {
@@ -419,6 +425,7 @@ pub(super) fn source_resource_in_range(player_x: u16, player_y: u16, target_x: u
 
 pub(super) const fn source_resource_attempt_limit(activity: ActivityKind) -> Option<u8> {
     match activity {
+        ActivityKind::OpenTreasure => Some(3),
         ActivityKind::Gather => Some(5),
         ActivityKind::Mine => Some(6),
         ActivityKind::Skin => Some(1),
@@ -451,10 +458,11 @@ pub(super) fn source_escape_allows_attack(
 pub(super) const fn activity_rank(activity: ActivityKind) -> u8 {
     match activity {
         ActivityKind::Pickup => 0,
-        ActivityKind::Skin => 1,
-        ActivityKind::Gather => 2,
-        ActivityKind::Mine => 3,
-        ActivityKind::Combat => 4,
+        ActivityKind::OpenTreasure => 1,
+        ActivityKind::Skin => 2,
+        ActivityKind::Gather => 3,
+        ActivityKind::Mine => 4,
+        ActivityKind::Combat => 5,
     }
 }
 

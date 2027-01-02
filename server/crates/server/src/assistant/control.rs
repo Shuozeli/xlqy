@@ -250,51 +250,59 @@ impl TryFrom<&StoredAssistantConfig> for Config {
         {
             return Err(ConfigError::LegacySkillBinding);
         }
+        let mut activities: Vec<ActivityConfig> = config
+            .activities
+            .iter()
+            .map(|activity| ActivityConfig {
+                kind: match activity.kind {
+                    StoredAssistantActivityKind::Pickup => ActivityKind::Pickup,
+                    StoredAssistantActivityKind::Skin => ActivityKind::Skin,
+                    StoredAssistantActivityKind::Gather => ActivityKind::Gather,
+                    StoredAssistantActivityKind::Mine => ActivityKind::Mine,
+                    StoredAssistantActivityKind::Combat => ActivityKind::Combat,
+                },
+                enabled: activity.enabled,
+                filter: TargetFilter {
+                    name_filter_enabled: activity.filter.name_filter_enabled,
+                    include_template_ids: activity.filter.include_template_ids.clone(),
+                    exclude_template_ids: activity.filter.exclude_template_ids.clone(),
+                    include_exact_names: activity.filter.include_exact_names.clone(),
+                    exclude_exact_names: activity.filter.exclude_exact_names.clone(),
+                    excluded_monster_grades: activity
+                        .filter
+                        .excluded_monster_grades
+                        .iter()
+                        .map(|value| *value as u8)
+                        .collect(),
+                    boss_policy: match activity.filter.boss_policy {
+                        StoredAssistantBossPolicy::Any => BossPolicy::Any,
+                        StoredAssistantBossPolicy::ExcludeBosses => BossPolicy::ExcludeBosses,
+                        StoredAssistantBossPolicy::OnlyBosses => BossPolicy::OnlyBosses,
+                    },
+                    preferences: activity
+                        .filter
+                        .preferences
+                        .iter()
+                        .map(|preference| TargetPreference {
+                            template_id: preference.template_id.clone(),
+                            exact_name: preference.exact_name.clone(),
+                            monster_grade: preference.monster_grade as u8,
+                            boss_kind: preference.boss_kind as u8,
+                            priority: preference.priority,
+                        })
+                        .collect(),
+                },
+            })
+            .collect();
+        if config.auto_open_treasure {
+            activities.push(ActivityConfig {
+                kind: ActivityKind::OpenTreasure,
+                enabled: true,
+                filter: TargetFilter::default(),
+            });
+        }
         let config = Self {
-            activities: config
-                .activities
-                .iter()
-                .map(|activity| ActivityConfig {
-                    kind: match activity.kind {
-                        StoredAssistantActivityKind::Pickup => ActivityKind::Pickup,
-                        StoredAssistantActivityKind::Skin => ActivityKind::Skin,
-                        StoredAssistantActivityKind::Gather => ActivityKind::Gather,
-                        StoredAssistantActivityKind::Mine => ActivityKind::Mine,
-                        StoredAssistantActivityKind::Combat => ActivityKind::Combat,
-                    },
-                    enabled: activity.enabled,
-                    filter: TargetFilter {
-                        name_filter_enabled: activity.filter.name_filter_enabled,
-                        include_template_ids: activity.filter.include_template_ids.clone(),
-                        exclude_template_ids: activity.filter.exclude_template_ids.clone(),
-                        include_exact_names: activity.filter.include_exact_names.clone(),
-                        exclude_exact_names: activity.filter.exclude_exact_names.clone(),
-                        excluded_monster_grades: activity
-                            .filter
-                            .excluded_monster_grades
-                            .iter()
-                            .map(|value| *value as u8)
-                            .collect(),
-                        boss_policy: match activity.filter.boss_policy {
-                            StoredAssistantBossPolicy::Any => BossPolicy::Any,
-                            StoredAssistantBossPolicy::ExcludeBosses => BossPolicy::ExcludeBosses,
-                            StoredAssistantBossPolicy::OnlyBosses => BossPolicy::OnlyBosses,
-                        },
-                        preferences: activity
-                            .filter
-                            .preferences
-                            .iter()
-                            .map(|preference| TargetPreference {
-                                template_id: preference.template_id.clone(),
-                                exact_name: preference.exact_name.clone(),
-                                monster_grade: preference.monster_grade as u8,
-                                boss_kind: preference.boss_kind as u8,
-                                priority: preference.priority,
-                            })
-                            .collect(),
-                    },
-                })
-                .collect(),
+            activities,
             attack_skills: stored_skill_slots(&config.attack_skills),
             support_skills: stored_skill_slots(&config.support_skills),
         };

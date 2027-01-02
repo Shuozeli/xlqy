@@ -168,6 +168,20 @@ fn remake_auto_capture_key_round_trips_and_defaults_off_for_original_files() {
 }
 
 #[test]
+fn remake_auto_open_treasure_key_round_trips_and_defaults_off_for_original_files() {
+    let original = decode("[基本设置]\n生命显示=1\n").unwrap();
+    let mut config = original.config.clone();
+    config.auto_open_treasure = true;
+
+    let encoded = encode(&config, &original.statistics).unwrap();
+    let again = decode(&encoded).unwrap();
+
+    assert!(!original.config.auto_open_treasure);
+    assert!(encoded.contains("\r\n自动开宝箱=1\r\n"));
+    assert!(again.config.auto_open_treasure);
+}
+
+#[test]
 fn monster_grades_round_trip_and_original_files_attack_every_grade() {
     // Arrange
     let original = decode("[基本设置]\n生命显示=1\n").unwrap();

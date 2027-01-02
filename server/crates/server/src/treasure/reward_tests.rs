@@ -309,3 +309,232 @@ fn chest_scan_never_rolls_common_or_task_drops() {
     assert_eq!(rewards, ["专属"]);
     assert_eq!(drops.player_row_names("Common"), ["通用"]);
 }
+
+#[test]
+fn lost_chest_all_reward_items_exist_in_catalogue_and_none_are_removed_shards() {
+    let f = fixture();
+    for name in super::lost_chest::all_static_reward_names() {
+        assert!(
+            f.items.definition(name).is_some(),
+            "lost chest item '{name}' missing from ItemCatalogue"
+        );
+        assert!(
+            f.items.new_slot(name, 1).is_ok(),
+            "lost chest item '{name}' cannot construct ItemSlot"
+        );
+        assert!(
+            !crate::task_ir::REMOVED_V3_SHARD_ITEMS.contains(&name),
+            "lost chest item '{name}' must not be in REMOVED_V3_SHARD_ITEMS"
+        );
+    }
+    let inlay = crate::equipment_progression::inlay::InlayRules::embedded();
+    assert_eq!(inlay.stats.len(), 19);
+    for rule in &inlay.stats {
+        assert!(
+            f.items.new_slot(&rule.gem, 1).is_ok(),
+            "inlay gem '{}' missing from ItemCatalogue",
+            rule.gem
+        );
+    }
+}
+
+#[test]
+fn lost_chest_reward_tiers_match_exact_basis_points_and_quantities() {
+    use super::lost_chest::{roll_reward, roll_reward_at_bp, LostChestTier};
+
+    let mut rng = StdRng::seed_from_u64(20270102);
+
+    // Exact boundary basis-point verification
+    assert_eq!(roll_reward_at_bp(0, &mut rng).tier, LostChestTier::HighMaterial);
+    assert_eq!(roll_reward_at_bp(5_549, &mut rng).tier, LostChestTier::HighMaterial);
+    assert_eq!(roll_reward_at_bp(5_550, &mut rng).tier, LostChestTier::SpiritRealmMaterial);
+    assert_eq!(roll_reward_at_bp(8_549, &mut rng).tier, LostChestTier::SpiritRealmMaterial);
+    assert_eq!(roll_reward_at_bp(8_550, &mut rng).tier, LostChestTier::RareGrowth);
+    assert_eq!(roll_reward_at_bp(9_949, &mut rng).tier, LostChestTier::RareGrowth);
+    let top = roll_reward_at_bp(9_950, &mut rng);
+    assert_eq!(top.tier, LostChestTier::TopTreasure);
+    assert!(top.world_broadcast);
+    assert_eq!(top.quantity, 1);
+    assert_eq!(roll_reward_at_bp(9_999, &mut rng).tier, LostChestTier::TopTreasure);
+
+    // Empirical frequency check across 50,000 rolls
+    let mut counts = [0u32; 4];
+    let total = 50_000u32;
+    for _ in 0..total {
+        let r = roll_reward(&mut rng);
+        match r.tier {
+            LostChestTier::HighMaterial => {
+                counts[0] += 1;
+                assert!((2..=4).contains(&r.quantity));
+                assert!(!r.world_broadcast);
+            }
+            LostChestTier::SpiritRealmMaterial => {
+                counts[1] += 1;
+                assert!((1..=2).contains(&r.quantity));
+                assert!(!r.world_broadcast);
+            }
+            LostChestTier::RareGrowth => {
+                counts[2] += 1;
+                assert!((1..=3).contains(&r.quantity));
+                assert!(!r.world_broadcast);
+            }
+            LostChestTier::TopTreasure => {
+                counts[3] += 1;
+                assert_eq!(r.quantity, 1);
+                assert!(r.world_broadcast);
+            }
+        }
+    }
+    let pct = |c: u32| (f64::from(c) * 100.0) / f64::from(total);
+    assert!((pct(counts[0]) - 55.5).abs() < 1.0, "high mat pct={}", pct(counts[0]));
+    assert!((pct(counts[1]) - 30.0).abs() < 1.0, "t8 pct={}", pct(counts[1]));
+    assert!((pct(counts[2]) - 14.0).abs() < 1.0, "rare pct={}", pct(counts[2]));
+    assert!((pct(counts[3]) - 0.5).abs() < 0.2, "top pct={}", pct(counts[3]));
+}
+
+#[test]
+fn lost_chest_stage_grants_item_system_message_and_top_tier_world_broadcast() {
+    let f = fixture();
+    let player = f.player("遗落宝箱");
+    let before_exp = player.exp;
+
+    let mut saw_normal = false;
+    let mut saw_broadcast = false;
+    for seed in 0_u64..4_000 {
+        let opened = stage(
+            &player,
+            &target("遗落宝箱"),
+            2,
+            2,
+            f.catalogues(),
+            20000,
+            &mut StdRng::seed_from_u64(seed),
+        )
+        .unwrap();
+        assert_eq!(opened.player.exp, before_exp, "legacy 20k exp must not be granted");
+        assert_eq!(opened.player.inventory.bag[0].as_ref().unwrap().quantity, 1);
+        assert!(opened.floor_items.is_empty());
+        assert_eq!(opened.advance.effects.system_messages.len(), 1);
+        let msg = &opened.advance.effects.system_messages[0];
+        assert!(msg.starts_with("开启遗落宝箱，获得【"), "unexpected msg: {msg}");
+        if opened.advance.world_actions.is_empty() {
+            saw_normal = true;
+        } else {
+            saw_broadcast = true;
+            assert!(opened.advance.world_actions.iter().any(|a| matches!(
+                a,
+                crate::task_ir::TaskWorldAction::WorldMessage {
+                    text,
+                    kind: xlqy3_shared::models::SystemLineKind::Celebration,
+                } if text.starts_with("恭喜『开箱测试』开启遗落宝箱，竟获得顶级天材地宝【")
+            )));
+        }
+        if saw_normal && saw_broadcast {
+            break;
+        }
+    }
+    assert!(saw_normal && saw_broadcast, "expected both normal and 0.5% broadcast rolls");
+}
+
+#[test]
+fn lost_chest_full_bag_rejects_without_consuming_key() {
+    let f = fixture();
+    let mut player = f.player("遗落宝箱");
+    let filler = f.items.new_slot("金创药", 1).unwrap();
+    for slot in 1..player.inventory.bag.len() {
+        player.inventory.bag[slot] = Some(filler.clone());
+    }
+    let before = player.inventory.clone();
+
+    let err = stage(
+        &player,
+        &target("遗落宝箱"),
+        2,
+        2,
+        f.catalogues(),
+        20000,
+        &mut StdRng::seed_from_u64(1),
+    )
+    .err()
+    .expect("full bag must reject opening 遗落宝箱");
+    assert!(err.to_string().contains("背包已满"), "unexpected err: {err}");
+    assert_eq!(
+        serde_json::to_value(&player.inventory).unwrap(),
+        serde_json::to_value(&before).unwrap(),
+        "key must not be consumed on full bag"
+    );
+}
+
+#[test]
+fn baodong_death_scripts_have_lowered_lost_key_drop_rates() {
+    let f = fixture();
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let mut death_scripts = crate::death_scripts::SourceDeathScriptCatalogue::load(&data).unwrap();
+    let mut rng = StdRng::seed_from_u64(99);
+    let env = crate::death_scripts::SourceScriptEnvironment {
+        time_windows_always_open: true,
+        ..Default::default()
+    };
+
+    for (script_path, mob_name, expected_pct, lo_pct, hi_pct) in [
+        (r"\task\宝洞\绿怪死亡脚本.txt", "荆刺猪王", 1.0, 0.2, 2.5),
+        (r"\task\宝洞\蓝怪死亡脚本.txt", "罗刹鬼", 3.0, 1.5, 5.0),
+        (r"\task\宝洞\紫怪死亡脚本.txt", "九尾冥狐", 8.0, 5.5, 11.0),
+    ] {
+        let mut drops = 0u32;
+        let trials = 2_000u32;
+        for _ in 0..trials {
+            let mut players = std::collections::HashMap::new();
+            players.insert(
+                "宝洞测试".into(),
+                PlayerState {
+                    name: "宝洞测试".into(),
+                    map: "花雨洞二层".into(),
+                    ..PlayerState::default()
+                },
+            );
+            let outcome = death_scripts.execute(
+                script_path,
+                mob_name,
+                "宝洞测试",
+                &mut players,
+                &env,
+                &f.items,
+                20_000,
+                &mut rng,
+            );
+            assert!(
+                outcome.runtime_errors.is_empty(),
+                "{script_path} errors: {:?}",
+                outcome.runtime_errors
+            );
+            let got_key = outcome
+                .operations
+                .get("宝洞测试")
+                .is_some_and(|ops| {
+                    ops.iter().any(|op| {
+                        matches!(
+                            op,
+                            crate::death_scripts::SourcePlayerOperation::GiveItem(item)
+                                if item.name == "遗落宝箱钥匙"
+                        )
+                    })
+                });
+            if got_key {
+                drops += 1;
+            }
+        }
+        let pct = (f64::from(drops) * 100.0) / f64::from(trials);
+        assert!(
+            (lo_pct..=hi_pct).contains(&pct),
+            "{script_path} expected ~{expected_pct}%, got {pct:.2}% ({drops}/{trials})"
+        );
+    }
+
+    // Verify compiled world_tables.fbs reflects 遗落宝箱 respawn_secs == 1200.
+    let templates = crate::world::load_npc_templates(&data).unwrap();
+    assert_eq!(
+        templates["npc-template/npc-list/遗落宝箱"].respawn_secs,
+        1200
+    );
+}

@@ -29,6 +29,7 @@ pub(crate) mod backup;
 pub(crate) mod gift_codes;
 pub(crate) mod kept_bosses;
 pub(crate) mod kept_teams;
+pub(crate) mod legacy_lost_keys;
 pub(crate) mod run_seats;
 pub(crate) mod stored;
 pub(crate) mod resume_tokens;
@@ -461,6 +462,10 @@ fn validate_assistant_profile(player: &PlayerState) -> Result<()> {
 }
 
 fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
+    decode_player_inner(json, true)
+}
+
+pub(super) fn decode_player_inner(json: &str, strip_pre_v15_keys: bool) -> Result<(PlayerState, bool)> {
     let mut value: serde_json::Value =
         serde_json::from_str(json).context("parse player save JSON")?;
     if value.get("format").is_none() && value.get("version").is_none() {
@@ -468,6 +473,7 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
         let mut player =
             serde_json::from_value(value).context("decode legacy version-0 player save")?;
         removed_shards::delete(&mut player);
+        if strip_pre_v15_keys { legacy_lost_keys::strip_player_keys(&mut player); }
         normalize_inventory(&mut player)?;
         normalize_task_state(&mut player)?;
         normalize_source_flags(&mut player);
@@ -538,6 +544,9 @@ fn decode_player(json: &str) -> Result<(PlayerState, bool)> {
     let mut player = envelope.player;
     let mut migrated = pre_migrated || envelope.version < PLAYER_SAVE_VERSION;
     migrated |= removed_shards::delete(&mut player);
+    migrated |= strip_pre_v15_keys
+        && envelope.version < PLAYER_SAVE_VERSION
+        && legacy_lost_keys::strip_player_keys(&mut player) > 0;
     migrated |= normalize_inventory(&mut player)?;
     migrated |= normalize_task_state(&mut player)?;
     migrated |= normalize_source_flags(&mut player);
@@ -1281,10 +1290,10 @@ pub(crate) fn source_assistant_config() -> StoredAssistantConfig {
             enabled: true,
             interval_seconds: 60,
         },
-        // User decision (2026-11-14): new characters show life numbers.
+        // User decision (2026-11-14): new characters show life numbers; remake features opt-in.
         show_life: true,
-        // Remake-only 自动捕捉 is opt-in: capturing spares pet monsters.
         auto_capture: false,
+        auto_open_treasure: false,
     }
 }
 
@@ -1531,18 +1540,9 @@ mod tests {
                 config_revision: 7,
                 statistics: Default::default(),
                 config: StoredAssistantConfig {
-                    chat: Default::default(),
-                    medicine: Default::default(),
-                    meditation: Default::default(),
-                    escape: Default::default(),
-                    auto_mount: false,
-                    auto_team: false,
-                    auto_repair: false,
-                    auto_identify: false,
-                    auto_open_package: false,
-                    efficiency: Default::default(),
                     show_life: false,
                     auto_capture: true,
+                    auto_open_treasure: true,
                     activities: vec![StoredAssistantActivityConfig {
                         kind: StoredAssistantActivityKind::Combat,
                         enabled: true,
@@ -1551,8 +1551,7 @@ mod tests {
                             ..Default::default()
                         },
                     }],
-                    attack_skills: Vec::new(),
-                    support_skills: Vec::new(),
+                    ..Default::default()
                 },
             }
             .into(),

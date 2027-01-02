@@ -369,6 +369,7 @@ fn assistant_owned_config_encoder_preserves_editable_fields() {
         efficiency: Default::default(),
         show_life: true,
         auto_capture: true,
+        auto_open_treasure: true,
         chat: Default::default(),
         activities: vec![AssistantActivityConfigState {
             kind: p::AssistantActivityKind::Combat.0,

@@ -100,4 +100,6 @@ pub use types::{
 };
 
 #[cfg(test)]
+mod auto_open_treasure_tests;
+#[cfg(test)]
 mod tests;
