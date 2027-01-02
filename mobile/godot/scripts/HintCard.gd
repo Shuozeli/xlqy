@@ -55,7 +55,7 @@ static func attach(target: Control, lines: Array, icon: String = "") -> void:
 	if lines.is_empty():
 		return
 	if target is Label:
-		target.mouse_filter = Control.MOUSE_FILTER_STOP
+		target.mouse_filter = Control.MOUSE_FILTER_PASS
 	var hold := {"serial": 0, "at": Vector2.ZERO, "muted": false}
 	target.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:

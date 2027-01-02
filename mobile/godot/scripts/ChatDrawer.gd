@@ -349,6 +349,7 @@ func _ensure_chrome() -> void:
 	talks_scroll = ScrollContainer.new()
 	talks_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	talks_scroll.visible = false
+	PageKit.enable_touch_drag(talks_scroll)
 	talks_row = HBoxContainer.new()
 	talks_row.add_theme_constant_override("separation", 6)
 	talks_scroll.add_child(talks_row)

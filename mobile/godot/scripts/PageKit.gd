@@ -79,7 +79,59 @@ static func scroll(key: String = "", width: float = 0.0) -> ScrollContainer:
 	else:
 		sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	enable_touch_drag(sc)
 	return sc
+
+## Allow touch-dragging directly on top of item tiles, cards, and buttons inside
+## `sc` to scroll it smoothly, while cancelling the active button press once
+## scrolling starts so finger lift never triggers an accidental tap.
+static func enable_touch_drag(sc: ScrollContainer) -> void:
+	if sc.has_meta("_touch_drag_wired"):
+		return
+	sc.set_meta("_touch_drag_wired", true)
+	sc.child_entered_tree.connect(func(ch: Node) -> void:
+		_wire_touch_scroll_node(sc, ch)
+	)
+	sc.tree_entered.connect(func() -> void:
+		for ch in sc.get_children():
+			_wire_touch_scroll_node(sc, ch)
+	)
+	sc.scroll_started.connect(func() -> void:
+		var pressed_v: Variant = sc.get_meta("_pressed_btn", null)
+		if pressed_v is BaseButton and is_instance_valid(pressed_v):
+			var btn := pressed_v as BaseButton
+			if not btn.disabled:
+				btn.disabled = true
+				btn.set_deferred("disabled", false)
+		sc.set_meta("_pressed_btn", null)
+	)
+
+static func _wire_touch_scroll_node(sc: ScrollContainer, node: Node) -> void:
+	if node == sc or node is ScrollContainer or node is ScrollBar or node is Slider or node is LineEdit or node is TextEdit or node is SpinBox:
+		return
+	if node is Control:
+		var ctrl := node as Control
+		if ctrl.mouse_filter == Control.MOUSE_FILTER_STOP:
+			ctrl.mouse_filter = Control.MOUSE_FILTER_PASS
+	if node is BaseButton and not node.has_meta("_scroll_press_guard"):
+		node.set_meta("_scroll_press_guard", true)
+		var btn := node as BaseButton
+		btn.button_down.connect(func() -> void:
+			if is_instance_valid(sc):
+				sc.set_meta("_pressed_btn", btn)
+		)
+		btn.button_up.connect(func() -> void:
+			if is_instance_valid(sc) and sc.get_meta("_pressed_btn", null) == btn:
+				sc.set_meta("_pressed_btn", null)
+		)
+	if not node.has_meta("_scroll_tree_wired"):
+		node.set_meta("_scroll_tree_wired", true)
+		node.child_entered_tree.connect(func(ch: Node) -> void:
+			if is_instance_valid(sc):
+				_wire_touch_scroll_node(sc, ch)
+		)
+	for ch in node.get_children():
+		_wire_touch_scroll_node(sc, ch)
 
 ## A list that fills the page: the scroll box and the column for its rows.
 ## `UIKit.kept_scrolls` finds it by `key` when the page is built again.
