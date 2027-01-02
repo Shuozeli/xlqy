@@ -82,7 +82,14 @@ pub fn draw(
         [15, 15],
         ui::UiEvent::CloseWindow(ui::WindowId::Character),
     );
-    guide_link::beside_close(ui, frame, "window.Character", xlqy_core::guide_links::GuideTopic::Grades, layout::CLOSE);
+    // Place 「?」 cleanly to the left of 「衣橱」 (180..228) on the header bar.
+    guide_link::draw(
+        ui,
+        frame,
+        "window.Character",
+        xlqy_core::guide_links::GuideTopic::Grades,
+        (161.0, 28.5),
+    );
 
     for (index, (key, rect)) in layout::IDENTITY_VALUES.into_iter().enumerate() {
         text(

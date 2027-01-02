@@ -3,6 +3,7 @@
 //! All logic lives in `xlqy-launcher-core` (same code paths as the CLI).
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use crate::page_watch::PageAlive;
@@ -69,6 +70,8 @@ pub struct AppState {
     pub(crate) progress: Arc<Progress>,
     /// The launcher's own update, beside the check of the game.
     pub(crate) update_progress: Arc<Progress>,
+    /// Guards the background launcher self-update thread from overlapping runs.
+    launcher_updating: AtomicBool,
     launch_progress: Arc<Progress>,
     /// Whether the window's page is there ([`crate::page_watch`]).
     pub page: PageAlive,
@@ -93,6 +96,7 @@ impl AppState {
             }),
             progress: Arc::new(Progress::default()),
             update_progress: Arc::new(Progress::default()),
+            launcher_updating: AtomicBool::new(false),
             launch_progress: Arc::new(Progress::default()),
             page: PageAlive::default(),
         })
@@ -147,6 +151,45 @@ impl AppState {
                 }
             }
         });
+        Ok(())
+    }
+
+    /// Run the launcher's own best-effort self-update on a dedicated background
+    /// thread so it never holds `inner.busy` / `inner.checking` open after the
+    /// game pointer check finishes.
+    fn spawn_launcher_update(self: &Arc<Self>, cfg: Config) {
+        if self.mode == Mode::Setup || !self.paths.installed_launcher().exists() {
+            return;
+        }
+        if !self.try_claim_launcher_update() {
+            return;
+        }
+        let me = Arc::clone(self);
+        std::thread::spawn(move || {
+            struct Release<'a>(&'a AtomicBool);
+            impl Drop for Release<'_> {
+                fn drop(&mut self) {
+                    self.0.store(false, Ordering::Release);
+                }
+            }
+            let _release = Release(&me.launcher_updating);
+            launcher_update(&me, &cfg);
+        });
+    }
+
+    fn try_claim_launcher_update(&self) -> bool {
+        self.launcher_updating
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_ok()
+    }
+
+    fn try_begin_launch(&self) -> Result<(), String> {
+        let mut inner = self.inner.lock().unwrap();
+        if inner.launching || (inner.busy && !inner.checking) {
+            return Err("正在执行其他操作，请稍候。".into());
+        }
+        inner.launching = true;
+        inner.error = false;
         Ok(())
     }
 
@@ -252,9 +295,9 @@ fn check_job(me: &Arc<AppState>) -> anyhow::Result<String> {
                 inner.available = Some((entry.version.clone(), entry.build_seq));
                 inner.message = msg.clone();
             }
-            // The game result is on screen; the launcher's own update
-            // (best effort) follows in the same job.
-            launcher_update(me, &cfg);
+            // Game check is done: run the launcher's own best-effort update on
+            // its own thread so `inner.busy` / `inner.checking` clear at once.
+            me.spawn_launcher_update(cfg);
             Ok(msg)
         }
         Err(e) if kind_of(&e) == Kind::Network && installed.is_some() => {
@@ -651,14 +694,7 @@ const PREPARING: &str = "正在检查游戏文件，完成后自动开始游戏�
 /// Off the window's own thread, so that the window goes on showing progress.
 #[tauri::command(async)]
 pub fn launch_game(st: State<'_, Arc<AppState>>) -> Result<String, String> {
-    {
-        let mut inner = st.inner.lock().unwrap();
-        if inner.launching {
-            return Err("正在执行其他操作，请稍候。".into());
-        }
-        inner.launching = true;
-        inner.error = false;
-    }
+    st.try_begin_launch()?;
     st.launch_progress.begin();
     let result = start_game(&st);
     st.inner.lock().unwrap().launching = false;
@@ -707,5 +743,39 @@ mod tests {
         // Assert
         assert_eq!(english, ["Xian Lv Qi Yuan 2 Setup", "Xian Lv Qi Yuan 2 Launcher"]);
         assert_eq!(chinese, ["仙侣奇缘2 安装程序", "仙侣奇缘2 启动器"]);
+    }
+
+    fn test_state() -> Arc<AppState> {
+        let root = std::env::temp_dir().join("xlqy-launcher-app-unit-test");
+        AppState::new(root.join("settings.json"), Mode::Normal, InstallPaths::under(&root))
+    }
+
+    #[test]
+    fn launch_is_refused_while_install_or_update_job_is_running() {
+        let st = test_state();
+        {
+            let mut inner = st.inner.lock().unwrap();
+            inner.busy = true;
+            inner.checking = false;
+        }
+        assert!(st.try_begin_launch().is_err());
+        assert!(!st.inner.lock().unwrap().launching);
+
+        // A pointer check on a slow link still permits starting an installed game.
+        st.inner.lock().unwrap().checking = true;
+        assert!(st.try_begin_launch().is_ok());
+        assert!(st.inner.lock().unwrap().launching);
+
+        // A second concurrent launch attempt is refused.
+        assert!(st.try_begin_launch().is_err());
+    }
+
+    #[test]
+    fn launcher_update_claim_blocks_overlapping_runs() {
+        let st = test_state();
+        assert!(st.try_claim_launcher_update());
+        assert!(!st.try_claim_launcher_update());
+        st.launcher_updating.store(false, Ordering::Release);
+        assert!(st.try_claim_launcher_update());
     }
 }

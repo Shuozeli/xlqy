@@ -88,13 +88,15 @@ function render(s) {
         ])
       : s.busy ? TF("${s.phase_zh}……", [M(s.phase_zh)]) : "—") + retrying;
   const play = $("play");
+  const wantsUpdate = !s.installed_version || (s.update_available && !s.running);
   play.textContent = T(!s.installed_version ? "安装游戏" : s.update_available && !s.running ? "更新并开始" : "开始游戏");
   // Root-key mismatch: no download can ever succeed with this launcher;
   // keep the message, never offer 安装/更新 again (an installed game still starts).
   if (s.root_mismatch && !s.installed_version) play.textContent = T("无法安装");
   // During the update check an installed game can start right away (a slow
-  // network must not hold the player back).
-  const playBusy = s.busy && !(s.checking && s.installed_version);
+  // network must not hold the player back), unless an update is already known
+  // and the button says "更新并开始" (never silently launch an outdated binary).
+  const playBusy = s.busy && !(s.checking && s.installed_version && !wantsUpdate);
   // While the game runs, 开始游戏 opens another game window (多开); an
   // update waits until every window is closed.
   play.disabled = playBusy || (s.root_mismatch && !s.installed_version);
@@ -216,6 +218,7 @@ async function chooseFiles() {
   }
   if (!paths.length) return;
   pendingLaunch = false;
+  launchEpoch += 1;
   await call("install_files", { paths });
 }
 
@@ -282,36 +285,55 @@ async function refresh() {
 }
 
 async function call(cmd, args) {
+  let ok = false;
   try {
     const result = await invoke(cmd, args);
     if (typeof result === "string") $("status").textContent = M(result);
+    ok = true;
   } catch (e) {
     $("status").textContent = M(String(e));
     $("status").classList.add("error");
   }
   refresh();
+  return ok;
 }
 
 let pendingLaunch = false;
+let launchEpoch = 0;
+let playInFlight = false;
 
 async function onPlay() {
-  const s = await invoke("get_state");
-  if (s.root_mismatch) return s.installed_version ? call("launch_game") : undefined;
-  if (s.busy) return s.checking && s.installed_version ? call("launch_game") : undefined;
-  // An update is refused while any game window runs: open one more window
-  // with the installed version instead.
-  if (!s.installed_version || (s.update_available && !s.running)) {
-    pendingLaunch = true;
-    return call("install_or_update");
+  if (playInFlight) return;
+  playInFlight = true;
+  try {
+    const s = await invoke("get_state");
+    if (s.root_mismatch) return s.installed_version ? call("launch_game") : undefined;
+    const wantsUpdate = !s.installed_version || (s.update_available && !s.running);
+    if (s.busy) {
+      return s.checking && s.installed_version && !wantsUpdate ? call("launch_game") : undefined;
+    }
+    // An update is refused while any game window runs: open one more window
+    // with the installed version instead.
+    if (wantsUpdate) {
+      const ok = await call("install_or_update");
+      if (ok) {
+        launchEpoch += 1;
+        pendingLaunch = true;
+      }
+      return ok;
+    }
+    return call("launch_game");
+  } finally {
+    playInFlight = false;
   }
-  return call("launch_game");
 }
 
 async function poll() {
+  const epoch = launchEpoch;
   const s = await invoke("get_state");
   render(s);
   askAboutFiles(s);
-  if (pendingLaunch && !s.busy) {
+  if (pendingLaunch && epoch === launchEpoch && !s.busy) {
     pendingLaunch = false;
     if (!s.error && s.installed_version) await call("launch_game");
   }
@@ -437,7 +459,11 @@ function bind() {
   $("play").addEventListener("click", onPlay);
   $("update").addEventListener("click", () => call("check_update"));
   $("repair").addEventListener("click", () => call("verify_repair"));
-  $("cancel").addEventListener("click", () => call("cancel"));
+  $("cancel").addEventListener("click", () => {
+    pendingLaunch = false;
+    launchEpoch += 1;
+    call("cancel");
+  });
   $("restart").addEventListener("click", () => call("restart_launcher"));
   $("locale").addEventListener("change", () => call("set_locale", { locale: $("locale").value }));
   $("setup-dir").addEventListener("input", scheduleCheck);
