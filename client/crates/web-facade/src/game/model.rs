@@ -66,6 +66,11 @@ pub struct GameState {
     pub(crate) pk_switch_timer_ms: Option<u64>,
     /// Source `m_LogoutTimer`: 退出 in a PK mode outside town counts down.
     pub(crate) logout_countdown: Option<xlqy_core::pk_mode::LogoutCountdown>,
+    pub(crate) ranking: super::RankingState,
+    pub(crate) feedback_answer: Option<String>,
+    pub(crate) open_panel_request: Option<String>,
+    pub(crate) enhance_prompt: Option<String>,
+    pub(crate) craft_prompt: Option<(u8, bool, String)>,
 }
 
 impl GameState {

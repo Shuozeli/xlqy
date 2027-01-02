@@ -1,0 +1,134 @@
+/* In-world HUD: cards over a full-screen canvas. */
+.world { position: fixed; inset: 0; }
+.world > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.hud { position: absolute; inset: 0; pointer-events: none; padding: calc(8px + var(--safe-top)) 8px calc(8px + var(--safe-bottom)); }
+.hud > * { pointer-events: auto; }
+.status-card {
+  position: absolute; top: calc(8px + var(--safe-top)); left: 8px; width: 184px; padding: 8px 10px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+}
+.status-card .who { display: flex; gap: 6px; align-items: center; color: var(--gold); font-size: 13px; }
+.mount-badge { margin-left: auto; padding: 0 5px; border-radius: 6px; border: 1px solid var(--jade); color: var(--jade); font-size: 10px; line-height: 15px; }
+.bar { position: relative; height: 12px; margin-top: 4px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); overflow: hidden; }
+.bar > i { position: absolute; inset: 0 auto 0 0; border-radius: 6px; }
+.bar.life > i { background: linear-gradient(180deg, #f07a6f, var(--life)); }
+.bar.mana > i { background: linear-gradient(180deg, #7fb0ff, var(--mana)); }
+.bar.exp { height: 3px; } .bar.exp > i { background: var(--exp); }
+.bar > span { position: relative; display: block; font-size: 9px; line-height: 12px; text-align: center; text-shadow: 0 1px 2px #000; }
+.map-pill {
+  position: absolute; top: calc(8px + var(--safe-top)); left: 200px; right: 72px; height: 30px; border-radius: 15px;
+  background: var(--panel); border: 1px solid var(--line); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px;
+}
+.target-card { position: absolute; top: calc(186px + var(--safe-top)); left: 8px; width: 184px; padding: 6px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+.menu-col { position: absolute; top: calc(44px + var(--safe-top)); right: 8px; display: flex; flex-direction: column; gap: 5px; }
+.menu-col button, .round {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.14), rgba(16, 24, 32, 0.90) 60%);
+  font-size: 12px; color: var(--text); padding: 0;
+}
+.chat-strip {
+  position: absolute; left: 60px; right: 72px; bottom: calc(var(--deck) + 98px + var(--safe-bottom));
+  max-height: 76px; overflow: hidden; display: flex; flex-direction: column-reverse; gap: 2px; font-size: 12px;
+  color: var(--text); text-shadow: 0 1px 2px #000; pointer-events: none;
+}
+.skills { position: absolute; right: 8px; bottom: calc(var(--deck) + var(--safe-bottom) - 4px); display: grid; grid-template-columns: repeat(5, 44px); gap: 6px; }
+.slot {
+  position: relative; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: rgba(16, 24, 32, 0.78);
+  font-size: 10px; color: var(--muted); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 0;
+}
+.slot canvas { position: static; width: 34px; height: 34px; }
+.slot.current { border-color: var(--jade); box-shadow: 0 0 0 1px var(--jade); }
+.slot .cd { position: absolute; inset: auto 0 0 0; background: rgba(0, 0, 0, 0.6); }
+.slot .qty { position: absolute; right: 3px; bottom: 1px; font-size: 10px; color: var(--text); }
+.items { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; }
+.deck { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--deck) + var(--safe-bottom)); pointer-events: none; }
+.deck > * { pointer-events: auto; }
+.stick { position: absolute; left: 20px; bottom: calc(20px + var(--safe-bottom)); width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.06), rgba(16,24,32,0.55)); border: 1px solid var(--line); touch-action: none; }
+.stick > i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3e1b0, #b8924a); box-shadow: 0 2px 8px rgba(0,0,0,0.5); }
+.actions-cluster { position: absolute; right: 16px; bottom: calc(18px + var(--safe-bottom)); width: 180px; height: 150px; }
+.actions-cluster .cast { position: absolute; right: 0; bottom: 0; width: 84px; height: 84px; border-radius: 50%; border: 2px solid var(--gold); background: radial-gradient(circle at 35% 30%, #ffe9b0, #c47a2c 70%); color: #2a1606; font-weight: 700; font-size: 16px; }
+.actions-cluster .round { position: absolute; width: 48px; height: 48px; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 72%; background: var(--panel-solid); border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; padding: 12px 14px calc(14px + var(--safe-bottom)); overflow-y: auto; z-index: 5; }
+.sheet header { display: flex; justify-content: space-between; align-items: center; color: var(--gold); margin-bottom: 8px; }
+.sheet .close { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: transparent; }
+.chat-input { position: absolute; left: 8px; right: 8px; bottom: calc(8px + var(--safe-bottom)); display: flex; gap: 8px; z-index: 6; }
+.chat-input input { flex: 1; height: 44px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel-solid); color: var(--text); padding: 0 14px; }
+.dialogue { z-index: 7; display: flex; flex-direction: column; overflow: hidden; }
+.dialogue > header { flex: none; }
+.dialogue-body { flex: 1; min-height: 0; overflow-y: auto; }
+.dialogue-footer { flex: none; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-top: 8px; }
+.afk-sheet { display: flex; flex-direction: column; overflow: hidden; }
+.afk-sheet > header { flex: none; }
+.afk-tabs { flex: none; display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.afk-tabs .chip { height: 28px; padding: 0 9px; font-size: 12px; }
+.afk-body { flex: 1; min-height: 0; overflow-y: auto; }
+.afk-footer { flex: none; display: flex; flex-direction: column; gap: 6px; padding-top: 8px; margin-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.afk-footer-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.afk-check-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 6px; }
+.afk-check, .afk-run-check { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; user-select: none; }
+.afk-check input, .afk-run-check input { width: 15px; height: 15px; accent-color: var(--jade); cursor: pointer; }
+.afk-run-check { font-weight: 600; color: var(--gold); }
+.afk-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dialogue .choice { display: block; width: 100%; text-align: left; margin-top: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--ink-2); }
+.toasts { position: absolute; left: 50%; top: calc(46px + var(--safe-top)); transform: translateX(-50%); display: flex; flex-direction: column; gap: 4px; align-items: center; pointer-events: none; z-index: 9; max-width: min(460px, 84%); }
+.toast { padding: 5px 12px; background: rgba(10, 14, 18, 0.86); border: 1px solid var(--line); border-radius: 10px; font-size: 12px; text-align: center; animation: toast-in 0.2s ease-out; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(6px); } }
+.tracker { position: absolute; top: calc(94px + var(--safe-top)); left: 8px; right: 72px; display: flex; gap: 6px; align-items: stretch; }
+.tracker-text { flex: 1; min-width: 0; text-align: left; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); display: flex; flex-direction: column; }
+.tracker-text b { color: var(--gold); font-size: 12px; }
+.tracker-text span { font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tracker .go { height: auto; border-color: var(--jade); color: var(--jade); }
+.quest { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--ink-2); display: flex; flex-direction: column; gap: 6px; }
+.quest header { display: flex; justify-content: space-between; color: var(--gold); margin: 0; }
+.quest p { margin: 0; font-size: 13px; }
+.quest[data-finished] { opacity: 0.55; }
+.menu-col button.on, .round.on { border-color: var(--jade); color: var(--jade); box-shadow: 0 0 10px rgba(95,211,176,0.4); }
+.tracker { flex-direction: column; }
+.tracker-go { display: flex; gap: 6px; flex-wrap: wrap; }
+.tracker-go .chip { height: 28px; padding: 0 10px; font-size: 12px; }
+.dialogue-text { white-space: pre-wrap; line-height: 1.6; }
+.quest select { height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--ink-2); color: var(--text); padding: 0 8px; }
+.menu-col { max-height: calc(100% - var(--deck) - 144px - var(--safe-top)); overflow-y: auto; scrollbar-width: none; }
+.menu-col button { flex: none; }
+.lite-banner { position: absolute; left: 8px; right: 72px; top: 28%; max-width: 440px; margin: 0 auto; display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--gold); border-radius: 12px; background: var(--panel-solid); font-size: 13px; z-index: 4; }
+.lite-banner .chip { flex: none; }
+.minimap-card, .minimap-toggle { display: none; }
+.bigmap-canvas {
+  position: static; inset: auto; display: block; width: 100%; height: auto; border-radius: 10px;
+  border: 1px solid var(--line); background: #141c24; cursor: crosshair; image-rendering: pixelated;
+}
+.map-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; font-size: 11px; color: var(--muted);
+}
+.map-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.map-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+/* Computers: panels stand at the side so the world stays visible, no joystick. */
+@media (min-width: 900px) {
+  .minimap-card {
+    display: flex; flex-direction: column; position: absolute; right: 112px; top: calc(8px + var(--safe-top));
+    width: 184px; padding: 6px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); z-index: 3;
+  }
+  .minimap-head { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--gold); margin-bottom: 4px; }
+  .minimap-head span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .minimap-btn { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--line); background: rgba(0,0,0,0.35); color: var(--text); font-size: 11px; padding: 0; line-height: 18px; }
+  .minimap-canvas { position: static; inset: auto; display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12); cursor: pointer; image-rendering: pixelated; }
+  .minimap-toggle { display: block; position: absolute; right: 112px; top: calc(8px + var(--safe-top)); z-index: 3; }
+  .menu-col { display: grid; grid-template-columns: repeat(2, 44px); gap: 6px; max-height: none; overflow: visible; }
+  .menu-col .menu-help { grid-column: span 2; width: 100%; height: 34px; border-radius: 17px; }
+  .sheet { left: auto; right: 112px; top: 52px; bottom: auto; width: 420px; max-height: calc(100% - 122px); border: 1px solid var(--line); border-radius: 14px; }
+  .dialogue { left: 50%; right: auto; top: auto; bottom: 90px; width: 560px; transform: translateX(-50%); }
+  .map-pill { right: auto; width: 230px; }
+  .tracker { right: auto; width: 320px; }
+  .target-card { left: 440px; top: calc(8px + var(--safe-top)); }
+  .chat-strip { left: 8px; right: auto; width: 372px; bottom: 12px; max-height: 130px; padding: 6px 8px; border-radius: 10px; background: rgba(10, 14, 18, 0.48); }
+  .chat-input { right: auto; width: 520px; }
+  .skills { right: 50%; bottom: 12px; transform: translateX(50%); grid-template-columns: repeat(10, 44px); }
+}
+@media (min-width: 900px) and (pointer: fine) {
+  .stick { display: none; }
+}
+
+.chat-input[data-hud="chat-input"] { flex-wrap: wrap; }
+.chat-input[data-hud="chat-input"] input { min-width: 0; }
+.chat-input[data-hud="chat-input"] input[name="chat"] { flex-basis: 100px; }
+.chat-input[data-hud="chat-input"] button { flex: none; }

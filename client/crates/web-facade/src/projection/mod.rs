@@ -8,6 +8,7 @@ mod afk;
 mod assistant_config;
 mod assistant_pages;
 mod celebration;
+mod extras;
 mod chat;
 #[cfg(test)]
 mod chat_tests;
@@ -41,6 +42,11 @@ pub use assistant_pages::{
 pub use celebration::{project_celebration, CelebrationView};
 pub use combat::{project_combat, ActorView, CombatView, HeroNoticeView, QuickSlotView};
 pub use create::{project_character_create, CharacterCreateView, ChoiceView};
+pub use extras::{
+    project_extras, CraftRecipeView, ExtrasView, RankingRowView, RankingView, ResourceNodeView,
+    TaskExtraView, V3EnchantView, V3MapRecView, V3RealmView, V3RecipeView, V3TitleView,
+    V3TowerRowView, V3View, VendingListingView, VendingView, VendingWordView,
+};
 pub use afk::{project_afk, AfkView};
 pub use log::{project_log, LogEntryView, LogView};
 pub use mailbox::{project_mailbox, MailboxView, REWARD_SEPARATOR};

@@ -8,13 +8,9 @@ impl WebClient {
         self.send_command(&ClientCommand::V3(V3ActionRequest::Status));
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn receive_guide_frame(&mut self, frame: &[u8]) {
-        self.game.v3 = xlqy_wire::decode_v3_frame(frame);
-        if self.game.v3.is_none() {
-            self.rejected_frames += 1;
-            self.game.notice(xlqy_core::tr!("地图信息读取失败，请刷新"));
-        }
-        self.revision = self.revision.wrapping_add(1);
+        self.receive_v3_frame(frame);
     }
 
     pub(crate) fn travel_by_scroll(&mut self, name: String) {

@@ -50,6 +50,12 @@ impl WebClient {
                 self.after_navigation(before);
                 return Some(S2cKind::MoveResult { x, y, accepted });
             }
+            S2cKind::RankingList { category, rows } => {
+                self.on_ranking_list(category, rows);
+            }
+            S2cKind::RankingFailed { category, .. } => {
+                self.on_ranking_failed(category);
+            }
             S2cKind::TaskPanel {
                 kind,
                 value,
@@ -128,6 +134,14 @@ impl WebClient {
                 self.record_fx(&event);
                 return Some(S2cKind::SkillPresentation(event));
             }
+            S2cKind::ScreenFade(fade) => {
+                if fade.requires_completion {
+                    self.outbox.push_back(xlqy_wire::encode_screen_fade_complete(
+                        &fade.interaction_id,
+                        &fade.fade_id,
+                    ));
+                }
+            }
             other => return Some(other),
         }
         self.after_navigation(before);
@@ -166,20 +180,14 @@ impl WebClient {
                     npc_id,
                 });
             }
+            TaskPanelKind::Shop => {}
             TaskPanelKind::Store => self.game.panel = Panel::Warehouse { npc_id },
-            // Panels this client does not draw yet must not fail silently.
-            other => {
-                let label = match other {
-                    TaskPanelKind::TopTen => xlqy_core::tr!("排行榜"),
-                    TaskPanelKind::Equipment => xlqy_core::tr!("装备"),
-                    TaskPanelKind::Help => xlqy_core::tr!("帮助"),
-                    TaskPanelKind::Revive => xlqy_core::tr!("复活"),
-                    TaskPanelKind::RevivePet => xlqy_core::tr!("宠物复活"),
-                    TaskPanelKind::TamePet => xlqy_core::tr!("驯服宠物"),
-                    _ => xlqy_core::tr!("该功能"),
-                };
-                self.game.notice(xlqy_core::tr!(fmt "{label}界面暂未开放"));
-            }
+            TaskPanelKind::TopTen => self.ranking_open(0),
+            TaskPanelKind::Equipment => self.game.open_panel_request = Some("character".into()),
+            TaskPanelKind::Help => self.game.open_panel_request = Some("help".into()),
+            TaskPanelKind::Revive => self.game.open_panel_request = Some("revive".into()),
+            TaskPanelKind::RevivePet => self.game.open_panel_request = Some("revive-pet".into()),
+            TaskPanelKind::TamePet => self.game.open_panel_request = Some("tame-pet".into()),
         }
     }
 

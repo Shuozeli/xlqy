@@ -1,0 +1,6372 @@
+[
+{
+"id": "mob00",
+"kind": "mob",
+"items": [
+[
+"大凶徒",
+"大凶徒"
+],
+[
+"三凶徒",
+"三凶徒"
+],
+[
+"四凶徒",
+"四凶徒"
+],
+[
+"九尾狐",
+"九尾狐"
+],
+[
+"乱木",
+"乱木"
+],
+[
+"人头妖",
+"人头妖"
+],
+[
+"万年树妖",
+"万年树妖"
+],
+[
+"八卦冰阵",
+"八卦冰阵"
+],
+[
+"八卦火阵",
+"八卦火阵"
+],
+[
+"八卦疾雷阵",
+"八卦疾雷阵"
+],
+[
+"冰之守护",
+"冰之守护"
+],
+[
+"大力羊魔",
+"大力羊魔"
+]
+]
+},
+{
+"id": "mob01",
+"kind": "mob",
+"items": [
+[
+"媚影狐妖",
+"媚影狐妖"
+],
+[
+"巨斧熊魔",
+"巨斧熊魔"
+],
+[
+"幽冥象魔",
+"幽冥象魔"
+],
+[
+"幽冥鬼王",
+"幽冥鬼王"
+],
+[
+"火之守护",
+"火之守护"
+],
+[
+"牛头卫士",
+"牛头卫士"
+],
+[
+"罗刹鬼",
+"罗刹鬼"
+],
+[
+"羊头卫士",
+"羊头卫士"
+],
+[
+"荆刺猪王",
+"荆刺猪王"
+],
+[
+"血刀魔卫",
+"血刀魔卫"
+],
+[
+"血狼魔王",
+"血狼魔王"
+],
+[
+"邪灵猪仙",
+"邪灵猪仙"
+]
+]
+},
+{
+"id": "mob02",
+"kind": "mob",
+"items": [
+[
+"邪魔龙神",
+"邪魔龙神"
+],
+[
+"金铠牛神",
+"金铠牛神"
+],
+[
+"铁翼寒鹰",
+"铁翼寒鹰"
+],
+[
+"银铠牛神",
+"银铠牛神"
+],
+[
+"雷之守护",
+"雷之守护"
+],
+[
+"骷髅武士",
+"骷髅武士"
+],
+[
+"兽王",
+"兽王"
+],
+[
+"刀隼",
+"刀隼"
+],
+[
+"厉鬼",
+"厉鬼"
+],
+[
+"厚土",
+"厚土"
+],
+[
+"古岩精",
+"古岩精"
+],
+[
+"吊睛斑额虎",
+"吊睛斑额虎"
+]
+]
+},
+{
+"id": "mob03",
+"kind": "mob",
+"items": [
+[
+"四角鹿",
+"四角鹿"
+],
+[
+"夜叉",
+"夜叉"
+],
+[
+"大马蜂",
+"大马蜂"
+],
+[
+"大鳄鱼",
+"大鳄鱼"
+],
+[
+"小妖精",
+"小妖精"
+],
+[
+"尸刀鬼魅",
+"尸刀鬼魅"
+],
+[
+"护宝小妖",
+"护宝小妖"
+],
+[
+"控灵巫师",
+"控灵巫师"
+],
+[
+"斑纹虎",
+"斑纹虎"
+],
+[
+"无头战魔",
+"无头战魔"
+],
+[
+"无支祁",
+"无支祁"
+],
+[
+"木魈",
+"木魈"
+]
+]
+},
+{
+"id": "mob04",
+"kind": "mob",
+"items": [
+[
+"枯木花妖",
+"枯木花妖"
+],
+[
+"灰猛熊",
+"灰猛熊"
+],
+[
+"山鸡",
+"山鸡"
+],
+[
+"野兔",
+"野兔"
+],
+[
+"野猪",
+"野猪"
+],
+[
+"猪八戒",
+"猪八戒"
+],
+[
+"猪精",
+"猪精"
+],
+[
+"红眼魅",
+"红眼魅"
+],
+[
+"红蚂蚁",
+"红蚂蚁"
+],
+[
+"虾将",
+"虾将"
+],
+[
+"蛙魔",
+"蛙魔"
+],
+[
+"蟹魔将",
+"蟹魔将"
+]
+]
+},
+{
+"id": "mob05",
+"kind": "mob",
+"items": [
+[
+"蟾蜍妖",
+"蟾蜍妖"
+],
+[
+"野山羊",
+"野山羊"
+],
+[
+"野猴子",
+"野猴子"
+],
+[
+"锤象魔",
+"锤象魔"
+],
+[
+"雷兽",
+"雷兽"
+],
+[
+"青狗妖",
+"青狗妖"
+],
+[
+"魔物",
+"魔物"
+],
+[
+"魔界守门犬",
+"魔界守门犬"
+],
+[
+"黑熊精",
+"黑熊精"
+],
+[
+"多目狼蛛",
+"多目狼蛛"
+],
+[
+"眼镜蛇",
+"眼镜蛇"
+],
+[
+"竹叶青",
+"竹叶青"
+]
+]
+},
+{
+"id": "mob06",
+"kind": "mob",
+"items": [
+[
+"螳螂",
+"螳螂"
+],
+[
+"赤蜈蚣",
+"赤蜈蚣"
+],
+[
+"蝎子",
+"蝎子"
+],
+[
+"刺猬",
+"刺猬"
+],
+[
+"红蝴蝶",
+"红蝴蝶"
+],
+[
+"毒蟾蜍",
+"毒蟾蜍"
+],
+[
+"蜗牛",
+"蜗牛"
+],
+[
+"八爪鱼",
+"八爪鱼"
+],
+[
+"虎王",
+"虎王"
+],
+[
+"黑寡妇",
+"黑寡妇"
+],
+[
+"蓝毒蛙",
+"蓝毒蛙"
+],
+[
+"冰熊",
+"冰熊"
+]
+]
+},
+{
+"id": "mob07",
+"kind": "mob",
+"items": [
+[
+"蟒蛇王",
+"蟒蛇王"
+],
+[
+"影豹",
+"影豹"
+],
+[
+"花斑虎",
+"花斑虎"
+],
+[
+"花蝴蝶",
+"花蝴蝶"
+],
+[
+"乌龟",
+"乌龟"
+],
+[
+"巨蝠妖",
+"巨蝠妖"
+],
+[
+"虫精",
+"虫精"
+],
+[
+"人参果",
+"人参果"
+],
+[
+"七彩水母",
+"七彩水母"
+],
+[
+"鳐",
+"鳐"
+],
+[
+"小飞鱼",
+"小飞鱼"
+],
+[
+"从从",
+"从从"
+]
+]
+},
+{
+"id": "mob08",
+"kind": "mob",
+"items": [
+[
+"吸血蝙蝠",
+"吸血蝙蝠"
+],
+[
+"吸血蝠王",
+"吸血蝠王"
+],
+[
+"幻影蝙蝠",
+"幻影蝙蝠"
+],
+[
+"蝙蝠",
+"蝙蝠"
+],
+[
+"飞天蝙蝠",
+"飞天蝙蝠"
+],
+[
+"毒刺兰",
+"毒刺兰"
+],
+[
+"血祭葵",
+"血祭葵"
+],
+[
+"野狗",
+"野狗"
+],
+[
+"食人花",
+"食人花"
+],
+[
+"食人草",
+"食人草"
+],
+[
+"雪貂",
+"雪貂"
+],
+[
+"剧毒蜂",
+"剧毒蜂"
+]
+]
+},
+{
+"id": "mob09",
+"kind": "mob",
+"items": [
+[
+"毒蜂",
+"毒蜂"
+],
+[
+"毒蜂王",
+"毒蜂王"
+],
+[
+"蜜蜂",
+"蜜蜂"
+],
+[
+"嗜血蝎子王",
+"嗜血蝎子王"
+],
+[
+"狂牛",
+"狂牛"
+],
+[
+"独角仙",
+"独角仙"
+],
+[
+"白蚂蚁",
+"白蚂蚁"
+],
+[
+"金龟子",
+"金龟子"
+],
+[
+"黑蚂蚁",
+"黑蚂蚁"
+],
+[
+"火蟾精",
+"火蟾精"
+],
+[
+"水草",
+"水草"
+],
+[
+"黑暗龙女",
+"黑暗龙女"
+]
+]
+},
+{
+"id": "mob10",
+"kind": "mob",
+"items": [
+[
+"山妖",
+"山妖"
+],
+[
+"山神",
+"山神"
+],
+[
+"火岩精",
+"火岩精"
+],
+[
+"石藤怪",
+"石藤怪"
+],
+[
+"蓝蝴蝶",
+"蓝蝴蝶"
+],
+[
+"凤头鹦鹉",
+"凤头鹦鹉"
+],
+[
+"呆头鸭",
+"呆头鸭"
+],
+[
+"胖胖鸟",
+"胖胖鸟"
+],
+[
+"千年龙蜕",
+"千年龙蜕"
+],
+[
+"拾骨骷髅",
+"拾骨骷髅"
+],
+[
+"流星骷髅",
+"流星骷髅"
+],
+[
+"鬼火骷髅",
+"鬼火骷髅"
+]
+]
+},
+{
+"id": "mob11",
+"kind": "mob",
+"items": [
+[
+"毒魅儿",
+"毒魅儿"
+],
+[
+"水蓝妖蛛",
+"水蓝妖蛛"
+],
+[
+"金甲魔蛛",
+"金甲魔蛛"
+],
+[
+"土狼",
+"土狼"
+],
+[
+"影狼",
+"影狼"
+],
+[
+"火狐妖",
+"火狐妖"
+],
+[
+"狐狸",
+"狐狸"
+],
+[
+"白狼",
+"白狼"
+],
+[
+"巫毒象魔",
+"巫毒象魔"
+],
+[
+"白熊",
+"白熊"
+],
+[
+"金甲牛头怪",
+"金甲牛头怪"
+],
+[
+"鹰身女妖",
+"鹰身女妖"
+]
+]
+},
+{
+"id": "mob12",
+"kind": "mob",
+"items": [
+[
+"黑熊",
+"黑熊"
+],
+[
+"凶狼怪",
+"凶狼怪"
+],
+[
+"鹿角怪",
+"鹿角怪"
+],
+[
+"狮面兽王",
+"狮面兽王"
+],
+[
+"花斑豹",
+"花斑豹"
+],
+[
+"蜥蜴",
+"蜥蜴"
+],
+[
+"无头魔甲妖",
+"无头魔甲妖"
+],
+[
+"食人妖女",
+"食人妖女"
+],
+[
+"凶僧",
+"凶僧"
+],
+[
+"猎鹰",
+"猎鹰"
+],
+[
+"黑鹰",
+"黑鹰"
+],
+[
+"血幽魂",
+"血幽魂"
+]
+]
+},
+{
+"id": "mob13",
+"kind": "mob",
+"items": [
+[
+"浣熊",
+"浣熊"
+],
+[
+"猎豹",
+"猎豹"
+],
+[
+"野象",
+"野象"
+],
+[
+"金钱豹",
+"金钱豹"
+],
+[
+"河马",
+"河马"
+],
+[
+"独角妖鳄",
+"独角妖鳄"
+],
+[
+"猛鳄",
+"猛鳄"
+],
+[
+"绿皮鳄",
+"绿皮鳄"
+],
+[
+"食人鳄",
+"食人鳄"
+],
+[
+"巡湖虾兵",
+"巡湖虾兵"
+],
+[
+"金鱼妖",
+"金鱼妖"
+],
+[
+"青鱼妖",
+"青鱼妖"
+]
+]
+},
+{
+"id": "mob14",
+"kind": "mob",
+"items": [
+[
+"龟丞相",
+"龟丞相"
+],
+[
+"白虎",
+"白虎"
+],
+[
+"黑虎",
+"黑虎"
+],
+[
+"血爪妖",
+"血爪妖"
+],
+[
+"土魔",
+"土魔"
+],
+[
+"小金猪",
+"小金猪"
+],
+[
+"易水",
+"易水"
+],
+[
+"木魔",
+"木魔"
+],
+[
+"水魔",
+"水魔"
+],
+[
+"火魔",
+"火魔"
+],
+[
+"炽火",
+"炽火"
+],
+[
+"烈金",
+"烈金"
+]
+]
+},
+{
+"id": "mob15",
+"kind": "mob",
+"items": [
+[
+"焦土",
+"焦土"
+],
+[
+"金魔",
+"金魔"
+],
+[
+"青木",
+"青木"
+],
+[
+"万年草精",
+"万年草精"
+],
+[
+"三生石",
+"三生石"
+],
+[
+"乱葬岗",
+"乱葬岗"
+],
+[
+"二凶徒",
+"二凶徒"
+],
+[
+"公告栏1",
+"公告栏1"
+],
+[
+"公告栏2",
+"公告栏2"
+],
+[
+"守阵一族--万象",
+"守阵一族--万象"
+],
+[
+"守阵一族--地星",
+"守阵一族--地星"
+],
+[
+"守阵一族--天星",
+"守阵一族--天星"
+]
+]
+},
+{
+"id": "mob16",
+"kind": "mob",
+"items": [
+[
+"守阵一族--宝星",
+"守阵一族--宝星"
+],
+[
+"守阵一族--罗刹",
+"守阵一族--罗刹"
+],
+[
+"遗落宝箱",
+"遗落宝箱"
+],
+[
+"凶尸",
+"凶尸"
+],
+[
+"原界之门",
+"原界之门"
+],
+[
+"古岩精的宝箱",
+"古岩精的宝箱"
+],
+[
+"吞金",
+"吞金"
+],
+[
+"大酒坛",
+"大酒坛"
+],
+[
+"妖道",
+"妖道"
+],
+[
+"守卫虾兵",
+"守卫虾兵"
+],
+[
+"尸鬼魔人",
+"尸鬼魔人"
+],
+[
+"山羊",
+"山羊"
+]
+]
+},
+{
+"id": "mob17",
+"kind": "mob",
+"items": [
+[
+"并蒂莲",
+"并蒂莲"
+],
+[
+"强盗",
+"强盗"
+],
+[
+"摄魂魔",
+"摄魂魔"
+],
+[
+"收魂鸟",
+"收魂鸟"
+],
+[
+"断狱无常",
+"断狱无常"
+],
+[
+"树精",
+"树精"
+],
+[
+"毒瘟魔蛟",
+"毒瘟魔蛟"
+],
+[
+"灭寂果",
+"灭寂果"
+],
+[
+"炼火",
+"炼火"
+],
+[
+"炼狱魔神",
+"炼狱魔神"
+],
+[
+"炼魂",
+"炼魂"
+],
+[
+"烟魔",
+"烟魔"
+]
+]
+},
+{
+"id": "mob18",
+"kind": "mob",
+"items": [
+[
+"缚魂塔",
+"缚魂塔"
+],
+[
+"莲花",
+"莲花"
+],
+[
+"蓝灵兽",
+"蓝灵兽"
+],
+[
+"血灵食",
+"血灵食"
+],
+[
+"血腥冥鬼",
+"血腥冥鬼"
+],
+[
+"血魔",
+"血魔"
+],
+[
+"西山老妖",
+"西山老妖"
+],
+[
+"象魔的宝箱",
+"象魔的宝箱"
+],
+[
+"赤水",
+"赤水"
+],
+[
+"赤魔侯",
+"赤魔侯"
+],
+[
+"马贼",
+"马贼"
+],
+[
+"驯鹿",
+"驯鹿"
+]
+]
+},
+{
+"id": "mob19",
+"kind": "mob",
+"items": [
+[
+"鬼见愁",
+"鬼见愁"
+],
+[
+"魔人手下",
+"魔人手下"
+],
+[
+"魔猴崽",
+"魔猴崽"
+],
+[
+"魔盗",
+"魔盗"
+],
+[
+"鳄鱼精",
+"鳄鱼精"
+],
+[
+"癞蛤蟆",
+"癞蛤蟆"
+],
+[
+"蝮蛇",
+"蝮蛇"
+],
+[
+"绿毒蛙",
+"绿毒蛙"
+],
+[
+"玉兔",
+"玉兔"
+],
+[
+"仙灵兽",
+"仙灵兽"
+],
+[
+"哮天犬",
+"哮天犬"
+],
+[
+"青翼蝠王",
+"青翼蝠王"
+]
+]
+},
+{
+"id": "mob20",
+"kind": "mob",
+"items": [
+[
+"三叶花魔",
+"三叶花魔"
+],
+[
+"千年古藤",
+"千年古藤"
+],
+[
+"巨斧强盗",
+"巨斧强盗"
+],
+[
+"独眼盗贼",
+"独眼盗贼"
+],
+[
+"石锤盗贼",
+"石锤盗贼"
+],
+[
+"蒙面大盗",
+"蒙面大盗"
+],
+[
+"金匙盗贼",
+"金匙盗贼"
+],
+[
+"金锤盗贼",
+"金锤盗贼"
+],
+[
+"杀人蜂",
+"杀人蜂"
+],
+[
+"狩猎毒蜂王",
+"狩猎毒蜂王"
+],
+[
+"疯羊",
+"疯羊"
+],
+[
+"蝎子王",
+"蝎子王"
+]
+]
+},
+{
+"id": "mob21",
+"kind": "mob",
+"items": [
+[
+"蛇精",
+"蛇精"
+],
+[
+"诅咒火蟾精",
+"诅咒火蟾精"
+],
+[
+"田螺",
+"田螺"
+],
+[
+"螃蟹",
+"螃蟹"
+],
+[
+"龙女",
+"龙女"
+],
+[
+"龙虾",
+"龙虾"
+],
+[
+"岩魔",
+"岩魔"
+],
+[
+"石金刚",
+"石金刚"
+],
+[
+"七彩锦鸡",
+"七彩锦鸡"
+],
+[
+"锦鸡",
+"锦鸡"
+],
+[
+"玲珑兔",
+"玲珑兔"
+],
+[
+"玉桂兔",
+"玉桂兔"
+]
+]
+},
+{
+"id": "mob22",
+"kind": "mob",
+"items": [
+[
+"龙蜕",
+"龙蜕"
+],
+[
+"暗灵恶骨",
+"暗灵恶骨"
+],
+[
+"邪恶骨魔",
+"邪恶骨魔"
+],
+[
+"骷髅将军",
+"骷髅将军"
+],
+[
+"石化毒蛛王",
+"石化毒蛛王"
+],
+[
+"火狼",
+"火狼"
+],
+[
+"地狱将军",
+"地狱将军"
+],
+[
+"巨斧熊妖",
+"巨斧熊妖"
+],
+[
+"幽冥血王",
+"幽冥血王"
+],
+[
+"无头刑天",
+"无头刑天"
+],
+[
+"索命无常",
+"索命无常"
+],
+[
+"羊角大仙",
+"羊角大仙"
+]
+]
+},
+{
+"id": "mob23",
+"kind": "mob",
+"items": [
+[
+"赤影狼魔",
+"赤影狼魔"
+],
+[
+"金甲牛神",
+"金甲牛神"
+],
+[
+"黑猪将军",
+"黑猪将军"
+],
+[
+"灰熊",
+"灰熊"
+],
+[
+"镇灵花妖",
+"镇灵花妖"
+],
+[
+"食人妖魔",
+"食人妖魔"
+],
+[
+"魔石怪",
+"魔石怪"
+],
+[
+"鹏魔王",
+"鹏魔王"
+],
+[
+"黑熊王",
+"黑熊王"
+],
+[
+"大力象魔",
+"大力象魔"
+],
+[
+"巨斧牛魔",
+"巨斧牛魔"
+],
+[
+"巨爪熊怪",
+"巨爪熊怪"
+]
+]
+},
+{
+"id": "mob24",
+"kind": "mob",
+"items": [
+[
+"弯刀象魔",
+"弯刀象魔"
+],
+[
+"毒根妖",
+"毒根妖"
+],
+[
+"狐妖",
+"狐妖"
+],
+[
+"猪烈刚",
+"猪烈刚"
+],
+[
+"石锤象魔",
+"石锤象魔"
+],
+[
+"蝠翼鬼王",
+"蝠翼鬼王"
+],
+[
+"象魔巫师",
+"象魔巫师"
+],
+[
+"柳鬼",
+"柳鬼"
+],
+[
+"白豹",
+"白豹"
+],
+[
+"血眼豹王",
+"血眼豹王"
+],
+[
+"豹王",
+"豹王"
+],
+[
+"雪熊",
+"雪熊"
+]
+]
+},
+{
+"id": "mob25",
+"kind": "mob",
+"items": [
+[
+"黑豹",
+"黑豹"
+],
+[
+"双斧猪妖",
+"双斧猪妖"
+],
+[
+"大力狼魔",
+"大力狼魔"
+],
+[
+"女狐妖",
+"女狐妖"
+],
+[
+"巨斧恶鬼头领",
+"巨斧恶鬼头领"
+],
+[
+"狼牙猪妖",
+"狼牙猪妖"
+],
+[
+"男狼妖",
+"男狼妖"
+],
+[
+"白猪妖",
+"白猪妖"
+],
+[
+"血刀猪妖",
+"血刀猪妖"
+],
+[
+"野猪怪",
+"野猪怪"
+],
+[
+"金斧牛怪",
+"金斧牛怪"
+],
+[
+"黑狼妖",
+"黑狼妖"
+]
+]
+},
+{
+"id": "mob26",
+"kind": "mob",
+"items": [
+[
+"黑猪妖",
+"黑猪妖"
+],
+[
+"兰芷仙",
+"兰芷仙"
+],
+[
+"刀魔隼",
+"刀魔隼"
+],
+[
+"千年树妖",
+"千年树妖"
+],
+[
+"古木精",
+"古木精"
+],
+[
+"毒火蝎精",
+"毒火蝎精"
+],
+[
+"牛头妖人",
+"牛头妖人"
+],
+[
+"走路草",
+"走路草"
+],
+[
+"野菊精",
+"野菊精"
+],
+[
+"鹰爪翼人",
+"鹰爪翼人"
+],
+[
+"鹿角魔人",
+"鹿角魔人"
+],
+[
+"麦草精",
+"麦草精"
+]
+]
+},
+{
+"id": "mob27",
+"kind": "mob",
+"items": [
+[
+"剪刀羊精",
+"剪刀羊精"
+],
+[
+"地府牛头妖",
+"地府牛头妖"
+],
+[
+"地府青羊魔",
+"地府青羊魔"
+],
+[
+"巨斧牛头怪",
+"巨斧牛头怪"
+],
+[
+"无头行尸",
+"无头行尸"
+],
+[
+"游魂",
+"游魂"
+],
+[
+"石化僵尸",
+"石化僵尸"
+],
+[
+"索命白无常",
+"索命白无常"
+],
+[
+"羊角流星",
+"羊角流星"
+],
+[
+"银甲牛神",
+"银甲牛神"
+],
+[
+"青面羊魔",
+"青面羊魔"
+],
+[
+"六角魔牛",
+"六角魔牛"
+]
+]
+},
+{
+"id": "mob28",
+"kind": "mob",
+"items": [
+[
+"影狼妖",
+"影狼妖"
+],
+[
+"桃树精",
+"桃树精"
+],
+[
+"毒蝎精",
+"毒蝎精"
+],
+[
+"火狼精",
+"火狼精"
+],
+[
+"红发响马",
+"红发响马"
+],
+[
+"红衣响马",
+"红衣响马"
+],
+[
+"野蝎子",
+"野蝎子"
+],
+[
+"三色花妖",
+"三色花妖"
+],
+[
+"巨斧怪人",
+"巨斧怪人"
+],
+[
+"暗影山猫",
+"暗影山猫"
+],
+[
+"枯藤妖王",
+"枯藤妖王"
+],
+[
+"毒蜂精",
+"毒蜂精"
+]
+]
+},
+{
+"id": "mob29",
+"kind": "mob",
+"items": [
+[
+"独木怪人",
+"独木怪人"
+],
+[
+"狼犬妖",
+"狼犬妖"
+],
+[
+"相思藤",
+"相思藤"
+],
+[
+"雉鸡怪",
+"雉鸡怪"
+],
+[
+"半妖鳄",
+"半妖鳄"
+],
+[
+"巨蛙水妖",
+"巨蛙水妖"
+],
+[
+"火蟾妖",
+"火蟾妖"
+],
+[
+"百年人蛇",
+"百年人蛇"
+],
+[
+"蜘蛛妖女",
+"蜘蛛妖女"
+],
+[
+"血蜥蜴",
+"血蜥蜴"
+],
+[
+"无名水魔",
+"无名水魔"
+],
+[
+"洞庭龙女",
+"洞庭龙女"
+]
+]
+},
+{
+"id": "mob30",
+"kind": "mob",
+"items": [
+[
+"湖底蛟怪",
+"湖底蛟怪"
+],
+[
+"火龙蛟",
+"火龙蛟"
+],
+[
+"绿毛水龟",
+"绿毛水龟"
+],
+[
+"飞鱼",
+"飞鱼"
+],
+[
+"龙虾妖",
+"龙虾妖"
+],
+[
+"龟甲武士",
+"龟甲武士"
+],
+[
+"双锤牛头怪",
+"双锤牛头怪"
+],
+[
+"吊睛虎",
+"吊睛虎"
+],
+[
+"土匪",
+"土匪"
+],
+[
+"石傀儡",
+"石傀儡"
+],
+[
+"羊头妖人",
+"羊头妖人"
+],
+[
+"虫怪",
+"虫怪"
+]
+]
+},
+{
+"id": "mob31",
+"kind": "mob",
+"items": [
+[
+"衡山匪王",
+"衡山匪王"
+],
+[
+"金身虎王",
+"金身虎王"
+],
+[
+"镇山虎",
+"镇山虎"
+],
+[
+"冤魂",
+"冤魂"
+],
+[
+"凶鬼屠魔",
+"凶鬼屠魔"
+],
+[
+"尸刀鬼",
+"尸刀鬼"
+],
+[
+"巨狰魔",
+"巨狰魔"
+],
+[
+"无头战甲魔",
+"无头战甲魔"
+],
+[
+"无头鬼煞",
+"无头鬼煞"
+],
+[
+"白骨女妖",
+"白骨女妖"
+],
+[
+"石皮鬼煞",
+"石皮鬼煞"
+],
+[
+"腐尸将军",
+"腐尸将军"
+]
+]
+},
+{
+"id": "mob32",
+"kind": "mob",
+"items": [
+[
+"赤发鬼",
+"赤发鬼"
+],
+[
+"赤发鬼王",
+"赤发鬼王"
+],
+[
+"阴无常",
+"阴无常"
+],
+[
+"黑暗骨魔",
+"黑暗骨魔"
+],
+[
+"迷宫小妖",
+"迷宫小妖"
+],
+[
+"仙花",
+"仙花"
+],
+[
+"坟墓",
+"坟墓"
+],
+[
+"幽冥侍卫",
+"幽冥侍卫"
+],
+[
+"幽冥战将",
+"幽冥战将"
+],
+[
+"幽冥鬼众",
+"幽冥鬼众"
+],
+[
+"杨树",
+"杨树"
+],
+[
+"柳树",
+"柳树"
+]
+]
+},
+{
+"id": "mob33",
+"kind": "mob",
+"items": [
+[
+"桃树",
+"桃树"
+],
+[
+"梧桐",
+"梧桐"
+],
+[
+"榆树",
+"榆树"
+],
+[
+"短柳",
+"短柳"
+],
+[
+"矮杨树",
+"矮杨树"
+],
+[
+"绿杨",
+"绿杨"
+],
+[
+"茶树",
+"茶树"
+],
+[
+"荒废的农田",
+"荒废的农田"
+],
+[
+"钥匙孔",
+"钥匙孔"
+],
+[
+"颜桃树",
+"颜桃树"
+],
+[
+"鸭",
+"鸭"
+],
+[
+"鸡",
+"鸡"
+]
+]
+},
+{
+"id": "mob34",
+"kind": "mob",
+"items": [
+[
+"猪",
+"猪"
+],
+[
+"猫",
+"猫"
+],
+[
+"老虎",
+"老虎"
+],
+[
+"豹子",
+"豹子"
+],
+[
+"棕熊",
+"棕熊"
+],
+[
+"黑猩猩",
+"黑猩猩"
+],
+[
+"扬子鳄",
+"扬子鳄"
+],
+[
+"犀牛",
+"犀牛"
+],
+[
+"巨象",
+"巨象"
+],
+[
+"红蜘蛛",
+"红蜘蛛"
+],
+[
+"白蜥蜴",
+"白蜥蜴"
+],
+[
+"华南虎",
+"华南虎"
+]
+]
+},
+{
+"id": "mob35",
+"kind": "mob",
+"items": [
+[
+"蓝魔鳄",
+"蓝魔鳄"
+],
+[
+"绿魔鳄",
+"绿魔鳄"
+],
+[
+"红魔鳄",
+"红魔鳄"
+],
+[
+"熊王",
+"熊王"
+],
+[
+"团团",
+"团团"
+],
+[
+"企鹅",
+"企鹅"
+],
+[
+"斑点狗",
+"斑点狗"
+],
+[
+"波斯猫",
+"波斯猫"
+],
+[
+"小猪",
+"小猪"
+],
+[
+"鹦鹉",
+"鹦鹉"
+],
+[
+"大猩猩",
+"大猩猩"
+],
+[
+"疾步龙",
+"疾步龙"
+]
+]
+},
+{
+"id": "mob36",
+"kind": "mob",
+"items": [
+[
+"金毛鸭",
+"金毛鸭"
+],
+[
+"双尾浣熊",
+"双尾浣熊"
+],
+[
+"梅花鹿",
+"梅花鹿"
+],
+[
+"五彩花翎",
+"五彩花翎"
+],
+[
+"西施犬",
+"西施犬"
+],
+[
+"吉祥猪",
+"吉祥猪"
+],
+[
+"噬炎鸟",
+"噬炎鸟"
+],
+[
+"冥光狼",
+"冥光狼"
+],
+[
+"幻月兔",
+"幻月兔"
+],
+[
+"扣扣",
+"扣扣"
+],
+[
+"雪刃虎",
+"雪刃虎"
+],
+[
+"红斗篷",
+"红斗篷"
+]
+]
+},
+{
+"id": "mob37",
+"kind": "mob",
+"items": [
+[
+"齐天大圣",
+"齐天大圣"
+],
+[
+"腐骨恶灵",
+"腐骨恶灵"
+],
+[
+"炙岩魔",
+"炙岩魔"
+],
+[
+"骷髅战魂",
+"骷髅战魂"
+],
+[
+"稚火龙",
+"稚火龙"
+],
+[
+"盘丝仙子",
+"盘丝仙子"
+],
+[
+"万毒蝎王",
+"万毒蝎王"
+],
+[
+"玄武地精",
+"玄武地精"
+],
+[
+"冥海龙女",
+"冥海龙女"
+]
+]
+},
+{
+"id": "npc00",
+"kind": "npc",
+"items": [
+[
+"李继富",
+"李继富"
+],
+[
+"假虞定国",
+"假虞定国"
+],
+[
+"刑无量",
+"刑无量"
+],
+[
+"华仁",
+"华仁"
+],
+[
+"华府家",
+"华府家"
+],
+[
+"强盗无踪",
+"强盗无踪"
+],
+[
+"焦二",
+"焦二"
+],
+[
+"白特",
+"白特"
+],
+[
+"盖喜",
+"盖喜"
+],
+[
+"无聊怪",
+"无聊怪"
+],
+[
+"冬之幻灵",
+"冬之幻灵"
+],
+[
+"天兵千夫长",
+"天兵千夫长"
+]
+]
+},
+{
+"id": "npc01",
+"kind": "npc",
+"items": [
+[
+"美女/002",
+"美女/002（五行山使者、彩依、百华仙子）"
+],
+[
+"美女/003",
+"美女/003（紫薇仙子、紫霞）"
+],
+[
+"美女/004",
+"美女/004（凌波仙子、红拂）"
+],
+[
+"伏魔队员",
+"伏魔队员"
+],
+[
+"兰溪子的椅子",
+"兰溪子的椅子"
+],
+[
+"冷铁鸣",
+"冷铁鸣"
+],
+[
+"华大猛",
+"华大猛"
+],
+[
+"卫兵",
+"卫兵"
+],
+[
+"唐四",
+"唐四"
+],
+[
+"太湖龙王",
+"太湖龙王"
+],
+[
+"山贼",
+"山贼"
+],
+[
+"常娥道姑",
+"常娥道姑"
+]
+]
+},
+{
+"id": "npc02",
+"kind": "npc",
+"items": [
+[
+"张逞",
+"张逞"
+],
+[
+"张遗",
+"张遗"
+],
+[
+"文丑丑",
+"文丑丑"
+],
+[
+"无赖张四",
+"无赖张四"
+],
+[
+"无赖肥五",
+"无赖肥五"
+],
+[
+"曹正",
+"曹正"
+],
+[
+"月之魂",
+"月之魂"
+],
+[
+"朱妮",
+"朱妮"
+],
+[
+"李旺年",
+"李旺年"
+],
+[
+"杜员外",
+"杜员外"
+],
+[
+"杨玉欢",
+"杨玉欢"
+],
+[
+"杨衡",
+"杨衡"
+]
+]
+},
+{
+"id": "npc03",
+"kind": "npc",
+"items": [
+[
+"樵夫周",
+"樵夫周"
+],
+[
+"武梦回",
+"武梦回"
+],
+[
+"清瑶公主",
+"清瑶公主"
+],
+[
+"游客",
+"游客"
+],
+[
+"潘俊",
+"潘俊"
+],
+[
+"王二麻子",
+"王二麻子"
+],
+[
+"虞定国",
+"虞定国"
+],
+[
+"赵开",
+"赵开"
+],
+[
+"赵虎",
+"赵虎"
+],
+[
+"踏风而来",
+"踏风而来"
+],
+[
+"连城璧",
+"连城璧"
+],
+[
+"郭督军",
+"郭督军"
+]
+]
+},
+{
+"id": "npc04",
+"kind": "npc",
+"items": [
+[
+"钟兴",
+"钟兴"
+],
+[
+"雷啸",
+"雷啸"
+],
+[
+"韩闯",
+"韩闯"
+],
+[
+"飞飞仙女",
+"飞飞仙女"
+],
+[
+"黄雷子",
+"黄雷子"
+],
+[
+"城镇/买卖/仓库01",
+"城镇/买卖/仓库01（仓库管理员）"
+],
+[
+"城镇/买卖/仓库02",
+"城镇/买卖/仓库02（大愚先生、旅行商人、陆管家）"
+],
+[
+"城镇/买卖/伙计01",
+"城镇/买卖/伙计01（陈久、艾九弟、酒贩子）"
+],
+[
+"城镇/买卖/伙计02",
+"城镇/买卖/伙计02（茶摊伙计、李四齐、客栈伙计）"
+],
+[
+"城镇/买卖/伙计03",
+"城镇/买卖/伙计03（酒楼伙计、蔬菜贩子、送货伙计）"
+],
+[
+"城镇/买卖/兽医01",
+"城镇/买卖/兽医01（活动大使）"
+],
+[
+"城镇/买卖/商人01",
+"城镇/买卖/商人01（宠物商人、裁缝）"
+]
+]
+},
+{
+"id": "npc05",
+"kind": "npc",
+"items": [
+[
+"城镇/买卖/商人02",
+"城镇/买卖/商人02（行货商、生活技能指导员、坐骑商人）"
+],
+[
+"城镇/买卖/商人03",
+"城镇/买卖/商人03（护腕商人、布料商人、阿蛮）"
+],
+[
+"城镇/买卖/商人04",
+"城镇/买卖/商人04（饰品店老板、帽子商人）"
+],
+[
+"城镇/买卖/猎人01",
+"城镇/买卖/猎人01（猎人江大叔、王五、胡猎头）"
+],
+[
+"城镇/买卖/老板01",
+"城镇/买卖/老板01（红娘、布店老板娘、布料商人）"
+],
+[
+"城镇/买卖/老板02",
+"城镇/买卖/老板02（收货商人、粮店老板、杂货铺掌柜）"
+],
+[
+"城镇/买卖/老板03",
+"城镇/买卖/老板03（王子奇、王维、当铺掌柜）"
+],
+[
+"城镇/买卖/老板04",
+"城镇/买卖/老板04（鸿蒙老人、无师通、潘介）"
+],
+[
+"城镇/买卖/老板05",
+"城镇/买卖/老板05（铁铺掌柜、赵老大、厨师老赵）"
+],
+[
+"城镇/买卖/老板06",
+"城镇/买卖/老板06（柳管家、粮店老板、棺材铺老板）"
+],
+[
+"城镇/买卖/老板07",
+"城镇/买卖/老板07（裴母、头饰店老板、丝线商人）"
+],
+[
+"城镇/买卖/船夫01",
+"城镇/买卖/船夫01（洞庭湖船夫、船夫、渡者）"
+]
+]
+},
+{
+"id": "npc06",
+"kind": "npc",
+"items": [
+[
+"城镇/买卖/船夫02",
+"城镇/买卖/船夫02（马贩、墨翟、架子工）"
+],
+[
+"城镇/买卖/货郎01",
+"城镇/买卖/货郎01（货郎、齐云、齐雨）"
+],
+[
+"城镇/买卖/货郎02",
+"城镇/买卖/货郎02（李货郎、崔六叔、严老汉）"
+],
+[
+"城镇/买卖/郎中01",
+"城镇/买卖/郎中01（章大夫、药铺郎中）"
+],
+[
+"城镇/买卖/郎中02",
+"城镇/买卖/郎中02（华陀、药铺郎中、药王）"
+],
+[
+"城镇/买卖/郎中03",
+"城镇/买卖/郎中03（图先、薛大夫、仵作）"
+],
+[
+"城镇/买卖/铁匠01",
+"城镇/买卖/铁匠01（铁铺掌柜、铸杖师、侯英）"
+],
+[
+"城镇/买卖/铁匠02",
+"城镇/买卖/铁匠02（铁铺掌柜、铁匠徒弟、小学徒）"
+],
+[
+"城镇/生活/001",
+"城镇/生活/001（百草仙）"
+],
+[
+"城镇/生活/002",
+"城镇/生活/002（朱老汉、谢老汉、农夫周老汉）"
+],
+[
+"城镇/生活/003",
+"城镇/生活/003（吹箫艺人）"
+],
+[
+"城镇/生活/004",
+"城镇/生活/004（王迷糊、流浪汉、老猎人）"
+]
+]
+},
+{
+"id": "npc07",
+"kind": "npc",
+"items": [
+[
+"城镇/生活/005",
+"城镇/生活/005（刘十全）"
+],
+[
+"城镇/生活/006",
+"城镇/生活/006（垂钓翁、渔翁、垂钓老翁）"
+],
+[
+"城镇/生活/007",
+"城镇/生活/007（采药人）"
+],
+[
+"城镇/生活/008",
+"城镇/生活/008（谭公子、秦公子、薛公子）"
+],
+[
+"城镇/生活/009",
+"城镇/生活/009（婉秀、彩霞、绣花女）"
+],
+[
+"城镇/生活/010",
+"城镇/生活/010（陈三、陈老汉）"
+],
+[
+"城镇/生活/011",
+"城镇/生活/011（卖艺老者）"
+],
+[
+"城镇/生活/012",
+"城镇/生活/012（灵鼠精、傻柱子、小五子）"
+],
+[
+"城镇/生活/013",
+"城镇/生活/013（伐木工、卖柴人、杨柴夫）"
+],
+[
+"城镇/生活/014",
+"城镇/生活/014（卖花女、翠兰、水灵）"
+],
+[
+"城镇/生活/015",
+"城镇/生活/015（牧童、小二）"
+],
+[
+"城镇/生活/016",
+"城镇/生活/016（肉铺老板、于季）"
+]
+]
+},
+{
+"id": "npc08",
+"kind": "npc",
+"items": [
+[
+"城镇/生活/017",
+"城镇/生活/017（丫鬟翠玉、阿呆妻子、丫鬟小青）"
+],
+[
+"城镇/生活/018",
+"城镇/生活/018（张三元、李昆、药店伙计）"
+],
+[
+"城镇/生活/019",
+"城镇/生活/019（泥水工、王五瓜、魏闲）"
+],
+[
+"城镇/生活/020",
+"城镇/生活/020（元元师太、崔晓莹、李氏）"
+],
+[
+"城镇/生活/021",
+"城镇/生活/021（小木匠、木工）"
+],
+[
+"城镇/生活/022",
+"城镇/生活/022（碧柔、嫣红、岳无瑕）"
+],
+[
+"城镇/生活/023",
+"城镇/生活/023（杂耍艺人）"
+],
+[
+"城镇/生活/024",
+"城镇/生活/024（小菏、紫玉、李大嫂）"
+],
+[
+"城镇/结婚/001",
+"城镇/结婚/001（打鼓手）"
+],
+[
+"城镇/结婚/002",
+"城镇/结婚/002（敲锣者、敲罗手）"
+],
+[
+"城镇/结婚/003",
+"城镇/结婚/003（打镲手）"
+],
+[
+"城镇/结婚/004",
+"城镇/结婚/004（绣花婆婆、媒婆）"
+]
+]
+},
+{
+"id": "npc09",
+"kind": "npc",
+"items": [
+[
+"城镇/结婚/005",
+"城镇/结婚/005（撒花女）"
+],
+[
+"城镇/结婚/006",
+"城镇/结婚/006（撒花女）"
+],
+[
+"城镇/结婚/008",
+"城镇/结婚/008（妙善、情缘仙子、百花仙子）"
+],
+[
+"城镇/结婚/009",
+"城镇/结婚/009（忘情仙子、绝情仙子、王母娘娘）"
+],
+[
+"城镇/结婚/010",
+"城镇/结婚/010（启缘使者、结缘仙子）"
+],
+[
+"城镇/结婚/011",
+"城镇/结婚/011（新手指导员）"
+],
+[
+"城镇/结婚/013",
+"城镇/结婚/013（陶寡妇、魔云上师）"
+],
+[
+"城镇/路人/丫鬟01",
+"城镇/路人/丫鬟01（丫鬟小翠、丫鬟丹儿、小兰）"
+],
+[
+"城镇/路人/丫鬟02",
+"城镇/路人/丫鬟02（丫鬟翠霞、丫鬟小薇、丫鬟）"
+],
+[
+"城镇/路人/丫鬟03",
+"城镇/路人/丫鬟03（丫鬟小红）"
+],
+[
+"城镇/路人/乞丐01",
+"城镇/路人/乞丐01（乞丐、乞丐乙）"
+],
+[
+"城镇/路人/乞丐02",
+"城镇/路人/乞丐02（九世乞丐、金仆一、杨二爷）"
+]
+]
+},
+{
+"id": "npc10",
+"kind": "npc",
+"items": [
+[
+"城镇/路人/侠客01",
+"城镇/路人/侠客01（赵大侠、韩大侠、常风）"
+],
+[
+"城镇/路人/侠客02",
+"城镇/路人/侠客02（小青、天涯、女侠）"
+],
+[
+"城镇/路人/侠客03",
+"城镇/路人/侠客03（浪翻云、钟步庭、陆大侠）"
+],
+[
+"城镇/路人/公子01",
+"城镇/路人/公子01（孙永福、吕公子、香客）"
+],
+[
+"城镇/路人/公子02",
+"城镇/路人/公子02（沈公子、于公子、吴阿三）"
+],
+[
+"城镇/路人/公子03",
+"城镇/路人/公子03（陈阳、好酒书生、孙冰剑）"
+],
+[
+"城镇/路人/公子04",
+"城镇/路人/公子04（李青、裴松、太公佑）"
+],
+[
+"城镇/路人/公子05",
+"城镇/路人/公子05（赵举人、萧木、刘郎）"
+],
+[
+"城镇/路人/公子06",
+"城镇/路人/公子06（木沐、雷天、李普）"
+],
+[
+"城镇/路人/员外01",
+"城镇/路人/员外01（胡人、鲁南、珠宝商人）"
+],
+[
+"城镇/路人/员外02",
+"城镇/路人/员外02（张大贵、白发老人、断水流）"
+],
+[
+"城镇/路人/和尚01",
+"城镇/路人/和尚01（慧海禅师、释武尊）"
+]
+]
+},
+{
+"id": "npc11",
+"kind": "npc",
+"items": [
+[
+"城镇/路人/和尚02",
+"城镇/路人/和尚02（惠延、普贤大师、慧明方丈）"
+],
+[
+"城镇/路人/和尚03",
+"城镇/路人/和尚03（云游僧人、虚业、小和尚）"
+],
+[
+"城镇/路人/和尚04",
+"城镇/路人/和尚04（护寺武僧）"
+],
+[
+"城镇/路人/和尚05",
+"城镇/路人/和尚05（知客僧、执事、疯癫和尚）"
+],
+[
+"城镇/路人/和尚06",
+"城镇/路人/和尚06（定禅大师、慧清、慧能大师）"
+],
+[
+"城镇/路人/和尚08",
+"城镇/路人/和尚08（少林叛僧）"
+],
+[
+"城镇/路人/和尚09",
+"城镇/路人/和尚09（释家传功长老）"
+],
+[
+"城镇/路人/商贩02",
+"城镇/路人/商贩02（水果商贩）"
+],
+[
+"城镇/路人/商贩03",
+"城镇/路人/商贩03（石匠、天台山马夫、驿站车夫）"
+],
+[
+"城镇/路人/士兵01",
+"城镇/路人/士兵01（比武奖励使者、程仁、城门守卫）"
+],
+[
+"城镇/路人/士兵02",
+"城镇/路人/士兵02（杭州兵卫、程义、杭州守卫）"
+],
+[
+"城镇/路人/士兵03",
+"城镇/路人/士兵03（校场守卫、城门守卫长、守卫长）"
+]
+]
+},
+{
+"id": "npc12",
+"kind": "npc",
+"items": [
+[
+"城镇/路人/士兵04",
+"城镇/路人/士兵04（乩童、民兵）"
+],
+[
+"城镇/路人/士兵05",
+"城镇/路人/士兵05（赃物处理专员、杭州城守将）"
+],
+[
+"城镇/路人/夫人01",
+"城镇/路人/夫人01（石夫人、东施、陈大嫂）"
+],
+[
+"城镇/路人/夫人02",
+"城镇/路人/夫人02（巧姑、齐夫人、香客）"
+],
+[
+"城镇/路人/夫人03",
+"城镇/路人/夫人03（孙婆婆、文清、彩凤）"
+],
+[
+"城镇/路人/家丁01",
+"城镇/路人/家丁01（阿福、夏阿牛）"
+],
+[
+"城镇/路人/家丁02",
+"城镇/路人/家丁02（鲁班、二黑子）"
+],
+[
+"城镇/路人/家丁03",
+"城镇/路人/家丁03（小牧、阿强、阿德）"
+],
+[
+"城镇/路人/家丁04",
+"城镇/路人/家丁04（天目山马夫、刑老六、小青）"
+],
+[
+"城镇/路人/小姐01",
+"城镇/路人/小姐01（小梅、贾小姐、殷翠翠）"
+],
+[
+"城镇/路人/小姐02",
+"城镇/路人/小姐02（柳如烟、小九、林小姐）"
+],
+[
+"城镇/路人/小姐03",
+"城镇/路人/小姐03（兰亭雪、颜碧玉、孙冰雪）"
+]
+]
+},
+{
+"id": "npc13",
+"kind": "npc",
+"items": [
+[
+"城镇/路人/小姐04",
+"城镇/路人/小姐04（真娘、孙小姐、白姑娘）"
+],
+[
+"城镇/路人/小姐05",
+"城镇/路人/小姐05（风月婆婆）"
+],
+[
+"城镇/路人/小姐06",
+"城镇/路人/小姐06（王难姑、白牡丹、杜十娘）"
+],
+[
+"城镇/路人/小孩01",
+"城镇/路人/小孩01（陆童、小七）"
+],
+[
+"城镇/路人/小孩02",
+"城镇/路人/小孩02（妞妞、露露、小丫）"
+],
+[
+"城镇/路人/小孩03",
+"城镇/路人/小孩03（王巍、蛋蛋、大牛）"
+],
+[
+"城镇/路人/小孩04",
+"城镇/路人/小孩04（如意、吉祥、囡囡）"
+],
+[
+"城镇/路人/小孩05",
+"城镇/路人/小孩05（小鱼、阿浩、陈树）"
+],
+[
+"城镇/路人/小孩06",
+"城镇/路人/小孩06（陈成）"
+],
+[
+"城镇/路人/小孩07",
+"城镇/路人/小孩07（小虎、虎虎、倚哥）"
+],
+[
+"城镇/路人/小孩08",
+"城镇/路人/小孩08（小毛、臭蛋）"
+],
+[
+"城镇/路人/小孩09",
+"城镇/路人/小孩09（五毒虫痴、牛牛）"
+]
+]
+},
+{
+"id": "npc14",
+"kind": "npc",
+"items": [
+[
+"城镇/路人/小孩11",
+"城镇/路人/小孩11（小不点、善财、小破孩）"
+],
+[
+"城镇/路人/小孩12",
+"城镇/路人/小孩12（小丫、如意、吉祥）"
+],
+[
+"城镇/路人/算命01",
+"城镇/路人/算命01（郑铁口、算命先生、王大仙）"
+],
+[
+"城镇/路人/老人01",
+"城镇/路人/老人01（楚老伯、徐老汉、沈九）"
+],
+[
+"城镇/路人/老人02",
+"城镇/路人/老人02（万全、梁老伯、蔡乐师）"
+],
+[
+"城镇/路人/老人03",
+"城镇/路人/老人03（黄老实、冯老伯、叶老汉）"
+],
+[
+"城镇/路人/老人04",
+"城镇/路人/老人04（赵大妈、杨大妈、土婆婆）"
+],
+[
+"城镇/路人/老人05",
+"城镇/路人/老人05（张遗家人、柳叔、施老头）"
+],
+[
+"城镇/路人/道士01",
+"城镇/路人/道士01（无为道长、柳魂道人、太白金星）"
+],
+[
+"城镇/路人/道士02",
+"城镇/路人/道士02（茅山道士、隐士王方平）"
+],
+[
+"城镇/路人/道士03",
+"城镇/路人/道士03（混元大仙、苦道人、费伟）"
+],
+[
+"城镇/路人/道士04",
+"城镇/路人/道士04（刘岭、李长生、张道陵）"
+]
+]
+},
+{
+"id": "npc15",
+"kind": "npc",
+"items": [
+[
+"城镇/路人/道士05",
+"城镇/路人/道士05（葛玄、伯玉、黑白子）"
+],
+[
+"城镇/路人/道士06",
+"城镇/路人/道士06（太上老君、符纸道人、弦真）"
+],
+[
+"城镇/路人/道士07",
+"城镇/路人/道士07（赵老爵爷、文曲星、多宝道人）"
+],
+[
+"城镇/路人/道士08",
+"城镇/路人/道士08（单道长、符纸道人）"
+],
+[
+"城镇/路人/道士09",
+"城镇/路人/道士09（龙文、孙道士、阴阳书生）"
+],
+[
+"大壮",
+"大壮"
+],
+[
+"圣诞老人",
+"圣诞老人"
+],
+[
+"地仙",
+"地仙"
+],
+[
+"寿星",
+"寿星"
+],
+[
+"慧缘禅师",
+"慧缘禅师"
+],
+[
+"白素贞",
+"白素贞"
+],
+[
+"禄星",
+"禄星"
+]
+]
+},
+{
+"id": "npc16",
+"kind": "npc",
+"items": [
+[
+"福星",
+"福星"
+],
+[
+"藏仙",
+"藏仙"
+],
+[
+"美女/001",
+"美女/001（冬灵仙子）"
+],
+[
+"美女/005",
+"美女/005（上灵仙子）"
+],
+[
+"启娴幻灵",
+"启娴幻灵"
+],
+[
+"冬灵霜华",
+"冬灵霜华"
+],
+[
+"夏灵花雨",
+"夏灵花雨"
+],
+[
+"春灵幽梦",
+"春灵幽梦"
+],
+[
+"下灵冥芯",
+"下灵冥芯"
+],
+[
+"上灵启娴",
+"上灵启娴"
+],
+[
+"秋灵依岚",
+"秋灵依岚"
+]
+]
+},
+{
+"id": "obj04_00",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o17",
+"Diamond-shaped underground stair entrance with a green bronze studded rim, gray stone steps descending toward the upper right, and dark-red brick interior walls."
+],
+[
+"o23",
+"Flat grey stone footbridge without railings over a dark green canal, running from upper left to lower right; mirror for the opposite direction."
+],
+[
+"o38",
+"Ochre rocky hill with dark green turf and a cave facing lower left, short entrance steps and red inscriptions."
+],
+[
+"o39",
+"Dilapidated brown timber hut with a thick, damaged thatched roof, entrance facing lower left and scattered grey stones."
+]
+]
+},
+{
+"id": "obj04_01",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o40",
+"Grey-white stone tortoise carrying a broken stele on a rectangular stone base, facing lower right, with a fallen inscription slab beside it."
+],
+[
+"o42",
+"Wide floating island of jagged gray-brown rock with an irregular yellow-green grass top and hanging rock pillars."
+],
+[
+"o43",
+"Large cluster of steep gray-brown mountain peaks with deeply cracked rock faces."
+],
+[
+"o49",
+"Stocky dark brown log watchtower with a fortified platform, small sloping shelter and ladder facing lower left."
+]
+]
+},
+{
+"id": "obj04_02",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o50",
+"Tall brown timber lookout tower on slender braced legs, with a pointed thatched shelter and ladder facing lower left."
+],
+[
+"o51",
+"Square brown timber fort house with a broad hipped thatch roof, rooftop palisade platform and open porch facing lower right."
+],
+[
+"o52",
+"Brown timber trestle bridge with two cross-braced towers topped by drums, running from upper left to lower right; mirrored variant."
+],
+[
+"o53",
+"Weathered grey-green wooden dock with a long stairway descending toward lower left, small platforms and thin supporting piles."
+]
+]
+},
+{
+"id": "obj04_03",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o54",
+"Grey-green stilt dock hut with a brown thatched roof facing lower right, broken plank platforms and cross-braced wooden piles."
+],
+[
+"o55",
+"Large ruined dark teal wooden dock with broken planks and twisted branch railings, running from lower left to upper right."
+],
+[
+"o58",
+"Low irregular grey-green stone pedestal with rounded corners, cracks and thick moss."
+],
+[
+"o63",
+"Large gray-brown stone dragon-and-phoenix fountain with a circular turquoise pool."
+]
+]
+},
+{
+"id": "obj04_04",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o70",
+"Single-storey ochre plaster temple wing with black tiled roof, red-brown wooden windows and gray stone base, facing lower right."
+],
+[
+"o71",
+"Long ochre plaster temple wing with black tiled roof, red-brown wooden doors and white circular gable window, facing lower left."
+],
+[
+"o72",
+"Freestanding ochre temple screen wall with black tile cap, dark stone base and gold-lettered plaques, running from upper left to lower right."
+],
+[
+"o77",
+"Complete pale gray stone slab bridge with low arch openings over teal water and dark brick banks, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj04_05",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o78",
+"Long pale gray stone bridge railing with square posts, a sloping run and short level end, running from upper left to lower right."
+],
+[
+"o81",
+"Dark brown wooden martial-arts platform with low rails, broad front steps, tall rear screen and red flags, facing lower left."
+],
+[
+"o85",
+"Low ochre stone ritual platform with a mottled brown-green centre, golden stone edging and seven small grey braziers with orange flames."
+],
+[
+"o87",
+"Broad grey stone staircase with two flights and a central landing, descending from upper left to lower right, with an exposed masonry base."
+]
+]
+},
+{
+"id": "obj04_06",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o93",
+"Ancient square stone pagoda with tiered grey-brown eaves, dark green moss and a gourd finial, doorway facing lower left."
+],
+[
+"o95",
+"Fallen grey-green stone pagoda remains with stacked square eaves, moss and vines, running from upper left to lower right."
+],
+[
+"o98",
+"Dark gray stone arched stairway with carved side walls and horned beast ornaments, descending toward lower left; mirror for lower right."
+],
+[
+"o107",
+"Large dark gray sunken stone stairwell with damaged rim and low railings, descending toward lower right; mirror for lower left."
+]
+]
+},
+{
+"id": "obj04_07",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o108",
+"Charcoal-gray spectral humanoid statue with an elongated faceless head, outstretched arms and a tapering robe."
+],
+[
+"o113",
+"Massive branching brown tree tangled in green vines, with sprawling roots and numerous brown-pink lotus flowers with vivid green centres."
+],
+[
+"o116",
+"Large, spreading clump of green bamboo with slender stalks and dense dark green leaves."
+],
+[
+"o117",
+"Tall, narrow clump of green bamboo with fine stalks and yellow-green leafy branches."
+]
+]
+},
+{
+"id": "obj04_08",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o119",
+"Complete yellow-brown log bridge with short posts and rope lashings, running from upper left to lower right; mirror for the opposite direction."
+],
+[
+"o120",
+"Dark cave entrance framed by rough gray-brown rock, green grass and short stone steps, facing lower left; mirror as needed."
+],
+[
+"o123",
+"Broad pink flowering tree with slender brown branches and a spreading crown of pale pink and rose blossoms."
+],
+[
+"o124",
+"Tall, narrow gray-green dead tree trunk with twisted bark, climbing green vines and a few pink flowering branches."
+]
+]
+},
+{
+"id": "obj04_09",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o126",
+"Broad fruit tree with a thick gray-brown trunk, rounded dark green foliage and scattered red fruit."
+],
+[
+"o127",
+"Pink flowering tree with a slender, twisted dark brown trunk and airy spreading branches."
+],
+[
+"o130",
+"Broad autumn tree with a branching brown trunk and layered orange-gold foliage."
+],
+[
+"o133",
+"Complete pale brown wooden footbridge without railings, running from upper left to lower right over a teal stream with grassy banks."
+]
+]
+},
+{
+"id": "obj04_10",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o134",
+"Tall white cascading waterfall over dark mossy gray rock, ending in a turquoise pool with grassy banks."
+],
+[
+"o135",
+"Small white cascading waterfall over dark green mossy rock, with a turquoise pool at its foot."
+],
+[
+"o136",
+"Jagged gray-green rocky ridge with tall peaks on the left, descending toward the lower right."
+],
+[
+"o139",
+"Broad gray-brown rock formation with clustered peaks, vertical grooves and scattered dark green moss."
+]
+]
+},
+{
+"id": "obj04_11",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o142",
+"Gray-brown stone wall with a rounded arched top, dark brick infill and carved end pillars, running from upper left to lower right; mirror for the other direction."
+],
+[
+"o144",
+"Open gray-brown stone archway with carved pillars, facing lower left."
+],
+[
+"o145",
+"Weathered dark brown wooden arch bridge with plank decking and short side posts, running from upper left to lower right; mirror for the other direction."
+],
+[
+"o147",
+"Golden-orange crouching tiger statue on a dark brown stepped stone pedestal, facing lower left."
+]
+]
+},
+{
+"id": "obj04_12",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o149",
+"Gray-green log bridge with thick parallel timbers and four rope-bound posts, running from upper left to lower right."
+],
+[
+"o155",
+"Green broadleaf tree with a rounded leafy crown and branching brown trunk."
+],
+[
+"o156",
+"Large green broadleaf tree with an oval crown and spreading brown branches."
+],
+[
+"o164",
+"Large gray-brown octagonal stepped altar with an engraved circular stone disk, turquoise water channel, four carved posts and black curved horns."
+]
+]
+},
+{
+"id": "obj04_13",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o171",
+"Jagged gray-brown rock cave entrance with a black opening, facing lower left, with grass at its foot."
+],
+[
+"o172",
+"Large spreading green deciduous tree with a branching brown trunk."
+],
+[
+"o173",
+"Complete suspension bridge with gray-brown wooden planks, wooden posts and sagging rope rails, running from lower left to upper right."
+],
+[
+"o174",
+"Dark blue-gray brick wall with a stepped top and carved stone scrolls, running from lower left to upper right."
+]
+]
+},
+{
+"id": "obj04_14",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o175",
+"Large angled dark blue-gray brick shrine wall with stone scrolls and a reddish-brown wooden niche, facing lower left."
+],
+[
+"o178",
+"Broad circular gray-green stone platform with moss and three irregular stepped tiers."
+],
+[
+"o180",
+"Gray-green stone turtle entwined by an upright snake on a carved two-tier square pedestal, facing lower left."
+],
+[
+"o183",
+"Huge dark brown bowl-shaped rock with a deep hollow and a thick layered base."
+]
+]
+},
+{
+"id": "obj04_15",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o189",
+"Complete grey-brown brick wall section with a thick dark cap and end posts, running from upper left to lower right."
+],
+[
+"o191",
+"Small cottage or shop with grey plaster walls, dark timber framing and ochre thatch, facing lower right."
+],
+[
+"o192",
+"Large village house with upper rooms or a tower, grey plaster, dark timber and ochre thatch, facing lower left."
+],
+[
+"o193",
+"Tall extended village house with grey plaster walls, dark timber balconies and ochre thatch, facing lower right."
+]
+]
+},
+{
+"id": "obj04_16",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o196",
+"Grey plaster gateway with dark wooden posts, ochre thatch and a stone footing, running from upper left to lower right."
+],
+[
+"o202",
+"Low weathered dark brown plank bridge without railings, running from upper left to lower right."
+],
+[
+"o203",
+"Hexagonal brown timber pavilion with a dark green tiled roof, carved rails and grey stone steps facing lower left."
+],
+[
+"o205",
+"Dark brown wooden bridge railing running from upper right to lower left, with a long handrail, sparse vertical bars and tall end posts."
+]
+]
+},
+{
+"id": "obj04_17",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o208",
+"Grey-brown stone corner railing with pointed posts and pierced floral panels, arms extending toward lower left and lower right."
+],
+[
+"o211",
+"Arched grey-brown stone bridge railing carved with cloud scrolls, running from upper left to lower right."
+],
+[
+"o212",
+"Grey-brown stone arch bridge with broad steps and a curved carved railing, running from upper left to lower right."
+],
+[
+"o213",
+"Small dark brown plank pet shop with a shallow wooden roof, crates, cages and clay jars, facing lower right."
+]
+]
+},
+{
+"id": "obj04_18",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o214",
+"Single-storey cloth shop with a grey-green tiled roof, white plaster walls, dark red timber posts and colourful fabric displays, facing lower left."
+],
+[
+"o215",
+"Two-storey weapon shop with a grey-green tiled roof, white plaster walls, dark red wooden windows and polearm racks, facing lower left."
+],
+[
+"o216",
+"Two-storey grain shop with a grey-green tiled roof, white plaster walls and a brown wooden side shelter holding sacks and baskets, facing lower left."
+],
+[
+"o217",
+"Grey-brown stone railing with carved square posts and two horizontal rails, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj04_19",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o218",
+"Slender pink flowering tree with a twisting dark brown trunk and airy spreading branches."
+],
+[
+"o219",
+"Single-storey Chinese house with a grey-green tiled roof, white plaster side walls and dark red wooden doors and lattice windows, facing lower left."
+],
+[
+"o220",
+"Two-storey Chinese house with a grey-green tiled roof, stepped white plaster gables and dark red timber lattice windows, facing lower left."
+],
+[
+"o263",
+"Monumental grey-green stone dancing woman with flowing robes on a mossy rubble pedestal."
+]
+]
+},
+{
+"id": "obj04_20",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o276",
+"Large pottery market stall under a grey-white cloth canopy, with blue and brown jars, facing lower left."
+],
+[
+"o293",
+"Grand three-bay Chinese ceremonial gateway with red wooden pillars, gray stone feet and golden tiled roofs, facing lower left."
+],
+[
+"o294",
+"Weathered grey-brown bamboo footbridge with bound crosspieces, running from upper left to lower right."
+],
+[
+"o295",
+"Broad green deciduous tree with a slender branching grey-brown trunk and loose foliage."
+]
+]
+},
+{
+"id": "obj04_21",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o297",
+"Small dark-brown wooden hut with a grey tiled pitched roof, lattice windows and a doorway facing lower right."
+],
+[
+"o299",
+"Broad dark grey-brown wooden staircase with solid side walls, descending from upper left to lower right."
+],
+[
+"o301",
+"Tall twisted ochre-brown woody vine marker with dangling green bud-shaped pods and spreading roots."
+],
+[
+"o302",
+"Large fallen grey-brown tree trunk with gnarled roots, curved branches and sparse green leaves."
+]
+]
+},
+{
+"id": "obj04_22",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o303",
+"Long curved shell of cracked grey-brown bark with pale moss and a hollow end, running from lower left to upper right."
+],
+[
+"o304",
+"Wide weathered grey-brown plank footbridge with split grain and chipped ends, running from upper left to lower right."
+],
+[
+"o310",
+"Square grey-black rope fishing net spread in a diamond with curled edges and worn pale patches."
+],
+[
+"o311",
+"Weathered grey-brown wooden canoe with pointed ends and transverse seats, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj04_23",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o318",
+"Large brown aquatic shrub with twisted trunks and sparse green leaves."
+],
+[
+"o321",
+"Large purple-brown spiral shell rock on a broad dark stone pedestal."
+],
+[
+"o335",
+"Weathered grey-brown fallen wood and rooted stump covered in green moss."
+],
+[
+"o345",
+"Dark brown timber gateway with a narrow yellow-brown pitched plank roof, facing lower right."
+]
+]
+},
+{
+"id": "obj04_24",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o347",
+"Weathered grey-brown plaster cottage with a pale wooden gable roof, dark timber doors and red circular decoration, facing lower left."
+],
+[
+"o348",
+"Long grey-brown plaster cottage with a damaged dark tiled roof, timber lean-to and beige cloth awning, facing lower left."
+],
+[
+"o355",
+"Large cluster of layered grey-green rocks with projecting flat ledges and bright green moss at the base."
+],
+[
+"o364",
+"Large grey-brown boulder cluster with tall rounded crags, smaller stones and dark moss at its base."
+]
+]
+},
+{
+"id": "obj04_25",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o369",
+"Large grey-brown broken dead tree with an upright branching stump and fallen trunk running from lower left to upper right."
+],
+[
+"o370",
+"Rustic brown timber and woven-bamboo hut with a thick straw gable roof, dark openings and scattered foundation stones, facing lower left; mirror for the opposite direction."
+],
+[
+"o377",
+"Six flat dark blue-purple rocks arranged in a hollow oval ring, with scattered stone chips."
+],
+[
+"o380",
+"Large twisted dark teal-gray stone pillar with a broad hollow-looking top, narrow waist and flared rubble base."
+]
+]
+},
+{
+"id": "obj04_26",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o386",
+"Tall blue-black carved stone dragon column with a polygonal cap and thick base, dragon head projecting right."
+],
+[
+"o389",
+"Large angular dark gray stone wall with pale coping and a descending side wing."
+],
+[
+"o390",
+"Green-gold bronze incense burner with three animal feet and an ornate pavilion-shaped lid."
+],
+[
+"o391",
+"Raised gray stone platform with low borders, corner posts and short steps facing lower right."
+]
+]
+},
+{
+"id": "obj04_27",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o393",
+"Jagged pale gray stone cave entrance with a black opening facing lower left and moss around the threshold."
+],
+[
+"o395",
+"Sagging brown wooden suspension bridge running from upper right to lower left, with worn crosswise planks."
+],
+[
+"o396",
+"Complete suspension-bridge railing running from upper right to lower left, with brown timber posts and two sagging ropes."
+],
+[
+"o400",
+"Broad deciduous tree with a branching gray-brown trunk and spreading clusters of green leaves."
+]
+]
+},
+{
+"id": "obj04_28",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o401",
+"Sparse dark-green broadleaf tree with a forked dark-brown trunk and wide spreading branches."
+],
+[
+"o402",
+"Dark-green cypress with dense clustered foliage and an exposed gray-brown branching trunk."
+],
+[
+"o403",
+"Light-green sparse conifer with long spreading brown branches and an airy crown."
+],
+[
+"o405",
+"Pink-blossomed peach tree with a spreading crown and a gnarled dark-brown trunk."
+]
+]
+},
+{
+"id": "obj04_29",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o408",
+"Tall palm with a slender gray-brown trunk and radiating green featherlike fronds."
+],
+[
+"o411",
+"Dark-green locust tree with a dense rounded crown and a stout branching gray-brown trunk."
+],
+[
+"o413",
+"Olive-yellow tea tree with a narrow airy crown, fine exposed branches and a slender gray-brown trunk."
+],
+[
+"o414",
+"Golden-yellow autumn tree with sparse small leaves and exposed spreading dark-brown branches."
+]
+]
+},
+{
+"id": "obj04_30",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o415",
+"Long vermilion plank bridge without railings, dark timber beams and short gray supports, running from lower left to upper right."
+],
+[
+"o416",
+"Chinese wedding gateway with red wooden pillars, gray stone bases, golden tiled roof and red double-happiness ornaments, facing lower left."
+],
+[
+"o417",
+"Tall red wooden partition with gold patterns, red silk swags and blue-green painted beams, running from upper left to lower right."
+],
+[
+"o418",
+"Square pale gray stone dais with stairs on both sides and a gold-bordered red wedding carpet."
+]
+]
+},
+{
+"id": "obj04_31",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o422",
+"Dark brown wooden canopy bed with carved panels, red silk bows and red-and-gold bedding, running from upper left to lower right."
+],
+[
+"o442",
+"Cluster of jagged gray-green rocks with moss and deep cracks; optional red Chinese inscription."
+],
+[
+"o444",
+"Long dark brown wooden pleasure boat with three golden tiled pavilion roofs, red pillars and lanterns, bow facing lower right."
+],
+[
+"o448",
+"Gray stone courtyard gateway with an upturned charcoal tile roof, red silk bows and red wedding characters, facing lower left."
+]
+]
+},
+{
+"id": "obj04_32",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o466",
+"Broad pink flowering peach tree with a crooked reddish-brown trunk and spreading fine branches."
+],
+[
+"o469",
+"Large rugged gray-green and brown inscription rock with a tall central peak and red Chinese characters 桃花岛."
+],
+[
+"o470",
+"Wide low pile of angular blue-gray rocks mottled with dark green moss."
+],
+[
+"o472",
+"Chinese pavilion with a dark green tiled roof, reddish-brown wooden posts and railings, and a raised gray stone base, entrance facing lower left."
+]
+]
+},
+{
+"id": "obj04_33",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o484",
+"Giant open clam with a layered reddish-brown shell and silvery lavender interior, upper shell raised toward upper left."
+],
+[
+"o513",
+"Large dark brown wooden pleasure boat with black curved cabin roofs and red trim, running from upper right to lower left."
+],
+[
+"o521",
+"Weathered wooden fish stall with a charcoal cloth canopy, hanging fish and a red sign, facing lower left."
+],
+[
+"o527",
+"Brown timber watermelon stall with a yellow-gray woven canopy and green melons, facing lower left."
+]
+]
+},
+{
+"id": "obj04_34",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o528",
+"Weathered brown wooden wine stall with a mossy pitched plank roof, dark red jars and a hanging sign, facing lower left."
+],
+[
+"o563",
+"Large dark brown wooden passenger coach pulled by four brown horses, with an arched canopy and pale curtains, facing lower left."
+],
+[
+"o569",
+"Giant fantasy flower with spreading gold-edged pink-purple petals and upright dark green inner petals."
+],
+[
+"o598",
+"Slender gray-brown deciduous tree with a loose oval crown of yellow-green and ochre leaves."
+]
+]
+},
+{
+"id": "obj04_35",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o599",
+"Large bare gray-brown tree with a thick twisted trunk and widely branching limbs."
+],
+[
+"o600",
+"Dark brown wooden suspension bridge with rope railings, running from lower left to upper right."
+],
+[
+"o601",
+"Weathered gray-brown plank bridge without railings over teal water and grassy banks, running from upper left to lower right; mirror for the opposite direction."
+],
+[
+"o602",
+"Massive dark gray stone beast-head cave entrance with pointed horns, dark red eyes and recessed steps, facing lower left."
+]
+]
+},
+{
+"id": "obj04_36",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o603",
+"Very tall slender dark gray-green rock spire with a forked tip, projecting ledges and a narrow waist."
+],
+[
+"o606",
+"Open gray-brown timber stable with a dark thatched roof, low rails and a feeding trough, running from upper left to lower right and facing lower left."
+],
+[
+"o607",
+"Low broken circular stone well standing in water, with dark gray-green mossy masonry and a flooded center."
+],
+[
+"o609",
+"Yellow-green bamboo raft of parallel jointed poles tied with crosswise rope, running from upper left to lower right; include mirrored and lightly broken variants."
+]
+]
+},
+{
+"id": "obj04_37",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o614",
+"Dark gray stone sacred bird on a rough rock base, with carved wings and a tall curled tail edged with rings; facing lower right."
+],
+[
+"o616",
+"Brown timber hut with a thick golden thatched roof and wooden platform, roof ridge running from upper left to lower right."
+],
+[
+"o617",
+"Wide, sparse pale gray-green deciduous tree with multiple slender brown trunks."
+],
+[
+"o625",
+"Narrow grey-brown plank bridge without railings, running from upper right to lower left."
+]
+]
+},
+{
+"id": "obj04_38",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"o626",
+"Wide low green bamboo fence on a grey stone base, with a central opening, running from upper left to lower right."
+],
+[
+"o627",
+"Green bamboo well shelter with a sloping bamboo roof, grey stone well and brown bucket, opening toward lower left."
+],
+[
+"o628",
+"Tall green bamboo clump with exposed slender stems and airy pale-green pointed foliage."
+]
+]
+},
+{
+"id": "obj06_00",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o1",
+"Dark brown wooden tripod signpost with four hanging wooden plaques, painted Chinese lettering and a red tassel."
+],
+[
+"o3",
+"Low spreading aquatic shrub with twisted reddish-brown branches and sparse green leaves."
+],
+[
+"o4",
+"Wide cluster of green aquatic weeds with slender uneven stems and narrow leaves."
+],
+[
+"o8",
+"Dark brown wooden lantern stand with braced arms and hanging strings of cream or red-orange paper lanterns."
+],
+[
+"o12",
+"Tall gray-brown natural stone pillar with deep vertical grooves and a broad uneven base."
+],
+[
+"o14",
+"Brown stone obelisk with a crooked pointed tip, carved geometric markings, and a tiered square pedestal."
+]
+]
+},
+{
+"id": "obj06_01",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o18",
+"Dark grey stone arched doorway with heavy square pillars, facing lower left; mirror for the opposite direction."
+],
+[
+"o21",
+"Large stack of dark brown wooden shipping crates with diagonal braces and grey metal clasps."
+],
+[
+"o28",
+"Grey-brown square stone pillar carved with scrolling beasts, with a chipped cap and stepped base."
+],
+[
+"o30",
+"Ruined dark grey-brown stone arch with one surviving square pillar and a projecting broken lintel, running from upper left to lower right; mirror for other orientations."
+],
+[
+"o32",
+"Sagging brown iron chain with raised ends, running from upper left to lower right."
+],
+[
+"o33",
+"Brown iron chain fence section, sagging between raised ends, running from lower left to upper right."
+]
+]
+},
+{
+"id": "obj06_02",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o34",
+"Thick charcoal-grey stone wall section with a projecting cap, short pillars and round ornaments, running from lower left to upper right."
+],
+[
+"o35",
+"Brown wooden storage clutter: stacked crates, iron-banded barrels and rounded chests, with broken chairs and loose boards."
+],
+[
+"o37",
+"Large golden-brown bronze ritual cauldron with two handles and carved motifs on a tiered stone pedestal with animal-shaped feet."
+],
+[
+"o41",
+"Small floating island of jagged gray-brown rock with a yellow-green grass top, tapering downward."
+],
+[
+"o44",
+"Medium cluster of jagged gray-brown mountain peaks with a tall summit at one end."
+],
+[
+"o45",
+"Small compact formation of steep gray-brown rock pinnacles with vertical grooves."
+]
+]
+},
+{
+"id": "obj06_03",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o46",
+"Green broadleaf tree with an airy spreading crown and a slender brown trunk."
+],
+[
+"o47",
+"Dark brown wooden barricade of crossed sharpened logs tied with rope, running from upper left to lower right."
+],
+[
+"o48",
+"Low dark brown pointed timber fence with thick crossbars and angled end supports, running from upper left to lower right."
+],
+[
+"o56",
+"Small green waterside grass clump with slender stems and spreading pointed leaves."
+],
+[
+"o57",
+"Large green reed clump with spreading basal leaves and tall stems bearing pale green seed heads."
+],
+[
+"o59",
+"Moss-covered grey-green stone turtle statue with a domed patterned shell and raised dragon-like head facing upper left."
+]
+]
+},
+{
+"id": "obj06_04",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o60",
+"Tall dark grey stone pillar with a broad black cap, irregular bulges, green moss and trailing vines."
+],
+[
+"o61",
+"Small cluster of dark grey boulders with green moss, a prominent upright rock and scattered stones at the base."
+],
+[
+"o62",
+"Pale gray carved stone railing section with square capped posts, running from upper left to lower right."
+],
+[
+"o88",
+"Narrow unrailed footbridge of weathered brown wooden planks, running from upper left to lower right."
+],
+[
+"o94",
+"Ruined squat square stone pagoda base with grey-brown masonry, moss, shrubs and a dark doorway facing lower left."
+],
+[
+"o96",
+"Thick dark brown tree stump with a pale cut surface, visible growth rings, spreading roots and a small green shoot."
+]
+]
+},
+{
+"id": "obj06_05",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o99",
+"Dark gray round stone pillar with coiled beast reliefs, a layered circular base and claw feet; intact or broken top."
+],
+[
+"o100",
+"Fallen dark gray carved stone column with horn ornaments and scattered rubble, running from upper right to lower left."
+],
+[
+"o101",
+"Small dark gray square stone altar with patterned top, beast heads at the corners and curved animal feet."
+],
+[
+"o102",
+"Gray-green low arched stone bridge with paved deck, short railings and end steps, running from upper left to lower right; mirror for the opposite diagonal."
+],
+[
+"o103",
+"Dark gray round incense burner with an open bowl, swirling reliefs, raised beast-head handles and a low circular base."
+],
+[
+"o104",
+"Large dark gray square stone altar with patterned top, layered carved borders and curved animal feet."
+]
+]
+},
+{
+"id": "obj06_06",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o105",
+"Gray-green forked stone monument with a capped square central pillar, two arms extending toward upper left and upper right, and a stepped base."
+],
+[
+"o106",
+"Dark gray carved square stone pillar with a broad cap, stepped base and broken projecting stone arms on either side."
+],
+[
+"o110",
+"Dark green mossy cave formation with hanging stalactites above and pointed stalagmites below."
+],
+[
+"o111",
+"Cluster of pointed dark green stone stalagmites with moss and deeply grooved sides."
+],
+[
+"o112",
+"Tall brown tree column wrapped in dark green vines, with spreading roots and brown lotus-shaped flowers with bright green centres."
+],
+[
+"o121",
+"Large irregular gray-yellow boulder with mottled green moss and rough, angular surfaces."
+]
+]
+},
+{
+"id": "obj06_07",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o122",
+"Upright blue-gray stone monument on a stepped square base, facing lower left, engraved with red Chinese characters 雁荡山."
+],
+[
+"o128",
+"Large fantastical pink flower with a ribbed dark green stem, red spines and broad yellow-green fleshy leaves."
+],
+[
+"o129",
+"Small fantastical pink flower cluster with a dark green thorny stem and fleshy yellow-green leaves."
+],
+[
+"o131",
+"Low dark green fern with long feathered fronds arching outward."
+],
+[
+"o132",
+"Loose blue-green grass clump with slender stems and pointed spreading leaves."
+],
+[
+"o138",
+"Upright gray-brown boulder formation with rough vertical cracks and dark green moss."
+]
+]
+},
+{
+"id": "obj06_08",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o140",
+"Tall dark brown carved stone pillar with a broad layered cap and stepped base."
+],
+[
+"o141",
+"Black-brown iron fence section with spear-tipped bars, running from upper left to lower right; mirror for the other direction."
+],
+[
+"o143",
+"Small dark brown carved stone pillar with a layered square cap and stepped foot."
+],
+[
+"o150",
+"Large gray-brown weathered boulder with rough cracks, low adjoining stones and sparse dry grass."
+],
+[
+"o151",
+"Low cluster of flat gray-green mossy stones with scattered small fragments."
+],
+[
+"o153",
+"Giant pale pink lotus-like flower with pointed spreading petals and upright dark olive buds."
+]
+]
+},
+{
+"id": "obj06_09",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o157",
+"Rounded gray-green mossy boulder cluster with dark cracks and smaller stones at its base."
+],
+[
+"o158",
+"Small low gray-green rock cluster with layered flat stones and scattered fragments."
+],
+[
+"o159",
+"Round gray-brown stone altar with black curved horns, braces and spikes surrounding a glowing center."
+],
+[
+"o160",
+"Tall dark-brown stone column with carved rings, a broad round base and a coiled beast carving on top."
+],
+[
+"o161",
+"Tall dark-brown carved stone lamp with a broad round base and two curved horns holding a colored glowing orb."
+],
+[
+"o163",
+"Gray-brown stone staircase with dark masonry side walls and pale coping, ascending toward the upper right and facing lower left."
+]
+]
+},
+{
+"id": "obj06_10",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o165",
+"Broken dark gray-green stone stele with vertical carvings, a jagged top, thick base and scattered rubble."
+],
+[
+"o166",
+"Gray carved stone post on a dark-brown stepped brick pedestal, with a square cap and scroll-supported crossarms running from upper left to lower right."
+],
+[
+"o168",
+"Gray-brown weathered rocks with cracks, moss, green grass and small white flowers."
+],
+[
+"o170",
+"Low green weeds and broadleaf plants with yellow-white wildflowers."
+],
+[
+"o177",
+"Weathered yellow-gray stone statue of a seated bearded Taoist elder in flowing robes, facing lower left."
+],
+[
+"o182",
+"Dark brown wooden coffin in a shallow rocky pit, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj06_11",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o184",
+"Dark brown wooden two-tier candle rack with rows of orange-red candles, running from upper left to lower right."
+],
+[
+"o187",
+"Brown wooden cabinet with narrow shelves filled with pale scrolls, facing lower left."
+],
+[
+"o194",
+"Dark grey stone forge with glowing orange fire, an iron anvil, tools and a barrel, facing lower right."
+],
+[
+"o195",
+"Dark wooden market stall with a muted brown canopy, merchandise on its counter and hanging goods, facing lower left."
+],
+[
+"o197",
+"Complete grey plaster wall section with ochre thatch coping and a dark stone footing, running from upper left to lower right."
+],
+[
+"o199",
+"Freestanding dark timber gateway with diagonal braces and a narrow ochre thatched roof, facing lower left."
+]
+]
+},
+{
+"id": "obj06_12",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o209",
+"Long grey-brown stone railing with pointed posts and pierced circular flowers, running from upper left to lower right."
+],
+[
+"o210",
+"Short grey-brown stone railing with three pointed posts and two pierced floral panels, running from upper left to lower right."
+],
+[
+"o225",
+"Large brown wooden handcart carrying crates, with spoked wheels and handles facing lower right."
+],
+[
+"o236",
+"Large dark brown wooden display table with grey-green cloth and colourful porcelain, running from upper right to lower left."
+],
+[
+"o239",
+"Large dark brown wooden writing desk with papers and scrolls, running from upper left to lower right."
+],
+[
+"o243",
+"Stack of brown plank crates with a small brown ceramic jar beside the front corner."
+]
+]
+},
+{
+"id": "obj06_13",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o254",
+"Dark grey masonry forge with glowing coals, wooden bellows and a trough running from upper left to lower right."
+],
+[
+"o260",
+"Tall red wooden street lamp with paired tasselled lanterns, stone feet and an arm running from upper left to lower right."
+],
+[
+"o261",
+"Golden-brown wooden cargo cart with large spoked wheels and long shafts pointing upper right."
+],
+[
+"o270",
+"Golden-brown wooden table draped with striped tiger pelts, running from upper left to lower right."
+],
+[
+"o273",
+"Brown timber market booth with a weathered roof and a counter of food and crockery, facing lower left."
+],
+[
+"o274",
+"Pair of grey-brown wooden dining tables with benches and white ceramic tableware."
+]
+]
+},
+{
+"id": "obj06_14",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o283",
+"Wooden toy stall with cream tablecloth, colorful toys, hanging masks and red tassels, facing lower left."
+],
+[
+"o287",
+"Large brown wooden market stall with a plank canopy and stocked counter, facing lower left."
+],
+[
+"o289",
+"Two-tier brown wooden vegetable stand with a cream cloth canopy and baskets of colorful produce, running from upper left to lower right."
+],
+[
+"o291",
+"Brown wooden cart loaded with banded barrels, with spoked wheels and shafts pointing upper right."
+],
+[
+"o296",
+"Upright weathered grey-brown timber water-level marker with reddish numbered graduations."
+],
+[
+"o305",
+"Grey-brown bamboo fence section with upright posts, crossed braces and sparse green vines, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj06_15",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o306",
+"Large rough grey-green mossy rock cluster with dark cracks and scattered smaller stones."
+],
+[
+"o308",
+"Scattered broken grey-brown wooden planks with jagged ends and overlapping nailed crosspieces."
+],
+[
+"o309",
+"Sagging torn grey-black fishing-net fence stretched between crooked wooden stakes, running from lower left to upper right."
+],
+[
+"o314",
+"Blue-grey porous rock cluster with rounded pillars and muted brown-pink patches."
+],
+[
+"o315",
+"Dark green aquatic grass with tall, narrow, pointed leaves."
+],
+[
+"o316",
+"Fine branching aquatic weeds, fanning upward in muted green and reddish brown."
+]
+]
+},
+{
+"id": "obj06_16",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o317",
+"Dark olive aquatic algae with thick, curling, leafless stems."
+],
+[
+"o319",
+"Upright grey-brown shell-shaped rock with spiral grooves and a broad lower lip."
+],
+[
+"o322",
+"Dark grey stone railing with two tapered masonry posts and a narrow beam, running from upper left to lower right."
+],
+[
+"o323",
+"Brown timber gate frame with horned beast ornaments, purple rings and hanging iron chains, running from upper left to lower right."
+],
+[
+"o324",
+"Black-brown mechanism pillar with gold-brown bands and four iron chains ending in stone weights."
+],
+[
+"o331",
+"Uneven stack of brown wooden shipping crates with reinforcing slats and grey iron fittings."
+]
+]
+},
+{
+"id": "obj06_17",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o332",
+"Black-brown ornamental gate frame with pointed posts and a carved openwork beam, running from upper right to lower left."
+],
+[
+"o333",
+"Two black-brown round posts joined by sagging iron chains, running from upper right to lower left."
+],
+[
+"o334",
+"Small mossy grey-green rocks with scattered grass and wildflowers."
+],
+[
+"o336",
+"Low clump of green and yellow-green pointed weeds with a few small stones."
+],
+[
+"o342",
+"Small reddish-brown open wooden railing with spaced posts and two rails, running from upper left to lower right."
+],
+[
+"o343",
+"Yellow-brown round stone well with tall wooden posts, a winding axle and hanging wooden buckets."
+]
+]
+},
+{
+"id": "obj06_18",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o349",
+"Tall yellow-brown timber hay shelter with a sparse golden thatch roof, hay bundles and a short ladder, facing lower left."
+],
+[
+"o350",
+"Brown timber shelter with a cream cloth roof, plank back wall, grey pottery and firewood, facing lower right."
+],
+[
+"o351",
+"Market stall with a conical golden-brown thatch umbrella above dark wooden tables displaying pottery and small goods."
+],
+[
+"o357",
+"Tall grey-green natural stone pillar with a narrow waist, broad craggy top and splayed base."
+],
+[
+"o358",
+"Dark moss-green masonry pillar with a stepped square base, carved cap and weathered horn-like stone projections."
+],
+[
+"o359",
+"Grey-green stone altar with a thick square top engraved with a circular pattern and a stepped masonry base."
+]
+]
+},
+{
+"id": "obj06_19",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o360",
+"Sagging silver-grey iron chain section with square riveted anchor plates, running from upper left to lower right; mirror for the opposite direction."
+],
+[
+"o361",
+"Scattered grey-white and dark brown animal bones, including ribs, spine and long limb bones."
+],
+[
+"o362",
+"Low grey-green rubble pile with jagged stones, scattered flat fragments and sparse dry grass."
+],
+[
+"o365",
+"Medium grey-brown boulder with a rounded pointed crown, smaller adjoining rocks and dry grass at its base."
+],
+[
+"o366",
+"Brown wooden two-wheeled cargo cart carrying crates, with large spoked wheels and shafts facing lower left."
+],
+[
+"o368",
+"Small grey-brown fallen dead tree with bare pointed branches and loose broken wood, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj06_20",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o372",
+"Dark brown rough-log barricade with crossed braces, running from upper left to lower right; mirror for the opposite direction."
+],
+[
+"o376",
+"Low broad blue-black rock formation with a small natural opening facing lower right."
+],
+[
+"o381",
+"Massive blue-purple rock pillar with a slanted pointed top, rugged sides and dark red cracks."
+],
+[
+"o382",
+"Medium dark blue-gray rock pillar with coarse vertical grooves and a broad base; repeat shorter forms for clusters."
+],
+[
+"o383",
+"Tall slender charcoal-teal stone pillar with a twisted shaft, swollen cup-shaped top and flared base."
+],
+[
+"o387",
+"Dark gray masonry wall section with pale stone coping, straight or sloping."
+]
+]
+},
+{
+"id": "obj06_21",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o388",
+"Small dark gray stone enclosure with thick pale coping and an opening facing lower left."
+],
+[
+"o392",
+"Low gray-brown weathered rock cluster with cracks, scattered stones and sparse green vegetation."
+],
+[
+"o397",
+"Dark brown wooden standing lantern with cream panels, a flared tiled roof and a square base."
+],
+[
+"o399",
+"Tall narrow yellow-gray stone stele facing lower right, with a rounded crown, engraved lettering and a stepped base."
+],
+[
+"o409",
+"Low clumping palm with short dark-brown stems and arching green featherlike fronds."
+],
+[
+"o419",
+"Complete red wooden wall section with round end pillars, gold decoration, red silk swags and blue-green beams, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj06_22",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o420",
+"Complete red wooden lattice wall section with round end pillars, gold latticework and blue-green beams, running from upper left to lower right."
+],
+[
+"o421",
+"Six-panel folding screen with dark brown wooden frames and cream ink-painted landscape panels, running from upper left to lower right."
+],
+[
+"o424",
+"Freestanding vermilion wooden pillar with a carved gray stone base, short projecting top beams and red silk bows."
+],
+[
+"o426",
+"Round reddish-brown wooden dining table with curved legs, a cream cloth and dishes of food."
+],
+[
+"o429",
+"Round reddish-brown stone tea table with a pedestal base, pale tea ware and three decorated drum stools."
+],
+[
+"o435",
+"Short hanging red silk decoration with two curved swags and thin suspension cords, running from lower left to upper right."
+]
+]
+},
+{
+"id": "obj06_23",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o436",
+"Long hanging red silk decoration with two curved swags and thin suspension cords, running from upper left to lower right."
+],
+[
+"o439",
+"Vermilion round pillar with carved gray stone base and cap, red silk bow, and short beam extending toward lower right or lower left."
+],
+[
+"o443",
+"Red silk hanging swag with two drooping fabric loops, running from upper left to lower right."
+],
+[
+"o446",
+"White plaster garden wall section with a wavy charcoal tile cap and decorative lattice window, running from upper left to lower right."
+],
+[
+"o447",
+"White plaster garden wall with a circular moon gate and charcoal tile cap, running from upper left to lower right."
+],
+[
+"o450",
+"Four-panel folding screen with brown wooden frames, beige landscape paintings and carved lower panels."
+]
+]
+},
+{
+"id": "obj06_24",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o452",
+"Dark reddish-brown carved wooden reception set with a console, tea table, two chairs and plants on tall stands."
+],
+[
+"o453",
+"Dark reddish-brown wooden round dining table with curved legs, dishes and blue-gray cups."
+],
+[
+"o460",
+"Red silk swag with two hanging loops, running from upper right to lower left."
+],
+[
+"o464",
+"Slender reddish-brown wooden pillar with a carved gray stone base, gray cap and short crossbeam running from upper left to lower right."
+],
+[
+"o471",
+"Compact cluster of gray-black rocks with pale veins, deep cracks and green moss."
+],
+[
+"o476",
+"Weathered black-green stone shrine tower with a broad stepped base, rounded body and umbrella-shaped cap."
+]
+]
+},
+{
+"id": "obj06_25",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o477",
+"Rustic brown timber hay shelter with a ragged golden thatched roof, rope-bound posts and stacked hay, roof sloping toward lower right; mirror for the other direction."
+],
+[
+"o478",
+"Workshop stall with a cream canvas roof, brown timber supports and rear boards, pottery and firewood, opening facing lower left; mirror for the other direction."
+],
+[
+"o479",
+"Small market stall with sagging pale beige canvas on thin wooden poles over dark brown crates, opening facing lower left; mirror for the other direction."
+],
+[
+"o482",
+"Slender ochre-brown seabed stone spire with a dark mossy base and curved tip leaning right; mirror for the other direction."
+],
+[
+"o483",
+"Tall olive-brown seabed stone spire with a broad dark teal mossy root and long pointed tip leaning right; mirror for the other direction."
+],
+[
+"o491",
+"Dark wooden well pavilion with a worn yellow thatched roof, facing lower right."
+]
+]
+},
+{
+"id": "obj06_26",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o493",
+"Brown timber hay shelter with ragged yellow thatch, stored hay and leaning farm tools, facing lower left."
+],
+[
+"o497",
+"Green bamboo pergola with four posts, a lattice top and sparse leafy vines."
+],
+[
+"o505",
+"Large seated bronze Buddha with green patina and brown rust on a tiered lotus pedestal."
+],
+[
+"o507",
+"Grey-green stone warrior statue in helmet and armour, holding a weapon on a tall square pedestal."
+],
+[
+"o508",
+"Blue-green stone bodhisattva in long robes with an openwork flame halo and thin square base."
+],
+[
+"o509",
+"Grey-yellow stone statue of a bearded elder in a cap and wide robes, facing lower right."
+]
+]
+},
+{
+"id": "obj06_27",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o510",
+"Large pale grey seated stone guardian beast with pointed ears on a tiered pedestal, facing lower right."
+],
+[
+"o511",
+"Tall slender grey-white carved stone pagoda with circular eaves and a gourd finial."
+],
+[
+"o512",
+"Cluster of reddish-brown wooden treasure chests with gold-coloured edging and metal locks."
+],
+[
+"o514",
+"Small dark brown wooden boat with a woven arched canopy and exposed benches, running from upper left to lower right."
+],
+[
+"o515",
+"Green garden bed with tiny yellow flowers and a low rustic stone border."
+],
+[
+"o516",
+"Square yellow-green grassy garden bed with tiny yellow flowers and short dark wooden edging stakes."
+]
+]
+},
+{
+"id": "obj06_28",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o520",
+"Brown horse pulling a wooden wagon full of green watermelons, facing lower left."
+],
+[
+"o525",
+"Small brown wooden merchandise counter beneath a beige paper parasol with a red finial, facing lower left."
+],
+[
+"o526",
+"Weathered brown timber butcher stall with a blue-gray plank roof, hanging meat and a chopping counter, facing lower right."
+],
+[
+"o529",
+"Brown timber food and tea shelter with a yellow-gray thatched roof, serving tables, bowls and stools, facing lower right."
+],
+[
+"o530",
+"Dark navy cloth shop banner hanging from a slender curved brown pole."
+],
+[
+"o531",
+"Low dark wooden fabric counter with pink, white and orange folded textiles, arranged in a corner."
+]
+]
+},
+{
+"id": "obj06_29",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o535",
+"Large worn gray-brown paper parasol with dark radial ribs and a single wooden pole."
+],
+[
+"o536",
+"Dark brown wooden weapons counter with a rear rack of swords and round shields, running from upper left to lower right."
+],
+[
+"o537",
+"Dark brown wooden calligraphy stall with blue-gray cloth, cream scrolls, black inkstones and a display rack, running from upper left to lower right."
+],
+[
+"o540",
+"Produce stall on a tan woven mat with red and green vegetables, yellow fruit, baskets, sacks and a stool, running from upper left to lower right."
+],
+[
+"o541",
+"Gray cloth-covered wooden shadow-puppet counter with a bamboo rack of red, yellow, green and black figures, running from upper left to lower right."
+],
+[
+"o548",
+"Red wooden wedding sedan chair with gold brocade, a pointed roof and long black-red carrying poles running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj06_30",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o549",
+"Tall black-brown sedan chair with carved gold trim, a flat roof with raised corners and a dark green curtain facing lower right."
+],
+[
+"o554",
+"Dark brown L-shaped wooden weapons counter displaying silver-gray swords."
+],
+[
+"o556",
+"Gray-brick double forge with a black-brown frame, glowing orange fires and iron tools, running from upper left to lower right."
+],
+[
+"o558",
+"Light brown wooden freight wagon carrying rope-bound crates, with spoked wheels and shafts facing upper right."
+],
+[
+"o559",
+"Blacksmith stall beneath a gray-brown cloth parasol, with a wooden workbench, iron tools and pottery."
+],
+[
+"o561",
+"Brown wooden prison wagon pulled by two brown horses, with iron bars and a woven arched roof, facing lower left."
+]
+]
+},
+{
+"id": "obj06_31",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o562",
+"Dark brown wooden passenger coach pulled by two brown horses, with an arched brown canopy and pale curtains, facing lower left."
+],
+[
+"o572",
+"Broad cluster of overlapping dark green lotus leaves with notched round edges and radial veins."
+],
+[
+"o604",
+"Upright dark gray-green rock pillar with irregular pointed or blunt peaks, a broad base and mossy surfaces."
+],
+[
+"o608",
+"Irregular cluster of tiny dark green floating leaves, dense centrally with scattered leaves around the edges."
+],
+[
+"o610",
+"Loose slender green bamboo poles with pale joints, leaning from lower left to upper right; mirror as needed."
+],
+[
+"o611",
+"Low broad gray-black lakeside boulder with rough layered surfaces and patches of deep green moss."
+]
+]
+},
+{
+"id": "obj06_32",
+"kind": "obj",
+"cols": 3,
+"items": [
+[
+"o618",
+"Low gray-brown boulder with a rough cracked top, thick rounded sides and dark green moss at its base."
+],
+[
+"o619",
+"Upright gray-brown boulder with a rounded broad top and rough cracked face."
+],
+[
+"o620",
+"Small sparse clump of yellow-brown reeds with slender leaves and drooping fluffy seed heads."
+],
+[
+"o621",
+"Tall dry yellow-brown reed clump with branching stems, narrow pointed leaves and slender seed heads."
+],
+[
+"o622",
+"Gray-green and brown aquatic grass clump with fine curling leaves spreading outward from a tight base."
+],
+[
+"o624",
+"Brown wooden four-step staircase with thick side beams, descending toward lower left."
+]
+]
+},
+{
+"id": "obj12_00",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o0",
+"Brown wooden or bamboo shop-sign stand with a pale cloth banner, black Chinese lettering and a weighted base."
+],
+[
+"o2",
+"Slender upright green aquatic plant with narrow pointed leaves and a light brown stem."
+],
+[
+"o5",
+"Black metal brazier on four legs, with a shallow bowl and bright orange-yellow flames."
+],
+[
+"o6",
+"Squat gray stone lantern with a layered base, warm orange window and broad tiered cap."
+],
+[
+"o7",
+"Tall gray stone lantern with an octagonal base, slender round column and pointed umbrella cap."
+],
+[
+"o9",
+"Slender green wildflower clump with pointed leaves and small pink, purple and pale yellow blossoms."
+],
+[
+"o10",
+"Lotus clump with slender green stems, broad veined leaves, pink blossoms and green seed pods."
+],
+[
+"o11",
+"Rustic brown branchwood drying rack running from lower left to upper right, with forked supports and hanging gray-brown cloth."
+],
+[
+"o13",
+"Short dark-brown stalagmite cluster with a pointed central peak and deeply grooved rock."
+],
+[
+"o15",
+"Small reddish-brown wooden torch handle with a charred tip, running from upper left to lower right."
+],
+[
+"o16",
+"Small mossy yellow-gray stone figure with a round belly, pointed broad-brimmed hat, and rubble around its feet."
+],
+[
+"o19",
+"Open brown wooden treasure chest filled with yellow gold, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj12_01",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o20",
+"Broken dark brown wooden crate with loose boards scattered beside it."
+],
+[
+"o22",
+"Small round brown earthenware jar with a pale tan cloth lid."
+],
+[
+"o24",
+"Slender aged bronze vase with a flared mouth, narrow neck and dark decorative markings."
+],
+[
+"o25",
+"Heavy grey-brown bronze ritual incense vessel with an open bowl, raised handles and sturdy supports."
+],
+[
+"o26",
+"Small pile of brown plank crates with grey metal clasps."
+],
+[
+"o27",
+"Tan stone offering stand with a shallow flared dish, slender stem and layered round base."
+],
+[
+"o29",
+"Scattered dark grey-brown stone arch fragments with curved edges and broken ends."
+],
+[
+"o31",
+"Dark grey stone winch with a cylindrical base and four thick crossbars."
+],
+[
+"o36",
+"Tall brass brazier with a round foot, slender stem and shallow black bowl holding orange-yellow flames."
+],
+[
+"o75",
+"Hanging white diamond-shaped wooden pawnshop sign with black border, black 当 character and brown suspension rings."
+],
+[
+"o89",
+"Small grey-yellow stone lantern with a thick square base, carved cylindrical body and upturned square cap."
+],
+[
+"o90",
+"Small loose coil of coarse yellow-brown hemp rope."
+]
+]
+},
+{
+"id": "obj12_02",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o97",
+"Clump of delicate wildflowers with slender green stems, pointed leaves and small pale purple or creamy yellow blossoms."
+],
+[
+"o109",
+"Black metal brazier with a shallow round bowl, slender braced legs and bright yellow-orange flames."
+],
+[
+"o114",
+"Small clump of pink-purple wildflowers on slender grey-green stems with sparse dark green leaves."
+],
+[
+"o115",
+"Small tuft of bright green pointed leaves with slender curved grey-green flower stalks."
+],
+[
+"o118",
+"Small clump of wildflowers with green leaves and white, purple, pink or dark red blossoms."
+],
+[
+"o125",
+"Small bundle of uneven brown firewood tied with dark red rope, running from upper left to lower right; mirror for the opposite direction."
+],
+[
+"o137",
+"Small low rounded stone covered in thick yellow-green moss."
+],
+[
+"o146",
+"Grimy gray-white human skeleton sitting hunched with limbs extending toward lower left."
+],
+[
+"o148",
+"Dark brown wooden treasure chest with an arched lid, black iron bands and a small front clasp, showing its front and right side."
+],
+[
+"o152",
+"Medium olive-brown boulder with rugged layered faces, deep cracks and sparse moss."
+],
+[
+"o154",
+"Dense tuft of gray-green wild grass with long pointed leaves spreading outward."
+],
+[
+"o162",
+"Dark-brown stepped brick pedestal with curved claws holding a purple glowing orb."
+]
+]
+},
+{
+"id": "obj12_03",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o167",
+"Small heap of angular golden-yellow and dark-brown ore with scattered chips."
+],
+[
+"o169",
+"Small angular pale-gray rock with dark cracks and grass around its base."
+],
+[
+"o176",
+"Small round gray-brown stone incense holder containing dark ash and upright reddish-brown incense."
+],
+[
+"o179",
+"Small pale-gray stone toad with a rough rounded back, crouching and facing lower left."
+],
+[
+"o181",
+"Weathered grey-brown stone gravestone with carved lettering and a mossy base, facing lower left."
+],
+[
+"o185",
+"Small rough dark grey-brown rock with chipped edges and ochre highlights."
+],
+[
+"o186",
+"Pair of tiny rough grey-brown pebbles."
+],
+[
+"o188",
+"Dark metal brazier on a decorative stand, holding yellow-orange flames."
+],
+[
+"o190",
+"Small green grass and fern clump, optionally with sparse white flowers."
+],
+[
+"o198",
+"Rough dark brown log fence section with uneven stakes and two rails, running from upper left to lower right."
+],
+[
+"o200",
+"Reddish brown branch fence section with crooked braces and trailing green vines, running from upper left to lower right."
+],
+[
+"o201",
+"Irregular grey-brown stone marker with vertical red Chinese lettering and small rocks at its base."
+]
+]
+},
+{
+"id": "obj12_04",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o204",
+"Tiny mossy grey-green stone pagoda with tiered eaves, a pointed top and dark openings."
+],
+[
+"o206",
+"Yellow-brown bamboo and rattan lounge chair running from upper left to lower right, with a reclining back, curved armrests, long footrest and four legs."
+],
+[
+"o207",
+"Small rough grey rocks in a compact cluster with dark moss at the base."
+],
+[
+"o221",
+"Small reddish-brown wooden stool with a plain seat and short legs."
+],
+[
+"o222",
+"Small brown stave bucket or barrel with dark hoops."
+],
+[
+"o223",
+"Brown wooden washing bucket with dark hoops and pale green water."
+],
+[
+"o224",
+"Brown wooden clothes rack with tall posts, optionally hung with colourful robes, running from upper left to lower right."
+],
+[
+"o226",
+"Small rounded purple-brown ceramic storage jar with a narrow mouth and brown lid."
+],
+[
+"o227",
+"Brown wooden ladder with six rungs, leaning toward upper right."
+],
+[
+"o228",
+"Small closed brown plank crate with reinforced edges, running from upper left to lower right."
+],
+[
+"o229",
+"Wooden market table displaying small wares on a dark cloth, facing lower left."
+],
+[
+"o230",
+"Dark brown three-tier wooden display rack holding trays or small jars, facing lower left."
+]
+]
+},
+{
+"id": "obj12_05",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o231",
+"Tall brown wooden plant stand with a pale top, curved supports and dark lower tray."
+],
+[
+"o232",
+"Orange-brown bamboo reclining chair with woven backrest and footrest facing lower right."
+],
+[
+"o233",
+"Large dark brown wooden bookcase with open compartments and blue-grey books, facing lower right."
+],
+[
+"o234",
+"Large dark brown wooden armchair with carved curved back, facing lower right."
+],
+[
+"o235",
+"Large reddish-brown round wooden stool with curved legs and carved braces."
+],
+[
+"o237",
+"Large cream ceramic pot with dark crackle glaze on a reddish-brown wooden stand."
+],
+[
+"o238",
+"Slender white porcelain vase with green decoration on a reddish-brown curved wooden stand."
+],
+[
+"o240",
+"Medium reddish-brown square wooden table with carved apron and straight legs."
+],
+[
+"o241",
+"Tall dark brown wooden cabinet with carved doors, small drawers and gold-brown trim, facing lower right."
+],
+[
+"o242",
+"Small empty grey-brown wooden handcart with spoked wheels and handles facing lower right."
+],
+[
+"o244",
+"Small honey-brown wooden table with a plain plank top and four legs."
+],
+[
+"o245",
+"Low yellow-brown wooden daybed with broad plank surface and short legs, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj12_06",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o246",
+"Dark brown wooden bench with a narrow plank seat, running from upper left to lower right."
+],
+[
+"o247",
+"Reddish-brown wooden chair with a tall slatted back and square seat, facing lower left."
+],
+[
+"o248",
+"Small brown wooden square stool with four legs and simple braces."
+],
+[
+"o249",
+"Mossy grey stone well with wooden posts, rope spindle and a small bucket."
+],
+[
+"o250",
+"Grey-brown stone well with timber supports, rope windlass and wooden bucket."
+],
+[
+"o251",
+"Small brown stave water bucket with dark hoops and a raised handle."
+],
+[
+"o252",
+"Shallow golden-brown wooden washbasin with a thick rim."
+],
+[
+"o253",
+"Brown wooden washstand holding a blue-grey basin."
+],
+[
+"o255",
+"Vertical string of dried golden corn and dark red peppers tied with brown cord."
+],
+[
+"o256",
+"Slender grey stone lantern with a pointed cap and pale yellow light."
+],
+[
+"o257",
+"Round grey stone hand mill with a long brown wooden lever."
+],
+[
+"o258",
+"Stack of brown plank shipping crates with diagonal braces."
+]
+]
+},
+{
+"id": "obj12_07",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o259",
+"Shallow round golden bamboo winnowing tray with a woven base."
+],
+[
+"o262",
+"Brown wooden spear rack running from upper left to lower right, holding silver-tipped spears."
+],
+[
+"o264",
+"Dark brown wooden jewellery counter with hanging chains and colourful gems, facing lower left."
+],
+[
+"o265",
+"Small pile of bulging grey-brown burlap grain sacks."
+],
+[
+"o266",
+"Golden straw bookstall mat with blue books, cream papers and an ochre jar, running from upper left to lower right."
+],
+[
+"o267",
+"Low brown wooden bookstall covered with pale cloth and blue books, running from upper left to lower right."
+],
+[
+"o268",
+"Pair of golden bamboo book baskets joined by a carrying pole running from upper left to lower right."
+],
+[
+"o269",
+"Tall narrow brown wooden book display with three sloping shelves, facing lower left."
+],
+[
+"o271",
+"Brown timber display rack hung with grey and golden animal pelts, running from upper left to lower right."
+],
+[
+"o272",
+"Open reddish-brown iron-bound wooden chest filled with folded animal pelts."
+],
+[
+"o275",
+"Freestanding dark brown wooden noticeboard with yellowed paper notices, facing lower left."
+],
+[
+"o277",
+"Small dark brown wooden merchandise table with pale crockery and food, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj12_08",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o278",
+"Round grey-brown clay and stone stove with wooden bindings and a black cooking pot."
+],
+[
+"o279",
+"Upright brown bamboo merchandise rack hung with small pale ornaments, facing lower left."
+],
+[
+"o280",
+"Gray-brown wooden fruit display table with red and green fruit and a spare crate, running from upper left to lower right."
+],
+[
+"o281",
+"Gray brick cooking counter with a round wooden pot lid, dishes, stool and firewood, facing lower left."
+],
+[
+"o282",
+"Dark brown wooden food counter with pale dough, bowls and cooking containers, running from upper left to lower right."
+],
+[
+"o284",
+"Brown wooden rack with hanging pink meat strips, running from upper left to lower right."
+],
+[
+"o285",
+"Tan woven bamboo basket filled with pink and white raw meat."
+],
+[
+"o286",
+"Brown wooden freestanding shop sign with a pale panel and black Chinese lettering, facing lower left."
+],
+[
+"o288",
+"Brown wooden butcher table with pink meat on a black tray and two dark wooden tubs, running from upper left to lower right."
+],
+[
+"o290",
+"Pair of open brown wooden tubs filled with pale and bright green cabbages."
+],
+[
+"o292",
+"Dark gray cylindrical brick stove with an iron frying pan, golden dough rings, long chopsticks and a small wooden stool."
+],
+[
+"o298",
+"Small pale grey stone pagoda with stacked circular eaves, pointed finial and dark opening in its rounded base."
+]
+]
+},
+{
+"id": "obj12_09",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o300",
+"Bare grey-brown branch with slender curved twigs trailing toward lower right."
+],
+[
+"o307",
+"Small irregular grey-brown stone with a mottled surface and dark cracks."
+],
+[
+"o312",
+"Dark grey-brown wooden paddle with a broad blade above a slender downward-pointing handle."
+],
+[
+"o313",
+"Small shallow dark-brown woven bamboo basket containing two orange-red crabs."
+],
+[
+"o320",
+"Flat seven-armed starfish with pointed arms and a mottled ochre-red surface."
+],
+[
+"o325",
+"Small grey-brown stone pedestal with a shallow round tray and stepped circular foot."
+],
+[
+"o326",
+"Plain grey-green ceramic jar with a rounded belly and small fitted lid."
+],
+[
+"o327",
+"Closed dark reddish-brown wooden treasure chest with an arched lid and metal bands, facing lower left."
+],
+[
+"o328",
+"Square brown wooden crate with heavy framing and diagonal braces, facing lower left."
+],
+[
+"o329",
+"Open dark brown wooden treasure chest filled with gold coins, running from upper left to lower right."
+],
+[
+"o330",
+"Broken brown wooden crate with missing side boards and scattered planks."
+],
+[
+"o337",
+"Grey-brown wooden wheel mechanism on a triangular frame, with rails running from upper right to lower left."
+]
+]
+},
+{
+"id": "obj12_10",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o338",
+"Squat grey stone vessel with a knobbed lid, a leaning stone disc and yellow-green moss."
+],
+[
+"o339",
+"Grey stone square chess table with black and white pieces and two round stone stools."
+],
+[
+"o340",
+"Light brown wooden handcart with two spoked wheels and shafts facing lower left."
+],
+[
+"o341",
+"Weathered dark brown wooden fence section with uneven upright boards and horizontal braces, running from upper left to lower right."
+],
+[
+"o344",
+"Cluster of dark grey-brown earthenware jars with a small pale pottery bowl."
+],
+[
+"o346",
+"Tiny dark brown metal incense burner with a round belly, two handles and three short feet."
+],
+[
+"o352",
+"Yellow-brown wooden dining table with four benches, white bowls, grey plates and a small wine jug."
+],
+[
+"o353",
+"Pair of charcoal-grey ceramic wine jars with dark red diamond labels, one upright and one lying with its mouth facing lower left."
+],
+[
+"o354",
+"Small low tan rock with a rough flat top and dark green moss around its edges."
+],
+[
+"o356",
+"Slender grey-yellow stone statue of a robed figure with a high topknot and folded arms on a square pedestal."
+],
+[
+"o363",
+"Small isolated charcoal-grey rock with deep grooves and an irregular rounded silhouette."
+],
+[
+"o367",
+"Dark brown wooden drying rack holding round bamboo trays of yellow-green plants, running from upper left to lower right."
+]
+]
+},
+{
+"id": "obj12_11",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o371",
+"Small sparse tuft of yellow-brown and olive-green grass with thin pointed leaves bending outward."
+],
+[
+"o373",
+"Long dark brown rough timber, slightly crooked, loose or crossed with a short brace."
+],
+[
+"o374",
+"Short dark brown log with blunt rounded ends, running from lower left to upper right."
+],
+[
+"o375",
+"Dark brown wooden barrel with black iron hoops, upright or tipped over; repeat for pairs."
+],
+[
+"o378",
+"Small rounded or angular blue-gray boulder with rough cracks and a few loose chips."
+],
+[
+"o379",
+"Medium dark blue-gray angular rock outcrop with pointed slabs and scattered rubble."
+],
+[
+"o384",
+"Small heap of black-purple rubble with bright violet crystals emerging from its center."
+],
+[
+"o385",
+"Weathered gray-black human skeleton and skull remains, seated with legs toward lower left or scattered into low bone piles."
+],
+[
+"o394",
+"Small charcoal-gray carved stone pagoda with rounded tiers and a pointed finial."
+],
+[
+"o398",
+"Gray stone inscription board facing lower left, with thick side pillars, a pitched stone cap and a rectangular base."
+],
+[
+"o423",
+"Dark brown wooden display cabinet with open compartments, lower storage and shelves holding books and pale porcelain."
+],
+[
+"o425",
+"Small dark red square wooden table with carved aprons, straight legs and tabletop accessories."
+]
+]
+},
+{
+"id": "obj12_12",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o427",
+"Wide dark brown wooden dressing table with stepped side cabinets, a round mirror and a matching stool, running from upper left to lower right."
+],
+[
+"o428",
+"Low dark brown wooden cupboard with metal handles and red wedding papers, running from upper left to lower right."
+],
+[
+"o430",
+"Dark red carved wooden armchair with an ornate high back, square seat and leg stretchers, facing lower left."
+],
+[
+"o431",
+"Small reddish-brown wooden armchair with geometric latticework and a low footrest, facing lower left."
+],
+[
+"o432",
+"Dark red round wooden stool with a pale gray stone seat, curved legs and a circular stretcher."
+],
+[
+"o433",
+"Tall golden brass floor candelabrum with an ornate base and branching holders carrying red candles."
+],
+[
+"o434",
+"Blue-and-white porcelain vase on a slender dark red wooden pedestal stand."
+],
+[
+"o437",
+"Small pot of gray-green pointed leaves on a tall slender dark brown wooden plant stand."
+],
+[
+"o438",
+"Dark red carved wooden clothes rack, with raised rail ends, running from lower left to upper right."
+],
+[
+"o440",
+"Complete carved gray stone railing section with red silk swags and bows, running from upper left to lower right or upper right to lower left."
+],
+[
+"o441",
+"Round red hanging lantern with gold fittings, gold double-happiness character, and short red tassel."
+],
+[
+"o445",
+"Red-brown wooden drum stand holding a large upright gold-rimmed drum and a smaller lower drum, decorated with red silk bows."
+]
+]
+},
+{
+"id": "obj12_13",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o449",
+"Dark reddish-brown wooden square table with a thick top, carved apron and straight legs."
+],
+[
+"o451",
+"Tall reddish-brown wooden cabinet with decorative painted doors and porcelain display compartments, facing lower right."
+],
+[
+"o454",
+"Dark brown wooden round stool with a carved apron and curved short legs."
+],
+[
+"o455",
+"Dark reddish-brown wooden armchair with a carved high back and square seat, facing lower right."
+],
+[
+"o456",
+"Slender red floor lantern with a pale purple gauze shade, gold supports and magenta tassels."
+],
+[
+"o457",
+"Hanging orange-yellow palace lantern with reddish-brown wooden ribs and long red tassels."
+],
+[
+"o458",
+"Dark reddish-brown guqin on a carved brown wooden stand, running from upper left to lower right."
+],
+[
+"o459",
+"Tall ocher ceramic vase with a flared mouth, narrow neck and black landscape decoration."
+],
+[
+"o461",
+"Leafy green potted plant on a tall dark brown carved wooden stand."
+],
+[
+"o462",
+"Hanging bright red silk rosette with layered folds and trailing ribbons."
+],
+[
+"o463",
+"Thick round orange-gold woven straw meditation cushion with a recessed center."
+],
+[
+"o465",
+"Dark green bamboo fence section with curved rails and diagonal braces, running from upper left to lower right; mirror for the other direction."
+]
+]
+},
+{
+"id": "obj12_14",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o467",
+"Carved gray stone railing section with round finials and red silk bows, running from upper left to lower right; mirror for the other direction."
+],
+[
+"o468",
+"Hanging Chinese lantern with a dark reddish-brown wooden frame, orange-red panels and a small upturned roof."
+],
+[
+"o473",
+"Brown wooden noticeboard with a small orange-brown pitched roof and cream paper covered in black writing, facing lower left; mirror for the other direction."
+],
+[
+"o474",
+"Ochre market cloth displaying dark pottery jars, pale bowls and small miscellaneous goods."
+],
+[
+"o475",
+"Dark brown bronze tripod incense burner with animal-shaped feet and a double-tiered pavilion lid."
+],
+[
+"o480",
+"Compact branching seabed coral clump with muted red, blue-gray and cream tips on a dark base."
+],
+[
+"o481",
+"Cluster of upright dark teal tube sponges with pale blue-gray rims around hollow openings."
+],
+[
+"o485",
+"Grey-brown stone Go table with a board, black and white stones, and two round stone stools."
+],
+[
+"o486",
+"Golden-brown bamboo reclining chair with woven seat, running from upper left to lower right."
+],
+[
+"o487",
+"Grey-brown wooden spinning wheel with a large spoked wheel and long supporting frame."
+],
+[
+"o488",
+"Mossy yellow-green round stone stove with carved sides and a loose stone lid."
+],
+[
+"o489",
+"Reddish-brown wooden training dummy with projecting arms and an angled leg."
+]
+]
+},
+{
+"id": "obj12_15",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o490",
+"Grey stone well with brown wooden posts, rope windlass and wooden bucket."
+],
+[
+"o492",
+"Small golden-brown haystack with shaggy layered straw and loose straw at its base."
+],
+[
+"o494",
+"Two coarse grey-brown bundles of woven straw, one lying flat and one bent."
+],
+[
+"o495",
+"Stack of dark brown plank shipping crates with reinforced corners and small iron fittings."
+],
+[
+"o496",
+"Squat charcoal-grey earthenware jar with a thick open rim and worn surface."
+],
+[
+"o498",
+"Small dark grey-brown pottery jar with a rounded belly and thick narrow rim."
+],
+[
+"o499",
+"Cluster of grey-black pottery with a large chipped jar, small pot, bowl and pale dish."
+],
+[
+"o500",
+"Shallow round brown woven bamboo basket with a flared rim."
+],
+[
+"o501",
+"Dark brown wooden bucket containing a long wooden ladle and sticks."
+],
+[
+"o502",
+"Pile of earth-brown burlap grain sacks, including tied, reclining and open sacks."
+],
+[
+"o503",
+"Narrow dark brown wooden bench with four short legs, running from upper left to lower right."
+],
+[
+"o504",
+"Square dark brown wooden dining table with ceramic dishes and a bamboo chopstick holder."
+]
+]
+},
+{
+"id": "obj12_16",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o506",
+"Small grey-green carved stone guardian beast with curled mane and tail on a rectangular pedestal."
+],
+[
+"o517",
+"Red-brown ceremonial drum with pale yellow hide on a wooden stand, facing lower right."
+],
+[
+"o518",
+"Beige cloth-covered wooden pottery table with pastel jars, bottles and white bowls, facing lower left."
+],
+[
+"o519",
+"Dark brown wooden grain counter with a raised back rail and three round bamboo trays, running from upper left to lower right."
+],
+[
+"o522",
+"Reddish brown wooden food tables with white dishes, small cups and nearby food barrels, running from upper left to lower right."
+],
+[
+"o523",
+"Large brass teapot on a gray cloth-covered wooden table with a bowl on a low stump."
+],
+[
+"o524",
+"Brown wooden produce stands with bamboo trays of red fruit, purple eggplants and green vegetables."
+],
+[
+"o532",
+"Low weathered gray-brown wooden merchandise crate with an open slatted top and orange contents, facing lower left."
+],
+[
+"o533",
+"Dark gray-green wooden chest with iron corner fittings and slender metal tools on its lid, facing lower left."
+],
+[
+"o534",
+"Ochre wooden merchandise cabinet with blue books and a yellow calligraphy sign, facing lower left."
+],
+[
+"o538",
+"Blue-and-white ceramic brush pot filled with long brown calligraphy brushes."
+],
+[
+"o539",
+"Slender brown wooden steelyard balance with a suspended shallow brass pan."
+]
+]
+},
+{
+"id": "obj12_17",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o542",
+"Thin gray-brown rope whip hanging in two narrow loops."
+],
+[
+"o543",
+"Overturned broken dark brown wooden cart with exposed spoked wheels and damaged boards, shafts pointing lower left."
+],
+[
+"o544",
+"Small pale tan wooden handcart with low side rails and two spoked wheels, shafts pointing lower right."
+],
+[
+"o545",
+"Reddish brown wooden passenger cart with a tall seat back, open armrests and two spoked wheels, shafts pointing lower right."
+],
+[
+"o546",
+"Brown bamboo carrying frame with four round baskets of yellow-green goods and a long shoulder pole running from upper left to lower right."
+],
+[
+"o547",
+"Dark brown wooden cargo cart with high plank sides, a barrel and two spoked wheels, shafts pointing lower right."
+],
+[
+"o550",
+"Small pile of scattered brown timber, rough planks and short wooden posts."
+],
+[
+"o551",
+"Squat gray-brown earthenware water jar with a thick rim and blue-gray water."
+],
+[
+"o552",
+"Dark iron anvil with a brown-handled hammer, running from upper left to lower right."
+],
+[
+"o553",
+"Low pile of pale brown firewood beside a chopping stump with an embedded iron axe."
+],
+[
+"o555",
+"Long dark brown two-tier wooden weapons rack with drawers, spears and swords, running from lower left to upper right."
+],
+[
+"o557",
+"Heavy gray-purple stone forging pedestal with hot orange iron, tongs and a dark wooden tool bucket."
+]
+]
+},
+{
+"id": "obj12_18",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o560",
+"Freestanding dark brown wooden weapons rack holding silver-gray spears and crescent axes, running from upper left to lower right."
+],
+[
+"o564",
+"Cluster of tall yellow sunflowers with dark brown centers, slender green stems and broad heart-shaped leaves."
+],
+[
+"o565",
+"Small tuft of green foliage dotted with pale yellow, pink and lilac flowers."
+],
+[
+"o566",
+"Small spreading tuft of bright green grass with fine pointed leaves."
+],
+[
+"o567",
+"Cluster of delicate pink and yellow wildflowers on slender green stems with small leaves."
+],
+[
+"o568",
+"Tuft of dark green narrow grass blades with tall fine brown seed stalks."
+],
+[
+"o570",
+"Small brown earthenware flowerpot with delicate green stems and scattered pale and orange-red blossoms."
+],
+[
+"o571",
+"Brown earthenware pot containing lush bright green foliage with broad pointed oval leaves."
+],
+[
+"o573",
+"Small dark green lotus clump with two pink flowers on slender upright green stems."
+],
+[
+"o574",
+"Broad dark green lotus clump with pink flowers, pale yellow centres and green seedpods on slender stems."
+],
+[
+"o575",
+"Broad dark green lotus clump with creamy white flowers and pale green seedpods on slender stems."
+],
+[
+"o576",
+"Loose cluster of elevated dark green lotus leaves with radial veins and exposed slender green stems, without flowers."
+]
+]
+},
+{
+"id": "obj12_19",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o577",
+"Sparse yellow-brown wildflowers with slender green stems, sword-shaped leaves and dry gray-brown grass at the base."
+],
+[
+"o578",
+"Small, low mound of fine green foliage dotted with white and pale lavender flowers."
+],
+[
+"o579",
+"Wide, airy clump of pale pink-purple wildflowers on fine gray-brown branching stems with sparse green leaves."
+],
+[
+"o580",
+"Tall, airy magenta wildflowers with slender green stems and narrow pointed leaves."
+],
+[
+"o581",
+"Loose clump of golden-yellow wildflowers with thin green stems, narrow leaves and brown flower centers."
+],
+[
+"o582",
+"Upright bunch of creamy yellow flowers with dark green stems and long sword-shaped basal leaves."
+],
+[
+"o583",
+"Sparse pale pink-lavender wildflowers on branching green-brown stems with bright green pointed leaves."
+],
+[
+"o584",
+"Dense clump of deep blue-purple wildflowers with interwoven green stems and narrow pointed leaves."
+],
+[
+"o585",
+"Airy clump of pale blue flowers with yellow centers, fine green stems and sparse narrow leaves."
+],
+[
+"o586",
+"Spreading woody shrub with gray-brown branches, numerous tiny golden-yellow flowers and very few green leaves."
+],
+[
+"o587",
+"Sparse flowering plant with crooked dark green stems, a few pointed leaves and dusty pink-red pompom flowers."
+],
+[
+"o588",
+"Small blue-purple wildflower clump with fine green stems and grey-green leaves."
+]
+]
+},
+{
+"id": "obj12_20",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o589",
+"Compact yellow and cream wildflower clump with dense green foliage."
+],
+[
+"o590",
+"Sparse upright grey-green grass tuft with narrow leaves and small tan seed heads."
+],
+[
+"o591",
+"Low dark-red wildflower clump with rounded blooms and short leafy green stems."
+],
+[
+"o592",
+"Slender upright yellow wildflower with fine green stems and sparse leaves."
+],
+[
+"o593",
+"Airy pink-purple wildflower clump with branching grey-green stems and tiny sparse leaves."
+],
+[
+"o594",
+"Fan-shaped clump of dark-green sword leaves with upright purple, pink and pale flower stems."
+],
+[
+"o595",
+"Low leafy white-flowered plant with dark-green lance-shaped leaves and arching delicate stems."
+],
+[
+"o596",
+"Large bulbous dark-brown ceramic wine jar with a narrow mouth, tied dark-red cloth cover and red decoration."
+],
+[
+"o597",
+"Small round dark-brown ceramic wine jar with a short neck, red cloth cover and dark-red decoration."
+],
+[
+"o605",
+"Small squat gray-green rock with two jagged peaks and a broad rough base."
+],
+[
+"o612",
+"Large porous tube coral, dusty rose or violet-blue, with rounded hollow tips."
+],
+[
+"o613",
+"Small cyan-blue sponge coral with three rounded porous branches."
+]
+]
+},
+{
+"id": "obj12_21",
+"kind": "obj",
+"cols": 4,
+"items": [
+[
+"o615",
+"Complete weathered dark brown wooden fence section with uneven upright boards and crossbars, running from upper left to lower right."
+],
+[
+"o623",
+"Bright green bamboo fence section with three posts, running from upper right to lower left."
+]
+]
+},
+{
+"id": "whole00",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w0",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 寺庙楼阁正面局部，双层黑瓦翘角屋檐，黄墙配红木柱、白格窗和红门，正面朝左下，右端。 ＋ 黄土色墙寺庙楼阁局部，双层黑瓦飞檐，楼上红木柱与格窗，底层大片实墙带圆窗，墙面朝右下，左端。 (whole picture about 996 wide and 800 high)"
+],
+[
+"w1",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 双层黑瓦飞檐寺庙楼阁正面局部，黄褐墙配红柱红门与白格窗，门前灰石台阶，正面朝左下，右端。 ＋ 双层黑瓦飞檐寺庙楼阁侧面局部，黄褐墙、上层红木格窗，底层实墙配圆窗，灰石台基，主要墙面朝右下，左端。 (whole picture about 828 wide and 672 high)"
+]
+]
+},
+{
+"id": "whole01",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w2",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 寺庙大门左半边，黄褐墙配红木柱与圆花窗，重叠黑瓦飞檐，灰石柱础，门廊朝右下，右缘为竖直切口。 ＋ 寺庙大门右半边，黄褐墙、红木立柱，多层黑瓦翘角屋顶逐级降低，门廊朝左下，右侧接围墙。 (whole picture about 846 wide and 664 high)"
+],
+[
+"w3",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 沿左上至右下走向的灰砖城门内侧左半段，墙面朝左下，斜石墩之间有窄门，右端露出半幅木质大门洞；墙顶石栏平台后缘立红鼓，右侧接黑瓦门楼。 ＋ 沿左上至右下走向的灰砖城门内侧右半段，墙面朝左下，墙脚有窄木门和斜石墩；左上黑瓦白墙门楼前为石平台，红鼓靠后侧，石阶向右下连接墙顶。 (whole picture about 1406 wide and 1248 high)"
+]
+]
+},
+{
+"id": "whole02",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w4",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 沿左下至右上走向的灰砖城门内侧左半段，墙面朝右下，带斜石墩和窄木门；右上黑瓦白墙门楼前有石栏平台，红鼓靠左后侧，左下石阶连接城墙。 ＋ 沿左下至右上走向的灰砖城门内侧右半段，墙面朝右下，左下露出半幅木质大门洞，斜石墩旁有窄木门；左侧黑瓦门楼被，红鼓立于平台后缘，墙段向右上接出。 (whole picture about 1390 wide and 1224 high)"
+],
+[
+"w5",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 沿左上至右下走向的灰砖城门外侧左半段，墙面朝左下，带外凸斜石墩、小木门及右端半幅深色大门洞；墙顶有红鼓、石栏和右侧的黑瓦门楼。 ＋ 沿左上至右下走向的灰砖城门外侧右半段，墙面朝左下，带凸出石墩和窄木门；左上为的黑瓦白墙门楼，平台放红鼓，右侧石阶向右下接城墙。 (whole picture about 1360 wide and 1208 high)"
+]
+]
+},
+{
+"id": "whole03",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w6",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 沿左下至右上走向的灰砖城门外侧左半段，墙面朝右下，有突出斜石墩与窄木门；右上为的黑瓦白墙门楼，平台前缘摆红鼓，左侧石阶向左下接城墙。 ＋ 沿左下至右上走向的灰砖城门外侧右半段，墙面朝右下，左下露出半幅深色大门洞，中部斜石墩旁有窄木门；墙顶左侧接黑瓦门楼，前缘放红鼓，城墙向右上延伸。 (whole picture about 1385 wide and 1228 high)"
+],
+[
+"w7",
+"one COMPLETE undamaged structure, nothing cut off: 灰米色石拱桥段，桥轴由左下通往右上，宽石阶从左下登上平桥面，两侧有雕头石柱栏杆，右端露出拱洞。 (whole picture about 783 wide and 438 high)"
+]
+]
+},
+{
+"id": "whole04",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w8",
+"one COMPLETE undamaged structure, nothing cut off: 灰米色石拱桥段，桥轴由左上通往右下，右下端宽石阶接高处平台，两侧立雕头石栏杆，左端露出拱洞。 (whole picture about 783 wide and 438 high)"
+],
+[
+"w9",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 灰白石牌坊局部，单根方柱配黑灰石柱脚，上部两层深灰瓦挑檐向左下伸出，右侧竖直。 ＋ 灰白石牌坊左侧局部，黑灰方形柱脚，顶部深灰瓦顶带兽形脊饰，左下另露较低瓦檐，右缘。 ＋ 灰白石牌坊方柱局部，深色石柱脚，顶部黑瓦翘檐，柱上两道灰石横梁朝右下伸出并。 (whole picture about 360 wide and 552 high)"
+]
+]
+},
+{
+"id": "whole05",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w10",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 灰白石牌坊方柱局部，黑灰柱脚，顶部露深灰斜瓦檐，两道灰石横梁朝右下伸出，右缘。 ＋ 灰白石牌坊高柱局部，深灰方柱脚，上方宽黑瓦檐朝右下延展，屋脊有浅灰兽形装饰，右缘。 ＋ 窄条灰白石牌坊侧部，黑灰柱脚，上下露出两组深灰瓦挑檐，檐面朝右下，右侧竖直。 ＋ 灰白石牌坊边柱局部，深灰方柱脚，上方两层黑瓦小顶向右下挑出，左缘，地面投影向右。 (whole picture about 484 wide and 712 high)"
+],
+[
+"w11",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 灰白石牌坊边柱局部，黑灰方柱脚，上部两层黑瓦檐向左下伸出，右缘，顶部另有悬空瓦角碎片。 ＋ 灰白石牌坊窄幅局部，黑灰柱脚，上下两组深灰瓦顶向左下伸出，上顶带浅灰脊饰，右侧。 ＋ 灰白石牌坊局部，单方柱配黑灰柱脚，顶部黑瓦檐向左下挑出，两道石横梁向右上伸出并。 (whole picture about 360 wide and 648 high)"
+]
+]
+},
+{
+"id": "whole06",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w12",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 灰白石牌坊方柱局部，黑灰柱脚，顶端深灰瓦檐带翘起脊兽，两道石横梁朝右上延伸，右缘。 ＋ 灰白石牌坊高立柱局部，黑灰方柱脚，顶部深灰瓦顶朝右上延伸，屋脊有细小兽饰，右侧。 ＋ 灰白石牌坊窄侧面，细长方柱与深灰柱脚，右侧露上下层黑灰瓦檐，瓦檐朝右下，右缘。 ＋ 灰白石牌坊边柱局部，黑灰厚重方柱脚，上部双层深灰瓦顶向右下伸出，左侧，右后方有长投影。 (whole picture about 484 wide and 600 high)"
+],
+[
+"w13",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 小型中式单檐亭左半片，深灰密瓦屋面、浅灰翘角脊饰，红褐木柱配灰石柱础，亭身向左下展开，右侧为竖直边。 ＋ 小型中式单檐亭右半片，深灰密瓦屋面、浅灰翘角脊饰，红褐木柱配灰石柱础，亭身向右下展开，左侧为竖直边。 (whole picture about 394 wide and 319 high)"
+]
+]
+},
+{
+"id": "whole07",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w14",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 大型中式重檐亭左半片，深灰瓦顶、浅灰翘角屋脊，红褐木柱立于灰石柱础，亭身向左下展开，右侧为竖直边。 ＋ 大型中式重檐亭右半片，深灰瓦顶、浅灰翘角屋脊，红褐木柱立于灰石柱础，亭身向右下展开，左侧为竖直边。 (whole picture about 492 wide and 456 high)"
+],
+[
+"w15",
+"one COMPLETE undamaged structure, nothing cut off: 灰绿色砖石城墙末端角楼，墙段向右下延伸，左侧为上窄下宽的石墩；顶上黑瓦双层翘檐小楼，右下侧有石阶。 (whole picture about 759 wide and 960 high)"
+]
+]
+},
+{
+"id": "whole08",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w16",
+"one COMPLETE undamaged structure, nothing cut off: 灰绿色砖石城墙末端角楼，墙段向左下延伸，右侧为上窄下宽的石墩；顶上黑瓦双层翘檐小楼，左下侧有石阶。 (whole picture about 765 wide and 972 high)"
+],
+[
+"w17",
+"one COMPLETE undamaged structure, nothing cut off: 灰砖城墙折角，两翼分别向左下和右下伸展；转角上立黑瓦双层翘檐方亭，白墙褐柱，亭前两侧石阶通向墙顶步道。 (whole picture about 768 wide and 1015 high)"
+]
+]
+},
+{
+"id": "whole09",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w18",
+"one COMPLETE undamaged structure, nothing cut off: 向画面下方凸出的灰绿色砖石城墙角台，两面高墙分别朝左下、右下，顶端有垛口和黑瓦双层翘檐白墙角楼，墙体向左上、右上接出。 (whole picture about 640 wide and 838 high)"
+],
+[
+"w19",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 木棚屋顶拼片，黄褐木板坡面向右下延伸并被，左侧露圆木檐梁及两根高细支柱，绳结固定接头。 ＋ 木棚屋顶拼片，粗糙黄褐木板坡面朝左下，板缝破损且边缘参差，圆木横梁用绳扎住，右侧露一根支柱，左侧。 (whole picture about 288 wide and 264 high)"
+]
+]
+},
+{
+"id": "whole10",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w20",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 木棚屋顶拼片，粗糙黄褐木板坡面朝右下，板缝破损且边缘参差，圆木横梁用绳扎住，左侧露一根支柱，右侧。 ＋ 木棚屋顶拼片，黄褐木板坡面向左下延伸并被，右侧露圆木檐梁及两根高细支柱，绳结固定接头。 (whole picture about 283 wide and 264 high)"
+],
+[
+"w21",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 亭子左半片，深绿瓦顶从右侧断面伸向左上翘角，下方一根红褐木柱，右侧为竖直边。 ＋ 亭子右半片，深绿瓦顶从左侧断面伸向右上翘角，下方一根红褐木柱，左侧为竖直边。 (whole picture about 488 wide and 453 high)"
+]
+]
+},
+{
+"id": "whole11",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w22",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 深褐色木制高台局部，长边由左下通向右上，边沿设短柱绳栏，台面铺暗红纹样地毯，近侧小木梯朝左下。 ＋ 深褐色木制高台局部，长边由左上通向右下，边沿设短柱绳栏，台面铺暗红纹样地毯，近侧小木梯朝右下。 (whole picture about 1260 wide and 700 high)"
+],
+[
+"w23",
+"one COMPLETE undamaged structure, nothing cut off: 吊桥侧栏完整端段，左下黑灰色石锚柱连接棕色扶绳及下拉绳，数根竖吊绳向右上排列，无桥面。 (whole picture about 280 wide and 204 high)"
+]
+]
+},
+{
+"id": "whole12",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w24",
+"one COMPLETE undamaged structure, nothing cut off: 吊桥绳栏端段，右上为黑灰色石锚柱，棕色上扶绳、竖吊绳及两根斜拉绳向左下延伸，无桥面。 (whole picture about 247 wide and 217 high)"
+],
+[
+"w25",
+"one COMPLETE undamaged structure, nothing cut off: 深褐色圆木吊桥桥面端段，横木密排并以粗绳绑扎，左下端参差，桥身向左上延伸，无栏杆。 (whole picture about 146 wide and 139 high)"
+]
+]
+},
+{
+"id": "whole13",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w26",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 中式楼阁左部拼片，金黄瓦多重飞檐、朱红门柱及灰石台基，入口朝左下，门前铺红色台阶，右侧竖直。 ＋ 中式楼阁转角拼片，金黄瓦重檐、朱红梁柱和密排格窗，灰石台基，两面分别朝左下和右下，左侧。 ＋ 中式楼阁侧墙拼片，金黄瓦多层翘角屋檐，深红实墙和灰石铺地台基，墙面朝右下，左侧。 (whole picture about 1648 wide and 1256 high)"
+],
+[
+"w27",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 中式厅堂右侧建筑片段，白墙红木梁柱、格窗，深灰瓦重檐翘角，灰石台基，主要窗墙朝左下，右侧墙朝右下。 ＋ 中式厅堂入口建筑片段，正面朝右下，深灰瓦顶带翘角，红木柱框配白墙格窗，门口垂红帘，石台阶上铺红毯。 (whole picture about 1428 wide and 944 high)"
+]
+]
+},
+{
+"id": "whole14",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w28",
+"one COMPLETE undamaged structure, nothing cut off: 黄褐色厚茅草坡顶民居局部，灰白泥墙、深褐木柱与黑灰石基，窗墙朝左下，右侧为面。 (whole picture about 284 wide and 324 high)"
+],
+[
+"w29",
+"one COMPLETE undamaged structure, nothing cut off: 长条双层茅草楼，黄褐屋顶、灰白泥墙和深褐木梁，中层设木栏阳台，长墙朝右下，屋身沿左下至右上延伸，左端。 (whole picture about 440 wide and 588 high)"
+]
+]
+},
+{
+"id": "whole15",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w30",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 黄褐色茅草竹棚屋顶残段，主檐沿左上至右下延伸，坡面朝左下；绿色细竹柱支撑，右侧，右下另伸出一小段低矮草檐。 ＋ 黄褐色茅草棚屋顶与绿色竹架，屋檐沿左下至右上延伸，屋面朝右下，左侧；下方立着高竹柱，底部连接细竹栏杆。 ＋ 褐色木板房屋正面墙，沿左上至右下延伸、朝右下，中央木门，两侧蓝黄纹饰横窗，绿色竹柱与竹裙墙装饰；前方伸出木板平台，下垫两块岩石。 ＋ 深褐色木板侧墙与狭长木廊，整体沿左下至右上延伸；墙面朝右下，上缘呈尖顶轮廓，绿色竹柱包边，左下端接斜坡，右上端有矮竹栏。 (whole picture about 862 wide and 804 high)"
+],
+[
+"w31",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 灰白石牌坊左端窄残件，左上端石柱立在厚方座上，横梁向右下延伸并被，柱脚有深灰石雕抱鼓。 ＋ 灰白石牌坊右端残件，横梁向左上延伸并在左侧，右下端立粗方石柱，梁上有红字，柱脚配石雕抱鼓和方座。 (whole picture about 252 wide and 376 high)"
+]
+]
+},
+{
+"id": "whole16",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w32",
+"one COMPLETE undamaged structure, nothing cut off: 狭长深灰石墙悬崖片，沿左下至右上延伸，顶部浅灰压顶，下方岩壁垂直落入大片白雾。 (whole picture about 367 wide and 864 high)"
+],
+[
+"w33",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 灰褐色嶙峋山崖片，崖面向右下展开，顶部夹少量黄褐土地，底部被浓白雾遮住。 ＋ 灰黑岩壁上筑有直石墙，沿左上至右下延伸，崖脚隐入白雾，右下端接一段向左下降低的短护墙。 (whole picture about 885 wide and 892 high)"
+]
+]
+},
+{
+"id": "whole17",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w34",
+"one COMPLETE undamaged structure, nothing cut off: 两层客栈局部，灰绿色坡瓦顶、白墙红木窗，正面朝左下；底层带双白柱的小瓦顶门棚，右侧接高楼。 (whole picture about 475 wide and 742 high)"
+],
+[
+"w35",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 当铺饰品店正面局部，灰绿瓦顶、白墙红柱，店面朝左下；左侧单层敞口店堂连右侧两层楼，门上悬黑金招牌，楼上有紫色格窗。 ＋ 两层当铺饰品店右侧局部，灰绿坡瓦顶、白山墙，侧墙朝右下，开三扇红框紫格窗；左边露出朝左下的红木店门。 (whole picture about 860 wide and 699 high)"
+]
+]
+},
+{
+"id": "whole18",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w36",
+"one COMPLETE undamaged structure, nothing cut off: 当铺饰品店左侧局部，白墙、灰绿瓦顶、红木紫格窗，低矮前屋店门朝右下，后接两层高楼；墙脚堆褐色箱筐。 (whole picture about 428 wide and 717 high)"
+],
+[
+"w37",
+"one COMPLETE undamaged structure, nothing cut off: 两层杂货铺门面局部，灰绿瓦顶、白墙、红木柱窗，正面朝左下；楼上紫色长窗，楼下黑金招牌与敞门，门外摆深褐阶梯货架及米黄棚布。 (whole picture about 441 wide and 782 high)"
+]
+]
+},
+{
+"id": "whole19",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w38",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 两层中式客栈局部，灰黑瓦坡顶、白灰山墙配红木侧墙；白墙朝左下，红墙朝右下，外置棕木楼梯从左下通往二层木平台，右边。 ＋ 两层客栈局部，灰绿色瓦顶、白灰墙、暗红木门窗，正面朝右下；底层入口突出一座双白柱灰瓦门棚，二层排列长窗。 (whole picture about 954 wide and 895 high)"
+],
+[
+"w39",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 黄鹤楼上部左侧拼块，金黄色重檐瓦顶、尖翘檐角与红色楼阁，主要立面朝左下，右上露金色宝顶，右边垂直。 ＋ 黄鹤楼上部右侧拼块，金黄色重檐瓦顶、尖翘檐角与红色楼阁，主要立面朝右下，左边垂直。 (whole picture about 1082 wide and 840 high)"
+]
+]
+},
+{
+"id": "whole20",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w40",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 中式院门左半边组件，入口朝左下，深灰瓦顶带上翘檐角，红木立柱，下有灰石门基，左下连接灰砖与白灰墙面的院墙。 ＋ 中式院门右半边组件，入口朝右下，深灰瓦顶带上翘檐角，红木门柱和红门板，下有石阶，右侧连接带白色嵌板的灰砖院墙。 (whole picture about 624 wide and 608 high)"
+],
+[
+"w41",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 灰黑砖城门侧墙残段，顶有石板走道与垛口，墙脚外撇，右下露棕木门板及深色投影，右边竖直。 ＋ 城门楼窄条块，黑灰瓦檐、红木栏窗，下接灰砖门洞侧柱，立面朝左下，右边竖直。 ＋ 城门楼右侧块，灰黑瓦双层红木楼坐落于外斜灰砖高台上，石台向右下伸出，左边竖直。 (whole picture about 1311 wide and 1223 high)"
+]
+]
+},
+{
+"id": "whole21",
+"kind": "obj",
+"cols": 2,
+"items": [
+[
+"w42",
+"one COMPLETE undamaged structure, nothing cut off, made by joining these neighbouring slices from left to right into one whole: 城门楼左侧块，灰黑瓦双层红木楼坐落于外斜灰砖高台上，石台向左下伸出，右边竖直。 ＋ 城门楼窄条块，黑灰瓦檐、红木栏窗，下接灰砖门洞侧柱，立面朝右下，左边竖直。 ＋ 灰黑砖城门侧墙残段，顶有石板走道与垛口，墙脚外撇，左下露棕木门板及深色投影，左边竖直。 (whole picture about 1312 wide and 1223 high)"
+],
+[
+"w43",
+"one COMPLETE undamaged structure, nothing cut off: 灰黑砖凸角城台，两片外斜墙面分别朝左下、右下，中央棱角朝下，方形石板台顶围低矮垛口。 (whole picture about 643 wide and 648 high)"
+]
+]
+}
+]

@@ -71,3 +71,43 @@ fn a_dialogue_awaiting_a_reply_stays_until_the_server_answers() {
     assert_eq!(drain(&mut client).len(), 1);
     assert!(dialogue_shown(&client));
 }
+
+#[test]
+fn a_blocking_screen_fade_is_completed_immediately() {
+    // Arrange: 尺素仙笺 opens \Talk\主角\仙侣.txt which begins with FadeOut().
+    let mut client = in_world(&[], &[]);
+
+    // Act
+    let forwarded_blocking = client.receive_game_frame(xlqy_wire::S2cKind::ScreenFade(
+        xlqy_wire::ScreenFade {
+            interaction_id: "item-1".into(),
+            fade_id: "fade-1".into(),
+            sequence: "1".into(),
+            from_level: 0,
+            target_level: 32,
+            step_ms: 40,
+            first_step_immediate: true,
+            requires_completion: true,
+        },
+    ));
+    let forwarded_nonblocking = client.receive_game_frame(xlqy_wire::S2cKind::ScreenFade(
+        xlqy_wire::ScreenFade {
+            interaction_id: "item-1".into(),
+            fade_id: "fade-2".into(),
+            sequence: "2".into(),
+            from_level: 32,
+            target_level: 0,
+            step_ms: 40,
+            first_step_immediate: true,
+            requires_completion: false,
+        },
+    ));
+
+    // Assert
+    assert!(forwarded_blocking.is_none());
+    assert!(forwarded_nonblocking.is_none());
+    assert_eq!(
+        drain(&mut client),
+        [xlqy_wire::encode_screen_fade_complete("item-1", "fade-1")]
+    );
+}

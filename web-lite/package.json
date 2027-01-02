@@ -1,0 +1,35 @@
+{
+  "name": "xlqy-web-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "仙侣奇缘 极简网页版: shared Rust game logic (web-facade WASM) + TypeScript Canvas2D renderer, procedural art, mobile-native UI.",
+  "packageManager": "pnpm@11.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "wasm": "node scripts/build-wasm.mjs",
+    "art": "uv run --with pillow python ../tools/procedural_art/build_phone_tables.py public/art",
+    "dev": "pnpm run wasm && node scripts/dev.mjs",
+    "build": "pnpm run wasm && pnpm run typecheck && vite build && node scripts/bundle-budget.mjs dist && node scripts/copy-maps.mjs dist && node scripts/copy-map-frames.mjs dist && node scripts/gzip-data.mjs dist && node scripts/no-json-gate.mjs dist && node scripts/size-report.mjs dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "e2e": "node test/e2e/real-server.mjs",
+    "snapshot": "node test/snapshot/snapshot.mjs",
+    "snapshot:update": "node test/snapshot/snapshot.mjs --update"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "happy-dom": "21.0.4",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.62.1",
+    "pngjs": "7.0.0",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vitest": "5.1.0"
+  },
+  "dependencies": {
+    "preact": "10.27.2"
+  }
+}

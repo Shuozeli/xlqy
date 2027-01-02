@@ -252,7 +252,7 @@ fn english_task_page_shows_the_quest_title_from_the_name_table() {
 }
 
 #[test]
-fn an_unopened_npc_panel_notice_reads_english_in_an_english_session() {
+fn top_ten_panel_opens_english_ranking_title_in_an_english_session() {
     // Arrange
     let mut client = in_world(&[], &[]);
     let frame = crate::testing::task_panel(p::TaskPanelKind::TopTen, "", "npc-1");
@@ -261,7 +261,11 @@ fn an_unopened_npc_panel_notice_reads_english_in_an_english_session() {
     xlqy_core::i18n::with_ui_locale(Locale::En, || client.on_message(&frame));
 
     // Assert
-    assert_eq!(notices(&client), ["Rankings: not available yet."]);
+    let extras = xlqy_core::i18n::with_ui_locale(Locale::En, || {
+        crate::projection::project_extras(&client).unwrap()
+    });
+    assert!(extras.ranking.open);
+    assert_ne!(extras.ranking.title, "等级排行榜");
 }
 
 #[test]

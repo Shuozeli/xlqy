@@ -294,6 +294,22 @@ func _refresh_live(mode: String, session: Dictionary) -> void:
 				r = UIKit.s(session, "status", "客户端版本已经过期，请更新客户端")
 			outdated_reason_lbl.text = r
 
+## Flush Android OEM IME composition buffers and push latest field values before login.
+func _submit_login() -> void:
+	if account_edit != null and is_instance_valid(account_edit):
+		var was_focused := account_edit.has_focus()
+		if was_focused:
+			account_edit.release_focus()
+		if was_focused or account_edit.text != UIKit.s(last_session, "account", ""):
+			UIKit.act("session_account", account_edit.text)
+	if password_edit != null and is_instance_valid(password_edit):
+		var was_focused := password_edit.has_focus()
+		if was_focused:
+			password_edit.release_focus()
+		if was_focused or password_edit.text != UIKit.s(last_session, "password", ""):
+			UIKit.act("session_password", password_edit.text)
+	UIKit.act("session_login")
+
 func _add_backdrop(bg_asset: String, root_hud_id: String = "") -> MarginContainer:
 	UIKit.clear_children(self)
 	status_lbl = null
@@ -549,12 +565,13 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		acc_row.add_theme_constant_override("separation", 8)
 		acc_row.add_child(UIKit.label("账号", 14, UIKit.COL_MUTED))
 		account_edit = UIKit.line_edit(UIKit.s(session, "account", ""), "输入通行证账号", "login.account", false, 44.0)
+		account_edit.max_length = 30
 		account_edit.editable = not busy
 		account_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		account_edit.text_changed.connect(func(v: String) -> void: UIKit.act("session_account", v))
 		account_edit.text_submitted.connect(func(_v: String) -> void:
 			if not busy:
-				UIKit.act("session_login")
+				_submit_login()
 		)
 		acc_row.add_child(account_edit)
 		cv.add_child(acc_row)
@@ -563,12 +580,14 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 		pwd_row.add_theme_constant_override("separation", 8)
 		pwd_row.add_child(UIKit.label("密码", 14, UIKit.COL_MUTED))
 		password_edit = UIKit.line_edit(UIKit.s(session, "password", ""), "输入登录密码", "login.password", not show_pwd, 44.0)
+		password_edit.max_length = 30
+		password_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_PASSWORD
 		password_edit.editable = not busy
 		password_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		password_edit.text_changed.connect(func(v: String) -> void: UIKit.act("session_password", v))
 		password_edit.text_submitted.connect(func(_v: String) -> void:
 			if not busy:
-				UIKit.act("session_login")
+				_submit_login()
 		)
 		pwd_row.add_child(password_edit)
 		var toggle_pwd := UIKit.btn("隐藏" if show_pwd else "显示", "login.show_password", "default", 13, 44.0)
@@ -576,6 +595,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 			show_pwd = not show_pwd
 			if password_edit != null and is_instance_valid(password_edit):
 				password_edit.secret = not show_pwd
+				password_edit.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_PASSWORD
 				toggle_pwd.text = "隐藏" if show_pwd else "显示"
 		)
 		pwd_row.add_child(toggle_pwd)
@@ -603,7 +623,7 @@ func _rebuild(mode: String, session: Dictionary) -> void:
 
 		var sub_b := UIKit.btn("正在连接服务器…" if busy else "踏入江湖 · 登录", "login.submit", "gold", 17, 52.0)
 		sub_b.disabled = busy
-		sub_b.pressed.connect(func() -> void: UIKit.act("session_login"))
+		sub_b.pressed.connect(func() -> void: _submit_login())
 		cv.add_child(sub_b)
 
 		var act_row := HBoxContainer.new()

@@ -109,6 +109,7 @@ static func show_card(from: Control, lines: Array, icon: String = "") -> void:
 
 	var view := from.get_viewport_rect().size
 	var card := UIKit.card_panel(Color(0.03, 0.045, 0.065, 0.97), UIKit.COL_GOLD, 12, 18, 12, "hint.card")
+	card.theme = UIKit.theme()
 	FrameArt.dress(card, "window")
 	card.custom_minimum_size = Vector2(440, 0)
 	_layer.add_child(card)

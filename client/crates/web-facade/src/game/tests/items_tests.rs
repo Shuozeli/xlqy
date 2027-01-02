@@ -92,7 +92,7 @@ fn the_warehouse_needs_the_inn_panel() {
 }
 
 #[test]
-fn an_npc_panel_this_client_cannot_open_says_so() {
+fn top_ten_panel_opens_ranking_and_requests_level_board() {
     // Arrange
     let mut client = in_world(&[], &[]);
 
@@ -100,8 +100,14 @@ fn an_npc_panel_this_client_cannot_open_says_so() {
     client.on_message(&task_panel(p::TaskPanelKind::TopTen, "", "npc-1"));
 
     // Assert
-    assert!(drain(&mut client).is_empty());
-    assert_eq!(notices(&client), ["排行榜界面暂未开放"]);
+    let out = drain(&mut client);
+    assert_eq!(out.len(), 1);
+    assert!(
+        crate::projection::project_extras(&client)
+            .unwrap()
+            .ranking
+            .open
+    );
 }
 
 #[test]

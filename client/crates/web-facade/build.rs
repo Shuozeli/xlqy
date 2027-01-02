@@ -17,7 +17,11 @@ mod portal_table;
 
 fn main() {
     let manifest = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").expect("manifest dir"));
-    let assets_maps = manifest.join("../../../assets/maps");
+    // The map frames are not in the public repository; XLQY_MAP_FRAMES names a
+    // folder with them when the checkout has no `assets/`.
+    println!("cargo:rerun-if-env-changed=XLQY_MAP_FRAMES");
+    let assets_maps = std::env::var_os("XLQY_MAP_FRAMES")
+        .map_or_else(|| manifest.join("../../../assets/maps"), PathBuf::from);
     let prebuilt_nav = manifest.join("../../../data/maps/nav_digests");
     let output = PathBuf::from(std::env::var("OUT_DIR").expect("out dir"));
     println!("cargo:rerun-if-changed=build_support/nav_digests.rs");

@@ -142,6 +142,15 @@ impl WorldStore {
         .collect()
     }
 
+    /// Take one-shot server confirmation prompts (`enhance_prompt`, `craft_prompt`)
+    /// so each client surfaces them once like `godot-client`.
+    pub fn take_prompts(&mut self) -> (Option<String>, Option<(u8, bool, String)>) {
+        let Some(world) = self.world.as_mut() else {
+            return (None, None);
+        };
+        (world.enhance_prompt.take(), world.craft_prompt.take())
+    }
+
     /// Apply one decoded frame. Returns `Some(placement_baseline)` when it
     /// was a login/resync baseline, `None` otherwise.
     pub fn receive(&mut self, kind: S2cKind) -> Option<bool> {

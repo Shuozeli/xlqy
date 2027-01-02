@@ -10,8 +10,17 @@ const COL_JADE := Color(0.32, 0.88, 0.65, 1.0)
 const COL_DANGER := Color(0.92, 0.34, 0.30, 1.0)
 const COL_TEXT := Color(0.96, 0.94, 0.89, 1.0)
 const COL_MUTED := Color(0.64, 0.68, 0.73, 1.0)
+const COL_SCROLL_TRACK := Color(0.035, 0.048, 0.068, 0.88)
+const COL_SCROLL_GRAB := Color(0.68, 0.54, 0.28, 0.94)
+const COL_SCROLL_HOVER := Color(0.88, 0.73, 0.41, 0.98)
+
+## Touch-friendly scrollbar dimensions in logical viewport coordinates (1280x576).
+const SCROLLBAR_V_W := 26
+const SCROLLBAR_H_H := 22
+const SCROLLBAR_THUMB_MIN := 40
 
 static var bridge: Node = null
+static var _app_theme: Theme = null
 static var hud_controls: Dictionary = {}
 static var input_controls: Dictionary = {}
 static var async_tex_nodes: Array = []
@@ -258,6 +267,36 @@ static func style_box(
 	sb.content_margin_top = pad_y
 	sb.content_margin_bottom = pad_y
 	return sb
+
+static func _configure_scrollbar_theme(t: Theme, type_name: String, vertical: bool) -> void:
+	var half_thick := (SCROLLBAR_V_W / 2) if vertical else (SCROLLBAR_H_H / 2)
+	var half_thumb := SCROLLBAR_THUMB_MIN / 2
+	var radius := 10 if vertical else 9
+	var track_pad_x := half_thick if vertical else 4
+	var track_pad_y := 4 if vertical else half_thick
+	var thumb_pad_x := half_thick if vertical else half_thumb
+	var thumb_pad_y := half_thumb if vertical else half_thick
+	var track := style_box(COL_SCROLL_TRACK, Color(COL_GOLD.r, COL_GOLD.g, COL_GOLD.b, 0.24), radius, 1, track_pad_x, track_pad_y)
+	var track_focus := style_box(COL_SCROLL_TRACK, Color(COL_GOLD.r, COL_GOLD.g, COL_GOLD.b, 0.42), radius, 1, track_pad_x, track_pad_y)
+	# Inset grabber pill with a 3px track-colored border so the touch hit area stays full width.
+	var grab := style_box(COL_SCROLL_GRAB, COL_SCROLL_TRACK, radius, 3, thumb_pad_x, thumb_pad_y)
+	var grab_hover := style_box(COL_SCROLL_HOVER, COL_SCROLL_TRACK, radius, 3, thumb_pad_x, thumb_pad_y)
+	var grab_pressed := style_box(COL_JADE, COL_SCROLL_TRACK, radius, 3, thumb_pad_x, thumb_pad_y)
+	t.set_stylebox("scroll", type_name, track)
+	t.set_stylebox("scroll_focus", type_name, track_focus)
+	t.set_stylebox("grabber", type_name, grab)
+	t.set_stylebox("grabber_highlight", type_name, grab_hover)
+	t.set_stylebox("grabber_pressed", type_name, grab_pressed)
+
+## Global mobile UI Theme: widens every VScrollBar (26 px) and HScrollBar (22 px)
+## so phone players can grab scrollbars reliably across every sheet and drawer.
+static func theme() -> Theme:
+	if _app_theme == null:
+		var t := Theme.new()
+		_configure_scrollbar_theme(t, "VScrollBar", true)
+		_configure_scrollbar_theme(t, "HScrollBar", false)
+		_app_theme = t
+	return _app_theme
 
 static func label(
 	text_val: String,

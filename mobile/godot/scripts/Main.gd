@@ -77,16 +77,20 @@ func _ready() -> void:
 		world_stage.world_font = font
 	# The windows and the HUD: the engine's own font has no Chinese.
 	ThemeDB.fallback_font.fallbacks = system_fonts
+	var ui_theme := UIKit.theme()
+	get_window().theme = ui_theme
 
 	var ui_layer: CanvasLayer = $UILayer
 
 	pregame_view = PregameView.new()
 	pregame_view.bridge = bridge
+	pregame_view.theme = ui_theme
 	ui_layer.add_child(pregame_view)
 
 	outer_hud = OuterHud.new()
 	outer_hud.bridge = bridge
 	outer_hud.visible = false
+	outer_hud.theme = ui_theme
 	outer_hud.request_sheet.connect(_on_request_sheet)
 	outer_hud.toggle_more_requested.connect(func() -> void:
 		outer_hud.set_more_open(not outer_hud.more_open)
@@ -98,14 +102,17 @@ func _ready() -> void:
 		get_window().size = Vector2i(1280, 576)
 
 	player_menu = PlayerMenu.new()
+	player_menu.theme = ui_theme
 	player_menu.chosen.connect(_on_player_menu_chosen)
 	ui_layer.add_child(player_menu)
 
 	sheet_host = _make_overlay_host("SheetHost")
+	sheet_host.theme = ui_theme
 	ui_layer.add_child(sheet_host)
 
 	chat_drawer = ChatDrawer.new()
 	chat_drawer.visible = false
+	chat_drawer.theme = ui_theme
 	chat_drawer.on_close_cb = func() -> void: set_active_sheet("")
 	ui_layer.add_child(chat_drawer)
 	secondary_sheets.whisper = func(pname: String) -> void:
@@ -115,17 +122,22 @@ func _ready() -> void:
 	utility_sheets.open_sheet = set_active_sheet
 
 	exit_menu = ExitMenu.new()
+	exit_menu.theme = ui_theme
 	exit_menu.chosen.connect(_on_exit_chosen)
 	ui_layer.add_child(exit_menu)
 
 	dialogue_host = _make_overlay_host("DialogueHost")
+	dialogue_host.theme = ui_theme
 	ui_layer.add_child(dialogue_host)
 
 	prompt_host = _make_overlay_host("PromptHost")
+	prompt_host.theme = ui_theme
 	ui_layer.add_child(prompt_host)
 
 	message_strip = MessageStrip.new()
+	message_strip.theme = ui_theme
 	ui_layer.add_child(message_strip)
+	wait_plaque.theme = ui_theme
 	ui_layer.add_child(wait_plaque)
 
 	get_viewport().size_changed.connect(func() -> void: UIKit.mark_dirty())

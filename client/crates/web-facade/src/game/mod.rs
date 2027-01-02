@@ -10,6 +10,7 @@ mod celebration;
 mod commands;
 mod dialogue;
 mod equipment;
+mod extras;
 mod hero;
 mod inventory;
 mod items;
@@ -36,6 +37,7 @@ pub use assistant_pages::{
 pub use celebration::CelebrationState;
 pub use dialogue::DialogueAction;
 pub use equipment::EquipmentAction;
+pub use extras::RankingState;
 pub(crate) use equipment::other_upgrade_mode;
 pub(crate) use hero::{quick_bar_refusal, tap_action};
 pub use hero::{

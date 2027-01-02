@@ -87,7 +87,10 @@ impl WebClient {
         }
         match xlqy_wire::decode_s2c(frame) {
             S2cKind::Other(kind) if xlqy_wire::is_v3_kind(kind) => {
-                self.receive_guide_frame(frame);
+                self.receive_v3_frame(frame);
+            }
+            S2cKind::Other(kind) if xlqy_wire::is_feedback_kind(kind) => {
+                self.receive_feedback_frame(frame);
             }
             S2cKind::Other(kind) if xlqy_wire::is_player_log_kind(kind) => {
                 self.receive_log_frame(frame);
@@ -156,6 +159,15 @@ impl WebClient {
         // `send_refresh` after every frame.
         for command in self.store.take_equipment_refreshes() {
             self.send_command(&command);
+        }
+        let (enhance, craft) = self.store.take_prompts();
+        if let Some(prompt) = enhance {
+            self.game.enhance_prompt = Some(prompt);
+            self.revision = self.revision.wrapping_add(1);
+        }
+        if let Some(prompt) = craft {
+            self.game.craft_prompt = Some(prompt);
+            self.revision = self.revision.wrapping_add(1);
         }
     }
 }

@@ -6,13 +6,38 @@ use crate::WebClient;
 
 pub fn project_map_grid(client: &WebClient) -> Option<SceneMapGridView> {
     let map = client.game().map()?;
+    if map.columns > 0 && map.rows > 0 && !map.blocked_bits.is_empty() {
+        return Some(SceneMapGridView {
+            map: map.map.clone(),
+            cols: map.columns,
+            rows: map.rows,
+            cell_width: map.cell_width,
+            cell_height: map.cell_height,
+            blocked_bits: map.blocked_bits.clone(),
+        });
+    }
+    let obst = map.obstacles.as_ref()?;
+    let cols = obst.cols();
+    let rows = obst.rows();
+    let mut blocked_bits = vec![0u8; (cols * rows).div_ceil(8)];
+    for row in 0..rows {
+        for col in 0..cols {
+            let blocked = obst
+                .cell(col as isize, row as isize)
+                .is_some_and(|c| !c.is_passable(false));
+            if blocked {
+                let idx = row * cols + col;
+                blocked_bits[idx / 8] |= 1 << (idx % 8);
+            }
+        }
+    }
     Some(SceneMapGridView {
         map: map.map.clone(),
-        cols: map.columns,
-        rows: map.rows,
-        cell_width: map.cell_width,
-        cell_height: map.cell_height,
-        blocked_bits: map.blocked_bits.clone(),
+        cols: cols as u32,
+        rows: rows as u32,
+        cell_width: f32::from(xlqy_core::navigation::source_path::CELL_WIDTH),
+        cell_height: f32::from(xlqy_core::navigation::source_path::CELL_HEIGHT),
+        blocked_bits,
     })
 }
 
