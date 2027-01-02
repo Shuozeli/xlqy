@@ -345,12 +345,22 @@ fn main() {
         &output.join("native_mount_manifest.rs"),
     )
     .unwrap();
-    package_map_index::write_typed_index(
+    let maps_dir = assets.join("maps");
+    println!("cargo:rerun-if-changed={}", maps_dir.display());
+    if let Ok(canon) = fs::canonicalize(&maps_dir) {
+        if canon != maps_dir {
+            println!("cargo:rerun-if-changed={}", canon.display());
+        }
+    }
+    let map_files = package_map_index::write_typed_index(
         &assets,
         &wrapper_schema_path,
         &output.join("package_map_files.rs"),
     )
     .unwrap();
+    for path in map_files {
+        println!("cargo:rerun-if-changed={}", path.display());
+    }
     write_warrior_ultimate_skills(
         &repo_root.join("data/skills"),
         &output.join("warrior_ultimate_skills.rs"),

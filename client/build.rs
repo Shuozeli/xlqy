@@ -675,6 +675,13 @@ fn main() {
             .into_iter()
             .map(|relative| assets.join(relative)),
     );
+    let maps_dir = assets.join("maps");
+    println!("cargo:rerun-if-changed={}", maps_dir.display());
+    if let Ok(canon) = fs::canonicalize(&maps_dir) {
+        if canon != maps_dir {
+            println!("cargo:rerun-if-changed={}", canon.display());
+        }
+    }
     let map_files = package_map_index::write_typed_index(
         &assets,
         &wrapper_schema_path,
