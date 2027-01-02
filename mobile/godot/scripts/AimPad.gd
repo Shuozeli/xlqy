@@ -59,7 +59,8 @@ func build(wheel: SkillWheel, host: Control) -> void:
 	companion_btn.pressed.connect(func() -> void: _arm(companion_btn, "companion", 0))
 	wheel.add_child(companion_btn)
 	watch(companion_btn, "companion")
-	watch(wheel.attack_btn, "attack")
+	watch(wheel.attack_btn, "attack", func() -> int:
+		return -1 if wheel.skill_cycle_on else 0)
 	for index in range(wheel.skill_btns.size()):
 		var skill := wheel.skill_btns[index]
 		watch(skill, "skill", func() -> int:

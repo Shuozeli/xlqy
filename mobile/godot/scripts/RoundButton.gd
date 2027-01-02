@@ -15,6 +15,8 @@ const COL_SWEEP := Color(0.0, 0.0, 0.0, 0.62)
 const SWEEP_STEPS := 40
 
 var gold := false
+## Draws a crisp jade halo rim around the key (used when attack skill-cycle mode is ON).
+var accent_jade := false
 var icon_tex: Texture2D = null
 ## What `icon_tex` shows or will show; see `show_icon`.
 var icon_key: String = ""
@@ -136,7 +138,7 @@ func _draw() -> void:
 		# A drawn icon's caption stays the same; other texts count and change,
 		# also while the picture of their item is not there.
 		var still := glyph != "" and icon_key == ""
-		var look := "%s|%s|%s|%d|%s" % [text if still else "", glyph + "/" + picture, gold, font_px,
+		var look := "%s|%s|%s|%s|%d|%s" % [text if still else "", glyph + "/" + picture, gold, accent_jade, font_px,
 				icon_key if icon_tex != null else ""]
 		var captioned := glyph != "" and text != ""
 		look += "|c" if captioned else ""
@@ -199,8 +201,10 @@ func _paint_rim(ci: CanvasItem) -> void:
 	var ring := KeyPicture.find(_ring())
 	if ring != null:
 		ci.draw_texture_rect(ring, Rect2(Vector2.ZERO, size).grow(1.0), false)
-		return
-	ci.draw_arc(size * 0.5, _radius(), 0.0, TAU, 48, UIKit.COL_GOLD if gold else COL_RIM, 2.4 if gold else 1.8, true)
+	else:
+		ci.draw_arc(size * 0.5, _radius(), 0.0, TAU, 48, UIKit.COL_GOLD if gold else COL_RIM, 2.4 if gold else 1.8, true)
+	if accent_jade:
+		ci.draw_arc(size * 0.5, _radius() + 1.5, 0.0, TAU, 48, UIKit.COL_JADE, 3.0, true)
 
 func _paint_text(ci: CanvasItem) -> void:
 	var font := get_theme_font("font")

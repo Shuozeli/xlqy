@@ -122,6 +122,9 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
         }
         "map_goto" | "minimap_size" => ui_events.extend(map_commands::events(&cmd)),
         "attack" => {
+            if super::attack_cycle::execute(state, world, model, walker, actions) {
+                return None;
+            }
             if !world.char.dead {
                 let hero_pos = if walker.have_pos {
                     walker.pos

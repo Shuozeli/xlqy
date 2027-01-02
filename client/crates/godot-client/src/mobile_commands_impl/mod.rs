@@ -5,6 +5,7 @@
 
 mod activity;
 mod assistant;
+mod attack_cycle;
 mod bag;
 mod character;
 mod chat;
@@ -44,6 +45,9 @@ pub struct MobileRuntimeState {
     pub stick_aim: Option<StickAim>,
     pub stick_was_active: bool,
     pub queued_quick_skill: Option<u32>,
+    /// Mobile attack-button F1–F6 skill-cycle toggle and round-robin cursor.
+    pub attack_skill_cycle: bool,
+    pub attack_skill_cycle_cursor: Option<u8>,
     pub pending_autoplay_after_save: bool,
     pub pending_run_after_save: Option<bool>,
     pub pending_stats_action: Option<xlqy_core::assistant::statistics::Action>,
@@ -148,6 +152,10 @@ pub fn execute_commands(
 #[cfg(test)]
 #[path = "../bag_shop_commands_tests.rs"]
 mod bag_shop_commands_tests;
+
+#[cfg(test)]
+#[path = "attack_cycle_tests.rs"]
+mod attack_cycle_tests;
 
 #[cfg(test)]
 #[path = "../mobile_commands_tests.rs"]

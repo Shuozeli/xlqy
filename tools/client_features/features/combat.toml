@@ -71,11 +71,11 @@ name = "快捷技能"
 desktop = "F1..F10，或右键用当前技能"
 desktop_events = ["QuickSkill"]
 desktop_commands = ["UseSkill"]
-phone = "技能盘 (三页 F1..F10)；按住技能键再点目标或地面"
-phone_verbs = ["quick_skill"]
+phone = "技能盘 (三页 F1..F10)；按住技能键再点目标或地面；攻击键旁“连招”开关可点击/长按循环施放 F1–F6"
+phone_verbs = ["quick_skill", "set_attack_cycle"]
 phone_commands = ["UseSkill"]
 status = "same"
-note = "手机点一下技能键，打选中的或最近的目标；要打别处就先按住技能键（见 combat.aimed_skill）。电脑打鼠标指着的地方。"
+note = "手机点一下技能键，打选中的或最近的目标；要打别处就先按住技能键（见 combat.aimed_skill）；打开“连招”开关后，点击或长按攻击键可参照电脑端右键循环施放 F1–F6（无可用技能时回退普攻）。电脑打鼠标指着的地方。"
 tests = ["mobile/test/e2e/04_combat_skills_quickbars_and_revive.e2e.test.ts", "mobile/test/e2e/11_pvp_duel_assistant_and_afk.e2e.test.ts", "mobile/test/e2e/17_world_zoom_skill_wheel_and_layout.e2e.test.ts", "mobile/test/e2e/22_world_taps_aim_jump_and_maps.e2e.test.ts"]
 
 [[feature]]

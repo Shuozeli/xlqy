@@ -44,6 +44,9 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
         "session_back_login" => {
             session_events.push(xlqy_app::SessionEvent::BackToLogin);
         }
+        "set_attack_cycle" => {
+            super::attack_cycle::set_enabled(context.state, cmd.a != 0);
+        }
         "session_recheck_version" => {
             // A retry from a usable login page must not close the form or
             // start a public-server probe in single-player mode.
