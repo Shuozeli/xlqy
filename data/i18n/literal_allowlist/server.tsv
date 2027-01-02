@@ -164,6 +164,7 @@ server/crates/server/src/operations/mod.rs	1	这是一条撤销记录，不能�
 server/crates/server/src/operations/mod.rs	1	这是一条消耗记录，不能撤销
 server/crates/server/src/operations/mod.rs	1	这条记录没有可撤销的内容
 server/crates/server/src/passability/client_obstacles.rs	1	泰山
+server/crates/server/src/passability/client_obstacles.rs	1	灵材秘境
 server/crates/server/src/passability/client_obstacles_data.rs	1	/map/华东/七星洞二层.obs
 server/crates/server/src/passability/client_obstacles_data.rs	1	/map/华中/巫山.obs
 server/crates/server/src/passability/client_obstacles_data.rs	1	/map/华中/桐柏山.obs

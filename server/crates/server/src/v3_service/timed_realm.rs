@@ -13,7 +13,7 @@ use super::V3RuntimeService;
 use crate::v3_config;
 use crate::world::{RemoteRecallSessionEvent, TimedRealmExitEvent, World};
 
-pub(crate) const TIMED_REALM_RETURN_MAP: &str = "杭州城";
+pub(crate) const TIMED_REALM_RETURN_MAP: &str = crate::dungeon::RETURN_MAP;
 pub(crate) const TIMED_REALM_RETURN_X: u16 = 7_094;
 pub(crate) const TIMED_REALM_RETURN_Y: u16 = 7_366;
 
